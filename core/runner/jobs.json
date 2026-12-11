@@ -9078,6 +9078,7 @@
       "radar/index.html",
       "radar/updates.json",
       "radar/handoff.json",
+      "radar/crosscheck.json",
       "core/signal/hq/inbox"
      ],
      "message": "실적 레이더 새 어닝콜 반영·새로 들어온 분석·어닝콜 묶음 {kst_date} {kst_hm}(서버 radar-rebuild)"
@@ -9088,7 +9089,7 @@
    "mem_mb": 150,
    "mem_src": "추정(JSON 1~2MB 몇 개)",
    "need_1201": "아니오",
-   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침"
+   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0)"
   },
   {
    "name": "radar-api-card-test",

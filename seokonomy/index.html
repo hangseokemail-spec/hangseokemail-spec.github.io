@@ -27,6 +27,7 @@
 .wk-path span{padding:1px 9px;border-radius:999px;background:#f3e6e8;color:var(--wine);font-size:12.5px;font-weight:800}
 .wk-path span+span::before{content:'→ ';color:var(--mute)}
 .wk-move{font-weight:800}.wk-move.strong{color:var(--up)}.wk-move.weak{color:var(--down)}
+.wk-st{display:inline-block;font-size:12.5px;font-weight:800;border:1.5px solid var(--hair);border-radius:999px;padding:1px 9px;margin:0 0 6px}.wk-st.up{color:var(--up);border-color:currentColor}.wk-st.down{color:var(--down);border-color:currentColor}
 @media (max-width:760px){.wk-grid{grid-template-columns:1fr}}
 /* 12/9 태블릿(아이패드 프로) — 본문 17px, 글 단 약 680px, 누르는 곳 44px, 넓은 화면은 3분 요약을 글 왼쪽·숫자표 오른쪽으로 */
 @media (min-width:768px){
@@ -81,7 +82,7 @@
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=3" data-skip="#pop" defer></script>
 <script src="../brief/lib.js?v=11"></script>
-<script src="weekly.js?v=3"></script>
+<script src="weekly.js?v=4"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>

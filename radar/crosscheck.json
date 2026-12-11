@@ -1,0 +1,2805 @@
+{
+ "v": 1,
+ "built": "2026-12-11T20:54+09:00",
+ "days": 21,
+ "n": 12,
+ "about": "어닝콜 검증대 재료(core/radar/crosscheck.py, AI 0) — 콜에서 한 말마다 체인 위(up)·아래(down)·같은 마디(peers)·10-K 거래선(linked) 회사의 지금 판정과 다음 발표일(next_est = 지난 발표+91일 어림). supply_chain이 참이면 up = 고객·down = 공급처. 맞음·아직·틀림 판단은 석코노미 편집장(RUN-weekly 3-1절). 인용 원문 없음",
+ "items": [
+  {
+   "t": "AVGO",
+   "ko": "브로드컴",
+   "rank": 10,
+   "call_date": "2026-12-09",
+   "fq": "FY2026Q4",
+   "chain": "ai_infra",
+   "node": "chip",
+   "node_name": "칩",
+   "verdict": {
+    "label": "좋아짐",
+    "line": "전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "프론티어 모델 고객의 AI 연산 수요가 브로드컴의 공급 능력을 계속 넘어서고 있어, 맞춤칩 마디의 병목은 수요 쪽에서 더 조여지고 있다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "4분기 AI 반도체 매출이 지난 분기 167억 달러와 기존 전망 217억 달러를 넘어 223억 달러로 늘었다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "고객사에 제공한 잔존가치보증 익스포저가 FY2026 말 15억 달러에서 FY2027 말 약 500억 달러로 커질 전망이다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "웨이퍼와 메모리, 기판 전반의 공급이 매우 빠듯해 선급금 집행과 고객사 부지 점검이 필요한 상황이다."
+    },
+    {
+     "kind": "물량",
+     "text": "4분기 AI 반도체 매출이 223억 달러로 전년 대비 245% 늘었다. 지난 분기의 '3배 이상' 증가 흐름을 이어갔으며, 출하량은 공개되지 않아 매출로 물량을 가늠한다."
+    },
+    {
+     "kind": "설비투자",
+     "text": "반도체 생산능력 투자를 위해 FY2027 1분기 설비투자를 14억 달러로 제시했다. 지난 분기에는 싱가포르 기판 공장 계획만 있고 금액이 없었는데, 이번에 처음으로 투자 금액이 나왔다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": [
+     {
+      "t": "MSFT",
+      "ko": "마이크로소프트",
+      "node": "cloud",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 이익률 0.6%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-28",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 3,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "GOOGL",
+      "ko": "구글",
+      "node": "cloud",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "이익률 1.9%p 깎임 — AI 투자가 성장을 이끌고 있으나 단기 마진 압박은 불가피함.",
+      "call_date": "2026-10-28",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 4,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "AMZN",
+      "ko": "아마존",
+      "node": "cloud",
+      "card": "call",
+      "label": "섞임",
+      "line": "이익률 0.9%p 오름. 그러나 매출 성장 +20%→+12%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-29",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-28",
+      "next_est": true,
+      "rank": 5,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "META",
+      "ko": "메타",
+      "node": "cloud",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림. 그러나 이익률 2.1%p 깎임 — AI 에이전트 생태계 확장을 통해 새로운 수익 창출과 비용 효율화를 동시에 달성하겠다.",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 8,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "ORCL",
+      "ko": "오라클",
+      "node": "cloud",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +21%→+30%로 빨라짐",
+      "call_date": "2026-09-10",
+      "fq": "FY2027Q1",
+      "next_date": "2026-12-14",
+      "rank": 32,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "CRWV",
+      "ko": "코어위브",
+      "node": "cloud",
+      "card": "code",
+      "label": "좋아짐",
+      "line": "매출 성장 +112%→+168%로 빨라짐, 이익률 1.8%p 오름",
+      "call_date": "2026-11-10",
+      "fq": "FY2026Q3",
+      "next_date": "2027-02-09",
+      "next_est": true,
+      "node_name": "클라우드"
+     }
+    ]
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "TSM",
+      "ko": "TSMC",
+      "node": "foundry",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +41% · 전망을 올림 — 수요가 공급을 크게 웃돌아 팹 확장에 속도를 내고 있다. · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-15",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-14",
+      "next_est": true,
+      "rank": 6,
+      "node_name": "파운드리"
+     },
+     {
+      "t": "AMKR",
+      "ko": "앰코",
+      "node": "foundry",
+      "card": "code",
+      "label": "섞임",
+      "line": "이익률 1.5%p 오름. 그러나 매출 성장 +26%→+0.2%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-26",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-25",
+      "next_est": true,
+      "node_name": "파운드리"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "NVDA",
+     "ko": "엔비디아",
+     "node": "chip",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올렸고 실적 수정도 없다. 그러나 매출채권이 매출보다 빨리 늘고, 공급 약정은 3,900억 달러·고객 보증은 1,180억 달러로 불었다",
+     "call_date": "2026-11-17",
+     "fq": "FY2027Q3",
+     "next_date": "2027-02-16",
+     "next_est": true,
+     "rank": 2,
+     "node_name": "칩"
+    },
+    {
+     "t": "AMD",
+     "ko": "AMD",
+     "node": "chip",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림. 그러나 매출 성장 +50%→+45%로 느려짐, 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-03",
+     "fq": "FY2026Q3",
+     "next_date": "2027-02-02",
+     "next_est": true,
+     "rank": 19,
+     "node_name": "칩"
+    },
+    {
+     "t": "INTC",
+     "ko": "인텔",
+     "node": "chip",
+     "card": "call",
+     "label": "섞임",
+     "line": "이익률 2.6%p 오름. 그러나 매출 성장 +25%→+21%로 느려짐",
+     "call_date": "2026-10-29",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-28",
+     "next_est": true,
+     "rank": 36,
+     "node_name": "칩"
+    },
+    {
+     "t": "ARM",
+     "ko": "Arm",
+     "node": "chip",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-04",
+     "fq": "FY2027Q2",
+     "next_date": "2027-02-03",
+     "next_est": true,
+     "rank": 76,
+     "node_name": "칩"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2026-12-14",
+     "t": "ORCL",
+     "ko": "오라클",
+     "est": null
+    },
+    {
+     "date": "2027-01-14",
+     "t": "TSM",
+     "ko": "TSMC",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "META",
+     "ko": "메타",
+     "est": true
+    },
+    {
+     "date": "2027-01-25",
+     "t": "AMKR",
+     "ko": "앰코",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "GOOGL",
+     "ko": "구글",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "MSFT",
+     "ko": "마이크로소프트",
+     "est": true
+    },
+    {
+     "date": "2027-01-28",
+     "t": "AMZN",
+     "ko": "아마존",
+     "est": true
+    },
+    {
+     "date": "2027-01-28",
+     "t": "INTC",
+     "ko": "인텔",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-10",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#AVGO/call"
+  },
+  {
+   "t": "RY",
+   "ko": "로열은행",
+   "rank": 49,
+   "call_date": "2026-12-03",
+   "fq": "FY2026Q4",
+   "chain": "finance",
+   "node": "bank",
+   "node_name": "은행",
+   "verdict": {
+    "label": "좋아짐",
+    "line": "매출 +4.3% · 전망을 올림 — 수익성과 성장을 동시에 달성하며 AI 투자를 통해 효율성을 극대화하겠다."
+   },
+   "claims": [
+    {
+     "kind": "약해진 말",
+     "text": "지난 분기에는 대출 성장이 가속화되었다고 했으나, 이번 분기에는 관세 불확실성과 주택 시장 침체로 단기 대출 성장이 둔화될 것이라고 전망을 하향했다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "지난 분기 제시한 2027년 AI 가치 창출 목표를 향해 순항 중이며, 올해 이미 3억 3,000만 달러의 가치를 창출했다고 구체적인 성과를 추가했다."
+    },
+    {
+     "kind": "약해진 말",
+     "text": "지난 분기 35bp였던 손상 채권 대손충당금(PCL) 비율이 이번 분기 32bp로 하락하며 신용 지표가 개선되었다."
+    }
+   ],
+   "supply_chain": false,
+   "up": {
+    "name": "체인 위 층",
+    "cos": []
+   },
+   "down": {
+    "name": "체인 아래 층",
+    "cos": [
+     {
+      "t": "MS",
+      "ko": "모건스탠리",
+      "node": "market",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "매출 성장 +27%→+12%로 느려짐 — AI 투자와 지정학적 위험 속에서 통합 자문 역량으로 성장을 이어가겠다.",
+      "call_date": "2026-10-14",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-13",
+      "next_est": true,
+      "rank": 44,
+      "node_name": "증권"
+     },
+     {
+      "t": "GS",
+      "ko": "골드만삭스",
+      "node": "market",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 +40%→+23%로 느려짐 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-13",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-12",
+      "next_est": true,
+      "rank": 56,
+      "node_name": "증권"
+     },
+     {
+      "t": "BLK",
+      "ko": "블랙록",
+      "node": "market",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 +31%→+19%로 느려짐 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-14",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-13",
+      "next_est": true,
+      "rank": 78,
+      "node_name": "증권"
+     },
+     {
+      "t": "SCHW",
+      "ko": "슈왑",
+      "node": "market",
+      "card": "code",
+      "label": "나빠짐",
+      "line": "매출 성장 +21%→+17%로 느려짐",
+      "call_date": "2026-10-15",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-14",
+      "next_est": true,
+      "rank": 91,
+      "node_name": "증권"
+     },
+     {
+      "t": "BX",
+      "ko": "블랙스톤",
+      "node": "market",
+      "card": "code",
+      "label": "나빠짐",
+      "line": "매출 성장 +36%→−0.8%로 느려짐",
+      "call_date": "2026-10-22",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-21",
+      "next_est": true,
+      "rank": 99,
+      "node_name": "증권"
+     },
+     {
+      "t": "KKR",
+      "ko": "KKR",
+      "node": "market",
+      "card": "code",
+      "label": "나빠짐",
+      "line": "매출 성장 +12%→−17%로 느려짐",
+      "call_date": "2026-11-09",
+      "fq": "FY2026Q3",
+      "next_date": "2027-02-08",
+      "next_est": true,
+      "node_name": "증권"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "JPM",
+     "ko": "JP모건",
+     "node": "bank",
+     "card": "call",
+     "label": "섞임",
+     "line": "매출 성장 +28%→+8.1%로 느려짐 — 불확실성에 대비해 자본을 보수적으로 운용하며 내부 투자에 집중한다. · 전망 1개 항목을 올림",
+     "call_date": "2026-10-13",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-12",
+     "next_est": true,
+     "rank": 16,
+     "node_name": "은행"
+    },
+    {
+     "t": "BAC",
+     "ko": "뱅크오브아메리카",
+     "node": "bank",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림. 그러나 매출 성장 +15%→+3.2%로 느려짐",
+     "call_date": "2026-10-14",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-13",
+     "next_est": true,
+     "rank": 34,
+     "node_name": "은행"
+    },
+    {
+     "t": "HSBC",
+     "ko": "HSBC",
+     "node": "bank",
+     "card": "call",
+     "label": "섞임",
+     "line": "매출 +2.6%, 뚜렷하게 달라진 신호 없음 — 견조한 실적을 바탕으로 가이던스를 유지하며 자본 효율성을 높이겠다.",
+     "call_date": "2026-10-27",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-26",
+     "next_est": true,
+     "rank": 40,
+     "node_name": "은행"
+    },
+    {
+     "t": "WFC",
+     "ko": "웰스파고",
+     "node": "bank",
+     "card": "code",
+     "label": "나빠짐",
+     "line": "매출 성장 +8.6%→+2.0%로 느려짐",
+     "call_date": "2026-10-13",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-12",
+     "next_est": true,
+     "rank": 54,
+     "node_name": "은행"
+    },
+    {
+     "t": "MUFG",
+     "ko": "미쓰비시UFJ",
+     "node": "bank",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-05-19",
+     "fq": "FY2026Q4",
+     "next_date": "2027-02-16",
+     "next_est": true,
+     "rank": 61,
+     "node_name": "은행"
+    },
+    {
+     "t": "TD",
+     "ko": "TD은행",
+     "node": "bank",
+     "rank": 69,
+     "node_name": "은행"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-12",
+     "t": "GS",
+     "ko": "골드만삭스",
+     "est": true
+    },
+    {
+     "date": "2027-01-12",
+     "t": "JPM",
+     "ko": "JP모건",
+     "est": true
+    },
+    {
+     "date": "2027-01-12",
+     "t": "WFC",
+     "ko": "웰스파고",
+     "est": true
+    },
+    {
+     "date": "2027-01-13",
+     "t": "BAC",
+     "ko": "뱅크오브아메리카",
+     "est": true
+    },
+    {
+     "date": "2027-01-13",
+     "t": "BLK",
+     "ko": "블랙록",
+     "est": true
+    },
+    {
+     "date": "2027-01-13",
+     "t": "MS",
+     "ko": "모건스탠리",
+     "est": true
+    },
+    {
+     "date": "2027-01-14",
+     "t": "SCHW",
+     "ko": "슈왑",
+     "est": true
+    },
+    {
+     "date": "2027-01-21",
+     "t": "BX",
+     "ko": "블랙스톤",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-04",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#RY/call"
+  },
+  {
+   "t": "CRWD",
+   "ko": "크라우드스트라이크",
+   "rank": 63,
+   "call_date": "2026-11-23",
+   "fq": "FY2027Q3",
+   "chain": "ai_use",
+   "node": "data",
+   "node_name": "데이터",
+   "verdict": {
+    "label": "좋아짐",
+    "line": "매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 2개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "new",
+     "text": "포춘 50대 고객 여럿이 보안이 확보될 때까지 AI 도구의 전면 배치를 멈췄다. 보안이 AI 확산의 새 관문이 된 것이다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "new",
+     "text": "팔콘 플렉스 계정 ARR이 27억 9,000만 달러를 넘었다. 고객이 플랫폼 전체를 묶어 쓰는 장기 구독으로 옮겨가고 있다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "매출이 전년보다 28% 늘었다. AI 시대의 데이터 보안 수요가 꺾이지 않고 크게 늘고 있다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "3분기 구독 매출총이익률이 82.2%로 역대 최고치를 기록했다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "AI 에이전트 보안 제품 팔콘 가디언의 기말 ARR이 전 분기 대비 두 배 이상 증가했다."
+    },
+    {
+     "kind": "새 말",
+     "text": "약 439억 달러 규모의 지스케일러 인수 본계약을 체결했다."
+    }
+   ],
+   "supply_chain": false,
+   "up": {
+    "name": "체인 위 층",
+    "cos": [
+     {
+      "t": "AAPL",
+      "ko": "애플",
+      "node": "device",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "전망을 내림, 매출 성장 +16%→+12%로 느려짐, 이익률 2.2%p 깎임",
+      "call_date": "2026-11-02",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-01",
+      "next_est": true,
+      "rank": 1,
+      "node_name": "기기"
+     },
+     {
+      "t": "PLTR",
+      "ko": "팔란티어",
+      "node": "apps",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 매출 성장 +93%→+96%로 빨라짐. 그러나 이익률 1.3%p 깎임",
+      "call_date": "2026-11-02",
+      "fq": "FY2026Q3",
+      "next_date": "2027-02-01",
+      "next_est": true,
+      "rank": 29,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "SAP",
+      "ko": "SAP",
+      "node": "apps",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망 1개 항목을 올림",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 58,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "IBM",
+      "ko": "IBM",
+      "node": "apps",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 +1.1%→+4.7%로 빨라짐. 그러나 이익률 0.9%p 깎임, 재고·채권이 매출보다 빨리 늚 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 60,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "QCOM",
+      "ko": "퀄컴",
+      "node": "device",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 −4.0%→−8.4%로 느려짐, 이익률 2.4%p 깎임, 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-11-04",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-03",
+      "next_est": true,
+      "rank": 82,
+      "node_name": "기기"
+     },
+     {
+      "t": "CRM",
+      "ko": "세일즈포스",
+      "node": "apps",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름",
+      "call_date": "2026-12-02",
+      "fq": "FY2027Q3",
+      "next_date": "2027-03-03",
+      "next_est": true,
+      "rank": 96,
+      "node_name": "업무앱"
+     }
+    ]
+   },
+   "down": {
+    "name": "체인 아래 층",
+    "cos": []
+   },
+   "peers": [
+    {
+     "t": "PANW",
+     "ko": "팔로알토",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +34%→+39%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-18",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-17",
+     "next_est": true,
+     "rank": 38,
+     "node_name": "데이터"
+    },
+    {
+     "t": "SNOW",
+     "ko": "스노우플레이크",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +35%→+43%로 빨라짐. 그러나 이익률 1.1%p 깎임",
+     "call_date": "2026-12-02",
+     "fq": "FY2027Q3",
+     "next_date": "2027-03-03",
+     "next_est": true,
+     "node_name": "데이터"
+    },
+    {
+     "t": "MDB",
+     "ko": "몽고DB",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림. 그러나 매출 성장 +30%→+24%로 느려짐, 이익률 1.3%p 깎임",
+     "call_date": "2026-12-01",
+     "fq": "FY2027Q3",
+     "next_date": "2027-03-02",
+     "next_est": true,
+     "node_name": "데이터"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-20",
+     "t": "IBM",
+     "ko": "IBM",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "SAP",
+     "ko": "SAP",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "AAPL",
+     "ko": "애플",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "PLTR",
+     "ko": "팔란티어",
+     "est": true
+    },
+    {
+     "date": "2027-02-03",
+     "t": "QCOM",
+     "ko": "퀄컴",
+     "est": true
+    }
+   ],
+   "own_next": "2027-02-22",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#CRWD/call"
+  },
+  {
+   "t": "DELL",
+   "ko": "델",
+   "rank": 64,
+   "call_date": "2026-11-24",
+   "fq": "FY2027Q3",
+   "chain": "ai_infra",
+   "node": "server",
+   "node_name": "서버",
+   "verdict": {
+    "label": "섞임",
+    "line": "매출 성장 +58%→+103%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 전망 2개 항목을 올림, 지난 전망보다 1개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "AI 서버 수주잔고가 1,323억 달러로 분기 AI 매출의 6배에 이른다. 서버 조립 마디 앞에 줄 선 수요가 매우 두껍다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "한 분기 신규 수주 602억 달러가 같은 분기 AI 매출 220억 달러의 약 2.7배다. 수주가 출하보다 빨리 쌓여 잔고가 계속 불어나는 구조다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "risk",
+     "text": "메모리 부족이 2027년까지 이어진다고 본다. 서버 출하 속도가 칩·메모리 공급에 묶일 위험이 남는다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "2027 캘린더 연도에는 수요가 공급을 앞서는 격차가 2026년보다 더 벌어질 것으로 보고 있다."
+    },
+    {
+     "kind": "매진",
+     "text": "최고경영자는 2027 캘린더 연도에 수요가 공급을 앞서는 폭이 2026년보다 더 커진다고 말했다. 정확한 완판 기간을 밝힌 것은 아니다."
+    },
+    {
+     "kind": "물량",
+     "text": "출하 대수나 증가율은 나오지 않았다. 대신 AI 서버 매출이 220억 달러로 사상 최대였다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": [
+     {
+      "t": "MSFT",
+      "ko": "마이크로소프트",
+      "node": "cloud",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 이익률 0.6%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-28",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 3,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "GOOGL",
+      "ko": "구글",
+      "node": "cloud",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "이익률 1.9%p 깎임 — AI 투자가 성장을 이끌고 있으나 단기 마진 압박은 불가피함.",
+      "call_date": "2026-10-28",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 4,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "AMZN",
+      "ko": "아마존",
+      "node": "cloud",
+      "card": "call",
+      "label": "섞임",
+      "line": "이익률 0.9%p 오름. 그러나 매출 성장 +20%→+12%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-29",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-28",
+      "next_est": true,
+      "rank": 5,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "META",
+      "ko": "메타",
+      "node": "cloud",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림. 그러나 이익률 2.1%p 깎임 — AI 에이전트 생태계 확장을 통해 새로운 수익 창출과 비용 효율화를 동시에 달성하겠다.",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 8,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "ORCL",
+      "ko": "오라클",
+      "node": "cloud",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +21%→+30%로 빨라짐",
+      "call_date": "2026-09-10",
+      "fq": "FY2027Q1",
+      "next_date": "2026-12-14",
+      "rank": 32,
+      "node_name": "클라우드"
+     },
+     {
+      "t": "CRWV",
+      "ko": "코어위브",
+      "node": "cloud",
+      "card": "code",
+      "label": "좋아짐",
+      "line": "매출 성장 +112%→+168%로 빨라짐, 이익률 1.8%p 오름",
+      "call_date": "2026-11-10",
+      "fq": "FY2026Q3",
+      "next_date": "2027-02-09",
+      "next_est": true,
+      "node_name": "클라우드"
+     }
+    ]
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "TSM",
+      "ko": "TSMC",
+      "node": "foundry",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +41% · 전망을 올림 — 수요가 공급을 크게 웃돌아 팹 확장에 속도를 내고 있다. · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-15",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-14",
+      "next_est": true,
+      "rank": 6,
+      "node_name": "파운드리"
+     },
+     {
+      "t": "AMKR",
+      "ko": "앰코",
+      "node": "foundry",
+      "card": "code",
+      "label": "섞임",
+      "line": "이익률 1.5%p 오름. 그러나 매출 성장 +26%→+0.2%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-26",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-25",
+      "next_est": true,
+      "node_name": "파운드리"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "SMCI",
+     "ko": "슈퍼마이크로",
+     "node": "server",
+     "card": "code",
+     "label": "섞임",
+     "line": "매출 성장 +93%→+298%로 빨라짐. 그러나 이익률 4.8%p 깎임",
+     "call_date": "2026-11-03",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-02",
+     "next_est": true,
+     "node_name": "서버"
+    },
+    {
+     "t": "2317.TW",
+     "ko": "폭스콘",
+     "node": "server",
+     "node_name": "서버"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2026-12-14",
+     "t": "ORCL",
+     "ko": "오라클",
+     "est": null
+    },
+    {
+     "date": "2027-01-14",
+     "t": "TSM",
+     "ko": "TSMC",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "META",
+     "ko": "메타",
+     "est": true
+    },
+    {
+     "date": "2027-01-25",
+     "t": "AMKR",
+     "ko": "앰코",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "GOOGL",
+     "ko": "구글",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "MSFT",
+     "ko": "마이크로소프트",
+     "est": true
+    },
+    {
+     "date": "2027-01-28",
+     "t": "AMZN",
+     "ko": "아마존",
+     "est": true
+    },
+    {
+     "date": "2027-02-02",
+     "t": "SMCI",
+     "ko": "슈퍼마이크로",
+     "est": true
+    }
+   ],
+   "own_next": "2027-02-23",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#DELL/call"
+  },
+  {
+   "t": "ADI",
+   "ko": "아날로그디바이스",
+   "rank": 79,
+   "call_date": "2026-11-24",
+   "fq": "FY2026Q4",
+   "chain": "economy",
+   "node": "parts",
+   "node_name": "부품",
+   "verdict": {
+    "label": "섞임",
+    "line": "매출 성장 +40%→+42%로 빨라짐, 이익률 2.0%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 2개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "new",
+     "text": "내부 팹부터 후공정, 외주 조립·테스트, 파운드리까지 공급망 전 구간이 빠듯해져 산업용 아날로그 칩에 새 병목이 생기고 있다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "거의 모든 최종 시장에서 수주가 출하를 앞질러 산업 부품 수요가 공급보다 세게 붙고 있다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "고객사 재고 재축적이 아직 시작되지 않아 지금의 주문은 실수요이며, 재축적이 붙으면 수요가 한 번 더 늘 여지가 남아 있다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "4분기 재고가 전분기 대비 1억 5천2백만 달러 증가하며 재고일수가 165일로 늘었다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "유통 채널 재고가 목표 범위인 6~7주 수준으로 다시 올라 회복되었다."
+    },
+    {
+     "kind": "설비투자",
+     "text": "2027회계연도 설비투자로 약 16억~19억 달러를 예상한다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": [
+     {
+      "t": "SPCX",
+      "ko": "스페이스X",
+      "node": "aero",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +92%→+161%로 빨라짐, 이익률 7.1%p 오름",
+      "call_date": "2026-10-20",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-19",
+      "next_est": true,
+      "rank": 7,
+      "node_name": "항공"
+     },
+     {
+      "t": "GE",
+      "ko": "GE에어로",
+      "node": "aero",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림. 그러나 매출 성장 +21%→+16%로 느려짐",
+      "call_date": "2026-10-20",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-19",
+      "next_est": true,
+      "rank": 35,
+      "node_name": "항공"
+     },
+     {
+      "t": "RTX",
+      "ko": "RTX",
+      "node": "aero",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림. 그러나 매출 성장 +14%→+11%로 느려짐",
+      "call_date": "2026-10-20",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-19",
+      "next_est": true,
+      "rank": 47,
+      "node_name": "항공"
+     },
+     {
+      "t": "CAT",
+      "ko": "캐터필러",
+      "node": "machine",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "매출 성장 +24%→+17%로 느려짐, 이익률 2.3%p 깎임, 재고·채권이 매출보다 빨리 늚 · 전망 1개 항목을 내림, 지난 전망에 1개 항목이 못 미침",
+      "call_date": "2026-10-29",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-28",
+      "next_est": true,
+      "rank": 51,
+      "node_name": "기계"
+     },
+     {
+      "t": "DE",
+      "ko": "디어",
+      "node": "machine",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-11-25",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-24",
+      "next_est": true,
+      "rank": 88,
+      "node_name": "기계"
+     }
+    ]
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "UNP",
+      "ko": "유니언퍼시픽",
+      "node": "freight",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 성장 +12%→+15%로 빨라짐 · 전망 1개 항목을 올림",
+      "call_date": "2026-10-22",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-21",
+      "next_est": true,
+      "rank": 87,
+      "node_name": "화물"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "TXN",
+     "ko": "텍사스인스트루먼트",
+     "node": "parts",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "매출 성장 +23%→+28%로 빨라짐, 이익률 2.8%p 오름",
+     "call_date": "2026-10-21",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-20",
+     "next_est": true,
+     "rank": 45,
+     "node_name": "부품"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-19",
+     "t": "GE",
+     "ko": "GE에어로",
+     "est": true
+    },
+    {
+     "date": "2027-01-19",
+     "t": "RTX",
+     "ko": "RTX",
+     "est": true
+    },
+    {
+     "date": "2027-01-19",
+     "t": "SPCX",
+     "ko": "스페이스X",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "TXN",
+     "ko": "텍사스인스트루먼트",
+     "est": true
+    },
+    {
+     "date": "2027-01-21",
+     "t": "UNP",
+     "ko": "유니언퍼시픽",
+     "est": true
+    },
+    {
+     "date": "2027-01-28",
+     "t": "CAT",
+     "ko": "캐터필러",
+     "est": true
+    }
+   ],
+   "own_next": "2027-02-23",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#ADI/call"
+  },
+  {
+   "t": "DE",
+   "ko": "디어",
+   "rank": 88,
+   "call_date": "2026-11-25",
+   "fq": "FY2026Q4",
+   "chain": "economy",
+   "node": "machine",
+   "node_name": "기계",
+   "verdict": {
+    "label": "좋아짐",
+    "line": "지난 전망보다 1개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "대형 농기계 신품 재고가 10% 줄어 빡빡한 상태여서, 주문이 돌아오면 재고 보충 없이 곧바로 생산 물량으로 이어질 여지가 크다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "dn",
+     "text": "4분기 핵심 농기계 부문 매출이 15% 줄어, 실적 기준으로는 농장 장비 수요의 바닥이 아직 확인되지 않았다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "북미 농기계 조기 주문이 두 자릿수로 늘어나며 침체했던 농기계 수요가 회복 흐름으로 전환하고 있다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "2026회계연도 관세 환급 효과가 사라지면서 2027회계연도 관세 비용이 약 3억 달러 늘어날 전망이다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "회계연도 말 전미자동차노조 협약 만료로 인해 파업 대비 생산·재고 대응 부담이 커지고 있다."
+    },
+    {
+     "kind": "물량",
+     "text": "4분기 생산·정밀농업 부문 순매출은 15% 줄어든 40억 달러로, 대형 농기계 출하가 위축됐다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": []
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "TXN",
+      "ko": "텍사스인스트루먼트",
+      "node": "parts",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 성장 +23%→+28%로 빨라짐, 이익률 2.8%p 오름",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 45,
+      "node_name": "부품"
+     },
+     {
+      "t": "ADI",
+      "ko": "아날로그디바이스",
+      "node": "parts",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 +40%→+42%로 빨라짐, 이익률 2.0%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 2개 항목을 넘김",
+      "call_date": "2026-11-24",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-23",
+      "next_est": true,
+      "rank": 79,
+      "node_name": "부품"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "CAT",
+     "ko": "캐터필러",
+     "node": "machine",
+     "card": "call",
+     "label": "나빠짐",
+     "line": "매출 성장 +24%→+17%로 느려짐, 이익률 2.3%p 깎임, 재고·채권이 매출보다 빨리 늚 · 전망 1개 항목을 내림, 지난 전망에 1개 항목이 못 미침",
+     "call_date": "2026-10-29",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-28",
+     "next_est": true,
+     "rank": 51,
+     "node_name": "기계"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-20",
+     "t": "TXN",
+     "ko": "텍사스인스트루먼트",
+     "est": true
+    },
+    {
+     "date": "2027-01-28",
+     "t": "CAT",
+     "ko": "캐터필러",
+     "est": true
+    }
+   ],
+   "own_next": "2027-02-24",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#DE/call"
+  },
+  {
+   "t": "CRM",
+   "ko": "세일즈포스",
+   "rank": 96,
+   "call_date": "2026-12-02",
+   "fq": "FY2027Q3",
+   "chain": "ai_use",
+   "node": "apps",
+   "node_name": "업무앱",
+   "verdict": {
+    "label": "좋아짐",
+    "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름"
+   },
+   "claims": [
+    {
+     "kind": "좋아진 말",
+     "text": "지난 분기 대형 거래가 두 배 증가했다고 했으나, 이번 분기에는 1,000만 달러 이상 거래가 167% 증가했다고 강조했다."
+    },
+    {
+     "kind": "새 말",
+     "text": "이번 분기에는 챗GPT포스(ChatGPTforce) 출시와 오픈AI와의 파트너십을 새롭게 발표했다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "지난 분기 1억 달러였던 연간 환율 역풍이 내년(FY28)에는 2억 5,000만~3억 달러로 확대될 것이라고 경고했다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "지난 분기 슬랙봇 사용자가 100만 명이었으나, 이번 분기에는 200만 명으로 증가했다."
+    },
+    {
+     "kind": "전망 올림",
+     "text": "FY27 연간 매출 462억 5,000만 ~ 464억 달러"
+    },
+    {
+     "kind": "전망 내림",
+     "text": "FY27 GAAP 영업 이익률 20%"
+    }
+   ],
+   "supply_chain": false,
+   "up": {
+    "name": "체인 위 층",
+    "cos": []
+   },
+   "down": {
+    "name": "체인 아래 층",
+    "cos": [
+     {
+      "t": "PANW",
+      "ko": "팔로알토",
+      "node": "data",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 매출 성장 +34%→+39%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-11-18",
+      "fq": "FY2027Q1",
+      "next_date": "2027-02-17",
+      "next_est": true,
+      "rank": 38,
+      "node_name": "데이터"
+     },
+     {
+      "t": "CRWD",
+      "ko": "크라우드스트라이크",
+      "node": "data",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 2개 항목을 넘김",
+      "call_date": "2026-11-23",
+      "fq": "FY2027Q3",
+      "next_date": "2027-02-22",
+      "next_est": true,
+      "rank": 63,
+      "node_name": "데이터"
+     },
+     {
+      "t": "SNOW",
+      "ko": "스노우플레이크",
+      "node": "data",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 매출 성장 +35%→+43%로 빨라짐. 그러나 이익률 1.1%p 깎임",
+      "call_date": "2026-12-02",
+      "fq": "FY2027Q3",
+      "next_date": "2027-03-03",
+      "next_est": true,
+      "node_name": "데이터"
+     },
+     {
+      "t": "MDB",
+      "ko": "몽고DB",
+      "node": "data",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림. 그러나 매출 성장 +30%→+24%로 느려짐, 이익률 1.3%p 깎임",
+      "call_date": "2026-12-01",
+      "fq": "FY2027Q3",
+      "next_date": "2027-03-02",
+      "next_est": true,
+      "node_name": "데이터"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "PLTR",
+     "ko": "팔란티어",
+     "node": "apps",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +93%→+96%로 빨라짐. 그러나 이익률 1.3%p 깎임",
+     "call_date": "2026-11-02",
+     "fq": "FY2026Q3",
+     "next_date": "2027-02-01",
+     "next_est": true,
+     "rank": 29,
+     "node_name": "업무앱"
+    },
+    {
+     "t": "SAP",
+     "ko": "SAP",
+     "node": "apps",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "전망 1개 항목을 올림",
+     "call_date": "2026-10-21",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-20",
+     "next_est": true,
+     "rank": 58,
+     "node_name": "업무앱"
+    },
+    {
+     "t": "IBM",
+     "ko": "IBM",
+     "node": "apps",
+     "card": "call",
+     "label": "섞임",
+     "line": "매출 성장 +1.1%→+4.7%로 빨라짐. 그러나 이익률 0.9%p 깎임, 재고·채권이 매출보다 빨리 늚 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-10-21",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-20",
+     "next_est": true,
+     "rank": 60,
+     "node_name": "업무앱"
+    },
+    {
+     "t": "NOW",
+     "ko": "서비스나우",
+     "node": "apps",
+     "card": "code",
+     "label": "나빠짐",
+     "line": "매출 성장 +24%→+20%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+     "call_date": "2026-10-28",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-27",
+     "next_est": true,
+     "node_name": "업무앱"
+    },
+    {
+     "t": "INTU",
+     "ko": "인튜이트",
+     "node": "apps",
+     "card": "code",
+     "label": "섞임",
+     "line": "매출 +12%, 뚜렷하게 달라진 신호 없음",
+     "call_date": "2026-11-19",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-18",
+     "next_est": true,
+     "node_name": "업무앱"
+    },
+    {
+     "t": "ADBE",
+     "ko": "어도비",
+     "node": "apps",
+     "card": "code",
+     "label": "나빠짐",
+     "line": "이익률 0.5%p 깎임",
+     "call_date": "2026-09-22",
+     "fq": "FY2026Q3",
+     "next_date": "2026-12-22",
+     "next_est": true,
+     "node_name": "업무앱"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2026-12-22",
+     "t": "ADBE",
+     "ko": "어도비",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "IBM",
+     "ko": "IBM",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "SAP",
+     "ko": "SAP",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "NOW",
+     "ko": "서비스나우",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "PLTR",
+     "ko": "팔란티어",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-03",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#CRM/call"
+  },
+  {
+   "t": "SNOW",
+   "ko": "스노우플레이크",
+   "rank": null,
+   "call_date": "2026-12-02",
+   "fq": "FY2027Q3",
+   "chain": "ai_use",
+   "node": "data",
+   "node_name": "데이터",
+   "verdict": {
+    "label": "섞임",
+    "line": "전망을 올림, 매출 성장 +35%→+43%로 빨라짐. 그러나 이익률 1.1%p 깎임"
+   },
+   "claims": [
+    {
+     "kind": "좋아진 말",
+     "text": "제품 매출 전년 동기 대비 성장률이 지난 분기 37%에서 이번 분기 45%로 가속화되었다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "2027 회계연도 연간 제품 매출 가이던스를 지난 분기 60억 7,000만 달러에서 이번 분기 62억 3,200만 달러로 상향 조정했다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "연간 비일반회계기준 영업이익률 가이던스를 지난 분기 14.5%에서 이번 분기 15%로 올렸다."
+    },
+    {
+     "kind": "새 말",
+     "text": "브라이언 로빈스에서 브래드 플로어링으로 CFO가 교체되었다."
+    },
+    {
+     "kind": "전망 올림",
+     "text": "2027 회계연도 제품 매출 62억 3,200만 달러"
+    },
+    {
+     "kind": "전망 내림",
+     "text": "2027 회계연도 비일반회계기준 제품 매출총이익률 73.5%"
+    }
+   ],
+   "supply_chain": false,
+   "up": {
+    "name": "체인 위 층",
+    "cos": [
+     {
+      "t": "AAPL",
+      "ko": "애플",
+      "node": "device",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "전망을 내림, 매출 성장 +16%→+12%로 느려짐, 이익률 2.2%p 깎임",
+      "call_date": "2026-11-02",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-01",
+      "next_est": true,
+      "rank": 1,
+      "node_name": "기기"
+     },
+     {
+      "t": "PLTR",
+      "ko": "팔란티어",
+      "node": "apps",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 매출 성장 +93%→+96%로 빨라짐. 그러나 이익률 1.3%p 깎임",
+      "call_date": "2026-11-02",
+      "fq": "FY2026Q3",
+      "next_date": "2027-02-01",
+      "next_est": true,
+      "rank": 29,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "SAP",
+      "ko": "SAP",
+      "node": "apps",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망 1개 항목을 올림",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 58,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "IBM",
+      "ko": "IBM",
+      "node": "apps",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 +1.1%→+4.7%로 빨라짐. 그러나 이익률 0.9%p 깎임, 재고·채권이 매출보다 빨리 늚 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 60,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "QCOM",
+      "ko": "퀄컴",
+      "node": "device",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 −4.0%→−8.4%로 느려짐, 이익률 2.4%p 깎임, 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-11-04",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-03",
+      "next_est": true,
+      "rank": 82,
+      "node_name": "기기"
+     },
+     {
+      "t": "CRM",
+      "ko": "세일즈포스",
+      "node": "apps",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름",
+      "call_date": "2026-12-02",
+      "fq": "FY2027Q3",
+      "next_date": "2027-03-03",
+      "next_est": true,
+      "rank": 96,
+      "node_name": "업무앱"
+     }
+    ]
+   },
+   "down": {
+    "name": "체인 아래 층",
+    "cos": []
+   },
+   "peers": [
+    {
+     "t": "PANW",
+     "ko": "팔로알토",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +34%→+39%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-18",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-17",
+     "next_est": true,
+     "rank": 38,
+     "node_name": "데이터"
+    },
+    {
+     "t": "CRWD",
+     "ko": "크라우드스트라이크",
+     "node": "data",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 2개 항목을 넘김",
+     "call_date": "2026-11-23",
+     "fq": "FY2027Q3",
+     "next_date": "2027-02-22",
+     "next_est": true,
+     "rank": 63,
+     "node_name": "데이터"
+    },
+    {
+     "t": "MDB",
+     "ko": "몽고DB",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림. 그러나 매출 성장 +30%→+24%로 느려짐, 이익률 1.3%p 깎임",
+     "call_date": "2026-12-01",
+     "fq": "FY2027Q3",
+     "next_date": "2027-03-02",
+     "next_est": true,
+     "node_name": "데이터"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-20",
+     "t": "IBM",
+     "ko": "IBM",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "SAP",
+     "ko": "SAP",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "AAPL",
+     "ko": "애플",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "PLTR",
+     "ko": "팔란티어",
+     "est": true
+    },
+    {
+     "date": "2027-02-03",
+     "t": "QCOM",
+     "ko": "퀄컴",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-03",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#SNOW/call"
+  },
+  {
+   "t": "MDB",
+   "ko": "몽고DB",
+   "rank": null,
+   "call_date": "2026-12-01",
+   "fq": "FY2027Q3",
+   "chain": "ai_use",
+   "node": "data",
+   "node_name": "데이터",
+   "verdict": {
+    "label": "섞임",
+    "line": "전망을 올림. 그러나 매출 성장 +30%→+24%로 느려짐, 이익률 1.3%p 깎임"
+   },
+   "claims": [
+    {
+     "kind": "새 말",
+     "text": "지난 분기 CJ Desai가 CEO였으나, 이번 분기에는 Dev C. Ittycheria가 임시 CEO로 복귀하여 공개적으로 후임 CEO를 탐색 중이다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "연간 총매출 성장률 가이던스를 지난 분기 21~23%에서 이번 분기 24%로 상향 조정했다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "연간 EA 및 기타 매출 성장률 전망치를 지난 분기 11%에서 이번 분기 13%로 상향했다."
+    },
+    {
+     "kind": "약해진 말",
+     "text": "지난 분기에는 기록적인 신규 고객 유입을 강조했으나, 이번 분기에는 검색 트렌드 변화로 인해 최하위 요금제 신규 고객 유입이 둔화되었다고 밝혔다."
+    },
+    {
+     "kind": "전망 올림",
+     "text": "2027 회계연도 연간 총매출 30억 5,500만~30억 6,000만 달러"
+    },
+    {
+     "kind": "전망 올림",
+     "text": "2027 회계연도 연간 비일반회계기준 영업이익 6억 4,200만~6억 4,600만 달러"
+    }
+   ],
+   "supply_chain": false,
+   "up": {
+    "name": "체인 위 층",
+    "cos": [
+     {
+      "t": "AAPL",
+      "ko": "애플",
+      "node": "device",
+      "card": "call",
+      "label": "나빠짐",
+      "line": "전망을 내림, 매출 성장 +16%→+12%로 느려짐, 이익률 2.2%p 깎임",
+      "call_date": "2026-11-02",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-01",
+      "next_est": true,
+      "rank": 1,
+      "node_name": "기기"
+     },
+     {
+      "t": "PLTR",
+      "ko": "팔란티어",
+      "node": "apps",
+      "card": "call",
+      "label": "섞임",
+      "line": "전망을 올림, 매출 성장 +93%→+96%로 빨라짐. 그러나 이익률 1.3%p 깎임",
+      "call_date": "2026-11-02",
+      "fq": "FY2026Q3",
+      "next_date": "2027-02-01",
+      "next_est": true,
+      "rank": 29,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "SAP",
+      "ko": "SAP",
+      "node": "apps",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망 1개 항목을 올림",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 58,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "IBM",
+      "ko": "IBM",
+      "node": "apps",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 +1.1%→+4.7%로 빨라짐. 그러나 이익률 0.9%p 깎임, 재고·채권이 매출보다 빨리 늚 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-21",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 60,
+      "node_name": "업무앱"
+     },
+     {
+      "t": "QCOM",
+      "ko": "퀄컴",
+      "node": "device",
+      "card": "call",
+      "label": "섞임",
+      "line": "매출 성장 −4.0%→−8.4%로 느려짐, 이익률 2.4%p 깎임, 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-11-04",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-03",
+      "next_est": true,
+      "rank": 82,
+      "node_name": "기기"
+     },
+     {
+      "t": "CRM",
+      "ko": "세일즈포스",
+      "node": "apps",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름",
+      "call_date": "2026-12-02",
+      "fq": "FY2027Q3",
+      "next_date": "2027-03-03",
+      "next_est": true,
+      "rank": 96,
+      "node_name": "업무앱"
+     }
+    ]
+   },
+   "down": {
+    "name": "체인 아래 층",
+    "cos": []
+   },
+   "peers": [
+    {
+     "t": "PANW",
+     "ko": "팔로알토",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +34%→+39%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-18",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-17",
+     "next_est": true,
+     "rank": 38,
+     "node_name": "데이터"
+    },
+    {
+     "t": "CRWD",
+     "ko": "크라우드스트라이크",
+     "node": "data",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 2개 항목을 넘김",
+     "call_date": "2026-11-23",
+     "fq": "FY2027Q3",
+     "next_date": "2027-02-22",
+     "next_est": true,
+     "rank": 63,
+     "node_name": "데이터"
+    },
+    {
+     "t": "SNOW",
+     "ko": "스노우플레이크",
+     "node": "data",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +35%→+43%로 빨라짐. 그러나 이익률 1.1%p 깎임",
+     "call_date": "2026-12-02",
+     "fq": "FY2027Q3",
+     "next_date": "2027-03-03",
+     "next_est": true,
+     "node_name": "데이터"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-20",
+     "t": "IBM",
+     "ko": "IBM",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "SAP",
+     "ko": "SAP",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "AAPL",
+     "ko": "애플",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "PLTR",
+     "ko": "팔란티어",
+     "est": true
+    },
+    {
+     "date": "2027-02-03",
+     "t": "QCOM",
+     "ko": "퀄컴",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-02",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#MDB/call"
+  },
+  {
+   "t": "MRVL",
+   "ko": "마벨",
+   "rank": null,
+   "call_date": "2026-12-01",
+   "fq": "FY2027Q3",
+   "chain": "ai_infra",
+   "node": "network",
+   "node_name": "연결",
+   "verdict": {
+    "label": "좋아짐",
+    "line": "전망을 올림, 매출 성장 +36%→+52%로 빨라짐 · 지난 전망보다 1개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "CEO가 생산능력이 여전히 매우 빠듯하다고 말해, 연결 마디의 공급 병목이 풀리지 않고 그대로다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "고객들이 내년 물량으로 더 큰 숫자를 들고 오고 있어, 이미 빠듯한 생산능력 위로 수요가 더 쌓이고 있다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "데이터센터 매출이 26.5억 달러로 전체의 약 84%를 차지해, AI 인프라 수요가 회사 매출 대부분을 끌고 있다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "FY2028 비GAAP 매출총이익률 전망이 한 분기 전 58%에서 59~60%로 올랐다."
+    },
+    {
+     "kind": "사라진 말",
+     "text": "전용 UAL 스위치 시장이 사라졌다고 보고 이더넷 기반 스케일업 스위칭으로 전환했다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "FY2027 데이터센터 성장률 전망이 약 60%에서 거의 65%로 올랐다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": [
+     {
+      "t": "TSM",
+      "ko": "TSMC",
+      "node": "foundry",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +41% · 전망을 올림 — 수요가 공급을 크게 웃돌아 팹 확장에 속도를 내고 있다. · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-15",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-14",
+      "next_est": true,
+      "rank": 6,
+      "node_name": "파운드리"
+     },
+     {
+      "t": "AMKR",
+      "ko": "앰코",
+      "node": "foundry",
+      "card": "code",
+      "label": "섞임",
+      "line": "이익률 1.5%p 오름. 그러나 매출 성장 +26%→+0.2%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-26",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-25",
+      "next_est": true,
+      "node_name": "파운드리"
+     }
+    ]
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "ASML",
+      "ko": "ASML",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +53% · 전망을 올림 — 2028년 이후 수요에 대응하기 위해 생산 능력을 공격적으로 확대 중이다. · 지난 전망보다 2개 항목을 넘김",
+      "call_date": "2026-10-14",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-13",
+      "next_est": true,
+      "rank": 23,
+      "node_name": "장비"
+     },
+     {
+      "t": "AMAT",
+      "ko": "어플라이드",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +53% · 전망을 올림 — AI가 주도하는 반도체 수요의 다년간 확장이 시작되었다.",
+      "call_date": "2026-11-12",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-11",
+      "next_est": true,
+      "rank": 42,
+      "node_name": "장비"
+     },
+     {
+      "t": "LRCX",
+      "ko": "램리서치",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +30%→+54%로 빨라짐, 이익률 0.6%p 오름",
+      "call_date": "2026-10-21",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 48,
+      "node_name": "장비"
+     },
+     {
+      "t": "KLAC",
+      "ko": "KLA",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 성장 +15%→+29%로 빨라짐, 이익률 0.5%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-28",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 74,
+      "node_name": "장비"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "CSCO",
+     "ko": "시스코",
+     "node": "network",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +18%→+24%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-12",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-11",
+     "next_est": true,
+     "rank": 30,
+     "node_name": "연결"
+    },
+    {
+     "t": "ANET",
+     "ko": "아리스타",
+     "node": "network",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "매출 성장 +38%→+58%로 빨라짐, 이익률 0.7%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-03",
+     "fq": "FY2026Q3",
+     "next_date": "2027-02-02",
+     "next_est": true,
+     "rank": 59,
+     "node_name": "연결"
+    },
+    {
+     "t": "APH",
+     "ko": "암페놀",
+     "node": "network",
+     "card": "call",
+     "label": "섞임",
+     "line": "매출 성장 +55%→+65%로 빨라짐. 그러나 이익률 1.2%p 깎임 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-10-28",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-27",
+     "next_est": true,
+     "rank": 72,
+     "node_name": "연결"
+    },
+    {
+     "t": "CRDO",
+     "ko": "크레도",
+     "node": "network",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림. 그러나 매출 성장 +115%→+102%로 느려짐, 이익률 0.6%p 깎임 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-12-01",
+     "fq": "FY2027Q2",
+     "next_date": "2027-03-02",
+     "next_est": true,
+     "node_name": "연결"
+    },
+    {
+     "t": "LITE",
+     "ko": "루멘텀",
+     "node": "network",
+     "card": "code",
+     "label": "좋아짐",
+     "line": "매출 성장 +109%→+136%로 빨라짐, 이익률 3.6%p 오름",
+     "call_date": "2026-11-02",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-01",
+     "next_est": true,
+     "node_name": "연결"
+    },
+    {
+     "t": "COHR",
+     "ko": "코히런트",
+     "node": "network",
+     "card": "code",
+     "label": "섞임",
+     "line": "매출 성장 +34%→+50%로 빨라짐, 이익률 0.6%p 오름. 그러나 재고·채권이 매출보다 빨리 늚",
+     "call_date": "2026-11-04",
+     "fq": "FY2026Q1",
+     "next_date": "2027-02-03",
+     "next_est": true,
+     "node_name": "연결"
+    }
+   ],
+   "linked": [],
+   "decide_dates": [
+    {
+     "date": "2027-01-13",
+     "t": "ASML",
+     "ko": "ASML",
+     "est": true
+    },
+    {
+     "date": "2027-01-14",
+     "t": "TSM",
+     "ko": "TSMC",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "LRCX",
+     "ko": "램리서치",
+     "est": true
+    },
+    {
+     "date": "2027-01-25",
+     "t": "AMKR",
+     "ko": "앰코",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "APH",
+     "ko": "암페놀",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "KLAC",
+     "ko": "KLA",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "LITE",
+     "ko": "루멘텀",
+     "est": true
+    },
+    {
+     "date": "2027-02-02",
+     "t": "ANET",
+     "ko": "아리스타",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-02",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#MRVL/call"
+  },
+  {
+   "t": "CRDO",
+   "ko": "크레도",
+   "rank": null,
+   "call_date": "2026-12-01",
+   "fq": "FY2027Q2",
+   "chain": "ai_infra",
+   "node": "network",
+   "node_name": "연결",
+   "verdict": {
+    "label": "섞임",
+    "line": "전망을 올림. 그러나 매출 성장 +115%→+102%로 느려짐, 이익률 0.6%p 깎임 · 지난 전망보다 1개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "칩과 서버를 잇는 연결 부품 수요가 한 분기 만에 13% 더 불어나 이 마디의 물량 압박이 커지고 있다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "재고를 한 분기에 8,420만 달러 쌓은 것은 다음 분기 출하 급증에 대비한 것으로 읽힌다. 다만 수요가 꺾이면 부담으로 돌아올 수 있다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "risk",
+     "text": "마진이 낮은 광 제품 비중이 커지면서 당분간 이익률이 눌린다. 연결 마디의 무게가 구리에서 광으로 옮겨 가는 비용이 드러난 것이다."
+    },
+    {
+     "kind": "새 위험",
+     "text": "한 대형 고객이 수요를 앞당겨 총매출의 약 50%를 차지해 고객 집중도가 높아졌다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "지난 분기 이후 제로플랩 광 제품의 품질인증이 GPU 업체, 하이퍼스케일러, 네오클라우드로 넓어졌다."
+    },
+    {
+     "kind": "물량",
+     "text": "2분기 매출이 5억 4,020만 달러로 전 분기보다 13% 늘어 연결 제품 출하가 커졌다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": [
+     {
+      "t": "TSM",
+      "ko": "TSMC",
+      "node": "foundry",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +41% · 전망을 올림 — 수요가 공급을 크게 웃돌아 팹 확장에 속도를 내고 있다. · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-15",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-14",
+      "next_est": true,
+      "rank": 6,
+      "node_name": "파운드리"
+     },
+     {
+      "t": "AMKR",
+      "ko": "앰코",
+      "node": "foundry",
+      "card": "code",
+      "label": "섞임",
+      "line": "이익률 1.5%p 오름. 그러나 매출 성장 +26%→+0.2%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-26",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-25",
+      "next_est": true,
+      "node_name": "파운드리"
+     }
+    ]
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "ASML",
+      "ko": "ASML",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +53% · 전망을 올림 — 2028년 이후 수요에 대응하기 위해 생산 능력을 공격적으로 확대 중이다. · 지난 전망보다 2개 항목을 넘김",
+      "call_date": "2026-10-14",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-13",
+      "next_est": true,
+      "rank": 23,
+      "node_name": "장비"
+     },
+     {
+      "t": "AMAT",
+      "ko": "어플라이드",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +53% · 전망을 올림 — AI가 주도하는 반도체 수요의 다년간 확장이 시작되었다.",
+      "call_date": "2026-11-12",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-11",
+      "next_est": true,
+      "rank": 42,
+      "node_name": "장비"
+     },
+     {
+      "t": "LRCX",
+      "ko": "램리서치",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +30%→+54%로 빨라짐, 이익률 0.6%p 오름",
+      "call_date": "2026-10-21",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 48,
+      "node_name": "장비"
+     },
+     {
+      "t": "KLAC",
+      "ko": "KLA",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 성장 +15%→+29%로 빨라짐, 이익률 0.5%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-28",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 74,
+      "node_name": "장비"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "CSCO",
+     "ko": "시스코",
+     "node": "network",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +18%→+24%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-12",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-11",
+     "next_est": true,
+     "rank": 30,
+     "node_name": "연결"
+    },
+    {
+     "t": "ANET",
+     "ko": "아리스타",
+     "node": "network",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "매출 성장 +38%→+58%로 빨라짐, 이익률 0.7%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-03",
+     "fq": "FY2026Q3",
+     "next_date": "2027-02-02",
+     "next_est": true,
+     "rank": 59,
+     "node_name": "연결"
+    },
+    {
+     "t": "APH",
+     "ko": "암페놀",
+     "node": "network",
+     "card": "call",
+     "label": "섞임",
+     "line": "매출 성장 +55%→+65%로 빨라짐. 그러나 이익률 1.2%p 깎임 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-10-28",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-27",
+     "next_est": true,
+     "rank": 72,
+     "node_name": "연결"
+    },
+    {
+     "t": "MRVL",
+     "ko": "마벨",
+     "node": "network",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "전망을 올림, 매출 성장 +36%→+52%로 빨라짐 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-12-01",
+     "fq": "FY2027Q3",
+     "next_date": "2027-03-02",
+     "next_est": true,
+     "node_name": "연결"
+    },
+    {
+     "t": "LITE",
+     "ko": "루멘텀",
+     "node": "network",
+     "card": "code",
+     "label": "좋아짐",
+     "line": "매출 성장 +109%→+136%로 빨라짐, 이익률 3.6%p 오름",
+     "call_date": "2026-11-02",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-01",
+     "next_est": true,
+     "node_name": "연결"
+    },
+    {
+     "t": "COHR",
+     "ko": "코히런트",
+     "node": "network",
+     "card": "code",
+     "label": "섞임",
+     "line": "매출 성장 +34%→+50%로 빨라짐, 이익률 0.6%p 오름. 그러나 재고·채권이 매출보다 빨리 늚",
+     "call_date": "2026-11-04",
+     "fq": "FY2026Q1",
+     "next_date": "2027-02-03",
+     "next_est": true,
+     "node_name": "연결"
+    }
+   ],
+   "linked": [
+    {
+     "t": "AMZN",
+     "ko": "아마존",
+     "node": "cloud",
+     "card": "call",
+     "label": "섞임",
+     "line": "이익률 0.9%p 오름. 그러나 매출 성장 +20%→+12%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+     "call_date": "2026-10-29",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-28",
+     "next_est": true,
+     "rank": 5,
+     "rel": "customer",
+     "why": "크레도 10-K가 아마존을 고객으로 적음"
+    },
+    {
+     "t": "TSM",
+     "ko": "TSMC",
+     "node": "foundry",
+     "card": "call",
+     "label": "좋아짐",
+     "line": "매출 +41% · 전망을 올림 — 수요가 공급을 크게 웃돌아 팹 확장에 속도를 내고 있다. · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-10-15",
+     "fq": "FY2026Q3",
+     "next_date": "2027-01-14",
+     "next_est": true,
+     "rank": 6,
+     "rel": "supplier",
+     "why": "크레도 10-K가 TSMC를 공급처로 적음"
+    }
+   ],
+   "decide_dates": [
+    {
+     "date": "2027-01-13",
+     "t": "ASML",
+     "ko": "ASML",
+     "est": true
+    },
+    {
+     "date": "2027-01-14",
+     "t": "TSM",
+     "ko": "TSMC",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "LRCX",
+     "ko": "램리서치",
+     "est": true
+    },
+    {
+     "date": "2027-01-25",
+     "t": "AMKR",
+     "ko": "앰코",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "APH",
+     "ko": "암페놀",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "KLAC",
+     "ko": "KLA",
+     "est": true
+    },
+    {
+     "date": "2027-01-28",
+     "t": "AMZN",
+     "ko": "아마존",
+     "est": true
+    },
+    {
+     "date": "2027-02-01",
+     "t": "LITE",
+     "ko": "루멘텀",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-02",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#CRDO/call"
+  },
+  {
+   "t": "NTAP",
+   "ko": "넷앱",
+   "rank": null,
+   "call_date": "2026-12-01",
+   "fq": "FY2027Q2",
+   "chain": "ai_infra",
+   "node": "storage",
+   "node_name": "저장",
+   "verdict": {
+    "label": "섞임",
+    "line": "전망을 올림, 매출 성장 +30%→+35%로 빨라짐. 그러나 이익률 4.1%p 깎임, 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김"
+   },
+   "claims": [
+    {
+     "kind": "남긴 말",
+     "eff": "up",
+     "text": "제품 매출이 전년보다 66% 뛰어 저장 장비 수요가 거세졌다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "dn",
+     "text": "하반기 성장은 AI 신규 사업이 아니라 기존 기업 고객이 이끌고, 신규 사업의 본격 확대는 2028 회계연도로 밀려 있다. AI발 저장 수요가 넷앱 숫자에 아직 크게 실리지 않았다."
+    },
+    {
+     "kind": "남긴 말",
+     "eff": "risk",
+     "text": "매출총이익률이 전년보다 6.1%포인트 낮아졌다. 매출이 커지는 동안 원가 부담도 함께 커지고 있다는 위험 신호다."
+    },
+    {
+     "kind": "좋아진 말",
+     "text": "2분기 매출 성장률이 1분기보다 가속했다."
+    },
+    {
+     "kind": "약해진 말",
+     "text": "제품 매출총이익률이 부품 원가 상승 영향으로 직전 분기보다 190bp 낮아졌다."
+    },
+    {
+     "kind": "물량",
+     "text": "출하 물량을 직접 밝히지는 않았고, 2분기 제품 매출이 13억 1천만 달러로 전년보다 66% 늘었다."
+    }
+   ],
+   "supply_chain": true,
+   "up": {
+    "name": "고객 쪽(사는 쪽)",
+    "cos": [
+     {
+      "t": "TSM",
+      "ko": "TSMC",
+      "node": "foundry",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +41% · 전망을 올림 — 수요가 공급을 크게 웃돌아 팹 확장에 속도를 내고 있다. · 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-15",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-14",
+      "next_est": true,
+      "rank": 6,
+      "node_name": "파운드리"
+     },
+     {
+      "t": "AMKR",
+      "ko": "앰코",
+      "node": "foundry",
+      "card": "code",
+      "label": "섞임",
+      "line": "이익률 1.5%p 오름. 그러나 매출 성장 +26%→+0.2%로 느려짐, 재고·채권이 매출보다 빨리 늚",
+      "call_date": "2026-10-26",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-25",
+      "next_est": true,
+      "node_name": "파운드리"
+     }
+    ]
+   },
+   "down": {
+    "name": "공급 쪽(대는 쪽)",
+    "cos": [
+     {
+      "t": "ASML",
+      "ko": "ASML",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +53% · 전망을 올림 — 2028년 이후 수요에 대응하기 위해 생산 능력을 공격적으로 확대 중이다. · 지난 전망보다 2개 항목을 넘김",
+      "call_date": "2026-10-14",
+      "fq": "FY2026Q3",
+      "next_date": "2027-01-13",
+      "next_est": true,
+      "rank": 23,
+      "node_name": "장비"
+     },
+     {
+      "t": "AMAT",
+      "ko": "어플라이드",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 +53% · 전망을 올림 — AI가 주도하는 반도체 수요의 다년간 확장이 시작되었다.",
+      "call_date": "2026-11-12",
+      "fq": "FY2026Q4",
+      "next_date": "2027-02-11",
+      "next_est": true,
+      "rank": 42,
+      "node_name": "장비"
+     },
+     {
+      "t": "LRCX",
+      "ko": "램리서치",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "전망을 올림, 매출 성장 +30%→+54%로 빨라짐, 이익률 0.6%p 오름",
+      "call_date": "2026-10-21",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-20",
+      "next_est": true,
+      "rank": 48,
+      "node_name": "장비"
+     },
+     {
+      "t": "KLAC",
+      "ko": "KLA",
+      "node": "equip",
+      "card": "call",
+      "label": "좋아짐",
+      "line": "매출 성장 +15%→+29%로 빨라짐, 이익률 0.5%p 오름 · 전망 1개 항목을 올림, 지난 전망보다 1개 항목을 넘김",
+      "call_date": "2026-10-28",
+      "fq": "FY2027Q1",
+      "next_date": "2027-01-27",
+      "next_est": true,
+      "rank": 74,
+      "node_name": "장비"
+     }
+    ]
+   },
+   "peers": [
+    {
+     "t": "PSTG",
+     "ko": "퓨어스토리지",
+     "node": "storage",
+     "card": "code",
+     "label": "섞임",
+     "line": "매출 성장 +38%→+51%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚",
+     "call_date": "2026-11-18",
+     "fq": "FY2027Q3",
+     "next_date": "2027-02-17",
+     "next_est": true,
+     "node_name": "저장"
+    },
+    {
+     "t": "WDC",
+     "ko": "웨스턴디지털",
+     "node": "storage",
+     "card": "code",
+     "label": "좋아짐",
+     "line": "매출 성장 +44%→+56%로 빨라짐, 이익률 3.7%p 오름",
+     "call_date": "2026-10-22",
+     "fq": "FY2027Q1",
+     "next_date": "2027-01-21",
+     "next_est": true,
+     "node_name": "저장"
+    },
+    {
+     "t": "STX",
+     "ko": "씨게이트",
+     "node": "storage",
+     "card": "code",
+     "label": "좋아짐",
+     "line": "매출 성장 +48%→+61%로 빨라짐, 이익률 5.0%p 오름",
+     "call_date": "2026-10-27",
+     "fq": "FY2027Q1",
+     "next_date": "2027-01-26",
+     "next_est": true,
+     "node_name": "저장"
+    }
+   ],
+   "linked": [
+    {
+     "t": "NVDA",
+     "ko": "엔비디아",
+     "node": "chip",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올렸고 실적 수정도 없다. 그러나 매출채권이 매출보다 빨리 늘고, 공급 약정은 3,900억 달러·고객 보증은 1,180억 달러로 불었다",
+     "call_date": "2026-11-17",
+     "fq": "FY2027Q3",
+     "next_date": "2027-02-16",
+     "next_est": true,
+     "rank": 2,
+     "rel": "partner",
+     "why": "넷앱 콜에서 엔비디아를 협력사로 언급 · 넷앱 10-K가 엔비디아를 협력사로 적음"
+    },
+    {
+     "t": "CSCO",
+     "ko": "시스코",
+     "node": "network",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 매출 성장 +18%→+24%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-11-12",
+     "fq": "FY2027Q1",
+     "next_date": "2027-02-11",
+     "next_est": true,
+     "rank": 30,
+     "rel": "partner",
+     "why": "넷앱 10-K가 시스코를 협력사로 적음"
+    },
+    {
+     "t": "MSFT",
+     "ko": "마이크로소프트",
+     "node": "cloud",
+     "card": "call",
+     "label": "섞임",
+     "line": "전망을 올림, 이익률 0.6%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망보다 1개 항목을 넘김",
+     "call_date": "2026-10-28",
+     "fq": "FY2027Q1",
+     "next_date": "2027-01-27",
+     "next_est": true,
+     "rank": 3,
+     "rel": "partner",
+     "why": "넷앱 10-K가 마이크로소프트를 협력사로 적음"
+    }
+   ],
+   "decide_dates": [
+    {
+     "date": "2027-01-13",
+     "t": "ASML",
+     "ko": "ASML",
+     "est": true
+    },
+    {
+     "date": "2027-01-14",
+     "t": "TSM",
+     "ko": "TSMC",
+     "est": true
+    },
+    {
+     "date": "2027-01-20",
+     "t": "LRCX",
+     "ko": "램리서치",
+     "est": true
+    },
+    {
+     "date": "2027-01-21",
+     "t": "WDC",
+     "ko": "웨스턴디지털",
+     "est": true
+    },
+    {
+     "date": "2027-01-25",
+     "t": "AMKR",
+     "ko": "앰코",
+     "est": true
+    },
+    {
+     "date": "2027-01-26",
+     "t": "STX",
+     "ko": "씨게이트",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "KLAC",
+     "ko": "KLA",
+     "est": true
+    },
+    {
+     "date": "2027-01-27",
+     "t": "MSFT",
+     "ko": "마이크로소프트",
+     "est": true
+    }
+   ],
+   "own_next": "2027-03-02",
+   "tenq": null,
+   "url": "https://seoks.app/radar/#NTAP/call"
+  }
+ ]
+}

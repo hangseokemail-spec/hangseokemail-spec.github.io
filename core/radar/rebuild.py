@@ -12,6 +12,7 @@
   3. 지키기: 새 판의 '발표함' 회사가 옛 공개 화면보다 3곳 넘게 줄거나, 옛 화면의 어닝콜 카드 회사가 카드 없이 빠지면 → 올리지 않고 hq 편지
   4. v2/render.py로 radar/index.html(공개) — code_cards.patch_public과 같은 틀·같은 잠금 API 주소
   5. events.py → radar/updates.json(첫 화면 '새로 들어온 분석' 달력) · radar/handoff.json(브리프·TOP100·석코노미가 읽는 어닝콜 묶음)
+     · crosscheck.py → radar/crosscheck.json(석코노미 '어닝콜 검증대' — 콜에서 한 말을 누구의 실적으로 확인하나)
 TOP100은 서버 top100-fund가 radar/index.html이 바뀌면(watch) radar_link.py로 바로 따라온다.
 
   python3 core/radar/rebuild.py --hub . --ledger <seoks-ledger> [--site <top100 main>] [--dry]
@@ -96,6 +97,13 @@ def main():
         # 5. 새로 들어온 분석 · 넘김 묶음
         added = events.log_updates(old, new, os.path.join(H, 'radar', 'updates.json'))
         n = events.handoff(new, os.path.join(H, 'radar', 'handoff.json'))
+        try:  # 석코노미 '어닝콜 검증대' 재료(12/11 20:52 석스님)
+            import crosscheck
+            cc = crosscheck.build(new, json.load(open(os.path.join(H, 'core', 'radar', 'chains.json'), encoding='utf-8')))
+            json.dump(cc, open(os.path.join(H, 'radar', 'crosscheck.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print(f"어닝콜 검증대 재료 {cc['n']}곳")
+        except Exception as e:
+            print('어닝콜 검증대 재료 건너뜀:', e)
         print(f'공개 화면 다시 그림 · 새로 들어온 것 {len(added)}건 · 어닝콜 묶음 {n}곳')
         for e in added[:40]:
             print(' ', e['d'], e['t'], events.KIND_KO[e['kind']], (e.get('line') or '')[:60])

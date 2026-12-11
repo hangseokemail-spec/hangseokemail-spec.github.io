@@ -4,7 +4,7 @@
    depth{axes_table[],industry{},report{},street_map[{sector,up,hold,down}],probe{},f13,balance} · verdict{axes[{axis,move,dist,evidence[]}],contra{text,would_show}} ·
    next{sectors[{name,why,frame,break,leader}],swap,watch[],preds[]} · nums{}. 칸이 없으면 그 칸째 숨긴다. 첫 호 전에는 빈 틀(표지 한 장)만.
    12/8 B 실행기(PLAN 1·3절, 계약 2판 13절): story.delta[3](바뀐 것 3 — 편집장) · depth.indepth{q,claim,chain[{num,why,src}],contra{text,nums},decides[{what,when}],means}
-   (이번 주의 면 — Depth 맨 위) · depth.street{conclusions[3],split[],moved[],vs_ours,blind,reads[]}(옛 증권가 종합 — 있으면) · verdict.locked(잠금 자리 — 1호는 숨김).
+   (이번 주의 면 — Depth 맨 위) · depth.calls{frame,items[],carry[]}(어닝콜 검증대 — 인뎁스 바로 아래, 12/11) · depth.street{conclusions[3],split[],moved[],vs_ours,blind,reads[]}(옛 증권가 종합 — 있으면) · verdict.locked(잠금 자리 — 1호는 숨김).
    숫자 성적표·증권가 집계 표는 서버 표 ../core/seokonomy/week/<토>-tables.json을 화면이 직접 읽는다(코드 칸 — AI가 숫자를 쓰지 않음, 없으면 숨김). */
 const ISS = '../core/seokonomy/issues/';
 const AXK = {ai: 'AI', semi: '반도체', cyber: '보안'};
@@ -50,6 +50,17 @@ function indepth(P, N) {   // Depth 맨 위 — 이번 주의 면(PLAN 1절 12/8
     ${(I.decides || []).length ? box('무엇이 판가름하나', `<ul class="bf-todo">${I.decides.map(d => `<li>${fillNums(T(d.what || d), N)}${d.when ? ` <small class="note">${esc(d.when)}</small>` : ''}</li>`).join('')}</ul>`) : ''}
     ${I.means ? box('세 축·미국 시장에 뜻하는 것', para(I.means, N)) : ''}`;
 }
+/* 어닝콜 검증대(12/11 20:52 석스님 "어닝콜에서 이런 말이 있는데 진짜인지 거짓인지는 이 기업의 실적으로 확인할 수 있다 … 실적 시즌에는 매주") —
+   depth.calls{frame, items[{t,ko,said,why,check,status,evidence,when,url}], carry[{t,ko,said,status,evidence}]}. 재료 radar/crosscheck.json(코드). 칸이 없으면 숨김 */
+const CST = {confirmed: ['확인됨', 'up'], refuted: ['반박됨', 'down'], open: ['아직', ''], mixed: ['엇갈림', ''], '확인됨': ['확인됨', 'up'], '반박됨': ['반박됨', 'down'], '아직': ['아직', ''], '엇갈림': ['엇갈림', '']};
+const cst = v => { const k = CST[v] || [v || '', '']; return k[0] ? `<span class="wk-st ${k[1]}">${esc(k[0])}</span>` : ''; };
+function calls(P, N) {
+  const K = P.calls || {}; if (!(K.items || []).length && !(K.carry || []).length) return '';
+  const card = it => box(`${it.ko || it.t || ''}${it.t && it.ko ? ' ' + it.t : ''}`, `${cst(it.status)}${it.said ? `<p><b>한 말</b> ${fillNums(T(it.said), N)}</p>` : ''}${it.why ? `<p><b>왜 중요한가</b> ${fillNums(T(it.why), N)}</p>` : ''}${it.check ? `<p><b>무엇으로 확인하나</b> ${fillNums(T(it.check), N)}</p>` : ''}${it.evidence ? `<p><b>지금까지 증거</b> ${fillNums(T(it.evidence), N)}</p>` : ''}${it.when ? `<p class="note">판가름: ${esc(it.when)}</p>` : ''}${it.t ? `<p class="note"><a href="/radar/#${encodeURIComponent(it.t)}/call">실적 레이더에서 이 콜 보기 ›</a></p>` : ''}`);
+  return `<h2 class="sec">어닝콜 검증대 <small>회사가 콜에서 한 말 → 누구의 실적으로 진짜인지 확인하나</small></h2>${K.frame ? para(K.frame, N) : ''}`
+    + `${(K.items || []).length ? `<div class="wk-grid">${K.items.map(card).join('')}</div>` : ''}`
+    + `${(K.carry || []).length ? box('지난 주장 채점', `<ul class="bf-todo">${K.carry.map(c => `<li>${cst(c.status)} <b>${esc(c.ko || c.t || '')}</b> ${fillNums(T(c.said), N)}${c.evidence ? ` — ${fillNums(T(c.evidence), N)}` : ''}</li>`).join('')}</ul>`) : ''}`;
+}
 function street(P, x, N) {   // 옛 증권가 한 주 종합(있으면) + 코드 집계 표(인뎁스 아래 작은 표)
   const S = P.street || {}, RT = (x._t || {}).report_tally || {};
   const txt = (S.conclusions || []).length || (S.split || []).length ? `${(S.conclusions || []).length ? box('증권가가 모인 결론', `<ol class="bf-todo">${S.conclusions.map(c => `<li>${fillNums(T(c.text || c), N)}</li>`).join('')}</ol>`) : ''}${(S.split || []).length ? box('갈린 곳', S.split.map(c => `<p>${fillNums(T(c.text || c), N)}</p>`).join('')) : ''}${(S.moved || []).length ? box('시각이 움직인 곳', S.moved.map(c => `<p>${fillNums(T(c.text || c), N)}</p>`).join('')) : ''}${S.vs_ours ? box('우리 세 축 논리와', para(S.vs_ours, N)) : ''}${S.blind ? box('증권가가 안 보는 것', para(S.blind, N)) : ''}${(S.reads || []).length ? box('원문으로 읽을 만한 것', S.reads.map(r => `<p><b>${esc(r.broker || '')}</b> ${esc(r.title || '')}${r.why ? ` — ${fillNums(r.why, N)}` : ''}</p>`).join('')) : ''}` : '';
@@ -60,7 +71,7 @@ function street(P, x, N) {   // 옛 증권가 한 주 종합(있으면) + 코드
 function depth(x, N) {
   const P = x.depth || {};
   const rep = P.report || {}, sm = P.street_map || [];
-  return `${indepth(P, N)}${street(P, x, N)}${(P.axes_table || []).length ? `<h2 class="sec">세 축 숫자표 <small>코드가 끼운 숫자</small></h2><table class="board num"><tbody>${P.axes_table.map(r => `<tr><td><b>${esc(AXK[r.axis] || r.axis || '')}</b> ${esc(r.label || '')}</td><td>${fillNums(T(r.tok || r.value), N)}</td><td class="opt">${fillNums(T(r.note || ''), N)}</td></tr>`).join('')}</tbody></table>` : ''}
+  return `${indepth(P, N)}${calls(P, N)}${street(P, x, N)}${(P.axes_table || []).length ? `<h2 class="sec">세 축 숫자표 <small>코드가 끼운 숫자</small></h2><table class="board num"><tbody>${P.axes_table.map(r => `<tr><td><b>${esc(AXK[r.axis] || r.axis || '')}</b> ${esc(r.label || '')}</td><td>${fillNums(T(r.tok || r.value), N)}</td><td class="opt">${fillNums(T(r.note || ''), N)}</td></tr>`).join('')}</tbody></table>` : ''}
     ${P.industry && P.industry.name ? `<h2 class="sec">이번 주의 산업 구조 <small>${esc(P.industry.name)}</small></h2>${para(P.industry.text, N)}` : ''}
     ${rep.title ? `<h2 class="sec">리포트 인뎁스 <small>${esc(rep.broker || '')}</small></h2>${box(rep.title, para(rep.text || rep.thesis, N))}` : ''}
     ${sm.length ? `<h2 class="sec">한 주 증권가 시각 지도 <small>상향 · 유지 · 하향 편수</small></h2><table class="board num"><thead><tr><th>섹터</th><th>상향</th><th>유지</th><th>하향</th></tr></thead><tbody>${sm.map(r => `<tr><td><b>${esc(r.sector)}</b></td><td class="up">${fmt(r.up)}</td><td>${fmt(r.hold)}</td><td class="down">${fmt(r.down)}</td></tr>`).join('')}</tbody></table>` : ''}
