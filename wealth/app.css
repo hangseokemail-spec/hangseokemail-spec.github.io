@@ -410,3 +410,4 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 .tsvg .lt{font-size:15px}.tsvg .lt.now{font-size:13px}
 @media(max-width:700px){.tsvg .lt{font-size:22px}.tsvg .lt.now{font-size:18px}}
 @media(max-width:700px){.calg .tk i{font-size:9.5px;letter-spacing:-.5px}.calg .tk b{font-size:9.5px;letter-spacing:-.3px}}
+.num .at{font-weight:800;margin-left:2px}

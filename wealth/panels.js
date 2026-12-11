@@ -60,7 +60,7 @@ const isOpen = (t) => !t.state || t.state === '대기';
 function condTxt(c) {
   if (!c || typeof c !== 'object') return txt(c);
   const v = c.value;
-  return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: `${c.ma}일선 이격 ${c.op || ''} ${v}%`, from_high: `52주 고점 −${v}% 이상`, indicator: c.what || `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상`, manual: c.text })[c.type] || txt(c);
+  return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: (/^(<=|<|le|이하)$/.test(c.op || '') ? (+v === 0 ? `${c.ma}일선까지 내려오면` : `${c.ma}일선 ${+v > 0 ? '위 ' + v + '% 안으로' : '아래 ' + Math.abs(v) + '%까지'} 내려오면`) : (+v === 0 ? `${c.ma}일선 위로 올라서면` : `${c.ma}일선 ${+v > 0 ? '위 ' + v + '%' : '아래 ' + Math.abs(v) + '%'} 위로 올라서면`)), from_high: `52주 고점 −${v}% 이상`, indicator: c.what || `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상`, manual: c.text })[c.type] || txt(c);
 }
 const lastAction = (tid) => arr(BOOK.data?.actions).find((a) => a.trigger === tid) || null;
 
@@ -268,20 +268,20 @@ export function judgeTab(sc, { rows, nameOf, earnOf }) {
   const keys = [...held.map((r) => r.key), ...[...S.keys()].filter((k) => sc === 'all' && !held.some((r) => r.key === k))];
   keys.sort((x, y) => (S.has(y) ? 1 : 0) - (S.has(x) ? 1 : 0)); /* 판단 칸이 있는 종목 먼저 */
   const trig = trigsFor(sc);
-  const brk = (k) => { const d = trig.filter((t) => t.target === k && isOpen(t) && sideOf(t) === 'sell').map(distOf).filter((x) => x != null); return d.length ? d.sort((a, b) => Math.abs(a) - Math.abs(b))[0] : null; };
+  const brkT = (k) => trig.filter((t) => t.target === k && isOpen(t) && sideOf(t) === 'sell' && distOf(t) != null).sort((a, b) => Math.abs(distOf(a)) - Math.abs(distOf(b)))[0] || null;
   const rowsH = keys.map((k) => {
     const s = S.get(k) || {}, r = held.find((x) => x.key === k), c = callOf(s), hv = s.hold_vote || {};
     const nNot = hv.n_not_hold ?? (Array.isArray(hv.probs) ? hv.probs.filter((p) => p >= 50).length : null), nAll = arr(hv.council).length || arr(hv.probs).length || 3;
-    const bd = s.break_distance ?? brk(k);
+    const bT = brkT(k), bd = bT ? null : s.break_distance;
     const tk = trig.filter((t) => t.target === k && isOpen(t));
     const tNear = tk.filter((t) => distOf(t) != null).sort((a, b) => Math.abs(distOf(a)) - Math.abs(distOf(b)))[0];
-    const nc = s.next_check || earnOf(k) || (tNear ? `${sideOf(tNear) === 'sell' ? '줄이자' : '사자'} ${condTxt(tNear.cond)}` : tk[0] ? condTxt(tk[0].cond) : '');
+    const nc = s.next_check || earnOf(k) || (tNear ? `${sideOf(tNear) === 'sell' ? '줄이자' : '사자'} ${tNear.label || condTxt(tNear.cond)}` : tk[0] ? (tk[0].label || condTxt(tk[0].cond)) : '');
     return `<tr class="jrow" data-k="${esc(k)}" tabindex="0"><td data-l="종목"><b>${esc(nameOf(k))}</b>${r ? ` <span class="cap">${pct(r.weight)}</span>` : ' <span class="cap">판단만</span>'}</td>
       <td data-l="판단">${c ? `<span class="pill ${CALLC[c] || ''}">${esc(c)}</span>` : '<span class="cap">–</span>'}</td>
       <td data-l="이유">${esc(s.line || (s.me ? firstLine(s.me) : '다음 판단에서 봐요'))}</td>
       <td data-l="안 갖는다" class="r num">${nNot == null ? '–' : `안 갖는다 ${nNot}/${nAll}`}</td>
       <td data-l="다음 확인" class="num">${esc(nc || '–')}</td>
-      <td data-l="판단 바뀌는 선" class="r num">${bd == null ? '–' : typeof bd === 'number' ? (bd < 0 ? `${Math.abs(bd).toFixed(1)}% 더 내리면` : bd > 0 ? `${bd.toFixed(1)}% 더 오르면` : '지금 선 위') : esc(bd)}</td></tr>
+      <td data-l="판단 바뀌는 선" class="r num">${bT ? howTxt(bT) : bd == null ? '–' : typeof bd === 'number' ? (bd < 0 ? `${Math.abs(bd).toFixed(1)}% 더 내리면` : bd > 0 ? `${bd.toFixed(1)}% 더 오르면` : '지금 선 위') : esc(bd)}</td></tr>
       <tr class="jmore" data-for="${esc(k)}" hidden><td colspan="6">${stockDetail(s)}</td></tr>`;
   }).join('');
   return `<section class="card verdict">
@@ -425,6 +425,14 @@ export function bindBt(box, onBacktest) {
 /* ------------------------------------------------------------------ 행동 요령 탭 */
 /* 12/12 05:51 석스님: [했음/안 함] 묻지 않음 — "계좌를 바꾸면 너가 알아서 확인" · 선 위에 '사자/줄이자'를 직접 · 종목별 차트 하나에 선과 수치 */
 const CH = { done: '했음', skip: '안 함', later: '나중에', auto_done: '계좌에서 확인 — 했음', auto_other: '계좌에서 확인 — 다른 것을 함', auto_none: '계좌에서 확인 — 그대로' };
+/* 12/12 06:07 석스님 "몇%오르면 옆에 구체적 수치 … 얼마가 되면" — 거리와 그 가격(이동평균 선은 오늘 값, 서버가 15분마다 새로 잼) */
+const lvlOf = (t) => (t.measure || {}).level;
+export function howTxt(t) {
+  const d = distOf(t), lv = lvlOf(t), cur = curK(t.target);
+  if (d == null) return '';
+  const m = t.measure || {}, at = t.cond?.type === 'price_range' && m.lo != null && m.hi != null ? ` <b class="at">${esc(fmtPrice(m.lo, cur))}~${esc(fmtPrice(m.hi, cur))}</b>` : lv != null ? ` <b class="at">${esc(fmtPrice(lv, cur))}</b>` : '';
+  return d < 0 ? `${Math.abs(d).toFixed(1)}% 더 내리면${at}` : d > 0 ? `${d.toFixed(1)}% 더 오르면${at}` : `지금 선 위${at}`;
+}
 const SAY = (t) => (sideOf(t) === 'sell' ? '줄이자' : sideOf(t) === 'buy' ? '사자' : '확인');
 const priceOf = (t) => { const m = t.measure || {}; return t.cond?.type === 'price_range' ? [m.lo, m.hi] : m.level != null ? [m.level] : []; };
 export function actTab(sc, { nameOf }) {
@@ -437,7 +445,7 @@ export function actTab(sc, { nameOf }) {
   const withD = open.filter((t) => distOf(t) != null);
   const sells = withD.filter((t) => sideOf(t) === 'sell').sort((a, b) => distOf(b) - distOf(a));
   const buys = withD.filter((t) => sideOf(t) !== 'sell').sort((a, b) => distOf(b) - distOf(a));
-  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num">${sgn(distOf(t))}</span> <span class="cap">${esc(condTxt(t.cond))}</span>${nearTag(t)}</a></li>`;
+  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num">${howTxt(t)}</span> <span class="cap">${esc(t.label || condTxt(t.cond))}</span>${nearTag(t)}</a></li>`;
   const byT = {}; for (const t of open) (byT[t.target] ||= []).push(t);
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
   return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b class="say ${sideOf(t)}">${SAY(t)}</b> <b>${esc(nm(t))}</b> — ${esc(condTxt(t.cond))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>할 일: <b>${esc(txt(t.action))}</b>${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
@@ -456,8 +464,8 @@ function tickCard(k, L, nm) {
   return `<section class="card tcard" id="t-${esc(k)}">
     <div class="spread"><h3>${esc(nm)}</h3>${m0.now ? `<span class="cap">지금 ${esc(fmtPrice(m0.now, curK(k)))}</span>` : ''}</div>
     ${priced.length ? `<div class="tchart" data-tk="${esc(k)}"><p class="cap">1년 가격 불러오는 중…</p></div>` : ''}
-    <ul class="tlist">${L.map((t) => { const d = distOf(t), how = d == null ? '' : d < 0 ? `${Math.abs(d).toFixed(1)}% 더 내리면` : d > 0 ? `${d.toFixed(1)}% 더 오르면` : '지금 선 위';
-      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(condTxt(t.cond))}</b>${how ? ` <span class="num">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'}${nearTag(t)}<br>${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
+    <ul class="tlist">${L.map((t) => { const how = howTxt(t);
+      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(t.label || condTxt(t.cond))}</b>${how ? ` <span class="num">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'}${nearTag(t)}<br>${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
   </section>`;
 }
 async function drawTickChart(el, k, L) {
