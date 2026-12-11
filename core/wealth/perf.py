@@ -14,7 +14,7 @@
    path-<계좌>-<방향>   판단의 paths(지금 포트에서 바꾸라는 대로 = '당신 길') weights_after
    체결은 추천이 나온 뒤 처음 끝나는 미국장 종가(한국 낮·미국장 닫힌 뒤면 다음 미국 거래일), 수수료 없음, 배당 재투자(조정 종가).
    시세가 없는 종목(상장 기간 짧음 등)은 그 몫을 현금(0%)으로 두고 missing에 적음.
-③ 결정 채점 — 장부 wealth/actions.jsonl(발동 띠 [했음]/[안 함] — 트리거 target·side로 종목·방향) 마다
+③ 결정 채점 — 장부 wealth/actions.jsonl(12/12부터 자동 채점 auto_act.py — auto_done·auto_other·auto_none, 옛 [했음]/[안 함]도 — 트리거 target·side로 종목·방향) 마다
    '했을 때 vs 안 했을 때' 그 뒤 5·21거래일 차이(산다=종목−SPY, 판다=SPY−종목; did=false면 놓친 차이로 부호만 뒤집어 보임).
 
 쓰는 곳(비공개 장부만): wealth/score/daily.jsonl · wealth/score/summary.json · wealth/model/<포트>/{nav,trades}.jsonl ·
@@ -424,12 +424,21 @@ def _decision_rows(L):
     tg = B.load(os.path.join(L, 'wealth', 'triggers.json'), {}) or {}
     tg = {x.get('id'): x for x in ((tg.get('triggers') if isinstance(tg, dict) else tg) or []) if isinstance(x, dict)}
     out = []
+    seen = set()
     for a in B.read_jsonl(os.path.join(L, 'wealth', 'actions.jsonl')):
-        if a.get('choice') not in ('done', 'skip'):
+        # 12/12 자동 채점(auto_act.py): auto_done=했음 · auto_other(다른 종목만 바뀜)·auto_none(7거래일 그대로)=안 함. 트리거마다 첫 결정만
+        if a.get('choice') not in ('done', 'skip', 'auto_done', 'auto_other', 'auto_none') or a.get('trigger') in seen:
             continue
+        seen.add(a.get('trigger'))
         t = tg.get(a.get('trigger')) or {}
         ma = t.get('model_action') or {'action': t.get('side'), 'ticker': str(t.get('target') or '').split(':')[-1]}
-        out.append({'id': a.get('trigger'), 'at': a.get('at') or t.get('checked') or t.get('made'), 'did': a['choice'] == 'done', 'model_action': ma})
+        did = a['choice'] in ('done', 'auto_done')
+        at = t.get('fired_at') if str(a['choice']).startswith('auto') else None   # 자동은 발동 시각부터 잼
+        row = {'id': a.get('trigger'), 'at': at or a.get('at') or t.get('checked') or t.get('made'), 'did': did, 'model_action': ma,
+               'by': a.get('by') or 'human', 'choice': a['choice']}
+        if a['choice'] == 'auto_other':
+            row['other'] = a.get('detail') or {}
+        out.append(row)
     for a in B.read_jsonl(os.path.join(L, 'wealth', 'acks.jsonl')):
         if a.get('what') == 'action' and a.get('did') is not None:
             out.append(a)
@@ -444,7 +453,10 @@ def decisions(L, px, us_days):
         if not t or ma.get('action') not in ('buy', 'sell'):
             continue
         d = trade_day(a.get('at'), us_days) if a.get('at') else None
-        r = {'id': a.get('id'), 'date': d, 'did': bool(a.get('did')), 'action': ma.get('action'), 'h': {}}
+        r = {'id': a.get('id'), 'date': d, 'did': bool(a.get('did')), 'action': ma.get('action'), 'h': {},
+             'by': a.get('by') or 'human', 'choice': a.get('choice')}
+        if a.get('other') is not None:
+            r['other'] = a['other']     # 무엇을 대신 샀나·팔았나(종목 이름 — 비공개 장부에만)
         if d:
             i = us_days.index(d)
             for h in (5, 21):
@@ -546,6 +558,12 @@ def cal_run(L, hub, dry=False, today=None):
 def run(L, hub, dry=False, fetch=True, today=None):
     L, hub = os.path.realpath(L), os.path.realpath(hub)
     today = today or f'{B.now():%Y-%m-%d}'
+    if not dry:
+        try:
+            import auto_act
+            auto_act.run(L)          # 12/12 행동 요령 자동 채점 — 결정 채점 전에
+        except Exception as e:  # noqa: BLE001
+            print(f'자동 채점 못 함 {type(e).__name__}')
     snaps = snapshots(L)
     ev, pending = port_events(L)
     held = {t for _, s in snaps for a in s.values() for t in a['rows']}

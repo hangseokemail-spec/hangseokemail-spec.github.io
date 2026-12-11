@@ -386,6 +386,15 @@ def material(data, hub, q, scope, book=None):
     tx = lambda x: x if isinstance(x, str) else (x.get('text') or x.get('what') or x.get('why') or '') if isinstance(x, dict) else str(x)
     judg = None
     if j:
+        try:     # 12/12 do_now가 글자 하나씩 쪼개진 판도 글 목록으로(judge_lint)
+            import sys
+            if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import judge_lint
+            j = dict(j)
+            judge_lint.normalize(j, scope)
+        except Exception:
+            pass
         judg = {'at': j.get('at') or j.get('made'), 'verdict': j.get('verdict'), 'headline': j.get('headline'),
                 'do_now': [tx(x) for x in arr(j.get('do_now'))][:3],
                 'stocks': [{'t': s.get('ticker') or s.get('key'), 'call': (s.get('mine') or {}).get('call') if isinstance(s.get('mine'), dict) else s.get('mine')}

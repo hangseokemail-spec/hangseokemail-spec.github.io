@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""판단 한 장 검사·고침 (석스님 12/12 05:51 "뭘 하나 바꾸면 그에 연동된거 한꺼번에 바꿔" — 판단을 쓰는 모든 쪽이 같은 규칙).
+
+  python3 core/wealth/judge_lint.py check <판단.json> [--scope a1|all] [--prev <앞 판.json>] [--fix]
+
+쓰는 쪽(물어보기 API ask_api.py · 보유 바뀜 자동 판단 · B·API 판단 세션 — JUDGE.md 3절)은 판단 파일을 쓰기 전에 이걸 거친다.
+ 고치는 것(--fix, 그리고 거울·물어보기가 읽을 때 normalize):
+  - do_now는 늘 글 목록. 글 하나면 [글], 글자 하나씩 쪼개진 목록(12/12 05:50 a1 판)은 다시 붙임
+  - 추천 넷(picks·model_ports)은 모아보기(all) 판단에만 — 계좌 판단에서는 뺌
+ 막는 것(고쳐 써야 함 — 종료 코드 1):
+  - 옛 이름(아래 OLD_NAMES — JUDGE.md '옛 이름 금지 목록')이 글에 있음(기록 칸 port_changes·port_checks·history는 안 봄)
+  - 앞 판의 headline·do_now·stocks.me를 그대로 베낌(그 순간 상태로 새로 써야 함)
+출력에 종목·숫자를 찍지 않는다.
+"""
+import argparse, json, os, sys
+
+OLD_NAMES = ('바벨', '편집장 포트', '공격 강화', '방어 보강', 'MDD 낮추기', '깨짐')
+SKIP_KEYS = ('port_changes', 'port_checks', 'history', 'changed', 'changed_auto', 'prev', 'id', 'file')
+ALL_ONLY = ('picks', 'model_ports')
+
+
+def _do_now(v):
+    if v is None:
+        return []
+    if isinstance(v, str):
+        return [v] if v.strip() else []
+    if isinstance(v, dict):
+        return [v]
+    if isinstance(v, list):
+        strs = [x for x in v if isinstance(x, str)]
+        if len(v) > 2 and len(strs) == len(v) and sum(1 for x in strs if len(x) <= 1) >= len(v) * 0.8:
+            s = ''.join(strs).strip()        # 글자 하나씩 쪼개진 판
+            return [s] if s else []
+        return [x for x in v if (x.strip() if isinstance(x, str) else x)]
+    return [str(v)]
+
+
+def normalize(j, scope=None):
+    """제자리 고침 → 고친 것 목록."""
+    fixed = []
+    if not isinstance(j, dict):
+        return fixed
+    if 'do_now' in j:
+        n = _do_now(j['do_now'])
+        if n != j['do_now']:
+            j['do_now'] = n
+            fixed.append('do_now 글 목록으로')
+    if scope and scope != 'all':
+        for k in ALL_ONLY:
+            if k in j:
+                j.pop(k)
+                fixed.append(f'계좌 판단에서 {k} 뺌')
+    return fixed
+
+
+def _walk(v, key=''):
+    if key in SKIP_KEYS:
+        return
+    if isinstance(v, str):
+        yield key, v
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            yield from _walk(x, k)
+    elif isinstance(v, list):
+        for x in v:
+            yield from _walk(x, key)
+
+
+def old_names(j):
+    hit = set()
+    for _, s in _walk(j):
+        for w in OLD_NAMES:
+            if w in s:
+                hit.add(w)
+    return sorted(hit)
+
+
+def _me(j):
+    return [(s.get('ticker') or s.get('key'), json.dumps(s.get('mine') if 'mine' in s else s.get('me'), ensure_ascii=False, sort_keys=True))
+            for s in (j.get('stocks') or []) if isinstance(s, dict) and ('mine' in s or 'me' in s)]
+
+
+def copied(j, prev):
+    if not isinstance(prev, dict) or not prev:
+        return []
+    out = []
+    if j.get('headline') and j.get('headline') == prev.get('headline'):
+        out.append('headline')
+    if _do_now(j.get('do_now')) and _do_now(j.get('do_now')) == _do_now(prev.get('do_now')):
+        out.append('do_now')
+    a, b = _me(j), _me(prev)
+    if a and a == b and len(a) >= 2:
+        out.append('stocks.me')
+    return out
+
+
+def check(j, scope=None, prev=None):
+    """→ (고친 것, 막는 것)."""
+    fixed = normalize(j, scope)
+    block = [f'옛 이름: {w}' for w in old_names(j)]
+    block += [f'앞 판 베낌: {k}' for k in copied(j, prev)]
+    return fixed, block
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['check'])
+    ap.add_argument('file')
+    ap.add_argument('--scope', default=None, help='계좌 id 또는 all (없으면 파일이 든 폴더 이름)')
+    ap.add_argument('--prev', default=None)
+    ap.add_argument('--fix', action='store_true')
+    a = ap.parse_args()
+    with open(a.file, encoding='utf-8') as f:
+        j = json.load(f)
+    scope = a.scope or os.path.basename(os.path.dirname(os.path.abspath(a.file)))
+    prev = None
+    if a.prev:
+        with open(a.prev, encoding='utf-8') as f:
+            prev = json.load(f)
+    fixed, block = check(j, scope, prev)
+    if a.fix and fixed:
+        with open(a.file, 'w', encoding='utf-8') as f:
+            json.dump(j, f, ensure_ascii=False, indent=1)
+    print(f"고침 {len(fixed)}{' (씀)' if a.fix and fixed else ''}: {', '.join(fixed) or '-'} · 막음 {len(block)}: {', '.join(block) or '-'}")
+    sys.exit(1 if block else 0)
+
+
+if __name__ == '__main__':
+    main()

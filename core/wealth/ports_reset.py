@@ -17,6 +17,8 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
@@ -46,7 +48,7 @@ def main():
     if ed and not any(x['direction'] == spec.get('allround_name', '올라운드') for x in picks):   # spec에 올라운드가 없을 때만 옛 편집장 포트를 옮김
         a4 = copy.deepcopy(ed)
         a4['title'] = a4['direction'] = spec.get('allround_name', '올라운드')
-        a4['rule'] = '옛 편집장 포트 그대로(석스님 12/11 19:48 "4번은 지금 그대로")'
+        a4['rule'] = '옛 4번 포트 그대로(석스님 12/11 19:48 "4번은 지금 그대로")'
         picks.append(a4)
         w = a4.get('weights') or {h.get('ticker'): h.get('weight') for h in (edm or {}).get('holdings') or []}
         mps.append({'direction': a4['direction'], 'holdings': [{'ticker': t, 'weight': x} for t, x in w.items()],
@@ -57,8 +59,15 @@ def main():
     new.update({'id': 'all/' + name, 'at': now.isoformat(timespec='minutes'), 'picks': picks, 'model_ports': mps,
                 'ports_spec': spec.get('id'), 'ports_rule': spec.get('rule'), 'made_by': spec.get('by'),
                 'from_judgment': os.path.basename(fs[-1])})
+    # 12/12 석스님 "연동된 거 한꺼번에" — 앞 판의 headline·do_now를 베끼지 않는다(12/11 2017·12/12 0040 판이 옛 글을 들고 있었음)
+    new['headline'] = '추천 포트 넷을 새 판으로 바꿨다 — 공격·방어·노후·올라운드, 보유 판단은 다음 판단에서 다시 본다'
+    new['do_now'] = ['오늘 할 일 없음 — 추천 포트만 새 판으로 바뀜']
     new.pop('alternatives', None)
     new.pop('paths', None)   # '내 포트에서 가는 길'은 옛 판 기준이라 새 판에서는 뺌(석스님 '내 포트 기준하지 말고')
+    import judge_lint
+    _, block = judge_lint.check(new, 'all', last)
+    if block:
+        print('판단 검사 경고:', ', '.join(b.split(':')[0] for b in block), f'{len(block)}건 — 다음 판단에서 고쳐 쓰기')
     if a.dry:
         print('새 판(시험):', len(picks), '포트 ·', '올라운드 있음' if ed else '편집장 포트 없음'); return 0
     with open(os.path.join(d, name), 'w', encoding='utf-8') as f:

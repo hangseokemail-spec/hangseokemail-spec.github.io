@@ -523,6 +523,14 @@ def _judgments(L):
                          'confidence': j.get('confidence'), 'fp': j.get('fp'), 'by': j.get('by'), 'model': j.get('model')})
         if isinstance(latest, dict):
             latest = {**latest, 'id': f'{os.path.basename(d)}/{os.path.basename(files[0])}'}
+            try:     # 12/12 판단 쓰는 쪽 규칙(judge_lint) — do_now 글 목록, 추천 넷은 all에만
+                import sys
+                if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import judge_lint
+                judge_lint.normalize(latest, os.path.basename(d))
+            except Exception:
+                pass
             if not latest.get('changed') and hist:   # 12절 '지난 판단과 달라진 점' — 없으면 결론 비교
                 h0 = hist[0]
                 if h0.get('verdict') and h0.get('verdict') != latest.get('verdict'):
@@ -731,6 +739,14 @@ def sync(L, data):
             with open(p, 'w', encoding='utf-8') as f:
                 json.dump(obj, f, ensure_ascii=False, indent=1)
         os.remove(work)
+    try:
+        import sys
+        if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import auto_act      # 12/12 계좌가 바뀌면 행동 요령을 자동 채점(사람에게 묻지 않음)
+        auto_act.run(L)
+    except Exception as e:
+        print(f'자동 채점 못 함 {type(e).__name__}')
     try:
         notify(L, _load(os.path.join(db, 'accounts.json')))
     except Exception as e:
