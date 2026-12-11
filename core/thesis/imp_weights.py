@@ -99,17 +99,22 @@ def fill_of(cards):
     return round(vs[n // 2] if n % 2 else (vs[n // 2 - 1] + vs[n // 2]) / 2, 3)
 
 
-def blend(pub, old, I, date=None, fill=None):
+OLD_SCALE = 1.3   # 옛 점수(score+파급력, 최대 130)를 0~100으로 — 12/11 검수 8: min(100, 옛)은 상위권이 포화(9건 중 6건)해 파급력 반쪽이 상수였음
+
+
+def blend(pub, old, I, date=None, fill=None, shadow=False):
     """old = score+파급력, I = 선점 중요도. apply_from 전이면 old 그대로(옛 순서 — I는 그림자로만).
-    적용 뒤 I가 None이면 fill(그날 I 중앙값 — fill_of)로 섞는다. fill도 None이면 old 그대로(옛 호출 호환)."""
-    if not applies(pub, date):
+    적용 뒤 I가 None이면 fill(그날 I 중앙값 — fill_of)로 섞는다. fill도 None이면 old 그대로(옛 호출 호환).
+    옛 점수는 min(130, 옛)/1.3으로 비례(검수 8). shadow=True(그림자 'new'·석코노미 rank_shadow)는 적용일·비상 전환을
+    보지 않고 언제나 새 순서로 셈한다(12/11 검수 4 — 비상 전환이 켜져도 그림자까지 옛 순서가 되지 않게)."""
+    if not shadow and not applies(pub, date):
         return old
     if I is None:
         I = fill
     if I is None:
         return old
     w = load(pub)
-    return round(w['impact'] * min(100.0, old) + w['preempt'] * I, 3)
+    return round(w['impact'] * (min(130.0, old) / OLD_SCALE) + w['preempt'] * I, 3)
 
 
 def metrics_doc(date, brief=None, seokonomy=None):
@@ -135,15 +140,16 @@ def selftest():
     assert (s['impact'], s['preempt']) == (0.3, 0.7), s
     assert b.get('quiet_top3_min') == 1 and 'quiet_top3_min' not in s
     assert blend('brief', 120, None) == 120                      # I 없으면 옛 순서
-    assert blend('brief', 120, 80) == 90.0                       # 0.5·100 + 0.5·80
-    assert blend('seokonomy', 60, 80) == 74.0                    # 0.3·60 + 0.7·80
+    assert blend('brief', 120, 80) == 86.154                     # 0.5·120/1.3 + 0.5·80(검수 8 — 옛 min(100)은 90)
+    assert blend('brief', 130, 80) == blend('brief', 200, 80) == 90.0   # 130 넘으면 130으로
+    assert blend('seokonomy', 60, 80) == 69.846                  # 0.3·60/1.3 + 0.7·80
     # 같은 두 카드라도 주간지는 선점 쪽이 앞선다
     hi_impact, hi_pre = (90, 40), (50, 80)
-    assert blend('brief', *hi_impact) == blend('brief', *hi_pre) == 65.0  # 일간지 5:5 — 둘이 같음
+    assert (blend('brief', *hi_impact), blend('brief', *hi_pre)) == (54.615, 59.231)  # 일간지 5:5 — 옛 점수를 1.3으로 나눠 선점 쪽이 조금 앞섬
     assert blend('seokonomy', *hi_pre) > blend('seokonomy', *hi_impact)
     assert blend('brief', 120, 80, date='2026-12-11') == 120    # 적용 전날(브리프 적용 12/12 — 12/11 안전장치 오작동으로 하루 밀림) — 옛 순서
-    assert blend('brief', 120, 80, date='2026-12-12') == 90.0
-    assert blend('brief', 120, None, date='2026-12-12', fill=40) == 70.0   # I 없음 → 그날 중앙값으로 섞음(검수 1)
+    assert blend('brief', 120, 80, date='2026-12-12') == 86.154
+    assert blend('brief', 120, None, date='2026-12-12', fill=40) == 66.154   # I 없음 → 그날 중앙값으로 섞음(검수 1)
     assert blend('brief', 120, None, date='2026-12-11', fill=40) == 120   # 적용 전엔 채우지 않음
     assert fill_of([{'imp': {'I': 30}}, {'imp': {'I': 70}}, {}]) == 50.0 and fill_of([{}]) == I_FILL and fill_of([{'imp': {'I': 10}}]) == 10
     assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
@@ -154,6 +160,8 @@ def selftest():
         FALLBACK = os.path.join(tempfile.mkdtemp(), 'brain_fallback.json')
         json.dump({'on': True, 'why': ['시험']}, open(FALLBACK, 'w', encoding='utf-8'))
         assert applies('brief', '2026-12-12') is False and blend('brief', 120, 80, date='2026-12-12') == 120
+        assert blend('brief', 120, 80, date='2026-12-12', shadow=True) == 86.154   # 그림자는 비상 전환과 상관없이 새 순서(검수 4)
+        assert blend('seokonomy', 60, 80, shadow=True) == 69.846
         json.dump({'on': False}, open(FALLBACK, 'w', encoding='utf-8'))
         assert applies('brief', '2026-12-12') is True
     finally:

@@ -312,6 +312,22 @@ def load_jobs():
 
 
 SERVER = {}  # jobs.json 'server' 칸(2GB 모드 설정)
+# skip_if를 보는 실행 이유 기본값 — 12/11 검수 12: once 잡이 skip_if를 평가하지 않아 04:05 안전장치가 오작동(상대 경로 탓이 아니었음).
+SKIP_ON_DEFAULT = ['cron', 'after', 'queue', 'once']
+
+
+def skip_if_warnings(jobs):
+    """skip_if가 있는데 그 잡이 실제로 도는 이유(once·cron·after)에서는 평가되지 않는 잡 — 잡 검사 경고(12/11 검수 12)."""
+    out = []
+    for j in jobs.values():
+        if not j.get('skip_if') or not j.get('enabled', True):
+            continue
+        on = j.get('skip_on', SKIP_ON_DEFAULT)
+        ways = [w for w, k in (('once', 'once'), ('cron', 'cron'), ('after', 'after')) if j.get(k)]
+        miss = [w for w in ways if w not in on]
+        if ways and len(miss) == len(ways):
+            out.append(f"{j['name']}: skip_if가 있는데 실행 이유 {'/'.join(ways)}에서 평가 안 됨(skip_on {on})")
+    return out
 
 
 def _hm(t):
@@ -906,7 +922,7 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                 if src in sec:
                     env[dst] = sec[src]
             cwd = os.path.join(d, job.get('cwd', ''))
-            if job.get('skip_if') and why in job.get('skip_on', ['cron', 'after', 'queue']):
+            if job.get('skip_if') and why in job.get('skip_on', SKIP_ON_DEFAULT):
                 r = subprocess.run(['bash', '-c', job['skip_if']], cwd=cwd, env=env, stdout=logf, stderr=subprocess.STDOUT)
                 if r.returncode == 0:
                     logf.write('건너뜀(skip_if — 이미 됨)\n')
@@ -1318,6 +1334,8 @@ def cmd_dry():
     g = SERVER.get('game_hours')
     print(f'지금 {now:%Y-%m-%d %H:%M} KST · 작업 {len(jobs)}개 · 비밀값 {len(sec)}개 들어 있음(값은 안 보임) · 2GB 모드(큰 자리 하나 + 작은 자리 하나 — 작은 자리는 mem_mb < ' + str(SERVER.get('light_mb', 100)) + 'MB)'
           f"{' · 게임 시간(' + '~'.join(g) + ', 무거운 작업 미룸)' if game_time(now) else ''}{' · 아침 창(순서 우선)' if morning_rank(now, '') else ''}")
+    for w in skip_if_warnings(jobs):
+        print('  경고 ' + w)
     for j in sorted(jobs.values(), key=lambda x: (lane_of(x), x['name'])):
         if not j.get('enabled', True) or j.get('where') == 'cloud':
             print(f"  [{'꺼짐' if not j.get('enabled', True) else '클라우드'}] {j['name']:24s} {j.get('note', '')[:60]}")

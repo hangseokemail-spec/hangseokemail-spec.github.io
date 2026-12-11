@@ -142,13 +142,14 @@ def _quiet(c, strict=True):
 
 def _rank(c):
     """순위 점수 = score + 파급력(시총·업종 범위·지수 영향, 0~30) — 12/9 14:20 ② '순서는 파급력 순'.
-    적용일 뒤에는 브리프 무게로 섞음: 0.5·min(100, score+파급력) + 0.5·I (core/thesis/imp_weights.json 'brief' — 12/9 16:52 석스님).
+    적용일 뒤에는 브리프 무게로 섞음: 0.5·min(130, score+파급력)/1.3 + 0.5·I(12/11 검수 8) (core/thesis/imp_weights.json 'brief' — 12/9 16:52 석스님).
     I가 없는 카드는 그날 계산된 I 중앙값(_FILL, 없으면 50)으로 섞는다 — 옛 점수(최대 130) 그대로 두면 I 있는 카드(최대 100)를
     밀어내던 것(12/10 검수 1). 적용일 전·old 모드는 옛 순서 그대로."""
     old = (c.get('score') or 0) + rules.impact(c)
     if _MODE[0] == 'old':
         return old
-    return imp_weights.blend('brief', old, imp_weights.imp_of(c), date=None if _MODE[0] == 'new' else _ED[0], fill=_FILL[0])
+    return imp_weights.blend('brief', old, imp_weights.imp_of(c), date=None if _MODE[0] == 'new' else _ED[0], fill=_FILL[0],
+                             shadow=_MODE[0] == 'new')   # 그림자 'new'는 비상 전환과 상관없이 새 순서(12/11 검수 4)
 
 
 def diversify(pick, rest, need=rules.MIN_SECTORS, fixes=None):
@@ -349,7 +350,10 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
             pick[r - 1]['merge_with'] = [x for x in g['ranks'] if x != r]
             pick[r - 1]['merge_strong'] = bool(g.get('strong_pairs', {}).get(r))
     offs = [s for s in pick if s['off_axis']]
-    return {'ed': date, 'asks': [a['card'] for a in asks], 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads),
+    sh = None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads)
+    if sh is not None:
+        sh['asks'] = [a['card'] for a in asks]   # 지정 꼭지 — 지표 M1~M4 'new'에서 뺌(12/11 검수 5)
+    return {'ed': date, 'asks': [a['card'] for a in asks], 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': sh,
             'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
             'week_windows': week_windows(date),
             '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. '
@@ -435,7 +439,8 @@ def shadows(cards, uniq, pick, date, need_off, recent, ledger_threads):
     random.Random(str(date)).shuffle(rnd)
     n = len(pick)
     return {'used': [s.get('card') for s in pick if s.get('card')], 'new': new_run, 'old': old, 'spread': spread[:n], 'random': rnd[:n],
-            'applied': imp_weights.applies('brief', date), 'scored': sum(1 for c in uniq if imp_weights.imp_of(c) is not None)}
+            'applied': imp_weights.applies('brief', date), 'scored': sum(1 for c in uniq if imp_weights.imp_of(c) is not None),
+            'cands': len(uniq)}   # 후보 수 — brain_metrics가 scored/cands 50% 미만이면 hq 편지(12/11 검수 11)
 
 
 def has_i(x):

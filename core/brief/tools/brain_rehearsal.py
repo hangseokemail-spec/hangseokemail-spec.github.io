@@ -238,7 +238,7 @@ def rank_md(date, new, old, ed_items, cmap, ed_titles):
             imp = (cmap.get(k) or {}).get('imp') or {}
             c = cmap.get(k) or {}
             L.append(f"| {k} | {side} | {c.get('score')} | {rules.impact(c) if c else ''} | {imp.get('I')} | {imp.get('L')} | {imp.get('P')} | "
-                     f"{imp.get('K_eff')} | {BS.imp_weights.blend('brief', (c.get('score') or 0) + rules.impact(c), imp_weights.imp_of(c), fill=imp_weights.fill_of(cmap.values())) if c else ''} | {s.get('why') or ''} |")
+                     f"{imp.get('K_eff')} | {BS.imp_weights.blend('brief', (c.get('score') or 0) + rules.impact(c), imp_weights.imp_of(c), fill=imp_weights.fill_of(cmap.values()), shadow=True) if c else ''} | {s.get('why') or ''} |")
     L += ['', '## 보정·구제 기록', '', '```', json.dumps(new.get('fixes'), ensure_ascii=False), '```', '']
     return '\n'.join(L)
 
@@ -295,7 +295,7 @@ def seokonomy_rank(ledger, ctx_for, day=SEOK_DAY, top=10):
             uniq.append(c)
     old = lambda c: (c.get('score') or 0) + rules.impact(c)
     fill = imp_weights.fill_of(uniq)   # I 없는 카드는 그 주 중앙값(12/10 검수 1 — week.py rank_shadow와 같게)
-    new = lambda c: imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None, fill=fill)
+    new = lambda c: imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None, fill=fill, shadow=True)
     a = [c['event_id'] for c in sorted(uniq, key=lambda c: (-new(c), c['event_id']))][:top]
     b = [c['event_id'] for c in sorted(uniq, key=lambda c: (-old(c), c['event_id']))][:top]
     w = imp_weights.load('seokonomy')

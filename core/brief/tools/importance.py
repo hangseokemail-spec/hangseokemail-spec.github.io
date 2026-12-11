@@ -432,6 +432,17 @@ def X_term(ctx, c, known):
     return 1.0 if (s > 0 and z <= -1) or (s < 0 and z >= 1) else 0.0
 
 
+def _kday(e):
+    """보도 한 건의 KST 날짜(YYYY-MM-DD) — known_at이 UTC 시각이면 앞 10글자가 하루 어긋남(12/11 검수 15). 시각 없으면 day 그대로."""
+    x = _dtm(e.get('known_at'))
+    if x is not None:
+        return x.astimezone(KST).date().isoformat()
+    return str(e.get('known_at') or e.get('day') or '')[:10]
+
+
+CROWD_START = '2026-12-08'   # 보도 수집(알파카) 시작 — 30일 기준선이 덜 찬 동안은 이 날 뒤 날만으로 중앙값(검수 2)
+
+
 def P_crowd(ctx, c, day):
     syms = _strs(c.get('syms'))
     if not syms:
@@ -448,15 +459,22 @@ def P_crowd(ctx, c, day):
             continue   # 카드보다 뒤에 나온 기사는 세지 않음(그때 시점)
         if own and (e.get('url') in own or e.get('src_key') in own):
             continue   # 카드 자기 뿌리(원문)는 '퍼짐'으로 세지 않음(검수 8)
-        k = str(e.get('known_at') or e.get('day') or '')[:10]
+        k = _kday(e)
         if k:
             cnt[k] = cnt.get(k, 0) + 1
     if not cnt:
         return None   # 33일 보도 0건 = 잴 자료 없음 → 결측(조용함 1.0으로 세지 않음 — 검수 8)
     c72 = sum(v for k, v in cnt.items() if k > (d - dt.timedelta(days=3)).isoformat())
-    days30 = [cnt.get((d - dt.timedelta(days=i)).isoformat(), 0) for i in range(3, 33)]
-    m30 = max(statistics.median(days30), 1 / 3)
-    return _clip01(1 - min(1.0, c72 / (3 * m30)))
+    # 12/11 검수 2: 72시간 1건만 있어도 0이던 것(리허설 80건 중 77건 0.0) → 평소 3일 합 대비 배수로.
+    # m30 = 지난 30일(72시간 창 앞) 3일 합의 중앙값(바닥 1), 평소면 1, 평소의 3배면 0.
+    sums = []
+    for i in range(3, 31):
+        win = [(d - dt.timedelta(days=i + j)).isoformat() for j in range(3)]
+        if min(win) < CROWD_START:
+            continue   # 수집 시작 전 날이 낀 창은 뺌(있는 날만으로)
+        sums.append(sum(cnt.get(x, 0) for x in win))
+    m30 = max(statistics.median(sums), 1.0) if sums else 1.0
+    return _clip01(1 - min(1.0, max(0.0, c72 / m30 - 1) / 2))
 
 
 def P_cons(ctx, c, known):
@@ -866,7 +884,7 @@ def t_crowd(ctx, c, start, until):
         return None, '결측'
     by = {}
     for e in ev:
-        k = str(e.get('known_at') or e.get('day') or '')[:10]
+        k = _kday(e)   # KST 날짜로 묶음(검수 15)
         if k:
             by.setdefault(k, []).append(e)
     d = d0
@@ -900,12 +918,46 @@ def t_cons(ctx, c, start, until):
     return None, '우측 검열'
 
 
+def eve_session(t_sel):
+    """선정 직전 세션 — 판 날짜 06:00 KST(SEL_HM)에 이미 끝난 마지막 미국 정규장 날짜(16:00 정각 마감 포함).
+    겨울엔 06:00 KST = 16:00 EST 정각이라 _last_close(풀에 아직 없는 마감은 뺌)와 하루 어긋난다(12/11 검수 3)."""
+    h, m = (int(x) for x in SEL_HM.split(':'))
+    cut = dt.datetime.combine(_ld(t_sel), dt.time(h, m), KST)
+    try:
+        from zoneinfo import ZoneInfo
+        ny = cut.astimezone(ZoneInfo('America/New_York'))
+    except Exception:  # noqa: BLE001
+        ny = cut.astimezone(dt.timezone(dt.timedelta(hours=-5)))
+    return (ny.date() if (ny.hour, ny.minute) >= (16, 0) else ny.date() - dt.timedelta(days=1)).isoformat()
+
+
+def z_eve(ctx, c, t_sel):
+    """선정 직전 세션의 초과수익 z(그 앞 60거래일 표준편차 기준) — 선정 전에 이미 난 반응(M1 '이미 알려짐', 검수 3). 없으면 None."""
+    er = _excess(ctx, c)
+    if not er or not t_sel:
+        return None
+    eve = eve_session(t_sel)
+    row = [(d, v) for d, v in er if d <= eve]
+    if not row:
+        return None
+    d0, v0 = row[-1]
+    if d0 <= str(_ld(eve) - dt.timedelta(days=5)):
+        return None   # 직전 세션 값이 없음(휴장 길게·자료 빔)
+    before = [v for d, v in er if d < d0][-60:]
+    if len(before) < 20:
+        return None
+    sd = statistics.pstdev(before)
+    return round(v0 / sd, 3) if sd else None
+
+
 def _er_after(ctx, c, start):
+    """선정 뒤 초과수익 — 선정 직전 세션(eve_session) '다음' 세션부터(검수 3). 직전 세션은 선정 전 정보라 뒤에도 앞(sd 기준)에도 안 넣음."""
     er = _excess(ctx, c)
     if not er:
         return None, None
-    before = [v for d, v in er if d < start][-60:]
-    after = [(d, v) for d, v in er if d >= start]
+    eve = eve_session(start)
+    before = [v for d, v in er if d < eve][-60:]
+    after = [(d, v) for d, v in er if d > eve]
     if len(before) < 20:
         return None, None
     return after, statistics.pstdev(before) or None
@@ -1040,6 +1092,7 @@ def preempt(ctx, cards_by_day, imp_by_day, since, until):
             tp, sp = t_px(ctx, c, t_sel, until)
             ld, ls = lead_days(ctx, t_sel, [tc, tn, tp])
             rec = {'card': k, 'day': day, 't_sel': in_sel, 't_code': t_code, 't_crowd': tc, 't_cons': tn, 't_px': tp,
+                   'z_eve': z_eve(ctx, c, t_sel),   # 선정 직전 세션 반응(검수 3 — M1 '이미 알려짐')
                    'state': {'crowd': sc, 'cons': sn, 'px': sp, 'lead': ls}, 'lead': ld, 'selected': bool(in_sel),
                    'I': x.get('I'), 'quiet': bool(x.get('L') is not None and x.get('P') is not None and x['L'] >= 0.6 and x['P'] >= 0.6),
                    'K': x.get('K'), 'label': label(ctx, c, t_sel, until), 'ver': VER}
@@ -1601,6 +1654,18 @@ def selftest():
     assert P_crowd(Ctx(day, news=lambda syms, x, y: []), q, day) is None            # 33일 0건 → 결측
     own = dict(h, src=[{'url': 'u:me', 'src_key': 'news:me'}])
     assert P_crowd(Ctx(day, news=lambda syms, x, y: [{'known_at': day, 'url': 'u:me'}] * 9 + [{'known_at': (_ld(day) - dt.timedelta(days=9)).isoformat()}]), own, day) == 1.0   # 자기 원문은 퍼짐으로 안 셈
+    # 12/11 검수 2: 72시간 1건만으로 0이 되지 않음 — 평소 3일 합(바닥 1) 대비 배수: 평소 1, 2배 0.5, 3배↑ 0
+    dd = '2026-12-31'
+
+    def _nw(k72, per_day):
+        base = [{'known_at': (_ld(dd) - dt.timedelta(days=i)).isoformat() + 'T12:00:00+09:00'} for i in range(3, 33) for _ in range(per_day)]
+        return Ctx(dd, news=lambda syms, x, y: base + [{'known_at': dd + 'T09:00:00+09:00'}] * k72)
+    qq = dict(q, known_at=dd + 'T23:00:00+09:00')
+    assert P_crowd(_nw(1, 0), qq, dd) == 1.0 and P_crowd(_nw(3, 1), qq, dd) == 1.0 and P_crowd(_nw(6, 1), qq, dd) == 0.5 and P_crowd(_nw(9, 1), qq, dd) == 0.0
+    # 검수 3: 겨울 06:00 KST = 16:00 EST 정각 — 그 세션은 선정 직전(이미 끝남), 여름도 전날 세션
+    assert eve_session('2026-12-11') == '2026-12-10' and eve_session('2026-07-10') == '2026-07-09' and eve_session('2026-12-15') == '2026-12-14'
+    # 검수 15: UTC 시각의 보도는 KST 날짜로 묶음(12/10 20:00 UTC = 12/11 KST)
+    assert _kday({'known_at': '2026-12-10T20:00:00+00:00'}) == '2026-12-11' and _kday({'day': '2026-12-10'}) == '2026-12-10'
     assert fill_known([{'id': 'k'}], '2026-12-10', 'am')[0]['known_at'] == '2026-12-10T05:50:00+09:00' and fill_known([{'id': 'k', 'known_at': 'x'}], '2026-12-10', 'am')[0]['known_at'] == 'x'
     assert _ev_root({'src': 'alpaca', 'metrics': {'source': 'fiscal.ai'}}) == 'alpaca:fiscal.ai' and _ev_root({'url': 'https://www.Reuters.com/a'}) == 'www.reuters.com'
     assert len({_ev_root({'src': 'alpaca', 'src_key': f'n{i}', 'metrics': {'source': 'benzinga'}}) for i in range(5)}) == 1   # 같은 매체 5건 = 뿌리 1

@@ -40,12 +40,13 @@ COST_MULT, COST_FLOOR = 1.5, 0.5    # 뇌 로직 새 비용 하루 평소 1.5배
 MONTH_CAP = 10.0                    # 새 정기 비용 월 10달러(M9)
 FEED_HOURS = 48                     # 핵심 피드 평일 시간 48시간
 CORE_FEEDS = ('feed-reports', 'feed-sec', 'feed-macro')
-BRAIN_JOBS = ('brain-recall', 'brain-preempt', 'brain-metrics', 'memory-replay')
+BRAIN_JOBS = ('brain-imp', 'brain-recall', 'brain-preempt', 'brain-metrics', 'memory-replay')   # brain-imp 더함(12/11 검수 11)
+IMP_COVER_MIN = 0.5                 # 그날 판 후보 중 I가 계산된 비율이 이보다 낮으면 hq 편지(즉시) — 검수 11
 TIME_TERMS = ('P_crowd', 'P_price', 'P_cons', 'X')   # 시세·보도·추정치를 읽는 칸 — 선정 뒤 자료가 샐 수 있는 곳(c1)
 TERM_TOL = 0.05                     # 그 칸(0~1)이 이만큼 넘게 다르면 샌 것으로 봄
 LEAK_TOL = 0.5                      # 다시 계산한 I가 저장값과 이만큼 넘게 다르면 '뒤 정보 섞임' 의심
 # 화면에 나오면 안 되는 설계 개념어(final.md 4절 '화면 글에 설계 개념어를 쓰지 않는 규칙')
-CONCEPT_RE = re.compile(r'뇌 로직|선점 점수|선점 구제|선행·선점|이미 알려짐|조용한 선행|활성도|그림자 판|사전등록|K_eff|P_crowd|P_cons|P_price|imp\.json|preempt|recall\[|t_sel|t_crowd|t_cons|t_px|L_src|lead_prior')
+CONCEPT_RE = re.compile(r'뇌 로직|선점 점수|선점 구제|선행·선점|이미 알려짐|조용한 선행|그림자 판|K_eff|P_crowd|P_cons|P_price|imp\.json|preempt|recall\[|t_sel|t_crowd|t_cons|t_px|L_src|lead_prior')
 PIN_KW = {'P-credit': ['신용 스프레드', '하이일드', '스프레드', '회사채'], 'P-funding': ['자금시장', 'SOFR', '레포', '단기자금', '유동성'],
           'P-vixterm': ['VIX', '변동성', '공포지수'], 'P-guide': ['가이던스'], 'P-export': ['수출통제', '수출 통제', '수출 규제', '반출'],
           'P-break': None}   # P-break는 금고 안(보유) — 공개 지면으로 잴 수 없음
@@ -144,6 +145,20 @@ def hot_of(ed):
     return ((ed or {}).get('front') or {}).get('hot') or []
 
 
+def front_order(ed, sh):
+    """지표 M1~M4의 'new' 줄(12/11 검수 5) — 지면(editions front.hot) 순서로 꼭지마다 첫 카드, 지정 꼭지(asks)는 뺀다.
+    판이 없거나 카드가 안 붙은 판이면 slate 'used'에서 asks만 뺀 것."""
+    asks = set((sh or {}).get('asks') or [])
+    out = []
+    for h in hot_of(ed):
+        cs = [c for c in (h.get('cards') or []) if isinstance(c, str)] if isinstance(h, dict) else []
+        if cs and cs[0] not in asks and cs[0] not in out:
+            out.append(cs[0])
+    if not out:
+        out = [c for c in ((sh or {}).get('used') or []) if c and c not in asks]
+    return out
+
+
 def front_text(ed):
     """화면에 나가는 글(앞면 전체) — 칸 이름은 빼고 값만."""
     out = []
@@ -173,10 +188,12 @@ def _top3(lst):
 
 
 def _known(cid, imp, recs):
-    """선정 때 '이미 알려짐' — t_crowd < t_sel(채점 줄) 또는 선정 때 P_price=0(없으면 P_crowd=0으로 대신)."""
+    """선정 때 '이미 알려짐' — t_crowd < t_sel(채점 줄), 선정 직전 세션 |z|≥2(채점 줄 z_eve), 또는 선정 때 P_price=0(없으면 P_crowd=0으로 대신)."""
     r = recs.get(cid)
     if r and r.get('t_crowd') and r.get('t_sel') and r['t_crowd'] < r['t_sel']:
         return True
+    if r and isinstance(r.get('z_eve'), (int, float)) and abs(r['z_eve']) >= 2:
+        return True   # 선정 직전 세션(겨울 16:00 EST 정각 마감)에 이미 |z|≥2 반응(12/11 검수 3)
     x = imp.get(cid) or {}
     if x.get('P_price') is not None:
         return x['P_price'] == 0
@@ -210,6 +227,7 @@ def collect(P, date):
         if not sh:   # 클라우드 slate가 그림자를 장부 사본에만 써 못 올린 날 — 허브 초안 slate.json의 shadow로(12/10 검수 6)
             sh = (_load(os.path.join(P.hub, 'core', 'brief', 'draft', d.isoformat(), 'slate.json'), {}) or {}).get('shadow')
         if sh:
+            sh = dict(sh, used=front_order(edition(P, d.isoformat()), sh))
             days.append((d.isoformat(), sh, (doc or {}).get('cards') or {}))
         d += dt.timedelta(days=1)
     return days, recs
@@ -502,7 +520,7 @@ def c3a_feeds(P):
         if not isinstance(v, dict):
             continue
         seen += 1
-        h = _weekday_hours(_dtm(v.get('at')), P.now)
+        h = _weekday_hours(_dtm(v.get('last_ok') or v.get('at')), P.now)   # 12/11 검수 10 — 마지막 '성공' 기준(at은 실패한 회차도 찍힘)
         if h > FEED_HOURS:
             bad.append(f'{k} 평일 {int(h)}시간 갱신 없음')
     if not seen:
@@ -613,6 +631,12 @@ def guard(P, date, write=True):
     live = imp_weights.applies('brief', date) or bool((_load(P.fallback) or {}).get('on'))
     trips = [k for k, v in res.items() if v['hit'] and v['armed']]
     out = {'date': date, 'made': P.now.isoformat(timespec='minutes'), 'live': live, 'conds': res, 'trips': trips, 'ver': VER}
+    try:
+        out['imp_cover'] = imp_cover(P, date)
+        if write and out['imp_cover']:
+            out['imp_cover_letter'] = cover_letter(P, date)
+    except Exception as e:  # noqa: BLE001
+        out['imp_cover'] = f'오류: {str(e)[:80]}'
     if write:
         state['last_run'] = out['made']
         _save(P.guard_state, state)
@@ -635,6 +659,33 @@ def guard(P, date, write=True):
     elif trips and not live:
         out['fallback'] = '시험 운전(적용일 전) — 전환 안 함'
     return out
+
+
+def imp_cover(P, date):
+    """그날 판 후보 중 I가 계산된 비율(검수 11) — (비율, scored, cands) 또는 None(그림자 없음·후보 수 모름)."""
+    doc = _load(P.day(date, 'imp.json'), {}) if P.ledger else {}
+    sh = (doc or {}).get('shadow') or (_load(os.path.join(P.hub, 'core', 'brief', 'draft', date, 'slate.json'), {}) or {}).get('shadow')
+    if not isinstance(sh, dict) or not sh.get('cands') or sh.get('scored') is None:
+        return None
+    return round(sh['scored'] / sh['cands'], 3), sh['scored'], sh['cands']
+
+
+def cover_letter(P, date):
+    """I 계산 비율이 IMP_COVER_MIN 미만이면 hq 편지(즉시) 한 장 — 같은 날 두 번 쓰지 않는다. 쓴 파일 이름 또는 None."""
+    cv = imp_cover(P, date)
+    if not cv or cv[0] >= IMP_COVER_MIN:
+        return None
+    os.makedirs(P.inbox, exist_ok=True)
+    if any(f.endswith(f'-brain-I빠짐-{date}.md') for f in os.listdir(P.inbox)):
+        return None
+    name = P.now.strftime('%Y%m%d-%H%M') + f'-brain-I빠짐-{date}.md'
+    body = (f'# 뇌 로직 — {date} 판 후보의 I 계산 {int(cv[0] * 100)}%({cv[1]}/{cv[2]})\n- 보낸 곳: server(brain-metrics)\n- 받는 곳: hq\n'
+            '- 급함: 즉시\n- 종류: 경보\n'
+            f'- 한 일: slate 그림자의 scored/후보가 {int(IMP_COVER_MIN * 100)}% 미만 — I 없는 카드는 그날 중앙값으로 섞여 순서가 사실상 옛 순서에 가깝다.\n'
+            '## 대안\n- 서버 brain-imp(05:42) 기록과 imp.json을 보고, 빠진 카드는 `importance.py`로 다시 계산한 뒤 판을 다시 뽑는다(아침 창 밖이면).\n')
+    with open(os.path.join(P.inbox, name), 'w', encoding='utf-8') as f:
+        f.write(body)
+    return name
 
 
 def letter(P, date, why):
@@ -765,10 +816,23 @@ def selftest():
         L = os.path.join(root, 'ledger')
         _save(os.path.join(L, 'digest', 'day', '2026-12-12', 'imp.json'), {'cards': {'a': {'P_price': 0}, 'b': {'P_price': 0.8}, 'c': {'P_price': 0.9},
                                                                                      'x': {'P_price': 0}, 'y': {'P_price': 0}, 'z': {'P_price': 0.5}},
-                                                                           'shadow': {'used': ['a', 'b', 'c'], 'old': ['x', 'y', 'z'], 'spread': ['x', 'y', 'a'], 'random': ['b', 'c', 'z']}})
+                                                                           'shadow': {'used': ['q', 'x', 'y', 'z'], 'asks': ['q'], 'old': ['x', 'y', 'z'], 'spread': ['x', 'y', 'a'], 'random': ['b', 'c', 'z'],
+                                                                                      'scored': 1, 'cands': 4}})
+        # 검수 5: 'new'는 slate used(지정 꼭지 q 포함)가 아니라 지면 순서(꼭지마다 첫 카드) — 지정 꼭지는 뺀다
+        _save(os.path.join(eds, '2026-12-12.json'), {'edition': '2026-12-12', 'front': {'hot': [{'rank': 1, 'cards': ['q']}, {'rank': 2, 'cards': ['a', 'x']},
+                                                                                               {'rank': 3, 'cards': ['b']}, {'rank': 4, 'cards': ['c']}]}})
         doc = daily(Paths(hub=root, ledger=L, now=now), '2026-12-12')
         m1 = doc['brief']['M1']
         assert m1['new'] == 0.333 and m1['old'] == 0.667 and m1['pass'] is True, m1
+        # 검수 11: 후보 중 I 계산 25%(1/4) → hq 편지 한 장(두 번째는 안 씀)
+        P2 = Paths(hub=root, ledger=L, now=now)
+        assert imp_cover(P2, '2026-12-12') == (0.25, 1, 4) and cover_letter(P2, '2026-12-12') and cover_letter(P2, '2026-12-12') is None
+        assert 'brain-imp' in BRAIN_JOBS
+        # 검수 10: 핵심 피드는 at(실패도 찍힘)이 아니라 last_ok로
+        _save(P2.feeds, {k: {'at': now.isoformat(), 'last_ok': (now - dt.timedelta(days=5)).isoformat()} for k in CORE_FEEDS})
+        assert c3a_feeds(P2)[0] is True
+        # 검수 16: 일반어 '활성도'·'사전등록'은 개념어 아님
+        assert not CONCEPT_RE.search('시장 활성도가 높고 사전등록 신청이 몰렸다') and CONCEPT_RE.search('조용한 선행')
         assert 'a' not in json.dumps(doc['brief']['M1']).replace('"', ' ').split(), '공개 지표에 카드 id 금지'
     finally:
         shutil.rmtree(root, ignore_errors=True)

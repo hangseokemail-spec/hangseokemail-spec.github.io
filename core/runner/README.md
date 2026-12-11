@@ -63,7 +63,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `watch` | `{repo, branch, paths, exclude}` — 그 경로 내용이 바뀌면 돎(워크플로의 push 트리거, 예 news-data `.github/triggers/close`). 폴더 이름만 써도 그 아래 파일 전부(12/1 — 그 전에는 글롭 없는 폴더 이름이 파일에 안 맞아 notify-relay·xcheck가 한 번도 안 돎, O-hq-12월2일준비) |
 | `after` | 이 작업들이 성공하면 바로 이어 돎(`이름:changed`면 그 작업이 실제로 올렸을 때만) |
 | `after_skip_why` | 앞 작업이 이 이유(`watch`·`cron`·`manual`·`queue`…)로 돌아 성공했으면 따라 돌지 않음 — 상태의 `last_ok_why`를 봄(11/29, chart-api-sayo-auto는 `["watch"]`) |
-| `skip_if` `skip_on` | 이 명령이 0으로 끝나면 '이미 됨'으로 건너뜀 · 어떤 이유일 때만 볼지(기본 cron·after·queue) |
+| `skip_if` `skip_on` | 이 명령이 0으로 끝나면 '이미 됨'으로 건너뜀 · 어떤 이유일 때만 볼지(기본 cron·after·queue·once — 12/11 검수 12로 once 더함, `--dry`가 평가 안 되는 잡을 경고) |
 | `cmd` `finally` | bash 줄들(`set -eo pipefail` 한 스크립트로) · 성공·실패와 상관없이 마지막에 |
 | `env` `env_opt` `env_map` `vars` | 꼭 필요한 비밀값 이름 · 있으면 넣는 이름 · 다른 이름으로 넣기(`GITHUB_TOKEN←GH_TOKEN`) · 비밀 아닌 고정값 |
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |

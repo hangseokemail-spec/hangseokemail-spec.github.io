@@ -503,7 +503,7 @@ def rank_shadow(ledger, ds, top=10):
     fill = imp_weights.fill_of(cards)   # 그 주 계산된 I 중앙값 — I 없는 카드가 옛 점수 그대로 앞서지 않게(12/10 검수 1)
 
     def new(c):
-        return imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None, fill=fill)   # date=None — 적용일과 상관없이 그림자 셈
+        return imp_weights.blend('seokonomy', old(c), imp_weights.imp_of(c), date=None, fill=fill, shadow=True)   # 적용일·비상 전환과 상관없이 그림자 셈(12/11 검수 4)
     a = [c['event_id'] for c in sorted(cards, key=lambda c: (-new(c), c['event_id']))]
     b = [c['event_id'] for c in sorted(cards, key=lambda c: (-old(c), c['event_id']))]
     w = imp_weights.load('seokonomy')

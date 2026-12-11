@@ -470,7 +470,7 @@ def selftest():
     os.makedirs(clean3); os.makedirs(out3)
     open(os.path.join(clean3, 'chunk-1.jsonl'), 'w', encoding='utf-8').write('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows3) + '\n')
     open(os.path.join(out3, 'cls-1.tsv'), 'w', encoding='utf-8').write('a0\tai\t상\t급등주\na1\tai\t중\t급등주\na2\tai\t중\t급등주\nb1\tsemi\t상\t서버재고\nb2\tsemi\t상\t서버재고\n')
-    st3 = merge('2026-12-11', clean=clean3, out=out3)
+    st3 = merge('2026-12-12', clean=clean3, out=out3)
     m3 = json.load(open(os.path.join(out3, 'merged.json'), encoding='utf-8'))
     assert st3['tscore'] == 'new' and m3['topics'][0]['topic'] == '서버재고' and m3['topics'][0]['quiet'], m3['topics']
     assert m3['shadow_old'][0] == '급등주' and m3['topics'][0]['ids'][0] == 'b1'   # 옛 순서는 그림자, 주제 안은 출처 등급 순
@@ -478,7 +478,7 @@ def selftest():
     json.dump({'recs': [{'kind': 'crowd', 'why': 'MU 보도 급증 시작', 'cues': ['MU'], 'cards': [
         {'card': 'card:old1', 'date': '2026-10-01', 'claim': '서버 재고가 먼저 줄었다', 'opposite': False, 'A': 0.1}]}]},
         open(os.path.join(tmp, 'recall.json'), 'w', encoding='utf-8'), ensure_ascii=False)
-    st4 = merge('2026-12-11', clean=clean3, out=os.path.join(tmp, 'o4'))
+    st4 = merge('2026-12-12', clean=clean3, out=os.path.join(tmp, 'o4'))
     ji = open(os.path.join(tmp, 'o4', 'judge_input.txt'), encoding='utf-8').read()
     assert st4['recall_lines'] == 2 and ji.rstrip().endswith('서버 재고가 먼저 줄었다') and '다시 꺼낸 옛 기억 1장' in ji, ji[-300:]
     # D-hq-2026-12-09-6(12/10부터): 논 칸·예비 표지·지정 방 하→중·주제 안 지정 방 앞·4칸 옛 꼴
@@ -490,7 +490,7 @@ def selftest():
     os.makedirs(c5); os.makedirs(o5)
     open(os.path.join(c5, 'chunk-1.jsonl'), 'w', encoding='utf-8').write('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows5) + '\n')
     open(os.path.join(o5, 'cls-1.tsv'), 'w', encoding='utf-8').write('v1\tmacro\t중\t금리동결\t0\nv2\tmacro\t하\t금리동결\t1\nv3\tmacro\t하\t그림전략\t3\nv4\tetc\t하\t긴글\n')
-    st5 = merge('2026-12-11', clean=c5, out=o5)
+    st5 = merge('2026-12-12', clean=c5, out=o5)
     m5 = json.load(open(os.path.join(o5, 'merged.json'), encoding='utf-8'))
     tp = {t['topic']: t for t in m5['topics']}
     assert set(tp) == {'금리동결', '그림전략', '긴글'}, tp.keys()          # 하라도 지정 방·논 2↑·예비 표지 2는 중으로
