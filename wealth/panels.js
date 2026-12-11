@@ -65,25 +65,62 @@ function condTxt(c) {
 const lastAction = (tid) => arr(BOOK.data?.actions).find((a) => a.trigger === tid) || null;
 
 /* ------------------------------------------------------------------ 계좌 탭: 구성 막대(영역·업종·나라) + 겹침 경고 */
-const AREA = (r, axis) => {
-  if (r.isCash) return '현금';
-  const it = infoOf(r.key) || {}, n = `${it.n || ''} ${r.name || ''}`;
-  if (/채권|국채|머니마켓|MMF|SGOV|BIL/i.test(n) || it.t === 'bond') return '방어';
-  if (/S&P|나스닥100|NASDAQ|다우|코스피|200|RSP|SPY|VOO|QQQ|IVV|SPLG/i.test(n) && !/반도체/.test(n)) return '지수';
-  if (axis === 'semi') return 'AI 인프라';
-  if (axis === 'cyber') return 'AI 활용';
-  if (axis === 'ai') return /엔비디아|NVDA|AVGO|ANET|VRT|CEG|VST|ETN|GEV|DELL|SMCI|데이터센터|전력/i.test(`${n} ${r.key}`) ? 'AI 인프라' : 'AI 활용';
-  if (/헬스|제약|필수|유틸|배당|LLY|JNJ|XLV|XLP|SCHD/i.test(n)) return '방어';
-  return '그 밖';
+/* 12/11 21:49 석스님 "영역, 업종은 좀 더 세부적으로" — 업종은 종목·ETF 이름으로 잘게, 영역은 그 업종을 투자 논리로 묶음 */
+const SEC_T = {
+  NVDA: 'GPU·AI 가속기', AMD: 'GPU·AI 가속기', AVGO: '맞춤칩(ASIC)·통신칩', MRVL: '맞춤칩(ASIC)·통신칩', MU: '메모리', SNDK: '메모리', WDC: '메모리', STX: '메모리',
+  TSM: '파운드리', INTC: '파운드리', GFS: '파운드리', ASML: '반도체 장비', AMAT: '반도체 장비', LRCX: '반도체 장비', KLAC: '반도체 장비', ARM: '반도체 설계', QCOM: '반도체 설계', CDNS: '반도체 설계', SNPS: '반도체 설계',
+  ANET: '네트워크 장비', CSCO: '네트워크 장비', CIEN: '광통신', LITE: '광통신', COHR: '광통신', CRDO: '광통신', ALAB: '광통신',
+  VRT: '전력 장비', ETN: '전력 장비', GEV: '전력 장비', PWR: '전력 장비', HUBB: '전력 장비', CEG: '전력·원전', VST: '전력·원전', NEE: '전력·원전', OKLO: '전력·원전', SMR: '전력·원전',
+  MSFT: '소프트웨어·클라우드', ORCL: '소프트웨어·클라우드', NOW: '소프트웨어·클라우드', CRM: '소프트웨어·클라우드', PLTR: '소프트웨어·클라우드', SNOW: '소프트웨어·클라우드', ADBE: '소프트웨어·클라우드', APP: '소프트웨어·클라우드', DDOG: '소프트웨어·클라우드', MDB: '소프트웨어·클라우드', CRWV: 'AI 클라우드', NBIS: 'AI 클라우드',
+  CRWD: '사이버보안', PANW: '사이버보안', ZS: '사이버보안', FTNT: '사이버보안', NET: '사이버보안', OKTA: '사이버보안', S: '사이버보안',
+  GOOGL: '인터넷 플랫폼', GOOG: '인터넷 플랫폼', META: '인터넷 플랫폼', NFLX: '인터넷 플랫폼', AMZN: '클라우드·커머스', SHOP: '클라우드·커머스', AAPL: '하드웨어', DELL: '하드웨어', SMCI: '하드웨어', TSLA: '전기차·로봇',
+  ANT: 'AI 모델(비상장)', SPCX: '우주(비상장)', RKLB: '우주', ASTS: '우주',
+  LLY: '제약', NVO: '제약', JNJ: '제약', ABBV: '제약', MRK: '제약', PFE: '제약', UNH: '헬스케어 서비스', ISRG: '의료기기', BSX: '의료기기', ABT: '의료기기',
+  V: '결제', MA: '결제', AXP: '결제', PYPL: '결제', JPM: '은행·증권', BAC: '은행·증권', GS: '은행·증권', MS: '은행·증권', 'BRK-B': '보험·지주', 'BRK.B': '보험·지주', CME: '거래소', ICE: '거래소',
+  WMT: '유통', COST: '유통', TJX: '유통', KO: '필수소비', PEP: '필수소비', PG: '필수소비', XOM: '에너지', CVX: '에너지',
+  QQQ: '나스닥100 지수', QQQM: '나스닥100 지수', SPY: 'S&P500 지수', VOO: 'S&P500 지수', IVV: 'S&P500 지수', SPLG: 'S&P500 지수', RSP: 'S&P500 동일가중', VTI: '미국 전체 지수',
+  SMH: '반도체 종합 ETF', SOXX: '반도체 종합 ETF', SOXQ: '반도체 종합 ETF', IGV: '소프트웨어 ETF', CIBR: '사이버보안 ETF', BUG: '사이버보안 ETF', HACK: '사이버보안 ETF', XLV: '헬스케어 ETF',
+  GLD: '금', IAU: '금', DBMF: '추세 추종(헤지)', KMLM: '추세 추종(헤지)', BTAL: '안티베타(헤지)', USMV: '저변동 ETF', SCHD: '배당 ETF', TLT: '미국 장기채', IEF: '미국 중기채', BIL: '단기채·현금성', SGOV: '단기채·현금성',
 };
+const SEC_NAME = [
+  [/채권혼합|혼합/, '채권혼합(주식+채권)'], [/채권|국채|회사채|단기채|머니마켓|MMF|CD금리|KOFR/, '채권·현금성'], [/사이버보안/, '사이버보안 ETF'], [/반도체/, '반도체 종합 ETF'],
+  [/LLM|인공지능|AI|생성형/, 'AI 테마 ETF'], [/소프트웨어|클라우드/, '소프트웨어 ETF'], [/나스닥100|나스닥 ?100/, '나스닥100 지수'], [/S&P ?500/, 'S&P500 지수'], [/커버드콜|배당|고배당/, '배당·커버드콜'],
+  [/2차전지|배터리/, '2차전지'], [/골드|금현물|금선물|\b금\b/, '금'], [/헬스|바이오|제약/, '헬스케어 ETF'], [/조선|방산|우주|항공/, '방산·조선·우주'], [/원전|전력|에너지/, '전력·에너지'], [/코스피|코스닥|KRX|200/, '한국 지수'], [/로봇/, '로봇'],
+];
+const SECTOR = (r) => {
+  if (r.isCash) return '현금';
+  if (SEC_T[r.key]) return SEC_T[r.key];
+  const it = infoOf(r.key) || {}, n = `${it.n || ''} ${r.name || ''}`;
+  for (const [re, nm] of SEC_NAME) if (re.test(n)) return nm;
+  if (it.g === '코스피' || it.g === '코스닥') return '한국 개별 기업';
+  return it.g && it.g !== '국내 ETF' ? it.g : (r.axis === 'semi' ? '반도체 종합 ETF' : r.axis === 'cyber' ? '사이버보안 ETF' : '그 밖');
+};
+const AREA_OF = {
+  'AI 반도체': ['GPU·AI 가속기', '맞춤칩(ASIC)·통신칩', '메모리', '파운드리', '반도체 장비', '반도체 설계', '반도체 종합 ETF', '반도체', '반도체장비', '반도체설계'],
+  'AI 네트워킹·광': ['네트워크 장비', '광통신', '네트워킹'],
+  'AI 전력·인프라': ['전력 장비', '전력·원전', '전력·에너지', '전력', 'AI 인프라', 'AI 클라우드'],
+  'AI 소프트웨어·모델': ['소프트웨어·클라우드', '소프트웨어 ETF', 'AI 모델(비상장)', 'AI 테마 ETF', '소프트웨어'],
+  '사이버보안': ['사이버보안', '사이버보안 ETF'],
+  '빅테크 플랫폼': ['인터넷 플랫폼', '클라우드·커머스', '하드웨어', '빅테크', '플랫폼'],
+  '미국 지수': ['나스닥100 지수', 'S&P500 지수', 'S&P500 동일가중', '미국 전체 지수', '미국 기술', '미국 대형주', '지수'],
+  '우주·신산업': ['우주(비상장)', '우주', '전기차·로봇', '로봇', '2차전지', '방산·조선·우주', '방산·항공'],
+  '헬스케어': ['제약', '헬스케어 서비스', '의료기기', '헬스케어 ETF', '헬스케어'],
+  '금융': ['결제', '은행·증권', '보험·지주', '거래소', '금융'],
+  '소비': ['유통', '필수소비', '소비재'],
+  '배당': ['배당·커버드콜', '배당 ETF', '배당', '커버드콜'],
+  '방패(채권·금·헤지)': ['채권혼합(주식+채권)', '채권·현금성', '미국 장기채', '미국 중기채', '단기채·현금성', '채권', '금', '추세 추종(헤지)', '안티베타(헤지)', '저변동 ETF', '현금성'],
+  '한국 주식': ['한국 지수', '한국 개별 기업'],
+};
+const AREA_IDX = Object.fromEntries(Object.entries(AREA_OF).flatMap(([a, xs]) => xs.map((x) => [x, a])));
+const AREA = (r) => (r.isCash ? '현금' : AREA_IDX[SECTOR(r)] || '그 밖');
 const NATION = (r) => {
   if (r.isCash) return '현금';
   const it = infoOf(r.key) || {}, n = it.n || r.name || '';
-  if (it.m === 'KR' || /^\d{6}$/.test(r.key)) return /미국|S&P|나스닥|필라델피아|글로벌|테크TOP|빅테크/.test(n) ? '미국(국내 상장)' : '한국';
-  return /대만|TSM|ASML|네덜란드/.test(`${n} ${r.key}`) ? '미국 상장 외국' : '미국';
+  if (it.m === 'KR' || /^[0-9A-Z]{6}$/.test(r.key) && /\d/.test(r.key)) return /미국|S&P|나스닥|필라델피아|글로벌|테크TOP|빅테크/.test(n) ? '미국(국내 상장)' : '한국';
+  if (/^(ANT|SPCX)$/.test(r.key)) return '미국 비상장';
+  return /대만|TSM|ASML|네덜란드|NVO/.test(`${n} ${r.key}`) ? '미국 상장 외국' : '미국';
 };
-const SECTOR = (r) => (r.isCash ? '현금' : (infoOf(r.key) || {}).g || (r.axis === 'semi' ? '반도체' : r.axis === 'cyber' ? '사이버보안' : '그 밖'));
-const GROUPERS = { area: ['영역', (r) => AREA(r, r.axis)], sector: ['업종', SECTOR], nation: ['나라', NATION] };
+const GROUPERS = { area: ['영역', AREA], sector: ['업종', SECTOR], nation: ['나라', NATION] };
 /* '속까지': 계좌 막대를 ETF 안 구성 종목까지 풀어 기업별로(상위 8 + 속 나머지 + 현금). 자료는 etf_look(주 1회 수집) */
 function deepGroups(rows) {
   const L = lookThrough(rows);
@@ -139,17 +176,20 @@ export function divBars(fc, { after = false, money }) {
   const tot = {}; for (const e of fc.events) tot[e.key] = (tot[e.key] || 0) + e.amt;
   keys.sort((a, b) => tot[b] - tot[a]);
   const top = keys.slice(0, 6), color = (k) => (top.includes(k) ? PAL[top.indexOf(k)] : 'var(--other)');
-  const mx = Math.max(...months.map((m) => m.sum)) || 1, W = 600, H = 170, bw = W / 12;
+  const mx = Math.max(...months.map((m) => m.sum)) || 1, W = 600, H = 190, bw = W / 12;
   const bars = months.map((m, i) => {
     let y = H - 18; const parts = [];
     for (const k of [...top, ...keys.filter((x) => !top.includes(x))]) { const v = m.by[k]; if (!v) continue; const h = (v / mx) * (H - 34); y -= h; parts.push(`<rect x="${(i * bw + 6).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 12).toFixed(1)}" height="${Math.max(0.5, h).toFixed(1)}" fill="${color(k)}"><title>${esc(nameOfK(k, fc))}</title></rect>`); }
-    return `${parts.join('')}<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="ax">${(m.k % 12) + 1}월</text>`;
+    return `${parts.join('')}${m.sum ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" class="amt">${short(m.sum)}</text>` : ''}<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="ax">${(m.k % 12) + 1}월</text>`;
   }).join('');
   const sum = months.reduce((t, m) => t + m.sum, 0);
   return `<svg viewBox="0 0 ${W} ${H}" class="divsvg" role="img" aria-label="다음 12달 월별 배당">${bars}</svg>
+    <ol class="divmon">${months.map((m) => `<li${m.sum ? '' : ' class="zero"'}><span class="mo">${(m.k % 12) + 1}월</span><b class="num">${m.sum ? money(m.sum) : '–'}</b>${m.sum ? `<span class="who">${esc(Object.entries(m.by).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k]) => nameOfK(k, fc)).join('·'))}</span>` : ''}</li>`).join('')}</ol>
     <ul class="legend inline">${top.map((k) => `<li><span class="dot" style="background:${color(k)}"></span><span class="nm">${esc(nameOfK(k, fc))}</span></li>`).join('')}${keys.length > top.length ? '<li><span class="dot" style="background:var(--other)"></span><span class="nm">그 밖</span></li>' : ''}</ul>
     <p class="cap">12달 합 ${money(sum)} ${after ? '(세후 어림 — 미국 15%·국내 15.4% 원천징수, 연금 계좌는 과세 이연이라 실제와 다를 수 있음)' : '(세전)'} · 지난 1년 실제 분배를 같은 달로 옮긴 어림</p>`;
 }
+/* 막대 위 짧은 금액(원): 1.2만·3천 */
+const short = (v) => (v >= 1e8 ? `${(v / 1e8).toFixed(1)}억` : v >= 1e4 ? `${(v / 1e4).toFixed(v >= 1e5 ? 0 : 1)}만` : `${Math.round(v / 1e3)}천`);
 const nameOfK = (k, fc) => fc.events.find((e) => e.key === k)?.name || k;
 
 /* ------------------------------------------------------------------ 판단 탭 */
