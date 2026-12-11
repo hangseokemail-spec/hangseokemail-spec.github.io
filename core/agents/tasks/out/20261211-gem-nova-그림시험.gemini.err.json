@@ -1,0 +1,12 @@
+{
+ "id": "20261211-gem-nova-그림시험",
+ "to": "gemini",
+ "title": "Nova 만화 그림 시험 — Antigravity에서 나노바나나3로 그림을 만들 수 있나",
+ "model": null,
+ "route": null,
+ "note": null,
+ "started": "2026-12-11T17:54:48+09:00",
+ "finished": "2026-12-11T17:55:03+09:00",
+ "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
+ "tries": 1
+}
