@@ -1,30 +1,87 @@
 {
- "_설명": "M5 — 서로 관계없는 무작위 쌍(가격 AR 수익·금리류 수준 AR, 약 2년 520영업일) 1,000쌍에 새 빠른 트랙 문과 옛 문을 돌린 거짓 통과율. 문턱 0.10(final.md 5절). core/thesis/gate.py m5. 대리 500개는 AR 칸(φ 0.05 단위)이 같으면 다시 씀(모의 전용 — 실제 시험은 쌍마다 새로 500개).",
- "at": "2026-12-09",
+ "_설명": "M5 — 빠른 트랙 새 문의 거짓 통과율. 12/12 다시 잼(동결 전 검수 13, API 실행기): 실제 풀 계열 22개를 서로 다른 해(2~8년 전)로 밀어 붙인 무관 쌍 1,000개, 날짜 기준 변환·시차(일 변화 28·91일/시차 7·28·56일, 월 낌 변화 1·3개월/시차 1·2·3개월), 쌍마다 대리 500개 새로(cache 없음). core/thesis/m5_real.py run. brain_metrics daily는 adopted_p_shadow_0.09.mean을 읽음.",
+ "at": "2026-12-12",
+ "source": "real_pool_shifted",
+ "runs": 1000,
  "n_surr": 500,
- "runs_per_seed": 1000,
- "design_p_shadow_0.10": {
-  "seed5": 0.093,
-  "seed6": 0.106,
-  "mean": 0.0995,
-  "verdict": "경계(씨앗 6이 0.10 넘음)"
- },
+ "seed": 12,
+ "sec": 2021.2,
+ "pool": [
+  "customs10:semi:M",
+  "kospi",
+  "px:AAPL",
+  "px:AMD",
+  "px:AMZN",
+  "px:AVGO",
+  "px:GLD",
+  "px:GOOGL",
+  "px:INTC",
+  "px:META",
+  "px:MSFT",
+  "px:MU",
+  "px:NVDA",
+  "px:QQQ",
+  "px:SMH",
+  "px:SOXX",
+  "px:SPY",
+  "px:TLT",
+  "px:TSM",
+  "px:XLE",
+  "sqz:dix",
+  "sqz:gex"
+ ],
  "adopted_p_shadow_0.09": {
-  "seed5": 0.083,
-  "seed6": 0.097,
-  "seed7": 0.09,
-  "mean": 0.09,
-  "verdict": "통과(≤0.10)"
+  "mean": 0.088,
+  "verdict": "통과(≤0.10) — 사전등록 7절 규칙 ①, 문 그대로",
+  "ci95_approx": [
+   0.07,
+   0.106
+  ]
  },
- "formal_p_0.05_pass": {
-  "seed5": 0.047,
-  "seed6": 0.042,
-  "seed7": 0.045
+ "design_p_shadow_0.10": {
+  "mean": 0.096
  },
+ "p_shadow_0.07": {
+  "mean": 0.072
+ },
+ "formal_p0.05_halves": 0.05,
+ "p_le_0.09_only": 0.091,
+ "by_kind": {
+  "일×일": {
+   "n": 907,
+   "pass_0.09": 0.0904
+  },
+  "월 낌": {
+   "n": 93,
+   "pass_0.09": 0.0645
+  }
+ },
+ "passed_top_combo": "60건 중 chg91/시차56일 41건 — 긴 겹침 창이 거짓 통과의 주된 자리",
  "old_gate_NW_1sigma": {
   "runs": 200,
   "seed": 6,
   "pass": 0.625
  },
+ "proxy_1209": {
+  "design_p_shadow_0.10": {
+   "seed5": 0.093,
+   "seed6": 0.106,
+   "mean": 0.0995,
+   "verdict": "경계(씨앗 6이 0.10 넘음)"
+  },
+  "adopted_p_shadow_0.09": {
+   "seed5": 0.083,
+   "seed6": 0.097,
+   "seed7": 0.09,
+   "mean": 0.09,
+   "verdict": "통과(≤0.10)"
+  },
+  "formal_p_0.05_pass": {
+   "seed5": 0.047,
+   "seed6": 0.042,
+   "seed7": 0.045
+  }
+ },
+ "retest_1212": "gex·mpi는 사전등록 7절 참고",
  "ok": true
 }
