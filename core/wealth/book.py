@@ -783,6 +783,7 @@ def _qa_letter(hub, qid, at, t, again=False):
 - 받는 곳: b
 - 급함: 즉시
 - 할 때: 바로
+- 실행: API (비공개 장부 seoks-ledger가 필요 — 12/12 수신기 판정, B 회차는 건너뜀)
 - 모델: judge (살까/팔까면 협의체 3명)
 - 상한: 웹 검색 6회 안 · 계정 B 사용량 약 10% 안 · 답은 20분 안 목표
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/qa/{qid}.json`(답 칸) + `core/signal/hq/inbox/<시각>-b-결과.md`(질문·종목 없이)
