@@ -98,3 +98,6 @@ python3 core/tools/runlog.py run seokonomy 주간 --start HH:MM --end HH:MM --mi
 ```
 - `core/agents/CAPACITY.md`에 'B 석코노미 제작 <토> ≈ N%' 한 줄(없으면 만듦). 몫 실측은 PLAN 4절 표를 고치는 근거.
 - 문제는 `core/signal/hq/inbox/<YYYYMMDD-HHMM>-b-석코노미.md` 편지(무엇·왜·대안).
+
+## 추천 포트 넷 신호(12/11 20:29 석스님 — 일간지·주간지 만들면서 변화가 오면 포트를 바꾸게)
+- 이 판을 만들다가 추천 포트(`core/wealth/ports/` 최신 명세 — 공격·방어·노후·올라운드) 종목에 큰 변화(가이던스 하향·규제·사고·논리 카드 깨짐·국면 바뀜)를 보면 `core/b/inbox/<시각>-추천-포트-점검-브리프신호.md` 한 장: 보낸 곳·받는 곳 b·급함 즉시·실행 API·모델 judge, 무엇을 봤나(종목·사실·출처·날짜), 할 일 = `core/wealth/JUDGE.md` 13절 '포트 운용'. 판을 늦추지 않는다(쓰고 바로 다음 일).
