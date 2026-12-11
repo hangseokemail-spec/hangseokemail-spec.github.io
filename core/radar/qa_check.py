@@ -24,7 +24,12 @@ import argparse, datetime as dt, glob, json, os, re, sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
 # 문답 요지를 미리 만들어 두는 곳(석스님 12/8 08:34 — 시총 20위 + 처음 8개사). 나머지는 누를 때 qa_api가 Sonnet으로.
-PRE_QA = set('AAPL NVDA MSFT GOOGL AMZN TSM SPCX META TSLA AVGO LLY WMT SKHY JPM MU V AMD JNJ CRM MRVL CRDO NTAP SNOW MDB'.split())
+class _AllCompanies:  # 12/12 07:43 석스님 "어닝콜이 매우 고급스러운 자료 … 100이라면 지금은 10도 못 얻는 느낌" — 모든 회사 문답 풀이를 미리(옛: 시총 20위 + 8개사)
+    def __contains__(self, x):
+        return True
+
+
+PRE_QA = _AllCompanies()
 YEARS = set(range(1990, 2041))
 CONTR = [("we're", 'we are'), ("they're", 'they are'), ("you're", 'you are'), ("it's", 'it is'), ("that's", 'that is'),
          ("there's", 'there is'), ("we've", 'we have'), ("they've", 'they have'), ("i've", 'i have'), ("we'll", 'we will'),

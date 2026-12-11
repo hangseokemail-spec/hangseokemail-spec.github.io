@@ -8210,7 +8210,7 @@
      ]
     }
    ],
-   "skip_if": "python3 core/radar/ko_draft.py --ledger \"$RUNNER_TMP/ledger\" --check",
+   "skip_if": "python3 core/radar/calls_auto.py --ledger \"$RUNNER_TMP/ledger\" --check",
    "skip_on": [
     "cron",
     "once",
@@ -8219,7 +8219,7 @@
     "after"
    ],
    "cron": [
-    "20 */2 8-10 12 *"
+    "20,50 * * * *"
    ],
    "checkouts": [
     {
@@ -8238,7 +8238,9 @@
    "cmd": [
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 대조분은 오류로 적힘\"",
-    "python3 core/radar/ko_draft.py --ledger \"$RUNNER_TMP/ledger\""
+    "python3 core/radar/calls_auto.py --ledger \"$RUNNER_TMP/ledger\" plan",
+    "python3 core/radar/ko_draft.py --ledger \"$RUNNER_TMP/ledger\"",
+    "python3 core/radar/calls_auto.py --ledger \"$RUNNER_TMP/ledger\" finalize"
    ],
    "finally": [
     "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
@@ -8248,7 +8250,8 @@
     {
      "checkout": "{tmp}/ledger",
      "paths": [
-      "radar/calls_ko"
+      "radar/calls_ko",
+      "radar/calls_in"
      ],
      "message": "레이더 요지 초안 {kst_date} {kst_hm}(서버 Gemini·GPT)",
      "always": true
@@ -8259,17 +8262,23 @@
       "config/codex_auth.enc"
      ],
      "message": "Codex 인증 갱신(레이더 요지) {kst_date}"
+    },
+    {
+     "paths": [
+      "core/radar/ko_plan.json"
+     ],
+     "message": "레이더 풀이 계획(새 콜 자동) {kst_date} {kst_hm}(서버 radar-ko)"
     }
    ],
    "where": "server",
    "where_why": "Gemini 키·Codex 인증이 서버에만, 녹취·요지는 비공개 장부라 공개 일감 통로를 못 씀",
    "mem_mb": 300,
    "mem_src": "추정(agent-tasks와 같음)",
-   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during). · 12/8 09:15: 한 번에 34분씩 큰 자리를 잡아 아침 브리프 잠금·배포를 막은 일 → 한 번 13분 한도(남은 일은 다음 실행), 아침 05:40~09:05·저녁 17:50~19:10엔 시작 안 함.",
+   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during). · 12/8 09:15: 한 번에 34분씩 큰 자리를 잡아 아침 브리프 잠금·배포를 막은 일 → 한 번 13분 한도(남은 일은 다음 실행), 아침 05:40~09:05·저녁 17:50~19:10엔 시작 안 함. · 12/12 07:43 석스님 \"실적 새롭게 발표하면 늦지 않게 바로바로 … 어닝콜인데 어찌 질의 응답이 없지?\": 새 콜이 사람 손(계획표)을 기다리던 구조를 없앰 — core/radar/calls_auto.py plan(API 카드가 생긴 콜마다 qa_split → calls_in, 계획표에 키 자동) → ko_draft(Gemini) → finalize(qa_check --write로 최종본 + 질문 목록 items). 30분마다(할 일 없으면 skip_if), radar-api-card 뒤 바로, 모든 회사 문답 풀이를 미리(qa_check PRE_QA 전체). 끝나면 radar-rebuild가 after로 화면에.",
    "not_during": [
     [
      "05:40",
-     "09:05"
+     "08:32"
     ],
     [
      "17:50",
@@ -8278,7 +8287,12 @@
    ],
    "vars": {
     "RADAR_KO_BUDGET_S": "780"
-   }
+   },
+   "after": [
+    "radar-api-card:changed"
+   ],
+   "once": "2026-12-12T08:35",
+   "once_until": "2026-12-12T12:00"
   },
   {
    "name": "earnings-collect-radar8",
@@ -9114,7 +9128,8 @@
    ],
    "after": [
     "radar-api-card:changed",
-    "radar-watch:changed"
+    "radar-watch:changed",
+    "radar-ko:changed"
    ],
    "once": "2026-12-11T21:25",
    "once_until": "2026-12-11T23:59",
