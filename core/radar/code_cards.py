@@ -266,6 +266,7 @@ def apply(out, hub=None, cc=None, add_missing=True):
 
 def patch_public(path, hub):
     s, st, en, R = read_public(path)
+    old_R = json.loads(json.dumps(R))  # '새로 들어온 분석' 기록(events.py)용 — 바뀌기 전
     before = sum(1 for c in R['companies'].values() if c.get('status') == 'reported')
     n = apply(R, hub)
     try:  # 10-Q 정독 칸(tenq_cards.py) — 공개판에 실린 어닝콜 카드 위에
@@ -284,6 +285,12 @@ def patch_public(path, hub):
     os.unlink(f.name)
     os.replace(tmp, path)
     after = R['counts']['reported']
+    try:  # 첫 화면 '새로 들어온 분석' 달력(radar/updates.json) — 숫자 카드·10-Q 정독이 새로 붙은 회사
+        import events
+        added = events.log_updates(old_R, R, os.path.join(os.path.dirname(os.path.abspath(path)), 'updates.json'))
+        print('새로 들어온 것', len(added), '건')
+    except Exception as e:
+        print('새로 들어온 분석 기록 건너뜀:', e)
     print(f'공개 화면: 발표됨 {before} → {after}(코드 카드 {n}) · 회사 {len(R["companies"])} · 대기 {R["counts"]["pending"]}')
     return before, after
 

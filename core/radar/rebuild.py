@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""실적 레이더 공개 화면을 새 어닝콜 카드로 다시 그리기 — 서버 `radar-rebuild`(코드, AI 0).
+
+석스님 12/11 20:33 "그렇게 어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 해주고"
+          20:35 "실적 발표하면 top100도 자연스럽게 … 동시에 자연스럽게 진행될 수 있게"
+까닭: 어닝콜 카드(radar-api-card → seoks-ledger radar/cards_api)는 12/9부터 매일 쌓였는데, 공개 화면 radar/index.html은
+12/8 09:37 정식 빌드 뒤로 코드 카드(SEC 숫자)만 덧씌워져 카드 143장이 화면에 한 장도 안 올라갔다.
+
+한 번 돌 때
+  1. 작업 폴더 = 임시: seoks-ledger radar/v2/numbers.json + (있으면) TOP100 data/top100.json. 더 새 분기는 v2_build가 code_cards.json에서 합침.
+  2. v2_build.py → seoks-ledger radar/v2/radar.json·radar.public.json·signals.json(비공개 원본 갱신)
+  3. 지키기: 새 판의 '발표함' 회사가 옛 공개 화면보다 3곳 넘게 줄거나, 옛 화면의 어닝콜 카드 회사가 카드 없이 빠지면 → 올리지 않고 hq 편지
+  4. v2/render.py로 radar/index.html(공개) — code_cards.patch_public과 같은 틀·같은 잠금 API 주소
+  5. events.py → radar/updates.json(첫 화면 '새로 들어온 분석' 달력) · radar/handoff.json(브리프·TOP100·석코노미가 읽는 어닝콜 묶음)
+TOP100은 서버 top100-fund가 radar/index.html이 바뀌면(watch) radar_link.py로 바로 따라온다.
+
+  python3 core/radar/rebuild.py --hub . --ledger <seoks-ledger> [--site <top100 main>] [--dry]
+"""
+import argparse, datetime as D, json, os, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import events  # noqa: E402
+
+KST = D.timezone(D.timedelta(hours=9))
+
+
+def run(*args):
+    r = subprocess.run([sys.executable, *args], capture_output=True, text=True)
+    if r.returncode:
+        print(r.stdout[-2000:], r.stderr[-3000:])
+        raise SystemExit(f'실패: {os.path.basename(args[0])}')
+    return r.stdout
+
+
+def letter(hub, title, body):
+    at = D.datetime.now(KST)
+    p = os.path.join(hub, 'core', 'signal', 'hq', 'inbox', f"{at:%Y%m%d-%H%M}-radar-rebuild-{title}.md")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(f"# 실적 레이더 다시 그리기 — {title}\n- 보낸 곳: 서버 radar-rebuild\n- 받는 곳: hq\n- 급함: 다음 정기\n- 종류: 막힘\n\n{body}\n")
+    print('hq 편지:', p)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hub', required=True)
+    ap.add_argument('--ledger', required=True)
+    ap.add_argument('--site', help='TOP100 저장소 main 체크아웃(data/top100.json — 회사 이름·업종·실적일)')
+    ap.add_argument('--dry', action='store_true', help='공개 화면·기록은 쓰지 않고 차이만')
+    a = ap.parse_args()
+    H, L = os.path.abspath(a.hub), os.path.abspath(a.ledger)
+    pub_html = os.path.join(H, 'radar', 'index.html')
+    old = events.read_R(pub_html) or {'companies': {}}
+
+    work = tempfile.mkdtemp(prefix='radar_rb_')
+    try:
+        shutil.copy(os.path.join(L, 'radar', 'v2', 'numbers.json'), os.path.join(work, 'numbers.json'))
+        for cand in ('data/top100.json', 'top100.json'):
+            p = os.path.join(a.site or '', cand)
+            if a.site and os.path.exists(p):
+                shutil.copy(p, os.path.join(work, 'top100.json'))
+                break
+        outd = os.path.join(work, 'out') if a.dry else os.path.join(L, 'radar', 'v2')
+        print(run(os.path.join(HERE, 'v2_build.py'), '--hub', H, '--ledger', L, '--work', work, '--out', outd).splitlines()[0])
+        new = json.load(open(os.path.join(outd, 'radar.public.json'), encoding='utf-8'))
+
+        # 3. 지키기
+        oc, nc = old.get('companies') or {}, new.get('companies') or {}
+        o_rep = sum(1 for c in oc.values() if c.get('status') == 'reported')
+        n_rep = sum(1 for c in nc.values() if c.get('status') == 'reported')
+        lost = [t for t, c in oc.items() if c.get('status') == 'reported' and c.get('card') != 'code'
+                and not ((nc.get(t) or {}).get('status') == 'reported' and (nc.get(t) or {}).get('card') != 'code')]
+        older = [t for t, c in oc.items() if c.get('call_date') and (nc.get(t) or {}).get('call_date')
+                 and nc[t]['call_date'] < c['call_date'] and nc[t].get('card') != 'code' and c.get('card') != 'code']
+        print(f'발표함 {o_rep} → {n_rep} · 어닝콜 카드 빠짐 {len(lost)} {lost[:8]} · 더 옛 콜로 돌아감 {len(older)} {older[:8]}')
+        if n_rep < o_rep - 3 or lost or older:
+            letter(H, '멈춤', f"새 판이 옛 공개 화면보다 나빠 올리지 않았다.\n- 발표함 {o_rep} → {n_rep}\n- 어닝콜 카드가 빠진 회사: {', '.join(lost) or '없음'}\n"
+                              f"- 더 옛 콜로 돌아간 회사: {', '.join(older) or '없음'}\n- 할 일: seoks-ledger radar/cards_api·calls_ko에서 그 회사 카드가 지워졌거나 검사(check.ok)에 걸렸는지 본다.")
+            return 0
+        if a.dry:
+            added = events.log_updates(old, new, os.path.join(work, 'updates.json'))
+            print(f'(시험) 새로 들어온 것 {len(added)}건:', ', '.join(f"{e['t']}:{e['kind']}" for e in added[:40]))
+            return 0
+
+        # 4. 공개 화면
+        new['rebuilt_at'] = D.datetime.now(KST).isoformat(timespec='minutes')
+        if old.get('code_built_at'):
+            new.setdefault('code_built_at', old['code_built_at'])
+        tmpj = os.path.join(work, 'pub.json')
+        json.dump(new, open(tmpj, 'w', encoding='utf-8'), ensure_ascii=False)
+        tmp = pub_html + '.tmp'
+        run(os.path.join(HERE, 'v2', 'render.py'), '--data', tmpj, '--chains', os.path.join(H, 'core', 'radar', 'chains.json'),
+            '--chainjs', os.path.join(H, 'core', 'radar', 'chain.js'), '--qa-api', '/api', '--out', tmp)
+        os.replace(tmp, pub_html)
+
+        # 5. 새로 들어온 분석 · 넘김 묶음
+        added = events.log_updates(old, new, os.path.join(H, 'radar', 'updates.json'))
+        n = events.handoff(new, os.path.join(H, 'radar', 'handoff.json'))
+        print(f'공개 화면 다시 그림 · 새로 들어온 것 {len(added)}건 · 어닝콜 묶음 {n}곳')
+        for e in added[:40]:
+            print(' ', e['d'], e['t'], events.KIND_KO[e['kind']], (e.get('line') or '')[:60])
+        return 0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -293,6 +293,54 @@ def api_view(card):
     }
 
 
+def fresh_quarters(nums, hub):
+    """작업 폴더 numbers.json보다 새 분기가 공개 code_cards.json(서버 radar-code-cards, 매일 SEC)에 있으면 그 분기 목록으로 바꾼다
+    (12/11 석스님 "어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트" — 어닝콜 카드가 붙은 회사도 숫자 칸이 최신 분기를 보게)."""
+    by = (jl(os.path.join(hub or '.', 'core', 'radar', 'code_cards.json'), {}) or {}).get('by') or {}
+    n = 0
+    for tk, x in by.items():
+        qs = (x or {}).get('quarters') or []
+        if not qs:
+            continue
+        old = (nums.get(tk) or {}).get('quarters') or []
+        if not old or qs[-1].get('end', '') > old[-1].get('end', ''):
+            nums[tk] = dict(nums.get(tk) or {}, quarters=qs)
+            n += 1
+    return n
+
+
+def api_verdict(v, co):
+    """어닝콜 카드(API)가 붙은 회사의 판정에 카드의 '전망 올림·내림'과 '말한 것 vs 한 것'(코드 대조)을 더한다.
+    숫자 칸이 아직 없는 분기(10-Q 전)라도 '뚜렷하게 달라진 신호 없음'으로 남지 않게(12/11 AVGO 예)."""
+    good, bad = [], []
+    up = sum(1 for g in co.get('guide') or [] if g.get('vs_prev') == '올림')
+    dn = sum(1 for g in co.get('guide') or [] if g.get('vs_prev') == '내림')
+    beat = sum(1 for x in co.get('said_vs_done') or [] if x.get('verdict') == 'beat')
+    miss = sum(1 for x in co.get('said_vs_done') or [] if x.get('verdict') == 'miss')
+    why = list(v.get('why') or [])
+    if up and not any(w.startswith('전망 올림') for w in why):
+        good.append((f'전망 올림 {up}', f'전망 {up}개 항목을 올림'))
+    if dn and not any(w.startswith('전망 내림') for w in why):
+        bad.append((f'전망 내림 {dn}', f'전망 {dn}개 항목을 내림'))
+    if beat > miss:
+        good.append((f'약속보다 잘함 {beat}', f'지난 전망보다 {beat}개 항목을 넘김'))
+    elif miss > beat:
+        bad.append((f'약속 못 미침 {miss}', f'지난 전망에 {miss}개 항목이 못 미침'))
+    if not good and not bad:
+        return v
+    gw = [w for w in why if w.startswith(('전망 올림', '성장 빨라짐', '이익률 오름'))] + [x[0] for x in good]
+    bw = [w for w in why if w not in gw] + [x[0] for x in bad]
+    tag = 'good' if gw and not bw else ('bad' if bw and not gw else 'mixed')
+    if v.get('why'):
+        line = v['line']
+        extra = [x[1] for x in good + bad]
+        line = line + ' · ' + ', '.join(extra[:2]) if extra else line
+    else:
+        g, b_ = [x[1] for x in good], [x[1] for x in bad]
+        line = f"{', '.join(g[:2])}. 그러나 {', '.join(b_[:2])}" if g and b_ else ', '.join((g or b_)[:3])
+    return dict(v, tag=tag, label={'good': '좋아짐', 'bad': '나빠짐', 'mixed': '섞임'}[tag], line=line, why=gw + bw)
+
+
 W3 = re.compile(r'가이던스|전망|수요|공급|수급|가격|마진|이익률|경쟁|규제|수출|관세|자본|배당|자사주|매입|투자 배분|재고')
 
 
@@ -414,6 +462,7 @@ def main():
         return refresh(a.from_radar, L, a.out, H)
     t100 = jl(os.path.join(W, 'top100.json'), {}).get('rows', [])
     nums = jl(os.path.join(W, 'numbers.json'), {})
+    fresh_quarters(nums, H)
     chains = jl(os.path.join(H, 'core', 'radar', 'chains.json')) or jl(os.path.join(W, 'chains.json')) or jl('/home/claude/radar-v2/chains.json', {})
     uni = jl(os.path.join(H, 'core', 'radar', 'universe.json'), {}) or {}
     old = jl(os.path.join(L, 'radar', 'data', 'data.json'), {})
@@ -538,6 +587,9 @@ def main():
         if ac and near(ac['call_date'], c.get('call_date')):  # 같은 콜이면 API 카드 칸이 먼저(없는 칸은 지금처럼)
             co.update({k: v for k, v in api_view(ac).items() if v})
             co['api_card'] = {'made_at': ac.get('made_at'), 'models': ac.get('models'), 'quotes': (ac.get('check') or {}).get('quotes')}
+            co['verdict'] = api_verdict(co['verdict'], co)
+            if co.get('reaction') and co['reaction'].get('d1') is not None:
+                co['reaction']['read'] = reaction_read(co['verdict']['tag'], co['reaction']['d1'])
         companies[tk] = co
         sg = dict(sig or {'signal': None})
         sg.update(q=fq, date=c.get('call_date'), name=name_ko)

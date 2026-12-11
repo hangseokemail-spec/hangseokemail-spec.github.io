@@ -175,6 +175,7 @@
 
 ## 11. 지금 알려진 구멍 (고치면 지운다)
 - (12/1 20:40 해결) 신호 수신기에 top100·top100-work·guru13f·nova 저장소를 붙임(지휘 본부 채팅, 앱 브라우저) — 이제 수신기가 기업 서재·Nova 편지도 바로 처리. TOP100 실적 예약(화·목 10:23·토)도 시작할 때 top100·guru13f 편지함의 처리 없는 편지를 **모두** 줍는다(12/1 top100-work 절차서 맨 위 — 예전엔 미룸만).
+- (12/11 해결) 실적 레이더 공개 화면이 12/8 09:37 정식 빌드 뒤 코드 카드만 덧씌워져, 12/9~12/11 만든 어닝콜 카드 143장(AVGO 등)이 화면·TOP100·브리프에 안 넘어가던 것 → 서버 `radar-rebuild`(`core/radar/rebuild.py`, radar-api-card·radar-watch가 바꾸면 바로 + 11:05·23:55)가 정식 빌드 → 지키기 → `radar/index.html`·`radar/updates.json`(첫 화면 '새로 들어온 분석' 달력)·`radar/handoff.json`(어닝콜 묶음 — 브리프 RUN-front ⑪·TOP100·석코노미). TOP100은 top100-fund가 index.html watch로 따라옴. radar-api-card 새 콜 시작일 12/15 → 12/9. 실적 발표 달력 다음 달 몫은 `core/data/earnings_cal_ahead.json`(fh-earnings 같은 실행).
 - (12/8 해결) TOP100 표 시세 칸이 Finviz 예약 때만 바뀌어 며칠씩 묵던 것(12/4→12/8) → 서버 `top100-px`(top100 `scripts/refresh_px.py`, 화~토 06:40·top100-daily 뒤·예비 07:45·10:15)가 공동 시세 풀로 매일 다시 계산(석스님 "데이터풀에 시세 데이터 있으니 … 몇일씩 걸리지 않게"). 실적 갱신 예약 이름은 '실적 레이더 · TOP100 보고서 갱신'으로 통일.
 - (12/1 20:46 해결) TOP100 실적 예약: 월~토 10:23 전 기업(trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53 상위 50만(trig_018sTSpLZn7QL3x5988a4PG5), 서버 top100-earn-watch 09:05·22:05 뒤.
 - 13F 화면 코드 없음(O-guru13f-1, 2/18 전).

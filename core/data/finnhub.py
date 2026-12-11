@@ -131,7 +131,47 @@ def do_earnings(hub, k):
                                      'top100_this_week': sorted({x[1] for x in keep if x[9] and x[0] and x[0] <= (d0 + dt.timedelta(days=7)).isoformat()})})
     jsave(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), out)
     print(f'실적 일정 {len(rows)}건 중 {len(keep)}건 저장')
+    try:
+        do_earnings_ahead(hub, k, d1, syms)
+    except Exception as e:  # noqa: BLE001 — 앞날 일정은 덤, 본 일정은 이미 저장
+        print('앞날 일정 실패:', type(e).__name__, str(e)[:80])
     return 1
+
+
+def do_earnings_ahead(hub, k, d1, syms):
+    """2주 뒤부터 다음 달 말까지 — 실적 레이더 첫 화면 '실적 발표 달력'(이번 달·다음 달, 12/11 석스님 "2달정도.. 12월 1월")용.
+    큰 응답을 피해 14일씩 나눠 받고, TOP100 + 레이더 명부(core/radar/universe.json)만 남긴다. → core/data/earnings_cal_ahead.json"""
+    uni = set(syms)
+    try:
+        uj = json.load(open(os.path.join(hub, 'core', 'radar', 'universe.json'), encoding='utf-8'))
+        uni |= {e['ticker'].replace('-', '.') for e in uj.get('entries', [])} | {e['ticker'] for e in uj.get('entries', [])}
+    except Exception:  # noqa: BLE001
+        pass
+    y, m = d1.year, d1.month
+    y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)
+    if d1.day > 20:  # 이번 달이 거의 끝났으면 그다음 달 말까지
+        y2, m2 = (y2 + 1, 1) if m2 == 12 else (y2, m2 + 1)
+    end = (dt.date(y2 + (m2 == 12), (m2 % 12) + 1, 1) - dt.timedelta(days=1))
+    cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'quarter', 'year']
+    keep, a, calls = [], d1 + dt.timedelta(days=1), 0
+    while a <= end:
+        b = min(a + dt.timedelta(days=13), end)
+        j, err = call('/calendar/earnings', {'from': a.isoformat(), 'to': b.isoformat()}, k)
+        calls += 1
+        if j is None:
+            print('앞날 일정 일부 실패:', a, b, err)
+        for r in (j or {}).get('earningsCalendar') or []:
+            if r.get('symbol') in uni:
+                keep.append([r.get(c) for c in cols])
+        a = b + dt.timedelta(days=1)
+        time.sleep(1.2)
+    keep.sort(key=lambda x: (x[0] or '', x[1] or ''))
+    out = head('earnings_calendar_ahead', {'from': (d1 + dt.timedelta(days=1)).isoformat(), 'to': end.isoformat(), 'calls': calls,
+                                           'kept': len(keep), 'hour_codes': {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중', '': '미정'},
+                                           'about': 'TOP100 + 실적 레이더 명부만. 실적 레이더 첫 화면 발표 달력이 읽음(earnings_cal.json 뒤 기간)',
+                                           'cols': cols, 'rows': keep})
+    jsave(os.path.join(hub, 'core', 'data', 'earnings_cal_ahead.json'), out)
+    print(f'앞날 실적 일정 {len(keep)}건 저장({out["from"]}~{out["to"]})')
 
 
 def do_reco(hub, k, syms):

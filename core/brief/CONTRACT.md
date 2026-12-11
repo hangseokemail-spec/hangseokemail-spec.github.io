@@ -95,7 +95,7 @@
 | `debate` | 선택(2판) | 오늘의 논쟁 `{q, sides[{who,claim}]}` — 편집장. 숫자는 토큰 |
 | `cal_look` | 선택(2판) | 7일 큰 일정 한 줄씩 `{<키>: "무엇을 볼지"}` — 키는 `core/series/event_odds.json` events id(`fomc_next`·`cpi_mom_next`…) 또는 실적 티커(`AVGO`…) |
 | `desk_reads` | 선택(2판) | Desk 숫자의 뜻 한 줄 `{us10y·dxy·spx·ndx·kospi·wti·gold·copper·odds: "…"}` — 손 숫자 없이(VIX·하이일드는 Wind 몫) |
-| `earn` | 선택(2판) | 실적·어닝콜 한 줄 `[{sym,line}]` — 화면 Front '실적·어닝콜' 표(코드, `brief/desk.js`) 아래에 붙음 |
+| `earn` | 선택(2판) | 실적·어닝콜 한 줄 `[{sym,line}]` — 화면 Front '실적·어닝콜' 표(코드, `brief/desk.js`) 아래에 붙음. 재료는 허브 `radar/handoff.json`(실적 레이더 어닝콜 묶음, 12/11 — RUN-front ⑪) |
 
 **`hot[i]`**
 | 칸 | 필수 | 규칙 |

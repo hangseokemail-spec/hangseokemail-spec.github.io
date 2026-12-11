@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-10 20:40 KST",
+ "updated": "2026-12-11 20:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -3720,22 +3720,23 @@
     "45 7 * * 2-6"
    ],
    "late_ok_min": 180,
-   "once": "2026-12-03T05:40",
-   "once_until": "2026-12-03T23:30",
+   "once": "2026-12-11T21:10",
+   "once_until": "2026-12-11T23:59",
    "cmd": [
     "python3 core/data/finnhub.py earnings --hub ."
    ],
-   "timeout_min": 3,
+   "timeout_min": 5,
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 요청 1~2번)",
    "commit": {
     "paths": [
-     "core/data/earnings_cal.json"
+     "core/data/earnings_cal.json",
+     "core/data/earnings_cal_ahead.json"
     ],
     "message": "Finnhub 실적 발표 일정 그림자 {kst_date} {kst_hm}(서버) — O-hq-핀허브",
     "theirs": true
    },
-   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀"
+   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격)"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -8941,7 +8942,8 @@
    "commit": {
     "paths": [
      "core/radar/code_cards.json",
-     "radar/index.html"
+     "radar/index.html",
+     "radar/updates.json"
     ],
     "message": "실적 레이더 코드 카드(SEC 숫자) {kst_date} {kst_hm}(서버 radar-code-cards)"
    },
@@ -8984,7 +8986,7 @@
      ]
     }
    ],
-   "skip_if": "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-15 --backfill-from 2026-12-09 --check",
+   "skip_if": "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-09 --backfill-from 2026-12-09 --check",
    "skip_on": [
     "cron",
     "after"
@@ -8996,7 +8998,7 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
-    "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-15 --backfill-from 2026-12-09 --status core/radar/api/last_run.json"
+    "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --auto --backfill 8 --new-from 2026-12-09 --backfill-from 2026-12-09 --status core/radar/api/last_run.json"
    ],
    "timeout_min": 45,
    "nice": 10,
@@ -9023,7 +9025,70 @@
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리·스트리밍 응답)",
    "need_1201": "아니오",
-   "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀)"
+   "note": "O-hq-실적레이더-2판 4번(12/8 계정 B 일감 20261208-1345): core/radar/api_card.py — 녹취 정리본(digest/calls)·당일 보도자료·IR 준비 원고 → 사실 장부 카드(facts·left·bneck·changed·guide·said_vs_done, 사실마다 주인 한 칸, 인용 원문 대조는 코드·틀리면 그 사실만 1회 다시 묻고 그래도 틀리면 비움) → 비공개 seoks-ledger radar/cards_api/<발표일>-<티커>.json. 추출 = roles.json work, left·bneck = judge, 호출은 공용 통로 core/tools/claude_api.py(등급·키 나눔 A 180→B 180·장부·경보, 프롬프트 캐시 — 12/8 O-hq-API이관). 새 콜(발표 14일 안 정리본·당일 보도자료, 입력이 늘면 다시)은 언제든 — 정리본 수집·당일 감시가 올리면 after로 바로(12/18 MU 06:0x 보도자료 → 1차 카드). 메우기 --backfill 4(빈 마디순, AI 인프라 먼저, 회사마다 최근 4분기)는 13~21시·05:40~09:05엔 시작 안 함(코드가 막음), 밤·오전 cron 6번. 레이더 몫 하루 15달러·월 150달러(core/radar/api/runs 합계)를 넘으면 새 카드 시작 안 함 — 비용은 core/tools/ask_usage.py가 'radar|api-card' 줄로 core/ops/ask/에, 마지막 실행 요약 core/radar/api/last_run.json(인용 없음). --new-from 2026-12-15(리허설 전엔 화면에 안 섞이게)·--backfill-from 2026-12-16(리허설 통과 뒤) — 리허설 결과에 따라 날짜만 고침. 다시 돌리려면 kick 파일을 고침 · 12/8 15:19 석스님 API 적극 사용 → 메우기 12/9부터·회당 8곳(하루 약 48곳, 100곳 이틀) · 12/11 20:4x 전략실(석스님 20:33 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트\"): --new-from 2026-12-15 → 2026-12-09 — 새 콜(AVGO·COST·ORCL…)도 리허설을 기다리지 않고 바로 카드로(검사 check.ok 통과분만 화면에). 카드가 생기면 radar-rebuild가 after로 공개 화면·updates·handoff를 다시 그림"
+  },
+  {
+   "name": "radar-rebuild",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/t100"
+    }
+   ],
+   "cron": [
+    "5 11 * * *",
+    "55 23 * * *"
+   ],
+   "after": [
+    "radar-api-card:changed",
+    "radar-watch:changed"
+   ],
+   "once": "2026-12-11T21:25",
+   "once_until": "2026-12-11T23:59",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-rebuild.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/radar/rebuild.py --hub . --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\""
+   ],
+   "timeout_min": 10,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/v2"
+     ],
+     "message": "실적 레이더 정식 빌드(비공개 radar.json) {kst_date} {kst_hm}(서버 radar-rebuild)"
+    },
+    {
+     "paths": [
+      "radar/index.html",
+      "radar/updates.json",
+      "radar/handoff.json",
+      "core/signal/hq/inbox"
+     ],
+     "message": "실적 레이더 새 어닝콜 반영·새로 들어온 분석·어닝콜 묶음 {kst_date} {kst_hm}(서버 radar-rebuild)"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 카드(seoks-ledger radar/cards_api·calls_ko)를 읽어 공개판만 허브에 — 키 없음, AI 0",
+   "mem_mb": 150,
+   "mem_src": "추정(JSON 1~2MB 몇 개)",
+   "need_1201": "아니오",
+   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침"
   },
   {
    "name": "radar-api-card-test",
