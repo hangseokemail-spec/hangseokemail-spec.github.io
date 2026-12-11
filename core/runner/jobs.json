@@ -7619,7 +7619,9 @@
    "cron": [
     "10,40 22-23 7 12 *",
     "50 8 * * 2-6",
-    "5 9 * * 2-6"
+    "5 9 * * 2-6",
+    "20 14,17,20 * * 6",
+    "15 4 * * 0"
    ],
    "skip_if": "python3 core/agents/tasks/run.py --check",
    "skip_on": [
@@ -8034,6 +8036,7 @@
    "priority": 6,
    "cron": [
     "32 8 * * 6",
+    "32 20 * * 6",
     "35 18 * * 5",
     "50 20 * * 4"
    ],
@@ -8068,7 +8071,7 @@
    "where_why": "비공개 seoks-ledger 리포트·요지 카드와 서버 시세 풀·드라이브 연결(rclone seoks-drive:)",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 12종목 + 카드 한 주)",
-   "note": "석코노미 공정 일감 2·3(12/8 B 실행기, core/seokonomy/PLAN.md 2·5절): week.py — 토 08:32 본판(main)·금 18:35 예비판(pre)·목 20:50 중간판(mid, 화~목 리포트 카드만). 비공개 묶음 seoks-ledger digest/out/<토>-week.json(·-mid.json) + 드라이브 AI/석코노미/week/<토>/(계정 B 예약이 읽음) + 공개 숫자 표 core/seokonomy/week/<토>-tables.json(숫자 성적표·증권가 집계 숫자·지난 호 diff·조건판 발동 — 리포트 인용·증권사별 의견 없음). 손 실행 core/runner/kick/seokonomy-week.txt"
+   "note": "석코노미 공정 일감 2·3(12/8 B 실행기, core/seokonomy/PLAN.md 2·5절): week.py — 토 08:32 본판(main)·토 20:32 본판 다시(12/12 석스님 일요일 발행·\"여유있고 깊이있게\" — 일 04:05 B 2차 마감이 토요일 낮 숫자까지 읽게)·금 18:35 예비판(pre)·목 20:50 중간판(mid, 화~목 리포트 카드만). 비공개 묶음 seoks-ledger digest/out/<토>-week.json(·-mid.json) + 드라이브 AI/석코노미/week/<토>/(계정 B 예약이 읽음) + 공개 숫자 표 core/seokonomy/week/<토>-tables.json(숫자 성적표·증권가 집계 숫자·지난 호 diff·조건판 발동 — 리포트 인용·증권사별 의견 없음). 손 실행 core/runner/kick/seokonomy-week.txt"
   },
   {
    "name": "seokonomy-agents",
