@@ -139,7 +139,7 @@
   }
   window.WIND_ZONE = zoneWord;
   // 12/2 선생님: 핵심 도표(풍향계·사분면)와 코멘트만 펼치고, 해석·과거·지표 상세는 접어 둔다
-  const KEEP = el => el.matches('.wtop, .grid.g2:first-child, .wk, .pts, .wfold, .wfix') ;
+  const KEEP = el => el.matches('.wtop, .grid.g2:first-child, .inh, .inh + .grid.g2, .wk, .pts, .wfold, .wfix') ;   // 12/11 외부 검수: .inh = Flow 맨 위 '입력 점검' 줄(빠진 지표·오래된 입력)
   // 사분면: 네 칸을 또렷한 색으로 다시 칠하고 글자·점을 진하게(12/2 "사분면 그래프가 가시성이 떨어짐")
   const QUAD = [['#f4cccc', '#9b1c1c'], ['#f7e0b2', '#7a4d00'], ['#d3ddf3', '#1f3f8a'], ['#c9ebd8', '#14683e']];
   function quad(view) {

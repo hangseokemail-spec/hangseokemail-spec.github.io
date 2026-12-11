@@ -218,7 +218,7 @@ async function windIn(slot, t, g) {
   if (windHost.parentNode !== slot) slot.appendChild(windHost);
   if (!windReady) windReady = (async () => {
     await windFact();
-    await need('wind.js?v=9');
+    await need('wind.js?v=10');
     if (!window.WIND) throw new Error('wind');
     await WIND.mount(windHost.querySelector('#wind-app'));
     for (let i = 0; i < 80 && !windHost.querySelector('.wtab.on'); i++) await new Promise(r => setTimeout(r, 100));

@@ -140,6 +140,10 @@ def hand_numbers(front, brief=None):
     return fail, warn
 
 
+STRAY_OK_RE = re.compile(r'\{\{\s*[A-Za-z]\w{0,15}\s*\}\}')   # 정상 자리표 {{n12}} {{m3}}
+STRAY_RE = re.compile(r'\{\{|\}\}|(?<![A-Za-z0-9_])n\d{1,3}(?![A-Za-z0-9_])')   # 남은 중괄호·단독 n숫자
+
+
 def leftovers(front, brief=None):
     """남은 ⟦⟧ 토큰·'[숫자 빠짐]' → (fail, warn). locked/공개 판 검사용(대기판엔 토큰이 정상)."""
     fail, warn = [], []
@@ -149,8 +153,11 @@ def leftovers(front, brief=None):
         for path, s in _walk({k: v for k, v in d.items() if not k.startswith('_')}, part, []):
             bad = TOK_RE.findall(s)
             miss = s.count(numfill.MISSING)
-            if bad or miss:
-                item = (path, (['⟦' + b + '⟧' for b in bad] + [numfill.MISSING] * miss))
+            # 12/11 외부 검수(O-seoks-외부검수 4) — 정상 {{nN}} 자리표를 뺀 뒤에도 남는 내부 표식(깨진 {{ }}·단독 n숫자)은 화면에 그대로 나간다
+            rest = STRAY_OK_RE.sub('', s)
+            stray = [m.group(0) for m in STRAY_RE.finditer(rest)]
+            if bad or miss or stray:
+                item = (path, (['⟦' + b + '⟧' for b in bad] + [numfill.MISSING] * miss + ['내부 표식 ' + x for x in stray]))
                 (fail if is_fact_path(path) else warn).append(item)
     return fail, warn
 
