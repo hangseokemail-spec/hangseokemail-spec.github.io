@@ -346,3 +346,9 @@
 {"kind": "agent", "date": "2026-12-12", "at": "06:16:54", "app": "brief", "task": "의미쓰기", "role": "창문-2", "model": "claude-opus-5-5", "tokens": 157650, "tools": 21, "ms": 151210, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-12", "at": "06:16:54", "app": "brief", "task": "의미쓰기", "role": "반론", "model": "claude-opus-5-5", "tokens": 165372, "tools": 17, "ms": 141162, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-12", "at": "06:16:54", "app": "brief", "task": "의미쓰기", "start": "05:41", "end": "06:16", "edition": "정식", "late_min": null, "missing": 0, "note": "핫이슈 8(합침 5·대체 2), 제미나이 윤문 없음(주간 몫 바닥) — 1~3위 자체 다듬기"}
+{"kind": "agent", "date": "2026-12-12", "at": "06:40:22", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 194337, "tools": 9, "ms": 133224, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-12", "at": "06:40:22", "app": "seoks", "task": "아침코멘트", "role": "원인 조사 일꾼(시장)", "model": "opus", "tokens": 63495, "tools": 4, "ms": 41968, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-12", "at": "06:40:22", "app": "seoks", "task": "아침코멘트", "role": "원인 조사 일꾼(종목1)", "model": "opus", "tokens": 79089, "tools": 8, "ms": 28458, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-12", "at": "06:40:22", "app": "seoks", "task": "아침코멘트", "role": "원인 조사 일꾼(종목2)", "model": "opus", "tokens": 103897, "tools": 8, "ms": 47399, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-12", "at": "06:40:22", "app": "seoks", "task": "아침코멘트", "role": "원인 조사 일꾼(메타·델)", "model": "opus", "tokens": 64337, "tools": 4, "ms": 32102, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-12", "at": "06:40:22", "app": "seoks", "task": "아침코멘트", "start": "05:57", "end": "06:41", "edition": "정식", "late_min": 5.0, "missing": 0, "note": null}
