@@ -1,34 +1,38 @@
 {
- "made": "2026-12-11T22:55+09:00",
+ "made": "2026-12-12T01:04+09:00",
  "mode": "fill",
  "ok": true,
- "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.4,
+ "list": "코스피 935 · 코스닥 1836",
+ "calls": 1,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-12T17:21:25+09:00"
+ },
+ "minutes": 0.3,
  "universe": {
-  "live": 2772,
-  "ready": 2772,
-  "delisted": 1,
-  "common": 2660,
+  "live": 2771,
+  "ready": 2771,
+  "delisted": 3,
+  "common": 2659,
   "pref": 112
  },
  "stats": {
   "daily": 0,
   "daily_new": 0,
   "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
+  "filled": 1,
+  "fill_rows": 1,
+  "pages": 1,
   "fails": 0,
   "skipped_time": 0
  },
  "fails": [],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 1.0,
  "shadow": {
   "today": {
-   "day": "2026-12-11",
+   "day": "2026-12-12",
    "n": 839,
    "match": 456,
    "rate": 0.5435,
@@ -106,10 +110,10 @@
     }
    ]
   },
-  "days": 9,
-  "rate_7d": 0.5253,
+  "days": 10,
+  "rate_7d": 0.5317,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 674e260f"
 }
