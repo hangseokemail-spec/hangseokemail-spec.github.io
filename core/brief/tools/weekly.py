@@ -29,6 +29,15 @@ BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 �
 BLIND_RE = re.compile(r'보유\s?(종목|비중|현황)|우리\s?(보유|포트|계좌)|내\s?(계좌|포트|보유)|계좌')
 
 
+WEEKLY_WORDS = [   # 12/11 시험판 검수 — 지면에 나오면 안 되는 내부 말(석코노미 전용, 브리프 검사는 그대로)
+    (r'조건판', "'조건판' — '미리 정해 둔 판단 조건'처럼 뜻으로"),
+    (r'(경보선|반증선)(?![^⟦]{0,12}⟦)', "'경보선·반증선' — 값(토큰)을 붙이거나 '이번 주보다 더 벌어지나'처럼"),
+    (r'그림자\s*지표|memory_srv|검증대\s*재료|crosscheck|handoff', '내부 자료 이름 — 무엇을 보았는지로'),
+    (r'반대편\s*최강\s*\(', "'반대편 최강 (…):' 머리말 — 바로 반대 논리로"),
+    (r'숫자\s*너머를\s*보면|숫자가\s*말해\s*주지\s*않는\s*것도\s*여기에', '지시서 문장을 옮겨 적음 — 내용으로 보여 준다'),
+]
+
+
 def jload(p, d=None):
     try:
         return json.load(open(p, encoding='utf-8'))
@@ -130,6 +139,22 @@ def check(doc, mode='pre', asof=None):
         lk = doc['verdict']['locked']
         if not (isinstance(lk, dict) and set(lk) <= {'vault', 'note'}):
             err.append('금지어(보유) verdict.locked — 자리표시 {vault}만(보유 평문은 seoks-ledger)')
+    # 12/11 새 눈 검수: 석코노미에도 글 기준 금지어(write_lint) + 주간지 전용 설계 말 — '고칠 것'(HARD 아님, 잠금은 안 막음)
+    try:
+        import importlib.util as _iu
+        _sp = _iu.spec_from_file_location('write_lint', os.path.join(ROOT, "core", "tools", "write_lint.py"))
+        _wl = _iu.module_from_spec(_sp); _sp.loader.exec_module(_wl)
+        _wr = _wl.lint_doc({k: doc.get(k) for k in ('summary', 'headline', 'story', 'depth', 'verdict', 'next') if doc.get(k)})
+        err += [_wl.line(x) for x in _wr['fix']]
+        warn += [_wl.line(x) for x in _wr['warn']]
+    except Exception as e:  # noqa: BLE001
+        warn.append(f'write_lint 건너뜀: {type(e).__name__}')
+    for pth, txt in _walk({k: doc.get(k) for k in ('summary', 'headline', 'story', 'depth', 'verdict', 'next')}, '', []):
+        for rx, why in WEEKLY_WORDS:
+            if re.search(rx, txt or ''):
+                err.append(f'설계 말 {pth}: {why}')
+    if isinstance(doc.get('next'), dict) and doc['next'].get('swap') == '':
+        warn.append("next.swap 빈 글자 — 칸을 빼야 화면이 숨김")
     st = {'parts': have, 'bare': bare, 'tokens': sum(len(numfill.TOK_RE.findall(s)) for _, s in _walk(body, '', [])), 'preds': len(preds)}
     return {'ok': not err, 'errors': err, 'warns': warn, 'stats': st}
 
