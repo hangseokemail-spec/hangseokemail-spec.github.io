@@ -1,0 +1,27 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "토큰 아닌 숫자 depth.calls.items[0].said: 223억, 217억",
+  "토큰 아닌 숫자 depth.calls.items[0].evidence: 243.8%",
+  "토큰 아닌 숫자 depth.calls.items[1].said: 15억, 500억",
+  "토큰 아닌 숫자 depth.calls.items[2].said: 1,323억, 6배",
+  "토큰 아닌 숫자 depth.calls.items[3].said: 58%, 60%, 59"
+ ],
+ "stats": {
+  "parts": [
+   "story",
+   "depth",
+   "verdict",
+   "next"
+  ],
+  "bare": 10,
+  "tokens": 55,
+  "preds": 4
+ },
+ "src": "core/brief/rehearsal/2026-12-12/seokonomy.json",
+ "at": "2026-12-11T21:07+09:00",
+ "date": "2026-12-12",
+ "mode": "pre",
+ "rehearsal": true
+}
