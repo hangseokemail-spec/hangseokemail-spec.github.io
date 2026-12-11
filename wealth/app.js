@@ -14,8 +14,9 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211a';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211a';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211c';
 import { watchCos } from './colink.js?v=20261211b';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261211a';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -794,7 +795,7 @@ function renderAsk() {
   const draw = (list) => {
     const keep = $('#askF')?.t.value || '';
     main.innerHTML = BOOK.on || BOOK.data ? askTab(list) : noBook();
-    fillAskPrices(main);
+    fillAskPrices(main); bindCheck(main, chkCtx());
     const f = $('#askF'); if (!f) return; f.t.value = keep;
     f.onsubmit = async (e) => { e.preventDefault(); const t = f.t.value.trim(); if (!t) return; const b = f.querySelector('button'); b.disabled = true;
       try { const q = await sendAsk(t); f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || [])]; draw(BOOK.data?.qa || [q]); scrollTo(0, 0); toast('물었어요 — 답이 오면 알려 드려요'); }
@@ -812,20 +813,22 @@ function earnOfSync(k) { if (!(k in EARN)) { EARN[k] = ''; earnDate(k).then((d) 
 function renderJudge() {
   fixScope();
   const { rows } = view(scope);
-  main.innerHTML = `${scopeBar()}${BOOK.data ? judgeTab(scope, { rows, nameOf: nameOfK, earnOf: earnOfSync }) : noBook()}`;
-  bindScopeBar(); bindJudgeTab(main, scope);
+  main.innerHTML = `${scopeBar()}${BOOK.data ? perfStrip(scope) + judgeTab(scope, { rows, nameOf: nameOfK, earnOf: earnOfSync }) : noBook()}`;
+  bindScopeBar(); bindJudgeTab(main, scope); bindPerf(main, scope); bindCrisis(main, chkCtx()); bindCheck(main, chkCtx());
   const a = accOf(scope); if ($('#judge') && (a ? hasAny(a) : D.accounts.some(hasAny))) drawJudge(scope);
 }
+/* 사기 전 점검·위기 재현이 쓰는 이 범위 자료(화면 안에서만) */
+function chkCtx() { const t = totals(scope); return { scope, rows: t.rows, fx: t.fx, total: t.total, nameOf: nameOfK, judgment: judgmentFor(scope).j }; }
 const toBacktest = (weights, name) => { btAlt = { name, weights }; btFill = scope; go('backtest'); };
 function renderPick() {
   fixScope();
   main.innerHTML = `${scopeBar()}${BOOK.data ? pickTab(scope) : noBook()}`;
-  bindScopeBar(); bindBt(main, toBacktest);
+  bindScopeBar(); bindBt(main, toBacktest); bindCheck(main, chkCtx());
 }
 function renderAct() {
   fixScope();
-  main.innerHTML = `${scopeBar()}${BOOK.data ? actTab(scope, { nameOf: nameOfK }) : noBook()}`;
-  bindScopeBar(); bindActTab(main, { toast, redraw: () => { const y = scrollY; renderAct(); scrollTo(0, y); } });
+  main.innerHTML = `${scopeBar()}${BOOK.data ? calStrip(scope, { nameOf: nameOfK }) + actTab(scope, { nameOf: nameOfK }) : noBook()}`;
+  bindScopeBar(); bindCal(main); bindCheck(main, chkCtx()); bindActTab(main, { toast, redraw: () => { const y = scrollY; renderAct(); scrollTo(0, y); } });
 }
 function renderHistory() {
   main.innerHTML = `<h1>바뀐 기록</h1><p class="sub">언제·어느 계좌에서·무엇이 몇 주에서 몇 주로·어디서(캡처·거래 내역·메시지·채팅) 바뀌었는지 — 장부에 쌓인 그대로예요.</p>${BOOK.data ? historyHtml(BOOK.data.changes, accName) : `<p class="note warn">장부에 닿지 않았어요(${esc(BOOK.err || '')}) — 실적 레이더에서 비밀번호로 이 기기 잠금을 한 번 풀면 보여요.</p>`}`;

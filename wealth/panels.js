@@ -6,6 +6,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211a';
+import { pickPerf, portPerf, chkBtn } from './extra.js?v=20261211a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -230,7 +231,8 @@ function pickCard(p, i) {
       <li><b>지금 것과 비교</b> ${p.now ? esc(btLine(p.now)) + ' → ' : ''}${b3 && Object.keys(b3).length ? esc(btLine(bt)) : '<span class="cap">백테스트 없음</span>'}</li>
       <li><b>언제·얼마나</b> ${esc(p.when || '행동 요령 탭의 트리거로 이어져요')}${arr(p.out).length ? ` · 뺀다 ${esc(arr(p.out).map(txt).join(', '))}` : ''}${arr(p.in).length ? ` · 넣는다 ${esc(arr(p.in).map(txt).join(', '))}` : ''}</li></ol>
       ${p.why && p.thesis ? `<p class="sub">${esc(txt(p.why))}</p>` : ''}</details>
-    ${w ? `<div class="row"><button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(p.title || `추천 ${i + 1}`)}">백테스트로 보기 ›</button></div>` : ''}
+    ${[p.ticker, ...arr(p.in)].filter(Boolean).map((k) => pickPerf(txt(k))).join('')}
+    <div class="row">${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(p.title || `추천 ${i + 1}`)}">백테스트로 보기 ›</button>` : ''}${[p.ticker, ...arr(p.in)].filter(Boolean).slice(0, 2).map((k) => chkBtn(txt(k))).join('')}</div>
   </section>`;
 }
 function btLine(b) {
@@ -244,8 +246,8 @@ export function pickTab(sc) {
   return `${j.thesis ? `<section class="card"><p class="head">${esc(j.thesis)}</p></section>` : ''}
     ${P.length ? `<div class="picks">${P.map(pickCard).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
     ${M.length ? `<section class="card"><h2>백지 협의체 포트</h2><p class="cap">석스님 포트와 상관없이 처음부터 짠 포트${j.at ? ` · ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>
-      <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th></th></tr></thead><tbody>
-      ${M.map((m) => { const b = m.backtest || {}, w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<tr><td data-l="방향"><b>${esc(m.direction || '')}</b></td><td data-l="담는 것">${esc(arr(m.holdings).map((h) => `${h.ticker} ${h.weight}`).join(' · '))}</td><td data-l="3년 CAGR" class="r num">${esc(b['3y']?.cagr ?? '–')}%</td><td data-l="3년 MDD" class="r num">${esc(b['3y']?.mdd ?? '–')}%</td><td data-l="2022 MDD" class="r num">${esc(b['2022_mdd'] ?? '–')}%</td><td data-l="베타" class="r num">${esc(b.beta ?? '–')}</td><td>${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction || '')}">백테스트로 보기 ›</button>` : ''}</td></tr>`; }).join('')}
+      <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th class="r">추천 뒤</th><th></th></tr></thead><tbody>
+      ${M.map((m) => { const b = m.backtest || {}, w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<tr><td data-l="방향"><b>${esc(m.direction || '')}</b></td><td data-l="담는 것">${esc(arr(m.holdings).map((h) => `${h.ticker} ${h.weight}`).join(' · '))}</td><td data-l="3년 CAGR" class="r num">${esc(b['3y']?.cagr ?? '–')}%</td><td data-l="3년 MDD" class="r num">${esc(b['3y']?.mdd ?? '–')}%</td><td data-l="2022 MDD" class="r num">${esc(b['2022_mdd'] ?? '–')}%</td><td data-l="베타" class="r num">${esc(b.beta ?? '–')}</td><td data-l="추천 뒤" class="r num">${portPerf(m.direction, sc)}</td><td>${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction || '')}">백테스트로 보기 ›</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div></section>` : ''}
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
 }
@@ -267,7 +269,7 @@ export function actTab(sc, { nameOf }) {
   const buys = withD.filter((t) => sideOf(t) !== 'sell').sort((a, b) => distOf(b) - distOf(a));
   const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.id)}" data-go="${esc(t.id)}"><b>${esc(nm(t))}</b> <span class="num">${sgn(distOf(t))}</span> <span class="cap">${esc(condTxt(t.cond))}</span>${nearTag(t)}</a></li>`;
   return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b>${esc(nm(t))}</b> — ${esc(condTxt(t.cond))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>할 일: <b>${esc(txt(t.action))}</b>${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
-      <div class="row"><button type="button" class="btn small gold" data-act="${esc(t.id)}" data-ch="done">했음</button><button type="button" class="btn small" data-act="${esc(t.id)}" data-ch="skip">안 함</button><button type="button" class="btn small" data-act="${esc(t.id)}" data-ch="later">나중에</button>${la ? `<span class="cap">${esc(CH[la.choice])} 누름 ${esc(fmtFull(la.at).slice(5, 16))}</span>` : ''}</div></div>`; }).join('')}</section>` : ''}
+      <div class="row"><button type="button" class="btn small gold" data-act="${esc(t.id)}" data-ch="done">했음</button><button type="button" class="btn small" data-act="${esc(t.id)}" data-ch="skip">안 함</button><button type="button" class="btn small" data-act="${esc(t.id)}" data-ch="later">나중에</button>${sideOf(t) !== 'sell' ? chkBtn(String(t.target || '').split(':').pop()) : ''}${la ? `<span class="cap">${esc(CH[la.choice])} 누름 ${esc(fmtFull(la.at).slice(5, 16))}</span>` : ''}</div></div>`; }).join('')}</section>` : ''}
     <section class="card ladder"><h2>사다리 — 지금 값에서 각 트리거까지</h2>
       <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>
       <p class="cap">위(빨강)는 줄이는 자리, 아래(초록)는 사는 자리. 가까워짐 = 문턱 3% 안 또는 평소 하루 흔들림 1배 안 — 앱·텔레그램으로 미리 알려요.${open.length > withD.length ? ` 거리를 못 재는 조건 ${open.length - withD.length}개(실적·지표)는 아래 카드에.` : ''}</p></section>
@@ -369,7 +371,7 @@ export function askTab(list) {
   for (const q of L.slice(1)) { const ks = tickersIn(q.q); const k = ks[0] || '그 밖'; (groups[k] = groups[k] || []).push(q); }
   return `${last ? `<section class="card pinned"><div class="spread"><h2>가장 최근 질문</h2><span class="cap num">${esc(fmtFull(last.at).slice(0, 16))}</span></div><p class="q">${esc(last.q)}</p>${answerCard(last)}</section>` : '<p class="sub">살까 말까 고민될 때 여기 적어 주세요. 사실 질문은 한 명이 짧게(5분 안), 살까·팔까는 협의체가 깊게(20분 안) 답해요.</p>'}
     <form class="askf" id="askF"><textarea name="t" rows="3" maxlength="2000" placeholder="예: 지금 이 종목 더 사도 될까?" aria-label="질문"></textarea><button class="btn gold" type="submit">묻기</button></form>
-    ${Object.keys(groups).length ? `<section class="card"><h2>지난 질문</h2>${Object.entries(groups).map(([k, qs]) => `<details class="qgrp"><summary><b>${esc(k === '그 밖' ? k : (assetInfo(k)?.n || k))}</b> <span class="cap">${qs.length}개</span>${k !== '그 밖' ? ` <span class="num" data-pxchg="${esc(k)}" data-at="${esc(qs[qs.length - 1].at)}"></span>` : ''}</summary>${qs.map((q) => `<div class="old"><p class="q">${esc(q.q)} <span class="cap">${esc(fmtFull(q.at).slice(0, 16))}</span></p>${q.answer ? `<p><span class="pill ${VERD(q.answer.conclusion)}">${esc(q.answer.conclusion || '')}</span> ${esc(q.answer.line || '')}</p><details><summary>답 전부</summary>${answerBody(q.answer)}</details>` : '<p class="cap">답 대기</p>'}</div>`).join('')}</details>`).join('')}</section>` : ''}`;
+    ${Object.keys(groups).length ? `<section class="card"><h2>지난 질문</h2>${Object.entries(groups).map(([k, qs]) => `<details class="qgrp"><summary><b>${esc(k === '그 밖' ? k : (assetInfo(k)?.n || k))}</b> <span class="cap">${qs.length}개</span>${k !== '그 밖' ? ` <span class="num" data-pxchg="${esc(k)}" data-at="${esc(qs[qs.length - 1].at)}"></span>` : ''}</summary>${qs.map((q) => `<div class="old"><p class="q">${esc(q.q)} <span class="cap">${esc(fmtFull(q.at).slice(0, 16))}</span></p>${q.answer ? `<p><span class="pill ${VERD(q.answer.conclusion)}">${esc(q.answer.conclusion || '')}</span> ${esc(q.answer.line || '')}</p>${k !== '그 밖' ? `${pickPerf(k)}<div class="row">${chkBtn(k)}</div>` : ''}<details><summary>답 전부</summary>${answerBody(q.answer)}</details>` : '<p class="cap">답 대기</p>'}</div>`).join('')}</details>`).join('')}</section>` : ''}`;
 }
 export async function fillAskPrices(box) {
   for (const el of $$('[data-pxchg]', box)) {

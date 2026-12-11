@@ -2,6 +2,7 @@
 """자산관리사 성적표(내가 시장을 이기나) + 추천 모델 포트 (석스님 12/11 10:54 일감 1·2 — 서버 코드, 매일 07:50, 토큰 0).
 
   python3 core/wealth/perf.py run --ledger <seoks-ledger> [--hub <허브>] [--dry] [--no-fetch]
+  python3 core/wealth/perf.py cal --ledger <seoks-ledger> [--hub <허브>]   # ④ 실적·결정 달력 wealth/cal.json + D-1 알림 줄
 
 ① 성적표 — 계좌별·모아보기 '보유 기준' 일간 수익률(전날 보유 × 오늘 가격 변화 → 입금·출금이 수익으로 안 잡힘) → 시간가중 누적.
    보유는 장부 wealth/db/daily/<날짜>.json(하루 한 장 — 그 날짜 장부가 그날 장부터 적용), 현금은 0% 수익으로 분모에 들어감.
@@ -455,6 +456,90 @@ def decisions(L, px, us_days):
     return out
 
 
+# ───────────── ④ 실적·결정 달력 (일감 3) ─────────────
+def _cal_tickers(L):
+    """보유·추천(최신 판단 stocks·model_ports·alternatives in·paths)·물어본 기업 → {티커: [까닭…]}."""
+    why = {}
+    for aid, rows in B.holdings(L).items():
+        for t in rows:
+            why.setdefault(t, set()).add('보유')
+    for d in glob.glob(os.path.join(L, 'wealth', 'judgments', '*')):
+        fs = sorted(glob.glob(os.path.join(d, '*.json')))
+        j = B.load(fs[-1], {}) if fs else {}
+        for s in (j or {}).get('stocks') or []:
+            if s.get('ticker'):
+                why.setdefault(s['ticker'], set()).add('판단')
+        for mp in (j or {}).get('model_ports') or []:
+            for h in mp.get('holdings') or []:
+                if h.get('ticker'):
+                    why.setdefault(h['ticker'], set()).add('추천')
+        for a in (j or {}).get('alternatives') or []:
+            for t in a.get('in') or []:
+                why.setdefault(t, set()).add('추천')
+    for p in sorted(glob.glob(os.path.join(L, 'wealth', 'qa', '*.json')))[-40:]:
+        q = B.load(p, {}) or {}
+        t = (q.get('answer') or {}).get('ticker') if isinstance(q.get('answer'), dict) else None
+        t = t or q.get('ticker') or _guess_ticker(q.get('q'))
+        if t:
+            why.setdefault(t, set()).add('물어봄')
+    return {t: sorted(v) for t, v in why.items()}
+
+
+def calendar(L, hub, today=None, days=30):
+    """→ {made, today, events:[{date, kind, ticker?, title, hour?, est?, why?, triggers?}]} (미국 날짜 그대로, 한국 시각 안내는 화면)."""
+    t0 = dt.date.fromisoformat(today) if today else B.now().date()
+    t1 = t0 + dt.timedelta(days=days)
+    tick = _cal_tickers(L)
+    trg = B.load(os.path.join(L, 'wealth', 'triggers.json'), {}) or {}
+    trg = [x for x in ((trg.get('triggers') if isinstance(trg, dict) else trg) or []) if isinstance(x, dict) and x.get('state', '대기') in ('대기', None, '')]
+    ev = []
+    ec = B.load(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), {}) or {}
+    cols = ec.get('cols') or ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate']
+    seen = set()
+    for r in ec.get('rows') or []:
+        x = dict(zip(cols, r))
+        tk = str(x.get('symbol') or '')
+        if tk not in tick or not (t0.isoformat() <= str(x.get('date')) <= t1.isoformat()) or (tk, x['date']) in seen:
+            continue
+        seen.add((tk, x['date']))
+        linked = [{'id': g.get('id'), 'cond': (g.get('cond') or {}).get('text') if isinstance(g.get('cond'), dict) else g.get('cond'), 'action': g.get('action')}
+                  for g in trg if str(g.get('target') or '').split(':')[-1] == tk]
+        ev.append({'date': x['date'], 'kind': 'earn', 'ticker': tk, 'hour': x.get('hour') or '', 'why': tick[tk],
+                   'est': {'rev': x.get('revenueEstimate'), 'eps': x.get('epsEstimate')}, 'triggers': linked,
+                   'title': f'{tk} 실적'})
+    eo = B.load(os.path.join(hub, 'core', 'series', 'event_odds.json'), {}) or {}
+    for k, e in (eo.get('events') or {}).items():
+        if not any(w in k for w in ('fomc', 'cpi')) or not e.get('close'):
+            continue
+        d = str(e['close'])[:10]
+        if t0.isoformat() <= d <= t1.isoformat() and not any(x['kind'] == 'macro' and x['date'] == d and x['title'][:6] == str(e.get('title'))[:6] for x in ev):
+            ev.append({'date': d, 'kind': 'macro', 'title': str(e.get('title') or k), 'id': k})
+    for g in trg:
+        u = str(g.get('until') or '')[:10]
+        if u and t0.isoformat() <= u <= t1.isoformat():
+            ev.append({'date': u, 'kind': 'trigger', 'ticker': str(g.get('target') or '').split(':')[-1], 'id': g.get('id'),
+                       'title': '트리거 다시 볼 날', 'action': g.get('action')})
+    ev.sort(key=lambda e: (e['date'], {'earn': 0, 'macro': 1, 'trigger': 2}.get(e['kind'], 3)))
+    return {'v': 1, 'made': B.stamp(), 'today': t0.isoformat(), 'days': days, 'events': ev,
+            'note': '실적일은 미국 날짜(장 뒤 발표는 한국 다음 날 아침). ETF 분배 기준일은 원천이 없어 아직 빠짐'}
+
+
+def cal_run(L, hub, dry=False, today=None):
+    L, hub = os.path.realpath(L), os.path.realpath(hub)
+    c = calendar(L, hub, today)
+    tom = (dt.date.fromisoformat(c['today']) + dt.timedelta(days=1)).isoformat()
+    n = 0
+    for e in c['events']:
+        if e['kind'] == 'earn' and e['date'] == tom and not dry:
+            n += B.queue_alert(L, {'id': B.alert_id('cal', e['ticker'], e['date']), 'kind': 'cal', 'level': 'info',
+                                   'title': '내일 실적 일정', 'push': f"내일 {e['ticker']} 실적 — 볼 숫자 2개는 앱 행동 요령 탭에",
+                                   'url': '/wealth/#act', 'target': e['ticker']})
+    if not dry:
+        B.write(os.path.join(L, 'wealth', 'cal.json'), c, mode=0o644)
+    print(f"자산관리사 달력: {len(c['events'])}건(실적 {sum(e['kind'] == 'earn' for e in c['events'])}) · 내일 알림 {n}")
+    return c
+
+
 # ───────────── 실행 ─────────────
 def run(L, hub, dry=False, fetch=True, today=None):
     L, hub = os.path.realpath(L), os.path.realpath(hub)
@@ -546,14 +631,17 @@ def run(L, hub, dry=False, fetch=True, today=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['run'])
+    ap.add_argument('cmd', choices=['run', 'cal'])
     ap.add_argument('--ledger', default='.')
     ap.add_argument('--hub', default=B.HUB)
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--today', default=None)
     a = ap.parse_args()
-    run(a.ledger, a.hub, a.dry, not a.no_fetch, a.today)
+    if a.cmd == 'cal':
+        cal_run(a.ledger, a.hub, a.dry, a.today)
+    else:
+        run(a.ledger, a.hub, a.dry, not a.no_fetch, a.today)
 
 
 if __name__ == '__main__':
