@@ -411,3 +411,6 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 @media(max-width:700px){.tsvg .lt{font-size:22px}.tsvg .lt.now{font-size:18px}}
 @media(max-width:700px){.calg .tk i{font-size:9.5px;letter-spacing:-.5px}.calg .tk b{font-size:9.5px;letter-spacing:-.3px}}
 .num .at{font-weight:800;margin-left:2px}
+/* 12/12 07:56 — 범례 이름 한 줄(길면 말줄임), 도넛 가운데 금액이 바깥으로 튀던 문제(HTML이 SVG 글 안에 들어감) 고침 */
+.dlegend li{min-width:0}.dlegend .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@container (max-width:440px){.dlegend{grid-template-columns:1fr}}

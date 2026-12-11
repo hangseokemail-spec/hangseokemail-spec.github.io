@@ -222,7 +222,7 @@ export function donutHtml(rows, { mode = 'asset', fc = null, after = true, cente
   };
   const paths = segs.map((x) => `<path d="${arc(x.w)}" fill="${x.c}"><title>${esc(x.nm)} ${pct(x.w)}</title></path>`).join('');
   return `<div class="donutwrap"><svg viewBox="0 0 160 160" class="donut" role="img" aria-label="${mode === 'div' ? '배당' : '자산'} 구성">${paths}
-      <text x="80" y="74" text-anchor="middle" class="dc1">${mode === 'div' ? `연 배당${after ? '(세후)' : ''}` : '총 자산'}</text><text x="80" y="94" text-anchor="middle" class="dc2">${center}</text></svg>
+      <text x="80" y="74" text-anchor="middle" class="dc1">${mode === 'div' ? `연 배당${after ? '(세후)' : ''}` : '총 자산'}</text><text x="80" y="94" text-anchor="middle" class="dc2">${esc(String(center).replace(/<[^>]*>/g, ''))}</text></svg>
     <ul class="dlegend">${segs.map((x) => `<li><span class="bar" style="background:${x.c}"></span><span class="nm">${esc(x.nm)}</span><b class="num">${(x.w * 100).toFixed(1)}%</b></li>`).join('')}</ul></div>`;
 }
 export function divPanel(fc, { after = true, money, rows = [], cal = 0, total = 0, cost = 0 }) {
