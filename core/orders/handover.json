@@ -1,211 +1,228 @@
 {
- "_설명": "계정 A 단일 — 계정 B 없음(2026-11-28 선생님 결정). 예전 이관 장부(PLAN 2-1절)를 그대로 두되 b_off는 모두 채워져 있으므로 A 예약은 모두 본 실행을 한다(점검 모드 없음). a_check·a_issue는 A 예약 점검 기록, b_old·b_old_note는 옛 기록으로만 남긴다.",
- "seoks_comment": {
-  "name": "현황판 아침 코멘트",
-  "a_trigger": [
-   "trig_0194Mwb8LLKN9Kwm3iyBpxzG"
+  "_설명": "계정 A 단일 — 계정 B 없음(2026-11-28 선생님 결정). 예전 이관 장부(PLAN 2-1절)를 그대로 두되 b_off는 모두 채워져 있으므로 A 예약은 모두 본 실행을 한다(점검 모드 없음). a_check·a_issue는 A 예약 점검 기록, b_old·b_old_note는 옛 기록으로만 남긴다.",
+  "seoks_comment": {
+    "name": "현황판 아침 코멘트",
+    "a_trigger": [
+      "trig_0194Mwb8LLKN9Kwm3iyBpxzG"
+    ],
+    "a_time": "화~토 05:56",
+    "b_old": "화~토 06:04 (현황판 프로젝트)",
+    "a_check": "2026-11-28 통과 · 2026-11-30 20:10 지휘 본부 대화가 예약을 05:56으로 당기고 지시문을 DAILY.md 시각표 우선·07:00 대기 없음으로 고침(선생님 \"해\")",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)"
+  },
+  "seoks_weights": {
+    "name": "현황판 가중치 점검",
+    "a_trigger": [
+      "trig_01JTqfFC2oRiBunbtioFXKbz"
+    ],
+    "a_time": "일 10:47",
+    "b_old": "토 (현황판 프로젝트)",
+    "a_check": "2026-11-29 리허설 통과 — 11/29 10:47 본 실행 19분 성공, seoks WEIGHTS.md·push dry-run 확인",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "b_old_note": "2026-11-28 꺼짐(선생님이 끄기로 함 11:17 — 새 코드상 토요일은 점검 날이 아니라 겹쳐도 무해)"
+  },
+  "sayo": {
+    "name": "사요? 마요? 자동 갱신",
+    "a_trigger": [
+      "trig_01K6VWsSFCgRnT1Ypa4c2nUk"
+    ],
+    "a_time": "화~토 10:17",
+    "b_old": "07:47 (Picker 프로젝트)",
+    "a_check": "2026-11-27 통과",
+    "a_issue": "폐지 2026-12-02(선생님 13:03, O-picker-사요폐지) — 예약 끄기는 채팅 몫(그 전엔 SAYO.md 맨 위 줄로 할 일 없음에 멈춤)",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "b_old_note": "2026-11-27 꺼짐"
+  },
+  "picker_weekly": {
+    "name": "Picker 주간 검토",
+    "a_trigger": [
+      "trig_01Eo5t3Af47uWLjj2KQ3dE1H"
+    ],
+    "a_time": "일 13:43",
+    "b_old": "토 10:43 (Picker 프로젝트)",
+    "a_check": "2026-11-29 리허설 통과 — 11/29 13:43 본 실행(이미 끝난 주라 보고만, 측정 줄 남김), chart/WEEKLY.md·push dry-run 확인",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
+  },
+  "picker_monthly": {
+    "name": "Picker 월간 재조정",
+    "a_trigger": [
+      "trig_01MfyH4Z5yM1RnuEY9nUMArT"
+    ],
+    "a_time": "매달 2일 10:37",
+    "b_old": "매달 2일 10:37 (Picker 프로젝트)",
+    "a_check": "2026-11-29 리허설 통과 — chart/CLAUDE.md·MONTHLY.md 있음, push dry-run 됨(첫 실행 12/2 10:37)",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
+  },
+  "top100_earn": {
+    "name": "실적 레이더 · TOP100 보고서 갱신(옛 TOP100 실적 갱신 — 12/8 명칭 통일)",
+    "a_trigger": [
+      "trig_019wcgM5ADZbEonDDQ6uruvG",
+      "trig_018sTSpLZn7QL3x5988a4PG5"
+    ],
+    "a_time": "월~토 10:23(전 기업, trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53(상위 50만, trig_018sTSpLZn7QL3x5988a4PG5) — 12/1 20:46 지휘 본부 채팅",
+    "b_old": "화·목·토 08:23 trig_01B4TFuxR6SmB2D9Fq7cxGKE (TOP100 프로젝트)",
+    "a_check": "2026-11-28 통과 — top100-work·top100 push 권한·dry-run, setup.sh, Drive finviz_token 열람(내용 안 읽음), earn_check.py --refresh(갱신 필요 0/70, 다음 RY 12/3) 확인",
+    "a_issue": "(막힘 아님, 이관 전 정리할 것) ① 절차 4-4의 claude.ai 아티팩트(7JvAMb2pEFvj2DRVhEJ32t)는 옛 계정 것이라 A에서 열리지 않음(계정 B 없음 — 2026-11-28 선생님 결정) → 대안: A에서 새 아티팩트로 다시 게시하고 절차서 주소를 바꿈(그전까지 A 실행은 4-4를 건너뛰고 보고). ② 11/28 12시부터 깃허브 계정 표시로 Pages·raw 404(허브 seoks.app 대응 중) — 푸시는 되나 공개 화면 반영은 풀린 뒤.",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
+  },
+  "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다.",
+  "paper_daily": {
+    "name": "일간지 제작",
+    "a_trigger": [
+      "trig_01NYQocSJo5DNfK7cSd3979G",
+      "trig_01K6C2PPDhCcSwYip6fGF9tW"
+    ],
+    "a_time": "화~토 04:26 제작 + 06:49 비상판 감시",
+    "b_old": "trig_01TQQEdTmNTYCqreLDKDwE6R 04:35 + 채팅 깨우기",
+    "a_check": "2026-12-01 실발행 통과(공개 07:00 — 06:58:30 푸시, seoks.app 06:59:25엔 11/28·07:00:32엔 12/1 확인). 04:26 시작·읽기 34·영역 6이 04:59에 끝나 1시간 앞섬, 06:01 마감 트리거 → 06:07 마감 숫자 도착(그 사이 진행 담당이 야후로 직접 받아 반영), 06:30 풍향계 11/30 판 보강. 제작 중 고친 것: build_edition.py 매크로 작은 차트 고리가 시세 함수 q를 덮던 오류(news-data 커밋). 이전 판: 2026-11-28 모의 통과(09:31~09:38 KST, 약 7분 — prep_digest 2초·paper-reader 1명 1.6분·매크로 담당 Opus 1명 3분·build_edition --check 18초·quick_edition --dry-run --force 1초, 비상판 제11호 조립 확인, 공개·claim 없음)",
+    "a_issue": "(막힘 아님 — 12/1 전 고칠 것) ① paper-reader 정의에 주제 JSON 형식이 없어 일꾼이 형식을 스스로 정함 → 지시문에 전날 data/drafts/<날짜>/topics_01.json 예시 경로를 주거나 .claude/agents/paper-reader.md에 형식 추가 ② 매크로 지침 카드 예시 detail 키(background)가 실제 원고(article·checks)와 다름 → EDITOR 4절 예시 맞추기 ③ 영역 담당 지시문에 decisions_pick.json·style_brief.md 절대 경로를 넣기(모의에서 못 찾음) ④ 카드에 비공개 방 판별(chatmap.json) 한 줄 추가",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "by": "Paper 편집국(계정 A 새 프로젝트)",
+    "note": "04:26 시작, claim(by \"A 예약\")을 쓰고 만든다. 12/1(화) 제12호가 첫 실발행."
+  },
+  "seokonomy": {
+    "name": "주간지 제작",
+    "a_trigger": [
+      "trig_01LXXVxnhtD5f1i5Mwy8VECD"
+    ],
+    "a_time": "토 06:26",
+    "b_old": "trig_01DsRhGLTWn9G6ChCS4hCN4D 06:26",
+    "a_check": "2026-12-05 실발행 통과(공개 07:28:32 푸시·07:29 공개 확인)",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "by": "Paper 편집국(계정 A 새 프로젝트)"
+  },
+  "paper_evening": {
+    "name": "Paper 저녁 점검",
+    "a_trigger": [
+      "trig_01Bj6SmRkGk8VFgEdm59hH8T"
+    ],
+    "a_time": "매일 18:40",
+    "b_old": "trig_01NDqeCKJRUyQRcdHhDxrvjg 등 채팅 깨우기",
+    "a_check": "2026-11-30 통과 (18:41 A 예약 — 주문서 새 것 없음, 미룸 편지 없음, 오늘 월요일 발행 없음. 소몽 폴더에 11/24 뒤 새 파일 없음 → 12/1 호 소몽 없이 감. 드라이브 리포트 폴더 새 파일 없음(창고에 모두 있음). 이월 1건(레오폴드 서신) 12/1 재료로 대기. seoks-ledger가 예약 저장소에 없어 deep/brief 큐는 못 읽음 — 지휘 본부 회신 20261129-1950대로 예약에 붙이기 결정 대기)",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "by": "Paper 편집국(계정 A 새 프로젝트)",
+    "old_off": "2026-12-03 17:08 지휘 본부 — 옛 예약 trig_015GtXJWGmj6H78tYAGR8U9Z 끔(두 번 돌던 원인)"
+  },
+  "pc_collect": {
+    "name": "X·한경 수집(컴퓨터)",
+    "a_trigger": [
+      "trig_0172JgRmASqkompJht4PDJWV"
+    ],
+    "a_time": "매일 18:13(못 모으면 19:13·20:13 다시) — 11/29 07:14 선생님 결정으로 저녁 1회",
+    "b_old": "trig_01EV9HGarMUQZYhfiQu2xb9j",
+    "a_check": "2026-11-28 통과(21:10 — 선생님이 이 컴퓨터 내장 브라우저에서 X·한경 로그인 완료, 보충 수집까지 성공)",
+    "a_issue": "(12/1 위험 — 주문 O-paper-7) 예약 trig_0172…가 list_triggers에 bound_device 없음 = 선생님 컴퓨터에 묶여 있지 않아 클라우드에서 돌면 '컴퓨터 꺼짐'으로 끝남(11/28 17:55·21:10 수집은 다른 길로 된 것). 대안: 컴퓨터에 연결된 Paper 편집국 대화가 같은 지시문·시각으로 requires_local_device 예약을 새로 만들고 이 예약을 끈다(news-data CLAUDE.md 수집 줄의 '다시 묶기'), 또는 선생님이 데스크톱 앱 예약 설정에서 '이 컴퓨터 필요'를 켠다. 남은 것: 바탕화면 리포트 폴더 연결(11/28 18:13엔 허락됨, 21:10 대화엔 없음).",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "by": "Paper 편집국(계정 A 새 프로젝트)"
+  },
+  "paper_weights": {
+    "name": "Paper 가중치 점검",
+    "a_trigger": [
+      "trig_01XcgGYptLAb7h13NfcsVr6X"
+    ],
+    "a_time": "1일·15일 13:47",
+    "b_old": "trig_01SEXysXwi87EBDbfpjcWRi9 1일·15일 13:47",
+    "a_check": "2026-11-29 리허설 통과 · 2026-12-01 첫 본 실행 완료(유지, D-paper-2026-12-01-1)",
+    "a_issue": "",
+    "b_off": "2026-11-28 B 없음(선생님 결정)",
+    "by": "Paper 편집국(계정 A 새 프로젝트)"
+  },
+  "guru13f_quarterly": {
+    "name": "13F 분기 갱신",
+    "b_old": "2·5·8·11월 18일 10:23 (계정 B 13F 프로젝트)",
+    "a_time": "2·5·8·11월 18일 10:23",
+    "a_trigger": [
+      "trig_014qJ6JTPQqwQWAXAqksq4By"
+    ],
+    "a_check": "2026-11-29 리허설 — 저장소·push dry-run·selection/rank13f.py·RULES.md는 됨, 화면 코드 없음(a_issue)",
+    "a_issue": "(급하지 않음, 2027-02-18 전) 예약이 읽는 guru13f pipeline/·doc/분기갱신_절차.md가 저장소에 없음 — 예약 3절대로 data/는 안 덮고 선정까지만 하게 돼 있어 화면은 옛 분기에 머묾. 대안: 주문 O-guru13f-1을 '새로'로(계정 B 없음이라 아티팩트 코드가 올 곳이 없음) — A 실행기가 selection/db로 data/를 만드는 코드와 절차 문서를 새로 쓴다.",
+    "b_off": "2026-11-28 B 없음(선생님 결정)"
+  },
+  "xcheck_1201": {
+    "name": "12/1 아침 발행 확인·숫자 교차 확인 → 텔레그램",
+    "a_trigger": [
+      "trig_013tduXKbdUW4sbLDwavVnA8"
+    ],
+    "a_time": "2026-12-01 09:00 한 번",
+    "a_check": "2026-11-30 20:17 지휘 본부 대화가 만듦(선생님 20:09 지시) — 서버 xcheck(GPT·Gemini)·notify-relay(텔레그램)와 짝",
+    "a_issue": "",
+    "by": "지휘 본부"
+  },
+  "fusion_briefing": {
+    "name": "일요일 성장 정리·융합 브리핑",
+    "a_trigger": [
+      "trig_017QzYeBV8NMm7gnj3nTGCNt"
+    ],
+    "a_time": "일 16:31 → 17:00 텔레그램",
+    "a_check": "2026-12-01 만듦(전략실, 선생님 그릴 미 Q6)",
+    "a_issue": "",
+    "note": "옛 '주간 성장 정리' trig_01BfkTr6V7nJDTMmGZkAgY9s(일 20:51)는 12/1 끔 — 이 예약이 합쳐서 함"
+  },
+  "dispatch_pickup": {
+    "name": "지휘 본부 지시함 줍기 (매시 07분, 07~23시)",
+    "a_trigger": [
+      "trig_016sF8ekw7mi4TpkiVFCjmhb"
+    ],
+    "a_time": "꺼짐 2026-12-02 12:18",
+    "a_check": "2026-12-02 12:18 지휘 본부 채팅이 끔(지우지 않음, 선생님 결정 'A로 가자') — 예약 설정에 저장소 칸이 없어 add_repo를 못 해 '저장소 못 붙임'으로 끝나던 것(12/2 12:08)",
+    "a_issue": "",
+    "note": "같은 일은 서버 작업 drive-inbox(2분마다, 드라이브 지시함 → seoks-ledger dispatch/ → 신호 수신기, O-hq-드라이브감시)가 한다",
+    "by": "지휘 본부"
+  },
+  "notes": [],
+  "cover_studio": {
+    "name": "표지 그림실 — 금융 앱 표지 전담",
+    "a_trigger": "trig_01HPMRH33iSCMNvE2cXBuH7r",
+    "cron": "요청 오면 바로(서버 cover-watch → 수신기가 그림실 즉시 손으로, 12/8) · 안전망 KST 05:46·20:46 매일",
+    "made": "2026-12-05 09:45 지휘 본부 채팅(선생님 결정 09:00·09:40)",
+    "rule": "core/assets/COVER_STUDIO.md"
+  },
+  "turned_off": [
+    {
+      "at": "2026-12-05 09:45",
+      "ids": [
+        "trig_013VWEGaC55HcFWqxjRdKm8V",
+        "trig_01KmccWX9KVKTMUH1bLHGqjT",
+        "trig_01HdZAMZSg8cnJ66LNLqXVXV",
+        "trig_01Sa9TBY1zFWc2Keo7NPifZw",
+        "trig_01JK4b76uKcyjxBxWAZZBvet"
+      ],
+      "why": "seoks.app 클로드 배포 예약 5개 — 서버 deploy-site가 같은 일(선생님 결정)"
+    }
   ],
-  "a_time": "화~토 05:56",
-  "b_old": "화~토 06:04 (현황판 프로젝트)",
-  "a_check": "2026-11-28 통과 · 2026-11-30 20:10 지휘 본부 대화가 예약을 05:56으로 당기고 지시문을 DAILY.md 시각표 우선·07:00 대기 없음으로 고침(선생님 \"해\")",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)"
- },
- "seoks_weights": {
-  "name": "현황판 가중치 점검",
-  "a_trigger": [
-   "trig_01JTqfFC2oRiBunbtioFXKbz"
-  ],
-  "a_time": "일 10:47",
-  "b_old": "토 (현황판 프로젝트)",
-  "a_check": "2026-11-29 리허설 통과 — 11/29 10:47 본 실행 19분 성공, seoks WEIGHTS.md·push dry-run 확인",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "b_old_note": "2026-11-28 꺼짐(선생님이 끄기로 함 11:17 — 새 코드상 토요일은 점검 날이 아니라 겹쳐도 무해)"
- },
- "sayo": {
-  "name": "사요? 마요? 자동 갱신",
-  "a_trigger": [
-   "trig_01K6VWsSFCgRnT1Ypa4c2nUk"
-  ],
-  "a_time": "화~토 10:17",
-  "b_old": "07:47 (Picker 프로젝트)",
-  "a_check": "2026-11-27 통과",
-  "a_issue": "폐지 2026-12-02(선생님 13:03, O-picker-사요폐지) — 예약 끄기는 채팅 몫(그 전엔 SAYO.md 맨 위 줄로 할 일 없음에 멈춤)",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "b_old_note": "2026-11-27 꺼짐"
- },
- "picker_weekly": {
-  "name": "Picker 주간 검토",
-  "a_trigger": [
-   "trig_01Eo5t3Af47uWLjj2KQ3dE1H"
-  ],
-  "a_time": "일 13:43",
-  "b_old": "토 10:43 (Picker 프로젝트)",
-  "a_check": "2026-11-29 리허설 통과 — 11/29 13:43 본 실행(이미 끝난 주라 보고만, 측정 줄 남김), chart/WEEKLY.md·push dry-run 확인",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
- },
- "picker_monthly": {
-  "name": "Picker 월간 재조정",
-  "a_trigger": [
-   "trig_01MfyH4Z5yM1RnuEY9nUMArT"
-  ],
-  "a_time": "매달 2일 10:37",
-  "b_old": "매달 2일 10:37 (Picker 프로젝트)",
-  "a_check": "2026-11-29 리허설 통과 — chart/CLAUDE.md·MONTHLY.md 있음, push dry-run 됨(첫 실행 12/2 10:37)",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
- },
- "top100_earn": {
-  "name": "실적 레이더 · TOP100 보고서 갱신(옛 TOP100 실적 갱신 — 12/8 명칭 통일)",
-  "a_trigger": [
-   "trig_019wcgM5ADZbEonDDQ6uruvG",
-   "trig_018sTSpLZn7QL3x5988a4PG5"
-  ],
-  "a_time": "월~토 10:23(전 기업, trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53(상위 50만, trig_018sTSpLZn7QL3x5988a4PG5) — 12/1 20:46 지휘 본부 채팅",
-  "b_old": "화·목·토 08:23 trig_01B4TFuxR6SmB2D9Fq7cxGKE (TOP100 프로젝트)",
-  "a_check": "2026-11-28 통과 — top100-work·top100 push 권한·dry-run, setup.sh, Drive finviz_token 열람(내용 안 읽음), earn_check.py --refresh(갱신 필요 0/70, 다음 RY 12/3) 확인",
-  "a_issue": "(막힘 아님, 이관 전 정리할 것) ① 절차 4-4의 claude.ai 아티팩트(7JvAMb2pEFvj2DRVhEJ32t)는 옛 계정 것이라 A에서 열리지 않음(계정 B 없음 — 2026-11-28 선생님 결정) → 대안: A에서 새 아티팩트로 다시 게시하고 절차서 주소를 바꿈(그전까지 A 실행은 4-4를 건너뛰고 보고). ② 11/28 12시부터 깃허브 계정 표시로 Pages·raw 404(허브 seoks.app 대응 중) — 푸시는 되나 공개 화면 반영은 풀린 뒤.",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "b_old_note": "2026-11-28 꺼짐 확인(14:24에 이미 꺼져 있었음 — 이 창이 끈 것 아님, 18:40 저녁 점검이 적음)"
- },
- "_예약 저장소": "11/27: 예약 실행은 만들 때 붙어 있던 저장소만 쓸 수 있다. 첫 판(11/26)은 허브·seoks-ledger만 붙어 있어 seoks·top100 쪽 예약과 주문서 실행기를 저장소 9개 붙인 새 판으로 다시 만들고 옛 판은 껐다.",
- "paper_daily": {
-  "name": "일간지 제작",
-  "a_trigger": [
-   "trig_01NYQocSJo5DNfK7cSd3979G",
-   "trig_01K6C2PPDhCcSwYip6fGF9tW"
-  ],
-  "a_time": "화~토 04:26 제작 + 06:49 비상판 감시",
-  "b_old": "trig_01TQQEdTmNTYCqreLDKDwE6R 04:35 + 채팅 깨우기",
-  "a_check": "2026-12-01 실발행 통과(공개 07:00 — 06:58:30 푸시, seoks.app 06:59:25엔 11/28·07:00:32엔 12/1 확인). 04:26 시작·읽기 34·영역 6이 04:59에 끝나 1시간 앞섬, 06:01 마감 트리거 → 06:07 마감 숫자 도착(그 사이 진행 담당이 야후로 직접 받아 반영), 06:30 풍향계 11/30 판 보강. 제작 중 고친 것: build_edition.py 매크로 작은 차트 고리가 시세 함수 q를 덮던 오류(news-data 커밋). 이전 판: 2026-11-28 모의 통과(09:31~09:38 KST, 약 7분 — prep_digest 2초·paper-reader 1명 1.6분·매크로 담당 Opus 1명 3분·build_edition --check 18초·quick_edition --dry-run --force 1초, 비상판 제11호 조립 확인, 공개·claim 없음)",
-  "a_issue": "(막힘 아님 — 12/1 전 고칠 것) ① paper-reader 정의에 주제 JSON 형식이 없어 일꾼이 형식을 스스로 정함 → 지시문에 전날 data/drafts/<날짜>/topics_01.json 예시 경로를 주거나 .claude/agents/paper-reader.md에 형식 추가 ② 매크로 지침 카드 예시 detail 키(background)가 실제 원고(article·checks)와 다름 → EDITOR 4절 예시 맞추기 ③ 영역 담당 지시문에 decisions_pick.json·style_brief.md 절대 경로를 넣기(모의에서 못 찾음) ④ 카드에 비공개 방 판별(chatmap.json) 한 줄 추가",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "by": "Paper 편집국(계정 A 새 프로젝트)",
-  "note": "04:26 시작, claim(by \"A 예약\")을 쓰고 만든다. 12/1(화) 제12호가 첫 실발행."
- },
- "seokonomy": {
-  "name": "주간지 제작",
-  "a_trigger": [
-   "trig_01LXXVxnhtD5f1i5Mwy8VECD"
-  ],
-  "a_time": "토 06:26",
-  "b_old": "trig_01DsRhGLTWn9G6ChCS4hCN4D 06:26",
-  "a_check": "2026-12-05 실발행 통과(공개 07:28:32 푸시·07:29 공개 확인)",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "by": "Paper 편집국(계정 A 새 프로젝트)"
- },
- "paper_evening": {
-  "name": "Paper 저녁 점검",
-  "a_trigger": [
-   "trig_01Bj6SmRkGk8VFgEdm59hH8T"
-  ],
-  "a_time": "매일 18:40",
-  "b_old": "trig_01NDqeCKJRUyQRcdHhDxrvjg 등 채팅 깨우기",
-  "a_check": "2026-11-30 통과 (18:41 A 예약 — 주문서 새 것 없음, 미룸 편지 없음, 오늘 월요일 발행 없음. 소몽 폴더에 11/24 뒤 새 파일 없음 → 12/1 호 소몽 없이 감. 드라이브 리포트 폴더 새 파일 없음(창고에 모두 있음). 이월 1건(레오폴드 서신) 12/1 재료로 대기. seoks-ledger가 예약 저장소에 없어 deep/brief 큐는 못 읽음 — 지휘 본부 회신 20261129-1950대로 예약에 붙이기 결정 대기)",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "by": "Paper 편집국(계정 A 새 프로젝트)",
-  "old_off": "2026-12-03 17:08 지휘 본부 — 옛 예약 trig_015GtXJWGmj6H78tYAGR8U9Z 끔(두 번 돌던 원인)"
- },
- "pc_collect": {
-  "name": "X·한경 수집(컴퓨터)",
-  "a_trigger": [
-   "trig_0172JgRmASqkompJht4PDJWV"
-  ],
-  "a_time": "매일 18:13(못 모으면 19:13·20:13 다시) — 11/29 07:14 선생님 결정으로 저녁 1회",
-  "b_old": "trig_01EV9HGarMUQZYhfiQu2xb9j",
-  "a_check": "2026-11-28 통과(21:10 — 선생님이 이 컴퓨터 내장 브라우저에서 X·한경 로그인 완료, 보충 수집까지 성공)",
-  "a_issue": "(12/1 위험 — 주문 O-paper-7) 예약 trig_0172…가 list_triggers에 bound_device 없음 = 선생님 컴퓨터에 묶여 있지 않아 클라우드에서 돌면 '컴퓨터 꺼짐'으로 끝남(11/28 17:55·21:10 수집은 다른 길로 된 것). 대안: 컴퓨터에 연결된 Paper 편집국 대화가 같은 지시문·시각으로 requires_local_device 예약을 새로 만들고 이 예약을 끈다(news-data CLAUDE.md 수집 줄의 '다시 묶기'), 또는 선생님이 데스크톱 앱 예약 설정에서 '이 컴퓨터 필요'를 켠다. 남은 것: 바탕화면 리포트 폴더 연결(11/28 18:13엔 허락됨, 21:10 대화엔 없음).",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "by": "Paper 편집국(계정 A 새 프로젝트)"
- },
- "paper_weights": {
-  "name": "Paper 가중치 점검",
-  "a_trigger": [
-   "trig_01XcgGYptLAb7h13NfcsVr6X"
-  ],
-  "a_time": "1일·15일 13:47",
-  "b_old": "trig_01SEXysXwi87EBDbfpjcWRi9 1일·15일 13:47",
-  "a_check": "2026-11-29 리허설 통과 · 2026-12-01 첫 본 실행 완료(유지, D-paper-2026-12-01-1)",
-  "a_issue": "",
-  "b_off": "2026-11-28 B 없음(선생님 결정)",
-  "by": "Paper 편집국(계정 A 새 프로젝트)"
- },
- "guru13f_quarterly": {
-  "name": "13F 분기 갱신",
-  "b_old": "2·5·8·11월 18일 10:23 (계정 B 13F 프로젝트)",
-  "a_time": "2·5·8·11월 18일 10:23",
-  "a_trigger": [
-   "trig_014qJ6JTPQqwQWAXAqksq4By"
-  ],
-  "a_check": "2026-11-29 리허설 — 저장소·push dry-run·selection/rank13f.py·RULES.md는 됨, 화면 코드 없음(a_issue)",
-  "a_issue": "(급하지 않음, 2027-02-18 전) 예약이 읽는 guru13f pipeline/·doc/분기갱신_절차.md가 저장소에 없음 — 예약 3절대로 data/는 안 덮고 선정까지만 하게 돼 있어 화면은 옛 분기에 머묾. 대안: 주문 O-guru13f-1을 '새로'로(계정 B 없음이라 아티팩트 코드가 올 곳이 없음) — A 실행기가 selection/db로 data/를 만드는 코드와 절차 문서를 새로 쓴다.",
-  "b_off": "2026-11-28 B 없음(선생님 결정)"
- },
- "xcheck_1201": {
-  "name": "12/1 아침 발행 확인·숫자 교차 확인 → 텔레그램",
-  "a_trigger": [
-   "trig_013tduXKbdUW4sbLDwavVnA8"
-  ],
-  "a_time": "2026-12-01 09:00 한 번",
-  "a_check": "2026-11-30 20:17 지휘 본부 대화가 만듦(선생님 20:09 지시) — 서버 xcheck(GPT·Gemini)·notify-relay(텔레그램)와 짝",
-  "a_issue": "",
-  "by": "지휘 본부"
- },
- "fusion_briefing": {
-  "name": "일요일 성장 정리·융합 브리핑",
-  "a_trigger": [
-   "trig_017QzYeBV8NMm7gnj3nTGCNt"
-  ],
-  "a_time": "일 16:31 → 17:00 텔레그램",
-  "a_check": "2026-12-01 만듦(전략실, 선생님 그릴 미 Q6)",
-  "a_issue": "",
-  "note": "옛 '주간 성장 정리' trig_01BfkTr6V7nJDTMmGZkAgY9s(일 20:51)는 12/1 끔 — 이 예약이 합쳐서 함"
- },
- "dispatch_pickup": {
-  "name": "지휘 본부 지시함 줍기 (매시 07분, 07~23시)",
-  "a_trigger": [
-   "trig_016sF8ekw7mi4TpkiVFCjmhb"
-  ],
-  "a_time": "꺼짐 2026-12-02 12:18",
-  "a_check": "2026-12-02 12:18 지휘 본부 채팅이 끔(지우지 않음, 선생님 결정 'A로 가자') — 예약 설정에 저장소 칸이 없어 add_repo를 못 해 '저장소 못 붙임'으로 끝나던 것(12/2 12:08)",
-  "a_issue": "",
-  "note": "같은 일은 서버 작업 drive-inbox(2분마다, 드라이브 지시함 → seoks-ledger dispatch/ → 신호 수신기, O-hq-드라이브감시)가 한다",
-  "by": "지휘 본부"
- },
- "notes": [],
- "cover_studio": {
-  "name": "표지 그림실 — 금융 앱 표지 전담",
-  "a_trigger": "trig_01HPMRH33iSCMNvE2cXBuH7r",
-  "cron": "요청 오면 바로(서버 cover-watch → 수신기가 그림실 즉시 손으로, 12/8) · 안전망 KST 05:46·20:46 매일",
-  "made": "2026-12-05 09:45 지휘 본부 채팅(선생님 결정 09:00·09:40)",
-  "rule": "core/assets/COVER_STUDIO.md"
- },
- "turned_off": [
-  {
-   "at": "2026-12-05 09:45",
-   "ids": [
-    "trig_013VWEGaC55HcFWqxjRdKm8V",
-    "trig_01KmccWX9KVKTMUH1bLHGqjT",
-    "trig_01HdZAMZSg8cnJ66LNLqXVXV",
-    "trig_01Sa9TBY1zFWc2Keo7NPifZw",
-    "trig_01JK4b76uKcyjxBxWAZZBvet"
-   ],
-   "why": "seoks.app 클로드 배포 예약 5개 — 서버 deploy-site가 같은 일(선생님 결정)"
+  "radar_mu_first_run": {
+    "name": "실적 레이더 MU 첫 가동",
+    "a_trigger": [
+      "trig_017Nccog6W6hRB2RPCvG742x",
+      "trig_0137WckWYutCHC6kAKfLfuNv"
+    ],
+    "a_time": "12/15 06:35 리허설 한 번(trig_017Nccog6W6hRB2RPCvG742x) · 12/18 06:35 MU FQ1-27 당일 카드 한 번(trig_0137WckWYutCHC6kAKfLfuNv) — 12/8 06:55 전략실(실적 레이더 담당), 둘 다 자동 승인·푸시 알림",
+    "note": "주문 O-hq-실적레이더 첫 가동 조. 서버 earnings-watch(12/18 05:50~09:00)·earnings-watch-rehearsal(12/15 06:00) 결과를 읽음. 녹취록은 ROIC 커넥터 먼저"
+  },
+  "rise_home": {
+    "name": "RISE ETF 보유 받기(석스님 컴퓨터 → seoks-ledger snap/etf/home/)",
+    "a_trigger": [
+      "trig_01M2F7JjDThKQVxtnMsXrkd3"
+    ],
+    "a_time": "월~토 08:10·19:10 KST",
+    "repos": [
+      "hangseokemail-spec/seoks-ledger",
+      "hangseokemail-spec/hangseokemail-spec.github.io"
+    ],
+    "bound_device": "DESKTOP-KNU9EAT",
+    "made": "2026-12-11 19:24 석스님 요청으로 새로",
+    "old": [
+      "trig_01WWHQKbVx1KokjMuurieVNs(12/9 판 — 컴퓨터 묶임 비어 파일 0장)",
+      "trig_01EdRQQmHSStUkWG3dmWocjC(12/8 판, 12/9 끔)"
+    ]
   }
- ],
- "radar_mu_first_run": {
-  "name": "실적 레이더 MU 첫 가동",
-  "a_trigger": [
-   "trig_017Nccog6W6hRB2RPCvG742x",
-   "trig_0137WckWYutCHC6kAKfLfuNv"
-  ],
-  "a_time": "12/15 06:35 리허설 한 번(trig_017Nccog6W6hRB2RPCvG742x) · 12/18 06:35 MU FQ1-27 당일 카드 한 번(trig_0137WckWYutCHC6kAKfLfuNv) — 12/8 06:55 전략실(실적 레이더 담당), 둘 다 자동 승인·푸시 알림",
-  "note": "주문 O-hq-실적레이더 첫 가동 조. 서버 earnings-watch(12/18 05:50~09:00)·earnings-watch-rehearsal(12/15 06:00) 결과를 읽음. 녹취록은 ROIC 커넥터 먼저"
- }
 }
