@@ -14,6 +14,9 @@ const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const P = () => BOOK.data?.perf || {};
 const DIRK = { '공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', 바벨: 'barbell' };
 const PNAME = { all: '나(모아보기)', SPY: 'S&P 500', QQQ: '나스닥100', picks: '추천 포트' };
+/* 최신 판에 있는 방향의 모델 포트만(12/11 — 바벨처럼 빠진 방향의 blank-… 성적은 숨김) */
+const liveK = () => { const j = BOOK.data?.judgments?.all?.latest; const ds = [...arr(j?.picks), ...arr(j?.model_ports)].map((x) => DIRK[x.direction || x.title]).filter(Boolean); return ds.length ? new Set(ds) : null; };
+const keepBlank = (k) => { const L = liveK(); return !L || [...L].some((d) => k.endsWith(`-${d}`)); };
 const pname = (k) => PNAME[k] || (k.startsWith('blank-') ? `백지 ${Object.keys(DIRK).find((d) => k.endsWith(`-${DIRK[d]}`)) || ''}` : k.startsWith('path-') ? `당신 길 ${Object.keys(DIRK).find((d) => k.endsWith(`-${DIRK[d]}`)) || ''}` : /^a\d+$/.test(k) ? '이 계좌' : k);
 
 /* ------------------------------------------------------------------ 1. 성적표 */
@@ -26,7 +29,7 @@ export function perfStrip(sc) {
 }
 function curveSvg(curves) {
   const keys = ['all', 'SPY', 'picks'].filter((k) => arr(curves?.[k]).length);
-  const blank = Object.keys(curves || {}).filter((k) => k.startsWith('blank-all-'));
+  const blank = Object.keys(curves || {}).filter((k) => k.startsWith('blank-all-') && keepBlank(k));
   if (!keys.includes('picks') && blank.length) keys.push(blank[0]);
   const pts = keys.flatMap((k) => curves[k]);
   if (pts.length < 2) return '<p class="cap">선은 기록이 이틀 넘게 쌓이면 그려져요.</p>';
@@ -41,7 +44,7 @@ function curveSvg(curves) {
 }
 function perfFull(sc) {
   const s = P().score || {}, m = P().model || {};
-  const scopes = [sc !== 'all' && s.periods?.[sc] ? sc : 'all', 'SPY', 'QQQ', 'picks', ...Object.keys(s.periods || {}).filter((k) => k.startsWith('blank-all-'))].filter((k, i, a) => s.periods?.[k] && a.indexOf(k) === i);
+  const scopes = [sc !== 'all' && s.periods?.[sc] ? sc : 'all', 'SPY', 'QQQ', 'picks', ...Object.keys(s.periods || {}).filter((k) => k.startsWith('blank-all-') && keepBlank(k))].filter((k, i, a) => s.periods?.[k] && a.indexOf(k) === i);
   const PK = [['1w', '1주'], ['1m', '1달'], ['3m', '3달'], ['ytd', '올해'], ['all', '시작 뒤']];
   const D = s.decisions || {};
   return `<section class="card"><h2>성적표 — 내가 시장을 이기나</h2><p class="cap">보유 기준 일간 수익률(전날 보유 × 오늘 가격 — 넣고 뺀 돈은 수익 아님)을 이어 붙인 시간가중 누적. 시작 ${esc(s.start || '–')} · 미국장 ${esc(s.asof_us || '–')}까지.</p>

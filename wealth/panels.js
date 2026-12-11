@@ -6,7 +6,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211b';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -231,22 +231,65 @@ function picksOf(j) {
     return { title: a.direction || a.dir || `대안 ${i + 1}`, thesis: a.thesis || '', why: a.why, in: a.in, out: a.out, weights: a.weights || pth.weights_after, backtest: a.backtest || pth.backtest_after, now: pth.backtest_now, ev: {} };
   });
 }
-function pickCard(p, i) {
+/* 포트 원그래프 — weights{티커:%} 조각, 기업은 진한 색·ETF는 옅은 색+빗금(방패 DBMF·BTAL·GLD·USMV도 ETF). 라이브러리 없이 SVG */
+const KINDOF = (p, k) => (arr(p.holdings).find((h) => h.ticker === k)?.kind) || (/^(DBMF|BTAL|GLD|USMV|QQQ|SPY|RSP|TLT|IEF|SHY|BIL|SGOV|SCHD|VIG|XL.)$/.test(k) ? 'ETF' : '기업');
+function donut(p, i) {
+  const W = Object.entries(p.weights || {}).map(([k, v]) => [k, +v]).filter(([, v]) => v > 0);
+  if (!W.length) return '';
+  const sum = W.reduce((a, [, v]) => a + v, 0) || 100;
+  const rows = W.map(([k, v]) => ({ k, v, etf: KINDOF(p, k) === 'ETF' })).sort((x, y) => (x.etf - y.etf) || (y.v - x.v));
+  let ci = 0, ei = 0;
+  rows.forEach((r) => { r.col = r.etf ? PAL[(ei++ + 3) % PAL.length] : PAL[ci++ % PAL.length]; });
+  const R = 74, r0 = 46, C = 90, id = `hz${i}`;
+  let t0 = -Math.PI / 2;
+  const pt = (rad, a) => `${(C + rad * Math.cos(a)).toFixed(2)},${(C + rad * Math.sin(a)).toFixed(2)}`;
+  const seg = rows.map((r) => {
+    const da = (r.v / sum) * Math.PI * 2, t1 = t0 + da, big = da > Math.PI ? 1 : 0, mid = t0 + da / 2;
+    const d = rows.length === 1 ? `M${pt(R, 0)}A${R},${R} 0 1 1 ${pt(R, Math.PI)}A${R},${R} 0 1 1 ${pt(R, 0)}M${pt(r0, 0)}A${r0},${r0} 0 1 0 ${pt(r0, Math.PI)}A${r0},${r0} 0 1 0 ${pt(r0, 0)}Z`
+      : `M${pt(R, t0)}A${R},${R} 0 ${big} 1 ${pt(R, t1)}L${pt(r0, t1)}A${r0},${r0} 0 ${big} 0 ${pt(r0, t0)}Z`;
+    t0 = t1;
+    const lab = r.v / sum >= 0.07 ? `<text x="${pt((R + r0) / 2, mid).split(',')[0]}" y="${pt((R + r0) / 2, mid).split(',')[1]}" class="dl${r.etf ? ' e' : ''}">${esc(r.k)}</text>` : '';
+    return `<path d="${d}" fill="${r.col}" fill-opacity="${r.etf ? 0.45 : 1}" fill-rule="evenodd"><title>${esc(r.k)} ${r.v}% · ${r.etf ? 'ETF' : '기업'}</title></path>${r.etf ? `<path d="${d}" fill="url(#${id})" fill-rule="evenodd" pointer-events="none"/>` : ''}${lab}`;
+  }).join('');
+  const nm = String(p.title || '').split(' ');
+  return `<div class="dn"><svg viewBox="0 0 180 180" class="dnsvg" role="img" aria-label="${esc(p.title || '')} 비중 원그래프"><defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--card)" stroke-width="2" opacity=".8"/></pattern></defs>${seg}<text x="${C}" y="${C - (nm.length > 1 ? 4 : -5)}" class="dc">${esc(nm[0] || '')}</text>${nm.length > 1 ? `<text x="${C}" y="${C + 14}" class="dc">${esc(nm.slice(1).join(' '))}</text>` : ''}</svg>
+    <ul class="dleg">${rows.map((r) => `<li><i style="background:${r.col};opacity:${r.etf ? 0.5 : 1}" class="${r.etf ? 'e' : ''}"></i><b>${esc(r.k)}</b> <span class="num">${r.v}%</span>${r.etf ? ' <span class="cap">ETF</span>' : ''}</li>`).join('')}</ul></div>`;
+}
+/* 백테스트 줄 — 이 포트 vs QQQ, 3년·5년·2022·1년·베타 */
+function btTable(bt, bm) {
+  if (!bt || !Object.keys(bt).length) return '<p class="cap">백테스트 없음</p>';
+  const q = bm?.QQQ || {};
+  const c = (x) => (x?.cagr == null ? '–' : `${x.cagr}%`), m = (x) => (x?.mdd == null ? '–' : `${x.mdd}%`);
+  const row = (n, b) => `<tr><th>${n}</th><td class="num">${c(b['3y'])}<br><span class="cap">${m(b['3y'])}</span></td><td class="num">${c(b['5y'])}<br><span class="cap">${m(b['5y'])}</span></td><td class="num">${b['2022_mdd'] == null ? '–' : `${b['2022_mdd']}%`}</td><td class="num">${c(b['1y'])}<br><span class="cap">${m(b['1y'])}</span></td><td class="num">${b.beta ?? '–'}</td></tr>`;
+  return `<table class="btt"><thead><tr><th></th><th>3년</th><th>5년</th><th>2022 낙폭</th><th>1년</th><th>베타</th></tr></thead><tbody>${row('이 포트', bt)}${Object.keys(q).length ? row('QQQ', q) : ''}</tbody></table><p class="cap">위 CAGR · 아래 MDD</p>`;
+}
+function evList(ev) {
+  return `<ol class="evid">${ORDER.map((k) => { const v = ev?.[k], nm = NINE.find((x) => x[0] === k)[1]; return `<li class="${LV(v)}"><b>${nm}</b> ${v && txt(v) ? esc(txt(v)) : '<span class="cap">자료 없음</span>'}${v?.asof ? ` <span class="cap">(${esc(v.asof)})</span>` : ''}</li>`; }).join('')}</ol>`;
+}
+function holdTable(p, i) {
+  const H = arr(p.holdings);
+  if (!H.length) return '';
+  return `<details class="hold"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="ht"><thead><tr><th>종목</th><th class="r">비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr class="hrow" tabindex="0" data-h="${i}-${k}" aria-expanded="false"><td><b>${esc(h.ticker)}</b><br><span class="cap">${esc(h.kind || KINDOF(p, h.ticker))}</span></td><td class="r num">${esc(h.weight)}%</td><td>${esc(txt(h.why) || '')} <span class="cap">›</span></td></tr><tr class="hmore" data-for="${i}-${k}" hidden><td colspan="3"><div class="nine sm">${NINE.map(([q, nm]) => `<span class="cell ${LV(h.evidence?.[q])}">${nm}</span>`).join('')}</div>${evList(h.evidence)}</td></tr>`).join('')}</tbody></table><p class="cap">줄을 누르면 그 종목 근거 9칸(색 = 초록 좋음·노랑 보통·빨강 조심)</p></details>`;
+}
+function pickCard(p, i, j, sc) {
   const filled = NINE.filter(([k]) => p.ev[k] && txt(p.ev[k])).length;
   const watchOnly = filled < 6;
-  const bt = p.backtest || {}, b3 = bt['3y'] || bt;
+  const bt = p.backtest || {};
   const w = p.weights && typeof p.weights === 'object' ? Object.entries(p.weights).map(([k, v]) => `${k}:${v}`).join(',') : '';
+  const isEd = /편집장/.test(p.title || p.direction || '');
+  const thesis = p.thesis || firstLine(p.why) || '';
+  const perf = portPerf(p.direction || p.title, sc);
   return `<section class="card pick">
-    <div class="spread"><h2>${esc(p.title || '')}</h2><span class="pill ${watchOnly ? '' : 'ok'}">${watchOnly ? '관찰' : '추천'}</span></div>
-    <p class="head">${esc(p.thesis || firstLine(p.why) || '')}</p>
-    <div class="nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => `<span class="cell ${LV(p.ev[k])}" title="${esc(txt(p.ev[k]) || '자료 없음')}">${nm}</span>`).join('')}</div>
-    ${watchOnly ? `<p class="cap">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'이에요. 다음 판단부터 칸이 채워져요.</p>` : ''}
-    <details><summary>근거 순서대로 보기</summary><ol class="evid">${ORDER.map((k) => { const v = p.ev[k], nm = NINE.find((x) => x[0] === k)[1]; return `<li class="${LV(v)}"><b>${nm}</b> ${v ? esc(txt(v)) : '<span class="cap">자료 없음</span>'}${v?.asof ? ` <span class="cap">(${esc(v.asof)})</span>` : ''}</li>`; }).join('')}
-      <li><b>지금 것과 비교</b> ${p.now ? esc(btLine(p.now)) + ' → ' : ''}${b3 && Object.keys(b3).length ? esc(btLine(bt)) : '<span class="cap">백테스트 없음</span>'}</li>
-      <li><b>언제·얼마나</b> ${esc(p.when || '행동 요령 탭의 트리거로 이어져요')}${arr(p.out).length ? ` · 뺀다 ${esc(arr(p.out).map(txt).join(', '))}` : ''}${arr(p.in).length ? ` · 넣는다 ${esc(arr(p.in).map(txt).join(', '))}` : ''}</li></ol>
-      ${p.why && p.thesis ? `<p class="sub">${esc(txt(p.why))}</p>` : ''}</details>
-    ${[p.ticker, ...arr(p.in)].filter(Boolean).map((k) => pickPerf(txt(k))).join('')}
-    <div class="row">${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(p.title || `추천 ${i + 1}`)}">백테스트로 보기 ›</button>` : ''}${[p.ticker, ...arr(p.in)].filter(Boolean).slice(0, 2).map((k) => chkBtn(txt(k))).join('')}</div>
+    <div class="spread pr1"><h2>${esc(p.title || '')}</h2><span class="pill ${watchOnly ? '' : 'ok'}">${watchOnly ? '관찰' : '추천'}</span></div>
+    <div class="pr2"><p class="head clamp">${esc(thesis)}</p>${thesis.length > 70 || p.note ? `<details class="more"><summary>전체 글</summary><p class="sub">${esc(thesis)}</p>${p.note ? `<p class="sub">${esc(txt(p.note))}</p>` : ''}${p.by ? `<p class="cap">만든 곳: ${esc(p.by)}</p>` : ''}</details>` : ''}</div>
+    <div class="pr3">${donut(p, i)}</div>
+    <div class="pr4"><div class="nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => `<span class="cell ${LV(p.ev[k])}" title="${esc(txt(p.ev[k]) || '자료 없음')}">${nm}</span>`).join('')}</div>
+      ${watchOnly ? `<p class="cap">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'이에요.</p>` : ''}</div>
+    <div class="pr5">${btTable(bt, j.benchmarks)}${perf !== '–' ? `<p class="cap">추천 뒤 실제(모델 포트) ${perf}</p>` : ''}${isEd && j.editor?.honest ? `<p class="cap honest">${esc(j.editor.honest)}</p>` : ''}</div>
+    <div class="pr6"><details><summary>포트 근거 순서대로 보기</summary>${evList(p.ev)}${p.when || arr(p.out).length || arr(p.in).length ? `<p class="sub">${esc(p.when || '')}${arr(p.out).length ? ` · 뺀다 ${esc(arr(p.out).map(txt).join(', '))}` : ''}${arr(p.in).length ? ` · 넣는다 ${esc(arr(p.in).map(txt).join(', '))}` : ''}</p>` : ''}${isEd && j.editor?.method ? `<p class="cap">고른 방법: ${esc(j.editor.method)}</p>` : ''}</details>
+      ${holdTable(p, i)}
+      ${[p.ticker, ...arr(p.in)].filter(Boolean).map((k) => pickPerf(txt(k))).join('')}
+      <div class="row">${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(p.title || `추천 ${i + 1}`)}">백테스트로 보기 ›</button>` : ''}${[p.ticker, ...arr(p.in)].filter(Boolean).slice(0, 2).map((k) => chkBtn(txt(k))).join('')}</div></div>
   </section>`;
 }
 function btLine(b) {
@@ -257,16 +300,19 @@ export function pickTab(sc) {
   const { j } = judgmentFor(sc);
   if (!j) return '<section class="card"><h2>추천</h2><p class="sub">판단이 나오면 추천이 여기에 떠요.</p></section>';
   const P = picksOf(j), M = arr(j.model_ports);
+  const hasPicks = arr(j.picks).length > 0;
   return `${j.thesis ? `<section class="card"><p class="head">${esc(j.thesis)}</p></section>` : ''}
-    ${P.length ? `<div class="picks">${P.map(pickCard).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
-    ${M.length ? `<section class="card"><h2>백지 협의체 포트</h2><p class="cap">석스님 포트와 상관없이 처음부터 짠 포트${j.at ? ` · ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>
+    ${P.length ? `<div class="picks">${P.map((p, i) => pickCard(p, i, j, sc)).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
+    ${j.benchmarks ? `<p class="cap">비교 3년 CAGR·MDD — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.cagr ?? '–')}%·${esc(v['3y']?.mdd ?? '–')}%`).join(' · ')} · 오늘 고른 종목으로 과거를 돌린 값이라 수익은 부풀려져요(낙폭 비교용)${j.at ? ` · 판단 ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>` : ''}
+    ${M.length && !hasPicks ? `<details class="card"><summary><b>백지 협의체 포트(예전 표)</b></summary>
       <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th class="r">추천 뒤</th><th></th></tr></thead><tbody>
       ${M.map((m) => { const b = m.backtest || {}, w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<tr><td data-l="방향"><b>${esc(m.direction || '')}</b></td><td data-l="담는 것">${esc(arr(m.holdings).map((h) => `${h.ticker} ${h.weight}`).join(' · '))}</td><td data-l="3년 CAGR" class="r num">${esc(b['3y']?.cagr ?? '–')}%</td><td data-l="3년 MDD" class="r num">${esc(b['3y']?.mdd ?? '–')}%</td><td data-l="2022 MDD" class="r num">${esc(b['2022_mdd'] ?? '–')}%</td><td data-l="베타" class="r num">${esc(b.beta ?? '–')}</td><td data-l="추천 뒤" class="r num">${portPerf(m.direction, sc)}</td><td>${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction || '')}">백테스트로 보기 ›</button>` : ''}</td></tr>`; }).join('')}
-      </tbody></table></div></section>` : ''}
+      </tbody></table></div></details>` : ''}
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
 }
 export function bindBt(box, onBacktest) {
   $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));
+  $$('tr.hrow', box).forEach((tr) => { const t = () => { const m = $(`tr.hmore[data-for="${tr.dataset.h}"]`, box); if (m) { m.hidden = !m.hidden; tr.setAttribute('aria-expanded', !m.hidden); } }; tr.onclick = t; tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
 }
 
 /* ------------------------------------------------------------------ 행동 요령 탭 */
