@@ -159,6 +159,7 @@
 - **X 수집 — 로켓슬라 꼭 지켜보기·영어 65%(12/9 석스님 "x에서 수집할 때 로켓슬라 꺼 잘 모니터링 해줘. 그리고 영어권도 많이 가져와.. 영어쪽이 65% 정도")**: Paper X 갈래 7→9 — `watch_accounts`(꼭 지켜볼 계정 @Rocketesla_KR, 최근 24시간 글은 반응·상한과 상관없이 전부 `watch: true`)·`search_en2`(영어 검색 ② 매크로·크레딧·원자재·AI 공급망). 합칠 때 영어 몫 `lang_target` 0.65(news-data `tools/x_merge.py`, `config/watch_names.json`의 '로켓슬라'·`x_handles` → watch_brief). 첫 적용 12/9 18:13 저녁 수집(편지 20261209-1735). **X를 쓰는 다른 앱도 같은 잣대** — 로켓슬라 글은 빠뜨리지 않고, 고를 때 영어권 원문을 약 65% 몫으로 둔다(새로 모으지 말고 Paper 합친 묶음을 먼저 읽음).
 - 그림·음악: 공용 자료실(드라이브 `AI/공용 자료실`, 시트 「공용 자료실 목록」) — 새로 만들기 전에 먼저 찾기(`core/assets/README.md`).
 - 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안') — 날짜 + **내용 기준**(`core/fresh/content.py`: Paper·풍향계·Bridge의 코스피·VIX·10년물·S&P·공포탐욕을 야후 그날 값·asof와 대조, 어긋나면 warn 높음 — check.py·ready.py가 씀), Picker는 판 만든 시각(made ≥ 미국 마감+3분)까지. 정시 기록 `punctuality.py`는 서버 deploy-site 실제 배포 끝 시각(없으면 '어림' → 다음 회차가 고침).
+- **VIX 한 원천(12/12)**: 받는 곳은 공동 시세 풀 하나(16:15 ET 정산 + 5분 뒤, 회차마다 다시 받음) → CBOE 공식 종가가 오면 풀까지 고침 → 카드 `core/series/vix.json`(`core/data/vix.py build`, 점검 `vix.py check`). 앱은 VIX를 직접 받지 않는다. 규칙 원본 `core/data/VIX.md`.
 
 ## 9. 측정·비용 — 원본 `core/ops/README.md`
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.

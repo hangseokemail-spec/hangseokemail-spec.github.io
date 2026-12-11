@@ -100,7 +100,15 @@ def yahoo(sym, rng='5y'):
     for t, c in zip(ts, cl):
         if c is not None:
             d[dt.datetime.fromtimestamp(t, dt.timezone(dt.timedelta(hours=-5))).date().isoformat()] = round(c, 4)
-    return sorted(d.items())
+    # 12/12 VIX 한 원천(core/data/VIX.md): 끝나지 않은 그날 봉은 버린다. 야후는 VIX를 03:00 ET부터 그날 봉으로 내놓아
+    # 한국 19:21(미국 05:21 ET)에 받은 진행 중 값 26.95가 12/11 종가로 적혔다(정산값 23.25). VIX 계열은 16:15 ET 정산 + 5분 뒤에만.
+    try:
+        sys.path.insert(0, HERE)
+        import prices as P  # noqa: E402
+        cut = P.last_us_session(grace_min=P.settle_grace(sym)).isoformat()
+    except Exception:  # noqa: BLE001
+        cut = (dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date() - dt.timedelta(days=1)).isoformat()
+    return sorted((k, v) for k, v in d.items() if k <= cut)
 
 
 def pool_or_yahoo(sym):
@@ -115,7 +123,8 @@ def pool_or_yahoo(sym):
                 v = fnum(r.get('close'))
                 if v is not None:
                     rows.append((r['date'], v))
-        if rows and rows[-1][0] >= (now_kst().date() - dt.timedelta(days=1)).isoformat():
+        import prices as P  # noqa: E402
+        if rows and rows[-1][0] >= P.expected_date(sym).isoformat():   # 12/12: '어제(KST)'가 아니라 풀과 같은 기준(VIX는 정산 뒤)
             return rows[-WIN - 80:], 'pool'
     except Exception:  # noqa: BLE001
         pass

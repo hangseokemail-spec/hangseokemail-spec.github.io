@@ -78,6 +78,30 @@ def get(t, out_dir, full=False, allow_partial=False):
     return t, "실패 " + err
 
 
+def vix_one_source(out_dir):
+    """12/12 VIX 한 원천(core/data/VIX.md): 받은 VIX.csv의 종가를 허브 통합 자료실 카드 core/series/vix.json 값으로 맞춘다
+    (16:15 ET 정산값·CBOE 공식). 카드가 없으면 그대로. → 고친 날 수"""
+    card = os.path.join(HERE, "..", "..", "core", "series", "vix.json")
+    path = os.path.join(out_dir, fname("^VIX"))
+    try:
+        want = {r[0]: float(r[1]) for r in json.load(open(card, encoding="utf-8")).get("hist", [])}
+        lines = open(path).read().splitlines()
+    except (OSError, ValueError):
+        return 0
+    n, out = 0, [lines[0]]
+    for line in lines[1:]:
+        a = line.split(",")
+        d = dt.datetime.fromtimestamp(int(a[0]), dt.timezone.utc).date().isoformat()
+        w = want.get(d)
+        if w is not None and abs(float(a[4]) - w) > 0.005:
+            a[4] = a[5] = str(w); n += 1
+        out.append(",".join(a))
+    if n:
+        open(path, "w").write("\n".join(out) + "\n")
+        print(f"VIX 한 원천: {n}일 종가를 허브 vix.json 값으로 맞춤")
+    return n
+
+
 def main(out_dir, full=False, only=None):
     os.makedirs(out_dir, exist_ok=True)
     if only:
@@ -89,6 +113,8 @@ def main(out_dir, full=False, only=None):
         res = list(ex.map(lambda t: get(t, out_dir, full), tickers))
     fails = [r for r in res if r[1] != "ok"]
     print("받음", len(res) - len(fails), "실패", len(fails), fails[:15])
+    if "^VIX" in tickers:
+        vix_one_source(out_dir)
     if not only:   # 토스증권 교차 확인·실패 종목 보충(두 번째 원천 — 첫 달, core/toss/README.md 3절). 없으면 아무것도 안 함
         import toss_check
         toss_check.daily(out_dir, tickers, [r[0] for r in fails])

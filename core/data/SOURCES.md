@@ -82,3 +82,5 @@
 
 ## 5. 알린 곳 (12/3 05:15)
 주문서 `core/orders/<앱>.md`(stock·seoks·picker·top100·paper·etf·hq)에 한 줄씩 + 비공개 우편함 seoks-ledger `mail/<앱>/out/2026-12-03-0515-새원천.md`.
+
+| VIX 한 원천(12/12 석스님 "받아오는 곳 통일") | 공동 시세 풀 `^VIX`(야후 정산값, 16:15 ET + 5분 뒤) → CBOE 공식 종가가 오면 풀까지 고침 → 카드 `core/series/vix.json`(`core/data/vix.py`) | 최근 값·전날·변화·원천·기간구조·400일 | 앱은 직접 받지 않음 — 풀 아니면 vix.json. 규칙 원본 `core/data/VIX.md` | D-hq-2026-12-12-VIX |

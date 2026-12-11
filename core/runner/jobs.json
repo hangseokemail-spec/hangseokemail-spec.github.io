@@ -5756,16 +5756,18 @@
    "cmd": [
     "DL=\"\"; case \"$RUNNER_SLOT\" in 06:1*) DL=\"--deadline 06:33\";; 06:2*) DL=\"--deadline 06:34\";; esac",
     "python3 core/data/pool.py daily --group us --only-stale $DL",
-    "python3 core/data/pool.py status --hub ."
+    "python3 core/data/pool.py status --hub .",
+    "python3 core/data/vix.py build --hub . || echo 'VIX 카드 못 만듦 — 앞 카드 그대로(core/data/VIX.md)'"
    ],
    "timeout_min": 25,
    "commit": {
     "paths": [
-     "core/data/prices"
+     "core/data/prices",
+     "core/series/vix.json"
     ],
     "message": "공동 시세 풀: {kst_date} {kst_hm} 요약(서버)"
    },
-   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 미국 일봉(묵은 것만 = 새 거래일이면 전부, 휴장 다음 날이면 0). 06:35 Picker·06:40 Stock·06:52 TOP100·07:25 Bridge 앞. 06:26·07:40은 빠진 것만"
+   "note": "O-hq-공동시세풀(12/1): 시세를 한 곳에서 한 번만 — core/data/PRICES.md. 서버 /srv/seoks/data/prices에만 쓰고 허브에는 작은 요약(core/data/prices/status.json)만 — 미국 일봉(묵은 것만 = 새 거래일이면 전부, 휴장 다음 날이면 0). 06:35 Picker·06:40 Stock·06:52 TOP100·07:25 Bridge 앞. 06:26·07:40은 빠진 것만 · 12/12 VIX 한 원천: 회차 끝에 core/data/vix.py build → core/series/vix.json(정산 16:15 ET 뒤 값·CBOE 공식으로 풀까지 고침, core/data/VIX.md)"
   },
   {
    "lane": "prices",
@@ -6939,14 +6941,16 @@
    ],
    "late_ok_min": 60,
    "cmd": [
-    "python3 core/data/macro_more.py daily --hub ."
+    "python3 core/data/macro_more.py daily --hub .",
+    "python3 core/data/vix.py build --hub . || echo 'VIX 카드 못 만듦 — 앞 카드 그대로(core/data/VIX.md)'"
    ],
    "commit": {
     "paths": [
      "core/series/us_breadth.json",
      "core/series/us_ratios.json",
      "core/series/us_cboe.json",
-     "core/data/macro_more"
+     "core/data/macro_more",
+     "core/series/vix.json"
     ],
     "message": "시장 내부 자료: 폭·HYG/IEF·구리/금·CBOE 풋콜·SKEW {kst_date} {kst_hm}(서버) — O-hq-핵심매크로-보탬",
     "theirs": true,
@@ -7168,6 +7172,7 @@
    "timeout_min": 8,
    "cron": [
     "5 6 * * 2-6",
+    "42 6 * * 2-6",
     "30 18 * * 1-5"
    ],
    "late_ok_min": 120,
@@ -7190,7 +7195,7 @@
     "theirs": true,
     "always": true
    },
-   "note": "O-hq-핵심매크로-즉시(12/3 선생님 05:26~05:27 \"핵심 정보면 바로바로 넣자 … 넣고 검증하자\"): MOVE·VIX 기간구조(풀 우선)·기대인플레(T5YIE·T5YIFR·DFII10)·GDPNow·CFTC TFF(ES·NQ·TY·DX)·지준·역레포·상설레포(뉴욕 연준)·ECB+BOJ 달러·재무부 4주 순발행(Debt to the Penny)·입찰(TreasuryDirect) → core/series/us_*.json·us_macro_board.json, 사건 확률판(Kalshi·Polymarket 읽기만, 24시간 2만 달러 하한) → core/data/odds.json. 점수 밖(12/3 시험 통과 0 — core/factors/macro_trial_2026-12-03.md). 회차당 외부 호출 약 45번. 실패해도 끝 상태 0(macro_us_status.json에 오류). FRED는 UA 'Mozilla/5.0'·Accept 머리말을 막아 코드가 따로 씀."
+   "note": "O-hq-핵심매크로-즉시(12/3 선생님 05:26~05:27 \"핵심 정보면 바로바로 넣자 … 넣고 검증하자\"): MOVE·VIX 기간구조(풀 우선)·기대인플레(T5YIE·T5YIFR·DFII10)·GDPNow·CFTC TFF(ES·NQ·TY·DX)·지준·역레포·상설레포(뉴욕 연준)·ECB+BOJ 달러·재무부 4주 순발행(Debt to the Penny)·입찰(TreasuryDirect) → core/series/us_*.json·us_macro_board.json, 사건 확률판(Kalshi·Polymarket 읽기만, 24시간 2만 달러 하한) → core/data/odds.json. 점수 밖(12/3 시험 통과 0 — core/factors/macro_trial_2026-12-03.md). 회차당 외부 호출 약 45번. 실패해도 끝 상태 0(macro_us_status.json에 오류). FRED는 UA 'Mozilla/5.0'·Accept 머리말을 막아 코드가 따로 씀. · 12/12: VIX 계열은 풀(정산 뒤 값)만 — 06:42 회차 추가(06:05는 VIX 정산 전이라 그날 칸이 빔)"
   },
   {
    "name": "disk-survey-1203",

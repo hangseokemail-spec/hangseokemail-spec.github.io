@@ -189,6 +189,11 @@ def walk(o, fn):
 
 
 def pool_vix(day):
+    # 12/12 VIX 한 원천: 통합 자료실 카드 core/series/vix.json(정산값·CBOE 공식) 먼저, 없으면 옛 us_vol
+    c = rj(os.path.join(HUB, 'core', 'series', 'vix.json'), {})
+    for r in c.get('hist') or []:
+        if r and r[0] == day:
+            return float(r[1])
     d = rj(os.path.join(HUB, 'core', 'series', 'us_vol.json'), {})
     ex = (((d.get('board') or {}).get('vix_term') or {}).get('extra') or {}).get('vix') or {}
     if ex.get('date') == day and ex.get('value') is not None:
@@ -329,9 +334,8 @@ def gate(dry):
     rows = []
     ps = (rj(os.path.join(HUB, 'core', 'data', 'prices', 'status.json'), {}).get('daily') or {}).get('us') or {}
     rows.append({'series': '시세 풀(미국 일봉)', 'want': U, 'got': ps.get('asof'), 'next': '07:40 prices-daily 재시도 → 야후 직접(allow_fetch)'})
-    uv = rj(os.path.join(HUB, 'core', 'series', 'us_vol.json'), {})
-    vx = ((((uv.get('board') or {}).get('vix_term') or {}).get('extra') or {}).get('vix') or {})
-    rows.append({'series': 'VIX(us_vol)', 'want': U, 'got': vx.get('date'), 'next': '18:30 macro-us — 아침은 풍향계 숫자판 야후 일봉 종가'})
+    vx = (rj(os.path.join(HUB, 'core', 'series', 'vix.json'), {}).get('last') or {})
+    rows.append({'series': 'VIX(vix.json 한 원천)', 'want': U, 'got': vx.get('date'), 'next': '06:26·07:40 prices-daily 끝 vix.py build(정산 16:15 ET 뒤)'})
     lf = (rj(os.path.join(HUB, 'core', 'series', 'late_fill.json'), {}).get('days') or {}).get(U) or {}
     for k, nm in (('fred:DGS10', '미 10년물'), ('fred:DGS2', '미 2년물'), ('fred:BAMLH0A0HYM2', '하이일드 OAS')):
         it = (lf.get('items') or {}).get(k) or {}

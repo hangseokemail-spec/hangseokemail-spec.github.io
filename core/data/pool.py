@@ -230,7 +230,8 @@ def daily(group='us', only_stale=False, max_new=150, deadline=None, workers=6, o
     for s in syms:
         exp = P.expected_date(s, now).isoformat()
         last = (idx.get(s) or {}).get('last')
-        if only_stale and last and last >= exp and P.market_of(s) not in ('24h', 'other'):
+        if only_stale and last and last >= exp and P.market_of(s) not in ('24h', 'other') and s not in P.VIX_FAMILY:
+            # VIX 계열(6개)은 회차마다 다시 받는다 — 정산값·CBOE 공식값으로 마지막 봉이 고쳐질 수 있음(core/data/VIX.md)
             continue  # 환율·선물·코인·해외 지수(25개 안팎)는 날짜 기준이 느슨해 회차마다 다시 받음
         frm = dt.date.fromisoformat((u.get(s) or {}).get('from', '2020-01-01'))
         e0 = idx.get(s) or {}

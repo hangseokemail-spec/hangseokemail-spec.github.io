@@ -77,6 +77,17 @@ def us_close_kst(d):
     return (dt.datetime(d.year, d.month, d.day, h, m) - dt.timedelta(hours=_ny_offset(d))).replace(tzinfo=dt.timezone.utc).astimezone(KST)
 
 
+# VIX 계열은 16:00 마감이 아니라 16:15 ET에 정산된다(2026-12-12 석스님 "VIX 받아오는 곳 통일" — core/data/VIX.md).
+# 야후는 03:00 ET부터 그날 봉을 만들어 진행 중 값을 종가 자리에 둔다 → 정산 + 5분(마감 + 20분) 전에는 그날 봉을 받지 않는다.
+VIX_FAMILY = ('^VIX', '^VIX9D', '^VIX3M', '^VIX6M', '^VIX1D', '^VVIX')
+VIX_SETTLE_GRACE = 20
+
+
+def settle_grace(sym, default=10):
+    """그 종목의 '그날 봉이 끝났다'고 볼 마감 뒤 분. VIX 계열은 정산(16:15 ET) + 5분."""
+    return VIX_SETTLE_GRACE if str(sym).upper() in VIX_FAMILY else default
+
+
 def last_us_session(now=None, grace_min=15):
     """마감 뒤 grace_min분이 지나 '끝난' 마지막 미국 거래일."""
     now = now or now_kst()
@@ -119,6 +130,8 @@ def expected_date(sym, now=None):
     """이 종목의 마지막 봉이 적어도 이 날짜여야 '안 묵음'."""
     now = now or now_kst()
     m = market_of(sym)
+    if str(sym).upper() in VIX_FAMILY:
+        return last_us_session(now, grace_min=VIX_SETTLE_GRACE)
     if m == 'us':
         return last_us_session(now)
     if m == 'kr':
@@ -192,6 +205,8 @@ def yahoo_daily(sym, start=None, hosts=('query2', 'query1')):
     for i, t in enumerate(ts):
         d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
         c = qd.get('close', [None] * len(ts))[i]
+        if str(sym).upper() in VIX_FAMILY and d > last_us_session(now, grace_min=VIX_SETTLE_GRACE):
+            continue  # VIX 계열: 16:15 ET 정산 전 봉(장 전·장중 값이 그날 종가 자리에 들어오는 것 — 12/11 26.95 사고)
         if mk == 'us' and d > last_us_session(now, grace_min=10):
             continue  # 장중·마감 직후의 덜 끝난 봉
         if mk == 'kr' and d >= now.date() and now.hour * 60 + now.minute < 16 * 60:

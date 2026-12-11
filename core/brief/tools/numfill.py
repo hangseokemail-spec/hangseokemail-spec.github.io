@@ -411,7 +411,7 @@ CBOE_ALIGN = {'vix': 'vix'}   # us_cboe.json data[날짜] 칸 — CBOE 공식 �
 
 def wind_value(name, d, with_src=False):
     """날짜 d의 CBOE 공식 종가 — 먼저 core/series/us_cboe.json data[d].vix(CBOE VIX_History, 12/10 B 일감 '원천 CBOE로'),
-    없으면 풍향계 계열(core/series/us_vol.json hist). 둘 다 없으면 None."""
+    없으면 None(12/12부터 풍향계 계열 대체 없음 — core/data/VIX.md)."""
     base = os.path.join(HERE, '..', '..', '..')
     if name in CBOE_ALIGN:
         try:
@@ -421,17 +421,8 @@ def wind_value(name, d, with_src=False):
                 return (float(x), 'cboe') if with_src else float(x)
         except (OSError, ValueError):
             pass
-    a, b, c, key = WIND_ALIGN[name]
-    try:
-        with open(os.path.join(base, a, b, c), encoding='utf-8') as fh:
-            hist = (json.load(fh).get('hist') or {}).get(key) or []
-    except (OSError, ValueError):
-        return (None, None) if with_src else None
-    for dd, x in reversed(hist):
-        if dd == d and isinstance(x, (int, float)):
-            return (float(x), 'wind') if with_src else float(x)
-        if dd < d:
-            break
+    # 12/12 석스님 "VIX 받아오는 곳 통일": 풍향계 계열(us_vol hist) 대체는 없앴다 — 12/11 장 전 값 26.95가 '공식 대체'로 읽혀
+    # 풀의 정산값 23.25를 덮은 사고. 판 안 VIX는 풀(=core/data/vix.py가 정산·CBOE 공식으로 맞춘 값) 하나, 맞춤 기준은 CBOE 공식만.
     return (None, None) if with_src else None
 
 
