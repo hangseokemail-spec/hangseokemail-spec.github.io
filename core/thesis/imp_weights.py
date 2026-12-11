@@ -141,10 +141,10 @@ def selftest():
     hi_impact, hi_pre = (90, 40), (50, 80)
     assert blend('brief', *hi_impact) == blend('brief', *hi_pre) == 65.0  # 일간지 5:5 — 둘이 같음
     assert blend('seokonomy', *hi_pre) > blend('seokonomy', *hi_impact)
-    assert blend('brief', 120, 80, date='2026-12-10') == 120    # 적용 전날(브리프 적용 12/11) — 옛 순서
-    assert blend('brief', 120, 80, date='2026-12-11') == 90.0
-    assert blend('brief', 120, None, date='2026-12-11', fill=40) == 70.0   # I 없음 → 그날 중앙값으로 섞음(검수 1)
-    assert blend('brief', 120, None, date='2026-12-10', fill=40) == 120   # 적용 전엔 채우지 않음
+    assert blend('brief', 120, 80, date='2026-12-11') == 120    # 적용 전날(브리프 적용 12/12 — 12/11 안전장치 오작동으로 하루 밀림) — 옛 순서
+    assert blend('brief', 120, 80, date='2026-12-12') == 90.0
+    assert blend('brief', 120, None, date='2026-12-12', fill=40) == 70.0   # I 없음 → 그날 중앙값으로 섞음(검수 1)
+    assert blend('brief', 120, None, date='2026-12-11', fill=40) == 120   # 적용 전엔 채우지 않음
     assert fill_of([{'imp': {'I': 30}}, {'imp': {'I': 70}}, {}]) == 50.0 and fill_of([{}]) == I_FILL and fill_of([{'imp': {'I': 10}}]) == 10
     assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
     global FALLBACK
@@ -153,9 +153,9 @@ def selftest():
         import tempfile
         FALLBACK = os.path.join(tempfile.mkdtemp(), 'brain_fallback.json')
         json.dump({'on': True, 'why': ['시험']}, open(FALLBACK, 'w', encoding='utf-8'))
-        assert applies('brief', '2026-12-11') is False and blend('brief', 120, 80, date='2026-12-11') == 120
+        assert applies('brief', '2026-12-12') is False and blend('brief', 120, 80, date='2026-12-12') == 120
         json.dump({'on': False}, open(FALLBACK, 'w', encoding='utf-8'))
-        assert applies('brief', '2026-12-11') is True
+        assert applies('brief', '2026-12-12') is True
     finally:
         FALLBACK = _fb
     global REGIME

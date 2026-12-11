@@ -32,7 +32,7 @@ import imp_weights  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 VER = 'brain-metrics-2026-12-09.1'
-FREEZE_FROM = '2026-12-11'          # 지표 누적 시작 = 실전 첫날(imp_weights.json apply_from brief와 같게 — selftest가 봄. 12/10 판은 클라우드가 잘못 잰 I가 섞여 시험 운전, 검수 2차 7)
+FREEZE_FROM = '2026-12-12'          # 지표 누적 시작 = 실전 첫날(imp_weights.json apply_from brief와 같게 — selftest가 봄. 12/10 판은 클라우드가 잘못 잰 I가 섞여 시험 운전, 검수 2차 7)
 HOT_MIN, HOT_MAX = 7, 12
 LEN_TOL = 0.10                      # 분량 ±10%
 LEN_BASE_N = 10                     # 분량 기준선 최소 판 수(동결 전 4주가 목표, 모자라면 '못 잼')
@@ -661,9 +661,9 @@ def _mk_hub(root):
         return doc
     eds = os.path.join(root, 'core', 'brief', 'editions')
     os.makedirs(eds)
-    for d in ('2026-12-09', '2026-12-10', '2026-12-11'):
+    for d in ('2026-12-10', '2026-12-11', '2026-12-12'):
         _save(os.path.join(eds, f'{d}.json'), ed(d))
-    now = dt.datetime(2026, 12, 11, 23, 55, tzinfo=KST)
+    now = dt.datetime(2026, 12, 12, 23, 55, tzinfo=KST)
     _save(os.path.join(root, 'core', 'data', 'feeds', 'status.json'),
           {k: {'at': (now - dt.timedelta(hours=5)).isoformat(), 'ok': True} for k in CORE_FEEDS})
     _save(os.path.join(root, 'core', 'thesis', 'memory', 'pinned_status.json'), {'items': {'P-credit': {'state': '꺼짐'}}})
@@ -681,20 +681,20 @@ def simulate(verbose=True):
             eds, now, ed = _mk_hub(root)
             L = os.path.join(root, 'ledger')
             rr = os.path.join(root, 'runner')
-            day = '2026-12-11'
+            day = '2026-12-12'
             os.makedirs(os.path.join(L, 'digest', 'day', day))
             _save(os.path.join(L, 'digest', 'day', day, 'am.json'), {'cards': [{'event_id': f'cl:{day}:{i}', 'known_at': f'{day}T06:00+09:00', 'type': 'event'} for i in range(8)]})
             P = Paths(hub=root, ledger=L, runner_root=rr, now=now)
             # 첫 실행(상태 기준 잡기) — 하루 전
             P0 = Paths(hub=root, ledger=L, runner_root=rr, now=now - dt.timedelta(days=1))
-            guard(P0, '2026-12-10')
+            guard(P0, '2026-12-11')
             if os.path.exists(P.fallback):
                 os.remove(P.fallback)
             if case == '1':
                 _save(os.path.join(L, 'digest', 'day', day, 'am.json'), {'cards': [{'event_id': f'cl:{day}:0', 'known_at': f'{day}T09:30+09:00'}]})
             elif case == '2':
                 _save(P.pinned_st, {'items': {'P-credit': {'state': '켜짐'}}})
-                guard(Paths(hub=root, ledger=L, runner_root=rr, now=now - dt.timedelta(hours=12)), '2026-12-10')   # 12/10 밤 켜짐 발견
+                guard(Paths(hub=root, ledger=L, runner_root=rr, now=now - dt.timedelta(hours=12)), '2026-12-11')   # 전날 밤 켜짐 발견
                 if os.path.exists(P.fallback):
                     os.remove(P.fallback)
             elif case == '3a':
@@ -713,7 +713,7 @@ def simulate(verbose=True):
                     for _ in range(2):
                         f.write(json.dumps({'job': 'brain-preempt', 'status': 'fail'}) + '\n')
             elif case == '5a':
-                for d in ('2026-12-09', '2026-12-10', '2026-12-11'):
+                for d in ('2026-12-10', '2026-12-11', '2026-12-12'):
                     _save(os.path.join(eds, f'{d}.json'), ed(d, n=5))
             elif case == '5b':
                 _save(os.path.join(eds, f'{day}.json'), ed(day, text='조용한 선행 글이 선점 구제로 올라왔다'))
@@ -757,16 +757,16 @@ def selftest():
         assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown', {k: g['conds'][k] for k in ('1', '4b')}
         # 하루 지표 — 장부 없으면 M1 등은 null+까닭, M5는 m5.json, M9 건수
         _save(os.path.join(root, 'core', 'thesis', 'memory', 'm5.json'), {'adopted_p_shadow_0.09': {'mean': 0.09}, 'old_gate_NW_1sigma': {'pass': 0.625}, 'at': '2026-12-09'})
-        doc = daily(Paths(hub=root, now=now), '2026-12-11')
+        doc = daily(Paths(hub=root, now=now), '2026-12-12')
         b = doc['brief']
         assert b['M1'] is None and 'M1' in b['why'] and b['M5']['pass'] is True and b['M9']['hot_n'] == 8 and b['M9']['hot_ok'], b
         assert set(doc) >= {'brief', 'seokonomy', 'date'} and doc['seokonomy']['M5'] == b['M5']
         # 장부가 있으면 그림자 셋으로 M1
         L = os.path.join(root, 'ledger')
-        _save(os.path.join(L, 'digest', 'day', '2026-12-11', 'imp.json'), {'cards': {'a': {'P_price': 0}, 'b': {'P_price': 0.8}, 'c': {'P_price': 0.9},
+        _save(os.path.join(L, 'digest', 'day', '2026-12-12', 'imp.json'), {'cards': {'a': {'P_price': 0}, 'b': {'P_price': 0.8}, 'c': {'P_price': 0.9},
                                                                                      'x': {'P_price': 0}, 'y': {'P_price': 0}, 'z': {'P_price': 0.5}},
                                                                            'shadow': {'used': ['a', 'b', 'c'], 'old': ['x', 'y', 'z'], 'spread': ['x', 'y', 'a'], 'random': ['b', 'c', 'z']}})
-        doc = daily(Paths(hub=root, ledger=L, now=now), '2026-12-11')
+        doc = daily(Paths(hub=root, ledger=L, now=now), '2026-12-12')
         m1 = doc['brief']['M1']
         assert m1['new'] == 0.333 and m1['old'] == 0.667 and m1['pass'] is True, m1
         assert 'a' not in json.dumps(doc['brief']['M1']).replace('"', ' ').split(), '공개 지표에 카드 id 금지'

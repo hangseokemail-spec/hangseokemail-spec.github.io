@@ -792,40 +792,40 @@ def selftest():
         return dict(c, imp={'I': I, 'L': L, 'P': P})
     base = [imp(card(i, 95 - i, ['ai']), 20) for i in range(8)] + [imp(card(30 + i, 70, [], w), 20) for i, w in enumerate(['macro', 'energy', 'bio'])]
     quiet = imp(card(50, 62, ['semi']), 78, 0.8, 0.9)
-    old10 = slate(base + [quiet], '2026-12-10', need_off=3)
+    old10 = slate(base + [quiet], '2026-12-11', need_off=3)
     assert 'cl:50' not in [x['card'] for x in old10['items'][:3]] and not old10['shadow']['applied']
-    new11 = slate(base + [quiet], '2026-12-11', need_off=3)   # 적용 첫날(12/11) 경계 — 제미나이 검토 12/9 채택
+    new11 = slate(base + [quiet], '2026-12-12', need_off=3)   # 적용 첫날(12/12 — 12/11 안전장치 오작동으로 하루 밀림) 경계 — 제미나이 검토 12/9 채택
     assert 'cl:50' in [x['card'] for x in new11['items'][:3]], [(x['card'], x['rank_score']) for x in new11['items']]
     assert len(new11['items']) == len(old10['items']) and new11['off_n'] >= 3 and check(new11, 3)[0]
     assert set(new11['shadow']) >= {'new', 'old', 'spread', 'random'}
     loose = imp(card(51, 90, ['semi']), 55, 0.7, 0.7)   # I<70이지만 L·P 맞음 → 1~3위에 끌어올림
-    s6 = slate([imp(card(i, 99 - i, ['ai']), 20) for i in range(8)] + [loose] + base[8:], '2026-12-11', need_off=3)
+    s6 = slate([imp(card(i, 99 - i, ['ai']), 20) for i in range(8)] + [loose] + base[8:], '2026-12-12', need_off=3)
     assert any(x.get('quiet_loose') for x in s6['items'][:3]), [(x['card'], x.get('quiet_loose')) for x in s6['items']]
     # 검토 12/9 반영: 구제는 하루 3건까지(한 건에서 멈추지 않음), 판 밖 L·P 글도 1~3위로, 그림자 old·new는 같은 제약
     qs = [imp(card(60 + i, 5, ['semi']), 72 + i, 0.8, 0.8) for i in range(4)]   # 옛 점수 아주 낮아 스스로는 못 듦
-    s7 = slate(base + qs, '2026-12-11', need_off=3)
+    s7 = slate(base + qs, '2026-12-12', need_off=3)
     assert sum(1 for f in s7['fixes'] if f.get('why') == '선점 구제') == 3, s7['fixes']
     assert s7['off_n'] >= 3 and check(s7, 3)[0]
     out_lp = imp(card(70, 30, ['semi']), 50, 0.7, 0.7)
-    s8 = slate(base + [out_lp], '2026-12-11', need_off=3)
+    s8 = slate(base + [out_lp], '2026-12-12', need_off=3)
     assert s8['items'][2]['card'] == 'cl:70', [(x['card'], x['why']) for x in s8['items']]
     sh = s7['shadow']
     assert 'cl:63' not in sh['old'] and 'cl:63' in sh['new'] and len(sh['old']) == len(sh['new'])
     # 12/10 검수 1: I 없는 카드는 그날 I 중앙값으로 섞음 — 옛 점수(최대 130) 그대로 1위를 차지하지 않음
     noI = card(80, 99, ['semi'])
-    s9 = slate([imp(card(i, 60, ['ai']), 90) for i in range(8)] + [noI] + base[8:], '2026-12-11', need_off=3)
+    s9 = slate([imp(card(i, 60, ['ai']), 90) for i in range(8)] + [noI] + base[8:], '2026-12-12', need_off=3)
     x9 = next(x for x in s9['items'] if x['card'] == 'cl:80')
-    assert x9['rank_score'] == imp_weights.blend('brief', 99 + rules.impact(noI), None, date='2026-12-11', fill=90) <= 100, x9['rank_score']
+    assert x9['rank_score'] == imp_weights.blend('brief', 99 + rules.impact(noI), None, date='2026-12-12', fill=90) <= 100, x9['rank_score']
     assert s9['items'][0]['card'] != 'cl:80' or x9['rank_score'] >= max(x['rank_score'] for x in s9['items'] if x['card'] != 'cl:80')
     old9 = slate([imp(card(i, 60, ['ai']), 90) for i in range(8)] + [noI] + base[8:], '2026-12-09', need_off=3)   # 적용 전 — 옛 점수 그대로
     assert next(x for x in old9['items'] if x['card'] == 'cl:80')['rank_score'] == 99 + rules.impact(noI)
     # 검수 3: 선점 구제가 '기타' 섹터 카드를 넣어 축 밖 서로 다른 섹터 3개를 깨지 않음
     q_etc = imp(card(81, 5, [], 'china'), 85, 0.8, 0.8)
-    s10 = slate(base + [q_etc], '2026-12-11', need_off=3)
+    s10 = slate(base + [q_etc], '2026-12-12', need_off=3)
     assert rules.sector_check(s10['items'])[0] and 'cl:81' not in [x['card'] for x in s10['items']], [(x['card'], x.get('sector')) for x in s10['items']]
     # 검수 9: L·P만 맞는 글이 이미 1위면 3위로 끌어내리지 않음
     top_loose = imp(card(82, 99, ['semi']), 55, 0.7, 0.7)
-    s11 = slate([top_loose] + base, '2026-12-11', need_off=3)
+    s11 = slate([top_loose] + base, '2026-12-12', need_off=3)
     assert s11['items'][0]['card'] == 'cl:82', [(x['card'], x['why']) for x in s11['items'][:4]]
     assert not any(f.get('move') for f in s11['fixes']), s11['fixes']
     # 변방 5: 축 밖·출처·창문 다양하게, 상위 3 출처 밖
@@ -880,21 +880,21 @@ def selftest():
     assert all(x.get('recall') == [] for x in sr['items'] if x not in hit and x.get('card'))
     # 석스님 지정 꼭지: 총 건수·축 밖·조용한 선행 그대로, 그림자에는 없음, 빠지면 check 실패
     ac = dict(card(90, 88, ['ai']), event_id='cl:ask', syms=['NVDA'], claim='엔비디아 10-Q 속 우려 점검')
-    json.dump({'ed': '2026-12-11', 'cards': [ac], 'asks': [{'id': 'nvda-10q', 'card': 'cl:ask'}]}, open(os.path.join(ASKS, '2026-12-11.json'), 'w'))
+    json.dump({'ed': '2026-12-12', 'cards': [ac], 'asks': [{'id': 'nvda-10q', 'card': 'cl:ask'}]}, open(os.path.join(ASKS, '2026-12-12.json'), 'w'))
     for pool_ in (base + qs, base + [out_lp], cards[:4], [], base + [dict(ac, score=99)]):
-        b0 = (slate(pool_, '2026-12-11', need_off=3, _inner=True), slate(pool_, '2026-12-11', need_off=3))
+        b0 = (slate(pool_, '2026-12-12', need_off=3, _inner=True), slate(pool_, '2026-12-12', need_off=3))
         assert len(b0[0]['items']) == len(b0[1]['items']) and b0[1]['off_n'] >= 3, b0[1]['fixes']
         assert [m for m in check(b0[0], 3)[1] if '지정 꼭지' not in m] == check(b0[1], 3)[1], (b0[1]['fixes'], check(b0[1], 3))   # 꼭지가 새 실패를 만들지 않음
         assert [x for x in b0[1]['items'] if x.get('ask')] and [x['rank'] for x in b0[1]['items']] == list(range(1, len(b0[1]['items']) + 1))
         assert 'cl:ask' not in b0[1]['shadow']['old'] + b0[1]['shadow']['new']
         if any(x.get('quiet') or x.get('quiet_loose') for x in b0[0]['items'][:3]):
             assert any(x.get('quiet') or x.get('quiet_loose') for x in b0[1]['items'][:3])
-    no = slate(base, '2026-12-11', need_off=3)
+    no = slate(base, '2026-12-12', need_off=3)
     no['items'] = [x for x in no['items'] if not x.get('ask')]
     assert any('지정 꼭지 빠짐' in m for m in check(no, 3)[1])
-    json.dump({'ed': '2026-12-11', 'cards': [], 'asks': [{'id': 'x', 'card': 'cl:none'}]}, open(os.path.join(ASKS, '2026-12-11.json'), 'w'))
-    bad_ask = slate(base, '2026-12-11', need_off=3)   # 망가진 지정 파일이 선정을 멈추지 않고 check가 알림
-    assert len(bad_ask['items']) == len(slate(base, '2026-12-11', need_off=3, _inner=True)['items']) and any('맞는 카드 없음' in m for m in check(bad_ask, 3)[1])
+    json.dump({'ed': '2026-12-12', 'cards': [], 'asks': [{'id': 'x', 'card': 'cl:none'}]}, open(os.path.join(ASKS, '2026-12-12.json'), 'w'))
+    bad_ask = slate(base, '2026-12-12', need_off=3)   # 망가진 지정 파일이 선정을 멈추지 않고 check가 알림
+    assert len(bad_ask['items']) == len(slate(base, '2026-12-12', need_off=3, _inner=True)['items']) and any('맞는 카드 없음' in m for m in check(bad_ask, 3)[1])
     ASKS = keep_asks
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
 
