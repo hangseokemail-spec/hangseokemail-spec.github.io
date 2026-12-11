@@ -1,8 +1,23 @@
 {
  "v": 1,
- "built": "2026-12-11T20:54+09:00",
+ "built": "2026-12-11T20:59+09:00",
  "days": 21,
  "n": 12,
+ "semi": {
+  "src": "public",
+  "facts": {
+   "cus10:semi": {
+    "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+    "month": "2026-12",
+    "yoy": 243.8,
+    "vs_prev_month_same_span": 9.0,
+    "share": 48.1,
+    "src": "관세청 10일 단위 수출 잠정치",
+    "unit": "전년 같은 기간 대비 %"
+   }
+  },
+  "about": "반도체 숫자 맞대 보기 — 대만 월매출·관세청 수출(금액·물량·kg당 값)·서버 메모리 현물(방향만). 회사의 말이 공급망 숫자와 같은 쪽인지 보는 재료"
+ },
  "about": "어닝콜 검증대 재료(core/radar/crosscheck.py, AI 0) — 콜에서 한 말마다 체인 위(up)·아래(down)·같은 마디(peers)·10-K 거래선(linked) 회사의 지금 판정과 다음 발표일(next_est = 지난 발표+91일 어림). supply_chain이 참이면 up = 고객·down = 공급처. 맞음·아직·틀림 판단은 석코노미 편집장(RUN-weekly 3-1절). 인용 원문 없음",
  "items": [
   {
@@ -275,6 +290,33 @@
     }
    ],
    "own_next": "2027-03-10",
+   "data": {
+    "own": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ],
+    "up": [],
+    "down": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ]
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#AVGO/call"
   },
@@ -529,6 +571,11 @@
     }
    ],
    "own_next": "2027-03-04",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#RY/call"
   },
@@ -744,6 +791,11 @@
     }
    ],
    "own_next": "2027-02-22",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#CRWD/call"
   },
@@ -982,6 +1034,22 @@
     }
    ],
    "own_next": "2027-02-23",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ]
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#DELL/call"
   },
@@ -1178,6 +1246,11 @@
     }
    ],
    "own_next": "2027-02-23",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#ADI/call"
   },
@@ -1292,6 +1365,11 @@
     }
    ],
    "own_next": "2027-02-24",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#DE/call"
   },
@@ -1515,6 +1593,11 @@
     }
    ],
    "own_next": "2027-03-03",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#CRM/call"
   },
@@ -1728,6 +1811,11 @@
     }
    ],
    "own_next": "2027-03-03",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#SNOW/call"
   },
@@ -1941,6 +2029,11 @@
     }
    ],
    "own_next": "2027-03-02",
+   "data": {
+    "own": [],
+    "up": [],
+    "down": []
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#MDB/call"
   },
@@ -2215,6 +2308,33 @@
     }
    ],
    "own_next": "2027-03-02",
+   "data": {
+    "own": [],
+    "up": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ],
+    "down": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ]
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#MRVL/call"
   },
@@ -2520,6 +2640,33 @@
     }
    ],
    "own_next": "2027-03-02",
+   "data": {
+    "own": [],
+    "up": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ],
+    "down": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ]
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#CRDO/call"
   },
@@ -2798,6 +2945,33 @@
     }
    ],
    "own_next": "2027-03-02",
+   "data": {
+    "own": [],
+    "up": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ],
+    "down": [
+     {
+      "name": "한국 반도체 수출 2026-12 1~10일 잠정",
+      "month": "2026-12",
+      "yoy": 243.8,
+      "vs_prev_month_same_span": 9.0,
+      "share": 48.1,
+      "src": "관세청 10일 단위 수출 잠정치",
+      "unit": "전년 같은 기간 대비 %",
+      "key": "cus10:semi"
+     }
+    ]
+   },
    "tenq": null,
    "url": "https://seoks.app/radar/#NTAP/call"
   }
