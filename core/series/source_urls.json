@@ -1,7 +1,7 @@
 {
- "at": "2026-12-12T04:52+09:00",
+ "at": "2026-12-12T07:08+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
- "n": 1077,
+ "n": 1078,
  "missing": [
   "dram:server_rdimm_contract",
   "dram:server_rdimm_contract_qoq",
@@ -662,6 +662,10 @@
    "src": "sec"
   },
   "sec:AMAT.revenue": {
+   "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
+   "src": "sec"
+  },
+  "sec:AMAT.rpo": {
    "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json",
    "src": "sec"
   },
