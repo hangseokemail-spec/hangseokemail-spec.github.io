@@ -8,6 +8,8 @@
        2년 시험: 수준이 높을수록 5~40영업일 뒤 VIX 상승(ρ +0.20~+0.31), 40영업일 뒤 S&P500·NDX 약세(ρ −0.21)
   mpi  MPI(6223, 프로브카드) 월매출 — 풀 twse:rev_6223(feed-industry가 매달 받음), semi 축 그림자 semi.mpi
        2년 시험: 3개월 전년비가 높을수록(또 빨라질수록) 1~3개월 뒤 MU·SMH 약세(ρ −0.20~−0.42) — 사이클 후반 신호
+  aijob Indeed AI 구인 공고 비중(미국, 7일 평균, 월평균) — 풀 indeed:ai_share_us, ai 축 그림자 ai.aijob (12/11 회차)
+       2년 시험: 월평균의 3개월 변화가 클수록 1~2개월 뒤 QQQ·NVDA 약세(ρ −0.32~−0.47) — 후보 가설(+)과 반대
 
 하는 일(코드만, 토큰 0 — feed-industry가 run()을 부름):
   1) gex: DIX.csv 전체를 받아 풀에 넣음(같은 날짜·같은 값은 건너뜀)
@@ -37,6 +39,9 @@ MPI = 'twse:rev_6223'
 DIX_URL = 'https://squeezemetrics.com/monitor/static/DIX.csv'
 FINMIND = 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id={code}&start_date={start}'
 TEST = 'core/factors/scout/20261209-결과.md'
+AIJOB = 'indeed:ai_share_us'
+AIJOB_URL = 'https://raw.githubusercontent.com/hiring-lab/ai-tracker/main/AI_posting.csv'
+TEST2 = 'core/factors/scout/20261211-결과.md'
 GAP_DAYS = 14
 
 
@@ -134,6 +139,66 @@ def backfill_mpi(start='2022-01-01'):
     return n, missing
 
 
+def _aijob_known(day):   # 저장소가 한 달에 한 번 갱신 — m월 값은 m+2월 10일에 알 수 있다고 봄(사전등록 20261211)
+    m = _d(day).replace(day=1)
+    for _ in range(2):
+        m = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+    return f'{m.replace(day=10)}T09:00:00+09:00'
+
+
+def parse_aijob(text, country='US'):
+    rd = csv.DictReader(io.StringIO(text))
+    col = [c for c in (rd.fieldnames or []) if c.lower().endswith('share_postings')]
+    if not col or 'date' not in rd.fieldnames or 'jobcountry' not in rd.fieldnames:
+        raise ValueError(f'AI_posting.csv 머리줄이 바뀜: {rd.fieldnames}')
+    out = []
+    for r in rd:
+        if r.get('jobcountry') != country:
+            continue
+        try:
+            d, v = _d(r['date']).isoformat(), float(r[col[0]])
+        except (KeyError, ValueError):
+            continue
+        if math.isfinite(v):
+            out.append((d, v))
+    return out
+
+
+def fetch_aijob():
+    import feed
+    data = parse_aijob(feed.get(AIJOB_URL, raw=True).decode('utf-8-sig'))
+    if not data:
+        raise ValueError('AI_posting.csv US 줄 0')
+    n = ledger.put_series(AIJOB, [{'date': d, 'value': v, 'known_at': _aijob_known(d)} for d, v in data])
+    ledger.register(AIJOB, src='indeed-hiring-lab', unit='% (전체 공고 중)', freq='일(7일 평균, 월 1회 갱신)', axis=['ai'], stage='관찰',
+                    history='2019-01~(hiring-lab/ai-tracker, CC BY 4.0)', note='미국 AI 구인 공고 비중 — 빠른 편입 2026-12-11 그림자 ai.aijob (' + TEST2 + ')')
+    return n
+
+
+def aijob_metrics(a, upto=None):
+    mon = {}
+    for r in a:
+        if upto is None or _d(r['date']) <= upto:
+            mon.setdefault(r['date'][:7], []).append(r['value'])
+    out = {'asof': None, 'level': None, 'chg3': None, 'chg3_raw': None}
+    if not mon:
+        return out
+    keys = sorted(mon)
+    last = keys[-1]
+    if len(mon[last]) < 20 and len(keys) > 1:   # 덜 찬 달은 건너뜀
+        last = keys[-2]
+    y, mo = int(last[:4]), int(last[5:7]) - 3
+    if mo <= 0:
+        y, mo = y - 1, mo + 12
+    prev = f'{y:04d}-{mo:02d}'
+    lv = sum(mon[last]) / len(mon[last])
+    out.update(asof=last, level=round(lv, 2))
+    if prev in mon:
+        c = lv - sum(mon[prev]) / len(mon[prev])
+        out.update(chg3=round(c, 2), chg3_raw=c)
+    return out
+
+
 def register_mpi():   # feed-industry taiwan()이 매일 짧은 설명으로 덮으므로 run()마다 다시 적음
     ledger.register(MPI, src='twse', unit='천 대만달러', freq='월', axis=['semi'], stage='관찰',
                     history='2022-01~(FinMind 백필) + 매달 TPEx 원값', note='MPI 월매출(프로브카드) — 빠른 편입 2026-12-09 그림자 semi.mpi (' + TEST + ')')
@@ -192,6 +257,15 @@ def _stale(asof, limit_days):
 
 def indicator(which):
     """cards.py가 축마다 부름. status '그림자' — 깨짐·근처 셈에 안 들어감."""
+    if which == 'aijob':
+        m = aijob_metrics(rows(AIJOB))
+        st = '자료 없음(그림자)' if m['level'] is None else ('자료 끊김(그림자)' if _stale(m['asof'], 75) else '그림자')
+        return {'id': 'aijob', 'name': '미국 AI 구인 공고 비중(Indeed) 3개월 변화 — 그림자', 'shadow': True,
+                'value': m['chg3'], 'unit': '%p', 'asof': m['asof'], 'level': m['level'],
+                'dir': None if m['chg3'] is None else ('빨라짐' if m['chg3'] > 0 else '느려짐'),
+                'break': '(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 비중이 3개월 새 빠르게 오르면 1~2개월 뒤 QQQ·NVDA 약세 경향(채용 열기 = 사이클 후반, 전체 공고가 줄 때 분모 효과도)',
+                'status': st,
+                'note': f'빠른 트랙 편입 2026-12-11(2년·월 22~24점 시험 — {TEST2}). 후보가 말한 방향(+ 선행)과 반대로 맞음 — 표본이 작아 3개월 실시간 그림자로 다시 봄'}
     if which == 'gex':
         m = gex_metrics(rows(GEX))
         st = '자료 없음(그림자)' if m['now'] is None else ('자료 끊김(그림자)' if _stale(m['asof'], 11) else '그림자')
@@ -221,6 +295,12 @@ def triggers(which, prev, cur):
                 out.append(('hot', '+', '1년 중 상위 10%에 들어섰다 — 2년 시험에서 수준이 높을수록 40영업일 뒤 지수 약세·VIX 상승 쪽(순위상관, 이 문턱 자체는 따로 시험 안 함)'))
             if b <= 10 < a:
                 out.append(('cold', '-', '1년 중 하위 10%로 내려갔다 — 딜러 헤지가 변동을 키우는 구간(2년 시험은 수준 순위상관, 이 문턱 자체는 따로 시험 안 함)'))
+    elif which == 'aijob':
+        a, b = prev.get('sign'), cur.get('chg3_raw')
+        if a and b is not None and b != 0 and (1 if b > 0 else -1) != a:
+            out.append(('turn', '-' if b > 0 else '+',
+                        '3개월 새 다시 오르기 시작했다 — 2년 시험에서 빨리 오를수록 1~2개월 뒤 QQQ·NVDA 약세 쪽(부호 전환 자체는 따로 시험 안 함)' if b > 0
+                        else '3개월 새 내려가기 시작했다 — 2년 시험에서 이 변화가 작을수록 1~2개월 뒤 QQQ·NVDA 상대 강세 쪽(부호 전환 자체는 따로 시험 안 함)'))
     else:
         a = prev.get('sign')   # 마지막 0 아닌 부호(0을 거치는 전환도 잡음)
         b = cur.get('yoy3_chg_raw')
@@ -232,6 +312,16 @@ def triggers(which, prev, cur):
 
 
 def make_card(which, day, kind, d, line, cur):
+    if which == 'aijob':
+        return {'event_id': f'calc:ai-hiring:aijob:{day}:{kind}', 'type': 'event', 'cls': '매크로',
+                'claim': f'미국 AI 구인 공고 비중이 {line}(그림자 지표, 단독 매매 신호 아님)',
+                'title': 'Indeed AI 구인 공고 비중(풀 계열)', 'grade': 'A', 'src_key': 'series:indeed-hiring-lab',
+                'src': [{'name': 'Indeed Hiring Lab ai-tracker(풀 계열 indeed:ai_share_us)', 'grade': 'A', 'src_key': 'series:indeed-hiring-lab'}],
+                'known_at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'axis': ['ai'], 'thr': ['ai-hiring'],
+                'syms': ['QQQ', 'NVDA'], 'inds': ['market'], 'nums': [{'what': '월평균 비중', 'v': cur.get('level'), 'u': '%', 'date': cur.get('asof')},
+                                                                     {'what': '3개월 변화', 'v': cur.get('chg3'), 'u': '%p', 'date': cur.get('asof')}],
+                'hits': [{'to': 'ai.aijob', 'dir': d}], 'valid_until': (_d(day + '-01') + dt.timedelta(days=100)).isoformat(),
+                'by': 'code:scout_fast'}
     if which == 'gex':
         return {'event_id': f'calc:gamma:gex:{day}:{kind}', 'type': 'event', 'cls': '매크로',
                 'claim': f'시장 감마 노출(GEX)이 {line}(그림자 지표, 단독 매매 신호 아님)',
@@ -251,8 +341,8 @@ def make_card(which, day, kind, d, line, cur):
             'by': 'code:scout_fast'}
 
 
-def _with_sign(cur, prev_sign=None):
-    v = cur.get('yoy3_chg_raw')
+def _with_sign(cur, prev_sign=None, key='yoy3_chg_raw'):
+    v = cur.get(key)
     cur['sign'] = (1 if v > 0 else -1) if v else prev_sign
     return cur
 
@@ -262,14 +352,14 @@ def alerts(dry=False):
     st = _load_state()
     made, nxt = [], {}
     today = dt.datetime.now(KST).date()
-    for which, sid, fn, lim in (('gex', GEX, gex_metrics, 11), ('mpi', MPI, mpi_metrics, 75)):
+    for which, sid, fn, lim in (('gex', GEX, gex_metrics, 11), ('mpi', MPI, mpi_metrics, 75), ('aijob', AIJOB, aijob_metrics, 75)):
         s = rows(sid)
         if len(s) < 2:
             continue
         last = (st.get(which) or {})
         cur = fn(s)
-        if which == 'mpi':
-            cur = _with_sign(cur, (last.get('m') or {}).get('sign'))
+        if which in ('mpi', 'aijob'):
+            cur = _with_sign(cur, (last.get('m') or {}).get('sign'), 'yoy3_chg_raw' if which == 'mpi' else 'chg3_raw')
         if last.get('asof') == cur['asof']:
             continue
         nxt[which] = {'asof': cur['asof'], 'm': cur}
@@ -318,6 +408,10 @@ def run():
         except Exception as e:  # noqa: BLE001
             errs.append(f'scout mpi backfill: {e}'[:120])
     try:
+        fetch_aijob()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'scout aijob: {e}'[:120])
+    try:
         register_mpi()
         alerts()
     except Exception as e:  # noqa: BLE001
@@ -346,6 +440,17 @@ def selftest():
     ledger.put_series(GEX, g)
     ledger.put_series(MPI, mp)
     assert indicator('gex')['status'] in ('그림자', '자료 끊김(그림자)') and indicator('mpi')['value'] is not None
+    assert parse_aijob('date,jobcountry,AI_share_postings\n2026-10-31,US,7.76\n2026-10-31,NL,3.6\n') == [('2026-10-31', 7.76)]
+    assert _aijob_known('2026-10-31') == '2026-12-10T09:00:00+09:00' and _aijob_known('2026-11-05') == '2027-01-10T09:00:00+09:00'
+    aj = [{'date': (dt.date(2026, 1, 1) + dt.timedelta(days=i)).isoformat(), 'value': 5 + i / 100} for i in range(304)]
+    am = aijob_metrics(aj)
+    assert am['asof'] == '2026-10' and am['chg3'] > 0, am
+    assert [k for k, d, _ in triggers('aijob', {'sign': -1}, {'chg3_raw': 0.3})] == ['turn']
+    assert triggers('aijob', {'sign': -1}, {'chg3_raw': 0.3})[0][1] == '-'
+    c = make_card('aijob', '2026-10', 'turn', '-', 'x', am)
+    assert c['hits'][0]['to'] == 'ai.aijob' and c['valid_until'] == '2027-01-09'
+    ledger.put_series(AIJOB, aj)
+    assert indicator('aijob')['value'] is not None
     assert alerts(dry=True) == [] or True
     print('selftest ok', m, mm)
 
@@ -357,4 +462,4 @@ if __name__ == '__main__':
     elif cmd == 'run':
         print(json.dumps(run(), ensure_ascii=False))
     else:
-        print(json.dumps([indicator('gex'), indicator('mpi')], ensure_ascii=False, indent=1))
+        print(json.dumps([indicator('gex'), indicator('mpi'), indicator('aijob')], ensure_ascii=False, indent=1))

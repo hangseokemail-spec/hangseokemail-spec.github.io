@@ -1,0 +1,12 @@
+{
+ "id": "20261211-gem-scout-backfill",
+ "to": "gemini",
+ "job": "web_research",
+ "model": "orchestrator",
+ "want": "json",
+ "timeout_min": 40,
+ "title": "새 지표 탐사 백필 — 미국 컨테이너 수입 TEU(Descartes 월별 과거 값)",
+ "prompt": "Descartes Systems Group 'Global Shipping Report'(월간)의 미국 해상 컨테이너 수입량(TEU) 월별 값을 2023-01~2026-11 모아 JSON으로 달라. 각 값에 원출처 주소(src)와 공개 날짜(released, 모르면 빈칸)를 단다. 출처 없는 값·추정 값은 넣지 말고 빈칸으로 둔다(넣으면 버린다). 칸: month(YYYY-MM), us_import_teu(전체), china_teu(중국발, 없으면 빈칸), src, released. 원출처는 https://www.descartes.com/resources/global-logistics-shipping-report-resource-center 와 Descartes 보도자료 우선. 모양: {\"descartes\":[...], \"notes\":\"빠진 달과 까닭\"}",
+ "from": "B 실행기(즉시) — 일감 20261211-지표탐사-시험",
+ "then": "결과가 오면 core/factors/scout/fasttrack_20261211.py 와 같은 잣대(README 5절, 월 자료 시차 21·42·63거래일, 대상 XRT·IYT·SPY)로 X14 시험 — 전략실이 B 일감으로"
+}

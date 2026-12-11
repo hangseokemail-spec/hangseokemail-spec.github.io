@@ -72,6 +72,11 @@
 | X7 | NCC 랜섬웨어 월 공격 건수(원값) | + | NCC Threat Pulse | X4와 같은 논리 | 대기 — 같은 백필 뒤(X4 탈락이라 우선순위 낮음) |
 | X8 | Vast.ai GPU 임대 단가 | − | vast.ai | AI 컴퓨팅 수급 | 제외 2026-12-09 — 과거 무료 원천 없음(stats 404). 12/10부터 서버 feed-industry가 하루 한 줄(vast:dph_*·vast:n_*) 쌓음 → 1년 뒤 후보 |
 | X9 | 로빈후드 예측시장 계약 수 | + | 로빈후드 월별 지표 | 이벤트 거래 참여 | 대기 — 표본 부족(2025-09~), 2027-03 다시 |
+| X10 | Indeed 미국 AI 구인 공고 비중 3개월 변화(그림자 `ai.aijob`) | − (QQQ·NVDA 1~2개월) | hiring-lab/ai-tracker AI_posting.csv(풀 `indeed:ai_share_us`) | 채용 비중이 빠르게 오르는 때는 기대가 이미 실린 열기 구간, 전체 공고 감소 때 분모 효과(사후 이유 — 월 24점) | 빠른 편입 2026-12-11 — 그림자 (12/11 회차 `scout/20261211-결과.md`) |
+| X11 | CISA KEV 신규 등재 수(4주 합·13주 대비) | ± | cisagov/kev-data | 실제 악용 취약점↑ → 보안 지출 당김 | 표시 전용 2026-12-11 — ② 탈락(앞뒤 절반 부호 갈림), 2027-03 다시 |
+| X12 | Ramp AI 지수(FRED RAMPAIALL) · SEC 8-K 1.05 건수 · EPSS 고위험 CVE 수 · OpenRouter 토큰 | — | FRED·SEC·FIRST·OpenRouter | 각 후보 편지 | 대기 — B 환경 403, API 실행기 일감 `20261211-2010-지표탐사-서버원천` |
+| X13 | Cloudflare Radar AI 봇 트래픽 | — | Cloudflare Radar API | AI 에이전트 트래픽 → 엣지·추론 매출 | 제외 2026-12-11 — 계정 토큰 필요(석스님 몫), 생기면 다시 |
+| X14 | 미국 컨테이너 수입 TEU(Descartes) | + | Descartes 월보 | 수입 물동량 → 유통 재고·운송 | 대기 — 제미나이 백필 `20261211-gem-scout-backfill` 뒤 시험 |
 (Polymarket 거시/금리 확률은 위 E1·E2·S7과 같음 — 따로 두지 않음)
 
 - **아무도 안 읽는 계열 15개(12/9 B 일감 1935 — 쓰게 할지/끌지 전략실 판정)**: fred:BAMLC0A0CM(IG 스프레드) · CPIAUCSL · DTWEXBGS(달러 지수 — 풍향계 liq2.py는 FRED 직접) · GACDFSA066MSFRBPHI(필라델피아 연준) · ICSA(실업수당) · RSAFS(소매판매) · UNRATE · VXVCLS(VIX 3개월 — 12/3 팩터 시험 sim만) · ecos:m2 · macro_more:us_mmf · macro_more:aaii(풍향계는 시트판 us_sentiment.json을 읽음) · edgar_form4 · eps_revision · kr_credit_deposit · series:vast.ai(12/10 첫 줄, X8). 결과 core/b/results/20261210/쓰는곳-장부.md

@@ -111,6 +111,11 @@ def card_ai():
         ind.append(scout_fast.indicator('gex'))
     except Exception as e:  # noqa: BLE001
         ind.append({'id': 'gex', 'name': '시장 감마 노출(GEX) — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    try:  # 12/11 빠른 트랙 편입: 미국 AI 구인 공고 비중 그림자 줄(core/thesis/scout_fast.py)
+        import scout_fast
+        ind.append(scout_fast.indicator('aijob'))
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'aijob', 'name': '미국 AI 구인 공고 비중(Indeed) — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     return {'axis': 'ai', 'thesis': AXES['ai']['thesis'], 'indicators': ind}
 
 
