@@ -3,7 +3,7 @@
  "us_date": "2026-12-10",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-11 08:04 KST",
+ "made": "2026-12-11 09:17 KST",
  "items": [
   {
    "id": "tg",
@@ -185,17 +185,6 @@
    "used_by": "wind"
   },
   {
-   "id": "content:wind:kospi",
-   "app": "증시 풍향계 · 코스피",
-   "need_by": "06:30",
-   "status": "ok",
-   "detail": "발행 5,351.09 · 기대 2026-12-10",
-   "at": null,
-   "retry": null,
-   "sev": "high",
-   "used_by": "wind"
-  },
-  {
    "id": "content:wind:fg",
    "app": "증시 풍향계 · CNN 공포·탐욕",
    "need_by": "06:30",
@@ -229,6 +218,17 @@
    "retry": null,
    "sev": "low",
    "used_by": "brief"
+  },
+  {
+   "id": "brief_pub",
+   "app": "석스 브리프 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-11 제4호",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -246,11 +246,16 @@
    "at": "08:04",
    "mode": "audit",
    "summary": "bad 1 · late 3 · missing 1 · ok 15"
+  },
+  {
+   "at": "09:17",
+   "mode": "audit",
+   "summary": "bad 1 · late 3 · missing 1 · ok 15"
   }
  ],
  "retried": [
   "stock-data"
  ],
  "summary": "bad 1 · late 3 · missing 1 · ok 15",
- "letter": "core/signal/hq/inbox/20261211-0804-아침점검.md"
+ "letter": "core/signal/hq/inbox/20261211-0917-아침점검.md"
 }
