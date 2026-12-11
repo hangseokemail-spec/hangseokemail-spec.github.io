@@ -46,8 +46,8 @@ KEY_RE = re.compile(r'sk-ant-[A-Za-z0-9_\-]+')
 
 DAY_CAP = 30          # 하루 30문(넘으면 B로)
 MEMBER_S = 60         # 위원 한 명 상한(초)
-MEMBER_TOK = 2600     # 위원 max_tokens — 12/12 첫 실측에서 1500은 한국어 JSON이 끊김(둘 다 ~16초 실패)으로 봄
-MERGE_TOK = 2000
+MEMBER_TOK = 3500     # 위원 max_tokens — 12/12 첫 실측 1500은 끊김, 2600도 넉넉히 3500으로
+MERGE_TOK = 4000      # 12/12 07:41 실측에서 합치기가 2000에서 끊김(1323자) → 4000
 MERGE_S = 30          # 합치기 상한(초)
 STALE_S = 300         # '생각 중'인데 일꾼이 없고 5분 넘으면 B로 넘김(서비스가 다시 켜진 경우)
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')

@@ -916,13 +916,15 @@ def main():
     GATE_DIR = a.ledger
     # 코드가 바뀌면 스스로 끝내 systemd(Restart=always)가 새 코드로 다시 켜게 — 12/10(전에는 6시간 기다림)
     me = os.path.abspath(__file__)
+    # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
+    mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py')]
     try:
-        m0 = os.path.getmtime(me)
+        m0 = [os.path.getmtime(f) if os.path.exists(f) else 0 for f in mine]
         def watch():
             while True:
                 time.sleep(60)
                 try:
-                    if os.path.getmtime(me) != m0:
+                    if [os.path.getmtime(f) if os.path.exists(f) else 0 for f in mine] != m0:
                         print('코드 바뀜 — 다시 켬', flush=True); os._exit(0)
                 except OSError:
                     pass
