@@ -86,8 +86,13 @@ def sec_sym(t):
     return t.replace('.', '-').upper()   # BRK.B → BRK-B
 
 
+# 12/11 외부 검수: 엔비디아 12/7 8-K(5.02 — 사임 때 실효된 보상·연봉 인하)를 브리프가 2차 보도로 옮기다 섞었다.
+# 실적(2.02) 말고도 지면에 자주 오르는 8-K 항목을 받는다 — 1.01 중요 계약, 2.03 빚·보증, 2.05 구조조정, 5.02 임원·보상.
+ITEMS_8K = ('2.02', '1.01', '2.03', '2.05', '5.02')
+
+
 def wanted(form, items):
-    return (form == '8-K' and '2.02' in (items or '')) or form in FORMS
+    return (form == '8-K' and any(i in (items or '') for i in ITEMS_8K)) or form in FORMS
 
 
 def pull_one(tk, cik, out, since, have, cap):
@@ -110,7 +115,7 @@ def pull_one(tk, cik, out, since, have, cap):
         os.makedirs(folder, exist_ok=True)
         files = []
         names = [prim]
-        if form == '8-K':
+        if form == '8-K' and '2.02' in (items or ''):   # 보도자료(EX-99)는 실적 8-K만
             try:
                 idx = get(f'{base}/index.json')
                 names += [x['name'] for x in idx.get('directory', {}).get('item', [])
@@ -141,7 +146,7 @@ def latest_md(index, n=60):
     for tk, lst in index.items():
         for x in lst:
             rows.append((x.get('got', ''), x['filed'], tk, x))
-    rows.sort(reverse=True)
+    rows.sort(key=lambda r: r[:3], reverse=True)   # 12/10 20:03 막힘: 같은 got·filed·tk면 dict끼리 비교해 TypeError
     out = ['# 실적 자료 창고 — 새로 들어온 공시(서버 filings-pull)', '',
            '원문 텍스트는 이 폴더 `<티커>/<접수일>-<양식>-<접수번호>/`. 8-K 2.02 = 실적 발표(EX-99 = 보도자료). 숫자는 원문에서 코드로.', '',
            '| 받은 때 | 접수일 | 티커 | 양식 | 파일 |', '|---|---|---|---|---|']
@@ -188,12 +193,14 @@ def run(out, since, only=None, cap_total=300, cap_one=6):
 
 
 def selftest():
-    assert wanted('8-K', '2.02,9.01') and not wanted('8-K', '5.02') and wanted('10-Q', '')
+    assert wanted('8-K', '2.02,9.01') and wanted('8-K', '5.02') and not wanted('8-K', '8.01,9.01') and wanted('10-Q', '')
     assert sec_sym('BRK.B') == 'BRK-B'
     t = to_text(b'<p>Revenue <b>$35.4</b> billion</p><table><tr><td>A</td><td>1</td></tr></table>')
     assert 'Revenue $35.4 billion' in t and 'A | 1 |' in t, t
     md = latest_md({'AVGO': [{'got': '2026-12-10T11:00+09:00', 'filed': '2026-12-09', 'form': '8-K', 'items': '2.02,9.01',
-                               'accn': 'x', 'files': [{'file': 'AVGO/a/ex99.txt'}]}]})
+                               'accn': 'x', 'files': [{'file': 'AVGO/a/ex99.txt'}]},
+                              {'got': '2026-12-10T11:00+09:00', 'filed': '2026-12-09', 'form': '10-Q', 'items': '',
+                               'accn': 'y', 'files': [{'file': 'AVGO/b/q.txt'}]}]})   # 같은 got·filed·tk 두 줄(12/10 막힘 재현)
     assert 'AVGO' in md and '2.02' in md
     assert len(tickers()) >= 50, len(tickers())
     print('filings_pull selftest 통과 —', len(tickers()), '곳')
