@@ -3084,7 +3084,9 @@
      "repo": "guru13f"
     },
     {
-     "repo": "nova"
+     "repo": "nova",
+     "bypass_cap": true,
+     "why": "Nova 제5호(12/11 22:00 공개)가 하루 한도에 막혀 seoks.app에 안 나갔을 수 있어 — 발행 푸시는 한도 없이 즉시(12/11 18:40 nova 재요청)"
     },
     {
      "repo": "bioinfo-manual"
