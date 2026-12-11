@@ -224,5 +224,13 @@
       "trig_01WWHQKbVx1KokjMuurieVNs(12/9 판 — 컴퓨터 묶임 비어 파일 0장)",
       "trig_01EdRQQmHSStUkWG3dmWocjC(12/8 판, 12/9 끔)"
     ]
+  },
+  "source_audit": {
+    "trigger": "trig_01LcdmcVHzfJPheHL6kGfiyN",
+    "name": "자료 창구 주간 점검",
+    "when": "토 21:37 · 수 21:37(빈도 올림 상태일 때만 — source_audit.py gate)",
+    "model": "claude-sonnet-5-5",
+    "made": "2026-12-11 21:40 전략실(석스님 21:37 요청)",
+    "doc": "core/data/WEEKLY_CHECK.md"
   }
 }

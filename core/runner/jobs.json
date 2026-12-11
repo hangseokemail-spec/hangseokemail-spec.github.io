@@ -12208,6 +12208,43 @@
    "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간)"
   },
   {
+   "name": "wealth-port-evidence",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "where": "server",
+   "where_why": "비공개 장부 판단 파일(추천 포트)의 빈 근거 칸을 공동 풀 숫자로 채움 — 공개 저장소엔 안 씀",
+   "mem_mb": 60,
+   "mem_src": "추정(가격 JSON 25개)",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/judgments/all"
+     ],
+     "message": "추천 포트 근거 9칸 채움(서버 wealth-port-evidence) {kst_date} {kst_hm}"
+    }
+   ],
+   "cron": [
+    "30 7 * * 2-6",
+    "50 8 * * 2-6",
+    "30 22 * * 1-5",
+    "35 10 * * 6"
+   ],
+   "cmd": [
+    "python3 core/wealth/port_evidence.py fill --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "note": "석스님 12/11 21:39 '브리프 포트 추천 근거 채워' — 판단·포트 바꾸기(wealth-ports-watch·B 판단·ports_reset)가 근거 칸을 비워 두면 브리프 Port 탭이 '채우는 중'만 뜸. 최신 모아보기 판단의 빈 칸만 채운다(판단 담당이 쓴 칸은 그대로). 원본 JUDGE.md 14절."
+  },
+  {
    "lane": "quick",
    "priority": 5,
    "repo": "hangseokemail-spec.github.io",

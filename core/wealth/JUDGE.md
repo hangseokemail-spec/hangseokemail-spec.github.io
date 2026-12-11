@@ -121,6 +121,7 @@
 - ETF는 화면에서 '속 ›'을 누르면 구성 종목·비중이 보인다 — 서버 `wealth-etf-look`이 추천에 든 미국 ETF도 받으므로 판단 글에 ETF 설명을 길게 쓰지 않아도 된다.
 - 추천 포트는 브리프 **Port 탭**(`brief/port.js`)에도 그대로 실린다 — 같은 장부 API를 잠금 쿠키로 읽을 뿐 공개 판에는 안 들어감. 모아보기(`all`) 판단의 `picks[]`(없으면 `alternatives`·`model_ports`)를 그린다.
 - **근거 숫자가 3칸 넘게 비면 '추천' 대신 '관찰'**로 내린다(화면도 같은 잣대로 표시).
+- **빈 근거 칸은 코드가 채운다(석스님 12/11 21:39 "브리프 포트 추천 근거 채워")**: `core/wealth/port_evidence.py`가 최신 모아보기 판단의 `picks[].evidence` 빈 칸만 공동 풀(yf_est 다음 해 EPS·30일 추정 변화·선행 PER, us_profile 매출 증가, stock 가격 — 추세·3개월 상대 수익·지금 낙폭, 판단 안 backtest·benchmarks·break)로 채운다(`by: code:port_evidence`). 서버 `wealth-port-evidence`(화~토 07:30·08:50, 월~금 22:30, 토 10:35)가 판단·포트 바꾸기 뒤마다 돈다. 판단 담당이 쓴 칸은 건드리지 않으니, 숫자 너머 해석(시대 흐름·반론)은 판단 담당이 덮어쓰면 된다.
 - 숫자 출처: 실적 레이더·`core/data/yf_est`(목표주가 `price_targets` 칸 있음)·SEC 분기 실적·Picker 자료 — 칸마다 `asof`.
 - 보유·후보 종목 사실칸 원본은 비공개 장부 `wealth/facts/<티커>.json`(공개 명부에 넣지 않음).
 - 트리거(9절) 항목에 `side`(buy|sell)·`account`·`from_pct`·`to_pct`를 꼭 쓴다. 서버 trigger_watch가 `measure`{now, level(가격 문턱 — 이동평균·고점 조건도 가격으로), dist_pct, vol, vol_x}를 채우고 '가까워짐'(문턱 3% 안 또는 하루 σ 1배 안) 알림을 종목 없이 보낸다.
