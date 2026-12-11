@@ -1,10 +1,6 @@
 {
  "ok": false,
  "errors": [
-  "예측 P-brief-2026-12-12-11: 자신감 0.55가 기저율 0.61과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
-  "예측 P-brief-2026-12-12-12: 자신감 0.57가 기저율 0.54과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
-  "예측 P-brief-2026-12-12-1: 자신감 0.62가 기저율 0.55과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
-  "예측 P-brief-2026-12-12-2: 자신감 0.6가 기저율 0.56과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
   "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
   "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-10 · 10일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
   "[B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-10 · 10일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
@@ -35,20 +31,13 @@
   "글 기준(개념어): 'hit' @ front.hot[0].meaning → 'thread·hits' — 데이터 칸 이름"
  ],
  "warns": [
-  "독자 글에 '기자' — 만든 과정 이야기면 빼기",
-  "[B] front.preds[0]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] front.preds[0]: 확신과 평소 확률(clim 0.61)이 10%p 안쪽 — 새 정보가 없는 줄",
-  "[B] front.preds[1]: 확신과 평소 확률(clim 0.54)이 10%p 안쪽 — 새 정보가 없는 줄",
-  "[B] front.preds[2]: 확신과 평소 확률(clim 0.55)이 10%p 안쪽 — 새 정보가 없는 줄",
-  "[B] brief.preds[0]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] brief.preds[0]: 확신과 평소 확률(clim 0.56)이 10%p 안쪽 — 새 정보가 없는 줄",
   "글 기준(긴 문장): '44곳' @ front.hot[3].fact[0] → 70자 넘는 문장 44개 — 가장 긴 곳 front.hot[3].fact[0](137자)"
  ],
  "stats": {
   "hot": 8,
   "off_axis": 3,
   "street": 0,
-  "preds": 4,
+  "preds": 0,
   "tokens": 157,
   "checks_b": true,
   "numfill_b": true
@@ -65,7 +54,7 @@
   "predict": "ok",
   "contra": "ok",
   "ifthen": "ok",
-  "preds_n": 4,
+  "preds_n": 0,
   "card_repeat": 0,
   "lead_dup": 0,
   "off_sectors": [
@@ -86,7 +75,7 @@
   "write_lint": 4
  },
  "src": "core/brief/hold/2026-12-12",
- "at": "2026-12-12T08:06+09:00",
+ "at": "2026-12-12T08:13+09:00",
  "edition": "2026-12-12",
  "mode": "pre",
  "rehearsal": false
