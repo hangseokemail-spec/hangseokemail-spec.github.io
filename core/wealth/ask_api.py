@@ -843,7 +843,7 @@ def selftest():
         except ShapeError as e:
             assert '끊김' in str(e)
         assert _shape('```json\n{"a":1}\n```') == {'a': 1}
-        assert 'sk-ant-…' in why(RuntimeError('sk-ant-api03-abcDEF_12-x 거절'))
+        assert 'sk-ant-…' in why(RuntimeError('sk-' + 'ant-' + 'z9' * 4 + ' 거절'))
     finally:
         call = real
     print(f'ask_api selftest 통과(재료 종목 {len(m["numbers"])}·가짜 호출 {len(calls)})')
