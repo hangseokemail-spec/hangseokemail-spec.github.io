@@ -111,6 +111,8 @@
 - `signals`: `{earn, flow, heat, risk}` 각 `{level: g|y|r, text}` — 판단 탭 신호등 넷(실적·흐름·과열(심리)·위험(베타·MDD)).
 - `stocks[]`에: `call`(늘림|유지|줄임|뺌 한 낱말) · `line`(한 줄 이유) · `facts`{칸: 값(자료 날짜)} · `scores`(6칸: 실적·추정·밸류·추세·자금흐름·맞음, 0~2) · `next_check`(YYYY-MM-DD 무엇) · `break_distance`(깨지는 조건까지 %). 위원별은 `hold_vote.council[]`(5절) 그대로.
 - 추천: `thesis`(왜 지금 이것인가 한 문장) · `picks[]` = `{title, ticker?, thesis, evidence: {flow, growth, est, val, trend, money, fit, counter, break} 각 {level: g|y|r, text, asof}, weights, backtest, when}`. 화면 펼침 순서는 위 칸 순서로 고정(MDD는 `fit` 안 보조로만).
+- 화면 이름(12/11 17:42 석스님): `fit` 칸은 **'보유 포트와 궁합'**('내 포트와 맞나'에서 바꿈 — 자산관리사 추천 탭·브리프 Port 탭 같은 이름). 칸 글에도 '내 포트와 맞나'를 쓰지 않는다.
+- 추천 포트는 브리프 **Port 탭**(`brief/port.js`)에도 그대로 실린다 — 같은 장부 API를 잠금 쿠키로 읽을 뿐 공개 판에는 안 들어감. 모아보기(`all`) 판단의 `picks[]`(없으면 `alternatives`·`model_ports`)를 그린다.
 - **근거 숫자가 3칸 넘게 비면 '추천' 대신 '관찰'**로 내린다(화면도 같은 잣대로 표시).
 - 숫자 출처: 실적 레이더·`core/data/yf_est`(목표주가 `price_targets` 칸 있음)·SEC 분기 실적·Picker 자료 — 칸마다 `asof`.
 - 보유·후보 종목 사실칸 원본은 비공개 장부 `wealth/facts/<티커>.json`(공개 명부에 넣지 않음).

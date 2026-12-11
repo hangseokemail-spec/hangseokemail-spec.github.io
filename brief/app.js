@@ -6,7 +6,7 @@ const ED_DIR = '../core/brief/editions/';
 const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
-const VIEWS = ['front', 'brief', 'desk', 'lens', 'flow', 'chart'];  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
+const VIEWS = ['front', 'brief', 'desk', 'lens', 'flow', 'chart', 'port'];  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
 const boards = () => need('desk.js?v=18').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
@@ -223,6 +223,10 @@ async function showLens() {
   await need('lens.js?v=10');
   if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens')); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
+async function showPort() {
+  await need('port.js?v=1');
+  if (window.BRIEF_PORT) window.BRIEF_PORT.show($('#v-port')); else $('#v-port').innerHTML = failBox('Port 화면을 불러오지 못했습니다.');
+}
 async function showDesk(date, sub) {
   const el = $('#v-desk-in'), etf = $('#v-etf');
   let e = null; try { e = await loadEd(date); } catch (err) {}
@@ -241,7 +245,7 @@ async function showDesk(date, sub) {
   if (isEtf) { await need('models.js?v=3'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }
 
-/* ---------- 탭과 주소: #front(기본) #brief #flow #desk[/sector|etf] #chart[/티커], 지난 판 #front/2026-12-08 (옛 #wind·#models도 받음) ---------- */
+/* ---------- 탭과 주소: #front(기본) #brief #flow #desk[/sector|etf] #chart[/티커] #port, 지난 판 #front/2026-12-08 (옛 #wind·#models도 받음) ---------- */
 function route() {
   pop.classList.remove('on');
   const [v0, a] = location.hash.replace(/^#/, '').split('/');
@@ -256,6 +260,7 @@ function route() {
   if (view === 'lens') showLens();
   if (view === 'flow') showFlow();
   if (view === 'chart') showChart(a ? decodeURIComponent(a) : '');
+  if (view === 'port') showPort();
   if (view === 'desk') showDesk(date, v0 === 'etf' ? 'etf' : (date ? undefined : a));
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });

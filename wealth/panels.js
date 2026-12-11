@@ -221,7 +221,7 @@ export function bindJudgeTab(box, sc) {
 }
 
 /* ------------------------------------------------------------------ 추천 탭 — 근거 순서 고정 */
-const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '내 포트와 맞나'], ['counter', '반론'], ['break', '깨지는 조건']];
+const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '보유 포트와 궁합'], ['counter', '반론'], ['break', '깨지는 조건']];
 const ORDER = ['flow', 'growth', 'est', 'val', 'trend', 'money', 'fit', 'counter', 'break'];
 const LV = (v) => (v?.level === 'g' || v?.level === 'ok' ? 'ok' : v?.level === 'r' || v?.level === 'warn' ? 'warn' : v?.level === 'y' || v?.level === 'mid' ? 'mid' : 'none');
 function picksOf(j) {
