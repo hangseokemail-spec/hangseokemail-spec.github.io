@@ -101,6 +101,9 @@ async function showFront(date) {
   const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [], S = F.street || [], C = F.contra, wide = innerWidth > 640;
   const axes = M.axes || {}, axList = Array.isArray(axes) ? axes.map(a => [a.axis, a.text]) : Object.entries(axes);
   const fork = M.fork, BB = await boards();
+  // 12/11 외부 검수(GPT): 표지에 '1/15까지'라고 쓰고 '다음 판에 채점'이라 적었다 — 채점은 만기(check.by)에만, 다음 판은 중간 점검
+  const fpred = fork && fork.pid ? [].concat(F.preds || [], (e.brief || {}).preds || []).find(p => p && p.id === fork.pid) : null;
+  const fby = fork && (fork.by || (fpred && fpred.check && fpred.check.by));
   // 12/11 석스님 검수(본문·숫자표 숫자 대조): Front 숫자 10칸은 오늘 판도 본문과 같은 기준일(미국 종가일)까지만 — 원자재처럼 밤사이 더 쌓인 계열이 본문 숫자와 엇갈리지 않게
   if (BB) BB.cut = e && e.asof ? String(e.asof).slice(0, 10) : '';
   const DB = F.debate, rec = BB ? BB.earnRecent() : [];
@@ -108,7 +111,7 @@ async function showFront(date) {
     <section class="bf-meaning" aria-label="오늘의 의미">
       <aside class="bf-side">
       ${axList.length ? `<div class="bf-axes">${axList.map(([k, t]) => `<div class="ax-${esc(k)}"><b>${esc(AX[k] || k)}</b><p data-g>${fillNums(t || '', N)}</p></div>`).join('')}</div>` : ''}
-      ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fork.by ? `<span class="by">${sdate(fork.by)}에 채점</span>` : fork.pid ? '<span class="by">다음 판에 채점</span>' : ''}</div>` : ''}
+      ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fby ? `<span class="by">${fby > String(D.cur || '').slice(0, 10) ? '다음 판부터 중간 점검 · ' : ''}${sdate(fby)} 종가로 채점</span>` : fork.pid ? '<span class="by">만기에 채점</span>' : ''}</div>` : ''}
       </aside>
       <p class="bf-kick">오늘의 의미</p>
       <h1 class="head">${M.line ? fillNums(M.line, N) : '<span class="miss-t">빠짐</span>'}</h1>
@@ -122,6 +125,19 @@ async function showFront(date) {
     <p class="note bf-foot">${(/T(\d{2}:\d{2})/.exec(String(e.locked_at || '')) || [])[1] ? `${(/T(\d{2}:\d{2})/.exec(String(e.locked_at)) || [])[1]} 마감 · ` : ''}시장 해석이며 투자 권유가 아니다. 숫자에 마우스를 올리면 기준일·출처, 숫자 칸을 누르면 큰 차트. <b>Front</b>는 오늘 무슨 일이 있었고 무슨 뜻인가, <a href="#brief">Brief</a>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지, <a href="#desk">Desk</a>는 숫자판.</p>`;
   gloss(el); if (BB) BB.bind(el); mvBind(el, N, e.asof);
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(() => {});
+}
+
+/* ---------- 지난 호 표시 (12/11 외부 검수 2번: 지난 호에 최신 풍향계·맥박이 섞였다) ----------
+   숫자 칸·그림은 판 기준일에서 자른다(desk.js ser). 풍향계·산업 풍향계 화면은 앱 하나를 그대로 띄우므로 지금 데이터 —
+   그래서 지난 호에서는 그 판 기준일의 풍향계 점수(wind.json)와 맥박(판 snap.turn, 12/12판부터)을 띠로 먼저 보이고 '지금 데이터'라고 적는다. */
+async function isPast(date) { if (!date) return false; const I = await loadIndex().catch(() => null); return !!(I && I.latest && date < I.latest); }
+async function pastBand(e) {
+  const d = String(e.asof || '').slice(0, 10); let w = null, now = '';
+  if (e.snap && e.snap.wind) w = e.snap.wind.w;
+  try { const W = await get('/seoks/data/wind.json'), D0 = W.dates || [], i = D0.lastIndexOf(D0.filter(x => x <= d).pop());
+    if (i >= 0 && w == null) w = (Array.isArray(W.w) ? W.w : [])[i]; now = D0[D0.length - 1] || ''; } catch (err) {}
+  const t = e.snap && e.snap.turn;
+  return `<p class="bf-past"><b>지난 호를 보는 중</b>${e.no ? `제${esc(e.no)}호 · ` : ''}미국 ${sdate(d)} 종가 기준 판이다. ${w != null ? `그날 풍향계 ${fmt(w, 1)}점. ` : ''}${t ? `맥박(꼭지 점수)은 그 판 값 ${fmt(t.top_score, 0)}점(${esc(t.top_band || '')}). ` : ''}아래 풍향계·업종 화면${t ? '' : '·맥박'}은 <u>지금 데이터</u>${now ? `(미국 ${sdate(now)} 기준)` : ''}다.</p>`;
 }
 
 /* ---------- Brief — 어떻게 꿰고 무엇을 의심하나 (12/8 구성 개편: 모델 셋 뺌) ---------- */
@@ -143,6 +159,9 @@ async function showBrief(date, sub) {
   D.cur = edDate(e); archFill(D.cur);
   const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, BB = await boards();
   if (BB) BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';   // 지난 판이면 그림도 그 판 기준일까지(desk.js ser)
+  const past = await isPast(date);
+  if (BB) BB.snapTurn = past && e.snap && e.snap.turn ? e.snap.turn : null;
+  const PB = past ? await pastBand(e) : '';
   const Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
   el.innerHTML = `${head(e)}
     <section class="bf-reg nodial">
@@ -151,14 +170,14 @@ async function showBrief(date, sub) {
     </section>
     <div class="bf-btabs" role="tablist">${BSUB.map(([k, n]) => `<button role="tab" data-bs="${k}" aria-pressed="false">${n}</button>`).join('')}</div>
     <p class="bf-bcap"></p>
-    <div data-bp="wind" hidden><div id="slot-brief" class="bf-wslot"></div></div>
-    <div data-bp="ind" hidden>${BB ? BB.secFlow() : ''}<h2 class="sec">산업 풍향계 <small>세부 산업 약 145개 중 돈이 몰린 곳·빠진 곳, 강세주·약세주, 신고가 업종</small></h2><div id="slot-ind" class="bf-wslot"></div></div>
-    <div data-bp="pulse" hidden>${BB ? BB.pulse() + BB.leaders() : ''}</div>
+    <div data-bp="wind" hidden>${PB}<div id="slot-brief" class="bf-wslot"></div></div>
+    <div data-bp="ind" hidden>${PB}${BB ? BB.secFlow() : ''}<h2 class="sec">산업 풍향계 <small>세부 산업 약 145개 중 돈이 몰린 곳·빠진 곳, 강세주·약세주, 신고가 업종</small></h2><div id="slot-ind" class="bf-wslot"></div></div>
+    <div data-bp="pulse" hidden>${past && !(e.snap && e.snap.turn) ? PB : ''}${BB ? BB.pulse() + BB.leaders() : ''}</div>
     <div data-bp="radar" hidden>
     ${sig.length || noi.length ? `<h2 class="sec">신호와 소음 <small>눈여겨볼 것과 흘려도 될 것</small></h2><div class="bf-sn">
       <div class="sg"><p class="lab">신호 <small>눈여겨볼 것</small></p>${sig.map(x => `<article class="it"><h4>${fillNums(x.what || '', N)}</h4>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}</article>`).join('')}</div>
       <div class="ns"><p class="lab">소음 <small>흘려도 될 것</small></p>${noi.map(x => `<article class="it"><h4>${fillNums(x.what || '', N)}</h4>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}</article>`).join('')}</div></div>` : ''}
-    ${BB ? BB.ifthen(B.ifthen, N) : ''}
+    ${BB ? BB.ifthen(B.ifthen, N, e.asof) : ''}
     <h2 class="sec">판단 장부 <small>지난 예측이 맞았나</small></h2>
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}
     <div id="bf-lock"></div></div>
@@ -244,7 +263,7 @@ async function showDesk(date, sub) {
   BB.bind(el); gloss(el);
   if (BB.calls && !isEtf) BB.calls(el);
   const ws = el.querySelector('.bf-pane:not([hidden]) .bf-wslot'); if (ws && !isEtf) windIn(ws, ws.dataset.wt, 'desk');
-  if (isEtf) { await need('models.js?v=4'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
+  if (isEtf) { await need('models.js?v=5'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }
 
 /* ---------- 탭과 주소: #front(기본) #brief #flow #desk[/sector|etf] #chart[/티커] #port, 지난 판 #front/2026-12-08 (옛 #wind·#models도 받음) ---------- */
@@ -256,7 +275,7 @@ function route() {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined;
-  if (!date && window.BRIEF_BOARDS) window.BRIEF_BOARDS.cut = '';   // 지난 판에서 다른 화면으로 오면 자르기 풂
+  if (!date && window.BRIEF_BOARDS) { window.BRIEF_BOARDS.cut = ''; window.BRIEF_BOARDS.snapTurn = null; }   // 지난 판에서 다른 화면으로 오면 자르기 풂
   if (view === 'front') showFront(date);
   if (view === 'brief') showBrief(date, date ? undefined : a);
   if (view === 'lens') showLens();

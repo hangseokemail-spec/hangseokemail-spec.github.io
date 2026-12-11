@@ -372,6 +372,13 @@ def ifthen_check(brief):
             bad.append('value는 숫자')
         if not _is_date(x.get('by')):
             bad.append('by는 YYYY-MM-DD')
+        # 12/11 외부 검수: 시작 사건이 있는 조건은 from 날짜 칸 — 없으면 판 기준일 다음 날부터 세서 사건 전 값으로 발동할 수 있다
+        if x.get('from') not in (None, '') and not _is_date(x.get('from')):
+            bad.append('from은 YYYY-MM-DD')
+        elif not x.get('from') and re.search(r'(실적|발표|회의|FOMC|CPI|점도표|만기)[^.]{0,12}(뒤|후|이후|지나)', x.get('if') or ''):
+            bad.append('if에 시작 사건(○○ 뒤)이 있으면 from 날짜 칸 필요')
+        if _is_date(x.get('from')) and _is_date(x.get('by')) and str(x['from']) > str(x['by']):
+            bad.append('from이 by보다 늦음')
         for k in ('if', 'then'):
             if not (x.get(k) or '').strip():
                 bad.append(f'{k} 빠짐')

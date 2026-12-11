@@ -397,7 +397,7 @@ def resolve(tok_body, asof, idx=None):
            'label': spec.get('label'), 'stale': stale(spec, d, asof)}
     if aligned:
         num['aligned'] = aligned
-        num['src'] = 'CBOE 공식 종가(시세 풀과 0.3% 넘게 달라 맞춤)'
+        num['src'] = 'CBOE 공식 종가(시세 풀과 달라 맞춤)'
     return num, None
 
 
@@ -409,7 +409,7 @@ ALIGN_TOL = 0.003
 CBOE_ALIGN = {'vix': 'vix'}   # us_cboe.json data[날짜] 칸 — CBOE 공식 종가가 먼저, 없으면 WIND_ALIGN
 
 
-def wind_value(name, d):
+def wind_value(name, d, with_src=False):
     """날짜 d의 CBOE 공식 종가 — 먼저 core/series/us_cboe.json data[d].vix(CBOE VIX_History, 12/10 B 일감 '원천 CBOE로'),
     없으면 풍향계 계열(core/series/us_vol.json hist). 둘 다 없으면 None."""
     base = os.path.join(HERE, '..', '..', '..')
@@ -418,7 +418,7 @@ def wind_value(name, d):
             with open(os.path.join(base, 'core', 'series', 'us_cboe.json'), encoding='utf-8') as fh:
                 x = ((json.load(fh).get('data') or {}).get(d) or {}).get(CBOE_ALIGN[name])
             if isinstance(x, (int, float)):
-                return float(x)
+                return (float(x), 'cboe') if with_src else float(x)
         except (OSError, ValueError):
             pass
     a, b, c, key = WIND_ALIGN[name]
@@ -426,13 +426,13 @@ def wind_value(name, d):
         with open(os.path.join(base, a, b, c), encoding='utf-8') as fh:
             hist = (json.load(fh).get('hist') or {}).get(key) or []
     except (OSError, ValueError):
-        return None
+        return (None, None) if with_src else None
     for dd, x in reversed(hist):
         if dd == d and isinstance(x, (int, float)):
-            return float(x)
+            return (float(x), 'wind') if with_src else float(x)
         if dd < d:
             break
-    return None
+    return (None, None) if with_src else None
 
 
 def wind_align(name, spec, measure, v, d, asof):
@@ -440,8 +440,11 @@ def wind_align(name, spec, measure, v, d, asof):
     if spec.get('chg') != 'diff' or v is None or not d:
         return v, None
     last, _, err = compute(spec, 'last', asof)
-    w = wind_value(name, d)
-    if err or last in (None, 0) or w is None or abs(w - last) / abs(last) <= ALIGN_TOL:
+    w, wsrc = wind_value(name, d, with_src=True)
+    # 12/11 외부 검수(GPT): Front·레이더 26.30(야후) vs Desk 26.23(CBOE) — 0.19%라 허용폭 안이어서 안 맞췄다.
+    # CBOE 공식 종가가 있으면 허용폭 없이 늘 그 값(공식 값이 정답), 풍향계 계열로 맞출 때만 0.3% 허용폭.
+    tol = 0.0 if wsrc == 'cboe' else ALIGN_TOL
+    if err or last in (None, 0) or w is None or abs(w - last) / abs(last) <= tol + 1e-12:
         return v, None
     delta = w - last
     return v + delta, f'{spec.get("label") or name} {d} 시세 풀 {last:g} → CBOE 종가 {w:g}(차 {abs(delta) / abs(last) * 100:.1f}%) — 판 안 값 하나로 맞춤'

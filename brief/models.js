@@ -187,7 +187,7 @@ function aeFlow(b) {
   const outs = b.flow.filter(f => f.sell + f.out > 0).sort((x, y) => (y.sell + y.out) - (x.sell + x.out)).slice(0, 14);
   const li = (arr, k1, k2) => arr.length ? `<ul>${arr.map(f => `<li title="${esc(f.name)}">${esc(f.t)}<small>${f[k1] ? '새로 ' + f[k1] : ''}${f[k1] && f[k2] ? ' · ' : ''}${f[k2] ? (k2 === 'buy' ? '늘림 ' : '뺌 ') + f[k2] : ''}</small></li>`).join('')}</ul>` : '<div class="none">없음</div>';
   if (!any) return `<p class="note">ETF마다 바로 앞 보유일과 비교한다. 비교할 지난 보유가 아직 없다 — 첫 비교는 다음 보유가 들어오는 저녁(평일 20:45)부터 실린다.</p>`;
-  return `<div class="ae-io"><div class="in"><h3>▲ 산 것 (새로 담음·수량 늘림)</h3>${li(ins, 'new', 'buy')}</div><div class="out"><h3>▼ 판 것 (뺌·수량 줄임)</h3>${li(outs.map(f => ({...f, x: f.sell})), 'sell', 'out').replace(/새로 /g, '줄임 ')}</div></div><p class="note">숫자는 그렇게 움직인 ETF 개수. 수량이 2% 넘게 바뀐 것만 셌다(비중은 주가 따라 변해서). 같은 종목이 양쪽에 함께 나오면 어떤 ETF는 사고 다른 ETF는 팔았다는 뜻이다.</p>`;
+  return `<div class="ae-io"><div class="in"><h3>▲ 보유량 늘어남 (새로 편입·수량 증가)</h3>${li(ins, 'new', 'buy')}</div><div class="out"><h3>▼ 보유량 줄어듦 (편출·수량 감소)</h3>${li(outs.map(f => ({...f, x: f.sell})), 'sell', 'out').replace(/새로 /g, '줄임 ')}</div></div><p class="note">숫자는 그렇게 움직인 ETF 개수. 공시된 보유 수량이 2% 넘게 바뀐 것만 셌다(비중은 주가 따라 변해서). 보유량은 실제 매매뿐 아니라 ETF 설정·환매(자금 유출입)나 주식분할로도 바뀌므로 '샀다·팔았다'로 단정하지 않는다. 같은 종목이 양쪽에 함께 나오면 어떤 ETF는 늘리고 다른 ETF는 줄였다는 뜻이다.</p>`;
 }
 // 12/4 선생님 "개별 ETF 누르면 종목의 국가별 구성비율을 원형 그래프로" — 판(board.json)은 미국 상장 종목만 가지므로
 // 미국 상장분은 회사 본사 나라로 나누고(ADR·캐나다 등), 100%에서 모자란 몫은 '미국 밖 상장·현금'으로 둔다.
@@ -246,7 +246,7 @@ function aeNewBox(b) {
        ${r.own && r.own.length ? `<div class="ae-chg">다른 ETF엔 없는 종목 ${tk(r.own)}</div>` : ''}</button>`
     : `<div class="ae-nw"><div class="h"><b>${esc(r.name)}</b><small>${esc(sdate(r.first))} 처음 · ${esc(r.status)}${r.why ? ' — ' + esc(r.why) : ''}</small></div></div>`;
   return `<h2 class="sec">새로 들어온 ETF <small>최근 30일 · ${rows.filter(r => r.status === '편입').length}개 편입</small></h2><div class="ae-nws">${rows.map(li).join('')}</div>
-    <p class="note">네이버 ETF 목록에서 처음 본 액티브 주식형 ETF. 미국 주식을 담은 것은 그날 바로 판에 넣고(첫날은 비교할 앞날이 없어 산 것·판 것은 다음 보유부터), 규칙(커버드콜·재간접·미국 비중 50% 미만)으로 뺀 것은 까닭만 적었다.</p>`;
+    <p class="note">네이버 ETF 목록에서 처음 본 액티브 주식형 ETF. 미국 주식을 담은 것은 그날 바로 판에 넣고(첫날은 비교할 앞날이 없어 보유량 증감은 다음 보유부터), 규칙(커버드콜·재간접·미국 비중 50% 미만)으로 뺀 것은 까닭만 적었다.</p>`;
 }
 function aeEtfCard(e, b) {
   const bn = b.bench[AE_ST.bench] || {}, br = bn.ret || {};
@@ -294,7 +294,7 @@ async function showEtf(day) {
       ${past}<div class="ae-date"><span>자료 기준일</span><span>보유 <b>${aeHoldDay(b)}</b> 장 마감</span>${aeOk(b) ? `<span title="그날 보유가 반영된 ETF / 전체"><b>${aeOk(b)}</b></span>` : ''}<span>수익률(가격) <b>${aePriceDay(b)}</b> 종가</span><span>정리 <b>${AE_WD((b.updated || '').slice(0, 10))} ${(b.updated || '').slice(11, 16)}</b></span></div>
       <p class="ae-sub">한국 상장 미국 주식 액티브 ETF ${b.etfs.length}개 · 운용사 ${b.n_houses}곳 · 브랜드 ${b.n_brands || b.houses.length}개</p>
       ${aeNewBox(b)}
-      <h2 class="sec">오늘 산 것 · 판 것</h2><p class="ae-asof">ETF마다 보유 ${aeHoldDay(b)}를 바로 앞 보유일과 비교</p>${aeFlow(b)}
+      <h2 class="sec">보유량 늘어난 것 · 줄어든 것</h2><p class="ae-asof">ETF마다 보유 ${aeHoldDay(b)}를 바로 앞 보유일과 비교</p>${aeFlow(b)}
       <h2 class="sec">모든 회사가 공통으로 많이 든 것 TOP10 <small>몇 개 ETF가 들고 있나</small></h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeBars(b.common.slice(0, 10), b.n_etfs, 'c')}
       <h2 class="sec">시장을 이긴 상품만 <small>무엇을 들고 있나</small></h2><p class="ae-asof">수익률 ${aePriceDay(b)} 종가까지 · 보유 ${aeHoldDay(b)}</p>
       <div class="ae-seg" data-k="bench">${Object.entries(b.bench).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.bench}">${esc(v.name)} 기준</button>`).join('')}</div>

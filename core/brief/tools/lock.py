@@ -787,11 +787,37 @@ def cmd_lock():
         print(f'막음({len(hard)}): 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 잠그지 않는다 — 편집 진행이 고쳐 대기판을 다시 쓰면 다음 시도에 잠금')
         return 1
     doc['locked_at'] = NOW.isoformat(timespec='minutes')
+    doc['snap'] = snap_now(doc.get('asof'))
     jsave(LOCKED, doc)
     np_ = register_preds(doc, ED)
     print(f'잠금 · {os.path.relpath(LOCKED, OUT)} · 숫자 {len(doc["nums"])} · 못 채움 {doc["checks"]["left_tokens"]} · 예측 등록 {np_}'
           + (' · 판단 빠짐(코드판)' if doc['brief'].get('by') in ('코드판', '규칙값') else '') + (f" · 남은 고칠 것 {len(doc['checks']['soft'])}" if doc['checks']['soft'] else ''))
     return 0
+
+
+def snap_now(asof):
+    """12/11 외부 검수(GPT) 2번 — 지난 호에 최신 맥박·풍향계가 섞였다. 잠글 때 맥박(market_turn.turn)과 그날 풍향계 점수를 판에 찍어 둔다.
+    화면(app.js)은 지난 호를 열면 이 값을 쓰고, 없으면 '지금 데이터' 띠를 단다. 실패해도 판은 그대로(빈 dict)."""
+    out = {}
+    try:
+        t = (jload(os.path.join(ROOT, 'chart', 'data', 'market_turn.json')) or {}).get('turn')
+        if isinstance(t, dict):
+            out['turn'] = t
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import figure_check  # noqa: E402 — 풍향계 자료 읽는 길 하나(SEOKS_DATA → 옆 저장소 → seoks.app)
+        w = figure_check.seoks('wind') or {}
+        D = w.get('dates') or []
+        W = w.get('w') or []
+        d = str(asof or '')[:10]
+        i = max((k for k, x in enumerate(D) if x <= d), default=-1)
+        if i >= 0 and i < len(W) and W[i] is not None:
+            out['wind'] = {'date': D[i], 'w': W[i]}
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 def cmd_revise():
@@ -809,7 +835,7 @@ def cmd_revise():
     if hard and '--allow' not in A:
         print('막음: 수정판도 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 안 냄'); return 1
     hm = NOW.strftime('%H:%M')
-    for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal'):
+    for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal', 'snap'):
         if old.get(k) is not None:
             doc[k] = old[k]
     doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침'}]

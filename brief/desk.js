@@ -187,7 +187,7 @@ const ZONE_COL = ['#f3a9a3', '#f6bd83', '#d5dde1', '#a7dcc6', '#72c99d'];
 const ZONE_READ = {'강한 역풍': '돈이 빠지고 겁이 커지는 날씨 — 주식에 가장 불리', '역풍': '바람이 주식 반대쪽으로 분다 — 서두를 이유가 적다', '무풍': '좋지도 나쁘지도 않은 날씨', '순풍': '돈과 심리가 주식 쪽으로 불기 시작했다', '강한 순풍': '돈과 심리가 함께 받쳐 주는 날씨 — 주식에 가장 유리',
   '도망가': '돈이 빠지고 겁이 커지는 날씨', '조심해': '바람이 약한 날씨 — 서두를 이유가 적다', '기다려': '좋지도 나쁘지도 않은 날씨', '천천히 사': '바람이 불기 시작한 날씨', '빨리 사': '돈과 심리가 함께 받쳐 주는 날씨'};
 B.needles = (opt = {}) => {   // opt.noDir: 방향 바늘은 위의 풍향계 화면이 대신(12/8 A안) — 위험 바늘과 '두 바늘을 합치면'만
-  const d = B.d || {}, w = d.w, t = (d.mt || {}).turn; if (!w && !t) return '';
+  const d = B.d || {}, w = d.w, t = turnNow(); if (!w && !t) return '';
   const last = a => Array.isArray(a) ? a[a.length - 1] : a;
   let dir = '', sc = null, zi = -1, zn = '';
   if (w) { sc = last(w.w); const p3 = last(w.pct3y), Z = (w.zones || []).slice().sort((a, b) => a.from - b.from), wk = Array.isArray(w.w) && w.w.length > 5 ? w.w[w.w.length - 6] : null;
@@ -214,7 +214,7 @@ B.needles = (opt = {}) => {   // opt.noDir: 방향 바늘은 위의 풍향계 �
   return `<div class="bf-ndls">${dir}${risk}</div>${both}`;
 };
 B.leaders = () => {
-  const t = ((B.d || {}).mt || {}).turn; if (!t || !(t.leaders || []).length) return '';
+  const t = turnNow(); if (!t || !(t.leaders || []).length) return '';
   const L = t.leaders, held = L.filter(x => !x.below50), lost = L.filter(x => x.below50), n = L.length, k = held.length;
   const word = k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
   // 12/10 석스님 "마이크론 11% 올랐는데 꺾임" — 판정은 하루 등락이 아니라 50일 평균과의 거리(엔진 d50 = 종가 ÷ 50일 평균 − 1, 그날 종가 포함).
@@ -242,8 +242,11 @@ B.leaders = () => {
 /* ---------- 맥박 — 낙폭 경고등 + 시장 체력 (12/8 13:06 석스님: 위험 바늘은 '방향'이 아니라 '크게 빠질 확률'로 읽는다) ----------
    점수 = Picker 엔진 꼭지 점수(분산일·대장주 약화·시장 폭·방어 순환·추세·심리). 확률 = chart/data/turn_stats.json(2006~2026 주 1회 검증표) 그대로. */
 const RISK_ORDER = ['정상', '주의', '경계', '위험', '심각'];
+// 12/11 외부 검수(GPT) 2번: 지난 호에 최신 맥박이 섞였다 → 지난 호면 app.js가 B.snapTurn = 그 판 잠금 때 찍어 둔 turn(판 snap.turn)을 넣는다. 없으면 지금 값(화면에 '지금 데이터' 띠).
+const turnNow = () => B.snapTurn || ((B.d || {}).mt || {}).turn;
+B.snapTurn = null;
 B.pulse = () => {
-  const d = B.d || {}, t = (d.mt || {}).turn, S = d.ts; if (!t) return '';
+  const d = B.d || {}, t = turnNow(), S = d.ts; if (!t) return '';
   const band = t.top_band || '', st = S && S.top && S.top[band], base = S && S.all;
   let alarm = '';
   if (st && base) {
@@ -255,6 +258,7 @@ B.pulse = () => {
       <div class="lamp"><i></i><span>${esc(band)}</span></div>
       <div class="big"><p class="k">앞으로 20거래일 안에 S&amp;P 500이 5% 넘게 빠진 확률(과거 같은 구간)</p>
         <p class="v"><b class="num">${fmt(st.dd5, 0)}%</b> <span>평소 ${fmt(base.dd5, 0)}% · <em>${lv[0]}</em></span></p>
+        <p class="s num">이 구간 표본 ${fmt(st.n, 0)}주(전체 ${fmt(base.n, 0)}주, ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}) · 20거래일 관측 창이 서로 겹쳐 독립 사건 수는 이보다 적다</p>
         <p class="s num">그때 평균 최대 낙폭 ${fmt(st.dd_avg, 1)}% · 20일 뒤 오른 비율 ${fmt(st.up20, 0)}%</p></div>
       <div class="bars" aria-label="구간별 급락 확률">${RISK_ORDER.map(k => { const x = S.top[k] || {}; return `<div class="${k === band ? 'on' : ''}"><span class="n">${k}</span><span class="tr"><i style="width:${(x.dd5 || 0) / mx * 100}%"></i></span><b class="num">${fmt(x.dd5, 0)}%</b></div>`; }).join('')}<div class="base"><span class="n">평소</span><span class="tr"><i style="width:${base.dd5 / mx * 100}%"></i></span><b class="num">${fmt(base.dd5, 0)}%</b></div></div>
       <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
@@ -307,16 +311,40 @@ B.secBind = root => {
 
 /* ---------- 조건판: 줄마다 지금 값·문턱까지 거리·발동(코드) ---------- */
 const OPS = {'>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '<': (a, b) => a < b};
-B.ifthen = (rows, N) => { if (N) B.N = N;
+// 12/11 외부 검수(GPT) 1번: 예전엔 '마지막 값 vs 문턱'만 봐서 기간 전·만기 뒤 값으로 발동하거나, 기간 중 넘었다 내려오면 발동이 사라졌다.
+// 이제 관찰 기간 = (r.from 있으면 그날부터, 없으면 판 기준일 다음 날부터) ~ r.by. 기간 안 종가 중 처음 넘은 날을 남긴다.
+// 상태: 발표 대기(from 전) · 관찰 중 · 발동(첫 충족일·값, 그 뒤 내려와도 유지) · 미발동 종료(by까지 자료가 찼는데 안 넘음) · 자료 없음/자료 대기.
+function condState(r, ed) {
+  const def = SER[r.series], all = def ? ser0(r.series) : [], f = OPS[r.op];
+  const today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  const start = r.from ? String(r.from).slice(0, 10) : '', after = start ? '' : String(ed || '').slice(0, 10), by = String(r.by || '').slice(0, 10);
+  if (!def || !f) return {st: 'nodata'};
+  if (!all.length) return {st: 'nodata'};
+  if (start && today < start) return {st: 'wait', start};
+  const win = all.filter(p => { const d = String(p[0]).slice(0, 10); return (!start || d >= start) && (!after || d > after) && (!by || d <= by); });
+  const first = win.find(p => f(p[1], r.value));
+  if (first) return {st: 'hit', d: String(first[0]).slice(0, 10), v: first[1]};
+  const lastD = String(all[all.length - 1][0]).slice(0, 10);
+  if (by && lastD >= by) return {st: 'miss'};
+  if (by && today > by) return {st: 'late'};
+  return {st: win.length ? 'watch' : 'pre'};
+}
+B.ifthen = (rows, N, ed) => { if (N) B.N = N;
   if (!(rows || []).length) return '';
   return `<h2 class="sec">조건판 <small>이렇게 되면 생각을 고친다</small></h2><div class="bf-ift">${rows.map(r => {
     const def = SER[r.series], a = def ? ser(r.series) : [], now = a.length ? lastOf(r.series, a) : null, prev = a.length > 1 ? a[a.length - 2][1] : null;
-    const hit = now != null && OPS[r.op] && OPS[r.op](now, r.value);
+    const cs = condState(r, ed), hit = cs.st === 'hit';
     const yr = a.slice(-252).map(p => p[1]), rng = yr.length ? Math.max(...yr) - Math.min(...yr) : 0;
     const gap = now == null ? null : r.value - now, gp = gap != null && rng ? Math.abs(gap) / rng * 100 : null;
     const closer = prev != null && now != null ? Math.abs(r.value - now) < Math.abs(r.value - prev) : null;
     const gapTxt = gap == null ? '' : def.kind === 'bp' ? `${fmt(Math.abs(gap) * 100, 0)}bp` : `${fmt(Math.abs(gap), def.dp)}`;
-    const st = hit ? '<span class="st hit">발동</span>' : gap == null ? '' : `<span class="st">문턱까지 ${gapTxt}${gp != null ? ` · 1년 폭의 ${fmt(gp, 0)}%` : ''}${closer == null ? '' : closer ? ' · 어제보다 가까워짐' : ' · 어제보다 멀어짐'}</span>`;
+    const near = gap == null ? '' : `문턱까지 ${gapTxt}${gp != null ? ` · 1년 폭의 ${fmt(gp, 0)}%` : ''}${closer == null ? '' : closer ? ' · 어제보다 가까워짐' : ' · 어제보다 멀어짐'}`;
+    const st = cs.st === 'hit' ? `<span class="st hit">발동 · 처음 넘은 날 ${esc(sdate(cs.d))} ${def ? nf(cs.v, def) : esc(cs.v)}</span>`
+      : cs.st === 'wait' ? `<span class="st">발표 대기 · ${esc(sdate(cs.start))}부터 관찰</span>`
+      : cs.st === 'miss' ? `<span class="st end">미발동 종료 · ${esc(sdate(r.by))}까지 넘지 않음</span>`
+      : cs.st === 'late' ? `<span class="st">만기 지남 · ${esc(sdate(r.by))} 자료를 기다리는 중</span>`
+      : cs.st === 'nodata' ? '<span class="st">자료 없음</span>'
+      : `<span class="st">${cs.st === 'pre' ? '관찰 시작 전 · ' : '관찰 중 · '}${near}</span>`;
     return `<div class="row ${r.kind === 'falsify' ? 'fals' : ''} ${hit ? 'on' : ''}" ${def ? `data-ch="${esc(r.series)}" data-th-op="${esc(r.op)}" data-th-v="${r.value}" data-th-by="${esc(r.by || '')}"` : ''}>
       <p class="k">${r.kind === 'falsify' ? '반증 줄' : '지켜볼 줄'}${r.by ? ` · ${esc(sdate(r.by))}까지` : ''}</p>
       <p class="c num"><b>${esc(def ? def.label : r.series)} ${esc(r.op.replace('>=', '≥').replace('<=', '≤'))} ${def ? nf(r.value, def) : esc(r.value)}</b>${now != null ? ` <small>지금 ${nf(now, def)}</small>` : ''}</p>
