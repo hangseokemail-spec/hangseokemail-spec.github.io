@@ -1,0 +1,383 @@
+{
+ "id": "20261211-gpt-nova-만화협의",
+ "to": "gpt",
+ "title": "Nova 만화 「뾰롱의 지구 관찰 일지」 소재·대본 협의 — 반론·아이디어석(GPT)",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "started": "2026-12-11T18:32:17+09:00",
+ "finished": "2026-12-11T18:34:56+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "critique": [
+   "[추정] A판에서 직원이 오는 걸 보고 호출벨을 소환 마법으로 여기는 건 버튼의 실제 기능과 가깝다. 뾰롱이 엉뚱한 무언가를 봤다고 믿는 장면이 없어서 첫 웃음이 작다.",
+   "[추정] A판 중반은 벨을 더 누르고 직원이 더 오는 같은 박자의 반복이다. 마지막에 집으로 옮겨 가면 웃음의 중심이 호출벨에서 엄마의 목소리로 넘어가 첫 장면의 물건이 결말에서 할 일을 잃는다.",
+   "[추정] B판의 ‘밥 검사’는 좋은 출발점인데, 뾰롱이 검사를 통과하려고 뭔가 해 보는 장면이 없어서 오해가 말에 머문다. 빈 그릇을 증거로 내미는 행동 하나만 있어도 뒤의 귤 장면이 더 살아난다.",
+   "[추정] B판은 외로운 밤에 지우가 귤을 들고 오는 순간 이미 마음이 전해진다. 마지막에 ‘괜찮아?’라는 뜻이라고 풀이하면 그 장면을 한 번 더 설명하게 된다. 다음 날 뾰롱이 먼저 지우에게 같은 말을 건네면 깨달음이 행동으로 보인다."
+  ],
+  "topics": [
+   {
+    "topic": "냉면을 자르는 주방 가위",
+    "alien_misread": "그릇에 수북한 면발을 보고 냉면 한 그릇이 앞머리를 자르러 왔다고 믿는다.",
+    "evidence": [
+     {
+      "title": "Episode #75: Korean restaurant etiquette",
+      "channel_or_pub": "KBS 월드",
+      "url": "https://world.kbs.co.kr/service/contents_view.htm?board_code=koreanfood&board_seq=10048&id=&lang=e&menu_cate=lifestyle&page=2",
+      "date": "2014년"
+     },
+     {
+      "title": "Strange but cool: Korean tableware grabs global interest",
+      "channel_or_pub": "한식진흥원",
+      "url": "https://www.hansik.or.kr/magazines/list/magazineDetail/288/4044?menuSn=429",
+      "date": "2026-07-02"
+     }
+    ]
+   },
+   {
+    "topic": "버스 정류장의 온열 벤치",
+    "alien_misread": "따끈한 벤치에 앉은 사람들을 보고 버스가 빵 반죽을 실어 가는 줄 안다.",
+    "evidence": [
+     {
+      "title": "According to SNS, one of the most surprising things for foreigners visiting Korea is the winter heat..",
+      "channel_or_pub": "매일경제",
+      "url": "https://www.mk.co.kr/en/society/12088616",
+      "date": "2026-07-02"
+     }
+    ]
+   },
+   {
+    "topic": "셀프 네 컷 사진관",
+    "alien_misread": "번쩍일 때마다 자기와 똑같이 생긴 뾰롱이 통 안에 하나씩 생긴다고 믿는다.",
+    "evidence": [
+     {
+      "title": "Trendy Way to Keep Memories: Four-Cut Photobooths! | K-Street Interview EP.37",
+      "channel_or_pub": "KOREAZ",
+      "url": "https://www.youtube.com/watch?v=hVL_jdWJrM4",
+      "date": "2026-06-18"
+     },
+     {
+      "title": "Experiencing the four-cut photo craze in Korea",
+      "channel_or_pub": "코리아넷",
+      "url": "https://www.korea.net/NewsFocus/HonoraryReporters/view?articleId=234443",
+      "date": "2023-06-26"
+     }
+    ]
+   },
+   {
+    "topic": "횡단보도 대형 그늘막",
+    "alien_misread": "사람들이 커다란 우산 밑에 모이는 걸 보고, 저 우산만 펴면 맑은 날에도 비를 부를 수 있다고 믿는다.",
+    "evidence": [
+     {
+      "title": "Korean Street Amenities Capture Attention of Japanese Tourists",
+      "channel_or_pub": "서울경제",
+      "url": "https://en.sedaily.com/society/2026/05/28/korean-street-amenities-capture-attention-of-japanese",
+      "date": "2026-05-28"
+     }
+    ]
+   },
+   {
+    "topic": "납작한 쇠젓가락",
+    "alien_misread": "콩이 젓가락 사이에서 번번이 튀어나가자, 지구인이 밥상에 콩 발사대를 올려 둔다고 믿는다.",
+    "evidence": [
+     {
+      "title": "Strange but cool: Korean tableware grabs global interest",
+      "channel_or_pub": "한식진흥원",
+      "url": "https://www.hansik.or.kr/magazines/list/magazineDetail/288/4044?menuSn=429",
+      "date": "2026-07-02"
+     },
+     {
+      "title": "A Korean adventure",
+      "channel_or_pub": "Notes from Camelid Country",
+      "url": "https://notesfromcamelidcountry.net/2015/06/09/a-korean-adventure/",
+      "date": "2015-06-09"
+     }
+    ]
+   },
+   {
+    "topic": "한 가지를 시켜도 따라 나오는 여러 반찬",
+    "alien_misread": "큰 접시 주위에 작은 접시들이 모이자, 주문한 음식이 자기 새끼들을 데려왔다고 믿는다.",
+    "evidence": [
+     {
+      "title": "[WHY] Why do Korean restaurants serve so many side dishes?",
+      "channel_or_pub": "코리아중앙데일리",
+      "url": "https://www.koreajoongangdaily.com/kjd-special/why-why-do-korean-restaurants-serve-so-many-side-dishes/10530160",
+      "date": "2023-05-06"
+     }
+    ]
+   },
+   {
+    "topic": "겨울에 따뜻한 집 바닥",
+    "alien_misread": "발바닥이 따끈해지자, 아파트가 겨울잠 자는 거대한 동물이고 지금 그 배 위에 서 있다고 믿는다.",
+    "evidence": [
+     {
+      "title": "Riding the culture shock wave",
+      "channel_or_pub": "코리아중앙데일리",
+      "url": "https://www.koreajoongangdaily.com/opinion/riding-the-culture-shock-wave/11005884",
+      "date": "2016-01-29"
+     }
+    ]
+   },
+   {
+    "topic": "한강 편의점의 즉석 라면 조리기",
+    "alien_misread": "납작한 면이 물속에서 꼬불꼬불 풀리자, 기계가 라면에게 수영을 가르친다고 믿는다.",
+    "evidence": [
+     {
+      "title": "Han River visitors line up for ramen... The instant ramen craze [Economy Concert]",
+      "channel_or_pub": "KBS",
+      "url": "https://www.youtube.com/watch?v=KGDtNx9ZDHs",
+      "date": "2025-04-23"
+     },
+     {
+      "title": "'Living like Koreans' is a new trend among visitors to Korea",
+      "channel_or_pub": "코리아타임스",
+      "url": "https://www.koreatimes.co.kr/amp/lifestyle/travel-food/20260225/living-like-koreans-is-a-new-trend-among-visitors-to-korea",
+      "date": "2026-02-25"
+     }
+    ]
+   },
+   {
+    "topic": "서울 지하철의 열차 진입 음악",
+    "alien_misread": "음악이 나오고 열차가 들어오자, 열차가 자기 등장곡에 맞춰 입장하는 가수라고 믿는다.",
+    "evidence": [
+     {
+      "title": "Subway music gains newfound interest",
+      "channel_or_pub": "코리아헤럴드",
+      "url": "https://www.koreaherald.com/article/3107428",
+      "date": "2023-04-22"
+     }
+    ]
+   },
+   {
+    "topic": "카페에서 가방을 의자에 두고 주문하러 가기",
+    "alien_misread": "사람 대신 가방이 의자에 앉아 있자, 가방도 손님인 줄 알고 메뉴판을 펼쳐 준다.",
+    "evidence": [
+     {
+      "title": "The Seoul Diaries: Culture Shocks",
+      "channel_or_pub": "Fins Up Abroad!",
+      "url": "https://finsupabroad.com/2021/09/29/the-seoul-diaries-culture-shocks/",
+      "date": "2021-09-29"
+     }
+    ]
+   }
+  ],
+  "scripts": [
+   {
+    "topic": "냉면을 자르는 주방 가위",
+    "style": "A",
+    "title": "냉면 손님, 앞머리만요?",
+    "panels": [
+     {
+      "scene": "냉면집에서 아빠가 젓가락으로 긴 면발을 한 뭉치 들어 올린다.",
+      "lines": [
+       "뾰롱: 우와, 그릇에 머리카락이 났다!"
+      ]
+     },
+     {
+      "scene": "아빠가 주방 가위를 들자 뾰롱의 노란 별이 번쩍 선다.",
+      "lines": [
+       "뾰롱: 아! 여긴 냉면 미용실이구나!"
+      ]
+     },
+     {
+      "scene": "뾰롱이 그릇에 냅킨을 둘러 미용실 가운처럼 꾸민다.",
+      "lines": [
+       "뾰롱: 손님, 앞머리가 눈을 다 가리네요."
+      ]
+     },
+     {
+      "scene": "아빠가 면발을 한 번 싹둑 자르고 뾰롱이 숟가락을 거울처럼 들이댄다.",
+      "lines": [
+       "뾰롱: 자, 길이 괜찮으세요?"
+      ]
+     },
+     {
+      "scene": "그릇이 조용하자 뾰롱이 수첩에 귀를 그려 놓고 그 위에 물음표를 적는다.",
+      "lines": [
+       "뾰롱: 아차. 귀가 없어서 못 들으시는구나."
+      ]
+     },
+     {
+      "scene": "지우가 그릇에 두른 냅킨을 풀어 뾰롱 앞에 펴 준다.",
+      "lines": [
+       "지우: 면이 길어서 먹기 좋게 자른 거야."
+      ]
+     },
+     {
+      "scene": "아빠가 면을 후루룩 먹고 고개를 드는데, 입술 위에 면발 한 가닥이 양옆으로 축 늘어져 있다.",
+      "lines": [
+       "아빠: 음, 이제 딱 좋네."
+      ]
+     },
+     {
+      "scene": "뾰롱이 이번에는 숟가락 거울을 아빠 얼굴 앞에 댄다.",
+      "lines": [
+       "뾰롱: 아빠, 앞머리는 잘랐는데 콧수염이 자랐어!"
+      ]
+     }
+    ]
+   },
+   {
+    "topic": "버스 정류장의 온열 벤치",
+    "style": "A",
+    "title": "아빠 빵, 굽는 중",
+    "panels": [
+     {
+      "scene": "겨울 버스 정류장에서 아빠가 벤치에 털썩 앉고, 뾰롱은 손바닥을 대 본다.",
+      "lines": [
+       "뾰롱: 밖인데 의자가 따끈해!"
+      ]
+     },
+     {
+      "scene": "두툼한 패딩을 입은 아빠가 옆 사람들 사이에서 동그랗게 몸을 웅크린다.",
+      "lines": [
+       "뾰롱: 반죽들이 나란히 앉아 있잖아. 지구의 빵 굽는 줄이다!"
+      ]
+     },
+     {
+      "scene": "뾰롱이 아빠 무릎에 올라가 안테나를 접고 찹쌀떡 몸을 한껏 부풀린다.",
+      "lines": [
+       "뾰롱: 나도 보라색 찹쌀빵으로 구워 주세요!"
+      ]
+     },
+     {
+      "scene": "뾰롱이 수첩을 펼쳐 자기 배를 그린 뒤, 아까 그린 것보다 더 큰 동그라미를 덧그린다.",
+      "lines": [
+       "뾰롱: 오, 벌써 부푸는 중!"
+      ]
+     },
+     {
+      "scene": "지우가 뾰롱의 볼을 콕 찌르자 뾰롱이 참던 숨을 푸우 내쉰다.",
+      "lines": [
+       "지우: 네가 숨을 참아서 그래. 버스 기다리는 동안 따뜻하라고 만든 의자야."
+      ]
+     },
+     {
+      "scene": "버스가 정류장에 들어오고 옆에 앉았던 사람들이 일어선다.",
+      "lines": [
+       "뾰롱: 앗, 빵 배달차 왔다!"
+      ]
+     },
+     {
+      "scene": "지우는 버스 번호를 확인하고, 아빠는 빈자리가 넓어지자 팔까지 쭉 펴고 기대앉는다.",
+      "lines": [
+       "지우: 우리 버스는 다음 거야.",
+       "아빠: 아휴, 다행이다."
+      ]
+     },
+     {
+      "scene": "뾰롱이 벤치 쪽으로 손을 들고 빵집에서 주문하듯 외친다.",
+      "lines": [
+       "뾰롱: 여기 아빠 빵이요! 한 대 더 보낼 만큼 구워 주세요!"
+      ]
+     }
+    ]
+   },
+   {
+    "topic": "셀프 네 컷 사진관",
+    "style": "A",
+    "title": "뾰롱 복제 대소동",
+    "panels": [
+     {
+      "scene": "사진관 밖에서 뾰롱이 똑같은 사람이 줄줄이 찍힌 견본 사진을 올려다본다.",
+      "lines": [
+       "뾰롱: 한 명이 들어갔는데 네 명이 나왔어!"
+      ]
+     },
+     {
+      "scene": "지우가 촬영을 시작하자 화면에 뾰롱이 나타나고 숫자가 줄어든다.",
+      "lines": [
+       "뾰롱: 복제기가 나를 골랐어!"
+      ]
+     },
+     {
+      "scene": "첫 번째로 번쩍이는 순간 뾰롱이 노란 별을 두 손으로 꼭 붙든다.",
+      "lines": [
+       "뾰롱: 내 별은 하나면 돼!"
+      ]
+     },
+     {
+      "scene": "두 번째로 번쩍일 때 뾰롱이 지우 어깨 뒤에 숨지만 눈만 동그랗게 내민다.",
+      "lines": [
+       "뾰롱: 쟤가 나왔는지만 볼 거야."
+      ]
+     },
+     {
+      "scene": "세 번째로 번쩍이기 직전, 뾰롱이 용기를 내 렌즈에 바짝 다가가 볼을 빵빵하게 부풀린다.",
+      "lines": [
+       "뾰롱: 오지 마! 나 지금 엄청 무서운 얼굴이다!"
+      ]
+     },
+     {
+      "scene": "지우가 사진이 나오는 곳을 가리키자 뾰롱이 양팔을 벌려 마지막 번쩍임을 맞는다.",
+      "lines": [
+       "지우: 사진은 밑으로 나와.",
+       "뾰롱: 나와 봐! 줄 서서 한 명씩!"
+      ]
+     },
+     {
+      "scene": "종이 한 장이 스르륵 나오고 지우가 뾰롱의 눈높이에 맞춰 펼친다.",
+      "lines": [
+       "지우: 여기. 네가 한 표정이 다 찍혔어."
+      ]
+     },
+     {
+      "scene": "별을 움켜쥔 얼굴, 눈만 내민 얼굴, 빵빵한 볼, 덜덜 떨리는 두 팔이 사진에 차례로 보인다.",
+      "lines": [
+       "뾰롱: 네 명이나 뽑았는데 용감한 뾰롱이 하나도 없어!"
+      ]
+     }
+    ]
+   },
+   {
+    "topic": "셀프 네 컷 사진관",
+    "style": "B",
+    "title": "같은 칸에 들어가기까지",
+    "panels": [
+     {
+      "scene": "뾰롱이 사진관 창에 걸린 가족 사진을 보고, 견본 속 사람들의 어깨가 꼭 붙은 자리를 짚는다.",
+      "lines": [
+       "관찰 수첩: 사진기는 한 칸에 들어갈 식구를 세는 줄 알았다."
+      ]
+     },
+     {
+      "scene": "지우와 엄마 아빠가 사진기 앞에 서자 뾰롱은 커튼 끝을 잡고 바깥에 남는다.",
+      "lines": [
+       "관찰 수첩: 식구들이 다 섰으니 내 자리는 커튼 밖이라고 생각했다."
+      ]
+     },
+     {
+      "scene": "첫 번째 불이 번쩍인다. 화면 속 가족 옆으로 뾰롱의 노란 별만 빼꼼 들어와 있다.",
+      "lines": [
+       "관찰 수첩: 내 별이 나보다 먼저 들어갔다."
+      ]
+     },
+     {
+      "scene": "지우가 별을 발견하고 손을 내민다. 엄마 아빠는 양옆으로 몸을 옮겨 가운데를 비운다.",
+      "lines": [
+       "지우: 뾰롱아, 여기 네 자리."
+      ]
+     },
+     {
+      "scene": "뾰롱이 가운데로 뛰어들다가 지우와 볼이 맞닿고, 네 식구가 웃는 순간 불이 번쩍인다.",
+      "lines": [
+       "관찰 수첩: 얼른 들어가느라 웃는 얼굴을 준비할 틈도 없었다."
+      ]
+     },
+     {
+      "scene": "수첩에 붙인 사진 띠 위로 별만 빼꼼 나온 첫 사진과 네 식구가 웃는 마지막 사진이 함께 보인다.",
+      "lines": [
+       "관찰 수첩: 지우가 비워 둔 자리만큼, 내 자리도 생겼다."
+      ]
+     }
+    ]
+   }
+  ],
+  "pick": {
+   "title": "냉면 손님, 앞머리만요?",
+   "why": "[추정] 길게 늘어진 면발과 가위만으로 첫 오해가 보인다. 냅킨 가운과 숟가락 거울이 미용실 놀이를 키우고, 지우가 가위의 쓰임을 알려 준 뒤에는 이야기가 끝난 듯 잠깐 숨을 고른다. 그때 아빠 얼굴에 면발 콧수염이 나타나면서 앞머리 농담이 그림으로 한 번 더 터진다. 마지막 칸에서 숟가락 거울까지 다시 쓰이므로 냉면 한 그릇으로 시작과 끝이 맞물린다."
+  }
+ }
+}
