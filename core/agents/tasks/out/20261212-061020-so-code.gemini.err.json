@@ -1,0 +1,18 @@
+{
+ "id": "20261212-061020-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-061020-so-code",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-12T08:54:00+09:00",
+ "finished": "2026-12-12T08:54:00+09:00",
+ "error": "agy 제미나이 주간 남은 양 12% 아래 → 제미나이 채팅으로 넘김(일감 t-20261212-061020-so-code)",
+ "tries": 2,
+ "chat": "t-20261212-061020-so-code"
+}
