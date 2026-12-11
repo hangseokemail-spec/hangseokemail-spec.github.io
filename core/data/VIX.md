@@ -34,6 +34,8 @@
    - 풍향계 `seoks/scripts/collect.py`·Paper `news-data/tools/collect_markets.py`·Picker `chart/tools/fetch.py`: 마지막 VIX를 `vix.json`/풀 값으로 덮는다(아침 정시 창 밖에서 반영 — 4절).
 6. **점검** — `python3 core/data/vix.py check --hub .`(풀·카드·CBOE 최근 15일 대조, 다르면 1). 장 전·장중 값은 어떤 날짜의 종가로도 쓰지 않는다.
 
+- 다른 자료(주식·금리·선물·한국)의 굳는 시각은 `core/data/SETTLE.md` 한 표에 — VIX는 그 표의 한 줄이다.
+
 ## 4. 반영 기록
 - 2026-12-12 07:4x 허브: prices·pool·macro_us·numfill·fresh_propagate·jobs.json·vix.py·이 문서.
 - 2026-12-12 08:45 뒤 풍향계(seoks)·Paper(news-data): 아침 정시 창(화~토 04:20~08:45) 밖에서 올림.

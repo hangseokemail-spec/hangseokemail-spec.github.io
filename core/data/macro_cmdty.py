@@ -77,7 +77,14 @@ def yahoo(sym, rng="10y"):
         if v is None or v <= 0:
             continue
         out[dt.datetime.fromtimestamp(t, tz).date().isoformat()] = round(float(v), 4)
-    return sorted(out.items())
+    # 12/12 굳는 시각표(core/data/SETTLE.md): 선물은 17:00 ET 세션 끝, ETF는 16:00 ET 뒤에야 그날 값 — 그 전 봉은 버린다
+    # (06:05 회차 = 16:05 ET는 선물 거래 중, 18:30 회차 = 04:30 ET는 다음 날 세션 값이 그날 종가 자리에 들어옴).
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import settle as S  # noqa: E402
+        return [(k, v) for k, v in sorted(out.items()) if S.is_final(sym, k)]
+    except Exception:  # noqa: BLE001
+        return sorted(out.items())
 
 
 def cot(code):

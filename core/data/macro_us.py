@@ -105,7 +105,9 @@ def yahoo(sym, rng='5y'):
     try:
         sys.path.insert(0, HERE)
         import prices as P  # noqa: E402
+        import settle as S  # noqa: E402  굳는 시각표(core/data/SETTLE.md)
         cut = P.last_us_session(grace_min=P.settle_grace(sym)).isoformat()
+        return [(k, v) for k, v in sorted(d.items()) if k <= cut and S.is_final(sym, k)]
     except Exception:  # noqa: BLE001
         cut = (dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date() - dt.timedelta(days=1)).isoformat()
     return sorted((k, v) for k, v in d.items() if k <= cut)

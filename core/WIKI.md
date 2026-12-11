@@ -161,6 +161,7 @@
 - 그림·음악: 공용 자료실(드라이브 `AI/공용 자료실`, 시트 「공용 자료실 목록」) — 새로 만들기 전에 먼저 찾기(`core/assets/README.md`).
 - 신선도 감시: `core/fresh/feeds.json`(Bridge 기준 '펀더 7일 안') — 날짜 + **내용 기준**(`core/fresh/content.py`: Paper·풍향계·Bridge의 코스피·VIX·10년물·S&P·공포탐욕을 야후 그날 값·asof와 대조, 어긋나면 warn 높음 — check.py·ready.py가 씀), Picker는 판 만든 시각(made ≥ 미국 마감+3분)까지. 정시 기록 `punctuality.py`는 서버 deploy-site 실제 배포 끝 시각(없으면 '어림' → 다음 회차가 고침).
 - **VIX 한 원천(12/12)**: 받는 곳은 공동 시세 풀 하나(16:15 ET 정산 + 5분 뒤, 회차마다 다시 받음) → CBOE 공식 종가가 오면 풀까지 고침 → 카드 `core/series/vix.json`(`core/data/vix.py build`, 점검 `vix.py check`). 앱은 VIX를 직접 받지 않는다. 규칙 원본 `core/data/VIX.md`.
+- **굳는 시각표(12/12)**: 자료마다 그날 값이 굳는 시각(주식 16:00·VIX 16:15·금리 지수 15:00·선물/달러인덱스 17:00 ET, 한국 15:30) — 코드 `core/data/settle.py`, 규칙 `core/data/SETTLE.md`. 굳기 전 값은 종가로 저장 금지, 작업의 마지막 회차는 굳는 시각 뒤(`jobs.json` `settle.reads`), 점검 `core/tools/settle_check.py`(prices-doctor 09:05).
 
 ## 9. 측정·비용 — 원본 `core/ops/README.md`
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.

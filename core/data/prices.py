@@ -77,14 +77,17 @@ def us_close_kst(d):
     return (dt.datetime(d.year, d.month, d.day, h, m) - dt.timedelta(hours=_ny_offset(d))).replace(tzinfo=dt.timezone.utc).astimezone(KST)
 
 
-# VIX 계열은 16:00 마감이 아니라 16:15 ET에 정산된다(2026-12-12 석스님 "VIX 받아오는 곳 통일" — core/data/VIX.md).
-# 야후는 03:00 ET부터 그날 봉을 만들어 진행 중 값을 종가 자리에 둔다 → 정산 + 5분(마감 + 20분) 전에는 그날 봉을 받지 않는다.
-VIX_FAMILY = ('^VIX', '^VIX9D', '^VIX3M', '^VIX6M', '^VIX1D', '^VVIX')
-VIX_SETTLE_GRACE = 20
+# 굳는 시각표(core/data/settle.py · SETTLE.md — 12/12 석스님 "시각 제대로 정리해서 이런 문제 안 생기게").
+# VIX 16:15 ET, 금리 지수 15:00 ET, 선물·달러인덱스 17:00 ET, 주식 16:00 ET — 굳기 전 봉은 그 날짜 종가로 받지 않는다.
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import settle as SETTLE  # noqa: E402
+VIX_FAMILY = SETTLE.VIX_FAMILY
+VIX_SETTLE_GRACE = 20   # 마감(16:00) 뒤 분 = 정산 16:15 + 5분
 
 
 def settle_grace(sym, default=10):
-    """그 종목의 '그날 봉이 끝났다'고 볼 마감 뒤 분. VIX 계열은 정산(16:15 ET) + 5분."""
+    """그 종목의 '그날 봉이 끝났다'고 볼 미국 마감(16:00 ET) 뒤 분 — last_us_session용. VIX 계열은 정산 + 5분."""
     return VIX_SETTLE_GRACE if str(sym).upper() in VIX_FAMILY else default
 
 
@@ -205,8 +208,8 @@ def yahoo_daily(sym, start=None, hosts=('query2', 'query1')):
     for i, t in enumerate(ts):
         d = dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date()
         c = qd.get('close', [None] * len(ts))[i]
-        if str(sym).upper() in VIX_FAMILY and d > last_us_session(now, grace_min=VIX_SETTLE_GRACE):
-            continue  # VIX 계열: 16:15 ET 정산 전 봉(장 전·장중 값이 그날 종가 자리에 들어오는 것 — 12/11 26.95 사고)
+        if SETTLE.kind_of(sym) in ('vix', 'us_rate', 'futures') and not SETTLE.is_final(sym, d, now):
+            continue  # 굳는 시각표: VIX 정산(16:15 ET)·금리 지수(15:00)·선물(17:00) 전 봉 — 12/11 VIX 26.95 사고
         if mk == 'us' and d > last_us_session(now, grace_min=10):
             continue  # 장중·마감 직후의 덜 끝난 봉
         if mk == 'kr' and d >= now.date() and now.hour * 60 + now.minute < 16 * 60:

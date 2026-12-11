@@ -315,6 +315,62 @@ def wind(seoks, date, dry):
     return 0
 
 
+def wind_dxy(seoks, date, dry):
+    """12/12 굳는 시각표(core/data/SETTLE.md): 달러인덱스는 17:00 ET(겨울 07:10 KST)에 굳어 07:00 숫자판보다 늦다.
+    굳은 뒤 풀(정산 기준 같은 prices.get_daily) 값으로 숫자판 dxy 칸만 바꾸고 final 표시. 글 속 같은 숫자도 고침."""
+    lt = rj(os.path.join(seoks, 'data', 'latest.json'), {})
+    U = date or lt.get('date')
+    bp = os.path.join(seoks, 'data', 'board', f'{U}.json')
+    raw = open(bp, encoding='utf-8').read() if os.path.exists(bp) else ''
+    if not raw:
+        return 0
+    bd = json.loads(raw)
+    dx = (bd.get('indices') or {}).get('dxy') or {}
+    if dx.get('close') is None or dx.get('final'):
+        return 0
+    sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+    try:
+        import prices as P
+        b = P.get_daily(['DX-Y.NYB'], since=(dt.date.fromisoformat(U) - dt.timedelta(days=10)).isoformat(), app='fresh-dxy') .get('DX-Y.NYB') or []
+    except Exception as e:  # noqa: BLE001
+        print('달러인덱스 풀 못 읽음:', e)
+        return 0
+    rows = [(x['date'], x['close']) for x in b if isinstance(x.get('close'), (int, float)) and x['date'] <= U]
+    if not rows or rows[-1][0] != U:
+        print(f'풍향계 {U}: 달러인덱스 아직 안 굳음 — 다음 회차')
+        return 0
+    pv, prev = round(rows[-1][1], 3), (rows[-2][1] if len(rows) > 1 else None)
+    old = float(dx['close'])
+    sp = list(dx.get('spark') or [])
+    if sp:
+        sp[-1] = pv
+    chg_old, chg_new = dx.get('chg'), (round((pv / prev - 1) * 100, 2) if prev else dx.get('chg'))
+    dx.update({'close': pv, 'chg': chg_new, 'spark': sp, 'final': True, 'asof': U,
+               'src': '달러인덱스 17:00 ET 세션 끝 값(굳은 뒤 수정판)', 'src_time': NOW.strftime('%m-%d %H:%M KST')})
+    m = re.search(r'"dxy":\{[^{}]*\}', raw)
+    if not m:
+        return 0
+    raw2 = raw[:m.start()] + '"dxy":' + json.dumps(dx, ensure_ascii=False, separators=(',', ':')) + raw[m.end():]
+    changes = [{'what': '달러인덱스', 'from': old, 'to': pv}]
+    if abs(old - pv) < 0.0005 and chg_old == chg_new:
+        changes = []
+    print(f'풍향계 {U}: 달러인덱스 {old} → {pv}(굳은 값), 등락 {chg_old} → {chg_new}')
+    if dry:
+        return 0
+    open(bp, 'w', encoding='utf-8').write(raw2)
+    cp = os.path.join(seoks, 'data', 'comments', f'{U}.json')
+    cm = rj(cp)
+    if cm and changes:
+        pairs = [(f'{old:.2f}', f'{pv:.2f}')] + ([(f'{abs(chg_old):.2f}%', f'{abs(chg_new):.2f}%')] if chg_old is not None and chg_new != chg_old else [])
+        def fn(s):
+            for a, b2 in pairs:
+                s, _ = fix_text(s, a, b2, words=('달러인덱스', '달러 인덱스', 'DXY', '달러'))
+            return s
+        wj(cp, walk(cm, fn))
+    log('wind', '증시 풍향계', changes, {'date_us': U, 'what': '달러인덱스 굳은 값'})
+    return 0
+
+
 # ── 브리프 발행 전 수치 관문(08:15, FRESH.md '발행 전 수치 관문' 표) ──
 def us_day_expected():
     """지금(KST 아침) 판이 다뤄야 할 미국 장 날짜 = 오늘 KST 날짜 전의 마지막 미국 거래일."""
@@ -371,7 +427,12 @@ def main():
             mirror_wind()
         return brief(a.date or f'{NOW:%Y-%m-%d}', a.dry)
     SINK['seoks'] = os.path.abspath(a.seoks)
-    return wind(os.path.abspath(a.seoks), a.date, a.dry)
+    r = wind(os.path.abspath(a.seoks), a.date, a.dry)
+    try:
+        wind_dxy(os.path.abspath(a.seoks), a.date, a.dry)
+    except Exception as e:  # noqa: BLE001
+        print('달러인덱스 수정판 실패(VIX는 그대로):', e)
+    return r
 
 
 if __name__ == '__main__':
