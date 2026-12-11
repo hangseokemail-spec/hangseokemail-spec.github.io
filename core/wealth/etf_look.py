@@ -3,7 +3,8 @@
 
   python3 core/wealth/etf_look.py run --ledger <seoks-ledger> [--dry]
 
-장부 보유 중 ETF(표 SRC에 있는 것)의 구성 종목·비중(상위)을 받아 장부 wealth/etf_look.json 에 둔다.
+장부 보유 중 ETF(표 SRC에 있는 것)와 최신 판단의 추천에 든 미국 ETF(12/11 — 브리프 Port 탭·추천 카드에서 누르면 속을 보여 줌)의
+구성 종목·비중(상위)을 받아 장부 wealth/etf_look.json 에 둔다. 공동 풀 us_profile의 한 줄 설명(about·desc)도 붙인다.
 - 이 파일에는 ETF마다 '공개된 구성 종목'만 들어간다. 보유 수량·비중·계좌는 쓰지 않는다
   (개별 보유와 합친 실제 노출은 화면이 거울 `etf_look`과 자기 보유로 그 자리에서 계산 — wealth/panels.js).
 - 원천 순서(ETF마다 표 SRC): ① 운용사 공개 보유 파일(live) ② 안 열리면 같은 지수를 따르는 미국 ETF로 '어림'(proxy, src='어림').
@@ -95,7 +96,9 @@ def fetch_us(sym):
         nation = [{'n': a, 'w': float(b)} for a, b in re.findall(r'\{name:"([^"]+)",y:([\d.]+)\}', cm.group(1))]
     sm = re.search(r'sectors:\[(.*?)\]', html, re.S)
     sector = [{'n': a, 'w': float(b)} for a, b in re.findall(r'\{name:"([^"]+)",y:([\d.]+)\}', sm.group(1))] if sm else []
-    return {'rows': rows, 'total': int(cnt.group(1)) if cnt else None, 'nation': nation, 'sector': sector, 'asof': None,
+    tm = re.search(r'<title>([^<]+)</title>', html)
+    title = re.sub(r'\s*(Holdings.*|\|.*)$', '', tm.group(1)).strip() if tm else ''   # 예: 'DBMF ETF' 또는 펀드 이름
+    return {'rows': rows, 'total': int(cnt.group(1)) if cnt else None, 'nation': nation, 'sector': sector, 'asof': None, 'title': title,
             'from': 'stockanalysis.com 보유 표(상위 %d종목 — 운용사 파일은 봇 차단)' % len(rows)}
 
 
@@ -212,8 +215,57 @@ def held_etfs(ledger):
     return have, unknown
 
 
+HUB = os.environ.get('RUNNER_HUB') or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+KIND_RE = re.compile(r'^(DBMF|BTAL|GLD|IAU|USMV|QQQ|QQQM|SPY|VOO|IVV|RSP|TLT|IEF|SHY|BIL|SGOV|SCHD|VIG|SMH|SOXX|XL.|KMLM|CTA|TAIL)$')
+
+
+def profile():
+    """공동 풀 미국 종목 명부(core/data/companies/us_profile.json) → 티커: (etf?, 이름, 한 줄 설명)."""
+    try:
+        d = json.load(open(os.path.join(HUB, 'core', 'data', 'companies', 'us_profile.json'), encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return {}
+    ix = {c: i for i, c in enumerate(d['cols'])}
+    g = lambda r, k: r[ix[k]] if k in ix else None  # noqa: E731
+    return {g(r, 't'): (bool(g(r, 'etf')), g(r, 'name_ko') or g(r, 'name'), g(r, 'what_ko'), g(r, 'desc_ko')) for r in d['rows']}
+
+
+def rec_etfs(ledger, prof):
+    """12/11 석스님 \"etf의 경우는 클릭하면 보유 종목 비중 보여주는 정도는 하자.. 무슨 etf인지 모를 수 있으니까\":
+    최신 판단(계좌·모아보기)의 추천 카드·모델 포트·대안에 든 미국 ETF 티커 → 이름."""
+    out = {}
+    jd = os.path.join(ledger, 'wealth', 'judgments')
+    for acc in sorted(os.listdir(jd)) if os.path.isdir(jd) else []:
+        fs = sorted(f for f in os.listdir(os.path.join(jd, acc)) if f.endswith('.json'))
+        if not fs:
+            continue
+        try:
+            j = json.load(open(os.path.join(jd, acc, fs[-1]), encoding='utf-8'))
+        except Exception:  # noqa: BLE001
+            continue
+        cand = []
+        for p in (j.get('picks') or []) + (j.get('alternatives') or []) + (j.get('model_ports') or []):
+            if not isinstance(p, dict):
+                continue
+            cand += [(k, None) for k in (p.get('weights') or {}) if isinstance(p.get('weights'), dict)]
+            cand += [(h.get('ticker'), h.get('kind')) for h in (p.get('holdings') or []) if isinstance(h, dict)]
+        for t, kind in cand:
+            t = str(t or '').upper().strip()
+            if not re.match(r'^[A-Z][A-Z.\-]{0,5}$', t) or t in SRC:
+                continue
+            pr = prof.get(t)
+            if kind == 'ETF' or (pr and pr[0]) or KIND_RE.match(t):
+                out[t] = (pr[1] if pr else None) or t
+    return out
+
+
 def collect(ledger, old=None):
     have, unknown = held_etfs(ledger)
+    prof = profile()
+    for t, nm in rec_etfs(ledger, prof).items():  # 추천에만 든 미국 ETF도 같은 표로(stockanalysis 보유 표)
+        if t not in have:
+            SRC[t] = {'kind': 'us', 'sym': t.lower().replace('.', '-'), 'rec': True}
+            have[t] = nm
     old = (old or {}).get('etfs') or {}
     out, notes = {}, []
     base = prev_biz(dt.datetime.now(KST).date() - dt.timedelta(days=1))
@@ -275,9 +327,17 @@ def collect(ledger, old=None):
             notes.append('%s: %s' % (code, err))
             continue
         rows = [r for r in res['rows'] if r.get('w')]
+        if name == code and res.get('title') and res['title'].upper() not in (code, code + ' ETF'):
+            name = res['title']
         e = {'name': name, 'idx': s['idx'] if 'idx' in s else None, 'src': res.get('src'), 'kind': res.get('kind'),
              'asof': res.get('asof'), 'total': res.get('total'), 'covered': round(sum(r['w'] for r in rows), 2),
              'from': res.get('from'), 'rows': rows}
+        pr = prof.get(code)
+        if pr and (pr[2] or pr[3]):
+            e['about'] = pr[2] or ''
+            e['desc'] = pr[3] or ''
+        if s.get('rec'):
+            e['rec'] = True   # 보유 아님 — 추천에만 든 ETF
         for k in ('proxy', 'note', 'nation', 'sector', 'stale'):
             if res.get(k):
                 e[k] = res[k]

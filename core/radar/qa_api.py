@@ -14,6 +14,7 @@
        (12/9 20:46 석스님 "어디서든 옵션에 api키 넣으면 되게 하고.. 비번만 맞추면 볼 수 있게"). 값은 <state>/radar_opt.json(0600, 서비스만)
        에만 — 화면에는 끝 네 글자만, 기록·저장소·응답 어디에도 키 값 없음. /radar/qa는 이 키·모델을 쓴다(머리글 X-Claude-Key가 오면 그것 먼저).
   (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint} · POST /wealth/ack {id}('봤음')
+  (12/11 브리프 Port 탭) GET /wealth/pick → 모아보기 최신 판단·성적·ETF 속만(가벼운 판)
   (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표·물어보기) · POST /wealth/book → core/wealth/book.py 규칙으로 적용 · GET·POST /wealth/qa {text} → 물어보기
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
        → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
@@ -741,6 +742,18 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 if BOOK is None:
                     return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
                 return self._send(200, {'ok': True, 'qa': BOOK.read_book(store.L).get('qa') or []})
+            if path.endswith('/wealth/pick'):
+                # 12/11 석스님 "포트를 읽는데 너무 오래걸리는데": 브리프 Port 탭은 장부 전체(약 600KB — 판단 이력이 대부분) 대신
+                # 모아보기 최신 판단·성적·ETF 속만(약 1/5). 같은 잠금 쿠키.
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if BOOK is None:
+                    return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
+                b = BOOK.read_book(store.L)
+                pf = b.get('perf') or {}
+                return self._send(200, {'ok': True, 'j': ((b.get('judgments') or {}).get('all') or {}).get('latest'),
+                                        'perf': {'score': {'month': (pf.get('score') or {}).get('month')}, 'model': pf.get('model')},
+                                        'etf_look': b.get('etf_look'), 'synced_at': b.get('synced_at')})
             if path.endswith('/wealth/book'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})

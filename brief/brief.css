@@ -1338,3 +1338,26 @@ main{overflow-wrap:break-word}
 .pt-lock .head{margin:0 0 8px}
 @media (max-width:760px){.pt-g{grid-template-columns:1fr}.pt-ev li{grid-template-columns:1fr;gap:2px}.pt-card{padding:14px 14px 12px}}
 @media (max-width:440px){.pt-c{min-height:46px;padding:5px 6px}.pt-c b{font-size:12px}.pt-bt th,.pt-bt td{padding:8px 4px;font-size:13px}}
+/* Port 탭 2판(12/11 19:42 석스님): 머리 글 조금 작게·양쪽 정렬, 원그래프, ETF 속, 근거 칸에 한 토막 */
+.pt-head{font-family:var(--serif);font-weight:900;font-size:clamp(21px,2.6vw,27px);line-height:1.55;letter-spacing:-.02em;margin:0;text-align:justify;text-align-last:left;word-break:keep-all;color:var(--ink)}
+.pt-old{color:var(--brass);font-weight:600}
+.pt-dn{display:grid;grid-template-columns:minmax(150px,190px) 1fr;gap:14px;align-items:center}
+.pt-dn svg{width:100%;height:auto;display:block}
+.pt-dl{font-size:9.5px;font-weight:800;fill:#fff;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.pt-dl.e{fill:var(--ink)}
+.pt-dc{font-size:15px;font-weight:900;fill:var(--ink);text-anchor:middle;font-family:var(--sans)}
+.pt-dc.s{font-size:11px;font-weight:700;fill:var(--mute)}
+.pt-dn .pt-leg{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin:0}
+.pt-etf{border:1px solid var(--rule);background:#fff;border-radius:8px;padding:1px 7px;font-weight:800;font-size:13.5px;cursor:pointer;color:var(--ink);min-height:28px}
+.pt-etf span{font-weight:700;font-size:11.5px;color:var(--brass)}
+.pt-etf[aria-expanded=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pt-etf[aria-expanded=true] span{color:var(--brass2)}
+.pt-etfbox{margin-top:12px;background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:10px 14px}
+.pt-ebh{margin:0;font-size:15px}
+.pt-ebd{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--ink2)}
+.pt-ebt td:first-child{text-align:left}.pt-ebt td small{color:var(--mute);font-size:11.5px}
+.pt-c{justify-content:flex-start;min-height:64px}
+.pt-c b i{font-style:normal;font-weight:700;font-size:11px;opacity:.85;margin-left:2px}
+.pt-c small{font-size:11.5px;line-height:1.35;font-weight:600;margin-top:2px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:760px){.pt-dn{grid-template-columns:150px 1fr}}
+@media (max-width:440px){.pt-dn{grid-template-columns:1fr}.pt-dn svg{max-width:200px;margin:0 auto}.pt-c{min-height:58px}}

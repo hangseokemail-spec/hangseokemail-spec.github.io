@@ -23,14 +23,28 @@
   }
   const tk = t => { const k = String(t || '').toUpperCase(), c = k === 'GOOG' ? 'GOOGL' : k === 'BRK-B' || k === 'BRK.B' ? 'BRK-A' : k; return T100 && T100.has(c) ? `<a href="/top100/#co-${esc(c.toLowerCase())}" target="_blank" rel="noopener">${esc(k)}</a>` : esc(k); };
 
+  /* 12/11 19:42 석스님 "포트를 읽는데 너무 오래걸리는데": ① 가벼운 길 /api/wealth/pick(장부 전체 600KB 대신 최신 판단·성적·ETF 속만)
+     ② 이 기기에 마지막 판을 두고 먼저 그린 뒤 새 판이 오면 바꿔 그림 ③ 잠금 확인(/api/radar/me)은 401일 때만 한 번. */
+  const CK = 'seoks-brief-port-v1';
+  const cacheGet = () => { try { return JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) { return null; } };
+  const cachePut = d => { try { localStorage.setItem(CK, JSON.stringify(d)); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } };
+  async function pull(path) { const r = await fetch(path, {cache: 'no-store'}); return {r, j: r.ok ? await r.json() : null}; }
   async function book() {
     try {
-      await fetch('/api/radar/me', {cache: 'no-store'}).catch(() => null);   // 옛 쿠키(Path=/api/radar)를 /api 전체로 다시 심음
-      const r = await fetch('/api/wealth/book', {cache: 'no-store'});
+      let {r, j} = await pull('/api/wealth/pick');
+      if (r.status === 401 || r.status === 403) {
+        await fetch('/api/radar/me', {cache: 'no-store'}).catch(() => null);   // 옛 쿠키(Path=/api/radar)를 /api 전체로 다시 심음
+        ({r, j} = await pull('/api/wealth/pick'));
+      }
+      if (r.status === 404) {   // 서버가 아직 옛 판이면 장부 전체로
+        ({r, j} = await pull('/api/wealth/book'));
+        if (j) { const b = j.book || {}; j = {j: ((b.judgments || {}).all || {}).latest, perf: b.perf, etf_look: b.etf_look}; }
+      }
       if (r.status === 401 || r.status === 403) return {lock: true};
-      if (!r.ok) return {err: `서버 ${r.status}`};
-      const j = await r.json();
-      return {b: j.book || null};
+      if (!r.ok || !j) return {err: `서버 ${r.status}`};
+      const d = {j: j.j || null, perf: j.perf || {}, etf_look: j.etf_look || null, got: Date.now()};
+      cachePut(d);
+      return {d};
     } catch (e) { return {err: '서버에 닿지 못함'}; }
   }
 
@@ -45,20 +59,45 @@
   const kindOf = (p, k) => (arr(p.holdings).find(h => h.ticker === k) || {}).kind || (ETF_RE.test(k) ? 'ETF' : '기업');
   function firstLine(s) { const t = txt(s).split('—').slice(1).join('—').trim() || txt(s); const m = t.match(/^(.+?[.다요])(\s|$)/); return (m ? m[1] : t).trim(); }
 
-  /* 비중 막대 — 100% 가로 막대 한 줄 + 아래 이름표. 기업은 진한 색, ETF는 옅은 색 */
-  function wbar(p) {
+  /* 비중 원그래프(12/11 석스님 "막대보다는 원형이 좀 더 직관적") — 기업은 진한 색, ETF는 옅은 색 + 빗금. ETF 이름을 누르면 속(보유 종목 비중) */
+  function donut(p, id) {
     const W = Object.entries(p.weights || {}).map(([k, v]) => [k, +v]).filter(([, v]) => v > 0);
     if (!W.length) return '';
     const sum = W.reduce((a, [, v]) => a + v, 0) || 100;
     const rows = W.map(([k, v]) => ({k, v, etf: kindOf(p, k) === 'ETF'})).sort((x, y) => (x.etf - y.etf) || (y.v - x.v));
     let ci = 0, ei = 0;
     rows.forEach(r => { r.col = r.etf ? PALETTE[(ei++ + 3) % PALETTE.length] : PALETTE[ci++ % PALETTE.length]; });
-    return `<div class="pt-bar" role="img" aria-label="${esc(p.title || '')} 비중">${rows.map(r => `<i class="${r.etf ? 'e' : ''}" style="width:${(r.v / sum * 100).toFixed(2)}%;background:${r.col}" title="${esc(r.k)} ${r.v}%">${r.v / sum >= 0.09 ? esc(r.k) : ''}</i>`).join('')}</div>
-      <ul class="pt-leg">${rows.map(r => `<li><i class="${r.etf ? 'e' : ''}" style="background:${r.col}"></i><b>${tk(r.k)}</b> <span class="num">${fmt(r.v, r.v % 1 ? 1 : 0)}%</span>${r.etf ? ' <small>ETF</small>' : ''}</li>`).join('')}</ul>`;
+    const R = 74, r0 = 46, C = 90, pid = `${id}hz`;
+    let t0 = -Math.PI / 2;
+    const pt = (rad, a) => `${(C + rad * Math.cos(a)).toFixed(2)},${(C + rad * Math.sin(a)).toFixed(2)}`;
+    const seg = rows.map(r => {
+      const da = r.v / sum * Math.PI * 2, t1 = t0 + da, big = da > Math.PI ? 1 : 0, mid = t0 + da / 2;
+      const d = rows.length === 1 ? `M${pt(R, 0)}A${R},${R} 0 1 1 ${pt(R, Math.PI)}A${R},${R} 0 1 1 ${pt(R, 0)}M${pt(r0, 0)}A${r0},${r0} 0 1 0 ${pt(r0, Math.PI)}A${r0},${r0} 0 1 0 ${pt(r0, 0)}Z`
+        : `M${pt(R, t0)}A${R},${R} 0 ${big} 1 ${pt(R, t1)}L${pt(r0, t1)}A${r0},${r0} 0 ${big} 0 ${pt(r0, t0)}Z`;
+      t0 = t1;
+      const [lx, ly] = pt((R + r0) / 2, mid).split(',');
+      return `<path d="${d}" fill="${r.col}" fill-opacity="${r.etf ? .5 : 1}" fill-rule="evenodd"><title>${esc(r.k)} ${r.v}%</title></path>${r.etf ? `<path d="${d}" fill="url(#${pid})" fill-rule="evenodd" pointer-events="none"/>` : ''}${r.v / sum >= .07 ? `<text x="${lx}" y="${ly}" class="pt-dl${r.etf ? ' e' : ''}">${esc(r.k)}</text>` : ''}`;
+    }).join('');
+    const nE = rows.filter(r => r.etf).length;
+    return `<div class="pt-dn"><svg viewBox="0 0 180 180" role="img" aria-label="${esc(p.title || '')} 비중 원그래프"><defs><pattern id="${pid}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-width="2" opacity=".8"/></pattern></defs>${seg}<text x="${C}" y="${C - 2}" class="pt-dc">${rows.length}종목</text><text x="${C}" y="${C + 15}" class="pt-dc s">${nE ? `ETF ${nE}` : '기업만'}</text></svg>
+      <ul class="pt-leg">${rows.map(r => `<li><i class="${r.etf ? 'e' : ''}" style="background:${r.col}"></i>${r.etf ? `<button type="button" class="pt-etf" data-etf="${esc(r.k)}" aria-expanded="false">${esc(r.k)} <span>속 ›</span></button>` : `<b>${tk(r.k)}</b>`} <span class="num">${fmt(r.v, r.v % 1 ? 1 : 0)}%</span></li>`).join('')}</ul></div>
+      <div class="pt-etfbox" hidden></div>`;
+  }
+  /* ETF 속 — 서버 wealth-etf-look이 받는 공개 구성 종목(상위)·한 줄 설명(core/wealth/etf_look.py). 코드만, AI 없음 */
+  let ETF = {};
+  function etfBox(t) {
+    const e = ETF[t];
+    if (!e) return `<p class="note"><b>${esc(t)}</b> — 아직 구성 종목을 받지 못했다. 서버가 판단 뒤(화~토 07:55)·매주 일요일에 받아 온다.</p>`;
+    const rows = (e.rows || []).slice(0, 10);
+    const rest = e.covered != null ? Math.max(0, 100 - e.covered) : null;
+    return `<div class="pt-eb"><p class="pt-ebh"><b>${esc(t)}</b> ${esc(e.name && e.name !== t ? e.name : '')}${e.kind === '대용' ? ' <span class="bf-chip">어림</span>' : ''}</p>
+      ${e.about || e.desc ? `<p class="pt-ebd" data-g>${esc(e.desc || e.about)}</p>` : e.idx ? `<p class="pt-ebd">${esc(e.idx)} 따라감</p>` : ''}
+      ${rows.length ? `<table class="board num pt-ebt"><thead><tr><th>담은 것</th><th>비중</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${tk(r.k)}</b> <small>${esc(r.n || '')}</small></td><td>${fmt(r.w, 1)}%</td></tr>`).join('')}${(e.rows || []).length > 10 || rest ? `<tr><td class="note">그 밖${e.total ? ` (모두 ${fmt(e.total, 0)}종목)` : ''}</td><td>${fmt(Math.max(0, 100 - rows.reduce((a, r) => a + (+r.w || 0), 0)), 1)}%</td></tr>` : ''}</tbody></table>` : ''}
+      <p class="note">${esc(e.note || e.from || '')}${e.asof ? ` · 기준 ${esc(e.asof)}` : ''}${e.stale ? ' · 지난주 것' : ''}</p></div>`;
   }
   /* 근거 9칸 — 색 칸 3×3(누르면 아래 펼친 목록의 그 줄로) */
   function nine(ev, id) {
-    return `<div class="pt-nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); return `<a href="#${id}-${k}" class="pt-c ${l}" data-pt="${id}-${k}" title="${esc(txt(v) || '자료 없음')}"><b>${nm}</b><small>${LVW[l]}</small></a>`; }).join('')}</div>`;
+    return `<div class="pt-nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); const t = txt(v); return `<a href="#${id}-${k}" class="pt-c ${l}" data-pt="${id}-${k}" title="${esc(t || '자료 없음')}"><b>${nm} <i>${LVW[l]}</i></b>${t ? `<small>${esc(t.length > 34 ? t.slice(0, 33) + '…' : t)}</small>` : ''}</a>`; }).join('')}</div>`;
   }
   function evList(ev, id) {
     return `<ol class="pt-ev">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); return `<li class="${l}" id="${id}-${k}"><b>${nm}</b><span data-g>${v && txt(v) ? esc(txt(v)) : '<span class="note">자료 없음</span>'}${v && v.asof ? ` <small>(${esc(v.asof)})</small>` : ''}</span></li>`; }).join('')}</ol>`;
@@ -99,7 +138,7 @@
       ${thesis ? `<p class="pt-th" data-g>${esc(thesis)}</p>` : ''}
       ${p.note ? `<p class="note" data-g>${esc(txt(p.note))}</p>` : ''}
       <div class="pt-g">
-        <div><p class="lab">담는 것</p>${wbar(p) || '<p class="note">비중 자료 없음</p>'}${ins.length || outs.length || p.when ? `<p class="pt-io">${outs.length ? `<span><b>뺀다</b> ${outs.map(tk).join(', ')}</span>` : ''}${ins.length ? `<span><b>넣는다</b> ${ins.map(tk).join(', ')}</span>` : ''}${p.when ? `<span><b>언제</b> ${esc(txt(p.when))}</span>` : ''}</p>` : ''}</div>
+        <div><p class="lab">담는 것</p>${donut(p, id) || '<p class="note">비중 자료 없음</p>'}${ins.length || outs.length || p.when ? `<p class="pt-io">${outs.length ? `<span><b>뺀다</b> ${outs.map(tk).join(', ')}</span>` : ''}${ins.length ? `<span><b>넣는다</b> ${ins.map(tk).join(', ')}</span>` : ''}${p.when ? `<span><b>언제</b> ${esc(txt(p.when))}</span>` : ''}</p>` : ''}</div>
         <div><p class="lab">근거 9칸 <small>초록 좋음 · 노랑 보통 · 빨강 조심</small></p>${nine(p.ev, id)}${watch ? `<p class="note">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'.</p>` : ''}</div>
       </div>
       <p class="lab pt-lab2">과거로 돌려 보면</p>${btTable(p.backtest || {}, j.benchmarks)}${after(perf, p.direction || p.title)}
@@ -135,36 +174,55 @@
     };
   }
 
-  async function show(el) {
-    if (!el.dataset.done) el.innerHTML = '<div class="empty">자산관리사 장부를 여는 중입니다.</div>';
-    const [res] = await Promise.all([book(), loadT100()]);
-    if (res.lock) return lockBox(el);
-    if (res.err) { el.innerHTML = `<div class="empty">자산관리사 장부에 닿지 못했습니다(${esc(res.err)}). 잠시 뒤 다시 열어 주세요. <a href="/wealth/">자산관리사 ›</a></div>`; return; }
-    const B = res.b || {}, J = B.judgments || {}, j = J.all && J.all.latest;
+  function draw(el, d, fresh) {
+    const j = d.j, perf = d.perf || {};
+    ETF = (d.etf_look && d.etf_look.etfs) || {};
     if (!j) { el.innerHTML = '<div class="empty">아직 모아보기 판단이 없습니다. 판단이 나오면 추천 포트가 여기에 뜹니다.</div>'; return; }
-    el.dataset.done = 1;
-    const P = picksOf(j), M = arr(j.model_ports), perf = B.perf || {};
+    const P = picksOf(j), M = arr(j.model_ports);
     const bm = j.benchmarks ? Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${p0(((v || {})['3y'] || {}).cagr)}·${p0(((v || {})['3y'] || {}).mdd)}`).join(' · ') : '';
     const sc = perf.score && perf.score.month;
-    el.innerHTML = `<p class="dateline bf-date"><b>자산관리사 판단</b>${j.at ? ` · ${when(j.at)}` : ''} · 모아보기 기준</p>
+    el.innerHTML = `<p class="dateline bf-date"><b>자산관리사 판단</b>${j.at ? ` · ${when(j.at)}` : ''} · 모아보기 기준${fresh ? '' : ' <span class="pt-old">· 저장된 판 — 새 판 받는 중</span>'}</p>
       <section class="pt-top"><p class="bf-kick">자산관리사 추천 포트</p>
-        <h1 class="head">${esc(j.thesis || j.headline || '지금 시대에 맞춰 짠 포트')}</h1>
+        <p class="pt-head" data-textfit>${esc(j.thesis || j.headline || '지금 시대에 맞춰 짠 포트')}</p>
         ${j.thesis && j.headline && j.headline !== j.thesis ? `<p class="lede" data-g>${esc(j.headline)}</p>` : ''}
         ${sc ? `<p class="pt-sc">이번 달 <b>S&amp;P 500</b> <span class="num ${cls(sc.spy)}">${sg(sc.spy)}</span> · <b>${esc(sc.model_label || '추천 포트')}</b> <span class="num ${cls(sc.model)}">${sg(sc.model)}</span></p>` : ''}
       </section>
       ${P.length ? `<h2 class="sec">추천 ${P.length} <small>포트마다 한 문장 논지 · 담는 것 · 근거 9칸 · 과거 성적</small></h2><div class="pt-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : '<p class="note">이번 판단엔 추천이 없습니다.</p>'}
       ${M.length && !arr(j.picks).length ? oldTable(M, perf) : ''}
       ${bm ? `<p class="note">비교(3년 CAGR·MDD) — ${bm}</p>` : ''}
-      <p class="note bf-foot">투자 권유가 아니라 장부 자료로 낸 점검이다. 결정은 석스님 몫. 계좌별 판단·백테스트·트리거는 <a href="/wealth/">자산관리사</a>에서. 종목 이름을 누르면 TOP100 분석.</p>`;
+      <p class="note bf-foot">투자 권유가 아니라 장부 자료로 낸 점검이다. 결정은 석스님 몫. 계좌별 판단·백테스트·트리거는 <a href="/wealth/">자산관리사</a>에서. 종목 이름을 누르면 TOP100 분석, ETF는 '속 ›'을 누르면 담은 종목.</p>`;
     if (typeof gloss === 'function') gloss(el);
+    if (window.TextFit && window.TextFit.run) window.TextFit.run(el);
     el.querySelectorAll('[data-pt]').forEach(a => a.onclick = ev => {
       ev.preventDefault();
       const li = el.querySelector('#' + CSS.escape(a.dataset.pt)); if (!li) return;
-      const d = li.closest('details'); if (d) d.open = true;
-      const d2 = d && d.parentElement && d.parentElement.closest('details'); if (d2) d2.open = true;
+      const d1 = li.closest('details'); if (d1) d1.open = true;
+      const d2 = d1 && d1.parentElement && d1.parentElement.closest('details'); if (d2) d2.open = true;
       el.querySelectorAll('.pt-ev li.on').forEach(x => x.classList.remove('on')); li.classList.add('on');
       li.scrollIntoView({behavior: 'smooth', block: 'center'});
     });
+    el.querySelectorAll('[data-etf]').forEach(b => b.onclick = () => {
+      const box = b.closest('.pt-g').querySelector('.pt-etfbox'), t = b.dataset.etf, open = b.getAttribute('aria-expanded') === 'true';
+      b.closest('.pt-g').querySelectorAll('[data-etf]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+      if (open) { box.hidden = true; return; }
+      b.setAttribute('aria-expanded', 'true'); box.innerHTML = etfBox(t); box.hidden = false;
+      if (window.TextFit && window.TextFit.run) window.TextFit.run(box);
+    });
+  }
+
+  let LAST = null;
+  async function show(el) {
+    const c = cacheGet();
+    if (c && c.j) { LAST = c; draw(el, c, false); }
+    else el.innerHTML = '<div class="empty">자산관리사 장부를 여는 중입니다.</div>';
+    loadT100().then(() => { if (LAST && el.isConnected) draw(el, LAST, LAST !== c); });   // TOP100 링크는 늦게 와도 됨
+    const res = await book();
+    if (res.lock) return lockBox(el);
+    if (res.err) {
+      if (c && c.j) { const o = el.querySelector('.pt-old'); if (o) o.textContent = ` · 저장된 판(${res.err} — 새 판을 못 받음)`; return; }
+      el.innerHTML = `<div class="empty">자산관리사 장부에 닿지 못했습니다(${esc(res.err)}). 잠시 뒤 다시 열어 주세요. <a href="/wealth/">자산관리사 ›</a></div>`; return;
+    }
+    LAST = res.d; draw(el, res.d, true);
   }
   window.BRIEF_PORT = {show};
 })();
