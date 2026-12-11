@@ -230,6 +230,8 @@ B.leaders = () => {
       <p class="h">최근 상승을 이끈 종목(상대 강도 상위 ${n})이 50일 평균 주가 위에 있으면 '버팀', 아래로 내려가면 '꺾임'. 대장주가 하나둘 꺾이면 시장 고점이 가깝다는 신호라 낙폭 경고등의 '주도주 약화' 점수에도 들어간다. 종목을 누르면 차트.</p>
       <div class="cols"><div><p class="lab up">버팀 ${k}</p><div class="chips">${held.map(chip).join('') || '<span class="none">없음</span>'}</div></div>
         <div><p class="lab dn">꺾임 ${lost.length} <small>50일 평균 아래</small></p><div class="chips">${lost.map(chip).join('') || '<span class="none">없음</span>'}</div></div></div>
+      <p class="h"><b>그래서</b> ${k / n >= .75 ? '대장주가 버티면 지수가 빠져도 조정이 얕은 편이고, 반등도 이들이 먼저 이끄는 일이 많다.' : k / n >= .5 ? '버티는 쪽과 꺾인 쪽이 갈렸다. 반등은 버티는 종목에서 먼저 나오는 일이 많고, 꺾인 종목은 50일 평균을 되찾기 전까지 힘이 약한 경우가 많다.' : '대장주가 무너지면 지수 고점이 이미 지났을 가능성이 크다. 새로 사기보다 지키는 쪽이 과거 흐름과 맞는다.'}${(() => { const ax = arr => arr.filter(x => ['ai', 'semi', 'cyber'].includes(axOf(x.t))).length; const lA = ax(lost), hA = ax(held);
+        return lost.length && lA / lost.length >= .5 && hA / Math.max(1, held.length) < .5 ? ' 지금은 꺾인 쪽이 AI·반도체·보안이고 버티는 쪽은 그 밖 업종이라, 시장을 이끌던 자리가 옮겨 가는 중으로 읽힌다.' : ''; })()}</p>
       ${how}
     </section>`;
 };
@@ -255,6 +257,7 @@ B.pulse = () => {
       <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
         <p class="f num">${F['분산일(25일, SPY·QQQ 중 많은 쪽)'] != null ? `분산일 25일 중 ${fmt(F['분산일(25일, SPY·QQQ 중 많은 쪽)'], 0)}번 · ` : ''}${F['50일선 위 종목%'] != null ? `50일선 위 종목 ${fmt(F['50일선 위 종목%'], 0)}% · ` : ''}${F['방어−공격 섹터 20일%'] != null ? `방어−공격 섹터 20일 ${pct(F['방어−공격 섹터 20일%'], 1)} · ` : ''}SPY 50일선 ${F['SPY 50일선 위'] ? '위' : '아래'} · 바닥 신호 ${fmt(t.bottom_score, 0)}(${esc(t.bottom_band || '')})</p></div>
       <p class="h"><b>어떻게 읽나</b> 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>크게 빠질 확률</b>은 가른다 — 정상·주의·경계는 평소와 비슷하고, 위험·심각에서 두세 배로 뛴다. 그래서 불은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p>
+      <p class="h"><b>그래서</b> ${['위험', '심각'].includes(band) ? `'떨어질 확률이 크다'가 아니라 <b>크게 빠질 꼬리가 두꺼워졌다</b>는 뜻이다 — 이 구간에서도 20일 뒤 오른 때가 ${fmt(st.up20, 0)}%였지만, 한 달 안에 5% 넘게 빠진 때가 평소의 ${fmt(r, 1)}배였다. 그래서 다 팔기보다 빚·추격 매수를 줄이고, 살 때는 나눠 사고, 손절선을 미리 정해 두는 쪽이 이 숫자와 맞는다.` : '급락 확률이 평소 수준이라 이 경고등만으로 비중을 바꿀 까닭은 적다.'} '심각'이 가장 높은 단계라 이 확률은 ${fmt(mx, 0)}%보다 더 오르지 않는다(점수만 ${fmt(t.top_score, 0)}/100에서 오르내림).</p>
     </section>`;
   }
   let both = '';

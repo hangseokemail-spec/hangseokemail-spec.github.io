@@ -1039,7 +1039,8 @@ i.k{font-style:normal;font-weight:800;padding:0 5px;border-radius:4px}i.k.b{back
   .bf-side .bf-axes{grid-template-columns:1fr;gap:10px;margin-top:0}
   .bf-side .bf-fork{margin-top:12px}
   .bf-meaning>.bf-kick,.bf-meaning>h1.head,.bf-meaning>.lede{max-width:700px}
-  .bf-contra,.bf-deb,.bf-read,.bf-sn,.review{max-width:880px}
+  .bf-contra,.bf-deb,.bf-read,.review{max-width:880px}
+  .bf-sn{max-width:none}   /* 12/11 석스님: 레이더 신호와 소음 상자 폭을 아래 조건판과 맞춤 */
   .bf-contra p,.bf-deb p,.bf-read{max-width:700px}
 }
 @media (min-width:1300px){
