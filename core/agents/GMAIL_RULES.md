@@ -40,6 +40,7 @@
 | google cloud·AI Studio·NotebookLM·Google One·openrouter·finnhub·readme·equibles·roic·palantir·TMDB 가입·안내 | 서비스 알림 | 보관 |
 | Anthropic·OpenAI 제품 변경 공지(기능 종료 등) | 확인 필요 | 받은편지함(쓰는 도구라) |
 | ChatGPT 작업 결과 메일([Task Update]) | 서비스 알림 | 보관 |
+| 그록 예약 작업 결과(보낸 곳 x.ai·grok.com, 또는 제목·본문 `[그록답]`) (12/11 추가) | 그록답 | **먼저 `core/agents/grokchat/README.md` 2절대로 답을 허브 `out/`·판·hq 편지로 옮긴 뒤** 보관·읽음 |
 | glassdoor · reddit · jamanetwork · consensus · onesignal · alpaca 광고 · googlecloud/googledev 마케팅 · youtube · maily 뉴스레터 · Google Play 안내 | 소식·광고 | 보관·읽음 |
 | Google 서치콘솔 월간 실적(sc-noreply@google.com) · alpaca 점검·API 안내 | 서비스 알림 | 보관·읽음 |
 | 닌텐도 계정 비밀번호 변경 안내(ccg.nintendo.com) 등 게임 계정 보안 | 확인 필요 | 가장 최근 1통만 받은편지함 |
