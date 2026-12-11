@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T16:26+09:00",
+ "made": "2026-12-11T16:25+09:00",
  "mode": "real",
  "ok": true,
  "n_target": 53,
@@ -7,17 +7,17 @@
   "code": "0236J0",
   "name": "마이티 미국피지컬AI액티브",
   "row": {
-   "cntr_dt": "20261210",
-   "cur_prc": "+8290",
-   "pre_sig": "2",
-   "pred_pre": "+55",
-   "pre_rt": "+0.67",
-   "trde_qty": "9357",
-   "nav": "+8405.26",
-   "acc_trde_prica": "78",
+   "cntr_dt": "20261211",
+   "cur_prc": "-7965",
+   "pre_sig": "5",
+   "pred_pre": "-325",
+   "pre_rt": "-3.92",
+   "trde_qty": "45338",
+   "nav": "-8090.11",
+   "acc_trde_prica": "359",
    "navidex_dispty_rt": "0.00",
-   "navetfdispty_rt": "-1.39",
-   "trace_eor_rt": "1930",
+   "navetfdispty_rt": "-1.57",
+   "trace_eor_rt": "1914",
    "trace_cur_prc": "0",
    "trace_pred_pre": "0",
    "trace_pre_sig": "3"
@@ -27,6 +27,6 @@
  "n_ok": 53,
  "n_fail": 0,
  "fails": [],
- "asof": "2026-12-10",
+ "asof": "2026-12-11",
  "calls": 53
 }
