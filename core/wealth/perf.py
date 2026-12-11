@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 
-DIR_KEY = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '바벨': 'barbell'}
+DIR_KEY = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell'}
 PERIODS = (('1w', 5), ('1m', 21), ('3m', 63), ('ytd', None), ('all', None))
 BENCH = ('SPY', 'QQQ')
 BUY_WORDS = ('산다', '일부', 'buy', 'add')

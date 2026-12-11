@@ -12,7 +12,7 @@ const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 const sgn = (x, d = 1) => (x == null || !isFinite(x) ? '–' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}%`);
 const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const P = () => BOOK.data?.perf || {};
-const DIRK = { '공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', 바벨: 'barbell' };
+const DIRK = { '공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', 바벨: 'barbell' };
 const PNAME = { all: '나(모아보기)', SPY: 'S&P 500', QQQ: '나스닥100', picks: '추천 포트' };
 const pname = (k) => PNAME[k] || (k.startsWith('blank-') ? `백지 ${Object.keys(DIRK).find((d) => k.endsWith(`-${DIRK[d]}`)) || ''}` : k.startsWith('path-') ? `당신 길 ${Object.keys(DIRK).find((d) => k.endsWith(`-${DIRK[d]}`)) || ''}` : /^a\d+$/.test(k) ? '이 계좌' : k);
 
