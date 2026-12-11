@@ -8,7 +8,7 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 토요일 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
       "order": [
         "brief",
         "seokonomy",
@@ -156,7 +156,7 @@
       "id": "seokonomy",
       "name": "석코노미",
       "kind": "주간 판정지",
-      "desc": "토 10:00 — 이야기 지도·세 축 깊이·내 논리 판정·다음 주 후보",
+      "desc": "일 07:00 — 이야기 지도·세 축 깊이·내 논리 판정·다음 주 후보",
       "group": "weekly",
       "tab": "market",
       "url": "/seokonomy/",
@@ -174,11 +174,11 @@
       },
       "schedule": {
         "days": [
-          6
+          0
         ],
-        "time": "10:00"
+        "time": "07:00"
       },
-      "read": "새 틀 /seokonomy/(첫 호 12/12 토 10:00 — 그때까지 static 표지). 첫 호 공개 커밋에서 index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1)로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김",
+      "read": "새 틀 /seokonomy/(첫 호 12/13 일 07:00 — 12/12 석스님 결정으로 토 10:00에서 옮김, 그때까지 static 표지). 첫 호 공개 커밋에서 index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1)로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김",
       "summaryTone": "한다체"
     },
     {

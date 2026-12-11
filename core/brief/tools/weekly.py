@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""석코노미 잠금·공개 (서버 작업 seokonomy-lock 토 09:50 · seokonomy-release 토 09:57, 2026-12-08 B 실행기 — 계약 1·11절).
+"""석코노미 잠금·공개 (서버 작업 seokonomy-lock 일 06:50 · seokonomy-release 일 06:57 → 일 07:00 공개 — 12/12 석스님 결정으로 토 10:00에서 옮김. 판 키(<토>)는 그 주 토요일 그대로, 일요일 실행은 어제를 키로. 2026-12-08 B 실행기 — 계약 1·11절).
 
     python3 core/brief/tools/lock.py --pre  --weekly [--date 토] [--src 파일]   검사만(통과 0 · 고칠 것 1) — 편집장 09:40
     python3 core/brief/tools/lock.py --lock --weekly [--date 토]                대기판 → 숫자 끼움 → core/seokonomy/locked/<토>.json
@@ -67,7 +67,9 @@ def judge(A, out_root=ROOT):
     if reh and reh.get('ed'):
         sat = dt.date.fromisoformat(reh['ed'])
     else:
-        sat = d or (now.date() + dt.timedelta(days=(5 - now.date().weekday()) % 7))
+        # 12/12 석스님 "석코노미는 일요일 오전 7시에" — 판 키는 그 주 토요일 그대로, 일요일에 돌면 어제(토)
+        sat = d or (now.date() - dt.timedelta(days=1) if now.date().weekday() == 6
+                    else now.date() + dt.timedelta(days=(5 - now.date().weekday()) % 7))
     asof = (reh or {}).get('asof') or T.last_us_before(sat).isoformat()
     wr = f'core/brief/rehearsal/{sat.isoformat()}/' if reh else f'core/seokonomy/hold/{sat.isoformat()}/'
     return sat.isoformat(), bool(reh), wr, asof, now
@@ -332,7 +334,7 @@ def cmd_release(A):
     idx = jload(ip, {}) or {}
     rows = [x for x in idx.get('issues') or [] if x.get('date') != sat]
     rows.append({'issue': doc.get('issue'), 'date': sat, 'headline': headline_of(doc), 'summary': (doc.get('summary') or '').strip(),
-                 'reading': reading_of(doc), 'range': doc.get('range') or ''})
+                 'reading': reading_of(doc), 'range': doc.get('range') or '', 'pub': now.date().isoformat()})
     rows.sort(key=lambda x: x.get('date') or '', reverse=True)
     jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'issues': rows})
     np_ = register_preds(doc)

@@ -1,7 +1,9 @@
 # RUN-weekly — 「석코노미」 제작 지시서 (원본, 2026-12-08 B 실행기 — 1호 2026-12-12)
 
 지시문은 고정, 절차는 이 파일만 고친다. 설계 원본 `core/seokonomy/PLAN.md`(1·2·3절), 경로·칸 이름 `core/brief/CONTRACT.md`(2판 13절 석코노미 칸). 다르면 계약 → PLAN → 이 파일 순. 한국어로만.
-제작은 **계정 B 예약**(PLAN 4절 — B는 목 07:00 초기화라 주말 몫이 B의 넉넉한 때와 맞음). 계정 A는 토 09:20 점검만.
+제작은 **계정 B 예약**(PLAN 4절 — B는 목 07:00 초기화라 주말 몫이 B의 넉넉한 때와 맞음). 계정 A는 일 05:47 점검만.
+
+> **12/12 05:53 석스님 "석코노미는 매주 토요일 말고 일요일 오전 7시에 나오는 걸로 하자.. 이번주부터.. 일간지 안나오는 날 나오면 읽을게 더 많고 좋을듯"** — **공개는 일 07:00**(서버 `seokonomy-lock` 일 06:50 → `seokonomy-release` 일 06:57). 제작은 토 08:35 그대로, 판 키·경로 `hold/<토>/`도 그대로다. 아래 지시문의 '09:50·09:57'은 이제 '토 09:50쯤 1차 완성 목표'로 읽는다 — 그 뒤 **일 06:40까지는 고쳐 써도 잠금에 들어간다**(토요일 낮·저녁에 나온 큰 소식이 있으면 반영). 첫 일요판은 12/13(키 2026-12-12).
 
 ## 예약 지시문 (계정 B 「석코노미 ④ 제작」 — cron `CRON_TZ=Asia/Seoul 35 8 * * 6`)
 ```
@@ -99,7 +101,7 @@ python3 core/brief/tools/predict.py check <write_root>seokonomy.json
 python3 core/brief/tools/numfill.py lint <write_root>seokonomy.json
 ```
 - 대기판 겉봉: `{v:1, issue:<N>, date:"<토>", asof:"<금 미국 마감>", range:"<일>~<토>", state:"hold", revisions:[], summary, headline(=story.one), story, depth, verdict, next, nums:{}, checks:{}}`.
-- 09:50 전 마지막 푸시(커밋 신원 hangseokemail-spec, `git pull --rebase` 먼저). 서버 `seokonomy-lock` 09:50(막히면 3분마다 10:25까지) → `seokonomy-release` 09:57 → 공개 10:00. **늦으면 쓴 데까지** — 다 못 쓴 칸은 비워 두면 화면이 숨긴다.
+- 토 09:50쯤 1차 푸시, 고칠 것이 있으면 **일 06:40까지** 마지막 푸시(커밋 신원 hangseokemail-spec, `git pull --rebase` 먼저). 서버 `seokonomy-lock` 일 06:50(막히면 3분마다 07:25까지) → `seokonomy-release` 일 06:57 → 공개 **일 07:00**(12/12 석스님 결정). **늦으면 쓴 데까지** — 다 못 쓴 칸은 비워 두면 화면이 숨긴다.
 - 윤문(선택, 시간 남을 때): `polish.py req --id <YYYYMMDD>-gem-polish-weekly --src <write_root>seokonomy.json --only summary,story,depth.indepth --due 09:35` → 판정은 편집장(RUN-judge 2-1절 기준).
 
 ## 6. 시험 모드

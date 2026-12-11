@@ -1,4 +1,4 @@
-/* 석코노미 — 토 10:00 주간 판정지(S1 3절, 계약 1·11절). 브리프의 lib.js·brief.css를 같이 쓴다.
+/* 석코노미 — 일 07:00 주간 판정지(12/12 석스님 — 토 10:00에서 옮김, 판 키는 그 주 토요일)(S1 3절, 계약 1·11절). 브리프의 lib.js·brief.css를 같이 쓴다.
    읽는 곳: ../core/seokonomy/issues/index.json {issues:[{issue,date,headline,summary,reading,range}]} → ../core/seokonomy/issues/<토>.json
    호 원고 칸(S1 3절, 12/10까지 '선택'): story{one,threads[{title,path[],text,react[]}],eye{right[],wrong[],why},window[]} ·
    depth{axes_table[],industry{},report{},street_map[{sector,up,hold,down}],probe{},f13,balance} · verdict{axes[{axis,move,dist,evidence[]}],contra{text,would_show}} ·
@@ -19,7 +19,7 @@ const para = (x, N) => lines(x).map(l => `<p data-g>${fillNums(l, N)}</p>`).join
 function cover(iss, x) {
   const d = iss && iss.date;
   return `<section class="wk-cover"><p class="mast">SEOK<i>ONOMY</i></p>
-    <p class="sub">석코노미 · 토요일 주간 판정지${iss ? ` · 제${esc(iss.issue)}호 · ${esc(kdate(d))}${iss.range ? ' · ' + esc(iss.range) : ''}` : ' · 첫 호는 12월 12일(토) 10:00'}</p></section>`;
+    <p class="sub">석코노미 · 일요일 주간 판정지${iss ? ` · 제${esc(iss.issue)}호 · ${esc(kdate(iss.pub || d))}${iss.range ? ' · ' + esc(iss.range) : ''}` : ' · 첫 호는 12월 13일(일) 07:00'}</p></section>`;
 }
 function three(x, N) {   // Story 맨 위 '3분 요약' — 한 문장(아래 머리) · 숫자 성적표(코드) · 바뀐 것 3(편집장)
   const T0 = x._t || {}, NS = ((T0.numbers || {}).series || []).filter(r => r.last != null), OD = ((T0.numbers || {}).odds || []).filter(o => o.to != null);

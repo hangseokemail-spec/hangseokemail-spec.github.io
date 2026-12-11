@@ -169,13 +169,15 @@ def judge(now, date_arg=None, slot=None):
                 do = False
     elif slot == 'weekly':
         out['slot'] = 'weekly'
-        do = d.weekday() == 5
-        out['why'] = '토요일 석코노미' if do else '석코노미는 토요일만'
+        # 12/12 석스님 "석코노미는 일요일 오전 7시에" — 제작은 토요일(B), 점검·잠금·공개는 일요일. 판 키는 그 주 토요일.
+        do = d.weekday() in (5, 6)
+        sat = d if d.weekday() == 5 else d - dt.timedelta(days=1)
+        out['why'] = ('토요일 석코노미 제작' if d.weekday() == 5 else '일요일 석코노미 점검·공개') if do else '석코노미는 토(제작)·일(공개)만'
         # 이번 주 브리프가 한 번도 없었으면(미국 한 주 내내 휴장) 쉼
-        if do and not any(is_publish(d - dt.timedelta(days=k)) for k in range(0, 5)):
+        if do and not any(is_publish(sat - dt.timedelta(days=k)) for k in range(0, 5)):
             do = False
             out['why'] = '이번 주 발행 없음'
-        out['write_root'] = f'core/seokonomy/hold/{d.isoformat()}/'
+        out['write_root'] = f'core/seokonomy/hold/{sat.isoformat()}/'
     else:
         raise SystemExit(f'모르는 칸: {slot}')
     out['do'] = do

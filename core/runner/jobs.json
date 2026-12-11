@@ -3206,12 +3206,12 @@
     },
     {
      "repo": "hangseokemail-spec.github.io",
-     "days": "6",
-     "from": "09:55",
-     "to": "10:05",
+     "days": "0",
+     "from": "06:55",
+     "to": "07:05",
      "every_s": 30,
      "offset_s": 5,
-     "why": "석코노미 09:57 seokonomy-release 공개 커밋 → 10:00 공개(12/7 S2 3절, 12/12 첫 호부터)"
+     "why": "석코노미 일 06:57 seokonomy-release 공개 커밋 → 07:00 공개(12/12 석스님 — 토 10:00에서 일 07:00으로, 12/13 첫 호부터)"
     }
    ],
    "checkouts": [
@@ -8101,7 +8101,7 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 9,
    "cron": [
-    "50 9 * * 6"
+    "50 6 * * 0"
    ],
    "late_ok_min": 30,
    "checkouts": [
@@ -8116,7 +8116,7 @@
    "retry": {
     "times": 10,
     "every_min": 3,
-    "until": "10:25"
+    "until": "07:25"
    },
    "timeout_min": 5,
    "commit": {
@@ -8132,7 +8132,7 @@
    "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
    "mem_mb": 80,
    "mem_src": "추정(brief-lock과 같음)",
-   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 1·10절): lock.py --lock --weekly(= weekly.py) — core/seokonomy/hold/<토>/seokonomy.json → numfill → core/seokonomy/locked/<토>.json. 늦으면 쓴 데까지(대기판이 있으면 그대로 잠금). 막는 것은 대기판 없음·summary·금지어뿐, 막히면 3분마다 10:25까지 다시"
+   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 1·10절): lock.py --lock --weekly(= weekly.py) — core/seokonomy/hold/<토>/seokonomy.json → numfill → core/seokonomy/locked/<토>.json. 늦으면 쓴 데까지(대기판이 있으면 그대로 잠금). 막는 것은 대기판 없음·summary·금지어뿐, 막히면 3분마다 07:25까지 다시. 12/12 석스님 \"석코노미는 일요일 오전 7시에\" — 토 09:50 → 일 06:50(판 키는 그 주 토요일 그대로)"
   },
   {
    "name": "seokonomy-release",
@@ -8140,7 +8140,7 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 9,
    "cron": [
-    "57 9 * * 6"
+    "57 6 * * 0"
    ],
    "late_ok_min": 40,
    "after": [
@@ -10746,7 +10746,7 @@
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "50 8 * * 2-6",
-    "10 10 * * 6"
+    "10 7 * * 0"
    ],
    "late_ok_min": 60,
    "after": [
@@ -10755,7 +10755,7 @@
    ],
    "cmd": [
     "python3 core/tools/numcheck.py check --app brief-edition --write; [ $? -le 3 ]",
-    "if [ \"$RUNNER_DOW\" = 6 ]; then python3 core/tools/numcheck.py check --app seokonomy --file core/seokonomy/issues/$(TZ=Asia/Seoul date +%F).json --write; [ $? -le 3 ]; fi"
+    "if [ \"$RUNNER_DOW\" = 7 ]; then python3 core/tools/numcheck.py check --app seokonomy --file core/seokonomy/issues/$(TZ=Asia/Seoul date -d yesterday +%F).json --write; [ $? -le 3 ]; fi"
    ],
    "timeout_min": 3,
    "commit": {
@@ -10768,7 +10768,7 @@
    "where_why": "시세 풀·장부(서버 /srv/seoks/data)를 읽음 — 키 없음",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, prices·ledger 읽기)",
-   "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(토 10:10) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0",
+   "note": "수치 자동화 4(12/9 B 실행기): 공개된 브리프(화~토 08:50)·석코노미(일 07:10 — 12/12부터 일요일 발행, 판 키는 전날 토요일) 판의 nums를 공동 풀로 다시 풀어 대조 — 매일 결과 core/ops/numcheck/<날짜>.json(어긋남·출처 없음·풀에 없음 행만). 판을 고치지 않음(발행 전 고리가 '확인 중'을 함). 편지는 발행 전 고리만 씀(되풀이 금지). 토큰 0",
    "need_1201": "아니오"
   },
   {
