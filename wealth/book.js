@@ -198,7 +198,19 @@ export function historyHtml(changes, accName) {
 
 /* ------------------------------------------------------------------ 백테스트(앱 안 — iframe 없음) */
 const BT = { runs: [], period: 'max', busy: false };
-const PERIODS = [['3y', '3년'], ['5y', '5년'], ['10y', '10년'], ['max', '가능한 최대']];
+const PERIODS = [['1y', '1년'], ['3y', '3년'], ['5y', '5년'], ['10y', '10년'], ['max', '가능한 최대']];
+/* 12/12 08:19 석스님 "단서가 많아.. 짧으면 짧은대로, 상장 얼마 안 된 건 빼고, 상장 1년이면 기간을 자동으로 1년으로" —
+   상장 12달 안 된 종목은 빼고 남은 비중으로, 나머지 중 가장 늦게 시작한 종목에 맞춰 기간을 자동으로 줄임. 안내는 한 줄. */
+const ymNum = (v) => { if (!v) return null; v = +v; return v >= 1e7 ? Math.floor(v / 100) : v >= 1e5 ? v : null; };
+const ymNow = () => { const d = new Date(); return d.getFullYear() * 100 + d.getMonth() + 1; };
+const monthsSince = (ym) => (ym ? (Math.floor(ymNow() / 100) - Math.floor(ym / 100)) * 12 + (ymNow() % 100) - (ym % 100) : 999);
+const ymStr = (ym) => `${Math.floor(ym / 100)}-${String(ym % 100).padStart(2, '0')}`;
+function fitAssets(assets) {
+  const out = [], drop = [];
+  for (const a of assets) { const st = ymNum(assetInfo(a.key)?.s); if (monthsSince(st) < 12) drop.push(nameK(a.key)); else out.push({ ...a, st }); }
+  const t = out.reduce((x, a) => x + a.w, 0) || 1;
+  return { assets: out.map((a) => ({ key: a.key, w: +(a.w * 100 / t).toFixed(2), st: a.st })), drop };
+}
 const ymBack = (y) => { const d = new Date(); d.setMonth(d.getMonth() - y * 12); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
 function lineSvg(series, key, { h = 220, pctAxis = false } = {}) {
@@ -240,7 +252,7 @@ function btResult() {
     <h3>누적(처음 = 1배)</h3>${lineSvg(aligned, 'level')}
     <h3>낙폭</h3>${lineSvg(aligned, 'dd', { h: 160, pctAxis: true })}
     <p class="cap">계산 ${R.map((r) => `${esc(r.name)} ${(r.ms / 1000).toFixed(1)}초`).join(' · ')} · 월말 기준·원화·3%p 밴드 리밸런싱·수수료 0.1% · 같은 창에서 받은 시세는 다시 받지 않아요.</p>
-    ${R.flatMap((r) => r.notes).length ? `<details><summary>계산 메모</summary><ul class="list">${[...new Set(R.flatMap((r) => r.notes))].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}`;
+    ${BT.info ? `<p class="cap">${esc(BT.info)}</p>` : ''}`;
 }
 /* mine = [{key,w}] 지금 포트, extra = {name, weights{키:%}} 판단 카드 대안에서 넘어온 것 */
 export function renderBacktestIn(main, { scopes, current, mineOf, extra, toast }) {
@@ -263,13 +275,16 @@ export function renderBacktestIn(main, { scopes, current, mineOf, extra, toast }
     const tick = setInterval(() => { if (step.isConnected) step.textContent = `계산 중… ${((performance.now() - t0) / 1000).toFixed(1)}초`; }, 200);
     try {
       const mine = mineOf(cur); if (mine.err) { toast(mine.err); return; }
-      if (mine.skipped?.length) toast(`시세가 없어 뺀 종목 ${mine.skipped.length}개`);
-      const jobs = [runOne(`지금 — ${scopes.find((s) => s.id === cur)?.name || ''}`, mine.assets, BT.period), ...parseAlts(BT.altText).map((a) => runOne(a.name, a.assets, BT.period))];
-      const out = await Promise.allSettled(jobs);
+      const sets = [{ name: `지금 — ${scopes.find((s) => s.id === cur)?.name || ''}`, ...fitAssets(mine.assets) }, ...parseAlts(BT.altText).map((a) => ({ name: a.name, ...fitAssets(a.assets) }))].filter((x) => x.assets.length);
+      const want = BT.period === 'max' ? null : +ymBack(+BT.period.replace('y', '')).replace('-', '');
+      const late = sets.flatMap((x) => x.assets.filter((a) => a.st).map((a) => ({ k: a.key, st: a.st }))).sort((a, b) => b.st - a.st)[0];
+      const from = late && (!want || late.st > want) ? late.st : want;
+      const out = await Promise.allSettled(sets.map((x) => runOne(x.name, x.assets, BT.period, from ? ymStr(from) : null)));
       BT.runs = out.filter((x) => x.status === 'fulfilled').map((x) => x.value);
-      /* 비교는 같은 기간으로 — 시작이 다르면 가장 늦은 시작에 맞춰 다시(시세는 이미 받아 둠) */
       const st = BT.runs.map((r) => r.labels[0]).sort().at(-1);
-      if (BT.runs.length > 1 && BT.runs.some((r) => r.labels[0] !== st)) { const from = st.replace('.', '-'); BT.runs = (await Promise.allSettled(BT.runs.map((r) => runOne(r.name, r.assets, BT.period, from)))).filter((x) => x.status === 'fulfilled').map((x) => x.value); }
+      if (BT.runs.length > 1 && BT.runs.some((r) => r.labels[0] !== st)) { const f2 = st.replace('.', '-'); BT.runs = (await Promise.allSettled(BT.runs.map((r) => runOne(r.name, r.assets, BT.period, f2)))).filter((x) => x.status === 'fulfilled').map((x) => x.value); }
+      const dropAll = [...new Set([...(mine.skipped || []), ...sets.flatMap((x) => x.drop)])];
+      BT.info = [late && (!want || late.st > want) ? `기간은 가장 늦게 상장한 ${nameK(late.k)}에 맞춰 ${st || ymStr(late.st)}부터` : '', dropAll.length ? `상장 1년 안·비상장이라 뺀 것: ${dropAll.join(' · ')}` : ''].filter(Boolean).join(' · ');
       const bad = out.filter((x) => x.status === 'rejected');
       if (bad.length) toast(`계산 못 한 대안 ${bad.length}개 — ${bad[0].reason?.message || ''}`);
       if ($('#btOut')) $('#btOut').innerHTML = btResult();
