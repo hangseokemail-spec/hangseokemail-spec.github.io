@@ -230,7 +230,9 @@ def build_and_deploy(a, site, tmpdirs):
         print('Pages 함수 실음: ' + ', '.join(sorted(os.path.relpath(os.path.join(r, f), fsrc) for r, _, fs in os.walk(fsrc) for f in fs)))
     cmd = ([wr] if wr else ['npx', '--yes', 'wrangler@4']) + ['pages', 'deploy', os.path.abspath(site), '--project-name', PROJECT,
                                                              '--branch', 'main', '--commit-dirty=true']
-    env.setdefault('NODE_OPTIONS', '--max-old-space-size=256')
+    # 12/11 19:30 전략실: 파일이 1만 4천 개를 넘자 256MB 힙에서 wrangler가 JSON.stringify 중 죽음(V8 heap) → 13:35 뒤 배포가 조용히 멈춤.
+    # 768MB로 올림(밤 한도 1400M 안, 게임 시간 700M에서 넘치면 실행기가 21시 뒤로 다시 돌림).
+    env.setdefault('NODE_OPTIONS', '--max-old-space-size=768')
     # Cloudflare 쪽 일시 오류(12/1 08:25 'Failed to publish your Function. Got error: Unknown internal error occurred.')는
     # 25초 쉬고 한 번만 다시 올린다(O-hq-12월1일판단 ⑤). 다른 오류(인증·파일)는 바로 실패.
     import time
@@ -243,6 +245,9 @@ def build_and_deploy(a, site, tmpdirs):
             break
         print('Cloudflare 일시 오류로 보임 — 25초 뒤 한 번 더')
         time.sleep(25)
+    if r.returncode == 0 and 'Deployment complete' not in out:   # 12/11: 죽었는데 0으로 끝나는 일 막기
+        print('wrangler가 "Deployment complete"를 내지 않음 — 실패로 봄')
+        sys.exit(1)
     sys.exit(r.returncode)
 
 
