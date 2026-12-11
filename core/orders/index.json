@@ -21,8 +21,8 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "3d4b8556283f",
-  "updated": "2026-12-11 20:49 KST",
+  "hash": "395f4c73b8fc",
+  "updated": "2026-12-11 21:39 KST",
   "open": [],
   "pending": false,
   "done_hash": "a22c3278fff1"
@@ -35,17 +35,15 @@
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
-  "hash": "bd0b834ec05c",
-  "updated": "2026-12-11 20:35 KST",
-  "open": [
-   "O-picker-내종목차트"
-  ],
-  "pending": true,
+  "hash": "26da3da3954f",
+  "updated": "2026-12-11 21:39 KST",
+  "open": [],
+  "pending": false,
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
-  "hash": "ea3bb8b48030",
-  "updated": "2026-12-09 13:30 KST",
+  "hash": "2e77bfd96267",
+  "updated": "2026-12-11 21:39 KST",
   "open": [],
   "pending": false,
   "done_hash": "08acf0054402"
@@ -65,8 +63,8 @@
   "done_hash": "958df618b9e0"
  },
  "sunday": {
-  "hash": "e33db45a67c4",
-  "updated": "2026-12-11 20:35 KST",
+  "hash": "2160900fbabc",
+  "updated": "2026-12-11 21:39 KST",
   "open": [],
   "pending": false
  }
