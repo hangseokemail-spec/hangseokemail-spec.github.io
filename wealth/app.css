@@ -331,3 +331,5 @@ details.more>summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:700px){.brand .back{font-size:0;padding:6px 2px}.brand .back::before{content:"‹";font-size:22px;line-height:1}.brand .lock{display:none}.more summary{font-size:13px;letter-spacing:-1px}}
 .more summary{font-size:13px;letter-spacing:-1px}
 @media(max-width:700px){#bookDot{font-size:0;width:34px;min-height:44px;padding:0;border:0}#bookDot::before{content:"●";font-size:14px;color:var(--ok)}#bookDot[data-on="0"]::before{content:"○";color:var(--warn)}}
+/* 기업 이름 → TOP100 분석 링크(colink.js) */
+a.colink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}a.colink:hover{text-decoration-color:currentColor}

@@ -15,6 +15,7 @@ import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } fro
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211a';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211a';
+import { watchCos } from './colink.js?v=20261211b';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -29,6 +30,8 @@ const main = $('#main');
 new MutationObserver(() => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } }).observe(main, { childList: true, subtree: true });
 
 let D = { accounts: [], judgments: {}, outbox: [] }, AXES = null, draft = null, tab = 'account', btFill = null, btAlt = null, pricedAt = null;
+/* 기업 이름 → TOP100 분석 새 탭(12/11 석스님 — 판단·추천·행동 요령·물어보기 탭, 공개 /top100/data만 읽음) */
+watchCos(main, () => ['judge', 'pick', 'act', 'ask'].includes(tab));
 const pct = (x, d = 1) => fmtPct(x, d);
 const chg = (x, d = 1) => fmtPct(x, d, true); /* 오르내림은 부호까지(색만으로 구분하지 않게) */
 const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
