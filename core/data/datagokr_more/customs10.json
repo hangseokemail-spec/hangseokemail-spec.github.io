@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T07:28+09:00",
+ "at": "2026-12-11T12:17+09:00",
  "ok": true,
  "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
  "fields": {
@@ -7,12 +7,9 @@
   "priodDt": [
    "01~10",
    "01~20",
-   "01~28",
-   "01~29",
-   "01~30",
-   "01~31"
+   "01~30"
   ],
-  "rows": 393,
+  "rows": 4,
   "map": {
    "total": "itemUsdAmt00",
    "semi": "itemUsdAmt01",
@@ -41,19 +38,18 @@
   "total:M"
  ],
  "semi": {
-  "asof": "2026-11",
-  "span": "M",
-  "period": "월 전체",
-  "semi_yoy": 262.2,
-  "semi_vs_prev_month_same_span": 11.4,
+  "asof": "2026-12",
+  "span": "10",
+  "period": "1~10일",
+  "semi_yoy": 209.4,
+  "semi_vs_prev_month_same_span": -1.9,
   "semi_yoy_by_span": {
-   "10": 331.2,
-   "20": 294.4,
-   "M": 262.2
+   "10": 209.4
   },
-  "semi_share": 51.9
+  "semi_share": 49.0,
+  "new": true
  },
- "calls": 11,
+ "calls": 1,
  "errors": [],
  "src": "공공데이터포털 관세청_수출 주요품목별 10일 단위 잠정치 — 계산값(%)만"
 }
