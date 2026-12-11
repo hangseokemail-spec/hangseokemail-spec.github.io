@@ -1,0 +1,63 @@
+{
+ "id": "20261211-뇌로직동결전-B",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261211-뇌로직동결전-B",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-11T19:02:56+09:00",
+ "finished": "2026-12-11T19:05:01+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 검수 15건의 의도와 단위 테스트가 잘 맞춰졌으나, importance.py의 약속 만기(due_done) 중복 방지와 월요일·휴장일 직전 세션(_er_after) 경계에 실제 누락·불일치 버그가 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/importance.py `recall_for` (1361-1366줄) · `recall_day` (1544-1556줄)",
+    "issue": "recall_day가 kind=='due'로 꺼낸 모든 카드(DUE_MARKS 7·30·90일 포함)를 due_done에 10일(DUE_WIN+7) 동안 기록하고, recall_for는 done[card] < asof이면 [lag, lag+DUE_WIN] 창을 막습니다. 그 결과 lag_d가 8~17·31~40·91~92일인 카드는 7·30·90일 점검 때 due_done에 먼저 등록되어 정작 본인의 lag_d 도래 창에 한 번도 꺼내지지 않고 조용히 탈락합니다.",
+    "suggest": "recall_for에서 해당 lag 창 안에서 이미 꺼냈는지만 보도록 `lag_start = (_ld(eff_known(c)) + dt.timedelta(days=lag)).isoformat()`를 구해 `fresh = not (done.get(card_key(c)) and lag_start <= done[card_key(c)] < asof)`로 바꾸고, recall_day에서는 `due_done.setdefault(x['card'], date)` 대신 `due_done[x['card']] = date`로 갱신해 lag 첫날 기록이 옛 DUE_MARKS 날짜에 가려지지 않게 합니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/importance.py `_er_after` (957-966줄)",
+    "issue": "화~토 판은 eve_session(start)가 거래일이라 `d < eve`로 직전 세션을 before(pstdev 모수)에서 제외하지만, 월요일 판(06:00 KST → 일요일 16:00 EST)이나 미국 휴장일 다음 날은 eve가 비거래일이라 `d < eve`에 직전 정규장(예: 금요일)이 그대로 포함됩니다(z_eve는 `d < d0`로 제외해 서로 기준이 다름). 또한 z_eve와 달리 start가 None/빈 문자열일 때 방어가 없어 `_ld(start)`에서 예외가 날 수 있습니다.",
+    "suggest": "`if not er or not start: return None, None`을 추가하고, `row = [d for d, _ in er if d <= eve]`를 구한 뒤 `cut_before = row[-1] if row else eve`로 `before = [v for d, v in er if d < cut_before][-60:]`를 쓰면 z_eve 및 주석('직전 세션은 앞에도 안 넣음')과 일치합니다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/importance.py `triggers_for_day` (1454-1458줄)",
+    "issue": "`except Exception: x = None`이 X_term 내부의 데이터/날짜/컨텍스트 오류까지 모두 삼켜 사후 X=1 트리거가 조용히 빠질 수 있습니다.",
+    "suggest": "예외를 삼키지 말고 `sys.stderr.write(...)` 등으로 최소한의 경고를 남기거나, 결측이 정상인 경우만 X_term 안에서 None으로 반환하고 예외는 잡지 않도록 줄입니다.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/brief/tools/brief_select.py `check` · `quiet_kept` (607줄, 614-627줄)",
+    "issue": "RUN-front.md에는 12/12 동결 중 규칙으로 적혀 있으나 quiet_kept에 날짜 조건이 없어, 12/12 이전 판(draft/<ed>/slate.json이 남아 있는 경우)에 `check`를 다시 돌리면 소급 실패할 수 있습니다.",
+    "suggest": "`slate_doc is None`일 때 `if not ed or str(ed)[:10] < '2026-12-12': return []`처럼 동결 시작일 이후에만 검사하도록 제한합니다(단위 테스트에서 slate_doc을 직접 넘기는 경로는 그대로 유지).",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/thesis/brain_metrics.py `guard` · `cover_letter` (634-639줄, 673-687줄)",
+    "issue": "guard가 imp_cover(P, date)를 계산한 뒤 cover_letter(P, date) 안에서 imp.json과 slate.json을 다시 읽어 imp_cover를 중복 호출합니다. 또한 cover_letter가 P.inbox 디렉터리 파일 존재 여부만 확인하므로 hq가 같은 날 편지를 수거해 옮긴 뒤 guard가 재실행되면 같은 날 두 번째 편지를 쓸 수 있습니다.",
+    "suggest": "cover_letter(P, date, cv=None)가 이미 구한 `out['imp_cover']`를 받아 `cv[0] < IMP_COVER_MIN`일 때만 파일 I/O를 하게 하고, `state`(guard_state.json)에도 당일 발송 날짜(예: `cover_letter_date`)를 기록해 중복 발송을 막습니다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/runner/runner.py `skip_if_warnings` · `run_job` (319-330줄, 925줄)",
+    "issue": "`skip_if_warnings`가 `('once', 'cron', 'after')`만 검사해 `watch` 전용 잡에 `skip_if`가 있어도 경고가 뜨지 않습니다(SKIP_ON_DEFAULT에 watch가 없어 실제로도 평가 안 됨). 또한 jobs.json에 `\"skip_on\": null`이 들어가면 `j.get('skip_on', SKIP_ON_DEFAULT)`가 None을 반환해 `in` 연산에서 TypeError로 깨집니다.",
+    "suggest": "`ways` 검사에 `('watch', 'watch')`를 포함하고, 두 곳 모두 `on = j.get('skip_on')` 후 `if on is None: on = SKIP_ON_DEFAULT`로 처리합니다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
