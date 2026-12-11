@@ -1,0 +1,596 @@
+{
+ "_note": "회사마다 '중요한 공식 자료 칸'(석스님 12/10 결정 ④ — 고정 10칸 아님, 고른 이유 한 줄). 1~30위는 회사별 cells·why, 31위부터는 default 묶음(코드 검사 칸). 칸 정의는 cells(원천·XBRL 태그·코드/AI). 고친 사람은 why를 바꾸고 updated를 고친다. 첫판: B 실행기 2026-12-11(시총 순위는 universe.json 2026-12-08 기준).",
+ "updated": "2026-12-11 B 실행기",
+ "rank_src": "core/radar/universe.json entries.rank (2026-12-08)",
+ "default": [
+  "k8_items",
+  "icfr",
+  "eq",
+  "ar_dso",
+  "inv_mix",
+  "purchase",
+  "debt_ladder",
+  "buyback",
+  "sbc",
+  "conc",
+  "legal"
+ ],
+ "default_why": "31위부터는 회사마다 고르지 않고 숫자 규칙으로 걸 수 있는 공통 칸 — 회계 사건(8-K·내부통제)·이익의 질·외상·재고·약정·빚·자사주·주식보상·고객 집중·소송",
+ "cells": {
+  "seg_cost": {
+   "name": "부문별 손익·주요 비용",
+   "src": "10-Q·10-K 부문 주석(ASU 2023-07)",
+   "tags": [
+    "SegmentReportingInformation…",
+    "OperatingIncomeLoss×StatementBusinessSegmentsAxis"
+   ],
+   "how": "코드(sec_ixbrl 차원 읽기)"
+  },
+  "product_rev": {
+   "name": "제품·서비스별 매출",
+   "src": "매출 분해 주석",
+   "tags": [
+    "RevenueFromContractWithCustomerExcludingAssessedTax×ProductOrServiceAxis"
+   ],
+   "how": "코드"
+  },
+  "rpo": {
+   "name": "수주 잔고(RPO·단기 비중)·이연매출 소진",
+   "src": "매출 주석",
+   "tags": [
+    "RevenueRemainingPerformanceObligation",
+    "…Percentage",
+    "ContractWithCustomerLiabilityRevenueRecognized"
+   ],
+   "how": "코드"
+  },
+  "ar_dso": {
+   "name": "매출채권·회수 일수·대손·장기 채권",
+   "src": "대차대조표·신용손실 주석",
+   "tags": [
+    "AccountsReceivableNetCurrent",
+    "AccountsReceivableAllowanceForCreditLossCurrent",
+    "AccountsReceivableNoncurrent"
+   ],
+   "how": "코드"
+  },
+  "inv_mix": {
+   "name": "재고 갈래(원재료·재공·완제품)·재고 일수·평가손",
+   "src": "재고 주석",
+   "tags": [
+    "InventoryRawMaterials…",
+    "InventoryWorkInProcess…",
+    "InventoryFinishedGoods…",
+    "InventoryWriteDown"
+   ],
+   "how": "코드"
+  },
+  "purchase": {
+   "name": "구매·공급 약정(연도별)",
+   "src": "약정·우발 주석",
+   "tags": [
+    "UnrecordedUnconditionalPurchaseObligation…Anniversary",
+    "PurchaseObligation",
+    "PurchaseObligationDueInNextTwelveMonths"
+   ],
+   "how": "코드 → 표 글자 → 그래도 없으면 API"
+  },
+  "lease": {
+   "name": "리스(아직 시작 안 한 계약 포함)",
+   "src": "리스 주석",
+   "tags": [
+    "OperatingLeaseLiability",
+    "FinanceLeaseLiability",
+    "LesseeOperatingLeasePaymentsDue…"
+   ],
+   "how": "코드(미개시는 정규식)"
+  },
+  "debt_ladder": {
+   "name": "부채 만기 사다리·1년 안 만기 ÷ 현금",
+   "src": "부채 주석",
+   "tags": [
+    "LongTermDebtMaturitiesRepaymentsOfPrincipalInNextTwelveMonths",
+    "…YearTwo…AfterYearFive"
+   ],
+   "how": "코드"
+  },
+  "buyback": {
+   "name": "자사주 집행·남은 승인액·희석 주식 수",
+   "src": "자본 주석·현금흐름표",
+   "tags": [
+    "PaymentsForRepurchaseOfCommonStock",
+    "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount",
+    "WeightedAverageNumberOfDilutedSharesOutstanding"
+   ],
+   "how": "코드"
+  },
+  "sbc": {
+   "name": "주식보상 ÷ 영업현금·미인식 보상비용",
+   "src": "주식보상 주석",
+   "tags": [
+    "ShareBasedCompensation",
+    "EmployeeServiceShareBasedCompensationNonvestedAwardsTotalCompensationCostNotYetRecognized"
+   ],
+   "how": "코드"
+  },
+  "conc": {
+   "name": "10% 고객·채권 집중",
+   "src": "집중 주석·부문 주석",
+   "tags": [
+    "ConcentrationRiskPercentage1×MajorCustomersAxis",
+    "ConcentrationRiskBenchmarkAxis"
+   ],
+   "how": "코드"
+  },
+  "geo": {
+   "name": "지역 매출·지역 장기자산",
+   "src": "부문 주석",
+   "tags": [
+    "Revenues×StatementGeographicalAxis",
+    "NoncurrentAssets×StatementGeographicalAxis"
+   ],
+   "how": "코드"
+  },
+  "guar_vie": {
+   "name": "보증·VIE 최대 손실",
+   "src": "보증·VIE 주석",
+   "tags": [
+    "GuaranteeObligationsMaximumExposure",
+    "VariableInterestEntity…MaximumLossExposureAmount"
+   ],
+   "how": "코드 + 문장 정규식"
+  },
+  "equity_inv": {
+   "name": "비상장 지분·지분법 투자·손상",
+   "src": "투자 주석",
+   "tags": [
+    "EquitySecuritiesWithoutReadilyDeterminableFairValueAmount",
+    "EquityMethodInvestments",
+    "…ImpairmentLoss…"
+   ],
+   "how": "코드"
+  },
+  "depr": {
+   "name": "감가 내용연수·감가상각 ÷ 설비투자",
+   "src": "유형자산 주석·회계정책",
+   "tags": [
+    "PropertyPlantAndEquipmentUsefulLife…",
+    "DepreciationDepletionAndAmortization",
+    "PaymentsToAcquirePropertyPlantAndEquipment"
+   ],
+   "how": "코드 + 문장 diff"
+  },
+  "tax": {
+   "name": "실제 낸 세금·분쟁 중 세금",
+   "src": "법인세 주석",
+   "tags": [
+    "IncomeTaxesPaidNet",
+    "UnrecognizedTaxBenefits",
+    "EffectiveIncomeTaxRateContinuingOperations"
+   ],
+   "how": "코드"
+  },
+  "legal": {
+   "name": "소송 적립액·가능한 손실 범위",
+   "src": "법적 절차·우발 주석",
+   "tags": [
+    "LossContingencyAccrualAtCarryingValue",
+    "LossContingencyEstimateOfPossibleLoss"
+   ],
+   "how": "코드(숫자) + AI(새 사건 한 줄)"
+  },
+  "intangible": {
+   "name": "영업권·무형자산 상각·손상",
+   "src": "영업권·무형자산 주석",
+   "tags": [
+    "Goodwill",
+    "AmortizationOfIntangibleAssets",
+    "GoodwillImpairmentLoss"
+   ],
+   "how": "코드"
+  },
+  "warranty": {
+   "name": "품질 보증 충당금",
+   "src": "보증 주석",
+   "tags": [
+    "StandardProductWarrantyAccrual",
+    "ProductWarrantyAccrualAdditionsFromBusinessAcquisition…"
+   ],
+   "how": "코드"
+  },
+  "nii": {
+   "name": "순이자이익·대손 충당금·예금",
+   "src": "은행 10-Q 본문·대출 주석",
+   "tags": [
+    "InterestIncomeExpenseNet",
+    "FinancingReceivableAllowanceForCreditLosses",
+    "ProvisionForLoanLeaseAndOtherLosses",
+    "Deposits"
+   ],
+   "how": "코드(은행 태그 묶음)"
+  },
+  "float": {
+   "name": "보험 준비금·인수 손익",
+   "src": "보험 부문 주석",
+   "tags": [
+    "LiabilityForUnpaidClaimsAndClaimsAdjustmentExpenseNet",
+    "PremiumsEarnedNet"
+   ],
+   "how": "코드"
+  },
+  "energy_vol": {
+   "name": "생산량·실현 가격·부문(상류·하류) 이익",
+   "src": "10-Q 본문 표·부문 주석",
+   "tags": [
+    "부문 차원 OperatingIncomeLoss",
+    "생산량은 표 글자"
+   ],
+   "how": "코드(표) → 없으면 API"
+  },
+  "eq": {
+   "name": "이익의 질(영업현금 ÷ 순이익·발생액 비율)",
+   "src": "재무제표 셈",
+   "tags": [
+    "NetCashProvidedByUsedInOperatingActivities",
+    "NetIncomeLoss"
+   ],
+   "how": "코드"
+  },
+  "nongaap_gap": {
+   "name": "비GAAP 조정 격차(빼고 보는 비용 ÷ 매출)",
+   "src": "8-K EX-99.1 조정표",
+   "tags": [
+    "XBRL 없음 — 표 줄"
+   ],
+   "how": "코드(표) + API(항목 이름)"
+  },
+  "k8_items": {
+   "name": "분기 사이 8-K 사건(1.01·2.03·2.05·2.06·4.01·4.02·5.02)",
+   "src": "EDGAR submissions items",
+   "tags": [
+    "items"
+   ],
+   "how": "코드(본문 안 읽음) — 4.01·4.02는 최고 경보"
+  },
+  "icfr": {
+   "name": "내부통제·지연 공시",
+   "src": "10-Q Item 4·10-K Item 9A·NT 10-Q",
+   "tags": [
+    "문장 not effective·material weakness",
+    "NT 10-Q/10-K 양식"
+   ],
+   "how": "코드(정규식)"
+  },
+  "subseq": {
+   "name": "후속 사건·회계정책 변경",
+   "src": "Subsequent Events·Recently Adopted",
+   "tags": [
+    "문장"
+   ],
+   "how": "AI(바뀐 문단만)"
+  }
+ },
+ "companies": {
+  "AAPL": {
+   "cells": [
+    "geo",
+    "product_rev",
+    "purchase",
+    "buyback",
+    "tax",
+    "legal",
+    "ar_dso",
+    "rpo"
+   ],
+   "why": "매출이 기기·서비스·중국에 갈리고, 부품을 미리 사 두는 약정과 해마다 큰 자사주가 실적보다 주당 숫자를 더 움직이기 때문"
+  },
+  "NVDA": {
+   "cells": [
+    "purchase",
+    "guar_vie",
+    "equity_inv",
+    "ar_dso",
+    "conc",
+    "inv_mix",
+    "icfr",
+    "seg_cost",
+    "geo"
+   ],
+   "why": "10-Q 정독 카드(FY27 3Q)의 우려 칸 — 공급 약정·보증·투자처·외상·큰 손님·재고·내부통제 — 을 분기마다 그대로 이어 채점하기 위해"
+  },
+  "MSFT": {
+   "cells": [
+    "rpo",
+    "lease",
+    "depr",
+    "equity_inv",
+    "seg_cost",
+    "sbc",
+    "purchase"
+   ],
+   "why": "데이터센터 리스(아직 시작 안 한 계약 포함)와 서버 내용연수가 이익을 좌우하고, 클라우드 수주 잔고와 오픈AI 지분 손익이 숫자를 흔들기 때문"
+  },
+  "GOOGL": {
+   "cells": [
+    "seg_cost",
+    "lease",
+    "depr",
+    "purchase",
+    "legal",
+    "buyback",
+    "equity_inv"
+   ],
+   "why": "클라우드·기타 사업 부문 이익과 설비투자 약정이 커지는 중이고, 반독점 소송 적립과 비상장 지분(AI 투자) 평가익이 순이익을 크게 바꾸기 때문"
+  },
+  "AMZN": {
+   "cells": [
+    "seg_cost",
+    "lease",
+    "purchase",
+    "depr",
+    "equity_inv",
+    "rpo",
+    "ar_dso"
+   ],
+   "why": "AWS 부문 이익이 회사 이익의 대부분이고, 데이터센터 리스·약정과 Anthropic 지분 평가익이 숫자를 흔들기 때문"
+  },
+  "TSM": {
+   "cells": [
+    "geo",
+    "product_rev",
+    "depr",
+    "purchase"
+   ],
+   "why": "미국 정기보고서(10-Q)가 없는 해외 발행사 — 6-K 보도자료의 지역·공정별 매출과 20-F의 설비 약정만 공식 자료",
+   "filer": "20-F",
+   "note": "10-Q 정독 대신 6-K 실적 자료 + 연 1회 20-F"
+  },
+  "SPCX": {
+   "cells": [
+    "seg_cost",
+    "purchase",
+    "debt_ladder",
+    "sbc",
+    "rpo",
+    "depr"
+   ],
+   "why": "발사·위성 통신 부문의 손익이 갈리고, 설비·발사체 약정과 빚·주식보상 규모를 처음 몇 분기 동안 기준선으로 잡아야 하기 때문"
+  },
+  "META": {
+   "cells": [
+    "seg_cost",
+    "lease",
+    "depr",
+    "purchase",
+    "legal",
+    "buyback"
+   ],
+   "why": "가상현실 부문 적자와 데이터센터 리스·약정이 설비투자 규모를 정하고, 규제·소송 적립이 크기 때문"
+  },
+  "TSLA": {
+   "cells": [
+    "product_rev",
+    "inv_mix",
+    "warranty",
+    "purchase",
+    "seg_cost",
+    "equity_inv"
+   ],
+   "why": "자동차·에너지·규제 크레딧 매출이 섞여 있고, 재고와 보증 충당금, 디지털 자산 평가가 이익을 흔들기 때문"
+  },
+  "AVGO": {
+   "cells": [
+    "rpo",
+    "purchase",
+    "guar_vie",
+    "conc",
+    "debt_ladder",
+    "seg_cost",
+    "intangible"
+   ],
+   "why": "AI 반도체 주문 잔고·랙 보증·큰 손님 집중이 판정의 핵심이고, VMware 인수 빚과 무형자산 상각이 GAAP 이익을 크게 깎기 때문"
+  },
+  "LLY": {
+   "cells": [
+    "product_rev",
+    "purchase",
+    "geo",
+    "legal",
+    "tax",
+    "inv_mix"
+   ],
+   "why": "비만·당뇨 약 몇 개가 매출 증가를 거의 다 내고, 생산 설비 약정과 재고가 공급 능력을 보여 주기 때문"
+  },
+  "BRK-A": {
+   "cells": [
+    "float",
+    "equity_inv",
+    "seg_cost",
+    "buyback",
+    "tax"
+   ],
+   "why": "보험 준비금(플로트)과 상장 주식 평가손익이 순이익을 크게 흔들고, 부문(보험·철도·에너지) 영업이익이 본 실적이기 때문"
+  },
+  "ANT": {
+   "cells": [],
+   "why": "비상장 — SEC 정기보고서가 없어 공식 자료 칸을 채울 수 없음",
+   "filer": "private",
+   "note": "검토 대상에서 빼고 칸은 비움(빈칸을 AI로 메우지 않음)"
+  },
+  "WMT": {
+   "cells": [
+    "seg_cost",
+    "inv_mix",
+    "lease",
+    "geo",
+    "eq",
+    "product_rev"
+   ],
+   "why": "미국·해외·샘스클럽 부문 이익률과 재고 회전이 실적의 핵심이고, 광고·회원비 같은 높은 이익 매출이 커지는 중이기 때문"
+  },
+  "SKHY": {
+   "cells": [],
+   "why": "한국 상장 — SEC 정기보고서가 없음(공식 자료는 DART)",
+   "filer": "krx",
+   "note": "SEC 파이프라인 밖 — DART 자료 길이 생기기 전까지 칸 비움"
+  },
+  "JPM": {
+   "cells": [
+    "nii",
+    "legal",
+    "debt_ladder",
+    "buyback",
+    "k8_items"
+   ],
+   "why": "은행은 매출 태그부터 다르고, 순이자이익·대손 충당금·예금 흐름이 실적 판정의 중심이기 때문"
+  },
+  "MU": {
+   "cells": [
+    "inv_mix",
+    "purchase",
+    "geo",
+    "conc",
+    "depr",
+    "product_rev",
+    "debt_ladder",
+    "subseq"
+   ],
+   "why": "메모리 주기에서 재고 일수와 평가손이 먼저 꺾이고, 설비 약정·감가와 중국 매출·큰 손님(HBM) 비중, 보조금(후속 사건)이 다음 분기를 가르기 때문"
+  },
+  "V": {
+   "cells": [
+    "product_rev",
+    "legal",
+    "geo",
+    "buyback",
+    "nongaap_gap"
+   ],
+   "why": "서비스·처리·해외 결제 매출 갈래와 고객 인센티브가 성장의 질을 보여 주고, 소송 적립(에스크로)이 크기 때문"
+  },
+  "AMD": {
+   "cells": [
+    "seg_cost",
+    "inv_mix",
+    "purchase",
+    "equity_inv",
+    "conc",
+    "geo"
+   ],
+   "why": "데이터센터·PC·게임 부문이 서로 다른 주기를 타고, 재고·공급 약정과 고객 대상 지분(워런트) 약정이 숫자를 흔들기 때문"
+  },
+  "JNJ": {
+   "cells": [
+    "legal",
+    "product_rev",
+    "tax",
+    "debt_ladder",
+    "intangible"
+   ],
+   "why": "활석 소송 적립과 특허 만료 약(스텔라라) 매출 감소, 인수 무형자산이 이익을 좌우하기 때문"
+  },
+  "XOM": {
+   "cells": [
+    "energy_vol",
+    "seg_cost",
+    "depr",
+    "debt_ladder",
+    "buyback",
+    "tax"
+   ],
+   "why": "생산량·실현 가격과 상류·하류 부문 이익이 실적의 거의 전부이고, 자사주와 설비투자 배분이 주주 몫을 정하기 때문"
+  },
+  "MA": {
+   "cells": [
+    "product_rev",
+    "legal",
+    "geo",
+    "buyback",
+    "nongaap_gap"
+   ],
+   "why": "결제 처리·해외 결제·부가 서비스 매출 갈래와 리베이트·인센티브, 소송 적립이 성장의 질을 정하기 때문"
+  },
+  "ASML": {
+   "cells": [
+    "geo",
+    "rpo",
+    "product_rev"
+   ],
+   "why": "미국 정기보고서가 없는 해외 발행사 — 6-K 실적 자료의 지역(중국)·수주 잔고·장비별 매출만 공식 자료",
+   "filer": "20-F",
+   "note": "10-Q 정독 대신 6-K 실적 자료 + 연 1회 20-F"
+  },
+  "ABBV": {
+   "cells": [
+    "product_rev",
+    "debt_ladder",
+    "intangible",
+    "legal",
+    "tax"
+   ],
+   "why": "주력 약 교체(휴미라 → 스카이리치·린버크) 속도가 매출을 정하고, 인수 빚 만기와 무형자산 상각·손상이 GAAP 이익을 크게 바꾸기 때문"
+  },
+  "COST": {
+   "cells": [
+    "product_rev",
+    "inv_mix",
+    "seg_cost",
+    "geo",
+    "lease",
+    "eq"
+   ],
+   "why": "회원비가 이익의 큰 몫이고, 재고 회전과 나라별 매출이 성장의 질을 보여 주기 때문"
+  },
+  "KO": {
+   "cells": [
+    "geo",
+    "equity_inv",
+    "tax",
+    "debt_ladder",
+    "intangible"
+   ],
+   "why": "해외 매출과 환율, 병입사 지분법 투자, 국세청 이전가격 분쟁이 숫자를 크게 흔들기 때문"
+  },
+  "CVX": {
+   "cells": [
+    "energy_vol",
+    "seg_cost",
+    "depr",
+    "debt_ladder",
+    "buyback",
+    "legal"
+   ],
+   "why": "생산량·실현 가격과 상류·하류 부문 이익이 실적을 정하고, 인수(헤스) 뒤 빚과 자사주 배분을 봐야 하기 때문"
+  },
+  "PG": {
+   "cells": [
+    "product_rev",
+    "geo",
+    "eq",
+    "buyback",
+    "debt_ladder"
+   ],
+   "why": "부문별 판매량·가격 효과와 환율 효과가 성장의 질을 보여 주고, 현금으로 자사주·배당을 꾸준히 내는지가 핵심이기 때문"
+  },
+  "PLTR": {
+   "cells": [
+    "rpo",
+    "conc",
+    "sbc",
+    "buyback",
+    "product_rev"
+   ],
+   "why": "정부·민간 매출 갈래와 남은 계약 잔고가 성장의 질을 보여 주고, 주식보상과 희석이 주당 숫자를 크게 바꾸기 때문"
+  },
+  "CSCO": {
+   "cells": [
+    "rpo",
+    "product_rev",
+    "inv_mix",
+    "purchase",
+    "intangible",
+    "debt_ladder"
+   ],
+   "why": "제품·서비스 매출 갈래와 수주 잔고가 성장의 질을 보여 주고, 스플렁크 인수 무형자산·빚이 GAAP 이익을 깎기 때문"
+  }
+ }
+}

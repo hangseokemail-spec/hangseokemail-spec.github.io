@@ -1,0 +1,33 @@
+{
+ "_note": "검토 깊이 일감 목록 — review_plan.py plan이 고침",
+ "updated": "2026-12-11T09:05+09:00",
+ "jobs": [
+  {
+   "key": "CRM-FY2027Q3",
+   "rank": 96,
+   "tier": "code",
+   "announced": "2026-12-02",
+   "ready": [
+    "s0_detect",
+    "s1_pr",
+    "s2_code",
+    "s5_explain"
+   ],
+   "done": [],
+   "est_usd": 0.03
+  },
+  {
+   "key": "AVGO-FY2026Q4",
+   "rank": 10,
+   "tier": "opus",
+   "announced": "2026-12-09",
+   "ready": [
+    "s0_detect",
+    "s1_pr",
+    "s2_code"
+   ],
+   "done": [],
+   "est_usd": 0.74
+  }
+ ]
+}

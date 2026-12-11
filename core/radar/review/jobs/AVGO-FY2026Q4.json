@@ -1,0 +1,101 @@
+{
+ "key": "AVGO-FY2026Q4",
+ "t": "AVGO",
+ "name": "브로드컴",
+ "label": "2026 4Q",
+ "rank_at_open": 10,
+ "tier": "opus",
+ "tier_word": "Opus 꼼꼼 검토",
+ "filer": "sec",
+ "cells": [
+  "rpo",
+  "purchase",
+  "guar_vie",
+  "conc",
+  "debt_ladder",
+  "seg_cost",
+  "intangible"
+ ],
+ "cells_why": "AI 반도체 주문 잔고·랙 보증·큰 손님 집중이 판정의 핵심이고, VMware 인수 빚과 무형자산 상각이 GAAP 이익을 크게 깎기 때문",
+ "note": "",
+ "bucket": "earnings",
+ "call_bucket": "report_card",
+ "batch_first": true,
+ "period": {
+  "fy": 2026,
+  "fq": 4,
+  "end": "2026-11-01",
+  "announced": "2026-12-09",
+  "filed": null,
+  "depth": [
+   "1차"
+  ]
+ },
+ "steps": {
+  "s0_detect": {
+   "name": "감지",
+   "gate": "announced",
+   "who": "code",
+   "tool": "period.py --fetch(8-K 2.02)",
+   "est_usd": 0,
+   "state": "ready"
+  },
+  "s1_pr": {
+   "name": "1차 숫자(보도자료)",
+   "gate": "announced",
+   "who": "code+api",
+   "tool": "watch_numbers.py --auto(코드 → 못 찾은 문장만 API)",
+   "est_usd": 0.01,
+   "state": "ready"
+  },
+  "s2_code": {
+   "name": "코드 검사(공식 자료 칸·문턱)",
+   "gate": "announced",
+   "who": "code",
+   "tool": "watch_numbers 문턱 + review_fields.json 칸(sec_numbers·sec_ixbrl)",
+   "est_usd": 0,
+   "state": "ready"
+  },
+  "s3_call": {
+   "name": "어닝콜 카드",
+   "gate": "call",
+   "who": "api",
+   "tool": "api_card.py(녹취 → 카드, report_card 칸)",
+   "est_usd": 0.13,
+   "state": "wait"
+  },
+  "s4_deep": {
+   "name": "10-Q·10-K 정독",
+   "gate": "filed",
+   "who": "api:judge:batch",
+   "tool": "tenq_numbers.py(숫자) → 정독(Opus 배치 / agy req)",
+   "est_usd": 0.45,
+   "state": "wait"
+  },
+  "s5_explain": {
+   "name": "설명 문장(왜 중요한지·전과 뭐가 다른지)",
+   "gate": "filed",
+   "who": "api:judge:batch",
+   "tool": "claude_api.batch — 숫자는 자리표, 글만(WRITING.md)",
+   "est_usd": 0.15,
+   "state": "wait"
+  },
+  "s6_check": {
+   "name": "검수·발행",
+   "gate": "explained",
+   "who": "code+hq",
+   "tool": "tenq_cards.py --check(손 숫자·쪽) → 전략실 발행 결정",
+   "est_usd": 0,
+   "state": "wait"
+  }
+ },
+ "opened": "2026-12-11T09:05+09:00",
+ "updated": "2026-12-11T09:05+09:00",
+ "ledger": {
+  "app": "radar",
+  "job": "review-opus",
+  "label": "AVGO-FY2026Q4:<단계 id>",
+  "bucket": "earnings"
+ },
+ "est_usd": 0.74
+}

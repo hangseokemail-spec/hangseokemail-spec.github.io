@@ -1,0 +1,106 @@
+{
+ "key": "CRM-FY2027Q3",
+ "t": "CRM",
+ "name": "세일즈포스",
+ "label": "2027 3Q",
+ "rank_at_open": 96,
+ "tier": "code",
+ "tier_word": "코드 검사",
+ "filer": "sec",
+ "cells": [
+  "k8_items",
+  "icfr",
+  "eq",
+  "ar_dso",
+  "inv_mix",
+  "purchase",
+  "debt_ladder",
+  "buyback",
+  "sbc",
+  "conc",
+  "legal"
+ ],
+ "cells_why": "31위부터는 회사마다 고르지 않고 숫자 규칙으로 걸 수 있는 공통 칸 — 회계 사건(8-K·내부통제)·이익의 질·외상·재고·약정·빚·자사주·주식보상·고객 집중·소송",
+ "note": "",
+ "bucket": "earnings",
+ "call_bucket": "report_card",
+ "batch_first": true,
+ "period": {
+  "fy": 2027,
+  "fq": 3,
+  "end": "2026-10-31",
+  "announced": "2026-12-02",
+  "filed": "10-Q 2026-12-03",
+  "depth": [
+   "1차",
+   "콜"
+  ]
+ },
+ "steps": {
+  "s0_detect": {
+   "name": "감지",
+   "gate": "announced",
+   "who": "code",
+   "tool": "period.py --fetch(8-K 2.02)",
+   "est_usd": 0,
+   "state": "ready"
+  },
+  "s1_pr": {
+   "name": "1차 숫자(보도자료)",
+   "gate": "announced",
+   "who": "code+api",
+   "tool": "watch_numbers.py --auto(코드 → 못 찾은 문장만 API)",
+   "est_usd": 0.01,
+   "state": "ready"
+  },
+  "s2_code": {
+   "name": "코드 검사(공식 자료 칸·문턱)",
+   "gate": "announced",
+   "who": "code",
+   "tool": "watch_numbers 문턱 + review_fields.json 칸(sec_numbers·sec_ixbrl)",
+   "est_usd": 0,
+   "state": "ready"
+  },
+  "s3_call": {
+   "name": "어닝콜 카드",
+   "gate": "call",
+   "who": "skip",
+   "tool": "api_card.py(녹취 → 카드, report_card 칸)",
+   "est_usd": 0,
+   "state": "skip"
+  },
+  "s4_deep": {
+   "name": "10-Q·10-K 정독",
+   "gate": "filed",
+   "who": "skip",
+   "tool": "tenq_numbers.py(숫자) → 정독(Opus 배치 / agy req)",
+   "est_usd": 0,
+   "state": "skip"
+  },
+  "s5_explain": {
+   "name": "설명 문장(왜 중요한지·전과 뭐가 다른지)",
+   "gate": "filed",
+   "who": "api:work:batch:flagged",
+   "tool": "claude_api.batch — 숫자는 자리표, 글만(WRITING.md)",
+   "est_usd": 0.02,
+   "state": "ready"
+  },
+  "s6_check": {
+   "name": "검수·발행",
+   "gate": "explained",
+   "who": "code+hq",
+   "tool": "tenq_cards.py --check(손 숫자·쪽) → 전략실 발행 결정",
+   "est_usd": 0,
+   "state": "wait"
+  }
+ },
+ "opened": "2026-12-11T09:05+09:00",
+ "updated": "2026-12-11T09:05+09:00",
+ "ledger": {
+  "app": "radar",
+  "job": "review-code",
+  "label": "CRM-FY2027Q3:<단계 id>",
+  "bucket": "earnings"
+ },
+ "est_usd": 0.03
+}
