@@ -55,3 +55,4 @@
 {"at": "2026-12-11T11:22+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1069, "turns": 4, "ok": true, "min": 0.3}
 {"at": "2026-12-11T11:37+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1021, "turns": 4, "ok": true, "min": 0.3}
 {"at": "2026-12-11T12:31+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1221, "turns": 4, "ok": true, "min": 0.4}
+{"at": "2026-12-11T12:38+09:00", "app": "api-exec", "job": "20261211-1125-자산관리사-ETF속노출", "label": "일감", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 1.0124, "turns": 50, "ok": true, "why": "올라온 지 20분 넘도록 B가 안 잡음", "min": 9.6}
