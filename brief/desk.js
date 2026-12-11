@@ -43,10 +43,12 @@ function poolTail(a, n, d) { const mv = n.mv; if (!mv || !Array.isArray(mv.line)
   const i0 = a.findIndex(p => String(p[0]).slice(0, 10) >= mv.from); if (i0 < 0 || String(a[i0][0]).slice(0, 10) !== mv.from || a.length - i0 !== mv.line.length) return a;
   return a.map((p, i) => i >= i0 && fin(mv.line[i - i0]) ? [p[0], mv.line[i - i0]] : p); }
 // 잠긴 값이 하루 변화(d1) 토큰뿐인 계열(금·원유 등)도 같은 풀 계열(mv.line)이 있으면 그것으로 덮는다 — 끝 값은 바꾸지 않음(수준 값이 아니라서)
-function poolOf(k) { for (const n of Object.values(B.N)) if (n && n.mv && Array.isArray(n.mv.line) && String(n.tok || '').split('|')[0] === k) return n; return null; }
+function poolOf(k) { for (const n of Object.values(B.N || {})) if (n && n.mv && Array.isArray(n.mv.line) && String(n.tok || '').split('|')[0] === k) return n; return null; }
 function serL(k) { let a = ser(k).slice(); const n = lockOf(k); let q = n && n.mv ? n : poolOf(k); if (n && q && q !== n && String(q.asof || '') !== String(n.asof || '')) q = null; if (!n && !q) return a; const d = String((n || q).asof || '').slice(0, 10);
-  if (!d) return a; a = a.filter(p => String(p[0]).slice(0, 10) <= d); if (!a.length) return a; if (q) a = poolTail(a, q, d); if (!n) return a; const e = a[a.length - 1];
-  if (String(e[0]).slice(0, 10) === d) { if (Math.abs(n.v - e[1]) > 1e-9) a[a.length - 1] = [e[0], n.v]; } else a.push([d, n.v]); return a; }
+  if (!d) return a; a = a.filter(p => String(p[0]).slice(0, 10) <= d); if (!a.length) return a;
+  // 12/11 두 번째 시각(제미나이 high, 수신기 판정 4): 계열이 하루 늦으면 잠긴 점을 먼저 붙인 뒤 풀 보정 — 예전엔 poolTail이 끝 날짜 ≠ d라 건너뜀
+  const put = () => { const e = a[a.length - 1]; if (String(e[0]).slice(0, 10) === d) { if (Math.abs(n.v - e[1]) > 1e-9) a[a.length - 1] = [e[0], n.v]; } else a.push([d, n.v]); };
+  if (n) put(); if (q) a = poolTail(a, q, d); if (n) put(); return a; }
 const TAPE = ['spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];
 const NAME = {AVGO: '브로드컴', COST: '코스트코', ORCL: '오라클', MU: '마이크론', ADBE: '어도비', NKE: '나이키', ACN: '액센츄어', LEN: '레나', JBL: '자빌', CCL: '카니발', KMX: '카맥스', CASY: '케이시스', UNFI: '유나이티드 내추럴 푸즈', FDX: '페덱스', GIS: '제너럴 밀스', PAYX: '페이첵스', NVDA: '엔비디아', MSFT: '마이크로소프트', AAPL: '애플', GOOGL: '알파벳', AMZN: '아마존', META: '메타', TSLA: '테슬라', AMD: 'AMD', DELL: '델', PANW: '팔로알토', CRWD: '크라우드스트라이크', LLY: '일라이 릴리', AMGN: '암젠', TMO: '써모피셔', DIS: '디즈니', GILD: '길리어드', V: '비자'};
 const AXIS = {semi: ['NVDA', 'AMD', 'MU', 'AVGO', 'TSM', 'ASML', 'AMAT', 'LRCX', 'KLAC', 'MRVL', 'ARM', 'INTC', 'QCOM', 'SMCI'], cyber: ['PANW', 'CRWD', 'ZS', 'FTNT', 'NET', 'S', 'OKTA', 'CYBR'], ai: ['MSFT', 'GOOGL', 'META', 'AMZN', 'ORCL', 'DELL', 'CRWV', 'PLTR', 'NOW', 'ADBE']};

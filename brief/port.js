@@ -275,14 +275,19 @@
     });
   }
 
-  let LAST = null;
+  let LAST = null, SEQ = 0;
+  /* 12/11 두 번째 시각(제미나이 high, 수신기 판정 4): 잠금(401·403)이면 이 기기 저장판·LAST를 지우고, 늦게 끝난 loadT100·loadTrack 콜백이
+     잠금 화면을 덮어 비공개 판을 다시 그리지 못하게 요청 번호(SEQ)로 막는다. */
   async function show(el, afterLogin) {
+    const seq = ++SEQ, live = () => seq === SEQ && LAST && el.isConnected;
     const c = cacheGet();
     if (c && c.j) { LAST = c; draw(el, c, false); }
     else el.innerHTML = '<div class="empty">자산관리사 장부를 여는 중입니다.</div>';
-    loadT100().then(() => { if (LAST && el.isConnected) draw(el, LAST, LAST !== c); });   // TOP100 링크는 늦게 와도 됨
-    loadTrack().then(() => { if (LAST && el.isConnected) draw(el, LAST, LAST !== c); });   // 운용 기록 그래프(공개 파일)
+    loadT100().then(() => { if (live()) draw(el, LAST, LAST !== c); });   // TOP100 링크는 늦게 와도 됨
+    loadTrack().then(() => { if (live()) draw(el, LAST, LAST !== c); });   // 운용 기록 그래프(공개 파일)
     const res = await book();
+    if (seq !== SEQ) return;
+    if (res.lock) { LAST = null; try { localStorage.removeItem(CK); } catch (e) { /* 못 지워도 잠금 화면은 그림 */ } }
     if (res.lock) return lockBox(el, afterLogin ? '비밀번호는 맞았는데 이 기기에 잠금 쿠키가 남지 않았어요. seoks.app 주소로 열었는지, 브라우저 쿠키 설정을 확인해 주세요.' : '');
     if (res.err) {
       if (c && c.j) { const o = el.querySelector('.po-old'); if (o) o.textContent = ` · 저장된 판(${res.err} — 새 판을 못 받음)`; return; }

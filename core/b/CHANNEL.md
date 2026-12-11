@@ -6,7 +6,7 @@
 
 - **API 실행기 = B의 대타(12/9 석스님 14:53 "b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로")**: 서버 `api-exec`(`core/tools/api_exec.py`, 10분마다 확인)가 B가 못 하는 일감만 Claude API(Claude Code 헤드리스, 키 B)로 이어받는다 — ① B 선점이 끝나지 않고 만료된 지 10분(최근 15분 B 커밋에 흔적 없음) ② 올라온 지 20분 넘게 B가 안 잡음(12/9 15:03 석스님 "20분 정도로") ③ `core/b/LIMIT.json`의 until 전(B 한도 표시). 선점 키가 같아 겹치지 않는다. B만 할 일감은 `- 실행: B만`, 모델 등급은 `- 모델: top|judge|work`(기본 judge). 결과 편지는 `…-api-결과.md`.
 
-- **중복 막기(12/9 15:03 석스님 "api가 하는 일 b를 비롯하여 다른 아이들이 중복해서 하지 못하게")** — `core/tools/owner.py` 세 겹: ① 주인(배치표 routing.json이 key마다 한 곳) ② 선점(core/claims) ③ 끝난 장부(core/ops/done/<job>.jsonl). **B 실행기 약속**: 일감을 잡으면 30분마다 같은 `--by`로 `claim.py take b-<파일>`을 다시 불러 선점을 늘린다(안 늘리면 API 실행기가 멈춘 줄 알고 이어받음), 끝나면 `python3 core/tools/owner.py done b_inbox <파일 이름> --by "B 실행기"`. 반복 일(소화·리포트 카드·레이더 등)은 하기 전에 `owner.py take <job> <key> --by <일꾼>`이 0일 때만.
+- **중복 막기(12/9 15:03 석스님 "api가 하는 일 b를 비롯하여 다른 아이들이 중복해서 하지 못하게")** — `core/tools/owner.py` 세 겹: ① 주인(배치표 routing.json이 key마다 한 곳) ② 선점(core/claims) ③ 끝난 장부(core/ops/done/<job>.jsonl). **B 실행기 약속**: 일감을 잡으면 30분마다 같은 `--by`로 `claim.py take b-<파일>`을 다시 불러 선점을 늘린다(안 늘리면 API 실행기가 멈춘 줄 알고 이어받음), 끝나면 `python3 core/tools/owner.py done b_inbox <파일 이름> --by "B 실행기"`. 반복 일(소화·리포트 카드·레이더 등)은 하기 전에 `owner.py take <job> <key> --by <일꾼>`이 0일 때만. **깨우는 순간 선점 먼저(12/11 수신기 판정 2)**: 즉시·정기 어느 실행기든 일감 본문을 읽기 전에 `claim.py take b-<파일>`부터 건다(1이면 그 일감은 읽지도 않고 다음으로) — 즉시 깨움과 정기 실행기가 같은 일감을 겹쳐 잡지 않게.
 
 ## 1. B 실행기 (계정 B에 한 번 만드는 예약)
 - 이름 「B 실행기 — 전략실 일감 줍기」, cron `CRON_TZ=Asia/Seoul 7 7,9,12,15,18,21,23 * * *`(하루 7번 — 일감이 없으면 1분 안에 끝남).

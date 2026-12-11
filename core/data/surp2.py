@@ -9,6 +9,8 @@
   2) 맞춰 보기: finnhub.py earnings가 저장 직전 merge(hub, cols, rows) — 실제치가 있는 줄마다 '발표 전' 마지막 스냅샷을 고른다.
      발표 전 = 스냅샷 KST 날짜 ≤ 미국 발표일(08:45 KST는 그 미국 날짜 전날 저녁 — 장 전·장 뒤 모두 발표 전).
      같은 분기인지: 야후 값이 Finnhub 예상치와 25% 넘게 다르면 다른 분기로 보고 버림('분기 다름').
+     12/11 수신기 판정 1: 고른 스냅샷이 발표일보다 3일 넘게 앞서면 버림('스냅샷 묵음'), 두 예상치가 EPS 5%·매출 3% 넘게 다르면
+     값은 두되 그 칸 surp_agree = false('집계 엇갈림' — 어느 컨센서스가 맞는지 모르니 한쪽 숫자로 단정하지 않음).
   붙는 열(기존 열 뒤): eps_surp2 · rev_surp2(야후 예상 대비 %, 소수 둘째) · surp_src2('yahoo-0q <날짜>' 또는 None) ·
      surp_agree([EPS, 매출] — 두 집계 부호가 같으면 true, 다르면 false, 둘째가 없으면 null)
   화면 규칙(brief/desk.js surpPair): false → '집계 엇갈림' · true → 두 값 중 절댓값이 작은 쪽(±3% 안쪽은 '예상 수준') · null → Finnhub 값만(±3% 규칙).
@@ -23,7 +25,9 @@ import os
 import sys
 
 KEEP_DAYS = 45
-MAXGAP = 0.25
+MAXGAP = 0.25          # 야후·Finnhub 예상치가 이만큼 넘게 다르면 다른 분기로 보고 값을 버림
+GAP_EPS, GAP_REV = 0.05, 0.03   # 12/11 수신기 판정 1(1954 ADBE): 이 문턱을 넘으면 값은 두되 '집계 엇갈림'(surp_agree false) — 화면 표시 규칙(사전등록 대상 아님)
+STALE_DAYS = 3         # 고른 발표 전 스냅샷이 미국 발표일보다 이만큼 넘게 앞서면 버림('스냅샷 묵음')
 NEW_COLS = ['eps_surp2', 'rev_surp2', 'surp_src2', 'surp_agree']
 
 
@@ -120,6 +124,8 @@ def row_extra(r, ix, q0):
     if not pre:
         return [None, None, None, None]
     d, ye, ys = pre[-1][:3]
+    if (dt.date.fromisoformat(us) - dt.date.fromisoformat(d)).days > STALE_DAYS:
+        return [None, None, f'yahoo-0q {d} 스냅샷 묵음', None]
     fe, fs = _num(r[ix['epsEstimate']]), _num(r[ix['revenueEstimate']])
     if fe and ye is not None and abs(ye / fe - 1) > MAXGAP:
         ye = None   # 분기 다름
@@ -129,6 +135,10 @@ def row_extra(r, ix, q0):
     if e2 is None and s2 is None:
         return [None, None, f'yahoo-0q {d} 분기 다름', None]
     ag = [pair(_surp(ea, fe), e2)[0], pair(_surp(ra, fs), s2)[0]]
+    if ag[0] and fe and ye is not None and abs(ye / fe - 1) > GAP_EPS:
+        ag[0] = False   # 두 예상치가 크게 다름 → 집계 엇갈림
+    if ag[1] and fs and ys is not None and abs(ys / fs - 1) > GAP_REV:
+        ag[1] = False
     return [None if e2 is None else round(e2, 2), None if s2 is None else round(s2, 2), f'yahoo-0q {d}', ag]
 
 
@@ -196,6 +206,14 @@ def selftest():
         raise AssertionError('깨진 파일을 덮음')
     except RuntimeError:
         pass
+    # 12/11 판정 1: 묵은 스냅샷(발표 4일 전)은 버림 · 예상치 차이 문턱(EPS 5%·매출 3%)을 넘으면 엇갈림
+    h2 = tempfile.mkdtemp(); os.makedirs(os.path.join(h2, 'core', 'data'))
+    snap(h2, {'ADBE': {'earnings_estimate': {'0q': {'avg': 6.10}}, 'revenue_estimate': {'0q': {'avg': 6.97e9}}}}, '2026-12-05')
+    old = [['2026-12-09', 'ADBE', 'amc', 6.4551, 6965492239, 6.38, 6866000000, 4, 2026, True]]
+    assert merge(h2, cols, old)[1][0][-2] == 'yahoo-0q 2026-12-05 스냅샷 묵음'
+    snap(h2, {'ADBE': {'earnings_estimate': {'0q': {'avg': 6.85}}, 'revenue_estimate': {'0q': {'avg': 6.97e9}}}}, '2026-12-08')
+    r2b = merge(h2, cols, old)[1][0]
+    assert r2b[-2] == 'yahoo-0q 2026-12-08' and r2b[-1] == [False, True], r2b   # EPS 부호는 같지만 예상치 6.1% 차이 → 엇갈림 · 매출은 0.1% 차이·부호 같음
     print('selftest ok')
 
 

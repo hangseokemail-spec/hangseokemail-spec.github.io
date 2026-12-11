@@ -646,9 +646,13 @@ def f_surp(ed, asof):
                 continue
             n += 1
             v1 = (act / est - 1) * 100 * (-1 if est < 0 else 1)
-            if ag[k] != (sg(v1) == sg(v2)):
-                bad.append(f'{r[ix["symbol"]]} {"EPS" if k == 0 else "매출"} 일치 표시 {ag[k]} ≠ 부호({v1:+.2f}·{v2:+.2f})')
-    return [row('실적 예상 대비 두 집계', 'Desk', 'core/data/earnings_cal.json', f'맞춰 본 칸 {n}', '엇갈림 → 집계 엇갈림 · 같음 → 작은 쪽(±3% 규칙)', bad)]
+            # 12/11 수신기 판정 1: 부호가 같아도 두 예상치가 EPS 5%·매출 3% 넘게 다르면 엇갈림(surp2.GAP_EPS·GAP_REV)
+            y_est = act / (1 + v2 / 100) if est > 0 and v2 > -100 else None
+            gap = abs(y_est / est - 1) if y_est else 0.0
+            want = sg(v1) == sg(v2) and gap <= ((0.05, 0.03)[k] + 0.0005)
+            if ag[k] != want:
+                bad.append(f'{r[ix["symbol"]]} {"EPS" if k == 0 else "매출"} 일치 표시 {ag[k]} ≠ 규칙(부호 {v1:+.2f}·{v2:+.2f}, 예상치 차이 {gap * 100:.1f}%)')
+    return [row('실적 예상 대비 두 집계', 'Desk', 'core/data/earnings_cal.json', f'맞춰 본 칸 {n}', '엇갈림(부호 다름·예상치 차이 EPS 5%·매출 3% 넘음) → 집계 엇갈림 · 같음 → 작은 쪽(±3% 규칙)', bad)]
 
 
 FIGS = [f_tiles, f_pop, f_desk, f_odds, f_aux, f_brief, f_chart, f_misc, f_surp]
