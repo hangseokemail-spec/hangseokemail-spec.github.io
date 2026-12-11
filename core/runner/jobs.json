@@ -3056,6 +3056,16 @@
      "repo": "seoks"
     },
     {
+     "repo": "seoks",
+     "paths": [
+      "data/board/**",
+      "data/latest.json",
+      "data/comments/**"
+     ],
+     "bypass_cap": true,
+     "why": "풍향계 수정판(12/11 08:45 VIX 최종값 고침)이 하루 한도·간격에 막혀 seoks.app에 안 나가 값이 몇 시간 묵었음 — 수정판도 즉시 배포(12/11 신선도 알림 후속)"
+    },
+    {
      "repo": "top100"
     },
     {

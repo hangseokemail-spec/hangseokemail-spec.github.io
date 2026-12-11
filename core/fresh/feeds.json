@@ -14,5 +14,5 @@
   {"id": "pool_daily", "app": "공동 시세 풀 일봉", "kind": "us_eod", "url": "https://hangseokemail-spec.github.io/core/data/prices/status.json", "get": "path:daily.us.asof", "delay_min": 30, "retry": "prices-daily", "owner": "허브 · 서버 prices-daily(O-hq-공동시세풀 — 앱별 시세 줄은 전환 뒤 뺌, core/data/PRICES.md 6절)"},
   {"id": "pool_live", "app": "공동 시세 풀 장중", "kind": "intraday", "url": "https://hangseokemail-spec.github.io/core/data/prices/status.json", "get": "path:live.at", "max_age_min": 45, "retry": "prices-live", "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)"}
  ],
- "price_check": {"_설명": "같은 종목 종가가 앱마다 같은 날짜·같은 값인지(0.5% 넘게 다르면 경고)", "tickers": ["NVDA", "AAPL", "MSFT", "TSM", "AVGO", "LLY"], "tol_pct": 0.5}
+ "price_check": {"_설명": "같은 종목 종가가 앱마다 같은 날짜·같은 값인지(0.5% 넘게 다르면 경고)", "tickers": ["NVDA", "AAPL", "MSFT", "TSM", "AVGO", "LLY"], "tol_pct": 0.5, "stock_grace_min": 150}
 }

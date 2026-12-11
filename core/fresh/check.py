@@ -226,6 +226,13 @@ def price_check():
         dates = {v[0] for v in src.values()}
         newest = max(dates) if dates else None
         behind = [k for k, v in src.items() if v[0] != newest]
+        # Stock 시세는 마감 + stock_grace_min 뒤(약 08:30 KST)에 올리는 게 정상 — 그 전엔 하루 전 값이어도 '늦음'이 아니다
+        # (12/11 07:37 점검이 07:52 갱신 전 값을 늦음으로 알린 오탐, 전략실 편지로 고침). stock 줄(feeds.json delay_min)과 같은 기준.
+        g = pc.get('stock_grace_min')
+        if g and 'Stock' in behind:
+            exp = expected_us_eod(g)
+            if exp and src['Stock'][0] >= exp.isoformat():
+                behind.remove('Stock')
         same = [v[1] for v in src.values() if v[0] == newest]
         spread = (max(same) / min(same) - 1) * 100 if len(same) > 1 and min(same) > 0 else 0
         state = 'late' if behind else ('mismatch' if spread > pc['tol_pct'] else 'ok')
