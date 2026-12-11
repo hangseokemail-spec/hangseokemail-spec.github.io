@@ -311,12 +311,15 @@ LETTER_PROMPT = """너는 석스님 투자 시스템 전략실의 '편지 즉시
 """
 
 
-ASK_HEAD = re.compile(r'^##+\s*(막힌|막힘|전략실|정할|판단|요청|선생님|석스님|검수 요청)', re.M)
+ASK_HEAD = re.compile(r'^##+\s*(막힌|막힘|전략실|정할|판단|요청|선생님|석스님|검수 요청|고칠|문제|대안|오류|틀린|위험|어긋남|의심)', re.M)
+KIND_ASK = re.compile(r'종류:[^\n]*(문제|대안|고칠|실패|의심)')   # 12/11: 머리에 '문제와 대안'이라 적은 편지가 '결과 보고만'으로 닫히던 것 막기
 NONE_BODY = re.compile(r'^\s*[-*]?\s*(없음|없다|해당 없음|막힌 것 없음)[.。]?\s*$')
 
 
 def needs_ai(text):
     """물을 것이 있는 편지인가 — '막힌 것·전략실이 정할 것·검수 요청' 같은 절에 '없음'이 아닌 줄이 하나라도 있으면 참."""
+    if KIND_ASK.search(text[:600]):
+        return True
     for m in ASK_HEAD.finditer(text):
         body = text[m.end():].split('\n## ', 1)[0]
         lines = [l for l in body.splitlines()[1:] if l.strip() and not l.strip().startswith('소모')]
