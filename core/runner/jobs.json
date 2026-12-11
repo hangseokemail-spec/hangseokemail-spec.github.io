@@ -8616,6 +8616,33 @@
    "nice": 10
   },
   {
+   "name": "wealth-perf",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "50 7 * * *"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/perf.py\" run --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/score",
+     "wealth/model"
+    ],
+    "message": "자산관리사 성적표·모델 포트 {kst_date}(서버 wealth-perf)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부(하루 한 장·판단·물어보기) + 공동 시세 풀(조정 종가, 07:40 예비 뒤)",
+   "mem_mb": 60,
+   "mem_src": "추정(보유·추천 종목 일봉)",
+   "need_1201": "아니오",
+   "note": "석스님 12/11 10:54 일감 1·2('내가 시장을 이기나' 성적표 + 추천 모델 포트 누적 기록): ① 계좌별·모아보기 보유 기준 일간 수익률(전날 보유×오늘 가격 — 입금·출금 제외) 시간가중 누적 vs SPY·QQQ·추천 포트 → wealth/score/daily.jsonl·summary.json ② 모델 포트 picks(model_action·물어보기 '산다/일부')·blank-<범위>-<방향>(백지 포트)·path-<계좌>-<방향>('당신 길')을 추천 뒤 첫 미국장 종가 체결·배당 재투자로 → wealth/model/<포트>/nav·trades.jsonl, summary.json, pending.jsonl ③ 행동 기록 did 채점 5·21거래일. 매 회차 장부 첫날부터 다시 계산해 통째로 씀(빠진 날 자동 채움). 이름 wealth-score는 이미 비중 채점 작업이 써서 wealth-perf. 거울은 wealth-book이 perf 칸으로 실음. 토큰 0, 출력에 종목·비중·금액 없음"
+  },
+  {
    "name": "wealth-turn-bt",
    "lane": "slow",
    "priority": 7,

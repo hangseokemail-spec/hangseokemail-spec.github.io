@@ -548,7 +548,21 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'synced_at': stamp()}
+
+
+def _perf(L):
+    """성적표·모델 포트(서버 wealth-perf → 장부 wealth/score·wealth/model). 화면에 필요한 요약만."""
+    s = _load(os.path.join(L, 'wealth', 'score', 'summary.json'))
+    m = _load(os.path.join(L, 'wealth', 'model', 'summary.json'))
+    if not isinstance(s, dict) and not isinstance(m, dict):
+        return None
+    out = {}
+    if isinstance(s, dict):
+        out['score'] = {k: s[k] for k in ('line', 'month', 'periods', 'curves', 'decisions', 'start', 'asof_us', 'scoreboard_line', 'made') if k in s}
+    if isinstance(m, dict):
+        out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made') if k in m}
+    return out
 
 
 def _triggers(L):

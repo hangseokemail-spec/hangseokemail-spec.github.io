@@ -1,0 +1,560 @@
+#!/usr/bin/env python3
+"""자산관리사 성적표(내가 시장을 이기나) + 추천 모델 포트 (석스님 12/11 10:54 일감 1·2 — 서버 코드, 매일 07:50, 토큰 0).
+
+  python3 core/wealth/perf.py run --ledger <seoks-ledger> [--hub <허브>] [--dry] [--no-fetch]
+
+① 성적표 — 계좌별·모아보기 '보유 기준' 일간 수익률(전날 보유 × 오늘 가격 변화 → 입금·출금이 수익으로 안 잡힘) → 시간가중 누적.
+   보유는 장부 wealth/db/daily/<날짜>.json(하루 한 장 — 그 날짜 장부가 그날 장부터 적용), 현금은 0% 수익으로 분모에 들어감.
+   비교선: SPY·QQQ·추천 모델 포트. 기간: 1주(5거래일)·1달(21)·3달(63)·올해·시작 뒤 — 모두 같은 시작점(장부 첫날)부터 잘라 견줌.
+   모아보기(all)의 원화·달러 섞기는 보는 날 환율 하나로 비중만 잡음(환율 변동은 수익에 안 넣음 — 기존 규칙).
+② 모델 포트 — 사든 안 사든 추천대로 샀다면:
+   picks           추천 줄의 model_action(buy/sell·ticker·weight) + 물어보기 답의 결론 '산다'/'일부' → 같은 비중(weight 있으면 그 비중)
+   blank-<범위>-<방향>  판단의 model_ports(협의체 백지 포트, 12/10 18:05 판부터) — 새 판이 나오면 그날 종가로 갈아탐
+   path-<계좌>-<방향>   판단의 paths(지금 포트에서 바꾸라는 대로 = '당신 길') weights_after
+   체결은 추천이 나온 뒤 처음 끝나는 미국장 종가(한국 낮·미국장 닫힌 뒤면 다음 미국 거래일), 수수료 없음, 배당 재투자(조정 종가).
+   시세가 없는 종목(상장 기간 짧음 등)은 그 몫을 현금(0%)으로 두고 missing에 적음.
+③ 결정 채점 — 장부 wealth/actions.jsonl(발동 띠 [했음]/[안 함] — 트리거 target·side로 종목·방향) 마다
+   '했을 때 vs 안 했을 때' 그 뒤 5·21거래일 차이(산다=종목−SPY, 판다=SPY−종목; did=false면 놓친 차이로 부호만 뒤집어 보임).
+
+쓰는 곳(비공개 장부만): wealth/score/daily.jsonl · wealth/score/summary.json · wealth/model/<포트>/{nav,trades}.jsonl ·
+wealth/model/summary.json · wealth/model/pending.jsonl(추천만, 아직 안 삼). 매 회차 장부 첫날부터 다시 계산해 통째로 씀 —
+한 번 빠져도 다음 회차에 빠진 날까지 채워짐. 공개 허브에는 아무것도 안 쓰고 출력에 종목·비중·금액을 찍지 않는다.
+"""
+import argparse, datetime as dt, glob, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import wbase as B  # noqa: E402
+
+DIR_KEY = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '바벨': 'barbell'}
+PERIODS = (('1w', 5), ('1m', 21), ('3m', 63), ('ytd', None), ('all', None))
+BENCH = ('SPY', 'QQQ')
+BUY_WORDS = ('산다', '일부', 'buy', 'add')
+SELL_WORDS = ('뺀다', '판다', '줄인다', 'sell', 'trim')
+
+
+# ───────────── 시세 ─────────────
+def _px_series(hub, t):
+    """허브 stock/data/px/<t>.json(d0·dd·c·dv) → {날짜: 배당 재투자 지수}."""
+    o = B.load(os.path.join(hub, 'stock', 'data', 'px', f'{t}.json'))
+    if not isinstance(o, dict) or not o.get('c'):
+        return {}
+    d = dt.date.fromisoformat(f"{str(o['d0'])[:4]}-{str(o['d0'])[4:6]}-{str(o['d0'])[6:8]}" if '-' not in str(o['d0']) else str(o['d0'])[:10])
+    days = [d]
+    for x in o.get('dd') or []:
+        d = d + dt.timedelta(days=int(x))
+        days.append(d)
+    div = {}
+    for dd, a in o.get('dv') or []:
+        s = str(dd)
+        s = f'{s[:4]}-{s[4:6]}-{s[6:8]}' if '-' not in s else s[:10]
+        div[s] = div.get(s, 0) + float(a)
+    out, idx, prev = {}, None, None
+    for day, c in zip(days, o['c']):
+        k = day.isoformat()
+        c = float(c)
+        if prev is None:
+            idx = c
+        elif prev:
+            idx = idx * (c + div.get(k, 0)) / prev
+        out[k] = idx
+        prev = c
+    return out
+
+
+def load_prices(hub, tickers, since='2025-12-01', fetch=True):
+    """{티커: {날짜: 조정 종가}} — 공동 풀(get_daily, 조정 종가) 먼저, 없으면 허브 stock/data/px(배당 재투자로 환산)."""
+    tickers = sorted({t for t in tickers if t})
+    out = {}
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+        import prices as P  # noqa
+        r = P.get_daily(tickers, since=since, app='wealth', allow_fetch=fetch)
+        for t, bars in r.items():
+            s = {b['date']: (b.get('adjclose') or b.get('close')) for b in bars if (b.get('adjclose') or b.get('close'))}
+            if s:
+                out[t] = s
+    except Exception as e:  # noqa: BLE001
+        print(f'시세 풀 못 읽음: {type(e).__name__} — 허브 px로')
+    for t in tickers:
+        if t not in out:
+            s = {k: v for k, v in _px_series(hub, t).items() if k >= since}
+            if s:
+                out[t] = s
+    return out
+
+
+def _asof(series, day):
+    """day 이전(같은 날 포함) 마지막 값."""
+    best = None
+    for k in series:
+        if k <= day and (best is None or k > best):
+            best = k
+    return series[best] if best else None
+
+
+class Px:
+    def __init__(self, prices):
+        self.p = prices
+        self.sorted = {t: sorted(s) for t, s in prices.items()}
+
+    def at(self, t, day):
+        s = self.sorted.get(t)
+        if not s:
+            return None
+        lo, hi = 0, len(s)
+        while lo < hi:
+            m = (lo + hi) // 2
+            if s[m] <= day:
+                lo = m + 1
+            else:
+                hi = m
+        return self.p[t][s[lo - 1]] if lo else None
+
+    def has(self, t, day):
+        return day in self.p.get(t, {})
+
+
+# ───────────── 미국장 체결일 ─────────────
+def _us_close_kst(d):
+    try:
+        import prices as P  # noqa
+        return P.us_close_kst(d)
+    except Exception:  # noqa: BLE001
+        return dt.datetime(d.year, d.month, d.day, 6, 0, tzinfo=B.KST) + dt.timedelta(days=1)
+
+
+def trade_day(at, us_days):
+    """추천 시각(KST ISO) → 그 뒤 처음 끝나는 미국 거래일(시세에 있는 날만). 아직 없으면 None(대기)."""
+    try:
+        t = dt.datetime.fromisoformat(str(at))
+    except ValueError:
+        t = dt.datetime.fromisoformat(str(at)[:10] + 'T12:00')
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=B.KST)
+    for d in us_days:
+        if _us_close_kst(dt.date.fromisoformat(d)) > t:
+            return d
+    return None
+
+
+# ───────────── ① 성적표 ─────────────
+def snapshots(L):
+    """wealth/db/daily/*.json → [(날짜, {계좌: {'rows': {티커: 수량}, 'cash': {통화: 금액}, 'cur': {티커: 통화}}})] (옛 'book' 모양도 받음)."""
+    out = []
+    for p in sorted(glob.glob(os.path.join(L, 'wealth', 'db', 'daily', '*.json'))):
+        j = B.load(p, {}) or {}
+        day = str(j.get('date') or os.path.basename(p)[:10])
+        accs = (j.get('book') or {}).get('accounts') if isinstance(j.get('book'), dict) else j.get('accounts')
+        snap = {}
+        for aid, a in (accs or {}).items():
+            rows, cur = {}, {}
+            for h in a.get('holdings') or a.get('rows') or []:
+                t = str(h.get('ticker') or '')
+                try:
+                    q = float(h.get('qty') or 0)
+                except (TypeError, ValueError):
+                    q = 0
+                if t and q > 0 and not t.upper().startswith('CASH'):
+                    rows[t] = rows.get(t, 0) + q
+                    cur[t] = h.get('cur') or ('KRW' if t[:1].isdigit() else 'USD')
+            snap[aid] = {'rows': rows, 'cash': a.get('cash') or {}, 'cur': cur}
+        out.append((day, snap))
+    return out
+
+
+def _fx(px, day):
+    v = px.at('KRW=X', day) or px.at('FX_USDKRW', day)
+    return float(v) if v else 1400.0
+
+
+def account_returns(snaps, px, fx_view):
+    """→ ({범위: [(날짜, 일간 수익률)]}, 시작일). 범위 = 계좌 id들 + 'all'."""
+    if not snaps:
+        return {}, None
+    start = snaps[0][0]
+    days = sorted({d for t in px.p for d in px.p[t] if d >= start})
+    res, allr = {}, {}
+    for day in days:
+        snap = [s for d, s in snaps if d <= day][-1]
+        tot_v, tot_pnl = 0.0, 0.0
+        for aid, a in snap.items():
+            v0 = v1 = 0.0
+            moved = False
+            for t, q in a['rows'].items():
+                p1 = px.p.get(t, {}).get(day)
+                p0 = None
+                if p1 is not None:
+                    s = px.sorted[t]
+                    i = s.index(day)
+                    p0 = px.p[t][s[i - 1]] if i else None
+                if p1 is None or p0 is None:
+                    pv = px.at(t, day)
+                    if pv is None:
+                        continue
+                    v0 += q * pv
+                    v1 += q * pv
+                    continue
+                moved = True
+                v0 += q * p0
+                v1 += q * p1
+            cash = sum(float(x or 0) for x in (a['cash'] or {}).values()) if isinstance(a['cash'], dict) else 0.0
+            if not moved or v0 + cash <= 0:
+                continue
+            r = (v1 - v0) / (v0 + cash)
+            res.setdefault(aid, []).append((day, r))
+            k = fx_view if any(c == 'USD' for c in a['cur'].values()) else 1.0
+            tot_v += (v0 + cash) * k
+            tot_pnl += (v1 - v0) * k
+        if tot_v > 0:
+            allr[day] = tot_pnl / tot_v
+    if allr:
+        res['all'] = sorted(allr.items())
+    return res, start
+
+
+def bench_returns(px, t, start):
+    s = px.sorted.get(t) or []
+    out = []
+    for i, d in enumerate(s):
+        if d >= start and i:
+            out.append((d, px.p[t][d] / px.p[t][s[i - 1]] - 1))
+    return out
+
+
+def cum_rows(rows):
+    c, out = 1.0, []
+    for d, r in rows:
+        c *= 1 + r
+        out.append({'date': d, 'ret': round(r * 100, 4), 'cum': round((c - 1) * 100, 4)})
+    return out
+
+
+def period_table(rows, today):
+    """[(날짜, r)] → {기간: 누적 %} (이력이 기간보다 짧으면 있는 만큼 + short 표시)."""
+    out = {}
+    for key, n in PERIODS:
+        if key == 'ytd':
+            sel = [r for d, r in rows if d >= f'{today[:4]}-01-01']
+        elif key == 'all' or n is None:
+            sel = [r for d, r in rows]
+        else:
+            sel = [r for d, r in rows][-n:]
+        c = 1.0
+        for r in sel:
+            c *= 1 + r
+        out[key] = {'pct': round((c - 1) * 100, 2) if sel else None, 'days': len(sel),
+                    'short': bool(n and len(rows) < n)}
+    return out
+
+
+def month_pct(rows, today):
+    c, n = 1.0, 0
+    for d, r in rows:
+        if d[:7] == today[:7]:
+            c *= 1 + r
+            n += 1
+    return round((c - 1) * 100, 2) if n else None
+
+
+# ───────────── ② 모델 포트 ─────────────
+def _at_of(j, path):
+    a = j.get('at') or j.get('made')
+    if a:
+        return str(a)
+    n = os.path.basename(path)
+    return f'{n[:4]}-{n[4:6]}-{n[6:8]}T{n[9:11]}:{n[11:13]}+09:00'
+
+
+def _norm_w(ws):
+    ws = {t: float(w) for t, w in ws.items() if t and w and float(w) > 0}
+    s = sum(ws.values())
+    return {t: w / s for t, w in ws.items()} if s else {}
+
+
+def port_events(L):
+    """장부 → {포트 id: [{'at', 'weights'|'action', 'ref', 'why'}]}, pending[], picks 원천 줄."""
+    ev, pending = {}, []
+    for p in sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', '*', '*.json'))):
+        j = B.load(p, {}) or {}
+        scope = os.path.basename(os.path.dirname(p))
+        at, ref = _at_of(j, p), os.path.relpath(p, L)
+        for mp in j.get('model_ports') or []:
+            k = DIR_KEY.get(mp.get('direction'), str(mp.get('direction') or 'x'))
+            w = _norm_w({h.get('ticker'): h.get('weight') for h in mp.get('holdings') or []})
+            if w:
+                ev.setdefault(f'blank-{scope}-{k}', []).append({'at': at, 'weights': w, 'ref': ref})
+        for pa in j.get('paths') or []:
+            k = DIR_KEY.get(pa.get('direction'), str(pa.get('direction') or 'x'))
+            w = _norm_w(pa.get('weights_after') or {})
+            if w:
+                ev.setdefault(f'path-{pa.get("account") or scope}-{k}', []).append({'at': at, 'weights': w, 'ref': ref})
+        for ma in _model_actions(j):
+            ev.setdefault('picks', []).append({'at': at, 'action': ma, 'ref': ref})
+    for p in sorted(glob.glob(os.path.join(L, 'wealth', 'qa', '*.json'))):
+        q = B.load(p, {}) or {}
+        a = q.get('answer') or {}
+        if q.get('status') != '답함' or not isinstance(a, dict):
+            continue
+        at, ref = str(q.get('answered_at') or q.get('at') or ''), os.path.relpath(p, L)
+        mas = _model_actions(a)
+        concl = str(a.get('conclusion') or '')
+        tk = a.get('ticker') or q.get('ticker') or _guess_ticker(q.get('q'))
+        if not mas and tk and any(w in concl for w in BUY_WORDS):
+            w = (a.get('if_buy') or {}).get('weight_pct')
+            mas = [{'action': 'buy', 'ticker': tk, 'weight': w}]
+        for ma in mas:
+            ev.setdefault('picks', []).append({'at': at, 'action': ma, 'ref': ref})
+        if not mas:   # '기다린다' 같은 답 — 추천만, 아직 안 삼(트리거 발동 때 model_action으로 삼)
+            pending.append({'at': at, 'ref': ref, 'conclusion': concl, 'ticker': tk,
+                            'alts': [x.get('ticker') for x in a.get('alternatives') or [] if x.get('ticker')],
+                            'state': '추천만, 아직 안 삼'})
+    for k in ev:
+        ev[k].sort(key=lambda e: e['at'])
+    return ev, pending
+
+
+def _guess_ticker(text):
+    """물어보기 글('Csco를 매수하는 건 어때?')에서 영문 2~5자 첫 낱말 → 대문자. 없으면 None."""
+    import re
+    m = re.search(r'(?<![A-Za-z])([A-Za-z]{2,5})(?![A-Za-z])', str(text or ''))
+    return m.group(1).upper() if m else None
+
+
+def _model_actions(j):
+    out = []
+    for key in ('model_action', 'model_actions'):
+        v = j.get(key)
+        for m in (v if isinstance(v, list) else [v] if isinstance(v, dict) else []):
+            act = str(m.get('action') or m.get('buy_sell') or '').lower()
+            if m.get('ticker') and act in ('buy', 'sell'):
+                out.append({'action': act, 'ticker': m['ticker'], 'weight': m.get('weight')})
+    for s in j.get('stocks') or []:
+        if isinstance(s.get('model_action'), dict):
+            out += _model_actions({'model_action': s['model_action']})
+    return out
+
+
+def run_port(events, px, us_days, last_day):
+    """이벤트 → (nav 줄, trades 줄, picks 줄별 성과). NAV 100에서 시작, 비중대로 사서 들고 감(다시 맞추기는 이벤트 때만)."""
+    trades, pend = [], []
+    sched = {}
+    for e in events:
+        d = trade_day(e['at'], us_days)
+        if d is None:
+            pend.append(e)
+            continue
+        sched.setdefault(d, []).append(e)
+    if not sched:
+        return [], trades, [], pend
+    nav, units, cash, rows = 100.0, {}, 100.0, []
+    target = {}
+    lines = []
+    first = min(sched)
+    days = [d for d in us_days if first <= d <= last_day]
+    missing = set()
+    for d in days:
+        val = cash + sum(u * (px.at(t, d) or 0) for t, u in units.items())
+        if d in sched:
+            for e in sched[d]:
+                if 'weights' in e:
+                    target = dict(e['weights'])
+                    trades.append({'date': d, 'kind': 'switch', 'ref': e['ref'], 'weights': {t: round(w * 100, 2) for t, w in target.items()}})
+                else:
+                    ma = e['action']
+                    t = ma['ticker']
+                    if ma['action'] == 'buy':
+                        target[t] = float(ma['weight']) if ma.get('weight') else None
+                        p0 = px.at(t, d)
+                        lines.append({'ticker': t, 'date': d, 'px': p0, 'ref': e['ref'], 'spy0': px.at('SPY', d)})
+                    else:
+                        target.pop(t, None)
+                        for ln in lines:
+                            if ln['ticker'] == t and not ln.get('sold'):
+                                ln['sold'] = d
+                                ln['px_out'] = px.at(t, d)
+                                ln['spy_out'] = px.at('SPY', d)
+                    trades.append({'date': d, 'kind': ma['action'], 'ticker': t, 'weight': ma.get('weight'), 'ref': e['ref']})
+            # 다시 맞추기: weight 없는 줄은 남은 몫을 같은 비중으로
+            fixed = {t: w for t, w in target.items() if w}
+            free = [t for t, w in target.items() if not w]
+            if fixed and max(fixed.values()) > 1.5:   # %로 적힌 비중
+                fixed = {t: w / 100 for t, w in fixed.items()}
+            rest = max(0.0, 1 - sum(fixed.values()))
+            w_all = {**fixed, **{t: rest / len(free) for t in free}} if free else fixed
+            s = sum(w_all.values())
+            if s > 1:
+                w_all = {t: w / s for t, w in w_all.items()}
+            units, cash = {}, val
+            for t, w in w_all.items():
+                p = px.at(t, d)
+                if p:
+                    units[t] = val * w / p
+                    cash -= val * w
+                else:
+                    missing.add(t)
+        val = cash + sum(u * (px.at(t, d) or 0) for t, u in units.items())
+        rows.append({'date': d, 'nav': round(val, 4)})
+    for ln in lines:
+        end = ln.get('sold') or last_day
+        p1 = ln.get('px_out') or px.at(ln['ticker'], end)
+        s1 = ln.get('spy_out') or px.at('SPY', end)
+        ln['ret'] = round((p1 / ln['px'] - 1) * 100, 2) if ln.get('px') and p1 else None
+        ln['spy'] = round((s1 / ln['spy0'] - 1) * 100, 2) if ln.get('spy0') and s1 else None
+        ln['line'] = (f"이 추천 뒤 {ln['ret']:+.1f}% (S&P {ln['spy']:+.1f}%)" if ln['ret'] is not None and ln['spy'] is not None else '시세 기다림')
+    if missing:
+        trades.append({'date': days[-1] if days else last_day, 'kind': 'note', 'missing': sorted(missing), 'text': '시세 없는 종목 몫은 현금(0%)'})
+    return rows, trades, lines, pend
+
+
+def nav_returns(rows):
+    out = []
+    for i in range(1, len(rows)):
+        out.append((rows[i]['date'], rows[i]['nav'] / rows[i - 1]['nav'] - 1))
+    return out
+
+
+# ───────────── ③ 결정 채점 ─────────────
+def _decision_rows(L):
+    """장부 wealth/actions.jsonl({trigger, choice: done|skip|later, at}) + triggers.json(target·side) → 채점 줄.
+    옛 모양 acks.jsonl {what:'action', did, model_action}도 받음. 'later'(나중에)는 채점 안 함."""
+    tg = B.load(os.path.join(L, 'wealth', 'triggers.json'), {}) or {}
+    tg = {x.get('id'): x for x in ((tg.get('triggers') if isinstance(tg, dict) else tg) or []) if isinstance(x, dict)}
+    out = []
+    for a in B.read_jsonl(os.path.join(L, 'wealth', 'actions.jsonl')):
+        if a.get('choice') not in ('done', 'skip'):
+            continue
+        t = tg.get(a.get('trigger')) or {}
+        ma = t.get('model_action') or {'action': t.get('side'), 'ticker': str(t.get('target') or '').split(':')[-1]}
+        out.append({'id': a.get('trigger'), 'at': a.get('at') or t.get('checked') or t.get('made'), 'did': a['choice'] == 'done', 'model_action': ma})
+    for a in B.read_jsonl(os.path.join(L, 'wealth', 'acks.jsonl')):
+        if a.get('what') == 'action' and a.get('did') is not None:
+            out.append(a)
+    return out
+
+
+def decisions(L, px, us_days):
+    out = []
+    for a in _decision_rows(L):
+        ma = a.get('model_action') or {}
+        t = ma.get('ticker')
+        if not t or ma.get('action') not in ('buy', 'sell'):
+            continue
+        d = trade_day(a.get('at'), us_days) if a.get('at') else None
+        r = {'id': a.get('id'), 'date': d, 'did': bool(a.get('did')), 'action': ma.get('action'), 'h': {}}
+        if d:
+            i = us_days.index(d)
+            for h in (5, 21):
+                if i + h < len(us_days):
+                    e = us_days[i + h]
+                    a0, a1, s0, s1 = px.at(t, d), px.at(t, e), px.at('SPY', d), px.at('SPY', e)
+                    if a0 and a1 and s0 and s1:
+                        edge = (a1 / a0 - s1 / s0) * 100 * (1 if ma.get('action') == 'buy' else -1)
+                        r['h'][str(h)] = round(edge if r['did'] else -edge, 2)   # 했으면 얻은 차이, 안 했으면 놓친(−)·피한(+) 차이
+        out.append(r)
+    return out
+
+
+# ───────────── 실행 ─────────────
+def run(L, hub, dry=False, fetch=True, today=None):
+    L, hub = os.path.realpath(L), os.path.realpath(hub)
+    today = today or f'{B.now():%Y-%m-%d}'
+    snaps = snapshots(L)
+    ev, pending = port_events(L)
+    held = {t for _, s in snaps for a in s.values() for t in a['rows']}
+    port_t = {t for es in ev.values() for e in es for t in (e.get('weights') or {})} | {e['action']['ticker'] for e in ev.get('picks', [])}
+    acts = {(a.get('model_action') or {}).get('ticker') for a in _decision_rows(L)}
+    start0 = (snaps[0][0] if snaps else today)
+    since = (dt.date.fromisoformat(start0) - dt.timedelta(days=15)).isoformat()
+    px = Px(load_prices(hub, held | port_t | set(BENCH) | {'KRW=X', 'FX_USDKRW'} | {t for t in acts if t}, since=since, fetch=fetch))
+    us_days = px.sorted.get('SPY') or []
+    last_us = us_days[-1] if us_days else today
+    fx = _fx(px, today)
+
+    acc, start = account_returns(snaps, px, fx)
+    start = start or start0
+    series = {k: v for k, v in acc.items()}
+    for b in BENCH:
+        series[b] = bench_returns(px, b, start)
+    ports, port_lines, trades_all, pend_all = {}, [], {}, list(pending)
+    for pid, es in sorted(ev.items()):
+        rows, trades, lines, pend = run_port(es, px, us_days, last_us)
+        ports[pid] = rows
+        trades_all[pid] = trades
+        port_lines += [{**ln, 'port': pid} for ln in lines]
+        pend_all += [{'at': e['at'], 'ref': e['ref'], 'port': pid, 'state': '미국장 종가 기다림'} for e in pend]
+        series[pid] = nav_returns(rows)
+
+    daily = []
+    for scope, rows in series.items():
+        for r in cum_rows(rows):
+            daily.append({**r, 'scope': scope})
+    daily.sort(key=lambda r: (r['date'], r['scope']))
+    table = {scope: period_table(rows, today) for scope, rows in series.items()}
+    me = month_pct(series.get('all') or [], today)
+    sp = month_pct(series.get('SPY') or [], today)
+    pk = month_pct(series.get('picks') or [], today)
+    if pk is None:   # picks가 아직 안 샀으면 백지 포트(모아보기) 평균으로
+        bl = [month_pct(series[k], today) for k in series if k.startswith('blank-all-') and series[k]]
+        bl = [x for x in bl if x is not None]
+        pk_lab, pk = ('백지 포트 평균', round(sum(bl) / len(bl), 2)) if bl else ('추천 포트', None)
+    else:
+        pk_lab = '추천 포트'
+
+    def f(x):
+        return '—' if x is None else f'{x:+.1f}%'
+    line = f'이번 달 나 {f(me)} · S&P {f(sp)} · {pk_lab} {f(pk)}'
+    decs = decisions(L, px, us_days)
+    sb = B.load(os.path.join(L, 'wealth', 'scoreboard.json'), {}) or {}
+    curves = {}
+    for scope in ['all', 'SPY', 'QQQ', 'picks'] + sorted(k for k in series if k.startswith('blank-all-')):
+        if series.get(scope):
+            curves[scope] = [[r['date'], r['cum']] for r in cum_rows(series[scope])]
+    summary = {'v': 1, 'made': B.stamp(), 'start': start, 'asof_us': last_us, 'fx_view': round(fx, 2),
+               'line': line, 'month': {'me': me, 'spy': sp, 'model': pk, 'model_label': pk_lab},
+               'periods': table, 'curves': curves,
+               'decisions': {'n': len(decs), 'scored': sum(1 for d in decs if d['h']), 'recent': decs[-30:]},
+               'scoreboard_line': sb.get('line'),
+               'how': 'core/wealth/perf.py — 보유 기준 일간 수익률(전날 보유×오늘 가격), 시간가중 누적, 현금 0%, 모아보기는 보는 날 환율 비중'}
+    msum = {'v': 1, 'made': B.stamp(), 'asof_us': last_us,
+            'ports': {pid: {'start': rows[0]['date'] if rows else None, 'nav': rows[-1]['nav'] if rows else None,
+                            'periods': table.get(pid), 'holding': (trades_all[pid][-1].get('weights') if trades_all[pid] and trades_all[pid][-1].get('kind') == 'switch' else None)}
+                      for pid, rows in ports.items()},
+            'lines': port_lines, 'pending': pend_all,
+            'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 판이면 그날 종가로 갈아탐'}
+    if not dry:
+        sd = os.path.join(L, 'wealth', 'score')
+        os.makedirs(sd, exist_ok=True)
+        with open(os.path.join(sd, 'daily.jsonl'), 'w', encoding='utf-8') as fh:
+            for r in daily:
+                fh.write(json.dumps(r, ensure_ascii=False) + '\n')
+        B.write(os.path.join(sd, 'summary.json'), summary, mode=0o644)
+        md = os.path.join(L, 'wealth', 'model')
+        for pid, rows in ports.items():
+            os.makedirs(os.path.join(md, pid), exist_ok=True)
+            for name, data in (('nav.jsonl', rows), ('trades.jsonl', trades_all[pid])):
+                with open(os.path.join(md, pid, name), 'w', encoding='utf-8') as fh:
+                    for r in data:
+                        fh.write(json.dumps(r, ensure_ascii=False) + '\n')
+        with open(os.path.join(md, 'pending.jsonl'), 'w', encoding='utf-8') as fh:
+            for r in pend_all:
+                fh.write(json.dumps(r, ensure_ascii=False) + '\n')
+        B.write(os.path.join(md, 'summary.json'), msum, mode=0o644)
+    print(f'자산관리사 성적표·모델 포트: 시작 {start} · 범위 {len(acc)} · 포트 {len(ports)} · 기록 {len(daily)}줄 · 대기 {len(pend_all)} · 결정 {len(decs)}')
+    return summary, msum
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['run'])
+    ap.add_argument('--ledger', default='.')
+    ap.add_argument('--hub', default=B.HUB)
+    ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--no-fetch', action='store_true')
+    ap.add_argument('--today', default=None)
+    a = ap.parse_args()
+    run(a.ledger, a.hub, a.dry, not a.no_fetch, a.today)
+
+
+if __name__ == '__main__':
+    main()
