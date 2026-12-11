@@ -301,7 +301,12 @@ def stock_features(df, m, sec):
 
 
 def build(px_dir, uni, dates="sample", step=5, min_bars=60):
-    """uni: [{t, etf, ...}]. dates: 'sample'(step거래일마다) | 'last:N' | 날짜 목록."""
+    """uni: [{t, etf, ...}]. dates: 'sample'(step거래일마다) | 'last:N' | 날짜 목록.
+    auto:true 종목(db/watch_auto.json — 석스님 보유·추천과 ETF, 12/11)은 학습·순위·RS 분포·주도주 비율 계산에 넣지 않는다:
+    표본(학습·검증, dates='sample')에서는 빼고, 그 밖에는 전 종목(auto 아닌) 분포에 견준 백분위로만 순위 특징을 채운다."""
+    if dates == "sample":
+        uni = [x for x in uni if not x.get("auto")]
+    auto = {x["t"] for x in uni if x.get("auto")}
     sp_tickers = [x["t"] for x in uni if x.get("sp500")]
     m, secs = market_frame(px_dir, sp_tickers)
     idx = m.index
@@ -326,9 +331,41 @@ def build(px_dir, uni, dates="sample", step=5, min_bars=60):
     d = pd.concat(rows)
     d.index.name = "date"
     d = d.reset_index()
+    A = d[d.t.isin(auto)].copy() if auto else None
+    if A is not None and len(A):
+        d = d[~d.t.isin(auto)].copy()
     for k, base in (("rk_r12_1", "r12_1"), ("rk_r21", "r21"), ("rk_rs3", "rs3")):
         d[k] = d.groupby("date")[base].rank(pct=True)
     MV.cross_section(d, m)   # RS 등급·트렌드 템플릿 8·주도주 비율·시장 꼭지/바닥 점수
+    if A is not None and len(A):
+        d = pd.concat([d, auto_fill(A, d, m)], ignore_index=True)
     num = [c for c in d.columns if c not in ("t", "date")]
     d[num] = d[num].astype("float32")
     return d, m
+
+
+def _pct_vs(vals, ref):
+    """vals(한 날짜의 auto 종목 값)를 ref(같은 날짜 전 종목 값) 분포에 견준 백분위(0~1]. 값이 없으면 NaN."""
+    ref = np.sort(ref[~np.isnan(ref)])
+    if not len(ref):
+        return np.full(len(vals), np.nan)
+    out = (np.searchsorted(ref, vals, side="right")) / len(ref)
+    out = np.where(np.isnan(vals), np.nan, np.clip(out, 1.0 / len(ref), 1.0))
+    return out
+
+
+def auto_fill(A, d, m):
+    """auto 종목 행에 순위 특징·RS 등급·시장 점수를 채운다 — 분포는 전 종목(d)에서만, auto는 그 분포를 바꾸지 않는다."""
+    A = A.copy()
+    for k, base in (("rk_r12_1", "r12_1"), ("rk_r21", "r21"), ("rk_rs3", "rs3"), ("rs_rating", "rs_raw")):
+        A[k] = np.nan
+        for day, idx in A.groupby("date").groups.items():
+            ref = d.loc[d.date == day, base].to_numpy(dtype=float)
+            A.loc[idx, k] = _pct_vs(A.loc[idx, base].to_numpy(dtype=float), ref)
+    A["rs_rating"] = (A["rs_rating"] * 98 + 1).round()
+    A["tt8"] = A["tt_score"] + (A["rs_rating"] >= MV.TT_RS_MIN).astype(float)
+    for k in ("top_score", "bot_score", "mkt_phase", "expo", "lead50"):
+        A[k] = A["date"].map(m[k])
+    A["sepa"] = MV.sepa_score(A)
+    return A
+

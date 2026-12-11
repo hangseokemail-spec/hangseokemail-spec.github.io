@@ -110,5 +110,5 @@
 - 완료 기준: 화면 꼬리표 확인, chart/CLAUDE.md 한 줄, STATUS Picker 줄, `replylog.py` 한 줄.
 - 실행: A 실행기
 
-## O-picker-내종목차트 석스님 보유·추천 종목과 ETF도 Picker 차트로 (12/11 20:13 석스님 직접 지시)  [상태: 새로 — B 일감 `core/b/inbox/20261211-2015-Picker-내종목-추천종목-차트.md`]
+## O-picker-내종목차트 석스님 보유·추천 종목과 ETF도 Picker 차트로 (12/11 20:13 석스님 직접 지시)  [상태: 코드 완료(2026-12-11 21:5x B 실행기) — `chart/tools/watch_auto.py`(장부 보유 + 추천(판단 picks·대안·모델 포트·추천 포트 명세·ETF 속 보기) + Active ETF 공통 상위 30 + 주요 ETF 36, 군중 30개 미만이면 안 씀, 쌓기만·출처 칸 없음) → `universe.py --auto-only`가 auto:true로 끼움 → 서버 작업 `chart-watch-auto`(평일 20:31 + 장부·포트 명세 바뀔 때, 아침 창 밖) → 다음 06:35 chart-daily가 시세·분석·주봉 파일. features는 auto를 학습·순위·RS 분포·주도주 비율에서 빼고 백분위로만 채움, TOP10·db/log 채점·보드 분포·브리프 매도 목록·시그널 시험·시장 폭 밖. 화면: 종목 머리 '기술적 분석만(ETF·펀드)' 칩(기업 분석 단추 숨김), 자산관리사 계좌 줄·추천 종목 줄·대안의 '차트 ›'(옛 /chart/?t= 링크 고침), 브리프 Port 담은 것 줄 '차트'. figure_check 캔들 검사는 index 목록 전부라 그대로 포함. 남은 것: 서버 첫 실행 뒤 개수만 확인(보유 이름 없이)]
 - 보유는 서버에서 비공개 장부로만 읽고, 공개 목록(`chart/db/watch_auto.json`)엔 추천·Active ETF 공통 보유·주요 ETF와 섞어 출처 없이 싣는다. 기술적 분석만(AI 판정 범위는 그대로), TOP10·시장 폭 계산엔 넣지 않음.

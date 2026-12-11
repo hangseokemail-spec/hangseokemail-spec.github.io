@@ -44,7 +44,8 @@ def build():
         meta = json.load(open(os.path.join(ROOT, "data", "model", "meta.json")))
     except Exception:
         pass
-    base = [x for x in ix["list"] if SCOPE == "all" or x.get("top") or x["t"] in watch]
+    # 자동 차트 종목(auto — 석스님 보유·추천과 ETF, 12/11)은 TOP10에 넣지 않는다(화면 TOP10이 ETF로 채워지지 않게)
+    base = [x for x in ix["list"] if not x.get("auto") and (SCOPE == "all" or x.get("top") or x["t"] in watch)]
     pool, cnt = [], {"base": len(base), "buy_side": 0, "score_ok": 0, "phase_ok": 0, "rsi_ok": 0,
                      "cand_score_ok": 0, "cand_phase_ok": 0, "cand_rsi_ok": 0}
     for x in base:

@@ -124,7 +124,7 @@
       return tiny(z.t, i, 'buy', `${z.n || z.t} · ${z.v || ''}${b.length ? ` · 매수 ${b.map(money).join('~')}` : ''}${z.stop != null ? ` · 손절 ${money(z.stop)}` : ''}`, d1Of(z.t), z.close); }).join('')}</div>`;
   }
   function sellCards() {
-    const L0 = ((C.idx || {}).list || []).filter(x => SELL.includes(x.v) && x.pr != null);
+    const L0 = ((C.idx || {}).list || []).filter(x => !x.auto && SELL.includes(x.v) && x.pr != null);   /* 자동 차트 종목(ETF 등, 12/11)은 매도 목록 밖 */
     if (!L0.length) return '<p class="empty">오늘 매도 판정 종목이 없습니다.</p>';
     const L = L0.sort((a, b) => (SELL.indexOf(a.v) - SELL.indexOf(b.v)) || ((a.pct ?? 50) - (b.pct ?? 50))).slice(0, 10);
     return `<div class="ch-cards">${L.map((x, i) => tiny(x.t, i, 'sell', `${x.n || x.t} · ${x.v}${x.r1 != null ? ` · 1달 ${pct(x.r1, 1)}` : ''}`, x.c, x.pr)).join('')}</div>`;

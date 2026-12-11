@@ -25,6 +25,8 @@
     });
   }
   const tk = t => { const k = String(t || '').toUpperCase(), c = k === 'GOOG' ? 'GOOGL' : k === 'BRK-B' || k === 'BRK.B' ? 'BRK-A' : k; return T100 && T100.has(c) ? `<a href="/top100/#co-${esc(c.toLowerCase())}" target="_blank" rel="noopener">${esc(k)}</a>` : esc(k); };
+  /* 12/11 20:13 석스님 "내가 가진 종목이나 너가 추천한 애들은 차트 만들어줘" — 미국 상장 티커면 Picker 종목 화면(기술적 분석) 바로 가기 */
+  const ch = t => { const k = String(t || '').trim().toUpperCase().replace('.', '-'); return /^[A-Z][A-Z-]{0,5}$/.test(k) ? ` <a class="po-ch" href="/chart/view.html#${encodeURIComponent(k)}" target="_blank" rel="noopener" title="${esc(k)} 차트(기술적 분석)">차트</a>` : ''; };
 
   /* 12/11 19:42 석스님 "포트를 읽는데 너무 오래걸리는데": ① 가벼운 길 /api/wealth/pick(장부 전체 600KB 대신 최신 판단·성적·ETF 속만)
      ② 이 기기에 마지막 판을 두고 먼저 그린 뒤 새 판이 오면 바꿔 그림 ③ 잠금 확인(/api/radar/me)은 401일 때만 한 번. */
@@ -129,7 +131,7 @@
   }
   function holds(p, id) {
     const H = arr(p.holdings); if (!H.length) return '';
-    return `<details class="po-more"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="board po-ht"><thead><tr><th>종목</th><th>비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr><td><b>${tk(h.ticker)}</b><small><br>${esc(h.kind || kindOf(p, h.ticker))}</small></td><td class="num">${esc(h.weight)}%</td><td class="po-why"><span data-g>${esc(txt(h.why) || '')}</span>${h.evidence ? `<details class="po-hev"><summary>근거 9칸</summary>${nine(h.evidence, `${id}h${k}`)}${evList(h.evidence, `${id}h${k}`)}</details>` : ''}</td></tr>`).join('')}</tbody></table></details>`;
+    return `<details class="po-more"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="board po-ht"><thead><tr><th>종목</th><th>비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr><td><b>${tk(h.ticker)}</b>${ch(h.ticker)}<small><br>${esc(h.kind || kindOf(p, h.ticker))}</small></td><td class="num">${esc(h.weight)}%</td><td class="po-why"><span data-g>${esc(txt(h.why) || '')}</span>${h.evidence ? `<details class="po-hev"><summary>근거 9칸</summary>${nine(h.evidence, `${id}h${k}`)}${evList(h.evidence, `${id}h${k}`)}</details>` : ''}</td></tr>`).join('')}</tbody></table></details>`;
   }
   function card(p, i, j, perf) {
     const id = `pt${i}`, filled = NINE.filter(([k]) => has(p.ev[k])).length, empty = filled === 0, watch = !empty && filled < 6;

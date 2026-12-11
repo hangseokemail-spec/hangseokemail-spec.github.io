@@ -1330,6 +1330,7 @@ main{overflow-wrap:break-word}
 .po-ht td{vertical-align:top;text-align:left}
 .po-ht td.num{text-align:right;white-space:nowrap}
 .po-ht th{text-align:left}
+.po-ch{font-size:11px;font-weight:500;margin-left:4px;white-space:nowrap}
 .po-why{font-size:14.5px;line-height:1.7}
 .po-hev{margin-top:6px}.po-hev>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute)}
 .po-hev .po-nine{margin-top:6px}

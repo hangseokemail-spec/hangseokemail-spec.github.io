@@ -5,8 +5,8 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211d';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211b';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211e';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -269,7 +269,7 @@ function evList(ev) {
 function holdTable(p, i) {
   const H = arr(p.holdings);
   if (!H.length) return '';
-  return `<details class="hold"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="ht"><thead><tr><th>종목</th><th class="r">비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr class="hrow" tabindex="0" data-h="${i}-${k}" aria-expanded="false"><td><b>${esc(h.ticker)}</b><br><span class="cap">${esc(h.kind || KINDOF(p, h.ticker))}</span></td><td class="r num">${esc(h.weight)}%</td><td>${esc(txt(h.why) || '')} <span class="cap">›</span></td></tr><tr class="hmore" data-for="${i}-${k}" hidden><td colspan="3"><div class="nine sm">${NINE.map(([q, nm]) => `<span class="cell ${LV(h.evidence?.[q])}">${nm}</span>`).join('')}</div>${evList(h.evidence)}</td></tr>`).join('')}</tbody></table><p class="cap">줄을 누르면 그 종목 근거 9칸(색 = 초록 좋음·노랑 보통·빨강 조심)</p></details>`;
+  return `<details class="hold"><summary>담은 것 ${H.length}개 — 고른 이유</summary><table class="ht"><thead><tr><th>종목</th><th class="r">비중</th><th>고른 이유</th></tr></thead><tbody>${H.map((h, k) => `<tr class="hrow" tabindex="0" data-h="${i}-${k}" aria-expanded="false"><td><b>${esc(h.ticker)}</b><br><span class="cap">${esc(h.kind || KINDOF(p, h.ticker))}</span></td><td class="r num">${esc(h.weight)}%</td><td>${esc(txt(h.why) || '')} <span class="cap">›</span></td></tr><tr class="hmore" data-for="${i}-${k}" hidden><td colspan="3">${/^[A-Z][A-Z.-]{0,5}$/.test(String(h.ticker || '')) ? `<p class="cap"><a class="link" href="/chart/view.html#${encodeURIComponent(String(h.ticker).replace('.', '-'))}" target="_blank" rel="noopener">${esc(h.ticker)} 차트 ›</a></p>` : ''}<div class="nine sm">${NINE.map(([q, nm]) => `<span class="cell ${LV(h.evidence?.[q])}">${nm}</span>`).join('')}</div>${evList(h.evidence)}</td></tr>`).join('')}</tbody></table><p class="cap">줄을 누르면 그 종목 근거 9칸(색 = 초록 좋음·노랑 보통·빨강 조심)</p></details>`;
 }
 function pickCard(p, i, j, sc) {
   const filled = NINE.filter(([k]) => p.ev[k] && txt(p.ev[k])).length;

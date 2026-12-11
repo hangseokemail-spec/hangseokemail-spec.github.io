@@ -98,7 +98,7 @@ def put_series(hub, name, meta, rows):
 # ───────────── 1. 시장 폭(풀 일봉) ─────────────
 def _universe_spx():
     d = jload(os.path.join(HUB, 'chart', 'db', 'universe.json'), {}) or {}
-    return [x['t'].replace('.', '-') for x in d.get('list', []) if x.get('t')]
+    return [x['t'].replace('.', '-') for x in d.get('list', []) if x.get('t') and not x.get('auto')]   # 자동 차트 종목(ETF 등)은 시장 폭 밖
 
 
 def _universe_ndx():

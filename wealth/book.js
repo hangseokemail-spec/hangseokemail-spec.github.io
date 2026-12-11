@@ -104,7 +104,7 @@ function altHtml(alts, i) {
   return `<div class="alt">${a.why ? `<p>${esc(a.why)}</p>` : ''}
     <div class="grid half"><div><h3>뺀다</h3>${li(a.out || a.remove) || '<p class="sub">없음</p>'}</div><div><h3>넣는다</h3>${li(a.in || a.add) || '<p class="sub">없음</p>'}</div></div>
     ${bt && (bt.mdd != null || bt.alt_mdd != null) ? `<table class="mini"><thead><tr><th></th><th class="r">MDD</th><th class="r">CAGR</th></tr></thead><tbody>${row('지금', bt.mdd, bt.cagr)}${row('대안', bt.alt_mdd, bt.alt_cagr)}${row('위기 구간', bt.crisis, bt.alt_crisis)}</tbody></table>` : ''}
-    <div class="row">${q ? `<button type="button" class="btn small gold" data-btw="${esc(q)}" data-btn="${esc(a.direction || a.name || '대안')}">백테스트로 보기 ›</button>` : ''}${arr(a.in || a.add).slice(0, 2).map((t) => { const k = typeof t === 'string' ? t.split(/[\s(]/)[0] : t.key || t.ticker; return k ? `<a class="btn small" href="/chart/?t=${encodeURIComponent(k)}" target="_blank" rel="noopener">${esc(k)} 차트</a>` : ''; }).join('')}</div></div>`;
+    <div class="row">${q ? `<button type="button" class="btn small gold" data-btw="${esc(q)}" data-btn="${esc(a.direction || a.name || '대안')}">백테스트로 보기 ›</button>` : ''}${arr(a.in || a.add).slice(0, 2).map((t) => { const k = typeof t === 'string' ? t.split(/[\s(]/)[0] : t.key || t.ticker; return k ? `<a class="btn small" href="/chart/view.html#${encodeURIComponent(k)}" target="_blank" rel="noopener">${esc(k)} 차트</a>` : ''; }).join('')}</div></div>`;
 }
 function councilHtml(c) {
   const a = arr(c); if (!a.length) return '';

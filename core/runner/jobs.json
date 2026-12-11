@@ -437,6 +437,64 @@
    "note": "12/2 선생님 'Picker 섹터 흐름 탭 — 섹터별 1일~1년 수익률, 200일선 대비 %, 신고가·신저가'. chart-daily가 받아 둔 캐시 시세만 읽음(새로 받지 않음, 코드·토큰 0). engine.py도 매일 같은 함수를 부름"
   },
   {
+   "name": "chart-watch-auto",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "31 20 * * 1-5"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/db/holdings.json",
+      "wealth/judgments/**",
+      "wealth/etf_look.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/ports/**",
+      "chart/tools/watch_auto.py"
+     ]
+    }
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ld"
+    }
+   ],
+   "author": [
+    "seoks-chart-bot",
+    "seoks-chart-bot@users.noreply.github.com"
+   ],
+   "cmd": [
+    "python3 chart/tools/watch_auto.py --ledger \"$RUNNER_TMP/ld\"",
+    "(cd chart/tools && python3 universe.py --auto-only)"
+   ],
+   "timeout_min": 5,
+   "commit": {
+    "paths": [
+     "chart/db/watch_auto.json",
+     "chart/db/universe.json"
+    ],
+    "message": "Picker: 자동 차트 종목 목록 {utc}"
+   },
+   "where": "server",
+   "where_why": "비공개 장부(seoks-ledger) 보유·판단을 서버 사본에서만 읽음 — 공개 저장소엔 섞인 티커 목록만",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, JSON 몇 개)",
+   "note": "O-picker-내종목차트(12/11 20:13 석스님 \"내가 가진 종목이나 너가 추천한 애들은 차트 만들어줘 … etf도\"): 보유·추천·Active ETF 공통 상위 30·주요 ETF 묶음을 섞은 한 목록(chart/db/watch_auto.json, 출처 칸 없음·쌓기만)을 만들고 universe.json에 auto:true로 끼움. 시세·분석은 다음 chart-daily(06:35)가 함께 — TOP10·순위·시장 폭·채점 밖. 보유·비중은 출력·커밋 메시지에 쓰지 않음. 코드·토큰 0. B 실행기 12/11"
+  },
+  {
    "name": "chart-sayo-flags",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",

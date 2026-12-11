@@ -217,7 +217,7 @@ async function showFlow() {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t) {
-  await need('chart.js?v=10');
+  await need('chart.js?v=11');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens() {
@@ -225,7 +225,7 @@ async function showLens() {
   if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens')); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort() {
-  await need('port.js?v=5');
+  await need('port.js?v=6');
   if (window.BRIEF_PORT) window.BRIEF_PORT.show($('#v-port')); else $('#v-port').innerHTML = failBox('Port 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {

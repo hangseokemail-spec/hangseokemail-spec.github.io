@@ -12,11 +12,11 @@ import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211a';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211h';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211i';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261211d';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261211e';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -279,7 +279,7 @@ function drawLive() {
   <section class="card"><div class="spread"><h2>종목</h2>${a ? '<button class="btn small" type="button" id="toUp">새 캡처 올리기</button>' : ''}</div><div class="scroll"><table class="stack pos five"><thead><tr><th>종목</th><th class="r">비중</th><th class="r">평가액</th><th class="r">수익률</th><th class="r">오늘</th></tr></thead><tbody>
       ${rows.map((r) => (r.isCash ? `<tr><td data-l="종목">${esc(r.name)}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td></td><td></td></tr>`
     : `<tr class="prow" data-k="${esc(r.key)}" tabindex="0"><td data-l="종목">${esc(r.name)}${String(r.key).startsWith('X_') ? ' <span class="pill warn">시세 없음</span>' : ''}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td data-l="수익률" class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td data-l="오늘" class="r num ${dcls(r.dayPct)}">${r.dayPct == null ? '' : chg(r.dayPct, 2)}</td></tr>
-      <tr class="pmore" data-for="${esc(r.key)}" hidden><td colspan="5"><span class="cap">${esc(r.key)}</span> · 수량 <span class="num money">${r.qty ? esc(qtyTxt(r.qty)) : '–'}</span> · 평균단가 ${px(r.avg, r.cur)} · 현재가 ${px(r.price, r.cur)} · 손익 ${r.plWon == null ? '–' : money(r.plWon, cur, fx, true)} · 배당률 <span class="num" data-dv="${esc(r.key)}">…</span> · ${esc(AXN[r.axis] || '')}</td></tr>`)).join('')}
+      <tr class="pmore" data-for="${esc(r.key)}" hidden><td colspan="5"><span class="cap">${esc(r.key)}</span>${chartA(r.key)} · 수량 <span class="num money">${r.qty ? esc(qtyTxt(r.qty)) : '–'}</span> · 평균단가 ${px(r.avg, r.cur)} · 현재가 ${px(r.price, r.cur)} · 손익 ${r.plWon == null ? '–' : money(r.plWon, cur, fx, true)} · 배당률 <span class="num" data-dv="${esc(r.key)}">…</span> · ${esc(AXN[r.axis] || '')}</td></tr>`)).join('')}
     </tbody></table></div><p class="cap">줄을 누르면 수량·평균단가·현재가·배당률. <button class="link" type="button" id="toBt">이 비중으로 과거 MDD·수익 보기 ›</button></p></section>
   <section class="card"><div class="spread"><h2>월별 배당 <span class="cap" id="divStat"></span></h2><div class="row" role="tablist"><button type="button" class="chip" data-tax="0" aria-pressed="${!divAfter}">세전</button><button type="button" class="chip" data-tax="1" aria-pressed="${divAfter}">세후</button></div></div><div id="divBox"><p class="cap">배당 기록을 모으는 중…</p></div></section>
   ${isAll ? `<section class="card" style="margin-top:16px"><h2>계좌별</h2><div class="scroll"><table class="stack"><thead><tr><th>계좌</th><th class="r">평가액</th><th class="r">전체 중</th><th class="r">오늘</th><th class="r">손익</th></tr></thead><tbody>${D.accounts.filter(hasAny).map((x) => { const t = totals(x.id); return `<tr class="go" data-acc="${esc(x.id)}"><td data-l="계좌"><button type="button" class="link">${esc(x.name)} ›</button></td><td data-l="평가액" class="r">${money(t.total, 'KRW', fx)}</td><td data-l="전체 중" class="r num">${pct(t.total / (T.total || 1))}</td><td data-l="오늘" class="r num ${dcls(t.day)}">${t.dayPct == null ? '' : chg(t.dayPct, 2)}</td><td data-l="손익" class="r num ${dcls(t.pl)}">${t.plPct == null ? '' : chg(t.plPct)}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}`;
@@ -338,6 +338,8 @@ async function readShots(fs, onStep, text = '') {
   const { out, model } = await callClaude({ model: R.judge, system: READ_SYS, content, maxTokens: 8000 });
   return { ...out, model };
 }
+/* 12/11 20:13 석스님 "내가 가진 종목이나 너가 추천한 애들은 차트 만들어줘" — 미국 상장 티커면 Picker 종목 화면 바로 가기(비공개 화면 안) */
+const chartA = (k) => { const t = String(k || '').trim().toUpperCase().replace('.', '-'); return /^[A-Z][A-Z-]{0,5}$/.test(t) ? ` <a class="link" href="/chart/view.html#${encodeURIComponent(t)}" target="_blank" rel="noopener">차트 ›</a>` : ''; };
 const resolveKey = (name, ticker) => { const m = matchName(name, ticker); return m && m.score >= 0.7 ? m.k : null; };
 /** 화면에 적힌 통화의 숫자 → 그 종목 통화로(오늘 환율 어림) */
 function inCur(raw, cur) { const fx = fxNow().now, f = (x) => (x == null ? null : raw.cur === cur ? x : +(cur === 'USD' ? x / fx : x * fx).toFixed(4)); return { avg: f(raw.avg), price: f(raw.price), value: f(raw.value) }; }

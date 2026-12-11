@@ -1,7 +1,7 @@
 /* 자산관리사 — 성적표 · 모델 포트 성과 · 실적·결정 달력 · 매수 전 1분 점검(주수 계산기·다음 납입 자리) · 위기 재현
    (석스님 12/11 10:54 일감 1~4·6). 숫자는 서버 장부 거울(BOOK.data.perf·cal — core/wealth/perf.py)만 읽고, 위기 재현은 Stock stressTest 그대로.
    보유·비중은 화면 안에서만 계산한다(어디에도 보내지 않음). 줄 중간 // 주석 금지(지침). */
-import { BOOK } from './book.js?v=20261211a';
+import { BOOK } from './book.js?v=20261211b';
 import { fmtPct, esc } from '../stock/js/ui/format.js';
 import { stressTest } from '../stock/js/core/holdings.js';
 import { loadPx } from '../stock/js/core/data.js';

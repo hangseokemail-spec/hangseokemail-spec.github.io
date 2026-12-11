@@ -1,9 +1,10 @@
 """분석 대상 종목 목록을 만든다: S&P 500 전 종목 + 미국 상장 시가총액 상위 100개 기업(외국 ADR 모두 포함) + 사용자가 요청한 종목.
-결과: chart/db/universe.json  {asof, top_n, rank_asof, list:[{t, name, sector(영문 GICS식), sector_ko, etf, sp500, top100, rank, mcap, watch}]}
+결과: chart/db/universe.json  {asof, top_n, rank_asof, list:[{t, name, sector(영문 GICS식), sector_ko, etf, sp500, top100, rank, mcap, watch, [auto]}]}
+  - auto: true = db/watch_auto.json(석스님 보유·추천과 ETF가 섞인 자동 차트 목록, 12/11) — 기술적 분석만, TOP10·순위·시장 폭·채점 밖.
   - 필드 이름 top100의 뜻은 '시총 상위 TOP_N(지금 100) 안'이다(engine·live·화면이 이 이름을 읽음).
   - 시총 순위는 한 달에 한 번(월간 작업 monthly.py) 나스닥 전 종목 목록으로 다시 확인한다. 주간·매일은 --offline으로 그 목록을 그대로 쓴다.
   - 순위로 구성이 바뀌면(들어온·나간 종목) db/universe_changes.json에 남긴다.
-사용: python3 universe.py [--offline]   (--offline: 나스닥 목록을 받지 않고 지난 상위 목록·순위 유지)
+사용: python3 universe.py [--offline | --auto-only]   (--offline: 나스닥 목록을 받지 않고 지난 상위 목록·순위 유지 · --auto-only: 자동 차트 종목만 바꿔 끼움)
 """
 import os, sys, csv, json, re, io, time, urllib.request, datetime as dt
 
@@ -82,6 +83,23 @@ def top_candidates(sp):
     return out  # 시가총액 순(거래대금 필터는 시세를 받은 뒤 build에서)
 
 
+def auto_list():
+    try:
+        return [str(t) for t in json.load(open(os.path.join(DB, "watch_auto.json")))["tickers"]]
+    except Exception:
+        return []
+
+
+def auto_names():
+    """공동 풀 미국 종목 명부(core/data/companies/us_profile.json)의 이름 — 없으면 티커 그대로."""
+    try:
+        d = json.load(open(os.path.join(HERE, "..", "..", "core", "data", "companies", "us_profile.json"), encoding="utf-8"))
+        ix = {c: i for i, c in enumerate(d["cols"])}
+        return {r[ix["t"]]: (r[ix["name"]] or r[ix["name_ko"]]) for r in d["rows"]}
+    except Exception:
+        return {}
+
+
 def build(offline=False, px_dir=None):
     sp = load_sp500()
     old = {}
@@ -114,11 +132,19 @@ def build(offline=False, px_dir=None):
         if t not in uni:
             uni[t] = {"t": t, "name": old.get(t, {}).get("name", t), "sector": old.get(t, {}).get("sector"), "sector_ko": old.get(t, {}).get("sector_ko"),
                       "etf": old.get(t, {}).get("etf"), "sp500": False, "top100": False, "rank": None, "mcap": None, "watch": True}
+    # 자동 차트 종목(O-picker-내종목차트 12/11 — tools/watch_auto.py: 석스님 보유·추천과 ETF가 섞인 한 목록). 기술적 분석만 하고
+    # TOP10·순위·시장 폭·채점(db/log)에는 넣지 않는다(engine·features가 auto를 보고 뺌). watch 칸은 요청 종목만 true 그대로.
+    names = auto_names()
+    for t in auto_list():
+        if t not in uni:
+            o = old.get(t, {})
+            uni[t] = {"t": t, "name": names.get(t) or o.get("name") or t, "sector": None, "sector_ko": None, "etf": None,
+                      "sp500": False, "top100": False, "rank": None, "mcap": None, "watch": False, "auto": True}
     lst = sorted(uni.values(), key=lambda x: (x["rank"] is None, x["rank"] or 0, x["t"]))
     prev = json.load(open(p)) if os.path.exists(p) else {}
     rank_asof = str(dt.date.today()) if online else prev.get("rank_asof", prev.get("asof"))
     out = {"asof": str(dt.date.today()), "top_n": TOP_N, "rank_asof": rank_asof, "count": len(lst),
-           "top100": sum(1 for x in lst if x["top100"]), "list": lst}
+           "top100": sum(1 for x in lst if x["top100"]), "auto": sum(1 for x in lst if x.get("auto")), "list": lst}
     json.dump(out, open(p, "w"), ensure_ascii=False, indent=0)
     # 상위 목록 구성 변화 기록(순위를 새로 확인했을 때만)
     old_top = {t: x for t, x in old.items() if x.get("top100")}
@@ -134,7 +160,30 @@ def build(offline=False, px_dir=None):
     return out
 
 
+def merge_auto():
+    """--auto-only: 지난 universe.json은 그대로 두고 자동 차트 종목(auto)만 db/watch_auto.json대로 바꿔 끼운다
+    (매일 저녁 서버 작업 chart-watch-auto — S&P 500 목록·순위는 건드리지 않음)."""
+    p = os.path.join(DB, "universe.json")
+    u = json.load(open(p))
+    base = [x for x in u["list"] if not x.get("auto")]
+    have = {x["t"] for x in base}
+    old = {x["t"]: x for x in u["list"] if x.get("auto")}
+    names = auto_names()
+    add = [{"t": t, "name": names.get(t) or old.get(t, {}).get("name") or t, "sector": None, "sector_ko": None, "etf": None,
+            "sp500": False, "top100": False, "rank": None, "mcap": None, "watch": False, "auto": True}
+           for t in sorted(set(auto_list()) - have)]
+    if sorted(old) == [x["t"] for x in add]:
+        print("자동 차트 종목 바뀐 것 없음:", len(add)); return u
+    u["list"] = base + add
+    u["count"] = len(u["list"]); u["auto"] = len(add)
+    json.dump(u, open(p, "w"), ensure_ascii=False, indent=0)
+    print("자동 차트 종목", len(old), "→", len(add))
+    return u
+
+
 if __name__ == "__main__":
+    if "--auto-only" in sys.argv:
+        merge_auto(); sys.exit(0)
     u = build(offline="--offline" in sys.argv)
     print("종목", u["count"], f"시총 상위 {TOP_N}:", u["top100"], "순위 기준일", u["rank_asof"])
     print([x["t"] for x in u["list"] if x["top100"]])

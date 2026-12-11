@@ -77,6 +77,7 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 | `data/glossary.json` | 용어 풀이(패턴 59종 + 용어). 화면에서 이름을 누르면 나온다 |
 | `data/stats.json` | 패턴 20년 검증 통계(신호 × 시장 국면 × 변동성) |
 | `db/universe.json` `db/sp500.csv` `db/watch.json` | 분석 대상(S&P 500 + 미국 상장 시총 상위 100(ADR 포함) + 요청 종목). `top_n`, `rank_asof`(순위 확인일) |
+| `db/watch_auto.json` `tools/watch_auto.py` | **자동 차트 종목**(O-picker-내종목차트 12/11 석스님 "내가 가진 종목이나 너가 추천한 애들은 차트 만들어줘 … etf도"): 서버 작업 `chart-watch-auto`가 비공개 장부의 보유를 추천·Active ETF 공통 상위 30·주요 ETF와 섞어 출처 없이 한 목록으로(쌓기만) → `universe.py --auto-only`가 `auto:true`로 끼움. **기술적 분석만** — 학습·순위·RS 분포·TOP10·db/log 채점·보드·시장 폭 밖, 사요·판정자 없음. 화면 '기술적 분석만(ETF·펀드)' 칩. 보유·비중은 어디에도 쓰지 않는다 |
 | `db/universe_changes.json` | 매달 순위 확인 때 상위 100에 들어온·나간 종목 기록(누적, 바뀐 달에만 생김) |
 | `db/log/{날짜}.json` | 그날 모든 종목의 모델 판정 기록(채점용) |
 | `db/judgments/{날짜}.json` | AI 판정 기록(A·B·C 표, 집계, D, 최종) |

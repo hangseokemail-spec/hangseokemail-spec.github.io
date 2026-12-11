@@ -39,7 +39,7 @@ def spec():
 
 def universe():
     u = json.load(open(UNIVERSE, encoding='utf-8'))
-    return [x['t'] for x in u['list'] if x.get('t')]
+    return [x['t'] for x in u['list'] if x.get('t') and not x.get('auto')]   # 자동 차트 종목(ETF 등, 12/11)은 시험 범위 밖
 
 
 # ───────────────────────── 자료 → (날짜, 종목) 행렬

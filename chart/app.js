@@ -576,8 +576,9 @@
     document.title = `${d.ticker} · ${v.verdict} — Seok's Picker`;
     $('#h-ticker').textContent = d.ticker;
     $('#h-name').textContent = d.name;
-    $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '');
-    $('#h-co').innerHTML = coBtn(d.ticker);
+    $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '')
+      + (d.tech_only ? '<span class="chip" title="실적·밸류·섹터 비교가 없는 종목(ETF·펀드 등) — 차트·기술 지표만 봐요">기술적 분석만(ETF·펀드)</span>' : '');
+    $('#h-co').innerHTML = d.tech_only ? '' : coBtn(d.ticker);
     renderTop(d);
     $('.h-verdict').className = 'h-verdict ' + VC(v.verdict);
     const vv = $('#h-verdict'); vv.textContent = v.verdict; vv.className = 'verdict ' + VC(v.verdict);
@@ -1310,7 +1311,8 @@
     const IM = intraOk() ? Object.fromEntries(INTRA.list.map((x) => [x.t, x])) : null;
     /* 12/02 선생님: S&P 500 전체(약 524)를 판정하고, 탭마다 100개까지 — 시총 상위 100 종목을 위에(시총 순), 그다음 나머지(모델 점수 순) */
     const ov = (x) => { const i = IM && IM[x.t]; return i ? { ...x, v: i.v, mv: i.mv, d: i.d, pct: i.pct, p: i.p, sv: i.sv ?? x.sv, was: i.was, cf: i.cf, av: i.av, intra: true } : x; };
-    const every = IX.list.map(ov).sort((p, q) => ((q.top ? 1 : 0) - (p.top ? 1 : 0)) || (p.top ? (p.rk || 999) - (q.rk || 999) : (q.pct ?? 0) - (p.pct ?? 0)));
+    const every = IX.list.filter((x) => !x.auto).map(ov).sort(   /* 자동 차트 종목(ETF 등, 12/11)은 보드·분포 밖 — 찾으면 차트는 나옴 */
+      (p, q) => ((q.top ? 1 : 0) - (p.top ? 1 : 0)) || (p.top ? (p.rk || 999) - (q.rk || 999) : (q.pct ?? 0) - (p.pct ?? 0)));
     const top = every.filter((x) => x.top);
     const cnt = (f) => every.filter(f).length;
     /* 11/29 선생님 요청: 시장 판정만 보이고, 수치와 '시장 꼭지·바닥 점검'은 접어 둠(펼친 상태는 5분 새로 그림에도 유지) */
