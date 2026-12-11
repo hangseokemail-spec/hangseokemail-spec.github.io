@@ -102,7 +102,15 @@
    "thread": "ai-capex",
    "horizon": "4w",
    "confidence": 0.6,
-   "check": {"series": "px:ORCL", "op": "<=", "value": 0, "by": "2026-12-31", "measure": "rel", "ref": "2026-12-11", "vs": "px:AVGO"}
+   "check": {
+    "series": "px:ORCL",
+    "op": "<=",
+    "value": 0,
+    "by": "2026-12-31",
+    "measure": "rel",
+    "ref": "2026-12-11",
+    "vs": "px:AVGO"
+   }
   }
  ],
  "by": "의장"
