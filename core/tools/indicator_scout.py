@@ -214,7 +214,7 @@ def collect():
     for p in sorted(glob.glob(os.path.join(OUT, '*-scout-*.json'))):
         if p.endswith('.err.json'):
             continue
-        m = re.match(r'(\d{8})-scout-(gem|gpt)\.(gemini|gpt)\.json$', os.path.basename(p))
+        m = re.match(r'(\d{8})-scout-((?:[a-z]+-)?(?:gem|gpt|grok))\.(gemini|gpt|grok)\.json$', os.path.basename(p))  # 12/11 주제 탐사(scout-semi-gem 등)·그록 대비
         if not m:
             continue
         day, who = m.group(1), m.group(2)
