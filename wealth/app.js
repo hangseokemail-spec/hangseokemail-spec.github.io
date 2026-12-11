@@ -9,14 +9,14 @@
 import { restoreSession, login, logout, currentUser, PERSONAL } from '../stock/js/core/auth.js';
 import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
-import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates } from '../stock/js/core/holdings.js';
+import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars, donutHtml, divPanel } from './panels.js?v=20261212a';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars, donutHtml, divPanel } from './panels.js?v=20261212b';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261211e';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261212b';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -262,6 +262,21 @@ function divFc(sc) {
   DIVF[k] = (async () => { const { v } = view(sc); return dividendForecast(v.rows); })().catch(() => null);
   return DIVF[k];
 }
+/* 12/12 석스님 "mdd, 수익보기는 종목 아래쪽에 그냥 보여줘 … 새로운 종목이 나오면 즉시 계산" — 비중이 바뀌면(fp) 다시 계산, 같은 비중은 기억 */
+const QBT = {};
+function quickBt(sc, rows) {
+  const k = `${sc}|${fpOf(sc)}`, el = () => $('#btQuick');
+  const show = (r) => { const e = el(); if (!e) return; if (!r) { e.innerHTML = '<p class="cap">과거 시세가 모자라 계산을 못 했어요.</p>'; return; }
+    const { me, q } = r, cell = (x) => (x ? `<b class="num ${x.cagr >= 0 ? 'up' : 'down'}">${x.cagr.toFixed(1)}%</b><br><span class="num">MDD ${x.mdd.toFixed(1)}%</span>` : '–');
+    e.innerHTML = `<div class="scroll"><table class="stack bq"><thead><tr><th></th>${[1, 3, 5].map((P) => `<th class="r">${P}년</th>`).join('')}</tr></thead><tbody>
+      <tr><td data-l=""><b>지금 비중</b></td>${[1, 3, 5].map((P) => `<td data-l="${P}년" class="r">${cell(me[P])}</td>`).join('')}</tr>
+      <tr><td data-l=""><span class="sub">나스닥100(QQQ)</span></td>${[1, 3, 5].map((P) => `<td data-l="${P}년" class="r">${cell(q[P])}</td>`).join('')}</tr></tbody></table></div>
+      <p class="cap">연 수익률(위)·가장 깊은 낙폭(아래), 원화·해마다 비중 맞춤. ${[...new Set(Object.values(me).flatMap((x) => x?.proxies || []))].length ? `시세가 짧은 종목은 같은 지수 ETF로 대신: ${esc([...new Set(Object.values(me).flatMap((x) => x?.proxies || []))].join(' · '))}. ` : ''}${[...new Set(Object.values(me).flatMap((x) => x?.skipped || []))].length ? `대신할 것도 없어 뺀 것: ${esc([...new Set(Object.values(me).flatMap((x) => x?.skipped || []))].join('·'))}.` : ''}</p>`; };
+  if (QBT[k] && QBT[k] !== 'run') { show(QBT[k]); return; }
+  if (QBT[k] === 'run') return;
+  QBT[k] = 'run';
+  Promise.all([periodPerf(rows.filter((r) => !r.isCash || r.weight > 0), [1, 3, 5]), benchPerf('QQQ', [1, 3, 5])]).then(([me, q]) => { QBT[k] = { me, q }; show(QBT[k]); }).catch(() => { QBT[k] = null; show(null); });
+}
 function drawLive() {
   const box = $('#live'); if (!box) return;
   const a = accOf(scope), isAll = scope === 'all', T = totals(scope), { v, rows, cur, fx } = T;
@@ -278,11 +293,12 @@ function drawLive() {
   ${noPx ? `<p class="note">시세를 못 찾은 종목 ${noPx}개는 캡처에 있던 평가액 그대로예요.</p>` : ''}
   <section class="card"><div class="spread"><h2>자산 구성</h2><div class="row" role="tablist"><button type="button" class="chip" data-donut="asset" aria-pressed="${donutMode === 'asset'}">자산</button><button type="button" class="chip" data-donut="div" aria-pressed="${donutMode === 'div'}">배당</button></div></div><div id="donutBox">${donutMode === 'asset' ? donutHtml(rows, { mode: 'asset', center: money(T.total, cur, fx) }) : '<p class="cap">배당 기록을 모으는 중…</p>'}</div>
     <h3 class="h3" style="margin-top:14px">영역·업종·나라로 묶어 보기</h3><div id="mixBox">${mixHtml(rows, mixBy)}</div>${overlapLine(rows)}</section>
-  <section class="card"><div class="spread"><h2>종목</h2>${a ? '<button class="btn small" type="button" id="toUp">새 캡처 올리기</button>' : ''}</div><div class="scroll"><table class="stack pos five"><thead><tr><th>종목</th><th class="r">비중</th><th class="r">평가액</th><th class="r">수익률</th><th class="r">오늘</th></tr></thead><tbody>
+  <details class="card poscard"><summary class="spread"><h2>종목 ${rows.filter((r) => !r.isCash).length}개 <span class="cap">눌러서 펼치기</span></h2>${a ? '<button class="btn small" type="button" id="toUp">새 캡처 올리기</button>' : ''}</summary><div class="scroll"><table class="stack pos five"><thead><tr><th>종목</th><th class="r">비중</th><th class="r">평가액</th><th class="r">수익률</th><th class="r">오늘</th></tr></thead><tbody>
       ${rows.map((r) => (r.isCash ? `<tr><td data-l="종목">${esc(r.name)}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td></td><td></td></tr>`
     : `<tr class="prow" data-k="${esc(r.key)}" tabindex="0"><td data-l="종목">${esc(r.name)}${String(r.key).startsWith('X_') ? ' <span class="pill warn">시세 없음</span>' : ''}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td data-l="수익률" class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td data-l="오늘" class="r num ${dcls(r.dayPct)}">${r.dayPct == null ? '' : chg(r.dayPct, 2)}</td></tr>
       <tr class="pmore" data-for="${esc(r.key)}" hidden><td colspan="5"><span class="cap">${esc(r.key)}</span>${chartA(r.key)} · 수량 <span class="num money">${r.qty ? esc(qtyTxt(r.qty)) : '–'}</span> · 평균단가 ${px(r.avg, r.cur)} · 현재가 ${px(r.price, r.cur)} · 손익 ${r.plWon == null ? '–' : money(r.plWon, cur, fx, true)} · 배당률 <span class="num" data-dv="${esc(r.key)}">…</span> · ${esc(AXN[r.axis] || '')}</td></tr>`)).join('')}
-    </tbody></table></div><p class="cap">줄을 누르면 수량·평균단가·현재가·배당률. <button class="link" type="button" id="toBt">이 비중으로 과거 MDD·수익 보기 ›</button></p></section>
+    </tbody></table></div><p class="cap">줄을 누르면 수량·평균단가·현재가·배당률.</p></details>
+  <section class="card"><div class="spread"><h2>이 비중으로 과거를 돌려 보면</h2><button class="link" type="button" id="toBt">자세히 ›</button></div><div id="btQuick"><p class="cap">계산 중… (종목이 바뀌면 바로 다시 계산해요)</p></div></section>
   <section class="card"><div class="spread"><h2>배당 <span class="cap" id="divStat"></span></h2><div class="row" role="tablist"><button type="button" class="chip" data-tax="0" aria-pressed="${!divAfter}">세전</button><button type="button" class="chip" data-tax="1" aria-pressed="${divAfter}">세후</button></div></div><div id="divBox"><p class="cap">배당 기록을 모으는 중…</p></div></section>
   ${isAll ? `<section class="card" style="margin-top:16px"><h2>계좌별</h2><div class="scroll"><table class="stack"><thead><tr><th>계좌</th><th class="r">평가액</th><th class="r">전체 중</th><th class="r">오늘</th><th class="r">손익</th></tr></thead><tbody>${D.accounts.filter(hasAny).map((x) => { const t = totals(x.id); return `<tr class="go" data-acc="${esc(x.id)}"><td data-l="계좌"><button type="button" class="link">${esc(x.name)} ›</button></td><td data-l="평가액" class="r">${money(t.total, 'KRW', fx)}</td><td data-l="전체 중" class="r num">${pct(t.total / (T.total || 1))}</td><td data-l="오늘" class="r num ${dcls(t.day)}">${t.dayPct == null ? '' : chg(t.dayPct, 2)}</td><td data-l="손익" class="r num ${dcls(t.pl)}">${t.plPct == null ? '' : chg(t.plPct)}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}`;
   $$('[data-mix]', box).forEach((b) => b.onclick = () => { mixBy = b.dataset.mix; try { localStorage.setItem('wealth.mix', mixBy); } catch { /* 없음 */ } $('#mixBox').innerHTML = mixHtml(rows, mixBy); bindMix(); });
@@ -297,6 +313,7 @@ function drawLive() {
     $$('[data-calm]', el).forEach((b) => b.onclick = () => { calM = Math.max(0, Math.min(11, calM + +b.dataset.calm)); drawDiv(); });
     $$('rect[data-cal]', el).forEach((r) => r.onclick = () => { calM = +r.dataset.cal; drawDiv(); }); if (donutMode === 'div') drawDonut(); });
   drawDiv();
+  quickBt(scope, rows);
   $$('tr.go', box).forEach((tr) => tr.onclick = () => { setScope(tr.dataset.acc); renderAccount(); window.scrollTo({ top: 0 }); });
   $('#toBt').onclick = () => { btFill = scope; go('backtest'); };
   bindAccTools(a);
@@ -869,13 +886,13 @@ function chkCtx() { const t = totals(scope); return { scope, rows: t.rows, fx: t
 const toBacktest = (weights, name) => { btAlt = { name, weights }; btFill = scope; go('backtest'); };
 function renderPick() {
   fixScope();
-  main.innerHTML = `${scopeBar()}${BOOK.data ? pickTab(scope) : noBook()}`;
-  bindScopeBar(); bindBt(main, toBacktest); bindCheck(main, chkCtx());
+  main.innerHTML = `${BOOK.data ? pickTab() : noBook()}`;   /* 범위 버튼 없음(12/12) */
+  bindBt(main, toBacktest); bindCheck(main, chkCtx());
 }
 function renderAct() {
   fixScope();
   main.innerHTML = `${scopeBar()}${BOOK.data ? calStrip(scope, { nameOf: nameOfK }) + actTab(scope, { nameOf: nameOfK }) : noBook()}`;
-  bindScopeBar(); bindCal(main); bindCheck(main, chkCtx()); bindActTab(main, { toast, redraw: () => { const y = scrollY; renderAct(); scrollTo(0, y); } });
+  bindScopeBar(); bindCal(main); bindCheck(main, chkCtx()); bindActTab(main);
 }
 function renderHistory() {
   main.innerHTML = `<h1>바뀐 기록</h1><p class="sub">언제·어느 계좌에서·무엇이 몇 주에서 몇 주로·어디서(캡처·거래 내역·메시지·채팅) 바뀌었는지 — 장부에 쌓인 그대로예요.</p>${BOOK.data ? historyHtml(BOOK.data.changes, accName) : `<p class="note warn">장부에 닿지 않았어요(${esc(BOOK.err || '')}) — 실적 레이더에서 비밀번호로 이 기기 잠금을 한 번 풀면 보여요.</p>`}`;
