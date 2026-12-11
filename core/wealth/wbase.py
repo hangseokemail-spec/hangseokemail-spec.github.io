@@ -198,26 +198,32 @@ def trading_days_between(a, b):
     return n
 
 
-# ───────────── 세 곳 알림의 ③ — 여기(Claude 앱): 전략실 수신기를 깨움 ─────────────
+# ───────────── 세 곳 알림의 ③ — 여기(Claude 앱): B 실행기(즉시)를 깨움 ─────────────
 def hq_action_letter(hub, ids, why, t=None):
-    """공개 hq inbox에 `*-wealth-행동알림.md`(급함 즉시 → 서버 signal-watch가 수신기 루틴을 깨움).
-    본문엔 알림 id만 — 보유·종목·비중 없음. 수신기는 비공개 장부 wealth/alerts.jsonl에서 그 id를 읽어 PushNotification."""
+    """공개 B inbox에 `*-wealth-행동알림-*.md`(급함 즉시 → 서버 signal-watch가 B 실행기(즉시) 루틴을 깨움).
+    12/11 석스님 — 전략실 수신기가 질문을 못 집어서 질문·행동 알림·판단 요청은 모두 core/b/inbox로(이름은 옛 그대로 둠).
+    본문엔 알림 id만 — 보유·종목·비중 없음. B는 비공개 장부 wealth/alerts.jsonl에서 그 id를 읽어 PushNotification."""
     t = t or now()
     if not ids:
         return None
-    d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
+    d = os.path.join(hub, 'core', 'b', 'inbox')
     os.makedirs(d, exist_ok=True)
     p = os.path.join(d, f'{t:%Y%m%d-%H%M}-wealth-행동알림-{ids[0][:6]}.md')
     if os.path.exists(p):
         return None
     body = f"""# 자산관리사 행동 알림 (자동 — 서버 {why})
 - 보낸 곳: wealth(서버 코드)
-- 받는 곳: hq
+- 받는 곳: b
 - 급함: 즉시
+- 할 때: 바로
 - 종류: 행동알림
+- 상한: 웹 검색 0회 · 계정 B 사용량 약 1% 안
+- 결과 둘 곳: 처리 줄만(이 일감 파일) — 회신 편지 없음
 - 알림 id: {', '.join(ids)}
-- 할 일: 비공개 장부 seoks-ledger `wealth/alerts.jsonl`에서 위 id 줄을 읽어 제목·할 일을 **PushNotification**으로 석스님 휴대폰에 한 줄(종목 이름까지 — 알림 본문은 비공개 길), 처리 기록은 replylog 한 줄. 이 편지·회신에는 종목·비중을 쓰지 않는다.
-- 막힌 것: 없음
+- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 `wealth/alerts.jsonl`에서 위 id 줄을 읽어 제목·할 일을 **PushNotification**으로 석스님 휴대폰에 한 줄(종목 이름까지 — 알림 본문은 비공개 길). 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
+
+## 막힌 것
+없음
 """
     with open(p, 'w', encoding='utf-8') as f:
         f.write(body)

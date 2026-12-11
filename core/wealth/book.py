@@ -701,6 +701,62 @@ def _letter(acc, req, t):
 """
 
 
+QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
+QA_REWAKE_MIN = 15           # 질문 편지 뒤 15분 지나도 '대기'면 B를 한 번 더 깨움
+
+
+def _qa_letter(hub, qid, at, t, again=False):
+    """물어보기 편지 → core/b/inbox(12/11 석스님 — B 실행기(즉시) 루틴이 실제로 깨어나 처리). 본문엔 id만."""
+    tag = '-다시' if again else ''
+    out = os.path.join(hub, 'core', 'b', 'inbox', f'{t:%Y%m%d-%H%M}-wealth-질문-{qid}{tag}.md')
+    if os.path.exists(out):
+        return None
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    head = '다시 깨움 — 15분 지나도 답이 없음. ' if again else ''
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(f"""# 자산관리사 물어보기 — 질문 {qid}{' (다시)' if again else ''}
+- 보낸 곳: 서버 wealth-judge-req(자동)
+- 받는 곳: b
+- 급함: 즉시
+- 할 때: 바로
+- 모델: judge (살까/팔까면 협의체 3명)
+- 상한: 웹 검색 6회 안 · 계정 B 사용량 약 10% 안 · 답은 20분 안 목표
+- 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/qa/{qid}.json`(답 칸) + `core/signal/hq/inbox/<시각>-b-결과.md`(질문·종목 없이)
+- 질문: 비공개 장부 `wealth/qa/{qid}.json`(이 편지엔 질문 내용을 쓰지 않음) · 받은 때 {str(at)[:16]}
+- 할 일: {head}장부를 add_repo(push)로 붙여 `wealth/qa/{qid}.json`을 읽는다 → 이미 `status: 답함`이면 손대지 않고 끝 → 아니면 `core/wealth/JUDGE.md` 11·12·13절대로 답을 같은 파일에 쓴다 — 사실이면 judge 한 명(5분 안), 살까/팔까면 협의체(Claude 둘 서로 안 보게 + 제미나이, 15분 넘으면 Claude 대신, 20분 안 — 넘으면 중간 답 `partial`부터). 답 칸: `answer`{{conclusion, confidence, line, reasons[], triggers[], remove, council[], alternatives[]}}·`status: 답함`·`answered_at`. 트리거는 장부 `wealth/triggers.json`에도. 서버 wealth-book이 보고 앱 푸시 "답이 왔어요".
+- 지킬 것: 이 편지·결과 편지·커밋 메시지(허브)에 질문 내용·종목·수량·계좌를 쓰지 않는다.
+
+## 막힌 것
+없음
+""")
+    return out
+
+
+def qa_rewake(data, hub, t=None, wait_min=QA_REWAKE_MIN):
+    """거울에서 '대기'인 질문이 wait_min 분 넘었으면 B 편지 한 번 더(질문마다 한 번 — 표시 qa_rewake/<id>)."""
+    t = t or now()
+    b = _load(_paths(data)['mirror'])
+    made = []
+    mark = os.path.join(_paths(data)['req'], '..', 'qa_rewake')
+    for q in (b.get('qa') if isinstance(b, dict) else None) or []:
+        qid = str(q.get('id') or '')
+        if q.get('status') != '대기' or q.get('answer') or not QID_RE.match(qid) or os.path.exists(os.path.join(mark, qid)):
+            continue
+        try:
+            at = dt.datetime.fromisoformat(str(q.get('at')))
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=t.tzinfo)
+        except Exception:
+            continue
+        if (t - at).total_seconds() < wait_min * 60:
+            continue
+        out = _qa_letter(hub, qid, q.get('at'), t, again=True)
+        _write(os.path.join(mark, qid), {'id': qid, 'at': t.isoformat(timespec='minutes')})
+        if out:
+            made.append(os.path.relpath(out, hub))
+    return made
+
+
 def letters(data, hub, wait_min=DEBOUNCE_MIN):
     """마지막 변화 뒤 wait_min 분 지난 판단 요청만 일감으로. 반환: 만든 파일 목록."""
     rq = _paths(data)['req']
@@ -730,20 +786,12 @@ def letters(data, hub, wait_min=DEBOUNCE_MIN):
     for p in sorted(glob.glob(os.path.join(rq, '..', 'qa_req', '*.json'))):   # 물어보기 — 미루지 않음, 본문엔 id만
         r = _load(p) or {}
         qid = str(r.get('id') or '')
-        if re.match(r'^\d{8}-\d{6}-[0-9a-f]{4}$', qid):
-            out = os.path.join(hub, 'core', 'signal', 'hq', 'inbox', f'{t:%Y%m%d-%H%M}-wealth-질문-{qid}.md')
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            with open(out, 'w', encoding='utf-8') as f:
-                f.write(f"""# 자산관리사 물어보기 — 질문 {qid}
-- 보낸 곳: 서버 wealth-judge-req(자동) · 받는 곳: hq · 급함: 즉시 · 종류: wealth-질문
-- 질문: 비공개 장부 `wealth/qa/{qid}.json`(이 편지엔 질문 내용을 쓰지 않음) · 받은 때 {str(r.get('at'))[:16]}
-- 할 일: 장부 `wealth/qa/{qid}.json`을 읽고 `core/wealth/JUDGE.md` 11·12절대로 답을 같은 파일에 쓴다 — 사실이면 judge 한 명(5분 안), 살까/팔까면 협의체(Claude 둘 + 제미나이 하나, 20분 안, 넘으면 중간 답 `partial`부터). 답 칸: `answer`{{conclusion, confidence, line, triggers[], council[], alternatives[]}}·`status: 답함`·`answered_at`. 서버 wealth-book이 보고 앱 푸시 "답이 왔어요".
-
-## 막힌 것
-없음
-""")
-            made.append(os.path.relpath(out, hub))
+        if QID_RE.match(qid):
+            out = _qa_letter(hub, qid, r.get('at'), t)
+            if out:
+                made.append(os.path.relpath(out, hub))
         os.remove(p)
+    made += qa_rewake(data, hub, t)
     for p in sorted(glob.glob(os.path.join(rq, '..', 'review', '*.json'))):
         r = _load(p) or {}
         acc = str(r.get('account') or '')

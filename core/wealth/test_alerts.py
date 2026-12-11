@@ -475,9 +475,9 @@ def t_trigwatch(tmp, hub):
     ok(J['t4']['state'] == '대기' and J['t4'].get('checked'), '안 닿음 → 대기(확인 시각)')
     A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger']
     ok(len(A) == 1 and A[0]['loud'] and '10%→5%' in A[0]['push'], '발동 알림: 강·웹 푸시 본문에 행동')
-    hq = [f for f in os.listdir(os.path.join(hub, 'core/signal/hq/inbox')) if '행동알림' in f]
-    ok(hq, '세 곳 ③: hq inbox 행동알림 편지(수신기 깨움)')
-    body = open(os.path.join(hub, 'core/signal/hq/inbox', hq[0]), encoding='utf-8').read()
+    hq = [f for f in os.listdir(os.path.join(hub, 'core/b/inbox')) if '행동알림' in f]
+    ok(hq, '세 곳 ③: B inbox 행동알림 편지(B 실행기 깨움)')
+    body = open(os.path.join(hub, 'core/b/inbox', hq[0]), encoding='utf-8').read()
     ok('급함: 즉시' in body and 'PushNotification' in body and not any(x in body for x in ('AAA', 'BBB', 'CCC', '가짜 계좌')), '편지엔 id만(종목 0)')
     # 세 곳 ①②: 웹 푸시 + 텔레그램 '행동 알림' + 5분 뒤 한 번 더
     tgs = []
