@@ -1663,7 +1663,8 @@
    ],
    "cmd": [
     "cd scripts && if SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py --check; then echo '실적 칸 최신 — 공동 풀 칸만(내부자·추천·공매도·실적일)'; SITE_DIR=.. python3 refresh_fund.py --pool-only; else SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py; fi",
-    "python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site ."
+    "python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site .",
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/ext150.py --site . --hub \"$RUNNER_HUB\" || echo 'ext150: 확장 줄 못 셈 — 앞 판 그대로'"
    ],
    "timeout_min": 10,
    "nice": 10,
@@ -1672,7 +1673,8 @@
      "data/top100.json",
      "data/fund_auto.json",
      "data/radar_link.json",
-     "data/period.json"
+     "data/period.json",
+     "data/ext150.json"
     ],
     "message": "실적 칸·레이더 잇기 {kst_date}(서버 top100-fund — Finviz 스냅샷·공동 풀·레이더 공개판, 토큰 0)"
    },
@@ -1681,7 +1683,7 @@
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리, CSV 5,500행 + 풀 JSON)",
    "need_1201": "아니오",
-   "note": "O-top100-자동갱신 1단계(B 일감 20261208-1320, 석스님 12/8 12:57 \"수치들은 코드로 알아서 바로바로 바뀌면 좋겠어\" · \"실적 레이더의 어닝콜과 연동\") — ① top100 scripts/refresh_fund.py: freeze가 평일 07:20·08:50 받는 Finviz 스냅샷(snap/finviz/screener.csv, 작업 원본 build_data.py와 같은 열)으로 data/top100.json 실적 칸(eps·성장률·마진·ROE·목표가·추천·실적일 등)을 고치고, 공동 풀 earnings_cal·fh_reco·fh_insider·us_short로 새 칸(esurp·recd·ins·shv)을 더함. 스냅샷이 없으면 series:sec로 매출·성장률·총마진만 보충. 칸마다 src·asof와 바꾸기 전 값 대조(중앙 오차)는 data/fund_auto.json. ② scripts/radar_link.py: 허브 radar/index.html 공개판에서 레이더 판정·숫자·전망 방향·달라진 말 개수를 data/radar_link.json으로(어닝콜은 레이더만 읽음) — 기업 머리 '실적 레이더' 칸. 07:35(freeze 07:20·top100-px 뒤)·09:05 예비·10:40 예비, 레이더 화면이 바뀌면 바로"
+   "note": "O-top100-자동갱신 1단계(B 일감 20261208-1320, 석스님 12/8 12:57 \"수치들은 코드로 알아서 바로바로 바뀌면 좋겠어\" · \"실적 레이더의 어닝콜과 연동\") — ① top100 scripts/refresh_fund.py: freeze가 평일 07:20·08:50 받는 Finviz 스냅샷(snap/finviz/screener.csv, 작업 원본 build_data.py와 같은 열)으로 data/top100.json 실적 칸(eps·성장률·마진·ROE·목표가·추천·실적일 등)을 고치고, 공동 풀 earnings_cal·fh_reco·fh_insider·us_short로 새 칸(esurp·recd·ins·shv)을 더함. 스냅샷이 없으면 series:sec로 매출·성장률·총마진만 보충. 칸마다 src·asof와 바꾸기 전 값 대조(중앙 오차)는 data/fund_auto.json. ② scripts/radar_link.py: 허브 radar/index.html 공개판에서 레이더 판정·숫자·전망 방향·달라진 말 개수를 data/radar_link.json으로(어닝콜은 레이더만 읽음) — 기업 머리 '실적 레이더' 칸. 07:35(freeze 07:20·top100-px 뒤)·09:05 예비·10:40 예비, 레이더 화면이 바뀌면 바로 · 12/11 B 일감 자산관리사-TOP100연결·150: ③ scripts/ext150.py — 같은 Finviz 스냅샷으로 시총 101~150위(TOP100에 없는 다음 50곳, 같은 회사 다른 주식·ETF 제외) 숫자 표 data/ext150.json, 화면은 표 아래 접힌 묶음"
   },
   {
    "name": "top100-light-update",
@@ -8720,6 +8722,68 @@
    "where": "server",
    "need_1201": "아니오",
    "nice": 10
+  },
+  {
+   "name": "wealth-co-need",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/t100"
+    }
+   ],
+   "cron": [
+    "50 * * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/db/holdings.json",
+      "wealth/judgments/**",
+      "wealth/qa/**"
+     ]
+    },
+    {
+     "repo": "top100",
+     "paths": [
+      "data/ext150.json",
+      "data/reports.json"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/wealth/co_need.py run --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\" --inbox core/b/inbox --max 3 --data /srv/seoks/state/radar-data"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "TOP100 새 보고서 일감(서버 wealth-co-need) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/co"
+     ],
+     "message": "자산관리사 필요 목록 {kst_date} {kst_hm}(서버 wealth-co-need)"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 장부 보유·판단·물어보기를 읽고 공개 inbox엔 순위만 적은 일감을 씀(150위 밖 보유는 장부 요청 id만)",
+   "mem_mb": 40,
+   "mem_src": "추정(Finviz CSV 5,500행 + JSON 몇 개)",
+   "need_1201": "아니오",
+   "note": "12/11 B 일감 자산관리사-TOP100연결·150(석스님 10:54 \"top100과 링크 … 없으면 새로 하나 만들어서 채워줘. 이건 자동으로 … 시총으로 150위 정도까지만\"): core/wealth/co_need.py — ① 장부 wealth/co/need.json(보유 개별 기업 + 살아 있는 추천 + 30일 안 물어본 기업, tier top100/ext150/out·rep·link) → 자료 폴더 wealth/co_links.json(화면 링크용) ② 보고서 없는 150위 안 기업은 B inbox TOP100-<티커>-새보고서(실행: API — SEC·Finviz), 150위 밖 보유는 장부 wealth/co/req/<id>.json + inbox 자산관리사-비공개보고서-<id>(티커 없음). 하루 최대 3장, 한 기업 한 번(wealth/co/kicked.json). 토큰 0, 출력은 개수만"
   },
   {
    "name": "wealth-beta",
