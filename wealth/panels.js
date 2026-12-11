@@ -6,7 +6,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211c';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -273,7 +273,7 @@ function holdTable(p, i) {
 }
 function pickCard(p, i, j, sc) {
   const filled = NINE.filter(([k]) => p.ev[k] && txt(p.ev[k])).length;
-  const watchOnly = filled < 6;
+  const watchOnly = filled > 0 && filled < 6;   /* 12/11: 새 판처럼 근거가 아직 하나도 없으면 '관찰'로 내리지 않음(채우는 중) */
   const bt = p.backtest || {};
   const w = p.weights && typeof p.weights === 'object' ? Object.entries(p.weights).map(([k, v]) => `${k}:${v}`).join(',') : '';
   const isEd = /편집장/.test(p.title || p.direction || '');

@@ -27,7 +27,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 
-DIR_KEY = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell'}
+DIR_KEY = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell',
+           # 12/11 19:48 석스님 새 판 넷 — 공격(QQQ 이상)·방어(QQQ 이상, 낙폭 낮게)·노후(S&P 정도, 낙폭 극히 낮게)·올라운드(옛 편집장 포트 그대로). 새 기록이라 키도 새로
+           '공격': 'atk2', '방어': 'def2', '노후': 'ret', '올라운드': 'allround'}
 PERIODS = (('1w', 5), ('1m', 21), ('3m', 63), ('ytd', None), ('all', None))
 BENCH = ('SPY', 'QQQ')
 BUY_WORDS = ('산다', '일부', 'buy', 'add')

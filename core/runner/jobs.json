@@ -12014,6 +12014,31 @@
    "mem_src": "추정(tar.gz 묶기 + rclone)",
    "need_1201": "아니오",
    "note": "12/11 19:38 석스님 \"사이트 파일도 너무 많은데.. 이거 구글 드라이브 충분히 활용하고\": 허브의 다 끝난 기록(신호 편지 done·B 일감 done·B 결과·회신·일감 통로 req/out) 중 30일 지난 것을 달마다 tar.gz로 묶어 드라이브 AI/원장 보관/허브/<YYYY>/<MM>/에 올리고 md5가 맞을 때만 저장소에서 지움. 목록은 core/storage/hub_archive.jsonl. 매주 일 03:40 · 깨우기 core/runner/kick/hub-archive.txt"
+  },
+  {
+   "name": "wealth-ports-1211",
+   "lane": "quick",
+   "priority": 9,
+   "repo": "seoks-ledger",
+   "once": "2026-12-11T20:20",
+   "once_until": "2026-12-12T08:00",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/ports_reset.py\" --ledger . --spec \"$RUNNER_HUB/core/wealth/ports/20261211.json\""
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/judgments"
+    ],
+    "message": "자산관리사 추천 포트 새 판 넷(공격·방어·노후·올라운드) — 석스님 12/11 협의체, 12/10 종가 체결 기록(서버 한 번)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 판단 파일",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 하나)",
+   "need_1201": "아니오",
+   "note": "12/11 20:10 석스님 \"포트는 완전히 어떤 규율도 없이 딱 이 목적에만 맞게\" — 최신 모아보기 판단을 복사해 picks·model_ports만 명세로 바꾼 새 판단 파일 한 장. 한 번만(ports_spec 같으면 건너뜀)"
   }
  ],
  "server": {

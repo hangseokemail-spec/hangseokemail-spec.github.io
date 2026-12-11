@@ -323,6 +323,8 @@ def collect(ledger, old=None):
                 err = (err or '') + ' / 대용 실패 %s' % e
         if res is None and old.get(code) and old[code].get('rows'):
             res = dict(old[code], stale=True)  # 못 받았으면 지난주 것을 '묵음' 표시로 유지
+        if res is None and s.get('rec') and prof.get(code) and (prof[code][2] or prof[code][3]):
+            res = {'rows': [], 'src': '설명만', 'kind': '설명', 'from': '구성 종목 표 없음(금 현물·선물형 등) — 공동 풀 종목 명부 설명'}
         if res is None:
             notes.append('%s: %s' % (code, err))
             continue

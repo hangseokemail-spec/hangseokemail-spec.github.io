@@ -12,7 +12,7 @@ const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
 const sgn = (x, d = 1) => (x == null || !isFinite(x) ? '–' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}%`);
 const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const P = () => BOOK.data?.perf || {};
-const DIRK = { '공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', 바벨: 'barbell' };
+const DIRK = { '공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', 바벨: 'barbell', 공격: 'atk2', 방어: 'def2', 노후: 'ret', 올라운드: 'allround' };
 const PNAME = { all: '나(모아보기)', SPY: 'S&P 500', QQQ: '나스닥100', picks: '추천 포트' };
 /* 최신 판에 있는 방향의 모델 포트만(12/11 — 바벨처럼 빠진 방향의 blank-… 성적은 숨김) */
 const liveK = () => { const j = BOOK.data?.judgments?.all?.latest; const ds = [...arr(j?.picks), ...arr(j?.model_ports)].map((x) => DIRK[x.direction || x.title]).filter(Boolean); return ds.length ? new Set(ds) : null; };
