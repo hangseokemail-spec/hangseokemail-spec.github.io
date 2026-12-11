@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T12:17+09:00",
+ "at": "2026-12-11T15:21+09:00",
  "ok": true,
  "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
  "fields": {
@@ -41,13 +41,12 @@
   "asof": "2026-12",
   "span": "10",
   "period": "1~10일",
-  "semi_yoy": 209.4,
-  "semi_vs_prev_month_same_span": -1.9,
+  "semi_yoy": 243.8,
+  "semi_vs_prev_month_same_span": 9.0,
   "semi_yoy_by_span": {
-   "10": 209.4
+   "10": 243.8
   },
-  "semi_share": 49.0,
-  "new": true
+  "semi_share": 48.1
  },
  "calls": 1,
  "errors": [],
