@@ -102,6 +102,7 @@ python3 core/brief/tools/numfill.py lint <write_root>seokonomy.json
 ```
 - 대기판 겉봉: `{v:1, issue:<N>, date:"<토>", asof:"<금 미국 마감>", range:"<일>~<토>", state:"hold", revisions:[], summary, headline(=story.one), story, depth, verdict, next, nums:{}, checks:{}}`.
 - 토 09:50쯤 1차 푸시, 고칠 것이 있으면 **일 06:40까지** 마지막 푸시(커밋 신원 hangseokemail-spec, `git pull --rebase` 먼저). 서버 `seokonomy-lock` 일 06:50(막히면 3분마다 07:25까지) → `seokonomy-release` 일 06:57 → 공개 **일 07:00**(12/12 석스님 결정). **늦으면 쓴 데까지** — 다 못 쓴 칸은 비워 두면 화면이 숨긴다.
+- 결과 편지(core/signal/hq/inbox/)에 **'토 몇 시에 1차 완성, 일요일 고침 있었나(있으면 몇 시·무엇)' 한 줄**을 꼭 넣는다(12/12 전략실 편지 ④). 토요일 낮·저녁 큰 소식 반영 여부는 편집장 판단 — 따로 예약을 만들지 않는다.
 - 윤문(선택, 시간 남을 때): `polish.py req --id <YYYYMMDD>-gem-polish-weekly --src <write_root>seokonomy.json --only summary,story,depth.indepth --due 09:35` → 판정은 편집장(RUN-judge 2-1절 기준).
 
 ## 6. 시험 모드
