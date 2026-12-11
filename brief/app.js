@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'brief', 'desk', 'lens', 'flow', 'chart', 'port'];  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=18').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=19').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 const wdk = s => { if (!s) return ''; const d = new Date(String(s).slice(0, 10) + 'T12:00:00'); return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`; };
 const edDate = e => e && (e.edition || e.ed || e.date);
 
@@ -101,7 +101,8 @@ async function showFront(date) {
   const F = e.front || {}, N = e.nums || {}, M = F.meaning || {}, H = F.hot || [], S = F.street || [], C = F.contra, wide = innerWidth > 640;
   const axes = M.axes || {}, axList = Array.isArray(axes) ? axes.map(a => [a.axis, a.text]) : Object.entries(axes);
   const fork = M.fork, BB = await boards();
-  if (BB) BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';   // 지난 판이면 그림도 그 판 기준일까지(desk.js ser)
+  // 12/11 석스님 검수(본문·숫자표 숫자 대조): Front 숫자 10칸은 오늘 판도 본문과 같은 기준일(미국 종가일)까지만 — 원자재처럼 밤사이 더 쌓인 계열이 본문 숫자와 엇갈리지 않게
+  if (BB) BB.cut = e && e.asof ? String(e.asof).slice(0, 10) : '';
   const DB = F.debate, rec = BB ? BB.earnRecent() : [];
   el.innerHTML = `${head(e)}${BB ? BB.tiles(N) : tapeHtml(F, N)}
     <section class="bf-meaning" aria-label="오늘의 의미">
@@ -114,11 +115,11 @@ async function showFront(date) {
       ${M.why ? lines(M.why).map(l => `<p class="lede" data-g>${fillNums(l, N)}</p>`).join('') : ''}
     </section>
     ${BB ? BB.cal(F.cal_look || {}) : ''}
-    ${H.length ? `<h2 class="sec">핫이슈 ${H.length}</h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : `<h2 class="sec">핫이슈 <span class="miss-t">빠짐</span></h2>`}
+    ${H.length ? `<h2 class="sec">핫이슈 ${H.length}${H.length > 3 ? ' <small>1~3위는 펼쳐 두고, 4위부터는 제목을 누르면 본문</small>' : ''}</h2><div class="bf-hots">${H.map((h, i) => hotItem(h, i, N, wide)).join('')}</div>` : `<h2 class="sec">핫이슈 <span class="miss-t">빠짐</span></h2>`}
     ${C && C.text ? `<h2 class="sec">반대로 보면 <small>오늘 해석에 대한 가장 강한 반론</small></h2><div class="bf-contra"><p data-g>${fillNums(C.text, N)}</p>${C.would_show ? `<p class="ws"><b>반론이 맞으려면 보여야 할 것</b>${fillNums(C.would_show, N)}</p>` : ''}</div>` : F.contra_none ? '' : `<h2 class="sec">반대로 보면 <span class="miss-t">빠짐</span></h2>`}
     ${DB && DB.q ? `<h2 class="sec">오늘의 논쟁 <small>시장이 싸운 쟁점 · 입장과 근거</small></h2><div class="bf-deb"><h3>${esc(DB.q)}</h3>${(DB.sides || []).map(x => `<div class="sd"><b>${esc(x.who || '')}</b><p data-g>${fillNums(x.claim || '', N)}</p></div>`).join('')}${DB.known ? `<p class="kn"><b>아는 것</b>${fillNums(DB.known, N)}</p>` : ''}${DB.unknown ? `<p class="kn"><b>모르는 것</b>${fillNums(DB.unknown, N)}</p>` : ''}${DB.verdict ? `<p class="vd"><b>판정</b>${fillNums(DB.verdict, N)}</p>` : ''}</div>` : ''}
     ${rec.length || (F.earn || []).length ? `<h2 class="sec">실적·어닝콜</h2>${BB ? BB.earnTable(rec) : ''}${(F.earn || []).map(x => `<p class="bf-read" data-g><b>${esc(x.sym || '')}</b> ${fillNums(x.line || '', N)}</p>`).join('')}` : ''}
-    <p class="note bf-foot">숫자에 마우스를 올리면 기준일·출처, 숫자 칸을 누르면 큰 차트. <b>Front</b>는 오늘 무슨 일이 있었고 무슨 뜻인가, <a href="#brief">Brief</a>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지, <a href="#desk">Desk</a>는 숫자판.</p>`;
+    <p class="note bf-foot">${(/T(\d{2}:\d{2})/.exec(String(e.locked_at || '')) || [])[1] ? `${(/T(\d{2}:\d{2})/.exec(String(e.locked_at)) || [])[1]} 마감 · ` : ''}시장 해석이며 투자 권유가 아니다. 숫자에 마우스를 올리면 기준일·출처, 숫자 칸을 누르면 큰 차트. <b>Front</b>는 오늘 무슨 일이 있었고 무슨 뜻인가, <a href="#brief">Brief</a>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지, <a href="#desk">Desk</a>는 숫자판.</p>`;
   gloss(el); if (BB) BB.bind(el); mvBind(el, N, e.asof);
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(() => {});
 }
@@ -242,7 +243,7 @@ async function showDesk(date, sub) {
   BB.bind(el); gloss(el);
   if (BB.calls && !isEtf) BB.calls(el);
   const ws = el.querySelector('.bf-pane:not([hidden]) .bf-wslot'); if (ws && !isEtf) windIn(ws, ws.dataset.wt, 'desk');
-  if (isEtf) { await need('models.js?v=3'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
+  if (isEtf) { await need('models.js?v=4'); if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else etf.innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.'); }
 }
 
 /* ---------- 탭과 주소: #front(기본) #brief #flow #desk[/sector|etf] #chart[/티커] #port, 지난 판 #front/2026-12-08 (옛 #wind·#models도 받음) ---------- */

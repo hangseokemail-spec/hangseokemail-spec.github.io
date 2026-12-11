@@ -178,17 +178,43 @@ def locked_n(N, k):
     return None
 
 
+def pool_of(N, k):
+    """desk.js poolOf — 같은 계열 토큰 가운데 풀 계열(mv.line)이 붙은 것."""
+    for n in N.values():
+        if n and isinstance(n.get('mv'), dict) and isinstance(n['mv'].get('line'), list) and str(n.get('tok') or '').split('|')[0] == k:
+            return n
+    return None
+
+
+def pool_tail(a, n, d):
+    """desk.js poolTail(12/11 석스님 검수 — 풍향계 us10y 하루 밀림): 끝 날짜가 판 기준일이고 mv.from부터 거래일 수가 mv.line과 꼭 맞으면 그 구간을 풀 값으로."""
+    mv = (n or {}).get('mv') or {}
+    L, f = mv.get('line'), mv.get('from')
+    if not isinstance(L, list) or not f or not a or str(a[-1][0])[:10] != d:
+        return a
+    i0 = next((i for i, p in enumerate(a) if str(p[0])[:10] >= f), -1)
+    if i0 < 0 or len(a) - i0 != len(L):
+        return a
+    return [(p[0], float(L[i - i0])) if i >= i0 and isinstance(L[i - i0], (int, float)) else p for i, p in enumerate(a)]
+
+
 def lock_series(a, N, k):
-    """desk.js serL과 같게(12/10 두 번째 시각): 잠긴 값 기준일까지 자르고, 끝 날짜가 같으면 끝 점을 바꾸고, 계열이 늦으면 잠긴 점을 붙인다."""
+    """desk.js serL과 같게(12/10 두 번째 시각 · 12/11 풀 계열 덮기): 잠긴 값 기준일까지 자르고, 풀 계열(mv.line)로 덮고,
+    끝 날짜가 같으면 끝 점을 바꾸고, 계열이 늦으면 잠긴 점을 붙인다. 잠긴 수준 값이 없고 하루 변화 토큰만 있으면 덮기만."""
     n = locked_n(N, k)
-    if not n:
+    q = n if n and n.get('mv') else pool_of(N, k)
+    if not n and not q:
         return a, None
-    d = str(n.get('asof') or '')[:10]
+    d = str((n or q).get('asof') or '')[:10]
     if not d:
         return a, None
     a = [p for p in a if str(p[0])[:10] <= d]
     if not a:
-        return a, n['v']
+        return a, (n or {}).get('v')
+    if q:
+        a = pool_tail(a, q, d)
+    if not n:
+        return a, None
     if str(a[-1][0])[:10] == d:
         return a[:-1] + [(a[-1][0], n['v'])], n['v']
     return a + [(d, n['v'])], n['v']
@@ -232,8 +258,7 @@ def f_tiles(ed, asof, N):
             out.append(row(f'Front 숫자 칸 {k}', 'Front', SER[k][1], '–', '–', ['자료 없음 — 칸이 안 그려짐']))
             continue
         bad = []
-        if a0 and a0[-1][0] > (asof or a0[-1][0]):
-            bad.append(f'자료 끝 {a0[-1][0]} > 판 기준일 {asof} — 화면은 최신 값을 그려 지난 판 숫자와 어긋남(그림이 판 기준일에서 끊기지 않음)')
+        # 12/11: Front는 오늘 판도 판 기준일에서 끊어 그린다(app.js showFront BB.cut = e.asof) — 뒤 날짜는 화면에 안 나옴(알림 아님)
         d = asof_of(k, a)
         db = date_bad(k, d, asof)
         if db:
@@ -241,6 +266,9 @@ def f_tiles(ed, asof, N):
         raw = a[-1][1]
         note = ''
         a2, lv = lock_series(a, N, k)
+        if a2 and a2 != a:   # 화면(desk.js serL)과 같게 — 풀 계열 덮기·끝 점 바꾸기를 늘 반영(12/11: 전엔 원천 차가 클 때만 반영해 us10y −8bp를 놓침)
+            note = '풀 계열·잠긴 값으로 고친 그림'
+            a = a2
         if lv is not None and a2 and raw and vfar(lv, raw):   # 화면(desk.js serL)은 마지막 점을 잠긴 값으로 바꿔 그린다 — 원천 차가 크면(2%↑) 하루 변화가 두 원천에 걸침
             a = a2
             note = f'마지막 점을 잠긴 값 {lv}로(풍향계 계열 {raw}, 차 {abs(lv / raw - 1) * 100:.1f}%)'
@@ -304,9 +332,7 @@ def f_pop(ed, asof, N):
         al = tok.split('|')[0]
         if al in SER and L:
             a = [p for p in ser(al) if p[0] <= (n.get('asof') or asof or '9')]
-            lk = locked(N, al)
-            if a and lk is not None and a[-1][0] == (n.get('asof') or asof):   # 숫자 칸은 잠긴 값으로 끝을 바꿔 그림(desk.js serL)
-                a[-1] = (a[-1][0], lk)
+            a = lock_series(a, N, al)[0] or a   # 숫자 칸은 desk.js serL 그대로(풀 계열 덮기·잠긴 끝 값)
             if a and vfar(L[-1], a[-1][1]) and abs(L[-1] - a[-1][1]) > 0.051:
                 bad.append(f'팝업 선 끝 {L[-1]} ≠ 숫자 칸 계열 끝 {a[-1][1]}(같은 날 다른 원천)')
         out.append(row(f'Front 숫자 팝업 {key} {n.get("label") or al}', 'Front', tok, f'{n.get("d")}', f'선 끝 {L[-1] if L else "–"} · {mv.get("from")}~', bad))

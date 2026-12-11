@@ -185,9 +185,9 @@ function aeFlow(b) {
   const any = b.etfs.some(e => e.chg && e.chg.since);
   const ins = b.flow.filter(f => f.new + f.buy > 0).sort((x, y) => (y.new + y.buy) - (x.new + x.buy)).slice(0, 14);
   const outs = b.flow.filter(f => f.sell + f.out > 0).sort((x, y) => (y.sell + y.out) - (x.sell + x.out)).slice(0, 14);
-  const li = (arr, k1, k2) => arr.length ? `<ul>${arr.map(f => `<li title="${esc(f.name)}">${esc(f.t)}<small>${f[k1] ? '새로 ' + f[k1] : ''}${f[k1] && f[k2] ? ' · ' : ''}${f[k2] ? (k2 === 'buy' ? '더 삼 ' : '뺌 ') + f[k2] : ''}</small></li>`).join('')}</ul>` : '<div class="none">없음</div>';
+  const li = (arr, k1, k2) => arr.length ? `<ul>${arr.map(f => `<li title="${esc(f.name)}">${esc(f.t)}<small>${f[k1] ? '새로 ' + f[k1] : ''}${f[k1] && f[k2] ? ' · ' : ''}${f[k2] ? (k2 === 'buy' ? '늘림 ' : '뺌 ') + f[k2] : ''}</small></li>`).join('')}</ul>` : '<div class="none">없음</div>';
   if (!any) return `<p class="note">ETF마다 바로 앞 보유일과 비교한다. 비교할 지난 보유가 아직 없다 — 첫 비교는 다음 보유가 들어오는 저녁(평일 20:45)부터 실린다.</p>`;
-  return `<div class="ae-io"><div class="in"><h3>▲ 산 것 (새로 담음·수량 늘림)</h3>${li(ins, 'new', 'buy')}</div><div class="out"><h3>▼ 판 것 (뺌·수량 줄임)</h3>${li(outs.map(f => ({...f, x: f.sell})), 'sell', 'out').replace(/새로 /g, '줄임 ')}</div></div><p class="note">숫자는 그렇게 움직인 ETF 개수. 수량이 2% 넘게 바뀐 것만 셌다(비중은 주가 따라 변해서).</p>`;
+  return `<div class="ae-io"><div class="in"><h3>▲ 산 것 (새로 담음·수량 늘림)</h3>${li(ins, 'new', 'buy')}</div><div class="out"><h3>▼ 판 것 (뺌·수량 줄임)</h3>${li(outs.map(f => ({...f, x: f.sell})), 'sell', 'out').replace(/새로 /g, '줄임 ')}</div></div><p class="note">숫자는 그렇게 움직인 ETF 개수. 수량이 2% 넘게 바뀐 것만 셌다(비중은 주가 따라 변해서). 같은 종목이 양쪽에 함께 나오면 어떤 ETF는 사고 다른 ETF는 팔았다는 뜻이다.</p>`;
 }
 // 12/4 선생님 "개별 ETF 누르면 종목의 국가별 구성비율을 원형 그래프로" — 판(board.json)은 미국 상장 종목만 가지므로
 // 미국 상장분은 회사 본사 나라로 나누고(ADR·캐나다 등), 100%에서 모자란 몫은 '미국 밖 상장·현금'으로 둔다.
@@ -254,7 +254,7 @@ function aeEtfCard(e, b) {
   const chips = (arr, c, lab, f) => arr && arr.length ? `<div class="ae-chg ${c}">${lab} ${arr.map(x => `<span title="${esc(x[1])}">${esc(x[0])}${f ? ' ' + f(x) : ''}</span>`).join('')}</div>` : '';
   return `<div class="ae-etf"><h3>${esc(e.name)} ${AE_NEWTAG(e)}</h3><div class="who">${esc(e.brand || '')} · ${esc(e.house)} · ${e.n}종목 · <b>보유 ${AE_WD(e.asof)}</b>${r.asof ? ' · <b>가격 ' + AE_WD(r.asof) + '</b>' : ''}</div>${aeNavLine(e)}
     <div class="ae-ret">${Object.keys(AE_P).map(k => `<div>${AE_P[k]}<b>${aePct(r[k])}</b><small>${aeBs(e, b, k)}</small></div>`).join('')}</div>${r.from ? `<p class="ae-asof">200일 = ${AE_WD(r.from)}부터</p>` : ''}
-    ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 더 삼', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
+    ${ch.since ? `${chips(ch.new, 'up', '▲ 새로', x => fmt(x[2], 1) + '%')}${chips(ch.buy, 'up', '▲ 늘림', x => '+' + fmt(x[2], 0) + '%')}${chips(ch.sell, 'down', '▼ 줄임', x => fmt(x[2], 0) + '%')}${chips(ch.out, 'down', '▼ 뺌')}<p class="note">${sdate(ch.since)} 보유와 비교</p>` : ''}
     <div class="ae-etf-b">${aeBars(e.top.slice(0, 15).map(x => [x[0], x[1], 1, x[2]]), 1, 'w').replace(/1개 보유/g, '')}${aeCtry(e)}</div></div>`;
 }
 function aeWin(b) {
@@ -292,7 +292,7 @@ async function showEtf(day) {
     AE_ST.etf = e && e.code;
     el.innerHTML = `<h1 class="ae-h1">액티브 ETF ${b.n_etfs}개가 담고 있는 미국 주식</h1>
       ${past}<div class="ae-date"><span>자료 기준일</span><span>보유 <b>${aeHoldDay(b)}</b> 장 마감</span>${aeOk(b) ? `<span title="그날 보유가 반영된 ETF / 전체"><b>${aeOk(b)}</b></span>` : ''}<span>수익률(가격) <b>${aePriceDay(b)}</b> 종가</span><span>정리 <b>${AE_WD((b.updated || '').slice(0, 10))} ${(b.updated || '').slice(11, 16)}</b></span></div>
-      <p class="ae-sub">운용사 ${b.n_houses}곳 · 브랜드 ${b.n_brands || b.houses.length}개</p>
+      <p class="ae-sub">한국 상장 미국 주식 액티브 ETF ${b.etfs.length}개 · 운용사 ${b.n_houses}곳 · 브랜드 ${b.n_brands || b.houses.length}개</p>
       ${aeNewBox(b)}
       <h2 class="sec">오늘 산 것 · 판 것</h2><p class="ae-asof">ETF마다 보유 ${aeHoldDay(b)}를 바로 앞 보유일과 비교</p>${aeFlow(b)}
       <h2 class="sec">모든 회사가 공통으로 많이 든 것 TOP10 <small>몇 개 ETF가 들고 있나</small></h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeBars(b.common.slice(0, 10), b.n_etfs, 'c')}

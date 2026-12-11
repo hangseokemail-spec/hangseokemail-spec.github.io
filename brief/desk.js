@@ -21,6 +21,10 @@ const SER = {
   silver:{src: 'c', col: 'silver', label: '은',           dp: 2, kind: 'pct', pre: '$'},
   copper:{src: 'c', col: 'copper', label: '구리',         dp: 2, kind: 'pct', pre: '$'},
   sox:   {src: 'x', col: 'sox',    label: '필라델피아 반도체', dp: 1, kind: 'pct'},   // Stock 수집 IDX_SOX(없으면 SOXX ETF로 대신 — 12/8 석스님)
+  // 12/11 석스님 검수 '한국 독자 관점' — Stock 가격 파일(stock/data/px)에서 코드로(한국 날짜 종가)
+  usdkrw:{src: 'p', col: 'FX_USDKRW', label: '원/달러',    dp: 1, kind: 'pct', unit: '원'},
+  sec:   {src: 'p', col: '005930', label: '삼성전자',      dp: 0, kind: 'pct', unit: '원'},
+  skh:   {src: 'p', col: '000660', label: 'SK하이닉스',    dp: 0, kind: 'pct', unit: '원'},
 };
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
 const LOCKTOK = {vix: 'vix|last', us10y: 'us10y|last', spx: 'spx|last', ndx: 'ndx|last', dxy: 'dxy|last'};
@@ -31,8 +35,15 @@ function lastOf(k, a) { const n = lockOf(k); if (n) return n.v; return a.length 
 // 칸·띠·Desk 카드도 큰 차트 창(B.chart)처럼 마지막 점을 잠긴 값으로 바꾼 계열로 그린다(그림 끝 = 적힌 숫자, 하루 변화도 같은 끝).
 // 12/10 두 번째 시각(GPT·제미나이 같은 지적): 잠긴 값의 기준일(n.asof)과 계열 끝 날짜를 맞춘 뒤에만 바꾼다 — 지난 판을 열면 계열을 판 기준일까지 자르고,
 // 계열 끝이 같은 날이면 끝 점을 바꾸고, 계열이 하루 늦으면 잠긴 점을 붙인다(다른 거래일 종가를 덮어쓰지 않음).
-function serL(k) { let a = ser(k).slice(); const n = lockOf(k); if (!n) return a; const d = String(n.asof || '').slice(0, 10);
-  if (!d) return a; a = a.filter(p => String(p[0]).slice(0, 10) <= d); if (!a.length) return a; const e = a[a.length - 1];
+// 12/11 석스님 검수(10년물 하루 변화 본문 −1bp · 숫자 칸 −8bp): 풍향계 us10y 계열이 하루씩 밀려 쌓여(12/7~12/9 5.01 그대로) 하루 변화가 틀렸다 →
+// 잠긴 값에 공동 풀 계열(mv.line, mv.from부터 거래일마다)이 있고 날짜 수가 꼭 맞으면 그 구간은 풀 값으로 덮는다(본문 숫자와 같은 원천).
+function poolTail(a, n, d) { const mv = n.mv; if (!mv || !Array.isArray(mv.line) || !mv.from || !a.length || String(a[a.length - 1][0]).slice(0, 10) !== d) return a;
+  const i0 = a.findIndex(p => String(p[0]).slice(0, 10) >= mv.from); if (i0 < 0 || a.length - i0 !== mv.line.length) return a;
+  return a.map((p, i) => i >= i0 && mv.line[i - i0] != null && Number.isFinite(+mv.line[i - i0]) ? [p[0], +mv.line[i - i0]] : p); }
+// 잠긴 값이 하루 변화(d1) 토큰뿐인 계열(금·원유 등)도 같은 풀 계열(mv.line)이 있으면 그것으로 덮는다 — 끝 값은 바꾸지 않음(수준 값이 아니라서)
+function poolOf(k) { for (const n of Object.values(B.N)) if (n && n.mv && Array.isArray(n.mv.line) && String(n.tok || '').split('|')[0] === k) return n; return null; }
+function serL(k) { let a = ser(k).slice(); const n = lockOf(k), q = n && n.mv ? n : poolOf(k); if (!n && !q) return a; const d = String((n || q).asof || '').slice(0, 10);
+  if (!d) return a; a = a.filter(p => String(p[0]).slice(0, 10) <= d); if (!a.length) return a; if (q) a = poolTail(a, q, d); if (!n) return a; const e = a[a.length - 1];
   if (String(e[0]).slice(0, 10) === d) { if (Math.abs(n.v - e[1]) > 1e-9) a[a.length - 1] = [e[0], n.v]; } else a.push([d, n.v]); return a; }
 const TAPE = ['spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];
 const NAME = {AVGO: '브로드컴', COST: '코스트코', ORCL: '오라클', MU: '마이크론', ADBE: '어도비', NKE: '나이키', ACN: '액센츄어', LEN: '레나', JBL: '자빌', CCL: '카니발', KMX: '카맥스', CASY: '케이시스', UNFI: '유나이티드 내추럴 푸즈', FDX: '페덱스', GIS: '제너럴 밀스', PAYX: '페이첵스', NVDA: '엔비디아', MSFT: '마이크로소프트', AAPL: '애플', GOOGL: '알파벳', AMZN: '아마존', META: '메타', TSLA: '테슬라', AMD: 'AMD', DELL: '델', PANW: '팔로알토', CRWD: '크라우드스트라이크', LLY: '일라이 릴리', AMGN: '암젠', TMO: '써모피셔', DIS: '디즈니', GILD: '길리어드', V: '비자'};
@@ -52,7 +63,9 @@ B.load = () => P = P || Promise.all([
   get('../core/data/earnings_cal.json').catch(() => null), get('/seoks/data/wind.json').catch(() => null),
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
   get('../chart/data/turn_stats.json').catch(() => null), get('../chart/data/index.json').catch(() => null),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix}));
+  ...['FX_USDKRW', '005930', '000660'].map(k => get(`../stock/data/px/${k}.json`).catch(() => null)),
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, fx, ss, hx]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix,
+  p: {FX_USDKRW: pxSeries(fx), '005930': pxSeries(ss), '000660': pxSeries(hx)}}));
 // Stock 가격 파일(k·d0·dd 날짜 간격·c 종가) → [[날짜, 값]…], 최근 3년만
 function pxSeries(f, keep = 800) {
   if (!f || !f.c || !f.dd) return null;
@@ -70,6 +83,7 @@ function ser0(k) {
   if (def.src === 's' && d.s) { const col = d.s.cols[def.col] || []; return d.s.dates.map((x, i) => [x, col[i]]).filter(p => p[1] != null && !isNaN(p[1])); }
   if (def.src === 'c' && d.c && d.c.hist) return (d.c.hist[def.col] || []).filter(p => p[1] != null);
   if (def.src === 'x' && d.sx) return d.sx;
+  if (def.src === 'p' && d.p && d.p[def.col]) return d.p[def.col];
   return [];
 }
 B.ser = ser;
@@ -148,10 +162,17 @@ B.earnRecent = () => {
   const ec = (B.d || {}).ec; if (!ec) return [];
   const ix = Object.fromEntries(ec.cols.map((c, i) => [c, i]));
   return ec.rows.filter(r => r[ix.epsActual] != null && (r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9)).map(r => ({
-    sym: r[ix.symbol], date: r[ix.date], eps: r[ix.epsActual], epsE: r[ix.epsEstimate], rev: r[ix.revenueActual], revE: r[ix.revenueEstimate]}));
+    sym: r[ix.symbol], date: r[ix.date], hour: r[ix.hour], eps: r[ix.epsActual], epsE: r[ix.epsEstimate], rev: r[ix.revenueActual], revE: r[ix.revenueEstimate]}));
 };
 const surp = (a, e) => a == null || !e ? null : (a / e - 1) * 100 * (e < 0 ? -1 : 1);
-B.earnTable = (rows) => rows.length ? `<table class="bf-tbl num"><tr><th>종목</th><th>발표</th><th>EPS 서프라이즈</th><th>매출 서프라이즈</th></tr>${rows.map(r => { const a = surp(r.eps, r.epsE), b = surp(r.rev, r.revE); return `<tr><td><b>${esc(NAME[r.sym] || r.sym)}</b></td><td>${esc(sdate(r.date))}</td><td class="${cls(a)}">${a == null ? '–' : pct(a, 1)}</td><td class="${cls(b)}">${b == null ? '–' : pct(b, 1)}</td></tr>`; }).join('')}</table>` : '';
+// 12/11 석스님 검수: 예상치는 Finnhub 무료 집계라 LSEG·FactSet 컨센서스와 달라 부호까지 뒤집힌다(AVGO 매출 Finnhub 대비 −0.4%, LSEG 대비 +1.6%).
+// 두 번째 집계로 맞춰 보기 전까지 ±3% 안쪽은 '예상 수준'으로만 적고, 날짜는 미국 발표일 + 장 전·장 뒤로 적는다.
+const SURP_MIN = 3, HOUR_KO = {amc: '장 뒤', bmo: '장 전', dmh: '장중'};
+const surpTxt = v => v == null ? '–' : Math.abs(v) < SURP_MIN ? '예상 수준' : pct(v, 1);
+const surpCls = v => v == null || Math.abs(v) < SURP_MIN ? '' : cls(v);
+const usWhen = (d, h) => `미국 ${sdate(d)}${HOUR_KO[h] ? ' ' + HOUR_KO[h] : ''}`;
+const SURP_NOTE = '예상치는 Finnhub 무료 집계(조정 EPS 기준). LSEG 등 다른 집계와 1~2%씩 달라 ±3% 안쪽은 \'예상 수준\'으로 적었다. 날짜는 미국 발표일.';
+B.earnTable = (rows) => rows.length ? `<table class="bf-tbl num"><tr><th>종목</th><th>발표</th><th>EPS 예상 대비</th><th>매출 예상 대비</th></tr>${rows.map(r => { const a = surp(r.eps, r.epsE), b = surp(r.rev, r.revE); return `<tr><td><b>${esc(NAME[r.sym] || r.sym)}</b></td><td>${esc(usWhen(r.date, r.hour))}</td><td class="${surpCls(a)}">${surpTxt(a)}</td><td class="${surpCls(b)}">${surpTxt(b)}</td></tr>`; }).join('')}</table><p class="note">${SURP_NOTE}</p>` : '';
 
 /* ---------- 바늘 둘(권고 노출 %는 싣지 않음) + 주도주 ---------- */
 const ZONE_COL = ['#f3a9a3', '#f6bd83', '#d5dde1', '#a7dcc6', '#72c99d'];
@@ -405,7 +426,7 @@ function oddsTop5(qs) {
   L.forEach(q => { if (pick.length < 5 && !pick.includes(q)) pick.push(q); });
   return pick;
 }
-const GROUPS = [['금리·달러', ['us10y', 'dxy']], ['지수', ['spx', 'ndx', 'ixic', 'dji', 'kospi']], ['원자재', ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper']]];
+const GROUPS = [['금리·달러', ['us10y', 'dxy']], ['지수', ['spx', 'ndx', 'ixic', 'dji']], ['한국', ['kospi', 'usdkrw', 'sec', 'skh']], ['원자재', ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper']]];
 B.desk = (e, sub) => {
   const d = B.d || {}, N = (e && e.nums) || {}; B.N = N; const R = ((e && e.desk) || {}).reads || ((e && e.front) || {}).desk_reads || {};
   const card = k => { const a = serL(k), def = SER[k]; if (!a.length) return '';
@@ -424,9 +445,9 @@ B.desk = (e, sub) => {
   const wk = ymd(new Date(kst(new Date()).getTime() - 7 * 864e5));
   const got = big.filter(r => r[ix.epsActual] != null && arrive(r) >= wk && arrive(r) <= today).sort((a, b) => arrive(b).localeCompare(arrive(a)) || (b[ix.revenueEstimate] || 0) - (a[ix.revenueEstimate] || 0));
   const gotRow = r => { const a = surp(r[ix.epsActual], r[ix.epsEstimate]), b = surp(r[ix.revenueActual], r[ix.revenueEstimate]), dd = arrive(r);
-    return `<li data-tk="${esc(r[ix.symbol])}"><b class="tk">${esc(r[ix.symbol])}</b><span class="nm">${esc(NAME[r[ix.symbol]] || '')}</span><span class="dd">${dd === today ? '오늘' : esc(wdS(dd))}</span>
-      <span class="num">EPS <i class="${cls(a)}">${a == null ? '–' : pct(a, 1)}</i></span><span class="num">매출 <i class="${cls(b)}">${b == null ? '–' : pct(b, 1)}</i></span></li>`; };
-  const earn = `<h2 class="sec">들어온 실적 <small>최근 7일 · 예상 대비</small></h2>${got.length ? `<ul class="bf-got">${got.map(gotRow).join('')}</ul>` : '<p class="note">최근 7일 들어온 큰 회사 실적이 없다.</p>'}
+    return `<li data-tk="${esc(r[ix.symbol])}"><b class="tk">${esc(r[ix.symbol])}</b><span class="nm">${esc(NAME[r[ix.symbol]] || '')}</span><span class="dd">${esc(usWhen(r[ix.date], r[ix.hour]))}</span>
+      <span class="num">EPS <i class="${surpCls(a)}">${surpTxt(a)}</i></span><span class="num">매출 <i class="${surpCls(b)}">${surpTxt(b)}</i></span></li>`; };
+  const earn = `<h2 class="sec">들어온 실적 <small>최근 7일 · 예상 대비</small></h2>${got.length ? `<ul class="bf-got">${got.map(gotRow).join('')}</ul><p class="note">${SURP_NOTE}</p>` : '<p class="note">최근 7일 들어온 큰 회사 실적이 없다.</p>'}
     <h2 class="sec">어닝콜 핵심</h2><div class="bf-calls"><p class="note">불러오는 중…</p></div>
     <h2 class="sec">다가오는 발표</h2>${earnCal(big, ix)}`;
   const cur = DESK_TABS.some(t => t[0] === sub) ? sub : DESK_OLD[sub] || 'market';
