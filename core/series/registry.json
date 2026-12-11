@@ -1869,6 +1869,18 @@
    "note": "revenue — 3개월 값(누적은 빼서)"
   },
   {
+   "id": "sec:AMAT.rpo",
+   "stage": "관찰",
+   "src": "sec",
+   "unit": "USD",
+   "freq": "분기",
+   "axis": [
+    "semi"
+   ],
+   "history": "companyfacts 전체",
+   "note": "rpo — 분기 말 잔액"
+  },
+  {
    "id": "sec:AMAT.shares_dil",
    "stage": "관찰",
    "src": "sec",
