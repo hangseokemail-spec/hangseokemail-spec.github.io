@@ -234,6 +234,7 @@ async function showDesk(date, sub) {
   const BB = await boards();
   if (!BB) { el.innerHTML = failBox('숫자판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   if (BB) BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';   // 지난 판이면 그림도 그 판 기준일까지(desk.js ser)
+  if (BB.loadKR) await BB.loadKR();
   el.innerHTML = `${BB.desk(e, sub)}`;
   const cur = (el.querySelector('[data-dt][aria-pressed=true]') || {}).dataset;
   const isEtf = sub === 'etf';

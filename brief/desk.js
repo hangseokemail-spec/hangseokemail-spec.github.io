@@ -37,12 +37,14 @@ function lastOf(k, a) { const n = lockOf(k); if (n) return n.v; return a.length 
 // 계열 끝이 같은 날이면 끝 점을 바꾸고, 계열이 하루 늦으면 잠긴 점을 붙인다(다른 거래일 종가를 덮어쓰지 않음).
 // 12/11 석스님 검수(10년물 하루 변화 본문 −1bp · 숫자 칸 −8bp): 풍향계 us10y 계열이 하루씩 밀려 쌓여(12/7~12/9 5.01 그대로) 하루 변화가 틀렸다 →
 // 잠긴 값에 공동 풀 계열(mv.line, mv.from부터 거래일마다)이 있고 날짜 수가 꼭 맞으면 그 구간은 풀 값으로 덮는다(본문 숫자와 같은 원천).
+// 두 번째 시각(GPT 12/11): 풀 계열엔 점마다 날짜가 없어 위치로 맞춘다 — 첫 점이 mv.from과 같은 날, 끝이 판 기준일, 점 수가 같을 때만. 숫자 형(유한)만 씀(빈 문자열→0 막기).
+const fin = v => typeof v === 'number' && Number.isFinite(v);
 function poolTail(a, n, d) { const mv = n.mv; if (!mv || !Array.isArray(mv.line) || !mv.from || !a.length || String(a[a.length - 1][0]).slice(0, 10) !== d) return a;
-  const i0 = a.findIndex(p => String(p[0]).slice(0, 10) >= mv.from); if (i0 < 0 || a.length - i0 !== mv.line.length) return a;
-  return a.map((p, i) => i >= i0 && mv.line[i - i0] != null && Number.isFinite(+mv.line[i - i0]) ? [p[0], +mv.line[i - i0]] : p); }
+  const i0 = a.findIndex(p => String(p[0]).slice(0, 10) >= mv.from); if (i0 < 0 || String(a[i0][0]).slice(0, 10) !== mv.from || a.length - i0 !== mv.line.length) return a;
+  return a.map((p, i) => i >= i0 && fin(mv.line[i - i0]) ? [p[0], mv.line[i - i0]] : p); }
 // 잠긴 값이 하루 변화(d1) 토큰뿐인 계열(금·원유 등)도 같은 풀 계열(mv.line)이 있으면 그것으로 덮는다 — 끝 값은 바꾸지 않음(수준 값이 아니라서)
 function poolOf(k) { for (const n of Object.values(B.N)) if (n && n.mv && Array.isArray(n.mv.line) && String(n.tok || '').split('|')[0] === k) return n; return null; }
-function serL(k) { let a = ser(k).slice(); const n = lockOf(k), q = n && n.mv ? n : poolOf(k); if (!n && !q) return a; const d = String((n || q).asof || '').slice(0, 10);
+function serL(k) { let a = ser(k).slice(); const n = lockOf(k); let q = n && n.mv ? n : poolOf(k); if (n && q && q !== n && String(q.asof || '') !== String(n.asof || '')) q = null; if (!n && !q) return a; const d = String((n || q).asof || '').slice(0, 10);
   if (!d) return a; a = a.filter(p => String(p[0]).slice(0, 10) <= d); if (!a.length) return a; if (q) a = poolTail(a, q, d); if (!n) return a; const e = a[a.length - 1];
   if (String(e[0]).slice(0, 10) === d) { if (Math.abs(n.v - e[1]) > 1e-9) a[a.length - 1] = [e[0], n.v]; } else a.push([d, n.v]); return a; }
 const TAPE = ['spx', 'ndx', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi'];
@@ -63,9 +65,10 @@ B.load = () => P = P || Promise.all([
   get('../core/data/earnings_cal.json').catch(() => null), get('/seoks/data/wind.json').catch(() => null),
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
   get('../chart/data/turn_stats.json').catch(() => null), get('../chart/data/index.json').catch(() => null),
-  ...['FX_USDKRW', '005930', '000660'].map(k => get(`../stock/data/px/${k}.json`).catch(() => null)),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, fx, ss, hx]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix,
-  p: {FX_USDKRW: pxSeries(fx), '005930': pxSeries(ss), '000660': pxSeries(hx)}}));
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, p: {}}));
+// 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
+B.loadKR = () => Promise.all(['FX_USDKRW', '005930', '000660'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;
+  const f = await get(`../stock/data/px/${k}.json`).catch(() => null), a = pxSeries(f); if (a && a.length) P0[k] = a; }));
 // Stock 가격 파일(k·d0·dd 날짜 간격·c 종가) → [[날짜, 값]…], 최근 3년만
 function pxSeries(f, keep = 800) {
   if (!f || !f.c || !f.dd) return null;

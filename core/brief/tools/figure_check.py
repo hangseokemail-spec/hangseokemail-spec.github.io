@@ -18,6 +18,7 @@
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import re
 import sys
@@ -195,7 +196,10 @@ def pool_tail(a, n, d):
     i0 = next((i for i, p in enumerate(a) if str(p[0])[:10] >= f), -1)
     if i0 < 0 or len(a) - i0 != len(L):
         return a
-    return [(p[0], float(L[i - i0])) if i >= i0 and isinstance(L[i - i0], (int, float)) else p for i, p in enumerate(a)]
+    if str(a[i0][0])[:10] != f:   # 첫 점이 mv.from과 같은 날일 때만(desk.js poolTail과 같게 — 두 번째 시각 12/11)
+        return a
+    ok = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)  # noqa: E731
+    return [(p[0], float(L[i - i0])) if i >= i0 and ok(L[i - i0]) else p for i, p in enumerate(a)]
 
 
 def lock_series(a, N, k):
@@ -203,6 +207,8 @@ def lock_series(a, N, k):
     끝 날짜가 같으면 끝 점을 바꾸고, 계열이 늦으면 잠긴 점을 붙인다. 잠긴 수준 값이 없고 하루 변화 토큰만 있으면 덮기만."""
     n = locked_n(N, k)
     q = n if n and n.get('mv') else pool_of(N, k)
+    if n and q and q is not n and str(q.get('asof') or '') != str(n.get('asof') or ''):
+        q = None
     if not n and not q:
         return a, None
     d = str((n or q).get('asof') or '')[:10]
@@ -332,7 +338,9 @@ def f_pop(ed, asof, N):
         al = tok.split('|')[0]
         if al in SER and L:
             a = [p for p in ser(al) if p[0] <= (n.get('asof') or asof or '9')]
-            a = lock_series(a, N, al)[0] or a   # 숫자 칸은 desk.js serL 그대로(풀 계열 덮기·잠긴 끝 값)
+            ln_ = locked_n(N, al)
+            if not ln_ or str(ln_.get('asof') or '') == str(n.get('asof') or asof or ''):   # 기준일이 다른 잠긴 값은 붙이지 않음(다른 거래일끼리 비교 막기)
+                a = lock_series(a, N, al)[0] or a   # 숫자 칸은 desk.js serL 그대로(풀 계열 덮기·잠긴 끝 값)
             if a and vfar(L[-1], a[-1][1]) and abs(L[-1] - a[-1][1]) > 0.051:
                 bad.append(f'팝업 선 끝 {L[-1]} ≠ 숫자 칸 계열 끝 {a[-1][1]}(같은 날 다른 원천)')
         out.append(row(f'Front 숫자 팝업 {key} {n.get("label") or al}', 'Front', tok, f'{n.get("d")}', f'선 끝 {L[-1] if L else "–"} · {mv.get("from")}~', bad))
