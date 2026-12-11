@@ -1,0 +1,71 @@
+{
+ "id": "20261212-so-scout-server",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261212-so-scout-server",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-12T08:54:00+09:00",
+ "finished": "2026-12-12T08:54:40+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "SEC 지표는 수집에 실패한 날에도 공시가 0건이었다고 계산해 부호 전환 알림을 낼 수 있습니다. SEC의 거래일 계산과 EPSS의 누락 주 처리도 백테스트와 운영에서 맞춰야 합니다. 서버 지침 파일은 실행 환경 오류로 열지 못해 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/thesis/scout_fast.py · sec105_metrics(), alerts()",
+    "issue": "SEC 수집이 실패해도 계산 기준일은 매일 어제로 전진합니다. 마지막 성공이 11일 이내면 미수집 날짜를 0건으로 채운 값으로 알림까지 내보낼 수 있습니다.",
+    "suggest": "검색이 완결된 마지막 접수일을 별도로 저장하고 그 날짜까지만 계산하세요. 다음 수집이 성공할 때까지 카드의 기준일과 알림 상태를 유지하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/scout_fast.py · fetch_sec105() 검색 페이지 반복 및 날짜별 저장",
+    "issue": "검색이 2,000개 한도에 닿거나 중간에 빈 페이지를 받아도, 두 검색의 합집합이 30건 이상이면 부분 결과를 성공으로 기록합니다. 다시 검색했을 때 특정 날짜의 결과가 모두 사라져도 양수 건수만 저장하므로 이전 건수가 남습니다.",
+    "suggest": "검색을 날짜 구간으로 나눠 각 구간의 마지막 페이지까지 받았는지 확인하세요. 완결된 구간만 반영하고, 이전에 건수가 있었으나 새 결과에서 빠진 날짜에는 0건을 명시적으로 기록하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/thesis/scout_fast.py · _weekdays_back(), sec105_metrics()",
+    "issue": "운영은 월~금 접수일을 그대로 합산하지만 백테스트는 접수 다음 날 이후 첫 거래일로 건수를 옮겨 합산합니다. 예를 들어 금요일 접수 건은 운영의 주말 카드에 들어갈 수 있지만 백테스트에서는 다음 거래일부터 반영됩니다. 미국 휴장일 때문에 20일·65일 창의 경계도 달라집니다.",
+    "suggest": "두 경로에서 같은 미국 거래일 목록과 접수일 매핑 함수를 사용해 20·65거래일 창을 계산하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/scout_fast.py · fetch_epss()",
+    "issue": "고위험 수를 저장한 직후 모델 버전 저장이 실패하면 다음 실행은 고위험 수가 있다는 이유로 해당 주를 건너뜁니다. 최신 주의 모델 버전이 없으면 지표가 비고, 더 오래된 주의 모델 버전이 없으면 계산 창에서 그 주가 빠집니다.",
+    "suggest": "두 계열에 같은 날짜가 모두 있을 때만 해당 주를 건너뛰세요. 한쪽만 저장된 날짜는 최근 2주 범위 밖으로 넘어가도 재수집할 수 있게 하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/scout_fast.py · fetch_epss(), epss_metrics() / core/factors/scout/fasttrack_20261211_server.py · EPSS 변환",
+    "issue": "EPSS는 첫 백필에서 빠진 주가 있어도 백필 완료를 기록하고 이후에는 최근 2주만 조회합니다. 운영과 백테스트 모두 날짜 간격 대신 관측 개수를 세므로, 한 주가 빠지면 더 오래된 값이 들어간 평균을 직전 13주 평균으로 표시합니다.",
+    "suggest": "주 시작일 기준으로 연속된 14주를 구성하고, 현재 주와 직전 13주가 모두 같은 모델 버전으로 채워졌을 때만 값을 계산하세요. 첫 백필에서 빠진 주는 다음 실행에서 다시 조회하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/scout_fast.py · fetch_epss(), parse_epss()",
+    "issue": "gzip 전체를 풀고, 전체 문자열을 디코딩한 뒤, 다시 줄 목록으로 만들기 때문에 메모리 사용량이 압축 파일 크기보다 훨씬 커집니다. 첫 백필은 최악의 경우 20주에 평일 5일씩 최대 100번을 직렬 요청하므로 느린 응답이 이어지면 feed-industry 실행을 오래 점유할 수 있습니다.",
+    "suggest": "gzip 스트림을 줄 단위로 읽어 집계하세요. 백필은 실행당 시간 또는 요청 수에 상한을 두고, 다음 실행에서 최근 주를 먼저 처리한 뒤 남은 주를 이어받게 하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/factors/scout/fasttrack_20261211_server.py · next_td(), SEC105·EPSS 입력 매핑",
+    "issue": "가격 자료의 마지막 거래일 이후에 알 수 있는 관측을 `next_td()`가 마지막 거래일에 붙입니다. EPSS의 후속 날짜 필터는 이 변환 이후에는 원래 범위 밖이었던 관측을 가려내지 못합니다. 현재 결과는 양의 선행 수익률 시차 때문에 마지막 행이 빠지지만, 날짜 매핑 자체는 잘못됩니다.",
+    "suggest": "실제 사용 가능일이 마지막 거래일 이내인 관측만 남긴 다음 거래일로 변환하고, `next_td()`에서 범위 밖 날짜를 마지막 거래일로 당기는 처리를 제거하세요.",
+    "severity": "low",
+    "confidence": 99
+   }
+  ]
+ }
+}
