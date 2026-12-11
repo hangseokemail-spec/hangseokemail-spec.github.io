@@ -473,7 +473,11 @@ def P_crowd(ctx, c, day):
         if min(win) < CROWD_START:
             continue   # 수집 시작 전 날이 낀 창은 뺌(있는 날만으로)
         sums.append(sum(cnt.get(x, 0) for x in win))
-    m30 = max(statistics.median(sums), 1.0) if sums else 1.0
+    if not sums:
+        # 12/12 API 실행기(동결 전 검수 서버 몫 3): 기준 창이 하나도 없으면(수집 시작 12/8 뒤 첫 3일 창은 12/13부터) 결측.
+        # 바닥 1로 두면 12/11·12/12는 72시간 3건만 넘어도 모두 0 — 실측 12/11 판 24장 중 21장 0(검수 8 '잴 자료 없음 → 결측'과 같은 원칙)
+        return None
+    m30 = max(statistics.median(sums), 1.0)
     return _clip01(1 - min(1.0, max(0.0, c72 / m30 - 1) / 2))
 
 
@@ -957,10 +961,13 @@ def z_eve(ctx, c, t_sel):
 def _er_after(ctx, c, start):
     """선정 뒤 초과수익 — 선정 직전 세션(eve_session) '다음' 세션부터(검수 3). 직전 세션은 선정 전 정보라 뒤에도 앞(sd 기준)에도 안 넣음."""
     er = _excess(ctx, c)
-    if not er:
+    if not er or not start:
         return None, None
     eve = eve_session(start)
-    before = [v for d, v in er if d < eve][-60:]
+    # 12/12 API 실행기(두 번째 시각 GPT 5·제미나이 2 받음): 월요일·휴장 다음 날은 eve가 비거래일 — 실제 직전 세션(eve 이하 마지막 관측)을 sd 기준에서 뺀다(z_eve와 같은 기준)
+    last = [d for d, _ in er if d <= eve]
+    cut = last[-1] if last else eve
+    before = [v for d, v in er if d < cut][-60:]
     after = [(d, v) for d, v in er if d > eve]
     if len(before) < 20:
         return None, None
@@ -1361,7 +1368,10 @@ def recall_for(trig, history, asof, cache=None):
             # 12/11 검수 14: lag 당일 하루만 보면 그날 판이 없거나(주말·휴장) 늦으면 영영 놓침 → [lag, lag+3] 창,
             # 앞선 날 이미 꺼낸 카드(trig 'done' {card: 꺼낸 날})는 다시 꺼내지 않는다(같은 날 두 번째 실행은 그대로).
             done = trig.get('done') or {}
-            fresh = not (done.get(card_key(c)) and done[card_key(c)] < asof)
+            # 12/12 API 실행기(두 번째 시각 제미나이 1 받음): 그 lag 창 안에서 꺼낸 것만 막는다 — 7·30·90일 점검 때 먼저 꺼낸 기록이 제 lag 창을 막지 않게
+            dk = done.get(card_key(c))
+            lag_start = (_ld(eff_known(c)) + dt.timedelta(days=lag)).isoformat() if isinstance(lag, int) else None
+            fresh = not (dk and lag_start and lag_start <= dk < asof)
             if (isinstance(lag, int) and lag <= LEAD_MAX_D and lag <= age <= lag + DUE_WIN and fresh) or age in DUE_MARKS:
                 sel.append(c)
     elif kind == 'fix':                       # 원천 정정 — 그 자료를 쓴 판정·예측
@@ -1552,7 +1562,7 @@ def recall_day(date, root=None, ctx=None, save=True):
             if r.get('kind') == 'due':
                 for x in r.get('cards') or []:
                     if x.get('card'):
-                        due_done.setdefault(x['card'], date)
+                        due_done[x['card']] = date   # 마지막으로 꺼낸 날(제미나이 1 — 옛 점검일이 lag 창 기록을 가리지 않게)
         save_json(st_path, {'date': date, 'ind': cur, 'ind_prev': prev_st, 'due_done': due_done})
     return recs
 
@@ -1619,6 +1629,7 @@ def selftest_recall():
     assert ids(recall_for({'kind': 'due', 'cues': []}, H2, asof)) == ['c21']
     assert ids(recall_for({'kind': 'due', 'cues': [], 'done': {'c21': D(1)}}, H2, asof)) == []       # 어제 꺼냈으면 다시 안 꺼냄
     assert ids(recall_for({'kind': 'due', 'cues': [], 'done': {'c21': asof}}, H2, asof)) == ['c21']  # 같은 날 두 번째 실행은 그대로
+    assert ids(recall_for({'kind': 'due', 'cues': [], 'done': {'c21': D(32)}}, H2, asof)) == ['c21']  # 30일 점검 때 꺼낸 기록은 lag 창을 막지 않음(12/12 제미나이 1)
     assert ids(recall_for({'kind': 'due', 'cues': []}, [card(22, 64, ['AMD'], lead={'from': 'a', 'lag_d': 60}, root='news:y')], asof)) == []   # 창 밖
     r = recall_for({'kind': 'fix', 'cues': [], 'roots': ['src:kita']}, H, asof)
     assert ids(r)[:1] == ['c11'], ids(r)                                              # 그 원천을 쓴 카드
@@ -1692,6 +1703,9 @@ def selftest():
         return Ctx(dd, news=lambda syms, x, y: base + [{'known_at': dd + 'T09:00:00+09:00'}] * k72)
     qq = dict(q, known_at=dd + 'T23:00:00+09:00')
     assert P_crowd(_nw(1, 0), qq, dd) == 1.0 and P_crowd(_nw(3, 1), qq, dd) == 1.0 and P_crowd(_nw(6, 1), qq, dd) == 0.5 and P_crowd(_nw(9, 1), qq, dd) == 0.0
+    # 12/12 API 실행기: 기준 창이 없는 날(12/12 — 첫 창은 12/13부터)은 결측(바닥 1로 0이 되지 않게)
+    e12 = '2026-12-12'
+    assert P_crowd(Ctx(e12, news=lambda syms, x, y: [{'known_at': e12 + 'T09:00:00+09:00'}] * 9), dict(q, known_at=e12 + 'T23:00:00+09:00'), e12) is None
     # 검수 3: 겨울 06:00 KST = 16:00 EST 정각 — 그 세션은 선정 직전(이미 끝남), 여름도 전날 세션
     assert eve_session('2026-12-11') == '2026-12-10' and eve_session('2026-07-10') == '2026-07-09' and eve_session('2026-12-15') == '2026-12-14'
     # 검수 9a: w 없는 카드 — Q는 뿌리 항만(뿌리 4개↑ 1), B는 뿌리 1~2개 조건만 보고 Q≥0.5는 안 봄

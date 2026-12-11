@@ -615,7 +615,7 @@ def quiet_kept(items, ed, slate_doc=None):
     """동결 중(12/11 검수 6, RUN-front 2절): slate 1~3위의 조용한 선행 글이 판에서 빠지면 실패 문구. 합침(다른 꼭지의 근거 카드)은 통과.
     slate는 허브 core/brief/draft/<판>/slate.json — 없으면 검사하지 않음."""
     if slate_doc is None:
-        if not ed:
+        if not ed or str(ed)[:10] < '2026-12-12':   # 12/12 API 실행기(두 번째 시각 제미나이 4 받음): 동결 시작(실전 첫날) 앞 판은 소급 검사하지 않음
             return []
         slate_doc = _load(os.path.join(HUB, 'core', 'brief', 'draft', str(ed)[:10], 'slate.json'), {}) or {}
     want = [s.get('card') for s in (slate_doc.get('items') or [])[:3] if isinstance(s, dict) and s.get('card') and (s.get('quiet') or s.get('quiet_loose'))]

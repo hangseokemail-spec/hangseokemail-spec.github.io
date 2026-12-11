@@ -515,14 +515,24 @@ def c2_pinned(P, date, ed, state):
 def c3a_feeds(P):
     st = _load(P.feeds) or {}
     bad, seen = [], 0
+    missing = []
     for k in CORE_FEEDS:
         v = st.get(k)
         if not isinstance(v, dict):
+            missing.append(k)
             continue
         seen += 1
-        h = _weekday_hours(_dtm(v.get('last_ok') or v.get('at')), P.now)   # 12/11 검수 10 — 마지막 '성공' 기준(at은 실패한 회차도 찍힘)
+        # 12/11 검수 10 — 마지막 '성공' 기준(at은 실패한 회차도 찍힘). 12/12 API 실행기(두 번째 시각 GPT 3 받음): last_ok가 없으면
+        # 그 회차가 성공(ok)일 때만 at을 쓰고, 성공 기록이 아예 없으면 걸림 — 실패마다 at이 새로 찍혀 장애가 숨지 않게
+        ts = v.get('last_ok') or (v.get('at') if v.get('ok') is not False else None)
+        if not ts:
+            bad.append(f'{k} 성공 기록 없음')
+            continue
+        h = _weekday_hours(_dtm(ts), P.now)
         if h > FEED_HOURS:
             bad.append(f'{k} 평일 {int(h)}시간 갱신 없음')
+    if seen:   # 다른 핵심 피드는 있는데 줄이 통째로 없으면 걸림(GPT 3)
+        bad += [f'{k} 상태 줄 없음' for k in missing]
     if not seen:
         return None, '피드 상태 파일에 핵심 피드 없음'
     return bool(bad), '; '.join(bad) if bad else '핵심 피드 정상'
@@ -664,8 +674,11 @@ def guard(P, date, write=True):
 def imp_cover(P, date):
     """그날 판 후보 중 I가 계산된 비율(검수 11) — (비율, scored, cands) 또는 None(그림자 없음·후보 수 모름)."""
     doc = _load(P.day(date, 'imp.json'), {}) if P.ledger else {}
-    sh = (doc or {}).get('shadow') or (_load(os.path.join(P.hub, 'core', 'brief', 'draft', date, 'slate.json'), {}) or {}).get('shadow')
-    if not isinstance(sh, dict) or not sh.get('cands') or sh.get('scored') is None:
+    ok = lambda x: isinstance(x, dict) and x.get('cands') and x.get('scored') is not None   # noqa: E731
+    sh = (doc or {}).get('shadow')
+    if not ok(sh):   # 12/12 API 실행기(GPT 8 받음): 장부 그림자에 후보 수가 없으면(옛 꼴) 허브 slate 그림자를 본다
+        sh = (_load(os.path.join(P.hub, 'core', 'brief', 'draft', date, 'slate.json'), {}) or {}).get('shadow')
+    if not ok(sh):
         return None
     return round(sh['scored'] / sh['cands'], 3), sh['scored'], sh['cands']
 
@@ -673,7 +686,7 @@ def imp_cover(P, date):
 def cover_letter(P, date):
     """I 계산 비율이 IMP_COVER_MIN 미만이면 hq 편지(즉시) 한 장 — 같은 날 두 번 쓰지 않는다. 쓴 파일 이름 또는 None."""
     cv = imp_cover(P, date)
-    if not cv or cv[0] >= IMP_COVER_MIN:
+    if not cv or cv[1] >= IMP_COVER_MIN * cv[2]:   # 반올림 전 건수로 견줌(GPT 8 — 999/2000이 0.5로 올라 통과하지 않게)
         return None
     os.makedirs(P.inbox, exist_ok=True)
     if any(f.endswith(f'-brain-I빠짐-{date}.md') for f in os.listdir(P.inbox)):
@@ -802,7 +815,7 @@ def selftest():
     try:
         eds, now, ed = _mk_hub(root)
         _save(os.path.join(eds, '2026-12-09.json'), ed('2026-12-09', text='조용한 선행'))   # 적용일 전
-        P = Paths(hub=root, ledger=None, runner_root=None, now=now - dt.timedelta(days=2))
+        P = Paths(hub=root, ledger=None, runner_root='', now=now - dt.timedelta(days=2))   # '' = 실행기 기록 없음(서버 환경 RUNNER_ROOT를 읽지 않게 — 12/12 API 실행기)
         g = guard(P, '2026-12-09')
         assert '5b' in g['trips'] and not os.path.exists(P.fallback) and not os.path.isdir(P.inbox), g
         assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown', {k: g['conds'][k] for k in ('1', '4b')}
