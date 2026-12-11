@@ -1364,3 +1364,12 @@ main{overflow-wrap:break-word}
 @media (max-width:440px){.po-dn{grid-template-columns:1fr}.po-dn svg{max-width:200px;margin:0 auto}.po-c{min-height:58px}}
 /* 12/11 석스님 '주저리주저리 말고 보고 바로 와닿게' — 맥박 칸 한 줄 결론 */
 .bf-so{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#fff7e0;border-left:4px solid #9a6400;font-size:16px;font-weight:800;line-height:1.55;color:var(--ink)}
+/* Port 바뀐 기록(12/11 20:29) */
+.po-chg{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 18px;margin-top:12px}
+.po-chg header{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.po-chg header b{font-size:17px;font-weight:900}
+.po-chg .lab{margin:12px 0 4px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.po-io2{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.po-io2 li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 10px;border-radius:10px;background:var(--panel);font-size:14.5px;line-height:1.7;text-align:left}
+.po-io2.out li{border-left:4px solid #c2561c}.po-io2.in li{border-left:4px solid #1f6f6a}
+@media (max-width:760px){.po-io2 li{grid-template-columns:1fr;gap:2px}}

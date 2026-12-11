@@ -308,7 +308,15 @@ export function pickTab(sc) {
       <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th class="r">추천 뒤</th><th></th></tr></thead><tbody>
       ${M.map((m) => { const b = m.backtest || {}, w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<tr><td data-l="방향"><b>${esc(m.direction || '')}</b></td><td data-l="담는 것">${esc(arr(m.holdings).map((h) => `${h.ticker} ${h.weight}`).join(' · '))}</td><td data-l="3년 CAGR" class="r num">${esc(b['3y']?.cagr ?? '–')}%</td><td data-l="3년 MDD" class="r num">${esc(b['3y']?.mdd ?? '–')}%</td><td data-l="2022 MDD" class="r num">${esc(b['2022_mdd'] ?? '–')}%</td><td data-l="베타" class="r num">${esc(b.beta ?? '–')}</td><td data-l="추천 뒤" class="r num">${portPerf(m.direction, sc)}</td><td>${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction || '')}">백테스트로 보기 ›</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table></div></details>` : ''}
+    ${chgList(j)}
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
+}
+/* 바뀐 기록(12/11 20:29 석스님 — 빼고 넣은 까닭을 자세히, JUDGE 13절 '포트 운용') */
+function chgList(j) {
+  const PC = arr(j.port_changes).slice().reverse();
+  if (!PC.length) return '';
+  const li = (x, s) => `<li><b>${s} ${esc(x.ticker)}</b>${x.weight != null ? ` ${esc(x.weight)}%` : ''} — ${esc(txt(x.why))}</li>`;
+  return `<section class="card"><h2>바뀐 기록</h2>${PC.map((c) => `<details class="more"${c === PC[0] ? ' open' : ''}><summary><b>${esc(c.port || '')}</b> <span class="cap">${esc(fmtFull(c.at).slice(0, 16))}</span></summary>${c.summary ? `<p class="sub">${esc(txt(c.summary))}</p>` : ''}${arr(c.out).length ? `<h3>뺀 것 — 왜</h3><ul>${arr(c.out).map((x) => li(x, '−')).join('')}</ul>` : ''}${arr(c.in).length ? `<h3>넣은 것 — 왜</h3><ul>${arr(c.in).map((x) => li(x, '+')).join('')}</ul>` : ''}${arr(c.considered).length ? `<p class="cap">고려했지만 안 넣음: ${arr(c.considered).map((x) => `${esc(x.ticker)}(${esc(txt(x.why_not || x.why))})`).join(' · ')}</p>` : ''}</details>`).join('')}</section>`;
 }
 export function bindBt(box, onBacktest) {
   $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));

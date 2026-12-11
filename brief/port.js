@@ -181,6 +181,27 @@
     };
   }
 
+  /* 바뀐 기록(12/11 20:29 석스님 "빼고 넣을 때는 그 설명은 최대한 자세하게") — 판단의 port_changes[]·port_checks[] (JUDGE 13절 '포트 운용') */
+  function btMini(b) { if (!b) return ''; const x = b['3y'] || {}, y = b['5y'] || {}; return `3년 ${p0(x.cagr)}·낙폭 ${p0(x.mdd)} / 5년 ${p0(y.cagr)}·낙폭 ${p0(y.mdd)}`; }
+  function changeCard(c) {
+    const tr = arr(c.trigger).map(x => esc(txt(x))).join(' · ');
+    const row = (x, sign) => `<li><b>${sign} ${tk(x.ticker)}</b>${x.weight != null ? ` <span class="num">${esc(x.weight)}%</span>` : ''}<span data-g>${esc(txt(x.why))}</span></li>`;
+    return `<article class="po-chg"><header><b>${esc(c.port || '')}</b> <span class="note">${esc(when(c.at))}</span>${tr ? ` <span class="bf-chip">${tr}</span>` : ''}</header>
+      ${c.summary ? `<p class="po-th" data-g>${esc(txt(c.summary))}</p>` : ''}
+      ${arr(c.out).length ? `<p class="lab">뺀 것 — 왜 빼나</p><ul class="po-io2 out">${arr(c.out).map(x => row(x, '−')).join('')}</ul>` : ''}
+      ${arr(c.in).length ? `<p class="lab">넣은 것 — 왜 넣나</p><ul class="po-io2 in">${arr(c.in).map(x => row(x, '+')).join('')}</ul>` : ''}
+      ${arr(c.considered).length ? `<details class="po-more"><summary>고려했지만 안 넣은 것 ${arr(c.considered).length}</summary><ul class="po-io2">${arr(c.considered).map(x => `<li><b>${tk(x.ticker)}</b><span data-g>${esc(txt(x.why_not || x.why))}</span></li>`).join('')}</ul></details>` : ''}
+      ${c.before || c.after ? `<p class="note">과거로 돌려 보면 — 바꾸기 전 ${btMini(c.before)} → 바꾼 뒤 ${btMini(c.after)}</p>` : ''}
+    </article>`;
+  }
+  function changesHtml(j) {
+    const PC = arr(j.port_changes).slice().reverse(), CK = arr(j.port_checks).slice(-8).reverse();
+    if (!PC.length && !CK.length) return '';
+    return `<h2 class="sec">바뀐 기록 <small>방아쇠가 울리면 다시 보고, 빼고 넣은 까닭을 남긴다</small></h2>
+      ${PC.length ? PC.map(changeCard).join('') : '<p class="note">아직 바꾼 적 없음 — 2026-12-10 종가에 처음 담은 그대로.</p>'}
+      ${CK.length ? `<details class="po-more"><summary>점검했지만 그대로 둔 것 ${CK.length}</summary><ul class="po-io2">${CK.map(c => `<li><b>${esc(c.port || '')}</b> <span class="note">${esc(when(c.at))}${arr(c.trigger).length ? ' · ' + arr(c.trigger).map(x => esc(txt(x))).join(' · ') : ''}</span><span data-g>${esc(txt(c.why_keep))}</span></li>`).join('')}</ul></details>` : ''}`;
+  }
+
   function draw(el, d, fresh) {
     const j = d.j, perf = d.perf || {};
     ETF = (d.etf_look && d.etf_look.etfs) || {};
@@ -190,6 +211,7 @@
         el.innerHTML = `<p class="dateline bf-date"><b>자산관리사 판단</b>${j.at ? ` · ${when(j.at)}` : ''} · 모아보기 기준${fresh ? '' : ' <span class="po-old">· 저장된 판 — 새 판 받는 중</span>'}</p>
       ${P.length ? `<h2 class="sec">추천 ${P.length} <small>포트마다 한 문장 논지 · 담는 것 · 근거 9칸 · 과거 성적</small></h2><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : '<p class="note">이번 판단엔 추천이 없습니다.</p>'}
       ${M.length && !arr(j.picks).length ? oldTable(M, perf) : ''}
+      ${changesHtml(j)}
       ${bm ? `<p class="note">비교(3년 CAGR·MDD) — ${bm}</p>` : ''}
       <p class="note bf-foot">투자 권유가 아니라 장부 자료로 낸 점검이다. 결정은 석스님 몫. 계좌별 판단·백테스트·트리거는 <a href="/wealth/">자산관리사</a>에서. 종목 이름을 누르면 TOP100 분석, ETF는 '속 ›'을 누르면 담은 종목.</p>`;
     if (typeof gloss === 'function') gloss(el);

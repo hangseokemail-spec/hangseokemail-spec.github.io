@@ -12039,6 +12039,90 @@
    "mem_src": "추정(JSON 하나)",
    "need_1201": "아니오",
    "note": "12/11 20:10 석스님 \"포트는 완전히 어떤 규율도 없이 딱 이 목적에만 맞게\" — 최신 모아보기 판단을 복사해 picks·model_ports만 명세로 바꾼 새 판단 파일 한 장. 한 번만(ports_spec 같으면 건너뜀)"
+  },
+  {
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "where": "server",
+   "where_why": "비공개 장부 판단(포트)을 읽고 공개 inbox에 종목 없는 일감을 씀",
+   "mem_mb": 60,
+   "mem_src": "추정(일봉 JSON 30개)",
+   "need_1201": "아니오",
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "추천 포트 점검 일감(서버 wealth-ports-watch) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/ports"
+     ],
+     "message": "추천 포트 방아쇠 {kst_date} {kst_hm}(서버 wealth-ports-watch)"
+    }
+   ],
+   "name": "wealth-ports-watch",
+   "cron": [
+    "20 7 * * 2-6",
+    "40 8 * * 2-6",
+    "20 22 * * 1-5"
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "note": "12/11 20:29 석스님 \"일간지·주간지 만들면서 변화가 오거나 자체 트리거에 변화가 오면 자동으로 적절한 순간에 잘 바꿔 … 빼고 넣을 때는 최대한 자세하게\" — core/wealth/ports_watch.py 방아쇠 P1~P7(포트·종목 낙폭, 상대 약세, 실적 다음 날, 논리 카드, 잣대 이탈, 국면 바뀜은 참고) → 장부 wealth/ports/req + B 판단 일감(JUDGE 13절 '포트 운용'). 화~토 07:20(미국 마감 뒤)·08:40(브리프 08:30 뒤)·월~금 22:20(미국장 중간)"
+  },
+  {
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "where": "server",
+   "where_why": "비공개 장부 판단(포트)을 읽고 공개 inbox에 종목 없는 일감을 씀",
+   "mem_mb": 60,
+   "mem_src": "추정(일봉 JSON 30개)",
+   "need_1201": "아니오",
+   "commit": [
+    {
+     "paths": [
+      "core/b/inbox"
+     ],
+     "message": "추천 포트 점검 일감(서버 wealth-ports-watch) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/ports"
+     ],
+     "message": "추천 포트 방아쇠 {kst_date} {kst_hm}(서버 wealth-ports-watch)"
+    }
+   ],
+   "name": "wealth-ports-weekly",
+   "cron": [
+    "25 10 * * 6"
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --weekly"
+   ],
+   "note": "12/11 석스님 — 토요일 석코노미(10:00) 뒤 넷 모두 한 주 돌아보기(P8, 방아쇠가 없어도)"
   }
  ],
  "server": {

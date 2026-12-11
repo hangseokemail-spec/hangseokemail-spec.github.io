@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""추천 포트 넷(공격·방어·노후·올라운드) 지키기 — 방아쇠 → 점검 일감 (석스님 2026-12-11 20:29, 서버 코드, 토큰 0).
+
+"이 포트는 너가 매일 뉴스 수집하는 일간지, 주간지 만들면서 어떤 변화가 오거나 너가 자체적인 트리거로 설정한 그런것들에
+변화가 오면 너가 자동으로 적절한 순간에 잘 바꿔. 그리고 이유 잘 얘기해주고.. 특히 뭔가를 빼고 뭔가를 넣을 때는 그 설명은
+최대한 자세하게 해줘. 왜 빼고.. 왜 이걸 넣었는지.."
+
+  python3 core/wealth/ports_watch.py run --ledger <seoks-ledger> --hub <허브> [--dry] [--weekly]
+
+이 코드는 '바꿀까 볼 때'만 정한다(숫자·규칙). 바꿀지·무엇으로는 판단(JUDGE.md 13절 '포트 운용')이 정한다.
+방아쇠(포트마다, 최신 모아보기 판단의 model_ports 기준 — 체결일부터 허브 stock/data/px 조정 종가로 계산):
+  P1 포트 낙폭   체결 뒤 고점 대비 — 공격 -30% · 방어 -10% · 노후 -6% · 올라운드 -13% (잣대 상한의 약 2/3에서 미리 봄)
+  P2 종목 낙폭   담은 종목이 체결 뒤 고점(최근 63거래일 안) 대비 — 공격 -25% · 그 밖 -15% (ETF·국채 ETF는 뺌)
+  P3 상대 약세   담은 종목이 체결 뒤 최근 20거래일 SPY 대비 -15%p 넘게 뒤처짐
+  P4 실적        담은 종목 실적 발표 다음 날(core/data/earnings_cal.json — 미국 날짜)
+  P5 논리 카드   core/thesis/status.json 축이 '닿음'(touched>0) — ai·semi 축은 공격·올라운드·방어(AVGO·APH 등)
+  P6 시장 국면   브리프 Brief 국면 이름(core/brief/editions/<판>.json brief.regime.name)이 바뀜 — 참고로만 붙이고 혼자는 안 울림
+  P7 잣대 이탈   공격·방어가 체결 뒤 63거래일 넘게 QQQ보다 10%p 넘게 뒤처짐 · 노후가 체결 뒤 낙폭 -8%
+  P8 주간 점검   토요일 석코노미 발행(10:00) 뒤 한 번 — 방아쇠가 없어도 넷 모두 한 주 돌아보기(--weekly)
+울리면: 비공개 장부 wealth/ports/req/<id>.json(무엇이·얼마나·언제) + 공개 B inbox 일감(종목 없이 id만). 같은 포트·같은 방아쇠는
+3일에 한 번만(wealth/ports/seen.json). 출력엔 개수만.
+"""
+import datetime as dt
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import wbase as B  # noqa: E402
+import perf as PF  # noqa: E402
+
+PORT_DD = {'공격': -30, '방어': -10, '노후': -6, '올라운드': -13}
+HOLD_DD = {'공격': -25}
+ETF_LIKE = {'SGOV', 'SHY', 'BIL', 'IEF', 'TIP', 'TLT', 'IAU', 'GLD', 'USMV', 'QQQ', 'SPY', 'SMH', 'XLE', 'XLV', 'XLP', 'RSP', 'SCHD'}
+TECH_AXES = ('ai', 'semi')
+GAP_DAYS = 3
+
+
+def arg(name, default=None):
+    a = sys.argv
+    return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
+
+
+def latest_j(L):
+    fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json')))
+    return (B.load(fs[-1], {}) or {}), (fs[-1] if fs else None)
+
+
+def series(hub, t):
+    return PF._px_series(hub, t) or {}
+
+
+def port_nav(hub, mp, start):
+    """체결일(start, 미국 날짜) 종가 기준 비중 그대로 들고 감(재조정 없음) → [(날짜, 가치)]."""
+    w = {h['ticker']: float(h['weight']) for h in mp.get('holdings') or [] if h.get('weight')}
+    s = sum(w.values()) or 1
+    S = {t: series(hub, t) for t in w}
+    days = sorted(set(d for t in S for d in S[t] if d >= start))
+    out = []
+    for d in days:
+        v = 0.0
+        for t, x in w.items():
+            ser = S[t]
+            if start in ser and d in ser:
+                v += x / s * ser[d] / ser[start]
+            else:
+                v += x / s   # 시세 없으면 그 몫은 제자리(현금)
+        out.append((d, v))
+    return out
+
+
+def dd_now(vals):
+    if not vals:
+        return 0.0
+    peak, last = max(v for _, v in vals), vals[-1][1]
+    return (last / peak - 1) * 100
+
+
+def hold_checks(hub, t, kind, start):
+    """체결일(start) 뒤만 본다 — 넣기 전부터 빠져 있던 것으로 바로 울리지 않게(12/11 시험: 체결 때 이미 63일 고점 대비 -47%인 종목이 있었음)."""
+    ser = series(hub, t)
+    ks = [k for k in sorted(ser) if k >= start]
+    if len(ks) < 2:
+        return []
+    out = []
+    last = ser[ks[-1]]
+    win = ks[-63:]
+    hi = max(ser[k] for k in win)
+    lim = HOLD_DD.get(kind, -15)
+    dd = (last / hi - 1) * 100
+    if dd <= lim:
+        out.append(('P2', f'체결 뒤 고점 대비 {dd:.1f}% (기준 {lim}%)'))
+    spy = series(hub, 'SPY')
+    k0 = ks[-21] if len(ks) > 21 else ks[0]
+    if k0 in spy and ks[-1] in spy:
+        rel = (last / ser[k0] - spy[ks[-1]] / spy[k0]) * 100
+        if rel <= -15:
+            out.append(('P3', f'{min(20, len(ks) - 1)}거래일 SPY 대비 {rel:.1f}%p'))
+    return out
+
+
+def earnings_hits(hub, tickers, today_us):
+    d = B.load(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), {}) or {}
+    cols = d.get('cols') or ['date', 'symbol']
+    ix = {c: i for i, c in enumerate(cols)}
+    hit = []
+    y = (today_us - dt.timedelta(days=1)).isoformat()
+    for r in d.get('rows') or []:
+        try:
+            if r[ix['symbol']] in tickers and r[ix['date']] == y:
+                hit.append(r[ix['symbol']])
+        except (IndexError, KeyError):
+            continue
+    return hit
+
+
+def regime(hub):
+    fs = sorted(glob.glob(os.path.join(hub, 'core', 'brief', 'editions', '20*.json')))
+    if not fs:
+        return None
+    e = B.load(fs[-1], {}) or {}
+    return ((e.get('brief') or {}).get('regime') or {}).get('name')
+
+
+def run(L, hub, dry=False, weekly=False, t=None):
+    t = t or B.now()
+    j, path = latest_j(L)
+    mps = [m for m in j.get('model_ports') or [] if m.get('direction') in PORT_DD]
+    if not mps:
+        print('새 포트 넷이 아직 없음 — 건너뜀'); return 0
+    seen_p = os.path.join(L, 'wealth', 'ports', 'seen.json')
+    seen = B.load(seen_p, {}) or {}
+    today = t.date()
+    us_today = dt.date.fromisoformat(max(series(hub, 'SPY'))) if series(hub, 'SPY') else today
+    st = B.load(os.path.join(hub, 'core', 'thesis', 'status.json'), {}) or {}
+    touched = [a for a, v in (st.get('axes') or {}).items() if (v or {}).get('touched')]
+    reg = regime(hub)
+    reg_changed = bool(reg and seen.get('_regime') and seen.get('_regime') != reg)
+    hits = []
+    for mp in mps:
+        kind = mp['direction']
+        fill = str(mp.get('fill_at') or j.get('at') or '')[:10]
+        start = next((d for d in sorted(series(hub, 'SPY')) if d >= (dt.date.fromisoformat(fill) - dt.timedelta(days=1)).isoformat()), None) if fill else None
+        trig = []
+        if start:
+            nav = port_nav(hub, mp, start)
+            dd = dd_now(nav)
+            if dd <= PORT_DD[kind]:
+                trig.append(('P1', f'체결 뒤 고점 대비 {dd:.1f}% (기준 {PORT_DD[kind]}%)'))
+            if kind == '노후' and dd <= -8:
+                trig.append(('P7', f'노후 낙폭 {dd:.1f}% — 잣대(-10%) 가까움'))
+            if kind in ('공격', '방어') and len(nav) > 63:
+                q = series(hub, 'QQQ')
+                if start in q and nav[-1][0] in q:
+                    gap = (nav[-1][1] - 1 - (q[nav[-1][0]] / q[start] - 1)) * 100
+                    if gap <= -10:
+                        trig.append(('P7', f'체결 뒤 QQQ 대비 {gap:.1f}%p'))
+        tick = [h['ticker'] for h in mp.get('holdings') or []]
+        for tk in tick:
+            if tk in ETF_LIKE:
+                continue
+            for code, why in (hold_checks(hub, tk, kind, start) if start else []):
+                trig.append((code, f'{tk}: {why}'))
+        for tk in earnings_hits(hub, set(tick), us_today):
+            trig.append(('P4', f'{tk}: 실적 발표 다음 날'))
+        if kind != '노후' and any(a in TECH_AXES for a in touched):
+            trig.append(('P5', '논리 카드 닿음: ' + ', '.join(a for a in touched if a in TECH_AXES)))
+        if weekly:
+            trig.append(('P8', '토요일 주간 점검'))
+        fresh = []
+        for code, why in trig:
+            key = f'{kind}|{code}|{why.split(":")[0] if code in ("P2", "P3", "P4") else ""}'
+            last = seen.get(key)
+            if code != 'P8' and last and (today - dt.date.fromisoformat(last)).days < GAP_DAYS:
+                continue
+            fresh.append((code, why))
+            seen[key] = today.isoformat()
+        if fresh:
+            hits.append({'port': kind, 'trig': [{'code': c, 'why': w} for c, w in fresh]})
+    if reg:
+        seen['_regime'] = reg
+    if not hits:
+        if not dry:
+            B.write(seen_p, seen, mode=0o644)
+        print('포트 방아쇠 0'); return 0
+    rid = B.opaque_id()
+    rel = f'wealth/ports/req/{rid}.json'
+    rec = {'id': rid, 'at': B.stamp(t), 'judgment': os.path.basename(path or ''), 'hits': hits,
+           'context': {'brief_regime': reg, 'regime_changed': reg_changed, 'thesis_touched': touched}, 'weekly': weekly}
+    n = sum(len(h['trig']) for h in hits)
+    if dry:
+        print('포트', len(hits), '· 방아쇠', n, '(시험 — 안 씀)'); return 0
+    B.write(os.path.join(L, rel), rec, mode=0o644)
+    B.write(seen_p, seen, mode=0o644)
+    todo = ("JUDGE.md 13절 '포트 운용'대로: 요청 파일의 방아쇠를 보고 포트마다 '유지'·'일부 교체'를 정한다. 브리프(그날 판 core/brief/editions)·"
+            "석코노미·리포트 카드·실적 레이더를 함께 읽는다. 제미나이 자리 한 번(core/agents/tasks/run.py --council 길)을 받고 클로드가 정한다. "
+            "바꾸면 새 판단 파일(최신 판 복사, 바뀐 포트의 picks·model_ports만, fill_at 없이 → 다음 미국 종가 체결)과 `port_changes[]` 한 줄을 쓴다 — "
+            "뺀 종목마다 왜 빼나(방아쇠·숫자·날짜·출처), 넣은 종목마다 왜 넣나(실적·추정치·밸류·추세·자금·잣대 충족), 고려했지만 안 넣은 것과 까닭, "
+            "바꾸기 전·후 백테스트를 최대한 자세히. 유지면 `port_checks[]`에 한 줄(왜 그대로인가). 끝나면 장부 wealth/alerts.jsonl에 kind 'port' 한 줄.")
+    task_rel = f'추천 포트 점검 {rid}'
+    import triggers as TG
+    TG.task(hub, task_rel, f'추천 포트 점검(방아쇠 {n}개, 포트 {len(hits)}개)', rel, todo, t, urgent=any(c['code'] in ('P1', 'P7') for h in hits for c in h['trig']))
+    print('포트', len(hits), '· 방아쇠', n, '→ 점검 일감')
+    return 0
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    if cmd != 'run':
+        print(__doc__); return 2
+    return run(arg('--ledger', '.'), arg('--hub', os.path.abspath(os.path.join(HERE, '..', '..'))), '--dry' in sys.argv, '--weekly' in sys.argv)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
