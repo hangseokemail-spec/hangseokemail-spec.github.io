@@ -11414,8 +11414,8 @@
     "message": "해석의 기억 밤 재생 {kst_date}(서버)"
    },
    "where_why": "공동 풀(시세·dram·twse·customs·krx·fred)·소화 카드(서버 장부)를 읽음 — 코드만(토큰 0)",
-   "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3 해석의 기억(core/thesis/MEMORY.md): 흔적 공급원 ①같이 움직임·놀람 ②카드 lead(독립 출처 2) ③탐사 후보 leads를 버퍼에 넣고(하루 7·버퍼 30) → 감쇠(단기 τ10일·장기 26주) → 밤 재생(s≥3·다른 날 3·출처 2 → 빠른 트랙 시험, 통과는 lines.json origin memory·state 그림자 + pending_why.json) → 재공고화(lines_status 채점 반대면 고쳐 쓰기·retest.jsonl) → 장기 0 아래 보관함. 큰 자리를 쥐지 않게 quick·nice 15·4분. 보유 닿음 가중은 서버 비공개 파일 SEOKS_HOLD_SYMS가 있을 때만(메모리에서만 읽고 기록 안 함). 12/9 더함(MEMORY.md 5절 잘못 잊는 것 막기): 잊지 않는 목록 pinned.json(감쇠 없음·매일 pinned_status.json), 놓침 장부 misses.jsonl(지수·세 축 ETF |z|≥2 날 미리 본 것 없으면 풀 전체 역탐색 → 흔적), 빈도 맞춤 감쇠(발표 간격), 탐색 몫 3자리, 체계 성적 scorecard.json. 12/9 B(뇌 로직 10): seoks-ledger 체크아웃·LEDGER_DIR(놓침 원인 카드·'늦음' 2주 셈 — preempt.jsonl), 커밋에 core/seokonomy/indepth_candidates(놓침 '지금 알려도 의미' → 석코노미 인뎁스 1순위). enabled false는 그대로 — 켜기는 전략실 결정.",
-   "enabled": false,
+   "note": "보류(12/9 16:17 석스님 — 협의체 core/council/2026-12-09-brain 최종안 뒤 새 일감으로 켬, B 1620 보류 편지). D-hq-2026-12-09-3 해석의 기억(core/thesis/MEMORY.md): 흔적 공급원 ①같이 움직임·놀람 ②카드 lead(독립 출처 2) ③탐사 후보 leads를 버퍼에 넣고(하루 7·버퍼 30) → 감쇠(단기 τ10일·장기 26주) → 밤 재생(s≥3·다른 날 3·출처 2 → 빠른 트랙 시험, 통과는 lines.json origin memory·state 그림자 + pending_why.json) → 재공고화(lines_status 채점 반대면 고쳐 쓰기·retest.jsonl) → 장기 0 아래 보관함. 큰 자리를 쥐지 않게 quick·nice 15·4분. 보유 닿음 가중은 서버 비공개 파일 SEOKS_HOLD_SYMS가 있을 때만(메모리에서만 읽고 기록 안 함). 12/9 더함(MEMORY.md 5절 잘못 잊는 것 막기): 잊지 않는 목록 pinned.json(감쇠 없음·매일 pinned_status.json), 놓침 장부 misses.jsonl(지수·세 축 ETF |z|≥2 날 미리 본 것 없으면 풀 전체 역탐색 → 흔적), 빈도 맞춤 감쇠(발표 간격), 탐색 몫 3자리, 체계 성적 scorecard.json. 12/9 B(뇌 로직 10): seoks-ledger 체크아웃·LEDGER_DIR(놓침 원인 카드·'늦음' 2주 셈 — preempt.jsonl), 커밋에 core/seokonomy/indepth_candidates(놓침 '지금 알려도 의미' → 석코노미 인뎁스 1순위). 12/11 21:05 전략실이 켬(동결 전 검수 1번 — 7·7-1·비상 2·M6·국면·Beta 쉼이 이것 없이는 안 돎). 첫날 c2 오탐 막기: brain_guard armed '2'를 12/12 하루 끔 → 12/13 00:10 brain-arm2-1213이 다시 켬.",
+   "enabled": true,
    "checkouts": [
     {
      "repo": "seoks-ledger",
@@ -12222,6 +12222,28 @@
    "mem_src": "추정(일봉 30개)",
    "need_1201": "아니오",
    "note": "12/11 20:38 석스님 \"매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자\" — core/wealth/ports_track.py: 넷 + QQQ·SPY nav·누적·낙폭·최대 낙폭·변동성·베타·샤프·QQQ 대비·오른 날·교체 → 공개 core/wealth/ports/track.json(모델 포트라 공개, 브리프 Port 탭 '운용 기록' 그래프). 화~토 08:05(시세 풀·perf 뒤)·토 12:05 예비"
+  },
+  {
+   "name": "brain-arm2-1213",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 8,
+   "once": "2026-12-13T00:10",
+   "once_until": "2026-12-13T06:00",
+   "cmd": [
+    "python3 -c \"import json;p='core/thesis/brain_guard.json';d=json.load(open(p,encoding='utf-8'));d['armed']['2']=True;d['updated']='2026-12-13 00:10 brain-arm2-1213(memory-replay 첫날 지남 — c2 다시 켬)';json.dump(d,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)\""
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "core/thesis/brain_guard.json"
+    ],
+    "message": "비상 조건 2(잊지 않는 목록) 다시 켬 — memory-replay 첫날 지남"
+   },
+   "note": "12/11 전략실 — memory-replay를 켠 첫날 '자료 없음→켜짐' 오탐 막으려 12/12 하루만 c2를 끔. 이 잡이 다시 켬.",
+   "where": "server",
+   "mem_mb": 20,
+   "mem_src": "파이썬 한 줄"
   }
  ],
  "server": {

@@ -1,5 +1,15 @@
 {
  "_설명": "뇌 로직 비상 조건(final.md 5절)을 전환에 쓰나 — 전략실만 고친다. false면 재기만 하고 옛 순서 전환은 안 함. core/thesis/brain_metrics.py guard가 읽음. 3c(1차 원천 비중 40%)는 '1차 원천' 정의가 설계에 없어 리허설(12/10)에서 실제 비중을 본 뒤 켠다.",
- "updated": "2026-12-09 B 실행기(뇌 로직 10)",
- "armed": {"1": true, "2": true, "3a": true, "3b": true, "3c": false, "4a": true, "4b": true, "5a": true, "5b": true}
+ "updated": "2026-12-11 21:05 전략실 — memory-replay 오늘 밤 처음 켬 → 12/12 하루 c2 끔(첫 실행 '자료 없음→켜짐' 오탐 막기), 12/13 00:10 brain-arm2-1213이 다시 켬",
+ "armed": {
+  "1": true,
+  "2": false,
+  "3a": true,
+  "3b": true,
+  "3c": false,
+  "4a": true,
+  "4b": true,
+  "5a": true,
+  "5b": true
+ }
 }
