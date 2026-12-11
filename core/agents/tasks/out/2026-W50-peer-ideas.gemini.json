@@ -1,0 +1,65 @@
+{
+ "id": "2026-W50-peer-ideas",
+ "to": "gemini",
+ "title": "금요일 동료 아이디어 5개 2026-W50",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "kind": "ideas",
+ "job": "plan_review",
+ "seat": "gemini",
+ "started": "2026-12-11T18:03:47+09:00",
+ "finished": "2026-12-11T18:05:39+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "결정과 구축 속도는 매우 빠르지만, 지침 정합성·그림자 대조 졸업·화면 검수·잔여 연산 배분·확신도 검증 같은 운영 마감이 자연어 문서와 A 전략실의 수동 추적에 묶여 있어 규칙 표류와 외부 구독 유휴가 반복된다.",
+  "ideas": [
+   {
+    "title": "지침·경로·API 계약 자동 린터",
+    "what": "jobs.json·활성 주문서·WIKI.md·COMPUTE_NOTICE.md·예약 지시문 안의 파일 경로, URL, 폐기 앱 참조(Bridge·Paper·github.io), 계정 역할 충돌을 매일 대조하는 토큰 0 서버 린터를 둔다. 공공데이터 같은 외부 API가 인증·경로 오류를 내면 /service 유무나 _V2 주소 변형을 1회 자동 탐색한 뒤에만 '선생님 막힘'을 올린다.",
+    "why": "지난 7일에만 되돌린 경로 참조(O-hq-석코노미예약), 옛 주소·시각 잔존(O-hq-리허설1), V2 경로 착오를 5일간 승인 문제로 오인(O-hq-증권상품시세), WIKI 1절('B는 게임만')과 실제 공지(B가 석코노미·실적풀 수행) 간 불일치가 연쇄 발생했다.",
+    "first_step": "허브의 활성 지침·주문서·jobs.json에서 없는 파일 경로, github.io, 폐기된 Bridge·Paper 참조를 뽑아 1장 보고서로 내는 토큰 0 스크립트(core/tools/drift_lint.py)를 만들어 1회 실행한다.",
+    "borrow_from": "Terraform Drift Detection · Docusaurus Broken Links Checker",
+    "effort": "작음",
+    "confidence": 92
+   },
+   {
+    "title": "그림자 대조 통합 졸업·원인 분류기",
+    "what": "앱마다 흩어진 그림자 대조 결과(core/data/shadow/, kiwoom_xcheck.jsonl, kiwoom_breadth.jsonl, 어닝콜·브리프 그림자)를 단일 선언표(core/data/shadows.json)로 묶고, 토큰 0 서버 코드가 매일 불일치를 4종(배당수정가·시차 같은 구조 차이 / 원천 TR 꺼짐·지연 / 형식 오류 / 실제 값 오차)으로 자동 분류한다. 조건을 채우면 '전환 가능' 1줄만 올리고, 원천이 꺼진 그림자는 자동 휴면시킨다.",
+    "why": "O-hq-공동시세풀-2(3개 앱 보류), O-stock-국내개별주(수정주가 341건 불일치), O-picker-키움교차·O-seoks-키움폭(TR 꺼짐으로 빈 줄 누적), O-hq-공공데이터3(2주 99% 대조) 등 다수 주문이 단순 diff 차단과 수동 사후 확인에 묶여 풀 전환이 늦어지고 있다.",
+    "first_step": "기존 core/data/shadow/와 kiwoom_xcheck.jsonl·kiwoom_breadth.jsonl을 읽어 '원천 비어있음·날짜 지연·조정가 의심·실제 오차' 4칸으로 요약하는 토큰 0 파이썬 스크립트 1개를 만든다.",
+    "borrow_from": "GitHub Scientist · Netflix Kayenta(자동 카나리 분석)",
+    "effort": "작음",
+    "confidence": 88
+   },
+   {
+    "title": "배포 전 태블릿 시각 검수 게이트",
+    "what": "핵심 화면(브리프·석코노미·실적 레이더·자산관리사)을 13형 태블릿 가로와 모바일 해상도로 헤드리스 브라우저 캡처(서버 메모리 보호를 위해 core/heavy/ 깃허브 Actions 활용)한 뒤, Antigravity CLI(agy) 제미나이의 멀티모달 시각 기능으로 문단 반복·글자 잘림·빈 칸(NaN/누락)·작은 터치 영역(44px 미만)을 사전 적발해 배포 전 수정 목록을 만든다.",
+    "why": "O-hq-점선면 태블릿 최적화가 4차 패치까지 이어졌고 O-hq-실적레이더-2판의 반복·화면 품질 문제도 석스님이 직접 열어본 뒤에야 드러났다. 텍스트 중심 배포에 시각 검수를 넣으면 남는 제미나이 구독(92%)을 쓰면서 석스님의 검수 손을 줄인다.",
+    "first_step": "core/heavy/의 allow.json에 브리프·자산관리사 2개 화면의 13형 태블릿 캡처 작업을 등록해 1회 찍고, 결과 이미지를 agy에 넘겨 빈 칸·겹침·반복 문구 3항목을 검사한다.",
+    "borrow_from": "Percy / Chromatic(시각 회귀 테스트)",
+    "effort": "중간",
+    "confidence": 84
+   },
+   {
+    "title": "잔여 구독 자동 방류 백로그 큐",
+    "what": "리셋 주기가 제각각인 연산 줄(A·B·제미나이·D·12/21 종료 GPT)의 남은 몫을 수동 표 대신 서버 우선순위 큐(core/ops/drain_queue.json)로 자동 소화한다. compute.py status가 리셋 48시간 전 목표 잔량(2%)을 웃도는 잉여 몫을 감지하면, AI 간 논쟁 없는 단발·주특기별 백로그(제미나이 agy=경제 리포트함 PDF 표·차트 구조화 및 과거 어닝콜 보강, GPT=12/20 전 팩터·논지 블라인드 반론, D=수집기 예외 테스트)를 owner.py take로 자동 배정한다.",
+    "why": "O-hq-외부연산총동원과 연산 공지 기준 제미나이 92%·D 92%·GPT 84%가 놀고 있는데, 이를 옮기는 배분과 관리까지 페이스 초과(32%) 상태인 A 전략실이 떠안고 있다. 리셋 시 사라지는 소멸성 구독을 서버 큐로 자동 방류해야 A 소모 없이 2% 목표에 닿는다.",
+    "first_step": "compute.py status에 줄별 '리셋 잔여 시간·잉여 %'를 추가하고, 12/20 만료되는 GPT용 단발 백로그 5건(논지 반론·코드 검수)을 JSON 큐로 올려 1건 자동 집행한다.",
+    "borrow_from": "Kubernetes PriorityClass 배치 스케줄링 · 항공 소멸성 재고 수익관리",
+    "effort": "중간",
+    "confidence": 86
+   },
+   {
+    "title": "확신도·원인카드 사후 보정 장부",
+    "what": "브리프 소화의 conf 점수, 원인카드(core/data/why/<미국 날짜>.json)의 sure(확인|추정), 실적 레이더 병목 판정을 T+5·T+20·다음 실적 발표 시점에 코드와 agy 단발 대조로 자동 채점해 확신 구간별 실제 적중률(Brier Score 보정표)을 축적한다. '확신 80 이상이었으나 실제 틀린 유형'과 '추정→확인 전환율'을 주간 1표로 만들어 각 앱의 판단 임계값과 프롬프트를 정량 교정한다.",
+    "why": "O-hq-원인카드, O-bridge-확신80(브리프 gist conf 승계), O-hq-점선면(외부 거울·부검 3문), O-hq-실적레이더-2판 모두 확신 표시와 사후 검증을 강조하지만, AI가 매긴 확신 점수 자체의 과신·과소평가를 정량 교정하는 피드백 루프가 없다.",
+    "first_step": "12/8부터 쌓인 core/data/why/*.json의 추정 항목과 최근 브리프 conf 80 이상 항목 최대 20건을 뽑아 후속 공시·기사와 대조해 첫 '확신 구간별 일치율' 표를 만드는 스크립트를 1회 돌린다.",
+    "borrow_from": "Philip Tetlock 슈퍼포캐스팅(Brier Score 보정) · Metaculus 채점 체계",
+    "effort": "중간",
+    "confidence": 82
+   }
+  ]
+ }
+}
