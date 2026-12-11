@@ -1,0 +1,13 @@
+{
+ "id": "20261211-gem-nova-만화협의2",
+ "to": "gemini",
+ "title": "Nova 만화 「뾰롱의 지구 관찰 일지」 소재·대본 협의 — 자료석(제미나이) (다시, API 허용)",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "started": "2026-12-11T18:39:17+09:00",
+ "finished": "2026-12-11T18:41:26+09:00",
+ "error": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
+ "tries": 1
+}
