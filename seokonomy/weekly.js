@@ -61,7 +61,7 @@ function depth(x, N) {
   const P = x.depth || {};
   const rep = P.report || {}, sm = P.street_map || [];
   return `${indepth(P, N)}${street(P, x, N)}${(P.axes_table || []).length ? `<h2 class="sec">세 축 숫자표 <small>코드가 끼운 숫자</small></h2><table class="board num"><tbody>${P.axes_table.map(r => `<tr><td><b>${esc(AXK[r.axis] || r.axis || '')}</b> ${esc(r.label || '')}</td><td>${fillNums(T(r.tok || r.value), N)}</td><td class="opt">${fillNums(T(r.note || ''), N)}</td></tr>`).join('')}</tbody></table>` : ''}
-    ${P.industry && P.industry.name ? `<h2 class="sec">집중 산업 <small>${esc(P.industry.name)}</small></h2>${para(P.industry.text, N)}` : ''}
+    ${P.industry && P.industry.name ? `<h2 class="sec">이번 주의 산업 구조 <small>${esc(P.industry.name)}</small></h2>${para(P.industry.text, N)}` : ''}
     ${rep.title ? `<h2 class="sec">리포트 인뎁스 <small>${esc(rep.broker || '')}</small></h2>${box(rep.title, para(rep.text || rep.thesis, N))}` : ''}
     ${sm.length ? `<h2 class="sec">한 주 증권가 시각 지도 <small>상향 · 유지 · 하향 편수</small></h2><table class="board num"><thead><tr><th>섹터</th><th>상향</th><th>유지</th><th>하향</th></tr></thead><tbody>${sm.map(r => `<tr><td><b>${esc(r.sector)}</b></td><td class="up">${fmt(r.up)}</td><td>${fmt(r.hold)}</td><td class="down">${fmt(r.down)}</td></tr>`).join('')}</tbody></table>` : ''}
     ${P.probe && P.probe.text ? `<h2 class="sec">탐사 보고 <small>${esc(P.probe.title || '')}</small></h2>${para(P.probe.text, N)}` : ''}
