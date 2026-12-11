@@ -38,4 +38,4 @@
 
 ## 4. 반영 기록
 - 2026-12-12 07:4x 허브: prices·pool·macro_us·numfill·fresh_propagate·jobs.json·vix.py·이 문서.
-- 2026-12-12 08:45 뒤 풍향계(seoks)·Paper(news-data): 아침 정시 창(화~토 04:20~08:45) 밖에서 올림.
+- 2026-12-12 08:47 풍향계(seoks `6b14b7a` — collect.py VIX를 카드 먼저)·Paper(news-data `b27d451` — collect_markets ^VIX를 카드 먼저) main에 반영(아침 정시 창 밖).
