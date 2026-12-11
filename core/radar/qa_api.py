@@ -15,6 +15,7 @@
        에만 — 화면에는 끝 네 글자만, 기록·저장소·응답 어디에도 키 값 없음. /radar/qa는 이 키·모델을 쓴다(머리글 X-Claude-Key가 오면 그것 먼저).
   (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint} · POST /wealth/ack {id}('봤음')
   (12/11 브리프 Port 탭) GET /wealth/pick → 모아보기 최신 판단·성적·ETF 속만(가벼운 판)
+  (12/11 물어보기 API) POST /wealth/ask {q, scope} → {id, status:'생각 중'} · GET /wealth/ask/<id> → 상태·위원 진행·답(core/wealth/ask_api.py)
   (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표·물어보기) · POST /wealth/book → core/wealth/book.py 규칙으로 적용 · GET·POST /wealth/qa {text} → 물어보기
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
        → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
@@ -67,6 +68,15 @@ try:
 except Exception as _e:  # 없으면 /api/wealth/book만 503
     print(f'[qa_api] 자산관리사 장부 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     BOOK = None
+
+# 자산관리사 물어보기 API 협의체(12/11 22:18 석스님 "오퍼스 2명 협의체로 바로 답하게") — POST /api/wealth/ask · GET /api/wealth/ask/<id>
+try:
+    _sp4 = _ilu.spec_from_file_location('wealth_ask', os.path.join(HUB, 'core', 'wealth', 'ask_api.py'))
+    ASK = _ilu.module_from_spec(_sp4)
+    _sp4.loader.exec_module(ASK)
+except Exception as _e:  # 없으면 /api/wealth/ask만 503(화면은 예전 길로)
+    print(f'[qa_api] 자산관리사 물어보기 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    ASK = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 KEY_RE = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}-FY20\d\dQ[1-4]$')
@@ -537,6 +547,15 @@ class Vault:
 
 def serve(store, port, allow_origin, gate=None, vault=None):
     vault = vault or Vault(store.state)
+    asker = None
+    if ASK is not None and BOOK is not None:
+        def ask_key():   # 서버 금고 키 먼저, 없으면 설정 금고(석스님이 넣은 키) — 값은 어디에도 찍지 않음
+            k = api_key()
+            if not k:
+                v = vault.get().get('key') or ''
+                k = v if UKEY_RE.match(v) else ''
+            return k
+        asker = ASK.Asker(store.L, BOOK, ask_key)
     class H(http.server.BaseHTTPRequestHandler):
         def _ip(self):
             return (self.headers.get('X-Radar-Client-IP') or self.headers.get('X-Real-IP') or self.client_address[0]).strip()
@@ -674,8 +693,24 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 out['note'] = note
             return self._send(200, out)
 
+        def _ask_post(self):
+            if gate is None or not self._authed():
+                return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+            if asker is None:
+                return self._send(503, {'ok': False, 'error': '물어보기 협의체 코드가 아직 없음'})
+            n = int(self.headers.get('Content-Length') or 0)
+            if n > 8000:
+                return self._send(413, {'ok': False, 'error': '너무 큼'})
+            try:
+                body = json.loads(self.rfile.read(n).decode('utf-8') or '{}') or {}
+                return self._send(200, asker.start(body.get('q') or body.get('text'), body.get('scope')))
+            except ValueError as e:
+                return self._send(400, {'ok': False, 'error': str(e) or '보낸 모양이 틀림'})
+
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
+            if u.path.rstrip('/').endswith('/wealth/ask'):
+                return self._ask_post()
             if u.path.rstrip('/').endswith('/wealth/weights'):
                 return self._wealth_post()
             if u.path.rstrip('/').endswith('/wealth/push/subscribe'):
@@ -736,12 +771,27 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             if path.endswith('/wealth/push/key'):   # 웹 푸시 공개 키(VAPID public — 비밀 아님, push.py가 서버에서 만듦)
                 k = WPUSH.public_key(store.L) if WPUSH else None
                 return self._send(200 if k else 503, {'ok': bool(k), 'key': k} if k else {'ok': False, 'error': '알림 키가 아직 없음'})
+            m_ask = re.search(r'/wealth/ask/([0-9a-f-]{20,24})$', path)
+            if m_ask:
+                if gate is None or not self._authed():
+                    return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+                if asker is None:
+                    return self._send(503, {'ok': False, 'error': '물어보기 협의체 코드가 아직 없음'})
+                st = asker.get(m_ask.group(1))
+                return self._send(200 if st else 404, st or {'ok': False, 'error': '그 질문 없음'})
             if path.endswith('/wealth/qa'):
                 if gate is None or not self._authed():
                     return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
                 if BOOK is None:
                     return self._send(503, {'ok': False, 'error': '장부 코드가 아직 없음'})
-                return self._send(200, {'ok': True, 'qa': BOOK.read_book(store.L).get('qa') or []})
+                qa = BOOK.read_book(store.L).get('qa') or []
+                if asker is not None:   # 협의체가 생각 중인 질문엔 위원 진행·걸린 초를 얹음
+                    for x in qa:
+                        if x.get('status') == '생각 중':
+                            pg, sec = asker.progress_of(x.get('id'))
+                            if pg is not None:
+                                x['progress'], x['sec'] = pg, sec
+                return self._send(200, {'ok': True, 'qa': qa})
             if path.endswith('/wealth/pick'):
                 # 12/11 석스님 "포트를 읽는데 너무 오래걸리는데": 브리프 Port 탭은 장부 전체(약 600KB — 판단 이력이 대부분) 대신
                 # 모아보기 최신 판단·성적·ETF 속만(약 1/5). 같은 잠금 쿠키.

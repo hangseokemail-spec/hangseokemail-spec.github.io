@@ -643,7 +643,12 @@ def _replay(doc, ops):
                 doc['actions'] = ([{k: v for k, v in op.items() if k != 'op'}] + list(doc.get('actions') or []))[:50]
             elif op.get('op') == 'qa':
                 if not any(q.get('id') == op['id'] for q in doc.get('qa') or []):
-                    doc['qa'] = ([{'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': '대기'}] + list(doc.get('qa') or []))[:50]
+                    doc['qa'] = ([{'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': op.get('status') or '대기',
+                                   **({'engine': op['engine']} if op.get('engine') else {})}] + list(doc.get('qa') or []))[:50]
+            elif op.get('op') == 'qa_upd' and isinstance(op.get('set'), dict):
+                for q in doc.get('qa') or []:
+                    if q.get('id') == op.get('id') and (q.get('status') != '답함' or op['set'].get('status') == '답함'):
+                        q.update({k: v for k, v in op['set'].items() if k in QA_UPD_KEYS})
             elif op.get('op') == 'import':
                 _, _, ch = import_op(doc, op, op.get('at'))
                 doc['changes'] = ([ch] + doc['changes'])[:60]
@@ -682,8 +687,21 @@ def sync(L, data):
                     qp = os.path.join(L, 'wealth', 'qa', f"{op['id']}.json")
                     if not os.path.exists(qp):
                         os.makedirs(os.path.dirname(qp), exist_ok=True)
+                        rec = {'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': op.get('status') or '대기'}
+                        if op.get('engine'):
+                            rec['engine'] = op['engine']
                         with open(qp, 'w', encoding='utf-8') as f:
-                            json.dump({'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': '대기'}, f, ensure_ascii=False, indent=1)
+                            json.dump(rec, f, ensure_ascii=False, indent=1)
+                    n += 1
+                elif op.get('op') == 'qa_upd' and QID_RE.match(str(op.get('id') or '')) and isinstance(op.get('set'), dict):
+                    # 12/11 물어보기 API 협의체(core/wealth/ask_api.py) — 답·상태를 장부 qa 파일에 합침
+                    qp = os.path.join(L, 'wealth', 'qa', f"{op['id']}.json")
+                    cur = _load(qp, {}) or {}
+                    if cur.get('status') != '답함' or op['set'].get('status') == '답함':
+                        cur.update({k: v for k, v in op['set'].items() if k in QA_UPD_KEYS})
+                        os.makedirs(os.path.dirname(qp), exist_ok=True)
+                        with open(qp, 'w', encoding='utf-8') as f:
+                            json.dump({'id': op['id'], **cur}, f, ensure_ascii=False, indent=1)
                     n += 1
                 elif op.get('op') == 'import':
                     tmp = {'accounts': accs, 'holdings': hold}
@@ -746,6 +764,8 @@ def _letter(acc, req, t):
 
 
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
+QA_API_STUCK_MIN = 10        # API 협의체(ask_api.py)가 '생각 중'인 채 10분 — 서비스가 멈춘 것, B로 넘김(보통 2분 안)
+QA_UPD_KEYS = ('status', 'answer', 'answered_at', 'engine', 'sec', 'usage', 'usd', 'model', 'note', 'partial', 'scope')
 QA_REWAKE_MIN = 25           # 질문 편지 뒤 25분 지나도 '대기'면 B를 한 번 더 깨움(12/11 화면 개편 — 약속 20분 + 여유 5분)
 
 
@@ -784,7 +804,7 @@ def qa_rewake(data, hub, t=None, wait_min=QA_REWAKE_MIN):
     mark = os.path.join(_paths(data)['req'], '..', 'qa_rewake')
     for q in (b.get('qa') if isinstance(b, dict) else None) or []:
         qid = str(q.get('id') or '')
-        if q.get('status') != '대기' or q.get('answer') or not QID_RE.match(qid) or os.path.exists(os.path.join(mark, qid)):
+        if q.get('status') not in ('대기', '생각 중') or q.get('answer') or not QID_RE.match(qid) or os.path.exists(os.path.join(mark, qid)):
             continue
         try:
             at = dt.datetime.fromisoformat(str(q.get('at')))
@@ -792,7 +812,7 @@ def qa_rewake(data, hub, t=None, wait_min=QA_REWAKE_MIN):
                 at = at.replace(tzinfo=t.tzinfo)
         except Exception:
             continue
-        if (t - at).total_seconds() < wait_min * 60:
+        if (t - at).total_seconds() < (QA_API_STUCK_MIN if q.get('status') == '생각 중' else wait_min) * 60:
             continue
         out = _qa_letter(hub, qid, q.get('at'), t, again=True)
         _write(os.path.join(mark, qid), {'id': qid, 'at': t.isoformat(timespec='minutes')})

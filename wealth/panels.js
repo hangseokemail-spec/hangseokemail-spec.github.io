@@ -456,8 +456,14 @@ const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6
 const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
 function answerCard(q) {
   const a = q.answer;
+  if (!a && q.status === '생각 중') { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
+    const P = q.progress || {}, mark = (v) => (v === 'done' ? '끝' : v === 'fail' ? '못 옴' : v === 'run' ? '합치는 중' : v === 'code' ? '코드로 합침' : v === 'skip' ? '' : '생각 중');
+    const seats = [['m1', q.kind === 'fact' ? '답하는 위원' : '위원 1 실적·밸류'], ['m2', '위원 2 추세·위험·반론'], ['merge', '합치기']].filter(([k]) => P[k] && P[k] !== 'skip');
+    return `<p class="status"><b>협의체 생각 중</b> · <span class="num" data-askclock="${esc(q.at)}">0:00</span> <span class="cap">— 보통 2분 안</span></p>${seats.length ? `<ul class="list">${seats.map(([k, n]) => `<li>${esc(n)} — <b>${esc(mark(P[k]))}</b></li>`).join('')}</ul>` : ''}`;
+  }
   if (!a) {
     const n = mins(q.at);
+    if (q.note) return `<p class="status">${esc(q.note)} — 보낸 지 ${n}분</p>`;
     return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 약속 20분 안` : n < 25 ? `보낸 지 ${n}분 — 약속 20분을 넘겼어요. 25분이면 서버가 한 번 더 깨워요` : `보낸 지 ${n}분 — 서버가 다시 깨웠어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
   }
   return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;
@@ -477,7 +483,7 @@ export function askTab(list) {
   const last = L[0];
   const groups = {};
   for (const q of L.slice(1)) { const ks = tickersIn(q.q); const k = ks[0] || '그 밖'; (groups[k] = groups[k] || []).push(q); }
-  return `${last ? `<section class="card pinned"><div class="spread"><h2>가장 최근 질문</h2><span class="cap num">${esc(fmtFull(last.at).slice(0, 16))}</span></div><p class="q">${esc(last.q)}</p>${answerCard(last)}</section>` : '<p class="sub">살까 말까 고민될 때 여기 적어 주세요. 사실 질문은 한 명이 짧게(5분 안), 살까·팔까는 협의체가 깊게(20분 안) 답해요.</p>'}
+  return `${last ? `<section class="card pinned"><div class="spread"><h2>가장 최근 질문</h2><span class="cap num">${esc(fmtFull(last.at).slice(0, 16))}</span></div><p class="q">${esc(last.q)}</p>${answerCard(last)}</section>` : '<p class="sub">살까 말까 고민될 때 여기 적어 주세요. 사실 질문은 한 명이, 살까·팔까는 협의체 둘(실적·밸류 / 추세·위험·반론)이 — 보통 2분 안에 답해요.</p>'}
     <form class="askf" id="askF"><textarea name="t" rows="3" maxlength="2000" placeholder="예: 지금 이 종목 더 사도 될까?" aria-label="질문"></textarea><button class="btn gold" type="submit">묻기</button></form>
     ${Object.keys(groups).length ? `<section class="card"><h2>지난 질문</h2>${Object.entries(groups).map(([k, qs]) => `<details class="qgrp"><summary><b>${esc(k === '그 밖' ? k : (assetInfo(k)?.n || k))}</b> <span class="cap">${qs.length}개</span>${k !== '그 밖' ? ` <span class="num" data-pxchg="${esc(k)}" data-at="${esc(qs[qs.length - 1].at)}"></span>` : ''}</summary>${qs.map((q) => `<div class="old"><p class="q">${esc(q.q)} <span class="cap">${esc(fmtFull(q.at).slice(0, 16))}</span></p>${q.answer ? `<p><span class="pill ${VERD(q.answer.conclusion)}">${esc(q.answer.conclusion || '')}</span> ${esc(q.answer.line || '')}</p>${k !== '그 밖' ? `${pickPerf(k)}<div class="row">${chkBtn(k)}</div>` : ''}<details><summary>답 전부</summary>${answerBody(q.answer)}</details>` : '<p class="cap">답 대기</p>'}</div>`).join('')}</details>`).join('')}</section>` : ''}`;
 }

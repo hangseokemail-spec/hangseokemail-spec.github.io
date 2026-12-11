@@ -1,0 +1,686 @@
+#!/usr/bin/env python3
+"""자산관리사 물어보기 — 서버 Claude API 협의체로 바로 답하기 (석스님 12/11 22:18 "질문하기에 클로드 api 붙여서 바로 답하게 할까?
+오퍼스 2명 협의체로 답하게.. 그럼 빠르겠지?" — 전략실 일감 20261211-2225, 목표 보낸 뒤 2분 안).
+
+레이더 API(core/radar/qa_api.py, 같은 잠금 쿠키)가 이 파일을 읽어 두 길을 연다:
+  POST /api/wealth/ask {q, scope}   → 받자마자 {ok, id, status:'생각 중'} · 뒤에서 협의체
+  GET  /api/wealth/ask/<id>         → {ok, id, status('생각 중'|'답함'|'대기'), sec, progress{m1,m2,merge}, answer?, note?}
+
+흐름(서비스는 장부에 직접 쓰지 않는다 — book.py와 같은 길):
+  ① 질문 → 자료 폴더 거울 wealth/book.json의 qa 맨 앞(status '생각 중', engine 'api-2') + 작업 줄 {op:'qa'}(wealth-book이 장부 wealth/qa/<id>.json으로)
+  ② 재료(서버가 계산 — 모델은 계산하지 않음): 그 범위 보유·비중(거울), 최신 판단 요약·트리거, 질문 종목 + 보유 종목의 숫자
+     (허브 stock/data/px 종가 → 50·200일선 이격·52주 고점 대비·1년·3개월·QQQ 대비 1년 베타, core/data/yf_est.json derived,
+      core/data/companies/us_profile.json 시총 순위·PER·성장, 거울 etf_look의 ETF 속 겹침)
+  ③ 위원 1 '실적·밸류' + 위원 2 '추세·포트 위험·반론' 동시에(각 60초 상한, 서로 안 봄) → 합치기 한 번(30초 상한, 넘으면 코드로 합침).
+     사실만 묻는 질문은 위원 한 명(JUDGE.md 11절). 모델은 core/models/roles.json judge 등급(이름 박지 않음).
+  ④ 답 → 거울 qa 항목 + 작업 줄 {op:'qa_upd'} → wealth-book이 장부 qa 파일에(status '답함', answered_at, engine, 걸린 초, 토큰·어림 비용)
+     → 장부 notify()가 앱 푸시 "답이 왔어요".
+  ⑤ 둘 다 실패·하루 30문 넘음 → 예전 길(qa_req → wealth-judge-req가 B 일감), 화면에 "협의체가 늦어 전략실로 넘김".
+질문·종목·보유는 공개 허브 어디에도 쓰지 않는다(이 파일은 코드만). 표준 라이브러리만.
+
+    python3 core/wealth/ask_api.py selftest
+"""
+import datetime as dt
+import json
+import os
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
+KST = dt.timezone(dt.timedelta(hours=9))
+API = os.environ.get('ANTHROPIC_BASE_URL', 'https://api.anthropic.com').rstrip('/')
+
+DAY_CAP = 30          # 하루 30문(넘으면 B로)
+MEMBER_S = 60         # 위원 한 명 상한(초)
+MERGE_S = 30          # 합치기 상한(초)
+STALE_S = 300         # '생각 중'인데 일꾼이 없고 5분 넘으면 B로 넘김(서비스가 다시 켜진 경우)
+QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
+SCOPE_RE = re.compile(r'^(all|a\d{1,4})$')
+PRICE = {'claude-fable-5-2': (10.0, 50.0), 'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-5-5': (0.1, 0.5)}
+CONCL = ('산다', '일부', '기다린다', '안 산다', '판다', '유지')
+
+# 살까·팔까·비중(판단) — 이 말이 있으면 협의체 2명. 없고 사실 말만 있으면 1명.
+JUDGE_W = re.compile(r'살까|사도|사야|팔까|팔아|팔고|매수|매도|비중|늘릴|줄일|늘려|줄여|담을|담아|교체|갈아|추가|정리|빼|넣|들어가|손절|익절|어떻게 할|할까|괜찮|좋을까|어때|전망|들고|보유|유지|리밸런')
+FACT_W = re.compile(r'뭐야|뭐하는|무슨 회사|언제|얼마|몇|가격|주가|배당일|배당금|실적 발표|발표일|뜻|의미|무엇|누구|어디')
+
+SYSTEM = """너는 석스님(개인 투자자) 자산관리사의 협의체 위원이다. 입력은 [질문]과 서버가 계산해 둔 [재료 JSON]이다.
+지킬 것(core/wealth/JUDGE.md):
+- 그 순간 최고의 판단을 낸다. 숫자는 재료 JSON에 있는 값만 쓰고 새로 계산하거나 지어내지 않는다. 재료에 없으면 '자료 없음'이라고 쓴다. 숫자마다 무엇의 값인지 밝힌다.
+- 현금 비중을 권하지 않는다. 수비 수단은 저베타 종목·ETF, 그리고 단기채 ETF 최대 20% — 꼭지라고 보는 변곡점 근처에서만, 그때는 되돌아올 조건을 같이 건다.
+- 공격은 베타가 큰 쪽, 수비는 베타가 낮은 쪽(재료의 beta 숫자로 고른다). 계좌당 8종목 상한 — 새로 사면 9종목이 되면 무엇을 뺄지 말한다.
+- 개별 기업 추천은 미국 시총 150위 안(재료 mcap_rank)에서만(ETF는 예외). 물어본 기업이 150위 밖이면 답은 하되 line 끝에 '추천 풀 밖'.
+- 기계적 손절(−15%)·꼭지 점수만으로 강한 매도·차트만으로 결론을 내지 않는다. 이미 하락을 맞은 뒤 '그냥 버티라'로 끝내지 않고 숫자 조건의 행동을 준다.
+- 한국어 한다체, 짧고 분명하게. 투자 결정은 석스님 몫이라는 말은 붙이지 않는다(화면에 따로 있다)."""
+
+LENS = {
+    'm1': ('실적·밸류', '실적 성장·추정치 변화(30일)·밸류(선행 PER·성장 대비)·목표가 여유로 결론을 낸다.'),
+    'm2': ('추세·포트 위험·반론', '추세(50·200일선·52주 고점 대비·QQQ 대비)·베타·포트 겹침(ETF 속 포함)·8종목 상한·깨지는 조건을 보고, '
+                          '실적·밸류만 보는 위원이 놓칠 반론을 반드시 하나 이상 낸다.'),
+}
+
+MEMBER_OUT = """답은 JSON 하나만(설명·코드 울타리 없이):
+{"conclusion":"산다|일부|기다린다|안 산다|판다|유지 중 하나","confidence":0~100 정수,"line":"한 줄 결론 45자 안",
+ "reasons":[{"axis":"실적|밸류|추세|포트|위험","text":"숫자 포함 한 문장"}],"risks":["한 문장"],
+ "actions":[{"target":"티커","cond":{"type":"price_below|price_above|from_high|ma_gap|eps_cut|manual","value":숫자,"ma":50|200,"text":"manual일 때 조건 글"},"action":"그때 할 일"}]}
+reasons 3~5개, risks 1~3개, actions 1~3개(조건은 숫자로)."""
+
+FACT_OUT = """사실을 묻는 질문이다. 판단·권유 없이 재료의 사실로만 짧게 답한다. 답은 JSON 하나만:
+{"conclusion":"사실","confidence":0~100,"line":"답 한 줄 60자 안","reasons":[{"axis":"사실","text":"숫자·날짜 포함 한 문장"}]}
+reasons 1~4개. 재료에 없으면 line에 '자료 없음'과 어디서 확인하면 되는지."""
+
+MERGE_SYS = """너는 석스님 자산관리사 협의체의 의장이다. 두 위원의 의견(JSON)을 받아 최종 답 하나로 합친다.
+- 둘의 결론이 같으면 근거를 합쳐 정리한다. 다르면 갈린 점을 'split'에 그대로 밝히고, 더 나은 쪽을 고른 까닭을 line이나 reasons에 쓴다.
+- 위원이 쓰지 않은 숫자를 새로 만들지 않는다. 현금 권고 금지·8종목 상한·추천 풀 150위 원칙은 위원과 같다.
+답은 JSON 하나만:
+{"conclusion":"산다|일부|기다린다|안 산다|판다|유지","confidence":0~100,"line":"한 줄 결론 45자 안",
+ "reasons":[{"axis":"…","text":"…"}],"triggers":[{"target":"티커","cond":{…위원과 같은 꼴},"action":"…"}],
+ "remove":"8종목이 넘으면 뺄 것(없으면 빈 글)","split":"갈린 점(같으면 빈 글)"}"""
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def stamp():
+    return now().isoformat(timespec='seconds')
+
+
+def jl(p, d=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return d
+
+
+def jfrom(t):
+    t = re.sub(r'```(?:json)?', '', t or '').strip()
+    try:
+        return json.loads(t)
+    except Exception:
+        i = t.find('{')
+        if i < 0:
+            return None
+        try:
+            return json.JSONDecoder().raw_decode(t[i:])[0]
+        except Exception:
+            return None
+
+
+def judge_model():
+    try:
+        return jl(os.path.join(HUB, 'core', 'models', 'roles.json'))['tiers']['judge']['model']
+    except Exception:
+        return 'claude-opus-5-5'
+
+
+def classify(q):
+    """'judge'(살까/팔까·비중 — 협의체) | 'fact'(사실 — 한 명). 애매하면 judge(11절: 판단은 모두 협의체)."""
+    if JUDGE_W.search(q or ''):
+        return 'judge'
+    return 'fact' if FACT_W.search(q or '') else 'judge'
+
+
+# ───────────── 재료(코드가 계산) ─────────────
+_CACHE = {}
+
+
+def _cached(path, build):
+    try:
+        m = os.path.getmtime(path)
+    except OSError:
+        return None
+    c = _CACHE.get(path)
+    if c and c[0] == m:
+        return c[1]
+    v = build(jl(path))
+    _CACHE[path] = (m, v)
+    return v
+
+
+def profiles(hub=HUB):
+    """us_profile → {티커: 필요한 칸만} + 시총 순위(ETF 빼고). 설명 글은 버려 메모리를 아낌(서비스 MemoryMax 80M)."""
+    keep = ('name', 'name_ko', 'sector', 'industry_ko', 'etf', 'mcap', 'pe', 'fpe', 'eps_yoy', 'sales_yoy', 'eps_next_y', 'pm', 'div_yield', 'earnings')
+
+    def build(u):
+        if not isinstance(u, dict):
+            return {}
+        cols = u.get('cols') or []
+        out = {}
+        for r in u.get('rows') or []:
+            d = dict(zip(cols, r))
+            if d.get('t'):
+                out[d['t']] = {k: d.get(k) for k in keep}
+        rank = sorted((t for t, d in out.items() if not d.get('etf') and isinstance(d.get('mcap'), (int, float))), key=lambda t: -out[t]['mcap'])
+        for i, t in enumerate(rank, 1):
+            out[t]['mcap_rank'] = i
+        out['_asof'] = (u.get('rows') or [[None]])[0][-1] if u.get('rows') else None
+        return out
+    return _cached(os.path.join(hub, 'core', 'data', 'companies', 'us_profile.json'), build) or {}
+
+
+def yf(hub=HUB):
+    def build(y):
+        y = y if isinstance(y, dict) else {}
+        out = {'_at': str(y.get('at') or '')[:10]}
+        for t, d in (y.get('data') or {}).items():
+            if isinstance(d, dict):
+                tr = ((d.get('eps_trend') or {}).get('+1y') or {})
+                out[t] = {**(d.get('derived') or {}), 'eps_next_y': tr.get('current'), 'tgt_mean': (d.get('price_targets') or {}).get('mean')}
+        return out
+    return _cached(os.path.join(hub, 'core', 'data', 'yf_est.json'), build) or {}
+
+
+def px(t, hub=HUB):
+    """허브 stock/data/px/<키>.json → [(날짜, 종가)] (없으면 [])."""
+    if not re.match(r'^[A-Za-z0-9][A-Za-z0-9.\-^=_]{0,15}$', t or ''):
+        return []
+    f = jl(os.path.join(hub, 'stock', 'data', 'px', f'{t}.json'))
+    if not isinstance(f, dict) or not f.get('c'):
+        return []
+    d0 = int(f['d0'])
+    d = dt.date(d0 // 10000, d0 // 100 % 100, d0 % 100)
+    out = [(d, float(f['c'][0]))]
+    for step, c in zip(f.get('dd') or [], f['c'][1:]):
+        d = d + dt.timedelta(days=int(step))
+        out.append((d, float(c)))
+    return out[-400:]
+
+
+def beta(a, m, n=252):
+    """일간 수익률 베타(날짜를 맞춰서). 표본 60일 미만이면 None."""
+    mm = dict(m)
+    pairs = [(c, mm[d]) for d, c in a[-(n + 1):] if d in mm]
+    if len(pairs) < 61:
+        return None
+    ra = [pairs[i][0] / pairs[i - 1][0] - 1 for i in range(1, len(pairs))]
+    rm = [pairs[i][1] / pairs[i - 1][1] - 1 for i in range(1, len(pairs))]
+    ma, mb = sum(ra) / len(ra), sum(rm) / len(rm)
+    v = sum((x - mb) ** 2 for x in rm)
+    return round(sum((x - ma) * (y - mb) for x, y in zip(ra, rm)) / v, 2) if v else None
+
+
+def tech(t, qqq, hub=HUB):
+    a = px(t, hub)
+    if len(a) < 30:
+        return None
+    c = [x[1] for x in a]
+    last = c[-1]
+    o = {'asof': str(a[-1][0]), 'close': round(last, 2)}
+    if len(c) >= 50:
+        o['vs_ma50_pct'] = round((last / (sum(c[-50:]) / 50) - 1) * 100, 1)
+    if len(c) >= 200:
+        o['vs_ma200_pct'] = round((last / (sum(c[-200:]) / 200) - 1) * 100, 1)
+        o['ma200'] = round(sum(c[-200:]) / 200, 2)
+    o['from_52w_high_pct'] = round((last / max(c[-252:]) - 1) * 100, 1)
+    o['high_52w'] = round(max(c[-252:]), 2)
+    if len(c) > 252:
+        o['ret_1y_pct'] = round((last / c[-253] - 1) * 100, 1)
+    if len(c) > 63:
+        o['ret_3m_pct'] = round((last / c[-64] - 1) * 100, 1)
+        if len(qqq) > 63:
+            o['vs_qqq_3m_pp'] = round(o['ret_3m_pct'] - (qqq[-1][1] / qqq[-64][1] - 1) * 100, 1)
+    o['beta_qqq_1y'] = beta(a, qqq)
+    return o
+
+
+def _rows_of(v):
+    if isinstance(v, dict):
+        for k in ('rows', 'holdings', 'positions', 'items'):
+            if isinstance(v.get(k), list):
+                return v[k]
+        return []
+    return v if isinstance(v, list) else []
+
+
+def held(book, scope):
+    """거울 → {계좌 id: [{t, qty, cur, name, avg}]} (scope 'all'이면 전부). 현금(CASH*) 뺌."""
+    src = ((book or {}).get('holdings') or {}).get('accounts') or {}
+    out = {}
+    for aid, v in (src.items() if isinstance(src, dict) else []):
+        if scope != 'all' and aid != scope:
+            continue
+        for r in _rows_of(v):
+            if not isinstance(r, dict):
+                continue
+            t = str(r.get('ticker') or r.get('key') or '').strip()
+            try:
+                q = float(r.get('qty') or 0)
+            except (TypeError, ValueError):
+                q = 0
+            if not t or t.upper().startswith('CASH') or q <= 0:
+                continue
+            out.setdefault(aid, []).append({'t': t, 'qty': q, 'cur': r.get('cur') or ('KRW' if t[:1].isdigit() else 'USD'),
+                                            'name': r.get('name') or '', 'avg': r.get('avg')})
+    return out
+
+
+def weights(H, hub=HUB):
+    """보유 → [{t, name, w(%), pl(%)}](원화 환산 — 환율은 stock/data/px/FX_USDKRW 마지막 값)."""
+    fx = px('FX_USDKRW', hub)
+    fx = fx[-1][1] if fx else 1400.0
+    agg = {}
+    for rows in H.values():
+        for r in rows:
+            p = px(r['t'], hub)
+            last = p[-1][1] if p else (float(r['avg']) if r.get('avg') else None)
+            if last is None:
+                continue
+            v = last * r['qty'] * (fx if r['cur'] == 'USD' else 1)
+            a = agg.setdefault(r['t'], {'t': r['t'], 'name': r['name'], 'v': 0.0, 'cost': 0.0})
+            a['v'] += v
+            if r.get('avg'):
+                a['cost'] += float(r['avg']) * r['qty'] * (fx if r['cur'] == 'USD' else 1)
+    tot = sum(a['v'] for a in agg.values()) or 1
+    out = []
+    for a in sorted(agg.values(), key=lambda x: -x['v']):
+        out.append({'t': a['t'], 'name': a['name'], 'w': round(a['v'] / tot * 100, 1),
+                    'pl': round((a['v'] / a['cost'] - 1) * 100, 1) if a['cost'] else None})
+    return out
+
+
+def tickers_in(q, H, prof):
+    """질문에 나온 종목: 영문 대문자 티커(시세·명부에 있는 것) + 보유 종목 이름 + 명부 한국어 이름. 최대 6개."""
+    out = []
+    for m in re.findall(r'(?<![A-Za-z])([A-Z]{1,5}(?:\.[A-Z])?)(?![A-Za-z])', q or ''):
+        if m in prof or os.path.exists(os.path.join(HUB, 'stock', 'data', 'px', f'{m}.json')):
+            out.append(m)
+    for m in re.findall(r'\b(\d{6})\b', q or ''):
+        out.append(m)
+    low = (q or '').lower()
+    for rows in H.values():
+        for r in rows:
+            n = (r.get('name') or '').strip()
+            if n and len(n) >= 2 and n.lower() in low:
+                out.append(r['t'])
+    if len(out) < 6:
+        for t, d in prof.items():
+            nk = (d or {}).get('name_ko') if isinstance(d, dict) else None
+            if nk and len(nk) >= 2 and nk in (q or ''):
+                out.append(t)
+    seen = []
+    for t in out:
+        if t not in seen:
+            seen.append(t)
+    return seen[:6]
+
+
+def material(data, hub, q, scope, book=None):
+    """질문 하나의 재료(JSON) — 서버 계산 숫자만."""
+    book = book if isinstance(book, dict) else (jl(os.path.join(data, 'wealth', 'book.json'), {}) or {})
+    scope = scope if SCOPE_RE.match(scope or '') else 'all'
+    H = held(book, scope)
+    prof, Y = profiles(hub), yf(hub)
+    qqq = px('QQQ', hub)
+    W = weights(H, hub)
+    asked = tickers_in(q, H, prof)
+    names = {a.get('id'): a.get('name') for a in ((book.get('accounts') or {}).get('accounts') or []) if isinstance(a, dict)}
+    look = list(dict.fromkeys(asked + [w['t'] for w in W]))[:16]
+    nums = {}
+    for t in look:
+        p = prof.get(t) or {}
+        y = Y.get(t) or {}
+        d = {'held': any(w['t'] == t for w in W), 'asked': t in asked}
+        if p:
+            d.update({k: p.get(k) for k in ('name', 'name_ko', 'sector', 'industry_ko', 'etf', 'mcap', 'mcap_rank', 'pe', 'fpe', 'sales_yoy',
+                                              'eps_yoy', 'pm', 'div_yield', 'earnings') if p.get(k) is not None})
+            if p.get('mcap') is not None:
+                d['mcap_note'] = '백만 달러'
+            if not p.get('etf') and p.get('mcap_rank'):
+                d['in_pool_150'] = p['mcap_rank'] <= 150
+        if y:
+            d['est'] = {k: y.get(k) for k in ('fpe', 'egt', 'rev30', 'trend30_pct', 'tgt', 'n', 'eps_next_y') if y.get(k) is not None}
+        tk = tech(t, qqq, hub)
+        if tk:
+            d['px'] = tk
+            if y.get('tgt') and tk.get('close'):
+                d['tgt_upside_pct'] = round((y['tgt'] / tk['close'] - 1) * 100, 1)
+        nums[t] = d
+    # 포트 베타(비중 가중, 베타 있는 것만)
+    bw = [(w['w'], (nums.get(w['t']) or {}).get('px', {}).get('beta_qqq_1y')) for w in W]
+    bw = [(a, b) for a, b in bw if b is not None]
+    port_beta = round(sum(a * b for a, b in bw) / sum(a for a, _ in bw), 2) if bw else None
+    # ETF 속 겹침(질문 종목이 보유 ETF 안에 얼마나)
+    etfs = ((book.get('etf_look') or {}).get('etfs') or {})
+    overlap = []
+    for t in asked:
+        via = []
+        for w in W:
+            e = etfs.get(w['t'])
+            for r in (e or {}).get('rows') or []:
+                if str(r.get('k') or '').upper() == t.upper() and r.get('w'):
+                    via.append({'etf': w['t'], 'etf_w': w['w'], 'in_etf_w': r['w'], 'through_pct': round(w['w'] * float(r['w']) / 100, 2)})
+        direct = next((w['w'] for w in W if w['t'] == t), 0)
+        if via or direct:
+            overlap.append({'t': t, 'direct_w': direct, 'via_etf': via, 'total_w': round(direct + sum(v['through_pct'] for v in via), 2)})
+    # 최신 판단 요약
+    J = (book.get('judgments') or {}).get(scope if scope != 'all' else 'all') or (book.get('judgments') or {}).get('all') or {}
+    j = J.get('latest') or {}
+    arr = lambda x: x if isinstance(x, list) else ([x] if x else [])
+    tx = lambda x: x if isinstance(x, str) else (x.get('text') or x.get('what') or x.get('why') or '') if isinstance(x, dict) else str(x)
+    judg = None
+    if j:
+        judg = {'at': j.get('at') or j.get('made'), 'verdict': j.get('verdict'), 'headline': j.get('headline'),
+                'do_now': [tx(x) for x in arr(j.get('do_now'))][:3],
+                'stocks': [{'t': s.get('ticker') or s.get('key'), 'call': (s.get('mine') or {}).get('call') if isinstance(s.get('mine'), dict) else s.get('mine')}
+                           for s in arr(j.get('stocks')) if isinstance(s, dict)][:12]}
+    trig = [{'target': x.get('target'), 'cond': x.get('cond'), 'action': x.get('action'), 'state': x.get('state')}
+            for x in (book.get('triggers') or []) if isinstance(x, dict) and (scope == 'all' or not x.get('account') or x.get('account') == scope)][:10]
+    return {'asof': f'{now():%Y-%m-%d %H:%M} KST', 'scope': scope, 'scope_name': '모아보기(전 계좌)' if scope == 'all' else names.get(scope, scope),
+            'accounts': {names.get(a, a): len(r) for a, r in H.items()}, 'max_per_account': 8,
+            'holdings': W, 'port_beta_qqq_1y': port_beta, 'asked': asked, 'numbers': nums, 'etf_overlap': overlap,
+            'judgment': judg, 'triggers': trig,
+            'src': {'px': 'stock/data/px(종가)', 'est': f"yf_est {Y.get('_at') or ''}", 'profile': f"us_profile {prof.get('_asof') or ''}",
+                    'beta': 'QQQ 대비 1년 일간'}}
+
+
+# ───────────── 모델 부르기 ─────────────
+def call(key, model, system, user, max_tokens, timeout):
+    """(JSON, usage). key가 비면 RuntimeError."""
+    if not key:
+        raise RuntimeError('키 없음')
+    body = {'model': model, 'max_tokens': max_tokens, 'system': system, 'messages': [{'role': 'user', 'content': user}]}
+    req = urllib.request.Request(API + '/v1/messages', data=json.dumps(body).encode(),
+                                 headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        res = json.loads(r.read().decode())
+    txt = ''.join(c.get('text', '') for c in res.get('content', []) if c.get('type') == 'text')
+    return jfrom(txt), res.get('usage') or {}
+
+
+def usd(model, usage):
+    p = PRICE.get(model, (4.0, 20.0))
+    i = (usage.get('input_tokens') or 0) + (usage.get('cache_creation_input_tokens') or 0) + (usage.get('cache_read_input_tokens') or 0)
+    return round(i / 1e6 * p[0] + (usage.get('output_tokens') or 0) / 1e6 * p[1], 4)
+
+
+def timed(fn, limit):
+    """fn()을 limit초 안에. (결과, 오류) — 넘으면 (None, '시간 넘김'), 뒤에 남은 일꾼은 버림(데몬)."""
+    box = {}
+
+    def run():
+        try:
+            box['v'] = fn()
+        except Exception as e:  # noqa: BLE001
+            box['e'] = f'{type(e).__name__}' + (f' {e.code}' if isinstance(e, urllib.error.HTTPError) else '')
+    th = threading.Thread(target=run, daemon=True)
+    th.start()
+    th.join(limit)
+    if th.is_alive():
+        return None, '시간 넘김'
+    return box.get('v'), box.get('e')
+
+
+def _ok_member(o, fact=False):
+    return isinstance(o, dict) and isinstance(o.get('line'), str) and (fact or o.get('conclusion') in CONCL)
+
+
+def code_merge(ms):
+    """합치기가 늦거나 틀렸을 때 — 확신 높은 위원을 앞에, 둘 다 보이게."""
+    ms = sorted(ms, key=lambda m: -(m['out'].get('confidence') or 0))
+    a = ms[0]['out']
+    same = len(ms) == 1 or all(m['out'].get('conclusion') == a.get('conclusion') for m in ms)
+    conf = round(sum(m['out'].get('confidence') or 0 for m in ms) / len(ms)) if same else a.get('confidence')
+    trig = []
+    for m in ms:
+        trig += [x for x in (m['out'].get('actions') or []) if isinstance(x, dict)]
+    split = '' if same else ' / '.join(f"{m['lens']}: {m['out'].get('conclusion')}" for m in ms)
+    return {'conclusion': a.get('conclusion'), 'confidence': conf, 'line': a.get('line'),
+            'reasons': [r for m in ms for r in (m['out'].get('reasons') or [])][:6], 'triggers': trig[:4], 'remove': '',
+            'split': split, 'merged_by': 'code'}
+
+
+# ───────────── 협의체 일꾼 ─────────────
+class Asker:
+    def __init__(self, data, book_mod, key_fn, hub=HUB):
+        self.data, self.B, self.key_fn, self.hub = data, book_mod, key_fn, hub
+        self.dir = os.path.join(data, 'wealth', 'ask')
+        self.lock = threading.Lock()
+        self.live = {}   # id → 진행 상태(메모리)
+
+    # 파일
+    def _p(self, qid):
+        return os.path.join(self.dir, f'{qid}.json')
+
+    def _save(self, st):
+        self.B._write(self._p(st['id']), st)
+
+    def _count(self, add=False):
+        p = os.path.join(self.dir, f'_count_{now():%Y-%m-%d}.json')
+        with self.lock:
+            n = (jl(p, {}) or {}).get('n', 0)
+            if add:
+                self.B._write(p, {'n': n + 1, 'at': stamp()})
+            return n
+
+    def _mirror(self, qid, fields, new=None):
+        """거울 qa 항목 고치기(없으면 new를 맨 앞에) + 작업 줄(wealth-book이 장부로)."""
+        P = self.B._paths(self.data)
+        with self.B.LOCK:
+            b = self.B._load(P['mirror'])
+            if not isinstance(b, dict):
+                b = self.B._empty_book()
+            qa = list(b.get('qa') or [])
+            if new is not None:
+                qa = [new] + [x for x in qa if x.get('id') != qid]
+                self.B._append(P['ops'], {'op': 'qa', 'id': qid, 'q': new['q'], 'at': new['at'], 'status': new['status'], 'engine': new.get('engine')})
+            for x in qa:
+                if x.get('id') == qid:
+                    x.update(fields)
+            b['qa'] = qa[:50]
+            self.B._write(P['mirror'], b)
+            if fields:
+                self.B._append(P['ops'], {'op': 'qa_upd', 'id': qid, 'set': fields, 'at': stamp()})
+
+    def _to_b(self, qid, at, note):
+        """예전 길 — qa_req를 두면 wealth-judge-req가 B 일감을 낸다."""
+        self.B._write(os.path.join(self.B._paths(self.data)['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': at})
+        self._mirror(qid, {'status': '대기', 'note': note})
+
+    # 길
+    def start(self, q, scope):
+        q = re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(q or '')).strip()
+        if not q:
+            raise ValueError('질문이 비었음')
+        if len(q) > 2000:
+            raise ValueError('질문은 2000자 안')
+        scope = scope if SCOPE_RE.match(str(scope or '')) else 'all'
+        qid = f'{now():%Y%m%d-%H%M%S}-{os.urandom(2).hex()}'
+        at = stamp()
+        kind = classify(q)
+        if self._count() >= DAY_CAP:
+            self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '대기', 'engine': 'b'})
+            self._to_b(qid, at, f'오늘 {DAY_CAP}문을 넘어 전략실로 넘김')
+            return {'ok': True, 'id': qid, 'status': '대기', 'note': f'오늘 {DAY_CAP}문을 넘어 전략실로 넘겼어요'}
+        self._count(add=True)
+        st = {'id': qid, 'at': at, 'scope': scope, 'kind': kind, 'status': '생각 중', 't0': time.time(),
+              'progress': {'m1': 'wait', 'm2': 'wait' if kind == 'judge' else 'skip', 'merge': 'wait' if kind == 'judge' else 'skip'}}
+        with self.lock:
+            self.live[qid] = st
+        self._save(st)
+        self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '생각 중', 'engine': 'api-2', 'scope': scope})
+        threading.Thread(target=self._work, args=(qid, q, scope, kind), daemon=True).start()
+        return {'ok': True, 'id': qid, 'status': '생각 중', 'kind': kind, 'progress': st['progress']}
+
+    def get(self, qid):
+        if not QID_RE.match(qid or ''):
+            return None
+        with self.lock:
+            st = self.live.get(qid)
+        st = dict(st) if st else jl(self._p(qid))
+        if not isinstance(st, dict):
+            return None
+        if st.get('status') == '생각 중' and qid not in self.live and time.time() - float(st.get('t0') or 0) > STALE_S:
+            st['status'], st['note'] = '대기', '협의체가 늦어 전략실로 넘김'   # 서비스가 다시 켜져 일꾼이 사라짐
+            self._save(st)
+            self._to_b(qid, st.get('at'), st['note'])
+        out = {k: st.get(k) for k in ('id', 'status', 'kind', 'progress', 'answer', 'note', 'answered_at', 'sec', 'at')}
+        if st.get('status') == '생각 중':
+            out['sec'] = round(time.time() - float(st.get('t0') or time.time()), 1)
+        return {'ok': True, **out}
+
+    def progress_of(self, qid):
+        with self.lock:
+            st = self.live.get(qid)
+            return (dict(st.get('progress') or {}), round(time.time() - st['t0'], 1)) if st else (None, None)
+
+    def _set(self, qid, **kw):
+        with self.lock:
+            st = self.live.get(qid)
+            if st:
+                if 'progress' in kw:
+                    st['progress'] = {**st['progress'], **kw.pop('progress')}
+                st.update(kw)
+
+    def _work(self, qid, q, scope, kind):
+        t0 = time.time()
+        model = judge_model()
+        key = self.key_fn() if self.key_fn else ''
+        use = {'input_tokens': 0, 'output_tokens': 0}
+        cost = 0.0
+        try:
+            mat = material(self.data, self.hub, q, scope)
+        except Exception as e:  # noqa: BLE001
+            mat = {'error': f'재료 못 만듦 {type(e).__name__}'}
+        user = '[질문]\n' + q + '\n\n[재료 JSON]\n' + json.dumps(mat, ensure_ascii=False, separators=(',', ':'))
+        seats = ['m1'] if kind == 'fact' else ['m1', 'm2']
+        res = {}
+
+        def member(s):
+            def go():
+                if kind == 'fact':
+                    sysm = SYSTEM + '\n\n' + FACT_OUT
+                else:
+                    sysm = SYSTEM + f"\n\n너의 자리: 위원 {s[-1]} '{LENS[s][0]}' — {LENS[s][1]} 다른 위원의 의견은 보지 않는다.\n\n" + MEMBER_OUT
+                out, u = call(key, model, sysm, user, 1500, MEMBER_S)
+                if not _ok_member(out, kind == 'fact'):
+                    raise ValueError('모양이 틀림')
+                return out, u
+            v, err = timed(go, MEMBER_S)
+            res[s] = (v, err)
+            self._set(qid, progress={s: 'done' if v else 'fail'})
+        ths = [threading.Thread(target=member, args=(s,), daemon=True) for s in seats]
+        for th in ths:
+            th.start()
+        for th in ths:
+            th.join(MEMBER_S + 5)
+        ms = []
+        for s in seats:
+            v, err = res.get(s) or (None, '시간 넘김')
+            if v:
+                out, u = v
+                for k in use:
+                    use[k] += u.get(k) or 0
+                cost += usd(model, u)
+                ms.append({'seat': s, 'lens': LENS[s][0] if kind == 'judge' else '사실', 'out': out})
+        if not ms:
+            errs = ', '.join(f"{s}:{(res.get(s) or (None, '시간 넘김'))[1]}" for s in seats)
+            self._finish_fail(qid, f'협의체가 늦어 전략실로 넘김({errs})', t0)
+            return
+        council = [{'seat': m['seat'], 'model': model, 'lens': m['lens'], 'conclusion': m['out'].get('conclusion'),
+                    'confidence': m['out'].get('confidence'), 'line': m['out'].get('line'), 'reasons': m['out'].get('reasons'),
+                    'risks': m['out'].get('risks'), 'actions': m['out'].get('actions')} for m in ms]
+        if kind == 'fact':
+            a = ms[0]['out']
+            ans = {'conclusion': '사실', 'confidence': a.get('confidence'), 'line': a.get('line'), 'reasons': a.get('reasons') or [],
+                   'triggers': [], 'remove': '', 'council': council, 'alternatives': []}
+        else:
+            fin = None
+            if len(ms) == 2:
+                self._set(qid, progress={'merge': 'run'})
+                left = max(8, MERGE_S - max(0, time.time() - t0 - MEMBER_S))
+                mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
+                v, err = timed(lambda: call(key, model, MERGE_SYS, mu, 1300, left), left)
+                if v and isinstance(v[0], dict) and v[0].get('conclusion') in CONCL and v[0].get('line'):
+                    fin = v[0]
+                    for k in use:
+                        use[k] += v[1].get(k) or 0
+                    cost += usd(model, v[1])
+                    fin['merged_by'] = 'model'
+                self._set(qid, progress={'merge': 'done' if fin else 'code'})
+            else:
+                self._set(qid, progress={'merge': 'skip'})
+            fin = fin or code_merge(ms)
+            ans = {'conclusion': fin.get('conclusion'), 'confidence': fin.get('confidence'), 'line': fin.get('line'),
+                   'reasons': fin.get('reasons') or [], 'triggers': fin.get('triggers') or [], 'remove': fin.get('remove') or '',
+                   'split': fin.get('split') or '', 'council': council, 'alternatives': [], 'merged_by': fin.get('merged_by')}
+        sec = round(time.time() - t0, 1)
+        ans['by'] = f"API 협의체 {len(ms)}명({model})" if kind == 'judge' else f'API 한 명({model})'
+        t = stamp()
+        fields = {'status': '답함', 'answer': ans, 'answered_at': t, 'engine': 'api-2', 'sec': sec,
+                  'usage': use, 'usd': round(cost, 4), 'model': model}
+        self._mirror(qid, fields)
+        with self.lock:
+            st = self.live.pop(qid, None) or {'id': qid}
+        st.update({'status': '답함', 'answer': ans, 'answered_at': t, 'sec': sec, 'usage': use, 'usd': round(cost, 4)})
+        st['progress'] = {**(st.get('progress') or {})}
+        self._save(st)
+
+    def _finish_fail(self, qid, note, t0):
+        with self.lock:
+            st = self.live.pop(qid, None) or {'id': qid}
+        st.update({'status': '대기', 'note': note, 'sec': round(time.time() - t0, 1)})
+        self._save(st)
+        self._to_b(qid, st.get('at') or stamp(), '협의체가 늦어 전략실로 넘김')
+
+
+def selftest():
+    import tempfile
+    import importlib.util as ilu
+    sp = ilu.spec_from_file_location('wealth_book', os.path.join(HERE, 'book.py'))
+    B = ilu.module_from_spec(sp)
+    sp.loader.exec_module(B)
+    assert classify('지금 더 사도 될까?') == 'judge' and classify('배당일이 언제야') == 'fact' and classify('어떻게 봐') == 'judge'
+    d = tempfile.mkdtemp()
+    book = {'accounts': {'accounts': [{'id': 'a1', 'name': '시험 계좌'}]},
+            'holdings': {'accounts': {'a1': {'holdings': [{'ticker': 'QQQ', 'qty': 3, 'cur': 'USD', 'name': '시험 ETF', 'avg': 100}]}}}}
+    os.makedirs(os.path.join(d, 'wealth'))
+    json.dump(book, open(os.path.join(d, 'wealth', 'book.json'), 'w'))
+    m = material(d, HUB, 'QQQ 더 사도 될까?', 'a1')
+    assert m['asked'] == ['QQQ'] and m['holdings'][0]['w'] == 100.0, m
+    # 가짜 모델로 협의체 한 바퀴
+    global call
+    real = call
+    calls = []
+
+    def fake(key, model, system, user, mt, to):
+        calls.append(system[:10])
+        if '의장' in system:
+            return {'conclusion': '일부', 'confidence': 70, 'line': '나눠 산다', 'reasons': [{'axis': '실적', 'text': 'x'}], 'triggers': []}, {'input_tokens': 1000, 'output_tokens': 200}
+        return {'conclusion': '일부', 'confidence': 65, 'line': '일부만', 'reasons': [], 'risks': [], 'actions': []}, {'input_tokens': 2000, 'output_tokens': 300}
+    call = fake
+    try:
+        A = Asker(d, B, lambda: 'k')
+        r = A.start('QQQ 더 사도 될까?', 'a1')
+        for _ in range(50):
+            g = A.get(r['id'])
+            if g['status'] != '생각 중':
+                break
+            time.sleep(0.1)
+        assert g['status'] == '답함' and g['answer']['conclusion'] == '일부' and len(g['answer']['council']) == 2, g
+        mir = jl(os.path.join(d, 'wealth', 'book.json'))
+        assert mir['qa'][0]['status'] == '답함' and mir['qa'][0]['engine'] == 'api-2'
+        ops = B._jsonl(B._paths(d)['ops'])
+        assert [o['op'] for o in ops] == ['qa', 'qa_upd'], ops
+        # 실패 → B로
+        call = lambda *a, **k: (_ for _ in ()).throw(RuntimeError('x'))
+        r2 = A.start('얼마야 QQQ', 'all')
+        for _ in range(50):
+            g2 = A.get(r2['id'])
+            if g2['status'] != '생각 중':
+                break
+            time.sleep(0.1)
+        assert g2['status'] == '대기' and os.path.exists(os.path.join(d, 'wealth', 'in', 'qa_req', f"{r2['id']}.json")), g2
+    finally:
+        call = real
+    print(f'ask_api selftest 통과(재료 종목 {len(m["numbers"])}·가짜 호출 {len(calls)})')
+    return 0
+
+
+if __name__ == '__main__':
+    import sys
+    sys.exit(selftest() if sys.argv[1:2] == ['selftest'] else (print(__doc__) or 0))
