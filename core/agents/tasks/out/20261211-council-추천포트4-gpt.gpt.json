@@ -1,0 +1,129 @@
+{
+ "id": "20261211-council-추천포트4-gpt",
+ "to": "gpt",
+ "title": "협의체 추천 포트 새로 짜기 — 반론석",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "job": "council_seats",
+ "seat": "gpt",
+ "started": "2026-12-11T19:59:51+09:00",
+ "finished": "2026-12-11T20:02:01+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "반론석 — AI의 다음 수익원은 전력 설비의 수주가 매출로, 소프트웨어 사용량이 유료 계약으로 바뀌는 곳에서 찾는다.",
+  "ports": [
+   {
+    "direction": "공격",
+    "thesis": "[추정] 반도체 출하, 전력 설비 납품, 업무용 AI 유료화에 나눠 건다. 향후 2~3개월에는 수주가 매출과 이익 추정치 상향으로 이어지는지 본다.",
+    "holdings": [
+     {
+      "ticker": "SMH",
+      "weight": 30,
+      "kind": "ETF",
+      "why": "가속기와 메모리, 제조 장비에 분산해 차세대 칩 출하가 공급망 전반의 매출로 이어지는 구간에 노출된다."
+     },
+     {
+      "ticker": "PAVE",
+      "weight": 25,
+      "kind": "ETF",
+      "why": "전력 접속과 배전 설비 증설이 장비 및 시공 발주로 이어지는 경로에 투자하며 수주잔고의 매출 전환을 본다."
+     },
+     {
+      "ticker": "IGV",
+      "weight": 20,
+      "kind": "ETF",
+      "why": "업무용 소프트웨어의 AI 기능이 유료 계약과 갱신 단가에 반영될 때 실적 개선에 참여할 수 있다."
+     },
+     {
+      "ticker": "XLE",
+      "weight": 25,
+      "kind": "ETF",
+      "why": "에너지 업종의 이익 추정치 상향에 노출되며, 다음 실적에서 가격 강세가 잉여현금흐름으로 이어지는지 본다."
+     }
+    ],
+    "break": "반도체 매출 전망 하향과 설비투자 축소가 함께 나오면 SMH, 전력 장비 수주 둔화와 납품 지연이 겹치면 PAVE를 제외한다. 유료 AI 계약 증가에도 소프트웨어 이익 추정치가 하락하면 IGV, 에너지 이익 추정치가 두 달 연속 하향되면 XLE를 제외한다. [추정] 9월 말 기준 PAVE 수익률을 두 기간 모두 0%로 놓고 시작 비중을 재조정 없이 보유했을 때 3년·5년 CAGR은 각각 30.3%, 21.9%다. QQQ의 같은 기간 순자산가치 기준 CAGR은 28.0%, 16.3%였다. [QQQ](https://www.invesco.com/us/en/insights/qqq-quarterly-outlook.html) [SMH](https://www.vaneck.com/us/en/investments/semiconductor-etf-smh-fact-sheet.pdf) [IGV](https://www.ishares.com/us/products/239771/ishares-expanded-tech-software-sector-etf-igv) [XLE](https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-xle.pdf) [전력 설비 수주](https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-reports-record-third-quarter-2026-results.html) [에너지 이익 추정치](https://go.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_120426.pdf#page=9)",
+    "expect": {
+     "cagr_vs_qqq": "위",
+     "mdd_guess_pct": -35
+    }
+   },
+   {
+    "direction": "방어",
+    "thesis": "[추정] 반도체로 수익률을 끌어올리고 금·에너지·선물 전략으로 물가 충격을 분산한다. 경기침체가 오면 에너지와 반도체의 동반 하락을 먼저 점검한다.",
+    "holdings": [
+     {
+      "ticker": "SMH",
+      "weight": 30,
+      "kind": "ETF",
+      "why": "방어 자산의 비중을 확보하면서도 AI 반도체와 제조 장비의 이익 성장에 참여해 수익률 목표를 추구한다."
+     },
+     {
+      "ticker": "GLD",
+      "weight": 30,
+      "kind": "ETF",
+      "why": "기업 이익과 별개로 움직이는 금 현물에 노출되며 실질금리와 달러 변동이 방어 효과에 미치는 영향을 본다."
+     },
+     {
+      "ticker": "XLE",
+      "weight": 25,
+      "kind": "ETF",
+      "why": "공급 충격으로 에너지 가격이 오를 때 생산업체의 현금흐름이 성장주 손실을 일부 상쇄할 가능성에 주목한다."
+     },
+     {
+      "ticker": "DBMF",
+      "weight": 15,
+      "kind": "ETF",
+      "why": "금리·통화·원자재 선물에서 상승과 하락 추세를 모두 활용해 주식과 금이 함께 밀리는 국면에 대비한다."
+     }
+    ],
+    "break": "다음 실적에서 반도체 이익 전망이 꺾이면 SMH, 원유 재고 증가와 에너지 이익 추정치 하향이 두 달 겹치면 XLE를 제외한다. 두 차례 주식 조정에서 GLD나 DBMF가 각각 손실을 키우면 해당 편입을 재검토한다. [추정] 9월 말 기준 DBMF 수익률을 두 기간 모두 0%로 놓은 무재조정 민감도 계산에서 3년·5년 CAGR은 35.0%, 24.8%다. 2022년 초에 같은 비중으로 시작했다면 연간 총수익률은 약 +9%였다. 2022년 장중·일별 고점 대비 낙폭은 확인하지 못했다. [SMH 투자설명서](https://vaneck.onlineprospectus.net/VanEck/MOB_library/MOB_data/LIB_SummaryProspectus/SMHSUM/SMHSUM.pdf#page=9) [GLD](https://www.ssga.com/library-content/products/factsheets/etfs/apac/factsheet-jp-ja-gld.pdf) [GLD 2022년](https://www.spdrgoldshares.com/media/GLD/file/ETF-GLD_20221231.pdf) [XLE 2022년](https://www.sec.gov/Archives/edgar/data/1064641/000119312523016290/d435817d485bpos.htm) [DBMF](https://www.imgp.com/wp-content/uploads/2026/04/DBMF_FACTSHEET_EN.pdf)",
+    "expect": {
+     "cagr_vs_qqq": "아래",
+     "mdd_guess_pct": -22
+    }
+   },
+   {
+    "direction": "노후",
+    "thesis": "[추정] S&P 500 상승에는 현물과 완충형 ETF로 참여하고 단기 국채로 낙폭을 줄인다. -10% 안쪽을 우선하면 강한 상승장에서 지수보다 뒤처질 수 있다.",
+    "holdings": [
+     {
+      "ticker": "BALT",
+      "weight": 30,
+      "kind": "ETF",
+      "why": "분기 말 기준 첫 20% 하락 완충을 추구해 주식 급락에 대비하며 분기마다 새 상승 상한을 확인한다."
+     },
+     {
+      "ticker": "PDEC",
+      "weight": 25,
+      "kind": "ETF",
+      "why": "연간 첫 15% 하락 완충을 추구하며 분기형과 다른 만기 구조로 중간 조정 뒤의 회복에도 참여한다."
+     },
+     {
+      "ticker": "SGOV",
+      "weight": 25,
+      "kind": "ETF",
+      "why": "만기 3개월 이내 미국 국채로 금리 민감도를 낮추고 주식이 하락할 때 비중을 복원할 유동성을 확보한다."
+     },
+     {
+      "ticker": "SPY",
+      "weight": 20,
+      "kind": "ETF",
+      "why": "S&P 500 기업 이익이 개선될 때 상한 없이 참여해 완충형 ETF가 놓치는 강한 상승분을 일부 보완한다."
+     }
+    ],
+    "break": "분기 갱신 때 BALT의 비용 차감 후 상승 상한이 같은 기간 단기 국채 수익률을 밑돌거나, PDEC의 진입가 기준 잔여 완충이 10% 미만이면 해당 편입을 재검토한다. [추정] 포트의 일별 낙폭이 -10%를 넘으면 방어 설계가 깨진 것으로 본다. S&P 500 수준의 총수익률 목표는 미검증이며 강세장에서는 미달을 예상한다. [BALT](https://www.innovatoretfs.com/etf/?ticker=BALT) [PDEC](https://www.innovatoretfs.com/etf/default.aspx?ticker=PDEC) [SGOV](https://www.ishares.com/us/products/314116/sgov)",
+    "expect": {
+     "cagr_vs_qqq": "아래",
+     "mdd_guess_pct": -9
+    }
+   }
+  ],
+  "warn": [
+   "과거 CAGR 민감도 계산은 시작 비중을 재조정하지 않는 가정이어서 반도체 비중이 30%를 넘도록 불어날 수 있다. 30% 상한을 유지했을 때의 3년·5년 CAGR과 일별 MDD는 미검증이다. expect는 향후 상대 CAGR과 낙폭에 대한 [추정]이다. 로컬 공통 지침과 전략실 답장은 실행 환경 오류로 읽지 못했고, 읽기 전용 권한으로 결과를 발송하지 못했다.",
+   "11월 XLK 순유입은 30억 달러였고 나머지 S&P 업종 ETF에서는 합계 55억 달러가 빠졌다. 기술주 전체로 들어온 자금을 소프트웨어나 전력 설비의 매수세로 해석하면 뒤늦은 진입이 될 수 있다. 완충형 ETF도 기간 중 진입가와 일별 평가가격에 따라 목표 낙폭을 넘을 수 있다. [11월 자금 흐름](https://insight.factset.com/u.s.-etf-monthly-summary-november-2026-results) [완충 조건](https://www.innovatoretfs.com/etf/default.aspx?ticker=PDEC)"
+  ]
+ }
+}
