@@ -19,6 +19,9 @@
 질문·종목·보유는 공개 허브 어디에도 쓰지 않는다(이 파일은 코드만). 표준 라이브러리만.
 
     python3 core/wealth/ask_api.py selftest
+    python3 core/wealth/ask_api.py trial <자료 폴더> "<질문>" [scope]     # 서버 시험(임시 폴더, 출력은 숫자만)
+    python3 core/wealth/ask_api.py replay <자료 폴더> <qid> [같은 qid …]  # B로 넘어간 질문을 고친 길로 한 번 답함
+실패하면 GET·상태 파일·장부 qa에 err(위원별 HTTP 코드+본문 앞 300자, 모양 실패면 받은 글 앞 300자 — 키 값 없음)가 남는다.
 """
 import datetime as dt
 import json
@@ -26,6 +29,7 @@ import os
 import re
 import threading
 import time
+import sys
 import urllib.error
 import urllib.request
 
@@ -33,9 +37,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 API = os.environ.get('ANTHROPIC_BASE_URL', 'https://api.anthropic.com').rstrip('/')
+try:   # 공용 통로(키 나눔·장부·예산판) — 서버 키가 있으면 이 길로(12/12 첫 실측 실패 고침)
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+    import claude_api as CA
+except Exception:  # noqa: BLE001
+    CA = None
+KEY_RE = re.compile(r'sk-ant-[A-Za-z0-9_\-]+')
 
 DAY_CAP = 30          # 하루 30문(넘으면 B로)
 MEMBER_S = 60         # 위원 한 명 상한(초)
+MEMBER_TOK = 2600     # 위원 max_tokens — 12/12 첫 실측에서 1500은 한국어 JSON이 끊김(둘 다 ~16초 실패)으로 봄
+MERGE_TOK = 2000
 MERGE_S = 30          # 합치기 상한(초)
 STALE_S = 300         # '생각 중'인데 일꾼이 없고 5분 넘으면 B로 넘김(서비스가 다시 켜진 경우)
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
@@ -54,7 +66,8 @@ SYSTEM = """너는 석스님(개인 투자자) 자산관리사의 협의체 위�
 - 공격은 베타가 큰 쪽, 수비는 베타가 낮은 쪽(재료의 beta 숫자로 고른다). 계좌당 8종목 상한 — 새로 사면 9종목이 되면 무엇을 뺄지 말한다.
 - 개별 기업 추천은 미국 시총 150위 안(재료 mcap_rank)에서만(ETF는 예외). 물어본 기업이 150위 밖이면 답은 하되 line 끝에 '추천 풀 밖'.
 - 기계적 손절(−15%)·꼭지 점수만으로 강한 매도·차트만으로 결론을 내지 않는다. 이미 하락을 맞은 뒤 '그냥 버티라'로 끝내지 않고 숫자 조건의 행동을 준다.
-- 한국어 한다체, 짧고 분명하게. 투자 결정은 석스님 몫이라는 말은 붙이지 않는다(화면에 따로 있다)."""
+- 한국어 한다체, 짧고 분명하게. 투자 결정은 석스님 몫이라는 말은 붙이지 않는다(화면에 따로 있다).
+- 비중을 묻는 질문이면 conclusion은 늘리면 '일부'(더 삼)·줄이면 '판다'(일부 팖)·그대로면 '유지'로 고르고, 얼마나는 actions에 쓴다."""
 
 LENS = {
     'm1': ('실적·밸류', '실적 성장·추정치 변화(30일)·밸류(선행 PER·성장 대비)·목표가 여유로 결론을 낸다.'),
@@ -66,11 +79,12 @@ MEMBER_OUT = """답은 JSON 하나만(설명·코드 울타리 없이):
 {"conclusion":"산다|일부|기다린다|안 산다|판다|유지 중 하나","confidence":0~100 정수,"line":"한 줄 결론 45자 안",
  "reasons":[{"axis":"실적|밸류|추세|포트|위험","text":"숫자 포함 한 문장"}],"risks":["한 문장"],
  "actions":[{"target":"티커","cond":{"type":"price_below|price_above|from_high|ma_gap|eps_cut|manual","value":숫자,"ma":50|200,"text":"manual일 때 조건 글"},"action":"그때 할 일"}]}
-reasons 3~5개, risks 1~3개, actions 1~3개(조건은 숫자로)."""
+reasons 3~4개, risks 1~2개, actions 1~3개(조건은 숫자로). 문장마다 60자 안.
+마지막 확인: 답 전체가 { 로 시작해 } 로 끝나는 JSON 하나다(앞뒤 글·코드 블록 없음)."""
 
 FACT_OUT = """사실을 묻는 질문이다. 판단·권유 없이 재료의 사실로만 짧게 답한다. 답은 JSON 하나만:
 {"conclusion":"사실","confidence":0~100,"line":"답 한 줄 60자 안","reasons":[{"axis":"사실","text":"숫자·날짜 포함 한 문장"}]}
-reasons 1~4개. 재료에 없으면 line에 '자료 없음'과 어디서 확인하면 되는지."""
+reasons 1~4개. 재료에 없으면 line에 '자료 없음'과 어디서 확인하면 되는지. 앞뒤 글·코드 블록 없이 { 로 시작해 } 로 끝낸다."""
 
 MERGE_SYS = """너는 석스님 자산관리사 협의체의 의장이다. 두 위원의 의견(JSON)을 받아 최종 답 하나로 합친다.
 - 둘의 결론이 같으면 근거를 합쳐 정리한다. 다르면 갈린 점을 'split'에 그대로 밝히고, 더 나은 쪽을 고른 까닭을 line이나 reasons에 쓴다.
@@ -78,7 +92,8 @@ MERGE_SYS = """너는 석스님 자산관리사 협의체의 의장이다. 두 �
 답은 JSON 하나만:
 {"conclusion":"산다|일부|기다린다|안 산다|판다|유지","confidence":0~100,"line":"한 줄 결론 45자 안",
  "reasons":[{"axis":"…","text":"…"}],"triggers":[{"target":"티커","cond":{…위원과 같은 꼴},"action":"…"}],
- "remove":"8종목이 넘으면 뺄 것(없으면 빈 글)","split":"갈린 점(같으면 빈 글)"}"""
+ "remove":"8종목이 넘으면 뺄 것(없으면 빈 글)","split":"갈린 점(같으면 빈 글)"}
+앞뒤 글·코드 블록 없이 { 로 시작해 } 로 끝낸다."""
 
 
 def now():
@@ -98,7 +113,7 @@ def jl(p, d=None):
 
 
 def jfrom(t):
-    t = re.sub(r'```(?:json)?', '', t or '').strip()
+    t = re.sub(r'```[A-Za-z]*', '', t or '').strip()
     try:
         return json.loads(t)
     except Exception:
@@ -387,21 +402,57 @@ def material(data, hub, q, scope, book=None):
 
 
 # ───────────── 모델 부르기 ─────────────
+class ShapeError(ValueError):
+    """모델 답이 JSON 모양이 아님 — 받은 글 앞부분을 달고 다님(까닭 남기기)."""
+
+
+def _shape(txt, stop=None):
+    o = jfrom(txt)
+    if isinstance(o, dict):
+        return o
+    t = (txt or '').strip()
+    cut = stop == 'max_tokens' or (t and not t.endswith('}'))
+    raise ShapeError(('길이 한도에서 끊김 ' if cut else 'JSON 아님 ') + f'(글 {len(t)}자) 앞: ' + t[:300])
+
+
 def call(key, model, system, user, max_tokens, timeout):
-    """(JSON, usage). key가 비면 RuntimeError."""
+    """(JSON, usage). 서버 키가 있으면 공용 통로 core/tools/claude_api(키 나눔·장부·예산판 칸 ask, 스트림),
+    없으면 설정 금고 키로 바로. 둘 다 없으면 RuntimeError. 모양이 틀리면 ShapeError(받은 글 앞 300자)."""
+    if CA is not None and CA._keys():
+        m = CA.Meter('wealth', 'ask', bucket='ask')
+        txt = CA.call(m, 'ask', model, [system], [user], max_tokens=max_tokens, tries=2, timeout=timeout, cache=False)
+        c = m.calls[-1] if m.calls else {}
+        u = {'input_tokens': (c.get('in') or 0) + (c.get('cache_write') or 0) + (c.get('cache_read') or 0), 'output_tokens': c.get('out') or 0,
+             'model': c.get('model') or model, 'usd': c.get('usd')}
+        return _shape(txt), u
     if not key:
-        raise RuntimeError('키 없음')
+        raise RuntimeError('키 없음(서버 키·설정 금고 둘 다 비어 있음)')
     body = {'model': model, 'max_tokens': max_tokens, 'system': system, 'messages': [{'role': 'user', 'content': user}]}
     req = urllib.request.Request(API + '/v1/messages', data=json.dumps(body).encode(),
                                  headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         res = json.loads(r.read().decode())
     txt = ''.join(c.get('text', '') for c in res.get('content', []) if c.get('type') == 'text')
-    return jfrom(txt), res.get('usage') or {}
+    return _shape(txt, res.get('stop_reason')), res.get('usage') or {}
+
+
+def why(e):
+    """오류 → 한 줄 까닭(HTTP 코드 + 응답 본문 앞 300자 / 모양 실패면 받은 글 앞 300자). 키 값은 지움."""
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            body = e.read().decode('utf-8', 'replace')
+        except Exception:  # noqa: BLE001
+            body = ''
+        t = f'HTTP {e.code} ' + body[:300]
+    else:
+        t = f'{type(e).__name__} {e}'
+    return KEY_RE.sub('sk-ant-…', t)[:400]
 
 
 def usd(model, usage):
-    p = PRICE.get(model, (4.0, 20.0))
+    if usage.get('usd') is not None:   # 공용 통로가 셈한 값(실제 쓴 모델 기준)
+        return float(usage['usd'])
+    p = PRICE.get(usage.get('model') or model, (4.0, 20.0))
     i = (usage.get('input_tokens') or 0) + (usage.get('cache_creation_input_tokens') or 0) + (usage.get('cache_read_input_tokens') or 0)
     return round(i / 1e6 * p[0] + (usage.get('output_tokens') or 0) / 1e6 * p[1], 4)
 
@@ -414,7 +465,7 @@ def timed(fn, limit):
         try:
             box['v'] = fn()
         except Exception as e:  # noqa: BLE001
-            box['e'] = f'{type(e).__name__}' + (f' {e.code}' if isinstance(e, urllib.error.HTTPError) else '')
+            box['e'] = why(e)
     th = threading.Thread(target=run, daemon=True)
     th.start()
     th.join(limit)
@@ -448,11 +499,36 @@ def _clean(o):
     return o
 
 
+def norm_concl(c):
+    """결론 말을 여섯 가지로(모델이 '일부 매도'·'비중 축소'처럼 써도 받음). 못 맞추면 None."""
+    c = str(c or '').strip()
+    if c in CONCL:
+        return c
+    for w, v in (('안 사', '안 산다'), ('사지 않', '안 산다'), ('매수 보류', '기다린다'), ('기다', '기다린다'), ('관망', '기다린다'), ('보류', '기다린다'),
+                 ('축소', '판다'), ('줄', '판다'), ('매도', '판다'), ('판', '판다'), ('정리', '판다'), ('일부', '일부'), ('분할', '일부'), ('나눠', '일부'),
+                 ('늘', '일부'), ('확대', '일부'), ('매수', '산다'), ('산다', '산다'), ('사', '산다'), ('유지', '유지'), ('보유', '유지'), ('홀드', '유지'), ('조정', '유지')):
+        if w in c:
+            return v
+    return None
+
+
 def _ok_member(o, fact=False):
-    ok = isinstance(o, dict) and isinstance(o.get('line'), str) and (fact or o.get('conclusion') in CONCL)
-    if ok:
-        _clean(o)
-    return ok
+    if not isinstance(o, dict):
+        return False
+    if not isinstance(o.get('line'), str) or not o['line'].strip():
+        for k in ('answer', 'summary', 'headline', 'one_line'):
+            if isinstance(o.get(k), str) and o[k].strip():
+                o['line'] = o[k]
+                break
+    if not isinstance(o.get('line'), str) or not o['line'].strip():
+        return False
+    if not fact:
+        c = norm_concl(o.get('conclusion'))
+        if not c:
+            return False
+        o['conclusion'] = c
+    _clean(o)
+    return True
 
 
 def code_merge(ms):
@@ -516,7 +592,7 @@ class Asker:
             if fields:
                 self.B._append(P['ops'], {'op': 'qa_upd', 'id': qid, 'set': fields, 'at': stamp()})
 
-    def _to_b(self, qid, at, note):
+    def _to_b(self, qid, at, note, err=None):
         """예전 길 — qa_req를 두면 wealth-judge-req가 B 일감을 낸다. 질문마다 한 번만(최신 상태를 다시 읽고, 요청을 먼저 쓴 뒤 상태를 바꿈)."""
         with self.lock:
             st = jl(self._p(qid), {}) or {}
@@ -524,8 +600,10 @@ class Asker:
                 return False
             self.B._write(os.path.join(self.B._paths(self.data)['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': at})
             st.update({'id': qid, 'status': '대기', 'note': note, 'handed': stamp()})
+            if err:
+                st['err'] = err
             self._save(st)
-        self._mirror(qid, {'status': '대기', 'note': note})
+        self._mirror(qid, {'status': '대기', 'note': note, **({'err': err} if err else {})})
         return True
 
     # 길
@@ -580,7 +658,7 @@ class Asker:
                 st = {**st, 'status': '답함', 'answer': m['answer'], 'answered_at': m.get('answered_at'), 'note': None}
             elif m and m.get('status') == '대기' and st.get('status') == '생각 중' and qid not in self.live:
                 st = {**st, 'status': '대기', 'note': m.get('note') or '전략실로 넘김'}
-        out = {k: st.get(k) for k in ('id', 'status', 'kind', 'progress', 'answer', 'note', 'answered_at', 'sec', 'at')}
+        out = {k: st.get(k) for k in ('id', 'status', 'kind', 'progress', 'answer', 'note', 'answered_at', 'sec', 'at', 'err')}
         if st.get('status') == '생각 중':
             out['sec'] = round(time.time() - float(st.get('t0') or time.time()), 1)
         return {'ok': True, **out}
@@ -605,7 +683,7 @@ class Asker:
             try:
                 self._work(qid, q, scope, kind)
             except Exception as e:  # noqa: BLE001
-                self._finish_fail(qid, f'협의체 오류({type(e).__name__}) — 전략실로 넘김', t0)
+                self._finish_fail(qid, '협의체 오류 — 전략실로 넘김', t0, err=why(e))
 
     def _work(self, qid, q, scope, kind):
         t0 = time.time()
@@ -616,7 +694,7 @@ class Asker:
         try:
             mat = material(self.data, self.hub, q, scope)
         except Exception as e:  # noqa: BLE001 — 재료 없이 모델에 묻지 않음(두 번째 시각 GPT 7)
-            self._finish_fail(qid, f'재료 못 만듦({type(e).__name__}) — 전략실로 넘김', t0)
+            self._finish_fail(qid, '재료 못 만듦 — 전략실로 넘김', t0, err=why(e))
             return
         user = '[질문]\n' + q + '\n\n[재료 JSON]\n' + json.dumps(mat, ensure_ascii=False, separators=(',', ':'))
         seats = ['m1'] if kind == 'fact' else ['m1', 'm2']
@@ -628,9 +706,9 @@ class Asker:
                     sysm = SYSTEM + '\n\n' + FACT_OUT
                 else:
                     sysm = SYSTEM + f"\n\n너의 자리: 위원 {s[-1]} '{LENS[s][0]}' — {LENS[s][1]} 다른 위원의 의견은 보지 않는다.\n\n" + MEMBER_OUT
-                out, u = call(key, model, sysm, user, 1500, MEMBER_S)
+                out, u = call(key, model, sysm, user, MEMBER_TOK, MEMBER_S)
                 if not _ok_member(out, kind == 'fact'):
-                    raise ValueError('모양이 틀림')
+                    raise ShapeError('칸이 틀림(line·conclusion) 받은 것: ' + json.dumps(out, ensure_ascii=False)[:300])
                 return out, u
             v, err = timed(go, MEMBER_S)
             res[s] = (v, err)
@@ -649,13 +727,14 @@ class Asker:
                     use[k] += u.get(k) or 0
                 cost += usd(model, u)
                 ms.append({'seat': s, 'lens': LENS[s][0] if kind == 'judge' else '사실', 'out': out})
+        errs = {s: (res.get(s) or (None, '시간 넘김'))[1] for s in seats if not (res.get(s) or (None,))[0]}
         if not ms:
-            errs = ', '.join(f"{s}:{(res.get(s) or (None, '시간 넘김'))[1]}" for s in seats)
-            self._finish_fail(qid, f'협의체가 늦어 전략실로 넘김({errs})', t0)
+            self._finish_fail(qid, '협의체가 답하지 못해 전략실로 넘김', t0, err=errs)
             return
         council = [{'seat': m['seat'], 'model': model, 'lens': m['lens'], 'conclusion': m['out'].get('conclusion'),
                     'confidence': m['out'].get('confidence'), 'line': m['out'].get('line'), 'reasons': m['out'].get('reasons'),
                     'risks': m['out'].get('risks'), 'actions': m['out'].get('actions')} for m in ms]
+        merr = None
         if kind == 'fact':
             a = ms[0]['out']
             ans = {'conclusion': '사실', 'confidence': a.get('confidence'), 'line': a.get('line'), 'reasons': a.get('reasons') or [],
@@ -666,14 +745,17 @@ class Asker:
                 self._set(qid, progress={'merge': 'run'})
                 left = max(8, MERGE_S - max(0, time.time() - t0 - MEMBER_S))
                 mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
-                v, err = timed(lambda: call(key, model, MERGE_SYS, mu, 1300, left), left)
-                if v and isinstance(v[0], dict) and v[0].get('conclusion') in CONCL and isinstance(v[0].get('line'), str):
+                v, err = timed(lambda: call(key, model, MERGE_SYS, mu, MERGE_TOK, left), left)
+                if v and isinstance(v[0], dict) and norm_concl(v[0].get('conclusion')) and isinstance(v[0].get('line'), str):
+                    v[0]['conclusion'] = norm_concl(v[0]['conclusion'])
                     fin = _clean(v[0])
                     for k in use:
                         use[k] += v[1].get(k) or 0
                     cost += usd(model, v[1])
                     fin['merged_by'] = 'model'
                 self._set(qid, progress={'merge': 'done' if fin else 'code'})
+                if not fin:
+                    merr = err or ('칸이 틀림 받은 것: ' + json.dumps((v or [None])[0], ensure_ascii=False)[:300])
             else:
                 self._set(qid, progress={'merge': 'skip'})
             fin = fin or code_merge(ms)
@@ -685,20 +767,23 @@ class Asker:
         t = stamp()
         fields = {'status': '답함', 'answer': ans, 'answered_at': t, 'engine': 'api-2', 'sec': sec,
                   'usage': use, 'usd': round(cost, 4), 'model': model}
+        if errs or merr:   # 한 위원·합치기만 실패해도 까닭은 남김(키 값 없음)
+            fields['err'] = {**errs, **({'merge': merr} if merr else {})}
         with self.lock:
             st = dict(self.live.get(qid) or {'id': qid})
-        st.update({'status': '답함', 'answer': ans, 'answered_at': t, 'sec': sec, 'usage': use, 'usd': round(cost, 4)})
+        st.update({'status': '답함', 'answer': ans, 'answered_at': t, 'sec': sec, 'usage': use, 'usd': round(cost, 4), 'err': fields.get('err')})
         self._save(st)            # 디스크에 먼저 — 그다음 live에서 뺌(두 번째 시각 GPT 2)
         with self.lock:
             self.live.pop(qid, None)
         self._mirror(qid, fields)
 
-    def _finish_fail(self, qid, note, t0):
+    def _finish_fail(self, qid, note, t0, err=None):
+        """실패 — 까닭(err: 위원별 HTTP 코드+본문 앞 300자 또는 받은 글 앞 300자, 키 값 없음)을 상태 파일·GET·장부 qa에 남기고 B로."""
         with self.lock:
             st = dict(self.live.get(qid) or jl(self._p(qid), {}) or {'id': qid})
-        st.update({'status': '생각 중', 'note': note, 'sec': round(time.time() - t0, 1)})
+        st.update({'status': '생각 중', 'note': note, 'sec': round(time.time() - t0, 1), 'err': err or note})
         self._save(st)
-        self._to_b(qid, st.get('at') or stamp(), '협의체가 늦어 전략실로 넘김')
+        self._to_b(qid, st.get('at') or stamp(), note, err=err or note)
         with self.lock:
             self.live.pop(qid, None)
 
@@ -750,12 +835,103 @@ def selftest():
                 break
             time.sleep(0.1)
         assert g2['status'] == '대기' and os.path.exists(os.path.join(d, 'wealth', 'in', 'qa_req', f"{r2['id']}.json")), g2
+        assert g2.get('err') and 'RuntimeError x' in json.dumps(g2['err'], ensure_ascii=False), g2   # 까닭이 GET에 남음
+        assert norm_concl('일부 매도') == '판다' and norm_concl('비중 축소') == '판다' and norm_concl('유지') == '유지' and norm_concl('') is None
+        try:
+            _shape('{"conclusion":"일부","line":"나눠')
+            raise AssertionError('끊긴 JSON을 받아 줌')
+        except ShapeError as e:
+            assert '끊김' in str(e)
+        assert _shape('```json\n{"a":1}\n```') == {'a': 1}
+        assert 'sk-ant-…' in why(RuntimeError('sk-ant-api03-abcDEF_12-x 거절'))
     finally:
         call = real
     print(f'ask_api selftest 통과(재료 종목 {len(m["numbers"])}·가짜 호출 {len(calls)})')
     return 0
 
 
+def _book_mod():
+    import importlib.util as ilu
+    sp = ilu.spec_from_file_location('wealth_book', os.path.join(HERE, 'book.py'))
+    B = ilu.module_from_spec(sp)
+    sp.loader.exec_module(B)
+    return B
+
+
+def _brief(st):
+    """질문·종목 없이 숫자만(편지·로그용)."""
+    a = st.get('answer') or {}
+    return {'id': st.get('id'), 'status': st.get('status'), 'kind': st.get('kind'), 'sec': st.get('sec'), 'usd': st.get('usd'),
+            'usage': st.get('usage'), 'merged_by': a.get('merged_by'), 'members_ok': len(a.get('council') or []),
+            'progress': st.get('progress'), 'err': st.get('err')}
+
+
+def replay(data, qid, also=()):
+    """서버에서: 이미 B로 넘어간 질문(qid)을 고친 길로 한 번 답한다(질문은 거울 qa에서 읽음 — 출력엔 숫자만).
+    also의 qid들은 같은 질문 — 같은 답을 붙이고 모두 '답함'.  python3 core/wealth/ask_api.py replay <자료 폴더> <qid> [같은 qid …]"""
+    B = _book_mod()
+    A = Asker(data, B, lambda: '')
+    b = jl(os.path.join(data, 'wealth', 'book.json'), {}) or {}
+    m = next((x for x in b.get('qa') or [] if isinstance(x, dict) and x.get('id') == qid), None)
+    if not m or not m.get('q'):
+        raise SystemExit(f'거울 qa에 {qid} 없음')
+    if m.get('status') == '답함' and m.get('answer'):
+        print(json.dumps({'id': qid, 'skip': '이미 답함'}, ensure_ascii=False))
+        return 0
+    kind = classify(m['q'])
+    st = jl(A._p(qid), {}) or {'id': qid, 'at': m.get('at')}
+    st.update({'kind': kind, 'status': '생각 중', 't0': time.time(),
+               'progress': {'m1': 'wait', 'm2': 'wait' if kind == 'judge' else 'skip', 'merge': 'wait' if kind == 'judge' else 'skip'}})
+    with A.lock:
+        A.live[qid] = st
+    A._work(qid, m['q'], m.get('scope') or 'all', kind)
+    st = jl(A._p(qid), {}) or {}
+    print(json.dumps(_brief(st), ensure_ascii=False))
+    if st.get('status') != '답함':
+        return 1
+    for q2 in also:
+        if not QID_RE.match(q2):
+            continue
+        s2 = jl(A._p(q2), {}) or {'id': q2}
+        s2.update({'status': '답함', 'answer': st['answer'], 'answered_at': st.get('answered_at'), 'sec': st.get('sec'), 'same_as': qid})
+        A._save(s2)
+        A._mirror(q2, {'status': '답함', 'answer': st['answer'], 'answered_at': st.get('answered_at'), 'engine': 'api-2',
+                       'sec': st.get('sec'), 'note': f'같은 질문 {qid}의 답'})
+        print(json.dumps({'id': q2, 'status': '답함', 'same_as': qid}, ensure_ascii=False))
+    return 0
+
+
+def trial(data, q, scope='all'):
+    """서버 시험: 장부 거울을 임시 폴더로 복사해 한 문 끝까지(진짜 장부·거울은 안 건드림). 출력은 숫자만.
+    python3 core/wealth/ask_api.py trial <자료 폴더> "<질문>" [scope]"""
+    import shutil
+    import tempfile
+    d = tempfile.mkdtemp(prefix='ask-trial-')
+    try:
+        os.makedirs(os.path.join(d, 'wealth'))
+        shutil.copy(os.path.join(data, 'wealth', 'book.json'), os.path.join(d, 'wealth', 'book.json'))
+        A = Asker(d, _book_mod(), lambda: '')
+        r = A.start(q, scope)
+        t = time.time()
+        while time.time() - t < 200:
+            g = A.get(r['id'])
+            if g['status'] != '생각 중':
+                break
+            time.sleep(1)
+        st = jl(A._p(r['id']), {}) or {}
+        print(json.dumps(_brief({**st, **{k: g.get(k) for k in ('status', 'progress', 'err')}}), ensure_ascii=False))
+        return 0 if g['status'] == '답함' else 1
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == '__main__':
-    import sys
-    sys.exit(selftest() if sys.argv[1:2] == ['selftest'] else (print(__doc__) or 0))
+    a = sys.argv[1:]
+    if a[:1] == ['selftest']:
+        sys.exit(selftest())
+    if a[:1] == ['replay'] and len(a) >= 3:
+        sys.exit(replay(a[1], a[2], a[3:]))
+    if a[:1] == ['trial'] and len(a) >= 3:
+        sys.exit(trial(a[1], a[2], a[3] if len(a) > 3 else 'all'))
+    print(__doc__)
+    sys.exit(0)
