@@ -62,6 +62,26 @@ NUMBERS = [('spx', 'spx', 'S&P 500'), ('ndx', 'ndx', '나스닥 100'), ('sox', '
 # 조건판 계열 → numfill 별칭(계약 2판 4절 ifthen.series)
 IF_ALIAS = {'spx': 'spx', 'ndx': 'ndx', 'vix': 'vix', 'us10y': 'us10y', 'hy': 'hy_oas', 'dxy': 'dxy', 'wti': 'wti', 'gold': 'gold', 'kospi': 'kospi'}
 ODDS_KEYS = ('fomc_next', 'recession_2026', 'recession_2027', 'cpi_mom_next', 'cpi_yoy_next')
+BROKER_TAIL = re.compile(r'\s*(금융투자|투자증권|증권|리서치센터|리서치)$')
+BROKER_SKIP = {'', '증권사미상', '미상', '?', '알수없음'}
+IND_NAME = {'semi': '반도체', 'semiconductor': '반도체', 'semiconductors': '반도체', 'memory': '메모리',
+            'ai-infrastructure': 'AI인프라', 'ai-infra': 'AI인프라', 'power-equipment': '전력', 'power': '전력',
+            'credit': '신용', 'bond': '채권', 'korea-bond': '한국금리', 'us-equity': '미국증시', 'korea-equity': '한국증시',
+            'taiwan-equity': '대만증시', 'defense': '방산', 'fiscal': '재정', 'insurance': '보험', 'software': '소프트웨어',
+            'cyber': '사이버보안', 'cybersecurity': '사이버보안', 'ev': '전기차', 'battery': '2차전지', 'fx': '환율',
+            'commodities': '원자재', 'crypto': '디지털자산', '전력·유틸리티': '전력'}
+
+
+def broker_name(b):
+    b = re.sub(r'\s+', '', str(b or ''))
+    return None if b in BROKER_SKIP else (BROKER_TAIL.sub('', b) or b)
+
+
+def ind_name(i):
+    i = str(i or '').strip()
+    return IND_NAME.get(i.lower(), IND_NAME.get(i, i)) or '기타'
+
+
 VIEWDIR = {'up': 'up', 'keep': 'keep', 'hold': 'keep', 'down': 'down', 'new': 'new', 'none': None}
 
 
@@ -113,6 +133,42 @@ def cards_of(ledger, ds, kind=None):
     return out
 
 
+_PRE_BAD = re.compile(r'[0-9A-Za-z조만억천/.]$')
+
+
+def num_ok(x):
+    """카드 숫자가 설명 글(what)의 같은 숫자와 단위로 맞는지. 앞에 조·만·억·영문·'/'가 붙은 자리에서 잘린 숫자(예: 1조4,148 → 4148,
+    GB300 대비 → 300 '대')는 False. 글에서 숫자를 못 찾으면 판단하지 않는다(True)."""
+    if not isinstance(x, dict) or x.get('v') in (None, ''):
+        return True
+    v, u, what = str(x.get('v')), str(x.get('u') or ''), str(x.get('what') or '')
+    try:
+        f = float(v)
+    except ValueError:
+        return True
+    ip, _, dp = v.partition('.')
+    forms = {v, f'{int(ip):,}' + ('.' + dp if dp else '') if ip.lstrip('-').isdigit() else v, f'{f:,.0f}' if f == int(f) else f'{f:,}'}
+    hit = False
+    for fm in forms:
+        for m in re.finditer(re.escape(fm), what):
+            hit = True
+            pre, post = what[:m.start()], what[m.end():]
+            if (not pre or not _PRE_BAD.search(pre)) and (not post or not post[0].isdigit()) and (not u or post.lstrip().startswith(u)):
+                return True
+    return not hit
+
+
+def clean_nums(c):
+    bad = 0
+    for x in c.get('nums') or []:
+        if isinstance(x, dict) and not num_ok(x):
+            x['bad'], x['v_raw'], x['v'] = 'unit', x.get('v'), None
+            bad += 1
+    if bad:
+        c['nums_bad'] = bad
+    return c
+
+
 def gists(ledger, ds):
     out = []
     for d in ds:
@@ -122,22 +178,58 @@ def gists(ledger, ds):
     return out
 
 
+def _thr_ids(c):
+    t = c.get('thr')
+    return [t] if isinstance(t, str) else [x for x in (t or []) if isinstance(x, str)]
+
+
 def threads(ledger, ds):
-    led = jload(os.path.join(ledger, 'threads', 'ledger.json')) or {}
-    led = led.get('threads', led) if isinstance(led, dict) else {}
+    """상위 실 — 12/11 고침: 실 목록은 허브 core/data/threads.json(목록), 한 주 움직임(n7)은 그 주 소화 카드의 thr 꼬리표로 센다.
+    금요일 주간 실 초안(week_draft)은 RUN-digest 5번 경로 L/digest/threads/ledger.json(옛 L/threads/ledger.json도 읽음)."""
+    defs = jload(os.path.join(HUB, 'core', 'data', 'threads.json')) or {}
+    defs = defs.get('threads', []) if isinstance(defs, dict) else defs
+    known = {t['id']: t for t in defs if isinstance(t, dict) and t.get('id')}
+    led = {}
+    for rel in (('digest', 'threads', 'ledger.json'), ('threads', 'ledger.json')):
+        x = jload(os.path.join(ledger, *rel))
+        if isinstance(x, dict):
+            x = x.get('threads', x)
+        if isinstance(x, list):
+            x = {t.get('id'): t for t in x if isinstance(t, dict) and t.get('id')}
+        if isinstance(x, dict) and x:
+            led = x
+            break
+    prev_ds = [d - dt.timedelta(days=7) for d in ds]
+    cnt, prev, first, last, recent = {}, {}, {}, {}, {}
+    for c in cards_of(ledger, ds):
+        for tid in _thr_ids(c):
+            if tid.startswith('win-'):
+                continue
+            cnt[tid] = cnt.get(tid, 0) + 1
+            first[tid] = min(first.get(tid, c['_day']), c['_day'])
+            last[tid] = max(last.get(tid, c['_day']), c['_day'])
+            if c.get('event_id'):
+                recent.setdefault(tid, []).append(c['event_id'])
+    for c in cards_of(ledger, prev_ds):
+        for tid in _thr_ids(c):
+            prev[tid] = prev.get(tid, 0) + 1
+    ids = set(known) | set(led) | {t for t in cnt if t.startswith('new:')}
     rows = []
-    for tid, t in (led.items() if isinstance(led, dict) else []):
-        if isinstance(t, dict):
-            rows.append(dict(id=tid, status=t.get('status'), n7=t.get('n7') or 0, first=t.get('first'), last=t.get('last'),
-                             cards=(t.get('cards') or [])[-6:], week_draft=t.get('week_draft')))
-    rows.sort(key=lambda r: -(r['n7'] or 0))
+    for tid in ids:
+        k, lg = known.get(tid) or {}, led.get(tid) if isinstance(led.get(tid), dict) else {}
+        rows.append(dict(id=tid, name=k.get('name') or lg.get('name'), status=lg.get('status') or k.get('status'),
+                         n7=cnt.get(tid, 0) or lg.get('n7') or 0, n7_prev=prev.get(tid, 0),
+                         first=first.get(tid) or lg.get('first') or k.get('since'), last=last.get(tid) or lg.get('last'),
+                         cards=(recent.get(tid) or lg.get('cards') or [])[-6:], week_draft=lg.get('week_draft')))
+    lg_first = {k: v.get('first') for k, v in led.items() if isinstance(v, dict)}
+    rows.sort(key=lambda r: (-(r['n7'] or 0), r['id']))
     draft = [{'id': r['id'], 'draft': r['week_draft']} for r in rows if r.get('week_draft')]
     w0 = ds[0].isoformat()
-    new = [r['id'] for r in rows if (r.get('first') or '') >= w0]
-    gone = [r['id'] for r in rows if (r.get('n7') or 0) == 0 and w0 > (r.get('last') or '') >= (ds[0] - dt.timedelta(days=7)).isoformat()]
+    new = [r['id'] for r in rows if r['n7'] and (r['id'].startswith('new:') or ((lg_first.get(r['id']) or known.get(r['id'], {}).get('since') or '') >= w0))]
+    gone = [r['id'] for r in rows if not r['n7'] and r['n7_prev']]
     for r in rows:
         r.pop('week_draft', None)
-    return rows[:8], draft, new, gone
+    return [r for r in rows if r['n7']][:8], draft, new, gone
 
 
 def lens(ledger, ds):
@@ -172,7 +264,7 @@ def tally(cards):
     tp_up = tp_down = 0
     for c in cards:
         r = c.get('report') or {}
-        b = r.get('broker') or ((c.get('src') or [{}])[0] or {}).get('name')
+        b = broker_name(r.get('broker') or ((c.get('src') or [{}])[0] or {}).get('name'))   # 12/11: 짧은·긴 이름 합침, 미상은 세지 않음
         if b:
             brokers[b] = brokers.get(b, 0) + 1
         cls[c.get('cls') or '기타'] = cls.get(c.get('cls') or '기타', 0) + 1
@@ -180,7 +272,7 @@ def tally(cards):
         grade[g] = grade.get(g, 0) + 1
         v = r.get('view') if isinstance(r.get('view'), dict) else {'rating': r.get('view')}
         dr = _dir(v.get('rating'))
-        for i in (c.get('inds') or ['기타'])[:2]:
+        for i in [ind_name((c.get('inds') or ['기타'])[0])]:   # 12/11: 카드 한 장은 첫 산업 하나에만(겹침 막기), 영어·한글 이름 하나로
             row = ind.setdefault(i, {'n': 0, 'up': 0, 'keep': 0, 'down': 0})
             row['n'] += 1
             if dr in ('up', 'keep', 'down'):
@@ -199,6 +291,8 @@ def tally(cards):
 
 
 def tally_delta(now, prev):
+    if not prev.get('n'):
+        return None   # 12/11: 지난주 자료가 없으면(1호) 비교 칸을 숨긴다 — '0에서 늘었다'로 보이지 않게
     pv = {s['sector']: s for s in prev.get('sectors') or []}
     out = []
     for s in now.get('sectors') or []:
@@ -252,6 +346,23 @@ def earnings_week(ds):
     return out
 
 
+def _pavg(r):
+    vals = [x for x in r[1:] if isinstance(x, dict)]
+    keys = set().union(*[set(v) for v in vals]) if vals else set()
+    return {kk: sum(v.get(kk, 0) for v in vals) / len(vals) for kk in keys}
+
+
+def _roll_start(rows, jump=0.2):
+    """'다음 회차' 시장은 회차가 지나면 새 시장으로 바뀐다(기록에 회차 칸이 없음). 하루 새 어느 결과든 확률이 jump 넘게 움직인
+    마지막 날을 바뀐 날로 보고 그날부터 쓴다."""
+    start = 0
+    for i in range(1, len(rows)):
+        a, b = _pavg(rows[i - 1]), _pavg(rows[i])
+        if any(abs(b.get(kk, 0) - a.get(kk, 0)) > jump for kk in set(a) | set(b)):
+            start = i
+    return start
+
+
 def odds_move(asof):
     e = jload(os.path.join(HUB, 'core', 'series', 'event_odds.json')) or {}
     h, ev = e.get('history') or {}, e.get('events') or {}
@@ -262,6 +373,8 @@ def odds_move(asof):
         if not rows:
             continue
         now = rows[-1]
+        if k.endswith('_next'):
+            rows = rows[_roll_start(rows):]   # 12/11: 회차가 바뀐(12월→1월 회의) 앞 값과 잇지 않는다
         then = next((r for r in reversed(rows) if r[0] <= wk), rows[0])
         def p(r):
             vals = [x for x in r[1:] if isinstance(x, dict)]
@@ -271,8 +384,9 @@ def odds_move(asof):
             return {kk: round(sum(v.get(kk, 0) for v in vals) / len(vals), 3) for kk in keys}
         a, b = p(then), p(now)
         top = max(b, key=b.get) if b else None
-        out.append({'key': k, 'title': (ev.get(k) or {}).get('title'), 'from_date': then[0], 'to_date': now[0],
-                    'top': top, 'from': a.get(top) if top else None, 'to': b.get(top) if top else None, 'p_from': a, 'p_to': b})
+        same = then[0] == now[0]   # 회차가 이번 주에 바뀌어 비교할 앞 값이 없으면 '–'
+        out.append({'key': k, 'title': (ev.get(k) or {}).get('title'), 'from_date': None if same else then[0], 'to_date': now[0],
+                    'top': top, 'from': a.get(top) if top and not same else None, 'to': b.get(top) if top else None, 'p_from': a, 'p_to': b})
     return out
 
 
@@ -403,7 +517,7 @@ def rank_shadow(ledger, ds, top=10):
 def build(ledger, sat, mode, now):
     ds = days(sat, mode)
     asof = asof_for(sat, mode, now)
-    reps = cards_of(ledger, ds, 'report')
+    reps = [clean_nums(c) for c in cards_of(ledger, ds, 'report')]   # 12/11: 단위 깨진 숫자는 비움
     prev_ds = [d - dt.timedelta(days=7) for d in ds]
     t_now, t_prev = tally(reps), tally(cards_of(ledger, prev_ds, 'report'))
     top, draft, new_thr, gone_thr = threads(ledger, ds)
