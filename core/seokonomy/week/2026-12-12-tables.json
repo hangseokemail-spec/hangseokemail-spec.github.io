@@ -1,0 +1,683 @@
+{
+ "v": 1,
+ "sat": "2026-12-12",
+ "mode": "pre",
+ "asof": "2026-12-10",
+ "made": "2026-12-11T18:50+09:00",
+ "range": "12/6~12/12",
+ "numbers": {
+  "series": [
+   {
+    "key": "spx",
+    "label": "S&P 500",
+    "tok_last": "⟦spx|last|num2⟧",
+    "tok_d5": "⟦spx|d5|pct2⟧",
+    "last": 7046.57,
+    "d5": -4.85,
+    "unit": "%",
+    "d5_text": "-4.85%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "ndx",
+    "label": "나스닥 100",
+    "tok_last": "⟦ndx|last|num2⟧",
+    "tok_d5": "⟦ndx|d5|pct2⟧",
+    "last": 25980.12,
+    "d5": -5.91,
+    "unit": "%",
+    "d5_text": "-5.91%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "sox",
+    "label": "필라델피아 반도체",
+    "tok_last": "⟦sox|last|num2⟧",
+    "tok_d5": "⟦sox|d5|pct2⟧",
+    "last": 8794.95,
+    "d5": -12.07,
+    "unit": "%",
+    "d5_text": "-12.07%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "igv",
+    "label": "소프트웨어(IGV)",
+    "tok_last": "⟦px:IGV|last|num2⟧",
+    "tok_d5": "⟦px:IGV|d5|pct2⟧",
+    "last": 97.73,
+    "d5": -4.42,
+    "unit": "%",
+    "d5_text": "-4.42%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "cibr",
+    "label": "사이버보안(CIBR)",
+    "tok_last": "⟦px:CIBR|last|num2⟧",
+    "tok_d5": "⟦px:CIBR|d5|pct2⟧",
+    "last": 106.21,
+    "d5": -4.09,
+    "unit": "%",
+    "d5_text": "-4.09%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "us2y",
+    "label": "미 2년물",
+    "tok_last": "⟦us2y|last|num2⟧",
+    "tok_d5": "⟦us2y|d5|pct2⟧",
+    "last": 4.78,
+    "d5": -0.08,
+    "unit": "%p",
+    "d5_text": "-0.08%p",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "us10y",
+    "label": "미 10년물",
+    "tok_last": "⟦us10y|last|num2⟧",
+    "tok_d5": "⟦us10y|d5|pct2⟧",
+    "last": 4.93,
+    "d5": -0.15,
+    "unit": "%p",
+    "d5_text": "-0.15%p",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "hy",
+    "label": "하이일드 스프레드",
+    "tok_last": "⟦hy_oas|last|num2⟧",
+    "tok_d5": "⟦hy_oas|d5|pct2⟧",
+    "last": 3.65,
+    "d5": 0.17,
+    "unit": "%p",
+    "d5_text": "+0.17%p",
+    "asof": "2026-12-09",
+    "missing": null
+   },
+   {
+    "key": "dxy",
+    "label": "달러 지수",
+    "tok_last": "⟦dxy|last|num2⟧",
+    "tok_d5": "⟦dxy|d5|pct2⟧",
+    "last": 105.67,
+    "d5": 0.6,
+    "unit": "%",
+    "d5_text": "+0.60%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "wti",
+    "label": "WTI",
+    "tok_last": "⟦wti|last|num2⟧",
+    "tok_d5": "⟦wti|d5|pct2⟧",
+    "last": 81.37,
+    "d5": -3.54,
+    "unit": "%",
+    "d5_text": "-3.54%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "gold",
+    "label": "금",
+    "tok_last": "⟦gold|last|num2⟧",
+    "tok_d5": "⟦gold|d5|pct2⟧",
+    "last": 3705.4,
+    "d5": -1.74,
+    "unit": "%",
+    "d5_text": "-1.74%",
+    "asof": "2026-12-10",
+    "missing": null
+   },
+   {
+    "key": "breadth",
+    "label": "시장 폭(동일가중 RSP)",
+    "tok_last": "⟦rsp|last|num2⟧",
+    "tok_d5": "⟦rsp|d5|pct2⟧",
+    "last": 212.25,
+    "d5": -3.5,
+    "unit": "%",
+    "d5_text": "-3.50%",
+    "asof": "2026-12-10",
+    "missing": null
+   }
+  ],
+  "earnings": [
+   {
+    "date": "2026-12-09",
+    "sym": "AVGO",
+    "eps_surp_pct": 0.5,
+    "rev_surp_pct": -0.4
+   },
+   {
+    "date": "2026-12-10",
+    "sym": "COST",
+    "eps_surp_pct": -1.8,
+    "rev_surp_pct": -0.3
+   }
+  ],
+  "odds": [
+   {
+    "key": "fomc_next",
+    "title": "다음 FOMC 금리 결정(2027-01)",
+    "from_date": "2026-12-10",
+    "to_date": "2026-12-11",
+    "top": "hike25",
+    "from": 0.665,
+    "to": 0.635,
+    "p_from": {
+     "cut50+": 0.006,
+     "hike50+": 0.019,
+     "hold": 0.305,
+     "cut25": 0.007,
+     "hike25": 0.665
+    },
+    "p_to": {
+     "cut50+": 0.006,
+     "hike50+": 0.018,
+     "hold": 0.35,
+     "cut25": 0.007,
+     "hike25": 0.635
+    }
+   },
+   {
+    "key": "recession_2026",
+    "title": "미국 경기침체 2026년",
+    "from_date": "2026-12-03",
+    "to_date": "2026-12-11",
+    "top": "yes",
+    "from": 0.019,
+    "to": 0.018,
+    "p_from": {
+     "yes": 0.019
+    },
+    "p_to": {
+     "yes": 0.018
+    }
+   },
+   {
+    "key": "recession_2027",
+    "title": "미국 경기침체 2027년",
+    "from_date": "2026-12-03",
+    "to_date": "2026-12-11",
+    "top": "yes",
+    "from": 0.328,
+    "to": 0.307,
+    "p_from": {
+     "yes": 0.328
+    },
+    "p_to": {
+     "yes": 0.307
+    }
+   },
+   {
+    "key": "cpi_mom_next",
+    "title": "미국 CPI 전월비(2026-12분)",
+    "from_date": null,
+    "to_date": "2026-12-11",
+    "top": "above -0.3%",
+    "from": null,
+    "to": 0.95,
+    "p_from": {
+     "above +0.5%": 0.007,
+     "above +0.2%": 0.042,
+     "above -0.1%": 0.665,
+     "above +0.1%": 0.12,
+     "above +0.7%": 0.005,
+     "above -0.2%": 0.873,
+     "above -0.3%": 0.95,
+     "above +0.9%": 0.003,
+     "above +0.4%": 0.007,
+     "above +0.8%": 0.003,
+     "above +0.6%": 0.007,
+     "above +0.3%": 0.013,
+     "above +0.0%": 0.36
+    },
+    "p_to": {
+     "above +0.5%": 0.007,
+     "above +0.2%": 0.042,
+     "above -0.1%": 0.665,
+     "above +0.1%": 0.12,
+     "above +0.7%": 0.005,
+     "above -0.2%": 0.873,
+     "above -0.3%": 0.95,
+     "above +0.9%": 0.003,
+     "above +0.4%": 0.007,
+     "above +0.8%": 0.003,
+     "above +0.6%": 0.007,
+     "above +0.3%": 0.013,
+     "above +0.0%": 0.36
+    }
+   },
+   {
+    "key": "cpi_yoy_next",
+    "title": "미국 CPI 전년비(2026-12분)",
+    "from_date": null,
+    "to_date": "2026-12-11",
+    "top": "above +3.1%",
+    "from": null,
+    "to": 0.968,
+    "p_from": {
+     "above +3.9%": 0.04,
+     "above +4.8%": 0.003,
+     "above +3.6%": 0.078,
+     "above +3.8%": 0.048,
+     "above +3.2%": 0.928,
+     "above +4.1%": 0.024,
+     "above +3.1%": 0.968,
+     "above +4.2%": 0.015,
+     "above +4.6%": 0.003,
+     "above +4.5%": 0.007,
+     "above +3.5%": 0.178,
+     "above +3.0%": 0.492,
+     "above +4.4%": 0.007,
+     "above +3.7%": 0.053,
+     "above +3.4%": 0.445,
+     "above +4.0%": 0.032,
+     "above +4.9%": 0.003,
+     "above +4.3%": 0.007,
+     "above +5.0%": 0.003,
+     "above +3.3%": 0.73,
+     "above +4.7%": 0.003
+    },
+    "p_to": {
+     "above +3.9%": 0.04,
+     "above +4.8%": 0.003,
+     "above +3.6%": 0.078,
+     "above +3.8%": 0.048,
+     "above +3.2%": 0.928,
+     "above +4.1%": 0.024,
+     "above +3.1%": 0.968,
+     "above +4.2%": 0.015,
+     "above +4.6%": 0.003,
+     "above +4.5%": 0.007,
+     "above +3.5%": 0.178,
+     "above +3.0%": 0.492,
+     "above +4.4%": 0.007,
+     "above +3.7%": 0.053,
+     "above +3.4%": 0.445,
+     "above +4.0%": 0.032,
+     "above +4.9%": 0.003,
+     "above +4.3%": 0.007,
+     "above +5.0%": 0.003,
+     "above +3.3%": 0.73,
+     "above +4.7%": 0.003
+    }
+   }
+  ]
+ },
+ "report_tally": {
+  "n": 48,
+  "brokers": 13,
+  "by_cls": {
+   "전략": 16,
+   "매크로": 12,
+   "기타": 3,
+   "산업": 15,
+   "기업": 2
+  },
+  "by_grade": {
+   "A": 22,
+   "B": 26
+  },
+  "sectors": [
+   {
+    "sector": "AI인프라",
+    "n": 5,
+    "up": 1,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "한국증시",
+    "n": 5,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "반도체",
+    "n": 5,
+    "up": 0,
+    "keep": 1,
+    "down": 0
+   },
+   {
+    "sector": "미국금리",
+    "n": 4,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "디지털자산",
+    "n": 2,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "한국금리",
+    "n": 2,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "환율",
+    "n": 2,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "전력",
+    "n": 2,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "원유",
+    "n": 2,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "미국경기",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "AI모델",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "탄소",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "화장품",
+    "n": 1,
+    "up": 0,
+    "keep": 1,
+    "down": 0
+   },
+   {
+    "sector": "한국기업",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "2차전지",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   }
+  ],
+  "target_up": 0,
+  "target_down": 0,
+  "target_net": 0,
+  "vs_prev": null
+ },
+ "delta": {
+  "prev": null,
+  "threads_new": [
+   "new:pqc-transition",
+   "new:2027 이익 추정 과열"
+  ],
+  "threads_gone": []
+ },
+ "ifthen_fired": [
+  {
+   "ed": "2026-12-08",
+   "kind": "falsify",
+   "series": "us10y",
+   "op": "<=",
+   "value": 4.85,
+   "by": "2026-12-14",
+   "now": 4.93,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-08",
+   "kind": "falsify",
+   "series": "vix",
+   "op": "<=",
+   "value": 18,
+   "by": "2026-12-14",
+   "now": 26.28,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-08",
+   "kind": "watch",
+   "series": "us10y",
+   "op": ">=",
+   "value": 5.15,
+   "by": "2026-12-14",
+   "now": 4.93,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-08",
+   "kind": "watch",
+   "series": "hy",
+   "op": ">=",
+   "value": 3.8,
+   "by": "2026-12-14",
+   "now": 3.65,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-08",
+   "kind": "watch",
+   "series": "spx",
+   "op": ">=",
+   "value": 7400,
+   "by": "2026-12-14",
+   "now": 7046.57,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-09",
+   "kind": "falsify",
+   "series": "hy",
+   "op": "<=",
+   "value": 3.45,
+   "by": "2026-12-16",
+   "now": 3.65,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-09",
+   "kind": "falsify",
+   "series": "ndx",
+   "op": "<",
+   "value": 26454,
+   "by": "2026-12-11",
+   "now": 25980.12,
+   "fired": true
+  },
+  {
+   "ed": "2026-12-09",
+   "kind": "falsify",
+   "series": "us10y",
+   "op": "<=",
+   "value": 4.8,
+   "by": "2026-12-15",
+   "now": 4.93,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-09",
+   "kind": "watch",
+   "series": "vix",
+   "op": ">=",
+   "value": 26,
+   "by": "2026-12-16",
+   "now": 26.28,
+   "fired": true
+  },
+  {
+   "ed": "2026-12-09",
+   "kind": "watch",
+   "series": "dxy",
+   "op": ">=",
+   "value": 105.5,
+   "by": "2026-12-16",
+   "now": 105.67,
+   "fired": true
+  },
+  {
+   "ed": "2026-12-09",
+   "kind": "watch",
+   "series": "wti",
+   "op": ">=",
+   "value": 88,
+   "by": "2026-12-16",
+   "now": 81.37,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-10",
+   "kind": "falsify",
+   "series": "us10y",
+   "op": ">=",
+   "value": 5.05,
+   "by": "2026-12-31",
+   "now": 4.93,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-10",
+   "kind": "falsify",
+   "series": "hy",
+   "op": "<=",
+   "value": 3.45,
+   "by": "2026-12-31",
+   "now": 3.65,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-10",
+   "kind": "falsify",
+   "series": "ndx",
+   "op": "<",
+   "value": 26000,
+   "by": "2026-12-18",
+   "now": 25980.12,
+   "fired": true
+  },
+  {
+   "ed": "2026-12-10",
+   "kind": "watch",
+   "series": "dxy",
+   "op": "<=",
+   "value": 103.0,
+   "by": "2026-12-31",
+   "now": 105.67,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-10",
+   "kind": "watch",
+   "series": "vix",
+   "op": ">=",
+   "value": 26,
+   "by": "2026-12-18",
+   "now": 26.28,
+   "fired": true
+  },
+  {
+   "ed": "2026-12-11",
+   "kind": "falsify",
+   "series": "hy",
+   "op": "<=",
+   "value": 3.45,
+   "by": "2026-12-31",
+   "now": 3.65,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-11",
+   "kind": "falsify",
+   "series": "dxy",
+   "op": "<=",
+   "value": 103.5,
+   "by": "2026-12-31",
+   "now": 105.67,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-11",
+   "kind": "falsify",
+   "series": "ndx",
+   "op": ">=",
+   "value": 27000,
+   "by": "2026-12-24",
+   "now": 25980.12,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-11",
+   "kind": "watch",
+   "series": "hy",
+   "op": ">=",
+   "value": 3.77,
+   "by": "2026-12-31",
+   "now": 3.65,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-11",
+   "kind": "watch",
+   "series": "vix",
+   "op": ">=",
+   "value": 30,
+   "by": "2026-12-18",
+   "now": 26.28,
+   "fired": false
+  },
+  {
+   "ed": "2026-12-11",
+   "kind": "watch",
+   "series": "ndx",
+   "op": "<",
+   "value": 25000,
+   "by": "2026-12-18",
+   "now": 25980.12,
+   "fired": false
+  }
+ ],
+ "wrong_preds": 0,
+ "f13": false,
+ "rank_shadow": {
+  "cards": 209,
+  "scored": 209,
+  "same_top10": 2,
+  "applied": false
+ }
+}
