@@ -38,3 +38,7 @@
 | `tg-getfeed`·`tg-getfeed-pdf` | `core/reports/telegram.py`(`--pdf`, `REPORT_PDF_DIR=$PWD/reports`) | `reports/<YYYY-MM>/<날짜>_<분류>_<번호>_<제목>.pdf` (+ `reports/telegram/getfeed/*_queue.jsonl`) |
 | (참고) `report-keep` | `core/reports/keep.py --ledger .` | PDF는 서버 `--store` 자리에만(`server_pdf`), 깃허브 `reports/keep/`에는 목록 jsonl만 — 이미 세 층 규칙대로 |
 - 11/30 12:20 seoks-ledger `reports/2026-11/` PDF 88개 141MB. 드라이브가 열리면 한 번에 옮기고 위 둘은 `REPORT_PDF_DIR`를 서버 임시 자리로 바꾼 뒤 rclone으로 드라이브에 올린다.
+
+## 6. 허브 안쪽 기록 → 드라이브 (12/11 19:38 석스님 "사이트 파일도 너무 많은데.. 이거 구글 드라이브 충분히 활용하고")
+- 서버 `hub-archive`(매주 일 03:40, `core/storage/hub_archive.py`): 다 끝난 기록(신호 편지 done·B 일감 done·B 결과·회신·일감 통로 req/out) 중 **30일** 지난 것을 달마다 tar.gz로 묶어 드라이브 `AI/원장 보관/허브/<YYYY>/<MM>/`에 올리고 md5가 같을 때만 저장소에서 지움(목록 `core/storage/hub_archive.jsonl`). 이 기록들은 1절의 '90일'보다 짧게 둔다.
+- seoks.app 배포 묶음에서는 허브 안쪽 기록(core/signal·orders·agents·b·claims·runner 등 20곳)과 .py를 아예 싣지 않는다(`core/tools/deploy_cf.py` `HUB_INTERNAL`) — 1만 4천 개 → 약 1만 2천 개.

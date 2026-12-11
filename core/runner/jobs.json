@@ -11981,13 +11981,43 @@
     ],
     "message": "자산관리사 거울 진단 {kst_date} {kst_hm}(서버, 한 번)"
    }
+  },
+  {
+   "name": "hub-archive",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 3 * * 0"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 core/storage/hub_archive.py run --hub . --days 30 --remote 'seoks-drive:AI/원장 보관/허브'"
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/signal",
+     "core/b",
+     "core/orders/replies",
+     "core/agents/tasks",
+     "core/storage/hub_archive.jsonl"
+    ],
+    "message": "허브 안쪽 기록 30일 지난 것 드라이브로 {kst_date}(서버 hub-archive)"
+   },
+   "where": "server",
+   "where_why": "rclone 원격 seoks-drive:가 서버 seoks 사용자에만 있음",
+   "mem_mb": 60,
+   "mem_src": "추정(tar.gz 묶기 + rclone)",
+   "need_1201": "아니오",
+   "note": "12/11 19:38 석스님 \"사이트 파일도 너무 많은데.. 이거 구글 드라이브 충분히 활용하고\": 허브의 다 끝난 기록(신호 편지 done·B 일감 done·B 결과·회신·일감 통로 req/out) 중 30일 지난 것을 달마다 tar.gz로 묶어 드라이브 AI/원장 보관/허브/<YYYY>/<MM>/에 올리고 md5가 맞을 때만 저장소에서 지움. 목록은 core/storage/hub_archive.jsonl. 매주 일 03:40 · 깨우기 core/runner/kick/hub-archive.txt"
   }
  ],
  "server": {
   "about": "2GB 모드(주문 O-hq-15, 2026-11-29 선생님 '아마존 서버 2g로 업데이트 — 최대 메모리를 쓰는 타임이 몰리지 않게'; 예전 1GB 모드 O-hq-9). 큰 자리 하나(무거운 작업 포함 한 번에 하나) + 작은 자리 하나(mem_mb가 light_mb 아래인 가벼운 작업만 동시에). 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
   "game_hours": [
-   "13:00",
-   "21:00"
+   "00:00",
+   "00:00"
   ],
   "mem": {
    "night": {
@@ -11998,7 +12028,7 @@
     "high": "620M",
     "max": "700M"
    },
-   "about": "21~13시 약 1.4GB, 13~21시(아이들 게임) 약 700MB — 2GB 서버에서 게임·Caddy·Nova·운영체제 몫을 뺀 값"
+   "about": "늘 약 1.4GB(12/11 석스님 — 게임 시간 묶음 끔). game 값은 game_hours를 되살릴 때만 씀"
   },
   "morning": {
    "from": "06:00",
@@ -12082,6 +12112,7 @@
    ],
    "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정]",
    "max_to": "09:30"
-  }
+  },
+  "game_hours_why": "12/11 19:38 석스님 \"아이들 게임은 주말에만 1~2시간 밖에 안해.. 그 정도 메모리를 묶어놓을 이유가 없어\" — 13~21시 700M 묶음을 끔(00:00~00:00 = 게임 시간 없음, 늘 night 한도 1400M). 게임·Caddy·Nova는 seoks-memmode의 oom_score -500 보호로 메모리가 모자라면 본부 작업이 먼저 죽음. 되살리려면 이 칸을 [\"13:00\",\"21:00\"]로"
  }
 }
