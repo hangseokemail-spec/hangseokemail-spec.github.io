@@ -232,5 +232,14 @@
     "model": "claude-sonnet-5-5",
     "made": "2026-12-11 21:40 전략실(석스님 21:37 요청)",
     "doc": "core/data/WEEKLY_CHECK.md"
+  },
+  "tipranks_weekly": {
+    "trigger": "trig_01E2iyzSCz9UwAfJZWV6RouV",
+    "name": "TipRanks 주간 수집 (계정 A)",
+    "when": "토 13:43",
+    "model": "claude-opus-5-5",
+    "made": "2026-12-12 07:38 전략실(석스님 07:34 요청)",
+    "doc": "드라이브 AI/Seoks App/TipRanks 장부(비공개) — 「TipRanks 운영 규칙·감시 목록」",
+    "note": "A TipRanks basic 월 10회(호출 1번=1회, 종목 수 무관). 보유 실적 7일 안이면 1회짜리 「TipRanks 실적 점검 <티커>」 예약을 스스로 만듦(월 3개). 첫 이벤트 trig_01KRjh4hAcRjEgjRXKzNzfNB MU 12/19 07:47"
   }
 }
