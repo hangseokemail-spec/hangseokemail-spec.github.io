@@ -1,0 +1,57 @@
+{
+ "id": "20261211-194749-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261211-194749-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-11T19:59:22+09:00",
+ "finished": "2026-12-11T20:04:24+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "숫자 원천 보정(serL)과 Port 탭 응답 속도 개선 방향은 적절하나, Port 잠금(401) 시 localStorage 캐시 잔류 및 비동기 경합으로 잠금 화면이 덮어써지는 버그, 시계열이 하루 늦을 때 poolTail 보정이 스킵되는 순서 문제, 모바일 실적 표 가로 넘침은 수정이 필요하다. (본문 길이 제한으로 잘린 뒷부분 Python 변경분은 포함되지 않아 전달된 앞부분만 검토함.)",
+  "items": [
+   {
+    "where": "brief/port.js · 28~49줄, 213~225줄 (cacheGet/cachePut, show)",
+    "issue": "인증 확인 전에 localStorage('seoks-brief-port-v1') 캐시를 먼저 그리고 LAST에 넣는데, book()이 401/403(res.lock)을 반환해도 localStorage 캐시와 LAST를 지우지 않는다. 그 결과 쿠키 만료·잠금 뒤에도 응답 전(또는 네트워크 오류 시 계속) 비공개 포트 화면이 노출되며, 특히 loadT100()이 401 응답보다 늦게 끝나면 loadT100().then(...) 콜백이 draw(el, LAST, ...)를 다시 호출해 방금 그린 비밀번호 잠금 화면(lockBox)을 덮어쓰고 비공개 내용을 열어버린다.",
+    "suggest": "res.lock 분기에서 LAST = null 및 localStorage.removeItem(CK)를 먼저 실행한 뒤 lockBox(el)를 호출하고, show(el) 호출마다 요청 번호(const seq = ++reqSeq)를 두어 seq !== reqSeq인 늦은 비동기 콜백(loadT100·book)이 화면을 덮어쓰지 못하게 막는다. 공용·타인 접근 가능 기기를 고려하면 localStorage 대신 sessionStorage 사용도 검토할 만하다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "brief/desk.js · 40~47줄 (poolTail, poolOf, serL)",
+    "issue": "① 풍향계 시계열 a가 기준일 d보다 하루 늦을 때(a의 마지막 날짜 < d), serL이 [d, n.v]를 push하기 전에 poolTail(a, q, d)을 호출한다. poolTail 첫 줄이 a의 끝 날짜 === d 및 길이 일치를 요구하므로 하루 밀린 날에는 poolTail이 조용히 스킵되어 직전 거래일 오차가 보정되지 않는다. ② poolOf(k)에서 Object.values(B.N)에 null 방어가 없어 B.N 세팅 전 호출 시 TypeError가 난다. ③ 같은 시리즈 k에 여러 토큰(d1·w1 등)이 있으면 poolOf가 순회상 첫 항목을 임의로 선택한다.",
+    "suggest": "poolOf에서 Object.values(B.N || {})로 방어하고 기준일(asof)이 최신이거나 '|last'·'|d1'인 토큰을 우선 고르도록 명시한다. serL에서는 n이 있고 a의 끝 날짜가 d보다 이전일 때 a.push([d, n.v])를 poolTail(a, q, d)보다 먼저 실행해 하루 늦은 계열에서도 mv.line과 날짜 수·끝 날짜가 맞아 보정되게 순서를 바꾼다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "brief/brief.css · 1124줄 (.bf-got li)",
+    "issue": "grid-template-columns를 '64px minmax(0,1fr) 112px 104px 104px'로 넓히면서 고정 칼럼 합(384px) + gap(32px)만 416px이 되었다. 360~430px 폭 스마트폰 화면에서는 가운데 minmax(0,1fr) 종목명(.nm) 칸이 0px로 찌그러져 한글 회사명이 완전히 사라지고 행이 화면 가로폭을 넘어 잘린다.",
+    "suggest": "@media (max-width: 600px) 규칙을 추가해 모바일에서는 .bf-got li를 2줄 격자(예: 1줄 티커·종목명·발표 시각, 2줄 EPS·매출)로 접거나 칼럼 폭·글자 크기를 줄인다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/port.js · 88~96줄, 204~225줄 (etfBox, draw/show)",
+    "issue": "① etfBox에서 '(e.rows || []).length > 10 || rest'로 '그 밖' 행을 판단하는데, e.covered가 없고 상위 종목이 10개 이하(예: 상위 10개 합이 55%)면 rest가 null이라 나머지 45% 행이 빠지고, 반대로 e.covered가 99.99 같은 부동소수점이면 '그 밖 0.0%'가 뜬다. ② 동적으로 여는 etfBox 안 설명(data-g)에 gloss(box)를 호출하지 않아 용어 풀이가 안 붙는다. ③ T100이 이미 로드된 재진입 시에도 loadT100().then(...)이 매번 draw를 한 번 더 실행하고, 캐시와 새 응답이 같아도 innerHTML을 통째로 갈아엎어 사용자가 방금 펼친 '속 ›'이나 details가 닫힌다.",
+    "suggest": "etfBox는 화면에 그린 rows의 비중 합(shown) 기준으로 gap = 100 - shown을 계산해 '(e.rows || []).length > 10 || gap >= 0.1'일 때 표시하고, 열 때 gloss(box)를 함께 호출한다. show()에서는 T100이 없을 때만 loadT100 완료 후 재렌더링하고, book() 응답의 판단 시각·내용이 캐시와 같으면 전체 draw 대신 '.pt-old' 안내만 지운다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "brief/app.js · 105줄, 122줄 (showFront의 BB.cut 및 e.locked_at)",
+    "issue": "① 오늘 판 Front에서도 전역 싱글톤 BB.cut에 미국 종가일(e.asof)을 넣도록 바뀌어, 만약 showDesk(date, sub)에서 오늘 판(date 없음) 진입 시 BB.cut = ''로 초기화하지 않는다면 '#front'를 본 뒤 '#desk'로 탭을 바꿀 때 새로 추가한 한국 지표(kospi·usdkrw·sec·skh, 한국 날짜 종가)까지 하루 전 미국 날짜로 잘릴 수 있다. ② e.locked_at에서 시간대 변환 없이 '/T(\\d{2}:\\d{2})/'만 잘라내므로, 값이 UTC('Z') 등 다른 오프셋으로 들어오면 KST 마감 시각과 어긋난다.",
+    "suggest": "showDesk 진입 시 'BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : \"\"'로 명시 초기화되는지 확인하고, locked_at이 타임존을 포함한 ISO 문자열이라면 Date 파싱 후 Asia/Seoul 기준 시:분으로 포맷한다(정규식 exec 중복 호출도 한 번으로 합침).",
+    "severity": "mid",
+    "confidence": 65
+   }
+  ]
+ }
+}
