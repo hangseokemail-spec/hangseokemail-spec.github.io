@@ -21,7 +21,8 @@ import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from '.
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
 const AX_PROXY = { ai: 'QQQ', semi: 'SOXX', cyber: 'CIBR' };
-const TABS = ['account', 'judge', 'pick', 'act', 'ask', 'upload', 'history', 'backtest', 'report'];
+/* 12/11 22:13 석스님 "앱에서 질문하기를 없애..너한테 물어볼께" — 물어보기 탭 뺌(코드는 남김) */
+const TABS = ['account', 'judge', 'pick', 'act', 'upload', 'history', 'backtest', 'report'];
 const SCOPED = ['account', 'judge', 'pick', 'act']; /* 범위 막대 하나를 네 탭이 같이 씀(12/11 화면 개편) */
 const KEEP = 20; /* 계좌마다 남기는 판단 수 */
 const $ = (s, r = document) => r.querySelector(s);
