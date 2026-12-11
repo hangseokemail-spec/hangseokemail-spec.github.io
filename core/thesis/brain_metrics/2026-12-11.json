@@ -1,0 +1,137 @@
+{
+ "date": "2026-12-11",
+ "brief": {
+  "M1": null,
+  "M2": null,
+  "M3": null,
+  "M4": null,
+  "M5": {
+   "new": 0.09,
+   "old": 0.625,
+   "pass": true,
+   "at": "2026-12-09"
+  },
+  "M6": {
+   "n": 0,
+   "fast": 0,
+   "slow": 0,
+   "old": null,
+   "pass": null
+  },
+  "M7": null,
+  "M8": null,
+  "M9": {
+   "hot_n": 10,
+   "hot_ok": true,
+   "len_dev": null,
+   "len_base_n": 3,
+   "cost_day": 0.0,
+   "cost_month": 0.0,
+   "success": 1.0,
+   "pass": true
+  },
+  "why": {
+   "M1": "그림자 셋이 아직 없음(2026-12-12부터 imp.json shadow)",
+   "M2": "그림자 셋이 아직 없음(2026-12-12부터 imp.json shadow)",
+   "M3": "그림자 셋이 아직 없음(2026-12-12부터 imp.json shadow)",
+   "M4": "그림자 셋이 아직 없음(2026-12-12부터 imp.json shadow)",
+   "M7": "그림자 셋이 아직 없음(2026-12-12부터 imp.json shadow)",
+   "M8": "그림자 셋이 아직 없음(2026-12-12부터 imp.json shadow)",
+   "M6": "옛 순서 놓침 기준선은 memory.py scorecard 사전 기록만 — 회차 판정 때 비교"
+  },
+  "weights": {
+   "impact": 0.5,
+   "preempt": 0.5
+  }
+ },
+ "seokonomy": {
+  "M1": null,
+  "M2": null,
+  "M3": null,
+  "M4": null,
+  "M5": {
+   "new": 0.09,
+   "old": 0.625,
+   "pass": true,
+   "at": "2026-12-09"
+  },
+  "M6": {
+   "n": 0,
+   "fast": 0,
+   "slow": 0,
+   "old": null,
+   "pass": null
+  },
+  "M7": null,
+  "M8": null,
+  "M9": {
+   "cost_month": 0.0,
+   "pass": null
+  },
+  "why": {
+   "M1": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M2": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M3": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M4": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M7": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M8": "석코노미 그림자 판(30:70 순위 대 옛 순위)이 아직 없음 — week.py 순위 그림자는 12/12 호부터 붙일 일",
+   "M9": "석코노미 분량·건수는 토요일 호에만 — 다음 회차에서 연결"
+  },
+  "weights": {
+   "impact": 0.3,
+   "preempt": 0.7
+  }
+ },
+ "round": {
+  "n": 1,
+  "judge_on": "2027-01-13",
+  "labels": [
+   "y5"
+  ]
+ },
+ "ver": "brain-metrics-2026-12-09.1",
+ "made": "2026-12-12T00:20+09:00",
+ "applied": false,
+ "fallback": false,
+ "guard": {
+  "1": {
+   "state": "걸림",
+   "armed": true
+  },
+  "2": {
+   "state": "정상",
+   "armed": false
+  },
+  "3a": {
+   "state": "정상",
+   "armed": true
+  },
+  "3b": {
+   "state": "정상",
+   "armed": true
+  },
+  "3c": {
+   "state": "걸림",
+   "armed": false
+  },
+  "4a": {
+   "state": "정상",
+   "armed": true
+  },
+  "4b": {
+   "state": "정상",
+   "armed": true
+  },
+  "5a": {
+   "state": "정상",
+   "armed": true
+  },
+  "5b": {
+   "state": "정상",
+   "armed": true
+  }
+ },
+ "guard_trips": [
+  "1"
+ ]
+}
