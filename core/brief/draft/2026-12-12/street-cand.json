@@ -1,0 +1,35 @@
+{
+ "candidates": [
+  {
+   "card": "report:20261209-e61ece",
+   "broker": "JP모건 자산운용",
+   "title": "Guide to the Markets(미국) — J.P. Morgan Asset Management",
+   "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
+   "grade": "A",
+   "thesis": "5대 하이퍼스케일러 설비투자는 2026년 92% 늘어 정점을 찍은 뒤 2027년 37%, 2028년 10%로 증가율이 꺾이는 것이 컨센서스여서, 지수의 절반을 넘는 AI 관련 산업 가운데 반도체가 가장 낮은 배수를 받는 것은 시장이 이미 공급망 이익의 성장 둔화를 사이클로 값매기고 있다는 뜻이다.",
+   "view": "none",
+   "target_dir": "none",
+   "target_chg_pct": null,
+   "stance": "neutral",
+   "contra": true
+  }
+ ],
+ "contra": [
+  {
+   "card": "report:20261209-e61ece",
+   "broker": "JP모건 자산운용",
+   "title": "Guide to the Markets(미국) — J.P. Morgan Asset Management",
+   "url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/market-insights/guide-to-the-markets/mi-guide-to-the-markets-us.pdf",
+   "grade": "A",
+   "thesis": "5대 하이퍼스케일러 설비투자는 2026년 92% 늘어 정점을 찍은 뒤 2027년 37%, 2028년 10%로 증가율이 꺾이는 것이 컨센서스여서, 지수의 절반을 넘는 AI 관련 산업 가운데 반도체가 가장 낮은 배수를 받는 것은 시장이 이미 공급망 이익의 성장 둔화를 사이클로 값매기고 있다는 뜻이다.",
+   "view": "none",
+   "target_dir": "none",
+   "target_chg_pct": null,
+   "stance": "neutral",
+   "contra": true
+  }
+ ],
+ "contra_n": 1,
+ "contra_none": null,
+ "_설명": "same_as_us는 증권가 기자가 판단해 정한다(contra=true면 반대 후보). 목표가 숫자는 싣지 않는다 — 변화율 토큰만."
+}

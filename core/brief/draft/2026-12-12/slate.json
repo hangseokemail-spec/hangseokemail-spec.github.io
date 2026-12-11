@@ -1,0 +1,569 @@
+{
+ "ed": "2026-12-12",
+ "asks": [],
+ "items": [
+  {
+   "card": "cl:2026-12-12:cat-power-names-hit",
+   "title": "엔스케일 모나크 캠퍼스에 2GW 발전기를 수주한 캐터필러가 7.8% 급락하고 블룸에너지·GE버노바·버티브도 빠지며, AI 전력 설비주가 데이터센터 자금 문제에 가장 먼저 노출됐다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "power-grid",
+    "ai-capex"
+   ],
+   "score": 76,
+   "conf": 85,
+   "research": false,
+   "desk": "축-ai",
+   "why": "score",
+   "syms": [
+    "CAT",
+    "BE",
+    "GEV",
+    "VRT"
+   ],
+   "members": [
+    "tg0400",
+    "x1427"
+   ],
+   "lead": "CAT",
+   "sector": "산업",
+   "impact": 18,
+   "rank_score": 70.154,
+   "I": 68.0,
+   "quiet": false,
+   "quiet_loose": true,
+   "rank": 1,
+   "merge_with": [
+    3,
+    4,
+    6,
+    9
+   ],
+   "merge_strong": false,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-12:gs-compute-debt",
+    "cl:2026-12-12:bloom-onsite-survey"
+   ],
+   "extra_cards": [
+    "cl:2026-12-12:nscale-board-sale",
+    "cl:2026-12-12:neocloud-names-fall",
+    "cl:2026-12-12:ai-dc-35-setbacks",
+    "cl:2026-12-12:ercot-audit-94",
+    "cl:2026-12-12:fringe-ercot-131gw",
+    "cl:2026-12-12:anthropic-risk-pause"
+   ],
+   "cards": [
+    "cl:2026-12-12:cat-power-names-hit",
+    "cl:2026-12-12:gs-compute-debt",
+    "cl:2026-12-12:bloom-onsite-survey"
+   ]
+  },
+  {
+   "card": "cl:2026-12-12:nand-contract-mu-preview",
+   "title": "마이크론 실적(12/17)을 앞두고 범용 NAND 11월 계약가가 2024년 말 이후 처음 8% 내렸고 도이치뱅크는 목표가를 1,550달러에서 1,000달러로 낮추면서도 DRAM 수급 불균형이 2028년까지 간다며 매수를 유지해, 메모리는 가격 꺾임과 공급 부족 논리가 맞선다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 78,
+   "conf": 82,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0234",
+    "tg0368",
+    "tg0261"
+   ],
+   "lead": "MU",
+   "sector": "금융",
+   "impact": 18,
+   "rank_score": 69.473,
+   "I": 65.1,
+   "quiet": false,
+   "quiet_loose": true,
+   "rank": 2,
+   "merge_with": [
+    7
+   ],
+   "merge_strong": false,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-12:kr-export-dram-record"
+   ],
+   "extra_cards": [
+    "cl:2026-12-12:asia-selloff-kospi"
+   ],
+   "cards": [
+    "cl:2026-12-12:nand-contract-mu-preview",
+    "cl:2026-12-12:kr-export-dram-record"
+   ]
+  },
+  {
+   "card": "cl:2026-12-12:asic-shipments-85",
+   "title": "트렌드포스는 북미 4대 빅테크의 내년 자체 칩(ASIC) 출하가 85% 늘어 GPU 증가율 30%를 크게 웃돌 것으로 보고, KGI는 구글 TPU 출하가 364만 개에서 788만 개로 두 배를 넘는다고 추정해 추론 중심 전환이 엔비디아 독점을 흔들 수 있다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "foundry-packaging"
+   ],
+   "score": 66,
+   "conf": 75,
+   "research": true,
+   "desk": "축-ai",
+   "why": "score",
+   "syms": [
+    "GOOGL",
+    "AVGO",
+    "NVDA"
+   ],
+   "members": [
+    "hk0003"
+   ],
+   "lead": "GOOGL",
+   "sector": "기타",
+   "impact": 22,
+   "rank_score": 68.046,
+   "I": 68.4,
+   "quiet": false,
+   "quiet_loose": true,
+   "rank": 3,
+   "merge_with": [
+    1,
+    4,
+    6,
+    9
+   ],
+   "merge_strong": false,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-12:avgo-frontier-only"
+   ],
+   "extra_cards": [],
+   "cards": [
+    "cl:2026-12-12:asic-shipments-85",
+    "cl:2026-12-12:avgo-frontier-only"
+   ]
+  },
+  {
+   "card": "cl:2026-12-12:cpi-supercore-hot",
+   "title": "11월 CPI는 헤드라인이 휘발유 급락으로 전월 대비 내렸지만 근원 서비스가 넉 달 연속 0.3%대 중반으로 뜨거웠고 근원 전년비가 기저효과로 2.9%까지 올라, 예상 부합에도 1월 인상 확률은 오히려 80%로 높아졌다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 85,
+   "conf": 92,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "syms": [],
+   "members": [
+    "x1752",
+    "tg0518",
+    "x1701",
+    "x1552",
+    "x1570",
+    "x1624",
+    "tg0154",
+    "hk0027",
+    "x1759",
+    "tg0749",
+    "hk0041"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "impact": 11,
+   "rank_score": 63.923,
+   "I": 54.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 4,
+   "merge_with": [
+    10,
+    12
+   ],
+   "merge_strong": false,
+   "recall": [],
+   "merged": [
+    "cl:2026-12-12:recession-drawdown-call"
+   ],
+   "extra_cards": [
+    "cl:2026-12-12:goolsbee-hike",
+    "cl:2026-12-12:timiraos-one-month",
+    "cl:2026-12-12:trump-fed-attack",
+    "cl:2026-12-12:existing-home-low",
+    "cl:2026-12-12:samsung-cpi-march-hike",
+    "cl:2026-12-12:fringe-sahm-top20-inflation",
+    "cl:2026-12-12:market-vs-economists",
+    "cl:2026-12-12:bank-index-bear"
+   ],
+   "cards": [
+    "cl:2026-12-12:cpi-supercore-hot",
+    "cl:2026-12-12:recession-drawdown-call"
+   ]
+  },
+  {
+   "card": "cl:2026-12-12:jensen-hearing-rental",
+   "title": "젠슨 황은 하원 정보위 비공개 청문회에서 칩 중국 유출과 개인 보안 소홀을 사과하고, 베라 루빈부터 해외 지역 클라우드에는 칩을 팔지 않고 엔비디아가 소유권을 쥔 채 최종 사용자 공개와 위치 추적을 붙이는 임대형 공급으로 바꾸겠다고 밝혔다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "policy",
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "score": 88,
+   "conf": 90,
+   "research": false,
+   "desk": "축-semi",
+   "why": "score",
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0075",
+    "tg0479",
+    "x1805",
+    "x2044",
+    "x1607",
+    "x1602",
+    "x1846",
+    "tg0185",
+    "tg0324",
+    "x1500",
+    "x1897",
+    "x1488"
+   ],
+   "lead": "NVDA",
+   "sector": "정책",
+   "impact": 26,
+   "rank_score": 61.846,
+   "I": 36.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 5,
+   "recall": [],
+   "merged": [],
+   "extra_cards": [
+    "cl:2026-12-12:dell-bypass-risk",
+    "cl:2026-12-12:china-blackmarket-30"
+   ],
+   "cards": [
+    "cl:2026-12-12:jensen-hearing-rental"
+   ]
+  },
+  {
+   "card": "cl:2026-12-12:oil-below-80",
+   "title": "하원 결의와 이스라엘 정권 교체로 유가가 크게 내려 WTI가 80달러 초반까지 밀리고 에너지주 추세가 꺾여, 유가 하락이 물가·긴축 우려를 덜 수 있는 몇 안 되는 완충으로 떠올랐다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "energy",
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 64,
+   "conf": 78,
+   "research": true,
+   "desk": "창문-1",
+   "why": "편집 진행 대체 — 10위 tsla-spacex-fallout은 12/9 판 4위와 같은 카드(글 규칙 ③)",
+   "syms": [],
+   "members": [
+    "x2056",
+    "tg0240",
+    "tg0379",
+    "tg0382",
+    "tg0597",
+    "tg0376",
+    "tg0596"
+   ],
+   "sector": "에너지",
+   "quiet": false,
+   "cards": [
+    "cl:2026-12-12:oil-below-80"
+   ],
+   "extra_cards": [
+    "cl:2026-12-12:house-iran-war-powers",
+    "cl:2026-12-12:israel-eisenkot"
+   ],
+   "merged": [],
+   "rank": 6
+  },
+  {
+   "card": "cl:2026-12-12:cybercom-breach",
+   "title": "미국 사이버사령부 내부망 두 곳이 외국 적대 세력에 뚫리고 국방부 소프트웨어망 차단이 이어진 데 이어 삼성전자 클라우드 업무 시스템도 외주 협력사를 통해 파일 수천 건이 빠져나간 정황이 나와, 공격 경로가 공급망·협력사로 옮겨 가고 있다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 76,
+   "conf": 82,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "score",
+   "syms": [],
+   "members": [
+    "tg0526",
+    "tg0162",
+    "x2071",
+    "tg0797",
+    "tg1196"
+   ],
+   "lead": "005930.KS",
+   "sector": "기타",
+   "impact": 3,
+   "rank_score": 59.935,
+   "I": 59.1,
+   "quiet": false,
+   "quiet_loose": false,
+   "rank": 7,
+   "recall": [],
+   "cards": [
+    "cl:2026-12-12:cybercom-breach"
+   ],
+   "extra_cards": [
+    "cl:2026-12-12:cyber-theme-gates",
+    "cl:2026-12-12:fringe-net-jefferies-buy"
+   ],
+   "merged": []
+  },
+  {
+   "card": "cl:2026-12-12:xi-g20-miami",
+   "title": "중국이 시진핑 주석의 12월 13~16일 마이애미 G20 정상회의 참석을 공식 확인해, 미·중 정상 대면이 다음 주 변수로 잡혔다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "china",
+   "thr": [
+    "win-china",
+    "export-control"
+   ],
+   "score": 68,
+   "conf": 92,
+   "research": false,
+   "desk": "창문-2",
+   "why": "편집 진행 대체 — 12위 recession-drawdown-call은 5위(같은 금리 실)에 합치고 다른 섹터 창문을 더함(RUN-front 3절 8)",
+   "syms": [],
+   "members": [
+    "tg0191",
+    "x1884",
+    "x2023",
+    "x2086"
+   ],
+   "sector": "정책",
+   "quiet": false,
+   "cards": [
+    "cl:2026-12-12:xi-g20-miami"
+   ],
+   "extra_cards": [],
+   "merged": [],
+   "rank": 8
+  }
+ ],
+ "min_off": 3,
+ "off_n": 3,
+ "fixes": [
+  {
+   "out": "cl:2026-12-12:us-broad-selloff",
+   "in": "cl:2026-12-12:recession-drawdown-call",
+   "why": "축 밖 섹터 1<3 — 정책 더함"
+  },
+  {
+   "out": "cl:2026-12-12:timiraos-one-month",
+   "in": "cl:2026-12-09:tsla-spacex-fallout",
+   "why": "축 밖 섹터 2<3 — 소비 더함"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-12:cat-power-names-hit",
+   "cl:2026-12-12:nand-contract-mu-preview",
+   "cl:2026-12-12:asic-shipments-85",
+   "cl:2026-12-12:avgo-frontier-only",
+   "cl:2026-12-12:cpi-supercore-hot",
+   "cl:2026-12-12:gs-compute-debt",
+   "cl:2026-12-12:kr-export-dram-record",
+   "cl:2026-12-12:jensen-hearing-rental",
+   "cl:2026-12-12:bloom-onsite-survey",
+   "cl:2026-12-09:tsla-spacex-fallout",
+   "cl:2026-12-12:cybercom-breach",
+   "cl:2026-12-12:recession-drawdown-call"
+  ],
+  "new": [
+   "cl:2026-12-12:cat-power-names-hit",
+   "cl:2026-12-12:nand-contract-mu-preview",
+   "cl:2026-12-12:asic-shipments-85",
+   "cl:2026-12-12:avgo-frontier-only",
+   "cl:2026-12-12:cpi-supercore-hot",
+   "cl:2026-12-12:gs-compute-debt",
+   "cl:2026-12-12:kr-export-dram-record",
+   "cl:2026-12-12:jensen-hearing-rental",
+   "cl:2026-12-12:bloom-onsite-survey",
+   "cl:2026-12-09:tsla-spacex-fallout",
+   "cl:2026-12-12:cybercom-breach",
+   "cl:2026-12-12:recession-drawdown-call"
+  ],
+  "old": [
+   "cl:2026-12-12:jensen-hearing-rental",
+   "cl:2026-12-12:nscale-board-sale",
+   "cl:2026-12-12:nvda-receivables-guarantee",
+   "cl:2026-12-12:us-broad-selloff",
+   "cl:2026-12-09:tsla-spacex-fallout",
+   "cl:2026-12-12:gs-compute-debt",
+   "cl:2026-12-12:nand-contract-mu-preview",
+   "cl:2026-12-12:cat-power-names-hit",
+   "cl:2026-12-12:asic-shipments-85",
+   "cl:2026-12-12:avgo-frontier-only",
+   "cl:2026-12-12:kr-export-dram-record",
+   "cl:2026-12-12:oil-below-80"
+  ],
+  "spread": [
+   "cl:2026-12-12:us-broad-selloff",
+   "cl:2026-12-12:jensen-hearing-rental",
+   "cl:2026-12-12:nscale-board-sale",
+   "cl:2026-12-12:cpi-supercore-hot",
+   "cl:2026-12-12:recession-drawdown-call",
+   "cl:2026-12-12:trump-fed-attack",
+   "cl:2026-12-12:oil-below-80",
+   "cl:2026-12-12:israel-eisenkot",
+   "cl:2026-12-12:asia-selloff-kospi",
+   "cl:2026-12-12:cybercom-breach",
+   "cl:2026-12-12:avgo-frontier-only",
+   "cl:2026-12-12:kr-export-dram-record"
+  ],
+  "random": [
+   "cl:2026-12-12:nvda-receivables-guarantee",
+   "cl:2026-12-12:recession-drawdown-call",
+   "cl:2026-12-12:china-blackmarket-30",
+   "cl:2026-12-12:israel-eisenkot",
+   "cl:2026-12-12:cyber-theme-gates",
+   "cl:2026-12-12:rotation-to-ai-users",
+   "cl:2026-12-12:existing-home-low",
+   "cl:2026-12-12:ai-dc-35-setbacks",
+   "cl:2026-12-12:us-broad-selloff",
+   "cl:2026-12-12:asic-shipments-85",
+   "cl:2026-12-12:avgo-frontier-only",
+   "cl:2026-12-12:bank-index-bear"
+  ],
+  "applied": true,
+  "scored": 38,
+  "cands": 38,
+  "asks": []
+ },
+ "off_sectors": [
+  "금융",
+  "소비",
+  "정책"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    3,
+    4,
+    6,
+    9
+   ],
+   "cards": [
+    "cl:2026-12-12:cat-power-names-hit",
+    "cl:2026-12-12:asic-shipments-85",
+    "cl:2026-12-12:avgo-frontier-only",
+    "cl:2026-12-12:gs-compute-debt",
+    "cl:2026-12-12:bloom-onsite-survey"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 power-grid"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  },
+  {
+   "ranks": [
+    2,
+    7
+   ],
+   "cards": [
+    "cl:2026-12-12:nand-contract-mu-preview",
+    "cl:2026-12-12:kr-export-dram-record"
+   ],
+   "why": [
+    "같은 실 memory-cycle"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  },
+  {
+   "ranks": [
+    5,
+    10,
+    12
+   ],
+   "cards": [
+    "cl:2026-12-12:cpi-supercore-hot",
+    "cl:2026-12-09:tsla-spacex-fallout",
+    "cl:2026-12-12:recession-drawdown-call"
+   ],
+   "why": [
+    "같은 실 rates-liquidity",
+    "같은 실 sector-rotation"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  }
+ ],
+ "week_windows": [
+  "consumer",
+  "bio"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(imp.I 있으면 0.5·min(100,score+파급력)+0.5·I — core/thesis/imp_weights.json brief).",
+ "edit": {
+  "by": "편집 진행(trig_01SWsovMudWJHeSU7cFfooow)",
+  "at": "2026-12-12 05:58",
+  "merges": {
+   "1": [
+    "gs-compute-debt(6위)",
+    "bloom-onsite-survey(9위)"
+   ],
+   "2": [
+    "kr-export-dram-record(7위)"
+   ],
+   "3": [
+    "avgo-frontier-only(4위)"
+   ],
+   "4": [
+    "recession-drawdown-call(12위)"
+   ]
+  },
+  "replaced": {
+   "10위 tsla-spacex-fallout": "oil-below-80 — 12/9 판 4위와 같은 카드(글 규칙 ③ 시기)",
+   "12위 자리": "xi-g20-miami — 12위는 4위에 합침, 축 밖 섹터 셋 유지"
+  },
+  "order": "합침 뒤 남은 자리의 상대 순서는 그대로(동결 — 순서 안 바꿈)"
+ }
+}
