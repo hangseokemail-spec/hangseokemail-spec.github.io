@@ -620,18 +620,27 @@ def f_surp(ed, asof):
     bad, n = [], 0
     sg = lambda v: 0 if not v else (1 if v > 0 else -1)  # noqa: E731
     for r in e.get('rows') or []:
-        ag = r[ix['surp_agree']]
-        if not ag:
+        if not isinstance(r, list) or len(r) != len(cols):
+            bad.append(f'줄 길이 {len(r) if isinstance(r, list) else "?"} ≠ 열 {len(cols)}')
             continue
-        n += 1
+        ag = r[ix['surp_agree']]
+        if ag is None:
+            continue
+        if not isinstance(ag, list) or len(ag) != 2:
+            bad.append(f'{r[ix["symbol"]]} surp_agree 모양 {ag!r}')
+            continue
         for k, (a, es, s2) in enumerate((('epsActual', 'epsEstimate', 'eps_surp2'), ('revenueActual', 'revenueEstimate', 'rev_surp2'))):
             act, est, v2 = r[ix[a]], r[ix[es]], r[ix[s2]]
-            if ag[k] is None or act is None or not est or v2 is None:
+            if ag[k] is None:
                 continue
+            if act is None or not est or v2 is None:
+                bad.append(f'{r[ix["symbol"]]} {"EPS" if k == 0 else "매출"} 일치 표시는 있는데 비교 값 없음')
+                continue
+            n += 1
             v1 = (act / est - 1) * 100 * (-1 if est < 0 else 1)
             if ag[k] != (sg(v1) == sg(v2)):
                 bad.append(f'{r[ix["symbol"]]} {"EPS" if k == 0 else "매출"} 일치 표시 {ag[k]} ≠ 부호({v1:+.2f}·{v2:+.2f})')
-    return [row('실적 예상 대비 두 집계', 'Desk', 'core/data/earnings_cal.json', f'맞춰 본 줄 {n}', '엇갈림 → 집계 엇갈림 · 같음 → 작은 쪽(±3% 규칙)', bad)]
+    return [row('실적 예상 대비 두 집계', 'Desk', 'core/data/earnings_cal.json', f'맞춰 본 칸 {n}', '엇갈림 → 집계 엇갈림 · 같음 → 작은 쪽(±3% 규칙)', bad)]
 
 
 FIGS = [f_tiles, f_pop, f_desk, f_odds, f_aux, f_brief, f_chart, f_misc, f_surp]

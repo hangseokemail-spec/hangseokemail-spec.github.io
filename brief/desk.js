@@ -174,7 +174,7 @@ const surpCls = v => v == null || Math.abs(v) < SURP_MIN ? '' : cls(v);
 // 12/11 두 번째 집계(야후 0분기 컨센서스, core/data/surp2.py): 부호가 엇갈리면 숫자 대신 '집계 엇갈림', 같으면 절댓값이 작은 쪽(±3% 규칙 그대로).
 const surpCell = (v, v2, ag) => { if (ag === false) return '<i>집계 엇갈림</i>'; const x = ag === true && v2 != null && v != null && Math.abs(v2) < Math.abs(v) ? v2 : v; return `<i class="${surpCls(x)}">${surpTxt(x)}</i>`; };
 const usWhen = (d, h) => `미국 ${sdate(d)}${HOUR_KO[h] ? ' ' + HOUR_KO[h] : ''}`;
-const SURP_NOTE = '예상치는 Finnhub 무료 집계(조정 EPS 기준)와 야후 컨센서스(발표 전 마지막 값)를 맞춰 봤다. 두 집계 부호가 다르면 \'집계 엇갈림\', 같으면 작은 쪽, ±3% 안쪽은 \'예상 수준\'. 날짜는 미국 발표일.';
+const SURP_NOTE = '예상치는 Finnhub 무료 집계(조정 EPS 기준). 야후 컨센서스 발표 전 값이 있는 칸만 맞춰 봐 부호가 다르면 \'집계 엇갈림\', 같으면 작은 쪽을 적었고, 없는 칸은 Finnhub 기준. ±3% 안쪽은 \'예상 수준\'. 날짜는 미국 발표일.';
 B.earnTable = (rows) => rows.length ? `<table class="bf-tbl num"><tr><th>종목</th><th>발표</th><th>EPS 예상 대비</th><th>매출 예상 대비</th></tr>${rows.map(r => { const a = surp(r.eps, r.epsE), b = surp(r.rev, r.revE); return `<tr><td><b>${esc(NAME[r.sym] || r.sym)}</b></td><td>${esc(usWhen(r.date, r.hour))}</td><td>${surpCell(a, r.e2, r.ag[0])}</td><td>${surpCell(b, r.s2, r.ag[1])}</td></tr>`; }).join('')}</table><p class="note">${SURP_NOTE}</p>` : '';
 
 /* ---------- 바늘 둘(권고 노출 %는 싣지 않음) + 주도주 ---------- */

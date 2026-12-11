@@ -50,25 +50,43 @@ def _num(v):
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
 
 
-def snap(hub, data, day=None):
-    """yf_est data(종목 → 받은 칸) → yf_est_q0.json에 오늘 한 줄. 같은 날 다시 돌면 그 줄을 바꿈."""
-    day = day or dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+def _at_utc(day, at):
+    if at:
+        return at
+    return (dt.datetime.fromisoformat(day + 'T08:45:00+09:00')).astimezone(dt.timezone.utc).isoformat(timespec='minutes')
+
+
+def snap(hub, data, day=None, at=None):
+    """yf_est data(종목 → 받은 칸) → yf_est_q0.json에 하루 한 줄 [KST 날짜, EPS, 매출, 받은 UTC 시각].
+    같은 날 다시 돌면 **앞 줄을 지킴**(늦게 다시 받은 값이 발표 뒤일 수 있어서 — 12/11 두 번째 시각 GPT).
+    파일이 있는데 못 읽으면 덮지 않고 멈춤(이력 보존)."""
+    now = dt.datetime.now(dt.timezone.utc)
+    day = day or now.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+    at = _at_utc(day, at) if (at or day != now.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()) else now.isoformat(timespec='minutes')
     p = _p(hub, 'yf_est_q0.json')
-    cur = _load(p, {}) or {}
+    if os.path.exists(p):
+        try:
+            cur = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError) as e:
+            raise RuntimeError(f'yf_est_q0.json 못 읽음({type(e).__name__}) — 덮지 않음')
+    else:
+        cur = {}
     q = cur.get('data') or {}
     for t, r in (data or {}).items():
         e = _num(((r.get('earnings_estimate') or {}).get('0q') or {}).get('avg'))
         s = _num(((r.get('revenue_estimate') or {}).get('0q') or {}).get('avg'))
         if e is None and s is None:
             continue
-        lst = [x for x in q.get(t, []) if x[0] != day]
-        lst.append([day, e, s])
+        lst = list(q.get(t, []))
+        if any(x[0] == day for x in lst):
+            continue
+        lst.append([day, e, s, at])
         q[t] = sorted(lst)
     cut = (dt.date.fromisoformat(day) - dt.timedelta(days=KEEP_DAYS)).isoformat()
     q = {t: [x for x in v if x[0] >= cut] for t, v in q.items()}
     q = {t: v for t, v in q.items() if v}
     _save(p, {'at': day, 'source': 'yfinance 0q 평균(core/data/yf_est.json에서)', 'mode': 'shadow',
-              'note': '실적 예상 대비 두 번째 집계용 — core/data/surp2.py', 'cols': ['kst_date', 'eps0q', 'rev0q'], 'data': q})
+              'note': '실적 예상 대비 두 번째 집계용 — core/data/surp2.py', 'cols': ['kst_date', 'eps0q', 'rev0q', 'at_utc'], 'data': q})
     return len(q)
 
 
@@ -96,10 +114,12 @@ def row_extra(r, ix, q0):
     ea, ra = _num(r[ix['epsActual']]), _num(r[ix['revenueActual']])
     if ea is None and ra is None or not us:
         return [None, None, None, None]
-    pre = [x for x in (q0.get(t) or []) if x[0] <= us]
+    # 발표 전 = 받은 시각 < 발표 시각(장 뒤 = 미국 날짜 20:00 UTC, 장 전·장중·미정 = 09:00 UTC — 미국 동부 04:00~05:00). 받은 시각이 없는 옛 줄은 KST 날짜 ≤ 미국 날짜
+    cut = f"{us}T{'20' if r[ix['hour']] == 'amc' else '09'}:00+00:00"
+    pre = [x for x in (q0.get(t) or []) if (len(x) > 3 and x[3] and dt.datetime.fromisoformat(x[3]) < dt.datetime.fromisoformat(cut)) or ((len(x) < 4 or not x[3]) and x[0] <= us)]
     if not pre:
         return [None, None, None, None]
-    d, ye, ys = pre[-1]
+    d, ye, ys = pre[-1][:3]
     fe, fs = _num(r[ix['epsEstimate']]), _num(r[ix['revenueEstimate']])
     if fe and ye is not None and abs(ye / fe - 1) > MAXGAP:
         ye = None   # 분기 다름
@@ -148,7 +168,10 @@ def selftest():
     h = tempfile.mkdtemp()
     os.makedirs(os.path.join(h, 'core', 'data'))
     snap(h, {'AVGO': {'earnings_estimate': {'0q': {'avg': 3.8282}}, 'revenue_estimate': {'0q': {'avg': 34893761030.0}}}}, '2026-12-09')
+    snap(h, {'AVGO': {'earnings_estimate': {'0q': {'avg': 9.9}}, 'revenue_estimate': {'0q': {'avg': 1.0}}}}, '2026-12-09', '2026-12-09T23:00+00:00')   # 같은 날 늦은 재실행 — 앞 줄 지킴
     snap(h, {'AVGO': {'earnings_estimate': {'0q': {'avg': 4.2577}}, 'revenue_estimate': {'0q': {'avg': 38797549760.0}}}}, '2026-12-10')
+    q = json.load(open(_p(h, 'yf_est_q0.json')))['data']['AVGO']
+    assert q[0][1] == 3.8282 and q[0][3].startswith('2026-12-08T23:45'), q
     cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'epsActual', 'revenueActual', 'quarter', 'year', 'top100']
     rows = [['2026-12-09', 'AVGO', 'amc', 3.8908, 35587977826, 3.91, 35442000000, 4, 2026, True],
             ['2026-12-08', 'AVGO', 'amc', 3.8908, 35587977826, 3.91, 35442000000, 4, 2026, True],
@@ -165,6 +188,14 @@ def selftest():
     assert pair(-1.2, -5.7) == (True, -1.2) and pair(-0.4, 1.6) == (False, None) and pair(None, 2) == (None, None)
     rows[0][3] = 10.0                                          # 분기 다름(25% 넘게)
     assert merge(h, cols, rows)[1][0][-4] is None
+    bmo = [['2026-12-09', 'AVGO', 'bmo', 3.8908, 35587977826, 3.91, 35442000000, 4, 2026, True]]
+    assert merge(h, cols, bmo)[1][0][-2] == 'yahoo-0q 2026-12-09'   # 12/9 08:45 KST = 12/8 23:45 UTC < 12/9 09:00 UTC
+    open(_p(h, 'yf_est_q0.json'), 'w').write('{깨짐')
+    try:
+        snap(h, {'AVGO': {'earnings_estimate': {'0q': {'avg': 1.0}}}}, '2026-12-11')
+        raise AssertionError('깨진 파일을 덮음')
+    except RuntimeError:
+        pass
     print('selftest ok')
 
 
