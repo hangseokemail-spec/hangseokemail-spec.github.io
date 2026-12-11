@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11 08:40 KST",
+ "checked_at": "2026-12-11 13:13 KST",
  "ok": true,
  "items": [
   {
@@ -129,11 +129,11 @@
    "id": "content:wind:vix",
    "app": "증시 풍향계 · VIX",
    "kind": "content",
-   "state": "warn",
+   "state": "ok",
    "sev": "high",
-   "actual": "26.34",
+   "actual": "26.23",
    "expected": "2026-12-10",
-   "msg": "VIX 발행 26.34 · 기대 2026-12-10 값 26.23 — 발행 값은 2026-11-24 값",
+   "msg": "",
    "owner": "wind",
    "pub": "2026-12-10"
   },
@@ -303,8 +303,6 @@
   }
  ],
  "retry": [],
- "content_warn": [
-  "content:wind:vix"
- ],
- "summary": "늦음 0 · 주의 1 (내용 1)"
+ "content_warn": [],
+ "summary": "모두 최신"
 }
