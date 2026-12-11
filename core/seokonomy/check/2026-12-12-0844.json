@@ -1,0 +1,36 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "토큰 아닌 숫자 story.delta[2]: 2027",
+  "토큰 아닌 숫자 depth.indepth.body[1]: 2027",
+  "토큰 아닌 숫자 depth.indepth.chain[1].src: 22",
+  "토큰 아닌 숫자 depth.calls.items[0].said: 223억, 217억",
+  "토큰 아닌 숫자 depth.calls.items[0].why: 15억, 500억",
+  "토큰 아닌 숫자 depth.calls.items[0].evidence: 127.0%, 515.8%",
+  "토큰 아닌 숫자 depth.calls.items[1].said: 1,323억, 6배",
+  "토큰 아닌 숫자 depth.calls.items[1].evidence: 104.0%, 117.6%, 296.6%",
+  "토큰 아닌 숫자 depth.calls.items[2].said: 60%, 65%",
+  "토큰 아닌 숫자 depth.calls.items[2].evidence: 47.1%, 59.7%",
+  "토큰 아닌 숫자 depth.calls.items[3].said: 13%, 8,420만 달러, 50%",
+  "토큰 아닌 숫자 depth.calls.items[3].evidence: 150.7%",
+  "글 기준(꾸밈): '줄표 남발' @ depth.calls.items[1].evidence → 줄표는 한두 개만",
+  "글 기준(긴 문장): '26곳' @ depth.indepth.means → 70자 넘는 문장 26개 — 가장 긴 곳 depth.indepth.means(164자)"
+ ],
+ "stats": {
+  "parts": [
+   "story",
+   "depth",
+   "verdict",
+   "next"
+  ],
+  "bare": 24,
+  "tokens": 52,
+  "preds": 4
+ },
+ "src": "core/seokonomy/hold/2026-12-12/seokonomy.json",
+ "at": "2026-12-12T08:44+09:00",
+ "date": "2026-12-12",
+ "mode": "pre",
+ "rehearsal": false
+}
