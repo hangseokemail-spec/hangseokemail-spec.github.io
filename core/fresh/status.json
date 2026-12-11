@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-12 00:51 KST",
+ "checked_at": "2026-12-12 03:15 KST",
  "ok": false,
  "items": [
   {
@@ -38,10 +38,10 @@
    "app": "Picker 장중 가격",
    "owner": "이 저장소 · chart-live 액션",
    "retry": "chart-live.yml",
-   "actual": "12-11 06:13",
+   "actual": "12-12 02:14",
    "expected": "장중 45분 이내",
    "state": "late",
-   "msg": "1118분 전 값"
+   "msg": "62분 전 값"
   },
   {
    "id": "stock",
@@ -68,10 +68,10 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-12 00:36",
+   "actual": "12-12 03:02",
    "expected": "장중 45분 이내",
    "state": "ok",
-   "msg": "15분 전 값"
+   "msg": "14분 전 값"
   },
   {
    "id": "top100_px",
@@ -108,10 +108,10 @@
    "app": "공동 시세 풀 장중",
    "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
    "retry": "prices-live",
-   "actual": "12-11 05:48",
+   "actual": "12-12 01:54",
    "expected": "장중 45분 이내",
    "state": "late",
-   "msg": "1143분 전 값"
+   "msg": "81분 전 값"
   },
   {
    "id": "content:wind:spx",
