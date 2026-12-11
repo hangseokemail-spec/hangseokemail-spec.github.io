@@ -222,16 +222,17 @@ B.leaders = () => {
   const chip = x => { const a = axOf(x.t), d1 = D1[x.t], reb = x.below50 && d1 >= 3;
     return `<a href="#chart/${encodeURIComponent(x.t)}" title="${x.below50 ? '50일 평균 아래' : '50일 평균 위'}${d1 == null ? '' : ` · 그날 ${pct(d1, 1)}`}"><b>${esc(x.t)}</b>${NAME[x.t] ? `<small>${esc(NAME[x.t])}</small>` : ''}${a ? `<i class="ax-${a}">${AXK[a]}</i>` : ''}${d1 == null ? '' : ` <small class="num ${cls(d1)}">${pct(d1, 1)}</small>`}${reb ? ' <small class="up">반등 중</small>' : ''}</a>`; };
   const ex = lost.find(x => D1[x.t] >= 3);
-  const how = `<details class="bf-how" style="margin-top:10px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 재나</summary><p style="margin:6px 0 0">대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 등급 90 이상인 종목을 강한 순으로 최대 15개(5개가 안 되면 시총 상위 10개). 판정 = 그날 종가가 최근 50거래일 평균 종가보다 위면 '버팀', 아래면 '꺾임'. 하루 등락이 아니라 50일 평균과의 거리라서, 하루 크게 올라도 그동안 빠진 폭이 커 아직 평균 아래면 '꺾임'에 남는다${ex ? `(예: ${esc(ex.t)} 그날 ${pct(D1[ex.t], 1)}이지만 아직 50일 평균 아래 — '반등 중' 표시)` : ''}. 자료는 매일 미국장 마감 뒤 차트 엔진이 다시 계산한다.</p></details>`;
-  return `<h2 class="sec">시장 체력 <small>요즘 가장 강했던 ${n}종목(대장주)이 버티고 있나</small></h2>
+  const how = `<details class="bf-how" style="margin-top:10px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 재나</summary><p style="margin:6px 0 0">대장주가 하나둘 꺾이면 시장 고점이 가깝다는 신호라 낙폭 경고등의 '주도주 약화' 점수에도 들어간다. 대장주 수는 정해진 값이 아니라 기준(상대 강도 90 이상)을 넘은 수다(최대 15). 대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 등급 90 이상인 종목을 강한 순으로 최대 15개(5개가 안 되면 시총 상위 10개). 판정 = 그날 종가가 최근 50거래일 평균 종가보다 위면 '버팀', 아래면 '꺾임'. 하루 등락이 아니라 50일 평균과의 거리라서, 하루 크게 올라도 그동안 빠진 폭이 커 아직 평균 아래면 '꺾임'에 남는다${ex ? `(예: ${esc(ex.t)} 그날 ${pct(D1[ex.t], 1)}이지만 아직 50일 평균 아래 — '반등 중' 표시)` : ''}. 자료는 매일 미국장 마감 뒤 차트 엔진이 다시 계산한다.</p></details>`;
+  return `<h2 class="sec">시장 체력 <small>대장주(시총 상위 100 중 1년 상대 강도 90 이상, 지금 ${n}곳)가 50일 평균 위에서 버티나</small></h2>
     <section class="bf-lead2">
       <p class="big"><b class="num">${k}</b><span>/ ${n}</span> <em>${word}</em></p>
       <div class="bar" aria-hidden="true">${held.concat(lost).map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</div>
-      <p class="h">최근 상승을 이끈 종목(상대 강도 상위 ${n})이 50일 평균 주가 위에 있으면 '버팀', 아래로 내려가면 '꺾임'. 대장주가 하나둘 꺾이면 시장 고점이 가깝다는 신호라 낙폭 경고등의 '주도주 약화' 점수에도 들어간다. 종목을 누르면 차트.</p>
       <div class="cols"><div><p class="lab up">버팀 ${k}</p><div class="chips">${held.map(chip).join('') || '<span class="none">없음</span>'}</div></div>
         <div><p class="lab dn">꺾임 ${lost.length} <small>50일 평균 아래</small></p><div class="chips">${lost.map(chip).join('') || '<span class="none">없음</span>'}</div></div></div>
-      <p class="h"><b>그래서</b> ${k / n >= .75 ? '대장주가 버티면 지수가 빠져도 조정이 얕은 편이고, 반등도 이들이 먼저 이끄는 일이 많다.' : k / n >= .5 ? '버티는 쪽과 꺾인 쪽이 갈렸다. 반등은 버티는 종목에서 먼저 나오는 일이 많고, 꺾인 종목은 50일 평균을 되찾기 전까지 힘이 약한 경우가 많다.' : '대장주가 무너지면 지수 고점이 이미 지났을 가능성이 크다. 새로 사기보다 지키는 쪽이 과거 흐름과 맞는다.'}${(() => { const ax = arr => arr.filter(x => ['ai', 'semi', 'cyber'].includes(axOf(x.t))).length; const lA = ax(lost), hA = ax(held);
-        return lost.length && lA / lost.length >= .5 && hA / Math.max(1, held.length) < .5 ? ' 지금은 꺾인 쪽이 AI·반도체·보안이고 버티는 쪽은 그 밖 업종이라, 시장을 이끌던 자리가 옮겨 가는 중으로 읽힌다.' : ''; })()}</p>
+      <p class="bf-so">${(() => { const ax = arr => arr.filter(x => ['ai', 'semi', 'cyber'].includes(axOf(x.t))).length, lA = ax(lost), hA = ax(held);
+        const shift = lost.length && lA / lost.length >= .5 && hA / Math.max(1, held.length) < .5;
+        return k / n >= .75 ? '대장주가 버틴다 → 조정이 얕고 반등도 이들이 먼저 이끄는 편' : k / n >= .5 ? (shift ? '꺾인 쪽은 대부분 AI·반도체·보안, 버티는 쪽은 대부분 그 밖 업종 → 시장을 이끄는 자리가 옮겨 가는 중' : '버팀과 꺾임이 갈렸다 → 반등은 버티는 종목에서 먼저')
+          : '대장주가 무너졌다 → 지수 고점이 지났을 가능성, 사기보다 지키기'; })()}</p>
       ${how}
     </section>`;
 };
@@ -256,8 +257,8 @@ B.pulse = () => {
       <div class="bars" aria-label="구간별 급락 확률">${RISK_ORDER.map(k => { const x = S.top[k] || {}; return `<div class="${k === band ? 'on' : ''}"><span class="n">${k}</span><span class="tr"><i style="width:${(x.dd5 || 0) / mx * 100}%"></i></span><b class="num">${fmt(x.dd5, 0)}%</b></div>`; }).join('')}<div class="base"><span class="n">평소</span><span class="tr"><i style="width:${base.dd5 / mx * 100}%"></i></span><b class="num">${fmt(base.dd5, 0)}%</b></div></div>
       <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
         <p class="f num">${F['분산일(25일, SPY·QQQ 중 많은 쪽)'] != null ? `분산일 25일 중 ${fmt(F['분산일(25일, SPY·QQQ 중 많은 쪽)'], 0)}번 · ` : ''}${F['50일선 위 종목%'] != null ? `50일선 위 종목 ${fmt(F['50일선 위 종목%'], 0)}% · ` : ''}${F['방어−공격 섹터 20일%'] != null ? `방어−공격 섹터 20일 ${pct(F['방어−공격 섹터 20일%'], 1)} · ` : ''}SPY 50일선 ${F['SPY 50일선 위'] ? '위' : '아래'} · 바닥 신호 ${fmt(t.bottom_score, 0)}(${esc(t.bottom_band || '')})</p></div>
-      <p class="h"><b>어떻게 읽나</b> 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>크게 빠질 확률</b>은 가른다 — 정상·주의·경계는 평소와 비슷하고, 위험·심각에서 두세 배로 뛴다. 그래서 불은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p>
-      <p class="h"><b>그래서</b> ${['위험', '심각'].includes(band) ? `'떨어질 확률이 크다'가 아니라 <b>크게 빠질 꼬리가 두꺼워졌다</b>는 뜻이다 — 이 구간에서도 20일 뒤 오른 때가 ${fmt(st.up20, 0)}%였지만, 한 달 안에 5% 넘게 빠진 때가 평소의 ${fmt(r, 1)}배였다. 그래서 다 팔기보다 빚·추격 매수를 줄이고, 살 때는 나눠 사고, 손절선을 미리 정해 두는 쪽이 이 숫자와 맞는다.` : '급락 확률이 평소 수준이라 이 경고등만으로 비중을 바꿀 까닭은 적다.'} '심각'이 가장 높은 단계라 이 확률은 ${fmt(mx, 0)}%보다 더 오르지 않는다(점수만 ${fmt(t.top_score, 0)}/100에서 오르내림).</p>
+      <details class="bf-how" style="margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 읽나</summary><p style="margin:6px 0 0">'심각'이 맨 위 단계라 확률은 ${fmt(mx, 0)}%가 최고다(점수만 ${fmt(t.top_score, 0)}/100에서 오르내림). 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>크게 빠질 확률</b>은 가른다 — 정상·주의·경계는 평소와 비슷하고, 위험·심각에서 두세 배로 뛴다. 그래서 불은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p></details>
+      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 크게 빠질 확률만 평소의 ${fmt(r, 1)}배 → 빚·추격 매수 줄이고, 나눠 사기` : '급락 확률 평소 수준 → 이것만으로 비중을 바꿀 까닭은 적다'}</p>
     </section>`;
   }
   let both = '';

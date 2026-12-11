@@ -1362,3 +1362,5 @@ main{overflow-wrap:break-word}
 .po-c small{font-size:11.5px;line-height:1.35;font-weight:600;margin-top:2px;opacity:.92;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:760px){.po-dn{grid-template-columns:150px 1fr}}
 @media (max-width:440px){.po-dn{grid-template-columns:1fr}.po-dn svg{max-width:200px;margin:0 auto}.po-c{min-height:58px}}
+/* 12/11 석스님 '주저리주저리 말고 보고 바로 와닿게' — 맥박 칸 한 줄 결론 */
+.bf-so{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#fff7e0;border-left:4px solid #9a6400;font-size:16px;font-weight:800;line-height:1.55;color:var(--ink)}
