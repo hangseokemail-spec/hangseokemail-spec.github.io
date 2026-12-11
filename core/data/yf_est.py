@@ -238,6 +238,12 @@ def run(hub, mx=140, gap=3.0, tickers=None):
            'count': len(data), 'want': len(syms), 'fail': fail[:40], 'data': data}
     out['hist'] = hist(hub, data)  # 장부 쓰기 결과(added·tried·fail·err) — err가 있으면 이력이 빠진 날
     jsave(os.path.join(hub, 'core', 'data', 'yf_est.json'), out)
+    try:   # 12/11 실적 '예상 대비' 두 번째 집계 — 0q 평균 하루 한 줄(core/data/surp2.py)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import surp2
+        surp2.snap(hub, data)
+    except Exception as e:  # noqa: BLE001
+        print('surp2 스냅샷 실패:', type(e).__name__, str(e)[:80])
     print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)} · 이력 {out["hist"]}')
     return 0
 

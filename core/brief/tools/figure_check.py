@@ -610,7 +610,31 @@ def f_misc(ed, asof):
     return out
 
 
-FIGS = [f_tiles, f_pop, f_desk, f_odds, f_aux, f_brief, f_chart, f_misc]
+def f_surp(ed, asof):
+    """12/11 실적 '예상 대비' 두 집계(core/data/surp2.py) — surp_agree가 실제 부호와 맞는지, 엇갈린 칸에 숫자가 실리지 않는지(brief/desk.js surpCell 규칙)."""
+    e = J('core', 'data', 'earnings_cal.json') or {}
+    cols = e.get('cols') or []
+    if 'surp_agree' not in cols:
+        return [row('실적 예상 대비 두 집계', 'Desk', 'core/data/earnings_cal.json', '–', '–', [], '두 번째 집계 열 없음(Finnhub 값만 ±3% 규칙)')]
+    ix = {c: i for i, c in enumerate(cols)}
+    bad, n = [], 0
+    sg = lambda v: 0 if not v else (1 if v > 0 else -1)  # noqa: E731
+    for r in e.get('rows') or []:
+        ag = r[ix['surp_agree']]
+        if not ag:
+            continue
+        n += 1
+        for k, (a, es, s2) in enumerate((('epsActual', 'epsEstimate', 'eps_surp2'), ('revenueActual', 'revenueEstimate', 'rev_surp2'))):
+            act, est, v2 = r[ix[a]], r[ix[es]], r[ix[s2]]
+            if ag[k] is None or act is None or not est or v2 is None:
+                continue
+            v1 = (act / est - 1) * 100 * (-1 if est < 0 else 1)
+            if ag[k] != (sg(v1) == sg(v2)):
+                bad.append(f'{r[ix["symbol"]]} {"EPS" if k == 0 else "매출"} 일치 표시 {ag[k]} ≠ 부호({v1:+.2f}·{v2:+.2f})')
+    return [row('실적 예상 대비 두 집계', 'Desk', 'core/data/earnings_cal.json', f'맞춰 본 줄 {n}', '엇갈림 → 집계 엇갈림 · 같음 → 작은 쪽(±3% 규칙)', bad)]
+
+
+FIGS = [f_tiles, f_pop, f_desk, f_odds, f_aux, f_brief, f_chart, f_misc, f_surp]
 
 
 def run(ed=None, asof=None, with_cards=True):

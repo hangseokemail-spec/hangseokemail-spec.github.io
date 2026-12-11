@@ -162,7 +162,8 @@ B.earnRecent = () => {
   const ec = (B.d || {}).ec; if (!ec) return [];
   const ix = Object.fromEntries(ec.cols.map((c, i) => [c, i]));
   return ec.rows.filter(r => r[ix.epsActual] != null && (r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9)).map(r => ({
-    sym: r[ix.symbol], date: r[ix.date], hour: r[ix.hour], eps: r[ix.epsActual], epsE: r[ix.epsEstimate], rev: r[ix.revenueActual], revE: r[ix.revenueEstimate]}));
+    sym: r[ix.symbol], date: r[ix.date], hour: r[ix.hour], eps: r[ix.epsActual], epsE: r[ix.epsEstimate], rev: r[ix.revenueActual], revE: r[ix.revenueEstimate],
+    e2: ix.eps_surp2 != null ? r[ix.eps_surp2] : null, s2: ix.rev_surp2 != null ? r[ix.rev_surp2] : null, ag: (ix.surp_agree != null && r[ix.surp_agree]) || [null, null]}));
 };
 const surp = (a, e) => a == null || !e ? null : (a / e - 1) * 100 * (e < 0 ? -1 : 1);
 // 12/11 석스님 검수: 예상치는 Finnhub 무료 집계라 LSEG·FactSet 컨센서스와 달라 부호까지 뒤집힌다(AVGO 매출 Finnhub 대비 −0.4%, LSEG 대비 +1.6%).
@@ -170,9 +171,11 @@ const surp = (a, e) => a == null || !e ? null : (a / e - 1) * 100 * (e < 0 ? -1 
 const SURP_MIN = 3, HOUR_KO = {amc: '장 뒤', bmo: '장 전', dmh: '장중'};
 const surpTxt = v => v == null ? '–' : Math.abs(v) < SURP_MIN ? '예상 수준' : pct(v, 1);
 const surpCls = v => v == null || Math.abs(v) < SURP_MIN ? '' : cls(v);
+// 12/11 두 번째 집계(야후 0분기 컨센서스, core/data/surp2.py): 부호가 엇갈리면 숫자 대신 '집계 엇갈림', 같으면 절댓값이 작은 쪽(±3% 규칙 그대로).
+const surpCell = (v, v2, ag) => { if (ag === false) return '<i>집계 엇갈림</i>'; const x = ag === true && v2 != null && v != null && Math.abs(v2) < Math.abs(v) ? v2 : v; return `<i class="${surpCls(x)}">${surpTxt(x)}</i>`; };
 const usWhen = (d, h) => `미국 ${sdate(d)}${HOUR_KO[h] ? ' ' + HOUR_KO[h] : ''}`;
-const SURP_NOTE = '예상치는 Finnhub 무료 집계(조정 EPS 기준). LSEG 등 다른 집계와 1~2%씩 달라 ±3% 안쪽은 \'예상 수준\'으로 적었다. 날짜는 미국 발표일.';
-B.earnTable = (rows) => rows.length ? `<table class="bf-tbl num"><tr><th>종목</th><th>발표</th><th>EPS 예상 대비</th><th>매출 예상 대비</th></tr>${rows.map(r => { const a = surp(r.eps, r.epsE), b = surp(r.rev, r.revE); return `<tr><td><b>${esc(NAME[r.sym] || r.sym)}</b></td><td>${esc(usWhen(r.date, r.hour))}</td><td class="${surpCls(a)}">${surpTxt(a)}</td><td class="${surpCls(b)}">${surpTxt(b)}</td></tr>`; }).join('')}</table><p class="note">${SURP_NOTE}</p>` : '';
+const SURP_NOTE = '예상치는 Finnhub 무료 집계(조정 EPS 기준)와 야후 컨센서스(발표 전 마지막 값)를 맞춰 봤다. 두 집계 부호가 다르면 \'집계 엇갈림\', 같으면 작은 쪽, ±3% 안쪽은 \'예상 수준\'. 날짜는 미국 발표일.';
+B.earnTable = (rows) => rows.length ? `<table class="bf-tbl num"><tr><th>종목</th><th>발표</th><th>EPS 예상 대비</th><th>매출 예상 대비</th></tr>${rows.map(r => { const a = surp(r.eps, r.epsE), b = surp(r.rev, r.revE); return `<tr><td><b>${esc(NAME[r.sym] || r.sym)}</b></td><td>${esc(usWhen(r.date, r.hour))}</td><td>${surpCell(a, r.e2, r.ag[0])}</td><td>${surpCell(b, r.s2, r.ag[1])}</td></tr>`; }).join('')}</table><p class="note">${SURP_NOTE}</p>` : '';
 
 /* ---------- 바늘 둘(권고 노출 %는 싣지 않음) + 주도주 ---------- */
 const ZONE_COL = ['#f3a9a3', '#f6bd83', '#d5dde1', '#a7dcc6', '#72c99d'];
@@ -444,9 +447,9 @@ B.desk = (e, sub) => {
   const arrive = r => { const us = r[ix.date]; return r[ix.hour] === 'amc' ? ymd(new Date(new Date(us + 'T12:00:00Z').getTime() + 864e5)) : us; };
   const wk = ymd(new Date(kst(new Date()).getTime() - 7 * 864e5));
   const got = big.filter(r => r[ix.epsActual] != null && arrive(r) >= wk && arrive(r) <= today).sort((a, b) => arrive(b).localeCompare(arrive(a)) || (b[ix.revenueEstimate] || 0) - (a[ix.revenueEstimate] || 0));
-  const gotRow = r => { const a = surp(r[ix.epsActual], r[ix.epsEstimate]), b = surp(r[ix.revenueActual], r[ix.revenueEstimate]), dd = arrive(r);
+  const gotRow = r => { const a = surp(r[ix.epsActual], r[ix.epsEstimate]), b = surp(r[ix.revenueActual], r[ix.revenueEstimate]), dd = arrive(r), ag = (ix.surp_agree != null && r[ix.surp_agree]) || [null, null];
     return `<li data-tk="${esc(r[ix.symbol])}"><b class="tk">${esc(r[ix.symbol])}</b><span class="nm">${esc(NAME[r[ix.symbol]] || '')}</span><span class="dd">${esc(usWhen(r[ix.date], r[ix.hour]))}</span>
-      <span class="num">EPS <i class="${surpCls(a)}">${surpTxt(a)}</i></span><span class="num">매출 <i class="${surpCls(b)}">${surpTxt(b)}</i></span></li>`; };
+      <span class="num">EPS ${surpCell(a, ix.eps_surp2 != null ? r[ix.eps_surp2] : null, ag[0])}</span><span class="num">매출 ${surpCell(b, ix.rev_surp2 != null ? r[ix.rev_surp2] : null, ag[1])}</span></li>`; };
   const earn = `<h2 class="sec">들어온 실적 <small>최근 7일 · 예상 대비</small></h2>${got.length ? `<ul class="bf-got">${got.map(gotRow).join('')}</ul><p class="note">${SURP_NOTE}</p>` : '<p class="note">최근 7일 들어온 큰 회사 실적이 없다.</p>'}
     <h2 class="sec">어닝콜 핵심</h2><div class="bf-calls"><p class="note">불러오는 중…</p></div>
     <h2 class="sec">다가오는 발표</h2>${earnCal(big, ix)}`;

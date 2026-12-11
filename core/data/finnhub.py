@@ -117,11 +117,18 @@ def do_earnings(hub, k):
         s = r.get('symbol')
         keep.append([r.get(c) for c in cols] + [s in syms])  # 무료 응답은 2주 수백 건 — 다 남김(12/3 시험 7일 174건)
     keep.sort(key=lambda x: (x[0] or '', x[1] or ''))
+    cols2 = cols + ['top100']
+    try:   # 12/11 두 번째 집계(야후 0q, core/data/surp2.py) — 기존 열 뒤에 eps_surp2·rev_surp2·surp_src2·surp_agree
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import surp2
+        cols2, keep = surp2.merge(hub, cols2, keep)
+    except Exception as e:  # noqa: BLE001
+        print('두 번째 집계 실패 — 열 없이 저장:', type(e).__name__, str(e)[:80])
     out = head('earnings_calendar', {'from': db.isoformat(), 'to': d1.isoformat(), 'today': d0.isoformat(), 'total': len(rows),
                                      'kept': len(keep), 
                                      'hour_codes': {'bmo': '장 전', 'amc': '장 뒤', 'dmh': '장중', '': '미정'},
-                                     'cols': cols + ['top100'], 'rows': keep,
-                                     'top100_this_week': sorted({x[1] for x in keep if x[-1] and x[0] and x[0] <= (d0 + dt.timedelta(days=7)).isoformat()})})
+                                     'cols': cols2, 'rows': keep,
+                                     'top100_this_week': sorted({x[1] for x in keep if x[9] and x[0] and x[0] <= (d0 + dt.timedelta(days=7)).isoformat()})})
     jsave(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), out)
     print(f'실적 일정 {len(rows)}건 중 {len(keep)}건 저장')
     return 1

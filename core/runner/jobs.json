@@ -10604,7 +10604,8 @@
    "nice": 10,
    "commit": {
     "paths": [
-     "core/data/yf_est.json"
+     "core/data/yf_est.json",
+     "core/data/yf_est_q0.json"
     ],
     "message": "야후 추정치 {kst_date}(서버 yf-est — TOP100·레이더 명부 eps_trend·eps_revisions·earnings_estimate·목표가, 그림자)"
    },
