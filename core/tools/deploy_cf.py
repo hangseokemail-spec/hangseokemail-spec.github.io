@@ -28,6 +28,8 @@ SKIP_DIRS = {'.git', '.github', '__pycache__', 'node_modules'}
 HUB_INTERNAL = ['core/signal', 'core/orders', 'core/agents', 'core/b', 'core/claims', 'core/runner', 'core/council', 'core/ops',
                 'core/tools', 'core/heavy', 'core/kick', 'core/decisions', 'core/projects', 'core/skills', 'core/wealth', 'core/fusion',
                 'core/notify', 'core/mp', 'core/storage', 'core/factors']
+# 안쪽 폴더 중 화면이 읽는 공개 파일 — 묶음에 남긴다(12/11 브리프 Port '운용 기록')
+HUB_INTERNAL_KEEP = ['core/wealth/ports/track.json']
 NO_SERVE_EXT = {'.py', '.pyc'}   # 서버·도구 코드 — 화면이 받지 않음
 TEXT_EXT = {'.html', '.htm', '.js', '.mjs', '.json', '.css', '.webmanifest', '.svg', '.txt', '.xml'}
 OLD = 'hangseokemail-spec.github.io'
@@ -211,8 +213,16 @@ def build_and_deploy(a, site, tmpdirs):
     open(os.path.join(site, '_headers'), 'w').write(HEADERS)
     for n in CLOSED:  # --src에 남아 있어도 싣지 않음
         shutil.rmtree(os.path.join(site, n), ignore_errors=True)
+    keep = {}
+    for k in HUB_INTERNAL_KEEP:
+        kp = os.path.join(site, *k.split('/'))
+        if os.path.isfile(kp):
+            keep[kp] = open(kp, 'rb').read()
     for n in HUB_INTERNAL:   # 허브 안쪽 기록(12/11) — 묶음에서만 뺌, 저장소는 그대로
         shutil.rmtree(os.path.join(site, *n.split('/')), ignore_errors=True)
+    for kp, b in keep.items():
+        os.makedirs(os.path.dirname(kp), exist_ok=True)
+        open(kp, 'wb').write(b)
     for root, _, files in os.walk(site):
         for f in files:
             if os.path.splitext(f)[1].lower() in NO_SERVE_EXT:
