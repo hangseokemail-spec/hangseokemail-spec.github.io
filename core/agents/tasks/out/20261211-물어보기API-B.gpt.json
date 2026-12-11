@@ -1,0 +1,78 @@
+{
+ "id": "20261211-물어보기API-B",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261211-물어보기API-B",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-11T23:25:37+09:00",
+ "finished": "2026-12-11T23:26:24+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "서버에서 B로 넘어가거나 작업이 중단되면 화면이 계속 ‘생각 중’에 머물 수 있습니다. 일일 API 한도와 계좌 범위 검증에도 경쟁 조건과 입력 경계 문제가 있습니다. 실행 환경을 열 수 없어 제공된 diff를 정적으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/wealth/book.py qa_rewake() 및 wealth/app.js renderAsk()",
+    "issue": "10분이 지나 B 일감을 만들어도 거울과 상태 API에는 ‘생각 중’이 남습니다. 브라우저의 개별 조회는 약 5분 뒤 끝나고, 30초 목록 조회도 미답변 항목이 모두 ‘생각 중’이면 멈춥니다. 이 경우 B가 답을 저장해도 열린 화면에 반영되지 않습니다.",
+    "suggest": "B 인계 시 상태를 ‘대기’로 저장하고, 개별 조회를 중단한 뒤에도 미답변 항목이 있으면 목록 조회를 계속하세요. B의 답이 저장된 경우 상태 API도 장부의 최종 답을 반환하도록 맞추세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/wealth/ask_api.py Asker._work(), _finish_fail(), get()",
+    "issue": "응답 구조 검사가 얕아 위원이 confidence를 문자열로 반환하면 code_merge()에서 예외가 납니다. 작업 전체의 예외 처리와 정리가 없어 live에 항목이 남고, get()은 일꾼이 살아 있다고 판단해 해당 질문을 인계하지 않습니다. 또한 정상 완료 경로에서도 live를 제거한 직후 _save()가 실패하면 상태 API에는 예전 ‘생각 중’만 남습니다.",
+    "suggest": "위원과 의장 응답의 confidence, reasons, actions, triggers 타입을 검증하세요. 작업 진입점 전체에서 예외를 처리하고, 완료나 B 인계 상태를 디스크에 저장한 뒤 live를 제거하세요. 저장이나 인계가 실패하면 재시도할 수 있게 상태를 남기세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/wealth/ask_api.py Asker.start(), _count(), timed(), profiles(), yf()",
+    "issue": "일일 한도 확인과 증가가 각각 잠금을 잡아, 29문일 때 요청 두 건이 동시에 들어오면 둘 다 API를 호출합니다. 한도 안에서도 동시 작업 수에 제한이 없어서 여러 질문이 첫 캐시 구축 때 같은 대형 JSON을 병렬로 읽을 수 있습니다. timed()가 반환된 뒤에도 네트워크 스레드는 계속 살아 있을 수 있어 80MB 제한에서 메모리 부담이 커집니다.",
+    "suggest": "같은 KST 날짜의 한도 확인과 예약을 잠금 한 번으로 처리하세요. 질문과 외부 호출의 동시 실행 수를 제한하고, 같은 파일의 캐시 구축을 한 번만 수행하세요. 호출 슬롯은 실제 네트워크 작업이 종료된 뒤 반환하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/wealth/ask_api.py Asker.start(), material(), _mirror() 및 core/wealth/book.py sync()",
+    "issue": "잘못된 계좌 범위를 조용히 ‘all’로 바꾸므로, 특정 계좌를 의도한 요청에 전체 계좌 자료가 외부 API로 전달될 수 있습니다. 유효한 scope도 최초 qa 작업 줄과 비공개 장부 레코드에서 누락돼 B 인계 시 원래 계좌 범위를 복원할 수 없습니다.",
+    "suggest": "범위 생략에만 기본값을 적용하고, 잘못됐거나 존재하지 않는 계좌 ID는 400으로 처리하세요. 최초 qa 작업부터 scope를 저장하고, 일일 한도 초과와 작업 실패를 포함한 B 인계 경로에서도 같은 값을 사용하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/wealth/ask_api.py Asker.get(), _to_b() 및 core/wealth/book.py qa_rewake()",
+    "issue": "5분 뒤 상태 조회와 10분 뒤 배치가 서로 다른 경로로 B를 깨웁니다. 상태 조회가 오래된 파일을 읽은 뒤 배치나 다른 조회가 먼저 처리해도, 완료 상태를 다시 확인하지 않고 ‘대기’를 저장하거나 요청 파일을 만들 수 있습니다. 특히 get()은 인계 요청을 기록하기 전에 ‘대기’를 저장해, 요청 파일 쓰기가 실패하면 다음 조회에서 인계를 재시도하지 않습니다.",
+    "suggest": "인계를 질문 ID 기준으로 중복 실행에 안전한 함수 하나로 모으세요. 최신 상태를 다시 읽어 이미 답했거나 인계한 질문을 건너뛰고, B 요청이 저장된 뒤 상태를 바꾸세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/radar/qa_api.py _ask_post()",
+    "issue": "유효한 JSON 배열·문자열·숫자가 들어오면 body.get()에서 AttributeError가 납니다. 숫자가 아닌 Content-Length는 예외 처리 밖에서 실패하고, 음수 길이는 read(-1)로 전달돼 EOF까지 요청 처리가 붙들릴 수 있습니다.",
+    "suggest": "본문을 읽기 전에 Content-Length가 0 이상 8000 이하의 정수인지 확인하고, 파싱한 JSON이 객체이며 q와 scope가 허용된 타입인지 검사해 400 또는 413을 반환하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/wealth/ask_api.py weights(), material(), Asker._work()",
+    "issue": "현재가가 없는 보유분에 매입가를 넣으면 손익이 0%로 보이고, 매입가가 없는 보유분은 비중 분모에서 빠져 다른 종목 비중이 부풀 수 있습니다. 행 하나의 변환 오류로 material() 전체가 실패하면 오류 한 줄만 모델에 보내고, 그 응답을 정상 답변으로 저장할 수 있습니다.",
+    "suggest": "현재가나 매입가가 없으면 해당 평가액이나 손익을 미상으로 표시하고, 비중을 계산한 대상 범위를 기록하세요. 잘못된 행은 해당 행에서 처리하고, 핵심 자료를 만들 수 없으면 자료 부족 상태를 반환하거나 B에 인계하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "wealth/app.js renderAsk()의 제출 처리와 follow()",
+    "issue": "신규 질문의 로컬 항목에 engine이 없어, 서버 장부를 다시 읽기 전에 탭을 벗어났다가 돌아오면 개별 조회가 재개되지 않습니다. 반대로 renderAsk()가 반복 호출되면 같은 ID에 여러 조회 루프가 생길 수 있고, 이전 탭에서 시작한 요청이 완료되면서 현재 화면을 다시 그릴 수 있습니다.",
+    "suggest": "API가 반환한 신규 항목에 engine을 넣고, 질문 ID마다 조회 루프를 하나만 유지하세요. 탭을 벗어날 때 기존 루프를 취소하고, 응답을 적용하기 직전에도 현재 탭과 루프가 유효한지 확인하세요.",
+    "severity": "mid",
+    "confidence": 94
+   }
+  ]
+ }
+}
