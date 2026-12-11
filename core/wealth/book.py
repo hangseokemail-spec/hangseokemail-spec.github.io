@@ -199,6 +199,14 @@ def check_post(raw):
         if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,80}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
+    if body.get('op') == 'action':   # 12/11 화면 개편 — 발동 띠 [했음][안 함][나중에] → 장부 wealth/actions.jsonl(성적표가 채점)
+        tid = str(body.get('trigger') or '')
+        if not re.match(r'^[A-Za-z0-9가-힣._:\-]{1,80}$', tid):
+            raise Reject('트리거 id 모양이 틀림')
+        ch = {'했음': 'done', '안 함': 'skip', '나중에': 'later'}.get(body.get('choice'), body.get('choice'))
+        if ch not in ('done', 'skip', 'later'):
+            raise Reject('choice는 done·skip·later')
+        return {'op': 'action', 'trigger': tid, 'choice': ch, 'note': _name(body.get('note'))[:200]}
     if body.get('op') == 'qa':   # JUDGE 12절 물어보기 — 질문만(공개 쪽엔 id만)
         q = re.sub(r'[\x00-\x08\x0b-\x1f]', '', str(body.get('text') or '')).strip()
         if not q:
@@ -452,6 +460,12 @@ def apply_post(data, op):
             _write(P['mirror'], b)
             _write(os.path.join(P['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': t})
             return {'ok': True, 'qa': rec}
+        if op['op'] == 'action':
+            rec = {**op, 'at': t}
+            _append(P['ops'], rec)
+            b['actions'] = ([{k: v for k, v in rec.items() if k != 'op'}] + list(b.get('actions') or []))[:50]
+            _write(P['mirror'], b)
+            return {'ok': True, 'action': {k: v for k, v in rec.items() if k != 'op'}}
         if op['op'] == 'ack':
             _append(P['ops'], {**op, 'at': t})
             b.setdefault('acks', {})[op['id']] = t
@@ -533,7 +547,8 @@ def build_mirror(L):
             'holdings': _load(os.path.join(db, 'holdings.json'), _empty_book()['holdings']),
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
-            'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L), 'synced_at': stamp()}
+            'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'synced_at': stamp()}
 
 
 def _triggers(L):
@@ -602,6 +617,8 @@ def _replay(doc, ops):
                 doc['changes'] = ([ch] + doc['changes'])[:60]
             elif op.get('op') == 'ack':
                 doc.setdefault('acks', {})[op['id']] = op.get('at')
+            elif op.get('op') == 'action':
+                doc['actions'] = ([{k: v for k, v in op.items() if k != 'op'}] + list(doc.get('actions') or []))[:50]
             elif op.get('op') == 'qa':
                 if not any(q.get('id') == op['id'] for q in doc.get('qa') or []):
                     doc['qa'] = ([{'id': op['id'], 'q': op['q'], 'at': op.get('at'), 'status': '대기'}] + list(doc.get('qa') or []))[:50]
@@ -629,7 +646,12 @@ def sync(L, data):
         hold = _load(hold_p, _empty_book()['holdings'])
         for op in ops:
             try:
-                if op.get('op') == 'ack':
+                if op.get('op') == 'action':
+                    os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
+                    with open(os.path.join(L, 'wealth', 'actions.jsonl'), 'a', encoding='utf-8') as f:
+                        f.write(json.dumps({k: v for k, v in op.items() if k != 'op'}, ensure_ascii=False) + '\n')
+                    n += 1
+                elif op.get('op') == 'ack':
                     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
                     with open(os.path.join(L, 'wealth', 'acks.jsonl'), 'a', encoding='utf-8') as f:
                         f.write(json.dumps({'id': op['id'], 'what': op.get('what'), 'at': op.get('at')}, ensure_ascii=False) + '\n')
@@ -702,7 +724,7 @@ def _letter(acc, req, t):
 
 
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
-QA_REWAKE_MIN = 15           # 질문 편지 뒤 15분 지나도 '대기'면 B를 한 번 더 깨움
+QA_REWAKE_MIN = 25           # 질문 편지 뒤 25분 지나도 '대기'면 B를 한 번 더 깨움(12/11 화면 개편 — 약속 20분 + 여유 5분)
 
 
 def _qa_letter(hub, qid, at, t, again=False):
@@ -712,7 +734,7 @@ def _qa_letter(hub, qid, at, t, again=False):
     if os.path.exists(out):
         return None
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    head = '다시 깨움 — 15분 지나도 답이 없음. ' if again else ''
+    head = f'다시 깨움 — {QA_REWAKE_MIN}분 지나도 답이 없음. ' if again else ''
     with open(out, 'w', encoding='utf-8') as f:
         f.write(f"""# 자산관리사 물어보기 — 질문 {qid}{' (다시)' if again else ''}
 - 보낸 곳: 서버 wealth-judge-req(자동)
@@ -723,7 +745,7 @@ def _qa_letter(hub, qid, at, t, again=False):
 - 상한: 웹 검색 6회 안 · 계정 B 사용량 약 10% 안 · 답은 20분 안 목표
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/qa/{qid}.json`(답 칸) + `core/signal/hq/inbox/<시각>-b-결과.md`(질문·종목 없이)
 - 질문: 비공개 장부 `wealth/qa/{qid}.json`(이 편지엔 질문 내용을 쓰지 않음) · 받은 때 {str(at)[:16]}
-- 할 일: {head}장부를 add_repo(push)로 붙여 `wealth/qa/{qid}.json`을 읽는다 → 이미 `status: 답함`이면 손대지 않고 끝 → 아니면 `core/wealth/JUDGE.md` 11·12·13절대로 답을 같은 파일에 쓴다 — 사실이면 judge 한 명(5분 안), 살까/팔까면 협의체(Claude 둘 서로 안 보게 + 제미나이, 15분 넘으면 Claude 대신, 20분 안 — 넘으면 중간 답 `partial`부터). 답 칸: `answer`{{conclusion, confidence, line, reasons[], triggers[], remove, council[], alternatives[]}}·`status: 답함`·`answered_at`. 트리거는 장부 `wealth/triggers.json`에도. 서버 wealth-book이 보고 앱 푸시 "답이 왔어요".
+- 할 일: {head}장부를 add_repo(push)로 붙여 `wealth/qa/{qid}.json`을 읽는다 → 이미 `status: 답함`이면 손대지 않고 끝 → 아니면 `core/wealth/JUDGE.md` 11·12·13절대로 답을 같은 파일에 쓴다 — 사실이면 judge 한 명(5분 안), 살까/팔까면 협의체(Claude 둘 서로 안 보게 + 제미나이, 15분 넘으면 Claude 대신, 20분 안 — 넘으면 중간 답 `partial`부터). 답 칸: `answer`{{conclusion, confidence, line, reasons[], triggers[], remove, council[], alternatives[]}} — 표준 모양은 장부 `wealth/qa/20261211-061715-5ae1.json`(12/11 화면 개편)·`status: 답함`·`answered_at`. 트리거는 장부 `wealth/triggers.json`에도. 서버 wealth-book이 보고 앱 푸시 "답이 왔어요".
 - 지킬 것: 이 편지·결과 편지·커밋 메시지(허브)에 질문 내용·종목·수량·계좌를 쓰지 않는다.
 
 ## 막힌 것

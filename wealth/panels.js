@@ -1,0 +1,384 @@
+/* 석스 자산관리사 — 화면 개편(2026-12-11 석스님 10:40 "보기 편해야 하고 … 나를 움직일 수 있어야 함")
+   탭 다섯: 계좌(구성) · 판단 · 추천 · 행동 요령 · 물어보기. 이 파일은 판단·추천·행동 요령·물어보기와 계좌 탭의 구성 막대·배당 막대.
+   보유·비중·금액은 장부 API(/api/wealth/book)와 이 기기 금고에서만 읽는다 — 이 파일에 종목·숫자를 적지 않는다.
+   줄 중간 주석은 쓰지 않는다(블록 주석만). */
+import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
+import { loadPx, assetInfo } from '../stock/js/core/data.js';
+import { infoOf } from '../stock/js/core/holdings.js';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211a';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+const txt = (x) => (x == null ? '' : typeof x === 'string' || typeof x === 'number' ? String(x) : x.text || x.what || x.why || x.line || '');
+const pct = (x, d = 1) => fmtPct(x, d);
+const chg = (x, d = 1) => fmtPct(x, d, true);
+const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
+const sgn = (x, d = 1) => (x == null || !isFinite(x) ? '–' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}%`);
+const PAL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)'];
+const hasT = (k) => !!(assetInfo(k) || infoOf(k));
+const curK = (k) => (/^\d{6}$/.test(String(k)) || (infoOf(k) || {}).m === 'KR' ? 'KRW' : 'USD');
+
+/* ------------------------------------------------------------------ 판단 고르기 — 계좌 판단이 없으면 모아보기 판단의 그 계좌 줄 */
+export function judgmentFor(sc) {
+  const J = BOOK.data?.judgments || {};
+  const own = J[sc === 'all' ? 'all' : sc];
+  if (own?.latest) return { entry: own, j: own.latest, own: true };
+  const all = J.all?.latest;
+  if (!all) return { entry: null, j: null, own: false };
+  return { entry: J.all, j: all, own: false, line: all.accounts_line?.[sc] || '' };
+}
+const VERD = (v) => (/손볼|뺀다|줄|수비|조심|위험/.test(v || '') ? 'warn' : /괜찮|유지|공격|늘/.test(v || '') ? 'ok' : '');
+function callOf(s) {
+  if (s.call) return s.call;
+  const me = txt(s.me || s.mine), head = me.split(/[—:]/)[0];
+  for (const t of [head, me]) {
+    if (/^\s*유지/.test(t)) return '유지';
+    if (/뺀|전부|정리|팔/.test(t)) return '뺌';
+    if (/줄|절반|덜/.test(t)) return '줄임';
+    if (/더 산|늘|담/.test(t)) return '늘림';
+    if (/유지/.test(t)) return '유지';
+  }
+  return '';
+}
+const CALLC = { 늘림: 'ok', 유지: '', 줄임: 'warn', 뺌: 'warn' };
+const firstLine = (s) => { const t = txt(s).split(/[—]/).slice(1).join('—').trim() || txt(s); const m = t.match(/^(.+?[.다요])(\s|$)/); return (m ? m[1] : t).trim(); };
+
+/* ------------------------------------------------------------------ 트리거 공통 */
+export const trigAcc = (t) => t.account || (String(t.action || '').match(/\ba(\d{1,2})\b/) || [])[0] || null;
+export const trigsFor = (sc) => arr(BOOK.data?.triggers).filter((t) => sc === 'all' || !trigAcc(t) || trigAcc(t) === sc);
+function sideOf(t) {
+  if (t.side === 'buy' || t.side === 'sell') return t.side;
+  const a = String(t.action || '');
+  if (/→|줄|팔|뺀|정리|절반/.test(a) && !/담|산다|사기|더 사/.test(a)) return 'sell';
+  return a ? 'buy' : null;
+}
+const distOf = (t) => (t.measure?.dist_pct ?? t.distance ?? null);
+const isFired = (t) => /발동/.test(t.state || '');
+const isOpen = (t) => !t.state || t.state === '대기';
+function condTxt(c) {
+  if (!c || typeof c !== 'object') return txt(c);
+  const v = c.value;
+  return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: `${c.ma}일선 이격 ${c.op || ''} ${v}%`, from_high: `52주 고점 −${v}% 이상`, indicator: c.what || `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상`, manual: c.text })[c.type] || txt(c);
+}
+const lastAction = (tid) => arr(BOOK.data?.actions).find((a) => a.trigger === tid) || null;
+
+/* ------------------------------------------------------------------ 계좌 탭: 구성 막대(영역·업종·나라) + 겹침 경고 */
+const AREA = (r, axis) => {
+  if (r.isCash) return '현금';
+  const it = infoOf(r.key) || {}, n = `${it.n || ''} ${r.name || ''}`;
+  if (/채권|국채|머니마켓|MMF|SGOV|BIL/i.test(n) || it.t === 'bond') return '방어';
+  if (/S&P|나스닥100|NASDAQ|다우|코스피|200|RSP|SPY|VOO|QQQ|IVV|SPLG/i.test(n) && !/반도체/.test(n)) return '지수';
+  if (axis === 'semi') return 'AI 인프라';
+  if (axis === 'cyber') return 'AI 활용';
+  if (axis === 'ai') return /엔비디아|NVDA|AVGO|ANET|VRT|CEG|VST|ETN|GEV|DELL|SMCI|데이터센터|전력/i.test(`${n} ${r.key}`) ? 'AI 인프라' : 'AI 활용';
+  if (/헬스|제약|필수|유틸|배당|LLY|JNJ|XLV|XLP|SCHD/i.test(n)) return '방어';
+  return '그 밖';
+};
+const NATION = (r) => {
+  if (r.isCash) return '현금';
+  const it = infoOf(r.key) || {}, n = it.n || r.name || '';
+  if (it.m === 'KR' || /^\d{6}$/.test(r.key)) return /미국|S&P|나스닥|필라델피아|글로벌|테크TOP|빅테크/.test(n) ? '미국(국내 상장)' : '한국';
+  return /대만|TSM|ASML|네덜란드/.test(`${n} ${r.key}`) ? '미국 상장 외국' : '미국';
+};
+const SECTOR = (r) => (r.isCash ? '현금' : (infoOf(r.key) || {}).g || (r.axis === 'semi' ? '반도체' : r.axis === 'cyber' ? '사이버보안' : '그 밖'));
+const GROUPERS = { area: ['영역', (r) => AREA(r, r.axis)], sector: ['업종', SECTOR], nation: ['나라', NATION] };
+export function mixHtml(rows, by = 'area') {
+  const f = GROUPERS[by]?.[1] || GROUPERS.area[1];
+  const g = {};
+  for (const r of rows) { const k = f(r); g[k] = (g[k] || 0) + (r.weight || 0); }
+  const segs = Object.entries(g).filter(([, w]) => w > 0.0005).sort((a, b) => (a[0] === '현금') - (b[0] === '현금') || b[1] - a[1]);
+  const col = (k, i) => (k === '현금' ? 'var(--cash)' : PAL[i % PAL.length]);
+  return `<div class="mixchips" role="tablist" aria-label="나눠 보기">${Object.entries(GROUPERS).map(([k, [nm]]) => `<button type="button" class="chip" role="tab" data-mix="${k}" aria-pressed="${k === by}">${nm}</button>`).join('')}</div>
+    <div class="mixbar" role="img" aria-label="${esc(GROUPERS[by]?.[0] || '영역')}별 비중">${segs.map(([k, w], i) => `<span style="width:${(w * 100).toFixed(2)}%;background:${col(k, i)}" title="${esc(k)} ${pct(w)}"></span>`).join('')}</div>
+    <ul class="legend inline">${segs.map(([k, w], i) => `<li><span class="dot" style="background:${col(k, i)}"></span><span class="nm">${esc(k)}</span> <b class="num">${pct(w)}</b></li>`).join('')}</ul>`;
+}
+export function overlapLine(rows) {
+  const name = (r) => r.name || r.key;
+  const etf = rows.filter((r) => !r.isCash && ((infoOf(r.key) || {}).t === 'etf' || /ETF|TIGER|KODEX|ACE|SOL|RISE|PLUS|HANARO|KIWOOM/i.test(r.name || '')));
+  const stk = rows.filter((r) => !r.isCash && !etf.includes(r));
+  const out = [];
+  const semiE = etf.filter((r) => r.axis === 'semi' || /반도체|SOX|SMH/i.test(`${r.name} ${r.key}`));
+  if (semiE.length > 1) out.push(`반도체 ETF ${semiE.length}개(${semiE.map(name).join('·')})가 거의 같은 지수`);
+  const semiS = stk.filter((r) => r.axis === 'semi');
+  if (semiE.length && semiS.length) out.push(`${semiS.map(name).join('·')}는 반도체 ETF 안에도 들어 있어요`);
+  const idxE = etf.filter((r) => /나스닥100|NASDAQ|QQQ|S&P|SPY|VOO|IVV|SPLG|빅테크|테크TOP/i.test(`${r.name} ${r.key}`));
+  const big = stk.filter((r) => (r.axis === 'ai' || r.axis === 'semi') && /^[A-Z]{2,5}$/.test(r.key));
+  if (idxE.length && big.length) out.push(`${big.slice(0, 4).map(name).join('·')}${big.length > 4 ? ' 등' : ''}은 지수 ETF(${idxE.map(name).slice(0, 2).join('·')}) 안에도 겹쳐요`);
+  return out.length ? `<p class="note warn overlap">겹침: ${esc(out.join(' · '))}</p>` : '';
+}
+
+/* ------------------------------------------------------------------ 계좌 탭: 월별 배당 막대(다음 12달, 종목별로 쌓음, 세전/세후) */
+const TAX = (cur) => (cur === 'USD' ? 0.85 : 1 - 0.154);
+export function divBars(fc, { after = false, money }) {
+  if (!fc || !fc.events?.length) return '<p class="sub">배당 기록이 있는 종목이 없어요.</p>';
+  const now = new Date(), m0 = now.getFullYear() * 12 + now.getMonth();
+  const months = Array.from({ length: 12 }, (_, i) => ({ k: m0 + i, by: {}, sum: 0 }));
+  const keys = [];
+  for (const e of fc.events) {
+    const k = e.date.getFullYear() * 12 + e.date.getMonth(), b = months.find((x) => x.k === k); if (!b) continue;
+    const v = e.amt * (after ? TAX(e.cur) : 1);
+    b.by[e.key] = (b.by[e.key] || 0) + v; b.sum += v;
+    if (!keys.includes(e.key)) keys.push(e.key);
+  }
+  const tot = {}; for (const e of fc.events) tot[e.key] = (tot[e.key] || 0) + e.amt;
+  keys.sort((a, b) => tot[b] - tot[a]);
+  const top = keys.slice(0, 6), color = (k) => (top.includes(k) ? PAL[top.indexOf(k)] : 'var(--other)');
+  const mx = Math.max(...months.map((m) => m.sum)) || 1, W = 600, H = 170, bw = W / 12;
+  const bars = months.map((m, i) => {
+    let y = H - 18; const parts = [];
+    for (const k of [...top, ...keys.filter((x) => !top.includes(x))]) { const v = m.by[k]; if (!v) continue; const h = (v / mx) * (H - 34); y -= h; parts.push(`<rect x="${(i * bw + 6).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 12).toFixed(1)}" height="${Math.max(0.5, h).toFixed(1)}" fill="${color(k)}"><title>${esc(nameOfK(k, fc))}</title></rect>`); }
+    return `${parts.join('')}<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="ax">${(m.k % 12) + 1}월</text>`;
+  }).join('');
+  const sum = months.reduce((t, m) => t + m.sum, 0);
+  return `<svg viewBox="0 0 ${W} ${H}" class="divsvg" role="img" aria-label="다음 12달 월별 배당">${bars}</svg>
+    <ul class="legend inline">${top.map((k) => `<li><span class="dot" style="background:${color(k)}"></span><span class="nm">${esc(nameOfK(k, fc))}</span></li>`).join('')}${keys.length > top.length ? '<li><span class="dot" style="background:var(--other)"></span><span class="nm">그 밖</span></li>' : ''}</ul>
+    <p class="cap">12달 합 ${money(sum)} ${after ? '(세후 어림 — 미국 15%·국내 15.4% 원천징수, 연금 계좌는 과세 이연이라 실제와 다를 수 있음)' : '(세전)'} · 지난 1년 실제 분배를 같은 달로 옮긴 어림</p>`;
+}
+const nameOfK = (k, fc) => fc.events.find((e) => e.key === k)?.name || k;
+
+/* ------------------------------------------------------------------ 판단 탭 */
+const LIGHT = { g: ['ok', '초록'], y: ['mid', '노랑'], r: ['warn', '빨강'] };
+function lights(j) {
+  const S = j.signals || {};
+  const risk = S.risk || (() => { const b = +j.risk?.beta_now; if (!isFinite(b)) return null; return { level: b > 1.25 ? 'r' : b > 1.05 ? 'y' : 'g', text: `포트 베타 ${b}${j.risk?.crisis ? ` · ${j.risk.crisis}` : ''}` }; })();
+  const L = [['earn', '실적', S.earn], ['flow', '흐름', S.flow], ['heat', '과열(심리)', S.heat], ['risk', '위험(베타·MDD)', risk]];
+  return `<div class="lights">${L.map(([k, nm, v]) => `<div class="light ${v ? LIGHT[v.level]?.[0] || '' : 'none'}"><span class="lamp" aria-hidden="true"></span><b>${nm}</b><span class="sub">${v ? esc(txt(v.text || v)) : '다음 판단부터'}</span></div>`).join('')}</div>`;
+}
+export function judgeTab(sc, { rows, nameOf, earnOf }) {
+  const { entry, j, own, line } = judgmentFor(sc);
+  if (!j) return '<section class="card"><h2>판단</h2><p class="sub">아직 장부 판단이 없어요. 보유가 바뀌면 서버가 판단 요청을 올리고, 판단이 나오면 여기에 떠요.</p></section>';
+  const verdict = own ? j.verdict : (line.split(/\s*—\s*/)[0] || j.verdict);
+  const head = own ? j.headline : (line.split(/\s*—\s*/).slice(1).join(' — ') || j.headline);
+  const basis = j.basis_scope || j.account || 'all';
+  const doNow = arr(j.do_now).slice(0, 3);
+  const S = new Map(arr(j.stocks).map((s) => [s.ticker, s]));
+  const held = rows.filter((r) => !r.isCash);
+  const keys = [...held.map((r) => r.key), ...[...S.keys()].filter((k) => sc === 'all' && !held.some((r) => r.key === k))];
+  keys.sort((x, y) => (S.has(y) ? 1 : 0) - (S.has(x) ? 1 : 0)); /* 판단 칸이 있는 종목 먼저 */
+  const trig = trigsFor(sc);
+  const brk = (k) => { const d = trig.filter((t) => t.target === k && isOpen(t) && sideOf(t) === 'sell').map(distOf).filter((x) => x != null); return d.length ? d.sort((a, b) => Math.abs(a) - Math.abs(b))[0] : null; };
+  const rowsH = keys.map((k) => {
+    const s = S.get(k) || {}, r = held.find((x) => x.key === k), c = callOf(s), hv = s.hold_vote || {};
+    const nNot = hv.n_not_hold ?? (Array.isArray(hv.probs) ? hv.probs.filter((p) => p >= 50).length : null), nAll = arr(hv.council).length || arr(hv.probs).length || 3;
+    const bd = s.break_distance ?? brk(k);
+    const nc = s.next_check || earnOf(k) || '';
+    return `<tr class="jrow" data-k="${esc(k)}" tabindex="0"><td data-l="종목"><b>${esc(nameOf(k))}</b>${r ? ` <span class="cap">${pct(r.weight)}</span>` : ' <span class="cap">판단만</span>'}</td>
+      <td data-l="판단">${c ? `<span class="pill ${CALLC[c] || ''}">${esc(c)}</span>` : '<span class="cap">–</span>'}</td>
+      <td data-l="이유">${esc(s.line || (s.me ? firstLine(s.me) : '다음 판단에서 봐요'))}</td>
+      <td data-l="안 갖는다" class="r num">${nNot == null ? '–' : `${nNot}/${nAll}`}</td>
+      <td data-l="다음 확인" class="num">${esc(nc || '–')}</td>
+      <td data-l="깨짐까지" class="r num">${bd == null ? '–' : esc(typeof bd === 'number' ? sgn(bd) : bd)}</td></tr>
+      <tr class="jmore" data-for="${esc(k)}" hidden><td colspan="6">${stockDetail(s)}</td></tr>`;
+  }).join('');
+  return `<section class="card verdict">
+    <div class="spread"><div class="row"><span class="pill big ${VERD(verdict)}">${esc(verdict || '–')}</span><b class="num">${esc(fmtFull(j.at || j.made).slice(0, 16))}</b>${isNewJ(j) ? '<span class="pill new">새 판단</span>' : ''}</div>${j.confidence != null ? `<span class="cap">확신 ${esc(j.confidence)}</span>` : ''}</div>
+    ${head ? `<p class="head">${esc(head)}</p>` : ''}
+    <h3>지금 할 일</h3>${doNow.length ? `<ol class="todo">${doNow.map((d) => `<li>${esc(txt(d))}</li>`).join('')}</ol>` : '<p class="sub">오늘 할 일 없음</p>'}
+    <p class="cap">판단 글의 %는 <b>${esc(basis === 'all' ? '모든 계좌 합' : basis)}</b> 기준${!own && sc !== 'all' ? ' — 이 계좌 판단이 따로 없어 모아보기 판단의 이 계좌 줄을 보여 줘요' : ''}${j.by ? ` · ${esc(j.by)}` : ''}</p>
+  </section>
+  ${lights(j)}
+  <section class="card"><h2>보유 종목 판단</h2><p class="cap">줄을 누르면 위원별 의견 전부. '안 갖는다' = 위원 중 '나라면 지금 안 갖는다' 표 수.</p>
+    <div class="scroll"><table class="stack jt"><thead><tr><th>종목</th><th>판단</th><th>한 줄 이유</th><th class="r">안 갖는다</th><th>다음 확인</th><th class="r">깨짐까지</th></tr></thead><tbody>${rowsH}</tbody></table></div></section>
+  <details class="card more"><summary>볼 일정 · 하지 말 것 · 위험 · 매크로</summary>
+    <div class="grid half"><div><h3>볼 일정</h3>${ul(j.watch)}</div><div><h3>하지 말 것</h3>${ul(j.dont)}</div></div>
+    ${j.risk ? `<h3>위험</h3><p class="sub">${esc(riskTxt(j.risk))}</p>` : ''}${j.macro ? `<h3>매크로</h3><p class="sub">${esc(txt(j.macro))}</p>` : ''}${j.phase ? `<p class="sub">국면: ${esc(j.phase)}</p>` : ''}
+    ${arr(entry?.history).length ? `<h3>이전 판단</h3><ul class="list">${entry.history.map((h) => `<li><b class="num">${esc(fmtFull(h.at).slice(0, 16))}</b> <span class="pill ${VERD(h.verdict)}">${esc(h.verdict || '')}</span> ${esc(h.headline || '')}</li>`).join('')}</ul>` : ''}
+  </details>
+  <div id="judge"></div>`;
+}
+const ul = (x) => (arr(x).length ? `<ul class="list">${arr(x).map((w) => `<li>${esc(txt(w))}</li>`).join('')}</ul>` : '<p class="sub">–</p>');
+const RISKK = { beta_now: '포트 베타', mix: '구성', overlap: '겹침', fx: '환율', crisis: '위기 낙폭', roles: '계좌 역할' };
+const riskTxt = (r) => (r && typeof r === 'object' ? Object.entries(r).map(([k, v]) => `${RISKK[k] || k}: ${v && typeof v === 'object' ? Object.entries(v).map(([a, b]) => `${a} ${b}`).join(', ') : v}`).join(' / ') : txt(r));
+function stockDetail(s) {
+  if (!s || !Object.keys(s).length) return '<p class="sub">이 종목은 아직 판단 칸이 없어요 — 다음 판단부터.</p>';
+  const F = [['me', '자산관리사 의견'], ['fundamental', '실적·밸류'], ['fund', '실적·밸류'], ['sentiment', '흐름·심리'], ['senti', '흐름·심리'], ['macro', '매크로'], ['strength', '강점'], ['weakness', '약점']];
+  const seen = new Set(), items = [];
+  for (const [k, nm] of F) { const v = txt(s[k]); if (v && !seen.has(nm)) { seen.add(nm); items.push(`<li><b>${nm}</b> ${esc(v)}</li>`); } }
+  const facts = s.facts && typeof s.facts === 'object' ? Object.entries(s.facts).map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(txt(v))}</li>`).join('') : '';
+  const council = arr(s.hold_vote?.council).map((c) => `<li><b>${esc(c.lens || `위원 ${c.seat}`)}</b> ${esc(c.vote || '')}${c.p_not_hold != null ? ` · 안 갖을 확률 ${esc(c.p_not_hold)}%` : ''}<br><span class="sub">${esc(txt(c.why_score || c.why || ''))}</span></li>`).join('');
+  return `<ul class="list">${items.join('')}${facts}</ul>${council ? `<h3>위원별</h3><ul class="list">${council}</ul>` : ''}`;
+}
+export function bindJudgeTab(box, sc) {
+  $$('tr.jrow', box).forEach((tr) => { const t = () => { const m = $(`tr.jmore[data-for="${CSS.escape(tr.dataset.k)}"]`, box); if (m) m.hidden = !m.hidden; }; tr.onclick = t; tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
+  const { j } = judgmentFor(sc);
+  if (j) setTimeout(() => markSeenJ(j), 1500);
+}
+
+/* ------------------------------------------------------------------ 추천 탭 — 근거 순서 고정 */
+const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '내 포트와 맞나'], ['counter', '반론'], ['break', '깨지는 조건']];
+const ORDER = ['flow', 'growth', 'est', 'val', 'trend', 'money', 'fit', 'counter', 'break'];
+const LV = (v) => (v?.level === 'g' || v?.level === 'ok' ? 'ok' : v?.level === 'r' || v?.level === 'warn' ? 'warn' : v?.level === 'y' || v?.level === 'mid' ? 'mid' : 'none');
+function picksOf(j) {
+  if (arr(j.picks).length) return arr(j.picks).map((p) => ({ ...p, title: p.title || p.ticker || p.direction, ev: p.evidence || p.cells || {} }));
+  return arr(j.alternatives).map((a, i) => {
+    const pth = arr(j.paths)[i] || {};
+    return { title: a.direction || a.dir || `대안 ${i + 1}`, thesis: a.thesis || '', why: a.why, in: a.in, out: a.out, weights: a.weights || pth.weights_after, backtest: a.backtest || pth.backtest_after, now: pth.backtest_now, ev: {} };
+  });
+}
+function pickCard(p, i) {
+  const filled = NINE.filter(([k]) => p.ev[k] && txt(p.ev[k])).length;
+  const watchOnly = filled < 6;
+  const bt = p.backtest || {}, b3 = bt['3y'] || bt;
+  const w = p.weights && typeof p.weights === 'object' ? Object.entries(p.weights).map(([k, v]) => `${k}:${v}`).join(',') : '';
+  return `<section class="card pick">
+    <div class="spread"><h2>${esc(p.title || '')}</h2><span class="pill ${watchOnly ? '' : 'ok'}">${watchOnly ? '관찰' : '추천'}</span></div>
+    <p class="head">${esc(p.thesis || firstLine(p.why) || '')}</p>
+    <div class="nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => `<span class="cell ${LV(p.ev[k])}" title="${esc(txt(p.ev[k]) || '자료 없음')}">${nm}</span>`).join('')}</div>
+    ${watchOnly ? `<p class="cap">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'이에요. 다음 판단부터 칸이 채워져요.</p>` : ''}
+    <details><summary>근거 순서대로 보기</summary><ol class="evid">${ORDER.map((k) => { const v = p.ev[k], nm = NINE.find((x) => x[0] === k)[1]; return `<li class="${LV(v)}"><b>${nm}</b> ${v ? esc(txt(v)) : '<span class="cap">자료 없음</span>'}${v?.asof ? ` <span class="cap">(${esc(v.asof)})</span>` : ''}</li>`; }).join('')}
+      <li><b>지금 것과 비교</b> ${p.now ? esc(btLine(p.now)) + ' → ' : ''}${b3 && Object.keys(b3).length ? esc(btLine(bt)) : '<span class="cap">백테스트 없음</span>'}</li>
+      <li><b>언제·얼마나</b> ${esc(p.when || '행동 요령 탭의 트리거로 이어져요')}${arr(p.out).length ? ` · 뺀다 ${esc(arr(p.out).map(txt).join(', '))}` : ''}${arr(p.in).length ? ` · 넣는다 ${esc(arr(p.in).map(txt).join(', '))}` : ''}</li></ol>
+      ${p.why && p.thesis ? `<p class="sub">${esc(txt(p.why))}</p>` : ''}</details>
+    ${w ? `<div class="row"><button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(p.title || `추천 ${i + 1}`)}">백테스트로 보기 ›</button></div>` : ''}
+  </section>`;
+}
+function btLine(b) {
+  const x = b?.['3y'] || b || {};
+  return [x.cagr != null ? `3년 CAGR ${x.cagr}%` : '', x.mdd != null ? `MDD ${x.mdd}%` : '', b?.beta != null ? `베타 ${b.beta}` : ''].filter(Boolean).join(' · ');
+}
+export function pickTab(sc) {
+  const { j } = judgmentFor(sc);
+  if (!j) return '<section class="card"><h2>추천</h2><p class="sub">판단이 나오면 추천이 여기에 떠요.</p></section>';
+  const P = picksOf(j), M = arr(j.model_ports);
+  return `${j.thesis ? `<section class="card"><p class="head">${esc(j.thesis)}</p></section>` : ''}
+    ${P.length ? `<div class="picks">${P.map(pickCard).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
+    ${M.length ? `<section class="card"><h2>백지 협의체 포트</h2><p class="cap">석스님 포트와 상관없이 처음부터 짠 포트${j.at ? ` · ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>방향</th><th>담는 것</th><th class="r">3년 CAGR</th><th class="r">3년 MDD</th><th class="r">2022 MDD</th><th class="r">베타</th><th></th></tr></thead><tbody>
+      ${M.map((m) => { const b = m.backtest || {}, w = arr(m.holdings).map((h) => `${h.ticker}:${h.weight}`).join(','); return `<tr><td data-l="방향"><b>${esc(m.direction || '')}</b></td><td data-l="담는 것">${esc(arr(m.holdings).map((h) => `${h.ticker} ${h.weight}`).join(' · '))}</td><td data-l="3년 CAGR" class="r num">${esc(b['3y']?.cagr ?? '–')}%</td><td data-l="3년 MDD" class="r num">${esc(b['3y']?.mdd ?? '–')}%</td><td data-l="2022 MDD" class="r num">${esc(b['2022_mdd'] ?? '–')}%</td><td data-l="베타" class="r num">${esc(b.beta ?? '–')}</td><td>${w ? `<button type="button" class="btn small" data-btw="${esc(w)}" data-btn="${esc(m.direction || '')}">백테스트로 보기 ›</button>` : ''}</td></tr>`; }).join('')}
+      </tbody></table></div></section>` : ''}
+    <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
+}
+export function bindBt(box, onBacktest) {
+  $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));
+}
+
+/* ------------------------------------------------------------------ 행동 요령 탭 */
+const CH = { done: '했음', skip: '안 함', later: '나중에' };
+export function actTab(sc, { nameOf }) {
+  const T = trigsFor(sc);
+  if (!T.length) return '<section class="card"><h2>행동 요령</h2><p class="sub">걸어 둔 트리거가 없어요. 판단·물어보기 답에서 "이 구간이면 이렇게"가 나오면 여기에 모여요.</p></section>';
+  const nm = (t) => (hasT(t.target) ? nameOf(t.target) : t.target || '');
+  const hot = T.filter((t) => isFired(t) && !['done', 'skip'].includes(lastAction(t.id)?.choice));
+  const open = T.filter(isOpen);
+  const past = T.filter((t) => !isOpen(t) && !hot.includes(t));
+  const withD = open.filter((t) => distOf(t) != null);
+  const sells = withD.filter((t) => sideOf(t) === 'sell').sort((a, b) => distOf(b) - distOf(a));
+  const buys = withD.filter((t) => sideOf(t) !== 'sell').sort((a, b) => distOf(b) - distOf(a));
+  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.id)}" data-go="${esc(t.id)}"><b>${esc(nm(t))}</b> <span class="num">${sgn(distOf(t))}</span> <span class="cap">${esc(condTxt(t.cond))}</span>${nearTag(t)}</a></li>`;
+  return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b>${esc(nm(t))}</b> — ${esc(condTxt(t.cond))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>할 일: <b>${esc(txt(t.action))}</b>${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
+      <div class="row"><button type="button" class="btn small gold" data-act="${esc(t.id)}" data-ch="done">했음</button><button type="button" class="btn small" data-act="${esc(t.id)}" data-ch="skip">안 함</button><button type="button" class="btn small" data-act="${esc(t.id)}" data-ch="later">나중에</button>${la ? `<span class="cap">${esc(CH[la.choice])} 누름 ${esc(fmtFull(la.at).slice(5, 16))}</span>` : ''}</div></div>`; }).join('')}</section>` : ''}
+    <section class="card ladder"><h2>사다리 — 지금 값에서 각 트리거까지</h2>
+      <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>
+      <p class="cap">위(빨강)는 줄이는 자리, 아래(초록)는 사는 자리. 가까워짐 = 문턱 3% 안 또는 평소 하루 흔들림 1배 안 — 앱·텔레그램으로 미리 알려요.${open.length > withD.length ? ` 거리를 못 재는 조건 ${open.length - withD.length}개(실적·지표)는 아래 카드에.` : ''}</p></section>
+    <div class="tcards">${open.map((t) => trigCard(t, nm(t))).join('')}</div>
+    ${past.length ? `<details class="card more"><summary>지난 트리거 ${past.length}개(발동 처리·해제·만료)</summary><ul class="list">${past.map((t) => `<li><b>${esc(nm(t))}</b> ${esc(condTxt(t.cond))} → ${esc(txt(t.action))} <span class="pill">${esc(t.state || '')}</span>${lastAction(t.id) ? ` <span class="cap">${esc(CH[lastAction(t.id).choice])}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
+}
+const nearTag = (t) => { const m = t.measure || {}; const d = distOf(t); return d != null && (Math.abs(d) <= 3 || (m.vol_x != null && m.vol_x <= 1)) ? ' <span class="pill warn">가까워짐</span>' : ''; };
+function trigCard(t, nm) {
+  const d = distOf(t), sd = sideOf(t), m = t.measure || {};
+  const how = d == null ? '' : d < 0 ? `${Math.abs(d).toFixed(1)}% 더 내리면` : d > 0 ? `${d.toFixed(1)}% 더 오르면` : '지금 문턱 위';
+  return `<section class="card tcard ${sd || ''}" id="t-${esc(t.id)}">
+    <div class="spread"><h3>${esc(nm)} <span class="cap">${esc(condTxt(t.cond))}</span></h3><span class="pill ${sd === 'sell' ? 'warn' : 'ok'}">${sd === 'sell' ? '줄이는 자리' : sd === 'buy' ? '사는 자리' : '확인'}</span></div>
+    ${how ? `<p class="head">${how}${m.level && t.cond?.type !== 'price_below' && t.cond?.type !== 'price_above' ? ` <span class="cap">(가격으로 ${esc(fmtPrice(m.level, curK(t.target)))})</span>` : ''}${nearTag(t)}</p>` : '<p class="cap">코드로 못 재는 조건 — 실적·지표가 나오면 판단 쪽이 발동/해제를 적어요.</p>'}
+    ${m.level && hasT(t.target) ? `<div class="tchart" data-tc="${esc(t.id)}"><p class="cap">1년 가격 불러오는 중…</p></div>` : ''}
+    <p><b>할 일</b> ${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}</p>
+    ${t.basis ? `<p class="sub"><b>근거</b> ${esc(txt(t.basis))}</p>` : ''}
+    <p class="cap">${t.until ? `~${esc(t.until)}까지` : ''}${t.checked ? ` · ${esc(fmtFull(t.checked).slice(5, 16))} 확인` : ''}${m.vol ? ` · 평소 하루 흔들림 ${esc(m.vol)}%` : ''}</p>
+  </section>`;
+}
+/* 1년 가격선 + 트리거 띠(사는 구간 초록·줄이는 구간 빨강) — 자체 SVG, 큰 차트는 누를 때만 lightweight-charts */
+async function drawTChart(el, t) {
+  let px; try { px = await loadPx(t.target); } catch { el.innerHTML = '<p class="cap">가격 자료 없음</p>'; return; }
+  const n = px.close.length, from = Math.max(0, n - 252), c = Array.from(px.close.slice(from)), m = t.measure || {};
+  if (m.now) c[c.length - 1] = m.now;
+  const lv = m.level, lo = Math.min(...c, lv ?? Infinity, m.lo ?? Infinity), hi = Math.max(...c, lv ?? -Infinity, m.hi ?? -Infinity), pad = (hi - lo) * 0.06 || 1;
+  const W = 600, H = 150, y = (v) => H - 8 - ((v - (lo - pad)) / (hi - lo + 2 * pad)) * (H - 16), x = (i) => (i / (c.length - 1)) * W;
+  const sd = sideOf(t), col = sd === 'sell' ? 'var(--down-bg)' : 'var(--up-bg)';
+  let band = '';
+  if (t.cond?.type === 'price_range') band = `<rect x="0" y="${y(m.hi).toFixed(1)}" width="${W}" height="${(y(m.lo) - y(m.hi)).toFixed(1)}" fill="${col}"/>`;
+  else if (lv != null) band = zoneUp(t.cond) ? `<rect x="0" y="0" width="${W}" height="${y(lv).toFixed(1)}" fill="${col}"/>` : `<rect x="0" y="${y(lv).toFixed(1)}" width="${W}" height="${(H - y(lv)).toFixed(1)}" fill="${col}"/>`;
+  const path = c.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="tsvg" role="img" aria-label="1년 가격과 트리거 구간">${band}${lv != null ? `<line x1="0" x2="${W}" y1="${y(lv).toFixed(1)}" y2="${y(lv).toFixed(1)}" class="lvl"/>` : ''}<path d="${path}" class="pxl"/><circle cx="${W}" cy="${y(c[c.length - 1]).toFixed(1)}" r="4" class="nowdot"/></svg><button type="button" class="btn small" data-big="${esc(t.id)}">큰 차트</button>`;
+  $('[data-big]', el).onclick = () => bigChart(el, t, px);
+}
+/* 조건이 닿는 쪽 — 문턱 위(가격 위·이격 이상)인지 아래인지 */
+const zoneUp = (c) => c?.type === 'price_above' || (c?.type === 'ma_gap' && /^(>=|>|ge|이상)$/.test(c.op || '>='));
+let LWC = null;
+function loadLWC() { return LWC || (LWC = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js'; s.onload = () => ok(window.LightweightCharts); s.onerror = () => { LWC = null; no(new Error('차트 못 불러옴')); }; document.head.appendChild(s); })); }
+async function bigChart(el, t, px) {
+  const box = document.createElement('div'); box.className = 'bigc'; el.appendChild(box);
+  $('[data-big]', el).remove();
+  try {
+    const L = await loadLWC(), m = t.measure || {};
+    const ch = L.createChart(box, { height: 300, layout: { background: { color: '#ffffff' }, textColor: '#16201b' }, grid: { vertLines: { visible: false } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false } });
+    const s = ch.addLineSeries({ color: '#1f7a5c', lineWidth: 2 });
+    const n = px.close.length, from = Math.max(0, n - 504), data = [];
+    for (let i = from; i < n; i++) { const d = new Date(px.day[i] * 864e5); data.push({ time: d.toISOString().slice(0, 10), value: px.close[i] }); }
+    s.setData(data);
+    const sd = sideOf(t);
+    if (m.level != null) s.createPriceLine({ price: m.level, color: sd === 'sell' ? '#b4432f' : '#1f7a5c', lineStyle: 2, title: sd === 'sell' ? '줄이는 자리' : '사는 자리' });
+    if (m.lo != null) s.createPriceLine({ price: m.lo, color: '#1f7a5c', lineStyle: 2, title: '구간 아래' });
+    if (m.hi != null) s.createPriceLine({ price: m.hi, color: '#1f7a5c', lineStyle: 2, title: '구간 위' });
+    ch.timeScale().fitContent();
+  } catch (e) { box.innerHTML = `<p class="cap">${esc(e.message)}</p>`; }
+}
+export function bindActTab(box, { toast, redraw }) {
+  $$('[data-act]', box).forEach((b) => b.onclick = async () => {
+    $$(`[data-act="${CSS.escape(b.dataset.act)}"]`, box).forEach((x) => { x.disabled = true; });
+    try {
+      const r = await postBook({ op: 'action', trigger: b.dataset.act, choice: b.dataset.ch });
+      if (BOOK.data) BOOK.data.actions = [r.action, ...arr(BOOK.data.actions)];
+      if (b.dataset.ch !== 'later') { fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.act }) }).catch(() => null); }
+      toast(`${CH[b.dataset.ch]} — 장부에 적었어요(성적표가 채점에 써요)`); redraw();
+    } catch (e) { toast(`못 적었어요 — ${e.message}`); $$(`[data-act="${CSS.escape(b.dataset.act)}"]`, box).forEach((x) => { x.disabled = false; }); }
+  });
+  $$('[data-go]', box).forEach((a) => a.onclick = (e) => { e.preventDefault(); document.getElementById(`t-${a.dataset.go}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const T = arr(BOOK.data?.triggers);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); const t = T.find((x) => x.id === e.target.dataset.tc); if (t) drawTChart(e.target, t); } }), { rootMargin: '200px' }) : null;
+  $$('[data-tc]', box).forEach((el) => { if (io) io.observe(el); else { const t = T.find((x) => x.id === el.dataset.tc); if (t) drawTChart(el, t); } });
+  const want = (location.hash.match(/act=([^&]+)/) || [])[1];
+  if (want) setTimeout(() => document.getElementById(`t-${decodeURIComponent(want)}`)?.scrollIntoView({ block: 'start' }), 300);
+}
+
+/* ------------------------------------------------------------------ 물어보기 탭 */
+const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6e4));
+const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
+function answerCard(q) {
+  const a = q.answer;
+  if (!a) {
+    const n = mins(q.at);
+    return `<p class="status">${n < 20 ? `보낸 지 ${n}분 — 약속 20분 안` : n < 25 ? `보낸 지 ${n}분 — 약속 20분을 넘겼어요. 25분이면 서버가 한 번 더 깨워요` : `보낸 지 ${n}분 — 서버가 다시 깨웠어요. 곧 와요`}</p>${q.partial ? `<p class="cap">중간 답</p>${answerBody(q.partial)}` : ''}`;
+  }
+  return `${answerBody(a)}<p class="cap">${esc(fmtFull(q.answered_at || '').slice(0, 16))}${q.answered_at ? ` · ${mins(q.at, new Date(q.answered_at))}분 걸림` : ''}${a.by ? ` · ${esc(a.by)}` : ''}</p>`;
+}
+function answerBody(a) {
+  const R = arr(a.reasons), T = arr(a.triggers), C = arr(a.council);
+  return `<div class="row"><span class="pill big ${VERD(a.conclusion)}">${esc(a.conclusion || '–')}</span>${a.confidence != null ? `<b>확신 ${esc(a.confidence)}</b>` : ''}</div>
+    ${a.line ? `<p class="head">${esc(a.line)}</p>` : ''}
+    ${R.length ? `<h3>근거</h3><ul class="list">${R.map((r) => `<li>${r.axis ? `<b>${esc(r.axis)}</b> ` : ''}${esc(txt(r.text || r))}</li>`).join('')}</ul>` : ''}
+    ${T.length ? `<h3>이 구간이면 이렇게</h3><ul class="list">${T.map((t) => `<li>${esc(txt(t.target || ''))}${t.cond ? ` — ${esc(condTxt(t.cond))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}${typeof t === 'string' ? esc(t) : ''}</li>`).join('')}</ul>` : ''}
+    ${a.remove ? `<p class="sub"><b>뺄 것</b> ${esc(txt(a.remove))}</p>` : ''}
+    ${C.length ? `<details><summary>위원별 의견 ${C.length}</summary><ul class="list">${C.map((c) => `<li><b>${esc([c.model, c.lens].filter(Boolean).join(' — ') || c.seat || '')}</b> ${esc(c.conclusion || c.verdict || '')}${c.confidence != null ? ` · 확신 ${esc(c.confidence)}` : ''}<br><span class="sub">${esc(txt(c.line || c.headline || c.why || ''))}</span></li>`).join('')}</ul></details>` : ''}`;
+}
+export function askTab(list) {
+  const tm = (x) => { const v = new Date(x.at).getTime(); return isNaN(v) ? 0 : v; };
+  const L = arr(list).slice().sort((a, b) => tm(b) - tm(a));
+  const last = L[0];
+  const groups = {};
+  for (const q of L.slice(1)) { const ks = tickersIn(q.q); const k = ks[0] || '그 밖'; (groups[k] = groups[k] || []).push(q); }
+  return `${last ? `<section class="card pinned"><div class="spread"><h2>가장 최근 질문</h2><span class="cap num">${esc(fmtFull(last.at).slice(0, 16))}</span></div><p class="q">${esc(last.q)}</p>${answerCard(last)}</section>` : '<p class="sub">살까 말까 고민될 때 여기 적어 주세요. 사실 질문은 한 명이 짧게(5분 안), 살까·팔까는 협의체가 깊게(20분 안) 답해요.</p>'}
+    <form class="askf" id="askF"><textarea name="t" rows="3" maxlength="2000" placeholder="예: 지금 이 종목 더 사도 될까?" aria-label="질문"></textarea><button class="btn gold" type="submit">묻기</button></form>
+    ${Object.keys(groups).length ? `<section class="card"><h2>지난 질문</h2>${Object.entries(groups).map(([k, qs]) => `<details class="qgrp"><summary><b>${esc(k === '그 밖' ? k : (assetInfo(k)?.n || k))}</b> <span class="cap">${qs.length}개</span>${k !== '그 밖' ? ` <span class="num" data-pxchg="${esc(k)}" data-at="${esc(qs[qs.length - 1].at)}"></span>` : ''}</summary>${qs.map((q) => `<div class="old"><p class="q">${esc(q.q)} <span class="cap">${esc(fmtFull(q.at).slice(0, 16))}</span></p>${q.answer ? `<p><span class="pill ${VERD(q.answer.conclusion)}">${esc(q.answer.conclusion || '')}</span> ${esc(q.answer.line || '')}</p><details><summary>답 전부</summary>${answerBody(q.answer)}</details>` : '<p class="cap">답 대기</p>'}</div>`).join('')}</details>`).join('')}</section>` : ''}`;
+}
+export async function fillAskPrices(box) {
+  for (const el of $$('[data-pxchg]', box)) {
+    try {
+      const px = await loadPx(el.dataset.pxchg), d = Math.floor(new Date(el.dataset.at).getTime() / 864e5);
+      let i = px.day.length - 1; while (i > 0 && px.day[i] > d) i--;
+      const then = px.close[i], now = px.live?.[0] || px.close[px.close.length - 1];
+      if (then && now) { const r = now / then - 1; el.className = `num ${dcls(r)}`; el.textContent = `그때 ${fmtPrice(then, curK(el.dataset.pxchg))} → 지금 ${chg(r)}`; }
+    } catch { /* 가격 없음 */ }
+  }
+}
+export { fmtMoney };

@@ -462,10 +462,11 @@ def t_trigwatch(tmp, hub):
         {'id': 't2', 'target': 'CCC', 'cond': {'type': 'price_above', 'value': 200}, 'release': {'type': 'price_below', 'value': 50},
          'action': 'x', 'until': '2027-03-01', 'state': '대기'},
         {'id': 't3', 'target': 'vix', 'cond': {'type': 'indicator', 'op': '>=', 'value': 30}, 'action': 'y', 'until': '2026-12-01', 'state': '대기'},
-        {'id': 't4', 'target': 'BBB', 'cond': {'type': 'ma_gap', 'ma': 50, 'op': '>=', 'value': 30}, 'action': 'z', 'until': '2027-03-01', 'state': '대기'}]}
+        {'id': 't4', 'target': 'BBB', 'cond': {'type': 'ma_gap', 'ma': 50, 'op': '>=', 'value': 30}, 'action': 'z', 'until': '2027-03-01', 'state': '대기'},
+        {'id': 't5', 'target': 'DDD', 'cond': {'type': 'price_below', 'value': 98}, 'action': 'DDD 3% 담기', 'side': 'buy', 'until': '2027-03-01', 'state': '대기'}]}
     os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
     json.dump(trs, open(os.path.join(L, 'wealth/triggers.json'), 'w'))
-    q = {'px': {'AAA': 88.0, 'CCC': 45.0, 'BBB': 100.0}, 'bars': {'BBB': bars([80 + i * 0.1 for i in range(80)])}, 'ind': {'vix': 35}, 'eps': {}}
+    q = {'px': {'AAA': 88.0, 'CCC': 45.0, 'BBB': 100.0, 'DDD': 100.0}, 'bars': {'BBB': bars([80 + i * 0.1 for i in range(80)])}, 'ind': {'vix': 35}, 'eps': {}}
     t0 = dt.datetime(2026, 12, 10, 23, 45, tzinfo=KST)
     r = TW_.run(L, hub, D, t=t0, q=q)
     J = {x['id']: x for x in B.load(os.path.join(L, 'wealth/triggers.json'))['triggers']}
@@ -473,7 +474,14 @@ def t_trigwatch(tmp, hub):
     ok(J['t2']['state'] == '해제', 'release 닿음 → 해제')
     ok(J['t3']['state'] == '만료', '기한 지남 → 만료')
     ok(J['t4']['state'] == '대기' and J['t4'].get('checked'), '안 닿음 → 대기(확인 시각)')
-    A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger']
+    m4 = J['t4'].get('measure') or {}
+    ok(m4.get('level') and m4.get('ma') and abs(m4['level'] / m4['ma'] - 1.3) < 1e-3 and m4.get('dist_pct') is not None, f'이동평균 조건도 가격 문턱·거리로 바꿈 ({m4})')
+    ok(J['t5'].get('near_at') and (J['t5'].get('measure') or {}).get('dist_pct') == -2.0, '문턱 3% 안 → 가까워짐 표시')
+    N = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']
+    ok(len(N) == 1 and 'DDD' not in N[0]['title'] + N[0]['push'] and '행동 요령' in N[0]['title'], '가까워짐 알림 한 번(종목 0)')
+    TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=15), q=q)
+    ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']) == 1, '가까워짐은 멀어지기 전까지 한 번만')
+    A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger' and '다시' not in a['title']]
     ok(len(A) == 1 and A[0]['loud'] and '10%→5%' in A[0]['push'], '발동 알림: 강·웹 푸시 본문에 행동')
     hq = [f for f in os.listdir(os.path.join(hub, 'core/b/inbox')) if '행동알림' in f]
     ok(hq, '세 곳 ③: B inbox 행동알림 편지(B 실행기 깨움)')

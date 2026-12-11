@@ -225,9 +225,10 @@ def t_qa(tmp):
     ok(len(made) == 1 and '질문' in made[0] and made[0].startswith('core/b/inbox/'), '질문은 미루지 않고 B inbox 편지')
     ok('받는 곳: b' in open(os.path.join(hub, made[0]), encoding='utf-8').read(), '편지 받는 곳 b')
     ok(B.letters(D, hub) == [], '15분 전엔 다시 깨우지 않음')
-    later = B.now() + B.dt.timedelta(minutes=16)
+    ok(B.qa_rewake(D, hub, B.now() + B.dt.timedelta(minutes=16)) == [], '25분 전엔 다시 깨우지 않음')
+    later = B.now() + B.dt.timedelta(minutes=26)
     again = B.qa_rewake(D, hub, later)
-    ok(len(again) == 1 and again[0].endswith('-다시.md'), '15분 넘게 대기면 B 한 번 더 깨움')
+    ok(len(again) == 1 and again[0].endswith('-다시.md'), '25분 넘게 대기면 B 한 번 더 깨움')
     ok(B.qa_rewake(D, hub, later + B.dt.timedelta(minutes=30)) == [], '다시 깨움은 한 번만')
     ok('AAA' not in open(os.path.join(hub, made[0]), encoding='utf-8').read(), '공개 편지에 질문 내용 0')
     B.sync(L, D)
@@ -247,6 +248,16 @@ def t_qa(tmp):
     B.sync(L, D)
     ok(len(B._jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))) == 2, '두 번 알리지 않음')
     ok(post(D, {'op': 'ack', 'id': 'a1/20261210-1420.json', 'what': 'judgment'})['ack'], '판단 봤음(/ 들어간 id)')
+    r = post(D, {'op': 'action', 'trigger': 't20261210-x', 'choice': '했음'})
+    ok(r['action']['choice'] == 'done' and B.read_book(D)['actions'][0]['trigger'] == 't20261210-x', '발동 띠 [했음] → 거울')
+    try:
+        post(D, {'op': 'action', 'trigger': 't1', 'choice': 'maybe'})
+        ok(False, '틀린 choice 막기')
+    except B.Reject:
+        ok(True, '틀린 choice 막기')
+    B.sync(L, D)
+    acts = B._jsonl(os.path.join(L, 'wealth', 'actions.jsonl'))
+    ok(len(acts) == 1 and acts[0]['choice'] == 'done' and B.read_book(D)['actions'][0]['trigger'] == 't20261210-x', '장부 wealth/actions.jsonl + 거울 다시 만들어도 남음')
 
 
 def main():

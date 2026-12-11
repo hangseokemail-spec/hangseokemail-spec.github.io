@@ -221,6 +221,8 @@ def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
 def tg_text(batch):
     if any(a.get('loud') or a.get('kind') == 'trigger' for a in batch):
         return '자산관리사: 행동 알림 — 앱에서 확인 (seoks.app/wealth/)'
+    if any(a.get('kind') == 'near' for a in batch):   # 12/11 '가까워짐' — 종목 없이
+        return '자산관리사: 행동 요령 확인 — 걸어 둔 구간에 가까워졌어요 (seoks.app/wealth/#act)'
     n = {}
     for a in batch:
         n[a.get('level', 'mid')] = n.get(a.get('level', 'mid'), 0) + 1

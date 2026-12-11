@@ -19,6 +19,9 @@
 발동 → state '발동'·fired_at, 장부 wealth/alerts.jsonl에 강 알림(웹 푸시 본문에 행동까지), 텔레그램(push.py — 강은 한 번 더),
        공개 hq inbox `*-wealth-행동알림.md`(id만 — 수신기가 PushNotification). '봤음'(POST /api/wealth/ack)을 누를 때까지 하루 한 번 다시(최대 3일).
 대기 중 release에 닿으면 '해제', until이 지나면 '만료'.
+12/11 화면 개편: 대기 항목마다 measure(지금 값·가격 문턱·거리 %·평소 흔들림 대비) — 이동평균·고점 조건도 가격으로 바꿈.
+'가까워짐'(문턱 3% 안 또는 하루 σ 1배 안) → 장부 알림 kind 'near'(중, 종목 없이 "행동 요령 확인") 한 번, 6% 넘게 멀어지면 다시 켬.
+장부 항목 칸: side(buy|sell)·account·from_pct·to_pct — 판단 쪽이 씀(없으면 화면이 행동 글로 어림).
 """
 import argparse, datetime as dt, json, os, sys
 
@@ -83,17 +86,98 @@ def check(cond, target, q):
 
 
 def distance(cond, target, q):
-    """대기 목록 '지금 거리 %'(가격 조건만) — 화면용."""
-    px = q['px'].get(target)
-    if px is None or not cond:
+    """대기 목록 '지금 거리 %'(가격 조건만) — 옛 칸(화면 호환). 새 칸은 measure()."""
+    m = measure(cond, target, q)
+    return m.get('dist_pct') if m.get('kind') == 'price' else (m.get('dist_pct') if m else None)
+
+
+def daily_vol(cl, n=60):
+    """평소 흔들림 = 최근 n거래일 하루 등락률 표준편차(%)."""
+    if len(cl) < 21:
         return None
-    v = cond.get('value') if cond.get('type') in ('price_above', 'price_below') else None
-    if cond.get('type') == 'price_range':
-        v = cond.get('hi') if px > float(cond.get('hi', px)) else cond.get('lo')
+    r = [(cl[i] / cl[i - 1] - 1) * 100 for i in range(max(1, len(cl) - n), len(cl)) if cl[i - 1]]
+    if len(r) < 20:
+        return None
+    m = sum(r) / len(r)
+    return (sum((x - m) ** 2 for x in r) / (len(r) - 1)) ** 0.5
+
+
+def measure(cond, target, q):
+    """12/11 화면 개편 — 모든 조건에 지금 값·가격으로 바꾼 문턱·거리 %·평소 흔들림 대비 거리.
+    → {now, level(가격 문턱), dist_pct(문턱/지금 −1, %), vol(하루 σ %), vol_x(|거리|÷σ), kind: price|indicator|eps|manual}
+    가격으로 못 바꾸는 조건(지표·EPS)은 지표 값끼리 거리(dist_pct = 문턱−지금, 단위 그대로)."""
+    if not cond:
+        return {}
+    ty = cond.get('type')
+    out = {'kind': 'manual' if ty == 'manual' else 'price'}
     try:
-        return round((float(v) / px - 1) * 100, 1) if v is not None else None
-    except (TypeError, ValueError, ZeroDivisionError):
-        return None
+        if target in IND or ty == 'indicator':
+            v = q['ind'].get(target)
+            if v is None or cond.get('value') is None:
+                return {'kind': 'indicator'}
+            return {'kind': 'indicator', 'now': round(float(v), 2), 'dist_abs': round(float(cond['value']) - float(v), 2)}
+        if ty == 'eps_cut':
+            v = q['eps'].get(target)
+            if v is None:
+                return {'kind': 'eps'}
+            return {'kind': 'eps', 'now': round(v, 2), 'dist_abs': round(-abs(float(cond['value'])) - v, 2)}
+        if ty == 'manual':
+            return out
+        cl = T.closes(q['bars'].get(target) or [])
+        px = q['px'].get(target) or (cl[-1] if cl else None)
+        if not px:
+            return out
+        out['now'] = round(px, 4)
+        lv = None
+        if ty in ('price_above', 'price_below'):
+            lv = float(cond['value'])
+        elif ty == 'price_range':
+            lo, hi = float(cond['lo']), float(cond['hi'])
+            lv = hi if px > hi else lo if px < lo else px
+            out['lo'], out['hi'] = lo, hi
+        elif ty == 'ma_gap':
+            m = T.sma(cl, int(cond.get('ma', 200)))
+            if m:
+                lv = m * (1 + float(cond['value']) / 100)
+                out['ma'] = round(m, 4)
+        elif ty == 'from_high':
+            if len(cl) >= 20:
+                hi = max(cl[-252:])
+                lv = hi * (1 - abs(float(cond['value'])) / 100)
+                out['high'] = round(hi, 4)
+        if lv is None:
+            return out
+        out['level'] = round(lv, 4)
+        out['dist_pct'] = round((lv / px - 1) * 100, 1)
+        vol = daily_vol(cl)
+        if vol:
+            out['vol'] = round(vol, 2)
+            out['vol_x'] = round(abs(out['dist_pct']) / vol, 2)
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        return {'kind': out['kind'], 'err': '조건 모양 틀림'}
+    return out
+
+
+NEAR_PCT, NEAR_VOL, FAR_PCT = 3.0, 1.0, 6.0
+
+
+def is_near(m):
+    """'가까워짐' — 문턱 3% 안 또는 평소 흔들림 1배 안(가격 조건만)."""
+    d = m.get('dist_pct')
+    if d is None or m.get('kind') != 'price':
+        return False
+    return abs(d) <= NEAR_PCT or (m.get('vol_x') is not None and m['vol_x'] <= NEAR_VOL)
+
+
+def side_of(x):
+    """사기·팔기 — 장부 side가 우선, 없으면 행동 글로 어림."""
+    s = x.get('side')
+    if s in ('buy', 'sell'):
+        return s
+    a = str(x.get('action') or '')
+    if any(k in a for k in ('→', '줄', '팔', '뺀', '정리', '절반')) and not any(k in a for k in ('담', '산다', '사기', '더 사')):
+        return 'sell'
+    return 'buy' if a else None
 
 
 def quotes(hub, L, syms, t):
@@ -147,7 +231,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
     syms = sorted({x.get('target') for x in trs if x.get('target') and x.get('target') not in IND} | {'^VIX'})
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
-    fired, repeat, loud = [], [], []
+    fired, repeat, loud, near = [], [], [], []
     for x in trs:
         st = x.get('state') or '대기'
         tid = str(x.get('id') or '')
@@ -162,9 +246,25 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 x.update(state='해제', closed_at=B.stamp(t))
                 continue
             hit, now_s = check(x.get('cond'), x.get('target'), q)
-            x['distance'] = distance(x.get('cond'), x.get('target'), q)
+            m = measure(x.get('cond'), x.get('target'), q)
+            x['measure'] = m
+            x['distance'] = m.get('dist_pct') if m.get('kind') == 'price' else None
             x['checked'] = B.stamp(t)
             if not hit:
+                if is_near(m):
+                    if not x.get('near_at'):
+                        x['near_at'] = B.stamp(t)
+                        rid = B.alert_id('trigger', tid, f'near:{today}')
+                        sd = side_of(x)
+                        rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'near', 'target': f'trig:{tid}',
+                               'trigger': tid, 'level': 'mid', 'loud': False,
+                               'title': f'행동 요령 확인 — {"사는" if sd == "buy" else "줄이는" if sd == "sell" else "걸어 둔"} 구간에 가까워짐',
+                               'push': f'걸어 둔 조건까지 {abs(m.get("dist_pct") or 0):.1f}% — 앱 \'행동 요령\'에서 할 일을 미리 보세요',
+                               'url': f'/wealth/#act={tid}'}
+                        if not dry and B.queue_alert(L, rec):
+                            near.append(rid)
+                elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
+                    x.pop('near_at', None)   # 멀어지면 다음에 다시 가까워질 때 또 알림
                 continue
             x.update(state='발동', fired_at=B.stamp(t), fired_value=now_s)
             rid = B.alert_id('trigger', tid, 'fire')
@@ -195,8 +295,8 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 if not dry and B.queue_alert(L, rec):
                     repeat.append(rid)
                 x.setdefault('repeated', {})[today] = rid
-    if loud and not dry:
-        B.hq_action_letter(hub, loud, 'trigger_watch', t)
+    if (loud or near) and not dry:
+        B.hq_action_letter(hub, loud + near, 'trigger_watch', t)
     if not dry:
         if isinstance(j, dict):
             j['triggers'] = trs
@@ -204,8 +304,8 @@ def run(L, hub, data, dry=False, t=None, q=None):
         else:
             j = {'triggers': trs, 'watched': B.stamp(t)}
         B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
-    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 다시 알림 {len(repeat)}(이름 안 찍음)')
-    return {'fired': fired, 'repeat': repeat}
+    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 가까워짐 {len(near)} · 다시 알림 {len(repeat)}(이름 안 찍음)')
+    return {'fired': fired, 'repeat': repeat, 'near': near}
 
 
 def main():
