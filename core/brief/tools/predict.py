@@ -232,6 +232,8 @@ def lines_of(doc):
         d = doc.get(part) if isinstance(doc.get(part), dict) else (doc if part == 'front' and 'hot' in doc else doc if part == 'brief' and 'regime' in doc else None)
         if d:
             out += [(f'{part}.preds[{i}]', x) for i, x in enumerate(d.get('preds') or [])]
+    if isinstance(doc.get('next'), dict):  # 석코노미 대기판 next.preds — 예전엔 0줄로 헛통과(12/11 B 시험 편지 1)
+        out += [(f'next.preds[{i}]', x) for i, x in enumerate(doc['next'].get('preds') or [])]
     if not out and isinstance(doc.get('preds'), list):  # 맨 위 {"preds":[…]} 모양 — 예전엔 0줄로 헛통과(12/8 제1호 의장 편지)
         out += [(f'preds[{i}]', x) for i, x in enumerate(doc['preds'])]
     if doc.get('kind') == 'predict':

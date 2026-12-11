@@ -50,10 +50,10 @@ week.json 칸: `gists`(그 주 요지) · `thread_draft`(금 18:50 주간 실 �
 |---|---|
 | 기자 Story | `story.threads`(이야기 지도 — 크게 움직인 실 2~3, `path`=매크로→산업→기업, 시장 반응 `react`는 ⟦⟧ 토큰) · `story.eye{right[],wrong[],why}`(보는 눈 — 맞은 것·틀린 것·틀린 이유, `ifthen_fired`·`wrong_preds`로 조건판 발동 복기) · `story.window[]`(창문 밖 — 제미나이 놓친 것 후보는 2호부터) · `story.delta` 후보 5(편집장이 3 고름) |
 | 기자 Depth | `depth.axes_table`(세 축 숫자표 — 토큰) · `depth.industry{name,text}`(**이번 주의 산업 구조 공부** — 위 '주간지의 결' 3번) · `depth.street`(옛 증권가 종합 — `conclusions[3]`·`split[]`·`moved[]`·`vs_ours`·`blind`·`reads[]`, 1,500자 안. 요약 나열 금지 — 인뎁스 재료를 편집장에게 메모로) · `depth.probe`(탐사, 있으면) · `depth.f13`(13F 주만) |
-| 기자 Verdict·Next | `verdict.axes[{axis,move,dist,evidence[]}]`(축별 판정 — 강해짐·그대로·약해짐, 깨짐 조건까지 거리는 `predict.py dist` 숫자) · `verdict.contra{text,would_show}`(반대편 최강 — 제미나이 반대 초안을 같은 무게로 놓고 판정) · `next.watch[]`(갈림길 2~3·볼 숫자) · `next.sectors[3]{name,why,frame,break,leader}` · `next.swap`(물갈이 — 80점 2주 + 가장 약한 축보다 높을 때만) · `next.preds[4]`(예측 — `predict.py check` 통과, 금리는 `fred:` 계열) |
+| 기자 Verdict·Next | `verdict.axes[{axis,move,dist,evidence[]}]`(축별 판정 — 강해짐·그대로·약해짐, 깨짐 조건까지 거리는 공개 숫자표 `ifthen_fired[]`의 `now`·`value`(화면이 표로 그림 — 글에서는 '반증선까지 얼마 남았나'를 말로, `predict.py dist`는 없음 12/11) · `verdict.contra{text,would_show}`(반대편 최강 — 제미나이 반대 초안을 같은 무게로 놓고 판정) · `next.watch[]`(갈림길 2~3·볼 숫자) · `next.sectors[3]{name,why,frame,break,leader}` · `next.swap`(물갈이 — 80점 2주 + 가장 약한 축보다 높을 때만) · `next.preds[4]`(예측 — `predict.py check` 통과, 금리는 `fred:` 계열) |
 | **편집장(top)** | `summary` · `story.one` · `story.delta[3]` · **`depth.indepth`(이번 주의 면 — 아래 3절, 편집장이 직접 씀)** · 세 기자 원고를 한 판으로 다듬음 |
 
-- **Depth 반도체 숫자표 — 서버 메모리 한 줄(12/9 O-hq-서버디램선행)**: `depth.axes_table`에 늘 한 줄 '서버 RDIMM 현물 4주 방향(오름·내림·보합) · 현물÷계약(1 위/아래)' — 값은 `core/thesis/memory_srv.py indicator()`(공개 지면엔 방향만). 그 주에 `thr: memory-cycle`·`by: code:memory_srv` 카드가 생겼으면 `depth.industry` 또는 숫자표 아래에 해석 한 단락(선행 '뷰 다시 보기' 신호 — 현물만으로 꺾임 단정 금지, 계약가·장기 계약 비중을 함께).
+- **Depth 반도체 숫자표 — 서버 메모리 한 줄(12/9 O-hq-서버디램선행)**: `depth.axes_table`에 늘 한 줄 '서버 RDIMM 현물 4주 방향(오름·내림·보합) · 현물÷계약(1 위/아래)' — 값은 `core/thesis/memory_srv.py indicator()`(공개 지면엔 방향만). **값이 비면(그림자 기간) 그 줄은 싣지 않는다** — '자료 없음' 줄을 남기지 않는다(12/11 B 시험 편지 3). 그 주에 `thr: memory-cycle`·`by: code:memory_srv` 카드가 생겼으면 `depth.industry` 또는 숫자표 아래에 해석 한 단락(선행 '뷰 다시 보기' 신호 — 현물만으로 꺾임 단정 금지, 계약가·장기 계약 비중을 함께).
 
 ## 3. 인뎁스 — 이번 주의 면 (PLAN 1절 12/8 19:01 석스님 그대로, 편집장 직접)
 > "리포트 하나를 점이라고 한다면 이번주 내용 혹은 지난주부터의 내용을 면으로 해석한 깊이 있는 리포트를 너가 직접 작성해서 보여주면 좋겠어. 세상에 없는.. 하지만 근거가 있고,, 논리가 있는 그런 내용을."
