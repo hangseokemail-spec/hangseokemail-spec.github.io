@@ -284,7 +284,7 @@ def port_events(L):
             k = DIR_KEY.get(mp.get('direction'), str(mp.get('direction') or 'x'))
             w = _norm_w({h.get('ticker'): h.get('weight') for h in mp.get('holdings') or []})
             if w:
-                ev.setdefault(f'blank-{scope}-{k}', []).append({'at': at, 'weights': w, 'ref': ref})
+                ev.setdefault(f'blank-{scope}-{k}', []).append({'at': str(mp.get('fill_at') or at), 'weights': w, 'ref': ref})   # fill_at: 석스님이 정한 체결 기준 시각(12/11 '어제 종가로 산 걸로')
         for pa in j.get('paths') or []:
             k = DIR_KEY.get(pa.get('direction'), str(pa.get('direction') or 'x'))
             w = _norm_w(pa.get('weights_after') or {})
