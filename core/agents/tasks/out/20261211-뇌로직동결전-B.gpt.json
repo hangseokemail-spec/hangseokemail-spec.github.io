@@ -1,0 +1,91 @@
+{
+ "id": "20261211-뇌로직동결전-B",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261211-뇌로직동결전-B",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-11T18:59:29+09:00",
+ "finished": "2026-12-11T19:00:20+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "동결 순위 검증, 핵심 피드 장애 감지, 미국 휴장일의 수익률 기준에서 조용히 잘못된 결과가 나올 수 있습니다. 제공된 diff를 정적으로 검토했으며, 실행 환경 오류로 저장소 원본과 테스트 실행은 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brief_select.py:604, quiet_kept",
+    "issue": "검사가 조용한 선행 카드의 존재만 확인합니다. 1위와 2위를 맞바꾸거나 1위 카드를 독립 꼭지로 하위에 내리는 변경이 통과합니다. 반대로 동결 종료 뒤에도 slate가 있으면 같은 제한이 적용됩니다.",
+    "suggest": "사전등록의 동결 기간에만 적용하고, slate의 꼭지 순서와 최종판 순서를 비교하세요. 합쳐진 카드는 최종 꼭지 하나에 대응시켜 순서 비교에 반영하고, 순서 교환·하위 이동·동결 종료를 각각 테스트하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/brief_select.py:613, quiet_kept",
+    "issue": "동결 중에도 slate 파일이 없거나 다른 작업 경로에 있으면 보호할 카드가 빈 목록이 되어 최종판 check가 통과합니다. CLI는 D/slate.json을 사용하지만 이 검사는 허브의 날짜 경로만 조회합니다.",
+    "suggest": "최종판 check에 해당 실행의 slate 경로를 인자로 넘기고, 동결 기간에 slate를 읽을 수 없거나 판 날짜가 다르면 실패하도록 하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:520, c3a_feeds",
+    "issue": "한 번도 성공하지 못한 피드에는 last_ok가 비어 있으므로 최근 실패 시각인 at으로 되돌아갑니다. 실패할 때마다 at이 갱신되면 48시간을 넘겨도 장애로 잡히지 않습니다. 일부 핵심 피드의 상태 행이 통째로 없을 때도 그 피드는 검사에서 빠집니다.",
+    "suggest": "각 핵심 피드의 마지막 성공 시각을 개별 확인하세요. 성공 이력이 없는 피드는 모니터링 시작 시각부터 유예 시간을 계산하고, 그 뒤에도 last_ok가 없으면 경보에 포함하세요. 구형 상태에서 at을 사용할 때는 해당 회차의 성공 여부를 먼저 확인하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/importance.py:922~968, eve_session·z_eve·_er_after",
+    "issue": "eve_session은 거래소 세션이 아닌 달력 날짜를 반환합니다. 월요일 판에서는 일요일이 경계가 되어 z_eve는 금요일 수익률을 직전 세션으로 쓰지만, _er_after는 같은 금요일 수익률을 변동성 기준에 포함합니다. 예정된 세션의 데이터가 하루 빠진 경우에도 z_eve는 이전 세션 반응으로 M1을 판정할 수 있습니다.",
+    "suggest": "선정 시각까지 마감한 실제 거래소 세션을 한 번 구해 두 함수에서 공유하세요. 그 세션의 관측치가 없으면 z_eve는 결측으로 두고, 변동성 기준에는 해당 세션보다 앞선 관측치만 넣으세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/importance.py:1451, triggers_for_day",
+    "issue": "X 사후 계산에 카드 날짜를 넘기지만 그 결과가 다시 꺼내기 실행 시각까지 관측됐는지는 확인하지 않습니다. 최신 시세 풀로 과거 recall을 재생할 때 당시 아직 마감하지 않은 수익률이 반영될 수 있고, 계산 중 예외도 전부 결측으로 처리됩니다.",
+    "suggest": "회차의 실제 기준 시각을 넘겨 그때까지 마감 및 수집된 가격만 사용하세요. 같은 날 사전 실행과 재실행을 구별하고, 예상한 데이터 결측과 계산 오류를 따로 기록하세요.",
+    "severity": "high",
+    "confidence": 80
+   },
+   {
+    "where": "core/brief/tools/importance.py:1358, recall_for 및 recall_day",
+    "issue": "due 중복 방지가 lag 창 분기에만 적용됩니다. lag가 6일인 카드가 6일째 나왔다면 7일째에는 DUE_MARKS 분기로 다시 나옵니다. 반대로 카드 키 하나를 공유하므로 7일 점검에서 나온 카드의 별도 lag 8일 만기가 사라질 수 있습니다.",
+    "suggest": "중복 방지 키에 카드와 예정일을 함께 저장하세요. 같은 날 겹친 점검과 lag는 한 번만 꺼내고, 서로 다른 예정일은 각각 처리할지 명시해 경계 사례를 테스트하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:145, front_order 및 collect",
+    "issue": "지정 꼭지가 일반 카드와 합쳐져 지정 카드가 cards의 첫 칸에서 밀리면 해당 꼭지가 지표에 포함됩니다. 반대로 첫 칸에 지정 카드가 있어 모든 꼭지가 제외되면, 지면이 있어도 slate의 미게재 카드로 대체될 수 있습니다.",
+    "suggest": "최종 꼭지의 지정 여부를 꼭지 ID나 명시적 표시로 판별하세요. 카드가 붙은 지면을 정상적으로 읽고 지정 꼭지를 제외한 결과가 비어 있다면 빈 결과를 유지하고, 지면이나 카드 연결을 읽을 수 없을 때만 slate로 대체하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/thesis/brain_metrics.py:664, imp_cover·cover_letter",
+    "issue": "비율을 먼저 소수 셋째 자리로 반올림해 999/2000 같은 50% 미만 값이 경보 기준을 통과합니다. 또 장부에 후보 수가 없는 구형 shadow가 남아 있으면, 허브 slate에 새 shadow가 있어도 읽지 않아 경보가 빠집니다.",
+    "suggest": "경보 판정에는 원래 건수를 사용해 scored × 2 < cands를 비교하고, 반올림은 표시할 때만 하세요. 장부 shadow에 유효한 scored와 cands가 모두 없으면 허브 slate를 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/runner.py:922, run_job의 skip_if 실행",
+    "issue": "skip_if에 시간 제한이 없고 종료 코드 0 이외는 모두 작업을 진행시킵니다. 검사 명령이 멈추면 작업 자리를 계속 잡고, 명령 누락이나 읽기 실패가 나면 04:05 안전장치가 검사에 실패한 채 본 작업을 시작합니다.",
+    "suggest": "skip_if에 별도 제한 시간을 두고, 이미 완료·아직 미완료·검사 오류의 종료 코드를 구분하세요. 04:05 검사에서는 오류나 시간 초과를 작업 실패로 남기고 본 명령을 보류하세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/seokonomy/week/2026-12-12-tables.json, numbers.odds의 cpi_yoy_next",
+    "issue": "같은 달 CPI에서 3.0% 초과 확률이 49.2%인데 더 좁은 3.1% 초과 확률이 96.8%입니다. 조건이나 분모가 같은 누적확률이라면 성립할 수 없는 값이며, 비교 기준일이 null인 p_from에도 현재 값이 복제돼 있습니다.",
+    "suggest": "생성기에서 각 구간의 계약 조건과 확률 매핑을 확인하세요. 같은 조건의 임계값 확률이 역전되면 해당 묶음을 결측으로 표시하고, 기준일이 없으면 p_from도 비우세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
