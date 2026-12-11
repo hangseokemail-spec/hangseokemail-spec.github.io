@@ -16,6 +16,7 @@
   "semi.dram": "메모리 현물가 변화",
   "semi.dram_srv": "서버 DDR5 RDIMM 현물가 변화(그림자 — 선행 '뷰 다시 보기')",
   "semi.mpi": "MPI 프로브카드 월매출 3개월 전년비(그림자 — 빠른 트랙 12/9)",
+  "semi.ppisemi": "미국 반도체 PPI 전년비 3개월 변화(그림자 — 빠른 트랙 12/11 2회차)",
   "semi.inv_days": "축 기업 재고일수",
   "semi.guide": "장비·파운드리 설비투자 가이던스",
   "cyber.rev_growth": "축 기업 매출 성장률",

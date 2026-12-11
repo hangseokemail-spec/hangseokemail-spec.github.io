@@ -10,6 +10,8 @@
        2년 시험: 3개월 전년비가 높을수록(또 빨라질수록) 1~3개월 뒤 MU·SMH 약세(ρ −0.20~−0.42) — 사이클 후반 신호
   aijob Indeed AI 구인 공고 비중(미국, 7일 평균, 월평균) — 풀 indeed:ai_share_us, ai 축 그림자 ai.aijob (12/11 회차)
        2년 시험: 월평균의 3개월 변화가 클수록 1~2개월 뒤 QQQ·NVDA 약세(ρ −0.32~−0.47) — 후보 가설(+)과 반대
+  ppisemi 미국 반도체·관련 소자 PPI(FRED PCU334413334413, 월) — 풀 fred:ppi_semi, semi 축 그림자 semi.ppisemi (12/11 2회차)
+       2년 시험: 전년비의 3개월 변화가 클수록 1~3개월 뒤 SMH·MU·INTC 강세(ρ +0.33~+0.46) — 후보 가설(+)과 같음
 
 하는 일(코드만, 토큰 0 — feed-industry가 run()을 부름):
   1) gex: DIX.csv 전체를 받아 풀에 넣음(같은 날짜·같은 값은 건너뜀)
@@ -42,6 +44,9 @@ TEST = 'core/factors/scout/20261209-결과.md'
 AIJOB = 'indeed:ai_share_us'
 AIJOB_URL = 'https://raw.githubusercontent.com/hiring-lab/ai-tracker/main/AI_posting.csv'
 TEST2 = 'core/factors/scout/20261211-결과.md'
+PPISEMI = 'fred:ppi_semi'
+PPISEMI_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCU334413334413'
+TEST3 = 'core/factors/scout/20261211-2-결과.md'
 GAP_DAYS = 14
 
 
@@ -175,6 +180,63 @@ def fetch_aijob():
     return n
 
 
+def _ppisemi_known(day):   # m월 값은 m+1월 중순 발표 — 여유를 두어 m+1월 20일(사전등록 20261211-2)
+    m = _d(day).replace(day=1)
+    m = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+    return f'{m.replace(day=20)}T09:00:00+09:00'
+
+
+def parse_fred(text):
+    out = []
+    for r in list(csv.reader(io.StringIO(text)))[1:]:
+        if len(r) < 2:
+            continue
+        try:
+            d, v = _d(r[0]).isoformat(), float(r[1])
+        except ValueError:
+            continue   # FRED 빈 값 '.'
+        if math.isfinite(v):
+            out.append((d, v))
+    return out
+
+
+def fetch_ppisemi():
+    import urllib.request
+    req = urllib.request.Request(PPISEMI_URL, headers={'User-Agent': 'seoks-scout/1.0'})   # FRED는 'Mozilla/5.0' UA를 막음(macro_us.py 12/3)
+    with urllib.request.urlopen(req, timeout=40) as r:
+        data = parse_fred(r.read().decode('utf-8-sig'))
+    if len(data) < 24:
+        raise ValueError(f'PCU334413334413 줄 {len(data)}')
+    n = ledger.put_series(PPISEMI, [{'date': d, 'value': v, 'known_at': _ppisemi_known(d)} for d, v in data])
+    ledger.register(PPISEMI, src='fred', unit='지수(1984-12=100 계열)', freq='월', axis=['semi'], stage='관찰',
+                    history='1967-01~(BLS PPI, FRED PCU334413334413)', note='미국 반도체·관련 소자 PPI — 빠른 편입 2026-12-11 그림자 semi.ppisemi (' + TEST3 + ')')
+    return n
+
+
+def ppisemi_metrics(a, upto=None):
+    s = {r['date'][:7]: r['value'] for r in a if upto is None or _d(r['date']) <= upto}
+    out = {'asof': None, 'yoy': None, 'chg3': None, 'chg3_raw': None}
+    if not s:
+        return out
+
+    def ym(k, back):
+        y, mo = int(k[:4]), int(k[5:7]) - back
+        while mo <= 0:
+            y, mo = y - 1, mo + 12
+        return f'{y:04d}-{mo:02d}'
+
+    def yoy(k):
+        a0, a1 = s.get(k), s.get(ym(k, 12))
+        return (a0 / a1 - 1) * 100 if a0 is not None and a1 else None
+    last = sorted(s)[-1]
+    a, b = yoy(last), yoy(ym(last, 3))
+    out['asof'] = last
+    out['yoy'] = round(a, 2) if a is not None else None
+    if a is not None and b is not None:
+        out.update(chg3=round(a - b, 2), chg3_raw=a - b)
+    return out
+
+
 def aijob_metrics(a, upto=None):
     mon = {}
     for r in a:
@@ -266,6 +328,15 @@ def indicator(which):
                 'break': '(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 비중이 3개월 새 빠르게 오르면 1~2개월 뒤 QQQ·NVDA 약세 경향(채용 열기 = 사이클 후반, 전체 공고가 줄 때 분모 효과도)',
                 'status': st,
                 'note': f'빠른 트랙 편입 2026-12-11(2년·월 22~24점 시험 — {TEST2}). 후보가 말한 방향(+ 선행)과 반대로 맞음 — 표본이 작아 3개월 실시간 그림자로 다시 봄'}
+    if which == 'ppisemi':
+        m = ppisemi_metrics(rows(PPISEMI))
+        st = '자료 없음(그림자)' if m['chg3'] is None else ('자료 끊김(그림자)' if _stale(m['asof'], 75) else '그림자')
+        return {'id': 'ppisemi', 'name': '미국 반도체 PPI 전년비 3개월 변화 — 그림자', 'shadow': True,
+                'value': m['chg3'], 'unit': '%p', 'asof': m['asof'], 'yoy': m['yoy'],
+                'dir': None if m['chg3'] is None else ('빨라짐' if m['chg3'] > 0 else '느려짐'),
+                'break': '(그림자 — 깨짐 판정에 넣지 않음) 볼 것: 판가 전년비가 3개월 새 빨라지면 1~3개월 뒤 SMH·MU·INTC 강세 경향, 느려지면 약세 쪽',
+                'status': st,
+                'note': f'빠른 트랙 편입 2026-12-11(2년·월 23점 시험 — {TEST3}). FRED 지금 판(수정 반영)으로 시험 — 3개월 실시간 그림자로 다시 봄'}
     if which == 'gex':
         m = gex_metrics(rows(GEX))
         st = '자료 없음(그림자)' if m['now'] is None else ('자료 끊김(그림자)' if _stale(m['asof'], 11) else '그림자')
@@ -295,6 +366,12 @@ def triggers(which, prev, cur):
                 out.append(('hot', '+', '1년 중 상위 10%에 들어섰다 — 2년 시험에서 수준이 높을수록 40영업일 뒤 지수 약세·VIX 상승 쪽(순위상관, 이 문턱 자체는 따로 시험 안 함)'))
             if b <= 10 < a:
                 out.append(('cold', '-', '1년 중 하위 10%로 내려갔다 — 딜러 헤지가 변동을 키우는 구간(2년 시험은 수준 순위상관, 이 문턱 자체는 따로 시험 안 함)'))
+    elif which == 'ppisemi':
+        a, b = prev.get('sign'), cur.get('chg3_raw')
+        if a and b is not None and b != 0 and (1 if b > 0 else -1) != a:
+            out.append(('turn', '+' if b > 0 else '-',
+                        '전년비가 3개월 새 다시 빨라지기 시작했다 — 2년 시험에서 빨라질수록 1~3개월 뒤 SMH·MU·INTC 강세 쪽(부호 전환 자체는 따로 시험 안 함)' if b > 0
+                        else '전년비가 3개월 새 느려지기 시작했다 — 2년 시험에서 느려질수록 1~3개월 뒤 SMH·MU·INTC 약세 쪽(부호 전환 자체는 따로 시험 안 함)'))
     elif which == 'aijob':
         a, b = prev.get('sign'), cur.get('chg3_raw')
         if a and b is not None and b != 0 and (1 if b > 0 else -1) != a:
@@ -312,6 +389,16 @@ def triggers(which, prev, cur):
 
 
 def make_card(which, day, kind, d, line, cur):
+    if which == 'ppisemi':
+        return {'event_id': f'calc:semi-price:ppisemi:{day}:{kind}', 'type': 'event', 'cls': '매크로',
+                'claim': f'미국 반도체 생산자물가(PPI) {line}(그림자 지표, 단독 매매 신호 아님)',
+                'title': '미국 반도체 PPI(풀 계열)', 'grade': 'A', 'src_key': 'series:fred',
+                'src': [{'name': 'BLS PPI·FRED PCU334413334413(풀 계열 fred:ppi_semi)', 'grade': 'A', 'src_key': 'series:fred'}],
+                'known_at': dt.datetime.now(KST).isoformat(timespec='seconds'), 'axis': ['semi'], 'thr': ['semi-price'],
+                'syms': ['SMH', 'MU', 'INTC'], 'inds': ['semicap'], 'nums': [{'what': '전년비', 'v': cur.get('yoy'), 'u': '%', 'date': cur.get('asof')},
+                                                                          {'what': '전년비 3개월 변화', 'v': cur.get('chg3'), 'u': '%p', 'date': cur.get('asof')}],
+                'hits': [{'to': 'semi.ppisemi', 'dir': d}], 'valid_until': (_d(day + '-01') + dt.timedelta(days=100)).isoformat(),
+                'by': 'code:scout_fast'}
     if which == 'aijob':
         return {'event_id': f'calc:ai-hiring:aijob:{day}:{kind}', 'type': 'event', 'cls': '매크로',
                 'claim': f'미국 AI 구인 공고 비중이 {line}(그림자 지표, 단독 매매 신호 아님)',
@@ -352,13 +439,13 @@ def alerts(dry=False):
     st = _load_state()
     made, nxt = [], {}
     today = dt.datetime.now(KST).date()
-    for which, sid, fn, lim in (('gex', GEX, gex_metrics, 11), ('mpi', MPI, mpi_metrics, 75), ('aijob', AIJOB, aijob_metrics, 75)):
+    for which, sid, fn, lim in (('gex', GEX, gex_metrics, 11), ('mpi', MPI, mpi_metrics, 75), ('aijob', AIJOB, aijob_metrics, 75), ('ppisemi', PPISEMI, ppisemi_metrics, 75)):
         s = rows(sid)
         if len(s) < 2:
             continue
         last = (st.get(which) or {})
         cur = fn(s)
-        if which in ('mpi', 'aijob'):
+        if which in ('mpi', 'aijob', 'ppisemi'):
             cur = _with_sign(cur, (last.get('m') or {}).get('sign'), 'yoy3_chg_raw' if which == 'mpi' else 'chg3_raw')
         if last.get('asof') == cur['asof']:
             continue
@@ -412,6 +499,10 @@ def run():
     except Exception as e:  # noqa: BLE001
         errs.append(f'scout aijob: {e}'[:120])
     try:
+        fetch_ppisemi()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'scout ppisemi: {e}'[:120])
+    try:
         register_mpi()
         alerts()
     except Exception as e:  # noqa: BLE001
@@ -451,6 +542,16 @@ def selftest():
     assert c['hits'][0]['to'] == 'ai.aijob' and c['valid_until'] == '2027-01-09'
     ledger.put_series(AIJOB, aj)
     assert indicator('aijob')['value'] is not None
+    assert parse_fred('observation_date,X\n2026-09-01,28.81\n2026-10-01,.\n') == [('2026-09-01', 28.81)]
+    assert _ppisemi_known('2026-10-01') == '2026-11-20T09:00:00+09:00' and _ppisemi_known('2026-12-01') == '2027-01-20T09:00:00+09:00'
+    pp = [{'date': f'{2024 + (i // 12)}-{i % 12 + 1:02d}-01', 'value': 30.0 - i * 0.1 + (0.5 if i > 20 else 0)} for i in range(28)]
+    pm = ppisemi_metrics(pp)
+    assert pm['asof'] == '2026-04' and pm['yoy'] is not None and pm['chg3'] is not None, pm
+    assert triggers('ppisemi', {'sign': -1}, {'chg3_raw': 0.4})[0][:2] == ('turn', '+')
+    c = make_card('ppisemi', '2026-10', 'turn', '+', 'x', pm)
+    assert c['hits'][0]['to'] == 'semi.ppisemi' and c['valid_until'] == '2027-01-09'
+    ledger.put_series(PPISEMI, pp)
+    assert indicator('ppisemi')['value'] is not None
     assert alerts(dry=True) == [] or True
     print('selftest ok', m, mm)
 
@@ -462,4 +563,4 @@ if __name__ == '__main__':
     elif cmd == 'run':
         print(json.dumps(run(), ensure_ascii=False))
     else:
-        print(json.dumps([indicator('gex'), indicator('mpi'), indicator('aijob')], ensure_ascii=False, indent=1))
+        print(json.dumps([indicator('gex'), indicator('mpi'), indicator('aijob'), indicator('ppisemi')], ensure_ascii=False, indent=1))

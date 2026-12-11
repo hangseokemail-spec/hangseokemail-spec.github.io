@@ -199,6 +199,11 @@ def card_semi():
         ind.append(scout_fast.indicator('mpi'))
     except Exception as e:  # noqa: BLE001
         ind.append({'id': 'mpi', 'name': 'MPI 프로브카드 월매출 — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    try:  # 12/11 빠른 트랙 편입(2회차): 미국 반도체 PPI 그림자 줄(core/thesis/scout_fast.py)
+        import scout_fast
+        ind.append(scout_fast.indicator('ppisemi'))
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'ppisemi', 'name': '미국 반도체 PPI — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     days = []
     for s in AXES['semi']['inv_days']:
         inv, cogs = qmap(s, 'inventory'), qmap(s, 'cogs')
