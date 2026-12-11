@@ -698,12 +698,23 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
             if asker is None:
                 return self._send(503, {'ok': False, 'error': '물어보기 협의체 코드가 아직 없음'})
-            n = int(self.headers.get('Content-Length') or 0)
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = -1
+            if n < 0:
+                return self._send(400, {'ok': False, 'error': '길이가 틀림'})
             if n > 8000:
                 return self._send(413, {'ok': False, 'error': '너무 큼'})
             try:
-                body = json.loads(self.rfile.read(n).decode('utf-8') or '{}') or {}
-                return self._send(200, asker.start(body.get('q') or body.get('text'), body.get('scope')))
+                body = json.loads(self.rfile.read(n).decode('utf-8') or '{}')
+            except (ValueError, UnicodeDecodeError):
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            q = body.get('q', body.get('text')) if isinstance(body, dict) else None
+            if not isinstance(q, str) or not isinstance(body.get('scope', 'all'), (str, type(None))):
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            try:
+                return self._send(200, asker.start(q, body.get('scope')))
             except ValueError as e:
                 return self._send(400, {'ok': False, 'error': str(e) or '보낸 모양이 틀림'})
 

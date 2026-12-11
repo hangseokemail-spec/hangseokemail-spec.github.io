@@ -14,7 +14,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211k';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211l';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261211e';
 
@@ -794,6 +794,7 @@ function renderReport() {
   divOf(sc).then((d) => { const el = $('#repDiv'); if (!el) return; el.innerHTML = d ? (o.hide && T.total ? `${(d.annual / T.total * 100).toFixed(2)}%` : M(d.annual)) : '자료 없음'; if (d) $$('[data-rdv]').forEach((c) => { const r = rows.find((x) => x.key === c.dataset.rdv), v = d.by[c.dataset.rdv]; c.textContent = v && r?.value ? `${(v / r.value * 100).toFixed(1)}%` : ''; }); });
 }
 let askTimer = null, askClock = null;
+const ASKING = new Set(); /* 지금 따라가는 질문 id */
 /* 12/11 물어보기 API 협의체(서버 core/wealth/ask_api.py): POST /api/wealth/ask → {id, status:'생각 중'} → 2초마다 GET /api/wealth/ask/<id>.
    서버가 아직 옛 코드면(404·503) 예전 길(/api/wealth/qa → 전략실)로 */
 async function askApi(text, sc) {
@@ -813,22 +814,26 @@ function renderAsk() {
     f.onsubmit = async (e) => { e.preventDefault(); const t = f.t.value.trim(); if (!t) return; const b = f.querySelector('button'); b.disabled = true;
       try {
         const a = await askApi(t, scope || 'all');
-        const q = a ? { id: a.id, q: t, at: new Date().toISOString(), status: a.status, kind: a.kind, progress: a.progress, note: a.note } : await sendAsk(t);
+        const q = a ? { id: a.id, q: t, at: new Date().toISOString(), status: a.status, kind: a.kind, progress: a.progress, note: a.note, engine: 'api-2' } : await sendAsk(t);
         f.t.value = ''; if (BOOK.data) BOOK.data.qa = [q, ...(BOOK.data.qa || []).filter((x) => x.id !== q.id)]; draw(BOOK.data?.qa || [q]); scrollTo(0, 0);
         toast(a ? (a.status === '생각 중' ? '협의체가 생각 중이에요 — 보통 2분 안' : a.note || '전략실로 넘겼어요') : '물었어요 — 답이 오면 알려 드려요');
         if (a && a.status === '생각 중') follow(a.id);
       } catch (err) { toast(`못 보냈어요 — ${err.message}`); b.disabled = false; } };
   };
-  const follow = (id) => { /* 답이 올 때까지 2초마다(최대 5분) */
+  const follow = (id) => { /* 답이 올 때까지 2초마다(최대 5분) — 질문마다 루프 하나, 탭을 벗어나면 멈춤(다시 오면 이어서) */
+    if (ASKING.has(id)) return;
+    ASKING.add(id);
     let n = 0;
+    const stop = () => { ASKING.delete(id); };
     const tick = async () => {
-      if (tab !== 'ask' || ++n > 150) return;
+      if (tab !== 'ask' || ++n > 150) return stop();
       const s = await askStatus(id).catch(() => null);
+      if (tab !== 'ask') return stop();
       if (s && BOOK.data) {
         const q = (BOOK.data.qa || []).find((x) => x.id === id);
         if (q) Object.assign(q, { status: s.status, progress: s.progress, answer: s.answer || q.answer, answered_at: s.answered_at || q.answered_at, note: s.note, kind: s.kind || q.kind });
         if (!$('#askF')?.t.value) draw(BOOK.data.qa);
-        if (s.status !== '생각 중') { toast(s.answer ? '답이 왔어요' : s.note || '전략실로 넘겼어요'); return; }
+        if (s.status !== '생각 중') { toast(s.answer ? '답이 왔어요' : s.note || '전략실로 넘겼어요'); return stop(); }
       }
       setTimeout(tick, 2000);
     };
@@ -839,7 +844,7 @@ function renderAsk() {
   clearInterval(askClock);
   askClock = setInterval(() => { if (tab !== 'ask') { clearInterval(askClock); return; } for (const el of $$('[data-askclock]')) { const s = Math.max(0, Math.round((Date.now() - new Date(el.dataset.askclock)) / 1e3)); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } }, 1000);
   clearInterval(askTimer);
-  askTimer = setInterval(async () => { if (tab !== 'ask') { clearInterval(askTimer); return; } if (document.hidden || !(BOOK.data?.qa || []).some((q) => !q.answer && q.status !== '생각 중')) return; const l = await getAsk().catch(() => null); if (l && BOOK.data) { const had = BOOK.data.qa.filter((q) => q.answer).length; BOOK.data.qa = l; if (l.filter((q) => q.answer).length > had) toast('답이 왔어요'); if ($('#askF') && !$('#askF').t.value) draw(l); } }, 3e4);
+  askTimer = setInterval(async () => { if (tab !== 'ask') { clearInterval(askTimer); return; } if (document.hidden || !(BOOK.data?.qa || []).some((q) => !q.answer && !ASKING.has(q.id))) return; /* 전략실로 넘어간 답·5분 넘긴 질문도 계속 봄 */ const l = await getAsk().catch(() => null); if (l && BOOK.data) { const had = BOOK.data.qa.filter((q) => q.answer).length; BOOK.data.qa = l; if (l.filter((q) => q.answer).length > had) toast('답이 왔어요'); if ($('#askF') && !$('#askF').t.value) draw(l); } }, 3e4);
 }
 /* ------------------------------------------------------------------ 판단 · 추천 · 행동 요령(12/11 화면 개편 — 그리기는 panels.js) */
 const nameOfK = (k) => D.accounts.flatMap((x) => x.holdings || []).find((h) => h.key === k)?.name || infoOf(k)?.n || k;

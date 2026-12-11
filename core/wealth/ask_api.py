@@ -127,6 +127,8 @@ def classify(q):
 
 # ───────────── 재료(코드가 계산) ─────────────
 _CACHE = {}
+_CACHE_LOCK = threading.Lock()
+SLOTS = threading.BoundedSemaphore(2)   # 동시에 도는 질문은 둘까지(서비스 MemoryMax 80M — 두 번째 시각 GPT 3)
 
 
 def _cached(path, build):
@@ -134,12 +136,13 @@ def _cached(path, build):
         m = os.path.getmtime(path)
     except OSError:
         return None
-    c = _CACHE.get(path)
-    if c and c[0] == m:
-        return c[1]
-    v = build(jl(path))
-    _CACHE[path] = (m, v)
-    return v
+    with _CACHE_LOCK:   # 같은 큰 JSON을 여러 질문이 동시에 읽지 않게
+        c = _CACHE.get(path)
+        if c and c[0] == m:
+            return c[1]
+        v = build(jl(path))
+        _CACHE[path] = (m, v)
+        return v
 
 
 def profiles(hub=HUB):
@@ -260,15 +263,19 @@ def held(book, scope):
 
 
 def weights(H, hub=HUB):
-    """보유 → [{t, name, w(%), pl(%)}](원화 환산 — 환율은 stock/data/px/FX_USDKRW 마지막 값)."""
+    """보유 → ([{t, name, w(%), pl(%)}], 시세 없는 티커들)(원화 환산 — 환율은 stock/data/px/FX_USDKRW 마지막 값)."""
     fx = px('FX_USDKRW', hub)
     fx = fx[-1][1] if fx else 1400.0
-    agg = {}
+    agg, unpriced = {}, []
     for rows in H.values():
         for r in rows:
-            p = px(r['t'], hub)
-            last = p[-1][1] if p else (float(r['avg']) if r.get('avg') else None)
-            if last is None:
+            try:
+                p = px(r['t'], hub)
+                last = p[-1][1] if p else None
+            except Exception:  # noqa: BLE001 — 행 하나가 깨져도 나머지는 계산
+                last = None
+            if last is None:   # 시세 없음 — 매입가로 채우지 않음(손익 0%처럼 보이지 않게), 비중 분모에서 빠졌다고 적음
+                unpriced.append(r['t'])
                 continue
             v = last * r['qty'] * (fx if r['cur'] == 'USD' else 1)
             a = agg.setdefault(r['t'], {'t': r['t'], 'name': r['name'], 'v': 0.0, 'cost': 0.0})
@@ -280,7 +287,7 @@ def weights(H, hub=HUB):
     for a in sorted(agg.values(), key=lambda x: -x['v']):
         out.append({'t': a['t'], 'name': a['name'], 'w': round(a['v'] / tot * 100, 1),
                     'pl': round((a['v'] / a['cost'] - 1) * 100, 1) if a['cost'] else None})
-    return out
+    return out, sorted(set(unpriced))
 
 
 def tickers_in(q, H, prof):
@@ -316,7 +323,7 @@ def material(data, hub, q, scope, book=None):
     H = held(book, scope)
     prof, Y = profiles(hub), yf(hub)
     qqq = px('QQQ', hub)
-    W = weights(H, hub)
+    W, unpriced = weights(H, hub)
     asked = tickers_in(q, H, prof)
     names = {a.get('id'): a.get('name') for a in ((book.get('accounts') or {}).get('accounts') or []) if isinstance(a, dict)}
     look = list(dict.fromkeys(asked + [w['t'] for w in W]))[:16]
@@ -372,7 +379,8 @@ def material(data, hub, q, scope, book=None):
             for x in (book.get('triggers') or []) if isinstance(x, dict) and (scope == 'all' or not x.get('account') or x.get('account') == scope)][:10]
     return {'asof': f'{now():%Y-%m-%d %H:%M} KST', 'scope': scope, 'scope_name': '모아보기(전 계좌)' if scope == 'all' else names.get(scope, scope),
             'accounts': {names.get(a, a): len(r) for a, r in H.items()}, 'max_per_account': 8,
-            'holdings': W, 'port_beta_qqq_1y': port_beta, 'asked': asked, 'numbers': nums, 'etf_overlap': overlap,
+            'holdings': W, 'holdings_unpriced': unpriced, 'weights_note': '비중은 시세 있는 보유만으로 계산(holdings_unpriced는 빠짐)',
+            'port_beta_qqq_1y': port_beta, 'asked': asked, 'numbers': nums, 'etf_overlap': overlap,
             'judgment': judg, 'triggers': trig,
             'src': {'px': 'stock/data/px(종가)', 'est': f"yf_est {Y.get('_at') or ''}", 'profile': f"us_profile {prof.get('_asof') or ''}",
                     'beta': 'QQQ 대비 1년 일간'}}
@@ -415,8 +423,36 @@ def timed(fn, limit):
     return box.get('v'), box.get('e')
 
 
+def _int(v):
+    if isinstance(v, str):
+        m = re.search(r'-?\d+(?:\.\d+)?', v)
+        v = m.group(0) if m else None
+    try:
+        return max(0, min(100, int(round(float(v)))))
+    except (TypeError, ValueError):
+        return None
+
+
+def _clean(o):
+    """모델 답의 칸 모양을 맞춤(두 번째 시각 GPT 2 — 확신이 글이면 합치기에서 터지던 것)."""
+    o['confidence'] = _int(o.get('confidence'))
+    for k in ('reasons', 'risks', 'actions', 'triggers'):
+        v = o.get(k)
+        o[k] = [x for x in v if isinstance(x, (dict, str))][:8] if isinstance(v, list) else []
+    o['reasons'] = [x if isinstance(x, dict) else {'axis': '', 'text': x} for x in o['reasons']]
+    o['actions'] = [x for x in o['actions'] if isinstance(x, dict)]
+    o['triggers'] = [x for x in o['triggers'] if isinstance(x, dict)]
+    for k in ('line', 'remove', 'split'):
+        if k in o and not isinstance(o[k], str):
+            o[k] = str(o[k])
+    return o
+
+
 def _ok_member(o, fact=False):
-    return isinstance(o, dict) and isinstance(o.get('line'), str) and (fact or o.get('conclusion') in CONCL)
+    ok = isinstance(o, dict) and isinstance(o.get('line'), str) and (fact or o.get('conclusion') in CONCL)
+    if ok:
+        _clean(o)
+    return ok
 
 
 def code_merge(ms):
@@ -424,7 +460,8 @@ def code_merge(ms):
     ms = sorted(ms, key=lambda m: -(m['out'].get('confidence') or 0))
     a = ms[0]['out']
     same = len(ms) == 1 or all(m['out'].get('conclusion') == a.get('conclusion') for m in ms)
-    conf = round(sum(m['out'].get('confidence') or 0 for m in ms) / len(ms)) if same else a.get('confidence')
+    cs = [m['out'].get('confidence') for m in ms if isinstance(m['out'].get('confidence'), int)]
+    conf = (round(sum(cs) / len(cs)) if cs else None) if same else a.get('confidence')
     trig = []
     for m in ms:
         trig += [x for x in (m['out'].get('actions') or []) if isinstance(x, dict)]
@@ -449,13 +486,15 @@ class Asker:
     def _save(self, st):
         self.B._write(self._p(st['id']), st)
 
-    def _count(self, add=False):
+    def _reserve(self):
+        """하루 몫 확인과 예약을 잠금 한 번에(두 번째 시각 GPT 3). 넘었으면 False."""
         p = os.path.join(self.dir, f'_count_{now():%Y-%m-%d}.json')
         with self.lock:
             n = (jl(p, {}) or {}).get('n', 0)
-            if add:
-                self.B._write(p, {'n': n + 1, 'at': stamp()})
-            return n
+            if n >= DAY_CAP:
+                return False
+            self.B._write(p, {'n': n + 1, 'at': stamp()})
+            return True
 
     def _mirror(self, qid, fields, new=None):
         """거울 qa 항목 고치기(없으면 new를 맨 앞에) + 작업 줄(wealth-book이 장부로)."""
@@ -467,7 +506,8 @@ class Asker:
             qa = list(b.get('qa') or [])
             if new is not None:
                 qa = [new] + [x for x in qa if x.get('id') != qid]
-                self.B._append(P['ops'], {'op': 'qa', 'id': qid, 'q': new['q'], 'at': new['at'], 'status': new['status'], 'engine': new.get('engine')})
+                self.B._append(P['ops'], {'op': 'qa', 'id': qid, 'q': new['q'], 'at': new['at'], 'status': new['status'], 'engine': new.get('engine'),
+                                          'scope': new.get('scope')})
             for x in qa:
                 if x.get('id') == qid:
                     x.update(fields)
@@ -477,9 +517,16 @@ class Asker:
                 self.B._append(P['ops'], {'op': 'qa_upd', 'id': qid, 'set': fields, 'at': stamp()})
 
     def _to_b(self, qid, at, note):
-        """예전 길 — qa_req를 두면 wealth-judge-req가 B 일감을 낸다."""
-        self.B._write(os.path.join(self.B._paths(self.data)['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': at})
+        """예전 길 — qa_req를 두면 wealth-judge-req가 B 일감을 낸다. 질문마다 한 번만(최신 상태를 다시 읽고, 요청을 먼저 쓴 뒤 상태를 바꿈)."""
+        with self.lock:
+            st = jl(self._p(qid), {}) or {}
+            if st.get('status') == '답함' or st.get('handed'):
+                return False
+            self.B._write(os.path.join(self.B._paths(self.data)['req'], '..', 'qa_req', f'{qid}.json'), {'id': qid, 'at': at})
+            st.update({'id': qid, 'status': '대기', 'note': note, 'handed': stamp()})
+            self._save(st)
         self._mirror(qid, {'status': '대기', 'note': note})
+        return True
 
     # 길
     def start(self, q, scope):
@@ -488,22 +535,31 @@ class Asker:
             raise ValueError('질문이 비었음')
         if len(q) > 2000:
             raise ValueError('질문은 2000자 안')
-        scope = scope if SCOPE_RE.match(str(scope or '')) else 'all'
+        if scope in (None, ''):
+            scope = 'all'
+        if not isinstance(scope, str) or not SCOPE_RE.match(scope):
+            raise ValueError('범위(scope)가 틀림')
+        if scope != 'all':   # 없는 계좌면 거절(전체 계좌 자료가 엉뚱하게 나가지 않게 — 두 번째 시각 GPT 4)
+            b = jl(os.path.join(self.data, 'wealth', 'book.json'), {}) or {}
+            ids = {a.get('id') for a in ((b.get('accounts') or {}).get('accounts') or []) if isinstance(a, dict)}
+            ids |= set(((b.get('holdings') or {}).get('accounts') or {}).keys())
+            if scope not in ids:
+                raise ValueError('없는 계좌')
         qid = f'{now():%Y%m%d-%H%M%S}-{os.urandom(2).hex()}'
         at = stamp()
         kind = classify(q)
-        if self._count() >= DAY_CAP:
-            self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '대기', 'engine': 'b'})
+        if not self._reserve():
+            self._save({'id': qid, 'at': at, 'scope': scope, 'status': '대기'})
+            self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '대기', 'engine': 'b', 'scope': scope})
             self._to_b(qid, at, f'오늘 {DAY_CAP}문을 넘어 전략실로 넘김')
             return {'ok': True, 'id': qid, 'status': '대기', 'note': f'오늘 {DAY_CAP}문을 넘어 전략실로 넘겼어요'}
-        self._count(add=True)
         st = {'id': qid, 'at': at, 'scope': scope, 'kind': kind, 'status': '생각 중', 't0': time.time(),
               'progress': {'m1': 'wait', 'm2': 'wait' if kind == 'judge' else 'skip', 'merge': 'wait' if kind == 'judge' else 'skip'}}
         with self.lock:
             self.live[qid] = st
         self._save(st)
         self._mirror(qid, {}, new={'id': qid, 'q': q, 'at': at, 'status': '생각 중', 'engine': 'api-2', 'scope': scope})
-        threading.Thread(target=self._work, args=(qid, q, scope, kind), daemon=True).start()
+        threading.Thread(target=self._run, args=(qid, q, scope, kind), daemon=True).start()
         return {'ok': True, 'id': qid, 'status': '생각 중', 'kind': kind, 'progress': st['progress']}
 
     def get(self, qid):
@@ -515,9 +571,15 @@ class Asker:
         if not isinstance(st, dict):
             return None
         if st.get('status') == '생각 중' and qid not in self.live and time.time() - float(st.get('t0') or 0) > STALE_S:
-            st['status'], st['note'] = '대기', '협의체가 늦어 전략실로 넘김'   # 서비스가 다시 켜져 일꾼이 사라짐
-            self._save(st)
-            self._to_b(qid, st.get('at'), st['note'])
+            self._to_b(qid, st.get('at'), '협의체가 늦어 전략실로 넘김')   # 서비스가 다시 켜져 일꾼이 사라짐
+            st = jl(self._p(qid), st) or st
+        if st.get('status') != '답함':   # B가 장부에 답했으면(거울로 옴) 그 답을 돌려줌
+            b = jl(os.path.join(self.data, 'wealth', 'book.json'), {}) or {}
+            m = next((x for x in b.get('qa') or [] if isinstance(x, dict) and x.get('id') == qid), None)
+            if m and m.get('answer'):
+                st = {**st, 'status': '답함', 'answer': m['answer'], 'answered_at': m.get('answered_at'), 'note': None}
+            elif m and m.get('status') == '대기' and st.get('status') == '생각 중' and qid not in self.live:
+                st = {**st, 'status': '대기', 'note': m.get('note') or '전략실로 넘김'}
         out = {k: st.get(k) for k in ('id', 'status', 'kind', 'progress', 'answer', 'note', 'answered_at', 'sec', 'at')}
         if st.get('status') == '생각 중':
             out['sec'] = round(time.time() - float(st.get('t0') or time.time()), 1)
@@ -536,6 +598,15 @@ class Asker:
                     st['progress'] = {**st['progress'], **kw.pop('progress')}
                 st.update(kw)
 
+    def _run(self, qid, q, scope, kind):
+        """일꾼 진입점 — 어떤 예외든 B로 넘기고 정리(두 번째 시각 GPT 2). 동시에 둘까지."""
+        t0 = time.time()
+        with SLOTS:
+            try:
+                self._work(qid, q, scope, kind)
+            except Exception as e:  # noqa: BLE001
+                self._finish_fail(qid, f'협의체 오류({type(e).__name__}) — 전략실로 넘김', t0)
+
     def _work(self, qid, q, scope, kind):
         t0 = time.time()
         model = judge_model()
@@ -544,8 +615,9 @@ class Asker:
         cost = 0.0
         try:
             mat = material(self.data, self.hub, q, scope)
-        except Exception as e:  # noqa: BLE001
-            mat = {'error': f'재료 못 만듦 {type(e).__name__}'}
+        except Exception as e:  # noqa: BLE001 — 재료 없이 모델에 묻지 않음(두 번째 시각 GPT 7)
+            self._finish_fail(qid, f'재료 못 만듦({type(e).__name__}) — 전략실로 넘김', t0)
+            return
         user = '[질문]\n' + q + '\n\n[재료 JSON]\n' + json.dumps(mat, ensure_ascii=False, separators=(',', ':'))
         seats = ['m1'] if kind == 'fact' else ['m1', 'm2']
         res = {}
@@ -595,8 +667,8 @@ class Asker:
                 left = max(8, MERGE_S - max(0, time.time() - t0 - MEMBER_S))
                 mu = '[질문]\n' + q + '\n\n[위원 의견]\n' + json.dumps([{'위원': m['lens'], **m['out']} for m in ms], ensure_ascii=False)
                 v, err = timed(lambda: call(key, model, MERGE_SYS, mu, 1300, left), left)
-                if v and isinstance(v[0], dict) and v[0].get('conclusion') in CONCL and v[0].get('line'):
-                    fin = v[0]
+                if v and isinstance(v[0], dict) and v[0].get('conclusion') in CONCL and isinstance(v[0].get('line'), str):
+                    fin = _clean(v[0])
                     for k in use:
                         use[k] += v[1].get(k) or 0
                     cost += usd(model, v[1])
@@ -613,19 +685,22 @@ class Asker:
         t = stamp()
         fields = {'status': '답함', 'answer': ans, 'answered_at': t, 'engine': 'api-2', 'sec': sec,
                   'usage': use, 'usd': round(cost, 4), 'model': model}
-        self._mirror(qid, fields)
         with self.lock:
-            st = self.live.pop(qid, None) or {'id': qid}
+            st = dict(self.live.get(qid) or {'id': qid})
         st.update({'status': '답함', 'answer': ans, 'answered_at': t, 'sec': sec, 'usage': use, 'usd': round(cost, 4)})
-        st['progress'] = {**(st.get('progress') or {})}
-        self._save(st)
+        self._save(st)            # 디스크에 먼저 — 그다음 live에서 뺌(두 번째 시각 GPT 2)
+        with self.lock:
+            self.live.pop(qid, None)
+        self._mirror(qid, fields)
 
     def _finish_fail(self, qid, note, t0):
         with self.lock:
-            st = self.live.pop(qid, None) or {'id': qid}
-        st.update({'status': '대기', 'note': note, 'sec': round(time.time() - t0, 1)})
+            st = dict(self.live.get(qid) or jl(self._p(qid), {}) or {'id': qid})
+        st.update({'status': '생각 중', 'note': note, 'sec': round(time.time() - t0, 1)})
         self._save(st)
         self._to_b(qid, st.get('at') or stamp(), '협의체가 늦어 전략실로 넘김')
+        with self.lock:
+            self.live.pop(qid, None)
 
 
 def selftest():

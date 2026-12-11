@@ -456,7 +456,7 @@ const mins = (a, b = Date.now()) => Math.max(0, Math.round((b - new Date(a)) / 6
 const tickersIn = (q) => [...new Set((String(q || '').match(/\b[A-Za-z]{2,5}\b/g) || []).map((x) => x.toUpperCase()).filter(hasT))];
 function answerCard(q) {
   const a = q.answer;
-  if (!a && q.status === '생각 중') { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
+  if (!a && q.status === '생각 중' && mins(q.at) < 10) { /* 12/11 물어보기 API 협의체 — 초 단위 시계·위원 진행(app.js가 1초마다 시계만 고침) */
     const P = q.progress || {}, mark = (v) => (v === 'done' ? '끝' : v === 'fail' ? '못 옴' : v === 'run' ? '합치는 중' : v === 'code' ? '코드로 합침' : v === 'skip' ? '' : '생각 중');
     const seats = [['m1', q.kind === 'fact' ? '답하는 위원' : '위원 1 실적·밸류'], ['m2', '위원 2 추세·위험·반론'], ['merge', '합치기']].filter(([k]) => P[k] && P[k] !== 'skip');
     return `<p class="status"><b>협의체 생각 중</b> · <span class="num" data-askclock="${esc(q.at)}">0:00</span> <span class="cap">— 보통 2분 안</span></p>${seats.length ? `<ul class="list">${seats.map(([k, n]) => `<li>${esc(n)} — <b>${esc(mark(P[k]))}</b></li>`).join('')}</ul>` : ''}`;
