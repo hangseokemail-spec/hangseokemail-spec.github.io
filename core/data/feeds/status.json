@@ -102,7 +102,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-11T04:30:53+09:00",
+  "at": "2026-12-11T12:13:24+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -125,12 +125,12 @@
     "stale": false
    },
    "oilpro1": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "오일전문가",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-04T08:00:00+09:00",
-    "new": 0,
+    "last_post": "2026-12-11T08:30:00+09:00",
+    "new": 1,
     "nick": "오일전문가(임인홍)",
     "stale": false
    },
@@ -139,18 +139,18 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-11T00:10:00+09:00",
+    "last_post": "2026-12-11T07:24:58+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 1,
+    "bodies": 0,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
     "last_post": "2026-12-10T22:31:26+09:00",
-    "new": 1,
+    "new": 0,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -168,7 +168,7 @@
   "blogs_ok": 6,
   "events_added": 2,
   "fail_streak": 0,
-  "last_ok": "2026-12-11T04:30:53+09:00",
+  "last_ok": "2026-12-11T12:13:24+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
