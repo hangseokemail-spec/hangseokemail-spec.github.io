@@ -12123,6 +12123,39 @@
     "python3 core/wealth/ports_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --weekly"
    ],
    "note": "12/11 석스님 — 토요일 석코노미(10:00) 뒤 넷 모두 한 주 돌아보기(P8, 방아쇠가 없어도)"
+  },
+  {
+   "name": "wealth-ports-track",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "5 8 * * 2-6",
+    "5 12 * * 6"
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_track.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/wealth/ports/track.json"
+    ],
+    "message": "추천 포트 운용 기록 {kst_date}(서버 wealth-ports-track)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 판단의 model_ports 이력 + 허브 조정 종가",
+   "mem_mb": 50,
+   "mem_src": "추정(일봉 30개)",
+   "need_1201": "아니오",
+   "note": "12/11 20:38 석스님 \"매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자\" — core/wealth/ports_track.py: 넷 + QQQ·SPY nav·누적·낙폭·최대 낙폭·변동성·베타·샤프·QQQ 대비·오른 날·교체 → 공개 core/wealth/ports/track.json(모델 포트라 공개, 브리프 Port 탭 '운용 기록' 그래프). 화~토 08:05(시세 풀·perf 뒤)·토 12:05 예비"
   }
  ],
  "server": {

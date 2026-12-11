@@ -202,6 +202,45 @@
       ${CK.length ? `<details class="po-more"><summary>점검했지만 그대로 둔 것 ${CK.length}</summary><ul class="po-io2">${CK.map(c => `<li><b>${esc(c.port || '')}</b> <span class="note">${esc(when(c.at))}${arr(c.trigger).length ? ' · ' + arr(c.trigger).map(x => esc(txt(x))).join(' · ') : ''}</span><span data-g>${esc(txt(c.why_keep))}</span></li>`).join('')}</ul></details>` : ''}`;
   }
 
+  /* 운용 기록 그래프(12/11 20:38 석스님 "매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자. 지금은 점이겠지만 시간이 흐르면 그래프가")
+     공개 파일 ../core/wealth/ports/track.json(서버 wealth-ports-track, core/wealth/ports_track.py) — 모델 포트라 잠금 없이 바로 읽음 */
+  const PCOL = {'공격': '#c2561c', '방어': '#1f6f6a', '노후': '#3e7cb1', '올라운드': '#9c7a2b', QQQ: '#5b6b75', SPY: '#9aa7ae'};
+  let TRACK = null;
+  async function loadTrack() { try { TRACK = await get('../core/wealth/ports/track.json'); } catch (e) { TRACK = null; } return TRACK; }
+  function trackSvg(T) {
+    const lines = [...Object.entries(T.ports || {}).map(([k, v]) => [k, v.series, false]), ...Object.entries(T.bench || {}).map(([k, v]) => [k, v.series, true])].filter(x => x[1] && x[1].length);
+    if (!lines.length) return '';
+    const days = [...new Set(lines.flatMap(x => x[1].map(r => r[0])))].sort();
+    const vals = lines.flatMap(x => x[1].map(r => r[1] - 100));
+    let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); if (hi - lo < 4) { hi += 2; lo -= 2; }
+    const W = 760, H = 260, L = 44, R = 12, Tp = 12, Bt = 26;
+    const X = d => L + (days.length > 1 ? days.indexOf(d) / (days.length - 1) : 0.5) * (W - L - R);
+    const Y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - Bt);
+    const step = Math.max(1, Math.ceil((hi - lo) / 5));
+    let grid = '';
+    for (let g = Math.ceil(lo / step) * step; g <= hi; g += step) grid += `<line x1="${L}" x2="${W - R}" y1="${Y(g)}" y2="${Y(g)}" class="po-gl${g === 0 ? ' z' : ''}"/><text x="${L - 6}" y="${Y(g) + 4}" class="po-gt">${g > 0 ? '+' : ''}${g}%</text>`;
+    const xl = [days[0], days[days.length - 1]].filter((d, i, a) => a.indexOf(d) === i).map(d => `<text x="${X(d)}" y="${H - 6}" class="po-gt ${d === days[0] ? 's' : 'e'}">${esc(sdate(d))}</text>`).join('');
+    const path = lines.map(([k, ser, b]) => ser.length > 1
+      ? `<polyline points="${ser.map(r => `${X(r[0]).toFixed(1)},${Y(r[1] - 100).toFixed(1)}`).join(' ')}" fill="none" stroke="${PCOL[k] || '#888'}" stroke-width="${b ? 1.5 : 2.4}"${b ? ' stroke-dasharray="5 4"' : ''}/>`
+      : `<circle cx="${X(ser[0][0])}" cy="${Y(ser[0][1] - 100)}" r="${b ? 3 : 4.5}" fill="${PCOL[k] || '#888'}"/>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="po-chart" role="img" aria-label="추천 포트 누적 수익률">${grid}${path}${xl}</svg>
+      <ul class="po-gleg">${lines.map(([k, , b]) => `<li><i style="background:${PCOL[k] || '#888'}"${b ? ' class="b"' : ''}></i>${esc(k)}</li>`).join('')}</ul>`;
+  }
+  function trackHtml(T) {
+    if (!T || !T.ports || !Object.keys(T.ports).length) return '';
+    const rows = [...Object.entries(T.ports), ...Object.entries(T.bench || {})];
+    const one = Math.max(...rows.map(([, v]) => (v.series || []).length)) <= 1;
+    const c = (v, d = 1) => v == null ? '–' : `<span class="${cls(v)}">${v > 0 ? '+' : ''}${fmt(v, d)}%</span>`;
+    const n = (v, d = 1) => v == null ? '–' : fmt(v, d);
+    return `<h2 class="sec">운용 기록 <small>${esc(sdate(T.start))} 미국 종가에 산 것으로 시작 · ${esc(sdate(T.asof))}까지 · 매일 아침 갱신</small></h2>
+      ${trackSvg(T)}
+      ${one ? '<p class="note">아직 첫날이라 점 하나씩 — 날이 쌓이면 선이 된다. 한 달 지켜본 뒤(1월 둘째 주) 계좌마다 어느 포트를 따라갈지 정할 재료로 쓴다.</p>' : ''}
+      <div class="po-scroll"><table class="board num po-tt"><thead><tr><th></th><th>누적</th><th>지금 낙폭</th><th>최대 낙폭</th><th>변동성</th><th>베타</th><th>샤프</th><th>QQQ 대비</th><th>오른 날</th><th>교체</th></tr></thead><tbody>
+      ${rows.map(([k, v]) => { const m = v.m || {}; return `<tr><td><b style="color:${PCOL[k] || 'inherit'}">${esc(k)}</b></td><td>${c(m.cum, 2)}</td><td>${c(m.dd)}</td><td>${c(m.mdd)}</td><td>${m.vol20 == null ? '–' : n(m.vol20) + '%'}</td><td>${n(m.beta, 2)}</td><td>${n(m.sharpe, 2)}</td><td>${m.vs_qqq == null ? '–' : c(m.vs_qqq)}</td><td>${m.up_ratio == null ? '–' : n(m.up_ratio, 0) + '%'}</td><td>${(T.bench || {})[k] || m.changes == null ? '–' : m.changes}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="note">변동성은 최근 20일을 1년으로 늘린 값, 베타·샤프는 20일이 쌓이면 나온다. 산 뒤엔 다시 맞추지 않고 그대로 들고 간다(바꿀 때만 그날 종가로 갈아탐).</p>`;
+  }
+
   function draw(el, d, fresh) {
     const j = d.j, perf = d.perf || {};
     ETF = (d.etf_look && d.etf_look.etfs) || {};
@@ -209,6 +248,7 @@
     const P = picksOf(j), M = arr(j.model_ports);
     const bm = j.benchmarks ? Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${p0(((v || {})['3y'] || {}).cagr)}·${p0(((v || {})['3y'] || {}).mdd)}`).join(' · ') : '';
         el.innerHTML = `<p class="dateline bf-date"><b>자산관리사 판단</b>${j.at ? ` · ${when(j.at)}` : ''} · 모아보기 기준${fresh ? '' : ' <span class="po-old">· 저장된 판 — 새 판 받는 중</span>'}</p>
+      ${trackHtml(TRACK)}
       ${P.length ? `<h2 class="sec">추천 ${P.length} <small>포트마다 한 문장 논지 · 담는 것 · 근거 9칸 · 과거 성적</small></h2><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : '<p class="note">이번 판단엔 추천이 없습니다.</p>'}
       ${M.length && !arr(j.picks).length ? oldTable(M, perf) : ''}
       ${changesHtml(j)}
@@ -239,6 +279,7 @@
     if (c && c.j) { LAST = c; draw(el, c, false); }
     else el.innerHTML = '<div class="empty">자산관리사 장부를 여는 중입니다.</div>';
     loadT100().then(() => { if (LAST && el.isConnected) draw(el, LAST, LAST !== c); });   // TOP100 링크는 늦게 와도 됨
+    loadTrack().then(() => { if (LAST && el.isConnected) draw(el, LAST, LAST !== c); });   // 운용 기록 그래프(공개 파일)
     const res = await book();
     if (res.lock) return lockBox(el, afterLogin ? '비밀번호는 맞았는데 이 기기에 잠금 쿠키가 남지 않았어요. seoks.app 주소로 열었는지, 브라우저 쿠키 설정을 확인해 주세요.' : '');
     if (res.err) {
