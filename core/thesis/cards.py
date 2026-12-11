@@ -116,6 +116,11 @@ def card_ai():
         ind.append(scout_fast.indicator('aijob'))
     except Exception as e:  # noqa: BLE001
         ind.append({'id': 'aijob', 'name': '미국 AI 구인 공고 비중(Indeed) — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    try:  # 12/11 빠른 트랙 편입(서버 회차): Ramp AI 지수 그림자 줄(core/thesis/scout_fast.py)
+        import scout_fast
+        ind.append(scout_fast.indicator('rampai'))
+    except Exception as e:  # noqa: BLE001
+        ind.append({'id': 'rampai', 'name': 'Ramp AI 지수 — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     return {'axis': 'ai', 'thesis': AXES['ai']['thesis'], 'indicators': ind}
 
 
@@ -245,6 +250,12 @@ def card_cyber():
            {'id': 'rpo_gap', 'name': 'RPO(남은 계약) 성장 − 매출 성장(중앙값)', 'value': round(mg, 1) if mg is not None else None, 'unit': '%p',
             'detail': {s: round(v, 1) for s, v in gap.items()}, 'break': '2분기 연속 음수', 'status': status(mg, lambda v: False, lambda v: v < 0)},
            {'id': 'guide', 'name': '가이던스 방향', 'value': None, 'break': '축 기업 절반 이상 하향', 'status': '자료 없음', 'note': '실적 직후 논리 변화 한 줄'}]
+    for w, nm in (('sec105', 'SEC 8-K 1.05 사이버 사고 공시'), ('epss', 'EPSS 고위험 CVE 수')):   # 12/11 빠른 트랙 편입(서버 회차) 그림자 줄
+        try:
+            import scout_fast
+            ind.append(scout_fast.indicator(w))
+        except Exception as e:  # noqa: BLE001
+            ind.append({'id': w, 'name': f'{nm} — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     return {'axis': 'cyber', 'thesis': AXES['cyber']['thesis'], 'indicators': ind}
 
 

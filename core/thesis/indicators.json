@@ -11,6 +11,7 @@
   "ai.guide": "다음 해 설비투자 가이던스 방향",
   "ai.gex": "시장 감마 노출(GEX) 1년 백분위(그림자 — 빠른 트랙 12/9)",
   "ai.aijob": "미국 AI 구인 공고 비중(Indeed) 3개월 변화(그림자 — 빠른 트랙 12/11)",
+  "ai.rampai": "Ramp AI 지수(미국 기업 AI 유료 도입 비율) 3개월 변화(그림자 — 빠른 트랙 12/11 서버 회차)",
   "semi.tw_rev": "대만 AI 서버 부품·공정 19사 월매출 전년비",
   "semi.kr_exp": "한국 반도체 수출 전년비",
   "semi.dram": "메모리 현물가 변화",
@@ -21,7 +22,9 @@
   "semi.guide": "장비·파운드리 설비투자 가이던스",
   "cyber.rev_growth": "축 기업 매출 성장률",
   "cyber.rpo_gap": "RPO 성장 − 매출 성장",
-  "cyber.guide": "가이던스 방향"
+  "cyber.guide": "가이던스 방향",
+  "cyber.sec105": "SEC 8-K 1.05 사이버 사고 공시 20영업일 합 − 65영업일 평균(그림자 — 빠른 트랙 12/11 서버 회차)",
+  "cyber.epss": "EPSS 고위험(≥0.1) CVE 수 − 직전 13주 평균(그림자 — 빠른 트랙 12/11 서버 회차)"
  },
  "beliefs_private": "seoks-ledger thesis/beliefs.json {\"ids\":[\"B1\",…]} — 없으면 B# hits는 버림"
 }

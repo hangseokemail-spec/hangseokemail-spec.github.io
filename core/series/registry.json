@@ -807,6 +807,18 @@
    "note": "원/달러 매매기준율(731Y001) — core/series/ecos_usdkrw.json, 서버 macro-ecos(O-hq-키확인 12/3)"
   },
   {
+   "id": "epss:hi_count",
+   "stage": "관찰",
+   "src": "first-epss",
+   "unit": "CVE 수(EPSS ≥ 0.1)",
+   "freq": "주(월요일 파일)",
+   "axis": [
+    "cyber"
+   ],
+   "history": "2025-03-17~(EPSS v4, 모델 버전은 epss:model — 버전이 바뀌면 수준이 계단으로 바뀜)",
+   "note": "EPSS 고위험 CVE 수 — 빠른 편입 2026-12-11 그림자 cyber.epss (core/factors/scout/20261211-결과-서버.md)"
+  },
+  {
    "id": "fred:BAMLC0A0CM",
    "stage": "관찰",
    "src": "fred",
@@ -983,6 +995,18 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:ramp_ai",
+   "stage": "관찰",
+   "src": "fred",
+   "unit": "% (미국 기업 중 AI 유료 도입)",
+   "freq": "월",
+   "axis": [
+    "ai"
+   ],
+   "history": "2023-07~(Ramp AI Index, FRED RAMPAIALL)",
+   "note": "Ramp AI 지수 — 빠른 편입 2026-12-11 그림자 ai.rampai (core/factors/scout/20261211-결과-서버.md)"
+  },
+  {
    "id": "krx_deriv:k200_pc_vol",
    "stage": "관찰",
    "unit": "배",
@@ -1105,6 +1129,18 @@
    ],
    "history": "2026-12-03~(core/series/event_odds.json)",
    "note": "다음 FOMC·경기침체·CPI 사건 확률 — 풍향계 그림자 seoks data/shadow/event_odds.jsonl. 검증실 매달 심사 후보"
+  },
+  {
+   "id": "sec:8k_105",
+   "stage": "관찰",
+   "src": "sec-edgar-fts",
+   "unit": "건(그날 접수한 8-K Item 1.05 원본)",
+   "freq": "일(건이 있는 날만 줄 — 없는 날은 0)",
+   "axis": [
+    "cyber"
+   ],
+   "history": "2023-12-18~(EDGAR 전문 검색)",
+   "note": "SEC 8-K Item 1.05 최초 공시 건수 — 빠른 편입 2026-12-11 그림자 cyber.sec105 (core/factors/scout/20261211-결과-서버.md)"
   },
   {
    "id": "sec:AAPL.capex",
