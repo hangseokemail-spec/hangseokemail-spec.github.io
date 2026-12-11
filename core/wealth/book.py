@@ -548,7 +548,15 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'synced_at': stamp()}
+
+
+def _etf_look(L):
+    """ETF 속 구성 종목(서버 etf_look.py → 장부 wealth/etf_look.json, 주 1회). 공개된 ETF 구성만 — 화면이 자기 보유와 합쳐 속까지 계산."""
+    j = _load(os.path.join(L, 'wealth', 'etf_look.json'))
+    if not isinstance(j, dict) or not isinstance(j.get('etfs'), dict):
+        return None
+    return {'made': j.get('made'), 'etfs': j['etfs'], 'no_source': j.get('no_source') or []}
 
 
 def _perf(L):

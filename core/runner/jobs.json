@@ -8401,7 +8401,8 @@
       "wealth/db/accounts.json",
       "wealth/judgments/**",
       "wealth/alerts.jsonl",
-      "wealth/scoreboard.json"
+      "wealth/scoreboard.json",
+      "wealth/etf_look.json"
      ]
     },
     {
@@ -8841,6 +8842,32 @@
    "where": "server",
    "need_1201": "아니오",
    "nice": 10
+  },
+  {
+   "name": "wealth-etf-look",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "40 23 * * 0"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/etf_look.py\" run --ledger ."
+   ],
+   "timeout_min": 12,
+   "commit": {
+    "paths": [
+     "wealth/etf_look.json"
+    ],
+    "message": "자산관리사 ETF 속 구성 종목 {kst_date}(서버 wealth-etf-look, 주 1회)"
+   },
+   "where": "server",
+   "where_why": "국내 운용사(삼성·미래에셋) 사이트와 stockanalysis.com에 닿아야 하고(B 클라우드는 국내 403) 비공개 장부 보유 ETF 목록을 읽음",
+   "mem_mb": 60,
+   "mem_src": "추정(HTML·엑셀 몇 개)",
+   "need_1201": "아니오",
+   "nice": 10,
+   "note": "12/11 일감 '자산관리사 ETF 속 노출': 장부 보유 ETF(QQQM·SMH·SOXX·KODEX·TIGER·KoAct)의 공개 구성 종목·비중 → 장부 wealth/etf_look.json(보유·수량·계좌는 안 씀). 국내 운용사가 막히면 같은 지수를 따르는 미국 ETF로 '어림' 표시. 호출 사이 3초(삼성은 Cloudflare 429가 쉬움). 일요일 밤이라 평일 아침 발행과 겹치지 않음. 화면은 거울 etf_look을 읽어 '속까지'를 계산"
   },
   {
    "name": "radar-candidates",

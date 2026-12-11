@@ -6,7 +6,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261211a';
-import { pickPerf, portPerf, chkBtn } from './extra.js?v=20261211a';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261211b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,15 +84,29 @@ const NATION = (r) => {
 };
 const SECTOR = (r) => (r.isCash ? '현금' : (infoOf(r.key) || {}).g || (r.axis === 'semi' ? '반도체' : r.axis === 'cyber' ? '사이버보안' : '그 밖'));
 const GROUPERS = { area: ['영역', (r) => AREA(r, r.axis)], sector: ['업종', SECTOR], nation: ['나라', NATION] };
+/* '속까지': 계좌 막대를 ETF 안 구성 종목까지 풀어 기업별로(상위 8 + 속 나머지 + 현금). 자료는 etf_look(주 1회 수집) */
+function deepGroups(rows) {
+  const L = lookThrough(rows);
+  if (!L) return null;
+  const top = Object.values(L.m).sort((a, b) => b.w - a.w), g = {};
+  top.slice(0, 8).forEach((x) => { g[x.n || '이름 없음'] = x.w; });
+  const other = top.slice(8).reduce((a, x) => a + x.w, 0) + L.rest;
+  if (other > 0) g['그 밖 종목'] = other;
+  const cash = rows.filter((r) => r.isCash).reduce((a, r) => a + (r.weight || 0), 0);
+  if (cash > 0) g['현금'] = cash;
+  return { g, approx: L.approx };
+}
 export function mixHtml(rows, by = 'area') {
   const f = GROUPERS[by]?.[1] || GROUPERS.area[1];
-  const g = {};
-  for (const r of rows) { const k = f(r); g[k] = (g[k] || 0) + (r.weight || 0); }
+  let g = {}, deepNote = '';
+  const D = by === 'deep' ? deepGroups(rows) : null;
+  if (D) { g = D.g; deepNote = `<p class="cap">ETF 안 구성 종목까지 풀어 기업별로 본 몫이에요(상위 8곳)${D.approx ? ' — 일부 ETF는 운용사 구성을 못 받아 같은 지수를 따르는 ETF로 어림' : ''}.</p>`; }
+  else for (const r of rows) { const k = f(r); g[k] = (g[k] || 0) + (r.weight || 0); }
   const segs = Object.entries(g).filter(([, w]) => w > 0.0005).sort((a, b) => (a[0] === '현금') - (b[0] === '현금') || b[1] - a[1]);
   const col = (k, i) => (k === '현금' ? 'var(--cash)' : PAL[i % PAL.length]);
-  return `<div class="mixchips" role="tablist" aria-label="나눠 보기">${Object.entries(GROUPERS).map(([k, [nm]]) => `<button type="button" class="chip" role="tab" data-mix="${k}" aria-pressed="${k === by}">${nm}</button>`).join('')}</div>
+  return `<div class="mixchips" role="tablist" aria-label="나눠 보기">${Object.entries(GROUPERS).concat(lookThrough(rows) ? [['deep', ['속까지']]] : []).map(([k, [nm]]) => `<button type="button" class="chip" role="tab" data-mix="${k}" aria-pressed="${k === by}">${nm}</button>`).join('')}</div>
     <div class="mixbar" role="img" aria-label="${esc(GROUPERS[by]?.[0] || '영역')}별 비중">${segs.map(([k, w], i) => `<span style="width:${(w * 100).toFixed(2)}%;background:${col(k, i)}" title="${esc(k)} ${pct(w)}"></span>`).join('')}</div>
-    <ul class="legend inline">${segs.map(([k, w], i) => `<li><span class="dot" style="background:${col(k, i)}"></span><span class="nm">${esc(k)}</span> <b class="num">${pct(w)}</b></li>`).join('')}</ul>`;
+    <ul class="legend inline">${segs.map(([k, w], i) => `<li><span class="dot" style="background:${col(k, i)}"></span><span class="nm">${esc(k)}</span> <b class="num">${pct(w)}</b></li>`).join('')}</ul>${deepNote}`;
 }
 export function overlapLine(rows) {
   const name = (r) => r.name || r.key;

@@ -122,16 +122,35 @@ async function pool150() {
   if (S.size) POOL = S;
   return S;
 }
+/* ETF 속까지: 거울 etf_look(장부 wealth/etf_look.json — ETF별 공개 구성 종목)와 이 화면의 보유 비중을 합친 기업별 실제 노출.
+   rows = [{key,weight,isCash,name}] → { m:{기업키:{n,w}}, approx:어림 ETF가 섞였는지, rest:구성 종목 표 밖 몫, has:속을 본 ETF 수 } (자료 없으면 null) */
+export function lookThrough(rows) {
+  const L = BOOK.data?.etf_look?.etfs;
+  if (!L || !Object.keys(L).length) return null;
+  const m = {}; let approx = false, rest = 0, has = 0;
+  const add = (k, n, w) => { (m[k] = m[k] || { n, w: 0 }).w += w; if (n && !m[k].n) m[k].n = n; };
+  for (const r of rows) {
+    if (r.isCash || !(r.weight > 0)) continue;
+    const e = L[r.key];
+    if (e && arr(e.rows).length) {
+      has++; if (e.kind === '대용') approx = true;
+      for (const x of e.rows) add(x.k, x.n, r.weight * x.w / 100);
+      const cov = e.covered > 100 ? 100 : e.covered; rest += r.weight * Math.max(0, 100 - cov) / 100;
+    } else add(r.key, r.name, r.weight);
+  }
+  return has ? { m, approx, rest, has } : null;
+}
 function checks(k, ctx, pool) {
   const held = ctx.rows.filter((r) => !r.isCash), has = held.find((r) => r.key === k);
   const n = held.length + (has ? 0 : 1);
+  const look = lookThrough(held), deep = look && look.m[k] && look.m[k].w > 0 ? look.m[k] : null;
   const trg = arr(BOOK.data?.triggers).filter((t) => String(t.target || '').split(':').pop() === k && (!t.state || t.state === '대기'));
   const inZone = trg.some((t) => t.side === 'buy' && (t.measure?.dist_pct ?? t.distance) != null && (t.measure?.dist_pct ?? t.distance) <= 0);
   const e = earnSoon(k);
   const beta = ctx.judgment?.risk?.beta_now;
   const out = [
     ctx.scope === 'all' ? ['mid', `종목 수: 8종목 상한은 계좌마다 — 위 '개별 계좌'에서 넣을 계좌를 고르면 정확히 세요`] : [n <= 8 ? 'ok' : 'warn', `종목 수: 넣으면 ${n}종목${n > 8 ? ` — 8 넘음, 빼야 할 후보: ${held.slice().sort((a, b) => a.weight - b.weight).slice(0, 2).map((r) => ctx.nameOf(r.key)).join('·')}` : ' (8 안)'}`],
-    [has ? 'mid' : 'ok', has ? `겹침: 이미 ${fmtPct(has.weight, 1)} 들고 있음(ETF 속 몫은 '속까지' 자료가 오면 더함)` : '겹침: 개별로는 안 들고 있음'],
+    [has || deep ? 'mid' : 'ok', (has ? `겹침: 이미 ${fmtPct(has.weight, 1)} 들고 있음` : '겹침: 개별로는 안 들고 있음') + (deep ? ` · ETF 속까지 합치면 ${fmtPct(deep.w, 1)}${look.approx ? '(일부는 지수 대용 어림)' : ''}` : look ? ' · ETF 속에는 없음' : '')],
     [beta == null ? 'mid' : beta > 1.25 ? 'warn' : 'ok', beta == null ? '베타: 판단 자료에 아직 없음' : `베타: 지금 포트 ${beta}${beta > 1.25 ? ' — 이미 공격적' : ''}`],
     [trg.length ? (inZone ? 'ok' : 'mid') : 'mid', trg.length ? (inZone ? '트리거: 사는 구간 안' : '트리거: 걸어 둔 구간 밖 — 기다리는 편') : '트리거: 걸어 둔 것 없음'],
     [e ? 'warn' : 'ok', e ? `실적: ${e.date} 발표(7일 안) — 숫자 본 뒤가 안전` : '실적: 7일 안에 없음'],

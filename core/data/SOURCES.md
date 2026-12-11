@@ -26,6 +26,7 @@
 ## 2. 풀에 새로 쌓는 묶음 (서버 `/srv/seoks/data/…` 90일 → 드라이브 `AI/원장 보관/금융/`, 허브엔 작은 요약만)
 | 묶음 | 원천(1순위 ↔ 대조) | 시각 KST | 허브 요약 |
 |---|---|---|---|
+| 보유 ETF 구성 종목·비중(자산관리사 '속까지', 주 1회) | 삼성·삼성액티브·미래에셋 구성종목 PDF + stockanalysis.com 보유 표(미국) · 막히면 지수 대용 어림 | 일 23:40 | 비공개 장부 `wealth/etf_look.json`(공개 구성만) · 거울 `etf_look` — `core/wealth/etf_look.py` |
 | 국내 ETF 전체 목록·일별 시세 | 공공데이터(정답, T+1) + 키움 ka40004(당일) | 14:10 / 16:30 | `core/data/krx_etf/status.json` · `core/data/kiwoom/status.json` |
 | 액티브 ETF 당일 NAV·괴리율 | 키움 ka40003 | 16:25 | `core/etf/nav.json` |
 | ETF 자금 흐름(상장좌수·순자산 변화) | 공공데이터 | 14:10 | `core/data/krx_etf/flows.json` → board.json `fund` |

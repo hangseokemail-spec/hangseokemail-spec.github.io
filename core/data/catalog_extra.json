@@ -520,6 +520,23 @@
    ],
    "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
    "since": "2026-12-09"
+  },
+  {
+   "id": "bundle:etf-look",
+   "name": "ETF 구성 종목·비중(상위) — 장부 보유 ETF(QQQM·SMH·SOXX·KODEX·TIGER·KoAct)의 속, 직접·어림 표시",
+   "cat": "ETF",
+   "source": "삼성자산운용(KODEX)·삼성액티브(KoAct)·미래에셋(TIGER) 구성종목 PDF · 미국 ETF는 stockanalysis.com 보유 표(운용사 파일은 봇 차단) · 못 받은 국내 ETF는 같은 지수를 따르는 미국 ETF로 어림",
+   "jobs": [
+    "wealth-etf-look"
+   ],
+   "where": "비공개 장부 wealth/etf_look.json(ETF별 공개 구성만 — 보유·수량·계좌 없음) → 거울 wealth/book.json `etf_look`",
+   "read": "자산관리사 화면 wealth/extra.js lookThrough() · core/wealth/etf_look.py",
+   "status": "표시 전용",
+   "apps": [
+    "wealth"
+   ],
+   "note": "12/11 B→API 일감. 주 1회(일 23:40). 기업·업종·나라 실제 노출과 겹침(계좌 탭 '속까지' 막대·사기 전 점검 겹침 줄). 국내 사이트는 호출 사이 3초(삼성 Cloudflare 429). '어림'은 kind=대용 — 화면에 어림이라 밝힘. 상위 25종목만 주는 미국 ETF는 covered(%)로 표 밖 몫을 '그 밖'으로",
+   "since": "2026-12-11"
   }
  ]
 }
