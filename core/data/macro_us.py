@@ -124,7 +124,8 @@ def pool_or_yahoo(sym):
                 if v is not None:
                     rows.append((r['date'], v))
         import prices as P  # noqa: E402
-        if rows and rows[-1][0] >= P.expected_date(sym).isoformat():   # 12/12: '어제(KST)'가 아니라 풀과 같은 기준(VIX는 정산 뒤)
+        want = P.expected_date(sym).isoformat() if sym in P.VIX_FAMILY else (now_kst().date() - dt.timedelta(days=1)).isoformat()
+        if rows and rows[-1][0] >= want:   # 12/12: VIX 계열은 풀과 같은 기준(정산 뒤), 나머지는 예전대로 '어제(KST)'
             return rows[-WIN - 80:], 'pool'
     except Exception:  # noqa: BLE001
         pass
