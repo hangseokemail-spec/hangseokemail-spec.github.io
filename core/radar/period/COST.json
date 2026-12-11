@@ -1,17 +1,16 @@
 {
- "end": "2026-08-30",
- "end_est": false,
- "fy": 2026,
- "fq": 4,
- "announced": "2026-09-24",
- "filed": "10-K 2026-10-07",
- "fy_src": "dei",
+ "end": "2026-11-29",
+ "end_est": true,
+ "fy": 2027,
+ "fq": 1,
+ "announced": "2026-12-10",
+ "filed": null,
+ "fy_src": "dei+1",
  "ann_src": "8-K",
  "t": "COST",
- "label": "2026 4Q",
+ "label": "2027 1Q",
  "depth": [
-  "1차",
-  "콜"
+  "1차"
  ],
- "built": "2026-12-10T14:16+09:00"
+ "built": "2026-12-11T09:33+09:00"
 }
