@@ -334,3 +334,4 @@
 {"kind": "run", "date": "2026-12-11", "at": "18:55:24", "app": "brief", "task": "소화-pm", "start": "18:51", "end": "18:55", "edition": null, "late_min": null, "missing": null, "note": "리포트 새 카드 0, 이웃 블로그 5·야데니 1 카드, 금요일 주간 실 초안 8실"}
 {"kind": "agent", "date": "2026-12-11", "at": "21:08:46", "app": "seokonomy", "task": "주간-시험", "role": "재료-week요약", "model": "claude-sonnet", "tokens": 101212, "tools": 10, "ms": 70599, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-11", "at": "21:08:52", "app": "seokonomy", "task": "주간-시험", "start": "21:00", "end": "21:10", "edition": "축소", "late_min": null, "missing": 2, "note": "비공개 시험(목요일 자료) — window·swap 빈 칸, 편집장 1명이 세 자리 차례로"}
+{"kind": "run", "date": "2026-12-11", "at": "21:42:46", "app": "seoks", "task": "O-seoks-외부검수", "start": "21:36", "end": "22:05", "edition": "자동", "late_min": null, "missing": null, "note": null}
