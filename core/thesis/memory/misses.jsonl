@@ -1,0 +1,9 @@
+{"day": "2026-12-10", "target": "px:SPY", "dir": "-", "covered_lines": true, "covered": true, "leaders": [], "wrong_forget": false}
+{"day": "2026-12-10", "target": "px:SPY", "dir": "-", "covered_lines": true, "covered": true, "leaders": [], "wrong_forget": false, "kind": "slow20"}
+{"day": "2026-12-10", "target": "px:SPY", "dir": "-", "covered_lines": true, "covered": true, "leaders": [], "wrong_forget": false, "kind": "slow60"}
+{"day": "2026-12-10", "target": "px:QQQ", "dir": "-", "covered_lines": false, "covered": false, "leaders": [], "wrong_forget": false, "paper_saw": true}
+{"day": "2026-12-10", "target": "px:QQQ", "dir": "-", "covered_lines": false, "covered": false, "leaders": [], "wrong_forget": false, "kind": "slow60", "paper_saw": true}
+{"day": "2026-12-10", "target": "px:QQQ", "dir": "-", "covered_lines": false, "covered": false, "leaders": [], "wrong_forget": false, "kind": "dd15", "paper_saw": true}
+{"day": "2026-12-10", "target": "px:SMH", "dir": "-", "covered_lines": true, "covered": true, "leaders": [], "wrong_forget": false, "kind": "slow20"}
+{"day": "2026-12-08", "target": "px:CIBR", "dir": "+", "covered_lines": false, "covered": false, "leaders": [], "wrong_forget": false, "cause": "사전 관측 없음"}
+{"day": "2026-12-08", "target": "px:CIBR", "dir": "+", "covered_lines": false, "covered": false, "leaders": [], "wrong_forget": false, "kind": "fast5", "cause": "사전 관측 없음"}

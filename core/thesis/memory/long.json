@@ -1,76 +1,232 @@
 {
  "lines": {
   "L-mem-1": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": [],
+    "open": "2026-12-10"
+   }
   },
   "L-mem-2": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-mem-3": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-mem-4": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": [],
+    "open": "2026-12-10"
+   }
   },
   "L-mem-5": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-mem-6": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-ai-1": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-ai-2": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-ai-3": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-ai-4": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-kr-1": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-kr-2": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-kr-3": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   },
   "L-kr-4": {
-   "s": 5.0,
+   "s": 4.9454,
    "since": "2026-12-09",
-   "origin": "hand"
+   "origin": "hand",
+   "decayed": "2026-12-11",
+   "lo0": 0.0,
+   "lo": 0.0,
+   "pi0": 0.5,
+   "kind": "hand",
+   "ev": [],
+   "ep": {
+    "hit": 0,
+    "miss": 0,
+    "p0s": []
+   }
   }
  },
  "_설명": "고리의 장기 강도(값 없음). 맞으면 +, 틀리면 예측 오차만큼 −, τ=26주 감쇠, 0 아래면 보관함 — core/thesis/memory.py",
- "updated": "2026-12-09 16:17"
+ "updated": "2026-12-11 23:32"
 }
