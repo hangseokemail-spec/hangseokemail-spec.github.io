@@ -14,25 +14,56 @@
   "무역 쪽은 9월 말 보도 기준으로 미국의 일부 관세 인상 보류와 중국의 희토류·핵심 광물 수출 제한 보류가 2027년 1/10까지 연장돼 있다. 이번 만남에서 무엇을 다룰지는 아직 공식 의제가 나오지 않았다. 사우스차이나모닝포스트는 부산 무역합의 연장과 AI 문제 협상이 더뎌졌다며, 큰 돌파구보다 두 정상의 관계 관리에 무게가 실릴 것으로 내다봤다."
  ],
  "numrow": [
-  {"label": "중국 암시장 엔비디아 칩값 상승(미 규제 강화 뒤, 블룸버그 보도)", "tok": "⟦card:cl:2026-12-12:china-blackmarket-30#1⟧"},
-  {"label": "필라델피아 반도체 지수 5거래일(12/11까지)", "tok": "⟦sox|d5|pct1⟧"},
-  {"label": "알리바바 미국 상장주 5거래일(12/11까지)", "tok": "⟦px:BABA|d5|pct1⟧"}
+  {
+   "label": "중국 암시장 엔비디아 칩값 상승(미 규제 강화 뒤, 블룸버그 보도)",
+   "tok": "⟦card:cl:2026-12-12:china-blackmarket-30#1⟧"
+  },
+  {
+   "label": "필라델피아 반도체 지수 5거래일(12/11까지)",
+   "tok": "⟦sox|d5|pct1⟧"
+  },
+  {
+   "label": "알리바바 미국 상장주 5거래일(12/11까지)",
+   "tok": "⟦px:BABA|d5|pct1⟧"
+  }
  ],
  "meaning": "두 정상이 마주 앉지만, 칩 통제가 이 자리에서 풀릴 여지는 생각보다 좁다. 첫째, 암시장 칩값이 ⟦card:cl:2026-12-12:china-blackmarket-30#1⟧ 뛰었다는 것은 통제가 서류에 그치지 않고 실제 물량을 막고 있다는 증거다. 그만큼 중국은 회담에서 칩 완화를 얻어 내고 싶은 이유가 크다. 둘째, 그런데 미국 쪽 결정권이 대통령 한 사람에게서 빠져나가고 있다. 블랙웰 금지는 법률로 굳어 가는 중이고, 엔비디아도 해외에는 칩을 팔지 않고 빌려주는 방식으로 스스로 문을 좁히겠다고 했다(오늘 5위). 예전처럼 정상끼리 '칩 판매 허용'을 주고받기가 어려워진 셈이다. 그래서 이번 만남이 실제로 바꿀 수 있는 것은 칩보다 관세와 희토류 쪽일 가능성이 크다. 휴전 시한이 1/10이라 연장 여부가 이번 만남이나 그 직후에 드러날 수 있기 때문이다. 이번 주 반도체 지수의 5거래일 움직임 ⟦sox|d5|pct1⟧은 대부분 AI 투자 자금 걱정에서 나왔다. 회담은 그와 다른 갈래의 변수다. 반대 가능성도 있다. 트럼프 대통령은 그동안 대중 칩 판매를 거래 카드로 써 왔다. 블랙웰보다 낮은 등급 칩의 허가처럼 행정부 재량이 남은 곳에서 뜻밖의 합의가 나올 수 있다. 결국 이번 만남은 칩 규제의 큰 방향을 뒤집기보다, 휴전이 이어지느냐로 시장에 먼저 답을 줄 공산이 크다.",
  "link": "오늘 5위(젠슨 황의 사과와 임대형 공급 전환)와 같은 문제의 다른 쪽이다. 회사가 스스로 판매 규칙을 조이는 사이, 정상들은 그 바깥의 무역 틀을 다룬다. 블랙웰 금지를 담은 국방수권법은 상원이 12/18 휴회 전에 처리해야 해, 회담 직후 일정과 겹친다.",
  "wrong_if": "회담이 끝난 뒤 2주 안(12/30까지) 미국이 대중 칩 판매 허가를 넓히거나 블랙웰급 칩을 협상 대상으로 올리면 '칩은 회담 밖'이라는 해석은 틀린다. 반대로 같은 기간 관세·희토류 휴전 연장 발표가 없고 1/10 만료를 앞두고 관세 경고가 나오면, 회담의 시장 영향은 칩보다 관세 쪽에서 커진다. 필라델피아 반도체 지수가 12/11 종가 ⟦sox|last|num2⟧에서 회담 소식만으로 크게 오르내리는지도 함께 본다.",
  "src": [
-  {"name": "루팡(텔레그램, 중국 정부 확인 전달)", "url": "https://t.me/bornlupin/21553", "grade": "D"},
-  {"name": "@joejo2038(신화사 인용)", "url": "https://x.com/joejo2038/status/2131295887095890354", "grade": "D"},
-  {"name": "@wallstengine", "url": "https://x.com/wallstengine/status/2131318837660549369", "grade": "D"},
-  {"name": "@wallstengine(블룸버그 인용, 암시장 칩값)", "url": "https://x.com/wallstengine/status/2130963671887327565", "grade": "D"},
-  {"name": "사우스차이나모닝포스트 — 트럼프·시진핑 올해 네 번째 만남(12/8)", "url": "https://scmp.com/news/china/diplomacy/article/3377240/what-expect-when-xi-jinping-and-donald-trump-meet-4th-time-2026", "grade": "C"},
-  {"name": "roic.ai 뉴스 — 무역 휴전 2027년 1/10까지 연장(9/25)", "url": "https://www.roic.ai/news/trump-sets-november-apec-and-december-g20-meetings-with-xi-as-trade-truce-faces-january-deadline-09-25-2026", "grade": "C"}
+  {
+   "name": "루팡(텔레그램, 중국 정부 확인 전달)",
+   "url": "https://t.me/bornlupin/21553",
+   "grade": "D"
+  },
+  {
+   "name": "@joejo2038(신화사 인용)",
+   "url": "https://x.com/joejo2038/status/2131295887095890354",
+   "grade": "D"
+  },
+  {
+   "name": "@wallstengine",
+   "url": "https://x.com/wallstengine/status/2131318837660549369",
+   "grade": "D"
+  },
+  {
+   "name": "@wallstengine(블룸버그 인용, 암시장 칩값)",
+   "url": "https://x.com/wallstengine/status/2130963671887327565",
+   "grade": "D"
+  },
+  {
+   "name": "사우스차이나모닝포스트 — 트럼프·시진핑 올해 네 번째 만남(12/8)",
+   "url": "https://scmp.com/news/china/diplomacy/article/3377240/what-expect-when-xi-jinping-and-donald-trump-meet-4th-time-2026",
+   "grade": "C"
+  },
+  {
+   "name": "roic.ai 뉴스 — 무역 휴전 2027년 1/10까지 연장(9/25)",
+   "url": "https://www.roic.ai/news/trump-sets-november-apec-and-december-g20-meetings-with-xi-as-trade-truce-faces-january-deadline-09-25-2026",
+   "grade": "C"
+  }
  ],
  "cards": [
-  "cl:2026-12-12:xi-g20-miami",
-  "cl:2026-12-12:china-blackmarket-30",
-  "cl:2026-12-12:jensen-hearing-rental"
+  "cl:2026-12-12:xi-g20-miami"
  ],
  "conf": 70,
  "by": "창문-2",
