@@ -61,6 +61,28 @@ def main():
     ok(True, '공개 쪽 흔적 0')
     src = open(os.path.join(ROOT, 'core/agents/gemchat/gemchat.py'), encoding='utf-8').read()
     ok("rid.startswith('c-')" in src, 'gemchat pull이 비공개(c-) 결과를 건너뜀')
+    # 12/11 B 일감 2245: 묵은 요청 닫기 · 권한 거부 → 명령 없이 다시 · 회차 예산 · 시작하자마자 _state.json
+    with tempfile.TemporaryDirectory() as L:
+        rq, out = C.paths(L)
+        os.makedirs(rq)
+        json.dump({'id': 'old1', 'prompt': 'x', 'at': '2026-01-01T00:00:00+09:00'}, open(os.path.join(rq, 'old1.json'), 'w'))
+        json.dump({'id': 'new1', 'prompt': 'x'}, open(os.path.join(rq, 'new1.json'), 'w'))
+        calls = []
+
+        def gem2(p, w, t, m):
+            calls.append((t, '다시 시킴' in p))
+            if len(calls) == 1:
+                return {'error': 'agy rc=0 fail: permission that headless mode cannot prompt for, so it was auto-denied', 'why': 'fail'}
+            return {'data': {'ok': 1}, 'model': 'agy:fake'}
+        C.run_once(L, gem=gem2, chat=lambda rid, r: False, pull=False)
+        ok(os.path.exists(os.path.join(out, 'old1.gemini.err.json')) and len(calls) == 2, '묵은 요청은 agy 없이 err로 닫음')
+        ok(os.path.exists(os.path.join(out, 'new1.gemini.json')) and calls[1][1] and calls[0][0] <= C.ITEM_MAX_S, '권한 거부 → 명령 없이 다시 · 요청 하나 7분 상한')
+        ok(C.load_state(out).get('last_run'), '_state.json에 last_run')
+        keep, C.BUDGET_S = C.BUDGET_S, 100
+        json.dump({'id': 'n2', 'prompt': 'x'}, open(os.path.join(rq, 'n2.json'), 'w'))
+        C.run_once(L, gem=gem2, chat=lambda rid, r: False, pull=False)
+        C.BUDGET_S = keep
+        ok(not C.done(out, 'n2'), '회차 예산이 모자라면 새 요청을 시작하지 않음(다음 회차)')
     print(f'통과 {N}')
 
 

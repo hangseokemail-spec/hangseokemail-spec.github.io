@@ -13,7 +13,7 @@
 공개 core/agents/gemchat/ 폴더·hq 편지에 내용 없음 — gemchat.py pull은 c- 결과를 건너뜀). Gemini API는 부르지 않는다(12/10 02:41).
 공개 쪽(허브 out·로그·출력)에는 id와 성공 여부만 남긴다 — 종목·보유는 어디에도 찍지 않는다.
 """
-import datetime as dt, glob, json, os, re, subprocess, sys, tempfile
+import datetime as dt, glob, json, os, re, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -22,6 +22,15 @@ ID_RE = re.compile(r'^[0-9A-Za-z_.\-]{1,64}$')
 REMOTE = os.environ.get('DRIVE_REMOTE', 'seoks-drive:')
 INBOX, OUTBOX = 'AI/Seoks App/제미나이 일감', 'AI/Seoks App/제미나이 결과'
 STALE_H = 30
+# 12/11 B 일감 2245(요청 3건이 12/10부터 한 번도 결과 없음, _state.json조차 없음): 실행기 작업 한도는 15분인데 agy 한 번이 최대 10분
+# (+권한 거부 다시 10분)이고 요청을 차례로 다 돌아 한도에 잘려 _state.json을 쓰기 전에 끝났다 → 매 분 같은 일 되풀이.
+# 이제: 회차 예산 12분(BUDGET_S) 안에서만 새 요청을 시작, 요청 하나 최대 7분, 시작하자마자 _state.json(last_run), 새 요청 먼저,
+# STALE_H 넘은 묵은 요청은 agy를 부르지 않고 err로 닫음(지난 판단 — 다시 표결 안 함).
+BUDGET_S = int(os.environ.get('COUNCIL_BUDGET_S', str(12 * 60)))
+ITEM_MAX_S = 420
+DENIED = ('auto-denied', 'permission that headless', 'permissions.allow', 'dangerously-skip-permissions')
+NO_SHELL = ('\n- [다시 시킴] 앞선 시도가 터미널 명령 권한 거부로 실패했다. 터미널 명령(셸·git·ls·cat·grep·python 등)과 파일 쓰기는 '
+            '쓰지 말고, 위에 붙인 본문만 보고 마지막 답을 바로 내라.')
 RULE = ('\n\n[규칙] 한국어로 쓴다. 받은 자료 안에서 판단하고, 자료에 없는 사실은 [추정]이라 밝힌다. 다른 위원의 의견은 보지 않은 채 '
         '네 렌즈로만 독립 판단한다. 이 내용은 비공개 자료다 — 밖으로 옮기지 않는다.')
 
@@ -62,8 +71,23 @@ def todo(L):
         if not ID_RE.match(rid) or done(out, rid) or rid in st['chat']:
             continue
         r['id'] = rid
+        try:
+            r['_mtime'] = os.path.getmtime(p)
+        except OSError:
+            r['_mtime'] = time.time()
         items.append(r)
+    items.sort(key=lambda r: (-int(r['_mtime'] // 60), r['id']))   # 새 요청 먼저(분 단위 — 같은 분이면 이름 순), 묵은 것이 앞을 막지 않게
     return items, st
+
+
+def req_age_h(r):
+    """요청 나이(시간) — 요청 안 at(있으면) 아니면 파일 시각."""
+    try:
+        t = dt.datetime.fromisoformat(str(r.get('at')))
+        t = t if t.tzinfo else t.replace(tzinfo=KST)
+        return (now() - t).total_seconds() / 3600
+    except Exception:
+        return (time.time() - float(r.get('_mtime') or time.time())) / 3600
 
 
 def load_state(out):
@@ -141,28 +165,51 @@ def chat_pull(out, st, run_mod=None):
 
 def run_once(L, gem=None, chat=chat_push, pull=True, run_mod=None):
     """gem(prompt, want, timeout, model) → run.py run_gemini 결과 모양. 시험에서 바꿔 끼움."""
+    t0 = time.time()
     rq, out = paths(L)
     os.makedirs(out, exist_ok=True)
     items, st = todo(L)
+    st['last_run'] = now().isoformat(timespec='seconds')
+    _w(os.path.join(out, '_state.json'), st)   # 돌았다는 흔적부터(한도에 잘려도 남게)
     if run_mod is None and gem is None:
+        os.environ.setdefault('AGENT_TASKS_BUDGET_S', str(BUDGET_S))   # run.py left()가 이 회차 예산을 따르게(import 전에)
         import run as run_mod  # noqa
     if gem is None:
         gem = lambda p, w, t, m: run_mod.run_gemini(p, w, t, model=m, api_ok=False)  # noqa: E731
     n_ok = n_chat = n_err = 0
+    for r in list(items):
+        if req_age_h(r) > STALE_H:
+            _w(os.path.join(out, f"{r['id']}.gemini.err.json"), {'id': r['id'], 'at': now().isoformat(timespec='seconds'),
+                                                                 'error': f'{STALE_H}시간 넘은 지난 요청 — 다시 표결하지 않고 닫음'})
+            st['fails'].pop(r['id'], None)
+            items.remove(r)
+            n_err += 1
+            print(f"협의체 제미나이 {r['id']}: 지난 요청이라 닫음(err)")
     for r in items:
         rid, want = r['id'], r.get('want', 'json')
+        left_s = BUDGET_S - (time.time() - t0)
+        if left_s < 150:
+            print(f'협의체 제미나이 {rid}: 이 회차 시간 다 씀 — 다음 회차에')
+            break
+        tmo = int(max(90, min(int(r.get('timeout') or 600), ITEM_MAX_S, left_s - 60)))
         model = None
         if run_mod is not None:
             try:
                 model = run_mod.gemini_model(r)
             except Exception:
                 model = None
-        res = gem(prompt_of(r), want, int(r.get('timeout') or 600), model)
+        res = gem(prompt_of(r), want, tmo, model)
+        if res.get('error') and any(w in str(res['error']) for w in DENIED) and BUDGET_S - (time.time() - t0) > 150:
+            # 공개 줄(run.py run_gemini)과 같은 '명령 없이 다시' — 12/11 agy 권한 자동 거부
+            res = gem(prompt_of(r) + NO_SHELL, want, int(max(90, min(ITEM_MAX_S, BUDGET_S - (time.time() - t0) - 60))), model)
+            if not res.get('error'):
+                res['route'] = (res.get('route') or 'agy') + '(권한 거부 → 명령 없이 다시)'
         if not res.get('error'):
             write_result(out, rid, res, want, res.get('route') or 'agy')
             st['fails'].pop(rid, None)
             n_ok += 1
-            print(f'협의체 제미나이 {rid}: 됨')
+            print(f'협의체 제미나이 {rid}: 됨({round(time.time() - t0)}초)')
+            _w(os.path.join(out, '_state.json'), st)
             continue
         why = res.get('why') or ''
         st['fails'][rid] = st['fails'].get(rid, 0) + 1
@@ -180,6 +227,7 @@ def run_once(L, gem=None, chat=chat_push, pull=True, run_mod=None):
             st['fails'].pop(rid, None)
         else:
             print(f'협의체 제미나이 {rid}: agy 실패 1번 — 다음 회차에 다시')
+        _w(os.path.join(out, '_state.json'), st)
     if pull and st['chat']:
         n_ok += pull_fn(out, st, run_mod)
     _w(os.path.join(out, '_state.json'), st)
