@@ -102,6 +102,9 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .tq .sc{overflow-x:auto}.tq .tt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tq .tt th{font-size:12.5px;color:var(--sub);font-weight:600;text-align:right;padding:8px 0 8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.tq .tt td{text-align:right;padding:9px 0 9px 12px;border-bottom:1px solid var(--soft);white-space:nowrap}.tq .tt td:first-child,.tq .tt th:first-child{text-align:left;padding-left:0}.tq .tt td:nth-child(2){font-weight:700}
 @media (max-width:560px){.tq .tt{font-size:13px}.tq .tt td,.tq .tt th{padding-left:8px}.tq .lead{font-size:18px}}
 .callsec .ch{font-size:22px;color:var(--ink);margin:0 0 14px}.callsec .ch .mu{font-weight:500;font-size:14px}
+.corpln{display:inline-block;margin-top:10px;font-size:14px;font-weight:600;color:var(--blue);text-decoration:none;border:1px solid #cfe0ff;background:#f3f8ff;border-radius:999px;padding:6px 14px}
+.corpbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;padding-bottom:8px;font-size:13.5px}.corpbar a{color:var(--blue);text-decoration:none;font-weight:600}
+.corpfr{display:block;width:100%;border:0;border-top:1px solid var(--line);min-height:520px;background:#fff}
 .flintro{margin:0 0 14px;font-size:15px;line-height:1.75;color:var(--sub);max-width:880px}
 .flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
 .flow .farr{align-self:center;font-size:22px;color:var(--faint)}
@@ -422,22 +425,24 @@ function qaBody(x) {
   return `<div class="blk"><span class="lb">질문${x.asker ? ' · ' + esc(x.asker) : ''}</span>${esc(x.q_ko)}</div>${x.a_ko ? `<div class="blk a"><span class="lb">답${x.a_by ? ' · ' + esc(x.a_by) + (x.a_role ? ' ' + esc(x.a_role) : '') : ''}</span>${esc(x.a_ko)}${x.quote ? `<span class="q" style="margin-top:8px;white-space:normal">“${esc(x.quote)}”</span>` : ''}</div>` : ''}`;
 }
 const LOCK_KEY = 'radar-unlocked-v1';
-function apiGet(path) {   // 키·모델은 서버 금고(설정에서 한 번 넣음)의 것을 서버가 씀 — 기기마다 넣지 않음(12/9 석스님)
-  return fetch(QA_API.replace(/\/$/, '') + path, {credentials: 'same-origin'}).then(r => r.json().then(j => ({status: r.status, j})));
+// 12/12 석스님 "원문을 못 불러오질 않나" — 서버가 잠깐 HTML 오류 쪽(502·시간 초과)을 주면 r.json()이 'Unexpected token <'로 깨졌다.
+// 응답을 글로 받아 JSON이 아니면 상태 번호와 짧은 까닭으로 바꾸고, 한 번 다시 시도한다. 키는 서버 공용(계정 A·B) — 기기에 넣지 않음.
+function apiRead(r) { return r.text().then(t => { let j; try { j = JSON.parse(t); } catch (_) { j = {ok: false, error: r.status === 401 ? '잠금' : `서버가 잠깐 응답하지 못했어요(${r.status})`, html: true}; } return {status: r.status, j}; }); }
+function apiGet(path, tries = 2) {
+  return fetch(QA_API.replace(/\/$/, '') + path, {credentials: 'same-origin'}).then(apiRead)
+    .then(x => (x.j.html && x.status !== 401 && tries > 1) ? new Promise(res => setTimeout(res, 1500)).then(() => apiGet(path, tries - 1)) : x);
 }
 function apiPost(path, obj) {
-  return fetch(QA_API.replace(/\/$/, '') + path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(obj)}).then(r => r.json().then(j => ({status: r.status, j})));
+  return fetch(QA_API.replace(/\/$/, '') + path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(obj)}).then(apiRead);
 }
 // 예전에 이 기기 브라우저에 넣어 둔 키가 있으면 잠금이 풀린 뒤 서버 금고로 한 번 옮기고 기기에서는 지움
 function moveLocalKey() {
   let o = {}; try { o = JSON.parse(localStorage.getItem('radar-opt-v1') || '{}'); } catch (_) {}
-  if (!QA_API || !o.key) return Promise.resolve();
-  return apiPost('/radar/opt', {key: o.key, model: o.model || ''}).then(({status}) => {
-    if (status === 200 || status === 400) { try { localStorage.removeItem('radar-opt-v1'); } catch (_) {} }
-  }).catch(() => {});
+  if (o.key) { try { localStorage.removeItem('radar-opt-v1'); } catch (_) {} }   // 12/12부터 기기 키는 쓰지 않음 — 서버 공용 키
+  return Promise.resolve();
 }
 function pwBox(body, retry) {
-  body.innerHTML = `<form class="blk pw"><span class="lb">어닝콜 질의응답 원문·번역은 비밀번호로 열려요 — 어느 기기든 비밀번호만 넣으면 되고, 한 번 넣은 기기는 1년 동안 그대로</span><div style="display:flex;gap:8px;margin-top:6px"><input type="password" autocomplete="current-password" placeholder="비밀번호" style="flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button style="font-size:15px;padding:10px 16px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600">열기</button></div><span class="e" style="display:block;color:#d70015;font-size:13px;margin-top:6px"></span></form>`;
+  body.innerHTML = `<form class="blk pw"><span class="lb">🔒 비밀번호를 넣으면 바로 열려요 — 원문·번역·풀이 모두. 한 번 넣은 기기는 1년 동안 그대로</span><div style="display:flex;gap:8px;margin-top:6px"><input type="password" autocomplete="current-password" placeholder="비밀번호" style="flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><button style="font-size:15px;padding:10px 16px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:600">열기</button></div><span class="e" style="display:block;color:#d70015;font-size:13px;margin-top:6px"></span></form>`;
   const f = body.querySelector('form');
   f.addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -455,6 +460,9 @@ function loadLocked(d) {
   const path = isPrep ? '/radar/prepared?call=' + encodeURIComponent(d.dataset.prepCall)
                       : '/radar/qa/src?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN);
   if (!QA_API) { body.innerHTML = '<div class="blk qa-wait">어닝콜 원문·번역은 공개 주소에서만 열려요</div>'; return; }
+  let unlocked = false; try { unlocked = localStorage.getItem(LOCK_KEY) === '1'; } catch (_) {}
+  if (!unlocked) return pwBox(body, () => loadLocked(d));   // 12/12 석스님 "자물쇠면 누르면 비번 물어보는거 나오고 입력하면 바로 풀리게"
+  body.innerHTML = '<div class="blk qa-wait">불러오는 중…</div>';
   apiGet(path).then(({status, j}) => {
     if (status === 401) { try { localStorage.removeItem(LOCK_KEY); } catch (_) {} return pwBox(body, () => loadLocked(d)); }
     if (!j.ok) throw new Error(j.error || '실패');
@@ -468,7 +476,7 @@ function loadLocked(d) {
     if (j.tr) putTr(d, tb, j.tr);   // 이미 번역해 둔 문답은 /src 응답에 같이 옴 — 바로 보여 줌(왕복 한 번)
     const qs = d.querySelector('.qs'); const q0 = (j.turns || []).find(t => t.kind === 'q');
     if (qs && q0 && /요지 준비 중$/.test(qs.firstChild.textContent || '')) qs.firstChild.textContent = q0.text.slice(0, 90) + (q0.text.length > 90 ? '…' : '');
-  }).catch(err => { body.innerHTML = '<div class="blk qa-wait">' + (isPrep ? '요지' : '원문') + '를 못 불러왔어요 — ' + esc(err.message) + '</div>'; });
+  }).catch(err => { body.innerHTML = '<div class="blk qa-wait">' + (isPrep ? '요지' : '원문') + '를 못 불러왔어요 — ' + esc(err.message) + ' <button type="button" class="more qretry">다시 시도</button></div>'; const b = body.querySelector('.qretry'); if (b) b.onclick = () => loadLocked(d); });
 }
 document.addEventListener('toggle', (e) => {
   const d = e.target;
@@ -677,8 +685,9 @@ function company(c) {
   const n = c.numbers || {}, r = c.reaction || {};
   const H = [], S = Seen();
   const meta = [c.ticker, nodeName(c) && chainName(c.chain || 'ai_infra') + ' · ' + nodeName(c) + ' 단계', c.period, c.call_date && kmd(c.call_date, c.ticker) + ' 발표'].filter(Boolean);
+  const corpLink = `<a class="corpln" href="#corp:${c.ticker}">${esc(c.ko)} 기업 소개·분석 보기 ›</a>`;
   H.push(menuHTML('co'));
-  H.push(`<div class="wrap"><div class="co-top"><div class="co-name"><h1>${esc(c.ko)}</h1><span class="tk">${esc(c.en && c.en !== c.ticker ? enName(c.en) : '')}</span></div><div class="co-meta">${meta.map(esc).join(' · ')}</div>`);
+  H.push(`<div class="wrap"><div class="co-top"><div class="co-name"><h1>${esc(c.ko)}</h1><span class="tk">${esc(c.en && c.en !== c.ticker ? enName(c.en) : '')}</span></div><div class="co-meta">${meta.map(esc).join(' · ')}</div>${corpLink}`);
   if (c.status !== 'reported') {
     const nx = nextOf(c);
     const st = c.status === 'upcoming' ? [(nx ? kmd(nx.d, c.ticker) + (nx.est ? '쯤 발표' : ' 발표 예정') : '발표 예정'), '아직 발표 전이다. 같은 실의 회사들이 먼저 보낸 신호를 본다.']
@@ -892,8 +901,16 @@ function boardHTML(chainId) {
     + LEGEND + mapSVG(chainId)
     + `<h2 style="margin-top:26px">마디별로 보기 <span class="mu" style="font-weight:500">지도 왼쪽(공급)부터</span></h2><div class="nrows"><div class="nrow hd"><div>마디</div><div>이번 분기 성장</div><div>대표 숫자</div><div>경영진 한마디</div></div>${mapOrder(chainId).map(st => st.map(rowHTML).join('')).join('')}</div></div>`;
 }
+/* ---------- 기업 분석 탭(12/12 07:55 석스님 "기업 top100이 실적 레이더에 붙이자고 하지 않았어? 기업 소개 분석 이거 다 실적 레이더에 탭하나 만들어서 붙이자") —
+   TOP100 보고서(seoks.app/top100/, 같은 주소라 그대로 안에 띄움)를 레이더 안 탭으로. 회사 화면에서 넘어오면 그 회사 보고서로 바로 ---------- */
+function corpPage(tk) {
+  const src = '/top100/' + (tk ? '#co-' + tk.toLowerCase() : '');
+  $('#view').innerHTML = menuHTML('corp') + `<div class="wrap corpbar"><span class="mu">시총 100대 기업 소개·사업·재무·투자 포인트(TOP100 보고서)${tk && C[tk] ? ` · <a href="#${tk}">${esc(C[tk].ko)} 실적·어닝콜로 ›</a>` : ''}</span><a href="${src}" target="_blank" rel="noopener">새 창으로 ↗</a></div><iframe class="corpfr" src="${src}" title="기업 분석"></iframe>`;
+  const fr = $('.corpfr'), fit = () => { const top = fr.getBoundingClientRect().top + window.scrollY; fr.style.height = Math.max(520, innerHeight - (top - window.scrollY) - 4) + 'px'; };
+  fit(); window.addEventListener('resize', fit, {once: true});
+}
 function menuHTML(cur) {
-  const it = [['', '병목 판'], ['calls', '어닝콜'], ['cal', '발표 일정'], ['list', '전체 회사']];
+  const it = [['', '첫 화면'], ['calls', '어닝콜'], ['corp', '기업 분석'], ['cal', '발표 일정'], ['list', '전체 회사']];
   return `<nav class="menu"><div class="wrap">${it.map(([k, n]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${n}</a>`).join('')}</div></nav>`;
 }
 function chainPicker(cur, base) {
@@ -928,10 +945,9 @@ function openSettings() {
     if (!j.ok) throw new Error(j.error || '실패');
     const cur = j.model || 'claude-sonnet-5-5';
     ob.innerHTML = `<label>질문 풀이 모델<select id="o-model">${MODELS.map(([v, n]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label>Claude API 키 <span class="mu">${j.key_set ? `(저장됨 · 끝 ${esc(j.key_tail || '')} — 바꿀 때만 새로 넣기)` : '(아직 없음)'}</span><input id="o-key" type="password" placeholder="${j.key_set ? '그대로 두면 지금 키를 계속 씀' : 'sk-ant-…'}" autocomplete="off"></label>
-      <p class="mu" style="font-size:13px;margin:4px 0 12px">키는 서버 금고에 한 번만 둡니다 — 여기서 넣으면 휴대폰·아이패드·PC 어디서든 비밀번호만 넣고 같은 키로 풀어요. 키를 안 넣으면 서버 공용 키로 풉니다(하루 한도 있음). 준비 발언 요지·핵심 정리는 누구나 봅니다.</p>
+      <p class="mu" style="font-size:13px;margin:4px 0 12px">풀이·번역은 서버가 가진 Claude 키로 만듭니다 — 기기마다 키를 넣을 필요 없이 비밀번호만 맞으면 누구나 볼 수 있어요(12/12). 한 번 만든 풀이는 저장해 두고 다시 부르지 않습니다.</p>
       <span class="e" style="display:block;color:#d70015;font-size:13px;min-height:1em"></span>
-      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">${j.key_set ? '<button class="b2" id="o-del">키 지우기</button>' : ''}<button class="b2" id="o-x">닫기</button><button class="b1" id="o-s">저장</button></div>`;
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="b2" id="o-x">닫기</button><button class="b1" id="o-s">저장</button></div>`;
     const err = ob.querySelector('.e');
     ob.querySelector('#o-x').onclick = close;
     const save = (body) => { err.textContent = '저장하는 중…'; apiPost('/radar/opt', body).then(({status, j}) => {
@@ -940,8 +956,7 @@ function openSettings() {
       try { localStorage.removeItem('radar-opt-v1'); } catch (_) {}
       close();
     }).catch(() => { err.textContent = '서버에 닿지 못했어요'; }); };
-    ob.querySelector('#o-s').onclick = () => { const k = $('#o-key').value.trim(), b = {model: $('#o-model').value}; if (k) b.key = k; save(b); };
-    const del = ob.querySelector('#o-del'); if (del) del.onclick = () => save({clear_key: true});
+    ob.querySelector('#o-s').onclick = () => save({model: $('#o-model').value});
   }).catch(err => { ob.innerHTML = `<p class="mu">설정을 못 불러왔어요 — ${esc(err.message)}</p><div style="display:flex;justify-content:flex-end"><button class="b2" id="o-x">닫기</button></div>`; ob.querySelector('#o-x').onclick = close; });
   show();
 }
@@ -1295,6 +1310,7 @@ function route() {
   if (raw === 'calls' || raw.startsWith('calls:')) { callsPage(raw.split(':')[1] || ''); document.title = '어닝콜 — 실적 레이더'; return; }
   if (/\/call$/.test(raw)) { const tk = raw.replace(/\/call$/, '').toUpperCase(); if (C[tk]) { company(C[tk]); document.title = C[tk].ko + ' 어닝콜 — 실적 레이더'; setTimeout(() => { const el = document.getElementById('call'); if (el) { el.scrollIntoView({block: 'start'}); window.scrollBy(0, -70); } }, 60); return; } }
   if (raw === 'cal') { calPage(); document.title = '발표 일정 — 실적 레이더'; return; }
+  if (raw === 'corp' || raw.startsWith('corp:')) { corpPage((raw.split(':')[1] || '').toUpperCase()); document.title = '기업 분석 — 실적 레이더'; return; }
   if (raw === 'list' || raw.startsWith('list:')) { listPage(raw.split(':')[1] || ''); document.title = '전체 회사 — 실적 레이더'; return; }
   if (raw.startsWith('chain:')) { home(raw.slice(6)); document.title = '병목 판 — 실적 레이더'; return; }
   if (raw.startsWith('n:')) { const k = raw.slice(2); home(k.split('/')[0]); setTimeout(() => { const el = document.getElementById('n:' + k); if (el) { el.scrollIntoView({block: 'center'}); el.classList.add('flash'); } }, 50); return; }

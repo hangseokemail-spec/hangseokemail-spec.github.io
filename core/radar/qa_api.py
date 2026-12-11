@@ -415,7 +415,7 @@ def qa_translate(store, key, n, model=None, ukey=None):
 
 
 # ───────────── 문지기(석스님 12/8 08:40~46: 비밀번호로 입장 — 해시만 둠, 평문 없음) ─────────────
-PW_SHA256 = '4f9f10b304cfe9b2b11fcb1387f694e18f08ea358c7e9f567434d3ad6cbd7fc4'
+PW_SHA256 = None  # 12/12: 공개 저장소에 해시를 두지 않음 — 비밀번호는 비공개 장부 radar/gate.json(소금+PBKDF2)만
 GATE_DIR = None   # main()이 --ledger로 채움
 COOKIE = 'radar_auth'
 COOKIE_DAYS = 365   # 석스님 08:49 '기기 기억하게' — 기기마다 1년
@@ -446,7 +446,7 @@ class Gate:
         if g and g.get('algo') == 'pbkdf2_sha256' and g.get('salt') and g.get('hash'):
             d = self.h.pbkdf2_hmac('sha256', (pw or '').encode('utf-8'), bytes.fromhex(g['salt']), int(g.get('iter') or 200000)).hex()
             return self.hmac.compare_digest(d, g['hash'])
-        return self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
+        return bool(PW_SHA256) and self.hmac.compare_digest(self.h.sha256((pw or '').encode('utf-8')).hexdigest(), PW_SHA256)
 
     def make(self):
         exp = str(int(time.time()) + COOKIE_DAYS * 86400)
@@ -845,7 +845,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(code, obj)
                 saved = vault.get() if vault else {}
                 want = saved.get('model') or ''
-                ukey = saved['key'] if UKEY_RE.match(saved.get('key') or '') else None
+                ukey = None  # 12/12 07:52 석스님 "api 키를 기기 별로 넣지 말고 너가 가지고 있는 클로드 a,b api 키 이용" — 서버 공용 통로(A·B 키 나눔)만
                 code, obj = qa_translate(store, call, n, model=want if want in allowed_models() else None, ukey=ukey)
                 return self._send(code, obj)
             if path.endswith('/radar/qa'):
@@ -866,11 +866,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 saved = vault.get()
                 want = (q.get('model') or [''])[0] or saved.get('model') or ''
                 allowed = allowed_models()
-                ukey = (self.headers.get('X-Claude-Key') or '').strip()
-                if ukey and not UKEY_RE.match(ukey):
-                    ukey = ''
-                if not ukey and UKEY_RE.match(saved.get('key') or ''):
-                    ukey = saved['key']
+                ukey = ''  # 12/12: 기기·금고 키를 쓰지 않고 서버 공용 통로(계정 A·B 키)만 — 비밀번호만 맞으면 누구나
                 code, obj = explain(store, call, n, model=want if want in allowed else None, ukey=ukey or None)
                 return self._send(code, obj)
             return self._send(404, {'ok': False, 'error': '없는 길'})
