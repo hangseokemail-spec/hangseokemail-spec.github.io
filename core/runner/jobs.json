@@ -7448,7 +7448,7 @@
    "where_why": "키(ALPHAVANTAGE_KEY)와 드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리·rclone)",
-   "note": "O-hq-어닝콜수집 — 12/5 12:07 석스님 \"바로 수집하자. 매일 한도 안에서 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI\": 받는 자리 계약 그대로(원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/). 매일 09:40(UTC 날 바뀐 뒤 — Alpha Vantage 무료 23회)·17:10(들어온 함·남은 한도), 12/5만 13:20·13:35 한 번 더(once — 13:20은 초당 1회 넘김 안내에 멈춤, 간격 2.5초로 고침). 순서: 들어온 함(서버 /srv/seoks/data/earnings/inbox·드라이브 어닝콜/_inbox) → 새 콜(14일 안, D+1·2·4·7·14) → 메우기(시총 1~100 최근 콜 → 앞 3분기). 지난 콜은 backfill:true — 새 판 저녁 소화는 backfill:false만 카드. 빈 칸 _missing.json(서버·드라이브) → GPT·제미나이. kick core/runner/kick/earnings-collect.txt. 12/5 11:00·11:25 시험 3콜 성공. 규칙 core/earnings/README.md · 12/8 O-hq-어닝콜보조길: R1b Equibles(EQUIBLES_KEY, 서버 몫 하루 60 — core/ops/quota.json) → R1 Alpha Vantage 순서, 빈 응답은 14일 안 다시 안 물음, quota.json 잠금 창(12/18 06:00~09:00)엔 Equibles 안 씀",
+   "note": "O-hq-어닝콜수집 — 12/5 12:07 석스님 \"바로 수집하자. 매일 한도 안에서 천천히 100위까지 … 없는 것들만 GPT랑 GEMINI\": 받는 자리 계약 그대로(원문 드라이브 AI/경제 리포트함/어닝콜/<YYYY>Q<n>/<티커>-<발표일>.txt, 정리본 seoks-ledger digest/calls/). 매일 09:40(UTC 날 바뀐 뒤 — Alpha Vantage 무료 23회)·17:10(들어온 함·남은 한도), 12/5만 13:20·13:35 한 번 더(once — 13:20은 초당 1회 넘김 안내에 멈춤, 간격 2.5초로 고침). 순서: 들어온 함(서버 /srv/seoks/data/earnings/inbox·드라이브 어닝콜/_inbox) → 새 콜(14일 안, D+1·2·4·7·14) → 메우기(시총 1~100 최근 콜 → 앞 3분기). 지난 콜은 backfill:true — 새 판 저녁 소화는 backfill:false만 카드. 빈 칸 _missing.json(서버·드라이브) → GPT·제미나이. kick core/runner/kick/earnings-collect.txt. 12/5 11:00·11:25 시험 3콜 성공. 규칙 core/earnings/README.md · 12/8 O-hq-어닝콜보조길: R1b Equibles(EQUIBLES_KEY, 서버 몫 하루 60 — core/ops/quota.json) → R1 Alpha Vantage 순서, 빈 응답은 14일 안 다시 안 물음, quota.json 잠금 창(12/18 06:00~09:00)엔 Equibles 안 씀 · 12/12 07:43 석스님 \"실적 새롭게 발표하면 늦지 않게 바로바로 챙겨\": 하루 2번(['40 9 * * *', '10 17 * * *']) → 5번(07:40·09:40·12:40·17:10·21:40 KST) — 미국 장 뒤 콜 녹취가 한국 아침~점심에 올라오는 것을 반나절 안에 잡고, 곧바로 radar-api-card(after) → radar-ko(after) → radar-rebuild(after)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -7458,8 +7458,11 @@
     }
    ],
    "cron": [
+    "40 7 * * *",
     "40 9 * * *",
-    "10 17 * * *"
+    "40 12 * * *",
+    "10 17 * * *",
+    "40 21 * * *"
    ],
    "late_ok_min": 180
   },

@@ -309,6 +309,38 @@ def fresh_quarters(nums, hub):
     return n
 
 
+def facts_numbers(ac):
+    """어닝콜 카드 facts(회사가 콜·보도자료에서 밝힌 이번 분기 숫자, 인용 검사 통과분)로 숫자 칸 — SEC 10-Q가 나오기 전 몫."""
+    fq = ac.get('fiscal_q')
+    F = [f for f in ac.get('facts') or [] if f.get('kind') == 'num' and (f.get('period') in (fq, None)) and f.get('metric')]
+    def get(*ms, unit=None):
+        for f in F:
+            if f['metric'] in ms and (unit is None or f.get('unit') in unit) and isinstance(f.get('value'), (int, float)):
+                return f
+        return None
+    n = {}
+    r = get('revenue', unit=('USD_B', 'USD_M'))
+    if r:
+        n['revenue'] = round(r['value'] * (1000 if r['unit'] == 'USD_B' else 1), 1)
+        m = re.search(r'(?:전년[^.]{0,20}?|전년 동기 대비\s*)(\d+(?:\.\d+)?)\s*%\s*(증가|늘|성장|감소|줄)', r.get('ko') or '')
+        if m:
+            n['rev_yoy'] = float(m.group(1)) * (-1 if m.group(2) in ('감소', '줄') else 1)
+    g = get('revenue_growth', 'revenue_growth_yoy', 'revenue_yoy', unit=('%',))
+    if g and 'rev_yoy' not in n:
+        n['rev_yoy'] = g['value']
+    for k, ms in (('gm', ('gross_margin',)), ('op_margin', ('op_margin', 'operating_margin'))):
+        f = get(*ms, unit=('%',))
+        if f:
+            n[k] = f['value']
+    e = get('eps', unit=('USD',))
+    if e:
+        n['eps'] = e['value']
+    if not n.get('revenue') and not n.get('rev_yoy'):
+        return None
+    n.update(src='회사 발표 숫자(어닝콜·보도자료, 10-Q 전)', period_end=None)
+    return n
+
+
 def api_verdict(v, co):
     """어닝콜 카드(API)가 붙은 회사의 판정에 카드의 '전망 올림·내림'과 '말한 것 vs 한 것'(코드 대조)을 더한다.
     숫자 칸이 아직 없는 분기(10-Q 전)라도 '뚜렷하게 달라진 신호 없음'으로 남지 않게(12/11 AVGO 예)."""
@@ -587,6 +619,9 @@ def main():
         if ac and near(ac['call_date'], c.get('call_date')):  # 같은 콜이면 API 카드 칸이 먼저(없는 칸은 지금처럼)
             co.update({k: v for k, v in api_view(ac).items() if v})
             co['api_card'] = {'made_at': ac.get('made_at'), 'models': ac.get('models'), 'quotes': (ac.get('check') or {}).get('quotes')}
+            fn = facts_numbers(ac)
+            if fn and (not co.get('numbers') or str((co.get('numbers') or {}).get('src', '')).startswith('TOP100') or not (co.get('numbers') or {}).get('revenue')):
+                co['numbers'] = fn  # 12/12 석스님 "코스트코 너무 이상한데?? 다른것도 비슷한지 전체 확인" — 10-Q 전엔 TOP100 표(다른 분기·다른 기준) 대신 콜에서 회사가 밝힌 이번 분기 숫자
             co['verdict'] = api_verdict(co['verdict'], co)
             if co.get('reaction') and co['reaction'].get('d1') is not None:
                 co['reaction']['read'] = reaction_read(co['verdict']['tag'], co['reaction']['d1'])

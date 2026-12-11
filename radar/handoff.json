@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-12T07:49+09:00",
+ "built": "2026-12-12T07:51+09:00",
  "days": 30,
  "n": 21,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -65,9 +65,10 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 11.1,
-    "gm": 12.82,
-    "op_margin": 3.85
+    "revenue": 74360.0,
+    "rev_yoy": 12.7,
+    "gm": 11.23,
+    "eps": 5.66
    },
    "reaction": {
     "d1": -1.6,
@@ -165,9 +166,9 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 85.5,
-    "gm": 66.54,
-    "op_margin": 48.57
+    "revenue": 35400.0,
+    "rev_yoy": 97.0,
+    "gm": 73
    },
    "reaction": {
     "d1": 2.0,
@@ -1012,9 +1013,8 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": -2.24,
-    "gm": 40.34,
-    "op_margin": 19.88
+    "revenue": 12100.0,
+    "op_margin": 9.3
    },
    "reaction": {
     "d1": 2.1,
@@ -1942,9 +1942,8 @@
    },
    "warnings": [],
    "numbers": {
-    "rev_yoy": 53.07,
-    "gm": 49.99,
-    "op_margin": 32.94
+    "revenue": 10400.0,
+    "gm": 50.6
    },
    "reaction": {
     "d1": -2.7,
