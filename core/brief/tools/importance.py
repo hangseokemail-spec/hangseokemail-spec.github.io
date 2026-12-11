@@ -534,7 +534,9 @@ def Q_term(c, roots):
     w = c.get('w') if isinstance(c.get('w'), (int, float)) else None
     a = 0.5 * min(1.0, w / 2) if w is not None else None
     b = 0.5 * min(1.0, (roots - 1) / 3)
-    return (a if a is not None else 0.25) + b
+    if a is None:
+        return b / 0.5   # w 없으면 뿌리 항만으로 다시 정규화(12/11 검수 9a — 0.25 고정값 탓에 B 150/150이 0)
+    return a + b
 
 
 def R_term(c, lines):
@@ -562,7 +564,9 @@ def R_term(c, lines):
 def B_term(c, N, R, Q, roots):
     if c.get('taint') or not (c.get('src') or c.get('src_key')):
         return 0.0          # 원천 불명은 B=0
-    if not (N >= 0.5 and R is not None and R >= 0.4 and Q >= 0.5 and 1 <= roots <= 2):
+    has_w = isinstance(c.get('w'), (int, float))
+    # w 없는 카드는 Q가 뿌리 항뿐이라 '뿌리 1~2개'와 Q≥0.5가 함께 설 수 없다 — 뿌리 조건만 본다(검수 9a)
+    if not (N >= 0.5 and R is not None and R >= 0.4 and (Q >= 0.5 or not has_w) and 1 <= roots <= 2):
         return 0.0
     b = 0.0
     if c.get('type') in ('report', 'event') and c.get('nums'):
@@ -1162,6 +1166,7 @@ RECALL_MAX = 3             # 활성도 순 최대 3장 + 반대 방향 1장 강�
 REAPPEAR_GAP = 3           # 재등장은 다른 뿌리 & 직전 관측에서 3일 이상
 LEAD_MAX_D = 92            # 앞보기 상한 3개월(final.md 10절)
 DUE_MARKS = (7, 30, 90)    # 약속 만기 점검일
+DUE_WIN = 3                # lead.lag 도래 뒤 며칠까지 꺼내나(검수 14 — [lag, lag+3])
 IND_DAYS = 180             # 지표 '-' 카드는 180일
 PATTERNS = [{'id': 'PAT-ddr5-spot-4w', 'series': 'dram:ddr5_16gb_2gx8_4800_5600', 'cue': 'dram:ddr5_16gb_spot', 'weeks': 4, 'pct': -10.0,
              'name': '서버 DDR5 현물 4주 −10%'}]   # 닮은 무늬(첫 무늬 — final.md 3-3). 늘리면 전략실 결정
@@ -1353,7 +1358,11 @@ def recall_for(trig, history, asof, cache=None):
                 continue
             age = (_ld(asof) - _ld(eff_known(c))).days
             lag = ld.get('lag_d')
-            if (isinstance(lag, int) and lag <= LEAD_MAX_D and age == lag) or age in DUE_MARKS:
+            # 12/11 검수 14: lag 당일 하루만 보면 그날 판이 없거나(주말·휴장) 늦으면 영영 놓침 → [lag, lag+3] 창,
+            # 앞선 날 이미 꺼낸 카드(trig 'done' {card: 꺼낸 날})는 다시 꺼내지 않는다(같은 날 두 번째 실행은 그대로).
+            done = trig.get('done') or {}
+            fresh = not (done.get(card_key(c)) and done[card_key(c)] < asof)
+            if (isinstance(lag, int) and lag <= LEAD_MAX_D and lag <= age <= lag + DUE_WIN and fresh) or age in DUE_MARKS:
                 sel.append(c)
     elif kind == 'fix':                       # 원천 정정 — 그 자료를 쓴 판정·예측
         rs = set(_strs(trig.get('roots')))
@@ -1442,6 +1451,11 @@ def triggers_for_day(ctx, date, today_cards, lines_doc=None, changes=None, statu
                 trig.append({'kind': 'indicator', 'cues': [k, ind.get('id')], 'dir': -1, 'why': f'{k} {old}→{ind.get("status")}'})
     for c in today_cards:                                             # ⑤ 가격 역행(X=1) · ⑧-원천 정정
         x = (c.get('imp') or {}).get('X') if isinstance(c.get('imp'), dict) else None
+        if x is None:   # 판 I의 X는 선정 시각에 잘려 늘 결측 — 다시 꺼내기에만 자르지 않은 사후값(12/11 검수 9b, I엔 안 씀)
+            try:
+                x = X_term(ctx, c, eff_date(c.get('known_at') or c.get('made_at'), date))
+            except Exception:  # noqa: BLE001
+                x = None
         if x == 1:
             trig.append({'kind': 'x', 'cues': sorted(cues_of(c)), 'dir': _sign(c), 'exclude': [card_key(c)], 'why': '가격이 카드 방향과 반대로'})
         if c.get('correction') or re.search(r'정정|수정\s?발표|하향\s?수정된\s?원자료|revis(?:ed|ion)|restat', str(c.get('claim') or '') + str(c.get('title') or ''), re.I) and c.get('type') == 'event' and c.get('nums'):
@@ -1455,11 +1469,13 @@ def triggers_for_day(ctx, date, today_cards, lines_doc=None, changes=None, statu
     return trig
 
 
-def recall_run(ctx, date, today_cards, history, **kw):
+def recall_run(ctx, date, today_cards, history, due_done=None, **kw):
     mine = [card_key(c) for c in today_cards if isinstance(c, dict)]   # 오늘 재료 자신은 '옛 기억'이 아님
     out = []
     cache = {}
     for t in triggers_for_day(ctx, date, today_cards, **kw):
+        if t['kind'] == 'due' and due_done:
+            t['done'] = due_done
         t['exclude'] = sorted(set(_strs(t.get('exclude'))) | set(k for k in mine if k))
         r = recall_for(t, history, date, cache)
         if r['cards'] or t['kind'] != 'due':
@@ -1521,14 +1537,23 @@ def recall_day(date, root=None, ctx=None, save=True):
     chp = os.path.join(THESIS, 'changes', f'{date}.json')
     changes = (_load(chp, {}) or {}).get('changes') or []
     st_path = os.path.join(root, 'digest', 'recall_state.json')
-    prev_st = (_load(st_path, {}) or {}).get('ind') or None
+    st0 = _load(st_path, {}) or {}
+    prev_st = st0.get('ind') or None
+    if st0.get('date') == date:   # 같은 날 두 번째 실행(05:48, 검수 14) — 지표 비교 기준은 그 전날 것을 그대로
+        prev_st = st0.get('ind_prev', prev_st)
+    due_done = {k: v for k, v in (st0.get('due_done') or {}).items() if v >= (_ld(date) - dt.timedelta(days=DUE_WIN + 7)).isoformat()}
     status = _load(os.path.join(THESIS, 'status.json'), {}) or {}
-    recs = recall_run(ctx, date, today, hist, lines_doc=ctx.lines, changes=changes, status=status, prev_status=prev_st)
+    recs = recall_run(ctx, date, today, hist, due_done=due_done, lines_doc=ctx.lines, changes=changes, status=status, prev_status=prev_st)
     if save:
         save_json(recall_path(date, root), {'date': date, 'ver': VER, 'recs': recs,
                                             '_설명': '비공개 — 다시 꺼낸 옛 카드(importance.py recall). 지면 칸 아님, judge·기자·석코노미 재료.'})
         cur = {f"{ax}.{ind.get('id')}": ind.get('status') for ax, a in (status.get('axes') or {}).items() for ind in a.get('indicators') or []}
-        save_json(st_path, {'date': date, 'ind': cur})
+        for r in recs:   # 꺼낸 기록(약속 만기) — 다음 날부터 같은 카드는 창 안이라도 다시 안 꺼냄
+            if r.get('kind') == 'due':
+                for x in r.get('cards') or []:
+                    if x.get('card'):
+                        due_done.setdefault(x['card'], date)
+        save_json(st_path, {'date': date, 'ind': cur, 'ind_prev': prev_st, 'due_done': due_done})
     return recs
 
 
@@ -1590,6 +1615,11 @@ def selftest_recall():
     assert ids(r) and all(x['stance'] == 'bear' for x in r['cards'] if not x['opposite']), r   # 잠든 반례(반대 쪽)
     r = recall_for({'kind': 'due', 'cues': []}, H, asof)
     assert set(ids(r)[:3]) >= {'c9', 'c10'}, ids(r)                                   # lag 90일 도래·7일 점검
+    H2 = [card(21, 62, ['AMD'], lead={'from': 'a', 'to': 'b', 'sign': '+', 'lag_d': 60}, root='news:z')]   # 검수 14: lag+2일도 꺼냄
+    assert ids(recall_for({'kind': 'due', 'cues': []}, H2, asof)) == ['c21']
+    assert ids(recall_for({'kind': 'due', 'cues': [], 'done': {'c21': D(1)}}, H2, asof)) == []       # 어제 꺼냈으면 다시 안 꺼냄
+    assert ids(recall_for({'kind': 'due', 'cues': [], 'done': {'c21': asof}}, H2, asof)) == ['c21']  # 같은 날 두 번째 실행은 그대로
+    assert ids(recall_for({'kind': 'due', 'cues': []}, [card(22, 64, ['AMD'], lead={'from': 'a', 'lag_d': 60}, root='news:y')], asof)) == []   # 창 밖
     r = recall_for({'kind': 'fix', 'cues': [], 'roots': ['src:kita']}, H, asof)
     assert ids(r)[:1] == ['c11'], ids(r)                                              # 그 원천을 쓴 카드
     r = recall_for({'kind': 'pattern', 'cues': ['dram:ddr5_16gb_spot'], 'prev': [D(30)], 'dir': -1}, H, asof)
@@ -1664,6 +1694,10 @@ def selftest():
     assert P_crowd(_nw(1, 0), qq, dd) == 1.0 and P_crowd(_nw(3, 1), qq, dd) == 1.0 and P_crowd(_nw(6, 1), qq, dd) == 0.5 and P_crowd(_nw(9, 1), qq, dd) == 0.0
     # 검수 3: 겨울 06:00 KST = 16:00 EST 정각 — 그 세션은 선정 직전(이미 끝남), 여름도 전날 세션
     assert eve_session('2026-12-11') == '2026-12-10' and eve_session('2026-07-10') == '2026-07-09' and eve_session('2026-12-15') == '2026-12-14'
+    # 검수 9a: w 없는 카드 — Q는 뿌리 항만(뿌리 4개↑ 1), B는 뿌리 1~2개 조건만 보고 Q≥0.5는 안 봄
+    nw_ = {'type': 'event', 'src': [{'src_key': 'a'}], 'nums': [{'v': 1, 'u': '%', 'date': '2026-12-01'}]}
+    assert Q_term(nw_, 1) == 0.0 and Q_term(nw_, 4) == 1.0 and Q_term(dict(nw_, w=2.0), 1) == 0.5
+    assert B_term(nw_, 0.6, 0.7, Q_term(nw_, 1), 1) == 0.07 and B_term(dict(nw_, w=0.2), 0.6, 0.7, Q_term(dict(nw_, w=0.2), 1), 1) == 0.0
     # 검수 15: UTC 시각의 보도는 KST 날짜로 묶음(12/10 20:00 UTC = 12/11 KST)
     assert _kday({'known_at': '2026-12-10T20:00:00+00:00'}) == '2026-12-11' and _kday({'day': '2026-12-10'}) == '2026-12-10'
     assert fill_known([{'id': 'k'}], '2026-12-10', 'am')[0]['known_at'] == '2026-12-10T05:50:00+09:00' and fill_known([{'id': 'k', 'known_at': 'x'}], '2026-12-10', 'am')[0]['known_at'] == 'x'

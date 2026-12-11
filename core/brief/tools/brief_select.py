@@ -604,10 +604,26 @@ def check(doc, need_off=None, ed=None):
             msgs.append(f"석스님 지정 꼭지 빠짐 — {a.get('id')}({a['card']})")
     if 'hot' in (doc or {}):   # 판·대기판: 제목 주인공 겹침 = 실패(slate는 합칠 후보 표시만)
         msgs += [m for _, m in rules.overlap_check(items)[0]]
+        msgs += quiet_kept(items, ed)
     ok_sec, secs = rules.sector_check(items)
     if not ok_sec and off >= need_off:
         msgs.append(f'축 밖 섹터 {len(secs)}개({"·".join(sorted(secs))}) < {rules.MIN_SECTORS}')
     return not msgs, msgs
+
+
+def quiet_kept(items, ed, slate_doc=None):
+    """동결 중(12/11 검수 6, RUN-front 2절): slate 1~3위의 조용한 선행 글이 판에서 빠지면 실패 문구. 합침(다른 꼭지의 근거 카드)은 통과.
+    slate는 허브 core/brief/draft/<판>/slate.json — 없으면 검사하지 않음."""
+    if slate_doc is None:
+        if not ed:
+            return []
+        slate_doc = _load(os.path.join(HUB, 'core', 'brief', 'draft', str(ed)[:10], 'slate.json'), {}) or {}
+    want = [s.get('card') for s in (slate_doc.get('items') or [])[:3] if isinstance(s, dict) and s.get('card') and (s.get('quiet') or s.get('quiet_loose'))]
+    have = set()
+    for s in items or []:
+        if isinstance(s, dict):
+            have.update(x for x in [s.get('card')] + list(s.get('cards') or []) if x)
+    return [f'slate 1~3위 조용한 선행 빠짐 — {c}(동결 중엔 합침 말고 바꾸지 않음)' for c in want if c not in have]
 
 
 def fringe(merged, n=FRINGE_N):
@@ -777,6 +793,10 @@ def selftest():
     assert N_MIN <= len(s['items']) <= N_MAX and s['off_n'] >= 3, s
     assert any(f.get('in') == 'cl:12' for f in s['fixes']), s['fixes']
     assert check(s, 3)[0]
+    # 검수 6: slate 1~3위 조용한 선행이 판(hot)에서 빠지면 실패, 다른 꼭지에 합쳐졌으면 통과
+    _sl = {'items': [{'card': 'q1', 'quiet': True}, {'card': 'n2'}, {'card': 'n3', 'quiet_loose': True}]}
+    assert quiet_kept([{'cards': ['n2', 'q1']}, {'cards': ['n3']}], None, _sl) == []
+    assert len(quiet_kept([{'cards': ['n2']}, {'cards': ['zz']}], None, _sl)) == 2
     # 축 밖 후보가 모자라면(score 40 미만만) 창문 실 72시간 → 창문 메모
     cards2 = [card(i, 90 - i, ['semi']) for i in range(9)] + [card(13, 30, [], 'bio')]
     recent = [card(20, 50, [], 'china', ['win-china'])]
