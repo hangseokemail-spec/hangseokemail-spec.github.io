@@ -1,0 +1,47 @@
+{
+ "at": "2026-12-12T08:15+09:00",
+ "want_us": "2026-12-11",
+ "line": "수치 관문 08:15: 기대 2026-12-11 — 옛 값 미 10년물(없음), 미 2년물(없음), 하이일드 OAS(없음)",
+ "rows": [
+  {
+   "series": "시세 풀(미국 일봉)",
+   "want": "2026-12-11",
+   "got": "2026-12-11",
+   "next": "07:40 prices-daily 재시도 → 야후 직접(allow_fetch)",
+   "ok": true
+  },
+  {
+   "series": "VIX(vix.json 한 원천)",
+   "want": "2026-12-11",
+   "got": "2026-12-11",
+   "next": "06:26·07:40 prices-daily 끝 vix.py build(정산 16:15 ET 뒤)",
+   "ok": true
+  },
+  {
+   "series": "미 10년물",
+   "want": "2026-12-11",
+   "got": null,
+   "next": "재무부 일별 CSV(late_fill.py treasury)",
+   "ok": false
+  },
+  {
+   "series": "미 2년물",
+   "want": "2026-12-11",
+   "got": null,
+   "next": "재무부 일별 CSV(late_fill.py treasury)",
+   "ok": false
+  },
+  {
+   "series": "하이일드 OAS",
+   "want": "2026-12-11",
+   "got": null,
+   "next": "다음 영업일 FRED(아침엔 대개 없음 — 확인 중 표기)",
+   "ok": false
+  }
+ ],
+ "pulled": {
+  "cmd": "late_fill.py treasury",
+  "rc": 0,
+  "tail": "재무부 일별 수익률: {\"found\": {\"fred:DGS10\": \"2026-12-11\", \"fred:DGS2\": \"2026-12-11\", \"fred:DGS3MO\": \"2026-12-11\"}, \"put\": [\"fred:DGS10 2026-12-11 4.88\", \"fred:DGS2 2026-12-11 4.74\", \"fred:DGS3MO 2026-12-11 4.37\", \"fred:T10Y2Y 2026-12-11 0.14\", \"fred:T10Y3M 2026-12-11 0.51\"], \"hold\": [], \"ledger\": true}\n"
+ }
+}
