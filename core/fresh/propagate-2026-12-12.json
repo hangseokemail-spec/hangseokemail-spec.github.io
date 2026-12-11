@@ -1,4 +1,39 @@
 {
  "about": "늦게 온 수치를 낸 판에 다시 채운 기록(core/tools/fresh_propagate.py)",
- "runs": []
+ "runs": [
+  {
+   "at": "08:47",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "VIX 종가",
+     "from": 23.56,
+     "to": 23.25
+    },
+    {
+     "what": "VIX 등락%",
+     "from": -10.18,
+     "to": -11.36
+    }
+   ],
+   "date_us": "2026-12-11",
+   "text_fixed": 0,
+   "numbind_fields": 2
+  },
+  {
+   "at": "08:47",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "달러인덱스",
+     "from": 105.5,
+     "to": 105.493
+    }
+   ],
+   "date_us": "2026-12-11",
+   "what": "달러인덱스 굳은 값"
+  }
+ ]
 }
