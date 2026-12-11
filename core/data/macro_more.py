@@ -356,7 +356,9 @@ def _xlsx_rows(blob):
         for attrs, body in re.findall(r'<c([^>]*)>(.*?)</c>', row, re.S):
             v = re.search(r'<v>(.*?)</v>', body, re.S)
             v = v.group(1) if v else ''
-            if 't="s"' in attrs and v:
+            if 't="inlineStr"' in attrs:   # 12/11: FINRA 엑셀이 문자열을 sharedStrings 대신 <is><t>로 저장하도록 바뀜(날짜 칸이 비어 '엑셀 모양이 바뀜'으로 12/4 이후 11월을 못 받음)
+                v = ''.join(re.findall(r'<t[^>]*>(.*?)</t>', body, re.S))
+            elif 't="s"' in attrs and v:
                 v = ss[int(v)]
             cells.append(v)
         out.append(cells)
