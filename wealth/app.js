@@ -14,7 +14,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars, donutHtml, divPanel } from './panels.js?v=20261212d';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars, donutHtml, divPanel } from './panels.js?v=20261212g';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261212b';
 
@@ -267,11 +267,15 @@ const QBT = {};
 function quickBt(sc, rows) {
   const k = `${sc}|${fpOf(sc)}`, el = () => $('#btQuick');
   const show = (r) => { const e = el(); if (!e) return; if (!r) { e.innerHTML = '<p class="cap">과거 시세가 모자라 계산을 못 했어요.</p>'; return; }
-    const { me, q } = r, cell = (x) => (x ? `<b class="num ${x.cagr >= 0 ? 'up' : 'down'}">${x.cagr.toFixed(1)}%</b><br><span class="num">MDD ${x.mdd.toFixed(1)}%</span>` : '–');
-    e.innerHTML = `<div class="scroll"><table class="stack bq"><thead><tr><th></th>${[1, 3, 5].map((P) => `<th class="r">${P}년</th>`).join('')}</tr></thead><tbody>
-      <tr><td data-l=""><b>지금 비중</b></td>${[1, 3, 5].map((P) => `<td data-l="${P}년" class="r">${cell(me[P])}</td>`).join('')}</tr>
-      <tr><td data-l=""><span class="sub">나스닥100(QQQ)</span></td>${[1, 3, 5].map((P) => `<td data-l="${P}년" class="r">${cell(q[P])}</td>`).join('')}</tr></tbody></table></div>
-      <p class="cap">연 수익률(위)·가장 깊은 낙폭(아래), 원화·해마다 비중 맞춤. ${[...new Set(Object.values(me).flatMap((x) => x?.proxies || []))].length ? `시세가 짧은 종목은 같은 지수 ETF로 대신: ${esc([...new Set(Object.values(me).flatMap((x) => x?.proxies || []))].join(' · '))}. ` : ''}${[...new Set(Object.values(me).flatMap((x) => x?.skipped || []))].length ? `대신할 것도 없어 뺀 것: ${esc([...new Set(Object.values(me).flatMap((x) => x?.skipped || []))].join('·'))}.` : ''}</p>`; };
+    /* 12/12 07:57 석스님 "이게 말이 되는 숫자야?" — periodPerf는 0.25 같은 분수를 돌려줌(×100 빠뜨렸음) */
+    const { me, q } = r, P3 = [1, 3, 5];
+    const cell = (x) => (x && Number.isFinite(x.cagr) ? `<b class="num ${x.cagr >= 0 ? 'up' : 'down'}">${x.cagr >= 0 ? '+' : ''}${(x.cagr * 100).toFixed(1)}%</b><br><span class="num sub">MDD ${(x.mdd * 100).toFixed(1)}%</span>` : '–');
+    const cov = Math.min(...P3.map((P) => me[P]?.coverage ?? 1)), sk = [...new Set(P3.flatMap((P) => me[P]?.skipped || []))], px = [...new Set(P3.flatMap((P) => me[P]?.proxies || []))];
+    e.innerHTML = `<div class="scroll"><table class="stack bq"><thead><tr><th></th>${P3.map((P) => `<th class="r">${P}년</th>`).join('')}</tr></thead><tbody>
+      <tr><td data-l=""><b>지금 비중</b></td>${P3.map((P) => `<td data-l="${P}년" class="r">${cell(me[P])}</td>`).join('')}</tr>
+      <tr><td data-l=""><span class="sub">나스닥100(QQQ)</span></td>${P3.map((P) => `<td data-l="${P}년" class="r">${cell(q[P])}</td>`).join('')}</tr></tbody></table></div>
+      <p class="cap">연 수익률(위)·가장 깊은 낙폭(아래) · 원화 기준 · 해마다 비중 맞춤${cov < 0.999 ? ` · <b>계산에 들어간 비중 ${(cov * 100).toFixed(0)}%</b>(시세 없는 것 ${sk.length}개 빼고 나머지 비중으로)` : ''}</p>
+      ${sk.length || px.length ? `<details class="cap"><summary>빼거나 대신 쓴 것 보기</summary>${sk.length ? `<p>뺀 것(상장 전·비상장): ${esc(sk.join(' · '))}</p>` : ''}${px.length ? `<p>시세가 짧아 같은 지수 ETF로 대신: ${esc(px.join(' · '))}</p>` : ''}</details>` : ''}`; };
   if (QBT[k] && QBT[k] !== 'run') { show(QBT[k]); return; }
   if (QBT[k] === 'run') return;
   QBT[k] = 'run';
@@ -320,7 +324,7 @@ function drawLive() {
   divOf(scope).then((d) => {
     const st = $('#divStat'); if (!st) return;
     if (!d) { st.textContent = ''; return; }
-    st.innerHTML = `연 ${money(d.annual, cur, fx)}${d.next ? ` · 다음 ${d.next.date.getMonth() + 1}/${d.next.date.getDate()}경` : ''}`;
+    st.innerHTML = d.next ? `다음 지급 ${d.next.date.getMonth() + 1}/${d.next.date.getDate()}경` : '';   /* 연 합계는 아래 세후/세전 칸 하나로(12/12 — 머리글 세전 숫자와 어긋나 보임) */
     $$('[data-dv]').forEach((c) => { const r = rows.find((x) => x.key === c.dataset.dv), a2 = d.by[c.dataset.dv]; c.textContent = a2 && r?.value ? `${(a2 / r.value * 100).toFixed(1)}%` : '–'; });
   });
 }

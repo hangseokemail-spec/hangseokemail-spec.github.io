@@ -231,19 +231,22 @@ export function divPanel(fc, { after = true, money, rows = [], cal = 0, total = 
   const months = Array.from({ length: 12 }, (_, i) => ({ k: m0 + i, sum: 0, ev: [] }));
   for (const e of fc.events) { const b = months.find((x) => x.k === e.date.getFullYear() * 12 + e.date.getMonth()); if (!b) continue; const v = e.amt * (after ? TAX(e.cur) : 1); b.sum += v; b.ev.push({ ...e, v }); }
   const year = months.reduce((t, m) => t + m.sum, 0), mx = Math.max(...months.map((m) => m.sum)) || 1;
-  const W = 600, H = 200, bw = W / 12;
+  const W = (typeof innerWidth !== 'undefined' && innerWidth < 700) ? 420 : 900, H = 190, bw = W / 12;   /* 휴대폰은 좁은 판으로 그려 막대가 납작해지지 않게 */
   const bars = months.map((m, i) => { const h = (m.sum / mx) * (H - 48), y = H - 22 - h, x = i * bw + 8;
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 16).toFixed(1)}" height="${Math.max(m.sum ? 2 : 0.8, h).toFixed(1)}" rx="5" class="${i === cal ? 'b on' : 'b'}" data-cal="${i}"><title>${(m.k % 12) + 1}월 ${m.sum ? short(m.sum) : '0'}</title></rect>${m.sum ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" class="amt">${short(m.sum)}</text>` : ''}<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="ax${i === cal ? ' on' : ''}">${(m.k % 12) + 1}월</text>`; }).join('');
   const M = months[cal], y0 = Math.floor(M.k / 12), mo = M.k % 12, first = new Date(y0, mo, 1).getDay(), days = new Date(y0, mo + 1, 0).getDate();
-  const byDay = {}; for (const e of M.ev) (byDay[e.date.getDate()] ||= []).push(e);
-  const cells = [...Array(first).fill('<div class="cd empty"></div>'), ...Array.from({ length: days }, (_, i) => { const d = i + 1, L = byDay[d] || [];
-    return `<div class="cd${L.length ? ' has' : ''}"><span class="dn">${d}</span>${L.map((e) => { const r = rows.find((x) => x.key === e.key) || { key: e.key, name: e.name }; return `<span class="tk" style="background:${C[e.key] || '#9aa3a0'}" title="${esc(e.name || e.key)} ${money(e.v)}"><i>${esc(tickOf(r))}</i><b>${short(e.v)}</b></span>`; }).join('')}</div>`; })].join('');
-  const list = M.ev.sort((a, b) => a.date - b.date).map((e) => { const r = rows.find((x) => x.key === e.key) || { key: e.key, name: e.name }; return `<li><span class="dot" style="background:${C[e.key] || '#9aa3a0'}"></span>${e.date.getMonth() + 1}/${e.date.getDate()} ${esc(tickOf(r))} <b class="num">${money(e.v)}</b></li>`; }).join('');
-  return `<div class="divsum"><div><span class="cap">연간 배당금${after ? '(세후)' : ''}</span><b class="num">${money(year)}</b></div><div><span class="cap">투자 배당률</span><b class="num">${cost > 0 ? ((year / cost) * 100).toFixed(2) + '%' : '–'}</b></div><div><span class="cap">시가 배당률</span><b class="num">${total > 0 ? ((year / total) * 100).toFixed(2) + '%' : '–'}</b></div></div>
-    <div class="divgrid"><div><h3 class="h3">월별 예상 배당 <span class="cap">(막대를 누르면 그 달 달력)</span></h3><svg viewBox="0 0 ${W} ${H}" class="divsvg2" role="img" aria-label="다음 12달 월별 배당">${bars}</svg></div>
-    <div><div class="spread"><h3 class="h3">배당 캘린더</h3><div class="row"><button type="button" class="chip" data-calm="-1" ${cal <= 0 ? 'disabled' : ''} aria-label="이전 달">‹</button><b>${y0}년 ${mo + 1}월</b><button type="button" class="chip" data-calm="1" ${cal >= 11 ? 'disabled' : ''} aria-label="다음 달">›</button></div></div>
-      <div class="calw">${['일', '월', '화', '수', '목', '금', '토'].map((d) => `<span>${d}</span>`).join('')}</div><div class="calg">${cells}</div>
-      ${list ? `<p class="cap">이 달 합 <b class="num">${money(M.sum)}</b></p>` : '<p class="cap">이 달은 들어올 배당이 없어요.</p>'}</div></div>
+  /* 12/12 07:58 석스님 "너무 보기 싫은데" — 그래프 아래 가로 꽉, 같은 날 같은 종목(여러 계좌)은 하나로 합침, 칩 = 짧은 이름 + 금액(글자만, HTML 안 섞음) */
+  const won = (v) => `${Math.round(v).toLocaleString('ko-KR')}원`;
+  const ALIAS = [[/사이버보안/, '사이버'], [/필라델피아반도체/, '필반'], [/나스닥채권혼합/, '나스닥채권'], [/나스닥100/, '나스닥100'], [/S&P ?500/, 'S&P500'], [/LLM/, 'LLM'], [/반도체/, '반도체'], [/배당|커버드콜/, '배당']];
+  const shortNm = (r) => { const n = tickOf(r); if (/^[A-Z.\-]+$/.test(n)) return n; for (const [re, a] of ALIAS) if (re.test(n)) return a; return n.replace(/^(미국|글로벌|국내)/, '').slice(0, 5); };
+  const byDay = {};
+  for (const e of M.ev) { const d = e.date.getDate(), L = (byDay[d] ||= {}); const r = rows.find((x) => x.key === e.key) || { key: e.key, name: e.name }; (L[e.key] ||= { r, v: 0, nm: e.name || e.key }).v += e.v; }
+  const cells = [...Array(first).fill('<div class="cd empty"></div>'), ...Array.from({ length: days }, (_, i) => { const d = i + 1, L = Object.entries(byDay[d] || {}).sort((a, b) => b[1].v - a[1].v);
+    return `<div class="cd${L.length ? ' has' : ''}"><span class="dn">${d}</span>${L.map(([k, x]) => `<span class="tk" style="--c:${C[k] || '#9aa3a0'}" title="${esc(x.nm)} ${won(x.v)}"><i>${esc(shortNm(x.r))}</i><b>${short(x.v)}</b></span>`).join('')}</div>`; })].join('');
+  return `<div class="divsum"><div><span class="cap">연간 배당금${after ? '(세후)' : '(세전)'}</span><b class="num">${money(year)}</b></div><div><span class="cap">투자 배당률</span><b class="num">${cost > 0 ? ((year / cost) * 100).toFixed(2) + '%' : '–'}</b></div><div><span class="cap">시가 배당률</span><b class="num">${total > 0 ? ((year / total) * 100).toFixed(2) + '%' : '–'}</b></div></div>
+    <h3 class="h3">월별 예상 배당 <span class="cap">막대를 누르면 아래 달력이 그 달로</span></h3><svg viewBox="0 0 ${W} ${H}" class="divsvg2" role="img" aria-label="다음 12달 월별 배당">${bars}</svg>
+    <div class="spread calhead"><h3 class="h3">배당 캘린더 · ${y0}년 ${mo + 1}월 <span class="cap">합 ${M.sum ? money(M.sum) : '0원'}</span></h3><div class="row"><button type="button" class="chip" data-calm="-1" ${cal <= 0 ? 'disabled' : ''} aria-label="이전 달">이전 달</button><button type="button" class="chip" data-calm="1" ${cal >= 11 ? 'disabled' : ''} aria-label="다음 달">다음 달</button></div></div>
+    <div class="calw">${['일', '월', '화', '수', '목', '금', '토'].map((d) => `<span>${d}</span>`).join('')}</div><div class="calg">${cells}</div>
     <p class="cap">${after ? '세후 — 미국 15%·국내 15.4% 원천징수로 어림(연금·ISA 계좌는 과세 이연이라 실제와 다를 수 있음)' : '세전'} · 지난 1년 실제 분배를 같은 달로 옮긴 어림 · 지급일은 지난해 날짜 기준이라 며칠 다를 수 있음</p>`;
 }
 

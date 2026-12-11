@@ -414,3 +414,10 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 /* 12/12 07:56 — 범례 이름 한 줄(길면 말줄임), 도넛 가운데 금액이 바깥으로 튀던 문제(HTML이 SVG 글 안에 들어감) 고침 */
 .dlegend li{min-width:0}.dlegend .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @container (max-width:440px){.dlegend{grid-template-columns:1fr}}
+/* 12/12 07:58 배당 캘린더 다시 — 그래프 아래 가로 꽉, 칩 한 줄(이름 · 금액) */
+.calhead{margin-top:16px;align-items:center}.calhead .h3{margin:0}
+.calg .cd{min-height:64px;padding:4px 5px;gap:3px}.calg .dn{font-size:13px}
+.calg .tk{display:flex!important;flex-direction:row!important;justify-content:space-between;gap:4px;align-items:baseline;background:color-mix(in srgb,var(--c) 14%,transparent)!important;color:var(--ink)!important;border-left:3px solid var(--c);border-radius:4px;padding:2px 5px!important;font-size:12.5px!important;line-height:1.3;white-space:nowrap;overflow:hidden}
+.calg .tk i{font-style:normal;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}.calg .tk b{font-weight:600;font-size:12px!important;flex:none}
+@media(max-width:700px){.calg .cd{min-height:52px;padding:2px 2px}.calg .tk{flex-direction:column!important;gap:0;font-size:10px!important;padding:1px 2px!important;border-left-width:2px}.calg .tk i{letter-spacing:-.4px}.calg .tk b{font-size:10px!important}}
+@media(max-width:700px){.divsvg2 .amt{font-size:17px}.divsvg2 .ax{font-size:16px}}
