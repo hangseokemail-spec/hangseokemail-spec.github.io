@@ -370,3 +370,20 @@ details.card.more>summary{width:auto;display:block;place-items:initial;border:0;
 .divsvg .amt{font-size:13px;font-weight:600;fill:var(--ink)}
 .divmon{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.divmon li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:grid;gap:1px}.divmon li.zero{opacity:.5}.divmon .mo{font-size:12px;color:var(--sub)}.divmon b{font-size:14px}.divmon .who{font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:700px){.divmon{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 12/12 종목 도넛·배당 달력(메리츠 앱처럼, 흰 판) */
+.donutwrap{display:grid;grid-template-columns:minmax(170px,240px) 1fr;gap:18px;align-items:center;margin-top:8px}
+.donut{width:100%;height:auto}.donut .dc1{font-size:11px;fill:var(--sub)}.donut .dc2{font-size:12.5px;font-weight:700;fill:var(--ink)}
+.dlegend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+.dlegend li{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;font-size:14.5px}.dlegend .bar{width:4px;height:18px;border-radius:2px}.dlegend b{font-weight:600}
+@media(max-width:700px){.donutwrap{grid-template-columns:1fr}.donut{max-width:230px;margin:0 auto}.dlegend{gap:8px 16px}}
+.divsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 12px}.divsum>div{display:grid;gap:2px}.divsum b{font-size:18px}
+.divgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}@media(max-width:900px){.divgrid{grid-template-columns:1fr}}
+.h3{font-size:14px;margin:4px 0 8px;font-weight:700}
+.divsvg2{width:100%;height:auto}.divsvg2 .b{fill:#c9d3dc;cursor:pointer}.divsvg2 .b.on{fill:#e8a93a}.divsvg2 .amt{font-size:13px;font-weight:600;fill:var(--ink)}.divsvg2 .ax{font-size:12.5px;fill:var(--sub)}.divsvg2 .ax.on{fill:var(--ink);font-weight:700}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calw span{text-align:center;font-size:12px;color:var(--sub);padding:2px 0}
+.calg .cd{min-height:52px;border-radius:8px;background:var(--bg);border:1px solid var(--line);padding:3px 4px;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.calg .cd.empty{background:none;border:none}.calg .cd.has{border-color:#e8a93a}.calg .dn{font-size:11.5px;color:var(--sub)}.calg .cd.has .dn{color:var(--ink);font-weight:700}
+.calg .tk{font-size:10px;line-height:1.35;color:#fff;border-radius:4px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.callist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:13.5px}.callist .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+@media(max-width:700px){.divsvg2 .amt{font-size:21px}.divsvg2 .ax{font-size:20px}.calg .cd{min-height:46px;padding:2px}.calg .tk{font-size:9px;padding:0 1px;text-overflow:clip;letter-spacing:-.2px}}

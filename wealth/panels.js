@@ -192,6 +192,61 @@ export function divBars(fc, { after = false, money }) {
 const short = (v) => (v >= 1e8 ? `${(v / 1e8).toFixed(1)}억` : v >= 1e4 ? `${(v / 1e4).toFixed(v >= 1e5 ? 0 : 1)}만` : `${Math.round(v / 1e3)}천`);
 const nameOfK = (k, fc) => fc.events.find((e) => e.key === k)?.name || k;
 
+/* ------------------------------------------------------------------ 12/12 05:29 석스님 "종목 구성을 이런식으로.. 배당쪽도.. 배당계산은 세후로"
+   메리츠 앱처럼: 종목 도넛(자산/배당) + 두 줄 범례 · 월별 배당 막대(값 표시, 이번 달 강조) + 배당 달력(지급일에 종목 칩) — 세후 기본 */
+const PAL12 = ['#0f9b8e', '#123c69', '#e8932c', '#3d5a80', '#1f7dc4', '#c8102e', '#3fb5ad', '#1b2a6b', '#8a5aa8', '#6b8f71', '#d4a017', '#9aa3a0'];
+export const tickOf = (r) => (/^[A-Z][A-Z.\-]{0,6}$/.test(r.key) ? r.key : String(r.name || r.key).replace(/^(TIGER|KODEX|ACE|SOL|RISE|PLUS|HANARO|KIWOOM|KoAct|TIME|1Q)\s*/i, '').slice(0, 10));
+export function colorMap(rows) {
+  const m = {}; rows.filter((r) => !r.isCash).sort((a, b) => (b.weight || 0) - (a.weight || 0)).forEach((r, i) => { m[r.key] = PAL12[i % PAL12.length]; });
+  return m;
+}
+const divAnnual = (fc, after) => { const t = {}; for (const e of fc?.events || []) { const v = e.amt * (after ? TAX(e.cur) : 1); t[e.key] = (t[e.key] || 0) + v; } return t; };
+export function donutHtml(rows, { mode = 'asset', fc = null, after = true, center = '', money }) {
+  const C = colorMap(rows);
+  let segs;
+  if (mode === 'div') {
+    const t = divAnnual(fc, after), s = Object.values(t).reduce((a, b) => a + b, 0) || 1;
+    segs = Object.entries(t).map(([k, v]) => ({ k, nm: tickOf(rows.find((r) => r.key === k) || { key: k, name: (fc.events.find((e) => e.key === k) || {}).name }), w: v / s, c: C[k] || '#9aa3a0' }));
+  } else {
+    segs = rows.filter((r) => (r.weight || 0) > 0.0005).map((r) => ({ k: r.key, nm: r.isCash ? '현금' : tickOf(r), w: r.weight, c: r.isCash ? 'var(--cash)' : C[r.key] }));
+  }
+  segs.sort((a, b) => (a.nm === '현금') - (b.nm === '현금') || b.w - a.w);
+  if (!segs.length) return `<p class="sub">${mode === 'div' ? '배당 기록이 있는 종목이 없어요.' : '보유가 없어요.'}</p>`;
+  const R = 70, r0 = 46, cx = 80, cy = 80; let a0 = -Math.PI / 2;
+  const arc = (w) => {
+    const a1 = a0 + w * Math.PI * 2 - (segs.length > 1 ? 0.012 : 0), big = a1 - a0 > Math.PI ? 1 : 0;
+    const P = (rad, a) => `${(cx + rad * Math.cos(a)).toFixed(2)} ${(cy + rad * Math.sin(a)).toFixed(2)}`;
+    const d = w >= 0.9999 ? `M ${P(R, -Math.PI / 2)} A ${R} ${R} 0 1 1 ${P(R, Math.PI * 1.5 - 0.001)} L ${P(r0, Math.PI * 1.5 - 0.001)} A ${r0} ${r0} 0 1 0 ${P(r0, -Math.PI / 2)} Z`
+      : `M ${P(R, a0)} A ${R} ${R} 0 ${big} 1 ${P(R, a1)} L ${P(r0, a1)} A ${r0} ${r0} 0 ${big} 0 ${P(r0, a0)} Z`;
+    a0 += w * Math.PI * 2; return d;
+  };
+  const paths = segs.map((x) => `<path d="${arc(x.w)}" fill="${x.c}"><title>${esc(x.nm)} ${pct(x.w)}</title></path>`).join('');
+  return `<div class="donutwrap"><svg viewBox="0 0 160 160" class="donut" role="img" aria-label="${mode === 'div' ? '배당' : '자산'} 구성">${paths}
+      <text x="80" y="74" text-anchor="middle" class="dc1">${mode === 'div' ? `연 배당${after ? '(세후)' : ''}` : '총 자산'}</text><text x="80" y="94" text-anchor="middle" class="dc2">${center}</text></svg>
+    <ul class="dlegend">${segs.map((x) => `<li><span class="bar" style="background:${x.c}"></span><span class="nm">${esc(x.nm)}</span><b class="num">${(x.w * 100).toFixed(1)}%</b></li>`).join('')}</ul></div>`;
+}
+export function divPanel(fc, { after = true, money, rows = [], cal = 0, total = 0, cost = 0 }) {
+  if (!fc || !fc.events?.length) return '<p class="sub">배당 기록이 있는 종목이 없어요.</p>';
+  const C = colorMap(rows), now = new Date(), m0 = now.getFullYear() * 12 + now.getMonth();
+  const months = Array.from({ length: 12 }, (_, i) => ({ k: m0 + i, sum: 0, ev: [] }));
+  for (const e of fc.events) { const b = months.find((x) => x.k === e.date.getFullYear() * 12 + e.date.getMonth()); if (!b) continue; const v = e.amt * (after ? TAX(e.cur) : 1); b.sum += v; b.ev.push({ ...e, v }); }
+  const year = months.reduce((t, m) => t + m.sum, 0), mx = Math.max(...months.map((m) => m.sum)) || 1;
+  const W = 600, H = 200, bw = W / 12;
+  const bars = months.map((m, i) => { const h = (m.sum / mx) * (H - 48), y = H - 22 - h, x = i * bw + 8;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 16).toFixed(1)}" height="${Math.max(m.sum ? 2 : 0.8, h).toFixed(1)}" rx="5" class="${i === cal ? 'b on' : 'b'}" data-cal="${i}"><title>${(m.k % 12) + 1}월 ${m.sum ? short(m.sum) : '0'}</title></rect>${m.sum ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" class="amt">${short(m.sum)}</text>` : ''}<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="ax${i === cal ? ' on' : ''}">${(m.k % 12) + 1}월</text>`; }).join('');
+  const M = months[cal], y0 = Math.floor(M.k / 12), mo = M.k % 12, first = new Date(y0, mo, 1).getDay(), days = new Date(y0, mo + 1, 0).getDate();
+  const byDay = {}; for (const e of M.ev) (byDay[e.date.getDate()] ||= []).push(e);
+  const cells = [...Array(first).fill('<div class="cd empty"></div>'), ...Array.from({ length: days }, (_, i) => { const d = i + 1, L = byDay[d] || [];
+    return `<div class="cd${L.length ? ' has' : ''}"><span class="dn">${d}</span>${L.map((e) => { const r = rows.find((x) => x.key === e.key) || { key: e.key, name: e.name }; return `<span class="tk" style="background:${C[e.key] || '#9aa3a0'}" title="${esc(e.name || e.key)} ${money(e.v)}">${esc(tickOf(r))}</span>`; }).join('')}</div>`; })].join('');
+  const list = M.ev.sort((a, b) => a.date - b.date).map((e) => { const r = rows.find((x) => x.key === e.key) || { key: e.key, name: e.name }; return `<li><span class="dot" style="background:${C[e.key] || '#9aa3a0'}"></span>${e.date.getMonth() + 1}/${e.date.getDate()} ${esc(tickOf(r))} <b class="num">${money(e.v)}</b></li>`; }).join('');
+  return `<div class="divsum"><div><span class="cap">연간 배당금${after ? '(세후)' : ''}</span><b class="num">${money(year)}</b></div><div><span class="cap">투자 배당률</span><b class="num">${cost > 0 ? ((year / cost) * 100).toFixed(2) + '%' : '–'}</b></div><div><span class="cap">시가 배당률</span><b class="num">${total > 0 ? ((year / total) * 100).toFixed(2) + '%' : '–'}</b></div></div>
+    <div class="divgrid"><div><h3 class="h3">월별 예상 배당 <span class="cap">(막대를 누르면 그 달 달력)</span></h3><svg viewBox="0 0 ${W} ${H}" class="divsvg2" role="img" aria-label="다음 12달 월별 배당">${bars}</svg></div>
+    <div><div class="spread"><h3 class="h3">배당 캘린더</h3><div class="row"><button type="button" class="chip" data-calm="-1" ${cal <= 0 ? 'disabled' : ''} aria-label="이전 달">‹</button><b>${y0}년 ${mo + 1}월</b><button type="button" class="chip" data-calm="1" ${cal >= 11 ? 'disabled' : ''} aria-label="다음 달">›</button></div></div>
+      <div class="calw">${['일', '월', '화', '수', '목', '금', '토'].map((d) => `<span>${d}</span>`).join('')}</div><div class="calg">${cells}</div>
+      ${list ? `<ul class="callist">${list}</ul>` : '<p class="cap">이 달은 들어올 배당이 없어요.</p>'}</div></div>
+    <p class="cap">${after ? '세후 — 미국 15%·국내 15.4% 원천징수로 어림(연금·ISA 계좌는 과세 이연이라 실제와 다를 수 있음)' : '세전'} · 지난 1년 실제 분배를 같은 달로 옮긴 어림 · 지급일은 지난해 날짜 기준이라 며칠 다를 수 있음</p>`;
+}
+
 /* ------------------------------------------------------------------ 판단 탭 */
 const LIGHT = { g: ['ok', '초록'], y: ['mid', '노랑'], r: ['warn', '빨강'] };
 function lights(j) {

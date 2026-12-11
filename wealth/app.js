@@ -14,7 +14,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261211b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars } from './panels.js?v=20261211l';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars, donutHtml, divPanel } from './panels.js?v=20261212a';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261211e';
 
@@ -253,7 +253,7 @@ function divOf(sc) {
   return DIV[k];
 }
 const fxTxt = (d) => { const t = String(d || ''); return /^\d{8}$/.test(t) ? `${+t.slice(4, 6)}/${+t.slice(6)}` : /^\d{4}-\d{2}-\d{2}/.test(t) ? `${+t.slice(5, 7)}/${+t.slice(8, 10)}` : ''; };
-let mixBy = (() => { try { return localStorage.getItem('wealth.mix') || 'area'; } catch { return 'area'; } })(), divAfter = false;
+let mixBy = (() => { try { return localStorage.getItem('wealth.mix') || 'area'; } catch { return 'area'; } })(), divAfter = true, donutMode = 'asset', calM = 0;   /* 12/12 세후 기본 */
 const AXN = { semi: '반도체 축', cyber: '보안 축', ai: 'AI 축', other: '', cash: '' };
 const DIVF = {};
 function divFc(sc) {
@@ -276,20 +276,26 @@ function drawLive() {
     <div class="spread"><div class="sub">${isAll ? `모든 계좌 합(${D.accounts.length}개)` : esc(a.name)}</div>${menu}</div>
     <div class="row sumrow"><b class="big">${money(T.total, cur, fx)}</b><span class="num ${dcls(T.day)}">오늘 ${T.dayPct == null ? '–' : chg(T.dayPct, 2)} ${money(T.day, cur, fx, true)}</span><span class="cap">환율 ${fx.toFixed(1)}원${fxTxt(fxd) ? `(${esc(fxTxt(fxd))} 기준)` : ''} · 시세 ${asof || '–'}${pricedAt ? ` · ${esc(fmtAt(pricedAt, 11))} 확인` : ''}</span></div></section>
   ${noPx ? `<p class="note">시세를 못 찾은 종목 ${noPx}개는 캡처에 있던 평가액 그대로예요.</p>` : ''}
-  <section class="card"><h2>구성</h2><div id="mixBox">${mixHtml(rows, mixBy)}</div>${overlapLine(rows)}</section>
+  <section class="card"><div class="spread"><h2>자산 구성</h2><div class="row" role="tablist"><button type="button" class="chip" data-donut="asset" aria-pressed="${donutMode === 'asset'}">자산</button><button type="button" class="chip" data-donut="div" aria-pressed="${donutMode === 'div'}">배당</button></div></div><div id="donutBox">${donutMode === 'asset' ? donutHtml(rows, { mode: 'asset', center: money(T.total, cur, fx) }) : '<p class="cap">배당 기록을 모으는 중…</p>'}</div>
+    <h3 class="h3" style="margin-top:14px">영역·업종·나라로 묶어 보기</h3><div id="mixBox">${mixHtml(rows, mixBy)}</div>${overlapLine(rows)}</section>
   <section class="card"><div class="spread"><h2>종목</h2>${a ? '<button class="btn small" type="button" id="toUp">새 캡처 올리기</button>' : ''}</div><div class="scroll"><table class="stack pos five"><thead><tr><th>종목</th><th class="r">비중</th><th class="r">평가액</th><th class="r">수익률</th><th class="r">오늘</th></tr></thead><tbody>
       ${rows.map((r) => (r.isCash ? `<tr><td data-l="종목">${esc(r.name)}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td></td><td></td></tr>`
     : `<tr class="prow" data-k="${esc(r.key)}" tabindex="0"><td data-l="종목">${esc(r.name)}${String(r.key).startsWith('X_') ? ' <span class="pill warn">시세 없음</span>' : ''}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td data-l="수익률" class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td data-l="오늘" class="r num ${dcls(r.dayPct)}">${r.dayPct == null ? '' : chg(r.dayPct, 2)}</td></tr>
       <tr class="pmore" data-for="${esc(r.key)}" hidden><td colspan="5"><span class="cap">${esc(r.key)}</span>${chartA(r.key)} · 수량 <span class="num money">${r.qty ? esc(qtyTxt(r.qty)) : '–'}</span> · 평균단가 ${px(r.avg, r.cur)} · 현재가 ${px(r.price, r.cur)} · 손익 ${r.plWon == null ? '–' : money(r.plWon, cur, fx, true)} · 배당률 <span class="num" data-dv="${esc(r.key)}">…</span> · ${esc(AXN[r.axis] || '')}</td></tr>`)).join('')}
     </tbody></table></div><p class="cap">줄을 누르면 수량·평균단가·현재가·배당률. <button class="link" type="button" id="toBt">이 비중으로 과거 MDD·수익 보기 ›</button></p></section>
-  <section class="card"><div class="spread"><h2>월별 배당 <span class="cap" id="divStat"></span></h2><div class="row" role="tablist"><button type="button" class="chip" data-tax="0" aria-pressed="${!divAfter}">세전</button><button type="button" class="chip" data-tax="1" aria-pressed="${divAfter}">세후</button></div></div><div id="divBox"><p class="cap">배당 기록을 모으는 중…</p></div></section>
+  <section class="card"><div class="spread"><h2>배당 <span class="cap" id="divStat"></span></h2><div class="row" role="tablist"><button type="button" class="chip" data-tax="0" aria-pressed="${!divAfter}">세전</button><button type="button" class="chip" data-tax="1" aria-pressed="${divAfter}">세후</button></div></div><div id="divBox"><p class="cap">배당 기록을 모으는 중…</p></div></section>
   ${isAll ? `<section class="card" style="margin-top:16px"><h2>계좌별</h2><div class="scroll"><table class="stack"><thead><tr><th>계좌</th><th class="r">평가액</th><th class="r">전체 중</th><th class="r">오늘</th><th class="r">손익</th></tr></thead><tbody>${D.accounts.filter(hasAny).map((x) => { const t = totals(x.id); return `<tr class="go" data-acc="${esc(x.id)}"><td data-l="계좌"><button type="button" class="link">${esc(x.name)} ›</button></td><td data-l="평가액" class="r">${money(t.total, 'KRW', fx)}</td><td data-l="전체 중" class="r num">${pct(t.total / (T.total || 1))}</td><td data-l="오늘" class="r num ${dcls(t.day)}">${t.dayPct == null ? '' : chg(t.dayPct, 2)}</td><td data-l="손익" class="r num ${dcls(t.pl)}">${t.plPct == null ? '' : chg(t.plPct)}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}`;
   $$('[data-mix]', box).forEach((b) => b.onclick = () => { mixBy = b.dataset.mix; try { localStorage.setItem('wealth.mix', mixBy); } catch { /* 없음 */ } $('#mixBox').innerHTML = mixHtml(rows, mixBy); bindMix(); });
   const bindMix = () => $$('#mixBox [data-mix]').forEach((b) => b.onclick = () => { mixBy = b.dataset.mix; try { localStorage.setItem('wealth.mix', mixBy); } catch { /* 없음 */ } $('#mixBox').innerHTML = mixHtml(rows, mixBy); bindMix(); });
   bindMix();
   $$('tr.prow', box).forEach((tr) => { const t = () => { const m = $(`tr.pmore[data-for="${CSS.escape(tr.dataset.k)}"]`, box); if (m) m.hidden = !m.hidden; }; tr.onclick = t; tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
   $$('[data-tax]', box).forEach((b) => b.onclick = () => { divAfter = b.dataset.tax === '1'; $$('[data-tax]', box).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawDiv(); });
-  const drawDiv = () => divFc(scope).then((fc) => { const el = $('#divBox'); if (!el) return; el.innerHTML = divBars(fc, { after: divAfter, money: (k) => money(k, cur, fx) }); });
+  const costTot = rows.reduce((s, r) => s + (r.isCash ? 0 : (r.plWon != null ? (r.value || 0) - r.plWon : (r.value || 0))), 0);
+  const drawDonut = () => { const el = $('#donutBox'); if (!el) return; if (donutMode === 'asset') { el.innerHTML = donutHtml(rows, { mode: 'asset', center: money(T.total, cur, fx) }); return; } divFc(scope).then((fc) => { const e2 = $('#donutBox'); if (!e2 || donutMode !== 'div') return; const yr = (fc?.events || []).reduce((s, e) => s + e.amt * (divAfter ? (e.cur === 'USD' ? 0.85 : 0.846) : 1), 0); e2.innerHTML = donutHtml(rows, { mode: 'div', fc, after: divAfter, center: money(yr, cur, fx) }); }); };
+  $$('[data-donut]', box).forEach((b) => b.onclick = () => { donutMode = b.dataset.donut; $$('[data-donut]', box).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawDonut(); });
+  const drawDiv = () => divFc(scope).then((fc) => { const el = $('#divBox'); if (!el) return; el.innerHTML = divPanel(fc, { after: divAfter, money: (k) => money(k, cur, fx), rows, cal: calM, total: T.total, cost: costTot });
+    $$('[data-calm]', el).forEach((b) => b.onclick = () => { calM = Math.max(0, Math.min(11, calM + +b.dataset.calm)); drawDiv(); });
+    $$('rect[data-cal]', el).forEach((r) => r.onclick = () => { calM = +r.dataset.cal; drawDiv(); }); if (donutMode === 'div') drawDonut(); });
   drawDiv();
   $$('tr.go', box).forEach((tr) => tr.onclick = () => { setScope(tr.dataset.acc); renderAccount(); window.scrollTo({ top: 0 }); });
   $('#toBt').onclick = () => { btFill = scope; go('backtest'); };
