@@ -1,0 +1,71 @@
+{
+ "id": "20261211-브리프검수-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261211-브리프검수-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-11T20:19:30+09:00",
+ "finished": "2026-12-11T20:21:05+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "실적 두 번째 집계 작업 지시서(inbox)의 단일 boolean/절댓값 기준 모호성과 `poolTail`/`pool_tail`의 조용한 실패 조건이 실제 버그로 이어질 가능성이 높다. 그 외에 `BB.cut` 탭 간 상태 잔류 가능성, 모바일 `.bf-got` 그리드 넘침, `figure_check.py`의 한국 종목 누락 여부를 점검할 필요가 있다.",
+  "items": [
+   {
+    "where": "core/b/inbox/20261211-1950-실적예상치-두번째집계.md 할 일 1~3번",
+    "issue": "세 가지 구현 버그 위험이 있다. ① `surp_agree`가 행당 하나뿐이라 EPS는 일치하고 매출은 엇갈리는 경우(AVGO 등)를 `surpTxt`에서 지표별로 구분할 수 없다. ② '두 값 중 작은 쪽'은 음수(-10% vs -4%)일 때 더 극단적인 -10%를 고르게 되며, ±3% 안쪽에서 부호가 엇갈릴 때('예상 수준' vs '집계 엇갈림') 우선순위가 불명확하다. ③ `snap/finviz/screener.csv`(07:20·08:50 KST freeze)는 장 뒤(`amc`, 한국 ~06:05) 직후 직전 분기 서프라이즈가 남아 있을 수 있는데 시점 검증 조건이 없다.",
+    "suggest": "① `eps_agree`·`rev_agree` 두 칸으로 나누고 `surpTxt(v1, v2, agree)`가 지표별로 받게 수정한다. ② '두 값 중 절댓값이 작은 쪽'으로 명시하고, `Math.abs(v1) < 3 && Math.abs(v2) < 3`이면 '예상 수준'을 먼저 적용할지 순서를 못 박는다. ③ Finviz 반영 시점이 새 분기 실적 이후인지(또는 EPS/매출 실제치 방향·크기와 모순되지 않는지) 확인하는 가드를 넣는다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "brief/desk.js poolTail·poolOf·serL / core/brief/tools/figure_check.py pool_tail·pool_of·lock_series",
+    "issue": "`poolTail`/`pool_tail`이 끝 날짜 일치(`a[-1][0] == d`)와 단순 길이 일치(`len(a) - i0 == len(mv.line)`)만 보고 덮어쓰기 때문에, 원천 계열이 하루 늦어 `d`가 아직 없거나 `mv.from`~`d` 사이에 미국 휴장일 처리 차이로 길이가 1일만 어긋나도 아무 경고 없이 조용히 실패해 밀린 계열(us10y 등)을 그대로 그린다. 또한 `poolOf`/`pool_of`가 `Object.values(B.N)`에서 첫 일치 토큰을 고를 때 `q.asof === d` 여부를 확인하지 않으며, JS의 `Number.isFinite(+mv.line[...])`는 빈 문자열 `\"\"`도 `0`으로 통과시킨다.",
+    "suggest": "`mv`에 `dates` 배열을 함께 저장해 날짜 키로 매칭하거나(없다면 `figure_check.py`에서 `q`가 있는데 `pool_tail` 조건 불일치로 건너뛴 경우 `bad` 경고를 내도록 변경), `poolOf`에서 `asof`가 `d`와 같은 항목을 우선 선택하고, JS에서 `typeof v === 'number' && Number.isFinite(v)`로 검사한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "brief/app.js 105줄 (showFront)",
+    "issue": "기존에는 과거 판(`date`가 있을 때)에만 `BB.cut`을 설정했는데 이제 오늘 판에서도 `BB.cut = e.asof`(미국 종가일, 예: `2026-12-10`)로 고정한다. `BB`(`window.BRIEF_BOARDS`)가 탭 공용 객체이므로 `showDesk`나 `showBrief`에서 `BB.cut = ''`로 초기화하지 않으면 Front를 본 뒤 Desk로 이동할 때 한국 종가 계열(`kospi`·`usdkrw`·`005930`·`000660`, `2026-12-11`)과 오늘 자 원자재가 어제 날짜로 잘릴 수 있다.",
+    "suggest": "`showDesk` 등 다른 탭 진입 시 `BB.cut = ''`를 명시적으로 초기화하거나, 전역 `BB.cut` 변이를 없애고 `BB.tiles(N, cut)`처럼 인자로 전달한다.",
+    "severity": "high",
+    "confidence": 70
+   },
+   {
+    "where": "brief/brief.css 1124줄 (.bf-got li)",
+    "issue": "`grid-template-columns: 64px minmax(0,1fr) 112px 104px 104px`와 `gap: 8px`를 쓰면 이름 열(`minmax(0,1fr)`)을 빼고도 고정 폭 합계가 416px이다. 360~390px 모바일 화면에서 별도 미디어 쿼리로 덮어쓰지 않으면 종목명 열이 0px로 찌그러지고 가로 스크롤이 생긴다.",
+    "suggest": "`@media (max-width: 640px)`에서 `.bf-got li`를 2줄 그리드(윗줄 티커·종목명·발표일, 아랫줄 EPS·매출)로 바꾼다.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "brief/desk.js 25~27·429줄 vs core/brief/tools/figure_check.py",
+    "issue": "`desk.js`의 `SER`과 `GROUPS`('한국' 묶음)에 `usdkrw`, `sec`, `skh`(`src: 'p'`, `../stock/data/px/*.json`)가 새로 추가됐는데, 이번 `figure_check.py` 변경분에는 `src: 'p'` 로더나 해당 세 카드의 검사·한국 날짜 기준 처리가 들어 있지 않다.",
+    "suggest": "`core/brief/README.md`의 그림 규칙에 맞게 `figure_check.py`에도 `usdkrw`·`sec`·`skh`(`stock/data/px/*.json`)와 한국 마감일 판정을 추가하고 `selftest`를 통과하는지 확인한다.",
+    "severity": "mid",
+    "confidence": 70
+   },
+   {
+    "where": "brief/models.js 295·190줄 (showEtf, aeFlow)",
+    "issue": "`showEtf`의 제목(`h1`)은 `b.n_etfs`를 쓰고 바로 아래 `.ae-sub`는 `b.etfs.length`를 써서 두 값이 다를 때 화면 안에서 개수가 어긋날 수 있다. 또 `aeFlow` 190줄의 `.replace(/새로 /g, '줄임 ')`은 문자열 치환이라 `title` 속성의 종목명 안에 `'새로 '`가 들어가면 함께 바뀐다.",
+    "suggest": "`h1`과 `.ae-sub` 모두 같은 필드(`b.n_etfs` 또는 `b.etfs.length`)로 통일하고, `aeFlow`의 `li`에 첫째 라벨 문자열(`'새로 '` / `'줄임 '`)을 인자로 넘겨 HTML 전체 `.replace`를 없앤다.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "brief/app.js 122줄 (showFront) vs core/brief/editions/2026-12-11.json 7줄",
+    "issue": "`showFront`는 `e.locked_at`에서 마감 시각을 읽는데, `2026-12-11.json`과 `index.json` 상단에는 `published_at`만 있고 `locked_at`이 보이지 않는다. 발행 판 JSON에 `locked_at`이 없으면 'HH:MM 마감 · ' 표시가 조용히 빠진다. (같은 정규식도 두 번 실행하고 있다.)",
+    "suggest": "`const lockT = (/T(\\d{2}:\\d{2})/.exec(String(e.locked_at || e.published_at || '')) || [])[1];`처럼 폴백을 두거나 실제 JSON 키 이름과 맞춘다.",
+    "severity": "low",
+    "confidence": 70
+   }
+  ]
+ }
+}
