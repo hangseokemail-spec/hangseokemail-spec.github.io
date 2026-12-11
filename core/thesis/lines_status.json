@@ -1,6 +1,6 @@
 {
  "_설명": "연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py",
- "updated": "2026-12-11 06:52",
+ "updated": "2026-12-11 16:55",
  "asof": "2026-12-11",
  "counts": {
   "켜짐": 2,
@@ -141,7 +141,7 @@
    },
    "frame": "F-kr-flow",
    "toward": "과열",
-   "why_none": "credit_deposit: 자료 없음; call_put: 관측 25개(126 미만)",
+   "why_none": "credit_deposit: 자료 없음; call_put: 관측 45개(126 미만)",
    "need": [
     "krx_deriv 옵션(응답 지연 확인)"
    ]
