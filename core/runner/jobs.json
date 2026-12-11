@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-11 20:55 KST",
+ "updated": "2026-12-12 09:00 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -12609,6 +12609,41 @@
    "where": "server",
    "mem_mb": 20,
    "mem_src": "파이썬 한 줄"
+  },
+  {
+   "name": "tr-assets",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "팁랭크스 키는 서버에만(/etc/seoks/secrets.env)",
+   "env_opt": [
+    "TIPRANKS_API_KEY",
+    "TIPRANKS_KEY",
+    "TIPRANKS_API_KEY_B"
+   ],
+   "cron": [
+    "50 5 * * 0",
+    "50 5 * * 4"
+   ],
+   "late_ok_min": 360,
+   "daily": true,
+   "cmd": [
+    "python3 core/data/tipranks.py assets --hub ."
+   ],
+   "timeout_min": 5,
+   "nice": 15,
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 요청 6번 안팎)",
+   "commit": {
+    "paths": [
+     "core/data/tr_assets.json",
+     "core/data/tipranks"
+    ],
+    "message": "팁랭크스 종목 요약 그림자 {kst_date} {kst_hm}(서버) — O-hq-팁랭크스",
+    "theirs": true
+   },
+   "need_1201": "아니오",
+   "note": "O-hq-팁랭크스(12/12 석스님 08:51 \"만들었어.. 넣자\"): TipRanks MCP API 무료 키(월 50회)로 TOP100+101~150위+레이더 명부(약 174종목)를 get_assets_data 한 번에 45종목씩 4회 → core/data/tr_assets.json(최신) + core/data/tipranks/hist/<날짜>.json(주간 비교). 일 05:50(석코노미 06:50 잠금 전)·목 05:50. 키가 없으면 스크립트가 건너뜀. 회차마다 남은 횟수를 먼저 보고 키마다 10회는 남김. 계정 B 메일 키(TIPRANKS_API_KEY_B)를 넣으면 A 다음으로 씀. 한 번 더 돌리려면 core/runner/kick/tr-assets.txt"
   }
  ],
  "server": {
