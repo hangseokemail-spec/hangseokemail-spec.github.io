@@ -8702,7 +8702,8 @@
    "commit": [
     {
      "paths": [
-      "core/signal/hq/inbox"
+      "core/signal/hq/inbox",
+      "core/b/inbox"
      ],
      "message": "자산관리사 행동 알림(서버 wealth-trigger-watch) {kst_date} {kst_hm}"
     },
