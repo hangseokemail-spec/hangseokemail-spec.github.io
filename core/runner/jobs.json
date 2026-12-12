@@ -8710,6 +8710,44 @@
    "note": "O-hq-실적레이더 v2(12/8): 비공개 장부 radar/calls_in·calls_ko → 잠금 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹) / 누를 때 만든 풀이 radar/qa_cache → 장부 보관. 설치 전(폴더 없음)이면 '설치 전'만 찍고 끝. 시간당 2번(:07·:37)"
   },
   {
+   "name": "research-sync",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "cron": [
+    "5 6 * * *",
+    "20 7 * * *"
+   ],
+   "late_ok_min": 60,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "research/www/**"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/research-sync.txt",
+      "core/research/server/sync.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 -I \"$RUNNER_HUB/core/research/server/sync.py\" --src research/www --dst /srv/seoks/www/research"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "where": "server",
+   "where_why": "보여 주는 폴더 /srv/seoks/www/research가 서버에만(Caddy research.seoks.app, 비밀번호 잠금)",
+   "mem_mb": 20,
+   "mem_src": "추정(파일 복사, 표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "2026-12-12 석스님 \"글로벌 리서치 듀엣한테 전달 받아서 너가 관리해 … 서버에 올리면 됨\": 비공개 장부 research/www(하루 1장 글로벌 리서치 — 매일 05:47 예약이 한 장 더함) → /srv/seoks/www/research. 바뀐 파일만 넣고 원본에 없는 파일은 지움. 설치 전(폴더 없음)이면 '설치 전'만. 설치 core/research/server/install.sh(root 한 번). 커밋 없음",
+   "tested": "12/12 작업공간 — 새로 4·그대로 4·지움 1·설치 전 확인"
+  },
+  {
    "name": "wealth-score",
    "lane": "quick",
    "priority": 5,
