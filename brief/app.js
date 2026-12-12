@@ -256,7 +256,7 @@ async function showChart(t) {
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
 async function showLens(date) {
-  await need('lens.js?v=12');
+  await need('lens.js?v=13');
   if (date || D.bidx) { try { await loadIndex(); archFill(date || (D.bidx || {}).latest); } catch (e) {} }   // 지난 호 고르기 칸을 Lens 판에 맞춤
   if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens'), date && date !== (D.bidx || {}).latest ? date : undefined); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }

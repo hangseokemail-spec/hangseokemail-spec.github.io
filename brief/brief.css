@@ -1403,3 +1403,38 @@ main{overflow-wrap:break-word}
 .po-ev .po-bd{margin-left:6px;font-size:11.5px}
 .po-ev .po-bd.g{color:#185a55;background:#dff0ee}.po-ev .po-bd.y{color:#7a5c1c;background:#fff4d6}.po-ev .po-bd.r{color:#a3341c;background:#fbe3dd}.po-ev .po-bd.n{color:var(--mute);background:#f1f4f5}
 .po-why2{font-style:normal;color:var(--ink2);font-size:14px;line-height:1.6}
+
+/* 12/12 13:01 Lens 리포트 카드 다시 짬 */
+.rp .bd-title{margin:6px 0 2px}
+.rp-meta{font-size:13px;color:var(--mute);margin:0 0 12px}
+.rp-meta a{color:inherit}
+.rp-lead{font-size:16.5px;line-height:1.8;font-weight:600;margin:0 0 10px}
+.rp-why{font-size:14.5px;line-height:1.75;color:var(--ink2);margin:0 0 8px;padding:10px 12px;background:var(--paper,#f7f5f0);border-radius:10px}
+.rp-why b{font-size:12px;font-weight:900;color:var(--brass);margin-right:8px}
+.rp-h{font-size:13px;font-weight:900;color:var(--ink2);margin:18px 0 8px;letter-spacing:.02em}
+.rp-flow{list-style:none;counter-reset:rp;margin:0;padding:0}
+.rp-flow li{counter-increment:rp;position:relative;padding:0 0 6px 34px}
+.rp-flow li:before{content:counter(rp);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rp-flow b{display:block;font-size:15px;line-height:1.6}
+.rp-flow p{margin:3px 0 0;font-size:14.5px;line-height:1.75;color:var(--ink2)}
+.rp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rp-n{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.rp-n b{font-size:20px;font-weight:800;line-height:1.2}
+.rp-n b small{font-size:12px;font-weight:600;color:var(--ink2)}
+.rp-n span{font-size:13px;line-height:1.5}
+.rp-n i{font-style:normal;font-size:11.5px;color:var(--mute)}
+.rp-us{list-style:none;margin:0;padding:0}
+.rp-us li{padding:8px 0;border-bottom:1px solid var(--hair)}
+.rp-us b{display:block;font-size:14px}
+.rp-us p{margin:2px 0 0;font-size:14px;line-height:1.7;color:var(--ink2)}
+.rp-warn{margin-top:16px;padding:12px 14px;border-radius:12px;background:#fff8e6;border:1px solid #ecd9a8}
+.rp-warn .rp-h{margin-top:0}
+.rp-warn ul{margin:0;padding-left:18px}
+.rp-warn li{font-size:14px;line-height:1.7;margin:2px 0}
+.rp-ctr{margin:10px 0 0;font-size:14px;line-height:1.75}
+.rp-ctr b{display:block;font-size:12.5px;font-weight:900;margin-bottom:2px}
+@media (max-width:820px){.rp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rp-flow details summary{list-style:none;cursor:pointer}.rp-flow details summary::-webkit-details-marker{display:none}
+.rp-flow details summary b:after{content:' ›';color:var(--mute);font-weight:400}.rp-flow details[open] summary b:after{content:' ⌄'}
+.rp-h small{font-weight:400;color:var(--mute);font-size:11.5px;margin-left:6px}
+.rp p,.rp li{text-align:left}

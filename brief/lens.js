@@ -123,18 +123,25 @@
   }
   // 12/12 12:31 석스님 "묶을 수 있음 묶고 안되면 그냥 산업 리포트 좋은것들 보여주면 되" — bundle.json mode 'industry'(lens.py write_alt)
   function industryOne(b, i) {
-    const nums = (b.nums || []).length ? `<div class="bd-nums">${b.nums.map(n => bnum(Object.assign({}, n, {src: '', url: ''}))).join('')}</div>` : '';
-    const flow = (b.flow || []).length ? `<ol class="bd-steps">${b.flow.map(f => `<li><p class="bd-so">${f.head ? `<b>${tx(f.head)}</b>` : ''}${tx(f.body || '')}</p></li>`).join('')}</ol>` : '';
-    const rk = (b.risks || []).length ? `<h4 class="bd-h">걸리는 것</h4><ul class="bd-dec">${b.risks.map(x => `<li>${tx(String(x))}</li>`).join('')}</ul>` : '';
-    const us = (b.us_take || []).length ? `<h4 class="bd-h">미국 주식으로 옮기면</h4><ul class="bd-dec">${b.us_take.map(x => `<li>${tx(typeof x === 'string' ? x : (x.text || x.what || ''))}</li>`).join('')}</ul>` : '';
-    const src = `${esc(b.broker || '')}, ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">「${esc(b.title)}」</a>` : `「${esc(b.title)}」`}, ${esc(b.date || '')}${b.pages ? ' · ' + esc(b.pages) + '쪽' : ''}`;
-    return `<article data-g class="bd">
+    // 12/12 13:01 석스님 "내용 구성 디자인이 별로" — 리포트 한 편 = 머리(제목·출처) → 핵심 주장 → 왜 지금 → 논리 흐름 → 숫자 격자 → 미국 주식으로 → 걸리는 것·틀리려면
+    const str = x => typeof x === 'string' ? x : (x && (x.text || x.so || x.what || x.body)) || '';
+    const meta = [b.broker, b.date, b.pages ? b.pages + '쪽' : ''].filter(Boolean).map(esc).join(' · ');
+    const nums = (b.nums || []).filter(n => n && n.value != null && n.value !== '').slice(0, 6);
+    const grid = nums.length ? `<h4 class="rp-h">숫자로 보면</h4><div class="rp-grid">${nums.map(n => `<div class="rp-n"><b class="num">${esc(n.value)}<small>${n.unit ? ' ' + esc(n.unit) : ''}</small></b><span>${tx(n.what)}</span><i>${[n.period, n.p ? 'p.' + n.p : ''].filter(Boolean).map(esc).join(' · ')}</i></div>`).join('')}</div>` : '';
+    const flow = (b.flow || []).filter(f => f && (f.head || f.body)).slice(0, 5);
+    const fl = flow.length ? `<h4 class="rp-h">논리 흐름 <small>문장을 누르면 근거</small></h4><ol class="rp-flow">${flow.map(f => f.head && f.body ? `<li><details><summary><b>${tx(f.head)}</b></summary><p>${tx(f.body)}</p></details></li>` : `<li>${f.head ? `<b>${tx(f.head)}</b>` : ''}${f.body ? `<p>${tx(f.body)}</p>` : ''}</li>`).join('')}</ol>` : '';   // 줄기 문장만 먼저, 누르면 근거 문단
+    const us = (b.us_take || []).map(x => typeof x === 'string' ? {so: x} : x).filter(x => x && (x.so || x.text || x.what)).slice(0, 3);
+    const ust = us.length ? `<h4 class="rp-h">미국 주식으로 옮기면</h4><ul class="rp-us">${us.map(x => `<li>${x.who ? `<b>${tx(x.who)}</b>` : ''}<p>${tx(x.so || x.text || x.what)}</p></li>`).join('')}</ul>` : '';
+    const rk = (b.risks || []).map(str).filter(Boolean).slice(0, 3);
+    const ctr = str(b.counter);
+    const warn = rk.length || ctr ? `<div class="rp-warn">${rk.length ? `<h4 class="rp-h">걸리는 것</h4><ul>${rk.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}${ctr ? `<p class="rp-ctr"><b>이 논리가 틀리려면</b>${tx(ctr)}</p>` : ''}</div>` : '';
+    return `<article data-g class="bd rp">
       <header><span class="ln-no">${i + 1}</span><span class="bd-kind">${esc(b.kind || '산업 리포트')}</span></header>
       <h3 class="bd-title">${esc(b.title || '')}</h3>
-      ${b.thesis ? `<p class="bd-issue">${tx(b.thesis)}</p>` : ''}${b.why_now ? `<p class="bd-premise"><b>왜 지금</b>${tx(b.why_now)}</p>` : ''}
-      ${flow}${nums}${us}${rk}
-      ${b.counter ? `<div class="bd-verdict"><b>틀리려면</b><p>${tx(typeof b.counter === 'string' ? b.counter : JSON.stringify(b.counter))}</p></div>` : ''}
-      <details class="bd-rep"><summary>원문</summary><p>${src}${b.file ? `<br><small>선정 리포트 폴더: ${esc(b.file)}</small>` : ''}</p></details>
+      <p class="rp-meta">${meta}${b.url ? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">원문</a>` : ''}</p>
+      ${b.thesis ? `<p class="rp-lead">${tx(b.thesis)}</p>` : ''}
+      ${b.why_now ? `<p class="rp-why"><b>왜 지금</b>${tx(b.why_now)}</p>` : ''}
+      ${fl}${grid}${ust}${warn}
     </article>`;
   }
   // 12/12 12:45 석스님 "렌즈에서 지난호를 클릭하면 렌즈 지난호가 나와야" — date가 있으면 그 판의 Lens(lens/<날짜>.json 논리 + lens/day/<날짜>.json 리포트 칸)
