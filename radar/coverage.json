@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T16:52+09:00",
+ "at": "2026-12-12T17:13+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -18,10 +18,10 @@
   },
   "TSM": {
    "missing": [
-    "eps",
     "capex"
    ],
    "filled": [
+    "eps",
     "gm",
     "op_margin",
     "rev_yoy"
@@ -41,14 +41,14 @@
    "ok": true
   },
   "AVGO": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "capex"
    ],
-   "filled": [],
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "reason": ""
   },
   "LLY": {
    "missing": [],
@@ -62,10 +62,10 @@
    "reason": ""
   },
   "BRK-A": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "eps"
    ],
-   "filled": [],
    "na": [
     "ar_yoy",
     "capex",
@@ -75,18 +75,19 @@
    ],
    "src": "SEC XBRL(코드 카드)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "WMT": {
    "ok": true
   },
   "SKHY": {
    "missing": [
-    "revenue",
     "eps",
     "capex"
    ],
-   "filled": [],
+   "filled": [
+    "revenue"
+   ],
    "na": [],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": true,
@@ -99,17 +100,17 @@
    "ok": true
   },
   "V": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "eps"
    ],
-   "filled": [],
    "na": [
     "gm",
     "inv_yoy"
    ],
    "src": "SEC XBRL",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "AMD": {
    "ok": true
@@ -140,10 +141,11 @@
   },
   "ASML": {
    "missing": [
-    "eps",
     "capex"
    ],
-   "filled": [],
+   "filled": [
+    "eps"
+   ],
    "na": [],
    "src": "보도자료(6-K 2026-10-14)",
    "yf": true,
@@ -153,14 +155,14 @@
    "ok": true
   },
   "COST": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "capex"
    ],
-   "filled": [],
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "reason": ""
   },
   "KO": {
    "ok": true
@@ -234,10 +236,10 @@
    "ok": true
   },
   "HSBC": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "eps"
    ],
-   "filled": [],
    "na": [
     "ar_yoy",
     "capex",
@@ -247,7 +249,7 @@
    ],
    "src": "보도자료(6-K 2026-10-27)",
    "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "reason": ""
   },
   "NVS": {
    "missing": [],
@@ -263,27 +265,27 @@
   },
   "AMAT": {
    "missing": [
-    "rev_yoy",
+    "rev_yoy"
+   ],
+   "filled": [
     "capex"
    ],
-   "filled": [],
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": false,
    "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "AZN": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
     "capex",
+    "eps",
     "revenue"
    ],
    "na": [],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "MS": {
    "ok": true
@@ -292,17 +294,16 @@
    "ok": true
   },
   "SHEL": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
     "capex",
+    "eps",
     "revenue"
    ],
    "na": [],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "RTX": {
    "missing": [],
@@ -318,11 +319,11 @@
    "ok": true
   },
   "RY": {
-   "missing": [
-    "revenue",
-    "eps"
+   "missing": [],
+   "filled": [
+    "eps",
+    "revenue"
    ],
-   "filled": [],
    "na": [
     "ar_yoy",
     "capex",
@@ -332,7 +333,7 @@
    ],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "reason": ""
   },
   "TMO": {
    "missing": [],
@@ -382,11 +383,12 @@
   },
   "SAP": {
    "missing": [
-    "revenue",
-    "eps",
     "capex"
    ],
-   "filled": [],
+   "filled": [
+    "eps",
+    "revenue"
+   ],
    "na": [],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": true,
@@ -435,26 +437,25 @@
    "ok": true
   },
   "DIS": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
+    "eps",
     "gm"
    ],
    "na": [],
    "src": "SEC XBRL",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "GEV": {
    "ok": true
   },
   "TD": {
-   "missing": [
-    "revenue",
-    "eps"
+   "missing": [],
+   "filled": [
+    "eps",
+    "revenue"
    ],
-   "filled": [],
    "na": [
     "ar_yoy",
     "capex",
@@ -464,7 +465,7 @@
    ],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "reason": ""
   },
   "MCD": {
    "ok": true
@@ -497,10 +498,9 @@
    "reason": ""
   },
   "C": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
+    "eps",
     "rev_yoy"
    ],
    "na": [
@@ -512,7 +512,7 @@
    ],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "ARM": {
    "missing": [],
@@ -525,54 +525,44 @@
    "reason": ""
   },
   "TTE": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
-    "capex"
+    "capex",
+    "eps"
    ],
    "na": [],
    "src": "보도자료(6-K 2026-10-29)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "BLK": {
    "ok": true
   },
   "ADI": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "eps"
    ],
-   "filled": [],
    "na": [],
    "src": "SEC XBRL",
    "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "reason": ""
   },
   "BHP": {
-   "missing": [
-    "revenue",
-    "eps",
-    "capex"
-   ],
-   "filled": [],
-   "na": [],
-   "src": "TOP100 표(최근 분기·참고)",
-   "yf": false,
-   "reason": "Yahoo 재무 아직 안 받음"
+   "ok": true
   },
   "ABT": {
    "ok": true
   },
   "QCOM": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "eps"
    ],
-   "filled": [],
    "na": [],
    "src": "SEC XBRL",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "WELL": {
    "missing": [],
@@ -634,10 +624,11 @@
   },
   "SONY": {
    "missing": [
-    "eps",
     "capex"
    ],
-   "filled": [],
+   "filled": [
+    "eps"
+   ],
    "na": [],
    "src": "보도자료(6-K 2026-11-05)",
    "yf": true,
@@ -814,10 +805,10 @@
    "reason": ""
   },
   "KKR": {
-   "missing": [
+   "missing": [],
+   "filled": [
     "eps"
    ],
-   "filled": [],
    "na": [
     "capex",
     "gm",
@@ -826,7 +817,7 @@
    ],
    "src": "SEC XBRL(코드 카드)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "PGR": {
    "ok": true
@@ -1193,8 +1184,7 @@
   {
    "t": "SKHY",
    "why": [
-    "매출 성장률 317.29% 이상치",
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
+    "매출 성장률 317.29% 이상치"
    ]
   },
   {
@@ -1204,25 +1194,7 @@
    ]
   },
   {
-   "t": "RY",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
-   "t": "SAP",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
    "t": "MUFG",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
-   "t": "TD",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
    ]
@@ -1235,11 +1207,11 @@
   }
  ],
  "counts": {
-  "filled": 48,
-  "missing": 43,
-  "na": 96,
+  "filled": 72,
+  "missing": 16,
+  "na": 104,
   "diff": 41,
-  "sanity": 8,
+  "sanity": 4,
   "checked": 99
  }
 }

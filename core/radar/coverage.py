@@ -28,11 +28,13 @@ for t in BANK | INSUR:
     NA[t] = {'gm', 'op_margin', 'capex', 'inv_yoy', 'ar_yoy'}
 for t in ASSET:
     NA[t] = {'gm', 'op_margin', 'inv_yoy', 'capex'}   # 운용사는 영업이익 줄 대신 수수료·실현 성과보수(12/12 점검 BX)
+NA['BHP'] = {'revenue', 'rev_yoy', 'gm', 'op_margin', 'eps', 'capex', 'inv_yoy', 'ar_yoy'}   # 반기 보고 — 분기 손익 없음(크로스 체크 ③ GPT 12/12)
 for t in ('UNH', 'ELV', 'CI', 'CVS', 'HUM', 'BKNG'):   # 건강보험(의료비 지출이 원가 대신)·온라인 여행(매출원가 줄 없음)
     NA[t] = {'gm'}
 for t in PAYNET:
     NA[t] = {'gm', 'inv_yoy'}
 # 상식 문턱
+VER = {}
 TOL = {'revenue': 0.015, 'gm': 1.5, 'op_margin': 3.0, 'eps_rel': 0.05, 'eps_abs': 0.03, 'capex': 0.10}
 
 
@@ -93,6 +95,8 @@ def yf_metrics(yf, q):
 
 def apply(out, hub):
     yfb = (_jl(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), {}) or {}).get('by') or {}
+    global VER
+    VER = (_jl(os.path.join(hub, 'core', 'radar', 'verified_numbers.json'), {}) or {}).get('by') or {}
     rep = {'at': D.datetime.now(D.timezone(D.timedelta(hours=9))).isoformat(timespec='minutes'), 'companies': {}, 'diffs': [], 'sanity': []}
     k = {'filled': 0, 'missing': 0, 'na': 0, 'diff': 0, 'sanity': 0, 'checked': 0}
     for tk, co in (out.get('companies') or {}).items():
@@ -119,6 +123,27 @@ def apply(out, hub):
             if have is None and ym.get(key) is not None:
                 n[key] = ym[key]
                 fill[key] = 'Yahoo 재무'
+        # 세 번째: 크로스 체크로 확인한 보도자료 숫자(verified_numbers.json — 원문 주소 붙음), 아직 빈 칸만
+        vf = (VER.get(tk) or {})
+        vpe, ppe = _d(vf.get('period_end')), _d(n.get('period_end') or n.get('period_end_yf'))
+        cd0 = _d(co.get('call_date'))
+        same = vf and ((ppe and vpe and abs((ppe - vpe).days) <= 10) or (not ppe and vpe and cd0 and 0 <= (cd0 - vpe).days <= 100))
+        if same:
+            usd_v = vf.get('ccy') == 'USD'
+            cand = {'gm': vf.get('gm'), 'op_margin': vf.get('op_margin'), 'eps': vf.get('eps'),
+                    'revenue': vf.get('revenue_m') if usd_v else None, 'capex': vf.get('capex_m') if usd_v else None}
+            for key, v in cand.items():
+                if key in na or key in prev_fill or key in fill or v is None or n.get(key) is not None:
+                    continue
+                n[key] = v
+                fill[key] = '보도자료(확인)'
+            if not usd_v and vf.get('eps') is not None and fill.get('eps'):
+                n['eps_ccy'] = vf.get('ccy')
+            if not usd_v and n.get('revenue') is None and n.get('rev_local') is None and vf.get('revenue_m') is not None:
+                n['rev_local'], n['rev_ccy'] = vf['revenue_m'], vf.get('ccy')
+                fill['revenue'] = '보도자료(확인)'
+            if fill and vf.get('url'):
+                n['fill_url'] = vf['url']
         if fill or prev_fill:
             n['fill'] = {**prev_fill, **fill}
             k['filled'] += len(fill)
