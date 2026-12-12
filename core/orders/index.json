@@ -21,10 +21,12 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "395f4c73b8fc",
-  "updated": "2026-12-11 21:39 KST",
-  "open": [],
-  "pending": false,
+  "hash": "4b322236f558",
+  "updated": "2026-12-12 17:12 KST",
+  "open": [
+   "O-hq-agy웹권한"
+  ],
+  "pending": true,
   "done_hash": "a22c3278fff1"
  },
  "paper": {
