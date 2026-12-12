@@ -197,7 +197,7 @@ async function showBrief(date, sub, active) {
   const asof = dayOf(e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
   try {
-    await need('w1.js?v=5');
+    await need('w1.js?v=6');
     if (!active()) return;
       if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
   } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -273,7 +273,7 @@ async function windIn(slot, t, g) {
   if (windHost.parentNode !== slot) slot.appendChild(windHost);
   if (!windReady) windReady = (async () => {
     await windFact();
-    await need('wind.js?v=11');
+    await need('wind.js?v=12');
     if (!window.WIND) throw new Error('wind');
     await WIND.mount(windHost.querySelector('#wind-app'));
     for (let i = 0; i < 80 && !windHost.querySelector('.wtab.on'); i++) await new Promise(r => setTimeout(r, 100));
@@ -291,7 +291,7 @@ window.windIn = windIn;
 async function showFlow(date, active) {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=5'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=6'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!active()) return;
   if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
   if (!el.querySelector('#slot-flow')) {

@@ -261,6 +261,12 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   #v-brief .w1-two .w1-qsvg{max-width:360px}
 }
 @media (min-width:1100px) and (max-height:900px){ #v-brief .w1-two .w1-qsvg{max-width:300px} }
+/* 지난 호 13형(높이 901 이상): 국면 글·신호 글 줄 간격과 크기를 조금 더 줄여 한 쪽 넘침 0(12/12 수신기 판정 — 최신 호는 그대로) */
+@media (min-width:1100px) and (min-height:901px){
+  #v-brief .w1-pst .w1-reg p{font-size:13.5px;line-height:1.4}
+  #v-brief .w1-pst .w1-foot li button{font-size:13px;line-height:1.4;padding-block:2px}
+  #v-brief .w1-pst .w1-foot li+li{margin-top:1px}
+}
 /* 세로·폰: 쌓는다(순서 그대로) */
 @media (max-width:1099px){
   .w1-three{grid-template-columns:1fr}

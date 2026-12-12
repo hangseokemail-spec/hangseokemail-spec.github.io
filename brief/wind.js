@@ -115,6 +115,9 @@
     js = js.split('return `${full ? "최근 3년" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`} 중 ${p}백분위`;').join('return window.POS3Y ? window.POS3Y(p, full ? "" : `기록 시작(${S.wind.start.slice(2, 7).replace("-", ".")}) 이후`) : `${full ? "최근 3년" : "기록 시작 이후"} 중 ${p}백분위`;');
     js = js.replace(/"\.tab"/g, '".wtab"');                       // Bridge 탭(.tab)과 섞이지 않게
     js = js.replace(/history\.replaceState\(/g, '(function(){})(');  // Bridge 주소(#wind)를 지우지 않게
+    // 풍향계 앱의 Esc 처리(document keydown)는 겹창을 닫아 #modal이 없어도 남는다 — 없으면 그냥 지나가게(12/12 수신기 판정 2)
+    js = js.replace('function closeInfo() { $("#modal").classList.remove("on"); }', 'function closeInfo() { const m = $("#modal"); if (m) m.classList.remove("on"); }')
+      .split('$("#modal").classList.contains("on")').join('($("#modal") || document.createElement("i")).classList.contains("on")');
     js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.66) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
     return js;
   }

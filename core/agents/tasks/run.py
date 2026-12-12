@@ -694,7 +694,7 @@ def push_now(msg):
     with GIT_LOCK:
         g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
         br = (g('symbolic-ref', '--short', 'HEAD').stdout or '').strip() or 'main'
-        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req')
+        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req', 'core/agents/tasks/req', 'core/agents/muse/req')  # 윤문 대체 길이 쓰는 일감도
         if g('diff', '--cached', '--quiet').returncode == 0:
             return
         g('commit', '-qm', msg)
@@ -906,6 +906,45 @@ def to_muse(req, why):
     return mid
 
 
+ROUTING = os.path.join(ROOT, 'core', 'agents', 'routing.json')
+GPT_CHECK_HEAD = ('[GPT 검수 — 윤문 대체 길(routing.json polish): 아래 같은 지시의 초고를 논리·숫자·중복·표현 기준으로 검수한다. '
+                  '고칠 곳마다 원문·고친 문장·까닭을 낸다. 문장 전체 다듬기는 뮤즈가 따로 한다]\n\n')
+GPT_CHECK_DROP = ('to', 'job', 'slot', 'seat', 'model', 'effort', 'key', 'redo', 'trial', 'not_before', 'chat_fallback', 'api_fallback')
+
+
+def polish_alt_on(req):
+    """윤문 일감(rules: polish)이고 배치표 polish.alt에 gpt·muse가 다 있으면 True — 12/12 21:06 석스님
+    "안티그래비티 있을 때는 그걸로 하고 없으면 gpt, 뮤즈 써"(제미나이 채팅 대신)."""
+    if req.get('rules') != 'polish':
+        return False
+    try:
+        alt = str(json.load(open(ROUTING, encoding='utf-8')).get('jobs', {}).get('polish', {}).get('alt') or '').lower()
+    except Exception:
+        return False
+    return 'gpt' in alt and 'muse' in alt
+
+
+def to_polish_alt(req, why):
+    """윤문 대체 길: 같은 지시로 GPT 검수 일감(req/<id>-gpt-check.json, 다음 실행에서 돎) + 뮤즈 윤문 일감(muse/req/m-<id>.md).
+    이미 만들었으면 그 번호. 뮤즈 우편함이 아직 안 닿았어도(state post != ok) 파일은 써 둔다 — sync가 닿으면 보냄."""
+    gid = req['id'] + '-gpt-check'
+    p = os.path.join(REQ, gid + '.json')
+    if not os.path.exists(p):
+        g = {k: v for k, v in req.items() if k not in GPT_CHECK_DROP}
+        g.update(id=gid, to='gpt', title=(req.get('title') or req['id']) + ' — GPT 검수(윤문 대체)',
+                 prompt=GPT_CHECK_HEAD + req['prompt'], polish_alt_of=req['id'], why=why[:160])
+        os.makedirs(REQ, exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f:
+            json.dump(g, f, ensure_ascii=False, indent=1)
+    return gid, to_muse(req, '윤문 대체 길(뮤즈 윤문) — ' + why)
+
+
+def polish_alt_res(req, why, prev=None):
+    gid, mid = to_polish_alt(req, why)
+    msg = f'{why} → 윤문 대체 길: GPT 검수 {gid} + 뮤즈 윤문 {mid}' + ('' if muse_ok() else '(뮤즈 우편함 아직 안 닿음 — 닿으면 보냄)')
+    return dict(prev or {}, error=msg, chat=True, route='muse+gpt(윤문 대체)')
+
+
 def _run_one(who, fn, req, tmo):
     if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
@@ -916,6 +955,8 @@ def _run_one(who, fn, req, tmo):
             res = run_grok(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), approve=bool(req.get('grok_approve')))
         elif who == 'api':  # 배치표 claude_api 자리
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low() and polish_alt_on(req):
+            res = polish_alt_res(req, f'agy 제미나이 주간 {AGY_FLOOR}% 아래')
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
             # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남긴다.
             # 12/12 17:08 석스님 "gpt는 유지 … 앞으로도 gpt 활용해": 채팅 통로는 느려(5분~1시간) 협의체·검토 마감을 놓쳤으므로
@@ -964,7 +1005,9 @@ def _run_one(who, fn, req, tmo):
             ep = err_path(req['id'], 'gemini')
             tries = (json.load(open(ep, encoding='utf-8')).get('tries', 0) if os.path.exists(ep) else 0) + 1
             hard = any(w in res['error'] for w in (' auth', ' quota', 'agy 명령 없음'))
-            if hard or tries >= MAX_TRY:
+            if (hard or tries >= MAX_TRY) and polish_alt_on(req):
+                res = polish_alt_res(req, res['error'][:200], res)
+            elif hard or tries >= MAX_TRY:
                 res = dict(res, error=res['error'] + f' → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, res["error"])})', chat=True)
         return res
 

@@ -33,7 +33,7 @@
   const newHighOf = d => once('nh' + d, () => get(`../core/data/newhigh/${d}.json`)
     .then(x => x && x.date === d && Array.isArray(x.sectors) && Array.isArray(x.top40) ? x : null))
     .catch(() => null);
-  const zoneWords = () => once('wz', () => need('wind.js?v=11').then(() => true).catch(() => false));   // 앱 화면은 띄우지 않고 구간 이름 함수만
+  const zoneWords = () => once('wz', () => need('wind.js?v=12').then(() => true).catch(() => false));   // 앱 화면은 띄우지 않고 구간 이름 함수만
   // 지난 호(12/12 석스님 19:32 "그때 당시 값으로"): CUT = 판 기준일(미국 장 날짜). 최신 판이면 ''(지금과 똑같이).
   let CUT = '';
   const dayBack = (d, k) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
@@ -272,7 +272,7 @@
       : '첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.';
     const fb = ['규칙값', '코드판'].includes(B.by) ? '오늘은 판단이 빠져 숫자 칸만 실었다.' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다.' : '';
     el.classList.add('op');
-    el.innerHTML = `${head(e)}${PB}<div class="w1b">
+    el.innerHTML = `${head(e)}${PB}<div class="w1b${past ? ' w1-pst' : ''}">
       <section class="w1-reg" aria-label="지금 국면"><p class="w1-k">지금 국면</p><div><h1 data-textfit="off">${esc(R.name || '판단 빠짐')}</h1>${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div></section>
       <div class="w1-three${hidePulse ? ' w1-two' : ''}">
         <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>${(((BB.d || {}).w || {}).dates || []).length ? `${esc(short(BB.d.w.dates[Math.max(0, windK(BB.d.w))]))} 마감` : '바람이 얼마나 센가'}</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
