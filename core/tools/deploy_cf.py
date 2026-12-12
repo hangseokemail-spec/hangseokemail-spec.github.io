@@ -270,7 +270,34 @@ def build_and_deploy(a, site, tmpdirs):
     if r.returncode == 0 and 'Deployment complete' not in out:   # 12/11: 죽었는데 0으로 끝나는 일 막기
         print('wrangler가 "Deployment complete"를 내지 않음 — 실패로 봄')
         sys.exit(1)
+    if r.returncode == 0:
+        api_check()
     sys.exit(r.returncode)
+
+
+def api_check():
+    """12/12 B 제안(레이더 원문 'Unexpected token <'): 함수가 빠진 배포면 /api/radar/*가 루트 index.html(200 text/html)로 떨어진다.
+    배포 뒤 health가 JSON인지 한 번 보고, 아니면 전략실 편지를 남긴다(배포 자체는 실패로 치지 않음 — 정적 화면은 정상이므로)."""
+    import time, urllib.request, datetime as dt
+    time.sleep(20)
+    ct, code = '', 0
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen('https://seoks.app/api/radar/qa/health', timeout=15) as res:
+                code, ct = res.status, res.headers.get('Content-Type', '')
+        except Exception as e:  # noqa: BLE001
+            code, ct = getattr(e, 'code', 0), str(getattr(e, 'headers', {}) and e.headers.get('Content-Type', '') or e)
+        if 'json' in ct:
+            print(f'레이더 API 확인: {code} {ct}')
+            return
+        time.sleep(15)
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+    hub = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    f = os.path.join(hub, 'core/signal/hq/inbox', now.strftime('%Y%m%d-%H%M') + '-배포-레이더API-JSON아님.md')
+    open(f, 'w', encoding='utf-8').write(f"# 배포 뒤 레이더 API가 JSON이 아님 ({code} {ct[:80]})\n- 보낸 곳: deploy-site(deploy_cf.py)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 문제\n\n"
+        f"seoks.app/api/radar/qa/health가 JSON을 내지 않는다 — Pages 함수가 빠진 배포일 수 있음(원문·번역이 'Unexpected token <'로 깨짐).\n\n"
+        f"## 대안\n- deploy-site를 한 번 더 돌리고 로그의 'Pages 함수 실음' 줄을 본다. 5xx text/html이면 함수 예외, 502 빈 본문이면 seoks-radar-api 재시작.\n")
+    print('레이더 API가 JSON이 아님 — 전략실 편지 남김')
 
 
 if __name__ == '__main__':
