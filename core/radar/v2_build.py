@@ -473,6 +473,11 @@ def refresh(path, L, outd, hub=None):
         tenq_cards.apply(out, hub)
     except (Exception, SystemExit) as e:
         print('10-Q 정독 칸 건너뜀:', e)
+    try:  # 고급 분석 칸(advanced.py, 12/12)
+        import advanced
+        advanced.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')), L, reaction_read)
+    except Exception as e:
+        print('고급 칸 건너뜀:', e)
     os.makedirs(outd, exist_ok=True)
     json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(make_public(out), open(os.path.join(outd, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -694,6 +699,11 @@ def main():
         tenq_cards.apply(out, H)
     except (Exception, SystemExit) as e:
         print('10-Q 정독 칸 건너뜀:', e)
+    try:  # 고급 분석 칸(advanced.py, 12/12 B 일감 — 시장 예상 대비·전망 절대 기간·사다리·보도자료 조정 EPS)
+        import advanced
+        advanced.apply(out, H, L, reaction_read)
+    except Exception as e:
+        print('고급 칸 건너뜀:', e)
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     pub = make_public(out)

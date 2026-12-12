@@ -88,6 +88,8 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .next{margin-top:16px;font-size:14px;color:var(--sub)}
 .next a{color:var(--blue);font-weight:600}
 /* 질의응답 */
+.beat{margin-top:26px;padding:12px 14px;border:1px solid var(--soft);border-radius:12px;font-size:15px;line-height:1.6}.beat .k{font-weight:800;margin-right:8px}.beat .it{display:block;word-break:keep-all}.beat .src{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
+.gd .ld{display:block;font-weight:500;font-size:13px;color:var(--sub)}
 .gd{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}.gd td{overflow-wrap:anywhere;word-break:keep-all;vertical-align:top}.gd td:first-child{width:44%}.gd td:last-child{width:52px;text-align:right}
 .gd td{padding:11px 8px 11px 0;border-bottom:1px solid var(--soft);vertical-align:top}
 .gd tr:last-child td{border-bottom:0}
@@ -727,6 +729,7 @@ function company(c) {
   const hist = (c.history || []);
   const acc = n.rev_yoy != null && n.rev_yoy_prev != null ? n.rev_yoy - n.rev_yoy_prev : null;
   const gnext = n.guide_next_vs_actual;
+  H.push(beatHTML(c));  // 12/12 B 일감: 시장 예상(발표 직전 컨센서스) 대비 — 시장이 실제로 반응하는 숫자를 숫자 칸 맨 위에
   H.push(`<div class="tiles">
     <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${[n.revenue != null ? money(n.revenue) : '', n.rev_yoy_prev != null ? `지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b>` : ''].filter(Boolean).join(' · ') || (n.src ? esc(n.src) : '')}</div>${spark(hist.map(h => h.yoy))}</div>
     <div class="tile"><div class="k">다음 분기 전망</div>${guideTile(c, n, gnext)}</div>
@@ -745,7 +748,7 @@ function company(c) {
   // 4) 회사가 내놓은 전망 — 앞에서 쓴 인용은 빼고
   const gd = (c.guide || []).filter(g => !S.dup({text: g.item + ' ' + g.value, quote: g.quote}));
   gd.forEach(g => S.add({text: g.item + ' ' + g.value, quote: g.quote}));
-  if (gd.length) H.push(`<section><div class="wrap"><h2>회사가 내놓은 전망</h2><table class="gd">${gd.map(g => `<tr><td>${esc(g.item)}</td><td class="gv">${esc(g.value)}</td><td>${g.vs_prev ? `<span class="gc ${/올림|상향/.test(g.vs_prev) ? 'up' : /내림|하향/.test(g.vs_prev) ? 'dn' : 'mu'}">${esc(g.vs_prev)}</span>` : ''}</td></tr>`).join('')}</table>`
+  if (gd.length) H.push(`<section><div class="wrap"><h2>회사가 내놓은 전망</h2><table class="gd">${gd.map(g => `<tr><td>${esc(g.item)}</td><td class="gv">${esc(g.value)}${ladderTxt(g)}</td><td>${g.vs_prev ? `<span class="gc ${/올림|상향/.test(g.vs_prev) ? 'up' : /내림|하향/.test(g.vs_prev) ? 'dn' : 'mu'}">${esc(g.vs_prev)}</span>` : ''}</td></tr>`).join('')}</table>`
     + (() => { const more = S.take((c.claims || []).map(x => ({text: x.text, quote: x.quote, topic: x.topic, dir: x.dir})), 8); return more.length ? `<button class="more" data-fold="claims">경영진이 한 다른 말 ${more.length}개</button><ul class="items fold" id="f-claims">${more.map(x => `<li><span class="ic ${x.dir==='up'?'g':x.dir==='down'?'r':'n'}">${x.dir==='up'?'↑':x.dir==='down'?'↓':'·'}</span><span class="tx"><span class="mu">${esc(x.topic || '')}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`).join('')}</ul>` : ''; })()
     + `</div></section>`);
   if (ch.length && gd.length) { H.splice(d0, 0, '<div class="duo">'); H.push('</div>'); }
@@ -1287,6 +1290,22 @@ function listPage(chainId) {
 }
 
 /* 다음 분기 전망 칸 — 12/12 석스님 "다음분기 전망 없었다면 없었다고 써주고": 숫자 판정(guide_dir)이 없으면 콜의 전망 목록에서 다음 분기 것을 찾고, 그래도 없으면 '내놓지 않음' */
+function beatHTML(c) {  // co.beat(core/radar/advanced.py) — 넘음/밑돎 %, EPS는 조정·GAAP 둘 다(정의 꼬리표)
+  const b = c.beat; if (!b) return '';
+  const it = [], wd = v => v > 0 ? '넘음' : v < 0 ? '밑돎' : '맞음';
+  if (b.rev) it.push(`<span class="it">매출 ${money(b.rev.actual)} · 예상 ${money(b.rev.cons)} <b class="${cls(b.rev.pct)}">${pct(b.rev.pct)} ${wd(b.rev.pct)}</b></span>`);
+  if (b.eps) { const e = b.eps; const a = e.actual_adj != null ? `조정 EPS $${e.actual_adj.toFixed(2)}` : ''; const g = e.actual_gaap != null ? `GAAP $${e.actual_gaap.toFixed(2)}` : '';
+    it.push(`<span class="it">${[a, g].filter(Boolean).join(' · ')} · 예상 $${e.cons.toFixed(2)}${e.pct != null ? ` <b class="${cls(e.pct)}">${pct(e.pct)} ${wd(e.pct)}</b>` : ''}</span>`); }
+  for (const [k, lb] of [['next_guide_vs_cons', '다음 분기 매출 전망'], ['fy_guide_vs_cons', '연간 매출 전망']]) { const x = b[k]; if (x) it.push(`<span class="it">${lb}(중간값) ${money(x.mid)} · 예상 ${money(x.cons)} <b class="${cls(x.pct)}">${pct(x.pct)} ${x.pct > 0 ? '위' : x.pct < 0 ? '밑' : '같음'}</b></span>`); }
+  if (!it.length) return '';
+  const src = ['예상 = 발표 직전 컨센서스(' + esc(b.cons_src || '') + (b.n ? `, 애널리스트 ${b.n}명` : '') + (b.cons_asof ? `, ${md(b.cons_asof)} 기준` : '') + ')', b.eps && b.eps.adj_src ? '조정 EPS: ' + esc(b.eps.adj_src) : ''].filter(Boolean).join(' · ');
+  return `<div class="beat"><span class="k">시장 예상 대비</span>${it.join('')}<span class="src">${src}</span></div>`;
+}
+function ladderTxt(g) {  // 같은 항목 지난 콜 값 → 이번 값(12/12 B 일감 '전망 변화 사다리')
+  const l = g.ladder; if (!l) return '';
+  const ch = l.kind === 'money' ? (l.chg_pct == null ? '' : ` (${pct(l.chg_pct)})`) : (l.chg_pp == null ? '' : ` (${l.chg_pp > 0 ? '+' : l.chg_pp < 0 ? '−' : ''}${Math.abs(l.chg_pp).toFixed(1)}%p)`);
+  return `<span class="ld">지난 콜 ${esc(l.prev)} →${ch}</span>`;
+}
 function guideTile(c, n, gnext) {
   if (n.guide_dir) return `<div class="v ${n.guide_dir==='raise'?'up':n.guide_dir==='cut'?'dn':''}">${n.guide_dir === 'raise' ? '올림' : n.guide_dir === 'cut' ? '내림' : '유지'}</div><div class="d">${gnext != null ? '이번 분기보다 ' + pct(gnext) + ' 더 벌겠다' : ''}${n.beat_vs_guide != null ? '<br>지난 전망보다 ' + pct(n.beat_vs_guide) + (n.beat_vs_guide >= 0 ? ' 더 벌었다' : ' 못 벌었다') : ''}</div>`;
   const gd = c.guide || [];

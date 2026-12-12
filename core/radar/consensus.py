@@ -8,6 +8,7 @@ core/data/yf_est_q0.json은 45일만 둔다. 그래서 회사·분기마다 '발
   · core/data/earnings_cal.json·earnings_cal_ahead.json(Finnhub 발표일·장 전/뒤·예상치·실제치) · core/radar/universe.json(명부)
 쓰는 것: core/radar/consensus.json — 공개 가능한 숫자만(매출·EPS 평균, 애널리스트 수, 기준일, 출처).
   by[티커][미국 발표일] = {fq, hour, eps:{avg,n,src,asof}, rev:{avg(백만 달러),n,src,asof}, next:{eps,rev(백만 달러),n,asof}(+1q — 다음 분기 전망과 맞대기),
+                          fy0·fy1:{eps,rev}(0y·+1y — 연간 전망과 맞대기),
                           fh:{eps,rev(백만 달러)}(Finnhub 예상, 두 번째 집계), actual_fh:{eps,rev}(Finnhub 실제 — 조정 EPS인 경우가 많음), frozen}
 규칙: 발표 전 = 받은 시각 < 발표 시각(장 뒤 = 미국 날짜 20:00 UTC, 그 밖 09:00 UTC — surp2와 같음). 발표 시각이 지나면 frozen=true,
   그 뒤로는 eps·rev·next를 다시 쓰지 않는다(actual_fh만 채움). 발표일보다 3일 넘게 묵은 스냅샷·Finnhub와 25% 넘게 다른 값(다른 분기)은 버림.
@@ -139,6 +140,10 @@ class Book:
                 for k, src in (('eps', ee.get('0q') or {}), ('rev', re_.get('0q') or {})):
                     if e.get(k) and e[k].get('asof') == d and num(src.get('numberOfAnalysts')) is not None:
                         e[k]['n'] = int(src['numberOfAnalysts'])
+                for fk, pk in (('fy0', '0y'), ('fy1', '+1y')):  # 연간 전망과 맞대기(4분기 콜이면 새 해 = +1y)
+                    ye_, yr_ = ee.get(pk) or {}, re_.get(pk) or {}
+                    if num(ye_.get('avg')) is not None or num(yr_.get('avg')) is not None:
+                        e[fk] = {'eps': num(ye_.get('avg')), 'rev': m(yr_.get('avg')), 'src': f'야후 {pk} 평균', 'asof': d}
                 n1e, n1r = ee.get('+1q') or {}, re_.get('+1q') or {}
                 if num(n1e.get('avg')) is not None or num(n1r.get('avg')) is not None:
                     e['next'] = {'eps': num(n1e.get('avg')), 'rev': m(n1r.get('avg')), 'n': int(n1r['numberOfAnalysts']) if num(n1r.get('numberOfAnalysts')) else None,
