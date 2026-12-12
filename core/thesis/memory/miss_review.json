@@ -6,10 +6,11 @@
    "kind": "fast",
    "dir": "+",
    "cause": "사전 관측 없음",
-   "R": null,
+   "R": -0.17,
    "lines": [],
    "dist": [],
-   "checked": "2026-12-11"
+   "checked": "2026-12-12",
+   "meaningful": false
   },
   "2026-12-08|px:CIBR|fast5": {
    "day": "2026-12-08",
@@ -17,12 +18,13 @@
    "kind": "fast5",
    "dir": "+",
    "cause": "사전 관측 없음",
-   "R": null,
+   "R": -0.17,
    "lines": [],
    "dist": [],
-   "checked": "2026-12-11"
+   "checked": "2026-12-12",
+   "meaningful": false
   }
  },
  "_설명": "놓침 의미 판정(7-1) — meaningful 참이면 석코노미 인뎁스 후보 1순위로 넘김, 거짓이면 내부 보관. 값 없음.",
- "updated": "2026-12-11"
+ "updated": "2026-12-12"
 }
