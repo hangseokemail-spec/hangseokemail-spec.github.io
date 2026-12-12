@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T17:52+09:00",
+ "at": "2026-12-12T20:02+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -128,10 +128,11 @@
   "XOM": {
    "missing": [],
    "filled": [
-    "gm",
     "op_margin"
    ],
-   "na": [],
+   "na": [
+    "gm"
+   ],
    "src": "SEC XBRL",
    "yf": true,
    "reason": ""
@@ -172,7 +173,9 @@
    "filled": [
     "op_margin"
    ],
-   "na": [],
+   "na": [
+    "gm"
+   ],
    "src": "SEC XBRL",
    "yf": true,
    "reason": ""
@@ -468,7 +471,14 @@
    "reason": ""
   },
   "MCD": {
-   "ok": true
+   "missing": [],
+   "filled": [
+    "gm"
+   ],
+   "na": [],
+   "src": "SEC XBRL",
+   "yf": true,
+   "reason": ""
   },
   "VZ": {
    "missing": [],
@@ -656,7 +666,9 @@
     "capex",
     "op_margin"
    ],
-   "na": [],
+   "na": [
+    "gm"
+   ],
    "src": "SEC XBRL",
    "yf": true,
    "reason": ""
@@ -852,35 +864,11 @@
  },
  "diffs": [
   {
-   "t": "META",
-   "k": "revenue",
-   "ours": 64601.0,
-   "yahoo": 63504.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
    "t": "BRK-A",
    "k": "revenue",
    "ours": 74322.0,
    "yahoo": 117593.0,
    "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "V",
-   "k": "revenue",
-   "ours": 12139.0,
-   "yahoo": 15615.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "V",
-   "k": "op_margin",
-   "ours": 59.8,
-   "yahoo": 49.5,
-   "src": "SEC XBRL",
    "end": "2026-09-30"
   },
   {
@@ -924,58 +912,10 @@
    "end": "2026-09-30"
   },
   {
-   "t": "CVX",
-   "k": "gm",
-   "ours": 44.0,
-   "yahoo": 34.4,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "MS",
-   "k": "revenue",
-   "ours": 20338.0,
-   "yahoo": 18871.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "CAT",
-   "k": "gm",
-   "ours": 35.5,
-   "yahoo": 33.7,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
    "t": "CAT",
    "k": "capex",
    "ours": 697.0,
    "yahoo": 1064.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "AMGN",
-   "k": "revenue",
-   "ours": 10365.0,
-   "yahoo": 9883.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "AMGN",
-   "k": "gm",
-   "ours": 73.1,
-   "yahoo": 76.7,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "LIN",
-   "k": "op_margin",
-   "ours": 22.9,
-   "yahoo": 27.1,
    "src": "SEC XBRL",
    "end": "2026-09-30"
   },
@@ -992,30 +932,6 @@
    "k": "revenue",
    "ours": 11232.0,
    "yahoo": 20061.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "DIS",
-   "k": "op_margin",
-   "ours": 19.2,
-   "yahoo": 15.7,
-   "src": "SEC XBRL",
-   "end": "2026-10-03"
-  },
-  {
-   "t": "MCD",
-   "k": "revenue",
-   "ours": 7157.0,
-   "yahoo": 6967.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "MCD",
-   "k": "gm",
-   "ours": 90.4,
-   "yahoo": 60.5,
    "src": "SEC XBRL",
    "end": "2026-09-30"
   },
@@ -1044,38 +960,6 @@
    "end": "2026-09-30"
   },
   {
-   "t": "TMUS",
-   "k": "capex",
-   "ours": 2270.0,
-   "yahoo": 2594.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "SHOP",
-   "k": "op_margin",
-   "ours": 15.2,
-   "yahoo": 18.4,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "SHOP",
-   "k": "capex",
-   "ours": 2.0,
-   "yahoo": 101.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "UNP",
-   "k": "revenue",
-   "ours": 7197.0,
-   "yahoo": 6813.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
    "t": "SONY",
    "k": "gm",
    "ours": 32.97,
@@ -1092,90 +976,10 @@
    "end": "2026-09-30"
   },
   {
-   "t": "COP",
-   "k": "gm",
-   "ours": 61.8,
-   "yahoo": 33.8,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "T",
-   "k": "op_margin",
-   "ours": 12.7,
-   "yahoo": 23.1,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "ISRG",
-   "k": "op_margin",
-   "ours": 19.4,
-   "yahoo": 34.2,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "BX",
-   "k": "revenue",
-   "ours": 3062.9,
-   "yahoo": 2857.8,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "CRWV",
-   "k": "gm",
-   "ours": 67.7,
-   "yahoo": 12.4,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "CEG",
-   "k": "op_margin",
-   "ours": 7.7,
-   "yahoo": -0.6,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-06-30"
-  },
-  {
-   "t": "VST",
-   "k": "revenue",
-   "ours": 6347.0,
-   "yahoo": 5992.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "VST",
-   "k": "op_margin",
-   "ours": 26.9,
-   "yahoo": 33.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "CI",
-   "k": "revenue",
-   "ours": 73683.0,
-   "yahoo": 68867.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
    "t": "BSX",
    "k": "capex",
    "ours": 180.0,
    "yahoo": 251.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "SYK",
-   "k": "op_margin",
-   "ours": 15.9,
-   "yahoo": 20.4,
    "src": "SEC XBRL(코드 카드)",
    "end": "2026-09-30"
   }
@@ -1206,12 +1010,199 @@
    ]
   }
  ],
+ "known": [
+  {
+   "t": "META",
+   "k": "revenue",
+   "ours": 64601.0,
+   "yahoo": 63504.0,
+   "end": "2026-09-30",
+   "why": "Yahoo 매출이 자기 원가+매출총이익(64,601)과도 안 맞음 — 원문 Revenue 64,601"
+  },
+  {
+   "t": "V",
+   "k": "revenue",
+   "ours": 12139.0,
+   "yahoo": 15615.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 고객 인센티브 차감 전 총매출 — 원문 Net revenue"
+  },
+  {
+   "t": "V",
+   "k": "op_margin",
+   "ours": 59.8,
+   "yahoo": 49.5,
+   "end": "2026-09-30",
+   "why": "원문 Operating income 7,262 ÷ Net revenue 12,139"
+  },
+  {
+   "t": "MS",
+   "k": "revenue",
+   "ours": 20338.0,
+   "yahoo": 18871.0,
+   "end": "2026-09-30",
+   "why": "원문 Net revenues(이자비용 차감 후)"
+  },
+  {
+   "t": "CAT",
+   "k": "gm",
+   "ours": 35.5,
+   "yahoo": 33.7,
+   "end": "2026-09-30",
+   "why": "Yahoo 원가에 금융상품 이자비용 포함 — 원문 Cost of goods sold"
+  },
+  {
+   "t": "AMGN",
+   "k": "revenue",
+   "ours": 10365.0,
+   "yahoo": 9883.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 제품 매출만 — 원문 Total revenues(기타 매출 포함)"
+  },
+  {
+   "t": "AMGN",
+   "k": "gm",
+   "ours": 73.1,
+   "yahoo": 76.7,
+   "end": "2026-09-30",
+   "why": "Yahoo는 제품 매출을 분모로 — 원문 총매출−Cost of sales"
+  },
+  {
+   "t": "LIN",
+   "k": "op_margin",
+   "ours": 22.9,
+   "yahoo": 27.1,
+   "end": "2026-09-30",
+   "why": "Yahoo는 구조조정 비용 일부 제외 — 원문 Operating profit(GAAP)"
+  },
+  {
+   "t": "DIS",
+   "k": "op_margin",
+   "ours": 19.2,
+   "yahoo": 15.7,
+   "end": "2026-10-03",
+   "why": "손익계산서에 영업이익 줄 없음 — 우리 값은 부문 영업이익 합계(회사 대표 지표), Yahoo는 매출−비용(구조조정 전)"
+  },
+  {
+   "t": "MCD",
+   "k": "revenue",
+   "ours": 7157.0,
+   "yahoo": 6967.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 'Other revenues' 제외 — 원문 Total revenues"
+  },
+  {
+   "t": "TMUS",
+   "k": "capex",
+   "ours": 2270.0,
+   "yahoo": 2594.0,
+   "end": "2026-09-30",
+   "why": "원문 유형자산 취득(자본화 이자 포함) — Yahoo는 주파수 면허 구입 포함"
+  },
+  {
+   "t": "SHOP",
+   "k": "op_margin",
+   "ours": 15.2,
+   "yahoo": 18.4,
+   "end": "2026-09-30",
+   "why": "Yahoo는 'Transaction and loan losses' 제외 — 원문 Income from operations"
+  },
+  {
+   "t": "SHOP",
+   "k": "capex",
+   "ours": 2.0,
+   "yahoo": 101.0,
+   "end": "2026-09-30",
+   "why": "원문 유형자산 취득 — Yahoo는 무형자산 취득 포함"
+  },
+  {
+   "t": "UNP",
+   "k": "revenue",
+   "ours": 7197.0,
+   "yahoo": 6813.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 화물 매출만 — 원문 Total operating revenues"
+  },
+  {
+   "t": "T",
+   "k": "op_margin",
+   "ours": 12.7,
+   "yahoo": 23.1,
+   "end": "2026-09-30",
+   "why": "Yahoo는 자산 손상·구조조정 제외 — 원문 Operating Income(GAAP)"
+  },
+  {
+   "t": "ISRG",
+   "k": "op_margin",
+   "ours": 19.4,
+   "yahoo": 34.2,
+   "end": "2026-09-30",
+   "why": "Yahoo는 반독점 소송 합의금 제외 — 원문 Income from operations(GAAP)"
+  },
+  {
+   "t": "BX",
+   "k": "revenue",
+   "ours": 3062.9,
+   "yahoo": 2857.8,
+   "end": "2026-09-30",
+   "why": "원문 GAAP Total Revenues — Yahoo는 다른 정의"
+  },
+  {
+   "t": "CRWV",
+   "k": "gm",
+   "ours": 67.7,
+   "yahoo": 12.4,
+   "end": "2026-09-30",
+   "why": "Yahoo 원가에 'Technology and infrastructure'(서버 감가상각) 포함 — 원문 Cost of revenue 줄"
+  },
+  {
+   "t": "CEG",
+   "k": "op_margin",
+   "ours": 7.7,
+   "yahoo": -0.6,
+   "end": "2026-06-30",
+   "why": "원문 Operating income(GAAP) — Yahoo 그 분기 값이 원문과 다름"
+  },
+  {
+   "t": "VST",
+   "k": "revenue",
+   "ours": 6347.0,
+   "yahoo": 5992.0,
+   "end": "2026-09-30",
+   "why": "원문 Operating revenues — Yahoo는 다른 정의"
+  },
+  {
+   "t": "VST",
+   "k": "op_margin",
+   "ours": 26.9,
+   "yahoo": 33.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 자산 손상 제외 — 원문 Operating income(GAAP)"
+  },
+  {
+   "t": "CI",
+   "k": "revenue",
+   "ours": 73683.0,
+   "yahoo": 68867.0,
+   "end": "2026-09-30",
+   "why": "원문 Total revenues(약국·보험료·수수료·투자수익)"
+  },
+  {
+   "t": "SYK",
+   "k": "op_margin",
+   "ours": 15.9,
+   "yahoo": 20.4,
+   "end": "2026-09-30",
+   "why": "Yahoo는 영업권 등 손상 제외 — 원문 Operating income(GAAP)"
+  }
+ ],
  "counts": {
   "filled": 72,
   "missing": 16,
-  "na": 104,
-  "diff": 41,
+  "na": 107,
+  "diff": 15,
   "sanity": 4,
-  "checked": 99
+  "checked": 99,
+  "known": 23
  }
 }
