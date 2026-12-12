@@ -3677,6 +3677,49 @@
    "tested": "12/1 작업공간 가짜 rclone·가짜 장부로 옮김·전달됨·회신 올림·장부 시험"
   },
   {
+   "name": "agent-post-sync",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "watch": [
+    {
+     "paths": [
+      "core/agents/muse/req"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/agents/muse/sync.py --check",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/agents/muse/sync.py run"
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/muse/out",
+     "core/agents/muse/state.json",
+     "core/signal/hq/inbox",
+     "core/agents/agent_eval.jsonl"
+    ],
+    "message": "뮤즈 우편함 sync {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "비공개 agent-post를 서버 git 자격(GITHUB_TOKEN 범위)으로 받음 — 토큰은 코드에 안 씀",
+   "mem_mb": 30,
+   "mem_src": "추정(git·표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "O-hq-뮤즈통로 ②(석스님 12/12 19:01 \"b로 가자\" — B 실행기 12/12): 허브 core/agents/muse/req/*.md → 비공개 hangseokemail-spec/agent-post muse/req/(처음이면 muse/req·out·README 만듦), agent-post muse/out/*.md → 허브 core/agents/muse/out/ + hq 편지 <시각>-muse-결과.md + agent_eval.jsonl(who muse, 분). 30시간 결과 없으면 -muse-막힘. 저장소가 없거나 토큰 범위 밖이면 state.json post=missing·hq 편지 한 번, 6시간마다 다시 봄. 깨움 메일은 state.json wake_pending을 지메일 연결 세션이 보냄(GMAIL_RULES.md). 할 일 없으면 skip_if(ls-remote 한 번)",
+   "late_ok_min": 4
+  },
+  {
    "name": "runner-log",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

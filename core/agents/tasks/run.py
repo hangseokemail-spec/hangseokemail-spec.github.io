@@ -1,7 +1,7 @@
 """GPT·제미나이·Claude(D줄) 일감 통로(서버 작업 agent-tasks — 선생님 2026-12-07 20:17 "gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게").
 
 req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌려 out/<id>.<gpt|gemini|claude>.<json|md> 에 쓴다.
-  req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"claude"|"grok"|"both"|["gemini","claude"], "title": "...", "prompt": "...",
+  req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"claude"|"grok"|"muse"|"both"|["gemini","claude"], "title": "...", "prompt": "...",
             "want": "json"|"md", "not_before": "2026-12-08T06:20+09:00"(선택), "timeout_min": 20(선택)}
   제미나이 줄: "model": "neon"|"carbon"|"hydrogen"|"orchestrator"|"gemini-4-…"(선택 — 없으면 kind로 models.json 기본값), "effort": "low"|"medium"|"high"|"xhigh"(선택),
             "kind": "summary"|"code"|"web"|"research"…(선택), "api_fallback": false(선택 — CLI가 안 돼도 API로 안 넘김, 모델 시험용)
@@ -646,7 +646,8 @@ def write_result(req, who, res, t_start):
         ep = err_path(rid, who)
         old = json.load(open(ep, encoding='utf-8')) if os.path.exists(ep) else {}
         json.dump(dict(meta, error=res['error'], tries=MAX_TRY if res.get('chat') else old.get('tries', 0) + 1,
-                       **({'chat': 't-' + rid} if res.get('chat') else {})), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+                       **(({'muse': 'm-' + rid} if str(res.get('route') or '').startswith('muse') else {'chat': 't-' + rid}) if res.get('chat') else {})),
+                  open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         return f'{rid}.{who} 실패: {res["error"][:160]}'
     if want == 'json':
         body = dict(meta, grounding=res.get('grounding'), queries=res.get('queries'), result=res['data'])
@@ -751,7 +752,7 @@ def todo():
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
         to = req.get('to', 'both')
         for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
-            if who not in ('gpt', 'gemini', 'claude', 'api', 'grok'):
+            if who not in ('gpt', 'gemini', 'claude', 'api', 'grok', 'muse'):
                 print(req['id'], f'to 값 모름({who}) — 건너뜀')
                 continue
             if os.path.exists(out_path(req['id'], who, req.get('want', 'json'))):
@@ -766,7 +767,7 @@ def todo():
     return items
 
 
-COMP = {'gpt': 'gpt', 'gemini': 'gemini', 'claude': 'agy_claude', 'api': 'claude_api', 'grok': 'grok'}
+COMP = {'gpt': 'gpt', 'gemini': 'gemini', 'claude': 'agy_claude', 'api': 'claude_api', 'grok': 'grok', 'muse': 'muse'}
 
 
 def _owner():
@@ -804,7 +805,7 @@ def own_end(req, who, ok):
 
 def lane(who, jobs):
     fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api,
-          'grok': lambda p, w, t, _r=None: run_grok(p, w, t)}[who]
+          'grok': lambda p, w, t, _r=None: run_grok(p, w, t), 'muse': None}[who]
     for req in jobs:
         tmo = int(req.get('timeout_min', 20)) * 60
         if left() < min(tmo, 300):
@@ -877,10 +878,38 @@ def to_gemchat(req, why):
     return cid
 
 
+MUSE_REQ = os.path.join(ROOT, 'core', 'agents', 'muse', 'req')
+MUSE_TRIAL_END = '2026-12-19'  # O-hq-뮤즈통로 ④ 1주 시험 — agy 한도 아낌 때 research(유튜브 아님)는 제미나이 채팅 대신 뮤즈로
+
+
+def muse_ok():
+    """서버 agent-post-sync(core/agents/muse/sync.py)가 우편함 저장소에 닿았다고 적었을 때만(state.json post == ok)."""
+    try:
+        return json.load(open(os.path.join(ROOT, 'core', 'agents', 'muse', 'state.json'), encoding='utf-8')).get('post') == 'ok'
+    except Exception:
+        return False
+
+
+def to_muse(req, why):
+    """뮤즈 일감 파일만 쓰고 끝 — 결과는 sync가 core/agents/muse/out/<id>.md로(일감 통로 out/에는 안 옴). 번호 m-<id>."""
+    mid = 'm-' + req['id']
+    p = os.path.join(MUSE_REQ, mid + '.md')
+    if not os.path.exists(p):
+        os.makedirs(MUSE_REQ, exist_ok=True)
+        open(p, 'w', encoding='utf-8').write(
+            f"# {req.get('title') or req['id']} — 뮤즈 {mid}\n- 제목: {req.get('title') or req['id']}\n- 급함: 다음 예약\n"
+            f"- 마감: {req.get('deadline') or '받은 뒤 24시간 안'}\n- 깊이: {'깊은 조사' if req.get('kind') == 'research' else '보통'}\n"
+            f"- 결과 모양: {'JSON' if req.get('want', 'json') == 'json' else '마크다운'}\n- 할 일: 아래 지시 그대로(일감 통로 {req['id']} — {why[:80]})\n"
+            f"- 하지 않을 것: 매수·매도 권유, 보유 종목 언급, 키·비밀번호\n\n## 지시\n{full_prompt(req).replace(chr(13), '')}\n")
+    return mid
+
+
 def _run_one(who, fn, req, tmo):
     if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        elif who == 'muse':  # 뮤즈(O-hq-뮤즈통로 ④) — 파일만 쓰고 끝, 결과는 agent-post-sync가 core/agents/muse/out으로
+            res = {'error': f'뮤즈 우편함으로 넘김(일감 {to_muse(req, "to: muse")}) — 결과는 core/agents/muse/out', 'chat': True, 'route': 'muse'}
         elif who == 'grok':  # 그록 CLI(검색 도구만) — req grok_approve면 그 목록 안에서 자동 승인
             res = run_grok(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), approve=bool(req.get('grok_approve')))
         elif who == 'api':  # 배치표 claude_api 자리
@@ -893,6 +922,11 @@ def _run_one(who, fn, req, tmo):
             r_g = None if slow_ok else run_gpt(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
             if r_g and not r_g.get('error'):
                 res = dict(r_g, route=f'gpt(agy 제미나이 주간 {AGY_FLOOR}% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)')
+            elif (req.get('kind') == 'research' and 'youtu' not in (req.get('prompt') or '') and muse_ok()
+                  and now().date().isoformat() <= MUSE_TRIAL_END):
+                # O-hq-뮤즈통로 ④ 1주 시험: 깊은 조사(유튜브 아님)는 제미나이 채팅 대신 뮤즈 우편함으로 — route에 표시
+                res = {'error': f'agy 제미나이 주간 {AGY_FLOOR}% 아래 → 뮤즈로 넘김(일감 {to_muse(req, "agy 주간 한도 아낌 — 뮤즈 1주 시험")}, '
+                                f'결과는 core/agents/muse/out)', 'chat': True, 'route': 'muse(1주 시험)'}
             else:
                 res = {'error': f'agy 제미나이 주간 남은 양 {AGY_FLOOR}% 아래 → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, "agy 주간 한도 아낌")})', 'chat': True}
         elif who == 'gemini':  # 모델 고르기(req model > kind 기본값)
@@ -944,7 +978,7 @@ def main():
     if not items:
         print('할 일 없음')
         return
-    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude', 'api', 'grok')}
+    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude', 'api', 'grok', 'muse')}
     ths = [threading.Thread(target=lane, args=(w, js)) for w, js in by.items() if js]
     for t in ths:
         t.start()

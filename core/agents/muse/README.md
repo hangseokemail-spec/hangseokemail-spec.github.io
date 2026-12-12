@@ -13,6 +13,11 @@
 - 결과: 뮤즈가 agent-post `muse/out/<id>.md` 커밋 → sync(1~2분)가 허브 `core/agents/muse/out/`로 + `core/signal/hq/inbox/<시각>-muse-결과.md` 한 장 → 신호 수신기가 전략실을 깨움.
 - 일감 틀은 제미나이 채팅 통로(`core/agents/gemchat/README.md` 1절)와 같고 '마감' 줄을 더한다.
 
+## 서버·통로 (12/12 B 실행기 — 주문 O-hq-뮤즈통로 ②~⑤)
+- 서버 `agent-post-sync`(2분, 할 일 없으면 skip_if): `core/agents/muse/sync.py` — 보내기·받기·막힘·처음 폴더 만들기. 상태 `state.json`(post ok|missing·sent·got·wake_pending).
+- 일감 통로: `core/agents/tasks/req/<id>.json`에 `"to": "muse"`면 run.py가 `req/m-<id>.md`만 쓰고 끝. agy 제미나이 한도 아낌 때 `kind: research`(유튜브 아님)는 12/19까지 제미나이 채팅 대신 뮤즈(1주 시험 — post ok일 때만).
+- 깨움: 지메일 연결 세션이 `wake_pending` 번호마다 `[뮤즈깨움] <id>`(GMAIL_RULES.md).
+
 ## 성적·바꾸기
 - 일감마다 '깨움 → 결과'까지 걸린 분, 채택·부분·버림을 `core/agents/agent_eval.jsonl`(who: muse)에. 2주(12/26) 뒤 제미나이 채팅·GPT와 견줘 자리를 다시 나눈다.
 - 무료 한도 표시가 85% 넘으면 그 주는 새 일감을 보내지 않는다(석스님이 숫자를 알려 주면 기록).
