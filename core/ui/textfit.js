@@ -336,7 +336,7 @@
   const watch = (el, quiet) => { if (!seen.has(el)) { if (el.closest(SKIP) || !own(el)) return; seen.add(el); if (quiet) wid.set(el, el.clientWidth - num(getComputedStyle(el).paddingLeft) - num(getComputedStyle(el).paddingRight)); ro.observe(el); } else if (!quiet) q.add(el); };
   function scan(root) {
     if (root.nodeType !== 1) return; if (D.nowrap === 'all') nowrap(root);
-    if (root.matches(SEL)) watch(root); root.querySelectorAll(SEL).forEach(watch);
+    if (root.matches(SEL)) watch(root); root.querySelectorAll(SEL).forEach(el => watch(el));   // forEach의 순번이 quiet 자리로 들어가 첫 요소 말고는 다듬기에서 빠지던 것(12/13 B — 한 번에 통째로 그리는 13F 화면)
   }
   const onMut = ms => {
     const add = new Set();
