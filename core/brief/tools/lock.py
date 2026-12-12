@@ -22,6 +22,8 @@
 계약 2판(2026-12-09, 석스님 12/8 '모델 셋 폐지'): 노출(exposure)·todo는 없음 — 옛 대기판에 남아 있으면 잠글 때 걷어 내고 경고만.
 --pre 는 fred 계열(DGS2·DFF·DGS10)이 판 기준일 전날까지 장부에 없으면 경고하고 서버 feed-macro를 한 번 더 깨운다(12/8 판 asof 12/4·장부 12/3).
 검사 함수는 core/brief/tools/checks.py(B)가 있으면 그것을, 숫자 끼우기는 core/brief/numfill.py(B)가 있으면 그것을 쓴다.
+12/12 14:50 석스님(계약 맨 위 상자·3-1절): 12/15 판부터 겉봉에 "layout": 2(balance.json {"layout": 1}이면 그날 옛 화면), 잠근 판 nums를
+checks.run에 넘겨 핫이슈 격자 큰 숫자 방향(dir) 부호까지 본다. 축 밖 최소 3건 줄은 12/15 판부터 쓰지 않는다(12/12 12:09 결정, checks·rules와 같게).
 """
 import datetime as dt
 import glob
@@ -219,8 +221,9 @@ def tlen(t):
     return len(FILLED.sub('x' * 6, TOK.sub('x' * 6, t or '')))
 
 
-def check(front, brief, mode='pre'):
-    """{'ok','errors','warns','stats','checks'} — errors는 --pre에서 막고, --lock은 HARD로 시작하는 것만 막는다."""
+def check(front, brief, mode='pre', nums=None):
+    """{'ok','errors','warns','stats','checks'} — errors는 --pre에서 막고, --lock은 HARD로 시작하는 것만 막는다.
+    nums(잠근 판 숫자)를 주면 checks.run이 핫이슈 격자 큰 숫자의 방향(dir) 부호까지 본다(12/15 새 형식)."""
     err, warn = [], []
     ck = {'nums': 'ok', 'bare': 0, 'missing': 0, 'banned': 0, 'off_axis': 0, 'street_diff': 0, 'fringe': 0,
           'blind': True, 'predict': 'ok', 'contra': 'ok'}
@@ -286,7 +289,7 @@ def check(front, brief, mode='pre'):
             if ft and mt and tlen(mt) <= tlen(ft):
                 err.append(f'hot[{i}] 의미({tlen(mt)}자)가 사실({tlen(ft)}자)보다 길지 않음')
         ck['off_axis'] = off
-        if hot and off < 3:
+        if hot and off < 3 and str(ED) < '2026-12-15':   # 12/12 12:09 석스님 — 12/15 판부터 대장 업종 구성, 축 밖 최소치 없음(checks·rules와 같게)
             err.append(f'축 밖 핫이슈 {off}건(최소 3 — 편협 방지)')
         st = f.get('street') or []
         # 12/8 12:25 석스님: '증권가는 어떻게 보나'는 일간지에서 뺌 — 칸이 남아 있어도 화면은 그리지 않고 목표가 숫자만 막는다
@@ -395,7 +398,7 @@ def check(front, brief, mode='pre'):
     if CHECKS and hasattr(CHECKS, 'run'):
         try:
             asof = (SRC_ASOF or TD.get('asof'))
-            r = CHECKS.run(f if front else None, b if brief else None, mode=mode, ed=ED, asof=asof, rehearsal=REH or SRC_SAMPLE, cards=cards())
+            r = CHECKS.run(f if front else None, b if brief else None, mode=mode, ed=ED, asof=asof, rehearsal=REH or SRC_SAMPLE, cards=cards(), nums=nums)
             def line(x):
                 if not isinstance(x, dict):
                     return str(x)
@@ -570,11 +573,26 @@ def log_deviation(doc, ed):
     return 0
 
 
+LAYOUT2_FROM = '2026-12-15'  # 석스님 12/12 14:50 — 이 판부터 "layout": 2(핫이슈 격자·짧은 상세, 총평 칸 스크롤). 계약 2절·3-1절
+
+
+def layout_of(ed):
+    """판 화면 배치 번호 — 12/15 판부터 2. 첫 판 날 배치가 안 풀리면 전략실이 core/brief/balance.json {"layout": 1}로 그날 옛 화면(계획서 11절)."""
+    if str(ed) < LAYOUT2_FROM:
+        return None
+    try:
+        v = (jload(os.path.join(ROOT, 'core', 'brief', 'balance.json'), {}) or {}).get('layout')
+    except Exception:  # noqa: BLE001
+        v = None
+    return 1 if v in (1, '1') else 2
+
+
 def envelope(front, brief, state, src_doc=None):
     """계약 2절 겉봉."""
     sd = src_doc or {}
     asof = sd.get('asof') if sd.get('sample') or REH and sd.get('asof') else None  # 시험 판은 자기 asof(계약 판정 17)
-    return {'v': 1, 'edition': ED, 'no': sd.get('no') or 0, 'asof': asof or TD.get('asof') or sd.get('asof') or (front or {}).get('asof'),
+    lay = layout_of(ED)
+    return {'v': 1, **({'layout': lay} if lay else {}), 'edition': ED, 'no': sd.get('no') or 0, 'asof': asof or TD.get('asof') or sd.get('asof') or (front or {}).get('asof'),
             'state': state, 'published_at': None, 'late': False,
             'rehearsal': REH or bool(sd.get('rehearsal')), 'sample': bool(sd.get('sample')),
             'revisions': [], 'nums': {}, 'checks': {}, 'front': front or {}, 'brief': brief}
@@ -697,7 +715,7 @@ def lock_doc(front, brief, where, state, sd=None):
         pre_warn.append(f'gloss_move 실패: {type(e).__name__}')
     doc, nums, nerr, left = numfill(doc, doc['asof'])
     doc['nums'] = dict(doc.get('nums') or {}, **nums)
-    res = check(doc['front'], doc['brief'], 'lock')
+    res = check(doc['front'], doc['brief'], 'lock', doc.get('nums'))
     res['warns'] = pre_warn + res['warns']
     for e in nerr:
         (res['errors'] if e.startswith('numfill.py 없음') else res['warns']).append(e)
@@ -861,7 +879,7 @@ def cmd_revise():
     if hard and '--allow' not in A:
         print('막음: 수정판도 손 숫자·사실 칸 숫자 빠짐·틀 빠짐은 안 냄'); return 1
     hm = NOW.strftime('%H:%M')
-    for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal', 'snap'):
+    for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal', 'snap', 'layout'):
         if old.get(k) is not None:
             doc[k] = old[k]
     doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침'}]

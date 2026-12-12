@@ -1,5 +1,15 @@
 # RUN-front — 예약 ② 「석스 브리프 의미 쓰기」 절차 (원본, 2026-12-07 B 공정)
 
+> ## ★ 12/15(화) 판부터 바뀐 것 — 석스님 12/12 14:50 (이 상자가 이 파일의 모든 줄보다 우선, 칸 원본은 `CONTRACT.md` 맨 위 상자·3-1절)
+> 1. **핫이슈 원래 긴 글은 지금처럼 그대로** — `title`·`fact`(3~4줄)·`numrow`·`meaning`·`link`·`wrong_if`·`src`·`conf`·`cards` 길이·규칙 모두 그대로(화면이 번호를 누르면 이 문단을 '원문'으로 보여 주고, 채점·자산관리사·석코노미가 읽는다).
+> 2. **기자는 건마다 새 칸 둘을 더 쓴다** — 원래 글을 다 쓴 뒤, 그 글에서 뽑아 처음부터 짧게(새 사실·새 숫자·새 출처 없음, 말줄임표 없음):
+>    - `grid` = `{title 30자 안, big "⟦…⟧" 숫자 자리 하나, big_label 24자 안, one 60자 안, dir up|down|mix|flat}` — `big`은 원래 글(또는 numrow)에 쓴 **같은 토큰 그대로**, 판 8건이 서로 겹치지 않게.
+>    - `short` = `{core 70자 안, lines [2~3개 {t 110자 안, ref}], caution {t 90자 안, ref}, next {t 120자 안, ref}}` — **합 목표 500자 안팎, 상한 650**. `ref = {p: "fact:i"|"meaning:i"|"wrong_if"|"link"(여럿이면 목록), s: [src 자리 번호]}`, **i·번호는 0부터**, meaning:i는 빈 줄로 나눈 i번째 문단. 숫자는 **그 건 원래 글(`fact`·`meaning`·`wrong_if`·`link`)에 쓴 ⟦…⟧ 토큰을 글자 그대로**(잠글 때 같은 `{{nN}}`가 됨) — 손 숫자·다른 토큰 금지. 줄 끝에 매체 이름을 손으로 붙이지 않는다(화면이 `ref.s`로 출처를 엶).
+> 3. **반론 기자는 `contra`만** — `debate`(오늘의 논쟁)는 쓰지 않는다(아래 12/8 12:25 ②·12/8 10:21 ②의 논쟁 줄은 끝남).
+> 4. **편집 진행 점검**: assemble 뒤 `python3 core/brief/tools/checks.py layout2 H --ed <date>`(새 칸만, 큰 숫자 겹침 포함)와 `lock.py --pre`(07:45)의 `[B] front.hot[i].grid…`·`short…` 줄은 12/19 판까지 '경고(·)'로 나오지만 **고칠 것과 똑같이 그 기자에게 한 번 고치게** 한다 — 큰 숫자 겹침(`front.hot[].grid.big … 겹침`)은 순위가 낮은 건이 바꾼다. 12/20 판부터는 '고칠 것(✗)'으로 올라간다(08:30은 막지 않음). 끝내 못 쓴 건은 칸을 비워 둔다 — 화면이 그 건만 옛 칸으로 그린다.
+> 5. **윤문(5-1절)은 원래 글만 제미나이에** — `grid`·`short`는 보내지 않고(상한이 깨지기 쉬움), 편집 진행이 '출근길에 한 번 읽고 바로 이해하나'와 글자 상한으로 직접 다듬어 `polish-front-decisions.json`에 `verdict:"self"`로 남긴다. 원래 글을 윤문으로 고쳤으면 `short`가 그 문단과 어긋나지 않는지 한 번 본다(토큰은 apply가 지킴).
+> 6. 겉봉 `"layout": 2`는 잠글 때 코드(`lock.py`)가 넣는다 — 쓰지 않는다.
+
 > **12/12 12:09 석스님 — 핫이슈 구성(12/15 판부터, 이 줄이 아래 ②·'축 밖 3건' 줄보다 우선)**: "핫이슈도 대장 섹터 노출 비중 늘려줘 … 일간지는 흐름을 따라 가는게 중요 … 뉴스가 있다면 ai, 반도체, 보안은 1개씩은 실어줘 … 나머지는 대장 섹터로 … 순서는 중요도 순." slate(코드 `brief_select.lead_pick`)가 ① AI·반도체·보안 카드가 있으면 축마다 **최소** 1건(중요도 1위, `why:'관심 업종 <축>'`) — 대장 업종이 AI·반도체·보안이면 ②에서 그 업종 기사가 더 들어간다(12/12 12:17 석스님 "반드시 1건만은 아니고 최소 1건 유지"). 이 최소 1건은 석스님 포트에서 세 업종이 완전히 빠지면 다시 정한다 ①-1 매크로·정책·지정학 기사 중 중요도 1위 1건(`why:'매크로·지정학'`, 12/12 12:18 석스님 "매크로 쪽 중요한것도 1건은 살려두자 … 그 외 나머지는 오늘의 의미와 브리프에서" — 나머지 거시 이야기는 `meaning`·Brief 몫) ② 나머지는 대장 업종(1위 + 뒤쫓는 2곳 — `core/brief/tools/lead_sector.py`, 티커 또는 업종 이름) 카드(점수 40↑, `why:'대장 업종'`, `lead_group`) ③ 합쳐 7건이 안 될 때만 다른 카드로 7건까지 — 순서는 모두 중요도(rank_score). 축 밖 최소 3건·다른 섹터 3개 규칙은 12/15부터 쓰지 않는다(check·checks·rules 날짜로 끔). 대장 업종 기사는 맡은 건이 적은 기자에게(축 기자도 대장 업종 기사를 쓴다). 대장 업종 기사의 meaning은 '이 업종이 왜 지금 앞서나·대장주가 어떻게 움직이나'와 잇는다(옆칸 meaning.lead와 같은 결, 되풀이는 하지 않음). 슬레이트 시각(05:40)엔 차트 엔진(06:35)이 아직 안 돌아 대장 업종은 전 거래일 자료 기준이다.
 >
 > **12/9 14:20 석스님 브리프 수정 27개 — 글 규칙(이 줄이 아래 모든 줄보다 우선, 코드 검사는 B가 붙임)**:
@@ -62,7 +72,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 |---|---|---|
 | 축-ai · 축-semi · 축-cyber | slate에서 desk가 그 축인 핫이슈 | `D/hot-<rank>.json` |
 | 창문-1(매크로·정책·지정학·에너지) · 창문-2(소비·바이오·중국·유럽일본·그 밖) | desk 창문-1·2 핫이슈(축 밖) | `D/hot-<rank>.json` |
-| 반론(옛 증권가) | 반대로 보면(`contra`) + 오늘의 논쟁(`debate`) — 리포트 3편 목록은 12/8 폐지 | `D/street.json` |
+| 반론(옛 증권가) | 반대로 보면(`contra`)만 — 오늘의 논쟁(`debate`)은 12/15 판부터 쓰지 않음, 리포트 3편 목록은 12/8 폐지 | `D/street.json` |
 
 **기자에게 주는 입력(이것만 — 블라인드)**: 자기 핫이슈의 slate 줄 · 그 카드와 `members` 원글 · `gist.json` · 실 장부(`L/digest/threads/ledger.json`, 없으면 `core/data/threads.json`) · 숫자 토큰 목록(`core/brief/series_map.json`의 별칭, 그 밖 `⟦px:<티커>|…⟧`) · 반론 기자만 `D/street-cand.json`과 `L/digest/day/<date>/pm.json` 리포트 카드.
 **주지 않는 것**: `core/model/**`(규칙 모델·노출) · `core/brief/vault/**` · seoks-ledger `brief/lock/**`(보유) · `hold/<date>/brief.json` · 채점표 · 어제 노출 · seoks-ledger `radar/memo/_front/**`(보유·관심 종목 공시 메모 — 편집장만, RUN-judge 2절). 기자 지시문에 이 경로를 적지 않는다.
@@ -85,6 +95,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
    - 축 밖 3건은 **서로 다른 실·다른 사건**(같은 FOMC 이야기 둘이면 하나로 합치고 창문을 하나 더 — 계정 B 창문 씨앗 `core/b/results/<날짜>/window_seeds.json`이 있으면 거기서).
    - `pred.check.series`는 `series_map.json`·풀에 있는 것만(없는 티커는 쓰지 않음 — 12/7 시험판 px:SNDK predict fail), `by`는 미국 거래일(주말·휴장일 금지).
    - meaning은 그 항목만의 결론으로 맺는다 — '다음 확인 지점은 …'은 `wrong_if`로 옮기고, '…라는 뜻이다'를 판 전체에서 되풀이하지 않는다. 단일 리포트·다른 시험 환경 근거면 단정 대신 '가설'.
+9. **(12/15 판부터) 격자 칸 `grid`·짧은 상세 `short`** — 위 1~8로 원래 글을 다 쓴 뒤 같은 `D/hot-<rank>.json`에 더한다(계약 3-1절, 맨 위 상자 2). 순서: `core`(그래서 무엇이 달라졌나 한 문장) → `lines` 2~3줄(줄마다 숫자 하나 + 그래서 무슨 뜻, `ref`는 그 숫자가 나온 원래 글 자리와 출처 `src` 번호) → `caution`(가장 센 반대 한 줄) → `next`(날짜 + 무엇이 나오면 틀리나 — `wrong_if`와 같은 조건). 숫자는 원래 글의 ⟦…⟧ 토큰을 **글자 그대로 복사**(fmt 하나 달라도 다른 숫자로 잡힘). `grid.big`은 이 건을 한눈에 말하는 숫자 하나, `dir`는 그 숫자의 방향(오르면 `up`). 자기 점검: `python3 core/brief/tools/checks.py layout2 D/hot-<rank>.json --ed <date>` 끝 코드 0(✗ 줄 없음 — 상한·토큰·ref·dir). 편집 진행은 assemble 뒤 `checks.py layout2 H --ed <date>`로 8건 큰 숫자 겹침까지 한 번에 본다.
 
 ## 3-1. 핫이슈 수와 깊이 (12/8 석스님)
 - 1~3위: 화면에 펼쳐 보인다 — 사실 4줄·numrow·의미 두 단락·wrong_if까지 가장 꼼꼼히(재조사도 이 셋에 먼저 쓴다).
@@ -108,7 +119,7 @@ python3 core/brief/tools/numfill.py lint H
 ## 5-1. 윤문 — 제미나이가 표현을 검토하고 편집 진행이 판정한다 (07:40~07:58, 2026-12-09부터 · 석스님 12/8 16:52)
 석스님: "내용은 클로드가 쓰지만 윤문.. 즉 표현은 제미나이가 한번 검토하게 하고 검토의견 반영해서 최종 글 작성하자" · "표현이 뭘 전달하고자 하는지 좀 애매하고 잘 안 읽혀 … 쉽게 읽히면서도 의미 전달이 잘 될 수 있도록".
 1. 07:40 assemble·check가 통과하면 바로:
-   `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json --due 07:58`(시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 제미나이(agy 구독)로 돌린다. 기다리는 동안 lock --pre '고칠 것'을 먼저 본다.
+   `python3 core/brief/tools/polish.py req --id <YYYYMMDD>-gem-polish-front --src D/hot-*.json D/street.json --due 07:58`(polish.py는 `grid`·`short`를 보내지 않는다 — 맨 위 상자 5)(시험 모드는 id 끝 `-rehearsal`) → 커밋·푸시. 서버 agent-tasks가 1~2분 안에 제미나이(agy 구독)로 돌린다. 기다리는 동안 lock --pre '고칠 것'을 먼저 본다.
 2. `python3 core/brief/tools/polish.py wait --id … --until 07:56` → 끝 코드 0이면 `polish.py show --id …`로 제안을 펼쳐 **하나씩** 판정한다. 기준은 '석스님이 출근길에 한 번 읽고 바로 이해하나'.
    - `accept` — 뜻 그대로이고 더 쉽다. · `adapt` — 방향은 맞지만 뉘앙스·확신 세기·사실이 조금 바뀌었다 → 고친 문장을 `final`에. · `reject` — 사실·숫자·주장 세기를 바꿈, 원문에 없는 정보를 더함, 오히려 길고 흐려짐(까닭을 `note`에).
    - 제미나이가 짚지 않았어도 1~3위 제목·meaning이 여전히 흐리면 `self`로 직접 다듬는다.

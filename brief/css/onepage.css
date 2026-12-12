@@ -1,0 +1,56 @@
+/* 한 쪽 틀 — 12/12 석스님 "탭마다 한 쪽"(계획서 core/council/2026-12-12-brief-simplify/final.md 1절)
+   넓은 화면(≥1100px): 머리띠와 탭 줄을 한 줄로 합쳐 본문 높이를 번다. --hd = 머리 높이(app.js가 실제 값으로 다시 잰다). */
+:root{--hd:104px;--pageh:calc(100dvh - var(--hd))}
+.tab .tl{font:inherit;margin:0}
+@media (min-width:1100px){
+  header.top{display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:0 16px}
+  header.top .bar{max-width:none;margin:0;padding:6px 0 8px;flex:0 0 auto;gap:10px}
+  header.top .bar .arch{margin-left:8px}
+  header.top nav.tabs{max-width:none;margin:0;padding:0;flex:0 1 auto}
+  header.top .tab{padding:10px 9px 11px;font-size:15px}
+  main{max-width:1320px;padding:0 22px 24px}
+  .view.op{min-height:0}
+}
+@media (max-width:1240px) and (min-width:1100px){ header.top .tab .tl{display:none} header.top .back{padding-right:6px} }
+
+/* 한 쪽 탭 공통 — 위 띠(날짜·제목 한 줄) */
+.op-head{display:flex;align-items:baseline;gap:12px;margin:14px 0 10px;flex-wrap:wrap}
+.op-head .dateline{margin:0}
+.op-cap{font-size:13px;color:var(--mute);margin:0}
+
+/* ---------- Front: 이번 주 볼 것(위) → 총평(아래, 이 칸만 스크롤) ---------- */
+#v-front .bf-date{margin:14px 0 6px}
+.fr-wrap{display:flex;flex-direction:column;gap:12px}
+@media (min-width:1100px){ .fr-wrap{height:calc(var(--pageh) - 72px)} }
+.fr-cal{flex:0 0 auto}
+.fr-cal h2.sec{margin:4px 0 8px;padding-top:8px;font-size:19px}
+.fr-tp{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 22px}
+.fr-tp .bf-kick{margin:0 0 4px}
+.fr-tp h1.head{font-size:clamp(22px,2.2vw,28px);line-height:1.32;margin:0 0 10px}
+.fr-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 8px 0;-webkit-overflow-scrolling:touch}
+.fr-body .lede{font-size:16.5px;line-height:1.78;margin:0 0 12px}
+.fr-fork{flex:0 0 auto;margin-top:12px;padding:10px 14px;background:#fbf7ec;border-radius:10px;font-size:14.5px;line-height:1.6}
+.fr-fork b{display:block;color:var(--brass);margin-bottom:2px}
+.fr-fork .by{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.fr-hint{font-size:12px;color:var(--mute);font-weight:500;margin-top:6px}
+/* 넓은 화면: 왼쪽 = 제목·내일 갈림길, 오른쪽 = 본문(이 칸만 스크롤) */
+@media (min-width:1100px){
+  .fr-tp{display:grid;grid-template-columns:minmax(300px,36%) 1fr;grid-template-rows:1fr;column-gap:30px}
+  .fr-tl{display:flex;flex-direction:column;min-height:0}
+  .fr-tl .fr-fork{margin-top:auto}
+  .fr-body{height:100%;border-left:1px solid var(--hair);padding-left:26px}
+}
+
+/* Front 이번 주 볼 것 — 한 쪽에 맞게 제목만, 누르면 '무엇을 보나'가 떠서 열림(글은 자르지 않고 그대로) */
+.fr-cal .bf-week{margin:0}
+.fr-cal .ev{position:relative;cursor:pointer;border-radius:6px}
+.fr-cal .ev .wt b::after{content:" ›";color:var(--brass);font-weight:700}
+.fr-cal .ev:hover{background:#f4f1e8}
+.fr-cal .ev .why{display:none}
+.fr-cal .ev.open .why{display:block;position:absolute;left:-6px;top:calc(100% + 4px);width:min(320px,80vw);z-index:25;background:var(--ink);color:#f3f6f7;padding:10px 13px;border-radius:10px;font-size:13.5px;line-height:1.6;box-shadow:0 10px 30px rgba(20,35,46,.25)}
+.fr-cal li:nth-last-child(-n+2) .ev.open .why{left:auto;right:-6px}
+.fr-cal .ev+.ev{margin-top:6px}
+.fr-cal .no{font-size:12.5px}
+.fr-cal tf-j{display:none}   /* 공용 textfit이 일정 사이에 넣는 빈 이음표가 빈 줄을 만듦 — 이 칸에서만 숨김 */
+.fr-body .fr-fork{margin:6px 0 4px}
+.fr-sum{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--hair);font-size:16px;line-height:1.7;color:var(--ink2);font-weight:600}

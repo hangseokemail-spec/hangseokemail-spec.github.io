@@ -43,7 +43,8 @@ ALLOW = {'title', 'fact', 'meaning', 'line', 'why', 'ai', 'semi', 'cyber', 'text
          'q', 'claim', 'known', 'unknown', 'verdict', 'summary', 'what', 'if', 'then'}
 DICT_VALUES = {'cal_look', 'reads', 'desk_reads'}          # 값이 한 줄 글인 사전
 SKIP = {'src', 'street', 'preds', 'pred', 'seats', 'split', 'review', 'nums', 'checks', 'revisions', 'cards', 'members',
-        'exposure', 'numrow', 'research', 'locked_seat', 'base', 'check'}
+        'exposure', 'numrow', 'research', 'locked_seat', 'base', 'check',
+        'grid', 'short'}   # 12/15 판부터 핫이슈 격자·짧은 상세 — 글자 상한이 깨지기 쉬워 편집 진행이 직접 다듬음(RUN-front 맨 위 상자 5)
 TOK = re.compile(r'⟦[^⟧]*⟧|\{\{n\d+\}\}')
 NUM = re.compile(r'[-+−]?\d+(?:[.,]\d+)*')  # 부호까지(등락 방향이 바뀌면 막음 — 제미나이 검토 12/8)
 

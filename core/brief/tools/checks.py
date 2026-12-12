@@ -19,6 +19,10 @@
     python3 core/brief/tools/checks.py <front.json> [<brief.json>] [--mode pre|lock] [--gist gist.json] [--min-off 3] [--ed …] [--asof …]
         (판 하나에 front·brief가 같이 있으면 파일 하나만) — 결과 JSON, 끝 코드 0 통과·1 실패
     python3 core/brief/tools/checks.py selftest
+    python3 core/brief/tools/checks.py layout2 D/hot-1.json … [--ed 날짜]   # 12/15 새 칸 grid·short만(기자 자기 점검)
+
+12/12 14:50 석스님 — 12/15 판부터 핫이슈 새 칸 grid·short(CONTRACT 3-1절)와 총평 길이 유지: layout2_check. 12/19 판까지 경고,
+12/20 판부터 실패('고칠 것'), balance.json layout2_at로 바꿈. 논쟁(debate)·사건 확률 풀이(desk_reads.odds)는 12/15 판부터 경고.
 """
 import argparse
 import json
@@ -123,7 +127,7 @@ def hand_numbers(front, brief=None):
         if not isinstance(d, dict):
             continue
         for path, s in _walk({k: v for k, v in d.items() if k not in ('preds', 'nums', 'checks', 'calendar') and not k.startswith('_')}, part, []):
-            if re.search(r'\.(url|link_url|pid|by|id|card|cards|axis|thr|window|broker|grade|view|target_dir)$', path) or re.search(r'numrow\[\d+\]\.label$', path):
+            if re.search(r'\.(url|link_url|pid|by|id|card|cards|axis|thr|window|broker|grade|view|target_dir)$', path) or re.search(r'numrow\[\d+\]\.label$|\.ref\.p(\[\d+\])?$', path):
                 continue
             if re.search(r'ifthen\[\d+\]\.value$', path):   # 조건판 문턱은 숫자 칸(계약 4절)
                 continue
@@ -641,7 +645,239 @@ def lens_check(ed=None, root=None):
     return out
 
 
-def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None):
+# ── 12/15 판부터 새 형식(layout 2) — 핫이슈 격자 칸 grid·짧은 상세 short, 총평 길이 (석스님 12/12 14:50, CONTRACT 3-1절) ──
+LAYOUT2_FROM = '2026-12-15'     # 이 판부터 판 겉봉 "layout": 2, 논쟁·사건 확률 풀이를 쓰지 않음
+LAYOUT2_STRICT = '2026-12-20'   # 계획서 8절 — 12/19 뒤 판부터 grid·short 검사를 경고 → 실패('고칠 것')로. balance.json layout2_at으로 바꿈
+GRID_MAX = {'title': 30, 'big_label': 24, 'one': 60}
+SHORT_MAX = {'core': 70, 'line': 110, 'caution': 90, 'next': 120}
+SHORT_TARGET, SHORT_CAP = 500, 650
+DIRS = ('up', 'down', 'mix', 'flat')
+WHY_KEEP = 0.9                  # 총평(meaning.why)이 최근 5판 중앙값의 90% 미만이면 경고(석스님 '10% 넘게 줄이지 않는다')
+REF_P_RE = re.compile(r'^(fact|meaning)(?::(\d+))?$|^(wrong_if|link)$')   # 자리 번호는 0부터(화면 brief/hot.js paraOf와 같음), 번호 없으면 칸 전체
+CHG_MEASURES = ('d1', 'd5', 'd20', 'ytd')
+
+
+def layout2_level(ed):
+    """grid·short 검사의 세기 — balance.json layout2_at('warn'·'fail')이 있으면 그것, 없으면 판 날짜(12/20 판부터 fail)."""
+    try:
+        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('layout2_at')
+    except (OSError, ValueError, AttributeError):
+        v = None
+    if v in ('warn', 'fail'):
+        return v
+    return 'fail' if str(ed or '')[:10] >= LAYOUT2_STRICT else 'warn'
+
+
+def _toks(s):
+    """글 속 숫자 자리 → 정규화 집합: 쓰는 글 ⟦body⟧ → 'T:body', 잠근 판 {{nN}} → 'nN'. {{series:…}}도 ⟦⟧로 본다."""
+    out = []
+    for x in (s if isinstance(s, list) else [s]):
+        if not isinstance(x, str):
+            continue
+        x = numfill.series_to_tok(x)
+        out += ['T:' + b for b in TOK_RE.findall(x)] + ['n' + n for n in PH_RE.findall(x)]
+    return out
+
+
+def _only_tok(s):
+    """칸 값 전체가 숫자 자리 하나인가 → 정규화 토큰 또는 None"""
+    if not isinstance(s, str):
+        return None
+    s2 = numfill.series_to_tok(s.strip())
+    m = TOK_RE.fullmatch(s2)
+    if m:
+        return 'T:' + m.group(1)
+    m = PH_RE.fullmatch(s2)
+    return 'n' + m.group(1) if m else None
+
+
+def _show(x):
+    return ('⟦' + x[2:] + '⟧') if x.startswith('T:') else '{{' + x + '}}'
+
+
+def _paras(t):
+    return [p for p in re.split(r'\n\s*\n', t or '') if p.strip()]
+
+
+def _why_median(ed, n=5):
+    """판 날짜 앞 공개 판 n개의 meaning.why 길이(토큰 6자) 중앙값 → (중앙값, [길이…]) 또는 (None, [])"""
+    import glob
+    lens = []
+    d = os.path.join(numfill.HUB, 'core', 'brief', 'editions')
+    for p in sorted(glob.glob(os.path.join(d, '20??-??-??.json'))):
+        if ed and os.path.basename(p)[:10] >= str(ed)[:10]:
+            continue
+        try:
+            w = ((json.load(open(p, encoding='utf-8')).get('front') or {}).get('meaning') or {}).get('why')
+        except (OSError, ValueError):
+            continue
+        if isinstance(w, str) and w.strip():
+            lens.append(_len(w))
+    lens = lens[-n:]
+    if not lens:
+        return None, []
+    s = sorted(lens)
+    k = len(s) // 2
+    return (s[k] if len(s) % 2 else (s[k - 1] + s[k]) / 2), lens
+
+
+def layout2_check(front, ed=None, nums=None):
+    """→ (issues[(where, what)], notes[(where, what)], checks{}) — issues는 grid·short 모양·상한·토큰·중복·ref·dir(세기는 layout2_level),
+    notes는 늘 경고(총평 길이·12/15부터 쓰지 않는 칸·목표 길이 넘김). 옛 칸(fact·meaning·wrong_if·link·src)은 그대로 검사되고 여기선 읽기만."""
+    issues, notes = [], []
+    f = front if isinstance(front, dict) else {}
+    hot = [h for h in (f.get('hot') or []) if isinstance(h, dict)]
+    nums = nums or {}
+    ch = {'hot': len(hot), 'grid': 0, 'short': 0, 'short_len': [], 'level': layout2_level(ed)}
+    bigs = {}
+    for i, h in enumerate(hot):
+        w = f'front.hot[{i}]'
+        fact = h.get('fact') if isinstance(h.get('fact'), list) else ([h['fact']] if isinstance(h.get('fact'), str) else [])
+        paras = _paras(h.get('meaning') if isinstance(h.get('meaning'), str) else '')
+        text_toks = set(_toks(fact) + _toks(h.get('meaning')) + _toks(h.get('wrong_if')) + _toks(h.get('link')))
+        row_toks = set(_toks([c.get('tok') for c in h.get('numrow') or [] if isinstance(c, dict)]))
+        src_n = len(h.get('src') or []) if isinstance(h.get('src'), list) else 0
+        # 격자 칸
+        g = h.get('grid')
+        if g is None:
+            issues.append((f'{w}.grid', '격자 칸 grid 빠짐(12/15 판부터 — 화면은 옛 칸으로 대신 그림)'))
+        elif not isinstance(g, dict):
+            issues.append((f'{w}.grid', 'grid는 {title,big,big_label,one,dir}'))
+        else:
+            bad0 = len(issues)
+            for k, mx in GRID_MAX.items():
+                v = g.get(k)
+                if not isinstance(v, str) or not v.strip():
+                    issues.append((f'{w}.grid.{k}', f'{k} 빠짐'))
+                elif _len(v) > mx:
+                    issues.append((f'{w}.grid.{k}', f'{k} {_len(v)}자 > {mx}자'))
+            bt = _only_tok(g.get('big'))
+            if not bt:
+                issues.append((f'{w}.grid.big', '큰 숫자는 숫자 자리 하나만(⟦…⟧ 또는 {{nN}}, 글·단위 없이)'))
+            else:
+                if bt not in text_toks | row_toks:
+                    issues.append((f'{w}.grid.big', f'큰 숫자 {g.get("big")}가 이 건 원래 글(fact·meaning·wrong_if·link·numrow)에 없음'))
+                bigs.setdefault(bt, []).append(i)
+            d = g.get('dir')
+            if d not in DIRS:
+                issues.append((f'{w}.grid.dir', f'dir는 {"·".join(DIRS)}'))
+            elif bt and bt.startswith('n') and d in ('up', 'down'):
+                n = nums.get(bt) or {}
+                parts = str(n.get('tok') or '').split('|')
+                ms = parts[1] if len(parts) > 1 else ''
+                try:
+                    v = float(n.get('v'))
+                except (TypeError, ValueError):
+                    v = None
+                if v is not None and (ms in CHG_MEASURES or 'chg' in ms) and ((d == 'up' and v < 0) or (d == 'down' and v > 0)):
+                    issues.append((f'{w}.grid.dir', f'dir {d}인데 큰 숫자 {bt} 값 {v:+g}({ms}) — 부호가 반대'))
+            if len(issues) == bad0:
+                ch['grid'] += 1
+        # 짧은 상세
+        s = h.get('short')
+        if s is None:
+            issues.append((f'{w}.short', '짧은 상세 short 빠짐(12/15 판부터 — 화면은 옛 칸으로 대신 그림)'))
+            continue
+        if not isinstance(s, dict):
+            issues.append((f'{w}.short', 'short는 {core,lines[2~3],caution,next}'))
+            continue
+        bad0 = len(issues)
+
+        def ref_ok(r, where, need_src):
+            if not isinstance(r, dict):
+                issues.append((where, 'ref {p, s[]} 빠짐'))
+                return
+            ps = r.get('p') if isinstance(r.get('p'), list) else [r.get('p')]
+            if not ps or any(not isinstance(p, str) or not p.strip() for p in ps):
+                issues.append((where + '.p', f'ref.p {r.get("p")!r} — "fact:i"·"meaning:i"·"wrong_if"·"link"(여럿이면 목록)'))
+                ps = []
+            for p in ps:
+                m = REF_P_RE.match(p.strip())
+                if not m:
+                    issues.append((where + '.p', f'ref.p {p!r} — "fact:i"·"meaning:i"·"wrong_if"·"link"'))
+                elif m.group(1) == 'fact' and m.group(2) is not None and int(m.group(2)) >= len(fact):
+                    issues.append((where + '.p', f'{p} — fact는 0~{len(fact) - 1}(0부터)'))
+                elif m.group(1) == 'meaning' and m.group(2) is not None and int(m.group(2)) >= len(paras):
+                    issues.append((where + '.p', f'{p} — meaning 문단(빈 줄로 나눔)은 0~{len(paras) - 1}(0부터)'))
+                elif m.group(3) and not str(h.get(m.group(3)) or '').strip():
+                    issues.append((where + '.p', f'{p} — 이 건에 {m.group(3)} 글이 없음'))
+            ss = r.get('s')
+            if ss is None:
+                ss = []
+            if not isinstance(ss, list) or any(not isinstance(x, int) or isinstance(x, bool) or not 0 <= x < src_n for x in ss):
+                issues.append((where + '.s', f'ref.s {ss} — src 자리 번호(0~{src_n - 1}) 목록'))
+            elif need_src and not ss and any(isinstance(p, str) and p.strip().startswith('fact') for p in ps):
+                issues.append((where + '.s', '사실(fact)을 가리키는 근거 줄인데 출처 번호(s) 없음'))
+
+        total = 0
+        v = s.get('core')
+        if not isinstance(v, str) or not v.strip():
+            issues.append((f'{w}.short.core', '핵심 메시지 core 빠짐'))
+        else:
+            total += _len(v)
+            if _len(v) > SHORT_MAX['core']:
+                issues.append((f'{w}.short.core', f'core {_len(v)}자 > {SHORT_MAX["core"]}자'))
+        lines = s.get('lines')
+        if not isinstance(lines, list) or not 2 <= len(lines) <= 3:
+            issues.append((f'{w}.short.lines', f'근거 줄은 2~3개(지금 {len(lines) if isinstance(lines, list) else 0})'))
+            lines = lines if isinstance(lines, list) else []
+        for j, ln in enumerate(lines):
+            lw = f'{w}.short.lines[{j}]'
+            t = ln.get('t') if isinstance(ln, dict) else None
+            if not isinstance(t, str) or not t.strip():
+                issues.append((lw + '.t', '근거 줄 글(t) 빠짐'))
+            else:
+                total += _len(t)
+                if _len(t) > SHORT_MAX['line']:
+                    issues.append((lw + '.t', f'근거 줄 {_len(t)}자 > {SHORT_MAX["line"]}자'))
+            ref_ok(ln.get('ref') if isinstance(ln, dict) else None, lw + '.ref', True)
+        for k in ('caution', 'next'):
+            x = s.get(k)
+            t = x.get('t') if isinstance(x, dict) else None
+            if not isinstance(t, str) or not t.strip():
+                issues.append((f'{w}.short.{k}', f'{k}.t 빠짐'))
+                continue
+            total += _len(t)
+            if _len(t) > SHORT_MAX[k]:
+                issues.append((f'{w}.short.{k}.t', f'{k} {_len(t)}자 > {SHORT_MAX[k]}자'))
+            ref_ok(x.get('ref'), f'{w}.short.{k}.ref', False)
+        ch['short_len'].append(total)
+        if total > SHORT_CAP:
+            issues.append((f'{w}.short', f'짧은 상세 합 {total}자 > 상한 {SHORT_CAP}자(목표 {SHORT_TARGET})'))
+        elif total > SHORT_TARGET * 1.15:
+            notes.append((f'{w}.short', f'짧은 상세 합 {total}자 — 목표 {SHORT_TARGET}자 안팎'))
+        # short 숫자는 그 건 원래 글(fact·meaning·wrong_if·link)의 숫자 자리만
+        stoks = []
+        for path, t in _walk(s, '', []):
+            if not re.search(r'(^|\.)ref\.p(\[\d+\])?$', path):
+                stoks += _toks(t)
+        out = sorted({x for x in stoks if x not in text_toks})
+        if out:
+            shown = ', '.join(_show(x) for x in out[:4])
+            issues.append((f'{w}.short', f'원래 글에 없는 숫자 자리 {shown} — 이 건 fact·meaning·wrong_if·link에 쓴 토큰만(같은 measure·fmt 그대로)'))
+        if len(issues) == bad0:
+            ch['short'] += 1
+    for bt, ii in bigs.items():
+        if len(ii) > 1:
+            issues.append(('front.hot[].grid.big', f'큰 숫자 {_show(bt)}가 {len(ii)}칸(hot {", ".join(map(str, ii))})에 겹침 — 8칸 모두 달라야 함'))
+    # 총평 길이 — 최근 5판 중앙값의 90% 아래면 경고(700자 상한은 버림, 석스님 12/12 14:50)
+    why = ((f.get('meaning') or {}) if isinstance(f.get('meaning'), dict) else {}).get('why')
+    if isinstance(why, str) and why.strip() and ed:
+        med, lens = _why_median(ed)
+        ch['why_len'] = _len(why)
+        if med:
+            ch['why_med5'] = med
+            if _len(why) < WHY_KEEP * med:
+                notes.append(('front.meaning.why', f'총평 {_len(why)}자 — 최근 {len(lens)}판 중앙값 {med:g}자의 90%({WHY_KEEP * med:.0f}자) 아래(10% 넘게 줄이지 않음)'))
+    if str(ed or '')[:10] >= LAYOUT2_FROM:
+        if f.get('debate'):
+            notes.append(('front.debate', '오늘의 논쟁은 12/15 판부터 쓰지 않음(반론 기자는 contra만) — 화면도 그리지 않음'))
+        if isinstance(f.get('desk_reads'), dict) and f['desk_reads'].get('odds'):
+            notes.append(('front.desk_reads.odds', '사건 확률 풀이는 12/15 판부터 쓰지 않음'))
+    return issues, notes, ch
+
+
+def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None, nums=None):
     locked = mode == 'lock'
     fail, warn, fix = [], [], []
     ch = {}
@@ -736,6 +972,17 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
             ch.update(rr['checks'])
         except Exception as e:  # noqa: BLE001 — 새 규칙이 깨져도 기존 검사는 돈다
             warn.append(_f('rules', f'글 규칙 검사 실패: {type(e).__name__}: {e}'[:200]))
+    # 12/12 14:50 석스님 — 12/15 판부터 핫이슈 grid·short, 총평 길이 유지, 논쟁·사건 확률 풀이 안 씀(CONTRACT 3-1절).
+    # grid·short 문제는 12/19까지 경고, 12/20 판부터 실패('고칠 것' — lock.py는 HARD가 아니라 08:30을 막지 않음). balance.json layout2_at로 바꿈.
+    if front is not None:
+        try:
+            li, ln, lc = layout2_check(front, ed, nums)
+            (fail if lc['level'] == 'fail' else warn).extend(_f(w, t) for w, t in li)
+            warn += [_f(w, t, 'judge' if 'meaning' in w or 'desk_reads' in w else 'front') for w, t in ln]
+            lc['issues'] = len(li)
+            ch['layout2'] = lc
+        except Exception as e:  # noqa: BLE001 — 새 검사가 깨져도 기존 검사는 돈다
+            warn.append(_f('layout2', f'새 형식 검사 실패: {type(e).__name__}: {e}'[:200]))
     try:
         ef = etf_check()
         (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in ef)
@@ -836,12 +1083,65 @@ def selftest():
     assert 'lead_dup' in r5['checks'] and 'off_sectors' in r5['checks']
     rb = rule_only_brief()
     assert rb['by'] == '코드판' and 'exposure' not in rb and rb['regime']['why'] == ''
+    # 12/15 새 형식(layout 2): grid·short 모양·상한·토큰 출처·큰 숫자 중복·ref 범위·dir 부호 — 12/19까지 경고, 12/20 판부터 실패
+    lay = {'hot': [{'fact': ['금리 선물 1월 인상 확률이 {{n1}}가 됐다.', '근원 서비스 물가가 {{n2}} 올랐다.'],
+                    'meaning': '첫 문단.\n\n둘째 문단 {{n3}}.', 'wrong_if': '10년물이 {{n4}} 아래면 틀린다.', 'link': '', 'src': [{'name': 'a'}, {'name': 'b'}],
+                    'grid': {'title': '1월 인상이 기본값으로', 'big': '{{n1}}', 'big_label': '1월 인상 확률', 'one': '할 수도에서 기본값으로 기울었다.', 'dir': 'up'},
+                    'short': {'core': '1월 추가 인상이 기본값으로 기울었다.',
+                              'lines': [{'t': '인상 확률이 {{n1}}가 됐다.', 'ref': {'p': 'fact:0', 's': [0]}},
+                                        {'t': '근원 서비스 물가가 {{n2}} 올랐다.', 'ref': {'p': ['fact:1', 'meaning:1'], 's': [1]}}],
+                              'caution': {'t': '상품 물가가 꺾인다는 시각도 있다.', 'ref': {'p': 'meaning:1', 's': []}},
+                              'next': {'t': '10년물이 {{n4}} 아래면 틀린다.', 'ref': {'p': 'wrong_if', 's': []}}}}]}
+    li, ln, lc = layout2_check(lay, '2026-12-15', {'n1': {'v': 80, 'tok': 'fed_odds|last|pct0'}})
+    assert not li and lc['grid'] == 1 and lc['short'] == 1 and lc['level'] in ('warn', 'fail'), li
+    bad2 = json.loads(json.dumps(lay))
+    h2 = bad2['hot'][0]
+    h2['grid'].update(title='가' * 31, big='{{n9}}', dir='down')
+    h2['short']['lines'][0]['ref'] = {'p': 'fact:5', 's': [2]}
+    h2['short']['lines'][1]['ref'] = {'p': 'link', 's': [0]}
+    h2['short']['next']['t'] = '{{n7}} 아래면 틀린다.'
+    bad2['hot'] += [json.loads(json.dumps(lay['hot'][0])) for _ in range(2)]
+    li2 = [w + ' ' + t for w, t in layout2_check(bad2, '2026-12-15', {'n1': {'v': -3, 'tok': 'px:X|d1|pct1'}, 'n9': {'v': 5, 'tok': 'px:Y|d5|pct1'}})[0]]
+    for want in ('31자 > 30자', '{{n9}}가 이 건 원래 글', 'fact는 0~1', 'src 자리 번호', '이 건에 link 글이 없음', '{{n7}}', '부호가 반대', '2칸(hot'):
+        assert any(want in x for x in li2), (want, li2)
+    assert any('부호가 반대' in x and 'hot[0]' in x for x in li2) and any('부호가 반대' in x and 'hot[1]' in x for x in li2)   # n9 d5 +5인데 down · n1 d1 −3인데 up
+    assert any('2칸(hot 1, 2)' in x for x in li2), li2
+    assert any('grid 빠짐' in w + t for w, t in layout2_check({'hot': [{'fact': ['a']}]}, '2026-12-12')[0])
+    assert layout2_level('2026-12-19') in ('warn', 'fail') and (layout2_level('2026-12-20') == 'fail' or os.path.exists(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json')))
+    rl = run(lay, None, mode='pre', ed='2026-12-15')
+    assert 'layout2' in rl['checks'] and not any('grid' in x['where'] or 'short' in x['where'] for x in rl['fail']), rl['fail'][:3]
+    nd = run(dict(lay, debate={'q': 'x'}, desk_reads={'odds': 'y'}), None, mode='pre', ed='2026-12-15')
+    assert any(x['where'] == 'front.debate' for x in nd['warn']) and any(x['where'] == 'front.desk_reads.odds' for x in nd['warn'])
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))
+
+
+def layout2_cli(argv):
+    """기자 자기 점검(RUN-front 3절 9): checks.py layout2 D/hot-1.json [D/hot-2.json …] [--ed 날짜] — 대기판(front.json)도 받음.
+    grid·short 줄만 찍고, 문제가 없으면 끝 코드 0."""
+    ed, hot, nums = None, [], {}
+    it = iter(argv)
+    for a in it:
+        if a == '--ed':
+            ed = next(it, None)
+            continue
+        d = json.load(open(a, encoding='utf-8'))
+        f = d.get('front') if isinstance(d.get('front'), dict) else d
+        hot += f['hot'] if isinstance(f.get('hot'), list) else [f]
+        nums.update(d.get('nums') or {})
+    issues, notes, ch = layout2_check({'hot': hot}, ed, nums)
+    for w, t in issues:
+        print('✗', w, t)
+    for w, t in notes:
+        print('·', w, t)
+    print(json.dumps({k: v for k, v in ch.items() if k != 'level'}, ensure_ascii=False))
+    return 1 if issues else 0
 
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'selftest':
         return selftest()
+    if len(sys.argv) > 1 and sys.argv[1] == 'layout2':
+        sys.exit(layout2_cli(sys.argv[2:]))
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='+')
     ap.add_argument('--mode', default='pre', choices=('pre', 'lock'))
@@ -856,15 +1156,19 @@ def main():
     if a.fixture:
         numfill.use_fixture(a.fixture)
     front = brief = None
+    nums = {}
     for p in a.files:
-        f, b = split(json.load(open(p, encoding='utf-8')))
+        d = json.load(open(p, encoding='utf-8'))
+        f, b = split(d)
         front, brief = f or front, b or brief
+        if isinstance(d, dict) and isinstance(d.get('nums'), dict):
+            nums.update(d['nums'])
     gist = json.load(open(a.gist, encoding='utf-8')) if a.gist else None
     cards = []
     for p in a.cards or []:
         d = json.load(open(p, encoding='utf-8'))
         cards += d.get('cards', []) if isinstance(d, dict) else d
-    r = run(front, brief, a.mode, gist, a.min_off, a.ed, a.asof, True if a.rehearsal else None, cards or None)
+    r = run(front, brief, a.mode, gist, a.min_off, a.ed, a.asof, True if a.rehearsal else None, cards or None, nums or None)
     print(json.dumps(r, ensure_ascii=False, indent=1))
     sys.exit(0 if r['ok'] else 1)
 
