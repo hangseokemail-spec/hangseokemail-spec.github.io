@@ -78,7 +78,7 @@
 | X13 | Cloudflare Radar AI 봇 트래픽 | — | Cloudflare Radar API | AI 에이전트 트래픽 → 엣지·추론 매출 | 제외 2026-12-11 — 계정 토큰 필요(석스님 몫), 생기면 다시 |
 | X14 | 미국 컨테이너 수입 TEU(Descartes) | + | Descartes 월보 | 수입 물동량 → 유통 재고·운송 | 대기 — 제미나이 백필 `20261211-gem-scout-backfill` 뒤 시험 |
 | X15 | 미국 반도체·관련 소자 PPI 전년비 3개월 변화(그림자 `semi.ppisemi`) | + (SMH·MU·INTC 1~3개월) | BLS PPI·FRED PCU334413334413(풀 `fred:ppi_semi`) | 수급이 빡빡해지면 출하 가격 결정력이 손익계산서보다 먼저 판가 전년비 반등으로 나타남(후보 가설과 같은 쪽 — 월 23점) | 빠른 편입 2026-12-11 — 그림자 (12/11 2회차 `scout/20261211-2-결과.md`, 전년비 수준(A)은 탈락) |
-| X16 | 한국은행 ECOS D램·플래시메모리 수출물가지수 | + (MU·메모리 1~2개월) | ECOS 수출물가지수 품목 표 | 한국 수출 단가가 분기 실적보다 먼저 ASP 변곡점을 보임 | 대기 — B 환경 ECOS 연결 안 됨, 서버 일감 `20261211-2322-지표탐사-ECOS-서버` |
+| X16 | 한국은행 ECOS D램·플래시메모리 수출물가지수 | + (MU·메모리 1~2개월) | ECOS 수출물가지수 품목 표 | 한국 수출 단가가 분기 실적보다 먼저 ASP 변곡점을 보임 | 대기 — API 실행기도 ECOS 키 없음, 서버에서 `ecos_dram_fetch_20261211.py` 실행 필요 |
 (Polymarket 거시/금리 확률은 위 E1·E2·S7과 같음 — 따로 두지 않음)
 
 - **아무도 안 읽는 계열 15개(12/9 B 일감 1935 — 쓰게 할지/끌지 전략실 판정)**: fred:BAMLC0A0CM(IG 스프레드) · CPIAUCSL · DTWEXBGS(달러 지수 — 풍향계 liq2.py는 FRED 직접) · GACDFSA066MSFRBPHI(필라델피아 연준) · ICSA(실업수당) · RSAFS(소매판매) · UNRATE · VXVCLS(VIX 3개월 — 12/3 팩터 시험 sim만) · ecos:m2 · macro_more:us_mmf · macro_more:aaii(풍향계는 시트판 us_sentiment.json을 읽음) · edgar_form4 · eps_revision · kr_credit_deposit · series:vast.ai(12/10 첫 줄, X8). 결과 core/b/results/20261210/쓰는곳-장부.md
