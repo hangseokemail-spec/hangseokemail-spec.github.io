@@ -1,0 +1,50 @@
+{
+ "id": "20261212-124629-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261212-124629-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-12T12:59:38+09:00",
+ "finished": "2026-12-12T13:00:06+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "진단이 운영 회상과 다른 조건으로 계산돼 전후 비교가 어긋날 수 있습니다. 같은 단서 묶음의 첫 카드만 남기는 로직은 유효한 과거 카드를 누락시키며, 자동 커밋 범위도 결과 파일 한 개보다 넓습니다. 서버 파일을 읽지 못해 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/importance.py:1640, recall_diag의 중요도 로딩과 recall_run 호출",
+    "issue": "운영 recall_day는 전체 이력의 날짜별 imp.json을 읽지만 진단은 최근 30개 이력 날짜만 읽습니다. 또한 진단은 due_done={}로 실행해 운영에서 이미 처리한 만기 카드도 다시 후보로 삼을 수 있습니다. 따라서 지면 항목의 ‘후’ 장수가 실제 운영 결과와 달라질 수 있습니다.",
+    "suggest": "운영과 진단이 날짜별 중요도와 만기 상태를 준비하는 로직을 공유하게 하세요. 진단도 운영과 같은 입력을 사용하고 상태와 결과의 저장만 생략하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/brief/tools/importance.py:1478, triggers_for_day의 seen_q 중복 제거",
+    "issue": "종목·실이 같은 카드라도 원천과 방향이 다를 수 있는데 첫 카드의 roots와 dir만 남깁니다. 과거 카드가 첫 오늘 카드와 원천을 공유하고 두 번째 오늘 카드와는 원천이 다르면, 두 번째 카드에서 꺼낼 수 있었던 기억이 누락됩니다. 입력 순서를 바꾸면 결과도 달라질 수 있습니다.",
+    "suggest": "단서 묶음 내부에서 원천과 방향이 다른 오늘 카드를 각각 평가한 뒤 과거 카드 ID로 결과를 합치고 묶음별 상한을 적용하세요. 같은 단서에 서로 다른 원천을 가진 오늘 카드 두 장의 순서를 바꿔도 후보가 누락되지 않는지 확인하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/runner/jobs.json:12038, recall-diag의 commit.paths",
+    "issue": "작업은 진단 파일 한 개를 생성하지만 커밋 대상으로 날짜 디렉터리 전체를 넘깁니다. 실행기가 지정 경로의 변경을 모두 스테이징하면 같은 날 만들어진 다른 결과도 공개 허브에 함께 커밋될 수 있습니다.",
+    "suggest": "commit.paths를 core/b/results/20261212/recall-진단.md 한 파일로 지정하세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/importance.py:1586, enrich_today의 예외 처리와 보강 건수",
+    "issue": "장부 조회 예외를 삼켜 조회 실패와 일치 카드 0건이 같은 결과로 표시됩니다. 반대로 event_id가 일치하면 실제로 채운 필드가 없어도 ‘칸을 채운 카드’에 포함됩니다. 두 경우 모두 재등장 누락의 원인을 진단 수치로 구분하기 어렵습니다.",
+    "suggest": "조회 성공 여부, event_id 일치 건수, 필드를 하나 이상 채운 건수를 따로 기록하세요. 조회 실패 시 공개 보고서에는 실패 상태만 표시하고 예외 원문이나 장부 내용은 출력하지 마세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
