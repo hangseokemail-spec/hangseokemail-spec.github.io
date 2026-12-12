@@ -197,6 +197,9 @@ def push(ledger, paths, msg):
         print('바로 올리기 실패(마지막에 실행기가 올림):', msg)
 
 
+QUOTA = re.compile(r'quota|한도|남은 양|rate.?limit|429|upgrade your subscription', re.I)
+
+
 def todo(ledger, plan, only):
     items = []
     redo = plan.get('redo', {})
@@ -219,8 +222,10 @@ def todo(ledger, plan, only):
                             continue
                     except Exception:
                         pass
-                if os.path.exists(base + '.err.json') and json.load(open(base + '.err.json')).get('tries', 0) >= MAX_TRY:
-                    continue
+                if os.path.exists(base + '.err.json'):
+                    e = json.load(open(base + '.err.json'))
+                    if e.get('tries', 0) >= MAX_TRY and not QUOTA.search(e.get('error') or ''):  # 한도 실패는 횟수로 막지 않음(12/12)
+                        continue
                 if not os.path.exists(os.path.join(ledger, 'radar', 'calls_in', key + '.json')):
                     continue
                 items.append({'key': key, 'part': part, 'who': who, 'v': v, 'note': r.get('note', ''), 'base': base})
@@ -237,6 +242,12 @@ def lane(ledger, jobs):
         t0 = now()
         fn = run_gemini if it['who'] == 'gemini' else run_gpt
         res = fn(instr, data, int(min(20 * 60, left() - 60)))
+        engine = it['who']
+        # 12/12 10:31 제미나이(agy) 개인 한도가 차 새 콜 38곳이 전부 실패 — 한도·남은 양 실패면 같은 자리에 GPT(codex)로 바로 이어 씀
+        if it['who'] == 'gemini' and res.get('error') and QUOTA.search(res['error']) and left() > 240:
+            print(it['key'], it['part'], '제미나이 한도 → GPT로 이어 씀')
+            res = run_gpt(instr, data, int(min(20 * 60, left() - 60)))
+            engine = 'gpt'
         if not res.get('error') and isinstance(res.get('data'), list):  # 목록으로 감싼 답(12/8 v2 일부)
             dd = res['data']
             if len(dd) == 1 and isinstance(dd[0], dict) and (('qa' in dd[0]) or it['part'] == 'card'):
@@ -247,7 +258,7 @@ def lane(ledger, jobs):
             why = bad_result(it['part'], res.get('data'))
             if why:
                 res = {'error': why, 'model': res.get('model')}
-        meta = {'key': it['key'], 'part': it['part'], 'who': it['who'], 'v': it['v'], 'model': res.get('model'),
+        meta = {'key': it['key'], 'part': it['part'], 'who': it['who'], 'engine': engine, 'v': it['v'], 'model': res.get('model'),
                 'started': t0.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'),
                 'src': c.get('src'), 'prev_src': (c.get('prev') or {}).get('src'), 'usage': res.get('usage'), 'finish': res.get('finish')}
         os.makedirs(os.path.dirname(it['base']), exist_ok=True)
@@ -256,7 +267,7 @@ def lane(ledger, jobs):
                 os.remove(it['base'] + '.json')
             ep = it['base'] + '.err.json'
             old = json.load(open(ep)) if os.path.exists(ep) else {}
-            json.dump(dict(meta, error=res['error'], tries=old.get('tries', 0) + 1), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            json.dump(dict(meta, error=res['error'], tries=old.get('tries', 0) + (0 if QUOTA.search(res['error']) else 1)), open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             p, msg = ep, f"레이더 요지 실패 {it['key']}.{it['part']}.{it['who']}: {res['error'][:80]}"
         else:
             p = it['base'] + '.json'
