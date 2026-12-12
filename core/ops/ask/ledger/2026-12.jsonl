@@ -156,3 +156,4 @@
 {"at": "2026-12-12T19:51:18+09:00", "app": "wealth", "job": "ask", "label": "ask", "model": "claude-opus-5-5", "key": "A", "bucket": "ask", "batch": false, "in": 6784, "out": 1789, "cw": 0, "cr": 0, "usd": 0.062916}
 {"at": "2026-12-12T19:51:28+09:00", "app": "wealth", "job": "ask", "label": "ask", "model": "claude-opus-5-5", "key": "A", "bucket": "ask", "batch": false, "in": 6844, "out": 2819, "cw": 0, "cr": 0, "usd": 0.083756}
 {"at": "2026-12-12T19:51:47+09:00", "app": "wealth", "job": "ask", "label": "ask", "model": "claude-opus-5-5", "key": "A", "bucket": "ask", "batch": false, "in": 1814, "out": 2328, "cw": 0, "cr": 0, "usd": 0.053816}
+{"at": "2026-12-12T19:49+09:00", "app": "api-exec", "job": "20261211-2324-물어보기API-서버시험", "label": "일감", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.243, "turns": 11, "ok": true, "why": "올라온 지 20분 넘도록 B가 안 잡음", "min": 2.5}
