@@ -1,0 +1,29 @@
+{
+ "id": "20261212-094000-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261212-094000-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-12T09:42:46+09:00",
+ "finished": "2026-12-12T09:43:01+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "작업 선점 파일 삭제가 정상 해제인지 판단하려면 실행기의 종료 상태와 대조해야 합니다. 저장소 조회가 실행 환경에서 차단되어 diff 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/claims/b-20261212-0940-애널리스트-적중률-채점-만들기.json:1-6",
+    "issue": "실행기가 작업을 계속하는 중이고 다른 실행기가 선점 파일의 부재를 미선점 상태로 해석한다면, 2026-12-12 10:36 KST 만료 전에 같은 작업을 중복 실행할 수 있습니다.",
+    "suggest": "삭제 시점에 해당 실행이 이미 종료됐는지 실행 기록과 대조하세요. 실행 중이었다면 선점 파일을 유지하고, 정상 종료 시 실행기가 사용하는 해제 경로를 따르세요.",
+    "severity": "mid",
+    "confidence": 40
+   }
+  ]
+ }
+}
