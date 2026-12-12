@@ -9,7 +9,13 @@
 수익률은 조정가(adjclose — 분할·배당 반영) 기준, 거래일 수 5·21·63·252·756, YTD는 지난해 마지막 거래일 종가 대비.
 
     python3 core/data/t40_ret.py [--us YYYY-MM-DD] [--board <숫자판 경로>] [--no-fetch]
+    python3 core/data/t40_ret.py newhigh [--us YYYY-MM-DD] [--board <숫자판 경로>]   # 신고가 칩 보관 한 장(아래)
     python3 core/data/t40_ret.py selftest
+
+신고가 칩 보관(12/12 B — 일감 20261212-2030 3-1, GPT안 past-gaps-2의 파일 모양): 같은 숫자판의 신고가 업종(sectors)·TOP40을
+core/data/newhigh/<미국 날짜>.json 한 장으로 남긴다 {date, nh_total, sectors[{name,count,pct}], top40[{t,name,sector,ind,mcap,chg,desc}]}.
+브리프 지난 호(brief/w1.js)가 그날 숫자판이 없을 때 이걸로 신고가 칩을 그린다. 공개 시장 자료만(보유·계정 정보 없음).
+서버 작업 newhigh-keep(화~토 09:17, 발행 보호 창 밖)이 돌린다.
 """
 import datetime as dt
 import json
@@ -19,6 +25,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, 't40')
+NH_DIR = os.path.join(HERE, 'newhigh')
+NH_ROW = ('t', 'name', 'sector', 'ind', 'mcap', 'chg', 'desc')
 N = {'w1': 5, 'm1': 21, 'm3': 63, 'y1': 252, 'y3': 756}
 KEEP_DAYS = 120   # universe에 쌓아 둔 종목은 마지막으로 TOP40에 든 뒤 120일까지
 
@@ -62,6 +70,35 @@ def tickers_of(board):
             if isinstance(t, str) and t and t not in out:
                 out.append(t)
     return out
+
+
+def newhigh_doc(board):
+    """숫자판 → 신고가 칩 보관 한 장. 업종 수(count)는 숫자판 값 그대로(TOP40 안 업종별 종목 수)."""
+    top = [{k: r.get(k) for k in NH_ROW} for r in board.get('top40') or [] if isinstance(r, dict) and r.get('t')]
+    sec = [{'name': x['name'], 'count': x.get('count'), 'pct': x.get('pct')} for x in board.get('sectors') or [] if isinstance(x, dict) and x.get('name')]
+    return {'date': str(board.get('date') or '')[:10], 'nh_total': board.get('nh_total'), 'sectors': sec, 'top40': top,
+            '_설명': '신고가 업종 칩 보관(그날 풍향계 숫자판 sectors·top40) — core/data/t40_ret.py newhigh. 브리프 지난 호가 숫자판이 없을 때 읽음.'}
+
+
+def newhigh_main(argv):
+    sys.path.insert(0, HERE)
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+    import prices
+    a = {argv[i]: argv[i + 1] for i in range(len(argv) - 1) if argv[i].startswith('--')}
+    us = a.get('--us') or prices.last_us_session().isoformat()
+    if '--board' in a:
+        board, bsrc = jload(a['--board'], {}) or {}, a['--board']
+    else:
+        sys.argv = [sys.argv[0]]
+        import why_targets
+        board, bsrc = why_targets.load_board(us)
+    doc = newhigh_doc(board or {})
+    if doc['date'] != us or not doc['top40']:
+        print(f'신고가 보관 건너뜀 — 숫자판 날짜 {doc["date"] or "없음"}·TOP40 {len(doc["top40"])}종목(원하는 날 {us}, {bsrc})')
+        return 0
+    jsave(os.path.join(NH_DIR, f'{us}.json'), doc)
+    print(f'신고가 보관 {us}: 업종 {len(doc["sectors"])} · TOP40 {len(doc["top40"])}종목')
+    return 0
 
 
 def main(argv):
@@ -140,12 +177,17 @@ def selftest():
     assert set(r) == {'w1', 'm1', 'm3', 'y1', 'y3', 'ytd'}, r
     assert returns(rows[-30:]).keys() >= {'w1', 'm1'} and 'y1' not in returns(rows[-30:])
     assert tickers_of({'top40': [{'t': 'A'}, {'t': 'B'}], 'nh_list': [{'t': 'B'}, {'t': 'C'}]}) == ['A', 'B', 'C']
+    nd = newhigh_doc({'date': '2026-12-11', 'nh_total': 3, 'top40': [{'t': 'A', 'name': 'a', 'sector': '기술', 'spark': [1, 2], 'chg': 1.2}, {'name': '티커 없음'}],
+                      'sectors': [{'name': '기술', 'count': 1, 'pct': 100.0}]})
+    assert nd['date'] == '2026-12-11' and len(nd['top40']) == 1 and 'spark' not in nd['top40'][0] and nd['top40'][0]['mcap'] is None and nd['sectors'][0]['count'] == 1, nd
     print('t40_ret selftest 통과', r)
 
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['selftest']:
         selftest()
+    elif sys.argv[1:2] == ['newhigh']:
+        sys.exit(newhigh_main(sys.argv[2:]))
     else:
         try:
             sys.exit(main(sys.argv[1:]))

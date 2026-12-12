@@ -30,6 +30,9 @@
   const factors = () => once('fac', () => get(SE + 'data/factors.json').catch(() => null));
   const boardOf = d => once('b' + d, () => get(`${SE}data/board/${d}.json`).catch(() => null));
   const cmOf = d => once('c' + d, () => get(`${SE}data/comments/${d}.json`).catch(() => null));
+  const newHighOf = d => once('nh' + d, () => get(`../core/data/newhigh/${d}.json`)
+    .then(x => x && x.date === d && Array.isArray(x.sectors) && Array.isArray(x.top40) ? x : null))
+    .catch(() => null);
   const zoneWords = () => once('wz', () => need('wind.js?v=11').then(() => true).catch(() => false));   // 앱 화면은 띄우지 않고 구간 이름 함수만
   // 지난 호(12/12 석스님 19:32 "그때 당시 값으로"): CUT = 판 기준일(미국 장 날짜). 최신 판이면 ''(지금과 똑같이).
   let CUT = '';
@@ -203,14 +206,15 @@
     const ko = x => (x && M && M.IND_KO && M.IND_KO[x]) || x || '';
     const top = b.ind_top.slice(0, 5), bot = (b.ind_bottom || []).slice(0, 5), mx = Math.max(.5, ...top.concat(bot).map(x => Math.abs(x.chg || 0)));
     const row = x => `<li><span class="w1-in">${esc(ko(x.name))}<small>${esc(x.sector || '')}</small></span><span class="w1-ib"><i class="${x.chg >= 0 ? 'u' : 'd'}" style="width:${(Math.abs(x.chg || 0) / mx * 100).toFixed(1)}%"></i></span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`;
-    const nh = (b.sectors || []).slice().sort((p, q) => q.count - p.count), top40 = (b.top40 || []).length;
-    // 2차(12/12 15:54): 넓게 반으로 — 왼쪽 돈이 몰린 곳 · 오른쪽 빠진 곳. 신고가 업종 칩은 누르면 그 종목(티커·이름) 겹창
     return `<div class="w1-i2"><div><p class="w1-lab up">돈이 몰린 곳 5</p><ol class="w1-ind">${top.map(row).join('')}</ol></div>
-      <div><p class="w1-lab dn">돈이 빠진 곳 5</p><ol class="w1-ind">${bot.map(row).join('')}</ol></div></div>
-      ${nh.length ? `<div class="w1-nhw"><p class="w1-lab">신고가 업종 <small>52주 신고가 시총 상위 ${fmt(top40, 0)}종목이 어디서 나왔나 · 누르면 종목</small></p><p class="w1-nh">${nh.map(s => `<button type="button" data-nh="${esc(s.name)}">${esc(s.name)} <b class="num">${fmt(s.count, 0)}</b></button>`).join('')}</p></div>` : ''}
-`;
+      <div><p class="w1-lab dn">돈이 빠진 곳 5</p><ol class="w1-ind">${bot.map(row).join('')}</ol></div></div>`;
   }
-  // 신고가 업종 칩 → 그 업종의 신고가 종목. 칩 숫자를 세는 같은 자료(board top40). TOP100 보고서가 있는 종목만 링크(/top100/#co-소문자티커)
+  function nhChips(b) {
+    if (!b || !(b.sectors || []).length) return '';
+    const nh = b.sectors.slice().sort((p, q) => q.count - p.count), top40 = (b.top40 || []).length;
+    return `<div class="w1-nhw"><p class="w1-lab">신고가 업종 <small>52주 신고가 시총 상위 ${fmt(top40, 0)}종목이 어디서 나왔나 · 누르면 종목</small></p><p class="w1-nh">${nh.map(s => `<button type="button" data-nh="${esc(s.name)}">${esc(s.name)} <b class="num">${fmt(s.count, 0)}</b></button>`).join('')}</p></div>`;
+  }
+  // 신고가 업종 칩 → 같은 날짜의 top40에서 그 업종의 종목을 표시. TOP100 보고서가 있는 종목만 링크(/top100/#co-소문자티커)
   const top100 = () => once('t100', () => get('/top100/data/reports.json').catch(() => null));
   async function nhOv(b, sec) {
     const L = (b.top40 || []).filter(x => x.sector === sec).sort((p, q) => (q.mcap || 0) - (p.mcap || 0));
@@ -248,15 +252,20 @@
 
   /* ---------- Brief 한 쪽 ---------- */
   async function brief(el, date, sub) {
-    let e; try { e = await loadEd(date); } catch (err) { el.innerHTML = failBox('오늘 판을 아직 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
-    const BB = await boards(); if (!BB || !BB.d) return false;
+    const h0 = location.hash, gone = () => location.hash !== h0;   // 받는 사이 다른 판·탭으로 가면 그리지도, 공용 상태(BB.cut·CUT)를 바꾸지도 않음(12/12 GPT안 app-review-2 high를 w1에도)
+    let e; try { e = await loadEd(date); } catch (err) { if (!gone()) el.innerHTML = failBox('오늘 판을 아직 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
+    const BB = await boards(); if (gone()) return true; if (!BB || !BB.d) return false;
     D.cur = edDate(e); archFill(D.cur);
     BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';
-    const past = await isPast(date);
+    const past = await isPast(date); if (gone()) return true;
     CUT = past && e.asof ? String(e.asof).slice(0, 10) : '';
     BB.snapTurn = past && e.snap && e.snap.turn ? e.snap.turn : null;
+    const hidePulse = past && !BB.snapTurn;
     const lat = BB.d.lat || {};
     const [PB, b, M] = await Promise.all([past ? pastBand(e) : '', boardNear(lat), meta().catch(() => null), zoneWords()]);
+    // 신고가 칩(12/12 GPT안 past-gaps-2, B 판정): 그날 현황판(board)에 있으면 그대로, 지난 호인데 현황판에 없으면 서버가 매일 남긴 core/data/newhigh/<기준일>.json(t40_ret.py newhigh), 그것도 없으면 숨김
+    const nh = b && (b.sectors || []).length ? b : CUT ? await newHighOf(CUT) : null;
+    if (gone()) return true;
     const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
     const ttl = x => fillNums(x.what || '', N);
     const ledger = Y ? (typeof Y === 'string' ? fillNums(Y, N) : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.n, 0)}건 중 ${fmt(Y.hit, 0)} 맞음</b> ` : ''}${fillNums(Y.text || '', N)}`)
@@ -265,12 +274,12 @@
     el.classList.add('op');
     el.innerHTML = `${head(e)}${PB}<div class="w1b">
       <section class="w1-reg" aria-label="지금 국면"><p class="w1-k">지금 국면</p><div><h1 data-textfit="off">${esc(R.name || '판단 빠짐')}</h1>${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div></section>
-      <div class="w1-three">
+      <div class="w1-three${hidePulse ? ' w1-two' : ''}">
         <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>${(((BB.d || {}).w || {}).dates || []).length ? `${esc(short(BB.d.w.dates[Math.max(0, windK(BB.d.w))]))} 마감` : '바람이 얼마나 센가'}</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
         <section class="w1-col w1-qcol" aria-label="심리 · 유동성 사분면"><header class="w1-h"><h2>심리 · 유동성</h2><small>사분면</small><button type="button" class="w1-more" data-more="quad">자세히 ›</button></header>${quadCol(BB)}</section>
-        <section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>위험 · 대장주의 힘 · ${BB.snapTurn ? '판 잠글 때 값' : CUT ? '그날 값 없음' : esc(short(((BB.d || {}).mt || {}).asof || ((((BB.d || {}).mt || {}).turn) || {}).asof || '')) + ' 마감'}</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>
+        ${hidePulse ? '' : `<section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>위험 · 대장주의 힘 · ${BB.snapTurn ? '판 잠글 때 값' : esc(short(((BB.d || {}).mt || {}).asof || ((((BB.d || {}).mt || {}).turn) || {}).asof || '')) + ' 마감'}</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>`}
       </div>
-      <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}</section>
+      <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}${nhChips(nh)}</section>
       <div class="w1-foot">
         <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 까닭</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
         <section class="w1-ns"><p class="w1-lab">소음 <small>흘려도 될 것 · 누르면 까닭</small></p>${noi.length ? `<ol>${noi.map((x, i) => `<li><button type="button" data-sig="n${i}">${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
@@ -286,11 +295,11 @@
       if (k === 'wind') windOv('증시 풍향계 — 전체 화면', 'wind', 'brief');
       else if (k === 'ind') windOv('산업 풍향계 — 전체 표·강세주·약세주·신고가', 'ind', 'brief-ind');
       else if (k === 'pulse') openOv('맥박 — 낙폭 경고등 · 시장 체력', CUT && !BB.snapTurn ? '<p class="w1-miss">이 판에는 그날 맥박 값이 저장돼 있지 않습니다.</p>' : `${PB && !BB.snapTurn ? PB : ''}${BB.pulse()}${BB.leaders()}`, c => BB.bind(c));
-      else if (k === 'quad') cmNear(CUT || (BB.d.lat || {}).date || '').then(cm => quadOv(BB, cm)).catch(() => quadOv(BB, null));
+      else if (k === 'quad') { const h0 = location.hash; cmNear(CUT || (BB.d.lat || {}).date || '').catch(() => null).then(cm => { if (location.hash === h0) quadOv(BB, cm); }); }   // 코멘트를 받는 사이 다른 판·탭으로 가면 열지 않음(12/12 GPT안 wind-past-2 중 이 줄만)
       else if (k === 'ifthen') openOv('조건판 — 무엇이 바뀌면 생각을 고치나', BB.ifthen(B.ifthen, N, e.asof), c => { BB.bind(c); mvBind(c, N, e.asof); });
     };
     el.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => more(btn.dataset.more));
-    el.querySelectorAll('[data-nh]').forEach(btn => btn.onclick = () => nhOv(b, btn.dataset.nh));
+    el.querySelectorAll('[data-nh]').forEach(btn => btn.onclick = () => nhOv(nh, btn.dataset.nh));
     const sb = el.querySelector('.w1-wind');
     const bindPer = () => sb.querySelectorAll('[data-per]').forEach(btn => btn.onclick = () => { BB.secPer = btn.dataset.per; sb.innerHTML = windCol(BB); bindPer(); });
     if (sb) bindPer();

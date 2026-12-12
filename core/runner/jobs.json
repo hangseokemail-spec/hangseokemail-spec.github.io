@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-12 12:20 KST",
+ "updated": "2026-12-12 22:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -8187,6 +8187,38 @@
      "link": "{tmp}/ledger"
     }
    ]
+  },
+  {
+   "name": "newhigh-keep",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 8,
+   "cron": [
+    "17 9 * * 2-6"
+   ],
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "late_ok_min": 600,
+   "cmd": [
+    "python3 core/data/t40_ret.py newhigh || echo \"신고가 보관 못 함(core/data/t40_ret.py newhigh)\""
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/data/newhigh"
+    ],
+    "message": "newhigh-keep: 신고가 칩 보관 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "가벼움(숫자판 한 장 읽기·쓰기)",
+   "mem_mb": 30,
+   "mem_src": "추정",
+   "note": "일감 20261212-2030 3-1(브리프 GPT안 past-gaps-2): 그날 풍향계 숫자판(seoks data/board/<미국 날짜>.json)의 신고가 업종·TOP40을 core/data/newhigh/<미국 날짜>.json으로 하루 한 장 → 브리프 지난 호(brief/w1.js)가 그날 숫자판이 없을 때 신고가 칩을 이걸로 그림. 09:17 = 발행 보호 창(04:20~08:45) 밖·숫자판(06시대) 뒤. 숫자판 날짜가 그 미국 날짜가 아니면 건너뜀(끝 코드 0). 공개 시장 자료만."
   },
   {
    "name": "brief-lock",

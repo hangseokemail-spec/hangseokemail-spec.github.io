@@ -12,30 +12,33 @@
   const toks = s => { const o = []; String(s || '').replace(TOK, (a, k) => { o.push(k); return a; }); return o; };
   const meanStr = m => Array.isArray(m) ? m.filter(Boolean).join('\n\n') : String(m || '');
   const firstSent = s => { const p = meanStr(s).split(/\n\s*\n/)[0].trim(); const m = /^([\s\S]+?[.?!])(\s|$)/.exec(p); return m ? m[1] : p; };
-  const numrowOf = h => (h.numrow || []).map(c => typeof c === 'string' ? {label: c, tok: `{{${c}}}`} : c).filter(c => c && c.tok);
+  const numrowOf = h => (Array.isArray(h.numrow) ? h.numrow : []).map(c => typeof c === 'string' ? {label: c, tok: `{{${c}}}`} : c).filter(c => c && c.tok);
   const txt = x => x == null ? '' : typeof x === 'string' ? x : x.t || x.text || x.line || '';
+  const hasText = x => typeof txt(x) === 'string' && txt(x).trim() !== '';
+  const shortLines = s => [].concat(s.lines || []).filter(hasText);
   const refOf = x => x && typeof x === 'object' ? x.ref || (x.p != null || x.s != null ? {p: x.p, s: x.s} : null) : null;
 
   /* ---------- 격자 칸 만들기 — 새 칸(grid)이 있으면 그대로, 없으면 옛 칸에서 꺼냄 ---------- */
   function cellsOf(H, C) {
     const cells = H.map((h, i) => {
-      const g = h.grid || {}, nr = numrowOf(h);
+      const g = h.grid || {}, nr = numrowOf(h), oneAll = meanStr(g.one).trim();
       return {h, i, nr, old: !h.grid,
         title: g.title || h.title || '',
         big: g.big || (nr[0] && nr[0].tok) || '',
         label: g.big_label || (g.big ? '' : (nr[0] && nr[0].label) || ''),
-        one: g.one ? firstSent(g.one) : firstSent(h.meaning), oneAll: g.one || '',
+        one: firstSent(oneAll || h.meaning), oneAll,
         dir: g.dir || '', by: g.by || g.judge || ''};
     });
     // 같은 숫자 두 번 금지(WORK.md·계획서 3절 '8칸끼리, 아래 띠와도'): 제목·한 문장·반대로 보면 띠에 이미 나온 숫자와 앞 칸 큰 숫자를 피해 numrow 다음 칸으로
     const used = new Set(toks((C && C.text) + ' ' + (C && C.would_show)));
-    cells.forEach(c => { toks(c.title).concat(toks(c.one)).forEach(k => used.add(k)); });
-    cells.forEach(c => {
+    const grid = cells.slice(0, GRID);   // 격자 8칸만 — 9~12위는 제목만 줄로 나와 큰 숫자가 없음(12/12 GPT안 app-review-2 low)
+    grid.forEach(c => { toks(c.title).concat(toks(c.one)).forEach(k => used.add(k)); });
+    grid.forEach(c => {
       const k = tokKey(c.big);
       if (k && k !== c.big && used.has(k)) {
         const alt = c.nr.find(x => { const kk = tokKey(x.tok); return kk !== x.tok && !used.has(kk); });
         if (alt) { c.big = alt.tok; c.label = alt.label || ''; }
-        else console.warn('[핫이슈] 큰 숫자 겹침 — 바꿀 칸 없음:', c.h.rank || c.i + 1, k);
+        else { console.warn('[핫이슈] 큰 숫자 겹침 — 바꿀 칸 없음, 큰 숫자 칸 비움:', c.h.rank || c.i + 1, k); c.big = ''; c.label = ''; }
       }
       const k2 = tokKey(c.big); if (k2 && k2 !== c.big) used.add(k2);
     });
@@ -56,7 +59,7 @@
     return `<div class="${cl}"><span class="hx-big num${dc}">${h}</span>${c.label ? `<span class="hx-bl" data-textfit="off">${esc(c.label)}</span>` : ''}</div>`;
   }
   function cellHtml(c, N) {
-    const s = c.h.short, n = s ? [].concat(s.lines || []).filter(Boolean).length : 0;
+    const s = c.h.short, n = s ? shortLines(s).length : 0;
     const bigH = bigBox(c, N, 'hx-bigw');
     return `<div class="hx-cell" role="button" tabindex="0" data-i="${c.i}" aria-label="${esc((c.h.rank || c.i + 1) + '위 ' + (c.title || '') + ' 자세히')}">
       <div class="hx-row1"><b class="hx-rk">${esc(c.h.rank || c.i + 1)}</b><span class="hx-chips">${chipsOf(c.h)}</span>${c.by ? `<span class="hx-by">판정 ${esc(c.by)}</span>` : ''}<span class="hx-more">${n ? `근거 ${n} · ` : ''}자세히 ›</span></div>
@@ -96,17 +99,17 @@
   }
   function detailHtml(c, N, all) {
     const h = c.h, s = h.short, nav = `<div class="hx-nav"><button type="button" class="hx-pv" aria-label="앞 순위">‹</button><span>${esc(h.rank || c.i + 1)} / ${all}</span><button type="button" class="hx-nx" aria-label="다음 순위">›</button><button type="button" class="hx-x" aria-label="닫기">×</button></div>`;
-    if (!s) return `${nav}<div class="hx-old">${hotItem(h, c.i, N).replace('<details class="bf-hot"', '<details class="bf-hot" open')}</div>`;
+    const L = s ? shortLines(s) : [];
+    if (!s || !(L.length || [s.core, s.caution, s.next].some(hasText))) return `${nav}<div class="hx-old">${hotItem(h, c.i, N).replace(/<details class="bf-hot"\s*(?:open)?\s*>/, '<details class="bf-hot" open>')}</div>`;   // short가 비었으면({}·빈 글) 옛 본문
     let no = 0; const refs = [];
     const mark = x => { const r = refOf(x); if (!r) return ''; refs.push(r); const k = no++; return ` <button type="button" class="hx-ref" data-r="${k}" aria-expanded="false" aria-label="원문 ${k + 1}번">${CIRC(k)}</button>`; };
-    const block = (x, cl, lab) => { const t = txt(x); if (!t) return ''; return `<div class="hx-blk ${cl}">${lab ? `<p class="hx-lab">${lab}</p>` : ''}<p data-g>${fillNums(t, N)}${mark(x)}</p></div>`; };
-    const L = [].concat(s.lines || []).filter(Boolean);
+    const block = (x, cl, lab) => { if (!hasText(x)) return ''; const t = txt(x); return `<div class="hx-blk ${cl}">${lab ? `<p class="hx-lab">${lab}</p>` : ''}<p data-g>${fillNums(t, N)}${mark(x)}</p></div>`; };
     const html = `${nav}<article class="hx-d">
       <p class="hx-row1"><b class="hx-rk">${esc(h.rank || c.i + 1)}</b><span class="hx-chips">${chipsOf(h)}</span></p>
       <h2 class="hx-dt">${esc(h.title || c.title || '')}</h2>
       ${c.oneAll ? `<p class="hx-lead" data-g>${fillNums(c.oneAll, N)}</p>` : ''}
       ${bigBox(c, N, 'hx-dbig')}
-      ${s.core ? `<p class="hx-core" data-g><strong>${fillNums(txt(s.core), N)}</strong>${mark(s.core)}</p>` : ''}
+      ${hasText(s.core) ? `<p class="hx-core" data-g><strong>${fillNums(txt(s.core), N)}</strong>${mark(s.core)}</p>` : ''}
       ${L.length ? `<ul class="hx-lines">${L.map(x => `<li><span data-g>${fillNums(txt(x), N)}</span>${mark(x)}</li>`).join('')}</ul>` : ''}
       ${block(s.caution, 'hx-cau', '반대·주의')}
       ${block(s.next, 'hx-next', '다음에 볼 것')}
@@ -117,7 +120,8 @@
   /* ---------- 그리기 ---------- */
   let ST = null;   // 지금 화면 상태 {el, e, cells, N, cur}
   function open(i) {
-    if (!ST) return; const {el, cells, N} = ST; i = (i + cells.length) % cells.length; ST.cur = i;
+    if (!ST || !ST.el.classList.contains('on') || !ST.cells.length || !Number.isInteger(i)) return;
+    const {el, cells, N} = ST; i = ((i % cells.length) + cells.length) % cells.length; ST.cur = i;
     let m = el.querySelector('.hx-modal');
     if (!m) { m = document.createElement('div'); m.className = 'hx-modal'; m.innerHTML = '<div class="hx-panel" role="dialog" aria-modal="true" tabindex="-1"></div>'; el.appendChild(m);
       m.addEventListener('click', ev => { if (ev.target === m) close(); }); }
@@ -153,7 +157,7 @@
       if (ev.key === 'Escape') { ev.preventDefault(); close(); }
       else if (ev.key === 'ArrowLeft') { ev.preventDefault(); open(ST.cur - 1); }
       else if (ev.key === 'ArrowRight') { ev.preventDefault(); open(ST.cur + 1); } });
-    addEventListener('hashchange', () => document.documentElement.classList.remove('hx-lock'));
+    addEventListener('hashchange', () => { const m = ST && ST.el.querySelector('.hx-modal.on'); if (m) m.classList.remove('on'); document.documentElement.classList.remove('hx-lock'); });
   }
 
   // 한 쪽 틀(넓은 화면 고정 높이): 카드는 글 높이만큼, 띠가 나머지를 가짐. 카드만으로 틀을 넘거나 띠가 최소 높이도 못 받으면 높이를 풀어 아래로 쌓는다(글은 자르지 않음)
@@ -166,7 +170,7 @@
   let rzT = null; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => ST && fitCheck(ST.el), 300); });
   const GRID = 8, MAXN = 12;
   function show(el, e, headHtml) {
-    const F = e.front || {}, N = e.nums || {}, H0 = (F.hot || []).filter(Boolean), C = F.contra;
+    const F = e.front || {}, N = e.nums || {}, H0 = (Array.isArray(F.hot) ? F.hot : []).filter(h => h && typeof h === 'object' && !Array.isArray(h)), C = F.contra;
     if (H0.length > MAXN) console.warn(`[핫이슈] ${H0.length}건 — 최대 ${MAXN}건만 보임`);
     const H = H0.slice(0, MAXN);
     const cells = cellsOf(H, C && typeof C === 'object' ? C : {text: C});
@@ -180,7 +184,7 @@
       ${ct || cw ? `<section class="hx-contra" aria-label="반대로 보면"><span class="hx-ck">반대로 보면</span>
         <div class="hx-cb" tabindex="0">${lines(ct).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}${cw ? `<p class="hx-would" data-g><b>반론이 맞으려면</b> ${fillNums(cw, N)}</p>` : ''}</div></section>` : ''}
     </div>`;
-    fitCheck(el); setTimeout(() => fitCheck(el), 700);
+    fitCheck(el); setTimeout(() => { if (ST && ST.cells === cells) fitCheck(el); }, 700);
     el.querySelectorAll('.hx-ei').forEach(b => { b.onclick = () => open(+b.dataset.i); });
     el.querySelectorAll('.hx-cell').forEach(b => { b.onclick = () => open(+b.dataset.i); b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(+b.dataset.i); } }; });
   }
