@@ -1,0 +1,23 @@
+{
+ "job": "monthly-week",
+ "at": "2026-12-12T18:47:32+09:00",
+ "usd": 0.3234,
+ "tokens": {
+  "in": 22122,
+  "out": 11748
+ },
+ "calls": [
+  {
+   "model": "claude-opus-5-5",
+   "in": 8887,
+   "out": 4594,
+   "usd": 0.1274
+  },
+  {
+   "model": "claude-opus-5-5",
+   "in": 13235,
+   "out": 7154,
+   "usd": 0.196
+  }
+ ]
+}
