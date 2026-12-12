@@ -8390,7 +8390,7 @@
    "where": "server",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "석코노미 공정 일감 6(12/8 B 실행기): 토 06:50 sk_agents.py — 그 주 실 제목·브리프 판 한 줄로 제미나이 일감 둘(req/<YYYYMMDD>-gem-sk-miss.json 놓친 것 후보 5, -gem-sk-contra.json 가장 강한 반대 논지). to gemini만(GPT 12/21 종료). 결과 out/는 RUN-weekly가 참고 재료로"
+   "note": "석코노미 공정 일감 6(12/8 B 실행기): 토 06:50 sk_agents.py — 그 주 실 제목·브리프 판 한 줄로 제미나이 일감 둘(req/<YYYYMMDD>-gem-sk-miss.json 놓친 것 후보 5, -gem-sk-contra.json 가장 강한 반대 논지). to gpt·gemini 둘(12/12 석스님 GPT 유지 — O-hq-GPT유지 3ⓐ, 서로 다른 시각). 결과 out/는 RUN-weekly가 참고 재료로"
   },
   {
    "name": "seokonomy-lock",
@@ -10884,7 +10884,7 @@
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, 주문 파일 350KB 읽기)",
    "need_1201": "아니오",
-   "note": "12/9 05:17 석스님 \"아이디어 차용 … 너도 생각하지 못한 다양한 아이디어를 줄 수 있으니 그걸 적극적으로 받아들여\"(공통 규칙 '다른 두 상위 모델을 동료로' ③, B 일감 20261209-0525): 지난 7일 바뀐 주문(core/orders 머리 줄 날짜) + 위키 1·2절·연산 공지를 묶어 core/agents/tasks/req/<날짜>-peer-ideas.json(동료 = 배치표 plan_review — 12/21부터 GPT 자리는 alt). agent-tasks가 감시로 돌리고, peer-ideas-collect가 core/agents/ideas/<주>.json으로 모음 → 일요일 16:31 융합 브리핑이 읽음"
+   "note": "12/9 05:17 석스님 \"아이디어 차용 … 너도 생각하지 못한 다양한 아이디어를 줄 수 있으니 그걸 적극적으로 받아들여\"(공통 규칙 '다른 두 상위 모델을 동료로' ③, B 일감 20261209-0525): 지난 7일 바뀐 주문(core/orders 머리 줄 날짜) + 위키 1·2절·연산 공지를 묶어 core/agents/tasks/req/<날짜>-peer-ideas.json(동료 = 배치표 plan_review — GPT 자리 계속, 12/12 석스님 GPT 유지). agent-tasks가 감시로 돌리고, peer-ideas-collect가 core/agents/ideas/<주>.json으로 모음 → 일요일 16:31 융합 브리핑이 읽음"
   },
   {
    "name": "peer-ideas-collect",
@@ -11040,8 +11040,6 @@
    "cron": [
     "40 9 * * 0"
    ],
-   "once": "2026-12-21T00:20",
-   "once_until": "2026-12-21T12:00",
    "late_ok_min": 300,
    "watch": [
     {
@@ -11068,7 +11066,7 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
-   "note": "hq 일감 20261209-0540 '배치표 성적교체'(B 12/9) — 석스님 12/9 05:25 \"그 회사 그 모델이 잘하는지 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체\". 일요일 09:40(usage-weekly 10:00 앞): _eval·err·second_opinion·gemini_eval·API 장부를 job×자리로 묶어 채택률·오류·늦음·달러 표 → switch_rule 넘으면 primary↔alt 교체·log 한 줄·hq 편지, 보고 core/ops/usage/routing-<주>.md(일요일 보고가 붙임). until_gpt 지나면 GPT 자리를 alt로(once 12/21 00:20). 다시는 kick/routing-review.txt"
+   "note": "hq 일감 20261209-0540 '배치표 성적교체'(B 12/9) — 석스님 12/9 05:25 \"그 회사 그 모델이 잘하는지 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체\". 일요일 09:40(usage-weekly 10:00 앞): _eval·err·second_opinion·gemini_eval·API 장부를 job×자리로 묶어 채택률·오류·늦음·달러 표 → switch_rule 넘으면 primary↔alt 교체·log 한 줄·hq 편지, 보고 core/ops/usage/routing-<주>.md(일요일 보고가 붙임).(12/21 GPT 자리 넘김 once는 12/12 GPT 유지로 지움 — O-hq-GPT유지 3ⓑ). 다시는 kick/routing-review.txt"
   },
   {
    "name": "role-trial",
@@ -11208,7 +11206,7 @@
    "mem_mb": 150,
    "mem_src": "추정(agy models·codex 목록 명령)",
    "need_1201": "아니오",
-   "note": "12/9 석스님 '새 모델 = 역할 시험부터' 알아채기 셋 중 둘(클로드는 model-watch 09:13): agy models(제미나이 이름만 — 같은 계열 세기 갈래는 한 번)·Codex 모델 목록(12/20까지, 명령이 판마다 달라 시도 기록 core/ops/codex_models.json) → core/models/peers_known.json 밖이면 역할 시험 대기열 + hq 편지. 처음 본 회사는 기록만"
+   "note": "12/9 석스님 '새 모델 = 역할 시험부터' 알아채기 셋 중 둘(클로드는 model-watch 09:13): agy models(제미나이 이름만 — 같은 계열 세기 갈래는 한 번)·Codex 모델 목록(계속 — 12/12 석스님 GPT 유지, 명령이 판마다 달라 시도 기록 core/ops/codex_models.json) → core/models/peers_known.json 밖이면 역할 시험 대기열 + hq 편지. 처음 본 회사는 기록만"
   },
   {
    "name": "probe-yf-est",

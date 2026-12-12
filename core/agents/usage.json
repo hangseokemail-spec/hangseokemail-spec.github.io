@@ -42,11 +42,12 @@
    "auto_read": "core/ops/agy_usage.json (서버 agy-usage 3시간마다)"
   },
   "GPT": {
-   "name": "GPT(Codex) — 12/21까지만",
+   "name": "GPT(Codex) — 계속(12/12 석스님 'GPT 유지')",
    "kind": "gpt",
-   "until": "2026-12-21",
+   "until": "2099-12-31",
    "channel": "core/agents/tasks/req/<id>.json (to: gpt)",
-   "keeps": "C와 같은 몫 — 12/21 뒤로는 일감 통로가 자동으로 Antigravity 제미나이로 대신함(Antigravity에 GPT 모델은 없음, 12/8 확인)"
+   "keeps": "C와 같은 몫 — agy 제미나이 주간 12% 아래면 깊은 조사·유튜브 아닌 일감은 GPT 먼저(run.py, 12/12)",
+   "goal": "주간 70%↑ 쓰기(COMPUTE_NOTICE 목표 — 구독은 이미 낸 돈)"
   },
   "API": {
    "name": "서버 Claude API(울트라 두 계정 크레딧)",
@@ -75,6 +76,14 @@
    "channel": "core/agents/tasks/req/<id>.json (to: claude) → 서버 agent-tasks가 agy --model claude-opus-5-5-high",
    "keeps": "A·B 구독과 따로 도는 Claude — 초안·정리·독립 검수·코드 조각(판단·최종 종합은 A). 모델이 A와 같아 교차 확인용으로는 쓰지 않음(교차는 제미나이)",
    "auto_read": "core/ops/agy_usage.json"
+  },
+  "GROK": {
+   "name": "그록(Grok Build CLI, 구독 로그인) — 12/13 로그인 시험",
+   "kind": "grok",
+   "until": "2099-12-31",
+   "channel": "core/agents/tasks/req/<id>.json (to: grok — core/ops/probe_grok.json logged_in일 때만)",
+   "keeps": "X 실시간 반응·반론 자리. Grok Build 주간 한도(구독) — 남은 15%면 알림(다른 줄과 같은 규칙). xAI API 키는 안 씀(12/11)",
+   "alert_left_pct": 15
   }
  },
  "alerts": {

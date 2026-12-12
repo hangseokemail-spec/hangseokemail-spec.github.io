@@ -6,7 +6,8 @@
 그 주 공개 재료(실 제목 core/data/threads.json · 지난 판 week 공개 표 · 그 주 브리프 판 meaning.line)로 일감 두 장을 쓴다.
   core/agents/tasks/req/<YYYYMMDD>-gem-sk-miss.json   세계 주요지 그 주 머리기사 30개와 우리 실 대조 → 우리에게 없는 것 후보 5
   core/agents/tasks/req/<YYYYMMDD>-gem-sk-contra.json 이번 주 우리 논리에 대한 가장 강한 반대 논지 한 편(근거 출처 포함)
-to: gemini만(GPT는 12/21 종료 — 넣지 않음). 결과 out/<id>.gemini.*를 RUN-weekly가 참고 재료로 읽는다(판단은 클로드).
+to: gpt·gemini 둘(12/12 석스님 'GPT 유지' — O-hq-GPT유지 3ⓐ: 같은 일감을 두 회사에 줘 서로 다른 시각). 결과 out/<id>.gpt.*·.gemini.*를
+RUN-weekly가 참고 재료로 읽는다(판단은 클로드). 파일 이름의 gem-는 옛 이름 그대로(읽는 쪽 경로 유지).
 이미 있으면 다시 쓰지 않는다(결과가 있으면 통로가 다시 돌리지 않음).
 """
 import argparse
@@ -57,7 +58,7 @@ def build(sat):
     thr = '\n'.join(thread_titles()) or '(실 목록 없음)'
     wk = '\n'.join(week_lines(sat)) or '(이번 주 판 없음)'
     miss = {
-        'id': f'{ymd}-gem-sk-miss', 'to': 'gemini', 'want': 'json', 'timeout_min': 25,
+        'id': f'{ymd}-gem-sk-miss', 'to': ['gpt', 'gemini'], 'want': 'json', 'timeout_min': 25,
         'not_before': f'{sat.isoformat()}T06:50+09:00',
         'title': f'석코노미 {sat.isoformat()} — 놓친 것 대조(세계 주요지 머리기사 vs 우리 실)',
         'use': '석코노미 Story 창문 밖 + 놓친 것 3 재료(참고 — 판단은 클로드 편집장)',
@@ -69,7 +70,7 @@ def build(sat):
                    "출력: JSON 하나 {\"headlines\":[{date,outlet,title,url}], \"miss\":[…5개]}. 숫자는 기사에 있는 것만, 지어내지 않는다."),
     }
     contra = {
-        'id': f'{ymd}-gem-sk-contra', 'to': 'gemini', 'want': 'md', 'timeout_min': 25,
+        'id': f'{ymd}-gem-sk-contra', 'to': ['gpt', 'gemini'], 'want': 'md', 'timeout_min': 25,
         'not_before': f'{sat.isoformat()}T06:50+09:00',
         'title': f'석코노미 {sat.isoformat()} — 이번 주 우리 논리의 가장 강한 반대편',
         'use': '석코노미 Verdict 반대편 독립 초안(참고 — 편집장이 판정)',

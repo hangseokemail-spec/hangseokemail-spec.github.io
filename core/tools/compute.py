@@ -117,7 +117,13 @@ def status(notify=False):
         nxt = f"{nr:%m/%d(%a) %H:%M}" if nr else cfg['lanes'][lane]['reset'].get('note', '?')
         print(f"- {lane} {cfg['lanes'][lane]['name']}: 남은 약 {100 - used:.0f}% · 다음 리셋 {nxt} · {adv} [{why}]")
     gpt = cfg['lanes']['GPT']
-    print(f"- GPT: {gpt['until']}까지만" + (' — 끝남, C로' if t.date().isoformat() > gpt['until'] else ''))
+    print(f"- GPT: 계속 쓰기 — 목표 {gpt.get('goal', '주간 70%↑')}" + (' — until 지남, C로' if t.date().isoformat() > gpt['until'] else ''))
+    if 'GROK' in cfg['lanes']:
+        try:
+            gl = json.load(open(os.path.join(ROOT, 'core/ops/probe_grok.json'), encoding='utf-8')).get('logged_in')
+        except Exception:
+            gl = None
+        print(f"- 그록 CLI: {'로그인 됨 — 일감 통로 to grok' if gl else '로그인 전(12/13 07:10 서버가 기기 코드 텔레그램)'}")
     api = cfg['lanes']['API']
     month = os.path.join(ROOT, f"core/ops/ask/{t:%Y-%m}.json")
     usd = None
