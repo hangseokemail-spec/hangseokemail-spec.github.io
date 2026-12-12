@@ -51,8 +51,10 @@ US_MIN = int(os.environ.get('PICK_US_MIN', '16'))   # 앞 3쪽에 미국 말·�
 STORE = os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports')
 # 7판(12/10 석스님 11:38 "산업 리포트는 1달, 깊이 있는 건 2달 지나서 읽어도 의미 … 리포트 풀에 너무 많이 두지 마"):
 # 유효 기간을 깊이 따라 — 20쪽↑ 산업·심층 60일, 그 밖 30일. 대기열(리포트함 바로 아래)은 최대 POOL_MAX편, 넘으면 점수 낮은 것부터 '탈락'.
-POOL_DAYS = 60            # 받아 올 때의 넓은 문(가장 긴 유효 기간) — 실제 기한은 keep_days()
-POOL_DAYS_SHORT = 30
+# 9판(12/12 19:04 석스님 "받았는데 3주 지난거는 다 지워줘.. 3주 동안 안봤으면 앞으로도 못봐.. 리포트는 계속 새로 나오니까"):
+# 60·30일을 접고 모두 '받은 날(got)부터 21일'. 지난 것은 탈락으로 → report-prune이 받은 지 21일 지난 것을 휴지통으로.
+POOL_DAYS = 21            # 받아 올 때의 문(발행일 기준) — 고정 원천(연준·BIS 반기·분기물)만 ×3
+POOL_DAYS_SHORT = 21
 POOL_MAX = int(os.environ.get('PICK_POOL_MAX', '15'))
 DEEP_KIND = re.compile(r'산업|심층|인뎁스|In-?depth|연간|전망|Outlook|테마|구조|장기', re.I)
 SEEN_DAYS = 60
@@ -430,7 +432,7 @@ def recent_brokers(D, days=7):
 
 
 def keep_days(c):
-    """7판 유효 기간: 20쪽↑이고 산업·경제·고정 원천이거나 판정이 산업·심층(깊이 4↑)이면 60일, 그 밖 30일."""
+    """9판: 깊이와 상관없이 21일(아래 7판 구분은 남겨 두되 두 값이 같다). 7판 유효 기간: 20쪽↑이고 산업·경제·고정 원천이거나 판정이 산업·심층(깊이 4↑)이면 60일, 그 밖 30일."""
     sc = c.get('screen') or {}
     deep = (sc.get('depth') or 0) >= 4 or DEEP_KIND.search(f"{sc.get('kind') or ''} {c.get('title') or ''}") \
         or str(c.get('cat') or '') in ('산업분석', '경제분석', '고정 원천', '대학 리서치')
@@ -438,7 +440,8 @@ def keep_days(c):
 
 
 def expired(c):
-    return str(c.get('date', '')) < (NOW - dt.timedelta(days=keep_days(c))).strftime('%Y-%m-%d')
+    """9판: 받은 날(got, 대기열에 처음 든 날 — 없으면 발행일)부터 keep_days일."""
+    return str(c.get('got') or c.get('date', '')) < (NOW - dt.timedelta(days=keep_days(c))).strftime('%Y-%m-%d')
 
 
 def rank(c, recent=None):
@@ -550,7 +553,7 @@ def main():
 
     # ④ 대기열(지난 회차가 조건을 넘긴 것) — 원문이 서버에 남아 있을 때만
     for k, c in list(st['pool'].items()):
-        if expired(c) or not os.path.exists(c.get('path') or ''):   # 7판: 깊이 따라 60·30일
+        if expired(c) or not os.path.exists(c.get('path') or ''):   # 9판: 받은 지 21일
             if expired(c) and c.get('path') and os.path.exists(c['path']):
                 rejected.append({**c, 'why': f'기한 지남({keep_days(c)}일)'})
                 st['seen'][k] = {'at': TODAY, 'why': 'expired'}
@@ -644,6 +647,7 @@ def main():
     for c in cands.values():
         if c['key'] not in st['picked'] and c.get('path') and os.path.exists(c['path']):
             st['pool'][c['key']] = {k: c.get(k) for k in ('key', 'title', 'broker', 'date', 'cat', 'pages', 'us', 'kr', 'axis', 'src', 'url', 'path', 'speakers', 'learned', 'drive', 'ok', 'screen', 'global', 'min_pages')}
+            st['pool'][c['key']]['got'] = c.get('got') or TODAY   # 9판: 받은 날(21일 기한의 시작)
     # 7판: 대기열 최대 POOL_MAX편 — 넘으면 점수 낮은 것부터 '탈락'(드라이브 탈락 폴더로, 석스님이 가끔 볼 수 있게)
     if len(st['pool']) > POOL_MAX:
         order = sorted(st['pool'].values(), key=lambda c: rank({**c, 'us': c.get('us') or 0, 'pages': c.get('pages') or 0}, recent), reverse=True)

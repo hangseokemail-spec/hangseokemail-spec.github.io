@@ -13125,15 +13125,17 @@
    ],
    "daily": true,
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/reports/drive.py\" prune --ledger . --days 30"
+    "python3 \"$RUNNER_HUB/core/reports/drive.py\" prune --ledger . --days 21"
    ],
    "commit": {
     "paths": [
      "reports/drive/pruned.jsonl"
     ],
-    "message": "리포트함 반영완료 정리(반영 30일 지남 → 휴지통) {kst_date}(서버)"
+    "message": "안 읽은 리포트 정리(받고 21일 지남 → 휴지통) {kst_date}(서버)"
    },
-   "note": "12/12 11:39 석스님 \"반영완료된 리서치 파일들은 1달이 지나면 지워줘. 계속 쌓아놓을 이유는 없으니\": 매일 03:25 리포트함 반영완료(하위 폴더 포함)에서 반영 30일 지난 파일만 deletefile → 드라이브 휴지통(30일 동안 되살림 가능). 반영 날짜는 장부 moved.jsonl, 없으면 드라이브 수정 시각. 기록 reports/drive/pruned.jsonl. 카드·논리 장부(원장 reports/cards·lens)는 그대로 — 원문만 지움"
+   "note": "12/12 19:04 석스님 \"시간 지난 리포트 버리라고 한거 보류..일단 놔둬야 링크를 달아서 보겠네.. 반영된건 그냥 놔두고.. 받았는데 3주 지난거는 다 지워줘.. 3주 동안 안봤으면 앞으로도 못봐\" — 11:39 '반영완료 30일 뒤 지우기'를 바꿈. 매일 03:25(+오늘 한 번): 리포트함 바로 아래와 탈락 폴더에서 받은 지 21일 지난 파일만 deletefile → 드라이브 휴지통(30일 되살림). 반영완료·브리프 선정 리포트·해설 문서·지금 대기열은 그대로. 받은 날은 장부 올린 줄 at, 없으면 드라이브 수정 시각. 기록 reports/drive/pruned.jsonl",
+   "once": "2026-12-12T19:40",
+   "once_until": "2026-12-13T03:00"
   },
   {
    "name": "report-global",

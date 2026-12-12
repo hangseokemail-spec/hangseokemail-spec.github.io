@@ -779,3 +779,8 @@ index e1e811d..b224040 100755
 - 설계: `core/agents/muse/README.md`, 붙여 넣는 글 `PROMPT.md`, 배치표 `core/agents/EXTERNAL.md`.
 - 할 일: ① 비공개 저장소 `hangseokemail-spec/agent-post`(석스님이 만들고 뮤즈에는 이 저장소만 연결)에 `muse/req/`·`muse/out/`·README 한 장. ② 서버 jobs.json `agent-post-sync`(2분마다, 할 일 없으면 skip_if): 허브 `core/agents/muse/req/*.md` → agent-post `muse/req/`, agent-post `muse/out/*.md` → 허브 `core/agents/muse/out/` + `core/signal/hq/inbox/<시각>-muse-결과.md`(번호·한 줄). 30시간 결과 없으면 `-muse-막힘`. 저장소 토큰은 서버 .env(비밀값 저장소에 안 씀). ③ 깨움 메일: 지메일 연결이 있는 세션이 req 푸시 뒤 `[뮤즈깨움] <id>` 본인 주소로 한 통(제미나이 깨움과 같은 규칙, GMAIL_RULES.md에 한 줄). ④ run.py: `to: "muse"` 줄(파일만 쓰고 끝 — 결과는 sync가 out으로), agy 한도 아낌 때 `kind: research`이고 유튜브가 아닌 일감은 제미나이 채팅 대신 뮤즈로(1주 시험, route 표시). ⑤ `core/agents/agent_eval.jsonl` 칸(at·id·who·minutes·verdict·note). ⑥ 첫 시험 일감 하나(예: 12/15 주 경제지표 발표 일정 표, 공식 출처만)로 깨움→결과 분 실측 → replylog 한 줄.
 - 막히면: agent-post가 아직 없으면 ①은 건너뛰고 ②~⑤만 해 두고(경로만), 회신에 '석스님 손 필요: 저장소 만들기'.
+
+## O-hq-리포트3주 [상태: 완료] 반영완료는 남기고, 받고 3주 안 읽은 리포트만 지우기 (12/12 19:04 석스님 "시간 지난 리포트 버리라고 한거 보류..일단 놔둬야 링크를 달아서 보겠네.. 반영된건 그냥 놔두고.. 받았는데 3주 지난거는 다 지워줘.. 3주 동안 안봤으면 앞으로도 못봐.. 리포트는 계속 새로 나오니까")
+- 실행: 전략실 채팅(바로) — 11:39 '반영완료 1달 뒤 지우기'(report-prune 첫 실행 전, 지운 것 없음)를 바꿈.
+- 한 것: `core/reports/drive.py prune` — 반영완료·브리프 선정 리포트는 손대지 않고, 리포트함 바로 아래·탈락 폴더에서 받은 지 21일 지난 파일만 휴지통(해설·대기열·선정 대기 건너뜀). `daily10.py` 9판 — 대기열 기한 60·30일 → 받은 날부터 21일, 받는 문 발행 21일(고정 원천 63일). 서버 `report-prune` --days 21, 오늘 19:40 한 번 + 매일 03:25. `core/reports/README.md` 9판 머리.
+- 확인: 서버 회차 뒤 원장 `reports/drive/pruned.jsonl` 줄 수, 리포트함 바로 아래·탈락에 21일 넘은 파일 0.

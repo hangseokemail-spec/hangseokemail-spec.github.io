@@ -6,8 +6,10 @@
 드라이브 연결: rclone 원격 seoks-drive:(서버 seoks 사용자, 12/1 16:35)를 먼저, 없으면 환경 변수 GDRIVE_RCLONE_TOKEN(값은 출력·기록하지 않음).
 리포트함은 폴더 ID로 바로 연다(--drive-root-folder-id, --tpslimit 4 — drive_inbox.py와 같은 이유).
 **지우기 명령(delete·purge·sync)은 쓰지 않는다** — copyto·moveto만(선생님 "지우진 말고").
-예외 하나(12/12 11:39 석스님 "반영완료된 리서치 파일들은 1달이 지나면 지워줘. 계속 쌓아놓을 이유는 없으니"):
-`prune` — 반영완료 폴더 안에서 반영(옮김) 30일이 지난 파일만 deletefile(드라이브 휴지통으로 — 30일 동안 되살릴 수 있음). 다른 폴더는 그대로.
+예외 하나(12/12 19:04 석스님 — 11:39 '반영완료 1달 뒤 지우기'는 보류: "일단 놔둬야 링크를 달아서 보겠네.. 반영된건 그냥 놔두고..
+받았는데 3주 지난거는 다 지워줘.. 3주 동안 안봤으면 앞으로도 못봐"):
+`prune` — 리포트함 바로 아래와 '탈락' 폴더에서 받은 지 21일 지난(반영 안 된) 파일만 deletefile(드라이브 휴지통 — 30일 동안 되살릴 수 있음).
+반영완료·브리프 선정 리포트는 지우지 않는다.
 
 장부(비공개 seoks-ledger, 작업마다 다른 파일이라 서로 부딪히지 않음)
   reports/drive/<작업>.jsonl   올린 것 한 줄씩: at·name·md5·size·src(텔레그램/네이버/옛 자리)·key·sheet(true=시트에 적음)
@@ -19,7 +21,7 @@
   python3 core/reports/drive.py sheet-pending --ledger .             # 시트에 아직 안 적힌 줄(탭 구분)
   python3 core/reports/drive.py sheet-mark --ledger . <이름>...       # 시트에 적었다고 표시
   python3 core/reports/drive.py check                                # 연결·리포트함 목록 수만
-  python3 core/reports/drive.py prune   --ledger . [--days 30] [--dry]  # 반영완료에서 반영 30일 지난 파일 → 휴지통(장부 pruned.jsonl)
+  python3 core/reports/drive.py prune   --ledger . [--days 21] [--dry]  # 리포트함·탈락에서 받은 지 21일 지난 안 읽은 파일 → 휴지통(장부 pruned.jsonl)
 """
 import argparse, datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.request
 
@@ -506,42 +508,54 @@ def cmd_check(a):
 
 
 def cmd_prune(a):
-    """반영완료(하위 폴더 포함)에서 반영 a.days일 지난 파일만 휴지통으로. 반영 날짜 = 장부 moved.jsonl·올린 줄(folder 반영완료)의 at,
-    장부에 없으면 드라이브 수정 시각. 해설 문서(구글 문서)는 PDF와 같은 이름 규칙이라 함께 정리된다."""
+    """12/12 19:04 석스님(11:39 '반영완료 1달 뒤 지우기'를 보류하고 바꿈): "반영된건 그냥 놔두고.. 받았는데 3주 지난거는 다 지워줘..
+    3주 동안 안봤으면 앞으로도 못봐". 지우는 곳 = 리포트함 바로 아래(대기열·석스님이 넣은 것)와 '탈락' 폴더(하위 포함)뿐.
+    반영완료·브리프 선정 리포트는 손대지 않는다(링크를 달아 다시 보는 곳). 해설 문서·지금 대기열·선정 대기(brief_pick) 이름은 건너뜀.
+    받은 날 = 장부(올린 줄의 at, 가장 이른 것), 없으면 드라이브 수정 시각. 지우기는 deletefile → 드라이브 휴지통(30일 동안 되살림)."""
     if not remote()[0]:
         print('드라이브 연결 없음 — 건너뜀'); return
     cut = now() - dt.timedelta(days=a.days)
-    when = {}
+    got = {}
     for r in read_rows(a.ledger):
-        n = r.get('name')
-        if n and (r.get('to') == DONE_DIR or r.get('folder') == DONE_DIR or str(r.get('to', '')).startswith(DONE_DIR)):
-            when[n] = max(when.get(n, ''), str(r.get('at') or ''))
+        n, at = r.get('name'), str(r.get('at') or '')
+        if n and r.get('md5') and at and r.get('folder') in (None, '리포트함', DROP_DIR):
+            got[n] = min(got.get(n, at), at)
+    keep_names = {r.get('name') for r in read_rows(a.ledger, PICK_LIST) if r.get('name')}
+    st = os.path.join(a.ledger, 'reports', 'daily10', 'state.json')
     try:
-        items = lsjson(DONE_DIR, recursive=True)
-    except RuntimeError as e:
-        print(e); return
+        for c in json.load(open(st, encoding='utf-8')).get('pool', {}).values():
+            keep_names.add(os.path.basename(str(c.get('drive') or '')))
+    except (OSError, ValueError):
+        pass
     gone, keep = [], 0
-    for it in items:
-        n, path = it['Name'], it['Path']
-        at = when.get(n) or when.get(os.path.splitext(n)[0].replace(' (해설)', '') + '.pdf') or it.get('ModTime') or ''
+    for where, rec in (('', False), (DROP_DIR, True)):
         try:
-            t = dt.datetime.fromisoformat(str(at).replace('Z', '+00:00'))
-            if t.tzinfo is None:
-                t = t.replace(tzinfo=KST)
-        except ValueError:
-            keep += 1; continue
-        if t >= cut:
-            keep += 1; continue
-        if a.dry:
-            gone.append(path); continue
-        x = rclone(['deletefile', '@R:' + DONE_DIR + '/' + path], timeout=120)
-        if x.returncode != 0:
-            print('지우기 실패', path[:60], err(x)); continue
-        gone.append(path)
-        with open(os.path.join(ddir(a.ledger), 'pruned.jsonl'), 'a', encoding='utf-8') as f:
-            f.write(json.dumps({'at': now().isoformat(timespec='minutes'), 'path': DONE_DIR + '/' + path,
-                                'reflected': str(at)[:16], 'to': '휴지통'}, ensure_ascii=False) + '\n')
-    print(f"반영완료 정리: {'(시험) ' if a.dry else ''}{len(gone)}개 휴지통 · {keep}개 남김(반영 {a.days}일 안)")
+            items = lsjson(where, recursive=rec)
+        except RuntimeError as e:
+            print(e); continue
+        for it in items:
+            n, path = it['Name'], (where + '/' if where else '') + it['Path']
+            if '(해설)' in n or n in keep_names:
+                keep += 1; continue
+            at = got.get(n) or it.get('ModTime') or ''
+            try:
+                t = dt.datetime.fromisoformat(str(at).replace('Z', '+00:00'))
+                if t.tzinfo is None:
+                    t = t.replace(tzinfo=KST)
+            except ValueError:
+                keep += 1; continue
+            if t >= cut:
+                keep += 1; continue
+            if a.dry:
+                gone.append(path); continue
+            x = rclone(['deletefile', '@R:' + path], timeout=120)
+            if x.returncode != 0:
+                print('지우기 실패', path[:60], err(x)); continue
+            gone.append(path)
+            with open(os.path.join(ddir(a.ledger), 'pruned.jsonl'), 'a', encoding='utf-8') as f:
+                f.write(json.dumps({'at': now().isoformat(timespec='minutes'), 'path': path, 'got': str(at)[:16],
+                                    'why': f'받고 {a.days}일 안 읽음', 'to': '휴지통'}, ensure_ascii=False) + '\n')
+    print(f"안 읽은 리포트 정리: {'(시험) ' if a.dry else ''}{len(gone)}개 휴지통 · {keep}개 남김(받은 지 {a.days}일 안·대기열·해설) · 반영완료·선정 폴더는 그대로")
 
 
 def main():
@@ -553,7 +567,7 @@ def main():
         if c == 'gather':
             s.add_argument('--store', default=os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'reports', 'keep'))
         if c == 'prune':
-            s.add_argument('--days', type=int, default=30)
+            s.add_argument('--days', type=int, default=21)
             s.add_argument('--dry', action='store_true')
         if c == 'sheet-mark':
             s.add_argument('names', nargs='+')
