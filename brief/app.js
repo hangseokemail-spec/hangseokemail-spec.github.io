@@ -125,19 +125,20 @@ async function showFront(date) {
   // 12/12 석스님 단순화: Front = 이번 주 볼 것(맨 위) → 총평(오늘의 의미 그대로 — "10% 이상 줄이지 마", 이 칸만 스크롤).
   // 숫자 10칸은 Desk, 핫이슈·반대로 보면은 핫이슈 탭, 대장 업종은 Desk, 오늘의 논쟁·사건 확률은 뺌, 실적은 실적 탭.
   el.innerHTML = `${head(e)}<div class="fr-wrap">
-    <div class="fr-cal">${BB ? BB.cal(F.cal_look || {}) : ''}</div>
+    <div class="fr-cal">${BB ? BB.cal(F.cal_look || {}) : '<p class="note">이번 주 일정을 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'}</div>
     <section class="fr-tp" aria-label="총평">
       <div class="fr-tl">
         <p class="bf-kick">총평 · 오늘의 의미</p>
         <h1 class="head">${M.line ? fillNums(M.line, N) : '<span class="miss-t">빠짐</span>'}</h1>
         ${F.summary ? `<p class="fr-sum" data-g>${fillNums(F.summary, N)}</p>` : ''}
-        <p class="fr-hint">본문은 오른쪽 칸 안에서 내려 읽고, 끝에 내일 갈림길이 있다 · 오늘 일 8가지는 <a href="#hot">핫이슈</a></p>
+        <p class="fr-hint">본문은 오른쪽 칸 안에서 내려 읽고, 끝에 내일 갈림길이 있다 · 오늘 일 8가지는 <a href="#hot${date ? '/' + esc(D.cur) : ''}">핫이슈</a></p>
       </div>
       <div class="fr-body" tabindex="0">${M.why ? lines(M.why).map(l => `<p class="lede" data-g>${fillNums(l, N)}</p>`).join('') : '<p class="miss-t">총평 빠짐</p>'}
         ${fork && fork.text ? `<div class="fr-fork"><b>내일 갈림길</b><span data-g>${fillNums(fork.text, N)}</span>${fby ? `<span class="by">${fby > String(D.cur || '').slice(0, 10) ? '다음 판부터 중간 점검 · ' : ''}${sdate(fby)} 종가로 채점</span>` : fork.pid ? '<span class="by">만기에 채점</span>' : ''}</div>` : ''}</div>
     </section></div>`;
   gloss(el); if (BB) BB.bind(el); mvBind(el, N, e.asof);
-  el.querySelectorAll('.fr-cal .ev').forEach(v => { if (!v.querySelector('.why')) return; v.tabIndex = 0;
+  el.querySelectorAll('.fr-cal .ev').forEach(v => { if (!v.querySelector('.why')) return; v.tabIndex = 0; v.setAttribute('role', 'button');
+    v.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); v.click(); } };
     v.onclick = ev => { ev.stopPropagation(); const o = v.classList.contains('open'); el.querySelectorAll('.fr-cal .ev.open').forEach(x => x.classList.remove('open')); if (!o) v.classList.add('open'); }; });
   el.onclick = () => el.querySelectorAll('.fr-cal .ev.open').forEach(x => x.classList.remove('open'));
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(() => {});
@@ -278,6 +279,7 @@ async function showHot(date) {
 async function showEarn(date) {
   const el = $('#v-earn');
   let e = null; try { e = await loadEd(date); } catch (err) {}
+  if (date && !e) { el.innerHTML = failBox(`${sdate(date)} 판을 읽지 못했습니다. 지난 호 자료 대신 지금 자료를 보이지 않습니다.`); return; }   // 12/12 GPT 검토
   const BB = await boards();
   if (!BB || !BB.earnPage) { el.innerHTML = failBox('실적 화면을 불러오지 못했습니다.'); return; }
   BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';
@@ -288,8 +290,9 @@ async function showEtfTab() {
   if (window.BRIEF_MODELS) window.BRIEF_MODELS.etf(); else $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
 }
 async function showDesk(date, sub) {
-  const el = $('#v-desk-in'), etf = $('#v-etf');
+  const el = $('#v-desk-in');
   let e = null; try { e = await loadEd(date); } catch (err) {}
+  if (date && !e) { el.innerHTML = failBox(`${sdate(date)} 판을 읽지 못했습니다. 지난 호 자료 대신 지금 자료를 보이지 않습니다.`); return; }   // 12/12 GPT 검토
   const BB = await boards();
   if (!BB) { el.innerHTML = failBox('숫자판을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   if (BB) BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';   // 지난 판이면 그림도 그 판 기준일까지(desk.js ser)

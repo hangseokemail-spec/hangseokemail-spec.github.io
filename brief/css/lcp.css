@@ -171,3 +171,4 @@
 .po-sbody{overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 16px}
 html.po-noscroll{overflow:hidden}
 @media (max-width:760px){ .po-card .po-g{grid-template-columns:1fr} .po-perf .po-aft{margin-left:0} .po-sheet{padding:10px} }
+@media (min-width:1100px) and (max-height:900px){ .ch-one{height:auto} }   /* GPT 검토 12/12: 낮은 화면에서 10줄이 고정 높이를 넘지 않게 — 아이패드(834·1024)는 영향 없음 */
