@@ -33,6 +33,41 @@ for t in ('UNH', 'ELV', 'CI', 'CVS', 'HUM', 'BKNG'):   # 건강보험(의료비 
     NA[t] = {'gm'}
 for t in PAYNET:
     NA[t] = {'gm', 'inv_yoy'}
+# 석유·가스: 손익계산서에 매출원가·매출총이익 줄이 없다(원유·제품 구입비, 생산비, 감가상각이 따로) — 어느 줄을 원가로 묶을지에 따라
+# 34~62%로 갈려 뜻 없는 숫자가 된다(12/12 크로스 체크 ① COP·CVX 원문 대조). 값이 있어도 지운다(ENERGY_GM).
+ENERGY_GM = {'XOM', 'CVX', 'COP'}
+for t in ENERGY_GM:
+    NA[t] = NA.get(t, set()) | {'gm'}
+# 매출원가 태그가 일부만 잡히는 회사 — 원가 = Yahoo 매출원가(원문 줄 합계와 같음을 확인), 매출은 SEC 그대로.
+# MCD: SEC 태그는 '가맹점 임차 비용'(687)뿐, 원문 원가 = 687 + 직영점 비용 2,088 + 기타 매장 비용 167 = 2,942 = Yahoo 원가(2026 3분기).
+GM_COST_YF = {'MCD'}
+# 원문 대조로 '정의 차이'(우리 값이 손익계산서 줄 그대로)로 판정한 맞대기 — diffs 대신 known에 둔다(개수·편지에서 뺌).
+KNOWN = {
+    ('META', 'revenue'): 'Yahoo 매출이 자기 원가+매출총이익(64,601)과도 안 맞음 — 원문 Revenue 64,601',
+    ('V', 'revenue'): 'Yahoo는 고객 인센티브 차감 전 총매출 — 원문 Net revenue',
+    ('V', 'op_margin'): '원문 Operating income 7,262 ÷ Net revenue 12,139',
+    ('MS', 'revenue'): '원문 Net revenues(이자비용 차감 후)',
+    ('AMGN', 'revenue'): 'Yahoo는 제품 매출만 — 원문 Total revenues(기타 매출 포함)',
+    ('AMGN', 'gm'): 'Yahoo는 제품 매출을 분모로 — 원문 총매출−Cost of sales',
+    ('CAT', 'gm'): 'Yahoo 원가에 금융상품 이자비용 포함 — 원문 Cost of goods sold',
+    ('CRWV', 'gm'): "Yahoo 원가에 'Technology and infrastructure'(서버 감가상각) 포함 — 원문 Cost of revenue 줄",
+    ('LIN', 'op_margin'): 'Yahoo는 구조조정 비용 일부 제외 — 원문 Operating profit(GAAP)',
+    ('T', 'op_margin'): 'Yahoo는 자산 손상·구조조정 제외 — 원문 Operating Income(GAAP)',
+    ('ISRG', 'op_margin'): 'Yahoo는 반독점 소송 합의금 제외 — 원문 Income from operations(GAAP)',
+    ('SHOP', 'op_margin'): "Yahoo는 'Transaction and loan losses' 제외 — 원문 Income from operations",
+    ('VST', 'revenue'): '원문 Operating revenues — Yahoo는 다른 정의',
+    ('VST', 'op_margin'): 'Yahoo는 자산 손상 제외 — 원문 Operating income(GAAP)',
+    ('SYK', 'op_margin'): 'Yahoo는 영업권 등 손상 제외 — 원문 Operating income(GAAP)',
+    ('CEG', 'op_margin'): '원문 Operating income(GAAP) — Yahoo 그 분기 값이 원문과 다름',
+    ('UNP', 'revenue'): 'Yahoo는 화물 매출만 — 원문 Total operating revenues',
+    ('CI', 'revenue'): '원문 Total revenues(약국·보험료·수수료·투자수익)',
+    ('BX', 'revenue'): '원문 GAAP Total Revenues — Yahoo는 다른 정의',
+    ('MCD', 'revenue'): "Yahoo는 'Other revenues' 제외 — 원문 Total revenues",
+    ('DIS', 'op_margin'): '손익계산서에 영업이익 줄 없음 — 우리 값은 부문 영업이익 합계(회사 대표 지표), Yahoo는 매출−비용(구조조정 전)',
+    ('JNJ', 'capex'): '원문 유형자산 취득만 설비투자 — Yahoo는 다른 투자 줄 포함',
+    ('TMUS', 'capex'): '원문 유형자산 취득(자본화 이자 포함) — Yahoo는 주파수 면허 구입 포함',
+    ('SHOP', 'capex'): '원문 유형자산 취득 — Yahoo는 무형자산 취득 포함',
+}
 # 상식 문턱
 VER = {}
 TOL = {'revenue': 0.015, 'gm': 1.5, 'op_margin': 3.0, 'eps_rel': 0.05, 'eps_abs': 0.03, 'capex': 0.10}
@@ -108,10 +143,17 @@ def apply(out, hub):
         prev_fill = {k2: v for k2, v in (n.get('fill') or {}).items() if v != 'Yahoo 재무'}   # 보도자료 GAAP 메움(advanced.py)은 둠
         if na:
             n['na'] = na
+        if tk in ENERGY_GM and n.get('gm') is not None:   # 뜻 없는 원가 묶음 — 지우고 '해당 없음'
+            n['gm'] = None
+            n.pop('gm_chg_bp', None)
         yf = yfb.get(tk)
         q = yf_quarter(yf, n.get('period_end'), co.get('call_date'))
         ym = yf_metrics(yf, q)
         fill = {}
+        if tk in GM_COST_YF and q and (yf or {}).get('ccy') == 'USD' and q.get('cost_of_revenue') and n.get('revenue'):
+            n['gm'] = round(100 * (n['revenue'] - q['cost_of_revenue'] / 1e6) / n['revenue'], 1)
+            n.pop('gm_chg_bp', None)
+            fill['gm'] = '원가 합계(Yahoo)'
         for key in CORE:
             if key in prev_fill:
                 continue
@@ -164,6 +206,10 @@ def apply(out, hub):
                     bad = abs(a - b) > max(TOL['eps_abs'], TOL['eps_rel'] * abs(b))
                 else:
                     bad = abs(a - b) > TOL[key]
+                if bad and (tk, key) in KNOWN:
+                    rep.setdefault('known', []).append({'t': tk, 'k': key, 'ours': a, 'yahoo': b, 'why': KNOWN[(tk, key)]})
+                    k['known'] = k.get('known', 0) + 1
+                    continue
                 if bad:
                     rep['diffs'].append({'t': tk, 'k': key, 'ours': a, 'yahoo': b, 'src': src[:40], 'end': n.get('period_end') or (q or {}).get('end')})
                     k['diff'] += 1
@@ -246,6 +292,19 @@ def selftest():
     assert o['gm'] == 60.0 and o['fill'] == {'gm': 'Yahoo 재무', 'rev_yoy': 'Yahoo 재무'}, o
     assert out['companies']['JPM']['numbers']['na'] and not rep['companies']['JPM'].get('missing'), rep['companies']['JPM']
     assert not rep['diffs'], rep['diffs']   # 영업이익률 34.8 vs 35.3 — 문턱 안
+    # 12/12 크로스 체크 ①: 석유 매출총이익률은 지움·MCD 원가는 Yahoo 원가 합계·정의 차이는 known
+    yf2 = {'ccy': 'USD', 'q': [{'end': '2026-09-30', 'revenue': 6967e6, 'gross_profit': 4214e6, 'cost_of_revenue': 2942e6, 'op_income': 3455e6, 'capex': 884e6}]}
+    out2 = {'companies': {
+        'MCD': {'status': 'reported', 'call_date': '2026-11-05', 'numbers': {'revenue': 7157.0, 'gm': 90.4, 'op_margin': 50.2, 'eps': 3.51, 'capex': 884.0, 'period_end': '2026-09-30', 'src': 'SEC XBRL'}},
+        'COP': {'status': 'reported', 'call_date': '2026-11-05', 'numbers': {'revenue': 19435.0, 'gm': 61.8, 'gm_chg_bp': -320, 'eps': 3.34, 'period_end': '2026-09-30', 'src': 'SEC XBRL'}},
+    }}
+    json.dump({'by': {'MCD': yf2}}, open(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), 'w'))
+    rep2 = apply(out2, hub)
+    m = out2['companies']['MCD']['numbers']
+    assert m['gm'] == 58.9 and m['fill']['gm'] == '원가 합계(Yahoo)', m
+    assert [x['k'] for x in rep2.get('known', [])] == ['revenue'] and not rep2['diffs'], rep2
+    c = out2['companies']['COP']['numbers']
+    assert c['gm'] is None and 'gm' in c['na'] and 'gm_chg_bp' not in c, c
     print('selftest ok')
 
 

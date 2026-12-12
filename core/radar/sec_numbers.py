@@ -40,6 +40,18 @@ INST = {
     'lease_not_commenced': ['LesseeOperatingLeaseLiabilityNotYetCommenced', 'OperatingLeasesFutureMinimumPaymentsNotYetCommenced'],
     'purchase_obligation': ['PurchaseObligation', 'UnconditionalPurchaseObligation'],
 }
+# 12/12 크로스 체크 ①(B, 10-Q 원문 대조 — core/b/results/20261212/기본지표-미국차이.md): 회사별 태그 우선순위.
+# 여기 태그가 그 분기에 없으면 기본 DUR 순서로 돌아간다.
+PER_CO = {
+    'AXP': {'revenue': ['RevenuesNetOfInterestExpense']},      # 손익 'Total revenues net of interest expense'(20,062) — 계약 매출 태그는 일부(11,232)
+    'BRK-A': {'revenue': ['Revenues']},                          # 'Total revenues'(105,647) — 계약 매출 태그는 보험료·임대·투자수익 빠짐(74,322)
+    'BRK-B': {'revenue': ['Revenues']},
+    'XOM': {'revenue': ['RevenueFromContractWithCustomerIncludingAssessedTax', 'RevenueFromContractWithCustomerExcludingAssessedTax',
+                        'SalesRevenueNet']},                     # 'Sales and other operating revenue'(110,503) — 'Revenues'는 지분법·기타수익 포함 합계(113,164)
+}
+# 설비투자 = 유형자산 취득 + 따로 적는 자본화 소프트웨어·임대용 장비(MA 'Capitalized software', IBM 'Investment in software',
+# CAT 'Expenditures for equipment leased to others' — 원문 대조로 Yahoo 값과 일치). 기본 태그가 유형자산(PP&E)일 때만 더한다(합계 태그면 이중 계산).
+CAPEX_ADD = ['PaymentsToDevelopSoftware', 'PaymentsForSoftware', 'PaymentsToAcquireSoftware', 'PaymentsToAcquireEquipmentOnLease']
 POOL = {'revenue': 'revenue', 'cost_of_revenue': 'cogs', 'op_cash': 'opcf', 'capex': 'capex', 'inventory': 'inventory', 'rpo': 'rpo'}
 QDAYS = 91.25  # 분기 날수(재고·매출채권 일수)
 
@@ -138,11 +150,24 @@ def build(tk, cik, nq=9, pool=True):
         prev = qe[i - 1] if i else None
         row = {'end': e}
         meta = {}
+        pc = PER_CO.get(tk, {})
         for k, tags in DUR.items():
-            v, tag, accn, how = dur_value(facts, tags, e, prev)
+            v, tag, accn, how = (None, None, None, None)
+            if pc.get(k):
+                v, tag, accn, how = dur_value(facts, pc[k], e, prev)
+            if tag is None:
+                v, tag, accn, how = dur_value(facts, tags, e, prev)
+            elif how:
+                how = how + '/per_co'
             row[k] = v
             if tag:
                 meta[k] = {'tag': tag, 'accn': accn, 'how': how}
+        capex_add = {}
+        if (meta.get('capex') or {}).get('tag') == 'PaymentsToAcquirePropertyPlantAndEquipment':
+            for t in CAPEX_ADD:
+                v, tag, _a, _h = dur_value(facts, [t], e, prev)
+                if v:
+                    capex_add[t] = v
         for k, tags in INST.items():
             v, tag = inst_value(facts, tags, e)
             row[k] = v
@@ -155,6 +180,9 @@ def build(tk, cik, nq=9, pool=True):
                     meta.setdefault(k, {})['pool_diff'] = pv
                 row[k] = pv
                 meta.setdefault(k, {})['how'] = 'pool'
+        if capex_add and row.get('capex') is not None:   # 풀 값(유형자산만)에도 같은 규칙으로 더함
+            row['capex'] = row['capex'] + sum(capex_add.values())
+            meta['capex']['add'] = capex_add
         if row.get('cost_of_revenue') is None and row.get('revenue') is not None and row.get('gross_profit') is not None:
             row['cost_of_revenue'] = row['revenue'] - row['gross_profit']
             meta['cost_of_revenue'] = {'how': 'revenue-gross'}

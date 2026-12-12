@@ -644,13 +644,14 @@ function uval(v, u) {
 }
 // 기본 지표(coverage.py가 메우고 점검) — 값·해당 없음·확인 중과 출처
 const isNA = (n, k) => (n.na || []).includes(k);
-const fillTag = (n, k) => { const f = (n.fill || {})[k]; if (!f) return ''; const lab = f === 'Yahoo 재무' ? 'Yahoo' : f === '보도자료(확인)' ? '보도자료' : f; return f === '보도자료(확인)' && n.fill_url ? ` <a class="fill" href="${esc(n.fill_url)}" target="_blank" rel="noopener" title="SEC·Yahoo가 비어 회사 보도자료 원문 숫자로 메움(크로스 체크)">${lab}</a>` : ` <span class="fill" title="SEC 값이 없어 ${esc(f)}로 메움">${esc(lab)}</span>`; };
+const fillTag = (n, k) => { const f = (n.fill || {})[k]; if (!f) return ''; const lab = f === 'Yahoo 재무' ? 'Yahoo' : f === '보도자료(확인)' ? '보도자료' : f; return f === '보도자료(확인)' && n.fill_url ? ` <a class="fill" href="${esc(n.fill_url)}" target="_blank" rel="noopener" title="SEC·Yahoo가 비어 회사 보도자료 원문 숫자로 메움(크로스 체크)">${lab}</a>` : ` <span class="fill" title="${f.startsWith('원가') ? 'SEC 매출원가 태그가 일부만 잡혀 원문 원가 줄 합계(Yahoo 값과 같음)로 계산' : 'SEC 값이 없어 ' + esc(f) + '로 메움'}">${esc(lab)}</span>`; };
 function naWhy(c) {
   const t = c.ticker;
   if (['V', 'MA'].includes(t)) return '결제망 회사는 매출원가가 없어 쓰지 않는 지표';
   if (['BLK', 'BX', 'KKR', 'APO'].includes(t)) return '운용사는 매출원가 줄이 없어 쓰지 않는 지표';
   if (['UNH', 'ELV', 'CI', 'CVS', 'HUM'].includes(t)) return '건강보험사는 의료비 지출이 원가 자리라 매출총이익을 쓰지 않음';
   if (t === 'BHP') return '반기(6개월)마다 실적을 내는 회사라 분기 숫자가 없음';
+  if (['XOM', 'CVX', 'COP'].includes(t)) return '석유·가스 회사는 매출원가 줄이 없어(구입비·생산비·감가상각이 따로) 쓰지 않는 지표';
   if (t === 'BKNG') return '매출원가 줄이 없는 회사(온라인 여행)라 쓰지 않는 지표';
   return '은행·보험은 매출원가·영업이익 줄이 없어 쓰지 않는 지표';
 }
