@@ -1,8 +1,22 @@
 {
  "v": 1,
- "made": "2026-12-13T06:52+09:00",
+ "made": "2026-12-13T08:13+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:c56edb57e08b",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic to Enter Nasdaq 100 After 32 Days, Driving $12.7B Estimate",
+   "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFAzMEhqWW1tVl82eTJNZUxmOEtEQWxEaGNfWEZ4eXd6dENiV2dYWTd0Y0ZRcjFDZGZacEEwZnNmMmY5NDEwZTE2UlpWV0ZXTHN4Tng4VnBobFVWdw?oc=5",
+   "src": "www.tokenpost.com",
+   "pub": "2026-12-13T07:34+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:9531cd568b51",
    "index": "Nasdaq-100",
@@ -805,6 +819,20 @@
    "tickers": []
   },
   {
+   "id": "ix:e19a9443979b",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "정기 변경",
+   "title": "Ethos to Join Russell 3000 Index in Dec 2026 Reconstitution",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQY3NsbDVmdnhNX2ZGYmN3VDNRTEd0LWNPVXowUXRMYUFsXzVWd1NXdzBKdHJzemdHSUJmd2dWSXp3WVJwYnUyNC1EWnpINE9ZRGJQei0yWlRtZ3dGTU01Z21uSlFNRDVMTzM3Yk9oLVpaamdsenItVkloVmZLSlc3OE9UcUJZYkUzSER5TnRtNjNZLU9MeTRQdzlWUm5vVlZOTDRPWHFGRDJrYzFQbHpERWd6blFiZk1EQ01B?oc=5",
+   "src": "scanx.trade",
+   "pub": "2026-12-09T17:00+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:c7ac93750cba",
    "index": "Nasdaq-100",
    "indexes": [
@@ -817,55 +845,27 @@
    "src": "KuCoin",
    "pub": "2026-12-09T12:57+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:418a43101263",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "JPMorgan Analyst Expects Anthropic’s Nasdaq-100 Inclusion to Generate More Than $12 Billion in Stock-Allocation Demand",
-   "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE0xc19xald6ajhNZF95V1hLbGVUbHdDaDhnSWtYT2lMeVZvMU9GaGpwMTB5NW1PTEREV3FDZ0pGeWJiSVh3aFdNVEFpam5YNTB5aUo3V2dCbTJUQQ?oc=5",
-   "src": "www.tokenpost.com",
-   "pub": "2026-12-09T11:55+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:c53c4aaf0c1b",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic’s swift inclusion in the Nasdaq-100 has sparked widespread criticism, with fiscal officials from five states jointly voicing their opposition.",
-   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPOE9LUlN0ZUlZZnBrd3pSYVlwbFB2ZXBpdjRhZDBMUGlXMjBTVzc0eHJGcmRzTGN1aDRETk1Xc0gxXzdXNVh4WUN1ejZ1R21PUmlHTmZMQm1HTml5NEVER2V4ZGhrbUpZNC03OGNKbWRwbkpTaWtnVHRRVzBKYk1YV3MzUlI2WWlXaGloaUxGUEo0VlVNQlVZRERQNVZvQlJNQ2c?oc=5",
-   "src": "富途牛牛",
-   "pub": "2026-12-09T11:35+09:00",
-   "tickers": []
   }
  ],
  "status": {
-  "at": "2026-12-13T06:52+09:00",
+  "at": "2026-12-13T08:13+09:00",
   "ok": true,
-  "raw": 341,
+  "raw": 342,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 10,
-   "gn:\"S&P 500\" index changes": 59,
-   "gn:\"join the S&P 500\"": 8,
+   "gn:\"set to join S&P 500\"": 9,
+   "gn:\"S&P 500\" index changes": 58,
+   "gn:\"join the S&P 500\"": 7,
    "gn:\"Nasdaq-100\" annual reconstitution": 25,
-   "gn:\"added to the Nasdaq-100\"": 25,
-   "gn:\"join the Nasdaq-100\"": 46,
+   "gn:\"added to the Nasdaq-100\"": 26,
+   "gn:\"join the Nasdaq-100\"": 47,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 15,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 8,
+   "gn:Russell reconstitution": 16,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 9,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
