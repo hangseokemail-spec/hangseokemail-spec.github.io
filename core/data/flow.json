@@ -47,9 +47,9 @@
   },
   {
    "id": "x",
-   "name": "X(집 컴퓨터 수집 7갈래)",
+   "name": "X(그록 전담 — 12/12 집 컴퓨터 수집 끔)",
    "collect": {
-    "job": "집 컴퓨터 예약 18:07·19:07(A) · 예비 18:37·19:37(A 두 번째 예약) — 20:30 컴퓨터 꺼짐",
+    "job": "그록 자동화 04:00 → 드라이브 AI/Seoks App/그록수집 → 받기 예약 04:35(trig_01QiD1nXAA3KZwZhMPRyShL6)",
     "nd_raw": "x_evening.json",
     "nd_prev_day": true,
     "count": "posts",
