@@ -1,0 +1,217 @@
+{
+ "id": "20261212-gpt-해외리포트",
+ "to": "gpt",
+ "title": "해외 유명 기관 리포트 사냥 — 최근 30일 공개 PDF",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "started": "2026-12-12T19:35:08+09:00",
+ "finished": "2026-12-12T19:39:50+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "items": [
+   {
+    "org": "블랙록",
+    "org_en": "BlackRock Investment Institute",
+    "title": "2027 Global Outlook: Bouncing between scarcity and abundance",
+    "date": "2026-12-01",
+    "pdf_url": "https://www.blackrock.com/us/individual/literature/whitepaper/bii-global-outlook-2027.pdf",
+    "page_url": "https://www.blackrock.com/us/individual/insights?filter-by=systematic-investing",
+    "kind": "outlook",
+    "why": "AI 도입이 미국 기업 이익에 미치는 영향과 채권·사모시장을 활용한 분산을 다룬다."
+   },
+   {
+    "org": "골드만삭스 자산운용",
+    "org_en": "Goldman Sachs Asset Management",
+    "title": "Investment Outlook 2027: Up and Over",
+    "date": "2026-12-02",
+    "pdf_url": "https://am.gs.com/cms-assets/gsam-app/documents/insights/en/evergreen/am-2027-outlook.pdf",
+    "page_url": "https://am.gs.com/en-int/advisors/insights/article/investment-outlook",
+    "kind": "outlook",
+    "why": "미국 실질금리, AI 인프라의 전력·네트워크 병목, AI 투자에 필요한 부채 조달을 살핀다."
+   },
+   {
+    "org": "스테이트 스트리트",
+    "org_en": "State Street Investment Management",
+    "title": "Global Market Outlook 2027: Uneven terrain, fresh horizons",
+    "date": "2026-12-01",
+    "pdf_url": "https://www.ssga.com/library-content/assets/pdf/global/global-market-outlook/2027/global-market-outlook-2027.pdf",
+    "page_url": "https://www.ssga.com/us/en/individual/insights/global-market-outlook",
+    "kind": "outlook",
+    "why": "AI 설비투자와 연준 정책을 중심으로 주식·채권·대체투자 시장을 살핀다."
+   },
+   {
+    "org": "인베스코",
+    "org_en": "Invesco",
+    "title": "2027 Annual Investment Outlook: Beyond concentration",
+    "date": "2026-12-03",
+    "pdf_url": "https://www.invesco.com/content/dam/invesco/emea/en/pdf/2027-io-en.pdf",
+    "page_url": "https://www.invesco.com/us/en/insights/global-investment-outlook.html",
+    "kind": "outlook",
+    "why": "AI 투자, 대형 기술주 쏠림, 업종별 주가 흐름과 채권 이자수익을 다룬다."
+   },
+   {
+    "org": "아폴로",
+    "org_en": "Apollo Global Management",
+    "title": "2027 Macro Outlook: The Year Ahead in 13 Sparks",
+    "date": "2026-12-03",
+    "pdf_url": "https://www.apollo.com/content/dam/apolloaem/documents/insights/macro-outlook-the-year-ahead-in-13-sparks.pdf",
+    "page_url": "https://www.apollo.com/institutional/insights-news/insights/outlook/2027/year-in-13-sparks",
+    "kind": "macro",
+    "why": "미국의 고금리 지속 가능성, 장기 국채 수급, 데이터센터 투자가 성장에 미치는 영향을 차트로 분석한다."
+   },
+   {
+    "org": "KKR",
+    "org_en": "KKR",
+    "title": "2027 Outlook: From Escalator to Staircase",
+    "date": "2026-12-10",
+    "pdf_url": "https://www.kkr.com/content/dam/kkr/insights/pdf/2027-outlook-escalator-to-staircase.pdf",
+    "page_url": "https://media.kkr.com/news-details?news_id=9f44d693-d20d-486c-b3fb-45e52d62c6cf",
+    "kind": "outlook",
+    "why": "미국 기업 이익, 반도체 의존도, 연준 정책과 회사채 발행이 자산배분에 미치는 영향을 살핀다."
+   },
+   {
+    "org": "UBS",
+    "org_en": "UBS Chief Investment Office",
+    "title": "Year Ahead 2027: Sustaining resilience",
+    "date": "2026-11-18",
+    "pdf_url": "https://www.ubs.com/global/en/wealthmanagement/insights/marketnews/article/_jcr_content.503631324.file/PS9jb250ZW50L2RhbS9pbXBvcnRlZC9jaW9yZXNlYXJjaC9wZGYvNDAvMjUvMjcvNS80MDI1Mjc1L2VuLzQwMjUyNzUucGRm/4025275.pdf",
+    "page_url": "https://www.ubs.com/us/en/wealth-management/insights/article.4025275.html",
+    "kind": "outlook",
+    "why": "세계 성장, 인플레이션, AI 투자와 시장 변동성에 대비한 포트폴리오 구성을 다룬다."
+   },
+   {
+    "org": "라자드 자산운용",
+    "org_en": "Lazard Asset Management",
+    "title": "Global Outlook 2027",
+    "date": "2026-12-03",
+    "pdf_url": "https://www.lazardassetmanagement.com/docs/211131/347264.pdf",
+    "page_url": "https://www.lazardassetmanagement.com/ae/en_us/research-insights/investment-insights/investment-research/global-outlook-2027",
+    "kind": "outlook",
+    "why": "미국 AI 설비투자와 자금조달 비용을 분석하고 중국·유로존·일본의 성장과 정책을 비교한다."
+   },
+   {
+    "org": "아메리프라이즈 파이낸셜",
+    "org_en": "Ameriprise Financial",
+    "title": "2027 Investment Outlook & Themes",
+    "date": "2026-12-07",
+    "pdf_url": "https://cdn.ameriprisecontent.com/cds/alwp/filesfordownload/investment-outlook-and-themes-report639324324682784064.pdf",
+    "page_url": "https://www.ameriprise.com/financial-news-research/insights/2027-investment-outlook",
+    "kind": "outlook",
+    "why": "미국 경제와 주식·채권 시장을 중심으로 아메리프라이즈 자산배분위원회의 연간 전망을 담았다."
+   },
+   {
+    "org": "LPL 파이낸셜",
+    "org_en": "LPL Financial",
+    "title": "Outlook 2027: The Long & Winding Road",
+    "date": "2026-12-08",
+    "pdf_url": "https://www.lpl.com/content/dam/lpl-research/documents/outlook-2027-report.pdf",
+    "page_url": "https://www.lpl.com/news-media/press-releases/lpl-research-releases-2027-outlook-long-and-winding-road.html",
+    "kind": "outlook",
+    "why": "미국 실질 성장률과 S&P 500 밸류에이션을 살피고 AI 투자 둔화 위험을 검토한다."
+   },
+   {
+    "org": "JP모건 자산운용",
+    "org_en": "J.P. Morgan Asset Management",
+    "title": "The Wages of Sin: the enormous pre-IPO gains and mounting regulatory risks of online sports betting",
+    "date": "2026-12-09",
+    "pdf_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/eye-on-the-market/the-wages-of-sin-amv.pdf",
+    "page_url": "https://am.jpmorgan.com/ca/en/asset-management/institutional/insights/market-insights/eye-on-the-market/the-wages-of-sin/",
+    "kind": "sector",
+    "why": "미국 온라인 스포츠 베팅과 예측시장의 상장 전 투자수익, 규제 변화, 사회적 비용을 분석한다."
+   },
+   {
+    "org": "JP모건 자산운용",
+    "org_en": "J.P. Morgan Asset Management",
+    "title": "Guide to the Markets",
+    "date": "2026-11-23",
+    "pdf_url": "https://am.jpmorgan.com/content/dam/jpm-am-aem/emea/regional/de/insights/market-insights/mi-guide-to-the-markets-daily-de.pdf",
+    "page_url": "https://am.jpmorgan.com/ch/en/asset-management/institutional/insights/market-insights/guide-to-the-markets/",
+    "kind": "allocation",
+    "why": "EMEA 독일어판의 11월 23일자 갱신본으로, 미국을 포함한 주요국의 경제·주식·채권 지표를 차트로 정리한다."
+   },
+   {
+    "org": "UBS",
+    "org_en": "UBS Chief Investment Office",
+    "title": "’Tis the season to seek yield",
+    "date": "2026-12-09",
+    "pdf_url": "https://www.ubs.com/global/en/wealthmanagement/insights/marketnews/article/_jcr_content.1119711778.file/PS9jb250ZW50L2RhbS9pbXBvcnRlZC9jaW9yZXNlYXJjaC9wZGYvNDEvMTQvMDEvOS80MTE0MDE5L2VuLzQxMTQwMTkucGRm/4114019.pdf",
+    "page_url": "https://www.ubs.com/global/en/wealthmanagement/insights/marketnews/article.4114019.html",
+    "kind": "credit",
+    "why": "투자등급 회사채, 하이일드 채권, 신흥국 채권의 이자수익과 주식시장 변동에 대한 민감도를 비교한다."
+   },
+   {
+    "org": "블랙록",
+    "org_en": "BlackRock Investment Institute",
+    "title": "2027 Outlook: A consequential juncture",
+    "date": "2026-12-07",
+    "pdf_url": "https://www.blackrock.com/us/individual/literature/market-commentary/weekly-investment-commentary-en-us-20261207-2027-outlook-a-consequential-juncture.pdf",
+    "page_url": "https://www.blackrock.com/hk/en/global-weekly-commentary",
+    "kind": "weekly",
+    "why": "AI 도입 기업의 이익, 높아진 채권 수익률, 주식시장 집중을 주간 시장 동향과 함께 살핀다."
+   },
+   {
+    "org": "블랙록",
+    "org_en": "BlackRock Investment Institute",
+    "title": "Inflation: beyond the Mideast energy shock",
+    "date": "2026-11-23",
+    "pdf_url": "https://www.blackrock.com/us/individual/literature/market-commentary/weekly-investment-commentary-en-us-20261123-inflation-beyond-the-mideast-energy-shock.pdf",
+    "page_url": "https://www.blackrock.com/corporate/insights/blackrock-investment-institute/videos",
+    "kind": "weekly",
+    "why": "중동발 에너지 충격과 관세, AI 투자에서 비롯된 미국 물가 압력을 각각 살핀다."
+   },
+   {
+    "org": "블랙록",
+    "org_en": "BlackRock Investment Institute",
+    "title": "AI: looking beyond the buildout",
+    "date": "2026-11-16",
+    "pdf_url": "https://www.blackrock.com/us/individual/literature/market-commentary/weekly-investment-commentary-en-us-20261116-ai-looking-beyond-the-buildout.pdf",
+    "page_url": "https://www.blackrock.com/corporate/insights/blackrock-investment-institute/videos",
+    "kind": "weekly",
+    "why": "AI 인프라 구축과 기업의 AI 도입이 미국 주식시장에 미치는 영향을 살핀다."
+   },
+   {
+    "org": "스테이트 스트리트",
+    "org_en": "State Street Investment Management",
+    "title": "Weekly Economic Perspectives",
+    "date": "2026-12-04",
+    "pdf_url": "https://www.ssga.com/library-content/assets/pdf/global/wep/2026/wep-20261207.pdf",
+    "page_url": "https://www.ssga.com/be/en_gb/institutional/insights/weekly-economic-perspectives-07-december-2026",
+    "kind": "weekly",
+    "why": "미국 고용보고서가 연준 판단에 주는 함의와 캐나다·호주의 경제지표를 검토한다."
+   },
+   {
+    "org": "스테이트 스트리트",
+    "org_en": "State Street Investment Management",
+    "title": "Weekly Economic Perspectives",
+    "date": "2026-11-27",
+    "pdf_url": "https://www.ssga.com/library-content/assets/pdf/global/wep/2026/wep-20263011.pdf",
+    "page_url": "https://www.ssga.com/hk/en/institutional/insights/weekly-economic-perspectives-30-november-2026",
+    "kind": "weekly",
+    "why": "미국의 성장 흐름과 금융시장에서 나타난 약세 신호를 함께 점검한다."
+   },
+   {
+    "org": "스테이트 스트리트",
+    "org_en": "State Street Investment Management",
+    "title": "Weekly Economic Perspectives",
+    "date": "2026-11-20",
+    "pdf_url": "https://www.ssga.com/library-content/assets/pdf/global/wep/2026/wep-20261123.pdf",
+    "page_url": "https://www.ssga.com/ca/en/institutional/insights/weekly-economic-perspectives-23-november-2026",
+    "kind": "weekly",
+    "why": "미국 물가 지표의 변화와 연준의 긴축 가능성, 영국의 금리 결정 여건을 검토한다."
+   },
+   {
+    "org": "스테이트 스트리트",
+    "org_en": "State Street Investment Management",
+    "title": "Weekly Economic Perspectives",
+    "date": "2026-11-13",
+    "pdf_url": "https://www.ssga.com/library-content/assets/pdf/global/wep/2026/wep-20261116.pdf",
+    "page_url": "https://www.ssga.com/in/en_gb/institutional/insights/weekly-economic-perspectives-16-november-2026",
+    "kind": "weekly",
+    "why": "미국의 물가 지표와 금리 상승 위험, 영국의 성장·통화정책 여건을 점검한다."
+   }
+  ],
+  "missed": []
+ }
+}
