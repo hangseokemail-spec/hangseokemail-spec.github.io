@@ -1,7 +1,7 @@
 # 다시 꺼내기 진단 2026-12-12 (서버 recall-diag, 숫자만 — 카드 글·종목 이름 없음)
 
 - 오늘 재료 카드(전날 pm + 오늘 am) 49장 — am/pm.json에 칸이 있던 수: known_at 0 · root 0 · cue 0 · lead 2 · syms 19 · thr 45
-- 서버 자료 창고 cards/<날>.jsonl에서 칸을 채운 카드 43장 → known_at 0 · root 43 · cue 0
+- 서버 자료 창고 cards/<날>.jsonl 조회 됨 · event_id 맞는 카드 43장 · 칸을 하나 이상 채운 카드 43장 → known_at 0 · root 43 · cue 0
 - ctx.history(365) 246장(단서 있는 카드 223 · lead 있는 카드 4 · 8일 치, 첫날 2026-12-01)
 - 저장돼 있던 recall.json: 단서 0 · 카드 0
 
@@ -15,7 +15,7 @@
 | due | 1 | 0 | 약속 만기 — 지난 카드 중 lead(from) 있는 것 4장 |
 | fix | 0 | 0 | 원천 정정 낱말이 든 사건 카드 |
 | pattern | 0 | 0 | 닮은 무늬 계열 줄 수 {'PAT-ddr5-spot-4w': 6} |
-| reappear | 29 | 94 | 오늘 카드 종목·실이 지난 365일 카드에 다시 나옴(12/12 새로) |
+| reappear | 40 | 137 | 오늘 카드 종목·실이 지난 365일 카드에 다시 나옴(12/12 새로) |
 
 ## slate 항목별 recall 장수(고치기 전 → 고친 코드로 다시)
 
