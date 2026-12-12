@@ -113,6 +113,7 @@ PC·태블릿 가로는 표지를 크게 세운 카드, 태블릿 세로·휴대
 | id | 읽는 곳 | 표지 |
 |---|---|---|
 | brief | `core/brief/hub.json`(`hub` 어댑터 — 판의 `summary`·`label` 제N호·`title` 오늘의 의미 한 줄, release.py가 씀) | 그림 표지 `icons/brief-cover.svg`(hub.json `cover`, `cover.style: plain`) |
+| globaldaily | 읽지 않음(`static` — 석스님만 열리는 Claude 아티팩트라 내용을 싣지 않음) | 그림 표지 `icons/global-daily-cover.webp`(`cover.style: plain`) |
 | guru13f | `/guru13f/data/stats.json`(info 줄 latest·summary·gurus_n, quarter 줄 buy10·sell10)·`names_ko.json` | 표지 `guru` 그림(많이 산·판 종목 막대), 날짜 칸 '공시 기준일'(12/10 — 자료실 shelf 카드 대신) |
 | seokonomy(12/8~) | 12/12까지 static, 그 뒤 `core/seokonomy/issues/index.json` | 종이 지면 SVG(그대로) |
 | ~~bridge~~ (2026-12-08 내림 — 석스 브리프로) | static(읽는 자료 없음, 카드 문구는 projects.json) | `bridgeSVG` 그림(계기판 두 개·탭 네 개) |

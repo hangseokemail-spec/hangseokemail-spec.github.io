@@ -8,15 +8,38 @@
     {
       "id": "market",
       "name": "금융",
-      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
+      "note": "매일 08:30 사실과 그 이면의 의미·판단을 한 판에 담는 석스 브리프, 아침마다 그날 나온 글로벌 리서치를 한 장으로 쌓는 하루 1장 글로벌 리서치(비공개), 일요일 아침 한 주를 판정하는 석코노미, 실적이 나오면 펼쳐 보는 실적 레이더, 분기마다 큰손 구루들이 무엇을 사고팔았는지 보는 구루들의 생각, 전략을 과거로 시험하는 전략 실험실, 비밀번호로 잠근 내 자산 장부 자산관리사, 목표와 노후 현금 흐름을 맞춰 보는 노후 설계.",
       "order": [
         "brief",
+        "globaldaily",
         "seokonomy",
         "radar",
         "guru13f",
         "lab",
         "wealth",
         "retire"
+      ],
+      "subs": [
+        {
+          "id": "read",
+          "name": "읽기",
+          "ids": [
+            "brief",
+            "globaldaily",
+            "seokonomy",
+            "guru13f"
+          ]
+        },
+        {
+          "id": "tool",
+          "name": "도구",
+          "ids": [
+            "radar",
+            "lab",
+            "wealth",
+            "retire"
+          ]
+        }
       ]
     },
     {
@@ -150,6 +173,42 @@
         "usMarket": true
       },
       "read": "https://hangseokemail-spec.github.io/core/brief/hub.json 의 summary(공개 때 core/brief/release.py가 판의 카드 요약을 직접 넣음 — 표지는 고정 icons/brief-cover.jpg(projects.json source.cover — hub.json에 cover가 없으면 이것, 12/8 표지 그림실 c2))",
+      "summaryTone": "한다체"
+    },
+    {
+      "id": "globaldaily",
+      "name": "글로벌 리서치",
+      "kind": "비공개 · 매일 한 장",
+      "desc": "매일 아침 그날 나온 글로벌 리서치를 아이패드 가로 한 장으로 — 날짜 넘기기·지난 호 (Claude 로그인)",
+      "group": "daily",
+      "tab": "market",
+      "url": "https://claude.ai/artifact/NvXSifLrA6jkKztfCaYG8M",
+      "accent": "#ff4a1c",
+      "added": "2026-12-12",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "하루 1장",
+        "title": "비공개 · 로그인",
+        "cover": "/icons/global-daily-cover.webp",
+        "summary": "그날 나온 글로벌 증권사 리서치를 사실과 리포트의 논리로 아이패드 가로 한 장에 담아 날마다 쌓는다."
+      },
+      "cover": {
+        "style": "plain"
+      },
+      "schedule": {
+        "days": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "time": "06:00"
+      },
+      "read": "12/12 석스님 요청(글로벌-리서치-브리핑 채널). 리포트 내용이라 공개 저장소에 싣지 않고 석스님만 열리는 Claude 아티팩트(로그인)에 둔다 — 카드·표지에 내용 없음. 표지 Higgsfield(icons/global-daily-cover.webp). 매일 아침 예약이 아티팩트에 sheets/<날짜>.html과 sheets/index.json 한 줄을 더한다.",
       "summaryTone": "한다체"
     },
     {
