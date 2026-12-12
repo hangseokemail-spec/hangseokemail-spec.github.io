@@ -151,6 +151,36 @@ def fill_bundle(items, cards):
 
 ALT_N = 3            # 12/12 12:31 석스님: 묶을 게 없으면 산업 리포트 좋은 것 1~3편
 ALT_GAP = 3          # 지난 3일 화면에 낸 카드는 다시 안 냄
+USED = os.path.join(HUB, 'core', 'brief', 'lens', 'used.json')   # 12/12 12:45 석스님 "동일한 리포트는 렌즈에서 2번 사용하지 마 … 동일한 실수 두번하지 말것"
+DAYDIR = os.path.join(HUB, 'core', 'brief', 'lens', 'day')       # 판 날짜별 Lens 리포트 칸(지난 호 Lens가 그날 것을 보여 줌)
+
+
+def used_load(hub=None):
+    """Lens에 한 번이라도 낸 리포트 목록 {카드 id: {date, where, title, broker}} — 인뎁스·묶음·오늘의 리포트 어디서든 다시 안 냄."""
+    p = os.path.join(hub, 'core', 'brief', 'lens', 'used.json') if hub else USED
+    d = jload(p, {}) or {}
+    return d.get('cards') or {}
+
+
+def used_add(hub, date, where, items):
+    p = os.path.join(hub, 'core', 'brief', 'lens', 'used.json')
+    d = jload(p, {}) or {}
+    U = d.setdefault('cards', {})
+    for it in items:
+        for cid in it.get('cards') or [it.get('id')]:
+            if cid and cid not in U:
+                U[cid] = {'date': date, 'where': where, 'title': it.get('title') or str(it.get('src') or ''), 'broker': it.get('broker') or ''}
+    d['_설명'] = 'Lens에 낸 리포트 목록 — 한 번 낸 리포트는 다시 안 냄(석스님 12/12 12:45). lens.py가 쓰고 거른다. 원문 아님, 카드 id·제목만.'
+    d['updated'] = NOW.isoformat(timespec='minutes')
+    jsave(p, d)
+
+
+def day_save(hub, date, key, doc):
+    """판 날짜별 Lens 리포트 칸 core/brief/lens/day/<날짜>.json {date, deep, bundle} — 지난 호 Lens가 읽는다."""
+    p = os.path.join(hub, 'core', 'brief', 'lens', 'day', f'{date}.json')
+    d = jload(p, {}) or {}
+    d.update({'date': date, key: doc})
+    jsave(p, d)
 IND_RX = re.compile(r'산업|업황|밸류체인|공급망|연간 전망|에너지|전력|반도체|메모리|의료기기|바이오|제약|2차전지|친환경차|자동차|화장품|조선|방산|우주|데이터센터|클라우드|소프트웨어|유가|원유|OPEC|철강|화학|리츠|부동산|헬스케어|플랫폼|게임|미디어|통신', re.I)
 NOT_IND_RX = re.compile(r'Weekly|위클리|주간|Guide Book|Guide to the Markets|Nowcast|탑픽|Top ?Pick|Watchlist|전략|Market Review|통화정책|금융안정|FOMC|KOSPI|CPI|자산배분|매크로|하우스 ?뷰', re.I)
 
@@ -171,7 +201,7 @@ def alt_items(cards, skip):
     out = []
     for c in rank[:ALT_N]:
         nums = c.get('nums') or []
-        out.append({'kind': '산업 리포트', 'id': c['id'], 'title': c.get('title'), 'broker': c.get('broker') or '발행처 미상', 'date': c.get('date'),
+        out.append({'kind': '산업 리포트', 'id': c['id'], 'title': re.sub(r'\s*—\s*(PDF|Subject:.*|J\.P\. Morgan.*)$', '', str(c.get('title') or '')).strip(), 'broker': c.get('broker') or '발행처 미상', 'date': c.get('date'),
                     'pages': c.get('pages'), 'url': c.get('url'), 'file': c.get('drive_file') or C.pick_file(c.get('drive')),
                     'thesis': c.get('thesis'), 'why_now': c.get('why_now'), 'stance': c.get('stance'),
                     'flow': ([{'head': f.get('head'), 'body': f.get('body')} for f in (c.get('flow') or [])]
@@ -188,7 +218,8 @@ def write_alt(ledger, hub, cards, hist, why):
     since = (NOW - dt.timedelta(days=ALT_GAP)).strftime('%Y-%m-%d')
     shown = {c for key in ('shown', 'days') for d, v in (hist.get(key) or {}).items() if since <= d < TODAY for c in v}
     deep = {x.get('id') for x in (jload(os.path.join(hub, 'core', 'brief', 'lens', 'deep.json'), {}) or {}).get('items') or []}
-    items = alt_items(cards, shown | deep)
+    used = {k for k, v in used_load(hub).items() if v.get('date') != TODAY}   # 한 번 낸 리포트는 다시 안 냄(오늘 다시 돌 때 오늘 것은 그대로)
+    items = alt_items(cards, shown | deep | used)
     if not items:
         print('대체 칸: 낼 카드 없음'); return False
     jsave(os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json'),
@@ -197,6 +228,8 @@ def write_alt(ledger, hub, cards, hist, why):
            'folder': '드라이브 AI/경제 리포트함/브리프 선정 리포트'})
     hist.setdefault('shown', {})[TODAY] = sorted({c for b in items for c in b['cards']})
     jsave(os.path.join(ledger, 'reports', 'lens', 'bundles.json'), hist)
+    used_add(hub, TODAY, '오늘의 리포트', items)
+    day_save(hub, TODAY, 'bundle', jload(os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json'), {}))
     print(f"대체 칸 산업 리포트 {len(items)}편 · " + ' / '.join(str(b.get('title'))[:30] for b in items) + f" ({why})")
     return True
 
@@ -211,6 +244,8 @@ def write_bundle(ledger, hub, force=False):
     hist = jload(os.path.join(L, 'bundles.json'), {'about': 'Lens 7판 묶음 이력 — 쓴 카드(다시 같은 묶음 안 씀)', 'days': {}})
     used = sorted({c for d, v in hist['days'].items() if d >= (NOW - dt.timedelta(days=21)).strftime('%Y-%m-%d') for c in v})
     cards = load_cards(ledger, BUNDLE_DAYS)
+    U = {k for k, v in used_load(hub).items() if v.get('date') != TODAY}
+    cards = {k: v for k, v in cards.items() if k not in U}   # 12/12 12:45 석스님: 한 번 낸 리포트는 묶음에도 다시 안 씀
     if not cards or not (set(cards) - set(used)):
         write_alt(ledger, hub, cards, hist, '새 카드로 묶을 것 없음'); return
     sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
@@ -236,6 +271,8 @@ def write_bundle(ledger, hub, force=False):
     hist['days'][TODAY] = sorted({c for b in items for c in b['cards']})
     hist.setdefault('shown', {})[TODAY] = hist['days'][TODAY]
     jsave(os.path.join(L, 'bundles.json'), hist)
+    used_add(hub, TODAY, '묶음', items)
+    day_save(hub, TODAY, 'bundle', jload(bp, {}))
     print(f"묶음 {len(items)}편 · " + ' / '.join(b.get('title', '')[:40] for b in items) + f" · ${m.usd:.2f}")
 
 
@@ -263,7 +300,8 @@ def deep_today(ledger, cards):
     """5판(12/9 19:29 석스님 "매일 1~2개만 깊이 있게 인뎁스처럼 브리프에 넣어줘"): 가장 최근 고른 날의 1~2편 카드 → 브리프 Lens 탭 맨 위 '오늘의 인뎁스'.
     카드에 있는 우리 말·확인된 숫자만(원문 문장 없음). 모델을 부르지 않는다(토큰 0)."""
     for p in sorted(glob.glob(os.path.join(ledger, 'reports', 'daily10', '20*.json')), reverse=True)[:4]:
-        picks = [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen')]   # 4판 이후(국내·글로벌 판정을 거친) 것만
+        U = {k for k, v in used_load().items() if v.get('date') != TODAY}   # 12/12 12:45 석스님: 어제 낸 인뎁스를 오늘 다시 내지 않음(4·5호가 같았음)
+        picks = [r for r in jload(p, {}).get('picks', []) if r.get('id') in cards and r.get('screen') and r.get('id') not in U]   # 4판 이후(국내·글로벌 판정을 거친) 것만
         if not picks:
             continue
         out = []
@@ -418,7 +456,11 @@ def main():
         sys.exit(0 if not new and pub_latest.get('date') == TODAY and bd.get('date') == TODAY else 1)
     try:   # 5판: 오늘의 인뎁스(1~2편) — 장부 판단과 따로, 모델 없이 먼저 써 둔다
         dp = deep_today(a.ledger, cards)
+        dp['date'] = TODAY if dp.get('items') else dp.get('date')   # 화면엔 오늘 처음 내는 것만 — 낸 날짜 = 오늘
         jsave(os.path.join(a.hub, 'core', 'brief', 'lens', 'deep.json'), dp)
+        if dp.get('items'):
+            used_add(a.hub, TODAY, '인뎁스', [{'id': x['id'], 'title': x.get('src')} for x in dp['items']])
+        day_save(a.hub, TODAY, 'deep', dp)
         ip0 = os.path.join(a.ledger, 'reports', 'cards', 'index.json')   # 쓰임 장부 — 인뎁스로 실린 카드
         idx0 = jload(ip0, {'cards': {}})
         for it in dp['items']:

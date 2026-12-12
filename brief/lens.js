@@ -129,7 +129,7 @@
     const us = (b.us_take || []).length ? `<h4 class="bd-h">미국 주식으로 옮기면</h4><ul class="bd-dec">${b.us_take.map(x => `<li>${tx(typeof x === 'string' ? x : (x.text || x.what || ''))}</li>`).join('')}</ul>` : '';
     const src = `${esc(b.broker || '')}, ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">「${esc(b.title)}」</a>` : `「${esc(b.title)}」`}, ${esc(b.date || '')}${b.pages ? ' · ' + esc(b.pages) + '쪽' : ''}`;
     return `<article data-g class="bd">
-      <header><span class="ln-no">${i + 1}</span><span class="bd-kind">산업 리포트</span></header>
+      <header><span class="ln-no">${i + 1}</span><span class="bd-kind">${esc(b.kind || '산업 리포트')}</span></header>
       <h3 class="bd-title">${esc(b.title || '')}</h3>
       ${b.thesis ? `<p class="bd-issue">${tx(b.thesis)}</p>` : ''}${b.why_now ? `<p class="bd-premise"><b>왜 지금</b>${tx(b.why_now)}</p>` : ''}
       ${flow}${nums}${us}${rk}
@@ -137,17 +137,25 @@
       <details class="bd-rep"><summary>원문</summary><p>${src}${b.file ? `<br><small>선정 리포트 폴더: ${esc(b.file)}</small>` : ''}</p></details>
     </article>`;
   }
-  async function show(el) {
-    let L = null, DP = null;
-    try { const r = await fetch('../core/brief/lens/latest.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) L = await r.json(); } catch (e) {}
-    try { const r = await fetch('../core/brief/lens/deep.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) DP = await r.json(); } catch (e) {}
-    let BD = null;
-    try { const r = await fetch('../core/brief/lens/bundle.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) BD = await r.json(); } catch (e) {}
+  // 12/12 12:45 석스님 "렌즈에서 지난호를 클릭하면 렌즈 지난호가 나와야" — date가 있으면 그 판의 Lens(lens/<날짜>.json 논리 + lens/day/<날짜>.json 리포트 칸)
+  const J = async u => { try { const r = await fetch(u + '?t=' + Date.now(), {cache: 'no-store'}); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  async function show(el, date) {
+    let L = null, DP = null, BD = null;
+    if (date) {
+      const day = await J('../core/brief/lens/day/' + date + '.json');
+      L = await J('../core/brief/lens/' + date + '.json');
+      DP = day && day.deep; BD = day && day.bundle;
+    } else {
+      L = await J('../core/brief/lens/latest.json');
+      DP = await J('../core/brief/lens/deep.json');
+      BD = await J('../core/brief/lens/bundle.json');
+    }
     const hasBd = BD && (BD.items || []).length;
-    const tp0 = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value])), today0 = `${tp0.year}-${tp0.month}-${tp0.day}`;
-    const bdToday = hasBd && BD.date === today0, bdInd = hasBd && BD.mode === 'industry';
+    const tp0 = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value])), today0 = date || `${tp0.year}-${tp0.month}-${tp0.day}`;
+    const bdToday = hasBd && BD.date === today0, bdInd = hasBd && ['industry', 'reports'].includes(BD.mode);
     // 7판: 오늘 묶음(진짜 묶음)이 있으면 '오늘의 인뎁스'는 묶음으로 갈음. 12/12 석스님: 묶음이 오늘 것이 아니면(12/10 묶음이 12/12까지 남아 인뎁스를 가렸음) 가리지 않는다
     if (bdToday && !bdInd) DP = null;
+    if (DP && DP.date && DP.date !== today0) DP = null;   // 12/12 석스님 '4·5호가 같다' — 지난 날 인뎁스를 오늘 것처럼 다시 보이지 않음
     const hasDeep = DP && (DP.items || []).length;
     if ((!L || !(L.theses || []).length && !(L.conflicts || []).length) && !hasDeep && !hasBd) {
       el.innerHTML = `<div class="empty">아직 오늘 내용이 없습니다(매일 밤 갱신).</div>`;
@@ -173,13 +181,13 @@
     const dp = hasDeep ? `<h2 class="sec">오늘의 인뎁스${DP.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${esc(String(DP.date).slice(5).replace('-', '/'))} 고른 리포트</small>` : ''}</h2><p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">하루 한두 편만 골라 끝까지 읽고, 리포트의 논리를 처음부터 따라갑니다. 숫자는 원문과 대조한 값만.</p>${DP.items.map(deepOne).join('')}` : '';
     // 12/10 석스님 '렌즈가 어제 판 그대로' — 새 리포트가 없던 날은 서버가 어제 논리를 오늘 날짜로 넘기며 carried_from을 적는다. 날짜가 묵었으면 그대로 알린다.
     const md = x => String(x || '').slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
-    const tp = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value])), today = `${tp.year}-${tp.month}-${tp.day}`;
+    const today = today0;   // 지난 호면 그 판 날짜가 기준
     const stale = L.date && L.date < today, carried = L.carried_from && L.carried_from !== L.date;
     const ntc = stale ? `<p class="note" style="margin:4px 0 10px">아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 줍니다.</p>`
       : carried ? `<p class="note" style="margin:4px 0 10px">새 리포트가 없어 논리는 ${md(L.carried_from)} 장부 그대로 — 오늘 판과 겹치지 않는 것만 골랐습니다.</p>` : '';
     const bdOld = hasBd && BD.date && BD.date < today;
-    const bd = hasBd && bdInd && !bdOld ? `<h2 class="sec">오늘의 산업 리포트 <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small></h2>
-      <p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">오늘은 같은 주제로 묶을 리포트가 없어, 최근 두 달 산업 리포트 중 깊이 있는 것을 골랐습니다. 숫자는 리포트 원문에서 확인한 값만.</p>
+    const bd = hasBd && bdInd && !bdOld ? `<h2 class="sec">${BD.mode === 'reports' ? '오늘의 리포트' : '오늘의 산업 리포트'} <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small></h2>
+      <p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">${BD.mode === 'reports' ? '이 판에서 처음 소개하는 리포트 — 한 번 소개한 리포트는 다시 싣지 않습니다. 숫자는 리포트 원문에서 확인한 값만.' : '오늘은 같은 주제로 묶을 리포트가 없어, 최근 두 달 산업 리포트 중 깊이 있는 것을 골랐습니다(한 번 소개한 리포트는 다시 싣지 않음). 숫자는 리포트 원문에서 확인한 값만.'}</p>
       ${BD.items.map(industryOne).join('')}`
       : hasBd && bdOld ? `<details class="bd-more"><summary>지난 묶음 다시 보기(${md(BD.date)})</summary>${BD.items.map(BD.mode === 'industry' ? industryOne : bundleOne).join('')}</details>`
       : hasBd ? `<h2 class="sec">오늘의 묶음${BD.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small>` : ''}</h2>

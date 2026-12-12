@@ -32,7 +32,7 @@ function archFill(cur) {
   const el = $('#arch'), I = D.bidx; if (!el || !I || !I.list.length) return;
   el.innerHTML = I.list.map(it => `<option value="${esc(it.edition)}" ${it.edition === cur ? 'selected' : ''}>${it.no ? `제${esc(it.no)}호 · ` : ''}${sdate(it.edition)}</option>`).join('');
 }
-$('#arch').onchange = ev => { const v = (location.hash.replace(/^#/, '').split('/')[0]) || 'front'; location.hash = (v === 'brief' ? 'brief/' : 'front/') + ev.target.value; scrollTo(0, 0); };
+$('#arch').onchange = ev => { const v = (location.hash.replace(/^#/, '').split('/')[0]) || 'front'; location.hash = (['brief', 'lens'].includes(v) ? v + '/' : 'front/') + ev.target.value; scrollTo(0, 0); };   // 12/12 석스님: Lens에서 지난 호 → Lens 지난 호
 
 /* ---------- 판 읽기 ---------- */
 D.ed = {};
@@ -255,9 +255,10 @@ async function showChart(t) {
   await need('chart.js?v=12');
   if (window.BRIEF_CHART) window.BRIEF_CHART.show($('#v-chart'), t); else $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');
 }
-async function showLens() {
-  await need('lens.js?v=11');
-  if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens')); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
+async function showLens(date) {
+  await need('lens.js?v=12');
+  if (date || D.bidx) { try { await loadIndex(); archFill(date || (D.bidx || {}).latest); } catch (e) {} }   // 지난 호 고르기 칸을 Lens 판에 맞춤
+  if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens'), date && date !== (D.bidx || {}).latest ? date : undefined); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort() {
   await need('port.js?v=8');
@@ -294,7 +295,7 @@ function route() {
   if (!date && window.BRIEF_BOARDS) { window.BRIEF_BOARDS.cut = ''; window.BRIEF_BOARDS.snapTurn = null; }   // 지난 판에서 다른 화면으로 오면 자르기 풂
   if (view === 'front') showFront(date);
   if (view === 'brief') showBrief(date, date ? undefined : a);
-  if (view === 'lens') showLens();
+  if (view === 'lens') showLens(date);
   if (view === 'flow') showFlow();
   if (view === 'chart') showChart(a ? decodeURIComponent(a) : '');
   if (view === 'port') showPort();
