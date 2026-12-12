@@ -31,6 +31,8 @@ RCI = RC + ['--drive-root-folder-id', INBOX_ID]  # 지시함 안 일(목록·받
 ALIAS = {'seoks': 'pungs', '풍향계': 'pungs', '증시 풍향계': 'pungs', 'picker': '검증실', 'stock': '검증실', 'lab': '검증실',
          'guru13f': 'guru', '13f': 'guru', '지휘 본부': 'hq', '전략실': 'hq', '본부': 'hq', 'all': '전체', '전체 앱': '전체'}
 MAX_FIRE_TRY = 3
+# 제목(파일 이름)이 이 낱말로 시작하는 문서는 지시함에서 옮기지도 깨우지도 않는다 — [Vooy일감]·[Vooy결과]·[제미나이…](12/12 19:12·19:55에 수신기 상한을 씀)
+SKIP_PREFIX = ('[vooy', '[제미나이')
 # 보낸 곳 이름표(12/12 — 「보낸 이: 선생님 — Claude Duet …」가 '선생님-Claude-Duet'으로 적혀 회신 폴더가 엇나감).
 # 영문 짧은 이름이 맨 앞에 없으면 ① 파일 이름 'YYYYMMDD-HHMM-<이름>-…'의 <이름> ② 아래 낱말 순서로 찾는다.
 SENDER_ALIAS = [('claude duet', 'duet'), ('duet', 'duet'), ('듀엣', 'duet'), ('지휘 본부', 'hq'), ('전략실', 'hq'),
@@ -95,6 +97,8 @@ def list_inbox():
     for it in json.loads(r.stdout or '[]'):
         n = it.get('Name', '')
         if n.startswith('00') or n.lower().startswith('readme') or not re.search(r'\.(txt|md)$', n, re.I):
+            continue
+        if n.lstrip().lower().startswith(SKIP_PREFIX):  # 12/12 21:06 석스님 — 에이전트 일감·결과 문서는 옮기지 않음(수신기 하루 10회 상한을 씀)
             continue
         out.append(it)
     return out

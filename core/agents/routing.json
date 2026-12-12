@@ -1,6 +1,6 @@
 {
  "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
- "updated": "2026-12-12 17:20 전략실(GPT 유지)",
+ "updated": "2026-12-12 21:40 실행기(윤문 줄 추가 — 전략실 채팅 21:06 승인)",
  "switch_rule": {
   "min_samples": 6,
   "adopt_gap_pp": 15,
@@ -51,6 +51,13 @@
    "what": "반론·반대 근거·맞수 판단",
    "primary": "gpt",
    "alt": "gemini:neon"
+  },
+  "polish": {
+   "what": "윤문(표현 다듬기)·문장 검수 — 석코노미·브리프 초고",
+   "primary": "gemini",
+   "alt": "gpt(검수)+muse(윤문)",
+   "note": "12/12 21:06 석스님 \"안티그래비티 있을 때는 그걸로 하고 없으면 gpt, 뮤즈 써\" · 20:59 \"오늘 하는 거 보고 품질이 괜찮으면 잘 나눠서 쓰자\" — 1순위 Antigravity 제미나이, agy 한도가 모자라면 제미나이 채팅 대신 GPT(논리·숫자·중복·표현 검수, to gpt)와 뮤즈(문장 다듬기)에 나눠 준다. 첫 비교: 12/13 석코노미 제1호(일요 안건함 sunday.md). run.py의 자동 대체 길은 B 일감",
+   "added": "2026-12-12 21:40"
   },
   "web_research": {
    "what": "웹 조사·원천 찾기",
