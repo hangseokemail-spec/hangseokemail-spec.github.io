@@ -308,6 +308,18 @@ def from_feeds(ledger):
             for k, r in idx.items() if r.get('server_pdf') and str(r.get('date') or '') >= cut]
 
 
+def from_global(ledger):
+    """글로벌 리서치 폴더(드라이브 AI/원장 보관/리포트/글로벌 — 피클이 올리는 국문판 IB·운용사 리포트)에서 global_in.py가 훑어
+    전략·매크로물로 나눈 것(원장 reports/global/index.json kind macro, PDF는 서버 share). 글로벌 운용사·IB 견해라 짧아도 받음(min_pages 3),
+    국내용 코드 거르기 없이 판정만(global). 리포트함 규칙 8판(12/12)."""
+    idx = jload(os.path.join(ledger, 'reports', 'global', 'index.json'), {}).get('items', {})
+    cut = (NOW - dt.timedelta(days=POOL_DAYS)).strftime('%Y-%m-%d')
+    return [{'key': 'global/' + k[:16], 'title': r.get('title'), 'broker': r.get('broker'), 'date': r.get('date'), 'cat': '글로벌 리서치',
+             'pages': r.get('pages'), 'src': 'global:' + str(r.get('broker') or '미상'), 'path': os.path.join(STORE, r['server_pdf']),
+             'global': True, 'min_pages': 3}
+            for k, r in idx.items() if r.get('kind') == 'macro' and r.get('server_pdf') and str(r.get('date') or '') >= cut]
+
+
 def from_telegram(ledger):
     L = jload(os.path.join(ledger, 'reports', 'telegram', 'getfeed', 'links.json'), {})
     cut = (NOW - dt.timedelta(days=POOL_DAYS)).strftime('%Y-%m-%d')
@@ -545,7 +557,7 @@ def main():
             st['pool'].pop(k, None); continue
         add(Cand(c), True)
     # 보관분·텔레그램 원문(이미 받아 둠 — 새로 안 받음, 미국 점수만 다시)
-    for meta in from_backlog(a.ledger, st) + from_telegram(a.ledger) + from_univ(a.ledger) + from_feeds(a.ledger):
+    for meta in from_backlog(a.ledger, st) + from_telegram(a.ledger) + from_univ(a.ledger) + from_feeds(a.ledger) + from_global(a.ledger):
         if meta['key'] in st['seen'] or meta['key'] in st['picked'] or not os.path.exists(meta['path']):
             continue
         c = examine(meta['path'], meta, sp)

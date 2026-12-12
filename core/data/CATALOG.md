@@ -1,18 +1,19 @@
 # 자료 지도 — 어디에 뭐가 있나
 
-> 자동 생성 `core/tools/catalog.py` · 2026-12-12 09:39 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
+> 자동 생성 `core/tools/catalog.py` · 2026-12-12 12:37 KST · 손으로 고치지 않는다(원본 consumers.json·series/registry.json·runner/jobs.json·LEDGER.md·catalog_extra.json을 고치고 다시 돌림). 코드용 `core/data/catalog.json`.
 > **새 기능·새 앱을 만들 때는 먼저 이 지도를 본다 — 이미 있는 자료는 다시 모으지 않고 풀에서 읽는다. 없는 자료가 필요하면 전략실에 원천 요청**(허브 `core/signal/hq/inbox/`). 새 원천을 붙이는 순서는 `core/data/README.md` 맨 위.
 
-## 요약 — 모두 130개
+## 요약 — 모두 131개
 | 미국 가격 | 국내 가격 | ETF | 매크로·유동성 | 심리·포지션 | 원자재 | 사건 확률 | 실적·기업 | 뉴스·리포트 | 문화·콘텐츠 |
 |---|---|---|---|---|---|---|---|---|---|
-| 6 | 4 | 7 | 45 | 19 | 2 | 4 | 28 | 8 | 7 |
+| 6 | 4 | 7 | 46 | 19 | 2 | 4 | 28 | 8 | 7 |
 
-상태: 공식 27 · 그림자 88 · 표시 전용 12 · 막힘 3 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
+상태: 공식 27 · 그림자 89 · 표시 전용 12 · 막힘 3 — 공식 = 앱이 1순위로 씀 · 그림자 = 쌓고 비교만(점수·화면 밖) · 표시 전용 = 화면엔 보이나 점수 밖 · 막힘 = 지금 못 받음
 
 ### 오늘 새로 들어온 것
 - `analyst:analyst_firms` 증권사별 최근 3년 등급 변경 적중률(3·6개월 SPY 대비)·평균 부호 초과수익·건수·순위·상위 여부, 팁랭크스 대조 tr_check — 매크로·유동성, 그림자
 - `analyst:analyst_view` 종목마다 최근 90일 전체 의견 분포·평균 목표가 vs 적중률 상위 증권사만의 의견·목표가, 갈림(diverge), 90일 변경 건수 — 매크로·유동성, 그림자
+- `global_research:global_research` 전략·매크로물은 daily10 후보(global, min_pages 3) → 판정·카드·렌즈 기존 길, 종목 노트는 티커별 제목·투자의견·목표가 숫자, 그 밖은 장부만. 훑은 원문은 반영완료/글로벌로 옮기고 30일… — 매크로·유동성, 그림자
 - `tipranks:assets` TOP100+101~150위+레이더 명부 — 스마트스코어(1~10)·전체/적중률 상위 애널리스트 컨센서스·평균 목표가·상승 여력·헤지펀드·내부자·뉴스 심리 점수·다음 실적일 — 매크로·유동성, 그림자
 
 ### 막힌 것과 대안
@@ -21,7 +22,9 @@
 - `macro_more:kr_credit_deposit` kr_credit_deposit — 키움 신용잔고·고객예탁금 TR은 규격 확인 전 → 키움 신용잔고·고객예탁금 TR은 규격 확인 전(추측으로 TR을 더하지 않음)
 
 ### 늦은 것(⚠ — 작업 간격 + 3시간 넘게 안 바뀜)
+- `macro_free:event_odds` 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음 — 마지막 2026-12-11 19:28
 - `digest:cards` 정보원 소화 카드·아침/저녁/주간 묶음(리포트·기사·블로그·뉴스를 한 번만 읽은 요약) — 마지막 2026-12-06 21:00
+- `alpaca:news` 뉴스 → 사건 장부 kind alpaca_news(비공개 그림자) — 마지막 2026-12-11 20:42
 - `tmdb:buzz` 작품마다 kobis_audience(극장 누적 관객, KOBIS 장부) · naver_blog(네이버 블로그 후기 글 수 — 입소문 크기) — 마지막 2026-12-03 15:18
 - `tmdb:pool` 장르 풀 — 국내/해외 × 영화/드라마 × TMDB 장르 23종마다 투표 수 상위 30 + 최근 2년 인기 15(Kids·Reality·Talk·News·Soap 뺌, 12/3 단골 편지) — 마지막 2026-12-03 15:18
 - `tmdb:titles` 단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 — 마지막 2026-12-03 15:18
@@ -65,11 +68,11 @@
 | `kiwoom:kr_etf_all` 국내 ETF 전체시세 — 종가·NAV·괴리(종가÷NAV−1)·추적오차·거래량<br>ka40004 | 그림자 | 키움증권 REST API(조회 전용, 실전, 서버 IP 3.34.169.45) (KIWOOM_APP_KEY, KIWOOM_APP_SECRET) | 평일 16:30 | core/data/kiwoom/kr_etf.json · 서버 /srv/seoks/data/kiwoom/<날짜>/*.json (90일, 그 뒤 드라이브 AI/원장 보관/금융/<YYYY>/<MM>/kiwoo… | json core/data/kiwoom/kr_etf.json · 코드 core/data/kiwoom.py (호출기·정리) · core/data/kiwoom_trs.json (미… | Active ETF, Seok's Bridge, Seok's Stock | 2026-12-11 16:31 |
 | `bundle:etf-look` ETF 구성 종목·비중(상위) — 장부 보유 ETF(QQQM·SMH·SOXX·KODEX·TIGER·KoAct)의 속, 직접·어림 표시<br>12/11 B→API 일감. 주 1회(일 23:40). 기업·업종·나라 실제 노출과 겹침(계좌 탭 '속까지' 막대·사기 전 점검 겹침 줄). 국내 사이트는 호출 사이 3초(삼성 Cloudflare 429). '어림'은 kind=대용 — 화면에 어림이라 밝힘. 상위 25종목만 주는 미국 ETF는 covered(%)로 표 밖 몫을 '그 밖'으로 | 표시 전용 | 삼성자산운용(KODEX)·삼성액티브(KoAct)·미래에셋(TIGER) 구성종목 PDF · 미국 ETF는 stockanalysis.com 보유 표(운용사 파일은 봇 차단) · 못 받은 국내 ETF는 같은 지수를 따르는 미국 ETF로 어림 | 일 23:40 / 화~토 07:55 | 비공개 장부 wealth/etf_look.json(ETF별 공개 구성만 — 보유·수량·계좌 없음) → 거울 wealth/book.json `etf_look` | 자산관리사 화면 wealth/extra.js lookThrough() · core/wealth/etf_look.py | wealth | - ? |
 
-## 매크로·유동성 (45)
+## 매크로·유동성 (46)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |
 |---|---|---|---|---|---|---|---|
-| `analyst:analyst_firms` 증권사별 최근 3년 등급 변경 적중률(3·6개월 SPY 대비)·평균 부호 초과수익·건수·순위·상위 여부, 팁랭크스 대조 tr_check | 그림자 | 증권사 적중률 채점(야후 등급 변경 이력 yfinance, 비공식·키 없음 — 우리 판 팁랭크스 bestAnalystConsensus) | 매일 18:50 | core/data/analyst_firms.json | json core/data/analyst_firms.json · 코드 core/data/analyst_score.py (run·check·selftest) | wealth, TOP100, 실적 레이더, seokonomy | - ? |
-| `analyst:analyst_view` 종목마다 최근 90일 전체 의견 분포·평균 목표가 vs 적중률 상위 증권사만의 의견·목표가, 갈림(diverge), 90일 변경 건수 | 그림자 | 증권사 적중률 채점(야후 등급 변경 이력 yfinance, 비공식·키 없음 — 우리 판 팁랭크스 bestAnalystConsensus) | 매일 18:50 | core/data/analyst_view.json | json core/data/analyst_view.json · 코드 core/data/analyst_score.py (run·check·selftest) | wealth, TOP100, 실적 레이더, seokonomy | - ? |
+| `analyst:analyst_firms` 증권사별 최근 3년 등급 변경 적중률(3·6개월 SPY 대비)·평균 부호 초과수익·건수·순위·상위 여부, 팁랭크스 대조 tr_check | 그림자 | 증권사 적중률 채점(야후 등급 변경 이력 yfinance, 비공식·키 없음 — 우리 판 팁랭크스 bestAnalystConsensus) | 매일 18:50 | core/data/analyst_firms.json | json core/data/analyst_firms.json · 코드 core/data/analyst_score.py (run·check·selftest) | wealth, TOP100, 실적 레이더, seokonomy | 2026-12-12 11:46 |
+| `analyst:analyst_view` 종목마다 최근 90일 전체 의견 분포·평균 목표가 vs 적중률 상위 증권사만의 의견·목표가, 갈림(diverge), 90일 변경 건수 | 그림자 | 증권사 적중률 채점(야후 등급 변경 이력 yfinance, 비공식·키 없음 — 우리 판 팁랭크스 bestAnalystConsensus) | 매일 18:50 | core/data/analyst_view.json | json core/data/analyst_view.json · 코드 core/data/analyst_score.py (run·check·selftest) | wealth, TOP100, 실적 레이더, seokonomy | 2026-12-12 11:46 |
 | `bundle:customs10` 관세청 수출 주요품목별 10일 단위 잠정치 — 반도체·전체·승용차·선박·석유제품·무선통신·컴퓨터주변기기·디스플레이(1~10·1~20일·월)<br>12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용 | 그림자 | 공공데이터포털 관세청(15157908) | 1,2,11,12,21,22일 11:20·15:20 | 서버 장부 series/ customs10_<품목>_<10／20／M>(2016년부터) · 허브 core/data/datagokr_more/customs10.json(반도체 전년비·전월 같은 구간 대비·구간별 가속도·비중 %) | core/data/datagokr_more/customs10.json · core/data/ledger.py get_series(['customs10:semi:10','customs10:semi:M']) | 석스 브리프, seokonomy, 논리 카드 | - ? |
 | `companies:us_profile` 1,871곳 — 이름·한글 이름·업종·나라·시총·매출·순이익·PER·EPS·성장률·이익률·ROE·배당·직원·실적일·한글/영문 소개, 받은 날(asof) 칸<br>Finviz 공개 종목 쪽(구루 13F 수집기 guru13f pipeline/map_prices.py companies, 키 없음) + 한글 … | 그림자 | 미국 상장사 기본 정보 표(2026-12-08, 석스님 "데이터 풀에 정리 잘해놔") | 일 10:40 | core/data/companies/us_profile.json | json core/data/companies/us_profile.json · 코드 core/data/companies.py (build·get·name_ko) | 구루 13F·, TOP100, Paper·SEOKONOMY, Seok's Bridge | 2026-12-08 21:35 |
 | `ecos:base_rate` 722Y001/M/0101000 한국은행 기준금리 | 그림자 | 한국은행 ECOS 경제통계(ecos.bok.or.kr, 무료 인증키, 조회 전용) (ECOS_API_KEY) | 평일 18:20 | core/series/ecos_base_rate.json | json core/series/ecos_base_rate.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_base_rate.json) · 코드 core/data/feed_ecos.py | Seok's Bridge, Paper·SEOKONOMY, Seok's Stock | 2026-12-11 19:19 |
@@ -103,6 +106,7 @@
 | `fred:WALCL` 연준 총자산 (fred:WALCL)<br>단계 관찰 · 원천 주기 | 그림자 | FRED(세인트루이스 연준) (FRED_KEY) | 화~토 06:05 / 매일 18:05 | 서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['fred:WALCL']) | 증시 풍향계 | 2026-12-12 06:53 |
 | `fred:WTREGEN` 재무부 일반계정(TGA) (fred:WTREGEN)<br>단계 관찰 · 원천 주기 | 그림자 | FRED(세인트루이스 연준) (FRED_KEY) | 화~토 06:05 / 매일 18:05 | 서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['fred:WTREGEN']) | 증시 풍향계, 석스 브리프 | 2026-12-12 06:53 |
 | `fred:ramp_ai` Ramp AI 지수 — 빠른 편입 2026-12-11 그림자 ai.rampai (core/factors/scout/20261211-결과-서버.md) (fred:ramp_ai)<br>단계 관찰 · 월 | 그림자 | FRED(세인트루이스 연준) (FRED_KEY) | 화~토 06:05 / 매일 18:05 | 서버 /srv/seoks/data/series/fred_<이름>.csv(장부) · 등록 core/series/registry.json | core/data/ledger.py get_series(['fred:ramp_ai']) | - | 2026-12-12 06:53 |
+| `global_research:global_research` 전략·매크로물은 daily10 후보(global, min_pages 3) → 판정·카드·렌즈 기존 길, 종목 노트는 티커별 제목·투자의견·목표가 숫자, 그 밖은 장부만. 훑은 원문은 반영완료/글로벌로 옮기고 30일…<br>드라이브 AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/(피클이 올리는 「독점 글로벌 리서치」 국문판 — 스티펠·JP모간·PIMCO·모간… | 그림자 | 글로벌 리서치 폴더(IB·운용사 국문판 리포트, 2026-12-12 리포트함 규칙 8판) | report-global 매일 20:50(원장) → report-global-sum(허브 숫자판) | core/reports/global_status.json | json core/reports/global_status.json · 코드 core/reports/global_in.py (run·summary) · core/reports/dail… | TOP100·쉼, 실적 레이더·쉼, 석스 브리프, seokonomy·쉼, wealth·쉼 | - ? |
 | `macro_free:tga_daily` TGA 닫는 잔고 일별(10억 달러, 2015~). FRED WTREGEN(주간, 목~수 7일 평균에 가까움)보다 며칠 빠름<br>미국 재무부 FiscalData DTS operating_cash_balance(키 없음) | 그림자 | 가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03) | 화~토 06:40·19:40 | core/series/tga_daily.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일) | json core/series/tga_daily.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/tga_daily.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) … | 증시 풍향계, Seok's Bridge | 2026-12-11 20:41 |
 | `macro_more:us_mmf` 표시 전용. 봇 차단(12/3 시험 403) — 막히면 빈 채로<br>ICI 주간 MMF | 그림자 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) | 금 10:10 | core/series/us_mmf.json | json core/series/us_mmf.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_mmf.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a… | - | 2026-12-11 21:59 |
 | `macro_more:us_ratios` HYG÷IEF·구리÷금, M11·M12(60일 변화율)<br>풀 HYG·IEF(수정종가)·HG=F·GC=F | 그림자 | 시장 내부 무료 자료(O-hq-핵심매크로-보탬, 2026-12-03) | 화~토 06:36·07:50 | core/series/us_ratios.json | json core/series/us_ratios.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/us_ratios.json) · 코드 core/data/macro_more.py (breadth·ratios·cboe·short·margin·a… | 증시 풍향계, Seok's Bridge | 2026-12-11 09:29 |
@@ -148,7 +152,7 @@
 |---|---|---|---|---|---|---|---|
 | `calendar:market` 미국·한국 휴장일·반일장 달력<br>해마다 12월에 다음 해를 더함 | 공식 | 지휘 본부(손) |  | core/calendar.json | core/data/prices.py calendar() · last_us_session() | Seok's Picker, Seok's Stock, TOP100, Seok's Bridge, Paper·SEOKONOMY, 증시 풍향계, Active ETF | - |
 | `ledger:calendar` 경제지표 발표 일정(CPI·고용·GDP·PCE·FOMC…)·Nasdaq 실적 달력 | 공식 | FRED·Nasdaq (FRED_KEY) | 화~토 06:05 / 매일 18:05 | 서버 /srv/seoks/data/calendar/upcoming.json | core/data/ledger.py get_calendar(days=7) | Seok's Bridge, Paper·SEOKONOMY, 증시 풍향계 | - ? |
-| `macro_free:event_odds` 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음<br>Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음) | 그림자 | 가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03) | 매일 06:45·18:45 | core/series/event_odds.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일) | json core/series/event_odds.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/event_odds.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) … | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-11 19:28 |
+| `macro_free:event_odds` 다음 FOMC 결정·미국 경기침체(올해·내년)·CPI 전월비·전년비 확률, 두 곳 10%p 넘게 다르면 flags. 정치·선거·스포츠 안 받음<br>Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음) | 그림자 | 가입·키 없는 무료 원천 3개(O-hq-무료원천3, 2026-12-03) | 매일 06:45·18:45 | core/series/event_odds.json · 서버 /srv/seoks/data/macro/{tga,odds}/<날짜>/ (90일) | json core/series/event_odds.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/event_odds.json) · 코드 core/data/macro_free.py (tga·odds) · VIX 기간 구조는 풀(pool.py) … | 증시 풍향계, Paper·SEOKONOMY, Seok's Bridge | 2026-12-11 19:28 ⚠ |
 | `macro_us:odds` 사건 확률판 — 다음·그다음 FOMC·인하 횟수·침체·CPI·실업률·고용·GDP·유가·호르무즈·이란·러우·대만, 24시간 2만 달러 미만 뺌, 현재·1일·1주 전, 두 곳 나란히 — Bridge '사건 확률판'·b…<br>Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음) | 표시 전용 | 미국 핵심 매크로 보조판·사건 확률판(O-hq-핵심매크로-즉시, 2026-12-03) | 화~토 06:05·06:42 / 평일 18:30 | core/data/odds.json | json core/data/odds.json · 코드 core/data/macro_us.py (series·odds) | Seok's Bridge, Paper·SEOKONOMY | 2026-12-12 07:32 |
 
 ## 실적·기업 (28)
@@ -193,7 +197,7 @@
 | `reports:latest` 그날 많이 본 증권사 리포트 목록(제목·증권사·주소)<br>받는 법 원본 core/reports/SOURCES.md | 공식 | 네이버 증권 리서치 | 평일 08:47·11:57·21:27·23:27 | core/reports/latest.json · core/reports/daily/<날짜>.json | json core/reports/latest.json (top10·top10_company·all) | Paper·SEOKONOMY, Seok's Bridge, TOP100 | 2026-12-11 13:20 |
 | `reports:mp` 증권사 모델 포트폴리오(Street MP) 편입·편출 | 공식 | 증권사 리서치(네이버·텔레그램) |  | core/mp/latest.json · core/mp/<시리즈>/<발간일>.json | json core/mp/latest.json (시리즈·상태는 core/mp/README.md) | Seok's Bridge, 구루 13F, TOP100 | 2026-11-29 17:34 (작업 쉼) |
 | `reports:pdf` 리포트 원문 PDF·텔레그램 @getfeed 글·링크 | 공식 | 네이버·텔레그램 (TG_API_ID, TG_API_HASH) | 매일 12회/일(00~22시)·10:37·22:37 | 비공개 seoks-ledger reports/<YYYY-MM>/ · reports/telegram/getfeed/<날짜>.jsonl | 공개 화면엔 제목·증권사·주소만 — 원문은 비공개 원장에서 | Paper·SEOKONOMY, Seok's Bridge, TOP100 | - ? |
-| `alpaca:news` 뉴스 → 사건 장부 kind alpaca_news(비공개 그림자) | 그림자 | 알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용) (ALPACA_API_KEY_ID, ALPACA_API_SECRET) | 매일 08:10·20:10 | core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일) | core/data/ledger.py get_events(kinds=['alpaca_news']) · 코드 core/data/alpaca.py | Paper·SEOKONOMY | 2026-12-11 20:42 |
+| `alpaca:news` 뉴스 → 사건 장부 kind alpaca_news(비공개 그림자) | 그림자 | 알파카 시세 data API(data.alpaca.markets, 무료 Paper 계정 키, 조회 전용) (ALPACA_API_KEY_ID, ALPACA_API_SECRET) | 매일 08:10·20:10 | core/data/alpaca/status.json · 서버 /srv/seoks/data/alpaca/<날짜>/us_daily.json·us_shadow.json·live.jsonl (90일) | core/data/ledger.py get_events(kinds=['alpaca_news']) · 코드 core/data/alpaca.py | Paper·SEOKONOMY | 2026-12-11 20:42 ⚠ |
 
 ## 문화·콘텐츠 (7)
 | 무엇 | 상태 | 원천(키 이름) | 주기(KST) | 어디에 | 읽는 법 | 쓰는 앱 | 마지막 갱신 |

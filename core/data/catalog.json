@@ -1,11 +1,11 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-12T09:39+09:00",
+ "updated": "2026-12-12T12:37+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
   "ETF": 7,
-  "매크로·유동성": 45,
+  "매크로·유동성": 46,
   "심리·포지션": 19,
   "원자재": 2,
   "사건 확률": 4,
@@ -15,15 +15,16 @@
  },
  "by_status": {
   "공식": 27,
-  "그림자": 88,
+  "그림자": 89,
   "표시 전용": 12,
   "쉼": 0,
   "막힘": 3
  },
- "total": 130,
+ "total": 131,
  "new_today": [
   "analyst:analyst_firms",
   "analyst:analyst_view",
+  "global_research:global_research",
   "tipranks:assets"
  ],
  "blocked": [
@@ -44,7 +45,9 @@
   }
  ],
  "stale": [
+  "macro_free:event_odds",
   "digest:cards",
+  "alpaca:news",
   "tmdb:buzz",
   "tmdb:pool",
   "tmdb:titles",
@@ -709,8 +712,9 @@
     }
    ],
    "since": "2026-12-12",
+   "last": "2026-12-12 11:46",
    "max_age_h": 27.0,
-   "fresh": "?",
+   "fresh": "ok",
    "first_seen": "2026-12-12"
   },
   {
@@ -753,8 +757,9 @@
     }
    ],
    "since": "2026-12-12",
+   "last": "2026-12-12 11:46",
    "max_age_h": 27.0,
-   "fresh": "?",
+   "fresh": "ok",
    "first_seen": "2026-12-12"
   },
   {
@@ -1758,6 +1763,56 @@
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
+  },
+  {
+   "id": "global_research:global_research",
+   "name": "전략·매크로물은 daily10 후보(global, min_pages 3) → 판정·카드·렌즈 기존 길, 종목 노트는 티커별 제목·투자의견·목표가 숫자, 그 밖은 장부만. 훑은 원문은 반영완료/글로벌로 옮기고 30일…",
+   "cat": "매크로·유동성",
+   "source": "글로벌 리서치 폴더(IB·운용사 국문판 리포트, 2026-12-12 리포트함 규칙 8판)",
+   "jobs": [
+    "report-global-sum"
+   ],
+   "freq": "report-global 매일 20:50(원장) → report-global-sum(허브 숫자판)",
+   "where": "core/reports/global_status.json",
+   "hub": "core/reports/global_status.json",
+   "read": "json core/reports/global_status.json · 코드 core/reports/global_in.py (run·summary) · core/reports/dail…",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "top100",
+     "mode": "off",
+     "use": "'시장의 시선'에 종목 노트 한 줄(증권사·날짜·의견·목표가) — 앱 규칙 한 줄은 전략실",
+     "name": "TOP100"
+    },
+    {
+     "app": "radar",
+     "mode": "off",
+     "use": "회사 한 장 '시장의 시선' 한 줄",
+     "name": "실적 레이더"
+    },
+    {
+     "app": "brief",
+     "mode": "shadow",
+     "use": "Lens·오늘의 인뎁스 — daily10 후보(전략·매크로)",
+     "name": "석스 브리프"
+    },
+    {
+     "app": "seokonomy",
+     "mode": "off",
+     "use": "주간 판정의 IB·운용사 견해 재료",
+     "name": "seokonomy"
+    },
+    {
+     "app": "wealth",
+     "mode": "off",
+     "use": "보유 종목 노트 알림(비공개 안에서만)",
+     "name": "wealth"
+    }
+   ],
+   "note": "드라이브 AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/(피클이 올리는 「독점 글로벌 리서치」 국문판 — 스티펠·JP모간·PIMCO·모간…",
+   "since": "2026-12-12",
+   "fresh": "?",
+   "first_seen": "2026-12-12"
   },
   {
    "id": "macro_free:tga_daily",
@@ -2816,7 +2871,7 @@
    "since": "2026-12-03",
    "last": "2026-12-11 19:28",
    "max_age_h": 15.0,
-   "fresh": "ok",
+   "fresh": "⚠",
    "first_seen": "2026-12-03"
   },
   {
@@ -3902,7 +3957,7 @@
    "since": "2026-12-03",
    "last": "2026-12-11 20:42",
    "max_age_h": 15.0,
-   "fresh": "ok",
+   "fresh": "⚠",
    "first_seen": "2026-12-03"
   },
   {
