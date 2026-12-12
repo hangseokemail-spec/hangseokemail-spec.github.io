@@ -17,7 +17,7 @@
     python3 core/brief/tools/polish.py show  --id …
     python3 core/brief/tools/polish.py apply --id … --decisions D/polish-front-decisions.json [--dry]
     python3 core/brief/tools/polish.py items --src …      (뽑힐 글 칸만 보기)
-    python3 core/brief/tools/polish.py finish --draft D --out H --date <판> [--rehearsal]
+    python3 core/brief/tools/polish.py finish --draft D --out H --date <판> [--rehearsal] [--out-root <임시 뿌리> — 리허설]
         (결정 7번 — 윤문 적용(자동·직접 모두) 뒤 반드시: 재조립 → select check → numfill lint → checks layout2 → lock --pre,
          끝에 검사본 지문(fp)을 찍는다. 08:20 잠금이 이 지문과 잠금 대상 지문을 대조해 check 결과 fp_match에 남김)
 
@@ -366,7 +366,8 @@ def cmd_finish():
              ('select check', [py, os.path.join(T, 'brief_select.py'), 'check', H]),
              ('numfill lint', [py, os.path.join(T, 'numfill.py'), 'lint', H]),
              ('layout2', [py, os.path.join(T, 'checks.py'), 'layout2', H, '--ed', ed]),
-             ('lock --pre', [py, os.path.join(T, 'lock.py'), '--pre'] + (['--src', os.path.dirname(os.path.abspath(H))] if reh else ['--date', ed]))]
+             ('lock --pre', [py, os.path.join(T, 'lock.py'), '--pre'] + (['--src', os.path.dirname(os.path.abspath(H))] if reh else ['--date', ed])
+              + (['--src', os.path.dirname(os.path.abspath(H)), '--out', arg('--out-root')] if arg('--out-root') and not reh else []))]   # --out-root: 리허설(실전 check 폴더를 안 건드림)
     bad = []
     for name, cmd in steps:
         r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
@@ -376,7 +377,8 @@ def cmd_finish():
             bad.append(name)
             if name == '재조립':
                 break
-    ck = os.path.join(ROOT, 'core', 'brief', 'rehearsal', ed, 'check', f'{ed}.json') if reh else os.path.join(ROOT, 'core', 'brief', 'check', f'{ed}.json')
+    base = os.path.abspath(arg('--out-root')) if arg('--out-root') else ROOT
+    ck = os.path.join(ROOT, 'core', 'brief', 'rehearsal', ed, 'check', f'{ed}.json') if reh else os.path.join(base, 'core', 'brief', 'check', f'{ed}.json')
     fp = (jload(ck, {}) or {}).get('fp')
     print(f"검사본 지문 {fp or '없음'} — 잠금(08:20)이 같은 지문인지 대조(check 결과 fp_match). 고친 뒤에는 finish를 다시")
     return 1 if bad else 0

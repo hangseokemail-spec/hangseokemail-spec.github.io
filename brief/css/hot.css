@@ -138,3 +138,5 @@ li.hx-origw{padding:0 0 8px 18px}
 .hx-dbig{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 12px;padding:8px 0 10px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .hx-dbig .hx-big{font-size:clamp(26px,2.6vw,34px)}
 .hx-dbig .hx-bl{font-size:13.5px}
+/* 12/13 GPT 검토 14번 — 총평 근거에서 왔을 때 '‹ 총평'(닫으면 읽던 자리로) */
+.hx-nav .hx-back{width:auto;padding:0 12px;font-size:14px;margin-right:auto}

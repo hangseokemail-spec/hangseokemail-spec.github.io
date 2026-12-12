@@ -124,6 +124,31 @@ function leadHtml(T, S, N) {
     ${ax.length ? `<p class="ln">관심 업종 자리 · ${ax.map(a => `${esc(a.label)} ${esc(a.rank)}위${a.review ? ' <b class="dn">점검</b>' : ''}`).join(' · ')} <small>(무리 ${esc(S.groups_n || '')}개 중)</small></p>` : ''}
   </div></div>`;
 }
+/* 총평 문단이 기댄 핫이슈 — 문단의 숫자 자리({{nN}}·⟦⟧)가 그 핫이슈 사실·의미·숫자 줄에 있거나, meaning.basis(카드 id)가 가리키는 기사. 못 찾으면 -1(링크 없음) */
+function evOf(M, H) {
+  const T = /\{\{\s*n\d+\s*\}\}|⟦[^⟧]*⟧/g, flat = x => typeof x === 'string' ? x : Array.isArray(x) ? x.map(flat).join(' ') : x && typeof x === 'object' ? Object.values(x).map(flat).join(' ') : '';
+  const own = {}, basis = new Set(Array.isArray(M.basis) ? M.basis.map(String) : []);
+  H.forEach((h, i) => { (flat([h.fact, h.numrow, h.meaning, h.grid && h.grid.big]).match(T) || []).forEach(t => { const k = t.replace(/\s/g, ''); if (!(k in own)) own[k] = i; }); });
+  const bi = H.findIndex(h => basis.has(String(h.card || (h.cards || [])[0] || '')));
+  return l => { const ts = (String(l).match(T) || []).map(t => t.replace(/\s/g, '')); const hit = ts.map(t => own[t]).filter(i => i != null);
+    if (hit.length) return Math.min(...hit);
+    return bi >= 0 && H[bi] && String(l).includes(String(H[bi].title || '').split(/\s/)[0] || '\u0000') ? bi : -1; };
+}
+/* 내일 갈림길 → 조건판 줄 — 예측(fork.pid)의 계열이 조건판 계열과 같거나, 갈림길 글과 조건판 글이 같은 숫자 자리를 쓰면 그 줄. 없으면 -1 */
+function forkIft(fork, fpred, rows) {
+  if (!fork || !Array.isArray(rows) || !rows.length) return -1;
+  const MAP = {DGS10: 'us10y', '^TNX': 'us10y', '^GSPC': 'spx', SPY: 'spx', '^NDX': 'ndx', QQQ: 'ndx', '^VIX': 'vix', 'DX-Y.NYB': 'dxy', UUP: 'dxy', 'CL=F': 'wti', USO: 'wti', 'GC=F': 'gold', GLD: 'gold', '^KS11': 'kospi', HYG: 'hy', BAMLH0A0HYM2: 'hy'};
+  const s0 = String((fpred && fpred.check && fpred.check.series) || '').replace(/^(px|fred):/, ''), s = MAP[s0] || s0.toLowerCase();
+  let k = s ? rows.findIndex(r => r && r.series === s) : -1;
+  if (k >= 0) return k;
+  const T = /\{\{\s*n\d+\s*\}\}|⟦[^⟧]*⟧/g, ft = new Set((String(fork.text || '').match(T) || []).map(t => t.replace(/\s/g, '')));
+  k = ft.size ? rows.findIndex(r => r && (String(r.if || '') + ' ' + String(r.then || '')).match(T)?.some(t => ft.has(t.replace(/\s/g, '')))) : -1;
+  if (k >= 0) return k;
+  // 마지막: 조건 글의 이름 낱말(3자 이상 — 오라클·하이일드·브로드컴 등, 조사 뗌)이 갈림길 글에 나오는 첫 줄
+  const ftx = String(fork.text || ''), STOP = /^(스프레드|아래로|위로|가까이|넘으면|내려오면|좁혀지면|다음|이달|수준|발표|실적|다시|값|1년|한달|오늘)/;
+  const words = r => String((r && r.if) || '').split(/[\s·,()]+/).map(w => w.replace(/(이|가|은|는|을|를|의|에|로|와|과|이나|부터|까지|에서)$/, '')).filter(w => w.length >= 3 && !STOP.test(w) && !/^\d/.test(w));
+  return rows.findIndex(r => words(r).some(w => ftx.includes(w)));
+}
 async function showFront(date, active) {
   const el = $('#v-front');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
@@ -143,7 +168,9 @@ async function showFront(date, active) {
   // 12/12 16:56 석스님 3차: 제목은 한 문장(— 앞), 그 아래 작은 글씨로 덧붙임(— 뒤), 선 아래 내일 갈림길. 본문 끝 갈림길·'금요일 미국 지수는…' 요약은 뺌.
   // 이번 주 볼 것은 월~금·기호·티커 한 줄(B.cal compact). 제목 칸 폭을 줄여 본문을 더 넓게.
   const L0 = String(M.line || ''), cut = L0.search(/\s[—–-]\s/), tt = cut > 0 ? L0.slice(0, cut) : L0, sub = cut > 0 ? L0.slice(cut).replace(/^\s[—–-]\s/, '') : '';
-  const forkHtml = fork && fork.text ? `<div class="fr-fork"><b>내일 갈림길</b><span data-g>${fillNums(fork.text, N)}</span>${fby ? `<span class="by">${fby > String(D.cur || '').slice(0, 10) ? '다음 판부터 중간 점검 · ' : ''}${sdate(fby)} 종가로 채점</span>` : fork.pid ? '<span class="by">만기에 채점</span>' : ''}</div>` : '';
+  // 12/13 GPT 검토 14번 — 탭 잇기: 총평 문단 → 그 문단이 기댄 핫이슈 상세(닫으면 읽던 자리로), 내일 갈림길 → Brief 조건판의 같은 조건. 대응이 없으면 링크 없음
+  const ev = evOf(M, H), ift = forkIft(fork, fpred, (e.brief || {}).ifthen);
+  const forkHtml = fork && fork.text ? `<div class="fr-fork"><b>내일 갈림길</b><span data-g>${fillNums(fork.text, N)}</span>${ift >= 0 ? `<button type="button" class="fr-go" data-ift="${ift}">Brief 조건 ›</button>` : ''}${fby ? `<span class="by">${fby > String(D.cur || '').slice(0, 10) ? '다음 판부터 중간 점검 · ' : ''}${sdate(fby)} 종가로 채점</span>` : fork.pid ? '<span class="by">만기에 채점</span>' : ''}</div>` : '';
   el.innerHTML = `${head(e)}<div class="fr-wrap">
     <div class="fr-cal">${cal ? BB.cal(F.cal_look || {}, {compact: true}) : '<p class="note">이번 주 일정을 읽지 못했습니다.</p>'}</div>
     <section class="fr-tp" aria-label="총평">
@@ -153,13 +180,20 @@ async function showFront(date, active) {
         ${sub ? `<p class="fr-sub" data-g>${fillNums(sub, N)}</p>` : ''}
         ${forkHtml}
       </div>
-      <div class="fr-body" tabindex="0">${M.why ? lines(M.why).map(l => `<p class="lede" data-g>${fillNums(l, N)}</p>`).join('') : '<p class="miss-t">총평 빠짐</p>'}</div>
+      <div class="fr-body" tabindex="0">${M.why ? lines(M.why).map((l, i) => { const k = ev(l); return `<p class="lede" data-g data-p="${i}">${fillNums(l, N)}${k >= 0 ? ` <button type="button" class="fr-ev" data-h="${k}" aria-label="근거 — 핫이슈 ${esc(H[k].rank || k + 1)}위 자세히">근거 ${esc(H[k].rank || k + 1)}위 ›</button>` : ''}</p>`; }).join('') : '<p class="miss-t">총평 빠짐</p>'}</div>
     </section></div>`;
   gloss(el); if (BB) BB.bind(el); mvBind(el, N, e.asof);
   el.querySelectorAll('.fr-cal .ev').forEach(v => { if (!v.querySelector('.why')) return; v.tabIndex = 0; v.setAttribute('role', 'button');
     v.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); v.click(); } };
     v.onclick = ev => { ev.stopPropagation(); const o = v.classList.contains('open'); el.querySelectorAll('.fr-cal .ev.open').forEach(x => x.classList.remove('open')); if (!o) v.classList.add('open'); }; });
   el.onclick = () => el.querySelectorAll('.fr-cal .ev.open').forEach(x => x.classList.remove('open'));
+  const day = date ? '/' + D.cur : '', body = el.querySelector('.fr-body');
+  el.querySelectorAll('.fr-ev').forEach(b => b.onclick = ev2 => { ev2.stopPropagation();
+    window.__bfReturn = {hash: location.hash || '#front', top: body ? body.scrollTop : 0, p: +b.closest('[data-p]').dataset.p};
+    window.__hxOpenAfter = +b.dataset.h; location.hash = '#hot' + day; });
+  el.querySelectorAll('.fr-go').forEach(b => b.onclick = ev2 => { ev2.stopPropagation(); window.__bfFocus = {ift: +b.dataset.ift}; location.hash = '#brief' + day; });
+  const R0 = window.__bfRestore; window.__bfRestore = null;
+  if (R0 && body) { body.scrollTop = R0.top || 0; const p = body.querySelector(`[data-p="${R0.p}"]`); if (p) { p.classList.add('fr-back'); setTimeout(() => p.classList.remove('fr-back'), 1600); } }
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { if (!active()) return; D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(err => console.warn('[브리프] 흐름 이름을 읽지 못했습니다.', err));
 }
 
@@ -197,7 +231,7 @@ async function showBrief(date, sub, active) {
   const asof = dayOf(e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
   try {
-    await need('w1.js?v=6');
+    await need('w1.js?v=7');
     if (!active()) return;
       if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
   } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -291,7 +325,7 @@ window.windIn = windIn;
 async function showFlow(date, active) {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=6'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=7'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!active()) return;
   if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
   if (!el.querySelector('#slot-flow')) {
@@ -323,10 +357,12 @@ async function showHot(date, active) {
   const el = $('#v-hot');
   let e; try { e = await loadEd(date); } catch (err) { if (active()) el.innerHTML = readFail(date); return; }
   if (!active()) return;
-  await need('hot.js?v=4');
+  await need('hot.js?v=5');
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
-  if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof); } else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
+  if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
+    const k = window.__hxOpenAfter; window.__hxOpenAfter = null; if (Number.isInteger(k)) window.BRIEF_HOT.open(k); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
+  else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
 }
 async function showEarn(date, active) {
   const el = $('#v-earn');

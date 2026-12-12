@@ -31,7 +31,7 @@
 4. **judge 1명**(이 세션 또는 judge 일꾼): `judge_input.txt` + `L/digest/threads/ledger.json`(실 장부, 없으면 `core/data/threads.json`) + 어제 `gist.json`만 읽고
    - 사건 카드 60장 안(`type:"event"`, `conf·score·axis·thr` 필수, 같은 사건은 `members`로 묶음, 숫자는 원문 숫자만 `nums`에),
    - 요지 `gist.json` = `{"date","lines":[{text,cards,axis}](8줄 안),"more":[conf 80 미만 카드 id],"fringe":[],"new_threads":[2개 안],"missing":[]}`.
-   - 축 밖 사건(매크로·정책·지정학·에너지·소비·바이오·중국·유럽일본)을 낮게 매기지 않는다 — 선정 코드가 축 밖 3건을 강제하니 score를 정직하게.
+   - 축 밖 사건(매크로·정책·지정학·에너지·소비·바이오·중국·유럽일본)을 낮게 매기지 않는다 — score를 정직하게(선정 코드가 매크로·지정학 1건과 대장 업종 기사를 중요도 순으로 고른다, 판 날짜별 규칙 `core/brief/rules_by_date.json`).
 5. **변방 5**: `python3 core/brief/tools/brief_select.py fringe --date <date> --out L/digest/day/<date>/triage/fringe.json` → judge가 5건을 `type:"fringe"` 카드로(원글을 직접 읽고 한 줄 claim). gist `fringe`에 그 id 5개.
 6. **쓰기·푸시**: `day/<date>/am.json`·`gist.json`, `inbox/<date>-am-cards.json`(사건+변방). 05:38까지 못 끝내면 **쓴 데까지 푸시**(마감 먼저). 시험 모드는 `L/digest/rehearsal/<date>/`에 같은 이름으로.
 
@@ -65,3 +65,6 @@ python3 core/tools/runlog.py run brief 소화-<am|pm> --start HH:MM --end HH:MM 
 - 원문 문장 통째·보유·비중·계좌 숫자 금지. 공개 저장소(허브)에는 카드·요지를 두지 않는다(seoks-ledger만).
 - 안내 문구('준비 중'·'곧 공개')를 어디에도 쓰지 않는다. 빈 것은 비워 두고 `missing`에 이름만.
 - 코드가 판단 문장을 쓰지 않는다 — 요지·카드 문장은 judge가, 코드는 숫자·순서·상한만.
+
+## 이력 — 12/15 판부터 무효인 줄 (12/13 GPT 검토 결정 6번으로 옮김)
+- (§1 fast 분류, 12/14 판까지) 선정 코드가 축 밖 3건을 강제하니 score를 정직하게. — 12/15 판부터 축 밖 최소치 0(`rules_by_date.json` min_off).

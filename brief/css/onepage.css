@@ -88,3 +88,9 @@ h2.sec small .tk-t{vertical-align:1px;margin:0 2px}
   .fr-tp{grid-template-columns:minmax(270px,29%) 1fr;column-gap:26px}
   .fr-tl .fr-fork{margin-top:14px;flex:1 1 auto}
 }
+/* 12/13 GPT 검토 14번 — 탭 잇기: 총평 문단 끝 '근거 N위 ›'(핫이슈 상세로, 닫으면 읽던 자리), 내일 갈림길 'Brief 조건 ›' */
+.fr-ev,.fr-go{all:unset;cursor:pointer;display:inline-block;margin-left:4px;padding:0 8px;border-radius:999px;border:1px solid var(--rule);font-size:12.5px;font-weight:700;line-height:22px;color:var(--brass);background:#fff;white-space:nowrap;vertical-align:1px}
+.fr-ev:hover,.fr-go:hover{background:#fbf7ec}
+.fr-ev:focus-visible,.fr-go:focus-visible{outline:2.5px solid var(--brass)}
+.fr-go{display:inline-block;margin:6px 0 0}
+.fr-back{background:#fbf3d9;transition:background .6s;border-radius:6px}

@@ -130,6 +130,7 @@
     P.innerHTML = typeof d === 'string' ? d : d.html; P.scrollTop = 0;
     P.setAttribute('aria-label', `${cells[i].h.rank || i + 1}위 자세히`);
     P.querySelector('.hx-x').onclick = close;
+    if (window.__bfReturn) { const x = P.querySelector('.hx-x'); x.setAttribute('aria-label', '닫고 총평으로'); x.insertAdjacentHTML('beforebegin', '<button type="button" class="hx-back">‹ 총평</button>'); P.querySelector('.hx-back').onclick = close; }
     P.querySelector('.hx-pv').onclick = () => open(i - 1);
     P.querySelector('.hx-nx').onclick = () => open(i + 1);
     P.querySelectorAll('.hx-ref').forEach(b => b.onclick = ev => {
@@ -149,6 +150,7 @@
   function close() {
     if (!ST) return; const m = ST.el.querySelector('.hx-modal'); if (m) m.classList.remove('on');
     document.documentElement.classList.remove('hx-lock');
+    const R = window.__bfReturn; if (R) { window.__bfReturn = null; window.__bfRestore = R; location.hash = R.hash; return; }   // 총평 근거에서 왔으면 읽던 자리로(14번)
     const b = ST.el.querySelector(`.hx-cell[data-i="${ST.cur}"],.hx-ei[data-i="${ST.cur}"]`); if (b) b.focus({preventScroll: true});
   }
   const isOpen = () => ST && ST.el.isConnected && ST.el.classList.contains('on') && ST.el.querySelector('.hx-modal.on');
@@ -157,7 +159,8 @@
       if (ev.key === 'Escape') { ev.preventDefault(); close(); }
       else if (ev.key === 'ArrowLeft') { ev.preventDefault(); open(ST.cur - 1); }
       else if (ev.key === 'ArrowRight') { ev.preventDefault(); open(ST.cur + 1); } });
-    addEventListener('hashchange', () => { const m = ST && ST.el.querySelector('.hx-modal.on'); if (m) m.classList.remove('on'); document.documentElement.classList.remove('hx-lock'); });
+    addEventListener('hashchange', () => { const m = ST && ST.el.querySelector('.hx-modal.on'); if (m) m.classList.remove('on'); document.documentElement.classList.remove('hx-lock');
+      if (!/^#hot/.test(location.hash)) window.__bfReturn = null; });
   }
 
   // 한 쪽 틀(넓은 화면 고정 높이): 카드는 글 높이만큼, 띠가 나머지를 가짐. 카드만으로 틀을 넘거나 띠가 최소 높이도 못 받으면 높이를 풀어 아래로 쌓는다(글은 자르지 않음)

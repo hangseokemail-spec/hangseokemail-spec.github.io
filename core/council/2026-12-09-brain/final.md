@@ -65,7 +65,7 @@ max(I, 80)       if 잊지 않는 목록 항목 & (|z|≥2 or 사건형)   # K �
 
 **선정 흐름**
 - `triage.py tscore`: 겹침 항 0, 출처 항은 `0.5·min(독립 뿌리,2)`, 주제 안 정렬은 조회수 대신 출처 등급. judge 120자리 중 20자리는 조용한 후보(dup≤2, 상·중, 리포트·어닝콜·원자료 알림).
-- `brief_select.py`: 건수 7~12·축 밖 3건 그대로. `rank = 0.35·min(100, score+impact) + 0.65·I`. 선점 구제: L≥0.6·P≥0.6·I≥70이면 하루 3건까지 최하위 자리와 교체, 1~3위에 최소 1건. judge는 I를 보지 않는다.
+- (이력 — 12/13 GPT 검토 6번: 아래 35:65 예시와 '축 밖 3건'은 무효. 지금은 브리프 파급력 50 : 선점 50(238줄·`core/thesis/imp_weights.json`), 축 밖 최소치는 12/15부터 0(`core/brief/rules_by_date.json`)) ~~`brief_select.py`: 건수 7~12·축 밖 3건 그대로. `rank = 0.35·min(100, score+impact) + 0.65·I`.~~ 선점 구제: L≥0.6·P≥0.6·I≥70이면 하루 3건까지 최하위 자리와 교체, 1~3위에 최소 1건. judge는 I를 보지 않는다.
 - 그림자: 옛 순서(score+impact)·확산순(dup·views)·옛 tscore 상위 120을 `L/digest/day/<날짜>/imp.json`에.
 
 ### 3-2 부호화·기억
