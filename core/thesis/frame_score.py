@@ -19,7 +19,16 @@ rule 문법(한 줄):
     python3 core/thesis/frame_score.py run  --dir <seoks-ledger>/frames [--today D]   # 확인일 지난 면 채점 → frames/scores.jsonl(추가만)
     python3 core/thesis/frame_score.py seed --dir <seoks-ledger>/frames               # 씨앗 면의 시나리오에 빈 rule 칸 넣기(한 번)
     python3 core/thesis/frame_score.py check "<rule>"                                 # 식 문법만 검사
+    python3 core/thesis/frame_score.py check --frame <면.json>                         # 등록 검사(12/13 GPT 검토 12) — 0 통과, 1 거절
+    python3 core/thesis/frame_score.py apply --dir <frames> --patch <면 고침.json> [--hub <허브> --sat <토>]   # 수정안 반영(기준 rev 맞을 때만)
     python3 core/thesis/frame_score.py selftest
+
+12/13 GPT 검토 반영(결정 11·12, core/council/2026-12-13-gpt63-review/결정.md):
+  12 등록 검사 validate() — rule 구문·이름(풀 계열·카드 지표·고리)·0≤p≤1·합 1·would_break, 그리고 각 문턱의 아래·같음·위
+     모든 조합에서 참인 갈래가 정확히 하나(겹침·빈틈 거절). 독립 지표가 섞여 조합이 너무 많으면 `rule: "else"`(나머지 전부) 갈래를 둔다.
+  11 최초 발행 예측 보관 — frames/origins.jsonl(추가만): id·rev·기준 시각·기준값·확률 전체·rule·확인일·지문. 채점은 이 보관본으로
+     원래 만기에 한다(면 파일을 고쳐도 옛 rev는 옛 rule·옛 확률·옛 기준값으로). 같은 면에서 기간이 겹치는 rev는 최초 것만
+     정식 표본(official), 나머지는 변화 분석용. rev를 안 올리고 내용을 바꾸면 'frame-mismatch' 줄만 남기고 채점하지 않는다.
 공개 쪽(허브 scorecard.json frames 칸)에는 public_summary()의 숫자만 — 면 이름·주장·rule은 비공개 장부에만.
 """
 import datetime as dt
@@ -144,8 +153,8 @@ def eval_line_rule(rule, states=None):
     return None
 
 
-def eval_term(t, day, ref, cards_dir=None):
-    """→ (참|거짓|None, 사유 또는 값)"""
+def eval_term(t, day, ref, cards_dir=None, base=None):
+    """→ (참|거짓|None, 사유 또는 값). base = 보관본 기준값 {이름: 값}(있으면 풀의 기준일 값 대신 — 풀이 고쳐져도 출발점 고정)"""
     if t['f'] == 'line':
         v = line_value(t['name'])
         if v is None:
@@ -172,7 +181,8 @@ def eval_term(t, day, ref, cards_dir=None):
     last = _at(rows, day)
     if t['f'] == 'level':
         return OPS[t['op']](last[1], t['value']), round(last[1], 4)
-    r0 = _at(rows, ref)
+    b0 = (base or {}).get(t['name'])
+    r0 = (ref, b0) if isinstance(b0, (int, float)) else _at(rows, ref)
     if not r0 or not r0[1]:
         return None, f'{t["name"]}: 기준일 {ref} 값 없음'
     x = (last[1] / r0[1] - 1) * 100
@@ -180,15 +190,18 @@ def eval_term(t, day, ref, cards_dir=None):
         vr = series_rows(t['vs'], day)
         if not vr:
             return None, f'{t["vs"]}: 모르는 이름·값 없음'
-        a, b = _at(vr, ref), _at(vr, day)
+        bv = (base or {}).get(t['vs'])
+        a, b = ((ref, bv) if isinstance(bv, (int, float)) else _at(vr, ref)), _at(vr, day)
         if not a or not b or not a[1]:
             return None, f'{t["vs"]}: 날짜 값 없음'
         x -= (b[1] / a[1] - 1) * 100
     return OPS[t['op']](x, t['value']), round(x, 4)
 
 
-def eval_rule(rule, day, ref, cards_dir=None):
+def eval_rule(rule, day, ref, cards_dir=None, base=None):
     """→ (참|거짓|None, 사유). 세 값 논리 — 그리고에서 거짓 하나면 거짓, 또는에서 참 하나면 참."""
+    if is_else(rule):
+        return None, 'else 갈래 — 다른 갈래로 정함'
     try:
         tree = parse(rule)
     except ValueError as e:
@@ -198,7 +211,7 @@ def eval_rule(rule, day, ref, cards_dir=None):
     for terms in tree:
         vals = []
         for t in terms:
-            ok, info = eval_term(t, day, ref, cards_dir)
+            ok, info = eval_term(t, day, ref, cards_dir, base)
             vals.append(ok)
             whys.append(f'{t["f"]}({t["name"]}{"," + t["vs"] if t["vs"] else ""}){t["op"]}{t["value"]:g}: {info}')
         groups.append(False if any(v is False for v in vals) else (True if all(v is True for v in vals) else None))
@@ -223,15 +236,231 @@ def horizon_err(fr):
     return f'next_check {day}가 기준일 {ref}에서 {gap}일 — 앞보기 상한 3개월({MAX_AHEAD_D}일) 넘음(거부, 3개월 안으로 다시 잡을 것)' if gap > MAX_AHEAD_D else None
 
 
-def score_frame(fr, today, cards_dir=None):
-    """확인일이 지났으면 채점 줄 하나(dict), 아니면 None. 확인일이 3개월 넘게 앞인 면은 채점하지 않고 거부 줄."""
+ELSE_WORDS = ('else', '나머지', '그 밖')
+
+
+def is_else(rule):
+    return str(rule or '').strip().lower() in ELSE_WORDS
+
+
+def _var_key(t):
+    return (t['f'], t['name'], t.get('vs'))
+
+
+def _term_true(t, vals):
+    return OPS[t['op']](vals[_var_key(t)], t['value'])
+
+
+def _rule_true(tree, vals):
+    return any(all(_term_true(t, vals) for t in terms) for terms in tree)
+
+
+def _name_known(t):
+    """구문·단위 검사의 '이름' 몫 — 풀 계열·카드 지표·고리 중 하나여야. 카드 지표는 지금 값만(chg·rel 안 됨)."""
+    if t['f'] == 'line':
+        return None
+    names = [t['name']] + ([t['vs']] if t.get('vs') else [])
+    for n in names:
+        if n in indicators():
+            if t['f'] != 'level':
+                return f'{n}: 카드 지표는 지금 값만(chg·rel 안 됨)'
+            continue
+        try:
+            import numfill
+            if not numfill.spec_of(n):
+                return f'{n}: 모르는 이름(풀 계열·카드 지표 아님)'
+        except Exception:  # noqa: BLE001 — numfill을 못 부르면 이름 검사는 건너뜀(구문 검사는 그대로)
+            return None
+    return None
+
+
+MAX_COMBOS = 200000
+
+
+def validate(fr, names=True):
+    """면 등록 검사(12/13 GPT 검토 12) → 사유 목록(빈 목록 = 통과). 겹침·빈틈·합·범위·구문 어느 하나라도 걸리면 등록 거절."""
+    errs = []
+    if not isinstance(fr, dict) or not fr.get('id'):
+        return ['면 id 없음']
+    scs = fr.get('scenarios')
+    if not isinstance(scs, list) or len(scs) < 2:
+        return ['시나리오가 둘 이상이어야 함']
+    if not any(str(sc.get('would_break') or '').strip() for sc in scs if isinstance(sc, dict)):
+        errs.append('would_break(무엇이 오면 버리나) 없음')
+    he = horizon_err(fr)
+    if he:
+        errs.append(he)
+    if not str(fr.get('next_check') or '').strip():
+        errs.append('next_check(확인일) 없음')
+    ps, trees, elses = [], [], []
+    for i, sc in enumerate(scs):
+        nm = (sc or {}).get('s') or f'#{i + 1}'
+        p = (sc or {}).get('p')
+        if isinstance(p, bool) or not isinstance(p, (int, float)) or not 0 <= p <= 1:
+            errs.append(f'{nm}: 확률 p가 0~1 숫자가 아님({p!r})')
+        else:
+            ps.append(float(p))
+        rule = str((sc or {}).get('rule') or '')
+        if is_else(rule):
+            elses.append(i)
+            trees.append(None)
+            continue
+        try:
+            tree = parse(rule)
+        except ValueError as e:
+            errs.append(f'{nm}: {e}')
+            trees.append(None)
+            continue
+        if names:
+            for terms in tree:
+                for t in terms:
+                    w = _name_known(t)
+                    if w:
+                        errs.append(f'{nm}: {w}')
+        trees.append(tree)
+    if len(elses) > 1:
+        errs.append('else 갈래는 하나만')
+    if len(ps) == len(scs) and abs(sum(ps) - 1) > 0.001:
+        errs.append(f'확률 합 {sum(ps):.3f} — 1이어야 함')
+    if errs:
+        return errs
+    # 겹침·빈틈 — 변수마다 문턱 아래·같음·위(+ 문턱 사이)를 모두 대 본다
+    pts = {}
+    for tree in trees:
+        for terms in tree or []:
+            for t in terms:
+                pts.setdefault(_var_key(t), set()).add(t['value'])
+    grid = []
+    for k, thr in pts.items():
+        if k[0] == 'line':
+            grid.append((k, [0.0, 1.0]))
+            continue
+        v = sorted(thr)
+        cand = {v[0] - 1 - abs(v[0]), v[-1] + 1 + abs(v[-1])}
+        for x in v:
+            d = 1e-6 * max(1.0, abs(x))
+            cand |= {x - d, x, x + d}
+        grid.append((k, sorted(cand)))
+    n = 1
+    for _, c in grid:
+        n *= len(c)
+    if n > MAX_COMBOS:
+        return [f'문턱 조합 {n}개 — 너무 많아 겹침·빈틈을 다 볼 수 없음(갈래 하나를 rule "else"로)']
+    import itertools
+    keys = [k for k, _ in grid]
+    found = {}
+    for combo in itertools.product(*[c for _, c in grid]):
+        vals = dict(zip(keys, combo))
+        hit = [i for i, tr in enumerate(trees) if tr is not None and _rule_true(tr, vals)]
+        kind = '겹침' if len(hit) > 1 else ('빈틈' if not hit and not elses else None)
+        if kind and kind not in found:
+            where = ', '.join(f'{k[0]}({k[1]}{"," + k[2] if k[2] else ""})={v:g}' for k, v in vals.items())
+            found[kind] = f'{kind} — ' + ('·'.join(str(scs[i].get('s')) for i in hit) if hit else '참인 갈래 없음') + f' ({where})'
+            if len(found) == 2:
+                break
+    return [found[k] for k in ('겹침', '빈틈') if k in found]
+
+
+def fingerprint(fr):
+    import hashlib
+    core = {'scenarios': [{k: sc.get(k) for k in ('s', 'p', 'rule')} for sc in fr.get('scenarios') or []],
+            'next_check': fr.get('next_check'), 'ref': str(fr.get('updated') or fr.get('born') or '')[:10]}
+    return hashlib.sha256(json.dumps(core, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def _base_values(fr, ref):
+    """기준일(ref)의 풀 값 — chg·rel 이름마다(보관본에 고정). 못 읽으면 빈칸."""
+    out = {}
+    for sc in fr.get('scenarios') or []:
+        if is_else(sc.get('rule')):
+            continue
+        try:
+            tree = parse(sc.get('rule'))
+        except ValueError:
+            continue
+        for terms in tree:
+            for t in terms:
+                if t['f'] in ('chg', 'rel'):
+                    for nm in [t['name']] + ([t['vs']] if t.get('vs') else []):
+                        if nm in out:
+                            continue
+                        try:
+                            rows = series_rows(nm, ref)
+                            r = _at(rows or [], ref)
+                            out[nm] = r[1] if r else None
+                        except Exception:  # noqa: BLE001
+                            out[nm] = None
+    return out
+
+
+def _jsonl(path):
+    rows = []
+    if os.path.exists(path):
+        for ln in open(path, encoding='utf-8'):
+            try:
+                rows.append(json.loads(ln))
+            except ValueError:
+                pass
+    return rows
+
+
+def freeze(fdir, now=None, write=True):
+    """면 파일마다 지금 rev를 최초 발행 보관본으로(한 번만, 추가만). → 새 줄 목록.
+    검사(validate)에 걸린 rev는 보관하지 않고 'frame-invalid' 줄. 같은 rev인데 내용이 다르면 'frame-mismatch'."""
+    now = now or dt.datetime.now(KST).isoformat(timespec='minutes')
+    path = os.path.join(fdir, 'origins.jsonl')
+    old = _jsonl(path)
+    seen = {(r.get('frame'), r.get('rev')): r for r in old if r.get('kind') in ('frame-origin', 'frame-invalid')}
+    flagged = {(r.get('frame'), r.get('rev'), r.get('fp')) for r in old if r.get('kind') == 'frame-mismatch'}
+    new = []
+    for p in sorted(glob.glob(os.path.join(fdir, '*.json'))):
+        try:
+            fr = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(fr, dict) or not fr.get('id') or fr.get('state') == '버림':
+            continue
+        key, fp = (fr['id'], fr.get('rev')), fingerprint(fr)
+        if key in seen and not (seen[key].get('kind') == 'frame-invalid' and seen[key].get('fp') != fp):   # 거절된 rev는 고치면 다시 검사
+            prev = seen[key]
+            if prev.get('kind') == 'frame-origin' and prev.get('fp') and prev['fp'] != fp and (key[0], key[1], fp) not in flagged:
+                r = {'kind': 'frame-mismatch', 'frame': key[0], 'rev': key[1], 'fp': fp, 'at': now,
+                     'why': 'rev를 올리지 않고 시나리오·확률·rule·확인일을 고침 — 보관본만 채점, 고친 내용은 rev+1로 다시 등록해야 함'}
+                new.append(r)
+                flagged.add((key[0], key[1], fp))
+            continue
+        errs = validate(fr)
+        if errs:
+            r = {'kind': 'frame-invalid', 'frame': key[0], 'rev': key[1], 'fp': fp, 'at': now, 'why': errs[:5]}
+        else:
+            ref = str(fr.get('updated') or fr.get('born') or '')[:10]
+            nc = str(fr.get('next_check'))[:10]
+            overl = [o for o in old + new if o.get('kind') == 'frame-origin' and o.get('frame') == key[0] and o.get('official')
+                     and o.get('ref', '') < nc and ref < o.get('next_check', '')]
+            r = {'kind': 'frame-origin', 'frame': key[0], 'rev': key[1], 'fp': fp, 'at': now, 'ref': ref, 'next_check': nc,
+                 'base': _base_values(fr, ref), 'scenarios': [{k: sc.get(k) for k in ('s', 'p', 'rule')} for sc in fr['scenarios']],
+                 'official': not overl}
+            if overl:
+                r['revises'] = overl[0].get('rev')   # 같은 기간의 최초 예측 — 이 rev는 변화 분석용
+        new.append(r)
+        seen[key] = r
+    if write and new:
+        with open(path, 'a', encoding='utf-8') as fh:
+            for r in new:
+                fh.write(json.dumps(r, ensure_ascii=False) + '\n')
+    return new
+
+
+def score_frame(fr, today, cards_dir=None, base=None):
+    """확인일이 지났으면 채점 줄 하나(dict), 아니면 None. 확인일이 3개월 넘게 앞인 면은 채점하지 않고 거부 줄.
+    fr는 면 파일 또는 보관본(origin — ref·next_check·scenarios·base)."""
     day = str(fr.get('next_check') or '')[:10]
     if not day or fr.get('state') == '버림':
         return None
-    ref = str(fr.get('updated') or fr.get('born') or '')[:10]
-    err = horizon_err(fr)
+    ref = str(fr.get('ref') or fr.get('updated') or fr.get('born') or '')[:10]
+    err = horizon_err(dict(fr, updated=ref))
     if err:
-        return {'kind': 'frame-reject', 'frame': fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'why': err}
+        return {'kind': 'frame-reject', 'frame': fr.get('frame') or fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'why': err}
     if day >= today:
         return None
     rows = []
@@ -241,12 +470,25 @@ def score_frame(fr, today, cards_dir=None):
         if not rule.strip():
             rows.append({'s': sc.get('s'), 'p': p, 'truth': None, 'state': '판정 불가', 'why': 'rule 빈칸'})
             continue
-        t, why = eval_rule(rule, day, ref, cards_dir)
+        if is_else(rule):
+            rows.append({'s': sc.get('s'), 'p': p, 'truth': None, 'state': 'else', 'why': '다른 갈래가 모두 거짓이면 참'})
+            continue
+        t, why = eval_rule(rule, day, ref, cards_dir, base if base is not None else fr.get('base'))
         r = {'s': sc.get('s'), 'p': p, 'truth': t, 'state': '채점 완료' if t is not None else '판정 불가', 'why': why[:300]}
-        if t is not None and isinstance(p, (int, float)):
-            r['brier'] = round((float(p) - (1 if t else 0)) ** 2, 4)
         rows.append(r)
-    out = {'kind': 'frame-score', 'frame': fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'scenarios': rows}
+    others = [r['truth'] for r in rows if r['state'] != 'else']
+    for r in rows:
+        if r['state'] == 'else':
+            if all(t is not None for t in others):
+                r['truth'], r['state'] = (not any(others)), '채점 완료'
+            else:
+                r['state'] = '판정 불가'
+    for r in rows:
+        if r['truth'] is not None and isinstance(r.get('p'), (int, float)):
+            r['brier'] = round((float(r['p']) - (1 if r['truth'] else 0)) ** 2, 4)
+    out = {'kind': 'frame-score', 'frame': fr.get('frame') or fr.get('id'), 'rev': fr.get('rev'), 'next_check': day, 'ref': ref, 'at': today, 'scenarios': rows}
+    if 'official' in fr:
+        out['official'] = bool(fr['official'])
     ps = [r['p'] for r in rows if isinstance(r.get('p'), (int, float))]
     if ps and abs(sum(ps) - 1) > 0.02:
         out['note'] = f'확률 합 {sum(ps):.2f} — 1이 아님(갈래가 결과를 다 덮지 않거나 겹침)'
@@ -261,34 +503,64 @@ def score_frame(fr, today, cards_dir=None):
 
 
 def run(fdir, today=None, write=True):
+    """① 면 파일의 새 rev를 보관(freeze) ② 확인일 지난 보관본을 그 보관본 그대로 채점(원래 만기). 같은 (면, rev, 확인일)은 한 번만."""
     today = today or dt.datetime.now(KST).strftime('%Y-%m-%d')
+    fz = freeze(fdir, write=write)
     path = os.path.join(fdir, 'scores.jsonl')
     done = set()
-    if os.path.exists(path):
-        for ln in open(path, encoding='utf-8'):
-            try:
-                r = json.loads(ln)
-                done.add((r.get('frame'), r.get('next_check')))
-            except ValueError:
-                pass
+    for r in _jsonl(path):
+        done.add((r.get('frame'), r.get('rev'), r.get('next_check')))
     cards_dir = os.path.join(os.path.dirname(os.path.abspath(fdir)), 'thesis')
     new = []
-    for p in sorted(glob.glob(os.path.join(fdir, '*.json'))):
-        try:
-            fr = json.load(open(p, encoding='utf-8'))
-        except (OSError, ValueError):
+    for o in _jsonl(os.path.join(fdir, 'origins.jsonl')) + ([] if write else fz):
+        if o.get('kind') != 'frame-origin':
             continue
-        if not isinstance(fr, dict) or not fr.get('id'):
-            continue
-        r = score_frame(fr, today, cards_dir)
-        if r and (r['frame'], r['next_check']) not in done:
+        r = score_frame(o, today, cards_dir)
+        if r and (r['frame'], r['rev'], r['next_check']) not in done:
             new.append(r)
-            done.add((r['frame'], r['next_check']))
+            done.add((r['frame'], r['rev'], r['next_check']))
     if write and new:
         with open(path, 'a', encoding='utf-8') as fh:
             for r in new:
                 fh.write(json.dumps(r, ensure_ascii=False) + '\n')
     return new
+
+
+def apply_patch(fdir, patch, hub=None, sat=None, now=None):
+    """석코노미 면 수정안 반영(12/13 GPT 검토 석코노미 fix 1) → (0 반영|2 이미 반영|1 거절, 사유).
+    patch = {sat, base_rev, frame:{… rev = base_rev+1}} — 토 B가 week 묶음의 frames를 보고 만든 수정안(드라이브),
+    일 A ⑥이 최종 claim·rival·decides와 대조해 승인(approved: true). 서버는 실제 공개된 판(issues/index.json의 그 토)일 때만 한 번 반영."""
+    fr = (patch or {}).get('frame') or {}
+    if not patch.get('approved'):
+        return 1, '승인 안 됨(approved: true 없음) — 반영하지 않음'
+    if hub and sat:
+        idx = jload_safe(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json')) or {}
+        if not any(str(i.get('date')) == sat for i in idx.get('issues') or []):
+            return 1, f'{sat} 판이 공개되지 않음 — 공개된 판의 수정안만 반영'
+        if str(patch.get('sat')) != sat:
+            return 1, f'수정안 판 {patch.get("sat")} ≠ 공개 판 {sat}'
+    p = os.path.join(fdir, f'{fr.get("id")}.json')
+    cur = jload_safe(p) if fr.get('id') else None
+    cur_rev = int((cur or {}).get('rev') or 0)
+    if cur and int(fr.get('rev') or 0) == cur_rev and fingerprint(cur) == fingerprint(fr):
+        return 2, '이미 반영됨'
+    if int(patch.get('base_rev') or 0) != cur_rev:
+        return 1, f'기준 rev {patch.get("base_rev")} ≠ 장부 rev {cur_rev} — 그사이 바뀐 면(다시 만들 것)'
+    if int(fr.get('rev') or 0) != cur_rev + 1:
+        return 1, f'새 rev는 {cur_rev + 1}이어야 함({fr.get("rev")})'
+    errs = validate(fr)
+    if errs:
+        return 1, '등록 검사 거절: ' + ' / '.join(errs[:3])
+    json.dump(fr, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    freeze(fdir, now=now)
+    return 0, f'{fr["id"]} rev {fr["rev"]} 반영·보관'
+
+
+def jload_safe(p):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
 
 
 def seed(fdir):
@@ -327,6 +599,9 @@ def public_summary(fdir):
                 pass
     rej = {r.get('frame') for r in rows if r.get('kind') == 'frame-reject'}
     rows = [r for r in rows if r.get('kind') != 'frame-reject']
+    revs = [r for r in rows if r.get('official') is False]          # 12/13 결정 11 — 같은 기간 개정본은 변화 분석용(정식 표본 밖)
+    rows = [r for r in rows if r.get('official') is not False]
+    org = _jsonl(os.path.join(fdir, 'origins.jsonl'))
     sc = [s for r in rows for s in r.get('scenarios') or []]
     bb = [s['brier'] for s in sc if s.get('brier') is not None]
     bm = [r['brier_multi'] for r in rows if r.get('brier_multi') is not None]
@@ -341,7 +616,9 @@ def public_summary(fdir):
             'brier_binary': round(sum(bb) / len(bb), 4) if bb else None, 'brier_multi': round(sum(bm) / len(bm), 4) if bm else None,
             'gap_or_overlap': sum(1 for r in rows if 'note' in r and ('빈틈' in r['note'] or '겹침' in r['note'])),
             'rule_blank': no_rule, '참고': True,
-            'about': '판단 장부 시나리오 rule 채점(비공개 장부의 숫자만). rule_blank = 아직 식이 없는 시나리오 수(채점 불가)'}
+            'revisions_scored': len(revs), 'invalid_rev': sum(1 for r in org if r.get('kind') == 'frame-invalid'),
+            'mismatch': sum(1 for r in org if r.get('kind') == 'frame-mismatch'),
+            'about': '판단 장부 시나리오 rule 채점(비공개 장부의 숫자만, 정식 표본 = 최초 발행 예측). rule_blank = 아직 식이 없는 시나리오 수(채점 불가) · revisions_scored = 같은 기간 개정본(변화 분석용) · invalid_rev = 등록 검사에 걸려 보관 안 한 rev'}
 
 
 def selftest():
@@ -385,25 +662,86 @@ def selftest():
     os.makedirs(os.path.join(tmp, 'ledger', 'thesis'))
     json.dump({'axis': 'ai', 'made': '2026-12-18T06:45+09:00', 'indicators': [{'id': 'capex_ocf', 'value': 0.8}]},
               open(os.path.join(tmp, 'ledger', 'thesis', 'ai.json'), 'w'))
+    assert eval_rule('chg(px:MU)>0 & ai.capex_ocf<1.0', '2026-12-18', '2026-12-11', os.path.join(tmp, 'ledger', 'thesis'))[0] is True
     fr = {'id': 'F-x', 'rev': 1, 'updated': '2026-12-11', 'next_check': '2026-12-18', 'state': '살아 있음',
-          'scenarios': [{'s': '기본', 'p': 0.55, 'rule': 'chg(px:MU)>0 & ai.capex_ocf<1.0'},
+          'scenarios': [{'s': '기본', 'p': 0.55, 'rule': 'chg(px:MU)>0 & chg(px:MU)<=20'},
                         {'s': '강세', 'p': 0.25, 'rule': 'chg(px:MU)>20'},
-                        {'s': '깨짐', 'p': 0.20, 'rule': 'chg(px:MU)<=0'}]}
+                        {'s': '깨짐', 'p': 0.20, 'rule': 'chg(px:MU)<=0', 'would_break': '값이 내리면'}]}
+    assert validate(fr) == [], validate(fr)
+    # 12/13 결정 12 — 등록 검사: 겹침·빈틈·합·범위·이름·else
+    bad = json.loads(json.dumps(fr)); bad['scenarios'][0]['rule'] = 'chg(px:MU)>0 & ai.capex_ocf<1.0'
+    e = validate(bad); assert any(x.startswith('겹침') for x in e), e                      # chg>20이면 기본·강세 둘 다 참
+    bad['scenarios'][0]['rule'] = 'chg(px:MU)>0 & chg(px:MU)<=20 & ai.capex_ocf<1.0'
+    e = validate(bad); assert e == [x for x in e if x.startswith('빈틈')] and e, e                      # capex≥1·0<chg≤20이면 참 없음
+    bad['scenarios'].append({'s': '그 밖', 'p': 0.0, 'rule': 'else'})
+    assert validate(bad) == [], validate(bad)                                         # else 갈래로 빈틈 메움
+    g = json.loads(json.dumps(fr)); g['scenarios'][1]['rule'] = 'chg(px:MU)>=20'
+    assert validate(g)[0].startswith('겹침')                                          # 문턱 '같음'에서 겹침
+    g = json.loads(json.dumps(fr)); g['scenarios'][2]['rule'] = 'chg(px:MU)<0'
+    assert validate(g)[0].startswith('빈틈')                                          # 문턱 '같음'(0)에서 빈틈
+    g = json.loads(json.dumps(fr)); g['scenarios'][0]['p'] = 0.6
+    assert any('확률 합' in x for x in validate(g))
+    g['scenarios'][0]['p'] = 1.5
+    assert any('0~1' in x for x in validate(g))
+    g = json.loads(json.dumps(fr)); g['scenarios'][1]['rule'] = 'chg(px:MU)>20 & nope_alias>1'
+    assert any('모르는 이름' in x for x in validate(g)), validate(g)
+    g = json.loads(json.dumps(fr)); g['scenarios'][1]['rule'] = 'chg(ai.capex_ocf)>20'
+    assert any('카드 지표' in x for x in validate(g)), validate(g)
+    g = json.loads(json.dumps(fr)); del g['scenarios'][2]['would_break']
+    assert any('would_break' in x for x in validate(g))
     json.dump(fr, open(os.path.join(fdir, 'F-x.json'), 'w'))
     json.dump({'id': 'F-seed', 'scenarios': [{'s': '기본'}, {'s': '깨짐', 'rule': 'x>1'}]}, open(os.path.join(fdir, 'F-seed.json'), 'w'))
     assert seed(fdir) == 1 and seed(fdir) == 0
     assert json.load(open(os.path.join(fdir, 'F-seed.json')))['scenarios'][0]['rule'] == ''
+    # 12/13 결정 11 — 최초 예측 보관: F-x rev1 보관(정식), F-seed는 검사 거절
+    fz = freeze(fdir, now='2026-12-11T07:00+09:00')
+    o1 = [x for x in fz if x['frame'] == 'F-x'][0]
+    assert o1['kind'] == 'frame-origin' and o1['official'] and o1['base']['px:MU'] is not None, o1
+    assert [x['kind'] for x in fz if x['frame'] == 'F-seed'] == ['frame-invalid']
+    assert freeze(fdir) == []                                                         # 같은 rev는 한 번만
+    # rev를 안 올리고 확률을 고침 → mismatch 한 줄, 보관본은 그대로
+    t = json.loads(json.dumps(fr)); t['scenarios'][0]['p'] = 0.50; t['scenarios'][1]['p'] = 0.30
+    json.dump(t, open(os.path.join(fdir, 'F-x.json'), 'w'))
+    assert [x['kind'] for x in freeze(fdir)] == ['frame-mismatch'] and freeze(fdir) == []
+    # 수정안 반영(apply_patch) — 기준 rev·승인·공개 판 확인, 같은 기간 rev2는 변화 분석용
+    json.dump(fr, open(os.path.join(fdir, 'F-x.json'), 'w'))
+    r2 = json.loads(json.dumps(fr)); r2.update(rev=2, updated='2026-12-14', next_check='2026-12-28')
+    r2['scenarios'][0]['p'], r2['scenarios'][1]['p'] = 0.35, 0.45
+    hub = os.path.join(tmp, 'hub'); os.makedirs(os.path.join(hub, 'core', 'seokonomy', 'issues'))
+    json.dump({'issues': [{'issue': 1, 'date': '2026-12-12'}]}, open(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), 'w'))
+    pt = {'sat': '2026-12-12', 'base_rev': 1, 'frame': r2}
+    assert apply_patch(fdir, pt, hub, '2026-12-12')[0] == 1                          # 승인 없음
+    pt['approved'] = True
+    assert apply_patch(fdir, pt, hub, '2026-12-19')[0] == 1                          # 공개 안 된 판
+    assert apply_patch(fdir, dict(pt, base_rev=0), hub, '2026-12-12')[0] == 1        # 기준 rev 다름
+    rc, why = apply_patch(fdir, pt, hub, '2026-12-12', now='2026-12-13T07:10+09:00')
+    assert rc == 0, why
+    assert apply_patch(fdir, pt, hub, '2026-12-12')[0] == 2                          # 두 번째는 이미 반영
+    org = [x for x in _jsonl(os.path.join(fdir, 'origins.jsonl')) if x.get('kind') == 'frame-origin' and x['frame'] == 'F-x']
+    assert [(x['rev'], x['official'], x.get('revises')) for x in org] == [(1, True, None), (2, False, 1)], org
+    # 원래 만기 채점 — 면 파일은 rev2지만 rev1은 보관본(옛 확률·옛 rule)으로 12/18에
     new = run(fdir, today='2026-12-19')
-    r = [x for x in new if x['frame'] == 'F-x'][0]
-    assert [s['truth'] for s in r['scenarios']] == [True, False, False], r
-    assert abs(r['brier_multi'] - ((0.45) ** 2 + 0.25 ** 2 + 0.2 ** 2)) < 1e-6, r
+    r = [x for x in new if x['frame'] == 'F-x']
+    assert len(r) == 1 and r[0]['rev'] == 1 and r[0]['official'] is True, r
+    assert [s['truth'] for s in r[0]['scenarios']] == [True, False, False], r
+    assert abs(r[0]['brier_multi'] - ((0.45) ** 2 + 0.25 ** 2 + 0.2 ** 2)) < 1e-6, r
     assert run(fdir, today='2026-12-20') == []   # 같은 확인일은 한 번만
+    r = run(fdir, today='2026-12-29')
+    assert len(r) == 1 and r[0]['rev'] == 2 and r[0]['official'] is False, r        # rev2도 자기 만기에, 변화 분석용
     s = public_summary(fdir)
-    assert s['frames'] == 2 and s['checks'] == 1 and s['rule_blank'] == 1, s
+    assert s['frames'] == 2 and s['checks'] == 1 and s['revisions_scored'] == 1 and s['rule_blank'] == 1 and s['mismatch'] == 1 and s['invalid_rev'] == 1, s
+    # 기준값 고정: 보관본 base를 쓰면 풀의 기준일 값과 상관없이 출발점이 같다
+    ok, why = eval_rule('chg(px:MU)>0', '2026-12-18', '2026-12-11', base={'px:MU': 1e9})
+    assert ok is False, why
     far = {'id': 'F-far', 'rev': 1, 'updated': '2026-12-11', 'next_check': '2027-06-01', 'scenarios': []}
     r = score_frame(far, '2026-12-12')
     assert r and r['kind'] == 'frame-reject' and '3개월' in r['why'], r          # 확인일 3개월 넘음 → 거부
     assert horizon_err(dict(far, next_check='2027-02-10')) is None                 # 2개월 = 기본, 통과
+    # else 갈래 채점: 다른 갈래가 모두 거짓이면 참
+    eo = {'frame': 'F-e', 'rev': 1, 'ref': '2026-12-11', 'next_check': '2026-12-18', 'official': True,
+          'scenarios': [{'s': 'a', 'p': 0.3, 'rule': 'chg(px:MU)<0'}, {'s': 'b', 'p': 0.7, 'rule': 'else'}]}
+    r = score_frame(eo, '2026-12-19')
+    assert [x['truth'] for x in r['scenarios']] == [False, True] and 'brier_multi' in r, r
     print('frame_score selftest 통과')
 
 
@@ -411,6 +749,21 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['selftest']:
         selftest()
+    elif a[:2] == ['check', '--frame']:
+        errs = validate(json.load(open(a[2], encoding='utf-8')))
+        print('통과' if not errs else '거절: ' + ' / '.join(errs))
+        sys.exit(1 if errs else 0)
+    elif a[:1] == ['apply']:
+        d, pf = a[a.index('--dir') + 1], a[a.index('--patch') + 1]
+        hub = a[a.index('--hub') + 1] if '--hub' in a else None
+        sat = a[a.index('--sat') + 1] if '--sat' in a else None
+        pt = jload_safe(pf)
+        if not isinstance(pt, dict):
+            print(f'수정안 없음({pf}) — 할 일 없음')
+            sys.exit(0)
+        rc, why = apply_patch(d, pt, hub, sat)
+        print(why)
+        sys.exit(0 if rc in (0, 2) else 1)
     elif a[:1] == ['check']:
         try:
             print(json.dumps(parse(a[1]), ensure_ascii=False))

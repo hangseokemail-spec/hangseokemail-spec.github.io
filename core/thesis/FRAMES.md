@@ -8,23 +8,26 @@
 {"id":"F-ai-capex-cycle","rev":3,"name":"AI 설비투자는 아직 늘어나는 쪽이다","axis":["ai","semi"],
  "claim":"한 문장 — 여러 선을 이어야만 보이는 우리 주장",
  "lines":["L-mem-1","L-mem-2"],          // 받치는 고리 — 12/9부터 연결 고리 사전 core/thesis/LINES.md·lines.json id
- "scenarios":[{"s":"기본","p":0.55,"looks_like":"이렇게 되면 이 면이 맞다","watch":["ai.capex_ocf","tw_rev"]},
-              {"s":"강세","p":0.25,"looks_like":"…","rule":"tw_rev_yoy>30 & capex_ocf<1.0"},
-              {"s":"깨짐","p":0.20,"looks_like":"…","would_break":"무엇이 오면 이 면을 버리나"}],
+ "scenarios":[{"s":"기본","p":0.55,"looks_like":"이렇게 되면 이 면이 맞다","watch":["twse:rev_watch_yoy"],"rule":"twse:rev_watch_yoy>10 & twse:rev_watch_yoy<=30"},
+              {"s":"강세","p":0.25,"looks_like":"…","rule":"twse:rev_watch_yoy>30"},
+              {"s":"깨짐","p":0.20,"looks_like":"…","rule":"twse:rev_watch_yoy<=10","would_break":"무엇이 오면 이 면을 버리나"}],
+                                         // 같은 계열을 x≤a, a<x≤b, x>b로 나눠 겹침·빈틈 0(12/13 결정 12)
  "rival":"맞수 면 한 문장(같은 사실을 반대로 읽는 틀)",
  "for_axes":"세 축에 뜻하는 것(매수·매도·비중 문장 없음)",
  "born":"2026-12-12","updated":"2026-12-19","next_check":"2026-12-26","state":"살아 있음|흔들림|버림",
  "track":[{"at":"2026-12-19","p_basic":0.55,"what_happened":"…","score":null}]}
 ```
 - **시나리오마다 `rule`(코드가 판정할 수 있는 식 — 계열 id·부등호·값)** 을 둔다. 말로만 된 시나리오는 채점이 안 되므로 세우지 않는다(12/9 제미나이 기획 검토 채택).
+- **등록 검사(12/13 GPT 검토 결정 12)**: 면을 세우거나 고칠 때 `python3 core/thesis/frame_score.py check --frame <면.json>`이 통과해야 한다 — rule 구문·이름(풀 계열·카드 지표·고리), 0≤p≤1, 확률 합 1, `would_break`, 확인일 3개월 안, 그리고 **각 문턱의 아래·같음·위와 그 조합 어디서나 참인 갈래가 정확히 하나**(겹침·빈틈이면 등록 거절). 서로 다른 지표를 섞어 모든 조합을 맞추기 어려우면 갈래 하나를 `"rule":"else"`(다른 갈래가 모두 거짓일 때 참)로 둔다. 검사에 걸린 rev는 보관·채점하지 않는다(`origins.jsonl`에 frame-invalid).
+- **최초 발행 예측은 바꿀 수 없다(12/13 결정 11)**: 새 rev가 처음 보이면 서버가 `frames/origins.jsonl`(추가만)에 id·rev·기준 시각(`ref`=updated)·기준값(chg·rel 계열의 그날 풀 값)·시나리오 전체(s·p·rule)·확인일·지문을 남기고, **채점은 그 보관본으로 원래 만기에** 한다 — 면 파일을 고쳐도 옛 rev는 옛 확률·옛 rule·옛 기준값으로 채점. 같은 면에서 기간이 겹치는 rev는 **최초 것만 정식 표본**(`official`), 뒤 개정은 변화 분석용(`revises`). rev를 안 올리고 내용을 고치면 `frame-mismatch` 줄만 남고 채점은 보관본 그대로.
 - 면은 **3~6개만** 살아 있게 한다(세 축 산업 사이클 셋 + 거시 하나 + 그때그때 둘). 늘리면 하나를 버리거나 합친다(읽을 양 순증 0).
 - 시나리오 확률은 다음 확인일에 채점한다(브라이어, `fusion_score.py --machine`이 `watch` 계열로) — O-hq-점선면 항목 8.
-- **rule 채점기(12/9 B)**: `core/thesis/frame_score.py` — 문법 `이름 부등호 수` · `chg(이름) 부등호 수`(면을 고친 날 대비 %) · `rel(이름,기준) 부등호 수`, `&`·`|`로 잇기. 이름은 풀 계열(px:MU·fred:DGS10·twse:rev_watch_yoy·별칭) 또는 논리 카드 지표 id(ai.capex_ocf). 쓰기 전에 `python3 core/thesis/frame_score.py check "<rule>"`. 서버 `frame-score`(매일 23:30)가 확인일 지난 면을 시나리오별 예·아니오 + 여러 갈래 브라이어로 채점해 `frames/scores.jsonl`에, 숫자만 공개 `scorecard.json` frames 칸에. 갈래가 겹치거나 빈틈이 있으면 여러 갈래 점수는 비우고 사유. 씨앗 셋에는 서버 한 번 작업 `frames-rule-seed`(12/9 09:10)가 빈 rule 칸을 넣는다.
+- **rule 채점기(12/9 B)**: `core/thesis/frame_score.py` — 문법 `이름 부등호 수` · `chg(이름) 부등호 수`(면을 고친 날 대비 %) · `rel(이름,기준) 부등호 수`, `&`·`|`로 잇기. 이름은 풀 계열(px:MU·fred:DGS10·twse:rev_watch_yoy·별칭) 또는 논리 카드 지표 id(ai.capex_ocf). 쓰기 전에 `python3 core/thesis/frame_score.py check "<rule>"`. 서버 `frame-score`(매일 23:30)가 확인일 지난 면을 시나리오별 예·아니오 + 여러 갈래 브라이어로 채점해 `frames/scores.jsonl`에(12/13부터 보관본 `origins.jsonl` 기준, 줄마다 `official`), 숫자만 공개 `scorecard.json` frames 칸에(평균 브라이어는 정식 표본만). 갈래가 겹치거나 빈틈이 있으면 여러 갈래 점수는 비우고 사유(등록 검사 뒤로는 생기지 않아야 함). 씨앗 셋에는 서버 한 번 작업 `frames-rule-seed`(12/9 09:10)가 빈 rule 칸을 넣는다.
 
 ## 2. 누가 언제 쓰나 (지금 있는 자리에 끼움 — 토큰 거의 그대로)
 | 자리 | 하는 일 | 토큰 |
 |---|---|---|
-| **석코노미 Depth 인뎁스(토, top 등급)** | 매주 새 글을 쓰고 버리지 않고 **면 하나를 새로 세우거나 고친다**(rev+1) — 인뎁스 ②'우리 주장'=claim, ③근거 사슬=lines, ④반대 견해=rival, ⑤판가름=scenarios.watch | 기존 인뎁스 안 |
+| **석코노미 Depth 인뎁스(토, top 등급)** | 매주 새 글을 쓰고 버리지 않고 **면 하나를 새로 세우거나 고친다**(rev+1) — 인뎁스 ②'우리 주장'=claim, ③근거 사슬=lines, ④반대 견해=rival, ⑤판가름=scenarios.watch. **장부 길(12/13 GPT 검토 fix 1)**: 토 B는 장부를 못 읽으므로 week 묶음 `frames`(살아 있는 면의 주장·rev·rule·만기만, 서버 `week.py`)를 보고 드라이브 `frames-patch.json`(base_rev 붙임)에 수정안 → 일 A ⑥이 최종 글과 대조해 승인 → 서버 `frames-patch-apply`(일 07:10)가 **공개된 판의 승인안만** 한 번 반영(`frame_score.py apply`). 절차는 `core/brief/RUN-weekly.md` 5-2절 | 기존 인뎁스 안 |
 | **석코노미 Verdict(토)** | 살아 있는 면 전부의 상태·시나리오 확률 변화 표(코드가 장부에서 그림) + 지난주 확인일 채점 | 코드 |
 | **브리프 Brief(매일, 의장)** | `regime.why`에 "오늘 어느 면이 어느 시나리오 쪽으로 기울었나" 한 구절(면 id) — 새 면을 매일 만들지 않는다 | 기존 안 |
 | **자산관리사 결정판(일)** | 면 상태와 세 축 비중을 나란히 — "버팀목인 면이 흔들림이면 약속 점검" | 코드 + 기존 Opus 1회 |

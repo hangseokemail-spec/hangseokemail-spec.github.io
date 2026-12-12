@@ -34,6 +34,9 @@ week.json 칸(S2 2절 + PLAN 2절)
   delta            지난 호 대비 — 축 판정·실 목록(새로·사라짐)
   ifthen_fired     그 주 브리프 조건판 줄마다 지금 값·발동 여부
   wrong_preds      그 주 예측 중 채점에서 틀린 것(채점 줄이 있을 때)
+  frames           면 장부(seoks-ledger frames/) 살아 있는 면마다 {id,rev,name,claim,rival,state,born,updated,next_check,
+                   scenarios[{s,p,rule,looks_like,would_break}], official_rev} — 비공개(12/13 GPT 검토 석코노미 fix 1: 토 B가 장부를
+                   못 읽어 기존 주장·rev와 충돌하던 문제). B는 이걸 보고 수정안(base_rev 붙임)을 드라이브 frames-patch.json에 둠
   indepth_first    인뎁스 후보 1순위(뇌 로직 9절 3 — 지금 알려도 의미 있는 놓침, core/seokonomy/indepth_candidates/<토>.json,
                    memory.py miss_review). 석코노미 적용일(12/12) 전·비상 전환 중엔 빈 목록. 새 칸 없이 기존 인뎁스 글 안에서 다룬다
 """
@@ -457,6 +460,36 @@ def f13_week(sat):
 
 
 # ── 묶기 ──
+FRAME_KEYS = ('id', 'rev', 'name', 'axis', 'claim', 'rival', 'state', 'born', 'updated', 'next_check')
+
+
+def frames_for_week(ledger):
+    """면 장부 살아 있는 면(버림 제외)의 주장·rev·활성 rule·만기만 — 보유·계좌 칸은 애초에 없음. 최초 보관본 rev(정식 표본)도 함께."""
+    fdir = os.path.join(ledger, 'frames')
+    origin = {}
+    op = os.path.join(fdir, 'origins.jsonl')
+    if os.path.exists(op):
+        for ln in open(op, encoding='utf-8'):
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if r.get('kind') == 'frame-origin' and r.get('official'):
+                origin[r.get('frame')] = {'rev': r.get('rev'), 'ref': r.get('ref'), 'next_check': r.get('next_check')}
+    out = []
+    for p in sorted(glob.glob(os.path.join(fdir, '*.json'))):
+        fr = jload(p)
+        if not isinstance(fr, dict) or not fr.get('id') or fr.get('state') == '버림':
+            continue
+        row = {k: fr.get(k) for k in FRAME_KEYS if fr.get(k) is not None}
+        row['scenarios'] = [{k: sc.get(k) for k in ('s', 'p', 'rule', 'looks_like', 'would_break') if sc.get(k) not in (None, '')}
+                            for sc in fr.get('scenarios') or [] if isinstance(sc, dict)]
+        if fr['id'] in origin:
+            row['official'] = origin[fr['id']]
+        out.append(row)
+    return out
+
+
 def indepth_first(sat):
     """그 주 인뎁스 후보 1순위 목록(memory.py miss_review가 씀) — 석코노미 적용일 전·비상 전환 중이면 []."""
     try:
@@ -546,6 +579,7 @@ def build(ledger, sat, mode, now):
         'balance': jload(os.path.join(HUB, 'core', 'brief', 'balance.json')), 'miss': miss, 'f13': f13_week(sat),
         'numbers': nums, 'report_tally': dict(t_now, vs_prev=tally_delta(t_now, t_prev)),
         'delta': delta, 'ifthen_fired': fired, 'wrong_preds': wrong,
+        'frames': frames_for_week(ledger) if mode != 'mid' else [],   # 12/13 GPT 검토 — 비공개 묶음에만(공개 표엔 없음)
         'indepth_first': indepth_first(sat) if mode != 'mid' else [],
         'rank_shadow': rank_shadow(ledger, ds) if mode != 'mid' else None,   # 12/9 판정 1-5 — 순위만, 지면 영향 없음
     }
@@ -621,6 +655,16 @@ def selftest():
     assert {s['sector']: (s['up'], s['down']) for s in t['sectors']} == {'반도체': (1, 0), '소프트웨어': (0, 1)}, t['sectors']
     assert week['thread_draft'] == [{'id': 'memory-cycle', 'draft': '초안'}] and week['delta']['threads_new'] == ['memory-cycle']
     assert 'reports' not in tables and '갑증권' not in json.dumps(tables, ensure_ascii=False), '공개 표에 증권사 이름 금지'
+    # 12/13 GPT 검토 석코노미 fix 1 — 면 장부: 살아 있는 면의 주장·rev·rule·만기만, 버림 제외, 공개 표엔 없음
+    os.makedirs(os.path.join(L, 'frames'))
+    jsave(os.path.join(L, 'frames', 'F-a.json'), {'id': 'F-a', 'rev': 2, 'claim': '주장', 'next_check': '2026-12-26', 'state': '살아 있음',
+                                                  'scenarios': [{'s': '기본', 'p': 0.6, 'rule': 'px:MU>1'}, {'s': '깨짐', 'p': 0.4, 'rule': 'else', 'would_break': 'x'}]})
+    jsave(os.path.join(L, 'frames', 'F-b.json'), {'id': 'F-b', 'rev': 1, 'state': '버림', 'scenarios': []})
+    with open(os.path.join(L, 'frames', 'origins.jsonl'), 'w', encoding='utf-8') as fh:
+        fh.write(json.dumps({'kind': 'frame-origin', 'frame': 'F-a', 'rev': 1, 'official': True, 'ref': '2026-12-12', 'next_check': '2026-12-26'}) + '\n')
+    w2, t2 = build(L, sat, 'main', dt.datetime(2026, 12, 12, 8, 32, tzinfo=KST))
+    assert [f['id'] for f in w2['frames']] == ['F-a'] and w2['frames'][0]['rev'] == 2 and w2['frames'][0]['official']['rev'] == 1, w2['frames']
+    assert w2['frames'][0]['scenarios'][1]['rule'] == 'else' and 'frames' not in t2 and '주장' not in json.dumps(t2, ensure_ascii=False)
     assert week['asof'] == '2026-12-11' and len(tables['numbers']['series']) == len(NUMBERS)
     mid, _ = build(L, sat, 'mid', dt.datetime(2026, 12, 10, 20, 50, tzinfo=KST))
     assert mid['days'] == ['2026-12-08', '2026-12-09', '2026-12-10'] and mid['report_tally']['n'] == 2 and mid['lens'] is None

@@ -11814,12 +11814,48 @@
    ],
    "commit": {
     "paths": [
-     "frames/scores.jsonl"
+     "frames/scores.jsonl",
+     "frames/origins.jsonl"
     ],
     "message": "판단 장부 시나리오 rule 채점 {kst_date}(서버)"
    },
    "where_why": "공동 풀(시세·지표 장부)과 비공개 frames/를 읽음 — 코드만(토큰 0)",
-   "note": "12/9 제미나이 기획 검토 4 채택: frames/<id>.json 시나리오마다 rule(코드가 판정할 식)을 다음 확인일이 지나면 채점 — 시나리오별 예·아니오 브라이어 + 참이 하나면 여러 갈래 브라이어, 빈틈·겹침·rule 빈칸은 사유. frames/scores.jsonl에 추가만. 숫자 요약은 23:40 fusion-score가 공개 scorecard.json frames 칸에(이름 없음). frames/ 없으면 할 일 없음."
+   "note": "12/9 제미나이 기획 검토 4 채택: frames/<id>.json 시나리오마다 rule(코드가 판정할 식)을 다음 확인일이 지나면 채점 — 시나리오별 예·아니오 브라이어 + 참이 하나면 여러 갈래 브라이어, 빈틈·겹침·rule 빈칸은 사유. frames/scores.jsonl에 추가만. 숫자 요약은 23:40 fusion-score가 공개 scorecard.json frames 칸에(이름 없음). frames/ 없으면 할 일 없음. · 12/13 GPT 검토 결정 11·12(B): run이 먼저 면 파일의 새 rev를 frames/origins.jsonl에 보관(추가만 — 등록 검사 validate에 걸린 rev는 frame-invalid, rev 안 올리고 고친 것은 frame-mismatch)하고 채점은 보관본으로 원래 만기에. 같은 면·겹치는 기간은 최초 rev만 official."
+  },
+  {
+   "name": "frames-patch-apply",
+   "enabled": false,
+   "lane": "main",
+   "repo": "seoks-ledger",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "10 7 * * 0"
+   ],
+   "late_ok_min": 180,
+   "after": [
+    "seokonomy-release"
+   ],
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "timeout_min": 3,
+   "checkouts": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "link": "{tmp}/hub"
+    }
+   ],
+   "cmd": [
+    "SAT=$(TZ=Asia/Seoul date -d 'yesterday' +%F); rm -rf \"$RUNNER_TMP/fp\" && mkdir -p \"$RUNNER_TMP/fp\" && (rclone copy \"seoks-drive:AI/석코노미/week/$SAT/frames-patch.json\" \"$RUNNER_TMP/fp/\" || true) && python3 \"$RUNNER_TMP/hub/core/thesis/frame_score.py\" apply --dir frames --patch \"$RUNNER_TMP/fp/frames-patch.json\" --hub \"$RUNNER_TMP/hub\" --sat \"$SAT\""
+   ],
+   "commit": {
+    "paths": [
+     "frames"
+    ],
+    "message": "면 장부 수정안 반영 {kst_date}(서버 — 공개된 석코노미 판의 승인안만)"
+   },
+   "where_why": "비공개 seoks-ledger frames/ 쓰기 — 클라우드 B·A 세션이 못 씀",
+   "note": "12/13 GPT 검토 석코노미 fix 1(B 일감 GPT검토반영-3 5번): 토 B ④가 week 묶음 frames를 보고 드라이브 AI/석코노미/week/<토>/frames-patch.json에 {sat, base_rev, frame}을 두고, 일 A ⑥이 최종 claim·rival·decides와 대조해 approved:true. 이 작업은 일 07:10 그 토요일 판이 issues/index.json에 공개됐을 때만 frame_score.py apply(기준 rev 같고 등록 검사 통과할 때만, 한 번만) → 면 파일 rev+1 + origins.jsonl 보관. 공개 안 됐거나 승인 없으면 아무것도 안 함(기존 확률표 유지). 켜기는 전략실 판단(enabled)."
   },
   {
    "name": "frames-rule-seed",

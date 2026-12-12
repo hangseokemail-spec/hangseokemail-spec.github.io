@@ -62,7 +62,8 @@ function calls(P, N) {
     + `${(K.carry || []).length ? box('지난 주장 채점', `<ul class="bf-todo">${K.carry.map(c => `<li>${cst(c.status)} <b>${esc(c.ko || c.t || '')}</b> ${fillNums(T(c.said), N)}${c.evidence ? ` — ${fillNums(T(c.evidence), N)}` : ''}</li>`).join('')}</ul>`) : ''}`;
 }
 function street(P, x, N) {   // 옛 증권가 한 주 종합(있으면) + 코드 집계 표(인뎁스 아래 작은 표)
-  const S = P.street || {}, RT = (x._t || {}).report_tally || {};
+  // 12/13 GPT 검토 결정 17: depth.street는 편집 재료 — 12/19 판부터 공개는 인뎁스 아래 집계표만(옛 판은 그대로 보임)
+  const S = (x.date || '') < '2026-12-19' ? (P.street || {}) : {}, RT = (x._t || {}).report_tally || {};
   const txt = (S.conclusions || []).length || (S.split || []).length ? `${(S.conclusions || []).length ? box('증권가가 모인 결론', `<ol class="bf-todo">${S.conclusions.map(c => `<li>${fillNums(T(c.text || c), N)}</li>`).join('')}</ol>`) : ''}${(S.split || []).length ? box('갈린 곳', S.split.map(c => `<p>${fillNums(T(c.text || c), N)}</p>`).join('')) : ''}${(S.moved || []).length ? box('시각이 움직인 곳', S.moved.map(c => `<p>${fillNums(T(c.text || c), N)}</p>`).join('')) : ''}${S.vs_ours ? box('우리 세 축 논리와', para(S.vs_ours, N)) : ''}${S.blind ? box('증권가가 안 보는 것', para(S.blind, N)) : ''}${(S.reads || []).length ? box('원문으로 읽을 만한 것', S.reads.map(r => `<p><b>${esc(r.broker || '')}</b> ${esc(r.title || '')}${r.why ? ` — ${fillNums(r.why, N)}` : ''}</p>`).join('')) : ''}` : '';
   const sec = (RT.sectors || []).slice(0, 10);
   const tbl = RT.n ? `<table class="board num" data-textfit="off"><thead><tr><th>산업</th><th>편</th><th>상향</th><th>유지</th><th>하향</th></tr></thead><tbody>${sec.map(r => `<tr><td><b>${esc(r.sector)}</b></td><td>${fmt(r.n)}</td><td class="up">${fmt(r.up)}</td><td>${fmt(r.keep)}</td><td class="down">${fmt(r.down)}</td></tr>`).join('')}</tbody></table><p class="note">이번 주 리포트 ${fmt(RT.n)}편 · 증권사 ${fmt(RT.brokers)}곳 · 목표가 올린 곳 ${fmt(RT.target_up)} − 내린 곳 ${fmt(RT.target_down)}${RT.vs_prev ? ` · 지난주 ${fmt(RT.vs_prev.n_prev)}편` : ''}</p>` : '';
@@ -103,6 +104,7 @@ async function show(view, date) {
   if (!x) x = CACHE[iss.date] = await get(ISS + iss.date + '.json').catch(() => null);
   if (x && !(iss.date in TBL)) TBL[iss.date] = await get(WK + iss.date + '-tables.json').catch(() => null);
   if (x) x._t = TBL[iss.date] || null;
+  if (x && x.gloss && typeof addGloss === 'function') addGloss(x.gloss);   // 12/13 결정 9 — 그 호 용어 풀이(밑줄 클릭)를 공용 목록에 더함
   if (!x) { el.innerHTML = cover(iss) + `<div class="empty">이 호를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`; return; }
   el.innerHTML = cover(iss) + VIEWS[view](x, x.nums || {});
   gloss(el);
