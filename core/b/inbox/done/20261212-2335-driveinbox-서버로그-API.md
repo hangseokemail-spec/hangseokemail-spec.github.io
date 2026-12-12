@@ -11,3 +11,4 @@
   3. `journalctl -u 'seoks-runner@*' --since '2026-12-12 20:50' --until '2026-12-12 23:00' | grep -i 'drive-inbox\|rclone\|rateLimit\|목록 실패'` 요지 10줄 안(토큰·키 줄 빼고).
   4. 판정 한 줄: ① 작은 자리 막힘 ② rclone·드라이브 rate limit(idle의 '목록 실패 — 건너뜀'은 log_skip false라 기록 없이 0을 돌려줌) ③ 작업 멈춤 ④ 그 밖 — 중 무엇.
 - 하지 않을 것: jobs.json·runner.py 고치기(판정만 — 고침은 전략실이 정함), 키·토큰 출력.
+- 처리: 2026-12-13 01:50 KST API 실행기 — 판정 ④ 실행기 차례 굶주림(20:20~22:57 drive-inbox 시작 0번, 허브·장부 두 잠금+priority 5+21시 몰림), 결과 core/b/results/20261213/driveinbox-서버로그.md
