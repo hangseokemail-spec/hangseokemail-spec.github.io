@@ -35,7 +35,7 @@ week.json 칸(S2 2절 + PLAN 2절)
   ifthen_fired     그 주 브리프 조건판 줄마다 지금 값·발동 여부
   wrong_preds      그 주 예측 중 채점에서 틀린 것(채점 줄이 있을 때)
   frames           면 장부(seoks-ledger frames/) 살아 있는 면마다 {id,rev,name,claim,rival,state,born,updated,next_check,
-                   scenarios[{s,p,rule,looks_like,would_break}], official_rev} — 비공개(12/13 GPT 검토 석코노미 fix 1: 토 B가 장부를
+                   scenarios[{s,p,rule,looks_like,would_break}], official{rev,ref,next_check}(그 면의 최초 정식 보관본)} — 비공개(12/13 GPT 검토 석코노미 fix 1: 토 B가 장부를
                    못 읽어 기존 주장·rev와 충돌하던 문제). B는 이걸 보고 수정안(base_rev 붙임)을 드라이브 frames-patch.json에 둠
   indepth_first    인뎁스 후보 1순위(뇌 로직 9절 3 — 지금 알려도 의미 있는 놓침, core/seokonomy/indepth_candidates/<토>.json,
                    memory.py miss_review). 석코노미 적용일(12/12) 전·비상 전환 중엔 빈 목록. 새 칸 없이 기존 인뎁스 글 안에서 다룬다
@@ -474,7 +474,7 @@ def frames_for_week(ledger):
                 r = json.loads(ln)
             except ValueError:
                 continue
-            if r.get('kind') == 'frame-origin' and r.get('official'):
+            if r.get('kind') == 'frame-origin' and r.get('official') and r.get('frame') not in origin:   # 최초 정식 보관본만
                 origin[r.get('frame')] = {'rev': r.get('rev'), 'ref': r.get('ref'), 'next_check': r.get('next_check')}
     out = []
     for p in sorted(glob.glob(os.path.join(fdir, '*.json'))):

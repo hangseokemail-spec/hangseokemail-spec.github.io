@@ -23,3 +23,20 @@
 ## 남긴 것
 - 기존 seoks-ledger `frames/*.json`(씨앗 셋)은 rule이 비었거나 겹치면 다음 23:30 frame-score 회차에 `frame-invalid`로 보관만 되고 채점되지 않는다(결정 12 그대로 — 고쳐서 rev+1로 다시 등록해야 함).
 - `core/WRITING.md`·PLAN '글자 맞춤'의 textfit 버전 차이(codex 지적)는 이 일감 범위 밖이라 손대지 않음.
+
+## 두 번째 시각 (제미나이, `core/agents/tasks/out/20261213-083654-so-code.gemini.json`) — 13건 중 받음 13
+| # | 지적 | 판정 |
+|---|---|---|
+| 1 | 승인·공개를 날짜로만 연결, 문자열 "false"도 승인 | 받음 — `approved is True`만, 수정안에 `draft_sha`(⑥이 대조한 passed.json 지문) → apply가 실제 잠근 `hold/<토>/seokonomy.json` sha256과 같을 때만 |
+| 2 | frame.id 경로 탈출 | 받음 — id `^F-[A-Za-z0-9-]{…}$`, 대상이 frames/ 직속인지 확인 |
+| 3 | late.json 놓침·1차판 복구 기준 없음 | 받음 — ④ 1차 푸시에 `passed1.json`, ⑤ 06:38 전 late.json 재확인, ⑥ 실패·지문판 검사 탈락이면 passed1 판으로, 대기판을 바꿀 때마다 passed.json 다시 씀(RUN-weekly 표·5-2) |
+| 4 | null 시나리오 하나가 freeze 전체를 멈춤 | 받음 — `structure_err()`를 지문·검사 전에, 모양 틀린 파일은 frame-invalid 한 줄 남기고 다음 면 계속 |
+| 5 | 가까운 두 문턱 사이 빈틈을 건너뜀 | 받음 — 문턱 ± `math.nextafter` + 이웃 문턱 사이 가운데값(시험 `>20.0000001`) |
+| 6 | 확인일이 기준일 앞이어도 통과 | 받음 — 기준일 < 확인일 ≤ +92일, updated가 공개 판보다 앞이면 apply 거절 |
+| 7 | 기준값 null이면 채점 때 풀에서 다시 읽음 | 받음 — 보관본에 null이면 판정 불가(다시 안 읽음) |
+| 8 | 옛 채점 줄과 같은 기간을 새 rev가 다시 정식으로 | 받음 — 보관본 이전 scores.jsonl 채점 줄도 정식 기간으로 보고 겹침 판정 |
+| 9 | 채점한 보관본도 매일 풀을 읽음 | 받음 — (면, rev, 확인일) 중복·만기 먼저 거름 |
+| 10 | 면 파일 직접 덮어쓰기·보관 누락 재시도 | 받음 — 임시 파일 + os.replace, 같은 rev 재시도 때 보관본이 없으면 마저 보관 |
+| 11 | rclone 실패를 모두 무시 | 받음 — `rclone lsf`로 '없음(rc 3·파일 없음)'만 건너뜀, 다른 실패는 작업 실패 |
+| 12 | 고리 이름 무조건 통과·numfill 예외 통과·else 판정 | 받음 — lines.json 고리 사전 대조, 이름 확인 실패는 거절, else는 다른 갈래 하나라도 참이면 거짓 |
+| 13 | week 묶음이 마지막 정식 보관본을 냄·칸 설명 불일치 | 받음 — 최초 정식 보관본만, 설명을 `official{rev,ref,next_check}`로 |

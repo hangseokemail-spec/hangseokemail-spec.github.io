@@ -14,8 +14,9 @@
 > | 토 11:00~15:00 | 제미나이 일감 처리(올리면 바로 돌고, 14:20·17:20·20:20 회차가 보험) — Claude 토큰 0 | 서버 agent-tasks |
 > | 토 20:32 | week 묶음 다시(토요일 낮에 들어온 숫자 반영) | 서버 |
 > | **일 05:00~06:30** | **2차 마감** — 5-1절(고치기만, 판당 A 약 3%) | 계정 A 「석코노미 ⑥ 일요 반론 반영·다듬기」 trig_018KTJx51h7bf5LKdXeCziQQ(12/12 06:26 석스님 "반론 반영은 A에서" — 실패하면 토 11:00 1차 판이 그대로 나감) |
-> | 일 06:30 | ⑥ 마지막 푸시 + **통과본 지문** `core/seokonomy/hold/<토>/passed.json` `{sha256, at, by}` — ⑤는 이 지문의 판만 점검한다(12/13 결정 10) | A ⑥ |
-> | 일 06:31 | 점검 — 대기판 지문이 passed.json과 같으면 그 판을, 다르면(06:30 뒤 늦은 푸시) 늦은 판을 '후보'로 보고 5절 검사 셋을 다시 돌려 통과할 때만 교체, 못 통과하면 지문 판으로 되돌림(`git show <지문 커밋>:…`). 대기판 없으면 축소판, 06:38 사전 검사 후 막는 것(HARD)만 고침 | A ⑤ |
+> | 토 11:00 | ④ 1차 푸시와 같은 커밋에 **1차 통과 기록** `hold/<토>/passed1.json` `{sha256, at, by}`(복구 기준 — 커밋 SHA는 ⑤가 `git log -1 --format=%H -- hold/<토>/passed1.json`로 찾음) | B ④ |
+> | 일 06:30 | ⑥ 마지막 푸시 + **2차 통과본 지문** `core/seokonomy/hold/<토>/passed.json` `{sha256, at, by}` — ⑤는 이 지문의 판만 점검한다(12/13 결정 10) | A ⑥ |
+> | 일 06:31 | 점검 — 대기판 지문이 passed.json과 같으면 그 판을, 다르면 지문 판으로 되돌린다. **06:38 사전 검사 직전에 `hold/<토>/late.json`(06:30 뒤 늦은 수정 후보, 06:40 접수 마감)을 꼭 한 번 더 확인** — 있으면 5절 검사 셋을 돌려 통과할 때만 대기판을 교체한다. passed.json이 없거나(⑥ 실패) 지문 판이 검사에 떨어지면 passed1.json의 1차 통과판으로 되돌린다(`git show <passed1 커밋>:core/seokonomy/hold/<토>/seokonomy.json`). **대기판을 바꿀 때마다 passed.json을 실제 대기판 지문으로 다시 쓴다**(면 수정안 반영의 기준 — 5-2절). 대기판 없으면 축소판, 06:38 사전 검사 후 막는 것(HARD)만 고침 | A ⑤ |
 > | 일 06:50 → 06:57 → **07:00** | 잠금(막히면 3분마다 07:25까지) → 공개 | 서버 |
 >
 > **토큰 계획(12/12 06:09 석스님 "토큰량이 엄청 늘어나는거 아냐? … 효율성을 고려해서 타임 계획")**: 토큰은 걸린 시간이 아니라 일의 양(검색·읽은 원문·다시 쓴 분량)으로 든다. 그래서 늘린 것은 값이 큰 두 가지뿐이다 — ① 제미나이 깨 보기(Claude 토큰 0) ② 그 반론을 판정해 고치는 2차(고치기만 — 판을 다시 쓰지 않음). 검색·원문 한도는 옛 판에 가깝게 둔다. 어림: 옛 한 번 제작 B 주간 약 12~15% → 새 판 B 1차 약 12~14% + A 2차 약 3% — **B는 옛 수준 그대로, A가 주말에 약 3%를 더 씀** [추정, 1~2호 실측으로 고침 — 1차·2차 각각 CAPACITY.md에 적음]. 넘으면 먼저 2차 주말 소식 검색을 끄고, 그다음 원문 편수를 1편으로 줄인다.
@@ -147,9 +148,9 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
   5. 5절 검사 셋 → **06:30까지 마지막 푸시** — 같은 커밋에 통과본 지문 `core/seokonomy/hold/<토>/passed.json` = `{"sha256": "<sha256sum seokonomy.json>", "at": "<KST>", "by": "A ⑥"}`(⑤가 이 판만 점검, 12/13 결정 10). 면 수정안이 있으면 5-2절 승인 → runlog 작업 이름 `주간-2차`(2차 claim은 풀지 않는다 — 만료까지 둔다). 06:30이 넘으면 고친 데까지 푸시하고 끝(06:40 뒤에는 푸시하지 않는다). 06:30 뒤 늦은 수정은 대기판을 덮지 말고 `hold/<토>/late.json`(후보)로만 — ⑤가 다시 검사해 통과할 때만 교체한다.
 
 ## 5-2. 면 장부 수정안 (12/13 GPT 검토 석코노미 fix 1 · 결정 11·12)
-- **토 B ④(1차)**: week 묶음 `frames`(살아 있는 면의 id·rev·claim·rival·시나리오 p·rule·would_break·next_check, 최초 보관본 rev = `official`)를 읽고, 인뎁스가 세우거나 고친 면 하나를 드라이브 `AI/석코노미/week/<토>/frames-patch.json` = `{sat, base_rev, frame:{…전체, rev: base_rev+1, updated: <일 공개일>, next_check}}`(새 면이면 base_rev 0·rev 1)로 둔다. **허브(공개)에는 두지 않는다.** 쓰기 전 `python3 core/thesis/frame_score.py check --frame <파일>` 통과 — 시나리오마다 rule, 0≤p≤1, 합 1, 문턱의 아래·같음·위 어디서나 참인 갈래가 정확히 하나(겹침·빈틈 거절). 독립 지표를 섞어 조합이 막히면 갈래 하나를 `"rule": "else"`(나머지 전부)로. `would_break` 한 줄 필수, 확인일 3개월 안.
-- **일 A ⑥(2차)**: 최종 `claim`·`contra`·`decides`와 수정안이 같은지 대조해 고치고 `"approved": true`를 붙인다(대조 못 했으면 붙이지 않음 — 기존 확률표 유지).
-- **서버**(`frames-patch-apply`, 일 07:10 — 켜기는 전략실): 그 토요일 판이 실제로 공개됐고(issues/index.json) 승인됐고 기준 rev가 장부와 같을 때만 `frame_score.py apply`로 한 번 반영 → 면 파일 rev+1 + 보관본 `frames/origins.jsonl`(최초 예측은 바꿀 수 없음, 원래 만기에 채점 — 같은 기간 개정은 변화 분석용). 2차가 실패해 1차 판이 나가면 승인 없는 수정안은 반영하지 않는다.
+- **토 B ④(1차)**: week 묶음 `frames`(살아 있는 면의 id·rev·claim·rival·시나리오 p·rule·would_break·next_check, 최초 보관본 rev = `official`)를 읽고, 인뎁스가 세우거나 고친 면 하나를 드라이브 `AI/석코노미/week/<토>/frames-patch.json` = `{sat, base_rev, frame:{…전체, rev: base_rev+1, updated: <일 공개일>, next_check}}`(새 면이면 base_rev 0·rev 1)로 둔다. **허브(공개)에는 두지 않는다.** `frame.id`는 `F-영문숫자-` 형식만, `updated`는 일요일 공개일. 쓰기 전 `python3 core/thesis/frame_score.py check --frame <파일>` 통과 — 시나리오마다 rule, 0≤p≤1, 합 1, 문턱의 아래·같음·위 어디서나 참인 갈래가 정확히 하나(겹침·빈틈 거절). 독립 지표를 섞어 조합이 막히면 갈래 하나를 `"rule": "else"`(나머지 전부)로. `would_break` 한 줄 필수, 확인일 3개월 안.
+- **일 A ⑥(2차)**: 최종 `claim`·`contra`·`decides`와 수정안이 같은지 대조해 고치고 `"approved": true`(JSON 불리언)와 `"draft_sha": "<passed.json의 sha256>"`을 붙인다(대조 못 했으면 붙이지 않음 — 기존 확률표 유지).
+- **서버**(`frames-patch-apply`, 일 07:10 — 켜기는 전략실): 그 토요일 판이 실제로 공개됐고(issues/index.json) 승인됐고 **`draft_sha`가 실제 잠근 대기판 `hold/<토>/seokonomy.json`의 sha256과 같고**(⑤가 1차판 복구·후보 교체로 다른 원고를 냈으면 반영 안 함) 기준 rev가 장부와 같을 때만 `frame_score.py apply`로 한 번 반영 → 면 파일 rev+1 + 보관본 `frames/origins.jsonl`(최초 예측은 바꿀 수 없음, 원래 만기에 채점 — 같은 기간 개정은 변화 분석용). 2차가 실패해 1차 판이 나가면 승인 없는 수정안은 반영하지 않는다.
 
 ## 6. 시험 모드
 - `core/brief/rehearsal/ON`이 켜져 있으면 `today.py --slot weekly`가 아니라 `write_root`가 `core/brief/rehearsal/<토>/` — 여기에만 쓴다. `core/seokonomy/`·issues·outcomes는 건드리지 않는다. 기자 셋을 한 명(차례로)으로 줄여도 된다. runlog 작업 이름 `주간-시험`.

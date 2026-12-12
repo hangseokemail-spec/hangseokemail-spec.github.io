@@ -34,6 +34,7 @@ rule 문법(한 줄):
 import datetime as dt
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -181,6 +182,8 @@ def eval_term(t, day, ref, cards_dir=None, base=None):
     last = _at(rows, day)
     if t['f'] == 'level':
         return OPS[t['op']](last[1], t['value']), round(last[1], 4)
+    if base is not None and t['name'] in base and not isinstance(base[t['name']], (int, float)):
+        return None, f'{t["name"]}: 보관 때 기준값 없음(판정 불가 — 풀에서 다시 읽지 않음)'
     b0 = (base or {}).get(t['name'])
     r0 = (ref, b0) if isinstance(b0, (int, float)) else _at(rows, ref)
     if not r0 or not r0[1]:
@@ -190,6 +193,8 @@ def eval_term(t, day, ref, cards_dir=None, base=None):
         vr = series_rows(t['vs'], day)
         if not vr:
             return None, f'{t["vs"]}: 모르는 이름·값 없음'
+        if base is not None and t['vs'] in base and not isinstance(base[t['vs']], (int, float)):
+            return None, f'{t["vs"]}: 보관 때 기준값 없음(판정 불가)'
         bv = (base or {}).get(t['vs'])
         a, b = ((ref, bv) if isinstance(bv, (int, float)) else _at(vr, ref)), _at(vr, day)
         if not a or not b or not a[1]:
@@ -258,7 +263,7 @@ def _rule_true(tree, vals):
 def _name_known(t):
     """구문·단위 검사의 '이름' 몫 — 풀 계열·카드 지표·고리 중 하나여야. 카드 지표는 지금 값만(chg·rel 안 됨)."""
     if t['f'] == 'line':
-        return None
+        return None if t['name'] in known_lines() else f'{t["name"]}: 고리 사전(lines.json)에 없는 고리'
     names = [t['name']] + ([t['vs']] if t.get('vs') else [])
     for n in names:
         if n in indicators():
@@ -269,8 +274,39 @@ def _name_known(t):
             import numfill
             if not numfill.spec_of(n):
                 return f'{n}: 모르는 이름(풀 계열·카드 지표 아님)'
-        except Exception:  # noqa: BLE001 — numfill을 못 부르면 이름 검사는 건너뜀(구문 검사는 그대로)
-            return None
+        except Exception as e:  # noqa: BLE001 — 이름을 확인 못 하면 통과시키지 않음(두 번째 시각 12)
+            return f'{n}: 이름 확인 실패({type(e).__name__})'
+    return None
+
+
+_KL = None
+
+
+def known_lines():
+    global _KL
+    if _KL is None:
+        try:
+            d = json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf-8'))
+            _KL = {x.get('id') for x in d.get('lines') or [] if isinstance(x, dict)}
+        except (OSError, ValueError):
+            _KL = set()
+    return _KL
+
+
+ID_RE = re.compile(r'^F-[A-Za-z0-9][A-Za-z0-9\-]{0,63}$')
+
+
+def structure_err(fr):
+    """지문·검사 전에 모양부터(두 번째 시각 4) — 틀리면 사유 문자열."""
+    if not isinstance(fr, dict):
+        return '면이 객체가 아님'
+    if not isinstance(fr.get('id'), str) or not ID_RE.match(fr['id']):
+        return f'면 id 형식이 틀림({fr.get("id")!r} — F-영문숫자-)'
+    if isinstance(fr.get('rev'), bool) or not isinstance(fr.get('rev'), int):
+        return f'rev가 정수가 아님({fr.get("rev")!r})'
+    scs = fr.get('scenarios')
+    if not isinstance(scs, list) or not all(isinstance(x, dict) for x in scs):
+        return '시나리오가 객체 배열이 아님'
     return None
 
 
@@ -280,8 +316,9 @@ MAX_COMBOS = 200000
 def validate(fr, names=True):
     """면 등록 검사(12/13 GPT 검토 12) → 사유 목록(빈 목록 = 통과). 겹침·빈틈·합·범위·구문 어느 하나라도 걸리면 등록 거절."""
     errs = []
-    if not isinstance(fr, dict) or not fr.get('id'):
-        return ['면 id 없음']
+    se = structure_err(fr)
+    if se:
+        return [se]
     scs = fr.get('scenarios')
     if not isinstance(scs, list) or len(scs) < 2:
         return ['시나리오가 둘 이상이어야 함']
@@ -290,8 +327,13 @@ def validate(fr, names=True):
     he = horizon_err(fr)
     if he:
         errs.append(he)
-    if not str(fr.get('next_check') or '').strip():
-        errs.append('next_check(확인일) 없음')
+    try:
+        d_ref = dt.date.fromisoformat(str(fr.get('updated') or fr.get('born') or '')[:10])
+        d_nc = dt.date.fromisoformat(str(fr.get('next_check') or '')[:10])
+        if not d_ref < d_nc:
+            errs.append(f'확인일 {d_nc}이 기준일 {d_ref} 뒤가 아님')
+    except ValueError:
+        errs.append('기준일(updated·born)·확인일(next_check)이 YYYY-MM-DD가 아님')
     ps, trees, elses = [], [], []
     for i, sc in enumerate(scs):
         nm = (sc or {}).get('s') or f'#{i + 1}'
@@ -337,9 +379,12 @@ def validate(fr, names=True):
             continue
         v = sorted(thr)
         cand = {v[0] - 1 - abs(v[0]), v[-1] + 1 + abs(v[-1])}
-        for x in v:
-            d = 1e-6 * max(1.0, abs(x))
-            cand |= {x - d, x, x + d}
+        for x in v:   # 문턱 자체 + 바로 아래·위(부동소수 이웃) + 이웃 문턱 사이 가운데 — 가까운 두 문턱 사이 빈틈도 잡음(두 번째 시각 5)
+            cand |= {math.nextafter(x, -math.inf), x, math.nextafter(x, math.inf)}
+        for a, b in zip(v, v[1:]):
+            m = a + (b - a) / 2
+            if a < m < b:
+                cand.add(m)
         grid.append((k, sorted(cand)))
     n = 1
     for _, c in grid:
@@ -412,13 +457,25 @@ def freeze(fdir, now=None, write=True):
     old = _jsonl(path)
     seen = {(r.get('frame'), r.get('rev')): r for r in old if r.get('kind') in ('frame-origin', 'frame-invalid')}
     flagged = {(r.get('frame'), r.get('rev'), r.get('fp')) for r in old if r.get('kind') == 'frame-mismatch'}
+    flagged |= {(r.get('frame'), 'struct', (r.get('why') or [''])[0]) for r in old if r.get('kind') == 'frame-invalid' and not r.get('fp')}
+    # 보관본 이전(12/13 전) 채점 줄도 정식 기간으로 본다 — 같은 기간을 두 번 정식 평균에 넣지 않게(두 번째 시각 8)
+    legacy = [{'kind': 'frame-origin', 'frame': r.get('frame'), 'official': True, 'ref': r.get('ref', ''), 'next_check': r.get('next_check', ''), 'rev': r.get('rev')}
+              for r in _jsonl(os.path.join(fdir, 'scores.jsonl')) if r.get('kind') == 'frame-score' and 'official' not in r]
     new = []
     for p in sorted(glob.glob(os.path.join(fdir, '*.json'))):
         try:
             fr = json.load(open(p, encoding='utf-8'))
         except (OSError, ValueError):
             continue
-        if not isinstance(fr, dict) or not fr.get('id') or fr.get('state') == '버림':
+        if not isinstance(fr, dict) or fr.get('state') == '버림':
+            continue
+        se = structure_err(fr)
+        if se:
+            fid = fr.get('id') if isinstance(fr.get('id'), str) else os.path.basename(p)
+            if (fid, 'struct', se) not in flagged:
+                r = {'kind': 'frame-invalid', 'frame': fid, 'rev': fr.get('rev') if isinstance(fr.get('rev'), int) else None, 'at': now, 'why': [se]}
+                new.append(r)
+                flagged.add((fid, 'struct', se))
             continue
         key, fp = (fr['id'], fr.get('rev')), fingerprint(fr)
         if key in seen and not (seen[key].get('kind') == 'frame-invalid' and seen[key].get('fp') != fp):   # 거절된 rev는 고치면 다시 검사
@@ -435,7 +492,7 @@ def freeze(fdir, now=None, write=True):
         else:
             ref = str(fr.get('updated') or fr.get('born') or '')[:10]
             nc = str(fr.get('next_check'))[:10]
-            overl = [o for o in old + new if o.get('kind') == 'frame-origin' and o.get('frame') == key[0] and o.get('official')
+            overl = [o for o in legacy + old + new if o.get('kind') == 'frame-origin' and o.get('frame') == key[0] and o.get('official')
                      and o.get('ref', '') < nc and ref < o.get('next_check', '')]
             r = {'kind': 'frame-origin', 'frame': key[0], 'rev': key[1], 'fp': fp, 'at': now, 'ref': ref, 'next_check': nc,
                  'base': _base_values(fr, ref), 'scenarios': [{k: sc.get(k) for k in ('s', 'p', 'rule')} for sc in fr['scenarios']],
@@ -479,8 +536,10 @@ def score_frame(fr, today, cards_dir=None, base=None):
     others = [r['truth'] for r in rows if r['state'] != 'else']
     for r in rows:
         if r['state'] == 'else':
-            if all(t is not None for t in others):
-                r['truth'], r['state'] = (not any(others)), '채점 완료'
+            if any(t is True for t in others):
+                r['truth'], r['state'] = False, '채점 완료'
+            elif all(t is False for t in others):
+                r['truth'], r['state'] = True, '채점 완료'
             else:
                 r['state'] = '판정 불가'
     for r in rows:
@@ -515,6 +574,8 @@ def run(fdir, today=None, write=True):
     for o in _jsonl(os.path.join(fdir, 'origins.jsonl')) + ([] if write else fz):
         if o.get('kind') != 'frame-origin':
             continue
+        if (o.get('frame'), o.get('rev'), o.get('next_check')) in done or str(o.get('next_check') or '9999') >= today:
+            continue   # 이미 채점했거나 아직 만기 전 — 풀을 읽지 않음(두 번째 시각 9)
         r = score_frame(o, today, cards_dir)
         if r and (r['frame'], r['rev'], r['next_check']) not in done:
             new.append(r)
@@ -531,18 +592,37 @@ def apply_patch(fdir, patch, hub=None, sat=None, now=None):
     patch = {sat, base_rev, frame:{… rev = base_rev+1}} — 토 B가 week 묶음의 frames를 보고 만든 수정안(드라이브),
     일 A ⑥이 최종 claim·rival·decides와 대조해 승인(approved: true). 서버는 실제 공개된 판(issues/index.json의 그 토)일 때만 한 번 반영."""
     fr = (patch or {}).get('frame') or {}
-    if not patch.get('approved'):
-        return 1, '승인 안 됨(approved: true 없음) — 반영하지 않음'
+    if patch.get('approved') is not True:
+        return 1, '승인 안 됨(approved가 불리언 true가 아님) — 반영하지 않음'
+    se = structure_err(fr)
+    if se:
+        return 1, '모양 거절: ' + se
     if hub and sat:
         idx = jload_safe(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json')) or {}
         if not any(str(i.get('date')) == sat for i in idx.get('issues') or []):
             return 1, f'{sat} 판이 공개되지 않음 — 공개된 판의 수정안만 반영'
         if str(patch.get('sat')) != sat:
             return 1, f'수정안 판 {patch.get("sat")} ≠ 공개 판 {sat}'
-    p = os.path.join(fdir, f'{fr.get("id")}.json')
+        import hashlib
+        hp = os.path.join(hub, 'core', 'seokonomy', 'hold', sat, 'seokonomy.json')
+        try:
+            got = hashlib.sha256(open(hp, 'rb').read()).hexdigest()
+        except OSError:
+            return 1, f'잠근 대기판 {hp} 없음 — 어느 원고가 나갔는지 모름'
+        if patch.get('draft_sha') != got:
+            return 1, f'승인한 원고 지문 {str(patch.get("draft_sha"))[:12]} ≠ 실제 잠근 대기판 {got[:12]} — 1차판 복구·후보 교체로 다른 원고가 나감(반영 안 함)'
+    p = os.path.join(os.path.abspath(fdir), f'{fr["id"]}.json')
+    if os.path.dirname(p) != os.path.abspath(fdir):
+        return 1, '경로가 frames/ 밖'
+    if str(fr.get('updated') or '')[:10] < str(sat or '')[:10]:
+        return 1, f'updated {fr.get("updated")}가 공개 판 {sat}보다 앞'
+
     cur = jload_safe(p) if fr.get('id') else None
     cur_rev = int((cur or {}).get('rev') or 0)
     if cur and int(fr.get('rev') or 0) == cur_rev and fingerprint(cur) == fingerprint(fr):
+        if not any(o.get('kind') == 'frame-origin' and o.get('frame') == fr['id'] and o.get('rev') == cur_rev for o in _jsonl(os.path.join(fdir, 'origins.jsonl'))):
+            freeze(fdir, now=now)   # 지난번에 파일만 쓰고 보관이 빠졌으면 마저(두 번째 시각 10)
+            return 0, f'{fr["id"]} rev {cur_rev} 보관 마저 함'
         return 2, '이미 반영됨'
     if int(patch.get('base_rev') or 0) != cur_rev:
         return 1, f'기준 rev {patch.get("base_rev")} ≠ 장부 rev {cur_rev} — 그사이 바뀐 면(다시 만들 것)'
@@ -551,7 +631,10 @@ def apply_patch(fdir, patch, hub=None, sat=None, now=None):
     errs = validate(fr)
     if errs:
         return 1, '등록 검사 거절: ' + ' / '.join(errs[:3])
-    json.dump(fr, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(fr, fh, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)   # 쓰다 멈춰도 면 파일이 깨지지 않게
     freeze(fdir, now=now)
     return 0, f'{fr["id"]} rev {fr["rev"]} 반영·보관'
 
@@ -709,9 +792,16 @@ def selftest():
     r2['scenarios'][0]['p'], r2['scenarios'][1]['p'] = 0.35, 0.45
     hub = os.path.join(tmp, 'hub'); os.makedirs(os.path.join(hub, 'core', 'seokonomy', 'issues'))
     json.dump({'issues': [{'issue': 1, 'date': '2026-12-12'}]}, open(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), 'w'))
-    pt = {'sat': '2026-12-12', 'base_rev': 1, 'frame': r2}
+    import hashlib
+    hd = os.path.join(hub, 'core', 'seokonomy', 'hold', '2026-12-12'); os.makedirs(hd)
+    open(os.path.join(hd, 'seokonomy.json'), 'w').write('{"v":1}')
+    sha = hashlib.sha256(b'{"v":1}').hexdigest()
+    pt = {'sat': '2026-12-12', 'base_rev': 1, 'frame': r2, 'draft_sha': sha}
     assert apply_patch(fdir, pt, hub, '2026-12-12')[0] == 1                          # 승인 없음
+    assert apply_patch(fdir, dict(pt, approved='false'), hub, '2026-12-12')[0] == 1   # 문자열은 승인 아님
     pt['approved'] = True
+    assert apply_patch(fdir, dict(pt, draft_sha='x'), hub, '2026-12-12')[0] == 1      # 다른 원고가 나감
+    assert apply_patch(fdir, dict(pt, frame=dict(r2, id='F-../../x')), hub, '2026-12-12')[0] == 1   # 경로 밖
     assert apply_patch(fdir, pt, hub, '2026-12-19')[0] == 1                          # 공개 안 된 판
     assert apply_patch(fdir, dict(pt, base_rev=0), hub, '2026-12-12')[0] == 1        # 기준 rev 다름
     rc, why = apply_patch(fdir, pt, hub, '2026-12-12', now='2026-12-13T07:10+09:00')
@@ -737,11 +827,26 @@ def selftest():
     r = score_frame(far, '2026-12-12')
     assert r and r['kind'] == 'frame-reject' and '3개월' in r['why'], r          # 확인일 3개월 넘음 → 거부
     assert horizon_err(dict(far, next_check='2027-02-10')) is None                 # 2개월 = 기본, 통과
+    # 두 번째 시각: 가까운 두 문턱 사이 빈틈, 확인일이 기준일 앞, 모양 틀린 면이 작업을 멈추지 않음, 모르는 고리
+    g = json.loads(json.dumps(fr)); g['scenarios'][1]['rule'] = 'chg(px:MU)>20.0000001'
+    assert any(x.startswith('빈틈') for x in validate(g)), validate(g)
+    g = json.loads(json.dumps(fr)); g['next_check'] = '2026-12-01'
+    assert any('뒤가 아님' in x for x in validate(g))
+    g = json.loads(json.dumps(fr)); g['scenarios'][1]['rule'] = 'line(L-zz-9)'
+    assert any('고리 사전' in x for x in validate(g)), validate(g)
+    json.dump({'id': 'F-bad', 'rev': 1, 'scenarios': [None]}, open(os.path.join(fdir, 'F-bad.json'), 'w'))
+    fz = freeze(fdir)
+    assert [x['kind'] for x in fz] == ['frame-invalid'] and freeze(fdir) == [], fz
+    # 기준값 null 보관 → 풀에서 다시 읽지 않고 판정 불가
+    assert eval_rule('chg(px:MU)>0', '2026-12-18', '2026-12-11', base={'px:MU': None})[0] is None
     # else 갈래 채점: 다른 갈래가 모두 거짓이면 참
     eo = {'frame': 'F-e', 'rev': 1, 'ref': '2026-12-11', 'next_check': '2026-12-18', 'official': True,
           'scenarios': [{'s': 'a', 'p': 0.3, 'rule': 'chg(px:MU)<0'}, {'s': 'b', 'p': 0.7, 'rule': 'else'}]}
     r = score_frame(eo, '2026-12-19')
     assert [x['truth'] for x in r['scenarios']] == [False, True] and 'brier_multi' in r, r
+    eo2 = dict(eo, scenarios=[{'s': 'a', 'p': 0.3, 'rule': 'chg(px:MU)>0'}, {'s': 'n', 'p': 0.1, 'rule': 'px:NOPE>1'}, {'s': 'b', 'p': 0.6, 'rule': 'else'}])
+    r = score_frame(eo2, '2026-12-19')
+    assert r['scenarios'][2]['truth'] is False, r                                     # 하나가 참이면 else는 거짓(다른 값이 없어도)
     print('frame_score selftest 통과')
 
 

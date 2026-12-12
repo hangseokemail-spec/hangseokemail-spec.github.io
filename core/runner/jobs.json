@@ -11846,7 +11846,7 @@
     }
    ],
    "cmd": [
-    "SAT=$(TZ=Asia/Seoul date -d 'yesterday' +%F); rm -rf \"$RUNNER_TMP/fp\" && mkdir -p \"$RUNNER_TMP/fp\" && (rclone copy \"seoks-drive:AI/석코노미/week/$SAT/frames-patch.json\" \"$RUNNER_TMP/fp/\" || true) && python3 \"$RUNNER_TMP/hub/core/thesis/frame_score.py\" apply --dir frames --patch \"$RUNNER_TMP/fp/frames-patch.json\" --hub \"$RUNNER_TMP/hub\" --sat \"$SAT\""
+    "SAT=$(TZ=Asia/Seoul date -d 'yesterday' +%F); D=\"seoks-drive:AI/석코노미/week/$SAT\"; rm -rf \"$RUNNER_TMP/fp\" && mkdir -p \"$RUNNER_TMP/fp\"; L=$(rclone lsf \"$D/\" 2>&1); RC=$?; if [ $RC -eq 3 ] || { [ $RC -eq 0 ] && ! printf '%s\\n' \"$L\" | grep -qx 'frames-patch.json'; }; then echo \"$SAT 수정안 없음 — 건너뜀\"; exit 0; fi; [ $RC -eq 0 ] || { echo \"드라이브 목록 실패 rc=$RC: $L\"; exit 1; }; rclone copy \"$D/frames-patch.json\" \"$RUNNER_TMP/fp/\" || { echo '드라이브 복사 실패'; exit 1; }; python3 \"$RUNNER_TMP/hub/core/thesis/frame_score.py\" apply --dir frames --patch \"$RUNNER_TMP/fp/frames-patch.json\" --hub \"$RUNNER_TMP/hub\" --sat \"$SAT\""
    ],
    "commit": {
     "paths": [
