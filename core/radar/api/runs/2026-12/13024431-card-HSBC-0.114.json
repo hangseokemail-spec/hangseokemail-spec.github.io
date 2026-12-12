@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-13T02:44:31+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-27-HSBC",
+ "usd": 0.1142,
+ "sec": 45.0,
+ "tokens_in": 20096,
+ "tokens_out": 5591,
+ "tokens": {
+  "in": 1415,
+  "out": 5591,
+  "cache_write": 17187,
+  "cache_read": 1494
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": [
+  {
+   "label": "HSBC 추출",
+   "model": "claude-sonnet-5-5",
+   "in": 106,
+   "out": 4618,
+   "cache_write": 17187,
+   "cache_read": 870,
+   "usd": 0.0894
+  },
+  {
+   "label": "HSBC 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1309,
+   "out": 973,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0248
+  }
+ ]
+}
