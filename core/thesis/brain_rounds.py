@@ -180,38 +180,51 @@ def _ledger_series(sid):
 
 
 def c_watch_score(ledger_dir, start, end, series_fn=None):
-    """C 변방 비공개 관찰(12/13 GPT 검토 결정 20) 채점 — L/digest/day/<날짜>/c_watch.json(start < 날짜 ≤ end)의 한 건마다
-    check_by가 end 이전이면: 후속 계열 ind가 적은 날 → check_by 사이 dir 방향으로 움직였나(맞음·틀림), 값이 없으면 미관측.
-    숫자만 돌려준다(카드·계열 이름 없음 — 보고서는 공개 허브)."""
+    """C 변방 비공개 관찰(12/13 GPT 검토 결정 20) 채점 — L/digest/day/<작성일>/c_watch.json 전부를 보고,
+    확인일 check_by가 이 회차(start < check_by ≤ end)에 든 관찰만 한 번 채점한다(작성일로 나누면 다음 회차에 빠짐 — 두 번째 시각 12/13).
+    지표: 후속 계열 ind가 작성일 → check_by 사이 dir 방향으로 움직였나(맞음·틀림), 값이 없으면 미관측. 확인일이 아직이면 대기.
+    업종 진입: 관찰의 sector가 확인일까지 대장 업종에 들었나는 sector_fn이 주어질 때만(없으면 '업종 미채점'으로 셈).
+    스키마 오류(dir이 +/- 아님, check_by가 작성일 뒤 8주 밖·날짜 아님, ind 없음)와 파일·계열 조회 오류는 따로 센다. 숫자만 돌려준다."""
     series_fn = series_fn or _ledger_series
-    out = {'n': 0, '맞음': 0, '틀림': 0, '미관측': 0, '대기': 0}
+    out = {'n': 0, '맞음': 0, '틀림': 0, '미관측': 0, '대기': 0, '업종 미채점': 0, '스키마 오류': 0, '조회 오류': 0}
     for p in sorted(glob.glob(os.path.join(ledger_dir or '', 'digest', 'day', '????-??-??', 'c_watch.json'))):
         d = os.path.basename(os.path.dirname(p))
-        if not (start < d <= end):
+        if d > end:
             continue
         try:
             doc = json.load(open(p, encoding='utf-8'))
         except (OSError, ValueError):
+            out['조회 오류'] += 1
             continue
         for w in (doc if isinstance(doc, list) else [doc]):
-            if not isinstance(w, dict) or not w.get('ind'):
+            by = str((w or {}).get('check_by') or '')[:10] if isinstance(w, dict) else ''
+            try:
+                ok_by = 0 < (dt.date.fromisoformat(by) - dt.date.fromisoformat(d)).days <= 56
+            except ValueError:
+                ok_by = False
+            if not isinstance(w, dict) or not w.get('ind') or str(w.get('dir')) not in ('+', '-') or not ok_by:
+                if d > start:
+                    out['스키마 오류'] += 1
                 continue
+            if by <= start:
+                continue          # 앞 회차에서 이미 채점
             out['n'] += 1
-            by = str(w.get('check_by') or '')[:10]
-            if not by or by > end:
+            if by > end:
                 out['대기'] += 1
                 continue
             try:
                 rows = series_fn(w['ind'])
             except Exception:  # noqa: BLE001
-                rows = []
+                out['조회 오류'] += 1
+                continue
             a = [v for x, v in rows if x <= d]
             b = [v for x, v in rows if d < x <= by]
             if not a or not b:
                 out['미관측'] += 1
-                continue
-            sg = -1 if str(w.get('dir')) == '-' else 1
-            out['맞음' if sg * (b[-1] - a[-1]) > 0 else '틀림'] += 1
+            else:
+                sg = -1 if w['dir'] == '-' else 1
+                out['맞음' if sg * (b[-1] - a[-1]) > 0 else '틀림'] += 1
+            out['업종 미채점'] += 1   # 대장 업종 이력 파일이 생기면 sector로 진입 여부를 따로 셈
     return out
 
 
@@ -284,10 +297,17 @@ def selftest():
     lg = tempfile.mkdtemp()
     os.makedirs(os.path.join(lg, 'digest', 'day', '2026-12-20'))
     json.dump([{'card': 'c1', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-01-10'}, {'card': 'c2', 'ind': 'S:UP', 'dir': '-', 'check_by': '2027-01-10'},
-               {'card': 'c3', 'ind': 'S:NONE', 'dir': '+', 'check_by': '2027-01-10'}, {'card': 'c4', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-02-20'}],
+               {'card': 'c3', 'ind': 'S:NONE', 'dir': '+', 'check_by': '2027-01-10'}, {'card': 'c4', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-02-10'}],
               open(os.path.join(lg, 'digest', 'day', '2026-12-20', 'c_watch.json'), 'w'))
     fs = lambda sid: [('2026-12-19', 1.0), ('2027-01-05', 2.0)] if sid == 'S:UP' else []
-    assert c_watch_score(lg, '2026-12-12', '2027-01-13', fs) == {'n': 4, '맞음': 1, '틀림': 1, '미관측': 1, '대기': 1}
+    r1 = c_watch_score(lg, '2026-12-12', '2027-01-13', fs)
+    assert (r1['n'], r1['맞음'], r1['틀림'], r1['미관측'], r1['대기'], r1['스키마 오류']) == (4, 1, 1, 1, 1, 0), r1
+    r2 = c_watch_score(lg, '2027-01-13', '2027-02-12', fs)   # 확인일 2/10짜리는 다음 회차에 채점(작성일로 나누면 빠지던 것)
+    assert (r2['n'], r2['맞음'], r2['대기']) == (1, 1, 0), r2
+    assert c_watch_score(lg, '2027-02-12', '2027-03-12', fs)['n'] == 0      # 다시 세지 않음
+    json.dump([{'card': 'c5', 'ind': 'S:UP', 'dir': '', 'check_by': '2027-01-10'}, {'card': 'c6', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-06-01'}],
+              open(os.path.join(lg, 'digest', 'day', '2026-12-20', 'c_watch.json'), 'w'))
+    assert c_watch_score(lg, '2026-12-12', '2027-01-13', fs)['스키마 오류'] == 2   # 방향 빔 · 8주 밖 확인일
     print('brain_rounds selftest 통과 — 1회차', round_date(1), '· 2회차', round_date(2), '· 3회차', round_date(3))
     return 0
 

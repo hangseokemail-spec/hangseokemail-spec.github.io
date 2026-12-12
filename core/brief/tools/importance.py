@@ -992,14 +992,18 @@ F_MIN_SD = 1.0              # 실물 경로: 대상 계열 변화가 주장 방�
 SCORE_VER = 'preempt-2026-12-15.1'   # 채점 정의 판 — .1: 포착/적중 분리·남은 몫 사유·Y8 창 끝·독자 리드(GPT 검토 결정 2·4·5, 12/15 판부터)
 
 
-def _win_end(after, until, n):
-    """창 끝 날짜 — 익었으면 실제 n번째 세션, 아니면 평일 n개로 어림(예정일)."""
-    win = [x for x in (after or []) if x[0] <= until][:n]
-    if len(win) >= n:
-        return win[n - 1][0], True
-    base = _ld(win[-1][0]) if win else _ld(until)
-    left = n - len(win)
-    d = base
+def _win_end(ctx, t_sel, until, n):
+    """창 끝 날짜 — 공통 거래일 달력(BENCH)에서 선정 직전 세션 다음부터 n번째 세션. 달력이 모자라면 그 끝에서 평일로 어림(예정일).
+    시장·실물 경로와 무관하게 선정일로만 정해져 다시 돌려도 밀리지 않는다(12/13 두 번째 시각 GPT·제미나이). → (날짜, 익음)"""
+    eve = eve_session(t_sel)
+    cal = [d for d in _tdays(ctx) if d > eve]
+    if len(cal) >= n and cal[n - 1] <= until:
+        return cal[n - 1], True
+    have = [d for d in cal if d <= until]
+    if len(have) >= n:
+        return have[n - 1], True
+    d = _ld(have[-1]) if have else _ld(eve)
+    left = n - len(have)
     while left > 0:
         d += dt.timedelta(days=1)
         if d.weekday() < 5:
@@ -1054,15 +1058,15 @@ def label(ctx, c, t_sel, until):
     out, mx, hit, path, ends, F = {}, {}, {}, {}, {}, {}
     for k, n in list(WINDOWS.items()) + list(MAX_WINDOWS.items()):
         dst = mx if k in MAX_WINDOWS else out
-        end, ripe = _win_end(after, until, n)
+        end, ripe = _win_end(ctx, t_sel, until, n)
         if k in WINDOWS:
             ends[k] = end
         fr = real_F(ctx, c, t_sel, end) if ripe else None
         if k in WINDOWS:
             F[k] = fr
         mcap = mhit = None
-        if after is not None and sd and ripe:
-            win = [x for x in after if x[0] <= until][:n]
+        win = [x for x in (after or []) if x[0] <= end][:n] if ripe else []
+        if sd and ripe and len(win) >= n:
             car = sum(v for _, v in win)
             thr = 2 * sd * math.sqrt(n)
             mcap, mhit = abs(car) >= thr, bool(sg) and sg * car >= thr
@@ -1091,31 +1095,38 @@ def label(ctx, c, t_sel, until):
     out['hit'], out['path'], out['end'] = hit, path, ends
     out['F'] = {k: v for k, v in F.items() if v} or None
     out['dir_ok'] = any(v is not None for v in hit.values())   # 방향 판정 가능 — 채널 학습(lead_src·방 성적)은 이것만
-    # 남은 몫 = CAR(t_sel→창 끝)/CAR(t_sel−20일→창 끝) — 카드 방향, 4주 창. 총변화가 사전 최소 폭(2σ√N)을 넘고 카드 방향일 때만 값.
+    # 남은 몫 = CAR(t_sel→창 끝)/CAR(t_sel−20일→창 끝) — 카드 방향, 창마다(remain_w). 총변화가 사전 최소 폭(2σ√N)을 넘고 카드 방향일 때만 값.
     er = _excess(ctx, c)
-    rem, why = None, None
-    if not sg:
-        why = '방향 없음'
-    elif er:
-        ds = [d for d, _ in er]
-        i0 = _tidx(ds, t_sel)
-        if i0 is not None and i0 >= 20 and i0 + WINDOWS['Y4'] <= len(ds) and ds[min(len(ds) - 1, i0 + WINDOWS['Y4'] - 1)] <= until:
-            end = i0 + WINDOWS['Y4']
-            a = sum(v for _, v in er[i0:end]) * sg
-            tot = sum(v for _, v in er[i0 - 20:end]) * sg
-            sd0 = statistics.pstdev([v for _, v in er[max(0, i0 - 80):i0 - 20]] or [0.0])
-            floor = REMAIN_MIN_Z * sd0 * math.sqrt(20 + WINDOWS['Y4']) if sd0 else 1e-9
-            if tot < 0 and abs(tot) >= floor:
-                why = '방향 역전'            # 총변화가 주장 반대 — 남은 몫 미정(예: 전 +1·후 −6)
-            elif abs(tot) < floor:
-                why = '분모 미달'
-            else:
-                rem = round(max(0.0, min(1.0, a / tot)), 3)   # 전에 반대로 갔다가 뒤에 다 간 경우 1로 자름, 뒤가 반대면 0
-        else:
-            why = '창 미완'
+    rw, ww = {}, {}
+    for k, n in WINDOWS.items():
+        rw[k], ww[k] = _remain(er, sg, t_sel, ends[k], n, until)
+    out['remain_w'], out['remain_why_w'] = rw, ww
+    rem, why = rw['Y4'], ww['Y4']   # 대표(옛 칸) = 4주
     out['remain'] = rem
     out['remain_why'] = why
     return out
+
+
+def _remain(er, sg, t_sel, end, n, until):
+    """한 창의 남은 몫 → (값 0~1 또는 None, 사유)."""
+    if not sg:
+        return None, '방향 없음'
+    if not er:
+        return None, '시장 자료 없음'
+    ds = [d for d, _ in er]
+    i0 = _tidx(ds, t_sel)
+    if i0 is None or i0 < 20 or end > until or i0 + n > len(ds) or ds[i0 + n - 1] > until:
+        return None, '창 미완'
+    j = i0 + n
+    a = sum(v for _, v in er[i0:j]) * sg
+    tot = sum(v for _, v in er[i0 - 20:j]) * sg
+    sd0 = statistics.pstdev([v for _, v in er[max(0, i0 - 80):i0 - 20]] or [0.0])
+    floor = REMAIN_MIN_Z * sd0 * math.sqrt(20 + n) if sd0 else 1e-9
+    if tot < 0 and abs(tot) >= floor:
+        return None, '방향 역전'
+    if abs(tot) < floor:
+        return None, '분모 미달'
+    return round(max(0.0, min(1.0, a / tot)), 3), None
 
 
 def lead_days(ctx, t_sel, times):
@@ -1141,10 +1152,15 @@ def verdict(rec, win=None):
     h = (lb.get('hit') or {}).get(win) if isinstance(lb.get('hit'), dict) else None
     real_only = ((lb.get('path') or {}).get(win) == '실물')
     ld, rem = rec.get('lead'), lb.get('remain')
+    if isinstance(rec.get('lead_w'), dict) and win in rec['lead_w']:   # 그 창 끝까지 본 리드(창 뒤 보도·반응은 안 셈)
+        ld = rec['lead_w'][win]
+    if isinstance(lb.get('remain_w'), dict) and win in lb['remain_w']:
+        rem = lb['remain_w'][win]
     if y is None:
         return '대기'
     if rec.get('selected'):
-        lead_ok = (ld is not None and ld >= 5) or (real_only and ld is None and (rec.get('state') or {}).get('lead') == '우측 검열')
+        cens = ((rec.get('lead_w_state') or {}).get(win) if isinstance(rec.get('lead_w_state'), dict) else None) or (rec.get('state') or {}).get('lead')
+        lead_ok = (ld is not None and ld >= 5) or (real_only and ld is None and cens == '우측 검열')
         rem_ok = (rem is not None and rem >= 0.5) or real_only   # 실물 경로는 t_sel 뒤 움직임만 재므로 남은 몫 대신
         if h == 1 and lead_ok and rem_ok:
             return '선점 적중'
@@ -1166,17 +1182,14 @@ def learn_ok(rec):
 
 def _pub_session(ctx, ts):
     """공개 시각 → 독자가 처음 쓸 수 있는 미국 정규장 세션(장 시작 09:30 ET 전이면 그날, 뒤면 다음 세션)의 자리."""
-    try:
-        t = dt.datetime.fromisoformat(str(ts))
-    except ValueError:
+    t = _ts(ts)
+    if t is None:
         return None
-    if t.tzinfo is None:
-        t = t.replace(tzinfo=KST)
     try:
         from zoneinfo import ZoneInfo
         ny = t.astimezone(ZoneInfo('America/New_York'))
     except Exception:  # noqa: BLE001
-        ny = t.astimezone(dt.timezone(dt.timedelta(hours=-5)))
+        return None   # 뉴욕 시간대를 모르면 서머타임 경계가 틀릴 수 있어 결측
     d = ny.date() if (ny.hour, ny.minute) < (9, 30) else ny.date() + dt.timedelta(days=1)
     return _tidx(_tdays(ctx), d.isoformat())
 
@@ -1228,13 +1241,26 @@ def public_times(since, until):
         ed = _load(os.path.join(EDITIONS, f), {}) or {}
         if ed.get('state') != 'published' or ed.get('rehearsal') or ed.get('sample'):
             continue
-        base = ed.get('published_at') or f'{d}T08:30+09:00'
+        base = _ts(ed.get('published_at'))
         for h in (ed.get('front') or {}).get('hot') or []:
-            at = h.get('added_at') or base
+            at = _ts(h.get('added_at')) or base
+            if at is None:
+                continue   # 공개 시각을 모르면 독자 리드 결측(가정하지 않음)
             for cid in h.get('cards') or []:
-                if cid not in out or str(at) < str(out[cid]):
-                    out[cid] = at
-    return out
+                if cid not in out or at < out[cid][0]:
+                    out[cid] = (at, at.isoformat(timespec='minutes'))
+    return {k: v[1] for k, v in out.items()}
+
+
+def _ts(x):
+    """ISO 시각 → UTC 기준 비교되는 datetime(시간대 없으면 KST). 못 읽으면 None."""
+    if not x:
+        return None
+    try:
+        t = dt.datetime.fromisoformat(str(x).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=KST)
 
 
 def preempt(ctx, cards_by_day, imp_by_day, since, until):
@@ -1269,7 +1295,11 @@ def preempt(ctx, cards_by_day, imp_by_day, since, until):
                    'state': {'crowd': sc, 'cons': sn, 'px': sp, 'lead': ls, 'reader': rs}, 'lead': ld, 'selected': bool(in_sel),
                    'I': x.get('I'), 'quiet': bool(x.get('L') is not None and x.get('P') is not None and x['L'] >= 0.6 and x['P'] >= 0.6),
                    'K': x.get('K'), 'label': label(ctx, c, t_sel, until),
-                   'ver': x.get('ver') or VER, 'ed': t_sel or day, 'score_ver': SCORE_VER}   # 판정은 선정 당시 규칙판·판 날짜에 귀속(결정 4)
+                   'ver': x.get('ver') or '미상', 'ed': t_sel or day, 'score_ver': SCORE_VER}   # 판정은 선정 당시 규칙판·판 날짜에 귀속(결정 4)
+            lw, lws = {}, {}
+            for w, e in (rec['label'].get('end') or {}).items():
+                lw[w], lws[w] = lead_days(ctx, t_sel, [t for t in (tc, tn, tp) if t and t <= e])
+            rec['lead_w'], rec['lead_w_state'] = lw, lws
             rec['verdict'] = verdict(rec)
             rec['verdicts'] = {w: verdict(rec, w) for w in WINDOWS}   # 회차별 창(1회 y5 · 2회 Y4 · 3회 Y8)
             rec['learn'] = learn_ok(rec)
@@ -2081,6 +2111,12 @@ def selftest():
     assert lbr['Y4'] == 1 and lbr['hit']['Y4'] == 1 and lbr['path']['Y4'] == '실물' and lbr['F']['Y4']['hit'] == 1, lbr
     rr_ = {'selected': True, 'lead': None, 'state': {'lead': '우측 검열'}, 'label': lbr, 'quiet': True}
     assert verdict(rr_) == '선점 적중' and learn_ok(rr_)
+    cn = dict(cr, id='un', event_id='un', syms=[])                             # 종목·가격 없는 업황 카드도 실물만으로 창이 익음(두 번째 시각)
+    lbn0 = label(ctx3, cn, sel_day, day)
+    assert lbn0['Y4'] == 1 and lbn0['hit']['Y4'] == 1 and lbn0['remain_why'] == '시장 자료 없음', lbn0
+    assert label(ctx, cu, sel_day, days[-3])['end'] == lb['end'] or label(ctx, cu, sel_day, days[-3])['end']['Y4'] == lb['end']['Y4']   # 창 끝은 평가일에 안 밀림
+    l5a, l5b = label(ctx, cu, sel_day, lb['end']['y5']), lb
+    assert l5a['y5'] == l5b['y5'] and l5a['remain_w']['y5'] == l5b['remain_w']['y5']   # 5일 창 결과는 뒤 자료가 붙어도 그대로
     lbn = label(ctx3, dict(cr, stance=None), sel_day, day)
     assert lbn['Y4'] == 1 and lbn['hit']['Y4'] is None and lbn['remain_why'] == '방향 없음'   # 방향 없는 카드 — 포착만, 적중은 판정 불가
     assert not learn_ok({'label': {'Y4': 1, 'hit': {'Y4': None}, 'dir_ok': False}})        # 방향 판정 불가 → 채널 학습에서 뺌
@@ -2088,6 +2124,7 @@ def selftest():
     assert _pub_session(ctx, sel_day + 'T08:30+09:00') == _tidx(_tdays(ctx), sel_day)
     rl_, rs_ = reader_lead(ctx, sel_day + 'T08:30+09:00', [tc, tp])
     assert rl_ == ld and rs_ is None and reader_lead(ctx, None, [tc])[1] == '비공개'
+    assert '2026-12-12T00:00Z' < '2026-12-12T08:30+09:00' and _ts('2026-12-12T00:00Z') > _ts('2026-12-12T08:30+09:00') and _ts('2026-12-11T23:00:00Z') > _ts('2026-12-12T07:30+09:00')   # 표기가 달라도 UTC로 비교
     recs = preempt(ctx, {sel_day: [cu]}, {sel_day: {'u': {'I': 90, 'L': 0.8, 'P': 0.7}}}, sel_day, day)
     assert len(recs) == 1 and recs[0]['t_code'] == sel_day and not recs[0]['selected'], recs
     assert score_summary(recs, day)['n'] == 1

@@ -305,15 +305,21 @@ def brief_metrics(P, date):
             if n2 == 0:
                 why['M2'] = why['M3'] = why['M4'] = '옛 순서 카드 채점 줄이 모자람(채점 대상 = 지면 + 코드 I 상위 20) — 전략실 판정 때 재계산'
         # M7 — 선점 구제(조용한 선행) 헛짚음률. 헛짚음 = 대상·부호 적중 아님(결정 2). 4주 ≤60%, 8주 ≤50%(3회차부터 정식), 13주는 판정 안 함
+        # 분모 = 그 창의 방향 적중값(label.hit[창])이 0·1인 선정 구제 줄만, 실패 = hit 0(두 번째 시각 12/13). 미판정·옛 정의 줄은 따로 셈
         m7 = {}
         for win, cap in (('Y4', 0.60), ('Y8', 0.50)):
-            q = [x for x in recs.values() if x.get('quiet') and x.get('selected') and _verdict_w(x, win) not in (None, '대기')]
-            if q:
-                rt, n = _rate([_verdict_w(x, win) == '헛짚음' for x in q])
-                m7[win] = {'rate': rt, 'n': n, 'pass': rt <= cap, 'by_ver': _by_ver(q)}
+            qs = [x for x in recs.values() if x.get('quiet') and x.get('selected')]
+            hv = lambda x: ((x.get('label') or {}).get('hit') or {}).get(win) if isinstance((x.get('label') or {}).get('hit'), dict) else 'old'
+            q = [x for x in qs if hv(x) in (0, 1)]
+            undet = sum(1 for x in qs if hv(x) is None and ((x.get('label') or {}).get(win) is not None))
+            old = sum(1 for x in qs if hv(x) == 'old')
+            if q or undet or old:
+                rt, n = _rate([hv(x) == 0 for x in q])
+                m7[win] = {'rate': rt, 'n': n, 'pass': None if rt is None else rt <= cap, 'undetermined': undet, 'old_def': old, 'by_ver': _by_ver(q)}
         if m7:
-            first = m7.get('Y4') or m7.get('Y8')
-            M['M7'] = dict(first, w=m7)
+            ps = [v['pass'] for v in m7.values() if v['pass'] is not None]
+            M['M7'] = {'rate': (m7.get('Y4') or {}).get('rate'), 'n': (m7.get('Y4') or {}).get('n'), 'w': m7,
+                       'pass': None if not ps else all(ps)}   # 익은 창 모두 통과해야 — 3회차 Y8 실패가 가려지지 않게(회차 지위는 brain_rounds)
         else:
             why['M7'] = '라벨 익은 구제 글 없음'
         # M8 — K 아래 1/3 대 위 1/3 선점 적중률(수집만)
@@ -326,16 +332,15 @@ def brief_metrics(P, date):
             why['M8'] = '라벨 익은 줄 6건 미만'
     # M5 — 빠른 트랙 거짓 통과(무작위 1,000회)
     m5 = _load(P.m5) or {}
-    a = (m5.get('adopted_p_shadow_0.09') or {}).get('mean')
-    o = (m5.get('old_gate_NW_1sigma') or {}).get('pass')
     import gate as _G
-    if a is None:
+    mr = _G.m5_rate(m5)   # m5_real·gate.py m5 두 꼴 모두
+    o = (m5.get('old_gate_NW_1sigma') or m5.get('old_gate') or {}).get('pass')
+    if mr is None:
         why['M5'] = 'core/thesis/memory/m5.json 없음(gate.py m5)'
-    elif m5.get('seed') in _G.TUNE_SEEDS:   # 0.09를 정할 때 본 씨앗 — 판정에 안 씀(결정 3)
-        M['M5'] = {'new': a, 'old': o, 'pass': None, 'at': m5.get('at'), 'seed': m5.get('seed')}
-        why['M5'] = '문턱 조정에 쓴 씨앗으로 잰 값 — 다른 씨앗으로 다시 잼(gate.py m5 / m5_real.py)'
     else:
-        M['M5'] = {'new': a, 'old': o, 'pass': _G.m5_ok(m5), 'at': m5.get('at'), 'seed': m5.get('seed')}
+        M['M5'] = {'new': mr['rate'], 'old': o, 'pass': _G.m5_ok(m5), 'at': m5.get('at'), 'seed': mr['seed']}
+        if mr['tuning']:   # 0.09를 정할 때 본 씨앗이거나 씨앗 모름 — 판정 보류(결정 3)
+            why['M5'] = '문턱 조정에 쓴 씨앗(또는 씨앗 모름)으로 잰 값 — 다른 씨앗으로 다시 잼(gate.py m5 / m5_real.py)'
     # M6 — 놓침(빠른·느린 사건)
     ms = [m for m in _jl(P.misses) if FREEZE_FROM <= str(m.get('day') or '') <= date]
     M['M6'] = {'n': len(ms), 'fast': sum(1 for m in ms if m.get('kind', 'fast') == 'fast'),
@@ -845,7 +850,7 @@ def selftest():
         assert '5b' in g['trips'] and not os.path.exists(P.fallback) and not os.path.isdir(P.inbox), g
         assert g['conds']['1']['state'] == 'unknown' and g['conds']['4b']['state'] == 'unknown', {k: g['conds'][k] for k in ('1', '4b')}
         # 하루 지표 — 장부 없으면 M1 등은 null+까닭, M5는 m5.json, M9 건수
-        _save(os.path.join(root, 'core', 'thesis', 'memory', 'm5.json'), {'adopted_p_shadow_0.09': {'mean': 0.09}, 'old_gate_NW_1sigma': {'pass': 0.625}, 'at': '2026-12-09'})
+        _save(os.path.join(root, 'core', 'thesis', 'memory', 'm5.json'), {'adopted_p_shadow_0.09': {'mean': 0.09}, 'old_gate_NW_1sigma': {'pass': 0.625}, 'at': '2026-12-09', 'seed': 12})
         doc = daily(Paths(hub=root, now=now), '2026-12-12')
         b = doc['brief']
         assert b['M1'] is None and 'M1' in b['why'] and b['M5']['pass'] is True and b['M9']['hot_n'] == 8 and b['M9']['hot_ok'], b

@@ -477,7 +477,7 @@ def m5(runs=1000, n_surr=N_SURR, old_runs=200, seed=M5_SEED, today='2026-12-09',
     return {'runs': n, 'n_surr': n_surr, 'new_shadow_pass': round(new_pass / n, 4) if n else None,
             'new_formal_p_pass': round(formal / n, 4) if n else None, 'p_le_shadow': round(unif, 4) if unif is not None else None, 'p_shadow': P_SHADOW,
             'old_gate': old, 'cache_cells': len(_NULL), 'sec': round(time.time() - t0, 1), 'seed': seed,
-            'ok': (new_pass / n <= 0.10) if n else None, 'at': today, 'tuning_seed': seed in TUNE_SEEDS}
+            'ok': (new_pass / n <= 0.10) if (n and seed not in TUNE_SEEDS) else None, 'at': today, 'tuning_seed': seed in TUNE_SEEDS}
 
 
 def old_gate_rate(runs, seed, today):
@@ -506,12 +506,26 @@ def old_gate_rate(runs, seed, today):
     return {'runs': n, 'pass': round(passed / n, 4) if n else None}
 
 
-def m5_ok(doc):
-    """M5 판정 — 문턱 조정에 쓴 씨앗(TUNE_SEEDS)으로 잰 값은 None(판정 안 함). 값 ≤ 0.10이면 True."""
-    if not isinstance(doc, dict) or doc.get('seed') in TUNE_SEEDS:
+def m5_rate(doc):
+    """M5 결과 두 꼴(m5_real.py의 adopted_p_shadow_0.09.mean · gate.py m5의 new_shadow_pass)을 한 모양으로.
+    → {'rate', 'seed'(정수 또는 None), 'tuning'(조정 씨앗이거나 씨앗 모름이면 True), 'runs', 'p_shadow'}. 꼴이 아니면 None."""
+    if not isinstance(doc, dict):
         return None
-    v = (doc.get('adopted_p_shadow_0.09') or {}).get('mean') if isinstance(doc.get('adopted_p_shadow_0.09'), dict) else doc.get('new_shadow_pass')
-    return None if v is None else v <= 0.10
+    a = doc.get('adopted_p_shadow_0.09')
+    v = a.get('mean') if isinstance(a, dict) else doc.get('new_shadow_pass')
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return None
+    sd = doc.get('seed')
+    sd = sd if isinstance(sd, int) and not isinstance(sd, bool) else (int(sd) if isinstance(sd, str) and sd.strip().isdigit() else None)
+    return {'rate': float(v), 'seed': sd, 'tuning': sd is None or sd in TUNE_SEEDS, 'runs': doc.get('runs'), 'p_shadow': doc.get('p_shadow', P_SHADOW)}
+
+
+def m5_ok(doc):
+    """M5 판정 — 씨앗을 모르거나 문턱 조정에 쓴 씨앗(TUNE_SEEDS)으로 잰 값은 None(보류). 값 ≤ 0.10이면 True."""
+    r = m5_rate(doc)
+    if r is None or r['tuning']:
+        return None
+    return r['rate'] <= 0.10
 
 
 # ── 시험 ──
@@ -549,6 +563,8 @@ def selftest():
     assert math.log(bf(0.99)) == 0.0 and bf(0.99) < bf(0.05) < bf(0.001)                   # 약한 결과가 강한 지지보다 커지지 않음
     assert min(BF_MAX, 1.0 / (-math.e * 0.99 * math.log(0.99))) == BF_MAX                  # 옛 식이면 p=0.99가 상한 20 — 고친 까닭
     assert m5_ok({'seed': 12, 'adopted_p_shadow_0.09': {'mean': 0.088}}) is True and m5_ok({'seed': 6, 'new_shadow_pass': 0.097}) is None
+    assert m5_ok({'seed': 20261213, 'new_shadow_pass': 0.12}) is False and m5_ok({'new_shadow_pass': 0.05}) is None   # gate.py 꼴도 읽음 · 씨앗 모름 = 보류
+    assert m5_ok({'seed': '6', 'adopted_p_shadow_0.09': {'mean': 0.05}}) is None and m5_rate({'seed': '12', 'new_shadow_pass': 0.05})['seed'] == 12
     lo = e['lo']
     episode(e, True, 0.5)
     assert e['lo'] > lo

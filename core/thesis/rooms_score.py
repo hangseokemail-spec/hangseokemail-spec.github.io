@@ -119,7 +119,7 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
                 seen.add(rk)
                 lb_ = (r or {}).get('label') or {}
                 # 채널 학습 입력은 방향 판정 가능 건만, 적중 = 사전 지정 대상·부호 일치(GPT 검토 결정 2, 12/13). 옛 줄(hit 칸 없음)은 Y4 그대로
-                y = (lb_.get('hit') or {}).get('Y4') if isinstance(lb_.get('hit'), dict) else lb_.get('Y4')
+                y = (lb_.get('hit') or {}).get('Y4') if isinstance(lb_.get('hit'), dict) else None   # 옛 줄(hit 없음)은 방향을 몰라 뺌 — preempt가 매번 다시 채점하니 곧 새 줄로 바뀜
                 if y is not None:   # 주별은 방마다 한 번
                     w = weeks.setdefault(week_of(day), {}).setdefault(rk, [0, 0, pk])
                     w[0] += 1
@@ -255,7 +255,7 @@ def selftest():
                 cid = f'{nm}-{di}-{j}'
                 cs.append({'id': cid, 'src': [{'src_key': f'telegram:{nm}', 'name': nm}], 'view': 3 if j == 0 else 1,
                            'lead': {'from': 'a', 'to': 'b'} if j == 0 else None})
-                recs.append({'card': cid, 'label': {'Y4': y}, 'verdict': '선점 적중' if y else '보통'})
+                recs.append({'card': cid, 'label': {'Y4': y, 'hit': {'Y4': y}}, 'verdict': '선점 적중' if y else '보통'})
         cards[day] = cs
     doc = score(cards, recs, {'src': {'telegram:루팡': [4, 2]}}, rooms, '2026-12-28')
     by = {r['room']: r for r in doc['rooms']}
@@ -275,8 +275,13 @@ def selftest():
     d3 = score({'2026-12-01': [{'event_id': None, 'src': [{'src_key': 'telegram:루팡'}]}]}, [{'label': {'Y4': 1}}], {}, rooms, '2026-12-01')
     assert d3['rooms'][0]['scored'] == 0
     d4 = score({'2026-12-01': [{'id': 'x', 'src': [{'src_key': 'telegram:루팡'}]}], '2026-12-08': [{'id': 'x', 'src': [{'src_key': 'telegram:루팡'}]}]},
-               [{'card': 'x', 'day': '2026-12-01', 'label': {'Y4': 1}}, {'card': 'x', 'day': '2026-12-08', 'label': {'Y4': 0}}], {}, rooms, '2026-12-08')
+               [{'card': 'x', 'day': '2026-12-01', 'label': {'Y4': 1, 'hit': {'Y4': 1}}}, {'card': 'x', 'day': '2026-12-08', 'label': {'Y4': 0, 'hit': {'Y4': 0}}}], {}, rooms, '2026-12-08')
     assert d4['rooms'][0]['hit_rate'] == 0.5, d4['rooms']
+    # 12/13 결정 2: 포착만 되고 방향이 틀린 줄(hit 0)은 적중 아님, 옛 줄(hit 없음)·방향 미판정(hit None)은 분모에서 뺌
+    d6 = score({'2026-12-01': [{'id': 'z', 'src': [{'src_key': 'telegram:루팡'}]}, {'id': 'o', 'src': [{'src_key': 'telegram:루팡'}]}, {'id': 'n', 'src': [{'src_key': 'telegram:루팡'}]}]},
+               [{'card': 'z', 'day': '2026-12-01', 'label': {'Y4': 1, 'hit': {'Y4': 0}}}, {'card': 'o', 'day': '2026-12-01', 'label': {'Y4': 1}},
+                {'card': 'n', 'day': '2026-12-01', 'label': {'Y4': 1, 'hit': {'Y4': None}}}], {}, rooms, '2026-12-01')
+    assert d6['rooms'][0]['scored'] == 1 and d6['rooms'][0]['hit_rate'] == 0.0, d6['rooms']
     # match·alias 두 원천 → 한 번만, kind·name만 있는 원천도 읽음
     d5 = score({'2026-12-01': [{'id': 'y', 'src': [{'src_key': 'telegram:이그전'}, {'kind': 'telegram', 'name': '이은택의 그림 전략'}]}]}, [], {}, rooms, '2026-12-01')
     assert d5['rooms'][0]['cards'] == 1, d5['rooms']
