@@ -1,8 +1,176 @@
 {
  "v": 1,
- "made": "2026-12-12T16:49+09:00",
+ "made": "2026-12-12T22:05+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:dc850fa47880",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입·편출",
+   "title": "Anthropic to join Nasdaq 100 effective Dec. 21; CoreWeave to exit",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPN2J4M04zejVlcXJGVDFfWFJiT28tVzdEQmpUYUY5djdkdUVtVmhuOHdLRllXbUVoa3BNT2tqd1ItUG04S0FPNXBjNThyc0RQcFJxUlJtYWwtdnpvcTdieEZwcGU3Rk53WHlOQnh5UHdOQjJnWE1VdjNwRVVZVzEtNHZzaTg?oc=5",
+   "src": "Seeking Alpha",
+   "pub": "2026-12-12T21:55+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:552239542df1",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Anthropic, GM and Hilton Join the Nasdaq-100 in the December 2026 Reconstitution",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNTXBFbWtGSzRJQzdGWW5LaG9ydmpPSl9PRDdMLXdfSjFULWdpeVl4bnNFWVFxTDZBa1h1U3NDS2FfSDdLcEpCNUZqalIzVXM5a3pQU3hYbFlVQTRTc3dLZ1k3RFNzTnN3ZUNXLUpxRGxjZnZXX1RYMzItZjFIQkUtVlpQbS1FRVlkTm93Tk93SDZxcHNZQjJ1U2RFM1A?oc=5",
+   "src": "StockTitan",
+   "pub": "2026-12-12T21:30+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:981ac9a5bd6b",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Set to Join Nasdaq 100 Index Effective December 21 2026",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQbWRSamVjMkRnQjVpbGxvSGdENHZISW5IOXZva01obEVTQWtucUVLNmhPODhINHVyTW4yWlRwbE5RbzlLUEc3RGdNWTNFYS1ZSGpqVEZsUXM2dGlZbEVSSnJGSzMzQnpvTTVnZDRObEpEOTJIRXd1Ymk1T0ZEV0pUYTZlOWxmNXh6OFhLVlBUdll3UVE5aWZFMGVRQWNYTVBYMzdqZDNoVWZxVjlzM1FhemhXbk5NTzBmS3JLQkFoRjZVTHF3a3fSAcsBQVVfeXFMT3pZWllJMzhqSjNQWmVRVjRJbnFxOG5PM3Z0eG14eDdnX3d0ZnEyQ3BJVXhHN05GM0dnV1ZBcW5VaEs4TjJfaWdBdV9haDJqSTZ5SjNfN3dvUmRHcjhUVnZmUzBEXzZ0RS1KWjhUV1NfVldnRy1rNTlrRFNyQjlud2JUTkdEOUlYSTEweUdzdHY3RUdlb3VUNjMwTG11WFpHR2Jyd2g0YktjN0VXSW53bGcwTWtSWldJcUp6M0xEcjdtNzY2XzAyQm4za0U?oc=5",
+   "src": "Asianet Newsable",
+   "pub": "2026-12-12T21:30+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:23d6ac28cf08",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic joins the Nasdaq-100 on December 21: what it means for ANT stock and QQQ",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPQk9sLXFlSFlFU0RELTVWVkdaYk1CcWxCRTJJNTZzNUN4a0E4a1MyMTRTbGRseDZEY1Zrcm54WlFHYUZ0STlHc1Z5QmxVWmFDQkJiWkVYY1JMRGpWLUtWS2Z4cG1vRDlIcWx1R3Vpdk9kMThhcVRobG5Ub0dXZ05OVTY5ajgtRjB1ZWNBRWRRaFh5UQ?oc=5",
+   "src": "OpenTools",
+   "pub": "2026-12-12T21:28+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:75056cc2bc99",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic joins Nasdaq-100 as AI company secures place among tech heavyweights",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPZ0paeVNsNDVOY2lQYmZTeUhzTnQ2eHBTa3pWb01CREhXSFlQZzYxcnNoX0lrelIzVG5mMWhLR2VPMDd5eTVySEw2MzNRMmpfVzJCZlh5Tmt2Mk1UQUFRcm1wNWRsQ0FfaHV1WllLMlhMSUlpWWswTHVXYW9GbmJrTmt5VzFUNlE3cnVoRXVlZkdxdEUxaWhBUkZHVUp2Qkdxc21vV0hpaExHWkpSWGN1eEFn?oc=5",
+   "src": "Indian Television Dot Com",
+   "pub": "2026-12-12T20:53+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:0e0deed95995",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입·편출",
+   "title": "Anthropic joins the Nasdaq 100 on December 21 as CoreWeave is dropped",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOUl9LV09hSFdBWGs4UHRSTHFoZ0ZoQzJtcExkOVFBMi16Zk9sNGVaS254VllMZUdqQUN3SlR5MF9RdGdMb0dBd2U0S19lekh3b1pmS0o4S1N0eE9zemQtZW9rUGVkNlBkb2RTZFhILUk4cmtSRnlwTS10Y1diUFMyQ0treWdCWnRRSjRHVzRkM3RibWxEM2ROVVpWdnZWdw?oc=5",
+   "src": "Startup Fortune",
+   "pub": "2026-12-12T19:46+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:534eeda4c25a",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic to join Nasdaq 100",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPZW4wVEtMdlBfMDg2VUlFNG5HQjBzNG50RVVxeG1iUmlwNmxzX2wzQTNLMnhBeTZpQ3Rvb3VxWmtFSVo5cW5vcUFzX0FCczd5dTVjazBURmUxUzVaYllzU2xlYWplZWJabXUtTFppdjl6LTNnTlFrQ0xKU19GRWZyeFpXa1VaSGNvdmZaTEg0bVFZcHE0T3c?oc=5",
+   "src": "NewsBytes",
+   "pub": "2026-12-12T19:04+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:2fe8d7e0ad37",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic joins Nasdaq 100, replacing CoreWeave in latest index update",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNemFWbVNIQzBpNnZsZFRhSjJNeG1VZ3Fvb0haQnNFQ0VHTEgyRkJKS3dCU0dSMnB5ZUlzeHZVRnUzZUlZYUo0WERhRWNOaGtTVGNJSzRWU0tNNjRCeEFETkpFRHB0cDhNaHhkclFaWk0zOVRZOXpSaEVLNWxlNWhWcHlzazlQeFpMcXZfYlRRY2J2ZVlPc0JuVllYdWI?oc=5",
+   "src": "FlipItMoney",
+   "pub": "2026-12-12T18:56+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:ab4d0f5554bd",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic to join Nasdaq 100 index on 21 December",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQeUl6YTZsdnI3MGtFTm0wWFd0UzE5X1FyX1NaWGFfa2M3LWpITWtMTTVlZ0ktUVVORWlBbDBoYW1hQTc1UDdWcUJMeXNFME1Ua2lWeEVRYzdnNzVTZ2JvM3JYdG5MUnllY3ZXaGNWUGRKcUpneUhfanBxZVd1ME5fakdzQVpJU0tjT0ppVVpQaw?oc=5",
+   "src": "联合早报",
+   "pub": "2026-12-12T17:51+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:365b55b0207e",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic to join Nasdaq 100 just one month after IPO",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQVU15VjJpd3lwdGxrT2tFWmtGT244LTBMNnU4THl0T2NPZUZqYm9nTndhZGFFRkJqZ1NzQ2xLLURnT2Q0elBKQXEzVGg5WHNWRWYxV2dkTFFHMTFUNVgxZEMyS3hBQVlDMDdPVEphUE5KTUw0UHYzd1RMZEQ3eHRHdzNDMEQ?oc=5",
+   "src": "Traders Union",
+   "pub": "2026-12-12T17:32+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:4999bfdcfc75",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "From record IPO to Nasdaq 100: Anthropic to join tech heavy index on December 21",
+   "link": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOYzJqUnhpaU5sQl9PODdSckRoZTA3TndJRmE3elVSYjJRbjB4U3lzY3FiUnBtQk5SLWpXa1hQSV9TYk5PeHpQUWhpTWRXV0ZWdDBRN3RDZTR3eVYyT0plQm1EZ0JiWHUycmZKVk1ueVA3RmViQ3IxZ1E0NzBWRkRzNVI2RGxDeExnVFZWYlB5Y015Z2stdGNsaG9sZ0w4UTNpRWIxcWV3dHJqN1F6QlBQV1M1UE9neDY3Rm05a09MX2hrUEVnSkRfaWVsRUxadW9XQTg5ajhiQjlsOE1EYm1hWDRJVjFWaUp6c3RkaDlzTXdLMy1leTZxbWZKMTRFbEFReEQ40gGIAkFVX3lxTE1sZzFrVVk4VnNXWUhuVHo0QzRycUNHcUVEM192X19DTUZTcV9jQTkteFFmOVhZSDFmX0Y0V1M2bzlNZ3dBTXk2SHBiNEZkSGxTYkE0U1VRQ0xSUVFQOTNBM1g5VlhsV25aa0JzcFA4ZEZXdjF5U2swblFXdC1RRnFLa1dVQWdhNmktMTJTb09kNDJRZXVkenlzQzBLTWFMdUppcDNQeXRmZGFRUmJBMElkR0NQLTZKNW8xeDN5alREeWxhYVp4dFhoNGtoUUR1M2VoVVJRbGJ3a2pULTB4NFFKekxYNUdrU2Z0dTBWaWhQa0poVnhHVF90YzIyMUpOcHEzMU50SS1kMA?oc=5",
+   "src": "The Times of India",
+   "pub": "2026-12-12T17:05+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:063533d188b2",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Anthropic joins Nasdaq 100 as CoreWeave drops out in annual reshuffle",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPa2dhZDVrRjRueTFvQVFyVjJJRkVqTzc1dlBhN3dhTTBpTGhrZTlHRHRmd2RnZFBJaGhHdWU2ejl5LXVBMFJ3RFBwT21KWks5VUFkX0l5RlFNQUxwYUVaVWFJdUp6eDlVTklxaElWM2k4YU9paUdxZUNYN0U4Rm54TlhVZWJPYU5vaFVXRGlZUjNMVTNoQV85c1NUQVc?oc=5",
+   "src": "PrimeXBT",
+   "pub": "2026-12-12T17:02+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:ea8ef9d94455",
    "index": "Nasdaq-100",
@@ -32,6 +200,34 @@
    "tickers": []
   },
   {
+   "id": "ix:038b8556856a",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic to join ​tech heavyweights in Nasdaq 100",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQNlRyMGlHYzhKa3lHZTREWlV0X0EzSjRHWUJYUHdKSXNPUHZSRHJiY0FPMlF2NlA4QWlUUnFSWWVMdnR4bUdxVS1vVm5iYWRReEFmOFcxRzR3RFhHQVNERnB5TjJ0NU9GaVBsUklQRHUtNUY5OGlVS1FjS0NCRm52OVMwWXVyM053ZXhlVTZlNWhsYy0tdGQxeFplcllNUQ?oc=5",
+   "src": "The Canberra Times",
+   "pub": "2026-12-12T14:13+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:530d28e0287d",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic to join ​tech heavyweights in Nasdaq 100 on Dec 21",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQdnE1TUJIX2hBRml2cVB3eWZFNzhBS2RoSENRenI0M045RWNvMG1kY0NXU3B2dmxzcXJ3RzB6eEkxZENrbVZxNkVfZWhSZW5lMS1oX0pmZ0RKckpHQW1YVW9ReTVCbUhvT053b1ZUcnZYWkZrMXdGSHlhOVN3NDJCVURqMkhMVklsbmJjU1lueEVzcS1NVzhyTWtVRzNhQQ?oc=5",
+   "src": "The Straits Times",
+   "pub": "2026-12-12T13:45+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:eb60f3498f16",
    "index": "Nasdaq-100",
    "indexes": [
@@ -46,17 +242,17 @@
    "tickers": []
   },
   {
-   "id": "ix:196089ce395c",
+   "id": "ix:fc5bb95b321b",
    "index": "Nasdaq-100",
    "indexes": [
     "Nasdaq-100"
    ],
    "tier": "major",
    "kind": "편입",
-   "title": "Anthropic To Join Tech Heavyweights, Nasdaq 100 Index On Dec 21",
-   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQTlhmMjhzSmtPeHA1Y09vVVlBcUR0d0tKT1RxdzdtWjNTWDVkQWdqWThUS2s3enRVY1RidmR5LVZKMFJiMDNnTDI3ZmVpaGc2WHpyNnQ0a2NXTE9HYWltVDNJTnhDZW5FVDQ5ODlHUjA1M2J2U2FrLTJuRTdBQWUydm1JakdmTVh3bHBkSnZLc1dwUGx6WmJVQXIwRVl1UGNoVUsyQlQyVl9nVlE?oc=5",
-   "src": "BusinessToday Malaysia",
-   "pub": "2026-12-12T13:24+09:00",
+   "title": "Anthropic to join ​tech heavyweights in Nasdaq 100 on December 21 By Reuters",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNSHNiY1BwTE5ITkc0WFZtUlVpTjduQm9TTlZMU2J2RXYwNjJxM1FCbDNFSjJsem9vQUdnYmd1dVQ4Ql9kX2lDdjlzZjdlOU1FdHlaaWJPTVluYjhiZV9yZ18zYnRRMlJtOUVKei1zN2otS2FVWjBfdktFMjNBNTFraWZ4eXpUY29ZLWJ3UGdMMnQzaXZGcVNLdTh0S25waHY2OWhuQUhnekhsZEk4NjI4UHV4dVVaR2Qtd3VNSXBB?oc=5",
+   "src": "Investing.com",
+   "pub": "2026-12-12T13:25+09:00",
    "tickers": []
   },
   {
@@ -102,6 +298,20 @@
    "tickers": []
   },
   {
+   "id": "ix:ad07e5f8a034",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Five stocks, including Anthropic (ANT.US), are added to the Nasdaq-100",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOZ0xBd244czdRVmVYQ1NRUDc5MWtZOWMxV0dIVmQtV2ZKX1lOWUJraGg0ZGpYRHJKNFoyVktVNGtKOVB1SXZ5MkFlV0FqeWRXN1FZaU5rYkNpZEtnQW9YUnhJMTI5R3RacmtjQnRXUGJXR2UyekxZeldpUWYzTy01a3A5ZWN2VG96TU9oS2ZCcjVWNy1BNlZROTRQdWNtYTdSUWlIWGlFNA?oc=5",
+   "src": "富途牛牛",
+   "pub": "2026-12-12T12:38+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:2feaa78d88db",
    "index": "Nasdaq-100",
    "indexes": [
@@ -139,22 +349,8 @@
    "kind": "정기 변경",
    "title": "Anthropic to Enter Nasdaq 100, CoreWeave Exit in Index Reshuffle",
    "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNMjZKWno2eHJod2Nyb290UGpkREg5WVM3TFFTNTFoZ2VUS3hpYjVNZ2VlQlBrTWpXdVJGRTdYNTVrMTg1bXg4UllLWGI0OVROd3BJeHpNSE1pbG9Vczhpelo0akxJd1VvV0NBeVlWVVFobmp6dUt6TzN4SEUxOWxWUnAzZzZxRzRtTWRHWm9QNjY4SkZ3MmhBMHJEa2lNZ2dGcUdHTkhmeHpyLVVkcy1SY0d5VTc?oc=5",
-   "src": "Bloomberg",
+   "src": "Bloomberg.com",
    "pub": "2026-12-12T10:43+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:50e3f616a839",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Nasdaq-100 to Add Five Companies and Remove Five in Annual Reset",
-   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNLXU1aUtYejhuWkk2SXZGeDlYQkRNdUttc1FoaUgteXh6Y0twTzFET0E4V2ZpUVJUT1BlUHI0Vng5OFQ3TDZSaDVMbUtIb0dTZml5ZXl4UlRFdE5jckl3NGZJVENHdk1MY2duZ0x4Q0FFa3lIZzlvV2tmcnJQQUlTOTJqc1JTUkVWS3lUZjd6MHZSTHpvMGc?oc=5",
-   "src": "Securities.io",
-   "pub": "2026-12-12T10:41+09:00",
    "tickers": []
   },
   {
@@ -351,8 +547,8 @@
    "tier": "minor",
    "kind": "정기 변경",
    "title": "Anthropic headlines slimmed-down Russell indexes reshuffle",
-   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNSkxXcVdTYUlVSDVfM1VqbzZYcHQ2Q0J1VmtCMG1DeW9ETU5kUUcxTjJLUzZvU1I4QTJLQnhsa212UXJodlBBeGRpSldKMzR3RmNGblEtcDJPRXZzeXFRakcxVEJ1TS1wdnhHTzZSa2x1dlplWk9LZl92VUJDaTZCRlVlS3BWTjVBa2xGMW5mMm9KcWtvUTBoWXpHaTZiZXA0bF9tNlE1MzA?oc=5",
-   "src": "The Business Times",
+   "link": "https://news.google.com/rss/articles/CBMickFVX3lxTE5hTlRQZE1DT3ZzWFlwMlNNTzNEbkpMVDFKYW11dmYyMWVUOTV3NnY1eFhQTHVrVEJOX2p4Wm1vUGpmeU85SU9KUVhCN2g2SExCM01lNnQzSDhQeF96NUFYNEtyNmxVdzA4YWlZVTB5NDF2QQ?oc=5",
+   "src": "Raleigh News & Observer",
    "pub": "2026-12-11T22:20+09:00",
    "tickers": []
   },
@@ -469,6 +665,20 @@
    "tickers": []
   },
   {
+   "id": "ix:92b8cade9da0",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "정기 변경",
+   "title": "Glass House Brands Inc. to Join Russell 2000 and Russell 3000 Indexes in December 2026 Reconstitution",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNTWFKRlBTZDRiLXVRNWFnMTVPZXhYRFQwak9pUE5TUi1wSXlHeE5PMFNCOUpKajRrNmtKUkhDWnZnTktQdE4wUVZOdzlTNTRqanF3QjlON1VHWXVNZFF4R2ZEZFloNzFlcFdPdk42ajFFaE1hTlM5WkM2c3ZpdjBwRHBTbXpPTkI3S1pPLXV5dzlGaWxGQ09IeUNzRTRfTjcxMXhxdFJtMFVUcGJBSmlEbzlUblBwUElheWFLcFRaOVVLc080akgtOHdBVE9zTWM?oc=5",
+   "src": "Quiver Quantitative",
+   "pub": "2026-12-09T21:41+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:c7ac93750cba",
    "index": "Nasdaq-100",
    "indexes": [
@@ -565,40 +775,12 @@
    "src": "The Manila Times",
    "pub": "2026-12-08T22:22+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:5a137e436073",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "Whirlpool stock to move from S&P MidCap 400 to SmallCap 600",
-   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQbk5CQl9oY3E4V1dKZXZJM21UajNLUmxCRDhUUTNrX3plWThLV2xDWExnTXF2aVFuc24yNllqS3ItSEJZaDNvN2xPVlNmR0VjbkpVbXh6Qmc3elg2MXNfanlnWXBBdWswbV9GYmlnTWF0OFN3QXlIdU5rMDJ1Y0ZVZWN6Ym5laHFPNk9LanZxalNTUEx1VTR2REJBLU9xZ29ZYUxOYnFGeWh4V1laVXVXR0tELTVrSE10bFVwc0FMRDBLT0Fl?oc=5",
-   "src": "ad-hoc-news.de",
-   "pub": "2026-12-08T21:31+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:da351d4be917",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic Joins the Nasdaq-100 on Dec. 21. Here’s What Happened When SpaceX Did the Same Thing.",
-   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPRUE4aWx0ei1lbkxfV0VDRTVHMmstTmhwWWs4NUFTT1V5V0swbFd0Q0dMZGtFYmZqNjFVVkliM0tuUjBreVFkbFBmVVpYZzFrT1VlTTN5VlFkNXNJQTRYbjQyLXhlWlk1RjBBZzhxQjBLaHNqQTlzeXdiSXFTOEpQa0NGbEhxX1dIQi1SUEwzWHlJc2EyaGI3eHkzQkYwS1d3NzE4WnlldmFqT25naDJRSFpB?oc=5",
-   "src": "Nasdaq",
-   "pub": "2026-12-08T21:11+09:00",
-   "tickers": []
   }
  ],
  "status": {
-  "at": "2026-12-12T16:49+09:00",
+  "at": "2026-12-12T22:05+09:00",
   "ok": true,
-  "raw": 313,
+  "raw": 335,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -606,14 +788,14 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 9,
-   "gn:\"S&P 500\" index changes": 56,
-   "gn:\"join the S&P 500\"": 9,
-   "gn:\"Nasdaq-100\" annual reconstitution": 23,
-   "gn:\"added to the Nasdaq-100\"": 17,
-   "gn:\"join the Nasdaq-100\"": 32,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 15,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 6,
+   "gn:\"S&P 500\" index changes": 58,
+   "gn:\"join the S&P 500\"": 8,
+   "gn:\"Nasdaq-100\" annual reconstitution": 24,
+   "gn:\"added to the Nasdaq-100\"": 23,
+   "gn:\"join the Nasdaq-100\"": 40,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 2,
+   "gn:Russell reconstitution": 17,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 9,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 5,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
