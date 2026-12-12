@@ -275,6 +275,7 @@ def main():
     ap.add_argument('what', choices=['assets', 'usage'])
     ap.add_argument('--hub', default='.')
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--out', default='', help='usage: 키마다 남은 횟수를 이 파일에(값은 등급·횟수만)')
     a = ap.parse_args()
     if a.what == 'assets' and a.dry:
         do_assets(a.hub, [], dry=True)
@@ -284,13 +285,15 @@ def main():
         print('팁랭크스 키 없음 — 건너뜀')
         return 0
     if a.what == 'usage':
+        rep = {'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'keys': {}}
         for lab, k in ks:
             m = MCP(k)
             err = m.start()
-            if err:
-                print(f'키 {lab} 연결 실패:', err)
-                continue
-            usage(m, lab)
+            u = None if err else usage(m, lab)
+            rep['keys'][lab] = ({c: u.get(c) for c in ('tier', 'used', 'limit', 'remaining', 'resets_at')} if u
+                                else {'error': err or '확인 실패'})
+        if a.out:
+            jsave(os.path.join(a.hub, a.out), rep)
         return 0
     do_assets(a.hub, ks)
     return 0
