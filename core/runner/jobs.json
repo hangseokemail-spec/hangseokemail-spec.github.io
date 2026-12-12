@@ -10317,7 +10317,7 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "late_ok_min": 30,
+   "late_ok_min": 60,
    "cmd": [
     "python3 core/agents/gemchat/gemchat.py pull"
    ],
@@ -10330,7 +10330,7 @@
     ],
     "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음) · 12/12 11:3x 전략실: t-(agy에서 넘어온) 결과는 back_to_tasks가 core/agents/tasks/out/<id>.gemini.md에 쓰는데 커밋 목록에 없어 허브로 안 올라옴 — 더함 · 12/12 11:5x 서버 확인: rclone 공용 클라이언트가 드라이브 RATE_LIMIT_EXCEEDED로 목록 0 — 결과 폴더 id로 바로 읽기·한도면 다시·맨 위 훑기 끔, 시간 4→8분",
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음) · 12/12 11:3x 전략실: t-(agy에서 넘어온) 결과는 back_to_tasks가 core/agents/tasks/out/<id>.gemini.md에 쓰는데 커밋 목록에 없어 허브로 안 올라옴 — 더함 · 12/12 11:5x 서버 확인: rclone 공용 클라이언트가 드라이브 RATE_LIMIT_EXCEEDED로 목록 0 — 결과 폴더 id로 바로 읽기·한도면 다시·맨 위 훑기 끔, 시간 4→8분 · 12/12 23:5x API 실행기(일감 1135): 시간 초과·올리기 실패 때 드라이브는 받음으로 옮겼는데 허브 기록이 사라져 42장이 빠짐 → 받았다는 기록을 옮기기 전에 저장, 최근 4일 보낸 일감 중 허브에 없는 것은 받음에서 다시 받기(30분에 한 번·한 번 8장), 신호 줄이 밀려 회차가 통째로 빠지던 일(05:48~11:28) 늦어도 60분까지는 돌게",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",

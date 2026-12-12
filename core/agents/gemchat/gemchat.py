@@ -29,6 +29,9 @@ SCAN_ROOT = os.environ.get('GEMCHAT_SCAN_ROOT', '0') == '1'   # 내 드라이브
 RC = ['--drive-export-formats', 'txt', '--low-level-retries', '5', '--retries', '2', '--timeout', '60s', '--tpslimit', '4']
 STALE_H = 30
 DAILY_DIR = os.path.join(HERE, 'daily')
+RECOVER_D = float(os.environ.get('GEMCHAT_RECOVER_D', '4'))     # 이만큼 최근에 보낸 일감만 '받음'에서 다시 받기
+RECOVER_MAX = int(os.environ.get('GEMCHAT_RECOVER_MAX', '8'))      # 한 회차에 다시 받는 최대 장 수
+RECOVER_MIN = float(os.environ.get('GEMCHAT_RECOVER_MIN', '30'))  # '받음' 목록은 이 분마다 한 번만(드라이브 한도)
 
 
 def daily_names():
@@ -146,9 +149,46 @@ def move(src_dir, name, dst_dir):
     return False
 
 
+def recover_list(st):
+    """12/12 API 실행기(일감 1135 제미나이채팅-결과받기-고침): 실행 도중 시간 초과(rc=124)·올리기 실패로
+    드라이브 문서는 '받음'으로 옮겨졌는데 허브엔 결과·state got이 남지 않은 일이 42장(12/10~12) —
+    '받음'만 보고 다시 안 받아 영영 빠졌다. 최근 RECOVER_D일 안에 보낸 일감인데 결과가 허브에 없으면 '받음'에서 다시 받는다.
+    드라이브 한도를 아끼려 빠진 것이 있을 때만, RECOVER_MIN분에 한 번만 '받음' 목록을 본다."""
+    if not OUTBOX_ID:
+        return []
+    miss = set()
+    for rid, m in st['pushed'].items():
+        if rid.startswith('c-') or is_daily(rid):
+            continue
+        try:
+            if (now() - dt.datetime.fromisoformat(m['at'])).total_seconds() > RECOVER_D * 86400:
+                continue
+        except Exception:
+            continue
+        if rid not in st['got'] or not os.path.exists(os.path.join(HERE, 'out', f'{rid}.md')):
+            miss.add(rid)
+    last = st.get('recover_at')
+    if not miss or (last and (now() - dt.datetime.fromisoformat(last)).total_seconds() < RECOVER_MIN * 60):
+        return []
+    st['recover_at'] = now().isoformat(timespec='seconds')
+    r = rclone(['lsjson', REMOTE + '받음', '--drive-root-folder-id', OUTBOX_ID, '--files-only', '--no-mimetype', '--max-depth', '1'])
+    try:
+        items = json.loads(r.stdout or '[]') if r.returncode == 0 else []
+    except ValueError:
+        items = []
+    out = []
+    for it in items:
+        m = re.match(r'^\[제미나이결과\]\s*([0-9A-Za-z가-힣_.\-]+)', it.get('Name', ''))
+        if m and re.sub(r'\.(txt|docx)$', '', m.group(1)) in miss:
+            out.append((OUTBOX + '/받음', it))
+    return out[:RECOVER_MAX]   # 한 번에 많이 받다 8분 한도에 걸리지 않게(남은 것은 다음 회차)
+
+
 def pull(st, dry=False):
     got = []
     found = [(OUTBOX, it) for it in listing(OUTBOX)] + ([('', it) for it in listing('')] if SCAN_ROOT else [])
+    seen = {it.get('Name') for _, it in found}
+    found += [(d, it) for d, it in recover_list(st) if it.get('Name') not in seen]
     for d, it in found:
         name = it.get('Name', '')
         m = re.match(r'^\[제미나이결과\]\s*([0-9A-Za-z가-힣_.\-]+)', name)
@@ -157,9 +197,11 @@ def pull(st, dry=False):
         rid = re.sub(r'\.(txt|docx)$', '', m.group(1))
         if rid.startswith('c-'):   # 자산관리사 협의체(비공개) — core/agents/tasks/council.py가 장부로 받음, 공개 out에 두지 않음
             continue
-        if rid in st['got']:
+        again = d.endswith('/받음')   # 다시 받기(recover_list) — 이미 '받음'에 있으니 옮기지 않음
+        if rid in st['got'] and not again:
             continue
-        r = (rclone(['cat', f'{REMOTE}{name}', '--drive-root-folder-id', OUTBOX_ID]) if d == OUTBOX and OUTBOX_ID else None)
+        sub = d[len(OUTBOX) + 1:] + '/' if again else ''
+        r = (rclone(['cat', f'{REMOTE}{sub}{name}', '--drive-root-folder-id', OUTBOX_ID]) if d.startswith(OUTBOX) and OUTBOX_ID else None)
         if r is None or r.returncode != 0 or not r.stdout.strip():
             r = rclone(['cat', f'{REMOTE}{d + "/" if d else ""}{name}'])
         if r.returncode != 0 or not r.stdout.strip():
@@ -174,11 +216,14 @@ def pull(st, dry=False):
             f'# {meta.get("title") or rid}\n\n{txt}\n')
         if rid.startswith('t-'):  # 일감 통로에서 넘어온 것(agy가 못 함) — 결과를 원래 자리 out/<id>.gemini.*로 되돌림
             back_to_tasks(rid[2:], txt, meta)
-        move(d, name, OUTBOX + '/받음')
-        for it2 in listing(INBOX):
-            if rid in it2.get('Name', ''):
-                move(INBOX, it2['Name'], INBOX + '/끝남')
+        # 받았다는 기록을 드라이브 옮기기보다 먼저 남긴다(옮긴 뒤 시간 초과로 죽으면 결과를 잃던 일, 12/12)
         st['got'][rid] = now().isoformat(timespec='seconds')
+        save_state(st)
+        if not again:
+            move(d, name, OUTBOX + '/받음')
+            for it2 in listing(INBOX):
+                if rid in it2.get('Name', ''):
+                    move(INBOX, it2['Name'], INBOX + '/끝남')
         try:
             sec = round((now() - dt.datetime.fromisoformat(meta['at'])).total_seconds()) if meta.get('at') else None
             with open(os.path.join(HERE, 'out', '_eval.jsonl'), 'a', encoding='utf-8') as f:
