@@ -22,6 +22,14 @@ export async function onRequest(ctx) {
       if (v) out.set(k, v);
     }
     out.set('X-Robots-Tag', 'noindex');
+    // 12/12 석스님 '원문을 못 불러왔어요 — Unexpected token <': 서버(qa_api.py)는 늘 JSON만 낸다.
+    // JSON이 아닌 응답은 서버가 다시 켜지는 사이 Caddy 502(빈 본문)·HTML 오류 쪽이므로, 화면이 깨지지 않게 JSON 오류로 바꿔 준다.
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('application/json') && r.status !== 204 && r.status !== 304) {
+      const code = r.status >= 400 ? r.status : 502;
+      return new Response(JSON.stringify({ ok: false, retry: true, error: `레이더 서버가 잠깐 답하지 않음(${r.status}) — 잠시 뒤 다시 시도` }), {
+        status: code, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+    }
     return new Response(r.body, { status: r.status, headers: out });
   } catch (e) {
     return new Response(JSON.stringify({ ok: false, error: '레이더 서버에 닿지 못함' }), {
