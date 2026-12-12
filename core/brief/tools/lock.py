@@ -239,10 +239,17 @@ def check(front, brief, mode='pre'):
         m = f.get('meaning') if isinstance(f.get('meaning'), dict) else {}
         if not (m.get('line') or '').strip():
             err.append('front.meaning.line(오늘의 의미 한 줄) 빈 칸')
-        for k in ('why', 'axes', 'fork', 'stance'):
+        for k in ('why', 'fork', 'stance'):
             if m.get(k) in (None, '', {}):
                 err.append(f'meaning.{k} 빈 칸')
-        if isinstance(m.get('axes'), dict) and set(m['axes']) != {'ai', 'semi', 'cyber'}:
+        # 12/12 석스님: 옆칸 AI·반도체·보안 세 칸 → '지금 시장을 이끄는 업종'(meaning.lead{text,talk}, 숫자는 lead_sector.py가 snap.lead에)
+        ld = m.get('lead')
+        if isinstance(ld, dict):
+            if not (ld.get('text') or '').strip():
+                err.append('meaning.lead.text(대장 업종 한 단락) 빈 칸')
+        elif m.get('axes') in (None, '', {}):
+            err.append('meaning.lead 빈 칸 — 대장 업종 칸(RUN-judge 1절)')
+        elif isinstance(m.get('axes'), dict) and set(m['axes']) != {'ai', 'semi', 'cyber'}:
             err.append('meaning.axes는 ai·semi·cyber 세 칸')
         if m.get('stance') and m['stance'] not in ('bull', 'bear', 'neutral'):
             err.append(f"meaning.stance {m['stance']} — bull·bear·neutral")
@@ -803,6 +810,17 @@ def snap_now(asof):
         t = (jload(os.path.join(ROOT, 'chart', 'data', 'market_turn.json')) or {}).get('turn')
         if isinstance(t, dict):
             out['turn'] = t
+    except Exception:  # noqa: BLE001
+        pass
+    try:   # 12/12 대장 업종 판 — 그날 판 숫자를 찍어 둠(없으면 지금 만듦)
+        lp = os.path.join(ROOT, 'core', 'brief', 'lead', f'{ED}.json')
+        if not os.path.exists(lp) and not REH:
+            import subprocess
+            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
+                           timeout=120, check=False, capture_output=True)
+        ld = jload(lp) if os.path.exists(lp) else jload(os.path.join(ROOT, 'core', 'brief', 'lead', 'latest.json'))
+        if isinstance(ld, dict) and ld.get('lead'):
+            out['lead'] = ld
     except Exception:  # noqa: BLE001
         pass
     try:

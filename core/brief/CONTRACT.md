@@ -83,7 +83,8 @@
 | `summary` | 필수 | 가판대 카드 한 문장(한다체, 말줄임표 금지, 제목 되풀이 금지). `hub.json.summary`로 감 |
 | `meaning.line` | 필수 | 오늘을 한 문장으로 규정(1면 제목) |
 | `meaning.why` | 필수 | 왜 — 한 단락 |
-| `meaning.axes` | 필수 | `{ai,semi,cyber}` 각각 한두 문장(빈 문자열 허용, 칸은 셋 다) |
+| `meaning.lead` | 필수(12/15 판부터) | `{text, talk}` — 대장 업종 글(RUN-judge 1-1절). 숫자·순위·대장주 행동은 코드 `core/brief/tools/lead_sector.py` → 판 `snap.lead`(잠글 때 찍음) |
+| ~~`meaning.axes`~~ | 12/12 폐지 | 옛 판(12/12까지)만 `{ai,semi,cyber}` — 화면은 `lead`가 없을 때만 그린다 |
 | `meaning.fork` | 필수 | 내일 갈림길 `{text,pid}` — `pid`는 `preds[]`의 예측 id |
 | `meaning.stance` | 필수 | `bull·bear·neutral` (반대 리포트 고르기 기준) |
 | `hot[]` | 필수, 정확히 8 | 아래 표 |

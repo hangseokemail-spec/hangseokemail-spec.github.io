@@ -2,27 +2,244 @@
  "_설명": "데이터 흐름표 — 글·리포트처럼 '읽어서 카드로 만들어야 쓰이는' 원천마다 ① 모으기 ② 카드(소화) ③ 지면에 쓰임을 잇는다. core/data/flow.py가 매일 단계별 개수를 세어 끊긴 곳을 찾는다(석스님 12/9 18:58 \"데이터 활용 잘하자 … 빼먹는게 없을듯.. 내가 말하기 전에\"). 숫자 계열(시세·지표)은 core/data/catalog.json의 apps(쓰는 앱)로 본다. 원천을 새로 붙이면 여기에 한 줄 — 없으면 flow.py가 '흐름표에 없는 원천'으로 알린다.",
  "ver": "2026-12-09.1",
  "sources": [
-  {"id": "telegram", "name": "텔레그램 방·채널(석스님 계정 196곳)", "collect": {"job": "nd-telegram 03:40", "nd_raw": "telegram.json", "count": "tg_messages", "every_h": 24},
-   "card": {"prefix": "tg:", "where": "am 소화(triage → 카드)"}, "use": ["브리프 핫이슈", "석코노미"], "expect_cards_per_day": 10},
-  {"id": "telegram-pick", "name": "지정 방(루팡·소수의견·이그전·카리스석스)", "collect": {"job": "nd-telegram 03:40 (상한 없음, 이그전 링크 본문)", "nd_raw": "telegram.json", "count": "tg_pick_messages", "every_h": 48},
-   "card": {"prefix": "tg:", "names": ["루팡", "소수의견", "이그전", "카리스석스"], "where": "am 소화 — judge 자리 보장"}, "use": ["브리프 핫이슈(+가산)"], "expect_cards_per_day": 1},
-  {"id": "x", "name": "X(집 컴퓨터 수집 7갈래)", "collect": {"job": "집 컴퓨터 예약 18:07·19:07(A) · 예비 18:37·19:37(A 두 번째 예약) — 20:30 컴퓨터 꺼짐", "nd_raw": "x_evening.json", "nd_prev_day": true, "count": "posts", "every_h": 24},
-   "card": {"prefix": "x:", "where": "am 소화"}, "use": ["브리프 핫이슈"], "expect_cards_per_day": 5},
-  {"id": "hankyung", "name": "한경(유료 A-)", "collect": {"job": "집 컴퓨터 예약 18:07·19:07(A) · 예비 18:37·19:37(A 두 번째 예약) — 20:30 컴퓨터 꺼짐", "nd_raw": "hankyung_evening.json", "nd_prev_day": true, "count": "articles", "every_h": 24},
-   "card": {"prefix": "hk", "where": "am 소화"}, "use": ["브리프 핫이슈"], "expect_cards_per_day": 1},
-  {"id": "reports", "name": "증권사·대학 리포트(리포트함·getfeed·네이버 리서치)", "collect": {"job": "feed-reports 매시·tg-getfeed·core-reports·report-univ·report-feeds(feeds.json 고정 원천 — 연준·BIS·EIA·ECB·JP모건·뱅가드·SSGA·미래에셋 3칸·하나 3칸, 월 등급 feeds_grade.py)(서버 보관만 → report-pick이 국내·글로벌 판정 후 1~2편)", "ledger_kind": "report", "every_h": 24},
-   "card": {"prefix": "report:", "where": "서버 report-card(하루 10편, 20쪽↑·미국) → pm 소화가 옮겨 적음"}, "use": ["브리프 Lens", "석코노미 인뎁스", "논리 장부"], "expect_cards_per_day": 3},
-  {"id": "blogs", "name": "이웃 블로그 6곳(메르·성상현·오일전문가·이그전·군포금융치료센터·농구천재)", "collect": {"job": "feed-blogs 04:30·12:10·18:10·22:10", "ledger_kind": "blog", "tier": "neighbor_blog", "every_h": 72},
-   "card": {"prefix": "blog:", "where": "am·pm 소화 첫머리(feed_blogs.py pending)"}, "use": ["브리프 핫이슈·Lens", "석코노미"], "expect_cards_per_day": 0.5},
-  {"id": "gmail", "name": "지메일 뉴스레터(석스-리서치 라벨 — 야데니·팩트셋·더밀크 등)", "collect": {"job": "pm 소화가 Gmail 커넥터로 직접 읽음", "none": true, "every_h": 24},
-   "card": {"prefix": "gmail", "where": "pm 소화"}, "use": ["브리프 Lens", "석코노미"], "expect_cards_per_day": 2},
-  {"id": "youtube", "off": "석스님 11/29 \"유튜브 정보 수집해서 쓰는건 빼자\" — 수집 꺼짐(jobs.json enabled false). 되살리면 이 칸을 지운다", "name": "유튜브(지난 24시간 조회 상위, 제미나이 요약)", "collect": {"job": "nd-youtube 04:31(꺼짐)", "nd_raw": "youtube.json", "count": "videos", "every_h": 24},
-   "card": {"prefix": "yt", "where": "am 소화 재료"}, "use": ["브리프 핫이슈(근거 보조)"], "expect_cards_per_day": 0},
-  {"id": "reddit", "name": "레딧(GPT·제미나이 요약)", "collect": {"job": "nd-reddit-gemini 05:30", "nd_raw": "reddit_gpt.json", "count": "any", "every_h": 24},
-   "card": {"prefix": "reddit", "where": "am 소화 재료"}, "use": ["브리프(심리)"], "expect_cards_per_day": 0},
-  {"id": "research", "name": "GPT·제미나이 조사원(해외 뉴스 한 벌)", "collect": {"job": "nd-research-gpt 04:40", "nd_raw": "research_gpt.json", "count": "any", "every_h": 24},
-   "card": {"prefix": "research", "where": "am 소화 재료"}, "use": ["브리프 핫이슈"], "expect_cards_per_day": 0},
-  {"id": "alpaca-news", "name": "알파카 뉴스(그림자)", "collect": {"job": "alpaca-news", "ledger_kind": "alpaca_news", "every_h": 24},
-   "card": null, "use": ["P_crowd(보도 급증 시계) — 카드 없음이 정상"], "expect_cards_per_day": 0}
+  {
+   "id": "telegram",
+   "name": "텔레그램 방·채널(석스님 계정 196곳)",
+   "collect": {
+    "job": "nd-telegram 03:40",
+    "nd_raw": "telegram.json",
+    "count": "tg_messages",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "tg:",
+    "where": "am 소화(triage → 카드)"
+   },
+   "use": [
+    "브리프 핫이슈",
+    "석코노미"
+   ],
+   "expect_cards_per_day": 10
+  },
+  {
+   "id": "telegram-pick",
+   "name": "지정 방(루팡·소수의견·이그전·카리스석스)",
+   "collect": {
+    "job": "nd-telegram 03:40 (상한 없음, 이그전 링크 본문)",
+    "nd_raw": "telegram.json",
+    "count": "tg_pick_messages",
+    "every_h": 48
+   },
+   "card": {
+    "prefix": "tg:",
+    "names": [
+     "루팡",
+     "소수의견",
+     "이그전",
+     "카리스석스"
+    ],
+    "where": "am 소화 — judge 자리 보장"
+   },
+   "use": [
+    "브리프 핫이슈(+가산)"
+   ],
+   "expect_cards_per_day": 1
+  },
+  {
+   "id": "x",
+   "name": "X(집 컴퓨터 수집 7갈래)",
+   "collect": {
+    "job": "집 컴퓨터 예약 18:07·19:07(A) · 예비 18:37·19:37(A 두 번째 예약) — 20:30 컴퓨터 꺼짐",
+    "nd_raw": "x_evening.json",
+    "nd_prev_day": true,
+    "count": "posts",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "x:",
+    "where": "am 소화"
+   },
+   "use": [
+    "브리프 핫이슈"
+   ],
+   "expect_cards_per_day": 5
+  },
+  {
+   "id": "hankyung",
+   "name": "한경(유료 A-)",
+   "collect": {
+    "job": "집 컴퓨터 예약 18:07·19:07(A) · 예비 18:37·19:37(A 두 번째 예약) — 20:30 컴퓨터 꺼짐",
+    "nd_raw": "hankyung_evening.json",
+    "nd_prev_day": true,
+    "count": "articles",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "hk",
+    "where": "am 소화"
+   },
+   "use": [
+    "브리프 핫이슈"
+   ],
+   "expect_cards_per_day": 1
+  },
+  {
+   "id": "reports",
+   "name": "증권사·대학 리포트(리포트함·getfeed·네이버 리서치)",
+   "collect": {
+    "job": "feed-reports 매시·tg-getfeed·core-reports·report-univ·report-feeds(feeds.json 고정 원천 — 연준·BIS·EIA·ECB·JP모건·뱅가드·SSGA·미래에셋 3칸·하나 3칸, 월 등급 feeds_grade.py)(서버 보관만 → report-pick이 국내·글로벌 판정 후 1~2편)",
+    "ledger_kind": "report",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "report:",
+    "where": "서버 report-card(하루 10편, 20쪽↑·미국) → pm 소화가 옮겨 적음"
+   },
+   "use": [
+    "브리프 Lens",
+    "석코노미 인뎁스",
+    "논리 장부"
+   ],
+   "expect_cards_per_day": 3
+  },
+  {
+   "id": "blogs",
+   "name": "이웃 블로그 6곳(메르·성상현·오일전문가·이그전·군포금융치료센터·농구천재)",
+   "collect": {
+    "job": "feed-blogs 04:30·12:10·18:10·22:10",
+    "ledger_kind": "blog",
+    "tier": "neighbor_blog",
+    "every_h": 72
+   },
+   "card": {
+    "prefix": "blog:",
+    "where": "am·pm 소화 첫머리(feed_blogs.py pending)"
+   },
+   "use": [
+    "브리프 핫이슈·Lens",
+    "석코노미"
+   ],
+   "expect_cards_per_day": 0.5
+  },
+  {
+   "id": "gmail",
+   "name": "지메일 뉴스레터(석스-리서치 라벨 — 야데니·팩트셋·더밀크 등)",
+   "collect": {
+    "job": "pm 소화가 Gmail 커넥터로 직접 읽음",
+    "none": true,
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "gmail",
+    "where": "pm 소화"
+   },
+   "use": [
+    "브리프 Lens",
+    "석코노미"
+   ],
+   "expect_cards_per_day": 2
+  },
+  {
+   "id": "youtube",
+   "off": "석스님 11/29 \"유튜브 정보 수집해서 쓰는건 빼자\" — 수집 꺼짐(jobs.json enabled false). 되살리면 이 칸을 지운다",
+   "name": "유튜브(지난 24시간 조회 상위, 제미나이 요약)",
+   "collect": {
+    "job": "nd-youtube 04:31(꺼짐)",
+    "nd_raw": "youtube.json",
+    "count": "videos",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "yt",
+    "where": "am 소화 재료"
+   },
+   "use": [
+    "브리프 핫이슈(근거 보조)"
+   ],
+   "expect_cards_per_day": 0
+  },
+  {
+   "id": "reddit",
+   "name": "레딧(GPT·제미나이 요약)",
+   "collect": {
+    "job": "nd-reddit-gemini 05:30",
+    "nd_raw": "reddit_gpt.json",
+    "count": "any",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "reddit",
+    "where": "am 소화 재료"
+   },
+   "use": [
+    "브리프(심리)"
+   ],
+   "expect_cards_per_day": 0
+  },
+  {
+   "id": "research",
+   "name": "GPT·제미나이 조사원(해외 뉴스 한 벌)",
+   "collect": {
+    "job": "nd-research-gpt 04:40",
+    "nd_raw": "research_gpt.json",
+    "count": "any",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "research",
+    "where": "am 소화 재료"
+   },
+   "use": [
+    "브리프 핫이슈"
+   ],
+   "expect_cards_per_day": 0
+  },
+  {
+   "id": "alpaca-news",
+   "name": "알파카 뉴스(그림자)",
+   "collect": {
+    "job": "alpaca-news",
+    "ledger_kind": "alpaca_news",
+    "every_h": 24
+   },
+   "card": null,
+   "use": [
+    "P_crowd(보도 급증 시계) — 카드 없음이 정상"
+   ],
+   "expect_cards_per_day": 0
+  },
+  {
+   "id": "global-research",
+   "name": "한국투자증권 「독점 글로벌 리서치」(피클이 매주 목 17:00 드라이브에 원문 PDF)",
+   "collect": {
+    "job": "피클(에이전트) 목 17:00 → 드라이브 AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/",
+    "every_h": 168
+   },
+   "card": {
+    "prefix": "gr:",
+    "where": "예약 「글로벌 리서치 주간 읽기」 목 18:13 → 주간정리_<목>(구글 문서)"
+   },
+   "use": [
+    "석코노미(중간 종합 목 21:03·일 2차)",
+    "브리프 Front 대장 업종 '이 업종에서 나오는 이야기'"
+   ],
+   "expect_cards_per_week": 50
+  },
+  {
+   "id": "lead-sector",
+   "name": "대장 업종 판(차트 엔진 자료로 코드 계산)",
+   "collect": {
+    "job": "core/brief/tools/lead_sector.py — 브리프 판단·1면 예약이 쓰기 전, 없으면 lock.py가 잠글 때",
+    "every_h": 24
+   },
+   "card": {
+    "prefix": "lead:",
+    "where": "core/brief/lead/<판>.json → 판 snap.lead"
+   },
+   "use": [
+    "브리프 Front 옆칸 '지금 시장을 이끄는 업종'",
+    "일요일 관심 업종 점검(sunday.md 상시 줄)"
+   ]
+  }
  ]
 }

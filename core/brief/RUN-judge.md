@@ -62,10 +62,19 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 
 ### 편집장(top) — Front ① 오늘의 의미 · **블라인드**
 - 입력(이것만): `D/hot-*.json`·`L/…/gist.json`·Wind(seoks 저장소 `data/comments/<asof>.json` 맨 위와 `core/series/` 매크로 보조판) · `D/street.json`. **주지 않는 것**: `core/model/**`·`core/brief/vault/**`·seoks-ledger `brief/lock/**`·`H/brief.json`·채점표. 지시문에 이 경로를 적지 않는다.
-- 쓰는 것(계약 3절): `meaning.line`(오늘 규정 한 문장) → `meaning.why`(왜, 한 단락) → `meaning.axes{ai,semi,cyber}`(셋 다 칸, 빈 문자열 허용) → `meaning.fork{text,pid}`(내일 갈림길 + 예측 한 줄, `pid`=`P-brief-<date>-1`) → `meaning.stance`(`bull·bear·neutral`) · `summary`(가판대 한 문장, 한다체, 제목 되풀이·말줄임표 금지, 결론으로 맺거나 질문으로 끝냄).
+- 쓰는 것(계약 3절): `meaning.line`(오늘 규정 한 문장) → `meaning.why`(왜, 한 단락) → `meaning.lead{text,talk}`(대장 업종 — 아래 1-1절, 12/15 판부터. 옛 `meaning.axes`는 쓰지 않는다) → `meaning.fork{text,pid}`(내일 갈림길 + 예측 한 줄, `pid`=`P-brief-<date>-1`) → `meaning.stance`(`bull·bear·neutral`) · `summary`(가판대 한 문장, 한다체, 제목 되풀이·말줄임표 금지, 결론으로 맺거나 질문으로 끝냄).
 - (12/7 시험판 계정 B 검수) `summary`는 `meaning.line`의 낱말·말을 되풀이하지 않는다(가판대 카드에 제목과 함께 보임). `meaning.why`의 근거(업종 등락·신고가 수 등)는 hot의 사실 칸·토큰에 있는 것만 — 없으면 그 문장을 뺀다. 자리별 예측이 fork와 반대 쪽에 걸리면 fork 끝에 한 줄 밝힌다. 의장 `brief` 문장에 '확신 74' 같은 손 숫자를 쓰지 않는다(확신은 칸으로).
 - 갈림길 예측은 `preds`에 넣고 `python3 core/brief/tools/predict.py check H/front.json --ed <date>` 통과. 행동 조언(사라·팔라·비중)과 모델 이름은 Front에 쓰지 않는다. 숫자는 ⟦⟧ 토큰만.
 - 기자 원고와 갈리면 고치지 말고 의장에게 한 줄로 알린다(`contra`가 반박할 대상이 바뀌면 `contra.target`만 맞춤).
+
+### 1-1. 대장 업종 칸 `meaning.lead` (12/12 석스님 — 12/15 판부터, 편집장)
+석스님 12/12 11:42: "AI·반도체·보안을 꼭 내 축과 연결하기보다는 지금 시점에서 봐야 할 섹터 … 가장 대장 섹터, 거기에 나오는 얘기들을 정리해서 보여주면 좋겠어 … 매일 어느 섹터, 그 섹터에서의 대장주의 행동은 어떻게 되고 있나를 보는 게 중요." 세 관심 업종의 깊은 설명은 석코노미 몫이다.
+1. 편집장 글을 쓰기 전에 `python3 core/brief/tools/lead_sector.py --date <date> --print`(코드, 모델 0) → `core/brief/lead/<date>.json`. 대장 업종·연속 1위 일수·대장주 4곳의 행동 낱말·뒤쫓는/밀려난 업종·관심 업종(AI·반도체·보안) 순위가 나온다. **이 숫자는 잠글 때 판 `snap.lead`에 찍혀 화면이 직접 그린다 — 글에 옮겨 적지 않는다.**
+2. `text`(3~5문장): 왜 이 업종이 지금 앞서는가(돈이 왜 여기로 오나 — 실적·금리·정책·순환 중 무엇) → 대장주들이 어떻게 움직이나(다 같이 신고가인가, 한두 곳만 끌고 나머지는 밀리나 — 행동 낱말을 근거로) → 그래서 이 흐름이 이어질지 꺾일지 무엇을 보나. 1위가 바뀐 날은 '어제 1위에서 무엇으로 넘어갔나'를 먼저.
+3. `talk`(2~4문장): **그 업종에서 지금 나오는 이야기** — 소화 카드(`gist.json`·`am.json`·`pm.json`)·리포트 카드·글로벌 리서치 주간정리(드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/주간정리_<목 YYYYMMDD>` 구글 문서 — 가장 최근 목요일 것에서 그 업종 이야기만, 드라이브 연결이 없으면 건너뜀. RUN-weekly 1절 표와 같은 묶음) 중 그 업종 종목(`lead.members`)이나 업종 이름이 나온 것만 모아, 서로 다른 시각이 있으면 나눠 쓴다. 근거 카드가 없으면 `talk`는 비운다(억지 금지).
+4. 숫자는 ⟦⟧ 토큰만(`⟦px:<티커>|d5|pct1⟧` 등 — 풀에 있는 종목). 업종 점수·순위·RS는 코드 칸이라 글에 쓰지 않는다. 행동 조언(사라·팔라)·보유 금지, '세 축'·'축 밖' 같은 내부 말 금지(style.json).
+5. 관심 업종이 `review:true`(상위 25% 밖 20거래일 연속)면 `text` 끝에 한 문장 — 'AI 업종은 한 달째 시장 앞줄에서 빠져 있다' 식(판단·권유 없이 사실만). 바꿀지는 일요일 주간 정리에서 석스님과 본다(`core/orders/sunday.md` 상시 줄).
+6. 점수 규칙은 설명용이다(예측 팩터 아님). 성적은 `lead_sector.py --score`가 1위 업종의 20거래일 뒤 S&P 대비 초과 수익을 hist.jsonl에 적고, 월 판정 때 본다.
 
 ### 분석가 3(judge) — Brief 재료, 07:50까지 `D/r1-<자리>.md`
 | 자리 | 보는 것 |

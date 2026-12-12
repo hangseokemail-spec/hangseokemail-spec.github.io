@@ -275,8 +275,12 @@ def meaning_check(front):
     for k in ('line', 'why'):
         if not (m.get(k) or '').strip():
             out.append(_f(f'front.meaning.{k}', f'오늘의 의미 {k} 빠짐', 'judge'))
-    if not isinstance(m.get('axes'), dict) or any(a not in m['axes'] for a in AXES):
-        out.append(_f('front.meaning.axes', '세 축 칸(ai·semi·cyber) 셋 다', 'judge'))
+    ld = m.get('lead')   # 12/12 석스님: 세 칸 → 대장 업종 칸(meaning.lead{text,talk}). 옛 판의 axes는 그대로 통과
+    if isinstance(ld, dict):
+        if not (ld.get('text') or '').strip():
+            out.append(_f('front.meaning.lead', '대장 업종 한 단락(text) 빠짐', 'judge'))
+    elif not isinstance(m.get('axes'), dict) or any(a not in m['axes'] for a in AXES):
+        out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐', 'judge'))
     if not isinstance(m.get('fork'), dict) or not (m['fork'].get('text') or '').strip():
         out.append(_f('front.meaning.fork', '내일 갈림길 빠짐', 'judge'))
     if m.get('stance') not in ('bull', 'bear', 'neutral'):

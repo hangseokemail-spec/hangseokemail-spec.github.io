@@ -94,6 +94,22 @@ function tapeHtml(F, N) {
   if (!t.length) return '';
   return `<div class="bf-tape num" role="list">${t.map(x => `<span role="listitem"><i>${esc(x.label || '')}</i>${fillNums(x.tok || '', N)}</span>`).join('')}</div>`;
 }
+/* ---------- 대장 업종 (12/12 석스님: 옆칸 AI·반도체·보안 → '지금 시장을 이끄는 업종'과 그 대장주의 행동)
+   숫자·순위·행동 낱말 = 코드(core/brief/tools/lead_sector.py → 판 snap.lead), 글(왜 대장인가·그 업종에서 나오는 이야기) = 편집장 meaning.lead{text,talk}. */
+function leadHtml(T, S, N) {
+  const L = (S || {}).lead || {}, R = L.rel || {};
+  const chip = x => `<a href="#chart/${encodeURIComponent(x.t)}" title="RS ${esc(x.rs ?? '')} · 1주 ${x.w1 == null ? '-' : pct(x.w1, 1)} · 1달 ${x.m1 == null ? '-' : pct(x.m1, 1)}"><b>${esc(x.t)}</b> <small>${esc(x.act || '')}</small>${x.d1 == null ? '' : ` <small class="num ${cls(x.d1)}">${pct(x.d1, 1)}</small>`}${x.h52 == null ? '' : ` <small>고점 ${pct(x.h52, 1)}</small>`}</a>`;
+  const ax = Object.values((S || {}).axes || {});
+  return `<div class="bf-axes bf-lead1"><div class="ax-lead">
+    <b>지금 시장을 이끄는 업종${L.name ? ` — ${esc(L.name)}` : ''}</b>
+    ${L.name ? `<p class="lm"><span>${esc(S.streak || 1)}거래일째 1위</span>${R.m1 == null ? '' : ` · S&amp;P 대비 1달 <span class="num ${cls(R.m1)}">${pct(R.m1, 1).replace('%', '%p')}</span>`}${R.w1 == null ? '' : ` · 1주 <span class="num ${cls(R.w1)}">${pct(R.w1, 1).replace('%', '%p')}</span>`}${S.prev_lead && S.prev_lead.name ? ` · 어제 1위 ${esc(S.prev_lead.name)}` : ''}</p>` : ''}
+    ${(L.leaders || []).length ? `<p class="lk">대장주는 지금</p><div class="chips">${L.leaders.map(chip).join('')}</div>` : ''}
+    ${T.text ? `<p data-g>${fillNums(T.text, N)}</p>` : ''}
+    ${T.talk ? `<p class="lk">이 업종에서 나오는 이야기</p><p data-g>${fillNums(T.talk, N)}</p>` : ''}
+    ${(S && (S.chase || []).length) ? `<p class="ln">뒤쫓는 업종 · ${S.chase.slice(0, 3).map(c => esc(c.name)).join(' · ')}${(S.dropped || []).length ? ` <br>위에서 밀려난 업종 · ${S.dropped.map(esc).join(' · ')}` : ''}</p>` : ''}
+    ${ax.length ? `<p class="ln">관심 업종 자리 · ${ax.map(a => `${esc(a.label)} ${esc(a.rank)}위${a.review ? ' <b class="dn">점검</b>' : ''}`).join(' · ')} <small>(무리 ${esc(S.groups_n || '')}개 중)</small></p>` : ''}
+  </div></div>`;
+}
 async function showFront(date) {
   const el = $('#v-front');
   let e; try { e = await loadEd(date); } catch (err) { el.innerHTML = failBox('오늘 판을 아직 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
@@ -110,7 +126,7 @@ async function showFront(date) {
   el.innerHTML = `${head(e)}${BB ? BB.tiles(N) : tapeHtml(F, N)}
     <section class="bf-meaning" aria-label="오늘의 의미">
       <aside class="bf-side">
-      ${axList.length ? `<div class="bf-axes">${axList.map(([k, t]) => `<div class="ax-${esc(k)}"><b>${esc(AX[k] || k)}</b><p data-g>${fillNums(t || '', N)}</p></div>`).join('')}</div>` : ''}
+      ${M.lead || ((e.snap || {}).lead || {}).lead ? leadHtml(M.lead || {}, (e.snap || {}).lead, N) : axList.length ? `<div class="bf-axes">${axList.map(([k, t]) => `<div class="ax-${esc(k)}"><b>${esc(AX[k] || k)}</b><p data-g>${fillNums(t || '', N)}</p></div>`).join('')}</div>` : ''}
       ${fork && fork.text ? `<div class="bf-fork"><b>내일 갈림길</b><p data-g>${fillNums(fork.text, N)}</p>${fby ? `<span class="by">${fby > String(D.cur || '').slice(0, 10) ? '다음 판부터 중간 점검 · ' : ''}${sdate(fby)} 종가로 채점</span>` : fork.pid ? '<span class="by">만기에 채점</span>' : ''}</div>` : ''}
       </aside>
       <p class="bf-kick">오늘의 의미</p>
