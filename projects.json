@@ -222,9 +222,15 @@
       "url": "/seokonomy/",
       "accent": "#7A1426",
       "source": {
-        "type": "static",
-        "label": "주간 판정지",
-        "title": "이야기 지도 · 세 축 깊이 · 내 논리 판정"
+        "type": "index",
+        "index": "/core/seokonomy/issues/index.json",
+        "list": "issues",
+        "label": "제{issue}호",
+        "title": "{headline}",
+        "summary": "{summary}",
+        "deck": "{reading}",
+        "body": "{summary}",
+        "foot": "{range}"
       },
       "cover": {
         "style": "paper",
@@ -238,7 +244,7 @@
         ],
         "time": "07:00"
       },
-      "read": "새 틀 /seokonomy/(첫 호 12/13 일 07:00 — 12/12 석스님 결정으로 토 10:00에서 옮김, 그때까지 static 표지). 첫 호 공개 커밋에서 index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1)로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김",
+      "read": "새 틀 /seokonomy/ — index 어댑터(/core/seokonomy/issues/index.json, list issues — S1 6-1). 첫 호 공개(weekly.py release)에서 static → index로 바꿈. 옛 /news/seokonomy/는 deploy_cf.py MOVED가 /seokonomy/로 넘김",
       "summaryTone": "한다체"
     },
     {

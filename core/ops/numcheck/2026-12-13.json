@@ -1,0 +1,161 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-13",
+ "runs": {
+  "seokonomy:2026-12-12.json": {
+   "app": "seokonomy",
+   "asof": "2026-12-11",
+   "at": "2026-12-13T07:09+09:00",
+   "total": 24,
+   "count": {
+    "맞음": 24
+   },
+   "bad": 0,
+   "bare": 16,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [],
+   "bare_rows": [
+    {
+     "path": "depth.calls.items[0].said",
+     "nums": [
+      "223억",
+      "217억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[0].why",
+     "nums": [
+      "15억",
+      "500억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[0].evidence",
+     "nums": [
+      "127.0%",
+      "515.8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[1].said",
+     "nums": [
+      "1,323억",
+      "6배"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[1].evidence",
+     "nums": [
+      "104.0%",
+      "117.6%",
+      "296.6%",
+      "35.7%",
+      "192.3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[2].said",
+     "nums": [
+      "60%",
+      "65%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[2].evidence",
+     "nums": [
+      "47.1%",
+      "59.7%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[3].said",
+     "nums": [
+      "13%",
+      "8,420만 달러",
+      "50%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.calls.items[3].evidence",
+     "nums": [
+      "150.7%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.street.conclusions[3]",
+     "nums": [
+      "43.5억",
+      "100억 달러",
+      "1,000bp",
+      "5%",
+      "40%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "depth.street.split[0]",
+     "nums": [
+      "1.5%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "next.preds[1].claim",
+     "nums": [
+      "3.85"
+     ],
+     "hard": false
+    },
+    {
+     "path": "cards[1].event_id",
+     "nums": [
+      "20261130"
+     ],
+     "hard": false
+    },
+    {
+     "path": "cards[1].report.title",
+     "nums": [
+      "4,300",
+      "7,500"
+     ],
+     "hard": false
+    },
+    {
+     "path": "cards[2].event_id",
+     "nums": [
+      "20261203"
+     ],
+     "hard": false
+    },
+    {
+     "path": "cards[3].event_id",
+     "nums": [
+      "20261209"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/seokonomy/locked/2026-12-12.json"
+  }
+ },
+ "summary": {
+  "seokonomy:2026-12-12.json": {
+   "total": 24,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-13T07:09+09:00"
+  }
+ }
+}
