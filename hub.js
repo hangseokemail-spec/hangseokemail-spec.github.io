@@ -1143,7 +1143,7 @@
         <div class="r0"><span class="eb"></span><span class="cad">${esc(cadText(p))}</span></div>
         <b class="name">${esc(p.name)}</b>
         <div class="r2">${esc(p.kind || '')}</div>
-        <p class="hl" hidden></p>
+        <p class="hl" data-textfit="off" hidden></p>
         <p class="sm">${esc(p.desc || '')}</p>
         <i class="gap"></i>
         <div class="st"><i class="dot"></i><span>불러오는 중</span></div>
