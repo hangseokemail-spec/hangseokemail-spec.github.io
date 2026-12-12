@@ -47,14 +47,16 @@ def money_m(value):
     s = re.sub(r'±.*$', '', s)          # ±오차는 중간값에 영향 없음
     s = re.sub(r'\(.*?\)', '', s)
     s = s.replace('약', '').replace('초과', '').replace('이상', '').replace('미만', '').replace('이하', '')
+    U = r'(B|bn|billion|M|mn|million)'
+    k_ = lambda u: 1000 if u and u.lower() in ('b', 'bn', 'billion') else 1
+    m2 = re.search(r'\$\s*' + _NUM + r'\s*' + U + r'?\s*(?:~|–|-|to)\s*\$?\s*' + _NUM + r'\s*' + U + r'\b', s, re.I)
+    if m2:   # '$900M–$1.1B'·'$1.2–1.4B' — 끝점마다 단위, 빠진 쪽만 다른 끝에서 빌림(두 번째 시각 GPT 6)
+        a_ = _f(m2.group(1)) * k_(m2.group(2) or m2.group(4))
+        b_ = _f(m2.group(3)) * k_(m2.group(4))
+        return round((a_ + b_) / 2, 1)
     m = re.search(r'\$\s*' + _NUM + r'\s*(B|bn|billion|M|mn|million)\b', s, re.I)
     if m:
-        v = _f(m.group(1)) * (1000 if m.group(2).lower() in ('b', 'bn', 'billion') else 1)
-        m2 = re.search(r'\$\s*' + _NUM + r'\s*(?:B|bn|billion|M|mn|million)?\s*(?:~|–|-|to)\s*\$?\s*' + _NUM + r'\s*(B|bn|billion|M|mn|million)\b', s, re.I)
-        if m2:
-            k = 1000 if m2.group(3).lower() in ('b', 'bn', 'billion') else 1
-            v = (_f(m2.group(1)) + _f(m2.group(2))) / 2 * k
-        return round(v, 1)
+        return round(_f(m.group(1)) * k_(m.group(2)), 1)
     if '달러' not in s:
         return None
     s = s.split('달러')[0] if s.count('달러') == 1 else s.replace('달러', '')
@@ -77,7 +79,9 @@ def pct_value(value):
     s = re.sub(r'±.*$', '', str(value or ''))
     if '%' not in s:
         return None
-    ns = [_f(x) for x in re.findall(_NUM, s.split('%')[0])]
+    ns = [_f(x) * (-1 if sg in ('-', '−', '–') else 1) for sg, x in re.findall(r'([-−–]?)\s*' + _NUM, s.split('%')[0])]
+    if len(ns) == 2 and re.search(r'\d\s*[-–~]\s*\d', s) and ns[1] < 0 < ns[0]:
+        ns[1] = -ns[1]   # '71-72%'의 '-'는 범위
     if not ns or len(ns) > 2:
         return None
     return round(sum(ns) / len(ns), 2)
@@ -194,14 +198,17 @@ _REV_ITEM = re.compile(r'매출|revenue|sales', re.I)
 _NOT_TOTAL = re.compile(r'AI|서비스|부문|데이터센터|클라우드|성장|증가|비중|이익률|마진|세그먼트|CSG|ISG|반도체|소프트웨어|지역|중국|구독|광고|cRPO|RPO', re.I)
 
 
-def _guide_rev(guide, want):
-    """전망 중 회사 전체 매출 항목(금액) — want='q'면 분기, 'fy'면 연간. (항목, 중간값 백만 달러, 회계연도)"""
+def _guide_rev(guide, want, fq=None):
+    """전망 중 회사 전체 매출 항목(금액) — want='q'면 콜 바로 다음 분기만, 'fy'면 통년만(반기·분기 아님). (항목, 중간값 백만 달러, 회계연도)"""
+    fy, q = _fq(fq)
+    nxt = (f'FY{fy + 1} 1분기' if q == 4 else f'FY{fy} {q + 1}분기') if fy else None
     for g in guide or []:
         it = str(g.get('item') or '')
         if not _REV_ITEM.search(it) or _NOT_TOTAL.search(it):
             continue
-        isq = bool(re.search(r'분기|Q[1-4]', it))
-        if (want == 'q') != isq:
+        if want == 'q' and not (nxt and nxt in it):
+            continue
+        if want == 'fy' and re.search(r'분기|반기|Q[1-4]|H[12]', it):
             continue
         v = money_m(g.get('value'))
         if v:
@@ -244,13 +251,13 @@ def beat_of(co, cons, press=None):
         srcs.append(esrc)
     # 다음 분기 전망 중간값 vs 다음 분기 컨센서스(발표 전 +1q)
     nx = cons.get('next') or {}
-    g = _guide_rev(co.get('guide'), 'q')
+    g = _guide_rev(co.get('guide'), 'q', co.get('fq'))
     if g and nx.get('rev'):
         p = _pct(g[1], nx['rev'])
         if p is not None and abs(p) <= 40:
             out['next_guide_vs_cons'] = {'item': g[0], 'mid': g[1], 'cons': nx['rev'], 'pct': p, 'src': nx.get('src')}
     # 연간 매출 전망 vs 그 해 컨센서스(발표 전 0y·+1y)
-    g = _guide_rev(co.get('guide'), 'fy')
+    g = _guide_rev(co.get('guide'), 'fy', co.get('fq'))
     fy, _ = _fq(co.get('fq'))
     if g and g[2] and fy:
         k = 'fy0' if g[2] == fy else ('fy1' if g[2] == fy + 1 else None)
@@ -280,9 +287,10 @@ def beat_verdict(v, beat):
     if not beat or not v:
         return v
     add = []   # (why, 문장, 좋음?)
-    ng = beat.get('next_guide_vs_cons') or beat.get('fy_guide_vs_cons')
-    if ng and abs(ng['pct']) >= 1:
-        tag = '연간 전망' if 'fy_guide_vs_cons' in beat and ng is beat.get('fy_guide_vs_cons') else '전망'
+    for key, tag in (('next_guide_vs_cons', '전망'), ('fy_guide_vs_cons', '연간 전망')):   # 둘 다 따로 본다(두 번째 시각 GPT 7)
+        ng = beat.get(key)
+        if not ng or abs(ng['pct']) < 1:
+            continue
         if ng['pct'] > 0:
             add.append((f'{tag}이 시장 예상 위({_pp(ng["pct"])})', f'{tag}({ng["item"]})이 시장 예상보다 {_pp(ng["pct"])} 높음', True))
         else:
@@ -363,7 +371,7 @@ def apply(out, hub, ledger, reaction_read=None):
         if pr:
             press_numbers(co, pr)
             k['press'] += 1
-        b = beat_of(co, CN.pick(cons, tk, co['call_date']), pr)
+        b = beat_of(co, CN.pick(cons, tk, co['call_date'], fq=fq), pr)
         co.pop('beat', None)
         if b:
             co['beat'] = b
@@ -413,7 +421,8 @@ def selftest():
     assert money_m('$38.7B') == 38700.0 and money_m('$1.2 billion') == 1200.0
     assert money_m('약 71%') is None and money_m('33개') is None
     assert money_m('세전 약 4억 2000만~4억 7000만 달러') == 445.0, money_m('세전 약 4억 2000만~4억 7000만 달러')
-    assert pct_value('71~72%') == 71.5
+    assert pct_value('71~72%') == 71.5 and pct_value('71-72%') == 71.5 and pct_value('−5%') == -5.0
+    assert money_m('$900M–$1.1B') == 1000.0 and money_m('$1.2–1.4B') == 1300.0
     assert abs_item('다음 분기 총매출 성장률', 'FY2026Q4') == 'FY2027 1분기 총매출 성장률'
     assert abs_item('4분기 매출(중간값)', 'FY2027Q3') == 'FY2027 4분기 매출(중간값)'
     assert abs_item('Q4 cRPO 성장률', 'FY2027Q3') == 'FY2027 4분기 cRPO 성장률'
@@ -433,6 +442,9 @@ def selftest():
             'actual_fh': {'eps': 4.14}, 'next': {'rev': 12600.0, 'src': '야후 +1q 평균'}, 'fy0': {'rev': 46500.0}}
     b = beat_of(co, cons)
     assert b['rev']['pct'] == 0.4 and b['eps']['pct'] == 19.3 and b['next_guide_vs_cons']['pct'] == -1.6 and b['fy_guide_vs_cons']['pct'] == -0.4, b
+    co2 = dict(co, guide=[{'item': 'FY2028 1분기 매출', 'value': '124억 달러'}, {'item': 'FY2027 하반기 매출', 'value': '240억 달러'}])
+    b2 = beat_of(co2, cons)
+    assert 'next_guide_vs_cons' not in b2 and 'fy_guide_vs_cons' not in b2, b2   # 다음 분기가 아니거나 반기면 맞대지 않음
     v = beat_verdict({'tag': 'good', 'label': '좋아짐', 'line': '전망을 올림', 'why': ['전망 올림']}, b)
     assert v['tag'] == 'mixed' and v['line'].startswith('전망(FY2027 4분기 매출)이 시장 예상보다 1.6% 낮음'), v
     print('selftest ok')

@@ -106,7 +106,7 @@ class Book:
                 if e.get('frozen') and e.get('eps'):
                     continue
                 cut = cut_of(us, e.get('hour'))
-                pre = [x for x in rows if (len(x) > 3 and x[3] and D.datetime.fromisoformat(x[3]) < cut) or ((len(x) < 4 or not x[3]) and x[0] <= us)]
+                pre = [x for x in rows if (len(x) > 3 and x[3] and D.datetime.fromisoformat(x[3]) < cut) or ((len(x) < 4 or not x[3]) and x[0] < us)]
                 if not pre:
                     continue
                 d, ye, ys = pre[-1][:3]
@@ -132,8 +132,9 @@ class Book:
             if not x:
                 continue
             ee, re_ = x.get('earnings_estimate') or {}, x.get('revenue_estimate') or {}
+            ahead = sorted(us for us, e in per.items() if not e.get('frozen') and seen_at < cut_of(us, e.get('hour')))
             for us, e in per.items():
-                if e.get('frozen') or seen_at >= cut_of(us, e.get('hour')):
+                if not ahead or us != ahead[0]:   # 야후 0q·+1q는 바로 다음 발표 하나에만(두 번째 시각 GPT 2)
                     continue
                 if (D.date.fromisoformat(us) - D.date.fromisoformat(d)).days > 30:
                     continue
@@ -177,7 +178,10 @@ def universe(hub):
 def run(hub, backfill=False, since='2026-11-01', now=None):
     now = now or D.datetime.now(UTC)
     p = os.path.join(hub, OUT)
-    bk = Book(jl(p, {}), universe(hub))
+    uni = universe(hub)
+    if len(uni) < 20:   # 명부를 못 읽으면 장부를 비우지 않고 멈춤(두 번째 시각 GPT 4)
+        raise SystemExit(f'명부(core/radar/universe.json)를 못 읽음({len(uni)}곳) — 장부를 건드리지 않음')
+    bk = Book(jl(p, {}), uni)
     if backfill:
         for at, obj in git_versions(hub, 'core/data/earnings_cal.json', since):
             bk.add_cal(cal_rows(obj), at)
@@ -215,17 +219,20 @@ def run(hub, backfill=False, since='2026-11-01', now=None):
     return out
 
 
-def pick(cons, tk, call_date, days=4):
-    """레이더 콜 날짜(±days) → 고정된 컨센서스 칸 하나(없으면 None)."""
+def pick(cons, tk, call_date, days=4, fq=None):
+    """레이더 콜 날짜(±days) → 고정된(frozen) 컨센서스 칸 하나(없으면 None). fq가 같은 칸을 먼저, 날짜가 가까운 순."""
     per = ((cons or {}).get('by') or {}).get(tk) or {}
     best = None
     for us, e in per.items():
+        if not e.get('frozen'):
+            continue
         try:
             gap = abs((D.date.fromisoformat(us) - D.date.fromisoformat(call_date[:10])).days)
         except (TypeError, ValueError):
             continue
-        if gap <= days and (best is None or gap < best[0]):
-            best = (gap, us, e)
+        rank = (0 if (fq and e.get('fq') == fq) else 1, gap)
+        if gap <= days and (best is None or rank < best[0]):
+            best = (rank, us, e)
     return dict(best[2], date=best[1]) if best else None
 
 
@@ -234,7 +241,7 @@ def selftest():
     h = tempfile.mkdtemp()
     os.makedirs(os.path.join(h, 'core', 'data'))
     os.makedirs(os.path.join(h, 'core', 'radar'))
-    json.dump({'entries': [{'ticker': 'AAA'}]}, open(os.path.join(h, 'core', 'radar', 'universe.json'), 'w'))
+    json.dump({'entries': [{'ticker': 'AAA'}] + [{'ticker': f'T{i}'} for i in range(25)]}, open(os.path.join(h, 'core', 'radar', 'universe.json'), 'w'))
     cols = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'epsActual', 'revenueActual', 'quarter', 'year']
     json.dump({'at': '2026-12-11 21:53 KST', 'cols': cols, 'rows': [['2026-12-10', 'AAA', 'amc', 1.0, 1e9, 1.1, 1.05e9, 4, 2026], ['2026-12-10', 'ZZZ', 'amc', 1, 1, 1, 1, 1, 2026]]},
               open(os.path.join(h, 'core', 'data', 'earnings_cal.json'), 'w'))
