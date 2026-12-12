@@ -21,12 +21,14 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "9e82214ba83d",
-  "updated": "2026-12-12 19:43 KST",
+  "hash": "1fa73a7ee78f",
+  "updated": "2026-12-12 21:00 KST",
   "open": [
    "O-hq-agy웹권한",
    "O-hq-뮤즈통로",
-   "O-hq-그림길"
+   "O-hq-그림길",
+   "O-hq-그록활용",
+   "O-hq-그록CLI"
   ],
   "pending": true,
   "done_hash": "a22c3278fff1"
