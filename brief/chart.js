@@ -111,17 +111,24 @@
   const tiny = (t, i, kind, title, d1, close) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;
     return `<a class="ch-card ${kind}" href="#chart/${encodeURIComponent(t)}" data-h="${esc(t)}" title="${esc(title)}">
       <p class="hd"><span class="rk">${i + 1}</span><b class="tk">${esc(t)}</b>${insBadge(t)}${ch == null ? '' : `<small class="num ${cls(ch)}">${pct(ch, 1)}</small>`}${ddCell(t)}</p><div class="gx" data-kind="${kind}"></div></a>`; };
+  /* 12/12 석스님 "매수 매도 top10 이거 맞지? 잘 확인해" — 옛 화면은 종가 선정(picks_close)이 10개가 안 되면 가격 조건(1차 매수가 + ATR 1배 이하·손절가 위)을
+     못 넘은 '확신 높음' 종목까지 붙여 10개를 채웠다(12/11: P가 가격 조건 탈락인데 10위로 보임). top10.py 5) 규칙 그대로 지금 가격(없으면 종가)으로
+     다시 거르고, 통과한 것만 확신 높음 → 후보 순(점수 순)으로 최대 10개. 모자라면 모자란 대로(11/25 석스님 "있는 것만"). */
+  function okAt(z, px) {
+    const b1 = (z.buy || []).filter(v => v != null)[0];
+    if (px == null) return false;
+    if (z.stop != null && px <= z.stop) return false;
+    return !!z.now_buy || (b1 != null && px <= b1 + (((C.t10 || {}).rule || {}).atr_k ?? 1) * (z.atr || 0));
+  }
   function buyList() {
     const T = C.t10; if (!T || !(T.pool || []).length) return [];
-    const by = Object.fromEntries(T.pool.map(z => [z.t, z]));
-    let L = (T.picks_close || []).map(t => by[t]).filter(Boolean);
-    if (L.length < 10) L = L.concat(T.pool.filter(z => !L.includes(z)).sort((a, b) => ((a.tier === 'cand') - (b.tier === 'cand')) || ((b.pct || 0) - (a.pct || 0))));
-    return L.slice(0, 10);
+    const P = T.pool.slice().sort((a, b) => ((a.tier === 'cand') - (b.tier === 'cand')) || ((b.pct || 0) - (a.pct || 0)));
+    return P.filter(z => { const q = liveQ(z.t); return okAt(z, q ? q[0] : z.close); }).slice(0, 10);
   }
   function buyCards() {
     const L = buyList(); if (!L.length) return '<p class="empty">오늘의 매수 TOP10이 아직 없습니다.</p>';
     return `<div class="ch-cards">${L.map((z, i) => { const b = (z.buy || []).filter(v => v != null);
-      return tiny(z.t, i, 'buy', `${z.n || z.t} · ${z.v || ''}${b.length ? ` · 매수 ${b.map(money).join('~')}` : ''}${z.stop != null ? ` · 손절 ${money(z.stop)}` : ''}`, d1Of(z.t), z.close); }).join('')}</div>`;
+      return tiny(z.t, i, 'buy', `${z.n || z.t} · ${z.tier === 'cand' ? `후보(판정 ${z.v || '-'})` : z.v || ''}${b.length ? ` · 매수 ${b.map(money).join('~')}` : ''}${z.stop != null ? ` · 손절 ${money(z.stop)}` : ''}`, d1Of(z.t), z.close); }).join('')}</div>`;
   }
   function sellCards() {
     const L0 = ((C.idx || {}).list || []).filter(x => !x.auto && SELL.includes(x.v) && x.pr != null);   /* 자동 차트 종목(ETF 등, 12/11)은 매도 목록 밖 */

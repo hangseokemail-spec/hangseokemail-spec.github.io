@@ -153,17 +153,20 @@ def cells(p, bench, Y, yat, U, techs):
     bt = p.get('backtest') or {}
     b5, b3, beta = bt.get('5y') or {}, bt.get('3y') or {}, bt.get('beta')
     q = (bench or {}).get('QQQ') or {}
+    # 'fit' 칸 = 목적 잣대(12/12 석스님 "보유 포트와 궁합 이거 빼라니까 … 이 포트는 내 포트와 전혀 상관없이 목적에 맞게 짰는데") —
+    # 석스님 보유와 견주지 않고, 그 포트를 짠 목적의 잣대(JUDGE.md 14절 넷)를 과거 성적으로 지키나만 본다. 칸 이름(키)은 옛 판과 맞추려 그대로.
     if title == '공격':
         m = b5.get('mdd')
-        E['fit'] = {'level': 'g' if m is not None and m > -45 else 'r', 'text': f'5년 최대 낙폭 {m}% — 한도 -45% 안 · 베타 {beta}', 'asof': '2026-12-10'}
+        E['fit'] = {'level': 'g' if m is not None and m > -45 else 'r', 'text': f'목적 잣대(5년 낙폭 -45% 안) — 5년 최대 낙폭 {m}% · 베타 {beta}', 'asof': '2026-12-10'}
     elif title == '방어':
         ok = (b3.get('cagr') or 0) >= ((q.get('3y') or {}).get('cagr') or 0) and (b5.get('mdd') or -99) > ((q.get('5y') or {}).get('mdd') or 0)
-        E['fit'] = {'level': 'g' if ok else 'y', 'text': f'3년 연 {b3.get("cagr")}%(QQQ {(q.get("3y") or {}).get("cagr")}%) · 5년 낙폭 {b5.get("mdd")}%', 'asof': '2026-12-10'}
+        E['fit'] = {'level': 'g' if ok else 'y', 'text': f'목적 잣대(QQQ보다 덜 빠지고 덜 뒤처짐) — 3년 연 {b3.get("cagr")}%(QQQ {(q.get("3y") or {}).get("cagr")}%) · 5년 낙폭 {b5.get("mdd")}%(QQQ {(q.get("5y") or {}).get("mdd")}%)', 'asof': '2026-12-10'}
     elif title == '노후':
-        m = b5.get('mdd')
-        E['fit'] = {'level': 'g' if m is not None and m > -10 else 'r', 'text': f'5년 최대 낙폭 {m}% — 한도 -10% 안 · 베타 {beta}', 'asof': '2026-12-10'}
+        m, c3 = b5.get('mdd'), b3.get('cagr')
+        okm = m is not None and m > -10
+        E['fit'] = {'level': 'r' if not okm else 'g' if c3 is not None and c3 >= 8 else 'y', 'text': f'목적 잣대(연 8~10%·낙폭 -10% 안) — 3년 연 {c3}% · 5년 최대 낙폭 {m}%', 'asof': '2026-12-10'}
     else:
-        E['fit'] = {'level': 'y' if beta is None else 'g' if 0.7 <= beta <= 1.1 else 'y', 'text': f'베타 {beta} · 5년 낙폭 {b5.get("mdd")}% — 수익·방어 중간', 'asof': '2026-12-10'}
+        E['fit'] = {'level': 'y' if beta is None else 'g' if 0.7 <= beta <= 1.1 else 'y', 'text': f'목적 잣대(시장만큼 벌고 덜 빠짐, 베타 0.7~1.1) — 베타 {beta} · 5년 낙폭 {b5.get("mdd")}%', 'asof': '2026-12-10'}
     # 반론 — 가장 큰 쏠림
     top = max(eq.items(), key=lambda kv: kv[1]) if eq else ('', 0)   # 현금성 ETF는 빼고
     if ai >= 40:
@@ -185,7 +188,44 @@ def cells(p, bench, Y, yat, U, techs):
         E['break'] = {'level': 'y', 'text': br[:44] or '깨지는 조건 빠짐', 'asof': ''}
     for k in KEYS:
         E[k]['by'] = 'code:port_evidence'
+        lvl = E[k].get('level')
+        w = WHY.get(k, {}).get(lvl)
+        if k == 'flow' and title in ('노후', '방어') and lvl == 'g':
+            w = '이 포트의 목적은 버팀이라 흐름 몫을 일부러 낮췄다 — 크게 빠지지 않는 쪽을 먼저 골랐다는 뜻이다.'
+        if w:
+            E[k]['why'] = w   # 12/12 석스님 "근거는 2줄 정도면 좋겠음" — 숫자 한 줄 + 그래서 무슨 뜻 한 줄
     return E
+
+
+# 근거 둘째 줄 — 칸·판정마다 '그래서 무슨 뜻'(코드 문장, 숫자 없음)
+WHY = {
+    'flow': {'g': '지금 돈과 실적이 몰리는 흐름에 올라탄 구성이라, 주도 흐름이 이어지면 가장 먼저 덕을 본다.',
+             'y': '흐름에 일부만 태워 주도 흐름이 꺾여도 덜 흔들리지만, 오를 때는 덜 오른다.'},
+    'growth': {'g': '담은 기업들의 이익이 빠르게 늘고 있어 주가를 받쳐 줄 바탕이 단단하다.',
+               'y': '이익 증가가 평범해 주가가 오르려면 금리·흐름 같은 다른 힘이 필요하다.',
+               'r': '이익 증가가 느려 이 포트의 수익은 성장보다 배당·안정성에 기대야 한다.'},
+    'est': {'g': '애널리스트들이 이익 전망을 올리는 중이라 실적 발표 때 실망할 가능성이 낮은 편이다.',
+            'y': '이익 전망이 크게 움직이지 않아 다음 실적 발표가 방향을 정한다.',
+            'r': '이익 전망이 깎이는 중이라 실적 시즌에 주가가 눌릴 수 있다.'},
+    'val': {'g': '성장 속도에 비해 값이 싸다 — 이익이 예상대로 늘면 주가가 따라올 여지가 크다.',
+            'y': '값이 성장에 맞는 수준이라 싸게 산다고 보기는 어렵다.',
+            'r': '성장에 비해 값이 비싸 이익이 조금만 어긋나도 주가가 크게 흔들릴 수 있다.'},
+    'trend': {'g': '담은 종목 대부분이 평균선 위에서 오르는 중이라 지금 흐름이 이 포트 편이다.',
+              'y': '오르는 종목과 내리는 종목이 섞여 방향이 아직 정해지지 않았다.',
+              'r': '담은 종목 대부분이 평균선 아래라 아직 하락 흐름이다 — 반등을 확인하기 전엔 서두르지 않는다.'},
+    'money': {'g': '최근 석 달 시장보다 강해 돈이 이쪽으로 들어오고 있다는 뜻이다.',
+              'y': '시장과 비슷하게 움직여 돈이 특별히 몰리지도 빠지지도 않는다.',
+              'r': '최근 석 달 시장보다 약해 돈이 다른 곳으로 옮겨 간 상태다.'},
+    'fit': {'g': '이 포트를 짠 목적의 잣대를 과거 성적으로 지켰다 — 목적대로 짜였다는 뜻이다.',
+            'y': '목적 잣대를 겨우 맞추거나 일부만 지킨다 — 운용 기록으로 계속 확인한다.',
+            'r': '과거 성적이 목적 잣대를 벗어나 다시 짜야 할 후보다.'},
+    'counter': {'g': '뚜렷한 쏠림이 없어 한 곳의 충격이 포트 전체로 번지기 어렵다.',
+                'y': '한쪽 쏠림이 있어 그 부분이 흔들리면 수익이 꺾일 수 있다.',
+                'r': '그 몫이 흔들리면 포트 전체가 함께 빠진다 — 가장 먼저 지켜볼 위험이다.'},
+    'break': {'g': '다시 짜야 할 선까지 여유가 있어 지금은 그대로 들고 간다.',
+              'y': '고점에서 꽤 내려왔다 — 다시 짜는 선에 가까워지는지 매일 본다.',
+              'r': '다시 짜는 선에 가까워 곧 구성을 바꿀 수 있다.'},
+}
 
 
 def fill(path, force=False, dry=False):

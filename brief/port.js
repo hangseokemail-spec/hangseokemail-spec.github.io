@@ -2,15 +2,15 @@
    12/11 19:48 석스님: 브리프에는 추천 포트만 — 위의 판단 논지·이번 달 성적 줄, '뺀다·넣는다'(내 포트 기준 말)는 싣지 않고 자산관리사에서만.
    자료는 공개 저장소에 없다 — 자산관리사와 같은 장부 API(/api/wealth/book, 잠금 쿠키 Path=/api)에서 이 화면이 받아 그릴 뿐, 어디에도 저장·전송하지 않는다.
    잠금이 안 풀린 기기는 비밀번호 칸(/api/radar/login — 자산관리사·실적 레이더와 같은 잠금, 기기마다 한 번).
-   근거 9칸 순서·이름은 wealth/panels.js와 같게 둔다('fit' = '보유 포트와 궁합' — 12/11 석스님 '내 포트와 맞나' 말 바꿈). 칸 원본은 core/wealth/JUDGE.md 14절. */
+   근거 9칸 순서·이름은 wealth/panels.js와 같게 둔다('fit' = '목적 잣대' — 12/12 석스님 "보유 포트와 궁합 이거 빼라니까 … 이 포트는 내 포트와 전혀 상관없이 목적에 맞게 짰는데"). 칸 원본은 core/wealth/JUDGE.md 14절. */
 (function () {
-  const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '보유 포트와 궁합'], ['counter', '반론'], ['break', '깨지는 조건']];
+  const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
   const DIRK = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell', '공격': 'atk2', '방어': 'def2', '노후': 'ret', '올라운드': 'allround'};
   const ETF_RE = /^(DBMF|BTAL|GLD|IAU|USMV|QQQ|QQQM|SPY|VOO|IVV|RSP|TLT|IEF|SHY|BIL|SGOV|SCHD|VIG|SMH|SOXX|XL[BCEFIKPUVY]|XLRE|XLC|KMLM|CTA|TAIL)$/;
   const arr = x => Array.isArray(x) ? x : x ? [x] : [];
   const txt = x => x == null ? '' : typeof x === 'string' || typeof x === 'number' ? String(x) : x.text || x.what || x.why || x.line || '';
   const LV = v => { const l = v && v.level; return l === 'g' || l === 'ok' ? 'g' : l === 'r' || l === 'warn' ? 'r' : l === 'y' || l === 'mid' ? 'y' : 'n'; };
-  const LVW = {g: '좋음', y: '보통', r: '조심', n: '자료 없음'};
+  const LVW = {g: '좋음', y: '보통', r: '나쁨', n: '자료 없음'};   // 12/12 석스님 "근거는 좋음 나쁨 이렇게만 직관적으로"
   const has = v => LV(v) !== 'n' && !!txt(v).trim() && !/^(자료\s*없음|없음|-|–)$/.test(txt(v).trim());   // 화면 칸과 같은 잣대로 센다(제미나이 검토)
   const sg = (x, d = 1) => x == null || !isFinite(x) ? '–' : pct(+x, d);
   const p0 = x => x == null || x === '' ? '–' : `${x}%`;
@@ -100,12 +100,14 @@
       ${rows.length ? `<table class="board num po-ebt"><thead><tr><th>담은 것</th><th>비중</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${tk(r.k)}</b> <small>${esc(r.n || '')}</small></td><td>${fmt(r.w, 1)}%</td></tr>`).join('')}${(e.rows || []).length > 10 || rest ? `<tr><td class="note">그 밖${e.total ? ` (모두 ${fmt(e.total, 0)}종목)` : ''}</td><td>${fmt(Math.max(0, 100 - rows.reduce((a, r) => a + (+r.w || 0), 0)), 1)}%</td></tr>` : ''}</tbody></table>` : ''}
       <p class="note">${esc(e.note || e.from || '')}${e.asof ? ` · 기준 ${esc(e.asof)}` : ''}${e.stale ? ' · 지난주 것' : ''}</p></div>`;
   }
-  /* 근거 9칸 — 색 칸 3×3(누르면 아래 펼친 목록의 그 줄로) */
+  /* 근거 9칸 — 칸 이름 + 좋음·보통·나쁨 배지만(12/12 석스님 "좋음 나쁨 이렇게만 직관적으로 … 자세한건 거기서 보라고").
+     누르면 아래 '근거 순서대로 읽기'를 펴고 그 줄로 */
   function nine(ev, id) {
-    return `<div class="po-nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); const t = txt(v); return `<a href="#${id}-${k}" class="po-c ${l}" data-pt="${id}-${k}" title="${esc(t || '자료 없음')}"><b>${nm} <i>${LVW[l]}</i></b>${t ? `<small>${esc(t.length > 34 ? t.slice(0, 33) + '…' : t)}</small>` : ''}</a>`; }).join('')}</div>`;
+    return `<div class="po-nine" aria-label="근거 9칸">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); return `<a href="#${id}-${k}" class="po-c ${l}" data-pt="${id}-${k}" title="눌러서 자세히 — 아래 근거 순서대로 읽기"><b>${nm}</b><i class="po-bd">${LVW[l]}</i></a>`; }).join('')}</div>`;
   }
+  /* 근거 두 줄 — 숫자 한 줄(text) + 그래서 무슨 뜻 한 줄(why, 없으면 text만) */
   function evList(ev, id) {
-    return `<ol class="po-ev">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); return `<li class="${l}" id="${id}-${k}"><b>${nm}</b><span data-g>${v && txt(v) ? esc(txt(v)) : '<span class="note">자료 없음</span>'}${v && v.asof ? ` <small>(${esc(v.asof)})</small>` : ''}</span></li>`; }).join('')}</ol>`;
+    return `<ol class="po-ev">${NINE.map(([k, nm]) => { const v = ev && ev[k], l = LV(v); return `<li class="${l}" id="${id}-${k}"><b>${nm} <i class="po-bd ${l}">${LVW[l]}</i></b><span data-g>${v && txt(v) ? esc(txt(v)) : '<span class="note">자료 없음</span>'}${v && v.asof ? ` <small>(${esc(v.asof)})</small>` : ''}${v && v.why ? `<br><em class="po-why2">${esc(v.why)}</em>` : ''}</span></li>`; }).join('')}</ol>`;
   }
   /* 백테스트 — 이 포트와 QQQ(3년·5년 위 CAGR 아래 MDD) */
   function btTable(bt, bm) {
@@ -145,7 +147,7 @@
       ${p.note ? `<p class="note" data-g>${esc(txt(p.note))}</p>` : ''}
       <div class="po-g">
         <div><p class="lab">담는 것</p>${donut(p, id) || '<p class="note">비중 자료 없음</p>'}${p.when ? `<p class="po-io"><span><b>언제</b> ${esc(txt(p.when))}</span></p>` : ''}</div>
-        <div><p class="lab">근거 9칸 <small>초록 좋음 · 노랑 보통 · 빨강 조심</small></p>${nine(p.ev, id)}${empty ? '<p class="note">근거 9칸은 판단 담당이 채우는 중(새 판).</p>' : watch ? `<p class="note">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'.</p>` : ''}</div>
+        <div><p class="lab">근거 9칸 <small>좋음 · 보통 · 나쁨 — 칸을 누르면 아래 '근거 순서대로 읽기'에서 자세히</small></p>${nine(p.ev, id)}${empty ? '<p class="note">근거 9칸은 판단 담당이 채우는 중(새 판).</p>' : watch ? `<p class="note">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'.</p>` : ''}</div>
       </div>
       <p class="lab po-lab2">과거로 돌려 보면</p>${btTable(p.backtest || {}, j.benchmarks)}${after(perf, p.direction || p.title)}
       ${pl ? `<ul class="po-pl">${pl}</ul>` : ''}

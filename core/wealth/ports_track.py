@@ -125,12 +125,43 @@ def metrics(rows, bench=None, spy=None, n_changes=0, n_hold=0):
     return m
 
 
+def _extend(series, t, hub):
+    """12/12 석스님 "운용기록은 10, 11일 이렇게 기록되어야 하는데 왜 기록이 없지": stock/data/px는 Stock 앱 갱신 때만 늘어나
+    (12/12 아침에도 12/10까지) 운용 기록이 하루 이틀 멈췄다. 그 뒤 날짜는 공동 시세 풀(core/data/prices.py, 조정 종가)로 이어 붙인다 —
+    마지막 겹친 날의 조정 종가 비율로 잇는다(배당 재투자 지수와 같은 뜻). 풀이 없거나 실패하면 그대로."""
+    if not series:
+        return series
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+        import prices as PR  # noqa: E402
+        last = max(series)
+        since = (dt.date.fromisoformat(last) - dt.timedelta(days=10)).isoformat()
+        got = PR.get_daily([t], since=since, app='wealth-ports-track')
+        rows = got.get(t) or []
+        adj = {}
+        for r in rows:
+            d = str(r.get('date'))[:10]
+            v = r.get('adjclose') or r.get('close')
+            if d and v not in (None, ''):
+                adj[d] = float(v)
+        if last not in adj:
+            return series
+        out = dict(series)
+        for d in sorted(adj):
+            if d > last:
+                out[d] = series[last] * adj[d] / adj[last]
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f'풀 잇기 실패 {t}: {e}', file=sys.stderr)
+        return series
+
+
 def build(L, hub):
-    spy_s = PF._px_series(hub, 'SPY')
+    spy_s = _extend(PF._px_series(hub, 'SPY'), 'SPY', hub)
     us_days = sorted(spy_s)
     ev = events(L, us_days)
     tick = {t for p in ev for _, w, _ in ev[p] for t in w} | set(BENCH)
-    px = {t: PF._px_series(hub, t) or {} for t in tick}
+    px = {t: _extend(PF._px_series(hub, t) or {}, t, hub) for t in tick}
     starts = [ev[p][0][0] for p in PORTS if ev[p]]
     if not starts:
         return None

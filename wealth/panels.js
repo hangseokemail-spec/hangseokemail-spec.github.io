@@ -322,7 +322,7 @@ export function bindJudgeTab(box, sc) {
 }
 
 /* ------------------------------------------------------------------ 추천 탭 — 근거 순서 고정 */
-const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '보유 포트와 궁합'], ['counter', '반론'], ['break', '깨지는 조건']];
+const NINE = [['flow', '시대 흐름'], ['growth', '성장(실적)'], ['est', '추정치 변화'], ['val', '밸류(선행 PER·PEG)'], ['trend', '추세'], ['money', '자금흐름'], ['fit', '목적 잣대'], ['counter', '반론'], ['break', '깨지는 조건']];
 const ORDER = ['flow', 'growth', 'est', 'val', 'trend', 'money', 'fit', 'counter', 'break'];
 const LV = (v) => (v?.level === 'g' || v?.level === 'ok' ? 'ok' : v?.level === 'r' || v?.level === 'warn' ? 'warn' : v?.level === 'y' || v?.level === 'mid' ? 'mid' : 'none');
 function picksOf(j) {
@@ -365,7 +365,7 @@ function btTable(bt, bm) {
   return `<table class="btt"><thead><tr><th></th><th>3년</th><th>5년</th><th>2022 낙폭</th><th>1년</th><th>베타</th></tr></thead><tbody>${row('이 포트', bt)}${Object.keys(q).length ? row('QQQ', q) : ''}</tbody></table><p class="cap">위 CAGR · 아래 MDD</p>`;
 }
 function evList(ev) {
-  return `<ol class="evid">${ORDER.map((k) => { const v = ev?.[k], nm = NINE.find((x) => x[0] === k)[1]; return `<li class="${LV(v)}"><b>${nm}</b> ${v && txt(v) ? esc(txt(v)) : '<span class="cap">자료 없음</span>'}${v?.asof ? ` <span class="cap">(${esc(v.asof)})</span>` : ''}</li>`; }).join('')}</ol>`;
+  return `<ol class="evid">${ORDER.map((k) => { const v = ev?.[k], nm = NINE.find((x) => x[0] === k)[1]; return `<li class="${LV(v)}"><b>${nm}</b> ${v && txt(v) ? esc(txt(v)) : '<span class="cap">자료 없음</span>'}${v?.asof ? ` <span class="cap">(${esc(v.asof)})</span>` : ''}${v?.why ? `<br><span class="sub">${esc(v.why)}</span>` : ''}</li>`; }).join('')}</ol>`;
 }
 function holdTable(p, i) {
   const H = arr(p.holdings);
