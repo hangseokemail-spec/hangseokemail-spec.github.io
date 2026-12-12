@@ -51,7 +51,7 @@ AUDIT = r"""
     if (el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) < parseFloat(cs.fontSize) * 6) continue;
     const fl = [...document.querySelectorAll('*')].filter(x => getComputedStyle(x).float !== 'none').map(x => { const r = x.getBoundingClientRect(); const s = getComputedStyle(x); return {l: r.left - parseFloat(s.marginLeft), t: r.top - parseFloat(s.marginTop), b: r.bottom + parseFloat(s.marginBottom)}; });
     // 줄 끝이 <br> 이거나 바로 아래가 블록 자식이면 그 줄은 덩이의 마지막 줄 — 세지 않는다
-    const brs = [...el.querySelectorAll('br')].map(x => { const r = x.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+    const brs = [...el.querySelectorAll('br:not(.tf-br)')].map(x => { const r = x.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
     const runEnd = (l, i) => brs.some(y => y >= l.top - 1 && y <= l.bottom + 1) || (own[i + 1] && kids.some(k => k.top >= l.bottom - 2 && k.top <= own[i + 1].top + 2));
     const body = own.slice(0, -1).filter((l, i) => !runEnd(l, i)); if (!body.length) continue; const rag = body.map(l => { let r = R; for (const f of fl) if (f.t < l.bottom && f.b > l.top && f.l > l.left + 20) r = Math.min(r, f.l); return r - l.right; });
     const bad = rag.filter(x => x > 4).length;

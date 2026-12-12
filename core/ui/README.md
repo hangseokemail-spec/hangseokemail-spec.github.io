@@ -9,9 +9,9 @@
 ## 붙이기 — 한 줄
 ```
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=4" data-all defer></script>
+<script src="/core/ui/textfit.js?v=5" data-all defer></script>
 ```
-- **`data-all`이 기본(12/12 석스님 "모든 부분")**: 제목(h1~h6)·표 칸·`summary`·글을 직접 가진 `div`까지 두 줄 넘는 글은 전부 다듬는다. 50자 안 글·왼쪽 정렬 좁은 칸·영어 글도 예외 없음, 줄마다 자간 상한 0.12em(글자 24개 폭 안 칸은 0.15em), 글자 26개 폭 안·15px 이하 글(달력 칸 등)은 글자에서 줄을 바꿈. `data-all` 없이 붙인 옛 줄은 본문(p·li·dd)만.
+- **`data-all`이 기본(12/12 석스님 "모든 부분")**: 제목(h1~h6)·표 칸·`summary`·글을 직접 가진 `div`까지 두 줄 넘는 글은 전부 다듬는다. 50자 안 글·왼쪽 정렬 좁은 칸·영어 글도 예외 없음, 줄마다 자간 상한 0.12em(글자 24개 폭 안 칸은 0.15em), 글자 26개 폭 안·15px 이하 글(달력 칸 등)은 글자에서 줄을 바꿈. **줄바꿈 자리 다시 고르기(v5)**: 긴 낱말 앞에서 줄이 짧게 끝나 그 줄만 벌어지는 것을 막으려고, 낱말은 쪼개지 않은 채 줄마다 더할 자간이 가장 고른 줄바꿈 자리를 셈으로 골라 `<br class="tf-br">`로 박는다(줄 수 그대로). 그래도 남는 줄은 자간을 최대 0.22em까지. `data-all` 없이 붙인 옛 줄은 본문(p·li·dd)만.
 - seoks.app 아래 앱은 위 주소 그대로, 다른 주소(게임 서버 등)는 `https://seoks.app/core/ui/textfit.js?v=3`.
 - 기본 자리: `p li dd blockquote .j [data-textfit]`. flex·grid로 짠 `li`는 안쪽 글 상자를 찾아 다듬는다. 본문이 `div`면 `data-sel=".note,.why"`.
 - 빼기: 화면 전체에서 `data-skip="#pop,.tile"`, 한 자리만 그 요소에 `data-textfit="off"`.

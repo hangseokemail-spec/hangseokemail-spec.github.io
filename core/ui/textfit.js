@@ -112,7 +112,7 @@
           }
           if (t.length > at) sp = true;
         } else if (n.nodeType === 1) {
-          if (n.tagName === 'BR') { run++; sp = true; continue; }
+          if (n.tagName === 'BR') { if (!n.classList.contains('tf-br')) run++; sp = true; continue; }   // tf-br = 줄바꿈 자리 다시 고르기가 넣은 줄바꿈(덩이를 끊지 않음)
           if (n.tagName === 'WBR') { sp = true; continue; }
           const c = getComputedStyle(n); if (c.display === 'none' || outFlow(c) || c.float !== 'none') continue;
           if (isInline(c.display) && n.tagName !== 'IMG' && n.tagName !== 'svg') { const fs = num(c.fontSize); walk(n, {fs, ls: num(c.letterSpacing) / fs, same: ctx.same && Math.abs(num(c.letterSpacing) - p.ls0 * p.fs) < .02, nw: c.whiteSpace === 'nowrap', pr: num(c.paddingRight) + num(c.borderRightWidth) + num(c.marginRight)}); }
@@ -127,6 +127,18 @@
     const b = p.el.getBoundingClientRect(), f = p.el.getClientRects(); p.h = b.height; p.cols = [];
     if (p.cn > 1) for (let i = 0, l = b.right - p.padR - p.full; i < p.cn; i++) p.cols.push([l + i * (p.W + p.cg), l + i * (p.W + p.cg) + p.W]);   // 문단 자체가 다단
     else for (const r of f) p.cols.push([r.right - p.padR - p.W, r.right - p.padR]);   // 다단 안에서 나뉜 문단은 조각마다
+    if (ALL) {   // '모든 글' 모드: 두 줄에 걸친 낱말(괄호 앞 등 브라우저가 낱말 안에서 끊은 자리)은 끊긴 자리에서 둘로 나눠, 빈칸 없이 끊을 수 있는 두 덩이로 본다
+      const out = [];
+      for (const w of p.words) {
+        if (!w.atom && w.e - w.s > 1) { range.setStart(w.node, w.s); range.setEnd(w.node, w.e); const q = range.getClientRects();
+          if (q.length > 1 && q[q.length - 1].top > q[0].top + w.fs * .5) { let lo = 1, hi = w.e - w.s - 1, k = 0;
+            while (lo <= hi) { const m = (lo + hi) >> 1; range.setStart(w.node, w.s); range.setEnd(w.node, w.s + m); const z = range.getClientRects(); if (z.length && z[z.length - 1].top <= z[0].top + w.fs * .5) { k = m; lo = m + 1; } else hi = m - 1; }
+            if (k > 0 && k < w.e - w.s) { const cnt = s => { let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (!(c >= 0xD800 && c < 0xDC00)) n++; } return n; }, t1 = w.node.data.slice(w.s, w.s + k), t2 = w.node.data.slice(w.s + k, w.e);
+              out.push({...w, e: w.s + k, ch: cnt(t1), pad: 0}, {...w, s: w.s + k, ch: cnt(t2), glue: false, adj: true}); continue; } } }
+        out.push(w);
+      }
+      p.words = out;
+    }
     for (const w of p.words) {
       let r; w.multi = false;
       if (w.atom) r = w.atom.getBoundingClientRect();
@@ -196,6 +208,46 @@
     p.gap = best ? best.gap : 0; return best ? best.d : 0;
   }
 
+  /* ---------- 줄바꿈 자리 다시 고르기('모든 글' 모드) ----------
+     브라우저는 앞에서부터 꽉 채워 줄을 바꾸므로 긴 낱말 앞에서 줄이 짧게 끝나면 그 줄만 크게 벌어진다.
+     낱말은 쪼개지 않고 줄 수는 그대로 두고, 줄마다 더할 자간이 가장 고른 줄바꿈 자리를 셈으로 골라 <br class="tf-br">로 박는다.
+     (12/12 석스님 "글자들의 자간을 조금씩 조정해서 보기 좋게 만들어주면 됨") */
+  function rebreak(p) {
+    const ws = p.words; if (!ws.length || ws.some(w => w.atom || w.multi || w.run !== ws[0].run)) return false;
+    const R = rows(p); if (R.length < 2 || R.length > 40) return false;
+    const fs = p.fs, W = p.W, sp = p.sp || fs * .25, C = [];
+    for (let i = 0; i < ws.length;) { let j = i, w = 0, ch = 0;
+      do { const q = ws[j]; w += q.r - q.l + q.pad; if (j > i && Math.abs(q.t - ws[j - 1].t) < fs * .5) w += Math.max(0, q.l - ws[j - 1].r); ch += q.ch; j++; } while (j < ws.length && ws[j].glue);
+      C.push({i, w, ch, gb: ws[i].adj ? 0 : sp, gc: ws[i].adj ? 0 : 1}); i = j; }
+    const n = C.length, L0 = R.length;
+    const firstOf = new Map(C.map((c, k) => [c.i, k]));
+    const cur = R.map(r => firstOf.get(ws.indexOf(r.ws[0]))); if (cur.some(k => k == null)) return false;
+    const pre = [0], preC = [0], preG = [0], preN = [0]; for (const c of C) { pre.push(pre[pre.length - 1] + c.w); preC.push(preC[preC.length - 1] + c.ch); preG.push(preG[preG.length - 1] + c.gb); preN.push(preN[preN.length - 1] + c.gc); }
+    let L = L0; const cost = (a, b, last) => {   // 덩어리 a..b-1을 한 줄로
+      const nat = pre[b] - pre[a] + (preG[b] - preG[a + 1]) + (a === 0 ? p.ind : 0); if (nat > W - fs * .3) return Infinity;   // 셈 오차 몫으로 0.3글자 남김
+      if (last) return nat < W * .15 && L > 1 ? .002 : 0;
+      const e = (W - nat) / ((preC[b] - preC[a] + (preN[b] - preN[a + 1])) * fs);
+      return e * e + (e > p.cap ? 4 * (e - p.cap) ** 2 + .01 : 0);
+    };
+    const now = cur.reduce((s, a, k) => s + cost(a, k + 1 < L ? cur[k + 1] : n, k === L - 1), 0);
+    // 줄 수는 그대로(한 줄 더 늘리는 안은 12/12 시험에서 오히려 고르지 않아 뺌 — solve(L0 + 1)을 s1로 되살릴 수 있음)
+    const solve = LL => { L = LL; const best = Array.from({length: L + 1}, () => new Float64Array(n + 1).fill(Infinity)), from = Array.from({length: L + 1}, () => new Int32Array(n + 1).fill(-1));
+      best[0][0] = 0;
+      for (let k = 1; k <= L; k++) for (let b = k; b <= n; b++) { if (k === L && b !== n) continue;
+        for (let a = b - 1; a >= k - 1; a--) { if (best[k - 1][a] === Infinity) continue; const c = cost(a, b, k === L); if (c === Infinity) break; const v = best[k - 1][a] + c; if (v < best[k][b]) { best[k][b] = v; from[k][b] = a; } } }
+      const brk = []; if (best[L][n] < Infinity) for (let k = L, b = n; k > 0; k--) { const a = from[k][b]; if (k > 1) brk.push(a); b = a; }
+      return {v: best[L][n] + (LL > L0 ? .004 * L0 : 0), brk, L: LL}; };
+    const s0 = solve(L0), s1 = {v: Infinity}, S = s1.v < s0.v ? s1 : s0; L = S.L;
+    if (!(S.v < now * .9 - 1e-5)) return false;
+    const brk = S.brk;
+    if (L === L0 && brk.slice().reverse().every((a, k) => a === cur[k + 1])) return false;
+    for (const a of brk) {   // 뒤에서부터 넣어 앞 낱말 자리가 안 흔들리게(brk는 이미 뒤→앞 순서)
+      const w = ws[C[a].i], node = w.node, mid = w.s > 0 ? node.splitText(w.s) : node, br = document.createElement('br');
+      br.className = 'tf-br'; mid.parentNode.insertBefore(br, mid); p.st.wraps.push(br); }
+    p.L = L; return true;
+  }
+  function unbreak(p) { for (const b of p.st.wraps.filter(x => x.tagName === 'BR')) b.remove(); p.st.wraps = p.st.wraps.filter(x => x.tagName !== 'BR'); p.el.normalize(); }
+
   /* ---------- 다듬기 ---------- */
   const done = new WeakMap(); let gen = 0;   // gen = 글꼴이 새로 들어온 차례
   const sigOf = el => el.clientWidth + '|' + getComputedStyle(el).fontSize + '|' + gen + '|' + (shown(el) ? 1 : 0) + '|' + el.textContent;   // 보이는지도 넣음 — 숨어 있을 때 건너뛴 문단을 보일 때 다시 다듬게(12/12 Flow 접힌 칸)
@@ -224,7 +276,7 @@
     for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
     for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); else if (p.auto) set(p.el, 'word-break', 'normal'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
-    for (const p of P) { words(p); if (p.len >= (p.chars ? 20 : MINCH)) { measure(p); p.h0 = p.h; } else p.no = 1; }
+    for (const p of P) { words(p); if (p.len >= (p.chars && !p.auto ? 20 : MINCH)) { measure(p); p.h0 = p.h; } else p.no = 1; }
     const F = P.filter(p => !p.no && floated(p)); if (F.length) edges(F);
     for (const p of P) if (!p.no) p.d = p.kids ? 0 : pick(p);
     if (!ALL) for (const p of P) if (!p.no && !p.was && p.gap > .55) { p.no = p.plain = 1; p.d = 0; }   // 앱이 왼쪽 정렬로 둔 좁은 칸에서 낱말 사이가 한 글자 가까이 벌어질 바에는 왼쪽 그대로
@@ -234,16 +286,27 @@
     for (const p of X) p.el.style.removeProperty('letter-spacing');
     for (const p of X) { for (const w of p.words) if (w.same) w.ls = p.ls0 * p.fs / w.fs; p.d = 0; measure(p); }
     const G = F.filter(p => p.d); if (G.length) edges(G);
+    if (ALL) for (const p of P) if (!p.no && !p.chars && !p.kids && p.cn === 1 && !F.includes(p) && rebreak(p)) { words(p); measure(p); p.forced = 1; p.h0 = p.h;
+      if (rows(p).length !== p.L) { unbreak(p); words(p); measure(p); p.forced = 0; } }   // 셈과 달리 줄 수가 바뀌면 원래 줄바꿈으로
     let lines = 0;
     for (const p of P) { if (p.no) continue; p.cut = [];
-      for (const row of p.rows || rows(p)) { if (row.last || row.cut || !row.ws.length) continue; lines++;
+      let ri = -1; for (const row of p.rows || rows(p)) { ri++; if (row.last || row.cut || !row.ws.length) continue; lines++;
         const seg = []; let cur = null, wt = 0;
         for (const w of row.ws) { if (w.atom || w.multi) { cur = null; continue; } if (cur && cur.node === w.node) { wt += (w.s - cur.e + w.ch) * w.fs; cur.e = w.e; } else { seg.push(cur = {node: w.node, s: w.s, e: w.e, ls: w.ls}); wt += w.ch * w.fs; } }
-        const e = wt ? Math.min(p.cap, room(edge(p, row) - row.right) / wt) : 0; if (e < .0015) continue;
+        const sl = room(edge(p, row) - row.right); let e = wt ? Math.min(p.cap, sl / wt) : 0;
+        if (p.forced && wt) { e = Math.min(.22, Math.max(0, (edge(p, row) - row.right - .6) / wt)); for (const s of seg) p.cut.push({...s, x: e, ri, wt, edge: edge(p, row)}); continue; }   // 박은 줄바꿈 앞 줄은 브라우저가 양쪽 정렬을 안 하므로 자간으로 끝까지 채운다
+        // '모든 글' 모드: 상한을 넘는 몫이 낱말 사이를 0.3글자 넘게 더 벌리면 그 줄만 자간을 조금 더(최대 0.22em) — 낱말은 쪼개지 않고 글자 사이로 고르게(12/12 석스님 "자간을 조금씩 조정해서 보기 좋게")
+        if (ALL && wt && !p.chars) { const gaps = Math.max(1, row.ws.filter((w, i) => i && !w.glue && !w.adj).length), fs = p.fs; if ((sl - e * wt) / gaps > fs * .3) e = Math.min(.22, Math.max(e, (sl - fs * .3 * gaps) / wt)); }
+        if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
     for (const p of P) if (p.kids && !p.no) p.h = p.el.getBoundingClientRect().height;   // 안쪽 문단의 자간이 바뀐 뒤 높이
     for (const p of P) { if (p.no) continue;
-      for (let i = p.cut.length - 1; i >= 0; i--) { const c = p.cut[i], b = put('tf-l', c.node, c.s, c.e); b.style.letterSpacing = (c.ls + c.x).toFixed(4) + 'em'; p.st.wraps.push(b); }
+      for (let i = p.cut.length - 1; i >= 0; i--) { const c = p.cut[i], b = put('tf-l', c.node, c.s, c.e); b.style.letterSpacing = (c.ls + c.x).toFixed(4) + 'em'; p.st.wraps.push(b); c.b = b; }
+      if (p.forced) {   // 박은 줄바꿈 앞 줄: 셈과 실제의 차이(낱말 사이 빈칸·꾸밈 경계)를 한 번 재서 끝까지 맞춘다
+        const by = new Map(); for (const c of p.cut) { if (!by.has(c.ri)) by.set(c.ri, []); by.get(c.ri).push(c); }
+        for (const L of by.values()) { const last = L[L.length - 1].b, rr = last.getClientRects(); if (!rr.length) continue; const short = L[0].edge - rr[rr.length - 1].right - .3; if (Math.abs(short) < .5) continue;
+          const dx = short / L[0].wt; for (const c of L) { c.x = Math.min(.3, Math.max(-.03, c.x + dx)); c.b.style.letterSpacing = (c.ls + c.x).toFixed(4) + 'em'; } }
+      }
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;

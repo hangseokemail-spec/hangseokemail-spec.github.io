@@ -68,7 +68,7 @@ function hotItem(h, i, N, wide) {
     <summary><span class="rk">${esc(h.rank || i + 1)}</span><h3>${esc(h.title || '')}</h3><span class="chips">${chips}</span></summary>
     <div class="bf-hot-g">
       <div class="fact"><p class="lab">사실</p><ul data-g>${lines(h.fact).map(l => `<li>${fillNums(l, N)}</li>`).join('')}</ul>
-        ${nr.length ? `<div class="bf-numrow num">${nr.map(c => `<div class="nc"${tokKey(c.tok) !== c.tok ? ` data-nk="${esc(tokKey(c.tok))}" data-lab="${esc(c.label || '')}"` : ''}><span class="nl">${esc(c.label || '')}</span><span class="nv">${fillNums(c.tok || c.value || '', N)}</span></div>`).join('')}</div>` : ''}
+        ${nr.length ? `<div class="bf-numrow num">${nr.map(c => `<div class="nc"${tokKey(c.tok) !== c.tok ? ` data-nk="${esc(tokKey(c.tok))}" data-lab="${esc(c.label || '')}"` : ''}><div class="nl">${esc(c.label || '')}</div><div class="nv">${fillNums(c.tok || c.value || '', N)}</div></div>`).join('')}</div>` : ''}
 </div>
       <div class="mean"><p class="lab">이면의 의미</p>${lines(h.meaning).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}
         ${h.link || thr.length ? `<p class="link"><b>함께 볼 흐름</b> ${h.link ? fillNums(h.link, N) : ''}${thr.map(t => ` <span class="bf-thr" data-thr="${esc(t)}">${esc(threadName(t))}</span>`).join('')}</p>` : ''}</div>
