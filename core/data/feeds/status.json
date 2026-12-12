@@ -200,14 +200,14 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-13T06:53:43+09:00",
+  "at": "2026-12-13T08:07:52+09:00",
   "events_added": 0,
   "fail_streak": 0,
-  "files": 783,
-  "grade_a": 160,
-  "last_ok": "2026-12-13T06:53:43+09:00",
+  "files": 664,
+  "grade_a": 142,
+  "last_ok": "2026-12-13T08:07:52+09:00",
   "ok": true,
-  "with_symbols": 17
+  "with_symbols": 10
  },
  "feed-sec": {
   "at": "2026-12-12T07:07:15+09:00",
