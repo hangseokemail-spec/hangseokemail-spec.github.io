@@ -1,0 +1,62 @@
+{
+ "id": "20261212-so-brief-simplify",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-so-brief-simplify",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T17:05:10+09:00",
+ "result": {
+  "summary": "브리프 단순화·한 장 맞춤 리팩터링의 핵심 구조는 깔끔하나, 캘린더 팝오버 키보드 접근성 및 이벤트 덮어쓰기, 차트 카드 숨김 복제(data-fig 중복), 아카이브 날짜 전환 시 BB.cut 불일치, w1.js 실패 시 폴백 DOM 널 참조, 모바일·iPad 화면 높이 변수(--pageh) 폴백 누락, 그리고 hot.js 모달의 gloss/mvBind 미바인딩 가능성을 보완해야 합니다. (참고: 입력 diff가 brief/css/lcp.css 중간에서 잘려 이후 파일은 검토 범위에서 제외됨)",
+  "items": [
+   {
+    "where": "brief/app.js (showFront / .fr-cal .ev)",
+    "issue": "el.onclick을 매번 덮어쓰고, tabIndex=0이 부여된 .fr-cal .ev에 keydown(Enter/Space) 핸들러가 없어 키보드 사용자가 팝오버를 열거나 닫을 수 없습니다. 또한 외부 클릭 닫기가 #v-front 내부 클릭에만 반응합니다.",
+    "suggest": "ev 요소에 Enter/Space 키 이벤트 핸들러를 추가하고, document 레벨 클릭/Escape 닫기 리스너를 한 번만 바인딩(중복 방지 플래그 사용)하여 #v-front 바깥 클릭과 키보드 탐색을 모두 지원하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "brief/chart.js (drawCards / .gx2 복제)",
+    "issue": "g.innerHTML을 .gx2에 그대로 복사하면서 <svg data-fig=\"chart-card\"> 속성이 행마다 DOM에 중복 생성됩니다. 자동 검증 스크립트(figure_check 등)가 [data-fig] 셀렉터로 차트를 전수 검사할 경우 숨겨진 .gx2 SVG까지 중복 집계하거나 오탐할 위험이 있습니다.",
+    "suggest": ".gx2에 복사한 SVG에서는 data-fig 속성을 제거(g2.querySelectorAll('[data-fig]').forEach(n => n.removeAttribute('data-fig')))하거나 aria-hidden=\"true\"로 구분해 검증 대상에서 제외하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "brief/app.js (showFront vs showEarn / BB.cut 상태)",
+    "issue": "showFront(date)는 최신호(date 미지정)에서도 BB.cut을 e.asof로 설정하는 반면, showEarn(date)는 date가 있을 때만 BB.cut을 설정하고 최신호에서는 빈 문자열로 초기화합니다. 사용자가 Front와 Earn/Desk 사이를 이동할 때 BB.cut 기준일이 일관되지 않게 남거나 사라질 수 있습니다.",
+    "suggest": "최신호와 과거호에서의 BB.cut 정책을 하나로 통일해 공통 헬퍼(setCut(date, e))로 모든 뷰 진입 시 일관되게 갱신하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "brief/app.js (showFlow / w1.js catch 폴백)",
+    "issue": "try { await need('w1.js?v=1'); ... } catch (err) {} 구문에서 w1.js가 el.innerHTML을 부분 변경하거나 예외를 던졌을 때, 폴백 경로가 if (!el.dataset.done) 조건에 의존합니다. #slot-flow가 생성되지 않았거나 제거된 상태라면 $('#slot-flow')가 null이 되어 후속 windIn 호출에서 런타임 오류가 발생할 수 있습니다.",
+    "suggest": "폴백 분기에서 $('#slot-flow') 존재 여부를 직접 확인하고, 없으면 컨테이너를 안전하게 초기화·생성한 뒤 렌더링하도록 가드하세요.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "brief/app.js (showHot / gloss & mvBind)",
+    "issue": "showHot(date)가 BRIEF_HOT.show() 직후 동기적으로 gloss(el)와 mvBind(el, e.nums || {}, e.asof)를 호출합니다. 만약 hot.js가 상세 모달이나 탭 콘텐츠를 클릭 시점에 동적으로 DOM에 추가한다면 해당 영역에는 용어 툴팁과 숫자 검증 바인딩이 누락됩니다.",
+    "suggest": "hot.js가 동적 모달·패널을 열 때마다 gloss/mvBind 콜백을 재실행하도록 훅을 전달하거나 showHot의 렌더 완료 시점에 바인딩을 위임하세요.",
+    "severity": "low",
+    "confidence": 75
+   },
+   {
+    "where": "brief/css/hot.css, brief/css/desk1.css (--pageh 변수)",
+    "issue": "레이아웃 높이가 calc(var(--pageh) - 30px) 등에 의존하지만 --pageh가 계산되기 전 초기 페인트나 iPad Safari 회전(orientationchange) 직후 offsetHeight 지연 시 레이아웃이 깨지거나 스크롤이 어긋날 수 있습니다.",
+    "suggest": "CSS에서 var(--pageh, calc(100dvh - var(--hd, 90px))) 형태로 안전한 폴백을 지정하고, app.js의 hdSet()을 orientationchange 및 visualViewport resize에도 연결하세요.",
+    "severity": "mid",
+    "confidence": 84
+   },
+   {
+    "where": "brief/chart.js (details.ch-r / nth-child(n+6) 팝오버 방향)",
+    "issue": "6번째 이후 항목부터 위로 열리도록 CSS nth-child(n+6)에 고정 의존하고 있어, 목록이 5개 이하이거나 뷰포트 높이가 짧은 태블릿 가로 화면에서는 4~5번째 항목의 팝오버가 화면 하단 밖으로 잘릴 수 있습니다.",
+    "suggest": "toggle 이벤트에서 getBoundingClientRect().bottom과 window.innerHeight를 비교해 공간이 부족할 때만 위로 여는 클래스(.up)를 동적으로 토글하세요.",
+    "severity": "low",
+    "confidence": 86
+   }
+  ]
+ }
+}
