@@ -1,0 +1,57 @@
+{
+ "id": "20261212-220737-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-220737-so-code",
+ "model": "codex",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-12T22:29:31+09:00",
+ "finished": "2026-12-12T22:30:03+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "풍향계 초기화가 한 번 실패하면 같은 페이지에서 다시 열어도 복구되지 않습니다. 탭을 빠르게 왕복하거나 새 판을 불러오는 동안에는 다른 판의 화면이나 기준일이 섞일 수 있습니다.",
+  "items": [
+   {
+    "where": "brief/app.js · windIn의 windReady 실패 처리",
+    "issue": "초기화에 실패하면 windHost.innerHTML을 오류 문구로 바꾸면서 #wind-app을 제거합니다. 다음 호출은 windReady가 비었으므로 초기화를 다시 시작하지만, 기존 windHost를 재사용해 WIND.mount에 null을 넘깁니다.",
+    "suggest": "초기화를 시도할 때마다 #wind-app을 다시 만들고 그 요소를 WIND.mount에 넘기세요. 첫 번째 mount만 실패하도록 한 뒤 탭이나 겹창을 다시 열어 복구되는지 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "brief/w1.js · brief의 gone 검사와 CUT, BB.cut, BB.snapTurn 갱신",
+    "issue": "주소가 같은지만 확인하므로 A판 → B판 → A판으로 빠르게 이동하면 첫 번째 A판 요청도 살아납니다. 예를 들어 첫 A 요청이 isPast에서 기다리는 사이 B가 BB.cut을 바꾸면, 첫 A 요청이 돌아와 A판의 CUT과 B판의 BB.cut을 섞어 렌더링할 수 있습니다.",
+    "suggest": "app.js의 active 콜백과 이미 읽은 판 객체를 w1.brief에 넘기세요. 대기 중에는 기준일과 맥박 값을 요청별 지역 변수에 두고, 모든 데이터가 준비된 뒤 active()를 확인한 다음 공유 상태와 화면을 함께 갱신하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "brief/app.js · route의 탭 활성화와 지난 호 로딩",
+    "issue": "같은 탭에서 판을 바꾸면 주소와 지난 호 선택값은 즉시 바뀌지만 기존 본문과 클릭 핸들러는 새 요청이 끝날 때까지 남습니다. 응답이 느릴 때 새 판 날짜 아래에서 직전 판 본문을 읽거나 상세를 열 수 있습니다.",
+    "suggest": "판이 바뀌는 즉시 해당 탭 본문을 요청 날짜가 포함된 로딩 상태로 교체하세요. 새 요청이 아직 활성 상태일 때만 본문과 클릭 핸들러를 붙이세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "brief/hot.js · cellsOf의 큰 숫자 중복 처리",
+    "issue": "중복을 계산할 때 9~12위 제목을 제외하지만 이 제목들은 같은 화면에 표시됩니다. 9위 제목과 상위 격자의 큰 숫자가 같은 토큰을 쓰면 중복을 그대로 노출합니다.",
+    "suggest": "큰 숫자 교체는 앞 8건에만 적용하고, 중복 집합에는 화면에 보이는 최대 12건의 제목과 앞 8건의 한 문장, 반론 띠에 쓰인 토큰을 넣으세요.",
+    "severity": "low",
+    "confidence": 97
+   },
+   {
+    "where": "brief/app.js · loadIndex의 hub.json 대체 경로",
+    "issue": "index.json 요청이 일시 실패해도 hub.json을 읽으면 최신 한 건짜리 목록이 D.bidx에 저장됩니다. 이후 D.bidx.latest가 있다는 이유로 실제 index.json을 다시 읽지 않아 페이지를 새로고침하기 전까지 지난 호 목록을 복구할 수 없습니다.",
+    "suggest": "hub.json에서 얻은 목록을 임시 목록으로 표시하고, 다음 조회나 일정 시간이 지난 뒤 index.json을 다시 요청해 성공하면 전체 목록으로 교체하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
