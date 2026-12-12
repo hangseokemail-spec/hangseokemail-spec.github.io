@@ -1,0 +1,35 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "토큰 아닌 숫자 depth.calls.items[0].said: 223억, 217억",
+  "토큰 아닌 숫자 depth.calls.items[0].why: 15억, 500억",
+  "토큰 아닌 숫자 depth.calls.items[0].evidence: 127.0%, 515.8%",
+  "토큰 아닌 숫자 depth.calls.items[1].said: 1,323억, 6배",
+  "토큰 아닌 숫자 depth.calls.items[1].evidence: 104.0%, 117.6%, 296.6%",
+  "토큰 아닌 숫자 depth.calls.items[2].said: 60%, 65%",
+  "토큰 아닌 숫자 depth.calls.items[2].evidence: 47.1%, 59.7%",
+  "토큰 아닌 숫자 depth.calls.items[3].said: 13%, 8,420만 달러, 50%",
+  "토큰 아닌 숫자 depth.calls.items[3].evidence: 150.7%",
+  "토큰 아닌 숫자 depth.street.conclusions[3]: 43.5억, 100억 달러, 1,000bp",
+  "토큰 아닌 숫자 depth.street.split[0]: 1.5%",
+  "토큰 아닌 숫자 next.preds[1].claim: 3.85",
+  "글 기준(긴 문장): '31곳' @ depth.street.conclusions[3] → 70자 넘는 문장 31개 — 가장 긴 곳 depth.street.conclusions[3](154자)"
+ ],
+ "stats": {
+  "parts": [
+   "story",
+   "depth",
+   "verdict",
+   "next"
+  ],
+  "bare": 28,
+  "tokens": 0,
+  "preds": 4
+ },
+ "src": "core/seokonomy/hold/2026-12-12/seokonomy.json",
+ "at": "2026-12-13T07:08+09:00",
+ "date": "2026-12-12",
+ "mode": "lock",
+ "rehearsal": false
+}

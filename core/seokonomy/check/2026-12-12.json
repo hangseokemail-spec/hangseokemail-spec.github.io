@@ -24,12 +24,12 @@
    "next"
   ],
   "bare": 28,
-  "tokens": 50,
+  "tokens": 0,
   "preds": 4
  },
  "src": "core/seokonomy/hold/2026-12-12/seokonomy.json",
- "at": "2026-12-13T06:38+09:00",
+ "at": "2026-12-13T07:08+09:00",
  "date": "2026-12-12",
- "mode": "pre",
+ "mode": "lock",
  "rehearsal": false
 }
