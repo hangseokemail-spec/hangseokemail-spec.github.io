@@ -14,7 +14,7 @@
 한 번 부를 때 여러 종목을 받는다(12/12 시험: 40종목 한 번에 40개 모두) → 180종목이어도 4~5회. 매번 get_my_usage로
 남은 횟수를 먼저 보고, 이번 회차를 쓴 뒤에도 RESERVE(이벤트·깊이 보기 몫)가 남을 때만 부른다.
 
-키(TIPRANKS_API_KEY = 계정 A 메일, TIPRANKS_API_KEY_B = 계정 B 메일 — 한도가 따로 돌아 A를 먼저, 모자라면 B)는 서버 비밀값에만, 어디에도 적지 않는다. 주소에 키를 붙이지 않고 Authorization 머리말로만 보낸다(로그에 안 남게).
+키(TIPRANKS_API_KEY = 계정 A 메일 키 하나만 — 약관상 여러 키로 한도를 합치지 않음, 12/12)는 서버 비밀값에만, 어디에도 적지 않는다. 주소에 키를 붙이지 않고 Authorization 머리말로만 보낸다(로그에 안 남게).
 키가 없거나 첫 연결이 실패하면 그날은 파일을 건드리지 않고 정상 종료(건너뜀). 표준 라이브러리만 씀.
 """
 import argparse
@@ -28,7 +28,7 @@ import urllib.request
 
 URL = 'https://mcp.tipranks.com/mcp/'
 NAMES = ('TIPRANKS_API_KEY', 'TIPRANKS_KEY')   # 계정 A 메일로 만든 키
-NAMES_B = ('TIPRANKS_API_KEY_B',)              # 계정 B 메일로 만든 키(있으면 A 다음으로 씀 — 한도가 따로 돎)
+NAMES_B = ()   # 12/12 09:4x 끔 — 팁랭크스 약관 3절이 여러 키·계정으로 한도를 합치는 것을 금지(B 키는 서버에 있어도 읽지 않음)
 TOP100_META = 'https://raw.githubusercontent.com/hangseokemail-spec/top100/data/meta.json'
 EXT150 = ('https://raw.githubusercontent.com/hangseokemail-spec/top100/data/ext150.json',
           'https://raw.githubusercontent.com/hangseokemail-spec/top100/main/data/ext150.json')

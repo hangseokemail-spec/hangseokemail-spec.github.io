@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-12 09:25 KST",
+ "updated": "2026-12-12 09:45 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -12618,8 +12618,7 @@
    "where_why": "팁랭크스 키는 서버에만(/etc/seoks/secrets.env)",
    "env_opt": [
     "TIPRANKS_API_KEY",
-    "TIPRANKS_KEY",
-    "TIPRANKS_API_KEY_B"
+    "TIPRANKS_KEY"
    ],
    "cron": [
     "50 5 * * 0",
@@ -12643,7 +12642,7 @@
     "theirs": true
    },
    "need_1201": "아니오",
-   "note": "O-hq-팁랭크스(12/12 석스님 08:51 \"만들었어.. 넣자\"): TipRanks MCP API 무료 키(월 50회)로 TOP100+101~150위+레이더 명부(약 174종목)를 get_assets_data 한 번에 45종목씩 4회 → core/data/tr_assets.json(최신) + core/data/tipranks/hist/<날짜>.json(주간 비교). 일 05:50(석코노미 06:50 잠금 전)·목 05:50. 키가 없으면 스크립트가 건너뜀. 회차마다 남은 횟수를 먼저 보고 키마다 10회는 남김. 계정 B 메일 키(TIPRANKS_API_KEY_B)를 넣으면 A 다음으로 씀. 한 번 더 돌리려면 core/runner/kick/tr-assets.txt"
+   "note": "O-hq-팁랭크스(12/12 석스님 08:51 \"만들었어.. 넣자\"): TipRanks MCP API 무료 키(월 50회)로 TOP100+101~150위+레이더 명부(약 174종목)를 get_assets_data 한 번에 45종목씩 4회 → core/data/tr_assets.json(최신) + core/data/tipranks/hist/<날짜>.json(주간 비교). 일 05:50(석코노미 06:50 잠금 전)·목 05:50. 키가 없으면 스크립트가 건너뜀. 회차마다 남은 횟수를 먼저 보고 키마다 10회는 남김. 한 번 더 돌리려면 core/runner/kick/tr-assets.txt · 12/12 09:4x: 키 A 하나만(팁랭크스 약관 3절 — 여러 키·계정으로 한도 합치기 금지). 주 2회×4회≈월 35회, 키 예비 10회 안에 듦"
   },
   {
    "name": "tr-usage",
@@ -12653,8 +12652,7 @@
    "where_why": "팁랭크스 키는 서버에만(/etc/seoks/secrets.env)",
    "env_opt": [
     "TIPRANKS_API_KEY",
-    "TIPRANKS_KEY",
-    "TIPRANKS_API_KEY_B"
+    "TIPRANKS_KEY"
    ],
    "cron": [
     "10 6 1 * *"
