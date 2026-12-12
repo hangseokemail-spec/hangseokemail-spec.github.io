@@ -129,7 +129,9 @@ def run(ledger, state, hub, now, fire, dry=False, say=print):
             open(p, 'w', encoding='utf-8').write(
                 '보낸 곳: 서버 signal-watch(지휘 우편함)\n받는 곳: hq\n급함: 다음 정기\n종류: 실패\n'
                 f'- 할 일: 계정 B 듀엣 루틴 「지휘 편지 확인」을 깨우지 못함 — 코드 {code}. 토큰 {tname}(계정 B 루틴 페이지에서 새로 만들어 '
-                f'sudo seoks-secret {tname})과 board.json agents.b-duet.routine 을 확인. 그동안 루틴 3시간 정기가 가져감.\n')
+                f'sudo seoks-secret {tname})과 board.json agents.b-duet.routine 을 확인. 그동안 루틴 3시간 정기가 가져감.\n'
+                f'- 토큰 모양(값 아님): 길이 {len(tok)}자, 앞 7자 {"sk-ant-" if tok.startswith("sk-ant-") else "다름"}, '
+                f'공백·따옴표·Bearer 글자 {"있음" if (tok != tok.strip() or "Bearer" in tok or chr(34) in tok or chr(39) in tok or " " in tok) else "없음"}.\n')
     else:
         say(f'지휘 우편함: b-duet 루틴 깨우기 일시 실패 코드 {code} — 다음 차례에 다시')
         return
