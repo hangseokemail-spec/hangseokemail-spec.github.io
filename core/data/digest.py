@@ -458,6 +458,9 @@ def _norm_point(c, ev=None):
     c['ts_pub'] = tp if tp not in ('', None) else None
     if c['ts_pub'] is None:
         c['ts_unknown'] = True
+    if not c.get('known_at'):   # 12/12 B 진단(일감 1235): 'cl:' 카드처럼 사건 장부에 짝이 없으면 known_at이 비어 다시 꺼내기·선점이 날짜를 못 봄
+        c['known_at'] = c['ts_pub'] or c['made_at']          # 공개 시각, 없으면 만든 시각(알게 된 날보다 늦게 잡는 쪽 — 뒤 정보 아님)
+        c['known_from'] = 'ts_pub' if c['ts_pub'] else 'made_at'
     c.setdefault('ver', PT_VER)
     return c
 
