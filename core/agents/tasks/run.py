@@ -694,7 +694,10 @@ def push_now(msg):
     with GIT_LOCK:
         g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
         br = (g('symbolic-ref', '--short', 'HEAD').stdout or '').strip() or 'main'
-        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req', 'core/agents/tasks/req', 'core/agents/muse/req')  # 윤문 대체 길이 쓰는 일감도
+        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req')
+        new = [f for f in POLISH_NEW if os.path.exists(f)]  # 윤문 대체 길이 이번 실행에 만든 일감 파일만(폴더째 담지 않음 — 12/12 두 번째 시각)
+        if new:
+            g('add', '--', *new)
         if g('diff', '--cached', '--quiet').returncode == 0:
             return
         g('commit', '-qm', msg)
@@ -909,6 +912,8 @@ def to_muse(req, why):
 ROUTING = os.path.join(ROOT, 'core', 'agents', 'routing.json')
 GPT_CHECK_HEAD = ('[GPT 검수 — 윤문 대체 길(routing.json polish): 아래 같은 지시의 초고를 논리·숫자·중복·표현 기준으로 검수한다. '
                   '고칠 곳마다 원문·고친 문장·까닭을 낸다. 문장 전체 다듬기는 뮤즈가 따로 한다]\n\n')
+GPT_CHECK_TAIL = ('\n\n[GPT 검수 자리 — 위 지시가 문장 전체를 다시 쓰라고 해도 너는 다시 쓰지 않는다. 고칠 곳 목록(원문·고친 문장·까닭)만 낸다]')
+POLISH_NEW = []  # 이번 실행에 대체 길이 만든 파일(push_now가 이것만 담음)
 GPT_CHECK_DROP = ('to', 'job', 'slot', 'seat', 'model', 'effort', 'key', 'redo', 'trial', 'not_before', 'chat_fallback', 'api_fallback')
 
 
@@ -918,10 +923,12 @@ def polish_alt_on(req):
     if req.get('rules') != 'polish':
         return False
     try:
-        alt = str(json.load(open(ROUTING, encoding='utf-8')).get('jobs', {}).get('polish', {}).get('alt') or '').lower()
-    except Exception:
+        alt = json.load(open(ROUTING, encoding='utf-8')).get('jobs', {}).get('polish', {}).get('alt')
+    except (OSError, ValueError) as e:
+        print('배치표 polish 못 읽음 — 윤문 대체 길 끔:', type(e).__name__)
         return False
-    return 'gpt' in alt and 'muse' in alt
+    parts = set(re.findall(r'[a-z_]+', alt.lower())) if isinstance(alt, str) else set()
+    return {'gpt', 'muse'} <= parts
 
 
 def to_polish_alt(req, why):
@@ -932,11 +939,16 @@ def to_polish_alt(req, why):
     if not os.path.exists(p):
         g = {k: v for k, v in req.items() if k not in GPT_CHECK_DROP}
         g.update(id=gid, to='gpt', title=(req.get('title') or req['id']) + ' — GPT 검수(윤문 대체)',
-                 prompt=GPT_CHECK_HEAD + req['prompt'], polish_alt_of=req['id'], why=why[:160])
+                 prompt=GPT_CHECK_HEAD + req['prompt'] + GPT_CHECK_TAIL, polish_alt_of=req['id'], why=why[:160])
         os.makedirs(REQ, exist_ok=True)
-        with open(p, 'w', encoding='utf-8') as f:
+        tmp = p + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:  # 끝까지 쓴 뒤 바꿔 넣음 — 잘린 파일이 남아 다음 실행이 건너뛰지 않게
             json.dump(g, f, ensure_ascii=False, indent=1)
-    return gid, to_muse(req, '윤문 대체 길(뮤즈 윤문) — ' + why)
+        os.replace(tmp, p)
+        POLISH_NEW.append(p)
+    mid = to_muse(req, '윤문 대체 길(뮤즈 윤문) — ' + why)
+    POLISH_NEW.append(os.path.join(MUSE_REQ, mid + '.md'))
+    return gid, mid
 
 
 def polish_alt_res(req, why, prev=None):

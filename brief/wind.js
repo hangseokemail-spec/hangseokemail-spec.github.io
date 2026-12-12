@@ -118,6 +118,7 @@
     // 풍향계 앱의 Esc 처리(document keydown)는 겹창을 닫아 #modal이 없어도 남는다 — 없으면 그냥 지나가게(12/12 수신기 판정 2)
     js = js.replace('function closeInfo() { $("#modal").classList.remove("on"); }', 'function closeInfo() { const m = $("#modal"); if (m) m.classList.remove("on"); }')
       .split('$("#modal").classList.contains("on")').join('($("#modal") || document.createElement("i")).classList.contains("on")');
+    if (js.includes('function closeInfo() { $("#modal")')) console.warn('[브리프] 풍향계 Esc 고침이 안 붙음 — 원본 closeInfo 모양이 바뀜');
     js = js.replace(/#[0-9a-fA-F]{6}\b/g, c => COLOR[c.toLowerCase()] || (lum(c) < 0.38 ? mix(c, '#ffffff', 0.66) : lum(c) > 0.86 ? '#2c3d48' : lum(c) > 0.62 ? mix(c, '#000000', 0.5) : lum(c) > 0.5 ? mix(c, '#000000', 0.28) : c));
     return js;
   }

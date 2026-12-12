@@ -21,6 +21,8 @@ def main():
     with tempfile.TemporaryDirectory() as T:
         R.REQ, R.MUSE_REQ, R.CHAT_REQ, R.OUT = (os.path.join(T, d) for d in ('req', 'muse', 'chat', 'out'))
         os.makedirs(R.OUT)
+        R.ROUTING = os.path.join(T, 'routing.json')
+        json.dump({'jobs': {'polish': {'alt': 'gpt(검수)+muse(윤문)'}}}, open(R.ROUTING, 'w'))
         R.left = lambda: 9999
         req = {'id': 't1-polish', 'to': 'gemini', 'rules': 'polish', 'title': '시험 윤문', 'prompt': '초고를 다듬어라', 'want': 'md', 'model': 'neon'}
 
@@ -48,6 +50,14 @@ def main():
         json.dump({'error': 'x', 'tries': 1}, open(R.err_path('t3-sum', 'gemini'), 'w'))
         res = R._run_one('gemini', None, r3, 60)
         ok('제미나이 채팅' in res['error'] and os.path.exists(os.path.join(R.CHAT_REQ, 't-t3-sum.md')), '윤문 아님: 채팅 그대로')
+        # ④ 배치표 alt에 muse가 없거나 배치표가 깨지면 대체 길 끔
+        r4 = dict(req, id='t4-polish')
+        json.dump({'jobs': {'polish': {'alt': 'gpt'}}}, open(R.ROUTING, 'w'))
+        ok(not R.polish_alt_on(r4), 'alt에 muse 없음 → 끔')
+        open(R.ROUTING, 'w').write('{깨짐')
+        ok(not R.polish_alt_on(r4), '배치표 깨짐 → 끔')
+        ok('다시 쓰지 않는다' in g['prompt'] and g['prompt'].startswith('[GPT 검수'), 'GPT 지시: 검수 머리·꼬리')
+        ok(len(R.POLISH_NEW) == 4, '이번 실행이 만든 파일 4개만 기록')
     print('통과', N)
 
 
