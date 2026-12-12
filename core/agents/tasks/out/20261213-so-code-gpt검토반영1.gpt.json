@@ -1,0 +1,84 @@
+{
+ "id": "20261213-so-code-gpt검토반영1",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261213-so-code-gpt검토반영1",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gpt",
+ "started": "2026-12-13T08:27:53+09:00",
+ "finished": "2026-12-13T08:28:38+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "제공된 diff 앞부분에서 지수 발표 누락과 판 날짜별 최소치 미달이 검사를 통과할 수 있는 경로를 확인했습니다. 총평 대조와 슬레이트 보존에도 변경이나 이전 기록을 놓치는 경우가 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/index_diff.py · diff(), late(), covers()",
+    "issue": "같은 지수의 발표를 먼저 묶고, 묶음의 티커 중 하나라도 기사에 나오면 전체를 다뤘다고 판정합니다. S&P 500의 A 편입과 B 편출 중 A만 기사에 있어도 B가 추가 배정과 늦은 감사에서 모두 빠질 수 있습니다.",
+    "suggest": "발표 ID별로 보도 여부를 판정한 뒤 미처리 발표만 지수별로 묶으세요. 티커가 다른 두 발표 중 하나만 기사에 있는 사례를 검증하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/index_diff.py · jload(), scope_items(), main()",
+    "issue": "지수 수집 파일이 없거나 JSON이 깨지면 빈 목록으로 처리되어 diff가 ‘새 발표 없음’을 뜻하는 종료 코드 0을 반환합니다. 슬레이트 파일이 깨진 경우에는 반대로 기존 발표까지 전부 새 발표로 배정될 수 있습니다.",
+    "suggest": "지수 수집 파일과 diff의 슬레이트를 필수 입력으로 검증하세요. 읽기 실패나 index_ids 필드 누락은 경로를 stderr에 남기고 정상 결과와 구분되는 종료 코드 1로 끝내세요. 유효한 빈 배열은 정상 입력으로 처리하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/index_diff.py · scope_items(), late()",
+    "issue": "08:40 감사도 08:30을 상한으로 삼아 발행 뒤 08:31~08:40에 나온 발표를 제외합니다. 이 발표는 낮 개정판 후보 목록에 나타나지 않습니다.",
+    "suggest": "선정과 발행 전 차집합은 08:30 상한을 유지하고, late에만 감사 시각을 별도 상한으로 넘기세요. 08:35 발표가 발행 전 차집합에는 없고 08:40 감사에는 들어오는 사례를 검증하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/brief/tools/index_diff.py · prev_lock(), scope_items()",
+    "issue": "시간대 표기가 없는 pub도 fromisoformat을 통과하지만, 시간대가 있는 기준 시각과 비교할 때 TypeError가 납니다. 최신 잠금 파일이 깨진 경우에는 그 앞의 유효한 잠금 파일을 찾지 않아 휴간 구간이 검사 범위에서 빠집니다.",
+    "suggest": "발표 시각을 공통 파서에서 시간대가 있는 값으로 통일하세요. 시간대가 없는 값의 기준을 알 수 없으면 발표 ID와 함께 입력 오류로 보고하세요. 직전 잠금은 날짜 역순으로 읽어 유효한 locked_at과 front가 있는 파일을 고르세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/checks.py · run()의 min_off 계산",
+    "issue": "min(호출자 값, 판 규칙 값)은 판 규칙이 최소치를 올릴 때 반영하지 못합니다. 호출자 값이 3이고 해당 판의 비상 설정이 4면 선정은 4건을 요구하지만 이 검사는 3건을 통과시킵니다. 잘못된 설정값은 int()에서 검사를 중단시킵니다.",
+    "suggest": "선정과 검사가 같은 최소치 계산 함수를 사용하게 하세요. 함수에서 판 규칙과 명시적 인자의 우선순위를 정하고, 숫자가 아닌 설정은 설정 오류로 보고하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/judge_diff.py · TOK, facts_of(), diff()",
+    "issue": "브라우저에서 쓰는 {{nN}} 숫자 자리를 TOK가 인식하지 않습니다. 인식하는 토큰도 삭제만 검사하므로 기존 토큰을 유지한 채 핵심 숫자 토큰을 추가하면 편집장에게 변경이 표시되지 않습니다.",
+    "suggest": "숫자 채움 코드와 같은 토큰 문법으로 추출하고 정규화한 뒤 기존 집합과 새 집합의 양방향 차이를 비교하세요. {{n1}}이 {{n2}}로 바뀐 사례와 숫자 토큰만 추가된 사례를 검증하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/judge_diff.py · key_of(), snap(), diff()",
+    "issue": "총평의 basis가 합쳐진 기사의 두 번째 이후 카드 ID를 가리키면 해당 기사를 찾지 못합니다. 그 ID는 스냅샷과 합본 모두에서 계속 누락 상태여도 diff에 표시되지 않아 근거를 검토했다는 인상을 줄 수 있습니다.",
+    "suggest": "card와 cards의 모든 ID를 기사에 연결하고, 같은 기사에 연결되는 근거는 한 건으로 처리하세요. 스냅샷과 합본에서 모두 찾지 못한 명시적 근거 ID도 결과에 표시하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · freeze()의 파일명 결정 및 쓰기",
+    "issue": "기본 파일이 생긴 뒤 같은 분에 두 번 더 실행하면 두 실행이 같은 -HHMM.json을 사용해 앞 기록을 덮어씁니다. 동시에 첫 실행이 시작되면 둘 다 기본 파일을 선택할 수 있고, 쓰기 도중 중단되면 불완전한 JSON이 남습니다.",
+    "suggest": "완성된 JSON을 같은 디렉터리의 임시 파일에 쓴 뒤 기존 이름을 덮어쓰지 않는 방식으로 게시하세요. 이름이 이미 있으면 고유 접미사를 붙여 재시도하고, 같은 분의 재실행과 동시 실행에서 각각 별도 파일이 남는지 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "brief/app.js · showFront(), showHot() 및 brief/w1.js · brief()",
+    "issue": "이동 대상이 기사나 조건판의 배열 번호로만 전역 변수에 남습니다. 대상 판 로딩에 실패하거나 완료 전에 다른 탭으로 이동하면 이후 다른 판의 핫이슈나 조건판이 열릴 때 이전 번호가 소비되어 엉뚱한 줄이 열릴 수 있습니다.",
+    "suggest": "이동 요청에 대상 해시와 판 날짜를 넣고 일치하는 화면에서 한 번만 소비하세요. 로딩 실패나 다른 경로로의 이동 시 요청을 폐기하고, 가능하면 배열 번호 대신 카드 ID나 조건 식별자를 사용하세요.",
+    "severity": "mid",
+    "confidence": 94
+   }
+  ]
+ }
+}
