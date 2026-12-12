@@ -1,0 +1,85 @@
+{
+ "id": "20261213-0820-so-code-gpt검토반영2",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261213-0820-so-code-gpt검토반영2",
+ "model": "codex",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-13T08:20:30+09:00",
+ "finished": "2026-12-13T08:21:20+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "회차별 판정에 다른 관측 창의 결과가 섞여 월간 지표가 잘못 통과할 수 있고, C 관찰은 확인일이 늦으면 채점 대상에서 사라집니다. 실행 환경에서 파일 읽기가 막혀 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/importance.py · preempt(), verdict(), label()",
+    "issue": "창별 verdicts가 같은 lead와 4주 remain을 공유합니다. 그래서 y5 판정이 4주 수익을 보기 전에는 선점 적중이 될 수 없고, 이후 재집계하면 첫 5일의 관측값이 그대로인데도 판정이 바뀔 수 있습니다. 창 끝 이후의 crowd·cons·px도 전체 평가일까지 조회한 lead에 반영됩니다.",
+    "suggest": "각 창의 끝 날짜를 기준으로 crowd·cons·px와 검열 상태를 계산하고 verdict에 넘기세요. 4주 remain이 필요한 선점 판정은 y5 해악 점검에서 제외할지 먼저 명시하고, 첫 5일 이후 자료를 덧붙여도 y5 결과가 바뀌지 않는지 검사하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/thesis/brain_metrics.py · _y(), _verdict_w(), brief_metrics()의 M7",
+    "issue": "M2·M4는 회차와 무관하게 Y4를 우선하고 y5로 대체합니다. M7은 구형 줄의 대표 판정을 Y4와 Y8 양쪽에 재사용하며, 두 창이 모두 있으면 상위 pass에 항상 Y4를 복사합니다. 따라서 Y8 관측이 없는 구형 줄도 8주 표본에 들어가고, 3회차에 Y8이 실패해도 상위 pass는 통과할 수 있습니다.",
+    "suggest": "회차에서 허용한 창을 지표 계산에 명시적으로 넘기고 해당 창이 미관측이면 결측으로 집계하세요. M7 상위 pass에는 해당 회차의 정식 기준을 적용하고, 창별 결과는 w에 보관하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/thesis/brain_metrics.py · brief_metrics()의 M7",
+    "issue": "M7은 대상·부호 적중 실패율로 정의했지만 종합 verdict가 '헛짚음'인 줄만 실패로 셉니다. quiet 선정 건에서 hit=0이어도 lead≤0이면 verdict가 먼저 '늦음'으로 결정되어 M7에서는 실패가 빠집니다. hit가 미관측인 줄도 종합 판정에 따라 분모에 들어갑니다.",
+    "suggest": "창별 hit가 0 또는 1인 quiet 선정 건만 분모에 넣고 hit=0을 직접 실패로 세세요. 방향 미판정 건수는 별도로 표시하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/importance.py · _win_end(), label(), real_F()",
+    "issue": "실물 F의 채점 가능 여부가 종목 초과수익 시계열 after에 묶여 있습니다. 사전 지정 실물 계열에 충분한 데이터가 있어도 after가 None이면 창이 영원히 익지 않습니다. 예정일도 선정일이 아닌 평가일 until부터 세므로 재실행할 때마다 뒤로 밀립니다.",
+    "suggest": "선정일과 공통 거래일 달력으로 창 끝과 만기를 정한 뒤 실물과 시장의 자료 충족 여부를 각각 확인하세요. 종목 없는 실물 카드와 평가일을 바꿔 다시 계산하는 사례를 검사하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/thesis/brain_rounds.py · c_watch_score(), report() / core/brief/RUN-judge.md · C 변방",
+    "issue": "회차 종료 후 확인일이 오는 관찰은 첫 회차에서 대기로 잡히고 다음 회차에서는 작성일 범위 밖이라 누락됩니다. 최대 8주 기한과 월간 회차를 함께 쓰면 정상 입력도 채점되지 않습니다. 안내문에 약속한 대장 업종 진입 여부 역시 코드에서 평가하지 않습니다.",
+    "suggest": "완료 건은 check_by가 해당 회차에 속하는 관찰을 찾아 한 번 채점하고, 대기는 별도로 집계하세요. 카드의 업종과 확인일 기준 대장 업종 목록을 연결해 지표 방향과 업종 진입 결과를 각각 기록하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/thesis/gate.py · m5(), m5_ok() / core/thesis/brain_metrics.py · brief_metrics()의 M5",
+    "issue": "gate.py m5의 출력은 new_shadow_pass를 쓰지만 월간 집계는 adopted_p_shadow_0.09.mean부터 읽어 CLI 결과를 결측 처리합니다. 반대로 mean이 있으면 seed가 없거나 문자열 '6'이어도 통과할 수 있습니다. USED_SEEDS도 실제 검증에 쓰이지 않아 문턱을 다시 조정할 때 앞서 본 확인 표본을 재사용할 수 있습니다.",
+    "suggest": "두 출력 형식에서 통과율·정수 seed·문턱·실행 횟수를 읽는 공통 검증 함수를 쓰세요. 씨앗이 확인되지 않으면 판정을 보류하고, 문턱 변경 이력에 조정용으로 사용한 씨앗을 남겨 새 문턱 검증에서 제외하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/importance.py · public_times(), _pub_session()",
+    "issue": "발행 시각이 비어 있으면 08:30 KST을 가정해 관측값처럼 리드를 기록합니다. 최초 공개를 고를 때 ISO 문자열을 비교하므로 서로 다른 UTC 오프셋이 섞이면 실제 공개 순서와 달라질 수 있습니다. 뉴욕 시간대 로딩 실패 시 고정 UTC−5로 계산하는 경로는 서머타임의 장 시작 전후를 잘못 가릅니다.",
+    "suggest": "published_at과 added_at을 시간대가 있는 datetime으로 파싱해 UTC 기준으로 비교하세요. 발행 시각이나 뉴욕 시간대를 확인할 수 없으면 해당 독자 리드를 결측으로 남기세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/importance.py · label(), preempt()",
+    "issue": "방향은 있으나 초과수익 계열이 없으면 remain과 remain_why가 모두 None입니다. 또 선정 당시 imp에 ver가 없으면 현재 VER가 붙어 구형 판이 현행 규칙판 성적으로 집계될 수 있습니다.",
+    "suggest": "초과수익 자료가 없는 경우에 '시장 자료 없음'을 기록하고 집계에 포함하세요. ver는 선정일에 저장된 스냅샷에서 복원하고, 근거가 없으면 '미상'으로 집계하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/thesis/rooms_score.py · score()",
+    "issue": "구형 줄의 label.Y4는 방향 무관 포착인데 새 줄의 hit.Y4와 같은 방별 적중률에 합산합니다. 같은 기간에 구형 줄과 새 줄이 섞이면 실제 전망 방향이 틀렸던 구형 건이 적중으로 들어가 방 간 비교와 부진 경보가 왜곡됩니다.",
+    "suggest": "구형 줄을 같은 기준으로 재채점하거나, 방향 적중을 복원할 수 없는 줄을 방별 적중률과 경보 분모에서 빼세요.",
+    "severity": "mid",
+    "confidence": 97
+   }
+  ]
+ }
+}
