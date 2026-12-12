@@ -102,15 +102,15 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-12T04:53:26+09:00",
+  "at": "2026-12-12T13:23:54+09:00",
   "blogs": {
    "doctordk": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "군포금융치료센터",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-11T13:36:35+09:00",
-    "new": 0,
+    "last_post": "2026-12-12T08:41:16+09:00",
+    "new": 1,
     "nick": "의교창(추정)",
     "stale": false
    },
@@ -139,18 +139,18 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-12T00:10:00+09:00",
+    "last_post": "2026-12-12T08:11:50+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-10T22:31:26+09:00",
-    "new": 0,
+    "last_post": "2026-12-12T09:07:57+09:00",
+    "new": 1,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
@@ -166,9 +166,9 @@
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-12T04:53:26+09:00",
+  "last_ok": "2026-12-12T13:23:54+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
