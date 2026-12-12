@@ -6,7 +6,7 @@
 고리타분한 지표들이 하나도 안맞아". 규칙 원본: core/projects/hq.md 공통 규칙 '새 지표 탐사', 시험 잣대 core/factors/README.md 5절(빠른 트랙).
 
 서버(토큰 0 — 묶기·모으기는 코드, 찾기만 동료 구독 몫):
-  python3 core/tools/indicator_scout.py make [--dry]      화·금 18:10 indicator-scout — 일감 둘(제미나이 조사·GPT 반대 시각)
+  python3 core/tools/indicator_scout.py make [--dry]      화·금 18:10 indicator-scout — 일감 둘(제미나이 조사·GPT 반대 시각) + 그록 CLI 로그인 뒤 셋째(X 업계 시각)
                                                            core/agents/tasks/req/<YYYYMMDD>-scout-<gem|gpt>.json
   python3 core/tools/indicator_scout.py collect [--check]  indicator-scout-collect — out/ 결과를 core/factors/scout/<YYYYMMDD>.json으로
                                                            (이미 풀·후보에 있는 것은 seen 표시, --check: 모을 것이 없으면 0)
@@ -62,7 +62,17 @@ ANGLE = {
     'gem': '웹을 넓게 뒤져 실제로 받을 수 있는 자료 주소까지 확인하라(주소가 죽었거나 유료 벽이면 빼라).',
     'gpt': '다른 탐사원(제미나이)과 겹치지 않게 반대편에서 찾아라 — 금융권이 아직 잘 안 쓰는 산업·기술 쪽 자료, 그리고 '
            '우리 체계가 놓치기 쉬운 "꺾임을 먼저 알리는" 자료를 우선.',
+    'grok': '다른 탐사원(제미나이·GPT)과 겹치지 않게 X(트위터)에서 업계 종사자·애널리스트·공급망 계정이 실제로 챙겨 보는 '
+            '정기 발표 자료를 찾아라 — 후보마다 그 자료를 언급한 게시물 주소(계정·날짜) 하나와 자료 원출처 주소를 함께. 주소를 못 대면 빼라.',
 }
+
+
+def grok_ready():
+    """서버 그록 CLI 로그인 됨(core/ops/probe_grok.json — O-hq-그록CLI). 아니면 그록 자리는 만들지 않는다(묵은 일감이 쌓이지 않게)."""
+    try:
+        return bool(json.load(open(os.path.join(ROOT, 'core', 'ops', 'probe_grok.json'), encoding='utf-8')).get('logged_in'))
+    except Exception:
+        return False
 
 
 def now():
@@ -107,9 +117,10 @@ def make():
     focus = FOCUS[k] + ' / ' + FOCUS[(k + 3) % len(FOCUS)]
     have = '; '.join(have_list())[:6000]
     made = []
-    for who, to, extra in (('gem', 'gemini', {'kind': 'research', 'model': 'orchestrator'}), ('gpt', 'gpt', {})):
-        if who == 'gpt' and t.date() > dt.date(2026, 12, 20):
-            to, extra = 'gemini', {'kind': 'research', 'model': 'neon'}   # GPT 자리는 12/20까지 — 뒤엔 제미나이 다른 모델
+    seats = [('gem', 'gemini', {'kind': 'research', 'model': 'orchestrator'}), ('gpt', 'gpt', {})]  # GPT 계속(12/12 석스님 GPT 유지)
+    if grok_ready():  # O-hq-그록활용 ③(12/12 B): 그록 자리 — X에서 업계가 챙겨 보는 자료, 검색 도구만 허용(run.py to grok)
+        seats.append(('grok', 'grok', {'grok_approve': True}))
+    for who, to, extra in seats:
         rid = f'{day}-scout-{who}'
         path = os.path.join(REQ, rid + '.json')
         if os.path.exists(path) or glob.glob(os.path.join(OUT, rid + '.*')):

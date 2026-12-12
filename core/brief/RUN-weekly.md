@@ -64,6 +64,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | 공개 숫자 표 | 허브 `core/seokonomy/week/<토>-tables.json` | 숫자 성적표·증권가 집계·지난 호 diff·조건판 발동 — **화면이 직접 그린다(옮겨 적지 않음)** |
 | 그 주 브리프 판 | 허브 `core/brief/editions/<화~토>.json` | 맞은 것·틀린 것·조건판 복기 재료 |
 | GPT·제미나이 참고 | 허브 `core/agents/tasks/out/<YYYYMMDD>-gem-sk-miss.gpt.json`·`.gemini.json`·`-gem-sk-contra.gpt.md`·`.gemini.md` (토 07:00쯤 — 12/12부터 두 회사 모두, 서로 다른 시각) | 놓친 것 후보·반대편 독립 초안 — **참고 재료, 판단은 클로드**. 없으면 기다리지 않음 |
+| 그록 X 묶음(12/12 O-hq-그록활용 ②) | 허브 `core/agents/grokchat/x/<그 주 날짜>.md`·`.json`(서버 grok-x-pull — `use: true`인 날만) | **업계가 가장 많이 말한 것**(같은 주제가 여러 날 상위 10에 든 것)·**우리가 놓친 것**(우리 실·판에 없는 주제) 후보 — 참고 재료, 판단은 편집장. 숫자는 풀·원출처만 |
 | **글로벌 리서치 주간정리** (12/12 석스님 — 피클이 매주 목 17:00에 한국투자증권 「독점 글로벌 리서치」 원문을 올림) | 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/주간정리_<목 YYYYMMDD>`(구글 문서) — 예약 「글로벌 리서치 주간 읽기」(목 18:13, duet 채널)가 씀. 원문 PDF·목록.md가 같은 폴더(확신 80 미만일 때만 필요한 쪽을 연다) | 해외 운용사·증권사 시각. 문서 4절 '석코노미에 넣을 문단'을 story.delta·verdict.contra·next.watch·depth.industry 후보로. 원문은 재배포 금지 — 출처 회사 표기와 우리 말 요약만. 그 주 것이 없으면 기다리지 않음 |
 | 13F | guru13f 공개 `data/stats.json` | 2·5·8·11월 접수 뒤 첫 토요일만(week.json `f13:true`) |
 

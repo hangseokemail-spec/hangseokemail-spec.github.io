@@ -3720,6 +3720,42 @@
    "late_ok_min": 4
   },
   {
+   "name": "grok-x-pull",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 5 * * *",
+    "10 6 * * *",
+    "40 6 * * *"
+   ],
+   "late_ok_min": 20,
+   "skip_if": "python3 core/agents/grokchat/pull_x.py --check",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/agents/grokchat/pull_x.py run"
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/agents/grokchat/x",
+     "core/agents/agent_eval.jsonl"
+    ],
+    "message": "그록 밤사이 X 수집 받기·확인 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리·rclone)",
+   "need_1201": "아니오",
+   "note": "O-hq-그록활용 ①⑤(석스님 12/12 20:57 \"조사쪽은 굉장히 강할 수 있으니 적극 활용\" — B 실행기 12/12): 그록 예약(05:20)이 드라이브 '에이전트 일감'에 둔 [그록X] <날짜> → core/agents/grokchat/x/<날짜>.md·.json. 게시물 주소 무작위 2개를 X 공개 oEmbed로 열어 계정이 맞는지 확인 — 틀리면 use:false(그날 재료 안 씀). agent_eval(who grok) 한 줄. 06:40에도 없으면 '안 옴'. 브리프 RUN-front·석코노미 RUN-weekly·출근 대화가 읽음"
+  },
+  {
    "name": "runner-log",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
