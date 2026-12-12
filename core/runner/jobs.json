@@ -11999,12 +11999,13 @@
    ],
    "commit": {
     "paths": [
-     "digest/day"
+     "digest/day",
+     "digest/recall_state.json"
     ],
     "message": "다시 꺼내기 {kst_date}(서버 brain-recall)"
    },
    "where_why": "비공개 장부 카드·공동 풀을 읽음 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-3 다시 꺼내기: 오늘 단서(보도 급증·컨센서스 수정·고리 켜짐/꺼짐·지표 상태·역행·약속 만기·정정·닮은 무늬)에 닿는 지난 카드 → L/digest/day/<날짜>/recall.json. triage merge(am 소화 05:1x)·brief_select slate가 읽음(없으면 그 자리에서 만듦). 12/11 전엔 지면 재료에 안 붙음(imp_weights apply_from). · 12/11 검수 14: brain-imp(05:42·05:47) 뒤 05:48에 한 번 더 — 그날 I가 붙은 뒤 다시 꺼내기(같은 날 두 번째는 지표 비교 기준·꺼낸 기록을 앞 회차와 같게)."
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-3 다시 꺼내기: 오늘 단서(보도 급증·컨센서스 수정·고리 켜짐/꺼짐·지표 상태·역행·약속 만기·정정·닮은 무늬)에 닿는 지난 카드 → L/digest/day/<날짜>/recall.json. triage merge(am 소화 05:1x)·brief_select slate가 읽음(없으면 그 자리에서 만듦). 12/11 전엔 지면 재료에 안 붙음(imp_weights apply_from). · 12/11 검수 14: brain-imp(05:42·05:47) 뒤 05:48에 한 번 더 — 그날 I가 붙은 뒤 다시 꺼내기(같은 날 두 번째는 지표 비교 기준·꺼낸 기록을 앞 회차와 같게). · 12/12 B 진단(일감 1235): 커밋 칸에 digest/recall_state.json이 빠져 지표 비교 기준·약속 만기 꺼낸 기록이 매 회차 새로 시작(지표 단서가 한 번도 안 켜짐) — 더함."
   },
   {
    "name": "recall-diag",
