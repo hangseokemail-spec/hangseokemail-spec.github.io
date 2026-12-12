@@ -151,7 +151,15 @@ def secrets():
                 line = line.strip()
                 if line and not line.startswith('#') and '=' in line:
                     k, v = line.split('=', 1)
-                    v = v.strip().strip('"').strip("'")
+                    v = v.strip()
+                    if len(v) > 1 and v[0] == v[-1] == "'" and "'\\''" in v:   # seoks-secret가 작은따옴표로 감싼 값(안의 ' 는 '\'' — 12/12)
+                        try:
+                            import shlex
+                            v = shlex.split(v)[0]
+                        except ValueError:
+                            v = v.strip("'")
+                    else:
+                        v = v.strip('"').strip("'")
                     if v:
                         _SECRETS[k.strip()] = v
         except OSError as e:

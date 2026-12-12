@@ -200,22 +200,40 @@ fi
 say "9/10 명령(seoks-secret·seoks-runner·seoks-memmode), 로그 돌리기"
 cat > /usr/local/sbin/seoks-secret <<'EOF'
 #!/bin/bash
-# 비밀값 넣기: sudo seoks-secret 이름   |  sudo seoks-secret --list   |  sudo seoks-secret --from-ledger
+# 비밀값 넣기: sudo seoks-secret 이름   |  sudo seoks-secret --list   |  sudo seoks-secret --from-ledger  |  sudo seoks-secret --normalize
 set -e
 SEC=/etc/seoks/secrets.env
 [ "$(id -u)" = 0 ] || { echo "sudo seoks-secret …"; exit 1; }
+# 값에 공백·특수문자가 있으면 작은따옴표로 감싸 쓴다(12/12 수신기 판정 — 14번째 줄 공백 때문에 '. secrets.env'가 깨짐). 값은 출력하지 않는다.
 put() { python3 -c '
-import os,sys
+import os,re,sys
+Q=chr(39)
+def q(v):
+    if not v or re.fullmatch(r"[A-Za-z0-9_./:+=@,%-]*", v) or (len(v)>1 and v[0]==v[-1] and v[0] in (Q, chr(34))): return v
+    return Q+v.replace(Q, Q+chr(92)+Q+Q)+Q
 p,n=sys.argv[1],sys.argv[2]; v=sys.stdin.read().strip()
 L=open(p).read().splitlines() if os.path.exists(p) else []
 o=[];d=False
 for l in L:
-    if l.split("=",1)[0].strip()==n: o.append(n+"="+v); d=True
+    if l.split("=",1)[0].strip()==n: o.append(n+"="+q(v)); d=True
     else: o.append(l)
-if not d: o.append(n+"="+v)
+if not d: o.append(n+"="+q(v))
 open(p+".tmp","w").write("\n".join(o)+"\n"); os.chmod(p+".tmp",0o600); os.replace(p+".tmp",p)' "$SEC" "$1"; /usr/local/sbin/seoks-fixperm; }
+normalize() { python3 -c '
+import os,re,sys
+Q=chr(39)
+p=sys.argv[1]; L=open(p).read().splitlines(); o=[]; ch=[]
+for i,l in enumerate(L,1):
+    m=re.match(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$", l)
+    if m and m.group(2) and not re.fullmatch(r"[A-Za-z0-9_./:+=@,%-]*", m.group(2)) and not (len(m.group(2))>1 and m.group(2)[0]==m.group(2)[-1] and m.group(2)[0] in (Q, chr(34))):
+        v=m.group(2).strip(); o.append(m.group(1)+"="+Q+v.replace(Q, Q+chr(92)+Q+Q)+Q); ch.append(f"{i}번째 줄 {m.group(1)}")
+    else: o.append(l)
+open(p+".tmp","w").write("\n".join(o)+"\n"); os.chmod(p+".tmp",0o600); os.replace(p+".tmp",p)
+print("따옴표로 감쌈:", ", ".join(ch) or "없음")' "$SEC"; /usr/local/sbin/seoks-fixperm
+  ( set -a; . "$SEC" ) >/dev/null 2>&1 && echo "읽기 시험: 0(오류 없음)" || echo "읽기 시험: 실패(종료 코드 $?) — 줄 이름만 seoks-secret --list로 확인"; }
 case "${1:-}" in
-  ""|-h|--help) echo "sudo seoks-secret 이름 (값은 화면에 안 보이게 물어봄) | --list | --from-ledger"; exit 0;;
+  ""|-h|--help) echo "sudo seoks-secret 이름 (값은 화면에 안 보이게 물어봄) | --list | --from-ledger | --normalize(공백 든 값 따옴표로, 값은 안 보임)"; exit 0;;
+  --normalize) normalize; exit 0;;
   --list)
     for n in $(grep -oE '^[A-Z_0-9]+=' /srv/seoks/hub/core/runner/secrets.example | tr -d '='); do
       v=$(grep -E "^$n=" "$SEC" | head -1 | cut -d= -f2-); [ -n "$v" ] && echo "  있음  $n" || echo "  비어 있음  $n"; done; exit 0;;
