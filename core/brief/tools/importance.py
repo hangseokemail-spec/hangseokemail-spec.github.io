@@ -1480,9 +1480,10 @@ def triggers_for_day(ctx, date, today_cards, lines_doc=None, changes=None, statu
         if not isinstance(c, dict) or len(seen_q) >= REAPPEAR_MAX_TRIG:
             continue
         q = sorted({s for s in _strs(c.get('syms')) if not s.startswith('^')} | {t for t in _strs(c.get('thr')) if not t.startswith('win-')})
-        if not q or tuple(q) in seen_q:
+        key = (tuple(q), tuple(sorted(_root_set(c))), _sign(c))   # 두 번째 시각: 같은 종목·실이라도 뿌리·방향이 다르면 따로(순서에 따라 기억이 빠지지 않게)
+        if not q or key in seen_q:
             continue
-        seen_q.add(tuple(q))
+        seen_q.add(key)
         trig.append({'kind': 'reappear', 'cues': q, 'dir': _sign(c), 'roots': sorted(_root_set(c)),
                      'exclude': [k for k in (card_key(c), c.get('event_id')) if k], 'why': '오늘 재료의 종목·실이 지난 카드에 다시 나옴'})
     trig.append({'kind': 'due', 'cues': [], 'why': '약속 만기(lead.lag·7·30·90일)'})   # ⑥ 매일
@@ -1583,10 +1584,14 @@ def recall_day(date, root=None, ctx=None, save=True):
     return recs
 
 
+ENRICH = {'ok': None, 'matched': 0}
+
+
 def enrich_today(today, root, d0, d1):
     """am.json·pm.json 카드엔 known_at·root·cue·id가 없다(의미 쓰기 세션이 쓴 그대로 — digest.py sync가 서버 자료 창고
     cards/<날>.jsonl(core/data/ledger.root(), 원장 저장소 아님)에 넣을 때 채움). 12/12 B 진단 3: 같은 event_id의 창고 카드에서 빈 칸만 채운다."""
     by = {}
+    ENRICH.update(ok=True, matched=0)
     try:
         if DATA not in sys.path:
             sys.path.insert(0, DATA)
@@ -1596,16 +1601,19 @@ def enrich_today(today, root, d0, d1):
             if isinstance(x, dict) and x.get('event_id'):
                 by[x['event_id']] = x
     except Exception:  # noqa: BLE001
-        pass
+        ENRICH['ok'] = False   # 진단에 '조회 실패'로만(예외 원문은 안 냄)
     n = 0
     for c in today:
         x = by.get(c.get('event_id')) if isinstance(c, dict) else None
         if not x:
             continue
+        ENRICH['matched'] += 1
+        got = False
         for k in ('known_at', 'root', 'cue', 'made_at', 'id', 'taint'):
             if c.get(k) in (None, '', []) and x.get(k) not in (None, '', []):
                 c[k] = x[k]
-        n += 1
+                got = True
+        n += got
     return n
 
 
@@ -1635,15 +1643,17 @@ def recall_diag(date, root, slate_path=None):
     status = _load(os.path.join(THESIS, 'status.json'), {}) or {}
     pat_rows = {p['id']: len(ctx.series(p['series'])) for p in PATTERNS}
     imp = {}
-    for d in sorted(set(hdays[-30:]) | {date, prev}):
+    for d in sorted(set(hdays) | {date, prev}):   # 운영 recall_day와 같은 입력(두 번째 시각) — 저장만 안 함
         imp.update(load_day(d, root))
     attach(today, imp)
     attach(hist, imp)
-    trig = triggers_for_day(ctx, date, today, lines_doc=ctx.lines, changes=changes, status=status, prev_status=st0.get('ind_prev') or st0.get('ind'))
+    prev_st = (st0.get('ind_prev', st0.get('ind')) if st0.get('date') == date else st0.get('ind')) or None
+    due_done = {k: v for k, v in (st0.get('due_done') or {}).items() if v >= (_ld(date) - dt.timedelta(days=DUE_WIN + 7)).isoformat()}
+    trig = triggers_for_day(ctx, date, today, lines_doc=ctx.lines, changes=changes, status=status, prev_status=prev_st)
     tk = {}
     for t in trig:
         tk[t['kind']] = tk.get(t['kind'], 0) + 1
-    recs = recall_run(ctx, date, today, hist, due_done={}, lines_doc=ctx.lines, changes=changes, status=status, prev_status=st0.get('ind_prev') or st0.get('ind'))
+    recs = recall_run(ctx, date, today, hist, due_done=due_done, lines_doc=ctx.lines, changes=changes, status=status, prev_status=prev_st)
     ck = {}
     for r in recs:
         ck[r['kind']] = ck.get(r['kind'], 0) + len(r['cards'])
@@ -1663,6 +1673,7 @@ def recall_diag(date, root, slate_path=None):
            'pattern': f'닮은 무늬 계열 줄 수 {pat_rows}',
            'reappear': '오늘 카드 종목·실이 지난 365일 카드에 다시 나옴(12/12 새로)'}
     return {'date': date, 'today_cards': len(today), 'raw_fields': raw, 'filled_from_ledger': filled, 'after_fill': after,
+            'store_ok': ENRICH.get('ok'), 'store_matched': ENRICH.get('matched'),
             'history': {'cards': len(hist), 'with_cues': hcues, 'with_lead': hlead, 'days': len(hdays), 'first': hdays[0] if hdays else None},
             'triggers': tk, 'cards': ck, 'saved_before': {'recs': len(old), 'cards': sum(len(r.get('cards') or []) for r in old)},
             'why': why, 'items': items}
@@ -1671,7 +1682,7 @@ def recall_diag(date, root, slate_path=None):
 def diag_md(d):
     L = [f"# 다시 꺼내기 진단 {d['date']} (서버 recall-diag, 숫자만 — 카드 글·종목 이름 없음)", '',
          f"- 오늘 재료 카드(전날 pm + 오늘 am) {d['today_cards']}장 — am/pm.json에 칸이 있던 수: " + ' · '.join(f'{k} {v}' for k, v in d['raw_fields'].items()),
-         f"- 서버 자료 창고 cards/<날>.jsonl에서 칸을 채운 카드 {d['filled_from_ledger']}장 → " + ' · '.join(f'{k} {v}' for k, v in d['after_fill'].items()),
+         f"- 서버 자료 창고 cards/<날>.jsonl 조회 {'됨' if d.get('store_ok') else '실패'} · event_id 맞는 카드 {d.get('store_matched')}장 · 칸을 하나 이상 채운 카드 {d['filled_from_ledger']}장 → " + ' · '.join(f'{k} {v}' for k, v in d['after_fill'].items()),
          f"- ctx.history({RECALL_DAYS}) {d['history']['cards']}장(단서 있는 카드 {d['history']['with_cues']} · lead 있는 카드 {d['history']['with_lead']} · {d['history']['days']}일 치, 첫날 {d['history']['first']})",
          f"- 저장돼 있던 recall.json: 단서 {d['saved_before']['recs']} · 카드 {d['saved_before']['cards']}", '',
          '| 방아쇠 | 켜진 수 | 꺼낸 장수 | 재료(안 켜진 까닭) |', '|---|---|---|---|']

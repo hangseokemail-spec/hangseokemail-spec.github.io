@@ -12037,7 +12037,7 @@
    "mem_src": "추정(brain-recall과 같은 읽기 — 365일 카드·공동 풀)",
    "commit": {
     "paths": [
-     "core/b/results/20261212"
+     "core/b/results/20261212/recall-진단.md"
     ],
     "message": "다시 꺼내기 진단 숫자 {kst_date} {kst_hm}(서버 recall-diag, 숫자만)"
    },
