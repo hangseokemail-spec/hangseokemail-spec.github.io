@@ -213,8 +213,7 @@ def verdict_of(n, tone, warns, changed):
     if not re.search(r'\d', line) and ry is not None:
         line = f'매출 {fmt_pct(ry)} · ' + line
     say = (tone or {}).get('say') or ''
-    if len(line) < 26 and say:
-        line = f'{line} — {say}'
+    # 경영진 말투(say)를 판정 문장 뒤에 붙이던 것은 뺀다 — 회사 홍보 문장이 판정처럼 읽힘(12/12 B 감사 '말투 섞임' 11곳)
     return {'tag': tag, 'label': label, 'line': line, 'why': [x[0] for x in good + bad], 'note': (tone or {}).get('note')}
 
 
@@ -328,10 +327,7 @@ def facts_numbers(ac):
     g = get('revenue_growth', 'revenue_growth_yoy', 'revenue_yoy', unit=('%',))
     if g and 'rev_yoy' not in n:
         n['rev_yoy'] = g['value']
-    for k, ms in (('gm', ('gross_margin',)), ('op_margin', ('op_margin', 'operating_margin'))):
-        f = get(*ms, unit=('%',))
-        if f:
-            n[k] = f['value']
+    # 이익률은 넣지 않는다 — 회사 발표 이익률은 조정·상품 마진 등 정의가 달라 SEC 역사 막대와 맞대면 가짜 급변(12/12 B 감사 '뿌리 2')
     e = get('eps', unit=('USD',))
     if e:
         n['eps'] = e['value']
@@ -350,15 +346,26 @@ def api_verdict(v, co):
     beat = sum(1 for x in co.get('said_vs_done') or [] if x.get('verdict') == 'beat')
     miss = sum(1 for x in co.get('said_vs_done') or [] if x.get('verdict') == 'miss')
     why = list(v.get('why') or [])
+    # 12/12 B 감사 '개수 세기' — 무엇을 얼마로 올렸고 무엇을 넘겼는지 이름과 값으로
+    def gname(want):
+        g = next((g for g in co.get('guide') or [] if g.get('vs_prev') == want), None)
+        return f"{g.get('item')} {g.get('value')}".strip() if g else ''
+    def sname(want):
+        x = next((x for x in co.get('said_vs_done') or [] if x.get('verdict') == want and x.get('item')), None)
+        return x.get('item') if x else ''
     if up and not any(w.startswith('전망 올림') for w in why):
-        good.append((f'전망 올림 {up}', f'전망 {up}개 항목을 올림'))
+        good.append((f'전망 올림 {up}', f"전망을 올림({gname('올림')}{f' 외 {up - 1}개' if up > 1 else ''})"))
     if dn and not any(w.startswith('전망 내림') for w in why):
-        bad.append((f'전망 내림 {dn}', f'전망 {dn}개 항목을 내림'))
+        bad.append((f'전망 내림 {dn}', f"전망을 내림({gname('내림')}{f' 외 {dn - 1}개' if dn > 1 else ''})"))
     if beat > miss:
-        good.append((f'약속보다 잘함 {beat}', f'지난 전망보다 {beat}개 항목을 넘김'))
+        good.append((f'약속보다 잘함 {beat}', f"지난 전망을 넘김({sname('beat')}{f' 외 {beat - 1}개' if beat > 1 else ''})"))
     elif miss > beat:
-        bad.append((f'약속 못 미침 {miss}', f'지난 전망에 {miss}개 항목이 못 미침'))
+        bad.append((f'약속 못 미침 {miss}', f"지난 전망에 못 미침({sname('miss')}{f' 외 {miss - 1}개' if miss > 1 else ''})"))
     if not good and not bad:
+        if not v.get('why'):  # 숫자 판정도 비면 '신호 없음' 대신 이 회사 콜에서 달라진 말 하나(12/12 B 감사 '빈말' 6곳)
+            ch = next((x for x in co.get('changed') or [] if x.get('kind') in ('up', 'new') and x.get('text')), None) or next((x for x in co.get('changed') or [] if x.get('text')), None)
+            if ch:
+                return dict(v, line=re.sub(r'뚜렷하게 달라진 신호 없음', '', v.get('line') or '').strip(' ,·') + (' · ' if re.search(r'\d', v.get('line') or '') else '') + ch['text'])
         return v
     gw = [w for w in why if w.startswith(('전망 올림', '성장 빨라짐', '이익률 오름'))] + [x[0] for x in good]
     bw = [w for w in why if w not in gw] + [x[0] for x in bad]

@@ -118,6 +118,7 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 @media (max-width:760px){.flow{grid-template-columns:1fr}.flow .farr{transform:rotate(90deg);justify-self:center;line-height:1}}
 .cline{background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.cline .lb{display:block;font-size:12.5px;font-weight:700;color:#c7c7cc;margin-bottom:4px}.cline p{margin:0;font-size:18px;font-weight:700;line-height:1.55;text-align:justify}
 .sig3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+@media (max-width:1180px){.sig3{grid-template-columns:1fr}}  /* 아이패드 세로 3열은 칸이 좁아 양쪽 정렬 빈칸이 벌어짐 — 한 줄씩(12/12 B 감사) */
 .sg{border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}.sg h3{margin:0 0 8px;font-size:14px;font-weight:800}.sg.g h3{color:var(--green)}.sg.r h3{color:var(--red)}.sg.n h3{color:var(--blue)}
 .sg.g{background:#f3faf5;border-color:#cfe8d6}.sg.r{background:#fdf4f4;border-color:#f2d0d2}.sg.n{background:#f2f7fe;border-color:#d3e3fa}
 .sg ul{list-style:none;margin:0;padding:0}.sg li{padding:6px 0;border-top:1px solid rgba(0,0,0,.06)}.sg li:first-child{border-top:0;padding-top:0}.sg li p,.pblk p{margin:0;font-size:15.5px;line-height:1.7;text-align:justify;overflow-wrap:anywhere}
@@ -621,12 +622,21 @@ const dateTxt = c => { const nx = nextOf(c); return c.status === 'reported' && c
 /* ---------- 어닝콜 칸 ---------- */
 const QW = x => x.weight || 2;
 function callQs(c) { return (c.qs && c.qs.length) ? c.qs : (c.qa || []).map(x => ({n: x.n, k: 1, topic: x.topic, weight: 2, q_ko: x.q_ko, asker: x.asker, firm: x.firm, a_by: x.a_by})); }
+// 단위 코드 → 읽는 말(12/12 B 감사 'USD_B 노출'): USD_B 34.8 → 348억 달러
+function uval(v, u) {
+  if (v == null) return '–'; const x = +v; if (isNaN(x)) return esc(String(v));
+  if (u === 'USD_B') return (x * 10 >= 10000 ? (x / 1000).toFixed(2).replace(/\.?0+$/, '') + '조' : (Math.round(x * 100) / 10).toLocaleString('ko-KR') + '억') + ' 달러';
+  if (u === 'USD_M') return (x >= 100 ? (Math.round(x / 10) / 10).toLocaleString('ko-KR') + '억' : Math.round(x * 100).toLocaleString('ko-KR') + '만') + ' 달러';
+  if (u === 'USD') return x + '달러'; if (u === '%') return x + '%'; if (u === 'pp') return x + '%p';
+  return x + (u ? ' ' + esc(u) : '');
+}
 function callSignals(c) {
+  const LF = (c.chain && c.chain !== 'ai_infra') ? [] : (c.left || []);  // AI 인프라 밖 회사는 병목 렌즈 문장을 신호 칸에 넣지 않음(12/12 B 감사)
   const seen = new Set(), pick = (arr, n) => arr.filter(x => x && x.text && !seen.has(x.text) && seen.add(x.text)).slice(0, n);
-  const good = pick([...(c.claims || []).filter(x => x.dir === 'up'), ...(c.changed || []).filter(x => x.kind === 'up' || x.kind === 'new'), ...(c.left || []).filter(x => x.dir === 'up' || x.tone === 'good')], 2);
-  const bad = pick([...(c.warnings || []).map(w => ({text: w})), ...(c.changed || []).filter(x => x.kind === 'risk' || x.kind === 'down' || x.kind === 'gone'), ...(c.risk_new || []).map(x => ({text: typeof x === 'string' ? x : x.text})), ...(c.claims || []).filter(x => x.dir === 'down')], 2);
+  const good = pick([...(c.claims || []).filter(x => x.dir === 'up'), ...(c.changed || []).filter(x => x.kind === 'up' || x.kind === 'new'), ...LF.filter(x => x.dir === 'up' || x.tone === 'good' || x.eff === 'up' || x.eff === 'new')], 2);
+  const bad = pick([...(c.warnings || []).map(w => ({text: w})), ...(c.changed || []).filter(x => x.kind === 'risk' || x.kind === 'down' || x.kind === 'gone'), ...(c.risk_new || []).map(x => ({text: typeof x === 'string' ? x : x.text})), ...(c.claims || []).filter(x => x.dir === 'down'), ...LF.filter(x => x.eff === 'dn' || x.eff === 'risk')], 2);
   const n = c.numbers || {}, nums = [];
-  (c.said_vs_done || []).slice(0, 1).forEach(x => x.item && nums.push({text: `${x.item}: 말한 것 ${x.guided ?? '–'} → 한 것 ${x.actual ?? '–'}${x.unit ? ' ' + x.unit : ''}`, quote: x.quote}));
+  (c.said_vs_done || []).filter(x => x.item && x.guided != null && x.actual != null).slice(0, 1).forEach(x => nums.push({text: `${x.item}: 말한 것 ${uval(x.guided, x.unit)} → 한 것 ${uval(x.actual, x.unit)}${x.verdict === 'beat' ? ' (넘김)' : x.verdict === 'miss' ? ' (못 미침)' : ''}`, quote: x.quote}));
   (c.guide || []).slice(0, 2).forEach(g => nums.push({text: `${g.item} ${g.value}${g.vs_prev ? ' · ' + g.vs_prev : ''}`, quote: g.quote}));
   if (nums.length < 2 && n.rev_yoy != null) nums.push({text: `매출 전년 대비 ${pct(n.rev_yoy, 0)}${n.rev_yoy_prev != null ? ` (지난 분기 ${pct(n.rev_yoy_prev, 0)})` : ''}${n.gm != null ? ` · 매출총이익률 ${n.gm.toFixed(1)}%` : ''}`});
   return {good, bad, nums: nums.slice(0, 2)};
@@ -634,10 +644,10 @@ function callSignals(c) {
 function callHTML(c) {
   const qs = callQs(c), sg = callSignals(c), H = [];
   let line = c.call_line || (c.verdict && c.verdict.line) || '';
-  if (!c.call_line && /신호 없음/.test(line) && (c.left || [])[0]) line = c.left[0].text;  // 숫자 판정이 비면 콜이 남긴 핵심 한 줄로(12/12)
+  if (!c.call_line && /신호 없음/.test(line)) { const ch = (c.changed || []).find(x => x.kind === 'up' || x.kind === 'new') || (c.changed || [])[0]; if (ch) line = ch.text; }  // 숫자 판정이 비면 이 회사 콜에서 달라진 말(병목 렌즈 아님 — 12/12 B 감사)
   const en = x => x.quote ? `<details class="en"><summary>영어 원문</summary><span>“${esc(x.quote)}”</span></details>` : '';
   const box = (cl, h, arr) => arr.length ? `<div class="sg ${cl}"><h3>${h}</h3><ul>${arr.map(x => `<li><p>${esc(x.text)}</p>${en(x)}</li>`).join('')}</ul></div>` : '';
-  H.push(`<section id="call" class="callsec"><div class="wrap"><h2 class="ch">어닝콜 <span class="mu">${kmd(c.call_date, c.ticker)} 콜 · ${esc(c.period || '')} · 질문 ${qs.length}개</span></h2>`);
+  H.push(`<section id="call" class="callsec"><div class="wrap"><h2 class="ch">어닝콜 <span class="mu">${kmd(c.call_date, c.ticker)} 콜 · ${esc(c.period || '')} · ${qs.length ? '질문 ' + qs.length + '개' : '질의응답 정리 중(새 콜은 반나절 안에 채워짐)'}</span></h2>`);
   if (line) H.push(`<div class="cline"><span class="lb">이번 콜 한 줄</span><p>${esc(line)}</p></div>`);
   const boxes = box('g', '좋은 신호', sg.good) + box('r', '나쁜 신호', sg.bad) + box('n', '숫자로 확인된 것', sg.nums);
   if (boxes) H.push(`<div class="sig3">${boxes}</div>`);
@@ -705,9 +715,11 @@ function company(c) {
   H.push(`<section><div class="wrap"><h2>공급망 속 위치</h2></div><div class="wrap" id="s-mini"></div></section>`);
   H.push(`<section><div class="wrap"><h2>얽힌 회사 <span class="help" tabindex="0" data-tip="왼쪽은 이 회사에 파는 곳, 오른쪽은 사는 곳. 굵은 실선은 공시로 확인, 가는 선은 실적 발표에서 말로만, 점선은 추정.">?</span></h2><div id="s-graph"></div></div></section>`);
   // 1) 이 발표가 실에 남긴 것 — API 카드기(c.left, 병목 질문 판정)가 있으면 그것, 없으면 코드 추림(chainPool)으로 3줄
-  const left = S.take(leftOf(c), 3);
+  // 12/12 B 감사 '뿌리 1': AI 인프라 밖 회사까지 병목 렌즈(left)로 읽어 코스트코 첫 줄이 '메모리 가전 가격'이 됐다 → 그런 회사는 이 회사 콜에서 달라진 말을 먼저
+  const own = (c.changed || []).map(x => ({text: x.text, quote: x.quote, eff: x.kind === 'down' || x.kind === 'gone' ? 'dn' : x.kind === 'risk' ? 'risk' : x.kind === 'new' ? 'new' : 'up'}));
+  const left = S.take((c.chain && c.chain !== 'ai_infra' && own.length) ? own : leftOf(c), 3);
   H.push(`<div class="wrap"><div class="co-top${left.length ? ' co2' : ''}" style="padding-top:4px">`);  // co2: 넓은 화면에서 글 왼쪽·숫자 오른쪽(12/9 태블릿)
-  if (left.length) H.push(`<div class="left"><h2>이번 발표의 핵심 <span class="mu" style="font-weight:500">${esc(nodeName(c) || '')} 단계 · 공급·수요·가격·투자 이야기</span></h2><ul class="items">${left.map(effLi).join('')}</ul></div>`);
+  if (left.length) H.push(`<div class="left"><h2>이번 발표의 핵심 <span class="mu" style="font-weight:500">${c.chain && c.chain !== 'ai_infra' ? '이번 콜에서 달라진 말' : esc(nodeName(c) || '') + ' 단계 · 공급·수요·가격·투자 이야기'}</span></h2><ul class="items">${left.map(effLi).join('')}</ul></div>`);
   // 1-1) 이번 공시에서 눈에 띈 것 — 12/8 석스님 "8-K, 10-K에서 주목해서 봐야 하는 수치". 코드가 문턱(성장 방향·마진 ±1%p·전망·재고일수·RPO·위험 요인)을 넘은 것만, 공시 숫자로 1~3줄
   const nb = c.notable || {};
   if ((nb.lines || []).length) H.push(`<div class="left"><h2>이번 공시에서 눈에 띈 것 <span class="mu" style="font-weight:500">${esc(nb.form === '8-K' ? '실적 보도자료' : nb.form === '10-K' ? '연차 보고서' : '분기 보고서')}${nb.filed ? ' · ' + esc(kmd(nb.filed, c.ticker)) + ' 접수' : ''}</span></h2><ul class="items">${nb.lines.slice(0, 3).map(x => `<li><span class="ic n">·</span><span class="tx">${esc(x)}</span></li>`).join('')}</ul></div>`);
@@ -719,7 +731,7 @@ function company(c) {
     <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${[n.revenue != null ? money(n.revenue) : '', n.rev_yoy_prev != null ? `지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b>` : ''].filter(Boolean).join(' · ') || (n.src ? esc(n.src) : '')}</div>${spark(hist.map(h => h.yoy))}</div>
     <div class="tile"><div class="k">다음 분기 전망</div>${guideTile(c, n, gnext)}</div>
     <div class="tile"><div class="k">매출총이익률</div><div class="v">${n.gm != null ? n.gm.toFixed(1) + '%' : '–'}</div><div class="d">${n.gm_chg_bp != null ? `전 분기보다 <b class="${cls(n.gm_chg_bp)}">${pp(n.gm_chg_bp / 100)}</b>` : ''}${n.op_margin != null ? (n.gm_chg_bp != null ? '<br>' : '') + '영업이익률 ' + n.op_margin.toFixed(1) + '%' : ''}</div>${spark(hist.map(h => h.gm))}</div>
-    <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div>${r.d1 == null ? `<div class="v" style="font-size:22px">집계 전</div><div class="d">${c.call_date && c.call_date >= addDays(TODAY, -4) ? '발표 다음 거래일 종가가 들어오면 바로 채운다(매일 아침 갱신)' : '주가 자료가 없다'}</div>` : `<div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.d5 != null ? '<br>닷새 뒤 <b class="' + cls(r.d5) + '">' + pct(r.d5) + '</b>' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div>`}</div>
+    <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div>${r.d1 == null ? `<div class="v" style="font-size:22px">집계 전</div><div class="d">${c.call_date && c.call_date >= addDays(TODAY, -4) ? '발표 다음 거래일 종가가 들어오면 바로 채운다(매일 아침 갱신)' : '주가 자료가 없다'}</div>` : `<div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.d5 != null && !r.d5_partial ? '<br>닷새 뒤 <b class="' + cls(r.d5) + '">' + pct(r.d5) + '</b>' : r.d5_partial ? '<br><span class="mu">닷새 뒤 값은 아직 집계 중</span>' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div>`}</div>
   </div>`);
   H.push(`</div></div>`);
   if (c.tenq) H.push(tenqHTML(c));  // 2-1) 10-Q 정독(tenq_cards.py, 12/10 석스님 "10q 꼼꼼하게 … 우려 가려움 해소")
