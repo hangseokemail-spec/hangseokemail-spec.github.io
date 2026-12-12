@@ -9997,12 +9997,13 @@
    "commit": {
     "paths": [
      "core/agents/gemchat/out",
+     "core/agents/tasks/out",
      "core/agents/gemchat/state.json",
      "core/signal/hq/inbox"
     ],
     "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음)",
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음) · 12/12 11:3x 전략실: t-(agy에서 넘어온) 결과는 back_to_tasks가 core/agents/tasks/out/<id>.gemini.md에 쓰는데 커밋 목록에 없어 허브로 안 올라옴 — 더함",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
