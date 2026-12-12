@@ -1,0 +1,59 @@
+{
+ "about": "글로벌 리서치 폴더 훑기 숫자판(core/reports/global_in.py summary) — 편수·티커별 편수만. 제목·원문은 비공개 원장 reports/global",
+ "updated": "2026-12-12T21:13+09:00",
+ "total": 128,
+ "kind": {
+  "macro": 107,
+  "other": 11,
+  "note": 10
+ },
+ "moved": 128,
+ "pending_move": 0,
+ "brokers": {
+  "스티펠": 82,
+  "국태해통증권": 17,
+  "스테이트 스트리트": 5,
+  "JP모간": 5,
+  "블랙록": 4,
+  "모간스탠리운용": 3,
+  "JP모건 자산운용": 2,
+  "PIMCO": 2,
+  "UBS": 1,
+  "피델리티": 1,
+  "골드만삭스 자산운용": 1,
+  "골드만삭스": 1
+ },
+ "note_tickers_top10": {
+  "SPCX": 2,
+  "TSLA": 2,
+  "MSFT": 2,
+  "MO": 1,
+  "LOW": 1,
+  "CRWD": 1,
+  "FTNT": 1,
+  "PLTR": 1,
+  "AMZN": 1,
+  "APP": 1
+ },
+ "last_run": {
+  "at": "2026-12-12T20:41+09:00",
+  "listed": 148,
+  "new": 128,
+  "kind": {
+   "macro": 107,
+   "note": 10,
+   "other": 11
+  },
+  "moved": 128,
+  "retry_moved": 0,
+  "dup": 0,
+  "unread": 0,
+  "move_fail": 0,
+  "fail": 0,
+  "left": 20,
+  "sec": 1811,
+  "move_err": null,
+  "err": null
+ },
+ "letter_sent": "core/signal/hq/inbox/20261212-2113-b-결과-글로벌리서치-첫회차.md"
+}
