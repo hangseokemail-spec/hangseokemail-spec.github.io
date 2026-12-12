@@ -1,6 +1,6 @@
 ---
 name: "seoks-aws-server"
-description: "석스님 AWS 서버(gugutop-aws, 3.34.169.45)에 앱을 올리거나 https 주소 추가·Caddy·토큰·배포·서버 점검을 할 때 사용. 'AWS에 올려줘', '서버에 배포', 'Caddy 주소 추가', 'seoks.app 주소 붙여줘' 요청."
+description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws, 3.34.169.45)에 앱을 올리거나 https 주소 추가·Caddy·토큰·배포·서버 점검을 할 때 사용. 'AWS에 올려줘', '서버에 배포', 'Caddy 주소 추가', 'seoks.app 주소 붙여줘' 요청."
 ---
 
 # 석스 AWS 서버 올리기·운영 지침
@@ -12,7 +12,7 @@ description: "석스님 AWS 서버(gugutop-aws, 3.34.169.45)에 앱을 올리거
 | 항목 | 값 |
 |---|---|
 | 서비스 | AWS Lightsail 서울(ap-northeast-2a), 계정 gugutop-family |
-| 인스턴스 | `gugutop-aws` (Ubuntu 24.04, 1GB·2vCPU, Node v24, python3) |
+| 인스턴스 | `Ubuntu-2gb` (12/12 확인 — 옛 이름 gugutop-aws, Ubuntu 24.04, 2GB·2vCPU, Node v24, python3, 지휘 본부 실행기 /srv/seoks) |
 | 고정 IP | 3.34.169.45 (`gugutop-ip`) |
 | 방화벽 | 22(SSH), 80(구구탑 게임 http), 443(Caddy https) |
 | 도메인 | seoks.app (Cloudflare). 하위 주소는 석스님이 A 레코드 → 3.34.169.45, **프록시 끔**으로 넣음 |
@@ -30,7 +30,7 @@ description: "석스님 AWS 서버(gugutop-aws, 3.34.169.45)에 앱을 올리거
 ## 2. 서버에 들어가는 법
 
 - Claude 작업 공간(클라우드)의 셸은 3.34.169.45에 바로 닿지 않아요. 먼저 서버에 안 들어가고 되는 길을 봐요: 정해진 서버 작업을 한 번 돌리기만 하면 허브 `core/runner/kick/<작업>.txt`를 바꿔 푸시, 새 정기 작업은 `core/runner/jobs.json`에 한 줄(지휘 본부 몫 — 다른 프로젝트는 스킬 「전략실 연락」으로 부탁), seoks.app 화면 배포는 서버 `deploy-site`가 푸시를 알아채 스스로 해요. root가 필요한 일(Caddy·systemd·설치·/opt 아래 앱)만 **크롬(Claude in Chrome)으로 Lightsail 웹 터미널**을 써요.
-  - 주소: `https://ap-northeast-2.console.aws.amazon.com/lightsail/remote/ap-northeast-2/instances/gugutop-aws/terminal`
+  - 주소: `https://ap-northeast-2.console.aws.amazon.com/lightsail/remote/ap-northeast-2/instances/Ubuntu-2gb/terminal`
   - AWS 로그인·2단계 인증은 석스님이 해요. 로그인이 풀려 있으면 석스님께 로그인을 부탁하고 기다려요.
   - 콘솔 페이지가 "Unable to load content"면 몇 초 기다렸다 다시 읽어요.
 - 터미널 요령
@@ -52,6 +52,9 @@ description: "석스님 AWS 서버(gugutop-aws, 3.34.169.45)에 앱을 올리거
   sudo bash -c 'export GITHUB_TOKEN=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | tail -n1); git -c credential.helper= -c "credential.helper=!f(){ echo username=x-access-token; echo password=\$GITHUB_TOKEN; }; f" clone -q https://github.com/hangseokemail-spec/<저장소>.git /root/<저장소>-work' 2>&1 | sed 's/github_pat_[A-Za-z0-9_]*/[hidden]/g'
   ```
 - 토큰 값이 기록에 남은 걸 알게 되면: 원인을 먼저 막고(자동 작업 멈춤), `auth.log`는 `sed -i`로 가리고, 석스님께 깃허브에서 Regenerate 후 `sudo seoks-set-token`으로 다시 넣으시라고 알려요.
+
+### 드라이브(rclone `seoks-drive:`, 사용자 seoks)
+- 12/12부터 **서버 전용 OAuth 클라이언트**(구글 클라우드 프로젝트 seoks-paper-research, 앱 「Seoks Server rclone」, 프로덕션 게시, 클라이언트 「seoks-server-rclone」)로 붙음 — 공용 rclone 클라이언트는 RATE_LIMIT_EXCEEDED로 목록이 빈 채 끝났다. 다시 붙여야 하면 석스님이 `sudo -u seoks -H bash /srv/seoks/hub/core/tools/drive_reauth.sh`(비밀값 숨김 입력, 구글 허용 뒤 localhost 주소 붙여 넣기). 옛 설정은 `/srv/seoks/home/.config/rclone/rclone.conf.bak.*`.
 
 ## 4. 깃허브 저장소 다루기
 
@@ -102,7 +105,7 @@ description: "석스님 AWS 서버(gugutop-aws, 3.34.169.45)에 앱을 올리거
 - 남의 앱 블록은 요청받은 것 외에는 건드리지 않아요.
 
 ### D. 방화벽 포트 열기
-- Lightsail → `gugutop-aws` → Networking → IPv4/IPv6 Firewall에서 규칙 추가. 새 앱은 되도록 새 포트를 열지 말고 Caddy(443) 뒤에 두세요.
+- Lightsail → `Ubuntu-2gb` → Networking → IPv4/IPv6 Firewall에서 규칙 추가. 새 앱은 되도록 새 포트를 열지 말고 Caddy(443) 뒤에 두세요.
 
 ## 6. 안전 규칙
 
