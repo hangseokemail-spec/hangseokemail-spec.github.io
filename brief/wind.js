@@ -265,6 +265,29 @@
       const ind = [...view.querySelectorAll(':scope > .card, :scope > details.wfold > .card')].find(c => /개 지표/.test((c.querySelector('h3') || {}).textContent || ''));
       if (q && ind) { const fold = ind.parentElement.matches('details.wfold') ? ind.parentElement : null; ind.classList.add('wtiles'); q.replaceWith(ind); if (fold) fold.remove(); }
     }
+    // 12/12 12:31 석스님 "3.76% 하이일드가 과열이 맞아?": 심리 점수는 스프레드가 좁을수록 '과열'로 부르지만, 수준만 낮고 빠르게 벌어지는 중이면
+    // 거꾸로 읽힌다 — 하이일드 칸의 이름표를 뜻대로 풀고, 3개월 속도 경고(풍향계 WARN.hy ⚠ 줄)는 '신용 경계'로 이름을 붙인다. 점수 산식은 그대로(일요 안건 12/11).
+    if (tab === 'tc' || tab === 'lq') {
+      const HYW = {광기: '매우 낙관(스프레드 아주 좁음)', 과열: '낙관 쪽(스프레드 좁음)', 중립: '보통', 불안: '경계 쪽(스프레드 넓음)', 공포: '공포(스프레드 매우 넓음)'};
+      view.querySelectorAll('.tile[data-db="tc_hy"]').forEach(t => {
+        const pl = t.querySelector('.f .pill'); if (pl && !pl.dataset.hy) { pl.dataset.hy = 1; pl.textContent = pl.textContent.replace(/(광기|과열|중립|불안|공포)/, m => HYW[m]); }
+      });
+      view.querySelectorAll('.tile[data-db="tc_hy"] .hyw, .tile[data-db="lq_hy"] .hyw').forEach(w => {
+        if (w.dataset.hy) return; w.dataset.hy = 1; w.textContent = w.textContent.replace(/^⚠\s*/, '⚠ 신용 경계 · ');
+      });
+    }
+    // 12/12 12:31 석스님(Desk 미국 증시 현황): 나스닥 종합이 있으니 나스닥100 자리에 필라델피아 반도체, 한국은 Desk 아래 칸에 있으니 위 코스피는 뺀다
+    if (tab === 'board') {
+      const g5 = view.querySelector('.grid.g5');
+      if (g5 && !g5.dataset.bf) {
+        g5.dataset.bf = '1';
+        const n = g5.querySelector('[data-db="ndx"]'), k = g5.querySelector('[data-db="kospi"]');
+        if (k) k.remove();
+        const bb = window.BRIEF_BOARDS, sx = bb && bb.soxMini ? bb.soxMini() : '';
+        if (n) { if (sx) { n.insertAdjacentHTML('afterend', sx); n.remove(); bb.bind(g5); } else n.remove(); }
+        g5.style.gridTemplateColumns = 'repeat(auto-fit, minmax(150px, 1fr))';   // 폰 폭에선 두 줄로
+      }
+    }
     // 수정판 안내는 맨 아래 작은 글씨로
     view.querySelectorAll('.wcard > .note, .card > .note').forEach(n => { if (!n.classList.contains('wfix') && /^수정판/.test(n.textContent.trim())) { n.classList.add('wfix'); view.appendChild(n); } });
     // 종합의견 상자(심리·유동성 탭) 숨김 — 할 말은 코멘트가 한다
@@ -303,6 +326,10 @@
     ${W} .wtiles .grid.tg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
     ${W} .wtiles .grid.tg>*{background:#f8fafa!important;border:1px solid #cbd5d9!important;border-radius:10px!important;color:#14232e!important;padding:8px 10px!important}
     ${W} .wtiles .grid.tg>* *{color:#14232e}
+    ${W} .grid.tg>.tile.hasface{padding-right:58px!important}
+    ${W} .grid.tg>.tile.hasface .face.ftile{width:38px;height:38px;right:10px}
+    ${W} .tile .hyw{line-height:1.45;word-break:keep-all}
+    @media (max-width:820px){${W} .grid.tg>.tile.hasface{padding-right:10px!important}${W} .grid.tg>.tile.hasface .n{padding-right:36px}${W} .grid.tg>.tile.hasface .face.ftile{width:28px;height:28px;top:8px;right:8px;transform:none}}
     ${W} .wtiles .cap{font-size:12.5px}
     ${W} .card b,${W} .card strong{color:#14232e}
     ${W} h3{font-family:var(--serif)!important;font-weight:900!important;font-size:19px!important;letter-spacing:-.02em}

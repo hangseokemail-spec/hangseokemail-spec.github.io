@@ -466,7 +466,13 @@ function oddsTop5(qs) {
   L.forEach(q => { if (pick.length < 5 && !pick.includes(q)) pick.push(q); });
   return pick;
 }
-const GROUPS = [['금리·달러', ['us10y', 'dxy']], ['지수', ['spx', 'ndx', 'ixic', 'dji']], ['한국', ['kospi', 'usdkrw', 'sec', 'skh']], ['원자재', ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper']]];
+// 12/12 12:31 석스님: 위 '미국 증시 현황'(풍향계 현황판)에 S&P·나스닥 종합·다우·VIX·달러·10년물이 이미 있으니 아래에서 지수·금리·달러 칸은 뺀다(같은 숫자 두 번 금지).
+// 위 칸의 나스닥100 자리엔 필라델피아 반도체(B.soxMini — wind.js tidy가 끼움), 한국은 아래 칸에 두니 위 코스피는 뺀다.
+const GROUPS = [['한국', ['kospi', 'usdkrw', 'sec', 'skh']], ['원자재', ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper']]];
+// 현황판 작은 칸 모양 그대로(풍향계 assets/app.js indexCards mini) — 나스닥100 자리에 끼우는 필라델피아 반도체
+B.soxMini = () => { const a = serL('sox'), def = SER.sox; if (!a.length) return '';
+  const c = chgOf(a, def), v = lastOf('sox', a);
+  return `<div class="card mini bf-soxm" data-ch="sox" title="${esc(def.label)} · 기준일 ${esc(asofOf('sox', a))} · 누르면 큰 차트"><span class="nm">${esc(a.etf ? '반도체(SOXX)' : '필라델피아 반도체')}</span><span class="v num">${nf(v, def)} <small class="${c == null ? 'flat' : c > 0 ? 'up' : c < 0 ? 'down' : 'flat'}">${chgTxt(c, def) || '–'}</small></span>${tileSpark(a, c == null ? '' : c >= 0 ? 'u' : 'd')}</div>`; };
 B.desk = (e, sub) => {
   const d = B.d || {}, N = (e && e.nums) || {}; B.N = N; const R = ((e && e.desk) || {}).reads || ((e && e.front) || {}).desk_reads || {};
   const card = k => { const a = serL(k), def = SER[k]; if (!a.length) return '';
@@ -474,7 +480,7 @@ B.desk = (e, sub) => {
     return `<article class="bf-mc" data-ch="${k}"><p class="n">${esc(def.label)} <small>${esc(sdate(asofOf(k, a)))}</small><span class="go">차트 ›</span></p><p class="v num">${nf(lastOf(k, a), def)} <em class="${cls(c1)}">${chgTxt(c1, def)}</em></p>
       <p class="s num">1주 ${chgTxt(c5, def)}${c6 != null ? ` · 6개월 ${chgTxt(c6, def)}` : ''}</p>${spark(a)}${R[k] ? `<p class="r" data-g>${fillNums(R[k], N)}</p>` : ''}</article>`; };
   const market = GROUPS.map(([g, ks]) => { const h = ks.map(card).join(''); return h ? `<h2 class="sec">${g}</h2><div class="bf-mcs">${h}</div>` : ''; }).join('')
-    + `<p class="note">VIX·하이일드 스프레드·유동성·심리 지표와 그 점수는 <a href="#flow">Flow</a>·<a href="#brief">Brief</a> 풍향계에 싣는다(같은 숫자를 두 번 싣지 않음). 카드를 누르면 3개월~전체 차트.</p>`;
+    + `<p class="note">S&amp;P 500·나스닥 종합·다우·필라델피아 반도체·VIX·달러·미 10년물은 위 현황판에, 한국·원자재는 이 아래에 한 번씩만 싣는다. 하이일드 스프레드·유동성·심리 지표와 그 점수는 <a href="#flow">Flow</a>·<a href="#brief">Brief</a> 풍향계. 카드를 누르면 3개월~전체 차트.</p>`;
   const oq = oddsTop5((d.o || {}).questions || []).map(q => { const isP = q.unit === '확률', v = isP ? q.now * 100 : q.now, hasH = d.ev && d.ev.history && d.ev.history[q.id];
     return `<li ${hasH ? `data-odds="${esc(q.id)}" data-q="${esc(q.q.replace(/\s*\([A-Z0-9-]+\)\s*$/, '').replace(/\s—.*$/, ''))}"` : ''}><span>${esc(q.q.replace(/\s*\([A-Z0-9-]+\)\s*$/, ''))}</span><b class="num">${isP ? fmt(v, 0) + '%' : fmt(v, 2) + (q.unit || '')}</b>${q.chg_1d_pp != null && isP ? `<small class="num ${cls(q.chg_1d_pp)}">하루 ${q.chg_1d_pp > 0 ? '+' : ''}${fmt(q.chg_1d_pp, 1)}%p</small>` : ''}${hasH ? '<span class="go">차트 ›</span>' : ''}</li>`; }).join('');
   const odds = oq ? `${R.odds ? `<p class="bf-read" data-g>${fillNums(R.odds, N)}</p>` : ''}<ul class="bf-odds">${oq}</ul><p class="note">예측시장(칼시·폴리마켓) · ${esc(((d.o || {}).updated) || '')} · 점수에 쓰지 않음. 기록이 있는 질문은 눌러서 추이.</p>` : '<p class="note">사건 확률 자료를 읽지 못했다.</p>';
