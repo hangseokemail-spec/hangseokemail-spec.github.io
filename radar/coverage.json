@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T16:09+09:00",
+ "at": "2026-12-12T16:39+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -42,9 +42,6 @@
   },
   "AVGO": {
    "missing": [
-    "gm",
-    "op_margin",
-    "eps",
     "capex"
    ],
    "filled": [],
@@ -143,13 +140,12 @@
   },
   "ASML": {
    "missing": [
-    "revenue",
     "eps",
     "capex"
    ],
    "filled": [],
    "na": [],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-10-14)",
    "yf": true,
    "reason": "달러가 아닌 회사(EUR) — 금액·EPS는 보도자료 몫"
   },
@@ -158,8 +154,6 @@
   },
   "COST": {
    "missing": [
-    "gm",
-    "op_margin",
     "capex"
    ],
    "filled": [],
@@ -241,7 +235,6 @@
   },
   "HSBC": {
    "missing": [
-    "revenue",
     "eps"
    ],
    "filled": [],
@@ -252,14 +245,12 @@
     "inv_yoy",
     "op_margin"
    ],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-10-27)",
    "yf": false,
    "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "NVS": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
     "capex",
     "gm",
@@ -268,14 +259,11 @@
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "AMAT": {
    "missing": [
     "rev_yoy",
-    "gm",
-    "op_margin",
-    "eps",
     "capex"
    ],
    "filled": [],
@@ -361,13 +349,12 @@
   },
   "TM": {
    "missing": [
-    "revenue",
     "eps",
     "capex"
    ],
    "filled": [],
    "na": [],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-11-05)",
    "yf": true,
    "reason": "달러가 아닌 회사(JPY) — 금액·EPS는 보도자료 몫"
   },
@@ -528,29 +515,24 @@
    "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
   },
   "ARM": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
-    "capex",
-    "gm",
-    "op_margin"
+    "capex"
    ],
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "TTE": {
    "missing": [
     "eps"
    ],
    "filled": [
-    "capex",
-    "revenue"
+    "capex"
    ],
    "na": [],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-10-29)",
    "yf": true,
    "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
   },
@@ -614,9 +596,7 @@
    "reason": ""
   },
   "NEE": {
-   "missing": [
-    "eps"
-   ],
+   "missing": [],
    "filled": [
     "capex",
     "revenue"
@@ -624,7 +604,7 @@
    "na": [],
    "src": "TOP100 표(최근 분기·참고)",
    "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "reason": ""
   },
   "SHOP": {
    "ok": true
@@ -644,7 +624,6 @@
     "rev_yoy",
     "gm",
     "op_margin",
-    "eps",
     "capex"
    ],
    "filled": [],
@@ -655,13 +634,12 @@
   },
   "SONY": {
    "missing": [
-    "revenue",
     "eps",
     "capex"
    ],
    "filled": [],
    "na": [],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-11-05)",
    "yf": true,
    "reason": "달러가 아닌 회사(JPY) — 금액·EPS는 보도자료 몫"
   },
@@ -939,6 +917,22 @@
    "end": "2026-09-30"
   },
   {
+   "t": "ASML",
+   "k": "gm",
+   "ours": 54.33,
+   "yahoo": 57.4,
+   "src": "보도자료(6-K 2026-10-14)",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "ASML",
+   "k": "op_margin",
+   "ours": 38.53,
+   "yahoo": 44.4,
+   "src": "보도자료(6-K 2026-10-14)",
+   "end": "2026-09-30"
+  },
+  {
    "t": "CVX",
    "k": "gm",
    "ours": 44.0,
@@ -1035,6 +1029,30 @@
    "end": "2026-09-30"
   },
   {
+   "t": "TTE",
+   "k": "revenue",
+   "ours": 61859.0,
+   "yahoo": 66819.0,
+   "src": "보도자료(6-K 2026-10-29)",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "TTE",
+   "k": "gm",
+   "ours": 16.73,
+   "yahoo": 33.6,
+   "src": "보도자료(6-K 2026-10-29)",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "TTE",
+   "k": "op_margin",
+   "ours": 16.73,
+   "yahoo": 20.4,
+   "src": "보도자료(6-K 2026-10-29)",
+   "end": "2026-09-30"
+  },
+  {
    "t": "TMUS",
    "k": "capex",
    "ours": 2270.0,
@@ -1064,6 +1082,22 @@
    "ours": 7197.0,
    "yahoo": 6813.0,
    "src": "SEC XBRL",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "SONY",
+   "k": "gm",
+   "ours": 32.97,
+   "yahoo": 37.0,
+   "src": "보도자료(6-K 2026-11-05)",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "SONY",
+   "k": "op_margin",
+   "ours": 14.34,
+   "yahoo": 18.8,
+   "src": "보도자료(6-K 2026-11-05)",
    "end": "2026-09-30"
   },
   {
@@ -1170,25 +1204,7 @@
    ]
   },
   {
-   "t": "ASML",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
-   "t": "HSBC",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
    "t": "RY",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
-   "t": "TM",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
    ]
@@ -1216,20 +1232,14 @@
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
    ]
-  },
-  {
-   "t": "SONY",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
   }
  ],
  "counts": {
-  "filled": 51,
-  "missing": 59,
+  "filled": 48,
+  "missing": 43,
   "na": 96,
-  "diff": 34,
-  "sanity": 12,
-  "checked": 95
+  "diff": 41,
+  "sanity": 8,
+  "checked": 99
  }
 }
