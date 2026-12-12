@@ -1,7 +1,7 @@
 """GPT·제미나이·Claude(D줄) 일감 통로(서버 작업 agent-tasks — 선생님 2026-12-07 20:17 "gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게").
 
 req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌려 out/<id>.<gpt|gemini|claude>.<json|md> 에 쓴다.
-  req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"claude"|"both"|["gemini","claude"], "title": "...", "prompt": "...",
+  req 모양: {"id": "20261208-gem-events", "to": "gpt"|"gemini"|"claude"|"grok"|"both"|["gemini","claude"], "title": "...", "prompt": "...",
             "want": "json"|"md", "not_before": "2026-12-08T06:20+09:00"(선택), "timeout_min": 20(선택)}
   제미나이 줄: "model": "neon"|"carbon"|"hydrogen"|"orchestrator"|"gemini-4-…"(선택 — 없으면 kind로 models.json 기본값), "effort": "low"|"medium"|"high"|"xhigh"(선택),
             "kind": "summary"|"code"|"web"|"research"…(선택), "api_fallback": false(선택 — CLI가 안 돼도 API로 안 넘김, 모델 시험용)
@@ -144,6 +144,54 @@ def run_gpt(prompt, want, timeout_s):
         return {'error': f'{timeout_s}초 넘음'}
     except Exception as e:
         return {'error': f'{type(e).__name__}: {str(e)[:200]}'}
+
+
+# ───────────── 그록 (Grok Build CLI, 구독 로그인 — O-hq-그록CLI 12/12) ─────────────
+GROK_TOOLS = os.environ.get('GROK_TOOLS', 'web_search,web_fetch,x_search')
+
+
+def grok_exe():
+    for p in (shutil.which('grok'), os.path.expanduser('~/.grok/bin/grok'), os.path.expanduser('~/.local/bin/grok'),
+              os.path.expanduser('~/.npm-global/bin/grok')):
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def grok_ready():
+    """서버 probe(core/ops/probe_grok.json — grok-install·grok-login)가 로그인 됨이라 적었고 실행 파일이 있을 때만."""
+    try:
+        ok = json.load(open(os.path.join(ROOT, 'core', 'ops', 'probe_grok.json'), encoding='utf-8')).get('logged_in')
+    except Exception:
+        ok = False
+    return bool(ok) and bool(grok_exe())
+
+
+def run_grok(prompt, want, timeout_s, approve=False):
+    """Codex와 같은 꼴: 빈 임시 폴더에서 `grok -p` 한 번. 도구는 검색 셋만(--tools), 셸 뺌. 읽기 전용 — 파일을 주지 않는다.
+    approve: req "grok_approve": true일 때만 --always-approve(검색 도구 목록 안에서만 승인)."""
+    x = grok_exe()
+    if not x:
+        return {'error': 'grok 명령 없음'}
+    work = tempfile.mkdtemp()
+    args = [x, '-p', prompt, '--tools', GROK_TOOLS, '--disallowed-tools', 'bash,run_terminal_cmd'] + (['--always-approve'] if approve else [])
+    try:
+        r = subprocess.run(args, cwd=work, capture_output=True, text=True, timeout=timeout_s,
+                           env={k: v for k, v in os.environ.items() if k not in ('XAI_API_KEY', 'GROK_API_KEY')})
+        txt = (r.stdout or '').strip()
+        if r.returncode != 0 and not txt:
+            tail = [l for l in (r.stderr or '').splitlines() if 'token' not in l.lower() and 'key' not in l.lower()][-4:]
+            return {'error': f'grok rc={r.returncode}: ' + '\n'.join(tail)[-300:]}
+        if want == 'json':
+            data = jfrom(txt)
+            return {'data': data, 'model': 'grok'} if data is not None else {'error': f'JSON 없음(rc={r.returncode})'}
+        return {'text': txt, 'model': 'grok'} if txt else {'error': f'빈 답(rc={r.returncode})'}
+    except subprocess.TimeoutExpired:
+        return {'error': f'{timeout_s}초 넘음'}
+    except Exception as e:
+        return {'error': f'{type(e).__name__}: {str(e)[:200]}'}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 # ───────────── Gemini (API + google_search) ─────────────
@@ -555,6 +603,8 @@ def route_req(req):
             req.setdefault('api_tier', st.get('model') or 'work')
         elif c == 'agy_claude':
             to.append('claude')
+        elif c == 'grok':
+            to.append('grok')
     req.update({'to': list(dict.fromkeys(to)) or 'gemini', 'slot': p['slot'], 'target': p['target'], 'route_why': p['why']})
     return req
 
@@ -684,10 +734,13 @@ def todo():
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
         to = req.get('to', 'both')
         for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
-            if who not in ('gpt', 'gemini', 'claude', 'api'):
+            if who not in ('gpt', 'gemini', 'claude', 'api', 'grok'):
                 print(req['id'], f'to 값 모름({who}) — 건너뜀')
                 continue
             if os.path.exists(out_path(req['id'], who, req.get('want', 'json'))):
+                continue
+            if who == 'grok' and not grok_ready():  # 로그인 전에는 돌지 않음(실패 횟수도 안 셈) — O-hq-그록CLI
+                print(req['id'], 'grok 로그인 전(core/ops/probe_grok.json) — 건너뜀')
                 continue
             ep = err_path(req['id'], who)
             if os.path.exists(ep) and json.load(open(ep, encoding='utf-8')).get('tries', 0) >= MAX_TRY:
@@ -696,7 +749,7 @@ def todo():
     return items
 
 
-COMP = {'gpt': 'gpt', 'gemini': 'gemini', 'claude': 'agy_claude', 'api': 'claude_api'}
+COMP = {'gpt': 'gpt', 'gemini': 'gemini', 'claude': 'agy_claude', 'api': 'claude_api', 'grok': 'grok'}
 
 
 def _owner():
@@ -733,7 +786,8 @@ def own_end(req, who, ok):
 
 
 def lane(who, jobs):
-    fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api}[who]
+    fn = {'gpt': run_gpt, 'gemini': run_gemini, 'claude': run_claude, 'api': run_api,
+          'grok': lambda p, w, t, _r=None: run_grok(p, w, t)}[who]
     for req in jobs:
         tmo = int(req.get('timeout_min', 20)) * 60
         if left() < min(tmo, 300):
@@ -810,6 +864,8 @@ def _run_one(who, fn, req, tmo):
     if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
+        elif who == 'grok':  # 그록 CLI(검색 도구만) — req grok_approve면 그 목록 안에서 자동 승인
+            res = run_grok(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), approve=bool(req.get('grok_approve')))
         elif who == 'api':  # 배치표 claude_api 자리
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
@@ -871,7 +927,7 @@ def main():
     if not items:
         print('할 일 없음')
         return
-    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude', 'api')}
+    by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude', 'api', 'grok')}
     ths = [threading.Thread(target=lane, args=(w, js)) for w, js in by.items() if js]
     for t in ths:
         t.start()

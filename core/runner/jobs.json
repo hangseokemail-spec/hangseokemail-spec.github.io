@@ -9984,6 +9984,81 @@
    ]
   },
   {
+   "name": "grok-install",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-12T21:45",
+   "once_until": "2026-12-12T23:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/grok-install.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "if ! command -v grok >/dev/null && [ ! -x \"$HOME/.grok/bin/grok\" ] && [ ! -x \"$HOME/.local/bin/grok\" ] && [ ! -x \"$HOME/.npm-global/bin/grok\" ]; then curl -fsSL https://x.ai/cli/install.sh -o \"$RUNNER_TMP/grok_install.sh\" && bash \"$RUNNER_TMP/grok_install.sh\" </dev/null 2>&1 | tail -8; fi",
+    "if ! command -v grok >/dev/null && [ ! -x \"$HOME/.grok/bin/grok\" ] && [ ! -x \"$HOME/.local/bin/grok\" ] && [ ! -x \"$HOME/.npm-global/bin/grok\" ]; then npm i -g --prefix \"$HOME/.npm-global\" @xai-official/grok 2>&1 | tail -5; fi",
+    "python3 core/runner/probe_grok.py --out core/ops/probe_grok.json"
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_grok.json"
+    ],
+    "message": "그록 CLI 설치·확인 {kst_date} {kst_hm}(서버) — O-hq-그록CLI",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "줄 codex 사용자(일감 통로·agy와 같은 자리)",
+   "mem_mb": 200,
+   "mem_src": "추정(node CLI)",
+   "need_1201": "아니오",
+   "note": "O-hq-그록CLI(석스님 12/12 20:58 \"그록봇이랑 cli 연결 가능해?\"·21:05 \"내일 아침에 시도해볼 수 있게 빠르게 준비\"): xAI 공식 Grok Build CLI를 줄 codex 사용자에 설치(공식 install.sh, 안 되면 npm @xai-official/grok — 둘 다 공식 안내). 로그인 직전까지만 — 설치 여부·판·도움말·'grok login --device-auth' 유무를 core/ops/probe_grok.json에. 로그인은 grok-login(12/13 07:10). xAI API 키는 쓰지 않음(12/11). 다시는 core/runner/kick/grok-install.txt (B 실행기 12/12 21:40)"
+  },
+  {
+   "name": "grok-login",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-13T07:10",
+   "once_until": "2026-12-13T08:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/grok-login.txt"
+     ]
+    }
+   ],
+   "env_opt": [
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ],
+   "cmd": [
+    "python3 core/runner/probe_grok.py --login --out core/ops/probe_grok.json"
+   ],
+   "timeout_min": 80,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_grok.json",
+     "core/agents/tasks/MODELS.md",
+     "core/agents/tasks/out",
+     "core/notify/out"
+    ],
+    "message": "그록 CLI 로그인·시험 {kst_date} {kst_hm}(서버) — O-hq-그록CLI",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "그록 로그인 토큰이 줄 codex 사용자 ~/.grok에만",
+   "mem_mb": 200,
+   "mem_src": "추정(node CLI)",
+   "need_1201": "아니오",
+   "note": "O-hq-그록CLI: 12/13(일) 07:10(석코노미 07:00 발행 뒤, 석스님 05:30 기상) 'grok login --device-auth' → 주소·기기 코드를 텔레그램 한 줄로 석스님께(코드는 저장소에 안 씀) → 14분 기다림, 안 되면 07:40에 한 번 더 → 되면 시험 셋(코드 검토·X 업계 반응·한국어 요약)을 돌려 core/agents/tasks/MODELS.md 그록 절 + out/20261213-grok-trial-*.grok.md + 텔레그램 한 줄('그록 CLI 됨/안 됨 — 까닭'). 다시는 core/runner/kick/grok-login.txt (B 실행기 12/12 21:40)"
+  },
+  {
    "name": "agy-usage",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",

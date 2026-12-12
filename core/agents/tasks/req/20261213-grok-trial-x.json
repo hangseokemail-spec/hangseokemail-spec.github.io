@@ -1,0 +1,12 @@
+{
+ "id": "20261213-grok-trial-x",
+ "to": "grok",
+ "title": "그록 CLI 시험 ㉯ X 업계 반응",
+ "prompt": "지난 24시간 X(트위터)에서 HBM(고대역폭 메모리) 가격·공급 관련 업계 반응 3개를 찾아 줘. 각 항목: 계정(@이름)·한 줄 요약(한국어)·게시물 주소(https://x.com/…/status/…) 필수. 주소를 못 찾으면 그 항목은 쓰지 말고 \"못 찾음\"이라고 적어.",
+ "want": "md",
+ "not_before": "2026-12-13T07:10+09:00",
+ "timeout_min": 10,
+ "trial": "grok-cli-1213",
+ "note": "O-hq-그록CLI 시험 셋 — 서버 grok-login(probe_grok.py)이 로그인 직후 같은 시험을 돌려 out/<id>.grok.md를 먼저 씀. 로그인 전엔 run.py가 건너뜀",
+ "grok_approve": true
+}

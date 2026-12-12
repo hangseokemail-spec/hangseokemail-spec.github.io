@@ -1,0 +1,12 @@
+{
+ "id": "20261213-grok-trial-code",
+ "to": "grok",
+ "title": "그록 CLI 시험 ㉮ 코드 검토",
+ "prompt": "core/notify/send.py 의 send_direct 함수(텔레그램 직접 보내기)를 코드 검토해 줘. 버그·경계 조건·보안(비밀값 노출) 위주로 최대 5개, 각 항목은 \"문제 — 고칠 방법\" 한 줄. 파일을 고치거나 명령을 실행하지 말 것.",
+ "want": "md",
+ "rules": "work",
+ "not_before": "2026-12-13T07:10+09:00",
+ "timeout_min": 10,
+ "trial": "grok-cli-1213",
+ "note": "O-hq-그록CLI 시험 셋 — 서버 grok-login(probe_grok.py)이 로그인 직후 같은 시험을 돌려 out/<id>.grok.md를 먼저 씀. 로그인 전엔 run.py가 건너뜀"
+}

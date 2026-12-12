@@ -1,0 +1,12 @@
+{
+ "id": "20261213-grok-trial-ko",
+ "to": "grok",
+ "title": "그록 CLI 시험 ㉰ 한국어 요약",
+ "prompt": "다음 영어 문단을 한국어 세 문장으로 요약해 줘(숫자는 그대로, 해설 없이): The Federal Reserve held its benchmark rate steady at its latest meeting, but officials signaled that two cuts remain likely next year as inflation cools toward the 2% target. Unemployment edged up to 4.4%, while consumer spending stayed resilient through the holiday season. Markets priced roughly a 60% chance of a cut by March.",
+ "want": "md",
+ "rules": "work",
+ "not_before": "2026-12-13T07:10+09:00",
+ "timeout_min": 10,
+ "trial": "grok-cli-1213",
+ "note": "O-hq-그록CLI 시험 셋 — 서버 grok-login(probe_grok.py)이 로그인 직후 같은 시험을 돌려 out/<id>.grok.md를 먼저 씀. 로그인 전엔 run.py가 건너뜀"
+}
