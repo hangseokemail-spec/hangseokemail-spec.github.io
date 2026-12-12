@@ -12706,6 +12706,39 @@
    },
    "need_1201": "아니오",
    "note": "O-hq-팁랭크스 60회 계획(12/12 석스님 09:37 \"그에 맞춰 계획 세워봐\"): 화~토 07:55(fh-earnings 07:45 뒤) — 미국 날짜 1~3일 전 실적 발표한 시총 상위 30 종목의 get_recent_analyst_ratings, 하루 최대 2종목, 이미 받은 발표는 건너뜀, 이번 달 끝 2회는 남김 → core/data/tipranks/ratings/<티커>-<발표일>.json(애널리스트별 별점·적중률 포함). 정기 tr-assets가 남겨 둔 10회 몫을 씀"
+  },
+  {
+   "name": "analyst-score",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 18 * * *"
+   ],
+   "late_ok_min": 240,
+   "once": "2026-12-12T10:40",
+   "once_until": "2026-12-12T23:30",
+   "cmd": [
+    "python3 core/data/analyst_score.py run --hub . --gap 3 --max 200"
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/data/analyst_firms.json",
+     "core/data/analyst_view.json"
+    ],
+    "message": "증권사 적중률 채점·우리 판 상위 의견 그림자 {kst_date} {kst_hm}(서버 analyst-score) — O-hq-팁랭크스 대안",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "야후는 서버에서 하루 한 번만(B 클라우드는 야후 프록시 403), 공동 시세 풀 조정가를 읽음 — 키 없음",
+   "mem_mb": 150,
+   "mem_src": "추정(yfinance·pandas, 174종목 차례로 + 풀 조정가 3년)",
+   "need_1201": "아니오",
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   },
+   "note": "O-hq-팁랭크스 대안(B 일감 20261212-0940, 석스님 12/12 09:33 팁랭크스 핵심 '적중률 높은 애널리스트가 뭐라 하나'를 우리 자료로): tr_assets.json 명부(약 174종목)의 야후 등급 변경 이력(yfinance upgrades_downgrades, 종목당 3초, 429 3번이면 그날 멈춤·캐시 $RUNNER_ROOT/data/analyst/events) → 상향·매수 개시/하향·매도 개시를 63거래일(6개월 126도) SPY 대비 초과수익으로 채점 → 증권사별 최근 3년 적중률·평균 부호 초과수익·건수(20 미만 표본 부족), 상위 = 둘 다 상위 30% → core/data/analyst_firms.json(점수표·팁랭크스 대조 tr_check) · core/data/analyst_view.json(종목마다 최근 90일 전체/상위 의견·평균 목표가·갈림·90일 변경 건수). 팁랭크스 호출 0. 18:50 KST(아침 발행 사슬 밖). 상수는 코드 맨 위 — 2027-01 고침. 첫 회차 12/12 10:40 once"
   }
  ],
  "server": {

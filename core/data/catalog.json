@@ -1,11 +1,11 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-12T08:54+09:00",
+ "updated": "2026-12-12T09:39+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
   "ETF": 7,
-  "매크로·유동성": 43,
+  "매크로·유동성": 45,
   "심리·포지션": 19,
   "원자재": 2,
   "사건 확률": 4,
@@ -15,13 +15,15 @@
  },
  "by_status": {
   "공식": 27,
-  "그림자": 86,
+  "그림자": 88,
   "표시 전용": 12,
   "쉼": 0,
   "막힘": 3
  },
- "total": 128,
+ "total": 130,
  "new_today": [
+  "analyst:analyst_firms",
+  "analyst:analyst_view",
   "tipranks:assets"
  ],
  "blocked": [
@@ -54,8 +56,7 @@
   "NAVER_CLIENT_SECRET",
   "TG_API_HASH",
   "TG_API_ID",
-  "TIPRANKS_API_KEY",
-  "TIPRANKS_API_KEY_B"
+  "TIPRANKS_API_KEY"
  ],
  "items": [
   {
@@ -667,6 +668,94 @@
    "max_age_h": 42.8,
    "fresh": "?",
    "first_seen": "2026-12-11"
+  },
+  {
+   "id": "analyst:analyst_firms",
+   "name": "증권사별 최근 3년 등급 변경 적중률(3·6개월 SPY 대비)·평균 부호 초과수익·건수·순위·상위 여부, 팁랭크스 대조 tr_check",
+   "cat": "매크로·유동성",
+   "source": "증권사 적중률 채점(야후 등급 변경 이력 yfinance, 비공식·키 없음 — 우리 판 팁랭크스 bestAnalystConsensus)",
+   "jobs": [
+    "analyst-score"
+   ],
+   "freq": "매일 18:50",
+   "where": "core/data/analyst_firms.json",
+   "hub": "core/data/analyst_firms.json",
+   "read": "json core/data/analyst_firms.json · 코드 core/data/analyst_score.py (run·check·selftest)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "wealth",
+     "mode": "shadow",
+     "use": "추천·보유 점검 재료 — 전체와 적중률 상위 의견이 갈리는지",
+     "name": "wealth"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "기업 카드 그림자 — 상위 증권사 의견·목표가",
+     "name": "TOP100"
+    },
+    {
+     "app": "radar",
+     "mode": "shadow",
+     "use": "실적 전후 등급 변경(chg90)·상위 의견",
+     "name": "실적 레이더"
+    },
+    {
+     "app": "seokonomy",
+     "mode": "shadow",
+     "use": "주간 갈림 종목",
+     "name": "seokonomy"
+    }
+   ],
+   "since": "2026-12-12",
+   "max_age_h": 27.0,
+   "fresh": "?",
+   "first_seen": "2026-12-12"
+  },
+  {
+   "id": "analyst:analyst_view",
+   "name": "종목마다 최근 90일 전체 의견 분포·평균 목표가 vs 적중률 상위 증권사만의 의견·목표가, 갈림(diverge), 90일 변경 건수",
+   "cat": "매크로·유동성",
+   "source": "증권사 적중률 채점(야후 등급 변경 이력 yfinance, 비공식·키 없음 — 우리 판 팁랭크스 bestAnalystConsensus)",
+   "jobs": [
+    "analyst-score"
+   ],
+   "freq": "매일 18:50",
+   "where": "core/data/analyst_view.json",
+   "hub": "core/data/analyst_view.json",
+   "read": "json core/data/analyst_view.json · 코드 core/data/analyst_score.py (run·check·selftest)",
+   "status": "그림자",
+   "apps": [
+    {
+     "app": "wealth",
+     "mode": "shadow",
+     "use": "추천·보유 점검 재료 — 전체와 적중률 상위 의견이 갈리는지",
+     "name": "wealth"
+    },
+    {
+     "app": "top100",
+     "mode": "shadow",
+     "use": "기업 카드 그림자 — 상위 증권사 의견·목표가",
+     "name": "TOP100"
+    },
+    {
+     "app": "radar",
+     "mode": "shadow",
+     "use": "실적 전후 등급 변경(chg90)·상위 의견",
+     "name": "실적 레이더"
+    },
+    {
+     "app": "seokonomy",
+     "mode": "shadow",
+     "use": "주간 갈림 종목",
+     "name": "seokonomy"
+    }
+   ],
+   "since": "2026-12-12",
+   "max_age_h": 27.0,
+   "fresh": "?",
+   "first_seen": "2026-12-12"
   },
   {
    "id": "bundle:customs10",
@@ -1790,10 +1879,9 @@
    "id": "tipranks:assets",
    "name": "TOP100+101~150위+레이더 명부 — 스마트스코어(1~10)·전체/적중률 상위 애널리스트 컨센서스·평균 목표가·상승 여력·헤지펀드·내부자·뉴스 심리 점수·다음 실적일",
    "cat": "매크로·유동성",
-   "source": "TipRanks MCP API(무료 키 월 50회 — 계정 A 메일 키, 계정 B 메일 키는 따로 돎)",
+   "source": "TipRanks MCP API(무료 키 월 50회 — 계정 A 메일 키 하나만, 약관상 키를 합치지 않음)",
    "keys": [
-    "TIPRANKS_API_KEY",
-    "TIPRANKS_API_KEY_B"
+    "TIPRANKS_API_KEY"
    ],
    "jobs": [
     "tr-assets"
@@ -1830,8 +1918,9 @@
     }
    ],
    "since": "2026-12-12",
+   "last": "2026-12-12 09:10",
    "max_age_h": 99.0,
-   "fresh": "?",
+   "fresh": "ok",
    "first_seen": "2026-12-12"
   },
   {
@@ -3180,7 +3269,7 @@
    "source": "datagokr",
    "read": "core/data/ledger.py get_series(['krx_deriv:k200_pc_vol'])",
    "note": "단계 관찰 · 예 krx_deriv:k200_pc_vol",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3222,7 +3311,7 @@
    "source": "first-epss",
    "read": "core/data/ledger.py get_series(['epss:hi_count'])",
    "note": "단계 관찰 · 예 epss:hi_count",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3244,7 +3333,7 @@
    "source": "kalshi·polymarket",
    "read": "core/data/ledger.py get_series(['odds:macro'])",
    "note": "단계 관찰 · 예 odds:macro",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3289,7 +3378,7 @@
    "source": "sec-edgar-fts",
    "read": "core/data/ledger.py get_series(['sec:8k_105'])",
    "note": "단계 관찰 · 예 sec:8k_105",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3311,7 +3400,7 @@
    "source": "squeezemetrics",
    "read": "core/data/ledger.py get_series(['sqz:dix'])",
    "note": "단계 관찰 · 예 sqz:dix",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3333,7 +3422,7 @@
    "source": "treasury",
    "read": "core/data/ledger.py get_series(['treasury:tga_daily'])",
    "note": "단계 관찰 · 예 treasury:tga_daily",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3355,7 +3444,7 @@
    "source": "trendforce",
    "read": "core/data/ledger.py get_series(['dram:server_rdimm_contract'])",
    "note": "단계 관찰 · 예 dram:server_rdimm_contract",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3397,7 +3486,7 @@
    "source": "vast.ai",
    "read": "core/data/ledger.py get_series(['vast:dph_a100_sxm4'])",
    "note": "단계 관찰 · 예 vast:dph_a100_sxm4",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3424,7 +3513,7 @@
    "source": "yahoo(공동 시세 풀)",
    "read": "core/data/ledger.py get_series(['yahoo:vix_term'])",
    "note": "단계 관찰 · 예 yahoo:vix_term",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3446,7 +3535,7 @@
    "source": "yf_est",
    "read": "core/data/ledger.py get_series(['yf_est:<티커>:base1y'])",
    "note": "단계 관찰 · 예 yf_est:<티커>:base1y",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3630,7 +3719,7 @@
     }
    ],
    "since": "2026-12-02",
-   "last": "2026-12-12 07:12",
+   "last": "2026-12-12 09:28",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
