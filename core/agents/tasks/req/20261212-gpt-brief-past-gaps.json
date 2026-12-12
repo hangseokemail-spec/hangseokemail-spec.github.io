@@ -1,0 +1,17 @@
+{
+ "id": "20261212-gpt-brief-past-gaps",
+ "to": "gpt",
+ "rules": "work",
+ "kind": "code",
+ "want": "md",
+ "timeout_min": 40,
+ "title": "지난 호 빈 칸 정리(맥박·신고가 칩)",
+ "use": "석스님 12/12 20:20 '남은 연산은 gpt에게' — 결과 diff는 계정 B가 적용·검증(core/b/inbox/20261212-2030-브리프-GPT안-적용.md)",
+ "made": "2026-12-12T20:30+09:00",
+ "prompt": "브리프 지난 호에서 ① 맥박 칸이 12/11 이전 호는 비어 있다(그때 snap.turn을 저장 안 함) — 값이 없으면 칸을 비워 두지 말고 남은 두 카드가 줄을 채우게(빈 칸 대신 레이아웃 정리) ② 신고가 업종 칩은 지난 호에서 숨겨져 있다. 서버가 그날 TOP100 신고가 목록을 날짜별로 보관하게(core/data 쪽 수집 코드·core/runner/jobs.json 커밋 경로) 하고, w1.js가 지난 호면 그 보관본을 읽어 칩을 보이게 하는 diff. 보관 파일은 공개 저장소이므로 보유 종목·비중 같은 개인 정보 0.\n허브 저장소(hangseokemail-spec.github.io)를 직접 읽어라. 결과는 md 하나: ① 판단 요약 3줄 ② 고칠 파일마다 `git apply`로 바로 붙는 unified diff(경로는 허브 기준, 문맥 3줄) ③ 확인 방법. 바꿀 필요 없으면 '없음'과 까닭만. 숫자를 지어내지 말 것. 화면 글은 한국어, AI 티 나는 말·설계 개념어 금지. 바꾼 JS/CSS는 brief/app.js·brief/index.html의 ?v= 번호도 1 올리는 diff를 함께.",
+ "files": [
+  "brief/w1.js",
+  "brief/app.js",
+  "core/runner/jobs.json"
+ ]
+}
