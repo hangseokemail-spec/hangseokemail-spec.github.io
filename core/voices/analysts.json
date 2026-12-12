@@ -64,7 +64,39 @@
     }
    ],
    "last": "2026-12-10"
+  },
+  "창춘화|KKR": {
+   "name": "창춘화",
+   "org": "KKR",
+   "reports": 1,
+   "good": 1,
+   "first": "2026-12-12",
+   "titles": [
+    {
+     "id": "20261210-374aef",
+     "title": "2027 Outlook From Escalator to Staircase",
+     "date": "2026-12-10",
+     "good": true
+    }
+   ],
+   "last": "2026-12-12"
+  },
+  "로렌굿윈|KKR": {
+   "name": "로렌굿윈",
+   "org": "KKR",
+   "reports": 1,
+   "good": 1,
+   "first": "2026-12-12",
+   "titles": [
+    {
+     "id": "20261210-374aef",
+     "title": "2027 Outlook From Escalator to Staircase",
+     "date": "2026-12-10",
+     "good": true
+    }
+   ],
+   "last": "2026-12-12"
   }
  },
- "updated": "2026-12-10T12:37+09:00"
+ "updated": "2026-12-12T22:10+09:00"
 }
