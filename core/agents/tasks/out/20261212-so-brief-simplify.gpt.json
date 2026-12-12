@@ -1,0 +1,57 @@
+{
+ "id": "20261212-so-brief-simplify",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261212-so-brief-simplify",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-12T15:24:08+09:00",
+ "finished": "2026-12-12T15:24:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "지난 호 조회 실패가 최신 실적·지표로 가려지고, 지난 Front에서 핫이슈로 이동하면 호 정보가 사라집니다. 제공된 diff 앞부분만 검토했으며 실행 검증은 하지 못했습니다.",
+  "items": [
+   {
+    "where": "brief/app.js의 showEarn과 showDesk",
+    "issue": "지난 호 파일을 읽지 못하면 예외를 삼키고 e를 null로 둔 채 BB.cut을 빈 문자열로 설정합니다. 이후에도 자료를 렌더링하므로 지난 호를 선택한 상태에서 최신 실적이나 지표를 볼 수 있습니다.",
+    "suggest": "명시적으로 날짜를 요청한 경우 loadEd 실패 시 해당 날짜를 포함한 오류 화면을 표시하고 즉시 반환하세요. 지난 호의 asof가 빠졌거나 유효하지 않을 때도 시계열을 최신으로 풀지 말고 기준일 누락을 표시하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "brief/app.js의 showFront에서 핫이슈로 가는 링크",
+    "issue": "지난 Front에서도 링크가 항상 #hot입니다. 예를 들어 #front/2026-12-08에서 누르면 그 호의 핫이슈 대신 최신 호로 이동합니다.",
+    "suggest": "지난 호를 표시 중이면 현재 판의 날짜를 붙여 #hot/2026-12-08 형태로 연결하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "brief/app.js의 showFront, showDesk, showEarn과 공유 BB.cut",
+    "issue": "판의 기준일을 공용 객체에 저장합니다. 특히 showDesk는 BB.cut을 설정한 뒤 loadKR을 기다리므로, 그사이 다른 탭의 렌더링이 BB.cut을 바꾸면 지난 Desk가 다른 판의 기준일로 그려질 수 있습니다.",
+    "suggest": "Desk와 실적 화면의 기준일을 각 렌더링 호출에 인자로 전달하고, 카드에서 나중에 여는 차트에도 그 화면의 기준일을 넘기세요.",
+    "severity": "mid",
+    "confidence": 91
+   },
+   {
+    "where": "brief/app.js의 showFront 달력 렌더링과 .fr-cal .ev 이벤트",
+    "issue": "boards()가 로딩에 실패하면 일정 영역 전체가 빈 div로 남습니다. 일정이 없는 경우와 자료를 읽지 못한 경우를 구분할 수 없습니다. 일정 상세도 div에 tabindex와 클릭 처리만 추가해 Enter나 Space로 열 수 없습니다.",
+    "suggest": "로딩 실패 시 일정 영역에 오류를 표시하고, 상세를 여는 일정은 네이티브 버튼이나 details/summary로 구현하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "brief/css/lcp.css의 .ch-one 데스크톱 높이와 .ch-rows",
+    "issue": "가로 폭 1100px 이상이면 차트 본문 높이를 화면에 맞춰 고정하지만, 순위 목록에는 스크롤을 지정하지 않습니다. 높이 768px 화면에서 10개 행은 최소 554px에 소제목 높이가 더해져 본문이 넘치고, 바로 뒤의 안내 문구와 겹칠 수 있습니다.",
+    "suggest": "행 목록의 실제 높이만큼 본문이 늘어나게 하거나, 한 쪽 높이를 유지해야 한다면 순위 목록에 스크롤을 제공하고 상세를 스크롤 영역 밖에 띄우세요. 1100×768 화면에서 10위와 상세 링크까지 확인하세요.",
+    "severity": "mid",
+    "confidence": 86
+   }
+  ]
+ }
+}
