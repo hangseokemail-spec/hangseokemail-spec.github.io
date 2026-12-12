@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-12 22:40 KST",
+ "updated": "2026-12-13 08:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -13717,6 +13717,71 @@
    "mem_mb": 260,
    "mem_src": "추정(yfinance·판다스)",
    "note": "석스님 12/12 16:01 '오라클 매출총이익률 같은 기본지표가 안 들어가 있음 … 나눠서 크로스 체크 … 코드로 자동화해서 누락이 생기지 않도록' — 레이더 회사 Yahoo 분기 손익·설비투자(공개 숫자, 키 없음) → coverage.py가 SEC·보도자료 빈칸을 메우고(출처 표시) 두 출처를 맞대 차이를 radar/coverage.json으로. 하루 두 번(07:15·19:45)."
+  },
+  {
+   "name": "union-relay-find",
+   "lane": "paper",
+   "repo": "seoks-ledger",
+   "once": "2026-12-13T08:55",
+   "once_until": "2026-12-13T12:50",
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH",
+    "TELEGRAM_BOT_TOKEN"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" find --nd \"$RUNNER_TMP/nd\" --state \"$RUNNER_ROOT/state\" --out command/union/relay_find.json"
+   ],
+   "timeout_min": 8,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "command/union"
+    ],
+    "message": "연합 작전 중계 방 찾기·시험 글 {kst_date} {kst_hm}(서버)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "텔레그램 세션(TG 키로 잠금)·봇 토큰이 서버에만",
+   "mem_mb": 120,
+   "mem_src": "추정(Telethon 60MB + 대화 목록 400개, tg-mp-search와 같음)",
+   "note": "2026-12-13 석스님 08:46 \"지금 연합 작전 중계 채널 새로 만들고 봇 넣어놨는데 작동하는지도 체크해봐\" — 석스님 텔레그램 세션(읽기만)으로 대화 목록에서 '중계'가 든 그룹·채널을 찾아 Bot API 번호를 서버 state/union_relay.json에만 적고, 봇 자리(getChatMember) 확인 뒤 시험 한 줄을 봇으로 보냄. getUpdates는 안 씀(서버 봇 seoks-agent가 받는 중이라 부딪히면 그 봇이 멈출 수 있음). 결과(번호 빼고) 장부 command/union/relay_find.json. nd-telegram(03:40)과 세션 안 겹치게 paper 줄. 다시 하려면 깨우기 파일 core/runner/kick/union-relay-find.txt"
+  },
+  {
+   "name": "union-relay",
+   "lane": "signal",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "late_ok_min": 4,
+   "skip_if": "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" idle --state \"$RUNNER_ROOT/state\"",
+   "log_skip": false,
+   "env": [
+    "TELEGRAM_BOT_TOKEN"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" run --state \"$RUNNER_ROOT/state\" --out command/union/relay_status.json"
+   ],
+   "timeout_min": 4,
+   "commit": {
+    "paths": [
+     "command/union"
+    ],
+    "message": "연합 작전 중계 보냄 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "봇 토큰·드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 50,
+   "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭)",
+   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/Seoks App) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 안 되면 xlsx 내보내기. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음"
   }
  ],
  "server": {

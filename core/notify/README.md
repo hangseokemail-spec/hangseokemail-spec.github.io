@@ -8,3 +8,10 @@
 - `morning_brief.py`: 준비표·신선도·교차 확인을 한 통으로(once 작업 morning-brief-1202, 12/2 07:20).
 - **12/1 17:20 시험 결과 — 길은 열렸고 마지막 한 칸이 막힘**: 중계 작업은 돌지만 `seoks-notify`가 봇 토큰 파일 `/home/seoks-agent/.claude/channels/telegram/.env`를 실행기 사용자(seoks, uid 995)로 못 읽음(PermissionError, rc=1). 서버에서 한 번만: `sudo setfacl -m u:seoks:x /home/seoks-agent /home/seoks-agent/.claude /home/seoks-agent/.claude/channels /home/seoks-agent/.claude/channels/telegram && sudo setfacl -m u:seoks:r /home/seoks-agent/.claude/channels/telegram/.env` (선생님 Lightsail 터미널, 또는 서버 텔레그램 봇에게 sudo 없이 같은 setfacl을 자기 파일에). 그 뒤 `out/`에 시험 한 장. 그 전까지 07:20 아침 요약은 `morning_brief.py --fallback`이 hq 편지(급함: 즉시)로 앱 알림 길에 맡긴다.
 - `send.py`는 실패하면 인자·표준 입력·진짜 HOME을 차례로 해 보고 끝 줄(키 꼴은 가림)을 `sent.json`에 남긴다.
+
+## 연합 작전 중계 `union_relay.py` (2026-12-13, 석스님 08:36·08:46)
+- 연합 모임 장부(드라이브 AI/Seoks App, 시트) **'대화' 탭에 쓰는 줄이 텔레그램 「연합 작전 중계」 방으로** 올라간다. 대장이 누구든 상관없이 서버가 돈다.
+- `union-relay-find`(한 번, paper 줄): 석스님 텔레그램 세션(읽기만)으로 '중계'가 든 그룹·채널을 찾아 Bot API 번호를 서버 `state/union_relay.json`에만 적고 시험 한 줄. 결과(번호 빼고) 장부 `command/union/relay_find.json`. 다시: `core/runner/kick/union-relay-find.txt` 내용 바꿔 푸시.
+- `union-relay`(2분마다, signal 줄): 막힘·끝남은 바로, 나머지는 30분 묶음. 보낼 것 없으면 기록 없이 건너뜀. 상태 장부 `command/union/relay_status.json`.
+- **getUpdates는 쓰지 않는다** — 서버 텔레그램 봇(seoks-agent)이 늘 받는 중이라 부딪히면 그 봇이 멈출 수 있다.
+- 키·비밀번호·계좌·보유 종목 꼴은 가린다. 기존 `out/` 길(석스님 개인 대화창)과 따로다.

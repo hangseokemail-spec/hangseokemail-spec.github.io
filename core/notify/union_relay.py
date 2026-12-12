@@ -1,0 +1,419 @@
+#!/usr/bin/env python3
+"""연합 작전 중계 — 연합 모임 장부(구글 시트) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로 (2026-12-13).
+
+석스님 12/13 08:36 "너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?"
+       08:46 "보낼 수 있는 곳으로.. 너가 알아서.. 지금 연합 작전 중계 채널 새로 만들고 봇 넣어놨는데 작동하는지도 체크해봐"
+누가 대장이든 상관없이 서버가 돈다(에이전트가 대화 탭에 쓰기만 하면 올라감).
+
+  python3 union_relay.py find  --nd <news-data 체크아웃> --state <실행기 state> --out <장부 보고 json>
+      석스님 텔레그램 세션(Paper와 같은 news-data config/tg_session.enc, 읽기만)으로 대화 목록에서 '중계'가 든 방을 찾아
+      Bot API용 번호를 얻고, 봇이 그 방에 있는지 확인한 뒤 시험 한 줄을 봇으로 보낸다. 번호는 서버 state에만.
+      getUpdates는 쓰지 않는다 — 서버 텔레그램 봇(seoks-agent)이 늘 받고 있어 부딪히면 그 봇이 멈출 수 있다.
+  python3 union_relay.py idle  --state <state>      보낼 것이 없으면 0(실행기 skip_if, 기록 없이 건너뜀)
+  python3 union_relay.py run   --state <state> --out <장부 상태 json>
+      막힘·끝남은 바로, 나머지(지시·질문·공지·출석 등)는 30분마다 묶어서. 보낸 줄은 state에 표시해 다시 안 보냄.
+      키·비밀번호·계좌·보유 종목으로 보이는 내용은 가린다.
+
+시트 읽기: rclone 원격(seoks-drive:) 토큰으로 ① Sheets API → ② 드라이브 xlsx 내보내기(표준 라이브러리로 풂). 값은 출력하지 않는다.
+"""
+import argparse, csv, datetime as dt, hashlib, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KST = dt.timezone(dt.timedelta(hours=9))
+SHEET_ID = os.environ.get('UNION_SHEET_ID', '13Hq0vwWtvsoqsFElVA7ZoOoLzJBCp65gxJd7wpnpCOQ')   # AI/Seoks App/연합 모임 장부
+SHEET_PARENT = os.environ.get('UNION_SHEET_PARENT', '1hQPWpSOr6hs4Ggr8SncgE2xIukMMC-bI')
+SHEET_FILE = '연합 모임 장부'
+TAB = '대화'
+ROOM_WORDS = ('중계',)               # 방 제목에 이 말이 들어 있으면 후보(석스님이 만든 「연합 작전 중계」)
+URGENT = ('막힘', '끝남')             # 바로 보냄
+BATCH_MIN = 30
+MAX_ROW_CHARS = 600
+MAX_MSG = 3800
+TEST_LINE = '연합 작전 중계 연결 시험'
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+# ── 텔레그램 Bot API (sendMessage·getMe·getChat·getChatMember만 — getUpdates 안 씀) ──
+def bot(method, **params):
+    tok = (os.environ.get('TELEGRAM_BOT_TOKEN') or '').strip().strip('"\'')
+    if not tok:
+        raise RuntimeError('비밀값 TELEGRAM_BOT_TOKEN 없음')
+    body = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None}).encode()
+    req = urllib.request.Request(f'https://api.telegram.org/bot{tok}/{method}', data=body)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode('utf-8', 'replace'))
+    except urllib.error.HTTPError as e:
+        try:
+            return json.loads(e.read().decode('utf-8', 'replace'))
+        except Exception:
+            return {'ok': False, 'description': f'HTTP {e.code}'}
+    except Exception as e:  # noqa: BLE001
+        return {'ok': False, 'description': mask(f'{type(e).__name__}: {e}'.replace(tok, '[가림]'))}
+
+
+def send(chat_id, text, state=None):
+    """보내기. 그룹이 슈퍼그룹으로 바뀌었다는 답이면 새 번호로 한 번 더(state에 고쳐 적음)."""
+    r = bot('sendMessage', chat_id=chat_id, text=text[:MAX_MSG], disable_web_page_preview='true')
+    mig = ((r.get('parameters') or {}).get('migrate_to_chat_id')) if not r.get('ok') else None
+    if mig:
+        if state is not None:
+            state['chat_id'] = str(mig)
+        r = bot('sendMessage', chat_id=mig, text=text[:MAX_MSG], disable_web_page_preview='true')
+    return r
+
+
+def mask(t):
+    t = re.sub(r'\d{6,}:[A-Za-z0-9_-]{20,}', '[가림]', t or '')
+    return re.sub(r'[A-Za-z0-9_\-]{32,}', '[가림]', t)[:300]
+
+
+# ── 거르기(키·비밀번호·계좌·보유 종목) ─────────────────────────────────
+SECRET_PATS = [
+    r'github_pat_[A-Za-z0-9_]{20,}', r'gh[pousr]_[A-Za-z0-9]{20,}', r'sk-[A-Za-z0-9_\-]{16,}', r'AKIA[0-9A-Z]{12,}',
+    r'AIza[0-9A-Za-z_\-]{20,}', r'xox[abp]-[A-Za-z0-9\-]{10,}', r'\b\d{6,}:[A-Za-z0-9_-]{20,}\b',
+    r'(?i)(bearer|token|api[_ -]?key|secret|password|passwd|pwd)\s*[:=]\s*\S+',
+    r'(비밀번호|암호|비번|토큰|키 값|인증 ?코드|OTP)\s*[:=은는]?\s*[A-Za-z0-9!@#$%^&*_\-]{4,}',
+    r'[A-Za-z0-9+/_\-]{40,}={0,2}',                                  # 긴 키 꼴(허용 주소는 clean이 먼저 비켜 둠)
+    r'\b\d{3,6}-\d{2,6}-\d{4,8}(-\d{1,4})?\b',                       # 계좌 꼴(날짜 2026-12-13은 안 걸림, 전화는 가려도 됨)
+    r'(계좌|account)\s*(번호)?\s*[:=]?\s*\d[\d\- ]{7,}',
+]
+HOLD_PAT = re.compile(r'보유\s*(종목|주식|수량|비중|현황)|평단|평균\s*단가|매수\s*단가|내\s*포트폴리오|포트폴리오\s*(비중|구성)|'
+                      r'비중\s*\d+(\.\d+)?\s*%|\d+\s*주\s*(보유|매수|매도)|(보유|매수|매도)\s*\d+\s*주')
+
+
+SAFE_URL = re.compile(r'https://(?:docs\.google\.com|drive\.google\.com|github\.com/hangseokemail-spec|[a-z0-9-]+\.seoks\.app)/[^\s?#]*')
+
+
+def clean(text):
+    t = str(text or '')
+    if HOLD_PAT.search(t):
+        return '[보유 종목·비중 내용이라 중계에서 가림 — 장부에서 확인]'
+    keep = []
+
+    def hold(m):
+        keep.append(m.group(0))
+        return f'\x00{len(keep) - 1}\x00'
+    t = SAFE_URL.sub(hold, t)
+    t = re.sub(r'https?://\S+', lambda m: m.group(0).split('?')[0].split('#')[0], t)   # 다른 주소는 뒤 꼬리(토큰 낄 수 있음) 떼기
+    for p in SECRET_PATS:
+        t = re.sub(p, '[가림]', t)
+    t = re.sub(r'\x00(\d+)\x00', lambda m: keep[int(m.group(1))], t)
+    t = t.strip()
+    return t if len(t) <= MAX_ROW_CHARS else t[:MAX_ROW_CHARS - 1] + '…'
+
+
+# ── 시트 읽기 ─────────────────────────────────────────────────────────
+def _drive():
+    sys.path.insert(0, os.path.join(HERE, '..', 'reports'))
+    import drive as D   # rclone 원격 찾기·토큰(값은 출력 안 함)
+    return D
+
+
+def read_via_api():
+    D = _drive()
+    tok = D._access_token()
+    if not tok:
+        raise RuntimeError('rclone 토큰 없음')
+    rng = urllib.parse.quote(f"'{TAB}'!A1:G5000")
+    req = urllib.request.Request(f'https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}/values/{rng}'
+                                 '?valueRenderOption=FORMATTED_VALUE', headers={'Authorization': 'Bearer ' + tok})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read()).get('values', [])
+
+
+def _xlsx_rows(blob, want):
+    z = zipfile.ZipFile(io.BytesIO(blob))
+    ns = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+          'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
+    shared = []
+    if 'xl/sharedStrings.xml' in z.namelist():
+        for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('m:si', ns):
+            shared.append(''.join(x.text or '' for x in si.iter('{%s}t' % ns['m'])))
+    wb = ET.fromstring(z.read('xl/workbook.xml'))
+    rels = ET.fromstring(z.read('xl/_rels/workbook.xml.rels'))
+    rmap = {r.get('Id'): r.get('Target') for r in rels}
+    target = None
+    for s in wb.find('m:sheets', ns):
+        if s.get('name') == want:
+            target = rmap.get(s.get('{%s}id' % ns['r']))
+    if not target:
+        raise RuntimeError('xlsx에 대화 탭 없음')
+    target = target.lstrip('/')
+    target = target if target.startswith('xl/') else 'xl/' + target
+    rows = []
+    for row in ET.fromstring(z.read(target)).iter('{%s}row' % ns['m']):
+        vals = {}
+        for c in row.findall('m:c', ns):
+            ref = re.match(r'([A-Z]+)', c.get('r', 'A')).group(1)
+            col = 0
+            for ch in ref:
+                col = col * 26 + ord(ch) - 64
+            t, v = c.get('t'), c.find('m:v', ns)
+            if t == 's' and v is not None:
+                val = shared[int(v.text)]
+            elif t == 'inlineStr':
+                val = ''.join(x.text or '' for x in c.iter('{%s}t' % ns['m']))
+            else:
+                val = v.text if v is not None else ''
+                if col == 1 and re.fullmatch(r'\d{5}(\.\d+)?', val or ''):   # 시각 칸이 날짜 일련번호면
+                    d0 = dt.datetime(1899, 12, 30) + dt.timedelta(days=float(val))
+                    val = f'{d0:%Y-%m-%d} {d0.hour}:{d0.minute:02d}'
+            vals[col] = val
+        rows.append([vals.get(i, '') for i in range(1, (max(vals) if vals else 0) + 1)])
+    return rows
+
+
+def read_via_xlsx():
+    D = _drive()
+    rem, env = D.remote()
+    if not rem:
+        raise RuntimeError('rclone 원격 없음')
+    r = subprocess.run(['rclone', 'cat', f'{rem}{SHEET_FILE}.xlsx', '--drive-root-folder-id', SHEET_PARENT,
+                        '--drive-export-formats', 'xlsx', '--timeout', '60s', '--retries', '2'],
+                       capture_output=True, timeout=180, env=env)
+    if r.returncode != 0 or not r.stdout:
+        tail = (r.stderr or b'').decode('utf-8', 'replace').strip().splitlines()
+        raise RuntimeError('xlsx 내보내기 실패: ' + mask(tail[-1] if tail else f'rc={r.returncode}'))
+    return _xlsx_rows(r.stdout, TAB)
+
+
+def read_rows():
+    errs = []
+    for how, fn in (('api', read_via_api), ('xlsx', read_via_xlsx)):
+        try:
+            return how, fn()
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'{how}: {type(e).__name__}: {mask(str(e))[:120]}')
+    raise RuntimeError(' | '.join(errs))
+
+
+def parse(rows):
+    """[{n(시트 줄 번호), key, at, op, frm, to, kind, text, link}] — 머리줄 빼고, 빈 줄 빼고."""
+    out = []
+    for i, r in enumerate(rows[1:], start=2):
+        r = (list(r) + [''] * 7)[:7]
+        if not any(str(x).strip() for x in r):
+            continue
+        at, op, frm, to, kind, text, link = (str(x).strip() for x in r)
+        # 줄 번호+내용(시각 칸은 빼서 읽는 길(api·xlsx)에 따라 날짜 모양이 달라도 같은 줄로 봄) — 대화 탭은 덧붙이기만
+        key = hashlib.sha1('\x1f'.join([str(i), op, frm, to, kind, text]).encode('utf-8')).hexdigest()[:16]
+        out.append({'n': i, 'key': key, 'at': at, 'op': op, 'frm': frm, 'to': to, 'kind': kind, 'text': text, 'link': link})
+    return out
+
+
+# ── 상태 ──────────────────────────────────────────────────────────────
+def state_path(sd):
+    return os.path.join(sd, 'union_relay.json')
+
+
+def load_state(sd):
+    try:
+        return json.load(open(state_path(sd), encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(sd, st):
+    os.makedirs(sd, exist_ok=True)
+    p = state_path(sd)
+    json.dump(st, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(p + '.tmp', p)
+
+
+def is_urgent(r):
+    k = r['kind'].replace(' ', '')
+    return any(u in k for u in URGENT)
+
+
+def plan(st, rows):
+    sent = set(st.get('sent', []))
+    new = [r for r in rows if r['key'] not in sent]
+    urgent = [r for r in new if is_urgent(r)]
+    rest = [r for r in new if not is_urgent(r)]
+    last = st.get('last_batch_at')
+    due = bool(rest) and (not last or (now() - dt.datetime.fromisoformat(last)).total_seconds() >= BATCH_MIN * 60)
+    return urgent, (rest if due else []), len(rest)
+
+
+def fmt_row(r):
+    head = ' · '.join(x for x in (f"[{r['op']}]" if r['op'] else '', f"{r['frm'] or '?'} → {r['to'] or '전체'}", r['kind']) if x)
+    t = r['at'].split(' ')[-1] if r['at'] else ''
+    lines = [f'{t} {head}'.strip(), clean(r['text'])]
+    if r['link'] and re.match(r'https://(docs|drive)\.google\.com/|https://github\.com/hangseokemail-spec/', r['link']):
+        lines.append(r['link'])
+    return '\n'.join(l for l in lines if l)
+
+
+def chunks(header, parts):
+    out, cur = [], header
+    for p in parts:
+        if len(cur) + len(p) + 2 > MAX_MSG:
+            out.append(cur)
+            cur = header + ' (이어서)'
+        cur += '\n\n' + p
+    out.append(cur)
+    return out
+
+
+# ── 명령 ──────────────────────────────────────────────────────────────
+def cmd_find(a):
+    import asyncio
+    rep = {'at': now().isoformat(timespec='minutes'), 'job': 'union-relay-find'}
+
+    async def dialogs():
+        sys.path.insert(0, os.path.join(a.nd, 'tools'))
+        import tg_common
+        tg_common.SESSION_PATH = os.path.join(a.nd, 'config', 'tg_session.enc')
+        from telethon import TelegramClient, utils
+        from telethon.sessions import StringSession
+        api_id, api_hash = tg_common.api_credentials()
+        client = TelegramClient(StringSession(tg_common.load_session()), api_id, api_hash)
+        await client.connect()
+        try:
+            if not await client.is_user_authorized():
+                raise SystemExit('텔레그램 세션 인증 안 됨')
+            found = []
+            async for d in client.iter_dialogs(limit=400):
+                title = d.name or ''
+                if any(w in title for w in ROOM_WORDS) and (d.is_group or d.is_channel):
+                    e = d.entity
+                    found.append({'title': title, 'chat_id': str(utils.get_peer_id(e)),
+                                  'type': 'channel' if getattr(e, 'broadcast', False) else ('supergroup' if d.is_channel else 'group'),
+                                  'date': (getattr(e, 'date', None) or dt.datetime(2000, 1, 1, tzinfo=dt.timezone.utc)).isoformat()})
+            return found
+        finally:
+            await client.disconnect()
+
+    found = asyncio.run(dialogs())
+    rep['candidates'] = [{k: v for k, v in f.items() if k != 'chat_id'} for f in found]
+    if not found:
+        rep['result'] = "석스님 텔레그램 대화 목록에 '중계'가 든 그룹·채널이 없음"
+        return finish_find(a, rep, 1)
+    found.sort(key=lambda f: (('연합' in f['title']) and ('작전' in f['title']), f['date']), reverse=True)
+    pick = found[0]
+    me = bot('getMe')
+    if not me.get('ok'):
+        rep['result'] = '봇 토큰으로 getMe 실패: ' + mask(me.get('description', ''))
+        return finish_find(a, rep, 1)
+    rep['bot'] = '@' + (me['result'].get('username') or '?')
+    mem = bot('getChatMember', chat_id=pick['chat_id'], user_id=me['result']['id'])
+    status = (mem.get('result') or {}).get('status') if mem.get('ok') else None
+    can_post = (mem.get('result') or {}).get('can_post_messages')
+    rep['room'] = {'title': pick['title'], 'type': pick['type'], 'bot_status': status or ('확인 실패: ' + mask(mem.get('description', ''))),
+                   'bot_can_post': can_post}
+    st = load_state(a.state)
+    st.update({'chat_id': pick['chat_id'], 'title': pick['title'], 'type': pick['type'], 'found_at': rep['at']})
+    st.setdefault('sent', [])
+    if pick['type'] == 'channel' and status != 'administrator':
+        rep['result'] = '채널인데 봇이 관리자가 아님 — 석스님: 채널 설정 → 관리자 → 봇 추가(글 올리기 권한)'
+        save_state(a.state, st)
+        return finish_find(a, rep, 1)
+    r = send(st['chat_id'], f"{TEST_LINE}\n{now():%m/%d %H:%M} 서버에서 보냄. 이제 연합 모임 장부 '대화' 탭에 쓰는 글이 여기로 올라와요"
+                            f"(막힘·끝남은 바로, 나머지는 {BATCH_MIN}분마다 묶어서).", st)
+    rep['test'] = 'ok' if r.get('ok') else '실패 — ' + mask(r.get('description', ''))
+    if r.get('ok'):
+        st['test_ok_at'] = rep['at']
+        rep['result'] = '시험 글 보냄'
+    else:
+        rep['result'] = '시험 글 실패'
+    save_state(a.state, st)
+    return finish_find(a, rep, 0 if r.get('ok') else 1)
+
+
+def finish_find(a, rep, code):
+    if a.out:
+        os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
+        json.dump(rep, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps(rep, ensure_ascii=False))
+    return 0   # 결과(성공·실패 이유)는 보고 파일로 장부에 올라가게 늘 0 — 한 번짜리 작업
+
+
+def cmd_idle(a):
+    st = load_state(a.state)
+    if not st.get('chat_id'):
+        print('중계 방 번호 없음(find 먼저)')
+        return 0
+    try:
+        _, rows = read_rows()
+    except Exception as e:  # noqa: BLE001
+        print('시트 읽기 실패 — 본 작업에서 기록', mask(str(e)))
+        return 1 if not st.get('read_err') else 0   # 실패는 처음 한 번만 본 작업으로 넘겨 기록
+    st.pop('read_err', None)
+    urgent, batch, _ = plan(st, parse(rows))
+    return 1 if (urgent or batch) else 0
+
+
+def cmd_run(a):
+    st = load_state(a.state)
+    status = {'at': now().isoformat(timespec='minutes')}
+    if not st.get('chat_id'):
+        status['result'] = '중계 방 번호 없음 — union-relay-find 먼저'
+        return finish_run(a, st, status, 1)
+    try:
+        how, raw = read_rows()
+        st.pop('read_err', None)
+    except Exception as e:  # noqa: BLE001
+        st['read_err'] = status['at']
+        status['result'] = '시트 읽기 실패: ' + mask(str(e))
+        save_state(a.state, st)
+        return finish_run(a, st, status, 1)
+    rows = parse(raw)
+    if not st.get('sent') and not st.get('primed'):
+        st['primed'] = status['at']        # 첫 실행: 지금까지의 줄도 한 묶음으로 보냄(로비 공지·출석)
+    urgent, batch, waiting = plan(st, rows)
+    sent = set(st.get('sent', []))
+    errs, n = [], 0
+    for r in urgent:
+        res = send(st['chat_id'], f"[{r['kind'].strip() or '막힘'}] 연합 작전 중계\n" + fmt_row(r), st)
+        if res.get('ok'):
+            sent.add(r['key']); n += 1
+        else:
+            errs.append(mask(res.get('description', '')))
+    if batch:
+        parts = [fmt_row(r) for r in batch]
+        ok = True
+        for msg in chunks(f'연합 작전 중계 · {now():%m/%d %H:%M} 묶음 {len(batch)}건', parts):
+            res = send(st['chat_id'], msg, st)
+            if not res.get('ok'):
+                ok = False
+                errs.append(mask(res.get('description', '')))
+                break
+        if ok:
+            sent |= {r['key'] for r in batch}; n += len(batch)
+            st['last_batch_at'] = status['at']
+    st['sent'] = sorted(sent)[-5000:] if len(sent) > 5000 else sorted(sent)
+    status.update({'read': how, 'rows': len(rows), 'sent_now': n, 'waiting_batch': waiting - (len(batch) if batch and not errs else 0),
+                   'result': 'ok' if not errs else '보내기 실패: ' + ' | '.join(errs)[:300]})
+    if n:
+        st['last_sent_at'] = status['at']
+    save_state(a.state, st)
+    return finish_run(a, st, status, 0 if not errs else 1)
+
+
+def finish_run(a, st, status, code):
+    if a.out:
+        os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
+        status.update({'room': st.get('title'), 'test_ok_at': st.get('test_ok_at'), 'last_batch_at': st.get('last_batch_at'),
+                       'last_sent_at': st.get('last_sent_at'), 'sent_total': len(st.get('sent', []))})
+        json.dump(status, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps(status, ensure_ascii=False))
+    return code
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['find', 'idle', 'run'])
+    ap.add_argument('--nd')
+    ap.add_argument('--state', required=True)
+    ap.add_argument('--out')
+    a = ap.parse_args()
+    return {'find': cmd_find, 'idle': cmd_idle, 'run': cmd_run}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
