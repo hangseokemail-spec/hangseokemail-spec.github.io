@@ -661,7 +661,7 @@ body.locked { overflow: hidden; }
 .pin { position: absolute; bottom: 0; transform: translateX(-50%); display: grid; justify-items: center; gap: 0; background: none; border: 0; padding: 0; cursor: pointer; min-width: 44px; font-size: 11px; color: var(--text-1); }
 .pin b { padding: 1px 6px; border-radius: 4px; background: var(--bg-surface); border: 1px dashed var(--border-strong); font-size: 12px; white-space: nowrap; }
 .pin.in b { border-style: solid; border-color: var(--accent); color: var(--accent); }
-.pin span { color: var(--text-3); max-width: 120px; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+.pin span { color: var(--text-3); white-space: nowrap; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }  /* 타임라인 핀 이름은 절대 배치라 한 줄 유지(12/12 두 번째 시각 — 여러 줄이면 옆 핀과 겹침), 전체 이름은 핀 title */
 .pin::after { content: ""; width: 2px; height: 8px; background: var(--text-2); }
 .pin.alt { bottom: 38px; }
 .pin.alt::after { height: 46px; }
