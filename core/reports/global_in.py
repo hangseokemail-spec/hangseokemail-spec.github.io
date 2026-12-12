@@ -11,7 +11,7 @@
   ② 종목 노트(명부 TOP100·확장150·레이더 티커가 제목에) → 원장 `reports/global/notes/<티커>.jsonl` 한 줄 {date,broker,title,rating,target,pages,file}.
      원문 문장은 넣지 않는다(제목·숫자만). 공개 허브엔 쓰지 않는다.
   ③ 그 밖(명부 밖 종목·중국 내수 등) → 장부에 기록만.
-  훑은 PDF는 rclone moveto로 리포트함 `반영완료/글로벌/<YYYY-MM>/<원래 이름>` — 장부 reports/drive/moved.jsonl(report-prune이 30일 뒤 휴지통).
+  훑은 PDF는 rclone moveto로 리포트함 `반영완료/글로벌/<YYYY-MM>/<원래 이름>` — 장부 reports/drive/moved.jsonl(9판 12/12 19:04: 반영된 것이라 지우지 않음).
   `목록.md`·구글 문서는 손대지 않는다. **지우기 명령은 쓰지 않는다**(드라이브는 moveto만, 서버 임시 파일만 정리).
 
   python3 "$RUNNER_HUB/core/reports/global_in.py" run --ledger . [--max 400] [--minutes 35] [--no-move] [--dry]   # 서버 report-global(원장 저장소)
