@@ -1,0 +1,178 @@
+{
+ "id": "radar-TM-FY2027Q2-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 TM-FY2027Q2 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T15:17:36+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "상반기 실적·연간 상향",
+    "by": "아즈마(경리본부장)",
+    "ko": "아즈마(경리본부장)는 FY27 상반기 연결 매출 26조 9,624억 엔, 영업이익 2조 1,911억 엔(약 2.2조 엔), 순이익 2조 2,364억 엔을 기록했고 하이브리드 중심의 견조한 수요와 가격 인상·밸류체인 이익 확대·미국 관세 영향 완화로 북미가 흑자 전환하며 전년 대비 영업이익이 증가했다고 밝혔다. 이에 따라 FY27 연간 영업이익 가이던스를 직전 대비 5,000억 엔 상향한 3.9조 엔(매출 53.5조 엔, 순이익 3.57조 엔, 환율 157엔/달러·182엔/유로 가정)으로 올려 연간 증익을 전망했다.",
+    "quote": "revised our full-year operating income forecast upward by JPY 500 billion",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "주주환원·자사주 소각",
+    "by": "아즈마(경리본부장)",
+    "ko": "아즈마는 중간배당을 전년 대비 5엔 올린 주당 50엔, 연간 배당 전망을 100엔으로 유지하면서 자사주 매입 한도를 3,000억 엔 추가 증액해 올해 총 1.3조 엔(총주주환원율 69.4%)으로 확대한다고 발표했다. 또한 자사주 10억 주를 추가 소각해 올해 총 12억 주를 소각함으로써 올해 매입 물량을 웃도는 자사주 축소로 자본효율성을 높일 계획이다.",
+    "quote": "increase our share repurchase authorization by JPY 300 billion",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "지역별 전략·밸류체인",
+    "by": "미야자키(부사장·CFO)",
+    "ko": "미야자키(부사장·CFO)는 북미에서 하이브리드 배터리 증산과 라인업 재편으로 성장 궤도에 복귀하고, 중국에서는 2027년 9월 가동 예정인 렉서스 상하이 공장에서 개발 기간을 18개월 단축해 'With China, for China' 신에너지차를 투입하며, 아시아·글로벌 사우스에서는 A·B·C 세그먼트를 아우르는 멀티패스웨이 단일 플랫폼(150만 대 규모)으로 원가 경쟁력을 높인다고 밝혔다. 전 세계 1억 5,000만 대 보유 차량(UIO) 기반의 밸류체인 사업은 이미 2조 엔을 돌파했으며 연 1,500억 엔씩 키워 2030년까지 1조 엔을 추가 확대할 목표다.",
+    "quote": "aiming to grow that another JPY 1 trillion by 2030",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "로보틱스·조직 개편",
+    "by": "미야자키(부사장·CFO)",
+    "ko": "미야자키(CFO)는 내년 1월 1일자로 사내 조직 'Toyota Robotics'를 신설하고, 토요타 공급망 내부의 로봇 40만 대 수요와 연간 1조 엔 노후 설비 교체 수요를 성장 기회로 전환해 2030년 이후 본격적인 외부 판매로 키운다고 발표했다. 또한 도요다 아키오 회장이 초대 수장을 맡는 '토요타 철학·교육 본부'와 총무·인사·경리를 통합해 현장을 지원하는 '칸리(관리) 본부'를 내년 1월 신설한다.",
+    "quote": "launch Toyota Robotics as a new company-wide organization effective January 1",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "5년 자본배분·ROE 20%",
+    "by": "미야자키(부사장·CFO)",
+    "ko": "미야자키는 모빌리티 기업 전환의 핵심 지표로 ROE 20%를 지향하며, 향후 5년간 총 38조 엔 규모의 자본배분 계획을 공개했다. 비상 예비 유동성 7조 엔을 유지하면서 설비투자·R&D에 22조 엔(직전 5년 16조 엔 대비 확대)과 성장 투자 재원을 배정하고 주주환원에 11조~14조 엔(직전 5년 7조 엔 대비 확대)을 투입해 성장 투자와 자본효율성의 균형을 맞춘다.",
+    "quote": "allocate JPY 22 trillion to capital expenditures and R&D",
+    "loc": "prepared#3"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "연간 영업이익 3.9조 엔 상향",
+    "dir": "up",
+    "text": "약 1조 엔의 원자재가 상승과 중동 사태에도 판매·가격·관세 완화로 FY27 영업이익 전망을 5,000억 엔 올린 3.9조 엔(전년 대비 증익)으로 상향했다.",
+    "quote": "forecasting operating income of JPY 3,900,000,000,000, representing a year-on-year increase",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "자사주 1.3조·12억 주 소각",
+    "dir": "up",
+    "text": "자사주 매입을 3,000억 엔 증액해 연간 1.3조 엔(총주주환원율 69.4%)으로 늘리고 올해 총 12억 주 자사주를 소각해 자본효율성을 제고한다.",
+    "quote": "expect our total shareholder return ratio for the fiscal year to be 69.4%",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "북미 흑자전환·관세 완화",
+    "dir": "up",
+    "text": "가격 인상과 공급망 조정을 통한 관세 환급·부담 완화(연간 관세 영향 1.1조 엔으로 축소)로 북미 지역이 2분기 흑자로 돌아섰다.",
+    "quote": "North America returned to profitability largely due to price revisions",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "밸류체인 2조 엔·로보틱스 출범",
+    "dir": "up",
+    "text": "1억 5,000만 대 UIO 기반 밸류체인을 2030년까지 1조 엔 더 키우고 사내 40만 대 로봇 수요를 발판으로 Toyota Robotics를 신설한다.",
+    "quote": "turn our internal demand for 400,000 robots and our annual requirement",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "5년간 총 38조 엔 자본배분",
+    "dir": "up",
+    "text": "향후 5년간 설비투자·R&D 22조 엔과 주주환원 11조~14조 엔을 병행 집행해 모빌리티 전환과 장기 ROE 20% 목표를 추진한다.",
+    "quote": "allocating JPY 11 trillion-JPY 14 trillion for shareholder returns",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "원자재 1조·중국 둔화·태국 홍수",
+    "dir": "mixed",
+    "text": "연간 약 1조 엔의 원자재가 상승, 중국 시장 둔화 및 태국 홍수 여파로 토요타·렉서스 연간 판매량 및 전동화 비율 전망은 하향 조정했다.",
+    "quote": "forecast for Toyota Lexus vehicle sales and electrified vehicle ratio have been revised downward",
+    "loc": "prepared#1"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "FY27 연간 영업이익 가이던스가 지난 4분기 3조 엔(3년 연속 감익 전망)에서 직전 3.4조 엔을 거쳐 이번 분기 3.9조 엔(전년 대비 증익)으로 대폭 상향됐다.",
+    "quote": "revised our full-year operating income forecast upward by JPY 500 billion",
+    "loc": "prepared#1",
+    "prev_quote": "operating income for the fiscal year ending March 27 of 3.0 trillion yen",
+    "prev_loc": "prepared#0"
+   },
+   {
+    "kind": "up",
+    "text": "자사주 매입이 지난 4분기 한도 미설정에서 이번 분기 3,000억 엔 추가 증액한 연간 1.3조 엔(총주주환원율 69.4%)으로 확대되고 10억 주 추가 소각(연간 12억 주)이 결정됐다.",
+    "quote": "cancel an additional 1 billion shares of treasury stock",
+    "loc": "prepared#1",
+    "prev_quote": "Regarding share buybacks, we will not set year and share repurchase limit",
+    "prev_loc": "prepared#1"
+   },
+   {
+    "kind": "new",
+    "text": "향후 5년간 설비투자·R&D 22조 엔 및 주주환원 11조~14조 엔(총 38조 엔)의 구체적 자본배분 계획과 내년 1월 1일 Toyota Robotics 신설을 새로 발표했다.",
+    "quote": "launch Toyota Robotics as a new company-wide organization effective January 1",
+    "loc": "prepared#3",
+    "prev_quote": null,
+    "prev_loc": null
+   },
+   {
+    "kind": "up",
+    "text": "북미 지역이 지난 FY26 미국 관세(1.38조 엔) 타격 적자에서 이번 2분기 가격 인상과 관세 부담 완화(연간 1.1조 엔)로 흑자 전환에 성공했다.",
+    "quote": "North America returned to profitability largely due to price revisions",
+    "loc": "prepared#1",
+    "prev_quote": "North America, operating income decreased due to the impact of U.S. tariffs",
+    "prev_loc": "prepared#0"
+   }
+  ],
+  "guide": [
+   {
+    "item": "FY27 연간 매출·영업이익",
+    "value": "매출 53.5조 엔, 영업이익 3.9조 엔(직전 대비 +5,000억 엔)",
+    "vs_prev": "올림",
+    "quote": "revised our full-year operating income forecast upward by JPY 500 billion",
+    "loc": "prepared#1"
+   },
+   {
+    "item": "FY27 연간 세전이익·순이익",
+    "value": "세전이익 4.96조 엔, 순이익 3.57조 엔(157엔/달러·182엔/유로)",
+    "vs_prev": "올림",
+    "quote": "adopted the full-year foreign exchange rate assumptions of JPY 157 per U.S. dollar",
+    "loc": "prepared#1"
+   },
+   {
+    "item": "FY27 주주환원(배당·자사주·소각)",
+    "value": "연간 배당 100엔, 자사주 매입 1.3조 엔(환원율 69.4%), 소각 12억 주",
+    "vs_prev": "올림",
+    "quote": "expect our total shareholder return ratio for the fiscal year to be 69.4%",
+    "loc": "prepared#1"
+   },
+   {
+    "item": "FY27 연간 전기차(BEV) 판매 전망",
+    "value": "46만 대(중국 둔화 반영해 토요타·렉서스 및 전동화 비율 하향)",
+    "vs_prev": "내림",
+    "quote": "This year, the outlook forecast that 460,000 units is our outlook",
+    "loc": "qa#10.1"
+   },
+   {
+    "item": "향후 5년 자본배분 계획",
+    "value": "총 38조 엔(설비투자·R&D 22조 엔, 주주환원 11조~14조 엔, 예비 7조 엔)",
+    "vs_prev": "처음",
+    "quote": "allocating JPY 11 trillion-JPY 14 trillion for shareholder returns",
+    "loc": "prepared#3"
+   }
+  ],
+  "watch": [
+   "미국 관세 연간 영향 1.1조 엔 추가 축소 여부 및 미국 중간선거 이후 환경·통상 정책 변화",
+   "원자재가 1조 엔 상승과 중국·태국 판매 둔화 속 연간 영업이익 3.9조 엔 달성 및 북미 흑자 지속성",
+   "2027년 1월 Toyota Robotics 출범·2027년 9월 렉서스 상하이 공장 가동 및 멀티패스웨이 플랫폼 원가 경쟁력"
+  ],
+  "tone": {
+   "supply": "tight",
+   "guide_dir": "raise",
+   "note": "FY27 영업이익 3.9조 엔으로 5,000억 엔 상향, 자사주 1.3조·12억 주 소각.",
+   "say": "관세·중동 역풍 뚫고 증익 전환, 로보틱스·자본효율 승부수",
+   "risk_new": [
+    "약 1조 엔의 원자재가 상승과 연간 1.1조 엔 규모의 미국 관세 부담이 여전히 수익성을 압박하고 있다.",
+    "중국 시장 내연기관 급감 및 태국 홍수, 중동 물류 차질로 토요타·렉서스 판매량과 전동화 비율 전망이 하향됐다.",
+    "EU IAA 법안 도입 가능성과 중국 완성차 업체들의 아시아·유럽·중남미 및 글로벌 사우스 공세가 중장기 위협 요인이다."
+   ]
+  }
+ }
+}

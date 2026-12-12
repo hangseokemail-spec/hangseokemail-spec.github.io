@@ -1,0 +1,178 @@
+{
+ "id": "radar-TTE-FY2026Q3-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 TTE-FY2026Q3 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T15:18:07+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "3분기 호실적·현금흐름",
+    "by": "스브레르(CFO)",
+    "ko": "스브레르(CFO)는 브렌트유 평균 배럴당 97달러, TTF 21.5달러/MMBtu(+38% QoQ), 유럽 정제마진 역대 최고인 배럴당 33달러(직전 분기 대비 2.5배) 등 우호적 시황과 통합 모델·운영 성과에 힘입어 3분기 조정 순이익 91억 달러(전분기 대비 +50% 이상), 영업현금흐름(CFFO) 123억 달러(+25% QoQ)를 기록했다고 밝혔다. 자기자본이익률(ROE)은 19.6%, ROACE는 17.4%에 달했으며 순투자 33억 달러(연간 가이던스 150억 달러 부합), 배당 후 잉여현금흐름 60억 달러 이상과 운전자본 유입 31억 달러로 부채비율(gearing)이 4%포인트 개선된 9.1%로 떨어져 CMD 연간 목표(10% 미만)를 조기 달성했다.",
+    "quote": "adjusting net income of $9.1 billion in the third quarter",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "연간 현금흐름·주주환원",
+    "by": "푸야네(CEO)",
+    "ko": "푸야네(CEO)는 견조한 운영 성과와 고유가·고마진 지속으로 2026년 연간 영업현금흐름이 420억 달러를 웃돌고 430억 달러에 이를 것으로 전망하며 연말 부채비율은 현재 9% 수준에서 더 낮아질 것이라고 밝혔다. 이사회는 현금흐름의 40% 주주환원 약속에 따라 3차 중간배당을 주당 0.90유로(전년 대비 +5.9%)로 확정하고 4분기와 내년 1분기 자사주 매입을 각각 25억 달러로 승인했으며, 40% 환원율 충족을 위해 필요 시 최종 배당을 상향 조정(top-up)할 수 있다고 발표했다.",
+    "quote": "full year 2026 cash flow is now expected to be above $42 billion",
+    "loc": "prepared#0"
+   },
+   {
+    "topic": "중동 영향 완화·상류 성장",
+    "by": "푸야네(CEO)",
+    "ko": "푸야네는 지리적 다각화 덕분에 중동 분쟁의 전체 생산량 차질이 3분기 평균 약 5%(직전 가이던스 5%~10% 하단)로 억제됐고, 2025년 가동 프로젝트 램프업에 힘입어 3분기 탄화수소 생산량(일 247만 배럴)이 전분기 대비 3% 이상(중동 영향 제외 시 전년 대비 +4% 이상) 증가했다고 밝혔다. 운영비용(OPEX)은 배럴당 4.7달러로 5달러 미만 가이던스를 유지했고, 키프로스 Kronos·나이지리아 IMA·아부다비·아제르바이잔 Absheron 2단계 최종투자결정(FID)을 완료해 2030년까지 연 3% 이상 상류 성장 프로젝트가 모두 실행 단계에 진입했다.",
+    "quote": "operating costs of $4.7 per barrel, anchored strongly below $5 per barrel",
+    "loc": "prepared#0"
+   },
+   {
+    "topic": "정유 역대 최대·가스 트레이딩",
+    "by": "푸야네(CEO)",
+    "ko": "푸야네는 유럽·미국(포트아서) 및 3분기 말 정상 가동에 복귀한 사우디 사토프(SATORP) 정유공장 풀가동으로 정제 처리량이 전분기 대비 약 10% 늘어나며 하류 부문이 역대 최고 분기 실적(현금흐름 전분기 대비 약 20억 달러 증가)을 달성했다고 밝혔다. 통합 LNG는 평균 판매가 12.3달러/MMBtu(+20% QoQ)와 가스 롱 포지션 트레이딩 호조로 전분기 대비 실적이 2배 이상 뛰었고(조정 영업이익 19억 달러, CFFO 17억 달러), 유럽 TTF가 30달러/MMBtu를 웃돌아 4분기 평균 LNG 판매가 14달러/MMBtu 이상 및 가스·LNG 트레이딩 강세를 전망했다.",
+    "quote": "downstream have delivered the best quarter ever through an exceptional combination",
+    "loc": "prepared#0"
+   },
+   {
+    "topic": "LNG 다각화·통합 전력",
+    "by": "스브레르(CFO)",
+    "ko": "스브레르는 통합 전력 부문의 2026년 9개월 누적 순발전량이 44.3TWh(전년 대비 +25%)로 연간 목표(60TWh 초과) 달성 궤도에 있으며 EPH 합작법인(TTP) 온기 반영으로 3분기 영업현금흐름이 전분기 대비 7% 증가한 약 8억 달러를 기록했다고 밝혔다. 푸야네는 11개국 분산 생산과 저비용 LNG선단 덕분에 카타르 물량 차질에도 불가항력(force majeure)을 선언하지 않아 아시아 장기계약 수요가 몰리고 있으며, 파푸아뉴기니 Kumul Petroleum과 연 240만 톤 마케팅 JV 및 연 150만 톤 도입 계약을 체결했다고 덧붙였다.",
+    "quote": "net power generation increased to 44.3 terawatt-hour, a 25% year-on-year",
+    "loc": "prepared#1"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "3분기 순이익 91억·CFFO 123억",
+    "dir": "up",
+    "text": "조정 순이익 91억 달러(+50% 이상 QoQ), CFFO 123억 달러(+25% QoQ), ROE 19.6%로 역대급 수익성을 기록했다.",
+    "quote": "adjusting net income of $9.1 billion in the third quarter",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "연간 CFFO 420억~430억 상향",
+    "dir": "up",
+    "text": "2026년 연간 CFFO 전망을 420억 달러 이상(최대 430억 달러)으로 올리고 4분기·내년 1분기 자사주 각 25억 달러 및 필요 시 최종배당 증액을 예고했다.",
+    "quote": "authorized share buybacks of $2.5 billion in the fourth quarter",
+    "loc": "prepared#0"
+   },
+   {
+    "topic": "정유 역대 최대·처리량 +10%",
+    "dir": "up",
+    "text": "유럽 정제마진 배럴당 33달러(전분기 대비 2.5배)와 사토프 정상화 등 정제 처리량 약 10% 증가로 하류 부문 사상 최대 실적을 달성했다.",
+    "quote": "increase of nearly 10% of refining throughput this quarter",
+    "loc": "prepared#0"
+   },
+   {
+    "topic": "가스 트레이딩 반전·LNG 2배",
+    "dir": "up",
+    "text": "가스 롱 포지션이 수익으로 전환되고 평균 LNG 판매가가 20% 오른 12.3달러/MMBtu를 기록하며 통합 LNG 실적이 전분기 대비 2배 이상 뛰었다.",
+    "quote": "Integrated LNG delivered very strong results, more than doubling",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "중동 차질 5% 억제·저비용",
+    "dir": "up",
+    "text": "중동 분쟁에 따른 생산 차질을 5%로 억제하고 배럴당 운영비 4.7달러를 유지하며 중동 외 램프업으로 생산량이 전분기 대비 3% 이상 늘었다.",
+    "quote": "impact of the crisis in the Middle East on total energy",
+    "loc": "prepared#0"
+   },
+   {
+    "topic": "부채비율 9.1% 조기 달성",
+    "dir": "up",
+    "text": "배당 후 잉여현금흐름 60억 달러 이상과 운전자본 유입 31억 달러로 부채비율이 4%포인트 하락한 9.1%를 기록해 연말 목표(10% 미만)를 조기 달성했다.",
+    "quote": "gearing improved by four percentage points to reach 9.1%",
+    "loc": "prepared#1"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "연간 영업현금흐름(CFFO) 전망이 지난 2분기 350억~390억 달러 범위에서 이번 3분기 420억 달러 이상(최대 430억 달러)으로 대폭 상향됐다.",
+    "quote": "full year 2026 cash flow is now expected to be above $42 billion",
+    "loc": "prepared#0",
+    "prev_quote": "mentioned to you a range of 35 to 38, 39 billion",
+    "prev_loc": "qa#9.1"
+   },
+   {
+    "kind": "up",
+    "text": "분기 자사주 매입 규모가 지난 2분기·3분기 각 15억 달러에서 4분기와 내년 1분기 각 25억 달러로 증액됐고 40% 환원 충족용 최종배당 증액(top-up) 방침이 새로 제시됐다.",
+    "quote": "authorized share buybacks of $2.5 billion in the fourth quarter",
+    "loc": "prepared#0",
+    "prev_quote": "maintain this buyback with another $1.5 billion for the third quarter",
+    "prev_loc": "prepared#0"
+   },
+   {
+    "kind": "up",
+    "text": "지난 2분기 유럽 가스 약세로 부진했던 가스 트레이딩이 3분기 가스 롱 포지션 적중과 TTF 38% 급등으로 통합 LNG 실적을 전분기 대비 2배 이상 끌어올리며 반전했다.",
+    "quote": "Integrated LNG delivered very strong results, more than doubling",
+    "loc": "prepared#1",
+    "prev_quote": "our gas trading activities results in the second quarter were not good",
+    "prev_loc": "prepared#0"
+   },
+   {
+    "kind": "up",
+    "text": "부채비율(gearing)이 지난 2분기 13.1%에서 이번 3분기 9.1%로 4%포인트 급락해 연말 목표치인 10% 미만을 조기 달성했다.",
+    "quote": "gearing improved by four percentage points to reach 9.1%",
+    "loc": "prepared#1",
+    "prev_quote": "gearing is proved by more than two points to reach 13.1%",
+    "prev_loc": "qa#1.1"
+   }
+  ],
+  "guide": [
+   {
+    "item": "FY26 연간 영업현금흐름(CFFO)",
+    "value": "420억 달러 초과(최대 약 430억 달러)",
+    "vs_prev": "올림",
+    "quote": "full year 2026 cash flow is now expected to be above $42 billion",
+    "loc": "prepared#0"
+   },
+   {
+    "item": "4분기·내년 1분기 자사주 매입",
+    "value": "각 분기 25억 달러(연간 현금흐름 40% 환원, 필요 시 최종배당 증액)",
+    "vs_prev": "올림",
+    "quote": "authorized share buybacks of $2.5 billion in the fourth quarter",
+    "loc": "prepared#0"
+   },
+   {
+    "item": "4분기 평균 LNG 판매가격",
+    "value": "14달러/MMBtu 초과(TTF 33달러 기준 15달러 근접 가능)",
+    "vs_prev": "올림",
+    "quote": "anticipates an average LNG selling price above $14 per million BTU",
+    "loc": "prepared#1"
+   },
+   {
+    "item": "4분기 탄화수소 생산 성장률",
+    "value": "전년 대비 3% 초과 성장(중동 영향 제외, 연간 가이던스 부합)",
+    "vs_prev": "유지",
+    "quote": "expected to grow by more than 3% year on year",
+    "loc": "prepared#1"
+   },
+   {
+    "item": "FY26 연간 순투자(Net CapEx)",
+    "value": "150억 달러(통합 전력 연간 순발전 60TWh 초과)",
+    "vs_prev": "유지",
+    "quote": "annual guidance of a full-year 26 net investment of $15 billion",
+    "loc": "prepared#1"
+   }
+  ],
+  "watch": [
+   "2027년 2월 런던 연간 실적 발표 시 최종배당 상향(top-up) 규모 및 연간 CFFO 430억 달러 달성 여부",
+   "호르무즈 해협 LNG 유조선 통행량(전쟁 전 대비 25% 수준) 회복 추이 및 2027년 1월 1일 EU 야말 LNG 제재 발효 영향",
+   "우간다 틸렝가(2027년 상반기) 가동·나미비아 비너스 FID 진전 및 2027년 통합 전력 잉여현금흐름 흑자 전환 달성 여부"
+  ],
+  "tone": {
+   "supply": "tight",
+   "guide_dir": "raise",
+   "note": "3분기 순이익 91억·CFFO 123억 달러, 연간 CFFO 420억 달러 상향.",
+   "say": "고유가·정제마진 정점 흡수, 자사주 증액과 부채비율 9% 조기 달성",
+   "risk_new": [
+    "호르무즈 해협 LNG 선박 통행이 전쟁 전의 25%에 불과해 카타르 공급 계약 불가항력이 장기화되고 UAE 해상 원유 언더리프팅이 지속되고 있다.",
+    "2027년 1월 1일 EU 제재로 야말 LNG의 유럽 반입이 전면 금지되면서 제한된 선단과 장거리 우회로 수출 물량 차질이 예상된다.",
+    "독일 해상풍력 사업의 비용 상승과 계통 접속 지연으로 3분기 일부 사업권에서 손상차손을 인식했다."
+   ]
+  }
+ }
+}
