@@ -1,0 +1,217 @@
+{
+ "id": "20261212-gpt-sk-check",
+ "to": "gpt",
+ "title": "석코노미 제1호 GPT 검수 20261212-gpt-sk-check",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "started": "2026-12-12T21:34:39+09:00",
+ "finished": "2026-12-12T21:36:43+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "overall": "출고 전 숫자부터 바로잡아야 합니다. 12/9 경계선 두 개는 모두 미달했고, 1월 인상 확률은 올랐다는 서술과 반대로 내려갔습니다. 하이일드 스프레드도 주간 기준으로 벌어졌습니다. 중심 기사에서는 공급사에 선금을 냈다는 사실과 메모리에 이익이 쌓인다는 해석, 고객 보증 한도가 커졌다는 사실과 칩 회사가 손실을 입었다는 해석 사이를 구분해야 합니다. 검수는 제공된 초고와 2026-12-12 주간 숫자표를 기준으로 했습니다. 작업 환경에서 파일을 열 수 없어 core/WRITING.md 2절 원문은 확인하지 못했고, 표현은 요청에 적힌 기준을 적용했습니다. 출처 칸에는 제공 자료의 날짜와 경로 또는 대조한 원고 칸을 적었습니다.",
+  "items": [
+   {
+    "path": "story.eye.right.2",
+    "kind": "숫자",
+    "problem": "변동성 지수는 23.25로 경계선 26에 못 미쳤고, 달러지수는 105.49로 105.5에 못 미쳤다. 숫자표에서도 두 조건 모두 미충족이다.",
+    "after": "12/9 판이 정한 경계선에는 두 지표 모두 닿지 않았다(VIX ⟦vix|last|num2⟧, 달러지수 ⟦dxy|last|num2⟧).",
+    "level": "must",
+    "source": "주간 숫자표 2026-12-12, core/seokonomy/week/2026-12-12-tables.json, ifthen_fired의 12/9 VIX·달러지수 항목"
+   },
+   {
+    "path": "story.eye.wrong.1",
+    "kind": "숫자",
+    "problem": "‘1월 인상 기대가 오히려 올라’는 12/10에서 12/11 사이 25bp 인상 확률이 66.5%에서 65.5%로 내린 수치와 반대다. 그 상승을 근거로 삼은 story.eye.why의 결론도 함께 흔들린다.",
+    "after": "1월 인상 기대가 올랐다는 문장을 빼고, 12/12 판의 해석 수정과 그 수정에 쓰인 근거를 구분한다. story.eye.why에서는 두 사례가 같은 이유로 틀렸다는 문장을 줄인다.",
+    "level": "must",
+    "source": "주간 숫자표 2026-12-12, core/seokonomy/week/2026-12-12-tables.json, numbers.odds의 fomc_next; 제1호 초고 story.eye.why"
+   },
+   {
+    "path": "verdict.contra.text",
+    "kind": "숫자",
+    "problem": "‘하이일드 채권은 거의 움직이지 않았다’가 어느 기간과 지표를 말하는지 없다. 같은 주간을 가리킨다면 숫자표의 스프레드 +0.28%p와 맞지 않는다. story.eye.wrong.1의 ‘버티면서’도 기준이 모호하다.",
+    "after": "두 칸에서 하이일드 채권이 버텼다는 표현의 기간과 지표를 확인한다. 주간 스프레드를 뜻한다면, 스프레드가 벌어졌지만 경계선에는 닿지 않았다는 방향으로 고친다.",
+    "level": "must",
+    "source": "주간 숫자표 2026-12-12, core/seokonomy/week/2026-12-12-tables.json, numbers.series의 hy 및 ifthen_fired의 12/12 hy 항목; 제1호 초고 story.eye.wrong.1"
+   },
+   {
+    "path": "story.threads.2.text",
+    "kind": "논리",
+    "problem": "연준의 내년 말 전망, 당장의 인상 기대, 10년물 금리는 서로 다른 지표다. 10년물 하락만으로 시장이 인상이 오래 못 간다고 판단했다고 읽을 수 없고, 성장주 배수가 회복되지 않은 원인도 판 안에서 확인되지 않는다. path의 ‘단기 금리 기대는 오르고’도 숫자표에 제시된 2년물과 1월 인상 확률로 뒷받침되지 않는다.",
+    "after": "‘연준은 2027년 말 금리 중간값을 높였지만 10년물 금리는 내렸다.’라는 관찰을 남긴다. 채권 시장의 의도와 성장주 배수의 원인은 [추정]으로 낮추거나 덜고, path와 story.delta.1도 지표별로 구분한다.",
+    "level": "must",
+    "source": "주간 숫자표 2026-12-12, core/seokonomy/week/2026-12-12-tables.json, numbers.series의 us2y·us10y 및 numbers.odds의 fomc_next; 제1호 초고 story.threads.2.path, story.delta.1"
+   },
+   {
+    "path": "next.preds.1.check",
+    "kind": "숫자",
+    "problem": "3.85는 숫자표의 12/31 경계값으로 확인되지만, 표에 1년치 이력이 없어 연중 고점인지는 확인할 수 없다. 또 ‘1월 말까지 위로 올라서지 않는다’는 기간 중 한 번도 초과하지 않는다는 뜻인데, 마감일 수치만 검사하면 중간 돌파를 놓친다. 정확히 3.85일 때도 문장과 '<'의 판정이 다르다.",
+    "after": "3.85는 유지하고 연중 고점이라는 설명의 근거를 확인한다. 기간 중 돌파 여부와 마감일 수치 중 무엇을 검사할지 정한 뒤, 3.85에 닿았을 때의 판정을 claim, check, 본문에서 맞춘다.",
+    "level": "must",
+    "source": "주간 숫자표 2026-12-12, core/seokonomy/week/2026-12-12-tables.json, ifthen_fired의 12/12 hy 항목; 제1호 초고 next.preds.1.claim, verdict.axes.0.dist"
+   },
+   {
+    "path": "story.eye.right.1",
+    "kind": "논리",
+    "problem": "다음 날 반등에서 종목 간 차이가 더 벌어졌다는 주장에 주간 등락을 붙였다. 주간 수익률로는 그날 격차가 벌어졌는지 알 수 없다.",
+    "after": "12/11 판의 해석과 다음 날 반등 해석을 구분한다. 브로드컴 한 주 ⟦px:AVGO|d5|pct2⟧와 GE버노바 ⟦px:GEV|d5|pct2⟧는 주간 비교로 남기고, ‘다음 날 더 넓어졌다’는 표현은 덜어낸다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 story.eye.right.1의 자리표 기간, story.delta.0"
+   },
+   {
+    "path": "summary",
+    "kind": "논리",
+    "problem": "브로드컴의 반등을 선금을 받는 회사에 대한 시장의 선호로 단정한다. 판 안의 반론도 하루 등락으로 되돌림과 선별 매수를 가를 수 없다고 인정한다.",
+    "after": "반등은 관찰로 두고, 시장이 선금 수취 여부를 따져 종목을 골랐다는 해석은 [추정]으로 낮춘다. 같은 전제가 있는 depth.indepth.q, depth.indepth.body.0, depth.indepth.chain.0.why에도 적용한다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 verdict.contra.text, depth.indepth.body.0, depth.indepth.chain.0.why"
+   },
+   {
+    "path": "depth.indepth.body.1",
+    "kind": "논리",
+    "problem": "브로드컴이 고객에게 선금을 받는 일과 공급사에 선급금을 내는 일을 나란히 제시했지만, 받은 돈이 그대로 공급사로 갔다는 근거는 없다. 웨이퍼와 기판도 공급 제약으로 열거해 메모리만 ‘마지막 병목’이라는 결론은 앞선 근거보다 세다. 선금이 회사에 남아야 이기는 쪽이라는 body.0의 전제도 근거가 없다.",
+    "after": "선금 수취와 선급금 지급을 각각 서술한다. body.0의 금고 비유는 덜고, summary와 depth.indepth.claim에서도 메모리를 공급이 빠듯한 품목 가운데 하나로 다룬다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.body.0–1, depth.indepth.claim, story.threads.1.text"
+   },
+   {
+    "path": "depth.indepth.body.2",
+    "kind": "논리",
+    "problem": "수출 금액이 물량보다 빠르게 늘었다고 해서 물량 증가의 기여가 없었다고 할 수 없다. 수출 kg당 평균값과 칩 회사의 이익률로 메모리 업체의 가격 결정력이나 이익 증가까지 입증하기도 어렵다. ‘아래 어닝콜 검증대’의 관세청 표는 제공된 검수 대상에서 확인할 수 없다.",
+    "after": "‘한국 메모리 수출은 금액이 물량보다 몇 배 빨리 늘었다’는 관찰을 남긴다. 가격 결정력과 이익 귀속은 [추정]으로 낮추고, 독자가 해당 관세청 수치를 찾을 수 있게 검증대 위치를 확인한다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.body.2, depth.indepth.contra.text, depth.industry.text"
+   },
+   {
+    "path": "depth.indepth.body.3",
+    "kind": "논리",
+    "problem": "엔비디아의 채무·임차 보증, 매출채권, 브로드컴의 잔존가치보증을 ‘고객의 빚이 칩 회사 장부로 내려온다’로 묶었다. 특히 잔존가치보증은 초고의 자체 설명에서도 장비 가치에 관한 약속이다. 보증 한도가 늘었다는 사실과 실제 지급이나 손실도 구분해야 한다.",
+    "after": "회사별로 무엇을 보증하는지와 외상 매출이 얼마나 늘었는지를 구분한다. headline, story.one, summary, depth.indepth.claim에서는 ‘빚이 장부로 돌아온다’ 대신 ‘칩 회사가 고객 관련 보증을 부담한다’는 방향으로 고친다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.body.3, depth.indepth.contra.text, story.threads.0.text"
+   },
+   {
+    "path": "depth.indepth.body.4",
+    "kind": "논리",
+    "problem": "‘메모리 회사는 누구의 빚도 보증하지 않는다’는 업종 전체에 대한 단정으로, 판에 제시된 사례로 뒷받침되지 않는다. 선금을 받는다는 사실도 그 자체로 이익이 쌓인다는 근거가 되지 않는다.",
+    "after": "확인된 메모리 공급계약의 선금 조건과 칩 회사 보증 사례까지만 비교한다. ‘누구의 빚도 보증하지 않는다’는 문구는 next.sectors.0.why에서도 덜어낸다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.body.1, depth.indepth.body.3–4, next.sectors.0.why"
+   },
+   {
+    "path": "story.threads.1.text",
+    "kind": "논리",
+    "problem": "휴대폰용 낸드 계약가와 서버 D램 현물 하락을 메모리 병목 전체의 고점 신호로 읽는다. 같은 판의 반론은 HBM 장기계약 가격이 두 지표와 따로 움직인다고 짚는다.",
+    "after": "‘같은 주 휴대폰용 낸드 계약가가 처음 내렸다. 이 하락을 HBM 장기계약 가격에도 적용할 수 있는지는 따로 봐야 한다.’ depth.industry.text의 ⑤에서도 ‘꼭대기 근처’가 어느 제품 가격을 가리키는지 좁힌다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 story.delta.2, story.threads.1.text, depth.indepth.contra.text, depth.industry.text의 ⑤"
+   },
+   {
+    "path": "depth.indepth.body.5",
+    "kind": "논리",
+    "problem": "이미 지급한 선금과 앞으로 지급할 약속을 구분하지 않아 고객 신용 악화가 메모리 장기계약에 언제 영향을 주는지 불분명하다. 종합 하이일드 스프레드가 경계선을 넘는다고 해서 AI 위험이 주주에서 채권자로 옮겨갔다고 확정할 수도 없다.",
+    "after": "기지급 선금과 향후 이행 의무를 나눈다. 하이일드 스프레드 ⟦hy_oas|d5|pct2⟧와 ⟦hy_oas|last|num2⟧는 신용시장 전반의 경계 지표로 두고, AI 관련 위험의 귀속은 [추정]으로 표시한다. 같은 단정은 depth.indepth.decides.2.what과 next.watch.2에서도 낮춘다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.body.5, depth.indepth.decides.2.what, next.watch.2; 주간 숫자표 2026-12-12, core/seokonomy/week/2026-12-12-tables.json, numbers.series의 hy"
+   },
+   {
+    "path": "depth.indepth.means",
+    "kind": "논리",
+    "problem": "‘병목 이익 = 들어오는 선금 − 떠안은 보증’은 현금 수취액과 보증 노출을 빼면 이익이 계산되는 것처럼 읽힌다. 공급 약정·고객 선수금·공급사 선급금도 방향과 성격이 다르고, 매출채권은 보증 한도와 같은 숫자가 아니다.",
+    "after": "등식을 걷어낸다. 선금은 들어온 현금과 나간 현금을 나눠 보고, 공급 약정·보증 한도·매출채권은 각각의 항목으로 제시한다. 이익률은 별도로 읽는다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.means, depth.indepth.body.1, depth.indepth.body.3"
+   },
+   {
+    "path": "depth.indepth.chain.3.why",
+    "kind": "논리",
+    "problem": "설비투자가 매출의 몇 배라는 사실에서 코어위브가 선금을 낼 수 없고 칩 회사 보증이 필요하다는 결론으로 건너뛴다. 다음 카드의 GW당 장기계약 단가 역시 사업비를 대조하지 않으면 이익이나 상환 여력을 보여주지 못한다.",
+    "after": "두 카드의 숫자는 설비투자 부담과 계약 단가 차이를 보여주는 데 쓴다. 선금 지급 가능성, 보증 필요 여부, 상환 여력은 [추정]으로 낮추거나 덜어낸다. 각 카드의 자리표는 유지한다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.chain.3–4, 초고가 인용한 DS투자증권 ‘AI의 약한 고리 점검’ 카드"
+   },
+   {
+    "path": "depth.indepth.contra.text",
+    "kind": "논리",
+    "problem": "분기 이익과 보증 한도를 비교해 당장 보증을 감당할 수 있다는 인상을 주지만, 이어 붙인 nums의 첫 지표는 매출이다. 매출·분기 이익·보증 실행 시 지급할 현금은 각각 다르다.",
+    "after": "‘한 분기에 덮는다’는 결론을 덜고, 보증의 발효 조건과 현재까지 실제 지급이 없었다는 반론을 남긴다. nums의 매출 자리표는 규모 참고로만 읽히게 한다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.contra.text, depth.indepth.contra.nums"
+   },
+   {
+    "path": "depth.indepth.decides.1.what",
+    "kind": "논리",
+    "problem": "오라클이 조달 계획을 설명했다는 사실만으로 칩 회사가 보증한 고객들의 신용이 좋아졌다고 볼 수 없다. 초고는 오라클 조달과 해당 보증의 직접 연결을 제시하지 않는다. means의 마이크론·오라클 조합도 중심 가설을 ‘그대로 확인’하기에는 부족하다.",
+    "after": "‘오라클 실적 — 남은 수주잔고와 차입·리스 약정으로 오라클의 자금 조달 여건을 살핀다.’ next.watch.0도 같은 범위로 좁히고, means에서 두 실적은 가설을 판단할 단서로 표현한다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.decides.1.what, depth.indepth.means, next.watch.0, depth.indepth.body.3"
+   },
+   {
+    "path": "depth.industry.text",
+    "kind": "논리",
+    "problem": "⑥의 신호 셋은 가격 협상, 중장기 공급, 계약 조건을 각각 보여준다. 어느 두 개든 나타나면 사이클이 돌아선다고 보는 판정 기준은 제시되지 않는다.",
+    "after": "‘셋 가운데 둘’은 검증된 전환 조건처럼 쓰지 않고 [추정]을 붙인 이번 호의 관찰 기준으로 제시한다.",
+    "level": "nice",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.industry.text의 ⑥"
+   },
+   {
+    "path": "verdict.axes.2.evidence.0",
+    "kind": "논리",
+    "problem": "업체의 양자내성암호 전환 전망을 ‘AI 암호 해독 위험 때문에 앞당겨진다’는 인과로 옮겼다. 초고에 소개된 업체 발언만으로는 AI와 양자컴퓨터의 역할을 구분할 수 없고, 전환 시기가 실제로 앞당겨졌는지도 확인되지 않는다.",
+    "after": "팔로알토와 시스코가 언급한 교체 전망은 각 업체에 귀속한다. ‘AI 암호 해독 위험’이 어떤 위협을 뜻하는지 출처에서 확인할 때까지 next.sectors.2.why와 frame에서도 전환을 앞당긴 원인으로 단정하지 않는다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 verdict.axes.2.evidence.0, next.sectors.2.why, next.sectors.2.frame"
+   },
+   {
+    "path": "verdict.axes.2.dist",
+    "kind": "논리",
+    "problem": "보안주가 시장 대비 뒤처진다는 사실만으로 보안 지출이 경기와 함께 줄어든다고 판단할 수 없다. 주가 조건과 예산·계약 조건이 같은 의미로 쓰였다.",
+    "after": "보안주 상대 수익률은 시장 반응으로 두고, 보안 지출에 관한 판단은 초고가 언급한 예산과 남은 계약 숫자에 연결한다. next.sectors.2.break도 같은 기준으로 맞춘다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 verdict.axes.2.dist, verdict.axes.2.evidence.2, next.sectors.2.break"
+   },
+   {
+    "path": "verdict.contra.would_show",
+    "kind": "논리",
+    "problem": "다음 주 반등이 넓어지고 스프레드가 좁아져도 이번 주의 갈림이 하루짜리 되돌림 때문이었다는 설명이 확정되지는 않는다.",
+    "after": "‘[추정] 오라클이 차입 계획을 설명하고, 소형주와 동일가중 지수가 시장과 함께 오르며, 하이일드 스프레드가 이번 주보다 좁혀지면 되돌림이라는 해석에 힘이 실린다.’",
+    "level": "nice",
+    "source": "석코노미 12/13 제1호 제공 초고 verdict.contra.text, verdict.contra.would_show"
+   },
+   {
+    "path": "next.watch.3",
+    "kind": "표현",
+    "problem": "‘증가 폭’, ‘증가율’, ‘늘어나는 폭’을 번갈아 써 투자액이 얼마나 더 늘었는지와 몇 퍼센트 늘었는지를 한 번에 구분하기 어렵다.",
+    "after": "‘PIMCO(12/11)는 AI 투자가 성장에 보태는 몫을 보려면 투자액이 얼마나 더 늘어나는지 봐야 한다고 설명했다. 투자액이 계속 늘어도 전년보다 늘어난 금액이 작아지면 성장에 보태는 몫도 줄어든다.’ 원문에서 가리키는 기준을 확인한 뒤 소제목과 관찰 지표에도 같은 표현을 쓴다.",
+    "level": "nice",
+    "source": "석코노미 12/13 제1호 제공 초고 next.watch.3, 초고에 표기된 PIMCO 12/11 인용"
+   },
+   {
+    "path": "depth.indepth.decides",
+    "kind": "표현",
+    "problem": "마이크론과 오라클 일정의 ‘미국 장 마감 뒤’에는 동부 시각 기준이 명시되지 않았고, ‘한국 아침’은 실제 발표 시각으로 읽기 어렵다. next.watch.0과 next.watch.1에는 한국 날짜만 있다.",
+    "after": "기존 미국·한국 날짜는 유지한다. 두 위치 모두 미국 동부 시각(ET)과 한국 시각(KST)을 병기하되, 정확한 시각은 발표 자료에서 확인된 경우에만 적는다.",
+    "level": "must",
+    "source": "석코노미 12/13 제1호 제공 초고 depth.indepth.decides.0–1, next.watch.0–1; 의뢰 공통 규칙의 미국 일정 표기"
+   },
+   {
+    "path": "story.one",
+    "kind": "중복",
+    "problem": "headline과 한 문장 전체가 같아 첫 화면에서 같은 결론을 바로 두 번 읽게 된다.",
+    "after": "제목과 본문 첫 문장이 함께 보이는 화면에서는 story.one의 반복 노출을 줄인다.",
+    "level": "nice",
+    "source": "석코노미 12/13 제1호 제공 초고 headline, story.one"
+   },
+   {
+    "path": "story.threads.0.text",
+    "kind": "표현",
+    "problem": "세 꼭지가 모두 ‘이 실이 움직인 까닭은’으로 시작한다. 첫 꼭지에서는 ‘실’, ‘매듭’, ‘신용을 판다’가 연달아 나와 누가 자금을 조달하고 누가 보증하는지 늦게 드러난다.",
+    "after": "첫 꼭지는 ‘엔스케일은 엔비디아의 신용보증 협상이 길어지자 앤트로픽용 캠퍼스 공사를 단계적으로 줄였다.’로 시작한다. 메모리와 금리 꼭지도 각각 브로드컴과 연준을 주어로 시작한다.",
+    "level": "nice",
+    "source": "석코노미 12/13 제1호 제공 초고 story.threads.0.text, story.threads.1.text, story.threads.2.text"
+   }
+  ]
+ }
+}
