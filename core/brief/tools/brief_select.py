@@ -59,6 +59,7 @@ OPP = {'bull': 'bear', 'bear': 'bull'}
 LEAD_FROM = '2026-12-15'   # 12/12 12:09 석스님: "핫이슈도 대장 섹터 노출 비중 늘려줘 … 뉴스가 있다면 ai, 반도체, 보안은 1개씩은 실어줘 … 나머지는 대장 섹터로 … 순서는 중요도 순"
 LEAD_GROUPS = 3            # 대장 업종 = 1위 + 뒤쫓는 2곳(core/brief/lead — lead_sector.py)
 WRITER_DESKS = ('축-ai', '축-semi', '축-cyber', '창문-1', '창문-2')
+MACRO_WIN = ('macro', 'policy', 'geo')   # 매크로·정책·지정학 창문
 
 
 def lead_mode(date):
@@ -105,7 +106,7 @@ def lead_of_card(c, groups=None):
 
 
 def lead_pick(uniq, n_hot):
-    """12/15 판부터 구성: ① AI·반도체·보안 카드가 있으면 축마다 최소 1건(중요도 1위) ② 나머지는 대장 업종 카드(점수 40↑, 중요도 순) —
+    """12/15 판부터 구성: ① AI·반도체·보안 카드가 있으면 축마다 최소 1건(중요도 1위) ①-1 매크로·지정학 중요도 1위 1건(12/12 12:18) ② 나머지는 대장 업종 카드(점수 40↑, 중요도 순) —
     대장 업종이 AI·반도체·보안이면 그 업종 카드도 ②로 더 들어간다(12/12 12:17 석스님 '최소 1건 유지', 포트에서 세 업종이 완전히 빠지면 다시 정함)
     ③ 합쳐 7건이 안 되면 관심 업종 밖 카드 → 그래도 모자라면 남은 카드로 7건까지, 모두 중요도 순. 순서는 뒤에서 중요도(rank_score)로 다시 정렬."""
     groups = lead_groups()
@@ -115,6 +116,12 @@ def lead_pick(uniq, n_hot):
         if c:
             pick.append(_slot(c, f'관심 업종 {ax}'))
             used.add(c['event_id'])
+    # 매크로·지정학 1건(12/12 12:18 석스님 "매크로 쪽 중요한것도 1건은 살려두자.. 지정학이든 매크로든.. 그 외 나머지는 오늘의 의미와 브리프에서")
+    mc = next((c for c in uniq if c['event_id'] not in used and (c.get('score') or 0) >= OFF_SCORE
+               and (_window_of(c) in MACRO_WIN or c.get('cls') == '매크로')), None)
+    if mc:
+        pick.append(_slot(mc, '매크로·지정학'))
+        used.add(mc['event_id'])
     for c in uniq:
         if len(pick) >= n_hot:
             break
