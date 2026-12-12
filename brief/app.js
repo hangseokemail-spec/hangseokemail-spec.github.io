@@ -269,7 +269,7 @@ async function showLens(date) {
   if (window.BRIEF_LENS) window.BRIEF_LENS.show($('#v-lens'), date && date !== (D.bidx || {}).latest ? date : undefined); else $('#v-lens').innerHTML = failBox('Lens 화면을 불러오지 못했습니다.');
 }
 async function showPort() {
-  await need('port.js?v=11');
+  await need('port.js?v=12');
   if (window.BRIEF_PORT) window.BRIEF_PORT.show($('#v-port')); else $('#v-port').innerHTML = failBox('Model Port 화면을 불러오지 못했습니다.');
 }
 async function showHot(date) {
