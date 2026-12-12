@@ -688,7 +688,7 @@ def run(front, brief, ed=None, cards=None, prev=None, prev_ed=None):
     ch['lead_dup'] = len(of)
     ok, secs = sector_check(hot)
     ch['off_sectors'] = sorted(secs)
-    if hot and not ok:
+    if hot and not ok and not (ed and str(ed)[:10] >= '2026-12-15'):   # 12/15부터 대장 업종 구성 — 다른 섹터 3개 규칙 없음
         fix.append(('front.hot', f'축 밖 섹터 {len(secs)}개({"·".join(sorted(secs))}) — 서로 다른 섹터 {MIN_SECTORS}개 이상(②)'))
     cf = conf_check(hot)
     fail += cf

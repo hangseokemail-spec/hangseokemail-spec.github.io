@@ -56,6 +56,93 @@ ASKS = os.path.join(HUB, 'core', 'brief', 'asks')   # 석스님 지정 꼭지(12
 OPP = {'bull': 'bear', 'bear': 'bull'}
 
 
+LEAD_FROM = '2026-12-15'   # 12/12 12:09 석스님: "핫이슈도 대장 섹터 노출 비중 늘려줘 … 뉴스가 있다면 ai, 반도체, 보안은 1개씩은 실어줘 … 나머지는 대장 섹터로 … 순서는 중요도 순"
+LEAD_GROUPS = 3            # 대장 업종 = 1위 + 뒤쫓는 2곳(core/brief/lead — lead_sector.py)
+WRITER_DESKS = ('축-ai', '축-semi', '축-cyber', '창문-1', '창문-2')
+
+
+def lead_mode(date):
+    return bool(date) and str(date)[:10] >= LEAD_FROM
+
+
+_LEAD_CACHE = {}
+
+
+def lead_groups():
+    """→ [{'name', 'members': set, 'words': [이름 낱말]}] — 1위·뒤쫓는 업종. 차트 자료로 바로 계산(slate 05:40엔 전 거래일 자료), 안 되면 latest.json."""
+    if 'g' in _LEAD_CACHE:
+        return _LEAD_CACHE['g']
+    doc = None
+    try:
+        import lead_sector
+        dates, rows, spy, ko, ok = lead_sector.load()
+        if rows and ok and spy.get('m1') is not None:
+            doc = lead_sector.build(dates['index'], rows, spy, ko)
+    except Exception:  # noqa: BLE001
+        doc = None
+    if not (doc or {}).get('lead'):
+        try:
+            doc = json.load(open(os.path.join(HUB, 'core', 'brief', 'lead', 'latest.json'), encoding='utf-8'))
+        except Exception:  # noqa: BLE001
+            doc = {}
+    out = []
+    for g in ([doc.get('lead')] if doc.get('lead') else []) + list(doc.get('chase') or [])[:LEAD_GROUPS - 1]:
+        out.append({'name': g.get('name'), 'members': set(g.get('members') or []),
+                    'words': [w for w in re.split(r'[·,\s]+', g.get('name') or '') if len(w) >= 2]})
+    _LEAD_CACHE['g'] = out
+    return out
+
+
+def lead_of_card(c, groups=None):
+    """카드가 대장 업종(1위·뒤쫓는 2곳) 중 어디에 드나 → 순번(0이 1위) 또는 None. 티커가 먼저, 없으면 업종 이름 낱말."""
+    groups = lead_groups() if groups is None else groups
+    syms = set(c.get('syms') or []) | ({rules.lead_of(c)} - {None})
+    text = ' '.join(str(c.get(k) or '') for k in ('claim', 'title'))
+    for i, g in enumerate(groups):
+        if syms & g['members'] or any(w in text for w in g['words']):
+            return i
+    return None
+
+
+def lead_pick(uniq, n_hot):
+    """12/15 판부터 구성: ① AI·반도체·보안 카드가 있으면 축마다 중요도 1위 하나 ② 나머지는 대장 업종 카드(점수 40↑, 중요도 순)
+    ③ 합쳐 7건이 안 되면 관심 업종 밖 카드 → 그래도 모자라면 남은 카드로 7건까지, 모두 중요도 순. 순서는 뒤에서 중요도(rank_score)로 다시 정렬."""
+    groups = lead_groups()
+    pick, used = [], set()
+    for ax in AXES:
+        c = next((c for c in uniq if ax in (c.get('axis') or []) and (c.get('score') or 0) >= OFF_SCORE and c['event_id'] not in used), None)
+        if c:
+            pick.append(_slot(c, f'관심 업종 {ax}'))
+            used.add(c['event_id'])
+    for c in uniq:
+        if len(pick) >= n_hot:
+            break
+        if c['event_id'] in used or (c.get('score') or 0) < OFF_SCORE:
+            continue
+        k = lead_of_card(c, groups)
+        if k is not None:
+            s = _slot(c, '대장 업종')
+            s['lead_group'] = groups[k]['name']
+            pick.append(s)
+            used.add(c['event_id'])
+    for extra_axis in (False, True):   # 대장 업종 카드가 모자랄 때만 — 최소 7건(N_MIN)까지 채움, 관심 업종 밖 카드 먼저
+        for c in uniq:
+            if len(pick) >= min(n_hot, N_MIN):
+                break
+            if c['event_id'] in used or (not extra_axis and not _off(c)):
+                continue
+            pick.append(_slot(c, 'score'))
+            used.add(c['event_id'])
+    # 기자 배정 고르게 — 대장 업종 카드는 맡은 건이 가장 적은 기자에게(축 기자도 한 건만 맡게 되어 손이 남음)
+    load = {d: sum(1 for x in pick if x['desk'] == d and x['why'] != '대장 업종') for d in WRITER_DESKS}
+    for x in pick:
+        if x['why'] == '대장 업종':
+            d = min(WRITER_DESKS, key=lambda k: (load[k], WRITER_DESKS.index(k)))
+            x['desk'] = d
+            load[d] += 1
+    return pick
+
+
 def min_off():
     try:
         return int(json.load(open(BALANCE, encoding='utf-8')).get('min_off') or MIN_OFF)
@@ -270,7 +357,13 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
         seen.add(c['event_id'])
         uniq.append(c)
     N_HOT = max(N_MIN, min(N_MAX, sum(1 for c in uniq if (c.get('score') or 0) >= HOT_SCORE)))   # 몇 건 싣나는 score 그대로, 순서는 파급력 더한 점수
-    pick = [_slot(c, 'score') for c in uniq[:N_HOT]]
+    LM = lead_mode(date)
+    if LM:   # 12/15 판부터: 관심 업종 1건씩 + 나머지 대장 업종, 축 밖 3건·다른 섹터 3개 규칙은 쓰지 않음(석스님 12/12 12:09)
+        need_off = 0
+        pick = lead_pick(uniq, N_HOT)
+        N_HOT = max(N_MIN, len(pick))   # 대장 업종 카드가 적은 날은 억지로 12건 채우지 않음(최소 7건만)
+    else:
+        pick = [_slot(c, 'score') for c in uniq[:N_HOT]]
     fixes = []
     off_n = sum(1 for s in pick if s['off_axis'])
     rest_off = [c for c in uniq[N_HOT:] if _off(c) and (c.get('score') or 0) >= OFF_SCORE]
@@ -327,7 +420,8 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     more = [c for c in uniq if c['event_id'] not in have_ids and _off(c) and (c.get('score') or 0) >= OFF_SCORE]
     more += sorted([c for c in (recent or []) if c.get('event_id') and c.get('event_id') not in have_ids and c.get('type', 'event') != 'gist' and _off(c)
                     and ((c.get('score') or 0) >= OFF_SCORE or _window_of(c))], key=lambda c: -_rank(c))
-    diversify(pick, more, fixes=fixes)
+    if not LM:
+        diversify(pick, more, fixes=fixes)
     while len(pick) < N_HOT:  # 카드가 7장도 안 되는 날 — 이번 주 창문 메모로 채움(억지 기사 대신)
         w = week_windows(date)[len(pick) % 2]
         pick.append({'card': None, 'title': '', 'axis': [], 'off_axis': True, 'window': w, 'thr': [WIN_THR[w]], 'score': None, 'conf': None,
@@ -582,6 +676,9 @@ def check(doc, need_off=None, ed=None):
     if isinstance(doc, dict) and 'front' in doc:
         doc = doc['front']
     items = doc.get('items') if isinstance(doc, dict) and 'items' in doc else (doc or {}).get('hot') or []
+    LM = lead_mode(ed or (doc or {}).get('ed'))
+    if LM:   # 12/15 판부터 축 밖 최소치·다른 섹터 규칙 없음(대장 업종 구성)
+        need_off = 0
     msgs = []
     if not N_MIN <= len(items) <= N_MAX:
         msgs.append(f'핫이슈 {len(items)}건({N_MIN}~{N_MAX}건)')
@@ -606,7 +703,7 @@ def check(doc, need_off=None, ed=None):
         msgs += [m for _, m in rules.overlap_check(items)[0]]
         msgs += quiet_kept(items, ed)
     ok_sec, secs = rules.sector_check(items)
-    if not ok_sec and off >= need_off:
+    if not ok_sec and off >= need_off and not LM:
         msgs.append(f'축 밖 섹터 {len(secs)}개({"·".join(sorted(secs))}) < {rules.MIN_SECTORS}')
     return not msgs, msgs
 

@@ -660,6 +660,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         sf, sx = hot_shape(front)
         fail += sf
         fix += sx
+        if ed and str(ed)[:10] >= '2026-12-15':   # 12/12 석스님 — 대장 업종 구성, 축 밖 최소치 없음(brief_select.LEAD_FROM)
+            min_off = 0
         n_off, ok_off = off_axis(front, min_off)
         ch['off_axis'] = n_off
         if not ok_off:
