@@ -53,7 +53,7 @@ h2.sec small{font-family:var(--sans);font-weight:500;font-size:13.5px;color:var(
 #bf-chart .zn{stroke:#9aa8b0;stroke-width:1;stroke-dasharray:4 4}#bf-chart .znt{fill:#7a8992;font-size:11.5px;font-weight:700}
 .wwrap [data-wh]{cursor:pointer}.wwrap .wp[data-wh]:hover,.wwrap .gauge[data-wh]:hover{opacity:.85}.wwrap .wh-hint{font-size:12px;color:var(--mute);margin:2px 0 0;text-align:left}
 #bf-chart .mvr{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 8px;font-size:13.5px;color:var(--mute)}#bf-chart .mvr i{font-style:normal}#bf-chart .mvr b{font-weight:900}
-.mvk{cursor:pointer;border-radius:6px}.mvk:hover,.mvk:focus-visible{background:#eef2f3;outline:1px solid var(--rule)}.bf-numrow td.mvk .n{text-decoration:underline dotted;text-underline-offset:3px}
+.mvk{cursor:pointer;border-radius:6px}.mvk:hover,.mvk:focus-visible{background:#eef2f3;outline:1px solid var(--rule)}.bf-numrow .mvk .n{text-decoration:underline dotted;text-underline-offset:3px}
 
 .dateline{margin:26px 0 8px;font-size:13.5px;color:var(--mute);text-align:left}
 .dateline b{color:var(--ink);font-weight:700}
@@ -591,9 +591,12 @@ b.n:focus-visible{outline-offset:1px}
 .bf-hot .lab{margin:0 0 4px;font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--mute)}
 .bf-hot .fact ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.75;color:var(--ink2)}
 .bf-hot .fact li{margin:0 0 3px}
-.bf-numrow{width:100%;margin:10px 0 4px;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
-.bf-numrow th{font-weight:600;color:var(--mute);text-align:left;padding:4px 6px 2px;border-bottom:1px solid var(--hair);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bf-numrow td{padding:4px 6px;font-size:15px}
+/* 숫자 줄 — 이름을 자르지 않는다(12/12 석스님 "글자가 잘려서 이게 뭔지 모르겠네"): 칸마다 이름(여러 줄 가능) 위, 숫자 아래. 좁은 화면은 두 칸씩 */
+.bf-numrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px;margin:10px 0 4px;font-size:13.5px}
+.bf-numrow .nc{min-width:0;padding:7px 6px 6px;border-top:1px solid var(--hair);display:flex;flex-direction:column;justify-content:space-between}
+.bf-numrow .nl{display:block;font-weight:600;color:var(--mute);line-height:1.45;word-break:keep-all;overflow-wrap:break-word}
+.bf-numrow .nv{display:block;margin-top:3px;font-size:15px;white-space:nowrap}
+@media (max-width:640px){.bf-numrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}}
 .bf-hot .src{margin:6px 0 0;font-size:12.5px;color:var(--mute);text-align:left}
 .bf-hot .src i{font-style:normal;font-weight:800;color:var(--brass)}
 .bf-hot .mean{border-left:3px solid var(--brass2);padding-left:18px}
@@ -1173,7 +1176,7 @@ main{overflow-wrap:break-word}
 .bf-week>li{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:10px 10px 12px;min-width:0}
 .bf-week>li.is-today{border:2px solid var(--brass);background:#fffaf0}
 .bf-week>li.past{opacity:.55}
-.bf-week .dh{display:flex;align-items:baseline;gap:6px;margin:0 0 6px;text-align:left!important}
+.bf-week .dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin:0 0 6px;text-align:left!important}
 .bf-week .dh b{font-family:var(--serif);font-weight:900;font-size:18px}
 .bf-week .dh span{font-size:12.5px;color:var(--mute)}
 .bf-week .dh em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:var(--brass);border-radius:999px;padding:0 7px}

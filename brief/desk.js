@@ -159,7 +159,7 @@ B.cal = (look) => { look = look || {};
   const cell = day => { const L = merged.filter(o => o.day === day), dd = new Date(day + 'T12:00:00Z');
     return `<li class="${day === today ? 'is-today' : day < today ? 'past' : ''}${L.length ? '' : ' none'}"><p class="dh"><b>${'월화수목금토일'[(dd.getUTCDay() + 6) % 7]}</b><span class="num">${dd.getUTCMonth() + 1}/${dd.getUTCDate()}</span>${day === today ? '<em>오늘</em>' : ''}</p>
       <div class="evs">${L.length ? L.map(o => { const why = o.ids.map(lookOf).filter(Boolean)[0] || ''; return `<div class="ev"><p class="wt"><span class="tm num">${esc(o.time || '시각 미정')}</span><b>${esc(o.what)}</b></p>${why ? `<p class="why" data-g>${esc(why)}</p>` : ''}</div>`; }).join('') : '<p class="no">큰 일정 없음</p>'}</div></li>`; };
-  return `<h2 class="sec">이번 주 볼 것 <small>${wd >= 5 ? '다음 주 · ' : ''}한국 시각 · 큰 지표와 큰 회사 실적</small></h2><ol class="bf-week" style="--cols:${days.map(x => merged.some(o => o.day === x) && x >= today ? 'minmax(0,1.7fr)' : merged.some(o => o.day === x) ? 'minmax(0,1fr)' : 'minmax(0,.6fr)').join(' ')}">${days.map(cell).join('')}</ol>`;
+  return `<h2 class="sec">이번 주 볼 것 <small>${wd >= 5 ? '다음 주 · ' : ''}한국 시각 · 큰 지표와 큰 회사 실적</small></h2><ol class="bf-week" style="--cols:${days.map(x => merged.some(o => o.day === x) && x >= today ? 'minmax(0,1.7fr)' : merged.some(o => o.day === x) ? 'minmax(0,1fr)' : 'minmax(58px,.6fr)').join(' ')}">${days.map(cell).join('')}</ol>`;
 };
 
 /* ---------- 지난 거래일 큰 실적(서프라이즈) ---------- */

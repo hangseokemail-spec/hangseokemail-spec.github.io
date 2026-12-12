@@ -6,6 +6,9 @@
      data-nowrap="all"       끊기면 안 되는 덩어리(S&P 500·12월 9일)를 제목·표까지 화면 전체에서 묶음(기본은 다듬는 문단 안에서만)
      data-chars=".sm"        낱말이 아니라 글자에서 줄을 바꾸는 자리(가판대 카드 요약처럼 아주 좁은 칸) — 남는 폭이 모두 글자 사이로 간다
      한 자리만 빼려면 그 요소에 data-textfit="off", 전후를 견주려면 주소 끝에 ?textfit=0
+     data-all                '모든 글' 모드(12/12 석스님 "브리프 모든 부분 자간 조정, 양쪽 정렬.. 10번도 더 얘기한 거 같아") — 제목·표 칸·요약 줄·
+                             글을 직접 가진 div까지 두 줄 넘는 글은 모두 양쪽 정렬 + 자간 맞춤. 짧은 글(50자 안)·왼쪽 정렬 좁은 칸·영어 글도 예외 없이,
+                             줄마다 자간 상한 0.12em(기본 0.06em). 가운데·오른쪽 정렬과 한 줄짜리는 그대로.
 
    하는 일(문단마다): ① 문단 기준 자간을 다섯 단계 가운데서 고름 — 줄마다 필요한 글자 사이가 서로 가장 비슷해지는 값
      ② 줄마다 남는 폭의 95%까지를 그 줄 글자 수로 나눠 자간에 더함(상한 0.06em) ③ 나머지만 justify가 낱말 사이에
@@ -16,9 +19,14 @@
   if (window.TextFit) return;
   const D = (document.currentScript || {dataset: {}}).dataset;
   const OFF = /[?&]textfit=0\b/.test(location.search) || typeof ResizeObserver !== 'function';
-  const SEL = 'p,li,dd,blockquote,.j,[data-textfit]' + (D.sel ? ',' + D.sel : '') + (D.chars ? ',' + D.chars : '');
+  const ALL = D.all != null && D.all !== 'false' && D.all !== '0';
+  const SEL = 'p,li,dd,blockquote,.j,[data-textfit]' + (ALL ? ',h1,h2,h3,h4,h5,h6,dt,summary,td,th,caption,figcaption,div,section,article,aside,header,footer,label' : '') + (D.sel ? ',' + D.sel : '') + (D.chars ? ',' + D.chars : '');
   const SKIP = 'svg,pre,code,button,select,option,textarea,input,nav,script,style,math,.katex,mjx-container,[contenteditable],[data-textfit="off"]' + (D.skip ? ',' + D.skip : '');
-  const STEP = [0, -0.01, 0.01, -0.02, 0.02], LO = -0.035, CAP = 0.06, USE = 0.95, MINCH = 50;
+  const STEP = [0, -0.01, 0.01, -0.02, 0.02], LO = -0.035, CAP0 = ALL ? 0.12 : 0.06, USE = 0.95, MINCH = ALL ? 8 : 50;
+  // '모든 글' 모드: 글을 직접 가진 상자만(안에 블록만 든 껍데기 div는 빼고)
+  const INL = /^(B|I|EM|STRONG|SPAN|A|SMALL|SUP|SUB|MARK|ABBR|Q|U|S|TIME|DATA|BDI|FONT|CITE|DFN|KBD|VAR|TF-N|TF-L|TF-J)$/;
+  const own = el => { if (!ALL || !/^(DIV|SECTION|ARTICLE|ASIDE|HEADER|FOOTER|LABEL|TD|TH)$/.test(el.tagName)) return true;
+    for (let n = el.firstChild; n; n = n.nextSibling) { if (n.nodeType === 3 ? /\S/.test(n.data) : n.nodeType === 1 && INL.test(n.tagName) && /\S/.test(n.textContent)) return true; } return false; };
 
   const css = document.createElement('style');
   css.textContent = 'tf-n{white-space:nowrap}tf-j::before{content:"\\2060"}@media print{tf-l{letter-spacing:inherit!important}}';
@@ -81,10 +89,11 @@
     const fs = num(c.fontSize), pad = num(c.paddingLeft) + num(c.paddingRight), fr = el.getClientRects(), bw = num(c.borderLeftWidth) + num(c.borderRightWidth);
     const full = (fr.length > 1 ? fr[0].width - bw : el.clientWidth) - pad; let W = full, cn = 1, cg = 0;   // clientWidth는 테두리를 뺀 폭
     if (c.columnCount !== 'auto' || c.columnWidth !== 'auto') { cg = c.columnGap === 'normal' ? fs : num(c.columnGap); const most = c.columnWidth === 'auto' ? 99 : Math.max(1, Math.floor((W + cg) / (num(c.columnWidth) + cg))); cn = Math.min(most, c.columnCount === 'auto' ? 99 : +c.columnCount); W = (W - cg * (cn - 1)) / cn; }
-    const was = c.textAlign === 'justify'; if (W < fs * (was ? 8 : 15)) return null;
+    const was = c.textAlign === 'justify'; if (W < fs * (ALL ? 6 : was ? 8 : 15)) return null;
+    const auto = ALL && !chars && W < fs * 26 && fs <= 15 && !/^H\d$/.test(el.tagName) && /[가-힣]/.test(el.textContent);   // '모든 글' 모드의 아주 좁은 칸(달력 칸 등): 낱말 사이가 벌어지지 않게 글자에서 줄을 바꾼다(숫자·단위 덩어리는 묶은 채)
     let kids = false; for (const k of el.children) { const d = getComputedStyle(k); if (d.display !== 'none' && !isInline(d.display) && !isAtom(d.display) && !outFlow(d) && d.float === 'none') { kids = true; break; } }
-    if (!was) { const t = el.textContent, h = (t.match(/[가-힣\u1100-\u11FF]/g) || []).length; if (h < t.length * .2) return null; }   // 영어 글은 원래 정렬 그대로
-    return {el, chars, was, ind: num(c.textIndent), ow: c.overflowWrap === 'normal', fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
+    if (!was && !ALL) { const t = el.textContent, h = (t.match(/[가-힣\u1100-\u11FF]/g) || []).length; if (h < t.length * .2) return null; }   // 영어 글은 원래 정렬 그대로
+    return {el, chars: chars || auto, auto, cap: ALL && W < fs * 24 ? 0.15 : CAP0, was, ind: num(c.textIndent), ow: c.overflowWrap === 'normal', fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
   }
 
   // 글을 낱말로 훑는다. run = <br>·안쪽 블록으로 끊긴 한 덩이(마지막 줄은 손대지 않음)
@@ -128,11 +137,15 @@
   }
   const edge = (p, row) => { if (row.edge) return row.edge; const x = row.ws[0].l + 1; if (p.cols.length < 2) return p.cols[0][1]; for (const c of p.cols) if (x >= c[0] - p.fs && x <= c[1]) return c[1]; return -1e9; };   // 그 줄이 든 단의 오른쪽 끝
   // 옆에 떠 있는 상자(float)가 줄을 좁히는 문단인가 — 그러면 줄마다 오른쪽 끝을 justify로 한 번 펴서 잰다
+  // 뜬 상자의 크기가 바뀌면(옆 칸의 접힌 글을 열면) 그 옆 문단의 줄이 달라지므로 다시 다듬는다(12/12)
+  const floaters = new Set(), fseen = new WeakSet(); let fro = null;
+  const hold = (k, el) => { floaters.add(el); if (fseen.has(k) || typeof ResizeObserver !== 'function') return; fseen.add(k);
+    fro = fro || new ResizeObserver(() => { floaters.forEach(x => { if (x.isConnected) { reset(x); q.add(x); } else floaters.delete(x); }); soon(); }); fro.observe(k); };
   function floated(p) {
     const b = p.el.getBoundingClientRect();
     for (let a = p.el, i = 0; a && i < 3; a = a.parentElement, i++) { if (/^inline-block|flex|grid|flow-root$/.test(getComputedStyle(a).display) && a !== p.el) return false;
-      for (let k = a.previousElementSibling, n = 0; k && n < 12; k = k.previousElementSibling, n++) if (getComputedStyle(k).float !== 'none') { const q = k.getBoundingClientRect(); if (q.bottom > b.top && q.top < b.bottom && q.width) return true; } }
-    for (const k of p.el.children) if (getComputedStyle(k).float !== 'none') return true;
+      for (let k = a.previousElementSibling, n = 0; k && n < 12; k = k.previousElementSibling, n++) if (getComputedStyle(k).float !== 'none') { const q = k.getBoundingClientRect(); hold(k, p.el); if (q.bottom > b.top && q.top < b.bottom && q.width) return true; } }
+    for (const k of p.el.children) if (getComputedStyle(k).float !== 'none') { hold(k, p.el); return true; }
     return false;
   }
   function edges(L) {   // [문단] — 왼쪽 정렬로 잰 줄(p.rows)에 실제 오른쪽 끝을 적는다
@@ -164,7 +177,7 @@
       if (d && p.ls0 + d < LO) continue;
       const T = [], G = []; let x = 0, ch = 0, gaps = 0, run = -1, lastW = 0, n = 0;
       const Wk = () => p.lw ? p.lw[Math.min(n, p.lw.length - 1)] : p.W;
-      const close = () => { const s = Math.max(0, Wk() - x), e = Math.min(CAP, USE * s / Math.max(1, ch * p.fs)); T.push(d + e); G.push((s - e * ch * p.fs) / Math.max(1, gaps) / p.fs); n++; };
+      const close = () => { const s = Math.max(0, Wk() - x), e = Math.min(p.cap, USE * s / Math.max(1, ch * p.fs)); T.push(d + e); G.push((s - e * ch * p.fs) / Math.max(1, gaps) / p.fs); n++; };
       for (let i = 0; i < ws.length;) {
         let j = i, w = 0, c = 0;   // 안 끊기는 덩어리 하나
         do { const q = ws[j]; w += (q.multi ? q.r - q.l2 + q.r1 - q.l : q.r - q.l) + q.pad + q.ch * d * q.fs + (j > i && !q.glue ? 0 : j > i && q.g ? q.g : 0); c += q.ch; j++; } while (j < ws.length && ws[j].glue && ws[j].run === ws[i].run);
@@ -185,7 +198,7 @@
 
   /* ---------- 다듬기 ---------- */
   const done = new WeakMap(); let gen = 0;   // gen = 글꼴이 새로 들어온 차례
-  const sigOf = el => el.clientWidth + '|' + getComputedStyle(el).fontSize + '|' + gen + '|' + el.textContent;
+  const sigOf = el => el.clientWidth + '|' + getComputedStyle(el).fontSize + '|' + gen + '|' + (shown(el) ? 1 : 0) + '|' + el.textContent;   // 보이는지도 넣음 — 숨어 있을 때 건너뛴 문단을 보일 때 다시 다듬게(12/12 Flow 접힌 칸)
   const set = (el, k, v) => el.style.setProperty(k, v, 'important');
   function undo(el, st) {
     for (const b of st.wraps) if (b.parentNode) { while (b.firstChild) b.parentNode.insertBefore(b.firstChild, b); b.remove(); }
@@ -206,15 +219,15 @@
     for (const el of todo) reset(el);
     const short = [], few = el => D.chars && el.matches(D.chars) ? 20 : MINCH;
     for (const el of todo) { const n = (el.textContent || '').trim().length; if (n < few(el)) { if (n > 8 && !el.closest(SKIP)) { const c = getComputedStyle(el); if (c.textAlign === 'justify' && el.offsetHeight > num(c.fontSize) * 2.6) short.push(el); } done.set(el, {sig: sigOf(el), wraps: [], own: keep(el)}); continue; } const p = probe(el); if (p) P.push(p); else done.set(el, {sig: sigOf(el), wraps: []}); }
-    for (const el of short) set(el, 'text-align', 'left');   // 50자 안 글은 늘리지 않는다
+    if (!ALL) for (const el of short) set(el, 'text-align', 'left');   // 50자 안 글은 늘리지 않는다('모든 글' 모드는 빼고)
     if (!D.nowrap) for (const p of P) if (!p.chars) nowrap(p.el);
     for (const p of P) if (!p.chars) josa(p.el, p.W < p.fs * 24 ? 9 : 18);
-    for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
+    for (const p of P) { p.st = {sig: '', wraps: [], own: keep(p.el), kids: []}; if (p.kids && !p.was) for (const k of p.el.children) if (blockish(k) && !k.style.textAlign) p.st.kids.push([k, getComputedStyle(k).textAlign]); done.set(p.el, p.st); set(p.el, 'text-align', 'left'); set(p.el, 'text-wrap', 'wrap'); if (!p.chars) set(p.el, 'word-break', 'keep-all'); else if (p.auto) set(p.el, 'word-break', 'normal'); if (p.ow) p.el.style.overflowWrap = 'break-word'; }
     for (const p of P) for (const [k, a] of p.st.kids) if (!k.style.textAlign) k.style.textAlign = a;   // 안쪽 덩이는 저마다 하던 정렬 그대로
     for (const p of P) { words(p); if (p.len >= (p.chars ? 20 : MINCH)) { measure(p); p.h0 = p.h; } else p.no = 1; }
     const F = P.filter(p => !p.no && floated(p)); if (F.length) edges(F);
     for (const p of P) if (!p.no) p.d = p.kids ? 0 : pick(p);
-    for (const p of P) if (!p.no && !p.was && p.gap > .55) { p.no = p.plain = 1; p.d = 0; }   // 앱이 왼쪽 정렬로 둔 좁은 칸에서 낱말 사이가 한 글자 가까이 벌어질 바에는 왼쪽 그대로
+    if (!ALL) for (const p of P) if (!p.no && !p.was && p.gap > .55) { p.no = p.plain = 1; p.d = 0; }   // 앱이 왼쪽 정렬로 둔 좁은 칸에서 낱말 사이가 한 글자 가까이 벌어질 바에는 왼쪽 그대로
     for (const p of P) if (p.d) set(p.el, 'letter-spacing', (p.ls0 + p.d).toFixed(4) + 'em');
     for (const p of P) if (p.d) { for (const w of p.words) if (w.same) w.ls = (p.ls0 + p.d) * p.fs / w.fs; measure(p); }   // 물려받은 자간은 px로 온다
     const X = P.filter(p => p.d && p.chars && p.h > p.h0 + 1);   // 셈과 달리 줄이 늘었으면 기준 자간을 되돌림(카드 높이 그대로)
@@ -226,7 +239,7 @@
       for (const row of p.rows || rows(p)) { if (row.last || row.cut || !row.ws.length) continue; lines++;
         const seg = []; let cur = null, wt = 0;
         for (const w of row.ws) { if (w.atom || w.multi) { cur = null; continue; } if (cur && cur.node === w.node) { wt += (w.s - cur.e + w.ch) * w.fs; cur.e = w.e; } else { seg.push(cur = {node: w.node, s: w.s, e: w.e, ls: w.ls}); wt += w.ch * w.fs; } }
-        const e = wt ? Math.min(CAP, room(edge(p, row) - row.right) / wt) : 0; if (e < .0015) continue;
+        const e = wt ? Math.min(p.cap, room(edge(p, row) - row.right) / wt) : 0; if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
     for (const p of P) if (p.kids && !p.no) p.h = p.el.getBoundingClientRect().height;   // 안쪽 문단의 자간이 바뀐 뒤 높이
     for (const p of P) { if (p.no) continue;
@@ -234,7 +247,7 @@
     }
     let back = 0;
     for (const p of P) if (p.st.wraps.length && (Math.abs(p.el.getBoundingClientRect().height - p.h) > 1 || p.st.wraps.some(b => b.getClientRects().length > 1))) p.bad = 1;
-    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; } if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
+    for (const p of P) { if (p.bad) { undo(p.el, p.st); back++; p.el.setAttribute('data-tf-back', '1'); } else p.el.removeAttribute('data-tf-back'); if (p.plain) { const o = p.st.own[0]; p.el.style.removeProperty('text-align'); if (o[1]) p.el.style.setProperty(...o); continue; } set(p.el, 'text-align', 'justify'); set(p.el, 'text-align-last', 'left'); }
     for (const p of P) p.st.sig = sigOf(p.el);
     const s = TextFit.stats; s.paras += P.length; s.lines += lines; s.back += back; s.ms += performance.now() - t0; s.runs++; s.lastMs = performance.now() - t0; s.lastN = P.length;
   }
@@ -253,8 +266,11 @@
   let hot = new WeakMap(); const wid = new WeakMap();   // 마지막 폭 · 짧은 사이 다시 잰 횟수(옆 칸과 폭을 주고받으며 끝없이 도는 것을 끊는다)
   const calm = el => { const t = performance.now(), h = hot.get(el); if (!h || t - h.t > 3000) { hot.set(el, {t, n: 1}); return true; } return ++h.n <= 6; };
   let vw = innerWidth; addEventListener('resize', () => { if (innerWidth !== vw) { vw = innerWidth; hot = new WeakMap(); } });
-  const ro = OFF ? null : new ResizeObserver(es => { for (const e of es) { const w = e.contentRect.width, was = wid.get(e.target); wid.set(e.target, w); if (w && (was == null || Math.abs(was - w) >= 1) && calm(e.target)) q.add(e.target); } if (q.size) soon(); });
-  const watch = (el, quiet) => { if (!seen.has(el)) { if (el.closest(SKIP)) return; seen.add(el); if (quiet) wid.set(el, el.clientWidth - num(getComputedStyle(el).paddingLeft) - num(getComputedStyle(el).paddingRight)); ro.observe(el); } else if (!quiet) q.add(el); };
+  // 짧은 사이 폭이 너무 자주 바뀐 문단은 버리지 않고 잠잠해진 뒤(3.2초) 한 번 더 본다(12/12 — 탭을 바꾼 직후 Desk 글이 안 다듬어지던 것)
+  const later = new Set(); let lt = 0;
+  const retry = el => { later.add(el); if (!lt) lt = setTimeout(() => { lt = 0; later.forEach(x => { if (x.isConnected) q.add(x); }); later.clear(); soon(); }, 3200); };
+  const ro = OFF ? null : new ResizeObserver(es => { for (const e of es) { const w = e.contentRect.width, was = wid.get(e.target); wid.set(e.target, w); if (w && (was == null || Math.abs(was - w) >= 1)) { if (calm(e.target)) q.add(e.target); else retry(e.target); } } if (q.size) soon(); });
+  const watch = (el, quiet) => { if (!seen.has(el)) { if (el.closest(SKIP) || !own(el)) return; seen.add(el); if (quiet) wid.set(el, el.clientWidth - num(getComputedStyle(el).paddingLeft) - num(getComputedStyle(el).paddingRight)); ro.observe(el); } else if (!quiet) q.add(el); };
   function scan(root) {
     if (root.nodeType !== 1) return; if (D.nowrap === 'all') nowrap(root);
     if (root.matches(SEL)) watch(root); root.querySelectorAll(SEL).forEach(watch);
@@ -263,7 +279,8 @@
     const add = new Set();
     for (const m of ms) {
       const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!t || !t.isConnected) continue;
-      const host = t.closest(SEL); if (host) { if (host.closest(SKIP)) continue; watch(host); q.add(host); if (m.type !== 'childList') continue; }
+      let host = t.closest(SEL); while (host && !own(host)) host = host.parentElement && host.parentElement.closest(SEL);
+      if (host) { if (host.closest(SKIP)) continue; watch(host); q.add(host); if (m.type !== 'childList') continue; }
       for (const n of m.addedNodes) if (n.nodeType === 1) add.add(n); else if (D.nowrap === 'all' && n.nodeType === 3) add.add(t);
     }
     add.forEach(n => { if (n.isConnected && !(n.parentElement && add.has(n.parentElement))) scan(n); });
@@ -273,10 +290,14 @@
   let ft = 0;
   function start() {
     scan(document.body); mo.observe(document.body, {childList: true, subtree: true, characterData: true});
-    const F = document.fonts, again = () => { clearTimeout(ft); ft = setTimeout(() => { gen++; document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth) q.add(el); }); soon(); }, 200); };
+    // 접힌 칸(details)을 열면 안쪽 글을 곧바로 다시 본다 — 폭 감시만으로는 겹친 접힌 칸에서 놓치는 일이 있었다(12/12 Lens)
+    // 주소 # 로 탭을 바꾸는 화면(브리프)은 바꾼 뒤 보이는 글을 한 번 더 훑는다
+    addEventListener('hashchange', () => setTimeout(() => { document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth && own(el) && !el.closest(SKIP)) { watch(el, true); q.add(el); } }); soon(); }, 400));
+    document.addEventListener('toggle', e => { const d = e.target; if (!d.open || !d.querySelectorAll) return; d.querySelectorAll(SEL).forEach(el => { if (own(el) && !el.closest(SKIP)) { watch(el, true); q.add(el); } }); soon(); }, true);
+    const F = document.fonts, again = () => { clearTimeout(ft); ft = setTimeout(() => { gen++; document.querySelectorAll(SEL).forEach(el => { if (el.offsetWidth && own(el)) q.add(el); }); soon(); }, 200); };
     if (F && F.addEventListener) F.addEventListener('loadingdone', again); else if (F && F.ready) F.ready.then(again);
   }
-  const TextFit = window.TextFit = {v: 3, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
-    run(root = document.body) { if (OFF) return; const a = [...root.querySelectorAll(SEL)]; if (root.matches(SEL)) a.unshift(root); mine(() => tune(a)); }, reset};
+  const TextFit = window.TextFit = {v: 4, on: !OFF, stats: {paras: 0, lines: 0, back: 0, ms: 0, runs: 0, lastMs: 0, lastN: 0}, nowrap,
+    run(root = document.body) { if (OFF) return; const a = [...root.querySelectorAll(SEL)].filter(own); if (root.matches(SEL) && own(root)) a.unshift(root); mine(() => tune(a)); }, reset, all: ALL};
   if (!OFF) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
 })();
