@@ -10993,6 +10993,45 @@
    }
   },
   {
+   "name": "radar-consensus",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "20 10 * * *",
+    "10 21 * * *"
+   ],
+   "after": [
+    "yf-est:changed",
+    "fh-earnings:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-consensus.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/radar/consensus.py --hub ."
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, JSON 몇 개)",
+   "commit": {
+    "paths": [
+     "core/radar/consensus.json"
+    ],
+    "message": "실적 레이더 발표 직전 컨센서스 고정 {kst_date} {kst_hm}(서버 radar-consensus)"
+   },
+   "where": "server",
+   "where_why": "yf-est·fh-earnings가 서버에서 쓴 풀 파일 바로 뒤에 — 키 없음, AI 0",
+   "need_1201": "아니오",
+   "note": "B 일감 20261212-1005 1번(감사 §5-6, 석스님 12/12 07:43 \"어닝콜이 매우 고급스러운 자료인데 … 10도 못 얻는 느낌\"): core/radar/consensus.py — yf_est_q0(45일만 보관)·yf_est(+1q·애널리스트 수)·Finnhub 일정에서 회사·분기마다 발표 직전 컨센서스를 core/radar/consensus.json에 고정(발표 시각 지나면 frozen). v2_build 성적표(co.beat)가 읽음. 가벼운 signal 줄, 하루 2번 + yf-est·fh-earnings 바뀌면 뒤따라"
+  },
+  {
    "name": "numcheck-daily",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
