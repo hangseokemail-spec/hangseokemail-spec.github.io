@@ -117,7 +117,9 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
                 if rk in seen:   # 한 카드에 같은 방이 match·alias로 두 번 — 한 번만 셈
                     continue
                 seen.add(rk)
-                y = ((r or {}).get('label') or {}).get('Y4')
+                lb_ = (r or {}).get('label') or {}
+                # 채널 학습 입력은 방향 판정 가능 건만, 적중 = 사전 지정 대상·부호 일치(GPT 검토 결정 2, 12/13). 옛 줄(hit 칸 없음)은 Y4 그대로
+                y = (lb_.get('hit') or {}).get('Y4') if isinstance(lb_.get('hit'), dict) else lb_.get('Y4')
                 if y is not None:   # 주별은 방마다 한 번
                     w = weeks.setdefault(week_of(day), {}).setdefault(rk, [0, 0, pk])
                     w[0] += 1
@@ -178,7 +180,7 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
         if streak >= ALERT_WEEKS:
             alert.append({'room': r['match'], 'weeks': streak, 'week': last})
     return {'asof': asof, 'rooms': rows, 'weeks': wk[-12:], 'alert': alert, '_full': full_rows,
-            '_설명': '텔레그램 방 성적표(D-hq-2026-12-09-6) — 숫자만, 비공개 방은 합계 한 줄 private:나머지(다른 방 평균은 방마다 따로 셈). 적중 = 선점 채점 Y4(4주 사후 중요)=1, '
+            '_설명': '텔레그램 방 성적표(D-hq-2026-12-09-6) — 숫자만, 비공개 방은 합계 한 줄 private:나머지(다른 방 평균은 방마다 따로 셈). 적중 = 선점 채점 hit.Y4(4주, 사전 지정 대상·부호 일치 — 방향 판정 가능 건만, 12/13 결정 2)=1, '
                      '선점 = 판정 "선점 적중", logic_ratio = judge view 2↑ 비율(12/10부터). alert = 지정 방이 4주 연속 다른 방 평균보다 낮음(자동으로 빼지 않음 — 석스님께 보고).'}
 
 

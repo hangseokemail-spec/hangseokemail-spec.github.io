@@ -203,9 +203,25 @@ def _known(cid, imp, recs):
 
 
 def _y(rec):
+    """포착 y(방향 무관) — M2·M4. Y4가 안 익었으면 y5."""
     lb = (rec or {}).get('label') or {}
     y = lb.get('Y4')
     return lb.get('y5') if y is None else y
+
+
+def _verdict_w(rec, win):
+    """창별 판정(importance.py preempt가 남긴 verdicts) — 없으면(옛 줄) 대표 판정."""
+    v = (rec or {}).get('verdicts')
+    return v.get(win) if isinstance(v, dict) else (rec or {}).get('verdict')
+
+
+def _by_ver(rs):
+    """판정은 선정 당시 규칙판에 귀속(GPT 검토 결정 4) — 판(ver)별 건수."""
+    out = {}
+    for r in rs:
+        k = str(r.get('ver') or '?')
+        out[k] = out.get(k, 0) + 1
+    return out
 
 
 def _rate(vals):
@@ -288,11 +304,16 @@ def brief_metrics(P, date):
             M['M4'] = {'new': pn, 'old': po, 'n_old': n_o, 'pass': None if None in (pn, po) else pn >= po - 0.05}
             if n2 == 0:
                 why['M2'] = why['M3'] = why['M4'] = '옛 순서 카드 채점 줄이 모자람(채점 대상 = 지면 + 코드 I 상위 20) — 전략실 판정 때 재계산'
-        # M7 — 선점 구제(조용한 선행) 헛짚음률
-        q = [x for x in recs.values() if x.get('quiet') and x.get('selected') and x.get('verdict') not in (None, '대기')]
-        if q:
-            rt, n = _rate([x['verdict'] == '헛짚음' for x in q])
-            M['M7'] = {'rate': rt, 'n': n, 'pass': rt <= 0.60}
+        # M7 — 선점 구제(조용한 선행) 헛짚음률. 헛짚음 = 대상·부호 적중 아님(결정 2). 4주 ≤60%, 8주 ≤50%(3회차부터 정식), 13주는 판정 안 함
+        m7 = {}
+        for win, cap in (('Y4', 0.60), ('Y8', 0.50)):
+            q = [x for x in recs.values() if x.get('quiet') and x.get('selected') and _verdict_w(x, win) not in (None, '대기')]
+            if q:
+                rt, n = _rate([_verdict_w(x, win) == '헛짚음' for x in q])
+                m7[win] = {'rate': rt, 'n': n, 'pass': rt <= cap, 'by_ver': _by_ver(q)}
+        if m7:
+            first = m7.get('Y4') or m7.get('Y8')
+            M['M7'] = dict(first, w=m7)
         else:
             why['M7'] = '라벨 익은 구제 글 없음'
         # M8 — K 아래 1/3 대 위 1/3 선점 적중률(수집만)
@@ -307,10 +328,14 @@ def brief_metrics(P, date):
     m5 = _load(P.m5) or {}
     a = (m5.get('adopted_p_shadow_0.09') or {}).get('mean')
     o = (m5.get('old_gate_NW_1sigma') or {}).get('pass')
+    import gate as _G
     if a is None:
         why['M5'] = 'core/thesis/memory/m5.json 없음(gate.py m5)'
+    elif m5.get('seed') in _G.TUNE_SEEDS:   # 0.09를 정할 때 본 씨앗 — 판정에 안 씀(결정 3)
+        M['M5'] = {'new': a, 'old': o, 'pass': None, 'at': m5.get('at'), 'seed': m5.get('seed')}
+        why['M5'] = '문턱 조정에 쓴 씨앗으로 잰 값 — 다른 씨앗으로 다시 잼(gate.py m5 / m5_real.py)'
     else:
-        M['M5'] = {'new': a, 'old': o, 'pass': a <= 0.10, 'at': m5.get('at')}
+        M['M5'] = {'new': a, 'old': o, 'pass': _G.m5_ok(m5), 'at': m5.get('at'), 'seed': m5.get('seed')}
     # M6 — 놓침(빠른·느린 사건)
     ms = [m for m in _jl(P.misses) if FREEZE_FROM <= str(m.get('day') or '') <= date]
     M['M6'] = {'n': len(ms), 'fast': sum(1 for m in ms if m.get('kind', 'fast') == 'fast'),

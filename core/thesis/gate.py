@@ -11,10 +11,14 @@
      대리 최대값 분포에서 차지하는 자리 = 가족 p = (1 + #{대리 최대 ≥ 관측 최대}) / (1 + 500).
   3. 두 단계: 그림자 = 가족 p ≤ 0.09(설계 0.10을 M5 뒤 동결 전에 조임) & 최대 조합의 앞·뒤 절반 부호 같음 & 기전·맞수 한 줄(memory.py pending이 지킴)
               공식 = 가족 p ≤ 0.05 & σ(s) ≥ 0.5 & 그림자 6주(memory.py replay가 지킴, 동결 중엔 회차 판정일에만)
-  4. 모든 시도는 core/thesis/memory/trials.jsonl(memory.py가 씀). 월 통과 수 ≤ 시도 수×0.10이면 그 달 통과분 전부 '가설'로 강등.
+  4. 모든 시도는 core/thesis/memory/trials.jsonl(memory.py가 씀). 달별 통과율은 감시만 한다 — '월 통과 ≤ 시도×0.10이면 강등' 줄은
+     12/13 GPT 검토 결정 3으로 지움(낮은 통과율을 벌하고 높은 통과율을 허용하던 부등식). 거짓 통과는 M5로만 잰다.
+  5. M5 = 문턱 조정에 안 쓴 난수 씨앗(TUNE_SEEDS 밖)으로 사전등록 조합 전체 탐색을 되풀이한 거짓 통과율. 0.09 결정 씨앗(5·6·7)으로 잰 값은
+     판정에 쓰지 않는다. 확인용 결과를 본 뒤 문턱을 다시 바꾸면 새 씨앗(USED_SEEDS 밖)으로 다시 잰다.
 고리 강도 s = '실제일 확률'의 로그오즈
   s0 = logit(π0): 통계 쌍 0.03 / 판 안 기전 0.10 / 독립 뿌리 둘의 인과 주장 0.15 / 사람이 쓴 고리 0.5. 판과 같은 방향 +0.7, 어긋남 −0.7.
-  증거 s += ln BF, BF = min(20, 1/(−e·p·ln p)) — 자료 구간이 앞 증거 끝에서 20영업일(28일) 이상 떨어진 것만.
+  증거 s += ln BF, BF = min(20, 1/(−e·p·ln p)) — p < 1/e에서만. p ≥ 1/e면 BF = 1(가산 0) — 식을 그대로 쓰면 p=0.99에서 약 37이
+  상한 20으로 잘려 약한 결과가 최강 지지가 된다(12/13 GPT 검토 결정 1). 자료 구간이 앞 증거 끝에서 20영업일(28일) 이상 떨어진 것만.
   에피소드(켜짐→lag 지남 1회 = 1건) 적중 s += ln(0.65/p0), 실패 s += ln(0.35/(1−p0)). 감쇠 s ← s0 + (s−s0)·e^(−Δ/τ), τ = 26주.
   판정 Beta(10p0+적중, 10(1−p0)+실패): P(률 > p0) ≥ 0.8 신뢰, < 0.2 쉼, 12건 전 '참고'. ('6주 연속' 쉼 규칙은 폐지 — lines.py 몫)
 국면: 고리 예측 오차 CUSUM S = max(0, S + e − 0.5)(적중 e=0, 실패 e=1) > 4, 또는 '늦음' 2주 5건 초과 → regime_flag 4주.
@@ -39,7 +43,10 @@ CHG = 20                    # 변환: 20관측 변화
 LEVEL_PHI_MAX = 0.9         # 이 위 수준값은 변화값으로만
 P_SHADOW, P_FORMAL = 0.09, 0.05   # 그림자 문턱: 설계 0.10 → M5(12/9 씨앗 5·6, 0.093·0.106)에서 10% 경계라 동결 전 0.09로 조임(씨앗 5·6·7 = 0.083·0.097·0.090)
 SHADOW_WEEKS = 6
-MONTH_CAP = 0.10
+MONTH_CAP = 0.10            # 감시용 비교 값만(강등에 안 씀 — 결정 3)
+TUNE_SEEDS = (5, 6, 7)      # 그림자 문턱 0.09를 정할 때 본 씨앗(12/9) — M5 판정에 쓰지 않음
+USED_SEEDS = TUNE_SEEDS + (12,)   # 12 = 12/12 실제 풀 확인(m5_real, 0.088). 문턱을 또 바꾸면 이 밖의 씨앗으로
+M5_SEED = 20261213          # 다음 확인용 기본 씨앗(조정에 안 씀)
 MIN_N = 8
 PI0 = {'stat': 0.03, 'mech': 0.10, 'roots2': 0.15, 'hand': 0.5}
 FRAME_ADJ = 0.7
@@ -303,7 +310,7 @@ def sigmoid(s):
 def bf(p):
     if p is None or p <= 0:
         return BF_MAX
-    if p >= 1 / math.e:        # 이 위에선 1/(−e·p·ln p) ≤ 1 — 증거 없음
+    if p >= 1 / math.e:        # 이 위에선 1/(−e·p·ln p) ≤ 1, p→1이면 다시 커져 상한 20에 닿음 — 증거 없음(가산 0, 결정 1)
         return 1.0
     return min(BF_MAX, 1.0 / (-math.e * p * math.log(p)))
 
@@ -443,8 +450,9 @@ def _sim_series(rnd, days, kind):
     return list(zip(days, out))
 
 
-def m5(runs=1000, n_surr=N_SURR, old_runs=200, seed=5, today='2026-12-09', log=None):
-    """무작위 쌍 runs번 → 새 문 그림자 통과율(가족 p≤0.10 & 절반) · 공식 p 통과율 · 옛 문(NW 1σ 류) 통과율(old_runs번)."""
+def m5(runs=1000, n_surr=N_SURR, old_runs=200, seed=M5_SEED, today='2026-12-09', log=None):
+    """무작위 쌍 runs번 → 새 문 그림자 통과율(가족 p≤문턱 & 절반) · 공식 p 통과율 · 옛 문(NW 1σ 류) 통과율(old_runs번).
+    쌍마다 사전등록 조합 전체(변환×대상×시차)의 최대 |ρ|로 한 번 판정 = '전체 탐색' 1회. 판정용(m5_ok)은 TUNE_SEEDS 밖 씨앗만."""
     rnd = random.Random(seed)
     days = _bdays(today, 520)   # 약 2년
     t0 = time.time()
@@ -469,7 +477,7 @@ def m5(runs=1000, n_surr=N_SURR, old_runs=200, seed=5, today='2026-12-09', log=N
     return {'runs': n, 'n_surr': n_surr, 'new_shadow_pass': round(new_pass / n, 4) if n else None,
             'new_formal_p_pass': round(formal / n, 4) if n else None, 'p_le_shadow': round(unif, 4) if unif is not None else None, 'p_shadow': P_SHADOW,
             'old_gate': old, 'cache_cells': len(_NULL), 'sec': round(time.time() - t0, 1), 'seed': seed,
-            'ok': (new_pass / n <= 0.10) if n else None, 'at': today}
+            'ok': (new_pass / n <= 0.10) if n else None, 'at': today, 'tuning_seed': seed in TUNE_SEEDS}
 
 
 def old_gate_rate(runs, seed, today):
@@ -496,6 +504,14 @@ def old_gate_rate(runs, seed, today):
         L._FIX = old_fix
         L._RC.clear()
     return {'runs': n, 'pass': round(passed / n, 4) if n else None}
+
+
+def m5_ok(doc):
+    """M5 판정 — 문턱 조정에 쓴 씨앗(TUNE_SEEDS)으로 잰 값은 None(판정 안 함). 값 ≤ 0.10이면 True."""
+    if not isinstance(doc, dict) or doc.get('seed') in TUNE_SEEDS:
+        return None
+    v = (doc.get('adopted_p_shadow_0.09') or {}).get('mean') if isinstance(doc.get('adopted_p_shadow_0.09'), dict) else doc.get('new_shadow_pass')
+    return None if v is None else v <= 0.10
 
 
 # ── 시험 ──
@@ -527,6 +543,12 @@ def selftest():
     assert not add_evidence(e, 0.002, '2026-01-10', '2024-01-10', '2026-01-10')       # 겹침 — 별개 증거 아님
     assert add_evidence(e, 0.04, '2026-03-01', '2026-02-01', '2026-03-01')
     assert bf(0.5) == 1.0 and bf(1e-6) == BF_MAX
+    # 결정 1(12/13): p ≥ 1/e → 가산 0. 시험 p = 0.05·0.5·0.99·1
+    assert abs(bf(0.05) - 1 / (math.e * 0.05 * -math.log(0.05))) < 1e-9 and 2.4 < bf(0.05) < 2.5
+    assert bf(0.5) == 1.0 and bf(0.99) == 1.0 and bf(1.0) == 1.0 and bf(1 / math.e) == 1.0
+    assert math.log(bf(0.99)) == 0.0 and bf(0.99) < bf(0.05) < bf(0.001)                   # 약한 결과가 강한 지지보다 커지지 않음
+    assert min(BF_MAX, 1.0 / (-math.e * 0.99 * math.log(0.99))) == BF_MAX                  # 옛 식이면 p=0.99가 상한 20 — 고친 까닭
+    assert m5_ok({'seed': 12, 'adopted_p_shadow_0.09': {'mean': 0.088}}) is True and m5_ok({'seed': 6, 'new_shadow_pass': 0.097}) is None
     lo = e['lo']
     episode(e, True, 0.5)
     assert e['lo'] > lo
@@ -557,7 +579,7 @@ def main():
     m.add_argument('--runs', type=int, default=1000)
     m.add_argument('--surr', type=int, default=N_SURR)
     m.add_argument('--old', type=int, default=200)
-    m.add_argument('--seed', type=int, default=5)
+    m.add_argument('--seed', type=int, default=M5_SEED)
     m.add_argument('--out')
     sub.add_parser('selftest')
     x = ap.parse_args()

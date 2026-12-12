@@ -166,6 +166,55 @@ def rooms_lines(path=None):
             f'- 지정 방: {pk} / 다른 방 평균 적중 {oavg} · 4주 연속 부진 {al}(자동으로 빼지 않음 — 석스님께 보고)', '']
 
 
+def _ledger_series(sid):
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'data'))
+    import ledger
+    r = ledger.get_series([sid])
+    rows = r.get(sid) if isinstance(r, dict) else None
+    out = []
+    for x in rows or []:
+        d, v = (x.get('date'), x.get('value', x.get('v'))) if isinstance(x, dict) else (x[0], x[1])
+        if d and isinstance(v, (int, float)):
+            out.append((str(d)[:10], float(v)))
+    return sorted(out)
+
+
+def c_watch_score(ledger_dir, start, end, series_fn=None):
+    """C 변방 비공개 관찰(12/13 GPT 검토 결정 20) 채점 — L/digest/day/<날짜>/c_watch.json(start < 날짜 ≤ end)의 한 건마다
+    check_by가 end 이전이면: 후속 계열 ind가 적은 날 → check_by 사이 dir 방향으로 움직였나(맞음·틀림), 값이 없으면 미관측.
+    숫자만 돌려준다(카드·계열 이름 없음 — 보고서는 공개 허브)."""
+    series_fn = series_fn or _ledger_series
+    out = {'n': 0, '맞음': 0, '틀림': 0, '미관측': 0, '대기': 0}
+    for p in sorted(glob.glob(os.path.join(ledger_dir or '', 'digest', 'day', '????-??-??', 'c_watch.json'))):
+        d = os.path.basename(os.path.dirname(p))
+        if not (start < d <= end):
+            continue
+        try:
+            doc = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        for w in (doc if isinstance(doc, list) else [doc]):
+            if not isinstance(w, dict) or not w.get('ind'):
+                continue
+            out['n'] += 1
+            by = str(w.get('check_by') or '')[:10]
+            if not by or by > end:
+                out['대기'] += 1
+                continue
+            try:
+                rows = series_fn(w['ind'])
+            except Exception:  # noqa: BLE001
+                rows = []
+            a = [v for x, v in rows if x <= d]
+            b = [v for x, v in rows if d < x <= by]
+            if not a or not b:
+                out['미관측'] += 1
+                continue
+            sg = -1 if str(w.get('dir')) == '-' else 1
+            out['맞음' if sg * (b[-1] - a[-1]) > 0 else '틀림'] += 1
+    return out
+
+
 def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None, rooms_path=None):
     """회차 보고 한 장(마크다운)."""
     ri = round_info(n)
@@ -179,6 +228,7 @@ def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None, rooms_
             except ValueError:
                 pass
     pr = preempt_ripe(recs, n) if recs else {}
+    cw = c_watch_score(os.environ.get('LEDGER_DIR'), ri['window'][0], end) if os.environ.get('LEDGER_DIR') else None
     L = [f'# 뇌 로직 {n}회차 판정 — {ri["date"]} ({ri["focus"]})', '',
          f'- 기간: {ri["window"][0]} 다음 날 ~ {end} · 지표 계산한 날 {days}일 · 정식 라벨 {", ".join(ri["labels"])} (13주는 기록만)',
          f'- 원칙(final.md 10절): 문턱 못 넘은 항만, 최대 {MAX_FIX}항, 전후 값·이유를 결정 장부에. 앞보기 기본 2개월·최대 3개월.', '']
@@ -194,6 +244,8 @@ def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None, rooms_
         L += [f'| {w} | {v["n"]} | {v["filled"]} | {v["y1"]} |' for w, v in pr.items()]
         L.append('')
     L += rooms_lines(rooms_path)
+    if cw is not None:
+        L += ['- C 변방 비공개 관찰(결정 20): ' + ' · '.join(f'{k} {v}' for k, v in cw.items()), '']
     L += [f'## 3. 고칠 후보 (최대 {MAX_FIX}항)', '', '| # | 지표 | 고칠 것(무게·문턱·고리 trigger·lag) | 전 값 | 후 값 | 이유 |', '|---|---|---|---|---|---|']
     fx = fixes or []
     for i in range(MAX_FIX):
@@ -228,6 +280,14 @@ def selftest():
     md = report(2, date='2027-02-12', preempt_path=pp, mdir=td, fixes=ok)
     assert '고칠 후보 (최대 3항)' in md and '| Y4 | 2 | 0.5 | 1 |' in md and '지난 회차에 고친 것' in md and 'Y13 |' not in md
     assert '지난 회차' not in report(1, mdir=td)
+    # 결정 20: C 변방 관찰 채점 — 오름 맞음 · 내림 틀림 · 값 없음 미관측 · 확인일 전 대기
+    lg = tempfile.mkdtemp()
+    os.makedirs(os.path.join(lg, 'digest', 'day', '2026-12-20'))
+    json.dump([{'card': 'c1', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-01-10'}, {'card': 'c2', 'ind': 'S:UP', 'dir': '-', 'check_by': '2027-01-10'},
+               {'card': 'c3', 'ind': 'S:NONE', 'dir': '+', 'check_by': '2027-01-10'}, {'card': 'c4', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-02-20'}],
+              open(os.path.join(lg, 'digest', 'day', '2026-12-20', 'c_watch.json'), 'w'))
+    fs = lambda sid: [('2026-12-19', 1.0), ('2027-01-05', 2.0)] if sid == 'S:UP' else []
+    assert c_watch_score(lg, '2026-12-12', '2027-01-13', fs) == {'n': 4, '맞음': 1, '틀림': 1, '미관측': 1, '대기': 1}
     print('brain_rounds selftest 통과 — 1회차', round_date(1), '· 2회차', round_date(2), '· 3회차', round_date(3))
     return 0
 

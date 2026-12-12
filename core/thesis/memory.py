@@ -13,7 +13,7 @@
   core/thesis/memory/retest.jsonl       재공고화로 생긴 '시차·조건 재시험' 일감 줄
   core/thesis/memory/journal/<날짜>.json 주간 기억 일지(석코노미 Verdict '이번 주 기억 일지' 세 칸)
   core/thesis/memory/trials.jsonl       빠른 트랙 시도 전부(새 문 gate.py + 옛 문 그림자) — 뇌 로직 7
-  core/thesis/memory/trials_month.json  달별 시도·통과 수와 강등 판정
+  core/thesis/memory/trials_month.json  달별 시도·통과 수·통과율(감시만 — 강등 없음, 12/13 결정 3)
   core/thesis/memory/regime.json        국면 깃발(CUSUM·늦음) — triage·importance가 읽음
   core/thesis/memory/status_hist.jsonl  논리 카드 지표 상태 하루 한 줄(거리 바뀜 판정용)
   core/thesis/memory/miss_review.json   놓침 '지금 알려도 의미' 판정 → core/seokonomy/indepth_candidates/<토>.json(1순위)
@@ -667,7 +667,9 @@ def _in_freeze(today):
 
 
 def _month_cap(doc, today, write=True):
-    """닫힌 달마다 한 번: 새 문 시도 수·통과 수. 통과 ≤ 시도×0.10이면 그 달 통과 고리를 '가설'로 강등(그림자에 묶고 공식 금지)."""
+    """닫힌 달마다 한 번: 새 문 시도 수·통과 수·통과율을 감시용으로만 적는다. 강등하지 않는다(→ 늘 []).
+    옛 '통과 ≤ 시도×0.10이면 그 달 통과분 강등' 줄은 12/13 GPT 검토 결정 3으로 지움 — 실제 통과율과 무작위 자료의 거짓 통과율이
+    섞였고, 낮은 통과율을 벌했다. 거짓 통과는 M5(gate.py, 조정에 안 쓴 씨앗)로만 잰다. doc은 옛 호출 모양을 지키려고 받기만 함."""
     tm = L.load_json(P['trials_month'], {}) or {}
     tm.setdefault('months', {})
     rows = [t for t in _jl(P['trials']) if t.get('gate') and t.get('verdict') in ('통과', '탈락')]
@@ -678,32 +680,18 @@ def _month_cap(doc, today, write=True):
         b['tries'] += 1
         b['pass'] += t['verdict'] == '통과'
     cur = today[:7]
-    demoted = []
     for m, b in sorted(by.items()):
         rec = tm['months'].setdefault(m, {})
         rec.update(b)
-        if m >= cur:
-            rec['closed'] = False
-            continue
-        if rec.get('closed'):
-            continue
-        rec['closed'] = True
-        rec['demote'] = bool(b['pass'] and b['pass'] <= b['tries'] * G.MONTH_CAP)
-        if rec['demote']:
-            for ln in doc.get('lines') or []:
-                g = (ln.get('memory') or {}).get('gate') or {}
-                if ln.get('origin') == 'memory' and g.get('month') == m and not ln.get('promoted_before_cap'):
-                    ln['state'] = '그림자'
-                    ln['demoted'] = '가설'
-                    ln.pop('formal_wait', None)
-                    demoted.append(ln['id'])
-            log('달 통과 강등', day=today, month=m, tries=b['tries'], passed=b['pass'], lines=demoted)
-    tm['_설명'] = ('새 빠른 트랙 문 달별 시도·통과 수(값 없음). 닫힌 달의 통과 수가 시도×0.10 이하면 그 달 통과분 전부 가설로 강등 '
-                  '— final.md 3-4 ⑤. core/thesis/memory.py')
+        rec['rate'] = round(b['pass'] / b['tries'], 4) if b['tries'] else None
+        rec.pop('demote', None)
+        rec['closed'] = m < cur
+    tm['_설명'] = ('새 빠른 트랙 문 달별 시도·통과 수·통과율(값 없음) — 감시만, 강등 없음(12/13 GPT 검토 결정 3). '
+                  '거짓 통과는 M5(core/thesis/gate.py m5, 문턱 조정에 안 쓴 씨앗). core/thesis/memory.py')
     tm['updated'] = today
     if write:
         _wj(P['trials_month'], tm)
-    return demoted
+    return []
 
 
 def _want(ln):
@@ -853,7 +841,7 @@ def replay(today=None, write=True):
             log('굳음', day=today, line=ln['id'], lo=e.get('lo'))
         elif ok and not ln.get('formal_wait'):
             ln['formal_wait'] = today               # 문은 넘음 — 다음 회차 판정일에 올림
-    # 2-2) 달마다: 통과 수 ≤ 시도 수 × 0.10이면 그 달 통과분 전부 '가설'로 강등(우연과 못 가름)
+    # 2-2) 달마다: 시도·통과 수는 감시만(강등 줄은 12/13 결정 3으로 지움)
     out['demoted'] = _month_cap(doc, today, write)
     # 3) 재공고화·장기 강도: lines_status 채점(recent) 새 줄만
     stt = L.load_json(L.STATUS, {}).get('lines') or {}
@@ -1785,9 +1773,9 @@ def selftest():
         # 다시 보이면 문턱 절반
         st, tr = add('px:BB', 'px:CC', 'card', day='2026-01-28')
         assert st == '다시 배움' and _need(tr)[1] == 2
-        # 달 통과 강등: 12월 시도 1·통과 1 → 1 > 0.1 → 강등 없음 / 시도 20·통과 2 → 2 ≤ 2 → 강등
+        # 달 통과율은 감시만(결정 3, 12/13): 12월 시도 1·통과 1 / 2월 시도 21·통과 2 — 어느 쪽도 강등 없음
         tm = json.load(open(P['trials_month']))
-        assert tm['months']['2025-12']['closed'] and not tm['months']['2025-12']['demote'], tm
+        assert tm['months']['2025-12']['closed'] and 'demote' not in tm['months']['2025-12'], tm
         for i in range(19):
             _ajl(P['trials'], {'at': '2026-02-0%d' % (1 + i % 9), 'gate': 'g', 'verdict': '탈락'})
         _ajl(P['trials'], {'at': '2026-02-10', 'gate': 'g', 'verdict': '통과'})
@@ -1797,9 +1785,11 @@ def selftest():
                             'sign': '+', 'why': 'w', 'rival': 'r', 'memory': {'gate': {'month': '2026-02', 'formal_p_ok': True}}})
         json.dump(d2, open(L.LINES, 'w'))
         rp = replay('2026-03-02')
-        assert rp['demoted'] == ['L-m-9'], rp
+        assert rp['demoted'] == [], rp
         l9 = next(x for x in json.load(open(L.LINES))['lines'] if x['id'] == 'L-m-9')
-        assert l9['state'] == '그림자' and l9['demoted'] == '가설'
+        assert 'demoted' not in l9, l9
+        tm = json.load(open(P['trials_month']))['months']['2026-02']
+        assert tm['closed'] and tm['tries'] == 21 and tm['pass'] == 2 and tm['rate'] == round(2 / 21, 4) and 'demote' not in tm, tm
         # 에피소드: 사람 고리 켜짐 → lag 지나 채점, CUSUM 쌓임
         json.dump({'lines': {'L-x-1': {'state': L.ON, 'since': '2025-12-01'}}}, open(L.STATUS, 'w'))
         rp = replay('2026-03-03')
