@@ -3,7 +3,7 @@
  "us_date": "2026-12-11",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-12 13:47 KST",
+ "made": "2026-12-12 13:49 KST",
  "items": [
   {
    "id": "tg",
@@ -207,6 +207,39 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "brief_lens",
+   "app": "석스 브리프 Lens",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "lens/latest.json 2026-12-12 (넘김 2026-12-11)",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "report_card",
+   "app": "리포트 카드(어제 고른 것)",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "2026-12-11 고름 1편 · 카드 안 된 것 0편",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "brief_pub",
+   "app": "석스 브리프 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-12 제5호",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -219,10 +252,16 @@
    "at": "13:47",
    "mode": "retry",
    "summary": "late 6 · ok 12"
+  },
+  {
+   "at": "13:49",
+   "mode": "audit",
+   "summary": "late 6 · ok 15"
   }
  ],
  "retried": [
   "nd-research-gpt"
  ],
- "summary": "late 6 · ok 12"
+ "summary": "late 6 · ok 15",
+ "letter": "core/signal/hq/inbox/20261212-1349-아침점검.md"
 }
