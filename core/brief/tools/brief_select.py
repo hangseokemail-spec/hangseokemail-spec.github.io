@@ -571,8 +571,12 @@ VAULT_SLATE = os.path.join(HUB, 'core', 'brief', 'vault', 'slate')
 
 def _sha(p):
     import hashlib
+    h = hashlib.sha256()
     try:
-        return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
+        with open(p, 'rb') as fh:
+            for blk in iter(lambda: fh.read(1 << 20), b''):
+                h.update(blk)
+        return h.hexdigest()[:16]
     except OSError:
         return None
 
@@ -605,12 +609,23 @@ def freeze(date, cards, recent, out, root=None, rehearsal=False, inputs=(), vaul
            'top3': {k: list(((out.get('shadow') or {}).get(k) or [])[:3]) for k in ('old', 'new', 'used')},   # 옛 순서·현행 점수순·실제 배치순
            '_설명': '결정 21번(GPT 검토 12/13) — 같은 후보로 옛 순서·현행 점수순·실제 배치순 상위 3건을 그림자 재생(재생 코드는 1/10 월간 판정 전까지). 보유·비중 없음.'}
     d = vault or (os.path.join(HUB, 'core', 'brief', 'rehearsal', date) if rehearsal else VAULT_SLATE)
-    p = os.path.join(d, 'slate-frozen.json' if rehearsal and not vault else f'{date}.json')
-    if os.path.exists(p):
-        p = p[:-5] + f'-{now:%H%M}.json'
+    base = os.path.join(d, 'slate-frozen' if rehearsal and not vault else date)
     os.makedirs(d, exist_ok=True)
-    open(p, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False, indent=1) + '\n')
-    return p
+    body = (json.dumps(doc, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
+    tmp = os.path.join(d, f'.{os.path.basename(base)}.{os.getpid()}.tmp')
+    with open(tmp, 'wb') as fh:   # 완성본을 임시 파일에 쓴 뒤 덮어쓰지 않는 이름으로 건다(두 번째 시각 8 — 같은 분·동시 실행에도 앞 기록 보존)
+        fh.write(body)
+    try:
+        for k in range(100):
+            p = base + ('.json' if k == 0 else f'-{now:%H%M}' + ('' if k == 1 else f'-{k}') + '.json')
+            try:
+                os.link(tmp, p)
+                return p
+            except FileExistsError:
+                continue
+        raise OSError('얼림 파일 이름 100개 모두 있음')
+    finally:
+        os.unlink(tmp)
 
 
 def rescue(pick, cands, fixes):

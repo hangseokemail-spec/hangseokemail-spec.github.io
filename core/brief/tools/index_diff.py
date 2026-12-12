@@ -49,6 +49,31 @@ def jload(p, d=None):
         return d
 
 
+class InputError(Exception):
+    pass
+
+
+def load_index(path=None):
+    """지수 수집 파일 — 없거나 깨지면 InputError(‘새 발표 없음’과 구별, 두 번째 시각 GPT·제미나이 2)."""
+    p = path or INDEX_FILE
+    try:
+        d = json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        raise InputError(f'지수 파일 못 읽음 {p}: {type(e).__name__}')
+    if not isinstance(d, dict) or not isinstance(d.get('items'), list):
+        raise InputError(f'지수 파일 모양 틀림 {p}(items 목록 없음)')
+    return d
+
+
+def parse_pub(s):
+    """발표 시각 → 시간대 있는 datetime 또는 None(시간대 없거나 깨짐 — 입력 오류로 따로 보고)."""
+    try:
+        t = dt.datetime.fromisoformat(str(s))
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else None
+
+
 def texts_of(front):
     out = []
     for h in (front or {}).get('hot') or []:
@@ -65,16 +90,17 @@ def texts_of(front):
 def prev_lock(ed, locked_dir=LOCKED):
     """판 ed 앞의 마지막 성공 잠금 → (판 날짜, locked_at datetime, front) 또는 (None, None, None)."""
     names = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(locked_dir, '????-??-??.json')))
-    prev = [n for n in names if n < str(ed)[:10]]
-    if not prev:
-        return None, None, None
-    d = jload(os.path.join(locked_dir, prev[-1] + '.json'), {}) or {}
-    try:
-        at = dt.datetime.fromisoformat(d.get('locked_at'))
-        at = at if at.tzinfo else at.replace(tzinfo=KST)
-    except (TypeError, ValueError):
-        at = None
-    return prev[-1], at, d.get('front') or {}
+    for n in reversed([n for n in names if n < str(ed)[:10]]):   # 깨진 최신 파일은 건너뛰고 그 앞의 유효한 잠금(두 번째 시각 4)
+        d = jload(os.path.join(locked_dir, n + '.json'), None)
+        if not isinstance(d, dict) or not isinstance(d.get('front'), dict):
+            continue
+        try:
+            at = dt.datetime.fromisoformat(d.get('locked_at'))
+            at = at if at.tzinfo else at.replace(tzinfo=KST)   # 잠금 시각은 우리 코드가 KST로 씀
+        except (TypeError, ValueError):
+            continue
+        return n, at, d['front']
+    return None, None, None
 
 
 def covers(g, text):
@@ -91,21 +117,23 @@ def _group_of(x):
             'aliases': list(getattr(ix(), 'ALIASES', {}).get(x.get('index'), [x.get('index')]))}
 
 
-def scope_items(ed, doc=None, locked_dir=LOCKED, now=None):
-    """판 범위 발표(dict 목록, id 중복 없음) — 36시간 ∪ 직전 성공 잠금 이후 미처리. 각 항목에 'why': '36h'|'since_lock'."""
-    doc = doc if doc is not None else (jload(INDEX_FILE, {}) or {})
+def scope_items(ed, doc=None, locked_dir=LOCKED, upper=None):
+    """판 범위 발표(dict 목록, id 중복 없음) — 36시간 ∪ 직전 성공 잠금 이후 미처리. 각 항목에 'why': '36h'|'since_lock'.
+    upper: 위 끝(기본 판 08:30 — 08:40 감사는 감사 시각까지, 두 번째 시각 3). 시간대 없는 pub는 meta['bad']로."""
+    doc = doc if doc is not None else load_index()
     sc = edrules.get('index_scope', ed, None) or {'hours': 36, 'since_last_lock': False}
     ref = ix().edition_ref(ed)
+    top = max(ref, upper) if upper else ref
     lo = ref - dt.timedelta(hours=int(sc.get('hours') or 36))
     p_ed, p_at, p_front = prev_lock(ed, locked_dir) if sc.get('since_last_lock') else (None, None, None)
     p_texts = texts_of(p_front)
-    out, seen = [], set()
+    out, seen, bad = [], set(), []
     for x in doc.get('items') or []:
-        try:
-            pub = dt.datetime.fromisoformat(x.get('pub'))
-        except (TypeError, ValueError):
+        pub = parse_pub(x.get('pub'))
+        if pub is None:
+            bad.append(x.get('id'))
             continue
-        if not x.get('id') or x['id'] in seen or pub > ref:
+        if not x.get('id') or x['id'] in seen or pub > top:
             continue
         why = None
         if pub >= lo:
@@ -114,15 +142,39 @@ def scope_items(ed, doc=None, locked_dir=LOCKED, now=None):
             why = 'since_lock'
         if why:
             seen.add(x['id'])
-            out.append(dict(x, why=why))
-    return out, {'ref': ref.isoformat(timespec='minutes'), 'lo': lo.isoformat(timespec='minutes'), 'prev_lock': p_ed,
+            out.append(dict(x, why=why if pub <= ref else 'after_ref'))
+    if bad:
+        print(f'index_diff: 발표 시각(시간대) 못 읽음 {len(bad)}건 — {bad[:5]}', file=sys.stderr)
+    return out, {'ref': ref.isoformat(timespec='minutes'), 'lo': lo.isoformat(timespec='minutes'), 'prev_lock': p_ed, 'bad_pub': bad,
                  'prev_lock_at': p_at.isoformat(timespec='minutes') if p_at else None}
+
+
+def _grp(ed, its, upper=None):
+    """발표 목록 → 지수별 묶음(for_edition 모양). upper가 판 08:30보다 늦으면 그 시각을 기준으로(늦은 감사)."""
+    if not its:
+        return []
+    if upper is None:
+        return ix().for_edition(ed, doc={'items': its}, hours=24 * 60)
+    keep = ix().edition_ref
+    try:
+        ix().edition_ref = lambda e: max(keep(e), upper)
+        return ix().for_edition(ed, doc={'items': its}, hours=24 * 60)
+    finally:
+        ix().edition_ref = keep
 
 
 def groups(ed, doc=None, locked_dir=LOCKED):
     """brief_select·checks가 쓰는 지수별 묶음(index_watch.for_edition 모양) — 범위만 '36시간 ∪ 직전 잠금 이후 미처리'로."""
     its, _ = scope_items(ed, doc, locked_dir)
-    return ix().for_edition(ed, doc={'items': its}, hours=24 * 60)
+    return _grp(ed, its)
+
+
+def split_covered(its, texts):
+    """발표 하나씩 다뤘나 판정(묶음 전체가 아니라 — 두 번째 시각 1) → (미처리, 다룸)."""
+    todo, done = [], []
+    for x in its:
+        (done if any(covers(_group_of(x), t) for t in texts) else todo).append(x)
+    return todo, done
 
 
 def ids(ed, doc=None, locked_dir=LOCKED):
@@ -134,19 +186,19 @@ def diff(ed, slate_doc, front=None, doc=None, locked_dir=LOCKED):
     seen = set((slate_doc or {}).get('index_ids') or [])
     its, meta = scope_items(ed, doc, locked_dir)
     new = [x for x in its if x['id'] not in seen]
-    g = ix().for_edition(ed, doc={'items': new}, hours=24 * 60) if new else []
-    tx = texts_of(front)
-    for x in g:
-        x['covered'] = any(covers(x, t) for t in tx)
+    todo, done = split_covered(new, texts_of(front))
+    g = [dict(x, covered=False) for x in _grp(ed, todo)] + [dict(x, covered=True) for x in _grp(ed, done)]
     return g, dict(meta, seen=len(seen), now=len(its), new=len(new))
 
 
-def late(ed, doc=None, locked_dir=LOCKED, editions=EDITIONS):
-    """08:40 늦은 재료 감사 — 잠긴(공개) 판이 범위의 major 발표를 다뤘나. → (miss 묶음, meta). miss가 있으면 낮 개정판 후보."""
+def late(ed, doc=None, locked_dir=LOCKED, editions=EDITIONS, now=None):
+    """08:40 늦은 재료 감사 — 잠긴(공개) 판이 범위의 발표를 다뤘나(위 끝 = 감사 시각, 발행 뒤 08:31~ 발표 포함). → (miss 묶음, meta)."""
     e = jload(os.path.join(editions, f'{ed}.json')) or jload(os.path.join(locked_dir, f'{ed}.json')) or {}
-    tx = texts_of(e.get('front'))
-    g = groups(ed, doc, locked_dir)
-    miss = [x for x in g if not any(covers(x, t) for t in tx)]
+    now = now or dt.datetime.now(KST)
+    its, _ = scope_items(ed, doc, locked_dir, upper=now)
+    todo, _d = split_covered(its, texts_of(e.get('front')))
+    g = _grp(ed, its, now)
+    miss = _grp(ed, todo, now)
     revs = [r for r in e.get('revisions') or [] if isinstance(r, dict) and r.get('kind') == '개정판']
     win = edrules.get('revise_window', ed, None) or {}
     return miss, {'edition': bool(e), 'groups': len(g), 'major_miss': sum(1 for x in miss if x.get('tier') == 'major'),
@@ -179,6 +231,24 @@ def selftest():
     assert [x['ids'] for x in g] == [['ix:d']] and g[0]['covered'] is False and m['new'] == 1, (g, m)
     g2, _ = diff('2026-12-15', {'index_ids': ['ix:a', 'ix:b']}, {'hot': [{'title': 'Z S&P 500 편출', 'fact': ['ZZ 빠짐']}]}, doc, ld)
     assert g2[0]['covered'] is True
+    # 같은 지수 두 발표 중 하나만 다룸 → 다른 하나는 미처리로 남음(두 번째 시각 1)
+    doc2 = {'items': doc['items'] + [{'id': 'ix:e', 'index': 'S&P 500', 'tier': 'major', 'kind': '편입', 'title': 'Q joins S&P 500', 'src': 'x', 'pub': '2026-12-15T07:55+09:00', 'tickers': ['QQ']}]}
+    g3, _ = diff('2026-12-15', {'index_ids': ['ix:a', 'ix:b']}, {'hot': [{'title': 'ZZ S&P 500 편출', 'fact': ['가']}]}, doc2, ld)
+    assert [(x['ids'], x['covered']) for x in g3] == [(['ix:e'], False), (['ix:d'], True)], g3
+    # 08:35 발표 — 발행 전 범위엔 없고 08:40 감사엔 있음(두 번째 시각 3)
+    doc3 = {'items': [{'id': 'ix:f', 'index': 'S&P 500', 'tier': 'major', 'kind': '편입', 'title': 'F joins S&P 500', 'src': 'x', 'pub': '2026-12-15T08:35+09:00', 'tickers': ['FF']}]}
+    assert scope_items('2026-12-15', doc3, ld)[0] == []
+    miss, mm = late('2026-12-15', doc3, ld, ld, now=dt.datetime(2026, 12, 15, 8, 40, tzinfo=KST))
+    assert [x['ids'] for x in miss] == [['ix:f']] and mm['major_miss'] == 1, (miss, mm)
+    # 시간대 없는 pub는 건너뛰고 bad로(TypeError 없음 — 두 번째 시각 4), 깨진 최신 잠금은 건너뜀
+    assert scope_items('2026-12-15', {'items': [{'id': 'ix:g', 'pub': '2026-12-15T07:00'}]}, ld)[1]['bad_pub'] == ['ix:g']
+    open(os.path.join(ld, '2026-12-13.json'), 'w').write('{깨짐')
+    assert prev_lock('2026-12-15', ld)[0] == '2026-12-12'
+    try:
+        load_index(os.path.join(tmp, 'none.json'))
+        raise AssertionError('없는 파일인데 통과')
+    except InputError:
+        pass
     # 앞 판이 이미 다룬 발표는 since_lock으로 다시 안 들어옴
     json.dump({'locked_at': '2026-12-12T08:20+09:00', 'front': {'hot': [{'title': 'XYZ S&P 500 편입', 'fact': ['가']}]}},
               open(os.path.join(ld, '2026-12-12.json'), 'w'))
@@ -203,11 +273,22 @@ def main():
         print('--date 필요')
         return 1
     rc = 0
+    try:
+        return _run(a)
+    except InputError as e:   # 입력 깨짐 = 끝 코드 1(‘새 발표 없음’ 0과 구별)
+        print(f'입력 오류: {e}', file=sys.stderr)
+        return 1
+
+
+def _run(a):
+    rc = 0
     if a.cmd == 'scope':
         its, meta = scope_items(a.date)
         out = {'ed': a.date, **meta, 'ids': [x['id'] for x in its], 'groups': [_brief(g) for g in groups(a.date)]}
     elif a.cmd == 'diff':
-        sl = jload(a.slate, {}) if a.slate else {}
+        sl = jload(a.slate, None) if a.slate else None
+        if not isinstance(sl, dict) or not isinstance(sl.get('index_ids'), list):
+            raise InputError(f'slate 못 읽음 또는 index_ids 없음({a.slate}) — 선정 때 본 발표를 몰라 전부 새것으로 배정하지 않음')
         fr = jload(a.front, {}) if a.front else None
         if isinstance(fr, dict) and 'front' in fr:
             fr = fr['front']

@@ -190,8 +190,8 @@ async function showFront(date, active) {
   const day = date ? '/' + D.cur : '', body = el.querySelector('.fr-body');
   el.querySelectorAll('.fr-ev').forEach(b => b.onclick = ev2 => { ev2.stopPropagation();
     window.__bfReturn = {hash: location.hash || '#front', top: body ? body.scrollTop : 0, p: +b.closest('[data-p]').dataset.p};
-    window.__hxOpenAfter = +b.dataset.h; location.hash = '#hot' + day; });
-  el.querySelectorAll('.fr-go').forEach(b => b.onclick = ev2 => { ev2.stopPropagation(); window.__bfFocus = {ift: +b.dataset.ift}; location.hash = '#brief' + day; });
+    window.__hxOpenAfter = {i: +b.dataset.h, hash: '#hot' + day}; location.hash = '#hot' + day; });
+  el.querySelectorAll('.fr-go').forEach(b => b.onclick = ev2 => { ev2.stopPropagation(); window.__bfFocus = {ift: +b.dataset.ift, hash: '#brief' + day}; location.hash = '#brief' + day; });
   const R0 = window.__bfRestore; window.__bfRestore = null;
   if (R0 && body) { body.scrollTop = R0.top || 0; const p = body.querySelector(`[data-p="${R0.p}"]`); if (p) { p.classList.add('fr-back'); setTimeout(() => p.classList.remove('fr-back'), 1600); } }
   if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { if (!active()) return; D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(err => console.warn('[브리프] 흐름 이름을 읽지 못했습니다.', err));
@@ -231,7 +231,7 @@ async function showBrief(date, sub, active) {
   const asof = dayOf(e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
   try {
-    await need('w1.js?v=7');
+    await need('w1.js?v=8');
     if (!active()) return;
       if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
   } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -325,7 +325,7 @@ window.windIn = windIn;
 async function showFlow(date, active) {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=7'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=8'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!active()) return;
   if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
   if (!el.querySelector('#slot-flow')) {
@@ -361,7 +361,7 @@ async function showHot(date, active) {
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
   if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
-    const k = window.__hxOpenAfter; window.__hxOpenAfter = null; if (Number.isInteger(k)) window.BRIEF_HOT.open(k); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
+    const q = window.__hxOpenAfter; window.__hxOpenAfter = null; if (q && q.hash === location.hash && Number.isInteger(q.i)) window.BRIEF_HOT.open(q.i); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
   else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
 }
 async function showEarn(date, active) {
@@ -414,6 +414,9 @@ async function route() {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined;
+  // 탭 잇기 요청은 그 주소에서 한 번만 — 다른 주소로 가면 버림(두 번째 시각 9)
+  if (window.__hxOpenAfter && window.__hxOpenAfter.hash !== hash) window.__hxOpenAfter = null;
+  if (window.__bfFocus && window.__bfFocus.hash !== hash) window.__bfFocus = null;
   const target = view === 'desk' ? $('#v-desk-in') : $('#v-' + view);
   D.cur = date;
   archFill(date || D.bidx?.latest);

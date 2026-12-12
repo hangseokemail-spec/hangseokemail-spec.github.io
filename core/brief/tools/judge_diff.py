@@ -20,7 +20,7 @@ import os
 import re
 import sys
 
-TOK = re.compile(r'⟦[^⟧]*⟧|\{\{\s*series:[^}]*\}\}')
+TOK = re.compile(r'⟦[^⟧]*⟧|\{\{\s*series:[^}]*\}\}|\{\{\s*n\d+\s*\}\}')   # 쓰는 글 ⟦⟧·{{series:}} + 잠근 판 {{nN}}(두 번째 시각 6)
 SENT = re.compile(r'(?<=[.?!다요])\s+|\n+')
 
 
@@ -57,8 +57,25 @@ def hots_of(draft=None, front=None):
     return out
 
 
+def toks(s):
+    return sorted({re.sub(r'\s+', '', t) for t in TOK.findall(s or '')})
+
+
 def key_of(h):
     return h.get('card') or ((h.get('cards') or [None])[0]) or f"rank:{h.get('rank')}"
+
+
+def ids_of(h):
+    """기사에 묶인 카드 id 전부(card + cards — 합친 기사의 두 번째 이후 카드도, 두 번째 시각 7)."""
+    return [x for x in [h.get('card')] + list(h.get('cards') or []) if x] or [key_of(h)]
+
+
+def index_by_id(hots):
+    out = {}
+    for h in hots:
+        for i in ids_of(h):
+            out.setdefault(str(i), h)
+    return out
 
 
 def conclusion(h):
@@ -69,8 +86,9 @@ def conclusion(h):
 
 
 def facts_of(h):
-    return {'rank': h.get('rank'), 'title': h.get('title') or '', 'tokens': sorted(set(TOK.findall(_flat([h.get('fact'), h.get('numrow'), h.get('meaning'), (h.get('grid') or {}).get('big') if isinstance(h.get('grid'), dict) else None])))),
-            'concl': conclusion(h)}
+    g = h.get('grid') if isinstance(h.get('grid'), dict) else {}
+    return {'rank': h.get('rank'), 'title': h.get('title') or '', 'tokens': toks(_flat([h.get('fact'), h.get('numrow'), h.get('meaning')])),
+            'big': toks(_flat(g.get('big'))), 'numrow': toks(_flat(h.get('numrow'))), 'concl': conclusion(h)}
 
 
 def _words(t):
@@ -83,11 +101,11 @@ def basis_keys(front, hots):
     if isinstance(m.get('basis'), list) and m['basis']:
         return [str(x) for x in m['basis']], 'meaning.basis'
     used = []
-    wt = set(TOK.findall(why))
+    wt = set(toks(why))
     for h in hots:
-        toks = set(TOK.findall(_flat([h.get('fact'), h.get('numrow'), h.get('meaning')])))
+        ht = set(toks(_flat([h.get('fact'), h.get('numrow'), h.get('meaning')])))
         tw = [w for w in _words(h.get('title')) if len(w) >= 3][:4]
-        if (toks & wt) or sum(1 for w in tw if w in why) >= 2:
+        if (ht & wt) or sum(1 for w in tw if w in why) >= 2:
             used.append(key_of(h))
     if used:
         return used, '총평 토큰·제목 낱말'
@@ -97,14 +115,23 @@ def basis_keys(front, hots):
 def snap(draft, front):
     hots = hots_of(draft, None) or hots_of(None, front)
     keys, how = basis_keys(front, hots)
-    by = {key_of(h): h for h in hots}
+    by = index_by_id(hots)
+    seen_art, keep = set(), []
+    for k in keys:   # 같은 기사에 묶인 근거는 한 건
+        h = by.get(str(k))
+        if h is not None and id(h) in seen_art:
+            continue
+        if h is not None:
+            seen_art.add(id(h))
+        keep.append(str(k))
+    keys = keep
     return {'how': how, 'why_hash': _h(_flat(((front or {}).get('meaning') or {}).get('why'))),
             'basis': {k: facts_of(by[k]) for k in keys if k in by}, 'missing_at_snap': [k for k in keys if k not in by]}
 
 
 def diff(basis, front):
     hots = hots_of(None, front)
-    by = {key_of(h): h for h in hots}
+    by = index_by_id(hots)
     why = _flat(((front or {}).get('meaning') or {}).get('why'))
     sents = [s for s in SENT.split(why) if s.strip()]
     out = []
@@ -117,8 +144,12 @@ def diff(basis, front):
         else:
             new = facts_of(h)
             gone = sorted(set(old['tokens']) - set(new['tokens']))
-            if gone:
-                ch.append('핵심 숫자 토큰 바뀜: ' + ' '.join(gone[:6]))
+            add = sorted(set(new['tokens']) - set(old['tokens']))
+            if gone or add:   # 양쪽 차이(두 번째 시각 6)
+                ch.append('숫자 토큰 바뀜: ' + ' '.join(['−' + t for t in gone[:4]] + ['+' + t for t in add[:4]]))
+            for f, name in (('big', '격자 큰 숫자'), ('numrow', '숫자 줄')):   # 같은 칸끼리(옛 토큰이 다른 줄에 남아도 잡음 — 제미나이 5)
+                if old.get(f) is not None and old.get(f) != new.get(f):
+                    ch.append(f'{name} 바뀜')
             for f, name in (('last', 'meaning 결론 문단'), ('one', '격자 한 문장'), ('dir', '방향(dir)'), ('stance', 'stance')):
                 if old['concl'].get(f) != new['concl'].get(f) and old['concl'].get(f) not in (None, _h('')):
                     ch.append(f'결론 바뀜 — {name}')
@@ -131,9 +162,11 @@ def diff(basis, front):
         hit = [i for i, s in enumerate(sents) if (set(TOK.findall(s)) & toks) or sum(1 for w in tw if w in s) >= 2]
         out.append({'card': k, 'title': old['title'], 'was_rank': old.get('rank'), 'now_rank': (new or {}).get('rank'), 'changes': ch,
                     'sentences': [{'i': i, 't': sents[i][:160]} for i in hit]})
-    for k in basis.get('missing_at_snap') or []:
+    for k in basis.get('missing_at_snap') or []:   # 두 번째 시각 4·7 — 합본에도 없으면 그것도 알림
         if k in by:
             out.append({'card': k, 'title': by[k].get('title'), 'changes': ['06:57 땐 원고 없던 기댄 기사 — 지금 도착'], 'sentences': []})
+        else:
+            out.append({'card': k, 'title': '', 'changes': ['기댄 근거 id가 합본에도 없음 — 근거 id 또는 그 문장 확인'], 'sentences': []})
     return out
 
 
@@ -161,6 +194,13 @@ def selftest():
     # meaning.basis를 쓰면 그것
     b2 = snap(d, {'meaning': {'why': 'x', 'basis': ['E2']}})
     assert list(b2['basis']) == ['E2'] and b2['how'] == 'meaning.basis'
+    # {{nN}} 바뀜·숫자만 더해짐·합친 기사 두 번째 카드·없는 근거 id
+    L1 = {'rank': 1, 'card': 'A', 'cards': ['A', 'B'], 'title': '가나다 라마바 사아자', 'fact': ['{{n1}} 올랐다'], 'meaning': '결론.', 'grid': {'big': '{{n1}}', 'dir': 'up', 'one': 'x'}}
+    fr = {'meaning': {'why': '가나다 {{n1}} 오름.', 'basis': ['B', 'Z']}, 'hot': [L1]}
+    b3 = snap(None, fr)
+    assert list(b3['basis']) == ['B'] and b3['missing_at_snap'] == ['Z'], b3
+    d3 = diff(b3, dict(fr, hot=[dict(L1, fact=['{{n1}} 올랐다', '{{n2}} 더'], grid={'big': '{{n2}}', 'dir': 'up', 'one': 'x'})]))
+    assert any('숫자 토큰' in c for c in d3[0]['changes']) and any('큰 숫자' in c for c in d3[0]['changes']) and any('합본에도 없음' in c for c in d3[-1]['changes']), d3
     print('judge_diff selftest 통과 — 기댄 기사 찾기 · 빠짐 · 토큰·결론 바뀜 · 고칠 문장 번호')
 
 

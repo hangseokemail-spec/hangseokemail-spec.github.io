@@ -964,8 +964,11 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         sf, sx = hot_shape(front)
         fail += sf
         fix += sx
-        if ed:   # 판 날짜별 축 밖 최소치(rules_by_date.json min_off — 12/15 판부터 0, 대장 업종 구성)
-            min_off = min(min_off, int(edrules.get('min_off', str(ed)[:10], min_off)))
+        if ed:   # 판 날짜가 있으면 선정(brief_select.min_off)과 같은 값 — 판 날짜별 표(옛 판은 balance.json min_off가 먼저, 12/15부터 0)
+            try:
+                min_off = int(edrules.get('min_off', str(ed)[:10], min_off))
+            except (TypeError, ValueError):
+                fail.append(_f('balance', f"축 밖 최소치 설정값이 숫자가 아님({edrules.get('min_off', str(ed)[:10])!r}) — rules_by_date.json·balance.json min_off"))
         n_off, ok_off = off_axis(front, min_off)
         ch['off_axis'] = n_off
         if not ok_off:

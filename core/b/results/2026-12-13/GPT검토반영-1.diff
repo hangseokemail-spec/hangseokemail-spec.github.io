@@ -1,5 +1,5 @@
 diff --git a/brief/app.js b/brief/app.js
-index f4ad8af..6dddacb 100644
+index f4ad8af7a..cd2fbd5e3 100644
 --- a/brief/app.js
 +++ b/brief/app.js
 @@ -65,7 +65,7 @@ function head(e) {
@@ -69,8 +69,8 @@ index f4ad8af..6dddacb 100644
 +  const day = date ? '/' + D.cur : '', body = el.querySelector('.fr-body');
 +  el.querySelectorAll('.fr-ev').forEach(b => b.onclick = ev2 => { ev2.stopPropagation();
 +    window.__bfReturn = {hash: location.hash || '#front', top: body ? body.scrollTop : 0, p: +b.closest('[data-p]').dataset.p};
-+    window.__hxOpenAfter = +b.dataset.h; location.hash = '#hot' + day; });
-+  el.querySelectorAll('.fr-go').forEach(b => b.onclick = ev2 => { ev2.stopPropagation(); window.__bfFocus = {ift: +b.dataset.ift}; location.hash = '#brief' + day; });
++    window.__hxOpenAfter = {i: +b.dataset.h, hash: '#hot' + day}; location.hash = '#hot' + day; });
++  el.querySelectorAll('.fr-go').forEach(b => b.onclick = ev2 => { ev2.stopPropagation(); window.__bfFocus = {ift: +b.dataset.ift, hash: '#brief' + day}; location.hash = '#brief' + day; });
 +  const R0 = window.__bfRestore; window.__bfRestore = null;
 +  if (R0 && body) { body.scrollTop = R0.top || 0; const p = body.querySelector(`[data-p="${R0.p}"]`); if (p) { p.classList.add('fr-back'); setTimeout(() => p.classList.remove('fr-back'), 1600); } }
    if (!D.threads && el.querySelector('.bf-thr')) get('../core/data/threads.json').then(x => { if (!active()) return; D.threads = {}; (x.threads || []).forEach(t => D.threads[t.id] = t); el.querySelectorAll('.bf-thr').forEach(s => s.textContent = threadName(s.dataset.thr)); }).catch(err => console.warn('[브리프] 흐름 이름을 읽지 못했습니다.', err));
@@ -81,7 +81,7 @@ index f4ad8af..6dddacb 100644
    if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
    try {
 -    await need('w1.js?v=6');
-+    await need('w1.js?v=7');
++    await need('w1.js?v=8');
      if (!active()) return;
        if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
    } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -90,7 +90,7 @@ index f4ad8af..6dddacb 100644
    const el = $('#v-flow');
    // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
 -  try { await need('w1.js?v=6'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
-+  try { await need('w1.js?v=7'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
++  try { await need('w1.js?v=8'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
    if (!active()) return;
    if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
    if (!el.querySelector('#slot-flow')) {
@@ -104,13 +104,23 @@ index f4ad8af..6dddacb 100644
    D.cur = dayOf(edDate(e)); archFill(D.cur);
 -  if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof); } else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
 +  if (window.BRIEF_HOT) { window.BRIEF_HOT.show(el, e, head(e)); gloss(el); mvBind(el, e.nums || {}, e.asof);
-+    const k = window.__hxOpenAfter; window.__hxOpenAfter = null; if (Number.isInteger(k)) window.BRIEF_HOT.open(k); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
++    const q = window.__hxOpenAfter; window.__hxOpenAfter = null; if (q && q.hash === location.hash && Number.isInteger(q.i)) window.BRIEF_HOT.open(q.i); }   // 총평 근거에서 왔으면 그 상세를 바로(14번)
 +  else el.innerHTML = failBox('핫이슈 화면을 불러오지 못했습니다.');
  }
  async function showEarn(date, active) {
    const el = $('#v-earn');
+@@ -378,6 +414,9 @@ async function route() {
+   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
+   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
+   const date = /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined;
++  // 탭 잇기 요청은 그 주소에서 한 번만 — 다른 주소로 가면 버림(두 번째 시각 9)
++  if (window.__hxOpenAfter && window.__hxOpenAfter.hash !== hash) window.__hxOpenAfter = null;
++  if (window.__bfFocus && window.__bfFocus.hash !== hash) window.__bfFocus = null;
+   const target = view === 'desk' ? $('#v-desk-in') : $('#v-' + view);
+   D.cur = date;
+   archFill(date || D.bidx?.latest);
 diff --git a/brief/css/hot.css b/brief/css/hot.css
-index ff3c757..f1d97f0 100644
+index ff3c757a5..f1d97f01e 100644
 --- a/brief/css/hot.css
 +++ b/brief/css/hot.css
 @@ -138,3 +138,5 @@ li.hx-origw{padding:0 0 8px 18px}
@@ -120,7 +130,7 @@ index ff3c757..f1d97f0 100644
 +/* 12/13 GPT 검토 14번 — 총평 근거에서 왔을 때 '‹ 총평'(닫으면 읽던 자리로) */
 +.hx-nav .hx-back{width:auto;padding:0 12px;font-size:14px;margin-right:auto}
 diff --git a/brief/css/onepage.css b/brief/css/onepage.css
-index 8c7b7f4..8842b6b 100644
+index 8c7b7f42d..8842b6b5d 100644
 --- a/brief/css/onepage.css
 +++ b/brief/css/onepage.css
 @@ -88,3 +88,9 @@ h2.sec small .tk-t{vertical-align:1px;margin:0 2px}
@@ -134,7 +144,7 @@ index 8c7b7f4..8842b6b 100644
 +.fr-go{display:inline-block;margin:6px 0 0}
 +.fr-back{background:#fbf3d9;transition:background .6s;border-radius:6px}
 diff --git a/brief/hot.js b/brief/hot.js
-index 1f762f3..918f82d 100644
+index 1f762f3b1..918f82de5 100644
 --- a/brief/hot.js
 +++ b/brief/hot.js
 @@ -130,6 +130,7 @@
@@ -164,7 +174,7 @@ index 1f762f3..918f82d 100644
  
    // 한 쪽 틀(넓은 화면 고정 높이): 카드는 글 높이만큼, 띠가 나머지를 가짐. 카드만으로 틀을 넘거나 띠가 최소 높이도 못 받으면 높이를 풀어 아래로 쌓는다(글은 자르지 않음)
 diff --git a/brief/index.html b/brief/index.html
-index e53ccc3..c226507 100644
+index e53ccc38d..60c7d9acc 100644
 --- a/brief/index.html
 +++ b/brief/index.html
 @@ -14,8 +14,8 @@
@@ -183,12 +193,12 @@ index e53ccc3..c226507 100644
  <script src="/core/ui/textfit.js?v=5" data-all data-skip=".bf-tile" data-nowrap="all" defer></script>
  <script src="lib.js?v=12"></script>
 -<script src="app.js?v=52"></script>
-+<script src="app.js?v=53"></script>
++<script src="app.js?v=54"></script>
  <!-- 12/12 18:49 석스님: 브리프는 머리의 ‹ 가판대 링크로 충분 — 떠 있는 가판대 단추(home.js)는 넣지 않는다 -->
  </body>
  </html>
 diff --git a/brief/w1.js b/brief/w1.js
-index 6d624a9..5e12224 100644
+index 6d624a910..d95c6302e 100644
 --- a/brief/w1.js
 +++ b/brief/w1.js
 @@ -304,7 +304,9 @@
@@ -198,12 +208,12 @@ index 6d624a9..5e12224 100644
 -    if (sub === 'wind' || sub === 'ind' || sub === 'pulse') more(sub);   // 옛 주소 #brief/wind 등은 그 칸의 전체 화면을 바로 연다
 +    if (sub === 'wind' || sub === 'ind' || sub === 'pulse') more(sub);
 +    const F0 = window.__bfFocus; window.__bfFocus = null;   // 12/13 GPT 검토 14번 — Front 내일 갈림길에서 왔으면 조건판의 그 줄을 열어 보임
-+    if (F0 && Number.isInteger(F0.ift) && (B.ifthen || [])[F0.ift]) { more('ifthen'); const r = document.querySelectorAll('.w1-oc .bf-ift .row')[F0.ift]; if (r) { r.classList.add('fr-back'); r.scrollIntoView({block: 'center'}); setTimeout(() => r.classList.remove('fr-back'), 2000); } }   // 옛 주소 #brief/wind 등은 그 칸의 전체 화면을 바로 연다
++    if (F0 && F0.hash === location.hash && Number.isInteger(F0.ift) && (B.ifthen || [])[F0.ift]) { more('ifthen'); const r = document.querySelectorAll('.w1-oc .bf-ift .row')[F0.ift]; if (r) { r.classList.add('fr-back'); r.scrollIntoView({block: 'center'}); setTimeout(() => r.classList.remove('fr-back'), 2000); } }   // 옛 주소 #brief/wind 등은 그 칸의 전체 화면을 바로 연다
      return true;
    }
  
 diff --git a/core/brief/tools/brain_rehearsal.py b/core/brief/tools/brain_rehearsal.py
-index 6280c6e..c3a1d06 100644
+index 6280c6e98..c3a1d063c 100644
 --- a/core/brief/tools/brain_rehearsal.py
 +++ b/core/brief/tools/brain_rehearsal.py
 @@ -470,7 +470,7 @@ def run_day(ledger, date, out, cut_hm='06:00', ctx_for=None):
@@ -216,7 +226,7 @@ index 6280c6e..c3a1d06 100644
      cards = copy.deepcopy(am)
      rc = copy.deepcopy(recent)
 diff --git a/core/brief/tools/brief_select.py b/core/brief/tools/brief_select.py
-index 7b8b31a..648256b 100644
+index 7b8b31a7a..176797b92 100644
 --- a/core/brief/tools/brief_select.py
 +++ b/core/brief/tools/brief_select.py
 @@ -38,6 +38,7 @@ import rules  # noqa: E402 — 12/9 14:20 글 규칙(섹터·파급력·합칠 
@@ -298,7 +308,7 @@ index 7b8b31a..648256b 100644
              'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': sh,
              'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
              'week_windows': week_windows(date),
-@@ -549,6 +564,55 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
+@@ -549,6 +564,70 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
                       'merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(imp.I 있으면 0.5·min(100,score+파급력)+0.5·I — core/thesis/imp_weights.json brief).'}
  
  
@@ -309,8 +319,12 @@ index 7b8b31a..648256b 100644
 +
 +def _sha(p):
 +    import hashlib
++    h = hashlib.sha256()
 +    try:
-+        return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
++        with open(p, 'rb') as fh:
++            for blk in iter(lambda: fh.read(1 << 20), b''):
++                h.update(blk)
++        return h.hexdigest()[:16]
 +    except OSError:
 +        return None
 +
@@ -343,18 +357,29 @@ index 7b8b31a..648256b 100644
 +           'top3': {k: list(((out.get('shadow') or {}).get(k) or [])[:3]) for k in ('old', 'new', 'used')},   # 옛 순서·현행 점수순·실제 배치순
 +           '_설명': '결정 21번(GPT 검토 12/13) — 같은 후보로 옛 순서·현행 점수순·실제 배치순 상위 3건을 그림자 재생(재생 코드는 1/10 월간 판정 전까지). 보유·비중 없음.'}
 +    d = vault or (os.path.join(HUB, 'core', 'brief', 'rehearsal', date) if rehearsal else VAULT_SLATE)
-+    p = os.path.join(d, 'slate-frozen.json' if rehearsal and not vault else f'{date}.json')
-+    if os.path.exists(p):
-+        p = p[:-5] + f'-{now:%H%M}.json'
++    base = os.path.join(d, 'slate-frozen' if rehearsal and not vault else date)
 +    os.makedirs(d, exist_ok=True)
-+    open(p, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False, indent=1) + '\n')
-+    return p
++    body = (json.dumps(doc, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
++    tmp = os.path.join(d, f'.{os.path.basename(base)}.{os.getpid()}.tmp')
++    with open(tmp, 'wb') as fh:   # 완성본을 임시 파일에 쓴 뒤 덮어쓰지 않는 이름으로 건다(두 번째 시각 8 — 같은 분·동시 실행에도 앞 기록 보존)
++        fh.write(body)
++    try:
++        for k in range(100):
++            p = base + ('.json' if k == 0 else f'-{now:%H%M}' + ('' if k == 1 else f'-{k}') + '.json')
++            try:
++                os.link(tmp, p)
++                return p
++            except FileExistsError:
++                continue
++        raise OSError('얼림 파일 이름 100개 모두 있음')
++    finally:
++        os.unlink(tmp)
 +
 +
  def rescue(pick, cands, fixes):
      """선점 구제(final.md 3-1·9절 1) — L≥0.6·P≥0.6·I≥70 카드를 하루 3건까지 최하위 자리와 바꾸고, 1~3위에 조용한 선행 글이 최소 1건.
      축 밖 자리는 축 밖 카드로만 바꿔 축 밖 건수·섹터 규칙을 건드리지 않는다. 건수는 그대로.
-@@ -767,10 +831,10 @@ def attach_recall(root, date, items, recs=None):
+@@ -767,10 +846,10 @@ def attach_recall(root, date, items, recs=None):
  
  def check(doc, need_off=None, ed=None):
      """slate·front·판 어느 쪽이든 → (ok, msgs)"""
@@ -366,7 +391,7 @@ index 7b8b31a..648256b 100644
      LM = lead_mode(ed or (doc or {}).get('ed'))
      if LM:   # 12/15 판부터 축 밖 최소치·다른 섹터 규칙 없음(대장 업종 구성)
          need_off = 0
-@@ -1217,6 +1281,13 @@ def main():
+@@ -1217,6 +1296,13 @@ def main():
              except Exception as e:  # noqa: BLE001
                  print(f'그림자 저장 실패: {e}', file=sys.stderr)
          print(f'핫이슈 {len(out["items"])} · 축 밖 {out["off_n"]}/{out["min_off"]} · 보정 {len(out["fixes"])}', file=sys.stderr)
@@ -381,7 +406,7 @@ index 7b8b31a..648256b 100644
          m = _load(a.merged or os.path.join(root, 'digest', 'day', a.date, 'triage', 'merged.json'), {})
          out = {'ed': a.date, 'fringe': fringe(m)}
 diff --git a/core/brief/tools/checks.py b/core/brief/tools/checks.py
-index fc3503a..df88eac 100644
+index fc3503a58..56c7dbecf 100644
 --- a/core/brief/tools/checks.py
 +++ b/core/brief/tools/checks.py
 @@ -35,6 +35,7 @@ import sys
@@ -476,18 +501,21 @@ index fc3503a..df88eac 100644
      ch = {'groups': len(groups), 'missing': 0, 'level': index_level(ed)}
      if not groups:
          return [], ch
-@@ -964,8 +964,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
+@@ -964,8 +964,11 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
          sf, sx = hot_shape(front)
          fail += sf
          fix += sx
 -        if ed and str(ed)[:10] >= '2026-12-15':   # 12/12 석스님 — 대장 업종 구성, 축 밖 최소치 없음(brief_select.LEAD_FROM)
 -            min_off = 0
-+        if ed:   # 판 날짜별 축 밖 최소치(rules_by_date.json min_off — 12/15 판부터 0, 대장 업종 구성)
-+            min_off = min(min_off, int(edrules.get('min_off', str(ed)[:10], min_off)))
++        if ed:   # 판 날짜가 있으면 선정(brief_select.min_off)과 같은 값 — 판 날짜별 표(옛 판은 balance.json min_off가 먼저, 12/15부터 0)
++            try:
++                min_off = int(edrules.get('min_off', str(ed)[:10], min_off))
++            except (TypeError, ValueError):
++                fail.append(_f('balance', f"축 밖 최소치 설정값이 숫자가 아님({edrules.get('min_off', str(ed)[:10])!r}) — rules_by_date.json·balance.json min_off"))
          n_off, ok_off = off_axis(front, min_off)
          ch['off_axis'] = n_off
          if not ok_off:
-@@ -1195,6 +1195,9 @@ def selftest():
+@@ -1195,6 +1198,9 @@ def selftest():
          {'id': 'ix:d', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '편입·편출', 'title': 'Acme to join the Dow',
           'link': 'https://x/d', 'src': 'PR Newswire', 'pub': '2026-12-19T22:00+09:00', 'tickers': []}]}, open(INDEX_FILE, 'w'))
      ixf = {'hot': [{'title': '나스닥 100이 1% 올랐다', 'fact': ['S&P 500도 올랐다.']}, {'title': '유가', 'fact': ['유가가 내렸다.']}]}
@@ -497,7 +525,7 @@ index fc3503a..df88eac 100644
      xi, xc = index_check(ixf, '2026-12-19')
      assert xc['groups'] == 2 and len(xi) == 2 and all('지수 변경 빠짐' in t for _, t in xi), xi   # 시황 줄만으로는 다룬 것 아님, 러셀(12/16)은 36시간 밖
      assert any('티커 ACME' in t for _, t in xi) and xc['level'] == index_level('2026-12-19')
-@@ -1212,6 +1215,7 @@ def selftest():
+@@ -1212,6 +1218,7 @@ def selftest():
              json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('index_at') is None:
          assert (lv19, lv20) == ('warn', 'fail')
      INDEX_FILE = keep_ix
@@ -507,7 +535,7 @@ index fc3503a..df88eac 100644
  
 diff --git a/core/brief/tools/edrules.py b/core/brief/tools/edrules.py
 new file mode 100644
-index 0000000..ac1a2ed
+index 000000000..ac1a2ed4c
 --- /dev/null
 +++ b/core/brief/tools/edrules.py
 @@ -0,0 +1,189 @@
@@ -702,10 +730,10 @@ index 0000000..ac1a2ed
 +    main()
 diff --git a/core/brief/tools/index_diff.py b/core/brief/tools/index_diff.py
 new file mode 100644
-index 0000000..0f7ec67
+index 000000000..462900b04
 --- /dev/null
 +++ b/core/brief/tools/index_diff.py
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,316 @@
 +#!/usr/bin/env python3
 +"""지수 변경 놓침 막기 — 선정 때 발표 식별자 집합 보관 → 06:20·07:40 수집 뒤 차집합 (GPT 검토 반영 결정 8번, 2026-12-13).
 +
@@ -757,6 +785,31 @@ index 0000000..0f7ec67
 +        return d
 +
 +
++class InputError(Exception):
++    pass
++
++
++def load_index(path=None):
++    """지수 수집 파일 — 없거나 깨지면 InputError(‘새 발표 없음’과 구별, 두 번째 시각 GPT·제미나이 2)."""
++    p = path or INDEX_FILE
++    try:
++        d = json.load(open(p, encoding='utf-8'))
++    except (OSError, ValueError) as e:
++        raise InputError(f'지수 파일 못 읽음 {p}: {type(e).__name__}')
++    if not isinstance(d, dict) or not isinstance(d.get('items'), list):
++        raise InputError(f'지수 파일 모양 틀림 {p}(items 목록 없음)')
++    return d
++
++
++def parse_pub(s):
++    """발표 시각 → 시간대 있는 datetime 또는 None(시간대 없거나 깨짐 — 입력 오류로 따로 보고)."""
++    try:
++        t = dt.datetime.fromisoformat(str(s))
++    except (TypeError, ValueError):
++        return None
++    return t if t.tzinfo else None
++
++
 +def texts_of(front):
 +    out = []
 +    for h in (front or {}).get('hot') or []:
@@ -773,16 +826,17 @@ index 0000000..0f7ec67
 +def prev_lock(ed, locked_dir=LOCKED):
 +    """판 ed 앞의 마지막 성공 잠금 → (판 날짜, locked_at datetime, front) 또는 (None, None, None)."""
 +    names = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(locked_dir, '????-??-??.json')))
-+    prev = [n for n in names if n < str(ed)[:10]]
-+    if not prev:
-+        return None, None, None
-+    d = jload(os.path.join(locked_dir, prev[-1] + '.json'), {}) or {}
-+    try:
-+        at = dt.datetime.fromisoformat(d.get('locked_at'))
-+        at = at if at.tzinfo else at.replace(tzinfo=KST)
-+    except (TypeError, ValueError):
-+        at = None
-+    return prev[-1], at, d.get('front') or {}
++    for n in reversed([n for n in names if n < str(ed)[:10]]):   # 깨진 최신 파일은 건너뛰고 그 앞의 유효한 잠금(두 번째 시각 4)
++        d = jload(os.path.join(locked_dir, n + '.json'), None)
++        if not isinstance(d, dict) or not isinstance(d.get('front'), dict):
++            continue
++        try:
++            at = dt.datetime.fromisoformat(d.get('locked_at'))
++            at = at if at.tzinfo else at.replace(tzinfo=KST)   # 잠금 시각은 우리 코드가 KST로 씀
++        except (TypeError, ValueError):
++            continue
++        return n, at, d['front']
++    return None, None, None
 +
 +
 +def covers(g, text):
@@ -799,21 +853,23 @@ index 0000000..0f7ec67
 +            'aliases': list(getattr(ix(), 'ALIASES', {}).get(x.get('index'), [x.get('index')]))}
 +
 +
-+def scope_items(ed, doc=None, locked_dir=LOCKED, now=None):
-+    """판 범위 발표(dict 목록, id 중복 없음) — 36시간 ∪ 직전 성공 잠금 이후 미처리. 각 항목에 'why': '36h'|'since_lock'."""
-+    doc = doc if doc is not None else (jload(INDEX_FILE, {}) or {})
++def scope_items(ed, doc=None, locked_dir=LOCKED, upper=None):
++    """판 범위 발표(dict 목록, id 중복 없음) — 36시간 ∪ 직전 성공 잠금 이후 미처리. 각 항목에 'why': '36h'|'since_lock'.
++    upper: 위 끝(기본 판 08:30 — 08:40 감사는 감사 시각까지, 두 번째 시각 3). 시간대 없는 pub는 meta['bad']로."""
++    doc = doc if doc is not None else load_index()
 +    sc = edrules.get('index_scope', ed, None) or {'hours': 36, 'since_last_lock': False}
 +    ref = ix().edition_ref(ed)
++    top = max(ref, upper) if upper else ref
 +    lo = ref - dt.timedelta(hours=int(sc.get('hours') or 36))
 +    p_ed, p_at, p_front = prev_lock(ed, locked_dir) if sc.get('since_last_lock') else (None, None, None)
 +    p_texts = texts_of(p_front)
-+    out, seen = [], set()
++    out, seen, bad = [], set(), []
 +    for x in doc.get('items') or []:
-+        try:
-+            pub = dt.datetime.fromisoformat(x.get('pub'))
-+        except (TypeError, ValueError):
++        pub = parse_pub(x.get('pub'))
++        if pub is None:
++            bad.append(x.get('id'))
 +            continue
-+        if not x.get('id') or x['id'] in seen or pub > ref:
++        if not x.get('id') or x['id'] in seen or pub > top:
 +            continue
 +        why = None
 +        if pub >= lo:
@@ -822,15 +878,39 @@ index 0000000..0f7ec67
 +            why = 'since_lock'
 +        if why:
 +            seen.add(x['id'])
-+            out.append(dict(x, why=why))
-+    return out, {'ref': ref.isoformat(timespec='minutes'), 'lo': lo.isoformat(timespec='minutes'), 'prev_lock': p_ed,
++            out.append(dict(x, why=why if pub <= ref else 'after_ref'))
++    if bad:
++        print(f'index_diff: 발표 시각(시간대) 못 읽음 {len(bad)}건 — {bad[:5]}', file=sys.stderr)
++    return out, {'ref': ref.isoformat(timespec='minutes'), 'lo': lo.isoformat(timespec='minutes'), 'prev_lock': p_ed, 'bad_pub': bad,
 +                 'prev_lock_at': p_at.isoformat(timespec='minutes') if p_at else None}
++
++
++def _grp(ed, its, upper=None):
++    """발표 목록 → 지수별 묶음(for_edition 모양). upper가 판 08:30보다 늦으면 그 시각을 기준으로(늦은 감사)."""
++    if not its:
++        return []
++    if upper is None:
++        return ix().for_edition(ed, doc={'items': its}, hours=24 * 60)
++    keep = ix().edition_ref
++    try:
++        ix().edition_ref = lambda e: max(keep(e), upper)
++        return ix().for_edition(ed, doc={'items': its}, hours=24 * 60)
++    finally:
++        ix().edition_ref = keep
 +
 +
 +def groups(ed, doc=None, locked_dir=LOCKED):
 +    """brief_select·checks가 쓰는 지수별 묶음(index_watch.for_edition 모양) — 범위만 '36시간 ∪ 직전 잠금 이후 미처리'로."""
 +    its, _ = scope_items(ed, doc, locked_dir)
-+    return ix().for_edition(ed, doc={'items': its}, hours=24 * 60)
++    return _grp(ed, its)
++
++
++def split_covered(its, texts):
++    """발표 하나씩 다뤘나 판정(묶음 전체가 아니라 — 두 번째 시각 1) → (미처리, 다룸)."""
++    todo, done = [], []
++    for x in its:
++        (done if any(covers(_group_of(x), t) for t in texts) else todo).append(x)
++    return todo, done
 +
 +
 +def ids(ed, doc=None, locked_dir=LOCKED):
@@ -842,19 +922,19 @@ index 0000000..0f7ec67
 +    seen = set((slate_doc or {}).get('index_ids') or [])
 +    its, meta = scope_items(ed, doc, locked_dir)
 +    new = [x for x in its if x['id'] not in seen]
-+    g = ix().for_edition(ed, doc={'items': new}, hours=24 * 60) if new else []
-+    tx = texts_of(front)
-+    for x in g:
-+        x['covered'] = any(covers(x, t) for t in tx)
++    todo, done = split_covered(new, texts_of(front))
++    g = [dict(x, covered=False) for x in _grp(ed, todo)] + [dict(x, covered=True) for x in _grp(ed, done)]
 +    return g, dict(meta, seen=len(seen), now=len(its), new=len(new))
 +
 +
-+def late(ed, doc=None, locked_dir=LOCKED, editions=EDITIONS):
-+    """08:40 늦은 재료 감사 — 잠긴(공개) 판이 범위의 major 발표를 다뤘나. → (miss 묶음, meta). miss가 있으면 낮 개정판 후보."""
++def late(ed, doc=None, locked_dir=LOCKED, editions=EDITIONS, now=None):
++    """08:40 늦은 재료 감사 — 잠긴(공개) 판이 범위의 발표를 다뤘나(위 끝 = 감사 시각, 발행 뒤 08:31~ 발표 포함). → (miss 묶음, meta)."""
 +    e = jload(os.path.join(editions, f'{ed}.json')) or jload(os.path.join(locked_dir, f'{ed}.json')) or {}
-+    tx = texts_of(e.get('front'))
-+    g = groups(ed, doc, locked_dir)
-+    miss = [x for x in g if not any(covers(x, t) for t in tx)]
++    now = now or dt.datetime.now(KST)
++    its, _ = scope_items(ed, doc, locked_dir, upper=now)
++    todo, _d = split_covered(its, texts_of(e.get('front')))
++    g = _grp(ed, its, now)
++    miss = _grp(ed, todo, now)
 +    revs = [r for r in e.get('revisions') or [] if isinstance(r, dict) and r.get('kind') == '개정판']
 +    win = edrules.get('revise_window', ed, None) or {}
 +    return miss, {'edition': bool(e), 'groups': len(g), 'major_miss': sum(1 for x in miss if x.get('tier') == 'major'),
@@ -887,6 +967,24 @@ index 0000000..0f7ec67
 +    assert [x['ids'] for x in g] == [['ix:d']] and g[0]['covered'] is False and m['new'] == 1, (g, m)
 +    g2, _ = diff('2026-12-15', {'index_ids': ['ix:a', 'ix:b']}, {'hot': [{'title': 'Z S&P 500 편출', 'fact': ['ZZ 빠짐']}]}, doc, ld)
 +    assert g2[0]['covered'] is True
++    # 같은 지수 두 발표 중 하나만 다룸 → 다른 하나는 미처리로 남음(두 번째 시각 1)
++    doc2 = {'items': doc['items'] + [{'id': 'ix:e', 'index': 'S&P 500', 'tier': 'major', 'kind': '편입', 'title': 'Q joins S&P 500', 'src': 'x', 'pub': '2026-12-15T07:55+09:00', 'tickers': ['QQ']}]}
++    g3, _ = diff('2026-12-15', {'index_ids': ['ix:a', 'ix:b']}, {'hot': [{'title': 'ZZ S&P 500 편출', 'fact': ['가']}]}, doc2, ld)
++    assert [(x['ids'], x['covered']) for x in g3] == [(['ix:e'], False), (['ix:d'], True)], g3
++    # 08:35 발표 — 발행 전 범위엔 없고 08:40 감사엔 있음(두 번째 시각 3)
++    doc3 = {'items': [{'id': 'ix:f', 'index': 'S&P 500', 'tier': 'major', 'kind': '편입', 'title': 'F joins S&P 500', 'src': 'x', 'pub': '2026-12-15T08:35+09:00', 'tickers': ['FF']}]}
++    assert scope_items('2026-12-15', doc3, ld)[0] == []
++    miss, mm = late('2026-12-15', doc3, ld, ld, now=dt.datetime(2026, 12, 15, 8, 40, tzinfo=KST))
++    assert [x['ids'] for x in miss] == [['ix:f']] and mm['major_miss'] == 1, (miss, mm)
++    # 시간대 없는 pub는 건너뛰고 bad로(TypeError 없음 — 두 번째 시각 4), 깨진 최신 잠금은 건너뜀
++    assert scope_items('2026-12-15', {'items': [{'id': 'ix:g', 'pub': '2026-12-15T07:00'}]}, ld)[1]['bad_pub'] == ['ix:g']
++    open(os.path.join(ld, '2026-12-13.json'), 'w').write('{깨짐')
++    assert prev_lock('2026-12-15', ld)[0] == '2026-12-12'
++    try:
++        load_index(os.path.join(tmp, 'none.json'))
++        raise AssertionError('없는 파일인데 통과')
++    except InputError:
++        pass
 +    # 앞 판이 이미 다룬 발표는 since_lock으로 다시 안 들어옴
 +    json.dump({'locked_at': '2026-12-12T08:20+09:00', 'front': {'hot': [{'title': 'XYZ S&P 500 편입', 'fact': ['가']}]}},
 +              open(os.path.join(ld, '2026-12-12.json'), 'w'))
@@ -911,11 +1009,22 @@ index 0000000..0f7ec67
 +        print('--date 필요')
 +        return 1
 +    rc = 0
++    try:
++        return _run(a)
++    except InputError as e:   # 입력 깨짐 = 끝 코드 1(‘새 발표 없음’ 0과 구별)
++        print(f'입력 오류: {e}', file=sys.stderr)
++        return 1
++
++
++def _run(a):
++    rc = 0
 +    if a.cmd == 'scope':
 +        its, meta = scope_items(a.date)
 +        out = {'ed': a.date, **meta, 'ids': [x['id'] for x in its], 'groups': [_brief(g) for g in groups(a.date)]}
 +    elif a.cmd == 'diff':
-+        sl = jload(a.slate, {}) if a.slate else {}
++        sl = jload(a.slate, None) if a.slate else None
++        if not isinstance(sl, dict) or not isinstance(sl.get('index_ids'), list):
++            raise InputError(f'slate 못 읽음 또는 index_ids 없음({a.slate}) — 선정 때 본 발표를 몰라 전부 새것으로 배정하지 않음')
 +        fr = jload(a.front, {}) if a.front else None
 +        if isinstance(fr, dict) and 'front' in fr:
 +            fr = fr['front']
@@ -943,10 +1052,10 @@ index 0000000..0f7ec67
 +    sys.exit(main())
 diff --git a/core/brief/tools/judge_diff.py b/core/brief/tools/judge_diff.py
 new file mode 100644
-index 0000000..bcc8257
+index 000000000..a0bd638e7
 --- /dev/null
 +++ b/core/brief/tools/judge_diff.py
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,241 @@
 +#!/usr/bin/env python3
 +"""총평이 기댄 기사 바뀜 찾기 — 07:40 합본 때 (GPT 검토 반영 결정 15번 '좁힌 안', 2026-12-13 석스님 07:15 확정).
 +
@@ -969,7 +1078,7 @@ index 0000000..bcc8257
 +import re
 +import sys
 +
-+TOK = re.compile(r'⟦[^⟧]*⟧|\{\{\s*series:[^}]*\}\}')
++TOK = re.compile(r'⟦[^⟧]*⟧|\{\{\s*series:[^}]*\}\}|\{\{\s*n\d+\s*\}\}')   # 쓰는 글 ⟦⟧·{{series:}} + 잠근 판 {{nN}}(두 번째 시각 6)
 +SENT = re.compile(r'(?<=[.?!다요])\s+|\n+')
 +
 +
@@ -1006,8 +1115,25 @@ index 0000000..bcc8257
 +    return out
 +
 +
++def toks(s):
++    return sorted({re.sub(r'\s+', '', t) for t in TOK.findall(s or '')})
++
++
 +def key_of(h):
 +    return h.get('card') or ((h.get('cards') or [None])[0]) or f"rank:{h.get('rank')}"
++
++
++def ids_of(h):
++    """기사에 묶인 카드 id 전부(card + cards — 합친 기사의 두 번째 이후 카드도, 두 번째 시각 7)."""
++    return [x for x in [h.get('card')] + list(h.get('cards') or []) if x] or [key_of(h)]
++
++
++def index_by_id(hots):
++    out = {}
++    for h in hots:
++        for i in ids_of(h):
++            out.setdefault(str(i), h)
++    return out
 +
 +
 +def conclusion(h):
@@ -1018,8 +1144,9 @@ index 0000000..bcc8257
 +
 +
 +def facts_of(h):
-+    return {'rank': h.get('rank'), 'title': h.get('title') or '', 'tokens': sorted(set(TOK.findall(_flat([h.get('fact'), h.get('numrow'), h.get('meaning'), (h.get('grid') or {}).get('big') if isinstance(h.get('grid'), dict) else None])))),
-+            'concl': conclusion(h)}
++    g = h.get('grid') if isinstance(h.get('grid'), dict) else {}
++    return {'rank': h.get('rank'), 'title': h.get('title') or '', 'tokens': toks(_flat([h.get('fact'), h.get('numrow'), h.get('meaning')])),
++            'big': toks(_flat(g.get('big'))), 'numrow': toks(_flat(h.get('numrow'))), 'concl': conclusion(h)}
 +
 +
 +def _words(t):
@@ -1032,11 +1159,11 @@ index 0000000..bcc8257
 +    if isinstance(m.get('basis'), list) and m['basis']:
 +        return [str(x) for x in m['basis']], 'meaning.basis'
 +    used = []
-+    wt = set(TOK.findall(why))
++    wt = set(toks(why))
 +    for h in hots:
-+        toks = set(TOK.findall(_flat([h.get('fact'), h.get('numrow'), h.get('meaning')])))
++        ht = set(toks(_flat([h.get('fact'), h.get('numrow'), h.get('meaning')])))
 +        tw = [w for w in _words(h.get('title')) if len(w) >= 3][:4]
-+        if (toks & wt) or sum(1 for w in tw if w in why) >= 2:
++        if (ht & wt) or sum(1 for w in tw if w in why) >= 2:
 +            used.append(key_of(h))
 +    if used:
 +        return used, '총평 토큰·제목 낱말'
@@ -1046,14 +1173,23 @@ index 0000000..bcc8257
 +def snap(draft, front):
 +    hots = hots_of(draft, None) or hots_of(None, front)
 +    keys, how = basis_keys(front, hots)
-+    by = {key_of(h): h for h in hots}
++    by = index_by_id(hots)
++    seen_art, keep = set(), []
++    for k in keys:   # 같은 기사에 묶인 근거는 한 건
++        h = by.get(str(k))
++        if h is not None and id(h) in seen_art:
++            continue
++        if h is not None:
++            seen_art.add(id(h))
++        keep.append(str(k))
++    keys = keep
 +    return {'how': how, 'why_hash': _h(_flat(((front or {}).get('meaning') or {}).get('why'))),
 +            'basis': {k: facts_of(by[k]) for k in keys if k in by}, 'missing_at_snap': [k for k in keys if k not in by]}
 +
 +
 +def diff(basis, front):
 +    hots = hots_of(None, front)
-+    by = {key_of(h): h for h in hots}
++    by = index_by_id(hots)
 +    why = _flat(((front or {}).get('meaning') or {}).get('why'))
 +    sents = [s for s in SENT.split(why) if s.strip()]
 +    out = []
@@ -1066,8 +1202,12 @@ index 0000000..bcc8257
 +        else:
 +            new = facts_of(h)
 +            gone = sorted(set(old['tokens']) - set(new['tokens']))
-+            if gone:
-+                ch.append('핵심 숫자 토큰 바뀜: ' + ' '.join(gone[:6]))
++            add = sorted(set(new['tokens']) - set(old['tokens']))
++            if gone or add:   # 양쪽 차이(두 번째 시각 6)
++                ch.append('숫자 토큰 바뀜: ' + ' '.join(['−' + t for t in gone[:4]] + ['+' + t for t in add[:4]]))
++            for f, name in (('big', '격자 큰 숫자'), ('numrow', '숫자 줄')):   # 같은 칸끼리(옛 토큰이 다른 줄에 남아도 잡음 — 제미나이 5)
++                if old.get(f) is not None and old.get(f) != new.get(f):
++                    ch.append(f'{name} 바뀜')
 +            for f, name in (('last', 'meaning 결론 문단'), ('one', '격자 한 문장'), ('dir', '방향(dir)'), ('stance', 'stance')):
 +                if old['concl'].get(f) != new['concl'].get(f) and old['concl'].get(f) not in (None, _h('')):
 +                    ch.append(f'결론 바뀜 — {name}')
@@ -1080,9 +1220,11 @@ index 0000000..bcc8257
 +        hit = [i for i, s in enumerate(sents) if (set(TOK.findall(s)) & toks) or sum(1 for w in tw if w in s) >= 2]
 +        out.append({'card': k, 'title': old['title'], 'was_rank': old.get('rank'), 'now_rank': (new or {}).get('rank'), 'changes': ch,
 +                    'sentences': [{'i': i, 't': sents[i][:160]} for i in hit]})
-+    for k in basis.get('missing_at_snap') or []:
++    for k in basis.get('missing_at_snap') or []:   # 두 번째 시각 4·7 — 합본에도 없으면 그것도 알림
 +        if k in by:
 +            out.append({'card': k, 'title': by[k].get('title'), 'changes': ['06:57 땐 원고 없던 기댄 기사 — 지금 도착'], 'sentences': []})
++        else:
++            out.append({'card': k, 'title': '', 'changes': ['기댄 근거 id가 합본에도 없음 — 근거 id 또는 그 문장 확인'], 'sentences': []})
 +    return out
 +
 +
@@ -1110,6 +1252,13 @@ index 0000000..bcc8257
 +    # meaning.basis를 쓰면 그것
 +    b2 = snap(d, {'meaning': {'why': 'x', 'basis': ['E2']}})
 +    assert list(b2['basis']) == ['E2'] and b2['how'] == 'meaning.basis'
++    # {{nN}} 바뀜·숫자만 더해짐·합친 기사 두 번째 카드·없는 근거 id
++    L1 = {'rank': 1, 'card': 'A', 'cards': ['A', 'B'], 'title': '가나다 라마바 사아자', 'fact': ['{{n1}} 올랐다'], 'meaning': '결론.', 'grid': {'big': '{{n1}}', 'dir': 'up', 'one': 'x'}}
++    fr = {'meaning': {'why': '가나다 {{n1}} 오름.', 'basis': ['B', 'Z']}, 'hot': [L1]}
++    b3 = snap(None, fr)
++    assert list(b3['basis']) == ['B'] and b3['missing_at_snap'] == ['Z'], b3
++    d3 = diff(b3, dict(fr, hot=[dict(L1, fact=['{{n1}} 올랐다', '{{n2}} 더'], grid={'big': '{{n2}}', 'dir': 'up', 'one': 'x'})]))
++    assert any('숫자 토큰' in c for c in d3[0]['changes']) and any('큰 숫자' in c for c in d3[0]['changes']) and any('합본에도 없음' in c for c in d3[-1]['changes']), d3
 +    print('judge_diff selftest 통과 — 기댄 기사 찾기 · 빠짐 · 토큰·결론 바뀜 · 고칠 문장 번호')
 +
 +
@@ -1149,7 +1298,7 @@ index 0000000..bcc8257
 +if __name__ == '__main__':
 +    sys.exit(main())
 diff --git a/core/brief/tools/lock.py b/core/brief/tools/lock.py
-index fcb8d45..556de06 100644
+index fcb8d45d3..556de06e5 100644
 --- a/core/brief/tools/lock.py
 +++ b/core/brief/tools/lock.py
 @@ -10,6 +10,7 @@
@@ -1294,7 +1443,7 @@ index fcb8d45..556de06 100644
  
  
 diff --git a/core/brief/tools/polish.py b/core/brief/tools/polish.py
-index c1826b9..4173f0f 100644
+index c1826b90a..4173f0f4a 100644
 --- a/core/brief/tools/polish.py
 +++ b/core/brief/tools/polish.py
 @@ -11,12 +11,15 @@
@@ -1405,7 +1554,7 @@ index c1826b9..4173f0f 100644
              return fn()
      print(__doc__)
 diff --git a/core/brief/tools/rules.py b/core/brief/tools/rules.py
-index 897617c..b6add32 100644
+index 897617ced..b6add3240 100644
 --- a/core/brief/tools/rules.py
 +++ b/core/brief/tools/rules.py
 @@ -20,6 +20,9 @@ import os

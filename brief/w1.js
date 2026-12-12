@@ -306,7 +306,7 @@
     if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
     if (sub === 'wind' || sub === 'ind' || sub === 'pulse') more(sub);
     const F0 = window.__bfFocus; window.__bfFocus = null;   // 12/13 GPT 검토 14번 — Front 내일 갈림길에서 왔으면 조건판의 그 줄을 열어 보임
-    if (F0 && Number.isInteger(F0.ift) && (B.ifthen || [])[F0.ift]) { more('ifthen'); const r = document.querySelectorAll('.w1-oc .bf-ift .row')[F0.ift]; if (r) { r.classList.add('fr-back'); r.scrollIntoView({block: 'center'}); setTimeout(() => r.classList.remove('fr-back'), 2000); } }   // 옛 주소 #brief/wind 등은 그 칸의 전체 화면을 바로 연다
+    if (F0 && F0.hash === location.hash && Number.isInteger(F0.ift) && (B.ifthen || [])[F0.ift]) { more('ifthen'); const r = document.querySelectorAll('.w1-oc .bf-ift .row')[F0.ift]; if (r) { r.classList.add('fr-back'); r.scrollIntoView({block: 'center'}); setTimeout(() => r.classList.remove('fr-back'), 2000); } }   // 옛 주소 #brief/wind 등은 그 칸의 전체 화면을 바로 연다
     return true;
   }
 
