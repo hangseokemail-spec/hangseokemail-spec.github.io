@@ -222,18 +222,37 @@
 @media (min-width:761px) and (max-width:1099px){ .cp-chart{height:380px;flex:none} }
 
 /* ================= Model Port — 추천 카드 한 줄에 2장(이 탭만 아래로 스크롤 허용) ================= */
-#v-port .po-h{margin:10px 0 10px;padding-top:8px;font-size:19px}
+/* 3차 7번(12/12 16:56): 머리 줄 = 제목·[수익률] 단추·판 시각 | 오른쪽 끝에 기준일·같은 기간 SPY·QQQ */
+#v-port .po-hrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:8px 0 8px;padding-top:6px;border-top:2px solid var(--ink)}
+#v-port .po-h{margin:0;padding-top:0;border-top:0;font-size:19px}
+#v-port .po-h small{font-size:12.5px}
+.po-rbtn{border:1px solid var(--brass);background:#fbf3e3;color:#6b5418;border-radius:999px;padding:2px 12px;font-family:var(--sans);font-size:13px;font-weight:800;cursor:pointer;vertical-align:2px;margin-left:6px;letter-spacing:0}
+.po-rbtn span{margin-left:2px}
+.po-rbtn:hover,.po-rbtn:focus-visible{background:var(--ink);border-color:var(--ink);color:#fff}
+.po-bm{margin-left:auto;font-size:12.5px;color:var(--mute);text-align:right!important}
+.po-bm b{font-weight:800;color:var(--ink2)}
+.po-bm .nw{white-space:nowrap}
+.po-bm b.up{color:var(--up)}.po-bm b.down{color:var(--down)}
+/* 카드 이름 옆 최근 수익률(포트 값 + SPY·QQQ보다 앞섬·뒤짐 %p) */
+.po-card>header{grid-template-columns:auto auto minmax(0,1fr) auto!important;align-items:center}
+.po-rt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:flex-end;min-width:0;text-align:right!important}
+.po-r{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.po-r em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--mute)}
+.po-r>b{font-size:14.5px;font-weight:900}
+.po-r small{font-size:11px;color:var(--mute);font-weight:600}
+.po-r small b{font-weight:800}
+.po-r b.up,.po-r small b.up{color:var(--up)}.po-r b.down,.po-r small b.down{color:var(--down)}
 #v-port .bf-date{margin:12px 0 4px}
 @media (min-width:900px){ #v-port .po-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch} }
-.po-card{display:flex;flex-direction:column;padding:14px 18px 12px}
+.po-card{display:flex;flex-direction:column;padding:10px 16px 10px;border-radius:14px}
 .po-card>header{grid-template-columns:auto 1fr auto}
-.po-card .rk{font-size:24px}
-.po-card h3{font-size:18px}
-.po-card .po-th{font-size:15.5px;line-height:1.65;margin:6px 0 0}
-.po-card .lab{margin:0 0 5px}
-.po-card .po-g{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:10px}
+.po-card .rk{font-size:22px}
+.po-card h3{font-size:17.5px;line-height:1.3}
+.po-card .po-th{font-size:14.5px;line-height:1.6;margin:4px 0 0}
+.po-card .lab{margin:0 0 4px;font-size:12px}
+.po-card .po-g{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:6px}
 /* 비중: 전체 띠 + 종목별 막대 */
-.po-band{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--hair);gap:1.5px}
+.po-band{display:flex;height:18px;border-radius:6px;overflow:hidden;background:var(--hair);gap:1.5px}
 .po-band i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;min-width:3px}
 .po-band i.c,.po-bars li.c .po-bw i,.po-bk i.c{background:var(--keel)}
 .po-band i.e,.po-bars li.e .po-bw i,.po-bk i.e{background:var(--brass);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 2px,transparent 2px 6px)}
@@ -241,27 +260,34 @@
 .po-bk{display:flex;gap:12px;margin:4px 0 0;font-size:11.5px;color:var(--mute);text-align:left!important}
 .po-bk span{display:inline-flex;align-items:center;gap:4px}
 .po-bk i{display:inline-block;width:10px;height:10px;border-radius:2px}
-.po-bars{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px}
-.po-bars li{display:grid;grid-template-columns:minmax(62px,auto) 1fr;gap:8px;align-items:center;font-size:13px;line-height:1.3;text-align:left}
-.po-bn{white-space:nowrap}.po-bn b{font-size:13.5px}
-.po-bn .po-etf{min-height:22px;padding:0 6px;font-size:12.5px}
+.po-bars{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:1px 14px}
+.po-bars li{display:grid;grid-template-columns:minmax(58px,auto) 1fr;gap:6px;align-items:center;font-size:12.5px;line-height:1.25;min-height:17px;text-align:left}
+.po-bn{white-space:nowrap}.po-bn b{font-size:13px}
+.po-bn .po-etf{min-height:17px;padding:0 5px;font-size:12px;line-height:1.2}
+/* 종목이 7개 넘으면 비중 막대 목록을 두 단으로(위→아래, 왼쪽 단 먼저) */
+@media (min-width:1100px) and (max-height:900px){ .po-lg{display:none} .po-perf{font-size:12.5px;gap:2px 8px} .po-open{padding:2px 9px} }
+@media (min-width:1100px) and (max-height:900px){ .po-bars.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows),auto);grid-auto-flow:column} }
 .po-bw{display:flex;align-items:center;gap:6px;min-width:0}
-.po-bw i{display:block;height:12px;border-radius:3px;flex:none;max-width:calc(100% - 46px)}
+.po-bw i{display:block;height:10px;border-radius:3px;flex:none;max-width:calc(100% - 46px)}
 .po-bw b{font-size:12.5px;font-weight:800;white-space:nowrap}
-.po-card .po-etfbox{margin-top:8px}
+.po-card .po-etfbox{margin-top:6px}
+.po-card .po-io{margin:4px 0 0;font-size:12px;color:var(--mute)}
+.po-card .po-io b{font-size:11.5px}
 /* 근거 9칸 — 작은 3×3 칩(2차 12번: 5칸 합침 되돌림). 칸 이름 위 · 좋음/보통/나쁨 아래 */
 .po-card .po-g{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-.po-n9{gap:4px;grid-auto-rows:1fr}
-.po-n9 .po-c{min-height:0;padding:5px 6px 4px;border-radius:8px;justify-content:flex-start;gap:1px;line-height:1.25}
-.po-n9 .po-c b{font-size:12px;font-weight:800;word-break:keep-all}
-.po-n9 .po-c .po-bd{font-style:normal;font-size:11px;font-weight:900;opacity:.9}
+.po-n9{gap:3px;grid-auto-rows:1fr}
+.po-n9 .po-c{min-height:0;padding:3px 6px 3px;border-radius:7px;justify-content:flex-start;gap:0;line-height:1.2}
+.po-n9 .po-c b{font-size:11.5px;font-weight:800;word-break:keep-all}
+.po-n9 .po-c .po-bd{font-style:normal;font-size:10.5px;font-weight:900;opacity:.9}
 /* 성적 한 줄 · 단추 */
-.po-perf{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--hair);font-size:13.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;text-align:left!important}
-.po-perf .po-q{color:var(--mute);font-size:12.5px}
-.po-perf .po-aft{margin-left:auto}
-.po-card .po-pl{margin:6px 0 0}
-.po-btns{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding-top:10px;text-align:left!important}
-.po-open{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;cursor:pointer;color:var(--ink)}
+.po-perf{margin-right:auto;font-size:13px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.po-perf .po-aft{margin-left:0}
+.po-card .po-pl{margin:4px 0 0}
+/* 성적 한 줄 + 단추를 카드 바닥 한 줄에 */
+.po-btns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:auto 0 0;padding-top:6px;border-top:1px solid var(--hair);text-align:left!important}
+.po-card .po-g+.po-btns,.po-card .po-pl+.po-btns{margin-top:auto}
+.po-g{margin-bottom:6px}
+.po-open{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--ink)}
 .po-open:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* 시트(카드 높이 그대로, 화면 위에 띄움) */
 .po-sheet{position:fixed;inset:0;z-index:60;background:rgba(20,35,46,.38);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -272,7 +298,17 @@
 .po-x{margin-left:auto;border:0;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;cursor:pointer}
 .po-sbody{overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 16px}
 html.po-noscroll{overflow:hidden}
-@media (max-width:760px){ .po-card .po-g{grid-template-columns:1fr} .po-perf .po-aft{margin-left:0} .po-sheet{padding:10px} }
+@media (max-width:760px){ .po-card .po-g{grid-template-columns:1fr} .po-sheet{padding:10px} .po-bm{margin-left:0;text-align:left!important} .po-card>header{grid-template-columns:auto minmax(0,1fr) auto!important} .po-rt{grid-column:1/-1;grid-row:2;justify-content:flex-start} }
+/* 넓은 화면: 카드 4장(2×2)이 남는 높이를 나눠 가짐 — 한 쪽 */
+@media (min-width:1100px){
+  #v-port{padding-bottom:0}
+  #v-port .po-cards{grid-auto-rows:1fr}
+  #v-port .bf-foot{margin:6px 0 0;font-size:12px}
+}
+/* 운용 기록 겹창 */
+.po-tsub{margin:0 0 6px}
+.po-chl{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:13.5px}
+
 /* 포트 이름 = 목적 펼치기 단추(12/12 15:55) */
 .po-pb{all:unset;cursor:pointer;font:inherit;color:inherit}
 .po-pb span{font-family:var(--sans);font-size:12.5px;font-weight:800;color:var(--brass);margin-left:4px}

@@ -173,14 +173,17 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
 /* 총평 */
 .w1f-sum{background:#fbf7ec;border-left:3px solid var(--brass);border-radius:8px;padding:8px 14px 9px}
 .w1f-sum .w1-lab{margin-bottom:3px}
-.w1-sr{margin:0;font-size:14px;line-height:1.75;color:var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px}
-.w1-sr+.w1-sr{margin-top:2px}
-.w1-sk{display:inline-block;min-width:52px;font-weight:900;margin-right:6px}.w1-sk.tc{color:#c2410c}.w1-sk.lq{color:#0e7490}
-.w1-sc2{font-weight:700;margin-right:8px}
-.w1-sp{background:none;border:0;padding:0 2px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--brass2);text-underline-offset:4px}
-.w1-sp:hover{color:#7a5c1c}
-.w1-sp.t-up::before{content:"▲ ";color:var(--up);font-size:11px}.w1-sp.t-down::before{content:"▼ ";color:var(--down);font-size:11px}.w1-sp.t-flat::before{content:"– ";color:var(--mute)}
-.w1-dot{font-style:normal;color:var(--mute);margin:0 6px}
+/* 3차(12/12 16:56): 총평 = 완성 문장(심리 | 유동성 반반) + 그 아래 '살펴볼 것' 칩(코멘트 소제목 — 누르면 전문) */
+.w1-s2{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.w1-sr{min-width:0}
+.w1-st{margin:0;font-size:14.5px;line-height:1.65;color:var(--ink);font-weight:600}
+.w1-sk{display:inline-block;font-weight:900;margin-right:8px}.w1-sk.tc{color:#c2410c}.w1-sk.lq{color:#0e7490}
+.w1-so{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--mute)}
+.w1-sl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:5px 0 0}
+.w1-sl>i{font-style:normal;font-size:12px;font-weight:800;color:#7a5c1c;margin-right:2px}
+.w1-sp{background:#fff;border:1px solid #e6dcc2;border-radius:999px;padding:1px 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.6;white-space:nowrap}
+.w1-sp:hover,.w1-sp:focus-visible{border-color:var(--brass);color:#7a5c1c;outline:none}
+.w1-sp.t-up::before{content:"▲ ";color:var(--up);font-size:10px}.w1-sp.t-down::before{content:"▼ ";color:var(--down);font-size:10px}.w1-sp.t-flat::before{content:"– ";color:var(--mute)}
 .w1-pts{list-style:none;margin:6px 0;padding:0}
 .w1-pts li{padding:10px 12px;border-radius:8px;margin-bottom:6px;background:var(--card);border:1px solid var(--hair)}
 .w1-pts li.on{border-color:var(--brass);box-shadow:0 0 0 2px #f1e4bf}
@@ -190,7 +193,14 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
 /* 흐름 차트 겹창 */
 .w1-chb{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:6px 0 2px}
 .w1-chn{margin:0;font-size:15px}
-.w1-chb .w1-per{margin-left:auto}
+.w1-chb .w1-per{margin-left:0}
+/* 지수 겹쳐 보기 단추(켜고 끄기) — 색 칸 = 그래프 선 색 */
+.w1-ix{display:inline-flex;gap:5px;margin-left:auto}
+.w1-ix button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:#fff;border-radius:999px;padding:2px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;line-height:1.6}
+.w1-ix button i{width:14px;height:3px;border-radius:2px;background:var(--c);opacity:.35}
+.w1-ix button[aria-pressed=true]{border-color:var(--c);color:var(--ink);box-shadow:inset 0 0 0 1px var(--c)}
+.w1-ix button[aria-pressed=true] i{opacity:1}
+.w1-ixt{color:var(--c);font-weight:800}.w1-ixt small{font-weight:600;color:var(--mute)}
 .w1-chb .w1-per button{font-size:13px;padding:2px 12px}
 .w1-chtip{margin:4px 0 2px;font-size:13.5px;color:var(--ink2);min-height:1.5em}
 .w1-ch{display:block;width:100%;height:auto;touch-action:pan-y}
@@ -227,7 +237,7 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   .w1-nv>b{font-size:36px}.w1-nb{margin-top:6px!important}
   .w1-te{font-size:11.5px}
   .w1-tc,.w1-lq{padding-top:6px;padding-bottom:7px}.w1-tv>b,.w1-tc .w1-tv>b{font-size:20px}
-  .w1-sr{font-size:13.5px;line-height:1.6}.w1-sp{font-size:13.5px}
+  .w1-st{font-size:13.5px;line-height:1.55}.w1-sl{margin-top:3px}.w1-sp{font-size:12px;padding:0 9px}
 }
 /* 세로·폰: 쌓는다(순서 그대로) */
 @media (max-width:1099px){
@@ -236,6 +246,7 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   .w1f-top{grid-template-columns:1fr}
   .w1-tcr{grid-template-columns:repeat(5,minmax(0,1fr))}
   .w1-lqg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .w1-s2{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .w1-reg{grid-template-columns:1fr}
@@ -244,6 +255,7 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   .w1-tcr{grid-template-columns:repeat(2,minmax(0,1fr))}
   .w1-nd{grid-template-columns:130px 1fr}
   .w1-fb{margin-left:0}
+  .w1-ix{margin-left:0}
 }
 /* 13형 가로처럼 높은 넓은 화면: Flow를 세로로 조금 더 키워 한 쪽을 채운다(넘침 0) */
 @media (min-width:1100px) and (min-height:950px){
@@ -253,5 +265,5 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   .w1-nd .w1-lk{font-size:14px}.w1-na{font-size:15px}
   .w1-tc{padding:15px 12px 15px}.w1-tc .w1-tv{margin:8px 0 10px}.w1-tc .w1-tv>b{font-size:25px}.w1-tn{font-size:13.5px}
   .w1-lq{padding:13px 14px 14px}.w1-lq .w1-tv{margin:7px 0 9px}.w1-tv>b{font-size:26px}.w1-te{font-size:12.5px}
-  .w1f-sum{padding:10px 16px 11px}.w1-sr{font-size:15px;line-height:1.8}.w1-sp{font-size:15px}
+  .w1f-sum{padding:10px 16px 11px}.w1-st{font-size:15px;line-height:1.7}.w1-sp{font-size:13px}
 }

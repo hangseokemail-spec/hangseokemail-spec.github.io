@@ -3,6 +3,8 @@
    계획서 core/council/2026-12-12-brief-simplify/final.md 3절 · 본보기 core/council/2026-12-12-infographic/ref.png
    판 칸: front.hot[i].grid{title,big,big_label,one,dir?,by?} · front.hot[i].short{core,lines[{t,ref{p,s}}],caution,next} · front.contra{text,would_show}
    새 칸이 없는 옛 판: 격자는 title·numrow[0]·meaning 첫 문장으로, 상세는 app.js hotItem(옛 본문 그대로).
+   12/12 16:56 석스님(3차): 카드 글은 3줄 안팎 — grid.one의 첫 문장만(자르지 않고 문장 단위), one 전문은 상세 머리에 한 번.
+   카드는 글 높이만큼만, '반대로 보면' 띠가 남는 높이를 다 갖고 머리에 작은 꼬리표 탭, 글은 띠 전체 폭. 9위 아래는 제목만 한 줄에 이어서.
    전역 도우미(lib.js·app.js): esc · fillNums · lines · tokKey · AX · WIN · hotItem · gloss · mvBind */
 (function () {
   const CIRC = i => i < 20 ? String.fromCharCode(0x2460 + i) : `(${i + 1})`;   // ①②③…
@@ -22,7 +24,7 @@
         title: g.title || h.title || '',
         big: g.big || (nr[0] && nr[0].tok) || '',
         label: g.big_label || (g.big ? '' : (nr[0] && nr[0].label) || ''),
-        one: g.one || firstSent(h.meaning),
+        one: g.one ? firstSent(g.one) : firstSent(h.meaning), oneAll: g.one || '',
         dir: g.dir || '', by: g.by || g.judge || ''};
     });
     // 같은 숫자 두 번 금지(WORK.md·계획서 3절 '8칸끼리, 아래 띠와도'): 제목·한 문장·반대로 보면 띠에 이미 나온 숫자와 앞 칸 큰 숫자를 피해 numrow 다음 칸으로
@@ -51,25 +53,24 @@
     const h = fillNums(c.big, N).replace(/ tabindex="0"/g, '');
     let dc = c.dir === 'up' ? ' up' : c.dir === 'down' ? ' down' : '';
     if (!c.dir) { const t = h.replace(/<[^>]+>/g, '').trim(); dc = /^\+/.test(t) ? ' up' : /^[−-]/.test(t) ? ' down' : ''; }
-    return `<div class="${cl}"><span class="hx-big num${dc}">${h}</span>${c.label ? `<span class="hx-bl">${esc(c.label)}</span>` : ''}</div>`;
+    return `<div class="${cl}"><span class="hx-big num${dc}">${h}</span>${c.label ? `<span class="hx-bl" data-textfit="off">${esc(c.label)}</span>` : ''}</div>`;
   }
   function cellHtml(c, N) {
     const s = c.h.short, n = s ? [].concat(s.lines || []).filter(Boolean).length : 0;
     const bigH = bigBox(c, N, 'hx-bigw');
     return `<div class="hx-cell" role="button" tabindex="0" data-i="${c.i}" aria-label="${esc((c.h.rank || c.i + 1) + '위 ' + (c.title || '') + ' 자세히')}">
-      <div class="hx-row1"><b class="hx-rk">${esc(c.h.rank || c.i + 1)}</b><span class="hx-chips">${chipsOf(c.h)}</span>${c.by ? `<span class="hx-by">판정 ${esc(c.by)}</span>` : ''}</div>
+      <div class="hx-row1"><b class="hx-rk">${esc(c.h.rank || c.i + 1)}</b><span class="hx-chips">${chipsOf(c.h)}</span>${c.by ? `<span class="hx-by">판정 ${esc(c.by)}</span>` : ''}<span class="hx-more">${n ? `근거 ${n} · ` : ''}자세히 ›</span></div>
       <h3 class="hx-t" data-textfit="off">${esc(c.title)}</h3>
       ${bigH}
       ${c.one ? `<p class="hx-one">${fillNums(c.one, N).replace(/ tabindex="0"/g, '')}</p>` : ''}
-      <div class="hx-more">${n ? `근거 ${n}개 · ` : ''}자세히 ›</div>
     </div>`;
   }
 
-  // 9~12위 목록 줄 — 순위·제목·갈래 칩만(큰 숫자·한 문장은 상세에서)
+  // 9~12위 — 순위·제목만 한 줄에 이어 씀(넘치면 그 줄 안에서 두 줄까지 흐름, 갈래 칩·큰 숫자·한 문장은 상세에서)
   function etcHtml(cs) {
     if (!cs.length) return '';
-    return `<section class="hx-etc" aria-label="그 밖의 핫이슈"><p class="hx-ek">그 밖의 핫이슈</p><ul class="hx-el">${cs.map(c =>
-      `<li><button type="button" class="hx-ei" data-i="${c.i}" aria-label="${esc((c.h.rank || c.i + 1) + '위 ' + (c.title || '') + ' 자세히')}"><b class="hx-rk">${esc(c.h.rank || c.i + 1)}</b><span class="hx-et" data-textfit="off">${esc(c.title)}</span><span class="hx-chips">${chipsOf(c.h, true)}</span></button></li>`).join('')}</ul></section>`;
+    return `<section class="hx-etc" aria-label="그 밖의 핫이슈"><span class="hx-ek">그 밖의 핫이슈</span><ul class="hx-el">${cs.map(c =>
+      `<li><button type="button" class="hx-ei" data-i="${c.i}" aria-label="${esc((c.h.rank || c.i + 1) + '위 ' + (c.title || '') + ' 자세히')}"><b class="hx-rk">${esc(c.h.rank || c.i + 1)}</b><span class="hx-et" data-textfit="off">${esc(c.title)}</span></button></li>`).join('')}</ul></section>`;
   }
 
   /* ---------- 상세 ---------- */
@@ -103,6 +104,7 @@
     const html = `${nav}<article class="hx-d">
       <p class="hx-row1"><b class="hx-rk">${esc(h.rank || c.i + 1)}</b><span class="hx-chips">${chipsOf(h)}</span></p>
       <h2 class="hx-dt">${esc(h.title || c.title || '')}</h2>
+      ${c.oneAll ? `<p class="hx-lead" data-g>${fillNums(c.oneAll, N)}</p>` : ''}
       ${bigBox(c, N, 'hx-dbig')}
       ${s.core ? `<p class="hx-core" data-g><strong>${fillNums(txt(s.core), N)}</strong>${mark(s.core)}</p>` : ''}
       ${L.length ? `<ul class="hx-lines">${L.map(x => `<li><span data-g>${fillNums(txt(x), N)}</span>${mark(x)}</li>`).join('')}</ul>` : ''}
@@ -154,11 +156,12 @@
     addEventListener('hashchange', () => document.documentElement.classList.remove('hx-lock'));
   }
 
-  // 한 쪽 틀(넓은 화면 고정 높이)에서 칸 글이 넘치면 겹쳐 그리지 말고 높이를 풀어 아래로 쌓는다(글은 자르지 않음)
+  // 한 쪽 틀(넓은 화면 고정 높이): 카드는 글 높이만큼, 띠가 나머지를 가짐. 카드만으로 틀을 넘거나 띠가 최소 높이도 못 받으면 높이를 풀어 아래로 쌓는다(글은 자르지 않음)
   function fitCheck(el) {
     const w = el.querySelector('.hx-wrap'); if (!w || !el.classList.contains('on')) return;
     w.classList.remove('hx-free');
-    if ([...w.querySelectorAll('.hx-cell')].some(c => c.scrollHeight > c.clientHeight + 2)) { w.classList.add('hx-free'); console.warn('[핫이슈] 칸 글이 넘쳐 한 쪽 높이를 풂'); }
+    const cb = w.querySelector('.hx-cb');
+    if (w.scrollHeight > w.clientHeight + 2 || (cb && getComputedStyle(w).height !== 'auto' && cb.clientHeight < 90 && cb.scrollHeight > cb.clientHeight + 2)) { w.classList.add('hx-free'); console.warn('[핫이슈] 칸 글이 넘쳐 한 쪽 높이를 풂'); }
   }
   let rzT = null; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => ST && fitCheck(ST.el), 300); });
   const GRID = 8, MAXN = 12;
@@ -174,7 +177,7 @@
       <div class="hx-top">${headHtml || ''}<p class="hx-cap">핫이슈 ${cells.length} — 오늘 시장을 움직인 일</p></div>
       ${cells.length ? `<div class="hx-grid">${cells.slice(0, GRID).map(c => cellHtml(c, N)).join('')}</div>` : '<div class="empty">오늘 판에는 핫이슈가 없다.</div>'}
       ${etcHtml(cells.slice(GRID))}
-      ${ct || cw ? `<section class="hx-contra" aria-label="반대로 보면"><p class="hx-ck">반대로 보면</p>
+      ${ct || cw ? `<section class="hx-contra" aria-label="반대로 보면"><span class="hx-ck">반대로 보면</span>
         <div class="hx-cb" tabindex="0">${lines(ct).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}${cw ? `<p class="hx-would" data-g><b>반론이 맞으려면</b> ${fillNums(cw, N)}</p>` : ''}</div></section>` : ''}
     </div>`;
     fitCheck(el); setTimeout(() => fitCheck(el), 700);

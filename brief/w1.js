@@ -308,7 +308,7 @@
     const segs = Z.map((z, k) => ({to: (k + 1) / 5, color: V[k][0], label: z, ink: V[k][1]}));
     const ext = !tc && W && W.liq_ext ? W.liq_ext[idxOf(W.dates || [], ds[i])] : '';
     const cov = tc ? `${fmt((C.tc_n || [])[i] ?? 0, 0)}개 지표로 계산` : (ds[i] >= M.LQ2_FROM ? '2판 · 6지표 3개월 변화 점수의 평균' : '');
-    const mv = v0 == null || v == null ? '' : `1주 전 ${v0}보다 <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${Math.abs(v - v0).toFixed(1)}</b>`;
+    const mv = v0 == null || v == null ? '' : `1주 전 ${Number(v0).toFixed(1)}보다 <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${Math.abs(v - v0).toFixed(1)}</b>`;
     // 2차(12/12 15:54): 코멘트 한 줄은 아래 총평으로 옮김. 바늘을 누르면 종합 점수 흐름 차트
     return `<article class="w1-nd" aria-label="${tc ? '심리' : '유동성'} 바늘"><div class="w1-nd-d">${dial(segs, v == null ? .5 : (v - 1) / 4, true)}</div>
       <div class="w1-nd-t"><p class="w1-lk">${tc ? '심리 바늘 <small>투자자 마음 · 공포 ← → 광기</small>' : '유동성 바늘 <small>시장에 도는 돈 · 경색 ← → 풍부</small>'}</p>
@@ -349,15 +349,25 @@
 
   /* ---------- 지표 흐름 차트(겹창) — series.json 그 계열을 코드로 그린 선 그래프, 기본 1년, 기준일 표시, 아래 띠 = 그날 점수 색 ---------- */
   const PER = [['3m', '3달', 92], ['1y', '1년', 366], ['3y', '3년', 1100]];
+  // 3차(12/12 16:56 석스님): 지수 겹쳐 보기 — series.json의 spx·ndx 칸(지표와 같은 파일·같은 날짜 축, Desk SER.spx·ndx와 같은 원천).
+  // 기간 첫날 = 100으로 바꿔 오른쪽 축에. 기본은 꺼짐, 고른 상태는 이 변수에 남아 겹창을 다시 열어도 그대로.
+  const IXD = [['spx', 'S&P 500', '#4b5563'], ['ndx', '나스닥 100', '#8b5cf6']], IXON = {spx: false, ndx: false};
+  const stepOf = span => { const raw = span / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
   function chartSvg(sp, per) {
     const {ds, vals, sc, i} = sp, days = (PER.find(p => p[0] === per) || PER[1])[2], tEnd = Date.parse(ds[i]), tStart = tEnd - days * 864e5;
     const J = []; for (let j = 0; j <= i; j++) { if (vals[j] == null || isNaN(vals[j])) continue; const t = Date.parse(ds[j]); if (t >= tStart) J.push(j); }
     if (J.length < 2) return {svg: '<p class="w1-miss">이 기간에는 값이 두 개가 안 됩니다. 기간을 늘려 보세요.</p>', J};
-    const W = 1000, H = 330, l = 62, r = 18, t = 16, bstrip = 16, b = 50, w = W - l - r, h = H - t - b;
+    // 켠 지수: 지표 첫 점(J[0])부터 기준일(i)까지, 그 구간 첫 값 = 100
+    const IXS = IXD.filter(([k]) => IXON[k] && sp.ix && (sp.ix[k] || []).length).map(([k, nm, col]) => {
+      const a = sp.ix[k], P = []; let b0 = null;
+      for (let j = J[0]; j <= i; j++) { const v = a[j]; if (v == null || isNaN(v)) continue; if (b0 == null) b0 = v; P.push([j, v / b0 * 100]); }
+      return {k, nm, col, P, raw: a};
+    }).filter(x => x.P.length > 1);
+    const W = 1000, H = 330, l = 62, r = IXS.length ? 58 : 18, t = 16, bstrip = 16, b = 50, w = W - l - r, h = H - t - b;
     const t0 = Date.parse(ds[J[0]]), X = tt => l + (tt - t0) / Math.max(1, tEnd - t0) * w;
     let lo = Math.min(...J.map(j => vals[j])), hi = Math.max(...J.map(j => vals[j])); if (hi === lo) { hi += 1; lo -= 1; }
     const pad = (hi - lo) * .08; lo -= pad; hi += pad; const Y = v => t + h - (v - lo) / (hi - lo) * h;
-    const stp = (() => { const raw = (hi - lo) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; })();
+    const stp = stepOf(hi - lo);
     const dec = Math.max(0, Math.min(3, -Math.floor(Math.log10(stp) + 1e-9)));
     let grid = ''; for (let k0 = Math.ceil(lo / stp); k0 * stp <= hi; k0++) { const v = Math.abs(k0 * stp) < stp / 1e6 ? 0 : +(k0 * stp).toFixed(6), y = Y(v).toFixed(1); grid += `<line x1="${l}" x2="${l + w}" y1="${y}" y2="${y}" stroke="#e3e8eb"/><text x="${l - 8}" y="${(+y + 4).toFixed(1)}" font-size="13" fill="#5b6b75" text-anchor="end">${esc(n2(v, dec))}</text>`; }
     if (lo < 0 && hi > 0) grid += `<line x1="${l}" x2="${l + w}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#9aa8b0" stroke-dasharray="4 4"/>`;
@@ -372,31 +382,50 @@
       strip += `<rect x="${x1.toFixed(1)}" y="${t + h + 6}" width="${Math.max(1, x2 - x1).toFixed(1)}" height="${bstrip - 6}" fill="${V[rr - 1][0]}"/>`; } }
     const last = J[J.length - 1], lx = X(Date.parse(ds[last])), ly = Y(vals[last]), bx = X(tEnd);
     const base = `<line x1="${bx.toFixed(1)}" x2="${bx.toFixed(1)}" y1="${t}" y2="${t + h}" stroke="#9c7a2b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${(bx - 6).toFixed(1)}" y="${t + 13}" font-size="13" font-weight="800" fill="#7a5c1c" text-anchor="end">기준일 ${esc(short(ds[i]))}</text>`;
-    const svg = `<svg viewBox="0 0 ${W} ${H}" class="w1-ch" role="img" aria-label="${esc(sp.title)} 흐름">${grid}${strip}${xl}<path d="${path}" fill="none" stroke="#2456c8" stroke-width="2.4" stroke-linejoin="round"/>${dots}${base}
+    // 지수 선(오른쪽 축, 시작 = 100) — 지표 선 밑에 깔고, 눈금은 오른쪽에만
+    let ixg = '', Y2 = null;
+    if (IXS.length) {
+      let a2 = Math.min(...IXS.flatMap(x => x.P.map(q => q[1]))), b2 = Math.max(...IXS.flatMap(x => x.P.map(q => q[1]))); if (b2 - a2 < 2) { a2 -= 1; b2 += 1; }
+      const pd = (b2 - a2) * .08; a2 -= pd; b2 += pd; Y2 = v => t + h - (v - a2) / (b2 - a2) * h;
+      const st2 = stepOf(b2 - a2);
+      for (let k0 = Math.ceil(a2 / st2); k0 * st2 <= b2; k0++) { const v = +(k0 * st2).toFixed(6), y = Y2(v);
+        ixg += `<line x1="${l + w}" x2="${l + w + 4}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#9aa8b0"/><text x="${l + w + 7}" y="${(y + 4).toFixed(1)}" font-size="12.5" fill="${v === 100 ? '#14232e' : '#6b7780'}" font-weight="${v === 100 ? 800 : 500}">${esc(n2(v, st2 < 1 ? 1 : 0))}</text>`; }
+      if (a2 < 100 && b2 > 100) ixg += `<line x1="${l}" x2="${l + w}" y1="${Y2(100).toFixed(1)}" y2="${Y2(100).toFixed(1)}" stroke="#b7c0c6" stroke-width="1" stroke-dasharray="2 5"/>`;
+      ixg += `<line x1="${l + w}" x2="${l + w}" y1="${t}" y2="${t + h}" stroke="#c9d1d6"/>`;
+      ixg += IXS.map(x => `<path d="${x.P.map((q, k) => `${k ? 'L' : 'M'}${X(Date.parse(ds[q[0]])).toFixed(1)} ${Y2(q[1]).toFixed(1)}`).join('')}" fill="none" stroke="${x.col}" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>`).join('');
+    }
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="w1-ch" role="img" aria-label="${esc(sp.title)} 흐름${IXS.length ? ' · ' + esc(IXS.map(x => x.nm).join('·')) + ' 겹침' : ''}">${grid}${strip}${xl}${ixg}<path d="${path}" fill="none" stroke="#2456c8" stroke-width="2.4" stroke-linejoin="round"/>${dots}${base}
       <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="6" fill="#9c7a2b" stroke="#fff" stroke-width="2"/>
       <g class="w1-chh" style="display:none"><line y1="${t}" y2="${t + h}" stroke="#14232e" stroke-width="1"/><circle r="5" fill="#14232e"/></g>
       <rect class="w1-chz" x="${l}" y="${t}" width="${w}" height="${h + bstrip}" fill="transparent"/></svg>`;
-    return {svg, J, X, Y, l, w, W};
+    return {svg, J, X, Y, l, w, W, IXS};
   }
   function seriesOv(sp) {
     let per = '1y';
     const fv = v => v == null || isNaN(v) ? '—' : (sp.signed ? sgn(v, sp.dec) : n2(v, sp.dec)) + (sp.unit || '');
     const scTxt = s => s == null ? '' : ` · 점수 ${n2(s, Number.isInteger(s) ? 0 : 1)} ${sp.labels[Math.min(5, Math.max(1, Math.round(s)))] || ''}`;
-    const tip = j => `${esc(short(sp.ds[j]))}(${sp.ds[j].slice(0, 4)}) · <b>${esc(fv(sp.vals[j]))}</b>${scTxt(sp.sc ? sp.sc[j] : null)}${sp.obs && sp.obs[j] && sp.obs[j] !== sp.ds[j] ? ` · 관측 ${esc(short(sp.obs[j]))}` : ''}`;
+    // 켠 지수는 그날 종가와 기간 첫날 대비(시작 = 100)를 함께
+    const ixTip = (R, j) => (R.IXS || []).map(x => { const q = x.P.find(p => p[0] === j); return q ? ` · <span class="w1-ixt" style="--c:${x.col}">${esc(x.nm)} ${esc(n2(x.raw[j], 1))} <small>(${esc(n2(q[1], 1))})</small></span>` : ''; }).join('');
+    const tip = (j, R) => `${esc(short(sp.ds[j]))}(${sp.ds[j].slice(0, 4)}) · <b>${esc(fv(sp.vals[j]))}</b>${scTxt(sp.sc ? sp.sc[j] : null)}${sp.obs && sp.obs[j] && sp.obs[j] !== sp.ds[j] ? ` · 관측 ${esc(short(sp.obs[j]))}` : ''}${ixTip(R, j)}`;
     const nowTxt = `기준일 ${esc(short(sp.ds[sp.i]))} 값 <b>${esc(fv(sp.vals[sp.i]))}</b>${scTxt(sp.sc ? sp.sc[sp.i] : sp.selfScore ? sp.vals[sp.i] : null)}${sp.obs && sp.obs[sp.i] ? ` · 관측일 ${esc(short(sp.obs[sp.i]))}` : ''}`;
-    openOv(`${sp.title} — 흐름`, `<div class="w1-chb"><p class="w1-chn">${nowTxt}</p><span class="w1-per" role="group" aria-label="기간">${PER.map(([k, n]) => `<button type="button" data-cp="${k}" aria-pressed="${k === per}">${n}</button>`).join('')}</span></div>
+    openOv(`${sp.title} — 흐름`, `<div class="w1-chb"><p class="w1-chn">${nowTxt}</p><span class="w1-ix" role="group" aria-label="지수 겹쳐 보기">${sp.ix ? IXD.filter(([k]) => (sp.ix[k] || []).length).map(([k, nm, col]) => `<button type="button" data-ix="${k}" aria-pressed="${IXON[k]}" style="--c:${col}"><i></i>${nm}</button>`).join('') : ''}</span><span class="w1-per" role="group" aria-label="기간">${PER.map(([k, n]) => `<button type="button" data-cp="${k}" aria-pressed="${k === per}">${n}</button>`).join('')}</span></div>
       <p class="w1-chtip" aria-live="polite">선 위에 대면 그날 값</p><div class="w1-chw"></div>
-      <p class="w1-cap">파란 선 = ${esc(sp.what || '값')}${sp.sc ? ` · 아래 띠 = 그날 점수(${esc(sp.band)}, 지표 칸 알약과 같은 색)` : ''} · 금색 점선 = 기준일 · 자료 = 풍향계 앱 series.json</p>
+      <p class="w1-cap">파란 선 = ${esc(sp.what || '값')}${sp.sc ? ` · 아래 띠 = 그날 점수(${esc(sp.band)}, 지표 칸 알약과 같은 색)` : ''} · 금색 점선 = 기준일<span class="w1-ixc"></span> · 자료 = 풍향계 앱 series.json</p>
       ${sp.desc ? `<p data-g>${esc(sp.desc)}</p>` : ''}${sp.more || ''}`, c => {
       const wrap = c.querySelector('.w1-chw'), tipEl = c.querySelector('.w1-chtip');
+      const ixc = c.querySelector('.w1-ixc');
       const draw = () => { const R = chartSvg(sp, per); wrap.innerHTML = R.svg; c.querySelectorAll('[data-cp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cp === per));
+        c.querySelectorAll('[data-ix]').forEach(b => b.setAttribute('aria-pressed', !!IXON[b.dataset.ix]));
+        if (ixc) ixc.innerHTML = (R.IXS || []).length ? ` · ${R.IXS.map(x => `<span class="w1-ixt" style="--c:${x.col}">${esc(x.nm)}</span>`).join(' · ')} = 오른쪽 축(기간 첫날 = 100, 종가)` : ' · 지수 단추를 켜면 S&amp;P 500·나스닥 100을 오른쪽 축(기간 첫날 = 100)에 겹쳐 그림';
+        tipEl.textContent = '선 위에 대면 그날 값';
         const svg = wrap.querySelector('svg'), z = wrap.querySelector('.w1-chz'), hg = wrap.querySelector('.w1-chh'); if (!svg || !z) return;
         const move = ev => { const bb = svg.getBoundingClientRect(), x = (ev.clientX - bb.left) / bb.width * R.W; let best = R.J[0], bd = 1e9;
           R.J.forEach(j => { const d = Math.abs(R.X(Date.parse(sp.ds[j])) - x); if (d < bd) { bd = d; best = j; } });
           const px = R.X(Date.parse(sp.ds[best])), py = R.Y(sp.vals[best]); hg.style.display = ''; hg.querySelector('line').setAttribute('x1', px); hg.querySelector('line').setAttribute('x2', px);
-          hg.querySelector('circle').setAttribute('cx', px); hg.querySelector('circle').setAttribute('cy', py); tipEl.innerHTML = tip(best); };
+          hg.querySelector('circle').setAttribute('cx', px); hg.querySelector('circle').setAttribute('cy', py); tipEl.innerHTML = tip(best, R); };
         z.addEventListener('pointermove', move); z.addEventListener('pointerdown', move); };
       c.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { per = b.dataset.cp; draw(); });
+      c.querySelectorAll('[data-ix]').forEach(b => b.onclick = () => { IXON[b.dataset.ix] = !IXON[b.dataset.ix]; draw(); });
       draw();
     });
   }
@@ -410,13 +439,29 @@
     const m = (M.lq2 || []).find(x => x.key === k) || {};
     return {title: m.name || k, what: `${m.name || k}${m.unit ? `(${m.unit})` : ''}`, vals: C['lq2_' + k] || [], sc: C['s_lq2_' + k], V: LQV, labels: M.LQ_LABELS, band: '1 경색 ~ 5 풍부, 돈이 풀리는 쪽 5', dec: m.dec ?? 2, unit: m.unit || '', signed: true, desc: [m.easy, m.desc].filter(Boolean).join(' ')};
   }
-  // 총평 — 풍향계 앱 코멘트(comments/<날짜>.json tc_/lq_ conclusion·points)를 합쳐 지표 아래 두 줄. 소제목을 누르면 그쪽 코멘트 전문
-  function sumRows(cm) {
-    if (!cm) return '<p class="w1-miss">이날 심리·유동성 코멘트가 아직 없습니다.</p>';
-    const row = (k, nm) => { const P = (cm[k + '_points'] || []).filter(x => x && (x.h || x.t)), con = cm[k + '_conclusion'] || cm[k + '_summary'] || '';
-      if (!P.length && !con) return '';
-      return `<p class="w1-sr"><b class="w1-sk ${k}">${nm}</b>${con ? `<span class="w1-sc2">${esc(con)}</span>` : ''}${P.map((x, j) => `<button type="button" class="w1-sp t-${esc(x.tone || 'flat')}" data-pt="${k}:${j}">${esc(x.h || '')}</button>`).join('<i class="w1-dot">·</i>')}</p>`; };
-    return row('tc', '심리') + row('lq', '유동성') || '<p class="w1-miss">이날 심리·유동성 코멘트가 아직 없습니다.</p>';
+  // 총평 — 3차(12/12 16:56 석스님 "완성된 문장으로"): 소제목(points[].h — 명사형·질문형 조각)은 문장으로 쓰지 않는다.
+  //   문장 = 코멘트 결론(tc_conclusion) > 앱 바늘 한 줄(cm.tc — 완성 문장) > 요약(tc_summary) 가운데 문장으로 끝나는 첫 것, 없으면 지표 값으로 코드가 만든 문장.
+  //   소제목은 '살펴볼 것' 칩으로 따로(누르면 코멘트 전문).
+  const isSent = s => /[.!?。다요][\s"'’”)]*$/.test(String(s || '').trim());
+  function codeLine(k, C, i, M) {   // 숫자는 series.json(tc·lq), 구간 이름·판단은 앱 규칙(labTC·labLQ, meta TC_ACTION·LQ_STANCE)
+    const tc = k === 'tc', a = C[k] || [], v = a[i], v0 = a[i - 5];
+    if (v == null) return '';
+    const lab = tc ? labTC(v) : labLQ(v), act = tc ? (M.TC_ACTION || {})[lab] : (M.LQ_STANCE || {})[lab], d = v0 == null ? null : +(v - v0).toFixed(1);
+    const f1 = x => Number(x).toFixed(1), ro = x => /[036]$/.test(x) ? x + '으로' : x + '로';   // 숫자 끝 소리(영·삼·육 = 받침)로 조사
+    const mv = d == null ? '' : d > 0 ? `, 1주 전 ${f1(v0)}보다 ${f1(d)} 올랐다` : d < 0 ? `, 1주 전 ${f1(v0)}보다 ${f1(-d)} 내렸다` : ', 1주 전과 같다';
+    return tc ? `심리 점수는 ${ro(f1(v))} '${lab}' 구간이고${mv || '다'}.${act ? ` 풍향계 규칙의 매매 판단은 '${act}'다.` : ''}`
+      : `유동성 점수는 ${ro(f1(v))} '${lab}' 구간이고${mv || '다'}.${act ? ` 주식에는 '${act}'으로 읽는다.` : ''}`;
+  }
+  function sumRows(cm, C, i, M) {
+    const row = (k, nm) => {
+      const P = ((cm || {})[k + '_points'] || []).filter(x => x && (x.h || x.t));
+      const pick = cm ? [cm[k + '_conclusion'], typeof cm[k] === 'string' ? cm[k] : '', cm[k + '_summary']].map(x => String(x || '').trim()).find(x => x && isSent(x)) : '';
+      const txt = pick || codeLine(k, C, i, M);
+      if (!txt && !P.length) return '';
+      return `<div class="w1-sr"><p class="w1-st"><b class="w1-sk ${k}">${nm}</b><span data-g>${esc(txt || '이날 문장이 없습니다.')}</span>${pick ? '' : '<small class="w1-so">지표 값으로 쓴 문장</small>'}</p>
+        ${P.length ? `<p class="w1-sl" data-textfit="off"><i>살펴볼 것</i>${P.map((x, j) => `<button type="button" class="w1-sp t-${esc(x.tone || 'flat')}" data-pt="${k}:${j}">${esc(x.h || '')}</button>`).join('')}</p>` : ''}</div>`; };
+    const out = row('tc', '심리') + row('lq', '유동성');
+    return out ? `<div class="w1-s2">${out}</div>` : '<p class="w1-miss">이날 심리·유동성 총평이 아직 없습니다.</p>';
   }
   function ptOv(cm, key, d) {
     const [k, j] = key.split(':'), P = (cm[k + '_points'] || []), con = cm[k + '_conclusion'] || '';
@@ -444,18 +489,18 @@
     const L = tcList(M, F), warns = ['hy', 'vix', 'margin'].map(k => WARN[k](C, i)).filter(Boolean);
     el.classList.add('op');
     // 2차(12/12 15:54): 심리 바늘 | 유동성 바늘 반반 → 심리 지표 줄 → 유동성 지표 줄 → 총평(코멘트 합침). 지표 칸을 누르면 흐름 차트
-    el.innerHTML = `<p class="dateline w1-fd" data-textfit="off"><b>심리 · 유동성</b> · 미국 ${esc(sdate(ds[i]))} 마감까지 · 풍향계 앱 자료 그대로 · 지표 칸을 누르면 흐름 차트 <span class="w1-fb"><button type="button" class="w1-more" data-fl="tc">심리 자세히 ›</button><button type="button" class="w1-more" data-fl="lq">유동성 · 보조판 자세히 ›</button></span></p>
+    el.innerHTML = `<p class="dateline w1-fd" data-textfit="off"><b>심리 · 유동성</b> · 미국 ${esc(sdate(ds[i]))} 마감까지 · 풍향계 앱 자료 그대로 · 지표 칸을 누르면 흐름 차트(S&amp;P 500·나스닥 100 겹쳐 보기) <span class="w1-fb"><button type="button" class="w1-more" data-fl="tc">심리 자세히 ›</button><button type="button" class="w1-more" data-fl="lq">유동성 · 보조판 자세히 ›</button></span></p>
       <div class="w1f">
         <section class="w1f-top">${needleCard('tc', C, ds, i, M, cm, W)}${needleCard('lq', C, ds, i, M, cm, W)}</section>
         <section class="w1f-tc"><p class="w1-lab">심리 지표 ${fmt(L.length, 0)}개 <small>점수 1 = 공포 ~ 5 = 광기 · 화살표 = 1주 전보다</small></p><div class="w1-tcr" style="--n:${L.length}">${tcRow(C, ds, i, L, M, lat)}</div>
           ${warns.length ? `<p class="w1-warn">${warns.map(w => `<span>⚠ ${esc(w)}</span>`).join('')}</p>` : ''}</section>
         <section class="w1f-lq"><p class="w1-lab">유동성 6지표 <small>공식 유동성 점수(2판) · 값 = 3개월 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤(돈이 풀리는 쪽 5) · 비중 모두 같음</small></p><div class="w1-lqg">${lq2Grid(C, i, M)}</div></section>
-        <section class="w1f-sum"><p class="w1-lab">총평 <small>풍향계 앱 심리·유동성 코멘트 · 누르면 풀이</small></p>${sumRows(cm)}</section>
+        <section class="w1f-sum"><p class="w1-lab">총평 <small>풍향계 앱 코멘트의 결론 문장 · 없으면 지표 값으로 쓴 문장 · '살펴볼 것'을 누르면 코멘트 전문</small></p>${sumRows(cm, C, i, M)}</section>
         ${health(C, ds, i, L, M, lat)}
       </div>`;
     gloss(el);
     el.querySelectorAll('[data-fl]').forEach(btn => btn.onclick = () => detailOv(btn.dataset.fl));
-    const openCh = key => { const sp = chartSpec(key, C, ds, i, M, F, L); seriesOv(Object.assign({ds, i}, sp)); };
+    const openCh = key => { const sp = chartSpec(key, C, ds, i, M, F, L); seriesOv(Object.assign({ds, i, ix: {spx: C.spx, ndx: C.ndx}}, sp)); };
     el.querySelectorAll('[data-ch]').forEach(x => { x.onclick = () => openCh(x.dataset.ch); if (x.getAttribute('role') === 'button') x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openCh(x.dataset.ch); } }; });
     el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => ptOv(cm || {}, b.dataset.pt, ds[i]));
     zoneWords();

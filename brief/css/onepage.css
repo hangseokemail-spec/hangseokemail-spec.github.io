@@ -54,3 +54,37 @@
 .fr-cal tf-j{display:none}   /* 공용 textfit이 일정 사이에 넣는 빈 이음표가 빈 줄을 만듦 — 이 칸에서만 숨김 */
 .fr-body .fr-fork{margin:6px 0 4px}
 .fr-sum{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--hair);font-size:16px;line-height:1.7;color:var(--ink2);font-weight:600}
+
+/* ---------- 12/12 16:56 석스님 3차 ---------- */
+/* 지난 호 고르기 = Model Port 탭 오른쪽 */
+header.top{position:sticky}
+header.top>.arch-r{margin:0 0 0 10px;align-self:center}
+@media (min-width:1100px){ header.top>.arch-r{padding-bottom:2px} }
+@media (max-width:1099px){ header.top>.arch-r{position:absolute;top:10px;right:16px} }
+/* 이번 주 볼 것 — 월~금, 기호·티커 한 줄, 세로 확 줄임 */
+.bf-week.cmp{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bf-week.cmp>li{padding:7px 10px 8px}
+.bf-week.cmp .dh{margin:0 0 4px}
+.bf-week.cmp .dh b{font-size:15px}
+.bf-week.cmp .evs{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.bf-week.cmp .ev{display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 3px;border:1px solid var(--hair);border-radius:999px;background:#fff;font-size:13px;line-height:1.35;margin:0;border-top:1px solid var(--hair)}
+.bf-week.cmp .ev+.ev{margin-top:0}
+.bf-week.cmp .ev>b{font-weight:800}
+.bf-week.cmp .ev .wt b::after,.fr-cal .bf-week.cmp .ev b::after{content:none}
+.bf-week.cmp .ev:not(.tk)>b{font-weight:700;font-size:12.5px}
+.tk-t{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:5px;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--brass)}
+.tk-t.aft{background:#3d4f5c}.tk-t.bef{background:var(--brass)}.tk-t.tm{background:var(--panel);color:var(--ink2);font-weight:700}
+h2.sec small .tk-t{vertical-align:1px;margin:0 2px}
+.fr-cal .bf-week.cmp .ev.open .why{top:calc(100% + 4px)}
+.fr-cal .bf-week.cmp .why b{display:block;color:var(--brass2);margin-bottom:2px}
+.fr-cal .bf-week.cmp .no{font-size:12px;color:var(--mute)}
+/* 총평 — 제목 한 문장 · 작은 덧붙임 · 선 · 내일 갈림길 / 제목 칸 폭 줄임 */
+.fr-tp .bf-kick{display:flex;align-items:baseline;gap:10px}
+.fr-hot{margin-left:auto;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--brass)}
+.fr-sub{margin:10px 0 0;font-size:15px;line-height:1.65;color:var(--ink2);font-weight:600}
+.fr-tl .fr-fork{margin-top:14px;border-top:1px solid var(--rule);border-radius:0;background:none;padding:12px 0 0;font-size:14px;line-height:1.65;overflow-y:auto;min-height:0}
+.fr-tl .fr-fork b{color:var(--brass);margin-bottom:4px}
+@media (min-width:1100px){
+  .fr-tp{grid-template-columns:minmax(270px,29%) 1fr;column-gap:26px}
+  .fr-tl .fr-fork{margin-top:14px;flex:1 1 auto}
+}

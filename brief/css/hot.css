@@ -7,45 +7,48 @@
 .hx-cap{margin:0;font-size:13.5px;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
 
 /* 격자 */
-.hx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
-.hx-cell{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:3px 3px 12px 12px;padding:10px 14px 10px;cursor:pointer;text-align:left;color:var(--ink);transition:box-shadow .15s,transform .15s}
+.hx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
+.hx-cell{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:3px 3px 12px 12px;padding:8px 13px 9px;cursor:pointer;text-align:left;color:var(--ink);transition:box-shadow .15s,transform .15s}
 .hx-cell:hover{box-shadow:0 6px 18px rgba(20,35,46,.12);transform:translateY(-1px)}
 .hx-cell:focus-visible{outline:2.5px solid var(--brass);outline-offset:2px}
-.hx-row1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.hx-row1{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 5px}
 .hx-rk{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:4px;background:var(--brass);color:#fff;font-family:var(--play);font-weight:900;font-size:14px;line-height:1}
 .hx-chips{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .hx-chips .bf-chip{font-size:11.5px;padding:0 8px}
 .hx-sec{font-size:12px;font-weight:700;color:var(--mute)}
 .hx-by{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--mute)}
-.hx-t{margin:0 0 8px;font-size:17.5px;line-height:1.42;font-weight:900;letter-spacing:-.02em;word-break:keep-all}
-.hx-bigw{display:flex;flex-direction:column;gap:1px;margin:0 0 8px;padding-top:8px;border-top:1px solid var(--hair)}
-.hx-big{font-family:var(--sans);font-weight:900;font-size:clamp(26px,2.5vw,35px);line-height:1.05;letter-spacing:-.03em;color:var(--ink)}
+.hx-t{margin:0 0 6px;font-size:16.5px;line-height:1.38;font-weight:900;letter-spacing:-.02em;word-break:keep-all}
+/* 큰 숫자와 그 이름을 한 줄에(이름은 숫자 오른쪽에서 감김) — 카드 세로를 줄임 */
+.hx-bigw{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;margin:0 0 6px;padding-top:6px;border-top:1px solid var(--hair)}
+.hx-bigw .hx-bl{flex:1 1 110px;min-width:0;line-height:1.35;word-break:keep-all}
+.hx-big{font-family:var(--sans);font-weight:900;font-size:clamp(24px,2.2vw,31px);line-height:1.05;letter-spacing:-.03em;color:var(--ink)}
 .hx-big b.n{font-weight:900}
 .hx-big.up b.n{color:var(--up)} .hx-big.down b.n{color:var(--down)}
 .hx-bl{font-size:12.5px;line-height:1.45;color:var(--mute);font-weight:600}
-.hx-one{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink2)}
-.hx-more{margin-top:auto;padding-top:8px;font-size:12.5px;font-weight:800;color:var(--brass);text-align:right}
+.hx-one{margin:0;font-size:14px;line-height:1.58;color:var(--ink2)}
+.hx-more{margin-left:auto;font-size:12px;font-weight:800;color:var(--brass);white-space:nowrap}
+.hx-by+.hx-more{margin-left:8px}
 
-/* 9~12위 '그 밖의 핫이슈' — 격자 아래 한두 줄: 순위·제목·갈래 칩만, 누르면 같은 상세 */
-.hx-etc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 22px;align-items:start;background:var(--card);border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:3px 3px 12px 12px;padding:7px 22px 7px}
-.hx-ek{margin:0;padding-top:4px;font-family:var(--serif);font-weight:900;font-size:16px;line-height:1.3;color:var(--ink)}
-.hx-el{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}
-.hx-el>li{min-width:0}
-.hx-ei{all:unset;box-sizing:border-box;width:100%;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px;color:var(--ink)}
+/* 9~12위 '그 밖의 핫이슈' — 제목만 가로 한 줄에 이어 씀(넘치면 그 줄 안에서 두 줄까지), 누르면 같은 상세 */
+.hx-etc{display:flex;align-items:baseline;gap:4px 14px;border-top:3px solid var(--ink);border-bottom:1px solid var(--hair);padding:5px 4px 5px}
+.hx-ek{flex:0 0 auto;font-size:12.5px;font-weight:900;letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+.hx-el{flex:1 1 auto;min-width:0;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0}
+.hx-el>li{min-width:0;display:flex;align-items:baseline}
+.hx-el>li+li::before{content:"·";margin:0 10px;color:var(--mute);font-weight:900}
+.hx-ei{all:unset;box-sizing:border-box;cursor:pointer;text-align:left;display:inline-flex;align-items:baseline;gap:6px;padding:1px 4px;border-radius:5px;color:var(--ink)}
 .hx-ei:hover{background:#f1f4f5}
+.hx-ei:hover .hx-et{text-decoration:underline;text-underline-offset:3px}
 .hx-ei:focus-visible{outline:2.5px solid var(--brass);outline-offset:1px}
-.hx-ei .hx-rk{flex:0 0 auto;min-width:24px;height:20px;font-size:13px}
-.hx-et{flex:0 1 auto;min-width:0;font-size:14.5px;font-weight:800;line-height:1.4;letter-spacing:-.015em;word-break:keep-all}
-.hx-ei .hx-chips{flex:0 0 auto;flex-wrap:nowrap}
-.hx-ei .bf-chip{font-size:11px;padding:0 7px}
+.hx-ei .hx-rk{flex:0 0 auto;align-self:center;min-width:20px;height:18px;font-size:12px}
+.hx-et{min-width:0;font-size:14px;font-weight:800;line-height:1.45;letter-spacing:-.015em;word-break:keep-all}
 
-/* 맨 아래 검은 띠 — 반론이 길면 띠 안에서만 스크롤(글은 자르지 않음) */
-.hx-contra{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 22px;background:var(--ink);color:#e9eff1;border-radius:12px;padding:14px 22px}
-.hx-ck{margin:0;font-family:var(--serif);font-weight:900;font-size:21px;line-height:1.3;color:#fff}
-.hx-cb{max-height:var(--hx-cbh,170px);overflow-y:auto;overscroll-behavior:contain;padding-right:10px;-webkit-overflow-scrolling:touch;scrollbar-color:#5b6b75 transparent}
-.hx-cb p{margin:0 0 8px;font-size:14.5px;line-height:1.7;color:#e9eff1}
+/* 맨 아래 검은 띠 — 머리(왼쪽 위)에 작은 꼬리표 탭 '반대로 보면', 글은 띠 전체 폭. 넓은 화면에서는 카드가 쓰고 남은 높이를 다 갖고, 그래도 길면 띠 안에서만 스크롤(글은 자르지 않음) */
+.hx-contra{position:relative;display:flex;flex-direction:column;min-height:0;margin-top:17px;background:var(--ink);color:#e9eff1;border-radius:0 12px 12px 12px;padding:11px 20px 11px}
+.hx-ck{position:absolute;left:0;bottom:100%;height:19px;display:inline-flex;align-items:center;padding:0 12px 0 11px;border-radius:7px 7px 0 0;background:var(--ink);color:var(--brass2);font-size:12px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.hx-cb{max-height:var(--hx-cbh,none);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;-webkit-overflow-scrolling:touch;scrollbar-color:#5b6b75 transparent}
+.hx-cb p{margin:0 0 6px;font-size:14px;line-height:1.62;color:#e9eff1}
 .hx-cb p:last-child{margin-bottom:0}
-.hx-cb .hx-would{font-size:13px;color:#b8c5cb;padding-top:6px;border-top:1px solid #34474f}
+.hx-cb .hx-would{font-size:13.5px;color:#b8c5cb;padding-top:5px;border-top:1px solid #34474f}
 .hx-cb .hx-would>b{color:var(--brass2);margin-right:4px}
 .hx-contra b.n{color:#fff}.hx-contra b.n.up{color:#ff9d92}.hx-contra b.n.down{color:#9fbaff}
 .hx-contra .term{border-bottom-color:var(--brass2)}
@@ -63,6 +66,7 @@ html.hx-lock,html.hx-lock body{overflow:hidden}
 .hx-nav .hx-x{margin-left:8px;background:var(--ink);border-color:var(--ink);color:#fff;font-size:22px}
 .hx-d .hx-row1{margin:0 0 8px}
 .hx-dt{margin:0 0 12px;font-family:var(--serif);font-weight:900;font-size:clamp(21px,2vw,25px);line-height:1.4;letter-spacing:-.02em}
+.hx-lead{margin:-4px 0 12px;font-size:15.5px;line-height:1.72;color:var(--ink2)}
 .hx-core{margin:0 0 12px;font-size:17px;line-height:1.7;color:var(--ink)}
 .hx-core strong{font-weight:800}
 .hx-lines{margin:0 0 12px;padding:0;list-style:none}
@@ -86,61 +90,41 @@ li.hx-origw{padding:0 0 8px 18px}
 .hx-old .bf-hot{border:0;padding:0;background:none}
 .hx-old .bf-hot>summary{cursor:default}
 
-/* 넓은 화면(13형·11형 가로) — 한 쪽: 격자가 남는 높이를 나눠 갖고 띠는 상한 안에서 스크롤 */
+/* 넓은 화면(13형·11형 가로) — 한 쪽: 카드는 글 높이만큼(두 줄 같은 높이), 띠가 남는 높이를 다 가짐 */
 @media (min-width:1100px){
-  .hx-wrap{height:calc(var(--pageh) - 30px)}
-  .hx-grid{flex:1 1 auto;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
-  .hx-wrap.hx-free{height:auto}.hx-wrap.hx-free .hx-grid{grid-template-rows:none;grid-auto-rows:auto}
-  .hx-contra{flex:0 0 auto}
+  .hx-wrap{height:calc(var(--pageh) - 30px);gap:8px}
+  .hx-grid{flex:0 0 auto}
   .hx-etc{flex:0 0 auto}
-  .hx-has-etc .hx-contra{--hx-cbh:128px}
-  /* 목록 줄이 들어오면 격자 칸이 조금 낮아지니 칸 안 간격만 좁힘(글자 크기는 그대로) */
-  .hx-has-etc .hx-t{margin-bottom:6px}
-  .hx-has-etc .hx-bigw{margin-bottom:6px;padding-top:6px}
-  .hx-has-etc .hx-one{line-height:1.56}
-  .hx-has-etc .hx-more{padding-top:5px}
+  .hx-contra{flex:1 1 0;min-height:110px}
+  .hx-cb{flex:1 1 auto;min-height:0;max-height:none}
+  .hx-cb p{font-size:15.5px;line-height:1.72}
+  .hx-cb .hx-would{font-size:14px}
+  .hx-wrap.hx-free{height:auto}.hx-wrap.hx-free .hx-contra{flex:0 0 auto}.hx-wrap.hx-free .hx-cb{max-height:420px}
 }
 @media (min-width:1100px) and (max-height:900px){
-  .hx-wrap{gap:8px}
-  .hx-grid{gap:10px}
-  .hx-cell{padding:8px 12px 8px}
-  .hx-row1{margin-bottom:4px}
-  .hx-t{font-size:15px;line-height:1.4;margin-bottom:6px}
-  .hx-bigw{margin-bottom:5px;padding-top:5px}
-  .hx-big{font-size:26px}
+  .hx-wrap{gap:6px}
+  .hx-grid{gap:8px}
+  .hx-cell{padding:7px 12px 7px}
+  .hx-row1{margin-bottom:3px}
+  .hx-t{font-size:15px;line-height:1.36;margin-bottom:4px}
+  .hx-bigw{margin-bottom:4px;padding-top:4px}
+  .hx-big{font-size:24px}
   .hx-bl{font-size:12px}
-  .hx-one{font-size:13px;line-height:1.55}
-  .hx-more{padding-top:4px;font-size:12px}
-  .hx-contra{padding:10px 18px;--hx-cbh:118px}
-  .hx-cb p{font-size:13.5px;line-height:1.62}
-  .hx-cb .hx-would{font-size:13px}
-  .hx-etc{padding:5px 18px;grid-template-columns:112px minmax(0,1fr);gap:0 14px}
-  .hx-ek{font-size:15px;padding-top:3px}
-  .hx-ei{padding:2px 6px}
+  .hx-one{font-size:13px;line-height:1.52}
+  .hx-etc{padding:3px 4px}
   .hx-et{font-size:13.5px}
-  .hx-has-etc .hx-contra{--hx-cbh:76px}
-  .hx-has-etc .hx-grid{gap:8px}
-  .hx-has-etc .hx-t{line-height:1.34;margin-bottom:4px}
-  .hx-has-etc .hx-bigw{margin-bottom:4px;padding-top:4px}
-  .hx-has-etc .hx-big{font-size:23px}
-  .hx-has-etc .hx-one{line-height:1.5}
-  .hx-has-etc .hx-more{padding-top:2px}
-  .hx-has-etc .hx-el{gap:0 18px}
-  .hx-has-etc .hx-ei{padding:1px 6px}
+  .hx-contra{padding:9px 16px}
+  .hx-cb p{font-size:13.5px;line-height:1.58}
+  .hx-cb .hx-would{font-size:13px}
 }
 /* 세로·좁은 화면 2열, 폰 1열 — 쌓아도 순서는 같음 */
 @media (max-width:1099px){
   .hx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hx-contra{--hx-cbh:260px}
 }
 @media (max-width:640px){
   .hx-grid{grid-template-columns:1fr;grid-auto-rows:auto}
-  .hx-contra{grid-template-columns:1fr;gap:6px;padding:14px 16px}
-  .hx-etc{grid-template-columns:1fr;gap:4px;padding:10px 12px}
-  .hx-el{grid-template-columns:1fr}
-  .hx-ei{flex-wrap:wrap;align-items:flex-start}
-  .hx-et{flex:1 1 calc(100% - 40px)}
-  .hx-ei .hx-chips{margin-left:32px}
+  .hx-contra{padding:12px 16px}
+  .hx-etc{flex-direction:column;gap:2px}
   .hx-modal{padding:8px}
   .hx-panel{padding:0 16px 18px}
   .hx-nav{margin:0 -16px 4px}

@@ -129,7 +129,7 @@ B.tiles = (N) => { if (N) B.N = N;
 };
 
 /* ---------- 이번 주 볼 것(코드) + 볼 것 한 줄(판의 front.cal_look) ---------- */
-B.cal = (look) => { look = look || {};
+B.cal = (look, opt) => { look = look || {}; opt = opt || {};
   // 12/9 석스님 1번: 요일 달력 — 월~일 칸(오늘 표시), 칸 안에 시각(한국)·무엇·왜 한 줄. 토·일 판은 다음 주를 보인다.
   const d = B.d || {}, now = kst(new Date()), today = ymd(now), wd = (now.getUTCDay() + 6) % 7;   // 월=0
   const mon = new Date(now.getTime() - wd * 864e5 + (wd >= 5 ? 7 * 864e5 : 0)), days = [...Array(7)].map((_, k) => ymd(new Date(mon.getTime() + k * 864e5)));
@@ -157,6 +157,14 @@ B.cal = (look) => { look = look || {};
   const merged = []; out.sort((a, b) => a.k < b.k ? -1 : 1).forEach(o => { const key = o.k + o.what.replace(/\s*(전월비|전년비)/, ''), m = merged.find(x => x.key === key);
     if (m) { m.ids.push(...o.ids); m.what = m.what.replace(/\s*(전월비|전년비)/, ''); } else merged.push(Object.assign(o, {key})); });
   if (!merged.length) return '';
+  // 12/12 16:56 석스님: Front는 월~금만, 장 전·장 뒤는 기호, 티커를 한 줄에 나란히 — 세로를 확 줄임(누르면 '무엇을 보나')
+  if (opt.compact) {
+    const tmk = t => /장 마감 뒤/.test(t) ? '<i class="tk-t aft" title="미국 장 마감 뒤(한국 아침)">후</i>' : /장 열기 전/.test(t) ? '<i class="tk-t bef" title="미국 장 열기 전(한국 밤)">전</i>' : t ? `<i class="tk-t tm">${esc(t)}</i>` : '';
+    const cellC = day => { const L = merged.filter(o => o.day === day), dd = new Date(day + 'T12:00:00Z');
+      return `<li class="${day === today ? 'is-today' : day < today ? 'past' : ''}${L.length ? '' : ' none'}"><p class="dh"><b>${'월화수목금토일'[(dd.getUTCDay() + 6) % 7]}</b><span class="num">${dd.getUTCMonth() + 1}/${dd.getUTCDate()}</span>${day === today ? '<em>오늘</em>' : ''}</p>
+        <div class="evs">${L.length ? L.map(o => { const why = o.ids.map(lookOf).filter(Boolean)[0] || ''; return `<span class="ev${o.tk ? ' tk' : ''}" title="${esc(o.what)}">${tmk(o.time)}<b>${esc(o.tk || o.what)}</b>${why ? `<span class="why" data-g><b>${esc(o.what)}</b> ${esc(why)}</span>` : ''}</span>`; }).join('') : '<span class="no">큰 일정 없음</span>'}</div></li>`; };
+    return `<h2 class="sec">이번 주 볼 것 <small>${wd >= 5 ? '다음 주 · ' : ''}한국 시각 · <i class="tk-t bef">전</i> 미국 장 열기 전(한국 밤) · <i class="tk-t aft">후</i> 미국 장 마감 뒤(한국 아침) · 누르면 무엇을 보나</small></h2><ol class="bf-week cmp">${days.slice(0, 5).map(cellC).join('')}</ol>`;
+  }
   const cell = day => { const L = merged.filter(o => o.day === day), dd = new Date(day + 'T12:00:00Z');
     return `<li class="${day === today ? 'is-today' : day < today ? 'past' : ''}${L.length ? '' : ' none'}"><p class="dh"><b>${'월화수목금토일'[(dd.getUTCDay() + 6) % 7]}</b><span class="num">${dd.getUTCMonth() + 1}/${dd.getUTCDate()}</span>${day === today ? '<em>오늘</em>' : ''}</p>
       <div class="evs">${L.length ? L.map(o => { const why = o.ids.map(lookOf).filter(Boolean)[0] || ''; return `<div class="ev"><p class="wt"><span class="tm num">${esc(o.time || '시각 미정')}</span><b>${esc(o.what)}</b></p>${why ? `<p class="why" data-g>${esc(why)}</p>` : ''}</div>`; }).join('') : '<p class="no">큰 일정 없음</p>'}</div></li>`; };
