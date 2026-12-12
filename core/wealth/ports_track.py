@@ -198,6 +198,46 @@ def selftest():
     print('selftest ok')
 
 
+# 12/12 15:55 석스님 "모델 포트 비공개 아니니까 그냥 자물쇠 모양 지워주고 … 추천 4(공격·방어·노후·올라운드)의 목적은 클릭하면 보여주자 —
+# 사람들이 자기에 맞는 포트를 따라가면서 보니까": 브리프 Port 탭이 잠금 없이 읽는 공개 판. 모델 포트 명세만 — 석스님 계좌·보유와 견준 칸
+# (port_changes·port_checks — '뺀다·넣는다'는 내 포트 기준 말)은 넣지 않고, 글 칸에 계좌·석스님 보유 이야기가 섞이면 그 칸을 뺀다.
+PUB_KEYS = ('at', 'picks', 'alternatives', 'paths', 'benchmarks', 'model_ports')
+PRIVATE_WORDS = ('석스님', '계좌', '내 포트', '보유 중', '보유하신', '내 보유')
+
+
+def _scrub(x, dropped, path=''):
+    if isinstance(x, dict):
+        out = {}
+        for k, v in x.items():
+            if k in ('port_changes', 'port_checks', 'mine', 'my', 'account', 'accounts', 'vs_mine', 'holding_now'):
+                dropped.append(path + '.' + k); continue
+            if isinstance(v, str) and any(w in v for w in PRIVATE_WORDS):
+                dropped.append(path + '.' + k); continue
+            out[k] = _scrub(v, dropped, path + '.' + k)
+        return out
+    if isinstance(x, list):
+        return [_scrub(v, dropped, f'{path}[{i}]') for i, v in enumerate(x) if not (isinstance(v, str) and any(w in v for w in PRIVATE_WORDS))]
+    return x
+
+
+def public_picks(L):
+    """모아보기 최신 판단에서 모델 포트 명세만 → {j, etf_look, dropped}(브리프 Port 탭 /api/wealth/pick과 같은 모양)."""
+    fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json')))
+    for f in reversed(fs):
+        j = B.load(f, {}) or {}
+        if j.get('picks') or j.get('model_ports'):
+            break
+    else:
+        return None
+    dropped = []
+    pj = {k: _scrub(j.get(k), dropped, k) for k in PUB_KEYS if j.get(k) is not None}
+    ed = j.get('editor') or {}
+    if isinstance(ed, dict) and ed.get('method') and not any(w in str(ed.get('method')) for w in PRIVATE_WORDS):
+        pj['editor'] = {'method': ed['method']}
+    look = B.load(os.path.join(L, 'wealth', 'etf_look.json'), None)
+    return {'v': 1, 'made': B.stamp(), 'from': os.path.basename(f), 'j': pj, 'etf_look': look, 'dropped': dropped}
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     if cmd == 'selftest':
@@ -213,6 +253,12 @@ def main():
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print('포트 운용 기록', len(out['ports']), '개 ·', out['start'], '~', out['asof'])
+    pub = public_picks(arg('--ledger', '.'))
+    if pub:
+        pp = os.path.join(os.path.dirname(p), 'picks.json')
+        with open(pp, 'w', encoding='utf-8') as f:
+            json.dump(pub, f, ensure_ascii=False, separators=(',', ':'))
+        print('공개 추천 포트', len((pub['j'].get('picks') or pub['j'].get('model_ports') or [])), '개 · 뺀 칸', len(pub['dropped']))
     return 0
 
 

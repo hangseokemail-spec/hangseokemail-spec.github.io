@@ -12808,7 +12808,8 @@
    "nice": 10,
    "commit": {
     "paths": [
-     "core/wealth/ports/track.json"
+     "core/wealth/ports/track.json",
+     "core/wealth/ports/picks.json"
     ],
     "message": "추천 포트 운용 기록 {kst_date}(서버 wealth-ports-track)"
    },
@@ -12817,7 +12818,39 @@
    "mem_mb": 50,
    "mem_src": "추정(일봉 30개)",
    "need_1201": "아니오",
-   "note": "12/11 20:38 석스님 \"매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자\" — core/wealth/ports_track.py: 넷 + QQQ·SPY nav·누적·낙폭·최대 낙폭·변동성·베타·샤프·QQQ 대비·오른 날·교체 → 공개 core/wealth/ports/track.json(모델 포트라 공개, 브리프 Port 탭 '운용 기록' 그래프). 화~토 08:05(시세 풀·perf 뒤)·토 12:05 예비"
+   "note": "12/11 20:38 석스님 \"매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자\" — core/wealth/ports_track.py: 넷 + QQQ·SPY nav·누적·낙폭·최대 낙폭·변동성·베타·샤프·QQQ 대비·오른 날·교체 → 공개 core/wealth/ports/track.json(모델 포트라 공개, 브리프 Port 탭 '운용 기록' 그래프). 화~토 08:05(시세 풀·perf 뒤)·토 12:05 예비 · 12/12 15:55 석스님 \"모델 포트 비공개 아니니까\" — 같은 실행이 공개 추천 포트 명세 core/wealth/ports/picks.json도 씀(계좌 견줌 칸 뺌, 브리프 Port 탭 잠금 없이)"
+  },
+  {
+   "name": "wealth-ports-picks-1212",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_track.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/wealth/ports/track.json",
+     "core/wealth/ports/picks.json"
+    ],
+    "message": "추천 포트 운용 기록 {kst_date}(서버 wealth-ports-track)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 판단의 model_ports 이력 + 허브 조정 종가",
+   "mem_mb": 50,
+   "mem_src": "추정(일봉 30개)",
+   "need_1201": "아니오",
+   "note": "12/12 한 번 — 공개 picks.json 첫 생성",
+   "once": "2026-12-12T16:05",
+   "once_until": "2026-12-12T23:00"
   },
   {
    "name": "brain-arm2-1213",
