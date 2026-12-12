@@ -1,0 +1,185 @@
+{
+ "id": "radar-AMGN-FY2026Q3-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 AMGN-FY2026Q3 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-13T03:40:46+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "실적개요",
+    "by": "Bob Bradway",
+    "ko": "브래드웨이(CEO)는 3분기 총매출이 전년 대비 8% 증가한 104억 달러를 기록했고 6대 핵심 성장동력이 27% 성장하며 제품 매출의 70% 이상을 차지했다고 밝혔다. 전 포트폴리오에서 17개 제품이 두 자릿수 매출 성장을 달성했으며 3분기 매출 기준 연환산 10억 달러 이상 제품도 17개에 달한다. 3분기 잉여현금흐름 37억 달러를 창출하며 R&D 투자를 전년 대비 11% 늘리고 설비투자(CapEx) 6억 달러를 집행했으며, 임델트라·테즈파이어·다조달리벱 3개 핵심 프로그램에서 긍정적 3상 결과를 도출했다고 강조했다.",
+    "quote": "total revenues grew a strong 8% year-over-year to $10.4 billion.",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "핵심제품",
+    "by": "Murdo Gordon",
+    "ko": "고든(임원)은 3분기 제품 매출이 전년 대비 8% 성장했고 6대 핵심 성장동력 모두가 두 자릿수 성장(합산 27%, 제품 매출의 70% 이상)을 기록했다고 밝혔다. 일반의약품 핵심인 레파타(Repatha)는 3분기 매출 11억 달러로 전년 대비 37% 성장했으며 미국 주간 평균 신규 처방(NTB)이 전년 대비 60% 이상 급증했다. Vesalius-CV 결과를 바탕으로 1차·2차 예방 모두에서 3상 심혈관 결과 근거를 보유한 유일한 PCSK9 억제제이며, 개정 ACC·AHA 가이드라인이 에제티미브 선행 투여 없는 PCSK9 사용을 지지해 1차 선택 약물로 입지가 강화됐다고 설명했다.",
+    "quote": "Repatha delivered $1.1 billion in third-quarter sales, growing 37% year-over-year.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "임상성과",
+    "by": "Jay Bradner",
+    "ko": "브래드너(임원)는 ESMO에서 발표한 소세포폐암 치료제 임델트라(Imdelltra) DELPHI-305 3상에서 전체생존기간 중앙값(mOS) 21.1개월을 달성했고 1~2시간 모니터링이 가능해 외래 투여 확대가 기대되며, 1차 유지요법 승인 시 미국에서만 2만 3,000명 환자를 대상으로 글로벌 허가 신청을 서두르고 있다고 밝혔다. 테즈파이어(Tezspire)는 미국 47만 명 이상이 앓는 호산구성 식도염(EoE) 3상(CROSSING)에서 24주 공동 1차 평가지표를 모두 충족하고 52주까지 효과를 유지한 최초의 생물학적 제제 성과를 냈다. 다조달리벱(Dazodalibep)은 전신형 쇼그렌병 3상(OASIS-301)에서 월 1회 5.6점(위약 대비 1.8점)·분기 1회 5.2점(위약 대비 1.4점) 개선과 4주 차 발현·48주 유지를 입증해 11월 11일 ACR 발표를 앞두고 있으며, 원판상 루푸스(DLE) 2상에 성공한 닥소딜루맙(Daxdilimab)은 3상으로 진입한다.",
+    "quote": "brought a median overall survival of 21.1 months.",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "비만·후속",
+    "by": "Jay Bradner",
+    "ko": "브래드너(임원)는 전립선암 표적 T세포 관여 항체 잘루리타미그(Xaluritamig)를 초기 및 진행성 질환에서 빠르게 개발 중이라고 밝혔다. 비만·대사질환 치료제 마리타이드(Maritide)는 이번 분기 수면무호흡증 3상 2건과 심혈관 결과 3상 환자 등록을 완료했고 제2형 당뇨병 3상 3건 중 첫 번째 임상을 개시했다. 마리타이드는 최초의 월 1회(유지 시 연 4~6회) 비만 치료제로 신규 투여 및 타 GLP-1 전환 후 장기 유지 전략을 입증하도록 설계됐다고 설명했다.",
+    "quote": "completed enrollment of both Phase III sleep apnea studies",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "재무·배당",
+    "by": "Thomas Dittrich",
+    "ko": "디트리히(CFO)는 12년 만에 암젠 CFO로 복귀한 첫 실적발표에서 전략 실행·운영 효율화와 규율 있는 자본 배분의 연속성을 최우선 과제로 제시했다. 3분기 비GAAP 영업이익률은 47%, 비GAAP R&D 비용은 사업개발(BD) 포함 초기 파이프라인 투자 확대로 전년 대비 11% 증가했으며 판매관리비(SG&A)는 감소했다. 잉여현금흐름 37억 달러를 창출했고 노스캐롤라이나·오하이오·푸에르토리코 미국 생산시설 등 CapEx 6억 달러를 집행했으며 분기 배당은 주당 2.52달러로 전년 대비 6% 인상했다.",
+    "quote": "In the third quarter, our non-GAAP operating margin was 47%.",
+    "loc": "prepared#4"
+   },
+   {
+    "topic": "연간전망",
+    "by": "Thomas Dittrich",
+    "ko": "디트리히(CFO)는 견조한 실적을 반영해 2026년 연간 가이던스를 매출 389억~397억 달러, 비GAAP EPS 22.90~23.70달러로 상향했다고 밝혔다. 연간 비GAAP 영업이익률은 제품 매출 대비 약 45~46%, CapEx 약 26억 달러, 기타매출 약 19억 달러, 비GAAP 세율 15~16.5%, 자사주 매입 30억 달러 이하 전망을 유지했으며, 2027년에도 2026년 가이던스 대비 영업이익률 하락을 예상하지 않는다고 강조했다. 다만 4분기에는 매출 믹스 변화·수익배분 비용 증가에 따른 매출원가율 상승과 3분기 이연 투자 집행에 따른 SG&A 증가로 영업비용이 전분기 대비 크게 늘어날 것이라고 단서를 달았다.",
+    "quote": "raising our 2026 guidance ranges for both revenue and non-GAAP EPS.",
+    "loc": "prepared#4"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "성장동력",
+    "dir": "up",
+    "text": "6대 핵심 성장동력이 전년 대비 27% 성장하며 3분기 제품 매출의 70% 이상을 차지하고 연매출 10억 달러 이상 제품이 17개에 달했다.",
+    "quote": "Our six key growth drivers grew 27% year-over-year.",
+    "loc": "prepared#1"
+   },
+   {
+    "topic": "레파타",
+    "dir": "up",
+    "text": "레파타는 3분기 매출 11억 달러(+37%)와 미국 신규 처방 60% 이상 급증에 더해 개정 ACC·AHA 가이드라인 지지로 1차 선택 입지가 강화됐다.",
+    "quote": "U.S. average weekly new-to-brand prescriptions increasing over 60% compared with the prior year.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "임델트라",
+    "dir": "up",
+    "text": "임델트라는 1차 유지요법 3상에서 mOS 21.1개월과 1~2시간 모니터링을 입증해 미국 2만 3,000명 환자 시장을 겨냥한 글로벌 허가를 추진한다.",
+    "quote": "Indeltra could address the needs of 23,000 patients in the U.S. alone",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "테즈파이어",
+    "dir": "up",
+    "text": "테즈파이어는 호산구성 식도염 3상에서 24주 공동 1차 평가지표 충족 및 52주 효능 유지를 생물학적 제제 최초로 입증했다.",
+    "quote": "At week 24, the study met both co-primary endpoints",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "다조달리벱",
+    "dir": "up",
+    "text": "다조달리벱은 전신형 쇼그렌병 3상에서 4주 차 조기 발현·48주 유지 및 건조증 개선을 입증하며 4분기 증상형 3상 결과를 기다리고 있다.",
+    "quote": "The treatment effect was observed as early as week 4",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "가이던스",
+    "dir": "up",
+    "text": "2026년 매출 389억~397억 달러·EPS 22.90~23.70달러로 상향했고 2027년에도 영업이익률 하락을 예상하지 않는다고 밝혔다.",
+    "quote": "we do not anticipate a step down in operating margin",
+    "loc": "prepared#4"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "레파타 분기 매출이 2분기 9억 5,300만 달러(미국 NTB +50% 이상)에서 3분기 11억 달러(미국 NTB +60% 이상)로 성장세가 가속됐다.",
+    "quote": "Repatha delivered $1.1 billion in third-quarter sales, growing 37% year-over-year.",
+    "loc": "prepared#2",
+    "prev_quote": "Repatha deliver $953 million in second quarter sales, growing at 37% year-over-year.",
+    "prev_loc": "prepared#2"
+   },
+   {
+    "kind": "up",
+    "text": "2분기 피터 그리피스 CFO 은퇴 이후 토마스 디트리히 신임 CFO 체제로 첫 실적발표를 마치며 2026년 매출·EPS 가이던스를 상향했다.",
+    "quote": "raising our 2026 guidance ranges for both revenue and non-GAAP EPS.",
+    "loc": "prepared#4",
+    "prev_quote": "this is Pete's swan song earnings call with us.",
+    "prev_loc": "prepared#5"
+   },
+   {
+    "kind": "new",
+    "text": "2분기 당시 하반기 완료 예정이던 호산구성 식도염(테즈파이어)·쇼그렌병(다조달리벱)·소세포폐암(임델트라) 3개 핵심 3상이 모두 긍정적 결과를 도출했다.",
+    "quote": "We reported positive Phase III results from three important programs.",
+    "loc": "prepared#1",
+    "prev_quote": "Phase 3 study in eosinophilic esophagitis, or EOE, is expected to complete",
+    "prev_loc": "prepared#3"
+   },
+   {
+    "kind": "risk",
+    "text": "4분기 매출 믹스 변화·수익배분 비용 증가와 3분기 이연 투자 집행으로 영업비용이 전분기 대비 의미 있게 증가할 예정이라고 예고했다.",
+    "quote": "we expect a meaningful sequential increase in operating expenses",
+    "loc": "prepared#4",
+    "prev_quote": null,
+    "prev_loc": null
+   }
+  ],
+  "guide": [
+   {
+    "item": "2026년 연간 총매출",
+    "value": "389억~397억 달러",
+    "vs_prev": "올림",
+    "quote": "expect 2026 total revenues in the range of $38.9 billion to $39.7 billion",
+    "loc": "prepared#4"
+   },
+   {
+    "item": "2026년 비GAAP 주당순이익(EPS)",
+    "value": "22.90~23.70달러",
+    "vs_prev": "올림",
+    "quote": "non-GAAP earnings per share between $22.90 and $23.70.",
+    "loc": "prepared#4"
+   },
+   {
+    "item": "2026년 비GAAP 영업이익률 및 2027년 방향",
+    "value": "제품 매출 대비 약 45~46%, 2027년에도 하향 없음 예상",
+    "vs_prev": "유지",
+    "quote": "operating margin as a percentage of product sales to be roughly 45 to 46",
+    "loc": "prepared#4"
+   },
+   {
+    "item": "2026년 설비투자(CapEx)",
+    "value": "약 26억 달러",
+    "vs_prev": "유지",
+    "quote": "expect capital expenditures of approximately $2.6 billion in 2026",
+    "loc": "prepared#4"
+   },
+   {
+    "item": "2026년 자사주 매입·기타매출·세율",
+    "value": "자사주 매입 30억 달러 이하, 기타매출 약 19억 달러, 비GAAP 세율 15~16.5%",
+    "vs_prev": "유지",
+    "quote": "We expect share repurchases not to exceed $3 billion.",
+    "loc": "prepared#4"
+   }
+  ],
+  "watch": [
+   "11월 11일 ACR 다조달리벱(OASIS-301) 상세 발표 및 4분기 증상형 쇼그렌병 3상(OASIS-303, 434명) 결과",
+   "임델트라(DELPHI-305) 글로벌 허가 신청·NCCN 가이드라인 반영 속도 및 4분기 영업비용 계절적 증가 폭",
+   "2027년 마리타이드(Maritide) 비만 3상 결과 발표와 2026년 매출 389억~397억 달러·EPS 22.90~23.70달러 달성 여부"
+  ],
+  "tone": {
+   "supply": null,
+   "guide_dir": "raise",
+   "note": "매출 104억 달러(+8%)·3개 3상 성공으로 2026년 매출·EPS 가이던스를 상향했다.",
+   "say": "6대 성장동력과 3상 연승으로 2030년대 장기 성장 기반을 굳혔다.",
+   "risk_new": [
+    "4분기 매출 믹스 변화·수익배분 비용 증가와 3분기 이연 투자 집행으로 영업비용이 전분기 대비 크게 증가할 예정이다.",
+    "전신형 쇼그렌병 3상(OASIS-301) 성과가 환자군이 다른 4분기 증상형 3상(OASIS-303)으로 그대로 이어진다고 단정하기 어렵다.",
+    "마리타이드(Maritide) 미국 외(OUS) 시장은 소비자 자비 부담 중심이라 급여 등재 난도가 높다."
+   ]
+  }
+ }
+}
