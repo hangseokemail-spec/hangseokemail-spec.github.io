@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T21:12+09:00",
+ "at": "2026-12-12T21:49+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -426,6 +426,18 @@
    "src": "TOP100 표(최근 분기·참고)",
    "yf": false,
    "reason": "달러가 아닌 회사(JPY) — 금액·EPS는 보도자료 몫"
+  },
+  "BABA": {
+   "missing": [
+    "revenue",
+    "eps",
+    "capex"
+   ],
+   "filled": [],
+   "na": [],
+   "src": "TOP100 표(최근 분기·참고)",
+   "yf": true,
+   "reason": "달러가 아닌 회사(CNY) — 금액·EPS는 보도자료 몫"
   },
   "CRWD": {
    "ok": true
@@ -1004,6 +1016,12 @@
    ]
   },
   {
+   "t": "BABA",
+   "why": [
+    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
+   ]
+  },
+  {
    "t": "BHP",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
@@ -1198,10 +1216,10 @@
  ],
  "counts": {
   "filled": 72,
-  "missing": 16,
+  "missing": 19,
   "na": 107,
   "diff": 15,
-  "sanity": 4,
+  "sanity": 5,
   "checked": 99,
   "known": 23
  }
