@@ -1,0 +1,16 @@
+{
+ "id": "20261212-gem-인포그래픽-G",
+ "to": "gemini",
+ "title": "협의체 브리프 인포그래픽 — 사례·자료석",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "research",
+ "job": "council_seats",
+ "seat": "gemini:orchestrator",
+ "started": "2026-12-12T13:56:42+09:00",
+ "finished": "2026-12-12T13:56:42+09:00",
+ "error": "agy 제미나이 주간 남은 양 12% 아래 → 제미나이 채팅으로 넘김(일감 t-20261212-gem-인포그래픽-G)",
+ "tries": 2,
+ "chat": "t-20261212-gem-인포그래픽-G"
+}
