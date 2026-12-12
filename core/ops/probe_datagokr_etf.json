@@ -1,58 +1,113 @@
 {
- "at": "2026-12-08T13:28+09:00",
+ "at": "2026-12-12T22:08+09:00",
  "order": "O-hq-증권상품시세",
- "service": "data.go.kr 15094806 apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService(_V2)",
+ "service": "data.go.kr 15094806 apis.data.go.kr/1160100/GetSecuritiesProductInfoService(_V2)",
  "key": "DATA_GO_KR_KEY 있음",
  "traffic_limit": "공공데이터포털 개발계정 기본 하루 10,000건(오퍼레이션마다) — 이 작업은 하루 약 3~20건",
  "etf": {
-  "ok": false,
-  "op": null,
-  "key_form": null,
-  "basDt": null,
-  "count": 0,
-  "fields": [],
+  "ok": true,
+  "op": "GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
+  "key_form": "quoted",
+  "basDt": "2026-12-10",
+  "count": 1196,
+  "fields": [
+   "basDt",
+   "bssIdxClpr",
+   "bssIdxIdxNm",
+   "clpr",
+   "fltRt",
+   "hipr",
+   "isinCd",
+   "itmsNm",
+   "lopr",
+   "mkp",
+   "mrktTotAmt",
+   "nPptTotAmt",
+   "nav",
+   "srtnCd",
+   "stLstgCnt",
+   "trPrc",
+   "trqu",
+   "vs"
+  ],
   "has": {
-   "NAV": false,
-   "순자산총액": false,
-   "상장좌수": false,
-   "기초지수명": false,
-   "기초지수 종가": false
+   "NAV": true,
+   "순자산총액": true,
+   "상장좌수": true,
+   "기초지수명": true,
+   "기초지수 종가": true
   },
-  "sample_069500": null,
-  "errors": [
-   "GetSecuritiesProductInfoService_V2/getETFPriceInfo/quoted/https: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService_V2/getETFPriceInfo/quoted/http: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getETFPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getETFPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getETFPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
-   "GetSecuritiesProductInfoService/getETFPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
-  ]
+  "sample_069500": {
+   "basDt": "20261210",
+   "srtnCd": "069500",
+   "isinCd": "KR7069500007",
+   "itmsNm": "KODEX 200",
+   "clpr": "83695",
+   "vs": "1670",
+   "fltRt": "2.04",
+   "nav": "83572.14",
+   "mkp": "84610",
+   "hipr": "85255",
+   "lopr": "82515",
+   "trqu": "16811182",
+   "trPrc": "1408701730077",
+   "mrktTotAmt": "21292008000000",
+   "stLstgCnt": "254400000",
+   "bssIdxIdxNm": "코스피 200",
+   "bssIdxClpr": "823.9",
+   "nPptTotAmt": "21260752788900"
+  },
+  "errors": []
  },
  "etn": {
-  "ok": false,
-  "op": null,
-  "count_that_day": null,
-  "fields": [],
-  "errors": [
-   "GetSecuritiesProductInfoService/getETNPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getETNPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getETNPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
-   "GetSecuritiesProductInfoService/getETNPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
-  ]
+  "ok": true,
+  "op": "GetSecuritiesProductInfoService_V2/getETNPriceInfo_V2",
+  "count_that_day": 360,
+  "fields": [
+   "basDt",
+   "bssIdxClpr",
+   "bssIdxIdxNm",
+   "clpr",
+   "fltRt",
+   "hipr",
+   "indcVal",
+   "indcValTotAmt",
+   "isinCd",
+   "itmsNm",
+   "lopr",
+   "lstgScrtCnt",
+   "mkp",
+   "mrktTotAmt",
+   "srtnCd",
+   "trPrc",
+   "trqu",
+   "vs"
+  ],
+  "errors": []
  },
  "elw": {
-  "ok": false,
-  "op": null,
-  "count_that_day": null,
-  "fields": [],
-  "errors": [
-   "GetSecuritiesProductInfoService/getELWPriceInfo_V2/quoted/https: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getELWPriceInfo_V2/quoted/http: NO_OPENAPI_SERVICE",
-   "GetSecuritiesProductInfoService/getELWPriceInfo/quoted/https: SERVICE_KEY_IS_NOT_REGISTERED",
-   "GetSecuritiesProductInfoService/getELWPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED"
-  ]
+  "ok": true,
+  "op": "GetSecuritiesProductInfoService_V2/getELWPriceInfo_V2",
+  "count_that_day": 2189,
+  "fields": [
+   "basDt",
+   "clpr",
+   "hipr",
+   "isinCd",
+   "itmsNm",
+   "lopr",
+   "lstgScrtCnt",
+   "mkp",
+   "mrktTotAmt",
+   "srtnCd",
+   "trPrc",
+   "trqu",
+   "udasAstClpr",
+   "udasAstNm",
+   "vs"
+  ],
+  "errors": []
  },
- "ok": false,
- "why": "GetSecuritiesProductInfoService/getETFPriceInfo/quoted/http: SERVICE_KEY_IS_NOT_REGISTERED — 승인 직후면 1~2시간 뒤 예비 시험(etf-krx-probe-retry)",
- "calls": 24
+ "ok": true,
+ "calls": 5
 }

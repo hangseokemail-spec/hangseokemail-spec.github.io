@@ -90,7 +90,7 @@
  "data_go_kr": {
   "present": true,
   "order": "O-hq-키확인-재시험",
-  "at": "2026-12-12 21:06 KST",
+  "at": "2026-12-12 22:07 KST",
   "key_shape": {
    "len": 64,
    "inner_space": false,
@@ -104,14 +104,125 @@
   },
   "tests": {
    "증권상품시세V2_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
-    "http": 400,
-    "sec": 0.09,
-    "errMsg": "NO_OPENAPI_SERVICE_ERROR",
-    "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
-    "returnReasonCode": "12",
-    "ok": false
+    "http": 200,
+    "sec": 1.89,
+    "resultCode": "00",
+    "resultMsg": "NORMAL SERVICE.",
+    "totalCount": 1272643,
+    "rows": 5,
+    "fields": [
+     "basDt",
+     "bssIdxClpr",
+     "bssIdxIdxNm",
+     "clpr",
+     "fltRt",
+     "hipr",
+     "isinCd",
+     "itmsNm",
+     "lopr",
+     "mkp",
+     "mrktTotAmt",
+     "nPptTotAmt",
+     "nav",
+     "srtnCd",
+     "stLstgCnt",
+     "trPrc",
+     "trqu",
+     "vs"
+    ],
+    "basDt": "20261210",
+    "ok": true
    },
    "주식시세정보V2_getStockPriceInfo_디코딩키를 인코딩해 넣음": {
+    "http": 200,
+    "sec": 2.75,
+    "resultCode": "00",
+    "resultMsg": "NORMAL SERVICE.",
+    "totalCount": 1704,
+    "rows": 5,
+    "fields": [
+     "basDt",
+     "clpr",
+     "fltRt",
+     "hipr",
+     "isinCd",
+     "itmsNm",
+     "lopr",
+     "lstgStCnt",
+     "mkp",
+     "mrktCtg",
+     "mrktTotAmt",
+     "srtnCd",
+     "trPrc",
+     "trqu",
+     "vs"
+    ],
+    "basDt": "20261210",
+    "ok": true,
+    "adjusted_field": [],
+    "dividend_note": "수정주가 칸 없음 — clpr는 배당·분할 미반영 원가격(백업은 가격 대조·빈칸 메우기용, 수익률 계산엔 배당 보정 따로)"
+   },
+   "지수시세정보V2_getStockMarketIndex_디코딩키를 인코딩해 넣음": {
+    "http": 200,
+    "sec": 0.46,
+    "resultCode": "00",
+    "resultMsg": "NORMAL SERVICE.",
+    "totalCount": 1704,
+    "rows": 5,
+    "fields": [
+     "basDt",
+     "basIdx",
+     "basPntm",
+     "clpr",
+     "epyItmsCnt",
+     "fltRt",
+     "hipr",
+     "idxCsf",
+     "idxNm",
+     "lopr",
+     "lsYrEdVsFltRg",
+     "lsYrEdVsFltRt",
+     "lstgMrktTotAmt",
+     "mkp",
+     "trPrc",
+     "trqu",
+     "vs",
+     "yrWRcrdHgst",
+     "yrWRcrdHgstDt",
+     "yrWRcrdLwst",
+     "yrWRcrdLwstDt"
+    ],
+    "basDt": "20261210",
+    "ok": true
+   },
+   "파생상품시세정보V2_getStockFuturesPriceInfo_디코딩키를 인코딩해 넣음": {
+    "http": 200,
+    "sec": 19.87,
+    "resultCode": "00",
+    "resultMsg": "NORMAL SERVICE.",
+    "totalCount": 5673711,
+    "rows": 5,
+    "fields": [
+     "basDt",
+     "clpr",
+     "hipr",
+     "isinCd",
+     "itmsNm",
+     "lopr",
+     "mkp",
+     "opnint",
+     "prdCtg",
+     "sptPrc",
+     "srtnCd",
+     "stmPrc",
+     "trPrc",
+     "trqu",
+     "vs"
+    ],
+    "basDt": "20261210",
+    "ok": true
+   },
+   "증권상품시세_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
     "sec": 0.06,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
@@ -119,7 +230,7 @@
     "returnReasonCode": "12",
     "ok": false
    },
-   "지수시세정보V2_getStockMarketIndex_디코딩키를 인코딩해 넣음": {
+   "주식시세정보_getStockPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
     "sec": 0.04,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
@@ -127,33 +238,9 @@
     "returnReasonCode": "12",
     "ok": false
    },
-   "파생상품시세정보V2_getStockFuturesPriceInfo_디코딩키를 인코딩해 넣음": {
-    "http": 400,
-    "sec": 0.07,
-    "errMsg": "NO_OPENAPI_SERVICE_ERROR",
-    "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
-    "returnReasonCode": "12",
-    "ok": false
-   },
-   "증권상품시세_getETFPriceInfo_디코딩키를 인코딩해 넣음": {
-    "http": 400,
-    "sec": 0.07,
-    "errMsg": "NO_OPENAPI_SERVICE_ERROR",
-    "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
-    "returnReasonCode": "12",
-    "ok": false
-   },
-   "주식시세정보_getStockPriceInfo_디코딩키를 인코딩해 넣음": {
-    "http": 400,
-    "sec": 0.07,
-    "errMsg": "NO_OPENAPI_SERVICE_ERROR",
-    "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
-    "returnReasonCode": "12",
-    "ok": false
-   },
    "지수시세정보_getStockMarketIndex_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.07,
+    "sec": 0.06,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -161,7 +248,7 @@
    },
    "주식배당정보_getDiviInfo_V2_디코딩키를 인코딩해 넣음": {
     "http": 200,
-    "sec": 0.29,
+    "sec": 0.22,
     "resultCode": "00",
     "resultMsg": "NORMAL SERVICE.",
     "totalCount": 71654,
@@ -197,7 +284,7 @@
    },
    "파생상품시세정보_getStockFuturesPriceInfo_디코딩키를 인코딩해 넣음": {
     "http": 400,
-    "sec": 0.07,
+    "sec": 0.06,
     "errMsg": "NO_OPENAPI_SERVICE_ERROR",
     "returnAuthMsg": "해당 오픈API 서비스가 없거나 폐기됨",
     "returnReasonCode": "12",
@@ -218,12 +305,12 @@
     "ok": true
    }
   },
-  "verdict_etf": "안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음)",
-  "verdict_stock": "안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음)",
-  "verdict": "안 됨 — 증권상품시세: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 주식시세정보: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 지수시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)",
-  "verdict_지수시세정보": "안 됨 — NO_OPENAPI_SERVICE_ERROR",
+  "verdict_etf": "됨 — 증권상품시세V2_getETFPriceInfo_디코딩키를 인코딩해 넣음 (건수 1272643, 기준일 20261210)",
+  "verdict_stock": "됨 — 주식시세정보V2_getStockPriceInfo_디코딩키를 인코딩해 넣음 (건수 1704, 기준일 20261210)",
+  "verdict": "됨 — 증권상품시세: 됨 — 증권상품시세V2_getETFPriceInfo_디코딩키를 인코딩해 넣음 (건수 1272643, 기준일 20261210) / 주식시세정보: 됨 — 주식시세정보V2_getStockPriceInfo_디코딩키를 인코딩해 넣음 (건수 1704, 기준일 20261210) / 지수시세정보: 됨 — getStockMarketIndex / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 됨 — getStockFuturesPriceInfo / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)",
+  "verdict_지수시세정보": "됨 — getStockMarketIndex",
   "verdict_주식배당정보": "됨 — getDiviInfo",
-  "verdict_파생상품시세정보": "안 됨 — NO_OPENAPI_SERVICE_ERROR",
+  "verdict_파생상품시세정보": "됨 — getStockFuturesPriceInfo",
   "verdict_customs": "됨(키 자체 정상 — 증권상품시세는 반영 대기)"
  },
  "finnhub": {
@@ -906,6 +993,11 @@
    "at": "2026-12-12 21:06 KST",
    "mode": "dg-only",
    "data_go_kr": "안 됨 — 증권상품시세: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 주식시세정보: 안 됨 — NO_OPENAPI_SERVICE(주소·서비스 없음) / 지수시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 안 됨 — NO_OPENAPI_SERVICE_ERROR / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)"
+  },
+  {
+   "at": "2026-12-12 22:07 KST",
+   "mode": "dg-only",
+   "data_go_kr": "됨 — 증권상품시세: 됨 — 증권상품시세V2_getETFPriceInfo_디코딩키를 인코딩해 넣음 (건수 1272643, 기준일 20261210) / 주식시세정보: 됨 — 주식시세정보V2_getStockPriceInfo_디코딩키를 인코딩해 넣음 (건수 1704, 기준일 20261210) / 지수시세정보: 됨 — getStockMarketIndex / 주식배당정보: 됨 — getDiviInfo / 파생상품시세정보: 됨 — getStockFuturesPriceInfo / 관세청 비교: 됨(키 자체 정상 — 증권상품시세는 반영 대기)"
   }
  ]
 }
