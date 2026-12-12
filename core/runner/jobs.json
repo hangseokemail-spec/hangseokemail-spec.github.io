@@ -3399,13 +3399,19 @@
       "core/signal/routes.json",
       "core/b/inbox/*.md"
      ]
+    },
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/b-duet/inbox/*.md"
+     ]
     }
    ],
    "cron": [
     "*/10 * * * *"
    ],
    "late_ok_min": 15,
-   "skip_if": "python3 core/runner/signal_watch.py idle --state \"$RUNNER_ROOT/state\"",
+   "skip_if": "python3 core/runner/signal_watch.py idle --state \"$RUNNER_ROOT/state\" --ledger \"$RUNNER_TMP/ledger\"",
    "log_skip": false,
    "env_opt": [
     "SIG_TOKEN_hq",
@@ -3421,10 +3427,11 @@
     "SIG_TOKEN_GUGUTOP",
     "SIG_TOKEN_BLOCKPANG",
     "SIG_TOKEN_b",
-    "SIG_TOKEN_B"
+    "SIG_TOKEN_B",
+    "SIG_TOKEN_bduet"
    ],
    "cmd": [
-    "python3 core/runner/signal_watch.py run --state \"$RUNNER_ROOT/state\""
+    "python3 core/runner/signal_watch.py run --state \"$RUNNER_ROOT/state\" --ledger \"$RUNNER_TMP/ledger\""
    ],
    "timeout_min": 5,
    "commit": {
@@ -3434,12 +3441,18 @@
     ],
     "message": "신호줄: 편지 상태 {kst_date} {kst_hm}(서버 signal-watch)"
    },
-   "note": "O-hq-16 신호줄: core/signal/<앱>/inbox/ 새 편지를 1분 안에 보고(허브 머리 커밋 감시) '즉시'면 그 앱 예약을 API 트리거로 깨움(SIG_TOKEN_<앱>, 없으면 부를 주소·본문만 로그). 미룬 편지는 10분마다(할 일 없으면 기록 없이 건너뜀). 장부 state/signal_seen.json·signal_fired.jsonl. core/signal/README.md",
+   "note": "O-hq-16 신호줄: core/signal/<앱>/inbox/ 새 편지를 1분 안에 보고(허브 머리 커밋 감시) '즉시'면 그 앱 예약을 API 트리거로 깨움(SIG_TOKEN_<앱>, 없으면 부를 주소·본문만 로그). 미룬 편지는 10분마다(할 일 없으면 기록 없이 건너뜀). 장부 state/signal_seen.json·signal_fired.jsonl. core/signal/README.md · 12/12 지휘 우편함: seoks-ledger command/b-duet/inbox/ '상태: 새편지'면 board.json agents.b-duet.routine(계정 B 듀엣 「지휘 편지 확인」)을 SIG_TOKEN_bduet로 깨움(command_watch.py, 장부 state/command_fired.json, 편지 하나 한 번·10분 간격·하루 12번). 토큰 없으면 건너뜀.",
    "need_1201": "-",
    "where": "server",
    "where_why": "서버 장부로 중복 막기·토큰은 서버 비밀값",
    "mem_mb": 30,
-   "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)"
+   "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ]
   },
   {
    "name": "mailbox-bridge",

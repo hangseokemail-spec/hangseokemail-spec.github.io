@@ -5,6 +5,7 @@
   signal_watch.py run  [--dry] [--hub 폴더] [--state 폴더] [--now ISO]   새 편지 처리(서버 작업 signal-watch가 부름)
   signal_watch.py idle [--hub …] [--state …]                            할 일이 없으면 0(실행기 skip_if용), 있으면 1
   signal_watch.py show [--hub …] [--state …]                            장부 요약
+  --ledger 폴더(seoks-ledger)를 주면 지휘 우편함 command/b-duet/inbox 의 '새편지'로 계정 B 듀엣 루틴도 깨운다(command_watch.py, 12/12).
 
 동작(README core/signal/README.md):
   · 새 편지 = 장부(state/signal_seen.json)에 없는 core/signal/*/inbox/*.md(README.md 빼고) + 계정 B 일감 core/b/inbox/*.md(받는 곳 b, 늘 즉시 — '할 때'가 앞날이면 그때, 12/8). 장부가 처음이면 24시간 넘은 편지는 기록만.
@@ -276,6 +277,12 @@ def run(dry):
         return
     try:
         _run(dry, hub, state)
+        if A.ledger:  # 지휘 우편함 b-duet 깨우기(12/12, command_watch.py) — 허브 편지 처리와 따로, 실패해도 신호줄은 그대로
+            try:
+                import command_watch
+                command_watch.run(os.path.abspath(A.ledger), state, hub, now_kst(), fire, dry, say)
+            except Exception as e:
+                say('지휘 우편함 감시 오류(신호줄은 계속):', e.__class__.__name__, str(e)[:160])
     finally:
         lk.close()
 
@@ -457,7 +464,16 @@ def idle():
     apps = R.get('apps', {})
     now = now_kst()
     tok = lambda app: bool(token_val(app, apps.get(app, {}))[1])
-    sys.exit(1 if any(todo(seen, rel, now, tok) for rel in letters(hub)) else 0)
+    if any(todo(seen, rel, now, tok) for rel in letters(hub)):
+        sys.exit(1)
+    if A.ledger:
+        try:
+            import command_watch
+            if command_watch.todo(os.path.abspath(A.ledger), state):
+                sys.exit(1)
+        except Exception:
+            pass
+    sys.exit(0)
 
 
 def show():
@@ -475,6 +491,7 @@ def main():
     ap.add_argument('--hub', default='.')
     ap.add_argument('--state', default=os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'state'))
     ap.add_argument('--now', help='시험용 지금 시각(ISO)')
+    ap.add_argument('--ledger', help='seoks-ledger 체크아웃 — 있으면 지휘 우편함 command/b-duet/inbox 도 본다(command_watch.py)')
     A = ap.parse_args()
     if A.what == 'idle':
         return idle()

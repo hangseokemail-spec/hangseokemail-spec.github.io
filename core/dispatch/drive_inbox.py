@@ -31,6 +31,12 @@ RCI = RC + ['--drive-root-folder-id', INBOX_ID]  # 지시함 안 일(목록·받
 ALIAS = {'seoks': 'pungs', '풍향계': 'pungs', '증시 풍향계': 'pungs', 'picker': '검증실', 'stock': '검증실', 'lab': '검증실',
          'guru13f': 'guru', '13f': 'guru', '지휘 본부': 'hq', '전략실': 'hq', '본부': 'hq', 'all': '전체', '전체 앱': '전체'}
 MAX_FIRE_TRY = 3
+# 보낸 곳 이름표(12/12 — 「보낸 이: 선생님 — Claude Duet …」가 '선생님-Claude-Duet'으로 적혀 회신 폴더가 엇나감).
+# 영문 짧은 이름이 맨 앞에 없으면 ① 파일 이름 'YYYYMMDD-HHMM-<이름>-…'의 <이름> ② 아래 낱말 순서로 찾는다.
+SENDER_ALIAS = [('claude duet', 'duet'), ('duet', 'duet'), ('듀엣', 'duet'), ('지휘 본부', 'hq'), ('전략실', 'hq'),
+                ('제미나이', 'gemini'), ('gemini', 'gemini'), ('chatgpt', 'gpt'), ('gpt', 'gpt'), ('그록', 'grok'),
+                ('계정 b', 'b'), ('b 실행기', 'b')]
+NOT_NAME = {'claude', 'ai', 'a', 'the'}
 
 
 def now():
@@ -146,6 +152,22 @@ def safe(s, n=40):
     s = re.sub(r'[\\/:*?"<>|\r\n\t#]+', ' ', s).strip()
     s = re.sub(r'[\s—–]+', '-', s)
     return s[:n].strip('-.') or '지시'
+
+
+def sender_of(txt, name):
+    """보낸 곳의 영문 짧은 이름(회신 폴더 dispatch/회신/<이름>/ 이 된다)."""
+    raw = field(txt, '보낸 곳') or field(txt, '보낸 이')
+    m = re.match(r'\s*`?([A-Za-z][A-Za-z0-9_-]{0,30})`?(?=$|[\s(·,—–:])', raw)
+    if m and m.group(1).lower() not in NOT_NAME:
+        return m.group(1).lower()
+    m = re.match(r'\d{8}-\d{4}-([A-Za-z][A-Za-z0-9_]{0,30})-', name or '')
+    if m and m.group(1).lower() not in NOT_NAME:
+        return m.group(1).lower()
+    low = raw.lower()
+    for k, v in SENDER_ALIAS:
+        if k in low:
+            return v
+    return raw or 'drive'
 
 
 def target_of(txt, D):
@@ -308,7 +330,7 @@ def run(a):
             continue
         txt = r.stdout.replace('\r\n', '\n').lstrip('﻿').strip()
         to, note = target_of(txt, D)
-        frm = field(txt, '보낸 곳') or field(txt, '보낸 이') or 'drive'
+        frm = sender_of(txt, name)
         title = next((l.lstrip('# ').strip() for l in txt.splitlines() if l.startswith('#')), re.sub(r'\.(txt|md)$', '', name))
         mt = it.get('ModTime', '')
         try:
