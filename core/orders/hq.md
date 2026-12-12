@@ -773,3 +773,9 @@ index e1e811d..b224040 100755
 - 문제: `agy -p`를 사람 없이 돌리면 도구 권한 요청이 자동 거부돼 일감이 실패한다(오류 문구 'permission that headless mode cannot prompt for', run.py DENIED). 12/9 모델 시험에서 제미나이 5개 모델 모두 '웹 조사' 과목 실패. Gemini API를 안 쓰기로 해서(12/10) 지금 제미나이 웹 조사 길은 느린 채팅 통로뿐.
 - 할 일: ① 서버에서 `agy --help`·설정 파일 위치를 확인하고, 오류 문구가 가리키는 `permissions.allow`에 **웹 검색·웹 읽기 도구만** 넣는다(서버 사용자 seoks-agent의 agy 설정 — 저장소에는 설정 예시만, 비밀값 없음). `--dangerously-skip-permissions`·셸·파일 쓰기 허용은 넣지 않는다. ② `core/agents/tasks/model_trial.py`의 웹 조사 과목만 다시(새 시험 id, 모델 5개) → 표 갱신. ③ 통과(점수 4 이상·실패 0)면 routing.json web_research alt를 gemini:<1등 모델>로 바꾸고 run.py 공통 규칙 문구('터미널 명령 금지')에 '웹 검색은 써도 됨'을 더함. 실패면 web_research는 GPT 주·클로드 API 보조로 두고 결과만 회신.
 - 마감: 12/14(월) 저녁. 발행 창(화~토 04:20~08:45) 피함. 결과는 replylog 한 줄 + 통과/실패 회신 1장(전략실 판단 필요 시).
+
+## O-hq-뮤즈통로 [상태: 새로] 뮤즈(Meta Muse)에게 직접 일감 — 비공개 우편함 저장소 + 서버 sync (12/12 19:01 석스님 "b로 가자..뮤즈는 지메일, 드라이브 연결되어 있고 깃허브도 30분 안으로 연결할꺼야")
+- 실행: A 실행기
+- 설계: `core/agents/muse/README.md`, 붙여 넣는 글 `PROMPT.md`, 배치표 `core/agents/EXTERNAL.md`.
+- 할 일: ① 비공개 저장소 `hangseokemail-spec/agent-post`(석스님이 만들고 뮤즈에는 이 저장소만 연결)에 `muse/req/`·`muse/out/`·README 한 장. ② 서버 jobs.json `agent-post-sync`(2분마다, 할 일 없으면 skip_if): 허브 `core/agents/muse/req/*.md` → agent-post `muse/req/`, agent-post `muse/out/*.md` → 허브 `core/agents/muse/out/` + `core/signal/hq/inbox/<시각>-muse-결과.md`(번호·한 줄). 30시간 결과 없으면 `-muse-막힘`. 저장소 토큰은 서버 .env(비밀값 저장소에 안 씀). ③ 깨움 메일: 지메일 연결이 있는 세션이 req 푸시 뒤 `[뮤즈깨움] <id>` 본인 주소로 한 통(제미나이 깨움과 같은 규칙, GMAIL_RULES.md에 한 줄). ④ run.py: `to: "muse"` 줄(파일만 쓰고 끝 — 결과는 sync가 out으로), agy 한도 아낌 때 `kind: research`이고 유튜브가 아닌 일감은 제미나이 채팅 대신 뮤즈로(1주 시험, route 표시). ⑤ `core/agents/agent_eval.jsonl` 칸(at·id·who·minutes·verdict·note). ⑥ 첫 시험 일감 하나(예: 12/15 주 경제지표 발표 일정 표, 공식 출처만)로 깨움→결과 분 실측 → replylog 한 줄.
+- 막히면: agent-post가 아직 없으면 ①은 건너뛰고 ②~⑤만 해 두고(경로만), 회신에 '석스님 손 필요: 저장소 만들기'.
