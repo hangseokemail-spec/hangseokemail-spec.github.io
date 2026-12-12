@@ -6,6 +6,8 @@
 
   python3 core/data/tipranks.py assets --hub .        # 명부 전체 요약(get_assets_data, 한 번에 최대 45종목) → core/data/tr_assets.json
   python3 core/data/tipranks.py usage --hub .         # 남은 횟수만(get_my_usage — 한도에 안 셈)
+  python3 core/data/tipranks.py event --hub .         # 실적 뒤 애널리스트 등급 변경(get_recent_analyst_ratings) — 시총 상위 30, 하루 최대 2종목
+                                                      #   → core/data/tipranks/ratings/<티커>-<발표일>.json
   python3 core/data/tipranks.py assets --hub . --dry  # 명부·묶음 수만 보고 부르지 않음
 
 명부: TOP100(공개 top100 data meta.json) + 101~150위 확장(ext150.json) + 실적 레이더 명부(core/radar/universe.json).
@@ -35,6 +37,9 @@ EXT150 = ('https://raw.githubusercontent.com/hangseokemail-spec/top100/data/ext1
 BATCH = 45          # 한 번에 넣는 종목 수(12/12 40개 성공 — 조금만 늘림)
 RESERVE = 10        # 키마다 이번 회차 뒤에도 남겨 둘 횟수(이벤트·석스님 질문 몫)
 MAX_CALLS = 6       # 한 회차 상한
+EV_TOP = 30         # event: 시총 상위 몇 위까지
+EV_PER_DAY = 2      # event: 하루 최대 종목(=호출)
+EV_KEEP = 2         # event: 이번 달 끝까지 남겨 둘 횟수
 GAP = 7.0           # 초 — 무료 분당 10회 아래
 COLS = ['ticker', 'companyName', 'sector', 'marketCap', 'price', 'smartScore', 'analystConsensus',
         'bestAnalystConsensus', 'priceTarget', 'priceTargetUpside', 'peRatio', 'dividendYield',
@@ -270,9 +275,69 @@ def do_assets(hub, ks, dry=False):
     return 1
 
 
+def us_today():
+    return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).date()
+
+
+def do_event(hub, ks):
+    """실적 발표 1~2일(미국 날짜) 뒤 — 시총 상위 EV_TOP 안 종목의 최근 등급 변경 목록.
+    정기 회차(assets)가 키마다 RESERVE(10)회를 남겨 두므로 그 몫을 쓴다. 이미 받은 발표는 다시 안 받음."""
+    try:
+        cal = json.load(open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), encoding='utf-8'))
+        tr = json.load(open(os.path.join(hub, 'core', 'data', 'tr_assets.json'), encoding='utf-8'))
+    except Exception as e:  # noqa: BLE001
+        print('실적 일정·요약 파일 없음 — 건너뜀:', type(e).__name__)
+        return 0
+    ci = cal['cols']
+    mc = tr['cols'].index('marketCap') - 1
+    rank = sorted(tr['data'], key=lambda t: -(tr['data'][t][mc] or 0))[:EV_TOP]
+    d0 = us_today()
+    lo, hi = (d0 - dt.timedelta(days=3)).isoformat(), (d0 - dt.timedelta(days=1)).isoformat()
+    outdir = os.path.join(hub, 'core', 'data', 'tipranks', 'ratings')
+    want = []
+    for r in cal['rows']:
+        d, t = r[ci.index('date')], (r[ci.index('symbol')] or '').upper()
+        if t in rank and d and lo <= d <= hi and not os.path.exists(os.path.join(outdir, f'{t}-{d}.json')):
+            want.append((rank.index(t), t, d))
+    want = sorted(want)[:EV_PER_DAY]
+    if not want:
+        print('최근 실적 발표한 시총 상위 종목 없음(또는 이미 받음) — 호출 없음')
+        return 0
+    lab, k = ks[0]
+    m = MCP(k)
+    err = m.start()
+    if err:
+        print('연결 실패:', err)
+        return 0
+    u = usage(m, lab)
+    if u is None:
+        return 0
+    rem = int(u.get('remaining') or 0)
+    n = 0
+    for _, t, d in want:
+        if rem - n <= EV_KEEP:
+            print(f'남은 {rem - n}회 — 이번 달 끝 몫({EV_KEEP}) 지킴, 멈춤')
+            break
+        j, e = m.tool('get_recent_analyst_ratings', {'ticker': t})
+        n += 1
+        if not isinstance(j, dict) or not j.get('ratings'):
+            print(f'{t} 실패:', e or '빈 응답')
+            continue
+        keep = {'at': now_kst().strftime('%Y-%m-%d %H:%M KST'), 'source': 'TipRanks MCP API(무료 키)', 'kind': 'analyst_ratings_after_earnings',
+                'mode': 'shadow', 'order': 'O-hq-팁랭크스', 'ticker': t, 'earnings_date_us': d,
+                'counts': j.get('counts'), 'totalRatings': j.get('totalRatings'),
+                'cols': ['date', 'firm', 'analyst', 'rating', 'action', 'priceTarget', 'stars', 'successRate', 'excessReturn'],
+                'rows': [[x.get('recommendationDate'), x.get('firm'), x.get('analystName') or x.get('name'), x.get('rating'), x.get('action'),
+                          x.get('convertedPriceTarget') or x.get('priceTarget'), x.get('numOfStars'), x.get('successRate'), x.get('excessReturn')]
+                         for x in (j.get('ratings') or [])]}
+        jsave(os.path.join(outdir, f'{t}-{d}.json'), keep)
+        print(f'{t}({d} 발표) 등급 {len(keep["rows"])}건 저장')
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('what', choices=['assets', 'usage'])
+    ap.add_argument('what', choices=['assets', 'usage', 'event'])
     ap.add_argument('--hub', default='.')
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--out', default='', help='usage: 키마다 남은 횟수를 이 파일에(값은 등급·횟수만)')
@@ -294,6 +359,9 @@ def main():
                                 else {'error': err or '확인 실패'})
         if a.out:
             jsave(os.path.join(a.hub, a.out), rep)
+        return 0
+    if a.what == 'event':
+        do_event(a.hub, ks)
         return 0
     do_assets(a.hub, ks)
     return 0

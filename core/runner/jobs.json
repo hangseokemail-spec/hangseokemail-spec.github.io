@@ -12674,6 +12674,38 @@
    },
    "need_1201": "아니오",
    "note": "O-hq-팁랭크스: 키(A·B)마다 등급·이번 달 사용·남은 횟수만 core/ops/tipranks_usage.json에(get_my_usage — 한도에 안 셈, 값은 안 적음). 매달 1일 06:10 + 키를 새로 넣었을 때 kick/tr-usage.txt로 확인"
+  },
+  {
+   "name": "tr-event",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "팁랭크스 키는 서버에만(/etc/seoks/secrets.env)",
+   "env_opt": [
+    "TIPRANKS_API_KEY",
+    "TIPRANKS_KEY"
+   ],
+   "cron": [
+    "55 7 * * 2-6"
+   ],
+   "late_ok_min": 120,
+   "daily": true,
+   "cmd": [
+    "python3 core/data/tipranks.py event --hub ."
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "mem_mb": 25,
+   "mem_src": "추정(표준 라이브러리, 요청 3번 안팎)",
+   "commit": {
+    "paths": [
+     "core/data/tipranks/ratings"
+    ],
+    "message": "팁랭크스 실적 뒤 등급 변경 {kst_date} {kst_hm}(서버) — O-hq-팁랭크스",
+    "theirs": true
+   },
+   "need_1201": "아니오",
+   "note": "O-hq-팁랭크스 60회 계획(12/12 석스님 09:37 \"그에 맞춰 계획 세워봐\"): 화~토 07:55(fh-earnings 07:45 뒤) — 미국 날짜 1~3일 전 실적 발표한 시총 상위 30 종목의 get_recent_analyst_ratings, 하루 최대 2종목, 이미 받은 발표는 건너뜀, 이번 달 끝 2회는 남김 → core/data/tipranks/ratings/<티커>-<발표일>.json(애널리스트별 별점·적중률 포함). 정기 tr-assets가 남겨 둔 10회 몫을 씀"
   }
  ],
  "server": {
