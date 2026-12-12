@@ -12007,6 +12007,45 @@
    "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-3 다시 꺼내기: 오늘 단서(보도 급증·컨센서스 수정·고리 켜짐/꺼짐·지표 상태·역행·약속 만기·정정·닮은 무늬)에 닿는 지난 카드 → L/digest/day/<날짜>/recall.json. triage merge(am 소화 05:1x)·brief_select slate가 읽음(없으면 그 자리에서 만듦). 12/11 전엔 지면 재료에 안 붙음(imp_weights apply_from). · 12/11 검수 14: brain-imp(05:42·05:47) 뒤 05:48에 한 번 더 — 그날 I가 붙은 뒤 다시 꺼내기(같은 날 두 번째는 지표 비교 기준·꺼낸 기록을 앞 회차와 같게)."
   },
   {
+   "name": "recall-diag",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "once": "2026-12-12T12:58",
+   "once_until": "2026-12-12T20:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/recall-diag.txt"
+     ]
+    }
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/importance.py recall-diag --date 2026-12-12 --out core/b/results/20261212/recall-진단.md"
+   ],
+   "timeout_min": 6,
+   "nice": 10,
+   "mem_mb": 150,
+   "mem_src": "추정(brain-recall과 같은 읽기 — 365일 카드·공동 풀)",
+   "commit": {
+    "paths": [
+     "core/b/results/20261212"
+    ],
+    "message": "다시 꺼내기 진단 숫자 {kst_date} {kst_hm}(서버 recall-diag, 숫자만)"
+   },
+   "where_why": "자료 창고 카드·공동 풀·원장 digest/day가 서버에만 — 코드만(토큰 0), 저장 없이 숫자만 허브 결과 파일로",
+   "need_1201": "아니오",
+   "note": "B 일감 20261212-1235(석스님 12/12 12:18 \"기사 셀렉션이 기억 메카니즘 대로 돌아가는 로직이 구현된건가?\"): recall이 12/10~12 0건인 까닭을 방아쇠 9종마다 숫자로(켜진 수·꺼낸 장수·재료 수) + slate 항목별 recall 장수 전→후. 한 번만(once) — 다시 보려면 깨우기 파일."
+  },
+  {
    "name": "brain-preempt",
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
