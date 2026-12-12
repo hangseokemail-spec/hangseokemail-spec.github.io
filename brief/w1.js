@@ -31,6 +31,18 @@
   const boardOf = d => once('b' + d, () => get(`${SE}data/board/${d}.json`).catch(() => null));
   const cmOf = d => once('c' + d, () => get(`${SE}data/comments/${d}.json`).catch(() => null));
   const zoneWords = () => once('wz', () => need('wind.js?v=11').then(() => true).catch(() => false));   // 앱 화면은 띄우지 않고 구간 이름 함수만
+  // 지난 호(12/12 석스님 19:32 "그때 당시 값으로"): CUT = 판 기준일(미국 장 날짜). 최신 판이면 ''(지금과 똑같이).
+  let CUT = '';
+  const dayBack = (d, k) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - k); return t.toISOString().slice(0, 10); };
+  const cmNear = async d => { if (!d) return null; if (!CUT) return cmOf(d); for (let k = 0; k <= 5; k++) { const c = await cmOf(dayBack(d, k)); if (c) return c; } return null; };   // 그날 코멘트, 없으면 하루씩 뒤로 최대 5번
+  async function boardNear(lat) {
+    if (!CUT) return lat.date ? boardOf(lat.date) : null;
+    const L = (lat.boards || []).filter(x => x <= CUT).sort().reverse();
+    if (L.length) return boardOf(L[0]);
+    for (let k = 0; k <= 5; k++) { const b = await boardOf(dayBack(CUT, k)); if (b) return b; }
+    return null;
+  }
+  const windK = W => CUT ? idxOf(W.dates || [], CUT) : (W.dates || []).length - 1;
   function idxOf(ds, d) { let lo = 0, hi = ds.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (ds[m] <= d) { a = m; lo = m + 1; } else hi = m - 1; } return a; }
 
   /* ---------- 겹창(자세히·조건판·신호 까닭) ---------- */
@@ -53,7 +65,8 @@
     o.classList.add('on'); document.documentElement.classList.add('w1-lock'); c.scrollTop = 0;
     gloss(c); if (after) after(c);
   }
-  const windOv = (title, t, g) => openOv(title, '<div class="w1-slot"></div>', c => windIn(c.querySelector('.w1-slot'), t, g));
+  const NOW_NOTE = () => CUT ? `<p class="w1-cap">지난 호입니다. 이 겹창은 풍향계 앱 화면 그대로라 지금(최신) 데이터를 보입니다 · 이 판의 그날 값은 뒤 화면에 있습니다.</p>` : '';
+  const windOv = (title, t, g) => openOv(title, NOW_NOTE() + '<div class="w1-slot"></div>', c => windIn(c.querySelector('.w1-slot'), t, g));
 
   /* ---------- 풍향계 계기판 — 풍향계 앱 gauge()와 같은 모양(구간 색·휘어진 이름), 밝은 화면 글씨 ---------- */
   function gauge(v, zs) {
@@ -72,6 +85,7 @@
   const SEC_P = [['d1', '1일'], ['w1', '1주'], ['m1', '1달'], ['m3', '3달']];
   function secChips(BB) {
     const sec = (BB.d || {}).sec; if (!sec || !(sec.list || []).length) return '';
+    if (CUT && String(sec.asof || '').slice(0, 10) > CUT) return '<p class="w1-cap">업종 위·아래 칩은 그날 값이 따로 남아 있지 않아 지난 호에는 싣지 않는다.</p>';
     const per = SEC_P.some(p => p[0] === BB.secPer) ? BB.secPer : 'm1';
     const L = sec.list.filter(x => x.etf !== 'SPY' && x[per] != null).sort((a, b) => b[per] - a[per]);
     if (L.length < 6) return '';
@@ -86,7 +100,7 @@
   }
   function windCol(BB) {
     const W = (BB.d || {}).w; if (!W || !(W.dates || []).length) return '<p class="w1-miss">풍향계 자료를 읽지 못했습니다.</p>';
-    const k = W.dates.length - 1, v = W.w[k], v0 = k >= 5 ? W.w[k - 5] : null, p3 = (W.pct3y || [])[k];
+    const k = windK(W); if (k < 0) return '<p class="w1-miss">이 판 기준일의 풍향계 값이 없습니다.</p>'; const v = W.w[k], v0 = k >= 5 ? W.w[k - 5] : null, p3 = (W.pct3y || [])[k];
     const zs = (W.zones || []).slice().sort((a, b) => a.from - b.from); let z = zs[0] || {}; zs.forEach(x => { if (v >= x.from) z = x; });
     const st = (((W.stats || {}).spx || {})['60'] || {})[z.name];
     const mv = v0 == null || v == null ? '' : `1주 전 ${n2(v0, 1)} → 지금 <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${n2(Math.abs(v - v0), 1)}</b>`;
@@ -126,7 +140,7 @@
   }
   function quadPts(BB) {
     const S = (BB.d || {}).s; if (!S || !(S.dates || []).length) return null;
-    const ds = S.dates, C = S.cols || {}, lat = (BB.d || {}).lat || {}, i = idxOf(ds, lat.date || ds[ds.length - 1]); if (i < 0) return null;
+    const ds = S.dates, C = S.cols || {}, lat = (BB.d || {}).lat || {}, i = idxOf(ds, CUT || lat.date || ds[ds.length - 1]); if (i < 0) return null;
     const pts = weekEnds(ds, i, 9).map(k => ({k, d: ds[k], x: (C.lq || [])[k] ?? null, y: (C.tc || [])[k] ?? null})).filter(p => p.x != null && p.y != null);
     return pts.length ? {pts, ds, i} : null;
   }
@@ -213,8 +227,8 @@
 
   /* ---------- ③ 맥박 — 위험 바늘 · 낙폭 경고등 · 시장 체력(색과 한 단어, 숫자는 Desk) ---------- */
   function pulseCol(BB) {
-    const d = BB.d || {}, t = BB.snapTurn || (d.mt || {}).turn, S = d.ts;
-    if (!t) return '<p class="w1-miss">맥박 자료를 읽지 못했습니다.</p>';
+    const d = BB.d || {}, t = BB.snapTurn || (CUT ? null : (d.mt || {}).turn), S = d.ts;
+    if (!t) return CUT ? '<p class="w1-miss">이 판에는 그날 맥박 값이 저장돼 있지 않습니다(판에 맥박을 담기 시작한 12/12 판부터 그날 값을 보입니다).</p>' : '<p class="w1-miss">맥박 자료를 읽지 못했습니다.</p>';
     const band = t.top_band || '', st = S && S.top && S.top[band], base = S && S.all;
     let lamp = '';
     if (st && base) { const r = st.dd5 / base.dd5, lv = r < .9 ? ['평소보다 낮음', 'lo'] : r <= 1.2 ? ['평소 수준', 'mid'] : r <= 1.8 ? ['평소의 1.5배 — 주의', 'hi'] : ['평소의 2배 넘음 — 경고', 'xx'];
@@ -239,9 +253,10 @@
     D.cur = edDate(e); archFill(D.cur);
     BB.cut = date && e && e.asof ? String(e.asof).slice(0, 10) : '';
     const past = await isPast(date);
+    CUT = past && e.asof ? String(e.asof).slice(0, 10) : '';
     BB.snapTurn = past && e.snap && e.snap.turn ? e.snap.turn : null;
-    const lat = BB.d.lat || {}, bd = lat.date || '';
-    const [PB, b, M] = await Promise.all([past ? pastBand(e) : '', bd ? boardOf(bd) : null, meta().catch(() => null), zoneWords()]);
+    const lat = BB.d.lat || {};
+    const [PB, b, M] = await Promise.all([past ? pastBand(e) : '', boardNear(lat), meta().catch(() => null), zoneWords()]);
     const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, Y = B.yesterday, sig = B.signals || [], noi = B.noise || [];
     const ttl = x => fillNums(x.what || '', N);
     const ledger = Y ? (typeof Y === 'string' ? fillNums(Y, N) : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.n, 0)}건 중 ${fmt(Y.hit, 0)} 맞음</b> ` : ''}${fillNums(Y.text || '', N)}`)
@@ -251,9 +266,9 @@
     el.innerHTML = `${head(e)}${PB}<div class="w1b">
       <section class="w1-reg" aria-label="지금 국면"><p class="w1-k">지금 국면</p><div><h1 data-textfit="off">${esc(R.name || '판단 빠짐')}</h1>${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div></section>
       <div class="w1-three">
-        <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>${(((BB.d || {}).w || {}).dates || []).length ? `${esc(short(BB.d.w.dates[BB.d.w.dates.length - 1]))} 마감` : '바람이 얼마나 센가'}</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
+        <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>${(((BB.d || {}).w || {}).dates || []).length ? `${esc(short(BB.d.w.dates[Math.max(0, windK(BB.d.w))]))} 마감` : '바람이 얼마나 센가'}</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
         <section class="w1-col w1-qcol" aria-label="심리 · 유동성 사분면"><header class="w1-h"><h2>심리 · 유동성</h2><small>사분면</small><button type="button" class="w1-more" data-more="quad">자세히 ›</button></header>${quadCol(BB)}</section>
-        <section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>위험 · 대장주의 힘 · ${BB.snapTurn ? '판 잠글 때 값' : esc(short(((BB.d || {}).mt || {}).asof || ((((BB.d || {}).mt || {}).turn) || {}).asof || '')) + ' 마감'}</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>
+        <section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>위험 · 대장주의 힘 · ${BB.snapTurn ? '판 잠글 때 값' : CUT ? '그날 값 없음' : esc(short(((BB.d || {}).mt || {}).asof || ((((BB.d || {}).mt || {}).turn) || {}).asof || '')) + ' 마감'}</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>
       </div>
       <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}</section>
       <div class="w1-foot">
@@ -270,8 +285,8 @@
     const more = k => {
       if (k === 'wind') windOv('증시 풍향계 — 전체 화면', 'wind', 'brief');
       else if (k === 'ind') windOv('산업 풍향계 — 전체 표·강세주·약세주·신고가', 'ind', 'brief-ind');
-      else if (k === 'pulse') openOv('맥박 — 낙폭 경고등 · 시장 체력', `${PB && !BB.snapTurn ? PB : ''}${BB.pulse()}${BB.leaders()}`, c => BB.bind(c));
-      else if (k === 'quad') cmOf((BB.d.lat || {}).date || '').then(cm => quadOv(BB, cm)).catch(() => quadOv(BB, null));
+      else if (k === 'pulse') openOv('맥박 — 낙폭 경고등 · 시장 체력', CUT && !BB.snapTurn ? '<p class="w1-miss">이 판에는 그날 맥박 값이 저장돼 있지 않습니다.</p>' : `${PB && !BB.snapTurn ? PB : ''}${BB.pulse()}${BB.leaders()}`, c => BB.bind(c));
+      else if (k === 'quad') cmNear(CUT || (BB.d.lat || {}).date || '').then(cm => quadOv(BB, cm)).catch(() => quadOv(BB, null));
       else if (k === 'ifthen') openOv('조건판 — 무엇이 바뀌면 생각을 고치나', BB.ifthen(B.ifthen, N, e.asof), c => { BB.bind(c); mvBind(c, N, e.asof); });
     };
     el.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => more(btn.dataset.more));
@@ -472,7 +487,7 @@
   // '자세히' — 풍향계 앱을 띄우되 이 쪽에 있는 칸(종합 바늘·지표 칸·코멘트·입력 점검)은 숨기고 이 쪽에 없는 칸만 남긴다(w1.css .w1-only)
   function detailOv(t) {
     openOv(t === 'tc' ? '심리 — 이 쪽에 없는 것(지표별 히트맵 · 과거 성적 · 예측력)' : '유동성 — 이 쪽에 없는 것(매크로 보조판 · 옛 12지표 차트 · 히트맵 · 과거 성적 · 예측력)',
-      `<div class="w1-slot w1-only w1-only-${t}"></div>`, async c => {
+      NOW_NOTE() + `<div class="w1-slot w1-only w1-only-${t}"></div>`, async c => {
         await windIn(c.querySelector('.w1-slot'), t, 'flow');
         // 탭을 바꾸면 앱이 칸을 다시 그리므로 그려질 때까지 잠깐 기다렸다가 첫 칸(심리 = 히트맵, 유동성 = 매크로 보조판)을 펼친다
         const want = () => t === 'lq' ? (c.querySelector('#macroaux') || {closest: () => null}).closest('details') : c.querySelector('#view > details.wfold');
@@ -480,12 +495,15 @@
         const d = want(); if (d) d.open = true;
       });
   }
-  async function flow(el) {
+  async function flow(el, date) {
     const BB = await boards(); if (!BB || !BB.d || !BB.d.s) return false;
+    date = date || (location.hash.match(/^#flow\/(\d{4}-\d{2}-\d{2})/) || [])[1];
+    CUT = '';
+    if (date) { const e = await loadEd(date).catch(() => null); if (e && e.asof && await isPast(date)) CUT = String(e.asof).slice(0, 10); }
     const M = await meta().catch(() => null); if (!M || !M.lq2) return false;
     const S = BB.d.s, ds = S.dates || [], C = S.cols || {}, lat = BB.d.lat || {}, W = BB.d.w;
-    const i = idxOf(ds, lat.date || ds[ds.length - 1]); if (i < 0) return false;
-    const [F, cm] = await Promise.all([factors(), cmOf(ds[i])]);
+    const i = idxOf(ds, CUT || lat.date || ds[ds.length - 1]); if (i < 0) return false;
+    const [F, cm] = await Promise.all([factors(), cmNear(ds[i])]);
     const L = tcList(M, F), warns = ['hy', 'vix', 'margin'].map(k => WARN[k](C, i)).filter(Boolean);
     el.classList.add('op');
     // 2차(12/12 15:54): 심리 바늘 | 유동성 바늘 반반 → 심리 지표 줄 → 유동성 지표 줄 → 총평(코멘트 합침). 지표 칸을 누르면 흐름 차트

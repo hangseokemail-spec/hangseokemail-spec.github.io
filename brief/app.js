@@ -157,7 +157,7 @@ async function pastBand(e) {
   try { const W = await get('/seoks/data/wind.json'), D0 = W.dates || [], i = D0.lastIndexOf(D0.filter(x => x <= d).pop());
     if (i >= 0 && w == null) w = (Array.isArray(W.w) ? W.w : [])[i]; now = D0[D0.length - 1] || ''; } catch (err) {}
   const t = e.snap && e.snap.turn;
-  return `<p class="bf-past"><b>지난 호를 보는 중</b>${e.no ? `제${esc(e.no)}호 · ` : ''}미국 ${sdate(d)} 종가 기준 판이다. ${w != null ? `그날 풍향계 ${fmt(w, 1)}점. ` : ''}${t ? `맥박(꼭지 점수)은 그 판 값 ${fmt(t.top_score, 0)}점(${esc(t.top_band || '')}). ` : ''}아래 풍향계·업종 화면${t ? '' : '·맥박'}은 <u>지금 데이터</u>${now ? `(미국 ${sdate(now)} 기준)` : ''}다.</p>`;
+  return `<p class="bf-past"><b>지난 호를 보는 중</b>${e.no ? `제${esc(e.no)}호 · ` : ''}미국 ${sdate(d)} 종가 기준 판이다. ${w != null ? `그날 풍향계 ${fmt(w, 1)}점. ` : ''}${t ? `맥박(꼭지 점수)은 그 판 값 ${fmt(t.top_score, 0)}점(${esc(t.top_band || '')}). ` : ''}아래 풍향계·사분면·업종·심리·유동성 화면은 그날(미국 ${sdate(d)}) 값이다. ${t ? '' : '이 판에는 맥박 값이 저장돼 있지 않아 비워 뒀다. '}'자세히' 겹창만 풍향계 앱 그대로라 지금 데이터다.</p>`;   // 12/12 19:32 석스님 "지난 호는 그때 당시 값으로"
 }
 
 /* ---------- Brief — 어떻게 꿰고 무엇을 의심하나 (12/8 구성 개편: 모델 셋 뺌) ---------- */
@@ -176,7 +176,7 @@ function briefSub(el, k) {
 async function showBrief(date, sub) {
   const el = $('#v-brief');
   // 12/12 단순화: 증시 풍향계·산업 풍향계·맥박을 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=3'); if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 brief', err); }
+  try { await need('w1.js?v=4'); if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 brief', err); }
   let e; try { e = await loadEd(date); } catch (err) { el.innerHTML = failBox('오늘 판을 아직 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.'); return; }
   D.cur = edDate(e); archFill(D.cur);
   const B = e.brief || {}, R = B.regime || B.phase || {}, N = e.nums || {}, BB = await boards();
@@ -253,7 +253,7 @@ window.windIn = windIn;
 async function showFlow() {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=3'); if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=4'); if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, (location.hash.match(/^#flow\/(\d{4}-\d{2}-\d{2})/) || [])[1]); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!el.dataset.done) { el.dataset.done = 1;
     el.innerHTML = `<div id="slot-flow" class="bf-wslot"></div>`; }
   const cur = windHost && windHost.querySelector('.wtab.on');

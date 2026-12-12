@@ -195,7 +195,41 @@ def selftest():
     assert [round(v, 2) for _, v in rows] == [100.0, 105.0, 105.0], rows   # 12/11 AAA+10%·BBB 0 → 105, 12/14 AAA 60·BBB 45 → 105
     m = metrics(rows)
     assert m['cum'] == 5.0 and m['mdd'] == 0.0, m
+    selftest_bt()
     print('selftest ok')
+
+
+def selftest_bt():
+    """합성 시세로 backtest_calc 검산 + (허브 px와 공개 picks.json 이 있으면) 새 값 ↔ 기존 값(%p) 표."""
+    import tempfile
+    cal = [(dt.date(2021, 1, 4) + dt.timedelta(days=i)).isoformat() for i in range(0, 2200)]
+    cal = [c for c in cal if dt.date.fromisoformat(c).weekday() < 5]
+    I = {'A': [100 * 1.0005 ** i * (1 + 0.01 * ((i * 7) % 5 - 2) / 2) for i in range(len(cal))]}
+    cache = {'A': (I['A'], cal[-1]), 'SPY': (I['A'], cal[-1])}
+    r, bad = backtest_calc({'A': 100}, '/nonexistent', cal, cache)
+    assert r['3y']['mdd'] < 0 and r['1y']['cagr'] > 0 and abs(r['beta'] - 1) < 0.01, (r, bad)
+    r2, bad2 = backtest_calc({'ZZZ': 100}, '/nonexistent', cal, {})
+    assert not r2 and 'ZZZ' in bad2['3y'], (r2, bad2)   # 시세 없으면 계산 안 함(원래 값 유지)
+    hub = os.path.abspath(os.path.join(HERE, '..', '..'))
+    pp = os.path.join(hub, 'core', 'wealth', 'ports', 'picks.json')
+    if not (os.path.exists(pp) and os.path.exists(os.path.join(hub, 'stock', 'data', 'px', 'SPY.json'))):
+        print('picks.json·px 없음 — 비교표 생략'); return
+    pj = json.load(open(pp, encoding='utf-8'))['j']
+    old = json.loads(json.dumps(pj))
+    info = refresh_backtests(pj, hub)
+    print('기준일', info['asof'], '| 새 값 − 기존 값(%p) (연 수익률 / 최대 낙폭)')
+    print(f"{'':8}{'1y':>14}{'3y':>14}{'5y':>14}{'2022낙폭':>10}{'베타':>7}")
+    rows = [(f"{p.get('title')}", o.get('backtest'), p.get('backtest')) for o, p in zip(old['picks'], pj['picks'])]
+    rows += [(t, old['benchmarks'][t], pj['benchmarks'][t]) for t in (pj.get('benchmarks') or {})]
+    for nm, o, n in rows:
+        cells = []
+        for k in ('1y', '3y', '5y'):
+            a, b = (o or {}).get(k) or {}, (n or {}).get(k) or {}
+            cells.append(f"{b.get('cagr', 0) - a.get('cagr', 0):+.1f}/{b.get('mdd', 0) - a.get('mdd', 0):+.1f}" if a and b else '–')
+        d22 = f"{(n.get('2022_mdd') or 0) - (o.get('2022_mdd') or 0):+.1f}" if o.get('2022_mdd') is not None and n.get('2022_mdd') is not None else '–'
+        db = f"{(n.get('beta') or 0) - (o.get('beta') or 0):+.2f}" if o.get('beta') is not None and n.get('beta') is not None else '–'
+        print(f'{nm:8}' + ''.join(f'{c:>14}' for c in cells) + f'{d22:>10}{db:>7}')
+    print('how:', pj['picks'][0]['backtest'].get('how'))
 
 
 # 12/12 15:55 석스님 "모델 포트 비공개 아니니까 그냥 자물쇠 모양 지워주고 … 추천 4(공격·방어·노후·올라운드)의 목적은 클릭하면 보여주자 —
@@ -219,8 +253,175 @@ def _scrub(x, dropped, path=''):
         return [_scrub(v, dropped, f'{path}[{i}]') for i, v in enumerate(x) if not (isinstance(v, str) and any(w in v for w in PRIVATE_WORDS))]
     return x
 
+# 12/12 19:32 석스님 "서버 백테스트를 시세 갱신과 같은 날로": 브리프 Model Port 카드의 과거 1/3/5년·최대 MDD(= picks.json 의 backtest·benchmarks)가
+# 판단 낸 날(12/10)에 굳어 있어 화면이 stock/data/px로 계산하는 1일·1주·1개월·YTD·베타(12/11)와 기준일이 둘이었다. 공개 판을 쓸 때마다 같은 px로 다시 계산해 덮어쓴다.
+# 방법은 기존 how 와 같다: 월초(달 첫 거래일 종가) 재조정·배당 재투자(PF._px_series), 기준일 = SPY 거래일 달력 마지막 날, N년 창 = 기준일의 N년 전 달력 날짜 이하 마지막 거래일부터.
+# 1y 는 1년 수익률(= 연 수익률), 3y·5y 는 CAGR, mdd = 그 창 안 최대 낙폭, 2022_mdd = 2022 달력연도(직전 거래일 종가 시작) 안 최대 낙폭, beta = 최근 756거래일(3년) 일간 수익률의 SPY 회귀(기존 값과 같은 방법).
+# 시세가 모자란(파일 없음·기준일까지 안 옴·창 시작에 자료 없음) 종목·기간은 원래 값을 남기고 how 에 적는다 — 숫자를 지어내지 않는다.
+CASH_RE = ('CASH', '현금', 'USD', '원화', 'KRW')
+BT_YEARS = (('1y', 1), ('3y', 3), ('5y', 5))
 
-def public_picks(L):
+
+def _bt_idx(hub, t, cal, cache):
+    """티커 → (시장 달력 위 배당 재투자 지수 list(쉬는 날은 앞 값, 시작 전은 None), 마지막 시세 날짜) 또는 None."""
+    if t in cache:
+        return cache[t]
+    if str(t).upper() in CASH_RE:
+        cache[t] = ([1.0] * len(cal), cal[-1])
+        return cache[t]
+    s = PF._px_series(hub, str(t).upper().replace('.', '-'))
+    if not s:
+        cache[t] = None
+        return None
+    out, lv = [], None
+    for d in cal:
+        if d in s:
+            lv = s[d]
+        out.append(lv)
+    cache[t] = (out, max(s))
+    return cache[t]
+
+
+def _bt_port(W, I, cal, i0, i1):
+    """i0 날 종가에 비중대로 사고, 달이 바뀐 첫 거래일 종가에 다시 맞춤(port.js pIdx 와 같은 방식) → 지수 list(i0~i1)."""
+    ks = list(W)
+    tot = sum(W.values())
+    v, h, mon, out = 1.0, None, '', []
+    for i in range(i0, i1 + 1):
+        if h:
+            v = sum(h[k] * I[k][i] for k in ks)
+        if h is None or cal[i][:7] != mon:
+            h = {k: v * W[k] / tot / I[k][i] for k in ks}
+            mon = cal[i][:7]
+        out.append(v)
+    return out
+
+
+def _bt_mdd(P):
+    pk, m = P[0], 0.0
+    for v in P:
+        pk = max(pk, v)
+        m = min(m, v / pk - 1)
+    return m * 100
+
+
+def _bt_start(cal, years):
+    d = dt.date.fromisoformat(cal[-1])
+    try:
+        t = d.replace(year=d.year - years).isoformat()
+    except ValueError:   # 2/29
+        t = d.replace(year=d.year - years, day=28).isoformat()
+    ok = [i for i, c in enumerate(cal) if c <= t]
+    return ok[-1] if ok else None
+
+
+def backtest_calc(W, hub, cal, cache, want_beta=True):
+    """{'1y':{cagr,mdd},'3y':..,'5y':..,'2022_mdd':x,'beta':x} 중 계산된 칸만 + 'bad':{칸: 이유}. W = {티커: 비중}."""
+    res, bad = {}, {}
+    ks = [k for k, v in W.items() if v and v > 0]
+    got = {k: _bt_idx(hub, k, cal, cache) for k in ks}
+    nofile = [k for k in ks if not got[k]]
+    stale = [k for k in ks if got[k] and got[k][1] < cal[-1]]
+    if not ks or nofile or stale:
+        why = '·'.join(nofile + stale) + (' 시세 없음' if nofile else ' 기준일까지 시세 없음')
+        return {}, {c: why for c in ('1y', '3y', '5y', '2022_mdd', 'beta')}
+    I = {k: got[k][0] for k in ks}
+    Wk = {k: float(W[k]) for k in ks}
+    n = len(cal) - 1
+
+    def ok_at(i0):
+        return i0 is not None and all(I[k][i0] is not None and I[k][n] is not None for k in ks)
+    for key, y in BT_YEARS:
+        i0 = _bt_start(cal, y)
+        if not ok_at(i0):
+            bad[key] = f'{y}년 자료 없음'
+            continue
+        P = _bt_port(Wk, I, cal, i0, n)
+        res[key] = {'cagr': round(((P[-1] / P[0]) ** (1 / y) - 1) * 100, 1), 'mdd': round(_bt_mdd(P), 1)}
+    i22 = [i for i, c in enumerate(cal) if c.startswith('2022')]
+    if i22 and i22[0] >= 1 and ok_at(i22[0] - 1):
+        res['2022_mdd'] = round(_bt_mdd(_bt_port(Wk, I, cal, i22[0] - 1, i22[-1])), 1)
+    else:
+        bad['2022_mdd'] = '2022 자료 없음'
+    if want_beta:
+        i0 = n - 756   # 기존 backtest.beta 와 같은 3년 일간 회귀(12/12 확인: 12/10 기준 1.92·0.64 재현). 화면 베타(252일)는 port.js 가 따로 계산
+        sp = _bt_idx(hub, 'SPY', cal, cache)
+        if ok_at(i0) and sp:
+            P = _bt_port(Wk, I, cal, i0, n)
+            S = sp[0][i0:]
+            rp = [P[i] / P[i - 1] - 1 for i in range(1, len(P))]
+            rm = [S[i] / S[i - 1] - 1 for i in range(1, len(S))]
+            mp, mm = sum(rp) / len(rp), sum(rm) / len(rm)
+            cv = sum((a - mp) * (b - mm) for a, b in zip(rp, rm))
+            vr = sum((b - mm) ** 2 for b in rm)
+            if vr > 0:
+                res['beta'] = round(cv / vr, 2)
+        if 'beta' not in res:
+            bad['beta'] = '베타 자료 없음'
+    return res, bad
+
+
+def _w_of(p):
+    w = p.get('weights')
+    if isinstance(w, dict) and w:
+        return {k: v for k, v in w.items() if isinstance(v, (int, float))}
+    return {h.get('ticker'): h.get('weight') for h in p.get('holdings') or [] if h.get('ticker') and isinstance(h.get('weight'), (int, float))}
+
+
+def _merge_bt(old, W, hub, cal, cache, is_bench):
+    """old backtest 칸에 새 계산을 덮어쓴 dict. 못 구한 칸은 old 그대로, how 에 표시(벤치마크는 how 칸 없음)."""
+    new = json.loads(json.dumps(old)) if isinstance(old, dict) else {}
+    res, bad = backtest_calc(W, hub, cal, cache, want_beta=not is_bench)
+    for k, v in res.items():
+        if k in ('1y', '3y', '5y'):
+            cur = new.get(k) if isinstance(new.get(k), dict) else {}
+            cur.update(v)
+            new[k] = cur
+        else:
+            new[k] = v
+    asof = cal[-1]
+    if not is_bench:
+        base = str(new.get('how') or '월초 재조정·배당 재투자')
+        head = base.split(', 20')[0].split(' 종가까지')[0]
+        head = head if '재조정' in head else '월초 재조정·배당 재투자'
+        tail = ' — ' + base.split(' — ', 1)[1] if ' — ' in base and '시세 없음' not in base.split(' — ', 1)[1] else ''
+        how = f'{head}, {asof} 종가까지, 매일 서버 갱신{tail}'
+        miss = sorted({f'{k} {v}' for k, v in bad.items() if k != 'beta'})
+        if miss:
+            how += ' · 시세 없음 — 판단일 값(' + ', '.join(miss) + ')'
+        new['how'] = how
+    return new, res, bad
+
+
+def refresh_backtests(pj, hub):
+    """공개 판 dict(pj = {j}의 j)의 picks·model_ports 각 backtest 와 benchmarks 를 허브 px로 다시 계산해 덮어쓴다. → 요약 dict."""
+    info = {'asof': None, 'ports': {}, 'bench': {}}
+    cache = {}
+    spy = PF._px_series(hub, 'SPY')
+    if not spy:
+        info['err'] = 'SPY 시세 없음 — 원래 값 그대로'
+        return info
+    cal = sorted(spy)
+    info['asof'] = cal[-1]
+    for key in ('picks', 'model_ports'):
+        for p in pj.get(key) or []:
+            if not isinstance(p, dict) or not p.get('backtest'):
+                continue
+            new, res, bad = _merge_bt(p['backtest'], _w_of(p), hub, cal, cache, False)
+            info['ports'].setdefault(p.get('direction') or p.get('title'), {})[key] = (p['backtest'], new, bad)
+            p['backtest'] = new
+    bm = pj.get('benchmarks')
+    if isinstance(bm, dict):
+        for t, old in bm.items():
+            if not isinstance(old, dict):
+                continue
+            new, res, bad = _merge_bt(old, {t: 100}, hub, cal, cache, True)
+            info['bench'][t] = (old, new, bad)
+            bm[t] = new
+    return info
+
+
+def public_picks(L, hub=None):
     """모아보기 최신 판단에서 모델 포트 명세만 → {j, etf_look, dropped}(브리프 Port 탭 /api/wealth/pick과 같은 모양)."""
     fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json')))
     for f in reversed(fs):
@@ -235,6 +436,12 @@ def public_picks(L):
     if isinstance(ed, dict) and ed.get('method') and not any(w in str(ed.get('method')) for w in PRIVATE_WORDS):
         pj['editor'] = {'method': ed['method']}
     look = B.load(os.path.join(L, 'wealth', 'etf_look.json'), None)
+    if hub:   # 12/12 19:32 시세 갱신과 같은 날 백테스트 — 위 refresh_backtests
+        try:
+            rb = refresh_backtests(pj, hub)
+            print('백테스트 다시 계산', rb.get('asof') or rb.get('err'), '· 못 구한 칸', sum(len(v[2]) for d in rb['ports'].values() for v in d.values()))
+        except Exception as e:  # noqa: BLE001 — 실패하면 판단일 값 그대로
+            print(f'백테스트 다시 계산 실패 — 판단일 값 그대로: {type(e).__name__}: {e}', file=sys.stderr)
     return {'v': 1, 'made': B.stamp(), 'from': os.path.basename(f), 'j': pj, 'etf_look': look, 'dropped': dropped}
 
 
@@ -253,7 +460,7 @@ def main():
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print('포트 운용 기록', len(out['ports']), '개 ·', out['start'], '~', out['asof'])
-    pub = public_picks(arg('--ledger', '.'))
+    pub = public_picks(arg('--ledger', '.'), hub)
     if pub:
         pp = os.path.join(os.path.dirname(p), 'picks.json')
         with open(pp, 'w', encoding='utf-8') as f:

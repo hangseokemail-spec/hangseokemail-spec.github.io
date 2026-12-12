@@ -12957,6 +12957,38 @@
    "once_until": "2026-12-12T23:00"
   },
   {
+   "name": "wealth-ports-bt-1212",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/wealth/ports_track.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 4,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/wealth/ports/track.json",
+     "core/wealth/ports/picks.json"
+    ],
+    "message": "추천 포트 운용 기록 {kst_date}(서버 wealth-ports-track)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 판단의 model_ports 이력 + 허브 조정 종가",
+   "mem_mb": 50,
+   "mem_src": "추정(일봉 30개)",
+   "need_1201": "아니오",
+   "note": "12/12 19:32 석스님 \"서버 백테스트를 시세 갱신과 같은 날로\" — ports_track.py public_picks 가 picks.json 의 backtest·benchmarks(1/3/5년·최대 낙폭·2022·베타)를 허브 px 마지막 날(12/11)로 다시 계산해 덮어씀. 한 번 돌려 지금 값부터 맞춤(이후는 wealth-ports-track 08:05가 매일)",
+   "once": "2026-12-12T19:45",
+   "once_until": "2026-12-12T23:30"
+  },
+  {
    "name": "brain-arm2-1213",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
