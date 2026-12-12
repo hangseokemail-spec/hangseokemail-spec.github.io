@@ -11045,6 +11045,55 @@
    "note": "B 일감 20261212-1005 1번(감사 §5-6, 석스님 12/12 07:43 \"어닝콜이 매우 고급스러운 자료인데 … 10도 못 얻는 느낌\"): core/radar/consensus.py — yf_est_q0(45일만 보관)·yf_est(+1q·애널리스트 수)·Finnhub 일정에서 회사·분기마다 발표 직전 컨센서스를 core/radar/consensus.json에 고정(발표 시각 지나면 frozen). v2_build 성적표(co.beat)가 읽음. 가벼운 signal 줄, 하루 2번 + yf-est·fh-earnings 바뀌면 뒤따라"
   },
   {
+   "name": "radar-press",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "35 22 * * *",
+    "35 10 * * *"
+   ],
+   "once": "2026-12-12T10:40",
+   "once_until": "2026-12-12T16:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-press.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/radar/press_eps.py --hub . --check",
+   "skip_on": [
+    "cron"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B",
+    "SEC_UA"
+   ],
+   "cmd": [
+    "python3 core/radar/press_eps.py --hub . --max 20 --cache \"$RUNNER_CACHE/radar_press\""
+   ],
+   "timeout_min": 12,
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API 1번/곳)",
+   "commit": {
+    "paths": [
+     "core/radar/press_numbers.json",
+     "core/ops/ask/ledger"
+    ],
+    "message": "실적 레이더 보도자료 조정 EPS·콜 분기 매출 {kst_date} {kst_hm}(서버 radar-press, API work 등급)"
+   },
+   "where": "server",
+   "where_why": "SEC_UA·API 키가 서버에만(B 클라우드는 sec.gov 프록시 403)",
+   "need_1201": "아니오",
+   "note": "B 일감 20261212-1005 3번(감사 뿌리 2 — EPS GAAP만·외국 14곳 매출이 TOP100 표): core/radar/press_eps.py — 공개 화면 발표함 회사 중 core/radar/press_numbers.json에 그 분기가 없는 곳만, 콜 날짜 ±4일 8-K(2.02)·6-K 보도자료 → 코드가 숫자 줄만 추려 Claude API work 한 번(report_card 칸) → 원문 대조 통과 숫자만. 한 번 20곳(처음 며칠은 지난 콜 메우기), 새 콜은 그다음 회차. radar-rebuild가 다음 회차에 숫자 칸·성적표로"
+  },
+  {
    "name": "numcheck-daily",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

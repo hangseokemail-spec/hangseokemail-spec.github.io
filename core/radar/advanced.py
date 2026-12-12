@@ -375,6 +375,8 @@ def press_numbers(co, press):
     if press.get('eps_gaap') is not None:
         n['eps_gaap'] = press['eps_gaap']
         n.setdefault('eps', press['eps_gaap'])
+    if press.get('eps_adj') is not None or press.get('eps_gaap') is not None:
+        n['eps_src'] = f"보도자료({press.get('form') or '8-K'} {press.get('filed') or ''})".replace(' )', ')')
     if press.get('eps_adj') is not None:
         n['eps_adj'] = press['eps_adj']
         n['eps_adj_label'] = press.get('adj_label') or '조정'
@@ -384,6 +386,11 @@ def press_numbers(co, press):
             n['rev_yoy'] = press['rev_yoy']
         n['src'] = f"보도자료({press.get('form') or '8-K'} {press.get('filed') or ''})".replace(' )', ')')
         n['period_end'] = press.get('period_end') or n.get('period_end')
+    if press.get('rev_local') and not n.get('revenue'):   # 달러가 아닌 외국 회사 — 현지 통화 그대로(환산하지 않음)
+        n['rev_local'], n['rev_ccy'] = press['rev_local'], press.get('rev_ccy')
+        if press.get('rev_yoy') is not None:
+            n['rev_yoy'] = press['rev_yoy']
+        n['src'] = f"보도자료({press.get('form') or '6-K'} {press.get('filed') or ''})".replace(' )', ')')
     if press.get('rev_label'):
         n['rev_label'] = press['rev_label']
 

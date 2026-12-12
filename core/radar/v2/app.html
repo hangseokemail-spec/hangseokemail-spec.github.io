@@ -731,7 +731,7 @@ function company(c) {
   const gnext = n.guide_next_vs_actual;
   H.push(beatHTML(c));  // 12/12 B 일감: 시장 예상(발표 직전 컨센서스) 대비 — 시장이 실제로 반응하는 숫자를 숫자 칸 맨 위에
   H.push(`<div class="tiles">
-    <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${[n.revenue != null ? money(n.revenue) : '', n.rev_yoy_prev != null ? `지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b>` : ''].filter(Boolean).join(' · ') || (n.src ? esc(n.src) : '')}</div>${spark(hist.map(h => h.yoy))}</div>
+    <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${[n.revenue != null ? money(n.revenue) + (n.rev_label ? ' <span class="mu">' + esc(n.rev_label) + '</span>' : '') : n.rev_local != null ? (n.rev_local >= 1e6 ? (n.rev_local / 1e6).toFixed(1) + 'T' : n.rev_local >= 1000 ? (n.rev_local / 1000).toFixed(1) + 'B' : Math.round(n.rev_local) + 'M') + ' ' + esc(n.rev_ccy || '') + ' <span class="mu">현지 통화</span>' : '', n.rev_yoy_prev != null ? `지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b>` : ''].filter(Boolean).join(' · ') || (n.src ? esc(n.src) : '')}</div>${spark(hist.map(h => h.yoy))}</div>
     <div class="tile"><div class="k">다음 분기 전망</div>${guideTile(c, n, gnext)}</div>
     <div class="tile"><div class="k">매출총이익률</div><div class="v">${n.gm != null ? n.gm.toFixed(1) + '%' : '–'}</div><div class="d">${n.gm_chg_bp != null ? `전 분기보다 <b class="${cls(n.gm_chg_bp)}">${pp(n.gm_chg_bp / 100)}</b>` : ''}${n.op_margin != null ? (n.gm_chg_bp != null ? '<br>' : '') + '영업이익률 ' + n.op_margin.toFixed(1) + '%' : ''}</div>${spark(hist.map(h => h.gm))}</div>
     <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div>${r.d1 == null ? `<div class="v" style="font-size:22px">집계 전</div><div class="d">${c.call_date && c.call_date >= addDays(TODAY, -4) ? '발표 다음 거래일 종가가 들어오면 바로 채운다(매일 아침 갱신)' : '주가 자료가 없다'}</div>` : `<div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.d5 != null && !r.d5_partial ? '<br>닷새 뒤 <b class="' + cls(r.d5) + '">' + pct(r.d5) + '</b>' : r.d5_partial ? '<br><span class="mu">닷새 뒤 값은 아직 집계 중</span>' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div>`}</div>
@@ -1291,7 +1291,11 @@ function listPage(chainId) {
 
 /* 다음 분기 전망 칸 — 12/12 석스님 "다음분기 전망 없었다면 없었다고 써주고": 숫자 판정(guide_dir)이 없으면 콜의 전망 목록에서 다음 분기 것을 찾고, 그래도 없으면 '내놓지 않음' */
 function beatHTML(c) {  // co.beat(core/radar/advanced.py) — 넘음/밑돎 %, EPS는 조정·GAAP 둘 다(정의 꼬리표)
-  const b = c.beat; if (!b) return '';
+  const b = c.beat, n = c.numbers || {};
+  if (!b) {  // 컨센서스가 없어도 보도자료 EPS 두 정의는 보여 줌
+    if (n.eps_adj == null) return '';
+    return `<div class="beat"><span class="k">이번 분기 EPS</span><span class="it">${esc(n.eps_adj_label || '조정')} $${n.eps_adj.toFixed(2)}${n.eps_gaap != null ? ` · GAAP $${n.eps_gaap.toFixed(2)}` : ''}</span><span class="src">출처 ${esc(n.eps_src || n.src || '보도자료')} · 시장 예상(발표 직전 컨센서스)은 이 분기 기록이 없다</span></div>`;
+  }
   const it = [], wd = v => v > 0 ? '넘음' : v < 0 ? '밑돎' : '맞음';
   if (b.rev) it.push(`<span class="it">매출 ${money(b.rev.actual)} · 예상 ${money(b.rev.cons)} <b class="${cls(b.rev.pct)}">${pct(b.rev.pct)} ${wd(b.rev.pct)}</b></span>`);
   if (b.eps) { const e = b.eps; const a = e.actual_adj != null ? `조정 EPS $${e.actual_adj.toFixed(2)}` : ''; const g = e.actual_gaap != null ? `GAAP $${e.actual_gaap.toFixed(2)}` : '';
