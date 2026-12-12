@@ -995,6 +995,18 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:ppi_semi",
+   "stage": "관찰",
+   "src": "fred",
+   "unit": "지수(1984-12=100 계열)",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "1967-01~(BLS PPI, FRED PCU334413334413)",
+   "note": "미국 반도체·관련 소자 PPI — 빠른 편입 2026-12-11 그림자 semi.ppisemi (core/factors/scout/20261211-2-결과.md)"
+  },
+  {
    "id": "fred:ramp_ai",
    "stage": "관찰",
    "src": "fred",
@@ -1005,6 +1017,18 @@
    ],
    "history": "2023-07~(Ramp AI Index, FRED RAMPAIALL)",
    "note": "Ramp AI 지수 — 빠른 편입 2026-12-11 그림자 ai.rampai (core/factors/scout/20261211-결과-서버.md)"
+  },
+  {
+   "id": "indeed:ai_share_us",
+   "stage": "관찰",
+   "src": "indeed-hiring-lab",
+   "unit": "% (전체 공고 중)",
+   "freq": "일(7일 평균, 월 1회 갱신)",
+   "axis": [
+    "ai"
+   ],
+   "history": "2019-01~(hiring-lab/ai-tracker, CC BY 4.0)",
+   "note": "미국 AI 구인 공고 비중 — 빠른 편입 2026-12-11 그림자 ai.aijob (core/factors/scout/20261211-결과.md)"
   },
   {
    "id": "krx_deriv:k200_pc_vol",
