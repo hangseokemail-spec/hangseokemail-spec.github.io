@@ -70,3 +70,5 @@
 {"at": "2026-12-12T23:45:17+09:00", "id": "t-radar-KLAC-FY2027Q1-qa-v1", "who": "gemchat", "route": "chat", "sec": 40690, "title": "실적 레이더 어닝콜 풀이 KLAC-FY2027Q1 질의응답", "chars": 6530}
 {"at": "2026-12-12T23:45:20+09:00", "id": "t-radar-PEP-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40687, "title": "실적 레이더 어닝콜 풀이 PEP-FY2026Q3 카드", "chars": 4707}
 {"at": "2026-12-12T23:45:23+09:00", "id": "t-radar-PEP-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40683, "title": "실적 레이더 어닝콜 풀이 PEP-FY2026Q3 질의응답", "chars": 5437}
+{"at": "2026-12-13T01:05:57+09:00", "id": "t-radar-WFC-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 3046, "title": "실적 레이더 어닝콜 풀이 WFC-FY2026Q3 카드", "chars": 6660}
+{"at": "2026-12-13T01:06:14+09:00", "id": "t-radar-WFC-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 3057, "title": "실적 레이더 어닝콜 풀이 WFC-FY2026Q3 질의응답", "chars": 8758}
