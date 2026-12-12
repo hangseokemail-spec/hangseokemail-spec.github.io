@@ -11,12 +11,15 @@
   3) show   제안을 짧게 펼쳐 봄(클로드가 하나씩 판정)
   4) apply  클로드가 쓴 판정 파일(decisions)을 원고에 반영 — 토큰·숫자가 한 글자라도 달라지면 그 칸은 막고 원문 유지
 
-    python3 core/brief/tools/polish.py req   --id 20261209-gem-polish-front --src D/hot-1.json D/hot-2.json … D/street.json [--due 07:58]
+    python3 core/brief/tools/polish.py req   --id 20261209-gem-polish-front --src D/hot-1.json D/hot-2.json … D/street.json [--due 07:56]
     python3 core/brief/tools/polish.py req   --id 20261209-gem-polish-judge --src H/front.json H/brief.json --only summary,meaning,cal_look,desk_reads,regime,signals,noise,ifthen
-    python3 core/brief/tools/polish.py wait  --id … --until 07:58
+    python3 core/brief/tools/polish.py wait  --id … [--until 07:56]     (빼면 req의 기한 — rules_by_date.json polish_due 07:56)
     python3 core/brief/tools/polish.py show  --id …
     python3 core/brief/tools/polish.py apply --id … --decisions D/polish-front-decisions.json [--dry]
     python3 core/brief/tools/polish.py items --src …      (뽑힐 글 칸만 보기)
+    python3 core/brief/tools/polish.py finish --draft D --out H --date <판> [--rehearsal]
+        (결정 7번 — 윤문 적용(자동·직접 모두) 뒤 반드시: 재조립 → select check → numfill lint → checks layout2 → lock --pre,
+         끝에 검사본 지문(fp)을 찍는다. 08:20 잠금이 이 지문과 잠금 대상 지문을 대조해 check 결과 fp_match에 남김)
 
 판정 파일 모양: [{"path": "hot-3.meaning", "verdict": "accept|adapt|reject", "final": "최종 문장(accept·adapt)", "note": "짧은 까닭"}]
   path는 req가 매긴 것 그대로(<파일 이름>.<칸>.<번호>…). final을 비우면 제미나이 제안(after)을 그대로 쓴다.
@@ -189,6 +192,16 @@ def cmd_items():
     return 0
 
 
+def due_default():
+    """윤문 요청 기한 = 기다림 끝(결정 7번) — rules_by_date.json polish_due(07:56). 못 읽으면 07:56."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import edrules
+        return str(edrules.get('polish_due', now().date().isoformat(), '07:56'))
+    except Exception:  # noqa: BLE001
+        return '07:56'
+
+
 def cmd_req():
     rid, srcs = arg('--id'), args_after('--src')
     if not rid or not srcs:
@@ -206,7 +219,7 @@ def cmd_req():
            'title': f'석스 브리프 윤문 검토 {rid}', 'use': '석스 브리프 표현 검토(내용은 클로드, 최종 반영도 클로드)',
            'prompt': GUIDE + body,
            'src': [os.path.relpath(os.path.abspath(p), ROOT) for p in srcs], 'n_items': len(its),
-           'due': arg('--due'), 'made': now().isoformat(timespec='minutes')}
+           'due': _due(), 'made': now().isoformat(timespec='minutes')}
     rp = os.path.join(REQ, f'{rid}.json')
     jsave(rp, req)
     jsave(os.path.join(LOG, f'{rid}.json'), {'id': rid, 'made': req['made'], 'src': req['src'],
@@ -215,13 +228,21 @@ def cmd_req():
     return 0
 
 
+def _due():
+    d, cap = arg('--due'), due_default()
+    if d and d > cap:   # 요청 기한이 기다림 끝보다 늦으면 늦은 제안을 버리게 됨(07:58 ↔ 07:56) — 하나로
+        print(f'--due {d} → {cap}(윤문 기한 통일, rules_by_date.json polish_due)')
+        return cap
+    return d or cap
+
+
 def result_path(rid):
     return os.path.join(OUT, f'{rid}.gemini.json')
 
 
 def cmd_wait():
     rid = arg('--id')
-    until = arg('--until')
+    until = arg('--until') or (jload(os.path.join(REQ, f'{rid}.json'), {}) or {}).get('due') or due_default()
     end = None
     if until:
         h, m = map(int, until.split(':'))
@@ -333,8 +354,36 @@ def cmd_apply():
     return 0
 
 
+def cmd_finish():
+    """윤문 뒤 끝 순서(결정 7번): assemble → select check → numfill lint → checks layout2 → lock --pre. 하나가 실패해도 끝까지 돌리고 모아 알림."""
+    D, H, ed = arg('--draft'), arg('--out'), arg('--date')
+    if not (D and H and ed):
+        print('--draft D --out H --date <판> 필요'); return 1
+    T = os.path.dirname(os.path.abspath(__file__))
+    py = sys.executable
+    reh = '--rehearsal' in A
+    steps = [('재조립', [py, os.path.join(T, 'brief_select.py'), 'assemble', '--draft', D, '--out', H]),
+             ('select check', [py, os.path.join(T, 'brief_select.py'), 'check', H]),
+             ('numfill lint', [py, os.path.join(T, 'numfill.py'), 'lint', H]),
+             ('layout2', [py, os.path.join(T, 'checks.py'), 'layout2', H, '--ed', ed]),
+             ('lock --pre', [py, os.path.join(T, 'lock.py'), '--pre'] + (['--src', os.path.dirname(os.path.abspath(H))] if reh else ['--date', ed]))]
+    bad = []
+    for name, cmd in steps:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        tail = ((r.stdout or '') + (r.stderr or '')).strip().splitlines()[-3:]
+        print(f"{'✓' if r.returncode == 0 else '✗'} {name} (끝 코드 {r.returncode})" + ''.join(f'\n    {t[:200]}' for t in tail))
+        if r.returncode:
+            bad.append(name)
+            if name == '재조립':
+                break
+    ck = os.path.join(ROOT, 'core', 'brief', 'rehearsal', ed, 'check', f'{ed}.json') if reh else os.path.join(ROOT, 'core', 'brief', 'check', f'{ed}.json')
+    fp = (jload(ck, {}) or {}).get('fp')
+    print(f"검사본 지문 {fp or '없음'} — 잠금(08:20)이 같은 지문인지 대조(check 결과 fp_match). 고친 뒤에는 finish를 다시")
+    return 1 if bad else 0
+
+
 def main():
-    for c, fn in (('req', cmd_req), ('wait', cmd_wait), ('show', cmd_show), ('apply', cmd_apply), ('items', cmd_items)):
+    for c, fn in (('req', cmd_req), ('wait', cmd_wait), ('show', cmd_show), ('apply', cmd_apply), ('items', cmd_items), ('finish', cmd_finish)):
         if A and A[0] == c:
             return fn()
     print(__doc__)

@@ -65,7 +65,7 @@ function head(e) {
   const rev = (e.revisions || []).slice(-1)[0];
   const pa = String(e.published_at || e.publishedAt || ''), pub = (/T(\d{2}:\d{2})/.exec(pa) || [])[1] || '';
   const test = e.sample || e.rehearsal ? `<p class="bf-test">시험 판 — 문장은 자리 채움이고 숫자는 잠글 때 들어간다${e._mock ? `(숫자 자리 ${e._mock}곳)` : ''}</p>` : '';
-  return `${test}<p class="dateline bf-date"><b>${e.no ? `제${esc(e.no)}호` : ''}${sat ? ' · 토요판' : ''}</b>${e.no || sat ? ' · ' : ''}${wdk(d)} · ${validDay(asof) ? `미국 ${sdate(asof)} 종가까지` : '미국 종가 기준일 없음'}${pub && (e.late || pub !== '08:30') ? ` · ${esc(pub)} 공개` : ''}${rev ? ` <span class="bf-rev" title="${esc(rev.what || '')}">수정판 ${esc(rev.at || '')}</span>` : ''}</p>`;
+  return `${test}<p class="dateline bf-date"><b>${e.no ? `제${esc(e.no)}호` : ''}${sat ? ' · 토요판' : ''}</b>${e.no || sat ? ' · ' : ''}${wdk(d)} · ${validDay(asof) ? `미국 ${sdate(asof)} 종가까지` : '미국 종가 기준일 없음'}${pub && (e.late || pub !== '08:30') ? ` · ${esc(pub)} 공개` : ''}${rev ? ` <span class="bf-rev" title="${esc(rev.what || '')}">${rev.kind === '개정판' ? '개정판' : '수정판'} ${esc(rev.at || '')}</span>` : ''}</p>`;
 }
 const failBox = msg => `<div class="empty">${msg}</div>`;
 

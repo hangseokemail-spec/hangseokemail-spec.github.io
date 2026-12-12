@@ -35,6 +35,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import numfill  # noqa: E402
+import edrules  # noqa: E402 — 판 날짜별 유효 규칙 한 곳(core/brief/rules_by_date.json, 12/13 GPT 검토 6번)
 
 AXES = ('ai', 'semi', 'cyber')
 WINDOWS = ('macro', 'policy', 'geo', 'energy', 'consumer', 'bio', 'china', 'eujp')
@@ -285,7 +286,7 @@ def meaning_check(front):
     if isinstance(ld, dict):
         if not isinstance(ld.get('text'), str) or not ld['text'].strip():
             out.append(_f('front.meaning.lead', '대장 업종 한 단락(text) 빠짐', 'judge'))
-    elif str((front or {}).get('ed') or (front or {}).get('edition') or '9999') >= '2026-12-15' and not m.get('axes'):
+    elif edrules.get('lead_box', str((front or {}).get('ed') or (front or {}).get('edition') or '9999'), 'lead') == 'lead' and not m.get('axes'):
         out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐 — 12/15 판부터', 'judge'))
     elif not isinstance(m.get('axes'), dict) or any(a not in m['axes'] for a in AXES):
         out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐', 'judge'))
@@ -648,8 +649,8 @@ def lens_check(ed=None, root=None):
 
 
 # ── 12/15 판부터 새 형식(layout 2) — 핫이슈 격자 칸 grid·짧은 상세 short, 총평 길이 (석스님 12/12 14:50, CONTRACT 3-1절) ──
-LAYOUT2_FROM = '2026-12-15'     # 이 판부터 판 겉봉 "layout": 2, 논쟁·사건 확률 풀이를 쓰지 않음
-LAYOUT2_STRICT = '2026-12-20'   # 계획서 8절 — 12/19 뒤 판부터 grid·short 검사를 경고 → 실패('고칠 것')로. balance.json layout2_at으로 바꿈
+LAYOUT2_FROM = edrules.since('no_debate') or '2026-12-15'     # 날짜 원본 rules_by_date.json — 이 판부터 판 겉봉 "layout": 2, 논쟁·사건 확률 풀이를 쓰지 않음
+LAYOUT2_STRICT = '2026-12-20'   # (참고용 — 세기는 rules_by_date.json layout2_level·index_level)  계획서 8절 — 12/19 뒤 판부터 grid·short 검사를 경고 → 실패('고칠 것')로. balance.json layout2_at으로 바꿈
 # 12/12 15:54 석스님 2차: 격자 핵심 2~3줄(130자 안), 상세 500~700자
 GRID_MAX = {'title': 30, 'big_label': 24, 'one': 130}
 SHORT_MAX = {'core': 90, 'line': 150, 'caution': 120, 'next': 150}
@@ -662,13 +663,8 @@ CHG_MEASURES = ('d1', 'd5', 'd20', 'ytd')
 
 def layout2_level(ed):
     """grid·short 검사의 세기 — balance.json layout2_at('warn'·'fail')이 있으면 그것, 없으면 판 날짜(12/20 판부터 fail)."""
-    try:
-        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('layout2_at')
-    except (OSError, ValueError, AttributeError):
-        v = None
-    if v in ('warn', 'fail'):
-        return v
-    return 'fail' if str(ed or '')[:10] >= LAYOUT2_STRICT else 'warn'
+    v = edrules.get('layout2_level', str(ed or '')[:10] or '0000', 'warn')   # balance.json layout2_at이 먼저(rules_by_date override)
+    return v if v in ('warn', 'fail') else 'warn'
 
 
 def _toks(s):
@@ -876,7 +872,7 @@ def layout2_check(front, ed=None, nums=None):
             ch['why_med5'] = med
             if _len(why) < WHY_KEEP * med:
                 notes.append(('front.meaning.why', f'총평 {_len(why)}자 — 최근 {len(lens)}판 중앙값 {med:g}자의 90%({WHY_KEEP * med:.0f}자) 아래(10% 넘게 줄이지 않음)'))
-    if str(ed or '')[:10] >= LAYOUT2_FROM:
+    if edrules.get('no_debate', str(ed or '')[:10] or '0000', False):
         if f.get('debate'):
             notes.append(('front.debate', '오늘의 논쟁은 12/15 판부터 쓰지 않음(반론 기자는 contra만) — 화면도 그리지 않음'))
         if isinstance(f.get('desk_reads'), dict) and f['desk_reads'].get('odds'):
@@ -901,19 +897,20 @@ def _ix():
 
 
 def index_level(ed):
-    try:
-        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('index_at')
-    except (OSError, ValueError, AttributeError):
-        v = None
-    if v in ('warn', 'fail'):
-        return v
-    return 'fail' if str(ed or '')[:10] >= INDEX_STRICT else 'warn'
+    v = edrules.get('index_level', str(ed or '')[:10] or '0000', 'warn')   # balance.json index_at이 먼저(rules_by_date override)
+    return v if v in ('warn', 'fail') else 'warn'
 
 
 def index_check(front, ed, path=None):
     """index_changes.json에 그 판 기준 36시간 안 발표가 있는데 front.hot의 title·fact(·grid.title)에 그 지수 이름(+변경 낱말)이나 티커가
     없으면 '지수 변경 빠짐' → (issues[(where, what)], ch). 지수 이름만 있고 변경 낱말이 없는 시황 줄('S&P 500이 1% 올랐다')은 다룬 것으로 치지 않음."""
-    groups = _ix().for_edition(ed, path=path or INDEX_FILE) if ed else []
+    groups = []
+    if ed:
+        try:   # 범위는 선정과 같게 — 36시간 ∪ 직전 성공 잠금 이후 미처리(index_diff, rules_by_date.json index_scope)
+            import index_diff
+            groups = index_diff.groups(ed) if not path or os.path.abspath(path) == os.path.abspath(index_diff.INDEX_FILE) else _ix().for_edition(ed, path=path)
+        except Exception:  # noqa: BLE001
+            groups = _ix().for_edition(ed, path=path or INDEX_FILE)
     ch = {'groups': len(groups), 'missing': 0, 'level': index_level(ed)}
     if not groups:
         return [], ch
@@ -964,8 +961,8 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
         sf, sx = hot_shape(front)
         fail += sf
         fix += sx
-        if ed and str(ed)[:10] >= '2026-12-15':   # 12/12 석스님 — 대장 업종 구성, 축 밖 최소치 없음(brief_select.LEAD_FROM)
-            min_off = 0
+        if ed:   # 판 날짜별 축 밖 최소치(rules_by_date.json min_off — 12/15 판부터 0, 대장 업종 구성)
+            min_off = min(min_off, int(edrules.get('min_off', str(ed)[:10], min_off)))
         n_off, ok_off = off_axis(front, min_off)
         ch['off_axis'] = n_off
         if not ok_off:

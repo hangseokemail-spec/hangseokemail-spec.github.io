@@ -10,6 +10,7 @@
     python3 core/brief/tools/lock.py --pre  [--date D] [--src 파일|폴더]   검사만(통과 0 · 고칠 것 1)
     python3 core/brief/tools/lock.py --lock [--date D] [--src 파일|폴더]   합침·숫자 끼움·예측 등록 → locked/
     python3 core/brief/tools/lock.py --revise [--date D] --src 파일 [--why 이유]   공개 판 수정판('수정판 HH:MM')
+    python3 core/brief/tools/lock.py --revise --midday [--date D] --src … --why …   낮 개정판(결정 15번 — 13:00 KST 전·하루 1번, 화면 '개정판 HH:MM')
     python3 core/brief/tools/lock.py --lock --deadline [--date D]   마감 잠금(석스님 12/7 20:15·21:05 — 창간호 12:00): 손 숫자·못 채운
         사실 줄은 '[숫자 빠짐]'으로 바꾸고, 판단이 없으면 코드판, 빈 칸은 '빠짐'으로 둔 채 잠근다. front 대기판이 아예 없어도
         코드 칸(숫자 띠·일정)만 든 front(_missing:true)로 잠근다 — 마감 잠금은 막는 검사 없이 반드시 잠금(옛 판으로 돌아가지 않음)
@@ -36,6 +37,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import edrules as EDR  # noqa: E402 — 판 날짜별 유효 규칙 한 곳(core/brief/rules_by_date.json, 12/13 GPT 검토 6번)
 
 
 def arg(name, d=None):
@@ -252,7 +255,7 @@ def check(front, brief, mode='pre', nums=None):
                 err.append('meaning.lead.text(대장 업종 한 단락) 빈 칸')
             if ld.get('talk') is not None and not isinstance(ld.get('talk'), str):
                 err.append('meaning.lead.talk는 글(빈 칸 허용)')
-        elif str(ED) >= '2026-12-15':
+        elif EDR.get('lead_box', str(ED), 'lead') == 'lead':
             err.append('meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)')
         elif m.get('axes') in (None, '', {}):
             err.append('meaning.lead 빈 칸 — 대장 업종 칸(RUN-judge 1절)')
@@ -289,8 +292,9 @@ def check(front, brief, mode='pre', nums=None):
             if ft and mt and tlen(mt) <= tlen(ft):
                 err.append(f'hot[{i}] 의미({tlen(mt)}자)가 사실({tlen(ft)}자)보다 길지 않음')
         ck['off_axis'] = off
-        if hot and off < 3 and str(ED) < '2026-12-15':   # 12/12 12:09 석스님 — 12/15 판부터 대장 업종 구성, 축 밖 최소치 없음(checks·rules와 같게)
-            err.append(f'축 밖 핫이슈 {off}건(최소 3 — 편협 방지)')
+        need_off = int(EDR.get('min_off', str(ED), 3) or 0)   # 판 날짜별(rules_by_date.json — 12/15 판부터 0, checks·rules·slate와 같은 값)
+        if hot and off < need_off:
+            err.append(f'축 밖 핫이슈 {off}건(최소 {need_off} — 편협 방지)')
         st = f.get('street') or []
         # 12/8 12:25 석스님: '증권가는 어떻게 보나'는 일간지에서 뺌 — 칸이 남아 있어도 화면은 그리지 않고 목표가 숫자만 막는다
         ck['street_diff'] = sum(1 for x in st if isinstance(x, dict) and x.get('same_as_us') is False)
@@ -573,17 +577,14 @@ def log_deviation(doc, ed):
     return 0
 
 
-LAYOUT2_FROM = '2026-12-15'  # 석스님 12/12 14:50 — 이 판부터 "layout": 2(핫이슈 격자·짧은 상세, 총평 칸 스크롤). 계약 2절·3-1절
+LAYOUT2_FROM = '2026-12-15'  # (참고 — 날짜 원본은 rules_by_date.json layout)  석스님 12/12 14:50 — 이 판부터 "layout": 2(핫이슈 격자·짧은 상세, 총평 칸 스크롤). 계약 2절·3-1절
 
 
 def layout_of(ed):
     """판 화면 배치 번호 — 12/15 판부터 2. 첫 판 날 배치가 안 풀리면 전략실이 core/brief/balance.json {"layout": 1}로 그날 옛 화면(계획서 11절)."""
-    if str(ed) < LAYOUT2_FROM:
+    v = EDR.get('layout', str(ed))   # rules_by_date.json layout(balance.json layout이 먼저)
+    if v in (None, '', 0):
         return None
-    try:
-        v = (jload(os.path.join(ROOT, 'core', 'brief', 'balance.json'), {}) or {}).get('layout')
-    except Exception:  # noqa: BLE001
-        v = None
     return 1 if v in (1, '1') else 2
 
 
@@ -596,6 +597,24 @@ def envelope(front, brief, state, src_doc=None):
             'state': state, 'published_at': None, 'late': False,
             'rehearsal': REH or bool(sd.get('rehearsal')), 'sample': bool(sd.get('sample')),
             'revisions': [], 'nums': {}, 'checks': {}, 'front': front or {}, 'brief': brief}
+
+
+def fp_of(front, brief):
+    """검사본·잠금 대상 지문(결정 7번) — 대기판 front·brief를 키 정렬 JSON으로 sha256 앞 16자. 윤문 뒤 lock --pre를 다시 안 돌리면 둘이 다름."""
+    import hashlib
+    body = json.dumps({'front': front or {}, 'brief': brief or {}}, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(body.encode('utf-8')).hexdigest()[:16]
+
+
+def last_pre_fp():
+    """이 판 마지막 사전 검사(mode pre)의 지문 → (fp, at) 또는 (None, None)."""
+    d = os.path.join(OUT, WR, 'check') if REH else os.path.join(BRIEF, 'check')
+    best = (None, None)
+    for p in sorted(glob.glob(os.path.join(d, f'{ED}-[0-9][0-9][0-9][0-9].json'))):
+        x = jload(p) or {}
+        if x.get('mode') == 'pre' and x.get('fp'):
+            best = (x['fp'], x.get('at'))
+    return best
 
 
 def save_check(res, tag):
@@ -686,6 +705,7 @@ def cmd_pre():
     front, brief, where = load_src()
     res = check(front, brief, 'pre')
     res['src'] = where
+    res['fp'] = fp_of(front, brief)   # 결정 7번 — 잠글 때 이 지문과 같아야 '검사본 = 잠금본'
     fred_fresh(res)
     save_check(res, 'pre')
     report(res, f"잠금 전 검사 {ED}{' (시험)' if REH else ''} ({where})")
@@ -809,7 +829,15 @@ def cmd_lock():
         print(f'brief 대기판 없음 — 창간호는 {WAIT_BRIEF[ED]} 마감까지 판단을 기다림(그때 코드판 대체)')
         save_check({'ok': False, 'errors': ['brief 대기판 없음(창간호 마감 전 — 기다림)'], 'warns': [], 'stats': {}, 'checks': {}, 'src': where}, 'lock')
         return 1
+    fp_lock = fp_of(front, brief)
+    fp_pre, fp_at = last_pre_fp()
     doc, res, hard = lock_doc(front, brief, where, 'locked', src_doc())
+    res['fp'], res['fp_pre'], res['fp_match'] = fp_lock, fp_pre, (fp_pre == fp_lock) if fp_pre else None
+    if fp_pre and fp_pre != fp_lock:   # 결정 7번 — 막지는 않음(잠금 검사는 lock 모드로 다시 돎), 기록·경고만
+        res.setdefault('warns', []).append(f'잠금 대상 지문 {fp_lock} ≠ 마지막 사전 검사본 {fp_pre}({fp_at}) — 윤문·수정 뒤 lock --pre를 다시 안 돌림(RUN-front 5-1절 끝 순서)')
+    elif not fp_pre:
+        res.setdefault('warns', []).append('사전 검사 지문 없음 — 이 판은 lock --pre(지문 기록)를 거치지 않음')
+    doc.setdefault('checks', {})['fp'] = {'lock': fp_lock, 'pre': fp_pre, 'pre_at': fp_at, 'match': res['fp_match']}
     save_check(res, 'lock')
     report(res, f"잠금 {ED}{' (시험)' if REH else ''}")
     if hard and '--allow' not in A:
@@ -871,6 +899,15 @@ def cmd_revise():
         return 1
     if not arg('--src'):
         print('--src 고친 판(파일·폴더)이 필요'); return 1
+    midday = '--midday' in A   # 결정 15번 낮 개정판 — 08:40 늦은 재료 감사(index_diff.py late)에서 필수 발표·총평 결론을 바꿀 사건이 빠졌을 때만
+    if midday:
+        win = EDR.get('revise_window', ED, None) or {}
+        until = str(win.get('until') or '13:00')
+        n_mid = sum(1 for r in old.get('revisions') or [] if isinstance(r, dict) and r.get('kind') == '개정판')
+        if NOW.strftime('%H:%M') >= until:
+            print(f'개정판은 {until} KST 전까지만 — 이번 것은 다음 판 필수 이월로 기록(RUN-front 5-2절)'); return 1
+        if n_mid >= int(win.get('max') or 1):
+            print(f'개정판은 하루 {win.get("max") or 1}번 — 이미 냄. 다음 판 필수 이월로 기록'); return 1
     front, brief, where = load_src()
     front = front or old.get('front')
     brief = brief or old.get('brief')
@@ -882,13 +919,14 @@ def cmd_revise():
     for k in ('no', 'published_at', 'late', 'locked_at', 'asof', 'sample', 'rehearsal', 'snap', 'layout'):
         if old.get(k) is not None:
             doc[k] = old[k]
-    doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침'}]
+    doc['revisions'] = list(old.get('revisions') or []) + [{'at': hm, 'what': arg('--why') or arg('--what') or '고침',
+                                                          **({'kind': '개정판'} if midday else {})}]
     jsave(EDITION, doc)
     if not REH:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import release  # noqa: E402 — 같은 폴더
         release.write_index_hub(doc, OUT, NOW, revised=hm)
-    print(f'수정판 {hm} · {os.path.relpath(EDITION, OUT)}' + ('' if REH else ' · index·hub.json 갱신'))
+    print(f"{'개정판' if midday else '수정판'} {hm} · {os.path.relpath(EDITION, OUT)}" + ('' if REH else ' · index·hub.json 갱신'))
     return 0
 
 

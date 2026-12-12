@@ -470,7 +470,7 @@ def run_day(ledger, date, out, cut_hm='06:00', ctx_for=None):
     cut_dt = cut_time(date, cut_hm)
     full = ctx_for(date)
     cut = cut_ctx(full, cut_dt)
-    need_off = BS.min_off()
+    need_off = BS.min_off(date)   # 판 날짜별(rules_by_date.json) — 실전 slate와 같은 값
     # 1) 되돌려 돌리기
     cards = copy.deepcopy(am)
     rc = copy.deepcopy(recent)

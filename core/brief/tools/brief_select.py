@@ -38,6 +38,7 @@ import rules  # noqa: E402 — 12/9 14:20 글 규칙(섹터·파급력·합칠 �
 sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
 import imp_weights  # noqa: E402 — 12/9 16:52 뇌 로직 순서 섞기(브리프 파급력 50 : 선점 50)
 import importance  # noqa: E402 — 뇌 로직 선행·선점 중요도 I(final.md 3-1)
+import edrules  # noqa: E402 — 판 날짜별 유효 규칙 한 곳(core/brief/rules_by_date.json, 12/13 GPT 검토 6번)
 _ED = [None]   # slate가 도는 판 날짜 — imp_weights.apply_from(12/11) 전엔 옛 순서
 _MODE = ['auto']   # 그림자 계산용: old(옛 순서·구제 없음) · new(새 순서·구제) · auto(날짜대로)
 _FILL = [None]     # 그날 계산된 I 중앙값 — I 없는 카드도 이 값으로 섞음(12/10 검수 1, imp_weights.fill_of)
@@ -58,14 +59,14 @@ ASKS = os.path.join(HUB, 'core', 'brief', 'asks')   # 석스님 지정 꼭지(12
 OPP = {'bull': 'bear', 'bear': 'bull'}
 
 
-LEAD_FROM = '2026-12-15'   # 12/12 12:09 석스님: "핫이슈도 대장 섹터 노출 비중 늘려줘 … 뉴스가 있다면 ai, 반도체, 보안은 1개씩은 실어줘 … 나머지는 대장 섹터로 … 순서는 중요도 순"
+LEAD_FROM = edrules.since('lead_mode') or '2026-12-15'   # 날짜 원본은 rules_by_date.json lead_mode — 12/12 12:09 석스님: "핫이슈도 대장 섹터 노출 비중 늘려줘 … 뉴스가 있다면 ai, 반도체, 보안은 1개씩은 실어줘 … 나머지는 대장 섹터로 … 순서는 중요도 순"
 LEAD_GROUPS = 3            # 대장 업종 = 1위 + 뒤쫓는 2곳(core/brief/lead — lead_sector.py)
 WRITER_DESKS = ('축-ai', '축-semi', '축-cyber', '창문-1', '창문-2')
 MACRO_WIN = ('macro', 'policy', 'geo')   # 매크로·정책·지정학 창문
 
 
 def lead_mode(date):
-    return bool(date) and str(date)[:10] >= LEAD_FROM
+    return bool(date) and bool(edrules.get('lead_mode', str(date)[:10], False))
 
 
 _LEAD_CACHE = {}
@@ -153,7 +154,13 @@ def lead_pick(uniq, n_hot):
     return pick
 
 
-def min_off():
+def min_off(ed=None):
+    """축 밖 최소 건수 — rules_by_date.json min_off(옛 판은 balance.json min_off가 먼저, 12/15 판부터 0). ed 없으면 옛 기본(3 또는 balance)."""
+    if ed:
+        try:
+            return int(edrules.get('min_off', ed, MIN_OFF))
+        except (TypeError, ValueError):
+            return MIN_OFF
     try:
         return int(json.load(open(BALANCE, encoding='utf-8')).get('min_off') or MIN_OFF)
     except (OSError, ValueError, TypeError):
@@ -353,10 +360,16 @@ def _ix():
 
 def index_groups(date):
     """그 판 기준 36시간 안 지수 변경(지수별 묶음). 파일·모듈이 없거나 깨져도 선정은 멈추지 않음 → []."""
-    try:
+    try:   # 범위 = 36시간 ∪ 직전 성공 잠금 이후 미처리(index_diff — rules_by_date.json index_scope, 12/15 판부터; 그 전은 36시간)
+        import index_diff
+        if INDEX_FILE == index_diff.INDEX_FILE:
+            return index_diff.groups(date)
         return _ix().for_edition(date, path=INDEX_FILE)
     except Exception:  # noqa: BLE001
-        return []
+        try:
+            return _ix().for_edition(date, path=INDEX_FILE)
+        except Exception:  # noqa: BLE001
+            return []
 
 
 def _ix_text(c):
@@ -431,7 +444,7 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='au
 def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     _ED[0] = date
     _FILL[0] = imp_weights.fill_of(cards)   # 그날(오늘 소화 카드) 계산된 I 중앙값 — 검수 1
-    need_off = min_off() if need_off is None else need_off
+    need_off = min_off(date) if need_off is None else need_off
     ask_cards, asks = load_asks(date)
     if asks:   # 소화 장부로도 들어온 지정 카드는 일반 후보에서 뺀다 — 그림자(옛·새 순서)에 섞이지 않고, 늘 asks 파일의 최신 카드로 한 번만
         aid = {a['card'] for a in asks}
@@ -541,12 +554,63 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     if sh is not None:
         sh['asks'] = [a['card'] for a in asks]   # 지정 꼭지 — 지표 M1~M4 'new'에서 뺌(12/11 검수 5)
     return {'ed': date, 'asks': [a['card'] for a in asks],
-            'index_watch': [{k: g[k] for k in ('index', 'tier', 'kinds', 'n', 'tickers', 'rep')} for g in ixg],   # 그 판 기준 36시간 안 지수 변경 — 반드시 싣기
+            'index_watch': [{k: g[k] for k in ('index', 'tier', 'kinds', 'n', 'tickers', 'rep')} for g in ixg],   # 그 판 범위(36시간 ∪ 직전 잠금 이후 미처리) 지수 변경 — 반드시 싣기
+            'index_ids': sorted({i for g in ixg for i in (g.get('ids') or []) if i}),   # 선정 때 본 발표 식별자 — 06:20·07:40 뒤 index_diff.py diff가 차집합(결정 8번)
+            'index_ids_at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
             'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': sh,
             'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
             'week_windows': week_windows(date),
             '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. '
                      'merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(imp.I 있으면 0.5·min(100,score+파급력)+0.5·I — core/thesis/imp_weights.json brief).'}
+
+
+FREEZE_KEYS = ('event_id', 'type', 'axis', 'window', 'cls', 'score', 'conf', 'grade', 'thr', 'syms', 'members', 'claim', 'title',
+               'src', 'url', 'date', 'pub', 'imp', 'by')   # 보유·비중 칸은 처음부터 고르지 않는다(카드에 없지만 화이트리스트로 막음)
+VAULT_SLATE = os.path.join(HUB, 'core', 'brief', 'vault', 'slate')
+
+
+def _sha(p):
+    import hashlib
+    try:
+        return hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
+    except OSError:
+        return None
+
+
+def freeze(date, cards, recent, out, root=None, rehearsal=False, inputs=(), vault=None):
+    """결정 21번 — 05:40 슬레이트의 후보 전부(오늘 카드 + 72시간 카드)·입력 버전(파일 지문)·순위 산정 시각·결과 순위를 그대로 얼림.
+    실전 core/brief/vault/slate/<판>.json, 시험 core/brief/rehearsal/<판>/slate-frozen.json. 이미 있으면 덮지 않고 <판>-HHMM.json으로 더 남김.
+    보유·비중은 FREEZE_KEYS 화이트리스트로 아예 고르지 않는다. → 쓴 경로 또는 None(적용일 전)."""
+    if not edrules.get('slate_freeze', date, False):
+        return None
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+
+    def slim(c):
+        d = {k: c[k] for k in FREEZE_KEYS if k in c}
+        for k in ('claim', 'title'):
+            if isinstance(d.get(k), str):
+                d[k] = d[k][:200]
+        d['rank_score'] = _rank(c)
+        return d
+    doc = {'ed': date, 'frozen_at': now.isoformat(timespec='seconds'), 'rehearsal': bool(rehearsal),
+           'inputs': [{'path': os.path.relpath(p, root) if root and os.path.abspath(p).startswith(os.path.abspath(root)) else os.path.relpath(p, HUB), 'sha': _sha(p)} for p in inputs],
+           'versions': {'rules_by_date': _sha(edrules.FILE), 'imp_weights': _sha(os.path.join(HUB, 'core', 'thesis', 'imp_weights.json')),
+                        'index_changes': _sha(INDEX_FILE), 'brief_select': _sha(os.path.abspath(__file__)), 'importance': _sha(importance.__file__),
+                        'lead': [g.get('name') for g in lead_groups()] if lead_mode(date) else None},
+           'mode': 'new' if _new_on(date) else 'old', 'lead_mode': lead_mode(date),
+           'cands': [slim(c) for c in cards if isinstance(c, dict) and c.get('event_id')],
+           'recent': [slim(c) for c in (recent or []) if isinstance(c, dict) and c.get('event_id')],
+           'picked': [{'rank': s.get('rank'), 'card': s.get('card'), 'why': s.get('why'), 'rank_score': s.get('rank_score')} for s in out.get('items') or []],
+           'index_ids': out.get('index_ids') or [],
+           'top3': {k: list(((out.get('shadow') or {}).get(k) or [])[:3]) for k in ('old', 'new', 'used')},   # 옛 순서·현행 점수순·실제 배치순
+           '_설명': '결정 21번(GPT 검토 12/13) — 같은 후보로 옛 순서·현행 점수순·실제 배치순 상위 3건을 그림자 재생(재생 코드는 1/10 월간 판정 전까지). 보유·비중 없음.'}
+    d = vault or (os.path.join(HUB, 'core', 'brief', 'rehearsal', date) if rehearsal else VAULT_SLATE)
+    p = os.path.join(d, 'slate-frozen.json' if rehearsal and not vault else f'{date}.json')
+    if os.path.exists(p):
+        p = p[:-5] + f'-{now:%H%M}.json'
+    os.makedirs(d, exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False, indent=1) + '\n')
+    return p
 
 
 def rescue(pick, cands, fixes):
@@ -767,10 +831,10 @@ def attach_recall(root, date, items, recs=None):
 
 def check(doc, need_off=None, ed=None):
     """slate·front·판 어느 쪽이든 → (ok, msgs)"""
-    need_off = min_off() if need_off is None else need_off
     if isinstance(doc, dict) and 'front' in doc:
         doc = doc['front']
     items = doc.get('items') if isinstance(doc, dict) and 'items' in doc else (doc or {}).get('hot') or []
+    need_off = min_off(ed or (doc or {}).get('ed')) if need_off is None else need_off
     LM = lead_mode(ed or (doc or {}).get('ed'))
     if LM:   # 12/15 판부터 축 밖 최소치·다른 섹터 규칙 없음(대장 업종 구성)
         need_off = 0
@@ -1217,6 +1281,13 @@ def main():
             except Exception as e:  # noqa: BLE001
                 print(f'그림자 저장 실패: {e}', file=sys.stderr)
         print(f'핫이슈 {len(out["items"])} · 축 밖 {out["off_n"]}/{out["min_off"]} · 보정 {len(out["fixes"])}', file=sys.stderr)
+        try:   # 결정 21번 — 후보 전부·입력 버전·산정 시각을 판마다 얼림(12/15 판부터, 재생 비교는 1/10 전까지)
+            fz = freeze(a.date, cards, recent, out, root, rehearsal=_rh,
+                        inputs=a.cards or [_reh if _rh else os.path.join(root, 'digest', 'day', a.date, 'am.json')])
+            if fz:
+                print(f'후보 얼림 {os.path.relpath(fz, HUB)}', file=sys.stderr)
+        except Exception as e:  # noqa: BLE001 — 얼림이 깨져도 선정은 그대로
+            print(f'후보 얼림 실패: {type(e).__name__}: {e}', file=sys.stderr)
     elif a.cmd == 'fringe':
         m = _load(a.merged or os.path.join(root, 'digest', 'day', a.date, 'triage', 'merged.json'), {})
         out = {'ed': a.date, 'fringe': fringe(m)}

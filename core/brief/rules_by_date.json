@@ -1,0 +1,47 @@
+{
+  "_설명": "석스 브리프 판 날짜별 유효 규칙 — 한 곳(GPT 검토 반영 결정 6번, 2026-12-13). 시험(rehearsal·brain_rehearsal)·실전(brief_select slate·check, lock.py)·검사(checks.py·rules.py)가 모두 core/brief/tools/edrules.py로 이 파일만 읽는다. 판 날짜(ed)가 from 이상·until 이하인 줄의 value가 그 판의 규칙(from·until 비면 끝없음). override가 있으면 core/brief/balance.json의 그 키가 날짜 값보다 먼저(전략실 비상 스위치). 날짜를 바꿀 때는 이 파일만 고치고 python3 core/brief/tools/edrules.py selftest. 표 보기: python3 core/brief/tools/edrules.py table --ed 2026-12-15",
+  "v": 1,
+  "rules": [
+    {"key": "lead_mode", "until": "2026-12-14", "value": false, "note": "옛 구성 — score 60 순 7~12건 + 축 밖 보정(12/8 12:25)"},
+    {"key": "lead_mode", "from": "2026-12-15", "value": true, "note": "석스님 12/12 12:09 — 관심 업종(AI·반도체·보안) 1건씩 + 매크로·지정학 1건 + 나머지 대장 업종(40점↑), 중요도 순"},
+
+    {"key": "min_off", "until": "2026-12-14", "value": 3, "override": "min_off", "note": "축 밖 최소 3건(12/9 14:20 ②) — balance.json min_off가 먼저"},
+    {"key": "min_off", "from": "2026-12-15", "value": 0, "note": "12/15부터 축 밖 최소치 없음(시험판 포함)"},
+
+    {"key": "sector3", "until": "2026-12-14", "value": true, "note": "축 밖은 서로 다른 섹터 3개 이상(rules.sector_check)"},
+    {"key": "sector3", "from": "2026-12-15", "value": false},
+
+    {"key": "hot_score", "value": 60, "note": "몇 건 싣나 — score 60 이상 장 수(최소 7·최대 12)"},
+    {"key": "pick_score", "until": "2026-12-14", "value": 60, "note": "옛 구성은 score 순 상위(60↑, 모자라면 7건까지)"},
+    {"key": "pick_score", "from": "2026-12-15", "value": 40, "note": "대장 업종·관심 업종 카드 문턱 40점"},
+
+    {"key": "lead_box", "until": "2026-12-14", "value": "axes", "note": "옆칸 meaning.axes(ai·semi·cyber 세 칸)"},
+    {"key": "lead_box", "from": "2026-12-15", "value": "lead", "note": "옆칸 meaning.lead{text,talk} 대장 업종 칸 필수"},
+
+    {"key": "layout", "until": "2026-12-14", "value": null},
+    {"key": "layout", "from": "2026-12-15", "value": 2, "override": "layout", "note": "겉봉 layout 2(격자·짧은 상세) — balance.json {\"layout\": 1}이면 그날 옛 화면"},
+
+    {"key": "no_debate", "until": "2026-12-14", "value": false},
+    {"key": "no_debate", "from": "2026-12-15", "value": true, "note": "논쟁(debate)·사건 확률 풀이(desk_reads.odds) 안 씀 — 반론 기자는 contra만"},
+
+    {"key": "layout2_level", "until": "2026-12-19", "value": "warn", "override": "layout2_at", "note": "grid·short 검사 — lock --pre 쪽 경고"},
+    {"key": "layout2_level", "from": "2026-12-20", "value": "fail", "override": "layout2_at", "note": "12/20 판부터 '고칠 것'"},
+
+    {"key": "index_level", "until": "2026-12-19", "value": "warn", "override": "index_at", "note": "major 지수(S&P 500·Nasdaq-100·다우) 변경 누락"},
+    {"key": "index_level", "from": "2026-12-20", "value": "fail", "override": "index_at"},
+
+    {"key": "why_cap", "until": "2026-12-14", "value": 700, "note": "옛 총평 700자 상한"},
+    {"key": "why_cap", "from": "2026-12-15", "value": null, "note": "상한 없음 — 최근 최대 5판 중앙값의 90% 미만이면 경고(checks WHY_KEEP)"},
+
+    {"key": "short_chars", "from": "2026-12-15", "value": {"target": [500, 700], "cap": 750}, "note": "짧은 상세 목표 500~700자, 상한 750자(12/12 15:54)"},
+
+    {"key": "polish_due", "value": "07:56", "note": "윤문 요청 기한 = 기다림 끝(결정 7번, 12/15 판부터 — 옛 07:58)"},
+
+    {"key": "index_scope", "from": "2026-12-15", "value": {"hours": 36, "since_last_lock": true}, "note": "지수 변경 범위 '판 08:30 기준 36시간 ∪ 직전 성공 잠금 이후 미처리'(결정 8번)"},
+
+    {"key": "judge_recheck", "from": "2026-12-15", "value": "07:40", "note": "07:40 합본 때 총평이 기댄 기사·핵심 토큰·결론 비교(judge_diff.py) → 바뀐 것만 편집장이 07:50 안에(결정 15번)"},
+    {"key": "revise_window", "from": "2026-12-15", "value": {"audit": "08:40", "until": "13:00", "max": 1}, "note": "낮 개정판 — 하루 1번, 13:00 KST 전, 화면 '개정판 HH:MM'(결정 15번)"},
+
+    {"key": "slate_freeze", "from": "2026-12-15", "value": true, "note": "05:40 슬레이트 후보 전부·입력 버전·산정 시각을 core/brief/vault/slate/<판>.json에 얼림(결정 21번)"}
+  ]
+}
