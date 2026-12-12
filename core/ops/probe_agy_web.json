@@ -1,0 +1,57 @@
+{
+ "at": "2026-12-12T22:46:01+09:00",
+ "model": "gemini-4-neon-high",
+ "how": "agy --settings(세션 한정) permissions.allow",
+ "rounds": [
+  {
+   "n": 1,
+   "allow": [],
+   "rc": 3,
+   "sec": 6,
+   "denied": false,
+   "bls_url": false,
+   "denied_tools": [],
+   "tail": [
+    "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h43m3s.",
+    "AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h43m3s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\":"
+   ]
+  },
+  {
+   "n": 2,
+   "allow": [
+    "search_web",
+    "read_url_content"
+   ],
+   "rc": 3,
+   "sec": 6,
+   "denied": false,
+   "bls_url": false,
+   "denied_tools": [],
+   "tail": [
+    "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h42m58s.",
+    "AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h42m58s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\""
+   ]
+  },
+  {
+   "n": 3,
+   "allow": [
+    "search_web",
+    "read_url_content",
+    "search_web(*)",
+    "read_url_content(*)"
+   ],
+   "rc": 3,
+   "sec": 6,
+   "denied": false,
+   "bls_url": false,
+   "denied_tools": [],
+   "tail": [
+    "error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h42m51s.",
+    "AGY_ERROR: {\"short_error\":\"RESOURCE_EXHAUSTED (code 429): Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 9h42m51s.\",\"status\":\"RESOURCE_EXHAUSTED\",\"error_code\":429,\"code_kind\":\"http\",\"retryable\""
+   ]
+  }
+ ],
+ "ok": false,
+ "allow": null,
+ "why": "웹 도구를 허용해도 거부·주소 없음 — web_research는 GPT 주·클로드 API 보조 유지"
+}

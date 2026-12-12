@@ -1,0 +1,7 @@
+{
+ "ok": false,
+ "allow": [],
+ "at": "2026-12-12T22:46:01+09:00",
+ "model": "gemini-4-neon-high",
+ "note": "core/runner/agy_webperm.py가 씀 — ok면 run.py가 agy 실행마다 --settings로 붙임(세션 한정, 셸·쓰기 도구 없음). O-hq-agy웹권한"
+}
