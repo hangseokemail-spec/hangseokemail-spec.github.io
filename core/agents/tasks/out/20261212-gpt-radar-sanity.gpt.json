@@ -1,0 +1,128 @@
+{
+ "id": "20261212-gpt-radar-sanity",
+ "to": "gpt",
+ "title": "실적 레이더 기본 지표 크로스 체크 ③ 상식 검사 항목 확인",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "started": "2026-12-12T16:23:24+09:00",
+ "finished": "2026-12-12T16:25:24+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "items": [
+   {
+    "ticker": "SKHY",
+    "claim": "매출 성장률 317.29% 이상치",
+    "verdict": "틀림",
+    "actual": "SK하이닉스 SEC 6-K(2026-11-16). 연결 매출은 2026년 3분기 104,615,483백만원, 2025년 3분기 24,448,929백만원이다. 원화 기준 전년 동기 성장률을 이 두 값으로 계산하면 주장과 일치하지 않는다.",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526461909/d166755d6k.htm",
+    "fix": "원화 연결 매출의 전년 동기 성장률을 다시 계산하고 비교 기준과 통화를 표시한다."
+   },
+   {
+    "ticker": "SKHY",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "SK하이닉스 실적 보도자료(2026-10-28). 2026년 3분기 매출은 104.6155조원이다. 검수 대상 칸의 값과 출처가 제공되지 않아 TOP100에서 가져왔는지는 확인할 수 없다.",
+    "source_url": "https://news.skhynix.com/en/q3-2026-business-results/",
+    "fix": "기존 셀의 원천을 확인하고 분기 매출 칸에는 회사 발표값과 분기 종료일을 기록한다."
+   },
+   {
+    "ticker": "MU",
+    "claim": "매출 성장률 379.3% 이상치",
+    "verdict": "맞음",
+    "actual": "마이크론 실적 보도자료(2026-09-30). 회계연도 2026년 4분기 매출은 54,229백만 미국달러, 회계연도 2025년 4분기는 11,315백만 미국달러다. 원문 매출로 계산한 전년 동기 성장률을 소수 첫째 자리로 반올림하면 주장과 일치한다.",
+    "source_url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/",
+    "fix": "성장률을 유지하고 전년 동기 대비 계산값으로 표시한 뒤 이상치 경고를 해제한다."
+   },
+   {
+    "ticker": "ASML",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "ASML 실적 보도자료(2026-10-14). 2026년 3분기 총순매출은 11.7십억 유로다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.investor.asml.com/news-releases/news-release-details/asml-reports-eu11.7-billion-total-net-sales-and-eu5.0-billion-net-income-q3-2026",
+    "fix": "기존 셀의 원천을 확인하고 분기 총순매출은 회사 실적 발표에 연결한다."
+   },
+   {
+    "ticker": "HSBC",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "HSBC 3분기 실적 발표 및 콘퍼런스콜(2026-10-27). 2026년 3분기 보고 매출은 18.7십억 미국달러다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.hsbc.com/investors/results-and-announcements/all-reporting/3q-2026-investors-and-analysts-call",
+    "fix": "기존 셀의 원천을 확인하고 분기 보고 매출과 고정환율 기준 매출에 각각 지표명을 붙인다."
+   },
+   {
+    "ticker": "RY",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "캐나다왕립은행 실적 보도자료(2026-12-03). 2026-10-31 종료 회계연도 4분기 총매출은 18,245백만 캐나다달러다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.rbc.com/investor-relations/_assets-custom/pdf/2026q4release.pdf#page=3",
+    "fix": "기존 셀의 원천을 확인하고 총매출은 분기 열에서 가져와 캐나다달러로 표시한다."
+   },
+   {
+    "ticker": "TM",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "토요타 회계연도 2027년 2분기 실적 설명자료(2026-11-05). 2026년 7~9월 연결 매출은 13,437.0십억 엔이다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://global.toyota/pages/global_toyota/ir/financial-results/2027_2q_presentation_2_en.pdf#page=33",
+    "fix": "기존 셀의 원천을 확인하고 분기 매출 칸에는 실적 설명자료의 7~9월 열을 사용한다."
+   },
+   {
+    "ticker": "SAP",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "SAP 3분기 실적 보고서(2026-10-21). 2026년 3분기 총매출은 10,270백만 유로다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.sap.com/docs/download/investors/2026/sap-2026-q3-statement.pdf#page=8",
+    "fix": "기존 셀의 원천을 확인하고 분기 총매출 칸을 공시의 Total revenue 행에 연결한다."
+   },
+   {
+    "ticker": "MUFG",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "MUFG 연결 실적 요약(2026-11-13). 2026-09-30 종료 6개월 누적 경상수익(Ordinary Income)은 7,995,095백만 엔이다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.mufg.jp/dam/ir/fs/2026/pdf/summary2609_en.pdf#page=1",
+    "fix": "기존 셀의 원천을 확인하고 경상수익에 일본 회계기준과 집계 기간을 표시한다."
+   },
+   {
+    "ticker": "TD",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "TD Bank Group 실적 보도자료(2026-12-03, SEC 제출본). 2026-10-31 종료 회계연도 4분기 총매출은 16,722백만 캐나다달러다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/947263/000094726326000102/ex992.htm",
+    "fix": "기존 셀의 원천을 확인하고 연결 손익계산서의 분기 총매출을 캐나다달러로 기록한다."
+   },
+   {
+    "ticker": "BHP",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "BHP 운영보고서(2026-10-20)는 2026-09-30 종료 분기의 생산 실적을 다룬다. 이 자료에서 분기 연결 매출은 확인되지 않으며, 기존 셀의 값과 출처도 제공되지 않았다.",
+    "source_url": "https://www.bhp.com/news/media-centre/releases/2026/10/bhp-operational-review-for-the-quarter-ended-30-september-2026",
+    "fix": "공식 분기 매출이 확인될 때까지 매출 칸은 미공개로 표시하고 생산량에는 지표명과 단위를 붙인다."
+   },
+   {
+    "ticker": "SONY",
+    "claim": "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)",
+    "verdict": "확인 불가",
+    "actual": "소니 실적 설명회 발표문(2026-11-05). 2026-09-30 종료 회계연도 2분기 연결 매출은 3,429.4십억 엔이다. 기존 셀의 값과 출처가 제공되지 않았다.",
+    "source_url": "https://www.sony.com/en/SonyInfo/IR/library/er/pdf/26q2_sonyspeech.pdf#page=3",
+    "fix": "기존 셀의 원천을 확인하고 분기 매출 칸에는 설명회 자료의 3개월 연결 매출을 사용한다."
+   },
+   {
+    "ticker": "ORCL",
+    "claim": "2026-08-31 분기 설비투자 284.99억 달러가 분기 값인지",
+    "verdict": "맞음",
+    "actual": "오라클 SEC 10-Q(2026-09-11 제출). 2026-08-31 종료 3개월은 회계연도 2027년 1분기이며, 해당 기간 현금흐름표의 Capital expenditures는 (28,499)백만 미국달러다.",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm",
+    "fix": "분기 설비투자로 유지하고 지출액은 양수, 현금흐름표 원문은 유출 부호로 기록한다."
+   },
+   {
+    "ticker": "MU",
+    "claim": "최근 분기 매출 성장률 379%가 맞는지",
+    "verdict": "맞음",
+    "actual": "마이크론 실적 보도자료(2026-09-30). 2026-09-03 종료 회계연도 4분기 매출 54,229백만 미국달러와 전년 동기 매출 11,315백만 미국달러를 비교한 성장률을 정수로 반올림하면 주장과 일치한다.",
+    "source_url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/",
+    "fix": "최근 분기라는 표현에 회계연도와 종료일을 붙이고 전년 동기 대비 반올림값임을 표시한다."
+   }
+  ]
+ }
+}
