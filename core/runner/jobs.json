@@ -1775,7 +1775,7 @@
     "top100-bot@users.noreply.github.com"
    ],
    "cmd": [
-    "cd scripts && if SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py --check; then echo '실적 칸 최신 — 공동 풀 칸만(내부자·추천·공매도·실적일)'; SITE_DIR=.. python3 refresh_fund.py --pool-only; else SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py; fi",
+    "(cd scripts && if SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py --check; then echo '실적 칸 최신 — 공동 풀 칸만(내부자·추천·공매도·실적일)'; SITE_DIR=.. python3 refresh_fund.py --pool-only; else SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py; fi)",
     "python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site .",
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/ext150.py --site . --hub \"$RUNNER_HUB\" || echo 'ext150: 확장 줄 못 셈 — 앞 판 그대로'"
    ],

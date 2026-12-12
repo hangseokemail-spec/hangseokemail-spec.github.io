@@ -62,6 +62,8 @@ def check_series(today):
         items = lasts.items() if isinstance(lasts, dict) else [('', lasts)] if lasts else []
         for k, v in items:
             ld = pdate(v)
+            if ld and re.match(r'\d{4}-\d{2}$', str(v)):  # 월 자료(YYYY-MM)는 그달 말일 기준 — 1일로 세면 FINRA margin 같은 월간이 늘 늦게 보임(12/12 오탐)
+                ld = (ld.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
             lim = SERIES_LAG.get(name, 7 if re.match(r'\d{4}-\d{2}-\d{2}$', str(v)) else 50)
             if k == 'margin':
                 lim = SERIES_LAG['us_margin.json']

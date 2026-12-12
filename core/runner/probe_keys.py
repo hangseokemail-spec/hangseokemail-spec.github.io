@@ -203,17 +203,19 @@ def datagokr_retry(v):
     out = {}
     # 12/8 21:30 A 실행기: 새 판 주소(/service 없이 <서비스>_V2 — 주식배당 V2가 되는 것과 같은 꼴)를 먼저 본다.
     # 옛 /service 길만 보면 활용신청이 승인돼도 '안 됨'으로 남아 dg-key-retry가 끝나지 않음
+    # 12/12 주간 자료 점검: V2 서비스는 오퍼레이션 이름도 끝에 _V2가 붙는다(getETFPriceInfo_V2 — feed_krx_etf.py·kr_stocks.py와 같게).
+    #   _V2 없는 이름은 서비스가 있어도 늘 NO_OPENAPI_SERVICE라 열려도 '안 됨'으로 남던 것을 바로잡음(21번 연속 실패의 까닭)
     tests = [('증권상품시세V2_getETFPriceInfo',
-              'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo'
+              'https://apis.data.go.kr/1160100/GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2'
               '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
              ('주식시세정보V2_getStockPriceInfo',
-              'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo'
+              'https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V2/getStockPriceInfo_V2'
               '?resultType=json&numOfRows=5&pageNo=1&likeSrtnCd=005930&serviceKey='),
              ('지수시세정보V2_getStockMarketIndex',
-              'https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getStockMarketIndex'
+              'https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V2/getStockMarketIndex_V2'
               '?resultType=json&numOfRows=5&pageNo=1&idxNm=%EC%BD%94%EC%8A%A4%ED%94%BC&serviceKey='),
              ('파생상품시세정보V2_getStockFuturesPriceInfo',
-              'https://apis.data.go.kr/1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo'
+              'https://apis.data.go.kr/1160100/GetDerivativeProductInfoService_V2/getStockFuturesPriceInfo_V2'
               '?resultType=json&numOfRows=5&pageNo=1&serviceKey='),
              ('증권상품시세_getETFPriceInfo',
               'https://apis.data.go.kr/1160100/service/GetSecuritiesProductInfoService/getETFPriceInfo'
