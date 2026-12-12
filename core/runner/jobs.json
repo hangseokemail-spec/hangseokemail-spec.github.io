@@ -10079,7 +10079,7 @@
    "cmd": [
     "if ! command -v grok >/dev/null && [ ! -x \"$HOME/.grok/bin/grok\" ] && [ ! -x \"$HOME/.local/bin/grok\" ] && [ ! -x \"$HOME/.npm-global/bin/grok\" ]; then curl -fsSL https://x.ai/cli/install.sh -o \"$RUNNER_TMP/grok_install.sh\" && bash \"$RUNNER_TMP/grok_install.sh\" </dev/null 2>&1 | tail -8; fi",
     "if ! command -v grok >/dev/null && [ ! -x \"$HOME/.grok/bin/grok\" ] && [ ! -x \"$HOME/.local/bin/grok\" ] && [ ! -x \"$HOME/.npm-global/bin/grok\" ]; then npm i -g --prefix \"$HOME/.npm-global\" @xai-official/grok 2>&1 | tail -5; fi",
-    "python3 core/runner/probe_grok.py --out core/ops/probe_grok.json"
+    "python3 core/runner/probe_grok.py --out core/ops/probe_grok.json --require-installed"
    ],
    "timeout_min": 10,
    "nice": 15,

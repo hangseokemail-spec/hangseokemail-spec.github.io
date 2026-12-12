@@ -2,7 +2,7 @@
  "id": "20261213-grok-trial-code",
  "to": "grok",
  "title": "그록 CLI 시험 ㉮ 코드 검토",
- "prompt": "core/notify/send.py 의 send_direct 함수(텔레그램 직접 보내기)를 코드 검토해 줘. 버그·경계 조건·보안(비밀값 노출) 위주로 최대 5개, 각 항목은 \"문제 — 고칠 방법\" 한 줄. 파일을 고치거나 명령을 실행하지 말 것.",
+ "prompt": "아래 파이썬 함수(텔레그램 직접 보내기)를 코드 검토해 줘. 버그·경계 조건·보안(비밀값 노출) 위주로 최대 5개, 각 항목은 \"문제 — 고칠 방법\" 한 줄. 문제가 없으면 \"문제 없음\". 파일을 고치거나 명령을 실행하지 말 것.\n\n```python\ndef send_direct(text):\n    \"\"\"12/7 고침: 봇 쪽 .env(/home/seoks-agent/…)는 봇이 다시 쓸 때마다 ACL이 사라져(12/2 ok → 12/7 PermissionError)\n    실행기 비밀값 파일(/etc/seoks/secrets.env, seoks-fixperm이 늘 그룹 읽기로 되돌림)의 TELEGRAM_BOT_TOKEN·TELEGRAM_CHAT_ID로\n    텔레그램 Bot API에 직접 보낸다. 둘 중 하나라도 없으면 None(→ seoks-notify 길). 값은 어디에도 찍지 않는다.\"\"\"\n    tok = (os.environ.get('TELEGRAM_BOT_TOKEN') or '').strip().strip('\"\\'')\n    chats = [c.strip() for c in (os.environ.get('TELEGRAM_CHAT_ID') or '').strip().strip('\"\\'').split(',') if c.strip()]\n    if not tok or not chats:\n        return None\n    errs = []\n    for c in chats:\n        body = urllib.parse.urlencode({'chat_id': c, 'text': text, 'disable_web_page_preview': 'true'}).encode()\n        try:\n            with urllib.request.urlopen(urllib.request.Request(f'https://api.telegram.org/bot{tok}/sendMessage', data=body), timeout=30) as r:\n                ok = json.loads(r.read().decode('utf-8', 'replace')).get('ok')\n            if not ok:\n                errs.append('응답 ok 아님')\n        except Exception as e:  # noqa: BLE001\n            errs.append(_mask(f'{type(e).__name__}: {e}'.replace(tok, '[가림]')))\n    return 'ok (직접)' if not errs else '직접 실패 — ' + ' | '.join(errs)[:300]\n```",
  "want": "md",
  "rules": "work",
  "not_before": "2026-12-13T07:10+09:00",

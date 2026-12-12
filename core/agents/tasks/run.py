@@ -176,10 +176,12 @@ def run_grok(prompt, want, timeout_s, approve=False):
     work = tempfile.mkdtemp()
     args = [x, '-p', prompt, '--tools', GROK_TOOLS, '--disallowed-tools', 'bash,run_terminal_cmd'] + (['--always-approve'] if approve else [])
     try:
-        r = subprocess.run(args, cwd=work, capture_output=True, text=True, timeout=timeout_s,
-                           env={k: v for k, v in os.environ.items() if k not in ('XAI_API_KEY', 'GROK_API_KEY')})
+        keep = ('HOME', 'PATH', 'LANG', 'LC_ALL', 'USER', 'LOGNAME', 'SHELL', 'TZ', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME',
+                'HTTPS_PROXY', 'HTTP_PROXY', 'NO_PROXY', 'SSL_CERT_FILE', 'NODE_EXTRA_CA_CERTS')
+        r = subprocess.run(args, cwd=work, capture_output=True, text=True, timeout=timeout_s, stdin=subprocess.DEVNULL,
+                           env={k: v for k, v in os.environ.items() if k in keep})  # 비밀값 환경 변수는 넘기지 않음
         txt = (r.stdout or '').strip()
-        if r.returncode != 0 and not txt:
+        if r.returncode != 0:  # 종료 코드가 0이 아니면 stdout이 있어도 실패(부분 답 막기 — 12/12 두 번째 시각)
             tail = [l for l in (r.stderr or '').splitlines() if 'token' not in l.lower() and 'key' not in l.lower()][-4:]
             return {'error': f'grok rc={r.returncode}: ' + '\n'.join(tail)[-300:]}
         if want == 'json':
