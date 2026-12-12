@@ -232,6 +232,42 @@ def todo(ledger, plan, only):
     return items
 
 
+CHAT_REQ = os.path.join(HUB, 'core', 'agents', 'gemchat', 'req')
+CHAT_OUT = os.path.join(HUB, 'core', 'agents', 'gemchat', 'out')
+CHAT_WAIT_H = float(os.environ.get('RADAR_CHAT_WAIT_H', '3'))
+
+
+def chat_json(txt):
+    """채팅 결과 문서에서 JSON 한 덩어리 — ```json 블록 먼저, 없으면 첫 { 부터 마지막 } 까지."""
+    m = re.search(r'```(?:json)?\s*(\{.*\})\s*```', txt, re.S)
+    raw = m.group(1) if m else txt[txt.find('{'): txt.rfind('}') + 1]
+    return json.loads(raw)
+
+
+def chat_route(it, instr, data):
+    """제미나이 채팅 통로 — ('done', res) | ('wait', 일감 번호) | ('late', 일감 번호). 일감 번호 t-radar-<키>-<부분>-v<판>."""
+    cid = f"t-radar-{it['key']}-{it['part']}-v{it['v']}"
+    out = os.path.join(CHAT_OUT, cid + '.md')
+    if os.path.exists(out):
+        try:
+            d = chat_json(open(out, encoding='utf-8').read())
+            return 'done', {'data': d, 'model': 'gemini-chat'}
+        except Exception as e:  # noqa: BLE001
+            return 'late', cid + f'(결과 JSON 아님: {e})'
+    p = os.path.join(CHAT_REQ, cid + '.md')
+    if not os.path.exists(p):
+        os.makedirs(CHAT_REQ, exist_ok=True)
+        open(p, 'w', encoding='utf-8').write(
+            f"# 실적 레이더 어닝콜 풀이 {it['key']} {it['part']}\n<!-- 보냄 {int(time.time())} -->\n- 제목: 실적 레이더 어닝콜 풀이 {it['key']} {'질의응답' if it['part'] == 'qa' else '카드'}\n"
+            f"- 급함: 오늘 안\n- 깊이: 보통\n- 결과 모양: JSON\n"
+            f"- 할 일: 아래 지시와 자료 그대로. 답은 JSON 한 덩어리만 ```json 블록 안에(설명 글 없이). 웹 검색 하지 않음 — 자료 안의 말만.\n"
+            f"- 하지 않을 것: 매수·매도 권유, 보유 종목 언급, 키·비밀번호\n\n## 지시\n{instr}\n\n## 자료(JSON)\n```json\n{json.dumps(data, ensure_ascii=False)}\n```\n")
+        return 'wait', cid
+    m = re.search(r'<!-- 보냄 (\d+) -->', open(p, encoding='utf-8').read(3000))  # 서버는 매번 새로 받아 파일 시각이 안 맞음 — 안에 적은 시각으로
+    age_h = (time.time() - int(m.group(1))) / 3600 if m else 0
+    return ('wait' if age_h < CHAT_WAIT_H else 'late'), cid
+
+
 def lane(ledger, jobs):
     for it in jobs:
         if left() < 240:
@@ -243,11 +279,19 @@ def lane(ledger, jobs):
         fn = run_gemini if it['who'] == 'gemini' else run_gpt
         res = fn(instr, data, int(min(20 * 60, left() - 60)))
         engine = it['who']
-        # 12/12 10:31 제미나이(agy) 개인 한도가 차 새 콜 38곳이 전부 실패 — 한도·남은 양 실패면 같은 자리에 GPT(codex)로 바로 이어 씀
-        if it['who'] == 'gemini' and res.get('error') and QUOTA.search(res['error']) and left() > 240:
-            print(it['key'], it['part'], '제미나이 한도 → GPT로 이어 씀')
-            res = run_gpt(instr, data, int(min(20 * 60, left() - 60)))
-            engine = 'gpt'
+        # 12/12 11:25 석스님 "안티그래비티 한도가 찬 거지? 채팅쪽은 엄청 여유로워..gemini.. 그쪽으로 먼저 보내"
+        # agy 한도면 → ① 제미나이 채팅 통로(gemchat)에 같은 지시를 보내고 결과를 기다림 → ② CHAT_WAIT_H 시간 안에 안 오면 GPT(codex)
+        if it['who'] == 'gemini' and res.get('error') and QUOTA.search(res['error']):
+            st, chat = chat_route(it, instr, data)
+            if st == 'done':
+                res, engine = chat, 'gemchat'
+            elif st == 'wait':
+                print(it['key'], it['part'], '제미나이 채팅에 보냄·기다리는 중 —', chat)
+                continue
+            elif left() > 240:
+                print(it['key'], it['part'], f'제미나이 채팅 {CHAT_WAIT_H}시간 무응답 → GPT로 이어 씀')
+                res = run_gpt(instr, data, int(min(20 * 60, left() - 60)))
+                engine = 'gpt'
         if not res.get('error') and isinstance(res.get('data'), list):  # 목록으로 감싼 답(12/8 v2 일부)
             dd = res['data']
             if len(dd) == 1 and isinstance(dd[0], dict) and (('qa' in dd[0]) or it['part'] == 'card'):
