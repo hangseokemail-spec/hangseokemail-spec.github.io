@@ -121,6 +121,22 @@
       ${dec}${rep}
     </article>`;
   }
+  // 12/12 12:31 석스님 "묶을 수 있음 묶고 안되면 그냥 산업 리포트 좋은것들 보여주면 되" — bundle.json mode 'industry'(lens.py write_alt)
+  function industryOne(b, i) {
+    const nums = (b.nums || []).length ? `<div class="bd-nums">${b.nums.map(n => bnum(Object.assign({}, n, {src: '', url: ''}))).join('')}</div>` : '';
+    const flow = (b.flow || []).length ? `<ol class="bd-steps">${b.flow.map(f => `<li><p class="bd-so">${f.head ? `<b>${tx(f.head)}</b>` : ''}${tx(f.body || '')}</p></li>`).join('')}</ol>` : '';
+    const rk = (b.risks || []).length ? `<h4 class="bd-h">걸리는 것</h4><ul class="bd-dec">${b.risks.map(x => `<li>${tx(String(x))}</li>`).join('')}</ul>` : '';
+    const us = (b.us_take || []).length ? `<h4 class="bd-h">미국 주식으로 옮기면</h4><ul class="bd-dec">${b.us_take.map(x => `<li>${tx(typeof x === 'string' ? x : (x.text || x.what || ''))}</li>`).join('')}</ul>` : '';
+    const src = `${esc(b.broker || '')}, ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">「${esc(b.title)}」</a>` : `「${esc(b.title)}」`}, ${esc(b.date || '')}${b.pages ? ' · ' + esc(b.pages) + '쪽' : ''}`;
+    return `<article data-g class="bd">
+      <header><span class="ln-no">${i + 1}</span><span class="bd-kind">산업 리포트</span></header>
+      <h3 class="bd-title">${esc(b.title || '')}</h3>
+      ${b.thesis ? `<p class="bd-issue">${tx(b.thesis)}</p>` : ''}${b.why_now ? `<p class="bd-premise"><b>왜 지금</b>${tx(b.why_now)}</p>` : ''}
+      ${flow}${nums}${us}${rk}
+      ${b.counter ? `<div class="bd-verdict"><b>틀리려면</b><p>${tx(typeof b.counter === 'string' ? b.counter : JSON.stringify(b.counter))}</p></div>` : ''}
+      <details class="bd-rep"><summary>원문</summary><p>${src}${b.file ? `<br><small>선정 리포트 폴더: ${esc(b.file)}</small>` : ''}</p></details>
+    </article>`;
+  }
   async function show(el) {
     let L = null, DP = null;
     try { const r = await fetch('../core/brief/lens/latest.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) L = await r.json(); } catch (e) {}
@@ -128,7 +144,10 @@
     let BD = null;
     try { const r = await fetch('../core/brief/lens/bundle.json?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) BD = await r.json(); } catch (e) {}
     const hasBd = BD && (BD.items || []).length;
-    if (hasBd) DP = null;   // 7판: 묶음이 있으면 옛 '오늘의 인뎁스'는 묶음으로 갈음
+    const tp0 = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date()).map(x => [x.type, x.value])), today0 = `${tp0.year}-${tp0.month}-${tp0.day}`;
+    const bdToday = hasBd && BD.date === today0, bdInd = hasBd && BD.mode === 'industry';
+    // 7판: 오늘 묶음(진짜 묶음)이 있으면 '오늘의 인뎁스'는 묶음으로 갈음. 12/12 석스님: 묶음이 오늘 것이 아니면(12/10 묶음이 12/12까지 남아 인뎁스를 가렸음) 가리지 않는다
+    if (bdToday && !bdInd) DP = null;
     const hasDeep = DP && (DP.items || []).length;
     if ((!L || !(L.theses || []).length && !(L.conflicts || []).length) && !hasDeep && !hasBd) {
       el.innerHTML = `<div class="empty">아직 오늘 내용이 없습니다(매일 밤 갱신).</div>`;
@@ -159,11 +178,15 @@
     const ntc = stale ? `<p class="note" style="margin:4px 0 10px">아직 오늘 Lens가 없어 ${md(L.date)} 장부를 보여 줍니다.</p>`
       : carried ? `<p class="note" style="margin:4px 0 10px">새 리포트가 없어 논리는 ${md(L.carried_from)} 장부 그대로 — 오늘 판과 겹치지 않는 것만 골랐습니다.</p>` : '';
     const bdOld = hasBd && BD.date && BD.date < today;
-    const bd = hasBd ? `<h2 class="sec">오늘의 묶음${BD.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small>` : ''}</h2>
+    const bd = hasBd && bdInd && !bdOld ? `<h2 class="sec">오늘의 산업 리포트 <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small></h2>
+      <p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">오늘은 같은 주제로 묶을 리포트가 없어, 최근 두 달 산업 리포트 중 깊이 있는 것을 골랐습니다. 숫자는 리포트 원문에서 확인한 값만.</p>
+      ${BD.items.map(industryOne).join('')}`
+      : hasBd && bdOld ? `<details class="bd-more"><summary>지난 묶음 다시 보기(${md(BD.date)})</summary>${BD.items.map(BD.mode === 'industry' ? industryOne : bundleOne).join('')}</details>`
+      : hasBd ? `<h2 class="sec">오늘의 묶음${BD.date ? ` <small style="font-size:13px;color:var(--mute);font-weight:400">${md(BD.date)}</small>` : ''}</h2>
       <p style="font-size:13px;color:var(--mute);margin:-4px 0 10px">${bdOld ? `오늘은 새 묶음 없음 — ${md(BD.date)} 묶음 다시 보기.` : '하루 한두 묶음만 — 같은 주제를 다룬 리포트, 또는 반대 결론을 낸 리포트를 나란히 놓고 논리와 근거를 끝까지 따라갑니다.'} 숫자는 리포트 원문에서 확인한 값만.</p>
       ${BD.items.map(bundleOne).join('')}${BD.folder ? `<p class="note" style="font-size:12.5px">전문은 ${esc(BD.folder)}에.</p>` : ''}` : '';
-    const showOld = !hasBd;   // 7판: 묶음이 있으면 아래 논리·갈리는 해석은 접어 둔다(많은 게 좋은 게 아님)
-    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>${hasBd ? '' : ntc}
+    const showOld = !(bdToday);   // 7판: 오늘 묶음·산업 리포트가 있으면 아래 논리·갈리는 해석은 접어 둔다(많은 게 좋은 게 아님)
+    el.innerHTML = `<p class="dateline"><b>${upd}</b></p>${bdToday ? '' : ntc}
       ${bd}${dp}
       ${showOld ? '' : `<details class="bd-more"><summary>쌓아 온 논리 장부 보기(${(sorted || []).length + (L.conflicts || []).length}개)</summary>`}
       ${L.headline ? `<p data-g class="lede ln-head">${tx(String(L.headline).replace(/^\s*첫 장부다\.\s*/, ''))}</p>` : ''}

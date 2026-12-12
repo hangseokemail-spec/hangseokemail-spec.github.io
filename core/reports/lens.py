@@ -81,7 +81,8 @@ SYS_BUNDLE = """너는 '석스 Lens'의 편집장이다. 아래 리포트 카드
 - 묶음 = 같은 주제를 다룬 리포트 2~4편(kind "같은 방향") 또는 같은 현상에 반대 결론을 낸 리포트 둘 이상(kind "반대"). 반대 묶음을 먼저 찾는다.
 - 앞을 보는 힘이 있는 것(아직 가격에 덜 들어간 논리, 2달 안에 숫자로 판가름 나는 것)을 고른다.
 - used_cards(최근 묶음에 이미 쓴 카드)만으로 된 묶음은 다시 고르지 않는다. 새 카드가 최소 한 편 들어가야 한다.
-- 둘째 묶음은 첫째와 주제가 다를 때만. 고를 만한 묶음이 없으면 items를 빈 배열로 — 억지로 채우지 않는다.
+- 반대가 없으면 같은 주제(같은 업종·같은 현상)를 다룬 2편 이상을 '같은 방향'으로 묶는다 — 결론이 같아도 근거가 다르면 묶을 값이 있다.
+- 둘째 묶음은 첫째와 주제가 다를 때만. 정말 같은 주제가 2편도 없을 때만 items를 빈 배열로(그날은 코드가 '오늘의 산업 리포트'로 대신 싣는다).
 
 쓰기(한 묶음)
 - issue: 무엇을 두고 갈리나(또는 무엇을 함께 말하나)와 왜 지금 중요한가, 한 문단(4~6문장).
@@ -148,6 +149,58 @@ def fill_bundle(items, cards):
     return out
 
 
+ALT_N = 3            # 12/12 12:31 석스님: 묶을 게 없으면 산업 리포트 좋은 것 1~3편
+ALT_GAP = 3          # 지난 3일 화면에 낸 카드는 다시 안 냄
+IND_RX = re.compile(r'산업|업황|밸류체인|공급망|연간 전망|에너지|전력|반도체|메모리|의료기기|바이오|제약|2차전지|친환경차|자동차|화장품|조선|방산|우주|데이터센터|클라우드|소프트웨어|유가|원유|OPEC|철강|화학|리츠|부동산|헬스케어|플랫폼|게임|미디어|통신', re.I)
+NOT_IND_RX = re.compile(r'Weekly|위클리|주간|Guide Book|Guide to the Markets|Nowcast|탑픽|Top ?Pick|Watchlist|전략|Market Review|통화정책|금융안정|FOMC|KOSPI|CPI|자산배분|매크로|하우스 ?뷰', re.I)
+
+
+def alt_score(c):
+    """산업 리포트 대체 칸 점수 — 산업 성격이 먼저(아니면 -50), 그다음 깊이(쪽수·논리 전개·확인 숫자). 코드만."""
+    t = ' '.join(str(x or '') for x in [c.get('title'), ' '.join(map(str, c.get('tags') or [])), ' '.join(map(str, c.get('sectors') or []))])
+    sc = min(100, int(c.get('pages') or 0)) / 10 + 1.5 * len(c.get('flow') or []) + 0.3 * len(c.get('nums') or [])
+    if NOT_IND_RX.search(str(c.get('title') or '')) or not IND_RX.search(t):
+        sc -= 50   # 매크로·주간 전략물은 산업 리포트가 모자랄 때만
+    sc += 2 if c.get('good') else 0
+    return round(sc, 2)
+
+
+def alt_items(cards, skip):
+    """→ 산업 리포트 1~3편(카드의 우리 말·확인된 숫자만, 원문 문장 없음)."""
+    rank = sorted((c for k, c in cards.items() if k not in skip and (c.get('flow') or c.get('thesis'))), key=lambda c: (-alt_score(c), str(c.get('date'))), reverse=False)
+    out = []
+    for c in rank[:ALT_N]:
+        nums = c.get('nums') or []
+        out.append({'kind': '산업 리포트', 'id': c['id'], 'title': c.get('title'), 'broker': c.get('broker') or '발행처 미상', 'date': c.get('date'),
+                    'pages': c.get('pages'), 'url': c.get('url'), 'file': c.get('drive_file') or C.pick_file(c.get('drive')),
+                    'thesis': c.get('thesis'), 'why_now': c.get('why_now'), 'stance': c.get('stance'),
+                    'flow': ([{'head': f.get('head'), 'body': f.get('body')} for f in (c.get('flow') or [])]
+                             or [{'head': '', 'body': x.get('step')} for x in (c.get('chain') or []) if isinstance(x, dict) and x.get('step')])[:6],
+                    'risks': (c.get('risks') or [])[:4],
+                    'nums': [{k: n.get(k) for k in ('what', 'value', 'unit', 'period', 'p')} for n in nums][:8],
+                    'us_take': (c.get('us_take') or [])[:3], 'counter': c.get('counter'), 'score': alt_score(c), 'cards': [c['id']]})
+    return out
+
+
+def write_alt(ledger, hub, cards, hist, why):
+    """12/12 12:31 석스님 "억지로 묶지 않아도 되.. 묶을 수 있음 묶고 안되면 그냥 산업 리포트 좋은것들 보여주면 되" —
+    묶음이 안 나온 날 같은 자리에 '오늘의 산업 리포트'. 지난 3일 화면에 낸 카드·오늘의 인뎁스 카드(중복)는 뺀다."""
+    since = (NOW - dt.timedelta(days=ALT_GAP)).strftime('%Y-%m-%d')
+    shown = {c for key in ('shown', 'days') for d, v in (hist.get(key) or {}).items() if since <= d < TODAY for c in v}
+    deep = {x.get('id') for x in (jload(os.path.join(hub, 'core', 'brief', 'lens', 'deep.json'), {}) or {}).get('items') or []}
+    items = alt_items(cards, shown | deep)
+    if not items:
+        print('대체 칸: 낼 카드 없음'); return False
+    jsave(os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json'),
+          {'_설명': 'Lens 오늘의 묶음 — 묶을 게 없는 날은 산업 리포트 1~3편(core/reports/lens.py write_alt, 카드의 우리 말·확인 숫자만)', 'date': TODAY,
+           'updated': NOW.isoformat(timespec='minutes'), 'mode': 'industry', 'why': why, 'items': items,
+           'folder': '드라이브 AI/경제 리포트함/브리프 선정 리포트'})
+    hist.setdefault('shown', {})[TODAY] = sorted({c for b in items for c in b['cards']})
+    jsave(os.path.join(ledger, 'reports', 'lens', 'bundles.json'), hist)
+    print(f"대체 칸 산업 리포트 {len(items)}편 · " + ' / '.join(str(b.get('title'))[:30] for b in items) + f" ({why})")
+    return True
+
+
 def write_bundle(ledger, hub, force=False):
     """7판 묶음 — 2달 안 카드에서 하루 0~2묶음. 새 묶음이 없으면 bundle.json을 그대로 둔다(화면이 '오늘은 새 묶음 없음 — M/D 묶음 다시 보기')."""
     bp = os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json')
@@ -159,11 +212,11 @@ def write_bundle(ledger, hub, force=False):
     used = sorted({c for d, v in hist['days'].items() if d >= (NOW - dt.timedelta(days=21)).strftime('%Y-%m-%d') for c in v})
     cards = load_cards(ledger, BUNDLE_DAYS)
     if not cards or not (set(cards) - set(used)):
-        print('묶음: 새 카드 없음 — 어제 묶음 그대로'); return
+        write_alt(ledger, hub, cards, hist, '새 카드로 묶을 것 없음'); return
     sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
     import claude_api as CA
     if not C.budget_ok(1.5):
-        print('묶음: 리포트 API 몫 상한 — 쉼'); return
+        write_alt(ledger, hub, cards, hist, '묶음 API 몫 상한'); return
     t0 = time.time()
     m = CA.Meter('report-lens-bundle', TODAY)
     payload = {'today': TODAY, 'used_cards': used, 'cards': [bundle_cards(c) for c in sorted(cards.values(), key=lambda c: c['id'], reverse=True)]}
@@ -173,13 +226,15 @@ def write_bundle(ledger, hub, force=False):
     try:
         res = CA.parse_json(raw)
     except ValueError as e:
-        print('묶음 답 읽기 실패', e); return
+        print('묶음 답 읽기 실패', e)
+        write_alt(ledger, hub, cards, hist, '묶음 답 읽기 실패'); return
     items = fill_bundle((res or {}).get('items'), cards)
-    if not items:
-        print('묶음: 고를 만한 묶음 없음 — 어제 묶음 그대로'); return
-    jsave(bp, {'_설명': 'Lens 7판 묶음 — core/reports/lens.py write_bundle(숫자는 카드에서 코드가 넣음)', 'date': TODAY,
+    if not items:   # 12/11·12/12: 모델은 불렸는데($1.8·$1.9) 묶음이 안 나와 12/10 묶음이 그대로 남았음 — 이제 대체 칸
+        write_alt(ledger, hub, cards, hist, '같은 주제 2편 이상 묶음 없음'); return
+    jsave(bp, {'_설명': 'Lens 7판 묶음 — core/reports/lens.py write_bundle(숫자는 카드에서 코드가 넣음)', 'date': TODAY, 'mode': 'bundle',
                'updated': NOW.isoformat(timespec='minutes'), 'items': items, 'folder': '드라이브 AI/경제 리포트함/브리프 선정 리포트', 'cost_usd': m.usd})
     hist['days'][TODAY] = sorted({c for b in items for c in b['cards']})
+    hist.setdefault('shown', {})[TODAY] = hist['days'][TODAY]
     jsave(os.path.join(L, 'bundles.json'), hist)
     print(f"묶음 {len(items)}편 · " + ' / '.join(b.get('title', '')[:40] for b in items) + f" · ${m.usd:.2f}")
 
@@ -358,8 +413,9 @@ def main():
     seen = set(led.get('seen') or [])
     new = {k: v for k, v in cards.items() if str(v.get('made_at', '')) > led.get('last_card_at', '') or (seen and k not in seen)}
     pub_latest = jload(os.path.join(a.hub, 'core', 'brief', 'lens', 'latest.json'), {}) or {}
-    if a.check:   # 새 카드가 없어도 공개 Lens 날짜가 오늘이 아니면 돈다(카드 없이 '오늘 날짜 장부'를 씀 — API 0원)
-        sys.exit(0 if not new and pub_latest.get('date') == TODAY else 1)
+    if a.check:   # 새 카드가 없어도 공개 Lens·묶음 날짜가 오늘이 아니면 돈다(12/12 석스님 — 묶음이 12/10에 멈춰 있었음)
+        bd = jload(os.path.join(a.hub, 'core', 'brief', 'lens', 'bundle.json'), {}) or {}
+        sys.exit(0 if not new and pub_latest.get('date') == TODAY and bd.get('date') == TODAY else 1)
     try:   # 5판: 오늘의 인뎁스(1~2편) — 장부 판단과 따로, 모델 없이 먼저 써 둔다
         dp = deep_today(a.ledger, cards)
         jsave(os.path.join(a.hub, 'core', 'brief', 'lens', 'deep.json'), dp)
