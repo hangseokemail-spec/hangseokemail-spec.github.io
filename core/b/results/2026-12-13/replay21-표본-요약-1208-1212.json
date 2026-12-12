@@ -1,0 +1,125 @@
+{
+ "asof": "2026-12-12",
+ "at": "2026-12-13T08:57+09:00",
+ "since": "2026-12-08",
+ "editions": 5,
+ "sources": {
+  "slate-items": 2,
+  "slate-shadow": 3
+ },
+ "arms": {
+  "old": {
+   "y5": {
+    "n": 9,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 9
+   },
+   "Y4": {
+    "n": 9,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 9
+   },
+   "Y8": {
+    "n": 9,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 9
+   }
+  },
+  "new": {
+   "y5": {
+    "n": 9,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 9
+   },
+   "Y4": {
+    "n": 9,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 9
+   },
+   "Y8": {
+    "n": 9,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 9
+   }
+  },
+  "used": {
+   "y5": {
+    "n": 15,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 15
+   },
+   "Y4": {
+    "n": 15,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 15
+   },
+   "Y8": {
+    "n": 15,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 15
+   }
+  },
+  "pub": {
+   "y5": {
+    "n": 15,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 15
+   },
+   "Y4": {
+    "n": 15,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 15
+   },
+   "Y8": {
+    "n": 15,
+    "cap": 0,
+    "hit": 0,
+    "wait": 0,
+    "nolabel": 15
+   }
+  }
+ },
+ "first": {
+  "unit": "card",
+  "events": 0,
+  "earliest": {
+   "old": 0,
+   "new": 0,
+   "used": 0,
+   "pub": 0
+  },
+  "only_earliest": {
+   "old": 0,
+   "new": 0,
+   "used": 0,
+   "pub": 0
+  }
+ },
+ "labels": {
+  "preempt": 0,
+  "replay": 0
+ },
+ "_설명": "결정 21번 그림자 재생(slate_replay.py) — 갈래 old 옛 순서·new 현행 점수순·used 실제 배치순·pub 공개 판 1~3위. cap=포착(방향 무관)·hit=적중, earliest=큰 사건(포착 1)을 가장 이른 판 상위 3에 넣은 횟수. 숫자만 — 카드·종목 이름 없음. 1/10 월간 판정용."
+}

@@ -10,6 +10,8 @@
         # slate의 index_ids(05:40 선정 때 본 발표)와 지금 index_changes.json 범위의 차집합 → 편집 진행이 누락분만 배정
         # 끝 코드 0 = 새 발표 없음(또는 대기판이 이미 다룸) · 2 = 배정할 새 발표 있음(목록 출력)
     python3 core/brief/tools/index_diff.py late  --date D [--out …]          # 08:40 늦은 재료 감사 — 잠긴(공개) 판이 범위 발표를 다뤘나 → 낮 개정판 후보
+    python3 core/brief/tools/index_diff.py watch [--now HH:MM]              # 서버 index-watch 06:20·07:40 줄 끝(토큰 0): 오늘 판 slate가 있으면 diff → draft/<판>/index-diff-<HHMM>.json, 배정할 것이 있으면 hq 편지
+    python3 core/brief/tools/index_diff.py late  --date D --out … --letter core/signal/hq/inbox   # 서버 brief-late-audit 08:40 — 끝 코드 2면 낮 개정판 줄(brief-revise-<MMDD> --midday) 초안을 담은 hq 편지
     python3 core/brief/tools/index_diff.py selftest
 코드는 순서·목록만 낸다(판단 문장 없음). 표준 라이브러리만.
 """
@@ -205,6 +207,101 @@ def late(ed, doc=None, locked_dir=LOCKED, editions=EDITIONS, now=None):
                   'revised_today': len(revs), 'revise_max': win.get('max', 1), 'revise_until': win.get('until', '13:00')}
 
 
+LETTERS = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+DRAFT = os.path.join(HUB, 'core', 'brief', 'draft')
+HOLD = os.path.join(HUB, 'core', 'brief', 'hold')
+WATCH_SLOTS = ('06:20', '07:40')   # index-watch 회차 중 판 만들기 전(06:20)·잠금 전(07:40)만 — 12:40·21:40·05:20은 diff 안 함
+
+
+def _md_groups(gs):
+    out = []
+    for g in gs:
+        tk = ', '.join(g.get('tickers') or []) or '-'
+        out.append(f"- {g.get('index')}({g.get('tier')}) · {'·'.join(g.get('kinds') or [])} · 티커 {tk} · id {', '.join(g.get('ids') or [])}" +
+                   (f" — {g['rep'].get('title')}" if isinstance(g.get('rep'), dict) and g['rep'].get('title') else ''))
+    return '\n'.join(out) or '- (없음)'
+
+
+def write_letter(folder, slug, title, body, urgent=True, now=None):
+    """hq 편지 한 장(같은 이름이 있으면 덮지 않음 — 하루 같은 회차 한 장)."""
+    now = now or dt.datetime.now(KST)
+    os.makedirs(folder, exist_ok=True)
+    p = os.path.join(folder, f"{now:%Y%m%d-%H%M}-{slug}.md")
+    if os.path.exists(p):
+        return p
+    head = f"# {title}\n- 보낸 곳: 서버(index_diff.py) · 받는 곳: hq · 급함: {'즉시' if urgent else '다음 정기'} · 종류: 알림\n\n"
+    open(p, 'w', encoding='utf-8').write(head + body.rstrip() + '\n')
+    return p
+
+
+def revise_job(ed, now=None):
+    """낮 개정판 한 번짜리 작업 줄 초안(jobs.json에 넣을 모양 — 기존 brief-revise-<MMDD>와 같음 + --midday)."""
+    now = now or dt.datetime.now(KST)
+    win = edrules.get('revise_window', ed, None) or {}
+    until = win.get('until', '13:00')
+    mmdd = ed[5:7] + ed[8:10]
+    return {'name': f'brief-revise-{mmdd}', 'lane': 'signal', 'repo': 'hangseokemail-spec.github.io', 'priority': 9,
+            'checkouts': [{'repo': 'seoks-ledger', 'link': '{tmp}/ledger'}],
+            'cmd': [f'LEDGER_DIR="$RUNNER_TMP/ledger" python3 core/brief/tools/lock.py --revise --midday --date {ed} --src core/brief/hold/{ed}-rev --why "<빠진 것 한 줄>"'],
+            'timeout_min': 6,
+            'commit': {'paths': ['core/brief/editions', 'core/brief/hub.json', 'core/brief/check'],
+                       'message': f'석스 브리프 {ed} 개정판(서버 lock --revise --midday — 늦은 재료 감사)', 'theirs': True},
+            'where': 'server', 'where_why': 'numfill이 서버 시세 풀을 읽음', 'mem_mb': 90, 'mem_src': 'brief-lock과 같음',
+            'once': f'{ed}T<HH:MM>', 'once_until': f'{ed}T{until}',
+            'note': '결정 15번 낮 개정판 — index_diff.py late 끝 코드 2(major 지수 발표 빠짐)에서 만든 초안. hold/<판>-rev/front.json을 고친 뒤 once 시각을 넣는다'}
+
+
+def watch(now=None, hub_draft=DRAFT, hold=HOLD, letters=LETTERS, doc=None, locked_dir=LOCKED):
+    """index-watch 줄 끝 — 오늘(KST) 판 slate가 있을 때만 diff. 끝 코드 0(할 것 없음·건너뜀) · 2(배정할 것 → 편지) · 1(입력 깨짐)."""
+    now = now or dt.datetime.now(KST)
+    hm = now.strftime('%H:%M')
+    slot = os.environ.get('RUNNER_SLOT') or hm
+    if slot not in WATCH_SLOTS:
+        print(f'index_diff watch: {slot} 회차는 diff 안 함({"·".join(WATCH_SLOTS)}만)', file=sys.stderr)
+        return 0, None
+    ed = now.strftime('%Y-%m-%d')
+    sp = os.path.join(hub_draft, ed, 'slate.json')
+    if not os.path.exists(sp):
+        print(f'index_diff watch: {ed} slate 없음 — 판 없는 날이거나 아직 선정 전(건너뜀)', file=sys.stderr)
+        return 0, None
+    sl = jload(sp, None)
+    if not isinstance(sl, dict) or not isinstance(sl.get('index_ids'), list):
+        raise InputError(f'slate 못 읽음 또는 index_ids 없음({sp})')
+    fr = jload(os.path.join(hold, ed, 'front.json'), None) if slot == '07:40' else None
+    if isinstance(fr, dict) and 'front' in fr:
+        fr = fr['front']
+    g, meta = diff(ed, sl, fr, doc, locked_dir)
+    todo = [x for x in g if not x.get('covered')]
+    out = {'ed': ed, 'at': now.isoformat(timespec='minutes'), 'slot': slot, 'by': 'index-watch(서버)', **meta,
+           'new': [_brief(x) for x in g], 'todo': len(todo),
+           '_설명': '05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(RUN-front 2절). 서버 index-watch가 06:20·07:40에 코드로 씀'}
+    op = os.path.join(hub_draft, ed, f"index-diff-{slot.replace(':', '')}.json")
+    open(op, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, indent=1) + '\n')
+    print(f"지수 차집합(watch) {ed} {slot} — 선정 때 {meta['seen']} · 지금 {meta['now']} · 새로 {meta['new']} · 배정할 것 {len(todo)}", file=sys.stderr)
+    if not todo:
+        return 0, op
+    body = (f"오늘 판({ed}) 05:40 선정 뒤 새 지수 발표 중 대기판이 아직 안 다룬 것 {len(todo)}묶음({slot} 회차, 서버 코드).\n\n"
+            f"{_md_groups([_brief(x) for x in todo])}\n\n"
+            f"- 자료: `{os.path.relpath(op, HUB)}`\n"
+            "- 할 것(편집 진행, RUN-front 2절): 같은 지수 기사가 있으면 그 기자에게 '기존 기사 갱신', 없으면 남은 손이 가장 적은 기자에게 새 건. 08:20 잠금 전까지.\n"
+            "- 잠금 뒤 들어오면 08:40 늦은 재료 감사(brief-late-audit) → 낮 개정판 또는 다음 판 필수 이월.\n\n## 막힌 것\n없음\n")
+    write_letter(letters, f'지수차집합-{slot.replace(":", "")}', f'지수 변경 누락분 {len(todo)}묶음 — {ed} 판 {slot}', body, urgent=True, now=now)
+    return 2, op
+
+
+def late_letter(ed, miss, meta, out_path, letters=LETTERS, now=None):
+    now = now or dt.datetime.now(KST)
+    job = revise_job(ed, now)
+    body = (f"오늘 판({ed}) 공개본이 범위 안 major 지수 발표를 다루지 않았다(08:40 늦은 재료 감사, 서버 코드). 개정판 {meta['revised_today']}/{meta['revise_max']} · {meta['revise_until']} KST 전만.\n\n"
+            f"{_md_groups([_brief(x) for x in miss])}\n\n"
+            f"- 감사 자료: `{os.path.relpath(out_path, HUB) if out_path else '-'}`\n"
+            "- 기준(RUN-front 5-2절): ① major 지수 편입·편출·정기 변경 누락(이 편지) ② 총평 결론을 뒤집을 사건 누락(편집장 판단).\n"
+            f"- 낮 개정판 길: `core/brief/hold/{ed}-rev/front.json`에 그 꼭지를 더한 판 → 아래 줄을 `core/runner/jobs.json`에 넣고 once 시각을 채움(새 정기 예약 없음). 13:00이 지나면 다음 판 필수 이월(slate가 '직전 잠금 이후 미처리'로 다시 넣음 — 따로 할 일 없음).\n\n"
+            "```json\n" + json.dumps(job, ensure_ascii=False, indent=1) + "\n```\n\n"
+            "## 전략실이 정할 것\n- 낮 개정판을 낼지. 제 안: A — 13:00 전이면 위 줄로 개정판(하루 1번), 지났으면 이월.\n")
+    return write_letter(letters, '늦은재료감사', f'늦은 재료 감사 — {ed} 판 major 지수 발표 빠짐 {meta["major_miss"]}', body, urgent=True, now=now)
+
+
 def _brief(g):
     return {k: g.get(k) for k in ('index', 'tier', 'kinds', 'ids', 'tickers', 'rep', 'covered') if k in g}
 
@@ -255,20 +352,47 @@ def selftest():
     assert 'ix:a' not in {x['id'] for x in scope_items('2026-12-15', doc, ld)[0]}
     # 12/14 판 이전 규칙(index_scope 없음) → 36시간만
     assert {x['id'] for x in scope_items('2026-12-14', doc, ld)[0]} <= {'ix:b', 'ix:c', 'ix:a'}
+    # watch — 회차 밖은 건너뜀, slate 없으면 건너뜀, 배정할 것 있으면 파일+편지(끝 코드 2)
+    dr, hd, lt = os.path.join(tmp, 'draft'), os.path.join(tmp, 'hold'), os.path.join(tmp, 'letters')
+    old = os.environ.pop('RUNNER_SLOT', None)
+    try:
+        assert watch(dt.datetime(2026, 12, 15, 12, 40, tzinfo=KST), dr, hd, lt, doc, ld) == (0, None)
+        assert watch(dt.datetime(2026, 12, 15, 7, 40, tzinfo=KST), dr, hd, lt, doc, ld) == (0, None)
+        os.makedirs(os.path.join(dr, '2026-12-15'))
+        json.dump({'index_ids': ['ix:a', 'ix:b']}, open(os.path.join(dr, '2026-12-15', 'slate.json'), 'w'))
+        rc, op = watch(dt.datetime(2026, 12, 15, 7, 40, tzinfo=KST), dr, hd, lt, doc, ld)
+        assert rc == 2 and op.endswith('index-diff-0740.json') and len(os.listdir(lt)) == 1, (rc, op)
+        os.makedirs(os.path.join(hd, '2026-12-15'))
+        json.dump({'front': {'hot': [{'title': 'ZZ S&P 500 편출', 'fact': ['가']}]}}, open(os.path.join(hd, '2026-12-15', 'front.json'), 'w'))
+        rc, _ = watch(dt.datetime(2026, 12, 15, 7, 41, tzinfo=KST).replace(minute=40), dr, hd, os.path.join(tmp, 'l2'), doc, ld)
+        assert rc == 0 and not os.path.exists(os.path.join(tmp, 'l2')), rc
+        p = late_letter('2026-12-15', miss, mm, None, os.path.join(tmp, 'l3'), now=dt.datetime(2026, 12, 15, 8, 40, tzinfo=KST))
+        t = open(p, encoding='utf-8').read()
+        assert '--midday' in t and 'brief-revise-1215' in t and '2026-12-15T13:00' in t, t[:300]
+    finally:
+        if old is not None:
+            os.environ['RUNNER_SLOT'] = old
     print('index_diff selftest 통과 — 36시간 ∪ 직전 잠금 이후 미처리 · 차집합 · 대기판이 다룬 것 표시')
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['scope', 'diff', 'late', 'selftest'])
+    ap.add_argument('cmd', choices=['scope', 'diff', 'late', 'watch', 'selftest'])
     ap.add_argument('--date')
     ap.add_argument('--slate')
     ap.add_argument('--front')
     ap.add_argument('--out')
+    ap.add_argument('--letter', help='late: 끝 코드 2면 이 폴더에 hq 편지(낮 개정판 줄 초안)')
     a = ap.parse_args()
     if a.cmd == 'selftest':
         selftest()
         return 0
+    if a.cmd == 'watch':
+        try:
+            return watch()[0]
+        except InputError as e:
+            print(f'입력 오류: {e}', file=sys.stderr)
+            return 1
     if not a.date:
         print('--date 필요')
         return 1
@@ -302,6 +426,8 @@ def _run(a):
         miss, meta = late(a.date)
         out = {'ed': a.date, 'at': dt.datetime.now(KST).isoformat(timespec='minutes'), **meta, 'miss': [_brief(x) for x in miss]}
         rc = 2 if meta['major_miss'] and meta['revised_today'] < meta['revise_max'] else 0
+        if rc == 2 and a.letter:
+            print('편지:', late_letter(a.date, miss, meta, a.out, a.letter), file=sys.stderr)
         print(f"늦은 재료 감사 {a.date} — 범위 {meta['groups']} · 빠짐 {len(miss)}(major {meta['major_miss']}) · 개정판 {meta['revised_today']}/{meta['revise_max']}", file=sys.stderr)
     s = json.dumps(out, ensure_ascii=False, indent=1)
     if a.out:

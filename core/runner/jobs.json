@@ -4238,17 +4238,20 @@
    ],
    "late_ok_min": 60,
    "cmd": [
-    "python3 core/data/index_watch.py run --hub ."
+    "python3 core/data/index_watch.py run --hub .",
+    "python3 core/brief/tools/index_diff.py watch || [ $? -eq 2 ]"
    ],
    "commit": {
     "paths": [
-     "core/data/index_changes.json"
+     "core/data/index_changes.json",
+     "core/brief/draft",
+     "core/signal/hq/inbox"
     ],
     "message": "지수 변경 {kst_date} {kst_hm}(서버) — 편입·편출·정기 변경",
     "theirs": true,
     "always": true
    },
-   "note": "석스님 12/12 15:58 \"나스닥 편입 종목 발표 … 지수 변경 이런 건 무조건 실어 줘야 함\". S&P 500·Nasdaq-100·다우·S&P 400/600·러셀 편입·편출·정기 변경 발표(최근 4일, 제목 정규화로 중복 제거, 티커는 (Nasdaq: X)·(NYSE: X) 꼴만) → core/data/index_changes.json. 06:20은 브리프 판단 전, 07:40은 잠금(08:20) 전, 12:40·21:40은 미국 장 전후 발표(S&P DJI는 보통 미 동부 17:15 뒤 = 한국 07:15). 브리프 핫이슈 반드시 싣기(RUN-front 맨 위 상자·brief_select 지수 변경 자리·checks '지수 변경 빠짐'). 회차당 약 13호출",
+   "note": "석스님 12/12 15:58 \"나스닥 편입 종목 발표 … 지수 변경 이런 건 무조건 실어 줘야 함\". S&P 500·Nasdaq-100·다우·S&P 400/600·러셀 편입·편출·정기 변경 발표(최근 4일, 제목 정규화로 중복 제거, 티커는 (Nasdaq: X)·(NYSE: X) 꼴만) → core/data/index_changes.json. 06:20은 브리프 판단 전, 07:40은 잠금(08:20) 전, 12:40·21:40은 미국 장 전후 발표(S&P DJI는 보통 미 동부 17:15 뒤 = 한국 07:15). 브리프 핫이슈 반드시 싣기(RUN-front 맨 위 상자·brief_select 지수 변경 자리·checks '지수 변경 빠짐'). 회차당 약 13호출 · 12/13 GPT 검토 결정 8번(B 실행기 ④, 전략실 위임): 줄 끝 index_diff.py watch — 06:20·07:40 회차만(RUNNER_SLOT), 오늘 판 draft/<판>/slate.json이 있을 때 index_ids와 차집합 → draft/<판>/index-diff-<HHMM>.json(07:40은 hold 대기판과 대조), 배정할 것이 있으면 hq 편지(급함 즉시). 끝 코드 2는 성공으로 봄. 토큰 0",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
@@ -8435,6 +8438,37 @@
    "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용)"
   },
   {
+   "name": "brief-late-audit",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 8,
+   "cron": [
+    "40 8 * * 2-6"
+   ],
+   "late_ok_min": 40,
+   "after": [
+    "brief-release"
+   ],
+   "daily": true,
+   "cmd": [
+    "D=$(TZ=Asia/Seoul date +%F); test -f \"core/brief/editions/$D.json\" || test -f \"core/brief/locked/$D.json\" || { echo \"$D 판 없음 — 건너뜀\"; exit 0; }; python3 core/brief/tools/index_diff.py late --date \"$D\" --out \"core/brief/check/$D-late.json\" --letter core/signal/hq/inbox || [ $? -eq 2 ]"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/brief/check",
+     "core/signal/hq/inbox"
+    ],
+    "message": "brief-late-audit: 늦은 재료 감사 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "공개 판·지수 수집 파일만 읽음 — 코드만(토큰 0)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/13 GPT 검토 결정 15번 낮 개정판(B 실행기 ④, 전략실 위임): 08:40 index_diff.py late — 공개 판이 범위(36시간 ∪ 직전 잠금 이후 미처리, 위 끝 = 감사 시각)의 major 지수 발표를 다뤘나 → core/brief/check/<판>-late.json. 끝 코드 2(major 빠짐·오늘 개정판 0)면 hq 편지에 낮 개정판 한 번짜리 줄 초안(brief-revise-<MMDD>, lock.py --revise --midday, once_until 13:00)을 담음 — 전략실이 hold/<판>-rev를 고치고 줄을 넣음(새 정기 예약 없음). RUN-front 5-2절"
+  },
+  {
    "name": "seokonomy-week",
    "lane": "paper",
    "repo": "hangseokemail-spec.github.io",
@@ -12540,6 +12574,51 @@
    ],
    "where_why": "비공개 장부 카드와 서버 시세 풀·yf_est 이력 — 코드만(토큰 0)",
    "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산. 12/9 B(D-hq-2026-12-09-6 4번): 이어서 rooms_score.py → core/thesis/rooms_score.json(방별 숫자, 비공개 방 private:<번호>), 지정 방 4주 연속 부진이면 hq 편지 한 장."
+  },
+  {
+   "name": "slate-replay",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 4,
+   "cron": [
+    "55 23 * * 0"
+   ],
+   "after": [
+    "brain-preempt"
+   ],
+   "late_ok_min": 180,
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "추정(brain-preempt와 같은 맥락, 갈래 카드 몇십 장)",
+   "timeout_min": 8,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/slate_replay.py run --since 2026-12-15"
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/brief/replay21.json"
+     ],
+     "message": "슬레이트 그림자 재생 요약 {kst_date}(서버 slate-replay — 숫자만)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "digest/replay21.jsonl"
+     ],
+     "message": "슬레이트 그림자 재생 줄 {kst_date}(서버 slate-replay)"
+    }
+   ],
+   "where_why": "라벨이 비공개 장부(digest/preempt.jsonl)와 서버 시세 풀에 있음 — 코드만(토큰 0)",
+   "note": "12/13 GPT 검토 결정 21번(B 실행기 ④, 전략실 위임): 얼린 후보(vault/slate/<판>.json)로 옛 순서·현행 점수순·실제 배치순(+공개 판) 상위 3 그림자 재생 — 갈래·창(y5·Y4·Y8)별 포착·적중·대기, 큰 사건을 가장 이른 판 상위 3에 넣은 갈래. 일요일 brain-preempt 뒤 주 1회, 1/10 월간 판정에서 읽음. 공개 요약은 숫자만"
   },
   {
    "name": "brain-metrics",

@@ -1,0 +1,49 @@
+{
+ "ed": "2026-12-12",
+ "source": "slate-shadow",
+ "published": true,
+ "top3": {
+  "old": [
+   "cl:2026-12-12:jensen-hearing-rental",
+   "cl:2026-12-12:nscale-board-sale",
+   "cl:2026-12-12:nvda-receivables-guarantee"
+  ],
+  "new": [
+   "cl:2026-12-12:cat-power-names-hit",
+   "cl:2026-12-12:nand-contract-mu-preview",
+   "cl:2026-12-12:asic-shipments-85"
+  ],
+  "used": [
+   "cl:2026-12-12:cat-power-names-hit",
+   "cl:2026-12-12:nand-contract-mu-preview",
+   "cl:2026-12-12:asic-shipments-85"
+  ],
+  "pub": [
+   "cl:2026-12-12:cat-power-names-hit",
+   "cl:2026-12-12:nand-contract-mu-preview",
+   "cl:2026-12-12:asic-shipments-85"
+  ]
+ },
+ "covers": {
+  "pub": [
+   [
+    "cl:2026-12-12:cat-power-names-hit",
+    "cl:2026-12-12:gs-compute-debt",
+    "cl:2026-12-12:bloom-onsite-survey",
+    "cl:2026-12-12:nscale-board-sale",
+    "cl:2026-12-12:ai-dc-35-setbacks",
+    "cl:2026-12-12:ercot-audit-94"
+   ],
+   [
+    "cl:2026-12-12:nand-contract-mu-preview",
+    "cl:2026-12-12:kr-export-dram-record",
+    "cl:2026-12-12:asia-selloff-kospi"
+   ],
+   [
+    "cl:2026-12-12:asic-shipments-85",
+    "cl:2026-12-12:avgo-frontier-only"
+   ]
+  ]
+ },
+ "cands": 0
+}
