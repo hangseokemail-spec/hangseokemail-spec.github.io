@@ -14,7 +14,7 @@ Antigravity(agy, 서버 일감 통로)와 제미나이 앱 채팅은 한도가 �
   python3 core/agents/gemchat/gemchat.py daily  — daily/*.md 틀로 오늘 일감(req/<YYYYMMDD>-<틀 이름>.md)을 만듦(이미 있으면 건너뜀).
     매일 도는 일감은 결과가 와도 hq 편지를 쓰지 않음(out/에만 — 날마다 편지가 쌓이지 않게, 2026-12-09).
 """
-import datetime as dt, glob, json, os, re, subprocess, sys, tempfile
+import datetime as dt, glob, json, os, re, subprocess, sys, tempfile, time
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -23,6 +23,9 @@ STATE = os.path.join(HERE, 'state.json')
 REMOTE = os.environ.get('DRIVE_REMOTE', 'seoks-drive:')
 INBOX = 'AI/Seoks App/제미나이 일감'
 OUTBOX = 'AI/Seoks App/제미나이 결과'
+# 폴더 id로 바로 읽기(경로를 한 단계씩 찾는 호출을 줄여 드라이브 한도에 덜 걸림) — 12/12 드라이브 커넥터로 확인한 id
+OUTBOX_ID = os.environ.get('GEMCHAT_OUTBOX_ID', '1ugf0Nhc_tiVWqg4wka2vnezrfl8lhPPj')
+SCAN_ROOT = os.environ.get('GEMCHAT_SCAN_ROOT', '0') == '1'   # 내 드라이브 맨 위 훑기는 한도를 많이 먹어 기본 끔
 RC = ['--drive-export-formats', 'txt', '--low-level-retries', '5', '--retries', '2', '--timeout', '60s', '--tpslimit', '4']
 STALE_H = 30
 DAILY_DIR = os.path.join(HERE, 'daily')
@@ -56,7 +59,22 @@ def now():
 
 
 def rclone(args, timeout=120):
-    return subprocess.run(['rclone'] + args + RC, capture_output=True, text=True, timeout=timeout)
+    """12/12 11:5x 전략실(서버에서 직접 확인): rclone 기본 공용 클라이언트가 드라이브 API 'RATE_LIMIT_EXCEEDED'에 자주 걸려
+    목록이 빈 채로 끝났다(오류를 안 보고 '받을 것 0') — 한도 오류면 20·40초 쉬고 다시, 시간 초과는 실패로 돌려줌."""
+    r = None
+    for wait in (0, 20, 40):
+        if wait:
+            time.sleep(wait)
+        try:
+            r = subprocess.run(['rclone'] + args + RC, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(args, 124, '', 'timeout')
+        if r.returncode == 0 or not re.search(r'rateLimitExceeded|RATE_LIMIT|userRateLimit|403', r.stderr or ''):
+            break
+        print('rclone 드라이브 한도 — 다시', args[0], file=sys.stderr)
+    if r.returncode != 0:
+        print('rclone 실패', args[0], (r.stderr or '')[-200:].replace('\n', ' '), file=sys.stderr)
+    return r
 
 
 def load_state():
@@ -103,6 +121,13 @@ def push(st, dry=False):
 
 
 def listing(path):
+    if path == OUTBOX and OUTBOX_ID:
+        r = rclone(['lsjson', REMOTE, '--drive-root-folder-id', OUTBOX_ID, '--files-only', '--no-mimetype', '--max-depth', '1'])
+        if r.returncode == 0:
+            try:
+                return json.loads(r.stdout or '[]')
+            except ValueError:
+                return []
     r = rclone(['lsjson', REMOTE + path, '--files-only', '--no-mimetype', '--max-depth', '1'])
     if r.returncode != 0:
         return []
@@ -123,7 +148,7 @@ def move(src_dir, name, dst_dir):
 
 def pull(st, dry=False):
     got = []
-    found = [(OUTBOX, it) for it in listing(OUTBOX)] + [('', it) for it in listing('')]
+    found = [(OUTBOX, it) for it in listing(OUTBOX)] + ([('', it) for it in listing('')] if SCAN_ROOT else [])
     for d, it in found:
         name = it.get('Name', '')
         m = re.match(r'^\[제미나이결과\]\s*([0-9A-Za-z가-힣_.\-]+)', name)
@@ -134,7 +159,9 @@ def pull(st, dry=False):
             continue
         if rid in st['got']:
             continue
-        r = rclone(['cat', f'{REMOTE}{d + "/" if d else ""}{name}'])
+        r = (rclone(['cat', f'{REMOTE}{name}', '--drive-root-folder-id', OUTBOX_ID]) if d == OUTBOX and OUTBOX_ID else None)
+        if r is None or r.returncode != 0 or not r.stdout.strip():
+            r = rclone(['cat', f'{REMOTE}{d + "/" if d else ""}{name}'])
         if r.returncode != 0 or not r.stdout.strip():
             continue
         txt = r.stdout.replace('\r\n', '\n').lstrip('﻿').strip()
