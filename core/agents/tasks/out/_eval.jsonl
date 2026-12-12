@@ -218,3 +218,4 @@
 {"at": "2026-12-12T21:27:14+09:00", "id": "20261212-gpt-brief-1215-check-2", "who": "gpt", "route": null, "model": "codex", "sec": 101, "tokens": null, "kind": "code", "title": "12/15(화) 6호 새 틀 — 지시문과 검사 모순 찾기"}
 {"at": "2026-12-12T21:32:00+09:00", "id": "20261212-gpt-brief-app-review-2", "who": "gpt", "route": null, "model": "codex", "sec": 283, "tokens": null, "kind": "code", "title": "브리프 app.js·hot.js 검토 + BB.cut 경쟁 조건"}
 {"at": "2026-12-12T21:33:48+09:00", "id": "20261212-gpt-brief-past-gaps-2", "who": "gpt", "route": null, "model": "codex", "sec": 105, "tokens": null, "kind": "code", "title": "지난 호 빈 칸 정리(맥박·신고가 칩)"}
+{"at": "2026-12-12T21:34:36+09:00", "id": "20261212-gpt-brief-wind-past-2", "who": "gpt", "route": null, "model": "codex", "sec": 45, "tokens": null, "kind": "code", "title": "지난 호 '자세히' 겹창도 그날 값으로"}
