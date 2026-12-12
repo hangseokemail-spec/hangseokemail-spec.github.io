@@ -277,8 +277,10 @@ def meaning_check(front):
             out.append(_f(f'front.meaning.{k}', f'오늘의 의미 {k} 빠짐', 'judge'))
     ld = m.get('lead')   # 12/12 석스님: 세 칸 → 대장 업종 칸(meaning.lead{text,talk}). 옛 판의 axes는 그대로 통과
     if isinstance(ld, dict):
-        if not (ld.get('text') or '').strip():
+        if not isinstance(ld.get('text'), str) or not ld['text'].strip():
             out.append(_f('front.meaning.lead', '대장 업종 한 단락(text) 빠짐', 'judge'))
+    elif str((front or {}).get('ed') or (front or {}).get('edition') or '9999') >= '2026-12-15' and not m.get('axes'):
+        out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐 — 12/15 판부터', 'judge'))
     elif not isinstance(m.get('axes'), dict) or any(a not in m['axes'] for a in AXES):
         out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐', 'judge'))
     if not isinstance(m.get('fork'), dict) or not (m['fork'].get('text') or '').strip():

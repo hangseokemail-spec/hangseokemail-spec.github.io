@@ -141,7 +141,9 @@ def load():
                    'h52': x.get('h52') if x.get('h52') is not None else (hl.get(t) or {}).get('h'),
                    'd1': r.get('d1'), 'w1': r.get('w1'), 'm1': r.get('m1'), 'm3': r.get('m3'),
                    'stage': x.get('st'), 'tt': x.get('tt'), 'phase': x.get('p')}
-    return idx.get('asof') or hl and (jload(os.path.join(CH, 'data', 'hilo.json'), {}) or {}).get('asof'), rows, spy, ko
+    dates = {'index': str(idx.get('asof') or '')[:10], 'hilo': str((jload(os.path.join(CH, 'data', 'hilo.json'), {}) or {}).get('asof') or '')[:10],
+             'sectors': str(sec.get('asof') or '')[:10]}
+    return dates, rows, spy, ko, len(sub) > len(EXTRA_SUB)
 
 
 def groups(rows, ko):
@@ -172,10 +174,24 @@ def build(asof, rows, spy, ko):
                     'hi': 100.0 * sum(1 for x in hir if x >= -10) / len(hir) if hir else None,
                     'ld': float(sum(1 for x in rsr if x >= 85)),
                     'd1': (med(r['d1'] for r in M) - base['d1']) if med(r['d1'] for r in M) is not None and base.get('d1') is not None else None}
-    P = {k: dict(zip(ids, pctile([raw[g][k] for g in ids]))) for k in W}
-    score = {g: round(sum(W[k] * P[k][g] for k in W), 1) for g in ids}
+        raw[gid]['valid'] = sum(1 for r in M if r['m1'] is not None and r['rs'] is not None)
+    # 12/12 GPT 검토: 값이 있는 종목이 4개 미만이거나 구성원의 80% 미만이면 순위에서 뺌(한 종목이 중앙값을 정하지 않게)
+    ids = [g for g in ids if raw[g]['valid'] >= 4 and raw[g]['valid'] >= .8 * len(G[g]['members'])]
+    # 백분위·상위 25% 기준은 서로 겹치지 않는 GICS 무리로만 — 주제 무리는 같은 분포에 대 보아 자리만 매김(이중 집계 막기)
+    gics = [g for g in ids if G[g]['kind'] == 'gics']
+
+    def pos(k, x):
+        ok = sorted(raw[g][k] for g in gics if raw[g][k] is not None)
+        if x is None or len(ok) < 2:
+            return 50.0
+        return 100.0 * (sum(1 for y in ok if y < x) + (sum(1 for y in ok if y == x) - 1) / 2) / (len(ok) - 1)
+    score = {g: round(sum(W[k] * max(0.0, min(100.0, pos(k, raw[g][k]))) for k in W), 1) for g in ids}
     order = sorted(ids, key=lambda g: (-score[g], -(raw[g]['m1'] or -99)))
-    rank = {g: i + 1 for i, g in enumerate(order)}
+    gorder = [g for g in order if G[g]['kind'] == 'gics']
+    rank = {g: i + 1 for i, g in enumerate(gorder)}
+    for g in order:   # 주제 무리 = 그 점수가 GICS 줄에서 설 자리
+        if G[g]['kind'] == 'theme':
+            rank[g] = 1 + sum(1 for x in gorder if score[x] > score[g])
 
     def leaders(gid):
         M = sorted((rows[t] for t in G[gid]['members']), key=lambda r: (-(r['rs'] or 0), -(r['m1'] or -99)))
@@ -198,25 +214,25 @@ def build(asof, rows, spy, ko):
     top, seen = [], []
     for gid in order:
         mem = set(G[gid]['members'])
-        if any(len(mem & s) / len(mem) > .5 for s in seen):
+        if any(len(mem & s) / min(len(mem), len(s)) > .5 for s in seen):
             continue
         top.append(card(gid))
         seen.append(mem)
         if len(top) >= 5:
             break
-    weak = [card(g) for g in order[::-1][:3]]
-    q = max(1, round(len(order) * .25))
+    weak = [card(g) for g in gorder[::-1][:3]]
+    q = max(1, round(len(gorder) * .25))
     axes = {}
     for k, (label, gid) in AXIS_GROUPS.items():
-        if gid in rank:
+        if gid in rank and gid in ids:
             c = card(gid)
-            axes[k] = {'label': label, 'group': c['name'], 'rank': c['rank'], 'of': len(order), 'in_top': c['rank'] <= q,
+            axes[k] = {'label': label, 'group': c['name'], 'rank': c['rank'], 'of': len(gorder), 'in_top': c['rank'] <= q,
                        'rel_m1': c['rel']['m1'], 'leaders_held': c['leaders_held'], 'leaders_n': len(c['leaders'])}
     sec = [x for x in (jload(os.path.join(CH, 'data', 'sectors.json'), {}) or {}).get('list') or [] if x.get('etf') != 'SPY']
     big = sorted(({'etf': x['etf'], 'name': x.get('s'), 'rel_m1': round(x['m1'] - base['m1'], 1), 'rel_m3': round(x['m3'] - base['m3'], 1)}
                   for x in sec if x.get('m1') is not None and x.get('m3') is not None and base.get('m1') is not None and base.get('m3') is not None),
                  key=lambda x: -(x['rel_m1'] * .6 + x['rel_m3'] * .4))
-    return {'v': 1, 'asof': asof, 'groups_n': len(order), 'top_q': q, 'base': base, 'big': big[:3],
+    return {'v': 2, 'asof': asof, 'groups_n': len(gorder), 'top_q': q, 'base': base, 'big': big[:3],
             'lead': top[0] if top else None, 'chase': top[1:5], 'weak': weak, 'axes': axes,
             'rule': '무리 점수 = S&P 대비 1달 0.30·3달 0.25·1주 0.10 초과 등락(중앙값) + RS 80↑ 비율 0.10 + 52주 고점 10% 안 비율 0.10 + RS 85↑ 종목 수 0.15, 무리 사이 백분위'}
 
@@ -238,7 +254,8 @@ def hist_rows():
 
 
 def with_history(doc, ed):
-    H = [h for h in hist_rows() if h.get('ed') != ed and h.get('asof') != doc.get('asof')]
+    a0 = str(doc.get('asof') or '')
+    H = sorted((h for h in hist_rows() if str(h.get('asof') or '') < a0), key=lambda h: str(h.get('asof')))   # 그날보다 앞선 거래일만(12/12 GPT 검토)
     lead = doc.get('lead') or {}
     lid = lead.get('id')
     streak = 1
@@ -273,11 +290,14 @@ def write(doc, row, ed):
     for p in (os.path.join(OUT, f'{ed}.json'), os.path.join(OUT, 'latest.json')):
         with open(p, 'w', encoding='utf-8') as f:
             json.dump(dict(doc, ed=ed), f, ensure_ascii=False, indent=1)
-    H = [h for h in hist_rows() if h.get('ed') != ed]
+    H = [h for h in hist_rows() if h.get('ed') != ed and h.get('asof') != row.get('asof')]   # 같은 거래일은 한 줄
     H.append(row)
-    with open(HIST, 'w', encoding='utf-8') as f:
+    H.sort(key=lambda h: str(h.get('asof')))
+    tmp = HIST + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
         for h in H:
             f.write(json.dumps(h, ensure_ascii=False) + '\n')
+    os.replace(tmp, HIST)
 
 
 def summary(doc):
@@ -298,7 +318,8 @@ def score_hist():
     if len(H) <= 20:
         print(f'채점할 줄 없음(쌓인 줄 {len(H)} — 21줄부터)')
         return 0
-    asof, rows, spy, _ = load()
+    _dates, rows, spy, _, _ok = load()
+    asof = _dates['index']
     h = H[-21]
     M = [rows[t] for t in h.get('members') or [] if t in rows]
     r = med(x['m1'] for x in M)
@@ -323,12 +344,26 @@ def main():
     a = ap.parse_args()
     if a.score:
         return score_hist()
-    asof, rows, spy, ko = load()
-    if not rows or not spy:
-        print('차트 엔진 자료 없음(chart/data/index.json·hilo.json·sectors.json)', file=sys.stderr)
+    dates, rows, spy, ko, has_sub = load()
+    bad = []
+    if not rows:
+        bad.append('종목 자료 없음(index·hilo)')
+    if any(spy.get(k) is None for k in ('d1', 'w1', 'm1', 'm3')):
+        bad.append('SPY 기준 등락 빠짐(sectors.json)')
+    if not has_sub:
+        bad.append('세부 업종 명부 못 읽음(chart/db/sp500.csv)')
+    if len(set(dates.values())) != 1:
+        bad.append(f'자료 기준일이 서로 다름 {dates} — 차트 엔진 갱신 중일 수 있음')
+    if bad:
+        print('대장 업종 판 안 씀: ' + ' · '.join(bad), file=sys.stderr)
         return 2
+    asof = dates['index']
     ed = a.date or str(asof)
-    doc, row = with_history(build(asof, rows, spy, ko), ed)
+    doc = build(asof, rows, spy, ko)
+    if not doc.get('lead'):
+        print('대장 업종 판 안 씀: 순위를 매길 무리 없음', file=sys.stderr)
+        return 2
+    doc, row = with_history(doc, ed)
     if not a.dry:
         write(doc, row, ed)
     if a.print or a.dry:

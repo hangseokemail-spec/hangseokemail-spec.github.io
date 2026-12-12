@@ -245,8 +245,12 @@ def check(front, brief, mode='pre'):
         # 12/12 석스님: 옆칸 AI·반도체·보안 세 칸 → '지금 시장을 이끄는 업종'(meaning.lead{text,talk}, 숫자는 lead_sector.py가 snap.lead에)
         ld = m.get('lead')
         if isinstance(ld, dict):
-            if not (ld.get('text') or '').strip():
+            if not isinstance(ld.get('text'), str) or not ld['text'].strip():
                 err.append('meaning.lead.text(대장 업종 한 단락) 빈 칸')
+            if ld.get('talk') is not None and not isinstance(ld.get('talk'), str):
+                err.append('meaning.lead.talk는 글(빈 칸 허용)')
+        elif str(ED) >= '2026-12-15':
+            err.append('meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)')
         elif m.get('axes') in (None, '', {}):
             err.append('meaning.lead 빈 칸 — 대장 업종 칸(RUN-judge 1절)')
         elif isinstance(m.get('axes'), dict) and set(m['axes']) != {'ai', 'semi', 'cyber'}:
@@ -816,11 +820,15 @@ def snap_now(asof):
         lp = os.path.join(ROOT, 'core', 'brief', 'lead', f'{ED}.json')
         if not os.path.exists(lp) and not REH:
             import subprocess
-            subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
-                           timeout=120, check=False, capture_output=True)
-        ld = jload(lp) if os.path.exists(lp) else jload(os.path.join(ROOT, 'core', 'brief', 'lead', 'latest.json'))
-        if isinstance(ld, dict) and ld.get('lead'):
+            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_sector.py'), '--date', ED],
+                               timeout=120, check=False, capture_output=True, text=True)
+            if r.returncode:
+                print(f'대장 업종 판 못 만듦(끝 코드 {r.returncode}): {(r.stderr or "").strip()[:200]} — 옆칸은 숫자 없이 글만', file=sys.stderr)
+        ld = jload(lp) if os.path.exists(lp) else None   # latest.json 대신 넣지 않음(12/12 GPT 검토 — 다른 날 숫자가 섞임)
+        if isinstance(ld, dict) and ld.get('lead') and str(ld.get('asof') or '')[:10] == str(asof or '')[:10]:
             out['lead'] = ld
+        elif isinstance(ld, dict):
+            print(f"대장 업종 판 기준일 {ld.get('asof')} ≠ 판 {asof} — 붙이지 않음", file=sys.stderr)
     except Exception:  # noqa: BLE001
         pass
     try:
