@@ -251,5 +251,14 @@
   "a_check": "",
   "a_issue": "",
   "by": "전략실 채팅 2026-12-12 12:10 (석스님 '보조예약 만들어') — 앞단은 duet 예약 trig_01MVEgfSu3vmUMSotrxxoAEv 목 18:13"
+ },
+ "vooy_cards": {
+  "trig_send": "trig_014EVVUEU3zrzFWQRwvbWdMY",
+  "send": "매일 17:41 KST",
+  "trig_take": "trig_01KotVEhCDoMrmxFRT23pYCQ",
+  "take": "매일 18:43 KST",
+  "what": "피클 리포트 1차 카드를 Vooy에게(드라이브 일감+깨움 메일) → 숫자 검증 뒤 리서치카드 시트",
+  "since": "2026-12-12 석스님 승인",
+  "repos": "없음(드라이브·지메일·시트만)"
  }
 }
