@@ -9941,7 +9941,7 @@
   {
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "timeout_min": 4,
+   "timeout_min": 12,
    "nice": 15,
    "where": "server",
    "where_why": "rclone 원격 seoks-drive:(drive-inbox와 같은 설정)",
@@ -9966,7 +9966,7 @@
     ],
     "message": "제미나이 채팅 일감 → 드라이브 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md · 12/8 18:27 watch가 새 req를 못 보는 일이 있어 2분마다 확인(보낼 게 없으면 기록 없이 건너뜀) 더함",
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 허브 core/agents/gemchat/req/*.md → 드라이브 AI/Seoks App/제미나이 일감/[제미나이일감] <id>(구글 문서). 규칙 core/agents/gemchat/README.md · 12/8 18:27 watch가 새 req를 못 보는 일이 있어 2분마다 확인(보낼 게 없으면 기록 없이 건너뜀) 더함 · 12/12 11:5x 레이더 어닝콜 풀이 30여 건이 한꺼번에 채팅으로 감 + 드라이브 한도(공용 rclone 클라이언트) — 시간 12분",
    "once": "2026-12-08T17:12",
    "once_until": "2026-12-08T23:30",
    "cron": [
