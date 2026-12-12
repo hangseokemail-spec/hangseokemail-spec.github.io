@@ -281,6 +281,7 @@ AGY_CLAUDE = os.environ.get('AGY_CLAUDE_MODEL') or 'claude-opus-5-5-high'
 CLAUDE_FAMILY = {'opus': 'claude-opus-5-5', 'sonnet': 'claude-sonnet-5-5'}
 CLAUDE_EFFORT = ('low', 'medium', 'high')
 ARG_BYTES = 90000          # 리눅스 인자 한 개 한도(128KB) 안쪽 — 넘으면 프롬프트를 작업 폴더 prompt.md로
+GPT_INLINE = 112000         # GPT 줄 files 본문 한도(명령줄 인자 하나 128KB 아래)
 INLINE_BYTES = 60000       # files 본문을 프롬프트에 함께 붙이는 한도(넘는 파일은 작업 폴더 사본만)
 FILE_BLOCK = ('.env', '.git/', '/.ssh', 'credentials', 'secrets', 'seoks-ledger', 'codex_auth')
 RULES_CLAUDE = """
@@ -307,7 +308,7 @@ def claude_model(req):
     return f'{base}-{eff}'
 
 
-def claude_workspace(req):
+def claude_workspace(req, limit=None):
     """읽기 전용 사본 폴더 — req의 files(허브 기준 상대 경로)만 복사하고 쓰기 권한을 뺀다. (폴더, 프롬프트에 붙일 본문, 빠진 파일)"""
     work = tempfile.mkdtemp(prefix='agy-claude-')
     inline, skipped, used = [], [], 0
@@ -327,7 +328,7 @@ def claude_workspace(req):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
             size = os.path.getsize(src)
-            body = open(src, encoding='utf-8', errors='replace').read() if used + size <= INLINE_BYTES else None
+            body = open(src, encoding='utf-8', errors='replace').read() if used + size <= (limit or INLINE_BYTES) else None
         except OSError:
             skipped.append(rel)
             continue
@@ -824,6 +825,15 @@ def _run_one(who, fn, req, tmo):
         elif who == 'gemini':  # 모델 고르기(req model > kind 기본값)
             res = run_gemini(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), model=gemini_model(req),
                              api_ok=req.get('api_fallback') is not False, strict=bool(req.get('trial')))
+        elif who == 'gpt' and req.get('files'):
+            # 12/12 20:30 — Codex 읽기 전용 샌드박스는 셸이 막혀(bwrap) 파일을 못 읽는다 → files 본문을 지시문에 붙인다.
+            # 지시문은 명령줄 인자 하나라 한 인자 상한(128KB) 아래로: GPT_INLINE.
+            wdir, inl, skipped = claude_workspace(req, limit=GPT_INLINE)
+            shutil.rmtree(wdir, ignore_errors=True)
+            extra = ('[함께 준 파일 — 원본 그대로. 셸·저장소는 열 수 없으니 이 본문만 근거로]\n' + inl) if inl else ''
+            if skipped:
+                extra += '\n(빠진 파일: ' + ', '.join(skipped) + ')'
+            res = fn(full_prompt(req, extra), req.get('want', 'json'), int(min(tmo, left() - 30)))
         else:
             res = fn(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
         if who == 'gpt' and res.get('error') and (now().date().isoformat() > GPT_END or 'codex' in res['error'].lower() or '인증' in res['error']):
