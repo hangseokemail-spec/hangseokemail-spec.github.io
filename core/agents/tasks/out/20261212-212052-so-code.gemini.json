@@ -1,0 +1,78 @@
+{
+ "id": "20261212-212052-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-212052-so-code",
+ "model": "codex",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini",
+ "started": "2026-12-12T21:23:55+09:00",
+ "finished": "2026-12-12T21:24:38+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 로그인 재시도와 시험 타임아웃이 겹치면 상태를 저장하기 전에 작업이 종료될 수 있고, 로그인 진단에 기기 코드가 남을 수 있습니다. 검토는 제공된 diff를 기준으로 했으며 서버 파일과 CLI 동작은 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "core/runner/probe_grok.py — login_once(), tg(), main()",
+    "issue": "로그인 원문이 tail_end를 통해 커밋 대상인 probe_grok.json과 표준 출력에 들어갑니다. 코드 추출기는 하이픈 없는 6~12자 코드도 인식하지만 scrub()은 그 형식을 가리지 않습니다. 텔레그램 전송 실패 시 릴레이 본문에도 같은 코드가 남을 수 있습니다.",
+    "suggest": "기기 로그인 출력은 메모리에서만 파싱하고 결과에는 종료 코드와 주소·코드 발견 여부만 기록하세요. 로그인 알림의 릴레이 본문은 원문을 가공하지 말고 주소와 코드가 없는 고정 문구로 생성하세요. 전송 실패 로그에도 반환값 원문 대신 상태만 남기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/probe_grok.py — trial_prompts(), run(), login_once()",
+    "issue": "알림 구현의 최신 git diff를 검사 없이 외부 Grok 프롬프트로 전송합니다. diff에 실수로 들어간 비밀값은 응답에 scrub()을 적용하기 전에 이미 전송됩니다. 또한 Grok 자식 프로세스가 로그인 작업에 주입된 텔레그램 비밀값을 포함해 서버 환경 대부분을 상속합니다.",
+    "suggest": "검토 시험에는 사전에 확인한 고정 diff를 사용하세요. Grok 자식 프로세스에는 구독 로그인과 실행에 필요한 환경 변수만 허용 목록으로 전달하고 텔레그램 변수는 알림을 보내는 부모 프로세스에만 두세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/jobs.json — grok-login.timeout_min 및 core/runner/probe_grok.py — main(), run_trials()",
+    "issue": "07:40에 두 번째 로그인을 시작해 약 14분을 기다린 뒤 로그인 확인과 최대 40분의 시험을 수행하면, 07:10 시작 기준 80분 제한을 넘길 수 있습니다. probe_grok.json은 마지막에만 저장하므로 인증에 성공했어도 일감 통로가 계속 로그인 전으로 판단할 수 있습니다.",
+    "suggest": "로그인 검증 직후 상태를 임시 파일에 쓰고 os.replace()로 게시하세요. 작업 전체에 단조 시계 기반 마감 시각을 두고 각 시험과 재시도의 타임아웃을 남은 시간에 맞춰 제한하며, 마감으로 실행하지 못한 시험도 기록하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/probe_grok.py — run_trials() 및 core/agents/tasks/run.py — todo()",
+    "issue": "시험이 타임아웃되거나 실패해도 최종 .grok.md 파일을 씁니다. todo()는 파일 존재만 보고 해당 일감을 건너뛰므로 실패가 정상 완료와 같은 효과를 냅니다. 두 실행 경로가 같은 ID의 결과를 쓰면서 입력도 다르고, 일반 일감의 코드 검토 프롬프트에는 빈 작업 디렉터리에서 검토할 소스가 제공되지 않습니다.",
+    "suggest": "시험 요청과 입력은 한 곳에서 관리하고 결과 작성도 한 경로가 맡게 하세요. 코드 검토에는 확인된 diff를 요청에 포함하고 정상 완료 때만 최종 파일을 게시하세요. 실패는 기존 오류 기록과 재시도 경로에 남기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/probe_grok.py — login_once(), main()",
+    "issue": "login_once()가 종료 코드와 무관하게 인증 파일 존재 여부만 반환합니다. 기존 인증 파일이 남은 채 인증 검증에 실패한 경우 첫 로그인 시도가 타임아웃되어도 두 번째 시도를 건너뜁니다.",
+    "suggest": "각 로그인 시도가 끝나면 CLI 호출로 인증을 검증하고, 검증에 성공했을 때만 재시도 루프를 종료하세요. 타임아웃으로 자식 프로세스를 종료한 뒤에는 wait()로 회수하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/agents/tasks/run.py — run_grok() 및 core/runner/probe_grok.py — run(), run_trials()",
+    "issue": "run_grok()은 종료 코드가 0이 아니어도 stdout에 내용이 있으면 성공으로 반환할 수 있습니다. 시험 쪽은 stdout과 stderr를 합치므로 진단 메시지가 답으로 저장되거나, stderr에 나온 x.com 주소만으로 X 검색을 성공 처리할 수 있습니다.",
+    "suggest": "두 경로에서 종료 코드, stdout, stderr를 분리하는 공통 실행 함수를 쓰세요. 종료 코드가 0이고 stdout이 유효할 때만 결과를 저장하며, X 시험은 stdout에서 게시물 주소의 호스트와 /status/ 경로를 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/jobs.json — grok-install.cmd 및 core/runner/probe_grok.py — main()",
+    "issue": "설치 명령의 파이프라인은 pipefail이 없으면 설치기가 실패해도 tail의 성공 상태를 반환합니다. 마지막 프로브도 실행 파일이 없을 때 JSON만 쓰고 0으로 종료하므로 설치 실패가 작업 성공으로 기록될 수 있습니다.",
+    "suggest": "설치기와 npm의 실제 종료 코드를 보존하면서 폴백을 시도하세요. 마지막에 프로브 JSON을 저장한 뒤 실행 가능한 grok이 없으면 설치 작업을 0이 아닌 코드로 종료하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/runner/probe_grok.py — run(), login_once()",
+    "issue": "임시 디렉터리를 호출마다 만들고 정리하지 않아 반복 실행할 때 서버 디스크에 쌓입니다. CLI 출력도 자르는 시점이 실행 종료 후라 출력이 많은 경우 메모리 사용량에 상한이 없고, 타임아웃 시 잘린 UTF-8 문자를 decode()하다가 예외가 나면 실패 기록까지 건너뜁니다.",
+    "suggest": "임시 디렉터리는 TemporaryDirectory 컨텍스트로 관리하세요. stdout과 stderr는 수집할 때 바이트 상한을 적용하고, 부분 출력은 UTF-8 errors='replace'로 디코딩하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}
