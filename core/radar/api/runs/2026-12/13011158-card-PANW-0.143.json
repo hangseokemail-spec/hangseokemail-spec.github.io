@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-13T01:11:58+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-09-01-PANW",
+ "usd": 0.143,
+ "sec": 57.5,
+ "tokens_in": 23397,
+ "tokens_out": 7159,
+ "tokens": {
+  "in": 1485,
+  "out": 7159,
+  "cache_write": 20418,
+  "cache_read": 1494
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": [
+  {
+   "label": "PANW 추출",
+   "model": "claude-sonnet-5-5",
+   "in": 123,
+   "out": 5706,
+   "cache_write": 20418,
+   "cache_read": 870,
+   "usd": 0.1084
+  },
+  {
+   "label": "PANW 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1362,
+   "out": 1453,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0346
+  }
+ ]
+}

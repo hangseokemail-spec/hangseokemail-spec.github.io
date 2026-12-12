@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-13T01:15:32+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-04-23-AXP",
+ "usd": 0.1015,
+ "sec": 43.2,
+ "tokens_in": 16449,
+ "tokens_out": 5421,
+ "tokens": {
+  "in": 1490,
+  "out": 5421,
+  "cache_write": 13465,
+  "cache_read": 1494
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": [
+  {
+   "label": "AXP 추출",
+   "model": "claude-sonnet-5-5",
+   "in": 115,
+   "out": 4653,
+   "cache_write": 13465,
+   "cache_read": 870,
+   "usd": 0.0805
+  },
+  {
+   "label": "AXP 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1375,
+   "out": 768,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.021
+  }
+ ]
+}

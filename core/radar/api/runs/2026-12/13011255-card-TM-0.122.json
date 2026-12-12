@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-13T01:12:55+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2024-11-05-TM",
+ "usd": 0.1221,
+ "sec": 55.0,
+ "tokens_in": 16650,
+ "tokens_out": 6965,
+ "tokens": {
+  "in": 1395,
+  "out": 6965,
+  "cache_write": 13761,
+  "cache_read": 1494
+ },
+ "models": [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": [
+  {
+   "label": "TM 추출",
+   "model": "claude-sonnet-5-5",
+   "in": 108,
+   "out": 5714,
+   "cache_write": 13761,
+   "cache_read": 870,
+   "usd": 0.0918
+  },
+  {
+   "label": "TM 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1287,
+   "out": 1251,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0303
+  }
+ ]
+}
