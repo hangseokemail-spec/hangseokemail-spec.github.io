@@ -67,9 +67,10 @@ B.load = () => P = P || Promise.all([
   get('../core/data/earnings_cal.json').catch(() => null), get('/seoks/data/wind.json').catch(() => null),
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
   get('../chart/data/turn_stats.json').catch(() => null), get('../chart/data/index.json').catch(() => null),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, p: {}}));
-// 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
-B.loadKR = () => Promise.all(['FX_USDKRW', '005930', '000660'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;
+  get('../core/data/earnings_season.json').catch(() => null),   // 12/12 석스님 "이번 분기 실적 누적" — 서버 fh-earnings가 넉 달 쌓음
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, p: {}}));
+// 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — 12/12 2차 수정(석스님): 삼성전자·SK하이닉스 칸을 지표판에서 빼서 원/달러만 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
+B.loadKR = () => Promise.all(['FX_USDKRW'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;
   const f = await get(`../stock/data/px/${k}.json`).catch(() => null), a = pxSeries(f); if (a && a.length) P0[k] = a; }));
 // Stock 가격 파일(k·d0·dd 날짜 간격·c 종가) → [[날짜, 값]…], 최근 3년만
 function pxSeries(f, keep = 800) {
@@ -445,11 +446,11 @@ B.soxMini = () => { const a = serL('sox'), def = SER.sox; if (!a.length) return 
   return `<div class="card mini bf-soxm" data-ch="sox" title="${esc(def.label)} · 기준일 ${esc(asofOf('sox', a))} · 누르면 큰 차트"><span class="nm">${esc(a.etf ? '반도체(SOXX)' : '필라델피아 반도체')}</span><span class="v num">${nf(v, def)} <small class="${c == null ? 'flat' : c > 0 ? 'up' : c < 0 ? 'down' : 'flat'}">${chgTxt(c, def) || '–'}</small></span>${tileSpark(a, c == null ? '' : c >= 0 ? 'u' : 'd')}</div>`; };
 /* ---------- Desk 한 쪽 (12/12 14:18 석스님 단순화 — 계획서 core/council/2026-12-12-brief-simplify/final.md 1·2·6절) ----------
    "데스크는 시장의 변화는 빼자(핫이슈로 처리). 다양한 지표들, 시장체력, 섹터 강도 … 한 페이지로. 사건 확률 빼고."
-   왼쪽 2/3 = 지표판 4열×4줄(+더 보기 4칸) → 아래 '오늘 숫자 읽기' 3줄(판 front.desk_reads — pick이 있으면 그 셋).
+   왼쪽 2/3 = 지표판 4열×4줄(12/12 2차 수정 — '더 보기' 없앰) → 아래 '오늘 숫자 읽기' 3줄(판 front.desk_reads — pick이 있으면 그 셋).
    오른쪽 1/3 = 시장 체력(대장주 버팀 큰 숫자 + S&P 500 시장 폭 60거래일 선) · 섹터 강도(11업종 × 1일·1주·1달·6개월 색 표, 머리에 대장 업종 한 줄).
    사건 확률·오른 종목/내린 종목·'미국 증시 현황' 풍향계 판은 화면에서 뺐다(자료 수집은 그대로 — 여기서 읽지만 않음). 같은 숫자는 한 번만. */
-const DK_GRID = ['spx', 'ndx', 'dji', 'sox', 'vix', 'us10y', 'hy', 'dxy', 'kospi', 'usdkrw', 'sec', 'skh', 'wti', 'gold', 'copper'];
-const DK_MORE = ['brent', 'natgas', 'silver', 'ixic'];
+// 12/12 15:54 2차 수정(석스님 5): 삼성전자·SK하이닉스·나스닥 종합을 빼고 '더 보기' 없이 4×4 — 지수 / 위험·금리·달러 / 한국·원유 / 원자재
+const DK_GRID = ['spx', 'ndx', 'dji', 'sox', 'vix', 'us10y', 'hy', 'dxy', 'kospi', 'usdkrw', 'wti', 'brent', 'natgas', 'gold', 'silver', 'copper'];
 const DK_PICK0 = ['us10y', 'spx', 'kospi'];
 B.RD = {};
 B.readOf = k => { const v = B.RD[k]; return v ? fillNums(String(v), B.N || {}) : ''; };
@@ -486,7 +487,7 @@ function dkHealth(turn, past) {
     <p class="big"><b class="num">${k}</b><span>/ ${n}</span><em>${LEAD_WORD(k, n)}</em></p>
     <div class="chips">${held.concat(lost).map(chip).join('')}</div>
     <p class="so">${so}</p>${line}
-    <details class="dk-why"><summary>어떻게 재나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(파랑) — 하루 등락이 아니라 평균과의 거리다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진(chart/data/market_turn.json), 시장 폭은 공동 시세 풀로 계산(core/series/us_breadth.json).</p></div></details></section>`;
+    <details class="dk-why"><summary>어떻게 재나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(회색) — 하루 등락이 아니라 평균과의 거리다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진(chart/data/market_turn.json), 시장 폭은 공동 시세 풀로 계산(core/series/us_breadth.json).</p></div></details></section>`;
 }
 function dkLead(e, N) {
   const S = (e && e.snap) || {}, L = S.lead || {}, R = L.rel || {};
@@ -517,14 +518,12 @@ B.desk = (e, sub) => {
   const R = ((e && e.desk) || {}).reads || ((e && e.front) || {}).desk_reads || {};
   B.RD = {}; Object.entries(R).forEach(([k, v]) => { if (!SER[k]) return; const t = typeof v === 'string' ? v : v && (v.text || v.line) || ''; if (t) B.RD[k] = t; });   // odds(사건 확률 풀이)는 읽지 않음
   const past = !!B.cut, turn = past ? (e && e.snap && e.snap.turn) || null : turnNow();
-  const more = DK_MORE.filter(k => serL(k).length);
-  const pick = [...new Set((Array.isArray(R.pick) && R.pick.length ? R.pick : DK_PICK0).concat(DK_GRID, DK_MORE))].filter(k => SER[k] && B.RD[k]).slice(0, 3);
+  const pick = [...new Set((Array.isArray(R.pick) && R.pick.length ? R.pick : DK_PICK0).concat(DK_GRID))].filter(k => SER[k] && B.RD[k]).slice(0, 3);
   const reads = pick.length ? `<section class="dk-reads" aria-label="오늘 숫자 읽기"><h2 class="dk-h">오늘 숫자 읽기 <small>점 찍힌 칸을 누르면 그 숫자의 풀이와 큰 차트</small></h2>
     ${pick.map(k => `<p class="dk-rl"><b data-ch="${k}" data-rd>${esc(SER[k].label)}</b><span data-g>${B.readOf(k)}</span></p>`).join('')}</section>` : '';
   return `${e && typeof head === 'function' ? head(e) : ''}<div class="dk1">
     <div class="dk1-l">
-      <div class="dk-g" role="list" aria-label="지표판" data-textfit="off">${DK_GRID.map(dkTile).join('')}${more.length ? `<button class="dk-t dk-more" type="button" aria-expanded="false"><p class="n">더 보기</p><p class="mv" data-textfit="off">${more.map(k => esc(SER[k].label)).join(' · ')}</p><p class="p">누르면 ${more.length}칸 더</p></button>` : ''}
-        ${more.length ? `<div class="dk-pop" hidden><p class="h"><b>더 보기</b><button class="x" type="button" aria-label="닫기">×</button></p><div class="dk-pg" role="list">${more.map(dkTile).join('')}</div></div>` : ''}</div>
+      <div class="dk-g" role="list" aria-label="지표판" data-textfit="off">${DK_GRID.map(dkTile).join('')}</div>
       ${reads}
     </div>
     <div class="dk1-r">${dkHealth(turn || (past ? turnNow() : null), past && !(e && e.snap && e.snap.turn))}${dkSec(past, dkLead(e, N))}</div>
@@ -532,17 +531,11 @@ B.desk = (e, sub) => {
 };
 B.deskAfter = (el, e) => {
   if (e && typeof archFill === 'function' && typeof edDate === 'function') { D.cur = edDate(e); archFill(D.cur); }
-  const mb = el.querySelector('.dk-more'), pop = el.querySelector('.dk-pop'); if (!mb || !pop) return;
-  const set = on => { pop.hidden = !on; mb.setAttribute('aria-expanded', on); };
-  mb.onclick = ev => { ev.stopPropagation(); set(pop.hidden); };
-  pop.querySelector('.x').onclick = ev => { ev.stopPropagation(); set(false); };
-  pop.onclick = ev => ev.stopPropagation();
-  el.onclick = () => set(false);
 };
 
 /* ---------- 실적 탭 한 쪽 (12/12 석스님 "데스크를 나눠서 실적 칸 하나 더. 다가오는 발표 캘린더를 위로. 매일 어닝콜이나 실적 자료 분석된 거 보여주고, 없음 말고(숨김)") ----------
    ① 다가오는 발표 달력(10거래일, 한국 시각) ② 그날 분석(최근 7일 어닝콜 — 실적 레이더 radar/briefs.json 핵심 + radar/handoff.json 판정, 없으면 줄째 숨김)
-   ③ 들어온 실적 7일 표 ④ 링크 띠(실적 레이더 /radar/#티커 · TOP100 /top100/#co-티커). */
+   ③ 이번 시즌 서프라이즈 | 미스 2단(12/12 2차 수정 — 최근 7일 표는 그 칸 '더 보기') ④ 링크 띠(실적 레이더 /radar/#티커 · TOP100 /top100/#co-티커). */
 const HOUR_KR = {amc: '아침', bmo: '밤'}, HOUR_KR2 = {amc: '아침 · 미국 장 마감 뒤', bmo: '밤 · 미국 장 열기 전'};
 const arriveKR = (us, h) => h === 'amc' ? ymd(new Date(new Date(us + 'T12:00:00Z').getTime() + 864e5)) : us;
 function earnCal10(rows, ix, ref, K) {
@@ -583,7 +576,6 @@ B.earnPage = async (el, e) => {
   ((bf || {}).items || []).forEach(x => { const cd = String(x.call_date || ''); if (!(x.lines || []).length || !(cd > lo && cd <= ref)) return;
     const k = x.ticker + '|' + cd, o = M.get(k) || {t: x.ticker, ko: x.ko, cd, period: x.period, tag: '', line: '', lines: []}; o.lines = x.lines; o.tag = o.tag || x.tag || ''; M.set(k, o); });
   const cards = [...M.values()].filter(o => o.lines.length || o.line).sort((a, b) => b.cd.localeCompare(a.cd));
-  const carded = new Set(cards.map(o => o.t));
   const card = o => { const s = surpOf(o.t, o.cd);
     return `<article class="ea-c"><header><a href="${K.r(o.t) || '/radar/#calls'}"><b>${esc(o.ko || K.n(o.t))}</b></a><small>${esc(o.t)} · ${esc(o.period || '')} · 미국 ${esc(sdate(o.cd))}</small>${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ''}</header>
       ${s ? `<p class="sp num">예상 대비 EPS ${s.eps} · 매출 ${s.rev}</p>` : ''}${o.line ? `<p class="ln" data-g>${esc(o.line)}</p>` : ''}
@@ -593,9 +585,29 @@ B.earnPage = async (el, e) => {
   // ③ 들어온 실적 — 한국 시각 도착일 기준 최근 7일(분석 카드에 있는 회사는 카드에)
   const got = big.filter(r => { const a = arriveKR(r[ix.date], r[ix.hour]); return r[ix.epsActual] != null && a > lo && a <= ref; })
     .sort((a, b) => arriveKR(b[ix.date], b[ix.hour]).localeCompare(arriveKR(a[ix.date], a[ix.hour])) || (b[ix.revenueEstimate] || 0) - (a[ix.revenueEstimate] || 0));
-  const gotT = got.filter(r => !carded.has(r[ix.symbol]));
   const gotRow = r => { const t = r[ix.symbol], ag = (ix.surp_agree != null && r[ix.surp_agree]) || [null, null];
     return `<tr><th><a href="${K.r(t) || '/radar/#cal'}"><b>${esc(t)}</b> <small>${esc(K.n(t) !== t ? K.n(t) : '')}</small></a></th><td>${esc(usWhen(r[ix.date], r[ix.hour]))}</td><td class="num">${surpCell(surp(r[ix.epsActual], r[ix.epsEstimate]), ix.eps_surp2 != null ? r[ix.eps_surp2] : null, ag[0])}</td><td class="num">${surpCell(surp(r[ix.revenueActual], r[ix.revenueEstimate]), ix.rev_surp2 != null ? r[ix.rev_surp2] : null, ag[1])}</td></tr>`; };
+  // ③' 12/12 15:54 2차 수정(석스님 6): '그 밖에 들어온 실적' 자리 → 어닝 서프라이즈(왼쪽·빨강) | 어닝 미스(오른쪽·회색) 2단.
+  // 이번 시즌 누적 = 자료(earnings_cal.json)에 있는 큰 회사 발표 전부(판 기준일까지, 위 분석 카드 회사도 넣음), 미국 발표일의 달로 묶음.
+  // 값은 표·카드와 같은 규칙(surpCell): 두 집계 부호가 같으면 절댓값이 작은 쪽, 엇갈리면 어느 쪽에도 넣지 않고 아래 줄에 센다. ±3% 안은 아래 '예상 수준 n곳'.
+  // 누적 장부(earnings_season.json, 넉 달)를 같은 열 순서로 바꿔 합침 — 같은 회사·같은 날은 earnings_cal 줄(두 번째 집계 칸 있음) 먼저
+  const ES = (B.d || {}).es, esSeen = new Set(big.map(r => r[ix.symbol] + '|' + r[ix.date]));
+  const esRows = ES && ES.cols && ES.rows ? ES.rows.map(r0 => { const o = {}; ES.cols.forEach((c, i) => o[c] = r0[i]); const r = []; Object.entries(ix).forEach(([c, i]) => r[i] = c in o ? o[c] : null); return r; })
+    .filter(r => (r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9) && !esSeen.has(r[ix.symbol] + '|' + r[ix.date])) : [];
+  const seas = big.concat(esRows).filter(r => r[ix.epsActual] != null && arriveKR(r[ix.date], r[ix.hour]) <= ref).map(r => {
+    const v = surp(r[ix.epsActual], r[ix.epsEstimate]), v2 = ix.eps_surp2 != null ? r[ix.eps_surp2] : null, ag = ((ix.surp_agree != null && r[ix.surp_agree]) || [null])[0];
+    return {t: r[ix.symbol], d: r[ix.date], ag, x: ag === true && v2 != null && v != null && Math.abs(v2) < Math.abs(v) ? v2 : v}; });
+  const SP = seas.filter(o => o.ag !== false && o.x != null && o.x >= SURP_MIN), MS = seas.filter(o => o.ag !== false && o.x != null && o.x <= -SURP_MIN);
+  const MID = seas.filter(o => o.ag !== false && o.x != null && Math.abs(o.x) < SURP_MIN), MIX = seas.filter(o => o.ag === false);
+  const monthCol = (arr, c) => { if (!arr.length) return '<p class="no">아직 없음</p>';
+    const by = {}; arr.forEach(o => (by[o.d.slice(0, 7)] = by[o.d.slice(0, 7)] || []).push(o));
+    return Object.keys(by).sort().reverse().map(m => `<h4>${+m.slice(5)}월 발표 <small>${by[m].length}곳</small></h4><p class="ea-sl">${by[m].sort((p, q) => Math.abs(q.x) - Math.abs(p.x)).map(o => `<a class="${c}" href="${K.r(o.t) || '/radar/#cal'}" title="${esc(K.n(o.t))} · 미국 ${esc(sdate(o.d))} · EPS 예상 대비"><b>${esc(o.t)}</b> <span class="num">${pct(o.x, 1)}</span></a>`).join('')}</p>`).join(''); };
+  const tks = arr => arr.map(o => esc(o.t)).join(' ');
+  const seasHtml = `<section class="ea-got ea-sm" aria-label="이번 시즌 서프라이즈와 미스"><h2 class="dk-h">이번 시즌 실적 <small>시총 큰 회사 · EPS 예상 대비 · ±${SURP_MIN}% 밖만 · 미국 발표일의 달</small></h2>
+    <div class="ea-sm2"><div class="sp"><h3>▲ 어닝 서프라이즈 <small>${SP.length}곳</small></h3><div class="sc">${monthCol(SP, 'sp')}</div></div>
+      <div class="ms"><h3>▼ 어닝 미스 <small>${MS.length}곳</small></h3><div class="sc">${monthCol(MS, 'ms')}</div></div></div>
+    <div class="ea-mid" data-textfit="off"><p>${MID.length ? `예상 수준(±${SURP_MIN}% 안) <b>${MID.length}곳</b> <small>${tks(MID)}</small>` : `예상 수준(±${SURP_MIN}% 안) 없음`}${MIX.length ? ` · 집계 엇갈림 <b>${MIX.length}곳</b> <small>${tks(MIX)}</small>` : ''}${seas.length ? ` · 자료 첫 발표 미국 ${esc(sdate(seas.map(o => o.d).sort()[0]))}` : ''}</p>
+    ${got.length ? `<details class="dk-why ea-7"><summary>최근 7일 들어온 실적 표(매출 포함)</summary><div><table class="ea-t" data-textfit="off"><thead><tr><th>회사</th><th>발표</th><th>EPS</th><th>매출</th></tr></thead><tbody>${got.map(gotRow).join('')}</tbody></table><p>${SURP_NOTE}</p></div></details>` : `<details class="dk-why ea-7"><summary>예상치는 어디서</summary><div><p>${SURP_NOTE}</p></div></details>`}</div></section>`;
   // ④ 링크 띠 — 이 쪽에 나온 회사마다 실적 레이더·TOP100
   const cal = earnCal10(big, ix, ref, K);
   const seen = []; cards.map(o => o.t).concat(got.map(r => r[ix.symbol]), big.filter(r => { const a = arriveKR(r[ix.date], r[ix.hour]); return a >= ref; }).map(r => r[ix.symbol])).forEach(t => { if (!seen.includes(t) && (K.r(t) || K.t(t))) seen.push(t); });
@@ -603,8 +615,7 @@ B.earnPage = async (el, e) => {
     <section class="ea-cal" aria-label="다가오는 발표"><h2 class="dk-h">다가오는 발표 <small>10거래일 · 한국 시각 날짜 — 아침 = 미국 장 마감 뒤 발표, 밤 = 미국 장 열기 전 · 굵은 테두리 = 시총 TOP100 · 흐린 칸 = 발표 끝 · 회사를 누르면 실적 레이더</small></h2>${cal}</section>
     ${cards.length ? `<section class="ea-an" aria-label="그날 분석"><h2 class="dk-h">그날 분석 <small>최근 7일 어닝콜 · 실적 레이더가 정리한 핵심</small></h2><div class="ea-cs">${cards.map(card).join('')}</div></section>` : ''}
     <div class="ea-bot">
-      <section class="ea-got" aria-label="들어온 실적"><h2 class="dk-h">${cards.length ? '그 밖에 ' : ''}들어온 실적 <small>최근 7일 · 한국 도착일 순 · 예상 대비${cards.length ? ' · 위 카드 회사는 카드에' : ''}</small></h2>
-        ${gotT.length ? `<div class="ea-tw"><table class="ea-t" data-textfit="off"><thead><tr><th>회사</th><th>발표</th><th>EPS</th><th>매출</th></tr></thead><tbody>${gotT.map(gotRow).join('')}</tbody></table></div><details class="dk-why"><summary>예상치는 어디서</summary><div><p>${SURP_NOTE}</p></div></details>` : `<p class="note">${got.length ? '최근 7일 들어온 큰 회사 실적은 모두 위 분석 카드에 있다.' : '최근 7일 들어온 큰 회사 실적이 없다.'}</p>`}</section>
+      ${seasHtml}
       <section class="ea-lk" aria-label="링크"><h2 class="dk-h">더 깊이 <small>회사 이름 = 실적 레이더 · T = TOP100 기업 분석</small></h2>
         <p class="ea-lk0"><a href="/radar/">실적 레이더 ›</a><a href="/radar/#calls">어닝콜 모아 보기 ›</a><a href="/radar/#cal">발표 일정 전체 ›</a><a href="/top100/">TOP100 ›</a></p>
         <div class="ea-lkc">${seen.map(t => `<span>${K.r(t) ? `<a href="${K.r(t)}">${esc(K.n(t))}</a>` : esc(K.n(t))}${K.t(t) ? `<a class="t1" href="${K.t(t)}" title="${esc(K.n(t))} TOP100 기업 분석">T</a>` : ''}</span>`).join('')}</div></section>

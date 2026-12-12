@@ -23,6 +23,8 @@
 
 12/12 14:50 석스님 — 12/15 판부터 핫이슈 새 칸 grid·short(CONTRACT 3-1절)와 총평 길이 유지: layout2_check. 12/19 판까지 경고,
 12/20 판부터 실패('고칠 것'), balance.json layout2_at로 바꿈. 논쟁(debate)·사건 확률 풀이(desk_reads.odds)는 12/15 판부터 경고.
+12/12 15:58 석스님 — 지수 변경(core/data/index_changes.json, 그 판 기준 36시간)이 핫이슈 title·fact에 없으면 '지수 변경 빠짐'(index_check):
+12/19 판까지 경고, 12/20 판부터 '고칠 것', balance.json index_at로 바꿈.
 """
 import argparse
 import json
@@ -648,9 +650,10 @@ def lens_check(ed=None, root=None):
 # ── 12/15 판부터 새 형식(layout 2) — 핫이슈 격자 칸 grid·짧은 상세 short, 총평 길이 (석스님 12/12 14:50, CONTRACT 3-1절) ──
 LAYOUT2_FROM = '2026-12-15'     # 이 판부터 판 겉봉 "layout": 2, 논쟁·사건 확률 풀이를 쓰지 않음
 LAYOUT2_STRICT = '2026-12-20'   # 계획서 8절 — 12/19 뒤 판부터 grid·short 검사를 경고 → 실패('고칠 것')로. balance.json layout2_at으로 바꿈
-GRID_MAX = {'title': 30, 'big_label': 24, 'one': 60}
-SHORT_MAX = {'core': 70, 'line': 110, 'caution': 90, 'next': 120}
-SHORT_TARGET, SHORT_CAP = 500, 650
+# 12/12 15:54 석스님 2차: 격자 핵심 2~3줄(130자 안), 상세 500~700자
+GRID_MAX = {'title': 30, 'big_label': 24, 'one': 130}
+SHORT_MAX = {'core': 90, 'line': 150, 'caution': 120, 'next': 150}
+SHORT_TARGET, SHORT_CAP = 600, 750   # 목표 500~700자, 750 넘으면 문제
 DIRS = ('up', 'down', 'mix', 'flat')
 WHY_KEEP = 0.9                  # 총평(meaning.why)이 최근 5판 중앙값의 90% 미만이면 경고(석스님 '10% 넘게 줄이지 않는다')
 REF_P_RE = re.compile(r'^(fact|meaning)(?::(\d+))?$|^(wrong_if|link)$')   # 자리 번호는 0부터(화면 brief/hot.js paraOf와 같음), 번호 없으면 칸 전체
@@ -745,14 +748,18 @@ def layout2_check(front, ed=None, nums=None):
             issues.append((f'{w}.grid', 'grid는 {title,big,big_label,one,dir}'))
         else:
             bad0 = len(issues)
+            listed = i >= 8   # 12/12 15:58 석스님: 격자는 8건, 9~12위는 제목만 나열 — 큰 숫자·라벨은 없어도 됨
             for k, mx in GRID_MAX.items():
                 v = g.get(k)
                 if not isinstance(v, str) or not v.strip():
-                    issues.append((f'{w}.grid.{k}', f'{k} 빠짐'))
+                    if not (listed and k == 'big_label'):
+                        issues.append((f'{w}.grid.{k}', f'{k} 빠짐'))
                 elif _len(v) > mx:
                     issues.append((f'{w}.grid.{k}', f'{k} {_len(v)}자 > {mx}자'))
             bt = _only_tok(g.get('big'))
-            if not bt:
+            if not bt and listed and not g.get('big'):
+                pass
+            elif not bt:
                 issues.append((f'{w}.grid.big', '큰 숫자는 숫자 자리 하나만(⟦…⟧ 또는 {{nN}}, 글·단위 없이)'))
             else:
                 if bt not in text_toks | row_toks:
@@ -844,8 +851,8 @@ def layout2_check(front, ed=None, nums=None):
         ch['short_len'].append(total)
         if total > SHORT_CAP:
             issues.append((f'{w}.short', f'짧은 상세 합 {total}자 > 상한 {SHORT_CAP}자(목표 {SHORT_TARGET})'))
-        elif total > SHORT_TARGET * 1.15:
-            notes.append((f'{w}.short', f'짧은 상세 합 {total}자 — 목표 {SHORT_TARGET}자 안팎'))
+        elif total > 700 or total < 500:
+            notes.append((f'{w}.short', f'짧은 상세 합 {total}자 — 목표 500~700자'))
         # short 숫자는 그 건 원래 글(fact·meaning·wrong_if·link)의 숫자 자리만
         stoks = []
         for path, t in _walk(s, '', []):
@@ -875,6 +882,60 @@ def layout2_check(front, ed=None, nums=None):
         if isinstance(f.get('desk_reads'), dict) and f['desk_reads'].get('odds'):
             notes.append(('front.desk_reads.odds', '사건 확률 풀이는 12/15 판부터 쓰지 않음'))
     return issues, notes, ch
+
+
+# ── 지수 변경 반드시 싣기(석스님 12/12 15:58 "지수 변경 이런 건 무조건 실어 줘야 함", RUN-front 맨 위 상자) ──
+INDEX_FILE = os.path.join(numfill.HUB, 'core', 'data', 'index_changes.json')
+INDEX_STRICT = LAYOUT2_STRICT   # 12/19 판까지 경고, 12/20 판부터 '고칠 것'(layout2와 같은 날). balance.json index_at('warn'·'fail')로 바꿈
+_IXMOD = [None]
+
+
+def _ix():
+    if _IXMOD[0] is None:   # core/data를 sys.path에 넣지 않고 파일 경로로 불러옴(같은 이름 모듈이 섞이지 않게)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('index_watch', os.path.join(numfill.HUB, 'core', 'data', 'index_watch.py'))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        _IXMOD[0] = m
+    return _IXMOD[0]
+
+
+def index_level(ed):
+    try:
+        v = json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('index_at')
+    except (OSError, ValueError, AttributeError):
+        v = None
+    if v in ('warn', 'fail'):
+        return v
+    return 'fail' if str(ed or '')[:10] >= INDEX_STRICT else 'warn'
+
+
+def index_check(front, ed, path=None):
+    """index_changes.json에 그 판 기준 36시간 안 발표가 있는데 front.hot의 title·fact(·grid.title)에 그 지수 이름(+변경 낱말)이나 티커가
+    없으면 '지수 변경 빠짐' → (issues[(where, what)], ch). 지수 이름만 있고 변경 낱말이 없는 시황 줄('S&P 500이 1% 올랐다')은 다룬 것으로 치지 않음."""
+    groups = _ix().for_edition(ed, path=path or INDEX_FILE) if ed else []
+    ch = {'groups': len(groups), 'missing': 0, 'level': index_level(ed)}
+    if not groups:
+        return [], ch
+    texts = []
+    for h in (front or {}).get('hot') or []:
+        if not isinstance(h, dict):
+            continue
+        fact = h.get('fact')
+        parts = [h.get('title')] + (list(fact) if isinstance(fact, list) else [fact]) + [(h.get('grid') or {}).get('title') if isinstance(h.get('grid'), dict) else None]
+        texts.append(' '.join(str(x) for x in parts if x))
+    issues = []
+    for g in groups:
+        if any(_ix().mentions(g, t) for t in texts):
+            continue
+        if g.get('tier') != 'major':   # 12/12 전략실 판단: '반드시'는 S&P500·나스닥100·다우만, 러셀·S&P400/600은 권장(경고 줄 안 냄)
+            ch.setdefault('minor_skip', []).append(g['index'])
+            continue
+        tk = f" 티커 {'·'.join(g['tickers'])}" if g['tickers'] else ''
+        issues.append(('front.hot', f"지수 변경 빠짐 — {g['index']} {'·'.join(g['kinds'])}({g['rep'].get('pub')} {g['rep'].get('src')}: "
+                                    f"{(g['rep'].get('title') or '')[:80]}){tk}. 핫이슈에 반드시(순위는 판단, 8위 밖이면 9~12위 제목 칸) — RUN-front 맨 위 상자"))
+    ch['missing'] = len(issues)
+    return issues, ch
 
 
 def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof=None, rehearsal=None, cards=None, nums=None):
@@ -983,6 +1044,14 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
             ch['layout2'] = lc
         except Exception as e:  # noqa: BLE001 — 새 검사가 깨져도 기존 검사는 돈다
             warn.append(_f('layout2', f'새 형식 검사 실패: {type(e).__name__}: {e}'[:200]))
+    # 12/12 15:58 석스님 — 지수 변경은 핫이슈에 반드시. 12/19까지 경고, 12/20 판부터 '고칠 것'(lock.py HARD 아님 — 08:30은 막지 않음)
+    if front is not None:
+        try:
+            xi, xc = index_check(front, ed)
+            (fail if xc['level'] == 'fail' else warn).extend(_f(w, t) for w, t in xi)
+            ch['index_watch'] = xc
+        except Exception as e:  # noqa: BLE001 — 새 검사가 깨져도 기존 검사는 돈다
+            warn.append(_f('index_watch', f'지수 변경 검사 실패: {type(e).__name__}: {e}'[:200]))
     try:
         ef = etf_check()
         (warn if locked else fix).extend(_f(w, t, 'desk') for w, t in ef)
@@ -1012,6 +1081,9 @@ def run(front, brief=None, mode='pre', gist=None, min_off=MIN_OFF, ed=None, asof
 
 # ── 시험 ──
 def selftest():
+    global INDEX_FILE
+    import tempfile
+    keep_ix, INDEX_FILE = INDEX_FILE, os.path.join(tempfile.mkdtemp(), 'index_changes.json')   # 실제 지수 변경 파일이 시험에 섞이지 않게
     sample = os.path.join(numfill.HUB, 'core', 'brief', 'sample', '2026-12-08.json')
     doc = json.load(open(sample, encoding='utf-8'))
     front, brief = split(doc)
@@ -1112,6 +1184,34 @@ def selftest():
     assert 'layout2' in rl['checks'] and not any('grid' in x['where'] or 'short' in x['where'] for x in rl['fail']), rl['fail'][:3]
     nd = run(dict(lay, debate={'q': 'x'}, desk_reads={'odds': 'y'}), None, mode='pre', ed='2026-12-15')
     assert any(x['where'] == 'front.debate' for x in nd['warn']) and any(x['where'] == 'front.desk_reads.odds' for x in nd['warn'])
+    # 지수 변경 빠짐(12/12 15:58): 36시간 안 발표가 있는데 핫이슈 title·fact에 지수 이름(+변경 낱말)·티커가 없으면 — 12/19까지 경고, 12/20부터 '고칠 것'
+    json.dump({'v': 1, 'items': [
+        {'id': 'ix:a', 'index': 'Nasdaq-100', 'tier': 'major', 'kind': '정기 변경', 'title': 'Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index',
+         'link': 'https://x/a', 'src': 'GlobeNewswire', 'pub': '2026-12-18T10:00+09:00', 'tickers': []},
+        {'id': 'ix:b', 'index': 'S&P 500', 'tier': 'major', 'kind': '편입', 'title': 'Acme Set to Join S&P 500',
+         'link': 'https://x/b', 'src': 'PR Newswire', 'pub': '2026-12-18T07:15+09:00', 'tickers': ['ACME']},
+        {'id': 'ix:c', 'index': 'Russell', 'tier': 'minor', 'kind': '편입', 'title': 'Old Co to join Russell 2000',
+         'link': 'https://x/c', 'src': 'Reuters', 'pub': '2026-12-16T10:00+09:00', 'tickers': []},
+        {'id': 'ix:d', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '편입·편출', 'title': 'Acme to join the Dow',
+         'link': 'https://x/d', 'src': 'PR Newswire', 'pub': '2026-12-19T22:00+09:00', 'tickers': []}]}, open(INDEX_FILE, 'w'))
+    ixf = {'hot': [{'title': '나스닥 100이 1% 올랐다', 'fact': ['S&P 500도 올랐다.']}, {'title': '유가', 'fact': ['유가가 내렸다.']}]}
+    xi, xc = index_check(ixf, '2026-12-19')
+    assert xc['groups'] == 2 and len(xi) == 2 and all('지수 변경 빠짐' in t for _, t in xi), xi   # 시황 줄만으로는 다룬 것 아님, 러셀(12/16)은 36시간 밖
+    assert any('티커 ACME' in t for _, t in xi) and xc['level'] == index_level('2026-12-19')
+    ixf['hot'][0]['fact'] = ['나스닥100 정기 변경에서 다섯 회사가 들어간다.']
+    ixf['hot'][1]['grid'] = {'title': 'ACME, 지수 입성'}
+    assert index_check(ixf, '2026-12-19')[0] == []   # 지수 이름+변경 낱말, 또는 티커(grid.title도 봄)
+    assert index_check(ixf, '2026-12-12')[1]['groups'] == 0 and index_check(ixf, None)[0] == []
+    ixf['hot'][1]['grid'] = {}
+    r19 = run(ixf, None, mode='pre', ed='2026-12-19')
+    r20 = run(ixf, None, mode='pre', ed='2026-12-20')
+    lv19, lv20 = index_level('2026-12-19'), index_level('2026-12-20')
+    assert any('지수 변경 빠짐' in x['what'] for x in r19['warn' if lv19 == 'warn' else 'fail']), r19['warn'][-3:]
+    assert r20['checks']['index_watch']['groups'] == 1 and any('지수 변경 빠짐' in x['what'] for x in r20['fail' if lv20 == 'fail' else 'warn'])   # 12/20 기준 36시간: 12/19 22:00 다우만(12/19 판엔 08:30 뒤라 안 셈)
+    if not os.path.exists(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json')) or \
+            json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('index_at') is None:
+        assert (lv19, lv20) == ('warn', 'fail')
+    INDEX_FILE = keep_ix
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))
 
 

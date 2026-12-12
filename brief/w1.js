@@ -4,7 +4,10 @@
      풍향계 점수·구간·3년 위치·구간 뒤 성적 = /seoks/data/wind.json(w·zones·pct3y·stats.spx["60"]) · 심리·유동성 = /seoks/data/series.json(tc·lq·tc_*·s_tc_*·lq2_*·s_lq2_*)
      강한·약한 산업·신고가 업종 = /seoks/data/board/<날짜>.json(ind_top·ind_bottom·sectors) · 업종 위·아래 = ../chart/data/sectors.json(Desk 섹터 강도와 같은 자료, 숫자는 Desk)
      맥박 = ../chart/data/market_turn.json(turn) + turn_stats.json — desk.js B.pulse·B.leaders와 같은 칸(지난 호면 판 snap.turn).
-   전체 화면은 '자세히 ›' 겹창에 풍향계 앱 그대로(windIn) — 정보는 지우지 않는다. */
+   전체 화면은 '자세히 ›' 겹창에 풍향계 앱 그대로(windIn) — 정보는 지우지 않는다.
+   2차(12/12 15:54·15:59 석스님): Brief 위 줄 = 증시 풍향계 | 심리·유동성 사분면(앱 quadrant와 같은 점) | 맥박, 그 아래 산업 풍향계 반반(신고가 칩 → 종목·TOP100 링크),
+   신호 | 소음 반반, 시장 체력 꺾임 = 회색. Flow = 바늘 반반 → 심리 지표 줄 → 유동성 지표 줄(누르면 series.json 흐름 차트) → 총평(comments tc_/lq_ 코멘트),
+   '자세히'는 앱을 띄우되 이 쪽에 있는 칸은 숨김(w1.css .w1-only). */
 (() => {
   const SE = '/seoks/';
   const n2 = (v, d = 2) => v == null || isNaN(v) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
@@ -62,7 +65,7 @@
     const labs = zs.map((z, k) => { const [x1, y1] = pt(bd[k] + .4, r), [x2, y2] = pt(bd[k + 1] - .4, r);
       return `<path id="w1gz${k}" d="M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}" fill="none" stroke="none"/><text fill="#14232e" font-size="13" font-weight="800" dy="4.5"><textPath href="#w1gz${k}" startOffset="50%" text-anchor="middle">${esc(zw(z.name))}</textPath></text>`; }).join('');
     const nd = v == null ? '' : (() => { const [x, y] = pt(v, r - sw / 2 - 8); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#14232e" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#14232e"/><circle cx="${cx}" cy="${cy}" r="4" fill="#9c7a2b"/>`; })();
-    return `<svg viewBox="0 0 340 172" class="w1-gsvg" role="img" aria-label="풍향계 ${v ?? ''}점">${arcs}${labs}<text x="${pt(0, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="11" text-anchor="middle">0</text><text x="${pt(100, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="11" text-anchor="middle">100</text>${nd}</svg>`;
+    return `<svg viewBox="0 0 340 190" class="w1-gsvg" role="img" aria-label="풍향계 ${v ?? ''}점">${arcs}${labs}<text x="${cx}" y="188" fill="#5b6b75" font-size="16.5" text-anchor="middle">심리와 돈의 흐름을 합친 0~100 점수</text><text x="${pt(0, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="11" text-anchor="middle">0</text><text x="${pt(100, r)[0]}" y="${cy + 14}" fill="#5b6b75" font-size="11" text-anchor="middle">100</text>${nd}</svg>`;
   }
 
   /* ---------- ① 증시 풍향계 ---------- */
@@ -87,11 +90,97 @@
     const zs = (W.zones || []).slice().sort((a, b) => a.from - b.from); let z = zs[0] || {}; zs.forEach(x => { if (v >= x.from) z = x; });
     const st = (((W.stats || {}).spx || {})['60'] || {})[z.name];
     const mv = v0 == null || v == null ? '' : `1주 전 ${n2(v0, 1)} → 지금 <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${n2(Math.abs(v - v0), 1)}</b>`;
-    return `<div class="w1-g">${gauge(v, zs)}</div>
-      <p class="w1-score"><b class="num" style="color:${esc(z.color)};filter:brightness(.75) saturate(1.2)">${v == null ? '—' : n2(v, 1)}</b><span class="w1-zn" style="background:${esc(z.color)}">${esc(zw(z.name))}</span><span class="w1-sub">${POS3Y(p3) ? esc(POS3Y(p3)) + ' · ' : ''}지금은 <b>${esc(z.act || '')}</b><br>${mv}</span></p>
+    // 15:59 석스님: 위 줄 세 카드 중 첫째 — 계기판(왼) · 점수·구간(오른), 그 아래 구간 뒤 성적·업종 위아래
+    return `<div class="w1-wg"><div class="w1-g">${gauge(v, zs)}</div>
+      <div class="w1-ws"><p class="w1-score"><b class="num" style="color:${esc(z.color)};filter:brightness(.75) saturate(1.2)">${v == null ? '—' : n2(v, 1)}</b></p><p class="w1-zw"><span class="w1-zn" style="background:${esc(z.color)}">${esc(zw(z.name))}</span></p>
+      <p class="w1-sub">${POS3Y(p3) ? esc(POS3Y(p3)) + ' · ' : ''}지금은 <b>${esc(z.act || '')}</b><br>${mv}</p></div></div>
       ${st ? `<p class="w1-past">과거 3년 이 구간이던 <b class="num">${fmt(st.n, 0)}일</b> 뒤 석 달 S&amp;P 500 평균 <b class="num ${cls(st.mean)}">${sgn(st.mean, 2, '%')}</b>, 오른 비율 <b class="num">${fmt(st.win, 0)}%</b></p>` : ''}
-      ${secChips(BB)}
-      <p class="w1-cap">${esc(short(W.dates[k]))} 마감 · 심리와 돈의 흐름을 합친 0~100 점수</p>`;
+      ${secChips(BB)}`;
+  }
+
+  /* ---------- ② 심리 × 유동성 사분면 — 풍향계 앱 quadrant()와 같은 값·같은 점(주 마지막 거래일 9개, x = lq, y = tc), 밝은 화면 색 ---------- */
+  const QZ = {'기회': '분할 매수 검토', '과열 주의': '추격 매수 자제', '위험': '비중 점검·현금 여유', '바닥 탐색': '돈 풀림 신호 기다리기'};
+  const quadName = p => p.x >= 3 ? (p.y >= 3 ? '과열 주의' : '기회') : (p.y >= 3 ? '위험' : '바닥 탐색');
+  function weekEnds(ds, i, count) {   // 앱 weekEnds 그대로: i 이하의 주 마지막 거래일 count개(마지막은 i 자신)
+    const out = [i]; let k = i - 1;
+    const wk = d => { const t = new Date(d + 'T00:00:00'); const day = (t.getDay() + 6) % 7; t.setDate(t.getDate() - day); return t.toISOString().slice(0, 10); };
+    let cur = wk(ds[i]);
+    while (k >= 0 && out.length < count) { if (wk(ds[k]) !== cur) { out.push(k); cur = wk(ds[k]); } k--; }
+    return out.reverse();
+  }
+  function quadAdvice(pts) {   // 앱 quadAdvice 그대로(판단 보조 문장)
+    const cur = pts[pts.length - 1]; if (!cur) return '';
+    const old = pts[Math.max(0, pts.length - 5)], dx = cur.x - old.x, dy = cur.y - old.y, nm = quadName(cur);
+    const base = {'기회': '돈은 넉넉한데 심리는 식어 있는 자리입니다. 겁이 많을 때가 오히려 분할 매수에 유리했던 구간입니다.',
+      '과열 주의': '돈도 넉넉하고 심리도 달아오른 자리입니다. 보유는 유지하되 추격 매수는 줄이고, 심리가 4(과열)를 넘으면 이익 일부 확정을 검토할 때입니다.',
+      '위험': '돈은 줄어드는데 심리는 뜨거운 자리입니다. 가장 조심할 구간이라 비중을 점검하고 현금 여유를 두는 쪽이 낫습니다.',
+      '바닥 탐색': '돈도 줄고 심리도 식은 자리입니다. 급하게 팔기보다 유동성이 3 위로 돌아서는 신호를 기다리며 분할 매수를 준비할 때입니다.'}[nm];
+    let mv = '';
+    if (Math.abs(dx) >= 0.2 || Math.abs(dy) >= 0.2) {
+      if (dx < 0 && dy > 0) mv = " 최근 4주는 '위험' 쪽(돈↓ 심리↑)으로 움직이고 있어 조심할 신호입니다.";
+      else if (dx > 0 && dy < 0) mv = " 최근 4주는 '기회' 쪽(돈↑ 심리↓)으로 움직이고 있습니다.";
+      else if (dy > 0) mv = ' 최근 4주 심리가 달아오르는 중입니다.';
+      else if (dy < 0) mv = ' 최근 4주 심리가 식는 중입니다.';
+    }
+    return base + mv;
+  }
+  function quadPts(BB) {
+    const S = (BB.d || {}).s; if (!S || !(S.dates || []).length) return null;
+    const ds = S.dates, C = S.cols || {}, lat = (BB.d || {}).lat || {}, i = idxOf(ds, lat.date || ds[ds.length - 1]); if (i < 0) return null;
+    const pts = weekEnds(ds, i, 9).map(k => ({k, d: ds[k], x: (C.lq || [])[k] ?? null, y: (C.tc || [])[k] ?? null})).filter(p => p.x != null && p.y != null);
+    return pts.length ? {pts, ds, i} : null;
+  }
+  const hx = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+  const mixC = (a, b, t) => { const A = hx(a), B = hx(b); return '#' + A.map((x, k) => Math.round(x + (B[k] - x) * t).toString(16).padStart(2, '0')).join(''); };
+  function quadSvg(pts, big) {
+    const W = big ? 520 : 400, H = big ? 380 : 236, x0 = big ? 58 : 46, y0 = 8, w = W - x0 - 10, h = H - y0 - (big ? 40 : 34);
+    const F = big ? {z: 14, zh: 12, t: 12, ax: 12.5} : {z: 15, zh: 12.5, t: 12.5, ax: 12.5};
+    const fit = arr => { let lo = Math.min(...arr) - 0.22, hi = Math.max(...arr) + 0.22; if (hi - lo < 1.0) { const m = (lo + hi) / 2; lo = m - 0.5; hi = m + 0.5; }
+      return [Math.max(1, Math.floor(lo * 4) / 4), Math.min(5, Math.ceil(hi * 4) / 4)]; };   // 앱과 같은 확대 범위(점이 모인 곳 + 중립선 3)
+    const [xa, xb] = fit(pts.map(p => p.x).concat([2.7, 3.3])), [ya, yb] = fit(pts.map(p => p.y).concat([2.7, 3.3]));
+    const X = v => x0 + (v - xa) / (xb - xa) * w, Y = v => y0 + h - (v - ya) / (yb - ya) * h;
+    const n = pts.length, cur = pts[n - 1], tcol = m => mixC('#9aa8bf', '#9c7a2b', n > 1 ? m / (n - 1) : 1);
+    let segs = '';
+    for (let m = 1; m < n; m++) { const a = pts[m - 1], b = pts[m]; let ax = X(a.x), ay = Y(a.y), bx = X(b.x), by = Y(b.y); const L = Math.hypot(bx - ax, by - ay); if (L < 12) continue;
+      const ux = (bx - ax) / L, uy = (by - ay) / L, rEnd = m === n - 1 ? 11 : 7; ax += ux * 5; ay += uy * 5; bx -= ux * rEnd; by -= uy * rEnd;
+      segs += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${tcol(m)}" stroke-width="${(1.6 + m * .22).toFixed(2)}" marker-end="url(#w1qa${big ? 'b' : ''})" opacity="${(.55 + .45 * (m / (n - 1 || 1))).toFixed(2)}"/>`; }
+    const dots = pts.map((p, m) => m === n - 1 ? '' : `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${(3 + m * .4).toFixed(1)}" fill="${tcol(m)}" stroke="#fff" stroke-width="1"><title>${esc(short(p.d))}: 심리 ${p.y} / 유동성 ${p.x}</title></circle>`).join('');
+    const mx = X(3), my = Y(3);
+    const zl = (x, y, anc, nm, col) => `<text x="${x}" y="${y}" fill="${col}" font-size="${F.z}" font-weight="800" text-anchor="${anc}">${nm}</text><text x="${x}" y="${y + F.zh + 4}" fill="${col}" font-size="${F.zh}" opacity=".9" text-anchor="${anc}">${QZ[nm]}</text>`;
+    const tk = (a, b) => { const st = (b - a) <= 2.5 ? .5 : 1, o = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9; v += st) o.push(+v.toFixed(1)); return o; };
+    const first = pts[0];
+    const cl = cur ? (() => { const cx = X(cur.x), cy = Y(cur.y), pv = pts[n - 2], right = cx > x0 + w * .55;   // 이름표는 지나온 길(직전 점) 반대쪽
+      const below = pv ? Y(pv.y) <= cy : cy < y0 + h * .5, tx = right ? cx - 4 : cx + 4, ty = below ? Math.min(y0 + h - 4, cy + 24) : Math.max(y0 + 14, cy - 15);
+      return `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${right ? 'end' : 'start'}" font-size="${F.t + 1}" font-weight="900" fill="#14232e" stroke="#fff" stroke-width="3.5" paint-order="stroke">${esc(short(cur.d))} 심리 ${cur.y} · 유동성 ${cur.x}</text>`; })() : '';
+    return `<svg viewBox="0 0 ${W} ${H}" class="w1-qsvg" role="img" aria-label="심리와 유동성 사분면">
+      <defs><marker id="w1qa${big ? 'b' : ''}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9c7a2b"/></marker></defs>
+      <rect x="${x0}" y="${y0}" width="${mx - x0}" height="${my - y0}" fill="#f6e3e6"/><rect x="${mx}" y="${y0}" width="${x0 + w - mx}" height="${my - y0}" fill="#f7ecd6"/>
+      <rect x="${x0}" y="${my}" width="${mx - x0}" height="${y0 + h - my}" fill="#e3e9f4"/><rect x="${mx}" y="${my}" width="${x0 + w - mx}" height="${y0 + h - my}" fill="#dcefea"/>
+      <line x1="${mx}" x2="${mx}" y1="${y0}" y2="${y0 + h}" stroke="#7a8992" stroke-dasharray="4 4"/><line x1="${x0}" x2="${x0 + w}" y1="${my}" y2="${my}" stroke="#7a8992" stroke-dasharray="4 4"/>
+      ${zl(x0 + 7, y0 + F.z + 4, 'start', '위험', '#a1263a')}${zl(x0 + w - 7, y0 + F.z + 4, 'end', '과열 주의', '#8a5a00')}
+      ${zl(x0 + 7, y0 + h - F.zh - 10, 'start', '바닥 탐색', '#2b4a86')}${zl(x0 + w - 7, y0 + h - F.zh - 10, 'end', '기회', '#14695c')}
+      ${tk(xa, xb).map(v => `<text x="${X(v).toFixed(1)}" y="${y0 + h + F.t + 3}" fill="${v === 3 ? '#9c7a2b' : '#5b6b75'}" font-size="${F.t}" font-weight="${v === 3 ? 800 : 500}" text-anchor="middle">${v}</text>`).join('')}
+      ${tk(ya, yb).map(v => `<text x="${x0 - 6}" y="${(Y(v) + 4).toFixed(1)}" fill="${v === 3 ? '#9c7a2b' : '#5b6b75'}" font-size="${F.t}" font-weight="${v === 3 ? 800 : 500}" text-anchor="end">${v}</text>`).join('')}
+      <text x="${x0 + w / 2}" y="${H - 4}" fill="#3a4852" font-size="${F.ax}" text-anchor="middle">유동성 점수 → (낮음 경색 · 3 중립 · 높음 풍부)</text>
+      <text x="12" y="${y0 + h / 2}" fill="#3a4852" font-size="${F.ax}" text-anchor="middle" transform="rotate(-90 12 ${y0 + h / 2})">심리 점수 → (공포 · 광기)</text>
+      ${segs}${dots}
+      ${first && n > 1 ? `<text x="${X(first.x).toFixed(1)}" y="${(Y(first.y) + (Y(first.y) > y0 + h - 20 ? -10 : 18)).toFixed(1)}" fill="#5b6b75" font-size="${F.t}" text-anchor="middle">${n - 1}주 전</text>` : ''}
+      ${cur ? `<circle cx="${X(cur.x).toFixed(1)}" cy="${Y(cur.y).toFixed(1)}" r="8.5" fill="#d9a21c" stroke="#14232e" stroke-width="2.5"><title>${esc(short(cur.d))}: 심리 ${cur.y} / 유동성 ${cur.x}</title></circle>${cl}` : ''}
+    </svg>`;
+  }
+  function quadCol(BB) {
+    const Q = quadPts(BB); if (!Q) return '<p class="w1-miss">사분면 자료를 읽지 못했습니다.</p>';
+    const cur = Q.pts[Q.pts.length - 1], nm = quadName(cur);
+    return `${quadSvg(Q.pts, false)}
+      <p class="w1-qn"><b class="w1-qz q${['위험', '과열 주의', '바닥 탐색', '기회'].indexOf(nm)}">${esc(nm)}</b> ${esc(QZ[nm])}</p>
+      <p class="w1-cap">점 하나 = 한 주(주 마지막 거래일) · 최근 ${fmt(Q.pts.length, 0)}주 궤적 · 진할수록 최근 · 점이 모인 범위를 확대 · 숫자는 <a href="#flow">Flow</a></p>`;
+  }
+  function quadOv(BB, cm) {
+    const Q = quadPts(BB); if (!Q) return;
+    const adv = (cm && cm.quad && (Array.isArray(cm.quad) ? cm.quad : [cm.quad]).filter(Boolean).length) ? (Array.isArray(cm.quad) ? cm.quad : [cm.quad]).filter(Boolean) : [quadAdvice(Q.pts)];
+    openOv('심리 × 유동성 사분면 — 판단 보조', `<div class="w1-qbig">${quadSvg(Q.pts, true)}</div>
+      <p class="w1-cap">점 하나 = 한 주(주 마지막 거래일) · 최근 ${fmt(Q.pts.length, 0)}주 궤적(${esc(short(Q.pts[0].d))} → ${esc(short(Q.pts[Q.pts.length - 1].d))}) · 화살표 = 움직인 방향 · 점선 = 중립선 3 · 풍향계 앱 사분면과 같은 값</p>
+      ${adv.map(x => `<p data-g>${esc(x)}</p>`).join('')}<p class="w1-cap">숫자에 근거한 판단 보조입니다. 투자 권유가 아니며, 결정은 각자 하셔야 합니다.</p>`);
   }
 
   /* ---------- ② 산업 풍향계 — 그날 현황판(board) ---------- */
@@ -101,10 +190,25 @@
     const top = b.ind_top.slice(0, 5), bot = (b.ind_bottom || []).slice(0, 5), mx = Math.max(.5, ...top.concat(bot).map(x => Math.abs(x.chg || 0)));
     const row = x => `<li><span class="w1-in">${esc(ko(x.name))}<small>${esc(x.sector || '')}</small></span><span class="w1-ib"><i class="${x.chg >= 0 ? 'u' : 'd'}" style="width:${(Math.abs(x.chg || 0) / mx * 100).toFixed(1)}%"></i></span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`;
     const nh = (b.sectors || []).slice().sort((p, q) => q.count - p.count), top40 = (b.top40 || []).length;
-    return `<p class="w1-lab">돈이 몰린 곳 5</p><ol class="w1-ind">${top.map(row).join('')}</ol>
-      <p class="w1-lab">돈이 빠진 곳 5</p><ol class="w1-ind">${bot.map(row).join('')}</ol>
-      ${nh.length ? `<p class="w1-lab">신고가 업종 <small>52주 신고가 시총 상위 ${fmt(top40, 0)}종목이 어디서 나왔나</small></p><p class="w1-nh">${nh.map(s => `<span>${esc(s.name)} <b class="num">${fmt(s.count, 0)}</b></span>`).join('')}</p>` : ''}
-      <p class="w1-cap">약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감</p>`;
+    // 2차(12/12 15:54): 넓게 반으로 — 왼쪽 돈이 몰린 곳 · 오른쪽 빠진 곳. 신고가 업종 칩은 누르면 그 종목(티커·이름) 겹창
+    return `<div class="w1-i2"><div><p class="w1-lab up">돈이 몰린 곳 5</p><ol class="w1-ind">${top.map(row).join('')}</ol></div>
+      <div><p class="w1-lab dn">돈이 빠진 곳 5</p><ol class="w1-ind">${bot.map(row).join('')}</ol></div></div>
+      ${nh.length ? `<div class="w1-nhw"><p class="w1-lab">신고가 업종 <small>52주 신고가 시총 상위 ${fmt(top40, 0)}종목이 어디서 나왔나 · 누르면 종목</small></p><p class="w1-nh">${nh.map(s => `<button type="button" data-nh="${esc(s.name)}">${esc(s.name)} <b class="num">${fmt(s.count, 0)}</b></button>`).join('')}</p></div>` : ''}
+`;
+  }
+  // 신고가 업종 칩 → 그 업종의 신고가 종목. 칩 숫자를 세는 같은 자료(board top40). TOP100 보고서가 있는 종목만 링크(/top100/#co-소문자티커)
+  const top100 = () => once('t100', () => get('/top100/data/reports.json').catch(() => null));
+  async function nhOv(b, sec) {
+    const L = (b.top40 || []).filter(x => x.sector === sec).sort((p, q) => (q.mcap || 0) - (p.mcap || 0));
+    const R = (await top100()) || {};
+    const has = t => Object.prototype.hasOwnProperty.call(R, String(t || '').toUpperCase());
+    const row = x => { const t = String(x.t || ''), ko = has(t) && R[t.toUpperCase()].ko;
+      const tk = has(t) ? `<a class="w1-tk" href="/top100/#co-${esc(t.toLowerCase())}" title="TOP100 기업 보고서">${esc(t)} ›</a>` : `<span class="w1-tk">${esc(t)}</span>`;
+      return `<li>${tk}<span class="w1-nm"><b>${esc(ko || x.name || '')}</b>${ko && x.name ? ` <small>${esc(x.name)}</small>` : ''}${x.desc ? `<em>${esc(x.desc)}</em>` : ''}</span><span class="w1-ig">${esc(x.ind || '')}</span><b class="num ${cls(x.chg)}">${sgn(x.chg, 2, '%')}</b></li>`; };
+    const n = L.filter(x => has(x.t)).length;
+    openOv(`신고가 종목 — ${sec} ${fmt(L.length, 0)}`, L.length
+      ? `<p class="w1-cap">${esc(short(b.date))} 마감 · 52주 신고가를 낸 시가총액 상위 종목 가운데 ${esc(sec)} 업종 · 시가총액 큰 순 · 오른쪽 숫자 = 그날 등락 · ${n ? `티커에 ›가 붙은 ${fmt(n, 0)}곳은 TOP100 기업 보고서로 이어진다` : 'TOP100 기업 보고서가 있는 종목은 없다'}</p><ol class="w1-nhl" data-textfit="off">${L.map(row).join('')}</ol>`
+      : '<p class="w1-miss">이 업종의 신고가 종목 자료가 없습니다.</p>');
   }
 
   /* ---------- ③ 맥박 — 위험 바늘 · 낙폭 경고등 · 시장 체력(색과 한 단어, 숫자는 Desk) ---------- */
@@ -118,13 +222,14 @@
     const TI = Object.entries(t.top_items || {}).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const L = t.leaders || [], held = L.filter(x => !x.below50), k = held.length, n = L.length;
     const hw = !n ? null : k / n >= .75 ? ['버틴다', 'ok', '대장주가 아직 버틴다'] : k / n >= .5 ? ['갈렸다', 'mid', '대장주 일부가 꺾였다'] : ['무너진다', 'bad', '대장주가 무너지고 있다'];
+    // 시장 체력 띠: 꺾인 대장주 = 회색(12/12 15:54 석스님 4번, 주황 대신)
     return `<div class="w1-risk"><div class="w1-rd">${dial(RISK_SEGS, Math.max(0, Math.min(1, (t.top_score || 0) / 100)), true)}</div>
         <p class="w1-rt"><span class="w1-lk">위험 바늘 <small>꺾일 신호가 얼마나 쌓였나</small></span><b>${esc(band)}</b> <span class="num">${fmt(t.top_score, 0)}점</span><span class="w1-rr">${esc(RISK_LINE[band] || '')}</span></p></div>
       ${TI.length ? `<p class="w1-on">켜진 신호 · ${TI.map(([nm, x]) => `${esc(nm)} <b class="num">${fmt(x, 0)}</b>`).join(' · ')}</p>` : ''}
       ${lamp}
-      ${hw ? `<div class="w1-hp ${hw[1]}"><p><span class="w1-lk">시장 체력 <small>대장주가 50일 평균 위에서 버티나</small></span><b>${hw[0]}</b><span class="w1-rr">${hw[2]}</span></p>
-        <span class="w1-dots" aria-hidden="true">${held.concat(L.filter(x => x.below50)).map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</span></div>` : ''}
-      <p class="w1-cap">${BB.snapTurn ? '이 판을 잠글 때의 값' : esc(short(t.asof || (d.mt || {}).asof || '')) + ' 마감'} · 시장 체력 숫자는 <a href="#desk">Desk</a></p>`;
+      ${hw ? `<div class="w1-hp ${hw[1]}"><p><span class="w1-lk">시장 체력</span><b>${hw[0]}</b><span class="w1-rr">${hw[2]} · 숫자 <a href="#desk">Desk</a></span></p>
+        <span class="w1-dots" aria-hidden="true">${held.concat(L.filter(x => x.below50)).map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</span>
+        <p class="w1-dl" data-textfit="off"><i class="up"></i>버팀 <i class="dn"></i>꺾임(50일 평균 아래) · 한 칸 = 대장주 하나</p></div>` : ''}`;
   }
 
   /* ---------- Brief 한 쪽 ---------- */
@@ -145,29 +250,32 @@
     el.classList.add('op');
     el.innerHTML = `${head(e)}${PB}<div class="w1b">
       <section class="w1-reg" aria-label="지금 국면"><p class="w1-k">지금 국면</p><div><h1 data-textfit="off">${esc(R.name || '판단 빠짐')}</h1>${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div></section>
-      <div class="w1-cols">
-        <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>바람이 얼마나 센가</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
-        <section class="w1-col" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}</section>
-        <section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>크게 빠질 위험 · 대장주의 힘</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>
+      <div class="w1-three">
+        <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>${(((BB.d || {}).w || {}).dates || []).length ? `${esc(short(BB.d.w.dates[BB.d.w.dates.length - 1]))} 마감` : '바람이 얼마나 센가'}</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
+        <section class="w1-col w1-qcol" aria-label="심리 · 유동성 사분면"><header class="w1-h"><h2>심리 · 유동성</h2><small>사분면</small><button type="button" class="w1-more" data-more="quad">자세히 ›</button></header>${quadCol(BB)}</section>
+        <section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>위험 · 대장주의 힘 · ${BB.snapTurn ? '판 잠글 때 값' : esc(short(((BB.d || {}).mt || {}).asof || ((((BB.d || {}).mt || {}).turn) || {}).asof || '')) + ' 마감'}</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>
       </div>
+      <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}</section>
       <div class="w1-foot">
         <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 까닭</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
-        <section class="w1-ns"><p class="w1-lab">흘려도 될 것 <small>누르면 까닭</small></p>${noi.length ? `<ol>${noi.map((x, i) => `<li><button type="button" data-sig="n${i}">${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
+        <section class="w1-ns"><p class="w1-lab">소음 <small>흘려도 될 것 · 누르면 까닭</small></p>${noi.length ? `<ol>${noi.map((x, i) => `<li><button type="button" data-sig="n${i}">${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
         <section class="w1-ld"><p class="w1-lab">판단 장부 <small>지난 예측이 맞았나</small></p><p class="w1-lt" data-g>${ledger}</p>
-          <p class="w1-bt">${(B.ifthen || []).length ? `<button type="button" class="w1-btn" data-more="ifthen">조건판 · ${fmt(B.ifthen.length, 0)}줄 ›</button>` : ''}</p><div id="bf-lock"></div>
+          ${(B.ifthen || []).length ? `<button type="button" class="w1-btn" data-more="ifthen">조건판 · ${fmt(B.ifthen.length, 0)}줄 ›</button>` : ''}<div id="bf-lock"></div>
           ${fb ? `<p class="w1-cap">${fb}</p>` : ''}</section>
       </div></div>`;
     gloss(el); mvBind(el, N, e.asof);
     const sigOv = id => { const x = (id[0] === 's' ? sig : noi)[+id.slice(1)]; if (!x) return;
-      openOv(id[0] === 's' ? '신호 — 눈여겨볼 것' : '흘려도 될 것', `<h3 class="w1-oq">${fillNums(x.what || '', N)}</h3>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}`, c => mvBind(c, N, e.asof)); };
+      openOv(id[0] === 's' ? '신호 — 눈여겨볼 것' : '소음 — 흘려도 될 것', `<h3 class="w1-oq">${fillNums(x.what || '', N)}</h3>${lines(x.why).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}`, c => mvBind(c, N, e.asof)); };
     el.querySelectorAll('[data-sig]').forEach(btn => btn.onclick = () => sigOv(btn.dataset.sig));
     const more = k => {
       if (k === 'wind') windOv('증시 풍향계 — 전체 화면', 'wind', 'brief');
       else if (k === 'ind') windOv('산업 풍향계 — 전체 표·강세주·약세주·신고가', 'ind', 'brief-ind');
       else if (k === 'pulse') openOv('맥박 — 낙폭 경고등 · 시장 체력', `${PB && !BB.snapTurn ? PB : ''}${BB.pulse()}${BB.leaders()}`, c => BB.bind(c));
+      else if (k === 'quad') cmOf((BB.d.lat || {}).date || '').then(cm => quadOv(BB, cm)).catch(() => quadOv(BB, null));
       else if (k === 'ifthen') openOv('조건판 — 무엇이 바뀌면 생각을 고치나', BB.ifthen(B.ifthen, N, e.asof), c => { BB.bind(c); mvBind(c, N, e.asof); });
     };
     el.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => more(btn.dataset.more));
+    el.querySelectorAll('[data-nh]').forEach(btn => btn.onclick = () => nhOv(b, btn.dataset.nh));
     const sb = el.querySelector('.w1-wind');
     const bindPer = () => sb.querySelectorAll('[data-per]').forEach(btn => btn.onclick = () => { BB.secPer = btn.dataset.per; sb.innerHTML = windCol(BB); bindPer(); });
     if (sb) bindPer();
@@ -198,22 +306,22 @@
     const tc = kind === 'tc', v = (C[kind] || [])[i], v0 = (C[kind] || [])[i - 5], lab = tc ? labTC(v) : labLQ(v);
     const V = tc ? TCV : LQV, Z = tc ? TC_Z : LQ_Z, act = lab ? (tc ? M.TC_ACTION[lab] : M.LQ_STANCE[lab]) : '';
     const segs = Z.map((z, k) => ({to: (k + 1) / 5, color: V[k][0], label: z, ink: V[k][1]}));
-    const pts = (cm && cm[kind + '_points']) || [], line = (cm && cm[kind + '_conclusion']) || ((pts[0] || {}).h) || '';
     const ext = !tc && W && W.liq_ext ? W.liq_ext[idxOf(W.dates || [], ds[i])] : '';
     const cov = tc ? `${fmt((C.tc_n || [])[i] ?? 0, 0)}개 지표로 계산` : (ds[i] >= M.LQ2_FROM ? '2판 · 6지표 3개월 변화 점수의 평균' : '');
     const mv = v0 == null || v == null ? '' : `1주 전 ${v0}보다 <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${Math.abs(v - v0).toFixed(1)}</b>`;
+    // 2차(12/12 15:54): 코멘트 한 줄은 아래 총평으로 옮김. 바늘을 누르면 종합 점수 흐름 차트
     return `<article class="w1-nd" aria-label="${tc ? '심리' : '유동성'} 바늘"><div class="w1-nd-d">${dial(segs, v == null ? .5 : (v - 1) / 4, true)}</div>
       <div class="w1-nd-t"><p class="w1-lk">${tc ? '심리 바늘 <small>투자자 마음 · 공포 ← → 광기</small>' : '유동성 바늘 <small>시장에 도는 돈 · 경색 ← → 풍부</small>'}</p>
         <p class="w1-nv"><b class="num" style="color:${lab ? (tc ? TCI : LQI)[Z.indexOf(lab)] : 'inherit'}">${v ?? '—'}</b>${lab ? pillS(V, Z.indexOf(lab) + 1, lab) : ''}${ext ? `<span class="w1-ext">${esc(ext)}</span>` : ''}</p>
         <p class="w1-na">${act ? `${tc ? '매매 판단' : '주식에'}: <b>${esc(act)}</b> · ` : ''}${mv}${cov ? ` · <small>${cov}</small>` : ''}</p>
-        ${line ? `<p class="w1-nl" data-g>${esc(line)}</p>` : ''}</div></article>`;
+        <p class="w1-nb"><button type="button" class="w1-btn" data-ch="${kind}:">${tc ? '심리' : '유동성'} 종합 점수 흐름 ›</button></p></div></article>`;
   }
   function lq2Grid(C, i, M) {
     return (M.lq2 || []).map(m => {
       const s = (C['s_lq2_' + m.key] || [])[i], s0 = (C['s_lq2_' + m.key] || [])[i - 5], v = (C['lq2_' + m.key] || [])[i], r = s == null ? null : Math.min(5, Math.max(1, Math.round(s)));
       const d = s == null || s0 == null ? null : +(s - s0).toFixed(1);
       const ar = d == null ? '—' : d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="down">▼${-d}</span>` : '<span>-</span>';
-      return `<div class="w1-lq" style="border-left-color:${r ? LQV[r - 1][0] : '#cbd5d9'}"><p class="w1-tn">${esc(m.name)}</p>
+      return `<div class="w1-lq w1-ck" role="button" tabindex="0" data-ch="lq2:${esc(m.key)}" title="누르면 흐름 차트" style="border-left-color:${r ? LQV[r - 1][0] : '#cbd5d9'}"><p class="w1-tn">${esc(m.name)}</p>
         <p class="w1-tv"><b class="num">${v == null ? '—' : sgn(v, m.dec) + esc(m.unit)}</b>${r ? pillS(LQV, r, `${n2(s, 1)} ${M.LQ_LABELS[r]}`) : '<span class="w1-pill nd">자료 없음</span>'}<small>1주 전 ${ar}</small></p>
         <p class="w1-te">${esc(m.easy || '')}</p></div>`;
     }).join('');
@@ -225,7 +333,7 @@
       const ob = MANUAL.has(m.key) ? (C['obs_' + m.key] || [])[i] : (last && lat && lat.asof && lat.asof[m.key]) || ds[i];
       const lb = s ? M.TC_LABELS[s] : null, txt = s ? `${s} ${m.key === 'hy' ? HYW[lb] || lb : lb}` : '자료 없음';
       const ar = s == null || s0 == null ? '' : s > s0 ? ` <span class="up">▲${s - s0}</span>` : s < s0 ? ` <span class="down">▼${s0 - s}</span>` : '';
-      return `<div class="w1-tc" title="${esc(m.name)}${s && m.key === 'hy' ? ' — 스프레드가 좁을수록 낙관(점수 높음)' : ''}"><p class="w1-tn">${esc(m.short || m.name)}</p><p class="w1-tv"><b class="num">${v == null ? '—' : (SIGNED.has(m.key) ? sgn(v, m.dec) : n2(v, m.dec)) + esc(m.unit || '')}</b></p>
+      return `<div class="w1-tc w1-ck" role="button" tabindex="0" data-ch="tc:${esc(m.key)}" title="${esc(m.name)}${s && m.key === 'hy' ? ' — 스프레드가 좁을수록 낙관(점수 높음)' : ''} · 누르면 흐름 차트"><p class="w1-tn">${esc(m.short || m.name)}</p><p class="w1-tv"><b class="num">${v == null ? '—' : (SIGNED.has(m.key) ? sgn(v, m.dec) : n2(v, m.dec)) + esc(m.unit || '')}</b></p>
         <p class="w1-tf">${s ? pillS(TCV, s, txt) : '<span class="w1-pill nd">자료 없음</span>'}${ar}</p>${ob ? `<p class="w1-ob">${esc(short(ob))} 기준</p>` : ''}</div>`;
     }).join('');
   }
@@ -238,6 +346,95 @@
     const ok = !miss.length && !old.length;
     return `<p class="w1-hl ${ok ? '' : 'bad'}">입력 점검 · 빠진 지표 <b>${miss.length ? esc(miss.join(' · ')) : '없음'}</b> · 오래된 입력 <b>${old.length ? esc(old.join(' · ')) : '없음'}</b></p>`;
   }
+
+  /* ---------- 지표 흐름 차트(겹창) — series.json 그 계열을 코드로 그린 선 그래프, 기본 1년, 기준일 표시, 아래 띠 = 그날 점수 색 ---------- */
+  const PER = [['3m', '3달', 92], ['1y', '1년', 366], ['3y', '3년', 1100]];
+  function chartSvg(sp, per) {
+    const {ds, vals, sc, i} = sp, days = (PER.find(p => p[0] === per) || PER[1])[2], tEnd = Date.parse(ds[i]), tStart = tEnd - days * 864e5;
+    const J = []; for (let j = 0; j <= i; j++) { if (vals[j] == null || isNaN(vals[j])) continue; const t = Date.parse(ds[j]); if (t >= tStart) J.push(j); }
+    if (J.length < 2) return {svg: '<p class="w1-miss">이 기간에는 값이 두 개가 안 됩니다. 기간을 늘려 보세요.</p>', J};
+    const W = 1000, H = 330, l = 62, r = 18, t = 16, bstrip = 16, b = 50, w = W - l - r, h = H - t - b;
+    const t0 = Date.parse(ds[J[0]]), X = tt => l + (tt - t0) / Math.max(1, tEnd - t0) * w;
+    let lo = Math.min(...J.map(j => vals[j])), hi = Math.max(...J.map(j => vals[j])); if (hi === lo) { hi += 1; lo -= 1; }
+    const pad = (hi - lo) * .08; lo -= pad; hi += pad; const Y = v => t + h - (v - lo) / (hi - lo) * h;
+    const stp = (() => { const raw = (hi - lo) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; })();
+    const dec = Math.max(0, Math.min(3, -Math.floor(Math.log10(stp) + 1e-9)));
+    let grid = ''; for (let k0 = Math.ceil(lo / stp); k0 * stp <= hi; k0++) { const v = Math.abs(k0 * stp) < stp / 1e6 ? 0 : +(k0 * stp).toFixed(6), y = Y(v).toFixed(1); grid += `<line x1="${l}" x2="${l + w}" y1="${y}" y2="${y}" stroke="#e3e8eb"/><text x="${l - 8}" y="${(+y + 4).toFixed(1)}" font-size="13" fill="#5b6b75" text-anchor="end">${esc(n2(v, dec))}</text>`; }
+    if (lo < 0 && hi > 0) grid += `<line x1="${l}" x2="${l + w}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#9aa8b0" stroke-dasharray="4 4"/>`;
+    // 달 눈금
+    const mons = []; let pm = ''; J.forEach(j => { const m = ds[j].slice(0, 7); if (m !== pm) { mons.push(j); pm = m; } });
+    const mstep = Math.max(1, Math.ceil(mons.length / 9));
+    const xl = mons.filter((_, k) => k % mstep === 0).map(j => { const x = X(Date.parse(ds[j])); return x < l + 20 ? '' : `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${t + h}" y2="${t + h + 4}" stroke="#9aa8b0"/><text x="${x.toFixed(1)}" y="${t + h + bstrip + 20}" font-size="13" fill="#5b6b75" text-anchor="middle">${ds[j].slice(2, 4)}.${+ds[j].slice(5, 7)}</text>`; }).join('');
+    const path = J.map((j, k) => `${k ? 'L' : 'M'}${X(Date.parse(ds[j])).toFixed(1)} ${Y(vals[j]).toFixed(1)}`).join('');
+    const dots = J.length <= 70 ? J.map(j => `<circle cx="${X(Date.parse(ds[j])).toFixed(1)}" cy="${Y(vals[j]).toFixed(1)}" r="3" fill="#14232e"/>`).join('') : '';
+    // 점수 띠(그날 점수 1~5 색 — 지표 칸 알약과 같은 색)
+    let strip = ''; if (sc) { const V = sp.V; for (let k = 0; k < J.length; k++) { const j = J[k], s = sc[j]; if (s == null) continue; const x1 = X(Date.parse(ds[j])), x2 = k + 1 < J.length ? X(Date.parse(ds[J[k + 1]])) : x1 + 2; const rr = Math.min(5, Math.max(1, Math.round(s)));
+      strip += `<rect x="${x1.toFixed(1)}" y="${t + h + 6}" width="${Math.max(1, x2 - x1).toFixed(1)}" height="${bstrip - 6}" fill="${V[rr - 1][0]}"/>`; } }
+    const last = J[J.length - 1], lx = X(Date.parse(ds[last])), ly = Y(vals[last]), bx = X(tEnd);
+    const base = `<line x1="${bx.toFixed(1)}" x2="${bx.toFixed(1)}" y1="${t}" y2="${t + h}" stroke="#9c7a2b" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${(bx - 6).toFixed(1)}" y="${t + 13}" font-size="13" font-weight="800" fill="#7a5c1c" text-anchor="end">기준일 ${esc(short(ds[i]))}</text>`;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="w1-ch" role="img" aria-label="${esc(sp.title)} 흐름">${grid}${strip}${xl}<path d="${path}" fill="none" stroke="#2456c8" stroke-width="2.4" stroke-linejoin="round"/>${dots}${base}
+      <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="6" fill="#9c7a2b" stroke="#fff" stroke-width="2"/>
+      <g class="w1-chh" style="display:none"><line y1="${t}" y2="${t + h}" stroke="#14232e" stroke-width="1"/><circle r="5" fill="#14232e"/></g>
+      <rect class="w1-chz" x="${l}" y="${t}" width="${w}" height="${h + bstrip}" fill="transparent"/></svg>`;
+    return {svg, J, X, Y, l, w, W};
+  }
+  function seriesOv(sp) {
+    let per = '1y';
+    const fv = v => v == null || isNaN(v) ? '—' : (sp.signed ? sgn(v, sp.dec) : n2(v, sp.dec)) + (sp.unit || '');
+    const scTxt = s => s == null ? '' : ` · 점수 ${n2(s, Number.isInteger(s) ? 0 : 1)} ${sp.labels[Math.min(5, Math.max(1, Math.round(s)))] || ''}`;
+    const tip = j => `${esc(short(sp.ds[j]))}(${sp.ds[j].slice(0, 4)}) · <b>${esc(fv(sp.vals[j]))}</b>${scTxt(sp.sc ? sp.sc[j] : null)}${sp.obs && sp.obs[j] && sp.obs[j] !== sp.ds[j] ? ` · 관측 ${esc(short(sp.obs[j]))}` : ''}`;
+    const nowTxt = `기준일 ${esc(short(sp.ds[sp.i]))} 값 <b>${esc(fv(sp.vals[sp.i]))}</b>${scTxt(sp.sc ? sp.sc[sp.i] : sp.selfScore ? sp.vals[sp.i] : null)}${sp.obs && sp.obs[sp.i] ? ` · 관측일 ${esc(short(sp.obs[sp.i]))}` : ''}`;
+    openOv(`${sp.title} — 흐름`, `<div class="w1-chb"><p class="w1-chn">${nowTxt}</p><span class="w1-per" role="group" aria-label="기간">${PER.map(([k, n]) => `<button type="button" data-cp="${k}" aria-pressed="${k === per}">${n}</button>`).join('')}</span></div>
+      <p class="w1-chtip" aria-live="polite">선 위에 대면 그날 값</p><div class="w1-chw"></div>
+      <p class="w1-cap">파란 선 = ${esc(sp.what || '값')}${sp.sc ? ` · 아래 띠 = 그날 점수(${esc(sp.band)}, 지표 칸 알약과 같은 색)` : ''} · 금색 점선 = 기준일 · 자료 = 풍향계 앱 series.json</p>
+      ${sp.desc ? `<p data-g>${esc(sp.desc)}</p>` : ''}${sp.more || ''}`, c => {
+      const wrap = c.querySelector('.w1-chw'), tipEl = c.querySelector('.w1-chtip');
+      const draw = () => { const R = chartSvg(sp, per); wrap.innerHTML = R.svg; c.querySelectorAll('[data-cp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cp === per));
+        const svg = wrap.querySelector('svg'), z = wrap.querySelector('.w1-chz'), hg = wrap.querySelector('.w1-chh'); if (!svg || !z) return;
+        const move = ev => { const bb = svg.getBoundingClientRect(), x = (ev.clientX - bb.left) / bb.width * R.W; let best = R.J[0], bd = 1e9;
+          R.J.forEach(j => { const d = Math.abs(R.X(Date.parse(sp.ds[j])) - x); if (d < bd) { bd = d; best = j; } });
+          const px = R.X(Date.parse(sp.ds[best])), py = R.Y(sp.vals[best]); hg.style.display = ''; hg.querySelector('line').setAttribute('x1', px); hg.querySelector('line').setAttribute('x2', px);
+          hg.querySelector('circle').setAttribute('cx', px); hg.querySelector('circle').setAttribute('cy', py); tipEl.innerHTML = tip(best); };
+        z.addEventListener('pointermove', move); z.addEventListener('pointerdown', move); };
+      c.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { per = b.dataset.cp; draw(); });
+      draw();
+    });
+  }
+  function chartSpec(key, C, ds, i, M, F, L) {
+    const [kind, k] = key.split(':');
+    if (kind === 'tc' && !k) return {title: '심리 종합 점수', what: '심리 종합 점수(1 공포 ~ 5 광기)', vals: C.tc || [], dec: 1, unit: '', labels: M.TC_LABELS, selfScore: true, desc: '심리 지표 점수의 평균입니다. 높을수록 낙관(과열·광기), 낮을수록 겁(불안·공포).'};
+    if (kind === 'lq' && !k) return {title: '유동성 종합 점수', what: '유동성 종합 점수(1 경색 ~ 5 풍부)', vals: C.lq || [], dec: 1, unit: '', labels: M.LQ_LABELS, selfScore: true, desc: '12/3부터는 2판(6지표 3개월 변화 점수의 평균)입니다. 그 전은 1판 값입니다.'};
+    if (kind === 'tc') { const m = L.find(x => x.key === k) || {}, mm = (M.tc || []).find(x => x.key === k) || m;
+      return {title: m.name || k, what: `${m.name || k} 값${m.unit ? `(${m.unit})` : ''}`, vals: C['tc_' + k] || [], sc: C['s_tc_' + k], V: TCV, labels: M.TC_LABELS, band: '1 공포 ~ 5 광기', dec: m.dec ?? 2, unit: m.unit || '', signed: SIGNED.has(k), obs: MANUAL.has(k) ? C['obs_' + k] : null,
+        desc: [mm.desc, mm.formula ? `계산: ${mm.formula}` : '', mm.freq ? `갱신: ${mm.freq}` : ''].filter(Boolean).join(' ')}; }
+    const m = (M.lq2 || []).find(x => x.key === k) || {};
+    return {title: m.name || k, what: `${m.name || k}${m.unit ? `(${m.unit})` : ''}`, vals: C['lq2_' + k] || [], sc: C['s_lq2_' + k], V: LQV, labels: M.LQ_LABELS, band: '1 경색 ~ 5 풍부, 돈이 풀리는 쪽 5', dec: m.dec ?? 2, unit: m.unit || '', signed: true, desc: [m.easy, m.desc].filter(Boolean).join(' ')};
+  }
+  // 총평 — 풍향계 앱 코멘트(comments/<날짜>.json tc_/lq_ conclusion·points)를 합쳐 지표 아래 두 줄. 소제목을 누르면 그쪽 코멘트 전문
+  function sumRows(cm) {
+    if (!cm) return '<p class="w1-miss">이날 심리·유동성 코멘트가 아직 없습니다.</p>';
+    const row = (k, nm) => { const P = (cm[k + '_points'] || []).filter(x => x && (x.h || x.t)), con = cm[k + '_conclusion'] || cm[k + '_summary'] || '';
+      if (!P.length && !con) return '';
+      return `<p class="w1-sr"><b class="w1-sk ${k}">${nm}</b>${con ? `<span class="w1-sc2">${esc(con)}</span>` : ''}${P.map((x, j) => `<button type="button" class="w1-sp t-${esc(x.tone || 'flat')}" data-pt="${k}:${j}">${esc(x.h || '')}</button>`).join('<i class="w1-dot">·</i>')}</p>`; };
+    return row('tc', '심리') + row('lq', '유동성') || '<p class="w1-miss">이날 심리·유동성 코멘트가 아직 없습니다.</p>';
+  }
+  function ptOv(cm, key, d) {
+    const [k, j] = key.split(':'), P = (cm[k + '_points'] || []), con = cm[k + '_conclusion'] || '';
+    const tone = {up: '좋음', down: '나쁨', flat: '중립'};
+    openOv(`${k === 'tc' ? '심리' : '유동성'} 코멘트 — ${short(d)}`, `${con ? `<h3 class="w1-oq">${esc(con)}</h3>` : ''}<ol class="w1-pts">${P.map((x, n) => `<li class="${String(n) === j ? 'on' : ''}"><span class="w1-pt t-${esc(x.tone || 'flat')}">${tone[x.tone] || '중립'}</span><b>${esc(x.h || '')}</b><p data-g>${esc(x.t || '')}</p></li>`).join('')}</ol>
+      <p class="w1-cap">풍향계 앱 코멘트 그대로 · 숫자에 근거한 판단 보조입니다. 투자 권유가 아니며, 결정은 각자 하셔야 합니다.</p>`);
+  }
+  // '자세히' — 풍향계 앱을 띄우되 이 쪽에 있는 칸(종합 바늘·지표 칸·코멘트·입력 점검)은 숨기고 이 쪽에 없는 칸만 남긴다(w1.css .w1-only)
+  function detailOv(t) {
+    openOv(t === 'tc' ? '심리 — 이 쪽에 없는 것(지표별 히트맵 · 과거 성적 · 예측력)' : '유동성 — 이 쪽에 없는 것(매크로 보조판 · 옛 12지표 차트 · 히트맵 · 과거 성적 · 예측력)',
+      `<div class="w1-slot w1-only w1-only-${t}"></div>`, async c => {
+        await windIn(c.querySelector('.w1-slot'), t, 'flow');
+        // 탭을 바꾸면 앱이 칸을 다시 그리므로 그려질 때까지 잠깐 기다렸다가 첫 칸(심리 = 히트맵, 유동성 = 매크로 보조판)을 펼친다
+        const want = () => t === 'lq' ? (c.querySelector('#macroaux') || {closest: () => null}).closest('details') : c.querySelector('#view > details.wfold');
+        for (let k = 0; k < 40 && !want(); k++) await new Promise(r => setTimeout(r, 100));
+        const d = want(); if (d) d.open = true;
+      });
+  }
   async function flow(el) {
     const BB = await boards(); if (!BB || !BB.d || !BB.d.s) return false;
     const M = await meta().catch(() => null); if (!M || !M.lq2) return false;
@@ -246,16 +443,21 @@
     const [F, cm] = await Promise.all([factors(), cmOf(ds[i])]);
     const L = tcList(M, F), warns = ['hy', 'vix', 'margin'].map(k => WARN[k](C, i)).filter(Boolean);
     el.classList.add('op');
-    el.innerHTML = `<p class="dateline w1-fd" data-textfit="off"><b>심리 · 유동성</b> · 미국 ${esc(sdate(ds[i]))} 마감까지 · 풍향계 앱 자료 그대로 <span class="w1-fb"><button type="button" class="w1-more" data-fl="tc">심리 자세히 ›</button><button type="button" class="w1-more" data-fl="lq">유동성 · 매크로 보조판 자세히 ›</button></span></p>
+    // 2차(12/12 15:54): 심리 바늘 | 유동성 바늘 반반 → 심리 지표 줄 → 유동성 지표 줄 → 총평(코멘트 합침). 지표 칸을 누르면 흐름 차트
+    el.innerHTML = `<p class="dateline w1-fd" data-textfit="off"><b>심리 · 유동성</b> · 미국 ${esc(sdate(ds[i]))} 마감까지 · 풍향계 앱 자료 그대로 · 지표 칸을 누르면 흐름 차트 <span class="w1-fb"><button type="button" class="w1-more" data-fl="tc">심리 자세히 ›</button><button type="button" class="w1-more" data-fl="lq">유동성 · 보조판 자세히 ›</button></span></p>
       <div class="w1f">
         <section class="w1f-top">${needleCard('tc', C, ds, i, M, cm, W)}${needleCard('lq', C, ds, i, M, cm, W)}</section>
-        <section class="w1f-lq"><p class="w1-lab">유동성 6지표 <small>공식 유동성 점수(2판) · 값 = 3개월 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤(돈이 풀리는 쪽 5) · 비중 모두 같음</small></p><div class="w1-lqg">${lq2Grid(C, i, M)}</div></section>
         <section class="w1f-tc"><p class="w1-lab">심리 지표 ${fmt(L.length, 0)}개 <small>점수 1 = 공포 ~ 5 = 광기 · 화살표 = 1주 전보다</small></p><div class="w1-tcr" style="--n:${L.length}">${tcRow(C, ds, i, L, M, lat)}</div>
           ${warns.length ? `<p class="w1-warn">${warns.map(w => `<span>⚠ ${esc(w)}</span>`).join('')}</p>` : ''}</section>
+        <section class="w1f-lq"><p class="w1-lab">유동성 6지표 <small>공식 유동성 점수(2판) · 값 = 3개월 변화 · 점수 1~5 = 그 변화가 최근 3년 중 어디쯤(돈이 풀리는 쪽 5) · 비중 모두 같음</small></p><div class="w1-lqg">${lq2Grid(C, i, M)}</div></section>
+        <section class="w1f-sum"><p class="w1-lab">총평 <small>풍향계 앱 심리·유동성 코멘트 · 누르면 풀이</small></p>${sumRows(cm)}</section>
         ${health(C, ds, i, L, M, lat)}
       </div>`;
     gloss(el);
-    el.querySelectorAll('[data-fl]').forEach(btn => btn.onclick = () => windOv(btn.dataset.fl === 'tc' ? '심리 — 전체 화면(지표 차트·히트맵·과거 성적)' : '유동성 — 전체 화면(6지표·11지표 차트·매크로 보조판)', btn.dataset.fl, 'flow'));
+    el.querySelectorAll('[data-fl]').forEach(btn => btn.onclick = () => detailOv(btn.dataset.fl));
+    const openCh = key => { const sp = chartSpec(key, C, ds, i, M, F, L); seriesOv(Object.assign({ds, i}, sp)); };
+    el.querySelectorAll('[data-ch]').forEach(x => { x.onclick = () => openCh(x.dataset.ch); if (x.getAttribute('role') === 'button') x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openCh(x.dataset.ch); } }; });
+    el.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => ptOv(cm || {}, b.dataset.pt, ds[i]));
     zoneWords();
     return true;
   }

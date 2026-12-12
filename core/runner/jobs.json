@@ -3892,23 +3892,24 @@
     "45 7 * * 2-6"
    ],
    "late_ok_min": 180,
-   "once": "2026-12-11T21:10",
-   "once_until": "2026-12-11T23:59",
+   "once": "2026-12-12T16:40",
+   "once_until": "2026-12-12T23:59",
    "cmd": [
     "python3 core/data/finnhub.py earnings --hub ."
    ],
-   "timeout_min": 5,
+   "timeout_min": 12,
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 요청 1~2번)",
    "commit": {
     "paths": [
      "core/data/earnings_cal.json",
-     "core/data/earnings_cal_ahead.json"
+     "core/data/earnings_cal_ahead.json",
+     "core/data/earnings_season.json"
     ],
     "message": "Finnhub 실적 발표 일정 그림자 {kst_date} {kst_hm}(서버) — O-hq-핀허브",
     "theirs": true
    },
-   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격)"
+   "note": "O-hq-핀허브(12/3 선생님 05:18 \"finhub 오케이\"): Finnhub /calendar/earnings 7일 전~+14일(미국 동부 날짜, 12/8 — 지난 발표 실제치 포함, 화~토 07:45 회차 더함: 밤사이 발표 실제치를 아침 Front '실적·어닝콜'·Desk 실적 표에) 전부 → core/data/earnings_cal.json(TOP100 표시·이번 주 TOP100 목록). 일~금 18:40 KST(일요일 = 주 1회 새 주 일정). 그림자 — Bridge 판단·Paper·Wind 이번 주 일정 재료. 실패하면 파일 그대로 두고 그날 건너뜀 · 12/11 전략실: 같은 실행에서 2주 뒤~다음 달 말을 14일씩 나눠 받아 TOP100+레이더 명부만 core/data/earnings_cal_ahead.json(실적 레이더 첫 화면 '실적 발표 달력' 이번 달·다음 달 — 석스님 12/11 20:33 \"실적 발표 달력을 월별로 2달정도\"). 요청 3~5번 더(1.2초 간격) · 12/12 석스님 \"이번 분기 실적을 누적, 1달씩\" — 같은 실행이 core/data/earnings_season.json(실제치 넉 달 누적, 처음 한 번 14일씩 채움)도 씀"
   },
   {
    "repo": "hangseokemail-spec.github.io",
@@ -4137,6 +4138,65 @@
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없는 공개 RSS(Google News 검색·PR Newswire·GlobeNewswire) — 작은 자리(표준 라이브러리)",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, RSS 13번)",
+   "need_1201": "아니오",
+   "nice": 15,
+   "timeout_min": 5,
+   "name": "index-watch",
+   "cron": [
+    "20 5 * * *",
+    "20 6 * * *",
+    "40 7 * * *",
+    "40 12 * * *",
+    "40 21 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/data/index_watch.py run --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/data/index_changes.json"
+    ],
+    "message": "지수 변경 {kst_date} {kst_hm}(서버) — 편입·편출·정기 변경",
+    "theirs": true,
+    "always": true
+   },
+   "note": "석스님 12/12 15:58 \"나스닥 편입 종목 발표 … 지수 변경 이런 건 무조건 실어 줘야 함\". S&P 500·Nasdaq-100·다우·S&P 400/600·러셀 편입·편출·정기 변경 발표(최근 4일, 제목 정규화로 중복 제거, 티커는 (Nasdaq: X)·(NYSE: X) 꼴만) → core/data/index_changes.json. 06:20은 브리프 판단 전, 07:40은 잠금(08:20) 전, 12:40·21:40은 미국 장 전후 발표(S&P DJI는 보통 미 동부 17:15 뒤 = 한국 07:15). 브리프 핫이슈 반드시 싣기(RUN-front 맨 위 상자·brief_select 지수 변경 자리·checks '지수 변경 빠짐'). 회차당 약 13호출",
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
+   "name": "index-watch-once",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없는 공개 RSS — 오늘 한 번(첫 자료)",
+   "once": "2026-12-12T16:25",
+   "once_until": "2026-12-12T21:00",
+   "nice": 15,
+   "mem_mb": 30,
+   "timeout_min": 5,
+   "cmd": [
+    "python3 core/data/index_watch.py run --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/data/index_changes.json"
+    ],
+    "message": "지수 변경 {kst_date} {kst_hm}(서버, 한 번) — 편입·편출·정기 변경",
+    "theirs": true,
+    "always": true
+   },
+   "note": "한 번만 — 12/12 index-watch 신설 첫 자료(나스닥100 정기 변경 12/11 발표). 다음부터는 index-watch 정시"
   },
   {
    "name": "backup-repos",

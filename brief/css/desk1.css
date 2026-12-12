@@ -51,7 +51,7 @@
 .dk-hp .big em{font-style:normal;font-size:14.5px;font-weight:800;margin-left:6px}
 .dk-hp .chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
 .dk-hp .chips a{font-size:12px;font-weight:800;padding:1px 7px;border-radius:999px;text-decoration:none;border:1.5px solid currentColor;line-height:1.5}
-.dk-hp .chips a.up{color:var(--up)}.dk-hp .chips a.dn{color:var(--down);background:#f1f4fb}
+.dk-hp .chips a.up{color:var(--up)}.dk-hp .chips a.dn{color:#8a969d;background:#f1f3f4}   /* 12/12 2차 수정 4: 꺾인 대장주 = 회색 */
 .dk-hp .so{margin:2px 0 4px;font-size:13px;line-height:1.55;color:var(--ink2)}
 .dk-hl{margin:4px 0 2px}
 .dk-hl .k{margin:0;font-size:13px;color:var(--ink2)}.dk-hl .k b{font-size:15px}.dk-hl .k small{color:var(--mute);margin-left:4px}
@@ -188,7 +188,7 @@
 .ae1-ovb{overflow:auto;overscroll-behavior:contain;padding:0 18px 18px}
 .ae1-ovb h2.sec{margin-top:14px}
 @media (min-width:1100px){
-  .ae1-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.95fr)}
+  .ae1-cols{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:stretch}
   .ae1-fb small{display:block}
 }
 @media (min-width:1100px) and (max-height:900px){
@@ -208,3 +208,39 @@
 }
 .ae1-btns{justify-content:flex-end}   /* 왼쪽 아래는 가판대 떠 있는 단추 자리 */
 @media (max-width:640px){ .ea-t th,.ea-t td{white-space:normal;padding:5px 4px} }
+
+/* ---------- 12/12 15:54 2차 수정 6: 실적 탭 '이번 시즌 실적' — 서프라이즈(빨강) | 미스(회색) 2단, 달마다 묶음, 칸이 넘치면 그 단만 스크롤 ---------- */
+.ea-sm{display:flex;flex-direction:column;min-height:0}
+.ea-sm2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;flex:1 1 auto;min-height:0}
+.ea-sm2>div{min-width:0;min-height:0;display:flex;flex-direction:column;border-radius:10px;padding:6px 10px 6px;background:#fdf9f8;border-top:3px solid var(--up)}
+.ea-sm2>.ms{background:#f7f8f9;border-top-color:#8a969d}
+.ea-sm2 h3{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--up)}.ea-sm2 .ms h3{color:#6b7880}
+.ea-sm2 h3 small,.ea-sm2 h4 small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.ea-sm2 .sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ea-sm2 h4{margin:4px 0 3px;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.ea-sl{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+.ea-sl a{display:inline-flex;align-items:baseline;gap:5px;padding:2px 8px;border-radius:7px;background:#fff;border:1px solid var(--rule);font-size:13px;line-height:1.45;text-decoration:none;color:var(--ink)}
+.ea-sl a.sp .num{color:var(--up);font-weight:800}.ea-sl a.ms .num{color:#6b7880;font-weight:800}
+.ea-sl a:hover{border-color:var(--ink2)}
+.ea-sm2 .no{margin:2px 0;font-size:13px;color:var(--mute)}
+.ea-mid{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 14px;margin:6px 0 0;font-size:13px;color:var(--ink2);line-height:1.5;text-align:right}   /* 오른쪽 정렬: 왼쪽 아래는 가판대 떠 있는 단추 자리 */
+.ea-mid p{margin:0}.ea-mid small{color:var(--mute);margin-left:2px}
+.ea-7>div{width:min(560px,90vw);bottom:calc(100% + 4px);top:auto;left:auto!important;right:0;text-align:left}
+.ea-7 .ea-t{color:#f3f6f7}.ea-7 .ea-t th,.ea-7 .ea-t td{border-bottom-color:rgba(255,255,255,.15)}.ea-7 .ea-t thead th{color:#c9d3d8}
+.ea-7 .ea-t a{color:#f3f6f7}.ea-7 .ea-t tbody th small{color:#c9d3d8}.ea-7 .ea-t i.up{color:#ff8a80}.ea-7 .ea-t i.down{color:#8fb0ff}
+@media (max-width:640px){ .ea-sm2{grid-template-columns:minmax(0,1fr)} .ea-mid{justify-content:flex-start;text-align:left} }
+
+/* ---------- 12/12 15:54 2차 수정 7·8: Active ETF 2단 — 왼쪽 늘고 준 것(늘어남|줄어듦)·NAV(비싸게|싸게), 오른쪽 공통 TOP10·이긴 상품 ---------- */
+.ae1-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+.ae1-col>.ae1-c:last-child{flex:1 1 auto}
+.ae1-fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.ae1-fl>div{min-width:0}
+.ae1-fb{display:flex;align-items:center;gap:6px;grid-template-columns:none}
+.ae1-fb .t{flex:0 0 46px}
+.ae1-fb .nm{flex:0 1 auto;min-width:0}
+.ae1-fb .g{flex:0 0 auto;height:9px;border-radius:2px;background:var(--up)}.ae1-fb.down .g{background:var(--down)}
+.ae1-fb b{flex:0 0 auto;text-align:left;min-width:12px}
+.ae1-nv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.ae1-nv li{gap:8px}
+.ae1-nv li .ae1-lk{min-width:0;text-align:left}
+@media (max-width:640px){ .ae1-fl,.ae1-nv{grid-template-columns:minmax(0,1fr)} .ae1-fl>div+div{margin-top:6px} }

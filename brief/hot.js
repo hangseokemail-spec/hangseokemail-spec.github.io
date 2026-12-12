@@ -1,4 +1,5 @@
 /* 석스 브리프 — 핫이슈 탭 (12/12 석스님 단순화: 핫이슈 8을 한 쪽 격자로, 누르면 짧은 상세가 겹쳐 뜸)
+   12/12 15:58 석스님: 격자는 늘 앞 8건(4×2)만, 9~12위는 격자 아래 '그 밖의 핫이슈' 줄에 순위·제목·갈래 칩만(누르면 같은 상세, ←→는 1~12위 전체). 최대 12건.
    계획서 core/council/2026-12-12-brief-simplify/final.md 3절 · 본보기 core/council/2026-12-12-infographic/ref.png
    판 칸: front.hot[i].grid{title,big,big_label,one,dir?,by?} · front.hot[i].short{core,lines[{t,ref{p,s}}],caution,next} · front.contra{text,would_show}
    새 칸이 없는 옛 판: 격자는 title·numrow[0]·meaning 첫 문장으로, 상세는 app.js hotItem(옛 본문 그대로).
@@ -38,11 +39,11 @@
     });
     return cells;
   }
-  function chipsOf(h) {
+  function chipsOf(h, noSec) {
     const ax = [].concat(h.axis || h.axes || []).filter(Boolean), off = h.off_axis ?? !ax.length;
     return (off ? `<span class="bf-chip win">창문${h.window && WIN[h.window] ? ' · ' + WIN[h.window] : ''}</span>` : '') +
       ax.map(a => `<span class="bf-chip ax-${esc(a)}">${esc(AX[a] || a)}</span>`).join('') +
-      (h.sector ? `<span class="hx-sec">${esc(h.sector)}</span>` : '');
+      (h.sector && !noSec ? `<span class="hx-sec">${esc(h.sector)}</span>` : '');
   }
   // 큰 숫자 + 이름. 방향색: 편집장이 dir(up·down — 오르면 나쁜 지표는 거꾸로 적음)을 주면 그대로, 없으면 보이는 부호(+·−)대로
   function bigBox(c, N, cl) {
@@ -62,6 +63,13 @@
       ${c.one ? `<p class="hx-one">${fillNums(c.one, N).replace(/ tabindex="0"/g, '')}</p>` : ''}
       <div class="hx-more">${n ? `근거 ${n}개 · ` : ''}자세히 ›</div>
     </div>`;
+  }
+
+  // 9~12위 목록 줄 — 순위·제목·갈래 칩만(큰 숫자·한 문장은 상세에서)
+  function etcHtml(cs) {
+    if (!cs.length) return '';
+    return `<section class="hx-etc" aria-label="그 밖의 핫이슈"><p class="hx-ek">그 밖의 핫이슈</p><ul class="hx-el">${cs.map(c =>
+      `<li><button type="button" class="hx-ei" data-i="${c.i}" aria-label="${esc((c.h.rank || c.i + 1) + '위 ' + (c.title || '') + ' 자세히')}"><b class="hx-rk">${esc(c.h.rank || c.i + 1)}</b><span class="hx-et" data-textfit="off">${esc(c.title)}</span><span class="hx-chips">${chipsOf(c.h, true)}</span></button></li>`).join('')}</ul></section>`;
   }
 
   /* ---------- 상세 ---------- */
@@ -135,7 +143,7 @@
   function close() {
     if (!ST) return; const m = ST.el.querySelector('.hx-modal'); if (m) m.classList.remove('on');
     document.documentElement.classList.remove('hx-lock');
-    const b = ST.el.querySelector(`.hx-cell[data-i="${ST.cur}"]`); if (b) b.focus({preventScroll: true});
+    const b = ST.el.querySelector(`.hx-cell[data-i="${ST.cur}"],.hx-ei[data-i="${ST.cur}"]`); if (b) b.focus({preventScroll: true});
   }
   const isOpen = () => ST && ST.el.isConnected && ST.el.classList.contains('on') && ST.el.querySelector('.hx-modal.on');
   if (!window.__hxKeys) { window.__hxKeys = 1;
@@ -153,19 +161,24 @@
     if ([...w.querySelectorAll('.hx-cell')].some(c => c.scrollHeight > c.clientHeight + 2)) { w.classList.add('hx-free'); console.warn('[핫이슈] 칸 글이 넘쳐 한 쪽 높이를 풂'); }
   }
   let rzT = null; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => ST && fitCheck(ST.el), 300); });
+  const GRID = 8, MAXN = 12;
   function show(el, e, headHtml) {
-    const F = e.front || {}, N = e.nums || {}, H = (F.hot || []).filter(Boolean), C = F.contra;
+    const F = e.front || {}, N = e.nums || {}, H0 = (F.hot || []).filter(Boolean), C = F.contra;
+    if (H0.length > MAXN) console.warn(`[핫이슈] ${H0.length}건 — 최대 ${MAXN}건만 보임`);
+    const H = H0.slice(0, MAXN);
     const cells = cellsOf(H, C && typeof C === 'object' ? C : {text: C});
     ST = {el, e, cells, N, cur: 0};
     const ct = C ? (typeof C === 'string' ? C : C.text || '') : '', cw = C && typeof C === 'object' ? C.would_show || '' : '';
     document.documentElement.classList.remove('hx-lock');
-    el.innerHTML = `<div class="hx-wrap">
+    el.innerHTML = `<div class="hx-wrap${cells.length > GRID ? ' hx-has-etc' : ''}">
       <div class="hx-top">${headHtml || ''}<p class="hx-cap">핫이슈 ${cells.length} — 오늘 시장을 움직인 일</p></div>
-      ${cells.length ? `<div class="hx-grid" style="--hx-cols:${Math.min(5, Math.max(4, Math.ceil(cells.length / 2)))}">${cells.map(c => cellHtml(c, N)).join('')}</div>` : '<div class="empty">오늘 판에는 핫이슈가 없다.</div>'}
+      ${cells.length ? `<div class="hx-grid">${cells.slice(0, GRID).map(c => cellHtml(c, N)).join('')}</div>` : '<div class="empty">오늘 판에는 핫이슈가 없다.</div>'}
+      ${etcHtml(cells.slice(GRID))}
       ${ct || cw ? `<section class="hx-contra" aria-label="반대로 보면"><p class="hx-ck">반대로 보면</p>
         <div class="hx-cb" tabindex="0">${lines(ct).map(l => `<p data-g>${fillNums(l, N)}</p>`).join('')}${cw ? `<p class="hx-would" data-g><b>반론이 맞으려면</b> ${fillNums(cw, N)}</p>` : ''}</div></section>` : ''}
     </div>`;
     fitCheck(el); setTimeout(() => fitCheck(el), 700);
+    el.querySelectorAll('.hx-ei').forEach(b => { b.onclick = () => open(+b.dataset.i); });
     el.querySelectorAll('.hx-cell').forEach(b => { b.onclick = () => open(+b.dataset.i); b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(+b.dataset.i); } }; });
   }
   window.BRIEF_HOT = {show, open, close};

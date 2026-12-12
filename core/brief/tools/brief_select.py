@@ -17,6 +17,8 @@ CONTRACT 10절의 `select.py`다. 파일 이름이 `select.py`면 같은 폴더 
 - slate: score 순 7~12건(12/8 석스님 — score 60 이상이 12건 넘으면 12건, 모자라도 최소 7건). 축 밖(axis==[])이 min_off(core/brief/balance.json, 없으면 3)보다 적으면 축 안 최하위를 축 밖 상위(score 40↑)로 바꾼다.
   그래도 모자라면 ① 지난 72시간 카드 중 창문 실(thr win-* 또는 window 칸) ② 이번 주 창문 짝(ISO 주로 4주 한 바퀴)의 '창문 메모' 자리.
 - 석스님 지정 꼭지(12/10): core/brief/asks/<판>.json이 있으면 그 카드가 핫이슈 한 자리(총 건수 그대로). 빠지면 check 실패.
+- 지수 변경(12/12 15:58 석스님 "무조건 실어 줘야 함"): core/data/index_changes.json에서 그 판 기준 36시간 안 발표가 있으면 지수마다 한 자리
+  (why '지수 변경', index_change 칸 — 맞는 카드가 없으면 card 없는 자리, major는 8위 자리). slate 맨 위 index_watch에 목록. 빠짐 검사는 checks.py index_check.
 - fringe: 변방 5 — 하·중으로 매겨진 축 밖 글에서, 상위 3 출처 밖, 창문(축 이름)·출처가 겹치지 않게.
 - street: 72시간 리포트 카드 중 우리 stance와 반대이거나 컨센서스와 다른 것 = 반대 후보. 0이면 '반대 시각 없음(후보 0)'.
 """
@@ -332,6 +334,85 @@ def put_asks(pick, ask_cards, asks, fixes, need_off=MIN_OFF, date=None):
     return pick
 
 
+# ── 지수 변경 반드시 싣기(석스님 12/12 15:58 "지수 변경 이런 건 무조건 실어 줘야 함") — core/data/index_changes.json(서버 index-watch) ──
+INDEX_FILE = os.path.join(HUB, 'core', 'data', 'index_changes.json')
+INDEX_WHY = '지수 변경'
+_IXMOD = [None]
+
+
+def _ix():
+    """core/data/index_watch.py를 경로로 불러옴(core/data를 sys.path에 넣으면 같은 이름 모듈이 섞일 수 있어서)."""
+    if _IXMOD[0] is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('index_watch', os.path.join(HUB, 'core', 'data', 'index_watch.py'))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        _IXMOD[0] = m
+    return _IXMOD[0]
+
+
+def index_groups(date):
+    """그 판 기준 36시간 안 지수 변경(지수별 묶음). 파일·모듈이 없거나 깨져도 선정은 멈추지 않음 → []."""
+    try:
+        return _ix().for_edition(date, path=INDEX_FILE)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _ix_text(c):
+    return ' '.join(str(c.get(k) or '') for k in ('claim', 'title'))
+
+
+def _ix_hits(g, c):
+    return bool(set(g.get('tickers') or []) & set(c.get('syms') or [])) or _ix().mentions(g, _ix_text(c))
+
+
+def put_index(pick, groups, cands, fixes, need_off=0, n_max=N_MAX):
+    """지수마다 핫이슈 한 자리(why '지수 변경', index_change 칸). 이미 그 지수를 다룬 자리가 있으면 표시만,
+    없으면 맞는 소화 카드(점수 순 cands) → 없으면 card 없는 자리. 넣을 곳: major는 8위(격자 끝) 자리, minor는 뒤쪽 —
+    12건 미만이면 더하고, 12건이면 지정 꼭지·조용한 선행·다른 지수 자리가 아닌 맨 아래 자리와 바꾼다(축 밖 최소치·섹터 수는 깨지 않게).
+    순위는 편집 진행의 판단(RUN-front 맨 위 상자) — 코드는 빠지지 않게만."""
+    for g in groups:
+        info = {'index': g['index'], 'tier': g['tier'], 'kinds': g['kinds'], 'tickers': g['tickers'], 'n': g['n'], 'rep': g['rep'],
+                'file': 'core/data/index_changes.json'}
+        have = next((s for s in pick if s.get('card') and _ix_hits(g, s)), None)
+        if have is not None:
+            have['index_change'] = info
+            continue
+        used = {s.get('card') for s in pick if s.get('card')}
+        c = next((c for c in cands if c.get('event_id') and c['event_id'] not in used and _ix_hits(g, c)), None)
+        if c is not None:
+            new = _slot(c, INDEX_WHY)
+        else:
+            new = {'card': None, 'title': g['rep'].get('title') or '', 'axis': [], 'off_axis': True, 'window': None, 'thr': [], 'score': None,
+                   'conf': None, 'research': True, 'desk': '창문-1', 'why': INDEX_WHY, 'syms': list(g['tickers']), 'members': [], 'lead': None,
+                   'sector': '금융', 'rank_score': None}
+        new['index_change'] = info
+        at = min(7, len(pick)) if g['tier'] == 'major' else len(pick)
+        if len(pick) < n_max:
+            pick.insert(at, new)
+            fixes.append({'add': new.get('card') or f"지수 변경:{g['index']}", 'why': INDEX_WHY})
+            continue
+        was_sec = rules.sector_check(pick)[0]
+        j = None
+        for i in range(len(pick) - 1, -1, -1):
+            s = pick[i]
+            if s.get('ask') or s.get('quiet') or s.get('quiet_loose') or s.get('index_change') or '조용한 선행' in (s.get('why') or ''):
+                continue
+            trial = pick[:i] + [new] + pick[i + 1:]
+            if sum(1 for x in trial if x['off_axis']) < need_off or (was_sec and need_off and not rules.sector_check(trial)[0]):
+                continue
+            j = i
+            break
+        if j is None:
+            fixes.append({'index': g['index'], 'why': '지수 변경을 넣을 자리 없음 — 편집 진행이 손으로(RUN-front 맨 위 상자)'})
+            continue
+        fixes.append({'out': pick[j].get('card') or pick[j].get('why'), 'in': new.get('card') or f"지수 변경:{g['index']}", 'why': INDEX_WHY})
+        pick.pop(j)
+        pick.insert(min(at, len(pick)), new)
+    return pick
+
+
 def _new_on(date):
     return _MODE[0] == 'new' or (_MODE[0] == 'auto' and imp_weights.applies('brief', date))
 
@@ -443,6 +524,10 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
         rescue(pick, uniq + rc, fixes)
     if asks and not _inner:   # 그림자(old·new) 비교에는 넣지 않음 — 측정이 섞이지 않게
         put_asks(pick, ask_cards, asks, fixes, need_off, date)
+    ixg = [] if _inner else index_groups(date)   # 그림자(old·new) 비교에는 넣지 않음 — 지정 꼭지와 같게
+    if ixg:
+        rc = [c for c in (recent or []) if c.get('type', 'event') in ('event', 'report', 'blog')]
+        put_index(pick, ixg, uniq + sorted(rc, key=lambda c: -_rank(c)), fixes, need_off)
     for i, s in enumerate(pick, 1):
         s['rank'] = i
     # ① 겹침 — 같은 주인공 티커·같은 카드·같은 실을 한 묶음 '합칠 후보'로 표시(편집 진행이 한 기사로 합침)
@@ -455,7 +540,9 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     sh = None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads)
     if sh is not None:
         sh['asks'] = [a['card'] for a in asks]   # 지정 꼭지 — 지표 M1~M4 'new'에서 뺌(12/11 검수 5)
-    return {'ed': date, 'asks': [a['card'] for a in asks], 'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': sh,
+    return {'ed': date, 'asks': [a['card'] for a in asks],
+            'index_watch': [{k: g[k] for k in ('index', 'tier', 'kinds', 'n', 'tickers', 'rep')} for g in ixg],   # 그 판 기준 36시간 안 지수 변경 — 반드시 싣기
+            'items': pick, 'min_off': need_off, 'off_n': len(offs), 'fixes': fixes, 'shadow': sh,
             'off_sectors': sorted({s.get('sector') or '기타' for s in offs}), 'merge': merge,
             'week_windows': week_windows(date),
             '_설명': '선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. '
@@ -889,9 +976,10 @@ def _imp_selftest():
 
 def selftest():
     _imp_selftest()
-    global ASKS
+    global ASKS, INDEX_FILE
     import tempfile
     keep_asks, ASKS = ASKS, tempfile.mkdtemp()   # 실제 지정 꼭지 파일이 시험에 섞이지 않게
+    keep_ix, INDEX_FILE = INDEX_FILE, os.path.join(ASKS, 'no_index_changes.json')   # 실제 지수 변경 파일도
     def card(i, score, axis, window=None, thr=None, conf=85):
         return {'event_id': f'cl:{i}', 'type': 'event', 'claim': f'사건 {i}', 'score': score, 'axis': axis, 'window': window, 'thr': thr or [], 'conf': conf}
     # 축 밖 2건짜리 가짜 입력 → 3건으로 고쳐짐
@@ -1028,6 +1116,50 @@ def selftest():
     json.dump({'ed': '2026-12-12', 'cards': [], 'asks': [{'id': 'x', 'card': 'cl:none'}]}, open(os.path.join(ASKS, '2026-12-12.json'), 'w'))
     bad_ask = slate(base, '2026-12-12', need_off=3)   # 망가진 지정 파일이 선정을 멈추지 않고 check가 알림
     assert len(bad_ask['items']) == len(slate(base, '2026-12-12', need_off=3, _inner=True)['items']) and any('맞는 카드 없음' in m for m in check(bad_ask, 3)[1])
+    # 지수 변경 반드시 싣기(12/12 15:58): 36시간 안 발표가 있으면 지수마다 한 자리 — 건수 상한·지정 꼭지·조용한 선행·축 밖 최소치 그대로
+    os.remove(os.path.join(ASKS, '2026-12-12.json'))
+    INDEX_FILE = os.path.join(ASKS, 'index_changes.json')
+    json.dump({'v': 1, 'items': [
+        {'id': 'ix:a', 'index': 'Nasdaq-100', 'indexes': ['Nasdaq-100'], 'tier': 'major', 'kind': '정기 변경', 'title': 'Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index',
+         'link': 'https://x/a', 'src': 'GlobeNewswire', 'pub': '2026-12-12T01:00+09:00', 'tickers': []},
+        {'id': 'ix:b', 'index': 'S&P SmallCap 600', 'indexes': ['S&P SmallCap 600'], 'tier': 'minor', 'kind': '편입', 'title': 'Perimeter Group Set to Join S&P SmallCap 600',
+         'link': 'https://x/b', 'src': 'PR Newswire', 'pub': '2026-12-11T23:00+09:00', 'tickers': ['PRM']},
+        {'id': 'ix:old', 'index': 'S&P 500', 'indexes': ['S&P 500'], 'tier': 'major', 'kind': '편입', 'title': 'Old Co Set to Join S&P 500',
+         'link': 'https://x/c', 'src': 'PR Newswire', 'pub': '2026-12-09T07:00+09:00', 'tickers': ['OLD']}]}, open(INDEX_FILE, 'w'))
+    for pool_, ed_, nm in ((base, '2026-12-12', 3), (base + qs, '2026-12-12', 3), (cards[:4], '2026-12-12', 3), ([imp(card(i, 95 - i, ['ai']), 20) for i in range(14)], '2026-12-12', 0)):
+        ix0, ix1 = slate(pool_, ed_, need_off=nm, _inner=True), slate(pool_, ed_, need_off=nm)
+        got = [x for x in ix1['items'] if x.get('index_change')]
+        assert sorted(x['index_change']['index'] for x in got) == ['Nasdaq-100', 'S&P SmallCap 600'], [(x['card'], x['why']) for x in ix1['items']]
+        assert [g['index'] for g in ix1['index_watch']] == ['Nasdaq-100', 'S&P SmallCap 600'] and not ix0['index_watch']
+        assert N_MIN <= len(ix1['items']) <= N_MAX and [x['rank'] for x in ix1['items']] == list(range(1, len(ix1['items']) + 1))
+        kinds_ = lambda d: {re.sub(r'\s*\d.*', '', m) for m in check(d, nm, ed_)[1]}   # 실패 종류(숫자 앞까지)
+        assert kinds_(ix1) <= kinds_(ix0), (check(ix1, nm, ed_), check(ix0, nm, ed_), ix1['fixes'])   # 새 실패를 만들지 않음
+        assert ix1['off_n'] >= nm and not any(x.get('card') in ix1['shadow']['old'] for x in got if x.get('card') is None)
+        if any(x.get('quiet') or x.get('quiet_loose') for x in ix0['items'][:3]):
+            assert any(x.get('quiet') or x.get('quiet_loose') for x in ix1['items'][:3])
+        nd = next(x for x in got if x['index_change']['index'] == 'Nasdaq-100')
+        assert nd['why'] == INDEX_WHY and nd['card'] is None and ix1['items'].index(nd) <= 7 and nd['index_change']['rep']['src'] == 'GlobeNewswire'
+    full = slate([imp(card(i, 95 - i, ['ai']), 20) for i in range(14)], '2026-12-12', need_off=0)
+    assert len(full['items']) == N_MAX and sum(1 for f in full['fixes'] if f.get('why') == INDEX_WHY and f.get('out')) == 2   # 12건 꽉 찬 날은 맨 아래와 바꿔 넣음
+    # 12/15 판부터(대장 업종 구성)도 같게 — 12/14 22:00 다우 발표만 36시간 안
+    ixd = json.load(open(INDEX_FILE))
+    ixd['items'].append({'id': 'ix:dow', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '편입·편출', 'title': 'Acme to join the Dow, replacing Intel',
+                         'link': 'https://x/d', 'src': 'PR Newswire', 'pub': '2026-12-14T22:00+09:00', 'tickers': ['ACME', 'INTC']})
+    json.dump(ixd, open(INDEX_FILE, 'w'))
+    lm = slate(base, '2026-12-15')
+    assert [x['index_change']['index'] for x in lm['items'] if x.get('index_change')] == ['Dow Jones Industrial Average'] and check(lm, None, '2026-12-15')[0], lm['fixes']
+    # 이미 그 지수를 다룬 소화 카드가 있으면 그 카드에 표시만(자리 더 쓰지 않음), 판 밖 카드면 card 자리로
+    nc = dict(imp(card(95, 50, []), 20), claim='나스닥100 정기 변경 — 앤트로픽 편입, 코어위브 빠져')
+    s_in = slate(base + [dict(nc, score=99)], '2026-12-12', need_off=3)
+    hit = [x for x in s_in['items'] if (x.get('index_change') or {}).get('index') == 'Nasdaq-100']
+    assert len(hit) == 1 and hit[0]['card'] == 'cl:95', [(x['card'], x['why']) for x in s_in['items']]
+    s_out = slate(base + [dict(nc, score=1)], '2026-12-12', need_off=3)
+    assert [x['card'] for x in s_out['items'] if (x.get('index_change') or {}).get('index') == 'Nasdaq-100'] == ['cl:95']
+    pk = slate(base + [dict(card(96, 55, ['ai']), syms=['PRM'], claim='페리미터 실적')], '2026-12-12', need_off=3)
+    assert any(x['card'] == 'cl:96' and (x.get('index_change') or {}).get('index') == 'S&P SmallCap 600' for x in pk['items'])   # 티커로 맞춤
+    assert not slate(base, '2026-12-17', need_off=3)['index_watch']   # 36시간 지나면 없음
+    os.remove(INDEX_FILE)
+    INDEX_FILE = keep_ix
     ASKS = keep_asks
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
 

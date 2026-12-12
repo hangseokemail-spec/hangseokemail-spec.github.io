@@ -132,10 +132,58 @@ def do_earnings(hub, k):
     jsave(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), out)
     print(f'실적 일정 {len(rows)}건 중 {len(keep)}건 저장')
     try:
+        do_earnings_season(hub, k, cols2, keep, syms)
+    except Exception as e:  # noqa: BLE001 — 누적 장부는 덤
+        print('시즌 실적 누적 실패:', type(e).__name__, str(e)[:80])
+    try:
         do_earnings_ahead(hub, k, d1, syms)
     except Exception as e:  # noqa: BLE001 — 앞날 일정은 덤, 본 일정은 이미 저장
         print('앞날 일정 실패:', type(e).__name__, str(e)[:80])
     return 1
+
+
+SEASON_KEEP_DAYS = 120   # 12/12 15:54 석스님 "이번 분기 실적을 누적 … 1달씩 모아서" — 발표 실적(epsActual 있는 줄)을 넉 달치 쌓는다
+
+
+def do_earnings_season(hub, k, cols, keep, syms):
+    """브리프 실적 탭 '이번 시즌 실적'(서프라이즈·미스 2단, 달마다)용 누적 장부 → core/data/earnings_season.json.
+    earnings_cal.json은 7일 전부터만 받는 창이라 날이 지나면 앞 발표가 빠진다 — 여기에 실제치가 나온 줄을 (symbol, date)로 쌓는다.
+    처음 만들 때는 넉 달 전부터 14일씩 나눠 한 번 받아 채운다(무료 한도 안, 1.2초 간격)."""
+    p = os.path.join(hub, 'core', 'data', 'earnings_season.json')
+    old = {}
+    try:
+        old = json.load(open(p, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        old = {}
+    ix = {c: i for i, c in enumerate(cols)}
+    base = ['date', 'symbol', 'hour', 'epsEstimate', 'revenueEstimate', 'epsActual', 'revenueActual', 'quarter', 'year', 'top100']
+    rows = {}
+    for r in (old.get('rows') or []) if old.get('cols') == base else []:
+        rows[(r[1], r[0])] = r
+    def add(r):
+        if r[5] is None:
+            return
+        rows[(r[1], r[0])] = r
+    for r in keep:
+        add([r[ix[c]] if c in ix else None for c in base])
+    d0 = us_today()
+    start = d0 - dt.timedelta(days=SEASON_KEEP_DAYS)
+    if not old.get('rows'):
+        a = start
+        while a < d0 - dt.timedelta(days=7):
+            b = min(a + dt.timedelta(days=13), d0 - dt.timedelta(days=8))
+            j, err = call('/calendar/earnings', {'from': a.isoformat(), 'to': b.isoformat()}, k)
+            if j is None:
+                print('시즌 실적 채우기 일부 실패:', a, b, err)
+            for x in (j or {}).get('earningsCalendar') or []:
+                add([x.get(c) for c in base[:-1]] + [x.get('symbol') in syms])
+            a = b + dt.timedelta(days=1)
+            time.sleep(1.2)
+    out_rows = sorted((r for r in rows.values() if (r[0] or '') >= start.isoformat()), key=lambda x: (x[0] or '', x[1] or ''))
+    jsave(p, head('earnings_season', {'from': start.isoformat(), 'today': d0.isoformat(), 'kept': len(out_rows),
+                                      'about': '발표된 실적(epsActual 있는 줄)만 넉 달 누적 — 브리프 실적 탭 이번 시즌 서프라이즈·미스',
+                                      'cols': base, 'rows': out_rows}))
+    print(f'시즌 실적 누적 {len(out_rows)}건')
 
 
 def do_earnings_ahead(hub, k, d1, syms):
