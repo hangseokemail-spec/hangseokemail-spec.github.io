@@ -3434,6 +3434,34 @@
    "mem_src": "추정(표준 라이브러리, 이 세션 시험 수 MB)"
   },
   {
+   "name": "command-watch",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ld"
+    }
+   ],
+   "env_opt": [
+    "SIG_TOKEN_bduet",
+    "GH_TOKEN"
+   ],
+   "cmd": [
+    "python3 core/runner/command_watch.py run --ledger \"$RUNNER_TMP/ld\""
+   ],
+   "timeout_min": 3,
+   "where": "server",
+   "where_why": "board.json은 서버만 고침 · 깨우기 토큰은 서버 비밀값",
+   "mem_mb": 20,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "O-hq-지휘우편함(12/12 선생님 지시서): seoks-ledger command/ 새편지 → b-duet 루틴 깨움(SIG_TOKEN_bduet, 루틴 번호는 board.json agents.b-duet.routine, 없으면 건너뜀) · 지메일 길(dot·muse·pickle)은 '가져감'만 적음 · 선점 기한 지나면 풀고 시도+1, 2번 넘으면 막힘 · outbox 결과 → 상태 반영·우편함 PR 댓글(GH_TOKEN). 지메일 [결과:…] 메일 줍기는 서버가 못 읽어 지메일 정리 예약·주문서 실행기 몫. 내용은 공개 허브로 안 옮김(건수만 출력)"
+  },
+  {
    "name": "mailbox-bridge",
    "lane": "signal",
    "priority": 5,
