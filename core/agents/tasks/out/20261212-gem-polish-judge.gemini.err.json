@@ -1,0 +1,13 @@
+{
+ "id": "20261212-gem-polish-judge",
+ "to": "gemini",
+ "title": "석스 브리프 윤문 검토 20261212-gem-polish-judge",
+ "model": null,
+ "route": "muse+gpt(윤문 대체)",
+ "note": null,
+ "started": "2026-12-12T23:48:50+09:00",
+ "finished": "2026-12-12T23:48:50+09:00",
+ "error": "agy 제미나이 주간 12% 아래 → 윤문 대체 길: GPT 검수 20261212-gem-polish-judge-gpt-check + 뮤즈 윤문 m-20261212-gem-polish-judge(뮤즈 우편함 아직 안 닿음 — 닿으면 보냄)",
+ "tries": 2,
+ "muse": "m-20261212-gem-polish-judge"
+}
