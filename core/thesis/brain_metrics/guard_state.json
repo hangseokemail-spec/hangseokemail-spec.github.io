@@ -3,7 +3,7 @@
  "last": {
   "pin:P-credit": "자료 없음",
   "pin:P-funding": "자료 없음",
-  "pin:P-vixterm": "켜짐",
+  "pin:P-vixterm": "꺼짐",
   "pin:P-guide": "꺼짐",
   "pin:P-export": "꺼짐",
   "pin:P-break": "금고 안",
@@ -23,7 +23,12 @@
   "ind:ai.gex": "그림자",
   "ind:semi.kr_exp10": "그림자",
   "ind:semi.kr_exp_cnty": "그림자",
-  "ind:semi.mpi": "그림자"
+  "ind:semi.mpi": "그림자",
+  "ind:ai.aijob": "자료 없음(그림자)",
+  "ind:ai.rampai": "그림자",
+  "ind:semi.ppisemi": "자료 없음(그림자)",
+  "ind:cyber.sec105": "그림자",
+  "ind:cyber.epss": "그림자"
  },
- "last_run": "2026-12-12T00:35+09:00"
+ "last_run": "2026-12-13T00:35+09:00"
 }
