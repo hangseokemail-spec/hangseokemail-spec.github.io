@@ -283,7 +283,8 @@ def api_check():
     ct, code = '', 0
     for _ in range(3):
         try:
-            with urllib.request.urlopen('https://seoks.app/api/radar/qa/health', timeout=15) as res:
+            req = urllib.request.Request('https://seoks.app/api/radar/qa/health', headers={'User-Agent': 'Mozilla/5.0 (deploy-site api_check)', 'Accept': 'application/json'})  # 12/12 기본 Python-urllib 머리는 Cloudflare가 403 text/plain으로 막음
+            with urllib.request.urlopen(req, timeout=15) as res:
                 code, ct = res.status, res.headers.get('Content-Type', '')
         except Exception as e:  # noqa: BLE001
             code, ct = getattr(e, 'code', 0), str(getattr(e, 'headers', {}) and e.headers.get('Content-Type', '') or e)
