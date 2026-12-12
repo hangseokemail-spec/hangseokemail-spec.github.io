@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T14:13+09:00",
+ "at": "2026-12-12T22:09+09:00",
  "ok": true,
  "basDt": "2026-12-10",
  "n": 1196,
@@ -12,15 +12,12 @@
  "missing_fields": [],
  "flows_etfs": 53,
  "nav_check": {
-  "date": "2026-12-10",
-  "n": 53,
-  "match_0.1pct": 44,
+  "date": "2026-12-11",
+  "n": 0,
+  "match_0.1pct": 0,
   "exact": 0,
-  "rate": 83.0,
-  "worst": [
-   "0271B0",
-   0.919
-  ]
+  "rate": null,
+  "worst": null
  },
  "traffic_limit": "공공데이터포털 개발계정 기본 하루 10,000건(오퍼레이션마다) — 이 작업은 하루 약 3~20건",
  "about": "서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 core/data/archive.py) — 여기는 개수·기준일만. 규칙 core/data/PRICES.md 9절"
