@@ -1,0 +1,57 @@
+{
+ "id": "20261212-220737-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261212-220737-so-code",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-12T22:29:31+09:00",
+ "finished": "2026-12-12T22:30:06+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "지난 호에 다른 날짜의 데이터가 섞일 수 있고, 풍향계는 첫 로딩 실패 뒤 재시도해도 복구되지 않습니다. 제공된 diff 앞부분을 정적으로 검토했으며, 잘린 보관 스크립트와 작업 설정은 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "brief/app.js:277–287 · windIn",
+    "issue": "첫 로딩에 실패하면 오류 문구가 #wind-app을 통째로 지웁니다. windReady를 초기화해도 다음 호출에서는 기존 windHost를 재사용하므로 WIND.mount에 null이 넘어갑니다.",
+    "suggest": "마운트를 시작할 때마다 #wind-app이 없으면 다시 만들고, 준비 상태를 기다리는 8초 동안 활성 탭이 생기지 않은 경우도 같은 재시도 경로로 보내세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "brief/w1.js:254–273 · brief, brief/app.js:290–296 · showFlow",
+    "issue": "app.js의 요청 번호가 w1에 전달되지 않고, w1의 Brief는 주소 문자열만 비교합니다. 느린 요청 중 A판→B판→A판으로 돌아오면 첫 A 요청도 유효하다고 판단해 DOM과 공용 기준일을 다시 쓸 수 있습니다. Flow 호출도 내부 작업에 요청 번호를 전달하지 않습니다.",
+    "suggest": "route가 만든 active 함수를 w1의 Brief와 Flow에 전달하세요. 비동기 작업이 끝난 뒤 DOM을 그리거나 BB.cut, BB.snapTurn, CUT을 변경하기 직전에 확인하고, 조회에 쓰는 기준일은 요청별 지역 변수로 유지하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "brief/w1.js:258–268 · 지난 호 판정과 CUT",
+    "issue": "날짜를 지정해 판을 정상적으로 열어도 목록과 가판대 조회가 모두 실패하면 isPast가 false가 됩니다. 이때 BB.cut에는 판 기준일이 들어가지만 CUT은 비고 맥박도 숨기지 않아, 날짜가 지정된 화면에 최신 데이터가 섞일 수 있습니다.",
+    "suggest": "명시적으로 선택한 날짜가 있으면 판의 asof로 조회 범위를 고정하세요. 목록으로 최신 판임을 확인할 수 없고 저장된 맥박도 없으면 맥박 칸을 숨기세요.",
+    "severity": "high",
+    "confidence": 94
+   },
+   {
+    "where": "brief/w1.js:265–268 · 신고가 자료 선택",
+    "issue": "신고가 칩은 boardNear가 돌려준 현황판에 sectors가 있으면 그 날짜가 CUT과 같은지 확인하지 않습니다. 기준일 현황판이 없어서 다른 날짜의 현황판을 얻으면, 기준일의 보관 파일이 있어도 다른 날 종목을 표시합니다.",
+    "suggest": "지난 호에서는 b.date가 기준일과 같을 때만 현황판을 신고가 칩에 쓰세요. 날짜가 다르거나 필요한 배열이 없으면 newHighOf(기준일)을 조회하고, 그 자료도 없으면 칩을 숨기세요.",
+    "severity": "mid",
+    "confidence": 91
+   },
+   {
+    "where": "brief/app.js:378–398 · route",
+    "issue": "새 주소를 받은 직후 지난 호 선택 칸과 공용 기준일은 바뀌지만 탭 본문은 로딩이 끝날 때까지 이전 판 그대로입니다. 같은 탭에서 지난 호를 바꾸면 새 날짜 아래 이전 판이 보이고, 그동안 이전 판의 버튼도 조작할 수 있습니다.",
+    "suggest": "같은 탭에서 판 날짜가 바뀌면 이전 본문을 로딩 상태로 교체하고, 현재 요청이 완료된 뒤 새 본문을 표시하세요.",
+    "severity": "mid",
+    "confidence": 96
+   }
+  ]
+ }
+}
