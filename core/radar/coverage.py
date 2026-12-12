@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""실적 레이더 — 기본 지표 빈칸 메우기·두 출처 맞대기·자동 점검 · 12/12 16:01 석스님
+"오라클 매출총이익률 같은 기본지표가 안 들어가 있음 … 다른 것들도 총체적으로 점검 … 나눠서 크로스 체크 … 코드로 자동화 … 누락이 생기지 않도록".
+
+v2_build 끝(advanced.apply 뒤)에 apply(out, hub)를 한 번 부른다. 하는 일
+  1. 업종 꼬리표: 은행·보험·운용사·결제망은 매출총이익률·재고 등이 회계상 없다 → n['na']에 칸 이름(화면은 '해당 없음').
+  2. 빈칸 메우기: 기본 지표(매출·매출 성장·매출총이익률·영업이익률·EPS·설비투자)가 비면 같은 분기의 Yahoo 재무(yf_fin.json)로 —
+     n['fill'][칸] = 'Yahoo 재무'(화면에 출처 표시). 달러가 아닌 회사는 비율(마진·성장률)만 메우고 금액·EPS는 메우지 않는다.
+  3. 맞대기(크로스 체크): SEC·보도자료 값이 있는 칸은 Yahoo 값과 차이를 잰다 — 문턱을 넘으면 diffs.
+  4. 상식 검사: 이익률 범위·영업이익률>매출총이익률·숫자 분기가 콜보다 너무 오래됨·TOP100 참고값 그대로 등 → sanity.
+  5. 결과: out['coverage'](개수만) + radar/coverage.json(회사별 빈칸·사유·차이 — 공개 숫자만). rebuild.py가 새 빈칸·차이를 전략실 편지로.
+
+  python3 core/radar/coverage.py --hub .          # 공개 화면 radar/index.html을 읽어 점검만(고치지 않음) — 결과 표 출력
+  python3 core/radar/coverage.py selftest
+"""
+import datetime as D, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CORE = ('revenue', 'rev_yoy', 'gm', 'op_margin', 'eps', 'capex')   # 빠지면 안 되는 기본 지표
+NAMES = {'revenue': '매출', 'rev_yoy': '매출 성장률', 'gm': '매출총이익률', 'op_margin': '영업이익률', 'eps': 'EPS', 'capex': '설비투자'}
+# 회계상 그 칸이 없는 업종(분기 손익에 매출원가·영업이익 줄이 없음) — 화면 '해당 없음'
+BANK = {'JPM', 'BAC', 'C', 'WFC', 'GS', 'MS', 'SCHW', 'HSBC', 'MUFG', 'RY', 'TD', 'SAN', 'AXP', 'BCS', 'UBS', 'COF', 'USB', 'PNC'}
+INSUR = {'BRK-A', 'BRK-B', 'CB', 'PGR', 'AIG', 'MET', 'ALL', 'TRV', 'MMC', 'AON'}
+ASSET = {'BLK', 'BX', 'KKR', 'APO'}
+PAYNET = {'V', 'MA'}
+NA = {}
+for t in BANK | INSUR:
+    NA[t] = {'gm', 'op_margin', 'capex', 'inv_yoy', 'ar_yoy'}
+for t in ASSET:
+    NA[t] = {'gm', 'op_margin', 'inv_yoy', 'capex'}   # 운용사는 영업이익 줄 대신 수수료·실현 성과보수(12/12 점검 BX)
+for t in ('UNH', 'ELV', 'CI', 'CVS', 'HUM', 'BKNG'):   # 건강보험(의료비 지출이 원가 대신)·온라인 여행(매출원가 줄 없음)
+    NA[t] = {'gm'}
+for t in PAYNET:
+    NA[t] = {'gm', 'inv_yoy'}
+# 상식 문턱
+TOL = {'revenue': 0.015, 'gm': 1.5, 'op_margin': 3.0, 'eps_rel': 0.05, 'eps_abs': 0.03, 'capex': 0.10}
+
+
+def _jl(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return d
+
+
+def _d(s):
+    try:
+        return D.date.fromisoformat(str(s)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def yf_quarter(yf, period_end, call_date):
+    """Yahoo 분기 중 레이더 분기와 같은 것 — 분기 말이 ±10일, 분기 말이 없으면 콜 날짜 앞 100일 안 가장 새 분기."""
+    qs = (yf or {}).get('q') or []
+    pe, cd = _d(period_end), _d(call_date)
+    if pe:
+        best = [q for q in qs if _d(q['end']) and abs((_d(q['end']) - pe).days) <= 10]
+        return best[0] if best else None
+    if cd:
+        best = [q for q in qs if _d(q['end']) and 0 <= (cd - _d(q['end'])).days <= 100]
+        return max(best, key=lambda q: q['end']) if best else None
+    return None
+
+
+def yf_metrics(yf, q):
+    """Yahoo 한 분기 → 레이더 칸 값(마진 %, 금액 백만 달러, 성장률 %)."""
+    if not q:
+        return {}
+    usd = (yf or {}).get('ccy') == 'USD'   # 통화를 모르면 금액·EPS는 쓰지 않음
+    rev = q.get('revenue')
+    gp = q.get('gross_profit')
+    if gp is None and rev is not None and q.get('cost_of_revenue') is not None:
+        gp = rev - q['cost_of_revenue']
+    m = {}
+    if rev:
+        if gp is not None and gp != rev:   # 매출원가가 0이면(결제망·일부 금융) Yahoo도 매출=매출총이익 — 뜻 없음
+            m['gm'] = round(100 * gp / rev, 1)
+        if q.get('op_income') is not None:
+            m['op_margin'] = round(100 * q['op_income'] / rev, 1)
+        yago = [x for x in (yf.get('q') or []) if _d(x['end']) and 350 <= (_d(q['end']) - _d(x['end'])).days <= 380 and x.get('revenue')]
+        if yago:
+            m['rev_yoy'] = round(100 * (rev / yago[0]['revenue'] - 1), 1)
+    if usd:
+        if rev:
+            m['revenue'] = round(rev / 1e6, 1)
+        if q.get('eps_diluted') is not None:
+            m['eps'] = round(q['eps_diluted'], 2)
+        if q.get('capex') is not None:
+            m['capex'] = round(q['capex'] / 1e6, 1)
+    return m
+
+
+def apply(out, hub):
+    yfb = (_jl(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), {}) or {}).get('by') or {}
+    rep = {'at': D.datetime.now(D.timezone(D.timedelta(hours=9))).isoformat(timespec='minutes'), 'companies': {}, 'diffs': [], 'sanity': []}
+    k = {'filled': 0, 'missing': 0, 'na': 0, 'diff': 0, 'sanity': 0, 'checked': 0}
+    for tk, co in (out.get('companies') or {}).items():
+        if co.get('status') != 'reported':
+            continue
+        n = co.setdefault('numbers', {})
+        na = sorted(NA.get(tk, set()))
+        n.pop('na', None)
+        prev_fill = {k2: v for k2, v in (n.get('fill') or {}).items() if v != 'Yahoo 재무'}   # 보도자료 GAAP 메움(advanced.py)은 둠
+        if na:
+            n['na'] = na
+        yf = yfb.get(tk)
+        q = yf_quarter(yf, n.get('period_end'), co.get('call_date'))
+        ym = yf_metrics(yf, q)
+        fill = {}
+        for key in CORE:
+            if key in prev_fill:
+                continue
+            if key in na:
+                continue
+            have = n.get(key)
+            if key == 'revenue' and have is None and n.get('rev_local') is not None:
+                continue
+            if have is None and ym.get(key) is not None:
+                n[key] = ym[key]
+                fill[key] = 'Yahoo 재무'
+        if fill or prev_fill:
+            n['fill'] = {**prev_fill, **fill}
+            k['filled'] += len(fill)
+            if not n.get('period_end') and q:
+                n['period_end_yf'] = q['end']
+        # 맞대기 — 메운 칸은 빼고, 원래 출처 값과 Yahoo 값
+        src = str(n.get('src') or '')
+        if ym and not src.startswith('TOP100'):
+            k['checked'] += 1
+            for key in ('revenue', 'gm', 'op_margin', 'eps', 'capex'):
+                a, b = n.get(key), ym.get(key)
+                if key in fill or key in prev_fill or a is None or b is None or key in na:
+                    continue
+                bad = False
+                if key in ('revenue', 'capex'):
+                    bad = abs(a - b) > TOL[key] * max(abs(b), 1)
+                elif key == 'eps':
+                    bad = abs(a - b) > max(TOL['eps_abs'], TOL['eps_rel'] * abs(b))
+                else:
+                    bad = abs(a - b) > TOL[key]
+                if bad:
+                    rep['diffs'].append({'t': tk, 'k': key, 'ours': a, 'yahoo': b, 'src': src[:40], 'end': n.get('period_end') or (q or {}).get('end')})
+                    k['diff'] += 1
+        # 상식 검사
+        s = []
+        gm, om = n.get('gm'), n.get('op_margin')
+        if gm is not None and not (-50 <= gm <= 100):
+            s.append(f'매출총이익률 {gm}% 범위 밖')
+        if gm is not None and om is not None and om > gm + 0.5:
+            s.append(f'영업이익률 {om}% > 매출총이익률 {gm}%')
+        if n.get('rev_yoy') is not None and abs(n['rev_yoy']) > 300:
+            s.append(f"매출 성장률 {n['rev_yoy']}% 이상치")
+        pe, cd = _d(n.get('period_end') or n.get('period_end_yf')), _d(co.get('call_date'))
+        if pe and cd and (cd - pe).days > 120:
+            s.append(f'숫자 분기({pe}) 가 콜({cd})보다 {(cd - pe).days}일 앞 — 지난 분기 숫자')
+        if src.startswith('TOP100') and not fill:
+            s.append('숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)')
+        miss = [key for key in CORE if key not in na and n.get(key) is None and not (key == 'revenue' and n.get('rev_local') is not None)]
+        if s:
+            rep['sanity'].append({'t': tk, 'why': s})
+            k['sanity'] += len(s)
+        if miss:
+            k['missing'] += len(miss)
+        k['na'] += len(na)
+        rep['companies'][tk] = {'missing': miss, 'filled': sorted(fill), 'na': na, 'src': src[:40], 'yf': bool(ym),
+                                'reason': reason(tk, co, n, yf, q, miss)} if (miss or fill) else {'ok': True}
+    rep['counts'] = k
+    out['coverage'] = {'at': rep['at'], **k}
+    p = os.path.join(hub, 'radar', 'coverage.json')
+    try:
+        json.dump(rep, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        os.replace(p + '.tmp', p)
+    except OSError:
+        pass
+    print(f"기본 지표 점검: 발표함 {sum(1 for c in out.get('companies', {}).values() if c.get('status') == 'reported')}곳 · "
+          f"Yahoo로 메움 {k['filled']}칸 · 아직 빈칸 {k['missing']}칸 · 해당 없음 {k['na']}칸 · 두 출처 차이 {k['diff']}건 · 상식 검사 {k['sanity']}건")
+    return rep
+
+
+def reason(tk, co, n, yf, q, miss):
+    if not miss:
+        return ''
+    if not yf:
+        return 'Yahoo 재무 없음(미국 밖 상장·티커 다름)' if not re.match(r'^[A-Z][A-Z\-]*$', tk) else 'Yahoo 재무 아직 안 받음'
+    if not q:
+        return '그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)'
+    if (yf or {}).get('ccy') not in ('USD',):
+        return f"달러가 아닌 회사({yf.get('ccy')}) — 금액·EPS는 보도자료 몫"
+    return '두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)'
+
+
+def check_file(hub):
+    sys.path.insert(0, HERE)
+    import events
+    R = events.read_R(os.path.join(hub, 'radar', 'index.html'))
+    rep = apply(R, hub)
+    for tk, c in sorted(rep['companies'].items()):
+        if c.get('missing'):
+            print(f"  {tk:6} 빈칸 {','.join(NAMES[m] for m in c['missing'])} — {c['reason']}")
+    for x in rep['diffs'][:40]:
+        print(f"  차이 {x['t']:6} {NAMES.get(x['k'], x['k'])} 우리 {x['ours']} / Yahoo {x['yahoo']} ({x['src']})")
+    for x in rep['sanity'][:40]:
+        print(f"  상식 {x['t']:6} {' · '.join(x['why'])}")
+
+
+def selftest():
+    yf = {'ccy': 'USD', 'q': [{'end': '2026-08-31', 'revenue': 19345e6, 'gross_profit': 11612e6, 'op_income': 6822e6, 'capex': 8.5e9},
+                              {'end': '2025-08-31', 'revenue': 14926e6}]}
+    out = {'companies': {
+        'ORCL': {'status': 'reported', 'call_date': '2026-09-09', 'numbers': {'revenue': 19345.0, 'gm': None, 'op_margin': 34.8, 'eps': 1.56, 'capex': 8500.0, 'period_end': '2026-08-31', 'src': 'SEC XBRL'}},
+        'JPM': {'status': 'reported', 'call_date': '2026-10-14', 'numbers': {'revenue': 47000.0, 'rev_yoy': 5.0, 'eps': 5.1, 'src': 'SEC XBRL', 'period_end': '2026-09-30'}},
+    }}
+    import tempfile
+    hub = tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub, 'core', 'radar'))
+    os.makedirs(os.path.join(hub, 'radar'))
+    json.dump({'by': {'ORCL': yf}}, open(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), 'w'))
+    rep = apply(out, hub)
+    o = out['companies']['ORCL']['numbers']
+    assert o['gm'] == 60.0 and o['fill'] == {'gm': 'Yahoo 재무', 'rev_yoy': 'Yahoo 재무'}, o
+    assert out['companies']['JPM']['numbers']['na'] and not rep['companies']['JPM'].get('missing'), rep['companies']['JPM']
+    assert not rep['diffs'], rep['diffs']   # 영업이익률 34.8 vs 35.3 — 문턱 안
+    print('selftest ok')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['selftest']:
+        selftest()
+    else:
+        import argparse
+        ap = argparse.ArgumentParser()
+        ap.add_argument('--hub', default='.')
+        check_file(os.path.abspath(ap.parse_args().hub))

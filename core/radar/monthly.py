@@ -103,6 +103,71 @@ SYS_MONTH = ('너는 실적 레이더의 월간 총평을 쓰는 수석 애널�
              '"bottleneck": ["…"], "watch": ["…"]} — 목록마다 3~6개, 각 60~120자.')
 
 
+SYS_WEEK = ('너는 실적 레이더의 주간 총평을 쓰는 수석 애널리스트다. 독자는 한국 개인 투자자이고 병목 투자(공급이 모자란 곳)와 AI 인프라→AI 활용 흐름을 본다. '
+            '총평은 그 달 1일부터 이번 주까지 나온 어닝콜을 누적해서 본다(달이 바뀌면 처음부터). 주어진 회사 카드 요지만 근거로 쓴다. '
+            '"이번 주 새 발표"를 먼저 읽고, 그것이 이달 앞서 나온 발표들과 합쳐 전체 그림을 어떻게 바꾸는지(강해짐·약해짐·새로 생김)를 말한다. '
+            '지난주 총평이 주어지면 그 판단에서 이번 주에 바뀐 것을 분명히 적는다. '
+            '항목마다 근거 회사 이름을 붙인다. 지어낸 숫자 금지, 매수·매도 권유 금지, 한다체. '
+            'JSON만: {"title": "한 문장 제목", "summary": "이달 누적 맥락의 총평 3~4문장", "this_week": ["이번 주 발표에서 새로 본 것"], '
+            '"changed": ["지난주 판단에서 바뀐 것(첫째 주면 빈 목록)"], "good": ["…"], "bad": ["…"], "risk": ["…"], "bottleneck": ["…"], '
+            '"watch": ["다음 주 확인할 것"]} — this_week·changed는 2~4개, 나머지 목록은 3~5개, 각 60~110자.')
+
+
+def week_span(friday):
+    """그 주(월~금)와 그 달 안 몇째 주 — 달이 바뀌면 1일부터, 주가 달을 걸치면 그 달 몫만."""
+    mon = friday - dt.timedelta(days=friday.weekday())
+    m0 = friday.replace(day=1)
+    start = max(mon, m0)
+    no = 1 + (mon - (m0 - dt.timedelta(days=m0.weekday()))).days // 7   # 1일이 든 주(월요일 시작)가 첫째 주
+    return start, m0, no
+
+
+def do_week(R, friday, final=False):
+    """주간 총평(12/12 16:06 석스님): 그 달 1일~이번 주 금요일까지 누적, 이번 주 새 발표를 앞세워. 월말 마감은 final."""
+    out_p = os.path.join(HUB, 'radar', 'monthly.json')
+    doc = {'months': [], 'weeks': []}
+    if os.path.exists(out_p):
+        try:
+            doc = json.load(open(out_p, encoding='utf-8'))
+        except Exception:
+            pass
+    doc.setdefault('weeks', [])
+    start, m0, no = week_span(friday)
+    month = m0.strftime('%Y-%m')
+    end = friday + dt.timedelta(days=1)   # 금요일 장 뒤 발표까지(한국 토요일 아침)
+    C = R.get('companies') or {}
+    allm = [c for c in C.values() if c.get('status') == 'reported' and c.get('call_date') and m0.isoformat() <= c['call_date'][:10] < end.isoformat()]
+    new = [c for c in allm if c['call_date'][:10] >= start.isoformat()]
+    if not allm:
+        print(f'week {friday}: 이달 발표 없음 — 건너뜀')
+        return
+    prev = next((w for w in sorted(doc['weeks'], key=lambda w: w['to'], reverse=True) if w.get('month') == month and w['to'] < friday.isoformat()), None)
+    allm.sort(key=lambda c: (c.get('chain') or '', c.get('node') or '', c.get('mcap_rank') or 999))
+    user = json.dumps({'기준 달': month, '몇째 주': no, '이번 주': f'{start}~{friday}',
+                       '이번 주 새 발표': [dict(card_digest(c, short=False), 마디=chain_of(c)) for c in new],
+                       '이달 앞서 나온 발표': [dict(card_digest(c, short=True), 마디=chain_of(c)) for c in allm if c not in new],
+                       '지난주 총평': {k: prev.get(k) for k in ('title', 'summary', 'good', 'bad', 'risk', 'bottleneck')} if prev else None}, ensure_ascii=False)
+    j = jfrom(ask(tier('judge'), SYS_WEEK, user, 12000))
+    if not j.get('title'):
+        j = jfrom(ask(tier('judge'), SYS_WEEK + ' 목록마다 3개, 각 80자 이내로 짧게.', user, 12000))
+    if not j.get('title'):
+        raise RuntimeError('주간 총평 형식이 틀림')
+    for k in ('this_week', 'changed', 'good', 'bad', 'risk', 'bottleneck', 'watch'):
+        if isinstance(j.get(k), list):
+            j[k], cut = keep_sourced(j[k], user)
+            for l, b in cut:
+                print(f'  주간 {k}: 카드에 없는 숫자 {b} — 뺌: {l[:60]}')
+    wk = ['첫째', '둘째', '셋째', '넷째', '다섯째'][min(no, 5) - 1]
+    j.update({'month': month, 'week': no, 'label': f"{m0.month}월 {wk} 주" + (' · 월 마감' if final else ''), 'from': start.isoformat(), 'to': friday.isoformat(),
+              'n_calls': len(allm), 'n_new': len(new), 'new': [c['ticker'] for c in new], 'final': final,
+              'through': max(c['call_date'][:10] for c in allm), 'model': tier('judge'), 'made_at': now().isoformat(timespec='seconds')})
+    doc['weeks'] = [w for w in doc['weeks'] if not (w.get('month') == month and w.get('week') == no)] + [j]
+    doc['weeks'].sort(key=lambda w: w['to'], reverse=True)
+    doc['weeks'] = doc['weeks'][:30]
+    json.dump(doc, open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f"week {j['label']}: 이달 누적 {len(allm)}건(이번 주 새 {len(new)}건) → radar/monthly.json")
+
+
 def chain_of(c):
     return f"{c.get('chain') or ''}/{c.get('node') or ''}"
 
@@ -191,7 +256,45 @@ def main():
     ap.add_argument('--briefs', action='store_true')
     ap.add_argument('--month', nargs='?', const='last')
     ap.add_argument('--last-day', action='store_true')
+    ap.add_argument('--week', nargs='?', const='last', help='주간 총평 — 금요일 날짜(기본: 지난 금요일)')
+    ap.add_argument('--week-backfill', action='store_true', help='이번 달 지나간 주를 첫째 주부터 차례로(처음 한 번)')
+    ap.add_argument('--month-final', action='store_true', help='말일 밤: 그 달 마지막 누적 총평(월 마감)')
     a = ap.parse_args()
+    if a.week or a.week_backfill or a.month_final:
+        if not keys():
+            print('API 키 없음 — 건너뜀')
+            return 0
+        R = load_R()
+        t = now().date()
+        try:
+            if a.month_final:
+                if (t + dt.timedelta(days=1)).day != 1:
+                    print('말일 아님 — 건너뜀')
+                    return 0
+                do_week(R, t, final=True)   # 말일(주 중간이어도) 그날까지 누적 = 그 달 마감
+            elif a.week_backfill:
+                f = t.replace(day=1) + dt.timedelta(days=(4 - t.replace(day=1).weekday()) % 7)
+                while f <= t:
+                    do_week(R, f)
+                    f += dt.timedelta(days=7)
+            else:
+                f = dt.date.fromisoformat(a.week) if a.week != 'last' else t - dt.timedelta(days=(t.weekday() - 4) % 7)
+                # 이달 앞 주 총평이 빠져 있으면(처음·서버 멈춤) 첫째 주부터 차례로 먼저 — 누적 맥락이 이어지게
+                have = set()
+                try:
+                    have = {w['to'] for w in json.load(open(os.path.join(HUB, 'radar', 'monthly.json'), encoding='utf-8')).get('weeks', [])}
+                except Exception:
+                    pass
+                m0 = f.replace(day=1)
+                g = m0 + dt.timedelta(days=(4 - m0.weekday()) % 7)
+                while g < f:
+                    if g.isoformat() not in have:
+                        do_week(R, g)
+                    g += dt.timedelta(days=7)
+                do_week(R, f)
+        finally:
+            save_runs('week')
+        return 0
     if a.last_day and (now().date() + dt.timedelta(days=1)).day != 1:
         print('말일 아님 — 건너뜀')
         return 0

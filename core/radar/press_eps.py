@@ -30,8 +30,11 @@ SYS = """너는 실적 보도자료 숫자 추출기다. 아래 보도자료 발
  "rev_yoy_pct": 전년 같은 분기 대비 %(보도자료가 쓴 값, 없으면 null),
  "eps_gaap": 희석 GAAP(IFRS) 주당순이익 또는 null, "eps_adj": 조정(non-GAAP·adjusted·core) 희석 주당순이익 또는 null,
  "adj_label": 보도자료가 쓴 조정 EPS 이름(예 "Non-GAAP diluted EPS") 또는 null, "eps_ccy": "USD"|... ,
- "eps_per": "share"|"ADS"|"ADR"}
-규칙: 분기 숫자만(연간·누적·다음 분기 전망 아님). 원문에 없는 숫자는 null — 계산하거나 추측하지 않는다. 숫자는 원문 표기 그대로(쉼표 빼고)."""
+ "eps_per": "share"|"ADS"|"ADR",
+ "gross_profit": GAAP 손익계산서의 분기 매출총이익(Gross profit/margin 금액, 매출과 같은 단위) 또는 null,
+ "cost_of_revenue": GAAP 손익계산서의 분기 매출원가 합계(Cost of revenue/sales, 여러 줄이면 원문의 합계 줄) 또는 null,
+ "op_income": GAAP 손익계산서의 분기 영업이익(Operating income/loss, Income from operations) 또는 null}
+규칙: 분기 숫자만(연간·누적·다음 분기 전망 아님). 이익 칸은 GAAP(IFRS) 표 값만 — non-GAAP·조정 표의 값은 넣지 않는다. 원문에 없는 숫자는 null — 계산하거나 추측하지 않는다. 숫자는 원문 표기 그대로(쉼표 빼고)."""
 
 
 def jl(p, d=None):
@@ -154,7 +157,19 @@ def to_row(ex, rel, text):
             row['rev_local'], row['rev_ccy'] = round(rev * unit, 1), ex['revenue_ccy']
     if isinstance(ex.get('rev_yoy_pct'), (int, float)) and _num_in(text, abs(ex['rev_yoy_pct'])):
         row['rev_yoy'] = ex['rev_yoy_pct']
-    if not any(k in row for k in ('eps_gaap', 'eps_adj', 'revenue_m', 'rev_local')):
+    # 12/12 석스님 "매출총이익률 같은 기본지표" — 10-Q 전에도 GAAP 마진(같은 표·같은 단위라 통화와 무관한 비율)
+    if isinstance(rev, (int, float)) and rev and _num_in(text, rev):
+        gp, cost, op = ex.get('gross_profit'), ex.get('cost_of_revenue'), ex.get('op_income')
+        if isinstance(gp, (int, float)) and _num_in(text, abs(gp)):
+            row['gm'] = round(100 * gp / rev, 1)
+        elif isinstance(cost, (int, float)) and _num_in(text, abs(cost)):
+            row['gm'] = round(100 * (rev - abs(cost)) / rev, 1)
+        if isinstance(op, (int, float)) and _num_in(text, abs(op)):
+            row['op_margin'] = round(100 * op / rev, 1)
+        if row.get('gm') is not None and not (-50 <= row['gm'] <= 100):
+            row.pop('gm')
+    row['v'] = 2
+    if not any(k in row for k in ('eps_gaap', 'eps_adj', 'revenue_m', 'rev_local', 'gm')):
         return None
     return row
 
@@ -169,7 +184,7 @@ def run(a):
     for tk, fq, cd, src, n in reported(hub):
         if only and tk not in only:
             continue
-        if not a.redo and fq in (by.get(tk) or {}):
+        if not a.redo and fq in (by.get(tk) or {}) and (by[tk][fq].get('v') or 1) >= 2:   # v1(12/12 오전, 마진 칸 없음)은 한 번 더
             continue
         if (by.get(tk) or {}).get(fq + ':miss') and not a.redo:
             continue
@@ -199,16 +214,22 @@ def run(a):
             print(tk, fq, '보도자료 못 찾음(8-K 2.02·6-K ±4일)')
             continue
         m = CA.Meter('radar', 'press-eps', target=tk)
-        txt = CA.call(m, '보도자료 숫자', 'work', [SYS], [excerpt(rel['text']), f'회사 {tk} · 레이더 회계 분기 {fq} · 콜 날짜 {cd}. JSON 하나만.'],
-                      max_tokens=700, bucket='report_card')
-        ex = CA.parse_json(txt) if txt else None
+        try:   # 12/12 12:15 '답이 끊김' 한 곳 때문에 전체가 멈추고 아무것도 안 남던 것 — 회사마다 따로 받고 따로 저장
+            txt = CA.call(m, '보도자료 숫자', 'work', [SYS], [excerpt(rel['text']), f'회사 {tk} · 레이더 회계 분기 {fq} · 콜 날짜 {cd}. JSON 하나만.'],
+                          max_tokens=1400, bucket='report_card')
+            ex = CA.parse_json(txt) if txt else None
+        except Exception as e:  # noqa: BLE001
+            print(tk, fq, '추출 실패:', type(e).__name__, str(e)[:100])
+            continue
         row = to_row(ex, rel, rel['text']) if isinstance(ex, dict) else None
         if not row:
             print(tk, fq, '숫자 못 뽑음(원문 대조 실패 포함)')
             by.setdefault(tk, {})[fq + ':miss'] = D.date.today().isoformat()
             continue
         by.setdefault(tk, {})[fq] = row
+        by[tk].pop(fq + ':miss', None)
         done += 1
+        _save(p, book)
         print(tk, fq, {k: row.get(k) for k in ('eps_gaap', 'eps_adj', 'revenue_m', 'rev_local', 'rev_ccy')})
     book.update(at=D.datetime.now(KST).isoformat(timespec='minutes'), source='SEC 8-K EX-99.1·6-K 보도자료(공개) → 숫자만 Claude API 추출·원문 대조',
                 note='레이더 숫자 칸·시장 예상 대비 성적표의 조정 EPS·외국 회사 콜 분기 매출. revenue_m은 백만 달러. core/radar/press_eps.py')
@@ -217,6 +238,12 @@ def run(a):
     os.replace(p + '.tmp', p)
     print(f'보도자료 숫자 {done}곳 새로')
     return 0
+
+
+def _save(p, book):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(book, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(p + '.tmp', p)
 
 
 def selftest():
@@ -229,6 +256,8 @@ def selftest():
     assert 'eps_adj' not in r
     r = to_row(dict(ex, revenue_ccy='EUR', revenue=9081, revenue_unit='millions'), {'form': '6-K', 'filed': '', 'url': ''}, t + '\nRevenue €9,081 million')
     assert r['rev_ccy'] == 'EUR' and 'revenue_m' not in r
+    r = to_row(dict(ex, gross_profit=24502, op_income=21000), {'form': '8-K', 'filed': '', 'url': ''}, t + '\nGross profit 24,502\nOperating income 21,000')
+    assert r['gm'] == 69.1 and r['op_margin'] == 59.3, r
     print('selftest ok')
 
 

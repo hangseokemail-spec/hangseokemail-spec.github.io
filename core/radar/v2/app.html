@@ -120,6 +120,13 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .flm{margin:8px 0 0;font-size:12.5px;line-height:1.5}
 @media (max-width:760px){.flow{grid-template-columns:1fr}.flow .farr{transform:rotate(90deg);justify-self:center;line-height:1}}
 .cline{background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;margin:0 0 14px}.cline .lb{display:block;font-size:12.5px;font-weight:700;color:#c7c7cc;margin-bottom:4px}.cline p{margin:0;font-size:18px;font-weight:700;line-height:1.55;text-align:justify}
+.basics{margin:14px 0 4px;border:1px solid var(--line,#e5e5ea);border-radius:14px;padding:12px 14px}
+.basics .bh{font-weight:700;font-size:14px;margin-bottom:8px}.basics .bh .mu{font-weight:500;font-size:12px}
+.bgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.bgrid .bc small{display:block;font-size:12px;color:var(--mu,#6e6e73)}.bgrid .bc b{font-size:17px}
+@media (max-width:900px){.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fill{display:inline-block;font-size:10.5px;font-weight:600;color:#8a6d00;background:#fff4cc;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .sig3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 @media (max-width:1180px){.sig3{grid-template-columns:1fr}}  /* 아이패드 세로 3열은 칸이 좁아 양쪽 정렬 빈칸이 벌어짐 — 한 줄씩(12/12 B 감사) */
 .sg{border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}.sg h3{margin:0 0 8px;font-size:14px;font-weight:800}.sg.g h3{color:var(--green)}.sg.r h3{color:var(--red)}.sg.n h3{color:var(--blue)}
@@ -285,7 +292,12 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
 .dlist{list-style:none;padding:0;margin:12px 0 0}.dlist li{border-top:1px solid var(--line)}.dlist a{display:block;padding:10px 2px}.dn1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dn2{font-size:13.5px;margin-top:2px}.dn3{font-size:13.5px;color:#3a3a3c;margin-top:4px}
 .briefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:8px 0 18px}.brief{display:block;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}.brief:hover{border-color:var(--blue)}
 .bh1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.bh1 b{font-size:17px}.brief ul{margin:8px 0 0;padding-left:18px}.brief li{font-size:14.5px;margin:4px 0;line-height:1.5}
-.mstamp{margin:2px 0 8px;font-size:13px;color:var(--mu,#667)}.monthly{background:var(--soft);border-radius:18px;padding:18px 20px;margin:6px 0 18px}.monthly .mt{font-size:19px;font-weight:800;margin:6px 0}.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:10px}
+.mstamp{margin:2px 0 8px;font-size:13px;color:var(--mu,#667)}.monthly{background:var(--soft);border-radius:18px;padding:18px 20px;margin:6px 0 18px}.monthly .mt{font-size:19px;font-weight:800;margin:6px 0}.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (max-width:640px){.mgrid{grid-template-columns:1fr}}
+.mgrid .mcard.wide{grid-column:1/-1}
+.wkchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.wkchips button{border:1px solid var(--line,#d2d2d7);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.wkchips button.on{background:var(--ink,#1d1d1f);color:#fff;border-color:var(--ink,#1d1d1f)}
+.mnew{font-size:13px;color:var(--mu,#667);margin:2px 0 6px}
 .mcard{background:#fff;border-radius:14px;padding:12px 14px;border-top:4px solid var(--gray)}.mcard.g{border-top-color:var(--green)}.mcard.r{border-top-color:var(--red)}.mcard.a{border-top-color:#ff9f0a}.mcard h3{margin:0 0 6px;font-size:15px}.mcard ul{margin:0;padding-left:18px}.mcard li{font-size:14px;margin:4px 0}
 .calh{display:flex;align-items:center;gap:12px;margin:4px 0 10px;font-size:18px}.calh button{border:1px solid var(--line);background:#fff;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cw{font-size:12.5px;color:var(--faint);text-align:center;padding:4px}
@@ -376,9 +388,6 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
   .qasec .qbar{grid-column:2;grid-row:2;position:sticky;top:76px;flex-direction:column;align-items:flex-start;gap:12px;margin:0}
   .prep{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
   .prep .pblk{margin-bottom:0}
-  .monthly{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;align-items:start}
-  .monthly>*{grid-column:1}
-  .monthly>.mgrid{grid-column:2;grid-row:1/span 6;margin-top:0;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 }
 /* 휴대폰: 실 위의 자리 띠가 오른쪽으로 넘치던 것 */
 @media (max-width:760px){.strip .stp{flex:0 1 auto;max-width:100%}}
@@ -633,6 +642,33 @@ function uval(v, u) {
   if (u === 'USD') return x + '달러'; if (u === '%') return x + '%'; if (u === 'pp') return x + '%p';
   return x + (u ? ' ' + esc(u) : '');
 }
+// 기본 지표(coverage.py가 메우고 점검) — 값·해당 없음·확인 중과 출처
+const isNA = (n, k) => (n.na || []).includes(k);
+const fillTag = (n, k) => (n.fill || {})[k] ? ` <span class="fill" title="SEC 값이 없어 ${esc(n.fill[k])}로 메움">${esc(n.fill[k] === 'Yahoo 재무' ? 'Yahoo' : n.fill[k])}</span>` : '';
+function naWhy(c) {
+  const t = c.ticker;
+  if (['V', 'MA'].includes(t)) return '결제망 회사는 매출원가가 없어 쓰지 않는 지표';
+  if (['BLK', 'BX', 'KKR', 'APO'].includes(t)) return '운용사는 매출원가 줄이 없어 쓰지 않는 지표';
+  if (['UNH', 'ELV', 'CI', 'CVS', 'HUM'].includes(t)) return '건강보험사는 의료비 지출이 원가 자리라 매출총이익을 쓰지 않음';
+  if (t === 'BKNG') return '매출원가 줄이 없는 회사(온라인 여행)라 쓰지 않는 지표';
+  return '은행·보험은 매출원가·영업이익 줄이 없어 쓰지 않는 지표';
+}
+function basicsHTML(c) {
+  const n = c.numbers || {};
+  if (c.status !== 'reported') return '';
+  const cell = (k, label, v) => `<div class="bc"><small>${label}${fillTag(n, k)}</small><b${v == null ? ' class="mu"' : ''}>${v != null ? v : isNA(n, k) ? '해당 없음' : '확인 중'}</b></div>`;
+  const rev = n.revenue != null ? money(n.revenue) : n.rev_local != null ? (n.rev_local >= 1e6 ? (n.rev_local / 1e6).toFixed(1) + 'T' : n.rev_local >= 1000 ? (n.rev_local / 1000).toFixed(1) + 'B' : Math.round(n.rev_local) + 'M') + ' ' + esc(n.rev_ccy || '') : null;
+  const eps = n.eps != null ? '$' + Number(n.eps).toFixed(2) + (n.eps_adj != null ? ` <span class="mu" style="font-weight:500">조정 $${n.eps_adj.toFixed(2)}</span>` : '') : null;
+  const pe = n.period_end || n.period_end_yf;
+  return `<div class="basics"><div class="bh">기본 지표 <span class="mu">${pe ? esc(pe) + ' 분기 · ' : ''}${esc(n.src || '')}</span></div><div class="bgrid">`
+    + cell('revenue', '매출', rev)
+    + cell('rev_yoy', '매출 성장(전년比)', n.rev_yoy != null ? pct(n.rev_yoy, 1) : null)
+    + cell('gm', '매출총이익률', n.gm != null ? n.gm.toFixed(1) + '%' : null)
+    + cell('op_margin', '영업이익률', n.op_margin != null ? n.op_margin.toFixed(1) + '%' : null)
+    + cell('eps', 'EPS(희석·GAAP)', eps)
+    + cell('capex', '설비투자', n.capex != null ? money(n.capex) : null)
+    + `</div></div>`;
+}
 function callSignals(c) {
   const LF = (c.chain && c.chain !== 'ai_infra') ? [] : (c.left || []);  // AI 인프라 밖 회사는 병목 렌즈 문장을 신호 칸에 넣지 않음(12/12 B 감사)
   const seen = new Set(), pick = (arr, n) => arr.filter(x => x && x.text && !seen.has(x.text) && seen.add(x.text)).slice(0, n);
@@ -737,9 +773,10 @@ function company(c) {
   H.push(`<div class="tiles">
     <div class="tile"><div class="k">매출 성장 <span class="mu" style="font-weight:500">전년 대비</span></div><div class="v ${cls(n.rev_yoy)}">${pct(n.rev_yoy,0)}</div><div class="d">${[n.revenue != null ? money(n.revenue) + (n.rev_label ? ' <span class="mu">' + esc(n.rev_label) + '</span>' : '') : n.rev_local != null ? (n.rev_local >= 1e6 ? (n.rev_local / 1e6).toFixed(1) + 'T' : n.rev_local >= 1000 ? (n.rev_local / 1000).toFixed(1) + 'B' : Math.round(n.rev_local) + 'M') + ' ' + esc(n.rev_ccy || '') + ' <span class="mu">현지 통화</span>' : '', n.rev_yoy_prev != null ? `지난 분기 ${pct(n.rev_yoy_prev,0)} → <b class="${cls(acc)}">${acc == null ? '' : acc > 2 ? '빨라짐' : acc < -2 ? '느려짐' : '비슷'}</b>` : ''].filter(Boolean).join(' · ') || (n.src ? esc(n.src) : '')}</div>${spark(hist.map(h => h.yoy))}</div>
     <div class="tile"><div class="k">다음 분기 전망</div>${guideTile(c, n, gnext)}</div>
-    <div class="tile"><div class="k">매출총이익률</div><div class="v">${n.gm != null ? n.gm.toFixed(1) + '%' : '–'}</div><div class="d">${n.gm_chg_bp != null ? `전 분기보다 <b class="${cls(n.gm_chg_bp)}">${pp(n.gm_chg_bp / 100)}</b>` : ''}${n.op_margin != null ? (n.gm_chg_bp != null ? '<br>' : '') + '영업이익률 ' + n.op_margin.toFixed(1) + '%' : ''}</div>${spark(hist.map(h => h.gm))}</div>
+    <div class="tile"><div class="k">매출총이익률${fillTag(n, 'gm')}</div><div class="v"${isNA(n, 'gm') ? ' style="font-size:20px"' : ''}>${n.gm != null ? n.gm.toFixed(1) + '%' : isNA(n, 'gm') ? '해당 없음' : '확인 중'}</div><div class="d">${n.gm_chg_bp != null ? `전 분기보다 <b class="${cls(n.gm_chg_bp)}">${pp(n.gm_chg_bp / 100)}</b>` : ''}${n.op_margin != null ? (n.gm_chg_bp != null ? '<br>' : '') + '영업이익률 ' + n.op_margin.toFixed(1) + '%' + fillTag(n, 'op_margin') : ''}${isNA(n, 'gm') ? (n.gm_chg_bp != null || n.op_margin != null ? '<br>' : '') + '<span class="mu">' + naWhy(c) + '</span>' : ''}</div>${spark(hist.map(h => h.gm))}</div>
     <div class="tile"><div class="k">발표 뒤 주가 <span class="help" tabindex="0" data-tip="발표 다음 거래일 종가 변화. 괄호는 S&P500을 뺀 값.">?</span></div>${r.d1 == null ? `<div class="v" style="font-size:22px">집계 전</div><div class="d">${c.call_date && c.call_date >= addDays(TODAY, -4) ? '발표 다음 거래일 종가가 들어오면 바로 채운다(매일 아침 갱신)' : '주가 자료가 없다'}</div>` : `<div class="v ${cls(r.d1)}">${pct(r.d1)}</div><div class="d">다음 날${r.d1_excess != null && Math.abs(r.d1_excess - r.d1) > 0.2 ? ' (시장 대비 ' + pct(r.d1_excess) + ')' : ''}${r.d5 != null && !r.d5_partial ? '<br>닷새 뒤 <b class="' + cls(r.d5) + '">' + pct(r.d5) + '</b>' : r.d5_partial ? '<br><span class="mu">닷새 뒤 값은 아직 집계 중</span>' : ''}${r.since != null ? '<br>지금까지 <b class="' + cls(r.since) + '">' + pct(r.since) + '</b>' : ''}</div>`}</div>
   </div>`);
+  H.push(basicsHTML(c));  // 12/12 16:01 석스님 "기본지표가 안 들어가 있음" — 기본 지표 6칸을 늘 한 줄로(빈칸은 '확인 중', 업종상 없는 칸은 '해당 없음', 메운 값은 출처)
   H.push(`</div></div>`);
   if (c.tenq) H.push(tenqHTML(c));  // 2-1) 10-Q 정독(tenq_cards.py, 12/10 석스님 "10q 꼼꼼하게 … 우려 가려움 해소")
   // 3) 달라진 말 — 위에 나온 사실은 다시 쓰지 않음
@@ -929,11 +966,11 @@ function corpPage(tk) {
   fit(); window.addEventListener('resize', fit, {once: true});
 }
 function menuHTML(cur) {
-  const it = [['', '첫 화면'], ['calls', '어닝콜'], ['corp', '기업 분석'], ['cal', '발표 일정'], ['list', '전체 회사']];
+  const it = [['', '발표 일정'], ['board', '병목 판'], ['calls', '어닝콜'], ['corp', '기업 분석'], ['list', '전체 회사']];  // 12/12 16:08 석스님 — 첫 화면 이름을 '발표 일정'으로, 겹치던 옛 발표 일정 탭은 뺌  // 12/12 16:08 석스님 '병목판을 첫화면 다음 탭으로'
   return `<nav class="menu"><div class="wrap">${it.map(([k, n]) => `<a href="#${k}" class="${cur === k ? 'on' : ''}">${n}</a>`).join('')}</div></nav>`;
 }
 function chainPicker(cur, base) {
-  return `<div class="chips picker">${chainDefs().map(c => `<a href="#${base}${c.id === 'ai_infra' && !base ? '' : 'chain:' + c.id}" class="${c.id === cur ? 'on' : ''}">${esc(c.name)}</a>`).join('')}</div>`;
+  return `<div class="chips picker">${chainDefs().map(c => `<a href="#${base}${c.id === 'ai_infra' && !base ? 'board' : 'chain:' + c.id}" class="${c.id === cur ? 'on' : ''}">${esc(c.name)}</a>`).join('')}</div>`;
 }
 
 /* ---------- 시작 화면 = 병목 판 ---------- */
@@ -1221,8 +1258,13 @@ function home(chainId) {
   chainId = chainId || 'ai_infra';
   const ch = chainDef(chainId), B = bottBoard(chainId);
   const allRep = B.aggs.reduce((s, a) => s + a.rep.length, 0), allN = B.aggs.reduce((s, a) => s + a.ms.length, 0);
-  const H = [menuHTML('')];
-  if (!chainId0) H.push(`<div class="wrap">${newsHTML()}${ecalHTML()}</div>`);
+  if (!chainId0) {   // 첫 화면 = 새로 나온 것 달력·발표 일정만(12/12 16:08 — 병목 판은 다음 탭)
+    $('#view').innerHTML = [menuHTML(''), `<div class="wrap">${newsHTML()}${ecalHTML()}</div>`,
+      `<footer><div class="wrap">숫자 SEC 공시·보도자료 · 말 실적 발표 녹취</div></footer>`].join('');
+    wireFront();
+    return;
+  }
+  const H = [menuHTML('board')];
   H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">병목 판 · ${esc(ch ? ch.name : '')} · 회사 ${allN}곳 중 ${allRep}곳 이번 분기 발표</div><h1 style="font-size:26px">${esc(B.head)}</h1>`
     + `${ch && ch.question ? `<div class="bs">${esc(ch.question)}</div>` : ''}</div>${chainPicker(chainId, '')}${B.html}`
     + `<details class="bmap"><summary>자세한 공급 지도 — 마디마다 회사·숫자·거래선</summary>${boardLegend()}</details></div>`);
@@ -1240,13 +1282,35 @@ let BRIEFS = null, MONTHLY = null;
 function loadSide(cb) {
   const base = location.pathname.replace(/[^/]*$/, '');
   Promise.all([fetch(base + 'briefs.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null), fetch(base + 'monthly.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)])
-    .then(([b, m]) => { BRIEFS = b || {items: []}; MONTHLY = m || {months: []}; cb(); });
+    .then(([b, m]) => { BRIEFS = b || {items: []}; MONTHLY = m || {months: [], weeks: []}; cb(); });
 }
 function briefLines(c) {
   const b = (BRIEFS && BRIEFS.items || []).find(x => x.ticker === c.ticker && x.call_date === c.call_date);
   if (b) return {lines: b.lines, tag: b.tag, api: true};
   const S = Seen(); const ls = S.take([...leftOf(c), ...(c.changed || []), ...(c.warnings || []).map(w => ({text: w}))], 4).map(x => x.text);
   return {lines: ls, tag: '', api: false};
+}
+/* 주간 총평(12/12 16:06 석스님 — 매주 그 달 1일부터 누적해 총평, 달이 바뀌면 처음부터) · 16:07 '가로로 길게, 좋은 곳·문제·위험·병목 2×2' */
+function weeklyList() {
+  const W = (MONTHLY && MONTHLY.weeks) || [];
+  if (W.length) return W;
+  return ((MONTHLY && MONTHLY.months) || []).map(m => Object.assign({}, m, {label: m.month.replace('-', '년 ') + '월 총평', to: m.through, n_new: null}));
+}
+function weeklyHTML(idx) {
+  const W = weeklyList(), w = W[idx];
+  const head = `<h2 style="font-size:22px;color:var(--ink)">주간 총평 <span class="mu" style="font-size:14px;font-weight:500">그 달 1일부터 쌓아서 · 매주 토요일 아침</span></h2>`;
+  if (!w) return head + '<p class="mu">첫 주간 총평을 서버가 쓰는 중입니다.</p>';
+  const chips = W.length > 1 ? `<div class="wkchips">${W.slice(0, 8).map((x, i) => `<button data-wk="${i}" class="${i === idx ? 'on' : ''}">${esc(x.label || x.month)}</button>`).join('')}</div>` : '';
+  const card = (k, n, cl, wide) => (w[k] || []).length ? `<div class="mcard ${cl}${wide ? ' wide' : ''}"><h3>${n}</h3><ul>${w[k].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  return head + chips
+    + `<p class="mstamp">${esc(w.label || '')} · 작성 <b>${esc(stamp(w.made_at))}</b> · <b>${esc(md(w.through || w.to || ''))}</b> 발표분까지 이달 누적 ${w.n_calls}건${w.n_new != null ? ` (이번 주 새 ${w.n_new}건)` : ''}</p>`
+    + (w.new && w.new.length ? `<p class="mnew">이번 주 새로 발표: ${w.new.map(t => C[t] ? `<a href="#${t}">${esc(C[t].ko)}</a>` : esc(t)).join(' · ')}</p>` : '')
+    + `<p class="mt">${esc(w.title || '')}</p><p>${esc(w.summary || '')}</p>`
+    + `<div class="mgrid">${card('this_week', '이번 주 새로 본 것', 'n')}${card('changed', '지난주 판단에서 바뀐 것', 'a')}`
+    + `${card('good', '좋은 곳', 'g')}${card('bad', '문제', 'r')}${card('risk', '위험', 'a')}${card('bottleneck', '병목은 어디로', 'n')}${card('watch', '다음 주 확인할 것', 'n', true)}</div>`;
+}
+function wireWeekly() {
+  document.querySelectorAll('#weekly [data-wk]').forEach(b => b.onclick = () => { $('#weekly').innerHTML = weeklyHTML(+b.dataset.wk); wireWeekly(); });
 }
 function callsPage(chainId) {
   if (!BRIEFS) return loadSide(() => callsPage(chainId));
@@ -1255,13 +1319,11 @@ function callsPage(chainId) {
   const top = all.slice(0, 5), mo = (MONTHLY.months || [])[0];
   H.push(`<div class="wrap"><div class="hero sm"><div class="eyebrow">어닝콜 · 모두 ${all.length}건</div><h1>실적 발표에서 한 말</h1></div><div class="chips picker"><a href="#calls" class="${!chainId ? 'on' : ''}">전체</a>${chainDefs().map(c => `<a href="#calls:${c.id}" class="${c.id === chainId ? 'on' : ''}">${esc(c.name)}</a>`).join('')}</div>`);
   H.push(`<div class="briefs">${top.map(c => { const b = briefLines(c); return `<a class="brief" href="#${c.ticker}/call"><div class="bh1"><b>${esc(c.ko)}</b><span class="mu">${kmd(c.call_date, c.ticker)} · ${esc(c.period || '')} · ${esc(nodeName(c) || '')}</span>${b.tag ? `<em>${esc(b.tag)}</em>` : ''}</div><ul>${b.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></a>`; }).join('')}</div>`);
-  H.push(`<section class="monthly"><h2 style="font-size:22px;color:var(--ink)">월간 총평${mo ? ` <span class="mu" style="font-size:14px;font-weight:500">${esc(mo.month.replace('-', '년 ') + '월')}</span>` : ''}</h2>`
-    + (mo ? `<p class="mstamp">작성 <b>${esc(stamp(mo.made_at))}</b> · <b>${esc(md(mo.through))}</b> 발표분까지 콜 ${mo.n_calls}건 반영 · 매달 말일 밤에 새로 씀</p>` : '')
-    + (mo ? `<p class="mt">${esc(mo.title)}</p><p>${esc(mo.summary || '')}</p><div class="mgrid">${[['good', '좋은 곳', 'g'], ['bad', '문제', 'r'], ['risk', '위험', 'a'], ['bottleneck', '병목은 어디로', 'n'], ['watch', '다음 달 확인할 것', 'n']].map(([k, n, cl]) => (mo[k] || []).length ? `<div class="mcard ${cl}"><h3>${n}</h3><ul>${mo[k].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '').join('')}</div>`
-      : `<p class="mu">첫 총평을 서버가 쓰는 중입니다(매달 말일 밤, 그달까지 모인 실적으로).</p>`) + `</section>`);
+  H.push(`<section class="monthly" id="weekly">${weeklyHTML(0)}</section>`);
   H.push(`<section><button class="more" id="allcalls">모든 콜 ${all.length}건 보기</button><ul class="rows calls" id="allc" hidden>${all.map(c => { const l = leftOf(c)[0]; return `<li><a href="#${c.ticker}/call"><span class="dt">${kmd(c.call_date, c.ticker)}</span><span><span class="nm">${esc(c.ko)}<small>${esc(c.ticker)} · ${esc(c.period || '')} · ${esc(nodeName(c) || '')}</small></span><div class="ln">${esc(c.call_line || (l ? l.text : ''))}</div></span><span class="rx">${callQs(c).length}<small>질문</small></span></a></li>`; }).join('')}</ul></section></div>`);
   $('#view').innerHTML = H.join('');
   $('#allcalls').onclick = () => { $('#allc').hidden = false; $('#allcalls').remove(); };
+  wireWeekly();
 }
 
 /* ---------- 발표 일정 3판 — 달력 ---------- */
@@ -1348,9 +1410,10 @@ function route() {
   window.scrollTo(0, 0);
   if (raw === 'calls' || raw.startsWith('calls:')) { callsPage(raw.split(':')[1] || ''); document.title = '어닝콜 — 실적 레이더'; return; }
   if (/\/call$/.test(raw)) { const tk = raw.replace(/\/call$/, '').toUpperCase(); if (C[tk]) { company(C[tk]); document.title = C[tk].ko + ' 어닝콜 — 실적 레이더'; setTimeout(() => { const el = document.getElementById('call'); if (el) { el.scrollIntoView({block: 'start'}); window.scrollBy(0, -70); } }, 60); return; } }
-  if (raw === 'cal') { calPage(); document.title = '발표 일정 — 실적 레이더'; return; }
+  if (raw === 'cal') { location.replace('#'); return; }   // 옛 발표 일정 탭 주소 → 첫 화면(발표 일정)
   if (raw === 'corp' || raw.startsWith('corp:')) { corpPage((raw.split(':')[1] || '').toUpperCase()); document.title = '기업 분석 — 실적 레이더'; return; }
   if (raw === 'list' || raw.startsWith('list:')) { listPage(raw.split(':')[1] || ''); document.title = '전체 회사 — 실적 레이더'; return; }
+  if (raw === 'board') { home('ai_infra'); document.title = '병목 판 — 실적 레이더'; return; }
   if (raw.startsWith('chain:')) { home(raw.slice(6)); document.title = '병목 판 — 실적 레이더'; return; }
   if (raw.startsWith('n:')) { const k = raw.slice(2); home(k.split('/')[0]); setTimeout(() => { const el = document.getElementById('n:' + k); if (el) { el.scrollIntoView({block: 'center'}); el.classList.add('flash'); } }, 50); return; }
   const t = raw.toUpperCase();

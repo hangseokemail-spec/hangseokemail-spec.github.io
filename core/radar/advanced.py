@@ -410,6 +410,12 @@ def press_numbers(co, press):
         n['src'] = f"보도자료({press.get('form') or '6-K'} {press.get('filed') or ''})".replace(' )', ')')
     if press.get('rev_label'):
         n['rev_label'] = press['rev_label']
+    # 12/12 석스님 "매출총이익률 같은 기본지표" — 10-Q 전(콜 직후)·외국 회사 마진은 보도자료 GAAP 표에서(SEC 값이 있으면 SEC 그대로)
+    for k in ('gm', 'op_margin'):
+        if n.get(k) is None and press.get(k) is not None:
+            n[k] = press[k]
+            n.setdefault('fill', {})[k] = '보도자료 GAAP'
+
 
 
 def selftest():

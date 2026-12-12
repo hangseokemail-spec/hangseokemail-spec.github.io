@@ -42,6 +42,42 @@ def letter(hub, title, body):
     print('hq 편지:', p)
 
 
+def cover_letter(H, new):
+    import subprocess
+    cur = json.load(open(os.path.join(H, 'radar', 'coverage.json'), encoding='utf-8'))
+    try:
+        prev = json.loads(subprocess.run(['git', '-C', H, 'show', 'HEAD:radar/coverage.json'], capture_output=True, text=True, timeout=30).stdout or '{}')
+    except Exception:
+        prev = {}
+    today = D.datetime.now(KST).date()
+    C = new.get('companies') or {}
+
+    def recent(t):
+        cd = (C.get(t) or {}).get('call_date') or ''
+        try:
+            return (today - D.date.fromisoformat(cd[:10])).days <= 14
+        except ValueError:
+            return False
+
+    def gaps(r):
+        return {(t, m) for t, c in (r.get('companies') or {}).items() for m in (c.get('missing') or []) if recent(t)}
+
+    def diffs(r):
+        return {(x['t'], x['k']) for x in r.get('diffs') or []}
+    ng, nd = gaps(cur) - gaps(prev), diffs(cur) - diffs(prev)
+    if not ng and not nd:
+        return
+    rs = cur.get('companies') or {}
+    body = '기본 지표 자동 점검(core/radar/coverage.py)에서 새로 잡힌 것 — 2주 안에 발표한 회사의 빈칸과, 우리 값(SEC·보도자료)과 Yahoo 재무가 문턱 넘게 다른 칸.\n\n'
+    if ng:
+        body += '## 새 빈칸\n' + '\n'.join(f"- {t} {m} — {(rs.get(t) or {}).get('reason', '')}" for t, m in sorted(ng)) + '\n\n'
+    if nd:
+        dd = {(x['t'], x['k']): x for x in cur.get('diffs') or []}
+        body += '## 새 차이(우리 / Yahoo)\n' + '\n'.join(f"- {t} {k}: {dd[(t, k)]['ours']} / {dd[(t, k)]['yahoo']} ({dd[(t, k)]['src']})" for t, k in sorted(nd)) + '\n\n'
+    body += '## 대안\n- 빈칸: 콜 직후면 radar-press(보도자료 GAAP)·radar-yf 다음 회차가 메움 — 하루 넘게 남으면 그 회사 태그를 sec_numbers.py에 더하거나 NA(coverage.py)로.\n- 차이: 10-Q·보도자료 원문으로 어느 쪽이 맞는지 보고, 우리 태그가 틀렸으면 sec_numbers.py 태그 순서·합계 규칙을 고친다.\n'
+    letter(H, '기본지표', body)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', required=True)
@@ -104,6 +140,10 @@ def main():
             print(f"어닝콜 검증대 재료 {cc['n']}곳")
         except Exception as e:
             print('어닝콜 검증대 재료 건너뜀:', e)
+        try:  # 기본 지표 점검(coverage.py, 12/12 16:01 석스님 '누락이 생기지 않도록') — 새 빈칸·새 차이만 전략실 편지로
+            cover_letter(H, new)
+        except Exception as e:
+            print('기본 지표 편지 건너뜀:', e)
         print(f'공개 화면 다시 그림 · 새로 들어온 것 {len(added)}건 · 어닝콜 묶음 {n}곳')
         for e in added[:40]:
             print(' ', e['d'], e['t'], events.KIND_KO[e['kind']], (e.get('line') or '')[:60])

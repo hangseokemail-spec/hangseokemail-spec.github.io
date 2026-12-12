@@ -19,11 +19,11 @@ UA = os.environ.get('SEC_UA') or 'SeoksRadarPreview research contact@example.com
 DUR = {  # 항목: 후보 태그(앞이 우선)
     'revenue': ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet', 'RevenuesNetOfInterestExpense',
                 'RevenueFromContractWithCustomerIncludingAssessedTax'],  # 뒤 둘: 은행·증권(JPM·MS)·일부 소비재
-    'cost_of_revenue': ['CostOfRevenue', 'CostOfGoodsAndServicesSold'],
+    'cost_of_revenue': ['CostOfRevenue', 'CostOfGoodsAndServicesSold', 'CostOfGoodsSold'],  # 옛 이름 CostOfGoodsSold(12/12 점검)
     'gross_profit': ['GrossProfit'],
     'op_income': ['OperatingIncomeLoss'],
     'net_income': ['NetIncomeLoss'],
-    'eps_diluted': ['EarningsPerShareDiluted'],
+    'eps_diluted': ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'],
     'rnd': ['ResearchAndDevelopmentExpense'],
     'capex': ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets'],
     'op_cash': ['NetCashProvidedByUsedInOperatingActivities'],
