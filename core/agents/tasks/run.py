@@ -271,7 +271,7 @@ def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra_args=(),
     return dict(extra, text=str(txt).strip())
 
 
-GPT_END = '2026-12-21'
+GPT_END = '2099-12-31'  # 12/12 17:08 석스님 'gpt는 유지' — 종료일 없음(먼 날짜로 둠)
 
 # ───────────── Claude (Antigravity 안 — D줄) ─────────────
 # 12/8 16:58 서버 확인(core/ops/agy_models.json): agy models 목록에 claude-{opus,sonnet}-5-5-{low,medium,high},
@@ -812,8 +812,15 @@ def _run_one(who, fn, req, tmo):
         elif who == 'api':  # 배치표 claude_api 자리
             res = run_api(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
         elif who == 'gemini' and not req.get('trial') and req.get('chat_fallback', True) is not False and agy_gem_low():
-            # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남기고, 급하지 않은 일감은 바로 채팅으로
-            res = {'error': f'agy 제미나이 주간 남은 양 {AGY_FLOOR}% 아래 → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, "agy 주간 한도 아낌")})', 'chat': True}
+            # 주간 한도가 바닥 가까우면 agy를 아껴 아침 발행·교차 확인 몫을 남긴다.
+            # 12/12 17:08 석스님 "gpt는 유지 … 앞으로도 gpt 활용해": 채팅 통로는 느려(5분~1시간) 협의체·검토 마감을 놓쳤으므로
+            # 깊은 조사(research)·유튜브가 아닌 일감은 GPT(Codex)로 먼저 돌리고, GPT도 안 되면 채팅으로.
+            slow_ok = req.get('kind') == 'research' or 'youtu' in (req.get('prompt') or '')
+            r_g = None if slow_ok else run_gpt(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
+            if r_g and not r_g.get('error'):
+                res = dict(r_g, route=f'gpt(agy 제미나이 주간 {AGY_FLOOR}% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)')
+            else:
+                res = {'error': f'agy 제미나이 주간 남은 양 {AGY_FLOOR}% 아래 → 제미나이 채팅으로 넘김(일감 {to_gemchat(req, "agy 주간 한도 아낌")})', 'chat': True}
         elif who == 'gemini':  # 모델 고르기(req model > kind 기본값)
             res = run_gemini(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), model=gemini_model(req),
                              api_ok=req.get('api_fallback') is not False, strict=bool(req.get('trial')))

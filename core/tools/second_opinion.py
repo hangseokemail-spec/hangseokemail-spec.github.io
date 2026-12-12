@@ -45,7 +45,7 @@ LOG = os.path.join(ROOT, 'core', 'agents', 'second_opinion.jsonl')
 ROUTING = os.path.join(ROOT, 'core', 'agents', 'routing.json')
 ORDERS = os.path.join(ROOT, 'core', 'orders')
 KIND_JOB = {'code': 'code_review', 'plan': 'plan_review', 'fact': 'numbers_xcheck', 'polish': None}  # 배치표 job 이름
-GPT_LAST = '2026-12-20'   # GPT(Codex) 구독 마지막 날 — job에 until_gpt가 없을 때(core/agents/GPT_END.md)
+GPT_LAST = '2099-12-31'  # 12/12 17:08 석스님 'gpt는 유지' — 종료일 없음(먼 날짜로 둠)
 PEERS = ('gpt', 'gemini')
 KST = dt.timezone(dt.timedelta(hours=9))
 A = sys.argv[1:]

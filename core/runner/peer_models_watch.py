@@ -28,7 +28,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 KNOWN = os.path.join(HUB, 'core', 'models', 'peers_known.json')
 CODEX_RAW = os.path.join(HUB, 'core', 'ops', 'codex_models.json')
 INBOX = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
-GPT_LAST = '2026-12-20'
+GPT_LAST = '2099-12-31'  # 12/12 17:08 석스님 'gpt는 유지' — 종료일 없음(먼 날짜로 둠)
 EFFORT = re.compile(r'-(low|medium|high|xhigh)$')
 
 

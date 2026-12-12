@@ -21,7 +21,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 ROUTING = os.path.join(ROOT, 'core', 'agents', 'routing.json')
 KST = dt.timezone(dt.timedelta(hours=9))
-GPT_LAST = '2026-12-20'          # GPT(Codex) 구독 마지막 날(core/agents/GPT_END.md) — job에 until_gpt가 없을 때
+GPT_LAST = '2099-12-31'  # 12/12 17:08 석스님 'gpt는 유지' — 종료일 없음(먼 날짜로 둠)
 ALT_SHARE = 1 / 3                 # 후보로 보내는 몫(switch_rule.alt_share로 바꿈)
 COMPANIES = ('gpt', 'gemini', 'claude_api', 'claude_session', 'agy_claude')
 # 예산판 칸(core/agents/api_budget.json buckets_usd) — job이 claude_api 자리로 갈 때. routing.json job에 "bucket"이 있으면 그것.
