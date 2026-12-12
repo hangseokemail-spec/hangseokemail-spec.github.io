@@ -9753,7 +9753,8 @@
     {
      "paths": [
       "core/radar/watch/notable.json",
-      "core/radar/api/runs"
+      "core/radar/api/runs",
+      "core/ops/ask/ledger"
      ],
      "message": "레이더 '이번 공시에서 눈에 띈 것' {kst_date} {kst_hm}(서버 코드·API) — O-hq-실적레이더-2판"
     }
@@ -9860,7 +9861,8 @@
    "commit": {
     "paths": [
      "radar/monthly.json",
-     "core/radar/api/runs"
+     "core/radar/api/runs",
+     "core/ops/ask/ledger"
     ],
     "message": "실적 레이더 월 마감 총평(그 달 누적 마지막 주) {kst_date}(서버 API judge 등급)"
    },
@@ -9890,7 +9892,8 @@
     "paths": [
      "radar/monthly.json",
      "core/radar/api/runs",
-     "core/ops/radar_monthly_last.txt"
+     "core/ops/radar_monthly_last.txt",
+     "core/ops/ask/ledger"
     ],
     "message": "실적 레이더 월간 총평 한 번 돌림 {kst_date} {kst_hm}(서버, 결과 줄 함께)",
     "always": true
@@ -9931,7 +9934,8 @@
    "commit": {
     "paths": [
      "radar/briefs.json",
-     "core/radar/api/runs"
+     "core/radar/api/runs",
+     "core/ops/ask/ledger"
     ],
     "message": "실적 레이더 최근 어닝콜 압축 {kst_date}(서버 API work 등급, 새 콜만)"
    },
@@ -13227,7 +13231,8 @@
    "commit": {
     "paths": [
      "radar/monthly.json",
-     "core/radar/api/runs"
+     "core/radar/api/runs",
+     "core/ops/ask/ledger"
     ],
     "message": "실적 레이더 주간 총평(그 달 누적) {kst_date}(서버 API judge 등급)"
    },

@@ -838,6 +838,9 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
     """바뀐 것만 커밋하고 pull --rebase 뒤 올린다. (올렸나, 메모)"""
     for p in spec.get('paths', ['.']):
         git(['add', '-A', '--', p], cwd=d, check=False)
+    # API 비용 장부(claude_api가 호출마다 한 줄)는 작업표에 안 적어도 늘 같이 싣는다 — 빠지면 pull --rebase가 막힘(12/12 radar-weekly)
+    if spec.get('paths') and os.path.isdir(os.path.join(d, 'core', 'ops', 'ask', 'ledger')):
+        git(['add', '-A', '--', 'core/ops/ask/ledger'], cwd=d, check=False)
     if git(['diff', '--cached', '--quiet'], cwd=d, check=False).returncode == 0:
         return False, '바뀐 것 없음'
     msg = fill(spec.get('message', '서버 작업 {name} {kst_date} {kst_hm}'), ctx)
@@ -856,15 +859,19 @@ def commit_push(d, spec, ctx, author, push_branch, no_push, logf):
         git(['push', '-q', '-f', 'origin', f'HEAD:refs/heads/{push_branch}'], cwd=d)
         return True, f'{push_branch} 갈래로 올림'
     for i in range(5):
-        pull = ['pull', '-q', '--rebase'] + (['-X', 'theirs'] if spec.get('theirs') else []) + ['origin', branch]
+        pull = ['pull', '-q', '--rebase', '--autostash'] + (['-X', 'theirs'] if spec.get('theirs') else []) + ['origin', branch]
         r1 = git(pull, cwd=d, check=False)
-        if r1.returncode == 0 and git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False).returncode == 0:
+        r2 = git(['push', '-q', 'origin', f'HEAD:{branch}'], cwd=d, check=False) if r1.returncode == 0 else None
+        if r2 is not None and r2.returncode == 0:
             for c in spec.get('post', []):
                 subprocess.run(['bash', '-c', fill(c, ctx)], cwd=d, env=env, stdout=logf, stderr=subprocess.STDOUT)
             return True, '올림'
+        bad = r1 if r1.returncode else r2
+        logf.write(f'올리기 {i + 1}번째 실패: ' + mask(((bad.stderr or '') + (bad.stdout or '')).strip()[-400:]) + '\n')
+        logf.write(git(['status', '--short'], cwd=d, check=False).stdout[:800])
         git(['rebase', '--abort'], cwd=d, check=False)
         time.sleep(10 * (i + 1))
-    raise RuntimeError('올리기 5번 실패(부딪힘)')
+    raise RuntimeError('올리기 5번 실패(부딪힘 — 까닭은 작업 로그)')
 
 
 def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
