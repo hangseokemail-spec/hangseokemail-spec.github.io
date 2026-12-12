@@ -1,0 +1,11 @@
+{
+ "id": "20261212-radar-basics-foreign",
+ "to": "gemini",
+ "title": "실적 레이더 기본 지표 크로스 체크 ② 외국 회사·EPS 빈칸 — 보도자료 숫자",
+ "want": "json",
+ "timeout_min": 40,
+ "kind": "research",
+ "model": "orchestrator",
+ "use": "석스님 12/12 16:01 '기본지표 … 나눠서 크로스 체크' — 레이더 coverage.json 빈칸(외국 회사 매출·EPS·설비투자, 미국 회사 EPS) 참고값. 전략실이 받아 코드 출처(보도자료 추출)와 맞대 판정",
+ "prompt": "너는 기업 실적 자료 확인원이다. 아래 회사마다 가장 최근 발표한 분기(회사가 마지막으로 실적을 발표한 분기)의 숫자를 회사 공식 보도자료·IR 자료에서 찾아 JSON으로만 답한다. 칸: {\"by\": {\"티커\": {\"quarter\": \"회사가 쓴 분기 이름\", \"period_end\": \"YYYY-MM-DD\", \"currency\": \"통화\", \"revenue\": 분기 매출(백만 단위 숫자), \"gross_margin_pct\": GAAP·IFRS 매출총이익률 또는 null, \"op_margin_pct\": 영업이익률 또는 null, \"eps_diluted\": 희석 주당순이익(보고 통화, ADR이면 ADR 1주 기준이라고 note) 또는 null, \"capex\": 분기 설비투자(백만) 또는 null, \"source_url\": \"원문 주소\", \"note\": \"정의 메모\"}}}. 원문에 없는 숫자는 null, 계산·추정 금지, 조정(non-GAAP) 값이면 note에 밝힌다.\n회사와 빈 칸: TSM(eps,capex); AVGO(gm,op_margin,eps,capex); BRK-A(eps); SKHY(revenue,eps,capex); V(eps); ASML(revenue,eps,capex); COST(gm,op_margin,capex); HSBC(revenue,eps); NVS(eps); AMAT(rev_yoy,gm,op_margin,eps,capex); AZN(eps); SHEL(eps); RY(revenue,eps); TM(revenue,eps,capex); SAP(revenue,eps,capex); MUFG(revenue,eps); DIS(eps); TD(revenue,eps); C(eps); ARM(eps); TTE(eps); ADI(eps); BHP(revenue,eps,capex); QCOM(eps); NEE(eps); DE(rev_yoy,gm,op_margin,eps,capex); SONY(revenue,eps,capex); TJX(op_margin); KKR(eps)"
+}
