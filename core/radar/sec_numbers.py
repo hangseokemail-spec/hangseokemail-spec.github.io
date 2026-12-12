@@ -51,7 +51,8 @@ PER_CO = {
 }
 # 설비투자 = 유형자산 취득 + 따로 적는 자본화 소프트웨어·임대용 장비(MA 'Capitalized software', IBM 'Investment in software',
 # CAT 'Expenditures for equipment leased to others' — 원문 대조로 Yahoo 값과 일치). 기본 태그가 유형자산(PP&E)일 때만 더한다(합계 태그면 이중 계산).
-CAPEX_ADD = ['PaymentsToDevelopSoftware', 'PaymentsForSoftware', 'PaymentsToAcquireSoftware', 'PaymentsToAcquireEquipmentOnLease']
+# 같은 지출의 대체 태그는 한 묶음에서 앞의 하나만(검토 12/12 GPT·제미나이 — 소프트웨어 태그 이중 합산 막기).
+CAPEX_ADD = [['PaymentsToDevelopSoftware', 'PaymentsForSoftware', 'PaymentsToAcquireSoftware'], ['PaymentsToAcquireEquipmentOnLease']]
 POOL = {'revenue': 'revenue', 'cost_of_revenue': 'cogs', 'op_cash': 'opcf', 'capex': 'capex', 'inventory': 'inventory', 'rpo': 'rpo'}
 QDAYS = 91.25  # 분기 날수(재고·매출채권 일수)
 
@@ -164,10 +165,10 @@ def build(tk, cik, nq=9, pool=True):
                 meta[k] = {'tag': tag, 'accn': accn, 'how': how}
         capex_add = {}
         if (meta.get('capex') or {}).get('tag') == 'PaymentsToAcquirePropertyPlantAndEquipment':
-            for t in CAPEX_ADD:
-                v, tag, _a, _h = dur_value(facts, [t], e, prev)
+            for grp in CAPEX_ADD:
+                v, tag, _a, _h = dur_value(facts, grp, e, prev)
                 if v:
-                    capex_add[t] = v
+                    capex_add[tag] = v
         for k, tags in INST.items():
             v, tag = inst_value(facts, tags, e)
             row[k] = v
@@ -176,11 +177,16 @@ def build(tk, cik, nq=9, pool=True):
         for k in POOL:  # 풀 값이 있으면 풀 값(같은 분기 말 날짜)
             pv = (pl.get(k) or {}).get(e)
             if pv is not None:
-                if row.get(k) is not None and abs(pv - row[k]) > 0.02 * abs(row[k] or 1):
+                differs = row.get(k) is not None and abs(pv - row[k]) > 0.02 * abs(row[k] or 1)
+                if differs:
                     meta.setdefault(k, {})['pool_diff'] = pv
+                if 'per_co' in str((meta.get(k) or {}).get('how') or '') and row.get(k) is not None:
+                    continue   # 회사별 태그로 고른 값은 풀(옛 정의)이 덮지 않음 — 차이만 기록
+                if k == 'capex' and capex_add and differs:
+                    capex_add = {}   # 풀 값이 유형자산 단독 값과 다르면(이미 합계일 수 있음) 더하지 않음
                 row[k] = pv
                 meta.setdefault(k, {})['how'] = 'pool'
-        if capex_add and row.get('capex') is not None:   # 풀 값(유형자산만)에도 같은 규칙으로 더함
+        if capex_add and row.get('capex') is not None:   # 유형자산(SEC 또는 같은 값의 풀)에 따로 적는 줄을 더함
             row['capex'] = row['capex'] + sum(capex_add.values())
             meta['capex']['add'] = capex_add
         if row.get('cost_of_revenue') is None and row.get('revenue') is not None and row.get('gross_profit') is not None:
