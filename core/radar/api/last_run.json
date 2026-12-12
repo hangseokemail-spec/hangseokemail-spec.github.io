@@ -1,105 +1,96 @@
 {
- "at": "2026-12-12T21:48:26+09:00",
+ "at": "2026-12-12T22:38:43+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-02-05-LIN",
+   "key": "2026-07-22-TSLA",
+   "facts": 11,
+   "quotes_ok": 11,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.1244,
+   "sec": 52.0
+  },
+  {
+   "key": "2026-07-30-MA",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1173,
-   "sec": 45.6
+   "usd": 0.1225,
+   "sec": 47.2
   },
   {
-   "key": "2026-10-14-BAC",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 1,
-   "emptied": 0,
-   "check_ok": false,
-   "errors": [
-    "같은 숫자 8% 3회"
-   ],
-   "usd": 0.1458,
-   "sec": 48.9
-  },
-  {
-   "key": "2026-10-30-ABBV",
+   "key": "2026-08-04-SPCX",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1348,
-   "sec": 52.1
+   "usd": 0.1319,
+   "sec": 57.8
   },
   {
-   "key": "2026-11-19-BABA",
+   "key": "2026-08-05-DIS",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1106,
-   "sec": 48.3
+   "usd": 0.1124,
+   "sec": 46.5
   },
   {
-   "key": "2026-01-28-SHEL",
+   "key": "2026-09-01-MDB",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1235,
-   "sec": 43.3
+   "usd": 0.119,
+   "sec": 49.5
   },
   {
-   "key": "2026-07-14-GS",
+   "key": "2026-04-21-ISRG",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1203,
-   "sec": 46.3
+   "usd": 0.125,
+   "sec": 52.2
   },
   {
-   "key": "2026-07-22-IBM",
+   "key": "2026-04-23-TMO",
+   "failed": true
+  },
+  {
+   "key": "2026-04-30-AAPL",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1196,
-   "sec": 50.2
-  },
-  {
-   "key": "2026-07-22-PM",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1431,
-   "sec": 61.2
+   "usd": 0.1258,
+   "sec": 52.4
   }
  ],
  "stop": "",
- "day_usd": 1.015,
- "month_usd": 4.588,
+ "day_usd": 1.995,
+ "month_usd": 5.568,
  "summary": {
-  "cards": 8,
+  "cards": 7,
   "quote_pass": 1.0,
-  "usd_per_card": 0.127,
-  "sec_per_card": 49.5
+  "usd_per_card": 0.123,
+  "sec_per_card": 51.1
  }
 }
