@@ -350,6 +350,15 @@ def apply(out, hub, ledger, reaction_read=None):
             prev = []
         if prev and co.get('guide'):
             k['ladder'] += ladder(co['guide'], prev[-1].get('guide'), prev[-1].get('fiscal_q'))
+        try:  # 문답 주제 Top3·피한 답(qa_deep.py — 비공개 장부의 판정 결과, 질문 요지만)
+            import qa_deep
+            dp = qa_deep.load(ledger, co.get('qa_call') or f'{tk}-{fq}')
+        except Exception:  # noqa: BLE001
+            dp = None
+        co.pop('deep', None)
+        if dp:
+            co['deep'] = dp
+            k['deep'] = k.get('deep', 0) + 1
         pr = (press.get(tk) or {}).get(fq)
         if pr:
             press_numbers(co, pr)
@@ -363,7 +372,7 @@ def apply(out, hub, ledger, reaction_read=None):
                 co['verdict'] = beat_verdict(co['verdict'], b)
                 if reaction_read and (co.get('reaction') or {}).get('d1') is not None:
                     co['reaction']['read'] = reaction_read(co['verdict']['tag'], co['reaction']['d1'])
-    print(f"고급 칸: 절대 기간 {k['abs']}항목 · 전망 사다리 {k['ladder']} · 보도자료 숫자 {k['press']}곳 · 시장 예상 대비 {k['beat']}곳")
+    print(f"고급 칸: 절대 기간 {k['abs']}항목 · 전망 사다리 {k['ladder']} · 보도자료 숫자 {k['press']}곳 · 시장 예상 대비 {k['beat']}곳 · 문답 주제·피한 답 {k.get('deep', 0)}곳")
     return k
 
 

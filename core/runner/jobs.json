@@ -8524,6 +8524,82 @@
    "once_until": "2026-12-12T12:41"
   },
   {
+   "name": "radar-qa-deep",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "after": [
+    "radar-ko:changed"
+   ],
+   "cron": [
+    "15 11 * * *"
+   ],
+   "once": "2026-12-12T10:50",
+   "once_until": "2026-12-12T16:00",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-qa-deep.txt"
+     ]
+    }
+   ],
+   "skip_if": "python3 core/radar/qa_deep.py --ledger \"$RUNNER_TMP/ledger\" --check",
+   "skip_on": [
+    "cron",
+    "after"
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/qa_deep.py --ledger \"$RUNNER_TMP/ledger\" --new-from 2026-12-09 --backlog 15 --budget-s 600"
+   ],
+   "timeout_min": 14,
+   "nice": 15,
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리 + API 1번/콜)",
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/calls_ko"
+     ],
+     "message": "레이더 문답 주제·피한 답 {kst_date} {kst_hm}(서버 radar-qa-deep, API judge 등급)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/ops/ask/ledger"
+     ],
+     "message": "API 장부 — 레이더 문답 주제 {kst_date} {kst_hm}"
+    }
+   ],
+   "where": "server",
+   "where_why": "녹취 문답은 비공개 장부(seoks-ledger)·API 키는 서버에만",
+   "need_1201": "아니오",
+   "not_during": [
+    [
+     "05:40",
+     "08:32"
+    ],
+    [
+     "17:50",
+     "19:10"
+    ]
+   ],
+   "note": "B 일감 20261212-1005 5번(감사 §4-3·4): core/radar/qa_deep.py — 콜마다 문답 전체를 판정 모델 1회(earnings 칸)로 {topics(애널리스트가 몰린 주제 Top3·어조), dodged(피한 답)} 고정 칸 JSON → 검사 통과분을 seoks-ledger radar/calls_ko/deep/<키>.json·calls_ko/<키>.json deep 칸에. radar-ko가 새 콜을 올리면 바로 뒤따름(radar-ko 끝에 붙이는 대신 따로 — radar-ko는 13분·codex 칸 한도가 빠듯), 지난 콜은 하루 15곳씩. 화면은 radar-rebuild(after radar-ko 다음 회차 또는 11:05·23:55)가 어닝콜 절 첫 칸·나쁜 신호 아래에"
+  },
+  {
    "name": "earnings-collect-radar8",
    "lane": "signal",
    "priority": 6,
@@ -9362,7 +9438,10 @@
     "radar-api-card:changed",
     "radar-watch:changed",
     "radar-ko:changed",
-    "chart-daily:changed"
+    "chart-daily:changed",
+    "radar-qa-deep:changed",
+    "radar-press:changed",
+    "radar-consensus:changed"
    ],
    "once": "2026-12-11T21:25",
    "once_until": "2026-12-11T23:59",

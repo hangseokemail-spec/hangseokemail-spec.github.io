@@ -88,6 +88,7 @@ h2{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.02em;margin:0
 .next{margin-top:16px;font-size:14px;color:var(--sub)}
 .next a{color:var(--blue);font-weight:600}
 /* 질의응답 */
+.deep{margin:14px 0;padding:12px 14px;border:1px solid var(--soft);border-radius:12px;font-size:15px;line-height:1.6}.deep h3{font-size:15px;margin:0 0 6px}.deep h3 .mu{font-weight:500;font-size:13px}.deep ol,.deep ul{margin:0;padding-left:20px}.deep .tn{font-size:12.5px;font-weight:700;margin-left:4px}
 .beat{margin-top:26px;padding:12px 14px;border:1px solid var(--soft);border-radius:12px;font-size:15px;line-height:1.6}.beat .k{font-weight:800;margin-right:8px}.beat .it{display:block;word-break:keep-all}.beat .src{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
 .gd .ld{display:block;font-weight:500;font-size:13px;color:var(--sub)}
 .gd{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed}.gd td{overflow-wrap:anywhere;word-break:keep-all;vertical-align:top}.gd td:first-child{width:44%}.gd td:last-child{width:52px;text-align:right}
@@ -651,8 +652,11 @@ function callHTML(c) {
   const box = (cl, h, arr) => arr.length ? `<div class="sg ${cl}"><h3>${h}</h3><ul>${arr.map(x => `<li><p>${esc(x.text)}</p>${en(x)}</li>`).join('')}</ul></div>` : '';
   H.push(`<section id="call" class="callsec"><div class="wrap"><h2 class="ch">어닝콜 <span class="mu">${kmd(c.call_date, c.ticker)} 콜 · ${esc(c.period || '')} · ${qs.length ? '질문 ' + qs.length + '개' : '질의응답 정리 중(새 콜은 반나절 안에 채워짐)'}</span></h2>`);
   if (line) H.push(`<div class="cline"><span class="lb">이번 콜 한 줄</span><p>${esc(line)}</p></div>`);
+  const dp = c.deep || {}, TONE = {'걱정': 'dn', '칭찬': 'up', '확인': 'mu'};
+  if ((dp.topics || []).length) H.push(`<div class="deep"><h3>애널리스트가 몰린 주제 <span class="mu">질문 ${(dp.topics.reduce((s, x) => s + (x.k || 0), 0))}개가 이 ${dp.topics.length}가지에</span></h3><ol>${dp.topics.map(x => `<li><b>${esc(x.t)}</b> <span class="mu">질문 ${x.k}개</span> <span class="tn ${TONE[x.tone] || 'mu'}">${esc(x.tone || '')}</span></li>`).join('')}</ol></div>`);  // 12/12 B 일감(감사 §4-3)
   const boxes = box('g', '좋은 신호', sg.good) + box('r', '나쁜 신호', sg.bad) + box('n', '숫자로 확인된 것', sg.nums);
   if (boxes) H.push(`<div class="sig3">${boxes}</div>`);
+  if ((dp.dodged || []).length) H.push(`<div class="deep dodge"><h3>피한 답 <span class="mu">물었는데 숫자·시점 없이 넘어간 것</span></h3><ul>${dp.dodged.map(x => `<li><b>${esc(x.q)}</b><span class="mu"> — ${esc(x.why)} (질문 ${x.n})</span></li>`).join('')}</ul></div>`);  // 감사 §4-4
   H.push(`</div></section>`);
   const prep = (c.prepared || []).filter(x => x.ko);
   if (c.qa_call && (prep.length || c.prepared_n)) H.push(`<section><div class="wrap"><h2>준비 발언 요지 <span class="mu" style="font-weight:500">경영진이 콜 앞부분에서 한 말 · 주제 ${prep.length || c.prepared_n}개</span></h2><div class="prep" data-prep="${esc(c.qa_call)}">${prep.length ? prep.map(x => `<div class="pblk"><span class="lb">${esc(x.topic || '')}${x.by ? ' · ' + esc(x.by) : ''}</span><p>${esc(x.ko)}</p>${en(x)}</div>`).join('') : '<div class="blk qa-wait">불러오는 중…</div>'}</div></div></section>`);
