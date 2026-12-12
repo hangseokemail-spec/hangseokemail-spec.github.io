@@ -10059,6 +10059,42 @@
    "note": "O-hq-그록CLI: 12/13(일) 07:10(석코노미 07:00 발행 뒤, 석스님 05:30 기상) 'grok login --device-auth' → 주소·기기 코드를 텔레그램 한 줄로 석스님께(코드는 저장소에 안 씀) → 14분 기다림, 안 되면 07:40에 한 번 더 → 되면 시험 셋(코드 검토·X 업계 반응·한국어 요약)을 돌려 core/agents/tasks/MODELS.md 그록 절 + out/20261213-grok-trial-*.grok.md + 텔레그램 한 줄('그록 CLI 됨/안 됨 — 까닭'). 다시는 core/runner/kick/grok-login.txt (B 실행기 12/12 21:40)"
   },
   {
+   "name": "agy-webperm",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-12T22:40",
+   "once_until": "2026-12-13T03:30",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/agy-webperm.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/runner/agy_webperm.py; rc=$?; if [ $rc = 0 ]; then python3 core/agents/tasks/model_trial.py make --trial 20261212-mt-web --subjects web_research --routing-job web_research --why 'O-hq-agy웹권한 — agy 웹 도구 허용 목록(세션 한정 --settings) 뒤 웹 조사 과목만 다시'; else echo '웹 허용 시험 실패 — web_research는 GPT 주·클로드 API 보조 유지'; fi"
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/probe_agy_web.json",
+     "core/agents/agy_web_allow.json",
+     "core/agents/tasks/req",
+     "core/agents/tasks/trials"
+    ],
+    "message": "agy 웹 권한 허용 목록 시험 {kst_date} {kst_hm}(서버) — O-hq-agy웹권한",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "agy 로그인이 줄 codex 사용자 키링에 있음",
+   "mem_mb": 150,
+   "mem_src": "추정(agy CLI)",
+   "need_1201": "아니오",
+   "note": "O-hq-agy웹권한(석스님 12/12 17:08 \"대안1번 진행해봐\"): agy 머리 없는 실행의 도구 권한 자동 거부를 --settings(그 세션에만, 저장 안 됨)의 permissions.allow에 웹 검색·웹 읽기 도구만 넣어 푼다 — 거부 문구에서 도구 이름을 뽑아 최대 5번, 셸·쓰기 도구는 절대 안 넣음, --dangerously-skip-permissions 안 씀. 통과면 core/agents/agy_web_allow.json(run.py가 agy 실행마다 붙임) + 모델 시험 20261212-mt-web(웹 조사 과목만 5모델) req를 씀 → agent-tasks가 돌리고 gem-model-trial이 채점, 1등 4점↑·실패 0이면 routing.json web_research alt를 gemini:<1등>으로. 다시는 core/runner/kick/agy-webperm.txt (B 실행기 12/12)"
+  },
+  {
    "name": "agy-usage",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
@@ -11022,7 +11058,8 @@
      "core/agents/tasks/trials",
      "core/runner/kick/agent-tasks.txt",
      "core/ops/ask/ledger",
-     "core/signal/hq/inbox"
+     "core/signal/hq/inbox",
+     "core/agents/routing.json"
     ],
     "message": "제미나이 모델 시험 채점·표 {kst_date} {kst_hm}(서버)"
    },

@@ -274,8 +274,25 @@ def agy_cmd(args):
 SECRET_ENV = re.compile(r'KEY|TOKEN|SECRET|PASS|HASH|CRED|AUTH|_ID$', re.I)
 
 
+AGY_WEB_ALLOW = os.path.join(ROOT, 'core', 'agents', 'agy_web_allow.json')
+WEB_OK_RULE = '\n- 웹 검색·웹 페이지 읽기 도구는 써도 된다(허용 목록에 있음) — 터미널 명령·파일 쓰기는 여전히 금지.'
+
+
+def agy_web_allow():
+    """서버 agy-webperm(core/runner/agy_webperm.py)이 통과로 적은 웹 도구 허용 목록 — 없거나 실패면 []. O-hq-agy웹권한 12/12."""
+    try:
+        j = json.load(open(AGY_WEB_ALLOW, encoding='utf-8'))
+        return [str(t) for t in (j.get('allow') or []) if j.get('ok')]
+    except Exception:
+        return []
+
+
 def run_gemini_cli(prompt, want, timeout_s, model=None, cwd=None, extra_args=(), clean_env=False):
-    """agy -p 한 번. cwd·extra_args·clean_env는 D줄(run_claude)용 — 읽기 전용 사본 폴더, 덧붙일 인자, 비밀 이름 환경 변수 빼기."""
+    """agy -p 한 번. cwd·extra_args·clean_env는 D줄(run_claude)용 — 읽기 전용 사본 폴더, 덧붙일 인자, 비밀 이름 환경 변수 빼기.
+    웹 도구 허용 목록(agy_web_allow)이 있으면 --settings(그 세션에만)로 붙인다 — 셸·쓰기 도구는 목록에 없음."""
+    wa = agy_web_allow()
+    if wa and '--settings' not in extra_args:
+        extra_args = list(extra_args) + ['--settings', json.dumps({'permissions': {'allow': wa}})]
     work = cwd or tempfile.mkdtemp()
     env = {k: v for k, v in os.environ.items() if k not in ('GEMINI_API_KEY', 'GEMINI_RESEARCH_KEY', 'GOOGLE_API_KEY')
            and not (clean_env and SECRET_ENV.search(k))}
@@ -442,10 +459,10 @@ def run_claude(req, want, timeout_s):
         extra += '\n\n(못 붙인 파일: ' + ', '.join(skipped)[:300] + ')'
     prompt = full_prompt(req, extra)
     try:
-        body = prompt + RULES_CLAUDE
+        body = prompt + RULES_CLAUDE + (WEB_OK_RULE if agy_web_allow() else '')
         if len(body.encode('utf-8')) > ARG_BYTES:
             open(os.path.join(work, 'prompt.md'), 'w', encoding='utf-8').write(body)
-            body = '작업 폴더의 prompt.md를 끝까지 읽고 거기 적힌 일을 그대로 하라. 결과는 prompt.md가 정한 형식의 마지막 답으로만 낸다.' + RULES_CLAUDE
+            body = '작업 폴더의 prompt.md를 끝까지 읽고 거기 적힌 일을 그대로 하라. 결과는 prompt.md가 정한 형식의 마지막 답으로만 낸다.' + RULES_CLAUDE + (WEB_OK_RULE if agy_web_allow() else '')
         lock_ro(work)
         t0 = time.time()
         res = run_gemini_cli(body, want, timeout_s, model=model, cwd=work, extra_args=['--disable-slash-commands'], clean_env=True)

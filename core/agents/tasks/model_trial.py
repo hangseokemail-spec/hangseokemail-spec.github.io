@@ -72,6 +72,8 @@ def cmd_make():
     trial = arg('--trial', now().strftime('%Y%m%d') + '-mt')
     models = (arg('--models') or ','.join(DEF_MODELS)).split(',')
     subs = jload(os.path.join(BATTERY, 'subjects.json'), {}).get('subjects') or {}
+    if arg('--subjects'):  # 과목 골라 다시(12/12 O-hq-agy웹권한 — 웹 조사만)
+        subs = {k: v for k, v in subs.items() if k in arg('--subjects').split(',')}
     ids = []
     for sk, sub in subs.items():
         mat = ''
@@ -91,7 +93,9 @@ def cmd_make():
             ids.append(rid)
     man = {'trial': trial, 'made': now().isoformat(timespec='minutes'), 'models': models, 'subjects': list(subs),
            'reqs': ids, 'gem_before': gem_left(), 'status': 'running', 'last_kick': None, 'not_before': arg('--not-before'),
-           'why': "hq 일감 20261209-0540 'agy 제미나이 모델 고르기' — 과목별 1등을 models.json kind_default로"}
+           'why': arg('--why') or "hq 일감 20261209-0540 'agy 제미나이 모델 고르기' — 과목별 1등을 models.json kind_default로"}
+    if arg('--routing-job'):  # 통과(1등 점수 ≥ 4·실패 0)면 배치표 그 job의 alt를 gemini:<1등>으로 — grade가 함
+        man['routing_job'] = arg('--routing-job')
     jsave(os.path.join(TRIALS, f'{trial}.json'), man)
     print(f'시험 {trial}: req {len(ids)}장 · 장부 {os.path.relpath(os.path.join(TRIALS, trial + ".json"), ROOT)} — 커밋·푸시하면 서버 agent-tasks가 돌림')
     return 0
@@ -348,6 +352,30 @@ def apply_defaults(win, trial):
     return changed
 
 
+def apply_routing(man, res, win):
+    """O-hq-agy웹권한 ③: 웹 조사 1등이 4점 이상이고 그 과목 칸에 실패가 없으면 routing.json jobs[job].alt = gemini:<1등 모델>."""
+    job = man['routing_job']
+    sk = 'web_research' if 'web_research' in man['subjects'] else man['subjects'][0]
+    cells = [c[sk] for c in res.values() if sk in c]
+    fails = sum(1 for c in cells if c.get('state') != 'done')
+    m = win.get(sk)
+    sc = (res.get(m) or {}).get(sk, {}).get('score') if m else None
+    if not m or sc is None or sc < 4 or fails:
+        return f'배치표 그대로({job}: 1등 {m} {sc}점·실패 {fails} — 통과 아님, GPT 주·클로드 API 보조 유지)'
+    p = os.path.join(ROOT, 'core', 'agents', 'routing.json')
+    rt = jload(p, {})
+    j = rt.get('jobs', {}).get(job)
+    if not j:
+        return f'배치표에 {job} 없음'
+    old = j.get('alt')
+    j['alt'] = f'gemini:{m}'
+    j['note'] = (j.get('note') or '') + f' · {now():%m/%d} 시험 {man["trial"]} 통과({m} {sc}점) → alt gemini'
+    rt.setdefault('log', []).append({'at': now().isoformat(timespec='minutes'), 'by': 'model_trial', 'job': job, 'from': old,
+                                     'to': j['alt'], 'why': f'agy 웹 권한 시험 {man["trial"]}: {m} {sc}점·실패 0', 'trial': man['trial']})
+    jsave(p, rt)
+    return f'배치표 {job} alt: {old} → gemini:{m}'
+
+
 def kick(man):
     if not kick_due(man):
         return False
@@ -394,6 +422,8 @@ def cmd_grade():
         changed = apply_defaults(win, man['trial']) if '--dry' not in A else []
         if changed:
             notes.append('기본값 바뀜: ' + ' · '.join(changed))
+        if man.get('routing_job') and '--dry' not in A:
+            notes.append(apply_routing(man, res, win))
         write_md(render(man, res, win, notes))
         man.update({'status': 'graded', 'graded': now().isoformat(timespec='minutes'), 'results': res, 'winners': win,
                     'gem_after': gem_left(), 'notes': notes})
