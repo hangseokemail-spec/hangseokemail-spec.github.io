@@ -23,7 +23,7 @@ req/<id>.json 마다 out/ 에 결과가 없는 쪽(gpt·gemini·claude)을 돌�
   python3 core/agents/tasks/run.py --council <seoks-ledger> [--check]  자산관리사 협의체 제미나이 자리(비공개 줄, council.py)
 표준 라이브러리만. 키 값은 출력하지 않는다(환경 변수 이름만).
 """
-import datetime as dt, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
+import datetime as dt, functools, glob, json, os, re, shutil, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -118,26 +118,35 @@ def full_prompt(req, extra=''):
 
 
 # ───────────── GPT (Codex CLI) ─────────────
-def run_gpt(prompt, want, timeout_s):
-    """xcheck.py 와 같은 길: 읽기 전용 샌드박스 + 웹 검색 + --output-last-message(CLI가 직접 씀)."""
+def run_gpt(prompt, want, timeout_s, model=None):
+    """xcheck.py 와 같은 길: 읽기 전용 샌드박스 + 웹 검색 + --output-last-message(CLI가 직접 씀).
+    model(선택, 12/13 전략실): req "model"(예 gpt-6.3-astra)을 -m 으로 — 그 모델이 안 되면 기본 모델로 한 번 더(note에 남김)."""
     work = tempfile.mkdtemp()
     subprocess.run(['git', 'init', '-q'], cwd=work)
     last = os.path.join(work, 'last.txt')
     base = ['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
+    note = None
     try:
-        r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
+        if model:
+            r = subprocess.run(base + ['-m', model, '--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
+            if r.returncode != 0 and not (os.path.exists(last) and open(last, encoding='utf-8').read().strip()):
+                note = f'모델 {model} 실패(rc={r.returncode}) → 기본 모델: ' + (r.stderr or '')[-160:].replace('\n', ' ')
+                model = None
+        if not model:
+            r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
         if r.returncode != 0 and 'output-last-message' in (r.stderr or ''):
-            r = subprocess.run(base + [prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
+            r = subprocess.run(base + (['-m', model] if model else []) + [prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
+        tag = 'codex' + (f':{model}' if model else '')
         if want == 'json':
             data = jfrom(txt) or jfrom(r.stdout)
             if data is None:
                 tail = [l for l in (r.stdout + r.stderr).splitlines() if 'token' not in l.lower() and 'key' not in l.lower()][-4:]
                 return {'error': f'JSON 없음(rc={r.returncode}): ' + '\n'.join(tail)[-300:]}
-            return {'data': data, 'model': 'codex'}
+            return {'data': data, 'model': tag, 'note': note}
         if not (txt or '').strip():
             return {'error': f'빈 답(rc={r.returncode})'}
-        return {'text': txt.strip(), 'model': 'codex'}
+        return {'text': txt.strip(), 'model': tag, 'note': note}
     except FileNotFoundError:
         return {'error': 'codex 명령 없음'}
     except subprocess.TimeoutExpired:
@@ -958,6 +967,8 @@ def polish_alt_res(req, why, prev=None):
 
 
 def _run_one(who, fn, req, tmo):
+    if who == 'gpt' and req.get('model'):  # 12/13 GPT 모델 지정(예 gpt-6.3-astra)
+        fn = functools.partial(run_gpt, model=req['model'])
     if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
