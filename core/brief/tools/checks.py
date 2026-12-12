@@ -882,6 +882,7 @@ def layout2_check(front, ed=None, nums=None):
 
 # ── 지수 변경 반드시 싣기(석스님 12/12 15:58 "지수 변경 이런 건 무조건 실어 줘야 함", RUN-front 맨 위 상자) ──
 INDEX_FILE = os.path.join(numfill.HUB, 'core', 'data', 'index_changes.json')
+LOCKED_DIR = None   # 지수 범위 '직전 성공 잠금' 폴더(None이면 core/brief/locked) — 시험이 바꿈
 INDEX_STRICT = LAYOUT2_STRICT   # 12/19 판까지 경고, 12/20 판부터 '고칠 것'(layout2와 같은 날). balance.json index_at('warn'·'fail')로 바꿈
 _IXMOD = [None]
 
@@ -908,7 +909,9 @@ def index_check(front, ed, path=None):
     if ed:
         try:   # 범위는 선정과 같게 — 36시간 ∪ 직전 성공 잠금 이후 미처리(index_diff, rules_by_date.json index_scope)
             import index_diff
-            groups = index_diff.groups(ed) if not path or os.path.abspath(path) == os.path.abspath(index_diff.INDEX_FILE) else _ix().for_edition(ed, path=path)
+            f = path or INDEX_FILE
+            doc = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {}
+            groups = index_diff.groups(ed, doc, LOCKED_DIR or index_diff.LOCKED)
         except Exception:  # noqa: BLE001
             groups = _ix().for_edition(ed, path=path or INDEX_FILE)
     ch = {'groups': len(groups), 'missing': 0, 'level': index_level(ed)}
@@ -1192,6 +1195,9 @@ def selftest():
         {'id': 'ix:d', 'index': 'Dow Jones Industrial Average', 'tier': 'major', 'kind': '편입·편출', 'title': 'Acme to join the Dow',
          'link': 'https://x/d', 'src': 'PR Newswire', 'pub': '2026-12-19T22:00+09:00', 'tickers': []}]}, open(INDEX_FILE, 'w'))
     ixf = {'hot': [{'title': '나스닥 100이 1% 올랐다', 'fact': ['S&P 500도 올랐다.']}, {'title': '유가', 'fact': ['유가가 내렸다.']}]}
+    import tempfile
+    global LOCKED_DIR
+    keep_ld, LOCKED_DIR = LOCKED_DIR, tempfile.mkdtemp()   # 잠근 판 없음 → 36시간만(직전 잠금 이후 미처리는 index_diff selftest가 봄)
     xi, xc = index_check(ixf, '2026-12-19')
     assert xc['groups'] == 2 and len(xi) == 2 and all('지수 변경 빠짐' in t for _, t in xi), xi   # 시황 줄만으로는 다룬 것 아님, 러셀(12/16)은 36시간 밖
     assert any('티커 ACME' in t for _, t in xi) and xc['level'] == index_level('2026-12-19')
@@ -1209,6 +1215,7 @@ def selftest():
             json.load(open(os.path.join(numfill.HUB, 'core', 'brief', 'balance.json'), encoding='utf-8')).get('index_at') is None:
         assert (lv19, lv20) == ('warn', 'fail')
     INDEX_FILE = keep_ix
+    LOCKED_DIR = keep_ld
     print('checks selftest 통과 — 시험 판 pre:', json.dumps(r['checks'], ensure_ascii=False))
 
 
