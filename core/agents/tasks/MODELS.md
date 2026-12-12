@@ -59,3 +59,10 @@
 - 클로드 채점 code: claude_api work · $0.024
 - 기본값 바뀜: summary: gemini-4-neon-high → gemini-pro-orchestrator-neon · code: gemini-4-carbon-high → gemini-4-hydrogen-high
 <!-- 자동 표 끝 -->
+
+## 그록 CLI 시험 (자동 — core/runner/probe_grok.py, O-hq-그록CLI)
+- 때: 2026-12-13T07:54:02+09:00 · 판: grok 1.0.106 (f5c6f2a85b5a) · 로그인: 안 됨 · 까닭: 2번 시도 모두 승인이 안 됨(코드 만료로 봄) · 도구: web_search,web_fetch,x_search(셸 뺌)
+| 시험 | 됨 | 초 | --always-approve | 실패 까닭 |
+|---|---|---|---|---|
+| (로그인 전이라 시험 안 함) | | | | |
+- 결과 본문: core/agents/tasks/out/20261213-grok-trial-*.grok.md(성공만, 실패는 .grok.err.json) · 통로 줄: run.py `to: "grok"`(로그인 전엔 건너뜀)
