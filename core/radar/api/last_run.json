@@ -1,103 +1,105 @@
 {
- "at": "2026-12-09T10:01:58+09:00",
+ "at": "2026-12-12T21:48:26+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-07-13-TSM",
+   "key": "2026-02-05-LIN",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1334,
-   "sec": 48.7
+   "usd": 0.1173,
+   "sec": 45.6
   },
   {
-   "key": "2026-09-01-DELL",
+   "key": "2026-10-14-BAC",
    "facts": 12,
    "quotes_ok": 12,
-   "retried": 0,
+   "retried": 1,
    "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1251,
-   "sec": 44.2
+   "check_ok": false,
+   "errors": [
+    "같은 숫자 8% 3회"
+   ],
+   "usd": 0.1458,
+   "sec": 48.9
   },
   {
-   "key": "2026-09-02-NTAP",
+   "key": "2026-10-30-ABBV",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1207,
-   "sec": 43.1
+   "usd": 0.1348,
+   "sec": 52.1
   },
   {
-   "key": "2026-10-28-GOOGL",
+   "key": "2026-11-19-BABA",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1249,
-   "sec": 46.2
+   "usd": 0.1106,
+   "sec": 48.3
   },
   {
-   "key": "2026-10-28-KLAC",
+   "key": "2026-01-28-SHEL",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1325,
-   "sec": 50.4
+   "usd": 0.1235,
+   "sec": 43.3
   },
   {
-   "key": "2026-11-03-AMD",
+   "key": "2026-07-14-GS",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.13,
-   "sec": 51.2
+   "usd": 0.1203,
+   "sec": 46.3
   },
   {
-   "key": "2026-11-12-CSCO",
+   "key": "2026-07-22-IBM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.1088,
-   "sec": 39.4
+   "usd": 0.1196,
+   "sec": 50.2
   },
   {
-   "key": "2026-06-24-MU",
+   "key": "2026-07-22-PM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.112,
-   "sec": 40.8
+   "usd": 0.1431,
+   "sec": 61.2
   }
  ],
  "stop": "",
- "day_usd": 3.164,
- "month_usd": 3.573,
+ "day_usd": 1.015,
+ "month_usd": 4.588,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.123,
-  "sec_per_card": 45.5
+  "usd_per_card": 0.127,
+  "sec_per_card": 49.5
  }
 }
