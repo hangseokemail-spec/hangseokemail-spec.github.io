@@ -762,20 +762,20 @@ index e1e811d..b224040 100755
 
 
 ## O-hq-GPT유지 [상태: 진행(2026-12-12 17:25 전략실 채팅 — 1·2 끝, 3은 A 실행기)] GPT(Codex)를 계속 쓰는 쪽으로 로직 정비 (12/12 17:08 석스님 "그럼 일단 gpt는 유지할께.. 앞으로도 gpt 활용해..이거 계속 활용하는 식으로 로직 정비해")
-- 실행: A 실행기(3번만)
+- 실행: **B 실행기**(12/12 21:03 석스님 "너 연산량 5% 남아서 작업 볼륨 크면 다 넘겨..b 한테" — 일감 core/b/inbox/20261212-2105-전략실-주문5건-넘김.md, A 실행기는 손대지 않음)
 - 까닭(12/12 전략실 집계): 일감 통로 GPT 66건·실패 0, 제미나이 agy 174건·실패 27(머리 없는 실행 권한 거부 12, 주간 한도 바닥 → 채팅 넘김 다수). 코드 검토 채택률은 비슷(GPT 35%·제미나이 41% 전부 받음). agy는 머리 없는 실행에서 웹 검색이 막혀 웹 조사를 못 함.
 - 1) 끝(채팅): 코드의 GPT 종료일 → 2099-12-31(run.py GPT_END, routing.py·second_opinion.py·role_trial.py·peer_models_watch.py GPT_LAST). routing.json until_gpt 모두 뺌, web_research alt → claude_api:work, 협의체 alt 'gpt x2 + gemini x2'. GPT_END.md 맨 위 '취소'. COMPUTE_NOTICE·WIKI·hq.md의 'GPT 12/20까지' 줄 고침.
 - 2) 끝(채팅): run.py — agy 제미나이 주간 12% 아래일 때, 깊은 조사(kind research)·유튜브가 아닌 일감은 채팅 통로 대신 GPT로 먼저(route 칸에 표시). GPT도 안 되면 지금처럼 채팅.
 - 3) A 실행기: ⓐ `core/runner/jobs.json` note·지시문의 'GPT 12/21 종료'·'to gemini만(GPT 종료)' 문구를 찾아 GPT도 쓰게 되돌림 — 특히 seokonomy-agents(sk_agents.py: 놓친 것·반대 논지 일감을 gemini 하나 → gpt·gemini 둘, 서로 다른 시각), peer-ideas·peer-model-watch note. ⓑ routing-review의 12/21 once(GPT 자리 넘김)는 GPT_LAST가 바뀌어 할 일이 없으니 once 칸을 지움. ⓒ 'GPT 주간 70%↑' 목표가 매주 사용량 보고(usage-weekly)에 계속 보이게. ⓓ 위키 '두 번째 시각' 줄과 주특기 지도의 GPT 칸이 맞는지 한 번 더 봄. 테스트가 있는 파일은 돌려 보고 끝나면 replylog 한 줄.
 
 ## O-hq-agy웹권한 [상태: 새로] Antigravity CLI가 머리 없는 실행에서 웹 검색만 쓰게 허용 목록 시험 (12/12 17:08 석스님 "대안1번 진행해봐")
-- 실행: A 실행기(서버 작업은 jobs.json once로)
+- 실행: **B 실행기**(12/12 21:03 석스님 "너 연산량 5% 남아서 작업 볼륨 크면 다 넘겨..b 한테" — 일감 core/b/inbox/20261212-2105-전략실-주문5건-넘김.md, A 실행기는 손대지 않음)
 - 문제: `agy -p`를 사람 없이 돌리면 도구 권한 요청이 자동 거부돼 일감이 실패한다(오류 문구 'permission that headless mode cannot prompt for', run.py DENIED). 12/9 모델 시험에서 제미나이 5개 모델 모두 '웹 조사' 과목 실패. Gemini API를 안 쓰기로 해서(12/10) 지금 제미나이 웹 조사 길은 느린 채팅 통로뿐.
 - 할 일: ① 서버에서 `agy --help`·설정 파일 위치를 확인하고, 오류 문구가 가리키는 `permissions.allow`에 **웹 검색·웹 읽기 도구만** 넣는다(서버 사용자 seoks-agent의 agy 설정 — 저장소에는 설정 예시만, 비밀값 없음). `--dangerously-skip-permissions`·셸·파일 쓰기 허용은 넣지 않는다. ② `core/agents/tasks/model_trial.py`의 웹 조사 과목만 다시(새 시험 id, 모델 5개) → 표 갱신. ③ 통과(점수 4 이상·실패 0)면 routing.json web_research alt를 gemini:<1등 모델>로 바꾸고 run.py 공통 규칙 문구('터미널 명령 금지')에 '웹 검색은 써도 됨'을 더함. 실패면 web_research는 GPT 주·클로드 API 보조로 두고 결과만 회신.
 - 마감: 12/14(월) 저녁. 발행 창(화~토 04:20~08:45) 피함. 결과는 replylog 한 줄 + 통과/실패 회신 1장(전략실 판단 필요 시).
 
 ## O-hq-뮤즈통로 [상태: 새로] 뮤즈(Meta Muse)에게 직접 일감 — 비공개 우편함 저장소 + 서버 sync (12/12 19:01 석스님 "b로 가자..뮤즈는 지메일, 드라이브 연결되어 있고 깃허브도 30분 안으로 연결할꺼야")
-- 실행: A 실행기
+- 실행: **B 실행기**(12/12 21:03 석스님 "너 연산량 5% 남아서 작업 볼륨 크면 다 넘겨..b 한테" — 일감 core/b/inbox/20261212-2105-전략실-주문5건-넘김.md, A 실행기는 손대지 않음)
 - 설계: `core/agents/muse/README.md`, 붙여 넣는 글 `PROMPT.md`, 배치표 `core/agents/EXTERNAL.md`.
 - 할 일: ① 비공개 저장소 `hangseokemail-spec/agent-post`(석스님이 만들고 뮤즈에는 이 저장소만 연결)에 `muse/req/`·`muse/out/`·README 한 장. ② 서버 jobs.json `agent-post-sync`(2분마다, 할 일 없으면 skip_if): 허브 `core/agents/muse/req/*.md` → agent-post `muse/req/`, agent-post `muse/out/*.md` → 허브 `core/agents/muse/out/` + `core/signal/hq/inbox/<시각>-muse-결과.md`(번호·한 줄). 30시간 결과 없으면 `-muse-막힘`. 저장소 토큰은 서버 .env(비밀값 저장소에 안 씀). ③ 깨움 메일: 지메일 연결이 있는 세션이 req 푸시 뒤 `[뮤즈깨움] <id>` 본인 주소로 한 통(제미나이 깨움과 같은 규칙, GMAIL_RULES.md에 한 줄). ④ run.py: `to: "muse"` 줄(파일만 쓰고 끝 — 결과는 sync가 out으로), agy 한도 아낌 때 `kind: research`이고 유튜브가 아닌 일감은 제미나이 채팅 대신 뮤즈로(1주 시험, route 표시). ⑤ `core/agents/agent_eval.jsonl` 칸(at·id·who·minutes·verdict·note). ⑥ 첫 시험 일감 하나(예: 12/15 주 경제지표 발표 일정 표, 공식 출처만)로 깨움→결과 분 실측 → replylog 한 줄.
 - 막히면: agent-post가 아직 없으면 ①은 건너뛰고 ②~⑤만 해 두고(경로만), 회신에 '석스님 손 필요: 저장소 만들기'.
@@ -794,13 +794,13 @@ index e1e811d..b224040 100755
 - 규칙: `core/WIKI.md`·`core/assets/README.md`·`COVER_STUDIO.md` 머리 줄. 할 일(12/27까지 전략실): 표지 그림실·캐릭터 시트 스킬·각 앱 그림 요청 길을 GPT·제미나이 이미지로 옮길 설계와 시험 한 장씩.
 
 ## O-hq-그록활용 [상태: 새로] 그록 X 수집·경보·조사 일감을 받아 쓰는 길 (12/12 20:57 석스님 "이런거 위주로 잘 시켜.. 조사쪽은 굉장히 강할 수 있으니 적극 활용하자")
-- 실행: A 실행기
+- 실행: **B 실행기**(12/12 21:03 석스님 "너 연산량 5% 남아서 작업 볼륨 크면 다 넘겨..b 한테" — 일감 core/b/inbox/20261212-2105-전략실-주문5건-넘김.md, A 실행기는 손대지 않음)
 - 설계: `core/agents/grokchat/ROLES.md`(그록에 붙여 넣는 글 셋 — 석스님이 붙임), 배치표 `core/agents/EXTERNAL.md`.
 - 할 일: ① 브리프 소화(RUN 재료 표)에 '그록 X 수집' — 드라이브 `AI/Seoks App/에이전트 일감`의 `[그록X] <날짜>`(없으면 지메일 같은 제목)를 읽어 핫이슈 '시장 반응' 근거 후보로. 쓰기 전 게시물 주소 무작위 2개를 열어 계정·내용이 맞는지 확인, 틀리면 그날 그록 재료는 쓰지 않고 agent_eval에 기록. 숫자는 풀·원출처만. 출근 대화 재료(seoks-ledger `wiki/대화재료/<날짜>.md`)에도 '어젯밤 X 반응' 3줄. ② 석코노미 주간: 그 주 `[그록X]` 묶음에서 '업계가 가장 많이 말한 것·우리가 놓친 것' 후보. ③ indicator-scout(화·금 18:10) 일감에 그록 자리 추가 — 드라이브 `[그록일감]` + 지메일 `[그록깨움]`(지메일 연결 세션 몫), 결과 `[그록결과]` 수거는 기존 collect가 드라이브에서. ④ 지시함 `[그록경보]` 문서를 수신기가 받으면: 시장 심리 알림 규칙(환희=비중 조금 줄일 때, 공포=팔지 말 때)으로 전략실 판단 → 텔레그램 한 줄(석스님 12/2 '지체 없이'), 근거 주소 2개 확인 뒤. 하루 3번 넘으면 무시하고 기록. ⑤ agent_eval.jsonl(who: grok) — 제때·주소 확인·쓰임.
 - 마감: 12/15(월) 저녁(브리프 12/16판부터). 주중 변경 예외 — 석스님이 직접 시킨 일.
 
 ## O-hq-그록CLI [상태: 새로] 서버에 Grok Build CLI(구독 로그인) 깔고 일감 통로에 그록 줄 (12/12 20:58 석스님 "너는 그록봇이랑 cli 연결 가능해?")
-- 실행: A 실행기(서버 작업은 jobs.json once로)
+- 실행: **B 실행기**(12/12 21:03 석스님 "너 연산량 5% 남아서 작업 볼륨 크면 다 넘겨..b 한테" — 일감 core/b/inbox/20261212-2105-전략실-주문5건-넘김.md, A 실행기는 손대지 않음)
 - 근거: xAI 공식 CLI 「Grok Build」 — SuperGrok·X Premium+ 구독으로 터미널에서 씀(API 키 아님), `grok -p "<일>"` 한 번 실행, 원격 서버용 기기 코드 로그인 있음. 설치 `curl -fsSL https://x.ai/cli/install.sh | bash` 또는 `npm i -g @xai-official/grok`. xAI API(유료 키)는 계속 쓰지 않는다(12/11 석스님).
 - 할 일: ① 서버 seoks-agent 사용자에 설치(codex·agy와 같은 자리), `grok --help`·로그인 방법을 `core/ops/probe_grok.json`에 남김. ② 로그인은 석스님 손 — 기기 코드 방식이면 주소·코드를 **텔레그램 한 줄**로 석스님께(막혔을 때 규칙), 석스님이 휴대폰으로 승인. 토큰은 서버에만(저장소에 안 씀). ③ 시험 셋(각 1회): ㉮ 코드 검토 diff 하나 ㉯ "지난 24시간 X에서 HBM 가격 관련 업계 반응 3개, 게시물 주소 필수"(머리 없는 실행에서 X·웹 검색이 되는지 — agy처럼 도구 권한이 자동 거부되는지 확인) ㉰ 한국어 요약 하나. 결과·초·실패 까닭을 `core/agents/tasks/MODELS.md`에 그록 절로. ④ 되면 run.py에 `to: "grok"` 줄(Codex와 같은 꼴, `grok -p`, 읽기 전용·도구 최소), routing.json에 x_research(X 실시간 반응) job 새로 만들어 primary grok·alt gemchat, 협의체 자리 후보에 grok 추가(반론). 사용량은 Grok Build와 같은 주간 한도 — `core/agents/usage.json`에 그록 칸, 15% 남으면 알림 규칙 그대로. ⑤ 안 되면(구독 등급이 안 맞음·X 검색 불가 등) 까닭과 대안(그록 예약 작업 + 드라이브 일감 길 유지)을 회신.
 - 마감: 12/14(월). 발행 창 피함.
