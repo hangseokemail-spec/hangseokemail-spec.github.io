@@ -1,0 +1,48 @@
+{
+ "id": "20261212-1225-so-lead",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-1225-so-lead",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:44:07+09:00",
+ "result": {
+  "summary": "리드 섹터(lead_sector.py)와 브리프 잠금 연동은 12/15 첫 잠금을 막는 치명적 차단 조건은 없으나, ld 절대 개수 가중치와 비대칭 겹침 필터로 인한 대형 GICS 편향 및 테마 중복, asof 미지정 시 dict 반환 버그, 휴장일 hist.jsonl 중복 적재, lock.py의 실패 시 구버전 latest.json 무경고 폴백 등 5건의 보완점이 확인된다.",
+  "items": [
+   {
+    "where": "core/brief/tools/lead_sector.py (build 점수 편향 및 테마-GICS 중복)",
+    "issue": "ld 지표(가중치 0.15)가 RS 85 이상 종목 비율이 아닌 절대 개수를 사용해 종목 수가 많은 대형 GICS 섹터가 4~5종목 테마보다 구조적으로 유리하며, pctile()이 None에 50.0을 부여해 결측 그룹 점수를 인위적으로 끌어올린다. 또한 겹침 필터가 len(mem과 s의 교집합) / len(mem) > 0.5의 비대칭 기준이라 상위 5종목 테마가 모두 포함된 15종목 GICS 그룹은 겹침률이 33%로 통과해 상위 5개에 중복 노출된다.",
+    "suggest": "ld를 그룹 내 비율(또는 log 보정 비율)로 정규화하고, 겹침 판정을 min(len(mem), len(s)) 분모 기준(포함률)으로 바꿔 소형 테마와 대형 GICS의 실질 중복을 제거한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/lead_sector.py (load asof 연산자 우선순위 버그)",
+    "issue": "idx.get('asof') or hl and jload(...).get('asof') 구문에서 idx.get('asof')가 없고 hl이 빈 딕셔너리({})이면 Python 단락 평가 결과 asof가 None이 아닌 빈 딕셔너리 {}가 되어 파일명이 '{}.json'으로 생성될 수 있다.",
+    "suggest": "idx.get('asof') or (jload(...).get('asof') if hl else None)처럼 명시적 조건식으로 변경하고, asof가 유효한 YYYY-MM-DD 문자열인지 검증한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/lead_sector.py (with_history / score_hist 휴장일 중복 및 누락)",
+    "issue": "write()는 ed(발행일) 기준으로만 hist.jsonl 중복을 제거하는 반면 with_history는 asof 기준으로 필터링한다. 미국 휴장일에 동일 asof로 재실행되면 hist.jsonl에 중복 행이 쌓여 H[-21] 인덱싱과 out_days 계산이 왜곡된다. 또한 score_hist()가 정확히 H[-21] 한 행만 채점하므로 하루라도 --score를 건너뛰면 해당 일자는 영구 미채점으로 남는다.",
+    "suggest": "hist.jsonl 중복 제거 기준을 asof로 통일하고, score_hist()는 21거래일 이상 경과한 미채점 행 전체를 순회해 채점하도록 수정한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/lock.py (snap_now 12/15 첫 잠금 안전성)",
+    "issue": "checks.py와 lock.py가 meaning.lead의 빈 talk를 허용하므로 12/15 첫 잠금이 거짓 실패로 막히지는 않는다. 다만 snap_now가 lead_sector.py를 check=False 및 except Exception: pass로 실행해 실패 시 이전 날짜의 latest.json(예: 2026-12-12)을 경고 없이 그대로 잠금 스냅샷에 박아 넣을 위험이 있다.",
+    "suggest": "lead_sector.py 실행 실패 또는 latest.json의 ed/asof가 당일 잠금 기준일과 어긋날 때 경고 로그를 남기고, 최소한 스냅샷에 stale 플래그를 기록해 구버전 섹터 수치 혼입을 감지할 수 있게 한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/lead_sector.py (act 상태 라벨 경계)",
+    "issue": "act()에서 h >= -3 조건이 최우선이라 주간 수익률(w1)이 -5% 이하로 급락하거나 월간(m1)이 음수여도 '신고가 근처'로 분류되며, m1 > 0이면 w1이 -10% 급락해도 '숨 고르기'로 표시된다.",
+    "suggest": "주간 급락(예: w1 <= -5) 예외 조건을 신고가 근처 및 숨 고르기 분기보다 먼저 평가해 단기 이탈 섹터를 정확히 구분한다.",
+    "severity": "low",
+    "confidence": 82
+   }
+  ]
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "id": "radar-BLK-FY2026Q3-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 BLK-FY2026Q3 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:44:37+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "실적·마진",
+    "by": "스몰(CFO)",
+    "ko": "스몰(CFO)은 3분기 매출이 78억 달러로 전년 대비 19% 늘었고 영업이익은 33억 달러(+27%), EPS는 15.93달러(+38%)로 세 지표 모두 사상 최대를 기록했다고 밝혔다. 영업이익률은 47.8%(+320bp), 성과보수 제외 반복수수료 마진은 48.6%(+230bp)로 확대됐다. 기본수수료 및 증권대차 매출은 60억 달러(+20%), 성과보수는 HPS 1억 1,000만 달러를 포함해 6억 3,000만 달러(+22%), 기술 서비스·구독 매출은 14% 증가했고 연간계약가치(ACV)는 12%(고정환율 13%) 늘었다.",
+    "quote": "Third quarter revenue of $7.8 billion was 19% higher year-over-year",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "순유입·ETF",
+    "by": "스몰(CFO)",
+    "ko": "스몰은 3분기 총 순유입이 2,050억 달러였고 유기적 기본수수료 성장률 11%로 9분기 연속 5% 이상을 달성했다고 설명했다. ETF에서 1,350억 달러(채권 인덱스 610억·프리시전 410억·액티브 220억·디지털자산 ETP 80억 달러)가 유입됐으며 리테일 230억 달러, 기관 액티브 440억 달러, 사모시장 150억 달러, 현금관리 310억 달러 순유입을 기록했다. 기관 인덱스는 저수수료 주식 중심으로 270억 달러 순유출됐다.",
+    "quote": "In the third quarter, BlackRock generated $205 billion of net inflows.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "비용·환원",
+    "by": "스몰(CFO)",
+    "ko": "스몰은 총비용이 14% 증가(인건비 +12%, 판매·자산·계좌비 +22%, 판관비 +6%)했으며 HPS·Preqin 연환산 반영 기준 연간 판관비 증가율 한 자릿수 중반 가이던스를 유지했다. 3분기 조정 실효세율은 약 24%였고 4분기는 25%를 예상한다. 3분기 자사주 매입은 5억 5,000만 달러였으며 4분기에도 최소 5억 5,000만 달러 매입 계획을 유지했다.",
+    "quote": "we anticipate repurchasing at least $550 million worth of shares",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "자본·AI금융",
+    "by": "핑크(회장·CEO)",
+    "ko": "핑크(회장·CEO)는 운용자산(AUM)이 최근 1년간 2조 달러 이상 늘어 15조 5,000억 달러에 도달했으며, 50년 경력 최초로 정부 재정적자와 AI 인프라 투자가 맞물린 진정한 자본 부족 국면을 목격하고 있다고 진단했다. GIP와 HPS를 결합해 메타의 140억 달러 텍사스 데이터센터 금융에 참여하고 AI 인프라 파트너십 첫 투자로 기업가치 약 400억 달러의 Align Data Centers 거래를 마무리했으며, 1980년대 MBS처럼 Aladdin 데이터·분석을 바탕으로 컴퓨팅 용량 유동화 시장을 구축하겠다고 밝혔다.",
+    "quote": "AUM is up over $2 trillion in the last year",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "사모·액티브",
+    "by": "핑크(회장·CEO)",
+    "ko": "핑크는 최근 12개월 사모시장에서 680억 달러(HPS 합병 첫해 사모신용 250억 달러 포함)를 조달했고 iShares 액티브 ETF 운용자산이 1년 만에 두 배인 1,600억 달러를 돌파해 연초 대비 600억 달러(3분기 사상 최대 220억 달러) 유입됐다고 밝혔다. 시스테매틱 주식은 3분기 약 300억 달러 유입으로 운용자산이 5,000억 달러에 근접했고, 네덜란드 건설연금으로부터 800억 달러 규모 위탁 운용(OCIO) 우선협상대상자로 선정됐다.",
+    "quote": "iShares Active AUM has doubled in the last year",
+    "loc": "prepared#3"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "유기적 성장",
+    "dir": "up",
+    "text": "유기적 기본수수료 성장률 11%를 기록하며 9분기 연속 장기 목표(5%) 이상을 달성했다.",
+    "quote": "Organic base fee growth of 11% marks our ninth consecutive quarter",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "마진 확대",
+    "dir": "up",
+    "text": "영업이익률이 47.8%로 전년 대비 320bp 상승하며 업계 선도 수준의 수익성을 확대했다.",
+    "quote": "Our operating margin reached 47.8%, up 320 basis points year over year.",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "자본 부족",
+    "dir": "up",
+    "text": "50년 경력 처음으로 대규모 재정적자와 민간 AI 수요가 겹친 자본 부족 국면이 블랙록의 기회를 키우고 있다.",
+    "quote": "I'm seeing genuine shortages of capital.",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "운용자산 규모",
+    "dir": "up",
+    "text": "운용자산(AUM)이 1년간 2조 달러 이상 늘며 15조 5,000억 달러를 돌파했다.",
+    "quote": "it has now reached $15.5 trillion.",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "사모시장 조달",
+    "dir": "up",
+    "text": "최근 12개월 사모시장에서 680억 달러를 조달하며 GIP·HPS 통합 플랫폼의 수익 창출력을 입증했다.",
+    "quote": "We raised $68 billion in private markets over the last 12 months",
+    "loc": "prepared#3"
+   },
+   {
+    "topic": "대형 연금 수주",
+    "dir": "up",
+    "text": "네덜란드 건설연금의 800억 달러 위탁 운용 우선협상대상자로 선정되며 글로벌 퇴직연금 전환 수요를 흡수했다.",
+    "quote": "preferred candidate for an $80 billion outsourced fiduciary mandate",
+    "loc": "prepared#3"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "유기적 기본수수료 성장률이 지난 분기 8%에서 이번 분기 11%로 가속하고 영업이익률도 45.9%에서 47.8%로 높아졌다.",
+    "quote": "Our operating margin reached 47.8%, up 320 basis points year over year.",
+    "loc": "prepared#2",
+    "prev_quote": "Our operating margin of 45.9% expanded 260 basis points from year ago",
+    "prev_loc": "prepared#2"
+   },
+   {
+    "kind": "up",
+    "text": "현금관리 부문이 지난 분기 70억 달러 순유출에서 이번 분기 310억 달러 순유입으로 반전했다.",
+    "quote": "our cash management platform generated 31 billion of net inflows",
+    "loc": "prepared#2",
+    "prev_quote": "cash net outflows of $7 billion in the quarter were due to redemptions",
+    "prev_loc": "qa#1.1"
+   },
+   {
+    "kind": "new",
+    "text": "50년 경력 최초의 자본 부족 국면을 언급하며 메타 140억 달러 텍사스 데이터센터 금융과 컴퓨팅 용량 유동화 구상을 전면에 내세웠다.",
+    "quote": "We partnered with Meta on the financing of its planned $14 billion",
+    "loc": "prepared#3",
+    "prev_quote": null,
+    "prev_loc": null
+   },
+   {
+    "kind": "down",
+    "text": "기술 부문 연간계약가치(ACV) 성장률이 지난 분기 15%에서 이번 분기 12%(고정환율 13%)로 둔화했으나 장기 10%대 초중반 목표는 유지했다.",
+    "quote": "Annual contract value, or ACV, increased 12% year-over-year.",
+    "loc": "prepared#2",
+    "prev_quote": "Annual contract value, or ACV, increased 15% year-over-year.",
+    "prev_loc": "qa#1.1"
+   }
+  ],
+  "guide": [
+   {
+    "item": "4분기 자사주 매입",
+    "value": "최소 5억 5,000만 달러",
+    "vs_prev": "유지",
+    "quote": "we anticipate repurchasing at least $550 million worth of shares",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "4분기 조정 실효세율",
+    "value": "25%",
+    "vs_prev": "유지",
+    "quote": "We continue to estimate that 25% is a reasonable projected tax run rate",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "연간 판관비(G&A) 증가율",
+    "value": "한 자릿수 중반 (HPS·Preqin 연환산 반영 후)",
+    "vs_prev": "유지",
+    "quote": "we continue to expect a mid-single digit percentage increase in full-year GNA.",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "장기 기술 ACV 성장률",
+    "value": "10%대 초중반",
+    "vs_prev": "유지",
+    "quote": "We remain committed to low to mid-teens ACV growth over the long term.",
+    "loc": "prepared#2"
+   }
+  ],
+  "watch": [
+   "연간 iShares 유입의 30~40%가 집중되는 계절적 성수기 4분기 ETF 순유입 및 사모시장 펀드레이징 반등 규모",
+   "네덜란드 건설연금 800억 달러 위탁 운용(OCIO) 최종 계약 및 2027년 자금 집행 일정",
+   "에버그린 펀드(AUM 약 200억 달러) 환매 대기열 해소 및 4분기~2027년 상반기 사모신용 자금 유입 회복 여부"
+  ],
+  "tone": {
+   "supply": "tight",
+   "guide_dir": "maintain",
+   "note": "순유입 2,050억 달러·수수료 11% 성장으로 마진 47.8% 사상 최대를 기록했다",
+   "say": "자본 부족 시대 AI 인프라 금융과 통합 플랫폼으로 성장을 가속한다",
+   "risk_new": [
+    "미국 연방 재정적자 40조 달러와 민간 자본 수요 충돌에 따른 장기 금리 고착화 및 변동성 확대",
+    "리테일 사모신용 에버그린 펀드의 환매 대기열 잔존 및 AI 인프라 금융 수주 경쟁 심화"
+   ]
+  }
+ }
+}

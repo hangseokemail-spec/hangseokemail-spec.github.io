@@ -1,0 +1,55 @@
+{
+ "id": "20261210-084206-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261210-084206-so-code",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:43:35+09:00",
+ "result": {
+  "summary": "브리프 잠금 지연의 두 핵심 원인(허브 저장소 잠금 점유·아침 창 순위)을 정확히 짚었으나, brief_hold의 est_cap(15분) 상한으로 08:05 직전 시작하는 긴 작업이 여전히 잠금을 막을 수 있고, None 값 방어·저장소 범위 필터·yf-est 이동에 따른 화요일 데이터 노후화 보완이 필요합니다.",
+  "items": [
+   {
+    "where": "core/runner/runner.py:362 (brief_hold)",
+    "issue": "est = job.get('est_min', min(job.get('timeout_min', 30), bw.get('est_cap', 15)))는 est_min이나 timeout_min 키가 JSON에 null(None)로 명시된 경우 기본값으로 대체되지 않고 None을 반환해 다음 줄의 est <= short_min 비교에서 TypeError로 runner가 깨집니다.",
+    "suggest": "raw_est = job.get('est_min'); to_min = job.get('timeout_min'); est = raw_est if raw_est is not None else min(to_min if to_min is not None else 30, bw.get('est_cap', 15))처럼 None을 명시적으로 처리하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/runner/runner.py:362, core/runner/jobs.json:11168 (brief_window.est_cap)",
+    "issue": "est_cap=15 때문에 est_min이 없는 20~30분짜리 작업(api-exec·hq-letter-api 등)은 08:04에도 시작이 허용됩니다(테스트에도 api-exec @08:04 -> None 확인). 08:04에 시작해 25분 돌면 08:20·08:23·08:26 brief-lock 세 회차를 모두 막아 원래 장애가 재발합니다.",
+    "suggest": "api-exec·hq-letter-api·stock-data 등 허브 저장소를 길게 잡는 작업에 실제 상한에 가까운 est_min(예: 25~30)을 명시하거나, est_cap을 25~30분으로 높이세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/runner/runner.py:351-368 (brief_hold)",
+    "issue": "목적은 '허브 저장소(hangseokemail-spec.github.io) 잠금을 brief-lock·release에 비워 두는 것'인데 brief_hold가 job.get('repo')를 검사하지 않습니다. 허브와 무관한 다른 저장소 작업이나 저장소 잠금이 없는 작업까지 allow 목록에 없으면 화~토 08:05~08:35에 불필요하게 30분 지연되며, 새 작업이 추가될 때마다 15개짜리 allow 목록을 수동 관리해야 합니다.",
+    "suggest": "brief_window에 repos: ['hangseokemail-spec.github.io']를 두고, job.get('repo')가 해당 목록에 없으면 바로 None을 반환하도록 필터링하면 허브 외 작업의 불필요한 지연과 allow 유지보수 부담을 동시에 줄일 수 있습니다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/runner/jobs.json:9962 (yf-est cron 07:20 -> 08:45)",
+    "issue": "yf-est를 08:45로 옮기면서 07:45 gaps-fill-top100이 전날 파일을 읽게 됐는데, yf-est가 화~토(2-6)만 돌므로 화요일 07:45에는 토요일(3일 전) yf_est.json을 읽게 됩니다. 하류 fresh-gate-brief나 numcheck-daily에 파일 신선도 기준이 있으면 화요일 아침마다 경고·실패가 나거나 조용히 오래된 값이 반영될 수 있습니다.",
+    "suggest": "gaps-fill-top100 및 fresh-gate-brief가 yf_est.json의 주말 포함 경과일(최대 3일)을 허용하는지 확인하고, 필요하면 소비 쪽 허용 창 또는 안내 문구에 1영업일 지연 기준을 명시하세요.",
+    "severity": "mid",
+    "confidence": 78
+   },
+   {
+    "where": "core/runner/runner.py:366 (brief_hold 경계 조건)",
+    "issue": "brief_window의 lock - est가 자정 이전(음수)이 되거나 설정 오타로 to <= lock인 경우를 방어하지 않고, allow에 들어간 작업(deploy-site·card-sync·feed-macro 등)은 timeout_min이 길어도 short_min 검사를 완전히 우회하므로 08:19에 시작해 5분 이상 걸리면 08:20 brief-lock을 여전히 지연시킬 수 있습니다.",
+    "suggest": "allow 목록은 브리프 직전·진행에 꼭 필요한 최소 작업(fresh-gate-brief·deploy-site 등)으로 줄이고, 4분 이하 짧은 작업은 short_min 규칙으로 자동 통과하게 두는 편이 더 단순하고 안전합니다.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/b/results/20261210/brief_hold_test.py:4",
+    "issue": "R.A = types.SimpleNamespace(jobs=None, root=tempfile.mkdtemp())로 임시 디렉터리를 생성한 뒤 삭제하지 않아 테스트를 반복 실행할 때마다 /tmp에 빈 디렉터리가 남습니다.",
+    "suggest": "with tempfile.TemporaryDirectory() as tmp: 컨텍스트 매니저로 감싸거나 종료 시 shutil.rmtree로 정리하세요.",
+    "severity": "low",
+    "confidence": 95
+   }
+  ]
+ }
+}

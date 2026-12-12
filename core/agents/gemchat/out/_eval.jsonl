@@ -28,3 +28,45 @@
 {"at": "2026-12-12T18:00:31+09:00", "id": "t-radar-COP-FY2026Q3-qa-v2", "who": "gemchat", "route": "chat", "sec": 412, "title": "실적 레이더 어닝콜 풀이 COP-FY2026Q3 질의응답", "chars": 969}
 {"at": "2026-12-12T23:04:48+09:00", "id": "t-radar-BABA-FY2027Q2-card-v1", "who": "gemchat", "route": "chat", "sec": 4045, "title": "실적 레이더 어닝콜 풀이 BABA-FY2027Q2 카드", "chars": 6415}
 {"at": "2026-12-12T23:05:04+09:00", "id": "t-radar-BABA-FY2027Q2-qa-v1", "who": "gemchat", "route": "chat", "sec": 4056, "title": "실적 레이더 어닝콜 풀이 BABA-FY2027Q2 질의응답", "chars": 6199}
+{"at": "2026-12-12T23:43:26+09:00", "id": "20261211-nova-만화그림시험", "who": "gemchat", "route": "chat", "sec": 106890, "title": "Nova 제5호 만화 「뾰롱의 지구 관찰 일지 ①」 7칸 그림(그림 통로 시험)", "chars": 1637}
+{"at": "2026-12-12T23:43:28+09:00", "id": "20261211-nova-만화협의", "who": "gemchat", "route": "chat", "sec": 104198, "title": "Nova 만화 「뾰롱의 지구 관찰 일지」 소재·대본 협의", "chars": 14127}
+{"at": "2026-12-12T23:43:32+09:00", "id": "20261211-nova-웹툰그림시험", "who": "gemchat", "route": "chat", "sec": 105701, "title": "Nova 제5호 만화 웹툰판 8칸 그림(나노바나나3, 앞 일감 20261211-nova-만화그림시험은 이것으로 대신)", "chars": 1379}
+{"at": "2026-12-12T23:43:35+09:00", "id": "t-20261210-084206-so-code", "who": "gemchat", "route": "chat", "sec": 224387, "title": "두 번째 시각(code) 20261210-084206-so-code", "chars": 2977}
+{"at": "2026-12-12T23:43:38+09:00", "id": "t-20261210-so-nvda10q", "who": "gemchat", "route": "chat", "sec": 223912, "title": "두 번째 시각(plan) 20261210-so-nvda10q", "chars": 4009}
+{"at": "2026-12-12T23:43:40+09:00", "id": "t-20261211-council-추천포트4-gem2", "who": "gemchat", "route": "chat", "sec": 97622, "title": "협의체 추천 포트 새로 짜기 — 위험석", "chars": 4054}
+{"at": "2026-12-12T23:43:44+09:00", "id": "t-20261211-gem-nova-그림시험", "who": "gemchat", "route": "chat", "sec": 106562, "title": "Nova 만화 그림 시험 — Antigravity에서 나노바나나3로 그림을 만들 수 있나", "chars": 2028}
+{"at": "2026-12-12T23:43:47+09:00", "id": "t-20261211-gem-nova-만화협의", "who": "gemchat", "route": "chat", "sec": 104209, "title": "Nova 만화 「뾰롱의 지구 관찰 일지」 소재·대본 협의 — 자료석(제미나이)", "chars": 13172}
+{"at": "2026-12-12T23:43:50+09:00", "id": "t-20261211-gem-nova-만화협의2", "who": "gemchat", "route": "chat", "sec": 102848, "title": "Nova 만화 「뾰롱의 지구 관찰 일지」 소재·대본 협의 — 자료석(제미나이) (다시, API 허용)", "chars": 10381}
+{"at": "2026-12-12T23:43:53+09:00", "id": "t-20261211-물어보기API-B", "who": "gemchat", "route": "chat", "sec": 87369, "title": "두 번째 시각(code) 20261211-물어보기API-B", "chars": 4196}
+{"at": "2026-12-12T23:43:56+09:00", "id": "t-20261212-0055-so-code-물어보기API", "who": "gemchat", "route": "chat", "sec": 81892, "title": "두 번째 시각(code) 20261212-0055-so-code-물어보기API", "chars": 4041}
+{"at": "2026-12-12T23:43:58+09:00", "id": "t-20261212-061020-so-code", "who": "gemchat", "route": "chat", "sec": 50174, "title": "두 번째 시각(code) 20261212-061020-so-code", "chars": 3444}
+{"at": "2026-12-12T23:44:01+09:00", "id": "t-20261212-094000-so-code", "who": "gemchat", "route": "chat", "sec": 50172, "title": "두 번째 시각(code) 20261212-094000-so-code", "chars": 443}
+{"at": "2026-12-12T23:44:04+09:00", "id": "t-20261212-095909-so-code", "who": "gemchat", "route": "chat", "sec": 48499, "title": "두 번째 시각(code) 20261212-095909-so-code", "chars": 2640}
+{"at": "2026-12-12T23:44:07+09:00", "id": "t-20261212-1225-so-lead", "who": "gemchat", "route": "chat", "sec": 40713, "title": "두 번째 시각(code) 20261212-1225-so-lead", "chars": 2402}
+{"at": "2026-12-12T23:44:10+09:00", "id": "t-20261212-123150-so-code", "who": "gemchat", "route": "chat", "sec": 39749, "title": "두 번째 시각(code) 20261212-123150-so-code", "chars": 2133}
+{"at": "2026-12-12T23:44:12+09:00", "id": "t-20261212-123737-so-code", "who": "gemchat", "route": "chat", "sec": 39747, "title": "두 번째 시각(code) 20261212-123737-so-code", "chars": 2196}
+{"at": "2026-12-12T23:44:15+09:00", "id": "t-20261212-124629-so-code", "who": "gemchat", "route": "chat", "sec": 38554, "title": "두 번째 시각(code) 20261212-124629-so-code", "chars": 2081}
+{"at": "2026-12-12T23:44:18+09:00", "id": "t-20261212-gem-polish-front", "who": "gemchat", "route": "chat", "sec": 60913, "title": "석스 브리프 윤문 검토 20261212-gem-polish-front", "chars": 12900}
+{"at": "2026-12-12T23:44:21+09:00", "id": "t-20261212-gem-polish-judge", "who": "gemchat", "route": "chat", "sec": 59254, "title": "석스 브리프 윤문 검토 20261212-gem-polish-judge", "chars": 7198}
+{"at": "2026-12-12T23:44:23+09:00", "id": "t-20261212-gem-polish-weekly", "who": "gemchat", "route": "chat", "sec": 50189, "title": "석스 브리프 윤문 검토 20261212-gem-polish-weekly", "chars": 2537}
+{"at": "2026-12-12T23:44:26+09:00", "id": "t-20261212-gem-sk-contra", "who": "gemchat", "route": "chat", "sec": 50187, "title": "석코노미 2026-12-12 — 이번 주 우리 논리의 가장 강한 반대편", "chars": 3198}
+{"at": "2026-12-12T23:44:29+09:00", "id": "t-20261212-gem-인포그래픽-G", "who": "gemchat", "route": "chat", "sec": 35110, "title": "협의체 브리프 인포그래픽 — 사례·자료석", "chars": 11449}
+{"at": "2026-12-12T23:44:32+09:00", "id": "t-radar-AXP-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40732, "title": "실적 레이더 어닝콜 풀이 AXP-FY2026Q3 카드", "chars": 5208}
+{"at": "2026-12-12T23:44:35+09:00", "id": "t-radar-AXP-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40728, "title": "실적 레이더 어닝콜 풀이 AXP-FY2026Q3 질의응답", "chars": 4145}
+{"at": "2026-12-12T23:44:37+09:00", "id": "t-radar-BLK-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40726, "title": "실적 레이더 어닝콜 풀이 BLK-FY2026Q3 카드", "chars": 5555}
+{"at": "2026-12-12T23:44:40+09:00", "id": "t-radar-BX-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40723, "title": "실적 레이더 어닝콜 풀이 BX-FY2026Q3 카드", "chars": 6082}
+{"at": "2026-12-12T23:44:43+09:00", "id": "t-radar-BX-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40720, "title": "실적 레이더 어닝콜 풀이 BX-FY2026Q3 질의응답", "chars": 8961}
+{"at": "2026-12-12T23:44:46+09:00", "id": "t-radar-COP-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40716, "title": "실적 레이더 어닝콜 풀이 COP-FY2026Q3 카드", "chars": 5496}
+{"at": "2026-12-12T23:44:49+09:00", "id": "t-radar-COP-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40712, "title": "실적 레이더 어닝콜 풀이 COP-FY2026Q3 질의응답", "chars": 729}
+{"at": "2026-12-12T23:44:51+09:00", "id": "t-radar-CRWD-FY2027Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40710, "title": "실적 레이더 어닝콜 풀이 CRWD-FY2027Q3 카드", "chars": 7811}
+{"at": "2026-12-12T23:44:54+09:00", "id": "t-radar-CRWD-FY2027Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40706, "title": "실적 레이더 어닝콜 풀이 CRWD-FY2027Q3 질의응답", "chars": 10048}
+{"at": "2026-12-12T23:44:58+09:00", "id": "t-radar-DHR-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40704, "title": "실적 레이더 어닝콜 풀이 DHR-FY2026Q3 질의응답", "chars": 5107}
+{"at": "2026-12-12T23:45:00+09:00", "id": "t-radar-GILD-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40702, "title": "실적 레이더 어닝콜 풀이 GILD-FY2026Q3 카드", "chars": 6481}
+{"at": "2026-12-12T23:45:03+09:00", "id": "t-radar-GILD-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40699, "title": "실적 레이더 어닝콜 풀이 GILD-FY2026Q3 질의응답", "chars": 5205}
+{"at": "2026-12-12T23:45:06+09:00", "id": "t-radar-GS-FY2026Q3-qa-v2", "who": "gemchat", "route": "chat", "sec": 37529, "title": "실적 레이더 어닝콜 풀이 GS-FY2026Q3 질의응답", "chars": 7983}
+{"at": "2026-12-12T23:45:09+09:00", "id": "t-radar-IBM-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40699, "title": "실적 레이더 어닝콜 풀이 IBM-FY2026Q3 카드", "chars": 6456}
+{"at": "2026-12-12T23:45:12+09:00", "id": "t-radar-IBM-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40695, "title": "실적 레이더 어닝콜 풀이 IBM-FY2026Q3 질의응답", "chars": 5192}
+{"at": "2026-12-12T23:45:15+09:00", "id": "t-radar-KLAC-FY2027Q1-card-v1", "who": "gemchat", "route": "chat", "sec": 40692, "title": "실적 레이더 어닝콜 풀이 KLAC-FY2027Q1 카드", "chars": 6006}
+{"at": "2026-12-12T23:45:17+09:00", "id": "t-radar-KLAC-FY2027Q1-qa-v1", "who": "gemchat", "route": "chat", "sec": 40690, "title": "실적 레이더 어닝콜 풀이 KLAC-FY2027Q1 질의응답", "chars": 6530}
+{"at": "2026-12-12T23:45:20+09:00", "id": "t-radar-PEP-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 40687, "title": "실적 레이더 어닝콜 풀이 PEP-FY2026Q3 카드", "chars": 4707}
+{"at": "2026-12-12T23:45:23+09:00", "id": "t-radar-PEP-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 40683, "title": "실적 레이더 어닝콜 풀이 PEP-FY2026Q3 질의응답", "chars": 5437}

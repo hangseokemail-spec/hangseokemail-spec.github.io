@@ -1,0 +1,62 @@
+{
+ "id": "20261212-061020-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-061020-so-code",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:43:58+09:00",
+ "result": {
+  "summary": "자동 채점(auto_act.py)과 판단 검사(judge_lint.py)의 전체 구조와 테스트 범위는 깔끔하다. 다만 auto_act의 첫 변화 즉시 auto_other 확정, KST 기준 미국 거래일 계산, 잘못된 타임스탬프 예외 전파 등 실제로 채점이 어긋나거나 조용히 중단될 경계 조건이 있어 보완이 필요하다.",
+  "items": [
+   {
+    "where": "core/wealth/auto_act.py:71-85 (judge)",
+    "issue": "발동 뒤 장부 변화(changes)를 순회할 때 대상 종목이 아닌 첫 번째 변동이 나오자마자 즉시 auto_other를 반환해 actions.jsonl에 영구 기록한다. 같은 계좌에서 다른 종목을 먼저 정리하고 몇 시간 뒤 또는 며칠 안에 대상 종목을 실행하거나, account가 all/미지정이어서 다른 계좌 변동이 먼저 들어오면 실제 실행(auto_done)이 영원히 무시된다.",
+    "suggest": "WAIT_DAYS(7거래일) 안의 모든 changes를 먼저 훑어 auto_done이 있으면 즉시 반환하고, auto_done이 없을 때 auto_other는 WAIT_DAYS가 지난 시점에 확정하거나 최소한 현재 시점까지의 모든 changes에서 auto_done 여부를 먼저 확인한 뒤 auto_other를 판정하도록 바꾼다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/wealth/auto_act.py:42-50 (us_days_after)",
+    "issue": "fired와 now를 KST 기준으로 변환한 뒤 .date()로 미국 거래일을 센다. 한국 시각 07:50(perf.run 실행 시각)은 미국 동부 전날 17:50인데 KST 날짜가 하루 앞서 있어 미국장이 열리지도 않은 날이 거래일로 1일 먼저 계산된다. 발동 시각이 한국 밤 22시 vs 새벽 1시(같은 미국 거래일)일 때도 1일 차이가 나며 projects.json의 usMarketClosed(미국 날짜)와 기준 시간대가 어긋난다.",
+    "suggest": "fired와 now를 ZoneInfo('America/New_York')로 변환한 뒤 날짜를 비교하고, now의 미국 동부 시각이 장 마감(16:00 ET) 이전이면 end를 전날로 두어 닫힌 미국 거래일만 센다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/auto_act.py:27-32 (_t) 및 71-75 (judge)",
+    "issue": "_t()는 str(s)가 None이거나 빈 문자열·비정상 형식이면 fallback인 str(s)[:10] + 'T12:00'에서도 ValueError를 던진다. book.sync와 perf.run이 auto_act.run 전체를 try/except로 감싸고 있어 changes.jsonl이나 triggers.json에 날짜가 깨진 줄이 하나만 섞여도 나머지 모든 트리거의 자동 채점이 조용히 중단된다.",
+    "suggest": "_t()에서 ValueError/TypeError를 잡아 None을 반환하게 하고, fired나 ch.get('ts')가 None인 항목만 건너뛰도록 방어한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/wealth/auto_act.py:53-59 (side_of)",
+    "issue": "side 칸이 없을 때 action 문자열에 '→'가 들어가면 무조건 sell로 기울어지며, 매수 예외 키워드에 '매수', '늘', '확대', '추가'가 빠져 있다. 예를 들어 '현금 10% → 비중 확대'나 '0% → 5% 매수' 같은 문구가 sell로 오판될 수 있고, 무관한 문자열도 else 분기에서 buy로 처리된다.",
+    "suggest": "매수 키워드에 '매수', '늘', '확대', '추가'를 넣고, 매도 키워드에 '매도'를 추가하며, 방향 단서가 전혀 없으면 억지로 buy를 반환하지 말고 None을 반환하게 한다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/wealth/perf.py:427-445 (_decision_rows)",
+    "issue": "actions.jsonl을 앞에서부터 읽으며 트리거당 첫 줄만 채택하므로, auto_other나 auto_none이 먼저 기록된 뒤 사람이 op:'action'으로 done/skip을 남기면 사람 기록이 무시된다. 또한 뒤이어 붙는 acks.jsonl 루프에서는 seen을 확인하지 않아 같은 트리거가 중복 채점될 수 있다.",
+    "suggest": "트리거별로 human(done/skip) 기록이 있으면 자동 채점(auto_done·auto_other·auto_none)보다 우선하도록 모아서 정리하고, acks.jsonl 루프에서도 트리거 ID가 이미 seen에 있으면 건너뛴다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/ports_reset.py:61-70 및 core/wealth/judge_lint.py:19,89-99",
+    "issue": "ports_reset.py는 앞 판(last)을 복사한 뒤 headline과 do_now만 새로 쓰고 stocks는 그대로 두므로 judge_lint.check(new, 'all', last)가 항상 '앞 판 베낌: stocks.me' 경고를 띄우게 된다. 또 judge_lint.py의 OLD_NAMES에 '깨짐'이 부분 문자열로 들어가 있어 JUDGE.md 15절의 '깨짐까지'뿐 아니라 '균형이 깨짐', '추세 깨짐' 같은 정상 표현도 무조건 막는다.",
+    "suggest": "ports_reset.py에서 추천 포트 교체 판에 기존 stocks.mine을 남기는 것이 의도라면 의도된 예외를 분리하거나 다음 판단 대기 표시로 갱신하고, judge_lint.py의 '깨짐' 금지는 '깨짐까지' 등 실제 옛 라벨 표현으로 범위를 좁힐지 검토한다.",
+    "severity": "low",
+    "confidence": 78
+   },
+   {
+    "where": "core/wealth/book.py:526-533 및 core/wealth/ask_api.py:389-397",
+    "issue": "judge_lint.normalize 호출이 매번 sys.path 조작과 함께 광범위한 'except Exception: pass'로 감싸져 있어, 배포 환경에서 import 실패나 normalize 내부 오류가 나도 아무 로그 없이 쪼개진 do_now나 계좌 picks가 그대로 노출된다.",
+    "suggest": "모듈 상단에서 judge_lint를 일반 import로 불러오거나 최소한 예외 발생 시 type(e).__name__을 로그로 남겨 조용한 실패를 막는다.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}

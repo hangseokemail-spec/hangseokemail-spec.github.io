@@ -1,0 +1,212 @@
+{
+ "id": "radar-CRWD-FY2027Q3-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 CRWD-FY2027Q3 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:44:51+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "실적 기록",
+    "by": "George Kurtz (CEO)·Burt Podbere (CFO)",
+    "ko": "커츠(CEO)와 포드베어(CFO)는 3분기 순신규 ARR이 4억 1,900만 달러로 전년 대비 58% 증가해 가이던스 상단을 7,000만 달러 이상 웃돌았고, 기말 ARR은 62억 6,000만 달러(+27%)로 5분기 연속 가속했다고 밝혔다. 매출은 15억 8,000만 달러(+28%)로 6분기 연속 가속했으며, 비GAAP 구독 총이익률 82.2%(+160bp), 비GAAP 영업이익 4억 500만 달러(영업이익률 26%), 잉여현금흐름 4억 7,400만 달러(매출 대비 30%) 모두 사상 최고치를 기록했다.",
+    "quote": "all-time record net new ARR of $419 million, up 58% year-over-year",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "Zscaler 인수",
+    "by": "George Kurtz (CEO)",
+    "ko": "커츠(CEO)는 엔드포인트·클라우드·네트워크 전 계층의 AI 에이전트 보안을 단일 플랫폼으로 통합하기 위해 Zscaler를 약 439억 달러에 인수하는 확정 계약을 체결했다고 밝혔다. 합병 후 기말 ARR은 100억 달러를 넘고 총유효시장(TAM)이 1,850억 달러 이상 확대되며, 기존 2,000개 이상 공동 고객과 16개 연동 경험을 바탕으로 Zscaler 고객 약 8,000곳에 대한 교차 판매와 Falcon Flex 통합을 추진한다.",
+    "quote": "CrowdStrike will start this new chapter with more than $10 billion in ending ARR",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "인수 조건·시너지",
+    "by": "Burt Podbere (CFO)",
+    "ko": "포드베어(CFO)는 Zscaler 주당 크라우드스트라이크 보통주 1.135주를 교환하는 주식 교환 거래로 2026년 11월 20일 종가 기준 주당 약 260.41달러, 총 약 439억 달러 규모이며 합병 후 지분은 크라우드스트라이크 주주 약 84.1%, Zscaler 주주 약 15.9%라고 설명했다. 거래는 FY2028 하반기 완료 예정이며, 완료 후 30개월 내 연환산 매출 시너지 약 10억 달러, 18~24개월 내 연환산 비용 시너지 약 5억 달러를 기대하고, 시너지 반영 전에도 주당 잉여현금흐름이 즉시 크게 증가한다고 밝혔다.",
+    "quote": "deliver approximately $500 million in annualized run rate cost synergies",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "Falcon Flex",
+    "by": "George Kurtz (CEO)",
+    "ko": "커츠(CEO)는 Falcon Flex 도입 고객의 기말 ARR이 27억 9,000만 달러를 돌파해 전년 대비 100% 성장했고, 분기 순신규 Flex 고객 1,100곳 이상을 추가해 누적 4,000곳을 넘겼다고 밝혔다. 표준 구독에서 Flex로 전환 시 평균 기말 ARR이 40% 이상 늘며, 누적 리플렉스(Reflex) 고객은 약 900곳(전년 대비 3.5배 이상, 전체 Flex 고객의 20% 이상)으로 첫 리플렉스까지 평균 8개월이 걸리고 반복 리플렉스 고객의 평균 ARR 상승률은 64%에 달한다.",
+    "quote": "closed more than 1,100 net new Flex accounts, our largest quarter since inception",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "AI 보안·Guardian",
+    "by": "George Kurtz (CEO)",
+    "ko": "커츠(CEO)는 AI 에이전트 전 생애주기를 보호하는 Falcon Guardian이 역대 가장 빠른 성장세를 보이며 기말 ARR이 전분기 대비 2배 이상 늘었고 분기 말 이후 출시 1년 미만 만에 1억 달러를 돌파했다고 밝혔다. 또한 AI 에이전트 킬 스위치 추가, 에이전트 관측성 기업 Fiddler(FY27 4분기 완료 예정)와 자동화 AI 레드티밍 기업 Dreadnode 인수 의사 발표, NVIDIA와 구축한 보안 프론티어 모델 SafeMind 공개를 통해 AI 보안 기회가 EDR보다 크다고 강조했다.",
+    "quote": "Guardian is the fastest growing product we've ever shipped",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "클라우드·ID·SIEM",
+    "by": "George Kurtz (CEO)",
+    "ko": "커츠(CEO)는 클라우드·아이덴티티·차세대 SIEM(NextGen SIM) 합산 순신규 ARR 성장률이 2분기 대비 가속했다고 밝혔다. 클라우드 기말 ARR은 10억 달러를 돌파하며 전년 대비 성장이 가속했고, Falcon Shield 기말 ARR은 135% 이상 증가했으며, AWS 마켓플레이스 누적 매출은 사이버보안 업계 최초로 50억 달러를 넘겼고 Dell·NVIDIA AI 팩토리 하드웨어에 Guardian이 기본 탑재 파트너로 채택됐다.",
+    "quote": "ending ARR exceeded the $1 billion milestone in the quarter",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "가이던스 상향",
+    "by": "Burt Podbere (CFO)",
+    "ko": "포드베어(CFO)는 4분기 사상 최대 파이프라인을 바탕으로 FY27 연간 순신규 ARR 전망을 중간값 기준 14억 6,100만 달러로 전분기 대비 1억 700만 달러 상향해 전년 대비 성장률 전망을 34%에서 45%(+1,060bp)로 높였다고 밝혔다. 이번 전망에는 Zscaler 인수 효과는 제외되고 Fiddler·Dreadnode 인수 ARR 800만~1,000만 달러만 4분기에 반영됐으며, Zscaler 없이도 높아진 FY27 기저 대비 FY28 순신규 ARR이 최소 20% 성장할 것으로 전망했다.",
+    "quote": "expect approximately $1.461 billion of net new ARR for fiscal 2027",
+    "loc": "qa#1.22"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "순신규 ARR",
+    "dir": "up",
+    "text": "3분기 순신규 ARR이 4억 1,900만 달러(+58% YoY)로 역대 최고치를 경신했고 기말 ARR은 62억 6,000만 달러(+27%)로 5분기 연속 가속했다.",
+    "quote": "achieved an all-time record $419 million of net new ARR",
+    "loc": "qa#1.22"
+   },
+   {
+    "topic": "AI 보안",
+    "dir": "up",
+    "text": "Falcon Guardian이 분기 말 이후 출시 1년 미만 만에 ARR 1억 달러를 돌파했으며 AI 에이전트 보안 기회는 기존 EDR보다 크다.",
+    "quote": "has crossed the $100 million ARR milestone, less than a year",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "Zscaler 인수",
+    "dir": "up",
+    "text": "약 439억 달러 규모의 Zscaler 인수로 합병 기말 ARR 100억 달러 이상, TAM 1,850억 달러 이상 확대를 달성하고 30개월 내 10억 달러 매출 시너지와 18~24개월 내 5억 달러 비용 시너지를 창출한다.",
+    "quote": "acquire Zscaler in a strategic transaction valued at approximately $43.9 billion",
+    "loc": "qa#1.24"
+   },
+   {
+    "topic": "Falcon Flex",
+    "dir": "up",
+    "text": "Falcon Flex 기말 ARR이 27억 9,000만 달러(+100% YoY)를 넘었고 누적 리플렉스 고객 약 900곳의 반복 리플렉스 평균 ARR 상승률은 64%에 달했다.",
+    "quote": "ending ARR from accounts that have adopted the FalconFlex subscription model, surpassed $2.79 billion",
+    "loc": "qa#1.15"
+   },
+   {
+    "topic": "수익성·현금흐름",
+    "dir": "up",
+    "text": "비GAAP 구독 총이익률이 82.2%로 FY29 목표 구간(82%~85%) 하단에 처음 도달했고, 잉여현금흐름 4억 7,400만 달러(매출 대비 30%)와 영업이익 4억 500만 달러(26%) 모두 사상 최고치를 기록했다.",
+    "quote": "reached the low end of our fiscal 2029 subscription gross margin target model",
+    "loc": "qa#1.22"
+   },
+   {
+    "topic": "성장 가이던스",
+    "dir": "up",
+    "text": "FY27 순신규 ARR 성장률 전망을 45%(+1,060bp 상향)로 높였으며 Zscaler 인수를 제외해도 FY28 순신규 ARR이 최소 20% 성장할 것으로 본다.",
+    "quote": "expect fiscal 2028 net new ARR growth of at least 20% year-over-year",
+    "loc": "qa#1.22"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "new",
+    "text": "지난 분기에는 파트너십 중심으로 협력하던 Zscaler를 약 439억 달러에 인수하는 확정 계약을 새로 발표하며 네트워크 보안 시장(TAM 1,850억 달러 이상)에 본격 진입했다.",
+    "quote": "thrilled to announce a definitive agreement to acquire Zscaler",
+    "loc": "qa#1.15",
+    "prev_quote": null,
+    "prev_loc": null
+   },
+   {
+    "kind": "up",
+    "text": "FY27 연간 순신규 ARR 가이던스가 지난 분기 13억 5,500만 달러(+34% YoY)에서 이번 분기 14억 6,100만 달러(+45% YoY)로 1억 700만 달러(+1,060bp) 추가 상향됐다.",
+    "quote": "translates to 45% year-over-year net new ARR growth, up from 34%",
+    "loc": "qa#1.22",
+    "prev_quote": "expect $1.355 billion of net new ARR for the full year",
+    "prev_loc": "prepared#3"
+   },
+   {
+    "kind": "up",
+    "text": "반복 리플렉스(Reflex) 고객의 초기 Flex 대비 평균 기말 ARR 상승률이 지난 분기 53%에서 이번 분기 64%로 높아졌고, 누적 리플렉스 고객도 630곳 이상에서 약 900곳으로 늘었다.",
+    "quote": "average ending ARR uplift of 64% from their initial Flex subscription",
+    "loc": "qa#1.15",
+    "prev_quote": "average ending ARR uplift of 53% from their initial Flex subscription",
+    "prev_loc": "prepared#2"
+   },
+   {
+    "kind": "risk",
+    "text": "439억 달러 규모의 초대형 Zscaler 인수에 따라 FY2028 하반기 거래 완료까지 규제·주주 승인 절차와 대규모 조직·단일 에이전트 통합 실행 부담이 새 과제로 부상했다.",
+    "quote": "subject to required regulatory and shareholder approvals as applicable and other customary closing conditions",
+    "loc": "qa#1.24",
+    "prev_quote": null,
+    "prev_loc": null
+   }
+  ],
+  "guide": [
+   {
+    "item": "FY27 4분기 순신규 ARR",
+    "value": "4억 5,200만~4억 5,600만 달러(+37%~38% YoY, Fiddler·Dreadnode 인수분 800만~1,000만 달러 포함)",
+    "vs_prev": "처음",
+    "quote": "expect net new ARR of $452 to $456 million",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY27 4분기 총매출",
+    "value": "16억 3,800만~16억 4,400만 달러(+25.5%~26% YoY)",
+    "vs_prev": "처음",
+    "quote": "expect total revenue to be in the range of $1.638 to $1.644 billion",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY27 4분기 비GAAP 영업이익 및 EPS",
+    "value": "4억 3,800만~4억 4,200만 달러 / 약 0.36달러(주식분할 조정)",
+    "vs_prev": "처음",
+    "quote": "non-GAAP income from operations to be in the range of $438 to $442 million",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY27 4분기 잉여현금흐름",
+    "value": "5억 5,300만~5억 5,700만 달러(연간 18억 7,300만~18억 7,700만 달러)",
+    "vs_prev": "처음",
+    "quote": "expect free cash flow of $553 to $557 million in Q4",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY27 연간 기말 ARR 및 순신규 ARR",
+    "value": "67억 1,200만~67억 1,600만 달러(+28% YoY) / 14억 5,900만~14억 6,300만 달러(+44%~45% YoY)",
+    "vs_prev": "올림",
+    "quote": "expect annual recurring revenue to be in the range of $6.712 to $6.716 billion",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY27 연간 총매출",
+    "value": "60억 7,800만~60억 8,400만 달러(+26% YoY)",
+    "vs_prev": "올림",
+    "quote": "total revenue to be in the range of $6.078 to $6.084 billion",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY27 연간 비GAAP 영업이익 및 EPS",
+    "value": "15억 4,100만~15억 4,400만 달러 / 약 1.28달러",
+    "vs_prev": "올림",
+    "quote": "expect non-GAAP net income per share attributable to CrowdStrike to be approximately $1.28",
+    "loc": "qa#1.22"
+   },
+   {
+    "item": "FY28 연간 순신규 ARR 성장률(Zscaler 제외)",
+    "value": "전년 대비 최소 20%",
+    "vs_prev": "처음",
+    "quote": "expect fiscal 2028 net new ARR growth of at least 20% year-over-year",
+    "loc": "qa#1.22"
+   }
+  ],
+  "watch": [
+   "FY27 4분기 순신규 ARR 4억 5,200만~4억 5,600만 달러 달성 여부 및 Fiddler 인수 완료 진행 상황",
+   "2027년 1월경 출시 예정인 에이전트 아이덴티티 제공자와 Falcon Guardian ARR 1억 달러 돌파 이후 확산 속도",
+   "약 439억 달러 Zscaler 인수의 규제·주주 승인 경과 및 FY2028 하반기 거래 완료 일정 준수 여부"
+  ],
+  "tone": {
+   "supply": null,
+   "guide_dir": "raise",
+   "note": "순신규 ARR 4억 1,900만 달러(+58%) 경신·Zscaler 439억 달러 인수",
+   "say": "AI 보안 수요 폭발에 역대 실적 경신, Zscaler 인수로 통합 가속",
+   "risk_new": [
+    "439억 달러 규모 Zscaler 인수의 규제·주주 승인 및 대규모 단일 에이전트·조직 통합 실행 리스크",
+    "성장률이 상대적으로 낮은 Zscaler 편입 후 시너지 달성 전 단기 합병 성장률 희석 우려"
+   ]
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "id": "20261212-095909-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-095909-so-code",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:44:04+09:00",
+ "result": {
+  "summary": "금액 범위 단위 파싱, 분기 상대표현 치환, 미국 장 마감 UTC 고정, 동결 레코드 덮어쓰기 등 실적·컨센서스 수치와 라벨을 왜곡할 수 있는 버그 7건을 발견했습니다.",
+  "items": [
+   {
+    "where": "core/radar/advanced.py:money_m",
+    "issue": "범위 금액 정규식(m2)이 뒤쪽 숫자에만 붙은 단위(M/B)를 앞뒤 숫자 모두에 일괄 적용해 '$900M - $1.1B' 같은 혼합 단위 범위에서 (900 + 1.1)/2 * 1000 = 450,550M으로 약 450배 오차의 금액을 계산합니다.",
+    "suggest": "앞 숫자(group 1)와 뒤 숫자(group 2) 각각에 선택적 단위 캡처를 두고 개별적으로 백만 달러(M) 환산한 뒤 평균을 계산하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/advanced.py:abs_item",
+    "issue": "분기 상대 표현 치환 정규식이 '다음 분기'뿐 아니라 '이번 분기'와 '당 분기'까지 모두 다음 분기(FY{ny} {nq}분기)로 치환해 당기 실적·가이던스 문장이 차기 분기로 잘못 표기됩니다.",
+    "suggest": "'다음 분기'만 FY{ny} {nq}분기로 치환하고 '이번 분기'·'당 분기'는 현재 분기(FY{y} {q}분기)로 분리 매핑하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/consensus.py:cut_of",
+    "issue": "장 마감(amc)을 20:00 UTC, 장 개시 전(bmo)을 09:00 UTC로 고정해 서머타임(EDT/EST) 전환을 반영하지 못합니다. 겨울철(EST, UTC-5)에는 20:00 UTC가 미국 동부 15:00으로 장 마감보다 1시간 일찍 동결 기준이 도래합니다.",
+    "suggest": "zoneinfo.ZoneInfo('America/New_York') 기준으로 bmo는 04:00~09:30 ET, amc는 16:00 ET를 생성한 뒤 UTC로 변환해 DST에 무관하게 정확한 장 마감 시각을 계산하세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/radar/consensus.py:add_q0",
+    "issue": "동결 건너뛰기 조건이 e.get('frozen') and e.get('eps')로 되어 있어 eps가 None이고 rev나 fh만 채워진 동결 레코드가 다음 실행에서 덮어써집니다. 또한 x[3] ISO 문자열에 타임존이 없으면 UTC-aware인 cut과 비교 시 TypeError가 발생합니다.",
+    "suggest": "동결 판단을 if e.get('frozen')로 단순화하고, 파싱된 datetime에 tzinfo가 없으면 datetime.timezone.utc를 부여한 뒤 cut과 비교하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/consensus.py:run",
+    "issue": "임시 파일 저장 시 with 컨텍스트 매니저 없이 open(tmp, 'w', ...)을 호출한 직후 os.replace(tmp, p)를 실행해 버퍼가 flush되기 전 교체되거나 파일이 잘릴 위험이 있습니다.",
+    "suggest": "with open(tmp, 'w', encoding='utf-8') as f 블록으로 감싸 파일이 안전하게 닫히고 flush된 뒤 os.replace를 호출하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/advanced.py:beat_verdict",
+    "issue": "bad = [w for w in why if w not in good]로 분류해 GOOD_PREFIX로 시작하지 않는 중립·안내성 문구도 모두 bad로 집계되어 'good' 판정이 'mixed'로 왜곡될 수 있습니다.",
+    "suggest": "명시적인 BAD_PREFIX 목록을 정의해 부정 사유만 bad로 분류하고, 중립 문구는 판정 집계에서 제외하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/dispatch/drive_inbox.py:sender_of",
+    "issue": "매칭되지 않은 발신자 문자열을 경로 구분자('/', '..') 정제 없이 그대로 반환하므로 'dispatch/회신/<이름>/' 경로 생성 시 의도치 않은 하위 디렉터리 생성이나 경로 이탈이 발생할 수 있습니다.",
+    "suggest": "반환 전 슬래시·역슬래시·'..' 등 경로 특수문자를 제거하거나 안전한 문자만 허용하도록 정제하세요.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}

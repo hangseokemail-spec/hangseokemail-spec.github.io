@@ -1,0 +1,48 @@
+{
+ "id": "20261212-123150-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-123150-so-code",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:44:10+09:00",
+ "result": {
+  "summary": "전역 말줄임표 제거와 textfit.js v4 적용 방향은 일관적이나, 레이더 캘린더(.ev vs .ev span)의 nowrap 잔존 충돌, 절대 위치 핀(.pin/.pin.alt)의 다중 줄 겹침, 필 형태 칩(.ph-chip)의 레이아웃 왜곡 등 5건의 UI 회귀 위험이 확인된다.",
+  "items": [
+   {
+    "where": "core/radar/v2/app.html 및 radar/index.html (.ev / .ev span)",
+    "issue": ".ev span은 white-space:normal과 overflow-wrap:anywhere로 변경했으나 부모 flex 컨테이너(.ev)에 white-space:nowrap이 그대로 남아 있다. 7열 모바일 캘린더 셀(.calg)처럼 폭이 좁은 화면에서 .ev span이 줄바꿈될 때 스탬프(.stp) 및 small 태그와 세로 겹침이나 잘림이 발생할 수 있다.",
+    "suggest": ".ev 부모 컨테이너의 white-space:nowrap을 제거하고 align-items:flex-start 및 적절한 line-height/gap을 지정해 다중 줄 텍스트가 스탬프와 겹치지 않도록 정리한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "stock/css/app.css (.pin span / .pin.alt)",
+    "issue": ".pin은 position:absolute; bottom:0이고 .pin.alt는 bottom:38px(::after 높이 46px)로 고정되어 있다. .pin span을 한 줄 nowrap에서 다중 줄 white-space:normal로 바꾸면 하단 .pin 높이가 늘어나 상단 .pin.alt 라벨과 직접 겹치게 된다.",
+    "suggest": ".pin span에는 최대 줄 수 또는 고정 높이 제약과 함께 .pin.alt의 오프셋을 넉넉히 조정하거나, 타임라인 핀 영역만 단일 줄 + textfit 축소 방식으로 유지한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "stock/css/app.css (.ph-chip)",
+    "issue": "가로 스크롤 바(.ph-strip) 안의 .ph-chip은 border-radius:var(--r-pill)과 min-height:26px을 가진 알약형 칩인데, 줄바꿈 허용 시 2줄 이상으로 늘어나면서 둥근 모서리 비율이 무너지고 인접 칩과 세로 정렬이 어긋난다.",
+    "suggest": ".ph-chip은 알약형 단일 줄을 유지하고 max-width 제한을 완화해 가로 스크롤로 전체 텍스트를 보여주거나, 줄바꿈을 허용할 경우 border-radius를 고정 px 값으로 변경한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "stock/css/app.css (.kpi .v)",
+    "issue": "바로 아래 .kpi .cmp에서는 text-overflow:ellipsis를 제거했으나 .kpi .v에는 white-space:nowrap, overflow:hidden, text-overflow:ellipsis가 그대로 남아 있어 긴 수치나 라벨이 잘리는 불일치가 남는다.",
+    "suggest": ".kpi .v도 이번 패치 원칙에 맞춰 말줄임표를 제거하고 textfit 축소 또는 줄바꿈 정책과 통일한다.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "bio/library/market/people/play/index.html (.name 인라인 CSS)",
+    "issue": "루트 index.html에서는 hub.js?v=1212a, textfit.js?v=4 갱신과 함께 .name CSS의 말줄임표도 제거했으나, 하위 5개 섹션 HTML에서는 스크립트 버전만 갱신되었고 인라인 .name 스타일에 기존 text-overflow:ellipsis가 남아 있을 가능성이 있다.",
+    "suggest": "하위 5개 섹션 HTML의 인라인 스타일을 점검해 .name 등 카드 제목 규칙에서 text-overflow:ellipsis와 white-space:nowrap을 동일하게 제거한다.",
+    "severity": "low",
+    "confidence": 78
+   }
+  ]
+ }
+}

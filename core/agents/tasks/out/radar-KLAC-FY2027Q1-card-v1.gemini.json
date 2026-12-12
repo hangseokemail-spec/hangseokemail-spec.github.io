@@ -1,0 +1,185 @@
+{
+ "id": "radar-KLAC-FY2027Q1-card-v1",
+ "to": "gemini",
+ "title": "실적 레이더 어닝콜 풀이 KLAC-FY2027Q1 카드",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:45:15+09:00",
+ "result": {
+  "prepared": [
+   {
+    "topic": "9월 분기 실적",
+    "by": "월리스(CEO)·히긴스(CFO)",
+    "ko": "월리스(CEO)와 히긴스(CFO)는 9월 분기(FY27 1분기) 매출이 전분기 대비 13%·전년 대비 29% 증가한 사상 최고치 41억 4,000만 달러로 가이던스 중간값을 웃돌았고, 사상 처음으로 영업이익률 46%(46.1%, 전분기 대비 240bp 상승)를 돌파했다고 밝혔다. 매출총이익률은 62.7%, 비GAAP 희석 EPS는 1.22달러(GAAP 1.18달러), 잉여현금흐름(FCF)은 13억 4,000만 달러를 기록했다.",
+    "quote": "delivering operating margins above 46% for the first time ever",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "WFE 전망 상향",
+    "by": "히긴스(CFO)",
+    "ko": "히긴스는 고객사들의 장기 투자 확대와 납기 가속 요구에 따라 첨단 패키징을 포함한 2026년 웨이퍼 장비(WFE) 시장 전망을 1,500억 달러대 중반으로 상향했다고 밝혔다. 2027년 WFE 시장은 2,000억 달러를 넘어설 것으로 예상하며, 전례 없는 수주잔고 증가와 판매 퍼널 가시성을 바탕으로 2027년에도 큰 폭의 성장을 계획 중이다.",
+    "quote": "currently expect the wafer equipment market to exceed $200 billion in calendar 2027",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "첨단 패키징",
+    "by": "월리스(CEO)",
+    "ko": "월리스는 AI 인프라 투자와 맞물려 첨단 패키징의 중요성이 커지고 있으며 2026년 첨단 패키징 공정제어 시스템 매출이 약 11억 달러(전년 대비 70% 이상 성장) 목표에 순항 중이라고 밝혔다. 특수공정·PCB·부품 검사 사업도 기술 전환과 고성능 컴퓨팅(HPC) 요구 확대의 수혜를 받고 있다고 덧붙였다.",
+    "quote": "advanced packaging process control systems revenue remains on track to hit approximately $1.1 billion",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "12월 분기 가이던스",
+    "by": "히긴스(CFO)",
+    "ko": "히긴스는 12월 분기(FY27 2분기) 매출 가이던스를 47억 달러(±2억 달러)로 제시하며 2026년 하반기 매출이 상반기 대비 약 25% 성장할 것으로 전망했다. 반도체 고객 대상 공정제어 시스템 매출 비중은 파운드리·로직 약 60%, 메모리 약 40%(DRAM 약 84%·NAND 16%)로 예상했으며, 매출총이익률 62.5%(±1%p), 영업비용 약 7억 1,000만 달러, 비GAAP EPS 1.44달러(±0.11달러)를 제시했다.",
+    "quote": "December quarter revenue guidance of approximately $4.7 billion",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "메모리 원가·공급망",
+    "by": "월리스(CEO)·히긴스(CFO)",
+    "ko": "월리스는 지난 1년간 전략적 공급망 파트너들과 선제적으로 캐파를 증설해 왔으며 장기 리드타임 부품 공급이 점차 가동되고 있다고 밝혔다. 히긴스는 영업 레버리지에도 시스템 이미지 처리용 메모리 원가 고공행진이 매출총이익률을 일부 상쇄하고 있어 메모리 효율화 설계와 제품 원가 절감, 고객과의 가치 공유로 점진적 상쇄를 추진 중이라고 설명했다.",
+    "quote": "offset by persistently high memory costs for our system image processing requirements",
+    "loc": "prepared#2"
+   }
+  ],
+  "claims": [
+   {
+    "topic": "사상 첫 영업이익률 46%",
+    "dir": "up",
+    "text": "9월 분기 매출이 사상 최고치 41억 4,000만 달러(전년 대비 29% 증가)를 기록하고 사상 처음으로 영업이익률 46.1%를 달성했다.",
+    "quote": "Operating margin rose 240 basis points sequentially to 46.1%",
+    "loc": "prepared#2"
+   },
+   {
+    "topic": "2027 WFE 2,000억 달러",
+    "dir": "up",
+    "text": "첨단 패키징 포함 WFE 시장이 2026년 1,500억 달러대 중반에서 2027년 2,000억 달러를 넘어설 것으로 예상하며 KLA는 2027년 시장 성장률을 웃돌 자신감을 보였다.",
+    "quote": "we think we can outgrow next year, Tim",
+    "loc": "qa#4.1"
+   },
+   {
+    "topic": "DRAM 공정제어 강도 상승",
+    "dir": "up",
+    "text": "신규 그린필드 팹과 HBM·고성능 요구로 DRAM 내 공정제어 강도가 선단 로직 수준에 근접하며 2027년 메모리 비중이 약 60%에 달할 전망이다.",
+    "quote": "we see intensity levels in DRAM that are similar to leading-edge logic",
+    "loc": "qa#4.3"
+   },
+   {
+    "topic": "수요 초과·리드타임 연장",
+    "dir": "up",
+    "text": "수요가 공급을 앞서고 있어 평균 리드타임이 약 12개월(일부 4·5세대 제품은 그 이상)로 소폭 연장되는 추세이며 광학 부품 공급 확대에 집중하고 있다.",
+    "quote": "My demand was ahead of my supply",
+    "loc": "qa#8.3"
+   },
+   {
+    "topic": "메모리 원가 역풍",
+    "dir": "down",
+    "text": "시스템용 메모리 구매 단가 상승이 매출총이익률에 부담을 주고 있으며 2027년 중·하반기 이후 신제품 가격 정책과 메모리 절감 설계로 63~64% 목표 회복을 노린다.",
+    "quote": "the memory environment will continue to be challenging",
+    "loc": "qa#2.1"
+   },
+   {
+    "topic": "중국 비중 하락",
+    "dir": "down",
+    "text": "중국 매출 비중은 4분기 하락해 연간 27~29% 수준을 유지하고 2027년에는 비중국 WFE 성장세에 밀려 20%대 초반으로 낮아질 전망이다.",
+    "quote": "operating somewhere, I would say, in the low 20th percentile in 2027",
+    "loc": "qa#9.3"
+   }
+  ],
+  "changed": [
+   {
+    "kind": "up",
+    "text": "2026년 WFE 시장 전망이 지난 분기 1,500억 달러대 초반에서 이번 분기 1,500억 달러대 중반으로 상향됐고, 2027년 전망도 시장 컨센서스 약 1,900억 달러 언급에서 2,000억 달러 초과로 공식 높아졌다.",
+    "quote": "currently expect the wafer equipment market to exceed $200 billion in calendar 2027",
+    "loc": "prepared#2",
+    "prev_quote": "approximately the low 150 billion dollar range in calendar 2026",
+    "prev_loc": "prepared#3"
+   },
+   {
+    "kind": "up",
+    "text": "2026년 상반기 대비 하반기 매출 성장률 전망이 지난 분기 약 20%에서 이번 분기 약 25%로 상향됐다.",
+    "quote": "over the first half of approximately 25 percent",
+    "loc": "prepared#2",
+    "prev_quote": "over the first half to be approximately 20%",
+    "prev_loc": "prepared#3"
+   },
+   {
+    "kind": "up",
+    "text": "공정제어 시스템 내 메모리 비중 전망이 9월 분기 가이던스 27%(파운드리·로직 73%)에서 12월 분기 40%(파운드리·로직 60%)로 급등했고 2027년에는 메모리 약 60%를 예상했다.",
+    "quote": "memory is expected to be about 40% of semiconductor process control systems revenue",
+    "loc": "prepared#2",
+    "prev_quote": "memory is expected to be approximately 27 percent of semiconductor process control systems revenue",
+    "prev_loc": "prepared#3"
+   },
+   {
+    "kind": "new",
+    "text": "3월 인베스터 데이에서 제시한 2030년 장기 모델의 가정(WFE 2,200억±200억 달러 등)이 2030년 이전에 조기 초과될 것이라고 새로 인정하며 인도 신규 캠퍼스 부지 매입 등 대규모 시설 투자를 밝혔다.",
+    "quote": "the assumptions in that model are going to be exceeded before 2030",
+    "loc": "qa#3.3",
+    "prev_quote": null,
+    "prev_loc": null
+   }
+  ],
+  "guide": [
+   {
+    "item": "12월 분기(FY27 2분기) 매출",
+    "value": "47억 달러(±2억 달러)",
+    "vs_prev": "처음",
+    "quote": "December quarter revenue guidance of approximately $4.7 billion",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "12월 분기 매출총이익률",
+    "value": "62.5%(±1%p)",
+    "vs_prev": "유지",
+    "quote": "gross margin for the December quarter is forecasted to be 62.5 percent",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "12월 분기 비GAAP 희석 EPS",
+    "value": "1.44달러(±0.11달러)",
+    "vs_prev": "처음",
+    "quote": "non-GAAP diluted EPS is expected to be $1.44, plus or minus 11 cents",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "12월 분기 영업비용(OpEx)",
+    "value": "약 7억 1,000만 달러",
+    "vs_prev": "처음",
+    "quote": "Operating expenses are forecasted to be approximately $710 million in the December quarter",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "2026년 WFE 시장(첨단 패키징 포함)",
+    "value": "1,500억 달러대 중반",
+    "vs_prev": "올림",
+    "quote": "approximately the mid-$150 billion range in calendar 2026",
+    "loc": "prepared#2"
+   },
+   {
+    "item": "2027년 WFE 시장",
+    "value": "2,000억 달러 초과",
+    "vs_prev": "올림",
+    "quote": "currently expect the wafer equipment market to exceed $200 billion in calendar 2027",
+    "loc": "prepared#2"
+   }
+  ],
+  "watch": [
+   "2027년 1월 말 실적발표에서 2027년 2,000억 달러 초과 WFE 시장의 부문별 세부 전망 및 KLA 성장률 가이던스 공개",
+   "2027년 중·하반기 신제품 가격 반영과 메모리 효율화 설계를 통한 매출총이익률 63~64% 목표 구간 복귀 여부",
+   "고객사 클린룸·전력 인프라 지연 여파와 KLA 광학 부품 장기 리드타임(약 12개월) 공급 확대 진척"
+  ],
+  "tone": {
+   "supply": "tight",
+   "guide_dir": "raise",
+   "note": "매출 41.4억 달러·영업이익률 46.1%, 2027 WFE 2,000억 달러 돌파 전망.",
+   "say": "AI·DRAM 강도 상승과 공급 확대로 2027년 시장 초과 성장 자신",
+   "risk_new": [
+    "시스템 이미지 처리용 메모리 구매 단가 상승이 매출총이익률에 지속적인 부담으로 작용하고 있다.",
+    "일부 고객사의 클린룸 건설 및 전력 확보 지연으로 장비 인도 일정이 보류되거나 2028년 증설 속도가 분산될 수 있다.",
+    "수요가 공급을 앞서면서 평균 리드타임이 약 12개월(일부 신세대 장비는 그 이상)로 소폭 연장되고 있다."
+   ]
+  }
+ }
+}

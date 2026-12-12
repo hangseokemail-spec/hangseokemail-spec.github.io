@@ -1,0 +1,62 @@
+{
+ "id": "20261212-0055-so-code-물어보기API",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261212-0055-so-code-물어보기API",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-12T23:43:56+09:00",
+ "result": {
+  "summary": "전체적으로 잠금, 일일 한도 예약, 스코프 검증, 오류 전파가 잘 보강되었으나, norm_concl()의 부분 문자열 매칭이 부정 표현이나 '판단 유보'를 정반대 결론('산다'/'판다')으로 뒤집는 치명적 버그와 replay() 실패 시 질문 문서가 '생각 중'에 영구 고착되는 문제가 남아 있습니다. 또한 timed() 내부에서 CA.call(tries=2)이 실행되어 타임아웃 후에도 고아 스레드가 재시도와 API 예산을 소모하는 구조를 반드시 손봐야 합니다.",
+  "items": [
+   {
+    "where": "core/wealth/ask_api.py - norm_concl()",
+    "issue": "부분 문자열 검사 순서와 1글자 키워드('사', '판') 때문에 정반대 결론으로 오분류됩니다. '안 사'는 공백을 요구하므로 '안산다', '안사', '사지 마', '매수하지 않는다', '추가 매수 불가' 등이 아래 분기의 '매수'/'사'에 걸려 '산다'로 바뀌고, '판단 유보'나 '판단 불가'도 '판'에 걸려 '판다'로 뒤집힙니다.",
+    "suggest": "비교 전 공백을 제거하거나 부정·유보 패턴('안사', '사지않', '사지마', '매수불가', '매수금지', '비추천', '판단유보', '판단불가', '보류', '유보')을 최우선 검사해 '지켜본다' 또는 빈 문자열로 반환하고, '사', '판', '줄', '늘' 같은 1글자 부분 문자열 매칭은 '산다', '매수', '판다', '매도', '줄인다', '늘린다' 등 명시적 어휘로 교체하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/ask_api.py - replay(), _finish_fail(), _to_b()",
+    "issue": "replay()는 이미 B로 넘어간 질문(handed 필드가 존재)을 메모리에서만 status='생각 중'으로 바꾼 뒤 _run()의 SLOTS와 예외 보호를 거치지 않고 _work()를 직접 호출합니다. 재시도가 실패하면 _finish_fail()이 디스크에 status='생각 중'을 저장한 뒤 _to_b()를 호출하는데, _to_b()는 기존 handed가 참이면 즉시 False를 반환하므로 해당 질문 JSON이 '대기'로 복구되지 못하고 '생각 중' 상태에 영구 고착됩니다.",
+    "suggest": "replay()에서 재시도 전 handed 플래그를 정리하거나, _finish_fail()에서 _to_b()가 False를 반환하더라도 이미 handed가 있는 항목은 status를 '대기'로 되돌려 저장하도록 분기하세요. 또한 replay()도 _work() 직접 호출 대신 _run()을 통하거나 try/except로 감싸 예외 시 상태가 고착되지 않게 막으세요.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/wealth/ask_api.py - call(), timed()",
+    "issue": "call()이 CA.call(..., tries=2, timeout=timeout)을 호출하는데, 이를 감싸는 timed(go, MEMBER_S=60)은 60초가 지나면 데몬 스레드를 버리고 실패 처리합니다. 1차 시도가 지연되거나 재시도(2차)로 넘어가면 최대 약 120초 동안 고아 스레드가 백그라운드에서 계속 실행되며 API 예산을 이중 소모하고 MemoryMax 80M 서버에서 요청 메모리를 점유합니다. 또한 비공개 메서드 CA._keys()에 직접 의존하며, CA.call() 실패 시 전달받은 key 경로로 폴백하지 않습니다.",
+    "suggest": "timed() 안에서 호출하는 CA.call()에는 tries=1을 넘기거나 시도당 타임아웃을 전체 제한 시간(MEMBER_S) 이내로 낮춰 고아 재시도를 차단하세요. 아울러 CA.call() 직후 m.calls가 비어 있는 경우를 방어하고, CA 키 확인은 공개 헬퍼를 두어 결합도를 낮추세요.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/wealth/ask_api.py - _work(), _to_b(), _mirror() 및 core/wealth/book.py 연동",
+    "issue": "실패 원인(err)을 원장(wealth/qa/.json)에 기록하기 위해 _mirror(..., {'err': err})로 qa_upd 이벤트를 남기지만, 기존 book.py의 QA_UPD_KEYS 허용 목록에는 'err'가 포함되어 있지 않아 book.py가 함께 수정되지 않았다면 원장 재생·동기화 과정에서 err 필드가 조용히 탈락합니다.",
+    "suggest": "core/wealth/book.py의 QA_UPD_KEYS에 'err'가 추가되어 있는지 확인하고, 누락되어 있다면 추가한 뒤 qa_upd 재생 테스트로 err 필드가 원장에 남는지 검증하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/ask_api.py - weights(), material()",
+    "issue": "px()에는 예외 처리가 추가되었으나, weights()의 float(r['avg'])와 material()의 etf_overlap 내 float(r['w'])는 여전히 예외 보호가 없습니다. 데이터 중 한 건이라도 '-', '5.2%', 빈 문자열 등 비숫자 값이 들어오면 ValueError로 material() 전체가 중단되어 질문이 불필요하게 B 경로로 넘어갑니다.",
+    "suggest": "공용 안전 실수 변환 헬퍼(예: _flt(v, default=None))를 두고 weights()와 material()의 모든 float() 변환에 적용해, 비정상 항목만 건너뛰거나 미집계(unpriced)로 처리하도록 바꾸세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/wealth/ask_api.py - tickers_in(), material()",
+    "issue": "tickers_in()이 material(data, hub, ...)에서 전달받은 hub 인자를 쓰지 않고 전역 상수 HUB를 하드코딩해 테스트나 다른 데이터 경로에서 오동작할 수 있습니다. 또한 한국어 질문에 흔한 1~2글자 영문 약어('AI', 'IT', 'A', 'V' 등)가 미국 프로파일 티커와 그대로 매칭되어 질문과 무관한 종목 수치가 asked/numbers에 섞여 들어갑니다.",
+    "suggest": "tickers_in(q, hub=HUB)처럼 hub를 인자로 전달받도록 수정하고, 1~2글자 영문 토큰은 명시적 티커 표기('$AI', 괄호 표기 등)가 아니거나 일반 약어 제외 목록('AI', 'IT', 'US', 'KR', 'ETF', 'ISA', 'IRP' 등)에 해당하면 제외하세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/wealth/ask_api.py - start(), get(), selftest()",
+    "issue": "start()에서 키 유무(CA._keys() 또는 key_fn())를 확인하지 않고 먼저 _reserve()로 일일 한도(DAY_CAP)를 차감하므로, 키가 비어 있는 환경에서 요청이 들어오면 스레드 생성과 material() 조립까지 진행한 뒤 실패하면서 일일 한도만 소모됩니다. 또한 get()은 self.lock 밖에서 self.live를 조회해 미세한 경쟁 조건이 있으며, selftest()는 tempfile.mkdtemp() 임시 디렉터리를 정리하지 않고 남깁니다.",
+    "suggest": "start()에서 _reserve() 호출 전에 사용할 키가 존재하는지 선검사해 키 부재 시 즉시 B로 넘기거나 한도를 차감하지 않게 하고, get()의 live 확인은 self.lock 안에서 수행하세요. selftest()는 tempfile.TemporaryDirectory() 컨텍스트 매니저를 사용해 종료 시 자동 정리되게 바꾸세요.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
