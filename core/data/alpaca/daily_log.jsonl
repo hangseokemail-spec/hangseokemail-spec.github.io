@@ -5,3 +5,4 @@
 {"day": "2026-12-09", "asof": "2026-12-08", "feed": "sip", "n": 625, "match": 625, "near": 623, "backup": 0}
 {"day": "2026-12-10", "asof": "2026-12-09", "feed": "sip", "n": 625, "match": 624, "near": 621, "backup": 0}
 {"day": "2026-12-11", "asof": "2026-12-10", "feed": "sip", "n": 625, "match": 625, "near": 618, "backup": 0}
+{"day": "2026-12-12", "asof": "2026-12-11", "feed": "sip", "n": 652, "match": 652, "near": 652, "backup": 0}
