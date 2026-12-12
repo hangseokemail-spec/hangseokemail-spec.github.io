@@ -7827,7 +7827,7 @@
      ]
     }
    ],
-   "once": "2026-12-08T06:25",
+   "once": "2026-12-12T09:45",
    "cron": [
     "10,40 22-23 7 12 *",
     "50 8 * * 2-6",
@@ -7886,7 +7886,8 @@
    "where_why": "Codex 인증·Gemini 키가 서버에만",
    "mem_mb": 300,
    "mem_src": "추정(xcheck와 같은 Codex CLI + Gemini API 동시)",
-   "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt · 12/9 아침 창 규칙: run.py가 화~토 05:30~08:45에는 발행용(윤문·브리프·수치) 일감만 돌리고 나머지는 미룸 — 08:50·09:05 cron이 미룬 것을 줍는다(skip_if로 할 일 없으면 건너뜀)"
+   "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt · 12/9 아침 창 규칙: run.py가 화~토 05:30~08:45에는 발행용(윤문·브리프·수치) 일감만 돌리고 나머지는 미룸 — 08:50·09:05 cron이 미룬 것을 줍는다(skip_if로 할 일 없으면 건너뜀)",
+   "once_until": "2026-12-12T11:41"
   },
   {
    "name": "brief-clean",
@@ -8407,12 +8408,12 @@
   },
   {
    "name": "radar-ko",
-   "lane": "codex",
+   "lane": "slow",
    "repo": "hangseokemail-spec.github.io",
    "watch": [
     {
+     "repo": "hangseokemail-spec.github.io",
      "paths": [
-      "core/radar/ko_plan.json",
       "core/runner/kick/radar-ko.txt"
      ]
     }
@@ -8481,7 +8482,7 @@
    "where_why": "Gemini 키·Codex 인증이 서버에만, 녹취·요지는 비공개 장부라 공개 일감 통로를 못 씀",
    "mem_mb": 300,
    "mem_src": "추정(agent-tasks와 같음)",
-   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during). · 12/8 09:15: 한 번에 34분씩 큰 자리를 잡아 아침 브리프 잠금·배포를 막은 일 → 한 번 13분 한도(남은 일은 다음 실행), 아침 05:40~09:05·저녁 17:50~19:10엔 시작 안 함. · 12/12 07:43 석스님 \"실적 새롭게 발표하면 늦지 않게 바로바로 … 어닝콜인데 어찌 질의 응답이 없지?\": 새 콜이 사람 손(계획표)을 기다리던 구조를 없앰 — core/radar/calls_auto.py plan(API 카드가 생긴 콜마다 qa_split → calls_in, 계획표에 키 자동) → ko_draft(Gemini) → finalize(qa_check --write로 최종본 + 질문 목록 items). 30분마다(할 일 없으면 skip_if), radar-api-card 뒤 바로, 모든 회사 문답 풀이를 미리(qa_check PRE_QA 전체). 끝나면 radar-rebuild가 after로 화면에.",
+   "note": "O-hq-실적레이더 v2(12/8 석스님 07:18 \"어닝콜 질의응답 원문을 한글로… 최소 시총 50위까지\", 기한 12/10 오전): 비공개 seoks-ledger radar/calls_in/<키>.json(qa_split.py) → Gemini가 문답·준비 발언 한국어 요지 초안, GPT는 무작위 5개사 대조 → radar/calls_ko/draft/(비공개, 한 건마다 바로 푸시). 계획표 core/radar/ko_plan.json(티커만) 푸시·kick core/runner/kick/radar-ko.txt·12/8~10 두 시간마다 남은 것 줍기(할 일 없으면 skip_if). 검증·합치기는 계정 A radar-data(core/radar/qa_check.py). · 12/8 O-hq-브리프잠금: 55분 동안 허브·news-data·seoks-ledger 저장소 잠금을 쥐어 brief-precheck·brief-lock(08:05~08:20)과 Paper 아침 작업을 막았음 → 04:00~09:30·11:50~12:30에는 시작하지 않음(not_during). · 12/8 09:15: 한 번에 34분씩 큰 자리를 잡아 아침 브리프 잠금·배포를 막은 일 → 한 번 13분 한도(남은 일은 다음 실행), 아침 05:40~09:05·저녁 17:50~19:10엔 시작 안 함. · 12/12 07:43 석스님 \"실적 새롭게 발표하면 늦지 않게 바로바로 … 어닝콜인데 어찌 질의 응답이 없지?\": 새 콜이 사람 손(계획표)을 기다리던 구조를 없앰 — core/radar/calls_auto.py plan(API 카드가 생긴 콜마다 qa_split → calls_in, 계획표에 키 자동) → ko_draft(Gemini) → finalize(qa_check --write로 최종본 + 질문 목록 items). 30분마다(할 일 없으면 skip_if), radar-api-card 뒤 바로, 모든 회사 문답 풀이를 미리(qa_check PRE_QA 전체). 끝나면 radar-rebuild가 after로 화면에. · 12/12 09:4x: 08:35 once가 안 돌아(codex 칸에 매분 wealth-council-gemini·10분마다 api-exec가 줄 서 있음) 칸을 slow로 옮기고 kick 파일을 더함",
    "not_during": [
     [
      "05:40",
@@ -8498,8 +8499,8 @@
    "after": [
     "radar-api-card:changed"
    ],
-   "once": "2026-12-12T08:35",
-   "once_until": "2026-12-12T12:00"
+   "once": "2026-12-12T09:45",
+   "once_until": "2026-12-12T12:41"
   },
   {
    "name": "earnings-collect-radar8",
