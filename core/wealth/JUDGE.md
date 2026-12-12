@@ -126,6 +126,7 @@
 - 숫자 출처: 실적 레이더·`core/data/yf_est`(목표주가 `price_targets` 칸 있음)·SEC 분기 실적·Picker 자료 — 칸마다 `asof`.
 - 보유·후보 종목 사실칸 원본은 비공개 장부 `wealth/facts/<티커>.json`(공개 명부에 넣지 않음).
 - 트리거(9절) 항목에 `side`(buy|sell)·`account`·`from_pct`·`to_pct`를 꼭 쓴다. 서버 trigger_watch가 `measure`{now, level(가격 문턱 — 이동평균·고점 조건도 가격으로), dist_pct, vol, vol_x}를 채우고 '가까워짐'(문턱 3% 안 또는 하루 σ 1배 안) 알림을 종목 없이 보낸다.
+- `eps_cut` 트리거는 항목의 `measure` 칸에 기준을 글로 박는다 — **'+0y 60일 변화율 %'**(올해 EPS 추정치의 60일 변화율, 12/12 수신기 판정 — B 대안 채택). 계산식이 이 기준과 맞는지 코드 점검은 전략실 몫.
 - 행동 기록(12/12 석스님 "내가 계좌를 바꾸면 너가 알아서 확인하면 되는데 이걸 왜 물어봐" — 사람에게 묻지 않음): 서버 코드 `core/wealth/auto_act.py`가 계좌가 바뀔 때마다(book sync)·매일 07:50(perf)에 발동 뒤 장부 변화(`wealth/db/changes.jsonl`)를 보고 `wealth/actions.jsonl`에 `{trigger, choice: auto_done|auto_other|auto_none, at, by:'auto', detail}` — 대상 종목이 할 일 방향(사자=늘림·줄이자=줄임)으로 바뀌면 auto_done, 다른 종목만 바뀌면 auto_other(산 것·판 것), 미국 거래일 7일 그대로면 auto_none. 7절 성적표 결정 채점이 auto_done=했음, 나머지=안 함으로 읽고 auto_other는 `other` 칸에 무엇을 대신 했나를 싣는다. 옛 [했음][안 함] 길(`op:'action'`, done|skip|later)은 남겨 두되 화면엔 없음.
 - 물어보기 답 칸 표준: 장부 `wealth/qa/20261211-061715-5ae1.json`(conclusion·confidence·line·reasons[{axis,text}]·triggers·council). 25분 넘게 '대기'면 서버가 B를 한 번 더 깨운다.
 
