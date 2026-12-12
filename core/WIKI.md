@@ -12,6 +12,7 @@
 - **고치는 규칙**: 구조·연락 길·예약·저장소가 바뀌면 그 일을 한 세션이 **같은 커밋에서 이 위키의 그 줄**을 고친다(주문서 실행기·수신기 포함). 길게 쓰지 않는다 — 한 줄 요약과 원본 위치만. 날짜는 `(MM/DD)`.
 - 마지막 전체 점검: 2026-12-01 (지휘 본부)
 
+- **에이전트 지휘 우편함(12/12 석스님 "만들기")**: 비공개 seoks-ledger `command/`(설명 `command/README.md`, 장부 `board.json`) — 계정 A Claude Duet(hq)이 dot(ChatGPT)·muse(메타 Muse)·pickle·b-duet(계정 B 듀엣)를 지휘. dot·muse·pickle은 석스님 지메일 `[지휘:<이름>] <id>` → 같은 스레드 답장을 예약 「지휘 결과 줍기」(trig_01AkR98HZjKHNBAFb11G7rmz, 07~23시 매시 37분, `command/tools/pickup.py`)가 `outbox/<id>.md`·board로 옮기고 라벨 「지휘」. b-duet은 장부를 직접 읽고 쓰며, 서버 signal-watch가 `command/b-duet/inbox` 새편지로 B 루틴 「지휘 편지 확인」을 깨움(`core/runner/command_watch.py`, 토큰 `SIG_TOKEN_bduet` 넣기 전엔 루틴 3시간 정기만). outbox에 결과가 푸시되면 seoks-ledger 액션 `command-wake`가 PR #1 댓글 → Duet 세션이 깸. 내용은 허브로 옮기지 않음(건수·상태만).
 - **전략실 = 선생님의 웹상 대리인**(선생님 12/1 10:46): 클로드든 GPT·제미나이든 선생님에 관한 새 정보·결과는 전략실로 모이고, 위키는 전략실만 고친다(한 곳에서 고쳐야 어긋나지 않음). GPT·제미나이 지침 `core/agents/`.
 
 - **캐릭터 시트 먼저**(12/4 07:36 선생님 결정): 주요 캐릭터(주인공·동료·보스·마스코트·반복 등장 몬스터/NPC)는 낱장부터 뽑지 않고 모델시트(턴어라운드 4~5칸)→표정시트(3×3 9칸, 16칸 금지)를 먼저 확정하고, 힉스필드 캐릭터 요소·공용 자료실·앱 `assets/characters/<이름>/`에 두어 이후 모든 그림의 참조로 쓴다. 계정 B 모든 게임과 **계정 A의 그림 쓰는 프로젝트(서아잡지 Nova, 홈페이지 등)도 같은 규칙**. 등록한 스킬: seoks-character-sheet(계정 A 등록됨, 계정 B 원본 `core/b/skills/seoks-character-sheet/SKILL.md`). 선생님 편 7·9절.
@@ -59,7 +60,7 @@
 |---|---|---|
 | 판단·글 | 계정 A의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
 | 시계·계산 | 아마존 서버 3.34.169.45(구구탑과 같이 씀) — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎. 작업 103개, 토큰 0. 디스크: 서버엔 지금 쓰는 것만·나머지 드라이브, 목표 60% 아래, 감시 disk-watch 매시(12/3 O-hq-서버공간) | `core/runner/README.md`, `jobs.json`, `core/storage/README.md` 1-1절 |
-| 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions·Pages는 안 씀**(계정 표시로 막힘, raw 주소도 404) | `core/storage/README.md` |
+| 창고 | 깃허브 = 코드·작은 자료(최근 90일). **Actions 실행기는 12/10부터 다시 됨**(무거운 계산 시험 `core/heavy/out/20261210-0335-selftest.json` 성공, 12/12 seoks-ledger `command-wake` 댓글 성공) · raw 주소도 열림(12/12 200 확인) · **Pages 배포만 실패**(12/11에도) — 화면은 계속 seoks.app(Cloudflare) | `core/storage/README.md` |
 | 화면 | Cloudflare **seoks.app** — 서버 `deploy-site`(정시 칸 + 푸시 감시)가 여러 저장소 main을 모아 올림(클로드 배포 예약 5개는 12/05 선생님 결정으로 끔)(+top100 data 갈래 → `/top100/gh-data/`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장) | storage README |
 - 계정 B는 **게임 등 개별 앱 작업실**로만 남음(투자 앱은 전부 A). B 관리판 `core/b/README.md`.
@@ -102,7 +103,7 @@
 | 비공개 우편함 | 개인 정보가 든 편지 | seoks-ledger `mail/<앱>/in`·`out` | 실행기 지시문 2-1 |
 | 계정 B 통로(12/7) | 전략실 → 계정 B 일감·결과 | A가 `core/b/inbox/*.md` 일감을 쓰면 계정 B 예약 「B 실행기」(하루 7번)가 처리 → `core/b/results/`·`core/signal/hq/inbox/*-b-결과.md`. 석스님이 나르지 않음 | `core/b/CHANNEL.md` |
 | TipRanks(12/12) | 애널리스트 컨센서스·최고 애널리스트 컨센서스·평균 목표가·스마트스코어·헤지펀드·내부자·AI 6모델 점수 — 보유·재진입·매수 후보 | MCP 커넥터, A·B 각자 로그인(한도는 TipRanks 로그인 단위, A basic 월 10회 — 호출 1번=1회, 종목 수 무관). A 예약 「TipRanks 주간 수집」(토 13:43, trig_01E2iyzSCz9UwAfJZWV6RouV) + 보유 실적 뒤 1회 점검, B는 넓은 후보(일감 20261212-0750). 결과는 비공개 드라이브 `AI/Seoks App/TipRanks 장부`에만(보유가 섞여 허브에 안 씀). 평균 목표가는 분할·옛 목표가로 부풀기 쉬워 AI 목표가와 30%p↑ 벌어지면 ⚠ | 드라이브 「TipRanks 운영 규칙·감시 목록」 |
-| 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → **서버 drive-inbox 2분마다**(rclone `seoks-drive:`) → 비공개 seoks-ledger `dispatch/<받는 곳>/` → 수신기 깨움. 답은 장부 `dispatch/회신/<보낸 곳>/` → 서버가 드라이브 `회신함/<보낸 곳>/`로(12/01). 드라이브 지시함 길은 서버 drive-inbox 하나뿐(줍기 예약은 12/2 12:18 꺼짐) | `core/dispatch/README.md` 1-1절 |
+| 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → **서버 drive-inbox 2분마다**(rclone `seoks-drive:`) → 비공개 seoks-ledger `dispatch/<받는 곳>/` → 수신기 깨움. 답은 장부 `dispatch/회신/<보낸 곳>/` → 서버가 드라이브 `회신함/<보낸 곳>/`로(12/01). 드라이브 지시함 길은 서버 drive-inbox 하나뿐(줍기 예약은 12/2 12:18 꺼짐). 보낸 곳 이름표(12/12): `보낸 곳:` 맨 앞 영문 이름 → 파일 이름 `YYYYMMDD-HHMM-<이름>-…` → 낱말표(duet·hq·gemini·gpt·grok·b) 순, 회신 폴더가 이 이름. 화~토 04:20~08:45엔 옮기기만 하고 수신기는 08:45 뒤에 깨움 | `core/dispatch/README.md` 1-1절 |
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay(결과 `sent.json`, 예비 `core/runner/kick/notify-relay.txt`) · 12/2 07:20 아침 준비 요약은 once 작업 morning-brief-1202가 직접 보냄 | `core/notify/README.md` |
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
 - **편지함을 누가 비우나**(빠지면 쌓인다 — 12/1 기업 서재 7장 사건): Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · Bridge=RUN.md · **TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망** · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.
@@ -183,7 +184,7 @@
 - (12/8 해결) TOP100 표 시세 칸이 Finviz 예약 때만 바뀌어 며칠씩 묵던 것(12/4→12/8) → 서버 `top100-px`(top100 `scripts/refresh_px.py`, 화~토 06:40·top100-daily 뒤·예비 07:45·10:15)가 공동 시세 풀로 매일 다시 계산(석스님 "데이터풀에 시세 데이터 있으니 … 몇일씩 걸리지 않게"). 실적 갱신 예약 이름은 '실적 레이더 · TOP100 보고서 갱신'으로 통일.
 - (12/1 20:46 해결) TOP100 실적 예약: 월~토 10:23 전 기업(trig_019wcgM5ADZbEonDDQ6uruvG) + 월~토 22:53 상위 50만(trig_018sTSpLZn7QL3x5988a4PG5), 서버 top100-earn-watch 09:05·22:05 뒤.
 - 13F 화면 코드 없음(O-guru13f-1, 2/18 전).
-- 깃허브 Actions·Pages·raw 막힘 → 모든 화면·감시는 seoks.app 사본을 읽어야 함.
+- 깃허브 Pages 배포만 실패(Actions 실행기·raw는 12/10부터 됨 — 12/12 확인) → 화면은 seoks.app(Cloudflare)으로만 내보낸다. 서버 일을 Actions로 옮기지는 않음(서버가 본진).
 
 ## 12. 프로젝트 명부 — 이 계정·다른 계정 모두 (등록은 스킬 「전략실 연락」)
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) | 등록 |
