@@ -146,3 +146,4 @@
 {"at": "2026-12-12T18:57:43+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1270, "out": 363, "cw": 0, "cr": 0, "usd": 0.00617}
 {"at": "2026-12-12T18:57:50+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1371, "out": 900, "cw": 0, "cr": 0, "usd": 0.011742}
 {"at": "2026-12-12T18:57:57+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1696, "out": 900, "cw": 0, "cr": 0, "usd": 0.012392}
+{"at": "2026-12-12T19:31+09:00", "app": "api-exec", "job": "20261211-2322-지표탐사-ECOS-서버", "label": "일감", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.2267, "turns": 8, "ok": true, "why": "올라온 지 20분 넘도록 B가 안 잡음", "min": 0.8}
