@@ -1069,6 +1069,8 @@
     } else if (it.cover) {
       el.className = 'cv cv-plain';
       el.appendChild(img('full'));
+      // 12/12 석스님(글로벌 리서치 A안): 석스님만 열리는 카드는 표지에 자물쇠 띠 — cover.lock
+      if (c.lock) el.insertAdjacentHTML('beforeend', `<div class="cv-lock" style="position:absolute;right:5cqw;bottom:5cqw;z-index:3;display:flex;align-items:center;gap:1.6cqw;padding:1.6cqw 3.4cqw;border-radius:99px;background:rgba(20,24,28,.78);color:#fff;font-size:4.6cqw;font-weight:800;letter-spacing:.02em"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>${esc(c.lock === true ? '비공개' : c.lock)}</div>`);
     } else {
       fallback();
     }

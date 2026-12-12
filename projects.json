@@ -194,7 +194,8 @@
         "summary": "그날 나온 글로벌 증권사 리서치를 사실과 리포트의 논리로 아이패드 가로 한 장에 담아 날마다 쌓는다."
       },
       "cover": {
-        "style": "plain"
+        "style": "plain",
+        "lock": true
       },
       "schedule": {
         "days": [
@@ -208,7 +209,7 @@
         ],
         "time": "06:00"
       },
-      "read": "12/12 석스님 요청(글로벌-리서치-브리핑 채널). 리포트 내용이라 공개 저장소에 싣지 않고 석스님만 열리는 Claude 아티팩트(로그인)에 둔다 — 카드·표지에 내용 없음. 표지 Higgsfield(icons/global-daily-cover.webp). 매일 아침 예약이 아티팩트에 sheets/<날짜>.html과 sheets/index.json 한 줄을 더한다.",
+      "read": "12/12 석스님 요청(글로벌-리서치-브리핑 채널). 리포트 내용이라 공개 저장소에 싣지 않고 석스님만 열리는 Claude 아티팩트(로그인)에 둔다 — 카드·표지에 내용 없음. 표지 Higgsfield(icons/global-daily-cover.webp). 매일 아침 예약이 아티팩트에 sheets/<날짜>.html과 sheets/index.json 한 줄을 더한다. 12/12 14:50 석스님 A안: 로그인 잠금 그대로 + 표지 자물쇠(cover.lock) + 주 1회 공유 상태 점검.",
       "summaryTone": "한다체"
     },
     {
