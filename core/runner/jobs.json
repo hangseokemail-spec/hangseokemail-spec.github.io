@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-12 09:45 KST",
+ "updated": "2026-12-12 12:20 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -12930,6 +12930,33 @@
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    },
    "note": "O-hq-팁랭크스 대안(B 일감 20261212-0940, 석스님 12/12 09:33 팁랭크스 핵심 '적중률 높은 애널리스트가 뭐라 하나'를 우리 자료로): tr_assets.json 명부(약 174종목)의 야후 등급 변경 이력(yfinance upgrades_downgrades, 종목당 3초, 429 3번이면 그날 멈춤·캐시 $RUNNER_ROOT/data/analyst/events) → 상향·매수 개시/하향·매도 개시를 63거래일(6개월 126도) SPY 대비 초과수익으로 채점 → 증권사별 최근 3년 적중률·평균 부호 초과수익·건수(20 미만 표본 부족), 상위 = 둘 다 상위 30% → core/data/analyst_firms.json(점수표·팁랭크스 대조 tr_check) · core/data/analyst_view.json(종목마다 최근 90일 전체/상위 의견·평균 목표가·갈림·90일 변경 건수). 팁랭크스 호출 0. 18:50 KST(아침 발행 사슬 밖). 상수는 코드 맨 위 — 2027-01 고침. 첫 회차 12/12 10:40 once"
+  },
+  {
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "late_ok_min": 600,
+   "timeout_min": 8,
+   "where": "server",
+   "where_why": "드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(rclone 목록·시트 csv, 파이썬 표준 라이브러리)",
+   "tested": "12/1 작업공간 가짜 rclone으로 옮기기·중복·시트 대기 시험 · 12/8 move_picks(브리프 선정 리포트로 — 장부 reports/drive/brief_pick.jsonl, 석스님 \"최종 선정된 리포트는 새 폴더로\") 가짜 rclone 시험",
+   "name": "report-prune",
+   "cron": [
+    "25 3 * * *"
+   ],
+   "daily": true,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/reports/drive.py\" prune --ledger . --days 30"
+   ],
+   "commit": {
+    "paths": [
+     "reports/drive/pruned.jsonl"
+    ],
+    "message": "리포트함 반영완료 정리(반영 30일 지남 → 휴지통) {kst_date}(서버)"
+   },
+   "note": "12/12 11:39 석스님 \"반영완료된 리서치 파일들은 1달이 지나면 지워줘. 계속 쌓아놓을 이유는 없으니\": 매일 03:25 리포트함 반영완료(하위 폴더 포함)에서 반영 30일 지난 파일만 deletefile → 드라이브 휴지통(30일 동안 되살림 가능). 반영 날짜는 장부 moved.jsonl, 없으면 드라이브 수정 시각. 기록 reports/drive/pruned.jsonl. 카드·논리 장부(원장 reports/cards·lens)는 그대로 — 원문만 지움"
   }
  ],
  "server": {
