@@ -210,3 +210,4 @@
 {"at": "2026-12-12T20:22:35+09:00", "id": "20261212-gpt-brief-11inch", "who": "gpt", "route": null, "model": "codex", "sec": 30, "tokens": null, "kind": "code", "title": "11인치 넘침 줄이기(Brief 72px·Lens 61px·Chart 38px)"}
 {"at": "2026-12-12T20:23:11+09:00", "id": "20261212-gpt-brief-1215-check", "who": "gpt", "route": null, "model": "codex", "sec": 34, "tokens": null, "kind": "code", "title": "12/15(화) 6호 새 틀 리허설 — 지시문·검사 모순 찾기"}
 {"at": "2026-12-12T20:23:42+09:00", "id": "20261212-gpt-brief-past-gaps", "who": "gpt", "route": null, "model": "codex", "sec": 28, "tokens": null, "kind": "code", "title": "지난 호 빈 칸 정리(맥박·신고가 칩)"}
+{"at": "2026-12-12T20:24:24+09:00", "id": "20261212-gpt-brief-review", "who": "gpt", "route": null, "model": "codex", "sec": 40, "tokens": null, "kind": "code", "title": "오늘 브리프 개편 코드 검토 + BB.cut 경쟁 조건"}
