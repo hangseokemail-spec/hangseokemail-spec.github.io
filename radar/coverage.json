@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T22:39+09:00",
+ "at": "2026-12-12T22:49+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -429,13 +429,12 @@
   },
   "BABA": {
    "missing": [
-    "revenue",
     "eps",
     "capex"
    ],
    "filled": [],
    "na": [],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-11-19)",
    "yf": true,
    "reason": "달러가 아닌 회사(CNY) — 금액·EPS는 보도자료 몫"
   },
@@ -819,14 +818,7 @@
    "ok": true
   },
   "UBER": {
-   "missing": [],
-   "filled": [
-    "gm"
-   ],
-   "na": [],
-   "src": "SEC XBRL(코드 카드)",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "KKR": {
    "missing": [],
@@ -940,6 +932,14 @@
    "end": "2026-09-30"
   },
   {
+   "t": "BABA",
+   "k": "op_margin",
+   "ours": 6.15,
+   "yahoo": 10.7,
+   "src": "보도자료(6-K 2026-11-19)",
+   "end": "2026-09-30"
+  },
+  {
    "t": "AXP",
    "k": "revenue",
    "ours": 11232.0,
@@ -1011,12 +1011,6 @@
   },
   {
    "t": "MUFG",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
-   "t": "BABA",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
    ]
@@ -1215,12 +1209,12 @@
   }
  ],
  "counts": {
-  "filled": 72,
-  "missing": 19,
+  "filled": 71,
+  "missing": 18,
   "na": 107,
-  "diff": 15,
-  "sanity": 5,
-  "checked": 99,
+  "diff": 16,
+  "sanity": 4,
+  "checked": 100,
   "known": 23
  }
 }
