@@ -1,11 +1,11 @@
 {
  "end": "2026-10-25",
- "end_est": true,
+ "end_est": false,
  "fy": 2026,
  "fq": 4,
  "announced": "2026-11-12",
- "filed": null,
- "fy_src": "dei+1",
+ "filed": "10-K 2026-12-11",
+ "fy_src": "dei",
  "ann_src": "8-K",
  "t": "AMAT",
  "label": "2026 4Q",
@@ -13,5 +13,5 @@
   "1차",
   "콜"
  ],
- "built": "2026-12-10T14:16+09:00"
+ "built": "2026-12-12T15:00+09:00"
 }
