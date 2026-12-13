@@ -95,6 +95,8 @@ def main():
     C = P0['candidates'][:th.get('max_new_per_month', 5)]
     known = {s['id'] for s in reg['signals']}
     C = [c for c in C if c['id'] not in known] if not a.dry else C
+    if not C:
+        print('새 후보 없음(이미 판정했거나 비어 있음) — 끝'); return
     N = int(reg.get('N_tests', 0)) + sum(int(c.get('variants', 1)) for c in C)
     t_main = max(3.3, z_bonf(N))
     U = json.load(open(os.path.join(CH, 'db', 'universe.json')))
