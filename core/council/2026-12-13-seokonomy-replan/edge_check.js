@@ -13,7 +13,7 @@ const TABS = ['week', 'depth', 'calls', 'port', 'next', 'study'];
       const f = path.join(fontDir, 'dist', rel); if (fs.existsSync(f)) return r.fulfill({path: f}); return r.abort(); });
     await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     for (const t of TABS) {
-      await pg.goto(`http://127.0.0.1:${port}/seokonomy/v2/#${t}`); await pg.waitForTimeout(1800);
+      await pg.goto(`http://127.0.0.1:${port}/seokonomy-v2/#${t}`); await pg.waitForTimeout(1800);
       const r = await pg.evaluate(() => { const v = document.querySelector('.view.on'), res = {L: new Set(), R: new Set(), H: document.documentElement.scrollHeight};
         v.querySelectorAll(':scope > *, .sk-box, .sk-contra, .sk-see, .sk-two, table.sk-tbl, details.sk-fold, .sk-fact').forEach(e => { const q = e.getBoundingClientRect(); if (!q.width || e.closest('.sk-two') && e !== e.closest('.sk-two') && !e.matches('.sk-two')) return;
           if (e.parentElement.closest('.sk-box,.sk-two,.sk-contra,.sk-see,details')) return; res.L.add(Math.round(q.left)); res.R.add(Math.round(q.right)); });

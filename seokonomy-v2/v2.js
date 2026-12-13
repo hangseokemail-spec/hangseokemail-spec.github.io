@@ -1,9 +1,9 @@
 /* 석코노미 v2 — 새 틀 견본(2026-12-13 재기획 회의, core/council/2026-12-13-seokonomy-replan/final.md 4-1 JSON 틀).
    탭 여섯(순서 고정): 한 주 #week · 깊이 #depth · 검증대 #calls · 포트 점검 #port · 다음 대장 #next · 공부 #study.
-   읽는 곳: 견본 ./sample-2026-12-12.json(?f=파일 이름으로 바꿀 수 있음) + 숫자 성적표 ../../core/seokonomy/week/<date>-tables.json(코드 칸).
+   읽는 곳: 견본 ./sample-2026-12-12.json(?f=파일 이름으로 바꿀 수 있음) + 숫자 성적표 ../core/seokonomy/week/<date>-tables.json(코드 칸).
    숫자는 글 속 {{nN}} 토큰 → nums(코드가 풀에서). 칸이 없으면 그 칸째 숨긴다. lib.js(esc·fillNums·sdate…)를 같이 쓴다. */
 const SRC = new URLSearchParams(location.search).get('f') || 'sample-2026-12-12.json';
-const WKT = '../../core/seokonomy/week/';
+const WKT = '../core/seokonomy/week/';
 const TABS = ['week', 'depth', 'calls', 'port', 'next', 'study'];
 const T = s => s == null ? '' : String(s);
 const F = (s, N) => fillNums(T(s), N);
@@ -17,6 +17,7 @@ const KIND = {call: '어닝콜', report: '리포트', filing: '공시', data: '�
 const tag = (t, c) => t ? `<span class="sk-tag ${c || ''}">${esc(t)}</span>` : '';
 const st = v => { const k = ST[v] || [v || '', '']; return tag(k[0], k[1]); };
 const vd = v => { const k = VD[v] || [v || '', '']; return tag(k[0], k[1]); };
+const sv = (v, N) => typeof v === 'number' ? esc(pct(v, 1)) : F(v, N);   // 코드 칸 값: 숫자면 %로, 글("+18.3%p"·{{nN}})이면 그대로
 const when = (w, est) => w ? `${/^\d{4}-\d{2}-\d{2}$/.test(w) ? kdate(w) : esc(w)}${est ? ' 무렵' : ''}` : '';
 let X = null, TB = null;
 
@@ -33,7 +34,7 @@ function week(x, N) {
   const tbl = rows.length ? `<table class="sk-tbl" data-textfit="off"><thead><tr><th>이름</th><th class="r">지금</th><th class="r">한 주</th></tr></thead><tbody>${rows.map(r =>
     `<tr><td>${esc(r.label)}</td><td class="r">${fmt(r.last, 2)}</td><td class="r ${r.d5 > 0 ? 'up' : r.d5 < 0 ? 'down' : ''}">${esc(r.d5_text || pct(r.d5, 2))}</td></tr>`).join('')}</tbody></table>` : '';
   const ch = (W.changed || []).length ? `<ol class="sk-list">${W.changed.map(c => `<li>${F(c.text || c, N)}</li>`).join('')}</ol>` : '';
-  return `${x.headline ? `<p class="sk-kick">이번 주를 한 문장으로</p><h1 class="head">${F(x.headline, N)}</h1>` : ''}
+  return `${x.headline ? `<p class="sk-kick">이번 주를 한 문장으로</p><h1 class="head" data-textfit="off">${F(x.headline, N)}</h1>` : ''}
     ${ch || tbl ? `<div class="sk-two">${ch ? `<div class="sk-box"><h3>지난주와 달라진 것</h3>${ch}</div>` : ''}${tbl ? `<div class="sk-box"><h3>한 주 숫자 성적표${TB && TB.asof ? ` <small class="note">${esc(sdate(TB.asof))} 마감</small>` : ''}</h3>${tbl}</div>` : ''}</div>` : ''}
     ${W.read ? `<div class="sk-box"><h3>숫자로 본 한 주</h3>${P(W.read, N)}</div>` : ''}
     ${(W.first || []).length ? `${sec('이번 호에서 처음 나오는 것')}<ul class="sk-rows">${W.first.map(f => `<li><b>${esc(TABNAME[f.tab] || '')}</b>${F(f.text || f, N)}</li>`).join('')}</ul>` : ''}`;
@@ -44,12 +45,12 @@ const TABNAME = {week: '한 주', depth: '깊이', calls: '검증대', port: '�
 function depth(x, N) {
   const D = x.depth || {}; if (D.rest) return `<p class="sk-lock">${esc(D.rest)}</p>`;
   const facts = (D.facts || []).map((f, i) => `<div class="sk-fact"><p>${tag(KIND[f.kind] || f.kind)}${f.fresh ? tag('이번 호 처음', 'new') : f.seen ? tag(f.seen) : ''}${F(f.text, N)}<span class="sk-src">${esc(f.src || '')}</span></p></div>`).join('');
-  const dec = (D.decides || []).length ? `<table class="sk-tbl"><thead><tr><th>무엇을</th><th>언제</th><th>이렇게 나오면</th><th>저렇게 나오면</th></tr></thead><tbody>${D.decides.map(d =>
+  const dec = (D.decides || []).length ? `<table class="sk-tbl"><thead><tr><th style="width:24%">무엇을</th><th style="width:15%">언제</th><th>이렇게 나오면</th><th>저렇게 나오면</th></tr></thead><tbody>${D.decides.map(d =>
     `<tr><td><p>${F(d.what, N)}</p></td><td style="white-space:nowrap">${when(d.when, d.est)}</td><td><p>${F(d.if_yes, N)}</p></td><td><p>${F(d.if_no, N)}</p></td></tr>`).join('')}</tbody></table>` : '';
-  return `${D.q ? `<p class="sk-kick">이번 주의 질문</p><h1 class="head">${F(D.q, N)}</h1>` : ''}
+  return `${D.q ? `<p class="sk-kick">이번 주의 질문</p><h1 class="head" data-textfit="off">${F(D.q, N)}</h1>` : ''}
     ${facts ? `${sec('이번 주 새로 드러난 사실')}${facts}` : ''}
     ${(D.link || []).length ? `${sec('어떻게 이어지나')}${P(D.link, N)}` : ''}
-    ${D.see ? `<div class="sk-see"><p class="sk-kick" style="margin-top:0">새로 보이는 것</p><p class="line">${F(D.see.line, N)}</p>${P(D.see.text, N)}</div>` : ''}
+    ${D.see ? `<div class="sk-see"><p class="sk-kick" style="margin-top:0">새로 보이는 것</p><p class="line" data-textfit="off">${F(D.see.line, N)}</p>${P(D.see.text, N)}</div>` : ''}
     ${D.contra ? `<div class="sk-contra"><h3>반대로 보는 쪽</h3>${P(D.contra, N)}</div>` : ''}
     ${dec ? `${sec('무엇이 판가름하나')}${dec}` : ''}`;
 }
@@ -88,7 +89,7 @@ function port(x, N) {
 /* ---------- 다음 대장: 세 축 밖 차기 대장 업종·대장주의 싹(코드가 먼저 뽑음) ---------- */
 function next(x, N) {
   const Q = x.next || {}; if (Q.rest) return `<p class="sk-lock">${esc(Q.rest)}</p>`;
-  const sig = s => s ? `<div class="sk-sig">${s.rs_from != null ? `<span>상대강도 순위 ${esc(s.rs_from)} → ${esc(s.rs_to)}</span>` : ''}${s.ex63 != null ? `<span>석 달 초과수익 ${F(String(s.ex63).includes('{{') ? s.ex63 : pct(+s.ex63, 1), N)}</span>` : ''}${s.ex5 != null ? `<span>한 주 초과 ${F(String(s.ex5).includes('{{') ? s.ex5 : pct(+s.ex5, 1), N)}</span>` : ''}${s.above50 != null ? `<span>50일선 위 ${esc(s.above50)}%</span>` : ''}${s.dv != null ? `<span>거래대금 ×${esc(s.dv)}</span>` : ''}</div>` : '';
+  const sig = s => s ? `<div class="sk-sig">${s.rs_from != null ? `<span>상대강도 순위 ${esc(s.rs_from)} → ${esc(s.rs_to)}</span>` : ''}${s.ex63 != null ? `<span>석 달 초과수익 ${sv(s.ex63, N)}</span>` : ''}${s.ex5 != null ? `<span>한 주 초과 ${sv(s.ex5, N)}</span>` : ''}${s.above50 != null ? `<span>50일선 위 ${esc(s.above50)}%</span>` : ''}${s.dv != null ? `<span>거래대금 ×${esc(s.dv)}</span>` : ''}</div>` : '';
   const card = c => `<div class="sk-box"><h3>${esc(c.sector)}${c.weeks ? ` <small class="note">${esc(c.weeks)}주 연속${c.rank ? ` · ${esc(c.rank)}위` : ''}${c.score != null ? ` · 점수 ${esc(c.score)}` : ''}</small>` : ''}</h3>
     <p>${(c.leaders || []).map(l => tag(`${l.ko || l.t}${l.ko && l.t ? ' ' + l.t : ''}`)).join('')}</p>${sig(c.sig)}
     <dl class="sk-dl"><dt>왜 지금</dt><dd>${F(c.why, N)}</dd>${c.cross ? `<dt>돈과 추정</dt><dd>${F(c.cross, N)}</dd>` : ''}<dt>진짜라면</dt><dd>${F(c.real_if, N)}${c.when ? ` <span class="note">${when(c.when, c.est)}</span>` : ''}</dd><dt>반대 근거</dt><dd>${F(c.against, N)}</dd>${(c.missing || []).length ? `<dt>빠진 입력</dt><dd class="note">${esc(c.missing.join(' · '))}</dd>` : ''}</dl></div>`;
@@ -103,7 +104,7 @@ function next(x, N) {
 /* ---------- 공부: 후보 업종 하나의 구조 ---------- */
 function study(x, N) {
   const S = x.study || {}; if (S.rest || !S.name) return `<p class="sk-lock">${esc(S.rest || '이번 호 쉼')}</p>`;
-  return `<p class="sk-kick">이번 주 공부</p><h1 class="head">${F(S.name, N)}</h1>${S.why_this ? `<p class="note" style="margin-top:8px">${F(S.why_this, N)}</p>` : ''}
+  return `<p class="sk-kick">이번 주 공부</p><h1 class="head" data-textfit="off">${F(S.name, N)}</h1>${S.why_this ? `<p class="note" style="margin-top:8px">${F(S.why_this, N)}</p>` : ''}
     ${(S.parts || []).map(p => `${sec(p.h)}${P(p.text, N)}`).join('')}
     ${(S.signals || []).length ? `<div class="sk-box"><h3>앞으로 볼 신호</h3><ol class="sk-list">${S.signals.map(s => `<li>${F(s, N)}</li>`).join('')}</ol></div>` : ''}`;
 }
@@ -114,7 +115,7 @@ async function show(view) {
   if (!X) X = await get(SRC).catch(() => null);
   if (X && TB == null) TB = await get(WKT + X.date + '-tables.json').catch(() => false);
   if (!X) { el.innerHTML = '<p class="sk-lock">견본 원고를 읽지 못했습니다.</p>'; return; }
-  el.innerHTML = cover(X) + VIEWS[view](X, X.nums || {});
+  el.innerHTML = (view === 'week' ? cover(X) : '') + VIEWS[view](X, X.nums || {});   // 표지는 '한 주'에만 — 다른 탭은 바로 본문(탭마다 한~두 화면)
   if (typeof gloss === 'function') gloss(el);
 }
 function route() {
