@@ -49,5 +49,13 @@
 ## 7. 2026-12 회차 결과(첫 회차)
 후보 14개(Claude 7 + GPT 7) · 검정 50건 · **공식 채택 0** · 그림자 2(거래량 흐름 강세 엇갈림 tsv_bull, 이례적 급락 kalman_dn) · 기각 12. 결과 `chart/db/tvpicks/result.json`·`result_robust.json`. 추세 상태 지표는 모두 200일선 단순 규칙(표본 밖 샤프 0.93)을 못 넘음.
 
+## 7-2. 2026-12 변곡점 회차(turnpts) — 매수·매도 시점 각각
+석스님 12/13 "전체를 맞추는 거 말고 변곡점 찾는 방법, 매수 매도 시점 각각". 후보 Fable·아스트라 각자 → 백테스트 Opus 2명 → 결정 Fable·아스트라 → 구현 Opus·검증 아스트라. 자세한 로직·숫자·명령은 **[chart/TURNPTS.md](TURNPTS.md)**, 결론 원문 `core/council/2026-12-13-turnpts/final.md`.
+- 후보 33개(매수 19·매도 14, 종목 26·시장 7) · 사전 기준 통과 0 → **차트 표시 0**. 그림자 1(`panic_rebound_loser`, 화면 0·기록만), 기각 32. 누적 검정 N 50 → 110(1차 +42, 2차 +17, hold_warning +1).
+- 등록부: `rounds[]`에 `kind: "turnpts"` 회차(`screen` = 팝업 문구 원문), `signals[]`에 `round: "2026-12-turnpts"` 34개. 첫 회차 팝업 영역은 `round` 없는 신호·`kind` 없는 회차만 그리므로 그대로다. 앞으로 월간 관문(`xsig_gate.py`)이 붙이는 회차·신호는 이 칸이 없어 첫 회차 영역에 섞인다(지금과 같음).
+- `track: "council"` = 판정 규칙이 협의 기록에 따로 있는 신호 — `xsig_track.py`가 자동 채점·올림·내림을 하지 않고 `--promote`도 거절. `panic_rebound_loser`(재판정: 등록 뒤 새 독립 공포 국면 3회 이상, 자동 승격 없음)와 `hold_warning`(status `prereg`, 2026-12-14 이후 자료만, 판정: 24개월 경과 + 독립 2,000건·분기 12 이상이 둘 다 찬 첫 분기 말 한 번).
+- 매일 기록: `panic_rebound_loser`는 ^VIX·전 종목 시장 폭이 필요해 `compute()` 대신 `engine._finish` 끝에서 `xsig.panic_rebound_loser_day()`를 한 번(추가 메모리 약 1.3MB, 0.1초) → `data/xsig/log/<기준일>.json`의 `on.panic_rebound_loser`·`mkt.panic_rebound_loser`. 값 일치 `tests/turnpts_shadow_consistency.py`(불일치 0).
+- 월간에 몰아 계산하는 법(재판정 준비·기록이 빠졌을 때): 로그의 `mkt…state` 참인 날로 등록 뒤 공포 국면을 센다(독립 국면을 끊는 정의는 재판정 협의에서) → 3회 이상이면 `on…` 종목·날로 `turnpts.py` 틀의 P2·P1을 계산해 협의. 빠진 날은 공동 시세 풀로 같은 식을 그 구간만 다시 돌려 메운다.
+
 ## 8. 파일
-`chart/data/xsig_registry.json`(등록부) · `chart/tools/xsig.py`(매일 계산) · `xsig_gate.py`(월간 관문) · `xsig_track.py`(실시간 채점·올림/내림) · `tvpicks.py`(수식·백테스트 원본) · `tests/xsig_consistency.py`(1000봉=전체 값 일치) · `tests/tvpicks_lookahead.py`(룩어헤드) · `chart/xsig.js`(화면) · `data/xsig/log/`(매일 켜진 종목) · `db/xsig/prereg|gate|track/`(월간 기록).
+`chart/data/xsig_registry.json`(등록부) · `chart/tools/xsig.py`(매일 계산) · `xsig_gate.py`(월간 관문) · `xsig_track.py`(실시간 채점·올림/내림) · `tvpicks.py`(수식·백테스트 원본) · `tests/xsig_consistency.py`(1000봉=전체 값 일치) · `tests/tvpicks_lookahead.py`(룩어헤드) · `chart/xsig.js`(화면) · `data/xsig/log/`(매일 켜진 종목) · `db/xsig/prereg|gate|track/`(월간 기록) · 변곡점 회차 `chart/TURNPTS.md`·`db/turnpts/`·`tools/turnpts*.py`·`tests/turnpts_shadow_consistency.py`.

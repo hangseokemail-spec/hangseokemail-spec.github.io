@@ -159,6 +159,8 @@ def main():
     S = {s['id']: s for s in reg['signals']}
     if a.promote:
         s = S[a.promote]
+        if s.get('track') == 'council':
+            sys.exit('이 신호는 협의 판정 신호(track: council)라 자동 올림 길을 쓰지 않습니다 — chart/TURNPTS.md')
         if not (s.get('live') or {}).get('ready') or not a.review:
             sys.exit('올림 준비(ready) 상태와 검토 기록 경로(--review)가 둘 다 있어야 합니다')
         s.update(status='shown', shown_at=str(today), review=a.review.split(','))
@@ -166,7 +168,8 @@ def main():
         reg['updated'] = str(today)
         json.dump(reg, open(REG, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('표시로 올림', a.promote); return
-    live = [s for s in reg['signals'] if s.get('status') in ('shadow', 'shown')]
+    # track:"council"(변곡점 회차 panic_rebound_loser 등) — 판정 규칙이 협의 기록에 따로 있어(자동 올림·내림 없음) 여기서 채점·상태 변경을 하지 않는다.
+    live = [s for s in reg['signals'] if s.get('status') in ('shadow', 'shown') and s.get('track') != 'council']
     logs = {}
     for f in sorted(glob.glob(os.path.join(LOG, '*.json'))):
         try:

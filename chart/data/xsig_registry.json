@@ -3,7 +3,7 @@
  "version": 1,
  "updated": "2026-12-13",
  "display": "on",
- "N_tests": 50,
+ "N_tests": 110,
  "thresholds": {
   "t_main": "max(3.3, z(0.05/N 양측))",
   "t_each": 2.5,
@@ -33,12 +33,47 @@
    "by": "Claude 7 + GPT 아스트라 6.3 7, 협의 Claude·GPT·Fable",
    "council": "core/council/2026-12-13-chart-ta/",
    "result": "chart/db/tvpicks/"
+  },
+  {
+   "id": "2026-12-turnpts",
+   "month": "2026-12",
+   "kind": "turnpts",
+   "title": "변곡점 신호 검증",
+   "date": "2026-12-13",
+   "asof": "2026-12-11",
+   "candidates": 33,
+   "buy": 19,
+   "sell": 14,
+   "stock": 26,
+   "market": 7,
+   "tests": 110,
+   "tests_added": 60,
+   "tests_note": "1차 21개×2(42, N 50→92) + 2차 12개(17, N→109) + hold_warning 1(N→110)",
+   "shown": 0,
+   "shadow": 1,
+   "rejected": 32,
+   "prereg": 1,
+   "by": "후보 Fable·아스트라 각자(1차 21) + 석스님 전달 GPT 조사 중 새것과 시장 시점(2차 12) · 백테스트 Opus 2명 · 결정 Fable·아스트라 협의",
+   "council": "core/council/2026-12-13-turnpts/",
+   "final": "core/council/2026-12-13-turnpts/final.md",
+   "result": "chart/db/turnpts/",
+   "doc": "chart/TURNPTS.md",
+   "screen": {
+    "title": "변곡점 신호 검증 · 2026.12.11 자료 기준",
+    "text": "바닥과 꼭지를 알려 준다는 신호 33개(매수 19, 매도 14)를 미리 정해 둔 기준으로 시험했습니다. 기준을 통과한 신호는 0개여서 차트에 변곡점 표시는 넣지 않았습니다. 1개(공포가 풀릴 때 많이 빠진 종목의 반등)는 화면에 내지 않고 기록만 하며 지켜봅니다. 거래량이 터진 급락은 흔히 바닥 신호로 불리지만, 이 자료에서는 비슷하게 빠진 다른 종목보다 반등이 오히려 덜 나왔습니다. 이것도 아직 확인된 사실이 아니어서 앞으로 쌓이는 자료로 다시 시험합니다. 지금 차트의 표시와 점수는 그대로입니다."
+   },
+   "table_note": "종목 신호: P2 = 진입 뒤 20거래일 안에 ±2×ATR 장벽 중 기대 쪽(매수 위·매도 아래)에 먼저 닿을 확률이 기존 지표 통제 뒤 얼마나 달라졌나(%p), 날짜 고정효과·분기 군집 t. 안/밖 = 2004~16 / 2017~. 시장 신호: SPY 20일 수익이 모든 날보다 얼마나 달랐나(독립 사건). 통과 기준 t ≥ 3.46(1차)·3.50(2차)."
   }
  ],
  "changes": [
   {
    "date": "2026-12-13",
    "what": "첫 회차 — 14개 시험, 공식 채택 0, 그림자 2(tsv_bull·kalman_dn)"
+  },
+  {
+   "date": "2026-12-13",
+   "round": "2026-12-turnpts",
+   "what": "변곡점 신호 회차 — 33개(매수 19·매도 14) 시험, 사전 기준 통과 0 → 차트 표시 0 · 그림자 1(panic_rebound_loser, 화면 0) · 기각 32 · 새 가설 hold_warning 사전 등록(2026-12-14 이후 자료만, 화면 0). 누적 검정 50 → 110"
   }
  ],
  "signals": [
@@ -390,6 +425,1232 @@
     "url": "https://www.tradingview.com/script/L0AIiLvH-Pivot-Point-Supertrend/"
    },
    "why_status": "상태 전략 샤프 0.82 < 200일선 0.93, 전환 사건 효과 없음",
+   "rev": 1
+  },
+  {
+   "id": "spring_reclaim",
+   "round": "2026-12-turnpts",
+   "name": "스프링(직전 저점을 깨고 종가로 되찾음)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 +0.33%p (t 0.66) · 안/밖 t 1.73/−0.58",
+   "nums": {
+    "n": 10371,
+    "p2": [
+     0.33,
+     0.66
+    ],
+    "p2_t_is": 1.73,
+    "p2_t_oos": -0.58,
+    "p1": [
+     0.152,
+     1.6
+    ],
+    "indep_t": 0.48,
+    "years_same": 0.59,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "기대 방향이지만 약함 — 표본 밖 부호 반대, 해마다 + 59%",
+   "source": {
+    "title": "스프링(직전 저점을 깨고 종가로 되찾음)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "spring_reclaim_g",
+   "round": "2026-12-turnpts",
+   "name": "지지선 이탈 뒤 당일 회복",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.38%p (t −0.96) · 안/밖 t −1.24/−0.18",
+   "nums": {
+    "n": 39836,
+    "p2": [
+     -0.384,
+     -0.96
+    ],
+    "p2_t_is": -1.24,
+    "p2_t_oos": -0.18,
+    "p1": [
+     0.057,
+     0.69
+    ],
+    "indep_t": -1.21,
+    "years_same": 0.41,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음, 해마다 + 41%",
+   "source": {
+    "title": "지지선 이탈 뒤 당일 회복",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "sell_climax",
+   "round": "2026-12-turnpts",
+   "name": "투매 절정 반전(거래량 터진 신저가에서 종가 회복)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −2.76%p (t −3.84) · 안/밖 t −3.18/−2.30 · 독립 t −3.52",
+   "nums": {
+    "n": 5373,
+    "p2": [
+     -2.762,
+     -3.84
+    ],
+    "p2_t_is": -3.18,
+    "p2_t_oos": -2.3,
+    "p1": [
+     -0.151,
+     -1.06
+    ],
+    "indep_t": -3.52,
+    "years_same": 0.14,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "기대와 반대로 유의 — 바닥 신호로 쓰면 오히려 덜 오름. 매수 보류 가설(hold_warning) 구성 신호",
+   "source": {
+    "title": "투매 절정 반전(거래량 터진 신저가에서 종가 회복)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "supply_test",
+   "round": "2026-12-turnpts",
+   "name": "투매 저점의 저거래량 재시험",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.89%p (t −0.86) · 안/밖 t −0.46/−0.89",
+   "nums": {
+    "n": 3065,
+    "p2": [
+     -0.894,
+     -0.86
+    ],
+    "p2_t_is": -0.46,
+    "p2_t_oos": -0.89,
+    "p1": [
+     -0.191,
+     -0.93
+    ],
+    "indep_t": -1.48,
+    "years_same": 0.41,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음",
+   "source": {
+    "title": "투매 저점의 저거래량 재시험",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "night_dn_day_up",
+   "round": "2026-12-turnpts",
+   "name": "밤에 빠지고 낮에 받는 엇갈림",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.62%p (t −0.84) · 안/밖 t 0.96/−1.84",
+   "nums": {
+    "n": 10205,
+    "p2": [
+     -0.622,
+     -0.84
+    ],
+    "p2_t_is": 0.96,
+    "p2_t_oos": -1.84,
+    "p1": [
+     0.077,
+     0.6
+    ],
+    "indep_t": -1.07,
+    "years_same": 0.41,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음, 표본 안·밖 부호 반대",
+   "source": {
+    "title": "밤에 빠지고 낮에 받는 엇갈림",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "resid_rev_quiet",
+   "round": "2026-12-turnpts",
+   "name": "조용한 잔차 급락(시장 탓 아닌 5일 낙폭)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.11%p (t −0.15) · 안/밖 t −0.59/0.18",
+   "nums": {
+    "n": 9094,
+    "p2": [
+     -0.114,
+     -0.15
+    ],
+    "p2_t_is": -0.59,
+    "p2_t_oos": 0.18,
+    "p1": [
+     -0.049,
+     -0.35
+    ],
+    "indep_t": 0.28,
+    "years_same": 0.45,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음",
+   "source": {
+    "title": "조용한 잔차 급락(시장 탓 아닌 5일 낙폭)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "residual_snapback",
+   "round": "2026-12-turnpts",
+   "name": "시장·섹터로 설명 안 되는 급락의 반전",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −2.89%p (t −3.43) · 안/밖 t −3.14/−1.83 · 독립 t −3.57",
+   "nums": {
+    "n": 7989,
+    "p2": [
+     -2.894,
+     -3.43
+    ],
+    "p2_t_is": -3.14,
+    "p2_t_oos": -1.83,
+    "p1": [
+     -0.525,
+     -2.79
+    ],
+    "indep_t": -3.57,
+    "years_same": 0.27,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "기대와 반대로 유의(P1도 t −2.79). 매수 보류 가설 구성 신호",
+   "source": {
+    "title": "시장·섹터로 설명 안 되는 급락의 반전",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "panic_rebound_loser",
+   "round": "2026-12-turnpts",
+   "name": "공포 뒤 시장 폭 회복 때의 낙폭 과대주(52주 −30%)",
+   "status": "shadow",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 +7.11%p (t 2.54) · 안/밖 t 1.81/1.70 · 독립 t 2.37",
+   "nums": {
+    "n": 3792,
+    "p2": [
+     7.109,
+     2.54
+    ],
+    "p2_t_is": 1.81,
+    "p2_t_oos": 1.7,
+    "p1": [
+     0.901,
+     1.67
+    ],
+    "indep_t": 2.37,
+    "years_same": 0.89,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "그림자: 33개 중 유일하게 기대 방향이지만 기준 t 3.46 미달, 표본 안·밖 각 2.5 미달, 사건이 위기 9개 해에 몰림 → 그림자(화면 0, 기록만)",
+   "source": {
+    "title": "공포 뒤 시장 폭 회복 때의 낙폭 과대주(52주 −30%)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1,
+   "track": "council",
+   "hide": true,
+   "horizon": 20,
+   "expect_sign": 1,
+   "shadow_start": "2026-12-14",
+   "plain": "VIX가 최근 10일 안에 30 이상이었고, 시장 폭(517종목 중 50일선 위 비율)이 10일 최저 25% 이하에서 25%p 넘게 회복한 날, 52주 고점 대비 −30% 이하인 종목(첫날만)",
+   "formula": "chart/tools/turnpts_buy.py panic_rebound_loser: bmin = breadth50.rolling(10).min(); state = (VIX.rolling(10).max() ≥ 30) & (bmin ≤ 0.25) & (breadth50 − bmin ≥ 0.25); dd = c / c.rolling(252).max() − 1; F = state & (dd ≤ −0.30); 사건 = F & ~F.shift(1)",
+   "review_rule": "재판정은 기간이 아니라 등록 뒤 새 독립 공포 국면 3회 이상 쌓였을 때(Fable). 6개월 시점엔 계산·기록 점검만. 자동 승격 없음 — 판정은 그때 새 협의",
+   "auto_promote": false,
+   "screen": 0,
+   "log": "매일: chart-daily → engine._finish → xsig.panic_rebound_loser_day → data/xsig/log/<기준일>.json 의 on.panic_rebound_loser(켜진 종목)·mkt.panic_rebound_loser(그날 VIX 10일 최고·시장 폭·공포 상태). 자동 채점(xsig_track.py)은 track:council이라 건너뜀"
+  },
+  {
+   "id": "breadth_thrust_low",
+   "round": "2026-12-turnpts",
+   "name": "시장 폭 급회복에 동참한 저점 종목",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.39%p (t −0.20) · 안/밖 t −0.58/0.65",
+   "nums": {
+    "n": 3922,
+    "p2": [
+     -0.39,
+     -0.2
+    ],
+    "p2_t_is": -0.58,
+    "p2_t_oos": 0.65,
+    "p1": [
+     -0.296,
+     -0.78
+    ],
+    "indep_t": 0.02,
+    "years_same": 0.36,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음",
+   "source": {
+    "title": "시장 폭 급회복에 동참한 저점 종목",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "mkt_low_higher_low",
+   "round": "2026-12-turnpts",
+   "name": "시장 신저가 때 저점을 높인 낙폭 종목",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −1.79%p (t −1.81) · 안/밖 t −1.07/−1.41",
+   "nums": {
+    "n": 10361,
+    "p2": [
+     -1.794,
+     -1.81
+    ],
+    "p2_t_is": -1.07,
+    "p2_t_oos": -1.41,
+    "p1": [
+     -0.813,
+     -3.94
+    ],
+    "indep_t": -1.59,
+    "years_same": 0.36,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "P1이 반대 부호로 유의(−0.81%p, t −3.94) — 7/29에 87종목 켜져 '언제'는 짚었지만 '어느 종목'은 못 고름",
+   "source": {
+    "title": "시장 신저가 때 저점을 높인 낙폭 종목",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "avwap_reclaim",
+   "round": "2026-12-turnpts",
+   "name": "급락 기준점 평균 거래가격(AVWAP) 재탈환",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −2.69%p (t −3.99) · 안/밖 t −4.05/−1.89 · 독립 t −4.12",
+   "nums": {
+    "n": 5726,
+    "p2": [
+     -2.688,
+     -3.99
+    ],
+    "p2_t_is": -4.05,
+    "p2_t_oos": -1.89,
+    "p1": [
+     -0.351,
+     -2.12
+    ],
+    "indep_t": -4.12,
+    "years_same": 0.23,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "기대와 반대로 유의. 매수 보류 가설 구성 신호",
+   "source": {
+    "title": "급락 기준점 평균 거래가격(AVWAP) 재탈환",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_buy.json",
+   "rev": 1
+  },
+  {
+   "id": "wvf_fade",
+   "round": "2026-12-turnpts",
+   "name": "윌리엄스 빅스 픽스 공포 정점 꺾임",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 2,
+   "key": "P2 −0.78%p (t −3.12) · 안/밖 t −3.29/−1.34 · 독립 t −1.91",
+   "nums": {
+    "n": 96453,
+    "p2": [
+     -0.777,
+     -3.12
+    ],
+    "p2_t_is": -3.29,
+    "p2_t_oos": -1.34,
+    "p1": [
+     -0.071,
+     -1.6
+    ],
+    "indep_t": -1.91,
+    "years_same": 0.27,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "기대와 반대 — 표본 안·밖·5일 모두 음수, 종목당 연 9.5회로 잦음",
+   "source": {
+    "title": "CM Williams Vix Fix V3(ChrisMoody)",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_buy2.json",
+   "rev": 1
+  },
+  {
+   "id": "dc_up",
+   "round": "2026-12-turnpts",
+   "name": "변동성(3×ATR) 대비 방향 전환 — 상승",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 2,
+   "key": "P2 −0.46%p (t −1.14) · 안/밖 t −2.01/−0.19",
+   "nums": {
+    "n": 39633,
+    "p2": [
+     -0.455,
+     -1.14
+    ],
+    "p2_t_is": -2.01,
+    "p2_t_oos": -0.19,
+    "p1": [
+     -0.11,
+     -1.35
+    ],
+    "indep_t": -1.15,
+    "years_same": 0.32,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "근거 부족, 표본 밖 효과 없음",
+   "source": {
+    "title": "Intrinsic Event / Directional Change",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_buy2.json",
+   "rev": 1
+  },
+  {
+   "id": "shock_vol_dn",
+   "round": "2026-12-turnpts",
+   "name": "8% 넘는 급락 + 거래량 3배",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 2,
+   "key": "P2 −4.06%p (t −3.80) · 안/밖 t −2.35/−2.92 · 독립 t −4.34 · 5일 −0.11%p",
+   "nums": {
+    "n": 3160,
+    "p2": [
+     -4.06,
+     -3.8
+    ],
+    "p2_t_is": -2.35,
+    "p2_t_oos": -2.92,
+    "p1": [
+     -0.895,
+     -2.65
+    ],
+    "indep_t": -4.34,
+    "years_same": 0.18,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "기대와 반대로 유의 — Kudryavtsev(2019) '거래량 큰 급락 뒤 5일 +' 재현 안 됨(5일 −0.11%p). 매수 보류 가설 구성 신호",
+   "source": {
+    "title": "Kudryavtsev(2019)",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_buy2.json",
+   "rev": 1
+  },
+  {
+   "id": "m_undercut",
+   "round": "2026-12-turnpts",
+   "name": "SPY 기존 저점 회복(터틀 수프)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 −0.19%p (t −0.45) · 2022~ −0.83%p · 정밀도 27%",
+   "nums": {
+    "n": 151,
+    "diff": [
+     -0.185,
+     -0.45
+    ],
+    "t_is": -0.12,
+    "t_oos": -0.64,
+    "p22": [
+     -0.825,
+     -0.87,
+     23
+    ],
+    "boot_p": 0.5645,
+    "capture": 69.8,
+    "precision": 26.6,
+    "lag": 1.62,
+    "false_per_year": 7.05,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "1993~2021 검증(GPT 조사)과 달리 그 검증에 안 쓰인 2022~ 자료에서 반대(−0.83%p)",
+   "source": {
+    "title": "Turtle Soup / Undercut & Rally",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "m_wvf_fade",
+   "round": "2026-12-turnpts",
+   "name": "SPY 빅스 픽스 꺾임",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 −0.17%p (t −0.54) · 2022~ −0.90%p · 정밀도 23%",
+   "nums": {
+    "n": 204,
+    "diff": [
+     -0.171,
+     -0.54
+    ],
+    "t_is": -0.28,
+    "t_oos": -0.59,
+    "p22": [
+     -0.903,
+     -1.13,
+     31
+    ],
+    "boot_p": 0.499,
+    "capture": 69.8,
+    "precision": 23.4,
+    "lag": 2.17,
+    "false_per_year": 8.74,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "효과 없음, 정밀도 23%, 연 헛신호 8.7회",
+   "source": {
+    "title": "CM Williams Vix Fix V3(ChrisMoody)",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "m_dc_up",
+   "round": "2026-12-turnpts",
+   "name": "SPY 방향 전환 — 상승",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 +0.27%p (t 0.81) · 2022~ +1.19%p · 정밀도 44%",
+   "nums": {
+    "n": 128,
+    "diff": [
+     0.27,
+     0.81
+    ],
+    "t_is": 0.34,
+    "t_oos": 0.96,
+    "p22": [
+     1.194,
+     1.24,
+     18
+    ],
+    "boot_p": 0.4335,
+    "capture": 52.6,
+    "precision": 44.4,
+    "lag": 6.16,
+    "false_per_year": 2.23,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "관문 미달, 극값보다 평균 6.2일 늦음",
+   "source": {
+    "title": "Intrinsic Event / Directional Change",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "m_gauge",
+   "round": "2026-12-turnpts",
+   "name": "시장 바닥 계기판(신저가 때 켜진 종목 비율)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 −0.64%p (t −0.85) · 2022~ −0.75%p · 정밀도 28%",
+   "nums": {
+    "n": 68,
+    "diff": [
+     -0.643,
+     -0.85
+    ],
+    "t_is": -0.63,
+    "t_oos": -0.6,
+    "p22": [
+     -0.752,
+     -0.56,
+     22
+    ],
+    "boot_p": 0.342,
+    "capture": 55.3,
+    "precision": 28.1,
+    "lag": 1.98,
+    "false_per_year": 5.35,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "7월 제외 표본 안·밖 모두 음수 — 계기판 접음(당시 구성 종목 복원판 같은 새 재료가 생기면 새 가설로)",
+   "source": {
+    "title": "Fable 1차 협의(7월 사례에서 나온 가설)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "m_zweig",
+   "round": "2026-12-turnpts",
+   "name": "츠바이크 시장 폭 급반등(517종목 판)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 −0.48%p (t −0.55) · 2022~ −2.22%p · 정밀도 73%",
+   "nums": {
+    "n": 33,
+    "diff": [
+     -0.484,
+     -0.55
+    ],
+    "t_is": 0.12,
+    "t_oos": -0.95,
+    "p22": [
+     -2.223,
+     -0.6,
+     4
+    ],
+    "boot_p": 0.5165,
+    "capture": 32.1,
+    "precision": 73.3,
+    "lag": 6.35,
+    "false_per_year": 0.52,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "정밀도 73%지만 효과 음수, 표본 밖 독립 사건 8건으로 근거 부족",
+   "source": {
+    "title": "Zweig Breadth Thrust",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "upthrust_fail",
+   "round": "2026-12-turnpts",
+   "name": "돌파 실패(60일 고점을 넘었다가 종가로 내줌)",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.43%p (t −1.13) · 안/밖 t −0.69/−1.02",
+   "nums": {
+    "n": 13276,
+    "p2": [
+     -0.433,
+     -1.13
+    ],
+    "p2_t_is": -0.69,
+    "p2_t_oos": -1.02,
+    "p1": [
+     -0.006,
+     -0.1
+    ],
+    "indep_t": -1.06,
+    "years_same": 0.45,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음",
+   "source": {
+    "title": "돌파 실패(60일 고점을 넘었다가 종가로 내줌)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "upthrust_reject",
+   "round": "2026-12-turnpts",
+   "name": "저항선 돌파 뒤 당일 실패",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 +0.08%p (t 0.28) · 안/밖 t 1.11/−0.62",
+   "nums": {
+    "n": 58090,
+    "p2": [
+     0.083,
+     0.28
+    ],
+    "p2_t_is": 1.11,
+    "p2_t_oos": -0.62,
+    "p1": [
+     -0.032,
+     -0.83
+    ],
+    "indep_t": 0.19,
+    "years_same": 0.68,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음 — 7월 자기 고점 ±5일 적중 42%도 우연 기대 23%의 약 2배 수준",
+   "source": {
+    "title": "저항선 돌파 뒤 당일 실패",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "buy_climax",
+   "round": "2026-12-turnpts",
+   "name": "매수 절정(거래량 터진 신고가에서 종가 밀림)",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.62%p (t −0.46) · 안/밖 t −0.02/−0.59",
+   "nums": {
+    "n": 1357,
+    "p2": [
+     -0.624,
+     -0.46
+    ],
+    "p2_t_is": -0.02,
+    "p2_t_oos": -0.59,
+    "p1": [
+     0.234,
+     0.44
+    ],
+    "indep_t": -0.58,
+    "years_same": 0.5,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음, 사건 적음",
+   "source": {
+    "title": "매수 절정(거래량 터진 신고가에서 종가 밀림)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "climax_stall",
+   "round": "2026-12-turnpts",
+   "name": "대량 거래에도 가격 전진 실패",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.06%p (t −0.03) · 안/밖 t −0.26/0.17",
+   "nums": {
+    "n": 578,
+    "p2": [
+     -0.055,
+     -0.03
+    ],
+    "p2_t_is": -0.26,
+    "p2_t_oos": 0.17,
+    "p1": [
+     -0.413,
+     -1.38
+    ],
+    "indep_t": 0.05,
+    "years_same": 0.38,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음, 사건 578건으로 적음",
+   "source": {
+    "title": "대량 거래에도 가격 전진 실패",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "night_up_day_dn",
+   "round": "2026-12-turnpts",
+   "name": "밤에 오르고 낮에 파는 엇갈림",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 +0.07%p (t 0.09) · 안/밖 t −0.30/0.29",
+   "nums": {
+    "n": 12914,
+    "p2": [
+     0.069,
+     0.09
+    ],
+    "p2_t_is": -0.3,
+    "p2_t_oos": 0.29,
+    "p1": [
+     -0.139,
+     -1.08
+    ],
+    "indep_t": 0.22,
+    "years_same": 0.41,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음",
+   "source": {
+    "title": "밤에 오르고 낮에 파는 엇갈림",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "max_lottery",
+   "round": "2026-12-turnpts",
+   "name": "복권형 급등 누적(한 달 최대 일간 수익 상위 5%)",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −0.13%p (t −0.29) · 안/밖 t −0.97/0.41",
+   "nums": {
+    "n": 12452,
+    "p2": [
+     -0.131,
+     -0.29
+    ],
+    "p2_t_is": -0.97,
+    "p2_t_oos": 0.41,
+    "p1": [
+     0.162,
+     1.07
+    ],
+    "indep_t": -0.02,
+    "years_same": 0.5,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음",
+   "source": {
+    "title": "복권형 급등 누적(한 달 최대 일간 수익 상위 5%)",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "dist_cluster",
+   "round": "2026-12-turnpts",
+   "name": "고점 근처 분산일 누적",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 +0.14%p (t 0.19) · 안/밖 t 0.86/−1.01",
+   "nums": {
+    "n": 8064,
+    "p2": [
+     0.135,
+     0.19
+    ],
+    "p2_t_is": 0.86,
+    "p2_t_oos": -1.01,
+    "p1": [
+     -0.091,
+     -0.67
+    ],
+    "indep_t": -0.42,
+    "years_same": 0.55,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "효과 없음, 표본 안·밖 부호 반대",
+   "source": {
+    "title": "고점 근처 분산일 누적",
+    "picked_by": "Fable"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "parabolic_break",
+   "round": "2026-12-turnpts",
+   "name": "가속 상승 뒤 직전 이틀 저점 붕괴",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −4.44%p (t −1.73) · 안/밖 t −3.01/−0.22",
+   "nums": {
+    "n": 367,
+    "p2": [
+     -4.44,
+     -1.73
+    ],
+    "p2_t_is": -3.01,
+    "p2_t_oos": -0.22,
+    "p1": [
+     -0.143,
+     -0.32
+    ],
+    "indep_t": -1.73,
+    "years_same": 0.5,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "기대와 반대 방향, 사건 367건으로 적음",
+   "source": {
+    "title": "가속 상승 뒤 직전 이틀 저점 붕괴",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "sector_nonconfirm",
+   "round": "2026-12-turnpts",
+   "name": "동종 종목 참여가 줄어든 신고가의 반전",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 +1.24%p (t 1.97) · 안/밖 t 3.03/0.28",
+   "nums": {
+    "n": 6320,
+    "p2": [
+     1.244,
+     1.97
+    ],
+    "p2_t_is": 3.03,
+    "p2_t_oos": 0.28,
+    "p1": [
+     -0.111,
+     -0.84
+    ],
+    "indep_t": 1.67,
+    "years_same": 0.68,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "표본 안 t 3.03 → 밖 0.28, P1 부호 반대 — 표본 안 과적합 모양(아스트라 1차 그림자안 → 최종 기각)",
+   "source": {
+    "title": "동종 종목 참여가 줄어든 신고가의 반전",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "failed_rally_test",
+   "round": "2026-12-turnpts",
+   "name": "고점 대량 매도 뒤 약한 재도전 실패",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 1,
+   "key": "P2 −3.62%p (t −2.46) · 안/밖 t −1.30/−2.15 · 독립 t −2.40",
+   "nums": {
+    "n": 1129,
+    "p2": [
+     -3.623,
+     -2.46
+    ],
+    "p2_t_is": -1.3,
+    "p2_t_oos": -2.15,
+    "p1": [
+     0.061,
+     0.24
+    ],
+    "indep_t": -2.4,
+    "years_same": 0.4,
+    "gate_N": 92,
+    "gate_t": 3.458
+   },
+   "why_status": "기대와 반대 방향",
+   "source": {
+    "title": "고점 대량 매도 뒤 약한 재도전 실패",
+    "picked_by": "아스트라"
+   },
+   "result": "chart/db/turnpts/result_sell.json",
+   "rev": 1
+  },
+  {
+   "id": "dc_down",
+   "round": "2026-12-turnpts",
+   "name": "변동성(3×ATR) 대비 방향 전환 — 하락",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 2,
+   "key": "P2 +0.38%p (t 1.20) · 안/밖 t 1.49/0.23",
+   "nums": {
+    "n": 39686,
+    "p2": [
+     0.377,
+     1.2
+    ],
+    "p2_t_is": 1.49,
+    "p2_t_oos": 0.23,
+    "p1": [
+     -0.02,
+     -0.3
+    ],
+    "indep_t": 1.13,
+    "years_same": 0.59,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "관문 미달, 표본 밖 효과 없음",
+   "source": {
+    "title": "Intrinsic Event / Directional Change",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_sell2.json",
+   "rev": 1
+  },
+  {
+   "id": "shock_vol_up",
+   "round": "2026-12-turnpts",
+   "name": "8% 넘는 급등 + 거래량 3배",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 2,
+   "key": "P2 −2.91%p (t −3.26) · 안/밖 t −2.94/−1.76 · 독립 t −3.55",
+   "nums": {
+    "n": 3127,
+    "p2": [
+     -2.907,
+     -3.26
+    ],
+    "p2_t_is": -2.94,
+    "p2_t_oos": -1.76,
+    "p1": [
+     -0.356,
+     -1.31
+    ],
+    "indep_t": -3.55,
+    "years_same": 0.27,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "기대와 반대 방향(급등 뒤 오히려 덜 빠짐)",
+   "source": {
+    "title": "Kudryavtsev(2019)",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_sell2.json",
+   "rev": 1
+  },
+  {
+   "id": "m_sfp",
+   "round": "2026-12-turnpts",
+   "name": "SPY 신고가 돌파 실패(SFP)",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 +0.20%p (t 0.83) · 2022~ +0.74%p · 정밀도 11%",
+   "nums": {
+    "n": 227,
+    "diff": [
+     0.199,
+     0.83
+    ],
+    "t_is": 0.38,
+    "t_oos": 0.95,
+    "p22": [
+     0.742,
+     1.2,
+     31
+    ],
+    "boot_p": 0.396,
+    "capture": 57.8,
+    "precision": 10.8,
+    "lag": 1.36,
+    "false_per_year": 16.95,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "기대와 반대(+0.20%p), 연 헛신호 17회",
+   "source": {
+    "title": "Swing Failure Pattern",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "m_dc_down",
+   "round": "2026-12-turnpts",
+   "name": "SPY 방향 전환 — 하락",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "시장",
+   "set": 2,
+   "key": "SPY 20일 +0.30%p (t 0.65) · 2022~ −1.02%p · 정밀도 36%",
+   "nums": {
+    "n": 123,
+    "diff": [
+     0.3,
+     0.65
+    ],
+    "t_is": 0.79,
+    "t_oos": -0.13,
+    "p22": [
+     -1.019,
+     -1.06,
+     19
+    ],
+    "boot_p": 0.416,
+    "capture": 41.4,
+    "precision": 35.8,
+    "lag": 6.67,
+    "false_per_year": 2.56,
+    "gate_N": 109,
+    "gate_t": 3.504
+   },
+   "why_status": "기대와 반대(+0.30%p), 평균 6.7일 늦음",
+   "source": {
+    "title": "Intrinsic Event / Directional Change",
+    "picked_by": "석스님 전달 GPT 조사"
+   },
+   "result": "chart/db/turnpts/result_mkt.json",
+   "rev": 1
+  },
+  {
+   "id": "hold_warning",
+   "round": "2026-12-turnpts",
+   "name": "급락형 바닥 신호 뒤 반등 약함(매수 보류)",
+   "status": "prereg",
+   "side": "warn",
+   "turn": "buy",
+   "scope": "종목",
+   "track": "council",
+   "hide": true,
+   "screen": 0,
+   "auto_promote": false,
+   "registered": "2026-12-13",
+   "data_from": "2026-12-14",
+   "tests_add": 1,
+   "components": [
+    "sell_climax",
+    "residual_snapback",
+    "avwap_reclaim",
+    "shock_vol_dn"
+   ],
+   "definition": "sell_climax·residual_snapback·avwap_reclaim·shock_vol_dn 원식 동결, 넷 중 하나라도 켜진 날 = 사건, 같은 종목 20거래일 간격 독립. 검정 1개 추가(N 109 → 110). 뜻은 '떨어진다'가 아니라 '비슷하게 빠진 종목보다 반등이 덜하다'.",
+   "primary": "P2(위 장벽 먼저) 계수 ≤ −2%p 이고 t ≤ −(그때 N 본페로니, 지금 3.5 안팎)(Fable) 그리고 통제 뒤 20일 초과 수익 차이 음수, 전반기·후반기 모두 음수(아스트라) + 네 구성 신호 계수 모두 음수.",
+   "judge_when": "등록 24개월 경과(아스트라) 그리고 독립 사건 2,000건·사건 분기 12개 이상(Fable)이 둘 다 찬 첫 분기 말에 한 번. 중간엔 건수·오류만. 부트스트랩 쓰면 100,000회.",
+   "after_pass": "통과해도 자동 표시 아님 — 그때 새 협의.",
+   "why_status": "사전 등록 — 2026-12-14 이후 자료만, 화면 0",
+   "source": {
+    "title": "변곡점 협의 최종(final.md) 새 가설",
+    "picked_by": "Fable·아스트라 합의"
+   },
    "rev": 1
   }
  ]

@@ -503,7 +503,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
             print("섹터 수익률 계산 실패", repr(e))
     os.makedirs(os.path.join(ROOT, "data", "t"), exist_ok=True)
     index, snap, live_rows, dropped = [], [], [], []
-    xreg, xrows = XS.registry(), {}
+    xreg, xrows, xpcl = XS.registry(), {}, {}   # xpcl: 시장 문맥 그림자(panic_rebound_loser)용 최근 종가 — 비자동 종목만 320봉(약 1.3MB)
     try:
         spy_px = F.load_px(px_dir, "SPY")
     except Exception:
@@ -537,6 +537,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         try:   # 검증된 보조 신호(그림자·표시) — 백테스트와 같은 수식. 실패해도 판정은 그대로
             res["xsig"] = XS.compute(df, spy_px[spy_px.index <= last_day] if spy_px is not None else None, xreg)
             if not res.get("auto"): xrows[tk] = res["xsig"]
+            if not res.get("auto") and not intraday and len(df) >= 300: xpcl[tk] = df["close"].iloc[-XS.PANIC_BARS:]
         except Exception as e:
             print("보조 신호 실패", tk, repr(e))
         vw = res["view"]
@@ -595,8 +596,17 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         except Exception as e:
             print("TOP10 실패", repr(e))
         if log and len(xrows) > 300:   # 보조 신호 그림자·표시 기록(실시간 채점용, chart/XSIG.md) — 전 종목 판만
+            xex, xmk = {}, {}
+            try:   # 변곡점 회차 그림자 panic_rebound_loser — ^VIX·전 종목 시장 폭이 필요해 하루 한 번 여기서(기록만, 화면 0 — chart/TURNPTS.md)
+                if any(s_.get("id") == "panic_rebound_loser" and s_.get("status") == "shadow" for s_ in xreg.get("signals", [])):
+                    vx_ = F.load_px(px_dir, "^VIX")   # 원 날짜 그대로(백테스트 turnpts와 같게 — m.vix는 SPY 날짜로 메운 값)
+                    vx_ = vx_.close[vx_.index <= last_day] if vx_ is not None else None
+                    on_, mk_ = XS.panic_rebound_loser_day(xpcl, vx_)
+                    xex["panic_rebound_loser"], xmk["panic_rebound_loser"] = on_, mk_
+            except Exception as e:
+                print("변곡점 그림자 계산 실패", repr(e))
             try:
-                XS.log_day(str(last_day.date()), xrows)
+                XS.log_day(str(last_day.date()), xrows, extra=xex, mkt=xmk)
             except Exception as e:
                 print("보조 신호 기록 실패", repr(e))
         if log:

@@ -50,9 +50,28 @@
       ${s.shadow_start ? `<p class="xsig-sm">그림자 시작 ${e(s.shadow_start)} · 다음 판정 ${e(s.review_after || '')}${s.live ? ` · 실시간 사건 ${e(s.live.n)}건, ${tn([s.live.coef, s.live.t])}` : ''}</p>` : ''}
       <p class="xsig-sm">출처 ${s.source && s.source.url ? `<a href="${e(s.source.url)}" target="_blank" rel="noopener">${e(s.source.title)}</a>` : e((s.source || {}).title)} · ${e((s.source || {}).author || '')} · 고른 쪽 ${e((s.source || {}).picked_by || '')}</p></section>`;
   }
+  // 변곡점 신호 검증(2026-12-13 석스님 "매수 매도 시점 각각 변곡점 찾는 방법" — 협의 core/council/2026-12-13-turnpts/final.md, 정리 chart/TURNPTS.md).
+  // 문구·숫자는 등록부 회차(screen·table_note)와 신호(key·why_status)를 그대로 그린다. 차트 위 표시는 없음(표시 0).
+  // 핵심 숫자는 ' · ' 마디마다 한 줄(블록) — 공용 글자 맞춤(core/ui/textfit.js)이 한 줄짜리는 건드리지 않아 숫자 자간이 벌어지지 않는다.
+  const TPV = {rejected: '기각', shadow: '그림자', shown: '표시', retired: '내림', prereg: '사전 등록'};
+  function turn(x, R) {
+    const T = (R.signals || []).filter(s => s.round === x.id && s.status !== 'prereg');
+    const sc = (x.screen || {}), tt = String(sc.title || x.title || '').split(' · ');
+    const cnt = k => T.filter(s => s.status === k).length, side = k => T.filter(s => s.turn === k);
+    const row = s => `<tr class="r"><td class="n"><b>${e(s.name)}</b>${s.scope === '시장' ? '<span class="xsig-mk">시장</span>' : ''}<small>${e(s.why_status)}</small></td>
+      <td class="s">${s.turn === 'sell' ? '매도' : '매수'}</td><td class="k">${String(s.key || '').split(' · ').map(k => `<span>${e(k)}</span>`).join('<i> · </i>')}</td><td class="v"><span class="xsig-v ${e(s.status)}">${e(TPV[s.status] || s.status)}</span></td></tr>`;
+    const grp = (k, lb) => side(k).length ? `<tr class="g"><td colspan="4">${lb} <span>${side(k).length}</span></td></tr>${side(k).map(row).join('')}` : '';
+    return `<section class="xsig-tp" id="xsig-${e(x.id)}"><h4>${e(tt[0])}${tt[1] ? `<small>${e(tt.slice(1).join(' · '))}</small>` : ''}</h4>
+      <p class="xsig-plain">${e(sc.text || '')}</p>
+      <details class="xsig-tpd"><summary>후보 ${T.length}개와 판정<span>표시 ${cnt('shown')} · 그림자 ${cnt('shadow')} · 기각 ${cnt('rejected')}</span></summary>
+      ${x.table_note ? `<p class="xsig-sm">${e(x.table_note)}</p>` : ''}
+      <table class="xsig-tb xsig-tpt"><thead><tr><th>후보</th><th>쪽</th><th>핵심 숫자</th><th>판정</th></tr></thead><tbody>${grp('buy', '매수 · 바닥')}${grp('sell', '매도 · 꼭지')}</tbody></table></details>
+      <p class="xsig-sm">협의 기록 허브 ${e(x.council || '')} · 정리 ${e(x.doc || '')}</p></section>`;
+  }
   function popup(focus) {
     if (!REG) return;
-    const R = REG, S = R.signals || [], rd = (R.rounds || [])[R.rounds.length - 1] || {};
+    // 첫 회차(트레이딩뷰 지표) 영역은 회차 칸(round)이 없는 신호·종류(kind)가 없는 회차만 — 변곡점 회차(kind:turnpts)는 아래 따로(turn()).
+    const R = REG, S = (R.signals || []).filter(s => !s.round), rd = (R.rounds || []).filter(x => !x.kind).slice(-1)[0] || {};
     const by = k => S.filter(s => s.status === k);
     const rej = by('rejected');
     const box = document.createElement('div');
@@ -65,6 +84,7 @@
       ${R.display !== 'on' ? '<p class="xsig-off">지금 꼬리표 표시는 꺼져 있습니다(등록부 display).</p>' : ''}
       ${[...by('shown'), ...by('shadow'), ...by('retired')].map(one).join('') || ''}
       ${rej.length ? `<details class="xsig-rej"><summary>기각한 ${rej.length}개와 까닭</summary><ul>${rej.map(s => `<li><b>${e(s.name)}</b> (${e((s.source || {}).picked_by || '')}) — ${e(s.why_status)}${s.source && s.source.url ? ` <a href="${e(s.source.url)}" target="_blank" rel="noopener">원문</a>` : ''}</li>`).join('')}</ul></details>` : ''}
+      ${(R.rounds || []).filter(x => x.kind === 'turnpts').map(x => turn(x, R)).join('')}
       ${(R.changes || []).length ? `<details class="xsig-rej"><summary>바뀐 내역</summary><ul>${R.changes.slice().reverse().map(c => `<li>${e(c.date)} — ${e(c.what)}</li>`).join('')}</ul></details>` : ''}
       <p class="xsig-sm">협의 기록·규칙: 허브 core/council/2026-12-13-chart-ta/ · chart/XSIG.md. 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
     document.body.appendChild(box);
@@ -109,9 +129,31 @@
 .xsig-one{border-top:1px solid #e9ecef;margin-top:14px}.xsig-one p{margin:6px 0}
 .xsig-rej{margin-top:14px;font-size:13.5px;background:#f8f9fa;border-radius:10px;padding:8px 12px}.xsig-rej summary{cursor:pointer;font-weight:600}.xsig-rej li{margin:4px 0}
 .xsig-card a{color:#1971c2}
-@media (max-width:600px){.xsig-pop{padding:0;align-items:flex-end}.xsig-card{max-height:92vh;border-radius:16px 16px 0 0;padding:0 16px 24px;font-size:14px}.xsig-sum{grid-template-columns:repeat(2,1fr)}.xsig-tb{font-size:12px}.xsig-tb td,.xsig-tb th{padding:4px 4px}}
+.xsig-tp{border-top:1px solid #e9ecef;margin-top:18px;padding-top:2px}.xsig-tp p{margin:6px 0}
+.xsig-tp h4{margin:16px 0 6px;font-size:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.xsig-tp h4 small{font-size:12.5px;font-weight:400;color:#868e96}
+.xsig-tpd{margin-top:10px;border:1px solid #e9ecef;border-radius:10px;padding:0 12px}
+.xsig-tpd summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:9px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.xsig-tpd summary span{font-weight:400;font-size:12.5px;color:#868e96}
+.xsig-tpd[open] summary{border-bottom:1px solid #f1f3f5}
+.xsig-tpt{table-layout:auto;margin:6px 0 10px}
+.xsig-tpt th{text-align:left!important}.xsig-tpt td{text-align:left!important;vertical-align:top;padding:7px 8px}
+.xsig-tpt td.k span{display:block;white-space:nowrap}.xsig-tpt td.k i{display:none}
+.xsig-tpt td.n b{font-weight:600;color:#343a40}.xsig-tpt td.n small{display:block;color:#868e96;font-size:12px;margin:2px 0 0;line-height:1.5}
+.xsig-tpt td.s{color:#495057;font-size:12.5px;white-space:nowrap}.xsig-tpt td.k{white-space:normal;color:#495057;font-size:12.5px;width:30%;line-height:1.55}
+.xsig-tpt tr.g td{background:#f8f9fa;color:#495057;font-weight:600;font-size:12.5px;padding:5px 8px;border-bottom:1px solid #e9ecef}.xsig-tpt tr.g span{color:#adb5bd;font-weight:400;margin-left:2px}
+.xsig-mk{display:inline-block;font-size:11px;line-height:16px;border:1px solid #ced4da;color:#495057;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.xsig-v{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;white-space:nowrap;background:#f1f3f5;color:#868e96}
+.xsig-v.shadow{background:#fff;color:#343a40;box-shadow:inset 0 0 0 1px #adb5bd}
+@media (max-width:600px){.xsig-pop{padding:0;align-items:flex-end}.xsig-card{max-height:92vh;border-radius:16px 16px 0 0;padding:0 16px 24px;font-size:14px}.xsig-sum{grid-template-columns:repeat(2,1fr)}.xsig-tb{font-size:12px}.xsig-tb td,.xsig-tb th{padding:4px 4px}
+.xsig-tpd{padding:0 10px}.xsig-tpt thead{display:none}.xsig-tpt,.xsig-tpt tbody{display:block}
+.xsig-tpt tr.r{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "k s";gap:3px 10px;padding:8px 0;border-bottom:1px solid #f1f3f5}
+.xsig-tpt tr.r td{border:0;padding:0;min-width:0}.xsig-tpt td.n{grid-area:n}.xsig-tpt td.v{grid-area:v;text-align:right!important}.xsig-tpt td.k{grid-area:k}.xsig-tpt td.s{grid-area:s;text-align:right!important;align-self:start;color:#868e96;font-size:12px;padding-top:1px}.xsig-tpt td.k{font-size:12px;margin-top:2px}
+.xsig-tpt tr.g{display:block}.xsig-tpt tr.g td{display:block;margin-top:6px;border-radius:6px}}
 @media (prefers-color-scheme:dark){.xsig-card{background:#1e1f22;color:#e9ecef}.xsig-hd{border-color:#2c2e33}.xsig-sum div,.xsig-rej{background:#25262b}.xsig-x{background:#2c2e33;color:#ced4da}.xsig-plain{color:#ced4da}
-.xsig-tb th{border-color:#373a40}.xsig-tb td{border-color:#2c2e33}.xsig-tb td:first-child{color:#ced4da}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
+.xsig-tb th{border-color:#373a40}.xsig-tb td{border-color:#2c2e33}.xsig-tb td:first-child{color:#ced4da}
+.xsig-tp{border-color:#2c2e33}.xsig-tpd{border-color:#2c2e33}.xsig-tpd[open] summary{border-color:#2c2e33}.xsig-tpt td.n b{color:#e9ecef}.xsig-tpt td.k,.xsig-tpt td.s{color:#ced4da}
+.xsig-tpt tr.g td{background:#25262b;color:#ced4da;border-color:#2c2e33}.xsig-tpt tr.r{border-color:#2c2e33}.xsig-mk{border-color:#495057;color:#ced4da}
+.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   window.XSIG = {ready, tags, link, bind, popup, marks, COLR, reg: () => REG};
 })();
