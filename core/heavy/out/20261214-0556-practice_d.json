@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0556-practice_d",
+ "name": "practice_d",
+ "by": "brief-chart 평소 매매 기준",
+ "start": "2026-12-14T05:57:00+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 146,
+ "tail": [
+  "끝 dip_ladder 119",
+  "끝 trend_trim 140",
+  "끝 practice_d 140 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T05:59:27+09:00"
+}

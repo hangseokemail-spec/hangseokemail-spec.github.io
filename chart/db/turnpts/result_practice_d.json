@@ -1,0 +1,5252 @@
+{
+ "made": "2026-12-13 20:59Z",
+ "prereg": "chart/db/turnpts/prereg4.json (calendar_4·dip_ladder·trend_trim, 담당 D)",
+ "note": "관문 N에 넣지 않는 기술 비교. 정의·성공 기준은 사전 등록 그대로. 해석 메모(모호한 곳의 보수적 선택)는 chart/tools/practice_d.py 머리말에 전문.",
+ "fake": false,
+ "common": {
+  "cost_one_way": 0.0005,
+  "cash_interest": 0,
+  "prices": "야후 배당 조정가(시가에도 조정 비율)",
+  "exec": "그 주 마지막 거래일 마감 확정 → 다음 거래일 시가",
+  "end": "2026-12-11"
+ },
+ "data_from": {
+  "SPY": "1993-01-29",
+  "QQQ": "1999-03-10",
+  "AAPL": "1980-12-12",
+  "MSFT": "1986-03-13",
+  "NVDA": "1999-01-22",
+  "AMZN": "1997-05-15",
+  "GOOGL": "2004-08-19",
+  "META": "2012-05-18",
+  "TSLA": "2010-06-29"
+ },
+ "missing": [],
+ "panel_list_n": 526,
+ "panel_member_n": 517,
+ "calendar_4": {
+  "by_target": {
+   "SPY": {
+    "all_2004_2025": {
+     "years": 22,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.64,
+     "mdd_impr_mean_pp": 0.45,
+     "ret_diff_mean_pp": -0.12,
+     "split_better_mdd_years": 4,
+     "split_higher_end_years": 7
+    },
+    "2004_2016": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.03,
+     "mdd_impr_mean_pp": 0.58,
+     "ret_diff_mean_pp": 0.54,
+     "split_better_mdd_years": 3,
+     "split_higher_end_years": 6
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.72,
+     "mdd_impr_mean_pp": 0.27,
+     "ret_diff_mean_pp": -1.07,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 1
+    },
+    "by_year": {
+     "2004": {
+      "lump_end": 1.1019,
+      "split_end": 1.0933,
+      "lump_mdd_pct": -7.53,
+      "split_mdd_pct": -7.53,
+      "ret_diff_pp": -0.86,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2004-01-02",
+       "2004-01-05",
+       "2004-01-12",
+       "2004-01-20"
+      ]
+     },
+     "2005": {
+      "lump_end": 1.0418,
+      "split_end": 1.0666,
+      "lump_mdd_pct": -6.96,
+      "split_mdd_pct": -6.96,
+      "ret_diff_pp": 2.48,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 1.1516,
+      "split_end": 1.1353,
+      "lump_mdd_pct": -7.59,
+      "split_mdd_pct": -7.59,
+      "ret_diff_pp": -1.63,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 1.0463,
+      "split_end": 1.0459,
+      "lump_mdd_pct": -9.92,
+      "split_mdd_pct": -9.92,
+      "ret_diff_pp": -0.03,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.6304,
+      "split_end": 0.6655,
+      "lump_mdd_pct": -47.72,
+      "split_mdd_pct": -46.69,
+      "ret_diff_pp": 3.52,
+      "mdd_impr_pp": 1.03,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 1.2601,
+      "split_end": 1.2815,
+      "lump_mdd_pct": -27.13,
+      "split_mdd_pct": -24.23,
+      "ret_diff_pp": 2.15,
+      "mdd_impr_pp": 2.9,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 1.1405,
+      "split_end": 1.1362,
+      "lump_mdd_pct": -15.7,
+      "split_mdd_pct": -15.7,
+      "ret_diff_pp": -0.43,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 1.0107,
+      "split_end": 1.003,
+      "lump_mdd_pct": -18.61,
+      "split_mdd_pct": -18.61,
+      "ret_diff_pp": -0.77,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.1388,
+      "split_end": 1.1251,
+      "lump_mdd_pct": -9.69,
+      "split_mdd_pct": -9.69,
+      "ret_diff_pp": -1.37,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.2978,
+      "split_end": 1.2852,
+      "lump_mdd_pct": -5.55,
+      "split_mdd_pct": -5.55,
+      "ret_diff_pp": -1.26,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.1384,
+      "split_end": 1.1386,
+      "lump_mdd_pct": -7.27,
+      "split_mdd_pct": -7.27,
+      "ret_diff_pp": 0.01,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.0077,
+      "split_end": 1.0178,
+      "lump_mdd_pct": -11.91,
+      "split_mdd_pct": -11.91,
+      "ret_diff_pp": 1.01,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.1383,
+      "split_end": 1.1809,
+      "lump_mdd_pct": -9.19,
+      "split_mdd_pct": -5.61,
+      "ret_diff_pp": 4.26,
+      "mdd_impr_pp": 3.58,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.2083,
+      "split_end": 1.2018,
+      "lump_mdd_pct": -2.61,
+      "split_mdd_pct": -2.61,
+      "ret_diff_pp": -0.64,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 0.9503,
+      "split_end": 0.9253,
+      "lump_mdd_pct": -19.35,
+      "split_mdd_pct": -19.35,
+      "ret_diff_pp": -2.5,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.3326,
+      "split_end": 1.2859,
+      "lump_mdd_pct": -6.62,
+      "split_mdd_pct": -6.62,
+      "ret_diff_pp": -4.67,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.1766,
+      "split_end": 1.1703,
+      "lump_mdd_pct": -33.72,
+      "split_mdd_pct": -33.72,
+      "ret_diff_pp": -0.63,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.2817,
+      "split_end": 1.27,
+      "lump_mdd_pct": -5.11,
+      "split_mdd_pct": -5.11,
+      "ret_diff_pp": -1.17,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.8155,
+      "split_end": 0.8498,
+      "lump_mdd_pct": -24.5,
+      "split_mdd_pct": -22.09,
+      "ret_diff_pp": 3.42,
+      "mdd_impr_pp": 2.4,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 1.2548,
+      "split_end": 1.2291,
+      "lump_mdd_pct": -9.97,
+      "split_mdd_pct": -9.97,
+      "ret_diff_pp": -2.57,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.2566,
+      "split_end": 1.2493,
+      "lump_mdd_pct": -8.41,
+      "split_mdd_pct": -8.41,
+      "ret_diff_pp": -0.72,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.17,
+      "split_end": 1.168,
+      "lump_mdd_pct": -18.76,
+      "split_mdd_pct": -18.76,
+      "ret_diff_pp": -0.19,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "QQQ": {
+    "all_2004_2025": {
+     "years": 22,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -1.27,
+     "mdd_impr_mean_pp": 0.64,
+     "ret_diff_mean_pp": -0.56,
+     "split_better_mdd_years": 5,
+     "split_higher_end_years": 7
+    },
+    "2004_2016": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.16,
+     "mdd_impr_mean_pp": 0.69,
+     "ret_diff_mean_pp": 0.28,
+     "split_better_mdd_years": 4,
+     "split_higher_end_years": 6
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -1.88,
+     "mdd_impr_mean_pp": 0.55,
+     "ret_diff_mean_pp": -1.77,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 1
+    },
+    "by_year": {
+     "2004": {
+      "lump_end": 1.0988,
+      "split_end": 1.0761,
+      "lump_mdd_pct": -15.86,
+      "split_mdd_pct": -15.91,
+      "ret_diff_pp": -2.27,
+      "mdd_impr_pp": -0.05,
+      "buy_days": [
+       "2004-01-02",
+       "2004-01-05",
+       "2004-01-12",
+       "2004-01-20"
+      ]
+     },
+     "2005": {
+      "lump_end": 1.0108,
+      "split_end": 1.0539,
+      "lump_mdd_pct": -13.49,
+      "split_mdd_pct": -9.81,
+      "ret_diff_pp": 4.3,
+      "mdd_impr_pp": 3.68,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 1.0646,
+      "split_end": 1.0349,
+      "lump_mdd_pct": -17.27,
+      "split_mdd_pct": -16.4,
+      "ret_diff_pp": -2.97,
+      "mdd_impr_pp": 0.87,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 1.1815,
+      "split_end": 1.1613,
+      "lump_mdd_pct": -11.45,
+      "split_mdd_pct": -11.45,
+      "ret_diff_pp": -2.02,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.5819,
+      "split_end": 0.6301,
+      "lump_mdd_pct": -50.06,
+      "split_mdd_pct": -49.37,
+      "ret_diff_pp": 4.82,
+      "mdd_impr_pp": 0.7,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 1.5455,
+      "split_end": 1.5333,
+      "lump_mdd_pct": -18.29,
+      "split_mdd_pct": -18.29,
+      "ret_diff_pp": -1.22,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 1.1858,
+      "split_end": 1.1991,
+      "lump_mdd_pct": -15.61,
+      "split_mdd_pct": -15.61,
+      "ret_diff_pp": 1.33,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 1.0246,
+      "split_end": 1.0101,
+      "lump_mdd_pct": -16.1,
+      "split_mdd_pct": -16.1,
+      "ret_diff_pp": -1.46,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.1581,
+      "split_end": 1.1302,
+      "lump_mdd_pct": -11.64,
+      "split_mdd_pct": -11.64,
+      "ret_diff_pp": -2.79,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.3329,
+      "split_end": 1.3313,
+      "lump_mdd_pct": -5.85,
+      "split_mdd_pct": -5.85,
+      "ret_diff_pp": -0.16,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.1968,
+      "split_end": 1.1981,
+      "lump_mdd_pct": -8.25,
+      "split_mdd_pct": -8.25,
+      "ret_diff_pp": 0.13,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.0884,
+      "split_end": 1.1005,
+      "lump_mdd_pct": -13.94,
+      "split_mdd_pct": -13.94,
+      "ret_diff_pp": 1.21,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.094,
+      "split_end": 1.1417,
+      "lump_mdd_pct": -12.04,
+      "split_mdd_pct": -8.21,
+      "ret_diff_pp": 4.76,
+      "mdd_impr_pp": 3.83,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.3172,
+      "split_end": 1.2897,
+      "lump_mdd_pct": -4.88,
+      "split_mdd_pct": -4.88,
+      "ret_diff_pp": -2.74,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 0.9931,
+      "split_end": 0.9569,
+      "lump_mdd_pct": -22.8,
+      "split_mdd_pct": -22.8,
+      "ret_diff_pp": -3.63,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.419,
+      "split_end": 1.3594,
+      "lump_mdd_pct": -10.98,
+      "split_mdd_pct": -10.98,
+      "ret_diff_pp": -5.96,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.4709,
+      "split_end": 1.4522,
+      "lump_mdd_pct": -28.56,
+      "split_mdd_pct": -28.56,
+      "ret_diff_pp": -1.88,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.268,
+      "split_end": 1.2547,
+      "lump_mdd_pct": -10.85,
+      "split_mdd_pct": -10.85,
+      "ret_diff_pp": -1.33,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.6719,
+      "split_end": 0.7198,
+      "lump_mdd_pct": -34.83,
+      "split_mdd_pct": -29.86,
+      "ret_diff_pp": 4.79,
+      "mdd_impr_pp": 4.96,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 1.5341,
+      "split_end": 1.4943,
+      "lump_mdd_pct": -10.78,
+      "split_mdd_pct": -10.78,
+      "ret_diff_pp": -3.98,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.2665,
+      "split_end": 1.2577,
+      "lump_mdd_pct": -13.56,
+      "split_mdd_pct": -13.56,
+      "ret_diff_pp": -0.88,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.1999,
+      "split_end": 1.1964,
+      "lump_mdd_pct": -22.77,
+      "split_mdd_pct": -22.77,
+      "ret_diff_pp": -0.35,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "AAPL": {
+    "all_2004_2025": {
+     "years": 22,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.65,
+     "mdd_impr_mean_pp": 0.45,
+     "ret_diff_mean_pp": -1.06,
+     "split_better_mdd_years": 6,
+     "split_higher_end_years": 11
+    },
+    "2004_2016": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -1.69,
+     "mdd_impr_mean_pp": 0.64,
+     "ret_diff_mean_pp": -1.76,
+     "split_better_mdd_years": 4,
+     "split_higher_end_years": 6
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 0.39,
+     "mdd_impr_mean_pp": 0.17,
+     "ret_diff_mean_pp": -0.04,
+     "split_better_mdd_years": 2,
+     "split_higher_end_years": 5
+    },
+    "by_year": {
+     "2004": {
+      "lump_end": 2.9869,
+      "split_end": 2.8999,
+      "lump_mdd_pct": -13.53,
+      "split_mdd_pct": -13.53,
+      "ret_diff_pp": -8.7,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2004-01-02",
+       "2004-01-05",
+       "2004-01-12",
+       "2004-01-20"
+      ]
+     },
+     "2005": {
+      "lump_end": 2.2184,
+      "split_end": 2.0896,
+      "lump_mdd_pct": -24.26,
+      "split_mdd_pct": -24.26,
+      "ret_diff_pp": -12.88,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 1.1716,
+      "split_end": 1.0951,
+      "lump_mdd_pct": -40.8,
+      "split_mdd_pct": -39.11,
+      "ret_diff_pp": -7.64,
+      "mdd_impr_pp": 1.69,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 2.2944,
+      "split_end": 2.2219,
+      "lump_mdd_pct": -19.83,
+      "split_mdd_pct": -19.83,
+      "ret_diff_pp": -7.24,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.4281,
+      "split_end": 0.4889,
+      "lump_mdd_pct": -59.63,
+      "split_mdd_pct": -57.63,
+      "ret_diff_pp": 6.08,
+      "mdd_impr_pp": 2.0,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 2.4525,
+      "split_end": 2.4031,
+      "lump_mdd_pct": -18.92,
+      "split_mdd_pct": -18.92,
+      "ret_diff_pp": -4.95,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 1.5106,
+      "split_end": 1.5413,
+      "lump_mdd_pct": -12.91,
+      "split_mdd_pct": -12.91,
+      "ret_diff_pp": 3.07,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 1.2431,
+      "split_end": 1.2262,
+      "lump_mdd_pct": -13.89,
+      "split_mdd_pct": -13.89,
+      "ret_diff_pp": -1.69,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.3108,
+      "split_end": 1.2766,
+      "lump_mdd_pct": -27.09,
+      "split_mdd_pct": -27.09,
+      "ret_diff_pp": -3.41,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.0379,
+      "split_end": 1.1055,
+      "lump_mdd_pct": -29.11,
+      "split_mdd_pct": -24.5,
+      "ret_diff_pp": 6.75,
+      "mdd_impr_pp": 4.61,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.419,
+      "split_end": 1.4579,
+      "lump_mdd_pct": -10.33,
+      "split_mdd_pct": -10.29,
+      "ret_diff_pp": 3.89,
+      "mdd_impr_pp": 0.04,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 0.9606,
+      "split_end": 0.9728,
+      "lump_mdd_pct": -21.84,
+      "split_mdd_pct": -21.84,
+      "ret_diff_pp": 1.22,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.1533,
+      "split_end": 1.1793,
+      "lump_mdd_pct": -18.92,
+      "split_mdd_pct": -18.92,
+      "ret_diff_pp": 2.6,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.4842,
+      "split_end": 1.4564,
+      "lump_mdd_pct": -8.86,
+      "split_mdd_pct": -8.86,
+      "ret_diff_pp": -2.77,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 0.9405,
+      "split_end": 0.9151,
+      "lump_mdd_pct": -36.51,
+      "split_mdd_pct": -36.51,
+      "ret_diff_pp": -2.53,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.9234,
+      "split_end": 1.9516,
+      "lump_mdd_pct": -17.84,
+      "split_mdd_pct": -17.84,
+      "ret_diff_pp": 2.82,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.8062,
+      "split_end": 1.7579,
+      "lump_mdd_pct": -31.43,
+      "split_mdd_pct": -31.43,
+      "ret_diff_pp": -4.84,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.3374,
+      "split_end": 1.3414,
+      "lump_mdd_pct": -18.6,
+      "split_mdd_pct": -18.6,
+      "ret_diff_pp": 0.39,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.7345,
+      "split_end": 0.7712,
+      "lump_mdd_pct": -30.35,
+      "split_mdd_pct": -29.25,
+      "ret_diff_pp": 3.67,
+      "mdd_impr_pp": 1.1,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 1.4853,
+      "split_end": 1.4512,
+      "lump_mdd_pct": -14.93,
+      "split_mdd_pct": -14.93,
+      "ret_diff_pp": -3.41,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.344,
+      "split_end": 1.3535,
+      "lump_mdd_pct": -15.35,
+      "split_mdd_pct": -15.35,
+      "ret_diff_pp": 0.95,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.0965,
+      "split_end": 1.1503,
+      "lump_mdd_pct": -30.69,
+      "split_mdd_pct": -30.22,
+      "ret_diff_pp": 5.38,
+      "mdd_impr_pp": 0.47,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "MSFT": {
+    "all_2004_2025": {
+     "years": 22,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 0.04,
+     "mdd_impr_mean_pp": 0.4,
+     "ret_diff_mean_pp": -0.01,
+     "split_better_mdd_years": 4,
+     "split_higher_end_years": 11
+    },
+    "2004_2016": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.06,
+     "mdd_impr_mean_pp": 0.37,
+     "ret_diff_mean_pp": 0.07,
+     "split_better_mdd_years": 3,
+     "split_higher_end_years": 6
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 0.13,
+     "mdd_impr_mean_pp": 0.44,
+     "ret_diff_mean_pp": -0.12,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 5
+    },
+    "by_year": {
+     "2004": {
+      "lump_end": 1.0824,
+      "split_end": 1.0762,
+      "lump_mdd_pct": -16.15,
+      "split_mdd_pct": -16.15,
+      "ret_diff_pp": -0.62,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2004-01-02",
+       "2004-01-05",
+       "2004-01-12",
+       "2004-01-20"
+      ]
+     },
+     "2005": {
+      "lump_end": 0.9872,
+      "split_end": 1.0063,
+      "lump_mdd_pct": -12.2,
+      "split_mdd_pct": -12.2,
+      "ret_diff_pp": 1.91,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 1.1534,
+      "split_end": 1.1374,
+      "lump_mdd_pct": -23.03,
+      "split_mdd_pct": -23.03,
+      "ret_diff_pp": -1.6,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 1.2058,
+      "split_end": 1.1843,
+      "lump_mdd_pct": -14.09,
+      "split_mdd_pct": -14.04,
+      "ret_diff_pp": -2.15,
+      "mdd_impr_pp": 0.05,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.5529,
+      "split_end": 0.5818,
+      "lump_mdd_pct": -50.14,
+      "split_mdd_pct": -47.53,
+      "ret_diff_pp": 2.89,
+      "mdd_impr_pp": 2.61,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 1.5965,
+      "split_end": 1.581,
+      "lump_mdd_pct": -26.52,
+      "split_mdd_pct": -24.38,
+      "ret_diff_pp": -1.54,
+      "mdd_impr_pp": 2.14,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 0.93,
+      "split_end": 0.9393,
+      "lump_mdd_pct": -26.37,
+      "split_mdd_pct": -26.37,
+      "ret_diff_pp": 0.93,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 0.9496,
+      "split_end": 0.9472,
+      "lump_mdd_pct": -16.85,
+      "split_mdd_pct": -16.85,
+      "ret_diff_pp": -0.24,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.034,
+      "split_end": 0.9771,
+      "lump_mdd_pct": -18.0,
+      "split_mdd_pct": -18.0,
+      "ret_diff_pp": -5.69,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.4137,
+      "split_end": 1.424,
+      "lump_mdd_pct": -13.51,
+      "split_mdd_pct": -13.51,
+      "ret_diff_pp": 1.03,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.2771,
+      "split_end": 1.298,
+      "lump_mdd_pct": -10.06,
+      "split_mdd_pct": -10.06,
+      "ret_diff_pp": 2.1,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.2208,
+      "split_end": 1.2202,
+      "lump_mdd_pct": -16.6,
+      "split_mdd_pct": -16.6,
+      "ret_diff_pp": -0.06,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.1748,
+      "split_end": 1.2145,
+      "lump_mdd_pct": -13.62,
+      "split_mdd_pct": -13.62,
+      "ret_diff_pp": 3.98,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.392,
+      "split_end": 1.3933,
+      "lump_mdd_pct": -6.0,
+      "split_mdd_pct": -6.0,
+      "ret_diff_pp": 0.13,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 1.1991,
+      "split_end": 1.1659,
+      "lump_mdd_pct": -18.23,
+      "split_mdd_pct": -18.23,
+      "ret_diff_pp": -3.31,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.6067,
+      "split_end": 1.5621,
+      "lump_mdd_pct": -7.9,
+      "split_mdd_pct": -7.9,
+      "ret_diff_pp": -4.46,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.4149,
+      "split_end": 1.3955,
+      "lump_mdd_pct": -28.04,
+      "split_mdd_pct": -28.04,
+      "ret_diff_pp": -1.95,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.5233,
+      "split_end": 1.535,
+      "lump_mdd_pct": -8.77,
+      "split_mdd_pct": -8.77,
+      "ret_diff_pp": 1.18,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.7215,
+      "split_end": 0.7817,
+      "lump_mdd_pct": -35.73,
+      "split_mdd_pct": -31.77,
+      "ret_diff_pp": 6.03,
+      "mdd_impr_pp": 3.96,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 1.5599,
+      "split_end": 1.6001,
+      "lump_mdd_pct": -12.99,
+      "split_mdd_pct": -12.99,
+      "ret_diff_pp": 4.02,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.1353,
+      "split_end": 1.106,
+      "lump_mdd_pct": -15.49,
+      "split_mdd_pct": -15.49,
+      "ret_diff_pp": -2.93,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.1443,
+      "split_end": 1.1467,
+      "lump_mdd_pct": -20.56,
+      "split_mdd_pct": -20.56,
+      "ret_diff_pp": 0.23,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "NVDA": {
+    "all_2004_2025": {
+     "years": 22,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.79,
+     "mdd_impr_mean_pp": 0.79,
+     "ret_diff_mean_pp": -2.01,
+     "split_better_mdd_years": 5,
+     "split_higher_end_years": 11
+    },
+    "2004_2016": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 0.35,
+     "mdd_impr_mean_pp": 1.12,
+     "ret_diff_mean_pp": 1.84,
+     "split_better_mdd_years": 3,
+     "split_higher_end_years": 9
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -3.7,
+     "mdd_impr_mean_pp": 0.32,
+     "ret_diff_mean_pp": -7.58,
+     "split_better_mdd_years": 2,
+     "split_higher_end_years": 2
+    },
+    "by_year": {
+     "2004": {
+      "lump_end": 0.9991,
+      "split_end": 0.9672,
+      "lump_mdd_pct": -65.38,
+      "split_mdd_pct": -65.38,
+      "ret_diff_pp": -3.19,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2004-01-02",
+       "2004-01-05",
+       "2004-01-12",
+       "2004-01-20"
+      ]
+     },
+     "2005": {
+      "lump_end": 1.4988,
+      "split_end": 1.6461,
+      "lump_mdd_pct": -26.87,
+      "split_mdd_pct": -26.87,
+      "ret_diff_pp": 14.72,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 2.012,
+      "split_end": 1.8162,
+      "lump_mdd_pct": -43.51,
+      "split_mdd_pct": -43.51,
+      "ret_diff_pp": -19.59,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 1.3759,
+      "split_end": 1.4769,
+      "lump_mdd_pct": -25.34,
+      "split_mdd_pct": -25.34,
+      "ret_diff_pp": 10.1,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.2364,
+      "split_end": 0.2891,
+      "lump_mdd_pct": -82.72,
+      "split_mdd_pct": -78.87,
+      "ret_diff_pp": 5.27,
+      "mdd_impr_pp": 3.85,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 2.3136,
+      "split_end": 2.2948,
+      "lump_mdd_pct": -31.71,
+      "split_mdd_pct": -31.71,
+      "ret_diff_pp": -1.88,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 0.8316,
+      "split_end": 0.8709,
+      "lump_mdd_pct": -52.97,
+      "split_mdd_pct": -50.94,
+      "ret_diff_pp": 3.93,
+      "mdd_impr_pp": 2.03,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 0.8926,
+      "split_end": 0.6985,
+      "lump_mdd_pct": -54.32,
+      "split_mdd_pct": -54.32,
+      "ret_diff_pp": -19.41,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 0.8624,
+      "split_end": 0.8654,
+      "lump_mdd_pct": -30.82,
+      "split_mdd_pct": -30.82,
+      "ret_diff_pp": 0.29,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.3027,
+      "split_end": 1.3062,
+      "lump_mdd_pct": -9.06,
+      "split_mdd_pct": -9.06,
+      "ret_diff_pp": 0.35,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.2813,
+      "split_end": 1.2852,
+      "lump_mdd_pct": -16.18,
+      "split_mdd_pct": -16.18,
+      "ret_diff_pp": 0.39,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.6637,
+      "split_end": 1.6672,
+      "lump_mdd_pct": -17.34,
+      "split_mdd_pct": -17.34,
+      "ret_diff_pp": 0.35,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 3.3358,
+      "split_end": 3.6619,
+      "lump_mdd_pct": -23.32,
+      "split_mdd_pct": -14.69,
+      "ret_diff_pp": 32.61,
+      "mdd_impr_pp": 8.63,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.8597,
+      "split_end": 1.8728,
+      "lump_mdd_pct": -19.74,
+      "split_mdd_pct": -19.74,
+      "ret_diff_pp": 1.3,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 0.6834,
+      "split_end": 0.6171,
+      "lump_mdd_pct": -56.04,
+      "split_mdd_pct": -56.04,
+      "ret_diff_pp": -6.63,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.8073,
+      "split_end": 1.6594,
+      "lump_mdd_pct": -30.28,
+      "split_mdd_pct": -30.28,
+      "ret_diff_pp": -14.79,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 2.1897,
+      "split_end": 2.1652,
+      "lump_mdd_pct": -37.55,
+      "split_mdd_pct": -37.55,
+      "ret_diff_pp": -2.46,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 2.2452,
+      "split_end": 2.2083,
+      "lump_mdd_pct": -24.38,
+      "split_mdd_pct": -24.38,
+      "ret_diff_pp": -3.7,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.4904,
+      "split_end": 0.563,
+      "lump_mdd_pct": -62.7,
+      "split_mdd_pct": -60.8,
+      "ret_diff_pp": 7.26,
+      "mdd_impr_pp": 1.9,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 3.3344,
+      "split_end": 3.0615,
+      "lump_mdd_pct": -18.29,
+      "split_mdd_pct": -18.29,
+      "ret_diff_pp": -27.29,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 2.7264,
+      "split_end": 2.5286,
+      "lump_mdd_pct": -27.05,
+      "split_mdd_pct": -27.05,
+      "ret_diff_pp": -19.79,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.371,
+      "split_end": 1.35,
+      "lump_mdd_pct": -36.88,
+      "split_mdd_pct": -35.93,
+      "ret_diff_pp": -2.1,
+      "mdd_impr_pp": 0.95,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "AMZN": {
+    "all_2004_2025": {
+     "years": 22,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.15,
+     "mdd_impr_mean_pp": 0.49,
+     "ret_diff_mean_pp": -0.47,
+     "split_better_mdd_years": 5,
+     "split_higher_end_years": 10
+    },
+    "2004_2016": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 2.79,
+     "mdd_impr_mean_pp": 0.81,
+     "ret_diff_mean_pp": 1.74,
+     "split_better_mdd_years": 4,
+     "split_higher_end_years": 7
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.85,
+     "mdd_impr_mean_pp": 0.03,
+     "ret_diff_mean_pp": -3.67,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 3
+    },
+    "by_year": {
+     "2004": {
+      "lump_end": 0.839,
+      "split_end": 0.8362,
+      "lump_mdd_pct": -40.84,
+      "split_mdd_pct": -40.84,
+      "ret_diff_pp": -0.29,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2004-01-02",
+       "2004-01-05",
+       "2004-01-12",
+       "2004-01-20"
+      ]
+     },
+     "2005": {
+      "lump_end": 1.0484,
+      "split_end": 1.0933,
+      "lump_mdd_pct": -29.47,
+      "split_mdd_pct": -27.53,
+      "ret_diff_pp": 4.49,
+      "mdd_impr_pp": 1.94,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 0.8308,
+      "split_end": 0.8671,
+      "lump_mdd_pct": -45.54,
+      "split_mdd_pct": -42.83,
+      "ret_diff_pp": 3.62,
+      "mdd_impr_pp": 2.71,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 2.3938,
+      "split_end": 2.4218,
+      "lump_mdd_pct": -23.63,
+      "split_mdd_pct": -23.63,
+      "ret_diff_pp": 2.79,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.5375,
+      "split_end": 0.609,
+      "lump_mdd_pct": -63.61,
+      "split_mdd_pct": -60.23,
+      "ret_diff_pp": 7.15,
+      "mdd_impr_pp": 3.37,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 2.6184,
+      "split_end": 2.5411,
+      "lump_mdd_pct": -16.76,
+      "split_mdd_pct": -16.76,
+      "ret_diff_pp": -7.72,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 1.3204,
+      "split_end": 1.3937,
+      "lump_mdd_pct": -27.64,
+      "split_mdd_pct": -27.64,
+      "ret_diff_pp": 7.33,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 0.9539,
+      "split_end": 0.9446,
+      "lump_mdd_pct": -29.84,
+      "split_mdd_pct": -29.84,
+      "ret_diff_pp": -0.94,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.4256,
+      "split_end": 1.3759,
+      "lump_mdd_pct": -15.7,
+      "split_mdd_pct": -15.7,
+      "ret_diff_pp": -4.97,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.5565,
+      "split_end": 1.5067,
+      "lump_mdd_pct": -12.59,
+      "split_mdd_pct": -12.59,
+      "ret_diff_pp": -4.98,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 0.7778,
+      "split_end": 0.7776,
+      "lump_mdd_pct": -29.48,
+      "split_mdd_pct": -29.48,
+      "ret_diff_pp": -0.02,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 2.1612,
+      "split_end": 2.2352,
+      "lump_mdd_pct": -13.71,
+      "split_mdd_pct": -13.71,
+      "ret_diff_pp": 7.4,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.142,
+      "split_end": 1.2295,
+      "lump_mdd_pct": -26.58,
+      "split_mdd_pct": -24.13,
+      "ret_diff_pp": 8.74,
+      "mdd_impr_pp": 2.46,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.5422,
+      "split_end": 1.4722,
+      "lump_mdd_pct": -10.85,
+      "split_mdd_pct": -10.85,
+      "ret_diff_pp": -7.0,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 1.2809,
+      "split_end": 1.1969,
+      "lump_mdd_pct": -34.1,
+      "split_mdd_pct": -34.1,
+      "ret_diff_pp": -8.4,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.2605,
+      "split_end": 1.1639,
+      "lump_mdd_pct": -15.61,
+      "split_mdd_pct": -15.61,
+      "ret_diff_pp": -9.67,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.7362,
+      "split_end": 1.7382,
+      "lump_mdd_pct": -22.74,
+      "split_mdd_pct": -22.74,
+      "ret_diff_pp": 0.21,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.0192,
+      "split_end": 1.0379,
+      "lump_mdd_pct": -14.57,
+      "split_mdd_pct": -14.57,
+      "ret_diff_pp": 1.88,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.5011,
+      "split_end": 0.5389,
+      "lump_mdd_pct": -51.98,
+      "split_mdd_pct": -51.68,
+      "ret_diff_pp": 3.78,
+      "mdd_impr_pp": 0.31,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 1.777,
+      "split_end": 1.6522,
+      "lump_mdd_pct": -19.64,
+      "split_mdd_pct": -19.64,
+      "ret_diff_pp": -12.48,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.447,
+      "split_end": 1.4418,
+      "lump_mdd_pct": -19.49,
+      "split_mdd_pct": -19.49,
+      "ret_diff_pp": -0.52,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.0391,
+      "split_end": 1.0306,
+      "lump_mdd_pct": -30.88,
+      "split_mdd_pct": -30.88,
+      "ret_diff_pp": -0.85,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "GOOGL": {
+    "all_2004_2025": {
+     "years": 21,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -2.26,
+     "mdd_impr_mean_pp": 0.55,
+     "ret_diff_mean_pp": -0.85,
+     "split_better_mdd_years": 5,
+     "split_higher_end_years": 7
+    },
+    "2004_2016": {
+     "years": 12,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 0.66,
+     "mdd_impr_mean_pp": 0.97,
+     "ret_diff_mean_pp": 0.61,
+     "split_better_mdd_years": 5,
+     "split_higher_end_years": 6
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -3.41,
+     "mdd_impr_mean_pp": 0.0,
+     "ret_diff_mean_pp": -2.8,
+     "split_better_mdd_years": 0,
+     "split_higher_end_years": 1
+    },
+    "by_year": {
+     "2005": {
+      "lump_end": 2.1006,
+      "split_end": 2.1233,
+      "lump_mdd_pct": -17.01,
+      "split_mdd_pct": -17.01,
+      "ret_diff_pp": 2.27,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2005-01-03",
+       "2005-01-10",
+       "2005-01-18",
+       "2005-01-24"
+      ]
+     },
+     "2006": {
+      "lump_end": 1.0893,
+      "split_end": 1.05,
+      "lump_mdd_pct": -28.53,
+      "split_mdd_pct": -25.5,
+      "ret_diff_pp": -3.93,
+      "mdd_impr_pp": 3.03,
+      "buy_days": [
+       "2006-01-03",
+       "2006-01-09",
+       "2006-01-17",
+       "2006-01-23"
+      ]
+     },
+     "2007": {
+      "lump_end": 1.4831,
+      "split_end": 1.4163,
+      "lump_mdd_pct": -15.63,
+      "split_mdd_pct": -15.63,
+      "ret_diff_pp": -6.68,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2007-01-03",
+       "2007-01-08",
+       "2007-01-16",
+       "2007-01-22"
+      ]
+     },
+     "2008": {
+      "lump_end": 0.4438,
+      "split_end": 0.4833,
+      "lump_mdd_pct": -62.86,
+      "split_mdd_pct": -59.55,
+      "ret_diff_pp": 3.95,
+      "mdd_impr_pp": 3.31,
+      "buy_days": [
+       "2008-01-02",
+       "2008-01-07",
+       "2008-01-14",
+       "2008-01-22"
+      ]
+     },
+     "2009": {
+      "lump_end": 2.008,
+      "split_end": 1.9923,
+      "lump_mdd_pct": -23.2,
+      "split_mdd_pct": -23.2,
+      "ret_diff_pp": -1.58,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2009-01-02",
+       "2009-01-05",
+       "2009-01-12",
+       "2009-01-20"
+      ]
+     },
+     "2010": {
+      "lump_end": 0.9469,
+      "split_end": 1.0092,
+      "lump_mdd_pct": -30.48,
+      "split_mdd_pct": -26.75,
+      "ret_diff_pp": 6.22,
+      "mdd_impr_pp": 3.73,
+      "buy_days": [
+       "2010-01-04",
+       "2010-01-11",
+       "2010-01-19",
+       "2010-01-25"
+      ]
+     },
+     "2011": {
+      "lump_end": 1.0823,
+      "split_end": 1.0565,
+      "lump_mdd_pct": -25.76,
+      "split_mdd_pct": -24.82,
+      "ret_diff_pp": -2.58,
+      "mdd_impr_pp": 0.94,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.0828,
+      "split_end": 1.1254,
+      "lump_mdd_pct": -16.34,
+      "split_mdd_pct": -15.74,
+      "ret_diff_pp": 4.26,
+      "mdd_impr_pp": 0.61,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 1.557,
+      "split_end": 1.5474,
+      "lump_mdd_pct": -8.67,
+      "split_mdd_pct": -8.67,
+      "ret_diff_pp": -0.96,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 0.95,
+      "split_end": 0.9389,
+      "lump_mdd_pct": -18.43,
+      "split_mdd_pct": -18.43,
+      "ret_diff_pp": -1.11,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.46,
+      "split_end": 1.5023,
+      "lump_mdd_pct": -12.46,
+      "split_mdd_pct": -12.46,
+      "ret_diff_pp": 4.23,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.0392,
+      "split_end": 1.0715,
+      "lump_mdd_pct": -13.53,
+      "split_mdd_pct": -13.53,
+      "ret_diff_pp": 3.23,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.3151,
+      "split_end": 1.2809,
+      "lump_mdd_pct": -8.45,
+      "split_mdd_pct": -8.45,
+      "ret_diff_pp": -3.41,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 0.9918,
+      "split_end": 0.9402,
+      "lump_mdd_pct": -23.4,
+      "split_mdd_pct": -23.4,
+      "ret_diff_pp": -5.16,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.3033,
+      "split_end": 1.2585,
+      "lump_mdd_pct": -19.86,
+      "split_mdd_pct": -19.86,
+      "ret_diff_pp": -4.47,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.2991,
+      "split_end": 1.25,
+      "lump_mdd_pct": -30.87,
+      "split_mdd_pct": -30.87,
+      "ret_diff_pp": -4.91,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.6452,
+      "split_end": 1.6125,
+      "lump_mdd_pct": -8.05,
+      "split_mdd_pct": -8.05,
+      "ret_diff_pp": -3.28,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.6079,
+      "split_end": 0.6521,
+      "lump_mdd_pct": -43.63,
+      "split_mdd_pct": -43.63,
+      "ret_diff_pp": 4.42,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 1.5584,
+      "split_end": 1.5202,
+      "lump_mdd_pct": -17.27,
+      "split_mdd_pct": -17.27,
+      "ret_diff_pp": -3.83,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.3706,
+      "split_end": 1.348,
+      "lump_mdd_pct": -22.14,
+      "split_mdd_pct": -22.14,
+      "ret_diff_pp": -2.26,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.6474,
+      "split_end": 1.6241,
+      "lump_mdd_pct": -29.81,
+      "split_mdd_pct": -29.81,
+      "ret_diff_pp": -2.32,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "META": {
+    "all_2004_2025": {
+     "years": 13,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -3.09,
+     "mdd_impr_mean_pp": 0.1,
+     "ret_diff_mean_pp": -4.75,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 4
+    },
+    "2004_2016": {
+     "years": 4,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -0.46,
+     "mdd_impr_mean_pp": 0.0,
+     "ret_diff_mean_pp": -2.62,
+     "split_better_mdd_years": 0,
+     "split_higher_end_years": 2
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -4.21,
+     "mdd_impr_mean_pp": 0.14,
+     "ret_diff_mean_pp": -5.7,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 2
+    },
+    "by_year": {
+     "2013": {
+      "lump_end": 1.9906,
+      "split_end": 1.8583,
+      "lump_mdd_pct": -29.47,
+      "split_mdd_pct": -29.47,
+      "ret_diff_pp": -13.23,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.4222,
+      "split_end": 1.3949,
+      "lump_mdd_pct": -22.06,
+      "split_mdd_pct": -22.06,
+      "ret_diff_pp": -2.74,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.3312,
+      "split_end": 1.3495,
+      "lump_mdd_pct": -16.57,
+      "split_mdd_pct": -16.57,
+      "ret_diff_pp": 1.83,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 1.1279,
+      "split_end": 1.1646,
+      "lump_mdd_pct": -13.68,
+      "split_mdd_pct": -13.68,
+      "ret_diff_pp": 3.67,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.5201,
+      "split_end": 1.4276,
+      "lump_mdd_pct": -6.32,
+      "split_mdd_pct": -6.32,
+      "ret_diff_pp": -9.24,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 0.7374,
+      "split_end": 0.721,
+      "lump_mdd_pct": -42.96,
+      "split_mdd_pct": -42.96,
+      "ret_diff_pp": -1.64,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.5904,
+      "split_end": 1.4754,
+      "lump_mdd_pct": -16.02,
+      "split_mdd_pct": -16.02,
+      "ret_diff_pp": -11.51,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 1.3205,
+      "split_end": 1.2784,
+      "lump_mdd_pct": -34.59,
+      "split_mdd_pct": -34.59,
+      "ret_diff_pp": -4.21,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.2235,
+      "split_end": 1.2578,
+      "lump_mdd_pct": -19.71,
+      "split_mdd_pct": -19.71,
+      "ret_diff_pp": 3.44,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.3555,
+      "split_end": 0.3753,
+      "lump_mdd_pct": -73.74,
+      "split_mdd_pct": -72.47,
+      "ret_diff_pp": 1.98,
+      "mdd_impr_pp": 1.26,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 2.8805,
+      "split_end": 2.6789,
+      "lump_mdd_pct": -12.97,
+      "split_mdd_pct": -12.97,
+      "ret_diff_pp": -20.16,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.6721,
+      "split_end": 1.6037,
+      "lump_mdd_pct": -18.43,
+      "split_mdd_pct": -18.43,
+      "ret_diff_pp": -6.84,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.1223,
+      "split_end": 1.0914,
+      "lump_mdd_pct": -34.15,
+      "split_mdd_pct": -34.15,
+      "ret_diff_pp": -3.09,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   },
+   "TSLA": {
+    "all_2004_2025": {
+     "years": 15,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -3.67,
+     "mdd_impr_mean_pp": 0.92,
+     "ret_diff_mean_pp": -5.22,
+     "split_better_mdd_years": 4,
+     "split_higher_end_years": 7
+    },
+    "2004_2016": {
+     "years": 6,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": 7.33,
+     "mdd_impr_mean_pp": 0.87,
+     "ret_diff_mean_pp": 5.15,
+     "split_better_mdd_years": 1,
+     "split_higher_end_years": 5
+    },
+    "2017_2025": {
+     "years": 9,
+     "mdd_impr_median_pp": 0.0,
+     "ret_diff_median_pp": -5.21,
+     "mdd_impr_mean_pp": 0.95,
+     "ret_diff_mean_pp": -12.13,
+     "split_better_mdd_years": 3,
+     "split_higher_end_years": 2
+    },
+    "by_year": {
+     "2011": {
+      "lump_end": 1.0636,
+      "split_end": 1.1026,
+      "lump_mdd_pct": -27.17,
+      "split_mdd_pct": -27.17,
+      "ret_diff_pp": 3.9,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2011-01-03",
+       "2011-01-10",
+       "2011-01-18",
+       "2011-01-24"
+      ]
+     },
+     "2012": {
+      "lump_end": 1.1698,
+      "split_end": 1.2395,
+      "lump_mdd_pct": -31.33,
+      "split_mdd_pct": -31.33,
+      "ret_diff_pp": 6.97,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2012-01-03",
+       "2012-01-09",
+       "2012-01-17",
+       "2012-01-23"
+      ]
+     },
+     "2013": {
+      "lump_end": 4.2959,
+      "split_end": 4.378,
+      "lump_mdd_pct": -37.68,
+      "split_mdd_pct": -37.68,
+      "ret_diff_pp": 8.22,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2013-01-02",
+       "2013-01-07",
+       "2013-01-14",
+       "2013-01-22"
+      ]
+     },
+     "2014": {
+      "lump_end": 1.484,
+      "split_end": 1.4473,
+      "lump_mdd_pct": -30.85,
+      "split_mdd_pct": -30.85,
+      "ret_diff_pp": -3.67,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2014-01-02",
+       "2014-01-06",
+       "2014-01-13",
+       "2014-01-21"
+      ]
+     },
+     "2015": {
+      "lump_end": 1.0764,
+      "split_end": 1.1533,
+      "lump_mdd_pct": -26.69,
+      "split_mdd_pct": -26.69,
+      "ret_diff_pp": 7.7,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2015-01-02",
+       "2015-01-05",
+       "2015-01-12",
+       "2015-01-20"
+      ]
+     },
+     "2016": {
+      "lump_end": 0.9257,
+      "split_end": 1.0037,
+      "lump_mdd_pct": -37.76,
+      "split_mdd_pct": -32.52,
+      "ret_diff_pp": 7.79,
+      "mdd_impr_pp": 5.24,
+      "buy_days": [
+       "2016-01-04",
+       "2016-01-11",
+       "2016-01-19",
+       "2016-01-25"
+      ]
+     },
+     "2017": {
+      "lump_end": 1.4484,
+      "split_end": 1.347,
+      "lump_mdd_pct": -22.27,
+      "split_mdd_pct": -22.27,
+      "ret_diff_pp": -10.14,
+      "mdd_impr_pp": -0.0,
+      "buy_days": [
+       "2017-01-03",
+       "2017-01-09",
+       "2017-01-17",
+       "2017-01-23"
+      ]
+     },
+     "2018": {
+      "lump_end": 1.0661,
+      "split_end": 1.0141,
+      "lump_mdd_pct": -33.99,
+      "split_mdd_pct": -33.99,
+      "ret_diff_pp": -5.21,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2018-01-02",
+       "2018-01-08",
+       "2018-01-16",
+       "2018-01-22"
+      ]
+     },
+     "2019": {
+      "lump_end": 1.366,
+      "split_end": 1.3146,
+      "lump_mdd_pct": -48.47,
+      "split_mdd_pct": -46.78,
+      "ret_diff_pp": -5.13,
+      "mdd_impr_pp": 1.69,
+      "buy_days": [
+       "2019-01-02",
+       "2019-01-07",
+       "2019-01-14",
+       "2019-01-22"
+      ]
+     },
+     "2020": {
+      "lump_end": 8.3076,
+      "split_end": 7.5277,
+      "lump_mdd_pct": -60.63,
+      "split_mdd_pct": -60.63,
+      "ret_diff_pp": -77.99,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2020-01-02",
+       "2020-01-06",
+       "2020-01-13",
+       "2020-01-21"
+      ]
+     },
+     "2021": {
+      "lump_end": 1.4681,
+      "split_end": 1.3019,
+      "lump_mdd_pct": -36.25,
+      "split_mdd_pct": -36.25,
+      "ret_diff_pp": -16.62,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2021-01-04",
+       "2021-01-11",
+       "2021-01-19",
+       "2021-01-25"
+      ]
+     },
+     "2022": {
+      "lump_end": 0.3218,
+      "split_end": 0.3648,
+      "lump_mdd_pct": -72.72,
+      "split_mdd_pct": -71.43,
+      "ret_diff_pp": 4.3,
+      "mdd_impr_pp": 1.29,
+      "buy_days": [
+       "2022-01-03",
+       "2022-01-10",
+       "2022-01-18",
+       "2022-01-24"
+      ]
+     },
+     "2023": {
+      "lump_end": 2.0964,
+      "split_end": 1.9969,
+      "lump_mdd_pct": -32.72,
+      "split_mdd_pct": -32.72,
+      "ret_diff_pp": -9.94,
+      "mdd_impr_pp": 0.0,
+      "buy_days": [
+       "2023-01-03",
+       "2023-01-09",
+       "2023-01-17",
+       "2023-01-23"
+      ]
+     },
+     "2024": {
+      "lump_end": 1.614,
+      "split_end": 1.7754,
+      "lump_mdd_pct": -43.23,
+      "split_mdd_pct": -37.55,
+      "ret_diff_pp": 16.13,
+      "mdd_impr_pp": 5.67,
+      "buy_days": [
+       "2024-01-02",
+       "2024-01-08",
+       "2024-01-16",
+       "2024-01-22"
+      ]
+     },
+     "2025": {
+      "lump_end": 1.1523,
+      "split_end": 1.1066,
+      "lump_mdd_pct": -48.19,
+      "split_mdd_pct": -48.32,
+      "ret_diff_pp": -4.57,
+      "mdd_impr_pp": -0.13,
+      "buy_days": [
+       "2025-01-02",
+       "2025-01-06",
+       "2025-01-13",
+       "2025-01-21"
+      ]
+     }
+    }
+   }
+  },
+  "criteria_SPY_QQQ": {
+   "SPY": {
+    "mdd_impr_median_ge_1pp": false,
+    "ret_diff_median_ge_-0.5pp": false,
+    "first_half_mdd_impr_median_pos": false,
+    "second_half_mdd_impr_median_pos": false,
+    "pass": false
+   },
+   "QQQ": {
+    "mdd_impr_median_ge_1pp": false,
+    "ret_diff_median_ge_-0.5pp": false,
+    "first_half_mdd_impr_median_pos": false,
+    "second_half_mdd_impr_median_pos": false,
+    "pass": false
+   }
+  },
+  "pass": false,
+  "verdict": "미통과 — '4주 분할의 위험 개선' 주장 안 함"
+ },
+ "dip_ladder": {
+  "by_target": {
+   "SPY": {
+    "data_from": "1993-01-29",
+    "all": {
+     "A": {
+      "from": "1993-01-29",
+      "to": "2026-12-11",
+      "invested": 1768.0,
+      "final": 14464.65,
+      "multiple": 8.181,
+      "end_reserve": 0.0,
+      "irr_pct": 10.38,
+      "mdd_twr_pct": -55.2,
+      "mdd_value_pct": -52.4,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1993-01-29",
+      "to": "2026-12-11",
+      "invested": 1768.0,
+      "final": 13755.03,
+      "multiple": 7.78,
+      "end_reserve": 18.36,
+      "irr_pct": 10.15,
+      "mdd_twr_pct": -54.6,
+      "mdd_value_pct": -51.7,
+      "reserve_avg_pct": 3.7,
+      "deploys": 28
+     },
+     "ladder_minus_A_pct_of_A": -4.91,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "1993-01-29",
+      "to": "2009-12-31",
+      "invested": 884.0,
+      "final": 1331.75,
+      "multiple": 1.507,
+      "end_reserve": 0.0,
+      "irr_pct": 4.65,
+      "mdd_twr_pct": -55.2,
+      "mdd_value_pct": -52.4,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1993-01-29",
+      "to": "2009-12-31",
+      "invested": 884.0,
+      "final": 1263.99,
+      "multiple": 1.43,
+      "end_reserve": 15.2,
+      "irr_pct": 4.08,
+      "mdd_twr_pct": -54.6,
+      "mdd_value_pct": -51.7,
+      "reserve_avg_pct": 6.8,
+      "deploys": 11
+     },
+     "ladder_minus_A_pct_of_A": -5.09,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 3142.98,
+      "multiple": 3.555,
+      "end_reserve": 0.0,
+      "irr_pct": 13.61,
+      "mdd_twr_pct": -33.7,
+      "mdd_value_pct": -33.3,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 3015.13,
+      "multiple": 3.411,
+      "end_reserve": 18.36,
+      "irr_pct": 13.19,
+      "mdd_twr_pct": -33.3,
+      "mdd_value_pct": -33.0,
+      "reserve_avg_pct": 5.6,
+      "deploys": 17
+     },
+     "ladder_minus_A_pct_of_A": -4.07,
+     "sign": -1
+    }
+   },
+   "QQQ": {
+    "data_from": "1999-03-10",
+    "all": {
+     "A": {
+      "from": "1999-03-10",
+      "to": "2026-12-11",
+      "invested": 1449.0,
+      "final": 15547.29,
+      "multiple": 10.73,
+      "end_reserve": 0.0,
+      "irr_pct": 14.29,
+      "mdd_twr_pct": -83.0,
+      "mdd_value_pct": -52.0,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1999-03-10",
+      "to": "2026-12-11",
+      "invested": 1449.0,
+      "final": 15307.57,
+      "multiple": 10.564,
+      "end_reserve": 4.0,
+      "irr_pct": 14.2,
+      "mdd_twr_pct": -78.3,
+      "mdd_value_pct": -47.3,
+      "reserve_avg_pct": 4.1,
+      "deploys": 50
+     },
+     "ladder_minus_A_pct_of_A": -1.54,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "1999-03-10",
+      "to": "2009-12-31",
+      "invested": 565.0,
+      "final": 658.06,
+      "multiple": 1.165,
+      "end_reserve": 0.0,
+      "irr_pct": 2.79,
+      "mdd_twr_pct": -83.0,
+      "mdd_value_pct": -52.0,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1999-03-10",
+      "to": "2009-12-31",
+      "invested": 565.0,
+      "final": 653.12,
+      "multiple": 1.156,
+      "end_reserve": 19.8,
+      "irr_pct": 2.65,
+      "mdd_twr_pct": -78.3,
+      "mdd_value_pct": -47.3,
+      "reserve_avg_pct": 9.4,
+      "deploys": 18
+     },
+     "ladder_minus_A_pct_of_A": -0.75,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 4909.02,
+      "multiple": 5.553,
+      "end_reserve": 0.0,
+      "irr_pct": 18.04,
+      "mdd_twr_pct": -35.1,
+      "mdd_value_pct": -33.8,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 4770.05,
+      "multiple": 5.396,
+      "end_reserve": 4.0,
+      "irr_pct": 17.75,
+      "mdd_twr_pct": -35.0,
+      "mdd_value_pct": -33.7,
+      "reserve_avg_pct": 3.7,
+      "deploys": 32
+     },
+     "ladder_minus_A_pct_of_A": -2.83,
+     "sign": -1
+    }
+   },
+   "AAPL": {
+    "data_from": "1980-12-12",
+    "all": {
+     "A": {
+      "from": "1980-12-12",
+      "to": "2026-12-11",
+      "invested": 2401.0,
+      "final": 2529081.12,
+      "multiple": 1053.345,
+      "end_reserve": 0.0,
+      "irr_pct": 22.07,
+      "mdd_twr_pct": -81.8,
+      "mdd_value_pct": -80.4,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1980-12-12",
+      "to": "2026-12-11",
+      "invested": 2401.0,
+      "final": 2433259.4,
+      "multiple": 1013.436,
+      "end_reserve": 8.84,
+      "irr_pct": 21.95,
+      "mdd_twr_pct": -81.6,
+      "mdd_value_pct": -80.3,
+      "reserve_avg_pct": 1.6,
+      "deploys": 123
+     },
+     "ladder_minus_A_pct_of_A": -3.79,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "1980-12-12",
+      "to": "2009-12-31",
+      "invested": 1517.0,
+      "final": 46837.3,
+      "multiple": 30.875,
+      "end_reserve": 0.0,
+      "irr_pct": 19.0,
+      "mdd_twr_pct": -81.8,
+      "mdd_value_pct": -80.4,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1980-12-12",
+      "to": "2009-12-31",
+      "invested": 1517.0,
+      "final": 45065.46,
+      "multiple": 29.707,
+      "end_reserve": 20.4,
+      "irr_pct": 18.81,
+      "mdd_twr_pct": -81.6,
+      "mdd_value_pct": -80.3,
+      "reserve_avg_pct": 2.5,
+      "deploys": 79
+     },
+     "ladder_minus_A_pct_of_A": -3.78,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 10619.84,
+      "multiple": 12.013,
+      "end_reserve": 0.0,
+      "irr_pct": 25.57,
+      "mdd_twr_pct": -43.8,
+      "mdd_value_pct": -37.9,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 10240.87,
+      "multiple": 11.585,
+      "end_reserve": 8.84,
+      "irr_pct": 25.21,
+      "mdd_twr_pct": -43.3,
+      "mdd_value_pct": -37.7,
+      "reserve_avg_pct": 2.3,
+      "deploys": 44
+     },
+     "ladder_minus_A_pct_of_A": -3.57,
+     "sign": -1
+    }
+   },
+   "MSFT": {
+    "data_from": "1986-03-13",
+    "all": {
+     "A": {
+      "from": "1986-03-13",
+      "to": "2026-12-11",
+      "invested": 2127.0,
+      "final": 730902.86,
+      "multiple": 343.631,
+      "end_reserve": 0.0,
+      "irr_pct": 21.41,
+      "mdd_twr_pct": -69.4,
+      "mdd_value_pct": -68.9,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1986-03-13",
+      "to": "2026-12-11",
+      "invested": 2127.0,
+      "final": 691687.74,
+      "multiple": 325.194,
+      "end_reserve": 0.0,
+      "irr_pct": 21.22,
+      "mdd_twr_pct": -69.4,
+      "mdd_value_pct": -68.8,
+      "reserve_avg_pct": 0.5,
+      "deploys": 99
+     },
+     "ladder_minus_A_pct_of_A": -5.37,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "1986-03-13",
+      "to": "2009-12-31",
+      "invested": 1243.0,
+      "final": 37165.56,
+      "multiple": 29.9,
+      "end_reserve": 0.0,
+      "irr_pct": 23.45,
+      "mdd_twr_pct": -69.4,
+      "mdd_value_pct": -68.9,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1986-03-13",
+      "to": "2009-12-31",
+      "invested": 1243.0,
+      "final": 35160.63,
+      "multiple": 28.287,
+      "end_reserve": 19.8,
+      "irr_pct": 23.09,
+      "mdd_twr_pct": -69.4,
+      "mdd_value_pct": -68.8,
+      "reserve_avg_pct": 0.9,
+      "deploys": 64
+     },
+     "ladder_minus_A_pct_of_A": -5.39,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 7203.29,
+      "multiple": 8.149,
+      "end_reserve": 0.0,
+      "irr_pct": 21.79,
+      "mdd_twr_pct": -37.1,
+      "mdd_value_pct": -36.4,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 6983.19,
+      "multiple": 7.9,
+      "end_reserve": 0.0,
+      "irr_pct": 21.49,
+      "mdd_twr_pct": -37.1,
+      "mdd_value_pct": -36.3,
+      "reserve_avg_pct": 3.3,
+      "deploys": 35
+     },
+     "ladder_minus_A_pct_of_A": -3.06,
+     "sign": -1
+    }
+   },
+   "NVDA": {
+    "data_from": "1999-01-22",
+    "all": {
+     "A": {
+      "from": "1999-01-22",
+      "to": "2026-12-11",
+      "invested": 1456.0,
+      "final": 595059.79,
+      "multiple": 408.695,
+      "end_reserve": 0.0,
+      "irr_pct": 33.71,
+      "mdd_twr_pct": -89.7,
+      "mdd_value_pct": -88.2,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1999-01-22",
+      "to": "2026-12-11",
+      "invested": 1456.0,
+      "final": 572676.28,
+      "multiple": 393.322,
+      "end_reserve": 1.0,
+      "irr_pct": 33.5,
+      "mdd_twr_pct": -89.3,
+      "mdd_value_pct": -87.7,
+      "reserve_avg_pct": 1.0,
+      "deploys": 112
+     },
+     "ladder_minus_A_pct_of_A": -3.76,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "1999-01-22",
+      "to": "2009-12-31",
+      "invested": 572.0,
+      "final": 1581.71,
+      "multiple": 2.765,
+      "end_reserve": 0.0,
+      "irr_pct": 17.61,
+      "mdd_twr_pct": -89.7,
+      "mdd_value_pct": -88.2,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1999-01-22",
+      "to": "2009-12-31",
+      "invested": 572.0,
+      "final": 1524.22,
+      "multiple": 2.665,
+      "end_reserve": 1.8,
+      "irr_pct": 16.99,
+      "mdd_twr_pct": -89.3,
+      "mdd_value_pct": -87.7,
+      "reserve_avg_pct": 2.0,
+      "deploys": 49
+     },
+     "ladder_minus_A_pct_of_A": -3.63,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 122082.99,
+      "multiple": 138.103,
+      "end_reserve": 0.0,
+      "irr_pct": 49.86,
+      "mdd_twr_pct": -66.3,
+      "mdd_value_pct": -66.3,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 116778.46,
+      "multiple": 132.102,
+      "end_reserve": 1.0,
+      "irr_pct": 49.4,
+      "mdd_twr_pct": -66.3,
+      "mdd_value_pct": -66.2,
+      "reserve_avg_pct": 3.2,
+      "deploys": 63
+     },
+     "ladder_minus_A_pct_of_A": -4.35,
+     "sign": -1
+    }
+   },
+   "AMZN": {
+    "data_from": "1997-05-15",
+    "all": {
+     "A": {
+      "from": "1997-05-15",
+      "to": "2026-12-11",
+      "invested": 1544.0,
+      "final": 191054.44,
+      "multiple": 123.74,
+      "end_reserve": 0.0,
+      "irr_pct": 25.52,
+      "mdd_twr_pct": -94.4,
+      "mdd_value_pct": -93.1,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1997-05-15",
+      "to": "2026-12-11",
+      "invested": 1544.0,
+      "final": 185039.38,
+      "multiple": 119.844,
+      "end_reserve": 3.01,
+      "irr_pct": 25.36,
+      "mdd_twr_pct": -93.8,
+      "mdd_value_pct": -92.4,
+      "reserve_avg_pct": 0.6,
+      "deploys": 111
+     },
+     "ladder_minus_A_pct_of_A": -3.15,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "1997-05-15",
+      "to": "2009-12-31",
+      "invested": 660.0,
+      "final": 4869.39,
+      "multiple": 7.378,
+      "end_reserve": 0.0,
+      "irr_pct": 28.84,
+      "mdd_twr_pct": -94.4,
+      "mdd_value_pct": -93.1,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "1997-05-15",
+      "to": "2009-12-31",
+      "invested": 660.0,
+      "final": 4713.91,
+      "multiple": 7.142,
+      "end_reserve": 6.69,
+      "irr_pct": 28.39,
+      "mdd_twr_pct": -93.8,
+      "mdd_value_pct": -92.4,
+      "reserve_avg_pct": 1.5,
+      "deploys": 59
+     },
+     "ladder_minus_A_pct_of_A": -3.19,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 8332.93,
+      "multiple": 9.426,
+      "end_reserve": 0.0,
+      "irr_pct": 23.21,
+      "mdd_twr_pct": -56.1,
+      "mdd_value_pct": -55.3,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 8127.97,
+      "multiple": 9.195,
+      "end_reserve": 3.01,
+      "irr_pct": 22.97,
+      "mdd_twr_pct": -56.1,
+      "mdd_value_pct": -55.2,
+      "reserve_avg_pct": 1.5,
+      "deploys": 52
+     },
+     "ladder_minus_A_pct_of_A": -2.46,
+     "sign": -1
+    }
+   },
+   "GOOGL": {
+    "data_from": "2004-08-19",
+    "all": {
+     "A": {
+      "from": "2004-08-19",
+      "to": "2026-12-11",
+      "invested": 1165.0,
+      "final": 15345.24,
+      "multiple": 13.172,
+      "end_reserve": 0.0,
+      "irr_pct": 19.5,
+      "mdd_twr_pct": -65.3,
+      "mdd_value_pct": -58.3,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2004-08-19",
+      "to": "2026-12-11",
+      "invested": 1165.0,
+      "final": 14857.46,
+      "multiple": 12.753,
+      "end_reserve": 4.0,
+      "irr_pct": 19.27,
+      "mdd_twr_pct": -64.2,
+      "mdd_value_pct": -56.8,
+      "reserve_avg_pct": 1.5,
+      "deploys": 58
+     },
+     "ladder_minus_A_pct_of_A": -3.18,
+     "sign": -1
+    },
+    "first_to_2009": {
+     "A": {
+      "from": "2004-08-19",
+      "to": "2009-12-31",
+      "invested": 281.0,
+      "final": 505.17,
+      "multiple": 1.798,
+      "end_reserve": 0.0,
+      "irr_pct": 22.16,
+      "mdd_twr_pct": -65.3,
+      "mdd_value_pct": -58.3,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2004-08-19",
+      "to": "2009-12-31",
+      "invested": 281.0,
+      "final": 482.55,
+      "multiple": 1.717,
+      "end_reserve": 20.2,
+      "irr_pct": 20.39,
+      "mdd_twr_pct": -64.2,
+      "mdd_value_pct": -56.8,
+      "reserve_avg_pct": 4.4,
+      "deploys": 14
+     },
+     "ladder_minus_A_pct_of_A": -4.48,
+     "sign": -1
+    },
+    "second_2010_": {
+     "A": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 6501.42,
+      "multiple": 7.355,
+      "end_reserve": 0.0,
+      "irr_pct": 20.79,
+      "mdd_twr_pct": -44.3,
+      "mdd_value_pct": -43.3,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-01-04",
+      "to": "2026-12-11",
+      "invested": 884.0,
+      "final": 6346.91,
+      "multiple": 7.18,
+      "end_reserve": 4.0,
+      "irr_pct": 20.55,
+      "mdd_twr_pct": -44.2,
+      "mdd_value_pct": -43.2,
+      "reserve_avg_pct": 2.2,
+      "deploys": 44
+     },
+     "ladder_minus_A_pct_of_A": -2.38,
+     "sign": -1
+    }
+   },
+   "META": {
+    "data_from": "2012-05-18",
+    "all": {
+     "A": {
+      "from": "2012-05-18",
+      "to": "2026-12-11",
+      "invested": 761.0,
+      "final": 4806.05,
+      "multiple": 6.315,
+      "end_reserve": 0.0,
+      "irr_pct": 22.75,
+      "mdd_twr_pct": -76.7,
+      "mdd_value_pct": -75.6,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2012-05-18",
+      "to": "2026-12-11",
+      "invested": 761.0,
+      "final": 4549.45,
+      "multiple": 5.978,
+      "end_reserve": 1.2,
+      "irr_pct": 22.11,
+      "mdd_twr_pct": -76.5,
+      "mdd_value_pct": -75.4,
+      "reserve_avg_pct": 2.6,
+      "deploys": 43
+     },
+     "ladder_minus_A_pct_of_A": -5.34,
+     "sign": -1
+    },
+    "first_to_2009": null,
+    "second_2010_": {
+     "A": {
+      "from": "2012-05-18",
+      "to": "2026-12-11",
+      "invested": 761.0,
+      "final": 4806.05,
+      "multiple": 6.315,
+      "end_reserve": 0.0,
+      "irr_pct": 22.75,
+      "mdd_twr_pct": -76.7,
+      "mdd_value_pct": -75.6,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2012-05-18",
+      "to": "2026-12-11",
+      "invested": 761.0,
+      "final": 4549.45,
+      "multiple": 5.978,
+      "end_reserve": 1.2,
+      "irr_pct": 22.11,
+      "mdd_twr_pct": -76.5,
+      "mdd_value_pct": -75.4,
+      "reserve_avg_pct": 2.6,
+      "deploys": 43
+     },
+     "ladder_minus_A_pct_of_A": -5.34,
+     "sign": -1
+    }
+   },
+   "TSLA": {
+    "data_from": "2010-06-29",
+    "all": {
+     "A": {
+      "from": "2010-06-29",
+      "to": "2026-12-11",
+      "invested": 859.0,
+      "final": 36531.82,
+      "multiple": 42.528,
+      "end_reserve": 0.0,
+      "irr_pct": 39.24,
+      "mdd_twr_pct": -73.6,
+      "mdd_value_pct": -73.6,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-06-29",
+      "to": "2026-12-11",
+      "invested": 859.0,
+      "final": 34647.85,
+      "multiple": 40.335,
+      "end_reserve": 7.6,
+      "irr_pct": 38.7,
+      "mdd_twr_pct": -73.6,
+      "mdd_value_pct": -73.6,
+      "reserve_avg_pct": 1.6,
+      "deploys": 52
+     },
+     "ladder_minus_A_pct_of_A": -5.16,
+     "sign": -1
+    },
+    "first_to_2009": null,
+    "second_2010_": {
+     "A": {
+      "from": "2010-06-29",
+      "to": "2026-12-11",
+      "invested": 859.0,
+      "final": 36531.82,
+      "multiple": 42.528,
+      "end_reserve": 0.0,
+      "irr_pct": 39.24,
+      "mdd_twr_pct": -73.6,
+      "mdd_value_pct": -73.6,
+      "reserve_avg_pct": 0.0,
+      "deploys": 0
+     },
+     "ladder": {
+      "from": "2010-06-29",
+      "to": "2026-12-11",
+      "invested": 859.0,
+      "final": 34647.85,
+      "multiple": 40.335,
+      "end_reserve": 7.6,
+      "irr_pct": 38.7,
+      "mdd_twr_pct": -73.6,
+      "mdd_value_pct": -73.6,
+      "reserve_avg_pct": 1.6,
+      "deploys": 52
+     },
+     "ladder_minus_A_pct_of_A": -5.16,
+     "sign": -1
+    }
+   }
+  },
+  "criteria_SPY_QQQ": {
+   "SPY": {
+    "all_final_ge_A": false,
+    "first_half_same_dir": false,
+    "second_half_same_dir": false,
+    "pass": false
+   },
+   "QQQ": {
+    "all_final_ge_A": false,
+    "first_half_same_dir": false,
+    "second_half_same_dir": false,
+    "pass": false
+   }
+  },
+  "pass": false,
+  "verdict": "미통과 — '수익 규칙 아님, 실행 장치(선택)'로만"
+ },
+ "trend_trim": {
+  "panel_n": 517,
+  "panel_median": {
+   "all": {
+    "n": 517,
+    "cagr_diff_median_pp": -2.53,
+    "mdd_ratio_median": 0.823,
+    "trim_cagr_median_pct": 10.22,
+    "D_cagr_median_pct": 12.63,
+    "trim_mdd_median_pct": -57.6,
+    "D_mdd_median_pct": -72.2,
+    "share_trim_cagr_ge_D_pct": 15.1,
+    "share_mdd_ratio_le_2_3_pct": 6.6,
+    "cond_cagr": false,
+    "cond_mdd": false
+   },
+   "2004_2016": {
+    "n": 473,
+    "cagr_diff_median_pp": -1.97,
+    "mdd_ratio_median": 0.774,
+    "trim_cagr_median_pct": 9.72,
+    "D_cagr_median_pct": 11.76,
+    "trim_mdd_median_pct": -47.0,
+    "D_mdd_median_pct": -61.2,
+    "share_trim_cagr_ge_D_pct": 22.2,
+    "share_mdd_ratio_le_2_3_pct": 15.4,
+    "cond_cagr": false,
+    "cond_mdd": false
+   },
+   "2017_": {
+    "n": 517,
+    "cagr_diff_median_pp": -3.24,
+    "mdd_ratio_median": 0.853,
+    "trim_cagr_median_pct": 7.94,
+    "D_cagr_median_pct": 11.39,
+    "trim_mdd_median_pct": -44.9,
+    "D_mdd_median_pct": -53.3,
+    "share_trim_cagr_ge_D_pct": 15.7,
+    "share_mdd_ratio_le_2_3_pct": 6.2,
+    "cond_cagr": false,
+    "cond_mdd": false
+   }
+  },
+  "nine_median": {
+   "all": {
+    "n": 9,
+    "cagr_diff_median_pp": -1.69,
+    "mdd_ratio_median": 0.771,
+    "trim_cagr_median_pct": 20.49,
+    "D_cagr_median_pct": 23.29,
+    "trim_mdd_median_pct": -65.7,
+    "D_mdd_median_pct": -76.7,
+    "share_trim_cagr_ge_D_pct": 33.3,
+    "share_mdd_ratio_le_2_3_pct": 22.2,
+    "cond_cagr": false,
+    "cond_mdd": false
+   },
+   "2004_2016": {
+    "n": 9,
+    "cagr_diff_median_pp": -2.68,
+    "mdd_ratio_median": 0.799,
+    "trim_cagr_median_pct": 17.97,
+    "D_cagr_median_pct": 22.66,
+    "trim_mdd_median_pct": -41.6,
+    "D_mdd_median_pct": -57.9,
+    "share_trim_cagr_ge_D_pct": 11.1,
+    "share_mdd_ratio_le_2_3_pct": 11.1,
+    "cond_cagr": false,
+    "cond_mdd": false
+   },
+   "2017_": {
+    "n": 9,
+    "cagr_diff_median_pp": -1.79,
+    "mdd_ratio_median": 0.815,
+    "trim_cagr_median_pct": 20.75,
+    "D_cagr_median_pct": 21.25,
+    "trim_mdd_median_pct": -31.4,
+    "D_mdd_median_pct": -44.3,
+    "share_trim_cagr_ge_D_pct": 11.1,
+    "share_mdd_ratio_le_2_3_pct": 22.2,
+    "cond_cagr": false,
+    "cond_mdd": false
+   }
+  },
+  "nine": {
+   "SPY": {
+    "rule_start": "1993-11-08",
+    "switches": 57,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "1993-11-08",
+       "to": "2026-12-11",
+       "final": 23.4349,
+       "cagr_pct": 10.0,
+       "mdd_pct": -33.4,
+       "half_share_pct": 23.0,
+       "trades": 58
+      },
+      "D": {
+       "from": "1993-11-08",
+       "to": "2026-12-11",
+       "final": 27.4381,
+       "cagr_pct": 10.53,
+       "mdd_pct": -55.2,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -0.53,
+      "mdd_ratio": 0.605,
+      "elder_C": {
+       "from": "1993-10-04",
+       "cagr_pct": 6.64,
+       "mdd_pct": -31.4,
+       "cash_avg_pct": 29.4,
+       "trades": 212
+      },
+      "elder_D": {
+       "from": "1993-10-04",
+       "cagr_pct": 10.49,
+       "mdd_pct": -55.2
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 2.5672,
+       "cagr_pct": 7.53,
+       "mdd_pct": -33.4,
+       "half_share_pct": 22.1,
+       "trades": 25
+      },
+      "D": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 2.6006,
+       "cagr_pct": 7.63,
+       "mdd_pct": -55.2,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -0.1,
+      "mdd_ratio": 0.605,
+      "elder_C": {
+       "from": "2004-01-02",
+       "cagr_pct": 2.98,
+       "mdd_pct": -28.8,
+       "cash_avg_pct": 31.2,
+       "trades": 105
+      },
+      "elder_D": {
+       "from": "2004-01-02",
+       "cagr_pct": 7.63,
+       "mdd_pct": -55.2
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 3.0089,
+       "cagr_pct": 11.73,
+       "mdd_pct": -26.2,
+       "half_share_pct": 16.6,
+       "trades": 18
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 3.6466,
+       "cagr_pct": 13.91,
+       "mdd_pct": -33.7,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -2.18,
+      "mdd_ratio": 0.777,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 9.72,
+       "mdd_pct": -17.3,
+       "cash_avg_pct": 24.0,
+       "trades": 50
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 13.91,
+       "mdd_pct": -33.7
+      }
+     }
+    }
+   },
+   "QQQ": {
+    "rule_start": "1999-12-20",
+    "switches": 55,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "1999-12-20",
+       "to": "2026-12-11",
+       "final": 10.5383,
+       "cagr_pct": 9.12,
+       "mdd_pct": -64.0,
+       "half_share_pct": 27.0,
+       "trades": 56
+      },
+      "D": {
+       "from": "1999-12-20",
+       "to": "2026-12-11",
+       "final": 9.0113,
+       "cagr_pct": 8.49,
+       "mdd_pct": -83.0,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": 0.63,
+      "mdd_ratio": 0.771,
+      "elder_C": {
+       "from": "1999-11-15",
+       "cagr_pct": 8.99,
+       "mdd_pct": -45.2,
+       "cash_avg_pct": 32.1,
+       "trades": 168
+      },
+      "elder_D": {
+       "from": "1999-11-15",
+       "cagr_pct": 9.08,
+       "mdd_pct": -83.0
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 2.6132,
+       "cagr_pct": 7.67,
+       "mdd_pct": -38.9,
+       "half_share_pct": 24.0,
+       "trades": 37
+      },
+      "D": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 3.5953,
+       "cagr_pct": 10.35,
+       "mdd_pct": -53.4,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -2.68,
+      "mdd_ratio": 0.728,
+      "elder_C": {
+       "from": "2004-01-02",
+       "cagr_pct": 4.5,
+       "mdd_pct": -29.1,
+       "cash_avg_pct": 31.0,
+       "trades": 91
+      },
+      "elder_D": {
+       "from": "2004-01-02",
+       "cagr_pct": 10.35,
+       "mdd_pct": -53.4
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 5.0548,
+       "cagr_pct": 17.71,
+       "mdd_pct": -28.6,
+       "half_share_pct": 17.2,
+       "trades": 12
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 5.7274,
+       "cagr_pct": 19.2,
+       "mdd_pct": -35.1,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -1.49,
+      "mdd_ratio": 0.815,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 16.93,
+       "mdd_pct": -15.2,
+       "cash_avg_pct": 25.5,
+       "trades": 56
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 19.2,
+       "mdd_pct": -35.1
+      }
+     }
+    }
+   },
+   "AAPL": {
+    "rule_start": "1981-09-21",
+    "switches": 84,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "1981-09-21",
+       "to": "2026-12-11",
+       "final": 1668.8048,
+       "cagr_pct": 17.83,
+       "mdd_pct": -84.6,
+       "half_share_pct": 34.7,
+       "trades": 84
+      },
+      "D": {
+       "from": "1981-09-21",
+       "to": "2026-12-11",
+       "final": 5552.4828,
+       "cagr_pct": 21.01,
+       "mdd_pct": -81.8,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -3.18,
+      "mdd_ratio": 1.034,
+      "elder_C": {
+       "from": "1981-08-17",
+       "cagr_pct": 18.93,
+       "mdd_pct": -61.4,
+       "cash_avg_pct": 38.3,
+       "trades": 297
+      },
+      "elder_D": {
+       "from": "1981-08-17",
+       "cagr_pct": 20.36,
+       "mdd_pct": -81.8
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 72.4356,
+       "cagr_pct": 39.04,
+       "mdd_pct": -53.4,
+       "half_share_pct": 22.4,
+       "trades": 15
+      },
+      "D": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 82.566,
+       "cagr_pct": 40.45,
+       "mdd_pct": -60.9,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -1.41,
+      "mdd_ratio": 0.877,
+      "elder_C": {
+       "from": "2004-01-02",
+       "cagr_pct": 31.71,
+       "mdd_pct": -34.5,
+       "cash_avg_pct": 29.6,
+       "trades": 87
+      },
+      "elder_D": {
+       "from": "2004-01-02",
+       "cagr_pct": 40.45,
+       "mdd_pct": -60.9
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 10.6963,
+       "cagr_pct": 26.94,
+       "mdd_pct": -31.4,
+       "half_share_pct": 17.6,
+       "trades": 17
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 12.726,
+       "cagr_pct": 29.18,
+       "mdd_pct": -38.5,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -2.24,
+      "mdd_ratio": 0.816,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 16.9,
+       "mdd_pct": -26.6,
+       "cash_avg_pct": 29.4,
+       "trades": 65
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 29.18,
+       "mdd_pct": -38.5
+      }
+     }
+    }
+   },
+   "MSFT": {
+    "rule_start": "1986-12-22",
+    "switches": 78,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "1986-12-22",
+       "to": "2026-12-11",
+       "final": 1720.1769,
+       "cagr_pct": 20.49,
+       "mdd_pct": -65.9,
+       "half_share_pct": 26.7,
+       "trades": 79
+      },
+      "D": {
+       "from": "1986-12-22",
+       "to": "2026-12-11",
+       "final": 4309.6576,
+       "cagr_pct": 23.29,
+       "mdd_pct": -69.4,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -2.8,
+      "mdd_ratio": 0.95,
+      "elder_C": {
+       "from": "1986-11-17",
+       "cagr_pct": 14.47,
+       "mdd_pct": -62.2,
+       "cash_avg_pct": 34.1,
+       "trades": 276
+      },
+      "elder_D": {
+       "from": "1986-11-17",
+       "cagr_pct": 23.64,
+       "mdd_pct": -69.4
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 2.3545,
+       "cagr_pct": 6.81,
+       "mdd_pct": -40.4,
+       "half_share_pct": 35.0,
+       "trades": 37
+      },
+      "D": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 3.2875,
+       "cagr_pct": 9.59,
+       "mdd_pct": -57.9,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -2.78,
+      "mdd_ratio": 0.698,
+      "elder_C": {
+       "from": "2004-01-02",
+       "cagr_pct": 4.88,
+       "mdd_pct": -34.0,
+       "cash_avg_pct": 38.8,
+       "trades": 91
+      },
+      "elder_D": {
+       "from": "2004-01-02",
+       "cagr_pct": 9.59,
+       "mdd_pct": -57.9
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 6.7017,
+       "cagr_pct": 21.1,
+       "mdd_pct": -30.8,
+       "half_share_pct": 20.4,
+       "trades": 15
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 7.8483,
+       "cagr_pct": 23.04,
+       "mdd_pct": -37.1,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -1.94,
+      "mdd_ratio": 0.83,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 16.26,
+       "mdd_pct": -23.9,
+       "cash_avg_pct": 29.0,
+       "trades": 60
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 23.04,
+       "mdd_pct": -37.1
+      }
+     }
+    }
+   },
+   "NVDA": {
+    "rule_start": "1999-11-01",
+    "switches": 45,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "1999-11-01",
+       "to": "2026-12-11",
+       "final": 3808.0619,
+       "cagr_pct": 35.54,
+       "mdd_pct": -68.0,
+       "half_share_pct": 27.5,
+       "trades": 46
+      },
+      "D": {
+       "from": "1999-11-01",
+       "to": "2026-12-11",
+       "final": 3080.2794,
+       "cagr_pct": 34.49,
+       "mdd_pct": -89.7,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": 1.05,
+      "mdd_ratio": 0.758,
+      "elder_C": {
+       "from": "1999-09-27",
+       "cagr_pct": 23.53,
+       "mdd_pct": -74.9,
+       "cash_avg_pct": 36.5,
+       "trades": 194
+      },
+      "elder_D": {
+       "from": "1999-09-27",
+       "cagr_pct": 34.94,
+       "mdd_pct": -89.7
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 15.1611,
+       "cagr_pct": 23.27,
+       "mdd_pct": -68.0,
+       "half_share_pct": 31.0,
+       "trades": 23
+      },
+      "D": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 14.5899,
+       "cagr_pct": 22.91,
+       "mdd_pct": -85.1,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": 0.36,
+      "mdd_ratio": 0.799,
+      "elder_C": {
+       "from": "2004-01-02",
+       "cagr_pct": 17.96,
+       "mdd_pct": -74.6,
+       "cash_avg_pct": 38.6,
+       "trades": 95
+      },
+      "elder_D": {
+       "from": "2004-01-02",
+       "cagr_pct": 22.91,
+       "mdd_pct": -85.1
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 51.3703,
+       "cagr_pct": 48.65,
+       "mdd_pct": -56.6,
+       "half_share_pct": 19.4,
+       "trades": 14
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 49.7726,
+       "cagr_pct": 48.18,
+       "mdd_pct": -66.3,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": 0.47,
+      "mdd_ratio": 0.854,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 27.93,
+       "mdd_pct": -44.7,
+       "cash_avg_pct": 30.4,
+       "trades": 72
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 48.18,
+       "mdd_pct": -66.3
+      }
+     }
+    }
+   },
+   "AMZN": {
+    "rule_start": "1998-02-23",
+    "switches": 46,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "1998-02-23",
+       "to": "2026-12-11",
+       "final": 1105.8635,
+       "cagr_pct": 27.55,
+       "mdd_pct": -76.3,
+       "half_share_pct": 31.8,
+       "trades": 47
+      },
+      "D": {
+       "from": "1998-02-23",
+       "to": "2026-12-11",
+       "final": 953.4392,
+       "cagr_pct": 26.9,
+       "mdd_pct": -94.4,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": 0.65,
+      "mdd_ratio": 0.808,
+      "elder_C": {
+       "from": "1998-01-20",
+       "cagr_pct": 18.41,
+       "mdd_pct": -87.8,
+       "cash_avg_pct": 36.3,
+       "trades": 207
+      },
+      "elder_D": {
+       "from": "1998-01-20",
+       "cagr_pct": 27.21,
+       "mdd_pct": -94.4
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 8.5576,
+       "cagr_pct": 17.97,
+       "mdd_pct": -54.2,
+       "half_share_pct": 33.9,
+       "trades": 23
+      },
+      "D": {
+       "from": "2004-01-02",
+       "to": "2016-12-30",
+       "final": 14.2057,
+       "cagr_pct": 22.66,
+       "mdd_pct": -65.3,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -4.69,
+      "mdd_ratio": 0.83,
+      "elder_C": {
+       "from": "2004-01-02",
+       "cagr_pct": 18.31,
+       "mdd_pct": -46.7,
+       "cash_avg_pct": 35.3,
+       "trades": 84
+      },
+      "elder_D": {
+       "from": "2004-01-02",
+       "cagr_pct": 22.66,
+       "mdd_pct": -65.3
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 5.7924,
+       "cagr_pct": 19.34,
+       "mdd_pct": -35.7,
+       "half_share_pct": 26.1,
+       "trades": 19
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 6.6567,
+       "cagr_pct": 21.02,
+       "mdd_pct": -56.1,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -1.68,
+      "mdd_ratio": 0.636,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 10.24,
+       "mdd_pct": -48.3,
+       "cash_avg_pct": 36.1,
+       "trades": 85
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 21.02,
+       "mdd_pct": -56.1
+      }
+     }
+    }
+   },
+   "GOOGL": {
+    "rule_start": "2005-05-31",
+    "switches": 37,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "2005-05-31",
+       "to": "2026-12-11",
+       "final": 29.5547,
+       "cagr_pct": 17.03,
+       "mdd_pct": -47.7,
+       "half_share_pct": 24.0,
+       "trades": 38
+      },
+      "D": {
+       "from": "2005-05-31",
+       "to": "2026-12-11",
+       "final": 40.2643,
+       "cagr_pct": 18.72,
+       "mdd_pct": -65.3,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -1.69,
+      "mdd_ratio": 0.73,
+      "elder_C": {
+       "from": "2005-04-25",
+       "cagr_pct": 14.66,
+       "mdd_pct": -41.7,
+       "cash_avg_pct": 34.7,
+       "trades": 144
+      },
+      "elder_D": {
+       "from": "2005-04-25",
+       "cagr_pct": 19.8,
+       "mdd_pct": -65.3
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2005-05-31",
+       "to": "2016-12-30",
+       "final": 4.492,
+       "cagr_pct": 13.85,
+       "mdd_pct": -47.7,
+       "half_share_pct": 26.0,
+       "trades": 23
+      },
+      "D": {
+       "from": "2005-05-31",
+       "to": "2016-12-30",
+       "final": 5.8736,
+       "cagr_pct": 16.51,
+       "mdd_pct": -65.3,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -2.66,
+      "mdd_ratio": 0.73,
+      "elder_C": {
+       "from": "2005-04-25",
+       "cagr_pct": 15.56,
+       "mdd_pct": -31.5,
+       "cash_avg_pct": 37.6,
+       "trades": 73
+      },
+      "elder_D": {
+       "from": "2005-04-25",
+       "cagr_pct": 18.5,
+       "mdd_pct": -65.3
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 6.509,
+       "cagr_pct": 20.75,
+       "mdd_pct": -31.4,
+       "half_share_pct": 21.6,
+       "trades": 16
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 6.7818,
+       "cagr_pct": 21.25,
+       "mdd_pct": -44.3,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -0.5,
+      "mdd_ratio": 0.709,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 13.52,
+       "mdd_pct": -41.7,
+       "cash_avg_pct": 31.2,
+       "trades": 70
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 21.25,
+       "mdd_pct": -44.3
+      }
+     }
+    }
+   },
+   "META": {
+    "rule_start": "2013-02-25",
+    "switches": 22,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "2013-02-25",
+       "to": "2026-12-11",
+       "final": 18.1627,
+       "cagr_pct": 23.4,
+       "mdd_pct": -45.1,
+       "half_share_pct": 23.6,
+       "trades": 23
+      },
+      "D": {
+       "from": "2013-02-25",
+       "to": "2026-12-11",
+       "final": 25.5367,
+       "cagr_pct": 26.48,
+       "mdd_pct": -76.7,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -3.08,
+      "mdd_ratio": 0.588,
+      "elder_C": {
+       "from": "2013-01-22",
+       "cagr_pct": 14.55,
+       "mdd_pct": -42.5,
+       "cash_avg_pct": 35.0,
+       "trades": 96
+      },
+      "elder_D": {
+       "from": "2013-01-22",
+       "cagr_pct": 25.46,
+       "mdd_pct": -76.7
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2013-02-25",
+       "to": "2016-12-30",
+       "final": 3.5142,
+       "cagr_pct": 38.67,
+       "mdd_pct": -22.1,
+       "half_share_pct": 6.0,
+       "trades": 4
+      },
+      "D": {
+       "from": "2013-02-25",
+       "to": "2016-12-30",
+       "final": 4.2339,
+       "cagr_pct": 45.56,
+       "mdd_pct": -22.1,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -6.89,
+      "mdd_ratio": 1.0,
+      "elder_C": {
+       "from": "2013-01-22",
+       "cagr_pct": 15.56,
+       "mdd_pct": -28.8,
+       "cash_avg_pct": 28.2,
+       "trades": 32
+      },
+      "elder_D": {
+       "from": "2013-01-22",
+       "cagr_pct": 40.98,
+       "mdd_pct": -29.5
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 5.1489,
+       "cagr_pct": 17.93,
+       "mdd_pct": -45.1,
+       "half_share_pct": 30.5,
+       "trades": 20
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 5.9776,
+       "cagr_pct": 19.72,
+       "mdd_pct": -76.7,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -1.79,
+      "mdd_ratio": 0.588,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 14.16,
+       "mdd_pct": -42.5,
+       "cash_avg_pct": 37.6,
+       "trades": 64
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 19.72,
+       "mdd_pct": -76.7
+      }
+     }
+    }
+   },
+   "TSLA": {
+    "rule_start": "2011-04-11",
+    "switches": 50,
+    "periods": {
+     "all": {
+      "trim": {
+       "from": "2011-04-11",
+       "to": "2026-12-11",
+       "final": 52.681,
+       "cagr_pct": 28.79,
+       "mdd_pct": -65.7,
+       "half_share_pct": 39.6,
+       "trades": 51
+      },
+      "D": {
+       "from": "2011-04-11",
+       "to": "2026-12-11",
+       "final": 197.7684,
+       "cagr_pct": 40.13,
+       "mdd_pct": -73.6,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -11.34,
+      "mdd_ratio": 0.893,
+      "elder_C": {
+       "from": "2011-03-07",
+       "cagr_pct": 25.11,
+       "mdd_pct": -61.2,
+       "cash_avg_pct": 43.1,
+       "trades": 117
+      },
+      "elder_D": {
+       "from": "2011-03-07",
+       "cagr_pct": 40.38,
+       "mdd_pct": -73.6
+      }
+     },
+     "2004_2016": {
+      "trim": {
+       "from": "2011-04-11",
+       "to": "2016-12-30",
+       "final": 5.6426,
+       "cagr_pct": 35.31,
+       "mdd_pct": -41.6,
+       "half_share_pct": 34.2,
+       "trades": 16
+      },
+      "D": {
+       "from": "2011-04-11",
+       "to": "2016-12-30",
+       "final": 8.0689,
+       "cagr_pct": 44.04,
+       "mdd_pct": -49.8,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -8.73,
+      "mdd_ratio": 0.835,
+      "elder_C": {
+       "from": "2011-03-07",
+       "cagr_pct": 31.56,
+       "mdd_pct": -39.6,
+       "cash_avg_pct": 40.9,
+       "trades": 41
+      },
+      "elder_D": {
+       "from": "2011-03-07",
+       "cagr_pct": 44.66,
+       "mdd_pct": -49.8
+      }
+     },
+     "2017_": {
+      "trim": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 9.2927,
+       "cagr_pct": 25.15,
+       "mdd_pct": -65.7,
+       "half_share_pct": 42.7,
+       "trades": 36
+      },
+      "D": {
+       "from": "2017-01-03",
+       "to": "2026-12-11",
+       "final": 24.3644,
+       "cagr_pct": 37.9,
+       "mdd_pct": -73.6,
+       "half_share_pct": 0.0,
+       "trades": 1
+      },
+      "cagr_diff_pp": -12.75,
+      "mdd_ratio": 0.893,
+      "elder_C": {
+       "from": "2017-01-03",
+       "cagr_pct": 21.43,
+       "mdd_pct": -61.2,
+       "cash_avg_pct": 44.3,
+       "trades": 77
+      },
+      "elder_D": {
+       "from": "2017-01-03",
+       "cagr_pct": 37.9,
+       "mdd_pct": -73.6
+      }
+     }
+    }
+   }
+  },
+  "direction_split_panel_vs_nine": {
+   "2004_2016": false,
+   "2017_": false
+  },
+  "pass": false,
+  "verdict": "기각 — 패널 중앙값 연 수익이 D보다 1%p 넘게 낮은 기간 있음",
+  "panel_tickers": [
+   "A",
+   "AAPL",
+   "ABBV",
+   "ABNB",
+   "ABT",
+   "ACGL",
+   "ACN",
+   "ADBE",
+   "ADI",
+   "ADM",
+   "ADP",
+   "ADSK",
+   "AEE",
+   "AEP",
+   "AFL",
+   "AIG",
+   "AIZ",
+   "AJG",
+   "AKAM",
+   "ALB",
+   "ALGN",
+   "ALL",
+   "ALLE",
+   "AMAT",
+   "AMCR",
+   "AMD",
+   "AME",
+   "AMGN",
+   "AMP",
+   "AMT",
+   "AMZN",
+   "ANET",
+   "AON",
+   "AOS",
+   "APA",
+   "APD",
+   "APH",
+   "APO",
+   "APP",
+   "APTV",
+   "ARE",
+   "ARES",
+   "ARM",
+   "ASML",
+   "ATO",
+   "AVGO",
+   "AVY",
+   "AWK",
+   "AXON",
+   "AXP",
+   "AZN",
+   "AZO",
+   "BA",
+   "BABA",
+   "BAC",
+   "BALL",
+   "BAX",
+   "BBY",
+   "BDX",
+   "BE",
+   "BEN",
+   "BF-B",
+   "BG",
+   "BHP",
+   "BIIB",
+   "BKNG",
+   "BKR",
+   "BLK",
+   "BMY",
+   "BNY",
+   "BR",
+   "BRK-B",
+   "BRO",
+   "BSX",
+   "BUD",
+   "BX",
+   "BXP",
+   "C",
+   "CAH",
+   "CARR",
+   "CASY",
+   "CAT",
+   "CB",
+   "CBOE",
+   "CBRE",
+   "CCI",
+   "CCL",
+   "CDNS",
+   "CDW",
+   "CEG",
+   "CF",
+   "CFG",
+   "CHD",
+   "CHRW",
+   "CHTR",
+   "CI",
+   "CIEN",
+   "CINF",
+   "CL",
+   "CLX",
+   "CMCSA",
+   "CME",
+   "CMG",
+   "CMI",
+   "CMS",
+   "CNC",
+   "CNP",
+   "COF",
+   "COHR",
+   "COIN",
+   "COO",
+   "COP",
+   "COR",
+   "COST",
+   "CPAY",
+   "CPRT",
+   "CPT",
+   "CRH",
+   "CRL",
+   "CRM",
+   "CRWD",
+   "CSCO",
+   "CSGP",
+   "CSX",
+   "CTAS",
+   "CTSH",
+   "CVNA",
+   "CVS",
+   "CVX",
+   "D",
+   "DAL",
+   "DASH",
+   "DD",
+   "DDOG",
+   "DE",
+   "DECK",
+   "DELL",
+   "DG",
+   "DGX",
+   "DHI",
+   "DHR",
+   "DIS",
+   "DLR",
+   "DLTR",
+   "DOC",
+   "DOV",
+   "DOW",
+   "DPZ",
+   "DRI",
+   "DTE",
+   "DUK",
+   "DVA",
+   "DVN",
+   "DXCM",
+   "EBAY",
+   "ECHO",
+   "ECL",
+   "ED",
+   "EFX",
+   "EG",
+   "EIX",
+   "EL",
+   "ELV",
+   "EME",
+   "EMR",
+   "EOG",
+   "EQIX",
+   "EQT",
+   "ERIE",
+   "ES",
+   "ESS",
+   "ETN",
+   "ETR",
+   "EVRG",
+   "EW",
+   "EXC",
+   "EXE",
+   "EXPD",
+   "EXPE",
+   "EXR",
+   "F",
+   "FANG",
+   "FAST",
+   "FCX",
+   "FDS",
+   "FDX",
+   "FE",
+   "FERG",
+   "FFIV",
+   "FICO",
+   "FIS",
+   "FISV",
+   "FITB",
+   "FIX",
+   "FLEX",
+   "FOX",
+   "FOXA",
+   "FRT",
+   "FSLR",
+   "FTNT",
+   "FTV",
+   "GD",
+   "GDDY",
+   "GE",
+   "GEHC",
+   "GEN",
+   "GEV",
+   "GILD",
+   "GIS",
+   "GL",
+   "GLW",
+   "GM",
+   "GNRC",
+   "GOOG",
+   "GOOGL",
+   "GPC",
+   "GPN",
+   "GRMN",
+   "GS",
+   "GWW",
+   "HAL",
+   "HAS",
+   "HBAN",
+   "HCA",
+   "HD",
+   "HIG",
+   "HII",
+   "HLT",
+   "HON",
+   "HOOD",
+   "HPE",
+   "HPQ",
+   "HRL",
+   "HSBC",
+   "HSIC",
+   "HST",
+   "HSY",
+   "HUBB",
+   "HUM",
+   "HWM",
+   "IBKR",
+   "IBM",
+   "ICE",
+   "IDXX",
+   "IEX",
+   "IFF",
+   "ILMN",
+   "INCY",
+   "INTC",
+   "INTU",
+   "INVH",
+   "IP",
+   "IQV",
+   "IR",
+   "IRM",
+   "ISRG",
+   "IT",
+   "ITW",
+   "IVZ",
+   "J",
+   "JBHT",
+   "JBL",
+   "JCI",
+   "JKHY",
+   "JNJ",
+   "JPM",
+   "KDP",
+   "KEY",
+   "KEYS",
+   "KHC",
+   "KIM",
+   "KKR",
+   "KLAC",
+   "KMB",
+   "KMI",
+   "KO",
+   "KR",
+   "L",
+   "LDOS",
+   "LEN",
+   "LH",
+   "LHX",
+   "LII",
+   "LIN",
+   "LITE",
+   "LLY",
+   "LMT",
+   "LNT",
+   "LOW",
+   "LRCX",
+   "LULU",
+   "LUV",
+   "LVS",
+   "LYB",
+   "LYV",
+   "MA",
+   "MAA",
+   "MAR",
+   "MAS",
+   "MCD",
+   "MCHP",
+   "MCK",
+   "MCO",
+   "MDLZ",
+   "MDT",
+   "MET",
+   "META",
+   "MGM",
+   "MKC",
+   "MLM",
+   "MMM",
+   "MNST",
+   "MO",
+   "MOS",
+   "MPC",
+   "MPWR",
+   "MRK",
+   "MRNA",
+   "MRSH",
+   "MRVL",
+   "MS",
+   "MSCI",
+   "MSFT",
+   "MSI",
+   "MTB",
+   "MTD",
+   "MU",
+   "MUFG",
+   "NCLH",
+   "NDAQ",
+   "NDSN",
+   "NEE",
+   "NEM",
+   "NFLX",
+   "NI",
+   "NKE",
+   "NOC",
+   "NOW",
+   "NRG",
+   "NSC",
+   "NTAP",
+   "NTRS",
+   "NUE",
+   "NVDA",
+   "NVO",
+   "NVR",
+   "NVS",
+   "NWS",
+   "NWSA",
+   "NXPI",
+   "O",
+   "ODFL",
+   "OKE",
+   "OKTA",
+   "OMC",
+   "ON",
+   "ORCL",
+   "ORLY",
+   "OTIS",
+   "OXY",
+   "P",
+   "PANW",
+   "PAYX",
+   "PCAR",
+   "PCG",
+   "PEG",
+   "PEP",
+   "PFE",
+   "PFG",
+   "PG",
+   "PGR",
+   "PH",
+   "PHM",
+   "PKG",
+   "PLD",
+   "PLTR",
+   "PM",
+   "PNC",
+   "PNR",
+   "PNW",
+   "PODD",
+   "PPG",
+   "PPL",
+   "PRU",
+   "PSA",
+   "PSX",
+   "PTC",
+   "PWR",
+   "PYPL",
+   "QCOM",
+   "RCL",
+   "RDDT",
+   "REG",
+   "REGN",
+   "RF",
+   "RJF",
+   "RL",
+   "RMD",
+   "ROK",
+   "ROL",
+   "ROP",
+   "ROST",
+   "RSG",
+   "RTX",
+   "RVTY",
+   "RY",
+   "SAN",
+   "SAP",
+   "SBAC",
+   "SBUX",
+   "SCHW",
+   "SHEL",
+   "SHOP",
+   "SHW",
+   "SJM",
+   "SKYD",
+   "SLB",
+   "SMCI",
+   "SNA",
+   "SNDK",
+   "SNPS",
+   "SO",
+   "SOLV",
+   "SONY",
+   "SPG",
+   "SPGI",
+   "SRE",
+   "STE",
+   "STLD",
+   "STT",
+   "STX",
+   "STZ",
+   "SW",
+   "SWK",
+   "SWKS",
+   "SYF",
+   "SYK",
+   "SYY",
+   "T",
+   "TD",
+   "TDG",
+   "TDY",
+   "TEL",
+   "TER",
+   "TFC",
+   "TGT",
+   "TJX",
+   "TKO",
+   "TM",
+   "TMO",
+   "TMUS",
+   "TPL",
+   "TPR",
+   "TRGP",
+   "TRMB",
+   "TROW",
+   "TRV",
+   "TSCO",
+   "TSLA",
+   "TSM",
+   "TSN",
+   "TT",
+   "TTE",
+   "TTWO",
+   "TWLO",
+   "TXN",
+   "TXT",
+   "TYL",
+   "UAL",
+   "UBER",
+   "UDR",
+   "UHS",
+   "ULTA",
+   "UNH",
+   "UNP",
+   "UPS",
+   "URI",
+   "USB",
+   "V",
+   "VEEV",
+   "VICI",
+   "VLO",
+   "VLTO",
+   "VMC",
+   "VMRK",
+   "VRSK",
+   "VRSN",
+   "VRT",
+   "VRTX",
+   "VST",
+   "VTR",
+   "VTRS",
+   "VZ",
+   "WAB",
+   "WAT",
+   "WDAY",
+   "WDC",
+   "WEC",
+   "WELL",
+   "WFC",
+   "WM",
+   "WMB",
+   "WMT",
+   "WRB",
+   "WSM",
+   "WST",
+   "WTW",
+   "WY",
+   "WYNN",
+   "XEL",
+   "XOM",
+   "XYL",
+   "XYZ",
+   "YUM",
+   "ZBH",
+   "ZBRA",
+   "ZTS"
+  ],
+  "survivorship": "패널은 지금 목록(chart/db/universe.json)에 남은 종목만 — 상장 폐지·지수 제외 종목이 빠져 생존 편향이 있음(보유 D 쪽이 실제보다 좋게 보일 수 있음). 9개 대상도 사후에 고른 승자들."
+ },
+ "notes": {
+  "calendar_4": "완결 연도 2004~2025, 그해 첫 거래일 전 상장된 대상만. 낙폭은 시작 현금 1을 첫 값으로 넣은 하루 종가 계좌 값. 낙폭 개선 = |일시| − |분할|. 성공은 SPY·QQQ 각각(빅테크 7 보조).",
+  "dip_ladder": "52주 최고 = 252거래일 최고 종가(오늘 포함). 새 고점(종가 ≥ 어제까지 52주 최고)에 초기화, 단계 상태는 전체 자료로 미리 계산. 여러 단계 같은 날이면 얕은 것부터 차례로, 주 유입 먼저. 전·후반은 새 계좌. 성공 = 두 지수 전체 ≥ A 그리고 두 반 모두 ≥ A.",
+  "trend_trim": "40주 단순 이평(주봉 종가), 2주 연속 확인. 41번째 주봉 다음 거래일 시작(그때 절반 상태면 절반만 매수). 패널 = turnpts.py 목록·문턱. 9개 방향 = 두 조건 충족 여부와 연 수익 차이 부호가 패널과 같은지(보수적). 엘더 C·D는 result_elder_idx.json에서 옮김(35주 워밍업이라 시작일 다름)."
+ },
+ "took_s": 140
+}
