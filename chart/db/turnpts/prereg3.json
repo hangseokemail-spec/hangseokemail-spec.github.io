@@ -1,0 +1,39 @@
+{
+ "made": "2026-12-14 05:50 KST",
+ "what": "변곡점 3차 사전 등록 — 엘더 임펄스 시스템(주봉). 석스님 12/14 05:38 전달(트레이딩뷰 Elder Impulse System 글). 1·2차 33개에 없음(EMA 기울기+MACD 히스토그램 결합은 처음).",
+ "origin": "Alexander Elder, Come Into My Trading Room(2002) Impulse System. 기본값 EMA13, MACD 12·26·9, 주봉.",
+ "N_before": 110,
+ "definition": {
+  "weekly_bar": "주봉 = 그 주 마지막 거래일 종가(금요일, 휴장이면 그 주 마지막 거래일). 시가·고가·저가는 그 주 첫 시가·최고·최저.",
+  "ema": "E = 주봉 종가 EMA13(adjust=False). up_e = E > E.shift(1), dn_e = E < E.shift(1)",
+  "macd": "M = EMA12 - EMA26, S = EMA9(M), H = M - S. up_h = H > H.shift(1), dn_h = H < H.shift(1)",
+  "color": "green = up_e & up_h, red = dn_e & dn_h, 나머지 blue",
+  "no_lookahead": "주 w의 색은 주 w 마지막 거래일 종가로 확정. 일간 패널에선 그 다음 거래일부터 다음 주 마지막 거래일까지 그 색을 '상태'로 씀. 진입 = 확정 다음 거래일 시가(t+1 시가)."
+ },
+ "stock_panel": {
+  "harness": "chart/tools/turnpts.py --set 3 (1·2차와 같은 측정 P2 주·P1 보조·통제·관문, 사건형은 같은 종목 20거래일 간격 독립)",
+  "buy": [
+   {"id": "elder_turn_green", "name": "주봉 초록 전환", "formula": "F(주 마지막 거래일) = green & ~green.shift(1)", "expect": "P2 위 장벽 먼저 +"},
+   {"id": "elder_green_state", "name": "주봉 초록 상태(매도 금지 구간)", "formula": "확정된 직전 주 색이 green인 모든 거래일 — 상태형, 같은 종목 20거래일 간격 표본으로 독립 사건 계산", "expect": "P2 +"}
+  ],
+  "sell": [
+   {"id": "elder_turn_red", "name": "주봉 빨강 전환", "formula": "F = red & ~red.shift(1)", "expect": "P2 아래 장벽 먼저 + (위 먼저 −)"},
+   {"id": "elder_red_state", "name": "주봉 빨강 상태(매수 금지 구간)", "formula": "확정된 직전 주 색이 red인 거래일 — 상태형", "expect": "P2 위 먼저 −, 20일 초과 수익 −"}
+  ]
+ },
+ "index_rule_test": {
+  "what": "실전 규칙 비교(관문 N에 안 넣는 기술 통계 — 판정은 위 4개만). 대상 SPY·QQQ·AAPL·MSFT·NVDA·AMZN·GOOGL·META·TSLA, 가능한 가장 이른 날~2026-12-11.",
+  "rules": [
+   "A 무필터 매주 정액 분할매수(매주 첫 거래일 시가)",
+   "B 엘더 필터 분할매수: 직전 확정 주가 red면 그 주 매수 건너뛰고 현금 보관, 다음 non-red 주에 밀린 금액 함께 매수",
+   "C 보유 추세 규칙: green/blue면 보유, red 전환 확정 다음 거래일 시가에 매도, green 전환 다음 거래일 시가에 재매수(롱 전용)",
+   "D 매수 후 보유"
+  ],
+  "cost": "한 번 거래 편도 0.05%(10bp 왕복)",
+  "report": "최종 금액·연 수익·최대 낙폭·현금 비중 평균·거래 횟수, 2004~2016 / 2017~ 나눠서, 해마다 B−A 부호 비율",
+  "case": "2026년 7월 변곡점(종목·SPY·QQQ): 색 바뀐 주와 실제 고점·저점 사이 거리(주), 규칙 B·C가 그 구간에서 한 일",
+  "fact_check": "석스님 전달 글의 숫자(엔비디아 10/6 고점 뒤 빨강 전환, 10/16 주 214.13 마감, 9주 연속 빨강, 127.53까지 −40%, 11/27 주 +20% 반등에도 빨강, 2025-05-09 주부터 11주 초록 116.65→172.41, 12/11 종가 기준 빅테크 7종목 색, SPY 빨강·QQQ 파랑)를 우리 계산으로 대조. 다르면 다르다고 적고 까닭(배당 조정·주 경계·EMA 초기값)."
+ },
+ "gate": "1·2차와 같은 관문(본페로니 N_after, 안·밖·독립·해마다·섹터 조정·기존 콜 통제). 참고 등급(ref_final.md 1절) 기준도 같이 판정해 적음.",
+ "N_after": 114
+}
