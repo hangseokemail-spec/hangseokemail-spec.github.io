@@ -53,7 +53,7 @@ def main():
         res['end'] = dt.datetime.now(KST).isoformat(timespec='seconds')
         json.dump(res, open(op, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(rid, '끝' if res.get('ok') else '실패', res.get('sec', ''), '초')
-    open(os.path.join(HERE, '.paths'), 'w').write('\n'.join(sorted(set(done_paths))))
+    open(os.path.join(HERE, '.paths'), 'w').write(''.join(x + '\n' for x in sorted(set(done_paths))))  # 끝 줄바꿈 — heavy.yml `while read`가 마지막 줄을 놓치지 않게(12/13)
 
 
 if __name__ == '__main__':

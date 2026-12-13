@@ -142,7 +142,7 @@ def ind_kalman(d, smooth=20, look=50, thr=2.05, damp=0.05):
         cen = np.mean(hist[-look:]) if len(hist) >= 10 else 0.0   # 추세 중심 맞추기
         unusual = abs(e - cen) > thr * math.sqrt(max(base, 1e-12))
         Rt = base + (damp * e * e if unusual else 0.0)
-        S = H @ P @ H + Rt; K = P @ H / S
+        S = max(float(H @ P @ H + Rt), 1e-12); K = P @ H / S
         x = x + K * e; P = (np.eye(2) - np.outer(K, H)) @ P
         innov[i] = e; flag[i] = np.sign(e) if unusual else 0; lvl[i] = x[0]; slope[i] = x[1]
         hist.append(e); R = base
