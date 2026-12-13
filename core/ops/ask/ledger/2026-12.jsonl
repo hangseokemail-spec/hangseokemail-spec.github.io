@@ -535,3 +535,4 @@
 {"at": "2026-12-13T18:11:05+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1074, "out": 838, "cw": 0, "cr": 0, "usd": 0.010528}
 {"at": "2026-12-13T18:11:12+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1696, "out": 900, "cw": 0, "cr": 0, "usd": 0.012392}
 {"at": "2026-12-13T18:33:14+09:00", "app": "seokonomy", "job": "review", "label": "석코노미 주간 점검", "model": "claude-opus-5-5", "key": "A", "bucket": "weekly_draft", "batch": false, "in": 35865, "out": 5000, "cw": 724, "cr": 0, "usd": 0.24708}
+{"at": "2026-12-13T18:36:49+09:00", "app": "seokonomy", "job": "review", "label": "석코노미 주간 점검", "model": "claude-opus-5-5", "key": "A", "bucket": "weekly_draft", "batch": false, "in": 35865, "out": 8347, "cw": 0, "cr": 724, "usd": 0.310545}
