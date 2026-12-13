@@ -44,3 +44,11 @@
 {"key": "SONY:2026-02-05", "by": "server:radar-api-card", "at": "2026-12-13T09:50+09:00"}
 {"key": "RTX:2026-04-21", "by": "server:radar-api-card", "at": "2026-12-13T09:52+09:00"}
 {"key": "V:2026-04-28", "by": "server:radar-api-card", "at": "2026-12-13T09:53+09:00"}
+{"key": "DIS:2026-05-06", "by": "server:radar-api-card", "at": "2026-12-13T10:11+09:00"}
+{"key": "ISRG:2026-01-22", "by": "server:radar-api-card", "at": "2026-12-13T10:12+09:00"}
+{"key": "TMO:2026-01-29", "by": "server:radar-api-card", "at": "2026-12-13T10:14+09:00"}
+{"key": "QCOM:2026-02-04", "by": "server:radar-api-card", "at": "2026-12-13T10:16+09:00"}
+{"key": "ADI:2026-02-18", "by": "server:radar-api-card", "at": "2026-12-13T10:17+09:00"}
+{"key": "DE:2026-02-19", "by": "server:radar-api-card", "at": "2026-12-13T10:19+09:00"}
+{"key": "SAN:2026-10-28", "by": "server:radar-api-card", "at": "2026-12-13T10:20+09:00"}
+{"key": "PFE:2026-11-03", "by": "server:radar-api-card", "at": "2026-12-13T10:22+09:00"}
