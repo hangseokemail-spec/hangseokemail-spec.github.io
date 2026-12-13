@@ -1,10 +1,10 @@
 {
  "version": 1,
- "asof": "2026-12-08",
+ "asof": "2026-12-13",
  "owner": "radar-universe",
  "note": "실적 레이더 명부 하나. group top100(시총 100위·실에 집 있음) · outside(100위 중 실 밖 — 동종 비교) · core(100위 밖 실 핵심). home = 회사 한 장 기본 자리(chains.json home), also = 보조 자리. 순위 출처 TOP100 표(seoks.app/top100/data/top100.json). 순위 변동: 매달 첫 미국 거래일, 들어오기 95위 안, 나가기 110위 밖 2달 연속(실 마디 회사는 core로 남음, 아니면 92일 더). 코드 core/radar/universe.py.",
  "source": {
-  "top100_snap": "2026-12-07T16:00-05:00",
+  "top100_snap": "2026-12-11T16:00-05:00",
   "top100_rows": 100
  },
  "applied_month": "2026-12",
