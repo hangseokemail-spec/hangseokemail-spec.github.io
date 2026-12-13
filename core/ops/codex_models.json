@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T15:27:31+09:00",
+ "at": "2026-12-13T13:42:48+09:00",
  "names": [
   "codex-auto-review",
   "gpt-5",
@@ -16,7 +16,8 @@
   "gpt-6.1-terra",
   "gpt-6.2",
   "gpt-6.2-astra",
-  "gpt-6.2-sol"
+  "gpt-6.2-sol",
+  "gpt-6.3-astra"
  ],
  "tries": [
   {
@@ -50,7 +51,8 @@
     "gpt-6.1-terra",
     "gpt-6.2",
     "gpt-6.2-astra",
-    "gpt-6.2-sol"
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
    ],
    "head": []
   },
@@ -72,7 +74,8 @@
     "gpt-6.1-terra",
     "gpt-6.2",
     "gpt-6.2-astra",
-    "gpt-6.2-sol"
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
    ]
   },
   {
@@ -93,7 +96,8 @@
     "gpt-6.1-terra",
     "gpt-6.2",
     "gpt-6.2-astra",
-    "gpt-6.2-sol"
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
    ]
   }
  ]
