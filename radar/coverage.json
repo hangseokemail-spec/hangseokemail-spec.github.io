@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T09:55+09:00",
+ "at": "2026-12-13T10:23+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -643,6 +643,23 @@
    "yf": false,
    "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
+  "SAN": {
+   "missing": [
+    "revenue",
+    "eps"
+   ],
+   "filled": [],
+   "na": [
+    "ar_yoy",
+    "capex",
+    "gm",
+    "inv_yoy",
+    "op_margin"
+   ],
+   "src": "TOP100 표(최근 분기·참고)",
+   "yf": false,
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+  },
   "SONY": {
    "missing": [
     "capex"
@@ -667,7 +684,7 @@
     "op_margin"
    ],
    "na": [],
-   "src": "SEC XBRL(코드 카드)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": ""
   },
@@ -1028,6 +1045,12 @@
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
    ]
+  },
+  {
+   "t": "SAN",
+   "why": [
+    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
+   ]
   }
  ],
  "known": [
@@ -1202,10 +1225,10 @@
  ],
  "counts": {
   "filled": 71,
-  "missing": 18,
-  "na": 107,
+  "missing": 20,
+  "na": 112,
   "diff": 17,
-  "sanity": 4,
+  "sanity": 5,
   "checked": 100,
   "known": 21
  }
