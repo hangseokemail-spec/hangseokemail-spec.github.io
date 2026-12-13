@@ -62,7 +62,12 @@
    "use": [
     "브리프 핫이슈"
    ],
-   "expect_cards_per_day": 5
+   "expect_cards_per_day": 5,
+   "close": {
+    "job": "그록 마감판 06:05 회차(기준 가~라 하나라도 맞을 때만) → core/grok/inbox/<날짜>-close.json 06:20까지 → 서버 grok-close-digest 06:25(·06:30·06:35, 화~토) 카드(출처 grok-close) → seoks-ledger digest/day/<날짜>/close.json → 편집장 06:57·기자 ~07:40(그날 핫이슈보다 큰 일일 때만)",
+    "from": "2026-12-15",
+    "none_ok": true
+   }
   },
   {
    "id": "hankyung",
@@ -123,7 +128,7 @@
   },
   {
    "id": "gmail",
-   "name": "지메일 뉴스레터(석스-리서치 라벨 — 야데니·팩트셋·더밀크 등)",
+   "name": "지메일 뉴스레터(석스-리서치 라벨 — 핫이슈 후보 아님, 12/13 자리 옮김)",
    "collect": {
     "job": "pm 소화가 Gmail 커넥터로 직접 읽음",
     "none": true,
@@ -134,10 +139,24 @@
     "where": "pm 소화"
    },
    "use": [
-    "브리프 Lens",
-    "석코노미"
+    "브리프 의장 메모(야데니·팩트셋 — 국면·실적 숫자)",
+    "석코노미 인뎁스(야데니·팩트셋)",
+    "브리프 Lens 갈리는 해석 후보(야데니·팩트셋)",
+    "실적 레이더 일정·기대치 대조(Earnings Whispers)",
+    "저녁 소화 그대로(더밀크·Substack 묶음)"
    ],
-   "expect_cards_per_day": 2
+   "expect_cards_per_day": 2,
+   "senders": {
+    "yardeni": "의장 메모·석코노미 인뎁스·Lens",
+    "factset": "의장 메모·석코노미 인뎁스·Lens",
+    "ewhispers": "실적 레이더",
+    "themiilk": "저녁 소화",
+    "substack": "저녁 소화",
+    "investing": "끊음(12/13)",
+    "미국주식노사기(美股老司機)": "끊음(12/13)",
+    "g2ai": "끊음(12/13)"
+   },
+   "judge": "보낸 곳마다 2주(12/27 판정) 지면 0번이면 끊음 — 카드 src_key gmail:<보낸 곳>·sender 칸으로 셈"
   },
   {
    "id": "youtube",
@@ -160,9 +179,10 @@
   },
   {
    "id": "reddit",
+   "off": "12/13 레딧 조사 없앰(석스님 12/13 오전, D-hq-2026-12-13-4 — 한 주 카드 0·지면 0) — nd-research-gpt 꺼짐(jobs.json enabled false), X(그록)로 대체. 아침 소화 재료에서 reddit_gpt.json 뺌",
    "name": "레딧(GPT·제미나이 요약)",
    "collect": {
-    "job": "nd-reddit-gemini 05:30",
+    "job": "nd-research-gpt 04:40(꺼짐 12/13) · nd-reddit-gemini(꺼짐 12/1)",
     "nd_raw": "reddit_gpt.json",
     "count": "any",
     "every_h": 24
@@ -178,6 +198,7 @@
   },
   {
    "id": "research",
+   "off": "12/13 nd-research-gpt를 끄며 함께 멈춤(레딧과 같은 작업 묶음 — GPT 조사원은 Paper 재료였음, 12/8 브리프 전환 뒤 카드 0). 되살리면 이 칸을 지운다",
    "name": "GPT·제미나이 조사원(해외 뉴스 한 벌)",
    "collect": {
     "job": "nd-research-gpt 04:40",

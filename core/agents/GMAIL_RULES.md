@@ -24,7 +24,8 @@
 | factset.com | FactSet + 석스-리서치 | 보관·읽음 |
 | yardeni-research (ghost.io) | 야데니 QuickTakes + 석스-리서치 | 보관·읽음 |
 | substack.com (투자 필자·요약) | 석스-리서치 | 보관·읽음 |
-| themiilk.com · investingmail.com · marketscreener.com · earningswhispers.com · gurufocus.com · tipranks.com | 석스-리서치 | 보관·읽음 |
+| themiilk.com · marketscreener.com · earningswhispers.com · gurufocus.com · tipranks.com | 석스-리서치 | 보관·읽음 |
+| investingmail.com(Investing.com) · 美股老司機 · G2AI (12/13 끊음 — D-hq-2026-12-13-5, 단신·중복) | 소식·광고(석스-리서치 붙이지 않음) | 보관·읽음 — 소화가 읽지 않음. 구독 해지 클릭은 하지 않음(석스님 몫) |
 | Google 알리미(googlealerts-noreply) — 종목 뉴스 | 석스-리서치 | 보관·읽음 |
 | 자기 자신이 보낸 자동 요약(유튜브 Top 7 등) | 석스-리서치 | 보관·읽음 |
 | 자기 자신이 보낸 `[제미나이깨움] <일감 번호>` 메일(12/8 석스님 승인 — 제미나이 작업 '지메일 감시'를 깨우는 신호) | 제미나이깨움 | 보낸 지 1시간 지나면 보관·읽음(제미나이가 먼저 보게 바로 치우지 않음) |

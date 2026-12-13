@@ -452,6 +452,8 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
         recent = [c for c in (recent or []) if c.get('event_id') not in aid]
     # 'blog'(이웃 블로그·지메일 뉴스레터)도 후보 — 12/9까지 빠져 있어 지메일 카드 15장이 한 번도 못 실림(flow 점검으로 발견, 석스님 18:58 "데이터 활용 잘하자")
     pool = [c for c in cards if c.get('type', 'event') in ('event', 'report', 'blog') and c.get('event_id')]
+    # 12/13 지메일 뉴스레터는 핫이슈 후보에서 뺌(석스님 12/13 오전, D-hq-2026-12-13-5 — 해석 글이라 의장 메모·석코노미 인뎁스·Lens·레이더 재료로 자리 옮김, 12/15 판부터)
+    pool = [c for c in pool if not (str(c.get('event_id', '')).startswith('gmail:') and date >= '2026-12-15')]
     seen, uniq = set(), []
     for c in sorted(pool, key=lambda c: (-_rank(c), -(c.get('conf') or 0))):
         if c['event_id'] in seen:
@@ -533,13 +535,13 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     if _new_on(date):
         used = set(importance.selected_days((dt.date.fromisoformat(date) - dt.timedelta(days=4)).isoformat(),
                                             (dt.date.fromisoformat(date) - dt.timedelta(days=1)).isoformat()))
-        rc = [c for c in (recent or []) if c.get('event_id') and c.get('type', 'event') in ('event', 'report', 'blog') and c['event_id'] not in used]
+        rc = [c for c in (recent or []) if c.get('event_id') and c.get('type', 'event') in ('event', 'report', 'blog') and c['event_id'] not in used and not (str(c.get('event_id', '')).startswith('gmail:') and date >= '2026-12-15')]
         rescue(pick, uniq + rc, fixes)
     if asks and not _inner:   # 그림자(old·new) 비교에는 넣지 않음 — 측정이 섞이지 않게
         put_asks(pick, ask_cards, asks, fixes, need_off, date)
     ixg = [] if _inner else index_groups(date)   # 그림자(old·new) 비교에는 넣지 않음 — 지정 꼭지와 같게
     if ixg:
-        rc = [c for c in (recent or []) if c.get('type', 'event') in ('event', 'report', 'blog')]
+        rc = [c for c in (recent or []) if c.get('type', 'event') in ('event', 'report', 'blog') and not (str(c.get('event_id', '')).startswith('gmail:') and date >= '2026-12-15')]
         put_index(pick, ixg, uniq + sorted(rc, key=lambda c: -_rank(c)), fixes, need_off)
     for i, s in enumerate(pick, 1):
         s['rank'] = i

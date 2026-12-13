@@ -106,6 +106,11 @@
    "at": "2026-12-12 17:20",
    "by": "전략실",
    "what": "GPT 유지 — until_gpt 모두 뺌, web_research alt → claude_api:work(agy 웹 권한 막힘), agy 한도 아낌 때 급한 일감은 GPT 먼저(run.py)"
+  },
+  {
+   "at": "2026-12-13 10:45",
+   "by": "B 실행기(즉시)",
+   "what": "레딧 조사 없앰(D-hq-2026-12-13-4) — 서버 nd-research-gpt(04:40, codex 줄·GPT 조사원 포함) 꺼짐. 이 표엔 레딧 일 줄이 원래 없어 뺄 줄 없음. 비는 GPT(codex) 몫은 GPT 1순위인 web_research·rebuttal로 돌림(새 줄 안 만듦)"
   }
  ],
  "new_model_rule": "새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B)."

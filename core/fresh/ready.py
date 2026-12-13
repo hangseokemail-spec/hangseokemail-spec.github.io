@@ -124,12 +124,9 @@ def paper_items():
     fv = raw('news-data', f'{rd}/finviz.json')
     item('collect', 'Finviz·시장·실적 수집', '04:45', 'missing' if fv is None else 'ok', '',
          committed('news-data', f'{rd}/finviz.json', first=True), 'nd-collect', used_by='paper')
-    rg = raw('news-data', f'{rd}/research_gpt.json')
-    st = 'missing' if rg is None else ('bad' if rg.get('error') or not (rg.get('movers') or {}).get('items') else 'ok')
-    item('research_gpt', 'GPT 조사원', '04:55', st, (rg or {}).get('error', '')[:120] if rg else '',
-         committed('news-data', f'{rd}/research_gpt.json'), 'nd-research-gpt', used_by='paper')
-    t = sum(int((raw('news-data', f'{rd}/{f}.json') or {}).get('threads') or 0) for f in ('reddit_gpt', 'reddit_gemini'))
-    item('reddit', '레딧(GPT — Gemini는 12/1 끔)', '05:45', 'ok' if t else 'bad', f'글 {t}개', None, None, sev='low', used_by='paper')
+    # 12/13 레딧 조사 없앰(D-hq-2026-12-13-4) — nd-research-gpt 꺼짐(GPT 조사원 함께), X(그록)로 대체
+    item('research_gpt', 'GPT 조사원', '04:55', 'skip', '12/13 꺼짐(레딧 조사와 같은 작업 — X 그록으로 대체)', sev='low', used_by='paper')
+    item('reddit', '레딧', '05:45', 'skip', '12/13 없앰(X 그록으로 대체)', sev='low', used_by='paper')
     mk = raw('news-data', f'{rd}/markets.json') or {}
     mt = (mk.get('^GSPC') or {}).get('time', '')
     got = committed('news-data', f'{rd}/markets.json')

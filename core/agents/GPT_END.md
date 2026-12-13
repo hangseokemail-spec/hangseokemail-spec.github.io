@@ -11,8 +11,8 @@
 ## 1. 목록 — GPT·Codex에 기대는 것 (core/runner/jobs.json lane `codex` + 코드·지시문)
 | # | 작업(서버) | 하는 일 | 언제 도나 | 읽는 곳 | 대안(2단계) | 바꿀 때 |
 |---|---|---|---|---|---|---|
-| 1 | `nd-research-gpt` (news-data `tools/research_gpt.py`) | Paper GPT 조사원(웹 검색 요약) | 매일 04:40 cron | Paper 04:55 재료, `core/fresh/ready.py` 'GPT 조사원' 항목 | **제미나이로 바꿈** — 같은 형식으로 `research-gemini` 트리거(이미 있음)를 04:40 cron으로, 출력 `research_gemini.json`. ready.py 항목을 '제미나이 조사원'으로, EDITOR.md 재료 줄 한 줄 | 12/15쯤 그림자 이틀(둘 다 돌려 Paper 읽기 일꾼이 비교) → 12/18 전환 |
-| 2 | `nd-reddit` (기본 gpt, `tools/reddit_research.py`) | 레딧 요약(센티먼트 재료) | 트리거 `.github/triggers/reddit` | Paper 센티먼트, ready.py '레딧' | **제미나이로 되돌림** — `nd-reddit-gemini`(12/1 끔)를 다시 켜거나 트리거 기본을 gemini로. ready.py 표기 '레딧(Gemini)' | 12/18 |
+| 1 | `nd-research-gpt` (news-data `tools/research_gpt.py`) | Paper GPT 조사원(웹 검색 요약) | 매일 04:40 cron | Paper 04:55 재료, `core/fresh/ready.py` 'GPT 조사원' 항목 | **제미나이로 바꿈** — 같은 형식으로 `research-gemini` 트리거(이미 있음)를 04:40 cron으로, 출력 `research_gemini.json`. ready.py 항목을 '제미나이 조사원'으로, EDITOR.md 재료 줄 한 줄 | 12/15쯤 그림자 이틀(둘 다 돌려 Paper 읽기 일꾼이 비교) → 12/18 전환 | — **12/13 끔(레딧 조사 없앰 D-hq-2026-12-13-4, 전환 필요 없음)**
+| 2 | `nd-reddit` (기본 gpt, `tools/reddit_research.py`) | 레딧 요약(센티먼트 재료) | 트리거 `.github/triggers/reddit` | Paper 센티먼트, ready.py '레딧' | **제미나이로 되돌림** — `nd-reddit-gemini`(12/1 끔)를 다시 켜거나 트리거 기본을 gemini로. ready.py 표기 '레딧(Gemini)' | 12/18 | — **12/13 레딧 없앰(X 그록 대체) — 되돌리지 않음**
 | 3 | `xcheck` (`core/xcheck/`) | 발행 숫자 GPT·Gemini 교차 확인 | `core/xcheck/req` 푸시 | 지휘 본부 확인 예약 | **제미나이 단독 + 클로드 확인**(주문 지시대로) — GPT 단계 빼고 `gpt_state`를 '없음(12/21 종료)'으로 | 12/20 |
 | 4 | `agent-tasks` (`core/agents/tasks/run.py`) | GPT·제미나이 일반 일감 통로 | `core/agents/tasks/req` 푸시 | 채팅·전략실 | **제미나이만** — `to: gpt`·`both`는 gemini로 돌리고 README에 한 줄. 클로드 몫은 예약·실행기가 직접 | 12/20 |
 | 5 | `earnings-collect` 빈 칸(`_missing.json`) | 어닝콜 원문 빈 칸을 GPT·제미나이가 inbox로 | 사람·외부 AI가 넣음 | O-hq-어닝콜수집 | **제미나이만**(GPT 몫 → 제미나이·보조길 O-hq-어닝콜보조길) — 코드는 바꿀 것 없음, 안내 글만 | 12/20 |

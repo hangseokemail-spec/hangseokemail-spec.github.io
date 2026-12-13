@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-13 10:02 KST",
+ "updated": "2026-12-13 10:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -2238,7 +2238,7 @@
     ],
     "message": "레딧 조사(Gemini) {kst_date}"
    },
-   "note": "12/1 지휘 본부 결정(O-hq-12월1일판단 ③)으로 끔 — 11/28부터 늘 글 0개(검색 근거에 진짜 reddit 주소 없음). 레딧은 nd-research-gpt 안의 GPT 레딧만(12/2 04:40 첫 결과는 준비표 레딧 줄). O-hq-13(11/29): collect.yml의 레딧 단계만 — 레딧을 직접 긁지 않고 Gemini 싼 모델 + 구글 검색으로 찾음(서브레딧 12 + 급등락 종목 8 + 주제 2, 동시에 8). 종목 질문은 오늘 finviz.json이 있어야 해서 nd-collect 뒤(05:30)에. GPT 쪽 레딧은 nd-research-gpt(04:28)가 따로 → SNS 영역은 GPT 레딧으로 먼저 시작, Gemini 레딧은 판단 2(05:42)·06:33 보강 재료. 05:52에 끊음",
+   "note": "없앰 12/13(레딧 조사 폐지 — D-hq-2026-12-13-4, X 그록으로 대체). 12/1부터 꺼져 있던 줄. 지우지 않고 기록으로 둠. 12/1 지휘 본부 결정(O-hq-12월1일판단 ③)으로 끔 — 11/28부터 늘 글 0개(검색 근거에 진짜 reddit 주소 없음). 레딧은 nd-research-gpt 안의 GPT 레딧만(12/2 04:40 첫 결과는 준비표 레딧 줄). O-hq-13(11/29): collect.yml의 레딧 단계만 — 레딧을 직접 긁지 않고 Gemini 싼 모델 + 구글 검색으로 찾음(서브레딧 12 + 급등락 종목 8 + 주제 2, 동시에 8). 종목 질문은 오늘 finviz.json이 있어야 해서 nd-collect 뒤(05:30)에. GPT 쪽 레딧은 nd-research-gpt(04:28)가 따로 → SNS 영역은 GPT 레딧으로 먼저 시작, Gemini 레딧은 판단 2(05:42)·06:33 보강 재료. 05:52에 끊음",
    "need_1201": "있으면 좋음(GPT 레딧이 먼저 있음)",
    "mem_measured": "추정 40~70MB(requests, 8갈래) — 서버 첫날 rss_mb로 채움",
    "where": "server",
@@ -2301,7 +2301,9 @@
    "where": "server",
    "where_why": "Codex 인증(텔레그램 키로 잠금)",
    "mem_mb": 300,
-   "mem_src": "추정(Codex CLI·node)"
+   "mem_src": "추정(Codex CLI·node)",
+   "enabled": false,
+   "note": "꺼짐 12/13(석스님 12/13 오전 원천 정리 — D-hq-2026-12-13-4, 일감 core/b/inbox/done/20261213-1045-그록마감판·레딧·지메일-원천정리.md): 레딧 조사 없앰 — 이번 주 하루 1벌씩 받았지만 카드 0·지면 0. X(그록)로 대체. 같은 묶음의 GPT 조사원(research_gpt.json, Paper 재료)도 함께 멈춤(Paper는 12/8 브리프로 바뀜). 되살리려면 enabled를 지운다. "
   },
   {
    "name": "nd-screen",
@@ -3755,6 +3757,58 @@
    "mem_src": "추정(표준 라이브러리·rclone)",
    "need_1201": "아니오",
    "note": "O-hq-그록활용 ①⑤(석스님 12/12 20:57 \"조사쪽은 굉장히 강할 수 있으니 적극 활용\" — B 실행기 12/12): 그록 예약(05:20)이 드라이브 '에이전트 일감'에 둔 [그록X] <날짜> → core/agents/grokchat/x/<날짜>.md·.json. 게시물 주소 무작위 2개를 X 공개 oEmbed로 열어 계정이 맞는지 확인 — 틀리면 use:false(그날 재료 안 씀). agent_eval(who grok) 한 줄. 06:40에도 없으면 '안 옴'. 브리프 RUN-front·석코노미 RUN-weekly·출근 대화가 읽음"
+  },
+  {
+   "name": "grok-close-digest",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "25 6 * * 2-6",
+    "30 6 * * 2-6",
+    "35 6 * * 2-6"
+   ],
+   "daily": true,
+   "late_ok_min": 10,
+   "skip_if": "python3 core/grok/close_digest.py --check",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue",
+    "once"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/grok/close_digest.py run --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 4,
+   "nice": 15,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "digest/day"
+     ],
+     "message": "그록 마감판 소화 카드 {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "paths": [
+      "core/grok/inbox"
+     ],
+     "message": "그록 마감판 받음 → inbox/done {kst_date}(서버)"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 seoks-ledger 쓰기 + 드라이브 연결(rclone seoks-drive:)이 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 글 1~10개)",
+   "need_1201": "아니오",
+   "note": "12/13 석스님 07:26~07:29 \"마감판은 특별히 중요한거 아니면 그냥 본판으로 끝내게\"(duet 지휘, 일감 20261213-1045 4번, 12/15 판부터): 그록 06:05 회차가 기준(가~라) 하나라도 맞을 때만 06:20까지 core/grok/inbox/<날짜>-close.json(없으면 드라이브 AI/Seoks App/그록수집) → 글마다 소화 카드(출처 grok-close, 맞은 기준 trigger)를 seoks-ledger digest/day/<날짜>/close.json, 원본은 inbox/done/. 06:35 회차까지 파일이 없으면 skip_if로 기록 없이 끝. 모델 안 씀(그록 ko 요약 그대로, 토큰 0). 편집장 06:57·기자 ~07:40이 함께 읽음(RUN-front 그록 마감판 줄)"
   },
   {
    "name": "runner-log",
@@ -13898,7 +13952,6 @@
     "nd-close-late",
     "nd-gemini-tasks",
     "nd-collect",
-    "nd-research-gpt",
     "nd-screen",
     "nd-research-gemini",
     "bridge-model",
