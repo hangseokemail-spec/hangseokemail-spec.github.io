@@ -6,7 +6,8 @@
    제목(h1.v3-title)은 본문 폭(가로선)과 같은 길이로 맞춘다 — fitTitle: 한 줄로 들면 글자 크기를 폭에 맞추고, 아니면 두 줄로 나눠 두 줄 다 폭에 맞춘다. */
 window.SKV3 = (() => {
   const T = s => s == null ? '' : String(s);
-  const F = (s, N) => fillNums(T(s), N).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, g) => g.split(/\s*,\s*/).map(n => `<a class="v3-ref sup" data-ref="${n}" href="#">${n}</a>`).join(''));   // [1]·[2,3] → 원문 번호 링크
+  const F = (s, N) => fillNums(T(s).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, g) => `\u0001${g.replace(/\s+/g, '')}\u0002`), N)
+    .replace(/\u0001([\d,]+)\u0002/g, (m, g) => g.split(',').map(n => `<a class="v3-ref sup" data-ref="${n}" href="#">${n}</a>`).join(''));   // [1]·[2,3] → 원문 번호 링크(숫자 채우기 뒤 — 풍선 글 속 [1]은 그대로)
   const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
   const P = (v, N, cls) => arr(v).flatMap(s => T(s).split(/\n\s*\n/)).filter(s => s.trim()).map(s => `<p${cls ? ` class="${cls}"` : ''}>${F(s, N)}</p>`).join('');
   const H = (s, N) => s ? `<h2 class="v3-h">${F(s, N)}</h2>` : '';
@@ -70,13 +71,12 @@ window.SKV3 = (() => {
     /* 카드 채우기: 요약(short) 뒤에 본문 문단을 '통째로' 들어가는 만큼 보인다(fitWide가 잼 — 문단을 자르지 않음) */
     const fillPs = arr => arr.filter(b => b.t === 'p' || b.t === 'est').flatMap(b => arr_(b.text).flatMap(t => T(t).split(/\n\s*\n/))).filter(t => t.trim())
       .map(t => `<p class="v3-fp">${F(t, N)}</p>`).join('');
-    const wrows = watches.flatMap(w => arr(w.rows)), WMAX = 5;   // 12/13 15:22 "5개 정도까지"
-    const head1 = w => String(w || '').split(/\s+—\s+/)[0];   // 목록에는 무엇만, 나머지는 눌러서
-    const wlist = wrows.length ? `<div class="v3-wl"><h3 class="v3-th">앞으로 볼 것</h3>${wrows.slice(0, WMAX).map((r, i) =>
-      `<button class="v3-wli" data-ov="${reg('w' + i, BL.watch({h: '앞으로 볼 것', rows: [r]}, N))}"><b>${F(head1(r.what), N)}</b>${r.when ? `<span>${F(r.when, N)}</span>` : ''}</button>`).join('')}</div>` : '';
-    const wallBtn = wrows.length > WMAX ? more(reg('wall', BL.watch({h: '앞으로 볼 것', rows: wrows}, N)), `전부 보기(${wrows.length})`) : '';
-    const btns = [wallBtn, srcs.length ? more(reg('src', srcs.map(R).join('')), '출처') : '', (tab.refs || []).length ? more(reg('refs', refsHtml(tab.refs)), `원문 ${tab.refs.length}편`) : ''].filter(Boolean);
-    const srcBtn = btns.length ? `<p class="v3-srcbtn">${btns.join('')}</p>` : '', refBtn = '';
+    const wrows = watches.flatMap(w => arr(w.rows));
+    const head1 = w => String(w || '').split(/\s+—\s+/)[0];   // 카드에는 무엇만, 날짜·두 갈래는 눌러서(12/13 16:00 "제목이라도 봐야 관심이")
+    const wlist = wrows.length ? `<div class="v3-wl"><h3 class="v3-th">앞으로 볼 것</h3><div class="v3-chips">${wrows.map((r, i) =>
+      `<button class="v3-chip" data-ov="${reg('w' + i, BL.watch({h: '앞으로 볼 것', rows: [r]}, N))}"><b>${F(head1(r.what), N)}</b>${r.when ? `<span>${F(r.when, N)}</span>` : ''}</button>`).join('')}</div></div>` : '';
+    /* 출처 단추는 두지 않는다(12/13 16:00 "출처라고 따로 쓸 이유는 없어") — 열 수 있는 원문은 refs 번호 링크로 */
+    const srcBtn = (tab.refs || []).length ? `<p class="v3-srcbtn">${more(reg('refs', refsHtml(tab.refs)), `원문 ${tab.refs.length}편`)}</p>` : '', refBtn = '';
     const secHtml = c => H(c.h.text, N) + c.blocks.filter(keep).map(R).join('');
     if (tab.id === 'week') {
       const pair = blocks.find(b => b.t === 'pair');
@@ -191,13 +191,34 @@ window.SKV3 = (() => {
   const MQ = matchMedia('(min-width: 1180px) and (min-height: 680px)');
   const WIDE = () => MQ.matches;
   /* 판 높이: 화면 아래까지(넓은 화면만). 단마다 안에서 스크롤 */
+  /* 두 칸을 다 쓰는 마지막 카드가 글이 적으면(표만 있는 절 등) 제 키만큼만 — 남는 높이는 위 카드들에(12/13 16:00 "빈칸 많으니 아래로") */
+  function boardRows(a) {
+    const bd = a.querySelector('.v3-board'); if (!bd) return;
+    bd.style.gridTemplateRows = '';
+    const cards = [...bd.children], last = cards[cards.length - 1];
+    if (!last || cards.length < 3 || last.offsetWidth < bd.clientWidth * 0.8) return;
+    const lead = cards[0].classList.contains('v3-lead');
+    const rest = cards.filter(c => c !== last && !c.classList.contains('v3-lead')).length, rows = Math.ceil(rest / 2);
+    if (!rows) return;
+    last.querySelectorAll('.v3-fps > *').forEach(p => { p.style.display = ''; });
+    const box = last.querySelector('.v3-fps'); if (box) { box.style.maxHeight = ''; box.classList.remove('fade'); }
+    last.style.alignSelf = 'start'; last.style.overflow = 'visible';
+    const need = Math.ceil(last.getBoundingClientRect().height) + 2;
+    last.style.alignSelf = ''; last.style.overflow = '';
+    const gap = parseFloat(getComputedStyle(bd).rowGap) || 14, leadH = lead ? cards[0].getBoundingClientRect().height + gap : 0;
+    const share = (bd.clientHeight - leadH - gap * rows) / (rows + 1);
+    if (need < share * 0.92) bd.style.gridTemplateRows = `${lead ? 'auto ' : ''}repeat(${rows}, minmax(0, 1fr)) ${need}px`;
+  }
   function fitWide(root) {
     (root || document).querySelectorAll('article.v3w').forEach(a => {
       const top = a.getBoundingClientRect().top + scrollY;
       a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
+      boardRows(a);
       fillAll(a);
       // 화면이 낮으면(사파리 도구 막대 등) 카드 글이 잘리지 않게 글 크기를 한 단계씩 줄임(16→14px, 맨 위 큰 카드 19→16px)
-      const cut = () => { fillAll(a); return [...a.querySelectorAll('.v3-card .v3-short')].some(x => x.scrollHeight > x.clientHeight + 1); };
+      // 잘림 = 요약 글이 넘치거나, 카드의 '자세히' 단추가 카드 바닥 안쪽(6px)에 다 들어오지 않음(12/13 16:00 "자세히 카드 잘린다")
+      const btnCut = () => [...a.querySelectorAll('.v3-card')].some(c => { const m = c.querySelector(':scope>.v3-more'); return m && m.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 6; });
+      const cut = () => { boardRows(a); fillAll(a); return btnCut() || [...a.querySelectorAll('.v3-card .v3-short')].some(x => x.scrollHeight > x.clientHeight + 1); };
       for (const [cf, lf, cp] of [[16, 17.5, 14], [15.5, 17, 13], [15, 16.5, 12], [14.5, 16, 10], [14, 15.5, 9]]) {
         a.style.setProperty('--v3cf', cf + 'px'); a.style.setProperty('--v3lf', lf + 'px'); a.style.setProperty('--v3cp', cp + 'px');
         if (!cut()) break;

@@ -258,7 +258,13 @@ article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
 .v3-col h2.v3-h{font-size:22px}
 .v3-col .v3-short{font-size:16.5px}
 .v3-wl{margin-top:22px;border-top:2px solid var(--ink)}
-.v3-wl .v3-th{margin:10px 0 4px}
+.v3-wl .v3-th{margin:10px 0 8px}
+.v3-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v3-chip{display:flex;flex-direction:column;justify-content:space-between;gap:4px;text-align:left;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--wine);border-radius:4px 8px 8px 4px;padding:8px 11px 7px;font:inherit;color:var(--ink);cursor:pointer;min-height:58px}
+.v3-chip:hover{border-color:var(--wine)}
+.v3-chip b{font-size:14.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;word-break:keep-all}
+.v3-chip span{font-size:12.5px;color:var(--mute);line-height:1.35}
+@media (max-width:420px){.v3-chips{grid-template-columns:minmax(0,1fr)}}
 .v3-wli{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--hair);background:transparent;padding:9px 18px 9px 0;font:inherit;cursor:pointer;position:relative;color:var(--ink)}
 .v3-wli::after{content:'›';position:absolute;right:4px;top:10px;color:var(--wine);font-weight:800}
 .v3-wli b{font-size:15px;font-weight:700;line-height:1.5;letter-spacing:-.015em}
@@ -287,6 +293,9 @@ article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
 .v3-fps.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 3.2em),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 3.2em),transparent)}
 .v3-fps>*{position:relative}
 .v3-fill .v3-fp{font-size:var(--v3cf,16px);line-height:1.72;margin:0 0 10px;color:var(--ink2)}
+.v3-col.v3-fill>.v3-more{margin-top:4px}
+article.v3w.week .v3c3>.v3-col{flex:0 1 auto!important}
+article.v3w.week .v3c3>.v3-react{margin-top:auto}
 .v3-col.v3-fill{flex:1 1 auto;min-height:0}
 article.v3w.week .v3c3{display:flex;flex-direction:column}
 article.v3w.week .v3c3>.v3-col{flex:1 1 auto}
@@ -338,10 +347,10 @@ ol.v3-refs a{color:var(--ink);text-decoration:underline;text-decoration-color:va
 <div id="pop" role="dialog" aria-live="polite"></div>
 <p class="sk-ver" style="margin:40px 0 24px;text-align:center;font-size:12px;color:var(--mute)">v3.0</p>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,.sk-sig,nav.tabs,#v3pw,ol.v3-refs,.v3-react,.v3-wli,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
+<script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,.sk-sig,nav.tabs,#v3pw,ol.v3-refs,.v3-react,.v3-wli,.v3-chip,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
 <script src="../brief/lib.js?v=11"></script>
 <script src="v2.js?v=3"></script>
-<script src="v3.js?v=17"></script>
+<script src="v3.js?v=18"></script>
 <script src="weekly.js?v=16"></script>
 <!-- 떠 있는 가판대 단추는 12/13 석스님 지시로 뺌 — 머리줄 ‹ 가판대가 늘 있음 -->
 </body>

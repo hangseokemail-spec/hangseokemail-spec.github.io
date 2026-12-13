@@ -76,3 +76,7 @@ python3 core/brief/tools/lock.py --pre --weekly --date 2026-12-19             # 
 python3 core/seokonomy/tools/judge_v3.py ask core/seokonomy/hold/2026-12-19/seokonomy.json
 python3 core/seokonomy/tools/test_v3.py                                       # 시험 20개
 ```
+
+## 발행 전 화면 검사(12/13 16:00 석스님 "코드 오류 보임 … 앞으로 이런 일 없게")
+- 잠금 전에 `python3 core/seokonomy/tools/screen_v3.py` — 모든 탭 × 가로·세로·폰에서 화면과 모든 창 글을 열어 코드 조각(undefined·{{ }}·tabindex=" 같은 속성 조각·태그·null)·빈 창·카드 단추 잘림·자바스크립트 오류를 찾는다. 걸림 0이어야 잠근다.
+- 원인이었던 것: 원문 번호 [n]을 숫자를 채운 뒤에 바꿔서, 숫자 풍선 글(src)의 '[1]'까지 링크로 바뀌어 속성이 깨졌다 → 이제 숫자 채우기 전에 자리표로 바꾼다(v3.js F).
