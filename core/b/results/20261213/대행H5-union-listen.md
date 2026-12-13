@@ -13,3 +13,6 @@
 
 ## 소모
 - 웹 검색 0, 도구 호출 약 10, Claude API 0달러
+
+## 덧붙임 14:30 — 서버 첫 회 확인
+- 14:27 서버 union-listen 첫 회: 장부 `command/union/listen_status.json` 생김, 결과 '자리 잡음 — 지금부터 석스님 글을 넘김'. 정상.
