@@ -471,6 +471,7 @@ def main():
     ap.add_argument('--out', default=os.path.join(ROOT, 'chart', 'db', 'tvpicks'))
     ap.add_argument('--warm', type=int, default=250)
     ap.add_argument('--split', default=SPLIT)
+    ap.add_argument('--robust', action='store_true', help='3차: 남은 두 신호 강건성 검증만')
     a = ap.parse_args()
     SPLIT = a.split
     W = a.warm
@@ -484,6 +485,10 @@ def main():
     if ief is None:
         ief = spy.copy(); ief[:] = np.nan
     print('종목', len(data), '기간', spy.index[0].date(), '~', spy.index[-1].date(), file=sys.stderr)
+    if a.robust:
+        robust(data, spy, {x['t']: x.get('sector', '?') for x in U['list']}, W, a.out)
+        print('끝 robust', round(time.time() - t0), '초', file=sys.stderr)
+        return
 
     ev_rows = {k: [] for k in ('vacci_up', 'kalman_up', 'kalman_dn', 'ttr_up', 'ttr_dn', 'rsmk_up', 'dpr_b9', 'dpr_s9', 'dpr_b13', 'dpr_s13', 'base_rsi30', 'st_up', 'st_dn',
                                  'ci_up', 'ci_dn', 'gap_hold_up', 'gap_hold_dn', 'vama_up', 'vama_dn', 'tvi_up', 'tvi_dn', 'tsv_bear', 'tsv_bull', 'pps_up', 'pps_dn')}
@@ -598,6 +603,65 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     json.dump(R, open(os.path.join(a.out, 'result.json' if not a.local else 'result_local.json'), 'w'), ensure_ascii=False, indent=1)
     print('끝', R['took_s'], '초', file=sys.stderr)
+
+
+
+# ═════════════ 3차: 협의(Fable 위원) 요구 검증 — 남은 두 신호만 (python3 chart/tools/tvpicks.py --robust) ═════════════
+def fe_reg(Q, y, ev, ctrl, cl):
+    """날짜 고정효과(날짜마다 평균 빼기) OLS + 군집(cl 칸) 표준오차. 반환 (계수 %p, t, 사건 수)."""
+    cols = [y, ev] + list(ctrl)
+    Z = Q[cols] - Q.groupby('date')[cols].transform('mean')
+    X = Z[[ev] + list(ctrl)].to_numpy(); Y = Z[y].to_numpy()
+    XtX = np.linalg.pinv(X.T @ X); b = XtX @ X.T @ Y; u = Y - X @ b
+    S = pd.DataFrame(X * u[:, None]).groupby(Q[cl].to_numpy()).sum().to_numpy()
+    se = np.sqrt(np.diag(XtX @ (S.T @ S) @ XtX))
+    return round(float(b[0] * 100), 3), round(float(b[0] / se[0]), 2), int(Q[ev].sum())
+
+
+def robust(data, spy, sectors, W, out):
+    rows = []
+    for t, d in data.items():
+        if len(d) < W + 150:
+            continue
+        d = d[~d.index.duplicated()]
+        r14 = rsi(d['c'], 14); ret = d['c'].pct_change(); vol20 = ret.rolling(20).std()
+        ts = ind_tsv(d); k = ind_kalman(d)
+        tb = ts['div_bull'].fillna(False); kd = k['event_dn'].fillna(False)
+        low20 = d['c'] <= d['c'].rolling(20).min()
+        df = pd.DataFrame({'date': d.index, 't': t, 'sec': sectors.get(t, '?'),
+                           'ex20': fwd_excess(d, spy, 20).to_numpy(), 'ex60': fwd_excess(d, spy, 60).to_numpy(),
+                           'rsi': r14.to_numpy(), 'dist': (d['c'] / d['c'].rolling(200).mean() - 1).to_numpy(),
+                           'mom': (d['c'].shift(21) / d['c'].shift(252) - 1).to_numpy(), 'vol': vol20.to_numpy(),
+                           'r30': (r14 < 30).astype(float).to_numpy(), 'r70': (r14 > 70).astype(float).to_numpy(),
+                           'low20': low20.astype(float).to_numpy(), 'drop2': (ret < -2 * vol20.shift()).astype(float).to_numpy(),
+                           'tsv_bull': tb.astype(float).to_numpy(), 'tsv_bull_first': (tb & ~tb.shift(1, fill_value=False)).astype(float).to_numpy(),
+                           'kalman_dn': kd.astype(float).to_numpy()})
+        rows.append(df.iloc[W:])
+    P = pd.concat(rows, ignore_index=True).dropna()
+    P['q'] = P['date'].dt.to_period('Q').astype(str)
+    P['h'] = (P['date'].dt.year.astype(str) + 'H' + ((P['date'].dt.month > 6) + 1).astype(str))
+    P['yr'] = P['date'].dt.year
+    for y in ('ex20', 'ex60'):   # 섹터 조정: 같은 날 같은 섹터 평균을 뺌
+        P[y + 's'] = P[y] - P.groupby(['date', 'sec'])[y].transform('mean')
+    base = ['rsi', 'dist', 'mom', 'vol', 'r30', 'r70']
+    R = {'note': '날짜 고정효과 · 분기/반기 군집 · 대조군(20일 신저가·1일 −2σ 급락) · 사건 첫날만 · 섹터 조정 · 해마다 부호. 생존 편향(과거 구성 종목)은 자료가 없어 못 고침', 'tests': {}, 'years': {}}
+    specs = {'tsv_bull': ['low20', 'drop2'], 'tsv_bull_first': ['low20', 'drop2'], 'kalman_dn': ['drop2', 'low20']}
+    for ev, extra in specs.items():
+        for y in ('ex20', 'ex60', 'ex20s', 'ex60s'):
+            for per, m in (('is', P['date'] < pd.Timestamp(SPLIT)), ('oos', P['date'] >= pd.Timestamp(SPLIT))):
+                Q = P[m]
+                for cl in ('q', 'h'):
+                    c, tv, n = fe_reg(Q, y, ev, base + extra, cl)
+                    R['tests'][f'{ev}|{y}|{per}|{cl}'] = {'coef': c, 't': tv, 'n': n}
+        yrs = {}
+        for yr, Q in P.groupby('yr'):
+            if Q[ev].sum() < 50: continue
+            c, tv, n = fe_reg(Q, 'ex60', ev, base + extra, 'q')
+            yrs[int(yr)] = {'coef': c, 't': tv, 'n': n}
+        R['years'][ev] = yrs
+        R['years'][ev + '_pos_share'] = round(sum(v['coef'] > 0 for v in yrs.values()) / max(1, len(yrs)), 2)
+    os.makedirs(out, exist_ok=True)
+    json.dump(R, open(os.path.join(out, 'result_robust.json'), 'w'), ensure_ascii=False, indent=1)
 
 
 if __name__ == '__main__':

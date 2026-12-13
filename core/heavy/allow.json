@@ -14,6 +14,14 @@
    ],
    "timeout_min": 120,
    "note": "2026-12-13 석스님 — 트레이딩뷰 에디터 픽 지표 백테스트(브리프 Chart 탭 업그레이드 후보). 야후 일봉 직접, 결과 chart/db/tvpicks/result.json"
+  },
+  "tvpicks_robust": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/tvpicks.py --robust",
+   "paths": [
+    "chart/db/tvpicks"
+   ],
+   "timeout_min": 90,
+   "note": "2026-12-13 협의(Fable) 요구 강건성 검증 — 남은 두 신호"
   }
  }
 }
