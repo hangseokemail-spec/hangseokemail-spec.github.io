@@ -292,6 +292,9 @@ def meaning_check(front):
         out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐', 'judge'))
     if not isinstance(m.get('fork'), dict) or not (m['fork'].get('text') or '').strip():
         out.append(_f('front.meaning.fork', '내일 갈림길 빠짐', 'judge'))
+    elif edrules.get('fork_pid_required', str((front or {}).get('ed') or (front or {}).get('edition') or '9999'), False) and not (m['fork'].get('pid') or '').strip():
+        # 12/13 석스님 확정 3 — 12/15 판부터 '내일 갈림길'은 채점되는 예측 번호(pid) 필수. 번호 없으면 잠금 막음
+        out.append(_f('front.meaning.fork.pid', '내일 갈림길에 예측 번호(pid) 빠짐 — 채점되는 예고만 쓴다(12/15 판부터)', 'judge'))
     if m.get('stance') not in ('bull', 'bear', 'neutral'):
         out.append(_f('front.meaning.stance', 'stance는 bull·bear·neutral', 'judge'))
     s = (front or {}).get('summary') or ''

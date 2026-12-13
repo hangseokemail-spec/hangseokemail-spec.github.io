@@ -5,6 +5,10 @@
     {"key": "lead_mode", "until": "2026-12-14", "value": false, "note": "옛 구성 — score 60 순 7~12건 + 축 밖 보정(12/8 12:25)"},
     {"key": "lead_mode", "from": "2026-12-15", "value": true, "note": "석스님 12/12 12:09 — 관심 업종(AI·반도체·보안) 1건씩 + 매크로·지정학 1건 + 나머지 대장 업종(40점↑), 중요도 순"},
 
+    {"key": "brain_freeze", "from": "2026-12-15", "until": "2027-01-15", "value": true, "note": "뇌 로직 동결 재설정(D-hq-2026-12-13-2) — 12/12~12/14 실전분은 측정 제외. 표시용, 코드는 읽지 않음"},
+    {"key": "fork_pid_required", "until": "2026-12-14", "value": false, "note": "옛 판 — 갈림길 pid는 있으면 preds 안에 있는지만 본다"},
+    {"key": "fork_pid_required", "from": "2026-12-15", "value": true, "note": "석스님 12/13 확정 3 — 내일 갈림길은 예측 번호(fork.pid) 필수, 비면 잠금 막음(checks.py)"},
+
     {"key": "min_off", "until": "2026-12-14", "value": 3, "override": "min_off", "note": "축 밖 최소 3건(12/9 14:20 ②) — balance.json min_off가 먼저"},
     {"key": "min_off", "from": "2026-12-15", "value": 0, "note": "12/15부터 축 밖 최소치 없음(시험판 포함)"},
 
