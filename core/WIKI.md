@@ -130,7 +130,7 @@
 | 실적 레이더 · TOP100 보고서 갱신(옛 'TOP100 실적 갱신', 12/8 석스님 "명칭 통일") | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 — 표 시세 칸은 서버 top100-px(화~토 06:40)가 매일, 예약은 실적 칸만 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | seoks.app 배포 | 화~토 06:37·07:02·08:32, 토 07:32, 매일 10·13·16·19·22시 17분 | handover (+서버 deploy-site, 하루 10번 상한) |
-| 서버 코드 작업(토큰 0) | model-watch 09:13 · peer-model-watch 09:23(제미나이·GPT 새 모델) · role-trial(새 모델 역할 시험, 대기열 감시·22:20) · peer-ideas 금 18:00 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분(지금 판) · dg-key-retry 14:05(+60분×8 재시도, 12/03) · union-relay 2분마다(연합 모임 장부 대화 탭 → 텔레그램 「연합 작전 중계」, signal 줄, 12/13) · union-relay-find 한 번(방 찾기, 12/13 08:56 끝) | `core/runner/jobs.json` |
+| 서버 코드 작업(토큰 0) | model-watch 09:13 · peer-model-watch 09:23(제미나이·GPT 새 모델) · role-trial(새 모델 역할 시험, 대기열 감시·22:20) · peer-ideas 금 18:00 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분(지금 판) · dg-key-retry 14:05(+60분×8 재시도, 12/03) · union-relay 2분마다(연합 모임 장부 대화 탭 → 텔레그램 「연합 작전 중계」, signal 줄, 12/13) · union-relay-find 한 번(방 찾기, 12/13 08:56 끝) · union-listen 2분마다(방의 석스님 본인 글 → 장부 지시서 → 수신기, paper 줄, 12/13) | `core/runner/jobs.json` |
 | 토큰 조사 | 일 06:53 | trig_01DLG6kQfD6Fubz24s6dkt2e |
 | **성장 정리·융합 브리핑** | 일 16:31 → 17:00 텔레그램 | trig_017QzYeBV8NMm7gnj3nTGCNt (옛 20:51 성장 정리는 12/1 끔) |
 - 예약은 **만들 때 붙은 저장소만** 쓴다. 새 저장소가 필요하면 다시 만들어야 한다. 예약 만들기·고치기·끄기는 지휘 본부만.

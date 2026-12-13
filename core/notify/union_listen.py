@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""연합 작전 중계 듣기 — 텔레그램 「연합 작전 중계」 방에 석스님이 쓴 말을 대장(신호 수신기)에게 바로 (2026-12-13).
+
+석스님 12/13 09:21 "연합 작전 중계 텔레그램 방에 다른 사람이 올 일이 없어.. 거기에 내가 하는 얘기가 이 채팅방 아니여도
+다른 에이전트 들에게도 바로 전달될 수 있게 조치를 해줘. 뭐 내가 거기 한 말을 대장이 받아서 장부에 기록한다거나"
+
+  python3 union_listen.py idle --nd <news-data> --state <state>                 새 글·밀린 깨우기가 없으면 0(실행기 skip_if)
+  python3 union_listen.py run  --nd <news-data> --state <state> --ledger . --hub <허브> [--dry]
+
+흐름(2분마다, 클로드 토큰 0):
+  ① 석스님 텔레그램 세션(news-data config/tg_session.enc, 읽기만)으로 방의 새 글을 본다. 방 번호는 union_relay find가 적은
+     서버 state/union_relay.json의 chat_id. 처음 한 번만 대화 목록에서 그 방을 찾아 접근 값을 state/union_listen.json에 둔다.
+  ② 지시로 인정하는 글 = 석스님 본인 계정이 쓴 글만:
+       - 세션 기준 '내가 보낸 글'(out) — 이 세션이 석스님 계정이라 본인 글만 out이 된다.
+       - 그룹이면 보낸 사람 번호가 세션 주인(석스님)과 같아야 한다.
+       - 전달된 글(fwd)·봇을 거친 글(via_bot)은 지시로 다루지 않는다. 봇(중계)이 올린 글은 out이 아니라 저절로 빠진다.
+     그 밖의 글은 '남의 글'로 세기만 하고 넘기지 않는다(상태 파일에 수만).
+  ③ 비공개 seoks-ledger `dispatch/hq/<YYYYMMDD-HHMM>-telegram-연합방-<글번호>.md`(지시서, 석스님 말 원문 — 키·비밀번호 꼴은 가림)
+     → 커밋·푸시 → 「Seoks 신호 수신기」를 drive-inbox와 같은 방법(SIG_TOKEN_hq, routes.json receiver)으로 깨움.
+     수신기(= 계정 A 듀엣, 연합 기본 대장)가 장부 대화 탭에 '석스님' 줄을 덧붙이고 받는이를 초인종으로 깨운다(지시서 할 일 칸).
+  ④ 방에 봇으로 '받음' 한 줄(언제 받았고 누구에게 넘겼는지). 연합 중계(union_relay)는 링크 칸이 '텔레그램 #'인 줄을 다시 올리지 않는다.
+  · 상한: 수신기 깨우기는 이 작업만 따로 하루 15번·3분 간격(그 사이 온 글은 한 번에 묶음). 화~토 04:20~08:45 발행 보호 창에는
+    지시서만 올려 두고 깨우기는 08:45 뒤. 깨우기 3번 실패면 멈춤 — 지시서는 장부에 남아 주문서 실행기 정기가 줍는다.
+  · 출력·기록에 토큰·세션 값은 쓰지 않는다. 석스님 말은 비공개 장부와 수신기에게만(공개 허브·커밋 메시지에는 안 씀).
+"""
+import argparse, datetime as dt, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KST = dt.timezone(dt.timedelta(hours=9))
+MAX_FIRE_PER_DAY = 15
+GAP_MIN = 3
+MAX_FIRE_TRY = 3
+MAX_TEXT = 3000
+BOT_HEADS = re.compile(r'^(받음 · |연합 작전 중계|\[(막힘|끝남)[^\]]*\] 연합 작전 중계)')   # 우리 봇이 올리는 글 머리(남의 글 수에서 뺌)
+SHEET_ID = '13Hq0vwWtvsoqsFElVA7ZoOoLzJBCp65gxJd7wpnpCOQ'
+SHEET_URL = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit'
+GUIDE_URL = 'https://docs.google.com/document/d/14eVoAZuBpjGjH2GApm2CBf-RwtFzxLmyEH-64y5USq4/edit'
+MEMBERS = {  # 받는이 이름표(앞의 @이름) → 장부 멤버 탭 이름
+    'a듀엣': 'A 듀엣', '대장': '대장', 'a': 'A 듀엣', '전략실': 'A 듀엣', 'b듀엣': 'B 듀엣', 'b': 'B 듀엣',
+    'dot': 'Dot', '닷': 'Dot', '뮤즈': '뮤즈', 'muse': '뮤즈', '피클': '피클', 'pickle': '피클',
+    'vooy': 'Vooy', '부이': 'Vooy', '그록': '그록봇', '그록봇': '그록봇', 'grok': '그록봇', '전체': '전체', 'all': '전체'}
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def relay():
+    sys.path.insert(0, HERE)
+    import union_relay as R
+    return R
+
+
+def load(p, d=None):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {} if d is None else d
+
+
+def save(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(obj, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(p + '.tmp', p)
+
+
+def scrub(t):
+    """키·비밀번호 꼴만 가린다(석스님 말이라 내용은 그대로 — 장부는 비공개)."""
+    R = relay()
+    t = str(t or '')
+    for p in R.SECRET_PATS:
+        t = re.sub(p, '[가림]', t)
+    return t.strip()[:MAX_TEXT]
+
+
+def address(text):
+    """앞머리 '#작전' '@받는이'(여럿 가능)를 읽는다. 없으면 로비·전체."""
+    op, to, rest = '로비', [], text.strip()
+    while True:
+        m = re.match(r'^\s*([#@])([^\s,:]+)[\s,:]*', rest)
+        if not m:
+            break
+        if m.group(1) == '#':
+            op = m.group(2)
+        else:
+            k = m.group(2).lower().replace(' ', '')
+            to.append(MEMBERS.get(k, m.group(2)))
+        rest = rest[m.end():]
+    return op, (to or ['전체']), rest.strip() or text.strip()
+
+
+# ── 텔레그램(사용자 세션, 읽기만) ────────────────────────────────────────
+async def fetch(a, st, chat_id, limit=40):
+    sys.path.insert(0, os.path.join(a.nd, 'tools'))
+    import tg_common
+    tg_common.SESSION_PATH = os.path.join(a.nd, 'config', 'tg_session.enc')
+    from telethon import TelegramClient, utils
+    from telethon.sessions import StringSession
+    from telethon.tl.types import InputPeerChannel, InputPeerChat
+    api_id, api_hash = tg_common.api_credentials()
+    client = TelegramClient(StringSession(tg_common.load_session()), api_id, api_hash)
+    await client.connect()
+    try:
+        if not await client.is_user_authorized():
+            raise RuntimeError('텔레그램 세션 인증 안 됨')
+        me = await client.get_me()
+        peer = None
+        pe = st.get('peer') or {}
+        if pe.get('kind') == 'channel' and str(pe.get('chat_id')) == str(chat_id):
+            peer = InputPeerChannel(int(pe['id']), int(pe['hash']))
+        elif pe.get('kind') == 'chat' and str(pe.get('chat_id')) == str(chat_id):
+            peer = InputPeerChat(int(pe['id']))
+        if peer is None:
+            async for d in client.iter_dialogs(limit=400):
+                if str(utils.get_peer_id(d.entity)) == str(chat_id):
+                    e = d.entity
+                    if getattr(e, 'access_hash', None) is not None:
+                        st['peer'] = {'chat_id': str(chat_id), 'kind': 'channel', 'id': str(e.id), 'hash': str(e.access_hash),
+                                      'broadcast': bool(getattr(e, 'broadcast', False))}
+                        peer = InputPeerChannel(e.id, e.access_hash)
+                    else:
+                        st['peer'] = {'chat_id': str(chat_id), 'kind': 'chat', 'id': str(e.id), 'broadcast': False}
+                        peer = InputPeerChat(e.id)
+                    break
+        if peer is None:
+            raise RuntimeError('석스님 대화 목록에 중계 방이 없음')
+        msgs = await client.get_messages(peer, limit=limit, min_id=int(st.get('last_id') or 0))
+        out = []
+        for m in msgs:
+            sender = getattr(m.from_id, 'user_id', None) if m.from_id is not None else None
+            mine = bool(m.out) and (sender is None or int(sender) == int(me.id))
+            out.append({'id': int(m.id), 'date': m.date.astimezone(KST).isoformat(timespec='seconds'),
+                        'mine': mine, 'fwd': m.fwd_from is not None, 'via_bot': bool(getattr(m, 'via_bot_id', None)),
+                        'text': m.message or '', 'media': m.media is not None, 'post': bool(getattr(m, 'post', False))})
+        out.sort(key=lambda x: x['id'])
+        return out
+    finally:
+        await client.disconnect()
+
+
+def get_new(a, st):
+    import asyncio
+    rs = load(os.path.join(a.state, 'union_relay.json'))
+    chat_id = rs.get('chat_id')
+    if not chat_id:
+        raise RuntimeError('중계 방 번호 없음(union-relay-find 먼저)')
+    return chat_id, asyncio.run(fetch(a, st, chat_id))
+
+
+def judge(msgs, st):
+    """(지시로 넘길 글, 남의 글 수). 처음 실행이면 그 전 글은 표시만 하고 넘기지 않는다."""
+    first = not st.get('last_id')
+    since = st.get('started_at')
+    take, others = [], 0
+    for m in msgs:
+        if first or (since and m['date'] < since):
+            continue
+        if m['mine'] and not m['fwd'] and not m['via_bot'] and (m['text'].strip() or m['media']):
+            take.append(m)
+        elif not m['mine'] and not BOT_HEADS.match(m['text'] or ''):
+            others += 1
+    return take, others
+
+
+# ── 지시서·깨우기 ──────────────────────────────────────────────────────
+def letter(m, chat_title):
+    op, to, body = address(m['text'])
+    body = scrub(body) or '(글 없음)'
+    if m['media']:
+        body += '\n[사진·파일이 함께 있음 — 텔레그램 방에서 확인]'
+    at = dt.datetime.fromisoformat(m['date'])
+    row = [at.strftime('%Y-%m-%d %H:%M'), op, '석스님', ', '.join(to), '지시', body.replace('\n', ' / ')[:1500], f'텔레그램 #{m["id"]}']
+    name = f'{at:%Y%m%d-%H%M}-telegram-연합방-{m["id"]}.md'
+    txt = f"""출처: 텔레그램 {chat_title} #{m['id']}
+# 석스님 텔레그램 말 — 연합 모임 {op} ({at:%m/%d %H:%M})
+
+- 받는 곳: hq
+- 급함: 즉시
+- 보낸 이: 석스님 (텔레그램 「{chat_title}」 — 서버가 석스님 본인 계정 글로 확인함: 본인 세션의 보낸 글, 전달·봇 글 아님)
+- 보낸 곳: telegram-union
+- 마감: 받는 즉시
+- 할 일: 연합 모임 기본 대장(A 듀엣)으로서 아래 석스님 말을 장부에 적고 받는이에게 바로 알린다. ① 「연합 모임 장부」 대화 탭에 아래 '장부 줄'을 맨 아래에 덧붙인다(append, 칸 지정 쓰기 금지). ② 받는이를 깨운다 — 안내서 8절 초인종 메일(석스님 지메일 본인→본인, 제목 `[모임:{op}] 새 글 [석스님→받는이]`, 본문은 장부 링크 한 줄). 받는이가 '전체'면 `[석스님→전체]` 한 통. 받는이에 B 듀엣이 있거나 전체면 seoks-ledger command/b-duet/inbox/에 같은 뜻 편지 한 장. ③ 말이 대장(A 듀엣)에게 일을 맡기거나 '전체'에 작전을 주면 안내서 4절대로 작전 탭 줄을 만들고 대화 탭에 멤버별 '지시'를 쓴다(길면 '공지: 받음, 시작'만 먼저). 결제·송금·공유 설정 변경·삭제·다른 사람에게 메일은 하지 않고 대화 탭에 '막힘'으로 석스님께 묻는다. ④ 이 지시서에 `- 처리:` 줄을 더해 seoks-ledger dispatch/hq/done/으로 git mv·푸시. 회신 편지는 쓰지 않는다(대화 탭 줄이 텔레그램으로 올라감).
+- 근거·링크: 장부 {SHEET_URL} · 안내서 {GUIDE_URL}
+
+## 석스님 말 (원문, 키 꼴은 가림)
+{body}
+
+## 장부 줄 (대화 탭 A~G칸 그대로)
+| 시각(KST) | 작전 번호 | 보낸이 | 받는이 | 종류 | 내용 | 링크 |
+|---|---|---|---|---|---|---|
+| {' | '.join(x.replace('|', '/') for x in row)} |
+
+```json
+{json.dumps(row, ensure_ascii=False)}
+```
+"""
+    return name, txt, {'op': op, 'to': to, 'title': body[:60]}
+
+
+def git(args, cwd, check=True):
+    r = subprocess.run(['git'] + args, cwd=cwd, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        raise RuntimeError('git ' + ' '.join(args[:2]) + ' 실패: ' + (r.stderr or '').strip()[:200])
+    return r
+
+
+def push(ledger, paths, msg):
+    for p in paths:
+        git(['add', '-A', '--', p], ledger)
+    if git(['diff', '--cached', '--quiet'], ledger, check=False).returncode == 0:
+        return False
+    git(['commit', '-q', '-m', msg + '\n\n(서버 union-listen — core/notify/union_listen.py)'], ledger)
+    for i in range(4):
+        if git(['pull', '-q', '--rebase', 'origin', 'main'], ledger, check=False).returncode == 0 and \
+                git(['push', '-q', 'origin', 'HEAD:main'], ledger, check=False).returncode == 0:
+            return True
+        git(['rebase', '--abort'], ledger, check=False)
+        time.sleep(5 * (i + 1))
+    raise RuntimeError('seoks-ledger 올리기 4번 실패')
+
+
+def fire_text(pend, metas):
+    lines = ['[서브 지휘선] seoks-ledger dispatch/hq/ 석스님 텔레그램 말 %d장 — 연합 모임 대장(A 듀엣)으로 바로 처리하세요. '
+             '규칙: 허브 core/dispatch/README.md 4·4-1절 + 지시서의 할 일 칸. 다른 지시서는 건드리지 않습니다.' % len(pend)]
+    for rel in pend:
+        m = metas.get(rel, {})
+        lines.append(f'· seoks-ledger {rel} — 작전 {m.get("op", "로비")} · 받는이 {", ".join(m.get("to") or ["전체"])} · 요지 {m.get("title", "")[:60]}')
+    lines.append('지시서마다: ① 장부 대화 탭에 지시서의 "장부 줄" append ② 받는이 초인종(안내서 8절)·B 듀엣이면 command/b-duet/inbox 편지 '
+                 '③ 대장 몫이면 안내서 4절 ④ "- 처리:" 줄·dispatch/hq/done/으로 git mv·pull --rebase·푸시. 회신 편지는 쓰지 않음.')
+    return '\n'.join(lines)[:60000]
+
+
+def try_fire(a, st, new_rels, metas):
+    pend = st.setdefault('pending', [])
+    for r in new_rels:
+        if r not in pend:
+            pend.append(r)
+    st.setdefault('metas', {}).update(metas)
+    if not pend:
+        return 'none'
+    sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
+    import dispatch as D
+    t = now()
+    if D.in_hold(t):
+        return 'deferred'
+    fired = [x for x in st.get('fired', []) if x.startswith(t.strftime('%Y-%m-%d'))]
+    if len(fired) >= MAX_FIRE_PER_DAY:
+        return 'capped'
+    if st.get('fired') and (t - dt.datetime.fromisoformat(st['fired'][-1])).total_seconds() < GAP_MIN * 60:
+        return 'gap'
+    if st.get('tries', 0) >= MAX_FIRE_TRY and not new_rels:
+        return 'gave-up'
+    rid, tname = D.receiver()
+    tok = D.token(tname)
+    if a.dry or not tok or not rid:
+        if not a.dry:
+            st['tries'] = st.get('tries', 0) + 1
+        if a.dry:
+            print(fire_text(pend, st['metas']))
+        return 'dry' if a.dry else ('no-token' if not tok else 'no-route')
+    code, d = 0, {}
+    for wait in (0, 5, 15):
+        time.sleep(wait)
+        code, d = D.fire(rid, tok, fire_text(pend, st['metas']))
+        if code and code < 500:
+            break
+    if 200 <= code < 300:
+        st['fired'] = (st.get('fired', []) + [t.isoformat(timespec='seconds')])[-60:]
+        st['last_session'] = d.get('claude_code_session_url') or d.get('claude_code_session_id') or ''
+        for r in pend:
+            st['metas'].pop(r, None)
+        st['pending'], st['tries'] = [], 0
+        return 'fired'
+    st['tries'] = st.get('tries', 0) + 1
+    st['last_fire_code'] = code
+    return 'failed'
+
+
+def ack(chat_id, ms, how):
+    R = relay()
+    when = {'fired': '대장(A 듀엣)을 깨웠어요 — 장부 대화 탭에 적고 받는이에게 알립니다.',
+            'gap': '3분 안에 대장을 깨운 적이 있어 곧 같이 넘깁니다.',
+            'deferred': '발행 보호 시간(화~토 04:20~08:45)이라 08:45 뒤 대장에게 넘깁니다.',
+            'capped': f'오늘 깨우기 {MAX_FIRE_PER_DAY}번을 다 써서 정기 처리로 넘깁니다(장부 지시서에는 남김).'}.get(
+        how, '대장 깨우기가 지금 안 돼 다시 해 볼게요(장부 지시서에는 남김).')
+    to = sorted({x for m in ms for x in address(m['text'])[1]})
+    head = f'받음 · {now():%H:%M} · 석스님 말 {len(ms)}건 → {", ".join(to)}'
+    r = R.send(chat_id, head + '\n' + when)
+    return bool(r.get('ok'))
+
+
+def cmd_idle(a):
+    st = load(os.path.join(a.state, 'union_listen.json'))
+    if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
+        return 1
+    try:
+        _, msgs = get_new(a, st)
+    except Exception as e:  # noqa: BLE001
+        print('보기 실패 — 본 작업에서 기록:', relay().mask(str(e))[:160])
+        return 0 if st.get('err_at') else 1
+    if not st.get('last_id'):
+        return 1                      # 처음 한 번은 자리 잡기
+    take, others = judge(msgs, st)
+    return 1 if (take or others) else 0
+
+
+def cmd_run(a):
+    sp = os.path.join(a.state, 'union_listen.json')
+    st = load(sp)
+    status = {'at': now().isoformat(timespec='minutes'), 'job': 'union-listen'}
+    try:
+        chat_id, msgs = get_new(a, st)
+        st.pop('err_at', None)
+    except Exception as e:  # noqa: BLE001
+        st['err_at'] = status['at']
+        status['result'] = '방 읽기 실패: ' + relay().mask(str(e))[:200]
+        save(sp, st)
+        return finish(a, st, status)
+    title = load(os.path.join(a.state, 'union_relay.json')).get('title') or '연합 작전 중계'
+    if not st.get('last_id'):
+        st['started_at'] = status['at']
+        st['last_id'] = max([m['id'] for m in msgs] or [0])
+        status['primed'] = {'seen': len(msgs), 'mine_before': sum(1 for m in msgs if m['mine']),
+                            'broadcast': (st.get('peer') or {}).get('broadcast')}
+        status['result'] = '자리 잡음 — 지금부터 석스님 글을 넘김'
+        save(sp, st)
+        return finish(a, st, status)
+    take, others = judge(msgs, st)
+    if msgs:
+        st['last_id'] = max(st['last_id'], max(m['id'] for m in msgs))
+    status['others_skipped'] = others
+    st['others_total'] = st.get('others_total', 0) + others
+    new_rels, metas = [], {}
+    if take:
+        os.makedirs(os.path.join(a.ledger, 'dispatch', 'hq'), exist_ok=True)
+        for m in take:
+            name, txt, meta = letter(m, title)
+            rel = f'dispatch/hq/{name}'
+            if os.path.exists(os.path.join(a.ledger, rel)) or os.path.exists(os.path.join(a.ledger, 'dispatch', 'hq', 'done', name)):
+                continue
+            open(os.path.join(a.ledger, rel), 'w', encoding='utf-8').write(txt)
+            new_rels.append(rel)
+            metas[rel] = meta
+        if new_rels and not a.dry:
+            push(a.ledger, ['dispatch/hq'], f'연합 텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
+    how = try_fire(a, st, new_rels, metas)
+    status['fire'] = how
+    if take and not a.dry:
+        status['ack'] = 'ok' if ack(chat_id, take, how) else '실패'
+    status['taken'] = len(new_rels)
+    status['pending'] = len(st.get('pending', []))
+    status['result'] = 'ok' if how in ('fired', 'none', 'gap', 'deferred', 'dry') else how
+    st['last_run'] = status['at']
+    if new_rels:
+        st['taken_total'] = st.get('taken_total', 0) + len(new_rels)
+        st['last_taken_at'] = status['at']
+    save(sp, st)
+    return finish(a, st, status)
+
+
+def finish(a, st, status):
+    status.update({'taken_total': st.get('taken_total', 0), 'others_total': st.get('others_total', 0),
+                   'last_taken_at': st.get('last_taken_at'), 'fired_today': sum(1 for x in st.get('fired', [])
+                                                                               if x.startswith(now().strftime('%Y-%m-%d')))})
+    if a.out:
+        os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
+        json.dump(status, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps(status, ensure_ascii=False))
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['idle', 'run'])
+    ap.add_argument('--nd', required=True)
+    ap.add_argument('--state', required=True)
+    ap.add_argument('--ledger', default='.')
+    ap.add_argument('--hub', default=os.path.join(HERE, '..', '..'))
+    ap.add_argument('--out')
+    ap.add_argument('--dry', action='store_true')
+    a = ap.parse_args()
+    return {'idle': cmd_idle, 'run': cmd_run}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

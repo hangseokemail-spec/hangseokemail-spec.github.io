@@ -219,6 +219,8 @@ def parse(rows):
             continue
         at, op, frm, to, kind, text, link = (str(x).strip() for x in r)
         # 줄 번호+내용(시각 칸은 빼서 읽는 길(api·xlsx)에 따라 날짜 모양이 달라도 같은 줄로 봄) — 대화 탭은 덧붙이기만
+        if link.startswith('텔레그램 #'):   # 석스님이 방에 직접 쓴 말(union_listen이 적은 줄) — 방에 되울리지 않음
+            continue
         key = hashlib.sha1('\x1f'.join([str(i), op, frm, to, kind, text]).encode('utf-8')).hexdigest()[:16]
         out.append({'n': i, 'key': key, 'at': at, 'op': op, 'frm': frm, 'to': to, 'kind': kind, 'text': text, 'link': link})
     return out
