@@ -1,0 +1,16 @@
+{
+ "at": "2026-12-13T12:09:13+09:00",
+ "model": "gpt-6.3-astra",
+ "need": "0.177.1",
+ "version_before": "codex-cli 0.172.0",
+ "version_after": "codex-cli 0.177.4",
+ "version_ok": true,
+ "rc": 0,
+ "answer": "OK",
+ "sec": 5.3,
+ "warn": [],
+ "tail": "",
+ "call_ok": true,
+ "ok": true,
+ "applied": "deep: gpt-6.2-astra → gpt-6.3-astra"
+}

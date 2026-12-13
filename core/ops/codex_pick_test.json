@@ -182,10 +182,13 @@
   }
  },
  "use": {
-  "deep": "gpt-6.2-astra",
+  "deep": "gpt-6.3-astra",
   "code": "gpt-6.2-sol",
   "analysis": "gpt-6.1-sol",
   "simple": "gpt-6-luna"
  },
- "all_ok": true
+ "all_ok": true,
+ "notes": [
+  "2026-12-13T12:09:13+09:00 deep: gpt-6.2-astra → gpt-6.3-astra (codex_direct_test 직접 호출 성공, CLI codex-cli 0.177.4). 석스님 12/13: 표준 속도에서 6.2 Astra 대비 구독 사용량 약 3배"
+ ]
 }
