@@ -14020,6 +14020,68 @@
    "mem_src": "추정(codex exec 짧은 답 여러 번)",
    "need_1201": "아니오",
    "note": "12/13 석스님 b-chat — GPT가 만든 seoks_codex.py(난이도별 모델 자동 선택) 적용 전 모델별 실제 호출 시험. 다시 돌리려면 triggers/codex-pick-test.txt 바꿔 푸시"
+  },
+  {
+   "name": "codex-update-63",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-13T12:08",
+   "once_until": "2026-12-13T23:30",
+   "watch": [
+    {
+     "paths": [
+      "core/runner/triggers/codex-update-63.txt"
+     ]
+    }
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 쪽은 오류로 적힘\"",
+    "B=\"$(codex --version 2>&1 | head -n 1)\"; P=\"$(dirname \"$(dirname \"$(command -v codex)\")\")\"; echo \"업데이트 전 $B · 경로 $P\"; PATH=\"$P/bin:$PATH\" npm install -g --no-audit --no-fund --prefix \"$P\" @openai/codex@latest 2>&1 | grep -iv token | tail -n 5; echo \"업데이트 뒤 $(codex --version 2>&1 | head -n 1)\"; python3 core/tools/codex_direct_test.py gpt-6.3-astra --need 0.177.1 --before \"$B\" --apply deep"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 20,
+   "nice": 15,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/ops/codex_direct_test.json",
+      "core/ops/codex_pick_test.json"
+     ],
+     "message": "Codex CLI 최신판 + GPT-6.3 Astra 직접 호출 시험 {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(모델 선택 시험) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "Codex 인증이 서버에만",
+   "mem_mb": 150,
+   "mem_src": "추정(npm 설치 + codex exec 한 번)",
+   "need_1201": "아니오",
+   "note": "12/13 12:00 석스님 — 6.3 Astra는 Codex CLI 0.177.1 이상. 서버 CLI 최신판으로 올린 뒤 자동 대체 없이 직접 호출, 성공하면 어려운 일(deep) 기본 모델을 6.3 Astra로(codex_pick_test.json use.deep). 표준 속도에서 6.2 Astra 대비 구독 사용량 약 3배"
   }
  ],
  "server": {
