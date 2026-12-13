@@ -1776,8 +1776,8 @@
    ],
    "cmd": [
     "(cd scripts && if SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py --check; then echo '실적 칸 최신 — 공동 풀 칸만(내부자·추천·공매도·실적일)'; SITE_DIR=.. python3 refresh_fund.py --pool-only; else SITE_DIR=.. LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 refresh_fund.py; fi)",
-    "python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site .",
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/ext150.py --site . --hub \"$RUNNER_HUB\" || echo 'ext150: 확장 줄 못 셈 — 앞 판 그대로'"
+    "cd \"$(git rev-parse --show-toplevel)\" && python3 scripts/radar_link.py --hub \"$RUNNER_HUB\" --site .",
+    "cd \"$(git rev-parse --show-toplevel)\" && LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 scripts/ext150.py --site . --hub \"$RUNNER_HUB\" || echo 'ext150: 확장 줄 못 셈 — 앞 판 그대로'"
    ],
    "timeout_min": 10,
    "nice": 10,
@@ -1799,7 +1799,8 @@
    "note": "O-top100-자동갱신 1단계(B 일감 20261208-1320, 석스님 12/8 12:57 \"수치들은 코드로 알아서 바로바로 바뀌면 좋겠어\" · \"실적 레이더의 어닝콜과 연동\") — ① top100 scripts/refresh_fund.py: freeze가 평일 07:20·08:50 받는 Finviz 스냅샷(snap/finviz/screener.csv, 작업 원본 build_data.py와 같은 열)으로 data/top100.json 실적 칸(eps·성장률·마진·ROE·목표가·추천·실적일 등)을 고치고, 공동 풀 earnings_cal·fh_reco·fh_insider·us_short로 새 칸(esurp·recd·ins·shv)을 더함. 스냅샷이 없으면 series:sec로 매출·성장률·총마진만 보충. 칸마다 src·asof와 바꾸기 전 값 대조(중앙 오차)는 data/fund_auto.json. ② scripts/radar_link.py: 허브 radar/index.html 공개판에서 레이더 판정·숫자·전망 방향·달라진 말 개수를 data/radar_link.json으로(어닝콜은 레이더만 읽음) — 기업 머리 '실적 레이더' 칸. 07:35(freeze 07:20·top100-px 뒤)·09:05 예비·10:40 예비, 레이더 화면이 바뀌면 바로 · 12/11 B 일감 자산관리사-TOP100연결·150: ③ scripts/ext150.py — 같은 Finviz 스냅샷으로 시총 101~150위(TOP100에 없는 다음 50곳, 같은 회사 다른 주식·ETF 제외) 숫자 표 data/ext150.json, 화면은 표 아래 접힌 묶음",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "why_cd": "12/13 W50: 앞 줄 (cd scripts …) 뒤 작업 폴더가 scripts로 남아 scripts/scripts/radar_link.py를 찾다 63번 연속 실패 — 저장소 맨 위로 cd 하고 부름"
   },
   {
    "name": "top100-light-update",
@@ -7649,17 +7650,10 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
-    "5 14 * * *",
-    "5 7-13 * * *",
-    "35 20,21,22 * * *"
+    "5 14 * * *"
    ],
    "daily": true,
    "late_ok_min": 180,
-   "retry": {
-    "times": 8,
-    "every_min": 60,
-    "until": "22:30"
-   },
    "skip_if": "python3 -c \"import json,sys; d=json.load(open('core/ops/probe_keys_1203.json')); sys.exit(0 if str((d.get('data_go_kr') or {}).get('verdict','')).startswith('됨') and json.load(open('core/ops/probe_datagokr_etf.json')).get('ok') else 1)\"",
    "env_opt": [
     "DATA_GO_KR_KEY"
@@ -7692,7 +7686,8 @@
       "core/runner/kick/dg-key-retry.txt"
      ]
     }
-   ]
+   ],
+   "why_daily": "12/13 W50: 하루 11번+재시도 8번이 매번 같은 NO_OPENAPI_SERVICE로 실패(0회 성공) — 하루 1번 14:05만, 재시도 없음. 키 바뀌면 깨우기 파일로 바로 한 번"
   },
   {
    "name": "now",
