@@ -455,9 +455,8 @@ def incremental(P, ev, y='ex60', ctrl=('rsi', 'dist', 'mom', 'vol', 'r30', 'r70'
         Y = Q[y].to_numpy()
         XtX = np.linalg.pinv(X.T @ X); b = XtX @ X.T @ Y; u = Y - X @ b
         g = Q['date'].dt.to_period('M').to_numpy()
-        meat = np.zeros((X.shape[1], X.shape[1]))
-        for k in pd.unique(g):
-            m = g == k; sx = X[m].T @ u[m]; meat += np.outer(sx, sx)
+        S = pd.DataFrame(X * u[:, None]).groupby(g).sum().to_numpy()   # 달마다 Σ x·u
+        meat = S.T @ S
         se = np.sqrt(np.diag(XtX @ meat @ XtX))
         out[per] = {'coef': round(float(b[1] * 100), 3), 't': round(float(b[1] / se[1]), 2), 'n_ev': int(Q['e_' + ev].sum())}
     return out
