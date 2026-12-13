@@ -38,6 +38,14 @@
    ],
    "timeout_min": 120,
    "note": "2026-12-13 석스님 — 변곡점(매도 고점) 신호 백테스트, 사전 등록 chart/db/turnpts/prereg.json, 결과 chart/db/turnpts/result_sell.json"
+  },
+  "turnpts_case": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts.py --case",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 60,
+   "note": "2026-12-13 석스님 '이번 7월 변곡점 잡아내는지' — 사전 등록 규칙 그대로 2026년 7월 사례, 결과 chart/db/turnpts/case_2026_07.json"
   }
  }
 }

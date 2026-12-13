@@ -282,13 +282,71 @@ def check(CANDS, data, ctx):
     return bad
 
 
+def case_july(a):
+    """사례: 2026년 7월 변곡점(석스님 12/13 "이번 7월 변곡점 잡아내는지 꼭 봐줘"). 규칙은 사전 등록 그대로 — 사례에 맞춰 고치지 않음.
+    시장: SPY 고점 7/10(QQQ 6/30·7/10) → 저점 7/29 → 8월 급반등. 종목: 각 종목의 7월 자기 저점(7/13~8/7 최저 종가)·고점(6/22~7/24 최고 종가).
+    후보마다 (1) 그날그날 켜진 종목 수(6/22~8/14)와 평소(2025-07~2026-06 하루 평균) 대비 배수 (2) 종목별 자기 극값 ±5거래일 안에 켜진 비율 vs 우연 기대."""
+    out = {'note': case_july.__doc__, 'sides': {}}
+    U = json.load(open(os.path.join(ROOT, 'chart', 'db', 'universe.json')))
+    tick = [x['t'] for x in U['list'] if not x.get('auto')]
+    sectors = {x['t']: x.get('sector', '?') for x in U['list']}
+    data = T.load(tick + ['SPY', '^VIX'], '2024-01-01', local=a.local)
+    spy = data.pop('SPY'); vixd = data.pop('^VIX', None)
+    data = {t: d[~d.index.duplicated()] for t, d in data.items() if len(d) >= 300}
+    ctx = build_ctx(data, spy, vixd['c'] if vixd is not None else None, sectors)
+    w0, w1 = pd.Timestamp('2026-06-22'), pd.Timestamp('2026-08-14')
+    b0, b1 = pd.Timestamp('2025-07-01'), pd.Timestamp('2026-06-19')
+    for side in ('buy', 'sell'):
+        CANDS = importlib.import_module('turnpts_' + side).CANDS
+        S = {}
+        daily = {k: pd.Series(0.0, index=spy.index) for k in CANDS}
+        hits = {k: [0, 0, 0.0] for k in CANDS}   # 맞힘, 종목 수, 우연 기대 합
+        calls_hit = [0, 0]
+        for t, d in data.items():
+            ctx['t'] = t
+            c = d['c']
+            if side == 'buy':
+                seg = c['2026-07-13':'2026-08-07']
+            else:
+                seg = c['2026-06-22':'2026-07-24']
+            if len(seg) < 10: continue
+            x = seg.idxmin() if side == 'buy' else seg.idxmax()
+            i = d.index.get_loc(x); win = d.index[max(0, i - 5):i + 6]
+            for k, f in CANDS.items():
+                try:
+                    e = first_day(f(d, ctx).reindex(d.index))
+                except Exception:
+                    continue
+                daily[k] = daily[k].add(e.astype(float), fill_value=0)
+                rate = e[b0:b1].mean() if len(e[b0:b1]) else 0.0
+                hits[k][0] += int(e.reindex(win).fillna(False).any()); hits[k][1] += 1
+                hits[k][2] += 1 - (1 - float(rate)) ** len(win)
+            cl = calls(t)[side]
+            calls_hit[0] += int(any(win[0] <= cd <= win[-1] for cd in cl)); calls_hit[1] += 1
+        for k in CANDS:
+            dd = daily[k]; base = float(dd[b0:b1].mean())
+            wd = dd[w0:w1]
+            S[k] = {'base_per_day': round(base, 2),
+                    'window': {str(i.date()): int(v) for i, v in wd.items() if v > 0},
+                    'peak_days': [(str(i.date()), int(v), round(v / base, 1) if base > 0 else None) for i, v in wd.sort_values(ascending=False).head(3).items() if v > 0],
+                    'own_extreme_hit': {'hit': hits[k][0], 'of': hits[k][1], 'hit_pct': round(100 * hits[k][0] / max(1, hits[k][1]), 1),
+                                        'chance_pct': round(100 * hits[k][2] / max(1, hits[k][1]), 1)}}
+        S['_model_calls'] = {'hit': calls_hit[0], 'of': calls_hit[1], 'hit_pct': round(100 * calls_hit[0] / max(1, calls_hit[1]), 1)}
+        out['sides'][side] = S
+    os.makedirs(a.out, exist_ok=True)
+    json.dump(out, open(os.path.join(a.out, 'case_2026_07' + ('_local' if a.local else '') + '.json'), 'w'), ensure_ascii=False, indent=1)
+    print('끝 case', file=sys.stderr)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--side', required=True, choices=('buy', 'sell'))
+    ap.add_argument('--side', choices=('buy', 'sell'))
+    ap.add_argument('--case', action='store_true', help='2026년 7월 사례')
     ap.add_argument('--since', default='2004-01-01')
     ap.add_argument('--max', type=int, default=0)
     ap.add_argument('--local', action='store_true')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--n-total', type=int, default=92, help='누적 검정 수 N(사전 등록)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'chart', 'db', 'turnpts'))
-    run(ap.parse_args().side, ap.parse_args())
+    A_ = ap.parse_args()
+    case_july(A_) if A_.case else run(A_.side, A_)
