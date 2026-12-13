@@ -102,6 +102,14 @@
    ],
    "timeout_min": 120,
    "note": "2026-12-14 평소 매매 기준 — 사전 등록 prereg4.json 중 calendar_4·dip_ladder·trend_trim(담당 D, 관문 N 밖 기술 비교), 결과 chart/db/turnpts/result_practice_d.json. 정기 반복 금지"
+  },
+  "practice_c": {
+   "cmd": "pip install -q pandas numpy TA-Lib ta pandas-ta-classic && python3 chart/tools/practice_c.py",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 150,
+   "note": "2026-12-14 평소 매매 기준 — 사전 등록 prereg4.json exposure_history 복원 + exposure_value·band_rebalance·pace_by_stage(담당 C). 앱 시장 점수 규칙을 과거 주마다 그날까지 시세로 다시 계산(features.build — TA-Lib·ta·pandas-ta-classic 필요), 결과 chart/db/turnpts/result_practice_c.json·exposure_hist.json. 정기 반복 금지"
   }
  }
 }
