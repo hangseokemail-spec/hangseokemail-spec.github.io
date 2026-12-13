@@ -759,3 +759,7 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 .why-box{background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0 4px}.why-box h4{margin:0 0 6px;font-size:13.5px}
 .why-box p{margin:3px 0;font-size:13px;line-height:1.5}.why-box p b{margin-right:4px}
 .why-line{margin:4px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.5}.why-line b{color:var(--ink);margin-right:4px}
+/* 12/14 시장 한 줄(ref_final.md 3절) — 새 색 없이 그 구간 눈금 색 왼쪽 2px 줄, 행동 낱말만 굵게 */
+.turn-line{word-break:keep-all;margin:10px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--bc,#adb5bd);font-size:13px;line-height:1.6;color:var(--ink2,#343a40)}
+.turn-line b{font-weight:700;color:var(--ink,#212529)}
+.turn-line small{display:block;font-size:11.5px;color:var(--mute,#868e96);margin-top:1px}

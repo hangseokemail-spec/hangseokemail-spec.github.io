@@ -28,9 +28,9 @@
   // (core/data/drawdown.py, 풀 조정가)가 계산한 core/data/drawdown.json을 읽기만. dd52 = 52주 고점 대비, mdd3 = 3년 최대 낙폭,
   // avgdd3 = 3년 평균 낙폭(−5%보다 깊은 하락 구간 바닥 평균), n_ep = 구간 수, dd_w = 1년 주간 물속 그래프(끝 = dd52).
   // 12/13 석스님 "chart 전체에 일괄 반영 … 새로운 거 들어오면 팝업이나 링크로" — Picker와 같은 파일(../chart/xsig.js, 등록부 chart/data/xsig_registry.json)을 그대로 쓴다.
-  const loadXS = () => C.xsp = C.xsp || (window.XSIG ? XSIG.ready : new Promise(res => { const s = document.createElement('script'); s.src = '../chart/xsig.js?v=20261213u';
+  const loadXS = () => C.xsp = C.xsp || (window.XSIG ? XSIG.ready : new Promise(res => { const s = document.createElement('script'); s.src = '../chart/xsig.js?v=20261214r';
     s.onload = () => (window.XSIG ? XSIG.ready : Promise.resolve()).then(res); s.onerror = () => res(); document.head.appendChild(s); }));
-  const xsTags = t => { if (!window.XSIG) return ''; const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? XSIG.tags(x.xs, 'dot') : ''; };
+  const xsTags = t => { if (!window.XSIG) return ''; const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? XSIG.tags(x.xs, 'dot') + XSIG.refDot(x.rf, t) : ''; };   // 12/14 참고(검증 미달) 축소 도형(chart/TURNPTS.md 14절)
   const loadDD = () => C.ddp = C.ddp || get('../core/data/drawdown.json').then(d => C.dd = d).catch(() => null);
   const ddOf = t => { const x = C.dd && C.dd[t]; return x && x.dd52 != null ? x : null; };
   const ddCell = t => { const x = ddOf(t); if (!x) return '';
@@ -195,6 +195,9 @@
       const y = m.side === 'warn' ? Y(c.h[i]) - 8 : Y(c.l[i]) + 8, x = X(k);
       xm += `<path d="M${f(x)} ${f(y - 4)}L${f(x + 4)} ${f(y)}L${f(x)} ${f(y + 4)}L${f(x - 4)} ${f(y)}Z" fill="${m.color}"><title>${esc(m.name)} ${dt}</title></path>`
 ; }); });   // 이름은 그림 위에 쓰지 않고 아래 범례에(계획선 이름표와 겹치지 않게)
+    // 참고(검증 미달) — 속 빈 무채색 ◇ 봉 아래·□ 봉 위 + '참고'(Picker 차트와 같은 부품 xsig.js refSvg, chart/TURNPTS.md 14절)
+    if (window.XSIG) { const pos = new Map(ix.map((i, k) => [c.t[i], k])), rc = XSIG.refColor(); XSIG.refMarks(d.ref).forEach(m => { const k = pos.get(m.day); if (k == null) return; const i = ix[k];
+      xm += XSIG.refSvg(m, X(k), m.pos === 'above' ? Y(c.h[i]) : Y(c.l[i]), rc, `${m.title} ${m.day}`); }); }
     const last = c.c[n0 - 1];
     const lastTag = `<rect x="${W - P.r + 2}" y="${f(Y(last) - 9)}" width="${P.r - 4}" height="18" rx="4" fill="${c.c[n0 - 1] >= c.c[n0 - 2] ? PK.up : PK.dn}"/><text x="${W - P.r + 6}" y="${f(Y(last) + 4)}" class="pk-last">${fmt(last, 2)}</text>`;
     return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${labs}${lastTag}</svg>`;
@@ -236,14 +239,14 @@
     const extra = [];
     if (z) extra.push(`<b>TOP10 ${z.tier === 'cand' ? '후보' : '확신 높음'}</b> — 가격 조건 통과(지금 가격이 1차 매수가 + ATR 1배 안, 손절가 위)`);
     if (x && (x.sig || []).length) extra.push(`<b>매도 신호</b> — ${esc(x.sig.join(', '))}${x.r1 != null ? ` · 1달 ${pct(x.r1, 1)}` : ''}`);
-    box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) : ''}
+    box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) + XSIG.refChip(d.ref, t) : ''}
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
       <div class="cp-chart"></div>
-      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}<span class="h">일봉 6개월 · 아래 막대 거래량</span></p>
+      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref) : ''}<span class="h">일봉 6개월 · 아래 막대 거래량</span></p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
-    const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) cv.innerHTML = pkSvg(d, w, h); };
+    const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) { cv.innerHTML = pkSvg(d, w, h); if (window.XSIG) XSIG.bind(cv); } };
     draw(); if (C.ro) C.ro.disconnect(); C.ro = new ResizeObserver(() => { clearTimeout(C.rt); C.rt = setTimeout(draw, 60); }); C.ro.observe(cv);
     if (typeof gloss === 'function') gloss(box);
     if (window.XSIG) XSIG.bind(box);

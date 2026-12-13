@@ -287,7 +287,7 @@
         <a class="t10-tk" href="#${esc(z.t)}"><b>${esc(z.t)}</b><em>${esc(z.n)}</em></a>
         <span class="t10-tier ${z.tier === 'cand' ? 'cand' : 'high'}" title="${z.tier === 'cand' ? '판정은 아직 매수 쪽이 아니지만 점수·추세·가격 조건을 통과한 후보' : '판정 매수·분할매수 + 점수·추세·가격 조건 모두 통과'}">${z.tier === 'cand' ? '후보' : '확신 높음'}</span>
         <span class="t10-v ${VC(z.v)}">${esc(z.v)}</span>
-        <span class="t10-ph">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}${window.XSIG ? XSIG.tags((IXM[z.t] || {}).xs, 'dot') : ''}</span>
+        <span class="t10-ph" data-rf-t="${esc(z.t)}">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}${window.XSIG ? XSIG.tags((IXM[z.t] || {}).xs, 'dot') + XSIG.refDot((IXM[z.t] || {}).rf, z.t) : ''}</span>
         <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
       </li>`;
@@ -306,7 +306,9 @@
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
       </details>${SEPA_HELP}</div>`;
     box.hidden = false;
-    if (window.XSIG) XSIG.ready.then(() => XSIG.bind(box));
+    if (window.XSIG) XSIG.ready.then(() => {   // 참고(검증 미달) 축소 도형 — 등록부를 읽은 뒤 빠진 줄에만(chart/TURNPTS.md 14절)
+      box.querySelectorAll('[data-rf-t]').forEach((sp) => { if (!sp.querySelector('.xref-dot')) sp.insertAdjacentHTML('beforeend', XSIG.refDot((IXM[sp.dataset.rfT] || {}).rf, sp.dataset.rfT)); });
+      XSIG.bind(box); });
   }
 
   /* ───────── 사요? 마요? (종목 화면 탭 + 모아 보기 #sayo) ───────── */
@@ -579,8 +581,8 @@
     $('#h-name').textContent = d.name;
     $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '')
       + (d.tech_only ? '<span class="chip" title="실적·밸류·섹터 비교가 없는 종목(ETF·펀드 등) — 차트·기술 지표만 봐요">기술적 분석만(ETF·펀드)</span>' : '')
-      + (window.XSIG ? XSIG.tags(d.xsig) + XSIG.link() : '');   // 12/13 검증된 보조 신호(chart/XSIG.md) — 세 화면 같은 자리
-    if (window.XSIG) XSIG.ready.then(() => { const h = $('#h-chips'); if (h && h.isConnected) { h.querySelectorAll('.xsig-tag,.xsig-link').forEach(b => b.remove()); h.insertAdjacentHTML('beforeend', XSIG.tags(d.xsig) + XSIG.link()); XSIG.bind(h); } });
+      + (window.XSIG ? XSIG.tags(d.xsig) + XSIG.refChip(d.ref, d.ticker) + XSIG.link() : '');   // 12/13 검증된 보조 신호(chart/XSIG.md) — 세 화면 같은 자리 · 12/14 참고(검증 미달) 칩(TURNPTS.md 14절)
+    if (window.XSIG) XSIG.ready.then(() => { const h = $('#h-chips'); if (h && h.isConnected) { h.querySelectorAll('.xsig-tag,.xsig-link,.xref-chip').forEach(b => b.remove()); h.insertAdjacentHTML('beforeend', XSIG.tags(d.xsig) + XSIG.refChip(d.ref, d.ticker) + XSIG.link()); XSIG.bind(h); } });
     $('#h-co').innerHTML = d.tech_only ? '' : coBtn(d.ticker);
     renderTop(d);
     $('.h-verdict').className = 'h-verdict ' + VC(v.verdict);
@@ -602,6 +604,7 @@
 
     $('#h-odds').innerHTML = '';
     renderChart(d, v);
+    if (window.XSIG && d.ref) XSIG.ready.then(() => { if (cur === d && XSIG.refMarks(d.ref).length && !$('.legend .xref-lg')) renderChart(d); });   // 등록부를 읽기 전에 그렸으면 참고 표식과 함께 다시
     renderChartRead(d);
     renderCalls(d);
     renderWhy(d);
@@ -688,11 +691,30 @@
     const x = TS[kind][band], A = TS.all, few = x.n < 30;
     const y = TS.from ? TS.from.slice(0, 4) : '';
     let take;
-    if (kind === 'top') take = x.dd5 >= A.dd5 * 1.3 ? '방향보다 <b>흔들림</b>이 커지는 신호예요. 그래서 팔기보다 적게 담아요.' : '평소와 크게 다르지 않았어요.';
+    if (few) take = `표본 적음 — 이런 날이 ${x.n}번뿐이라 방향은 말하지 않아요.`;   // 12/14 합의(ref_final.md 3절): n<30 구간은 방향 문장 대신 '표본 적음'
+    else if (kind === 'top') take = x.dd5 >= A.dd5 * 1.3 ? '방향보다 <b>흔들림</b>이 커지는 신호예요. 그래서 팔기보다 적게 담아요.' : '평소와 크게 다르지 않았어요.';
     else take = band === '미확인' ? '아직 바닥 신호가 없다는 뜻이지, 더 떨어진다는 뜻은 아니에요.' : x.up20 > A.up20 ? '평소보다 올라 있던 때가 많았어요 — 하락이 끝나 가는 쪽.' : '바닥을 찾는 동안엔 아직 흔들림이 커요.';
     return `<div class="ts-fact"><div class="ts-h">${y}년부터, 이 구간(${esc(band)})이던 날 뒤 20거래일 S&amp;P 500은</div>
       <div class="ts-nums"><span><b class="${x.dd5 > A.dd5 ? 'dn' : ''}">${num(x.dd5, 0)}%</b>중간에 −5% 넘게 빠짐<em>평소 ${num(A.dd5, 0)}%</em></span><span><b class="${x.up20 >= A.up20 ? 'up' : ''}">${num(x.up20, 0)}%</b>20일 뒤 올라 있음<em>평소 ${num(A.up20, 0)}%</em></span></div>
-      <p>→ ${take}${few ? ` <i>(이런 날이 ${x.n}번뿐이라 참고만)</i>` : ''}</p></div>`;
+      <p>→ ${take}</p></div>`;
+  }
+  // 시장 한 줄(12/14 합의 core/council/2026-12-13-turnpts/ref_final.md 3절 — 문구를 더 세게 바꾸려면 협의) — 점수 칸 아래, 그 구간에 맞는 한 줄만.
+  // 숫자는 turn_stats.json에서, 조건도 자료에 건다: '조심' = 그 구간 dd5 ≥ 평소×1.3 그리고 n ≥ 30 · 확인 가까움은 표본 30번 미만일 때만 · 새 상승은 표본 0번일 때만.
+  // 조건이 안 맞으면(자료가 바뀌어 문구가 틀려지면) 아무 줄도 안 냄. 행동 낱말만 굵게, 새 색 없이 그 구간 눈금 색 왼쪽 2px 줄.
+  function turnLine(kind, band, col, T) {
+    if (!TS || !TS[kind] || !TS.all) return '';
+    const x = TS[kind][band] || {}, A = TS.all, n = x.n || 0;
+    const careful = n >= 30 && x.dd5 >= A.dd5 * 1.3, r0 = (v) => Math.round(v), ratio = A.dd5 ? (x.dd5 / A.dd5).toFixed(1) : '–';
+    let t = '';
+    if (kind === 'top' && band === '위험' && careful) t = `<b>조심</b> — 지난 20년 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%의 ${ratio}배). 20일 뒤 올라 있던 때도 ${r0(x.up20)}%라 팔 때라는 뜻은 아니에요. <b>새로 살 땐 나눠서.</b>`;
+    else if (kind === 'top' && band === '심각' && careful && T.exposure != null) t = `<b>많이 조심</b> — 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소의 ${ratio}배), 빠질 땐 평균 ${sgn(x.dd_avg, 1)}. 주식이 비중 제안(${num(T.exposure, 0)}%)보다 많으면 제안에 맞춰 <b>나눠서 줄이기(분할매도)를 고려</b>해요 — 앱 비중 규칙에 따른 안내이고 수익 예측은 아니에요.`;
+    else if (kind === 'bot' && band === '미확인') t = `아직 바닥 신호 없음 — 더 떨어진다는 뜻은 아니에요. <b>비중 제안대로.</b>`;
+    else if (kind === 'bot' && band === '찾는 중' && careful) t = `<b>서두르지 않기</b> — 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%). 살 거면 한 번에 말고 <b>여러 번 나눠서(분할매수).</b>`;
+    else if (kind === 'bot' && band === '확인 가까움' && n > 0 && n < 30) t = `앱 비중 규칙상 <b>조금씩 나눠 사기 시작을 고려</b>하는 구간 — 지난 20년 ${n}번뿐이라 통계로는 판단 유보(${r0(n * x.up20 / 100)}번 상승, ${r0(n * x.dd5 / 100)}번은 중간에 −5% 넘게).`;
+    else if (kind === 'bot' && band === '새 상승' && n === 0) t = `앱 비중 규칙상 <b>비중을 다시 늘리는 구간</b> — 지난 20년 표본 0번. <b>늘릴 땐 나눠서.</b>`;
+    if (!t) return '';
+    const y = TS.from ? TS.from.slice(0, 4) : '';
+    return `<p class="turn-line" style="--bc:${col}">${t} <small>예측 아님 · ${y}~ 주 1회 표본(20일 창 겹침)</small></p>`;
   }
   function turnHtml(T, mk) {
     if (!T) return '';
@@ -717,9 +739,9 @@
           <ol class="steps">${PHASES.map(([n, s1, rule, act], i) => `<li class="${i === pi ? 'on' : ''} p${i}"><b>${i + 1}. ${n}</b><span>${s1}</span><small>${rule}<br>→ ${act}</small></li>`).join('')}</ol>
           <p class="tg-why">${why.map(esc).join(' · ')}</p></div>
         <div class="tg"><div class="tg-t">꼭지 경고 <b class="sc" style="color:${tb[2]}">${T.top_score}</b><span class="of">/100 · ${esc(tb[1])}</span></div>
-          <p class="tg-mean">오르던 시장이 꺾일 때 먼저 나오는 신호(큰손 매도·주도주 약세·방어주 쏠림)가 얼마나 쌓였나. <b>'곧 떨어진다'가 아니라 '크게 흔들릴 수 있다'는 경고</b>예요.</p>${gauge(T.top_score, TOP_SCALE)}${tsFact('top', tb[1])}</div>
+          <p class="tg-mean">오르던 시장이 꺾일 때 먼저 나오는 신호(큰손 매도·주도주 약세·방어주 쏠림)가 얼마나 쌓였나. <b>'곧 떨어진다'가 아니라 '크게 흔들릴 수 있다'는 경고</b>예요.</p>${gauge(T.top_score, TOP_SCALE)}${turnLine('top', tb[1], tb[2], T)}${tsFact('top', tb[1])}</div>
         <div class="tg"><div class="tg-t">바닥 확인 <b class="sc" style="color:${bb[2]}">${T.bottom_score}</b><span class="of">/100 · ${esc(bb[1])}</span></div>
-          <p class="tg-mean">떨어지던 시장이 바닥을 다졌다는 신호(바닥 확인 급등일·종목들 회복)가 얼마나 나왔나. <b>높을수록 '하락이 끝났을' 가능성이 커져요.</b> 낮다고 더 떨어진다는 뜻은 아니에요.</p>${gauge(T.bottom_score, BOT_SCALE)}${tsFact('bot', bb[1])}</div>
+          <p class="tg-mean">떨어지던 시장이 바닥을 다졌다는 신호(바닥 확인 급등일·종목들 회복)가 얼마나 나왔나. <b>높을수록 '하락이 끝났을' 가능성이 커져요.</b> 낮다고 더 떨어진다는 뜻은 아니에요.</p>${gauge(T.bottom_score, BOT_SCALE)}${turnLine('bot', bb[1], bb[2], T)}${tsFact('bot', bb[1])}</div>
         <div class="tg tg-ex"><div class="tg-t">주식 비중 제안 <b class="sc">${T.exposure}%</b><span class="of">(${ex[0]}~${ex[1]}%)</span></div>
           <p class="tg-mean">투자할 돈 100 중 주식에 ${T.exposure} 정도. 나머지는 현금으로 기다려요.</p>
           <div class="ex-bar"><i style="left:${ex[0]}%;width:${Math.max(1, ex[1] - ex[0])}%"></i><b style="left:${T.exposure}%"></b></div><div class="ex-lab"><span>0%</span><span>50%</span><span>100%</span></div></div>
@@ -938,6 +960,15 @@
       marks.push({ time: t, position: m.side === 'warn' ? 'aboveBar' : 'belowBar', color: m.color, shape: 'square', size: 0.7, text: k === m.days.length - 1 ? m.short : '' }); }); });
     marks.sort((x, y) => (x.time < y.time ? -1 : 1));
     candle.setMarkers(marks);
+    // 참고(검증 미달) — 속 빈 무채색 ◇(분할매수, 봉 아래)·□(매수 보류, 봉 위) + '참고'. 기존 표식과 따로 그림(xsig.js refPrim, TURNPTS.md 14절)
+    const RM = window.XSIG && TF === 'd' ? XSIG.refMarks(d.ref) : [];
+    if (RM.length && candle.attachPrimitive) {
+      const pos = new Map(ts.map((t, i) => [t, i]));
+      const items = RM.map((m) => { const t = snap(m.day), i = t == null ? null : pos.get(t); if (i == null) return null;
+        const busy = marks.some((k) => k.time === t && k.position === (m.pos === 'above' ? 'aboveBar' : 'belowBar'));
+        return { time: t, kind: m.kind, shape: m.shape, pos: m.pos, low: c.l[i], high: c.h[i], lift: busy ? 22 : 0 }; }).filter(Boolean);
+      if (items.length) candle.attachPrimitive(XSIG.refPrim(items, XSIG.refColor($('#chart'))));
+    }
     // RSI
     const cr = mk($('#chart-rsi'), { time: false, logo: false, fmt: (x) => x.toFixed(0) });
     line(cr, c.rsi, '#7048e8', 1.5);
@@ -979,8 +1010,9 @@
       + '<span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절(종가)</span>'
       + '<span><i class="ln" style="border-color:#2b8a3e;border-top-style:dashed"></i>지지선</span><span><i class="ln" style="border-color:#e8590c;border-top-style:dashed"></i>저항선</span>'
       + '<span style="color:#c2255c">▲ 매수 콜</span><span style="color:#1864ab">▼ 매도 콜</span><span class="hint">✓ 맞음 · ✗ 틀림(연한 색)</span>'
-      + XM.map((m) => `<span style="color:${m.color}" class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0">■ ${esc(m.short)}</span>`).join('');
-    if (XM.length) XSIG.bind($('.legend'));
+      + XM.map((m) => `<span style="color:${m.color}" class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0">■ ${esc(m.short)}</span>`).join('')
+      + (RM.length ? XSIG.refLegend(d.ref) : '');
+    if (XM.length || RM.length) XSIG.bind($('.legend'));
   }
   function setRange(n) {
     if (!main) return;

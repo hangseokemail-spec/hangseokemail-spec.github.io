@@ -69,6 +69,143 @@
       <table class="xsig-tb xsig-tpt"><thead><tr><th>후보</th><th>쪽</th><th>핵심 숫자</th><th>판정</th></tr></thead><tbody>${grp('buy', '매수 · 바닥')}${grp('sell', '매도 · 꼭지')}</tbody></table></details>
       <p class="xsig-sm">협의 기록 허브 ${e(x.council || '')} · 정리 ${e(x.doc || '')}</p></section>`;
   }
+
+  /* ───── 변곡점 '참고(검증 미달)' 표시(2026-12-14 — 합의안 core/council/2026-12-13-turnpts/ref_final.md, 정리 chart/TURNPTS.md 14절) ─────
+     xsig(검증된 보조 신호)와 따로 그리는 길: 종목 파일 'ref'·index 줄 'rf'만 읽고, 문구·숫자는 등록부 'ref' 칸에서. 끄기는 등록부 ref_display.
+     원칙: 채운 색 = 검증됨, 속 빈 무채색 = 참고(검증 미달). ◇ 분할매수 참고(봉 아래) · □ 매수 보류 참고(봉 위), 1.5px 테두리, 글자는 '참고'만.
+     - XSIG.refChip(ref, t)  : 종목 머리 칩('◇ 참고 · 분할매수 D+n/20' / '□ 참고 · 매수 보류 D+n/20' / 둘 다 '◇□ 참고 혼재') — 누르면 팝업
+     - XSIG.refDot(rf, t)    : TOP10·목록 줄의 축소 도형
+     - XSIG.refMarks(ref)    : 차트 표식 [{kind, day, shape, pos}] · XSIG.refPrim(…) lightweight-charts 그리기 · XSIG.refSvg(…) SVG 도형
+     - XSIG.refLegend(ref)   : 범례 '참고(검증 미달)' 한 줄 */
+  const RK = {buy_ref: 'b', hold_ref: 'h'}, RKI = {b: 'buy_ref', h: 'hold_ref'};
+  const REFS = {};   // 티커 → 종목 파일 ref(팝업 '켜진 날'용) · 목록 줄에서 열면 rf만
+  const refOn = () => !!(REG && REG.ref_display === 'on' && REG.ref);
+  const refIt = k => ((REG && REG.ref && REG.ref.items) || []).find(x => x.id === k);
+  const refLive = k => { const it = refIt(k); if (!it) return null; const j = it.judge && sig(it.judge); return !it.judge || (j && (it.judge_ok || []).includes(j.status)) ? it : null; };   // 정식 판정에서 기각·내림·승격되면 그날 내림(화면에서도)
+  const refKinds = ref => !refOn() || !ref ? [] : ['buy_ref', 'hold_ref'].filter(k => ref[k] && refLive(k));
+  const rfKinds = rf => !refOn() || !rf ? [] : ['b', 'h'].filter(k => rf[k] != null && refLive(RKI[k])).map(k => RKI[k]);
+  const ic = (shape, sz) => { sz = sz || 11; const w = 1.5;
+    return shape === 'diamond' ? `<svg class="xref-i" width="${sz}" height="${sz}" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 10.8 6 6 10.8 1.2 6Z" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linejoin="round"/></svg>`
+      : `<svg class="xref-i" width="${sz}" height="${sz}" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="${w}"/></svg>`; };
+  const SH = {buy_ref: 'diamond', hold_ref: 'square'};
+  function refChip(ref, t) {
+    const ks = refKinds(ref); if (!ks.length) return '';
+    if (t) REFS[t] = ref;
+    const lab = ks.length > 1 ? `${ic('diamond')}${ic('square')}<span>참고 혼재</span>`
+      : `${ic(SH[ks[0]])}<span>참고 · ${e(refIt(ks[0]).label)} D+${e(ref[ks[0]].d)}/${e(REG.ref.window || 20)}</span>`;
+    const tip = ks.map(k => `${refIt(k).title} — ${refIt(k).sub}`).join(' · ');
+    return `<button type="button" class="xref-chip" data-xref="${e((t || '') + '|' + ks.join(','))}" data-textfit="off" title="${e(tip)} · 참고(검증 미달) — 누르면 설명" aria-label="${e(tip)} 참고(검증 미달)">${lab}</button>`;
+  }
+  function refDot(rf, t) {
+    const ks = rfKinds(rf); if (!ks.length) return '';
+    const tip = ks.map(k => `${refIt(k).title} D+${rf[RK[k]]}/${REG.ref.window || 20}`).join(' · ');
+    return `<span class="xref-dot" role="button" tabindex="0" data-xref="${e((t || '') + '|' + ks.join(',') + '|' + ks.map(k => rf[RK[k]]).join(','))}" data-textfit="off" title="${e(tip)} · 참고(검증 미달)" aria-label="${e(tip)} 참고(검증 미달)">${ks.map(k => ic(SH[k], 9)).join('')}</span>`;
+  }
+  function refMarks(ref) {
+    return refKinds(ref).map(k => ({kind: k, day: ref[k].on_day, shape: SH[k], pos: refIt(k).pos === 'above' ? 'above' : 'below', title: refIt(k).title}));
+  }
+  function refLegend(ref) {
+    const M = refMarks(ref); if (!M.length) return '';
+    return `<span class="xref-lg" role="button" tabindex="0" data-xref="|${e(M.map(m => m.kind).join(','))}" title="누르면 설명">${M.map(m => ic(m.shape, 10)).join('')} ${e(REG.ref.legend || '참고(검증 미달)')}</span>`;
+  }
+  // 페이지 바탕이 어두우면 밝은 회색(#adb5bd), 아니면 진회색(#868e96) — 지금 Picker·브리프는 밝은 바탕뿐이지만 바탕을 보고 고른다.
+  function refColor(el) {
+    let n = el || document.body, bg = '';
+    while (n && n.nodeType === 1) { bg = getComputedStyle(n).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) break; n = n.parentElement; bg = ''; }
+    const m = (bg || 'rgb(255,255,255)').match(/\d+(\.\d+)?/g) || [255, 255, 255];
+    return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 110 ? '#adb5bd' : '#868e96';
+  }
+  // SVG(브리프 가운데 차트): x·y는 봉 중심·끝(아래 표식은 저가, 위 표식은 고가). 표식 + '참고' 글자.
+  function refSvg(m, x, yBar, col, tip) {
+    const s = 5.2, gap = 9, y = m.pos === 'above' ? yBar - gap - s : yBar + gap + s, f = v => v.toFixed(1);
+    const shp = m.shape === 'diamond' ? `<path d="M${f(x)} ${f(y - s)}L${f(x + s)} ${f(y)}L${f(x)} ${f(y + s)}L${f(x - s)} ${f(y)}Z" fill="#fff" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`
+      : `<rect x="${f(x - s + 0.6)}" y="${f(y - s + 0.6)}" width="${f(2 * s - 1.2)}" height="${f(2 * s - 1.2)}" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
+    const ty = m.pos === 'above' ? y - s - 3 : y + s + 9.5;
+    return `<g class="xref-m" data-xref="|${e(m.kind)}" role="button" tabindex="0">${shp}<text x="${f(x)}" y="${f(ty)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${col}">참고</text><title>${e(tip || m.title)} · 참고(검증 미달) — 누르면 설명</title></g>`;
+  }
+  // lightweight-charts 4.x 시리즈 그림(attachPrimitive) — 기존 setMarkers(▲▼●■)와 따로 그려 겹침·순서를 건드리지 않는다.
+  // items: [{time, kind, shape, pos, low, high, lift}] — lift: 같은 봉에 기존 표식이 있으면 그만큼 더 띄움(px).
+  function refPrim(items, color) {
+    let ch = null, se = null;
+    const draw = tg => tg.useMediaCoordinateSpace(({context: c}) => {
+      if (!ch || !se) return;
+      c.save(); c.lineWidth = 1.5; c.strokeStyle = color; c.fillStyle = color; c.lineJoin = 'round';
+      c.font = '600 10.5px Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; c.textAlign = 'center';
+      items.forEach(it => {
+        const x = ch.timeScale().timeToCoordinate(it.time); if (x == null) return;
+        const yb = se.priceToCoordinate(it.pos === 'above' ? it.high : it.low); if (yb == null) return;
+        const s = 6, gap = 9 + (it.lift || 0), y = it.pos === 'above' ? yb - gap - s : yb + gap + s;
+        c.beginPath();
+        if (it.shape === 'diamond') { c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); }
+        else c.rect(x - s + 0.75, y - s + 0.75, 2 * s - 1.5, 2 * s - 1.5);
+        c.save(); c.fillStyle = '#fff'; c.fill(); c.restore(); c.stroke();
+        c.fillText('참고', x, it.pos === 'above' ? y - s - 4 : y + s + 11);
+      });
+      c.restore();
+    });
+    const view = {zOrder: () => 'top', renderer: () => ({draw})};
+    return {attached(p) { ch = p.chart; se = p.series; }, detached() { ch = se = null; }, updateAllViews() {}, paneViews: () => [view]};
+  }
+  const pp = (v, d) => v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
+  const tt = v => `t ${pp(v, 2)}`;
+  const n0 = v => v == null ? '–' : Number(v).toLocaleString('ko-KR');
+  function cells(c, rare) {   // 숫자 세 칸 — 한 칸 = 이름 · 큰 숫자 · 작은 풀이(각 한 줄 블록, 글자 맞춤 안 함)
+    const unsure = Math.abs(c.p1[1]) < 2;
+    const a = `<div class="xref-c"><span class="k">비슷한 종목 대비</span><b>${pp(c.p2[0], 1)}%p</b><span class="s">위 장벽 먼저 닿은 비율 차이</span><span class="s">${tt(c.p2[1])}${Math.abs(c.p2[1]) < 2 ? ' · 확실치 않음' : ''}</span></div>`;
+    const b = `<div class="xref-c"><span class="k">20일 수익 차이</span><b>${pp(c.p1[0], 2)}%p</b><span class="s">통제 뒤 · SPY 대비</span><span class="s">${tt(c.p1[1])}${unsure ? ' · <em>확실치 않음</em>' : ''}</span></div>`;
+    const w = `<div class="xref-c${rare ? ' rare' : ''}"><span class="k">근거 폭${rare ? ' · 드문 신호' : ''}</span><b>${e(c.qtrs)}개 분기 · ${e(c.years)}개 해</b><span class="s">사건 ${n0(c.n)}건 · 2004~2026</span></div>`;
+    return `<div class="xref-cells" data-textfit="off">${rare ? w + a + b : a + b + w}</div>`;   // 드문 신호(사건 분기 40개 미만)는 근거 폭을 첫 숫자로(ref_final.md 1절)
+  }
+  function refSection(k, x, t) {
+    const it = refLive(k); if (!it) return '';
+    const R = REG.ref, rare = c => (c.qtrs || 0) < (R.rare_qtrs || 40);
+    const one = it.causes.length === 1;
+    const on = x && x.on_day ? `<p class="xref-on" data-textfit="off"><b>${e(t || '')}</b> ${e(x.on_day)} 켜짐 · D+${e(x.d)}/${e(R.window || 20)}${x.left != null ? ` · ${e(x.left)}거래일 더 표시` : ''}${(x.src || []).length && !one ? `<br><span>그날 원인: ${x.src.map(s => e((it.causes.find(c => c.id === s) || {}).name || s)).join(' · ')}</span>` : ''}</p>`
+      : x && x.d != null ? `<p class="xref-on" data-textfit="off"><b>${e(t || '')}</b> D+${e(x.d)}/${e(R.window || 20)} — 켜진 날·원인은 종목 화면에서</p>` : '';
+    const later = x && x.hits && !one ? Object.entries(x.hits).filter(([s, d]) => d.some(z => z !== x.on_day)) : [];
+    return `<section class="xref-sec">
+      <h4>${ic(SH[k], 14)}<span>${e(it.title)} · ${e(it.sub)}</span><i class="xref-b">참고(검증 미달)</i>${one && rare(it.causes[0]) ? '<i class="xref-b">드문 신호</i>' : ''}</h4>
+      <p class="xref-line">${e(it.line)}</p>
+      ${it.fixed2 ? `<p class="xref-f2">${e(it.fixed2)}</p>` : ''}
+      ${one ? cells(it.causes[0], rare(it.causes[0]))
+        : `<p class="xsig-sm">${e(it.causes_note || '')}</p><ul class="xref-cs" data-textfit="off">${it.causes.map(c => `<li class="${x && (x.src || []).includes(c.id) ? 'on' : ''}"><div class="xref-cn"><b>${e(c.name)}</b>${x && (x.src || []).includes(c.id) ? '<i class="xref-b">이 종목</i>' : ''}</div>${cells(c, rare(c))}</li>`).join('')}</ul>`}
+      <p class="xsig-sm">${e(R.cells_note || '')}</p>
+      <div class="xref-weak" data-textfit="off"><b>약점</b><ul>${(it.weak || []).map(w => `<li>${e(w)}</li>`).join('')}</ul></div>
+      ${it.bundle ? `<details class="xref-bd"><summary>묶음 기술 통계 <span>표시용 참고 · 판정·검정 수에 안 넣음</span></summary><div class="xref-bt" data-textfit="off">
+        <span><em>사건</em>${n0(it.bundle.events.n)}건 · ${e(it.bundle.qtrs)}개 분기</span><span><em>위 장벽 먼저</em>${e(it.bundle.events.up_first)}% <small>평소 ${e(it.bundle.all_days.up_first)}%</small></span>
+        <span><em>아래 장벽 먼저</em>${e(it.bundle.events.dn_first)}% <small>평소 ${e(it.bundle.all_days.dn_first)}%</small></span><span><em>20일 SPY 초과(비용 뺀)</em>${pp(it.bundle.events.p1_net, 2)}% <small>평소 ${pp(it.bundle.all_days.p1_net, 2)}%</small></span>
+        <span><em>원인 둘 이상 겹친 날</em>${e(it.bundle.multi_cause_share)}%</span></div><p class="xsig-sm">${e(it.bundle.note)} · 통제 전 날것이라 위 원인별 숫자와 견주지 않아요.</p></details>` : ''}
+      <p class="xref-fx">${e(R.fixed)}</p>
+      ${on}${later.length ? `<p class="xsig-sm" data-textfit="off">표시 중 다시 켜진 원인(연장·가산 없음): ${later.map(([s, d]) => `${e((it.causes.find(c => c.id === s) || {}).name || s)} ${d.filter(z => z !== x.on_day).map(e).join('·')}`).join(' / ')}</p>` : ''}
+    </section>`;
+  }
+  function refPopup(arg) {
+    if (!REG || !REG.ref) return;
+    const [t, ks0, ds] = String(arg || '').split('|');
+    const ks = (ks0 || '').split(',').filter(k => refLive(k));
+    const ref = t && REFS[t];
+    const dd = (ds || '').split(',');
+    const xOf = (k, i) => ref && ref[k] ? ref[k] : dd[i] ? {d: dd[i]} : null;
+    const box = document.createElement('div');
+    box.className = 'xsig-pop';
+    box.innerHTML = `<div class="xsig-card xref-card" role="dialog" aria-label="참고(검증 미달) 표시 설명">
+      <div class="xsig-hd"><button type="button" class="xsig-x" aria-label="닫기">×</button><h3>${ks.length ? ks.map(k => ic(SH[k], 15)).join('') : ''} 참고 표시<small>정식 검증을 통과하지 못한 신호 · 속 빈 회색 도형 = 참고(검증 미달) · 채운 색 = 검증됨</small></h3></div>
+      ${ks.length > 1 ? '<p class="xref-mix">두 참고가 함께 켜져 있어요 — 어느 쪽도 우선하지 않습니다.</p>' : ''}
+      ${(ks.length ? ks : ['buy_ref', 'hold_ref'].filter(refLive)).map((k, i) => refSection(k, ks.length ? xOf(k, i) : null, t)).join('')}
+      <p class="xsig-sm">${e(REG.ref.live_note || '')} 기준: ${e(REG.ref.criteria || '')}. 명단 ${e(REG.ref.version || '')} 동결 · 정식 판정에서 기각되면 그날 내림(자동 승격 없음). 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
+    document.body.appendChild(box);
+    const close = () => box.remove();
+    box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('.xsig-x')) close(); });
+    document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+  }
+  // 검증 현황 팝업 안 한 단락 — 참고 명단·shock_vol_up 미표시 사유
+  function refStatus(R) {
+    const F = R.ref; if (!F) return '';
+    return `<section class="xsig-tp xref-st"><h4>참고(검증 미달) 표시<small> · ${e(F.version || '')} · ${R.ref_display === 'on' ? '켜짐' : '꺼짐'}</small></h4>
+      <p class="xsig-plain">정식 기준은 못 넘었지만 결과를 본 뒤 정한 참고 기준(${e(F.criteria || '')})에 든 것만, 속 빈 회색 도형으로 보여 줍니다. 판정·TOP10·점수·비중 제안에는 쓰지 않아요.</p>
+      <ul class="xref-sl">${(F.items || []).map(it => `<li>${ic(SH[it.id], 12)} <b>${e(it.title)}</b> · ${e(it.sub)} — ${it.causes.map(c => e(c.name)).join(' · ')}</li>`).join('')}</ul>
+      ${(F.not_shown || []).map(x => `<p class="xsig-sm"><b>${e(x.name || x.id)}</b> 미표시 — ${e(x.why)}</p>`).join('')}</section>`;
+  }
   function popup(focus) {
     if (!REG) return;
     // 첫 회차(트레이딩뷰 지표) 영역은 회차 칸(round)이 없는 신호·종류(kind)가 없는 회차만 — 변곡점 회차(kind:turnpts)는 아래 따로(turn()).
@@ -86,6 +223,7 @@
       ${[...by('shown'), ...by('shadow'), ...by('retired')].map(one).join('') || ''}
       ${rej.length ? `<details class="xsig-rej"><summary>기각한 ${rej.length}개와 까닭</summary><ul>${rej.map(s => `<li><b>${e(s.name)}</b> (${e((s.source || {}).picked_by || '')}) — ${e(s.why_status)}${s.source && s.source.url ? ` <a href="${e(s.source.url)}" target="_blank" rel="noopener">원문</a>` : ''}</li>`).join('')}</ul></details>` : ''}
       ${(R.rounds || []).filter(x => x.kind === 'turnpts').map(x => turn(x, R)).join('')}
+      ${refStatus(R)}
       ${(R.changes || []).length ? `<details class="xsig-rej"><summary>바뀐 내역</summary><ul>${R.changes.slice().reverse().map(c => `<li>${e(c.date)} — ${e(c.what)}</li>`).join('')}</ul></details>` : ''}
       <p class="xsig-sm">협의 기록·규칙: 허브 core/council/2026-12-13-chart-ta/ · chart/XSIG.md. 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
     document.body.appendChild(box);
@@ -96,6 +234,9 @@
   }
   function bind(root) {
     (root || document).querySelectorAll('[data-xsig]:not([data-xb])').forEach(b => { b.dataset.xb = 1; b.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); ready.then(() => popup(b.dataset.xsig)); }); });
+    (root || document).querySelectorAll('[data-xref]:not([data-xb])').forEach(b => { b.dataset.xb = 1; const go = ev => { ev.preventDefault(); ev.stopPropagation(); ready.then(() => refPopup(b.dataset.xref)); };
+      b.addEventListener('click', go); b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') go(ev); }); });
+    if (!document.documentElement.dataset.xrefc) { document.documentElement.dataset.xrefc = 1; document.documentElement.style.setProperty('--xref-c', refColor()); }   // 참고 표식 회색: 바탕 밝으면 #868e96, 어두우면 #adb5bd
     ready.then(() => {   // 새로 표시된 신호 알림 — 기기마다 한 번
       if (!on()) return;
       const fresh = (REG.signals || []).filter(s => s.status === 'shown' && s.shown_at && !s.hide).map(s => s.id + '@' + s.shown_at);
@@ -155,6 +296,38 @@
 .xsig-tp{border-color:#2c2e33}.xsig-tpd{border-color:#2c2e33}.xsig-tpd[open] summary{border-color:#2c2e33}.xsig-tpt td.n b{color:#e9ecef}.xsig-tpt td.k,.xsig-tpt td.s{color:#ced4da}
 .xsig-tpt tr.g td{background:#25262b;color:#ced4da;border-color:#2c2e33}.xsig-tpt tr.r{border-color:#2c2e33}.xsig-mk{border-color:#495057;color:#ced4da}
 .xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  window.XSIG = {ready, tags, link, bind, popup, marks, COLR, reg: () => REG};
+  const css2 = `
+.xref-chip,.xref-dot,.xref-lg,.xref-m{--xc:var(--xref-c,#868e96)}
+.xref-chip{font:inherit;font-size:12px;line-height:18px;font-weight:600;border:1.5px solid var(--xc);border-radius:999px;padding:0 9px 0 6px;margin:0 2px;background:transparent;color:#495057;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.xref-chip .xref-i{color:var(--xc);flex:none}.xref-chip .xref-i+.xref-i{margin-left:-1px}.xref-chip:hover{background:#f8f9fa;color:#212529}
+.xref-dot{display:inline-flex;align-items:center;gap:1px;color:var(--xc);margin:0 0 0 3px;cursor:pointer;vertical-align:middle;flex:none;line-height:0;padding:2px}
+.xref-lg{cursor:pointer;color:#495057;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.xref-lg .xref-i{color:var(--xc)}
+.xref-m{cursor:pointer}
+.xref-card h3{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.xref-card h3 small{flex-basis:100%}.xref-card h3 .xref-i{color:#868e96}
+.xref-sec{border-top:1px solid #e9ecef;margin-top:14px;padding-top:2px}.xref-sec+.xref-sec{margin-top:20px}
+.xref-sec h4{margin:14px 0 6px;font-size:16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.xref-sec h4 .xref-i{color:#868e96}
+.xref-b{font-style:normal;font-size:11.5px;font-weight:600;line-height:17px;border:1px solid #ced4da;color:#495057;border-radius:5px;padding:0 6px;white-space:nowrap}
+.xref-line{margin:6px 0;color:#343a40}.xref-f2{margin:8px 0;padding:8px 12px;border-left:2px solid #868e96;background:#f8f9fa;border-radius:0 8px 8px 0;font-weight:600;color:#343a40}
+.xref-mix{margin:12px 0 0;padding:8px 12px;border:1.5px dashed #adb5bd;border-radius:10px;color:#495057;font-weight:600}
+.xref-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 6px}
+.xref-c{border:1px solid #e9ecef;border-radius:10px;padding:8px 10px;min-width:0}.xref-c.rare{border-color:#adb5bd}
+.xref-c span,.xref-c b{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.xref-c .k{font-size:12px;color:#868e96}.xref-c b{font-size:18px;line-height:1.35;color:#212529;font-variant-numeric:tabular-nums;letter-spacing:-.2px}.xref-c .s{font-size:11.5px;color:#868e96;font-variant-numeric:tabular-nums}.xref-c em{font-style:normal;color:#495057;font-weight:600}
+.xref-cs{list-style:none;padding:0;margin:8px 0}.xref-cs li{border-top:1px solid #f1f3f5;padding:8px 0 2px}.xref-cs li.on .xref-cn b{color:#212529}
+.xref-cn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}.xref-cn b{font-weight:600;color:#495057}
+.xref-cs .xref-cells{margin:6px 0 4px}.xref-cs .xref-c b{font-size:15.5px}
+.xref-weak{margin:10px 0;font-size:13.5px}.xref-weak>b{font-size:13px;color:#495057}.xref-weak ul{margin:4px 0 0;padding-left:18px}.xref-weak li{margin:2px 0;color:#495057}
+.xref-fx{margin:12px 0 8px;font-size:12.5px;color:#495057;background:#f1f3f5;border-radius:8px;padding:7px 11px}
+.xref-on{margin:8px 0;font-size:13px;color:#495057}.xref-on span{color:#868e96;font-size:12.5px}
+.xref-bd{margin:10px 0;border:1px solid #e9ecef;border-radius:10px;padding:0 12px;font-size:13px}.xref-bd summary{cursor:pointer;font-weight:600;padding:8px 0}.xref-bd summary span{font-weight:400;color:#868e96;font-size:12px;margin-left:6px}
+.xref-bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding:4px 0}.xref-bt span{display:block;white-space:nowrap;font-variant-numeric:tabular-nums}.xref-bt em{font-style:normal;color:#868e96;font-size:12px;display:block}.xref-bt small{color:#adb5bd}
+.xref-sl{margin:6px 0;padding-left:0;list-style:none;font-size:13.5px}.xref-sl li{margin:3px 0;display:block}.xref-sl .xref-i{color:#868e96;vertical-align:-1px}
+@media (max-width:600px){.xref-cells{gap:5px}.xref-c{padding:6px 7px;border-radius:8px}.xref-c .k{font-size:11px;white-space:normal;line-height:1.3;min-height:2.6em}.xref-c b{font-size:15px;white-space:normal;word-break:keep-all;line-height:1.25}.xref-c .s{font-size:10.5px;white-space:normal;line-height:1.35}.xref-cs .xref-c b{font-size:14px}.xref-cs .xref-c .s:not(:last-child){display:none}.xref-bt{grid-template-columns:1fr}}
+.xref-card .xsig-hd+.xref-sec{border-top:0;margin-top:4px}
+@media (prefers-color-scheme:dark){.xref-card h3 .xref-i,.xref-sec h4 .xref-i,.xref-sl .xref-i{color:#adb5bd}.xref-sec{border-color:#2c2e33}.xref-b{border-color:#5c5f66;color:#ced4da}.xref-line,.xref-f2{color:#e9ecef}.xref-f2{background:#25262b;border-color:#adb5bd}
+.xref-mix{border-color:#5c5f66;color:#ced4da}.xref-c{border-color:#373a40}.xref-c.rare{border-color:#adb5bd}.xref-c b{color:#f1f3f5}.xref-c em{color:#ced4da}.xref-cs li{border-color:#2c2e33}.xref-cn b,.xref-cs li.on .xref-cn b{color:#e9ecef}
+.xref-weak>b,.xref-weak li,.xref-on{color:#ced4da}.xref-fx{background:#25262b;color:#ced4da}.xref-bd{border-color:#373a40}.xref-bt small{color:#909296}}`;
+  const st = document.createElement('style'); st.textContent = css + css2; document.head.appendChild(st);
+  window.XSIG = {ready, tags, link, bind, popup, marks, COLR, reg: () => REG,
+    refOn, refChip, refDot, refMarks, refLegend, refColor, refSvg, refPrim, refPopup};
 })();

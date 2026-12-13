@@ -3,6 +3,259 @@
  "version": 1,
  "updated": "2026-12-13",
  "display": "on",
+ "ref_display": "on",
+ "ref": {
+  "version": "2026-12-14 v1",
+  "frozen_asof": "2026-12-11",
+  "council": "core/council/2026-12-13-turnpts/ref_final.md",
+  "doc": "chart/TURNPTS.md 14절",
+  "criteria": "P2(위 장벽 먼저) 표본 안·밖·전체·독립 사건 부호가 모두 같고, 안·밖 각 |t| ≥ 1.5, 전체·독립 각 |t| ≥ 2.0, 사건 30건 이상인 해 중 같은 부호 ≥ 70%, |계수| ≥ 2%p — 결과를 본 뒤 정한 사후 기준",
+  "criteria_num": {
+   "sign_all_same": true,
+   "is_oos_t": 1.5,
+   "all_indep_t": 2.0,
+   "years_same": 0.7,
+   "years_min_events": 30,
+   "coef_pp": 2.0
+  },
+  "window": 20,
+  "gap": 20,
+  "rare_qtrs": 40,
+  "legend": "참고(검증 미달)",
+  "fixed": "정식 검증 미달. 결과를 본 뒤 정한 참고 기준입니다. 2026.12.11 자료",
+  "live_note": "2026-12-14 이후 실제 성적은 정식 판정 전까지 화면에 내지 않습니다(정식 검증을 흐리지 않게).",
+  "cells_note": "'비슷한 종목 대비'는 같은 날 RSI·200일선 거리·12-1 모멘텀·20일 변동성·신저가·급락·52주 낙폭이 비슷한 종목과 견준 값(통제 뒤)이에요. 위 장벽 = 다음 날 시가 + 2×ATR20, 20거래일 안.",
+  "items": [
+   {
+    "id": "buy_ref",
+    "label": "분할매수",
+    "title": "분할매수 참고",
+    "sub": "공포 뒤 낙폭주",
+    "shape": "diamond",
+    "pos": "below",
+    "judge": "panic_rebound_loser",
+    "judge_ok": [
+     "shadow"
+    ],
+    "src": [
+     "panic_rebound_loser"
+    ],
+    "line": "공포(VIX 10일 최고 30 이상) 뒤 시장 폭이 바닥에서 25%p 넘게 되살아난 첫날, 52주 고점보다 30% 넘게 빠져 있던 종목이에요. 한 번에 말고 나눠 사는 쪽의 참고로만 보세요.",
+    "weak": [
+     "사건의 42%가 2008년 한 해",
+     "사건 분기 16개 · 9개 해뿐(나머지 해는 0건)",
+     "생존 편향 — 지금 남아 있는 종목만으로 시험해 유리하게 나옴",
+     "2022년엔 반대(−3.73%p)",
+     "통제 전 위 장벽 먼저 48.9% ≈ 평소 49.5%"
+    ],
+    "causes": [
+     {
+      "id": "panic_rebound_loser",
+      "name": "공포 뒤 시장 폭 회복 때의 낙폭 과대주(52주 −30%)",
+      "n": 3792,
+      "p2": [
+       7.109,
+       2.54
+      ],
+      "p1": [
+       0.901,
+       1.67
+      ],
+      "p2_t_is": 1.81,
+      "p2_t_oos": 1.7,
+      "indep_t": 2.37,
+      "qtrs": 16,
+      "years": 9,
+      "up_first": 48.9,
+      "dn_first": 20.4,
+      "base_up_first": 49.5,
+      "base_dn_first": 39.3,
+      "no_earn": [
+       7.201,
+       2.61
+      ],
+      "src": "chart/db/turnpts/result_buy.json"
+     }
+    ]
+   },
+   {
+    "id": "hold_ref",
+    "label": "매수 보류",
+    "title": "매수 보류 참고",
+    "sub": "거래량 터진 급락 직후",
+    "shape": "square",
+    "pos": "above",
+    "judge": "hold_warning",
+    "judge_ok": [
+     "prereg"
+    ],
+    "src": [
+     "sell_climax",
+     "residual_snapback",
+     "avwap_reclaim",
+     "shock_vol_dn"
+    ],
+    "line": "거래량이 터지거나 시장·섹터로 설명되지 않는 급락 뒤, 바닥 신호처럼 보이는 네 가지 중 하나가 켜진 종목이에요.",
+    "fixed2": "비슷하게 빠진 다른 종목보다 반등이 약했던 조건입니다. 추가 하락을 뜻하지 않습니다.",
+    "causes_note": "원인마다 따로 본 숫자예요. 넷의 평균·최댓값은 묶음 성적이 아닙니다.",
+    "weak": [
+     "통제 전 아래 장벽(−2×ATR) 먼저 36.4~39.8% ≈ 평소 39.3% — 더 떨어진다는 근거는 없음",
+     "표본 밖(2017~) t −1.83 ~ −2.92 — 넷 중 3개는 표본 안보다 약함",
+     "8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 효과가 사라짐(−0.33%p, t −0.08)"
+    ],
+    "causes": [
+     {
+      "id": "sell_climax",
+      "name": "투매 절정 반전(거래량 터진 신저가에서 종가 회복)",
+      "n": 5373,
+      "p2": [
+       -2.762,
+       -3.84
+      ],
+      "p1": [
+       -0.151,
+       -1.06
+      ],
+      "p2_t_is": -3.18,
+      "p2_t_oos": -2.3,
+      "indep_t": -3.52,
+      "qtrs": 88,
+      "years": 22,
+      "up_first": 47.0,
+      "dn_first": 39.8,
+      "base_up_first": 49.5,
+      "base_dn_first": 39.3,
+      "no_earn": [
+       -1.642,
+       -2.07
+      ],
+      "src": "chart/db/turnpts/result_buy.json"
+     },
+     {
+      "id": "residual_snapback",
+      "name": "시장·섹터로 설명 안 되는 급락의 반전",
+      "n": 7989,
+      "p2": [
+       -2.894,
+       -3.43
+      ],
+      "p1": [
+       -0.525,
+       -2.79
+      ],
+      "p2_t_is": -3.14,
+      "p2_t_oos": -1.83,
+      "indep_t": -3.57,
+      "qtrs": 88,
+      "years": 22,
+      "up_first": 43.8,
+      "dn_first": 37.0,
+      "base_up_first": 49.5,
+      "base_dn_first": 39.3,
+      "no_earn": [
+       -2.042,
+       -2.34
+      ],
+      "src": "chart/db/turnpts/result_buy.json"
+     },
+     {
+      "id": "avwap_reclaim",
+      "name": "급락 기준점 평균 거래가격(AVWAP) 재탈환",
+      "n": 5726,
+      "p2": [
+       -2.688,
+       -3.99
+      ],
+      "p1": [
+       -0.351,
+       -2.12
+      ],
+      "p2_t_is": -4.05,
+      "p2_t_oos": -1.89,
+      "indep_t": -4.12,
+      "qtrs": 88,
+      "years": 22,
+      "up_first": 45.8,
+      "dn_first": 37.7,
+      "base_up_first": 49.5,
+      "base_dn_first": 39.3,
+      "no_earn": [
+       -2.825,
+       -4.09
+      ],
+      "src": "chart/db/turnpts/result_buy.json"
+     },
+     {
+      "id": "shock_vol_dn",
+      "name": "8% 넘는 급락 + 거래량 3배",
+      "n": 3160,
+      "p2": [
+       -4.06,
+       -3.8
+      ],
+      "p1": [
+       -0.895,
+       -2.65
+      ],
+      "p2_t_is": -2.35,
+      "p2_t_oos": -2.92,
+      "indep_t": -4.34,
+      "qtrs": 88,
+      "years": 22,
+      "up_first": 41.0,
+      "dn_first": 36.4,
+      "base_up_first": 49.5,
+      "base_dn_first": 39.3,
+      "no_earn": [
+       -0.331,
+       -0.08
+      ],
+      "src": "chart/db/turnpts/result_buy2.json"
+     }
+    ],
+    "bundle": {
+     "events": {
+      "n": 14276,
+      "up_first": 46.1,
+      "dn_first": 38.5,
+      "p1_net": 0.16
+     },
+     "all_days": {
+      "n": 2558873,
+      "up_first": 49.5,
+      "dn_first": 39.3,
+      "p1_net": 0.188
+     },
+     "is": {
+      "n": 7272,
+      "up_first": 45.2,
+      "dn_first": 39.5,
+      "p1_net": 0.278
+     },
+     "oos": {
+      "n": 7004,
+      "up_first": 46.9,
+      "dn_first": 37.6,
+      "p1_net": 0.039
+     },
+     "qtrs": 88,
+     "years": 22,
+     "multi_cause_share": 5.5,
+     "asof": "2026-12-11",
+     "n_tickers": 517,
+     "src": "chart/db/turnpts/ref_bundle.json",
+     "note": "표시용 참고 — 판정·누적 검정 수 N에 넣지 않음, 통제·회귀 없는 사건 날 평균"
+    }
+   }
+  ],
+  "not_shown": [
+   {
+    "id": "shock_vol_up",
+    "name": "8% 넘는 급등 + 거래량 3배",
+    "why": "글자로는 참고 기준(반대 부호)에 들지만 등록된 가설이 아니라 표시하지 않음 — 실적 발표 추정일을 빼면 부호도 뒤집힘(P2 +5.79%p, t +2.44)"
+   }
+  ]
+ },
  "N_tests": 110,
  "thresholds": {
   "t_main": "max(3.3, z(0.05/N 양측))",

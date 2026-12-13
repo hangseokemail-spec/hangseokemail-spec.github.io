@@ -232,11 +232,125 @@ def bundle(local=False, since='2004-01-01', out=None):
     return R
 
 
+# ───────────── 등록부 'ref' 칸 만들기(숫자는 결과 원자료에서 — 손으로 옮기지 않음) ─────────────
+# python3 chart/tools/xref.py --registry  → chart/data/xsig_registry.json 의 ref 칸(숫자·문구)을 다시 씀. ref_display는 건드리지 않음(없으면 on).
+# 검사 tests/ref_registry.py가 등록부 숫자 = 결과 파일, 명단 = 참고 기준(ref_final.md 1절)을 확인한다.
+CRIT = {'sign_all_same': True, 'is_oos_t': 1.5, 'all_indep_t': 2.0, 'years_same': 0.7, 'years_min_events': 30, 'coef_pp': 2.0}
+RESULTS = {'buy': 'result_buy.json', 'sell': 'result_sell.json', 'buy2': 'result_buy2.json', 'sell2': 'result_sell2.json'}
+
+
+def _results():
+    out = {}
+    for k, fn in RESULTS.items():
+        R = json.load(open(os.path.join(ROOT, 'db', 'turnpts', fn), encoding='utf-8'))
+        for sid, o in R['cands'].items():
+            out[sid] = (fn, o)
+    return out
+
+
+def passes(o):
+    """참고 등급 기준(ref_final.md 1절, 사후 기준). 반환 (통과?, 부호 +1/−1).
+    결과 파일 'years'는 turnpts.py가 이미 사건 30건 이상인 해만 담음(years_min_events)."""
+    if 'p2' not in o:
+        return False, 0
+    a, i, oo, ind = o['p2']['all'], o['p2']['is'], o['p2']['oos'], o['p2_indep']
+    if not all((a, i, oo, ind)):
+        return False, 0
+    ts = [a['t'], i['t'], oo['t'], ind['t']]
+    sg = {1 if t > 0 else -1 for t in ts}
+    yrs = o.get('years') or {}
+    c = a['coef']
+    ys = sum((v['coef'] > 0) == (c > 0) for v in yrs.values()) / len(yrs) if yrs else 0
+    ok = (len(sg) == 1 and abs(i['t']) >= CRIT['is_oos_t'] and abs(oo['t']) >= CRIT['is_oos_t'] and abs(a['t']) >= CRIT['all_indep_t']
+          and abs(ind['t']) >= CRIT['all_indep_t'] and ys >= CRIT['years_same'] and abs(c) >= CRIT['coef_pp'])
+    return ok, (1 if c > 0 else -1)
+
+
+def _cause(sid, fn, o, reg):
+    a = o['p2']['all']; yrs = o.get('years') or {}
+    name = next((x.get('name') for x in reg.get('signals', []) if x.get('id') == sid), sid)
+    return {'id': sid, 'name': name, 'n': int(o['n_events']), 'p2': [round(a['coef'], 3), a['t']], 'p1': [round(o['p1']['all']['coef'], 3), o['p1']['all']['t']],
+            'p2_t_is': o['p2']['is']['t'], 'p2_t_oos': o['p2']['oos']['t'], 'indep_t': o['p2_indep']['t'],
+            'qtrs': int(a['qtrs']), 'years': len(yrs), 'up_first': o['desc']['all']['up_first'], 'dn_first': o['desc']['all']['dn_first'],
+            'base_up_first': o['desc']['base_all_days']['up_first'], 'base_dn_first': o['desc']['base_all_days']['dn_first'],
+            'no_earn': [round(o['p2_no_earn']['coef'], 3), o['p2_no_earn']['t']] if o.get('p2_no_earn') else None,
+            'src': f'chart/db/turnpts/{fn}'}
+
+
+def registry_ref(reg=None):
+    reg = reg if reg is not None else registry()
+    R = _results()
+    pk = R['panic_rebound_loser'][1]
+    py = pk['years']; n = pk['n_events']
+    c_p = _cause('panic_rebound_loser', *R['panic_rebound_loser'], reg)
+    hold = [_cause(s, *R[s], reg) for s in KINDS['hold_ref']]
+    svd = next(c for c in hold if c['id'] == 'shock_vol_dn')
+    up = R['shock_vol_up'][1]
+    f = lambda x, d=2: f'{x:+.{d}f}'.replace('-', '−')
+    dn_lo, dn_hi = min(c['dn_first'] for c in hold), max(c['dn_first'] for c in hold)
+    oos = [c['p2_t_oos'] for c in hold]
+    bpath = os.path.join(ROOT, 'db', 'turnpts', 'ref_bundle.json')
+    bundle_ = None
+    if os.path.exists(bpath):
+        B = json.load(open(bpath, encoding='utf-8'))
+        bundle_ = {k: B[k] for k in ('events', 'all_days', 'is', 'oos', 'qtrs', 'years', 'multi_cause_share', 'asof', 'n_tickers')}
+        bundle_['src'] = 'chart/db/turnpts/ref_bundle.json'
+        bundle_['note'] = '표시용 참고 — 판정·누적 검정 수 N에 넣지 않음, 통제·회귀 없는 사건 날 평균'
+    return {
+        'version': '2026-12-14 v1', 'frozen_asof': '2026-12-11', 'council': 'core/council/2026-12-13-turnpts/ref_final.md', 'doc': 'chart/TURNPTS.md 14절',
+        'criteria': 'P2(위 장벽 먼저) 표본 안·밖·전체·독립 사건 부호가 모두 같고, 안·밖 각 |t| ≥ 1.5, 전체·독립 각 |t| ≥ 2.0, 사건 30건 이상인 해 중 같은 부호 ≥ 70%, |계수| ≥ 2%p — 결과를 본 뒤 정한 사후 기준',
+        'criteria_num': CRIT, 'window': WINDOW, 'gap': GAP, 'rare_qtrs': 40, 'legend': '참고(검증 미달)',
+        'fixed': '정식 검증 미달. 결과를 본 뒤 정한 참고 기준입니다. 2026.12.11 자료',
+        'live_note': '2026-12-14 이후 실제 성적은 정식 판정 전까지 화면에 내지 않습니다(정식 검증을 흐리지 않게).',
+        'cells_note': "'비슷한 종목 대비'는 같은 날 RSI·200일선 거리·12-1 모멘텀·20일 변동성·신저가·급락·52주 낙폭이 비슷한 종목과 견준 값(통제 뒤)이에요. 위 장벽 = 다음 날 시가 + 2×ATR20, 20거래일 안.",
+        'items': [
+            {'id': 'buy_ref', 'label': '분할매수', 'title': '분할매수 참고', 'sub': '공포 뒤 낙폭주', 'shape': 'diamond', 'pos': 'below',
+             'judge': 'panic_rebound_loser', 'judge_ok': ['shadow'], 'src': KINDS['buy_ref'],
+             'line': '공포(VIX 10일 최고 30 이상) 뒤 시장 폭이 바닥에서 25%p 넘게 되살아난 첫날, 52주 고점보다 30% 넘게 빠져 있던 종목이에요. 한 번에 말고 나눠 사는 쪽의 참고로만 보세요.',
+             'weak': [f"사건의 {round(py['2008']['n'] / n * 100)}%가 2008년 한 해",
+                      f"사건 분기 {c_p['qtrs']}개 · {c_p['years']}개 해뿐(나머지 해는 0건)",
+                      '생존 편향 — 지금 남아 있는 종목만으로 시험해 유리하게 나옴',
+                      f"2022년엔 반대({f(py['2022']['coef'])}%p)",
+                      f"통제 전 위 장벽 먼저 {c_p['up_first']}% ≈ 평소 {c_p['base_up_first']}%"],
+             'causes': [c_p]},
+            {'id': 'hold_ref', 'label': '매수 보류', 'title': '매수 보류 참고', 'sub': '거래량 터진 급락 직후', 'shape': 'square', 'pos': 'above',
+             'judge': 'hold_warning', 'judge_ok': ['prereg'], 'src': KINDS['hold_ref'],
+             'line': '거래량이 터지거나 시장·섹터로 설명되지 않는 급락 뒤, 바닥 신호처럼 보이는 네 가지 중 하나가 켜진 종목이에요.',
+             'fixed2': '비슷하게 빠진 다른 종목보다 반등이 약했던 조건입니다. 추가 하락을 뜻하지 않습니다.',
+             'causes_note': '원인마다 따로 본 숫자예요. 넷의 평균·최댓값은 묶음 성적이 아닙니다.',
+             'weak': [f"통제 전 아래 장벽(−2×ATR) 먼저 {dn_lo}~{dn_hi}% ≈ 평소 {hold[0]['base_dn_first']}% — 더 떨어진다는 근거는 없음",
+                      f"표본 밖(2017~) t {f(max(oos))} ~ {f(min(oos))} — 넷 중 {sum(abs(c['p2_t_oos']) < abs(c['p2_t_is']) for c in hold)}개는 표본 안보다 약함",
+                      f"8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 효과가 사라짐({f(svd['no_earn'][0])}%p, t {f(svd['no_earn'][1])})"],
+             'causes': hold, 'bundle': bundle_}],
+        'not_shown': [{'id': 'shock_vol_up', 'name': next((x.get('name') for x in reg.get('signals', []) if x.get('id') == 'shock_vol_up'), ''),
+                       'why': f"글자로는 참고 기준(반대 부호)에 들지만 등록된 가설이 아니라 표시하지 않음 — 실적 발표 추정일을 빼면 부호도 뒤집힘(P2 {f(up['p2_no_earn']['coef'])}%p, t {f(up['p2_no_earn']['t'])})"}],
+    }
+
+
+def write_registry():
+    reg = registry()
+    reg.setdefault('ref_display', 'on')
+    reg['ref'] = registry_ref(reg)
+    # 키 순서: ref_display·ref는 display 바로 뒤(읽기 쉽게)
+    keys = list(reg)
+    order = [k for k in keys if k not in ('ref_display', 'ref')]
+    i = order.index('display') + 1 if 'display' in order else len(order)
+    order = order[:i] + ['ref_display', 'ref'] + order[i:]
+    out = {k: reg[k] for k in order}
+    with open(REG, 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, ensure_ascii=False, indent=1)
+        fh.write('\n')
+    print('등록부 ref 칸 씀', out['ref']['version'], '묶음' if out['ref']['items'][1]['bundle'] else '묶음 없음(아직)')
+
+
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument('--bundle', action='store_true')
     ap.add_argument('--local', action='store_true')
+    ap.add_argument('--registry', action='store_true')
     A_ = ap.parse_args()
     if A_.bundle:
         bundle(local=A_.local)
+    if A_.registry:
+        write_registry()
