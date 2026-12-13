@@ -60,4 +60,6 @@ s5 지시문 머리에 그대로 넣는다.
 
 ## 8. 아직 없는 것과 대안
 - 서버 작업 줄(`jobs.json`)에 `review_plan.py plan`을 아직 안 넣음 — 서버 작업 켜기는 전략실 몫. 대안: `radar-watch` 다음 줄로 `plan`(코드, 0원)만 붙이는 것을 제안.
-- `api_card.py`·`watch_numbers.py`는 아직 이 일감 파일을 읽지 않고 따로 돈다 — 12/16까지 둘이 끝날 때 `mark … done`을 한 줄씩 부르게 고친다(B, MU 전).
+- (12/13 됨) `watch_numbers.py`(auto, 회사 하나 끝)→ `s1_pr` done, `api_card.py`(카드 통과)→ `s3_call` done — `review_plan.done_for(티커, 발표일, 단계)` 한 줄, 발표일 ±7일 일감이 없으면 아무것도 안 함.
+- (12/13 됨) s5 설명: 지시문 `review/prompt_explain.md`(4절 그대로) + `review_explain.py explain <키>` — 정독 결과 `review/deep/<키>.json`(agy 출력 모양)을 값 표로 바꿔 배치, 모델은 자리표 `{칸.때:모양}`(때 now·prev·yago·up·down·d_prev·d_yago)만 쓰고 코드가 검사(직접 숫자·없는 칸·금지어·칸 id 노출·인용 15단어) 뒤 채움. 걸리면 한 번만 바로 부르기로 고쳐 받고, 또 걸리면 s5 fail. 결과 `review/explain/<키>.json`. `selftest`로 API 없이 시험.
+- (12/13 됨) MU Opus 그림자: `review_explain.py shadow-pr <키>`(보도자료 judge 배치 정독, 약 0.05달러) · `explain <키> --shadow`(s5를 judge로도 한 번, 1월). 결과 `review/shadow/`에만 — 화면에 안 올림.

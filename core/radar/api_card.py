@@ -41,6 +41,11 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))  # 공용 통로(O-hq-API이관 12/8) — 예전 chart/tools/claude_api.py
 from qa_check import norm, nwords, num_check  # 인용·숫자 대조는 문답 요지 검사와 같은 코드
 import claude_api as CA
+try:
+    from review_plan import done_for  # 검토 일감(review_plan) 있으면 s3 끝 표시
+except Exception:
+    def done_for(*a, **k):
+        return None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 DAY_CAP, MONTH_CAP = 15.0, 150.0
@@ -695,6 +700,8 @@ def run_one(L, key, test=False, log=print, redo=False):
     finally:
         if not test:
             own('done' if good else 'release', okey)
+            if good:
+                done_for(tk, key[:10], ['s3_call'], 'api_card')
 
 
 def _run_one(L, key, tk, test, log):

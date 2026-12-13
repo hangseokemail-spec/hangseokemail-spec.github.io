@@ -234,6 +234,43 @@ def cmd_mark(a):
     write_index()
 
 
+def done_for(t, date, steps, note='', days=7):
+    """다른 도구(watch_numbers·api_card)가 회사 하나를 끝냈을 때 부르는 한 줄 — 그 회사 일감 가운데 발표일이 date에서
+    days일 안인 것의 steps를 done으로. 일감이 없으면 아무것도 안 함(None). 실패해도 부르는 쪽을 멈추지 않는다.
+      from review_plan import done_for; done_for('MU', '2026-12-17', ['s1_pr'], 'watch_numbers')"""
+    try:
+        d0 = dt.date.fromisoformat(str(date)[:10])
+        best = None
+        for p in glob.glob(os.path.join(JOBS, f'{t}-FY*.json')):
+            j = jl(p, {}) or {}
+            an = (j.get('period') or {}).get('announced')
+            if not an:
+                continue
+            gap = abs((dt.date.fromisoformat(an[:10]) - d0).days)
+            if gap <= days and (best is None or gap < best[0]):
+                best = (gap, p, j)
+        if not best:
+            return None
+        _, p, j = best
+        changed = False
+        for s in steps:
+            st = j['steps'].get(s)
+            if st and st['state'] not in ('skip', 'done'):
+                st['state'] = 'done'
+                st['done_at'] = now()
+                if note:
+                    st['note'] = note
+                changed = True
+        if changed:
+            j['updated'] = now()
+            jsave(p, j)
+            write_index()
+        return j['key']
+    except Exception as e:  # 검토 일감 표시는 곁가지 — 본 작업을 멈추지 않는다
+        print(f'  (검토 일감 표시 못 함: {type(e).__name__} {str(e)[:120]})', file=sys.stderr)
+        return None
+
+
 def cmd_cost(a):
     month = a.month or dt.datetime.now(KST).strftime('%Y-%m')
     agg, tot = {}, 0.0

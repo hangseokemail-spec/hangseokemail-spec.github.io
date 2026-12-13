@@ -31,6 +31,11 @@ import sec_numbers as SN
 import sec_ixbrl as SX
 from sec_docs import to_text
 from qa_check import norm
+try:
+    from review_plan import done_for
+except Exception:  # 검토 일감 틀이 없어도 본 작업은 돈다
+    def done_for(*a, **k):
+        return None
 
 try:
     import claude_api as CA
@@ -902,6 +907,7 @@ def main():
                 jsave(stp, st)
         if not a.test:
             pub['by'][tk] = public_line(r)
+            done_for(tk, r['eightk']['filed'], ['s1_pr'], 'watch_numbers')   # 검토 일감(review_plan) 있으면 s1 끝 표시
         print(tk, r.get('basis'), (r.get('periodic') or {}).get('form'), '문턱', [h['code'] for h in r['hits']], '고름', len(r['picked']))
     if not a.test and any(not (r.get('error') or r.get('skip')) for r in recs):
         pub['asof'] = now().isoformat(timespec='seconds')
