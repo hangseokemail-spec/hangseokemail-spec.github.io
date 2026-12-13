@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>석코노미 새 틀 견본</title>
+<meta name="description" content="석코노미 v2 견본 — 한 주 · 깊이 · 검증대 · 포트 점검 · 다음 대장 · 공부 (2026-12-13 재기획, 12/20 2호부터)">
+<meta name="theme-color" content="#edf1f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A1426'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23f3ead4'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,600&family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="../../brief/brief.css?v=25">
+<style>
+/* 2026-12-13 재기획(final.md 결정 8): 본문 폭은 변수 하나(--col). 문단·상자·표·카드·반대 상자가 모두 같은 좌우 끝에 선다.
+   선택자마다 따로 주는 max-width는 쓰지 않는다. 3열 없음, 2열은 짧은 카드와 '한 주' 두 상자에만. */
+:root{--wine:#7A1426;--col:860px}
+.bar,nav.tabs,main{max-width:calc(var(--col) + 40px)!important}
+.view *{max-width:none!important}
+.bf-mast i{color:var(--wine)}
+.tab[aria-selected=true]{border-bottom-color:var(--wine)}
+nav.tabs{flex-wrap:wrap;overflow:visible}
+.sk-sample{margin:14px 0 0;padding:8px 14px;border-radius:10px;background:#f3e6e8;color:var(--wine);font-size:13.5px;font-weight:800}
+.sk-cover{margin:22px 0 0;padding:22px 0 6px;border-top:3px solid var(--ink)}
+.sk-cover .mast{font-family:var(--play);font-weight:900;font-size:clamp(32px,6vw,52px);letter-spacing:-.01em;line-height:1;margin:0}
+.sk-cover .mast i{font-style:italic;font-weight:600;color:var(--wine)}
+.sk-cover .sub{margin:8px 0 0;font-size:14.5px;color:var(--mute);font-weight:700}
+.sk-kick{margin:22px 0 6px;font-size:13.5px;font-weight:800;color:var(--wine);letter-spacing:.02em}
+.sk-box{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px 20px;margin:14px 0 0}
+.sk-box>h3,.sk-card>h3{margin:0 0 8px;font-size:16.5px;font-weight:800;text-align:left}
+.view p{margin:0 0 10px;font-size:16px;line-height:1.8}
+.sk-box p:last-child,.sk-card p:last-child{margin-bottom:0}
+.sk-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:stretch}
+.sk-two>.sk-box,.sk-two>.sk-card{margin:0}
+.sk-card{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 18px}
+.sk-list{margin:0;padding-left:1.2em}
+.sk-list li{margin:0 0 8px;font-size:16px;line-height:1.75}
+.sk-list li:last-child{margin-bottom:0}
+.sk-tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;margin:0 6px 0 0;border:1.5px solid var(--hair);color:var(--mute);vertical-align:1px;white-space:nowrap}
+.sk-tag.new{color:var(--wine);border-color:currentColor}
+.sk-tag.up{color:var(--up);border-color:currentColor}.sk-tag.down{color:var(--down);border-color:currentColor}
+.sk-tag.warn{color:#b4570f;border-color:currentColor}
+.sk-src{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
+.sk-fact{border-left:3px solid var(--wine);padding:2px 0 2px 14px;margin:14px 0 0}
+.sk-see{border:2px solid var(--wine);border-radius:14px;padding:16px 20px;margin:18px 0 0}
+.sk-see .line{font-family:var(--serif);font-weight:900;font-size:21px;line-height:1.5;letter-spacing:-.02em;margin:0 0 8px;text-align:left!important}
+.sk-contra{background:#e9eef0;border-radius:14px;padding:16px 20px;margin:14px 0 0;color:#3d4c55}
+.sk-contra h3{margin:0 0 8px;font-size:16px;font-weight:800}
+table.sk-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.sk-tbl th,.sk-tbl td{padding:8px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top;line-height:1.6}
+.sk-tbl th{font-size:13px;color:var(--mute);font-weight:800;border-bottom:2px solid var(--ink)}
+.sk-tbl td.r,.sk-tbl th.r{text-align:right;white-space:nowrap}
+.sk-tbl td p{margin:0;font-size:15px}
+.sk-tbl .up{color:var(--up)}.sk-tbl .down{color:var(--down)}
+.sk-axis{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--hair)}
+.sk-axis:last-child{border-bottom:0}
+.sk-axis b{font-size:16.5px}
+.sk-axis p{margin:0}
+details.sk-fold{margin:10px 0 0;border:1px solid var(--hair);border-radius:12px;background:var(--card)}
+details.sk-fold>summary{cursor:pointer;padding:10px 16px;font-weight:800;font-size:15px;list-style:none}
+details.sk-fold>summary::-webkit-details-marker{display:none}
+details.sk-fold>summary::after{content:' ›';color:var(--mute)}
+details.sk-fold[open]>summary::after{content:' ‹'}
+details.sk-fold>div{padding:0 16px 12px}
+.sk-prem{padding:12px 0;border-top:1px solid var(--hair)}
+.sk-prem:first-child{border-top:0}
+.sk-prem h4{margin:0 0 6px;font-size:16px;font-weight:800;text-align:left}
+.sk-sig{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sk-sig span{font-size:13px;font-weight:700;padding:2px 9px;border-radius:8px;background:#eef2f3;color:var(--ink2);white-space:nowrap}
+.sk-dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:8px 0 0}
+.sk-dl dt{font-weight:800;font-size:14.5px;color:var(--ink2)}
+.sk-dl dd{margin:0;font-size:15.5px;line-height:1.7}
+.sk-rows{margin:12px 0 0;padding:0;list-style:none}
+.sk-rows li{padding:7px 0;border-bottom:1px solid var(--hair);font-size:15px;line-height:1.7}
+.sk-rows li b{display:inline-block;min-width:7.5em}
+.sk-lock{margin:16px 0 0;font-size:14px;color:var(--mute);font-weight:700}
+h2.sec small{font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(--mute);margin-left:8px;letter-spacing:0}
+@media (min-width:768px){
+  .view p,.sk-list li{font-size:17px;line-height:1.85}
+  .sk-dl dd{font-size:16.5px}
+  .sk-tbl{font-size:15.5px}
+}
+@media (max-width:760px){
+  .sk-two{grid-template-columns:1fr}
+  .sk-axis,.sk-dl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="back" href="/seokonomy/">‹ 석코노미</a>
+    <span class="brand bf-mast">SEOK<i>ONOMY</i><small>새 틀 견본</small></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="week" aria-selected="true">한 주</button>
+    <button class="tab" role="tab" data-v="depth" aria-selected="false">깊이</button>
+    <button class="tab" role="tab" data-v="calls" aria-selected="false">검증대</button>
+    <button class="tab" role="tab" data-v="port" aria-selected="false">포트 점검</button>
+    <button class="tab" role="tab" data-v="next" aria-selected="false">다음 대장</button>
+    <button class="tab" role="tab" data-v="study" aria-selected="false">공부</button>
+  </nav>
+</header>
+<main>
+<section class="view on" id="v-week" role="tabpanel"></section>
+<section class="view" id="v-depth" role="tabpanel"></section>
+<section class="view" id="v-calls" role="tabpanel"></section>
+<section class="view" id="v-port" role="tabpanel"></section>
+<section class="view" id="v-next" role="tabpanel"></section>
+<section class="view" id="v-study" role="tabpanel"></section>
+</main>
+<div id="pop" role="dialog" aria-live="polite"></div>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=4" data-all data-skip="#pop,.sk-sig,nav.tabs" defer></script>
+<script src="../../brief/lib.js?v=11"></script>
+<script src="v2.js?v=1"></script>
+</body>
+</html>
