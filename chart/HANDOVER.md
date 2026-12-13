@@ -16,7 +16,7 @@
 ## 이어받는 법
 1. 허브 저장소를 붙이고 chart/CLAUDE.md → chart/XSIG.md → 이 파일 순서로 읽는다.
 2. 본부 편지: core/signal/brief-chart/inbox/(+done/).
-3. 바로 다음 할 일: 아스트라 문구 검증(core/agents/tasks/out/20261214-gpt-practice-verify.gpt.json) 반영. 남은 것: 고정 목표+주간 +5%p 밴드 결합 시험(다음 월간 후보), 자산관리사 비중 점검 안내는 본부에 제안함(편지 20261214-07xx-brief-chart-평소매매기준). 12/15(화) chart-daily 출력의 '참고 표시: N 종목' 줄과 data/t `ref`·index `rf` 칸 확인(없으면 '참고 표시 계산 실패' 줄). 12/15(화) chart-daily 뒤 chart/data/xsig/log/ 첫 기록과 data/t 파일의 xsig 칸이 생겼는지 확인(로그에 `mkt.panic_rebound_loser` 칸이 있는지도 — 없으면 출력의 '변곡점 그림자 계산 실패' 줄). 2027-01-02 월간에서 MONTHLY.md 2-4 첫 자동 회차.
+3. 바로 다음 할 일: (아스트라 문구 검증 조건부 통과 → must_fix 1~6 고침 9b040be, w1.js는 본부 몫) 12/15 첫 계산 확인. 남은 것: 고정 목표+주간 +5%p 밴드 결합 시험(다음 월간 후보), 자산관리사 비중 점검 안내는 본부에 제안함(편지 20261214-07xx-brief-chart-평소매매기준). 12/15(화) chart-daily 출력의 '참고 표시: N 종목' 줄과 data/t `ref`·index `rf` 칸 확인(없으면 '참고 표시 계산 실패' 줄). 12/15(화) chart-daily 뒤 chart/data/xsig/log/ 첫 기록과 data/t 파일의 xsig 칸이 생겼는지 확인(로그에 `mkt.panic_rebound_loser` 칸이 있는지도 — 없으면 출력의 '변곡점 그림자 계산 실패' 줄). 2027-01-02 월간에서 MONTHLY.md 2-4 첫 자동 회차.
 
 ## 자원 (이름만)
 - 서버: chart-daily(기존), chart-xsig-monthly(전략실이 매달 3일 00:30 KST로 등록, 1.0GB). 키 없음.
