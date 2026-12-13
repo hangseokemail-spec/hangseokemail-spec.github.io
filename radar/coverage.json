@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T11:36+09:00",
+ "at": "2026-12-13T12:03+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -645,7 +645,6 @@
   },
   "SAN": {
    "missing": [
-    "revenue",
     "eps"
    ],
    "filled": [],
@@ -656,7 +655,7 @@
     "inv_yoy",
     "op_margin"
    ],
-   "src": "TOP100 표(최근 분기·참고)",
+   "src": "보도자료(6-K 2026-10-28)",
    "yf": false,
    "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
@@ -1045,12 +1044,6 @@
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
    ]
-  },
-  {
-   "t": "SAN",
-   "why": [
-    "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
   }
  ],
  "known": [
@@ -1225,10 +1218,10 @@
  ],
  "counts": {
   "filled": 71,
-  "missing": 20,
+  "missing": 19,
   "na": 112,
   "diff": 17,
-  "sanity": 5,
+  "sanity": 4,
   "checked": 100,
   "known": 21
  }
