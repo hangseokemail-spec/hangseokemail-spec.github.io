@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T03:52+09:00",
+ "at": "2026-12-13T09:55+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -972,6 +972,14 @@
    "end": "2026-09-30"
   },
   {
+   "t": "SHOP",
+   "k": "op_margin",
+   "ours": 13.6,
+   "yahoo": 17.6,
+   "src": "SEC XBRL",
+   "end": "2026-06-30"
+  },
+  {
    "t": "SONY",
    "k": "gm",
    "ours": 32.97,
@@ -1112,22 +1120,6 @@
    "why": "원문 유형자산 취득(자본화 이자 포함) — Yahoo는 주파수 면허 구입 포함"
   },
   {
-   "t": "SHOP",
-   "k": "op_margin",
-   "ours": 15.2,
-   "yahoo": 18.4,
-   "end": "2026-09-30",
-   "why": "Yahoo는 'Transaction and loan losses' 제외 — 원문 Income from operations"
-  },
-  {
-   "t": "SHOP",
-   "k": "capex",
-   "ours": 2.0,
-   "yahoo": 101.0,
-   "end": "2026-09-30",
-   "why": "원문 유형자산 취득 — Yahoo는 무형자산 취득 포함"
-  },
-  {
    "t": "UNP",
    "k": "revenue",
    "ours": 7197.0,
@@ -1212,9 +1204,9 @@
   "filled": 71,
   "missing": 18,
   "na": 107,
-  "diff": 16,
+  "diff": 17,
   "sanity": 4,
   "checked": 100,
-  "known": 23
+  "known": 21
  }
 }
