@@ -137,10 +137,11 @@ def due(text):
     if not m:
         return True
     w = m.group(1).strip()
-    m2 = re.search(r'(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})', w)
+    m2 = re.search(r'(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?', w)
     if not w or w.startswith('바로') or not m2:
         return True
-    return now() >= dt.datetime.strptime(m2.group(1) + ' ' + m2.group(2), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+    # 날짜만 적힌 '할 때'(예 '2026-12-20 KST 발행 뒤')는 그날 0시부터 — 앞날 일감을 바로 줍지 않게(12/13 고침)
+    return now() >= dt.datetime.strptime(m2.group(1) + ' ' + (m2.group(2) or '00:00'), '%Y-%m-%d %H:%M').replace(tzinfo=KST)
 
 
 def why_take(name, text):
