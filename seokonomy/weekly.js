@@ -97,17 +97,21 @@ const VIEWS = {story, depth, verdict, next};
 const TABS1 = [['story', 'Story'], ['depth', 'Depth'], ['verdict', 'Verdict'], ['next', 'Next']];
 const TO2 = {story: 'week', verdict: 'port'}, TO1 = {week: 'story', port: 'verdict', calls: 'depth', study: 'next'};
 let MODE = 'v1';
-function setMode(m) {
+let SIG3 = '';
+function setMode(m, x) {
   document.body.classList.toggle('v2', m === 'v2');
-  if (MODE === m) return;
-  MODE = m;
-  const tabs = m === 'v2' && window.SKV2 ? SKV2.TABS : TABS1;
+  document.body.classList.toggle('v3', m === 'v3');
+  const tabs3 = m === 'v3' ? (x.tabs || []).map(t => [t.id, t.name]) : null, sig = m === 'v3' ? 'v3:' + tabs3.map(t => t[0]).join(',') : m;
+  if (MODE === sig) return;
+  MODE = sig;
+  const tabs = m === 'v3' ? tabs3 : m === 'v2' && window.SKV2 ? SKV2.TABS : TABS1;
   $('nav.tabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" data-v="${k}" aria-selected="false">${esc(n)}</button>`).join('');
   const hid = m === 'v2' && window.SKV2 ? (SKV2.HIDDEN || []) : [];   // v2.1: 공부(#study)는 탭 없이 다음 대장에서 여는 상세 읽기
   $('main').innerHTML = tabs.concat(hid).map(([k]) => `<section class="view" id="v-${k}" role="tabpanel"></section>`).join('');
   bindTabs();
 }
-function viewOf(v0, m) {
+function viewOf(v0, m, x) {
+  if (m === 'v3') { const ids = (x.tabs || []).map(t => t.id); v0 = {story: 'week', verdict: 'port', study: 'next'}[v0] || v0; return ids.includes(v0) ? v0 : ids[0]; }
   if (m === 'v2') { v0 = TO2[v0] || v0; return window.SKV2 && SKV2.TABS.concat(SKV2.HIDDEN || []).some(t => t[0] === v0) ? v0 : 'week'; }
   v0 = TO1[v0] || v0; return VIEWS[v0] ? v0 : 'story';
 }
@@ -128,17 +132,19 @@ async function show(v0, date) {
     if (x && x.gloss && typeof addGloss === 'function') addGloss(x.gloss);   // 12/13 결정 9 — 그 호 용어 풀이(밑줄 클릭)를 공용 목록에 더함
   }
   if (my !== SEQ) return;   // 그사이 다른 탭·호를 눌렀으면 이 그리기는 버림
-  const m = x && Number(x.v) >= 2 ? 'v2' : 'v1';
-  setMode(m);
-  const view = viewOf(v0, m);
+  const m = x && Number(x.v) >= 3 && window.SKV3 ? 'v3' : x && Number(x.v) >= 2 ? 'v2' : 'v1';
+  setMode(m, x);
+  const view = viewOf(v0, m, x);
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === (view === 'study' ? 'next' : view)));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const el = $('#v-' + view);
   if (!iss) { el.innerHTML = cover(null); return; }  // 첫 호 전: 빈 틀(표지)만
   if (!x) { el.innerHTML = cover(iss) + `<div class="empty">이 호를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`; return; }
   // v2는 표지를 '한 주'에만(다른 탭은 바로 본문 — 탭마다 한~두 화면, 결정 7)
-  el.innerHTML = m === 'v2' ? (view === 'week' ? cover(iss) : '') + SKV2.render(view, x, x._t) : cover(iss) + VIEWS[view](x, x.nums || {});
+  // v3(12/13 13:41 석스님 "처음에 바로 제목") — 표지 줄 없이 그 탭 글만. v2는 표지를 '한 주'에만
+  el.innerHTML = m === 'v3' ? SKV3.render(view, x, x._t) : m === 'v2' ? (view === 'week' ? cover(iss) : '') + SKV2.render(view, x, x._t) : cover(iss) + VIEWS[view](x, x.nums || {});
   gloss(el);
+  if (m === 'v3') SKV3.fitTitle(el);
 }
 function curDate() { const a = location.hash.replace(/^#/, '').split('/')[1]; return /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : ''; }
 function route() {
@@ -150,6 +156,6 @@ function bindTabs() {
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => { const d = curDate(); location.hash = b.dataset.v + (d ? '/' + d : ''); scrollTo(0, 0); });
 }
 bindTabs();
-$('#arch').onchange = ev => { const v = location.hash.replace(/^#/, '').split('/')[0] || ''; location.hash = (v || (MODE === 'v2' ? 'week' : 'story')) + '/' + ev.target.value; };
+$('#arch').onchange = ev => { const v = location.hash.replace(/^#/, '').split('/')[0] || ''; location.hash = (v || (MODE !== 'v1' ? 'week' : 'story')) + '/' + ev.target.value; };
 addEventListener('hashchange', route);
 route();
