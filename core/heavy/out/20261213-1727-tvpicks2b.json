@@ -1,0 +1,18 @@
+{
+ "id": "20261213-1727-tvpicks2b",
+ "name": "tvpicks",
+ "by": "차트 칸 업그레이드 2차(군집 표준오차 빠르게)",
+ "start": "2026-12-13T17:17:33+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 523,
+ "tail": [
+  "[notice] To update, run: pip install --upgrade pip",
+  "종목 517 기간 2004-01-02 ~ 2026-12-11",
+  "끝 514 초"
+ ],
+ "paths": [
+  "chart/db/tvpicks"
+ ],
+ "end": "2026-12-13T17:26:16+09:00"
+}
