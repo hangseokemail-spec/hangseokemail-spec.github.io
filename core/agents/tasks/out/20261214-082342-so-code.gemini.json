@@ -1,0 +1,57 @@
+{
+ "id": "20261214-082342-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261214-082342-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-14T08:34:19+09:00",
+ "finished": "2026-12-14T08:35:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "대체로 H9 목적에 맞게 기존 판정(today.py)을 재사용해 깔끔히 구현했으나, heavy/run.py의 동시 실행 경합과 삭제 파일 처리, digest.py의 출력 튜플 버그 및 예외 무시가 보입니다.",
+  "items": [
+   {
+    "where": "core/heavy/run.py 16-28, 56줄 (remote_done, main)",
+    "issue": "무거운 계산은 실행 시간이 긴데 remote_done()이 main() 시작 시점의 origin/main만 1회 확인합니다. 첫 req 실행이 끝나고 out/을 푸시하기 전에 두 번째 req가 푸시되어 병렬 워크플로가 뜨면, 두 번째 실행도 첫 req가 아직 원격 out/에 없는 것으로 보고 같은 req를 중복 실행해 결과·out 충돌이 그대로 발생합니다.",
+    "suggest": "근본적으로는 .github/workflows/heavy.yml에 concurrency 그룹(cancel-in-progress: false)을 두어 실행을 직렬화하고, run.py에서도 루프 내 각 req 실행 직전(remote_done)에 원격 main을 다시 확인하거나 push 전 단계에서 이미 out이 생긴 req를 건너뛰도록 보완하세요.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/heavy/run.py 48-49, 100-104줄 (changed, .paths)",
+    "issue": "changed(before, after)가 생성·수정뿐 아니라 삭제된 파일(before에는 있고 after에는 없는 키)까지 반환해 .paths와 files에 넣습니다. heavy.yml의 스테이징 방식이 단순 `git add \"$p\"`라면 삭제된 경로에서 `pathspec did not match any files`로 커밋·푸시가 실패할 수 있습니다.",
+    "suggest": "삭제 파일도 반영해야 한다면 heavy.yml이 `git add -A -- \"$p\"`를 쓰는지 확인하고, 실행 중 삭제된 파일은 올리지 않아야 한다면 changed()를 `sorted(k for k, v in after.items() if before.get(k) != v)`로 제한하세요.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/data/digest.py 1154줄 (main)",
+    "issue": "`print(f'...' if off else ('편지', zero_letter(d)))`에서 else 분기가 튜플 리터럴로 평가되어 발행 회차에서 0장일 때 `편지 <경로>` 대신 `('편지', '<경로>')` 튜플 repr이 출력됩니다.",
+    "suggest": "`if off: print(f'편지 없음 — ...')`와 `else: print('편지', zero_letter(d))`로 분리하세요.",
+    "severity": "low",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/digest.py 1091-1100줄 · core/tools/watchdog.py 47-54줄 · core/heavy/run.py 16-28줄",
+    "issue": "no_publish_slot, digest_due, remote_done 모두 `except Exception`을 로그·경고 없이 삼켜서, today.py 임포트·실행 오류나 `git fetch` 실패 시 원인 흔적 없이 구형 동작(휴일 오경보, 완료된 req 재실행)으로 조용히 되돌아갑니다. 또한 no_publish_slot과 digest_due는 호출될 때마다 `sys.path.insert(0, ...)`를 반복합니다.",
+    "suggest": "예외 블록에서 `sys.stderr`로 오류 한 줄을 남기거나(watchdog은 why에 실패 사유 병기), `sys.path` 추가는 경로 미포함 시 1회만 수행하도록 바꾸세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/tools/today.py 188, 198-208줄 (DIGEST_ENDS, digest_due_between)",
+    "issue": "DIGEST_ENDS가 core/data/digest.py의 WINDOWS 끝 시각을 그대로 복제해 두 곳 중 하나만 바뀔 여지가 있고, `lo.astimezone(KST)`는 tzinfo가 없는 naive datetime이 UTC 환경에서 들어오면 +9시간 어긋납니다.",
+    "suggest": "소화 창 끝 시각 상수를 한 곳(예: today.py)에만 두고 다른 쪽이 참조하게 하거나, digest_due_between 진입부에서 `tzinfo is None`인 경우 `.replace(tzinfo=KST)`로 명시 방어하세요.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
