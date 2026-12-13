@@ -1,0 +1,18 @@
+{
+ "id": "20261213-2224-turnpts2-sell",
+ "name": "turnpts2_sell",
+ "by": "변곡점 2차 종목 매도(Opus)",
+ "start": "2026-12-13T22:26:15+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 99,
+ "tail": [
+  "끝 dc_down 88 초",
+  "끝 shock_vol_up 98 초",
+  "끝 sell 98 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-13T22:27:54+09:00"
+}
