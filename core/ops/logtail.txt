@@ -1,4 +1,4 @@
-# 서버 작업 로그 끝 — 2026-12-13T11:14:29+09:00
+# 서버 작업 로그 끝 — 2026-12-13T15:09:30+09:00
 
 ## brief-precheck.log (끝 80줄)
 
@@ -100,12 +100,16 @@
 {"progress": {"cells": 339, "have": 330, "latest_have": 96, "latest_of": 100, "missing": 20, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 53, 'cg_mb': 121}
 
+===== 2026-12-13 12:45:31 KST earnings-collect (cron 12:40) =====
+{"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 26, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cg_mb': 128}
+
 ## 상태 state-signal.json · earnings-collect
-{"last_slot": "2026-12-13T09:40:00+09:00", "last_start": "2026-12-13T09:40:11.312351+09:00", "last_end": "2026-12-13T09:41:41.180953+09:00", "last_status": "ok", "last_ok": "2026-12-13T09:41:41.180953+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 2}, "oom_retry": 0, "init": "2026-12-05T10:47:01.486084+09:00"}
+{"last_slot": "2026-12-13T12:40:00+09:00", "last_start": "2026-12-13T12:45:31.071598+09:00", "last_end": "2026-12-13T12:45:45.545874+09:00", "last_status": "ok", "last_ok": "2026-12-13T12:45:45.545874+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 3}, "oom_retry": 0, "init": "2026-12-05T10:47:01.486084+09:00"}
 
 ## 줄 대기 표시(state/queue/earnings-collect): 없음
 
-## 실행 기록(state/log 최근 이틀) · earnings-collect 7줄
+## 실행 기록(state/log 최근 이틀) · earnings-collect 8줄
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "07:40", "start": "2026-12-12T07:52:06+09:00", "end": "2026-12-12T07:53:46+09:00", "sec": 100, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 50, "cg_mb": 75}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "09:40", "start": "2026-12-12T09:47:19+09:00", "end": "2026-12-12T09:48:55+09:00", "sec": 95, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 54, "cg_mb": 141}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "12:40", "start": "2026-12-12T12:41:38+09:00", "end": "2026-12-12T12:42:31+09:00", "sec": 52, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 49, "cg_mb": 529}
@@ -113,6 +117,7 @@
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "21:40", "start": "2026-12-12T21:41:27+09:00", "end": "2026-12-12T21:41:41+09:00", "sec": 14, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cg_mb": 86}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "07:40", "start": "2026-12-13T07:40:05+09:00", "end": "2026-12-13T07:40:17+09:00", "sec": 11, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cg_mb": 74}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "09:40", "start": "2026-12-13T09:40:11+09:00", "end": "2026-12-13T09:41:41+09:00", "sec": 89, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 53, "cg_mb": 121}
+{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "12:40", "start": "2026-12-13T12:45:31+09:00", "end": "2026-12-13T12:45:45+09:00", "sec": 14, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cg_mb": 128}
 
 ## earnings-collect-radar8.log (끝 80줄)
 
@@ -134,130 +139,114 @@
 
 ## deploy-site.log (끝 80줄)
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://56ffaa71.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://b9ce8ff8.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 307, 'cg_mb': 1086}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 305, 'cg_mb': 882}
 
-===== 2026-12-13 08:30:06 KST deploy-site (watch) =====
+===== 2026-12-13 14:50:57 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 12062개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 12174개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
 Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://8f2162c8.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://41b26605.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 312, 'cg_mb': 1106}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 313, 'cg_mb': 950}
 
-===== 2026-12-13 08:35:53 KST deploy-site (watch) =====
+===== 2026-12-13 14:53:47 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 12062개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 12181개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
 Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://11779b57.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://7158efa8.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 315, 'cg_mb': 925}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 336, 'cg_mb': 987}
 
-===== 2026-12-13 08:38:26 KST deploy-site (watch) =====
+===== 2026-12-13 14:58:13 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 12062개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 12181개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
 Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://47666f93.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://c8cfcc55.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 345, 'cg_mb': 897}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 341, 'cg_mb': 1007}
 
-===== 2026-12-13 08:43:37 KST deploy-site (watch) =====
+===== 2026-12-13 15:00:53 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 12062개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 12181개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
 Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://8949398e.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://6200332b.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 324, 'cg_mb': 851}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 341, 'cg_mb': 968}
 
-===== 2026-12-13 08:49:53 KST deploy-site (watch) =====
+===== 2026-12-13 15:03:33 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 12062개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 12181개 · 주소 바꾼 파일 41개 · 빠진 저장소 없음
 Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://9c3736f3.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://d04045ec.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 311, 'cg_mb': 798}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 322, 'cg_mb': 977}
 
 ## 상태 state-signal.json · deploy-site
-{"pending": {"why": "watch", "changed": ["guru13f@main:**", "hangseokemail-spec.github.io@main:**", "seoks@main:**", "top100@main:**"], "at": "2026-12-13T11:13:23.054133+09:00"}, "last_slot": "2026-12-12T13:17:00+09:00", "last_start": "2026-12-13T08:49:53.622390+09:00", "last_end": "2026-12-13T08:51:33.991878+09:00", "last_status": "ok", "last_ok": "2026-12-13T08:51:33.991878+09:00", "fail_streak"
+{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:**"], "at": "2026-12-13T15:08:11.449301+09:00"}, "last_slot": "2026-12-12T13:17:00+09:00", "last_start": "2026-12-13T15:03:33.750502+09:00", "last_end": "2026-12-13T15:05:12.519035+09:00", "last_status": "ok", "last_ok": "2026-12-13T15:05:12.519035+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 75}, "oom_re
 
 ## 줄 대기 표시(state/queue/deploy-site): 없음
 
-## 실행 기록(state/log 최근 이틀) · deploy-site 144줄
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T06:27:52+09:00", "end": "2026-12-13T06:29:27+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 315, "cg_mb": 1019}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T06:37:51+09:00", "end": "2026-12-13T06:39:30+09:00", "sec": 99, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 321, "cg_mb": 969}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T06:41:41+09:00", "end": "2026-12-13T06:43:20+09:00", "sec": 98, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 348, "cg_mb": 962}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T06:47:50+09:00", "end": "2026-12-13T06:49:29+09:00", "sec": 99, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 326, "cg_mb": 759}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T06:54:40+09:00", "end": "2026-12-13T06:56:14+09:00", "sec": 93, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 342, "cg_mb": 984}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T06:57:27+09:00", "end": "2026-12-13T06:59:04+09:00", "sec": 96, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 327, "cg_mb": 946}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T07:04:17+09:00", "end": "2026-12-13T07:05:55+09:00", "sec": 97, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 328, "cg_mb": 935}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T07:10:26+09:00", "end": "2026-12-13T07:12:08+09:00", "sec": 102, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 310, "cg_mb": 883}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T07:55:03+09:00", "end": "2026-12-13T07:56:36+09:00", "sec": 93, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 340, "cg_mb": 872}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:00:37+09:00", "end": "2026-12-13T08:02:19+09:00", "sec": 102, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 323, "cg_mb": 771}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:03:14+09:00", "end": "2026-12-13T08:04:47+09:00", "sec": 93, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 333, "cg_mb": 823}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:08:58+09:00", "end": "2026-12-13T08:10:34+09:00", "sec": 96, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 390, "cg_mb": 806}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:14:41+09:00", "end": "2026-12-13T08:16:16+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 316, "cg_mb": 734}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:22:24+09:00", "end": "2026-12-13T08:24:34+09:00", "sec": 130, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 315, "cg_mb": 1128}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:24:56+09:00", "end": "2026-12-13T08:26:30+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 307, "cg_mb": 1086}
+## 실행 기록(state/log 최근 이틀) · deploy-site 159줄
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:30:06+09:00", "end": "2026-12-13T08:31:43+09:00", "sec": 96, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 312, "cg_mb": 1106}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:35:53+09:00", "end": "2026-12-13T08:37:29+09:00", "sec": 96, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 315, "cg_mb": 925}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:38:26+09:00", "end": "2026-12-13T08:40:42+09:00", "sec": 136, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 345, "cg_mb": 897}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:43:37+09:00", "end": "2026-12-13T08:45:12+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 324, "cg_mb": 851}
 {"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T08:49:53+09:00", "end": "2026-12-13T08:51:33+09:00", "sec": 100, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 311, "cg_mb": 798}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T11:20:27+09:00", "end": "2026-12-13T11:22:07+09:00", "sec": 100, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 301, "cg_mb": 862}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T11:32:07+09:00", "end": "2026-12-13T11:33:42+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 330, "cg_mb": 851}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T12:14:43+09:00", "end": "2026-12-13T12:16:29+09:00", "sec": 105, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 325, "cg_mb": 831}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T12:34:54+09:00", "end": "2026-12-13T12:36:39+09:00", "sec": 105, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 323, "cg_mb": 631}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T13:13:40+09:00", "end": "2026-12-13T13:15:21+09:00", "sec": 101, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 318, "cg_mb": 695}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:03:44+09:00", "end": "2026-12-13T14:05:27+09:00", "sec": 103, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 346, "cg_mb": 1018}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:29:21+09:00", "end": "2026-12-13T14:31:05+09:00", "sec": 103, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 310, "cg_mb": 1035}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:32:58+09:00", "end": "2026-12-13T14:34:35+09:00", "sec": 97, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 337, "cg_mb": 935}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:35:34+09:00", "end": "2026-12-13T14:37:46+09:00", "sec": 132, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 330, "cg_mb": 915}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:40:35+09:00", "end": "2026-12-13T14:42:38+09:00", "sec": 123, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 305, "cg_mb": 882}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:50:57+09:00", "end": "2026-12-13T14:52:34+09:00", "sec": 97, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 313, "cg_mb": 950}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:53:47+09:00", "end": "2026-12-13T14:55:23+09:00", "sec": 96, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 336, "cg_mb": 987}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T14:58:13+09:00", "end": "2026-12-13T14:59:49+09:00", "sec": 96, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 341, "cg_mb": 1007}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T15:00:53+09:00", "end": "2026-12-13T15:02:32+09:00", "sec": 98, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 341, "cg_mb": 968}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-13T15:03:33+09:00", "end": "2026-12-13T15:05:12+09:00", "sec": 98, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 322, "cg_mb": 977}
 
 ## api-exec.log (끝 80줄)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 284, 'cg_mb': 277}
-
-===== 2026-12-13 01:54:27 KST api-exec (cron 01:50) =====
-2.1.337 (Claude Code)
-끝: 20261213-0110-수신기판정-20261213-0052-0107 · 0.28달러 · 5턴 · 올라온 지 20분 넘도록 B가 안 잡음
------ 끝: 성공 rc=0  메모리 {'rss_mb': 221, 'cg_mb': 569}
-
-===== 2026-12-13 02:01:00 KST api-exec (cron 02:00) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-13 02:11:00 KST api-exec (cron 02:10) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-13 02:21:35 KST api-exec (cron 02:20) =====
-건너뜀(skip_if — 이미 됨)
-
 ===== 2026-12-13 02:31:21 KST api-exec (cron 02:30) =====
 건너뜀(skip_if — 이미 됨)
 
@@ -323,19 +312,31 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 끝: 20261213-0840-수신기판정-20261213-0806 · 0.40달러 · 8턴 · 올라온 지 20분 넘도록 B가 안 잡음
 ----- 끝: 성공 rc=0  메모리 {'rss_mb': 244, 'cg_mb': 204}
 
+===== 2026-12-13 11:45:44 KST api-exec (queue) =====
+2.1.337 (Claude Code)
+끝: 20261213-0955-알파카-대조-텔레그램대체시험 · 1.36달러 · 33턴 · 올라온 지 20분 넘도록 B가 안 잡음
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 247, 'cg_mb': 495}
+
+===== 2026-12-13 13:26:37 KST api-exec (cron 13:20) =====
+2.1.337 (Claude Code)
+끝: 20261213-1050-서버예약-겹침대조 · 1.80달러 · 37턴 · 올라온 지 20분 넘도록 B가 안 잡음
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 274, 'cg_mb': 394}
+
+===== 2026-12-13 13:39:48 KST api-exec (cron 13:30) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-13 13:40:08 KST api-exec (cron 13:40) =====
+건너뜀(skip_if — 이미 됨)
+
 ## 상태 state-codex.json · api-exec
-{"last_slot": "2026-12-13T09:10:00+09:00", "last_start": "2026-12-13T09:15:38.864813+09:00", "last_end": "2026-12-13T09:16:37.099169+09:00", "last_status": "ok", "last_ok": "2026-12-13T09:16:37.099169+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 26}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
+{"last_slot": "2026-12-13T13:40:00+09:00", "last_start": "2026-12-13T13:40:08.428878+09:00", "last_end": "2026-12-13T13:40:11.570444+09:00", "last_status": "skip", "last_ok": "2026-12-13T13:40:11.570444+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 30}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
 
 ## 상태 state-slow.json · api-exec
 {"last_slot": "2026-12-09T18:10:00+09:00", "last_start": "2026-12-09T18:13:03.479535+09:00", "last_end": "2026-12-09T18:13:04.093558+09:00", "last_status": "skip", "last_ok": "2026-12-09T18:13:04.093558+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-09", "n": 7}, "oom_retry": 0, "init": "2026-12-09T15:08:02.200849+09:00"}
 
 ## 줄 대기 표시(state/queue/api-exec): 없음
 
-## 실행 기록(state/log 최근 이틀) · api-exec 40줄
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:10", "start": "2026-12-13T03:17:31+09:00", "end": "2026-12-13T03:17:34+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:20", "start": "2026-12-13T03:20:53+09:00", "end": "2026-12-13T03:20:56+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:30", "start": "2026-12-13T03:31:01+09:00", "end": "2026-12-13T03:31:04+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:40", "start": "2026-12-13T03:46:40+09:00", "end": "2026-12-13T03:46:41+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+## 실행 기록(state/log 최근 이틀) · api-exec 44줄
 {"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:50", "start": "2026-12-13T03:51:21+09:00", "end": "2026-12-13T03:51:24+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "api-exec", "lane": "codex", "why": "cron", "slot": "04:00", "start": "2026-12-13T04:02:50+09:00", "end": "2026-12-13T04:02:50+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "api-exec", "lane": "codex", "why": "cron", "slot": "04:10", "start": "2026-12-13T04:10:53+09:00", "end": "2026-12-13T04:10:56+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
@@ -352,124 +353,143 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 {"job": "api-exec", "lane": "codex", "why": "cron", "slot": "06:10", "start": "2026-12-13T06:10:55+09:00", "end": "2026-12-13T06:10:58+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "api-exec", "lane": "codex", "why": "cron", "slot": "07:00", "start": "2026-12-13T07:07:17+09:00", "end": "2026-12-13T07:07:18+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "api-exec", "lane": "codex", "why": "cron", "slot": "09:10", "start": "2026-12-13T09:15:38+09:00", "end": "2026-12-13T09:16:37+09:00", "sec": 58, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 244, "cg_mb": 204}
+{"job": "api-exec", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-13T11:45:44+09:00", "end": "2026-12-13T11:50:30+09:00", "sec": 286, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 247, "cg_mb": 495}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "13:20", "start": "2026-12-13T13:26:37+09:00", "end": "2026-12-13T13:31:07+09:00", "sec": 270, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 274, "cg_mb": 394}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "13:30", "start": "2026-12-13T13:39:48+09:00", "end": "2026-12-13T13:39:51+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "13:40", "start": "2026-12-13T13:40:08+09:00", "end": "2026-12-13T13:40:11+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 
 ## hq-letter-api.log (끝 80줄)
-건너뜀(skip_if — 이미 됨)
+편지 처리기: 결과 보고 1장 코드로 닫음(0원)
+편지 처리기: 편지 없음(남은 물음 없음)
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 49, 'cg_mb': 434}
 
-===== 2026-12-13 08:34:28 KST hq-letter-api (cron 08:30) =====
-2.1.337 (Claude Code)
-끝: 편지 1장 · 0.12달러 · 6턴
------ 끝: 성공 rc=0  메모리 {'rss_mb': 239, 'cg_mb': 317}
-
-===== 2026-12-13 08:43:26 KST hq-letter-api (watch) =====
+===== 2026-12-13 12:43:07 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 편지 처리기: 편지 없음(남은 물음 없음)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 19}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 23, 'cg_mb': 410}
 
-===== 2026-12-13 08:53:38 KST hq-letter-api (watch) =====
+===== 2026-12-13 13:18:56 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 끝: 편지 1장 · 0.09달러 · 3턴
------ 끝: 성공 rc=0  메모리 {'rss_mb': 225, 'cg_mb': 279}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 242, 'cg_mb': 471}
 
-===== 2026-12-13 08:56:05 KST hq-letter-api (watch) =====
+===== 2026-12-13 13:21:30 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 편지 처리기: 편지 없음(남은 물음 없음)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 152}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 211}
 
-===== 2026-12-13 08:59:34 KST hq-letter-api (cron 08:50) =====
+===== 2026-12-13 13:38:35 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+편지 처리기: 편지 없음(남은 물음 없음)
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 23, 'cg_mb': 23}
+
+===== 2026-12-13 13:42:37 KST hq-letter-api (cron 13:40) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-13 09:09:01 KST hq-letter-api (watch) =====
+===== 2026-12-13 14:14:11 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
-끝: 편지 1장 · 0.08달러 · 3턴
------ 끝: 성공 rc=0  메모리 {'rss_mb': 244, 'cg_mb': 423}
+편지 처리기: 결과 보고 1장 코드로 닫음(0원)
+끝: 편지 2장 · 0.10달러 · 3턴
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 244, 'cg_mb': 543}
 
-===== 2026-12-13 09:11:27 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 18}
-
-===== 2026-12-13 09:14:48 KST hq-letter-api (cron 09:10) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 22}
-
-===== 2026-12-13 09:22:02 KST hq-letter-api (cron 09:20) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 19}
-
-===== 2026-12-13 09:40:25 KST hq-letter-api (cron 09:40) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 23, 'cg_mb': 105}
-
-===== 2026-12-13 09:57:16 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 22, 'cg_mb': 61}
-
-===== 2026-12-13 10:04:30 KST hq-letter-api (cron 10:00) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 22, 'cg_mb': 20}
-
-===== 2026-12-13 10:32:21 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-끝: 편지 1장 · 0.11달러 · 5턴
------ 끝: 성공 rc=0  메모리 {'rss_mb': 240, 'cg_mb': 356}
-
-===== 2026-12-13 10:36:08 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음(남은 물음 없음)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 20}
-
-===== 2026-12-13 10:44:44 KST hq-letter-api (watch) =====
+===== 2026-12-13 14:20:34 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 편지 처리기: 결과 보고 1장 코드로 닫음(0원)
 편지 처리기: 편지 없음(남은 물음 없음)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 49, 'cg_mb': 520}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 49, 'cg_mb': 438}
 
-===== 2026-12-13 10:48:08 KST hq-letter-api (watch) =====
+===== 2026-12-13 14:23:44 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 편지 처리기: 편지 없음(남은 물음 없음)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 23, 'cg_mb': 501}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 421}
+
+===== 2026-12-13 14:38:58 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+편지 처리기: 결과 보고 1장 코드로 닫음(0원)
+끝: 편지 3장 · 0.09달러 · 3턴
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 251, 'cg_mb': 407}
+
+===== 2026-12-13 14:43:48 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+편지 처리기: 편지 없음(남은 물음 없음)
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 166}
+
+===== 2026-12-13 14:47:07 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+편지 처리기: 결과 보고 1장 코드로 닫음(0원)
+편지 처리기: 편지 없음(남은 물음 없음)
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 49, 'cg_mb': 257}
+
+===== 2026-12-13 14:49:31 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+끝: 편지 1장 · 0.11달러 · 6턴
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 248, 'cg_mb': 193}
+
+===== 2026-12-13 14:55:47 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+끝: 편지 1장 · 0.09달러 · 3턴
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 226, 'cg_mb': 411}
+
+===== 2026-12-13 15:06:37 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+끝: 편지 1장 · 0.10달러 · 4턴
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 258, 'cg_mb': 269}
+
+===== 2026-12-13 15:09:19 KST hq-letter-api (watch) =====
+2.1.337 (Claude Code)
+편지 처리기: 편지 없음(남은 물음 없음)
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 95}
 
 ## 상태 state-codex.json · hq-letter-api
-{"last_slot": "2026-12-13T10:00:00+09:00", "last_start": "2026-12-13T10:48:08.839433+09:00", "last_end": "2026-12-13T10:48:11.749744+09:00", "last_status": "ok", "last_ok": "2026-12-13T10:48:11.749744+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 51}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
+{"last_slot": "2026-12-13T13:40:00+09:00", "last_start": "2026-12-13T15:09:19.933668+09:00", "last_end": "2026-12-13T15:09:23.067666+09:00", "last_status": "ok", "last_ok": "2026-12-13T15:09:23.067666+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 78}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
 
 ## 줄 대기 표시(state/queue/hq-letter-api): 없음
 
-## 실행 기록(state/log 최근 이틀) · hq-letter-api 138줄
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "06:50", "start": "2026-12-13T06:50:21+09:00", "end": "2026-12-13T06:50:22+09:00", "sec": 1, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "07:00", "start": "2026-12-13T07:02:57+09:00", "end": "2026-12-13T07:02:57+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T08:06:03+09:00", "end": "2026-12-13T08:06:06+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 151}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "08:10", "start": "2026-12-13T08:12:58+09:00", "end": "2026-12-13T08:13:02+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "08:30", "start": "2026-12-13T08:34:28+09:00", "end": "2026-12-13T08:34:58+09:00", "sec": 30, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 239, "cg_mb": 317}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T08:43:26+09:00", "end": "2026-12-13T08:43:31+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 19}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T08:53:38+09:00", "end": "2026-12-13T08:54:00+09:00", "sec": 21, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 225, "cg_mb": 279}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T08:56:05+09:00", "end": "2026-12-13T08:56:08+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 152}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "08:50", "start": "2026-12-13T08:59:34+09:00", "end": "2026-12-13T08:59:37+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T09:09:01+09:00", "end": "2026-12-13T09:09:21+09:00", "sec": 19, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 244, "cg_mb": 423}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T09:11:27+09:00", "end": "2026-12-13T09:11:29+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 18}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "09:10", "start": "2026-12-13T09:14:48+09:00", "end": "2026-12-13T09:14:51+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 22}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "09:20", "start": "2026-12-13T09:22:02+09:00", "end": "2026-12-13T09:22:05+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 19}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "09:40", "start": "2026-12-13T09:40:25+09:00", "end": "2026-12-13T09:40:28+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 23, "cg_mb": 105}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T09:57:16+09:00", "end": "2026-12-13T09:57:20+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 61}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "10:00", "start": "2026-12-13T10:04:30+09:00", "end": "2026-12-13T10:04:33+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 20}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T10:32:21+09:00", "end": "2026-12-13T10:32:53+09:00", "sec": 31, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 240, "cg_mb": 356}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T10:36:08+09:00", "end": "2026-12-13T10:36:41+09:00", "sec": 32, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 20}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T10:44:44+09:00", "end": "2026-12-13T10:44:49+09:00", "sec": 5, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 49, "cg_mb": 520}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T10:48:08+09:00", "end": "2026-12-13T10:48:11+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 23, "cg_mb": 501}
+## 실행 기록(state/log 최근 이틀) · hq-letter-api 165줄
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T12:10:18+09:00", "end": "2026-12-13T12:10:54+09:00", "sec": 36, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 49, "cg_mb": 536}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T12:12:41+09:00", "end": "2026-12-13T12:13:15+09:00", "sec": 34, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 517}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T12:18:38+09:00", "end": "2026-12-13T12:18:44+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 49, "cg_mb": 142}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T12:21:18+09:00", "end": "2026-12-13T12:21:21+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 75}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T12:39:14+09:00", "end": "2026-12-13T12:39:21+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 49, "cg_mb": 434}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T12:43:07+09:00", "end": "2026-12-13T12:43:40+09:00", "sec": 33, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 23, "cg_mb": 410}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T13:18:55+09:00", "end": "2026-12-13T13:19:20+09:00", "sec": 24, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 242, "cg_mb": 471}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T13:21:30+09:00", "end": "2026-12-13T13:21:33+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 211}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T13:38:35+09:00", "end": "2026-12-13T13:38:37+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 23, "cg_mb": 23}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "13:40", "start": "2026-12-13T13:42:37+09:00", "end": "2026-12-13T13:42:40+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:14:11+09:00", "end": "2026-12-13T14:14:44+09:00", "sec": 32, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 244, "cg_mb": 543}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:20:34+09:00", "end": "2026-12-13T14:20:43+09:00", "sec": 9, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 49, "cg_mb": 438}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:23:44+09:00", "end": "2026-12-13T14:23:47+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 421}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:38:58+09:00", "end": "2026-12-13T14:39:37+09:00", "sec": 39, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 251, "cg_mb": 407}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:43:48+09:00", "end": "2026-12-13T14:43:55+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 166}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:47:07+09:00", "end": "2026-12-13T14:47:42+09:00", "sec": 35, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 49, "cg_mb": 257}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:49:31+09:00", "end": "2026-12-13T14:49:58+09:00", "sec": 26, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 248, "cg_mb": 193}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T14:55:47+09:00", "end": "2026-12-13T14:56:11+09:00", "sec": 24, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 226, "cg_mb": 411}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T15:06:37+09:00", "end": "2026-12-13T15:07:07+09:00", "sec": 29, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 258, "cg_mb": 269}
+{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-13T15:09:19+09:00", "end": "2026-12-13T15:09:23+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 95}
 
-## wrangler wrangler-2026-12-12_23-38-56_613.log (오류 둘레 0줄)
+## runner-log.log (끝 80줄)
 
-## wrangler wrangler-2026-12-12_23-44-08_813.log (오류 둘레 5줄)
+===== 2026-12-13 14:44:36 KST runner-log (queue) =====
+기록 2878줄 옮김, 상태 388개 작업
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 28, 'cg_mb': 67}
 
---- 2026-12-12T23:44:10.121Z debug
+## 상태 state-signal.json · runner-log
+{"last_slot": "2026-12-12T23:57:00+09:00", "last_start": "2026-12-13T14:44:36.396239+09:00", "last_end": "2026-12-13T14:44:56.377338+09:00", "last_status": "ok", "last_ok": "2026-12-13T14:44:56.377338+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-13", "n": 1}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
+
+## 줄 대기 표시(state/queue/runner-log): 없음
+
+## 실행 기록(state/log 최근 이틀) · runner-log 2줄
+{"job": "runner-log", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-12T10:21:20+09:00", "end": "2026-12-12T10:21:24+09:00", "sec": 3, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 26, "cg_mb": 15}
+{"job": "runner-log", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-13T14:44:36+09:00", "end": "2026-12-13T14:44:56+09:00", "sec": 19, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 28, "cg_mb": 67}
+
+## wrangler wrangler-2026-12-13_05-58-43_636.log (오류 둘레 0줄)
+
+## wrangler wrangler-2026-12-13_06-01-27_858.log (오류 둘레 5줄)
+
+--- 2026-12-13T06:01:29.311Z debug
 pages deploy: Not a git repository or git not available: Command failed: git rev-parse --is-inside-work-tree
 ---
 
 
-## wrangler wrangler-2026-12-12_23-50-29_548.log (오류 둘레 0줄)
+## wrangler wrangler-2026-12-13_06-04-05_742.log (오류 둘레 0줄)
 
