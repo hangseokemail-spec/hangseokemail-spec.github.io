@@ -91,8 +91,8 @@
 | `meaning.fork` | 필수 | 내일 갈림길 `{text,pid}` — `pid`는 `preds[]`의 예측 id. **12/15 판부터 `pid` 필수**(비면 잠금 막음 — 12/13 W50 확정 3, rules_by_date `fork_pid`) |
 | `meaning.stance` | 필수 | `bull·bear·neutral` (반대 리포트 고르기 기준) |
 | `meaning.basis` | 선택(12/15 판부터 권장) | 총평이 기댄 핫이슈 카드 id 목록(3~5개) — 07:40 `judge_diff.py diff`가 이 기사만 견주고(결정 15번), 화면 '근거 N위 ›' 링크의 보조 근거(결정 14번). 화면에 글로 나오지 않음 |
-| `hot[]` | 필수, 정확히 8 | 아래 표 |
-| `street[]` | 필수, 3 | `{broker,title,url,grade,thesis,view,target_dir,target_chg_pct,same_as_us,card}` — `view`·`target_dir`는 `up·keep·down·new·none`, **목표가 숫자 금지**(방향·변화율만, 판정 9), `same_as_us:false` 1편 이상(없으면 `contra_none:"반대 시각 없음(후보 0)"`) |
+| `hot[]` | 필수, 7~12건(12/8 12:25 — 우선순위 순, 몇 건은 rules_by_date `hot_score` 60↑ 장 수; 12/13 W50 정리로 옛 '정확히 8' 고침) | 아래 표 |
+| `street[]` | **폐지(12/8 12:25)** — 선택, 있어도 화면·검사 무시(checks.street_check는 없어도 통과). 옛 모양: 3편 | `{broker,title,url,grade,thesis,view,target_dir,target_chg_pct,same_as_us,card}` — `view`·`target_dir`는 `up·keep·down·new·none`, **목표가 숫자 금지**(방향·변화율만, 판정 9), `same_as_us:false` 1편 이상(없으면 `contra_none:"반대 시각 없음(후보 0)"`) |
 | `contra` | 필수 | `{text,would_show,target}` — 가장 강한 반론 한 단락 + '맞으려면 보여야 할 것'(`would_show`) + 반박 대상(`target` = `meaning`·`hot:N`) |
 | `ticker` | 선택 | 숫자 띠 `[{label,tok}]` (기본 S&P500·나스닥100·미10년·VIX·원/달러) |
 | `calendar` | 선택 | `[{date,time,what}]` (코드) |
@@ -268,7 +268,7 @@
 | 용어(12/9 ⑤) | `core/brief/glossary.json` 목록 용어가 핫이슈 본문 첫 등장에 괄호 풀이 없음 = 경고 — `rules.glossary_check` | `gloss` |
 | 해석만(12/9 ⑦) | `desk_reads` 숫자 되읽기(숫자 3개↑·비율 높음)·내부 말('문턱' 등) = 경고. 풍향계·심리·유동성 원본은 seoks `scripts/check_comments.py` | `comment` |
 | 새 형식(12/12 14:50) | `checks.layout2_check` — ① `grid`·`short` 모양과 글자 상한(3-1절) ② `short`·`grid.big`의 숫자 자리가 그 건 원래 글(big은 numrow까지)에 있는지 ③ `grid.big` 8칸 중복 0 ④ `ref.p` 범위(fact 줄 수·meaning 문단 수·wrong_if/link 있음)·`ref.s` 범위(src 수) ⑤ `dir`와 큰 숫자 부호(잠근 판 `nums`, 변화 계열만) ⑥ `short` 합 650자 넘음. **12/19 판까지 경고, 12/20 판부터 실패('고칠 것' — 잠금 HARD가 아니라 08:30을 막지 않음)**, `core/brief/balance.json` `layout2_at: "warn"·"fail"`로 전략실이 바꿈. 늘 경고: 총평(`meaning.why`)이 최근 5판 중앙값의 90% 미만 · 12/15 판부터 `debate`·`desk_reads.odds`가 있음 · `short` 합 575자 넘음(목표 500 안팎) | `layout2{hot,grid,short,short_len,why_len,why_med5,level,issues}` |
-| Lens 3개(12/9 18번) | 공개 뒤 `lens_pick.py`가 오늘 판과 겹치지 않는 논리 중요도 상위 3개만 `show`, 4위↓ `carry`(최대 2일), 보이는 논리마다 `about` 한 줄 | (lens 파일 `pick`) |
+| Lens 2개(12/9 18번 → 7판 12/10 11:35 `lens_pick.N_SHOW` 2, 12/13 W50 정리) | 공개 뒤 `lens_pick.py`가 오늘 판과 겹치지 않는 논리 중요도 상위 2개만 `show`, 3위↓ `carry`(최대 2일), 보이는 논리마다 `about` 한 줄 | (lens 파일 `pick`) |
 
 - 12/9 글 규칙의 **실패**는 `--pre`에서 '고칠 것', `--lock`에서는 `core/brief/balance.json` `rules_at_lock`이 `fail`(기본)이면 막고 `warn`이면 경고만 — 08:30을 지켜야 할 때 전략실이 바꾸는 스위치.
 
