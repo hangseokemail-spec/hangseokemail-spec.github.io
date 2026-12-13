@@ -1,31 +1,42 @@
 {
- "at": "2026-12-13T23:02:44+09:00",
+ "at": "2026-12-13T23:59:39+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-08-20-BABA",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 3,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0994,
-   "sec": 103.0
-  },
-  {
-   "key": "2026-04-16-SCHW",
+   "key": "2026-07-14-BAC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0252,
-   "sec": 73.8
+   "usd": 0.0334,
+   "sec": 86.8
   },
   {
-   "key": "2026-04-24-PG",
+   "key": "2026-07-15-JNJ",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0284,
+   "sec": 106.7
+  },
+  {
+   "key": "2026-08-20-WMT",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0311,
+   "sec": 98.0
+  },
+  {
+   "key": "2026-04-23-BX",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -33,71 +44,60 @@
    "check_ok": true,
    "errors": [],
    "usd": 0.0263,
-   "sec": 88.9
+   "sec": 90.0
   },
   {
-   "key": "2026-04-28-SAP",
+   "key": "2026-04-28-KO",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0352,
-   "sec": 95.0
+   "usd": 0.025,
+   "sec": 84.9
   },
   {
-   "key": "2026-04-30-COP",
+   "key": "2026-04-30-XOM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0291,
-   "sec": 85.0
+   "usd": 0.0275,
+   "sec": 92.5
   },
   {
-   "key": "2026-01-29-V",
+   "key": "2026-05-04-PLTR",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0241,
-   "sec": 96.8
+   "usd": 0.0247,
+   "sec": 85.8
   },
   {
-   "key": "2026-02-02-DIS",
+   "key": "2026-01-30-AXP",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0287,
-   "sec": 94.5
-  },
-  {
-   "key": "2026-02-17-PANW",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0243,
-   "sec": 85.4
+   "usd": 0.0282,
+   "sec": 91.9
   }
  ],
  "stop": "",
- "day_usd": 3.415,
- "month_usd": 9.921,
+ "day_usd": 3.639,
+ "month_usd": 10.145,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.037,
-  "sec_per_card": 90.3
+  "usd_per_card": 0.028,
+  "sec_per_card": 92.1
  }
 }

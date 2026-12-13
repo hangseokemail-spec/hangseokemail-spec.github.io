@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-13T23:55:08+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-04-30-XOM",
+ "usd": 0.0275,
+ "sec": 92.5,
+ "tokens_in": 2131,
+ "tokens_out": 1065,
+ "tokens": {
+  "in": 1507,
+  "out": 1065,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "XOM 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1507,
+   "out": 1065,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0275
+  }
+ ]
+}
