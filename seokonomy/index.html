@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>석코노미 — 일요일 주간 판정지</title>
+<title>석코노미</title>
 <meta name="description" content="일요일 07:00 한 번. 한 주 · 깊이 · 검증대 · 포트 점검 · 다음 대장 · 공부(12/20 2호부터 새 틀).">
 <meta name="theme-color" content="#edf1f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A1426'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23f3ead4'%3ES%3C/text%3E%3C/svg%3E">
@@ -216,7 +216,7 @@ body.v3.wide .bar,body.v3.wide nav.tabs,body.v3.wide main{max-width:1320px!impor
 body.v3.wide main{padding-bottom:0!important}
 body.v3.wide .sk-ver{position:fixed;right:10px;bottom:4px;margin:0!important;padding:0;font-size:11px!important;opacity:.7}
 article.v3w{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:0 34px;margin-top:16px;height:var(--v3h,820px);padding:0}
-article.v3w.week{grid-template-columns:minmax(0,330px) minmax(0,340px) minmax(0,1fr);gap:0 28px}
+article.v3w.week{grid-template-columns:minmax(0,330px) minmax(0,372px) minmax(0,1fr);gap:0 28px}
 .v3c{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px 12px 0}
 .v3w .v3-head{margin:0;padding-top:14px}
 .v3w .v3-head+*{margin-top:22px}
@@ -228,10 +228,44 @@ article.v3w.week{grid-template-columns:minmax(0,330px) minmax(0,340px) minmax(0,
 .v3w .v3c1 .v3-watch,.v3w .v3c2 .v3-box{margin-top:22px}
 .v3w .v3c1 .v3-w p{font-size:15px}
 .v3w .v3c2 .v3-side,.v3w .v3c1 .v3-side{border-top:2px solid var(--ink)}
-.v3w .v3c2 .v3-box p{font-size:15.5px;line-height:1.75}
-.v3w .v3c2 .v3-tbl td,.v3w .v3c2 .v3-tbl th{padding-top:6px;padding-bottom:6px}
+.v3w .v3c2 .v3-box p{font-size:15.5px;line-height:1.66;margin-bottom:12px}
+.v3w .v3c2 .v3-tbl td,.v3w .v3c2 .v3-tbl th{padding-top:5px;padding-bottom:5px}
+.v3w .v3c2 .v3-box{padding:14px 18px}
 .v3w.week .v3c1 .v3-side .v3-list li{font-size:15.5px;line-height:1.68;margin-bottom:10px}
 .v3w .v3-panel p{font-size:17px}
+
+/* ---- v3 한 화면 판 카드·떠 있는 창(12/13 14:38 "스크롤 안 내리고, 누르면 더 보이게") ---- */
+article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
+.v3-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:14px;align-content:stretch;overflow:hidden!important;padding:0!important}
+.v3-board.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v3-board.n1,.v3-board.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v3-board .v3-lead{grid-column:1/-1}
+.v3-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:4px 4px 12px 12px;padding:var(--v3cp,16px) 20px calc(var(--v3cp,16px) - 2px);min-height:0;overflow:hidden}
+.v3-card h2.v3-h{margin:0 0 10px!important;padding:0!important;border:0!important;font-size:20px;line-height:1.38;letter-spacing:-.03em;word-break:keep-all}
+.v3-card .v3-short{flex:0 1 auto;min-height:0;overflow:hidden}
+.v3-card .v3-short{font-size:var(--v3cf,16px);line-height:1.72;margin:0 0 10px;color:var(--ink2)}
+.v3-lead{background:transparent;border:0;border-top:2px solid var(--ink);border-radius:0;padding:14px 0 6px}
+.v3-lead .v3-short{font-family:var(--serif);font-weight:600;font-size:var(--v3lf,19px);line-height:1.75;color:var(--ink)}
+.v3-cn{position:absolute;top:12px;right:16px;margin:0!important;font-family:var(--serif);font-weight:900;font-size:22px!important;color:#d9c9cc;line-height:1!important}
+.v3-card .v3-cn+h2.v3-h{padding-right:28px!important}
+.v3-more{margin-top:auto;align-self:flex-start;border:1.5px solid var(--wine);background:transparent;color:var(--wine);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:34px}
+.v3-more:hover{background:var(--wine);color:#fff}
+.v3-col{border-top:3px solid var(--wine)}
+.v3-col h2.v3-h{font-size:22px}
+.v3-col .v3-short{font-size:16.5px}
+.v3-wl{margin-top:22px;border-top:2px solid var(--ink)}
+.v3-wl .v3-th{margin:10px 0 4px}
+.v3-wli{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--hair);background:transparent;padding:9px 18px 9px 0;font:inherit;cursor:pointer;position:relative;color:var(--ink)}
+.v3-wli::after{content:'›';position:absolute;right:4px;top:10px;color:var(--wine);font-weight:800}
+.v3-wli b{font-size:15px;font-weight:700;line-height:1.5;letter-spacing:-.015em}
+.v3-wli span{font-size:13px;color:var(--mute)}
+.v3-srcbtn{margin:16px 0 0!important}
+.v3-srcbtn .v3-more{border-color:var(--rule);color:var(--mute);font-size:13px;padding:3px 12px;min-height:28px}
+#v3ov{position:fixed;inset:0;z-index:60;background:rgba(20,35,46,.42);display:none;align-items:center;justify-content:center;padding:24px}
+#v3ov.on{display:flex}
+.v3-ovbox{position:relative;width:min(920px,100%);max-height:calc(100vh - 48px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg,#edf1f2);border-radius:16px;box-shadow:0 20px 60px rgba(20,35,46,.35);padding:30px 40px 28px}
+.v3-ovin>h2.v3-h:first-child{margin-top:0;padding-top:0;border-top:0}
+.v3-x{position:sticky;top:0;float:right;margin:-12px -20px 0 0;width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:2}
 </style>
 </head>
 <body>
@@ -257,11 +291,11 @@ article.v3w.week{grid-template-columns:minmax(0,330px) minmax(0,340px) minmax(0,
 <div id="pop" role="dialog" aria-live="polite"></div>
 <p class="sk-ver" style="margin:40px 0 24px;text-align:center;font-size:12px;color:var(--mute)">v3.0</p>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,.sk-sig,nav.tabs,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
+<script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,.sk-sig,nav.tabs,.v3-wli,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
 <script src="../brief/lib.js?v=11"></script>
 <script src="v2.js?v=3"></script>
-<script src="v3.js?v=6"></script>
-<script src="weekly.js?v=13"></script>
+<script src="v3.js?v=10"></script>
+<script src="weekly.js?v=15"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>

@@ -570,7 +570,10 @@ def private_part(ledger, sat, btext):
     for name, fn in (('global_tags', lambda: WP.global_tags(ledger, s)), ('unseen_cards', lambda: WP.unseen_cards(ledger, s, btext)),
                      ('calls_tone', lambda: WP.calls_tone(ledger, s)), ('lens_week', lambda: WP.lens_week(ledger, s))):
         try:
-            out[name] = fn()
+            v = fn()
+            if isinstance(v, tuple):   # calls_tone → (공개 집계, 회사별 신호)
+                v = {**(v[0] if isinstance(v[0], dict) else {}), 'by_company': v[1] if len(v) > 1 else None}
+            out[name] = v
         except Exception as e:  # noqa: BLE001
             out[name] = {'missing': f'{type(e).__name__}: {str(e)[:120]}'}
     return out

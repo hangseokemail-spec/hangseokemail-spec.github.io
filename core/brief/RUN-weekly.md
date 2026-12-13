@@ -2,6 +2,16 @@
 
 ## v3 제작 절차 — 1호 다시 엮음(12/13)·2호(12/20)부터 (2026-12-13 협의체 결정 · **이 절이 아래 일정 표와 'v2.1' 절의 옛 줄보다 우선한다. 잠금·공개 시각과 통과본 지문 절차는 아래 그대로**)
 
+> ### ★ 매주 협의체 없이 도는 길 (12/13 14:32 석스님 "매주 이런 회의 하지 않아도 이 퀄리티가 꾸준히") — 이 상자가 v3 절의 맨 위
+> 1. **금 23:00 재료 묶음**(코드, 토큰 0) `core/seokonomy/tools/week_pack.py` → `core/seokonomy/week/<토>-pack.json`(일간지 핫이슈 무리·Lens 바뀐 줄·리포트 목록·어닝콜 새 카드·숫자 표·만기 확인 거리·지난 호 물음·묶일 후보 8). 서버 `seokonomy-pack`(토 07:00 pool 뒤 한 번 더). 글로벌 리서치는 드라이브 「주간정리_<금>」(듀엣)을 읽는다.
+> 2. **토 08:35 쓰기 — 세 자리**: 지시문 `core/seokonomy/prompts/editor.md`(주제 채점·선정 → 한 주·세 산업·길목) · `writer.md`(깊이·겹쳐 읽기) · `chief.md`(합치기·겹침 없애기·관문 통과까지 고치기·얇은 호 판정). 기준서 `core/seokonomy/EDITOR.md` 하나만 읽으면 된다. **본보기 원고는 1호 v3** `core/seokonomy/issues/2026-12-12.json`.
+> 3. **관문**(코드) `core/seokonomy/tools/gate_v3.py` — 잠금(`lock.py --pre/--lock --weekly` → `weekly.py check_v3`)이 부른다. 구조·문장 사전(`style_v3.json`)·숫자 연결·keep 넷·분량·일간지 겹침·시점·탭 사이 중복. 실패면 잠금 막음.
+> 4. **품질 채점**(GPT Astra 6.3) `core/seokonomy/tools/judge_v3.py` — 서버 `seokonomy-judge` 토 11:05 묻기·15:30 읽기 → `core/seokonomy/check/judge-<토>.json`(pass·revise·thin). 일 05:00 2차가 이것과 윤문(뮤즈 — 연합 모임 장부)·반론(Dot)을 반영.
+> 5. **화면 규칙(12/13 14:34·14:38·14:38)**: 넓은 가로 화면(아이패드 프로 12.9 가로·모니터)은 탭마다 **스크롤 없는 한 판** — 탭마다 `lead`(150~190자)와 절(`h`)마다 `short`(90~130자)가 **필수**(카드에 보이는 유일한 글, 누르면 절 전체가 떠 있는 창). 한 주는 세 단(제목·달라진 것 / 성적표·숫자로 본 한 주 / 칼럼 카드·앞으로 볼 것). 절 카드는 탭당 6개까지, 넘치면 탭을 늘린다. 모든 글은 자간을 계산한 양쪽 정렬(공용 textfit, 석스님 '모든 것의 기본'), 가로폭은 한 판 폭에 맞춤.
+> 6. **피드백**: 석스님이 보고 말하면 `core/seokonomy/FEEDBACK.md` 절차대로 — 문장은 style_v3.json, 구조는 EDITOR.md, 주제는 `select.json` taste. 장부: `principles.json`·`map.json`·`questions.jsonl`·채점 장부.
+> 7. 협의체(의장+Opus 셋+Astra)는 석스님이 직접 시킬 때만 연다.
+
+
 설계는 `core/seokonomy/PLAN.md` 맨 위 'v3' 절, 근거는 `core/council/2026-12-13-seokonomy-v3/final.md`. 쓰기 전에 본보기 `core/council/2026-12-13-seokonomy-v3/issue-v3.json`의 같은 탭을 먼저 읽는다.
 
 **원고 모양**: `{"v":3,"issue","date","range","state","title","summary","tabs":[{"id","name","title","dek","blocks":[…]}],"nums","gloss","keep","revisions"}`.

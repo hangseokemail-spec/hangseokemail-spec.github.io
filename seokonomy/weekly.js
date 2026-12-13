@@ -144,7 +144,7 @@ async function show(v0, date) {
   // v3(12/13 13:41 석스님 "처음에 바로 제목") — 표지 줄 없이 그 탭 글만. v2는 표지를 '한 주'에만
   el.innerHTML = m === 'v3' ? SKV3.render(view, x, x._t) : m === 'v2' ? (view === 'week' ? cover(iss) : '') + SKV2.render(view, x, x._t) : cover(iss) + VIEWS[view](x, x.nums || {});
   gloss(el);
-  if (m === 'v3') { document.body.classList.toggle('wide', SKV3.MQ.matches); SKV3.fitWide(el); SKV3.fitTitle(el); }
+  if (m === 'v3') { document.body.classList.toggle('wide', SKV3.MQ.matches); SKV3.fitWide(el); SKV3.fitTitle(el); setTimeout(() => SKV3.fitWide(el), 500); }
 }
 function curDate() { const a = location.hash.replace(/^#/, '').split('/')[1]; return /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : ''; }
 function route() {

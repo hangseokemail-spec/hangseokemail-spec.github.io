@@ -15,6 +15,9 @@
   · '숫자 연결'(numlink_check 실패, 잠금 때). 손 숫자는 경고(주간지는 사실 칸이 따로 없음).
 v2.1(12/13 Astra 반영 — final.md 맨 위 ★ v2.1 절): 탭 다섯(공부는 next.study) · week.rethink · 깊이 hyp(필수)·novelty 다섯 물음
   — 빠지면 '고칠 것'(soft: --pre는 1로 끝나 편집장이 고치고, 잠금은 막지 않음). 문장 겹침·새 사실 몫은 보조 경고.
+v3(12/13 협의체 — core/council/2026-12-13-seokonomy-v3/final.md): 원고 v≥3이면 check()가 core/seokonomy/tools/gate_v3.py 하나로 잰다
+  (구조·문장 사전·숫자 연결·keep 넷·분량·일간지 겹침·시점·탭 사이). gate_v3 실패는 '잠금 기준: v3 …'로 HARD(잠금을 막음), 경고는 warns.
+  v3는 numfill·gate_v2(v2 칸 겹침)를 건너뛴다 — 숫자는 원고 nums에 이미 있다({{키}} 자리표). v1·v2 길은 한 줄도 바뀌지 않았다.
 """
 import datetime as dt
 import json
@@ -95,6 +98,34 @@ def _walk(x, path, out):
 
 def is_v2(doc):
     return isinstance(doc, dict) and str(doc.get('v') or '1') not in ('1', '')
+
+
+class _SkipV3(Exception):
+    """v3 원고는 잠금 때 숫자 연결 검사를 gate_v3에 맡긴다(cmd_lock 안에서만 씀)."""
+
+
+def is_v3(doc):
+    """v3 원고(12/13 협의체 — tabs[{id,name,title,blocks}] + nums + keep). v2·v1은 False."""
+    try:
+        return isinstance(doc, dict) and int(str(doc.get('v') or '1')) >= 3
+    except ValueError:
+        return False
+
+
+def check_v3(doc):
+    """v3 원고 → check()와 같은 모양 {'ok','errors','warns','stats'}. 실패는 HARD 머리말 '잠금 기준'을 달아 잠금을 막는다."""
+    try:
+        sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'seokonomy', 'tools')))
+        import gate_v3
+        g = gate_v3.check(doc, str(doc.get('date') or '')[:10] or None)
+    except Exception as e:  # noqa: BLE001 — 관문이 못 돌면 막는다(경고로 통과 없음)
+        return {'ok': False, 'errors': [f'잠금 기준: v3 관문 못 돎 {type(e).__name__}: {e}'[:200]], 'warns': [], 'stats': {}}
+    errs = [f"잠금 기준: v3 {x['rule']} {x['where']} — {x['why']}"[:240] for x in g['fails']]
+    warns = [f"v3 {x['rule']} {x['where']} — {x['why']}"[:240] for x in g['warns']]
+    st = g.get('stats') or {}
+    return {'ok': not errs, 'errors': errs, 'warns': warns, 'gate_v3': {'fails': len(g['fails']), 'warns': len(g['warns'])},
+            'stats': {'mode': st.get('mode'), 'numbers': st.get('numbers'), 'keep': st.get('keep'),
+                      'parts': [t.get('id') for t in doc.get('tabs') or [] if isinstance(t, dict)]}}
 
 
 def parts_of(doc):
@@ -199,6 +230,8 @@ def check(doc, mode='pre', asof=None):
     err, warn = [], []
     if not isinstance(doc, dict):
         return {'ok': False, 'errors': ['대기판 없음'], 'warns': [], 'stats': {}}
+    if is_v3(doc):   # 12/13 v3 — gate_v3 한 길(아래 v1·v2 줄은 그대로)
+        return check_v3(doc)
     PARTS = parts_of(doc)
     sm = (doc.get('summary') or '').strip()
     if not sm:
@@ -322,7 +355,7 @@ def cmd_pre(A):
     sat, reh, wr, asof, now = judge(A)
     doc, where = load_hold(A, wr)
     res = check(doc, 'pre', asof)
-    if is_v2(doc):   # 토 11:00 1차 푸시·일 06:30 2차 통과본에도 잠금과 똑같은 기준(결정 1)
+    if is_v2(doc) and not is_v3(doc):   # 토 11:00 1차 푸시·일 06:30 2차 통과본에도 잠금과 똑같은 기준(결정 1) — v3는 check()가 gate_v3로 다 잼
         import copy
         import numfill
         try:
@@ -372,26 +405,33 @@ def cmd_lock(A):
         print(f'대기판 없음({where}) — 잠그지 않음(그 주 휴간, 생기면 다음 시도에 잠금)')
         return 1
     doc = dict(doc)
-    doc.update({'v': 2 if is_v2(doc) else 1, 'date': sat, 'asof': doc.get('asof') or asof, 'state': 'locked', 'revisions': doc.get('revisions') or []})
+    doc.update({'v': int(doc['v']) if is_v3(doc) else 2 if is_v2(doc) else 1, 'date': sat, 'asof': doc.get('asof') or asof, 'state': 'locked', 'revisions': doc.get('revisions') or []})
     doc['issue'] = doc.get('issue') or issue_no(sat)
     if isinstance(doc['issue'], str):
         m = re.search(r'\d+', doc['issue'])
         doc['issue'] = int(m.group(0)) if m else issue_no(sat)
-    try:
-        filled, nums, errs = numfill.fill(doc, doc['asof'])
-    except Exception as e:  # noqa: BLE001
-        filled, nums, errs = doc, {}, [{'tok': '', 'path': '', 'why': f'numfill 실패: {type(e).__name__}: {e}'[:200]}]
-    filled['nums'] = {**(doc.get('nums') or {}), **(nums or {})}
-    ge, g = gate_v2(filled, sat, write=True)   # v2: fresh·seen 써 넣고, 걸린 탭·후보는 빼고, 호 전체 기준은 HARD
+    if is_v3(doc):   # v3 — 숫자는 원고 nums에 이미 있음({{키}}), v2 칸 겹침(gate_v2) 대신 check()의 gate_v3
+        filled, nums, errs, ge, g = doc, {}, [], [], None
+    else:
+        try:
+            filled, nums, errs = numfill.fill(doc, doc['asof'])
+        except Exception as e:  # noqa: BLE001
+            filled, nums, errs = doc, {}, [{'tok': '', 'path': '', 'why': f'numfill 실패: {type(e).__name__}: {e}'[:200]}]
+        filled['nums'] = {**(doc.get('nums') or {}), **(nums or {})}
+        ge, g = gate_v2(filled, sat, write=True)   # v2: fresh·seen 써 넣고, 걸린 탭·후보는 빼고, 호 전체 기준은 HARD
     res = check(filled, 'lock', doc['asof'])
     res['errors'] = [e for e in ge if e.startswith('잠금 기준')] + res['errors']
     res['warns'] = [e for e in ge if not e.startswith('잠금 기준')] + [f"숫자 빠짐 {x.get('path')}: ⟦{x.get('tok')}⟧ — {x.get('why')}" for x in errs] + res['warns']
     try:   # 12/13 Astra 🔴 숫자 연결 검사 — 지표·대상·기간·단위·값을 완성 문장과 대조(실패=잠금 막음, 경고=기록)
+        if is_v3(filled):   # v3는 gate_v3 ③이 같은 검사를 이미 했다(두 번 세지 않음)
+            raise _SkipV3
         sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'seokonomy', 'tools')))
         import numlink_check as NL
         nf, nw = NL.check(filled)
         res['errors'] += [f"숫자 연결 {x.get('tok')} {x.get('path')}: {x.get('why')}"[:240] for x in nf]
         res['warns'] += [f"숫자 연결(경고) {x.get('tok')} {x.get('path')}: {x.get('why')}"[:240] for x in nw]
+    except _SkipV3:
+        pass
     except Exception as e:  # noqa: BLE001
         res['warns'].append(f'숫자 연결 검사 못 돎: {type(e).__name__}: {str(e)[:120]}')
     hard = [e for e in res['errors'] if e.startswith(HARD)]
@@ -414,11 +454,12 @@ def cmd_lock(A):
 
 def headline_of(doc):
     s = doc.get('story') if isinstance(doc.get('story'), dict) else {}
-    return (doc.get('headline') or s.get('one') or '').strip()
+    return (doc.get('headline') or (doc.get('title') if is_v3(doc) else '') or s.get('one') or '').strip()   # v3 표지 제목은 title
 
 
 def reading_of(doc):
-    n = sum(len(s) for _, s in _walk({k: doc.get(k) for k in parts_of(doc)}, '', []))
+    body = doc.get('tabs') if is_v3(doc) else {k: doc.get(k) for k in parts_of(doc)}
+    n = sum(len(s) for _, s in _walk(body, '', []))
     return f'{max(3, round(n / 600))}분'
 
 
@@ -507,7 +548,8 @@ def cmd_release(A):
     idx = jload(ip, {}) or {}
     rows = [x for x in idx.get('issues') or [] if x.get('date') != sat]
     rows.append({'issue': doc.get('issue'), 'date': sat, 'headline': headline_of(doc), 'summary': (doc.get('summary') or '').strip(),
-                 'reading': reading_of(doc), 'range': doc.get('range') or '', 'pub': now.date().isoformat()})
+                 'reading': reading_of(doc), 'range': doc.get('range') or '', 'pub': now.date().isoformat(),
+                 **({'v': int(doc['v'])} if is_v3(doc) else {})})
     rows.sort(key=lambda x: x.get('date') or '', reverse=True)
     jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'issues': rows})
     np_ = register_preds(doc)

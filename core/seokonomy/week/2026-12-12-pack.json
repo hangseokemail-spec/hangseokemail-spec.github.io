@@ -11,7 +11,7 @@
   "2026-12-11",
   "2026-12-12"
  ],
- "made": "2026-12-13T14:39+09:00",
+ "made": "2026-12-13T14:47+09:00",
  "code": "core/seokonomy/tools/week_pack.py",
  "read_first": "집필 자리는 이 묶음과 core/seokonomy/PLAN.md 맨 위 v3 절, 본보기 core/seokonomy/issues/2026-12-12.json의 같은 탭만 읽고 시작한다. 숫자는 모두 {{키}} 자리표로(값·출처는 nums), 발표일이 이 주 밖인 사건은 이번 주 사건으로 쓰지 않는다.",
  "bundles": [

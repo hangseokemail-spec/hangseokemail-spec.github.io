@@ -53,22 +53,53 @@ window.SKV3 = (() => {
     const R = b => (BL[b.t] || BL.p)(b, N, TB);
     const blocks = tab.blocks || [];
     if (!WIDE()) return `<article class="v3">${head}${blocks.map(R).join('')}</article>`;
-    /* 넓은 가로 화면(아이패드 프로 12.9 가로·모니터 — 12/13 14:34 석스님 "가로형으로 한 페이지로"): 일간지 Front처럼 한 화면 판.
-       한 주: 왼쪽 단(제목·지난주와 달라진 것) · 가운데 단(숫자 성적표·숫자로 본 한 주) · 오른쪽 판(칼럼 — 안에서 스크롤).
-       다른 탭: 왼쪽 단(제목·머리글·앞으로 볼 것) · 오른쪽 판(본문 — 안에서 스크롤). 판 높이는 화면에 맞춤(fitWide). */
+    /* 넓은 가로 화면(아이패드 프로 12.9 가로·모니터 — 12/13 14:34·14:38 석스님 "가로형 한 페이지, 스크롤 안 내리고 필요한 걸 누르면 더 보이게"):
+       일간지 Front·핫이슈처럼 한 화면 판. 본문은 절(h)마다 카드(제목 + 요약 short) — 누르면 그 절 전체가 떠 있는 창(ov)으로.
+       한 주: 왼쪽 단(제목·지난주와 달라진 것) · 가운데 단(숫자 성적표·숫자로 본 한 주) · 오른쪽 단(칼럼 카드·앞으로 볼 것).
+       다른 탭: 왼쪽 단(제목·머리글·앞으로 볼 것) · 오른쪽 판(맨 위 넓은 카드 lead + 절 카드). */
+    OV = {};
+    const secs = [], intro = [];
+    let cur = null;
+    for (const b of blocks) { if (b.t === 'h') { cur = {h: b, blocks: []}; secs.push(cur); } else if (cur) cur.blocks.push(b); else intro.push(b); }
+    const watches = blocks.filter(b => b.t === 'watch'), srcs = blocks.filter(b => b.t === 'src');
+    const keep = b => b.t !== 'watch' && b.t !== 'src';
+    const reg = (k, html) => { OV[k] = html; return k; };   // 창에 띄울 글을 열쇠로 둠
+    const firstP = arr => { const p = arr.find(b => b.t === 'p' || b.t === 'est'); const t = p ? arr_(p.text)[0] : ''; return T(t); };
+    const more = (k, label) => `<button class="v3-more" data-ov="${k}">${label || '자세히'} ›</button>`;
+    const wrows = watches.flatMap(w => arr(w.rows)), WMAX = 4;   // 왼쪽 단이 한 화면을 넘지 않게 넷까지, 나머지는 '전부 보기'
+    const wlist = wrows.length ? `<div class="v3-wl"><h3 class="v3-th">앞으로 볼 것</h3>${wrows.slice(0, WMAX).map((r, i) =>
+      `<button class="v3-wli" data-ov="${reg('w' + i, BL.watch({h: '앞으로 볼 것', rows: [r]}, N))}"><b>${F(r.what, N)}</b>${r.when ? `<span>${F(r.when, N)}</span>` : ''}</button>`).join('')}${wrows.length > WMAX ? `<p class="v3-srcbtn">${more(reg('wall', BL.watch({h: '앞으로 볼 것', rows: wrows}, N)), `전부 보기(${wrows.length})`)}</p>` : ''}</div>` : '';
+    const srcBtn = srcs.length ? `<p class="v3-srcbtn">${more(reg('src', srcs.map(R).join('')), '출처')}</p>` : '';
     if (tab.id === 'week') {
       const pair = blocks.find(b => b.t === 'pair');
-      const hIdx = blocks.findIndex(b => b.t === 'h');
-      const pre = blocks.slice(0, hIdx < 0 ? blocks.length : hIdx).filter(b => b !== pair);
-      const col = hIdx < 0 ? [] : blocks.slice(hIdx);
+      const pre = intro.filter(b => b !== pair && keep(b));
+      const col = secs[0];
+      const colHtml = col ? `<div class="v3-card v3-col">${H(col.h.text, N)}<p class="v3-short">${F(col.h.short || firstP(col.blocks), N)}</p>${more(reg('col', H(col.h.text, N) + col.blocks.filter(keep).map(R).join('')), '칼럼 전문')}</div>` : '';
       return `<article class="v3 v3w week"><div class="v3c v3c1">${head}${pair && pair.left ? side(pair.left, N, TB) : ''}</div>
         <div class="v3c v3c2">${pair && pair.right ? side(pair.right, N, TB) : ''}${pre.map(R).join('')}</div>
-        <div class="v3c v3c3 v3-panel">${col.map(R).join('')}</div></article>`;
+        <div class="v3c v3c3">${colHtml}${wlist}${srcBtn}</div></article>`;
     }
-    const isSide = b => b.side || b.t === 'watch';
-    return `<article class="v3 v3w"><div class="v3c v3c1">${head}${blocks.filter(isSide).map(R).join('')}</div>
-      <div class="v3c v3c3 v3-panel">${blocks.filter(b => !isSide(b)).map(R).join('')}</div></article>`;
+    const leadTxt = tab.lead || firstP(intro);
+    const leadCard = `<div class="v3-card v3-lead"><p class="v3-short">${F(leadTxt, N)}</p>${intro.filter(keep).length ? more(reg('intro', intro.filter(keep).map(R).join('')), '처음부터 읽기') : ''}</div>`;
+    const cards = secs.map((c, i) => `<div class="v3-card"><p class="v3-cn">${i + 1}</p>${H(c.h.text, N)}<p class="v3-short">${F(c.h.short || firstP(c.blocks), N)}</p>${more(reg('s' + i, H(c.h.text, N) + c.blocks.filter(keep).map(R).join('')))}</div>`).join('');
+    return `<article class="v3 v3w"><div class="v3c v3c1">${head}${wlist}${srcBtn}</div>
+      <div class="v3c v3-board n${secs.length}">${leadCard}${cards}</div></article>`;
   }
+  let OV = {};
+  const arr_ = v => Array.isArray(v) ? v : [v];
+  /* 떠 있는 창: 카드의 '자세히 ›'를 누르면 그 절 전체 — 창 안에서만 스크롤, 바깥·닫기·Esc로 닫음 */
+  function openOv(k) {
+    const html = OV[k]; if (!html) return;
+    let ov = document.getElementById('v3ov');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'v3ov'; ov.innerHTML = '<div class="v3-ovbox" role="dialog" aria-modal="true"><button class="v3-x" aria-label="닫기">×</button><div class="v3-ovin v3"></div></div>'; document.body.appendChild(ov);
+      ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.v3-x')) closeOv(); }); }
+    const inner = ov.querySelector('.v3-ovin'); inner.innerHTML = html; ov.classList.add('on'); inner.scrollTop = 0; ov.querySelector('.v3-ovbox').scrollTop = 0;
+    if (typeof gloss === 'function') gloss(inner);
+  }
+  function closeOv() { const ov = document.getElementById('v3ov'); if (ov) ov.classList.remove('on'); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ov]'); if (b && !b.closest('#v3ov')) { e.preventDefault(); openOv(b.dataset.ov); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
+  addEventListener('hashchange', closeOv);
   const MQ = matchMedia('(min-width: 1180px) and (min-height: 680px)');
   const WIDE = () => MQ.matches;
   /* 판 높이: 화면 아래까지(넓은 화면만). 단마다 안에서 스크롤 */
@@ -76,6 +107,12 @@ window.SKV3 = (() => {
     (root || document).querySelectorAll('article.v3w').forEach(a => {
       const top = a.getBoundingClientRect().top + scrollY;
       a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
+      // 화면이 낮으면(사파리 도구 막대 등) 카드 글이 잘리지 않게 글 크기를 한 단계씩 줄임(16→14px, 맨 위 큰 카드 19→16px)
+      const cut = () => [...a.querySelectorAll('.v3-card .v3-short')].some(x => x.scrollHeight > x.clientHeight + 1);
+      for (const [cf, lf, cp] of [[16, 19, 16], [15.5, 18, 14], [15, 17, 12], [14.5, 16, 10], [14, 15.5, 9]]) {
+        a.style.setProperty('--v3cf', cf + 'px'); a.style.setProperty('--v3lf', lf + 'px'); a.style.setProperty('--v3cp', cp + 'px');
+        if (!cut()) break;
+      }
     });
   }
   /* 제목을 가로선 길이에 맞춘다: 한 줄로 34~54px 안에서 꽉 차면 한 줄, 아니면 가운데 가까운 띄어쓰기에서 두 줄로 나누고
@@ -130,6 +167,6 @@ window.SKV3 = (() => {
     });
   }
   let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fitWide(); fitTitle(); }, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTitle());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitWide(); fitTitle(); });
   return {render, fitTitle, fitWide, MQ};
 })();

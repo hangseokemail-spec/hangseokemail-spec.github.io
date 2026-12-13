@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""석코노미 v3 코드 시험 — gate_v3(관문)·week_pack(재료 묶음)·judge_v3(판정 일감)·weekly.py v3 잠금 길.
+
+    python3 core/seokonomy/tools/test_v3.py          (표준 라이브러리 unittest — 허브 파일은 읽기만, 쓰는 것은 임시 폴더)
+본보기 1호(core/seokonomy/issues/2026-12-12.json)가 관문을 통과해야 하고, 일부러 망가뜨린 사본은 그 칸에서 걸려야 한다.
+"""
+import copy
+import datetime as dt
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, 'core', 'brief', 'tools'))
+
+import gate_v3 as G      # noqa: E402
+import judge_v3 as J     # noqa: E402
+import week_pack as W    # noqa: E402
+
+ISSUE = os.path.join(ROOT, 'core', 'seokonomy', 'issues', '2026-12-12.json')
+SAT = dt.date(2026, 12, 12)
+_ONE = None
+
+
+def one():
+    global _ONE
+    if _ONE is None:
+        with open(ISSUE, encoding='utf-8') as f:
+            _ONE = json.load(f)
+    return copy.deepcopy(_ONE)
+
+
+def rules(res, level='fails'):
+    return {x['rule'] for x in res[level]}
+
+
+def tab(doc, tid):
+    return next(t for t in doc['tabs'] if t['id'] == tid)
+
+
+class GateTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.base = G.check(one(), SAT)
+
+    def test_issue1_passes(self):
+        r = self.base
+        self.assertTrue(r['ok'], [f"{x['rule']} {x['where']} {x['why']}" for x in r['fails']])
+        self.assertEqual(r['stats']['mode'], 'regular')
+        self.assertEqual(r['stats']['numbers']['undefined'], 0)
+        self.assertEqual(r['stats']['numbers']['numlink_fail'], 0)
+
+    def test_issue1_known_warnings(self):
+        w = {(x['rule'], x['where']) for x in self.base['warns']}
+        self.assertIn(('⑤분량', 'week.칼럼'), w)            # 칼럼 2,011자 < 2,200
+        self.assertIn(('④keep', 'keep.checks'), w)          # 확인 거리 넷
+        self.assertIn(('⑧탭 사이', 'wk_n213'), w)           # 범용 낸드 — 한 주·깊이에 함께(결정문 11절이 남긴 넷 가운데 하나)
+
+    def test_structure(self):
+        d = one()
+        d['v'] = 2
+        self.assertIn('①구조', rules(G.check(d, SAT)))
+        d = one()
+        d['tabs'][0], d['tabs'][1] = d['tabs'][1], d['tabs'][0]
+        r = G.check(d, SAT)
+        self.assertTrue(any(x['where'] == 'tabs[0]' for x in r['fails']))
+        d = one()
+        tab(d, 'depth')['blocks'].append({'t': 'chart', 'text': 'x'})
+        self.assertTrue(any('모르는 블록' in x['why'] for x in G.check(d, SAT)['fails']))
+        d = one()
+        tab(d, 'depth')['blocks'].append({'t': 'table', 'cols': ['a', 'b', 'c', 'd', 'e'], 'rows': [['1', '2', '3', '4', '5']]})
+        self.assertTrue(any('네 칸까지' in x['why'] for x in G.check(d, SAT)['fails']))
+        d = one()
+        d['summary'] = '값이 올랐다. 손님은 다른 길을 찾는다…'
+        self.assertTrue(any(x['where'] == 'summary' for x in G.check(d, SAT)['fails']))
+        d = one()
+        d['title'] = '짧은 제목'
+        self.assertTrue(any(x['where'] == 'title' for x in G.check(d, SAT)['fails']))
+        d = one()
+        tab(d, 'core')['title'] = ''
+        self.assertTrue(any(x['where'] == 'core.title' for x in G.check(d, SAT)['fails']))
+
+    def test_style_and_holdings(self):
+        d = one()
+        tab(d, 'week')['blocks'].append({'t': 'p', 'text': '이 업종이 다음 대장이 될 것이다.'})
+        self.assertIn('②문장', rules(G.check(d, SAT)))
+        d = one()
+        tab(d, 'week')['blocks'].append({'t': 'p', 'text': '지금은 비중 확대 할 때다.'})
+        self.assertTrue(any('매매' in x['why'] for x in G.check(d, SAT)['fails']))
+
+    def test_numbers(self):
+        d = one()
+        tab(d, 'week')['blocks'].append({'t': 'p', 'text': '어떤 값은 {{zz_n999}} 움직였다.'})
+        r = G.check(d, SAT)
+        self.assertTrue(any(x['where'] == 'zz_n999' for x in r['fails']))
+        d = one()
+        tab(d, 'week')['blocks'].append({'t': 'p', 'text': '10년물은 ⟦us10y|d5|bp⟧ 움직였다.'})
+        self.assertTrue(any('⟦' in x['why'] for x in G.check(d, SAT)['fails']))
+
+    def test_keep(self):
+        for k in ('q', 'q_also', 'fix', 'checks', 'new'):
+            d = one()
+            d['keep'].pop(k)
+            self.assertTrue(any(x['where'].startswith(f'keep.{k}') for x in G.check(d, SAT)['fails']), k)
+        d = one()
+        d['keep']['new'] = d['keep']['new'][:2]
+        self.assertTrue(any(x['where'] == 'keep.new' for x in G.check(d, SAT)['fails']))
+        d = one()   # 다른 이름(changed·watch)도 받는다
+        d['keep']['changed'] = d['keep'].pop('fix')
+        d['keep']['watch'] = d['keep'].pop('checks')[:3]
+        r = G.check(d, SAT)
+        self.assertFalse(any(x['rule'] == '④keep' for x in r['fails']), r['fails'])
+
+    def test_length_and_watch(self):
+        d = one()
+        w = tab(d, 'week')['blocks']
+        h = next(i for i, b in enumerate(w) if b['t'] == 'h')
+        tab(d, 'week')['blocks'] = w[:h + 1] + [{'t': 'p', 'text': '짧은 칼럼이다.'}] + [b for b in w[h + 1:] if b['t'] not in ('p', 'est')]
+        self.assertTrue(any(x['where'] == 'week.칼럼' for x in G.check(d, SAT)['fails']))
+        d = one()
+        wb = next(b for b in tab(d, 'depth')['blocks'] if b['t'] == 'watch')
+        wb['rows'][0]['when'] = ''
+        self.assertTrue(any('날짜(when)' in x['why'] for x in G.check(d, SAT)['fails']))
+
+    def test_thin_issue(self):
+        d = one()
+        d['tabs'] = [tab(d, 'week'), tab(d, 'next')]
+        r = G.check(d, SAT)
+        self.assertEqual(r['stats']['mode'], 'thin')
+        self.assertFalse(any('빠진 탭' in x['why'] for x in r['warns']))
+        self.assertFalse(any(x['rule'] == '①구조' for x in r['fails']), r['fails'])
+
+    def test_time_check(self):
+        d = one()
+        tab(d, 'depth')['blocks'].insert(0, {'t': 'p', 'text': '이번 주 11/20 발표에서 넷앱은 전망을 올렸다.'})
+        r = G.check(d, SAT)
+        self.assertTrue(any(x['rule'] == '⑦시점' and '11/20' in x['why'] for x in r['warns']))
+        d = one()
+        tab(d, 'depth')['blocks'].insert(0, {'t': 'p', 'text': '넷앱은 이번 주 실적에서 이익률이 내렸다고 밝혔다.'})
+        r = G.check(d, SAT)
+        self.assertTrue(any(x['rule'] == '⑦시점' and '넷앱' in x['why'] for x in r['warns']))   # 넷앱 발표일 12/1 — 그 주 밖
+
+    def test_overlap_reuses_overlap_check(self):
+        ov = self.base['stats']['overlap']
+        self.assertEqual(len(ov['editions']), 5)
+        d = one()   # 깊이를 일간지 문장으로만 채우면 재탕으로 걸린다
+        import overlap_check as OC
+        _, bs = OC._brief(OC.week_editions('2026-12-12'))
+        sents = [s for _, s, _, _ in bs if len(s) > 30][:20]
+        dep = tab(d, 'depth')
+        dep['blocks'] = [b for b in dep['blocks'] if b['t'] not in ('p', 'est')] + [{'t': 'p', 'text': ' '.join(sents)}]
+        r = G.check(d, SAT)
+        self.assertTrue(any(x['rule'] == '⑥일간지' and x['where'] == 'depth' for x in r['fails']), r['stats']['overlap']['tabs'].get('depth'))
+
+
+class WeekPackTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pack, cls.priv = W.build(SAT, None, dt.datetime(2026, 12, 11, 23, 0, tzinfo=W.KST))
+
+    def test_shape(self):
+        p = self.pack
+        self.assertEqual(p['sat'], '2026-12-12')
+        self.assertEqual(p['range'], '12/6~12/12')
+        for k in ('bundles', 'brief', 'lens', 'reports', 'earnings', 'tables', 'due', 'questions', 'global', 'brain', 'private'):
+            self.assertIn(k, p)
+        self.assertIn('private', p['missing'])   # --ledger 없이도 돈다
+        self.assertEqual(p['global']['doc_name'], '주간정리_20261211')
+        self.assertNotIn('text', json.dumps(p['global'], ensure_ascii=False).lower().replace('json_copy', ''))
+
+    def test_brief_groups(self):
+        b = self.pack['brief']
+        self.assertEqual(len(b['editions']), 5)
+        self.assertTrue(all(g['items'] for g in b['groups']))
+        self.assertNotIn('{{', json.dumps(b['groups'][0]['items'][0]['fact'], ensure_ascii=False))   # 토큰을 값으로 풀었다
+
+    def test_bundles(self):
+        bs = self.pack['bundles']
+        self.assertTrue(0 < len(bs) <= 8)
+        self.assertEqual([b['score'] for b in bs], sorted((b['score'] for b in bs), reverse=True))
+        for b in bs:
+            self.assertGreaterEqual(len(b['industries']), 3)
+            self.assertGreaterEqual(len(b['days']), 2)
+            self.assertGreaterEqual(len({(f['date'], f['ind']) for f in b['facts']}), 3)
+        again, _ = W.build(SAT, None, dt.datetime(2026, 12, 11, 23, 0, tzinfo=W.KST))   # 같은 입력 = 같은 결과
+        self.assertEqual([(b['topic'], b['score']) for b in again['bundles']], [(b['topic'], b['score']) for b in bs])
+
+    def test_earnings_new_only_in_week(self):
+        for c in self.pack['earnings']['new']:
+            self.assertTrue('2026-12-06' <= c['call_date'] <= '2026-12-12', c)
+        self.assertTrue(all(c['call_date'] < '2026-12-06' for c in self.pack['earnings']['recent_20d']))
+
+    def test_parse_when(self):
+        b = dt.date(2026, 12, 12)
+        self.assertEqual(W.parse_when('미국 12/17 장 마감 뒤(한국 12/18 아침)', b), dt.date(2026, 12, 17))
+        self.assertEqual(W.parse_when('2027-01-29', b), dt.date(2027, 1, 29))
+        self.assertEqual(W.parse_when('1월 말~2월 초', b), dt.date(2027, 1, 28))
+        self.assertEqual(W.parse_when('2027-01 말~02 초', b), dt.date(2027, 1, 28))
+        self.assertIsNone(W.parse_when('다음 실적 발표', b))
+
+    def test_due_next_week(self):
+        p, _ = W.build(dt.date(2026, 12, 19), None)
+        due = p['due']['due']
+        self.assertTrue(any('마이크론' in str(r['what']) and r['due'] == '2026-12-17' for r in due))
+        self.assertTrue(p['questions'] and p['questions'][0]['q'])
+
+    def test_ledger_private(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            p, priv = W.build(SAT, tmp)
+            self.assertIn('path', p['private'])
+            self.assertEqual(sorted(priv), ['calls_tone', 'global_tags', 'lens_week', 'unseen_cards'])
+            self.assertTrue(all(isinstance(v, dict) for v in priv.values()))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_saturday_of(self):
+        self.assertEqual(W.saturday_of(dt.date(2026, 12, 11)), SAT)   # 금 23:00
+        self.assertEqual(W.saturday_of(dt.date(2026, 12, 13)), SAT)   # 일
+        self.assertEqual(W.saturday_of(SAT), SAT)
+
+
+class JudgeTest(unittest.TestCase):
+    def test_ask_and_read(self):
+        tmp = tempfile.mkdtemp()
+        old = (J.ROOT, J.OUT)
+        try:
+            d = one()
+            d['date'] = '2026-12-19'   # 1호가 아닌 원고 → 본보기 발췌가 붙는다
+            src = os.path.join(tmp, 'x.json')
+            with open(src, 'w', encoding='utf-8') as f:
+                json.dump(d, f, ensure_ascii=False)
+            out = os.path.join(tmp, 'req.json')
+            self.assertEqual(J.cmd_ask([src, '--out', out]), 0)
+            with open(out, encoding='utf-8') as f:
+                req = json.load(f)
+            self.assertEqual(req['id'], '20261219-gpt-석코노미판정')
+            self.assertEqual((req['to'], req['model'], req['rules'], req['want']), ('gpt', 'gpt-6.3-astra', 'review', 'json'))
+            self.assertLess(len(req['prompt'].encode('utf-8')), 110_000)
+            self.assertIn('본보기 1호', req['prompt'])
+            self.assertIn('셀렉션 평가 틀', req['prompt'])
+            self.assertIn('여덟 물음', req['prompt'])
+            J.ROOT, J.OUT = tmp, os.path.join(tmp, 'out')
+            self.assertEqual(J.cmd_read(['--sat', '2026-12-19']), 1)   # 아직 결과 없음
+            os.makedirs(J.OUT)
+            with open(os.path.join(J.OUT, f"{req['id']}.gpt.json"), 'w', encoding='utf-8') as f:
+                json.dump({'id': req['id'], 'model': 'codex:gpt-6.3-astra', 'finished': '2026-12-19T13:00+09:00',
+                           'result': {'score': 77.4, 'verdict': 'REVISE', 'items': [{'tab': 'depth', 'what': '장면 없음', 'fix': '병원 장면'}]}}, f, ensure_ascii=False)
+            self.assertEqual(J.cmd_read(['--sat', '2026-12-19']), 0)
+            with open(os.path.join(tmp, 'core', 'seokonomy', 'check', 'judge-2026-12-19.json'), encoding='utf-8') as f:
+                got = json.load(f)
+            self.assertEqual((got['score'], got['verdict'], got['by_tab']), (77, 'revise', {'depth': 1}))
+        finally:
+            J.ROOT, J.OUT = old
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class WeeklyLockV3Test(unittest.TestCase):
+    """weekly.py(= lock.py --weekly) v3 길: 검사 → 잠금(v 3 그대로) → 공개(index에 title·v) — 임시 폴더에서."""
+
+    def test_lock_release(self):
+        import weekly as WK
+        tmp = tempfile.mkdtemp()
+        old = WK.ROOT
+        try:
+            shutil.copy(os.path.join(ROOT, 'projects.json'), os.path.join(tmp, 'projects.json'))
+            os.makedirs(os.path.join(tmp, 'core', 'fusion'))
+            WK.ROOT = tmp
+            d = one()
+            for k in ('state', 'locked_at', 'published_at'):
+                d.pop(k, None)
+            WK.jsave(os.path.join(tmp, 'core', 'seokonomy', 'hold', '2026-12-12', 'seokonomy.json'), d)
+            A = ['--date', '2026-12-12', '--now', '2026-12-13T06:40']
+            self.assertEqual(WK.cmd_pre(['--pre'] + A), 0)
+            self.assertEqual(WK.cmd_lock(['--lock', '--date', '2026-12-12', '--now', '2026-12-13T06:50']), 0)
+            lk = WK.jload(os.path.join(tmp, 'core', 'seokonomy', 'locked', '2026-12-12.json'))
+            self.assertEqual(lk['v'], 3)
+            self.assertTrue(lk['checks']['ok'])
+            self.assertEqual(lk['nums'], d['nums'])   # v3는 numfill을 건너뛴다 — 숫자 그대로
+            self.assertEqual(WK.cmd_release(['--date', '2026-12-12', '--now', '2026-12-13T06:57']), 0)
+            ix = WK.jload(os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json'))
+            row = ix['issues'][0]
+            self.assertEqual((row['headline'], row['v']), (d['title'], 3))
+            # keep이 비면 잠금이 막힌다(HARD '잠금 기준: v3 …')
+            bad = copy.deepcopy(d)
+            bad['keep'] = {}
+            WK.jsave(os.path.join(tmp, 'core', 'seokonomy', 'hold', '2026-12-19', 'seokonomy.json'), dict(bad, date='2026-12-19'))
+            self.assertEqual(WK.cmd_lock(['--lock', '--date', '2026-12-19', '--now', '2026-12-20T06:50']), 1)
+        finally:
+            WK.ROOT = old
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
