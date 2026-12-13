@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-13 10:40 KST",
+ "updated": "2026-12-13 11:30 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -10006,6 +10006,12 @@
      "paths": [
       "core/runner/kick/radar-watch.txt"
      ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/radar/period/index.json"
+     ]
     }
    ],
    "skip_if": "python3 core/radar/watch_numbers.py --ledger \"$RUNNER_TMP/ledger\" --auto --check --work \"$RUNNER_TMP/radar_watch\"",
@@ -10018,6 +10024,7 @@
     "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
+    "python3 core/radar/review_plan.py plan || echo 'review_plan: 일감 갱신 실패 — 앞 판 그대로'",
     "python3 core/radar/watch_numbers.py --ledger \"$RUNNER_TMP/ledger\" --auto --work \"$RUNNER_TMP/radar_watch\""
    ],
    "timeout_min": 20,
@@ -10035,7 +10042,8 @@
      "paths": [
       "core/radar/watch/notable.json",
       "core/radar/api/runs",
-      "core/ops/ask/ledger"
+      "core/ops/ask/ledger",
+      "core/radar/review"
      ],
      "message": "레이더 '이번 공시에서 눈에 띈 것' {kst_date} {kst_hm}(서버 코드·API) — O-hq-실적레이더-2판"
     }
@@ -10045,7 +10053,46 @@
    "mem_mb": 90,
    "mem_src": "추정(표준 라이브러리 — 10-K 본문 2MB를 HTMLParser로 한 번에)",
    "need_1201": "아니오",
-   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침"
+   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침 · 12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): 맨 앞에 review_plan.py plan(코드, 0원 — period/ 훑어 검토 일감·단계 상태 갱신, 실패해도 본 작업 계속)을 붙이고, period 갱신(top100-earn-watch가 core/radar/period/index.json을 바꿀 때 — 회사 분기가 실제로 바뀔 때만 커밋됨) 뒤에도 깨어 plan→watch_numbers(s1 끝 표시)가 돌게 함. 결과 core/radar/review(일감·index) 커밋. enabled는 건드리지 않음."
+  },
+  {
+   "name": "radar-mu-shadow",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "40 6 18 12 *",
+    "55 7 18 12 *",
+    "35 10 18 12 *"
+   ],
+   "late_ok_min": 60,
+   "skip_if": "test -f core/radar/review/shadow/MU-FY2027Q1-s4pr.json",
+   "env_opt": [
+    "SEC_UA",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/review_plan.py plan --only MU",
+    "test -f core/radar/review/jobs/MU-FY2027Q1.json || { echo 'MU-FY2027Q1 일감이 아직 없음(8-K·period 갱신 전) — 다음 시각에 다시'; exit 1; }",
+    "python3 core/radar/review_explain.py shadow-pr MU-FY2027Q1 --work \"$RUNNER_TMP/radar_shadow\""
+   ],
+   "timeout_min": 15,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/radar/review",
+     "core/radar/api/runs",
+     "core/ops/ask/ledger"
+    ],
+    "message": "레이더 MU Opus 그림자(8-K 보도자료 judge 배치 정독, 한 번) {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY·SEC_UA가 서버에만(B 클라우드는 sec.gov 403)",
+   "mem_mb": 90,
+   "mem_src": "추정(radar-watch와 같음 — 보도자료 한 장)",
+   "need_1201": "아니오",
+   "note": "12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): MU FY2027 1분기(12/17 장 마감 뒤 실적, 12/18 KST 아침) Opus 그림자 한 번 — review_explain.py shadow-pr MU-FY2027Q1(8-K 보도자료 judge 배치 정독, 약 0.05달러, earnings 칸 안 — 한도 올리기 아님). 12/18 06:40·07:55·10:35 세 시각만. MU 8-K가 없으면(이번 분기 8-K 접수일 < announced) shadow-pr가 실패로 끝나 다음 시각에 다시, 결과 파일 core/radar/review/shadow/MU-FY2027Q1-s4pr.json(완료 표시)이 생기면 skip_if로 다시 안 돎. CA.batch owner(radar_review)도 같은 라벨 중복을 막음. 결과는 review/shadow/에만(화면 안 올림). 12/18 지나면 지워도 됨."
   },
   {
    "name": "probe-gemini-cli",
