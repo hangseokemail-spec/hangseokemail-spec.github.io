@@ -268,3 +268,8 @@ max(I, 80)       if 잊지 않는 목록 항목 & (|z|≥2 or 사건형)   # K �
 - 결정 1(증거 강도 p ≥ 1/e → 가산 0)·2(포착/적중 분리·남은 몫 사유·채널 학습 입력 제한)·3(월 통과율 강등 삭제·M5 씨앗 분리)·4(Y8·창 끝·회차별 창·13주 기록 전용·ver 귀속)·5(독자 리드)는 위 3-2·3-4·3-5·5절에 고쳐 넣었다. 코드: `core/thesis/gate.py`(bf·TUNE_SEEDS·m5_ok)·`core/thesis/memory.py`(_month_cap 감시만)·`core/brief/tools/importance.py`(label·verdict·learn_ok·reader_lead·public_times, `SCORE_VER`)·`core/thesis/brain_metrics.py`(M5 씨앗·M7 4주/8주·by_ver)·`core/thesis/rooms_score.py`(hit.Y4).
 - 회차별 창(결정 4): 1회차(1/13) 해악 점검 — y5, 2회차(2/12)부터 Y4 정식, 3회차(3/12)부터 Y8 정식(`brain_rounds.py labels_ripe`).
 - 결정 19(업종별 8주 선행 쌍)는 `core/factors/candidates.md` '업종별 8주 선행 쌍' 절에 사전등록, 결정 20(C 변방 관찰)은 `core/brief/RUN-judge.md` §1 C 자리 — 비공개 관찰 칸(지면에 안 씀).
+
+## 13. 정정 — 동결 다시 잡기 (2026-12-13 석스님 W50 확정 2, D-hq-2026-12-13-2) — 옛 줄(5절 '12/12~1/12 32일')은 이력으로 둔다
+- 12/15 변경(대장 업종 구성 lead_pick·GPT-6.3 검토 21개 반영)까지 넣은 판을 동결 대상으로 삼고, **동결 기간을 2026-12-15(월) 00:00 ~ 2027-01-15(금) 24:00 KST**로 다시 잡는다.
+- **12/12~12/14 실전분은 측정(M1~M9·회차 판정)에서 뺀다** — 구성이 달라 이어 붙이지 않는다(사전등록 덧붙임 12/12 줄과 같은 까닭). 그 사흘 기록은 지우지 않고 '시험 운전'으로 남긴다.
+- 날짜 원본은 `core/brief/rules_by_date.json` `brain_freeze` 줄. 코드 상수(`core/thesis/brain_metrics.py FREEZE_FROM`·`brain_rounds.py FREEZE_START/FIRST`·`imp_weights.json apply_from`)를 이 줄에 맞추는 일은 로직 변경이라 전략실 판정 뒤 따로(12/13 B 결과 `core/b/results/20261213/W50-반영.md` '전략실이 정할 것').
