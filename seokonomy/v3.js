@@ -169,5 +169,6 @@ window.SKV3 = (() => {
   }
   let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fitWide(); fitTitle(); }, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitWide(); fitTitle(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { fitTitle(); fitWide(); });   // 명조 글꼴이 늦게 오면 제목 폭을 다시 잼
   return {render, fitTitle, fitWide, MQ};
 })();
