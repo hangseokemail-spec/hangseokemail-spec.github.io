@@ -1,0 +1,18 @@
+{
+ "id": "20261213-2138-turnpts-buy",
+ "name": "turnpts_buy",
+ "by": "변곡점 매수 백테스트(Opus)",
+ "start": "2026-12-13T21:57:36+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 277,
+ "tail": [
+  "끝 mkt_low_higher_low 259 초",
+  "끝 avwap_reclaim 269 초",
+  "끝 buy 269 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-13T22:02:13+09:00"
+}
