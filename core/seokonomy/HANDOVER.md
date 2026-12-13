@@ -1,18 +1,18 @@
-# 석코노미 인수 카드 — 마지막 갱신 2026-12-13 13:35 (계정 B)
+# 석코노미 인수 카드 — 마지막 갱신 2026-12-13 15:30 (계정 B)
 
 ## 한 줄
-일요일 07:00 주간지 석코노미(seoks.app/seokonomy/). 12/13 재기획으로 v2.1 틀(탭 다섯)로 바뀌었고, 공개 1호도 새 틀 판으로 바꿔 올림. 12/20 2호부터 정식 제작이 새 틀로.
+일요일 07:00 주간지 석코노미(seoks.app/seokonomy/). 12/13 석스님 지시로 v3 협의체 재기획 — 탭 다섯(한 주·깊이·겹쳐 읽기·세 산업·길목), 1호를 v3로 다시 엮어 공개, 넓은 가로 화면은 스크롤 없는 한 판, 매주 협의체 없이 도는 길(재료 묶음→세 자리→관문→Astra 채점→윤문·반론).
 
 ## 지금 상태
-- 주소: https://seoks.app/seokonomy/ (견본 /seokonomy-v2/) · 화면 v2.1
-- 마지막으로 한 일: 공개 1호 원고가 v1이라 화면이 옛 틀로 보이던 것 → 견본 원고를 1호로(옛 원고 issues/2026-12-12-v1.json 보관), 견본 띠 조건부, 표 칸 글 15px, 캐시 번호 올림.
-- 하다 만 일: 없음
-- 알려진 문제: 없음(다섯 탭 세로·가로·폰 들쭉 0, 오류 0)
+- 주소: https://seoks.app/seokonomy/ · 화면 v3.0(v3.js·weekly.js·index.html)
+- 마지막으로 한 일: 협의체(Fable·Opus 셋·Astra 6.3) → 1호 v3 공개 → Astra·뮤즈(74곳) 반영 → 가로 한 판·카드·떠 있는 창 → week_pack·gate_v3·judge_v3·EDITOR.md·prompts·FEEDBACK.md·서버 작업 seokonomy-pack·judge
+- 하다 만 일: Dot 반론(드라이브 AI/연합 모임/석코노미v3_재기획, 20:00 마감) 반영 — 20:10 이 대화에 알림 예약
+- 알려진 문제: 아주 낮은 창(높이 940 아래)에서 세 산업·길목 카드 판은 안에서 스크롤 · 폰 세 산업 한 문단 들쭉 1 · numlink_check_test.py가 옛 v1 칸을 찾아 깨짐(고칠 것)
 
 ## 이어받는 법
-1. 허브 hangseokemail-spec.github.io를 붙인다 → CLAUDE.md → 이 파일 → core/seokonomy/PLAN.md·core/brief/RUN-weekly.md v2.1 절.
-2. 본부 편지: core/b/inbox/, core/signal/hq/inbox/의 석코노미 편지.
-3. 바로 다음 할 일: 12/20(일) 07:00 2호가 새 틀로 잠기고 나가는지 확인(토 08:35 B 1차 → 일 05:00 A 2차 → 06:50 잠금 → 06:57 공개).
+1. 허브 → CLAUDE.md → 이 파일 → core/seokonomy/PLAN.md·core/brief/RUN-weekly.md 맨 위 v3 절(‘매주 도는 길’ 상자) → core/seokonomy/EDITOR.md.
+2. 결정 근거: core/council/2026-12-13-seokonomy-v3/final.md(15절 Astra 반영).
+3. 바로 다음 할 일: 12/20 2호가 v3로 나오는지(금 23:00 pack → 토 08:35 세 자리 → 일 06:50 잠금 gate_v3) 확인, 전략실 예약 ④⑥ 지시문이 v3 절을 따르는지.
 
 ## 자원 (이름만)
 - 서버 작업: seokonomy-week·seokonomy-agents·seokonomy-pool·seokonomy-lock·seokonomy-release (core/runner/jobs.json), 배포는 deploy-site(seokonomy/**·core/seokonomy/issues/** 즉시)
@@ -23,5 +23,6 @@
 - 없음(예약은 전략실 쪽 「Seoks 통합 지휘 본부」 예약 ④)
 
 ## 지난 기록
+- 2026-12-13 15:30 v3 재기획·공개·한 화면 판·매주 자동 길
 - 2026-12-13 12:40 v2.1 틀·견본·제작 문서·잠금·서버 작업 올림(B 대화)
 - 2026-12-13 13:35 공개 1호를 새 틀 판으로 교체
