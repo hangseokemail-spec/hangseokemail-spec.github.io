@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0754-vote_buy",
+ "name": "vote_buy",
+ "by": "brief-chart 신호 묶음",
+ "start": "2026-12-14T07:54:33+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 490,
+ "tail": [
+  "자리바꿈 10 2 초",
+  "자리바꿈 100 20 초",
+  "끝 vote_buy 480 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T08:02:43+09:00"
+}
