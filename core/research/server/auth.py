@@ -10,7 +10,7 @@ Caddy가 사이트 앞에서 forward_auth로 /check를 부르고, /login·/logou
 - 틀린 시도: 주소마다 1분 5번, 전체 1분 30번.
 표준 라이브러리만. 값(비밀번호·해시·열쇠)은 로그에 쓰지 않는다.
 """
-import base64, hashlib, hmac, html, http.server, os, re, secrets, sys, threading, time, urllib.parse, urllib.request
+import base64, hashlib, hmac, html, http.server, os, re, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request
 
 COOKIE = "rs_auth"
 MAX_AGE = 365 * 24 * 3600
@@ -21,7 +21,8 @@ USER = os.environ.get("RS_USER", "seoks")
 PER_IP, GLOBAL, WINDOW = 5, 30, 60
 
 _key_cache = {"sig": None, "key": None}
-_fails, _lock = {}, threading.Lock()
+_fails, _busy, _lock = {}, {}, threading.Lock()
+MAX_BUSY_IP, MAX_BUSY = 1, 4   # 동시에 확인 중인 로그인 시도(주소마다·전체)
 
 
 def _read(p):
@@ -32,7 +33,7 @@ def _read(p):
 def signing_key():
     """해시·pepper 파일이 바뀌면 열쇠도 바뀐다. 못 읽으면 None(모두 거절)."""
     try:
-        st = (os.stat(SITE).st_mtime_ns, os.stat(PEPPER).st_mtime_ns)
+        st = tuple((x.st_mtime_ns, x.st_size, x.st_ino) for x in (os.stat(SITE), os.stat(PEPPER)))
         if _key_cache["sig"] == st:
             return _key_cache["key"]
         m = re.search(rb"\$2[aby]\$[^\s]+", _read(SITE))
@@ -54,7 +55,7 @@ def make_token(key, now=None, max_age=MAX_AGE):
 
 
 def check_token(key, tok, now=None):
-    if not key or not tok or len(tok) > 200:
+    if not key or not tok or len(tok) > 200 or not tok.isascii():
         return False
     parts = tok.split(".")
     if len(parts) != 4 or parts[0] != "v1" or not parts[1].isdigit():
@@ -67,19 +68,22 @@ def check_token(key, tok, now=None):
 
 
 def password_ok(pw):
-    """Caddy 내부 블록(basic_auth, 같은 해시)에 물어본다."""
+    """Caddy 내부 블록(basic_auth, 같은 해시)에 물어본다. True/False, 확인 서버 장애면 None."""
     if not pw or len(pw) > 200:
         return False
     cred = base64.b64encode(f"{USER}:{pw}".encode()).decode()
     req = urllib.request.Request(PWCHECK, headers={"Authorization": "Basic " + cred})
     try:
         with urllib.request.urlopen(req, timeout=5) as r:
-            return 200 <= r.status < 300
+            return True if 200 <= r.status < 300 else None
+    except urllib.error.HTTPError as e:
+        return False if e.code == 401 else None
     except Exception:
-        return False
+        return None
 
 
-def limited(ip, now=None):
+def reserve(ip, now=None):
+    """한도 확인과 '확인 중' 자리 잡기를 한 잠금 안에서 — 동시 요청이 한도를 함께 넘지 못하게. 잡으면 True."""
     now = now or time.time()
     with _lock:
         for k in list(_fails):
@@ -87,7 +91,19 @@ def limited(ip, now=None):
             if not _fails[k]:
                 del _fails[k]
         total = sum(len(v) for v in _fails.values())
-        return len(_fails.get(ip, [])) >= PER_IP or total >= GLOBAL
+        if len(_fails.get(ip, [])) + _busy.get(ip, 0) >= PER_IP or total + sum(_busy.values()) >= GLOBAL:
+            return False
+        if _busy.get(ip, 0) >= MAX_BUSY_IP or sum(_busy.values()) >= MAX_BUSY:
+            return False
+        _busy[ip] = _busy.get(ip, 0) + 1
+        return True
+
+
+def release(ip):
+    with _lock:
+        _busy[ip] = _busy.get(ip, 1) - 1
+        if _busy[ip] <= 0:
+            del _busy[ip]
 
 
 def note_fail(ip, now=None):
@@ -96,10 +112,12 @@ def note_fail(ip, now=None):
 
 
 def safe_next(n):
-    n = (n or "/").strip()
-    if not n.startswith("/") or n.startswith("//") or "\\" in n or any(c in n for c in "\r\n"):
+    n = n or "/"
+    if any(ord(c) < 32 or ord(c) == 127 for c in n):  # 탭·줄바꿈 등 제어 문자는 통째로 거절
         return "/"
-    return n
+    if not n.startswith("/") or n.startswith("//") or "\\" in n:
+        return "/"
+    return urllib.parse.quote(n, safe="/?&=#%:@!$'()*+,;~-._")  # 한글 등은 퍼센트 인코딩(헤더는 ASCII)
 
 
 PAGE = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
@@ -120,10 +138,11 @@ class H(http.server.BaseHTTPRequestHandler):
     sys_version = ""
 
     def log_message(self, fmt, *a):  # 값 없이 줄만
-        sys.stderr.write("%s %s\n" % (self.command, self.path.split("?")[0]))
+        sys.stderr.write("%s %s\n" % (getattr(self, "command", "-"), str(getattr(self, "path", "-")).split("?")[0]))
 
     def ip(self):
-        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        # Caddy가 붙인 마지막 값(접속한 주소)을 쓴다 — 앞쪽 값은 손님이 지어낼 수 있음
+        return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[-1].strip()
 
     def cookie(self):
         for part in (self.headers.get("Cookie") or "").split(";"):
@@ -174,20 +193,37 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         if urllib.parse.urlsplit(self.path).path != "/login":
             return self.send(404)
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or "")
+        except ValueError:
+            return self.send(411)
+        if n < 0:
+            return self.send(400)
         if n > 2000:
             return self.send(413)
+        self.connection.settimeout(10)
         f = urllib.parse.parse_qs(self.rfile.read(n).decode("utf-8", "replace"))
         pw, nxt = f.get("pw", [""])[0], f.get("next", ["/"])[0]
         ip = self.ip()
-        if limited(ip):
-            return self.page(429, nxt, '<p class="e">잠깐 쉬었다가 1분 뒤에 다시 해 주세요.</p>')
         key = signing_key()
-        if key and password_ok(pw):
+        if not key:
+            sys.stderr.write("signing key unavailable\n")
+            return self.page(503, nxt, '<p class="e">잠시 뒤에 다시 해 주세요.</p>')
+        if not reserve(ip):
+            return self.page(429, nxt, '<p class="e">잠깐 쉬었다가 1분 뒤에 다시 해 주세요.</p>')
+        try:
+            ok = password_ok(pw)
+            if ok is False:
+                note_fail(ip)
+        finally:
+            release(ip)
+        if ok:
             tok = make_token(key)
             return self.send(303, headers=[("Location", safe_next(nxt)),
                                            ("Set-Cookie", f"{COOKIE}={tok}; Path=/; Max-Age={MAX_AGE}; HttpOnly; Secure; SameSite=Lax")])
-        note_fail(ip)
+        if ok is None:
+            sys.stderr.write("password check unavailable\n")
+            return self.page(503, nxt, '<p class="e">잠시 뒤에 다시 해 주세요.</p>')
         self.page(401, nxt, '<p class="e">비밀번호가 맞지 않아요.</p>')
 
 

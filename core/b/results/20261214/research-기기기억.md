@@ -14,3 +14,7 @@ sudo bash /srv/seoks/hub/core/research/server/install.sh
 - 끝 줄에 `without cookie: 302 ssl=0`, `login page: 200`, `auth service: 204`, `password check without password: 401`, `research-auth: active`가 나오면 끝.
 - 그다음 아이폰·아이패드 사파리에서 https://research.seoks.app/ → 비밀번호 한 번 → 닫았다 다시 열어 바로 열리는지 확인(석스님 몫).
 - B 클라우드는 seoks.app에 닿지 않아(프록시 403) 배포 뒤 curl ①②③은 서버 점검 줄이 대신함.
+
+## 두 번째 시각(GPT·제미나이, 20261214-084309-so-code) — 받음/버림
+- 받음: 동시 요청이 한도를 함께 넘던 것(잠금 안에서 자리 잡기, 확인 중 주소마다 1·전체 4) · next의 탭·제어 문자 거절과 한글 퍼센트 인코딩(열린 넘김) · 비ASCII 쿠키·잘못된/음수 Content-Length(400·411) · 확인 서버 장애·열쇠 못 읽음은 503(실패로 안 셈) · pepper 처음부터 0600 임시 파일→640 이동 · 서비스 안 뜨거나 내부 점검 실패면 설치가 멈춤 · X-Forwarded-For 마지막 값 · 요청 줄 오류 때 로그 예외 · 열쇠 캐시에 크기·inode. 시험 9개 통과.
+- 버림: 전체 1분 30번 한도에 걸리면 진짜 사용자도 1분 막힘 — 비밀번호 대입 막기가 우선(석스님 한 사람, 1분 뒤 풀림) · 실제 Caddy로 로그인 성공 시험 — 설치 점검이 내부 블록 401과 서비스 204를 확인하고, 비밀번호 넣은 성공은 석스님 사파리 확인으로.

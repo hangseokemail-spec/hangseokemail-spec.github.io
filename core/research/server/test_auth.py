@@ -99,9 +99,32 @@ class T(unittest.TestCase):
         self.assertEqual(req("POST", "/login", "pw=right-pw", {"X-Forwarded-For": "8.8.8.8"}).status, 303)
 
     def test_open_redirect_blocked(self):
-        for bad in ("//evil.example", "https://evil.example", "/\\evil", "x"):
+        for bad in ("//evil.example", "https://evil.example", "/\\evil", "x", "/\t/evil.example", "/\r\nX: y"):
             self.assertEqual(auth.safe_next(bad), "/")
         self.assertEqual(auth.safe_next("/sheets/a.html"), "/sheets/a.html")
+        self.assertTrue(auth.safe_next("/한글").isascii())
+
+    def test_bad_input(self):
+        self.assertFalse(auth.check_token(auth.signing_key(), "v1.9999999999.a.가나"))
+        c = http.client.HTTPConnection("127.0.0.1", 18940, timeout=5)
+        c.putrequest("POST", "/login"); c.putheader("Content-Length", "-5"); c.endheaders()
+        self.assertEqual(c.getresponse().status, 400)
+
+    def test_checker_down_is_503_not_fail(self):
+        old = auth.PWCHECK
+        auth.PWCHECK = "http://127.0.0.1:1/"
+        try:
+            self.assertEqual(req("POST", "/login", "pw=right-pw", {"X-Forwarded-For": "7.7.7.7"}).status, 503)
+            self.assertNotIn("7.7.7.7", auth._fails)
+        finally:
+            auth.PWCHECK = old
+
+    def test_parallel_attempts_capped(self):
+        out = []
+        th = [threading.Thread(target=lambda: out.append(req("POST", "/login", "pw=wrong", {"X-Forwarded-For": "6.6.6.6"}).status)) for _ in range(12)]
+        [t.start() for t in th]; [t.join() for t in th]
+        self.assertLessEqual(out.count(401), auth.PER_IP)
+        self.assertEqual(out.count(401) + out.count(429), 12)
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ else
 fi
 
 # login service (re-run safe)
-if [ ! -s "$PEPPER" ]; then head -c 32 /dev/urandom | base64 > "$PEPPER"; fi
+if [ ! -s "$PEPPER" ]; then (umask 077; T=$(mktemp "$PEPPER.XXXXXX"); head -c 32 /dev/urandom | base64 > "$T"; chown root:caddy "$T"; chmod 640 "$T"; mv -f "$T" "$PEPPER"); fi
 chown root:caddy "$PEPPER"; chmod 640 "$PEPPER"
 install -d -o root -g root -m 755 /opt/research-auth
 install -o root -g root -m 644 /srv/seoks/hub/core/research/server/auth.py /opt/research-auth/auth.py
@@ -85,8 +85,9 @@ PrivateTmp=yes
 WantedBy=multi-user.target
 EOS
 systemctl daemon-reload
-systemctl enable --now research-auth >/dev/null 2>&1 || true
+systemctl enable research-auth >/dev/null 2>&1
 systemctl restart research-auth
+sleep 1; systemctl is-active --quiet research-auth || { echo "research-auth did not start - see: journalctl -u research-auth -n 20"; exit 1; }
 
 # basic_auth (Caddy 2.8+) or basicauth (older)
 V=$(caddy version | grep -o 'v2\.[0-9]*' | head -n1 | cut -d. -f2); [ -n "$V" ] || V=0
@@ -156,8 +157,10 @@ for i in 1 2 3 4 5 6; do
   case "$C" in 302*ssl=0) break;; esac
 done
 printf 'login page: %s (want 200)\n' "$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/login")"
-printf 'auth service: %s (want 204)\n' "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$APORT/healthz")"
-printf 'password check without password: %s (want 401)\n' "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PWPORT/")"
+A=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$APORT/healthz"); echo "auth service: $A (want 204)"
+[ "$A" = 204 ] || { echo "FAIL: auth service cannot read the hash/pepper"; exit 1; }
+P=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PWPORT/"); echo "password check without password: $P (want 401)"
+[ "$P" = 401 ] || { echo "FAIL: internal password check block"; exit 1; }
 for s in caddy research-auth gugutop nova-ask; do printf '%s: ' $s; systemctl is-active $s || true; done
 for u in https://gugutop.seoks.app/ https://blockpang.seoks.app/; do
   printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code} ssl=%{ssl_verify_result}' "$u")" "$u"
