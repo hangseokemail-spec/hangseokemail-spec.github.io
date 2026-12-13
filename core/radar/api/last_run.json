@@ -1,103 +1,103 @@
 {
- "at": "2026-12-13T10:22:38+09:00",
+ "at": "2026-12-13T12:33:00+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-05-06-DIS",
+   "key": "2026-07-21-SCHW",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.03,
-   "sec": 80.0
+   "usd": 0.0256,
+   "sec": 76.2
   },
   {
-   "key": "2026-01-22-ISRG",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 1,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0734,
-   "sec": 84.0
-  },
-  {
-   "key": "2026-01-29-TMO",
+   "key": "2026-08-03-TTE",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0251,
-   "sec": 103.1
+   "usd": 0.0234,
+   "sec": 99.0
   },
   {
-   "key": "2026-02-04-QCOM",
+   "key": "2026-08-18-HD",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0224,
-   "sec": 102.4
+   "usd": 0.0238,
+   "sec": 68.7
   },
   {
-   "key": "2026-02-18-ADI",
+   "key": "2026-02-25-CRM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0313,
-   "sec": 96.5
+   "usd": 0.0257,
+   "sec": 98.9
   },
   {
-   "key": "2026-02-19-DE",
+   "key": "2026-04-16-PEP",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0313,
-   "sec": 81.0
+   "usd": 0.0192,
+   "sec": 78.8
   },
   {
-   "key": "2026-10-28-SAN",
+   "key": "2026-04-22-TSLA",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0261,
-   "sec": 83.0
+   "usd": 0.0246,
+   "sec": 92.5
   },
   {
-   "key": "2026-11-03-PFE",
+   "key": "2026-04-30-MA",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0255,
-   "sec": 117.2
+   "usd": 0.0219,
+   "sec": 82.1
+  },
+  {
+   "key": "2026-05-07-MCD",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0277,
+   "sec": 101.1
   }
  ],
  "stop": "",
- "day_usd": 2.511,
- "month_usd": 9.017,
+ "day_usd": 2.704,
+ "month_usd": 9.21,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.033,
-  "sec_per_card": 93.4
+  "usd_per_card": 0.024,
+  "sec_per_card": 87.2
  }
 }
