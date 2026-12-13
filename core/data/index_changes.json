@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-14T05:23+09:00",
+ "made": "2026-12-14T07:07+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -643,7 +643,7 @@
    "kind": "정기 변경",
    "title": "Anthropic to Enter Nasdaq 100, CoreWeave Exit in Index Reshuffle",
    "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNMjZKWno2eHJod2Nyb290UGpkREg5WVM3TFFTNTFoZ2VUS3hpYjVNZ2VlQlBrTWpXdVJGRTdYNTVrMTg1bXg4UllLWGI0OVROd3BJeHpNSE1pbG9Vczhpelo0akxJd1VvV0NBeVlWVVFobmp6dUt6TzN4SEUxOWxWUnAzZzZxRzRtTWRHWm9QNjY4SkZ3MmhBMHJEa2lNZ2dGcUdHTkhmeHpyLVVkcy1SY0d5VTc?oc=5",
-   "src": "Bloomberg.com",
+   "src": "Bloomberg",
    "pub": "2026-12-12T10:43+09:00",
    "tickers": []
   },
@@ -848,9 +848,9 @@
   }
  ],
  "status": {
-  "at": "2026-12-14T05:23+09:00",
+  "at": "2026-12-14T07:07+09:00",
   "ok": true,
-  "raw": 346,
+  "raw": 339,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -858,13 +858,13 @@
   },
   "src": {
    "gn:\"set to join S&P 500\"": 9,
-   "gn:\"S&P 500\" index changes": 59,
+   "gn:\"S&P 500\" index changes": 58,
    "gn:\"join the S&P 500\"": 8,
    "gn:\"Nasdaq-100\" annual reconstitution": 24,
-   "gn:\"added to the Nasdaq-100\"": 25,
+   "gn:\"added to the Nasdaq-100\"": 24,
    "gn:\"join the Nasdaq-100\"": 51,
    "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 16,
+   "gn:Russell reconstitution": 11,
    "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 9,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 4,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
