@@ -1,0 +1,64 @@
+{
+ "id": "20261214-084309-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261214-084309-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-14T08:52:14+09:00",
+ "finished": "2026-12-14T08:52:51+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "설치 검사가 실제 로그인 성공을 확인하지 않으며, 동시 요청에서는 실패 횟수 제한이 bcrypt 검증 부하를 막지 못합니다. 서버 파일 조회는 자동 승인 요청이 거절되어 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/research/server/auth.py:171-195, limited·note_fail",
+    "issue": "제한 확인과 실패 기록 사이에 최대 5초의 비밀번호 확인 요청이 있습니다. 동시에 들어온 요청들이 같은 카운터를 보고 모두 통과하면 Caddy에서 bcrypt 검증을 실행하고 Python은 요청마다 스레드를 유지합니다. 60MB 제한에서는 서비스가 재시작될 수 있으며, 재시작하면 실패 기록도 사라집니다.",
+    "suggest": "잠금 안에서 IP별·전체 한도를 확인하고 진행 중 슬롯을 예약하세요. 검증이 끝나면 finally에서 슬롯을 반환하고 실패를 기록하세요. HTTP 처리에도 별도의 동시 접속 상한을 두고 병렬 요청 테스트에서 실제 검증 호출 수를 확인하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/research/server/auth.py:101-105, 160-161, 185-186",
+    "issue": "safe_next는 경로 내부의 탭을 허용합니다. 브라우저는 Location을 해석할 때 탭을 제거하므로 같은 사이트 경로로 판정한 값이 외부 주소로 해석될 수 있습니다. 또한 Latin-1로 인코딩할 수 없는 문자가 들어오면 HTTP 응답 헤더를 쓰다가 예외가 납니다.",
+    "suggest": "검증 전에 ASCII 제어 문자를 모두 거부하고, 검증된 상대 경로의 비ASCII 문자는 UTF-8 퍼센트 인코딩한 뒤 Location에 넣으세요. 탭이 섞인 경로와 한글 경로를 테스트에 추가하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/research/server/auth.py:54-64, 174-177",
+    "issue": "비ASCII 문자가 포함된 쿠키 서명은 문자열 compare_digest에서 TypeError를 냅니다. Content-Length도 정수가 아니면 ValueError를 내고, 음수는 종료를 기다리는 무제한 읽기로 이어질 수 있습니다. 이 경우 정상적인 HTTP 오류 응답 없이 요청 처리가 끊기거나 스레드가 대기합니다.",
+    "suggest": "쿠키는 비교 전에 ASCII 형식을 검사해 잘못된 값을 미인증으로 처리하세요. Content-Length가 없거나 유효한 음이 아닌 정수가 아니면 400 또는 411을 반환하고, 2,000바이트 상한과 본문 읽기 제한 시간을 적용하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/research/server/auth.py:67-77, 182-189",
+    "issue": "내부 비밀번호 확인 서버의 연결 거부, 시간 초과, 5xx도 비밀번호 불일치로 처리됩니다. 장애 중 올바른 비밀번호를 입력해도 401을 받고 실패 횟수가 쌓여, 서버가 복구된 뒤에도 잠시 로그인이 차단될 수 있습니다.",
+    "suggest": "내부 서버의 401만 비밀번호 실패로 집계하세요. 연결 오류, 시간 초과, 예상 밖 상태 코드, 서명 키 읽기 실패에는 503을 반환하고 비밀값 없이 오류 유형만 기록하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/research/server/install.sh:65-66",
+    "issue": "pepper를 셸 리다이렉션으로 먼저 쓰고 나중에 권한을 변경합니다. umask가 022인 환경에서는 chmod 전까지 다른 로컬 사용자가 읽을 수 있으며, 그 사이 설치가 중단되면 해당 권한이 남습니다.",
+    "suggest": "같은 디렉터리에 처음부터 0600인 임시 파일을 만들고 값을 쓰세요. 생성이 성공하면 root:caddy와 0640을 적용한 뒤 최종 경로로 원자적으로 이동하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/research/server/install.sh:85-87, 151-165 및 core/research/server/test_auth.py:17-31",
+    "issue": "systemd 활성화 오류를 무시하고, 인증 검사에서 예상과 다른 HTTP 상태가 나와도 출력만 한 뒤 완료를 알립니다. 테스트의 가짜 비밀번호 서버는 Caddy의 실제 인증 설정을 거치지 않으므로, 설치 검사와 테스트가 모두 끝나도 로그인 성공 여부가 확인되지 않을 수 있습니다.",
+    "suggest": "research-auth 활성화와 필수 HTTP 검사에 실패하면 설치를 0이 아닌 상태로 종료하세요. 302 응답의 Location도 확인하고, 설치 검증에 실제 Caddy를 거쳐 로그인 쿠키가 발급되고 보호 경로 접근이 성공하는지 확인하는 단계를 추가하세요. 비밀번호와 쿠키는 출력하거나 로그에 남기지 마세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
