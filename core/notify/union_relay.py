@@ -22,7 +22,9 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
 SHEET_ID = os.environ.get('UNION_SHEET_ID', '13Hq0vwWtvsoqsFElVA7ZoOoLzJBCp65gxJd7wpnpCOQ')   # AI/Seoks App/연합 모임 장부
-SHEET_PARENT = os.environ.get('UNION_SHEET_PARENT', '1hQPWpSOr6hs4Ggr8SncgE2xIukMMC-bI')
+SHEET_PARENT = os.environ.get('UNION_SHEET_PARENT', '1QpaHWZP7usi1k0UJ9KHiSQ3G-dytPGeM')   # 마지막 대비용(폴더 경로). 12/13 09:19 「AI/연합 모임」으로 옮김
+XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+READ_RETRY_MIN = 10                    # 읽기 실패 뒤 다시 시도하는 간격(분)
 SHEET_FILE = '연합 모임 장부'
 TAB = '대화'
 ROOM_WORDS = ('중계',)               # 방 제목에 이 말이 들어 있으면 후보(석스님이 만든 「연합 작전 중계」)
@@ -168,6 +170,22 @@ def _xlsx_rows(blob, want):
     return rows
 
 
+def read_via_export():
+    """드라이브 API로 파일 id 그대로 xlsx 내보내기(석스님 계정 rclone 토큰) — 폴더를 옮겨도 안 끊김."""
+    D = _drive()
+    tok = D._access_token()
+    if not tok:
+        raise RuntimeError('rclone 토큰 없음')
+    q = urllib.parse.urlencode({'mimeType': XLSX_MIME})
+    req = urllib.request.Request(f'https://www.googleapis.com/drive/v3/files/{SHEET_ID}/export?{q}',
+                                 headers={'Authorization': 'Bearer ' + tok})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        blob = r.read()
+    if not blob:
+        raise RuntimeError('내보내기 빈 응답')
+    return _xlsx_rows(blob, TAB)
+
+
 def read_via_xlsx():
     D = _drive()
     rem, env = D.remote()
@@ -184,7 +202,7 @@ def read_via_xlsx():
 
 def read_rows():
     errs = []
-    for how, fn in (('api', read_via_api), ('xlsx', read_via_xlsx)):
+    for how, fn in (('api', read_via_api), ('export', read_via_export), ('xlsx', read_via_xlsx)):
         try:
             return how, fn()
         except Exception as e:  # noqa: BLE001
@@ -342,7 +360,13 @@ def cmd_idle(a):
         _, rows = read_rows()
     except Exception as e:  # noqa: BLE001
         print('시트 읽기 실패 — 본 작업에서 기록', mask(str(e)))
-        return 1 if not st.get('read_err') else 0   # 실패는 처음 한 번만 본 작업으로 넘겨 기록
+        last = st.get('read_err')
+        if not last:
+            return 1
+        try:   # 실패가 이어지면 READ_RETRY_MIN분마다 본 작업으로 넘겨 다시 읽고 상태를 남김(조용히 멈추지 않게)
+            return 1 if (now() - dt.datetime.fromisoformat(last)).total_seconds() >= READ_RETRY_MIN * 60 else 0
+        except ValueError:
+            return 1
     st.pop('read_err', None)
     urgent, batch, _ = plan(st, parse(rows))
     return 1 if (urgent or batch) else 0
