@@ -508,3 +508,4 @@
 {"at": "2026-12-13T14:55+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.086, "turns": 3, "ok": true, "min": 0.3}
 {"at": "2026-12-13T15:06+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1026, "turns": 4, "ok": true, "min": 0.3}
 {"at": "2026-12-13T15:17+09:00", "app": "api-exec", "job": "20261213-1415-편집예측7건-채점-API", "label": "일감", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.244, "turns": 12, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 1.0}
+{"at": "2026-12-13T15:46+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0953, "turns": 3, "ok": true, "min": 0.3}
