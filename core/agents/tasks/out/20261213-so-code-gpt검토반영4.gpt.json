@@ -1,0 +1,85 @@
+{
+ "id": "20261213-so-code-gpt검토반영4",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261213-so-code-gpt검토반영4",
+ "model": "codex",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-13T09:05:15+09:00",
+ "finished": "2026-12-13T09:06:01+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석스님, 이 diff대로라면 그림자 재생에서 일부 사건이 집계에서 빠지고 서로 다른 판을 바탕으로 갈래 성적을 비교하게 됩니다. 지수 감사는 지연 실행과 재시도에서 알림을 놓치거나 중복 발행할 수 있습니다. 실행 환경이 열리지 않아 제공된 diff를 기준으로 검토했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/slate_replay.py — score()의 first 집계",
+    "issue": "기간 중 실(thr)에 매핑된 큰 사건이 하나라도 있으면 실이 없는 큰 사건은 earliest와 events에서 전부 빠집니다. 얼림 파일이 없는 판은 cands가 비어 있고, 라벨 보충에서 찾은 카드도 thr_of에 반영되지 않아 판에 따라 누락률이 달라집니다.",
+    "suggest": "카드 단위와 실 단위 결과를 각각 내고 실 매핑률을 기록하세요. 라벨 보충에서 복구한 카드도 매핑에 사용하고, 실이 있는 사건과 없는 사건을 한 기간에 섞은 사례를 확인하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/slate_replay.py — run(), score() 및 replay21-표본-요약-1208-1212.json",
+    "issue": "제공된 표본에서 old·new는 9자리, used·pub는 15자리를 집계합니다. 이 합계에는 날짜별 사건 구성과 라벨 성숙도 차이도 섞이므로 갈래 순서의 효과를 판단하기 어렵습니다.",
+    "suggest": "월간 판정용 성적은 비교 대상 갈래가 모두 존재하는 동일 판에서 산출하세요. 창별로 성숙한 표본 수와 제외 판 수를 함께 기록하고, 현재 전체 합계는 운영 기록으로 유지하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/slate_replay.py — load_labels(), run()의 라벨 선택",
+    "issue": "같은 카드의 라벨이 JSONL에 여러 번 나오면 setdefault가 첫 줄을 고정합니다. 첫 줄의 Y4·Y8이 대기이고 후속 줄에서 확정되는 형식이라면 대기가 계속 남습니다. 반대로 과거 --until로 돌릴 때는 그 뒤에 생성된 라벨도 그대로 읽어 당시 알 수 없었던 결과가 섞일 수 있습니다.",
+    "suggest": "preempt 기록의 날짜·버전 필드를 확인해 --until 시점에 유효한 최신 호환 라벨을 선택하세요. 당시 유효한 줄이 없으면 보충 계산으로 보내고, 대기→확정 중복 줄과 과거 기준일 재생을 검증하세요.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/brief/tools/slate_replay.py — arms()의 published, top3['pub'], covers['pub']",
+    "issue": "발행 상태는 반환값에만 기록됩니다. 미발행 파일에 front.hot이 있으면 공개판 갈래의 성적과 선점 집계에 들어갑니다.",
+    "suggest": "state가 published일 때만 공개판의 대표 카드와 포함 카드를 구성하세요. 미발행 파일에 hot이 있어도 pub 표본이 0인지 확인하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/slate_replay.py — jload(), load_labels(), run() 출력",
+    "issue": "권한 오류나 깨진 얼림 파일이 일반 누락으로 처리되고, preempt 파일을 읽지 못하거나 줄 파싱에 실패해도 집계가 성공합니다. 입력 장애가 생기면 갈래 표본이 줄거나 라벨 없음이 늘어난 요약이 정상 결과로 커밋될 수 있습니다.",
+    "suggest": "선택적 입력의 파일 없음과 권한·인코딩·파싱 오류를 구분하세요. 필수 입력 오류는 출력 파일을 열기 전에 실패시키고, 허용할 누락은 건수와 원인을 결과에 기록하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/jobs.json — index-watch / core/brief/tools/index_diff.py — WATCH_SLOTS, watch()",
+    "issue": "RUNNER_SLOT이 없거나 형식이 HH:MM과 다르면 watch가 벽시계 분에 의존합니다. index-watch는 60분 지연을 허용하고 watch는 수집 명령 뒤에 실행되므로, 수집이 다음 분에 끝나기만 해도 예약 회차가 성공으로 건너뛰어질 수 있습니다.",
+    "suggest": "러너가 내보내는 예약 회차 값의 실제 형식을 확인하고 예약 시각을 명시적으로 넘겨 파싱하세요. 러너 실행에서 회차 값이 없거나 깨졌으면 오류로 드러내고, 07:40 회차가 07:41에 시작하거나 끝나는 사례를 검증하세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/index_diff.py — write_letter(), watch(), _run()의 late 출력",
+    "issue": "편지 파일명이 실제 실행 분을 쓰므로 같은 예약 회차를 다른 분에 재시도하면 편지가 추가됩니다. late는 감사 JSON을 쓰기 전에 그 JSON을 가리키는 편지를 써서, 결과 쓰기에 실패하면 편지만 남을 수 있습니다.",
+    "suggest": "watch는 판 날짜와 예약 회차, late는 판 날짜와 감사 종류로 편지 이름을 고정하세요. 감사 JSON을 임시 파일에 쓴 뒤 교체하고, 성공한 후 편지를 원자적으로 게시하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/index_diff.py — _run()의 late 종료 코드와 late_letter()",
+    "issue": "개정판 제안은 현재 시각이 설정된 revise_until을 넘었어도 나갑니다. 편지 본문은 또 13:00과 하루 1회를 고정해, 설정을 바꾸면 본문 안내와 once_until이 서로 달라집니다.",
+    "suggest": "KST 기준 현재 시각을 해당 판의 revise_until과 비교해 마감 뒤에는 감사 결과만 남기세요. 편지와 작업 초안에 같은 설정값을 사용하고 마감 직전·정각·직후를 확인하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/slate_replay.py — load_labels(), run()의 주간 누적 처리",
+    "issue": "비공개 preempt 기록 전체를 메모리에 올리고 공개 labels 수치에도 재생 범위 밖 카드가 포함됩니다. 주간 작업이 계속될수록 120MB 예산에서 재생과 무관한 기록이 메모리를 차지합니다.",
+    "suggest": "먼저 재생 대상 카드 ID를 모은 뒤 그 ID의 라벨만 스트리밍으로 보관하세요. 공개 라벨 건수도 실제 재생 대상에서 계산하고, 서버 맥락을 여는 경우까지 포함해 최대 메모리를 측정하세요.",
+    "severity": "mid",
+    "confidence": 97
+   }
+  ]
+ }
+}
