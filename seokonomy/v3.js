@@ -49,7 +49,7 @@ window.SKV3 = (() => {
     if (!tab) return '<p>이 호를 읽지 못했습니다.</p>';
     const first = tab === (x.tabs || [])[0];
     const title = first && x.title ? x.title : tab.title;
-    const head = `<div class="v3-head"><h1 class="v3-title" data-textfit="off">${F(title, N)}</h1>${first && x.title && tab.title && tab.title !== x.title ? `<p class="v3-sub" data-textfit="off">${F(tab.title, N)}</p>` : ''}${tab.dek ? `<p class="v3-dek">${F(tab.dek, N)}</p>` : ''}</div>`;
+    const head = `<div class="v3-head"><h1 class="v3-title${first ? ' cover' : ''}" data-textfit="off">${F(title, N)}</h1>${first && x.title && tab.title && tab.title !== x.title ? `<p class="v3-sub" data-textfit="off">${F(tab.title, N)}</p>` : ''}${tab.dek ? `<p class="v3-dek">${F(tab.dek, N)}</p>` : ''}</div>`;
     const body = (tab.blocks || []).map(b => (BL[b.t] || BL.p)(b, N, TB)).join('');
     return `<article class="v3">${head}${body}</article>`;
   }
@@ -61,12 +61,12 @@ window.SKV3 = (() => {
       h.innerHTML = raw; h.style.fontSize = ''; h.style.letterSpacing = '';
       const W = h.clientWidth; if (!W) return;
       const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:-.03em';
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:-.035em';
       h.appendChild(probe);
       const width = (html, px) => { probe.style.fontSize = px + 'px'; probe.innerHTML = html; return probe.getBoundingClientRect().width; };
       const text = h.textContent;
       const one = W / width(raw, 100) * 100;
-      const max1 = innerWidth < 600 ? 34 : 54, min1 = innerWidth < 600 ? 24 : 34;
+      const cov = h.classList.contains('cover'), max1 = innerWidth < 600 ? 34 : 54, min1 = innerWidth < 600 ? 24 : cov ? 34 : 30;   // 표지(첫 탭)는 크게, 다른 탭 제목은 한 줄(30px 이상)이면 한 줄로
       if (one >= min1 && one <= max1 * 1.02) { probe.remove(); h.style.fontSize = Math.min(one, max1) + 'px'; h.classList.add('one'); h.classList.remove('two'); return; }
       // 여러 줄: 낱말 사이에서 나눠 줄 폭이 가장 고른 자리를 고른다(두 줄, 좁은 화면은 세 줄까지).
       const words = raw.split(' ');
@@ -74,7 +74,7 @@ window.SKV3 = (() => {
       const ww = words.map(w => width(w, 100)), sp100 = width('가 나', 100) - width('가나', 100);
       const lineW = (a, b) => ww.slice(a, b).reduce((x, y) => x + y, 0) + sp100 * (b - a - 1);
       // 나누는 자리 후보(두 줄 전부 + 좁은 화면은 세 줄)를 모두 재서, 남는 폭(벌어짐)이 가장 적은 것을 고른다
-      const cap = innerWidth < 600 ? 34 : 46, floor = innerWidth < 600 ? 24 : 30, cuts = [];
+      const cap = innerWidth < 600 ? 34 : cov ? 60 : 44, floor = innerWidth < 600 ? 24 : 30, cuts = [];
       for (let a = 1; a < words.length; a++) {
         cuts.push([[0, a], [a, words.length]]);
         if (innerWidth < 600) for (let b = a + 1; b < words.length; b++) cuts.push([[0, a], [a, b], [b, words.length]]);
@@ -98,8 +98,8 @@ window.SKV3 = (() => {
         const chars = Math.max(1, [...sp.textContent].length - 1);
         const r = document.createRange(); r.selectNodeContents(sp); const extra = W - r.getBoundingClientRect().width;
         if (extra <= 1) return;
-        const add = Math.min(extra / chars, px * 0.06);
-        sp.style.letterSpacing = `calc(-.03em + ${add.toFixed(2)}px)`; sp.style.marginRight = `-${add.toFixed(2)}px`;
+        const add = Math.min(extra / chars, px * 0.06);   // 최종: −0.035em에서 +0.025em까지(0.06em 폭)
+        sp.style.letterSpacing = `calc(-.035em + ${add.toFixed(2)}px)`; sp.style.marginRight = `-${add.toFixed(2)}px`;
       });
       void text;
     });

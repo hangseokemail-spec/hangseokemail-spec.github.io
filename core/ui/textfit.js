@@ -22,7 +22,8 @@
   const ALL = D.all != null && D.all !== 'false' && D.all !== '0';
   const SEL = 'p,li,dd,blockquote,.j,[data-textfit]' + (ALL ? ',h1,h2,h3,h4,h5,h6,dt,summary,td,th,caption,figcaption,div,section,article,aside,header,footer,label' : '') + (D.sel ? ',' + D.sel : '') + (D.chars ? ',' + D.chars : '');
   const SKIP = 'svg,pre,code,button,select,option,textarea,input,nav,script,style,math,.katex,mjx-container,[contenteditable],[data-textfit="off"]' + (D.skip ? ',' + D.skip : '');
-  const STEP = [0, -0.01, 0.01, -0.02, 0.02], LO = -0.035, CAP0 = ALL ? 0.12 : 0.06, USE = 0.95, MINCH = ALL ? 8 : 50;
+  const CAPX = D.cap != null && D.cap !== '' && !isNaN(D.cap) ? Number(D.cap) : null;   // data-cap: 줄마다 더하는 자간 상한(석코노미 12/13 '자간은 조금만' — 0.03em). 주면 0.22em 넓히기·박은 줄바꿈 채우기도 끔
+  const STEP = [0, -0.01, 0.01, -0.02, 0.02], LO = -0.035, CAP0 = CAPX != null ? CAPX : ALL ? 0.12 : 0.06, USE = 0.95, MINCH = ALL ? 8 : 50;
   // '모든 글' 모드: 글을 직접 가진 상자만(안에 블록만 든 껍데기 div는 빼고)
   const INL = /^(B|I|EM|STRONG|SPAN|A|SMALL|SUP|SUB|MARK|ABBR|Q|U|S|TIME|DATA|BDI|FONT|CITE|DFN|KBD|VAR|TF-N|TF-L|TF-J)$/;
   const own = el => { if (!ALL || !/^(DIV|SECTION|ARTICLE|ASIDE|HEADER|FOOTER|LABEL|TD|TH)$/.test(el.tagName)) return true;
@@ -93,7 +94,7 @@
     const auto = ALL && !chars && W < fs * 26 && fs <= 15 && !/^H\d$/.test(el.tagName) && /[가-힣]/.test(el.textContent);   // '모든 글' 모드의 아주 좁은 칸(달력 칸 등): 낱말 사이가 벌어지지 않게 글자에서 줄을 바꾼다(숫자·단위 덩어리는 묶은 채)
     let kids = false; for (const k of el.children) { const d = getComputedStyle(k); if (d.display !== 'none' && !isInline(d.display) && !isAtom(d.display) && !outFlow(d) && d.float === 'none') { kids = true; break; } }
     if (!was && !ALL) { const t = el.textContent, h = (t.match(/[가-힣\u1100-\u11FF]/g) || []).length; if (h < t.length * .2) return null; }   // 영어 글은 원래 정렬 그대로
-    return {el, chars: chars || auto, auto, cap: ALL && W < fs * 24 ? 0.15 : CAP0, was, ind: num(c.textIndent), ow: c.overflowWrap === 'normal', fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
+    return {el, chars: chars || auto, auto, cap: CAPX != null ? CAPX : ALL && W < fs * 24 ? 0.15 : CAP0, was, ind: num(c.textIndent), ow: c.overflowWrap === 'normal', fs, W, full, cn, cg, kids, ls0: num(c.letterSpacing) / fs, lh: num(c.lineHeight) || fs * 1.6, padR: num(c.paddingRight) + num(c.borderRightWidth)};
   }
 
   // 글을 낱말로 훑는다. run = <br>·안쪽 블록으로 끊긴 한 덩이(마지막 줄은 손대지 않음)
@@ -286,7 +287,7 @@
     for (const p of X) p.el.style.removeProperty('letter-spacing');
     for (const p of X) { for (const w of p.words) if (w.same) w.ls = p.ls0 * p.fs / w.fs; p.d = 0; measure(p); }
     const G = F.filter(p => p.d); if (G.length) edges(G);
-    if (ALL) for (const p of P) if (!p.no && !p.chars && !p.kids && p.cn === 1 && !F.includes(p) && rebreak(p)) { words(p); measure(p); p.forced = 1; p.h0 = p.h;
+    if (ALL && CAPX == null) for (const p of P) if (!p.no && !p.chars && !p.kids && p.cn === 1 && !F.includes(p) && rebreak(p)) { words(p); measure(p); p.forced = 1; p.h0 = p.h;
       if (rows(p).length !== p.L) { unbreak(p); words(p); measure(p); p.forced = 0; } }   // 셈과 달리 줄 수가 바뀌면 원래 줄바꿈으로
     let lines = 0;
     for (const p of P) { if (p.no) continue; p.cut = [];
@@ -296,7 +297,7 @@
         const sl = room(edge(p, row) - row.right); let e = wt ? Math.min(p.cap, sl / wt) : 0;
         if (p.forced && wt) { e = Math.min(.22, Math.max(0, (edge(p, row) - row.right - .6) / wt)); for (const s of seg) p.cut.push({...s, x: e, ri, wt, edge: edge(p, row)}); continue; }   // 박은 줄바꿈 앞 줄은 브라우저가 양쪽 정렬을 안 하므로 자간으로 끝까지 채운다
         // '모든 글' 모드: 상한을 넘는 몫이 낱말 사이를 0.3글자 넘게 더 벌리면 그 줄만 자간을 조금 더(최대 0.22em) — 낱말은 쪼개지 않고 글자 사이로 고르게(12/12 석스님 "자간을 조금씩 조정해서 보기 좋게")
-        if (ALL && wt && !p.chars) { const gaps = Math.max(1, row.ws.filter((w, i) => i && !w.glue && !w.adj).length), fs = p.fs; if ((sl - e * wt) / gaps > fs * .3) e = Math.min(.22, Math.max(e, (sl - fs * .3 * gaps) / wt)); }
+        if (ALL && CAPX == null && wt && !p.chars) { const gaps = Math.max(1, row.ws.filter((w, i) => i && !w.glue && !w.adj).length), fs = p.fs; if ((sl - e * wt) / gaps > fs * .3) e = Math.min(.22, Math.max(e, (sl - fs * .3 * gaps) / wt)); }
         if (e < .0015) continue;
         for (const s of seg) p.cut.push({...s, x: e}); } }
     for (const p of P) if (p.kids && !p.no) p.h = p.el.getBoundingClientRect().height;   // 안쪽 문단의 자간이 바뀐 뒤 높이
