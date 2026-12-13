@@ -1,0 +1,64 @@
+{
+ "id": "20261213-103847-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261213-103847-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-13T10:48:20+09:00",
+ "finished": "2026-12-13T10:53:10+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "레딧 종료와 지메일·그록 마감판 재배치 방향은 명확하나, 더밀크·Substack 카드의 소비 지면이 모두 사라져 죽은 데이터가 되는 구조적 누락과 close_digest.py의 rclone 장애 침묵·그록 JSON 파싱 경계 조건 등 운영 중 조용히 깨질 지점들이 있어 보완이 필요합니다.",
+  "items": [
+   {
+    "where": "core/brief/RUN-digest.md 2-1절 · core/brief/tools/brief_select.py 456·538·544행 · core/data/flow.json gmail 항목",
+    "issue": "더밀크·Substack 카드에 use: ['pm']('저녁 소화 그대로')을 달았으나 pm 소화는 수집·가공 단계일 뿐 소비 지면이 아니다. 동시에 brief_select.py가 모든 gmail: 카드를 핫이슈 후보에서 일괄 제외했고, 의장 메모(RUN-judge)·석코노미(RUN-weekly)·반론 기자 Lens(RUN-front)는 yardeni·factset만, 레이더는 ewhispers만 읽도록 제한했다. 결과적으로 매회 최대 3장씩 만드는 더밀크·Substack 카드는 아무 곳에서도 읽히지 않는 고아 데이터가 되며, 12/27 보낸 곳별 평가('지면 0번이면 끊음')도 구조적으로 무조건 0번이 된다. 또한 RUN-digest.md는 'use에 hot이 없는 지메일 카드'를 뺀다고 적었으나 코드는 use를 보지 않고 event_id 접두사 gmail:만 하드코딩으로 막고 있다.",
+    "suggest": "더밀크·Substack 카드를 실제로 읽을 지면(예: Lens lens-split 또는 석코노미 seokonomy-indepth)을 정해 해당 RUN-*.md 재료 줄에 넣거나, 쓸 지면이 없다면 12/27까지 기다리지 말고 지금 수집 대상에서 제외한다. brief_select.py는 세 줄에 중복된 필터를 _slate() 초반(ask_cards 분리 직후) 한 곳으로 모으고 use 필드('hot' 포함 여부)와 정합되게 맞춘다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/grok/close_digest.py 39~60행(drive_has·drive_get·check)·106~109행(run) · core/runner/jobs.json grok-close-digest",
+    "issue": "drive_has()가 rclone 비정상 종료(returncode != 0, 인증 만료·경로 오류·API 장애)나 타임아웃(Exception)이 나도 모두 False를 반환해 check()가 0(건너뜀)으로 끝내고, jobs.json의 log_skip: false 때문에 로그조차 남지 않는다. 드라이브 연결이 깨져도 무기한 '마감판 없는 날'로 위장해 조용히 넘어간다. 또한 run() 107행에서 drive_has()가 참이었는데 drive_get() 다운로드가 실패한 경우까지 '마감판 없는 날'이라며 return 0(성공)으로 삼킨다.",
+    "suggest": "rclone 호출에서 returncode != 0이거나 타임아웃이 발생하면 stderr를 출력하고 비정상 종료 코드(예: 2)를 반환해 실패가 드러나게 고친다. 또한 skip_if와 run()에서 rclone lsf를 두 번 부르는 대신, run()에서는 임시 파일로 rclone copyto 한 번만 실행하고 원격 파일 미존재일 때만 0을 반환하도록 단순화한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/grok/close_digest.py 62~96행(load·cards)·107~121행(run)",
+    "issue": "모델 없이 그록 JSON을 그대로 읽는데 네 가지 경계 조건에서 깨지거나 유실된다. (1) load()가 encoding='utf-8'을 써서 구글 드라이브 문서/사본에 흔히 붙는 UTF-8 BOM(\\ufeff)이 있으면 strip()으로도 안 지워져 startswith('')와 json.loads() 모두 실패하며, 코드 블록 앞에 한 줄 설명만 붙어도 깨진다. (2) drive_get()이 곧바로 INBOX의 src 경로로 받아 놓기 때문에 load(src)에서 예외가 나면 로컬 INBOX에 깨진 파일이 남아 06:30·06:35 재시도 때 드라이브에 수정본이 올라와도 exists(src)에 막혀 다시 받지 못한다. (3) 그록이 trigger나 tickers를 단일 문자열로 내보내면 글자 단위로 쪼개지고, rec['trigger']에 None·비문자열이 섞이면 119행 shutil.move(src, DONE) 직후 120행 ','.join(...)에서 TypeError로 죽어 장부·허브 커밋은 안 됐는데 다음 회차 --check는 DONE 파일을 보고 0으로 영구 스킵한다. (4) items가 비어 있거나 필드명 불일치(ko·url 누락)로 카드가 0장(len(cs)==0)이 되어도 경고 없이 빈 close.json(n: 0)을 커밋해 '파일이 있으면 읽는다'는 RUN-front 지시와 어긋나고 스키마 오류를 숨긴다.",
+    "suggest": "(1) encoding='utf-8-sig'로 열고 코드 울타리 안쪽이나 첫 '{'~마지막 '}' 구간을 안전하게 추출한다. (2) 드라이브 파일은 임시 경로로 받아 파싱·검증을 통과한 뒤 옮기고, shutil.move(..., DONE)는 close.json 쓰기와 출력 뒤 맨 마지막 줄에 둔다. (3) trigger·tickers가 str이면 쉼표·공백 기준으로 분리해 문자열 리스트로 정규화하고 rec['trigger']에도 정규화된 trig를 넣는다. (4) items가 있는데 cs가 0장이면 비정상 종료(return 1)로 알리고, items 자체가 비어 있으면 close.json을 만들지 않는다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/brief/RUN-front.md 73·75·79행 · core/brief/tools/brief_select.py",
+    "issue": "RUN-front.md 75행(마감판 줄)은 '동결 중 1~3위 조용한 선행 자리는 그대로 — 바꾸는 자리는 그 아래'라며 4위 이하 교체를 허용했으나, 바로 아래 79행 기존 동결 규칙은 '순서와 1~3위 조용한 선행 자리를 편집 진행이 바꾸지 않는다 — 합침만 허용'이라 되어 있어 두 지시가 충돌한다. 또한 close.json 카드는 am/pm 소화 파일과 분리되어 있고 axis·thr가 None인데 brief_select.py에는 close.json 로드나 grok-close:* 카드 예외 처리가 추가되지 않아, 마감판으로 4위 이하를 교체한 뒤 73행 brief_select.py check D/slate.json을 돌릴 때 카드 풀·축(axis)·동결 검사에서 실패할 위험이 있다.",
+    "suggest": "RUN-front.md 79행 동결 문구에 '마감판(close.json) 중대 사건에 한해 4위 이하 교체 예외'를 명시하고, grok-close:* 카드로 4위 이하를 바꾼 샘플 slate.json(편집장이 axis를 지정해야 하는지 포함)으로 brief_select.py check가 끝 코드 0을 내는지 사전 검증한다.",
+    "severity": "mid",
+    "confidence": 78
+   },
+   {
+    "where": "core/fresh/ready.py 128~129행(paper_items)",
+    "issue": "주변 item() 호출 세 곳(collect 및 수정 전 research_gpt·reddit)은 모두 위치 인자 7개(id, label, due, status, detail, got, job)를 채웠고, 특히 옛 reddit 줄은 값이 없는데도 sev='low' 앞에 None, None을 명시적으로 넘겼다. 바뀐 두 줄은 None, None을 생략하고 위치 인자 5개만 넘겨, def item()의 6·7번째 인자에 기본값이 없다면 ready.py 실행 시 TypeError로 중단된다(결과 문서에 ready.py 실행 확인 기록 없음).",
+    "suggest": "ready.py의 def item 시그니처에 6·7번째 인자 기본값이 있는지 확인하고, 없다면 기존처럼 'skip', '...', None, None, sev='low', used_by='paper'로 맞춰 실행 시험한다.",
+    "severity": "mid",
+    "confidence": 65
+   },
+   {
+    "where": "core/brief/RUN-digest.md 51행 · core/agents/GPT_END.md 14~15행",
+    "issue": "(1) RUN-digest.md에서 끊기로 한 세 발신처 중 Investing.com과 G2AI만 -from: 검색 제외에 넣고 '美股老司機'는 빼놓아, 라벨 규칙 변경 전 메일(특히 월요일 newer_than:3d)이 검색 목록 슬롯을 차지할 수 있다. (2) GPT_END.md 표 1·2행 끝에 닫는 파이프(|) 뒤로 '— 12/13 끔...'을 붙여 헤더(7열)를 초과한 8번째 열이 되었으며, GFM 마크다운 렌더링 시 초과 열 텍스트는 잘려서 표시되지 않는다.",
+    "suggest": "RUN-digest.md 나머지 3 검색식에 -from:\"美股老司機\"(또는 해당 발신 주소)를 추가하고, GPT_END.md 14~15행의 추가 문구는 마지막 '|' 안쪽('바꿀 때' 칸)으로 옮긴다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
