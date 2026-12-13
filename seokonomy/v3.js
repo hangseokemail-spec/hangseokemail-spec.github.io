@@ -50,8 +50,33 @@ window.SKV3 = (() => {
     const first = tab === (x.tabs || [])[0];
     const title = first && x.title ? x.title : tab.title;
     const head = `<div class="v3-head"><h1 class="v3-title${first ? ' cover' : ''}" data-textfit="off">${F(title, N)}</h1>${first && x.title && tab.title && tab.title !== x.title ? `<p class="v3-sub" data-textfit="off">${F(tab.title, N)}</p>` : ''}${tab.dek ? `<p class="v3-dek">${F(tab.dek, N)}</p>` : ''}</div>`;
-    const body = (tab.blocks || []).map(b => (BL[b.t] || BL.p)(b, N, TB)).join('');
-    return `<article class="v3">${head}${body}</article>`;
+    const R = b => (BL[b.t] || BL.p)(b, N, TB);
+    const blocks = tab.blocks || [];
+    if (!WIDE()) return `<article class="v3">${head}${blocks.map(R).join('')}</article>`;
+    /* 넓은 가로 화면(아이패드 프로 12.9 가로·모니터 — 12/13 14:34 석스님 "가로형으로 한 페이지로"): 일간지 Front처럼 한 화면 판.
+       한 주: 왼쪽 단(제목·지난주와 달라진 것) · 가운데 단(숫자 성적표·숫자로 본 한 주) · 오른쪽 판(칼럼 — 안에서 스크롤).
+       다른 탭: 왼쪽 단(제목·머리글·앞으로 볼 것) · 오른쪽 판(본문 — 안에서 스크롤). 판 높이는 화면에 맞춤(fitWide). */
+    if (tab.id === 'week') {
+      const pair = blocks.find(b => b.t === 'pair');
+      const hIdx = blocks.findIndex(b => b.t === 'h');
+      const pre = blocks.slice(0, hIdx < 0 ? blocks.length : hIdx).filter(b => b !== pair);
+      const col = hIdx < 0 ? [] : blocks.slice(hIdx);
+      return `<article class="v3 v3w week"><div class="v3c v3c1">${head}${pair && pair.left ? side(pair.left, N, TB) : ''}</div>
+        <div class="v3c v3c2">${pair && pair.right ? side(pair.right, N, TB) : ''}${pre.map(R).join('')}</div>
+        <div class="v3c v3c3 v3-panel">${col.map(R).join('')}</div></article>`;
+    }
+    const isSide = b => b.side || b.t === 'watch';
+    return `<article class="v3 v3w"><div class="v3c v3c1">${head}${blocks.filter(isSide).map(R).join('')}</div>
+      <div class="v3c v3c3 v3-panel">${blocks.filter(b => !isSide(b)).map(R).join('')}</div></article>`;
+  }
+  const MQ = matchMedia('(min-width: 1180px) and (min-height: 680px)');
+  const WIDE = () => MQ.matches;
+  /* 판 높이: 화면 아래까지(넓은 화면만). 단마다 안에서 스크롤 */
+  function fitWide(root) {
+    (root || document).querySelectorAll('article.v3w').forEach(a => {
+      const top = a.getBoundingClientRect().top + scrollY;
+      a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
+    });
   }
   /* 제목을 가로선 길이에 맞춘다: 한 줄로 34~54px 안에서 꽉 차면 한 줄, 아니면 가운데 가까운 띄어쓰기에서 두 줄로 나누고
      긴 줄이 폭을 채우는 크기(최대 46px)를 고른 뒤 짧은 줄은 글자 사이로 같은 폭까지 늘린다. 창 폭이 바뀌면 다시. */
@@ -66,7 +91,7 @@ window.SKV3 = (() => {
       const width = (html, px) => { probe.style.fontSize = px + 'px'; probe.innerHTML = html; return probe.getBoundingClientRect().width; };
       const text = h.textContent;
       const one = W / width(raw, 100) * 100;
-      const cov = h.classList.contains('cover'), max1 = innerWidth < 600 ? 34 : 54, min1 = innerWidth < 600 ? 24 : cov ? 34 : 30;   // 표지(첫 탭)는 크게, 다른 탭 제목은 한 줄(30px 이상)이면 한 줄로
+      const cov = h.classList.contains('cover'), narrow = W < 600, max1 = narrow ? (cov ? 40 : 32) : 54, min1 = narrow ? 24 : cov ? 34 : 30;   // 좁은 단(폰·넓은 화면 왼쪽 단)은 작게·세 줄까지   // 표지(첫 탭)는 크게, 다른 탭 제목은 한 줄(30px 이상)이면 한 줄로
       if (one >= min1 && one <= max1 * 1.02) { probe.remove(); h.style.fontSize = Math.min(one, max1) + 'px'; h.classList.add('one'); h.classList.remove('two'); return; }
       // 여러 줄: 낱말 사이에서 나눠 줄 폭이 가장 고른 자리를 고른다(두 줄, 좁은 화면은 세 줄까지).
       const words = raw.split(' ');
@@ -74,10 +99,10 @@ window.SKV3 = (() => {
       const ww = words.map(w => width(w, 100)), sp100 = width('가 나', 100) - width('가나', 100);
       const lineW = (a, b) => ww.slice(a, b).reduce((x, y) => x + y, 0) + sp100 * (b - a - 1);
       // 나누는 자리 후보(두 줄 전부 + 좁은 화면은 세 줄)를 모두 재서, 남는 폭(벌어짐)이 가장 적은 것을 고른다
-      const cap = innerWidth < 600 ? 34 : cov ? 60 : 44, floor = innerWidth < 600 ? 24 : 30, cuts = [];
+      const cap = narrow ? (cov ? 40 : 32) : cov ? 60 : 44, floor = narrow ? 22 : 30, cuts = [];
       for (let a = 1; a < words.length; a++) {
         cuts.push([[0, a], [a, words.length]]);
-        if (innerWidth < 600) for (let b = a + 1; b < words.length; b++) cuts.push([[0, a], [a, b], [b, words.length]]);
+        if (narrow) for (let b = a + 1; b < words.length; b++) cuts.push([[0, a], [a, b], [b, words.length]]);
       }
       let best = null;
       for (const c of cuts) {
@@ -104,7 +129,7 @@ window.SKV3 = (() => {
       void text;
     });
   }
-  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => fitTitle(), 120); });
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fitWide(); fitTitle(); }, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTitle());
-  return {render, fitTitle};
+  return {render, fitTitle, fitWide, MQ};
 })();

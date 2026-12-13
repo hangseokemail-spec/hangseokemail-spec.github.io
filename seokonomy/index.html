@@ -209,6 +209,30 @@ body.v3 .sk-ver{text-align:center!important;padding:0 16px}
   .v3-box{padding:16px 18px}
   .v3-wh{flex-direction:column;gap:2px}.v3-wh span{text-align:left;flex:none}
 }
+
+/* ---- v3 넓은 가로 화면 한 판(12/13 14:34 석스님 "아이패드 프로 12.9 가로·모니터에서 한 페이지로, 일간지 참고") ----
+   1180px 넘고 높이 680px 넘으면: 머리줄·탭·판 폭 1276px(일간지 Front와 같은 판). 단마다 높이를 화면에 맞추고 안에서 스크롤. 폰·세로는 위 한 단 그대로. */
+body.v3.wide .bar,body.v3.wide nav.tabs,body.v3.wide main{max-width:1320px!important;padding-left:22px!important;padding-right:22px!important}
+body.v3.wide main{padding-bottom:0!important}
+body.v3.wide .sk-ver{position:fixed;right:10px;bottom:4px;margin:0!important;padding:0;font-size:11px!important;opacity:.7}
+article.v3w{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:0 34px;margin-top:16px;height:var(--v3h,820px);padding:0}
+article.v3w.week{grid-template-columns:minmax(0,330px) minmax(0,340px) minmax(0,1fr);gap:0 28px}
+.v3c{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px 12px 0}
+.v3w .v3-head{margin:0;padding-top:14px}
+.v3w .v3-head+*{margin-top:22px}
+.v3w .v3-dek{font-size:16px!important;line-height:1.72!important}
+.v3w .v3-sub{font-size:17px!important}
+.v3-panel{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:22px 30px 26px}
+.v3-panel>h2.v3-h:first-child{margin-top:0;padding-top:0;border-top:0}
+.v3-panel>:first-child{margin-top:0}
+.v3w .v3c1 .v3-watch,.v3w .v3c2 .v3-box{margin-top:22px}
+.v3w .v3c1 .v3-w p{font-size:15px}
+.v3w .v3c2 .v3-side,.v3w .v3c1 .v3-side{border-top:2px solid var(--ink)}
+.v3w .v3c2 .v3-box p{font-size:15.5px;line-height:1.75}
+.v3w .v3c2 .v3-tbl td,.v3w .v3c2 .v3-tbl th{padding-top:6px;padding-bottom:6px}
+.v3w.week .v3c1 .v3-side .v3-list li{font-size:15.5px;line-height:1.68;margin-bottom:10px}
+.v3w .v3-panel p{font-size:17px}
+.v3w .v3c1 p,.v3w .v3c1 li,.v3w .v3c2 p,.v3w .v3c2 li{text-align:left!important}   /* 좁은 단은 왼쪽 정렬 — 낱말 사이가 벌어지지 않게(12/13 13:52 '억지 양쪽 정렬 말고') */
 </style>
 </head>
 <body>
@@ -234,11 +258,11 @@ body.v3 .sk-ver{text-align:center!important;padding:0 16px}
 <div id="pop" role="dialog" aria-live="polite"></div>
 <p class="sk-ver" style="margin:40px 0 24px;text-align:center;font-size:12px;color:var(--mute)">v3.0</p>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=6" data-all data-cap="0.03" data-skip="#pop,.sk-sig,nav.tabs,h1.v3-title,.v3-sub,.v3-side,.v3-tbl,.v3-src,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
+<script src="/core/ui/textfit.js?v=6" data-all data-cap="0.03" data-skip="#pop,.sk-sig,nav.tabs,.v3c1,.v3c2,h1.v3-title,.v3-sub,.v3-side,.v3-tbl,.v3-src,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
 <script src="../brief/lib.js?v=11"></script>
 <script src="v2.js?v=3"></script>
-<script src="v3.js?v=4"></script>
-<script src="weekly.js?v=12"></script>
+<script src="v3.js?v=5"></script>
+<script src="weekly.js?v=13"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>
