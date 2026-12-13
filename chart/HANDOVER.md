@@ -4,7 +4,7 @@
 트레이딩뷰 에디터 픽 지표를 우리 자료로 검증해 차트에 올리는 '한 길'(xsig)을 만들었다. 첫 회차 공식 채택 0 · 그림자 2 · 기각 12, 매달 자동 회차 구조와 화면(Picker·TOP10·브리프 Chart 공용)까지 올림.
 
 ## 지금 상태
-- 12/13 밤 변곡점(매수·매도 시점) 회차 반영: 33개 통과 0 → 차트 표시 0, 그림자 `panic_rebound_loser`(화면 0, chart-daily가 data/xsig/log에 매일 기록), 새 가설 `hold_warning`(사전 등록, 화면 0). 검증 현황 팝업에 '변곡점 신호 검증' 단락·33행 표(세 화면 공용). 정리 chart/TURNPTS.md, 협의 core/council/2026-12-13-turnpts/. 아스트라 구현 검증 조건부 통과 → 지적 6개 고침(034c645). 전략실 보고 core/signal/hq/inbox/20261213-2316-…변곡점검증-보고.md.
+- 12/13 밤 변곡점(매수·매도 시점) 회차 반영: 33개 통과 0 → 차트 표시 0, 그림자 `panic_rebound_loser`(화면 0, chart-daily가 data/xsig/log에 매일 기록), 새 가설 `hold_warning`(사전 등록, 화면 0). 검증 현황 팝업에 '변곡점 신호 검증' 단락·33행 표(세 화면 공용). 정리 chart/TURNPTS.md, 협의 core/council/2026-12-13-turnpts/. 아스트라 구현 검증 조건부 통과 → 지적 6개 고침(034c645). 전략실 보고 core/signal/hq/inbox/20261213-2312-brief-chart-변곡점검증-보고.md.
 - 주소: seoks.app/brief/#chart(브리프 Chart 탭), seoks.app/chart/view.html#<티커>. 지금 화면엔 '검증 현황' 단추·팝업만(꼬리표 0개 — 그림자는 숨김).
 - 마지막으로 한 일: 백테스트 3단계·Claude·GPT·Fable 협의(core/council/2026-12-13-chart-ta/), 등록부·xsig.py(chart-daily 안)·xsig.js(세 화면 공용, PC·모바일 스크린샷 확인)·xsig_gate.py·xsig_track.py, 문서 chart/XSIG.md·MONTHLY.md 2-4·CLAUDE.md·WIKI 한 줄. 커밋 5879f7f, 4662eda.
 - 하다 만 일: 서버 작업 `chart-xsig-monthly` 추가를 전략실에 요청(core/signal/hq/inbox/20261213-1758-…). 답은 core/signal/brief-chart/inbox/.
