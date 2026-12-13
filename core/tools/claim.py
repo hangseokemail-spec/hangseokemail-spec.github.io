@@ -3,6 +3,7 @@
 
   python3 core/tools/claim.py take <작업키> --by "<누가>" [--ttl 60]   # 0 = 내 차례(선점 푸시함), 1 = 남이 잡고 있음
   python3 core/tools/claim.py release <작업키> --by "<누가>" [--force]
+  python3 core/tools/claim.py mine <작업키> --by "<누가>"                 # 일하는 도중: 0 = 아직 내 것, 3 = 남이 이어받음(멈춤), 4 = 비었음
   python3 core/tools/claim.py check <작업키>                           # 0 = 비었음(또는 만료), 1 = 잡혀 있음
   python3 core/tools/claim.py list
 
@@ -190,6 +191,16 @@ def main(argv):
         return take(k, me, ttl, nogit)
     if cmd == "release":
         return release(k, me, force, nogit)
+    if cmd == "mine":   # 12/13 B 대화 — 일하는 도중 '아직 내 일인가' 확인(원격 기준). 0 내 것 · 3 남이 이어받음 · 4 비었음/만료
+        c = remote_claim(k) or load(k)
+        if alive(c) and c.get("by") == me:
+            print(f"내 것: ~ {c.get('until')}")
+            return 0
+        if alive(c):
+            print(f"남이 이어받음: {c.get('by')} ~ {c.get('until')} — 여기서 멈추고 한 것만 푸시")
+            return 3
+        print("비었음(만료) — 다시 take 하거나 멈춤")
+        return 4
     if cmd == "check":
         c = load(k)
         if alive(c):
