@@ -99,7 +99,7 @@
   ]
  },
  "feed-blogs": {
-  "at": "2026-12-13T04:30:28+09:00",
+  "at": "2026-12-13T13:36:20+09:00",
   "blogs": {
    "doctordk": {
     "bodies": 0,
@@ -136,36 +136,36 @@
     "channel": "메르의 블로그",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-13T00:10:00+09:00",
+    "last_post": "2026-12-13T09:09:48+09:00",
     "new": 1,
     "nick": "메르",
     "stale": false
    },
    "ssh_fedinsight": {
-    "bodies": 0,
+    "bodies": 3,
     "channel": "매크로 비욘드(성상현)",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-12T20:21:40+09:00",
-    "new": 0,
+    "last_post": "2026-12-13T12:22:11+09:00",
+    "new": 3,
     "nick": "매크로 비욘드(레오성)",
     "stale": false
    },
    "tosoha1": {
-    "bodies": 0,
+    "bodies": 1,
     "channel": "이것 또한 지나가리라",
     "fail": 0,
     "items": 50,
-    "last_post": "2026-12-10T17:30:00+09:00",
-    "new": 0,
+    "last_post": "2026-12-13T10:00:00+09:00",
+    "new": 1,
     "nick": "농구천재",
     "stale": false
    }
   },
   "blogs_ok": 6,
-  "events_added": 1,
+  "events_added": 5,
   "fail_streak": 0,
-  "last_ok": "2026-12-13T04:30:28+09:00",
+  "last_ok": "2026-12-13T13:36:20+09:00",
   "ok": true,
   "tier": "neighbor_blog",
   "total": 6,
