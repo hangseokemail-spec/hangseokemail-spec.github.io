@@ -109,10 +109,11 @@ window.SKV3 = (() => {
       a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
       // 화면이 낮으면(사파리 도구 막대 등) 카드 글이 잘리지 않게 글 크기를 한 단계씩 줄임(16→14px, 맨 위 큰 카드 19→16px)
       const cut = () => [...a.querySelectorAll('.v3-card .v3-short')].some(x => x.scrollHeight > x.clientHeight + 1);
-      for (const [cf, lf, cp] of [[16, 19, 16], [15.5, 18, 14], [15, 17, 12], [14.5, 16, 10], [14, 15.5, 9]]) {
+      for (const [cf, lf, cp] of [[16, 17.5, 14], [15.5, 17, 13], [15, 16.5, 12], [14.5, 16, 10], [14, 15.5, 9]]) {
         a.style.setProperty('--v3cf', cf + 'px'); a.style.setProperty('--v3lf', lf + 'px'); a.style.setProperty('--v3cp', cp + 'px');
         if (!cut()) break;
       }
+      a.classList.toggle('tall', cut());   // 가장 작게 해도 넘치면(아주 낮은 창) 카드 판만 안에서 스크롤 — 글을 자르지 않음
     });
   }
   /* 제목을 가로선 길이에 맞춘다: 한 줄로 34~54px 안에서 꽉 차면 한 줄, 아니면 가운데 가까운 띄어쓰기에서 두 줄로 나누고

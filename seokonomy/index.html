@@ -236,10 +236,14 @@ article.v3w.week{grid-template-columns:minmax(0,330px) minmax(0,372px) minmax(0,
 
 /* ---- v3 한 화면 판 카드·떠 있는 창(12/13 14:38 "스크롤 안 내리고, 누르면 더 보이게") ---- */
 article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
-.v3-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:14px;align-content:stretch;overflow:hidden!important;padding:0!important}
+.v3-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:14px;align-content:stretch;overflow:hidden!important;padding:0!important}
+.v3w.tall .v3-board{overflow-y:auto!important;grid-auto-rows:auto}
+.v3w.tall .v3-card .v3-short{overflow:visible}
 .v3-board.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .v3-board.n1,.v3-board.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .v3-board .v3-lead{grid-column:1/-1}
+.v3-board>.v3-card:last-child:nth-child(even){grid-column:1/-1}   /* 절 카드가 홀수면 마지막 카드는 두 칸 — 카드 폭을 넓혀 자간이 고르게(12/13 14:38) */
+.v3-board .v3-card h2.v3-h{font-size:19.5px;margin-bottom:8px!important}
 .v3-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:4px 4px 12px 12px;padding:var(--v3cp,16px) 20px calc(var(--v3cp,16px) - 2px);min-height:0;overflow:hidden}
 .v3-card h2.v3-h{margin:0 0 10px!important;padding:0!important;border:0!important;font-size:20px;line-height:1.38;letter-spacing:-.03em;word-break:keep-all}
 .v3-card .v3-short{flex:0 1 auto;min-height:0;overflow:hidden}
@@ -248,7 +252,7 @@ article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
 .v3-lead .v3-short{font-family:var(--serif);font-weight:600;font-size:var(--v3lf,19px);line-height:1.75;color:var(--ink)}
 .v3-cn{position:absolute;top:12px;right:16px;margin:0!important;font-family:var(--serif);font-weight:900;font-size:22px!important;color:#d9c9cc;line-height:1!important}
 .v3-card .v3-cn+h2.v3-h{padding-right:28px!important}
-.v3-more{margin-top:auto;align-self:flex-start;border:1.5px solid var(--wine);background:transparent;color:var(--wine);border-radius:999px;padding:5px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:34px}
+.v3-more{margin-top:auto;align-self:flex-start;border:1.5px solid var(--wine);background:transparent;color:var(--wine);border-radius:999px;padding:3px 13px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;min-height:30px}
 .v3-more:hover{background:var(--wine);color:#fff}
 .v3-col{border-top:3px solid var(--wine)}
 .v3-col h2.v3-h{font-size:22px}
@@ -294,7 +298,7 @@ article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
 <script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,.sk-sig,nav.tabs,.v3-wli,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
 <script src="../brief/lib.js?v=11"></script>
 <script src="v2.js?v=3"></script>
-<script src="v3.js?v=10"></script>
+<script src="v3.js?v=12"></script>
 <script src="weekly.js?v=15"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
