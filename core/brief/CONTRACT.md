@@ -34,8 +34,8 @@
 | 정리층 | **seoks-ledger** `digest/clean/<날짜>-am/chunk-N.jsonl` + `clean.done` | 비공개 | `brief-clean` → 아침 소화 |
 | 소화 결과 | **seoks-ledger** `digest/day/<날짜>/am.json`·`pm.json`·`gist.json` (사본 `digest/inbox/`) | 비공개 | 소화 → 의미 쓰기·판단·석코노미 |
 | 코드판 요지 | **seoks-ledger** `digest/out/<날짜>-am.json` | 비공개 | digest-build 05:42 → gist 없을 때 의미 쓰기 |
-| 석코노미 공개 | 허브 `core/seokonomy/issues/<토>.json` + `core/seokonomy/issues/index.json` | 공개 | `seokonomy-release` 토 09:57 → 화면 `seokonomy/`·가판대 `index` 어댑터 (판정 12) |
-| 석코노미 대기 | 허브 `core/seokonomy/hold/<토>/seokonomy.json` | 비공개 취급 | 예약 ④ → `seokonomy-lock` 토 09:50 |
+| 석코노미 공개 | 허브 `core/seokonomy/issues/<토>.json` + `core/seokonomy/issues/index.json` | 공개 | `seokonomy-release` 일 06:57(12/12 석스님 결정 — 일 07:00 발행, 시각 원본은 RUN-weekly 시각표) → 화면 `seokonomy/`·가판대 `index` 어댑터 (판정 12) |
+| 석코노미 대기 | 허브 `core/seokonomy/hold/<토>/seokonomy.json` | 비공개 취급 | 예약 ④(1차 토 11:00)·A ⑥(2차 일 06:30) → `seokonomy-lock` 일 06:50 |
 
 - '비공개 취급' = 허브 안이지만 배포 묶음·가판대가 읽지 않는 곳. 보유·계좌·비중 숫자는 여기에도 쓰지 않는다(그건 seoks-ledger만).
 - 옛 S2 경로 `brief/data/editions/…`·`core/brief/lock/…`·`core/brief/weekly/…`는 **쓰지 않는다**.
@@ -198,7 +198,7 @@
 | **08:30** | 공개(배포 정시 창 08:25~08:35) | 서버 deploy-site | — |
 | 08:47·11:57·21:27·23:47 | `core-reports` (판정 15, 08:07→08:47) | 서버 | 리포트 원문 |
 | 18:50 (월~금) | 저녁 소화(리포트 A 5·B 15·블로그 20, 금요일은 주간 실 초안) | 예약 ① | `digest/day/<다음 발행일>/pm.json` |
-| 토 08:32 → 08:35 → 09:50 → 09:57 → 10:00 | week 묶음 → 석코노미 제작(예약 ④ `35 8 * * 6`) → `seokonomy-lock` → `seokonomy-release` → 공개 | 서버·예약 | `core/seokonomy/…` |
+| 토 08:32 → 08:35~11:00 → 일 05:00~06:30 → 06:50 → 06:57 → **일 07:00** | week 묶음 → 1차(예약 ④ `35 8 * * 6`) → 2차(A ⑥) → `seokonomy-lock` → `seokonomy-release` → 공개(시각 원본은 RUN-weekly 시각표) | 서버·예약 | `core/seokonomy/…` |
 
 - **12/8 창간호만** 늦어도 된다(마감 12:00 — 12/7 21:05, `brief-lock-deadline`이 Front 원고가 없어도 코드 칸 + 코드판으로 반드시 잠금): 다 고친 뒤 공개하고 `published_at`·`late:true`. 12/9부터 08:30 고정. 12/8에는 옛 Bridge 08:27 대체 공개를 쓰지 않는다(석스님 결정 1).
 - 12/8 1호용 리포트 카드: 12/8 00:10 소화를 **실전 pm 한 번**(A 2·B 5)으로 → `digest/day/2026-12-08/pm.json` (판정 20).
