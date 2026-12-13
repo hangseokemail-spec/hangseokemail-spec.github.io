@@ -1,0 +1,4 @@
+{
+ "_설명": "석코노미 원문 링크를 잠그는 공개 열쇠(X25519). 이것으로는 잠그기만 할 수 있고, 푸는 것은 석스님 비밀번호뿐. refs_lock.mjs",
+ "x25519": "HkjWwHaW+hlBXbV2gvxxUm+nLkbqxGWrLaTtZy60lGs="
+}

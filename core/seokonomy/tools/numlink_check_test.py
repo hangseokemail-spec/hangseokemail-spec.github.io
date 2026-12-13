@@ -107,7 +107,7 @@ def main():
         print(f"{'통과' if ok else '틀림'} · {name} → {verdict} · 실패 {len(fails)} {rules(fails)} · 경고 {len(warns)} {rules(warns)}")
         for f in fails[:3]:
             print(f"      실패 {f['rule']} {f['tok']}: {f['why']}")
-    for p in ('core/seokonomy/issues/2026-12-12.json', 'seokonomy-v2/sample-2026-12-12.json'):
+    for p in ('core/seokonomy/issues/2026-12-12.json',):
         full = os.path.join(ROOT, p)
         if not os.path.exists(full):
             continue

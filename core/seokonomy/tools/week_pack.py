@@ -2,7 +2,7 @@
 """석코노미 v3 '재료 묶음'(week_pack) — 금요일 밤 코드가 한 파일로 모으는 그 주 재료 (토큰 0, 표준 라이브러리만).
 
 근거: core/council/2026-12-13-seokonomy-v3/final.md 4절(자료마다 맡을 탭)·10절(만드는 길 — 금 23:00 재료 묶음, 담는 것 여덟 가지).
-집필 자리(편집장·깊이석)는 이 묶음과 규칙(PLAN v3 절)만 읽고 시작한다. 원천을 새로 부르지 않는다 — 허브에 이미 있는 파일만 읽는다.
+집필 자리(편집장·깊이석)는 이 묶음과 규칙(core/seokonomy/SPEC.md)만 읽고 시작한다. 원천을 새로 부르지 않는다 — 허브에 이미 있는 파일만 읽는다.
 
 쓰는 법(서버 금 23:00 seokonomy-pack 제안 — core/seokonomy/tools/JOBS-v3.md):
   python3 core/seokonomy/tools/week_pack.py [--date 토] [--ledger /경로/seoks-ledger] [--out 파일] [--quiet]
@@ -591,7 +591,7 @@ def build(sat, ledger=None, now=None):
         ('v', 1), ('sat', sat.isoformat()), ('range', f'{dt.date.fromisoformat(days[0]):%-m/%-d}~{sat:%-m/%-d}'),
         ('days', days), ('made', now.isoformat(timespec='minutes')),
         ('code', 'core/seokonomy/tools/week_pack.py'),
-        ('read_first', '집필 자리는 이 묶음과 core/seokonomy/PLAN.md 맨 위 v3 절, 본보기 core/seokonomy/issues/2026-12-12.json의 같은 탭만 읽고 시작한다. '
+        ('read_first', '집필 자리는 이 묶음과 규칙 core/seokonomy/SPEC.md, 견본 core/seokonomy/issues/2026-12-12.json의 같은 탭만 읽고 시작한다. '
                        '숫자는 모두 {{키}} 자리표로(값·출처는 nums), 발표일이 이 주 밖인 사건은 이번 주 사건으로 쓰지 않는다.'),
         ('bundles', bundles(f1 + f2)),
         ('brief', br), ('lens', lens_part(sat)), ('reports', reports_part(sat)), ('earnings', ea),

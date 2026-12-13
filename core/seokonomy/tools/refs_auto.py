@@ -15,7 +15,7 @@
   2. core/seokonomy/refs_fixed.json — 자주 쓰는 고정 원천(FRED 계열, 연준 보고서, EIA 단기 전망, 브리프 판 주소 틀 등)
   3. --extra <파일> (여러 번) — 비공개 목록. 해외 리서치 PDF(드라이브 '글로벌' 폴더)처럼 주소를 공개 저장소에 둘 수 없는 것.
      만드는 법: 제작 대화가 드라이브 도구로 폴더 목록을 읽어 [{broker,date,title,url}]로 /tmp 등에 쓴다(저장소에 넣지 않는다).
-다 단 뒤에는 반드시 refs_lock.mjs로 주소를 잠근다(공개 원고에 주소를 남기지 않는다).
+다 단 뒤에는 반드시 refs_lock.mjs(공개 열쇠 — 비밀번호 필요 없음)로 주소를 잠근다(공개 원고에 주소를 남기지 않는다).
 
 쓰기: python3 core/seokonomy/tools/refs_auto.py <호.json> [--extra 비공개목록.json …] [--out 결과.json] [--dry]
       --out을 안 주면 같은 파일을 고친다. 결과의 url은 refs_lock이 지운다.
@@ -174,20 +174,32 @@ def run(doc, pool, fx):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('issue')
+    ap.add_argument('issue', nargs='?', help='호 원고(없으면 --hold)')
+    ap.add_argument('--hold', action='store_true', help='core/seokonomy/hold/ 가장 늦은 토요일 원고')
+    ap.add_argument('--global-rclone', action='store_true', help='드라이브 「AI/원장 보관/리포트/글로벌」 목록을 원문 목록에 더함(서버)')
     ap.add_argument('--extra', action='append')
     ap.add_argument('--out')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
+    if a.hold and not a.issue:
+        hs = sorted(glob.glob(os.path.join(ROOT, 'core', 'seokonomy', 'hold', '20*', 'seokonomy.json')))
+        if not hs:
+            print('hold 원고 없음 — 할 일 없음')
+            return 0
+        a.issue = hs[-1]
     doc = json.load(open(a.issue))
     pool, fx = load_pool(a.extra)
+    if a.global_rclone:
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+        import src_ledger
+        pool += src_ledger.global_rclone()
     rep = run(doc, pool, fx)
     print(f"## 원문 번호 자동 달기 — 원문 목록 {len(pool)}편 · 탭별 링크 " + ', '.join(f'{k} {v}' for k, v in rep['linked'].items()))
     for m in rep['missing']:
         print('- 못 찾음(글에서 꼬리표 지움):', m)
     if not a.dry:
         json.dump(doc, open(a.out or a.issue, 'w'), ensure_ascii=False, indent=1)
-        print('다음: SEOKS_REF_PW=… node core/seokonomy/tools/refs_lock.mjs', a.out or a.issue)
+        print('다음: node core/seokonomy/tools/refs_lock.mjs', a.out or a.issue)
     return 0
 
 

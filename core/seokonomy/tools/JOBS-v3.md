@@ -86,5 +86,5 @@ python3 core/seokonomy/tools/test_v3.py                                       # 
    - 공개 원문은 자료 풀(core/brief/lens)과 `core/seokonomy/refs_fixed.json`에서 저절로 찾는다.
    - 해외 리서치 PDF는 드라이브 '글로벌' 폴더 목록을 제작 대화가 드라이브 도구로 읽어 `[{broker,date,title,url}]`로 /tmp에만 쓴다(저장소 금지).
    - '못 찾음·후보 여럿' 줄만 사람이(제작 대화가) 본다. 못 찾은 꼬리표는 글에서 지워져 발행을 막지 않는다.
-2. `SEOKS_REF_PW=… node core/seokonomy/tools/refs_lock.mjs <호.json>` — 소금이 고정이라 석스님 기기는 비밀번호를 다시 안 묻는다.
+2. `node core/seokonomy/tools/refs_lock.mjs <호.json>` — 공개 열쇠로 잠금(비밀번호 필요 없음, 서버 seokonomy-refs 일 06:44 자동). 석스님 기기는 한 번 넣은 비밀번호로 모든 호가 열린다.
 3. `screen_v3.py` 걸림 0 → 잠금.

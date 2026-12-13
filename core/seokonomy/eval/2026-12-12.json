@@ -1,0 +1,113 @@
+{
+ "date": "2026-12-12",
+ "issue": 1,
+ "title": "값을 올리는 힘은 손님이 다른 길을 찾을 때까지만 간다",
+ "gate": {
+  "ok": true,
+  "fails": 0,
+  "warns": 26,
+  "warn_rules": {
+   "④keep": 1,
+   "⑤분량": 2,
+   "⑧탭 사이": 22,
+   "⑥일간지": 1
+  }
+ },
+ "tabs": {
+  "week": {
+   "name": "한 주",
+   "p": 2447,
+   "est_share": 0.16,
+   "refs": 17,
+   "cite_share": 0.73,
+   "top_src": "석스 브리프",
+   "top_src_share": 0.18,
+   "fresh_share": 0.82,
+   "watch_rows": 9,
+   "daily_overlap": 0.009
+  },
+  "depth": {
+   "name": "깊이",
+   "p": 3731,
+   "est_share": 0.09,
+   "refs": 7,
+   "cite_share": 0.69,
+   "top_src": "넷앱",
+   "top_src_share": 0.57,
+   "fresh_share": 0.43,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "cross": {
+   "name": "겹쳐 읽기",
+   "p": 5896,
+   "est_share": 0.15,
+   "refs": 28,
+   "cite_share": 0.83,
+   "top_src": "스티펠",
+   "top_src_share": 0.68,
+   "fresh_share": 1.0,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "core": {
+   "name": "세 산업",
+   "p": 2410,
+   "est_share": 0.17,
+   "refs": 18,
+   "cite_share": 0.57,
+   "top_src": "미 연준",
+   "top_src_share": 0.11,
+   "fresh_share": 0.72,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "next": {
+   "name": "길목",
+   "p": 2318,
+   "est_share": 0.25,
+   "refs": 17,
+   "cite_share": 0.5,
+   "top_src": "스티펠",
+   "top_src_share": 0.35,
+   "fresh_share": 0.88,
+   "watch_rows": 6,
+   "daily_overlap": 0.0
+  }
+ },
+ "flags": [
+  "cross: 원문 28편 중 스티펠의 몫 68% — 한 곳 쏠림"
+ ],
+ "numbers": {
+  "places": 398,
+  "keys_used": 276,
+  "no_src": 0
+ },
+ "sources": {
+  "refs": 87,
+  "distinct": 35,
+  "top": [
+   [
+    "스티펠",
+    26
+   ],
+   [
+    "석스 브리프",
+    6
+   ],
+   [
+    "넷앱",
+    5
+   ]
+  ]
+ },
+ "judges": {},
+ "reactions": {},
+ "gate_warns_sample": [
+  "④keep keep.checks: 확인 거리 5개 — 2~3개로 줄인다",
+  "⑤분량 week.칼럼: 2,910자 — 2,200~2,800자",
+  "⑤분량 depth.본문: 4,091자 — 3,000~4,000자",
+  "⑥일간지 week: 4어절 겹침 58%: 같은 주 인텔은 메모리 값이 너무 올라 PC 수요가 내년까지 약할 것이라고 했다[8]."
+ ],
+ "measured_at": "2026-12-13T17:05"
+}

@@ -100,22 +100,32 @@ window.SKV3 = (() => {
   let REFS = null, ENC = null, URLS = null, CUR = '';
   const LSK = 'seokonomy-refkey-v1';
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  async function keyFrom(pw, salt) {
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(salt), iterations: 200000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  /* 열쇠 = 비밀번호를 PBKDF2-SHA256 20만 번(고정 소금) 돌린 32바이트 — 이 기기 브라우저에만 둔다(비밀번호는 어디에도 두지 않음).
+     v1(옛 1호): 그 32바이트가 곧 AES-GCM 열쇠. v2: 그 32바이트가 X25519 비밀 열쇠 — 서버는 공개 열쇠로만 잠그므로 비밀번호 없이 매주 자동으로 잠근다. */
+  const SALT = 'seokonomy-refs-salt-v1';
+  async function seedFrom(pw) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', salt: new TextEncoder().encode(SALT), iterations: 200000, hash: 'SHA-256'}, base, 256));
   }
-  async function openWith(key) {
-    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, key, b64(ENC.ct));
+  async function aesFor(seed) {
+    if ((ENC.v || 1) < 2) return crypto.subtle.importKey('raw', seed, {name: 'AES-GCM'}, false, ['decrypt']);
+    const p8 = new Uint8Array([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x04, 0x22, 0x04, 0x20, ...seed]);
+    const priv = await crypto.subtle.importKey('pkcs8', p8, {name: 'X25519'}, false, ['deriveBits']);
+    const pub = await crypto.subtle.importKey('raw', b64(ENC.epk), {name: 'X25519'}, false, []);
+    const shared = await crypto.subtle.deriveBits({name: 'X25519', public: pub}, priv, 256);
+    return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', shared), {name: 'AES-GCM'}, false, ['decrypt']);
+  }
+  async function openWith(seed) {
+    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, await aesFor(seed), b64(ENC.ct));
     URLS = JSON.parse(new TextDecoder().decode(pt)); return URLS;
   }
   async function unlockSaved() {
     if (URLS || !ENC) return URLS;
-    try { const raw = localStorage.getItem(LSK); if (!raw) return null;
-      const key = await crypto.subtle.importKey('raw', b64(raw), {name: 'AES-GCM'}, true, ['decrypt']); return await openWith(key); } catch (e) { return null; }
+    try { const raw = localStorage.getItem(LSK); if (!raw) return null; return await openWith(b64(raw)); } catch (e) { return null; }
   }
   async function unlockPw(pw) {
-    const key = await keyFrom(pw, ENC.salt); await openWith(key);
-    try { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); localStorage.setItem(LSK, btoa(String.fromCharCode(...raw))); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
+    const seed = await seedFrom(pw); await openWith(seed);
+    try { localStorage.setItem(LSK, btoa(String.fromCharCode(...seed))); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
     return URLS;
   }
   function refsHtml(refs) {
