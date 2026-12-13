@@ -1,0 +1,14 @@
+{
+ "_설명": "refs_auto.py가 꼬리표 [@열쇠]를 바로 주소로 바꾸는 고정 원천. 공개 주소만 둔다(드라이브·비공개 주소 금지). brief는 석스 브리프 그날 판 주소 틀.",
+ "brief": "https://seoks.app/brief/#brief/{date}",
+ "keys": {
+  "FRED DGS10": {"broker": "FRED(세인트루이스 연은)", "title": "미 10년물 국채금리(DGS10)", "url": "https://fred.stlouisfed.org/series/DGS10"},
+  "FRED DGS2": {"broker": "FRED(세인트루이스 연은)", "title": "미 2년물 국채금리(DGS2)", "url": "https://fred.stlouisfed.org/series/DGS2"},
+  "FRED BAMLH0A0HYM2": {"broker": "FRED(세인트루이스 연은)", "title": "ICE BofA 미국 하이일드 스프레드(BAMLH0A0HYM2)", "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"},
+  "FRED BAMLH0A3HYC": {"broker": "FRED(세인트루이스 연은)", "title": "ICE BofA CCC 이하 스프레드(BAMLH0A3HYC)", "url": "https://fred.stlouisfed.org/series/BAMLH0A3HYC"},
+  "연준 FOMC": {"broker": "미 연준", "title": "FOMC 성명 모음", "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+  "연준 금융안정": {"broker": "미 연준", "title": "금융안정 보고서(Financial Stability Report)", "url": "https://www.federalreserve.gov/publications/financial-stability-report.htm"},
+  "EIA STEO": {"broker": "미국 에너지정보청(EIA)", "title": "단기 에너지 전망(Short-Term Energy Outlook)", "url": "https://www.eia.gov/outlooks/steo/"},
+  "대만 월매출": {"broker": "대만 증권거래소", "title": "상장사 월매출 공시(MOPS)", "url": "https://mops.twse.com.tw/mops/web/t21sc04_ifrs"}
+ }
+}

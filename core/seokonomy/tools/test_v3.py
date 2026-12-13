@@ -308,5 +308,20 @@ class WeeklyLockV3Test(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+
+class RefsAutoTest(unittest.TestCase):
+    def test_tags(self):
+        import refs_auto as RA
+        pool = [{'broker': '하나증권', 'date': '2026-11-23', 'title': '극대화된 공포심리', 'url': 'https://a/1'},
+                {'broker': '하나증권', 'date': '2026-11-23', 'title': '의미있는 변화 누적', 'url': 'https://a/2'}]
+        fx = {'brief': 'https://seoks.app/brief/#brief/{date}', 'keys': {'FRED DGS10': {'broker': 'FRED', 'title': '10년물', 'url': 'https://f/1'}}}
+        d = {'date': '2026-12-12', 'tabs': [{'id': 'x', 'refs': [{'n': 1, 'broker': '옛', 'title': '잠긴 것', 'has': True}],
+             'blocks': [{'t': 'p', 'text': '가[@하나증권 11/23 공포]. 나[@FRED DGS10]. 다[@브리프 12/10]. 라[@하나증권 11/23 공포; FRED DGS10]. 마[@없는곳 1/1].'}]}]}
+        rep = RA.run(d, pool, fx)
+        self.assertEqual(d['tabs'][0]['blocks'][0]['text'], '가[2]. 나[3]. 다[4]. 라[2,3]. 마.')
+        self.assertEqual(d['tabs'][0]['refs'][1]['url'], 'https://a/1')
+        self.assertEqual(rep['missing'], ['x: [@없는곳 1/1]'])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
