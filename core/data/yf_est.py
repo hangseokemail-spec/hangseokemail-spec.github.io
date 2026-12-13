@@ -26,6 +26,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 import os
 import sys
 import time
@@ -232,23 +233,33 @@ def hist(hub, data, at=None):
     return {'added': n, 'tried': tried, 'fail': bad, 'err': '전부 실패' if tried and bad == tried else None}
 
 
-def run(hub, mx=140, gap=3.0, tickers=None, which='main'):
+def safe_fail(e):
+    """공개 파일엔 예외 종류·HTTP 상태만(주소·쿼리 값이 섞이지 않게 — 12/13 두 번째 시각)."""
+    m = re.search(r'\b(4\d\d|5\d\d)\b', str(e))
+    return type(e).__name__ + (f' {m.group(1)}' if m else '')
+
+
+def run(hub, mx=140, gap=3.0, tickers=None, which='main', max_sec=None):
     try:
         import yfinance as yf
     except ImportError:
         print('yfinance 없음 — 건너뜀(파일 그대로)')
         return 0
-    base = list(dict.fromkeys(top100() + radar(hub)))[:mx]
-    if which == 'sp500':
-        syms = tickers or [t for t in sp500(hub) if t not in set(base)]
+    base = list(dict.fromkeys(top100() + radar(hub)))
+    if which == 'sp500':   # 기본 명부는 다 빼고, --max는 이번 수집 상한(12/13 두 번째 시각)
+        syms = tickers or [t for t in sp500(hub) if t not in set(base[:140])][:mx or None]
     else:
-        syms = tickers or base
+        syms = tickers or base[:mx or 140]
+    t0 = time.time()
     if not syms:
         print('종목 목록 없음 — 건너뜀')
         return 0
     px = pool_px(syms)
     data, fail, streak = {}, [], 0
     for i, t in enumerate(syms):
+        if max_sec and time.time() - t0 > max_sec:   # 실행기 제한 전에 받은 것까지 쓰고 끝냄
+            print(f'시간 상한 {max_sec}초 — {i}/{len(syms)}에서 멈추고 받은 것만 씀')
+            break
         if i:
             time.sleep(gap)
         try:
@@ -264,14 +275,14 @@ def run(hub, mx=140, gap=3.0, tickers=None, which='main'):
             streak = 0
         except Exception as e:  # noqa: BLE001
             msg = f'{type(e).__name__}: {str(e)[:80]}'
-            fail.append([t, msg])
+            fail.append([t, safe_fail(e) if which == 'sp500' else msg])
             streak = streak + 1 if ('RateLimit' in msg or '429' in msg or 'Too Many' in msg) else 0
             if streak >= 3:
                 print('야후 429가 3번 이어짐 — 그날은 여기서 멈춤')
                 break
     if not data:
         print(f'받은 것 없음({len(fail)} 실패) — 파일 그대로')
-        return 0
+        return 1 if which == 'sp500' else 0   # 보조 묶음은 실행기가 실패로 알아채게(이어 둔 값은 읽는 쪽이 5일로 거름)
     asof = now_kst().strftime('%Y-%m-%d %H:%M KST')
     if which == 'sp500':
         return write_sp500(hub, data, fail, syms, asof)
@@ -309,14 +320,34 @@ def write_sp500(hub, data, fail, syms, asof):
     return 0
 
 
-def load_all(hub='.'):
-    """읽는 쪽 도우미 — yf_est.json data + yf_est_sp500.json data(앞 파일이 우선) → {티커: 행}."""
-    m = {}
-    for name in ('yf_est_sp500.json', 'yf_est.json'):
+def fresh_rows(data, ref, days=CARRY_DAYS):
+    """S&P 500 묶음 행 중 got이 기준일 ref(YYYY-MM-DD)에서 0~days일 안인 것만 → (행, 버린 수). 수집이 오래 멈춰도 낡은 값이 판정에 안 들어가게."""
+    try:
+        r0 = dt.date.fromisoformat(str(ref)[:10])
+    except ValueError:
+        return {}, len(data or {})
+    out, bad = {}, 0
+    for t, r in (data or {}).items():
         try:
-            m.update((json.load(open(os.path.join(hub, 'core', 'data', name), encoding='utf-8')) or {}).get('data') or {})
+            age = (r0 - dt.date.fromisoformat(str(r.get('got'))[:10])).days
+        except (ValueError, AttributeError):
+            age = -1
+        if 0 <= age <= days:
+            out[t] = r
+        else:
+            bad += 1
+    return out, bad
+
+
+def load_all(hub='.', ref=None):
+    """읽는 쪽 도우미 — yf_est.json data + yf_est_sp500.json 중 ref(기본 오늘 KST)에서 5일 안 행(앞 파일이 우선) → {티커: 행}."""
+    def rd(name):
+        try:
+            return json.load(open(os.path.join(hub, 'core', 'data', name), encoding='utf-8')) or {}
         except (OSError, ValueError):
-            pass
+            return {}
+    m, _ = fresh_rows(rd('yf_est_sp500.json').get('data'), ref or now_kst().strftime('%Y-%m-%d'))
+    m.update(rd('yf_est.json').get('data') or {})
     return m
 
 
@@ -386,6 +417,9 @@ def selftest():
     old = {'A': {'got': '2026-12-10'}, 'B': {'got': '2026-12-01'}, 'C': {'got': '2026-12-12'}}
     k = carry(old, {'C': {}}, '2026-12-13')
     assert list(k) == ['A'] and k['A']['carried'], k
+    fr, nb = fresh_rows({'A': {'got': '2026-12-10'}, 'B': {'got': '2026-12-01'}, 'C': {}, 'D': {'got': '2026-12-20'}}, '2026-12-13')
+    assert list(fr) == ['A'] and nb == 3, (fr, nb)
+    assert safe_fail(Exception('HTTP Error 429: https://x?crumb=abc')) == 'Exception 429'
     print('yf_est selftest 통과')
     return 0
 
@@ -394,7 +428,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('what', choices=['run', 'probe', 'selftest'])
     ap.add_argument('--hub', default='.')
-    ap.add_argument('--max', type=int, default=140)
+    ap.add_argument('--max', type=int, default=None)
+    ap.add_argument('--max-sec', type=int, default=None)
     ap.add_argument('--gap', type=float, default=3.0)
     ap.add_argument('--out', default='core/ops/probe_yf_est.json')
     ap.add_argument('--set', default='main', choices=['main', 'sp500'])
@@ -403,7 +438,7 @@ def main():
         return selftest()
     if a.what == 'probe':
         return probe(a.hub, a.out)
-    return run(a.hub, a.max, a.gap, which=a.set)
+    return run(a.hub, a.max, a.gap, which=a.set, max_sec=a.max_sec)
 
 
 if __name__ == '__main__':

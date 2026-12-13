@@ -133,7 +133,9 @@ def lead_vs_est(sat):
     L = load(P('core', 'brief', 'lead', f'{sat}.json')) or load(sorted(glob.glob(P('core', 'brief', 'lead', '20*.json')))[-1] if glob.glob(P('core', 'brief', 'lead', '20*.json')) else '', None)
     Y = load(P('core', 'data', 'yf_est.json'), {}) or {}
     Y2 = load(P('core', 'data', 'yf_est_sp500.json'), {}) or {}   # 12/13 판정 1 — S&P 500 나머지(앞 명부가 우선)
-    Y = dict(Y, data=dict(Y2.get('data') or {}, **(Y.get('data') or {})))
+    sys.path.insert(0, P('core', 'data'))
+    import yf_est as _yf
+    Y = dict(Y, data=dict(_yf.fresh_rows(Y2.get('data') or {}, sat)[0], **(Y.get('data') or {})))   # 토 기준 5일 안 행만
     if not L:
         return {'missing': '대장 업종 판 없음(core/brief/lead)'}, {}
     est = {t: (v.get('derived') or {}) for t, v in (Y.get('data') or {}).items()}
@@ -265,21 +267,26 @@ PRICE_SRC = {'추정', 'ETF'}            # 가격·돈 쪽(시장이 이미 움�
 FUND_SRC = {'어닝콜', '서프라이즈', '애널리스트'}   # 회사 말·숫자 쪽
 
 
-def earn_ahead(days=90):
-    """앞으로 days일 안 실적 발표 티커(core/data/earnings_cal_ahead.json) — '2~3개월 안 확인' 칸."""
-    E = load(P('core', 'data', 'earnings_cal_ahead.json'), {}) or {}
-    rows = E.get('rows') or E.get('items') or E.get('data') or []
-    cols = E.get('cols') or []
-    out = set()
-    for r in rows if isinstance(rows, list) else []:
-        x = dict(zip(cols, r)) if cols and isinstance(r, list) else r if isinstance(r, dict) else {}
-        t = x.get('symbol') or x.get('t') or x.get('ticker')
-        if t:
-            out.add(t)
-    return out
+def earn_ahead(sat, days=90):
+    """sat 다음 날부터 days일 안 실적 발표 티커 — earnings_cal.json(오늘~+14일) + earnings_cal_ahead.json(+15일~다음 달 말)을 합치고
+    날짜로 거름. → (티커 집합, 실제로 덮은 마지막 날짜 — 일정 파일이 90일을 다 덮지 못하면 점수 근거에 적음)."""
+    s0 = dt.date.fromisoformat(sat)
+    lo, hi = (s0 + dt.timedelta(days=1)).isoformat(), (s0 + dt.timedelta(days=days)).isoformat()
+    out, cover = set(), None
+    for name in ('earnings_cal.json', 'earnings_cal_ahead.json'):
+        E = load(P('core', 'data', name), {}) or {}
+        cols = E.get('cols') or []
+        if E.get('to'):
+            cover = max(cover or '', str(E['to'])[:10])
+        for r in E.get('rows') or []:
+            x = dict(zip(cols, r)) if cols and isinstance(r, list) else r if isinstance(r, dict) else {}
+            d, t = str(x.get('date') or '')[:10], x.get('symbol') or x.get('t') or x.get('ticker')
+            if t and lo <= d <= hi:
+                out.add(t)
+    return out, (min(cover, hi) if cover else None)
 
 
-def v21_score(r, ahead):
+def v21_score(r, ahead, all_tickers=None, cover=None):
     """깊이 후보 v2.1 배점 초안(코드) — 편집장이 칸마다 까닭을 붙여 최종 점수를 낸다. 칸마다 {pt, max, why}.
     규칙(같은 입력 = 같은 점수):
       logic   30 — 갈림 18 / 모임 10, 회사 말(어닝콜·서프라이즈·애널리스트)과 값(추정·ETF)이 반대로 가리키면 +12(논리가 흔들리는 자리)
@@ -300,8 +307,9 @@ def v21_score(r, ahead):
     pts['rival'] = ((20, '갈림 — 두 해석이 다른 숫자를 예상') if r['kind'] == '갈림' else
                     (10, '모임이지만 회사 말·값 둘 다 있음') if fund and price else (5, '한쪽 자료만'))
     pts['concept'] = (max(0, 15 - 4 * r['brief_hits']), f"그 주 브리프 업종 이름 {r['brief_hits']}번")
-    hit = sorted(set(r['tickers']) & ahead)
-    pts['check'] = ((10, f"90일 안 실적: {' · '.join(hit[:3])}") if hit else (3, '90일 안 실적 일정 없음(또는 일정 파일 없음)'))
+    hit = sorted(set(all_tickers or r['tickers']) & ahead)
+    span = f'일정 파일이 {cover}까지만' if cover else '일정 파일 없음'
+    pts['check'] = ((10, f"90일 안 실적: {' · '.join(hit[:3])}({span})") if hit else (3, f'90일 안 실적 일정 못 찾음({span})'))
     if r['kind'] == '갈림' and not clash:
         qtype = '엇갈림'
     elif fund and not price:
@@ -309,12 +317,12 @@ def v21_score(r, ahead):
     elif clash:
         qtype = '전환'
     else:
-        qtype = '전파' if fund else '엇갈림'
+        qtype = '전파'   # 모임(같은 쪽) — 한쪽에서 다른 쪽으로 번지는지 묻는 꼴
     sc = {k: {'pt': pts[k][0], 'max': m, 'name': nm, 'why': pts[k][1]} for k, m, nm in V21}
     return sc, sum(v['pt'] for v in sc.values()), qtype
 
 
-def depth_topics(sigs, btext, ahead=None):
+def depth_topics(sigs, btext, ahead=None, cover=None):
     """sigs: {자료 이름: {티커: +1/0/−1}} → 업종마다 가리킨 자료 수·방향 → 상위 셋."""
     agg = defaultdict(lambda: defaultdict(list))
     for src, m in sigs.items():
@@ -334,7 +342,8 @@ def depth_topics(sigs, btext, ahead=None):
         row = {'industry': ind, 'kind': kind, 'sources': sorted(by), 'n_sources': len(by), 'up': up, 'down': dn,
                'tickers': sorted({t for xs in by.values() for t, _ in xs})[:8], 'brief_hits': hits, 'score': score,
                'dirs': {k: dirs[k] for k in sorted(dirs)}}
-        row['v21'], row['v21_total'], row['qtype_hint'] = v21_score(row, ahead or set())
+        allt = {t for xs in by.values() for t, _ in xs}   # 자르기 전 전체 티커로 '확인' 칸을 셈(12/13 두 번째 시각)
+        row['v21'], row['v21_total'], row['qtype_hint'] = v21_score(row, ahead or set(), allt, cover)
         rows.append(row)
     # v2.1(12/13 판정 2): 배점표 합 → 옛 점수 → 업종 이름 순(동점 규칙 고정). 옛 score는 참고로 남김
     rows.sort(key=lambda r: (-r['v21_total'], -r['score'], r['industry']))
@@ -363,7 +372,8 @@ def main(A):
     pool['global_tags'] = global_tags(ledger, sat)
     unseen = unseen_cards(ledger, sat, btext)
     pool['unseen_cards'] = {'missing': unseen['missing']} if 'missing' in unseen else {'n_cards': unseen['n_cards'], 'n_unseen': len(unseen['unseen'])}
-    pool['depth_topics'] = depth_topics(sigs, btext, earn_ahead())
+    ahead, cover = earn_ahead(sat)
+    pool['depth_topics'] = depth_topics(sigs, btext, ahead, cover)
     pool['depth_rule'] = 'v2.1 배점 초안(코드) — v21 칸마다 pt·why, 합 v21_total 순. 편집장이 칸마다 까닭을 붙여 최종 점수·질문 유형을 정한다(RUN-weekly 깊이 주제 고르기)'
     pool['missing'] = [k for k, v in pool.items() if isinstance(v, dict) and 'missing' in v]
     out = arg(A, '--out') or P('core', 'seokonomy', 'week', f'{sat}-pool.json')

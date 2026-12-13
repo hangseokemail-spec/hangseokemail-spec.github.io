@@ -568,34 +568,40 @@ def lineage(cards):
     for c in cards:
         r = c.get('report') or {}
         b = broker_name(r.get('broker') or ((c.get('src') or [{}])[0] or {}).get('name')) or '?'
-        tk = (b, _norm_title(c.get('title') or c.get('head') or r.get('title')))
-        if tk[1] and tk in seen:
+        url = ((c.get('src') or [{}])[0] or {}).get('url') or r.get('url') or r.get('doc_id')
+        # 같은 본문: 문서 주소·id가 있으면 그것, 없으면 (증권사·날짜·전체 정규화 제목). 증권사 모르면 제목만으로 합치지 않음
+        full = re.sub(r'[\s\W_]+', '', str(c.get('title') or c.get('head') or r.get('title') or '').lower())
+        tk = ('url', str(url)) if url else ((b, c.get('_day'), full) if b != '?' and full else None)
+        if tk and tk in seen:
             dup += 1
             continue
         seen.add(tk)
         uniq.append((b, c))
-    groups = {}
+    # 원천 키(여러 개일 수 있음) → 카드 집합. facts = 고유 원천 수, opinions = 합친 뒤 카드 수(복수 인용으로 겹쳐 세지 않음)
+    groups, ind_f, ind_o = {}, {}, {}
     for b, c in uniq:
         r = c.get('report') or {}
         cite = r.get('cites') or c.get('cite') or c.get('fact_id') or r.get('src_doc')
-        if isinstance(cite, list):
-            cite = '|'.join(sorted(map(str, cite)))
-        if cite:
-            key = 'cite:' + str(cite)
-        else:
-            tks = sorted({str(t) for t in (c.get('tickers') or c.get('t') or []) if t}) if isinstance(c.get('tickers') or c.get('t') or [], list) else [str(c.get('t'))]
+        keys = ['cite:' + str(x) for x in (cite if isinstance(cite, (list, tuple, set)) else [cite]) if x]
+        if not keys:
+            raw = c.get('tickers') or c.get('t')
+            tks = sorted({str(x) for x in raw if x}) if isinstance(raw, (list, tuple, set)) else ([str(raw)] if raw else [])
             nums = sorted({f"{x.get('v')}{x.get('u') or ''}" for x in c.get('nums') or [] if isinstance(x, dict) and x.get('v') not in (None, '') and not x.get('bad')})
-            key = ('fact:' + ','.join(tks) + '#' + ','.join(nums)) if (tks and nums) else 'card:' + str(c.get('event_id') or id(c))
-        g = groups.setdefault(key, {'key': key, 'n': 0, 'brokers': set(), 'ind': ind_name((c.get('inds') or ['기타'])[0]), 'cards': []})
-        g['n'] += 1
-        g['brokers'].add(b)
-        if c.get('event_id'):
-            g['cards'].append(c['event_id'])
-    by_ind = {}
+            keys = [('fact:' + ','.join(tks) + '#' + ','.join(nums)) if (tks and nums) else 'card:' + str(c.get('event_id') or id(c))]
+        ind = ind_name((c.get('inds') or ['기타'])[0])
+        cid = c.get('event_id') or id(c)
+        ind_o.setdefault(ind, set()).add(cid)
+        for key in keys:
+            g = groups.setdefault(key, {'key': key, 'ids': set(), 'brokers': set(), 'ind': ind, 'cards': []})
+            if cid not in g['ids']:
+                g['ids'].add(cid)
+                g['brokers'].add(b)
+                if c.get('event_id'):
+                    g['cards'].append(c['event_id'])
+            ind_f.setdefault(g['ind'], set()).add(key)
     for g in groups.values():
-        row = by_ind.setdefault(g['ind'], {'facts': 0, 'opinions': 0})
-        row['facts'] += 1
-        row['opinions'] += g['n']
+        g['n'] = len(g['ids'])
+    by_ind = {i: {'facts': len(ind_f.get(i, ())), 'opinions': len(ind_o.get(i, ()))} for i in set(ind_f) | set(ind_o)}
     multi = sorted((g for g in groups.values() if g['n'] > 1), key=lambda g: (-g['n'], g['key']))
     return {'n_cards': len(cards), 'dup_merged': dup, 'facts': len(groups), 'opinions': len(uniq),
             'by_ind': dict(sorted(by_ind.items(), key=lambda kv: (-kv[1]['opinions'], kv[0]))),
@@ -611,9 +617,13 @@ def inner_doc(week, old=None):
            'path': [x for x in (t.get('first'), t.get('last')) if x], 'n7': t.get('n7'), 'n7_prev': t.get('n7_prev'),
            'react': (next((o.get('react') for o in old.get('threads') or [] if isinstance(o, dict) and o.get('id') == t.get('id')), None) or [])}
           for t in week.get('top_threads') or []]
+    now_ids = {t.get('id') for t in week.get('top_threads') or []}
+    th += [dict(o, dropped=True) for o in old.get('threads') or [] if isinstance(o, dict) and o.get('react') and o.get('id') not in now_ids]   # 순위에서 빠져도 쓴 글은 남김
     eye = old.get('eye') if isinstance(old.get('eye'), dict) else {'right': [], 'wrong': [], 'why': None}
-    rc = old.get('rule_cands') if isinstance(old.get('rule_cands'), list) and old.get('rule_cands') else \
-        [{'text': None, 'from': w.get('ref')} for w in week.get('wrong_preds') or []][:6]
+    # from(오답 ref) 기준으로 최신 오답과 합침 — 채운 글은 남기고, 저녁 재실행에서 새 오답도 들어오게(12/13 두 번째 시각)
+    oldrc = {x.get('from'): x for x in old.get('rule_cands') or [] if isinstance(x, dict)}
+    rc = [oldrc.get(w.get('ref')) or {'text': None, 'from': w.get('ref')} for w in week.get('wrong_preds') or []][:6]
+    rc += [x for f, x in oldrc.items() if x.get('text') and f not in {y['from'] for y in rc}]
     rs = week.get('rank_shadow') or {}
     return {'v': 1, 'sat': week['sat'], 'made': week['made'], 'note': '지면에 안 나감 — 뇌 로직 동결(12/15~1/15) 동안 그림자. 글 칸(eye·rule_cands.text·threads.react)은 B 1차가 채움',
             'threads': th, 'eye': eye, 'rule_cands': rc,
@@ -791,7 +801,15 @@ def selftest():
     assert ind['threads'][0]['path'] == ['2026-12-15', '2026-12-18'] and ind['shadow'] == {'applied': False, 'top10_diff': 3, 'moved_in': 3}
     assert ind['rule_cands'] == [{'text': None, 'from': 'P-brief-2026-12-16#1'}] and ind['eye'] == {'right': [], 'wrong': [], 'why': None}
     kept = inner_doc(wk, {'eye': {'right': ['가'], 'wrong': [], 'why': '나'}, 'rule_cands': [{'text': '규칙', 'from': 'x'}], 'threads': [{'id': 'memory-cycle', 'react': ['값 +3%']}]})
-    assert kept['eye']['why'] == '나' and kept['rule_cands'][0]['text'] == '규칙' and kept['threads'][0]['react'] == ['값 +3%'], kept
+    assert kept['eye']['why'] == '나' and [x['text'] for x in kept['rule_cands']] == [None, '규칙'] and kept['threads'][0]['react'] == ['값 +3%'], kept
+    lg2 = lineage([{'event_id': 'x1', 'tickers': 'AAA', 'nums': [{'v': '5', 'u': '%'}], 'report': {'broker': '갑'}},
+                   {'event_id': 'x2', 'tickers': 'BBB', 'nums': [{'v': '5', 'u': '%'}], 'report': {'broker': '을'}},
+                   {'event_id': 'x3', 'report': {'cites': ['A', 'B']}}, {'event_id': 'x4', 'report': {'cites': ['A']}},
+                   {'event_id': 'x5', 'title': '같은 제목'}, {'event_id': 'x6', 'title': '같은 제목'}])
+    assert lg2['facts'] == 6 and lg2['opinions'] == 6 and lg2['dup_merged'] == 0, lg2   # 다른 티커 안 합침·A·B 둘·증권사 모르면 제목으로 안 합침
+    wk2 = dict(wk, wrong_preds=[{'ref': 'P1'}, {'ref': 'P2'}], top_threads=[])
+    k2 = inner_doc(wk2, {'rule_cands': [{'text': None, 'from': 'P1'}, {'text': '쓴 글', 'from': 'P0'}], 'threads': [{'id': 'old', 'react': ['남김']}]})
+    assert [x['from'] for x in k2['rule_cands']] == ['P1', 'P2', 'P0'] and k2['threads'][0]['dropped'], k2
     print('week selftest 통과 —', L)
 
 
