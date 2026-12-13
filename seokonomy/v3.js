@@ -52,7 +52,7 @@ window.SKV3 = (() => {
     const head = `<div class="v3-head"><h1 class="v3-title${first ? ' cover' : ''}" data-textfit="off">${F(title, N)}</h1>${first && x.title && tab.title && tab.title !== x.title ? `<p class="v3-sub">${F(tab.title, N)}</p>` : ''}${tab.dek ? `<p class="v3-dek">${F(tab.dek, N)}</p>` : ''}</div>`;
     const R = b => (BL[b.t] || BL.p)(b, N, TB);
     const blocks = tab.blocks || [];
-    if (!WIDE()) return `<article class="v3">${head}${blocks.map(R).join('')}</article>`;
+    if (!WIDE()) return `<article class="v3">${head}${blocks.map(R).join('')}${tab.id === 'week' ? react(x) : ''}</article>`;
     /* 넓은 가로 화면(아이패드 프로 12.9 가로·모니터 — 12/13 14:34·14:38 석스님 "가로형 한 페이지, 스크롤 안 내리고 필요한 걸 누르면 더 보이게"):
        일간지 Front·핫이슈처럼 한 화면 판. 본문은 절(h)마다 카드(제목 + 요약 short) — 누르면 그 절 전체가 떠 있는 창(ov)으로.
        한 주: 왼쪽 단(제목·지난주와 달라진 것) · 가운데 단(숫자 성적표·숫자로 본 한 주) · 오른쪽 단(칼럼 카드·앞으로 볼 것).
@@ -77,13 +77,21 @@ window.SKV3 = (() => {
       const colHtml = col ? `<div class="v3-card v3-col">${H(col.h.text, N)}<p class="v3-short">${F(col.h.short || firstP(col.blocks), N)}</p>${more(reg('col', H(col.h.text, N) + col.blocks.filter(keep).map(R).join('')), '칼럼 전문')}</div>` : '';
       return `<article class="v3 v3w week"><div class="v3c v3c1">${head}${pair && pair.left ? side(pair.left, N, TB) : ''}</div>
         <div class="v3c v3c2">${pair && pair.right ? side(pair.right, N, TB) : ''}${pre.map(R).join('')}</div>
-        <div class="v3c v3c3">${colHtml}${wlist}${srcBtn}</div></article>`;
+        <div class="v3c v3c3">${colHtml}${wlist}${srcBtn}${react(x)}</div></article>`;
     }
     const leadTxt = tab.lead || firstP(intro);
     const leadCard = `<div class="v3-card v3-lead"><p class="v3-short">${F(leadTxt, N)}</p>${intro.filter(keep).length ? more(reg('intro', intro.filter(keep).map(R).join('')), '처음부터 읽기') : ''}</div>`;
     const cards = secs.map((c, i) => `<div class="v3-card"><p class="v3-cn">${i + 1}</p>${H(c.h.text, N)}<p class="v3-short">${F(c.h.short || firstP(c.blocks), N)}</p>${more(reg('s' + i, H(c.h.text, N) + c.blocks.filter(keep).map(R).join('')))}</div>`).join('');
     return `<article class="v3 v3w"><div class="v3c v3c1">${head}${wlist}${srcBtn}</div>
       <div class="v3c v3-board n${secs.length}">${leadCard}${cards}</div></article>`;
+  }
+  /* 석스님 반응(12/13 15:06 "그리고 내 반응") — 한 번 누르면 메일 앱에 제목이 채워진 편지(보내기만). 토요일 편집장이 [석코노미반응] 메일을 읽어
+     core/seokonomy/feedback.jsonl에 적고 다음 호 주제 가중치·기준서에 반영(FEEDBACK.md). 주소는 이미 공개된 privacy 페이지의 것. */
+  const REACT = [['좋았다', '남은 게 있었다'], ['보통', '그저 그랬다'], ['없었다', '남은 게 없었다']];
+  function react(x) {
+    const no = x.issue, d = x.date, to = 'hangseokemail' + '@' + 'gmail.com';
+    const href = r => `mailto:${to}?subject=${encodeURIComponent(`[석코노미반응] 제${no}호(${d}) ${r}`)}&body=${encodeURIComponent('한 줄(선택): \n어느 탭(선택): ')}`;
+    return `<div class="v3-react"><p class="v3-rq">이번 호에서 남은 게 있었나요?</p><div class="v3-rb">${REACT.map(([k, t]) => `<a class="v3-rbtn" href="${href(t)}" data-r="${k}">${k}</a>`).join('')}</div></div>`;
   }
   let OV = {};
   const arr_ = v => Array.isArray(v) ? v : [v];

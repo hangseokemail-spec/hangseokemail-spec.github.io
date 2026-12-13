@@ -109,3 +109,9 @@
 - 다른 탭으로 보내는 말·칸 이름·장부 말·경로·보유 종목·비중을 독자 칸에 남기지 않는다.
 - 공개 원고(`core/seokonomy/issues/`)·잠금 파일(`locked/`)·규칙 파일(`PLAN.md`·`RUN-weekly.md`·`EDITOR.md`·`style_v3.json`·`select.json`)을 고치지 않는다. 잠금과 공개는 코드(일 06:50 → 07:00)가 한다.
 - 석스님께 묻지 않는다. 막히면 `chief.json`의 `issues`에 적고 할 수 있는 데까지 한다.
+
+
+## 12/13 15:06 석스님 결정 — 채점·윤문 (이 절이 위 줄보다 우선)
+1. 관문(gate_v3) 통과 뒤 **채점 두 자리**: 페이블 — `python3 core/seokonomy/tools/judge_v3.py prompt hold/<토>/seokonomy.json --sat <토>`로 뽑은 지시문을 하위 에이전트(model fable)에 넘기고 답 JSON을 `core/seokonomy/check/judge-fable-<토>.json`({"who":"fable","score","verdict","items"})에 저장. 안티그래비티 — `judge_v3.py ask …`를 푸시(서버가 agy 제미나이 → 안 되면 제미나이 API), 15:30 `read`. 그 뒤 `judge_v3.py combine --sat <토>`.
+2. combine이 revise면 items를 반영해 한 번 고쳐 쓰고 관문 → 페이블만 다시 채점 → `combine --round 2`. thin이면 얇은 호(EDITOR.md 0절).
+3. **뮤즈 윤문**: PLAN v3 절 4-1 그대로(드라이브 원고 문서 + 연합 모임 장부 지시 + `[지휘:muse]` 초인종). 일 05:00 2차가 반영.

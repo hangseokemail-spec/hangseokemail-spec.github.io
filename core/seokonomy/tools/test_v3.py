@@ -239,8 +239,8 @@ class JudgeTest(unittest.TestCase):
             self.assertEqual(J.cmd_ask([src, '--out', out]), 0)
             with open(out, encoding='utf-8') as f:
                 req = json.load(f)
-            self.assertEqual(req['id'], '20261219-gpt-석코노미판정')
-            self.assertEqual((req['to'], req['model'], req['rules'], req['want']), ('gpt', 'gpt-6.3-astra', 'review', 'json'))
+            self.assertEqual(req['id'], '20261219-gem-석코노미판정')
+            self.assertEqual((req['to'], req.get('kind'), req.get('api_fallback'), req['rules'], req['want']), ('gemini', 'reason', True, 'review', 'json'))
             self.assertLess(len(req['prompt'].encode('utf-8')), 110_000)
             self.assertIn('본보기 1호', req['prompt'])
             self.assertIn('셀렉션 평가 틀', req['prompt'])
@@ -248,13 +248,22 @@ class JudgeTest(unittest.TestCase):
             J.ROOT, J.OUT = tmp, os.path.join(tmp, 'out')
             self.assertEqual(J.cmd_read(['--sat', '2026-12-19']), 1)   # 아직 결과 없음
             os.makedirs(J.OUT)
-            with open(os.path.join(J.OUT, f"{req['id']}.gpt.json"), 'w', encoding='utf-8') as f:
-                json.dump({'id': req['id'], 'model': 'codex:gpt-6.3-astra', 'finished': '2026-12-19T13:00+09:00',
+            with open(os.path.join(J.OUT, f"{req['id']}.gemini.json"), 'w', encoding='utf-8') as f:
+                json.dump({'id': req['id'], 'model': 'agy:gemini', 'route': 'cli', 'finished': '2026-12-19T13:00+09:00',
                            'result': {'score': 77.4, 'verdict': 'REVISE', 'items': [{'tab': 'depth', 'what': '장면 없음', 'fix': '병원 장면'}]}}, f, ensure_ascii=False)
             self.assertEqual(J.cmd_read(['--sat', '2026-12-19']), 0)
-            with open(os.path.join(tmp, 'core', 'seokonomy', 'check', 'judge-2026-12-19.json'), encoding='utf-8') as f:
+            with open(os.path.join(tmp, 'core', 'seokonomy', 'check', 'judge-agy-2026-12-19.json'), encoding='utf-8') as f:
                 got = json.load(f)
-            self.assertEqual((got['score'], got['verdict'], got['by_tab']), (77, 'revise', {'depth': 1}))
+            self.assertEqual((got['score'], got['verdict'], got['by_tab'], got['who']), (77, 'revise', {'depth': 1}, 'antigravity'))
+            # 페이블 자리와 합치기: 77 < 80 → 1회차 revise, 2회차 thin, 둘 다 80↑면 pass
+            with open(os.path.join(tmp, 'core', 'seokonomy', 'check', 'judge-fable-2026-12-19.json'), 'w', encoding='utf-8') as f:
+                json.dump({'who': 'fable', 'score': 85, 'verdict': 'pass', 'items': []}, f)
+            self.assertEqual(J.cmd_combine(['--sat', '2026-12-19']), 0)
+            with open(os.path.join(tmp, 'core', 'seokonomy', 'check', 'judge-2026-12-19.json'), encoding='utf-8') as f:
+                self.assertEqual(json.load(f)['verdict'], 'revise')
+            self.assertEqual(J.cmd_combine(['--sat', '2026-12-19', '--round', '2']), 0)
+            with open(os.path.join(tmp, 'core', 'seokonomy', 'check', 'judge-2026-12-19.json'), encoding='utf-8') as f:
+                self.assertEqual(json.load(f)['verdict'], 'thin')
         finally:
             J.ROOT, J.OUT = old
             shutil.rmtree(tmp, ignore_errors=True)

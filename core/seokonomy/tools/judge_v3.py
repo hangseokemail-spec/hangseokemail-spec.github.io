@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""석코노미 v3 품질 채점 일감(judge_v3) — 코드 관문(gate_v3)이 못 재는 것(물음의 힘·원리·장면·반대 근거)을 GPT 한 자리에 맡긴다.
+"""석코노미 v3 품질 채점(judge_v3) — 코드 관문(gate_v3)이 못 재는 것(물음의 힘·원리·장면·반대 근거)을 두 자리가 따로 잰다.
+12/13 15:06 석스님 결정: "채점은 페이블, 안티그래비티가 같이 하자.. 안티그래비티 안 되면 제미나이"
+  · 안티그래비티 자리 = 서버 일감 통로 to gemini(agy 제미나이 먼저, 안 되면 제미나이 API — run.py가 알아서 넘김) — `ask`/`read`
+  · 페이블 자리 = 토 1차 Claude 세션이 하위 에이전트(model fable)로 같은 채점표를 돌림 — `prompt`로 지시문을 뽑고 결과를 check/judge-fable-<토>.json에
+  · 합치기 `combine`: 둘 다 80점(1호 = 80) 이상이면 pass, 하나라도 아래면 revise(마무리 자리가 한 번 고쳐 쓰기), 고친 뒤에도 아래면 thin.
 
 근거: core/council/2026-12-13-seokonomy-v3/final.md 0절(남는 것 — 물음·고친 생각·확인 거리)·2절(발행 기준 keep 넷)·
 6절(셀렉션 100점 틀·탈락 기준)·7절(여덟 물음 교차 검수), 규칙-v3.md 1절 '글 규칙'. 본보기 = 1호 core/seokonomy/issues/2026-12-12.json.
@@ -158,7 +162,7 @@ def gate_brief(doc, sat):
 
 
 def req_id(sat, tag=None):
-    return f"{sat.replace('-', '')}-gpt-석코노미판정" + (f'-{tag}' if tag else '')
+    return f"{sat.replace('-', '')}-gem-석코노미판정" + (f'-{tag}' if tag else '')
 
 
 def build_prompt(doc, sat):
@@ -206,7 +210,7 @@ def cmd_ask(A):
     sat = arg(A, '--sat') or str(doc.get('date'))[:10]
     rid = req_id(sat, arg(A, '--tag'))
     prompt, cut = build_prompt(doc, sat)
-    req = {'id': rid, 'to': 'gpt', 'model': 'gpt-6.3-astra', 'rules': 'review', 'kind': 'review', 'want': 'json', 'timeout_min': 30,
+    req = {'id': rid, 'to': 'gemini', 'kind': 'reason', 'api_fallback': True, 'rules': 'review', 'want': 'json', 'timeout_min': 30,   # 안티그래비티 먼저 → 제미나이 API
            'title': f'석코노미 {sat} 발행 전 품질 판정(본보기 1호·채점표 대조)',
            'use': f"석코노미 v3 판정 — judge_v3.py read --sat {sat} → core/seokonomy/check/judge-{sat}.json. 원고 {os.path.relpath(os.path.abspath(paths[0]), ROOT)}",
            'shape': {'score': '0-100', 'items': [{'tab': '', 'what': '', 'fix': ''}], 'verdict': 'pass|revise|thin'},
@@ -243,7 +247,7 @@ def cmd_read(A):
         print('--sat 또는 --id가 필요하다')
         return 2
     sat = sat or re.sub(r'^(\d{4})(\d{2})(\d{2}).*', r'\1-\2-\3', rid)
-    p, ep = os.path.join(OUT, f'{rid}.gpt.json'), os.path.join(OUT, f'{rid}.gpt.err.json')
+    p, ep = os.path.join(OUT, f'{rid}.gemini.json'), os.path.join(OUT, f'{rid}.gemini.err.json')
     res = jload(p)
     if not isinstance(res, dict):
         err = jload(ep)
@@ -256,15 +260,61 @@ def cmd_read(A):
     by = {}
     for x in n['items']:
         by.setdefault(x['tab'], []).append(x)
-    out = {'sat': sat, 'id': rid, 'model': res.get('model'), 'finished': res.get('finished'), 'score': n['score'], 'verdict': n['verdict'],
+    out = {'sat': sat, 'id': rid, 'who': 'antigravity' if 'api' not in str(res.get('route') or '') else 'gemini-api', 'route': res.get('route'), 'model': res.get('model'), 'finished': res.get('finished'), 'score': n['score'], 'verdict': n['verdict'],
            'n_items': len(n['items']), 'by_tab': {k: len(v) for k, v in by.items()}, 'items': n['items'],
            'read_at': dt.datetime.now(KST).isoformat(timespec='minutes'),
            'use': "pass면 그대로, revise면 items를 고친 뒤 gate_v3 다시, thin이면 한 주·길목만 얇은 호로(final.md 5절). 받지 않은 항목은 까닭 한 줄을 revisions에"}
     if n['verdict'] is None or n['score'] is None:
         out['warn'] = 'score 또는 verdict가 정한 모양이 아님'
-    dst = os.path.join(ROOT, 'core', 'seokonomy', 'check', f'judge-{sat}.json')
+    dst = os.path.join(ROOT, 'core', 'seokonomy', 'check', f'judge-agy-{sat}.json')
     jsave(dst, out)
     print(f"판정 {sat} · 점수 {n['score']} · {n['verdict']} · 고칠 곳 {len(n['items'])}({', '.join(f'{k} {v}' for k, v in out['by_tab'].items())}) → {os.path.relpath(dst, ROOT)}")
+    return 0
+
+
+def cmd_prompt(A):
+    """페이블 자리용: 같은 채점표 지시문을 파일로 뽑는다 — 하위 에이전트(model fable)에게 그대로 넘기고, 답 JSON을 check/judge-fable-<토>.json에."""
+    paths = [a for i, a in enumerate(A) if not a.startswith('--') and (i == 0 or A[i - 1] not in ('--sat', '--out'))]
+    doc = jload(paths[0]) if paths else None
+    if not isinstance(doc, dict):
+        print('원고 경로가 필요하다: judge_v3.py prompt <원고.json> [--out 파일]')
+        return 2
+    sat = arg(A, '--sat') or str(doc.get('date'))[:10]
+    prompt, _ = build_prompt(doc, sat)
+    out = arg(A, '--out') or os.path.join(ROOT, 'core', 'seokonomy', 'check', f'judge-fable-{sat}.prompt.md')
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(prompt + "\n\n답은 JSON 하나만. 결과는 core/seokonomy/check/judge-fable-" + sat + ".json 에 {\"who\":\"fable\", \"score\", \"verdict\", \"items\"} 로 저장.\n")
+    print(f'페이블 채점 지시문 → {os.path.relpath(out, ROOT)}')
+    return 0
+
+
+def cmd_combine(A):
+    """두 자리(페이블·안티그래비티)를 합쳐 판정: 둘 다 80↑ pass · 하나라도 80 아래 revise · --round 2(고친 뒤)에도 아래면 thin. 한 자리만 왔으면 그 자리로(note)."""
+    sat = arg(A, '--sat')
+    if not sat:
+        print('--sat 필요')
+        return 2
+    rnd = int(arg(A, '--round') or 1)
+    ck = os.path.join(ROOT, 'core', 'seokonomy', 'check')
+    seats = {}
+    for who, fn in (('fable', f'judge-fable-{sat}.json'), ('antigravity', f'judge-agy-{sat}.json')):
+        d = jload(os.path.join(ck, fn))
+        if isinstance(d, dict) and d.get('score') is not None:
+            seats[who] = {'score': int(d['score']), 'verdict': d.get('verdict'), 'items': d.get('items') or [], 'by': d.get('who') or who}
+    if not seats:
+        print('두 자리 결과가 아직 없음')
+        return 1
+    low = min(v['score'] for v in seats.values())
+    verdict = 'pass' if low >= 80 else ('revise' if rnd < 2 else 'thin')
+    if any(v.get('verdict') == 'thin' for v in seats.values()) and rnd >= 2:
+        verdict = 'thin'
+    items = [dict(x, seat=k) for k, v in seats.items() for x in v['items']]
+    out = {'sat': sat, 'round': rnd, 'verdict': verdict, 'low': low, 'seats': {k: {'score': v['score'], 'verdict': v['verdict'], 'by': v['by']} for k, v in seats.items()},
+           'note': '' if len(seats) == 2 else f"한 자리만 옴({', '.join(seats)}) — 다른 자리는 늦거나 실패",
+           'items': items, 'at': dt.datetime.now(KST).isoformat(timespec='minutes'),
+           'rule': '석스님 12/13 15:06 — 페이블·안티그래비티(안 되면 제미나이) 둘 다 80↑ pass, 아니면 마무리 자리가 items로 한 번 고쳐 쓰고 다시 채점(--round 2), 그래도 80 아래면 얇은 호'}
+    jsave(os.path.join(ck, f'judge-{sat}.json'), out)
+    print(f"판정 {sat} 회차 {rnd} · {verdict} · 가장 낮은 점수 {low} · " + ' / '.join(f"{k} {v['score']}" for k, v in seats.items()))
     return 0
 
 
@@ -274,6 +324,10 @@ def main(A=None):
         return cmd_ask(A[1:])
     if A and A[0] == 'read':
         return cmd_read(A[1:])
+    if A and A[0] == 'prompt':
+        return cmd_prompt(A[1:])
+    if A and A[0] == 'combine':
+        return cmd_combine(A[1:])
     print(__doc__)
     return 2
 

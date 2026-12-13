@@ -141,3 +141,7 @@
 - 깊이·겹쳐 읽기 탭을 쓰거나 고치지 않는다. 공개 원고(`core/seokonomy/issues/`)·잠금 파일·규칙 파일(`PLAN.md`·`RUN-weekly.md`·`EDITOR.md`·`style_v3.json`·`select.json`)을 고치지 않는다. 장부(`principles.json`·`map.json`·`questions.jsonl`)는 고르기 0번의 밀린 넣기만.
 - 숫자를 지어내지 않는다. 파일에 있는 숫자만, 출처와 함께.
 - 석스님께 묻지 않는다. 막히면 `issues`에 적고 할 수 있는 데까지 한다.
+
+
+## 12/13 15:06 석스님 — 반응 읽기 (쓰기 전에 맨 먼저)
+- 지메일에서 지난 호 `[석코노미반응]` 메일을 찾아 `core/seokonomy/feedback.jsonl`에 한 줄씩(`{"issue","at","react":"좋았다|보통|없었다","line","tab"}`) 적고, `core/seokonomy/FEEDBACK.md` 절차로 반영한 뒤 이번 호 주제 채점(select.json taste)에 넣는다. 지메일 도구가 없으면 듀엣 편지함에 '반응 메일 옮겨 달라'를 넘긴다.
