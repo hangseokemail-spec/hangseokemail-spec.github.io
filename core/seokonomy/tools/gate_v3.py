@@ -11,7 +11,7 @@
   ② 문장     core/seokonomy/style_v3.json ban 0(style_v3.py 그대로) · 매매 권유·보유·비중 말 0(weekly.py BANNED_RE·BLIND_RE 그대로)
   ③ 숫자     numlink_check.py 실패 0 · 모든 {{키}}가 nums에 · 키마다 src(없으면 경고)
   ④ keep     q · q_also · fix(=changed) · checks(=watch) 2~3(날짜 박힘) · new 3개 이상 — 비면 실패, checks 넷 이상·pick 없음은 경고
-  ⑤ 분량     본문 글자(p·est, 자리표를 값으로 푼 뒤, 띄어쓰기 포함) — 칼럼 2,200~2,800 · 깊이 3,000~4,000 · 겹쳐 읽기 3,000~4,000
+  ⑤ 분량     본문 글자(p·est, 자리표를 값으로 푼 뒤, 띄어쓰기 포함) — 칼럼 2,200~2,800 · 깊이 3,000~4,000 · 겹쳐 읽기 5,000~7,500
              (얇은 호 칼럼 800~2,200) · 달라진 것 420~480 · 숫자로 본 한 주 상자 약 260 — 범위 밖 경고, 아래 70%·위 130% 밖 실패.
              탭마다 est 있음(week·depth·cross·next) · est 몫(est÷(p+est)) 30% 넘으면 경고 · watch 행마다 날짜·두 갈래(if·else)
   ⑥ 일간지   그 주 일간지 판(화~토)과 — 4어절 겹침 30% 넘는 문장(칼럼은 숫자 없는 해석 문장만, 깊이·겹쳐 읽기는 전부) 경고,
@@ -44,7 +44,7 @@ BLOCKS = ('p', 'h', 'pair', 'box', 'table', 'flow', 'list', 'est', 'quote', 'wat
 TITLE_HARD, TITLE_SOFT = (14, 34), (22, 30)
 LEN = {   # final.md 3절·규칙-v3 1절 표 — (하한, 상한)
     'week.column': (2200, 2800), 'week.column.thin': (800, 2200), 'week.changed': (420, 480), 'week.box': (200, 340),
-    'depth': (3000, 4000), 'cross': (3000, 4000),
+    'depth': (3000, 4000), 'cross': (5000, 7500),   # 겹쳐 읽기는 12/13 15:22 '리포트를 다시 안 읽어도 될 만큼' — 넓힘
 }
 HARD_LO, HARD_HI = 0.70, 1.30
 EST_MAX = 0.30
@@ -225,6 +225,8 @@ def check_structure(doc, r):
                 r.add('fail', '①구조', w, '흐름 단계마다 h·text(단계마다 무슨 일이 일어나는지 문장으로)')
             if bt == 'watch' and not (b.get('rows') or []):
                 r.add('fail', '①구조', w, 'watch.rows 빈 칸')
+            if bt == 'watch' and tid not in ('week', 'next'):
+                r.add('fail', '①구조', w, "앞으로 볼 것(watch)은 한 주·길목에만 — 12/13 15:22 '겹치지 않게 한 주에 모아'")
             if bt == 'pair' and not ((b.get('left') or {}).get('items')):
                 r.add('fail', '①구조', w, 'pair.left.items 빈 칸')
             if bt in ('list', 'src') and not (b.get('items') or []):

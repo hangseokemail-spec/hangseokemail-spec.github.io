@@ -263,7 +263,7 @@ article.v3w{grid-template-columns:minmax(0,350px) minmax(0,1fr)}
 .v3-wli::after{content:'›';position:absolute;right:4px;top:10px;color:var(--wine);font-weight:800}
 .v3-wli b{font-size:15px;font-weight:700;line-height:1.5;letter-spacing:-.015em}
 .v3-wli span{font-size:13px;color:var(--mute)}
-.v3-srcbtn{margin:16px 0 0!important}
+.v3-srcbtn{margin:16px 0 0!important;display:flex;flex-wrap:wrap;gap:8px}
 .v3-srcbtn .v3-more{border-color:var(--rule);color:var(--mute);font-size:13px;padding:3px 12px;min-height:28px}
 #v3ov{position:fixed;inset:0;z-index:60;background:rgba(20,35,46,.42);display:none;align-items:center;justify-content:center;padding:24px}
 #v3ov.on{display:flex}
@@ -292,7 +292,9 @@ article.v3w.week .v3c3{display:flex;flex-direction:column}
 article.v3w.week .v3c3>.v3-col{flex:1 1 auto}
 .v3-board{grid-template-rows:auto}
 article.v3w.nolead .v3-board{grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
-a.v3-ref.sup{display:inline-block;min-width:1.25em;padding:0 3px;margin:0 1px;border-radius:5px;background:#f3e6e8;color:var(--wine);font-size:.72em;font-weight:800;line-height:1.5;vertical-align:.45em;text-decoration:none;text-align:center}
+article.v3w.nolead .v3-board>.v3-card:last-child:nth-child(even){grid-column:auto}
+article.v3w.nolead .v3-board>.v3-card:last-child:nth-child(odd){grid-column:1/-1}
+a.v3-ref.sup{display:inline;padding:0 .3em;margin:0 0 0 .1em;border-radius:5px;background:#f3e6e8;color:var(--wine);font-size:.72em;font-weight:800;line-height:1;vertical-align:.45em;text-decoration:none;letter-spacing:0!important;word-spacing:0!important}
 ol.v3-refs{margin:0;padding-left:1.4em}
 ol.v3-refs li{margin:0 0 8px;font-size:15px;line-height:1.6}
 ol.v3-refs a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
@@ -339,7 +341,7 @@ ol.v3-refs a{color:var(--ink);text-decoration:underline;text-decoration-color:va
 <script src="/core/ui/textfit.js?v=6" data-all data-skip="#pop,.sk-sig,nav.tabs,#v3pw,ol.v3-refs,.v3-react,.v3-wli,.v3-more,.v3-cn,h1.v3-title,.v3-side h3,.v3-tbl,.v3-th,.v3-wh,.v3-flow b,.sk-ver" defer></script>
 <script src="../brief/lib.js?v=11"></script>
 <script src="v2.js?v=3"></script>
-<script src="v3.js?v=16"></script>
+<script src="v3.js?v=17"></script>
 <script src="weekly.js?v=16"></script>
 <!-- 떠 있는 가판대 단추는 12/13 석스님 지시로 뺌 — 머리줄 ‹ 가판대가 늘 있음 -->
 </body>

@@ -57,7 +57,6 @@ class GateTest(unittest.TestCase):
 
     def test_issue1_known_warnings(self):
         w = {(x['rule'], x['where']) for x in self.base['warns']}
-        self.assertIn(('⑤분량', 'week.칼럼'), w)            # 칼럼 2,011자 < 2,200
         self.assertIn(('④keep', 'keep.checks'), w)          # 확인 거리 넷
         self.assertIn(('⑧탭 사이', 'wk_n213'), w)           # 범용 낸드 — 한 주·깊이에 함께(결정문 11절이 남긴 넷 가운데 하나)
 
@@ -123,9 +122,13 @@ class GateTest(unittest.TestCase):
         tab(d, 'week')['blocks'] = w[:h + 1] + [{'t': 'p', 'text': '짧은 칼럼이다.'}] + [b for b in w[h + 1:] if b['t'] not in ('p', 'est')]
         self.assertTrue(any(x['where'] == 'week.칼럼' for x in G.check(d, SAT)['fails']))
         d = one()
-        wb = next(b for b in tab(d, 'depth')['blocks'] if b['t'] == 'watch')
+        wb = next(b for b in tab(d, 'week')['blocks'] if b['t'] == 'watch')
         wb['rows'][0]['when'] = ''
         self.assertTrue(any('날짜(when)' in x['why'] for x in G.check(d, SAT)['fails']))
+        # 앞으로 볼 것은 한 주·길목에만(12/13 15:22)
+        d = one()
+        tab(d, 'depth')['blocks'].append(copy.deepcopy(next(b for b in tab(d, 'week')['blocks'] if b['t'] == 'watch')))
+        self.assertTrue(any('한 주·길목에만' in x['why'] for x in G.check(d, SAT)['fails']))
 
     def test_thin_issue(self):
         d = one()

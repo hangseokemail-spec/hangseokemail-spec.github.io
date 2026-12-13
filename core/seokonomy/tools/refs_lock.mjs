@@ -32,7 +32,8 @@ if (doc.refs_enc && doc.refs_enc.ct) {
   } catch (e) { console.error('이전 잠금을 못 풂 — 비밀번호가 다르면 새로 잠근다'); }
 }
 const all = {...old, ...map};
-const salt = C.getRandomValues(new Uint8Array(16)), iv = C.getRandomValues(new Uint8Array(12));
+// 소금은 모든 호가 같다 — 한 기기에 한 번 넣은 비밀번호(로 만든 키)가 다음 호에도 그대로 열리게. 소금은 비밀이 아니다.
+const salt = new TextEncoder().encode('seokonomy-refs-salt-v1'), iv = C.getRandomValues(new Uint8Array(12));
 const k = await key(salt);
 const ct = new Uint8Array(await C.subtle.encrypt({name: 'AES-GCM', iv}, k, new TextEncoder().encode(JSON.stringify(all))));
 const enc = {v: 1, kdf: 'PBKDF2-SHA256-200000', salt: b64(salt), iv: b64(iv), ct: b64(ct), n: Object.keys(all).length};

@@ -71,10 +71,12 @@ window.SKV3 = (() => {
     const fillPs = arr => arr.filter(b => b.t === 'p' || b.t === 'est').flatMap(b => arr_(b.text).flatMap(t => T(t).split(/\n\s*\n/))).filter(t => t.trim())
       .map(t => `<p class="v3-fp">${F(t, N)}</p>`).join('');
     const wrows = watches.flatMap(w => arr(w.rows)), WMAX = 5;   // 12/13 15:22 "5개 정도까지"
+    const head1 = w => String(w || '').split(/\s+—\s+/)[0];   // 목록에는 무엇만, 나머지는 눌러서
     const wlist = wrows.length ? `<div class="v3-wl"><h3 class="v3-th">앞으로 볼 것</h3>${wrows.slice(0, WMAX).map((r, i) =>
-      `<button class="v3-wli" data-ov="${reg('w' + i, BL.watch({h: '앞으로 볼 것', rows: [r]}, N))}"><b>${F(r.what, N)}</b>${r.when ? `<span>${F(r.when, N)}</span>` : ''}</button>`).join('')}${wrows.length > WMAX ? `<p class="v3-srcbtn">${more(reg('wall', BL.watch({h: '앞으로 볼 것', rows: wrows}, N)), `전부 보기(${wrows.length})`)}</p>` : ''}</div>` : '';
-    const srcBtn = srcs.length ? `<p class="v3-srcbtn">${more(reg('src', srcs.map(R).join('')), '출처')}</p>` : '';
-    const refBtn = (tab.refs || []).length ? `<p class="v3-srcbtn">${more(reg('refs', refsHtml(tab.refs)), `원문 ${tab.refs.length}편`)}</p>` : '';
+      `<button class="v3-wli" data-ov="${reg('w' + i, BL.watch({h: '앞으로 볼 것', rows: [r]}, N))}"><b>${F(head1(r.what), N)}</b>${r.when ? `<span>${F(r.when, N)}</span>` : ''}</button>`).join('')}</div>` : '';
+    const wallBtn = wrows.length > WMAX ? more(reg('wall', BL.watch({h: '앞으로 볼 것', rows: wrows}, N)), `전부 보기(${wrows.length})`) : '';
+    const btns = [wallBtn, srcs.length ? more(reg('src', srcs.map(R).join('')), '출처') : '', (tab.refs || []).length ? more(reg('refs', refsHtml(tab.refs)), `원문 ${tab.refs.length}편`) : ''].filter(Boolean);
+    const srcBtn = btns.length ? `<p class="v3-srcbtn">${btns.join('')}</p>` : '', refBtn = '';
     const secHtml = c => H(c.h.text, N) + c.blocks.filter(keep).map(R).join('');
     if (tab.id === 'week') {
       const pair = blocks.find(b => b.t === 'pair');
@@ -89,7 +91,7 @@ window.SKV3 = (() => {
     const introK = intro.filter(keep);
     const left = wlist ? wlist : (introK.length ? `<div class="v3-intro v3-fill"><div class="v3-fps">${introK.map(R).join('')}</div>${more(reg('intro', introK.map(R).join(''), textLen(introK) > 1100), '이어 읽기')}</div>` : '');
     const leadCard = wlist ? `<div class="v3-card v3-lead"><p class="v3-short">${F(tab.lead || '', N)}</p>${introK.length ? more(reg('intro', introK.map(R).join(''), textLen(introK) > 1100), '처음부터 읽기') : ''}</div>` : '';
-    const cards = secs.map((c, i) => `<div class="v3-card v3-fill"><p class="v3-cn">${i + 1}</p>${H(c.h.text, N)}${c.h.short ? `<p class="v3-short">${F(c.h.short, N)}</p>` : ''}<div class="v3-fps">${c.h.teaser ? `<p class="v3-fp">${F(c.h.teaser, N)}</p>` : fillPs(c.blocks)}</div>${more(reg('s' + i, secHtml(c), textLen(c.blocks) > 1100))}</div>`).join('');
+    const cards = secs.map((c, i) => `<div class="v3-card v3-fill"><p class="v3-cn">${i + 1}</p>${H(c.h.text, N)}${c.h.short ? `<p class="v3-short">${F(c.h.short, N)}</p>` : ''}<div class="v3-fps">${c.h.teaser ? `<p class="v3-fp">${F(c.h.teaser, N)}</p>` : ''}${fillPs(c.blocks)}</div>${more(reg('s' + i, secHtml(c), textLen(c.blocks) > 1100))}</div>`).join('');
     return `<article class="v3 v3w${wlist ? '' : ' nolead'}"><div class="v3c v3c1">${head}${left}${srcBtn}${refBtn}</div>
       <div class="v3c v3-board n${secs.length}">${leadCard}${cards}</div></article>`;
   }
