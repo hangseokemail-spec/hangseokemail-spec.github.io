@@ -14620,7 +14620,13 @@
    "where_why": "Claude API 키(서버 비밀값)와 드라이브 올리기(rclone)가 서버에만",
    "mem_mb": 80,
    "mem_src": "추정(표준 라이브러리, 원고 3.5만 자 한 번 보내기)",
-   "note": "12/13 17:39 석스님 '매주 평가는 자동으로 진행하고 어떤 부분을 수정하면 좋겠다라고 먼저 안내하는 시스템.. 난 그걸 보고 내 의견을 추가'. core/seokonomy/tools/review_v3.py — 평가(eval_v3)+원고+SPEC 13절+지적 표+지난 14일 교정 기록 → Claude API judge 한 번(약 0.3~0.5달러) → '고치면 좋을 것' 3~7개·'그대로 둘 것'·'석스님 의견' 빈칸 → core/seokonomy/eval/review-<호>.md + 드라이브 「AI/석코노미/점검/석코노미 점검 제N호」 + 텔레그램 한 줄. API가 안 되면 코드 평가만으로. 토 08:35 1차 제작이 의견을 읽어 받은 것만 SPEC에 넣음(SPEC 12·13-2절)"
+   "note": "12/13 17:39 석스님 '매주 평가는 자동으로 진행하고 어떤 부분을 수정하면 좋겠다라고 먼저 안내하는 시스템.. 난 그걸 보고 내 의견을 추가'. core/seokonomy/tools/review_v3.py — 평가(eval_v3)+원고+SPEC 13절+지적 표+지난 14일 교정 기록 → Claude API judge 한 번(약 0.3~0.5달러) → '고치면 좋을 것' 3~7개·'그대로 둘 것'·'석스님 의견' 빈칸 → core/seokonomy/eval/review-<호>.md + 드라이브 「AI/석코노미/점검/석코노미 점검 제N호」 + 텔레그램 한 줄. API가 안 되면 코드 평가만으로. 토 08:35 1차 제작이 의견을 읽어 받은 것만 SPEC에 넣음(SPEC 12·13-2절)",
+   "env": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID"
+   ]
   }
  ],
  "server": {
