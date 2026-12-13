@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-13T19:00+09:00",
+ "updated": "2026-12-14T07:14+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
@@ -21,9 +21,7 @@
   "막힘": 3
  },
  "total": 134,
- "new_today": [
-  "yf_est:yf_est_sp500"
- ],
+ "new_today": [],
  "blocked": [
   {
    "id": "macro_more:edgar_form4",
@@ -42,11 +40,7 @@
   }
  ],
  "stale": [
-  "digest:cards",
-  "tmdb:buzz",
-  "tmdb:pool",
-  "tmdb:titles",
-  "tmdb:trending"
+  "reports:latest"
  ],
  "keys_bad": [],
  "keys_unknown": [
@@ -707,7 +701,7 @@
     }
    ],
    "since": "2026-12-12",
-   "last": "2026-12-12 19:28",
+   "last": "2026-12-13 19:14",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-12"
@@ -752,7 +746,7 @@
     }
    ],
    "since": "2026-12-12",
-   "last": "2026-12-12 19:28",
+   "last": "2026-12-13 19:14",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-12"
@@ -1944,7 +1938,7 @@
    ],
    "note": "구글 시트 「수치 조사_gemini」 탭 '일별 기록'(제미나이가 매일 기록, rclone seoks-drive: xlsx) · Cboe 일별…",
    "since": "2026-12-08",
-   "last": "2026-12-13 18:20",
+   "last": "2026-12-14 06:41",
    "max_age_h": 11.0,
    "fresh": "ok",
    "first_seen": "2026-12-08"
@@ -2345,7 +2339,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-13 18:58",
+   "last": "2026-12-14 07:13",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2468,7 +2462,7 @@
    ],
    "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
    "since": "2026-12-03",
-   "last": "2026-12-13 18:20",
+   "last": "2026-12-14 06:41",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2888,7 +2882,7 @@
    ],
    "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-13 18:58",
+   "last": "2026-12-14 07:13",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -3343,7 +3337,7 @@
    "source": "datagokr",
    "read": "core/data/ledger.py get_series(['krx_deriv:k200_pc_vol'])",
    "note": "단계 관찰 · 예 krx_deriv:k200_pc_vol",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3385,7 +3379,7 @@
    "source": "first-epss",
    "read": "core/data/ledger.py get_series(['epss:hi_count'])",
    "note": "단계 관찰 · 예 epss:hi_count",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3400,7 +3394,7 @@
    "source": "indeed-hiring-lab",
    "read": "core/data/ledger.py get_series(['indeed:ai_share_us'])",
    "note": "단계 관찰 · 예 indeed:ai_share_us",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3422,7 +3416,7 @@
    "source": "kalshi·polymarket",
    "read": "core/data/ledger.py get_series(['odds:macro'])",
    "note": "단계 관찰 · 예 odds:macro",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3467,7 +3461,7 @@
    "source": "sec-edgar-fts",
    "read": "core/data/ledger.py get_series(['sec:8k_105'])",
    "note": "단계 관찰 · 예 sec:8k_105",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3489,7 +3483,7 @@
    "source": "squeezemetrics",
    "read": "core/data/ledger.py get_series(['sqz:dix'])",
    "note": "단계 관찰 · 예 sqz:dix",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3511,7 +3505,7 @@
    "source": "treasury",
    "read": "core/data/ledger.py get_series(['treasury:tga_daily'])",
    "note": "단계 관찰 · 예 treasury:tga_daily",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3533,7 +3527,7 @@
    "source": "trendforce",
    "read": "core/data/ledger.py get_series(['dram:server_rdimm_contract'])",
    "note": "단계 관찰 · 예 dram:server_rdimm_contract",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3575,7 +3569,7 @@
    "source": "vast.ai",
    "read": "core/data/ledger.py get_series(['vast:dph_a100_sxm4'])",
    "note": "단계 관찰 · 예 vast:dph_a100_sxm4",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3602,7 +3596,7 @@
    "source": "yahoo(공동 시세 풀)",
    "read": "core/data/ledger.py get_series(['yahoo:vix_term'])",
    "note": "단계 관찰 · 예 yahoo:vix_term",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3624,7 +3618,7 @@
    "source": "yf_est",
    "read": "core/data/ledger.py get_series(['yf_est:<티커>:base1y'])",
    "note": "단계 관찰 · 예 yf_est:<티커>:base1y",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3796,9 +3790,9 @@
    "note": "소스마다 주간 '쓰인 카드 ÷ 만든 카드' — 안 쓰이는 소스는 끔",
    "since": "2026-12-02",
    "freq": "매일 04:55·05:50·05:55·17:25·18:20·18:25 / 토 06:00·06:05 / 일 21:00",
-   "last": "2026-12-06 21:00",
+   "last": "2026-12-13 21:00",
    "max_age_h": 14.5,
-   "fresh": "⚠",
+   "fresh": "ok",
    "first_seen": "2026-12-02"
   },
   {
@@ -3822,7 +3816,7 @@
     }
    ],
    "since": "2026-12-02",
-   "last": "2026-12-13 18:21",
+   "last": "2026-12-14 04:30",
    "max_age_h": 10.7,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3853,7 +3847,7 @@
     }
    ],
    "since": "2026-12-02",
-   "last": "2026-12-13 18:53",
+   "last": "2026-12-14 06:53",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3937,7 +3931,7 @@
    "freq": "평일 08:47·11:57·21:27·23:27",
    "last": "2026-12-11 13:20",
    "max_age_h": 60.3,
-   "fresh": "ok",
+   "fresh": "⚠",
    "first_seen": "2026-11-29"
   },
   {
@@ -4034,7 +4028,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-13 08:18",
+   "last": "2026-12-13 20:11",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -4063,7 +4057,7 @@
      "name": "단골 책방"
     }
    ],
-   "last": "2026-12-06 19:10",
+   "last": "2026-12-13 19:17",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -4092,7 +4086,7 @@
      "name": "단골 책방"
     }
    ],
-   "last": "2026-12-06 19:10",
+   "last": "2026-12-13 19:17",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -4121,7 +4115,7 @@
      "name": "단골 책방"
     }
    ],
-   "last": "2026-12-06 19:10",
+   "last": "2026-12-13 19:17",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -4153,9 +4147,9 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 15:18",
+   "last": "2026-12-13 19:33",
    "max_age_h": 171.0,
-   "fresh": "⚠",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   },
   {
@@ -4185,9 +4179,9 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 15:18",
+   "last": "2026-12-13 19:33",
    "max_age_h": 171.0,
-   "fresh": "⚠",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   },
   {
@@ -4217,9 +4211,9 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 15:18",
+   "last": "2026-12-13 19:33",
    "max_age_h": 171.0,
-   "fresh": "⚠",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   },
   {
@@ -4249,9 +4243,9 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-03 15:18",
+   "last": "2026-12-13 19:33",
    "max_age_h": 171.0,
-   "fresh": "⚠",
+   "fresh": "ok",
    "first_seen": "2026-12-03"
   }
  ]
