@@ -1,0 +1,92 @@
+{
+ "id": "20261213-132624-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261213-132624-so-code",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-13T13:33:19+09:00",
+ "finished": "2026-12-13T13:34:10+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "추정치 수집 실패 때 오래된 값이 계속 쓰이고, 실적 일정과 근거 계보 집계에서 후보 순위·원천 수가 달라질 수 있다. 특히 실적 일정의 날짜 검증과 추정치 유효기간 처리를 먼저 고칠 필요가 있다.",
+  "items": [
+   {
+    "where": "core/data/yf_est.py run()의 if not data 분기·carry(), core/seokonomy/tools/next_scan.py 204~211행, week_pool.py 135~136행",
+    "issue": "수집이 전부 실패하면 기존 파일을 그대로 두고 성공으로 종료한다. 5일 제한은 새 데이터를 한 건이라도 받아 write_sp500()을 호출할 때만 적용된다. 두 소비자는 got을 검사하지 않아 수집이 장기간 중단되면 5일 넘은 값도 계속 실적 방향 판정에 쓴다.",
+    "suggest": "공통 읽기 함수에서 기준일과 got의 차이가 0~5일인 보조 파일 행만 합치고 만료·날짜 오류 건수를 기록한다. 전부 실패하거나 명부가 비었을 때는 실행기가 감지할 수 있는 실패 상태를 반환한다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/seokonomy/tools/week_pool.py earn_ahead()·main()",
+    "issue": "days 인자를 전혀 사용하지 않고 발표일도 검사하지 않는다. consumers.json에 따르면 earnings_cal_ahead.json은 15일 뒤부터 다음 달 말까지만 담으므로 가장 가까운 14일 안의 발표는 누락되고, 오래된 파일의 이미 지난 발표도 10점을 받는다. 후보 간 최대 7점 차이가 생긴다.",
+    "suggest": "earnings_cal.json과 earnings_cal_ahead.json을 합쳐 발행 기준일 sat부터 sat+90일까지 실제 발표일을 검사한다. 일정이 확보되지 않은 기간과 발표가 없는 경우를 구분해 표시하고, 90일 전체를 확보하지 못했다면 점수 근거에도 실제 조회 범위를 적는다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/seokonomy/tools/week_pool.py depth_topics() 334~338행·v21_score()의 hit",
+    "issue": "업종 티커를 알파벳순으로 8개만 남긴 뒤 실적 일정과 대조한다. 아홉 번째 이후 종목에만 발표 일정이 있으면 해당 업종은 10점 대신 3점을 받는다.",
+    "suggest": "업종의 전체 티커 집합으로 v21_score()를 계산하고 공개용 row를 만들 때만 tickers를 8개로 자른다. 9번째 종목에만 일정이 있는 회귀 시험을 추가한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/brief/tools/week.py lineage()의 tk·seen 처리",
+    "issue": "증권사와 정규화한 제목 앞 40자만 같으면 원천 식별자를 확인하기 전에 카드를 버린다. 같은 증권사가 날짜별로 같은 제목을 쓰거나 서로 다른 공시를 다뤄도 하나로 합쳐진다. 증권사를 모르는 카드도 모두 '?'로 묶인다.",
+    "suggest": "명시적인 문서 ID나 원문 주소가 있으면 이를 중복 판정에 우선 사용한다. 서로 다른 원천 ID는 보존하고, 증권사가 없으면 제목만으로 제거하지 않는다. 제목을 보조 키로 쓸 때는 발행일과 전체 정규화 제목을 함께 사용한다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/brief/tools/week.py lineage()의 cite 목록 처리",
+    "issue": "복수 인용을 정렬해 하나의 문자열 키로 만든다. 한 카드가 A·B를 인용하고 다른 카드가 A와 B를 각각 인용하면 실제 원천은 2개인데 A|B, A, B로 3개를 센다. 단독으로 A·B를 인용한 카드만 있으면 반대로 1개로 센다.",
+    "suggest": "원천 ID별로 카드 집합을 만들고 facts는 고유 원천 ID 수, opinions는 중복 제거한 카드 수로 별도 계산한다. 산업별 의견 수도 카드 ID 집합으로 세어 복수 인용 때문에 중복되지 않게 한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/week.py lineage()의 tks 생성식",
+    "issue": "tickers가 문자열이면 실제 tickers 값을 버리고 c.get('t')를 문자열로 바꾼다. t가 없으면 ['None']이 되어 서로 다른 회사의 같은 숫자가 한 원천으로 합쳐진다.",
+    "suggest": "raw = c.get('tickers') or c.get('t')로 한 번만 읽고 문자열이면 [raw], 목록이면 해당 목록, 빈 값이면 []로 정규화한다. 서로 다른 문자열 티커와 같은 숫자를 가진 카드 두 장을 시험한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/brief/tools/week.py inner_doc()의 rule_cands·threads 생성부",
+    "issue": "토요일 오전에 만든 rule_cands가 비어 있지 않으면 text가 전부 null이어도 저녁 재실행에서 그대로 유지한다. 새로 확인된 오답은 후보에 반영되지 않는다. 반대로 오전에 react를 작성한 실이 저녁 top_threads에서 빠지면 작성한 글까지 사라진다.",
+    "suggest": "rule_cands는 from을 키로 최신 오답 목록과 병합하고 작성된 text만 보존한다. 순위에서 빠진 실에 작성된 react가 있으면 별도 보존 목록에 남긴다. 오전·저녁 입력이 달라지는 재실행 시험을 추가한다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/yf_est.py run()의 sp500 명부 생성·main()의 --max",
+    "issue": "--set sp500에서 --max는 수집 상한으로 적용되지 않고 제외할 기본 명부의 길이만 바꾼다. 시험 목적으로 --max 3을 주면 오히려 S&P 500에서 3개만 제외한 거의 전 종목에 요청한다. 공용 IP 호출량과 실행 시간이 예상보다 커진다.",
+    "suggest": "기본 명부 제외 범위와 이번 실행의 수집 상한을 분리한다. --max 기본값을 None으로 두고 일반 모드만 기본 140개로 제한하며, sp500 모드는 전체 기본 명부를 제외한 뒤 명시한 --max를 적용한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/data/yf_est.py write_sp500()의 fail 필드·core/runner/jobs.json yf-est-sp500 커밋 경로",
+    "issue": "예외 메시지 앞 80자를 담는 실패 정보를 공개 저장소 JSON에 그대로 넣는다. 라이브러리 예외에 요청 주소나 인증 관련 쿼리 값이 포함되면 길이 제한만으로는 노출을 막을 수 없다.",
+    "suggest": "공개 파일에는 티커·예외 종류·HTTP 상태 코드처럼 허용한 필드만 저장한다. 원문이 필요하면 인증값을 제거한 뒤 비공개 서버 로그에만 남긴다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/seokonomy/premises.json S2 tokens의 n47",
+    "issue": "앞선 고점 대비 -28%는 bound 문장과 label에서 현재 관측값으로 설명되는데 is_line이 true다. 이를 문턱으로 읽으면 실제 관측치를 사전등록한 기준선으로 오인한다.",
+    "suggest": "n47의 is_line을 false로 바꾸고, 서버 D램 고점 대비 별도 경계선이 실제로 정해져 있다면 원본을 확인해 독립된 토큰으로 등록한다.",
+    "severity": "mid",
+    "confidence": 97
+   }
+  ]
+ }
+}
