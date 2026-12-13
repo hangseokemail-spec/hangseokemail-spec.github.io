@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0750-vote_buy_pre",
+ "name": "vote_buy_pre",
+ "by": "brief-chart 신호 묶음",
+ "start": "2026-12-14T07:51:15+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 145,
+ "tail": [
+  "패널 1298225 행 128 초",
+  "끝 precheck 135 초 K 4 가족 ['A', 'B', 'C', 'D', 'E', 'F']",
+  "룩어헤드 의심 없음"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T07:53:40+09:00"
+}
