@@ -1,0 +1,18 @@
+{
+ "id": "20261213-2137-turnpts-sell",
+ "name": "turnpts_sell",
+ "by": "변곡점 매도 백테스트(Opus)",
+ "start": "2026-12-13T21:37:22+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 198,
+ "tail": [
+  "끝 sector_nonconfirm 181 초",
+  "끝 failed_rally_test 190 초",
+  "끝 sell 190 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-13T21:40:40+09:00"
+}
