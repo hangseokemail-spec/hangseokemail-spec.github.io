@@ -653,7 +653,9 @@ def mkt(a):
     C3 = C5[:3]
     on = {k: onwin(TP.first_day(Fs[k]).to_numpy())[:, 0] for k in C5 if k in Fs}
     ok = {k: np.arange(n) >= 60 for k in C3}
-    if 'm_gauge' in Fs: ok['m_gauge'] = gp['thr'].notna().to_numpy()
+    if 'm_gauge' in Fs:   # 문턱은 상태일에만 값이 있음 — 문턱이 처음 생긴 날부터는 상태가 아닌 날도 '안 켜짐'(결측 아님). 12/14 첫 판은 상태일만 넣은 잘못을 고침
+        th = gp['thr'].to_numpy(); f0 = int(np.argmax(np.isfinite(th))) if np.isfinite(th).any() else n
+        ok['m_gauge'] = (np.arange(n) >= f0) & gp['G'].reindex(idx).notna().to_numpy()
     if 'm_zweig' in Fs: ok['m_zweig'] = TP.build_ctx(data, spy, None, {})['udB'].reindex(idx).notna().to_numpy()
     c, o1 = spy['c'], spy['o'].shift(-1)
     r20 = (c.shift(-20) / o1 - 1).to_numpy()
