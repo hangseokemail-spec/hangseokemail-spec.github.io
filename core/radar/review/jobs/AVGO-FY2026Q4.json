@@ -28,7 +28,8 @@
   "announced": "2026-12-09",
   "filed": null,
   "depth": [
-   "1차"
+   "1차",
+   "콜"
   ]
  },
  "steps": {
@@ -62,7 +63,7 @@
    "who": "api",
    "tool": "api_card.py(녹취 → 카드, report_card 칸)",
    "est_usd": 0.13,
-   "state": "wait"
+   "state": "ready"
   },
   "s4_deep": {
    "name": "10-Q·10-K 정독",
@@ -90,7 +91,7 @@
   }
  },
  "opened": "2026-12-11T09:05+09:00",
- "updated": "2026-12-11T09:05+09:00",
+ "updated": "2026-12-13T11:34+09:00",
  "ledger": {
   "app": "radar",
   "job": "review-opus",
