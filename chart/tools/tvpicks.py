@@ -243,6 +243,133 @@ def supertrend(d, n=10, m=3.0):
     return pd.Series(st, index=d.index)
 
 
+# ═════════════ GPT(아스트라 6.3) 쪽 후보 — 2차 (20261213-gpt-tvpicks-select) ═════════════
+def ind_ci(d, n=15):
+    """Katsanos Congestion Index: ROC(n) / (n일 고저 범위 / 저가) → EMA3. 방향 효율."""
+    hn, ln = d['h'].rolling(n).max(), d['l'].rolling(n).min()
+    roc = 100 * (d['c'] / d['c'].shift(n - 1) - 1)
+    ci = ema(roc / ((hn - ln) / (ln + 0.01) + 1e-6), 3)
+    return {'score': ci, 'event_up': (ci > 0) & (ci.shift() <= 0), 'event_dn': (ci < 0) & (ci.shift() >= 0)}
+
+
+def ind_gaps(d, min_gap=0.01, keep=252):
+    """미충전 갭: 상승 갭 [C(t-1),O(t)] 위쪽부터 저가로 메움, 하락 갭은 고가로. 점수 = (가격 아래 상승 갭 잔여 − 위 하락 갭 잔여)/ATR20.
+    사건 = 1%↑ 갭이 5일 뒤에도 절반 이상 남음(상승 hold_up / 하락 hold_dn)."""
+    o, h, l, c = (d[k].to_numpy() for k in ('o', 'h', 'l', 'c'))
+    a = atr(d, 20).to_numpy(); n = len(c)
+    G = []   # [lo, hi, born, kind(+1/-1), w0]
+    sc = np.full(n, np.nan); hu = np.zeros(n, bool); hd = np.zeros(n, bool)
+    for i in range(1, n):
+        if o[i] > c[i - 1] * (1 + min_gap): G.append([c[i - 1], o[i], i, 1, o[i] - c[i - 1]])
+        elif o[i] < c[i - 1] * (1 - min_gap): G.append([o[i], c[i - 1], i, -1, c[i - 1] - o[i]])
+        keepG = []
+        up = dn = 0.0
+        for g in G:
+            if g[3] == 1: g[1] = min(g[1], l[i])      # 상승 갭은 내려와 메움
+            else: g[0] = max(g[0], h[i])               # 하락 갭은 올라와 메움
+            if g[1] - g[0] <= 0 or i - g[2] > keep:
+                continue
+            if i - g[2] == 5 and (g[1] - g[0]) >= 0.5 * g[4]:
+                if g[3] == 1: hu[i] = True
+                else: hd[i] = True
+            if g[3] == 1: up += g[1] - g[0]
+            else: dn += g[1] - g[0]
+            keepG.append(g)
+        G = keepG
+        if a[i] > 0: sc[i] = (up - dn) / a[i]
+    I = d.index
+    return {'score': pd.Series(sc, I), 'hold_up': pd.Series(hu, I), 'hold_dn': pd.Series(hd, I)}
+
+
+def ind_vama(d, sample=100, n=20, fct=0.67):
+    """Arms 거래량 단위 이동평균: 목표량 Q = n × (100일 평균 거래량 × 0.67)을 지금부터 거슬러 채움(마지막 봉은 일부만)."""
+    v = d['v'].to_numpy(float); c = d['c'].to_numpy(float); N = len(c)
+    Q = (pd.Series(v).rolling(sample).mean() * fct * n).to_numpy()
+    cv = np.concatenate([[0], np.cumsum(v)]); cpv = np.concatenate([[0], np.cumsum(v * c)])
+    out = np.full(N, np.nan)
+    for i in range(N):
+        q = Q[i]
+        if not np.isfinite(q) or q <= 0: continue
+        tgt = cv[i + 1] - q                       # 누적이 이 값 아래로 내려가는 자리 k: v[k..i] 합 >= q
+        k = np.searchsorted(cv, tgt, side='right') - 1
+        if k < 0: continue
+        full = cpv[i + 1] - cpv[k + 1]; got = cv[i + 1] - cv[k + 1]
+        out[i] = (full + (q - got) * c[k]) / q
+    vm = pd.Series(out, d.index); a = atr(d, 20)
+    sc = (d['c'] - vm) / a
+    return {'score': sc, 'event_up': (d['c'] > vm) & (d['c'].shift() <= vm.shift()), 'event_dn': (d['c'] < vm) & (d['c'].shift() >= vm.shift())}
+
+
+def ind_tvi(d, per=(5, 10, 20, 40, 60, 120, 200)):
+    """Trend Volatility Index: 여러 SMA 쌍의 평균 거리(Gini 평균차) / ATR20. 방향은 SMA20−SMA120 부호."""
+    M = [d['c'].rolling(p).mean() for p in per]; K = len(M)
+    tot = sum((M[i] - M[j]).abs() for i in range(K) for j in range(i + 1, K))
+    tvi = 2 * tot / (K * (K - 1)) / atr(d, 20)
+    sgn = np.sign(M[2] - M[5])
+    pr = tvi.rolling(252, min_periods=126).rank(pct=True)
+    ev = (pr >= 0.5) & (pr.shift(5) <= 0.2)
+    return {'score': tvi * sgn, 'raw': tvi, 'event_up': ev & (sgn > 0), 'event_dn': ev & (sgn < 0)}
+
+
+def ind_corr(d, spy, n=60):
+    """시장 동행: 60일 일간 수익률 상관(순위상관 대신 순위 바꾼 뒤 피어슨 — 근사), 하락일만 상관(15일 이상). 점수 = −하락일 상관."""
+    r = d['c'].pct_change(); m = spy['c'].reindex(d.index).ffill().pct_change()
+    rr, mr = r.rolling(n).rank(), m.rolling(n).rank()
+    rho = rr.rolling(n).corr(mr)
+    mask = (m < 0).astype(float)
+    x, y = r * mask, m * mask
+    cnt = mask.rolling(n).sum()
+    sx, sy, sxx, syy, sxy = x.rolling(n).sum(), y.rolling(n).sum(), (x * x).rolling(n).sum(), (y * y).rolling(n).sum(), (x * y).rolling(n).sum()
+    cov = sxy / cnt - sx * sy / cnt ** 2
+    dc = cov / np.sqrt((sxx / cnt - (sx / cnt) ** 2) * (syy / cnt - (sy / cnt) ** 2))
+    dc = dc.where(cnt >= 15)
+    return {'score': -dc, 'rho': rho}
+
+
+def ind_tsv(d, n=18):
+    """정규화 TSV = Σ V·ΔC / Σ V·|ΔC| (18일). 사건: 20일 신고가인데 NTSV가 직전 20일 최고보다 낮음(약세 엇갈림), 반대는 강세."""
+    dc = d['c'].diff()
+    nt = (d['v'] * dc).rolling(n).sum() / (d['v'] * dc.abs()).rolling(n).sum()
+    hi = d['c'] >= d['c'].rolling(20).max(); lo = d['c'] <= d['c'].rolling(20).min()
+    return {'score': nt, 'div_bear': hi & (nt < nt.shift(1).rolling(20).max()), 'div_bull': lo & (nt > nt.shift(1).rolling(20).min())}
+
+
+def pivot_supertrend(d, pp=2, n=10, m=3.0):
+    """Pivot Point Supertrend: 좌우 pp봉 피벗은 오른쪽 pp봉이 끝난 날에만 확정(룩어헤드 없음) → 중심선 (2·이전+P)/3 ± m·ATR."""
+    h, l, c = d['h'].to_numpy(), d['l'].to_numpy(), d['c'].to_numpy(); a = atr(d, n).to_numpy(); N = len(c)
+    center = np.nan; tu = td = np.nan; trend = 1; st = np.zeros(N)
+    for i in range(2 * pp, N):
+        j = i - pp; w = slice(j - pp, j + pp + 1)
+        P = None
+        if h[j] == h[w].max() and (h[w] == h[j]).sum() == 1: P = h[j]
+        elif l[j] == l[w].min() and (l[w] == l[j]).sum() == 1: P = l[j]
+        if P is not None: center = P if np.isnan(center) else (2 * center + P) / 3
+        if np.isnan(center) or np.isnan(a[i]): continue
+        up, dn = center - m * a[i], center + m * a[i]
+        ptu, ptd = tu, td
+        tu = max(up, ptu) if (not np.isnan(ptu) and c[i - 1] > ptu) else up
+        td = min(dn, ptd) if (not np.isnan(ptd) and c[i - 1] < ptd) else dn
+        if not np.isnan(ptd) and c[i] > ptd: trend = 1
+        elif not np.isnan(ptu) and c[i] < ptu: trend = -1
+        st[i] = 1.0 if trend == 1 else 0.0
+    return pd.Series(st, index=d.index)
+
+
+def quint_spread(P, sig, y='ex20', step=20):
+    """날짜마다 점수 상위 20% − 하위 20% 평균 초과(비용 전), 겹치지 않게 step일마다. 달리 t값."""
+    dates = sorted(P['date'].unique())[::step]
+    Q = P[P['date'].isin(dates)].dropna(subset=[sig, y])
+    out = {'is': [], 'oos': []}
+    for dte, g in Q.groupby('date'):
+        if len(g) < 50: continue
+        q = g[sig].rank(pct=True)
+        out['is' if dte < pd.Timestamp(SPLIT) else 'oos'].append(g[y][q > 0.8].mean() - g[y][q <= 0.2].mean())
+    def s(a):
+        a = np.array(a)
+        return {'spread': round(float(a.mean() * 100), 3), 't': round(float(a.mean() / (a.std(ddof=1) / math.sqrt(len(a)))), 2), 'n': len(a)} if len(a) > 5 else None
+    return {k: s(v) for k, v in out.items()}
+
+
 # ───────────── 평가 ─────────────
 def fwd_excess(d, spy, h):
     """t일 신호 → t+1 시가 진입 → t+h 종가. SPY 같은 구간을 뺀 초과 수익."""
@@ -316,6 +443,26 @@ def ic_table(panel, sig, ctrl, step=20):
     return {per: {'ic': s(res[per]), 'partial': s(part[per])} for per in ('is', 'oos')}
 
 
+def incremental(P, ev, y='ex60', ctrl=('rsi', 'dist', 'mom', 'vol', 'r30', 'r70')):
+    """사건 더미의 '추가' 효과: y(비용 전 SPY 초과) ~ 1 + 사건 + 기존 특징. 달 단위 군집 표준오차. 사건 날만이 아니라 모든 날이 표본."""
+    out = {}
+    for per in ('is', 'oos'):
+        Q = P[(P['date'] < pd.Timestamp(SPLIT)) if per == 'is' else (P['date'] >= pd.Timestamp(SPLIT))]
+        Q = Q.dropna(subset=[y, 'e_' + ev] + list(ctrl))
+        if Q['e_' + ev].sum() < 100:
+            out[per] = None; continue
+        X = np.column_stack([np.ones(len(Q)), Q['e_' + ev].to_numpy()] + [Q[c].to_numpy() for c in ctrl])
+        Y = Q[y].to_numpy()
+        XtX = np.linalg.pinv(X.T @ X); b = XtX @ X.T @ Y; u = Y - X @ b
+        g = Q['date'].dt.to_period('M').to_numpy()
+        meat = np.zeros((X.shape[1], X.shape[1]))
+        for k in pd.unique(g):
+            m = g == k; sx = X[m].T @ u[m]; meat += np.outer(sx, sx)
+        se = np.sqrt(np.diag(XtX @ meat @ XtX))
+        out[per] = {'coef': round(float(b[1] * 100), 3), 't': round(float(b[1] / se[1]), 2), 'n_ev': int(Q['e_' + ev].sum())}
+    return out
+
+
 def main():
     global SPLIT
     ap = argparse.ArgumentParser()
@@ -339,8 +486,9 @@ def main():
         ief = spy.copy(); ief[:] = np.nan
     print('종목', len(data), '기간', spy.index[0].date(), '~', spy.index[-1].date(), file=sys.stderr)
 
-    ev_rows = {k: [] for k in ('vacci_up', 'kalman_up', 'kalman_dn', 'ttr_up', 'ttr_dn', 'rsmk_up', 'dpr_b9', 'dpr_s9', 'dpr_b13', 'dpr_s13', 'base_rsi30', 'st_up', 'st_dn')}
-    states = {k: {} for k in ('bh', 'sma200', 'vacci', 'kalman', 'ttr', 'rsmk', 'st')}
+    ev_rows = {k: [] for k in ('vacci_up', 'kalman_up', 'kalman_dn', 'ttr_up', 'ttr_dn', 'rsmk_up', 'dpr_b9', 'dpr_s9', 'dpr_b13', 'dpr_s13', 'base_rsi30', 'st_up', 'st_dn',
+                                 'ci_up', 'ci_dn', 'gap_hold_up', 'gap_hold_dn', 'vama_up', 'vama_dn', 'tvi_up', 'tvi_dn', 'tsv_bear', 'tsv_bull', 'pps_up', 'pps_dn')}
+    states = {k: {} for k in ('bh', 'sma200', 'vacci', 'kalman', 'ttr', 'rsmk', 'st', 'pps')}
     grid = [(n, m) for n in (7, 10, 14) for m in (2.0, 3.0, 4.0)]
     gstate = {g: {} for g in grid}
     oo = {}
@@ -356,13 +504,17 @@ def main():
         sig = {}
         try:
             v = ind_vacci(d); k = ind_kalman(d); tr = ind_ttr(d); rk = ind_rsmk(d, spy); dp = ind_dpr(d); stt = supertrend(d)
+            ci = ind_ci(d); gp = ind_gaps(d); vm = ind_vama(d); tv = ind_tvi(d); co = ind_corr(d, spy); ts = ind_tsv(d); pps = pivot_supertrend(d)
         except Exception as e:
             print('건너뜀', t, e, file=sys.stderr); continue
         sma = (d['c'] > d['c'].rolling(200).mean()).astype(float)
         r14 = rsi(d['c'], 14)
         evs = {'vacci_up': v['event_up'], 'kalman_up': k['event_up'], 'kalman_dn': k['event_dn'], 'ttr_up': tr['event_up'],
                'ttr_dn': tr['event_dn'], 'rsmk_up': rk['event_up'], 'dpr_b9': dp['b9'], 'dpr_s9': dp['s9'], 'dpr_b13': dp['b13'],
-               'dpr_s13': dp['s13'], 'base_rsi30': (r14 < 30) & (r14.shift() >= 30), 'st_up': stt.diff() == 1, 'st_dn': stt.diff() == -1}
+               'dpr_s13': dp['s13'], 'base_rsi30': (r14 < 30) & (r14.shift() >= 30), 'st_up': stt.diff() == 1, 'st_dn': stt.diff() == -1,
+               'ci_up': ci['event_up'], 'ci_dn': ci['event_dn'], 'gap_hold_up': gp['hold_up'], 'gap_hold_dn': gp['hold_dn'],
+               'vama_up': vm['event_up'], 'vama_dn': vm['event_dn'], 'tvi_up': tv['event_up'], 'tvi_dn': tv['event_dn'],
+               'tsv_bear': ts['div_bear'], 'tsv_bull': ts['div_bull'], 'pps_up': pps.diff() == 1, 'pps_dn': pps.diff() == -1}
         bmean = {h: base[h].groupby(period(d.index)).transform('mean') for h in HZ}
         for name, e in evs.items():
             e = e.fillna(False).astype(bool)
@@ -374,19 +526,24 @@ def main():
                                                **{f'ex{h}': ex[h].reindex(ix).to_numpy() for h in HZ},
                                                **{f'b{h}': bmean[h].reindex(ix).to_numpy() for h in HZ}}))
         for name, s in (('bh', pd.Series(1.0, index=d.index)), ('sma200', sma), ('vacci', v['state']), ('kalman', k['state']),
-                        ('ttr', tr['state']), ('rsmk', rk['state']), ('st', stt)):
+                        ('ttr', tr['state']), ('rsmk', rk['state']), ('st', stt), ('pps', pps)):
             s = s.copy(); s.iloc[:W] = np.nan
             states[name][t] = s
         for g in grid:
             s = supertrend(d, *g); s.iloc[:W] = np.nan; gstate[g][t] = s
         mom = d['c'].shift(21) / d['c'].shift(252) - 1
         dist = d['c'] / d['c'].rolling(200).mean() - 1
-        panel.append(pd.DataFrame({'date': d.index, 't': t, 'ex20': ex[20].to_numpy(), 'mom': mom.to_numpy(), 'dist': dist.to_numpy(),
+        vol20 = d['c'].pct_change().rolling(20).std()
+        panel.append(pd.DataFrame({'date': d.index, 't': t, 'ex20': ex[20].to_numpy(), 'ex60': ex[60].to_numpy(), 'vol': vol20.to_numpy(),
+                                   'r30': (r14 < 30).astype(float).to_numpy(), 'r70': (r14 > 70).astype(float).to_numpy(),
+                                   **{'e_' + k: evs[k].fillna(False).astype(float).to_numpy() for k in evs}, 'mom': mom.to_numpy(), 'dist': dist.to_numpy(),
                                    'rsi': r14.to_numpy(), 'vacci': v['score'].to_numpy(), 'kalman': k['score'].to_numpy(),
-                                   'ttr': tr['score'].to_numpy(), 'rsmk': rk['score'].to_numpy(), 'dpr': dp['score'].to_numpy()}))
+                                   'ttr': tr['score'].to_numpy(), 'rsmk': rk['score'].to_numpy(), 'dpr': dp['score'].to_numpy(),
+                                   'ci': ci['score'].to_numpy(), 'gap': gp['score'].to_numpy(), 'vama': vm['score'].to_numpy(), 'tvi': tv['score'].to_numpy(),
+                                   'tvi_raw': tv['raw'].to_numpy(), 'dcorr': co['score'].to_numpy(), 'tsv': ts['score'].to_numpy()}))
 
     R = {'asof': spy.index[-1].date().isoformat(), 'since': a.since, 'n_tickers': len(oo), 'split': SPLIT, 'cost_oneway': COST,
-         'note': '지금 구성 종목(생존 편향) · 신호 t 종가 → t+1 시가 체결 · 원문 Pine 대신 설명 기준 재구현', 'events': {}, 'states': {}, 'grid': {}, 'ic': {}}
+         'note': '지금 구성 종목(생존 편향) · 신호 t 종가 → t+1 시가 체결 · 원문 Pine 대신 설명 기준 재구현 · 2차: GPT 후보 7개 합침, 주 검정 20일 사전 고정, 채택 기준 |t|≥3(다중검정)', 'events': {}, 'states': {}, 'grid': {}, 'ic': {}}
     for name, L in ev_rows.items():
         if L:
             R['events'][name] = summarize_events(pd.concat(L, ignore_index=True))
@@ -426,9 +583,18 @@ def main():
                        'pct': round(float(pct.iloc[-1]), 1) if np.isfinite(pct.iloc[-1]) else None}
 
     P = pd.concat(panel, ignore_index=True)
-    for s in ('vacci', 'kalman', 'ttr', 'rsmk', 'dpr', 'mom', 'dist', 'rsi'):
+    R['quint'] = {}
+    for s in ('vacci', 'kalman', 'ttr', 'rsmk', 'dpr', 'ci', 'gap', 'vama', 'tvi', 'dcorr', 'tsv', 'mom', 'dist', 'rsi'):
         ctrl = [x for x in ('mom', 'dist', 'rsi') if x != s]
         R['ic'][s] = ic_table(P, s, ctrl)
+        R['quint'][s] = quint_spread(P, s)
+    # TVI는 방향 없이 앞으로 20일 변동성(절대 초과) 예측도 — GPT 제안
+    P['abs20'] = P['ex20'].abs()
+    R['ic']['tvi_raw→|ex20|'] = ic_table(P.rename(columns={'ex20': '_x', 'abs20': 'ex20'}), 'tvi_raw', ['vol'])
+    R['incr'] = {}
+    for k in ev_rows:
+        for y in ('ex20', 'ex60'):
+            R['incr'][f'{k}|{y}'] = incremental(P, k, y)
     R['took_s'] = round(time.time() - t0)
     os.makedirs(a.out, exist_ok=True)
     json.dump(R, open(os.path.join(a.out, 'result.json' if not a.local else 'result_local.json'), 'w'), ensure_ascii=False, indent=1)
