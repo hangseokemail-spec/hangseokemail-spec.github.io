@@ -167,7 +167,12 @@ def run(side, a):
             'drop2': (ret < -2 * vol20.shift()).astype(float).to_numpy(), 'rise2': (ret > 2 * vol20.shift()).astype(float).to_numpy(),
             'dd52': dd52.to_numpy(), 'call': cflag.to_numpy(), 'earn': earn.to_numpy(),
             **{'e_' + k: v.astype(float).to_numpy() for k, v in ev.items()}})
-        rows.append(df.iloc[w:])
+        rm = getattr(mod, 'ROWMASK', None)   # 선택(신호 묶음 2026-12-14): 구성 신호가 계산 안 되는 행(결측)을 미발생으로 두지 않고 뺌 — 없으면 예전과 같음
+        if rm is not None:
+            keep = np.asarray(rm(d, ctx), bool)
+            rows.append(df.iloc[w:][keep[w:]])
+        else:
+            rows.append(df.iloc[w:])
     P = pd.concat(rows, ignore_index=True)
     P = P.dropna(subset=['ex20', 'out', 'rsi', 'dist', 'mom', 'vol', 'dd52'])
     # 표본 안 마지막 20거래일(결과가 2017로 넘어감) 제외
@@ -239,6 +244,8 @@ def run(side, a):
         o['years_no_event'] = int(P['yr'].nunique() - len(yrs))
         R['cands'][k] = o
         print('끝', k, round(time.time() - t0), '초', file=sys.stderr)
+    if getattr(mod, 'POST', None) is not None:   # 선택(신호 묶음 2026-12-14): 같은 패널로 추가 계산 — 없으면 예전과 같음
+        mod.POST(P, R, ctrl, ctx, data)
     R['gate'] = gate(R, a.n_total)
     R['took_s'] = round(time.time() - t0)
     os.makedirs(a.out, exist_ok=True)

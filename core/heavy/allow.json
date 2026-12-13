@@ -126,6 +126,30 @@
    ],
    "timeout_min": 180,
    "note": "2026-12-14 신호 묶음(투표) 매수 쪽 본계산 — vote_precheck_buy.json의 가족·K로 vote_buy_fam·vote_dose_buy(자리바꿈 1,000회)·보고만·7월 사례, 결과 chart/db/turnpts/result_vote_buy.json. 사전 점검 커밋 뒤 한 번만. 정기 반복 금지"
+  },
+  "vote_sell_pre": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts_vote_sell.py --precheck",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 120,
+   "note": "2026-12-14 신호 묶음(투표) 매도 쪽 사전 점검 — prereg5 precheck(2004~2016만, 결과 칸 안 읽음: 동시 발생·가족 합치기·K 확정·검정력·R²·룩어헤드), 결과 chart/db/turnpts/vote_precheck_sell.json. 정기 반복 금지"
+  },
+  "vote_sell": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts_vote_sell.py",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-14 신호 묶음(투표) 매도 쪽 본계산 — prereg5 vote_sell_fam·vote_dose_sell(사전 점검 커밋 뒤 한 번), 결과 chart/db/turnpts/result_vote_sell.json. 정기 반복 금지"
+  },
+  "vote_mkt": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts_vote_sell.py --mkt",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 60,
+   "note": "2026-12-14 신호 묶음 report_only — SPY 시장 매수 후보 5개 켜진 수별 표·바닥 점수 구간 교차(보고만), 결과 chart/db/turnpts/result_vote_mkt.json. 정기 반복 금지"
   }
  }
 }
