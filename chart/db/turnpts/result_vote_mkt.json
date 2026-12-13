@@ -22,64 +22,68 @@
  "table5": {
   "valid_from": "2006-05-22",
   "all_days": {
-   "n_days": 794,
-   "n_indep": 102,
-   "r20_mean": 1.145,
-   "dd5_share": 21.6,
-   "r20_mean_alldays": 1.668,
-   "dd5_share_alldays": 23.9,
-   "up_share": 62.7
+   "n_days": 5153,
+   "n_indep": 246,
+   "r20_mean": 1.052,
+   "dd5_share": 16.3,
+   "r20_mean_alldays": 0.902,
+   "dd5_share_alldays": 17.2,
+   "up_share": 67.5
   },
   "by_count": {
    "0": {
-    "n_days": 79,
-    "n_indep": 37,
-    "r20_mean": 1.884,
-    "dd5_share": 8.1,
-    "r20_mean_alldays": 1.55,
-    "dd5_share_alldays": 13.9,
-    "up_share": 70.3
+    "n_days": 2164,
+    "n_indep": 172,
+    "r20_mean": 0.932,
+    "dd5_share": 14.5,
+    "r20_mean_alldays": 0.635,
+    "dd5_share_alldays": 15.5,
+    "up_share": 64.0
    },
    "1": {
-    "n_days": 191,
-    "n_indep": 70,
-    "r20_mean": 1.842,
-    "dd5_share": 18.6,
-    "r20_mean_alldays": 2.02,
-    "dd5_share_alldays": 19.4,
-    "up_share": 67.1
+    "n_days": 1297,
+    "n_indep": 157,
+    "r20_mean": 0.883,
+    "dd5_share": 15.9,
+    "r20_mean_alldays": 1.302,
+    "dd5_share_alldays": 12.8,
+    "up_share": 66.2
    },
    "2": {
-    "n_days": 269,
-    "n_indep": 75,
-    "r20_mean": 1.24,
-    "dd5_share": 21.3,
-    "r20_mean_alldays": 2.922,
-    "dd5_share_alldays": 17.5,
-    "up_share": 66.7
+    "n_days": 864,
+    "n_indep": 121,
+    "r20_mean": 1.078,
+    "dd5_share": 21.5,
+    "r20_mean_alldays": 1.282,
+    "dd5_share_alldays": 20.1,
+    "up_share": 66.9
    },
    "3": {
-    "n_days": 250,
-    "n_indep": 59,
-    "r20_mean": 1.025,
-    "dd5_share": 30.5,
-    "r20_mean_alldays": 0.207,
-    "dd5_share_alldays": 36.0,
-    "up_share": 64.4
+    "n_days": 663,
+    "n_indep": 86,
+    "r20_mean": 1.119,
+    "dd5_share": 24.4,
+    "r20_mean_alldays": 0.54,
+    "dd5_share_alldays": 27.6,
+    "up_share": 67.4
    },
    "4": {
-    "n_days": 5,
-    "n_indep": 1,
-    "r20_mean": -4.73,
-    "dd5_share": 100.0,
-    "r20_mean_alldays": -4.387,
-    "dd5_share_alldays": 100.0,
-    "up_share": 0.0,
-    "flag": "표본 적음"
+    "n_days": 142,
+    "n_indep": 33,
+    "r20_mean": 1.274,
+    "dd5_share": 12.1,
+    "r20_mean_alldays": 0.682,
+    "dd5_share_alldays": 14.8,
+    "up_share": 69.7
    },
    "5": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 23,
+    "n_indep": 6,
+    "r20_mean": 1.737,
+    "dd5_share": 33.3,
+    "r20_mean_alldays": 1.013,
+    "dd5_share_alldays": 26.1,
+    "up_share": 66.7,
     "flag": "표본 적음"
    }
   }
@@ -97,22 +101,22 @@
   },
   "by_count": {
    "0": {
-    "n_days": 3805,
-    "n_indep": 304,
-    "r20_mean": 0.996,
-    "dd5_share": 15.1,
-    "r20_mean_alldays": 0.68,
-    "dd5_share_alldays": 15.2,
-    "up_share": 64.5
+    "n_days": 3795,
+    "n_indep": 303,
+    "r20_mean": 0.999,
+    "dd5_share": 14.9,
+    "r20_mean_alldays": 0.694,
+    "dd5_share_alldays": 15.0,
+    "up_share": 64.4
    },
    "1": {
-    "n_days": 2630,
+    "n_days": 2640,
     "n_indep": 288,
-    "r20_mean": 1.044,
-    "dd5_share": 17.7,
-    "r20_mean_alldays": 1.245,
-    "dd5_share_alldays": 14.5,
-    "up_share": 66.0
+    "r20_mean": 1.034,
+    "dd5_share": 18.1,
+    "r20_mean_alldays": 1.224,
+    "dd5_share_alldays": 14.8,
+    "up_share": 65.6
    },
    "2": {
     "n_days": 1730,
@@ -137,122 +141,147 @@
  "cross_zone_exact": {
   "0": {
    "바닥 미확인": {
-    "n_days": 72,
-    "n_indep": 37,
-    "r20_mean": 2.096,
-    "dd5_share": 8.1,
-    "r20_mean_alldays": 1.147,
-    "dd5_share_alldays": 15.3,
-    "up_share": 70.3
+    "n_days": 1900,
+    "n_indep": 161,
+    "r20_mean": 0.76,
+    "dd5_share": 17.4,
+    "r20_mean_alldays": 0.632,
+    "dd5_share_alldays": 13.9,
+    "up_share": 65.2
    },
    "바닥 시도 중": {
-    "n_days": 7,
-    "n_indep": 2,
-    "r20_mean": 3.679,
-    "dd5_share": 0.0,
-    "r20_mean_alldays": 5.69,
-    "dd5_share_alldays": 0.0,
-    "up_share": 100.0,
+    "n_days": 233,
+    "n_indep": 25,
+    "r20_mean": 0.825,
+    "dd5_share": 20.0,
+    "r20_mean_alldays": 0.327,
+    "dd5_share_alldays": 29.6,
+    "up_share": 56.0,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 31,
+    "n_indep": 6,
+    "r20_mean": 4.02,
+    "dd5_share": 0.0,
+    "r20_mean_alldays": 3.085,
+    "dd5_share_alldays": 3.2,
+    "up_share": 66.7,
     "flag": "표본 적음"
    }
   },
   "1": {
    "바닥 미확인": {
-    "n_days": 177,
-    "n_indep": 67,
-    "r20_mean": 1.709,
-    "dd5_share": 17.9,
-    "r20_mean_alldays": 1.972,
-    "dd5_share_alldays": 19.2,
-    "up_share": 65.7
+    "n_days": 1170,
+    "n_indep": 144,
+    "r20_mean": 0.726,
+    "dd5_share": 15.3,
+    "r20_mean_alldays": 1.324,
+    "dd5_share_alldays": 11.5,
+    "up_share": 65.3
    },
    "바닥 시도 중": {
-    "n_days": 14,
-    "n_indep": 6,
-    "r20_mean": 3.142,
-    "dd5_share": 16.7,
-    "r20_mean_alldays": 2.625,
-    "dd5_share_alldays": 21.4,
-    "up_share": 83.3,
+    "n_days": 109,
+    "n_indep": 25,
+    "r20_mean": 2.12,
+    "dd5_share": 12.0,
+    "r20_mean_alldays": 1.282,
+    "dd5_share_alldays": 23.9,
+    "up_share": 84.0,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 18,
+    "n_indep": 6,
+    "r20_mean": 0.574,
+    "dd5_share": 16.7,
+    "r20_mean_alldays": -0.016,
+    "dd5_share_alldays": 27.8,
+    "up_share": 50.0,
     "flag": "표본 적음"
    }
   },
   "2": {
    "바닥 미확인": {
-    "n_days": 259,
-    "n_indep": 73,
-    "r20_mean": 1.346,
+    "n_days": 773,
+    "n_indep": 112,
+    "r20_mean": 1.04,
     "dd5_share": 20.5,
-    "r20_mean_alldays": 3.124,
-    "dd5_share_alldays": 16.6,
-    "up_share": 67.1
+    "r20_mean_alldays": 1.354,
+    "dd5_share_alldays": 18.4,
+    "up_share": 66.1
    },
    "바닥 시도 중": {
-    "n_days": 10,
-    "n_indep": 4,
-    "r20_mean": 0.923,
-    "dd5_share": 25.0,
-    "r20_mean_alldays": -2.307,
-    "dd5_share_alldays": 40.0,
-    "up_share": 50.0,
+    "n_days": 80,
+    "n_indep": 22,
+    "r20_mean": 0.803,
+    "dd5_share": 31.8,
+    "r20_mean_alldays": 0.31,
+    "dd5_share_alldays": 38.8,
+    "up_share": 63.6,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 11,
+    "n_indep": 5,
+    "r20_mean": 1.612,
+    "dd5_share": 20.0,
+    "r20_mean_alldays": 3.321,
+    "dd5_share_alldays": 9.1,
+    "up_share": 60.0,
     "flag": "표본 적음"
    }
   },
   "3": {
    "바닥 미확인": {
-    "n_days": 242,
-    "n_indep": 59,
-    "r20_mean": 1.136,
-    "dd5_share": 28.8,
-    "r20_mean_alldays": 0.634,
-    "dd5_share_alldays": 33.9,
-    "up_share": 64.4
+    "n_days": 595,
+    "n_indep": 82,
+    "r20_mean": 1.119,
+    "dd5_share": 24.4,
+    "r20_mean_alldays": 0.958,
+    "dd5_share_alldays": 24.9,
+    "up_share": 67.1
    },
    "바닥 시도 중": {
-    "n_days": 8,
-    "n_indep": 4,
-    "r20_mean": -8.435,
-    "dd5_share": 100.0,
-    "r20_mean_alldays": -12.711,
-    "dd5_share_alldays": 100.0,
-    "up_share": 25.0,
+    "n_days": 56,
+    "n_indep": 17,
+    "r20_mean": 0.152,
+    "dd5_share": 29.4,
+    "r20_mean_alldays": -3.544,
+    "dd5_share_alldays": 55.4,
+    "up_share": 70.6,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 12,
+    "n_indep": 3,
+    "r20_mean": -1.244,
+    "dd5_share": 33.3,
+    "r20_mean_alldays": -1.095,
+    "dd5_share_alldays": 33.3,
+    "up_share": 33.3,
     "flag": "표본 적음"
    }
   },
   "4": {
    "바닥 미확인": {
-    "n_days": 5,
-    "n_indep": 1,
-    "r20_mean": -4.73,
-    "dd5_share": 100.0,
-    "r20_mean_alldays": -4.387,
-    "dd5_share_alldays": 100.0,
-    "up_share": 0.0,
+    "n_days": 119,
+    "n_indep": 28,
+    "r20_mean": 0.905,
+    "dd5_share": 14.3,
+    "r20_mean_alldays": 0.114,
+    "dd5_share_alldays": 17.6,
+    "up_share": 67.9,
     "flag": "표본 적음"
    },
    "바닥 시도 중": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 23,
+    "n_indep": 8,
+    "r20_mean": 3.391,
+    "dd5_share": 0.0,
+    "r20_mean_alldays": 3.621,
+    "dd5_share_alldays": 0.0,
+    "up_share": 87.5,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
@@ -263,13 +292,23 @@
   },
   "5": {
    "바닥 미확인": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 9,
+    "n_indep": 3,
+    "r20_mean": 1.925,
+    "dd5_share": 33.3,
+    "r20_mean_alldays": -0.36,
+    "dd5_share_alldays": 33.3,
+    "up_share": 66.7,
     "flag": "표본 적음"
    },
    "바닥 시도 중": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 14,
+    "n_indep": 3,
+    "r20_mean": 1.549,
+    "dd5_share": 33.3,
+    "r20_mean_alldays": 1.895,
+    "dd5_share_alldays": 21.4,
+    "up_share": 66.7,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
@@ -282,79 +321,93 @@
  "cross_zone_atleast": {
   "1": {
    "바닥 미확인": {
-    "n_days": 683,
-    "n_indep": 98,
-    "r20_mean": 1.128,
-    "dd5_share": 24.5,
-    "r20_mean_alldays": 1.888,
-    "dd5_share_alldays": 24.0,
-    "up_share": 62.2
+    "n_days": 2666,
+    "n_indep": 184,
+    "r20_mean": 0.757,
+    "dd5_share": 17.9,
+    "r20_mean_alldays": 1.191,
+    "dd5_share_alldays": 16.8,
+    "up_share": 60.9
    },
    "바닥 시도 중": {
-    "n_days": 32,
-    "n_indep": 10,
-    "r20_mean": -2.362,
-    "dd5_share": 40.0,
-    "r20_mean_alldays": -2.75,
-    "dd5_share_alldays": 46.9,
-    "up_share": 50.0,
-    "flag": "표본 적음"
+    "n_days": 282,
+    "n_indep": 35,
+    "r20_mean": 1.267,
+    "dd5_share": 20.0,
+    "r20_mean_alldays": 0.269,
+    "dd5_share_alldays": 32.3,
+    "up_share": 74.3
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 41,
+    "n_indep": 10,
+    "r20_mean": 1.249,
+    "dd5_share": 20.0,
+    "r20_mean_alldays": 0.564,
+    "dd5_share_alldays": 24.4,
+    "up_share": 60.0,
     "flag": "표본 적음"
    }
   },
   "2": {
    "바닥 미확인": {
-    "n_days": 506,
-    "n_indep": 90,
-    "r20_mean": 1.343,
-    "dd5_share": 25.6,
-    "r20_mean_alldays": 1.859,
-    "dd5_share_alldays": 25.7,
-    "up_share": 65.6
+    "n_days": 1496,
+    "n_indep": 122,
+    "r20_mean": 0.828,
+    "dd5_share": 23.0,
+    "r20_mean_alldays": 1.088,
+    "dd5_share_alldays": 21.0,
+    "up_share": 63.9
    },
    "바닥 시도 중": {
-    "n_days": 18,
-    "n_indep": 6,
-    "r20_mean": -4.253,
-    "dd5_share": 50.0,
-    "r20_mean_alldays": -6.931,
-    "dd5_share_alldays": 66.7,
-    "up_share": 33.3,
+    "n_days": 173,
+    "n_indep": 27,
+    "r20_mean": 0.363,
+    "dd5_share": 25.9,
+    "r20_mean_alldays": -0.369,
+    "dd5_share_alldays": 37.6,
+    "up_share": 66.7,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 23,
+    "n_indep": 8,
+    "r20_mean": 0.541,
+    "dd5_share": 25.0,
+    "r20_mean_alldays": 1.017,
+    "dd5_share_alldays": 21.7,
+    "up_share": 50.0,
     "flag": "표본 적음"
    }
   },
   "3": {
    "바닥 미확인": {
-    "n_days": 247,
-    "n_indep": 59,
-    "r20_mean": 1.136,
-    "dd5_share": 28.8,
-    "r20_mean_alldays": 0.533,
-    "dd5_share_alldays": 35.2,
-    "up_share": 64.4
+    "n_days": 723,
+    "n_indep": 84,
+    "r20_mean": 1.331,
+    "dd5_share": 22.6,
+    "r20_mean_alldays": 0.803,
+    "dd5_share_alldays": 23.8,
+    "up_share": 69.0
    },
    "바닥 시도 중": {
-    "n_days": 8,
-    "n_indep": 4,
-    "r20_mean": -8.435,
-    "dd5_share": 100.0,
-    "r20_mean_alldays": -12.711,
-    "dd5_share_alldays": 100.0,
-    "up_share": 25.0,
+    "n_days": 93,
+    "n_indep": 19,
+    "r20_mean": 0.752,
+    "dd5_share": 26.3,
+    "r20_mean_alldays": -0.953,
+    "dd5_share_alldays": 36.6,
+    "up_share": 73.7,
     "flag": "표본 적음"
    },
    "바닥 확인 가능성 높음": {
-    "n_days": 0,
-    "n_indep": 0,
+    "n_days": 12,
+    "n_indep": 3,
+    "r20_mean": -1.244,
+    "dd5_share": 33.3,
+    "r20_mean_alldays": -1.095,
+    "dd5_share_alldays": 33.3,
+    "up_share": 33.3,
     "flag": "표본 적음"
    }
   }
@@ -400,5 +453,5 @@
   "2026-08-13": 0,
   "2026-08-14": 0
  },
- "took_s": 87
+ "took_s": 66
 }

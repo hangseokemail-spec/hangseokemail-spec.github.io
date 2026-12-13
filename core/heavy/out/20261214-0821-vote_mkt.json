@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0821-vote_mkt",
+ "name": "vote_mkt",
+ "by": "brief-chart 신호 묶음(m_gauge 범위 고친 판)",
+ "start": "2026-12-14T08:21:32+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 76,
+ "tail": [
+  "[notice] A new release of pip is available: 26.3 -> 26.3.1",
+  "[notice] To update, run: pip install --upgrade pip",
+  "끝 vote_mkt 66 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T08:22:48+09:00"
+}
