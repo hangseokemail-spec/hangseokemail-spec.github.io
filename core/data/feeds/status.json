@@ -172,7 +172,7 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-12T18:53:35+09:00",
+  "at": "2026-12-13T18:29:56+09:00",
   "customs": "ok",
   "customs_nation": "주말 건너뜀",
   "customs_nation_rows_added": 0,
@@ -181,9 +181,9 @@
   "error_sample": [],
   "errors": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-12T18:53:35+09:00",
+  "last_ok": "2026-12-13T18:29:56+09:00",
   "ok": true,
-  "taiwan_rows_added": 36,
+  "taiwan_rows_added": 0,
   "vast_rows_added": 8
  },
  "feed-macro": {
