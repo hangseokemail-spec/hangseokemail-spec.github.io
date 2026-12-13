@@ -152,6 +152,7 @@ def main():
     ap.add_argument('--date')
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--no-drive', action='store_true')
+    ap.add_argument('--force', action='store_true', help='이미 점검관 답이 있어도 다시 부름')
     a = ap.parse_args()
     date = a.date or latest_date()
     doc = jl(os.path.join(SK, 'issues', f'{date}.json'))
@@ -162,6 +163,12 @@ def main():
     if not ev:
         subprocess.run([sys.executable, os.path.join(HERE, 'eval_v3.py'), '--date', date], check=False)
         ev = jl(os.path.join(EV, f'{date}.json'), {})
+    mp = os.path.join(EV, f'review-{date}.md')
+    if not a.force and os.path.exists(mp) and '점검관 AI를 부르지 못해' not in open(mp, encoding='utf-8').read():
+        md = open(mp, encoding='utf-8').read().rstrip('\n')   # 이미 답이 있으면 API는 부르지 않고 올리기만(같은 호 두 번 돈 내지 않음)
+        title = f"석코노미 점검 제{doc.get('issue')}호"
+        body = md
+        return upload(a, doc, date, title, md, body)
     fixes = recent_fixes(date)
     user = '\n\n'.join([
         f"# 평가 숫자(코드) — 제{doc.get('issue')}호 {date}\n" + json.dumps({k: ev.get(k) for k in ('gate', 'tabs', 'sources', 'numbers', 'judges', 'reactions', 'flags', 'gate_warns_sample')}, ensure_ascii=False),
@@ -184,20 +191,29 @@ def main():
     title = f"석코노미 점검 제{doc.get('issue')}호"
     md = '\n'.join([f'# {title} ({date})', f"만든 때 {dt.datetime.now(KST):%Y-%m-%d %H:%M} · 평가 기록 core/seokonomy/eval/{date}.json · 규칙 원본 SPEC.md", '', body, opinion_block(body)])
     os.makedirs(EV, exist_ok=True)
-    mp = os.path.join(EV, f'review-{date}.md')
     open(mp, 'w', encoding='utf-8').write(md + '\n')
     print('점검 문서 →', os.path.relpath(mp, ROOT))
+    return upload(a, doc, date, title, md, body)
+
+
+def upload(a, doc, date, title, md, body):
+    st = {'date': date, 'at': dt.datetime.now(KST).strftime('%Y-%m-%dT%H:%M')}
     if not a.no_drive:
         hp = os.path.join('/tmp', f'{title}.html')
         open(hp, 'w', encoding='utf-8').write(md_html(md, title))
-        subprocess.run(['rclone', 'delete', f'{REMOTE}{DRIVE_DIR}', '--include', f'/{title}.*', '--include', f'/{title}', '--max-depth', '1'], capture_output=True, timeout=120)
-        r = subprocess.run(['rclone', 'copyto', '--drive-import-formats', 'html', hp, f'{REMOTE}{DRIVE_DIR}/{title}.html'], capture_output=True, text=True, timeout=300)
-        print('드라이브', '올림' if r.returncode == 0 else f'실패: {r.stderr[-200:]}')
+        try:
+            subprocess.run(['rclone', 'delete', f'{REMOTE}{DRIVE_DIR}', '--include', f'/{title}.*', '--include', f'/{title}', '--max-depth', '1'], capture_output=True, timeout=120)
+            r = subprocess.run(['rclone', 'copyto', '--drive-import-formats', 'html', hp, f'{REMOTE}{DRIVE_DIR}/{title}.html'], capture_output=True, text=True, timeout=300)
+            st['drive'] = 'ok' if r.returncode == 0 else ('실패: ' + re.sub(r'[A-Za-z0-9_\-]{32,}', '[가림]', (r.stderr or '')[-300:]))
+        except Exception as e:
+            st['drive'] = f'실패: {type(e).__name__}: {e}'[:300]
+        print('드라이브', st['drive'])
         nd = os.path.join(ROOT, 'core', 'notify', 'out')
         os.makedirs(nd, exist_ok=True)
         n = len(re.findall(r'^### \d+\.', body, flags=re.M))
         open(os.path.join(nd, f'seokonomy-review-{date}.md'), 'w', encoding='utf-8').write(
             f"석코노미 제{doc.get('issue')}호 점검이 나왔어요 — 고치면 좋을 것 {n}개. 드라이브 AI/석코노미/점검/「{title}」 끝 '석스님 의견' 칸에 받음·뺌만 적어 주세요(토 08:35 제작 전에 반영).\n")
+    json.dump(st, open(os.path.join(EV, 'review-status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return 0
 
 
