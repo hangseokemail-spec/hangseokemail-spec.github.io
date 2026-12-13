@@ -21,7 +21,8 @@ APPS = {"hq", "paper", "seokonomy", "seoks", "picker", "top100", "etf", "stock",
         "editorial", "model_book", "my_book"}
 KINDS = {"review", "advice", "decision", "grade", "correction", "pointer"}
 TYPES = {"weight", "factor_add", "factor_add_trial", "factor_drop", "model_swap", "rule_change", "keep",
-         "editorial", "model_book", "my_book"}
+         "editorial", "model_book", "my_book",
+         "rule", "source", "job"}  # 12/13 W50 결정 줄(D-hq-2026-12-13-1~6)이 쓰는 종류 — 받아 줌
 VERDICTS = {"맞음", "틀림", "판단불가"}
 ANSWERS = {"받아들임", "고쳐 받아들임", "거절"}
 NEED = {
@@ -55,6 +56,57 @@ def load_all():
                     continue
                 r["_at"] = f"{os.path.basename(f)}:{i}"
                 rows.append(r)
+    return normalize(rows)
+
+
+def normalize(rows):
+    """옛 줄은 고치지 않고 읽을 때만 맞춘다(2026-12-13 W50 — 모양 다른 줄 때문에 12/9 16:13부터 core-decisions가 매일 실패).
+    - 같은 뜻 다른 이름: date←at[:10], correction의 ref←of, fix←fixed·what·to, 0~100 confidence → 0~1, shadow true → {kept:true}
+    - correction이 결정과 같은 id를 다시 쓴 경우(D-hq-2026-12-09-4·6): 그 id를 ref로 본다(id 겹침 아님)
+    - correction 줄의 patch{…}: ref 줄에 **빈 칸만** 채운다(있는 값은 안 바꿈) — kind·date 없는 줄, 예측 없이 적힌 결정(no_grade)을 정정하는 길
+    - correction의 app이 비면 ref 줄의 app"""
+    first = {}
+    for r in rows:
+        if "_err" in r:
+            continue
+        if not r.get("date") and isinstance(r.get("at"), str) and len(r["at"]) >= 10:
+            r["date"] = r["at"][:10]
+        if r.get("kind") == "correction":
+            if not r.get("ref"):
+                if r.get("of"):
+                    r["ref"] = r["of"]
+                elif r.get("id") in first and first[r["id"]].get("kind") != "correction":
+                    r["ref"] = r["id"]
+                    r["_same_id"] = True
+            if r.get("fix") in (None, "", []):
+                for k in ("fixed", "what", "to"):
+                    if r.get(k) not in (None, "", []):
+                        r["fix"] = r[k]
+                        break
+        first.setdefault(r.get("id"), r)
+    for r in rows:
+        if "_err" in r or r.get("kind") != "correction" or not isinstance(r.get("patch"), dict):
+            continue
+        t = first.get(r.get("ref"))
+        if t is None:
+            continue
+        for k, v in r["patch"].items():
+            if t.get(k) in (None, "", []):
+                t[k] = v
+        if not t.get("date") and isinstance(t.get("at"), str):
+            t["date"] = t["at"][:10]
+    for r in rows:
+        if "_err" in r:
+            continue
+        if r.get("kind") == "correction" and not r.get("app") and r.get("ref") in first:
+            r["app"] = first[r["ref"]].get("app")
+        cf = r.get("confidence")
+        if isinstance(cf, (int, float)) and not isinstance(cf, bool) and 1 < cf <= 100:
+            r["confidence"] = cf / 100
+        if r.get("shadow") is True:
+            r["shadow"] = {"kept": True}
+        elif r.get("shadow") is False:
+            r["shadow"] = {"why_not": "기록에 false로 적힘"}
     return rows
 
 
@@ -68,20 +120,23 @@ def problems_of(r, ids):
             p.append(f"'{c}' 없음")
     if r.get("app") and r["app"] not in APPS:
         p.append(f"app '{r['app']}' 모름")
+    nogr = k == "decision" and r.get("no_grade")   # 미리 적은 예측 없이 기록된 결정 — 채점하지 않음(정정 줄 patch로만 붙음)
     for c in NEED[k]:
+        if nogr and c not in ("type", "target"):
+            continue
         if r.get(c) in (None, "", []):
             p.append(f"'{c}' 없음")
     if k == "decision":
         if r.get("type") not in TYPES:
             p.append(f"type '{r.get('type')}' 모름")
         pr = r.get("prediction") or {}
-        for c in PRED_NEED:
+        for c in ([] if nogr else PRED_NEED):
             if pr.get(c) in (None, ""):
                 p.append(f"prediction.{c} 없음(미리 적은 예측이 있어야 채점할 수 있다)")
         cf = r.get("confidence")
-        if not isinstance(cf, (int, float)) or not 0 <= cf <= 1:
+        if not nogr and (not isinstance(cf, (int, float)) or not 0 <= cf <= 1):
             p.append("confidence는 0~1 숫자")
-        if r.get("type") in {"weight", "model_swap", "rule_change"}:
+        if not nogr and r.get("type") in {"weight", "model_swap", "rule_change"}:
             sh = r.get("shadow") or {}
             if not sh.get("kept"):
                 p.append("shadow.kept 필요(바꾸기 전 판을 그림자로 계속 계산) — 못 하면 shadow.why_not")
@@ -115,7 +170,7 @@ def check(base=None):
         if "_err" in r:
             errs.append(r["_err"])
             continue
-        if r.get("id") in ids:
+        if r.get("id") in ids and not r.get("_same_id"):
             errs.append(f"{r['_at']} id '{r['id']}' 겹침")
         ids.add(r.get("id"))
     for r in rows:
@@ -162,22 +217,26 @@ def add(js):
 def due():
     rows = [r for r in load_all() if "_err" not in r]
     t = today()
-    graded = {r["ref"] for r in rows if r["kind"] == "grade"}
+    rows = [r for r in rows if r.get("kind") in KINDS]   # 모양 틀린 줄 하나로 채점 대기 전체가 멈추지 않게(12/13)
+    graded = {r.get("ref") for r in rows if r["kind"] == "grade"}
     answered = {a.get("advice") for r in rows if r["kind"] == "decision" for a in r.get("answers", [])}
     out = {"_설명": "채점할 날이 지난 결정과 답 기한이 지난 권고. core-decisions 액션이 매일 다시 만든다.",
            "made": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST"),
-           "to_grade": [{"id": r["id"], "app": r["app"], "review_on": r["review_on"], "metric": r["prediction"].get("metric")}
-                        for r in rows if r["kind"] == "decision" and r["review_on"] <= t and r["id"] not in graded],
-           "unanswered_advice": [{"id": r["id"], "app": r["app"], "answer_by": r["answer_by"], "proposal": r["proposal"]}
-                                 for r in rows if r["kind"] == "advice" and r["answer_by"] < t and r["id"] not in answered]}
+           "to_grade": [{"id": r["id"], "app": r.get("app"), "review_on": r["review_on"], "metric": (r.get("prediction") or {}).get("metric")}
+                        for r in rows if r["kind"] == "decision" and not r.get("no_grade") and str(r.get("review_on") or "9999") <= t
+                        and r["id"] not in graded],
+           "unanswered_advice": [{"id": r["id"], "app": r.get("app"), "answer_by": r.get("answer_by"), "proposal": r.get("proposal")}
+                                 for r in rows if r["kind"] == "advice" and str(r.get("answer_by") or "9999") < t and r["id"] not in answered]}
     with open(os.path.join(DIR, "due.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     return out
 
 
 def board():
-    rows = [r for r in load_all() if "_err" not in r]
-    byid = {r["id"]: r for r in rows}
+    rows = [r for r in load_all() if "_err" not in r and r.get("kind") in KINDS]
+    byid = {}
+    for r in rows:
+        byid.setdefault(r.get("id"), r)
     stats = {}
 
     def bump(key, verdict, conf):
@@ -194,7 +253,7 @@ def board():
             continue
         d = byid[g["ref"]]
         conf = d.get("confidence")
-        for key in [f"앱:{d['app']}", f"판단자:{d.get('by', '?')}", f"종류:{d.get('type', d['kind'])}"]:
+        for key in [f"앱:{d.get('app', '?')}", f"판단자:{d.get('by', '?')}", f"종류:{d.get('type', d.get('kind'))}"]:
             bump(key, g["verdict"], conf)
         for a in d.get("answers", []):
             side = "권고를 거스름" if a.get("verdict") == "거절" else "권고를 따름"
