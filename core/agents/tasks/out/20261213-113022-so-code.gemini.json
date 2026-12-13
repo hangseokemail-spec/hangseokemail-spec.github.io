@@ -1,0 +1,85 @@
+{
+ "id": "20261213-113022-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261213-113022-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-13T11:38:01+09:00",
+ "finished": "2026-12-13T11:38:56+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "석코노미 v2 기획안과 보조 스크립트(edge_check.js, next_scan.py)의 뼈대는 잡혔으나, 파일 인코딩·예외 처리 누락과 스키마 경계 조건 불일치로 실행·잠금 단계에서 깨질 지점이 있습니다. (diff에서 앞부분만 제공된 next_scan.py와 요약만 있는 파일의 미노출 부분은 검토 범위에서 제외했습니다.)",
+  "items": [
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/next_scan.py:53-58",
+    "issue": "load()에서 open(p)에 encoding='utf-8'이 빠져 있어 크론·데몬 등 비UTF-8 기본 로케일 환경에서 한글 JSON(subind_ko.json, calls_ko 등)을 읽을 때 UnicodeDecodeError가 발생합니다. 또한 except Exception:이 모든 예외를 삼켜 파일 누락·인코딩 오류·JSON 파싱 실패가 조용히 None으로 넘어갑니다.",
+    "suggest": "open(p, encoding='utf-8')을 명시하고, except FileNotFoundError:만 default를 반환하도록 좁힌 뒤 UnicodeDecodeError·json.JSONDecodeError는 stderr에 파일 경로와 오류를 출력하거나 실패 처리하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/edge_check.js:11-13",
+    "issue": "Pretendard 글꼴 가로채기에서 u.split('/dist/')[1].replace('.min.css', '.css')를 검증 없이 호출합니다. URL에 '/dist/'가 없으면 undefined.replace로 예외가 나고, 쿼리스트링(?v=...)이 붙어 있으면 fs.existsSync(f)가 실패해 글꼴 요청이 r.abort()로 중단됩니다.",
+    "suggest": "const parts = u.split('/dist/'); if (parts.length < 2) return r.abort(); const rel = parts[1].split(/[?#]/)[0].replace('.min.css', '.css');처럼 '/dist/' 존재를 확인하고 쿼리·해시를 제거하세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/edge_check.js:8-26",
+    "issue": "탭 전환 후 document.querySelector('.view.on')이 null이면 v.querySelectorAll에서 TypeError로 스크립트가 죽고, try...finally가 없어 Chromium 프로세스가 남을 수 있습니다. 또한 out 디렉터리가 없으면 pg.screenshot이 실패하며, 매칭 요소가 1개만 있어도 L.length === 1 && R.length === 1이 참이 되어 정렬 검사가 통과됩니다.",
+    "suggest": "브라우저 루프를 try { ... } finally { await b.close(); }로 감싸고, out 지정 시 fs.mkdirSync(out, {recursive: true})를 호출하며, evaluate 내부에 if (!v) return {L: [], R: [], H: 0, count: 0} 가드와 count >= 2 검증을 추가하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/edge_check.js:16",
+    "issue": "같은 주소에서 해시(#week → #depth 등)만 바꿔 pg.goto를 호출하면 페이지가 새로고침되지 않고 hashchange 이벤트만 발생합니다. 비동기 렌더링이 1800ms를 넘기거나 해시 전환이 지연되면 이전 탭이나 미완성 DOM 좌표를 잴 수 있습니다.",
+    "suggest": "고정 waitForTimeout(1800) 대신 page.waitForFunction으로 .view.on의 탭 식별자(예: id 또는 data-tab)가 현재 탭 t로 바뀐 것과 글꼴 로딩(document.fonts.ready)을 확인한 뒤 좌표를 측정하세요.",
+    "severity": "low",
+    "confidence": 75
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/final.md:280 (결정 5 149줄과 충돌)",
+    "issue": "결정 5(149줄)는 '판정이 바뀌었거나 깃발(warn/check)이 붙은 전제는 펼친다'고 정했으나, 4-1절 port.premises[].changed 주석(280줄)은 '지난 호와 판정이 다르면 true → 화면에서 펼침'으로만 적혀 있습니다. 지난 호와 판정이 같으면서 깃발만 붙은 전제가 화면에서 접힐 위험이 있습니다.",
+    "suggest": "4-1절 주석과 weekly.js 구현 규칙을 `changed || Boolean(flag)`일 때 펼치는 것으로 통일하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/final.md:233 (결정 2·5 117·155줄과 충돌)",
+    "issue": "4-1절 week.changed는 '정확히 3줄. 우리 판단이 바뀐 것만'이라고 명시했으나, 결정 2·5에서는 전제 이동·검증대 변화·후보 출입·채점된 예측만 쓰고 바뀐 것이 없으면 없다고 밝히도록 했습니다. 판단 변화가 0~2건인 주에는 '정확히 3줄' 제약 때문에 스키마 검사가 실패하거나 일반 사건으로 칸을 채우게 됩니다.",
+    "suggest": "week.changed를 '최대 3줄(바뀐 판단이 0건이면 빈 배열 또는 1줄 안내 문구 허용)'로 완화해 하한 경계 조건을 맞추세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/final.md:227, 309 (결정 1 106줄과 충돌)",
+    "issue": "결정 1(106줄)과 tabs 주석(227줄)은 잠금에 걸려 빠진 탭을 '{\"rest\": \"까닭 한 줄\"}'로 대체한다고 했으나, 각 탭 객체(week, port, next 등)의 필수 키와 next.none(309줄)은 별도로 정의되어 있어 쉼 상태 표현이 일관되지 않습니다. numfill.py·lock.py·weekly.js 중 하나라도 rest 분기가 누락되면 키 부재로 깨질 수 있습니다.",
+    "suggest": "모든 탭 객체 최상위에 선택적 'rest' 필드를 공통 허용하는 계약으로 통일하고(예: next.none과 통합 여부 결정), numfill.py·lock.py·weekly.js가 각 탭 처리 시작 시 tab.rest 존재 시 조기 반환하도록 명세하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/final.md:299 (next_scan.py:38과 비교)",
+    "issue": "final.md 299줄(및 158줄)은 next.cands[].leaders를 '대장주 둘'로 전제하지만, next_scan.py:31,38의 유동성 필터(거래대금 2천만 달러 이상 3곳 이상)와 달리 대장주 후보는 시총 50억 달러 이상으로 제한됩니다. 중소형주 위주 세부 업종이 상위에 오르면 시총 50억 달러 이상 종목이 0~1곳뿐이어서 2개가 채워지지 않을 수 있습니다.",
+    "suggest": "leaders 규격을 '최대 2곳(시총 50억 달러 이상이 2곳 미만이면 충족 종목만, 0곳이면 빈 배열 또는 업종 내 시총 상위 2곳으로 폴백 표기)'으로 경계 조건을 정하세요.",
+    "severity": "low",
+    "confidence": 82
+   },
+   {
+    "where": "core/council/2026-12-13-seokonomy-replan/next_scan.py:46-48",
+    "issue": "세 축 제외 대상이 GICS 세부 업종 2개(EXCL_SUB)와 CYBER 15개·AI_BIG 8개 티커 집합으로 코드에 정적 하드코딩되어 있습니다. 신규 상장·분류 편입 종목이나 다른 GICS 세부 업종에 속한 AI·보안·반도체 인접 종목을 제외할 때 코드를 매번 수정해야 하고, premises.json 등 다른 설정과 어긋날 수 있습니다.",
+    "suggest": "세 축 제외 업종·종목 목록을 core/seokonomy/premises.json 또는 공용 설정 JSON에서 읽어오도록 분리해 포트 점검과 Next가 같은 기준을 공유하게 하세요.",
+    "severity": "low",
+    "confidence": 70
+   }
+  ]
+ }
+}
