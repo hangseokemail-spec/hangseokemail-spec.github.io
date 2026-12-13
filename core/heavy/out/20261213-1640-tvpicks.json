@@ -1,0 +1,18 @@
+{
+ "id": "20261213-1640-tvpicks",
+ "name": "tvpicks",
+ "by": "석스 브리프 수정 보완 — 차트 칸 업그레이드 스레드",
+ "start": "2026-12-13T16:29:13+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 260,
+ "tail": [
+  "/home/runner/work/hangseokemail-spec.github.io/hangseokemail-spec.github.io/chart/tools/tvpicks.py:145: RuntimeWarning: invalid value encountered in divide",
+  "  S = H @ P @ H + Rt; K = P @ H / S",
+  "끝 252 초"
+ ],
+ "paths": [
+  "chart/db/tvpicks"
+ ],
+ "end": "2026-12-13T16:33:33+09:00"
+}
