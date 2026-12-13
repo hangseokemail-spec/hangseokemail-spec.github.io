@@ -1,0 +1,40 @@
+{
+ "what": "매수 보류 참고 묶음(sell_climax·residual_snapback·avwap_reclaim·shock_vol_dn 넷 중 하나라도, 각 첫날 → 같은 종목 20거래일 간격) 사건 날 기술 통계 — 표시용 참고, 판정·N에 안 넣음",
+ "asof": "2026-12-11",
+ "n_tickers": 517,
+ "events": {
+  "n": 14276,
+  "up_first": 46.1,
+  "dn_first": 38.5,
+  "p1_net": 0.16
+ },
+ "all_days": {
+  "n": 2558873,
+  "up_first": 49.5,
+  "dn_first": 39.3,
+  "p1_net": 0.188
+ },
+ "is": {
+  "n": 7272,
+  "up_first": 45.2,
+  "dn_first": 39.5,
+  "p1_net": 0.278
+ },
+ "oos": {
+  "n": 7004,
+  "up_first": 46.9,
+  "dn_first": 37.6,
+  "p1_net": 0.039
+ },
+ "qtrs": 88,
+ "years": 22,
+ "by_cause_on_event": {
+  "sell_climax": 4371,
+  "residual_snapback": 4503,
+  "avwap_reclaim": 3518,
+  "shock_vol_dn": 2686
+ },
+ "multi_cause_share": 5.5,
+ "note": "up_first/dn_first = 진입(t+1 시가) ± 2×ATR20 삼중 장벽 위·아래 먼저(%), p1_net = 비용 0.20% 뺀 20일 SPY 초과(%) 평균. 통제·회귀 없음.",
+ "took_s": 170
+}

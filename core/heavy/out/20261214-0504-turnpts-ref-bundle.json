@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0504-turnpts-ref-bundle",
+ "name": "turnpts_ref_bundle",
+ "by": "변곡점 참고 표시 묶음 기술 통계(Opus)",
+ "start": "2026-12-14T05:04:22+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 179,
+ "tail": [
+  "[notice] A new release of pip is available: 26.3 -> 26.3.1",
+  "[notice] To update, run: pip install --upgrade pip",
+  "끝 묶음 기술 통계 {'n': 14276, 'up_first': 46.1, 'dn_first': 38.5, 'p1_net': 0.16} {'n': 2558873, 'up_first': 49.5, 'dn_first': 39.3, 'p1_net': 0.188} 170 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T05:07:21+09:00"
+}
