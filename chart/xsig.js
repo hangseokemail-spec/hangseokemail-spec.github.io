@@ -56,12 +56,13 @@
   const TPV = {rejected: '기각', shadow: '그림자', shown: '표시', retired: '내림', prereg: '사전 등록'};
   function turn(x, R) {
     const T = (R.signals || []).filter(s => s.round === x.id && s.status !== 'prereg');
+    // 제목은 final.md 원문과 글자 그대로(' · ' 포함) — 뒤쪽(자료 기준일)만 작은 회색 글씨로(2026-12-13 아스트라 검증: 가운데점이 사라졌던 것 고침).
     const sc = (x.screen || {}), tt = String(sc.title || x.title || '').split(' · ');
     const cnt = k => T.filter(s => s.status === k).length, side = k => T.filter(s => s.turn === k);
     const row = s => `<tr class="r"><td class="n"><b>${e(s.name)}</b>${s.scope === '시장' ? '<span class="xsig-mk">시장</span>' : ''}<small>${e(s.why_status)}</small></td>
       <td class="s">${s.turn === 'sell' ? '매도' : '매수'}</td><td class="k">${String(s.key || '').split(' · ').map(k => `<span>${e(k)}</span>`).join('<i> · </i>')}</td><td class="v"><span class="xsig-v ${e(s.status)}">${e(TPV[s.status] || s.status)}</span></td></tr>`;
     const grp = (k, lb) => side(k).length ? `<tr class="g"><td colspan="4">${lb} <span>${side(k).length}</span></td></tr>${side(k).map(row).join('')}` : '';
-    return `<section class="xsig-tp" id="xsig-${e(x.id)}"><h4>${e(tt[0])}${tt[1] ? `<small>${e(tt.slice(1).join(' · '))}</small>` : ''}</h4>
+    return `<section class="xsig-tp" id="xsig-${e(x.id)}"><h4>${e(tt[0])}${tt[1] ? `<small> · ${e(tt.slice(1).join(' · '))}</small>` : ''}</h4>
       <p class="xsig-plain">${e(sc.text || '')}</p>
       <details class="xsig-tpd"><summary>후보 ${T.length}개와 판정<span>표시 ${cnt('shown')} · 그림자 ${cnt('shadow')} · 기각 ${cnt('rejected')}</span></summary>
       ${x.table_note ? `<p class="xsig-sm">${e(x.table_note)}</p>` : ''}
@@ -130,7 +131,7 @@
 .xsig-rej{margin-top:14px;font-size:13.5px;background:#f8f9fa;border-radius:10px;padding:8px 12px}.xsig-rej summary{cursor:pointer;font-weight:600}.xsig-rej li{margin:4px 0}
 .xsig-card a{color:#1971c2}
 .xsig-tp{border-top:1px solid #e9ecef;margin-top:18px;padding-top:2px}.xsig-tp p{margin:6px 0}
-.xsig-tp h4{margin:16px 0 6px;font-size:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.xsig-tp h4 small{font-size:12.5px;font-weight:400;color:#868e96}
+.xsig-tp h4{margin:16px 0 6px;font-size:16px}.xsig-tp h4 small{font-size:12.5px;font-weight:400;color:#868e96}
 .xsig-tpd{margin-top:10px;border:1px solid #e9ecef;border-radius:10px;padding:0 12px}
 .xsig-tpd summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:9px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .xsig-tpd summary span{font-weight:400;font-size:12.5px;color:#868e96}

@@ -74,6 +74,11 @@
    "date": "2026-12-13",
    "round": "2026-12-turnpts",
    "what": "변곡점 신호 회차 — 33개(매수 19·매도 14) 시험, 사전 기준 통과 0 → 차트 표시 0 · 그림자 1(panic_rebound_loser, 화면 0) · 기각 32 · 새 가설 hold_warning 사전 등록(2026-12-14 이후 자료만, 화면 0). 누적 검정 50 → 110"
+  },
+  {
+   "date": "2026-12-13",
+   "round": "2026-12-turnpts",
+   "what": "아스트라 검증(조건부 통과) must_fix 반영 — 한 줄 까닭 표현 고침('효과 없음'→'효과 확인 못함', 검정 구분, 근거 파일 why_src), panic_rebound_loser 독립 공포 국면 정의 동결(꺼진 뒤 20거래일 넘게 지나 다시 켜지면 새 국면), 매일 기록 결손·기준일·보존 처리"
   }
  ],
  "signals": [
@@ -460,7 +465,10 @@
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json"
+   ]
   },
   {
    "id": "spring_reclaim_g",
@@ -489,13 +497,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음, 해마다 + 41%",
+   "why_status": "효과 확인 못함, 해마다 + 41%",
    "source": {
     "title": "지지선 이탈 뒤 당일 회복",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json"
+   ]
   },
   {
    "id": "sell_climax",
@@ -524,13 +535,17 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "기대와 반대로 유의 — 바닥 신호로 쓰면 오히려 덜 오름. 매수 보류 가설(hold_warning) 구성 신호",
+   "why_status": "기대와 반대로 유의(주 측정 |t| 3.84·독립 사건 |t| 3.52, 기준 3.46) — 바닥 신호로 쓰면 오히려 덜 오름. 매수 보류 가설(hold_warning) 구성 신호",
    "source": {
     "title": "투매 절정 반전(거래량 터진 신저가에서 종가 회복)",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json",
+    "core/council/2026-12-13-turnpts/brief.md"
+   ]
   },
   {
    "id": "supply_test",
@@ -559,13 +574,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음",
+   "why_status": "효과 확인 못함",
    "source": {
     "title": "투매 저점의 저거래량 재시험",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json"
+   ]
   },
   {
    "id": "night_dn_day_up",
@@ -594,13 +612,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음, 표본 안·밖 부호 반대",
+   "why_status": "효과 확인 못함, 표본 안·밖 부호 반대",
    "source": {
     "title": "밤에 빠지고 낮에 받는 엇갈림",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json"
+   ]
   },
   {
    "id": "resid_rev_quiet",
@@ -629,13 +650,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음",
+   "why_status": "효과 확인 못함",
    "source": {
     "title": "조용한 잔차 급락(시장 탓 아닌 5일 낙폭)",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json"
+   ]
   },
   {
    "id": "residual_snapback",
@@ -664,13 +688,17 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "기대와 반대로 유의(P1도 t −2.79). 매수 보류 가설 구성 신호",
+   "why_status": "기대와 반대 방향 — 주 측정 |t| 3.43은 기준 3.46 미달, 독립 사건 |t| 3.57(P1도 t −2.79). 매수 보류 가설 구성 신호",
    "source": {
     "title": "시장·섹터로 설명 안 되는 급락의 반전",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json",
+    "core/council/2026-12-13-turnpts/brief.md"
+   ]
   },
   {
    "id": "panic_rebound_loser",
@@ -699,7 +727,7 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "그림자: 33개 중 유일하게 기대 방향이지만 기준 t 3.46 미달, 표본 안·밖 각 2.5 미달, 사건이 위기 9개 해에 몰림 → 그림자(화면 0, 기록만)",
+   "why_status": "그림자: 33개 중 유일한 그림자 후보 — 기준 t 3.46 미달, 표본 안·밖 t 1.81/1.70로 각 기준 2.5 미달, 사건이 9개 해에만 있고(13개 해는 0건) 2008년 한 해가 42% → 그림자(화면 0, 기록만)",
    "source": {
     "title": "공포 뒤 시장 폭 회복 때의 낙폭 과대주(52주 −30%)",
     "picked_by": "Fable"
@@ -711,12 +739,24 @@
    "horizon": 20,
    "expect_sign": 1,
    "shadow_start": "2026-12-14",
-   "plain": "VIX가 최근 10일 안에 30 이상이었고, 시장 폭(517종목 중 50일선 위 비율)이 10일 최저 25% 이하에서 25%p 넘게 회복한 날, 52주 고점 대비 −30% 이하인 종목(첫날만)",
+   "plain": "VIX가 최근 10일 안에 30 이상이었고, 시장 폭(517종목 중 50일선 위 비율)이 10일 최저 25% 이하에서 25%p 이상 회복한 날, 52주 고점 대비 −30% 이하인 종목(첫날만)",
    "formula": "chart/tools/turnpts_buy.py panic_rebound_loser: bmin = breadth50.rolling(10).min(); state = (VIX.rolling(10).max() ≥ 30) & (bmin ≤ 0.25) & (breadth50 − bmin ≥ 0.25); dd = c / c.rolling(252).max() − 1; F = state & (dd ≤ −0.30); 사건 = F & ~F.shift(1)",
-   "review_rule": "재판정은 기간이 아니라 등록 뒤 새 독립 공포 국면 3회 이상 쌓였을 때(Fable). 6개월 시점엔 계산·기록 점검만. 자동 승격 없음 — 판정은 그때 새 협의",
+   "review_rule": "재판정은 기간이 아니라 등록 뒤 새 독립 공포 국면 3회 이상 쌓였을 때(Fable). 6개월 시점엔 계산·기록 점검만. 자동 승격 없음 — 판정은 그때 새 협의. 독립 공포 국면(2026-12-13 동결, 성과 보기 전): 매일 기록 mkt.panic_rebound_loser.state가 참인 거래일들의 묶음 하나가 한 국면. 상태가 꺼진 뒤 20거래일 넘게(21거래일 이상) 지나 다시 켜지면 새 국면, 20거래일 안에 다시 켜지면 같은 국면. 셈은 shadow_start(2026-12-14) 뒤 기록만, 거래일은 기록 파일 날짜 순서로 센다. state null(자료 결손) 날은 켜짐으로 세지 않으며, 결손이 국면 경계를 가를 수 있으면 공동 시세 풀로 그 구간을 다시 계산해 메운 뒤 센다.",
    "auto_promote": false,
    "screen": 0,
-   "log": "매일: chart-daily → engine._finish → xsig.panic_rebound_loser_day → data/xsig/log/<기준일>.json 의 on.panic_rebound_loser(켜진 종목)·mkt.panic_rebound_loser(그날 VIX 10일 최고·시장 폭·공포 상태). 자동 채점(xsig_track.py)은 track:council이라 건너뜀"
+   "log": "매일: chart-daily → engine._finish → xsig.panic_shadow_day(종목 선택 xsig.panic_pick: 비자동·기준일 이하로 자른 뒤 300봉 이상·묵은 종목 제외, 종가·VIX를 기준일 이하로 자름, 결과 날짜 = 기준일 검사, shadow_start 전이면 기록 안 함) → xsig.log_day → data/xsig/log/<기준일>.json 의 on.panic_rebound_loser(켜진 종목)·mkt.panic_rebound_loser(그날 state·VIX 10일 최고·시장 폭·분모 n). VIX·시장 폭 결손·계산 실패는 state null + reason(안 켜짐 false와 구분), 같은 기준일에 정상 기록이 이미 있으면 그대로 둠, 파일은 임시 파일 → os.replace. 자동 채점(xsig_track.py)은 track:council이라 건너뜀",
+   "why_src": [
+    "chart/db/turnpts/result_buy.json",
+    "core/council/2026-12-13-turnpts/brief.md",
+    "core/council/2026-12-13-turnpts/final.md"
+   ],
+   "regime_rule": {
+    "frozen": "2026-12-13",
+    "on": "mkt.panic_rebound_loser.state == true",
+    "new_after_off_tdays": 20,
+    "count_from": "2026-12-14",
+    "null": "켜짐 아님 — 경계를 가르면 다시 계산해 메운 뒤 셈"
+   }
   },
   {
    "id": "breadth_thrust_low",
@@ -745,13 +785,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음",
+   "why_status": "효과 확인 못함",
    "source": {
     "title": "시장 폭 급회복에 동참한 저점 종목",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json"
+   ]
   },
   {
    "id": "mkt_low_higher_low",
@@ -780,13 +823,18 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "P1이 반대 부호로 유의(−0.81%p, t −3.94) — 7/29에 87종목 켜져 '언제'는 짚었지만 '어느 종목'은 못 고름",
+   "why_status": "P1이 반대 부호로 유의(−0.81%p, t −3.94) — 7/29(시장 저점)에 87종목 켜져 '언제'는 짚었을 수 있지만 '어느 종목'은 못 고름",
    "source": {
     "title": "시장 신저가 때 저점을 높인 낙폭 종목",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json",
+    "chart/db/turnpts/case_2026_07.json",
+    "core/council/2026-12-13-turnpts/brief.md"
+   ]
   },
   {
    "id": "avwap_reclaim",
@@ -815,13 +863,17 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "기대와 반대로 유의. 매수 보류 가설 구성 신호",
+   "why_status": "기대와 반대로 유의(주 측정 |t| 3.99·독립 사건 |t| 4.12, 기준 3.46). 매수 보류 가설 구성 신호",
    "source": {
     "title": "급락 기준점 평균 거래가격(AVWAP) 재탈환",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_buy.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy.json",
+    "core/council/2026-12-13-turnpts/brief.md"
+   ]
   },
   {
    "id": "wvf_fade",
@@ -856,7 +908,11 @@
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_buy2.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy2.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "dc_up",
@@ -885,13 +941,16 @@
     "gate_N": 109,
     "gate_t": 3.504
    },
-   "why_status": "근거 부족, 표본 밖 효과 없음",
+   "why_status": "근거 부족, 표본 밖 효과 확인 못함(t −0.19)",
    "source": {
     "title": "Intrinsic Event / Directional Change",
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_buy2.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy2.json"
+   ]
   },
   {
    "id": "shock_vol_dn",
@@ -920,13 +979,17 @@
     "gate_N": 109,
     "gate_t": 3.504
    },
-   "why_status": "기대와 반대로 유의 — Kudryavtsev(2019) '거래량 큰 급락 뒤 5일 +' 재현 안 됨(5일 −0.11%p). 매수 보류 가설 구성 신호",
+   "why_status": "기대와 반대로 유의(주 측정 |t| 3.80·독립 사건 |t| 4.34, 기준 3.50) — Kudryavtsev(2019) '거래량 큰 급락 뒤 5일 +' 우리 자료에서 재현 안 됨(5일 −0.11%p). 매수 보류 가설 구성 신호",
    "source": {
     "title": "Kudryavtsev(2019)",
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_buy2.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_buy2.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "m_undercut",
@@ -959,13 +1022,17 @@
     "gate_N": 109,
     "gate_t": 3.504
    },
-   "why_status": "1993~2021 검증(GPT 조사)과 달리 그 검증에 안 쓰인 2022~ 자료에서 반대(−0.83%p)",
+   "why_status": "1993~2021 검증(석스님 전달 GPT 조사)과 달리 그 검증에 안 쓰인 2022~ 자료에서 반대(−0.83%p)",
    "source": {
     "title": "Turtle Soup / Undercut & Rally",
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "m_wvf_fade",
@@ -998,13 +1065,17 @@
     "gate_N": 109,
     "gate_t": 3.504
    },
-   "why_status": "효과 없음, 정밀도 23%, 연 헛신호 8.7회",
+   "why_status": "효과 확인 못함, 정밀도 23%, 연 헛신호 8.7회",
    "source": {
     "title": "CM Williams Vix Fix V3(ChrisMoody)",
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "m_dc_up",
@@ -1043,7 +1114,11 @@
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "m_gauge",
@@ -1082,7 +1157,12 @@
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md",
+    "core/council/2026-12-13-turnpts/final.md"
+   ]
   },
   {
    "id": "m_zweig",
@@ -1121,7 +1201,11 @@
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "upthrust_fail",
@@ -1150,13 +1234,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음",
+   "why_status": "효과 확인 못함",
    "source": {
     "title": "돌파 실패(60일 고점을 넘었다가 종가로 내줌)",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "upthrust_reject",
@@ -1185,13 +1272,18 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음 — 7월 자기 고점 ±5일 적중 42%도 우연 기대 23%의 약 2배 수준",
+   "why_status": "효과 확인 못함 — 7월 자기 고점 ±5일 적중 42%는 우연 기대 23%의 약 1.9배(한 달 사례라 효과 근거로 쓰지 않음)",
    "source": {
     "title": "저항선 돌파 뒤 당일 실패",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json",
+    "chart/db/turnpts/case_2026_07.json",
+    "core/council/2026-12-13-turnpts/brief.md"
+   ]
   },
   {
    "id": "buy_climax",
@@ -1220,13 +1312,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음, 사건 적음",
+   "why_status": "효과 확인 못함, 사건 1,357건으로 적음",
    "source": {
     "title": "매수 절정(거래량 터진 신고가에서 종가 밀림)",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "climax_stall",
@@ -1255,13 +1350,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음, 사건 578건으로 적음",
+   "why_status": "효과 확인 못함, 사건 578건으로 적음",
    "source": {
     "title": "대량 거래에도 가격 전진 실패",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "night_up_day_dn",
@@ -1290,13 +1388,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음",
+   "why_status": "효과 확인 못함",
    "source": {
     "title": "밤에 오르고 낮에 파는 엇갈림",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "max_lottery",
@@ -1325,13 +1426,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음",
+   "why_status": "효과 확인 못함",
    "source": {
     "title": "복권형 급등 누적(한 달 최대 일간 수익 상위 5%)",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "dist_cluster",
@@ -1360,13 +1464,16 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "효과 없음, 표본 안·밖 부호 반대",
+   "why_status": "효과 확인 못함, 표본 안·밖 부호 반대",
    "source": {
     "title": "고점 근처 분산일 누적",
     "picked_by": "Fable"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "parabolic_break",
@@ -1401,7 +1508,10 @@
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "sector_nonconfirm",
@@ -1430,13 +1540,18 @@
     "gate_N": 92,
     "gate_t": 3.458
    },
-   "why_status": "표본 안 t 3.03 → 밖 0.28, P1 부호 반대 — 표본 안 과적합 모양(아스트라 1차 그림자안 → 최종 기각)",
+   "why_status": "표본 안 t 3.03 → 밖 0.28, 표본 밖 P1 부호 반대(+0.06%p, t 0.26) — 표본 안 과적합 모양(아스트라 1차 그림자안 → 최종 기각)",
    "source": {
     "title": "동종 종목 참여가 줄어든 신고가의 반전",
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json",
+    "core/council/2026-12-13-turnpts/round2.md",
+    "core/council/2026-12-13-turnpts/final.md"
+   ]
   },
   {
    "id": "failed_rally_test",
@@ -1471,7 +1586,10 @@
     "picked_by": "아스트라"
    },
    "result": "chart/db/turnpts/result_sell.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell.json"
+   ]
   },
   {
    "id": "dc_down",
@@ -1500,13 +1618,16 @@
     "gate_N": 109,
     "gate_t": 3.504
    },
-   "why_status": "관문 미달, 표본 밖 효과 없음",
+   "why_status": "관문 미달, 표본 밖 효과 확인 못함(t 0.23)",
    "source": {
     "title": "Intrinsic Event / Directional Change",
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_sell2.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell2.json"
+   ]
   },
   {
    "id": "shock_vol_up",
@@ -1541,7 +1662,10 @@
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_sell2.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_sell2.json"
+   ]
   },
   {
    "id": "m_sfp",
@@ -1580,7 +1704,11 @@
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "m_dc_down",
@@ -1619,7 +1747,11 @@
     "picked_by": "석스님 전달 GPT 조사"
    },
    "result": "chart/db/turnpts/result_mkt.json",
-   "rev": 1
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_mkt.json",
+    "core/council/2026-12-13-turnpts/round2.md"
+   ]
   },
   {
    "id": "hold_warning",

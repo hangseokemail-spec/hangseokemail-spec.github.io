@@ -537,9 +537,14 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
         try:   # 검증된 보조 신호(그림자·표시) — 백테스트와 같은 수식. 실패해도 판정은 그대로
             res["xsig"] = XS.compute(df, spy_px[spy_px.index <= last_day] if spy_px is not None else None, xreg)
             if not res.get("auto"): xrows[tk] = res["xsig"]
-            if not res.get("auto") and not intraday and len(df) >= 300: xpcl[tk] = df["close"].iloc[-XS.PANIC_BARS:]
         except Exception as e:
             print("보조 신호 실패", tk, repr(e))
+        if not res.get("auto") and not intraday:   # 변곡점 그림자용 종가 — 기준일 이하로 자르고 300봉·묵은 종목 규칙은 검사와 같은 XS.panic_pick 한 곳
+            try:
+                pc_ = XS.panic_pick(df["close"], last_day, STALE_BD)
+                if pc_ is not None: xpcl[tk] = pc_
+            except Exception as e:
+                print("변곡점 그림자 종가 실패", tk, repr(e))
         vw = res["view"]
         if intraday:
             # 화면 판정이 AI면 가격선도 AI 최종 가격선(TOP10·종가 판정과 같게) — 12/02 고침
@@ -597,14 +602,17 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
             print("TOP10 실패", repr(e))
         if log and len(xrows) > 300:   # 보조 신호 그림자·표시 기록(실시간 채점용, chart/XSIG.md) — 전 종목 판만
             xex, xmk = {}, {}
-            try:   # 변곡점 회차 그림자 panic_rebound_loser — ^VIX·전 종목 시장 폭이 필요해 하루 한 번 여기서(기록만, 화면 0 — chart/TURNPTS.md)
-                if any(s_.get("id") == "panic_rebound_loser" and s_.get("status") == "shadow" for s_ in xreg.get("signals", [])):
-                    vx_ = F.load_px(px_dir, "^VIX")   # 원 날짜 그대로(백테스트 turnpts와 같게 — m.vix는 SPY 날짜로 메운 값)
-                    vx_ = vx_.close[vx_.index <= last_day] if vx_ is not None else None
-                    on_, mk_ = XS.panic_rebound_loser_day(xpcl, vx_)
-                    xex["panic_rebound_loser"], xmk["panic_rebound_loser"] = on_, mk_
+            try:   # 변곡점 회차 그림자 panic_rebound_loser — ^VIX·전 종목 시장 폭이 필요해 하루 한 번 여기서(기록만, 화면 0 — chart/TURNPTS.md 10절)
+                # 종가·VIX는 함수 안에서 기준일(last_day) 이하로 자르고, 결과 날짜 ≠ 기준일·VIX/시장 폭 결손이면 state null + reason,
+                # shadow_start 전이면 None(기록 안 함). 실패해도 log_day가 같은 기준일의 기존 정상 기록을 지우지 않는다.
+                vx_ = F.load_px(px_dir, "^VIX")   # 원 날짜 그대로(백테스트 turnpts와 같게 — m.vix는 SPY 날짜로 메운 값)
+                r_ = XS.panic_shadow_day(xpcl, vx_.close if vx_ is not None else None, last_day, xreg)
+                if r_ is not None:
+                    xex[XS.PANIC_ID], xmk[XS.PANIC_ID] = r_
             except Exception as e:
                 print("변곡점 그림자 계산 실패", repr(e))
+                if XS.panic_active(last_day, xreg):
+                    xmk[XS.PANIC_ID] = XS.panic_missing(last_day, "error", err=repr(e)[:200])
             try:
                 XS.log_day(str(last_day.date()), xrows, extra=xex, mkt=xmk)
             except Exception as e:
