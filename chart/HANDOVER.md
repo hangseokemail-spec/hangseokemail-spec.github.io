@@ -1,0 +1,27 @@
+# 차트 칸 기술적 분석 업그레이드(검증된 보조 신호) 인수 카드 — 마지막 갱신 2026-12-13 18:05 (계정 B)
+
+## 한 줄
+트레이딩뷰 에디터 픽 지표를 우리 자료로 검증해 차트에 올리는 '한 길'(xsig)을 만들었다. 첫 회차 공식 채택 0 · 그림자 2 · 기각 12, 매달 자동 회차 구조와 화면(Picker·TOP10·브리프 Chart 공용)까지 올림.
+
+## 지금 상태
+- 주소: seoks.app/brief/#chart(브리프 Chart 탭), seoks.app/chart/view.html#<티커>. 지금 화면엔 '검증 현황' 단추·팝업만(꼬리표 0개 — 그림자는 숨김).
+- 마지막으로 한 일: 백테스트 3단계·Claude·GPT·Fable 협의(core/council/2026-12-13-chart-ta/), 등록부·xsig.py(chart-daily 안)·xsig.js(세 화면 공용, PC·모바일 스크린샷 확인)·xsig_gate.py·xsig_track.py, 문서 chart/XSIG.md·MONTHLY.md 2-4·CLAUDE.md·WIKI 한 줄. 커밋 5879f7f, 4662eda.
+- 하다 만 일: 서버 작업 `chart-xsig-monthly` 추가를 전략실에 요청(core/signal/hq/inbox/20261213-1758-…). 답은 core/signal/brief-chart/inbox/.
+- 알려진 문제: GPT 좌석이 서버 샌드박스에서 저장소 파일을 못 읽음 → 다음 회차 전 경로 열기 또는 의뢰문에 표 첨부. 생존 편향(과거 구성 종목 자료 없음).
+
+## 이어받는 법
+1. 허브 저장소를 붙이고 chart/CLAUDE.md → chart/XSIG.md → 이 파일 순서로 읽는다.
+2. 본부 편지: core/signal/brief-chart/inbox/(+done/).
+3. 바로 다음 할 일: 12/15(화) chart-daily 뒤 chart/data/xsig/log/ 첫 기록과 data/t 파일의 xsig 칸이 생겼는지 확인. 2027-01-02 월간에서 MONTHLY.md 2-4 첫 자동 회차.
+
+## 자원 (이름만)
+- 서버: chart-daily(기존), 요청 중 chart-xsig-monthly(매달 3일 02:30, 1.0GB). 키 없음.
+- GPT: core/agents/tasks/req/(model gpt-6.3-astra).
+- 일회성 계산: core/heavy allow.json의 tvpicks·tvpicks_robust(정기 반복 금지).
+
+## 계정 B에만 있는 것
+- 예약·루틴: 없음(월간은 계정 A의 Picker 월간 예약 안의 2-4단계).
+- 프로젝트 메모: 프로젝트 메모리 ta-upgrade.md(위치·결정 요약 — 내용은 이 파일과 XSIG.md에 다 있음).
+
+## 지난 기록
+- 2026-12-13 첫 회차 완료·화면·월간 구조 반영.
