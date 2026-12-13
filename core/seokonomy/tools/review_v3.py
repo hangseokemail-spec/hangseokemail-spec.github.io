@@ -172,14 +172,15 @@ def main():
     if a.dry:
         print(f'입력 약 {len(user):,}자 — 부르지 않음')
         return 0
-    body = None
+    body, err = None, ''
     try:
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
         import claude_api as CA
         body = CA.call(CA.Meter('seokonomy', 'review', target=date, bucket='weekly_draft'), '석코노미 주간 점검', 'judge', [SYSTEM], [user], max_tokens=5000, bucket='weekly_draft')   # 예산판 칸: 석코노미 보조(weekly_draft)
     except Exception as e:
-        print('점검관 부르기 실패 — 코드 평가만:', type(e).__name__, str(e)[:300])
-    body = (body or '').strip() or code_only(ev)
+        err = re.sub(r'[A-Za-z0-9_\-]{32,}', '[가림]', f'{type(e).__name__}: {e}')[:300]
+        print('점검관 부르기 실패 — 코드 평가만:', err)
+    body = (body or '').strip() or (code_only(ev) + (f'\n\n(점검관 실패 까닭: {err})' if err else '\n\n(점검관이 빈 답을 냄)'))
     title = f"석코노미 점검 제{doc.get('issue')}호"
     md = '\n'.join([f'# {title} ({date})', f"만든 때 {dt.datetime.now(KST):%Y-%m-%d %H:%M} · 평가 기록 core/seokonomy/eval/{date}.json · 규칙 원본 SPEC.md", '', body, opinion_block(body)])
     os.makedirs(EV, exist_ok=True)
