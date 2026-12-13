@@ -1,0 +1,92 @@
+{
+ "id": "20261213-103240-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261213-103240-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-13T10:37:34+09:00",
+ "finished": "2026-12-13T10:41:32+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "자리표 기반 숫자 치환과 배치·재시도 구조는 탄탄하지만, MU 실전 텍스트(HBM3E·ISO 날짜 등)에서 숫자 검사가 오탐으로 실패하거나 단위 이중 곱셈·8-K 누락 시 예외·중복 방지 시 결과 덮어쓰기 등 실제로 깨질 경계 조건이 여럿 있어 실전 투입 전 보완을 권한다.",
+  "items": [
+   {
+    "where": "core/radar/watch_numbers.py:910",
+    "issue": "done_for(tk, r['eightk']['filed'], ...) 호출에서 예외 처리는 done_for 내부에만 있고 인자 평가 시점에는 없다. 8-K 없이 10-Q·10-K·20-F만으로 돌거나 r.get('eightk')가 None인 종목이 있으면 TypeError/KeyError가 터져 나머지 종목 처리와 마지막 pub 저장까지 본 작업 전체가 중단된다(바로 아래 911줄에서는 r.get('periodic') or {}로 방어하고 있음).",
+    "suggest": "ek_filed = (r.get('eightk') or {}).get('filed')로 안전하게 꺼내고, if ek_filed and not (r.get('error') or r.get('skip')): 일 때만 done_for(tk, ek_filed, ['s1_pr'], 'watch_numbers')를 호출한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/review_explain.py:45-46, 187-190 (ALLOWED_NUM, check)",
+    "issue": "① 첫 실전 대상인 MU 등에서 필수인 영숫자 제품·규격명(HBM3E, HBM4, DDR5 등)과 user_block이 모델에 직접 넘기는 ISO 날짜(예: 2026-12-17)가 ALLOWED_NUM에 없어 '숫자를 직접 씀' 오류로 튕긴다(2026-12-17에서 2026만 지워져 -12-17이 남음). ② 반대로 단독 r'\\d{1,2}일'이 허용되어 모델이 자리표 없이 '재고 일수가 8일 늘었다', '95일로 길어졌다'처럼 1~2자리 일수를 직접 써도 검사를 통과한다.",
+    "suggest": "① 단독 r'\\d{1,2}일'을 빼고 날짜의 일은 r'\\d{1,2}월(?:\\s*\\d{1,2}일)?'로만 허용한다. ② r'(?:19|20)\\d{2}-\\d{2}-\\d{2}'를 연도 패턴보다 앞에 넣고, 입력 job·deep 원문(cells_why, where, note, changed, concerns)에 등장하는 영숫자 토큰(예: r'\\b[A-Za-z]+[0-9][A-Za-z0-9-]*\\b' 중 원문에 있는 것)을 허용 목록에 동적으로 포함한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/review_explain.py:60-71, 96-111 (num, values_from_deep)",
+    "issue": "① num()이 '8.9B'·'$850M' 같은 문자열에 이미 1e9·1e6을 곱해 반환하는데 values_from_deep()이 unit(usd_b·usd_m·usd_k)을 보고 UNIT_MUL을 한 번 더 곱한다. 정독 출력이 {'now': '8.9B', 'unit': 'usd_b'} 모양이면 값이 8.9e18(8.9해 달러)로 10억 배 부풀려진다. ② num() 정규식의 닫는 괄호가 단위 앞에 있어 SEC 표에 흔한 '($120M)'·'(12.5%)'가 None으로 탈락하고, '(-5)'는 음수에 -1을 또 곱해 +5.0 양수로 부호가 뒤집힌다.",
+    "suggest": "① 바깥 괄호 쌍 '^\\((.+)\\)$'을 먼저 벗겨 음수 여부를 정하되 내부에 '-'가 이미 있으면 부호를 중복 반전하지 않는다. ② 문자열에 bn/b/m/k 접미사가 붙어 이미 원 단위로 환산된 경우 UNIT_MUL을 다시 곱하지 않도록 num()에서 접미사 유무를 함께 반환하고, user_block에 넘길 때도 unit과 수치 스케일을 일치시킨다.",
+    "severity": "high",
+    "confidence": 93
+   },
+   {
+    "where": "core/radar/review_explain.py:289-317 (cmd_explain)",
+    "issue": "① CA.batch가 owner 중복 막기로 빈 응답을 돌려주면 이미 완료된 review/explain/<키>.json이 있어도 ok: False, text: None으로 덮어쓰고 일감 s5_explain 상태를 done에서 fail로 되돌린다. 또한 check() 실패로 fail이 난 뒤에도 batch 단계에서 owner 키가 이미 done으로 잠겼다면 재실행이 계속 막힐 수 있다. ② --shadow 실행 시 하나의 Meter('review-gemini')에 본 작업(work)과 그림자(judge)를 같이 태워 Opus 그림자 비용이 본 장부와 두 결과 파일의 usd_run에 합산된다.",
+    "suggest": "① res.get(it[0])가 비었을 때 기존 결과 파일이 ok: True이거나 일감 단계가 이미 done이면 덮어쓰지 않고 건너뛰며, check() 최종 실패 시에는 owner 키를 release해 재실행 길을 열어 둔다. ② 그림자 항목(s5sh)은 CA.Meter('radar', 'review-opus-shadow', target=a.key, bucket=BUCKET)로 분리 호출·계량해 단가 실측값이 섞이지 않게 한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/radar/review_explain.py:155-175, 223-233 (check, filled)",
+    "issue": "모델이 points나 next 배열 원소를 dict가 아닌 문자열로 내면 check()와 texts_of()가 isinstance(..., dict)만 검사해 숫자·금지어 검사를 전부 우회하고 통과(errs=[])한 뒤, filled()의 p['text'] 대입과 n.get(k)에서 TypeError/AttributeError로 비정상 종료된다. points[i].text나 next[i].line이 빈 문자열이어도 통과한다.",
+    "suggest": "check()에서 points의 모든 원소가 dict이고 비어 있지 않은 문자열 cell(vals에 존재)·text를 갖는지, next의 모든 원소가 dict이고 비어 있지 않은 문자열 what·when·line을 갖는지 검증해 아닐 경우 errs에 넣는다.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/radar/review_explain.py:115-141 (value_of, fmt)",
+    "issue": "① fmt()가 1억 달러 이상(abs(v) >= 1e8)을 모두 정수로 반올림해 $110M→$140M 변화를 채우면 '1억 달러에서 1억 달러로 27.3% 늘었다'처럼 유효숫자가 뭉개진다. ② 프롬프트와 check()는 {inv_days.d_prev:days}나 {inv_days.d_prev:pp} 같은 모양 지정을 허용하지만, value_of()와 fmt()는 d_prev·d_yago일 때 지정된 shape를 무시하고 무조건 퍼센트 변화율(5.3% 또는 잘못된 단위 5.3%p)을 출력한다. 직전 분기가 음수(적자→흑자 전환)일 때도 abs(a-b)/abs(b)*100을 증감률로 내보내 뜻이 왜곡된다.",
+    "suggest": "① usd 포맷에서 1e8 <= abs(v) < 1e10 구간은 소수 첫째 자리(예: 1.4억 달러, .0은 제거)까지 표시한다. ② d_prev·d_yago에는 콜론 뒤 모양 지정을 check()에서 막거나 지정된 shape(days·usd·pp)에 맞춰 절대 차이 abs(a-b)를 계산하도록 통일하고, a와 b의 부호가 다를 때(a * b <= 0)는 퍼센트 변화율 value_of를 None으로 돌려 now·prev 값 자체를 쓰게 한다.",
+    "severity": "mid",
+    "confidence": 91
+   },
+   {
+    "where": "core/radar/review_explain.py:88-111, 333-339 (values_from_deep, SHADOW_PR)",
+    "issue": "① SHADOW_PR 프롬프트는 한국어 출력을 지시하면서 metric을 영문 식별자로 쓰라는 규칙이 없다. metric에 한글·기호가 들어오면(예: '10% 고객', 'HBM 매출'/'HBM 출하') 비영숫자를 '_'로 지워 'm_10', 'HBM'/'HBM_2'처럼 깨진 ID가 된다. ② cells에서는 metric을 정규화해 키를 만들지만 105줄 concerns 매칭은 원본 문자열 m 그대로 비교하므로 metric에 공백·하이픈('inv-days')만 있어도 up·down 문턱값이 조용히 유실된다.",
+    "suggest": "ID 정규화 로직을 norm_id(s) 함수로 빼서 cells와 concerns 양쪽에 동일하게 적용하고, 충돌 방지는 while vid in out: 루프로 처리한다. SHADOW_PR(및 정독 프롬프트)에는 metric과 concerns.metric 모두 영문 식별자([a-z][a-z0-9_]*)로 쓰라고 명시한다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/radar/review_explain.py:354-357 (press_text)",
+    "issue": "미국 장 마감 후 실적 발표는 announced가 KST 날짜(예: 2026-12-18)로 기록되고 SEC 8-K filed는 미국 동부시간 날짜(2026-12-17)로 찍히는 경우가 흔한데, ek['filed'] < announced[:10]로 칼같이 자르면 방금 올라온 이번 분기 8-K를 두고도 종료된다(done_for는 ±7일을 허용함). 반대로 상한이 없어 과거 분기 일감에 실행하면 최신 분기 8-K를 잘못 읽는다.",
+    "suggest": "announced 날짜 기준 허용 범위를 두어 announced - 2일 <= ek['filed'] <= announced + 14일 범위 안의 실적 8-K를 고르도록 맞춘다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/radar/review_explain.py:47-49, 192-200 (BANNED, check)",
+    "issue": "① 프롬프트는 '매수·매도 의견'과 '등급 이름(Opus·Gemini·코드 검사)'을 금지했으나 BANNED 리스트에는 '매수', '매도', '등급' 두 글자가 그대로 들어가 공식 공시에 흔한 '자사주 매수', '신용등급'까지 오류로 걸린다. ② 인용 길이 규칙은 '15단어 안'인데 조건식이 len(q.split()) >= 15라 정확히 15단어인 인용도 '15단어 넘음'으로 실패한다.",
+    "suggest": "BANNED에서 '매수'·'매도'·'등급'은 '매수 의견'·'매도 의견'·'매수 추천' 등으로 좁히거나 '자사주 매수'·'신용등급'·'투자등급'을 치환 후 검사하고, 인용 단어 수는 api_card.py와 같은 qa_check.nwords(q) > 15(또는 len(q.split()) > 15)로 맞춘다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/radar/review_explain.py:202-204, 320-330 및 core/radar/review_plan.py:257-268",
+    "issue": "① 문장 길이 경고의 re.split(r'(?<=[.?다])\\s+', filled)는 한국어 어절 중간의 '직전 분기보다 ', '크다 보니 ' 같은 '다 '에서도 문장을 쪼개 긴 문장 경고가 누락된다. ② _mark()가 review_plan.py의 상태 갱신 로직을 중복 구현하면서 done일 때 done_at 기록을 빠뜨렸고 note가 빈 값일 때 이전 실패 메모가 남는다.",
+    "suggest": "① 문장 분리는 r'(?<=[.?!])\\s+'(또는 '다\\.' 기준)로 바꾼다. ② review_plan.py에 mark_step(key, step, state, note='') 공용 함수를 만들어 done_at 갱신과 write_index()를 한곳에서 처리한다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
