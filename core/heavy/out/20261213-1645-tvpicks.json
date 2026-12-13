@@ -1,0 +1,18 @@
+{
+ "id": "20261213-1645-tvpicks",
+ "name": "tvpicks",
+ "by": "석스 브리프 차트 칸 업그레이드 — 다시(결과 올리기 고침)",
+ "start": "2026-12-13T16:35:17+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 390,
+ "tail": [
+  "[notice] To update, run: pip install --upgrade pip",
+  "종목 517 기간 2004-01-02 ~ 2026-12-11",
+  "끝 381 초"
+ ],
+ "paths": [
+  "chart/db/tvpicks"
+ ],
+ "end": "2026-12-13T16:41:47+09:00"
+}
