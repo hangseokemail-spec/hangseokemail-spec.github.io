@@ -153,7 +153,9 @@ def part_codex():
     last = os.path.join(work, 'last.txt')
     t0 = dt.datetime.now()
     try:
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last,
+        sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+        import seoks_codex as SC  # 12/13 codex exec → seoks_codex.py(가벼운 점검 = simple 갈래)
+        r = subprocess.run(SC.argv(task='simple') + ['--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last,
                             'Reply with exactly the single word: OK'], cwd=work, capture_output=True, text=True, timeout=240)
         ans = open(last, encoding='utf-8').read().strip() if os.path.exists(last) else ''
         sec = (dt.datetime.now() - t0).seconds

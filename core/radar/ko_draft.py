@@ -152,9 +152,14 @@ def run_gpt(instr, data, timeout_s):
     subprocess.run(['git', 'init', '-q'], cwd=work)
     last = os.path.join(work, 'last.txt')
     prompt = instr + '\n[입력 JSON — 웹 검색 쓰지 말고 이 내용으로만]\n' + json.dumps(data, ensure_ascii=False)
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))
+    import seoks_codex as SC  # 12/13 codex exec → seoks_codex.py(난이도별 모델 자동 선택) — 초안 정리는 analysis 갈래
     try:
-        r = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last, '-'],
-                           cwd=work, input=prompt, capture_output=True, text=True, timeout=timeout_s)
+        for task in ('analysis', 'default'):
+            r = subprocess.run(SC.argv(task=task) + ['--skip-git-repo-check', '-s', 'read-only', '--output-last-message', last, '-'],
+                               cwd=work, input=prompt, capture_output=True, text=True, timeout=timeout_s)
+            if r.returncode == 0 or (os.path.exists(last) and open(last, encoding='utf-8').read().strip()):
+                break
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
         d = jfrom(txt) or jfrom(r.stdout)
         if d is None:

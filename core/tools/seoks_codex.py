@@ -65,6 +65,11 @@ def pick(task):
     return chain[0]
 
 
+def argv(task="auto", model=None):
+    """부르는 쪽(파이썬)이 쓰는 앞머리: [python3, seoks_codex.py, --task, task, --, (-m model)] + 기존 exec 인수."""
+    return [sys.executable, os.path.abspath(__file__), "--task", task, "--", *(["-m", model] if model else [])]
+
+
 def main(args):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", choices=["auto", "default", *MODELS], default="auto")

@@ -38,11 +38,18 @@ def run_gpt(prompt):
     work = tempfile.mkdtemp()
     subprocess.run(['git', 'init', '-q'], cwd=work)
     last = os.path.join(work, 'last.txt')
-    base = ['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
+    # 12/13 codex exec → seoks_codex.py(난이도별 모델 자동 선택) — 교차 검증은 deep 갈래, 안 되면 Codex 기본 모델로 한 번 더
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+    import seoks_codex as SC
+    ex = ['--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
     try:
-        r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=GPT_TIMEOUT)
-        if r.returncode != 0 and 'output-last-message' in (r.stderr or ''):
-            r = subprocess.run(base + [prompt], cwd=work, capture_output=True, text=True, timeout=GPT_TIMEOUT)
+        for task in (os.environ.get('XCHECK_GPT_TASK', 'deep'), 'default'):
+            base = SC.argv(task=task) + ex
+            r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=GPT_TIMEOUT)
+            if r.returncode != 0 and 'output-last-message' in (r.stderr or ''):
+                r = subprocess.run(base + [prompt], cwd=work, capture_output=True, text=True, timeout=GPT_TIMEOUT)
+            if r.returncode == 0 or (os.path.exists(last) and open(last, encoding='utf-8').read().strip()):
+                break
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
         data = jfrom(txt) or jfrom(r.stdout)
         if not data:

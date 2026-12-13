@@ -118,24 +118,40 @@ def full_prompt(req, extra=''):
 
 
 # ───────────── GPT (Codex CLI) ─────────────
-def run_gpt(prompt, want, timeout_s, model=None):
-    """xcheck.py 와 같은 길: 읽기 전용 샌드박스 + 웹 검색 + --output-last-message(CLI가 직접 씀).
-    model(선택, 12/13 전략실): req "model"(예 gpt-6.3-astra)을 -m 으로 — 그 모델이 안 되면 기본 모델로 한 번 더(note에 남김)."""
+sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
+import seoks_codex as SC  # noqa: E402 — 12/13 GPT 작성 난이도별 모델 자동 선택(codex exec 대신)
+
+
+def gpt_task(req):
+    """req "gpt_task"(deep·code·analysis·simple·default) > 지시문 본문(공통 규칙 빼고) 자동 분류."""
+    t = str(req.get('gpt_task') or '').strip().lower()
+    return t if t in (*SC.MODELS, 'default') else SC.classify(req.get('prompt') or '')
+
+
+def run_gpt(prompt, want, timeout_s, model=None, task='auto'):
+    """xcheck.py 와 같은 길: 읽기 전용 샌드박스 + 웹 검색 + --output-last-message(CLI가 직접 씀) — seoks_codex.py를 거쳐 부른다.
+    model(선택, 12/13 전략실): req "model"(예 gpt-6.3-astra) 직접 지정이 최우선 — 안 되면 난이도 자동 선택(task)으로,
+    그것도 안 되면 Codex 기본 모델로 한 번 더(note에 남김)."""
     work = tempfile.mkdtemp()
     subprocess.run(['git', 'init', '-q'], cwd=work)
     last = os.path.join(work, 'last.txt')
-    base = ['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
-    note = None
+    ex = ['--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
+    if task == 'auto':
+        task = SC.classify(prompt)
+    tries = ([('model', model)] if model else []) + [('task', task)] + ([('task', 'default')] if task != 'default' else [])
+    notes = []
     try:
-        if model:
-            r = subprocess.run(base + ['-m', model, '--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
-            if r.returncode != 0 and not (os.path.exists(last) and open(last, encoding='utf-8').read().strip()):
-                note = f'모델 {model} 실패(rc={r.returncode}) → 기본 모델: ' + (r.stderr or '')[-160:].replace('\n', ' ')
-                model = None
-        if not model:
-            r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
-        if r.returncode != 0 and 'output-last-message' in (r.stderr or ''):
-            r = subprocess.run(base + (['-m', model] if model else []) + [prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
+        for i, (k, v) in enumerate(tries):
+            pre = SC.argv(model=v) if k == 'model' else SC.argv(task=v)
+            used = v if k == 'model' else SC.pick(v)
+            r = subprocess.run(pre + ex + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
+            if r.returncode != 0 and 'output-last-message' in (r.stderr or ''):
+                r = subprocess.run(pre + ex + [prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
+            if r.returncode == 0 or (os.path.exists(last) and open(last, encoding='utf-8').read().strip()) or i == len(tries) - 1:
+                break
+            notes.append(f'모델 {used or "기본"} 실패(rc={r.returncode}) → 다음: ' + (r.stderr or '')[-160:].replace('\n', ' '))
+        model = used
+        note = ' / '.join(notes) or None
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
         tag = 'codex' + (f':{model}' if model else '')
         if want == 'json':
@@ -967,8 +983,8 @@ def polish_alt_res(req, why, prev=None):
 
 
 def _run_one(who, fn, req, tmo):
-    if who == 'gpt' and req.get('model'):  # 12/13 GPT 모델 지정(예 gpt-6.3-astra)
-        fn = functools.partial(run_gpt, model=req['model'])
+    if who == 'gpt':  # 12/13 GPT 모델 지정(예 gpt-6.3-astra)이 최우선, 없으면 난이도 자동 선택(seoks_codex.py)
+        fn = functools.partial(run_gpt, model=req.get('model') or None, task=gpt_task(req))
     if True:
         if who == 'claude':  # D줄은 req 통째로(모델 고르기·files 사본·규칙 순서)
             res = run_claude(req, req.get('want', 'json'), int(min(tmo, left() - 30)))
@@ -985,7 +1001,7 @@ def _run_one(who, fn, req, tmo):
             # 12/12 17:08 석스님 "gpt는 유지 … 앞으로도 gpt 활용해": 채팅 통로는 느려(5분~1시간) 협의체·검토 마감을 놓쳤으므로
             # 깊은 조사(research)·유튜브가 아닌 일감은 GPT(Codex)로 먼저 돌리고, GPT도 안 되면 채팅으로.
             slow_ok = req.get('kind') == 'research' or 'youtu' in (req.get('prompt') or '')
-            r_g = None if slow_ok else run_gpt(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)))
+            r_g = None if slow_ok else run_gpt(full_prompt(req), req.get('want', 'json'), int(min(tmo, left() - 30)), model=req.get('model') or None, task=gpt_task(req))
             if r_g and not r_g.get('error'):
                 res = dict(r_g, route=f'gpt(agy 제미나이 주간 {AGY_FLOOR}% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)')
             elif (req.get('kind') == 'research' and 'youtu' not in (req.get('prompt') or '') and muse_ok()

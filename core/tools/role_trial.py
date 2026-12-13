@@ -271,7 +271,8 @@ def gpt_call(prompt, model, timeout_s):
     work = tempfile.mkdtemp()
     subprocess.run(['git', 'init', '-q'], cwd=work)
     last = os.path.join(work, 'last.txt')
-    base = ['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true'] + (['-m', model] if model not in ('', 'codex') else [])
+    import seoks_codex as SC  # 12/13 codex exec → seoks_codex.py — 직접 지정 모델 그대로, ''·codex는 Codex 기본(시험 뜻 유지)
+    base = (SC.argv(model=model) if model not in ('', 'codex') else SC.argv(task='default')) + ['--skip-git-repo-check', '-s', 'read-only', '-c', 'tools.web_search=true']
     try:
         r = subprocess.run(base + ['--output-last-message', last, prompt], cwd=work, capture_output=True, text=True, timeout=timeout_s)
         txt = open(last, encoding='utf-8').read() if os.path.exists(last) else r.stdout
