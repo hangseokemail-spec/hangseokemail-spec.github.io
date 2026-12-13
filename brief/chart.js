@@ -28,7 +28,7 @@
   // (core/data/drawdown.py, 풀 조정가)가 계산한 core/data/drawdown.json을 읽기만. dd52 = 52주 고점 대비, mdd3 = 3년 최대 낙폭,
   // avgdd3 = 3년 평균 낙폭(−5%보다 깊은 하락 구간 바닥 평균), n_ep = 구간 수, dd_w = 1년 주간 물속 그래프(끝 = dd52).
   // 12/13 석스님 "chart 전체에 일괄 반영 … 새로운 거 들어오면 팝업이나 링크로" — Picker와 같은 파일(../chart/xsig.js, 등록부 chart/data/xsig_registry.json)을 그대로 쓴다.
-  const loadXS = () => C.xsp = C.xsp || (window.XSIG ? XSIG.ready : new Promise(res => { const s = document.createElement('script'); s.src = '../chart/xsig.js?v=20261214s';
+  const loadXS = () => C.xsp = C.xsp || (window.XSIG ? XSIG.ready : new Promise(res => { const s = document.createElement('script'); s.src = '../chart/xsig.js?v=20261214p';
     s.onload = () => (window.XSIG ? XSIG.ready : Promise.resolve()).then(res); s.onerror = () => res(); document.head.appendChild(s); }));
   const xsTags = t => { if (!window.XSIG) return ''; const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? XSIG.tags(x.xs, 'dot') + XSIG.refDot(x.rf, t) : ''; };   // 12/14 참고(검증 미달) 축소 도형(chart/TURNPTS.md 14절)
   const loadDD = () => C.ddp = C.ddp || get('../core/data/drawdown.json').then(d => C.dd = d).catch(() => null);

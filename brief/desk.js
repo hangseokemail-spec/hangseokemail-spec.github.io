@@ -273,7 +273,7 @@ B.pulse = () => {
       <div class="why"><p class="lab">지금 켜진 신호 · 점수 ${fmt(t.top_score, 0)}/100</p><div class="its">${Object.entries(TI).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="${v > 0 ? 'on' : ''}">${esc(k)} <b class="num">${fmt(v, 0)}</b></span>`).join('')}</div>
         <p class="f num">${F['분산일(25일, SPY·QQQ 중 많은 쪽)'] != null ? `분산일 25일 중 ${fmt(F['분산일(25일, SPY·QQQ 중 많은 쪽)'], 0)}번 · ` : ''}${F['50일선 위 종목%'] != null ? `50일선 위 종목 ${fmt(F['50일선 위 종목%'], 0)}% · ` : ''}${F['방어−공격 섹터 20일%'] != null ? `방어−공격 섹터 20일 ${pct(F['방어−공격 섹터 20일%'], 1)} · ` : ''}SPY 50일선 ${F['SPY 50일선 위'] ? '위' : '아래'} · 바닥 신호 ${fmt(t.bottom_score, 0)}(${esc(t.bottom_band || '')})</p></div>
       <details class="bf-how" style="margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--ink2)"><summary style="cursor:pointer;font-weight:800">어떻게 읽나</summary><p style="margin:6px 0 0">'심각'이 맨 위 단계라 확률은 ${fmt(mx, 0)}%가 최고다(점수만 ${fmt(t.top_score, 0)}/100에서 오르내림). 이 점수는 <b>오를지 내릴지는 맞히지 못한다</b>(20일 뒤 오른 비율이 어느 구간이든 61~74%). 대신 <b>크게 빠질 확률</b>은 가른다 — 정상·주의·경계는 평소와 비슷하고, 위험·심각에서 두세 배로 뛴다. 그래서 불은 위험·심각에서만 켜진다. 검증: ${esc((S.from || '').slice(0, 4))}~${esc((S.to || '').slice(0, 4))}년 주 1회 ${fmt(base.n, 0)}번(Picker 엔진).</p></details>
-      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 크게 빠질 확률만 평소의 ${fmt(r, 1)}배 → 빚·추격 매수 줄이고, 나눠 사기` : '급락 확률 평소 수준 → 이것만으로 비중을 바꿀 까닭은 적다'}</p>
+      <p class="bf-so">${['위험', '심각'].includes(band) ? `방향은 모른다 · 크게 빠질 확률만 평소의 ${fmt(r, 1)}배 → 팔 신호는 아니다 · 빚·추격 매수는 줄이고, 정해 둔 날 사던 건 계획대로` : '급락 확률 평소 수준 → 이것만으로 비중을 바꿀 까닭은 적다'}</p>
     </section>`;
   }
   let both = '';

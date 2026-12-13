@@ -132,4 +132,5 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 - 화면은 `xsig.js` 한 파일을 Picker·브리프 Chart가 같이 쓴다(어디는 되고 어디는 안 되는 일 없게). 화면별로 따로 그리지 않는다. 끄기는 등록부 `display`.
 - 변곡점(매수·매도 시점) 신호 2026-12 회차: 33개 시험(+ 12/14 3차 주봉 엘더 임펄스 4개 기각, 누적 검정 114 — TURNPTS.md 15절), 통과 0 → 차트 표시 0, 그림자 1(`panic_rebound_loser`, 화면 0·매일 기록만)·새 가설 `hold_warning`(사전 등록, 화면 0). 다시 열거나 바꾸려면 협의 — `TURNPTS.md`.
 - **참고(검증 미달) 표시**(2026-12-14 석스님 A 선택, `core/council/2026-12-13-turnpts/ref_final.md`): 사후 기준을 넘은 변곡점 조건 5개를 속 빈 무채색 ◇(분할매수 참고)·□(매수 보류 참고)로 20거래일 — xsig·콜·점수·순위·비중과 따로(`ref`·`rf` 칸, `tools/xref.py`), 끄기는 등록부 `ref_display`. 명단·문구를 바꾸려면 협의 — `TURNPTS.md` 14절. ref 쪽을 고치면 `tests/ref_onoff.py`(켬·끔 회귀, 약 2분)·`ref_isolation.py`·`ref_registry.py`를 돌린다.
+- **평소 매매 기준**(2026-12-14, `core/council/2026-12-14-practice/final.md`): 시장 한 줄·공통 꼬리·매수 보류 끝 한 줄·검증 현황 '평소 매매 기준 시험' 단락은 합의 문구 그대로(숫자는 `turn_stats.json`, 시험 7줄은 등록부 `practice`). '나눠서·분할매수·비중 제안대로'를 행동 안내로 쓰지 않고, 앱 비중 제안은 '비중 제안(참고)'. 문구를 바꾸려면 협의 — `TURNPTS.md` 16절.
 - 매달 회차는 MONTHLY.md 2-4. 첫 회차(2026-12) 공식 채택 0 · 그림자 2 · 기각 12.

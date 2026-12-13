@@ -124,8 +124,8 @@
   const T10_ART = (n) => (n === 0 ? 0 : n <= 3 ? 1 : n <= 7 ? 2 : 3);
   const T10_SAY = [
     ['오늘은 살 기업이 없네요.', '현금도 종목이에요. 조건이 맞는 종목이 생기면 여기 올라와요.'],
-    ['딱 {n}개만 눈에 띄네요.', '고르고 골랐어요. 정해 둔 가격까지만, 나눠서 담아요.'],
-    ['살 만한 게 {n}개 있네요.', '그래도 한 번에 다 사지 말고, 종목마다 나눠서.'],
+    ['딱 {n}개만 눈에 띄네요.', '고르고 골랐어요. 정해 둔 가격까지만, 계획한 비중만큼.'],
+    ['살 만한 게 {n}개 있네요.', '그래도 계획한 비중을 넘기지 말고, 종목마다 상한을 지켜요.'],
     ['오늘은 살 게 많네요!', '많을수록 더 골라 담아요. 한 종목에 너무 몰지 않기.'],
   ];
   function t10Pick(z) {   // 지금 가격(15~30분 지연)이 있으면 그것으로 가격 조건을 다시 본다
@@ -231,7 +231,7 @@
       const pool = Object.fromEntries(((snap && snap.pool) || []).map((z) => [z.t, z]));
       picks = R.picks.map((p) => ({ ...(pool[p.t] || {}), ...p, px: (pool[p.t] || {}).close, b1: ((pool[p.t] || {}).buy || [])[0] }));
       const tn = (snap && snap.turn) || {};
-      mk = tn.phase ? `그날 시장: ${esc(tn.phase)} · 꼭지 경고 ${tn.top_score} · 바닥 확인 ${tn.bottom_score} · 주식 비중 제안 ${tn.exposure}%` : `그날 시장: ${esc((snap && snap.market && snap.market.state) || '–')}`;
+      mk = tn.phase ? `그날 시장: ${esc(tn.phase)} · 꼭지 경고 ${tn.top_score} · 바닥 확인 ${tn.bottom_score} · 비중 제안(참고) ${tn.exposure}%` : `그날 시장: ${esc((snap && snap.market && snap.market.state) || '–')}`;
     } else {
       if (!TSIM) TSIM = await getJSON('db/top10/sim.json').catch(() => ({ days: {} }));
       const D = TSIM.days[k] || { picks: [] };
@@ -658,9 +658,9 @@
   }
   /* 시장 꼭지·바닥 점검 — 고민 없이 읽히게: 한 줄 결론 → 국면 3단계 중 어디 → 두 점수의 뜻과 눈금 → 주식 비중 */
   const PHASES = [
-    ['상승', '오르는 중', 'S&P 500이 고점에서 5% 안, 50일선 위', '평소대로 사도 되는 때'],
-    ['압력', '밀리기 시작', '고점에서 5~10% 밀렸거나 50일선 아래', '새로 사는 양을 줄이는 때'],
-    ['조정', '크게 밀린 상태', '고점에서 10% 넘게 밀렸거나 200일선 아래', '바닥이 확인될 때까지 적게 담는 때'],
+    ['상승', '오르는 중', 'S&P 500이 고점에서 5% 안, 50일선 위', '앱 비중 제안이 높은 때'],
+    ['압력', '밀리기 시작', '고점에서 5~10% 밀렸거나 50일선 아래', '앱 비중 제안이 낮아지는 때'],
+    ['조정', '크게 밀린 상태', '고점에서 10% 넘게 밀렸거나 200일선 아래', '앱 비중 제안이 가장 낮은 때'],
   ];
   const TOP_SCALE = [[20, '정상', '#2f9e44'], [40, '주의', '#94d82d'], [60, '경계', '#fab005'], [80, '위험', '#f76707'], [100, '심각', '#e03131']];
   const BOT_SCALE = [[25, '미확인', '#adb5bd'], [50, '찾는 중', '#74c0fc'], [75, '확인 가까움', '#339af0'], [100, '새 상승', '#1c7ed6']];
@@ -695,15 +695,16 @@
     const y = TS.from ? TS.from.slice(0, 4) : '';
     let take;
     if (few) take = `표본 적음 — 이런 날이 ${x.n}번뿐이라 방향은 말하지 않아요.`;   // 12/14 합의(ref_final.md 3절): n<30 구간은 방향 문장 대신 '표본 적음'
-    else if (kind === 'top') take = x.dd5 >= A.dd5 * 1.3 ? '방향보다 <b>흔들림</b>이 커지는 신호예요. 그래서 팔기보다 적게 담아요.' : '평소와 크게 다르지 않았어요.';
+    else if (kind === 'top') take = x.dd5 >= A.dd5 * 1.3 ? '방향보다 <b>흔들림</b>이 커지는 신호예요. 팔 신호는 아니고, 행동은 정해 둔 비중·상한으로.' : '평소와 크게 다르지 않았어요.';
     else take = band === '미확인' ? '아직 바닥 신호가 없다는 뜻이지, 더 떨어진다는 뜻은 아니에요.' : x.up20 > A.up20 ? '평소보다 올라 있던 때가 많았어요 — 하락이 끝나 가는 쪽.' : '바닥을 찾는 동안엔 아직 흔들림이 커요.';
     return `<div class="ts-fact"><div class="ts-h">${y}년부터, 이 구간(${esc(band)})이던 날 뒤 20거래일 S&amp;P 500은</div>
       <div class="ts-nums"><span><b class="${x.dd5 > A.dd5 ? 'dn' : ''}">${num(x.dd5, 0)}%</b>중간에 −5% 넘게 빠짐<em>평소 ${num(A.dd5, 0)}%</em></span><span><b class="${x.up20 >= A.up20 ? 'up' : ''}">${num(x.up20, 0)}%</b>20일 뒤 올라 있음<em>평소 ${num(A.up20, 0)}%</em></span></div>
       <p>→ ${take}</p></div>`;
   }
-  // 시장 한 줄(12/14 합의 core/council/2026-12-13-turnpts/ref_final.md 3절 — 문구를 더 세게 바꾸려면 협의) — 점수 칸 아래, 그 구간에 맞는 한 줄만.
+  // 시장 한 줄(12/14 합의 core/council/2026-12-13-turnpts/ref_final.md 3절 → 2026-12-14 '평소 매매 기준' core/council/2026-12-14-practice/final.md '화면 문구' 그대로 — 문구를 바꾸려면 협의) — 점수 칸 아래, 그 구간에 맞는 한 줄만.
   // 숫자는 turn_stats.json에서, 조건도 자료에 건다: '조심' = 그 구간 dd5 ≥ 평소×1.3 그리고 n ≥ 30 · 확인 가까움은 표본 30번 미만일 때만 · 새 상승은 표본 0번일 때만.
   // 조건이 안 맞으면(자료가 바뀌어 문구가 틀려지면) 아무 줄도 안 냄. 행동 낱말만 굵게, 새 색 없이 그 구간 눈금 색 왼쪽 2px 줄.
+  // 합의(final.md): 행동은 '정해 둔 날·계획한 비중'으로만 — 시장 단계로 매수 배수 조절·나눠 사면 덜 위험·비중 제안대로 사세요 같은 말은 쓰지 않음.
   function turnLine(kind, band, col, T) {
     if (!TS || !TS[kind] || !tsOk(TS.all, ['n', 'dd5', 'up20']) || !(TS.all.dd5 > 0)) return '';
     const x = TS[kind][band], A = TS.all;
@@ -711,17 +712,17 @@
     const n = x.n, need = (ks) => tsOk(x, ks);
     const careful = n >= 30 && need(['dd5']) && x.dd5 >= A.dd5 * 1.3, r0 = (v) => Math.round(v), ratio = (x.dd5 / A.dd5).toFixed(1);
     let t = '';
-    if (kind === 'top' && band === '위험' && careful && need(['up20'])) t = `<b>조심</b> — 지난 20년 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%의 ${ratio}배). 20일 뒤 올라 있던 때도 ${r0(x.up20)}%라 팔 때라는 뜻은 아니에요. <b>새로 살 땐 나눠서.</b>`;
-    // dd_avg = turn_stats.py: 그 구간 모든 표본의 '20일 안 가장 낮았던 종가 ÷ 그날 종가 − 1' 평균(−5% 넘게 빠진 표본만의 평균이 아님).
-    // 실제 보유 비중이 제안보다 많은지는 이 화면이 모르므로 조건형('…보다 많으면') 안내 그대로 — 제안값이 있을 때만.
-    else if (kind === 'top' && band === '심각' && careful && need(['dd_avg']) && T && fin(T.exposure)) t = `<b>많이 조심</b> — 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소의 ${ratio}배), 이 구간 모든 날의 20일 안 가장 깊었던 하락 평균 ${sgn(x.dd_avg, 1)}. 주식이 비중 제안(${num(T.exposure, 0)}%)보다 많으면 제안에 맞춰 <b>나눠서 줄이기(분할매도)를 고려</b>해요 — 앱 비중 규칙에 따른 안내이고 수익 예측은 아니에요.`;
-    else if (kind === 'bot' && band === '미확인') t = `아직 바닥 신호 없음 — 더 떨어진다는 뜻은 아니에요. <b>비중 제안대로.</b>`;
-    else if (kind === 'bot' && band === '찾는 중' && careful) t = `<b>서두르지 않기</b> — 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%). 살 거면 한 번에 말고 <b>여러 번 나눠서(분할매수).</b>`;
-    else if (kind === 'bot' && band === '확인 가까움' && n > 0 && n < 30 && need(['up20', 'dd5'])) t = `앱 비중 규칙상 <b>조금씩 나눠 사기 시작을 고려</b>하는 구간 — 지난 20년 ${n}번뿐이라 통계로는 판단 유보(${r0(n * x.up20 / 100)}번 상승, ${r0(n * x.dd5 / 100)}번은 중간에 −5% 넘게).`;
-    else if (kind === 'bot' && band === '새 상승' && n === 0) t = `앱 비중 규칙상 <b>비중을 다시 늘리는 구간</b> — 지난 20년 표본 0번. <b>늘릴 땐 나눠서.</b>`;   // n이 실제 숫자 0일 때만(칸 없음·숫자 아님은 위에서 걸러짐)
+    if (kind === 'top' && band === '위험' && careful && need(['up20'])) t = `<b>조심</b> — 지난 20년 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%). 20일 뒤 올라 있던 때도 ${r0(x.up20)}%라 팔 때라는 뜻은 아니에요. <b>정해 둔 날 사던 건 계획대로.</b>`;
+    // 이 화면은 석스님 실제 비중을 모름 — 시장 경고 + '정해 둔 상한·비중 확인'까지만(실제 초과 계산·줄이기 안내는 자산관리사 몫, final.md 갈린 곳 4).
+    else if (kind === 'top' && band === '심각' && careful) t = `<b>많이 조심</b> — 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소의 ${ratio}배). 이 표시만으로 팔지는 않아요 — <b>정해 둔 비중·종목 상한을 넘었는지 확인</b>해요.`;
+    else if (kind === 'bot' && band === '미확인') t = `아직 바닥 신호 없음 — 더 떨어진다는 뜻은 아니에요. <b>계획대로.</b>`;
+    else if (kind === 'bot' && band === '찾는 중' && careful) t = `<b>아직 흔들릴 수 있어요</b> — 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%). 미루거나 몰아 사는 쪽이 나았다는 자료는 없어요. <b>이번 주 계획대로.</b>`;
+    else if (kind === 'bot' && band === '확인 가까움' && n > 0 && n < 30 && need(['up20', 'dd5'])) t = `바닥 확인에 가까운 모습 — 계획한 비중에 못 미치면 <b>정해 둔 날 매수를 이어가요.</b> 지난 20년 ${n}번뿐이라 통계로는 판단 유보(${r0(n * x.up20 / 100)}번 상승, ${r0(n * x.dd5 / 100)}번은 중간에 −5% 넘게).`;
+    else if (kind === 'bot' && band === '새 상승' && n === 0) t = `새 상승으로 분류됐어요 — 지난 20년 비교 사례가 없어 이어질지는 판단하기 어려워요. 계획한 비중에 못 미치면 <b>정해 둔 날에.</b>`;   // n이 실제 숫자 0일 때만(칸 없음·숫자 아님은 위에서 걸러짐)
     if (!t) return '';
     const y = TS.from ? TS.from.slice(0, 4) : '';
-    return `<p class="turn-line" style="--bc:${col}">${t} <small>예측 아님 · ${y}~ 주 1회 표본(20일 창 겹침)</small></p>`;
+    // 공통 꼬리(final.md) — '2017년 이후 시험' = 비중 제안 과거 복원 시험(result_practice_c.json exposure_value, 표본 밖 2017~).
+    return `<p class="turn-line" style="--bc:${col}">${t} <small>과거 관찰값이며 예측이 아니에요 · ${y}~ 주 1회, 20일 창 겹침 · 앱 비중 제안은 참고값 — 2017년 이후 시험에서 고정 비중보다 수익이 높지 않았어요.</small></p>`;
   }
   function turnHtml(T, mk) {
     if (!T) return '';
@@ -740,7 +741,7 @@
       return `<li><div class="ti-h"><b>${esc(k)}</b><span class="ti-bar"><i style="width:${w.toFixed(0)}%"></i></span><em>${num(x, 0)} / ${mx}</em></div><p>${esc(ex)}</p></li>`; }).join('');
     const ex = T.exposure_range || [0, 0];
     return `<div class="turn"><div class="turn-h"><b>시장 꼭지·바닥 점검</b><span class="hint">미너비니·오닐 규칙 · ${esc(T.asof)} 종가</span></div>
-      <p class="turn-say">${phSay}. ${topSay} ${botSay}. → 주식은 투자금의 <b>${T.exposure}%</b> 안팎만 담아요.</p>
+      <p class="turn-say">${phSay}. ${topSay} ${botSay}. → 앱 비중 제안(참고)은 주식 <b>${T.exposure}%</b> 안팎이에요.</p>
       <div class="turn-grid">
         <div class="tg tg-phase"><div class="tg-t">지금 시장은 <b>3단계 중 ${pi + 1}단계 '${esc(T.phase)}'</b></div>
           <ol class="steps">${PHASES.map(([n, s1, rule, act], i) => `<li class="${i === pi ? 'on' : ''} p${i}"><b>${i + 1}. ${n}</b><span>${s1}</span><small>${rule}<br>→ ${act}</small></li>`).join('')}</ol>
@@ -749,11 +750,11 @@
           <p class="tg-mean">오르던 시장이 꺾일 때 먼저 나오는 신호(큰손 매도·주도주 약세·방어주 쏠림)가 얼마나 쌓였나. <b>'곧 떨어진다'가 아니라 '크게 흔들릴 수 있다'는 경고</b>예요.</p>${gauge(T.top_score, TOP_SCALE)}${turnLine('top', tb[1], tb[2], T)}${tsFact('top', tb[1])}</div>
         <div class="tg"><div class="tg-t">바닥 확인 <b class="sc" style="color:${bb[2]}">${T.bottom_score}</b><span class="of">/100 · ${esc(bb[1])}</span></div>
           <p class="tg-mean">떨어지던 시장이 바닥을 다졌다는 신호(바닥 확인 급등일·종목들 회복)가 얼마나 나왔나. <b>높을수록 '하락이 끝났을' 가능성이 커져요.</b> 낮다고 더 떨어진다는 뜻은 아니에요.</p>${gauge(T.bottom_score, BOT_SCALE)}${turnLine('bot', bb[1], bb[2], T)}${tsFact('bot', bb[1])}</div>
-        <div class="tg tg-ex"><div class="tg-t">주식 비중 제안 <b class="sc">${T.exposure}%</b><span class="of">(${ex[0]}~${ex[1]}%)</span></div>
-          <p class="tg-mean">투자할 돈 100 중 주식에 ${T.exposure} 정도. 나머지는 현금으로 기다려요.</p>
+        <div class="tg tg-ex"><div class="tg-t">비중 제안(참고) <b class="sc">${T.exposure}%</b><span class="of">(${ex[0]}~${ex[1]}%)</span></div>
+          <p class="tg-mean">앱 규칙으로 계산한 참고값 — 투자할 돈 100 중 주식 ${T.exposure} 정도. 행동 기준은 스스로 정해 둔 비중이에요.</p>
           <div class="ex-bar"><i style="left:${ex[0]}%;width:${Math.max(1, ex[1] - ex[0])}%"></i><b style="left:${T.exposure}%"></b></div><div class="ex-lab"><span>0%</span><span>50%</span><span>100%</span></div></div>
       </div>
-      <p class="hint turn-note">두 점수는 '언제 떨어지고 언제 오른다'를 맞히는 예측이 아니에요. 지난 20년을 보면 꼭지 경고가 높을 때 20일 뒤엔 오히려 올라 있던 때가 많았지만, 그 사이 −5% 넘게 빠지는 일이 두세 배 잦았어요. 그래서 이 앱은 '팔아라'가 아니라 <b>얼마나 담을지</b>를 정하는 데 써요. 상승 단계에선 꼭지 경고로, 조정 단계에선 바닥 확인으로 비중을 정해요(최소 20%).</p>
+      <p class="hint turn-note">두 점수는 '언제 떨어지고 언제 오른다'를 맞히는 예측이 아니에요. 지난 20년을 보면 꼭지 경고가 높을 때 20일 뒤엔 오히려 올라 있던 때가 많았지만, 그 사이 −5% 넘게 빠지는 일이 두세 배 잦았어요. 그래서 '팔아라'가 아니라 <b>마음 준비</b>로 읽고, 행동은 정해 둔 날·비중·상한으로 해요. 앱 비중 제안은 상승 단계에선 꼭지 경고로, 조정 단계에선 바닥 확인으로 계산한 참고값이에요(최소 20%).</p>
       <details class="turn-d"><summary>왜 이 점수인가 — 항목별로 보기</summary>
         <div class="turn-sub">꼭지 경고 ${T.top_score}점 = 아래 다섯 항목의 합(각 0~20)</div><ul class="t-items">${items(T.top_items, TOP_ITEM)}</ul>
         <div class="turn-sub">바닥 확인 ${T.bottom_score}점 = 아래 네 항목의 합</div><ul class="t-items bot">${items(T.bottom_items, BOT_ITEM)}</ul>
@@ -1373,7 +1374,7 @@
     const cnt = (f) => every.filter(f).length;
     /* 11/29 선생님 요청: 시장 판정만 보이고, 수치와 '시장 꼭지·바닥 점검'은 접어 둠(펼친 상태는 5분 새로 그림에도 유지) */
     const T = mk.turn || {};
-    const expo = T.exposure_range ? ` · 주식 비중 제안 ${num(T.exposure_range[0], 0)}~${num(T.exposure_range[1], 0)}%` : '';
+    const expo = T.exposure_range ? ` · 비중 제안(참고) ${num(T.exposure_range[0], 0)}~${num(T.exposure_range[1], 0)}%` : '';
     $('#b-mkt').innerHTML = `<div class="mk-row mk-only"><div><div class="hint">시장 판정(S&amp;P 500, SPY)</div><div class="mk-st st ${esc(mk.state)}">${esc(mk.state || '')}</div></div>
         <p class="mk-say">${mkSay(mk)}${T.phase ? ` <b>${esc(T.phase)} 단계</b>${expo}.` : ''}</p></div>
       <details class="mk-more" id="mk-more"${OPEN.mk ? ' open' : ''}><summary>시장 수치와 꼭지·바닥 점검 보기</summary>

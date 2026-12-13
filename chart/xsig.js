@@ -222,6 +222,7 @@
       ${ks.length > 1 ? '<p class="xref-mix">두 참고가 함께 켜져 있어요 — 어느 쪽도 우선하지 않습니다.</p>' : ''}
       ${gone || !refOn() ? '<p class="xref-mix">이 참고 표시는 지금 내려가 있어요(정식 판정 상태가 바뀌었거나 표시를 껐어요).</p>'
         : (ks.length ? ks : ['buy_ref', 'hold_ref'].filter(refLive)).map((k, i) => refSection(k, ks.length ? xOf(k, asked.indexOf(k)) : null, t)).join('')}
+      ${!(gone || !refOn()) && (ks.length ? ks : ['buy_ref', 'hold_ref'].filter(refLive)).includes('hold_ref') && REG.practice && REG.practice.hold_action ? `<p class="xref-act">□ 매수 보류 참고 — ${e(REG.practice.hold_action)}</p>` : ''}
       <p class="xsig-sm">${e(REG.ref.live_note || '')} 기준: ${e(REG.ref.criteria || '')}. 명단 ${e(REG.ref.version || '')} 동결 · 정식 판정에서 기각되면 그날 내림(자동 승격 없음). 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
     document.body.appendChild(box);
     closer(box);
@@ -233,6 +234,18 @@
       <p class="xsig-plain">정식 기준은 못 넘었지만 결과를 본 뒤 정한 참고 기준(${e(F.criteria || '')})에 든 것만, 속 빈 회색 도형으로 보여 줍니다. 판정·TOP10·점수·비중 제안에는 쓰지 않아요.</p>
       <ul class="xref-sl">${(F.items || []).map(it => `<li>${ic(SH[it.id], 12)} <b>${e(it.title)}</b> · ${e(it.sub)} — ${it.causes.map(c => e(c.name)).join(' · ')}</li>`).join('')}</ul>
       ${(F.not_shown || []).map(x => `<p class="xsig-sm"><b>${e(x.name || x.id)}</b> 미표시 — ${e(x.why)}</p>`).join('')}</section>`;
+  }
+  // 평소 매매 기준 시험(2026-12-14 — 합의 core/council/2026-12-14-practice/final.md, 정리 chart/TURNPTS.md 16절). 문구·숫자는 등록부 'practice' 칸 그대로.
+  // 결론 한 줄은 늘 보이고, 7개 결과는 접힌 짧은 목록(한 줄씩).
+  function practice(R) {
+    const P = R.practice; if (!P || !(P.items || []).length) return '';
+    return `<section class="xsig-tp xsig-pr" id="xsig-practice"><h4>${e(P.title)}<small> · ${e(P.sub || '')}</small></h4>
+      <p class="xsig-plain">${e(P.text || '')}</p>
+      <p class="xsig-pr-c">${e(P.conclusion || '')}</p>
+      <details class="xsig-tpd"><summary>시험 ${P.items.length}개 결과<span>${P.items.map(x => x.verdict).filter((v, i, a) => a.indexOf(v) === i).map(v => `${e(v)} ${P.items.filter(x => x.verdict === v).length}`).join(' · ')}</span></summary>
+        <ul class="xsig-prl">${P.items.map(x => `<li><b>${e(x.name)}</b><span class="xsig-v ${x.verdict === '일부 통과' ? 'shadow' : 'rejected'}">${e(x.verdict)}</span><p>${e(x.line)}</p></li>`).join('')}</ul></details>
+      ${P.limits ? `<p class="xsig-sm">한계 ${e(P.limits)}</p>` : ''}
+      <p class="xsig-sm">협의 기록 허브 ${e(P.council || '')} · 정리 ${e(P.doc || '')}</p></section>`;
   }
   function popup(focus) {
     if (!REG) return;
@@ -251,6 +264,7 @@
       ${[...by('shown'), ...by('shadow'), ...by('retired')].map(one).join('') || ''}
       ${rej.length ? `<details class="xsig-rej"><summary>기각한 ${rej.length}개와 까닭</summary><ul>${rej.map(s => `<li><b>${e(s.name)}</b> (${e((s.source || {}).picked_by || '')}) — ${e(s.why_status)}${s.source && s.source.url ? ` <a href="${e(s.source.url)}" target="_blank" rel="noopener">원문</a>` : ''}</li>`).join('')}</ul></details>` : ''}
       ${(R.rounds || []).filter(x => x.kind === 'turnpts').map(x => turn(x, R)).join('')}
+      ${practice(R)}
       ${refStatus(R)}
       ${(R.changes || []).length ? `<details class="xsig-rej"><summary>바뀐 내역</summary><ul>${R.changes.slice().reverse().map(c => `<li>${e(c.date)} — ${e(c.what)}</li>`).join('')}</ul></details>` : ''}
       <p class="xsig-sm">협의 기록·규칙: 허브 core/council/2026-12-13-chart-ta/ · chart/XSIG.md. 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
@@ -299,6 +313,9 @@
 .xsig-card a{color:#1971c2}
 .xsig-tp{border-top:1px solid #e9ecef;margin-top:18px;padding-top:2px}.xsig-tp p{margin:6px 0}
 .xsig-add{margin:8px 0;padding:7px 11px;background:#f8f9fa;border-radius:8px;font-size:13.5px}.xsig-add b{display:block;font-size:13px;color:#495057;margin-bottom:1px}
+.xsig-pr-c{margin:8px 0;padding:8px 12px;border-left:3px solid #495057;background:#f8f9fa;border-radius:0 8px 8px 0;font-size:14px;font-weight:600;line-height:1.6}
+.xsig-prl{margin:6px 0 10px;padding:0;list-style:none}.xsig-prl li{padding:7px 0;border-bottom:1px solid #f1f3f5}.xsig-prl li:last-child{border-bottom:0}.xsig-prl li>b{font-size:13.5px;margin-right:6px}.xsig-prl li>p{margin:3px 0 0;font-size:13px;line-height:1.6;color:#495057}
+.xref-act{margin:12px 0 4px;padding:8px 12px;border:1.5px solid #adb5bd;border-radius:8px;font-size:13.5px;font-weight:600;line-height:1.6}
 .xsig-tp h4{margin:16px 0 6px;font-size:16px}.xsig-tp h4 small{font-size:12.5px;font-weight:400;color:#868e96}
 .xsig-tpd{margin-top:10px;border:1px solid #e9ecef;border-radius:10px;padding:0 12px}
 .xsig-tpd summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:9px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -322,7 +339,7 @@
 .xsig-tb th{border-color:#373a40}.xsig-tb td{border-color:#2c2e33}.xsig-tb td:first-child{color:#ced4da}
 .xsig-tp{border-color:#2c2e33}.xsig-tpd{border-color:#2c2e33}.xsig-tpd[open] summary{border-color:#2c2e33}.xsig-tpt td.n b{color:#e9ecef}.xsig-tpt td.k,.xsig-tpt td.s{color:#ced4da}
 .xsig-tpt tr.g td{background:#25262b;color:#ced4da;border-color:#2c2e33}.xsig-tpt tr.r{border-color:#2c2e33}.xsig-mk{border-color:#495057;color:#ced4da}
-.xsig-add{background:#25262b}.xsig-add b{color:#ced4da}.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
+.xsig-pr-c{background:#25262b;border-color:#adb5bd}.xsig-prl li{border-color:#2c2e33}.xsig-prl li>p{color:#ced4da}.xref-act{border-color:#5c5f66}.xsig-add{background:#25262b}.xsig-add b{color:#ced4da}.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
   const css2 = `
 .xref-chip,.xref-dot,.xref-lg,.xref-m{--xc:var(--xref-c,#868e96)}
 .xref-chip{font:inherit;font-size:12px;line-height:18px;font-weight:600;border:1.5px solid var(--xc);border-radius:999px;padding:0 9px 0 6px;margin:0 2px;background:transparent;color:#495057;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
