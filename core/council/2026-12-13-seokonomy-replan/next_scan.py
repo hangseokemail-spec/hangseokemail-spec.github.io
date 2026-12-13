@@ -53,12 +53,19 @@ NAME_KO = {'rs_chg': '상대강도 변화', 'rs_1w': '이번 주', 'rs_lvl': '�
            'accum': '매집', 'est': '추정 상향', 'fwd': '선행 성장', 'reco': '애널리스트', 'f13': '13F', 'calls': '어닝콜'}
 
 
+MISSING = []   # 읽지 못한 입력(경로·까닭) — 결과에 함께 적는다(12/13 두 번째 시각: 손상된 날도 정상처럼 보이지 않게)
+
+
 def load(p, default=None):
     try:
         with open(p) as f:
             return json.load(f)
-    except Exception:
-        return default
+    except FileNotFoundError:
+        MISSING.append((str(p), '없음'))
+    except Exception as e:
+        MISSING.append((str(p), type(e).__name__))
+        print(f'입력 읽기 실패: {p} ({type(e).__name__})', file=sys.stderr)
+    return default
 
 
 def med(xs):
@@ -68,11 +75,19 @@ def med(xs):
 
 def pct_rank(d):
     """{k: v} → {k: 0~1 백분위}, None은 None."""
+    # 같은 값은 같은 백분위(순위 구간 평균) — 입력 순서가 점수를 바꾸지 않게(12/13 두 번째 시각 GPT 지적)
     ks = sorted([k for k, v in d.items() if v is not None], key=lambda k: d[k])
     n = len(ks)
     out = {k: None for k in d}
-    for i, k in enumerate(ks):
-        out[k] = i / (n - 1) if n > 1 else .5
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and d[ks[j + 1]] == d[ks[i]]:
+            j += 1
+        r = ((i + j) / 2) / (n - 1) if n > 1 else .5
+        for k in ks[i:j + 1]:
+            out[k] = r
+        i = j + 1
     return out
 
 
@@ -314,7 +329,7 @@ def main():
     top = sorted(rows.items(), key=lambda kv: -kv[1]['score'])[:a.top]
     out = dict(asof=asof, made_by='core/council/2026-12-13-seokonomy-replan/next_scan.py', weights=W,
                f13_quarter=f13_p, n_industries=len(rows) + sum(len(v) for v in excluded.values()),
-               n_scored=len(rows), excluded=excluded,
+               n_scored=len(rows), excluded=excluded, missing_inputs=[dict(path=a_, why=b_) for a_, b_ in MISSING],
                top=[dict(sub=g, sub_ko=gko.get(g, g), **{k: (round(v, 2) if isinstance(v, float) else v)
                                                         for k, v in r.items()}) for g, r in top])
     if a.json:
@@ -322,6 +337,8 @@ def main():
             json.dump(out, f, ensure_ascii=False, indent=1)
     # 표
     print(f"기준 {asof} · 채점 업종 {len(rows)} · 제외 세 축 {len(excluded['세 축'])} / 유동성 {len(excluded['유동성·종목 수'])} / 이미 대장 {len(excluded['이미 대장'])}")
+    if MISSING:
+        print('읽지 못한 입력:', ', '.join(f'{x}({y})' for x, y in MISSING))
     print('이미 대장:', ', '.join(gko.get(g, g) for g in excluded['이미 대장']) or '없음')
     print('| # | 업종 | 점수 | 63일 초과 | 순위 21일 전→지금 | 이번 주 초과 | 50일선 위 | 거래대금 | 추정 30일(n) | 13F | 콜 | SMH 상관 | 베타 | 대장주 후보 |')
     print('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
