@@ -9,7 +9,7 @@
 
 B 먼저 — 이어받는 조건(셋 중 하나):
   ① B가 잡았다가(선점 b-<파일>) 끝내지 못하고 선점이 만료된 지 10분 넘음 + 최근 15분 B 커밋에 그 일감 흔적 없음 → B가 멈춘 것
-  ② 일감이 올라온 지(파일 이름 YYYYMMDD-HHMM, 없으면 '할 때' 시각) 20분이 지나도록 B가 잡지 않음 → B 실행기가 못 깨어남(한도)
+  ② 일감이 올라온 지(파일 이름 YYYYMMDD-HHMM, 없으면 '할 때' 시각) 60분이 지나도록(12/13 W50 마무리로 20→60) B가 잡지 않음 → B 실행기가 못 깨어남(한도)
   ③ core/b/LIMIT.json 의 until이 지금 뒤 → 전략실·석스님이 'B 한도' 표시(그동안은 바로 이어받음)
 안전장치:
   - 한 번에 일감 하나. B와 같은 선점 키라 동시에 잡지 않는다. '- 실행: B만' 일감은 줍지 않는다.
@@ -37,7 +37,7 @@ LEDGER = os.path.join(HUB, 'core', 'ops', 'ask', 'ledger')
 ROLES = os.path.join(HUB, 'core', 'models', 'roles.json')
 BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')
 ME = 'API 실행기'
-WAIT_MIN = 20
+WAIT_MIN = 60  # 12/13 W50 마무리(D-hq-2026-12-13-W50마무리 ⑧) — 20분 → 60분
 RESET_AT = '2026-12-09T19:10'  # 12/9 19:1x 깃발 되돌이 넣음 — 그 전 헛돎은 멈춤 판단에서 뺌
 GRACE_MIN = 10
 IDENT = ['-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com']
