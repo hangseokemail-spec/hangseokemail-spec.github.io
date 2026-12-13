@@ -1,6 +1,6 @@
 {
  "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
- "updated": "2026-12-13 13:42 routing-review(서버) — 성적 교체",
+ "updated": "2026-12-13 14:02 role_trial",
  "switch_rule": {
   "min_samples": 6,
   "adopt_gap_pp": 15,
@@ -34,8 +34,8 @@
   },
   "korean_final": {
    "what": "한국어 최종 글(레이더 3줄·결정판 문장)",
-   "primary": "gpt",
-   "alt": "claude_api:judge"
+   "primary": "claude_api:judge",
+   "alt": "gpt"
   },
   "code_review": {
    "what": "코드 검토(오류·비효율·보안)",
@@ -49,8 +49,8 @@
   },
   "rebuttal": {
    "what": "반론·반대 근거·맞수 판단",
-   "primary": "gpt",
-   "alt": "gemini:neon"
+   "primary": "claude_api:judge",
+   "alt": "gpt"
   },
   "polish": {
    "what": "윤문(표현 다듬기)·문장 검수 — 석코노미·브리프 초고",
@@ -125,6 +125,26 @@
    },
    "why": "오류율 primary 56% > 20% (alt 0%, 결과 72·40건)",
    "by": "routing-review"
+  },
+  {
+   "at": "2026-12-13T14:02+09:00",
+   "by": "role_trial",
+   "job": "korean_final",
+   "subject": "korean",
+   "from": "gpt",
+   "to": "claude_api:judge",
+   "why": "역할 시험 20261213-gpt_gpt-6.3-astra 한국어 글: claude:judge 4.75 vs 지금 3.0",
+   "trial": "core/models/trials/20261213-gpt_gpt-6.3-astra.json"
+  },
+  {
+   "at": "2026-12-13T14:02+09:00",
+   "by": "role_trial",
+   "job": "rebuttal",
+   "subject": "rebuttal",
+   "from": "gpt",
+   "to": "claude_api:judge",
+   "why": "역할 시험 20261213-gpt_gpt-6.3-astra 반론: claude:judge 5.0 vs 지금 4.0",
+   "trial": "core/models/trials/20261213-gpt_gpt-6.3-astra.json"
   }
  ],
  "new_model_rule": "새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B)."

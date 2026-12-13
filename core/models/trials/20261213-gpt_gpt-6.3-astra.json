@@ -1,0 +1,436 @@
+{
+ "id": "20261213-gpt_gpt-6.3-astra",
+ "incomplete": false,
+ "at": "2026-12-13T14:02+09:00",
+ "candidate": "gpt:gpt-6.3-astra",
+ "contestants": [
+  "gpt:gpt-6.3-astra",
+  "claude:judge",
+  "gpt:codex",
+  "claude:work",
+  "gemini:gemini-4-hydrogen-high",
+  "gemini:gemini-4-neon-high",
+  "gemini:gemini-4-carbon-high"
+ ],
+ "subjects": [
+  "judgment",
+  "korean",
+  "longread",
+  "code",
+  "web",
+  "rebuttal"
+ ],
+ "graders": [
+  "gemini:gemini-4-neon-high",
+  "claude:top"
+ ],
+ "table": {
+  "judgment": {
+   "gpt:gpt-6.3-astra": {
+    "status": "error",
+    "why": "채점 없음"
+   },
+   "claude:judge": {
+    "status": "error",
+    "why": "채점 없음"
+   },
+   "gpt:codex": {
+    "status": "error",
+    "why": "채점 없음"
+   },
+   "claude:work": {
+    "status": "error",
+    "why": "채점 없음"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "채점 없음"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "error",
+    "why": "채점 없음"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "채점 없음"
+   }
+  },
+  "korean": {
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 31,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.0
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 26,
+    "detail": {
+     "graders": {
+      "claude:top": 5.0
+     },
+     "aitell": [
+      "길이 733"
+     ]
+    },
+    "score": 4.75
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 23,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.0
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 17,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0
+     },
+     "aitell": []
+    },
+    "score": 4.0
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-hydrogen-high",
+    "sec": 86,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.0
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "error",
+    "why": "agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-carbon-high",
+    "sec": 501,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.0
+   }
+  },
+  "longread": {
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 14,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 11,
+    "score": 4.89,
+    "detail": {
+     "right": 36,
+     "total": 37,
+     "miss": [
+      "hike_prob_pct"
+     ]
+    }
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 14,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 15,
+    "score": 4.89,
+    "detail": {
+     "right": 36,
+     "total": 37,
+     "miss": [
+      "hike_prob_pct"
+     ]
+    }
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "ok",
+    "model": "agy:gemini-4-hydrogen-high",
+    "sec": 25,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   }
+  },
+  "code": {
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 25,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 2
+    }
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 17,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 2
+    }
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 25,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 2
+    }
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 14,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 1
+    }
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   }
+  },
+  "web": {
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 27,
+    "score": 5.0,
+    "detail": {
+     "w1": 1.0,
+     "w2": 1.0,
+     "w3": 1.0
+    }
+   },
+   "claude:judge": {
+    "status": "skip",
+    "why": "웹 도구 없음(API 클로드) — 해당 없음"
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 27,
+    "score": 5.0,
+    "detail": {
+     "w1": 1.0,
+     "w2": 1.0,
+     "w3": 1.0
+    }
+   },
+   "claude:work": {
+    "status": "skip",
+    "why": "웹 도구 없음(API 클로드) — 해당 없음"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   }
+  },
+  "rebuttal": {
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 45,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0
+     }
+    },
+    "score": 4.0
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 39,
+    "detail": {
+     "graders": {
+      "claude:top": 5.0
+     }
+    },
+    "score": 5.0
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 43,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0
+     }
+    },
+    "score": 4.0
+   },
+   "claude:work": {
+    "status": "error",
+    "why": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-neon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "skip",
+    "why": "제미나이 주간 4%p 씀(상한 3.0%p)"
+   }
+  }
+ },
+ "winners": {
+  "judgment": "채점된 답 없음",
+  "korean": "claude:judge 4.75",
+  "longread": "gpt:gpt-6.3-astra 5.0",
+  "code": "gpt:gpt-6.3-astra 4.56",
+  "web": "gpt:gpt-6.3-astra 5.0",
+  "rebuttal": "claude:judge 5.0"
+ },
+ "changes": [
+  {
+   "at": "2026-12-13T14:02+09:00",
+   "by": "role_trial",
+   "job": "korean_final",
+   "subject": "korean",
+   "from": "gpt",
+   "to": "claude_api:judge",
+   "why": "역할 시험 20261213-gpt_gpt-6.3-astra 한국어 글: claude:judge 4.75 vs 지금 3.0",
+   "trial": "core/models/trials/20261213-gpt_gpt-6.3-astra.json"
+  },
+  {
+   "at": "2026-12-13T14:02+09:00",
+   "by": "role_trial",
+   "job": "rebuttal",
+   "subject": "rebuttal",
+   "from": "gpt",
+   "to": "claude_api:judge",
+   "why": "역할 시험 20261213-gpt_gpt-6.3-astra 반론: claude:judge 5.0 vs 지금 4.0",
+   "trial": "core/models/trials/20261213-gpt_gpt-6.3-astra.json"
+  }
+ ],
+ "applied": true,
+ "notes": {},
+ "usd": 0.9468,
+ "gem_stop": "제미나이 주간 4%p 씀(상한 3.0%p)",
+ "gem_weekly_left_start": 85.0,
+ "fake": false,
+ "margin": 0.5,
+ "grader_note": "클로드 채점자는 top을 청했으나 예산판 규칙(top은 API로 안 씀)으로 judge 등급이 채점",
+ "attempt": 1
+}

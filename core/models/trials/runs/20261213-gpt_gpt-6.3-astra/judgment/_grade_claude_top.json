@@ -1,0 +1,14 @@
+{
+ "error": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)",
+ "grader": "claude:top",
+ "keymap": {
+  "A": "gpt:gpt-6.3-astra",
+  "B": "gpt:codex",
+  "C": "gemini:gemini-4-hydrogen-high",
+  "D": "gemini:gemini-4-carbon-high",
+  "E": "claude:judge",
+  "F": "claude:work",
+  "G": "gemini:gemini-4-neon-high"
+ },
+ "at": "2026-12-13T14:02:18+09:00"
+}

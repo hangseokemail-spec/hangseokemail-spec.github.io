@@ -1,0 +1,10 @@
+{
+ "skip": "제미나이 주간 4%p 씀(상한 3.0%p)",
+ "grader": "gemini:gemini-4-neon-high",
+ "keymap": {
+  "A": "gpt:gpt-6.3-astra",
+  "B": "gpt:codex",
+  "C": "claude:judge"
+ },
+ "at": "2026-12-13T14:01:55+09:00"
+}
