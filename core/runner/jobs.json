@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-13 14:40 KST",
+ "updated": "2026-12-13 20:30 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -787,6 +787,32 @@
    "mem_mb": 300,
    "mem_src": "chart-daily와 같은 분석(잼 RSS 294MB)",
    "note": "2026-12-02 O-picker-사요폐지 새 판 0단계 남은 일 ① — chart-api-weekly(판정자 A·B·C, AI) 대신 코드만 하는 주간(시세·전 종목 분석·채점·보고서 db/reviews/week-<기준일>.md, 토큰 0). A 실행기 18시 추가"
+  },
+  {
+   "name": "chart-xsig-monthly",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "공동 풀 일봉만 읽음 — 키 없음",
+   "cron": [
+    "30 0 3 * *"
+   ],
+   "late_ok_min": 600,
+   "nice": 15,
+   "mem_mb": 1000,
+   "mem_src": "추정(517종목 × 2004~ 필요한 칸만 float32 패널, 원자료 바로 버림)",
+   "timeout_min": 90,
+   "cmd": [
+    "f=chart/db/xsig/prereg/$(TZ=Asia/Seoul date +%Y-%m).json; if [ -f \"$f\" ]; then python3 chart/tools/xsig_gate.py \"$f\"; fi; python3 chart/tools/xsig_track.py"
+   ],
+   "commit": {
+    "paths": [
+     "chart/data/xsig_registry.json",
+     "chart/db/xsig"
+    ],
+    "message": "차트 보조 신호 월간 관문·채점 {kst_date}(서버)"
+   },
+   "note": "석스님 12/13 '1달에 한 번 새 방법 찾아 백테스트, 좋으면 자동 반영' — 협의 최종안 core/council/2026-12-13-chart-ta/final.md C·D. 매달 2일 Picker 월간(AI)이 사전 등록을 커밋하면 3일 02:30 관문·채점. 규칙 chart/XSIG.md · cron 3일 00:30(대행 판정, 메모리 겹침 피함)"
   },
   {
    "name": "chart-api-sayo-request",
