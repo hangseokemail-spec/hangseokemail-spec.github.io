@@ -13964,6 +13964,43 @@
    "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정]",
    "max_to": "09:30"
   },
-  "game_hours_why": "12/11 19:38 석스님 \"아이들 게임은 주말에만 1~2시간 밖에 안해.. 그 정도 메모리를 묶어놓을 이유가 없어\" — 13~21시 700M 묶음을 끔(00:00~00:00 = 게임 시간 없음, 늘 night 한도 1400M). 게임·Caddy·Nova는 seoks-memmode의 oom_score -500 보호로 메모리가 모자라면 본부 작업이 먼저 죽음. 되살리려면 이 칸을 [\"13:00\",\"21:00\"]로"
+  "game_hours_why": "12/11 19:38 석스님 \"아이들 게임은 주말에만 1~2시간 밖에 안해.. 그 정도 메모리를 묶어놓을 이유가 없어\" — 13~21시 700M 묶음을 끔(00:00~00:00 = 게임 시간 없음, 늘 night 한도 1400M). 게임·Caddy·Nova는 seoks-memmode의 oom_score -500 보호로 메모리가 모자라면 본부 작업이 먼저 죽음. 되살리려면 이 칸을 [\"13:00\",\"21:00\"]로",
+  "hold_windows": [
+   {
+    "weekdays": [
+     6
+    ],
+    "lock": "06:50",
+    "to": "07:00",
+    "max_to": "07:25",
+    "est_cap": 25,
+    "short_min": 4,
+    "exempt_prefix": [
+     "seokonomy-",
+     "brief-",
+     "frames-"
+    ],
+    "allow": [
+     "fresh-gate-brief",
+     "deploy-site",
+     "card-sync",
+     "signal-watch",
+     "mailbox-bridge",
+     "core-orders",
+     "now",
+     "numcheck-daily",
+     "top100-senti-log",
+     "fresh-propagate",
+     "late-fill-collect",
+     "feed-macro",
+     "gemini-sheet-sync",
+     "log-tail",
+     "runner-log"
+    ],
+    "locked": "core/seokonomy/locked/{date}.json",
+    "locked_days_back": 1,
+    "about": "12/13 W50(일감 20261213-1040): 석코노미 일 06:50 잠금·06:57 공개 앞에 긴 작업이 허브 저장소를 붙들어 12/13 잠금이 18분 밀림 — brief_window와 같은 규칙을 일 06:50 기준으로(예상 시간이 06:50 전에 못 끝날 작업은 07:00까지 안 시작, 07:00에 그 주 판 core/seokonomy/locked/<토>.json이 없으면 07:25까지 3분씩 더). runner.py _window_hold"
+   }
+  ]
  }
 }
