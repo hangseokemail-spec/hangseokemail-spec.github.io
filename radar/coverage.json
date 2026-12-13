@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T12:37+09:00",
+ "at": "2026-12-13T13:03+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -872,6 +872,22 @@
   "ELV": {
    "ok": true
   },
+  "NVO": {
+   "missing": [
+    "revenue",
+    "eps",
+    "capex"
+   ],
+   "filled": [
+    "gm",
+    "op_margin",
+    "rev_yoy"
+   ],
+   "na": [],
+   "src": "",
+   "yf": true,
+   "reason": "달러가 아닌 회사(DKK) — 금액·EPS는 보도자료 몫"
+  },
   "BSX": {
    "ok": true
   },
@@ -1217,12 +1233,12 @@
   }
  ],
  "counts": {
-  "filled": 71,
-  "missing": 19,
+  "filled": 74,
+  "missing": 22,
   "na": 112,
   "diff": 17,
   "sanity": 4,
-  "checked": 100,
+  "checked": 101,
   "known": 21
  }
 }
