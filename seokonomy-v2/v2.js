@@ -23,9 +23,10 @@ const when = (w, est) => w ? `${/^\d{4}-\d{2}-\d{2}$/.test(w) ? kdate(w) : esc(w
 let X = null, TB = null;
 
 function cover(x) {
-  return `<p class="sk-sample">견본 — 1호 주(12/6~12/12)를 새 틀로 다시 엮은 판입니다. 12/20(일) 07:00 2호부터 이 틀로 나갑니다.</p>
+  const smp = x.state === 'sample';   // 12/13: 견본 띠는 견본 판에만 — 공개 1호(새 틀로 고친 판)에는 안 붙임
+  return `${smp ? '<p class="sk-sample">견본 — 1호 주(12/6~12/12)를 새 틀로 다시 엮은 판입니다. 12/20(일) 07:00 2호부터 이 틀로 나갑니다.</p>' : ''}
   <section class="sk-cover"><p class="mast">SEOK<i>ONOMY</i></p>
-  <p class="sub">석코노미 · 일요일 주간지 · 견본(제${esc(x.issue)}호 주) · ${esc(x.range || '')}</p></section>`;
+  <p class="sub">석코노미 · 일요일 주간지 · ${smp ? `견본(제${esc(x.issue)}호 주)` : `제${esc(x.issue)}호`} · ${esc(x.range || '')}</p></section>`;
 }
 
 /* ---------- 한 주: 달라진 것 | 숫자 성적표(같은 높이) → 전폭 '숫자로 본 한 주 평' → 이번 호에서 처음 ---------- */
