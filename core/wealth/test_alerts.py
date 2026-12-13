@@ -479,8 +479,11 @@ def t_trigwatch(tmp, hub):
     ok(J['t5'].get('near_at') and (J['t5'].get('measure') or {}).get('dist_pct') == -2.0, '문턱 3% 안 → 가까워짐 표시')
     N = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']
     ok(len(N) == 1 and 'DDD' not in N[0]['title'] + N[0]['push'] and '행동 요령' in N[0]['title'], '가까워짐 알림 한 번(종목 0)')
-    TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=15), q=q)
-    ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']) == 1, '가까워짐은 멀어지기 전까지 한 번만')
+    TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=10), q=q)
+    ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']) == 1, '가까워짐은 같은 날엔 한 번만')
+    ok(N[0].get('tg') and 'DDD' in N[0]['tg'] and 'DDD 3% 담기' in N[0]['tg'] and '2.0%' in N[0]['tg'], '가까워짐 tg 칸: 행동 요령 내용(장부에만, 12/13 H7)')
+    ok('행동 요령 — 걸어 둔 구간 3% 안' in PU.tg_text(N) and 'DDD 3% 담기' in PU.tg_text(N), '텔레그램 개인 채팅: 행동 요령 내용까지')
+    ok(TW_.is_near({'kind': 'price', 'dist_pct': 3.5, 'vol_x': 0.5}) is False, '3% 밖이면 흔들림이 작아도 가까워짐 아님(12/13 H7)')
     A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger' and '다시' not in a['title']]
     ok(len(A) == 1 and A[0]['loud'] and '10%→5%' in A[0]['push'], '발동 알림: 강·웹 푸시 본문에 행동')
     hq = [f for f in os.listdir(os.path.join(hub, 'core/b/inbox')) if '행동알림' in f]

@@ -217,11 +217,14 @@ def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
         return 0
 
 
-# ───────────── 텔레그램(종목·비중 없이) ─────────────
+# ───────────── 텔레그램(종목·비중 없이 — 단 '가까워짐'은 12/13부터 행동 요령 내용까지, 석스님 개인 채팅) ─────────────
 def tg_text(batch):
     if any(a.get('loud') or a.get('kind') == 'trigger' for a in batch):
         return '자산관리사: 행동 알림 — 앱에서 확인 (seoks.app/wealth/)'
-    if any(a.get('kind') == 'near' for a in batch):   # 12/11 '가까워짐' — 종목 없이
+    if any(a.get('kind') == 'near' for a in batch):   # 12/11 '가까워짐' · 12/13 대행 H7: 석스님 개인 채팅이라 행동 요령 내용까지(장부 'tg' 칸)
+        body = [a['tg'] for a in batch if a.get('kind') == 'near' and a.get('tg')][:5]
+        if body:
+            return '자산관리사: 행동 요령 — 걸어 둔 구간 3% 안\n' + '\n'.join('· ' + b for b in body) + '\n(seoks.app/wealth/#act)'
         return '자산관리사: 행동 요령 확인 — 걸어 둔 구간에 가까워졌어요 (seoks.app/wealth/#act)'
     if all(a.get('kind') == 'cal' for a in batch):   # 12/11 달력 D-1 — 종목 이름은 앱 안에서만
         return '자산관리사: 내일 실적 일정 있음 — 앱에서 확인 (seoks.app/wealth/#act)'

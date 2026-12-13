@@ -20,7 +20,8 @@
        공개 hq inbox `*-wealth-행동알림.md`(id만 — 수신기가 PushNotification). '봤음'(POST /api/wealth/ack)을 누를 때까지 하루 한 번 다시(최대 3일).
 대기 중 release에 닿으면 '해제', until이 지나면 '만료'.
 12/11 화면 개편: 대기 항목마다 measure(지금 값·가격 문턱·거리 %·평소 흔들림 대비) — 이동평균·고점 조건도 가격으로 바꿈.
-'가까워짐'(문턱 3% 안 또는 하루 σ 1배 안) → 장부 알림 kind 'near'(중, 종목 없이 "행동 요령 확인") 한 번, 6% 넘게 멀어지면 다시 켬.
+'가까워짐'(가격 문턱 3% 안) → 장부 알림 kind 'near'(중) — 같은 트리거(구간)는 하루 한 번(12/13 대행 H7, 석스님 12/11 텔레그램 지시).
+  앱 푸시 제목·본문엔 종목 없이, 장부 알림 'tg' 칸에 행동 요령 내용(대상·지금 값·문턱·거리·할 일)을 적어 wealth-push가 석스님 텔레그램 개인 채팅으로만 보낸다.
 장부 항목 칸: side(buy|sell)·account·from_pct·to_pct — 판단 쪽이 씀(없으면 화면이 행동 글로 어림).
 """
 import argparse, datetime as dt, json, os, sys
@@ -162,11 +163,22 @@ NEAR_PCT, NEAR_VOL, FAR_PCT = 3.0, 1.0, 6.0
 
 
 def is_near(m):
-    """'가까워짐' — 문턱 3% 안 또는 평소 흔들림 1배 안(가격 조건만)."""
+    """'가까워짐' — 가격 문턱 3% 안(가격 조건만). 12/13 대행 H7: 석스님 지시 '3% 안이면'에 맞춰 평소 흔들림(σ) 기준은 뺌."""
     d = m.get('dist_pct')
     if d is None or m.get('kind') != 'price':
         return False
-    return abs(d) <= NEAR_PCT or (m.get('vol_x') is not None and m['vol_x'] <= NEAR_VOL)
+    return abs(d) <= NEAR_PCT
+
+
+def near_tg(x, m):
+    """텔레그램 개인 채팅용 행동 요령 한 덩이 — 장부(비공개) alerts.jsonl에만 적힘, 허브·커밋엔 안 감."""
+    lv = m.get('level')
+    rng = f"{m['lo']:g}~{m['hi']:g}" if m.get('lo') is not None and m.get('hi') is not None else (f'{lv:g}' if lv is not None else '?')
+    now = m.get('now')
+    return (f"{x.get('target')} 지금 {now if now is None else format(now, 'g')} · 걸어 둔 구간 {rng}까지 {abs(m.get('dist_pct') or 0):.1f}%\n"
+            f"  할 일: {x.get('action') or '(행동 칸 비어 있음 — 앱에서 확인)'}"
+            + (f"\n  근거: {str(x.get('basis'))[:160]}" if x.get('basis') else '')
+            + (f"\n  기한: {x.get('until')}" if x.get('until') else ''))
 
 
 def side_of(x):
@@ -252,19 +264,20 @@ def run(L, hub, data, dry=False, t=None, q=None):
             x['checked'] = B.stamp(t)
             if not hit:
                 if is_near(m):
-                    if not x.get('near_at'):
-                        x['near_at'] = B.stamp(t)
+                    if x.get('near_day') != today:   # 같은 구간은 하루 한 번(12/13 대행 H7)
+                        first = not x.get('near_day')
+                        x['near_at'], x['near_day'] = B.stamp(t), today
                         rid = B.alert_id('trigger', tid, f'near:{today}')
                         sd = side_of(x)
                         rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'near', 'target': f'trig:{tid}',
                                'trigger': tid, 'level': 'mid', 'loud': False,
                                'title': f'행동 요령 확인 — {"사는" if sd == "buy" else "줄이는" if sd == "sell" else "걸어 둔"} 구간에 가까워짐',
                                'push': f'걸어 둔 조건까지 {abs(m.get("dist_pct") or 0):.1f}% — 앱 \'행동 요령\'에서 할 일을 미리 보세요',
-                               'url': f'/wealth/#act={tid}'}
-                        if not dry and B.queue_alert(L, rec):
-                            near.append(rid)
+                               'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m)}
+                        if not dry and B.queue_alert(L, rec) and first:
+                            near.append(rid)   # hq 편지(B 깨움)는 그 트리거 첫 가까워짐 때만 — 다음 날부터는 텔레그램·앱만
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
-                    x.pop('near_at', None)   # 멀어지면 다음에 다시 가까워질 때 또 알림
+                    x.pop('near_at', None)   # 화면의 '가까워짐' 표시만 끔 — 알림은 near_day(하루 한 번)가 정함
                 continue
             x.update(state='발동', fired_at=B.stamp(t), fired_value=now_s)
             rid = B.alert_id('trigger', tid, 'fire')
