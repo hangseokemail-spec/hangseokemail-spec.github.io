@@ -15,6 +15,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -324,6 +325,13 @@ def live_summary():
 NEWS_PAGES = 60
 
 
+def _pub(url):
+    """기사 매체 = 주소 도메인(www. 뺌). metrics.source는 모두 'fiscal.ai'(중계처)라 매체를 셀 때는 이것을 쓴다(12/13 알파카 대조·대행 H4)."""
+    m = re.match(r'https?://([^/]+)', str(url or ''))
+    d = m.group(1).lower() if m else ''
+    return d[4:] if d.startswith('www.') else d
+
+
 def news(hub):
     sys.path.insert(0, HERE)
     import feed as F
@@ -355,7 +363,7 @@ def news(hub):
         ev.append({'id': f"alpaca-news-{n['id']}", 'src': 'alpaca', 'kind': 'alpaca_news', 'known_at': n['created_at'],
                    'grade': 'C', 'syms': [s.replace('.', '-') for s in (n.get('symbols') or [])][:20],
                    'title': (n.get('headline') or '')[:300], 'summary': (n.get('summary') or '')[:600],
-                   'url': n.get('url'), 'metrics': {'source': n.get('source'), 'author': n.get('author'), 'shadow': True}})
+                   'url': n.get('url'), 'metrics': {'source': n.get('source'), 'pub': _pub(n.get('url')), 'author': n.get('author'), 'shadow': True}})
     added = L.put_events(ev) if ev else 0
     if items:
         st['last'] = max(n['created_at'] for n in items if n.get('created_at'))

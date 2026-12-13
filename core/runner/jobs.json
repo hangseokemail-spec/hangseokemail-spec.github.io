@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-13 14:15 KST",
+ "updated": "2026-12-13 14:30 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -4196,6 +4196,43 @@
    "note": "O-hq-알파카: 알파카 /v1beta1/news(지난번 뒤 새 기사, 최대 500건) → 사건 장부 kind alpaca_news(비공개, 등급 C, metrics.shadow) — Paper 편집국이 get_events(kinds='alpaca_news')로 쓸 수 있는 그림자 피드, 지금 화면·앱에 안 씀. 상태는 core/data/feeds/status.json feed-alpaca-news · commit always(12/9 1917 수신기 판정): 끝 상태가 0이 아니어도 status.json 실패 줄을 허브에 올려 fail_streak 감시가 보이게.",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "알파카 키·사건 장부(서버 풀)를 읽음",
+   "env": [
+    "ALPACA_API_KEY_ID",
+    "ALPACA_API_SECRET"
+   ],
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 사건 장부 한 달 읽기)",
+   "need_1201": "아니오",
+   "name": "alpaca-cards",
+   "lane": "signal",
+   "cron": [
+    "40 6 15-19 12 *",
+    "0 10 20 12 *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/data/alpaca.py news --hub .",
+    "python3 core/data/alpaca_cards.py run --hub ."
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "core/data/alpaca/cards",
+     "core/data/feeds/status.json"
+    ],
+    "message": "alpaca-cards: 알파카 보도 급증 카드 측정 견본 {kst_date} {kst_hm}(서버) — 대행 H4",
+    "theirs": true,
+    "always": true
+   },
+   "note": "대행 H4(D-hq-2026-12-13-W50마무리 ⑥): 알파카 '보도 급증 종목' 카드 측정 견본 — 12/15~12/19 화~토 06:40 판마다 최대 5장(거르개 셋: 첫 주어·보도자료 한 뿌리·증권사는 등급·목표가만, 문턱은 importance.t_crowd 숫자 그대로) → core/data/alpaca/cards/<판>.json, 쓰임 세기 usage.json(12/20 10:00 마지막). 브리프 지면·순위·importance.py는 건드리지 않음. 12/20 일요 안건: 5판 동안 2번 미만이면 카드 끄고 시계 숫자만. 먼저 alpaca.py news로 밤사이 기사를 받음(같은 signal 줄이라 alpaca-news와 겹치지 않음).",
+   "settle": {
+    "skip": "발표형 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
    }
   },
   {
