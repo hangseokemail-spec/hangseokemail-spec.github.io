@@ -444,6 +444,13 @@ def prev_issue_delta(sat):
     prev = jload(os.path.join(HUB, 'core', 'seokonomy', 'issues', f'{(sat - dt.timedelta(days=7)).isoformat()}.json'))
     if not isinstance(prev, dict):
         return {'prev': None}
+    if str(prev.get('v') or '1') not in ('1', ''):   # v2.1 지난 호(3호부터) — '지난주와 달라진 것' 재료: 축·전제 판정, 검증대 상태, 다음 대장 카드
+        P, C, N = (prev.get(k) if isinstance(prev.get(k), dict) else {} for k in ('port', 'calls', 'next'))
+        return {'prev': (sat - dt.timedelta(days=7)).isoformat(), 'v': prev.get('v'),
+                'axes_prev': [{'axis': a.get('axis'), 'verdict': a.get('verdict')} for a in P.get('axes') or [] if isinstance(a, dict)],
+                'premises_prev': [{'id': p.get('id'), 'verdict': p.get('verdict'), 'flag': p.get('flag')} for p in P.get('premises') or [] if isinstance(p, dict)],
+                'calls_prev': [{'t': c.get('t'), 'status': c.get('status')} for c in (C.get('items') or []) + (C.get('carry') or []) if isinstance(c, dict)],
+                'cands_prev': [{'sector': c.get('sector'), 'state': c.get('state')} for c in N.get('cands') or [] if isinstance(c, dict)]}
     v = prev.get('verdict') or {}
     return {'prev': (sat - dt.timedelta(days=7)).isoformat(),
             'axes_prev': [{'axis': a.get('axis'), 'move': a.get('move')} for a in v.get('axes') or [] if isinstance(a, dict)],

@@ -36,7 +36,7 @@
 | 코드판 요지 | **seoks-ledger** `digest/out/<날짜>-am.json` | 비공개 | digest-build 05:42 → gist 없을 때 의미 쓰기 |
 | 석코노미 공개 | 허브 `core/seokonomy/issues/<토>.json` + `core/seokonomy/issues/index.json` | 공개 | `seokonomy-release` 일 06:57(12/12 석스님 결정 — 일 07:00 발행, 시각 원본은 RUN-weekly 시각표) → 화면 `seokonomy/`·가판대 `index` 어댑터 (판정 12) |
 | 석코노미 대기 | 허브 `core/seokonomy/hold/<토>/seokonomy.json` | 비공개 취급 | 예약 ④(1차 토 11:00)·A ⑥(2차 일 06:30) → `seokonomy-lock` 일 06:50 |
-| 석코노미 v2 코드 묶음(12/13 재기획 — 2호부터) | 허브 `core/seokonomy/week/<토>-pool.json`(주간 합산 아홉 칸·깊이 주제 후보 셋, `core/seokonomy/tools/week_pool.py`) · `core/seokonomy/next/<토>.json`·`next/log.jsonl`(다음 대장 2판 — 상태 넷·첫 진입 장부·2·4·8·12주 체크, `next_scan.py`) · `core/seokonomy/premises.json`(전제 12 — 만드는 중) · `core/seokonomy/inner/<토>.json`(이야기 지도·보는 눈·규칙 후보 — 지면에 안 나감, 동결 기간 그림자) | 공개(숫자·회사 이름·요지만 — 비공개 몫은 seoks-ledger `seokonomy/pool/`) | 서버 토 07:00 `seokonomy-pool`(새 — 편입·켜기는 전략실) → 예약 ④가 읽음 |
+| 석코노미 v2.1 코드 묶음(12/13 재기획·Astra 반영 — 2호부터) | 허브 `core/seokonomy/week/<토>-pool.json`(주간 합산 아홉 칸·깊이 주제 후보 셋, `core/seokonomy/tools/week_pool.py`) · `core/seokonomy/next/<토>.json`·`next/log.jsonl`(다음 대장 2판 — 상태 넷·`cards` 최대 3장(호의 `next.cands`는 이것 그대로)·`table` 선정/제외 사유·첫 진입 장부·2·4·8·12주 체크, `next_scan.py`) · `core/seokonomy/premises.json`(전제 12 — 만드는 중) · `core/seokonomy/inner/<토>.json`(이야기 지도·보는 눈·규칙 후보 — 지면에 안 나감, 동결 기간 그림자) | 공개(숫자·회사 이름·요지만 — 비공개 몫은 seoks-ledger `seokonomy/pool/`) | 서버 토 07:00 `seokonomy-pool`(새 — 편입·켜기는 전략실) → 예약 ④가 읽음 |
 
 - '비공개 취급' = 허브 안이지만 배포 묶음·가판대가 읽지 않는 곳. 보유·계좌·비중 숫자는 여기에도 쓰지 않는다(그건 seoks-ledger만).
 - 옛 S2 경로 `brief/data/editions/…`·`core/brief/lock/…`·`core/brief/weekly/…`는 **쓰지 않는다**.
@@ -308,15 +308,15 @@
 
 ## 13. 선택으로 남긴 칸(1판)
 
-`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.yesterday·seats·fallback·locked_seat`(`todo`는 2판 폐지) · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(1호 v1은 2판 11절에 이름 고정 — 모두 선택, **2호부터 v2는 13-1절**).
+`front.ticker`·`front.calendar`·`front.preds` · `hot[].window·thr·cards·conf·by·research` · `brief.yesterday·seats·fallback·locked_seat`(`todo`는 2판 폐지) · `nums.nN.tok·fmt·d·stale` · `checks.*` 세부 이름(검사 코드가 늘릴 수 있음, 화면은 안 읽어도 됨) · Wind '뜻 한 줄' `core/brief/wind_lines.json`(1호 숨김, 판정 19) · 석코노미 호 원고 칸 전부(1호 v1은 2판 11절에 이름 고정 — 모두 선택, **2호부터 v2.1은 13-1절**).
 
 - (12/7 전략실, 계정 B 검수) 예측 `by`가 미국 휴장일이면 채점은 그날 이전 마지막 거래일 값으로 한다. 쓰는 쪽은 거래일만 쓴다(RUN-front 규칙). 일별 계열 stale 기준은 그대로(하루 넘게) — 화면이 숫자마다 기준일을 보여 준다.
 
-## 13-1. 석코노미 v2 호 원고 칸 (2026-12-13 재기획 — 12/19 판(2호)부터, 이 절이 2판 11절·13절의 석코노미 칸보다 우선)
-근거 `core/council/2026-12-13-seokonomy-replan/final.md` 4절, 탭과 '얻는 것' `core/seokonomy/PLAN.md` '새 틀 v2', 쓰는 법 `core/brief/RUN-weekly.md` 'v2' 절. 1호(v:1)는 옛 칸 그대로 지난 호로 남는다 — 화면 `seokonomy/weekly.js`가 `v`로 가려 그린다(v2 그리기 `seokonomy/v2.js`).
-- **v 값**: 대기판에 `"v": 2`를 쓴다. 잠금(`weekly.py --lock`)은 v를 그대로 두고, v2면 `core/seokonomy/tools/overlap_check.py` gate를 돌린다 — 막는 것(HARD '잠금 기준'): 호 전체 문장 겹침 10% 초과 · 깊이 탭 겹침 20% 초과 · 금지 칸(`odds`·`threads`·`eye` 키, `next.cands`에 세 축 업종) · 그 주 브리프 판 없음. 탭 하나 겹침 20% 초과면 그 탭만 `{"rest": "이번 호 쉼"}`, 브리프 본문에 3번 이상 나온 후보 업종은 `next.cands`에서 뺀다. `fresh`·`seen`은 잠금이 써 넣는다(`--pre`도 같은 기준으로 검사만). 깊이 새 사실 3개 미만·검증대 새 증거 절반 미만은 경고만(Astra 외부 검토 🔴 '새 사실 3/4 규칙 폐기' — 12/13 11:50 석스님 '적극 반영', B 대화 세션 반영 중).
-- 숫자는 본문 어디서든 토큰(대기판은 ⟦⟧, 잠근 판은 `{{nN}}` + `nums`) — 1호와 같음. `// 코드`라 적은 칸은 사람이 쓰지 않는다(서버 묶음 `-tables.json`·`-pool.json`·`-next.json`에서 옮기거나 잠금이 채움).
-- 글자 수: `week.read` 250자·토큰 2개까지 · `depth` 전체 2,500자 · `depth.see.text`·`depth.contra`·`calls.frame`·`port.contra.text` 각 300자 · 검증대 카드 칸마다 80자 · `next.cands[].why` 200자·`against` 150자 · `study.parts` 합 1,500자.
+## 13-1. 석코노미 v2.1 호 원고 칸 (2026-12-13 재기획 + 같은 날 Astra 외부 검토 반영 — 12/19 판(2호)부터, 이 절이 2판 11절·13절의 석코노미 칸보다 우선)
+근거 `core/council/2026-12-13-seokonomy-replan/final.md` **맨 위 '★ v2.1' 절**(그 아래 4절 v2 틀보다 우선)·`seat-astra.md`, 탭과 '얻는 것' `core/seokonomy/PLAN.md` '새 틀 v2.1', 쓰는 법 `core/brief/RUN-weekly.md` 'v2.1' 절. **키 이름의 실례는 견본 `seokonomy-v2/sample-2026-12-12.json`**(아래 틀과 같음), 화면이 읽는 키는 `seokonomy/v2.js`. 1호(v:1)는 옛 칸 그대로 지난 호로 남는다 — 화면 `seokonomy/weekly.js`가 `v`로 가려 그린다(v2 그리기 `seokonomy/v2.js`).
+- **v 값**: 대기판에 `"v": 2`를 쓴다(v2.1도 v 값은 2 — 키로 가림). 잠금(`weekly.py --lock`)은 v를 그대로 두고 v2면 검사 셋을 더 돌린다. **막는 것(HARD)**: 금지 칸(`odds`·`threads`·`eye` 키, `next.cands`에 세 축 업종 — `overlap_check.py` gate '잠금 기준') · **숫자 연결**(`core/seokonomy/tools/numlink_check.py` — 대상·단위·지표·기간·같은 카드 다른 값, 잠금 '숫자 연결'). **고칠 것(soft — `--pre`는 1, 잠금은 막지 않고 `checks.soft`)**: `depth.hyp` 두 해석 없음 · `depth.novelty` 없음·`learned`·`differ` 빈 칸·`level` 2 미만 · `week.rethink` 빈 칸 · 맨 위 `study` · 판정 낱말이 `up·same·watch·down·hold` 밖 · `next.cands` 넷 이상·상태가 `early`·`latent` 밖·`next/<토>.json` `cards`와 다름. **보조 검사(경고만 — 옛 '새 사실 3/4'·겹침 잠금은 폐기)**: 문장 겹침 호 10%·탭 20% · 깊이 새 사실 3개 미만·검증대 새 증거 절반 미만 · 후보 업종 이름이 그 주 브리프에 3번 이상 · 그 주 브리프 판 없음(`overlap_check.py` `OVERLAP_BLOCK=False` — True면 옛 v2 막음). `fresh`·`seen`은 잠금이 써 넣는다(`--pre`는 같은 기준으로 검사만, 숫자 연결도 숫자를 끼운 사본으로 미리 돈다).
+- 숫자는 본문 어디서든 토큰(대기판은 ⟦⟧, 잠근 판은 `{{nN}}` + `nums`) — 1호와 같음. 손 숫자는 `depth.calc`(가상 계산 표)만. `// 코드`라 적은 칸은 사람이 쓰지 않는다(서버 묶음 `-tables.json`·`-pool.json`·`next/<토>.json`에서 옮기거나 잠금이 채움).
+- 글자 수: `week.read` 250자·토큰 2개까지 · `week.rethink.text` 2~3문장 · `depth` 전체 2,500자 · `depth.see.text`·`depth.contra`·`calls.frame`·`port.contra.text` 각 300자 · 검증대 카드 칸마다 80자 · `next.cands[].why` 200자·`against` 150자 · `next.study.parts` 합 1,500자.
 
 ```jsonc
 {
@@ -326,7 +326,7 @@
   "asof": "2026-12-18",            // 숫자 기준일(미국장)
   "range": "12/13~12/19",
   "state": "hold|locked|published",
-  "tabs": ["week", "depth", "calls", "port", "next", "study"],   // 순서 고정. 쉬는 탭은 빼지 않고 해당 키에 {"rest": "까닭 한 줄"}
+  "tabs": ["week", "depth", "calls", "port", "next"],   // 다섯, 순서 고정. 쉬는 탭은 빼지 않고 해당 키에 {"rest": "까닭 한 줄"}
   "headline": "…",                 // 가판대·목록용 한 문장(= depth.see.line과 같아도 됨)
   "summary": "…",                  // 카드 요약 한 문장, 한다체
 
@@ -339,35 +339,49 @@
       "rows": ["spx", "ndx", "sox", "igv", "cibr", "us10y", "us2y", "dxy", "wti", "hy_oas", "breadth50", "vix"]   // 8~12줄, 코드가 높이에 맞춰 고름
     },
     "read": "…",                    // 숫자로 본 한 주 평. 3~4문장·250자 안·토큰 2개까지
-    "first": [                      // 이번 호에서 처음 나오는 것. 3줄
-      {"text": "…", "tab": "depth"}
-    ]
+    "rethink": {"text": "…", "tab": "depth"}   // 첫 화면 '이번 주 우리가 다시 생각하게 된 것' 2~3문장 + 따라갈 탭(v2 'first'는 없음)
   },
 
   "depth": {
-    "q": "…",                       // 질문 한 문장
-    "facts": [                      // 3~4개
+    "q": "…",                       // 질문 한 문장(질문 유형: 엇갈림·전파·전환)
+    "calc": {                       // 개념을 보여 주는 가상 계산 표(있을 때). 손 숫자 허용 칸
+      "title": "…", "note": "가상 계산 — 실제 회사 숫자가 아니다",
+      "cols": ["", "기존", "…", "…"], "rows": [["판매가격", "100", "110", "112.5"]], "text": "…"
+    },
+    "facts": [                      // 3~4개. 같은 공시·사례를 인용한 리포트 여럿은 원천 사실 1
       {
         "text": "…",                // 2~3문장
         "kind": "call|report|filing|data",
         "src": "출처 이름 · 날짜",   // 회사 콜·증권사와 제목·공시 이름·자료 이름
         "fresh": true,              // 코드
-        "seen": null                // 코드. fresh가 false면 "브리프 12/11"
+        "seen": null                // 코드. fresh가 false면 "브리프 12/11에서"
       }
     ],
-    "link": ["문단", "문단"],        // 어떻게 이어지나. 2문단(12/13 판정 — 3→2)
+    "chain": [                      // 비용·이익이 공급망 층마다 어디서 멈추나
+      {"layer": "메모리 제조사", "seen": "이번 주 확인된 것(토큰)", "src": "…", "gap": "아직 모르는 것"}
+    ],
+    "hyp": [                        // 경쟁하는 두 해석 — 필수(2개)
+      {"name": "기존 해석", "says": "…", "predicts": "다음 실적에서 예상하는 것"},
+      {"name": "새 해석", "says": "…", "predicts": "…"}
+    ],
+    "novelty": {                    // 새로움 다섯 물음(편집장). learned·differ가 비면 메인에서 뺌
+      "level": 2,                   // 0 반복 · 1 새 사실 · 2 새 연결 · 3 새 이해 — 2 이상 필수, 3 목표
+      "knew": "이미 알던 것", "learned": "새로 이해한 것", "differ": "두 해석이 다르게 예상하는 것",
+      "test": "무엇으로 확인하나", "port": "투자 논리에 미치는 영향"
+    },
+    "link": ["문단", "문단"],        // 어떻게 이어지나. 2문단
     "see": {"line": "…", "text": "…"},   // 새로 보이는 것. 한 문장 + 풀이 300자 안
     "contra": "…",                  // 반대로 보는 쪽. 300자 안
     "decides": [                    // 2~4줄
       {"what": "…", "when": "2026-12-17", "est": false, "if_yes": "…", "if_no": "…", "rule": "코드가 채점할 식(없으면 null)"}
     ],
-    "picked_from": ["D2", "D1", "D3"]   // 코드 후보 가운데 고른 것 먼저(지면에 안 나감)
+    "picked_from": ["D2", "D1", "D3"]   // 배점표로 고른 것 먼저(지면에 안 나감)
   },
 
   "calls": {
-    "tone": {                       // 코드
-      "ref": "…-tables.json#calls_tone",
-      "rows": ["guide_dir", "supply_tight", "margin_q_share"], "n": 14
+    "tone": {                       // 코드(pool calls_tone)
+      "ref": "…-pool.json#calls_tone",
+      "rows": [{"label": "이익률 전망 올림·내림", "value": "10월 콜 {{n27}}·{{n28}} → …", "note": "…"}], "n": 14
     },
     "frame": "…",                   // 이번 주 콜들이 함께 그린 그림. 300자 안
     "items": [                      // 4장(12/13 판정 — 6→4)
@@ -388,28 +402,40 @@
 
   "port": {
     "axes": [                       // 3줄
-      {"axis": "ai|semi|cyber", "verdict": "up|same|down|hold", "crack": "A3 재원", "when": "2026-12-14", "line": "한 줄"}
+      {"axis": "ai|semi|cyber", "verdict": "up|same|watch|down|hold", "crack": "재원 부담", "when": "2027-01-28", "line": "한 줄"}
     ],
+    "common": {                     // 세 축이 같은 위험에 얼마나 기대나 — 점수 합산 금지
+      "q": "지금 세 축을 동시에 흔들 수 있는 가장 중요한 전제는?",
+      "answer": "…",                // 매주 답(토큰)
+      "note": "영향은 검증할 구조 가설이다",
+      "rows": [                     // 공통 전제 다섯: AI 서비스 수익화·데이터센터 투자·자금 조달 비용·AI 에이전트 확산·기업 IT 지출
+        {"premise": "AI 서비스 수익화", "ai": "…", "semi": "…", "cyber": "…", "now": "이번 주"}
+      ]
+    },
     "premises": [                   // 12줄(전제 이름·지표·문턱 원본 core/seokonomy/premises.json — 만드는 중, 없으면 견본 판 그대로)
       {
         "id": "A3", "axis": "ai",
         "premise": "재원: 현금과 신용이 투자를 감당한다",
-        "verdict": "up|same|down|hold",
-        "flag": "warn|check|null",  // warn 깨질 조짐 · check 깨짐 검토(석스님 확인 전)
-        "changed": true,            // 코드. 지난 호와 판정이 다르면 true → 화면에서 펼침
+        "verdict": "up|same|watch|down|hold",   // 강해짐·그대로·주의·약해짐·보류 — 기존 경보 조건이 기준('독립 출처 둘' 규칙 폐기)
+        "flag": "check|null",       // check = 핵심 경보 조건 검토(복합 조건 충족, 석스님 확인 전 '깨짐'이라 쓰지 않음)
+        "changed": true,            // 코드. 지난 호와 판정이 다르면 true
         "why": "…",                 // 글 근거 한 줄(카드·콜 근거 필수)
         "code": {                   // 코드
           "score": -2, "state": "far|near|hit", "dir": "to_break|away|flat",
-          "ind": "설비투자÷영업현금", "now": "{{n7}}", "line": "깨짐 문턱 설명"
+          "ind": "설비투자÷영업현금", "now": "{{n7}}", "line": "경보 조건 설명"
         },
         "when": "2027-01-28", "est": true
       }
     ],
-    "market_vote": {                // 코드. 값은 전제가 아님
+    "market_vote": {                // 코드. 값은 전제가 아님('시장 평가 변화'는 여기)
       "ref": "…-tables.json#axis_rel", "line": "한 줄(토큰)"
     },
     "contra": {"text": "…", "would_show": "…"},   // 반대측 주장 한 칸. 3~4문장·300자 안 + 한 줄
-    "scored": [                     // 채점된 예측이 있는 주에만
+    "review": [                     // 지난 판단 복기 — 최초 발행본은 고치지 않음, 판가름 전이면 result·missed·lesson null
+      {"from": "2026-12-12", "claim": "당시 판단", "alt": "반대 가설", "test": "확인 기준", "due": "2027-02-05",
+       "result": null, "missed": null, "lesson": null}
+    ],
+    "scored": [                     // 채점된 예측이 있는 주에만(선택)
       {"id": "P-seokonomy-2026-12-12-1", "claim": "…", "result": "hit|miss"}
     ],
     "locked": "잠금"
@@ -417,56 +443,59 @@
 
   "next": {
     "asof": "2026-12-18",           // 코드
-    "universe": {"scored": 64, "excluded": "세 축 업종·종목"},   // 코드
-    "cands": [                      // 0~3장. 두 주 연속 상위 10위·깃발 없음
+    "universe": {"scored": 65, "excluded": "세 축 업종·종목"},   // 코드
+    "src": "core/seokonomy/next/2026-12-19.json",                // 코드(next_scan 2판)
+    "card_rule": "초기 주도 첫째, 잠재 후보 첫째, 남은 잠재·초기 가운데 순위 첫째 순으로 세 장까지",   // 코드
+    "cands": [                      // 0~3장 = next/<토>.json cards 그대로(업종·순서) — AI가 고르거나 바꾸지 않음
       {
-        "sector": "영화·엔터테인먼트",
-        "leaders": [{"t": "DIS", "ko": "디즈니"}, {"t": "LYV", "ko": "라이브 네이션"}],   // 코드
-        "weeks": 2, "rank": 1, "score": 84.8,                                              // 코드
-        "sig": {"rs_from": 28, "rs_to": 88, "ex63": "{{n11}}", "ex5": "{{n12}}", "above50": 60, "dv": 1.10},   // 코드
-        "cross": "…",               // 돈과 추정도 같은 편인가. 코드 재료로 한 줄, 없으면 null
-        "missing": ["추정 상향", "콜 가이던스"],   // 코드
+        "sector": "통신 장비",       // 코드(cards[].sub_ko)
+        "state": "early|latent",    // 코드. 초기 주도·잠재 후보만 카드
+        "entered": "2026-12-12",    // 코드. 처음 든 날(첫 주부터 '신규 발견')
+        "rank": 4,                  // 코드. 전체 순위
+        "check": "…",               // 상태·주수·다음 체크포인트(2주 지속·4주 재검증) 한 줄
+        "leader": {"t": "CSCO", "ko": "시스코", "why": "…"},   // 대표 후보 기업 1(코드가 고름, why는 글)
+        "rival": {"t": "ANET", "ko": "아리스타", "why": "…"},   // 위협하는 경쟁사 1(코드가 고름, why는 글)
+        "sig": {"ex4_med": "{{n100}}", "breadth": 50.0, "ex4_wo_top": "{{n101}}", "rev_net": 1.0, "rev_n": 3},   // 코드 — 지표 셋(13F 없음)
         "why": "…",                 // 왜 지금. 200자 안
         "real_if": "…",             // 무엇이 확인되면 진짜인가
-        "when": "2027-01-29", "est": false,
-        "rule": "rel(px:DIS,px:SPY)>0",
-        "against": "…"              // 반대 근거. 150자 안
+        "when": "2026-12-26", "est": false,
+        "rule": null,
+        "against": "…",             // 반대 근거. 150자 안
+        "missing": ["…"]            // 코드. 빠진 입력
       }
     ],
-    "link": "…",                    // 같이 보면. 업종을 넘는 덩어리 한 문단, 없으면 null
-    "already": ["바이오"],          // 코드. 이미 대장
-    "fresh_in": ["건설 소재", "호텔·리조트·크루즈"],   // 코드. 새로 올라옴
-    "side": [{"sector": "통신 장비", "note": "세 축과 같이 움직임"}],          // 코드 깃발 + 한 줄
-    "shelter": [{"sector": "생활용품", "note": "시장이 빠진 주에 오름"}],      // 코드 깃발 + 한 줄
-    "none": null                    // 후보가 없으면 "이번 호 통과 후보 없음"
-  },
-
-  "study": {
-    "name": "영화·엔터테인먼트",     // next.cands[0].sector가 기본
-    "why_this": "…",                // 왜 이 업종을 공부하나 한 줄
-    "parts": [                      // 4~5토막, 모두 합쳐 1,500자 안
-      {"h": "가치사슬|병목|돈 버는 구조|사이클", "text": "…"}
+    "latent": [{"sector": "…", "note": "…"}],     // 카드에 못 든 잠재 후보(줄)
+    "estab": [{"sector": "…", "note": "…"}],      // 확립된 주도(줄)
+    "warn": [{"sector": "…", "note": "…"}],       // 경계 후보(줄)
+    "price_only": ["자동차", "…"],                // 코드. 실적 표본 부족 — 가격만
+    "log": [                        // 코드. 화면 '선정 기록'(전체 순위·지난주·사유 — 같은 입력이면 같은 결과)
+      {"sector": "종합 석유·가스", "prev": 1, "rank": 1, "state": "latent", "picked": true, "card": 2, "reason": "…"}
     ],
-    "signals": ["볼 신호", "볼 신호", "볼 신호"]
+    "study": {                      // '이 산업 깊게 공부하기' 상세 읽기(#next/study) — 잠재 후보 1위
+      "for": "종합 석유·가스",       // 카드 sector와 같아야 카드에 링크가 생김
+      "why_this": "…",              // 왜 이 업종을 공부하나 한 줄
+      "parts": [                    // 합쳐 1,500자 안 — 가치사슬·병목(가장 희소한 자산)·돈 버는 구조·사이클
+        {"h": "가치사슬", "text": "…"}
+      ],
+      "signals": ["볼 신호", "볼 신호", "볼 신호"]
+    },
+    "none": null                    // 후보가 없으면 "이번 호 통과 후보 없음"
   },
 
   "preds": [],                      // 예측 줄(모양은 CONTRACT 그대로). 지면에는 채점된 것만 port.scored로
   "cards": [],                      // 출처 카드(모양 1호와 같음). 지면에 안 그림
   "nums": {"n1": {"v": 0, "unit": "%", "asof": "…", "src": "…", "d": "…", "fmt": "pct2", "label": "…", "tok": "px:AVGO|d5|pct2"}},
   "checks": {                       // 코드(잠금)
-    "ok": true, "hard": [], "soft": [],
-    "overlap": {"all": 0.02, "worst": {"tab": "port.contra", "share": 0.12}},
-    "fresh": {"depth": "3/4", "calls": "4/5"},
-    "textfit": 0
+    "ok": true, "hard": [], "soft": [], "warns": [],
+    "overlap": {"all": 0.004, "worst": {"tab": "port", "share": 0.02}},   // 보조
+    "fresh": {"depth": "3/3", "calls": "4/6"}                             // 보조
   }
 }
 ```
 
 지면에 없는 내부 파일 `core/seokonomy/inner/<토>.json`: `{threads[{title,path[],react[]}], eye{right[],wrong[],why}, rule_cands[{text,from}], shadow{applied:false, top10_diff}}`.
 
-v2에서 없어진 키: `story`(one·delta·threads·eye), `depth.indepth`(claim·body·chain·means), `depth.street`, `depth.axes_table`, `depth.industry`(→`study`), `verdict`(→`port`), `next.watch`, `next.sectors`(→`next.cands`), 표의 `numbers.odds`.
-
-v2에서 없어진 키: `story`(one·delta·threads·eye), `depth.indepth`(claim·body·chain·means), `depth.street`, `depth.axes_table`, `depth.industry`(→`study`), `verdict`(→`port`), `next.watch`, `next.sectors`(→`next.cands`), 표의 `numbers.odds`. 지면에 없는 내부 파일 `core/seokonomy/inner/<토>.json`: `{threads[{title,path[],react[]}], eye{right[],wrong[],why}, rule_cands[{text,from}], shadow{applied:false, top10_diff}}`.
+v2.1에서 없어진 키: 맨 위 `study`(→ `next.study`, `name`→`for`) · `week.first`(→ `week.rethink`) · `next.leaders·weeks·score·cross·already·fresh_in·side·shelter·link`(v2 — 2판 상태 넷: `state·entered·leader·rival·check`, 줄 `latent·estab·warn·price_only`, `log`) · `next.cands[].sig`의 `rs_from·rs_to·ex63·ex5·above50·dv`(→ 지표 셋 `ex4_med·breadth·ex4_wo_top·rev_net·rev_n`). v2에서 이미 없어진 키: `story`(one·delta·threads·eye), `depth.indepth`(claim·body·chain·means), `depth.street`, `depth.axes_table`, `depth.industry`, `verdict`(→`port`), `next.watch`, `next.sectors`, 표의 `numbers.odds`.
 
 
 ## 12/11 외부 검수(GPT 종합 분석 ①~③) 반영 — 글·조건판·채점 규칙 (석스님 12/11 21:14 "받아들일거 받아들이자")

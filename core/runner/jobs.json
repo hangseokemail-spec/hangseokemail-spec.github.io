@@ -8562,6 +8562,38 @@
    "note": "석코노미 공정 일감 2·3(12/8 B 실행기, core/seokonomy/PLAN.md 2·5절): week.py — 토 08:32 본판(main)·토 20:32 본판 다시(12/12 석스님 일요일 발행·\"여유있고 깊이있게\" — 일 04:05 B 2차 마감이 토요일 낮 숫자까지 읽게)·금 18:35 예비판(pre)·목 20:50 중간판(mid, 화~목 리포트 카드만). 비공개 묶음 seoks-ledger digest/out/<토>-week.json(·-mid.json) + 드라이브 AI/석코노미/week/<토>/(계정 B 예약이 읽음) + 공개 숫자 표 core/seokonomy/week/<토>-tables.json(숫자 성적표·증권가 집계 숫자·지난 호 diff·조건판 발동 — 리포트 인용·증권사별 의견 없음). 손 실행 core/runner/kick/seokonomy-week.txt"
   },
   {
+   "name": "seokonomy-pool",
+   "lane": "paper",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 6,
+   "cron": [
+    "0 7 * * 6"
+   ],
+   "late_ok_min": 60,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/seokonomy/tools/week_pool.py --ledger \"$RUNNER_TMP/ledger\" && python3 core/seokonomy/tools/next_scan.py --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 8,
+   "commit": {
+    "paths": [
+     "core/seokonomy/week",
+     "core/seokonomy/next"
+    ],
+    "message": "seokonomy-pool: 석코노미 주간 묶음·다음 대장 채점 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "mem_mb": 120,
+   "mem_src": "추정(표준 라이브러리 + 시세 풀 읽기)",
+   "note": "석코노미 v2.1(12/13 석스님 'Astra 적극 반영' — final.md 맨 위 v2.1 절): 토 07:00 week_pool(주간 합산·깊이 후보) + next_scan 2판(상태 넷·지표 셋·13F 점수 제외·재현 기록 next/<토>.json·log.jsonl). 토 08:35 ④가 next/<토>.json cards만 카드로 씀. B 대화 세션이 넣음(석스님 '직접 만들어서 올려', 전략실 휴업 중)"
+  },
+  {
    "name": "seokonomy-agents",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

@@ -11,7 +11,10 @@
       공개 core/seokonomy/issues/<토>.json + issues/index.json {issues:[{issue,date,headline,summary,reading,range}]} (가판대 index 어댑터 칸 그대로)
 시험 모드(rehearsal/ON, today.py --slot weekly가 rehearsal): 쓰는 곳 core/brief/rehearsal/<토>/ — 공개·issues·outcomes 안 건드림.
 늦으면 쓴 데까지: 09:50에 대기판이 있으면 그대로 잠근다(빈 칸은 화면이 숨김). 대기판이 없으면 잠그지 않는다(그 주 휴간 — hq 편지는 서버 알림 몫).
-막는 것(HARD)은 셋뿐: 대기판 없음 · summary 없음·말줄임표 · 금지어(매수·매도 권유·비중·목표가 숫자). 손 숫자는 경고(주간지는 사실 칸이 따로 없음).
+막는 것(HARD): 대기판 없음 · summary 없음·말줄임표 · 금지어(매수·매도 권유·비중·목표가 숫자) · v2 '잠금 기준'(금지 칸 — overlap_check gate)
+  · '숫자 연결'(numlink_check 실패, 잠금 때). 손 숫자는 경고(주간지는 사실 칸이 따로 없음).
+v2.1(12/13 Astra 반영 — final.md 맨 위 ★ v2.1 절): 탭 다섯(공부는 next.study) · week.rethink · 깊이 hyp(필수)·novelty 다섯 물음
+  — 빠지면 '고칠 것'(soft: --pre는 1로 끝나 편집장이 고치고, 잠금은 막지 않음). 문장 겹침·새 사실 몫은 보조 경고.
 """
 import datetime as dt
 import json
@@ -24,7 +27,9 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
 PARTS = ('story', 'depth', 'verdict', 'next')
-PARTS2 = ('week', 'depth', 'calls', 'port', 'next', 'study')   # v2(12/13 재기획 final.md 결정 7 — 12/20 2호부터)
+PARTS2 = ('week', 'depth', 'calls', 'port', 'next')   # v2.1(12/13 Astra 반영 — 탭 다섯, 공부는 next.study 상세 읽기. 12/20 2호부터)
+VERDICT2 = ('up', 'same', 'watch', 'down', 'hold')     # 포트 판정 낱말: 강해짐·그대로·주의·약해짐·보류(기존 경보 조건 기준)
+CARD_STATES = ('early', 'latent')                        # 다음 대장 카드는 초기 주도·잠재 후보만(확립·경계·가격만은 줄)
 HARD = ('대기판 없음', 'summary', '금지어', '잠금 기준', '숫자 연결')   # '잠금 기준' = v2 겹침·금지 칸(overlap_check gate) · '숫자 연결' = 12/13 Astra 🔴 numlink_check 실패
 BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 때|해야)|(사|팔)(라|세요)[.!\s]|비중\s?(확대|축소|을 늘|을 줄|조절)|목표가\s?[\$\d⟦{]|손절|물타기|몰빵')
 BLIND_RE = re.compile(r'보유\s?(종목|비중|현황)|우리\s?(보유|포트|계좌)|내\s?(계좌|포트|보유)|계좌')
@@ -96,6 +101,98 @@ def parts_of(doc):
     return PARTS2 if is_v2(doc) else PARTS
 
 
+def _txt(x):
+    return x.strip() if isinstance(x, str) else ''
+
+
+def _live(doc, k):
+    """쉬지 않는 탭 dict(없거나 {'rest': …}면 None)."""
+    v = doc.get(k) if isinstance(doc, dict) else None
+    return v if isinstance(v, dict) and v and not v.get('rest') else None
+
+
+def check_v21(doc):
+    """v2.1 칸 검사(final.md 맨 위 ★ v2.1 절 · CONTRACT 13-1절) → (고칠 것[], 경고[]).
+    고칠 것은 soft — HARD 머리말이 아니라 --pre는 1로 끝나(편집장이 고침) 잠금은 막지 않는다. 깊이 탭 자체가 없으면 기존대로 '빈 칸' 경고만."""
+    fix, warn = [], []
+    if isinstance(doc.get('study'), dict) and doc['study']:
+        fix.append('v2.1 맨 위 study — 공부는 next.study{for,why_this,parts,signals}로 옮긴다(탭 다섯, 다음 대장 카드에서 여는 상세 읽기)')
+    if isinstance(doc.get('tabs'), list) and list(doc['tabs']) != list(PARTS2):
+        warn.append(f"tabs {doc['tabs']} — v2.1은 {list(PARTS2)}(순서 고정, 쉬는 탭은 빼지 않고 그 키에 rest)")
+    W = _live(doc, 'week')
+    if W is not None:
+        r = W.get('rethink')
+        if not (isinstance(r, dict) and _txt(r.get('text'))):
+            fix.append("v2.1 week.rethink{text,tab} 빈 칸 — 첫 화면 '이번 주 우리가 다시 생각하게 된 것' 2~3문장(다음 탭을 열고 싶게)")
+        elif r.get('tab') and r['tab'] not in PARTS2:
+            warn.append(f"week.rethink.tab '{r['tab']}' — {'·'.join(PARTS2)} 가운데 하나")
+        if W.get('first'):
+            warn.append("week.first — v2.1에서 없어짐('처음 나오는 것' 삭제 → week.rethink). 칸을 뺀다")
+    D = _live(doc, 'depth')
+    if D is not None:
+        hyp = [h for h in (D.get('hyp') or []) if isinstance(h, dict) and _txt(h.get('says')) and _txt(h.get('predicts'))]
+        if len(hyp) < 2:
+            fix.append(f'v2.1 depth.hyp 경쟁하는 두 해석 {len(hyp)}/2 — 필수(name·says·predicts: 각자 다음 실적에서 예상하는 것)')
+        nv = D.get('novelty') if isinstance(D.get('novelty'), dict) else {}
+        if not nv:
+            fix.append('v2.1 depth.novelty 없음 — 다섯 물음{level,knew,learned,differ,test,port}')
+        else:
+            empty = [k for k in ('learned', 'differ') if not _txt(nv.get(k))]
+            if empty:
+                fix.append(f"v2.1 depth.novelty.{'·'.join(empty)} 빈 칸 — 답하지 못하면 메인 기사에서 뺀다(질문을 바꾼다)")
+            lv = nv.get('level')
+            if not isinstance(lv, int) or isinstance(lv, bool) or lv < 2:
+                fix.append(f'v2.1 depth.novelty.level {lv!r} — 깊이는 2단계(새 연결) 이상 필수, 3단계(새 이해) 목표')
+            miss = [k for k in ('knew', 'test', 'port') if not _txt(nv.get(k))]
+            if miss:
+                warn.append(f"depth.novelty.{'·'.join(miss)} 빈 칸(다섯 물음)")
+        if not isinstance(D.get('calc'), dict):
+            warn.append('depth.calc 없음 — 개념을 보여 주는 가상 계산 표(있으면 note에 \'가상 계산\')')
+        elif '가상' not in _txt(D['calc'].get('note')):
+            warn.append("depth.calc.note에 '가상 계산' 표시가 없음 — 실제 회사 숫자로 읽히지 않게")
+        if not (D.get('chain') or []):
+            warn.append('depth.chain 없음 — 비용·이익이 공급망 층마다 어디서 멈추나(층마다 확인된 것 seen / 모르는 것 gap)')
+    Q = _live(doc, 'port')
+    if Q is not None:
+        for nm in ('axes', 'premises'):
+            for i, a in enumerate(Q.get(nm) or []):
+                if isinstance(a, dict) and a.get('verdict') not in VERDICT2:
+                    fix.append(f"v2.1 port.{nm}[{i}].verdict '{a.get('verdict')}' — {'·'.join(VERDICT2)}(강해짐·그대로·주의·약해짐·보류, 기존 경보 조건 기준)")
+        if not (isinstance(Q.get('common'), dict) and _txt(Q['common'].get('answer'))):
+            warn.append("port.common 없음 — '지금 세 축을 동시에 흔들 수 있는 가장 중요한 전제는?' 답 + 공통 전제 표(점수 합산 금지)")
+        if 'review' not in Q:
+            warn.append('port.review 없음 — 지난 판단 복기(당시 판단·반대 가설·확인 기준·결과·놓친 것·다음에 반영)')
+    N = _live(doc, 'next')
+    if N is not None:
+        cands = [c for c in (N.get('cands') or []) if isinstance(c, dict)]
+        if len(cands) > 3:
+            fix.append(f'v2.1 next.cands {len(cands)}장 — 최대 3장(초기 1위 → 잠재 1위 → 남은 잠재·초기 순위 1위)')
+        for i, c in enumerate(cands):
+            if c.get('state') not in CARD_STATES:
+                fix.append(f"v2.1 next.cands[{i}].state '{c.get('state')}' — 카드는 early·latent만(확립·경계·가격만은 estab·warn·price_only 줄)")
+            for k in ('leader', 'rival'):
+                if not isinstance(c.get(k), dict):
+                    warn.append(f'next.cands[{i}].{k} 없음 — 대표 후보 기업 1 + 위협하는 경쟁사 1')
+        scan = jload(os.path.join(ROOT, 'core', 'seokonomy', 'next', f"{doc.get('date')}.json")) if doc.get('date') else None
+        if isinstance(scan, dict) and isinstance(scan.get('cards'), list):
+            want = [str(x.get('sub_ko') or x.get('sub') or '') for x in scan['cards'] if isinstance(x, dict)]
+            have = [str(c.get('sector') or '') for c in cands]
+            if set(have) != set(want):
+                fix.append(f"v2.1 next.cands {have} ≠ next_scan 카드 {want} — 후보를 고르거나 바꾸지 않는다(next/{doc.get('date')}.json cards 그대로)")
+            elif have != want:
+                warn.append(f'next.cands 순서 {have} ≠ next_scan 카드 순서 {want}')
+        S = N.get('study')
+        if isinstance(S, dict) and S and not S.get('rest'):
+            if S.get('for') and cands and S['for'] not in {c.get('sector') for c in cands}:
+                warn.append(f"next.study.for '{S['for']}'가 카드 업종에 없음 — 카드에 '이 산업 깊게 공부하기' 링크가 안 생김")
+            n = sum(len(_txt(p.get('text'))) for p in (S.get('parts') or []) if isinstance(p, dict))
+            if n > 1500:
+                warn.append(f'next.study.parts {n}자 > 1,500자')
+        if not cands and not _txt(N.get('none')):
+            warn.append("next.cands 없음 — 후보가 없으면 next.none '이번 호 통과 후보 없음'(그런 주도 괜찮다)")
+    return fix, warn
+
+
 def check(doc, mode='pre', asof=None):
     """→ {'ok','errors','warns','stats'} — errors 중 HARD로 시작하는 것만 잠금을 막는다."""
     import numfill
@@ -116,7 +213,11 @@ def check(doc, mode='pre', asof=None):
     for p in PARTS:
         if p not in have:
             warn.append(f'{p} 빈 칸 — 화면이 그 탭을 비움')
-    body = {k: v for k, v in doc.items() if k in PARTS + ('summary', 'headline')}
+    if is_v2(doc):   # v2.1 칸(soft — 편집장 고칠 것)
+        f2, w2 = check_v21(doc)
+        err += f2
+        warn += w2
+    body ={k: v for k, v in doc.items() if k in PARTS + ('summary', 'headline')}
     bare = 0
     for path, s in _walk(body, '', []):
         m = BANNED_RE.search(s)
@@ -126,7 +227,8 @@ def check(doc, mode='pre', asof=None):
         if m and 'locked' not in path:
             err.append(f'금지어(보유) {path}: "{m.group(0)}"')
         if re.search(r'\.(url|link|id|card|cards|axis|by|date|pid)$', path) or re.search(r'preds\[\d+\]\.check', path) \
-                or re.search(r'\.(sig|code)\.|\.(rule|when|ref)$', path):   # v2 코드 칸(next.cands[].sig·port.premises[].code 등)은 코드가 채움
+                or re.search(r'\.(sig|code)\.|\.(rule|when|ref)$', path) \
+                or re.match(r'depth\.calc\.(rows|cols)', path) or re.match(r'next\.(log|card_rule|src)', path):   # v2 코드 칸(next.cands[].sig·port.premises[].code·next.log 등)은 코드가 채움, depth.calc는 '가상 계산' 손 숫자
             continue
         hits = numfill.bare_numbers(s)
         if hits:
@@ -175,8 +277,9 @@ def check(doc, mode='pre', asof=None):
 
 
 def gate_v2(doc, sat, write=False):
-    """v2 호 잠금 기준(final.md 결정 1) — 그 주 브리프 판(화~토)과 겹침·새 사실·금지 칸. → (오류 줄[], 결과 dict). v1이면 ([], None).
-    write=True면 doc 제자리에 fresh·seen을 쓰고, 탭 하나만 걸린 것은 그 탭을 '이번 호 쉼'으로, 걸린 다음 대장 후보는 뺀다."""
+    """v2 호 잠금 기준 — 그 주 브리프 판(화~토)과 겹침·새 사실·금지 칸. → (오류 줄[], 결과 dict). v1이면 ([], None).
+    v2.1(final.md ★ v2.1 절): 막는 것은 금지 칸뿐, 겹침·새 사실·후보 이름 횟수는 '보조' 경고(overlap_check OVERLAP_BLOCK=False).
+    write=True면 doc 제자리에 fresh·seen을 쓴다(OVERLAP_BLOCK=True일 때만 걸린 탭 '이번 호 쉼'·후보 빼기)."""
     if not is_v2(doc):
         return [], None
     try:
@@ -190,7 +293,7 @@ def gate_v2(doc, sat, write=False):
         return [f'잠금 기준: 겹침 검사 실패 {type(e).__name__}: {e}'[:200]], None
     errs = [f'잠금 기준: {b}' for b in g['block']]
     soft = [f'탭 빠짐 {k}: {v}' for k, v in g['drop'].items()] + [f"다음 대장 후보 빠짐 {d['sector']}: {d['why']}" for d in g['drop_cands']]
-    soft += [f'보조 {w}' for w in g.get('warn') or []]
+    soft += [w if '보조' in w else f'보조 {w}' for w in g.get('warn') or []]   # v2.1: 겹침·새 사실·후보 이름 횟수는 보조 검사(경고)
     return errs + soft, g
 
 
@@ -230,6 +333,14 @@ def cmd_pre(A):
         ge, g = gate_v2(fdoc, sat)
         res['errors'] += [e for e in ge if e.startswith('잠금 기준')]
         res['warns'] = [e for e in ge if not e.startswith('잠금 기준')] + res['warns']
+        try:   # v2.1: 잠금(일 06:50)과 같은 숫자 연결 검사를 1차·2차 푸시 전에도(숫자를 끼운 사본으로) — 잠금 쪽 줄은 그대로
+            sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', '..', 'seokonomy', 'tools')))
+            import numlink_check as NL
+            nf, nw = NL.check(fdoc)
+            res['errors'] += [f"숫자 연결 {x.get('tok')} {x.get('path')}: {x.get('why')}"[:240] for x in nf]
+            res['warns'] += [f"숫자 연결(경고) {x.get('tok')} {x.get('path')}: {x.get('why')}"[:240] for x in nw]
+        except Exception as e:  # noqa: BLE001
+            res['warns'].append(f'숫자 연결 검사 못 돎: {type(e).__name__}: {str(e)[:120]}')
         res['ok'] = not res['errors']
         if g:
             res['stats'] = dict(res.get('stats') or {}, overlap=g['overlap']['all'], fresh=g['fresh'])
@@ -453,6 +564,24 @@ def selftest():
         jsave(os.path.join(tmp, 'core', 'seokonomy', 'hold', '2026-12-19', 'seokonomy.json'), bad)
         assert cmd_lock(['--lock', '--date', '2026-12-19', '--now', '2026-12-19T09:50']) == 1
         assert cmd_lock(['--lock', '--date', '2026-12-26', '--now', '2026-12-26T09:50']) == 1   # 대기판 없음
+        # v2.1 견본(seokonomy-v2/sample-2026-12-12.json) — pre 통과, 칸이 빠지면 '고칠 것'(soft)이라 pre는 1·잠금은 통과
+        smp = os.path.join(old, 'seokonomy-v2', 'sample-2026-12-12.json')
+        if os.path.exists(smp):
+            assert cmd_pre(['--pre', '--date', '2026-12-12', '--now', '2026-12-12T10:50', '--src', smp]) == 0
+            ck = jload(os.path.join(tmp, 'core', 'seokonomy', 'check', '2026-12-12.json'))
+            assert ck['ok'] and not any(e.startswith('v2.1') for e in ck['errors']), ck['errors']
+            bad2 = jload(smp)
+            del bad2['depth']['hyp']
+            bad2['depth']['novelty']['differ'] = ''
+            bad2['week'].pop('rethink', None)
+            jsave(os.path.join(tmp, 'core', 'seokonomy', 'hold', '2027-01-02', 'seokonomy.json'), bad2)
+            assert cmd_pre(['--pre', '--date', '2027-01-02', '--now', '2027-01-02T10:50']) == 1
+            ck = jload(os.path.join(tmp, 'core', 'seokonomy', 'check', '2027-01-02.json'))
+            v21 = [e for e in ck['errors'] if e.startswith('v2.1')]
+            assert len(v21) == 3 and not [e for e in ck['errors'] if e.startswith(HARD)], ck['errors']
+            assert cmd_lock(['--lock', '--date', '2027-01-02', '--now', '2027-01-03T06:50']) == 0   # soft는 잠금을 막지 않음
+            lk = jload(os.path.join(tmp, 'core', 'seokonomy', 'locked', '2027-01-02.json'))
+            assert lk['v'] == 2 and lk['checks']['ok'] and len([e for e in lk['checks']['soft'] if e.startswith('v2.1')]) == 3
     finally:
         ROOT = old
     print('weekly selftest 통과 —', tmp)

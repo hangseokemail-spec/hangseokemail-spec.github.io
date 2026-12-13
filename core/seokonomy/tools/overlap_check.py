@@ -17,12 +17,14 @@
      그 쌍이 그 주 브리프 한 문장 안에 함께 있으면 '브리프에서 본 것'(seen=그 판 날짜), 하나도 없으면 새 사실.
      쌍이 없는 글(숫자 없음)은 새 글자 비율 ≥0.6이면 새 사실로 본다.
 
-잠금 기준(gate, 결정 1 표 — 경고로 통과시키는 길 없음)
-  · 문장 겹침 호 전체 > 10%                    → 호 전체 막힘(block)
-  · 깊이 새 사실 < 3개 · 검증대 새 증거 < 절반   → 경고만(12/13 Astra 🔴 '새 사실 3/4 규칙 폐기' — 보조 검사)
-  · 금지 칸(예측시장 odds·이야기 지도 threads·보는 눈 eye 키, next.cands에 세 축 업종) → 호 전체 막힘
-  · 칸(탭) 하나 문장 겹침 > 20%                  → 그 탭만 빠짐(drop — '이번 호 쉼')
-  · 다음 대장 후보 업종 이름이 브리프 본문에 3번 이상 → 그 후보만 빠짐
+잠금 기준(gate) — v2.1(2026-12-13 Astra 외부 검토 '적극 반영', final.md 맨 위 ★ v2.1 절 '새로움 기준' 줄):
+  새로움은 깊이 `depth.novelty` 다섯 물음(편집장 몫, weekly.py가 검사)으로 잰다. 이 파일의 재기는 모두 **보조 검사(경고)**다.
+  · 문장 겹침 호 전체 > 10% · 탭 하나 > 20%       → 경고(warn) — OVERLAP_BLOCK=True면 옛 v2대로 막음/탭 빠짐
+  · 깊이 새 사실 < 3개 · 검증대 새 증거 < 절반   → 경고(옛 '이름+숫자 쌍 3/4' 잠금은 폐기)
+  · 다음 대장 후보 업종 이름이 브리프 본문에 3번 이상 → 경고(카드는 next_scan 카드 규칙 그대로 — 같은 입력 = 같은 결과)
+  · 그 주 브리프 판 없음                          → 경고(잴 수 없음)
+  막는 것(block)은 금지 칸뿐: 예측시장 odds·이야기 지도 threads·보는 눈 eye 키, next.cands에 세 축 업종.
+  공부는 다음 대장 안 상세 읽기 `next.study`(탭 아님) — 겹침 표 이름도 'next.study'.
 {{nK}} 숫자 꼬리표는 각 판의 nums 값(d)으로 풀어 견준다.
 """
 import json
@@ -32,15 +34,16 @@ from collections import OrderedDict
 
 # 호 칸 이름(경로 앞머리 → 표 이름). 긴 앞머리가 먼저 맞는다.
 SECTIONS = [
-    # v2(12/20 2호부터) — 탭 = 경로 첫 낱말
-    ("week.changed", "week"), ("week.read", "week"), ("week.first", "week"),
-    ("depth.q", "depth"), ("depth.facts", "depth"), ("depth.link", "depth"), ("depth.see", "depth"),
-    ("depth.contra", "depth"), ("depth.decides", "depth"),
+    # v2.1(12/20 2호부터) — 탭 다섯 = 경로 첫 낱말, 공부는 next.study(다음 대장 안 상세 읽기)
+    ("week.changed", "week"), ("week.read", "week"), ("week.rethink", "week"),
+    ("depth.q", "depth"), ("depth.calc", "depth"), ("depth.facts", "depth"), ("depth.chain", "depth"),
+    ("depth.hyp", "depth"), ("depth.novelty", "depth"), ("depth.novelty.knew", None),   # '이미 알던 것'은 브리프와 겹치는 게 당연 — 재지 않음
+    ("depth.link", "depth"), ("depth.see", "depth"), ("depth.contra", "depth"), ("depth.decides", "depth"),
     ("calls.frame", "calls"), ("calls.items", "calls"), ("calls.carry", "calls"), ("calls.tone", "calls"),
-    ("port.axes", "port"), ("port.premises", "port"), ("port.market_vote", "port"), ("port.contra", "port"),
-    ("next.cands", "next"), ("next.link", "next"), ("next.already", "next"), ("next.fresh_in", "next"),
-    ("next.side", "next"), ("next.shelter", "next"),
-    ("study", "study"),
+    ("port.axes", "port"), ("port.common", "port"), ("port.premises", "port"), ("port.market_vote", "port"),
+    ("port.contra", "port"), ("port.review", "port"),
+    ("next.cands", "next"), ("next.latent", "next"), ("next.estab", "next"), ("next.warn", "next"),
+    ("next.link", "next"), ("next.study", "next.study"),   # next.log·card_rule·price_only는 코드 칸이라 재지 않음
     # v1(1호) — 칸 이름 그대로
     ("story.one", "story.one"), ("story.delta", "story.delta"), ("story.threads", "story.threads"), ("story.eye", "story.eye"),
     ("depth.indepth.chain", "depth.indepth.chain"), ("depth.indepth.contra", "depth.indepth.contra"),
@@ -52,13 +55,16 @@ SECTIONS = [
     ("summary", "summary"), ("headline", "headline"),
 ]
 TAB_MAX, ALL_MAX, FRESH_MIN = 0.20, 0.10, 3
+OVERLAP_BLOCK = False   # v2.1: 문장 겹침은 보조 검사(경고). True로 바꾸면 옛 v2(호 전체·깊이 막음, 탭 빠짐, 후보 빠짐)
+TABS = ("week", "depth", "calls", "port", "next", "next.study")
 AXIS_SECTORS = ("반도체", "소프트웨어", "사이버", "보안", "인터넷", "인터랙티브 미디어", "IT 서비스")   # 세 축 업종(next.cands 금지)
 FORBID_KEYS = ("odds", "threads", "eye")
 SKIP_KEYS = {"nums", "checks", "revisions", "url", "src", "tok", "id", "event_id",
              "kind", "ed", "area", "seat", "axis", "thread", "horizon", "confidence",
              "check", "move", "status", "layout", "state", "date", "when", "asof",
              "locked_at", "published_at", "v", "issue", "range", "t", "page", "u",
-             "fresh", "seen", "sig", "code", "ref", "rule", "est", "weeks", "rank", "score", "picked_from", "tab", "verdict", "flag"}
+             "fresh", "seen", "sig", "code", "ref", "rule", "est", "weeks", "rank", "score", "picked_from", "tab", "verdict", "flag",
+             "card_rule", "log", "entered", "due", "from", "missing"}   # v2.1 코드 칸·날짜
 # 문장 겹침 판정에서 너무 짧은 문장(제목·라벨)은 뺀다
 MIN_CHARS = 12
 
@@ -326,14 +332,17 @@ def gate(issue, eds, write=False):
     bp = _bpairs(braw, names)
     nums = issue.get("nums") or {}
     block, drop, drop_c = [], OrderedDict(), []
+    warn = []   # v2.1(12/13 Astra 🔴, 석스님 '적극 반영') — 겹침·새 사실·새 숫자 몫은 보조 검사(경고). 막는 것은 금지 칸뿐
     tot = m["total"]
     if not eds:
-        block.append("그 주 브리프 판 없음 — 겹침·새 사실을 잴 수 없음")
+        (block if OVERLAP_BLOCK else warn).append("그 주 브리프 판 없음 — 겹침·새 사실을 잴 수 없음")
     if tot["rate"] > ALL_MAX:
-        block.append(f"문장 겹침 호 전체 {tot['rate']:.0%} > {ALL_MAX:.0%}")
+        (block if OVERLAP_BLOCK else warn).append(f"문장 겹침 호 전체 {tot['rate']:.0%} > {ALL_MAX:.0%}(보조 — 겹친 문장은 우리 판단으로 다시 쓴다)")
     for sec, r in m["sections"].items():
-        if r["sent"] >= 3 and r["rate"] > TAB_MAX and sec in ("week", "depth", "calls", "port", "next", "study"):
-            if sec == "depth":
+        if r["sent"] >= 3 and r["rate"] > TAB_MAX and sec in TABS:
+            if not OVERLAP_BLOCK:
+                warn.append(f"문장 겹침 {sec} {r['rate']:.0%} > {TAB_MAX:.0%}(보조)")
+            elif sec == "depth":
                 block.append(f"깊이 문장 겹침 {r['rate']:.0%} > {TAB_MAX:.0%}(깊이가 막히면 호 전체 보류)")
             else:
                 drop[sec] = f"문장 겹침 {r['rate']:.0%} > {TAB_MAX:.0%}"
@@ -346,7 +355,6 @@ def gate(issue, eds, write=False):
         fd += fr
         if write:
             f["fresh"], f["seen"] = fr, seen
-    warn = []   # 12/13 Astra 외부 검토 🔴 '새 사실 3/4 규칙 폐기'(석스님 적극 반영) — 새 사실·새 증거 몫은 막지 않고 보조 경고로만
     if eds and len(facts) and fd < FRESH_MIN:
         warn.append(f"깊이 새 사실 {fd}/{len(facts)} < {FRESH_MIN}(보조 — 이름+숫자 쌍이 그 주 브리프에 이미 있음)")
     # 새 증거 — 검증대
@@ -373,7 +381,10 @@ def gate(issue, eds, write=False):
         heads = [w.strip() for w in re.split(r"[·,/]+", sec_name) if len(w.strip()) >= 2]   # 띄어 쓴 이름(산업 복합기업)은 통째로 센다
         cnt = max([btext.count(w) for w in heads] or [0])
         if cnt > 2:
-            drop_c.append({"sector": sec_name, "why": f"브리프 본문에 {cnt}번(2번 넘음)"})
+            if OVERLAP_BLOCK:
+                drop_c.append({"sector": sec_name, "why": f"브리프 본문에 {cnt}번(2번 넘음)"})
+            else:   # v2.1: 카드는 next_scan 카드 규칙이 정한다(재현) — 빼지 않고 알리기만
+                warn.append(f"다음 대장 후보 '{sec_name}'이 그 주 브리프 본문에 {cnt}번(보조 — 브리프와 다른 각도로 쓴다)")
     # 금지 키
     def keys(o, path=""):
         if isinstance(o, dict):
@@ -398,9 +409,14 @@ def gate(issue, eds, write=False):
 
 
 def apply(issue, res):
-    """gate 결과대로 탭·후보를 뺀다(제자리). 빠진 탭은 {'rest': '이번 호 쉼 — …'} 한 줄."""
+    """gate 결과대로 탭·후보를 뺀다(제자리 — v2.1 기본(OVERLAP_BLOCK=False)에선 뺄 것이 없음). 빠진 탭은 {'rest': '이번 호 쉼'} 한 줄.
+    'next.study'처럼 점이 든 이름은 그 안 칸만(공부 상세 읽기만 쉼, 다음 대장 탭은 그대로)."""
     for tab, why in (res.get("drop") or {}).items():
-        issue[tab] = {"rest": "이번 호 쉼"}
+        head, _, sub = tab.partition(".")
+        if sub and isinstance(issue.get(head), dict):
+            issue[head][sub] = {"rest": "이번 호 쉼"}
+        else:
+            issue[tab] = {"rest": "이번 호 쉼"}
     bad = {d["sector"] for d in res.get("drop_cands") or []}
     N = issue.get("next")
     if bad and isinstance(N, dict):
