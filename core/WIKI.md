@@ -130,7 +130,7 @@
 | 실적 레이더 · TOP100 보고서 갱신(옛 'TOP100 실적 갱신', 12/8 석스님 "명칭 통일") | 월~토 10:23 전 기업 / 22:53 상위 50 | trig_019wcgM5ADZbEonDDQ6uruvG / trig_018sTSpLZn7QL3x5988a4PG5 — 표 시세 칸은 서버 top100-px(화~토 06:40)가 매일, 예약은 실적 칸만 |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | seoks.app 배포 | 화~토 06:37·07:02·08:32, 토 07:32, 매일 10·13·16·19·22시 17분 | handover (+서버 deploy-site, 하루 10번 상한) |
-| 서버 코드 작업(토큰 0) | model-watch 09:13 · peer-model-watch 09:23(제미나이·GPT 새 모델) · role-trial(새 모델 역할 시험, 대기열 감시·22:20) · peer-ideas 금 18:00 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분(지금 판) · dg-key-retry 14:05(+60분×8 재시도, 12/03) | `core/runner/jobs.json` |
+| 서버 코드 작업(토큰 0) | model-watch 09:13 · peer-model-watch 09:23(제미나이·GPT 새 모델) · role-trial(새 모델 역할 시험, 대기열 감시·22:20) · peer-ideas 금 18:00 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분(지금 판) · dg-key-retry 14:05(+60분×8 재시도, 12/03) · union-relay 2분마다(연합 모임 장부 대화 탭 → 텔레그램 「연합 작전 중계」, signal 줄, 12/13) · union-relay-find 한 번(방 찾기, 12/13 08:56 끝) | `core/runner/jobs.json` |
 | 토큰 조사 | 일 06:53 | trig_01DLG6kQfD6Fubz24s6dkt2e |
 | **성장 정리·융합 브리핑** | 일 16:31 → 17:00 텔레그램 | trig_017QzYeBV8NMm7gnj3nTGCNt (옛 20:51 성장 정리는 12/1 끔) |
 - 예약은 **만들 때 붙은 저장소만** 쓴다. 새 저장소가 필요하면 다시 만들어야 한다. 예약 만들기·고치기·끄기는 지휘 본부만.
@@ -200,6 +200,7 @@
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) | 등록 |
 |---|---|---|---|---|---|
 | Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 | 허브 외 다수 | — | 12/1 |
+| 연합 작전 중계 (union) | A·B 공용(duet 채널 「연합-에이전트-모임」, 석스님 12/13 08:36·08:46) | 드라이브 시트 「연합 모임 장부」 대화 탭 새 줄을 텔레그램 방 「연합 작전 중계」로(막힘·끝남 바로, 나머지 30분 묶음, 키·계좌·보유 가림) | 허브 `core/notify/union_relay.py` / 서버 union-relay·union-relay-find | `core/signal/duet/inbox/` | 12/13 |
 | 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리 — duet 채널 「글로벌-리서치-브리핑」에서 12/12 넘겨받음) | 매일 아침 글로벌 리서치 한 장(석스님 전용, research.seoks.app 비밀번호) | 비공개 seoks-ledger `research/` / 05:47 trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 | 12/12 |
 | Seok's Paper 편집국 (paper) | A | Paper·SEOKONOMY | news-data·news / Paper 예약들 | `core/signal/paper/inbox/` | 11/28 |
 | 증시 풍향계 (seoks) | A | 현황판 | seoks / 05:56·일 10:47 | `core/signal/seoks/inbox/` | 11/28 |
