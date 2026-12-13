@@ -1,0 +1,92 @@
+{
+ "id": "20261213-141445-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261213-141445-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-13T14:23:56+09:00",
+ "finished": "2026-12-13T14:24:41+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "카드가 발행 뒤에 생성됐거나 같은 티커가 우연히 언급된 경우도 사용으로 집계돼, 2회 기준 판정이 뒤집힐 수 있습니다. 과거 판 재생성, 증권사 기사 귀속, 손상된 입력 처리에도 오집계 경로가 있습니다.",
+  "items": [
+   {
+    "where": "core/data/alpaca_cards.py · used_in(), tally()",
+    "issue": "핫이슈 본문에 같은 티커가 나오거나 이미 알려진 기사 URL이 출처에 있으면 카드 사용으로 집계합니다. 카드 생성 시각과 발행 시각을 대조하지 않아 발행 뒤 만든 카드도 사용으로 잡힙니다.",
+    "suggest": "유지 판정에는 발행 전에 생성된 카드의 명시적 참조나 사용 기록만 반영하세요. 티커와 URL 일치는 참고 지표로 기록하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/alpaca_cards.py · main(), make(), 카드 ID 생성",
+    "issue": "`make --edition 2026-12-15`를 다른 날 실행하면 지정한 판 날짜에 실행 시점 직전 24시간의 기사를 저장합니다. 같은 판을 재실행해 순위가 바뀌면 순번 기반 ID가 다른 종목에 재할당돼 기존 참조까지 잘못 집계됩니다.",
+    "suggest": "판 날짜에서 예정 시각인 06:40 KST를 계산해 집계 종료 시각으로 넘기고, 카드 ID는 판 날짜와 종목으로 만드세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/alpaca_cards.py · counts_for(), broker_lead(), RATING",
+    "issue": "증권사로 시작하는 제목은 `cuts`, `maintains` 같은 일반 동사만 있어도 등급 기사로 분류됩니다. 해당 분기는 평가 대상을 확인하지 않아 이벤트에 붙은 다른 종목까지 셉니다. 예를 들어 `Goldman Sachs cuts jobs`에 다른 종목 태그가 붙으면 그 종목의 보도로 잡힙니다.",
+    "suggest": "등급이나 목표가를 나타내는 표현을 확인하고, 제목에 명시된 평가 대상 회사명 또는 티커에만 집계하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/data/alpaca_cards.py · counts_for(), names_map()",
+    "issue": "회사명 첫 낱말을 `startswith`로만 비교해 `Meta`가 `Metals`로 시작하는 제목과 일치합니다. 첫 낱말이 같은 회사들도 기사에서 어느 회사를 지칭했는지 구분하지 못합니다.",
+    "suggest": "첫 낱말 뒤에 단어 경계를 적용하고, 첫 낱말을 공유하는 종목은 더 긴 회사명이나 명시적 티커로 구분하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/alpaca_cards.py · pub_of(), domain(), root_of()",
+    "issue": "`metrics.pub`가 있으면 정규화 없이 우선 사용합니다. `GlobeNewswire`, `www.globenewswire.com`, `globenewswire.com`처럼 같은 배포처를 다르게 표기하면 별개 뿌리가 돼 3곳 문턱을 넘을 수 있습니다. 출처가 비어 있으면 기사 ID마다 별개 뿌리가 생깁니다.",
+    "suggest": "배포처 별칭과 URL 호스트를 표준값으로 변환한 뒤 뿌리를 세세요. 식별할 수 없는 출처는 독립 출처 수에서 제외하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/data/alpaca_cards.py · make(), known_at 파싱",
+    "issue": "시간대가 없는 ISO 날짜나 시각은 파싱에 성공한 뒤 KST 시각과 비교하는 곳에서 `TypeError`를 일으킵니다. 해당 이벤트 한 건으로 판 전체 생성이 중단됩니다.",
+    "suggest": "파싱 직후 시간대 유무를 검사하세요. 장부 명세에 기본 시간대가 정해져 있으면 적용하고, 그 외에는 제외 건수를 기록한 뒤 다음 이벤트를 처리하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/alpaca_cards.py · jload(), tally()",
+    "issue": "카드 JSON의 경로·권한·인코딩·구문 오류가 빈 카드 배열로 처리됩니다. 브리프가 발행된 날이면 카드 파일 읽기에 실패해도 `used=0`인 완료 판으로 들어가 최종 판정을 앞당길 수 있습니다.",
+    "suggest": "읽기 실패와 정상적인 빈 카드 목록을 구분하세요. 읽기나 형식 검증에 실패한 판은 사유와 함께 `used=null`로 기록해 완료 판에서 제외하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/alpaca_cards.py · make()의 `arts[:8]`, used_in()의 URL 대조",
+    "issue": "카드 집계에는 전체 기사를 포함하지만 URL 대조에는 시간순 앞 8건만 사용합니다. 브리프가 9번째 이후 기사를 인용하면 URL 일치가 누락됩니다.",
+    "suggest": "URL 일치 지표에는 카드 집계에 포함된 전체 기사의 정규화된 URL 집합을 쓰고, 화면에 표시할 기사 목록에만 8건 제한을 적용하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/data/alpaca_cards.py · make()의 공개 JSON URL 저장",
+    "issue": "원본 기사 URL을 공개 허브에 그대로 저장합니다. 수집 URL에 서명 쿼리, 접근 토큰, 사용자 인증 정보가 들어오면 해당 값도 공개될 수 있습니다. 실제 장부에 이런 URL이 있는지는 제공된 코드로 확인할 수 없습니다.",
+    "suggest": "공개용 정규 URL을 사용하세요. URL에 인증 정보가 포함됐는지 검증하고, 쿼리는 기사 식별에 필요한 것으로 확인된 매개변수만 허용하세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/data/alpaca_cards.py · jsave()",
+    "issue": "동일한 판이나 `usage.json`을 동시에 쓰면 두 프로세스가 같은 `.tmp` 파일을 엽니다. 쓰기가 겹쳐 JSON이 손상되거나, 먼저 실행된 `os.replace`가 임시 경로를 옮겨 두 번째 저장이 실패할 수 있습니다.",
+    "suggest": "대상과 같은 디렉터리에 실행별 고유 임시 파일을 만들어 쓰고 닫은 뒤 `os.replace`로 교체하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
