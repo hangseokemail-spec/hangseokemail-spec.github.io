@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13T13:16+09:00",
+ "at": "2026-12-13T16:36+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -900,14 +900,6 @@
  },
  "diffs": [
   {
-   "t": "BRK-A",
-   "k": "revenue",
-   "ours": 74322.0,
-   "yahoo": 117593.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
    "t": "JNJ",
    "k": "capex",
    "ours": 1362.0,
@@ -1070,6 +1062,14 @@
    "yahoo": 63504.0,
    "end": "2026-09-30",
    "why": "Yahoo 매출이 자기 원가+매출총이익(64,601)과도 안 맞음 — 원문 Revenue 64,601"
+  },
+  {
+   "t": "BRK-A",
+   "k": "revenue",
+   "ours": 105647.0,
+   "yahoo": 117593.0,
+   "end": "2026-09-30",
+   "why": "원문 Total revenues 105,647 — Yahoo는 그 아래 'Investment gains' 11,946까지 더함(재빌드 뒤 값)"
   },
   {
    "t": "V",
@@ -1236,9 +1236,9 @@
   "filled": 74,
   "missing": 22,
   "na": 112,
-  "diff": 17,
+  "diff": 16,
   "sanity": 4,
   "checked": 101,
-  "known": 21
+  "known": 22
  }
 }
