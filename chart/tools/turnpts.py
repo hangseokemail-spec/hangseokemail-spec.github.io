@@ -120,6 +120,7 @@ def run(side, a):
     t0 = time.time()
     mod = importlib.import_module('turnpts_' + side + a.set)
     CANDS = mod.CANDS
+    STATES = set(getattr(mod, 'STATE', ()))
     U = json.load(open(os.path.join(ROOT, 'chart', 'db', 'universe.json')))
     tick = [x['t'] for x in U['list'] if not x.get('auto')]
     sectors = {x['t']: x.get('sector', '?') for x in U['list']}
@@ -142,7 +143,9 @@ def run(side, a):
         ev = {}
         for k, f in CANDS.items():
             try:
-                ev[k] = first_day(f(d, ctx).reindex(d.index))
+                raw = f(d, ctx).reindex(d.index)
+                # 상태형(모듈 STATE, 3차 엘더)은 켜진 날 모두가 표본 — 첫날만 처리 안 함. 독립 사건은 아래 20거래일 간격 그대로.
+                ev[k] = raw.fillna(False).astype(bool) if k in STATES else first_day(raw)
             except Exception as e:
                 fail[k] = f'{t}: {e!r}'[:200]; ev[k] = pd.Series(False, index=d.index)
         cl = calls(t)[side]
@@ -217,6 +220,11 @@ def run(side, a):
         o['p1_call2012'] = reg(P[P['date'] >= pd.Timestamp('2012-01-01')], 'ex20', e, ctrl_k + ['call'])
         o['p2_no_earn'] = reg(P[P['earn'] == 0], 'y2', e, ctrl_k)
         o['aux_p1_5d'] = {per: reg(P[m].dropna(subset=['ex5']), 'ex5', e, ctrl_k) for per, m in (('all', slice(None)), ('is', is_), ('oos', oos))}
+        if getattr(mod, 'AUX_UPFIRST', False):   # 3차 보조: 쪽과 무관하게 '위 장벽 먼저' 회귀(매도 쪽 기대 −)
+            o['aux_p2_upfirst'] = {per: reg(P[m].assign(yu=lambda X: (X['out'] == 1).astype(float)), 'yu', e, ctrl_k)
+                                   for per, m in (('all', slice(None)), ('is', is_), ('oos', oos))}
+        if k in STATES:
+            o['state'] = True
         if side == 'buy':
             o['p2_no_crash50'] = reg(P[P['dd52'] > -0.5], 'y2', e, ctrl_k)
         else:

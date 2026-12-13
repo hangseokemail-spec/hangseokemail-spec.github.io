@@ -86,6 +86,14 @@
    ],
    "timeout_min": 60,
    "note": "2026-12-14 석스님 엘더 임펄스 규칙 비교 — 사전 등록 prereg3.json index_rule_test(A·B·C·D 규칙·7월 사례·전달 글 숫자 대조, 관문 N 밖 기술 통계), 결과 chart/db/turnpts/result_elder_idx.json. 정기 반복 금지"
+  },
+  "turnpts_elder": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts_elder.py",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 90,
+   "note": "2026-12-14 석스님 엘더 임펄스 — 변곡점 3차(prereg3.json) 주봉 색 종목 패널 4개(전환·상태 × 매수·매도) + 룩어헤드 검사, 결과 chart/db/turnpts/result_elder.json"
   }
  }
 }
