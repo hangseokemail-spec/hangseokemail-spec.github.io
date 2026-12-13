@@ -247,5 +247,6 @@
 | 실적 레이더 (earnings) | B(프로젝트 「실적 트래킹」) | 미국 시총 상위 100 실적을 점·선·면으로. 모으는 것은 SEC 실적 숫자·어닝콜 녹취록·공식 자료 셋뿐, 결과는 서버 `/srv/seoks/radar/radar.db`(주 1회 드라이브 백업) | 드라이브 `AI/실적 트래킹/` | 드라이브 `AI/Seoks App/회신함/earnings/` |
 | 자료조사 (research) | B(프로젝트 「자료조사」) | 서버가 못 닿는 리포트 원천만 목록으로 알림(매일 고르기는 서버 report-pick) — 기준 `core/reports/SOURCES.md` 2-7 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/research/` |
 | 바이오인포 매뉴얼 (bioinfo) | A로 보임(프로젝트 「매뉴얼 만들기」) | 과학고 생명과학 바이오인포매틱스 실습 매뉴얼 20주제 https://seoks.app/bioinfo-manual/ — 물어보기 단추(열쇠는 브라우저에만 암호화) | hangseokemail-spec/bioinfo-manual(공개) · Actions 「매뉴얼 검사」 | `core/signal/bioinfo/inbox/` |
+| 학교 업무 (school-work) | B(프로젝트 「학교 업무」) | 업무분장 정량화(업무 무게 계획서·시뮬레이터) + 과학부장 업무 에이전트 앱 기획(사업 보드, 1단계 MVP 2027년 3월 전) — 12/6 등록 | 저장소·예약 아직 없음(기획 문서는 계정 B 비공개 아티팩트) | 드라이브 `AI/Seoks App/회신함/school-work/` |
 | 개인 변호사 (lawyer) | A | 내용 비공개 — 스킬 seoks-lawyer·드라이브 석스 변호사 자료실 | (확인 전) | 비공개 — seoks-ledger `mail/lawyer/out/` |
 - 새 줄은 등록 편지를 받은 전략실·실행기·수신기가 넣는다. '받는 길'은 그 프로젝트가 읽을 수 있는 곳: 깃허브가 붙으면 `core/signal/<이름>/inbox/`, 비공개면 seoks-ledger `mail/<이름>/out/`, 깃허브가 없으면 드라이브 `AI/Seoks App/회신함/<이름>/`. 새 프로젝트는 전략실 대화에서 먼저 `준비` 줄로 들어오고 첫 대화의 등록 편지로 독립한다(hq.md 20).
