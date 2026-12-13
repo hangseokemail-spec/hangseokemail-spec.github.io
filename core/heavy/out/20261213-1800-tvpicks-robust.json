@@ -1,0 +1,18 @@
+{
+ "id": "20261213-1800-tvpicks-robust",
+ "name": "tvpicks_robust",
+ "by": "차트 TA 협의 3차 검증",
+ "start": "2026-12-13T17:38:16+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 162,
+ "tail": [
+  "[notice] To update, run: pip install --upgrade pip",
+  "종목 517 기간 2004-01-02 ~ 2026-12-11",
+  "끝 robust 153 초"
+ ],
+ "paths": [
+  "chart/db/tvpicks"
+ ],
+ "end": "2026-12-13T17:40:58+09:00"
+}
