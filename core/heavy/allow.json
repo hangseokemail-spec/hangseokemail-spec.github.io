@@ -22,6 +22,22 @@
    ],
    "timeout_min": 90,
    "note": "2026-12-13 협의(Fable) 요구 강건성 검증 — 남은 두 신호"
+  },
+  "turnpts_buy": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts.py --side buy",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 120,
+   "note": "2026-12-13 석스님 — 변곡점(매수 바닥) 신호 백테스트, 사전 등록 chart/db/turnpts/prereg.json, 결과 chart/db/turnpts/result_buy.json"
+  },
+  "turnpts_sell": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts.py --side sell",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 120,
+   "note": "2026-12-13 석스님 — 변곡점(매도 고점) 신호 백테스트, 사전 등록 chart/db/turnpts/prereg.json, 결과 chart/db/turnpts/result_sell.json"
   }
  }
 }

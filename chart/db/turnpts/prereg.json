@@ -1,0 +1,237 @@
+{
+ "made": "2026-12-13 KST",
+ "what": "매수 변곡점(바닥)·매도 변곡점(고점) 포착 신호 사전 등록 — 돌리기 전 커밋. 수식은 각 자리 원문 그대로(구현은 chart/tools/turnpts_buy.py·turnpts_sell.py).",
+ "roles": "석스님 12/13: 후보 = Fable·아스트라 각자 / 백테스트 = Opus 2명(매수·매도) / 적용 여부 = Fable·아스트라 협의 / 적용 시 구현 Opus·검증 아스트라",
+ "measures": {
+  "P2(주)": "삼중 장벽 ±2×ATR20(Wilder, t 고정), t+1 시가 진입, 20거래일, 시가 먼저·같은 날 양쪽은 모호(실패)",
+  "P1": "t+1 시가→t+20 종가 SPY 초과, 매수 + / 매도 −"
+ },
+ "controls": "날짜 고정효과·분기 군집. RSI14·200일선 거리·12-1 모멘텀·20일 변동성·RSI<30·RSI>70 + 매수(20일 신저가·1일 −2σ·52주 낙폭) / 매도(20일 신고가·1일 +2σ·52주 낙폭)",
+ "gate": {
+  "N": 92,
+  "rule": "통과 = 모두: P2 전체 t ≥ max(3.3, 본페로니 z(0.05/N 양측)) · P2 표본 안(2004~16)·밖(2017~) 각 t≥2.5 · P1 기대 부호 t≥2.0 · 섹터 조정 P2 안·밖 각 ≥2.5 · 독립 사건(20거래일 간격) P2 t≥2.0 · 2012~ 기존 모델 콜 통제 P2 t≥2.0 · 해마다 같은 부호 ≥70%(사건 30건 이상인 해) · P2 효과 ≥2%p · P1 효과 ≥0.2%p · 사건 분기 ≥12",
+  "then": "통과 → XSIG 규칙대로 그림자(shadow)부터. 화면 표시 여부는 Fable·아스트라 협의"
+ },
+ "aux_not_counted": [
+  "실적 추정일 뺀 P2",
+  "매수: 52주 −50% 이하 뺀 P2",
+  "매도: 20일 MAE(경고 가치)",
+  "반기 군집",
+  "극값 1×ATR 근접률·MAE/MFE"
+ ],
+ "parameters": "자리가 낸 기본값 하나만 — 바꾸지 않음(바꾸면 N 증가)",
+ "buy": [
+  {
+   "id": "spring_reclaim",
+   "side": "buy",
+   "from": "Fable",
+   "name": "스프링(직전 저점을 깨고 종가로 되찾음)",
+   "formula": "pl = l.shift(1).rolling(20).min(); age = l.shift(1).rolling(20).apply(lambda x: len(x)-1-np.argmin(x), raw=True) + 1; ev = (l < pl) & (c > pl) & (c > o) & (age >= 4) & (c < c.rolling(50).mean()); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": "두 자리 모두 제안 — 정의가 달라 둘 다 등록(F: 50일선 아래·저점 4일 이상 묵음·양봉 / G: 10일 하락 뒤·종가 범위 상단 25%)",
+   "prior": "0.07"
+  },
+  {
+   "id": "spring_reclaim_g",
+   "side": "buy",
+   "from": "아스트라",
+   "name": "지지선 이탈 후 당일 회복",
+   "formula": "입력 h,l,c. S=l.shift(1).rolling(20).min(). 사건=(c.shift(1)<c.shift(11)) & (l<S) & (c>S) & (h>l) & ((c-l)/(h-l)>=0.75). 직전 20일 최저가를 장중 이탈했다가 종가가 그 지지선을 회복하고 당일 범위 상단 25%에서 마감한다.",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": 0.055
+  },
+  {
+   "id": "sell_climax",
+   "side": "buy",
+   "from": "Fable",
+   "name": "투매 절정 반전(거래량 터진 신저가에서 종가 회복)",
+   "formula": "tr = pd.concat([h-l, (h-c.shift(1)).abs(), (l-c.shift(1)).abs()], axis=1).max(axis=1); atr20 = tr.rolling(20).mean(); vol50 = v.shift(1).rolling(50).mean(); clv = (c-l)/(h-l).replace(0, np.nan); ev = (l < l.shift(1).rolling(20).min()) & (v >= 2.0*vol50) & (tr >= 1.5*atr20.shift(1)) & (clv >= 0.6) & (c < c.rolling(50).mean()); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": "0.10"
+  },
+  {
+   "id": "supply_test",
+   "side": "buy",
+   "from": "아스트라",
+   "name": "투매 저점의 저거래량 재시험",
+   "formula": "입력 h,l,c,v. A=ATR20, V=v.shift(1).rolling(50).mean(). 각 날짜 s의 투매 조건 K[s]=(l[s]<min(l[s-20:s])) & (c[s]<c[s-10]) & (v[s]>=2*V[s]) & ((h[s]-l[s])>=1.5*A[s-1]). t-15부터 t-3까지 K가 참인 가장 최근 날짜를 s로 선택한다. 없으면 거짓. 사건=(max(c[s+1:t])>=l[s]+A[s-1]) & (min(l[s+1:t])>=l[s]-0.5*A[s-1]) & (abs(l[t]-l[s])<=0.5*A[s-1]) & (v[t]<=0.5*v[s]) & ((h[t]-l[t])<(h[s]-l[s])) & (c[t]>(h[t]+l[t])/2). 슬라이스 끝은 미포함.",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": 0.035
+  },
+  {
+   "id": "night_dn_day_up",
+   "side": "buy",
+   "from": "Fable",
+   "name": "밤에 빠지고 낮에 받는 엇갈림(갭 하락 + 장중 매집)",
+   "formula": "on = np.log(o/c.shift(1)); idr = np.log(c/o); s = (on+idr).shift(10).rolling(60).std()*np.sqrt(10); ON10 = on.rolling(10).sum(); ID10 = idr.rolling(10).sum(); ev = (ON10 <= -1.0*s) & (ID10 >= 0.25*s) & (c <= 1.03*c.rolling(20).min()); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": "0.08"
+  },
+  {
+   "id": "resid_rev_quiet",
+   "side": "buy",
+   "from": "Fable",
+   "name": "조용한 잔차 급락(시장 탓 아닌 5일 낙폭, 거래량 평범)",
+   "formula": "r = c.pct_change(); rs = spy['c'].pct_change(); beta = (r.rolling(60).cov(rs)/rs.rolling(60).var()).shift(5); e = r - beta*rs; z = e.rolling(5).sum()/(e.shift(5).rolling(60).std()*np.sqrt(5)); ev = (z <= -2.5) & (v.rolling(5).mean() < 1.5*v.shift(5).rolling(50).mean()); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": "0.08"
+  },
+  {
+   "id": "residual_snapback",
+   "side": "buy",
+   "from": "아스트라",
+   "name": "시장·섹터로 설명되지 않는 급락의 반전",
+   "formula": "입력 c,spy,섹터. r=log(c/c.shift(1)), m=log(spy/spy.shift(1)). g는 당일 같은 섹터 중 해당 종목을 제외한 유효 종목의 r 단순평균으로 최소 5개 필요. 각 t에 대해 t-125~t-6의 120거래일 자료로 r=a+b*m+d*g를 OLS 추정하며 완전 관측치 100개 이상 필요. 이 회귀의 잔차 표준편차를 q로 놓고 동일 계수로 t-5~t의 e[j]=r[j]-a-b*m[j]-d*g[j]를 계산한다. 사건=(q>0) & (sum(e[t-5:t])<=-2.5*q*sqrt(5)) & (e[t]>=q) & (c[t]>c[t-1]) & (c[t-1]<c[t-11]).",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": 0.075
+  },
+  {
+   "id": "panic_rebound_loser",
+   "side": "buy",
+   "from": "Fable",
+   "name": "공포 뒤 폭 회복 때의 낙폭 과대주",
+   "formula": "bmin = breadth.rolling(10).min(); state = (vix.rolling(10).max() >= 30) & (bmin <= 0.25) & (breadth - bmin >= 0.25); dd = c/c.rolling(252).max() - 1; ev = state.reindex(c.index).fillna(False) & (dd <= -0.30); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": "0.08"
+  },
+  {
+   "id": "breadth_thrust_low",
+   "side": "buy",
+   "from": "아스트라",
+   "name": "시장 폭 급회복에 동참한 저점 종목",
+   "formula": "입력 c,l,517종목의 c. 각 종목 i를 제외하고 전일 종가가 있는 종목 중 상승 종목 수를 U, 하락 종목 수를 D로 계산한다. U+D>=100인 날에 B=U/(U+D), Z=B.ewm(span=10,adjust=False,min_periods=10).mean(). 시장 사건 T=(Z>0.615) & (Z.shift(1)<=0.615) & (Z.shift(1).rolling(10).min()<0.40). 종목 사건=T & (l.shift(1).rolling(5).min()<=l.shift(6).rolling(20).min()) & (c>c.shift(1)) & (c>c.shift(1).rolling(3).max()). 시장 폭 유효 관측이 연속되지 않으면 해당 구간을 제외한다.",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": 0.008
+  },
+  {
+   "id": "mkt_low_higher_low",
+   "side": "buy",
+   "from": "Fable",
+   "name": "시장 신저가 때 저점을 높인 낙폭 종목",
+   "formula": "spy_low = spy['c'] <= spy['c'].rolling(20).min(); mk = spy_low.rolling(3).max().astype(bool); dd = c/c.rolling(252).max() - 1; ev = mk.reindex(c.index).fillna(False) & (dd <= -0.15) & (l.rolling(5).min() > l.shift(5).rolling(20).min()) & (c > c.shift(5)); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": "0.05"
+  },
+  {
+   "id": "avwap_reclaim",
+   "side": "buy",
+   "from": "아스트라",
+   "name": "급락 기준점 이후 평균 거래가격 재탈환",
+   "formula": "입력 h,l,c,v. 각 t에서 s는 t-20~t-3 중 거래량이 가장 큰 날짜이며 동률이면 가장 최근 날짜. s가 (c[s]<c[s-1]) & (l[s]<min(l[s-20:s])) & (v[s]>=2*mean(v[s-50:s]))를 만족해야 한다. p=(h+l+c)/3. 동일한 s에 대해 W[j]=sum(p[s:j+1]*v[s:j+1])/sum(v[s:j+1])를 계산한다. 사건=모든 j=s+1~t-1에서 c[j]<=W[j]이고 c[t]>W[t]이며 c[t]>c[t-1]이고 min(l[s:t+1])<c[s-1]. 거래량 합이 0이면 제외한다.",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 +",
+   "note": null,
+   "prior": 0.04
+  }
+ ],
+ "sell": [
+  {
+   "id": "upthrust_fail",
+   "side": "sell",
+   "from": "Fable",
+   "name": "돌파 실패(직전 고점을 넘었다가 종가로 내줌)",
+   "formula": "ph = h.shift(1).rolling(60).max(); age = h.shift(1).rolling(60).apply(lambda x: len(x)-1-np.argmax(x), raw=True) + 1; ev = (h > ph) & (c < ph) & (c < o) & (age >= 4); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": "두 자리 모두 제안 — F(60일 고점·음봉) / G(20일 고점·10일 상승 뒤·종가 하단 25%) 둘 다 등록",
+   "prior": "0.05"
+  },
+  {
+   "id": "upthrust_reject",
+   "side": "sell",
+   "from": "아스트라",
+   "name": "저항선 돌파 후 당일 실패",
+   "formula": "입력 h,l,c. R=h.shift(1).rolling(20).max(). 사건=(c.shift(1)>c.shift(11)) & (h>R) & (c<R) & (h>l) & ((c-l)/(h-l)<=0.25). 직전 20일 최고가를 장중 돌파했다가 종가가 그 저항선 아래로 돌아오고 당일 범위 하단 25%에서 마감한다.",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": 0.045
+  },
+  {
+   "id": "buy_climax",
+   "side": "sell",
+   "from": "Fable",
+   "name": "매수 절정(거래량 터진 신고가에서 종가 밀림)",
+   "formula": "tr = (위와 같음); atr20 = tr.rolling(20).mean(); vol50 = v.shift(1).rolling(50).mean(); clv = (c-l)/(h-l).replace(0, np.nan); ev = (h > h.shift(1).rolling(20).max()) & (v >= 2.0*vol50) & (tr >= 1.5*atr20.shift(1)) & (clv <= 0.4) & (c.shift(1)/c.shift(21) - 1 >= 0.10); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": "0.05"
+  },
+  {
+   "id": "climax_stall",
+   "side": "sell",
+   "from": "아스트라",
+   "name": "상승 말기 대량 거래에도 가격 전진 실패",
+   "formula": "입력 h,l,c,v. A=ATR20.shift(1), V=v.shift(1).rolling(50).mean(). 사건=(c.shift(1)>c.shift(21)) & (h>=h.shift(1).rolling(20).max()) & (v>=2*V) & ((h-l)<=A) & (abs(c-c.shift(1))<=0.25*A) & (h>l) & (c<=(h+l)/2).",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": 0.025
+  },
+  {
+   "id": "night_up_day_dn",
+   "side": "sell",
+   "from": "Fable",
+   "name": "밤에 오르고 낮에 파는 엇갈림(갭 상승 + 장중 분산)",
+   "formula": "on = np.log(o/c.shift(1)); idr = np.log(c/o); s = (on+idr).shift(10).rolling(60).std()*np.sqrt(10); ON10 = on.rolling(10).sum(); ID10 = idr.rolling(10).sum(); ev = (ON10 >= 1.0*s) & (ID10 <= -0.25*s) & (c >= 0.97*c.rolling(20).max()); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": "0.08"
+  },
+  {
+   "id": "max_lottery",
+   "side": "sell",
+   "from": "Fable",
+   "name": "복권형 급등 누적(최근 한 달 최대 일간 수익 상위 5%)",
+   "formula": "r = c.pct_change(); max5 = r.rolling(21).apply(lambda x: np.sort(x)[-5:].mean(), raw=True); rank = 같은 날 517종목 백분위; ev = (rank >= 0.95) & (c > c.shift(21)); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": "0.07"
+  },
+  {
+   "id": "dist_cluster",
+   "side": "sell",
+   "from": "Fable",
+   "name": "고점 근처 분산일 누적(거래량 실린 하락일 4번 이상)",
+   "formula": "vol50 = v.shift(1).rolling(50).mean(); dday = (c <= 0.99*c.shift(1)) & (v >= 1.25*vol50); cnt = dday.rolling(25).sum(); ev = (cnt >= 4) & (c >= 0.92*c.rolling(252).max()) & (c < c.rolling(20).mean()); 사건 = ev & ~ev.shift(1, fill_value=False)",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": "0.03"
+  },
+  {
+   "id": "parabolic_break",
+   "side": "sell",
+   "from": "아스트라",
+   "name": "가속 상승 뒤 직전 이틀 저점 붕괴",
+   "formula": "입력 h,l,c. r=log(c/c.shift(1)), q=r.shift(16).rolling(60).std(ddof=1). x1=log(c.shift(11)/c.shift(16)), x2=log(c.shift(6)/c.shift(11)), x3=log(c.shift(1)/c.shift(6)). 사건=(q>0) & (x1>0) & (x2>x1) & (x3>x2) & (x3>=2*q*sqrt(5)) & (h.shift(1).rolling(3).max()>=h.shift(4).rolling(20).max()) & (c<l.shift(1).rolling(2).min()).",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": 0.04
+  },
+  {
+   "id": "sector_nonconfirm",
+   "side": "sell",
+   "from": "아스트라",
+   "name": "동종 종목 참여가 줄어든 신고가의 반전",
+   "formula": "입력 h,l,c,섹터. 각 종목 i를 제외한 같은 섹터의 유효 종목 중 c>SMA50인 비율을 B로 계산하며 최소 10개 필요. s는 t-20~t-6 중 해당 종목 h가 가장 높은 날짜이고 동률이면 가장 최근 날짜. 사건=(h[t-1]>max(h[t-21:t-1])) & (c[t-1]>c[t-21]) & (B[t-1]<=B[s]-0.15) & (c[t]<l[t-1]). B는 0~1 단위이며 s와 t-1 모두 유효해야 한다.",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": 0.035
+  },
+  {
+   "id": "failed_rally_test",
+   "side": "sell",
+   "from": "아스트라",
+   "name": "고점 대량 매도 후 약한 거래량의 재도전 실패",
+   "formula": "입력 h,l,c,v. A=ATR20, V=v.shift(1).rolling(50).mean(). 각 날짜 s에서 K[s]=(h[s]>max(h[s-20:s])) & (c[s]>c[s-10]) & (v[s]>=2*V[s]) & ((h[s]-l[s])>=1.5*A[s-1]) & (c[s]<(h[s]+l[s])/2). t-15~t-3에서 K가 참인 가장 최근 날짜를 s로 선택한다. 없으면 거짓. 사건=(min(c[s+1:t])<=h[s]-A[s-1]) & (max(h[s+1:t])<=h[s]+0.5*A[s-1]) & (abs(h[t]-h[s])<=0.5*A[s-1]) & (v[t]<=0.5*v[s]) & (c[t]<c[t-1]) & (c[t]<(h[t]+l[t])/2).",
+   "expect": "P2 +(매수: 위 장벽 먼저 / 매도: 아래 장벽 먼저), P1 −",
+   "note": null,
+   "prior": 0.02
+  }
+ ]
+}
