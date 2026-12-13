@@ -87,13 +87,13 @@
    "id": "reports",
    "name": "증권사·대학 리포트(리포트함·getfeed·네이버 리서치)",
    "collect": {
-    "job": "feed-reports 매시·tg-getfeed·core-reports·report-univ·report-feeds(feeds.json 고정 원천 — 연준·BIS·EIA·ECB·JP모건·뱅가드·SSGA·미래에셋 3칸·하나 3칸, 월 등급 feeds_grade.py)(서버 보관만 → report-pick이 국내·글로벌 판정 후 1~2편)",
+    "job": "feed-reports 매시·tg-getfeed·core-reports·report-univ·report-feeds(feeds.json 고정 원천 — 연준·BIS·EIA·ECB·JP모건·뱅가드·SSGA·미래에셋 3칸·하나 3칸, 월 등급 feeds_grade.py)(서버 보관만 → report-pick이 국내·글로벌 판정 후 1~3편)",
     "ledger_kind": "report",
     "every_h": 24
    },
    "card": {
     "prefix": "report:",
-    "where": "서버 report-card(하루 10편, 20쪽↑·미국) → pm 소화가 옮겨 적음"
+    "where": "서버 report-card(하루 1~3편 — report-pick --n 3, 20쪽↑·미국) → pm 소화가 옮겨 적음"
    },
    "use": [
     "브리프 Lens",
