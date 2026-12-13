@@ -111,7 +111,8 @@
 - **규칙 원본은 `core/seokonomy/SPEC.md` 한 장** — 다른 문서(EDITOR.md·PLAN.md·RUN-weekly.md·prompts/)는 이것을 가리킨다.
 - **발행 전 검사**: 관문 `gate_v3`·문장 사전 `style_v3`·화면 `screen_v3`(`core/seokonomy/tools/`) + 품질 채점 두 자리(페이블 + 안티그래비티).
 - **원문 번호 링크**: 원고의 꼬리표 `[@…]` → `refs_auto.py`가 번호를 달고 → `refs_lock.mjs`로 잠금.
-- **평가 기록**: `core/seokonomy/eval/`(`eval_v3.py`).
+- **평가·점검**: 평가는 서버 `seokonomy-eval`(일 07:05·토 07:40, `eval_v3.py` → `core/seokonomy/eval/`), 점검 제안은 `seokonomy-review`(일 07:20, `review_v3.py` — Claude API 한 번 → 드라이브 「AI/석코노미/점검/석코노미 점검 제N호」, 텔레그램 한 줄). 석스님은 문서 끝 '석스님 의견' 칸에 받음·뺌만 적고, 토 08:35 제작 자리가 받은 것만 SPEC에 넣는다.
+- **교정 기록**: 주중 작은 수정(표현·어색한 문장)은 `fix_log.py`로 남긴다 → 문장 사전(`style_v3.json`) 규칙이 되어 다음 호부터 검사가 잡고, 같은 실수 두 번째면 발행을 막는다. 화면·구성 실수는 점검 제안이 SPEC 13절(석스님이 매번 짚는 것)로 올리자고 안내.
 - **로직은 주중에 바꾸지 않고 주말 점검에서만** 고친다.
 
 ## 4. 연락 길 — 누가 누구에게 어떻게
