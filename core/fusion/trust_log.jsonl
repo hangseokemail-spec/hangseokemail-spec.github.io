@@ -1,2 +1,6 @@
 {"at": "2026-12-01", "subject": "lab", "area": "단기판정", "from": null, "to": 0.937, "n": 200, "hit": 0.431}
 {"at": "2026-12-08", "subject": "lab", "area": "단기판정", "from": 0.943, "to": 0.998, "n": 200, "hit": 0.497}
+{"at": "2026-12-13", "subject": "invest", "area": "bridge", "from": null, "to": 0.976, "n": 1, "hit": 0.0}
+{"at": "2026-12-13", "subject": "invest", "area": "paper", "from": null, "to": 1.0, "n": 2, "hit": 0.5}
+{"at": "2026-12-13", "subject": "invest", "area": "seokonomy", "from": null, "to": 0.935, "n": 3, "hit": 0.0}
+{"at": "2026-12-13", "subject": "invest", "area": "brief-front", "from": null, "to": 1.019, "n": 7, "hit": 0.571}
