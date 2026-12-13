@@ -1,0 +1,18 @@
+{
+ "id": "20261213-2228-turnpts-mkt",
+ "name": "turnpts_mkt",
+ "by": "변곡점 2차 시장 시점(Opus)",
+ "start": "2026-12-13T22:28:37+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 100,
+ "tail": [
+  "끝 m_gauge 90 초",
+  "끝 m_zweig 90 초",
+  "끝 mkt 90 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-13T22:30:17+09:00"
+}
