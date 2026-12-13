@@ -1,0 +1,78 @@
+{
+ "id": "20261213-124014-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261213-124014-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-13T12:44:36+09:00",
+ "finished": "2026-12-13T12:48:38+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "동결 기간 필수 구성 보호(last_of_group)와 석코노미 v2.1 전환 구조는 잘 잡혀 있으나, brief_select.py에서 12/15 적용일 이후 blend 그림자에 구제가 섞이는 버그와 축 안/밖 교체 제약 충돌로 지정 꼭지·구제가 탈락하는 경로가 있어 동결 시작 전에 손봐야 합니다. 잘린 뒷부분 외에 확인된 경계 조건·중복·저장소 비대화 위험을 함께 정리했습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/brief_select.py · 43, 284, 463, 736줄 (_MODE 'blend' · _new_on · shadows)",
+    "issue": "점수식만의 효과(구제 없음)를 분리하려고 mode='blend'를 추가하고 _rank()는 분기했지만, rescue() 실행 여부를 결정하는 _new_on(date)과 _slate()의 구제 호출부는 수정되지 않았습니다. 12/14 이전 데이터에서는 applies('brief', date)가 False라 우연히 구제가 안 돌지만, 동결이 시작되는 2026-12-15 판부터는 _MODE[0] == 'blend'가 'old'가 아니어서 _new_on(date)이 True가 되어 rescue()까지 실행되므로 shadow['blend']가 shadow['new']와 같은 결과를 내게 됩니다.",
+    "suggest": "_new_on(date) 맨 앞에서 _MODE[0] in ('old', 'blend')이면 날짜와 무관하게 False를 반환하도록 명시해 12/15 이후에도 blend 그림자에서는 rescue()가 돌지 않게 막습니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · 346~347, 496~500, 688줄 (put_asks · rescue.put)",
+    "issue": "12/15 판(lead_mode)부터는 need_off=0이고 관심 업종(ai·semi·cyber, off_axis=False) 각 1건 + 매크로·대장 업종(off_axis=True)으로 뽑히는데, put_asks와 rescue.put은 여전히 bool(s['off_axis']) == bool(off)인 슬롯끼리만 교체하면서 not last_of_group(...)까지 요구합니다. 관심 업종이 축당 1장씩만 뽑힌 날 축 안(off_axis=False) 석스님 지정 꼭지나 추가 선점 구제 카드가 들어오면, 여유가 있는 대장 업종(off_axis=True) 슬롯은 off_axis 불일치로 제외되고 다른 두 축은 last_of_group으로 막히며 같은 축 1장마저 quiet이면 교체 가능한 슬롯이 0개가 되어 지정 꼭지나 구제가 탈락합니다(지정 꼭지 탈락 시 select check 실패).",
+    "suggest": "lead_mode(_ED[0])가 참일 때는 축 밖 최소 건수 규칙을 쓰지 않으므로 put_asks와 rescue.put의 슬롯 필터를 (LM or bool(s['off_axis']) == bool(off))로 완화하고, last_of_group으로 필수 구성을 보호해 하위 대장 업종 슬롯을 교체할 수 있게 합니다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · 685~693, 704, 716~724줄 (rescue 내 L·P 1~3위 보장)",
+    "issue": "pick을 rank_score 순으로 정렬한 뒤(704줄) 1~3위 최소 1건 보장을 위해 호출하는 put(c, '선점 구제(L·P)', skip_quiet=False)가 인덱스 하한 없이 역순 탐색합니다. 4위 이하(i >= 3) 슬롯이 모두 last_of_group 등에 걸리고 1~2위(i < 3)에 같은 그룹의 중복 카드가 있으면 1~2위 고득점 카드를 덮어써 탈락시키고, 이어지는 pick.pop(j) 및 3위 삽입이 상위권 순서를 뒤섞습니다.",
+    "suggest": "716줄의 L·P 보충용 put 호출에서는 교체 대상 슬롯을 i >= 3인 하위 슬롯으로 제한해 이미 1~3위에 오른 고득점 카드를 밀어내지 않도록 막습니다.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · 865~879줄 (imp_status)",
+    "issue": "ok 조건이 applied and meas > 0 and (match or meas >= IMP_OK_MIN * max(1, len(pool)))로 되어 있어, 05:42 중요도 계산이 부분 실패해 후보 중 1장(meas=1)만 실측된 채로 지문이 일치(match=True)하면 나머지 99%가 중앙값 대체(filled)이고 top3_measured가 0이어도 ok=True(정상 적용 판)로 집계됩니다. 또한 pool을 uniq가 아닌 원본 cards로 잡아 중복·gmail 제외 카드가 많을수록 분모가 커져 shadows()의 cands와 기준이 어긋납니다.",
+    "suggest": "match가 참이어도 최소 실측 비율(meas >= IMP_OK_MIN * max(1, len(pool)))이나 top3_measured >= 1을 함께 만족할 때만 ok=True로 두고, pool도 실제 선정 후보 집합(uniq)과 같은 필터로 맞춥니다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/brief/tools/brief_select.py · 234, 237~242줄 (groups_of) 및 RUN-front.md · 78줄 (freeze_check)",
+    "issue": "groups_of(s)는 _slot에 새로 넣은 cls == '매크로'나 why.startswith('매크로')도 macro 그룹으로 인정해 last_of_group이 다른 매크로 슬롯의 교체를 허용할 수 있는데, 최종 지면(hot[]) 스키마에는 cls와 slate의 why 필드가 없습니다. freeze_check(diff 뒷부분 잘림)가 지면 hot[] 원소에 바로 groups_of를 적용하면 window가 MACRO_WIN이 아닌 cls=='매크로' 꼭지를 매크로로 인식하지 못해 필수 구성 누락 실패가 날 수 있습니다.",
+    "suggest": "freeze_check에서 지면 꼭지의 필수 구성을 판정할 때 hot[].card(또는 cards[])로 원본 카드·slate 항목의 cls와 why까지 복원해 groups_of와 동일한 기준으로 대조하는지 확인합니다.",
+    "severity": "mid",
+    "confidence": 65
+   },
+   {
+    "where": "core/brief/rules_by_date.json · 50줄 (brain_freeze)",
+    "issue": "기존에 있던 2026-12-12~2026-12-14의 value='exclude' 항목이 삭제되고 2026-12-15~2027-01-15 'freeze' 항목만 남았습니다. brain_metrics나 brain_rounds(diff에서 본문 생략)에서 FREEZE_FROM 상수 외에 edrules의 brain_freeze == 'exclude'로 시험 운전 사흘치를 걸러내는 코드가 있다면 해당 기간 판이 동결 전 비교군이나 지표 집계에 섞일 수 있습니다.",
+    "suggest": "12/12~12/14 판을 모든 지표·기준선에서 빼야 한다면 'exclude' 줄을 유지하거나, brain_metrics·brain_rounds selftest에서 12/12~12/14 날짜가 집계에서 빠지는지 검증합니다.",
+    "severity": "mid",
+    "confidence": 72
+   },
+   {
+    "where": "core/seokonomy/next/2026-12-12.json (7,803줄) · seokonomy/v2.js · seokonomy-v2/v2.js (변경 요약)",
+    "issue": "① next/<토>.json 한 파일이 7,803줄이라 매주 토요일 공개 허브 단일 저장소에 커밋되면 연간 약 40만 줄씩 쌓여 수시로 git pull --rebase를 도는 서버·에이전트 작업 시간과 배포 용량에 부담이 됩니다. ② seokonomy/v2.js(131줄 추가)와 seokonomy-v2/v2.js(77줄 수정)로 v2.1 렌더러가 두 벌이 되어 이후 스키마·표현 수정 시 두 파일이 어긋나기 쉽습니다.",
+    "suggest": "① next/<토>.json은 지면·잠금 검증에 안 쓰이는 세부 중간 배열을 빼거나 업종별 한 줄(compact) 형식으로 줄여 커밋 크기를 낮춥니다. ② seokonomy/v2.js 한 곳을 원본 렌더러로 두고 seokonomy-v2/ 견본 화면이 이를 불러 쓰도록 합칩니다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/brief/CONTRACT.md · 442줄 (port.premises[].flag) · core/brief/RUN-weekly.md · 61, 209줄",
+    "issue": "① CONTRACT.md 13-1절 JSONC 예시에서 다른 nullable 칸은 null로 적었으나 port.premises[].flag만 \"check|null\"(문자열)로 적어, 이 틀을 참고하는 기자·편집장 모델이 비경보 전제에 문자열 \"null\"을 출력할 수 있고 JS에서 if (p.flag)로 읽으면 truthy가 되어 경보 표시가 잘못 켜집니다. ② RUN-weekly.md 61줄의 week_pool.py·next_scan.py 직접 실행 안내에 6절 리허설(rehearsal/ON) 예외가 없어, 리허설 시 실제 core/seokonomy/next/<토>.json과 누적 장부 next/log.jsonl을 오염시킬 수 있습니다.",
+    "suggest": "① CONTRACT.md 442줄을 \"flag\": null // \"check\" 또는 null로 고치고 v2.js에서도 p.flag === 'check'로만 검사합니다. ② RUN-weekly.md 61·209줄에 리허설 중에는 next_scan.py 출력 경로를 rehearsal 폴더로 분리하거나 기존 next/<토>.json을 읽기만 하도록 명시합니다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
