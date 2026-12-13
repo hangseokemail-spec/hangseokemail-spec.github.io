@@ -94,6 +94,14 @@
    ],
    "timeout_min": 90,
    "note": "2026-12-14 석스님 엘더 임펄스 — 변곡점 3차(prereg3.json) 주봉 색 종목 패널 4개(전환·상태 × 매수·매도) + 룩어헤드 검사, 결과 chart/db/turnpts/result_elder.json"
+  },
+  "practice_d": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/practice_d.py",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 120,
+   "note": "2026-12-14 평소 매매 기준 — 사전 등록 prereg4.json 중 calendar_4·dip_ladder·trend_trim(담당 D, 관문 N 밖 기술 비교), 결과 chart/db/turnpts/result_practice_d.json. 정기 반복 금지"
   }
  }
 }
