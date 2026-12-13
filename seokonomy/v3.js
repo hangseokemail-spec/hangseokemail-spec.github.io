@@ -6,7 +6,7 @@
    제목(h1.v3-title)은 본문 폭(가로선)과 같은 길이로 맞춘다 — fitTitle: 한 줄로 들면 글자 크기를 폭에 맞추고, 아니면 두 줄로 나눠 두 줄 다 폭에 맞춘다. */
 window.SKV3 = (() => {
   const T = s => s == null ? '' : String(s);
-  const F = (s, N) => fillNums(T(s), N);
+  const F = (s, N) => fillNums(T(s), N).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, g) => g.split(/\s*,\s*/).map(n => `<a class="v3-ref sup" data-ref="${n}" href="#">${n}</a>`).join(''));   // [1]·[2,3] → 원문 번호 링크
   const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
   const P = (v, N, cls) => arr(v).flatMap(s => T(s).split(/\n\s*\n/)).filter(s => s.trim()).map(s => `<p${cls ? ` class="${cls}"` : ''}>${F(s, N)}</p>`).join('');
   const H = (s, N) => s ? `<h2 class="v3-h">${F(s, N)}</h2>` : '';
@@ -46,6 +46,7 @@ window.SKV3 = (() => {
   function render(id, x, TB) {
     const N = x.nums || {};
     const tab = (x.tabs || []).find(t => t.id === id) || (x.tabs || [])[0];
+    ENC = x.refs_enc || null; if (ENC && ENC !== REFS) { REFS = ENC; URLS = null; } CUR = tab.id;
     if (!tab) return '<p>이 호를 읽지 못했습니다.</p>';
     const first = tab === (x.tabs || [])[0];
     const title = first && x.title ? x.title : tab.title;
@@ -63,27 +64,73 @@ window.SKV3 = (() => {
     for (const b of blocks) { if (b.t === 'h') { cur = {h: b, blocks: []}; secs.push(cur); } else if (cur) cur.blocks.push(b); else intro.push(b); }
     const watches = blocks.filter(b => b.t === 'watch'), srcs = blocks.filter(b => b.t === 'src');
     const keep = b => b.t !== 'watch' && b.t !== 'src';
-    const reg = (k, html) => { OV[k] = html; return k; };   // 창에 띄울 글을 열쇠로 둠
-    const firstP = arr => { const p = arr.find(b => b.t === 'p' || b.t === 'est'); const t = p ? arr_(p.text)[0] : ''; return T(t); };
+    const reg = (k, html, long) => { OV[k] = {html, long}; return k; };   // 창에 띄울 글을 열쇠로 둠(long이면 화면 전체 읽기)
     const more = (k, label) => `<button class="v3-more" data-ov="${k}">${label || '자세히'} ›</button>`;
-    const wrows = watches.flatMap(w => arr(w.rows)), WMAX = 4;   // 왼쪽 단이 한 화면을 넘지 않게 넷까지, 나머지는 '전부 보기'
+    const textLen = arr => arr.reduce((n, b) => n + JSON.stringify(b.text || b.rows || b.items || '').length, 0);
+    /* 카드 채우기: 요약(short) 뒤에 본문 문단을 '통째로' 들어가는 만큼 보인다(fitWide가 잼 — 문단을 자르지 않음) */
+    const fillPs = arr => arr.filter(b => b.t === 'p' || b.t === 'est').flatMap(b => arr_(b.text).flatMap(t => T(t).split(/\n\s*\n/))).filter(t => t.trim())
+      .map(t => `<p class="v3-fp">${F(t, N)}</p>`).join('');
+    const wrows = watches.flatMap(w => arr(w.rows)), WMAX = 5;   // 12/13 15:22 "5개 정도까지"
     const wlist = wrows.length ? `<div class="v3-wl"><h3 class="v3-th">앞으로 볼 것</h3>${wrows.slice(0, WMAX).map((r, i) =>
       `<button class="v3-wli" data-ov="${reg('w' + i, BL.watch({h: '앞으로 볼 것', rows: [r]}, N))}"><b>${F(r.what, N)}</b>${r.when ? `<span>${F(r.when, N)}</span>` : ''}</button>`).join('')}${wrows.length > WMAX ? `<p class="v3-srcbtn">${more(reg('wall', BL.watch({h: '앞으로 볼 것', rows: wrows}, N)), `전부 보기(${wrows.length})`)}</p>` : ''}</div>` : '';
     const srcBtn = srcs.length ? `<p class="v3-srcbtn">${more(reg('src', srcs.map(R).join('')), '출처')}</p>` : '';
+    const refBtn = (tab.refs || []).length ? `<p class="v3-srcbtn">${more(reg('refs', refsHtml(tab.refs)), `원문 ${tab.refs.length}편`)}</p>` : '';
+    const secHtml = c => H(c.h.text, N) + c.blocks.filter(keep).map(R).join('');
     if (tab.id === 'week') {
       const pair = blocks.find(b => b.t === 'pair');
       const pre = intro.filter(b => b !== pair && keep(b));
       const col = secs[0];
-      const colHtml = col ? `<div class="v3-card v3-col">${H(col.h.text, N)}<p class="v3-short">${F(col.h.short || firstP(col.blocks), N)}</p>${more(reg('col', H(col.h.text, N) + col.blocks.filter(keep).map(R).join('')), '칼럼 전문')}</div>` : '';
+      const colHtml = col ? `<div class="v3-card v3-col v3-fill">${H(col.h.text, N)}${col.h.short ? `<p class="v3-short">${F(col.h.short, N)}</p>` : ''}<div class="v3-fps">${fillPs(col.blocks)}</div>${more(reg('col', secHtml(col), true), '칼럼 전문')}</div>` : '';
       return `<article class="v3 v3w week"><div class="v3c v3c1">${head}${pair && pair.left ? side(pair.left, N, TB) : ''}</div>
         <div class="v3c v3c2">${pair && pair.right ? side(pair.right, N, TB) : ''}${pre.map(R).join('')}</div>
-        <div class="v3c v3c3">${colHtml}${wlist}${srcBtn}${react(x)}</div></article>`;
+        <div class="v3c v3c3">${colHtml}${wlist}${srcBtn}${refBtn}${react(x)}</div></article>`;
     }
-    const leadTxt = tab.lead || firstP(intro);
-    const leadCard = `<div class="v3-card v3-lead"><p class="v3-short">${F(leadTxt, N)}</p>${intro.filter(keep).length ? more(reg('intro', intro.filter(keep).map(R).join('')), '처음부터 읽기') : ''}</div>`;
-    const cards = secs.map((c, i) => `<div class="v3-card"><p class="v3-cn">${i + 1}</p>${H(c.h.text, N)}<p class="v3-short">${F(c.h.short || firstP(c.blocks), N)}</p>${more(reg('s' + i, H(c.h.text, N) + c.blocks.filter(keep).map(R).join('')))}</div>`).join('');
-    return `<article class="v3 v3w"><div class="v3c v3c1">${head}${wlist}${srcBtn}</div>
+    /* 왼쪽 단: 앞으로 볼 것이 있는 탭(길목)은 목록, 없는 탭은 머리 절(입구 글)을 통째로 — 12/13 15:22 "넷앱 얘기를 앞으로 볼 것 자리에" */
+    const introK = intro.filter(keep);
+    const left = wlist ? wlist : (introK.length ? `<div class="v3-intro v3-fill"><div class="v3-fps">${introK.map(R).join('')}</div>${more(reg('intro', introK.map(R).join(''), textLen(introK) > 1100), '이어 읽기')}</div>` : '');
+    const leadCard = wlist ? `<div class="v3-card v3-lead"><p class="v3-short">${F(tab.lead || '', N)}</p>${introK.length ? more(reg('intro', introK.map(R).join(''), textLen(introK) > 1100), '처음부터 읽기') : ''}</div>` : '';
+    const cards = secs.map((c, i) => `<div class="v3-card v3-fill"><p class="v3-cn">${i + 1}</p>${H(c.h.text, N)}${c.h.short ? `<p class="v3-short">${F(c.h.short, N)}</p>` : ''}<div class="v3-fps">${c.h.teaser ? `<p class="v3-fp">${F(c.h.teaser, N)}</p>` : fillPs(c.blocks)}</div>${more(reg('s' + i, secHtml(c), textLen(c.blocks) > 1100))}</div>`).join('');
+    return `<article class="v3 v3w${wlist ? '' : ' nolead'}"><div class="v3c v3c1">${head}${left}${srcBtn}${refBtn}</div>
       <div class="v3c v3-board n${secs.length}">${leadCard}${cards}</div></article>`;
+  }
+  /* 원문 링크(12/13 15:22 "번호로 원문 링크, 비번 친 사람만, 한 번 넣으면 그 기기에서는 자연스럽게") — 주소는 호 원고 refs_enc에 암호로만 있다.
+     비밀번호로 키를 만들어(PBKDF2-SHA256 20만 번 → AES-GCM) 풀고, 풀린 키는 이 기기 브라우저에만 둔다. 비밀번호 자체는 어디에도 두지 않는다. */
+  let REFS = null, ENC = null, URLS = null, CUR = '';
+  const LSK = 'seokonomy-refkey-v1';
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function keyFrom(pw, salt) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(salt), iterations: 200000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+  }
+  async function openWith(key) {
+    const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(ENC.iv)}, key, b64(ENC.ct));
+    URLS = JSON.parse(new TextDecoder().decode(pt)); return URLS;
+  }
+  async function unlockSaved() {
+    if (URLS || !ENC) return URLS;
+    try { const raw = localStorage.getItem(LSK); if (!raw) return null;
+      const key = await crypto.subtle.importKey('raw', b64(raw), {name: 'AES-GCM'}, true, ['decrypt']); return await openWith(key); } catch (e) { return null; }
+  }
+  async function unlockPw(pw) {
+    const key = await keyFrom(pw, ENC.salt); await openWith(key);
+    try { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); localStorage.setItem(LSK, btoa(String.fromCharCode(...raw))); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
+    return URLS;
+  }
+  function refsHtml(refs) {
+    return `<h2 class="v3-h">원문</h2><ol class="v3-refs">${refs.map(r => `<li><a class="v3-ref" data-ref="${r.n}" href="#">${esc(r.broker || '')}${r.date ? ` · ${esc(sdate(r.date))}` : ''} — ${esc(r.title || '')}</a></li>`).join('')}</ol>`;
+  }
+  async function goRef(n) {
+    let u = URLS || await unlockSaved();
+    if (!u) { askPw(n); return; }
+    const url = u[`${CUR}:${n}`] || u[n]; if (url) window.open(url, '_blank', 'noopener'); else alert('이 원문은 아직 주소가 없습니다.');
+  }
+  function askPw(n) {
+    let m = document.getElementById('v3pw');
+    if (!m) { m = document.createElement('div'); m.id = 'v3pw'; m.innerHTML = '<form class="v3-pwbox"><p>원문 링크는 비밀번호를 한 번 넣으면 이 기기에서 계속 열립니다.</p><input type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호"><button>열기</button><p class="v3-pwerr"></p></form>'; document.body.appendChild(m);
+      m.addEventListener('click', e => { if (e.target === m) m.classList.remove('on'); }); }
+    const f = m.querySelector('form'), inp = m.querySelector('input'), er = m.querySelector('.v3-pwerr');
+    er.textContent = ''; inp.value = ''; m.classList.add('on'); setTimeout(() => inp.focus(), 50);
+    f.onsubmit = async ev => { ev.preventDefault(); try { await unlockPw(inp.value); m.classList.remove('on'); goRef(n); } catch (e) { er.textContent = '비밀번호가 맞지 않습니다.'; } };
   }
   /* 석스님 반응(12/13 15:06 "그리고 내 반응") — 한 번 누르면 메일 앱에 제목이 채워진 편지(보내기만). 토요일 편집장이 [석코노미반응] 메일을 읽어
      core/seokonomy/feedback.jsonl에 적고 다음 호 주제 가중치·기준서에 반영(FEEDBACK.md). 주소는 이미 공개된 privacy 페이지의 것. */
@@ -97,17 +144,48 @@ window.SKV3 = (() => {
   const arr_ = v => Array.isArray(v) ? v : [v];
   /* 떠 있는 창: 카드의 '자세히 ›'를 누르면 그 절 전체 — 창 안에서만 스크롤, 바깥·닫기·Esc로 닫음 */
   function openOv(k) {
-    const html = OV[k]; if (!html) return;
+    const o = OV[k]; if (!o) return;
+    if (o.long && WIDE()) return openFull(o.html);
+    const html = o.html;
     let ov = document.getElementById('v3ov');
     if (!ov) { ov = document.createElement('div'); ov.id = 'v3ov'; ov.innerHTML = '<div class="v3-ovbox" role="dialog" aria-modal="true"><button class="v3-x" aria-label="닫기">×</button><div class="v3-ovin v3"></div></div>'; document.body.appendChild(ov);
       ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.v3-x')) closeOv(); }); }
     const inner = ov.querySelector('.v3-ovin'); inner.innerHTML = html; ov.classList.add('on'); inner.scrollTop = 0; ov.querySelector('.v3-ovbox').scrollTop = 0;
     if (typeof gloss === 'function') gloss(inner);
   }
-  function closeOv() { const ov = document.getElementById('v3ov'); if (ov) ov.classList.remove('on'); }
+  /* 긴 글(칼럼 전문 등 — 12/13 15:22 "스크롤 있을 것 같으면 화면 전체 채워서 한 화면으로"): 화면 전체에 여러 단으로 흘려 한 화면에 담는다.
+     글자를 17px에서 한 단계씩 줄여 가로로 넘치지 않게, 가장 작게 해도 넘치면 가로로 넘겨 보기(드묾). */
+  function openFull(html) {
+    let fv = document.getElementById('v3full');
+    if (!fv) { fv = document.createElement('div'); fv.id = 'v3full'; fv.innerHTML = '<button class="v3-x" aria-label="닫기">×</button><div class="v3-fullin v3"></div>'; document.body.appendChild(fv);
+      fv.querySelector('.v3-x').addEventListener('click', closeOv); }
+    const inner = fv.querySelector('.v3-fullin'); inner.innerHTML = html; fv.classList.add('on'); inner.scrollLeft = 0;
+    if (typeof gloss === 'function') gloss(inner);
+    const fit = () => { for (const px of [17.5, 17, 16.5, 16, 15.5, 15, 14.5]) { inner.style.setProperty('--fz', px + 'px'); if (inner.scrollWidth <= inner.clientWidth + 2) break; } };
+    fit(); setTimeout(fit, 400); setTimeout(fit, 1200);
+  }
+  function closeOv() { for (const id of ['v3ov', 'v3full']) { const ov = document.getElementById(id); if (ov) ov.classList.remove('on'); } }
   document.addEventListener('click', e => { const b = e.target.closest('[data-ov]'); if (b && !b.closest('#v3ov')) { e.preventDefault(); openOv(b.dataset.ov); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
+  document.addEventListener('click', e => { const r = e.target.closest('a.v3-ref'); if (r) { e.preventDefault(); goRef(r.dataset.ref); } });
   addEventListener('hashchange', closeOv);
+  /* 채우기: .v3-fill 안 .v3-fps의 문단을 하나씩 보이며 카드(단)가 넘치기 직전까지 — 문단 중간에서 자르지 않는다 */
+  function fillAll(a) {
+    a.querySelectorAll('.v3-fill').forEach(c => {
+      const box = c.querySelector('.v3-fps'); if (!box) return;
+      const ps = [...box.children]; ps.forEach(p => { p.style.display = ''; }); box.style.maxHeight = ''; box.classList.remove('fade');
+      const over = () => c.scrollHeight > c.clientHeight + 1 || box.scrollHeight > box.clientHeight + 1;
+      if (!over()) return;
+      // 상자 바닥 아래에서 시작하는 문단은 숨기고, 걸친 문단은 줄 단위로 잘라 끝 두 줄을 흐리게(이어짐 표시) — 두 줄도 안 남으면 그 문단도 숨김
+      const H0 = box.clientHeight;
+      for (const p of ps) if (p.offsetTop >= H0) p.style.display = 'none';
+      const vis = ps.filter(p => p.style.display !== 'none'), last = vis[vis.length - 1];
+      if (!last) return;
+      const lh = parseFloat(getComputedStyle(last).lineHeight) || 27, room = H0 - last.offsetTop, lines = Math.floor(room / lh);
+      if (lines < 2) { last.style.display = 'none'; return; }
+      if (last.offsetTop + last.offsetHeight > H0) { box.style.maxHeight = (last.offsetTop + lines * lh) + 'px'; box.classList.add('fade'); }
+    });
+  }
   const MQ = matchMedia('(min-width: 1180px) and (min-height: 680px)');
   const WIDE = () => MQ.matches;
   /* 판 높이: 화면 아래까지(넓은 화면만). 단마다 안에서 스크롤 */
@@ -115,8 +193,9 @@ window.SKV3 = (() => {
     (root || document).querySelectorAll('article.v3w').forEach(a => {
       const top = a.getBoundingClientRect().top + scrollY;
       a.style.setProperty('--v3h', Math.max(520, innerHeight - top - 18) + 'px');
+      fillAll(a);
       // 화면이 낮으면(사파리 도구 막대 등) 카드 글이 잘리지 않게 글 크기를 한 단계씩 줄임(16→14px, 맨 위 큰 카드 19→16px)
-      const cut = () => [...a.querySelectorAll('.v3-card .v3-short')].some(x => x.scrollHeight > x.clientHeight + 1);
+      const cut = () => { fillAll(a); return [...a.querySelectorAll('.v3-card .v3-short')].some(x => x.scrollHeight > x.clientHeight + 1); };
       for (const [cf, lf, cp] of [[16, 17.5, 14], [15.5, 17, 13], [15, 16.5, 12], [14.5, 16, 10], [14, 15.5, 9]]) {
         a.style.setProperty('--v3cf', cf + 'px'); a.style.setProperty('--v3lf', lf + 'px'); a.style.setProperty('--v3cp', cp + 'px');
         if (!cut()) break;
