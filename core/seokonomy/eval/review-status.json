@@ -1,5 +1,5 @@
 {
  "date": "2026-12-12",
- "at": "2026-12-13T18:40",
- "drive": "실패: a different export filetype (\".docx\")\n2026/12/13 09:41:04 ERROR : Attempt 3/3 failed with 1 errors and: can't convert \".html\" to a document with a different export filetype (\".docx\")\n2026/12/13 09:41:04 Failed to copyto: can't convert \".html\" to a document with a different export filetype (\".docx\")\n"
+ "at": "2026-12-13T18:44",
+ "drive": "ok"
 }
