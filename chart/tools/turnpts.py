@@ -118,7 +118,7 @@ def reg(Q, y, ev, ctrl, cl='q'):
 
 def run(side, a):
     t0 = time.time()
-    mod = importlib.import_module('turnpts_' + side)
+    mod = importlib.import_module('turnpts_' + side + a.set)
     CANDS = mod.CANDS
     U = json.load(open(os.path.join(ROOT, 'chart', 'db', 'universe.json')))
     tick = [x['t'] for x in U['list'] if not x.get('auto')]
@@ -154,7 +154,7 @@ def run(side, a):
         dd52 = d['c'] / d['c'].rolling(252).max() - 1
         df = pd.DataFrame({
             'date': d.index, 't': t, 'sec': sectors.get(t, '?'),
-            'ex20': T.fwd_excess(d, spy, H).to_numpy(),
+            'ex20': T.fwd_excess(d, spy, H).to_numpy(), 'ex5': T.fwd_excess(d, spy, 5).to_numpy(),
             'out': out, 'mae': mae, 'mfe': mfe, 'near': near_ext(d, A, side).to_numpy(),
             'rsi': r14.to_numpy(), 'dist': (d['c'] / d['c'].rolling(200).mean() - 1).to_numpy(),
             'mom': (d['c'].shift(21) / d['c'].shift(252) - 1).to_numpy(), 'vol': vol20.to_numpy(),
@@ -216,10 +216,11 @@ def run(side, a):
         o['p2_call2012'] = reg(P[P['date'] >= pd.Timestamp('2012-01-01')], 'y2', e, ctrl_k + ['call'])
         o['p1_call2012'] = reg(P[P['date'] >= pd.Timestamp('2012-01-01')], 'ex20', e, ctrl_k + ['call'])
         o['p2_no_earn'] = reg(P[P['earn'] == 0], 'y2', e, ctrl_k)
+        o['aux_p1_5d'] = {per: reg(P[m].dropna(subset=['ex5']), 'ex5', e, ctrl_k) for per, m in (('all', slice(None)), ('is', is_), ('oos', oos))}
         if side == 'buy':
             o['p2_no_crash50'] = reg(P[P['dd52'] > -0.5], 'y2', e, ctrl_k)
         else:
-            o['mae_warn'] = reg(P, 'mae', e, ctrl_k)
+            o['mfe_warn'] = reg(P, 'mfe', e, ctrl_k)   # 매도 쪽 역행은 위쪽(MFE) — 1차 mae_warn 정의 실수 고침(보조 칸)
         yrs = {}
         for yr, Q in P.groupby('yr'):
             if Q[e].sum() < 30: continue
@@ -233,7 +234,7 @@ def run(side, a):
     R['gate'] = gate(R, a.n_total)
     R['took_s'] = round(time.time() - t0)
     os.makedirs(a.out, exist_ok=True)
-    fn = f'result_{side}' + ('_local' if a.local else '') + '.json'
+    fn = f'result_{side}{a.set}' + ('_local' if a.local else '') + '.json'
     json.dump(R, open(os.path.join(a.out, fn), 'w'), ensure_ascii=False, indent=1)
     print('끝', side, R['took_s'], '초', file=sys.stderr)
 
@@ -346,6 +347,7 @@ if __name__ == '__main__':
     ap.add_argument('--max', type=int, default=0)
     ap.add_argument('--local', action='store_true')
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--set', default='', help='후보 묶음 접미사(2차 = 2 → turnpts_buy2.py)')
     ap.add_argument('--n-total', type=int, default=92, help='누적 검정 수 N(사전 등록)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'chart', 'db', 'turnpts'))
     A_ = ap.parse_args()

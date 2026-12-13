@@ -1,0 +1,90 @@
+{
+ "made": "2026-12-13 22:40 KST",
+ "what": "변곡점 2차 사전 등록 — 석스님이 따로 받은 GPT 조사(12/13 22:19)에서 1차에 없던 것만. 겹친 것(터틀 수프·SFP·투매/매수 절정)은 1차에서 시험 끝(기각) — 다시 안 함.",
+ "origin": "석스님 전달 GPT 조사(SPY 1993~2021 자체 검증, 트레이딩뷰 CM Williams Vix Fix V3·Intrinsic Event Directional Change·Volume Climax, Kudryavtsev 2019) + Fable 1차 협의의 시장 계기판 제안",
+ "N_before": 92,
+ "stock_panel": {
+  "harness": "chart/tools/turnpts.py --set 2 (1차와 같은 측정·통제·관문, 보조로 5일 초과 aux_p1_5d)",
+  "buy": [
+   {
+    "id": "wvf_fade",
+    "name": "윌리엄스 빅스 픽스 공포 정점 꺾임",
+    "formula": "m22=c.rolling(22).max(); W=(m22-l)/m22*100; mid=W.rolling(20).mean(); sd=W.rolling(20).std(ddof=0); ub=mid+2*sd; rh=W.rolling(50).max()*0.85; spike=(W>=ub)|(W>=rh); F = spike.shift(1) & ~spike & (c > c.shift(1))",
+    "source": "ChrisMoody CM Williams Vix Fix V3 기본값(pd 22, bbl 20, mult 2.0, lb 50, ph 0.85) — 꺾임 조건은 설명 기준 재구현"
+   },
+   {
+    "id": "dc_up",
+    "name": "변동성 대비 방향 전환(상승 전환 확인)",
+    "formula": "Directional Change 상태기계, 문턱 θ_t = 3×ATR20(Wilder, t). 시작 mode=up, H=c[0]. mode up: H=max(H,c); c ≤ H−θ → 하락 전환 사건(dc_down), mode=down, L=c. mode down: L=min(L,c); c ≥ L+θ → 상승 전환 사건(dc_up), mode=up, H=c. F = 그날 상승 전환 사건",
+    "source": "Intrinsic Event / Directional Change(Glattfelder·Dupuis·Olsen 2011 계열), 문턱은 고정 %대신 ATR(석스님 전달안의 변동성 정규화)"
+   },
+   {
+    "id": "shock_vol_dn",
+    "name": "8% 급락 + 거래량 폭발",
+    "formula": "r=c.pct_change(); F = (r <= -0.08) & (v >= 3*v.shift(1).rolling(50).mean())",
+    "source": "Kudryavtsev(2019) S&P500 구성주 ±8% 급변 × 거래량 상위 — 급락 뒤 5일 +. 주 측정은 1차와 같은 20일 P2(5일은 보조 aux_p1_5d로 꼭 보고)"
+   }
+  ],
+  "sell": [
+   {
+    "id": "dc_down",
+    "name": "변동성 대비 방향 전환(하락 전환 확인)",
+    "formula": "dc_up과 같은 상태기계의 하락 전환 사건"
+   },
+   {
+    "id": "shock_vol_up",
+    "name": "8% 급등 + 거래량 폭발",
+    "formula": "r=c.pct_change(); F = (r >= 0.08) & (v >= 3*v.shift(1).rolling(50).mean())",
+    "source": "Kudryavtsev(2019) — 급등 뒤 5일 −"
+   }
+  ]
+ },
+ "market": {
+  "harness": "chart/tools/turnpts_mkt.py(새로, Opus) — SPY 일봉 1993~(시장 폭은 517종목이라 2004~)",
+  "cands": [
+   {
+    "id": "m_undercut",
+    "side": "buy",
+    "formula": "pl=l.shift(2).rolling(20).min(); F = (l.shift(1) < pl) & (c > pl)",
+    "note": "석스님 전달 GPT의 \"기존 최저가 회복\"(1993~2021 p 0.011)을 우리 식으로 — 2022~ 구간이 그 검증에 안 쓰인 새 자료"
+   },
+   {
+    "id": "m_sfp",
+    "side": "sell",
+    "formula": "ph=h.shift(2).rolling(20).max(); F = (h.shift(1) > ph) & (c < ph)"
+   },
+   {
+    "id": "m_wvf_fade",
+    "side": "buy",
+    "formula": "wvf_fade와 같은 식을 SPY에"
+   },
+   {
+    "id": "m_dc_up",
+    "side": "buy",
+    "formula": "dc_up을 SPY에"
+   },
+   {
+    "id": "m_dc_down",
+    "side": "sell",
+    "formula": "dc_down을 SPY에"
+   },
+   {
+    "id": "m_gauge",
+    "side": "buy",
+    "formula": "Fable 1차 협의 market_gauge 그대로: 상태일 S = SPY 종가 20일 최저인 날부터 3거래일. G_t = 그날 mkt_low_higher_low(1차 식) 새로 켜진 종목 수 ÷ 유효 종목 수. 문턱 = 그 시점까지 과거 상태일 G의 80백분위(확장 창, 상태일 60일 이상 쌓인 뒤). F = S & (G ≥ 문턱). 비교는 상태일 안에서 켜짐 vs 안 켜짐(모든 날 대비 아님). 2026-07 국면은 검정에서 뺌",
+    "note": "7월 사례에서 나온 가설 — 사전 확률 낮음"
+   },
+   {
+    "id": "m_zweig",
+    "side": "buy",
+    "formula": "udB(517종목 상승 비율, 100종목 이상) Z=udB.ewm(span=10,adjust=False).mean(); F = (Z>0.615) & (Z.shift(1)<=0.615) & (Z.shift(1).rolling(10).min()<0.40)",
+    "note": "Zweig 원형(NYSE 대신 우리 517종목)"
+   }
+  ],
+  "measure": "SPY t+1 시가 → t+20 종가 수익(주), 삼중 장벽 ±2×ATR20 위/아래 먼저(보조). 독립 사건(20거래일 간격 첫 날)만. 비교 = 같은 기간 모든 날(m_gauge는 상태일 안) 평균과 차이, 웰치 t + 블록 부트스트랩(20일 블록, 2000회) p. 변곡점 지표(보고만): SPY 5% 지그재그 극값 기준 포착률(극값 뒤 0~10거래일 안 신호), 정밀도(신호 앞 10거래일 안에 그 쪽 극값), 평균 지연일, 연간 헛신호 수.",
+  "periods": "표본 안 1993~2016 / 밖 2017~2026, 특히 2022~2026(GPT 검증 밖) 따로",
+  "gate": "통과 = 모두: 전체 독립 사건 t ≥ max(3.3, 본페로니 z(0.05/N)) · 안·밖 각 t ≥ 2.0 같은 부호 · 2022~ 같은 부호 · 효과(20일) 매수 ≥ +1.0%p / 매도 ≤ −1.0%p · 독립 사건 ≥ 25 · 부트스트랩 p ≤ 0.05/N"
+ },
+ "N_after": 109,
+ "then": "통과 → 그림자부터. 적용 여부는 Fable·아스트라 협의(석스님 12/13)"
+}
