@@ -307,12 +307,19 @@ def letter(rep):
     p = os.path.join(ROOT, 'core', 'signal', 'hq', 'inbox', f'{D.replace("-", "")}-{hm}-아침점검.md')
     rows = '\n'.join(f'- {i["app"]}: {i["status"]} — {i["detail"]}' + (f' (받은 시각 {i["at"]}, 기한 {i["need_by"]})' if i['at'] else f' (기한 {i["need_by"]})')
                      + (f' · 다시 줄 세움 {i["retried"]}' if i.get('retried') else '') for i in probs)
+    if D >= BRIEF_START:   # 12/13 W50: 옛 Paper·Bridge 틀 → 브리프·석코노미 기준
+        todo = ('아래 빠지거나 늦은 자료를 고친다. 석스 브리프는 08:20 잠금 전이면 원천을 고쳐 다음 회차에 들어가게 하고, 공개 뒤 판결을 바꿀 '
+                '자료면 낮 개정판 규칙(core/brief/RUN-front.md — 하루 1번, 13:00 KST 전)대로, 석코노미(일 07:00)는 RUN-weekly 시각표대로 한다. '
+                '아침 정시 창(08:45 전)에는 발행을 방해하지 않는 범위에서만.')
+    else:
+        todo = ("아래 빠지거나 늦은 자료를 고치고, 굳힘 뒤 들어온 재료가 있으면 그 판의 수정판 규칙(Paper EDITOR.md ★ 블록 '수정판', Bridge RUN.md 1절)대로 "
+                '수정판을 내게 주문서 실행기를 바로 실행한다. 아침 정시 창(08:45 전)에는 발행을 방해하지 않는 범위에서만.')
     body = f"""# 아침 점검 {D} {NOW:%H:%M} — 문제 {len(probs)}건(높음 {len(high)})
 
 - 보낸 곳: 서버 morning-audit
 - 받는 곳: hq
 - 급함: {'즉시' if high else '다음 정기'}
-- 할 일: 아래 빠지거나 늦은 자료를 고치고, 굳힘 뒤 들어온 재료가 있으면 그 판의 수정판 규칙(Paper EDITOR.md ★ 블록 '수정판', Bridge RUN.md 1절)대로 수정판을 내게 주문서 실행기를 바로 실행한다. 아침 정시 창(08:45 전)에는 발행을 방해하지 않는 범위에서만.
+- 할 일: {todo}
 - 읽을 파일: core/fresh/ready-{D}.json, core/fresh/status.json
 - 마감: {D} 12:00 KST
 - 회신 받을 곳: core/orders/replies/
