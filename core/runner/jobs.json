@@ -13959,6 +13959,67 @@
    "mem_mb": 50,
    "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭)",
    "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음"
+  },
+  {
+   "name": "codex-pick-test",
+   "lane": "codex",
+   "repo": "hangseokemail-spec.github.io",
+   "once": "2026-12-13T11:50",
+   "once_until": "2026-12-13T23:30",
+   "watch": [
+    {
+     "paths": [
+      "core/runner/triggers/codex-pick-test.txt"
+     ]
+    }
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "env": [
+    "TG_API_ID",
+    "TG_API_HASH"
+   ],
+   "cmd": [
+    "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" load || echo \"Codex 인증 못 불러옴 — GPT 쪽은 오류로 적힘\"",
+    "python3 core/tools/codex_pick_test.py"
+   ],
+   "finally": [
+    "python3 \"$RUNNER_TMP/nd/tools/codex_auth.py\" save"
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "not_during": [
+    [
+     "04:20",
+     "08:45"
+    ]
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/ops/codex_pick_test.json"
+     ],
+     "message": "GPT 모델 자동 선택 실제 호출 시험 {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "config/codex_auth.enc"
+     ],
+     "message": "Codex 인증 갱신(모델 선택 시험) {kst_date}"
+    }
+   ],
+   "where": "server",
+   "where_why": "Codex 인증이 서버에만",
+   "mem_mb": 150,
+   "mem_src": "추정(codex exec 짧은 답 여러 번)",
+   "need_1201": "아니오",
+   "note": "12/13 석스님 b-chat — GPT가 만든 seoks_codex.py(난이도별 모델 자동 선택) 적용 전 모델별 실제 호출 시험. 다시 돌리려면 triggers/codex-pick-test.txt 바꿔 푸시"
   }
  ],
  "server": {
