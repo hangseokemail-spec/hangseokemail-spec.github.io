@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0600-practice_c",
+ "name": "practice_c",
+ "by": "brief-chart 평소 매매 기준",
+ "start": "2026-12-14T06:01:10+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 134,
+ "tail": [
+  "비교 시작일 2006-01-09",
+  "VIX 한 원천: 5일 종가를 허브 vix.json 값으로 맞춤",
+  "끝 123 초"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T06:03:24+09:00"
+}
