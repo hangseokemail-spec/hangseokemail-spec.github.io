@@ -8,3 +8,4 @@
 2026-12-14 04:53 B 변곡점 — 20261214-gpt-turnpts-ref 줍기
 2026-12-14 05:28 B 변곡점 — 20261214-gpt-turnpts-ref-verify 줍기
 2026-12-14 05:39 B 매매기준 — 20261214-gpt-practice-rules 줍기
+2026-12-14 06:22 B 매매기준 — 20261214-gpt-practice-final 줍기
