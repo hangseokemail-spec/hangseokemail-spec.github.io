@@ -1,0 +1,43 @@
+{
+ "id": "20261213-103637-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261213-103637-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-13T10:41:35+09:00",
+ "finished": "2026-12-13T10:42:40+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "기존 brief_window 규칙을 hold_windows로 무리 없이 확장해 당장 일요일 석코노미 잠금 창은 의도대로 동작합니다. 다만 일반화된 _window_hold에 brief_window 전용 기본값이 남아 있어 향후 창을 추가할 때 실수가 날 수 있고, 다중 창 병합과 공통 허용 목록 중복만 손보면 더 안전합니다.",
+  "items": [
+   {
+    "where": "core/runner/runner.py L389-411 (_window_hold)",
+    "issue": "_window_hold가 hold_windows까지 처리하는 공용 함수가 되었는데도 weekdays([1,2,3,4,5]), to('08:35'), max_to('09:30'), locked('core/brief/locked/{date}.json') 기본값이 기존 brief_window 전용 값으로 남아 있습니다. 새 창에서 max_to·locked를 생략(추가 연장 미사용 의도 포함)하면 일요일 등 다른 요일에도 09:30까지 brief 잠금 파일을 확인하며 대기할 수 있고, null을 넣으면 split/format에서 예외가 발생합니다.",
+    "suggest": "max_to 확장 분기는 bw.get('max_to')와 bw.get('locked')가 모두 비어 있지 않은 문자열일 때만 실행하도록 가드를 두고, lock·to·weekdays 같은 창 고유 값은 brief_window 전용 기본값에 기대지 말고 명시값이 없으면 None을 반환하게 분리하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/runner/runner.py L382-386 (brief_hold)",
+    "issue": "창 목록을 순회하다 첫 번째로 걸린 시각 t를 즉시 반환하므로, 추후 같은 요일에 겹치는 창이 추가되면 뒤쪽 창이 더 늦은 시각까지 막아야 할 때도 앞쪽 창의 이른 시각이 반환됩니다.",
+    "suggest": "모든 창을 순회해 None이 아닌 반환값 중 최댓값(가장 늦은 시각)을 돌려주도록 변경하세요.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/runner/jobs.json L13968-14004 (hold_windows[0])",
+    "issue": "hold_windows[0] 안에 brief_window.about에 적힌 것과 같은 상한(est_cap 25, short_min 4)과 공용 허용 작업(allow 15개, exempt_prefix의 brief- 등)이 별도로 들어 있어, 앞으로 공용·배포·짧은 작업을 한쪽에만 반영하면 다른 창에서 누락될 수 있습니다.",
+    "suggest": "runner.py에서 hold_windows 항목이 allow·exempt_prefix·est_cap·short_min을 생략하면 brief_window(또는 공통 기본 블록)의 값을 상속·병합하도록 하고, jobs.json의 hold_windows 항목에는 창 고유 설정과 추가 예외만 남기는 편이 단순합니다.",
+    "severity": "low",
+    "confidence": 75
+   }
+  ]
+ }
+}
