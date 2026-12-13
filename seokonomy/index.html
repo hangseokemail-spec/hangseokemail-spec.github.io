@@ -125,6 +125,15 @@ body.v2 h2.sec small{font-family:var(--sans);font-weight:600;font-size:13.5px;co
   .sk-two{grid-template-columns:1fr}
   .sk-axis,.sk-dl{grid-template-columns:1fr}
 }
+body.v2 a.sk-go{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--wine);color:#fff;text-decoration:none;font-weight:800;font-size:14.5px}
+@media (max-width:760px){
+  body.v2 table.sk-tbl{display:block;overflow-x:auto;max-width:100%!important}
+  body.v2 table.dec{display:table;overflow:visible}
+  body.v2 table.dec thead{display:none}
+  body.v2 table.dec tr{display:block;padding:8px 0;border-bottom:1px solid var(--hair)}
+  body.v2 table.dec td{display:block;border:0;padding:2px 0}
+  body.v2 table.dec td[data-h]::before{content:attr(data-h) ' — ';color:var(--mute);font-weight:700;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -151,8 +160,8 @@ body.v2 h2.sec small{font-family:var(--sans);font-weight:600;font-size:13.5px;co
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip="#pop,.sk-sig,nav.tabs" defer></script>
 <script src="../brief/lib.js?v=11"></script>
-<script src="v2.js?v=1"></script>
-<script src="weekly.js?v=8"></script>
+<script src="v2.js?v=2"></script>
+<script src="weekly.js?v=9"></script>
 <!-- 석스 가판대로 돌아가는 단추: 가판대 저장소의 home.js (지우지 마세요) -->
 <script src="https://hangseokemail-spec.github.io/home.js" defer></script>
 </body>

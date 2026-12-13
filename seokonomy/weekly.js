@@ -103,11 +103,12 @@ function setMode(m) {
   MODE = m;
   const tabs = m === 'v2' && window.SKV2 ? SKV2.TABS : TABS1;
   $('nav.tabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" data-v="${k}" aria-selected="false">${esc(n)}</button>`).join('');
-  $('main').innerHTML = tabs.map(([k]) => `<section class="view" id="v-${k}" role="tabpanel"></section>`).join('');
+  const hid = m === 'v2' && window.SKV2 ? (SKV2.HIDDEN || []) : [];   // v2.1: 공부(#study)는 탭 없이 다음 대장에서 여는 상세 읽기
+  $('main').innerHTML = tabs.concat(hid).map(([k]) => `<section class="view" id="v-${k}" role="tabpanel"></section>`).join('');
   bindTabs();
 }
 function viewOf(v0, m) {
-  if (m === 'v2') { v0 = TO2[v0] || v0; return window.SKV2 && SKV2.TABS.some(t => t[0] === v0) ? v0 : 'week'; }
+  if (m === 'v2') { v0 = TO2[v0] || v0; return window.SKV2 && SKV2.TABS.concat(SKV2.HIDDEN || []).some(t => t[0] === v0) ? v0 : 'week'; }
   v0 = TO1[v0] || v0; return VIEWS[v0] ? v0 : 'story';
 }
 let SEQ = 0;
@@ -130,7 +131,7 @@ async function show(v0, date) {
   const m = x && Number(x.v) >= 2 ? 'v2' : 'v1';
   setMode(m);
   const view = viewOf(v0, m);
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === (view === 'study' ? 'next' : view)));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   const el = $('#v-' + view);
   if (!iss) { el.innerHTML = cover(null); return; }  // 첫 호 전: 빈 틀(표지)만

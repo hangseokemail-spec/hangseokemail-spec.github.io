@@ -97,14 +97,14 @@ function port(x, N) {
 /* ---------- 다음 대장(12/13 Astra 반영): 상태 넷(잠재·초기가 카드) · 대표 기업 + 위협하는 경쟁사 · 재현 기록 · 공부는 카드에서 여는 상세 읽기 ---------- */
 function next(x, N, sub) {
   const Q = x.next || {}; if (Q.rest) return `<p class="sk-lock">${esc(Q.rest)}</p>`;
-  if (sub === 'study') return study(Q.study, N);
+  if (sub === 'study') return study(Q.study, N, x.date);
   const sx = s => { const k = STATE[s] || [s || '', '']; return tag(k[0], k[1]); };
   const sig = s => s ? `<div class="sk-sig">${s.ex4_med != null ? `<span>넉 주 초과수익 중앙값 ${sv(s.ex4_med, N)}</span>` : ''}${s.ex4_wo_top != null ? `<span>1위 종목 빼면 ${sv(s.ex4_wo_top, N)}</span>` : ''}${s.breadth != null ? `<span>시장보다 오른 종목 ${esc(Math.round(s.breadth))}%</span>` : ''}${s.rev_net != null ? `<span>추정 순상향 ${esc(s.rev_net)} · 표본 ${esc(s.rev_n)}</span>` : ''}</div>` : '';
   const co = (h, c) => c ? `<dt>${h}</dt><dd><b>${esc(c.ko || c.t)}</b>${c.t && c.ko ? ` <span class="note">${esc(c.t)}</span>` : ''} — ${F(c.why, N)}</dd>` : '';
   const card = (c, i) => `<div class="sk-box"><h3>${esc(c.sector)} <small class="note">${c.entered ? `처음 든 날 ${esc(sdate(c.entered))}` : ''}${c.rank ? ` · 전체 ${esc(c.rank)}위` : ''}</small></h3>
     <p>${sx(c.state)}${F(c.check, N)}</p>${sig(c.sig)}
     <dl class="sk-dl"><dt>왜 지금</dt><dd>${F(c.why, N)}</dd>${co('대표 후보', c.leader)}${co('위협하는 경쟁사', c.rival)}<dt>진짜라면</dt><dd>${F(c.real_if, N)}${c.when ? ` <span class="note">${when(c.when, c.est)}</span>` : ''}</dd><dt>반대 근거</dt><dd>${F(c.against, N)}</dd>${(c.missing || []).length ? `<dt>빠진 입력</dt><dd class="note">${esc(c.missing.join(' · '))}</dd>` : ''}</dl>
-    ${i === 0 && Q.study && Q.study.for === c.sector || (Q.study && Q.study.for === c.sector) ? `<p style="margin:10px 0 0"><a class="sk-go" href="#next/study">이 산업 깊게 공부하기 ›</a></p>` : ''}</div>`;
+    ${Q.study && Q.study.for === c.sector ? `<p style="margin:10px 0 0"><a class="sk-go" href="#study/${esc(x.date || '')}">이 산업 깊게 공부하기 ›</a></p>` : ''}</div>`;
   const rows = (h, arr) => (arr || []).length ? `<li><b>${esc(h)}</b>${arr.map(a => typeof a === 'string' ? esc(a) : `${esc(a.sector)}${a.note ? ` — ${F(a.note, N)}` : ''}`).join(typeof arr[0] === 'string' ? ' · ' : '<br>')}</li>` : '';
   const log = (Q.log || []).length ? `<details class="sk-fold"><summary>선정 기록 — 전체 순위·지난주·제외/선정 사유(같은 입력이면 같은 결과)</summary><div><table class="sk-tbl dec" data-textfit="off"><thead><tr><th>업종</th><th class="r">지난주</th><th class="r">이번 주</th><th>상태</th><th>사유</th></tr></thead><tbody>${Q.log.map(r => `<tr><td data-h="업종"><b>${esc(r.sector)}</b>${r.card ? ` ${tag('카드 ' + r.card, 'new')}` : ''}</td><td class="r" data-h="지난주">${esc(r.prev ?? '–')}</td><td class="r" data-h="이번 주">${esc(r.rank ?? '–')}</td><td data-h="상태">${sx(r.state)}</td><td data-h="사유"><p>${F(r.reason, N)}</p></td></tr>`).join('')}</tbody></table>${Q.src ? `<p class="note">${esc(typeof Q.src === 'string' ? Q.src : '')}</p>` : ''}</div></details>` : '';
   return `${sec('다음 대장', '세 축 밖 — 아직 덜 오른 곳(잠재)과 막 올라오는 곳(초기)을 먼저')}${Q.card_rule ? `<p class="note">카드 고르는 법 · ${esc(Q.card_rule)}${Q.asof ? ` · ${esc(sdate(Q.asof))} 기준` : ''}</p>` : ''}
@@ -114,9 +114,9 @@ function next(x, N, sub) {
 }
 
 /* 공부 — 다음 대장 카드에서 여는 상세 읽기(#next/study) */
-function study(S, N) {
+function study(S, N, d) {
   if (!S || S.rest || !(S.for || S.name)) return `<p class="sk-lock">${esc((S && S.rest) || '이번 호 공부 쉼')}</p>`;
-  return `<p style="margin:18px 0 0"><a href="#next">‹ 다음 대장으로</a></p><p class="sk-kick">이 산업 깊게 공부하기</p><h1 class="head" data-textfit="off">${F(S.for || S.name, N)}</h1>${S.why_this ? `<p class="note" style="margin-top:8px">${F(S.why_this, N)}</p>` : ''}
+  return `<p style="margin:18px 0 0"><a href="#next/${esc(d || '')}">‹ 다음 대장으로</a></p><p class="sk-kick">이 산업 깊게 공부하기</p><h1 class="head" data-textfit="off">${F(S.for || S.name, N)}</h1>${S.why_this ? `<p class="note" style="margin-top:8px">${F(S.why_this, N)}</p>` : ''}
     ${(S.parts || []).map(p => `${sec(p.h)}${P(p.text, N)}`).join('')}
     ${(S.signals || []).length ? `<div class="sk-box"><h3>앞으로 볼 신호</h3><ol class="sk-list">${S.signals.map(s => `<li>${F(s, N)}</li>`).join('')}</ol></div>` : ''}`;
 }
@@ -133,7 +133,7 @@ async function show(view, sub) {
 function route() {
   if (typeof pop !== 'undefined') pop.classList.remove('on');
   let [v, sub] = location.hash.replace(/^#/, '').split('/');
-  if (v === 'study') { v = 'next'; sub = 'study'; }
+  if (v === 'study') { v = 'next'; sub = 'study'; } else if (/^\d{4}-/.test(sub || '')) sub = undefined;
   v = {story: 'week', verdict: 'port'}[v] || v; if (!VIEWS[v]) v = 'week';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
