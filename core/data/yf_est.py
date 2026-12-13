@@ -2,6 +2,7 @@
 """야후(yfinance) 애널리스트 추정치 → 공동 풀 그림자 — 수치 자동화 5(12/9 B 실행기, 제미나이 조사 core/agents/tasks/out/20261208-gem-revisions-source.gemini.json).
 
   python3 core/data/yf_est.py run   --hub . [--max 140] [--gap 3]   # TOP100 + 레이더 명부 → core/data/yf_est.json
+  python3 core/data/yf_est.py run   --hub . --set sp500 [--gap 3]   # S&P 500 나머지(위 명부 뺀 것) → core/data/yf_est_sp500.json (12/13 석코노미 v2.1 판정 1)
   python3 core/data/yf_est.py probe --hub . --out core/ops/probe_yf_est.json   # 서버 시험(3종목, 필드 이름·건수만)
   python3 core/data/yf_est.py selftest
 
@@ -53,6 +54,41 @@ def top100():
         return [t for t in (m.get('top') or []) if isinstance(t, str) and t][:100]  # finnhub.py top100()과 같은 칸
     except Exception:  # noqa: BLE001
         return []
+
+
+SP500_KEEP = ('eps_trend', 'eps_revisions', 'earnings_estimate')
+CARRY_DAYS = 5
+
+
+def sp500(hub):
+    """S&P 500 명부(chart/db/sp500.csv — next_scan이 업종 지도로 쓰는 같은 파일)."""
+    import csv
+    try:
+        with open(os.path.join(hub, 'chart', 'db', 'sp500.csv'), encoding='utf-8') as f:
+            return [r['Symbol'].strip() for r in csv.DictReader(f) if (r.get('Symbol') or '').strip()]
+    except (OSError, KeyError):
+        return []
+
+
+def slim(r):
+    """S&P 500 묶음은 +1y 행만(파일 크기 — next_scan 실적 방향·week_pool 추정 변화가 쓰는 칸) + 파생 칸."""
+    out = {k: {'+1y': (r.get(k) or {}).get('+1y')} for k in SP500_KEEP if (r.get(k) or {}).get('+1y')}
+    for k in ('derived', 'px_asof', 'got'):
+        if r.get(k) is not None:
+            out[k] = r[k]
+    return out
+
+
+def carry(old, have, today, days=CARRY_DAYS):
+    """오늘 못 받은 종목은 지난 파일 값을 got 날짜 그대로 이어 둔다(days일 넘은 것은 버림) — 429로 중간에 멈춘 날 명부가 줄지 않게."""
+    out = {}
+    lim = (dt.date.fromisoformat(today) - dt.timedelta(days=days)).isoformat()
+    for t, r in (old or {}).items():
+        if t in have or not isinstance(r, dict):
+            continue
+        if str(r.get('got') or '') >= lim:
+            out[t] = dict(r, carried=True)
+    return out
 
 
 def radar(hub):
@@ -196,13 +232,17 @@ def hist(hub, data, at=None):
     return {'added': n, 'tried': tried, 'fail': bad, 'err': '전부 실패' if tried and bad == tried else None}
 
 
-def run(hub, mx=140, gap=3.0, tickers=None):
+def run(hub, mx=140, gap=3.0, tickers=None, which='main'):
     try:
         import yfinance as yf
     except ImportError:
         print('yfinance 없음 — 건너뜀(파일 그대로)')
         return 0
-    syms = tickers or list(dict.fromkeys(top100() + radar(hub)))[:mx]
+    base = list(dict.fromkeys(top100() + radar(hub)))[:mx]
+    if which == 'sp500':
+        syms = tickers or [t for t in sp500(hub) if t not in set(base)]
+    else:
+        syms = tickers or base
     if not syms:
         print('종목 목록 없음 — 건너뜀')
         return 0
@@ -219,7 +259,8 @@ def run(hub, mx=140, gap=3.0, tickers=None):
             p, pd_ = px.get(t, (None, None))
             r['derived'] = derive(r, p)
             r['px_asof'] = pd_
-            data[t] = r
+            r['got'] = now_kst().strftime('%Y-%m-%d')
+            data[t] = slim(r) if which == 'sp500' else r
             streak = 0
         except Exception as e:  # noqa: BLE001
             msg = f'{type(e).__name__}: {str(e)[:80]}'
@@ -232,6 +273,8 @@ def run(hub, mx=140, gap=3.0, tickers=None):
         print(f'받은 것 없음({len(fail)} 실패) — 파일 그대로')
         return 0
     asof = now_kst().strftime('%Y-%m-%d %H:%M KST')
+    if which == 'sp500':
+        return write_sp500(hub, data, fail, syms, asof)
     out = {'at': asof, 'source': 'yfinance(야후 비공식, 애널리스트 추정치)', 'kind': 'eps_estimates', 'mode': 'shadow',
            'order': '수치 자동화 5(12/9 B)', 'note': '그림자 — 화면·점수는 각 앱 규칙. 파생 칸 derived는 코드 계산(fpe=풀 종가÷+1y 평균 EPS, '
            'egt=+1y 증가율 %, rev30=30일 상향−하향, trend30_pct=+1y EPS 30일 변화율 %, tgt=목표가 평균). 원천을 직접 부르지 말고 이 파일을 읽는다.',
@@ -246,6 +289,35 @@ def run(hub, mx=140, gap=3.0, tickers=None):
         print('surp2 스냅샷 실패:', type(e).__name__, str(e)[:80])
     print(f'yf_est: {len(data)}/{len(syms)} · 실패 {len(fail)} · 이력 {out["hist"]}')
     return 0
+
+
+def write_sp500(hub, data, fail, syms, asof):
+    p = os.path.join(hub, 'core', 'data', 'yf_est_sp500.json')
+    try:
+        old = (json.load(open(p, encoding='utf-8')) or {}).get('data') or {}
+    except (OSError, ValueError):
+        old = {}
+    kept = carry(old, data, asof[:10])
+    out = {'at': asof, 'source': 'yfinance(야후 비공식, 애널리스트 추정치)', 'kind': 'eps_estimates', 'mode': 'shadow', 'set': 'sp500',
+           'order': '석코노미 v2.1 판정 1(12/13 B 실행기 — 다음 대장 실적 방향 표본 넓히기)',
+           'note': 'yf_est.json(TOP100·레이더 명부)에 없는 S&P 500 종목만. 칸은 +1y 행(eps_trend·eps_revisions·earnings_estimate)과 파생 칸 derived, '
+                   f'받은 날 got. 못 받은 날은 {CARRY_DAYS}일 안의 지난 값을 carried로 이어 둠. 두 파일을 합쳐 읽는 쪽은 yf_est.json이 앞선다.',
+           'count': len(data), 'carried': len(kept), 'want': len(syms), 'fail': fail[:40], 'data': dict(sorted({**kept, **data}.items()))}
+    out['hist'] = hist(hub, data)   # 새로 받은 것만 장부에(이어 둔 값은 다시 쓰지 않음)
+    jsave(p, out)
+    print(f'yf_est sp500: {len(data)}/{len(syms)} · 이어 둠 {len(kept)} · 실패 {len(fail)} · 이력 {out["hist"]}')
+    return 0
+
+
+def load_all(hub='.'):
+    """읽는 쪽 도우미 — yf_est.json data + yf_est_sp500.json data(앞 파일이 우선) → {티커: 행}."""
+    m = {}
+    for name in ('yf_est_sp500.json', 'yf_est.json'):
+        try:
+            m.update((json.load(open(os.path.join(hub, 'core', 'data', name), encoding='utf-8')) or {}).get('data') or {})
+        except (OSError, ValueError):
+            pass
+    return m
 
 
 def probe(hub, out):
@@ -309,6 +381,11 @@ def selftest():
             os.environ['SEOKS_DATA_DIR'] = old
     a, b, c = a['added'], b['added'], c['added']
     assert (a, b, c) == (5, 0, 5) and [x['date'] for x in g] == ['2026-12-10', '2026-12-11'], (a, b, c, g)
+    sl = slim(dict(r, got='2026-12-13'))
+    assert set(sl) == {'eps_trend', 'eps_revisions', 'earnings_estimate', 'derived', 'got'} and list(sl['eps_trend']) == ['+1y'], sl
+    old = {'A': {'got': '2026-12-10'}, 'B': {'got': '2026-12-01'}, 'C': {'got': '2026-12-12'}}
+    k = carry(old, {'C': {}}, '2026-12-13')
+    assert list(k) == ['A'] and k['A']['carried'], k
     print('yf_est selftest 통과')
     return 0
 
@@ -320,12 +397,13 @@ def main():
     ap.add_argument('--max', type=int, default=140)
     ap.add_argument('--gap', type=float, default=3.0)
     ap.add_argument('--out', default='core/ops/probe_yf_est.json')
+    ap.add_argument('--set', default='main', choices=['main', 'sp500'])
     a = ap.parse_args()
     if a.what == 'selftest':
         return selftest()
     if a.what == 'probe':
         return probe(a.hub, a.out)
-    return run(a.hub, a.max, a.gap)
+    return run(a.hub, a.max, a.gap, which=a.set)
 
 
 if __name__ == '__main__':

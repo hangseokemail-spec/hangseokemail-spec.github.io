@@ -201,8 +201,13 @@ class Inputs:
 
         # 실적 추정
         e = load(a.est, {}) or {}
-        self.est = e.get('data', {}) or {}
-        self._rec('EPS 추정(yf_est)', a.est, e.get('at'), len(self.est))
+        e2 = load(a.est2, {}) or {} if a.est2 else {}
+        # 12/13 판정 1: S&P 500 나머지 묶음(yf_est_sp500.json)을 먼저 깔고 yf_est.json이 덮는다(같은 종목이면 앞 명부 값)
+        self.est = dict(e2.get('data', {}) or {}, **(e.get('data', {}) or {}))
+        self._rec('EPS 추정(yf_est)', a.est, e.get('at'), len(e.get('data', {}) or {}))
+        if a.est2:
+            self._rec('EPS 추정(yf_est S&P 500 나머지)', a.est2, e2.get('at'), len(e2.get('data', {}) or {}),
+                      note=f"이어 둔 값 {e2.get('carried', 0)}" if e2 else '없음 — 앞 명부만')
         # 보조: 액티브 ETF
         b = load(a.etf, {}) or {}
         self.etf = {x['t']: x for x in b.get('flow', []) if x.get('t')}
@@ -623,6 +628,7 @@ def main():
     ap.add_argument('--gics-ko', default=P('chart', 'db', 'subind_ko.json'))
     ap.add_argument('--prof', default=P('core', 'data', 'companies', 'us_profile.json'))
     ap.add_argument('--est', default=P('core', 'data', 'yf_est.json'))
+    ap.add_argument('--est2', default=P('core', 'data', 'yf_est_sp500.json'))
     ap.add_argument('--etf', default=P('core', 'etf', 'board.json'))
     ap.add_argument('--lead', default=P('core', 'brief', 'lead', 'latest.json'))
     ap.add_argument('--ledger', default='/home/user/seoks-ledger')

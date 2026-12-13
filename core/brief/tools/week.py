@@ -554,6 +554,73 @@ def rank_shadow(ledger, ds, top=10):
             'moved_in': [x for x in a[:top] if x not in b[:top]]}
 
 
+def _norm_title(t):
+    return re.sub(r'[\s\W_]+', '', str(t or '').lower())[:40]
+
+
+def lineage(cards):
+    """근거 계보(v2.1 판정 2 — final.md '근거 계보'): 같은 공시·같은 사례를 인용한 리포트 여럿은 '원천 사실 1 + 의견 n'.
+    ① 같은 본문 카드(증권사 이름 표기만 다른 것 포함 — broker_name으로 합친 뒤 증권사+제목이 같으면) 먼저 하나로 합친다.
+    ② 원천 키: 카드가 인용한 공시·사례 표시(report.cites·cite·fact_id·src_doc)가 있으면 그것, 없으면 (티커 묶음 + 단위 맞는 숫자 묶음)
+       — 같은 공시를 옮긴 리포트는 같은 숫자를 싣는다. 숫자도 티커도 없으면 카드 하나가 원천 하나(합치지 않음 — 지어내지 않음).
+    → {n_cards, dup_merged, facts, opinions, by_ind{산업:{facts,opinions}}, groups[원천 둘 이상 인용된 것: key·n·brokers·ind·cards]}"""
+    seen, uniq, dup = set(), [], 0
+    for c in cards:
+        r = c.get('report') or {}
+        b = broker_name(r.get('broker') or ((c.get('src') or [{}])[0] or {}).get('name')) or '?'
+        tk = (b, _norm_title(c.get('title') or c.get('head') or r.get('title')))
+        if tk[1] and tk in seen:
+            dup += 1
+            continue
+        seen.add(tk)
+        uniq.append((b, c))
+    groups = {}
+    for b, c in uniq:
+        r = c.get('report') or {}
+        cite = r.get('cites') or c.get('cite') or c.get('fact_id') or r.get('src_doc')
+        if isinstance(cite, list):
+            cite = '|'.join(sorted(map(str, cite)))
+        if cite:
+            key = 'cite:' + str(cite)
+        else:
+            tks = sorted({str(t) for t in (c.get('tickers') or c.get('t') or []) if t}) if isinstance(c.get('tickers') or c.get('t') or [], list) else [str(c.get('t'))]
+            nums = sorted({f"{x.get('v')}{x.get('u') or ''}" for x in c.get('nums') or [] if isinstance(x, dict) and x.get('v') not in (None, '') and not x.get('bad')})
+            key = ('fact:' + ','.join(tks) + '#' + ','.join(nums)) if (tks and nums) else 'card:' + str(c.get('event_id') or id(c))
+        g = groups.setdefault(key, {'key': key, 'n': 0, 'brokers': set(), 'ind': ind_name((c.get('inds') or ['기타'])[0]), 'cards': []})
+        g['n'] += 1
+        g['brokers'].add(b)
+        if c.get('event_id'):
+            g['cards'].append(c['event_id'])
+    by_ind = {}
+    for g in groups.values():
+        row = by_ind.setdefault(g['ind'], {'facts': 0, 'opinions': 0})
+        row['facts'] += 1
+        row['opinions'] += g['n']
+    multi = sorted((g for g in groups.values() if g['n'] > 1), key=lambda g: (-g['n'], g['key']))
+    return {'n_cards': len(cards), 'dup_merged': dup, 'facts': len(groups), 'opinions': len(uniq),
+            'by_ind': dict(sorted(by_ind.items(), key=lambda kv: (-kv[1]['opinions'], kv[0]))),
+            'groups': [{'key': g['key'][:80], 'n': g['n'], 'brokers': len(g['brokers'] - {'?'}), 'ind': g['ind'], 'cards': g['cards'][:8]} for g in multi[:15]]}
+
+
+def inner_doc(week, old=None):
+    """지면에 안 나가는 내부 파일 core/seokonomy/inner/<토>.json(CONTRACT 13절 끝 — 동결 기간 그림자).
+    threads = 그 주 크게 움직인 실(코드, 소화 카드 thr 꼬리표 n7 — 이름·날짜·건수만, 카드 원문 없음), eye·rule_cands 글은 B 1차가 채움
+    (이미 채운 파일이면 글 칸은 그대로 둠), shadow = 순위 그림자 숫자."""
+    old = old if isinstance(old, dict) else {}
+    th = [{'title': t.get('name') or t.get('id'), 'id': t.get('id'), 'status': t.get('status'),
+           'path': [x for x in (t.get('first'), t.get('last')) if x], 'n7': t.get('n7'), 'n7_prev': t.get('n7_prev'),
+           'react': (next((o.get('react') for o in old.get('threads') or [] if isinstance(o, dict) and o.get('id') == t.get('id')), None) or [])}
+          for t in week.get('top_threads') or []]
+    eye = old.get('eye') if isinstance(old.get('eye'), dict) else {'right': [], 'wrong': [], 'why': None}
+    rc = old.get('rule_cands') if isinstance(old.get('rule_cands'), list) and old.get('rule_cands') else \
+        [{'text': None, 'from': w.get('ref')} for w in week.get('wrong_preds') or []][:6]
+    rs = week.get('rank_shadow') or {}
+    return {'v': 1, 'sat': week['sat'], 'made': week['made'], 'note': '지면에 안 나감 — 뇌 로직 동결(12/15~1/15) 동안 그림자. 글 칸(eye·rule_cands.text·threads.react)은 B 1차가 채움',
+            'threads': th, 'eye': eye, 'rule_cands': rc,
+            'shadow': {'applied': False, 'top10_diff': (10 - rs['same_top10']) if rs.get('ok') and rs.get('same_top10') is not None else None,
+                       'moved_in': len(rs.get('moved_in') or []) if rs.get('ok') else None}}
+
+
 def build(ledger, sat, mode, now):
     ds = days(sat, mode)
     asof = asof_for(sat, mode, now)
@@ -589,6 +656,7 @@ def build(ledger, sat, mode, now):
         'frames': frames_for_week(ledger) if mode != 'mid' else [],   # 12/13 GPT 검토 — 비공개 묶음에만(공개 표엔 없음)
         'indepth_first': indepth_first(sat) if mode != 'mid' else [],
         'rank_shadow': rank_shadow(ledger, ds) if mode != 'mid' else None,   # 12/9 판정 1-5 — 순위만, 지면 영향 없음
+        'lineage': lineage(reps),   # 12/13 v2.1 판정 2 — 원천 사실 1 + 의견 n(비공개 묶음엔 카드 id까지)
     }
     tables = {
         'v': 1, 'sat': sat.isoformat(), 'mode': mode, 'asof': asof, 'made': week['made'], 'range': week['range'],
@@ -596,6 +664,7 @@ def build(ledger, sat, mode, now):
         'delta': delta, 'ifthen_fired': [{k: r[k] for k in ('ed', 'kind', 'series', 'op', 'value', 'by', 'now', 'fired')} for r in fired],
         'wrong_preds': len(wrong), 'f13': week['f13'],
         'rank_shadow': {k: (week['rank_shadow'] or {}).get(k) for k in ('cards', 'scored', 'same_top10', 'applied')} if week.get('rank_shadow') else None,   # 공개 — 숫자만
+        'lineage': {k: week['lineage'][k] for k in ('n_cards', 'dup_merged', 'facts', 'opinions', 'by_ind')},   # 공개 — 숫자만(원천 키·카드 id 없음)
     }
     return week, tables
 
@@ -618,6 +687,9 @@ def cmd_build(a):
         jsave(os.path.join(out, f'{sat.isoformat()}-tables.json'), tables)
         if a.out_hub:
             jsave(os.path.join(a.out_hub, 'core', 'seokonomy', 'week', f'{sat.isoformat()}-tables.json'), tables)
+            if a.mode == 'main':   # 12/13 v2.1 판정 2 — 내부 파일(지면 밖)
+                ip = os.path.join(a.out_hub, 'core', 'seokonomy', 'inner', f'{sat.isoformat()}.json')
+                jsave(ip, inner_doc(week, jload(ip)))
     msg = ''
     if a.drive:
         msg = ' · ' + drive_copy(os.path.join(out, name), sat.isoformat())
@@ -704,6 +776,22 @@ def selftest():
     jsave(os.path.join(d, 'imp.json'), {'cards': {'news:x': {'I': 99.0}, 'card:report:a': {'I': 10.0}, 'card:report:b': {'I': 10.0}}})
     rs2 = rank_shadow(L, [dt.date(2026, 12, 10)])
     assert rs2['scored'] == 3 and rs2['new_top'][0] == 'news:x', rs2           # I 높은 카드가 30:70 순위에서 앞으로
+    # 12/13 근거 계보 — 같은 숫자·티커를 옮긴 리포트 셋 = 원천 1 + 의견 3, 같은 증권사 같은 제목(표기만 다름)은 하나로
+    lc = [{'event_id': 'r1', 'title': '메모리 값 상승', 'tickers': ['MU'], 'nums': [{'v': '12', 'u': '%'}], 'inds': ['memory'], 'report': {'broker': '갑증권'}},
+          {'event_id': 'r2', 'title': '메모리 값 상승 ', 'tickers': ['MU'], 'nums': [{'v': '12', 'u': '%'}], 'inds': ['memory'], 'report': {'broker': '갑 금융투자'}},
+          {'event_id': 'r3', 'title': '마이크론 실적', 'tickers': ['MU'], 'nums': [{'v': '12', 'u': '%'}], 'inds': ['memory'], 'report': {'broker': '을증권'}},
+          {'event_id': 'r4', 'title': '다른 글', 'tickers': ['MU'], 'nums': [{'v': '12', 'u': '%'}], 'inds': ['memory'], 'report': {'broker': '병증권'}},
+          {'event_id': 'r5', 'title': '숫자 없는 글', 'inds': ['software'], 'report': {'broker': '갑증권'}}]
+    lg = lineage(lc)
+    assert (lg['dup_merged'], lg['facts'], lg['opinions']) == (1, 2, 4) and lg['groups'][0]['n'] == 3 and lg['groups'][0]['brokers'] == 3, lg
+    assert lg['by_ind'] == {'메모리': {'facts': 1, 'opinions': 3}, '소프트웨어': {'facts': 1, 'opinions': 1}}, lg['by_ind']
+    wk = {'sat': '2026-12-19', 'made': 'x', 'top_threads': [{'id': 'memory-cycle', 'name': '메모리', 'first': '2026-12-15', 'last': '2026-12-18', 'n7': 4, 'n7_prev': 1}],
+          'wrong_preds': [{'ref': 'P-brief-2026-12-16#1'}], 'rank_shadow': {'ok': True, 'same_top10': 7, 'moved_in': ['a', 'b', 'c']}}
+    ind = inner_doc(wk)
+    assert ind['threads'][0]['path'] == ['2026-12-15', '2026-12-18'] and ind['shadow'] == {'applied': False, 'top10_diff': 3, 'moved_in': 3}
+    assert ind['rule_cands'] == [{'text': None, 'from': 'P-brief-2026-12-16#1'}] and ind['eye'] == {'right': [], 'wrong': [], 'why': None}
+    kept = inner_doc(wk, {'eye': {'right': ['가'], 'wrong': [], 'why': '나'}, 'rule_cands': [{'text': '규칙', 'from': 'x'}], 'threads': [{'id': 'memory-cycle', 'react': ['값 +3%']}]})
+    assert kept['eye']['why'] == '나' and kept['rule_cands'][0]['text'] == '규칙' and kept['threads'][0]['react'] == ['값 +3%'], kept
     print('week selftest 통과 —', L)
 
 

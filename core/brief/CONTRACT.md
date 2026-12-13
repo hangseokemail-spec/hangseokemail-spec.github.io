@@ -36,7 +36,7 @@
 | 코드판 요지 | **seoks-ledger** `digest/out/<날짜>-am.json` | 비공개 | digest-build 05:42 → gist 없을 때 의미 쓰기 |
 | 석코노미 공개 | 허브 `core/seokonomy/issues/<토>.json` + `core/seokonomy/issues/index.json` | 공개 | `seokonomy-release` 일 06:57(12/12 석스님 결정 — 일 07:00 발행, 시각 원본은 RUN-weekly 시각표) → 화면 `seokonomy/`·가판대 `index` 어댑터 (판정 12) |
 | 석코노미 대기 | 허브 `core/seokonomy/hold/<토>/seokonomy.json` | 비공개 취급 | 예약 ④(1차 토 11:00)·A ⑥(2차 일 06:30) → `seokonomy-lock` 일 06:50 |
-| 석코노미 v2.1 코드 묶음(12/13 재기획·Astra 반영 — 2호부터) | 허브 `core/seokonomy/week/<토>-pool.json`(주간 합산 아홉 칸·깊이 주제 후보 셋, `core/seokonomy/tools/week_pool.py`) · `core/seokonomy/next/<토>.json`·`next/log.jsonl`(다음 대장 2판 — 상태 넷·`cards` 최대 3장(호의 `next.cands`는 이것 그대로)·`table` 선정/제외 사유·첫 진입 장부·2·4·8·12주 체크, `next_scan.py`) · `core/seokonomy/premises.json`(전제 12 — 만드는 중) · `core/seokonomy/inner/<토>.json`(이야기 지도·보는 눈·규칙 후보 — 지면에 안 나감, 동결 기간 그림자) | 공개(숫자·회사 이름·요지만 — 비공개 몫은 seoks-ledger `seokonomy/pool/`) | 서버 토 07:00 `seokonomy-pool`(새 — 편입·켜기는 전략실) → 예약 ④가 읽음 |
+| 석코노미 v2.1 코드 묶음(12/13 재기획·Astra 반영 — 2호부터) | 허브 `core/seokonomy/week/<토>-pool.json`(주간 합산 아홉 칸·깊이 주제 후보 셋, `core/seokonomy/tools/week_pool.py`) · `core/seokonomy/next/<토>.json`·`next/log.jsonl`(다음 대장 2판 — 상태 넷·`cards` 최대 3장(호의 `next.cands`는 이것 그대로)·`table` 선정/제외 사유·첫 진입 장부·2·4·8·12주 체크, `next_scan.py`) · `core/seokonomy/premises.json`(전제 12 — 12/13 1호 v2.1 판에서 이름·지표·문턱·기준 토큰을 뽑아 만듦, 문턱 바꾸기는 전략실 결정) · `core/seokonomy/inner/<토>.json`(이야기 지도·보는 눈·규칙 후보 — 지면에 안 나감, 동결 기간 그림자. 서버 seokonomy-week 토 본판이 실·순위 그림자를 쓰고 글 칸은 B가 채움) | 공개(숫자·회사 이름·요지만 — 비공개 몫은 seoks-ledger `seokonomy/pool/`) | 서버 토 07:00 `seokonomy-pool`(새 — 편입·켜기는 전략실) → 예약 ④가 읽음 |
 
 - '비공개 취급' = 허브 안이지만 배포 묶음·가판대가 읽지 않는 곳. 보유·계좌·비중 숫자는 여기에도 쓰지 않는다(그건 seoks-ledger만).
 - 옛 S2 경로 `brief/data/editions/…`·`core/brief/lock/…`·`core/brief/weekly/…`는 **쓰지 않는다**.
@@ -412,7 +412,7 @@
         {"premise": "AI 서비스 수익화", "ai": "…", "semi": "…", "cyber": "…", "now": "이번 주"}
       ]
     },
-    "premises": [                   // 12줄(전제 이름·지표·문턱 원본 core/seokonomy/premises.json — 만드는 중, 없으면 견본 판 그대로)
+    "premises": [                   // 12줄(전제 이름·지표·문턱 원본 core/seokonomy/premises.json)
       {
         "id": "A3", "axis": "ai",
         "premise": "재원: 현금과 신용이 투자를 감당한다",
