@@ -415,3 +415,4 @@
 {"at": "2026-12-13T11:11:38+09:00", "app": "radar", "job": "qa-deep", "label": "문답 주제·피한 답", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 7628, "out": 1250, "cw": 0, "cr": 601, "usd": 0.055632}
 {"at": "2026-12-13T11:11:49+09:00", "app": "radar", "job": "qa-deep", "label": "문답 주제·피한 답", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 5063, "out": 1158, "cw": 0, "cr": 601, "usd": 0.043532}
 {"at": "2026-12-13T11:12:01+09:00", "app": "radar", "job": "qa-deep", "label": "문답 주제·피한 답", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 7295, "out": 1196, "cw": 0, "cr": 601, "usd": 0.05322}
+{"at": "2026-12-13T11:15+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1466, "turns": 7, "ok": true, "min": 0.4}
