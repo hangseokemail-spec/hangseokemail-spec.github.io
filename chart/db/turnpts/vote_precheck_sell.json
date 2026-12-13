@@ -1,0 +1,1049 @@
+{
+ "made": "2026-12-13 23:09 UTC",
+ "what": "prereg5 매도 쪽 사전 점검 — 2004~2016만, 결과 칸 안 만들고 안 읽음",
+ "asof": "2026-12-11",
+ "n_tickers": 517,
+ "split": "2017-01-01",
+ "N": 118,
+ "thr": 3.525,
+ "members": [
+  "upthrust_fail",
+  "upthrust_reject",
+  "buy_climax",
+  "climax_stall",
+  "parabolic_break",
+  "shock_vol_up",
+  "dist_cluster",
+  "night_up_day_dn",
+  "sector_nonconfirm",
+  "max_lottery",
+  "failed_rally_test",
+  "dc_down"
+ ],
+ "window": 10,
+ "notes": "(원문이 비는 곳 — 결과 보기 전에 정함, 모두 보수적인 쪽)\n1) 결측: 구성원 중 횡단면 재료가 필요한 둘(sector_nonconfirm: 자기 제외 같은 섹터 유효 종목 ≥10이 t−20~t 모두 / max_lottery: 그날 백분위 있음)이\n   계산 불가인 종목·날은 '미발생'으로 두지 않고 표본에서 뺀다(틀 ROWMASK 갈고리). 원식 함수가 예외를 내면 그 종목 전체를 뺀다.\n   나머지 구성원은 자기 시세만 쓰고 가장 긴 되돌아보기(252봉)는 틀의 앞 250봉 버림 + 통제 dd52(252봉) 결측 제거로 이미 덮인다.\n2) 가족 합치기: 표본 안 모집단 행에서 가족 켜짐(10일 창) 자카드 = |A∩B|/|A∪B|. 0.30 이상인 쌍 중 가장 큰 쌍부터 하나씩 합치고 다시 계산, 0.30 미만이 될 때까지.\n3) 독립 사건·분기: 틀과 같은 '같은 종목 앞 채택 사건에서 달력 28일 초과(≈20거래일)'. 분기 = 독립 사건이 있는 분기 수.\n4) K 규칙: 표본 안 독립 사건 종목당 연(모집단 행/252) ≤ 1.0인 가장 작은 K(≥2). 그 K의 독립 사건 < 1,500 또는 분기 < 30이면 한 번 1 낮춤.\n   낮춘 K도 미달이거나 K=2에서 미달이면 '시험 불가'. 어떤 K도 연 1.0 이하가 안 되면 가장 큰 K를 쓰고 적음.\n5) 최소 탐지 효과: (관문 t + 0.8416) × √(p(1−p)/n), p = 0.393(평소 아래 먼저 비율 — ref_bundle 묶음 기술 통계의 '평소' 칸, 이미 공개된 숫자),\n   n = 표본 안 독립 사건(보수적 — 실제 검정은 전체 기간·모든 사건). 4%p 넘으면 '검정력 부족', 실패 해석은 '판단 불가'.\n6) 추가 계수: prereg '가족 1개만 켜짐 대비'(F_t = 1인 날 더미)와 F1.md '1개 이상 켜짐 대비'(F_t ≥ 1 더미)가 글자가 달라 둘 다 계산하고 둘 다 t ≥ 2.0이어야 통과(보수적).\n   1개만: y2 ~ 사건 + [F=1 & 사건 아님] + 통제, 대비 = b_사건 − b_F1(군집 공분산). 1개 이상: y2 ~ 사건 + [F≥1] + 통제, b_사건. 전체 기간, 분기 군집.\n7) 최선 단일 비교: prereg가 고정한 sector_nonconfirm(첫날 사건)을 같은 패널·같은 틀로 다시 계산, 표본 밖 P2 계수끼리 점 비교(투표 > 단일이면 통과).\n8) 자리바꿈: 종목마다 구성 12개 각자의 첫날 사건 열을 독립적으로 순환 이동(이동량 1~L−1 균등, L = 그 종목 첫 표본 행 9봉 앞부터 끝까지),\n   같은 규칙으로 가족·F·사건을 다시 만들고 전체 기간 P2 계수(날짜 고정효과 + 통제, FWL 점추정)를 잰다. 시드 20261214, 1,000회.\n   처음 10회로 걸린 시간을 재서 1,000회가 25분(두 검정 함께)을 넘을 것 같으면 결과 보기 전에 200회로 줄이고 적는다.\n   상위 5% = (1 + 귀무 ≥ 관측 수) / (1 + 횟수) ≤ 0.05(한쪽, 기대 방향 +).\n9) 반대 부호 유의(주검정 t ≤ −관문)는 'hold_warning 되풀이로 기록만' — 새 가설 안 만듦.\n10) 시장 표(--mkt): 5개는 turnpts_mkt.compute_all 원식. 켜짐 = 첫날 사건 포함 10거래일. 다섯 모두 계산 가능한 날(m_gauge 문턱·m_zweig 폭이 있는 날)만 0~5 표에 넣고(결측 ≠ 0),\n    SPY만 쓰는 셋(m_undercut·m_wvf_fade·m_dc_up)의 1993~ 0~3 표를 따로 붙인다. 칸마다 같은 칸 날들에서 20거래일 간격 독립 표본(앞 채택 날에서 20거래일 넘게).\n    20일 수익 = t+1 시가 → t+20 종가(turnpts_mkt와 같음). '20일 안 −5%' = t+1~t+20 종가 최저 ÷ t 종가 − 1 ≤ −5%(앱 turn_stats dd5와 같은 정의).\n    바닥 점수 구간 = exposure_hist.json에서 t 이하 가장 최근 주(주 마지막 거래일 종가로 확정된 값)의 '바닥 구간'. 30건 미만 칸 '표본 적음'.",
+ "missing": {
+  "rows_base": 1303034,
+  "rows_kept": 1300330,
+  "tickers_failed": {},
+  "dropped_share": 0.0021
+ },
+ "rows_is": 1300330,
+ "signals": {
+  "upthrust_fail": {
+   "events_is": 6457,
+   "per_stock_year": 1.251,
+   "on_share": 0.0488
+  },
+  "upthrust_reject": {
+   "events_is": 27213,
+   "per_stock_year": 5.274,
+   "on_share": 0.1852
+  },
+  "buy_climax": {
+   "events_is": 641,
+   "per_stock_year": 0.124,
+   "on_share": 0.0048
+  },
+  "climax_stall": {
+   "events_is": 264,
+   "per_stock_year": 0.051,
+   "on_share": 0.002
+  },
+  "parabolic_break": {
+   "events_is": 147,
+   "per_stock_year": 0.028,
+   "on_share": 0.0011
+  },
+  "shock_vol_up": {
+   "events_is": 1644,
+   "per_stock_year": 0.319,
+   "on_share": 0.0124
+  },
+  "dist_cluster": {
+   "events_is": 4713,
+   "per_stock_year": 0.913,
+   "on_share": 0.028
+  },
+  "night_up_day_dn": {
+   "events_is": 6008,
+   "per_stock_year": 1.164,
+   "on_share": 0.0389
+  },
+  "sector_nonconfirm": {
+   "events_is": 2979,
+   "per_stock_year": 0.577,
+   "on_share": 0.0225
+  },
+  "max_lottery": {
+   "events_is": 6505,
+   "per_stock_year": 1.261,
+   "on_share": 0.0421
+  },
+  "failed_rally_test": {
+   "events_is": 586,
+   "per_stock_year": 0.114,
+   "on_share": 0.0037
+  },
+  "dc_down": {
+   "events_is": 19804,
+   "per_stock_year": 3.838,
+   "on_share": 0.1519
+  }
+ },
+ "pairs": {
+  "upthrust_fail|upthrust_reject": {
+   "same_day": 3270,
+   "jac_same": 0.1076,
+   "same_vs_chance": 24.2,
+   "pm5_a_with_b": 0.6376,
+   "pm5_b_with_a": 0.1778,
+   "pm5_chance_a": 0.2076,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.1489,
+   "win10_vs_chance": 3.36
+  },
+  "upthrust_fail|buy_climax": {
+   "same_day": 69,
+   "jac_same": 0.0098,
+   "same_vs_chance": 21.68,
+   "pm5_a_with_b": 0.0156,
+   "pm5_b_with_a": 0.1638,
+   "pm5_chance_a": 0.0054,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0143,
+   "win10_vs_chance": 3.21
+  },
+  "upthrust_fail|climax_stall": {
+   "same_day": 20,
+   "jac_same": 0.003,
+   "same_vs_chance": 15.26,
+   "pm5_a_with_b": 0.0059,
+   "pm5_b_with_a": 0.1439,
+   "pm5_chance_a": 0.0022,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0052,
+   "win10_vs_chance": 2.67
+  },
+  "upthrust_fail|parabolic_break": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0014,
+   "pm5_b_with_a": 0.0612,
+   "pm5_chance_a": 0.0012,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0015,
+   "win10_vs_chance": 1.32
+  },
+  "upthrust_fail|shock_vol_up": {
+   "same_day": 15,
+   "jac_same": 0.0019,
+   "same_vs_chance": 1.84,
+   "pm5_a_with_b": 0.0172,
+   "pm5_b_with_a": 0.0675,
+   "pm5_chance_a": 0.0138,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0128,
+   "win10_vs_chance": 1.28
+  },
+  "upthrust_fail|dist_cluster": {
+   "same_day": 6,
+   "jac_same": 0.0005,
+   "same_vs_chance": 0.26,
+   "pm5_a_with_b": 0.0206,
+   "pm5_b_with_a": 0.0314,
+   "pm5_chance_a": 0.0392,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0125,
+   "win10_vs_chance": 0.7
+  },
+  "upthrust_fail|night_up_day_dn": {
+   "same_day": 261,
+   "jac_same": 0.0214,
+   "same_vs_chance": 8.75,
+   "pm5_a_with_b": 0.1143,
+   "pm5_b_with_a": 0.146,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0627,
+   "win10_vs_chance": 2.73
+  },
+  "upthrust_fail|sector_nonconfirm": {
+   "same_day": 6,
+   "jac_same": 0.0006,
+   "same_vs_chance": 0.41,
+   "pm5_a_with_b": 0.0767,
+   "pm5_b_with_a": 0.1675,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0479,
+   "win10_vs_chance": 2.97
+  },
+  "upthrust_fail|max_lottery": {
+   "same_day": 27,
+   "jac_same": 0.0021,
+   "same_vs_chance": 0.84,
+   "pm5_a_with_b": 0.0485,
+   "pm5_b_with_a": 0.0564,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0254,
+   "win10_vs_chance": 1.1
+  },
+  "upthrust_fail|failed_rally_test": {
+   "same_day": 41,
+   "jac_same": 0.0059,
+   "same_vs_chance": 14.09,
+   "pm5_a_with_b": 0.0141,
+   "pm5_b_with_a": 0.1911,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0128,
+   "win10_vs_chance": 3.7
+  },
+  "upthrust_fail|dc_down": {
+   "same_day": 5,
+   "jac_same": 0.0002,
+   "same_vs_chance": 0.05,
+   "pm5_a_with_b": 0.0694,
+   "pm5_b_with_a": 0.0229,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0533,
+   "jac_win10": 0.0181,
+   "win10_vs_chance": 0.48
+  },
+  "upthrust_reject|buy_climax": {
+   "same_day": 266,
+   "jac_same": 0.0096,
+   "same_vs_chance": 19.83,
+   "pm5_a_with_b": 0.0151,
+   "pm5_b_with_a": 0.5632,
+   "pm5_chance_a": 0.0054,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0141,
+   "win10_vs_chance": 2.96
+  },
+  "upthrust_reject|climax_stall": {
+   "same_day": 89,
+   "jac_same": 0.0032,
+   "same_vs_chance": 16.11,
+   "pm5_a_with_b": 0.0067,
+   "pm5_b_with_a": 0.5606,
+   "pm5_chance_a": 0.0022,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0058,
+   "win10_vs_chance": 2.87
+  },
+  "upthrust_reject|parabolic_break": {
+   "same_day": 8,
+   "jac_same": 0.0003,
+   "same_vs_chance": 2.6,
+   "pm5_a_with_b": 0.0019,
+   "pm5_b_with_a": 0.3265,
+   "pm5_chance_a": 0.0012,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0019,
+   "win10_vs_chance": 1.69
+  },
+  "upthrust_reject|shock_vol_up": {
+   "same_day": 1,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.03,
+   "pm5_a_with_b": 0.0173,
+   "pm5_b_with_a": 0.267,
+   "pm5_chance_a": 0.0138,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0148,
+   "win10_vs_chance": 1.25
+  },
+  "upthrust_reject|dist_cluster": {
+   "same_day": 11,
+   "jac_same": 0.0003,
+   "same_vs_chance": 0.11,
+   "pm5_a_with_b": 0.0122,
+   "pm5_b_with_a": 0.0751,
+   "pm5_chance_a": 0.0392,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0115,
+   "win10_vs_chance": 0.47
+  },
+  "upthrust_reject|night_up_day_dn": {
+   "same_day": 370,
+   "jac_same": 0.0113,
+   "same_vs_chance": 2.94,
+   "pm5_a_with_b": 0.0647,
+   "pm5_b_with_a": 0.3086,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0519,
+   "win10_vs_chance": 1.53
+  },
+  "upthrust_reject|sector_nonconfirm": {
+   "same_day": 219,
+   "jac_same": 0.0073,
+   "same_vs_chance": 3.51,
+   "pm5_a_with_b": 0.0641,
+   "pm5_b_with_a": 0.5193,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.054,
+   "win10_vs_chance": 2.56
+  },
+  "upthrust_reject|max_lottery": {
+   "same_day": 84,
+   "jac_same": 0.0025,
+   "same_vs_chance": 0.62,
+   "pm5_a_with_b": 0.0594,
+   "pm5_b_with_a": 0.263,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0457,
+   "win10_vs_chance": 1.28
+  },
+  "upthrust_reject|failed_rally_test": {
+   "same_day": 62,
+   "jac_same": 0.0022,
+   "same_vs_chance": 5.06,
+   "pm5_a_with_b": 0.0062,
+   "pm5_b_with_a": 0.3259,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0058,
+   "win10_vs_chance": 1.6
+  },
+  "upthrust_reject|dc_down": {
+   "same_day": 16,
+   "jac_same": 0.0003,
+   "same_vs_chance": 0.04,
+   "pm5_a_with_b": 0.0592,
+   "pm5_b_with_a": 0.0786,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.2076,
+   "jac_win10": 0.0371,
+   "win10_vs_chance": 0.43
+  },
+  "buy_climax|climax_stall": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0078,
+   "pm5_b_with_a": 0.0189,
+   "pm5_chance_a": 0.0022,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0052,
+   "win10_vs_chance": 3.64
+  },
+  "buy_climax|parabolic_break": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0094,
+   "pm5_b_with_a": 0.0408,
+   "pm5_chance_a": 0.0012,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0062,
+   "win10_vs_chance": 6.77
+  },
+  "buy_climax|shock_vol_up": {
+   "same_day": 28,
+   "jac_same": 0.0124,
+   "same_vs_chance": 34.55,
+   "pm5_a_with_b": 0.1607,
+   "pm5_b_with_a": 0.0633,
+   "pm5_chance_a": 0.0138,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0402,
+   "win10_vs_chance": 11.14
+  },
+  "buy_climax|dist_cluster": {
+   "same_day": 1,
+   "jac_same": 0.0002,
+   "same_vs_chance": 0.43,
+   "pm5_a_with_b": 0.0218,
+   "pm5_b_with_a": 0.003,
+   "pm5_chance_a": 0.0392,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0025,
+   "win10_vs_chance": 0.62
+  },
+  "buy_climax|night_up_day_dn": {
+   "same_day": 24,
+   "jac_same": 0.0036,
+   "same_vs_chance": 8.1,
+   "pm5_a_with_b": 0.131,
+   "pm5_b_with_a": 0.017,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0141,
+   "win10_vs_chance": 3.24
+  },
+  "buy_climax|sector_nonconfirm": {
+   "same_day": 9,
+   "jac_same": 0.0025,
+   "same_vs_chance": 6.13,
+   "pm5_a_with_b": 0.092,
+   "pm5_b_with_a": 0.0191,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0148,
+   "win10_vs_chance": 3.68
+  },
+  "buy_climax|max_lottery": {
+   "same_day": 28,
+   "jac_same": 0.0039,
+   "same_vs_chance": 8.73,
+   "pm5_a_with_b": 0.2855,
+   "pm5_b_with_a": 0.0318,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0267,
+   "win10_vs_chance": 6.03
+  },
+  "buy_climax|failed_rally_test": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0484,
+   "pm5_b_with_a": 0.0529,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0264,
+   "win10_vs_chance": 12.32
+  },
+  "buy_climax|dc_down": {
+   "same_day": 6,
+   "jac_same": 0.0003,
+   "same_vs_chance": 0.61,
+   "pm5_a_with_b": 0.0842,
+   "pm5_b_with_a": 0.0028,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0054,
+   "jac_win10": 0.0024,
+   "win10_vs_chance": 0.51
+  },
+  "climax_stall|parabolic_break": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0,
+   "pm5_b_with_a": 0.0,
+   "pm5_chance_a": 0.0012,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0012,
+   "win10_vs_chance": 1.68
+  },
+  "climax_stall|shock_vol_up": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0682,
+   "pm5_b_with_a": 0.0116,
+   "pm5_chance_a": 0.0138,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0085,
+   "win10_vs_chance": 4.84
+  },
+  "climax_stall|dist_cluster": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0152,
+   "pm5_b_with_a": 0.0008,
+   "pm5_chance_a": 0.0392,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.001,
+   "win10_vs_chance": 0.52
+  },
+  "climax_stall|night_up_day_dn": {
+   "same_day": 1,
+   "jac_same": 0.0002,
+   "same_vs_chance": 0.82,
+   "pm5_a_with_b": 0.0568,
+   "pm5_b_with_a": 0.0028,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0027,
+   "win10_vs_chance": 1.42
+  },
+  "climax_stall|sector_nonconfirm": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0455,
+   "pm5_b_with_a": 0.004,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0038,
+   "win10_vs_chance": 2.07
+  },
+  "climax_stall|max_lottery": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.1061,
+   "pm5_b_with_a": 0.0055,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0043,
+   "win10_vs_chance": 2.23
+  },
+  "climax_stall|failed_rally_test": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0,
+   "pm5_b_with_a": 0.0,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0,
+   "win10_vs_chance": 0.0
+  },
+  "climax_stall|dc_down": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0568,
+   "pm5_b_with_a": 0.0008,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0022,
+   "jac_win10": 0.0008,
+   "win10_vs_chance": 0.4
+  },
+  "parabolic_break|shock_vol_up": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.1837,
+   "pm5_b_with_a": 0.017,
+   "pm5_chance_a": 0.0138,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.0105,
+   "win10_vs_chance": 10.04
+  },
+  "parabolic_break|dist_cluster": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0,
+   "pm5_b_with_a": 0.0,
+   "pm5_chance_a": 0.0392,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.0002,
+   "win10_vs_chance": 0.19
+  },
+  "parabolic_break|night_up_day_dn": {
+   "same_day": 1,
+   "jac_same": 0.0002,
+   "same_vs_chance": 1.47,
+   "pm5_a_with_b": 0.0884,
+   "pm5_b_with_a": 0.0025,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.002,
+   "win10_vs_chance": 1.83
+  },
+  "parabolic_break|sector_nonconfirm": {
+   "same_day": 1,
+   "jac_same": 0.0003,
+   "same_vs_chance": 2.97,
+   "pm5_a_with_b": 0.0204,
+   "pm5_b_with_a": 0.001,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.001,
+   "win10_vs_chance": 0.91
+  },
+  "parabolic_break|max_lottery": {
+   "same_day": 3,
+   "jac_same": 0.0005,
+   "same_vs_chance": 4.08,
+   "pm5_a_with_b": 0.2313,
+   "pm5_b_with_a": 0.0057,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.0046,
+   "win10_vs_chance": 4.13
+  },
+  "parabolic_break|failed_rally_test": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0,
+   "pm5_b_with_a": 0.0,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.0006,
+   "win10_vs_chance": 0.74
+  },
+  "parabolic_break|dc_down": {
+   "same_day": 3,
+   "jac_same": 0.0002,
+   "same_vs_chance": 1.34,
+   "pm5_a_with_b": 0.2109,
+   "pm5_b_with_a": 0.0016,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0012,
+   "jac_win10": 0.0014,
+   "win10_vs_chance": 1.22
+  },
+  "shock_vol_up|dist_cluster": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0195,
+   "pm5_b_with_a": 0.0079,
+   "pm5_chance_a": 0.0392,
+   "pm5_chance_b": 0.0138,
+   "jac_win10": 0.0055,
+   "win10_vs_chance": 0.64
+  },
+  "shock_vol_up|night_up_day_dn": {
+   "same_day": 153,
+   "jac_same": 0.0204,
+   "same_vs_chance": 20.14,
+   "pm5_a_with_b": 0.1515,
+   "pm5_b_with_a": 0.0491,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.0138,
+   "jac_win10": 0.0362,
+   "win10_vs_chance": 3.71
+  },
+  "shock_vol_up|sector_nonconfirm": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0517,
+   "pm5_b_with_a": 0.0292,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0138,
+   "jac_win10": 0.0153,
+   "win10_vs_chance": 1.88
+  },
+  "shock_vol_up|max_lottery": {
+   "same_day": 736,
+   "jac_same": 0.0993,
+   "same_vs_chance": 89.49,
+   "pm5_a_with_b": 0.573,
+   "pm5_b_with_a": 0.1536,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0138,
+   "jac_win10": 0.146,
+   "win10_vs_chance": 13.27
+  },
+  "shock_vol_up|failed_rally_test": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0073,
+   "pm5_b_with_a": 0.0239,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0138,
+   "jac_win10": 0.0054,
+   "win10_vs_chance": 1.88
+  },
+  "shock_vol_up|dc_down": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.1064,
+   "pm5_b_with_a": 0.0091,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0138,
+   "jac_win10": 0.0076,
+   "win10_vs_chance": 0.66
+  },
+  "dist_cluster|night_up_day_dn": {
+   "same_day": 4,
+   "jac_same": 0.0004,
+   "same_vs_chance": 0.18,
+   "pm5_a_with_b": 0.055,
+   "pm5_b_with_a": 0.0413,
+   "pm5_chance_a": 0.0497,
+   "pm5_chance_b": 0.0392,
+   "jac_win10": 0.0221,
+   "win10_vs_chance": 1.33
+  },
+  "dist_cluster|sector_nonconfirm": {
+   "same_day": 23,
+   "jac_same": 0.003,
+   "same_vs_chance": 2.13,
+   "pm5_a_with_b": 0.0325,
+   "pm5_b_with_a": 0.043,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0392,
+   "jac_win10": 0.0187,
+   "win10_vs_chance": 1.47
+  },
+  "dist_cluster|max_lottery": {
+   "same_day": 11,
+   "jac_same": 0.001,
+   "same_vs_chance": 0.47,
+   "pm5_a_with_b": 0.032,
+   "pm5_b_with_a": 0.0224,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0392,
+   "jac_win10": 0.0121,
+   "win10_vs_chance": 0.71
+  },
+  "dist_cluster|failed_rally_test": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0055,
+   "pm5_b_with_a": 0.041,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0392,
+   "jac_win10": 0.0039,
+   "win10_vs_chance": 1.19
+  },
+  "dist_cluster|dc_down": {
+   "same_day": 257,
+   "jac_same": 0.0106,
+   "same_vs_chance": 3.58,
+   "pm5_a_with_b": 0.3579,
+   "pm5_b_with_a": 0.066,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0392,
+   "jac_win10": 0.0534,
+   "win10_vs_chance": 2.15
+  },
+  "night_up_day_dn|sector_nonconfirm": {
+   "same_day": 29,
+   "jac_same": 0.0032,
+   "same_vs_chance": 2.11,
+   "pm5_a_with_b": 0.0594,
+   "pm5_b_with_a": 0.099,
+   "pm5_chance_a": 0.0249,
+   "pm5_chance_b": 0.0497,
+   "jac_win10": 0.0336,
+   "win10_vs_chance": 2.28
+  },
+  "night_up_day_dn|max_lottery": {
+   "same_day": 149,
+   "jac_same": 0.0121,
+   "same_vs_chance": 4.96,
+   "pm5_a_with_b": 0.0732,
+   "pm5_b_with_a": 0.0655,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0497,
+   "jac_win10": 0.0342,
+   "win10_vs_chance": 1.64
+  },
+  "night_up_day_dn|failed_rally_test": {
+   "same_day": 15,
+   "jac_same": 0.0023,
+   "same_vs_chance": 5.54,
+   "pm5_a_with_b": 0.0205,
+   "pm5_b_with_a": 0.2184,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0497,
+   "jac_win10": 0.0158,
+   "win10_vs_chance": 4.62
+  },
+  "night_up_day_dn|dc_down": {
+   "same_day": 1,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.01,
+   "pm5_a_with_b": 0.1032,
+   "pm5_b_with_a": 0.0284,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0497,
+   "jac_win10": 0.0222,
+   "win10_vs_chance": 0.7
+  },
+  "sector_nonconfirm|max_lottery": {
+   "same_day": 11,
+   "jac_same": 0.0012,
+   "same_vs_chance": 0.74,
+   "pm5_a_with_b": 0.0809,
+   "pm5_b_with_a": 0.0452,
+   "pm5_chance_a": 0.0537,
+   "pm5_chance_b": 0.0249,
+   "jac_win10": 0.0253,
+   "win10_vs_chance": 1.68
+  },
+  "sector_nonconfirm|failed_rally_test": {
+   "same_day": 3,
+   "jac_same": 0.0008,
+   "same_vs_chance": 2.23,
+   "pm5_a_with_b": 0.0057,
+   "pm5_b_with_a": 0.0341,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0249,
+   "jac_win10": 0.0054,
+   "win10_vs_chance": 1.68
+  },
+  "sector_nonconfirm|dc_down": {
+   "same_day": 42,
+   "jac_same": 0.0018,
+   "same_vs_chance": 0.93,
+   "pm5_a_with_b": 0.1806,
+   "pm5_b_with_a": 0.0268,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0249,
+   "jac_win10": 0.0212,
+   "win10_vs_chance": 1.06
+  },
+  "max_lottery|failed_rally_test": {
+   "same_day": 2,
+   "jac_same": 0.0003,
+   "same_vs_chance": 0.68,
+   "pm5_a_with_b": 0.0101,
+   "pm5_b_with_a": 0.1143,
+   "pm5_chance_a": 0.0049,
+   "pm5_chance_b": 0.0537,
+   "jac_win10": 0.008,
+   "win10_vs_chance": 2.36
+  },
+  "max_lottery|dc_down": {
+   "same_day": 25,
+   "jac_same": 0.001,
+   "same_vs_chance": 0.25,
+   "pm5_a_with_b": 0.1528,
+   "pm5_b_with_a": 0.0415,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0537,
+   "jac_win10": 0.0304,
+   "win10_vs_chance": 0.9
+  },
+  "failed_rally_test|dc_down": {
+   "same_day": 0,
+   "jac_same": 0.0,
+   "same_vs_chance": 0.0,
+   "pm5_a_with_b": 0.0512,
+   "pm5_b_with_a": 0.0015,
+   "pm5_chance_a": 0.1553,
+   "pm5_chance_b": 0.0049,
+   "jac_win10": 0.0014,
+   "win10_vs_chance": 0.39
+  }
+ },
+ "family_merge": {
+  "rule": "표본 안 가족 켜짐(10일 창) 자카드 ≥ 0.30이면 가장 큰 쌍부터 하나씩 합침",
+  "steps": [
+   {
+    "families": {
+     "A": [
+      "upthrust_fail",
+      "upthrust_reject"
+     ],
+     "B": [
+      "buy_climax",
+      "climax_stall",
+      "parabolic_break",
+      "shock_vol_up"
+     ],
+     "C": [
+      "dist_cluster",
+      "night_up_day_dn"
+     ],
+     "D": [
+      "sector_nonconfirm",
+      "max_lottery"
+     ],
+     "E": [
+      "failed_rally_test",
+      "dc_down"
+     ]
+    },
+    "jaccard_win10": {
+     "A|B": 0.0328,
+     "A|C": 0.0623,
+     "A|D": 0.0888,
+     "A|E": 0.0435,
+     "B|C": 0.0334,
+     "B|D": 0.1153,
+     "B|E": 0.0126,
+     "C|D": 0.0488,
+     "C|E": 0.0653,
+     "D|E": 0.046
+    },
+    "final": true
+   }
+  ],
+  "merged": false
+ },
+ "families_final": {
+  "A": [
+   "upthrust_fail",
+   "upthrust_reject"
+  ],
+  "B": [
+   "buy_climax",
+   "climax_stall",
+   "parabolic_break",
+   "shock_vol_up"
+  ],
+  "C": [
+   "dist_cluster",
+   "night_up_day_dn"
+  ],
+  "D": [
+   "sector_nonconfirm",
+   "max_lottery"
+  ],
+  "E": [
+   "failed_rally_test",
+   "dc_down"
+  ]
+ },
+ "n_families": 5,
+ "F_dist_is": {
+  "0": 756071,
+  "1": 445626,
+  "2": 84131,
+  "3": 12936,
+  "4": 1457,
+  "5": 109
+ },
+ "K_table": {
+  "2": {
+   "events": 14106,
+   "indep": 11668,
+   "qtrs": 48,
+   "indep_per_stock_year": 2.261,
+   "max_year": 2014,
+   "max_year_share": 0.105,
+   "year_flag_35": false
+  },
+  "3": {
+   "events": 2789,
+   "indep": 2532,
+   "qtrs": 48,
+   "indep_per_stock_year": 0.491,
+   "max_year": 2014,
+   "max_year_share": 0.118,
+   "year_flag_35": false
+  },
+  "4": {
+   "events": 369,
+   "indep": 349,
+   "qtrs": 48,
+   "indep_per_stock_year": 0.068,
+   "max_year": 2014,
+   "max_year_share": 0.135,
+   "year_flag_35": false
+  },
+  "5": {
+   "events": 33,
+   "indep": 32,
+   "qtrs": 21,
+   "indep_per_stock_year": 0.006,
+   "max_year": 2005,
+   "max_year_share": 0.219,
+   "year_flag_35": false
+  }
+ },
+ "K": 3,
+ "K0": 3,
+ "K_note": [],
+ "testable": true,
+ "mde": {
+  "n_indep_is": 2532,
+  "p0": 0.393,
+  "thr": 3.525,
+  "mde_pp": 4.24,
+  "mde_pp_if_full_period_2x": 3.0,
+  "label": "검정력 부족(실패 해석은 판단 불가)"
+ },
+ "r2_controls": {
+  "vote_event": 0.0044,
+  "Fc_dose": 0.0651,
+  "warn_if_ge": 0.5,
+  "controls": [
+   "rsi",
+   "dist",
+   "mom",
+   "vol",
+   "r30",
+   "r70",
+   "high20",
+   "rise2",
+   "dd52"
+  ],
+  "warn": false
+ },
+ "date_concentration": {
+  "events": 2789,
+  "dates": 1528,
+  "max_one_date": 22,
+  "max_date": "2010-05-06",
+  "top10_dates_share": 0.0434,
+  "share_on_dates_ge10": 0.0348,
+  "hhi": 0.00108
+ },
+ "hold_warning_overlap": {
+  "def": "hold_warning 구성 4개(sell_climax·residual_snapback·avwap_reclaim·shock_vol_dn) 첫날 사건이 같은 종목 [t−9, t] 안",
+  "share_of_vote_events": 0.0653,
+  "share_of_all_rows": 0.0665
+ },
+ "leave_one_out": {
+  "upthrust_fail": {
+   "events": 2582,
+   "drop_pct": 7.4
+  },
+  "upthrust_reject": {
+   "events": 1450,
+   "drop_pct": 48.0
+  },
+  "buy_climax": {
+   "events": 2588,
+   "drop_pct": 7.2
+  },
+  "climax_stall": {
+   "events": 2738,
+   "drop_pct": 1.8
+  },
+  "parabolic_break": {
+   "events": 2758,
+   "drop_pct": 1.1
+  },
+  "shock_vol_up": {
+   "events": 2281,
+   "drop_pct": 18.2
+  },
+  "dist_cluster": {
+   "events": 2408,
+   "drop_pct": 13.7
+  },
+  "night_up_day_dn": {
+   "events": 1958,
+   "drop_pct": 29.8
+  },
+  "sector_nonconfirm": {
+   "events": 2156,
+   "drop_pct": 22.7
+  },
+  "max_lottery": {
+   "events": 1844,
+   "drop_pct": 33.9
+  },
+  "failed_rally_test": {
+   "events": 2666,
+   "drop_pct": 4.4
+  },
+  "dc_down": {
+   "events": 1450,
+   "drop_pct": 48.0
+  }
+ },
+ "Fc_dist_is": {
+  "0": 756071,
+  "1": 445626,
+  "2": 84131,
+  "3": 14502
+ },
+ "lookahead": {
+  "tickers": [
+   "AAPL",
+   "NVDA",
+   "GOOGL",
+   "MSFT"
+  ],
+  "cuts": "len−60, len−25, len−3",
+  "bad": [],
+  "pass": true
+ },
+ "took_s": 232
+}

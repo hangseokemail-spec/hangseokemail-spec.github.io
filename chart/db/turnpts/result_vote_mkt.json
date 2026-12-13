@@ -1,0 +1,404 @@
+{
+ "what": "prereg5 report_only — SPY 시장 매수 후보 5개 10거래일 창 켜진 수별 표(보고만, 검정 아님)",
+ "asof": "2026-12-11",
+ "spy_start": "1993-01-29",
+ "n_stocks": 517,
+ "n_universe": 526,
+ "cands": [
+  "m_undercut",
+  "m_wvf_fade",
+  "m_dc_up",
+  "m_gauge",
+  "m_zweig"
+ ],
+ "window": 10,
+ "indep_gap": 20,
+ "defs": {
+  "r20": "t+1 시가 → t+20 종가(%)",
+  "dd5": "t+1~t+20 종가 최저 ÷ t 종가 − 1 ≤ −5% 비율(%)",
+  "zone": "exposure_hist.json t 이하 가장 최근 주의 바닥 구간(2006~)",
+  "flag": "독립 30건 미만 = 표본 적음"
+ },
+ "table5": {
+  "valid_from": "2006-05-22",
+  "all_days": {
+   "n_days": 794,
+   "n_indep": 102,
+   "r20_mean": 1.145,
+   "dd5_share": 21.6,
+   "r20_mean_alldays": 1.668,
+   "dd5_share_alldays": 23.9,
+   "up_share": 62.7
+  },
+  "by_count": {
+   "0": {
+    "n_days": 79,
+    "n_indep": 37,
+    "r20_mean": 1.884,
+    "dd5_share": 8.1,
+    "r20_mean_alldays": 1.55,
+    "dd5_share_alldays": 13.9,
+    "up_share": 70.3
+   },
+   "1": {
+    "n_days": 191,
+    "n_indep": 70,
+    "r20_mean": 1.842,
+    "dd5_share": 18.6,
+    "r20_mean_alldays": 2.02,
+    "dd5_share_alldays": 19.4,
+    "up_share": 67.1
+   },
+   "2": {
+    "n_days": 269,
+    "n_indep": 75,
+    "r20_mean": 1.24,
+    "dd5_share": 21.3,
+    "r20_mean_alldays": 2.922,
+    "dd5_share_alldays": 17.5,
+    "up_share": 66.7
+   },
+   "3": {
+    "n_days": 250,
+    "n_indep": 59,
+    "r20_mean": 1.025,
+    "dd5_share": 30.5,
+    "r20_mean_alldays": 0.207,
+    "dd5_share_alldays": 36.0,
+    "up_share": 64.4
+   },
+   "4": {
+    "n_days": 5,
+    "n_indep": 1,
+    "r20_mean": -4.73,
+    "dd5_share": 100.0,
+    "r20_mean_alldays": -4.387,
+    "dd5_share_alldays": 100.0,
+    "up_share": 0.0,
+    "flag": "표본 적음"
+   },
+   "5": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  }
+ },
+ "table3_spy_only_1993": {
+  "valid_from": "1993-04-27",
+  "all_days": {
+   "n_days": 8446,
+   "n_indep": 403,
+   "r20_mean": 0.781,
+   "dd5_share": 15.6,
+   "r20_mean_alldays": 0.867,
+   "dd5_share_alldays": 16.7,
+   "up_share": 63.0
+  },
+  "by_count": {
+   "0": {
+    "n_days": 3805,
+    "n_indep": 304,
+    "r20_mean": 0.996,
+    "dd5_share": 15.1,
+    "r20_mean_alldays": 0.68,
+    "dd5_share_alldays": 15.2,
+    "up_share": 64.5
+   },
+   "1": {
+    "n_days": 2630,
+    "n_indep": 288,
+    "r20_mean": 1.044,
+    "dd5_share": 17.7,
+    "r20_mean_alldays": 1.245,
+    "dd5_share_alldays": 14.5,
+    "up_share": 66.0
+   },
+   "2": {
+    "n_days": 1730,
+    "n_indep": 174,
+    "r20_mean": 0.799,
+    "dd5_share": 20.1,
+    "r20_mean_alldays": 0.611,
+    "dd5_share_alldays": 24.3,
+    "up_share": 65.5
+   },
+   "3": {
+    "n_days": 281,
+    "n_indep": 59,
+    "r20_mean": 1.585,
+    "dd5_share": 11.9,
+    "r20_mean_alldays": 1.416,
+    "dd5_share_alldays": 9.6,
+    "up_share": 72.9
+   }
+  }
+ },
+ "cross_zone_exact": {
+  "0": {
+   "바닥 미확인": {
+    "n_days": 72,
+    "n_indep": 37,
+    "r20_mean": 2.096,
+    "dd5_share": 8.1,
+    "r20_mean_alldays": 1.147,
+    "dd5_share_alldays": 15.3,
+    "up_share": 70.3
+   },
+   "바닥 시도 중": {
+    "n_days": 7,
+    "n_indep": 2,
+    "r20_mean": 3.679,
+    "dd5_share": 0.0,
+    "r20_mean_alldays": 5.69,
+    "dd5_share_alldays": 0.0,
+    "up_share": 100.0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "1": {
+   "바닥 미확인": {
+    "n_days": 177,
+    "n_indep": 67,
+    "r20_mean": 1.709,
+    "dd5_share": 17.9,
+    "r20_mean_alldays": 1.972,
+    "dd5_share_alldays": 19.2,
+    "up_share": 65.7
+   },
+   "바닥 시도 중": {
+    "n_days": 14,
+    "n_indep": 6,
+    "r20_mean": 3.142,
+    "dd5_share": 16.7,
+    "r20_mean_alldays": 2.625,
+    "dd5_share_alldays": 21.4,
+    "up_share": 83.3,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "2": {
+   "바닥 미확인": {
+    "n_days": 259,
+    "n_indep": 73,
+    "r20_mean": 1.346,
+    "dd5_share": 20.5,
+    "r20_mean_alldays": 3.124,
+    "dd5_share_alldays": 16.6,
+    "up_share": 67.1
+   },
+   "바닥 시도 중": {
+    "n_days": 10,
+    "n_indep": 4,
+    "r20_mean": 0.923,
+    "dd5_share": 25.0,
+    "r20_mean_alldays": -2.307,
+    "dd5_share_alldays": 40.0,
+    "up_share": 50.0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "3": {
+   "바닥 미확인": {
+    "n_days": 242,
+    "n_indep": 59,
+    "r20_mean": 1.136,
+    "dd5_share": 28.8,
+    "r20_mean_alldays": 0.634,
+    "dd5_share_alldays": 33.9,
+    "up_share": 64.4
+   },
+   "바닥 시도 중": {
+    "n_days": 8,
+    "n_indep": 4,
+    "r20_mean": -8.435,
+    "dd5_share": 100.0,
+    "r20_mean_alldays": -12.711,
+    "dd5_share_alldays": 100.0,
+    "up_share": 25.0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "4": {
+   "바닥 미확인": {
+    "n_days": 5,
+    "n_indep": 1,
+    "r20_mean": -4.73,
+    "dd5_share": 100.0,
+    "r20_mean_alldays": -4.387,
+    "dd5_share_alldays": 100.0,
+    "up_share": 0.0,
+    "flag": "표본 적음"
+   },
+   "바닥 시도 중": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "5": {
+   "바닥 미확인": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   },
+   "바닥 시도 중": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  }
+ },
+ "cross_zone_atleast": {
+  "1": {
+   "바닥 미확인": {
+    "n_days": 683,
+    "n_indep": 98,
+    "r20_mean": 1.128,
+    "dd5_share": 24.5,
+    "r20_mean_alldays": 1.888,
+    "dd5_share_alldays": 24.0,
+    "up_share": 62.2
+   },
+   "바닥 시도 중": {
+    "n_days": 32,
+    "n_indep": 10,
+    "r20_mean": -2.362,
+    "dd5_share": 40.0,
+    "r20_mean_alldays": -2.75,
+    "dd5_share_alldays": 46.9,
+    "up_share": 50.0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "2": {
+   "바닥 미확인": {
+    "n_days": 506,
+    "n_indep": 90,
+    "r20_mean": 1.343,
+    "dd5_share": 25.6,
+    "r20_mean_alldays": 1.859,
+    "dd5_share_alldays": 25.7,
+    "up_share": 65.6
+   },
+   "바닥 시도 중": {
+    "n_days": 18,
+    "n_indep": 6,
+    "r20_mean": -4.253,
+    "dd5_share": 50.0,
+    "r20_mean_alldays": -6.931,
+    "dd5_share_alldays": 66.7,
+    "up_share": 33.3,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  },
+  "3": {
+   "바닥 미확인": {
+    "n_days": 247,
+    "n_indep": 59,
+    "r20_mean": 1.136,
+    "dd5_share": 28.8,
+    "r20_mean_alldays": 0.533,
+    "dd5_share_alldays": 35.2,
+    "up_share": 64.4
+   },
+   "바닥 시도 중": {
+    "n_days": 8,
+    "n_indep": 4,
+    "r20_mean": -8.435,
+    "dd5_share": 100.0,
+    "r20_mean_alldays": -12.711,
+    "dd5_share_alldays": 100.0,
+    "up_share": 25.0,
+    "flag": "표본 적음"
+   },
+   "바닥 확인 가능성 높음": {
+    "n_days": 0,
+    "n_indep": 0,
+    "flag": "표본 적음"
+   }
+  }
+ },
+ "july_count5": {
+  "2026-06-22": 3,
+  "2026-06-23": 3,
+  "2026-06-24": 3,
+  "2026-06-25": 3,
+  "2026-06-26": 2,
+  "2026-06-29": 3,
+  "2026-06-30": 2,
+  "2026-07-01": 2,
+  "2026-07-02": 2,
+  "2026-07-06": 2,
+  "2026-07-07": 2,
+  "2026-07-08": 2,
+  "2026-07-09": 2,
+  "2026-07-10": 2,
+  "2026-07-13": 2,
+  "2026-07-14": 0,
+  "2026-07-15": 0,
+  "2026-07-16": 0,
+  "2026-07-17": 0,
+  "2026-07-20": 0,
+  "2026-07-21": 0,
+  "2026-07-22": 0,
+  "2026-07-23": 0,
+  "2026-07-24": 0,
+  "2026-07-27": 0,
+  "2026-07-28": 0,
+  "2026-07-29": 1,
+  "2026-07-30": 3,
+  "2026-07-31": 3,
+  "2026-08-03": 3,
+  "2026-08-04": 3,
+  "2026-08-05": 3,
+  "2026-08-06": 3,
+  "2026-08-07": 3,
+  "2026-08-10": 3,
+  "2026-08-11": 3,
+  "2026-08-12": 2,
+  "2026-08-13": 0,
+  "2026-08-14": 0
+ },
+ "took_s": 87
+}

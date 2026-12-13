@@ -1,0 +1,18 @@
+{
+ "id": "20261214-0752-vote_sell_pre",
+ "name": "vote_sell_pre",
+ "by": "brief-chart 신호 묶음",
+ "start": "2026-12-14T08:05:13+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 233,
+ "tail": [
+  "룩어헤드 의심 없음",
+  "룩어헤드 의심 없음",
+  "룩어헤드 의심 없음"
+ ],
+ "paths": [
+  "chart/db/turnpts"
+ ],
+ "end": "2026-12-14T08:09:06+09:00"
+}
