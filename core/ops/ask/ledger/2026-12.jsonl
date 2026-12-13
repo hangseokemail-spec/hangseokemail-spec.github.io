@@ -504,3 +504,4 @@
 {"at": "2026-12-13T14:02:41+09:00", "app": "hq", "job": "role-trial", "label": "role-trial grade", "model": "claude-opus-5-5", "key": "A", "bucket": "misc", "batch": false, "in": 13495, "out": 838, "cw": 0, "cr": 0, "usd": 0.07074}
 {"at": "2026-12-13T14:14+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0951, "turns": 3, "ok": true, "min": 0.3}
 {"at": "2026-12-13T14:39+09:00", "app": "api-exec", "job": "편지 3장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0945, "turns": 3, "ok": true, "min": 0.3}
+{"at": "2026-12-13T14:49+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1088, "turns": 6, "ok": true, "min": 0.3}
