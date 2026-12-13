@@ -408,7 +408,7 @@ def score_line(ln, st, today):
     if bv is not None:   # 뇌 로직(final.md 3-5 '다른 층'): 에피소드 Beta 판정이 있으면 그것만 — '6주 연속' 쉼은 폐지
         st['beta'] = bv
         rest = bv == REST
-    else:                # Beta 판정이 없거나 적용일(12/11) 전이면 옛 규칙 그대로
+    else:                # Beta 판정이 없거나 적용일(12/15) 전이면 옛 규칙 그대로
         rest = len(seq) >= MISS_REST and not any(seq[-MISS_REST:])
     if rest:
         st['state'] = REST
@@ -786,6 +786,18 @@ def seed_frames(fdir, today=None):
 
 # ── 시험 ──
 def selftest():
+    """시험 사례는 옛 적용일(12/12)로 짜여 있어 시험 동안만 imp_weights 적용일을 12/12로 둔다(실제 파일은 동결 시작 12/15)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import imp_weights
+    keep = imp_weights._doc
+    imp_weights._doc = lambda: dict(keep(), apply_from={'brief': '2026-12-12', 'seokonomy': '2026-12-12'})
+    try:
+        return _selftest()
+    finally:
+        imp_weights._doc = keep
+
+
+def _selftest():
     global _FIX
     import tempfile
     import frame_score
@@ -872,7 +884,7 @@ def selftest():
         score_line(ln, s, (dt.date(2026, 3, 2) + dt.timedelta(days=7 * k)).isoformat())
     assert s['state'] == REST and s['hit']['n'] == 6, s
     assert s['recent'] == [] and s['rest_until']
-    # 뇌 로직: long.json beta 판정이 있으면(12/11부터) 6주 규칙 대신 Beta — '참고'면 6주 반대라도 쉬지 않음, '쉼'이면 쉼
+    # 뇌 로직: long.json beta 판정이 있으면(적용일 뒤) 6주 규칙 대신 Beta — '참고'면 6주 반대라도 쉬지 않음, '쉼'이면 쉼
     global LONG_PATH
     _lp = LONG_PATH
     try:

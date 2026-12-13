@@ -432,6 +432,18 @@ def merge(date, root=None, clean=None, out=None, seed=None):
 
 
 def selftest():
+    """시험 사례는 옛 적용일(12/12)로 짜여 있어 시험 동안만 imp_weights 적용일을 12/12로 둔다(실제 파일은 동결 시작 12/15)."""
+    sys.path.insert(0, os.path.join(HUB, 'core', 'thesis'))
+    import imp_weights
+    keep = imp_weights._doc
+    imp_weights._doc = lambda: dict(keep(), apply_from={'brief': '2026-12-12', 'seokonomy': '2026-12-12'})
+    try:
+        return _selftest()
+    finally:
+        imp_weights._doc = keep
+
+
+def _selftest():
     import tempfile
     tmp = tempfile.mkdtemp()
     clean, out = os.path.join(tmp, 'clean'), os.path.join(tmp, 'out')
@@ -462,7 +474,7 @@ def selftest():
         assert O.is_done(OWN_JOB, '2026-12-08/clean:chunk-1') and not O.is_done(OWN_JOB, '2026-12-08/clean:chunk-2'), 'merge가 덩이 1만 끝난 장부에'
         assert 'owner.py take digest_classify 2026-12-08/clean:chunk-2' in ps[0]
     assert st['tscore'] == 'old' and m['shadow_old'][0] == '마이크론실적'
-    # 12/11부터: 겹침 항 0 — 겹침 많은 주제가 더는 앞서지 않음, 조용한 후보 표시
+    # 적용일(12/15) 뒤: 겹침 항 0 — 겹침 많은 주제가 더는 앞서지 않음, 조용한 후보 표시
     rows3 = [{'id': f'a{i}', 'src': 'tg', 'ch': '큰방', 'views': 9000, 'dup': 5, 'text': f'급등 {i}'} for i in range(3)] + \
             [{'id': 'b1', 'src': 'report', 'ch': '가증권', 'views': 10, 'dup': 1, 'text': '리포트: 서버 재고 감소'},
              {'id': 'b2', 'src': 'hk', 'ch': '한경', 'views': 5, 'dup': 1, 'text': '어닝콜 수주 증가'}]

@@ -907,6 +907,50 @@ def t_crowd(ctx, c, start, until):
     return None, '우측 검열'
 
 
+PRE_DAYS = 3          # 선정 전 확산을 보는 창 — 선정 전 3일(72시간, P_crowd와 같은 창)
+PRE_BASE_MIN = 7      # 그 날의 30일 기준선에 수집 시작(CROWD_START) 뒤 날이 이만큼 없으면 '미확인'(기준 창 복원 불가)
+
+
+def t_crowd_before(ctx, c, t_sel):
+    """선정 전에 같은 사건이 이미 퍼졌나(M1 '이미 알려짐') → (급증일, 상태). t_crowd(선정일부터 앞으로)와 문턱·뿌리 수는 같다.
+    본 날 = 선정 전 PRE_DAYS일 중 카드 원천이 알려진 날(known_at·ts_pub) 하루 전부터 — 그 앞 급증은 같은 종목의 다른 사건으로 보고 세지 않는다.
+    그날의 30일 기준선(수집 시작 뒤 날만)이 PRE_BASE_MIN일 안 되면 그날은 못 잼. 본 날이 모두 못 잰 날이면 '미확인'."""
+    syms = [x for x in c.get('syms') or [] if isinstance(x, str)]
+    if not syms or not t_sel:
+        return None, '결측'
+    d0 = _ld(t_sel)
+    lo = d0 - dt.timedelta(days=PRE_DAYS)
+    ka = c.get('known_at') or c.get('ts_pub')
+    kx = _dtm(ka)
+    k = kx.astimezone(KST).date() if kx else _ld(ka)   # 원천이 알려진 KST 날짜
+    if k:
+        lo = max(lo, k - dt.timedelta(days=1))
+    if lo >= d0:
+        return None, None   # 선정 당일 알려진 카드 — 앞에 볼 날이 없음(급증 없음)
+    ev = ctx.news(syms, (lo - dt.timedelta(days=30)).isoformat(), (d0 - dt.timedelta(days=1)).isoformat())
+    if ev is None:
+        return None, '결측'
+    by = {}
+    for e in ev:
+        kd = _kday(e)
+        if kd:
+            by.setdefault(kd, []).append(e)
+    d, seen, hit = lo, 0, None
+    while d < d0:
+        days = [(d - dt.timedelta(days=i)).isoformat() for i in range(1, 31)]
+        base = [len(by.get(x, [])) for x in days if x >= CROWD_START]
+        if len(base) >= PRE_BASE_MIN:
+            seen += 1
+            m30 = statistics.median(base)
+            today = by.get(d.isoformat(), [])
+            if len(today) >= max(CROWD_MIN, CROWD_X * m30) and len({_ev_root(e) for e in today}) >= CROWD_ROOTS:
+                hit = hit or d.isoformat()
+        d += dt.timedelta(days=1)
+    if hit:
+        return hit, None
+    return (None, None) if seen else (None, '미확인')
+
+
 def t_cons(ctx, c, start, until):
     sym, sg = _lead_sym(c), _sign(c)
     if not sym or not sg:
@@ -989,7 +1033,7 @@ def t_px(ctx, c, start, until):
 
 REMAIN_MIN_Z = 2.0          # 남은 몫 분모(t_sel−20일→창 끝 총변화)의 사전 최소 폭 — 2σ·√N(N = 20 + 창 길이). 못 넘으면 '분모 미달'(GPT 검토 결정 2, 12/13)
 F_MIN_SD = 1.0              # 실물 경로: 대상 계열 변화가 주장 방향 1σ(같은 관측 수 변화의 과거 표준편차) 이상이면 적중(final.md 3-5 '실물 F')
-SCORE_VER = 'preempt-2026-12-15.1'   # 채점 정의 판 — .1: 포착/적중 분리·남은 몫 사유·Y8 창 끝·독자 리드(GPT 검토 결정 2·4·5, 12/15 판부터)
+SCORE_VER = 'preempt-2026-12-15.2'   # 채점 정의 판 — 포착/적중 분리·남은 몫 사유·Y8 창 끝·독자 리드(GPT 검토 결정 2·4·5) + 갈래별 대칭 채점·선정 전 확산(Astra 검토 ①②), 12/15 판부터
 
 
 def _win_end(ctx, t_sel, until, n):
@@ -1263,47 +1307,151 @@ def _ts(x):
     return t if t.tzinfo else t.replace(tzinfo=KST)
 
 
-def preempt(ctx, cards_by_day, imp_by_day, since, until):
-    """cards_by_day {날짜: [카드]} · imp_by_day {날짜: {id: imp}} → 채점 줄 목록. 대상 = 판에 실린 카드 + 코드 I 상위 20."""
+ARMS = ('old', 'blend', 'new', 'used', 'pub', 'spread', 'random')   # 비교 갈래 — old 옛 순서 · blend 50:50 점수순(구제 전) · new 구제 뒤 · used slate 최종 · pub 공개 지면 · spread 확산순 · random 무작위
+SHADOW_ROOT = os.path.join(HUB, 'core', 'brief', 'draft')
+
+
+def front_order(ed, sh):
+    """공개 지면 순서(갈래 'pub', 지표 M1~M4의 'new' 줄) — 지면 front.hot을 rank 순으로, 꼭지마다 첫 카드, 지정 꼭지(asks)는 뺀다.
+    판이 없거나 카드가 안 붙은 판이면 slate 'used'에서 asks만 뺀 것."""
+    asks = set((sh or {}).get('asks') or [])
+    out = []
+    hot = [h for h in ((ed or {}).get('front') or {}).get('hot') or [] if isinstance(h, dict)]
+    for h in sorted(hot, key=lambda h: h.get('rank') or 99):
+        cs = [c for c in (h.get('cards') or []) if isinstance(c, str)]
+        if cs and cs[0] not in asks and cs[0] not in out:
+            out.append(cs[0])
+    if not out:
+        out = [c for c in ((sh or {}).get('used') or []) if c and c not in asks]
+    return out
+
+
+def day_shadow(date, root=None, hub_draft=SHADOW_ROOT):
+    """그 판의 그림자 셋 — 장부 imp.json shadow가 먼저, 없으면 허브 초안 slate.json shadow."""
+    sh = (_load(day_path(date, root), {}) or {}).get('shadow') if (root or ledger_root()) else None
+    if not sh:
+        sh = (_load(os.path.join(hub_draft, date, 'slate.json'), {}) or {}).get('shadow')
+    return sh or None
+
+
+def arm_lists(date, root=None, editions=EDITIONS, hub_draft=SHADOW_ROOT):
+    """그 판의 갈래별 상위 3 {갈래: [카드 id…]} — 비교 채점과 지표가 같은 목록을 쓴다. 그림자가 없으면 {}."""
+    sh = day_shadow(date, root, hub_draft)
+    if not sh:
+        return {}
+    ed = _load(os.path.join(editions, f'{date}.json'), {}) or {}
+    asks = set(sh.get('asks') or [])
+    out = {}
+    for a in ARMS:
+        ids = front_order(ed, sh) if a == 'pub' else [c for c in (sh.get(a) or []) if c and c not in asks]
+        if ids:
+            out[a] = list(dict.fromkeys(ids))[:3]
+    return out
+
+
+def _arm_rec(ctx, c, ed, until, quiet, cache):
+    """한 갈래가 그 카드를 ed 판에 골랐다고 보고 채점 — 모든 갈래에 같은 함수·같은 시장 자료(선정 여부만 갈래마다)."""
+    key = (card_key(c), ed)
+    if key not in cache:
+        tc, sc = t_crowd(ctx, c, ed, until)
+        tn, sn = t_cons(ctx, c, ed, until)
+        tp, sp = t_px(ctx, c, ed, until)
+        ld, ls = lead_days(ctx, ed, [tc, tn, tp])
+        lab = label(ctx, c, ed, until)
+        lw, lws = {}, {}
+        for w, e in (lab.get('end') or {}).items():
+            lw[w], lws[w] = lead_days(ctx, ed, [t for t in (tc, tn, tp) if t and t <= e])
+        tb, sb = t_crowd_before(ctx, c, ed)
+        cache[key] = {'ed': ed, 'label': lab, 'lead': ld, 'state': {'lead': ls, 'crowd_before': sb}, 'lead_w': lw, 'lead_w_state': lws,
+                      't_crowd_before': tb, 'z_eve': z_eve(ctx, c, ed)}
+    r = dict(cache[key], selected=True, quiet=quiet)
+    out = {k: r[k] for k in ('ed', 'lead', 't_crowd_before', 'z_eve')}
+    out['state'] = r['state']
+    out['y'] = {w: r['label'].get(w) for w in WINDOWS}
+    out['hit'] = dict(r['label'].get('hit') or {})
+    out['verdicts'] = {w: verdict(r, w) for w in WINDOWS}
+    out['verdict'] = verdict(r)
+    return out
+
+
+def preempt(ctx, cards_by_day, imp_by_day, since, until, arms_by_day=None):
+    """cards_by_day {날짜: [카드]} · imp_by_day {날짜: {id: imp}} · arms_by_day {날짜: {갈래: 상위 3}} → 채점 줄 목록.
+    대상 = 판에 실린 카드 + 코드 I 상위 20 + 비교 표본(그날 어느 갈래든 상위 3에 든 카드 — Astra 검토 ①, 12/13).
+    줄마다 arms{갈래: {ed, lead, y, hit, verdict(s)}} — 그 갈래가 고른 판 날짜로, 실제 선정 여부와 상관없이 같은 잣대로 채점한다.
+    비교 표본으로만 든 줄(shadow_only)은 기억 강화·채널 학습(learn)에 넣지 않는다."""
     sel = selected_days(since, until)
     pub = public_times(since, until)
-    recs, seen = [], set()
+    arms_by_day = arms_by_day or {}
+    pool = {}
+    for day in sorted(cards_by_day):
+        for c in cards_by_day[day]:
+            if isinstance(c, dict):
+                for kk in (card_key(c), c.get('event_id')):
+                    if kk:
+                        pool.setdefault(kk, (day, c))
+    first_arm = {}   # 카드 → {갈래: 처음 든 판}
+    for day in sorted(arms_by_day):
+        if not (since <= day <= until):
+            continue
+        for a, ids in (arms_by_day.get(day) or {}).items():
+            for cid in ids or []:
+                first_arm.setdefault(cid, {}).setdefault(a, day)
+    order = []
     for day in sorted(cards_by_day):
         imp = imp_by_day.get(day) or {}
         top20 = {k for k, _ in sorted(((k, v.get('I')) for k, v in imp.items() if v.get('I') is not None), key=lambda kv: -kv[1])[:20]}
         for c in cards_by_day[day]:
-            k = card_key(c)
-            if not k or k in seen:
-                continue
-            eid = c.get('event_id') or k
-            in_sel = sel.get(eid) or sel.get(k)
-            if not in_sel and k not in top20 and eid not in top20:
-                continue
-            seen.add(k)
-            t_code = day if (k in top20 or eid in top20) else None
-            t_sel = in_sel or t_code
-            x = imp.get(k) or imp.get(eid) or {}
-            tc, sc = t_crowd(ctx, c, t_sel, until)
-            tn, sn = t_cons(ctx, c, t_sel, until)
-            tp, sp = t_px(ctx, c, t_sel, until)
-            ld, ls = lead_days(ctx, t_sel, [tc, tn, tp])
-            t_pub = (pub.get(eid) or pub.get(k)) if in_sel else None
-            rl, rs = reader_lead(ctx, t_pub, [tc, tn, tp])
-            rec = {'card': k, 'day': day, 't_sel': in_sel, 't_code': t_code, 't_crowd': tc, 't_cons': tn, 't_px': tp,
-                   't_pub': t_pub, 'reader_lead': rl,   # 독자 리드(최초 공개 시각 기준) — t_sel 리드와 따로(결정 5)
-                   'z_eve': z_eve(ctx, c, t_sel),   # 선정 직전 세션 반응(검수 3 — M1 '이미 알려짐')
-                   'state': {'crowd': sc, 'cons': sn, 'px': sp, 'lead': ls, 'reader': rs}, 'lead': ld, 'selected': bool(in_sel),
-                   'I': x.get('I'), 'quiet': bool(x.get('L') is not None and x.get('P') is not None and x['L'] >= 0.6 and x['P'] >= 0.6),
-                   'K': x.get('K'), 'label': label(ctx, c, t_sel, until),
-                   'ver': x.get('ver') or '미상', 'ed': t_sel or day, 'score_ver': SCORE_VER}   # 판정은 선정 당시 규칙판·판 날짜에 귀속(결정 4)
-            lw, lws = {}, {}
-            for w, e in (rec['label'].get('end') or {}).items():
-                lw[w], lws[w] = lead_days(ctx, t_sel, [t for t in (tc, tn, tp) if t and t <= e])
-            rec['lead_w'], rec['lead_w_state'] = lw, lws
-            rec['verdict'] = verdict(rec)
-            rec['verdicts'] = {w: verdict(rec, w) for w in WINDOWS}   # 회차별 창(1회 y5 · 2회 Y4 · 3회 Y8)
-            rec['learn'] = learn_ok(rec)
-            recs.append(rec)
+            if isinstance(c, dict):
+                order.append((day, c, top20))
+    for cid, arms in sorted(first_arm.items(), key=lambda kv: min(kv[1].values())):   # 지난 날 카드(recent)로 갈래에 든 것도
+        if cid in pool:
+            day0, c = pool[cid]
+            order.append((day0, c, set()))
+    recs, seen, cache = [], set(), {}
+    for day, c, top20 in order:
+        k = card_key(c)
+        if not k or k in seen:
+            continue
+        eid = c.get('event_id') or k
+        in_sel = sel.get(eid) or sel.get(k)
+        fa = first_arm.get(eid) or first_arm.get(k) or {}
+        in_top = k in top20 or eid in top20
+        if not in_sel and not in_top and not fa:
+            continue
+        seen.add(k)
+        imp = imp_by_day.get(day) or {}
+        t_code = day if in_top else None
+        t_sel = in_sel or t_code or (min(fa.values()) if fa else day)
+        x = imp.get(k) or imp.get(eid) or {}
+        if not x and fa:   # 비교 표본 카드의 I는 그 갈래 판 날짜 imp에서
+            d0 = min(fa.values())
+            x = (imp_by_day.get(d0) or {}).get(k) or (imp_by_day.get(d0) or {}).get(eid) or {}
+        tc, sc = t_crowd(ctx, c, t_sel, until)
+        tn, sn = t_cons(ctx, c, t_sel, until)
+        tp, sp = t_px(ctx, c, t_sel, until)
+        tb, sb = t_crowd_before(ctx, c, t_sel)
+        ld, ls = lead_days(ctx, t_sel, [tc, tn, tp])
+        t_pub = (pub.get(eid) or pub.get(k)) if in_sel else None
+        rl, rs = reader_lead(ctx, t_pub, [tc, tn, tp])
+        quiet = bool(x.get('L') is not None and x.get('P') is not None and x['L'] >= 0.6 and x['P'] >= 0.6)
+        rec = {'card': k, 'day': day, 't_sel': in_sel, 't_code': t_code, 't_crowd': tc, 't_cons': tn, 't_px': tp,
+               't_crowd_before': tb,   # 선정 전 3일 안 같은 사건 보도 급증(M1 '이미 알려짐' — Astra 검토 ②)
+               't_pub': t_pub, 'reader_lead': rl,   # 독자 리드(최초 공개 시각 기준) — t_sel 리드와 따로(결정 5)
+               'z_eve': z_eve(ctx, c, t_sel),   # 선정 직전 세션 반응(M1 '이미 알려짐')
+               'state': {'crowd': sc, 'cons': sn, 'px': sp, 'lead': ls, 'reader': rs, 'crowd_before': sb}, 'lead': ld, 'selected': bool(in_sel),
+               'shadow_only': not in_sel and not in_top,   # 비교 표본으로만 든 줄 — 학습·기억 강화에서 뺌
+               'I': x.get('I'), 'quiet': quiet, 'K': x.get('K'), 'label': label(ctx, c, t_sel, until),
+               'ver': x.get('ver') or '미상', 'ed': t_sel or day, 'score_ver': SCORE_VER}   # 판정은 선정 당시 규칙판·판 날짜에 귀속(결정 4)
+        lw, lws = {}, {}
+        for w, e in (rec['label'].get('end') or {}).items():
+            lw[w], lws[w] = lead_days(ctx, t_sel, [t for t in (tc, tn, tp) if t and t <= e])
+        rec['lead_w'], rec['lead_w_state'] = lw, lws
+        rec['verdict'] = verdict(rec)
+        rec['verdicts'] = {w: verdict(rec, w) for w in WINDOWS}   # 회차별 창(1회 y5 · 2회 Y4 · 3회 Y8)
+        rec['learn'] = learn_ok(rec) and not rec['shadow_only']
+        if fa:
+            rec['arms'] = {a: _arm_rec(ctx, c, d, until, quiet, cache) for a, d in sorted(fa.items())}
+        recs.append(rec)
     return recs
 
 
@@ -1320,7 +1468,8 @@ def score_summary(recs, until):
             'median_reader_lead_sel': (lambda v: v[len(v) // 2] if v else None)(sorted(r['reader_lead'] for r in recs if r.get('reader_lead') is not None)),
             'remain_why': {w: sum(1 for r in recs if r['label'].get('remain_why') == w) for w in ('방향 역전', '분모 미달')},
             'learn_n': sum(1 for r in recs if r.get('learn')),
-            '_설명': '뇌 로직 선점 채점 요약(importance.py preempt) — 화면 미사용. 줄별 기록은 비공개 L/digest/preempt.jsonl. 판정은 포착(방향 무관)·적중(대상·부호) 분리, 독자 리드는 최초 공개 시각 기준(12/15 판부터 score_ver).'}
+            'shadow_only': sum(1 for r in recs if r.get('shadow_only')), 'arms_n': sum(1 for r in recs if r.get('arms')),
+            '_설명': '뇌 로직 선점 채점 요약(importance.py preempt) — 화면 미사용. 줄별 기록은 비공개 L/digest/preempt.jsonl. 판정은 포착(방향 무관)·적중(대상·부호) 분리, 독자 리드는 최초 공개 시각 기준, 비교 갈래(옛 순서·점수순·구제 뒤·공개 지면·확산순·무작위)는 같은 잣대로 따로 채점(arms), 비교 표본으로만 든 줄(shadow_only)은 학습에서 뺌.'}
 
 
 def cmd_preempt(since, until, root=None):
@@ -1355,7 +1504,14 @@ def cmd_preempt(since, until, root=None):
                         merge_day(day, root, add)
             imp_by_day[day] = imp
         d += dt.timedelta(days=1)
-    recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until)
+    arms_by_day = {}
+    d = _ld(since)
+    while d.isoformat() <= until:   # 비교 표본(Astra 검토 ①) — 판마다 갈래별 상위 3
+        a = arm_lists(d.isoformat(), root)
+        if a:
+            arms_by_day[d.isoformat()] = a
+        d += dt.timedelta(days=1)
+    recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until, arms_by_day)
     with open(os.path.join(root, 'digest', PREEMPT_LOG), 'w', encoding='utf-8') as f:
         for r in recs:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
@@ -2128,6 +2284,40 @@ def selftest():
     recs = preempt(ctx, {sel_day: [cu]}, {sel_day: {'u': {'I': 90, 'L': 0.8, 'P': 0.7}}}, sel_day, day)
     assert len(recs) == 1 and recs[0]['t_code'] == sel_day and not recs[0]['selected'], recs
     assert score_summary(recs, day)['n'] == 1
+    # Astra 검토 ①(12/13): 비교 채점은 갈래마다 대칭 — (가) 같은 상위 3이면 성적 차이 0 (나) I 21위·옛 순서에만 든 카드도 채점
+    # (다) 옛 순서에만 든 적중 카드도 옛 갈래의 선점 판정을 받는다('잘못 고름'이 아님) (라) 비교 표본으로만 든 줄은 학습에서 뺌
+    many = {f'z{i}': {'I': 95 - i} for i in range(20)}                         # I 상위 20을 다른 카드가 차지
+    cw = dict(cu, id='w', event_id='w')
+    imp_w = dict(many, w={'I': 40, 'L': 0.8, 'P': 0.7})
+    zc = [dict(cu, id=k, event_id=k, syms=['FLAT']) for k in many]
+    ra = preempt(ctx, {sel_day: zc + [cw]}, {sel_day: imp_w}, sel_day, day, {sel_day: {'old': ['w'], 'pub': ['z0']}})
+    rw = next(r for r in ra if r['card'] == 'w')
+    assert rw['shadow_only'] and not rw['selected'] and not rw['learn'] and 'old' in rw['arms'] and 'pub' not in rw['arms'], rw
+    assert rw['arms']['old']['verdict'] != '잘못 고름' and rw['arms']['old']['y']['Y4'] == 1
+    rb2 = preempt(ctx, {sel_day: [cw]}, {sel_day: {'w': {'I': 40, 'L': 0.8, 'P': 0.7}}}, sel_day, day, {sel_day: {'old': ['w'], 'pub': ['w']}})[0]
+    assert rb2['arms']['old'] == rb2['arms']['pub'], rb2['arms']                  # 같은 목록 → 같은 성적
+    assert rb2['arms']['old']['verdict'] == verdict(dict(rb2['arms']['old'], selected=True, quiet=True, label=label(ctx, cw, sel_day, day),
+                                                         lead_w=rb2['lead_w'], lead_w_state=rb2['lead_w_state']))   # 실제로 고른 것과 같은 판정
+    # Astra 검토 ②: 선정 전 3일 안 같은 사건 보도 급증 → t_crowd_before(옛 t_crowd는 선정일부터만 봐서 못 잡음)
+    global CROWD_START
+    keep_cs = CROWD_START
+    CROWD_START = '2026-01-01'
+    try:
+        pre = days[days.index(sel_day) - 2]
+        nb = [{'known_at': pre, 'src_key': f'p{i}'} for i in range(8)] + [{'known_at': d_, 'src_key': 'base'} for d_ in days[-80:-40]]
+        cpre = dict(cu, known_at=days[days.index(sel_day) - 3])
+        cx = Ctx(day, closes=lambda s: series.get(s, []), news=lambda syms, a_, b_: [e for e in nb if a_ <= e['known_at'] <= b_], eps=lambda s: [], hot_thr=set())
+        assert t_crowd_before(cx, cpre, sel_day) == (pre, None), t_crowd_before(cx, cpre, sel_day)
+        assert t_crowd(cx, cpre, sel_day, day)[0] != pre                        # 앞으로만 보는 t_crowd는 못 잡던 것
+        assert t_crowd_before(cx, dict(cpre, known_at=sel_day), sel_day) == (None, None)   # 선정 당일 알려진 카드 — 앞은 다른 사건
+        sd_ = _ld(sel_day)
+        nb3 = [{'known_at': (sd_ - dt.timedelta(days=3)).isoformat(), 'src_key': f'p{i}'} for i in range(8)] + nb[8:]
+        cx3 = Ctx(day, closes=lambda s: series.get(s, []), news=lambda syms, a_, b_: [e for e in nb3 if a_ <= e['known_at'] <= b_], eps=lambda s: [], hot_thr=set())
+        assert t_crowd_before(cx3, dict(cpre, known_at=(sd_ - dt.timedelta(days=1)).isoformat()), sel_day) == (None, None)   # 원천 하루 전부터만 — 사흘 전 급증은 다른 사건
+        assert t_crowd_before(cx3, dict(cpre, known_at=(sd_ - dt.timedelta(days=3)).isoformat()), sel_day)[0] == (sd_ - dt.timedelta(days=3)).isoformat()
+    finally:
+        CROWD_START = keep_cs
+    assert t_crowd_before(Ctx(day, news=lambda s, a_, b_: []), cpre, sel_day) == (None, '미확인')   # 기준 창을 복원 못 함
     # D-hq-2026-12-09-6: ① 논리 글 view 3 > view 0 ② 지정 방 가산 ≤ 6점(깨짐쪽 ×1.3이어도) ③ 조회·겹침이 커도 I가 오르지 않음
     v3, v0 = compute_one(ctx, dict(q, id='v3', view=3)), compute_one(ctx, dict(q, id='v0', view=0))
     assert v3['I'] > v0['I'] and v3['V'] == 1.0 and v0['V'] == 0.0, (v3['I'], v0['I'])

@@ -5,14 +5,18 @@
 
     python3 core/thesis/brain_metrics.py daily --date YYYY-MM-DD [--ledger DIR]   # → core/thesis/brain_metrics/<날짜>.json (숫자만)
     python3 core/thesis/brain_metrics.py guard --date YYYY-MM-DD [--ledger DIR]   # 비상 조건 5개 → 걸리면 brain_fallback.json on + hq 편지
-    python3 core/thesis/brain_metrics.py simulate                                 # 비상 조건 5개를 하나씩 일으켜 전환되는지(임시 폴더) — 리허설 5번
+    python3 core/thesis/brain_metrics.py week --until 2026-12-19 [--since 2026-12-15] [--letter]   # 첫 주 점검 → brain_metrics/week-<until>.json
+    python3 core/thesis/brain_metrics.py simulate                                 # 비상 조건을 하나씩 일으켜 전환되는지(임시 폴더)
     python3 core/thesis/brain_metrics.py selftest
 
 지표 칸(발행물별 'brief'·'seokonomy', 틀은 imp_weights.metrics_doc): M값은 {'new','old',…,'pass'} 또는 None, 못 잰 까닭은 'why'{M: 까닭}.
 - 공개 허브에는 숫자만 쓴다(카드 id·종목·원문 없음). 재료는 비공개 장부(L/digest/day/<날짜>/imp.json의 shadow, L/digest/preempt.jsonl).
 - 비상 전환(core/thesis/brain_fallback.json on)은 imp_weights.applies()를 거짓으로 만들어 brief_select·triage·week·lines가 옛 방식으로 돈다.
-  끄기는 전략실이 손으로(on:false). 적용일(브리프 12/11 — imp_weights.json apply_from, 12/10은 시험 운전) 전에는 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
-- 어느 조건을 전환에 쓰는지는 core/thesis/brain_guard.json armed(전략실이 고침). 기본: 1차 원천 비중(3c)만 감시(정의가 설계에 없어 리허설 기준값 확인 뒤 켬).
+  끄기는 전략실이 손으로(on:false). 동결 시작(12/15 판 — rules_by_date.json brain_freeze) 전 판은 시험 운전 — 재기만 하고 전환·편지는 하지 않는다.
+- 어느 조건을 전환에 쓰는지는 core/thesis/brain_guard.json armed(전략실이 고침). 3c(1차 원천 비중)는 감시만.
+- 지표 M2~M4는 채점 줄의 갈래별 대칭 채점(importance.preempt arms)으로 잰다 — 옛 순서·공개 지면을 같은 잣대로(Astra 검토 ①).
+- 판마다 새 순서 정상 적용 여부(slate imp_status)를 apply로 세고, 실패면 hq 편지 '-brain-적용실패-'.
+- week: 동결 첫 주 점검(사전등록 core/factors/scout/20261215-동결-사전등록.md 7절) — 서버 brain-week1 12/20.
 """
 import argparse
 import datetime as dt
@@ -32,7 +36,8 @@ import imp_weights  # noqa: E402
 
 KST = dt.timezone(dt.timedelta(hours=9))
 VER = 'brain-metrics-2026-12-09.1'
-FREEZE_FROM = '2026-12-12'          # 지표 누적 시작 = 실전 첫날(imp_weights.json apply_from brief와 같게 — selftest가 봄. 12/10 판은 클라우드가 잘못 잰 I가 섞여 시험 운전, 검수 2차 7)
+import edrules  # noqa: E402 — 판 날짜별 규칙(core/brief/rules_by_date.json)
+FREEZE_FROM = edrules.since('brain_freeze', 'freeze') or '2026-12-15'   # 동결·지표 누적 시작(그날 판 포함) — 날짜 원본 rules_by_date.json brain_freeze, imp_weights.json apply_from과 같아야 함(selftest)
 HOT_MIN, HOT_MAX = 7, 12
 LEN_TOL = 0.10                      # 분량 ±10%
 LEN_BASE_N = 10                     # 분량 기준선 최소 판 수(동결 전 4주가 목표, 모자라면 '못 잼')
@@ -146,17 +151,9 @@ def hot_of(ed):
 
 
 def front_order(ed, sh):
-    """지표 M1~M4의 'new' 줄(12/11 검수 5) — 지면(editions front.hot) 순서로 꼭지마다 첫 카드, 지정 꼭지(asks)는 뺀다.
-    판이 없거나 카드가 안 붙은 판이면 slate 'used'에서 asks만 뺀 것."""
-    asks = set((sh or {}).get('asks') or [])
-    out = []
-    for h in hot_of(ed):
-        cs = [c for c in (h.get('cards') or []) if isinstance(c, str)] if isinstance(h, dict) else []
-        if cs and cs[0] not in asks and cs[0] not in out:
-            out.append(cs[0])
-    if not out:
-        out = [c for c in ((sh or {}).get('used') or []) if c and c not in asks]
-    return out
+    """지표 M1~M4의 'new' 줄 — 공개 지면 순서(꼭지마다 첫 카드, 지정 꼭지 뺌). 채점(importance.preempt 갈래 'pub')과 같은 함수."""
+    import importance
+    return importance.front_order(ed, sh)
 
 
 def front_text(ed):
@@ -187,32 +184,38 @@ def _top3(lst):
     return [x for x in (lst or []) if x][:3]
 
 
-def _known(cid, imp, recs):
-    """선정 때 '이미 알려짐' — t_crowd < t_sel(채점 줄), 선정 직전 세션 |z|≥2(채점 줄 z_eve), 또는 선정 때 P_price=0(없으면 P_crowd=0으로 대신)."""
+ARM_OF = {'new': 'pub', 'old': 'old', 'spread': 'spread', 'random': 'random', 'blend': 'blend', 'rescued': 'new'}
+# 지표 줄 → 채점 갈래: new = 공개 지면(새 로직 실제 결과) · old = 옛 순서 · spread 확산순 · random 무작위 ·
+# blend = 50:50 점수순(구제 전 — 점수식 효과) · rescued = 구제 뒤(구제 규칙 효과). Astra 검토 위험 ③: 세 단계를 나눠 본다.
+
+
+def _arm(rec, arm, day=None):
+    """채점 줄에서 그 갈래의 결과(importance.preempt arms). day를 주면 그 판에 고른 결과일 때만."""
+    a = ((rec or {}).get('arms') or {}).get(arm)
+    if not isinstance(a, dict) or (day and a.get('ed') != day):
+        return None
+    return a
+
+
+def _known(cid, imp, recs, day=None, arm=None):
+    """그 판에 고를 때 '이미 알려짐' — 그 판 기준 선정 전 3일 안 같은 사건 보도 급증(t_crowd_before), 선정 직전 세션 |z|≥2,
+    또는 선정 때 P_price=0(없으면 P_crowd=0으로 대신). 판 기준 값이 없으면(그 카드를 그 판에 처음 고른 게 아님) P 칸만으로."""
     r = recs.get(cid)
-    if r and r.get('t_crowd') and r.get('t_sel') and r['t_crowd'] < r['t_sel']:
-        return True
-    if r and isinstance(r.get('z_eve'), (int, float)) and abs(r['z_eve']) >= 2:
-        return True   # 선정 직전 세션(겨울 16:00 EST 정각 마감)에 이미 |z|≥2 반응(12/11 검수 3)
+    a = _arm(r, arm, day) if arm else None
+    base = a if a is not None else (r if r and (day is None or r.get('ed') == day) else None)
+    if base is not None:
+        if base.get('t_crowd_before'):
+            return True
+        if isinstance(base.get('z_eve'), (int, float)) and abs(base['z_eve']) >= 2:
+            return True
     x = imp.get(cid) or {}
     if x.get('P_price') is not None:
         return x['P_price'] == 0
     if x.get('P_crowd') is not None:
         return x['P_crowd'] == 0
+    if base is not None and (base.get('state') or {}).get('crowd_before') is None:
+        return False   # 선정 전 확산 검사가 실제로 돌았고 급증 없음
     return None
-
-
-def _y(rec):
-    """포착 y(방향 무관) — M2·M4. Y4가 안 익었으면 y5."""
-    lb = (rec or {}).get('label') or {}
-    y = lb.get('Y4')
-    return lb.get('y5') if y is None else y
-
-
-def _verdict_w(rec, win):
-    """창별 판정(importance.py preempt가 남긴 verdicts) — 없으면(옛 줄) 대표 판정."""
-    v = (rec or {}).get('verdicts')
-    return v.get(win) if isinstance(v, dict) else (rec or {}).get('verdict')
 
 
 def _by_ver(rs):
@@ -229,101 +232,117 @@ def _rate(vals):
     return (round(sum(1 for x in v if x) / len(v), 3), len(v)) if v else (None, 0)
 
 
-def collect(P, date):
-    """FREEZE_FROM~date 날마다 그림자 셋(imp.json shadow) + 채점 줄 → 지표 재료."""
+def collect(P, date, since=None):
+    """since(기본 FREEZE_FROM, 그날 포함)~date 판마다 갈래별 상위 3(importance.arm_lists — 채점과 같은 목록) + 채점 줄 → 지표 재료."""
+    import importance
     recs = {}
     for r in _jl(P.preempt()) if P.ledger else []:
-        recs.setdefault(r.get('card'), r)
+        recs[r.get('card')] = r   # 같은 카드는 뒤(최신) 줄
     days = []
-    d = dt.date.fromisoformat(FREEZE_FROM)
+    d = dt.date.fromisoformat(since or FREEZE_FROM)
     end = dt.date.fromisoformat(date)
     while d <= end:
-        doc = _load(P.day(d.isoformat(), 'imp.json'), {}) if P.ledger else {}
-        sh = (doc or {}).get('shadow')
-        if not sh:   # 클라우드 slate가 그림자를 장부 사본에만 써 못 올린 날 — 허브 초안 slate.json의 shadow로(12/10 검수 6)
-            sh = (_load(os.path.join(P.hub, 'core', 'brief', 'draft', d.isoformat(), 'slate.json'), {}) or {}).get('shadow')
-        if sh:
-            sh = dict(sh, used=front_order(edition(P, d.isoformat()), sh))
-            days.append((d.isoformat(), sh, (doc or {}).get('cards') or {}))
+        ds = d.isoformat()
+        arms = importance.arm_lists(ds, P.ledger, editions=P.editions, hub_draft=os.path.join(P.hub, 'core', 'brief', 'draft'))
+        if arms:
+            sh = importance.day_shadow(ds, P.ledger, os.path.join(P.hub, 'core', 'brief', 'draft')) or {}
+            doc = _load(P.day(ds, 'imp.json'), {}) if P.ledger else {}
+            days.append((ds, arms, (doc or {}).get('cards') or {}, sh.get('imp_status')))
         d += dt.timedelta(days=1)
     return days, recs
 
 
-def brief_metrics(P, date):
+def brief_metrics(P, date, since=None):
+    since = since or FREEZE_FROM
     M, why = {}, {}
     if not P.ledger:
         for m in ('M1', 'M2', 'M3', 'M4', 'M7', 'M8'):
             why[m] = '비공개 장부(LEDGER_DIR) 없음 — 서버에서만 잰다'
         days, recs = [], {}
     else:
-        days, recs = collect(P, date)
+        days, recs = collect(P, date, since)
         if not days:
             for m in ('M1', 'M2', 'M3', 'M4', 'M7', 'M8'):
-                why[m] = f'그림자 셋이 아직 없음({FREEZE_FROM}부터 imp.json shadow)'
+                why[m] = f'그림자 셋이 아직 없음({since}부터 imp.json shadow)'
+    # 적용 상태(Astra 검토 ⑤) — 판마다 새 순서가 정상 적용됐나(slate imp_status)
+    st = [(d, s) for d, _, _, s in days]
+    M['apply'] = {'days': len(st), 'ok': sum(1 for _, s in st if isinstance(s, dict) and s.get('ok')),
+                  'fail': sum(1 for _, s in st if isinstance(s, dict) and not s.get('ok') and s.get('applied')),
+                  'unknown': sum(1 for _, s in st if not isinstance(s, dict)),
+                  'today': next((s for d, s in st if d == date), None)}
     if days:
-        # M1 — 1~3위 이미 알려짐 비율(옛 순서 대비 −15%p 이하)
-        kn = {k: [] for k in ('new', 'old', 'spread', 'random')}
+        # M1 — 1~3위 이미 알려짐 비율(옛 순서 대비 −15%p 이하). 판마다 그 판 기준으로(같은 카드도 판이 다르면 따로)
+        kn = {k: [] for k in ARM_OF}
         today = {}
-        for d, sh, imp in days:
-            for k, lk in (('new', 'used'), ('old', 'old'), ('spread', 'spread'), ('random', 'random')):
-                vals = [_known(c, imp, recs) for c in _top3(sh.get(lk))]
+        for d, arms, imp, _ in days:
+            for k, a in ARM_OF.items():
+                vals = [_known(c, imp, recs, d, a) for c in arms.get(a) or []]
                 kn[k] += vals
                 if d == date:
                     today[k] = _rate(vals)[0]
         r = {k: _rate(v) for k, v in kn.items()}
         m1 = {k: r[k][0] for k in kn}
         m1['n'] = r['new'][1]
+        m1['n_old'] = r['old'][1]
         m1['today'] = today or None
         m1['pass'] = None if None in (m1['new'], m1['old']) else m1['new'] <= m1['old'] - 0.15
         M['M1'] = m1
-        # M2·M3·M4 — 라벨이 익은 채점 줄만
-        lab = {k: [] for k in ('new', 'old', 'spread')}
-        for d, sh, imp in days:
-            for k, lk in (('new', 'used'), ('old', 'old'), ('spread', 'spread')):
-                for c in _top3(sh.get(lk)):
-                    rr = recs.get(c)
-                    if rr and _y(rr) is not None:
-                        lab[k].append(rr)
-        if not lab['new']:
+        # M2·M3·M4 — 갈래마다 그 갈래가 고른 판 날짜로 같은 잣대로 채점한 결과(importance.preempt arms — Astra 검토 ①). 라벨 익은 것만
+        lab = {k: [] for k in ARM_OF}
+        no_arm = 0
+        for d, arms, imp, _ in days:
+            for k, a in ARM_OF.items():
+                for c in arms.get(a) or []:
+                    ar = _arm(recs.get(c), a, d)
+                    if ar is None:
+                        no_arm += 1 if (recs.get(c) and a in ('pub', 'old')) else 0
+                        continue
+                    y = (ar.get('y') or {}).get('Y4')
+                    y = (ar.get('y') or {}).get('y5') if y is None else y
+                    if y is not None:
+                        lab[k].append(dict(ar, _y=y))
+        if not lab['new'] and not lab['old']:
             for m in ('M2', 'M3', 'M4'):
                 why[m] = '라벨이 아직 안 익음(y5 5거래일·Y4 4주 — 월간 회차 brain_rounds)'
         else:
             def med_lead(rs):
-                v = sorted(x['lead'] for x in rs if _y(x) == 1 and x.get('lead') is not None)
+                v = sorted(x['lead'] for x in rs if x['_y'] == 1 and x.get('lead') is not None)
                 return (v[len(v) // 2] if v else None), len(v)
             ln, nn = med_lead(lab['new'])
             lo, no = med_lead(lab['old'])
             M['M2'] = {'new': ln, 'old': lo, 'n_new': nn, 'n_old': no,
                        'pass': None if ln is None or lo is None else (ln > 0 and ln >= lo + 2)}
-            hit = lambda rs: _rate([x.get('verdict') == '선점 적중' for x in rs])
-            (hn, n1), (ho, n2), (hs, n3) = hit(lab['new']), hit(lab['old']), hit(lab['spread'])
-            M['M3'] = {'new': hn, 'old': ho, 'spread': hs, 'n': n1, 'ref': n1 < 30,
-                       'pass': None if None in (hn, ho) else (hn >= ho + 0.10 and (hs is None or hn >= hs))}
-            p3 = lambda rs: _rate([_y(x) == 1 for x in rs])
-            (pn, _), (po, n_o) = p3(lab['new']), p3(lab['old'])
-            M['M4'] = {'new': pn, 'old': po, 'n_old': n_o, 'pass': None if None in (pn, po) else pn >= po - 0.05}
-            if n2 == 0:
-                why['M2'] = why['M3'] = why['M4'] = '옛 순서 카드 채점 줄이 모자람(채점 대상 = 지면 + 코드 I 상위 20) — 전략실 판정 때 재계산'
-        # M7 — 선점 구제(조용한 선행) 헛짚음률. 헛짚음 = 대상·부호 적중 아님(결정 2). 4주 ≤60%, 8주 ≤50%(3회차부터 정식), 13주는 판정 안 함
-        # 분모 = 그 창의 방향 적중값(label.hit[창])이 0·1인 선정 구제 줄만, 실패 = hit 0(두 번째 시각 12/13). 미판정·옛 정의 줄은 따로 셈
+            win = lambda x: 'Y4' if (x.get('y') or {}).get('Y4') is not None else 'y5'
+            hit = lambda rs: _rate([(x.get('verdicts') or {}).get(win(x)) == '선점 적중' for x in rs])
+            h = {k: hit(v) for k, v in lab.items()}
+            M['M3'] = {'new': h['new'][0], 'old': h['old'][0], 'spread': h['spread'][0], 'blend': h['blend'][0], 'rescued': h['rescued'][0],
+                       'n': h['new'][1], 'n_old': h['old'][1], 'ref': h['new'][1] < 30,
+                       'pass': None if None in (h['new'][0], h['old'][0]) else (h['new'][0] >= h['old'][0] + 0.10 and (h['spread'][0] is None or h['new'][0] >= h['spread'][0]))}
+            p3 = lambda rs: _rate([x['_y'] == 1 for x in rs])
+            (pn, n_n), (po, n_o) = p3(lab['new']), p3(lab['old'])
+            M['M4'] = {'new': pn, 'old': po, 'n_new': n_n, 'n_old': n_o, 'pass': None if None in (pn, po) else pn >= po - 0.05}
+        if no_arm:
+            M['no_arm'] = no_arm   # 갈래 채점이 빠진 칸 수(옛 채점 줄) — 0이어야 비교가 공정
+        # M7 — 선점 구제 헛짚음률(동결 기간 판에 실제로 실린 구제 글만). 4주 ≤60%, 8주 ≤50%, 13주는 판정 안 함
+        inwin = [x for x in recs.values() if since <= str(x.get('ed') or '')[:10] <= date and not x.get('shadow_only')]
         m7 = {}
-        for win, cap in (('Y4', 0.60), ('Y8', 0.50)):
-            qs = [x for x in recs.values() if x.get('quiet') and x.get('selected')]
-            hv = lambda x: ((x.get('label') or {}).get('hit') or {}).get(win) if isinstance((x.get('label') or {}).get('hit'), dict) else 'old'
+        for w_, cap in (('Y4', 0.60), ('Y8', 0.50)):
+            qs = [x for x in inwin if x.get('quiet') and x.get('selected')]
+            hv = lambda x: ((x.get('label') or {}).get('hit') or {}).get(w_) if isinstance((x.get('label') or {}).get('hit'), dict) else 'old'
             q = [x for x in qs if hv(x) in (0, 1)]
-            undet = sum(1 for x in qs if hv(x) is None and ((x.get('label') or {}).get(win) is not None))
+            undet = sum(1 for x in qs if hv(x) is None and ((x.get('label') or {}).get(w_) is not None))
             old = sum(1 for x in qs if hv(x) == 'old')
             if q or undet or old:
                 rt, n = _rate([hv(x) == 0 for x in q])
-                m7[win] = {'rate': rt, 'n': n, 'pass': None if rt is None else rt <= cap, 'undetermined': undet, 'old_def': old, 'by_ver': _by_ver(q)}
+                m7[w_] = {'rate': rt, 'n': n, 'pass': None if rt is None else rt <= cap, 'undetermined': undet, 'old_def': old, 'by_ver': _by_ver(q)}
         if m7:
             ps = [v['pass'] for v in m7.values() if v['pass'] is not None]
             M['M7'] = {'rate': (m7.get('Y4') or {}).get('rate'), 'n': (m7.get('Y4') or {}).get('n'), 'w': m7,
-                       'pass': None if not ps else all(ps)}   # 익은 창 모두 통과해야 — 3회차 Y8 실패가 가려지지 않게(회차 지위는 brain_rounds)
+                       'pass': None if not ps else all(ps)}
         else:
             why['M7'] = '라벨 익은 구제 글 없음'
-        # M8 — K 아래 1/3 대 위 1/3 선점 적중률(수집만)
-        ks = sorted((x for x in recs.values() if x.get('K') is not None and x.get('verdict') not in (None, '대기')), key=lambda x: x['K'])
+        # M8 — K 아래 1/3 대 위 1/3 선점 적중률(수집만, 동결 기간 실제 대상 줄만)
+        ks = sorted((x for x in inwin if x.get('K') is not None and x.get('verdict') not in (None, '대기')), key=lambda x: x['K'])
         if len(ks) >= 6:
             t = len(ks) // 3
             lo3, hi3 = _rate([x['verdict'] == '선점 적중' for x in ks[:t]]), _rate([x['verdict'] == '선점 적중' for x in ks[-t:]])
@@ -341,11 +360,11 @@ def brief_metrics(P, date):
         M['M5'] = {'new': mr['rate'], 'old': o, 'pass': _G.m5_ok(m5), 'at': m5.get('at'), 'seed': mr['seed']}
         if mr['tuning']:   # 0.09를 정할 때 본 씨앗이거나 씨앗 모름 — 판정 보류(결정 3)
             why['M5'] = '문턱 조정에 쓴 씨앗(또는 씨앗 모름)으로 잰 값 — 다른 씨앗으로 다시 잼(gate.py m5 / m5_real.py)'
-    # M6 — 놓침(빠른·느린 사건)
-    ms = [m for m in _jl(P.misses) if FREEZE_FROM <= str(m.get('day') or '') <= date]
+    # M6 — 놓침(빠른·느린 사건). 옛 순서 놓침 기준선이 아직 없어 수만 센다(되돌림 판정은 같은 사건·기간의 옛 값이 생긴 뒤)
+    ms = [m for m in _jl(P.misses) if since <= str(m.get('day') or '') <= date]
     M['M6'] = {'n': len(ms), 'fast': sum(1 for m in ms if m.get('kind', 'fast') == 'fast'),
                'slow': sum(1 for m in ms if m.get('kind', 'fast') != 'fast'), 'old': None, 'pass': None}
-    why['M6'] = '옛 순서 놓침 기준선은 memory.py scorecard 사전 기록만 — 회차 판정 때 비교'
+    why['M6'] = '옛 순서의 같은 사건·같은 기간 놓침 기준선이 없음 — 새 방식 놓침 수만(순증 판정 안 함)'
     # M9 — 분량·건수·비용·작업 성공
     M['M9'] = m9(P, date)
     return M, why
@@ -584,7 +603,7 @@ def c3b_one_event(ed):
         for k in keys:
             groups.setdefault(k, set()).add(i)
     mx = max((len(v) for v in groups.values()), default=0)
-    return mx > len(hot) / 2, f'한 사건 최대 {mx}/{len(hot)}건'
+    return 2 * mx >= len(hot), f'한 사건 최대 {mx}/{len(hot)}건'   # 절반 이상(8건 중 4건도 걸림 — Astra 검토 ④)
 
 
 def c3c_primary(P, date):
@@ -677,6 +696,12 @@ def guard(P, date, write=True):
             out['imp_cover_letter'] = cover_letter(P, date)
     except Exception as e:  # noqa: BLE001
         out['imp_cover'] = f'오류: {str(e)[:80]}'
+    try:   # Astra 검토 ⑤ — 그 판에 새 순서가 정상 적용되지 않았으면(실측 I 0장·입력 불일치) hq 편지
+        out['apply'] = apply_state(P, date)
+        if write and out['apply'] and not out['apply'].get('ok') and out['apply'].get('applied'):
+            out['apply_letter'] = apply_letter(P, date, out['apply'])
+    except Exception as e:  # noqa: BLE001
+        out['apply'] = f'오류: {str(e)[:80]}'
     if write:
         state['last_run'] = out['made']
         _save(P.guard_state, state)
@@ -711,6 +736,30 @@ def imp_cover(P, date):
     if not ok(sh):
         return None
     return round(sh['scored'] / sh['cands'], 3), sh['scored'], sh['cands']
+
+
+def apply_state(P, date):
+    """그 판 slate의 적용 상태(brief_select imp_status) — 없으면 None."""
+    import importance
+    sh = importance.day_shadow(date, P.ledger, os.path.join(P.hub, 'core', 'brief', 'draft')) if P.ledger else \
+        (_load(os.path.join(P.hub, 'core', 'brief', 'draft', date, 'slate.json'), {}) or {}).get('shadow')
+    st = (sh or {}).get('imp_status')
+    return st if isinstance(st, dict) else None
+
+
+def apply_letter(P, date, st):
+    """새 순서가 정상 적용되지 않은 판 — hq 편지(즉시) 한 장, 같은 날 두 번 쓰지 않는다."""
+    os.makedirs(P.inbox, exist_ok=True)
+    if any(f.endswith(f'-brain-적용실패-{date}.md') for f in os.listdir(P.inbox)):
+        return None
+    name = P.now.strftime('%Y%m%d-%H%M') + f'-brain-적용실패-{date}.md'
+    body = (f'# 뇌 로직 — {date} 판 새 순서 정상 적용 아님({st.get("why")})\n- 보낸 곳: server(brain-metrics)\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n'
+            f'- 한 일: slate imp_status — 실측 I {st.get("measured")}/{st.get("cands")}장, 1~3위 실측 {st.get("top3_measured")}/{st.get("top3")}, 입력 지문 일치 {st.get("input_match")}. '
+            '이 판은 지표(apply.fail)에서 적용 실패로 셈 — 12/20 1주 점검 기준: 5판 중 2판 이상이면 옛 순서로 되돌림.\n'
+            '## 대안\n- 서버 brain-imp(05:42·05:47) 기록과 day/<날짜>/am.json·imp.json을 보고 원인(소화 늦음·skip_if 오류·계산 실패)을 고친 뒤 결정 장부에 correction 한 줄.\n')
+    with open(os.path.join(P.inbox, name), 'w', encoding='utf-8') as f:
+        f.write(body)
+    return name
 
 
 def cover_letter(P, date):
@@ -767,9 +816,19 @@ def _mk_hub(root):
 
 
 def simulate(verbose=True):
-    """비상 조건 5개(세부 9칸 중 잴 수 있는 것)를 하나씩 일으켜 guard가 잡고 전환되는지. 모두 임시 폴더."""
+    """비상 조건 5개(세부 9칸 중 잴 수 있는 것)를 하나씩 일으켜 guard가 잡고 전환되는지. 모두 임시 폴더.
+    모의 판은 12/12 날짜로 짜여 있어 시험 동안만 적용일을 12/12로 둔다(실제 파일은 12/15)."""
+    keep = imp_weights._doc
+    imp_weights._doc = lambda: dict(keep(), apply_from={'brief': '2026-12-12', 'seokonomy': '2026-12-12'})
+    try:
+        return _simulate(verbose)
+    finally:
+        imp_weights._doc = keep
+
+
+def _simulate(verbose=True):
     report = {}
-    for case in ('base', '1', '2', '3a', '3b', '4a', '4b', '5a', '5b'):
+    for case in ('base', '1', '2', '3a', '3b', '3b-half', '4a', '4b', '5a', '5b'):
         root = tempfile.mkdtemp(prefix='brainsim-')
         try:
             eds, now, ed = _mk_hub(root)
@@ -793,9 +852,9 @@ def simulate(verbose=True):
                     os.remove(P.fallback)
             elif case == '3a':
                 _save(P.feeds, {'feed-reports': {'at': (now - dt.timedelta(days=4)).isoformat()}, 'feed-sec': {'at': now.isoformat()}})
-            elif case == '3b':
+            elif case in ('3b', '3b-half'):
                 e = ed(day)
-                for h in e['front']['hot'][:5]:
+                for h in e['front']['hot'][:5 if case == '3b' else 4]:   # 8건 중 5건 · 정확히 절반 4건(Astra 검토 ④ — 절반 이상이면 걸림)
                     h['cards'] = ['cl:same']
                 _save(os.path.join(eds, f'{day}.json'), e)
             elif case == '4a':
@@ -815,8 +874,9 @@ def simulate(verbose=True):
             fb = _load(P.fallback) or {}
             caught = [k for k in g['trips']]
             letters = [f for f in os.listdir(P.inbox)] if os.path.isdir(P.inbox) else []
-            ok = (not caught and not fb.get('on')) if case == 'base' else (case in caught and fb.get('on') is True and any('brain-비상' in x for x in letters))
-            report[case] = {'ok': ok, 'trips': caught, 'fallback': bool(fb.get('on')), 'note': g['conds'].get(case, {}).get('note') if case != 'base' else ''}
+            key = '3b' if case == '3b-half' else case
+            ok = (not caught and not fb.get('on')) if case == 'base' else (key in caught and fb.get('on') is True and any('brain-비상' in x for x in letters))
+            report[case] = {'ok': ok, 'trips': caught, 'fallback': bool(fb.get('on')), 'note': g['conds'].get(key, {}).get('note') if case != 'base' else ''}
             # 전환이 실제로 옛 순서로 가는지(imp_weights가 이 파일을 보게 바꿔 끼움)
             if case != 'base' and fb.get('on'):
                 old = imp_weights.FALLBACK
@@ -836,7 +896,9 @@ def simulate(verbose=True):
 
 
 def selftest():
-    assert FREEZE_FROM == imp_weights._doc()['apply_from']['brief'], '실전 첫날이 두 곳에서 다름'
+    assert FREEZE_FROM == imp_weights._doc()['apply_from']['brief'] == imp_weights._doc()['apply_from']['seokonomy'] == '2026-12-15', '동결 시작이 rules_by_date·imp_weights에서 다름'
+    import brain_rounds as _BR
+    assert _BR.FREEZE_START == FREEZE_FROM and _BR.FREEZE_END == (edrules.row('brain_freeze', FREEZE_FROM) or {}).get('until'), '회차 시작·끝이 날짜 원본과 다름'
     _c1_selftest()
     ok, rep = simulate(verbose=False)
     assert ok, json.dumps(rep, ensure_ascii=False, indent=1)
@@ -855,7 +917,10 @@ def selftest():
         b = doc['brief']
         assert b['M1'] is None and 'M1' in b['why'] and b['M5']['pass'] is True and b['M9']['hot_n'] == 8 and b['M9']['hot_ok'], b
         assert set(doc) >= {'brief', 'seokonomy', 'date'} and doc['seokonomy']['M5'] == b['M5']
-        # 장부가 있으면 그림자 셋으로 M1
+        # 장부가 있으면 그림자 셋으로 M1(모의 판 12/12 — 시험 동안만 지표 시작일을 12/12로)
+        keep_ff = globals()['FREEZE_FROM']
+        globals()['FREEZE_FROM'] = '2026-12-12'
+        
         L = os.path.join(root, 'ledger')
         _save(os.path.join(L, 'digest', 'day', '2026-12-12', 'imp.json'), {'cards': {'a': {'P_price': 0}, 'b': {'P_price': 0.8}, 'c': {'P_price': 0.9},
                                                                                      'x': {'P_price': 0}, 'y': {'P_price': 0}, 'z': {'P_price': 0.5}},
@@ -877,12 +942,25 @@ def selftest():
         # 검수 16: 일반어 '활성도'·'사전등록'은 개념어 아님
         assert not CONCEPT_RE.search('시장 활성도가 높고 사전등록 신청이 몰렸다') and CONCEPT_RE.search('조용한 선행')
         assert 'a' not in json.dumps(doc['brief']['M1']).replace('"', ' ').split(), '공개 지표에 카드 id 금지'
+        # Astra 검토 ①: 옛 순서에만 든 카드도 갈래 채점으로 M3·M4에 들어가고, 같은 목록이면 성적이 같다
+        arm_rec = lambda ed_, y, v: {'ed': ed_, 'y': {'y5': y, 'Y4': None, 'Y8': None}, 'verdicts': {'y5': v}, 'lead': 6}
+        with open(os.path.join(L, 'digest', 'preempt.jsonl'), 'w', encoding='utf-8') as f:
+            for cid in ('x', 'y', 'z', 'a', 'b', 'c'):
+                arms = {'old': arm_rec('2026-12-12', 1, '선점 적중')} if cid in 'xyz' else {'pub': arm_rec('2026-12-12', 1 if cid == 'a' else 0, '선점 적중' if cid == 'a' else '보통')}
+                f.write(json.dumps({'card': cid, 'ed': '2026-12-12', 'shadow_only': cid in 'xyz', 'selected': cid not in 'xyz', 'arms': arms}) + '\n')
+        b3 = daily(Paths(hub=root, ledger=L, now=now), '2026-12-12')['brief']
+        assert b3['M3']['old'] == 1.0 and b3['M3']['new'] == 0.333 and b3['M4']['n_old'] == 3 and 'no_arm' not in b3, b3['M3']
+        assert b3['apply']['days'] == 1 and b3['apply']['unknown'] == 1, b3['apply']   # 옛 그림자엔 적용 상태가 없음 → 미상으로 셈
+        # 첫 주 점검: 그림자·slate 원본이 없는 판은 입증 불가 → 2판이면 되돌림, 적용 상태 정상 5판이면 계속
+        wk = week(Paths(hub=root, ledger=L, now=now), '2026-12-10', '2026-12-12', write=False)
+        assert wk['editions'] == 3 and wk['apply_fail_or_unproven'] >= 2 and wk['verdict'] == '되돌림', {k: wk[k] for k in ('editions', 'apply_fail_or_unproven', 'verdict')}
+        globals()['FREEZE_FROM'] = keep_ff
     finally:
         shutil.rmtree(root, ignore_errors=True)
     assert default_date(dt.datetime(2026, 12, 10, 23, 55, tzinfo=KST)) == '2026-12-10'
     assert default_date(dt.datetime(2026, 12, 11, 0, 40, tzinfo=KST)) == '2026-12-10'   # 자정 넘겨 돌아도 그 판(검수 4)
     assert _weekday_hours(dt.datetime(2026, 12, 11, 20, tzinfo=KST), dt.datetime(2026, 12, 14, 20, tzinfo=KST)) == 24.0   # 금 20시~월 20시 = 평일 24시간
-    print('brain_metrics selftest 통과 — 비상 모의 9칸(평소 포함) 전부 잡고 옛 순서로 전환')
+    print('brain_metrics selftest 통과 — 비상 모의 10칸(평소·절반 포함) 전부 잡고 옛 순서로 전환 · 갈래 대칭 채점 M3·M4')
 
 
 def _c1_selftest():
@@ -950,6 +1028,79 @@ def c1check(ledger, dates, out):
     return res
 
 
+# ── 첫 주 점검(12/20 일, 사전등록 core/factors/scout/20261215-동결-사전등록.md 7절) ──
+def week(P, since, until, write=True):
+    """동결 첫 주(5판) 점검 — 숫자만. 무게·문턱은 이 결과로 바꾸지 않는다(고칠 거리는 1/13 회차 후보).
+    판정(사전등록): 되돌림 = 걸린 비상 조건 1건↑ 또는 적용 실패·입증 불가 판 2개↑ / 버그만 고치고 계속 = 그런 판 1개 또는 동결 판 검사 위반 1건↑(비상 없음)
+    / 계속 = 5판 모두 정상 적용·비교 근거 있음·위반 0. M2·M3·M4·M7은 첫 주에 라벨이 익지 않아 판정하지 않는다(y5가 익은 판이 있으면 오히려 의심)."""
+    import importance
+    import brief_select as BS
+    draft = os.path.join(P.hub, 'core', 'brief', 'draft')
+    rows, recs = [], {}
+    for r in _jl(P.preempt()) if P.ledger else []:
+        recs[r.get('card')] = r
+    for d in [x for x in edition_dates(P, until) if x >= since]:
+        md = _load(os.path.join(P.out, f'{d}.json'), {}) or {}
+        st = apply_state(P, d)
+        ed = edition(P, d)
+        sl = _load(os.path.join(draft, d, 'slate.json'), None)
+        fz = BS.freeze_check(hot_of(ed), d, slate_doc=sl if isinstance(sl, dict) else {})
+        arms = importance.arm_lists(d, P.ledger, editions=P.editions, hub_draft=draft)
+        o3, n3, b3, r3 = (arms.get(k) or [] for k in ('old', 'pub', 'blend', 'new'))
+        items = [x for x in (sl or {}).get('items') or [] if isinstance(x, dict) and x.get('card')] if isinstance(sl, dict) else []
+        imp_v = [min(130.0, (x.get('score') or 0) + (x.get('impact') or 0)) / 1.3 for x in items]
+        i_v = [x['I'] for x in items if isinstance(x.get('I'), (int, float))]
+        proof = bool(isinstance(sl, dict) and o3 and n3 and st is not None)   # 어떤 점수·입력으로 골랐나·옛/새 비교 목록·지면 대조가 모두 됨
+        rows.append({'date': d, 'apply_ok': (st or {}).get('ok'), 'apply_why': (st or {}).get('why'),
+                     'measured': (st or {}).get('measured'), 'cands': (st or {}).get('cands'), 'top3_measured': (st or {}).get('top3_measured'),
+                     'proof': proof, 'freeze_violations': len(fz), 'freeze_kinds': sorted({m.split(' — ')[0] for m in fz}),
+                     'trips': md.get('guard_trips') or [],
+                     'top3_swap_old_new': len(set(n3) - set(o3)) if o3 and n3 else None,      # 옛 순서와 공개 지면 1~3위 교체 수
+                     'top3_swap_blend_rescue': len(set(r3) - set(b3)) if b3 and r3 else None,  # 구제 규칙이 바꾼 수(위험 ③)
+                     'sd_impact': round(statistics.pstdev(imp_v), 2) if len(imp_v) > 1 else None,   # 파급력 환산 표준편차(위험 ②)
+                     'sd_I': round(statistics.pstdev(i_v), 2) if len(i_v) > 1 else None,
+                     'hot_n': len(hot_of(ed)) if ed else None})
+    bad = [r for r in rows if r['apply_ok'] is False or not r['proof']]
+    trips = sorted({t for r in rows for t in r['trips']})
+    viol = sum(r['freeze_violations'] for r in rows)
+    wk = [x for x in recs.values() if since <= str(x.get('ed') or '')[:10] <= until and not x.get('shadow_only')]
+    counter = sum(1 for x in wk if x.get('selected') and x.get('quiet') and (x.get('t_crowd_before') or (isinstance(x.get('z_eve'), (int, float)) and abs(x['z_eve']) >= 2)))
+    y5_ripe = sum(1 for x in wk if (x.get('label') or {}).get('y5') is not None)
+    if trips or len(bad) >= 2:
+        verdict_ = '되돌림'
+    elif bad or viol:
+        verdict_ = '버그만 고치고 계속'
+    else:
+        verdict_ = '계속'
+    last = _load(os.path.join(P.out, f'{until}.json'), {}) or {}
+    out = {'since': since, 'until': until, 'made': P.now.isoformat(timespec='minutes'), 'editions': len(rows), 'verdict': verdict_,
+           'apply_fail_or_unproven': len(bad), 'trips': trips, 'freeze_violations': viol, 'counterexamples_quiet_known': counter,
+           'y5_ripe_rows': y5_ripe, 'y5_suspect': y5_ripe > 0,
+           'M1_provisional': (last.get('brief') or {}).get('M1'), 'M9': (last.get('brief') or {}).get('M9'), 'days': rows,
+           '_설명': '뇌 로직 동결 첫 주 점검(숫자만 — 카드·종목 없음). 판정 규칙은 사전등록 7절. 첫 주엔 y5가 익은 판이 0이 정상(12/15 판 y5는 12/22 밤). M1은 15자리 안팎이라 참고만, 무게·문턱은 바꾸지 않는다.'}
+    if write:
+        _save(os.path.join(P.out, f'week-{until}.json'), out)
+    return out
+
+
+def week_letter(P, w, inboxes):
+    """첫 주 점검 요약 편지(hq·듀엣) — 숫자만."""
+    body = (f'# 뇌 로직 동결 첫 주 점검 — {w["since"]}~{w["until"]} {w["editions"]}판: {w["verdict"]}\n'
+            '- 보낸 곳: server(brain-week1)\n- 받는 곳: hq·duet\n- 급함: 다음 정기\n- 종류: 결과\n'
+            f'- 적용 실패·입증 불가 판 {w["apply_fail_or_unproven"]} · 걸린 비상 조건 {w["trips"] or "없음"} · 동결 판 검사 위반 {w["freeze_violations"]}건\n'
+            f'- 반례(1~3위 조용한 선행인데 선정 전 이미 확산·반응) {w["counterexamples_quiet_known"]}건 · y5 익은 줄 {w["y5_ripe_rows"]}(0이 정상)\n'
+            f'- 자세히: core/thesis/brain_metrics/week-{w["until"]}.json · 판정 규칙: core/factors/scout/20261215-동결-사전등록.md 7절\n'
+            '## 다음\n- 계속이면 그대로 1/15까지. 되돌림이면 brain_fallback.json on(옛 순서)·원인 정리. 버그만이면 원인 고치고 같은 입력·경계 시험 재통과 뒤 계속.\n')
+    names = []
+    for ib in inboxes:
+        os.makedirs(ib, exist_ok=True)
+        n = P.now.strftime('%Y%m%d-%H%M') + '-brain-첫주점검.md'
+        with open(os.path.join(ib, n), 'w', encoding='utf-8') as f:
+            f.write(body)
+        names.append(n)
+    return names
+
+
 def default_date(now=None):
     """--date가 없을 때 볼 판 날짜 — 낮 12시 전이면 전날. jobs 23:55 잡이 늦게 돌아 자정을 넘기면 다음 날을 봐서
     그 판이 비상 감시를 한 번도 안 거치던 것(12/10 검수 4)."""
@@ -968,9 +1119,21 @@ def main():
     q.add_argument('--ledger', default=os.environ.get('LEDGER_DIR'))
     q.add_argument('--dates', required=True)
     q.add_argument('--out', default=os.path.join(HUB, 'core', 'brief', 'rehearsal', 'brain', 'c1check.json'))
+    w = sub.add_parser('week')
+    w.add_argument('--since', default=None)
+    w.add_argument('--until', required=True)
+    w.add_argument('--ledger', default=os.environ.get('LEDGER_DIR'))
+    w.add_argument('--letter', action='store_true')
     sub.add_parser('simulate')
     sub.add_parser('selftest')
     a = ap.parse_args()
+    if a.cmd == 'week':
+        P = Paths(ledger=a.ledger)
+        wk = week(P, a.since or FREEZE_FROM, a.until)
+        if a.letter:
+            week_letter(P, wk, [P.inbox, os.path.join(P.hub, 'core', 'signal', 'duet', 'inbox')])
+        print(json.dumps({k: wk[k] for k in ('editions', 'verdict', 'apply_fail_or_unproven', 'trips', 'freeze_violations', 'y5_ripe_rows')}, ensure_ascii=False))
+        return
     if a.cmd == 'selftest':
         return selftest()
     if a.cmd == 'c1check':

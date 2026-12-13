@@ -86,7 +86,7 @@ def score(cards_by_day, recs, lead_src, rooms, asof):
     rec_by, rec_card = {}, {}
     for r in recs:   # (카드, 날짜)로 잇고, 같은 키는 뒤(최신) 줄이 이김 — card 없는 줄은 버림(12/9 동료 검토)
         k = r.get('card')
-        if not k:
+        if not k or r.get('shadow_only'):   # 비교 표본으로만 든 줄은 방 성적(채널 학습)에 넣지 않음(Astra 검토 ①)
             continue
         rec_by[(k, str(r.get('day') or '')[:10])] = r
         if ((r.get('label') or {}).get('Y4') is not None) or k not in rec_card:

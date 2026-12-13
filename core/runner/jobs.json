@@ -12550,7 +12550,9 @@
     "message": "선행·선점 중요도 I {kst_date} {kst_hm}(서버 brain-imp)"
    },
    "where_why": "I는 시세 풀·사건 장부·카드 이력이 있어야 맞게 나옴 — 클라우드 의미 쓰기 세션의 server_ctx는 그 셋이 없어 P_crowd=N=1, P_price·X 빠짐(12/10 같은 카드 클라우드 52.2 vs 서버 37.7). 코드만(토큰 0)",
-   "note": "12/10 뇌 로직 검수 1차 2번(일감 20261210-1945, API 실행기): 의미 쓰기 세션이 05:38까지 올린 day/<날짜>/am.json을 받아 importance.py compute(판 날짜 06:00에서 자른 sel_ctx)로 day/<날짜>/imp.json을 씀 → 05:4x slate(brief_select attach_imp)가 붙임. 05:47은 am.json이 늦거나 바뀌었을 때 한 번 더(같은 카드로 이미 다 쟀으면 바로 끝 — 검수 2차). slate는 지금 am.json으로 잰 imp.json이 없으면 05:55까지 장부를 당겨 기다리고, 그래도 없거나 클라우드면 계산하지 않고 그날 I 중앙값으로 섞음."
+   "note": "12/10 뇌 로직 검수 1차 2번(일감 20261210-1945, API 실행기): 의미 쓰기 세션이 05:38까지 올린 day/<날짜>/am.json을 받아 importance.py compute(판 날짜 06:00에서 자른 sel_ctx)로 day/<날짜>/imp.json을 씀 → 05:4x slate(brief_select attach_imp)가 붙임. 05:47은 am.json이 늦거나 바뀌었을 때 한 번 더(같은 카드로 이미 다 쟀으면 바로 끝 — 검수 2차). slate는 지금 am.json으로 잰 imp.json이 없으면 05:55까지 장부를 당겨 기다리고, 그래도 없거나 클라우드면 계산하지 않고 그날 I 중앙값으로 섞음. · Astra 최종 검토 ⑤(12/13 B): skip_if는 엄격(0 생략·1 실행·그 밖·10초 초과는 실패로 남기고 계산 안 함). slate는 wait_imp 결과·실측 I 수·입력 지문을 imp_status로 남기고, 실측 0장·지문 불일치면 그 판을 '적용 실패'로 셈(brain-metrics apply·hq 편지).",
+   "skip_if_strict": true,
+   "skip_if_timeout": 10
   },
   {
    "name": "brain-recall",
@@ -12670,7 +12672,7 @@
     }
    ],
    "where_why": "비공개 장부 카드와 서버 시세 풀·yf_est 이력 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산. 12/9 B(D-hq-2026-12-09-6 4번): 이어서 rooms_score.py → core/thesis/rooms_score.json(방별 숫자, 비공개 방 private:<번호>), 지정 방 4주 연속 부진이면 hq 편지 한 장."
+   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 3-5 선점 채점: 시각 넷(t_sel·t_crowd·t_cons·t_px)·라벨(1·4·8주, 13주 기록만)·판정 넷 → 비공개 L/digest/preempt.jsonl, 공개 숫자 core/brief/preempt_score.json(화면 미사용). imp.json 없는 날(12/1~)은 그날 맥락으로 소급 계산. 12/9 B(D-hq-2026-12-09-6 4번): 이어서 rooms_score.py → core/thesis/rooms_score.json(방별 숫자, 비공개 방 private:<번호>), 지정 방 4주 연속 부진이면 hq 편지 한 장. · Astra 최종 검토 ①②(12/13 B): 판마다 갈래(옛 순서·점수순·구제 뒤·slate 최종·공개 지면·확산순·무작위) 상위 3 카드는 I 순위와 상관없이 채점, 갈래마다 같은 잣대로 arms에 — 비교 표본으로만 든 줄(shadow_only)은 방 성적·학습에서 뺌. 선정 전 3일 확산(t_crowd_before)을 따로 잼."
   },
   {
    "name": "slate-replay",
@@ -12753,7 +12755,39 @@
     "message": "뇌 로직 지표·비상 감시 {kst_date}(서버 brain-metrics)"
    },
    "where_why": "비공개 장부(그림자 셋·채점 줄)와 실행기 기록 — 코드만(토큰 0)",
-   "note": "D-hq-2026-12-09-4 뇌 로직 10(일감 20261209-1700, B 실행기 12/9) — 설계 core/council/2026-12-09-brain/final.md 5절: M1~M9 하루 값 core/thesis/brain_metrics/<날짜>.json(숫자만, 브리프·석코노미 두 칸) + 비상 조건 5개 감시 — 걸리면 core/thesis/brain_fallback.json on(→ imp_weights.applies 거짓 → 다음 판부터 옛 순서) + hq 편지 '-brain-비상'. 적용일(12/11) 전엔 시험 운전(재기만). 전환에 쓰는 조건은 core/thesis/brain_guard.json armed. 끄기는 전략실이 손으로."
+   "note": "뇌 로직 지표·비상 감시(확정본 core/council/2026-12-09-brain/final.md 5절): M1~M9 하루 값 core/thesis/brain_metrics/<날짜>.json(숫자만, 브리프·석코노미 두 칸, 12/15 판부터 누적) — M2~M4는 채점 줄의 갈래별 대칭 채점(arms), apply는 판마다 정상 적용 여부(slate imp_status, 실패면 hq 편지 '-brain-적용실패-'). 비상 조건 감시 — 걸리면 core/thesis/brain_fallback.json on(→ imp_weights.applies 거짓 → 다음 판부터 옛 순서) + hq 편지 '-brain-비상'. 전환에 쓰는 조건은 core/thesis/brain_guard.json armed(3c는 감시만). 동결 시작(12/15) 전 판은 시험 운전(재기만). 끄기는 전략실이 손으로."
+  },
+  {
+   "name": "brain-week1",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 6,
+   "once": "2026-12-20T09:10",
+   "once_until": "2026-12-20T20:00",
+   "nice": 15,
+   "mem_mb": 80,
+   "mem_src": "추정(brain-metrics daily와 같은 읽기 5판)",
+   "timeout_min": 5,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/thesis/brain_metrics.py week --since 2026-12-15 --until 2026-12-19 --ledger \"$RUNNER_TMP/ledger\" --letter"
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/brain_metrics",
+     "core/signal/hq/inbox",
+     "core/signal/duet/inbox"
+    ],
+    "message": "뇌 로직 동결 첫 주 점검 12/15~12/19(서버 brain-week1 — 숫자만)"
+   },
+   "where_why": "비공개 장부(그림자 셋·채점 줄)와 판·slate 원본 대조 — 코드만(토큰 0)",
+   "note": "석스님 12/13 \"15일부터 한주를 해보자 … 주말에 한번 살펴보자\" + Astra 최종 검토(12/13): 동결 첫 주 5판(12/15~12/19)을 손대지 않고 돌린 뒤 12/20(일) 점검. 판정 규칙은 core/factors/scout/20261215-동결-사전등록.md 7절(되돌림·버그만 고치고 계속·계속). 결과 core/thesis/brain_metrics/week-2026-12-19.json + hq·듀엣 편지. 무게·문턱은 이 결과로 바꾸지 않는다."
   },
   {
    "name": "brain-c1check",

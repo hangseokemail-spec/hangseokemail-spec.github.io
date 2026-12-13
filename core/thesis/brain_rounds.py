@@ -3,7 +3,9 @@
 
 석스님 12/9 17:09 "판정은 1달 단위로 하고 앞을 보는건 최대 3개월..어지간하면 2달이야 … 1달 1달 보면서 실제와 떨어진 기준은 수정해 가면서".
 
-- 회차: 1회차 2027-01-13, 2회차 2027-02-12, 3회차 2027-03-12, 그 뒤 매달 12일(동결 12/12 시작 → 한 달마다 판정).
+- 회차: 1회차 2027-01-13, 2회차 2027-02-12, 3회차 2027-03-12, 그 뒤 매달 12일. 동결 2026-12-15~2027-01-15(날짜 원본 core/brief/rules_by_date.json brain_freeze).
+  1회차 창 = 동결 시작일(그날 포함)~1/13, 2회차부터 = 직전 판정일 다음 날~판정일. 판정일(1/13)과 동결 끝(1/15)은 따로 — 1/14·1/15는 동결 유지·고칠 후보 사전등록.
+- 지표는 날마다 평균하지 않는다 — 회차 창 안 원래 분자·분모로 다시 센다(brain_metrics.brief_metrics(since=창 시작)). 장부가 없으면 창 마지막 날 기록값.
 - 회차마다 '그때까지 익은 라벨'로 정식 판정:
     1회차  — '해가 없나' 중심: M1·M5·M9 정식, M2·M4·M6은 1주(y5) 라벨, M3·M7은 참고(4주 라벨 일부만 익음).
     2회차~ — 4주(Y4) 라벨 정식: M2·M3·M4·M7(4주).
@@ -28,7 +30,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 METRICS_DIR = os.path.join(HERE, 'brain_metrics')
 ROUNDS_DIR = os.path.join(METRICS_DIR, 'rounds')
-FREEZE_START = '2026-12-12'
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'brief', 'tools'))
+import edrules  # noqa: E402
+_FZ = edrules.row('brain_freeze', edrules.since('brain_freeze', 'freeze')) or {}
+FREEZE_START = _FZ.get('from') or '2026-12-15'     # 동결 시작(그날 포함)
+FREEZE_END = _FZ.get('until') or '2027-01-15'      # 동결 끝 — 1회차 판정일(1/13)과 따로
 FIRST = ['2027-01-13', '2027-02-12', '2027-03-12']   # final.md 10절 그대로, 그 뒤 매달 12일
 MAX_FIX = 3
 MAX_AHEAD_D = 92     # 앞보기 상한 3개월(고리 lag·면 next_check·예측 기한 공통)
@@ -80,8 +86,14 @@ def labels_ripe(n):
 
 def round_info(n):
     st = STATUS[min(n, 3)]
-    prev = round_date(n - 1) if n > 1 else FREEZE_START
-    return {'n': n, 'date': round_date(n), 'window': [prev, round_date(n)], 'focus': '해가 없나' if n == 1 else ('4주 라벨' if n == 2 else '4주·8주 라벨'),
+    if n == 1:
+        start, incl = FREEZE_START, True                 # 첫 회차는 동결 시작일 포함
+    else:
+        start, incl = round_date(n - 1), False           # 그 뒤는 직전 판정일 다음 날부터
+    return {'n': n, 'date': round_date(n), 'window': [start, round_date(n)], 'start_incl': incl,
+            'first_day': start if incl else (_d(start) + dt.timedelta(days=1)).isoformat(),
+            'freeze_end': FREEZE_END if n == 1 else None,
+            'focus': '해가 없나' if n == 1 else ('4주 라벨' if n == 2 else '4주·8주 라벨'),
             'labels': labels_ripe(n), 'status': st, 'max_fix': MAX_FIX, 'check_prev_fix': n > 1}
 
 
@@ -107,25 +119,32 @@ def check_fixes(fixes):
     return errs
 
 
-def metrics_mean(start, end, mdir=METRICS_DIR):
-    """brain_metrics/<날짜>.json(start < 날짜 ≤ end) 발행물별 M 평균 — 숫자 칸만."""
-    acc = {p: {m: [] for m in METRICS} for p in PUBS}
-    days = 0
-    for p in sorted(glob.glob(os.path.join(mdir, '????-??-??.json'))):
-        d = os.path.basename(p)[:10]
-        if not (start < d <= end):
-            continue
+def _main(v):
+    """지표 칸 하나 → (대표 값, 옛 값, 통과). 칸은 dict({'new','old','pass',…}) 또는 숫자."""
+    if isinstance(v, dict):
+        main = v.get('new', v.get('rate'))
+        return main, v.get('old'), v.get('pass')
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return v, None, None
+    return None, None, None
+
+
+def metrics_window(first_day, end, mdir=METRICS_DIR, ledger=None):
+    """회차 창 지표 — 장부가 있으면 원래 분자·분모로 다시 셈(brain_metrics.brief_metrics(since=first_day)),
+    없으면 brain_metrics/<날짜>.json 중 창 안 마지막 날 값(지표는 동결 시작부터 누적이라 1회차는 그대로 맞음). → (창 안 기록 날 수, {발행물: {M: (값, 옛, 통과)}}, 출처)"""
+    days = sorted(os.path.basename(p)[:10] for p in glob.glob(os.path.join(mdir, '????-??-??.json')))
+    days = [d for d in days if first_day <= d <= end]
+    if ledger:
+        import brain_metrics as BM
+        M, _ = BM.brief_metrics(BM.Paths(ledger=ledger), end, since=first_day)
+        return len(days), {'brief': {m: _main(M.get(m)) for m in METRICS}, 'seokonomy': {m: (None, None, None) for m in METRICS}}, '다시 셈'
+    doc = {}
+    if days:
         try:
-            doc = json.load(open(p, encoding='utf-8'))
+            doc = json.load(open(os.path.join(mdir, f'{days[-1]}.json'), encoding='utf-8'))
         except (OSError, ValueError):
-            continue
-        days += 1
-        for pub in PUBS:
-            for m in METRICS:
-                v = (doc.get(pub) or {}).get(m)
-                if isinstance(v, (int, float)) and not isinstance(v, bool):
-                    acc[pub][m].append(float(v))
-    return days, {pub: {m: (round(sum(v) / len(v), 4) if v else None) for m, v in ms.items()} for pub, ms in acc.items()}
+            doc = {}
+    return len(days), {pub: {m: _main((doc.get(pub) or {}).get(m)) for m in METRICS} for pub in PUBS}, (f'{days[-1]} 기록값' if days else '기록 없음')
 
 
 def preempt_ripe(recs, n):
@@ -232,7 +251,7 @@ def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None, rooms_
     """회차 보고 한 장(마크다운)."""
     ri = round_info(n)
     end = str(date or ri['date'])[:10]
-    days, mm = metrics_mean(ri['window'][0], end, mdir)
+    days, mm, src = metrics_window(ri['first_day'], end, mdir, os.environ.get('LEDGER_DIR') if mdir == METRICS_DIR else None)
     recs = []
     if preempt_path and os.path.exists(preempt_path):
         for ln in open(preempt_path, encoding='utf-8'):
@@ -240,17 +259,20 @@ def report(n, date=None, preempt_path=None, mdir=METRICS_DIR, fixes=None, rooms_
                 recs.append(json.loads(ln))
             except ValueError:
                 pass
+    recs = [r for r in recs if not r.get('shadow_only') and (not r.get('ed') or ri['first_day'] <= str(r['ed'])[:10] <= end)]   # 이 회차 창에 고른 줄만(규칙판 귀속)
     pr = preempt_ripe(recs, n) if recs else {}
-    cw = c_watch_score(os.environ.get('LEDGER_DIR'), ri['window'][0], end) if os.environ.get('LEDGER_DIR') else None
+    cw = c_watch_score(os.environ.get('LEDGER_DIR'), (_d(ri['first_day']) - dt.timedelta(days=1)).isoformat(), end) if os.environ.get('LEDGER_DIR') else None
     L = [f'# 뇌 로직 {n}회차 판정 — {ri["date"]} ({ri["focus"]})', '',
-         f'- 기간: {ri["window"][0]} 다음 날 ~ {end} · 지표 계산한 날 {days}일 · 정식 라벨 {", ".join(ri["labels"])} (13주는 기록만)',
+         f'- 기간: {ri["first_day"]} ~ {end}(양끝 포함) · 지표 기록한 날 {days}일 · 지표 출처 {src} · 정식 라벨 {", ".join(ri["labels"])} (13주는 기록만)'
+         + (f' · 동결은 {ri["freeze_end"]}까지 유지(판정일과 따로)' if ri.get('freeze_end') else ''),
          f'- 원칙(final.md 10절): 문턱 못 넘은 항만, 최대 {MAX_FIX}항, 전후 값·이유를 결정 장부에. 앞보기 기본 2개월·최대 3개월.', '']
     if ri['check_prev_fix']:
         L += ['## 0. 지난 회차에 고친 것 — 나아졌나(먼저 본다)', '', '| 항 | 고친 내용 | 지난 값 | 이번 값 | 나아짐? |', '|---|---|---|---|---|', '| | | | | |', '']
-    L += ['## 1. 지표', '', '| 지표 | 지위 | 문턱 | 브리프 | 석코노미 | 통과? |', '|---|---|---|---|---|---|']
+    L += ['## 1. 지표', '', '| 지표 | 지위 | 문턱 | 브리프(새) | 브리프(옛) | 통과 | 석코노미 |', '|---|---|---|---|---|---|---|']
+    fmt = lambda v: '' if v is None else v
     for m in METRICS:
-        b, s = mm['brief'][m], mm['seokonomy'][m]
-        L.append(f'| {m} | {ri["status"][m]} | {THRESH[m]} | {"" if b is None else b} | {"" if s is None else s} | |')
+        (bn, bo, bp), (sn, _, _) = mm['brief'][m], mm['seokonomy'][m]
+        L.append(f'| {m} | {ri["status"][m]} | {THRESH[m]} | {fmt(bn)} | {fmt(bo)} | {"" if bp is None else ("통과" if bp else "못 넘음")} | {fmt(sn)} |')
     L.append('')
     if pr:
         L += ['## 2. 선점 라벨(익은 창만)', '', '| 창 | 줄 | 채움 | y=1 |', '|---|---|---|---|']
@@ -281,17 +303,22 @@ def selftest():
     assert len(plan('2027-06-30')) == 6
     ok = [{'metric': 'M1', 'what': 'K 문턱', 'before': 0.7, 'after': 0.65, 'why': 'M1 문턱 못 넘음'}]
     assert check_fixes(ok) == [] and check_fixes(ok * 4) and check_fixes([{'metric': 'M10'}])
+    assert FREEZE_START == '2026-12-15' and FREEZE_END == '2027-01-15'
+    r1, r2 = round_info(1), round_info(2)
+    assert r1['first_day'] == '2026-12-15' and r1['start_incl'] and r1['freeze_end'] == '2027-01-15'   # 첫 회차는 동결 첫날 포함(Astra 검토 ③)
+    assert r2['first_day'] == '2027-01-14' and not r2['start_incl']
     td = tempfile.mkdtemp()
-    for d, v in (('2027-01-02', 0.2), ('2027-01-03', 0.4), ('2026-12-01', 9)):
+    for d, v in (('2026-12-15', {'new': 0.1, 'old': 0.5, 'pass': True}), ('2027-01-03', {'new': 0.2, 'old': 0.4, 'pass': True}), ('2026-12-01', 9)):
         json.dump({'date': d, 'brief': {'M1': v}, 'seokonomy': {'M1': None}}, open(os.path.join(td, f'{d}.json'), 'w'))
-    days, mm = metrics_mean('2026-12-12', '2027-01-13', td)
-    assert days == 2 and mm['brief']['M1'] == 0.3 and mm['seokonomy']['M1'] is None
+    days, mm, src = metrics_window(r1['first_day'], '2027-01-13', td)
+    assert days == 2 and mm['brief']['M1'] == (0.2, 0.4, True) and mm['seokonomy']['M1'] == (None, None, None) and '2027-01-03' in src, (days, mm)   # dict 지표를 읽음(누적값 = 마지막 날)
     pp = os.path.join(td, 'p.jsonl')
     with open(pp, 'w') as f:
         for lb in ({'y5': 1, 'Y4': None, 'Y8': None, 'max': {'Y13': None}}, {'y5': 0, 'Y4': 1, 'Y8': None, 'max': {'Y13': None}}):
             f.write(json.dumps({'label': lb}) + '\n')
     md = report(2, date='2027-02-12', preempt_path=pp, mdir=td, fixes=ok)
     assert '고칠 후보 (최대 3항)' in md and '| Y4 | 2 | 0.5 | 1 |' in md and '지난 회차에 고친 것' in md and 'Y13 |' not in md
+    assert '| M1 | 정식 |' in report(1, date='2027-01-13', mdir=td) and '0.2 | 0.4 | 통과' in report(1, date='2027-01-13', mdir=td)
     assert '지난 회차' not in report(1, mdir=td)
     # 결정 20: C 변방 관찰 채점 — 오름 맞음 · 내림 틀림 · 값 없음 미관측 · 확인일 전 대기
     lg = tempfile.mkdtemp()
@@ -300,14 +327,14 @@ def selftest():
                {'card': 'c3', 'ind': 'S:NONE', 'dir': '+', 'check_by': '2027-01-10'}, {'card': 'c4', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-02-10'}],
               open(os.path.join(lg, 'digest', 'day', '2026-12-20', 'c_watch.json'), 'w'))
     fs = lambda sid: [('2026-12-19', 1.0), ('2027-01-05', 2.0)] if sid == 'S:UP' else []
-    r1 = c_watch_score(lg, '2026-12-12', '2027-01-13', fs)
+    r1 = c_watch_score(lg, '2026-12-14', '2027-01-13', fs)
     assert (r1['n'], r1['맞음'], r1['틀림'], r1['미관측'], r1['대기'], r1['스키마 오류']) == (4, 1, 1, 1, 1, 0), r1
     r2 = c_watch_score(lg, '2027-01-13', '2027-02-12', fs)   # 확인일 2/10짜리는 다음 회차에 채점(작성일로 나누면 빠지던 것)
     assert (r2['n'], r2['맞음'], r2['대기']) == (1, 1, 0), r2
     assert c_watch_score(lg, '2027-02-12', '2027-03-12', fs)['n'] == 0      # 다시 세지 않음
     json.dump([{'card': 'c5', 'ind': 'S:UP', 'dir': '', 'check_by': '2027-01-10'}, {'card': 'c6', 'ind': 'S:UP', 'dir': '+', 'check_by': '2027-06-01'}],
               open(os.path.join(lg, 'digest', 'day', '2026-12-20', 'c_watch.json'), 'w'))
-    assert c_watch_score(lg, '2026-12-12', '2027-01-13', fs)['스키마 오류'] == 2   # 방향 빔 · 8주 밖 확인일
+    assert c_watch_score(lg, '2026-12-14', '2027-01-13', fs)['스키마 오류'] == 2   # 방향 빔 · 8주 밖 확인일
     print('brain_rounds selftest 통과 — 1회차', round_date(1), '· 2회차', round_date(2), '· 3회차', round_date(3))
     return 0
 

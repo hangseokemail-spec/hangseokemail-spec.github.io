@@ -47,7 +47,6 @@
     {"key": "fork_pid", "until": "2026-12-14", "value": false, "note": "옛 판 — 내일 갈림길 예측 번호 없어도 통과"},
     {"key": "fork_pid", "from": "2026-12-15", "value": true, "note": "석스님 12/13 W50 확정 3(D-hq-2026-12-13-3) — 총평 '내일 갈림길'은 채점되는 예고만: meaning.fork.pid가 비면 잠금 막음(checks.meaning_check, pre는 '고칠 것')"},
 
-    {"key": "brain_freeze", "from": "2026-12-12", "until": "2026-12-14", "value": "exclude", "note": "정정 12/13 W50 확정 2(D-hq-2026-12-13-2) — 12/12~12/14 실전분은 뇌 로직 측정(M1~M9·회차 판정)에서 뺌(시험 운전 기록만). 옛 동결 12/12~1/12는 final.md 5절 이력"},
-    {"key": "brain_freeze", "from": "2026-12-15", "until": "2027-01-15", "value": "freeze", "note": "정정 12/13 W50 확정 2 — 12/15 변경(대장 업종 구성·GPT-6.3 검토 21개) 넣고 동결 12/15~1/15. 코드 상수(brain_metrics FREEZE_FROM·brain_rounds)는 전략실 판정 뒤 맞춤"}
+    {"key": "brain_freeze", "from": "2026-12-15", "until": "2027-01-15", "value": "freeze", "note": "뇌 로직 동결(12/13 석스님 W50 확정 2 + Astra 최종 검토 반영) — 12/15 판(그날 포함)부터 1/15까지 무게·문턱·정의를 바꾸지 않는다. 12/14 판 이전은 시험 운전이라 지표·회차 판정에 넣지 않는다. 코드는 이 줄을 읽는다(brain_metrics FREEZE_FROM·brain_rounds·brief_select 동결 판 검사·imp_weights apply_from이 selftest로 맞춰 봄). 1/13 1회차 판정, 1/14~1/15는 동결 유지(고칠 후보 사전등록), 1/16부터 2회차 판."}
   ]
 }

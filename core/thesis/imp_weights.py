@@ -6,7 +6,7 @@
 - 조용한 선행 글 1~3위 매일 최소 1건 규칙(quiet_top3_min)은 브리프 칸에만 있다.
 - 지표 M1~M9는 발행물별로 따로: core/thesis/brain_metrics/<날짜>.json = {"brief": {...}, "seokonomy": {...}} (metrics_doc).
 
-적용일(apply_from — 브리프 12/11(12/10은 시험 운전)·석코노미 12/12) 전에는 옛 순서(score+impact) 그대로 — I는 그림자로만.
+적용일(apply_from — 브리프·석코노미 모두 12/15 = 동결 시작, 날짜 원본 core/brief/rules_by_date.json brain_freeze) 전에는 옛 순서(score+impact) 그대로 — I는 그림자로만.
 적용일 뒤 I가 없는 카드는 그날 계산된 I 중앙값(없으면 50)으로 섞는다(fill — 12/10 검수 1: 옛 점수 최대 130 그대로면
 I 있는 카드(최대 100)를 밀어냄).
 설계 원본 core/council/2026-12-09-brain/final.md 3-1·9절 2번.
@@ -61,7 +61,7 @@ def regime_on(date):
 
 
 def applies(pub, date):
-    """그 판 날짜(YYYY-MM-DD)에 새 순서를 실제로 쓰나 — imp_weights.json apply_from(브리프 12/11, 석코노미 12/12). 날짜 없으면 참.
+    """그 판 날짜(YYYY-MM-DD)에 새 순서를 실제로 쓰나 — imp_weights.json apply_from(브리프·석코노미 12/15). 날짜 없으면 참.
     brain_fallback.json on이면 언제나 거짓(옛 순서로 자동 전환)."""
     if fallback_on():
         return False
@@ -147,23 +147,23 @@ def selftest():
     hi_impact, hi_pre = (90, 40), (50, 80)
     assert (blend('brief', *hi_impact), blend('brief', *hi_pre)) == (54.615, 59.231)  # 일간지 5:5 — 옛 점수를 1.3으로 나눠 선점 쪽이 조금 앞섬
     assert blend('seokonomy', *hi_pre) > blend('seokonomy', *hi_impact)
-    assert blend('brief', 120, 80, date='2026-12-11') == 120    # 적용 전날(브리프 적용 12/12 — 12/11 안전장치 오작동으로 하루 밀림) — 옛 순서
-    assert blend('brief', 120, 80, date='2026-12-12') == 86.154
-    assert blend('brief', 120, None, date='2026-12-12', fill=40) == 66.154   # I 없음 → 그날 중앙값으로 섞음(검수 1)
-    assert blend('brief', 120, None, date='2026-12-11', fill=40) == 120   # 적용 전엔 채우지 않음
+    assert blend('brief', 120, 80, date='2026-12-14') == 120    # 적용 전날(동결 시작 12/15) — 옛 순서
+    assert blend('brief', 120, 80, date='2026-12-15') == 86.154
+    assert blend('brief', 120, None, date='2026-12-15', fill=40) == 66.154   # I 없음 → 그날 중앙값으로 섞음
+    assert blend('brief', 120, None, date='2026-12-14', fill=40) == 120   # 적용 전엔 채우지 않음
     assert fill_of([{'imp': {'I': 30}}, {'imp': {'I': 70}}, {}]) == 50.0 and fill_of([{}]) == I_FILL and fill_of([{'imp': {'I': 10}}]) == 10
-    assert applies('seokonomy', '2026-12-11') is False and applies('seokonomy', '2026-12-12') is True
+    assert applies('seokonomy', '2026-12-14') is False and applies('seokonomy', '2026-12-15') is True
     global FALLBACK
     _fb = FALLBACK
     try:   # 비상 전환 켜짐 → 적용일 뒤라도 옛 순서
         import tempfile
         FALLBACK = os.path.join(tempfile.mkdtemp(), 'brain_fallback.json')
         json.dump({'on': True, 'why': ['시험']}, open(FALLBACK, 'w', encoding='utf-8'))
-        assert applies('brief', '2026-12-12') is False and blend('brief', 120, 80, date='2026-12-12') == 120
-        assert blend('brief', 120, 80, date='2026-12-12', shadow=True) == 86.154   # 그림자는 비상 전환과 상관없이 새 순서(검수 4)
+        assert applies('brief', '2026-12-15') is False and blend('brief', 120, 80, date='2026-12-15') == 120
+        assert blend('brief', 120, 80, date='2026-12-15', shadow=True) == 86.154   # 그림자는 비상 전환과 상관없이 새 순서(검수 4)
         assert blend('seokonomy', 60, 80, shadow=True) == 69.846
         json.dump({'on': False}, open(FALLBACK, 'w', encoding='utf-8'))
-        assert applies('brief', '2026-12-12') is True
+        assert applies('brief', '2026-12-15') is True
     finally:
         FALLBACK = _fb
     global REGIME

@@ -324,6 +324,28 @@ SERVER = {}  # jobs.json 'server' 칸(2GB 모드 설정)
 SKIP_ON_DEFAULT = ['cron', 'after', 'queue', 'once']
 
 
+SKIP_IF_TIMEOUT = 60   # skip_if 검사 제한 시간(초) — 멈춘 검사가 자리를 잡고 있지 않게(GPT 9·Astra 검토 ⑤). 잡마다 skip_if_timeout으로 바꿈
+
+
+def skip_check(job, cwd, env, logf):
+    """skip_if 실행 → 0(건너뜀) · 1(돌림) · None(엄격 잡의 검사 오류). 엄격 잡(skip_if_strict)은 반환값 0=생략, 1=실행, 나머지·시간 초과=오류.
+    엄격이 아닌 잡은 예전처럼 0이 아니면 돌리되, 시간 초과도 돌림으로 읽는다."""
+    strict = bool(job.get('skip_if_strict'))
+    try:
+        r = subprocess.run(['bash', '-c', job['skip_if']], cwd=cwd, env=env, stdout=logf, stderr=subprocess.STDOUT,
+                           timeout=job.get('skip_if_timeout', SKIP_IF_TIMEOUT))
+        rc = r.returncode
+    except subprocess.TimeoutExpired:
+        logf.write(f"skip_if 시간 초과({job.get('skip_if_timeout', SKIP_IF_TIMEOUT)}초)\n")
+        return None if strict else 1
+    if rc == 0:
+        return 0
+    if rc == 1 or not strict:
+        return 1
+    logf.write(f'skip_if 끝 코드 {rc}(엄격 잡 — 0 생략·1 실행만 정상)\n')
+    return None
+
+
 def skip_if_warnings(jobs):
     """skip_if가 있는데 그 잡이 실제로 도는 이유(once·cron·after)에서는 평가되지 않는 잡 — 잡 검사 경고(12/11 검수 12)."""
     out = []
@@ -949,10 +971,13 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
                     env[dst] = sec[src]
             cwd = os.path.join(d, job.get('cwd', ''))
             if job.get('skip_if') and why in job.get('skip_on', SKIP_ON_DEFAULT):
-                r = subprocess.run(['bash', '-c', job['skip_if']], cwd=cwd, env=env, stdout=logf, stderr=subprocess.STDOUT)
-                if r.returncode == 0:
+                rc_s = skip_check(job, cwd, env, logf)
+                if rc_s == 0:
                     logf.write('건너뜀(skip_if — 이미 됨)\n')
                     return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
+                if rc_s is None:   # 엄격 잡(skip_if_strict): 검사 오류·시간 초과는 본 작업으로 읽지 않고 실패(Astra 검토 ⑤)
+                    logf.write('skip_if 검사 오류·시간 초과 — 엄격 잡이라 본 작업을 돌리지 않고 실패로 남김\n')
+                    return {'ok': False, 'status': 'fail', 'note': 'skip_if 검사 오류', 'pushed': False}
             mem, ok0 = {}, oom_kills()
             rc, tail = run_script(job['cmd'], cwd, env, job.get('timeout_min', 30), logf, mem, job.get('nice'))
             ok1 = oom_kills()
