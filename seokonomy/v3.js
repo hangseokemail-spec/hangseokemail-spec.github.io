@@ -49,7 +49,7 @@ window.SKV3 = (() => {
     if (!tab) return '<p>이 호를 읽지 못했습니다.</p>';
     const first = tab === (x.tabs || [])[0];
     const title = first && x.title ? x.title : tab.title;
-    const head = `<div class="v3-head"><h1 class="v3-title${first ? ' cover' : ''}" data-textfit="off">${F(title, N)}</h1>${first && x.title && tab.title && tab.title !== x.title ? `<p class="v3-sub" data-textfit="off">${F(tab.title, N)}</p>` : ''}${tab.dek ? `<p class="v3-dek">${F(tab.dek, N)}</p>` : ''}</div>`;
+    const head = `<div class="v3-head"><h1 class="v3-title${first ? ' cover' : ''}" data-textfit="off">${F(title, N)}</h1>${first && x.title && tab.title && tab.title !== x.title ? `<p class="v3-sub">${F(tab.title, N)}</p>` : ''}${tab.dek ? `<p class="v3-dek">${F(tab.dek, N)}</p>` : ''}</div>`;
     const R = b => (BL[b.t] || BL.p)(b, N, TB);
     const blocks = tab.blocks || [];
     if (!WIDE()) return `<article class="v3">${head}${blocks.map(R).join('')}</article>`;
