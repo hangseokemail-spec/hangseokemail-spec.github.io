@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-13T09:46:38+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-08-05-SHOP",
+ "usd": 0.0228,
+ "sec": 81.8,
+ "tokens_in": 2107,
+ "tokens_out": 838,
+ "tokens": {
+  "in": 1483,
+  "out": 838,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "SHOP 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1483,
+   "out": 838,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0228
+  }
+ ]
+}
