@@ -92,31 +92,63 @@ function next(x, N) {
     ${(X.preds || []).length ? `<h2 class="sec">예측 <small>코드가 채점</small></h2><ul class="bf-todo">${X.preds.map(p => `<li>${esc(p.claim || p)}</li>`).join('')}</ul>` : ''}`;
 }
 const VIEWS = {story, depth, verdict, next};
-async function show(view, date) {
-  const el = $('#v-' + view);
+/* 12/13 재기획(final.md 결정 7): 호의 v 값으로 옛 틀(v1: Story·Depth·Verdict·Next — 1호)과 새 틀(v2: 한 주·깊이·검증대·포트 점검·다음 대장·공부 — 2호부터, v2.js)을 가려 그린다.
+   탭 막대와 칸은 호를 읽은 뒤 그 틀로 다시 짠다. 옛 주소 꼬리는 넘김: v2에서 #story→#week · #verdict→#port, v1에서 #week→#story · #port→#verdict(#calls는 Depth, #study는 Next). */
+const TABS1 = [['story', 'Story'], ['depth', 'Depth'], ['verdict', 'Verdict'], ['next', 'Next']];
+const TO2 = {story: 'week', verdict: 'port'}, TO1 = {week: 'story', port: 'verdict', calls: 'depth', study: 'next'};
+let MODE = 'v1';
+function setMode(m) {
+  document.body.classList.toggle('v2', m === 'v2');
+  if (MODE === m) return;
+  MODE = m;
+  const tabs = m === 'v2' && window.SKV2 ? SKV2.TABS : TABS1;
+  $('nav.tabs').innerHTML = tabs.map(([k, n]) => `<button class="tab" role="tab" data-v="${k}" aria-selected="false">${esc(n)}</button>`).join('');
+  $('main').innerHTML = tabs.map(([k]) => `<section class="view" id="v-${k}" role="tabpanel"></section>`).join('');
+  bindTabs();
+}
+function viewOf(v0, m) {
+  if (m === 'v2') { v0 = TO2[v0] || v0; return window.SKV2 && SKV2.TABS.some(t => t[0] === v0) ? v0 : 'week'; }
+  v0 = TO1[v0] || v0; return VIEWS[v0] ? v0 : 'story';
+}
+let SEQ = 0;
+async function show(v0, date) {
+  const my = ++SEQ;
   if (!IDX) IDX = await get(ISS + 'index.json').catch(() => ({issues: []}));
   const list = (IDX.issues || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
   const iss = date ? list.find(i => i.date === date) : list[0];
   $('#arch').innerHTML = list.length ? list.map(i => `<option value="${esc(i.date)}" ${iss && i.date === iss.date ? 'selected' : ''}>제${esc(i.issue)}호 · ${sdate(i.date)}</option>`).join('') : '<option>첫 호 12/12</option>';
-  if (!iss) { el.innerHTML = cover(null); return; }  // 첫 호 전: 빈 틀(표지)만
-  $('#isno').textContent = ` 제${iss.issue}호`;
-  let x = CACHE[iss.date];
-  if (!x) x = CACHE[iss.date] = await get(ISS + iss.date + '.json').catch(() => null);
-  if (x && !(iss.date in TBL)) TBL[iss.date] = await get(WK + iss.date + '-tables.json').catch(() => null);
-  if (x) x._t = TBL[iss.date] || null;
-  if (x && x.gloss && typeof addGloss === 'function') addGloss(x.gloss);   // 12/13 결정 9 — 그 호 용어 풀이(밑줄 클릭)를 공용 목록에 더함
-  if (!x) { el.innerHTML = cover(iss) + `<div class="empty">이 호를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`; return; }
-  el.innerHTML = cover(iss) + VIEWS[view](x, x.nums || {});
-  gloss(el);
-}
-function route() {
-  pop.classList.remove('on');
-  const [v0, a] = location.hash.replace(/^#/, '').split('/'), view = VIEWS[v0] ? v0 : 'story';
+  let x = null;
+  if (iss) {
+    $('#isno').textContent = ` 제${iss.issue}호`;
+    x = CACHE[iss.date];
+    if (!x) x = CACHE[iss.date] = await get(ISS + iss.date + '.json').catch(() => null);
+    if (x && !(iss.date in TBL)) TBL[iss.date] = await get(WK + iss.date + '-tables.json').catch(() => null);
+    if (x) x._t = TBL[iss.date] || null;
+    if (x && x.gloss && typeof addGloss === 'function') addGloss(x.gloss);   // 12/13 결정 9 — 그 호 용어 풀이(밑줄 클릭)를 공용 목록에 더함
+  }
+  if (my !== SEQ) return;   // 그사이 다른 탭·호를 눌렀으면 이 그리기는 버림
+  const m = x && Number(x.v) >= 2 ? 'v2' : 'v1';
+  setMode(m);
+  const view = viewOf(v0, m);
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
-  show(view, /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : undefined);
+  const el = $('#v-' + view);
+  if (!iss) { el.innerHTML = cover(null); return; }  // 첫 호 전: 빈 틀(표지)만
+  if (!x) { el.innerHTML = cover(iss) + `<div class="empty">이 호를 읽지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>`; return; }
+  // v2는 표지를 '한 주'에만(다른 탭은 바로 본문 — 탭마다 한~두 화면, 결정 7)
+  el.innerHTML = m === 'v2' ? (view === 'week' ? cover(iss) : '') + SKV2.render(view, x, x._t) : cover(iss) + VIEWS[view](x, x.nums || {});
+  gloss(el);
 }
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => { location.hash = b.dataset.v; scrollTo(0, 0); });
-$('#arch').onchange = ev => { const v = location.hash.replace(/^#/, '').split('/')[0] || 'story'; location.hash = (VIEWS[v] ? v : 'story') + '/' + ev.target.value; };
+function curDate() { const a = location.hash.replace(/^#/, '').split('/')[1]; return /^\d{4}-\d{2}-\d{2}$/.test(a || '') ? a : ''; }
+function route() {
+  pop.classList.remove('on');
+  const v0 = location.hash.replace(/^#/, '').split('/')[0];
+  show(v0, curDate() || undefined);
+}
+function bindTabs() {
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { const d = curDate(); location.hash = b.dataset.v + (d ? '/' + d : ''); scrollTo(0, 0); });
+}
+bindTabs();
+$('#arch').onchange = ev => { const v = location.hash.replace(/^#/, '').split('/')[0] || ''; location.hash = (v || (MODE === 'v2' ? 'week' : 'story')) + '/' + ev.target.value; };
 addEventListener('hashchange', route);
 route();

@@ -24,7 +24,8 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
 PARTS = ('story', 'depth', 'verdict', 'next')
-HARD = ('대기판 없음', 'summary', '금지어')
+PARTS2 = ('week', 'depth', 'calls', 'port', 'next', 'study')   # v2(12/13 재기획 final.md 결정 7 — 12/20 2호부터)
+HARD = ('대기판 없음', 'summary', '금지어', '잠금 기준')   # '잠금 기준' = v2 겹침·새 사실·금지 칸(core/seokonomy/tools/overlap_check.py gate — 경고로 통과 없음)
 BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 때|해야)|(사|팔)(라|세요)[.!\s]|비중\s?(확대|축소|을 늘|을 줄|조절)|목표가\s?[\$\d⟦{]|손절|물타기|몰빵')
 BLIND_RE = re.compile(r'보유\s?(종목|비중|현황)|우리\s?(보유|포트|계좌)|내\s?(계좌|포트|보유)|계좌')
 
@@ -87,12 +88,21 @@ def _walk(x, path, out):
     return out
 
 
+def is_v2(doc):
+    return isinstance(doc, dict) and str(doc.get('v') or '1') not in ('1', '')
+
+
+def parts_of(doc):
+    return PARTS2 if is_v2(doc) else PARTS
+
+
 def check(doc, mode='pre', asof=None):
     """→ {'ok','errors','warns','stats'} — errors 중 HARD로 시작하는 것만 잠금을 막는다."""
     import numfill
     err, warn = [], []
     if not isinstance(doc, dict):
         return {'ok': False, 'errors': ['대기판 없음'], 'warns': [], 'stats': {}}
+    PARTS = parts_of(doc)
     sm = (doc.get('summary') or '').strip()
     if not sm:
         err.append('summary(가판대 한 문장) 빈 칸')
@@ -102,7 +112,7 @@ def check(doc, mode='pre', asof=None):
         warn.append("summary에 '~를 다룹니다'류 — 결론으로 맺거나 질문으로")
     have = [p for p in PARTS if doc.get(p)]
     if not have:
-        err.append('story·depth·verdict·next 모두 빈 칸')
+        err.append(f"{'·'.join(PARTS)} 모두 빈 칸")
     for p in PARTS:
         if p not in have:
             warn.append(f'{p} 빈 칸 — 화면이 그 탭을 비움')
@@ -115,7 +125,8 @@ def check(doc, mode='pre', asof=None):
         m = BLIND_RE.search(s)
         if m and 'locked' not in path:
             err.append(f'금지어(보유) {path}: "{m.group(0)}"')
-        if re.search(r'\.(url|link|id|card|cards|axis|by|date|pid)$', path) or re.search(r'preds\[\d+\]\.check', path):
+        if re.search(r'\.(url|link|id|card|cards|axis|by|date|pid)$', path) or re.search(r'preds\[\d+\]\.check', path) \
+                or re.search(r'\.(sig|code)\.|\.(rule|when|ref)$', path):   # v2 코드 칸(next.cands[].sig·port.premises[].code 등)은 코드가 채움
             continue
         hits = numfill.bare_numbers(s)
         if hits:
@@ -129,6 +140,8 @@ def check(doc, mode='pre', asof=None):
         if mode == 'lock' and numfill.MISSING in s:
             warn.append(f'숫자 빠짐 {path}')
     preds = ((doc.get('next') or {}).get('preds') or []) if isinstance(doc.get('next'), dict) else []
+    if is_v2(doc) and isinstance(doc.get('preds'), list):   # v2는 맨 위 preds(4절 틀)
+        preds = preds + doc['preds']
     try:
         import predict
         for i, p in enumerate(preds):
@@ -146,12 +159,12 @@ def check(doc, mode='pre', asof=None):
         import importlib.util as _iu
         _sp = _iu.spec_from_file_location('write_lint', os.path.join(ROOT, "core", "tools", "write_lint.py"))
         _wl = _iu.module_from_spec(_sp); _sp.loader.exec_module(_wl)
-        _wr = _wl.lint_doc({k: doc.get(k) for k in ('summary', 'headline', 'story', 'depth', 'verdict', 'next') if doc.get(k)})
+        _wr = _wl.lint_doc({k: doc.get(k) for k in ('summary', 'headline') + PARTS if doc.get(k)})
         err += [_wl.line(x) for x in _wr['fix']]
         warn += [_wl.line(x) for x in _wr['warn']]
     except Exception as e:  # noqa: BLE001
         warn.append(f'write_lint 건너뜀: {type(e).__name__}')
-    for pth, txt in _walk({k: doc.get(k) for k in ('summary', 'headline', 'story', 'depth', 'verdict', 'next')}, '', []):
+    for pth, txt in _walk({k: doc.get(k) for k in ('summary', 'headline') + PARTS}, '', []):
         for rx, why in WEEKLY_WORDS:
             if re.search(rx, txt or ''):
                 err.append(f'설계 말 {pth}: {why}')
@@ -159,6 +172,26 @@ def check(doc, mode='pre', asof=None):
         warn.append("next.swap 빈 글자 — 칸을 빼야 화면이 숨김")
     st = {'parts': have, 'bare': bare, 'tokens': sum(len(numfill.TOK_RE.findall(s)) for _, s in _walk(body, '', [])), 'preds': len(preds)}
     return {'ok': not err, 'errors': err, 'warns': warn, 'stats': st}
+
+
+def gate_v2(doc, sat, write=False):
+    """v2 호 잠금 기준(final.md 결정 1) — 그 주 브리프 판(화~토)과 겹침·새 사실·금지 칸. → (오류 줄[], 결과 dict). v1이면 ([], None).
+    write=True면 doc 제자리에 fresh·seen을 쓰고, 탭 하나만 걸린 것은 그 탭을 '이번 호 쉼'으로, 걸린 다음 대장 후보는 뺀다."""
+    if not is_v2(doc):
+        return [], None
+    try:
+        import importlib.util as _iu
+        sp = _iu.spec_from_file_location('sk_overlap', os.path.join(HERE, '..', '..', 'seokonomy', 'tools', 'overlap_check.py'))
+        oc = _iu.module_from_spec(sp); sp.loader.exec_module(oc)
+        g = oc.gate(doc, oc.week_editions(sat), write=write)
+        if write:
+            oc.apply(doc, g)
+    except Exception as e:  # noqa: BLE001 — 검사가 못 돌면 막는다(경고로 통과 없음)
+        return [f'잠금 기준: 겹침 검사 실패 {type(e).__name__}: {e}'[:200]], None
+    errs = [f'잠금 기준: {b}' for b in g['block']]
+    soft = [f'탭 빠짐 {k}: {v}' for k, v in g['drop'].items()] + [f"다음 대장 후보 빠짐 {d['sector']}: {d['why']}" for d in g['drop_cands']]
+    soft += [f'보조 {w}' for w in g.get('warn') or []]
+    return errs + soft, g
 
 
 def save_check(res, sat, reh, wr, now, tag):
@@ -186,6 +219,20 @@ def cmd_pre(A):
     sat, reh, wr, asof, now = judge(A)
     doc, where = load_hold(A, wr)
     res = check(doc, 'pre', asof)
+    if is_v2(doc):   # 토 11:00 1차 푸시·일 06:30 2차 통과본에도 잠금과 똑같은 기준(결정 1)
+        import copy
+        import numfill
+        try:
+            fdoc, fnums, _ = numfill.fill(copy.deepcopy(doc), asof)
+            fdoc['nums'] = {**(doc.get('nums') or {}), **(fnums or {})}
+        except Exception:  # noqa: BLE001
+            fdoc = copy.deepcopy(doc)
+        ge, g = gate_v2(fdoc, sat)
+        res['errors'] += [e for e in ge if e.startswith('잠금 기준')]
+        res['warns'] = [e for e in ge if not e.startswith('잠금 기준')] + res['warns']
+        res['ok'] = not res['errors']
+        if g:
+            res['stats'] = dict(res.get('stats') or {}, overlap=g['overlap']['all'], fresh=g['fresh'])
     res['src'] = where
     save_check(res, sat, reh, wr, now, 'pre')
     report(res, f'석코노미 잠금 전 검사 {sat}{" (시험)" if reh else ""} ({where})')
@@ -214,7 +261,7 @@ def cmd_lock(A):
         print(f'대기판 없음({where}) — 잠그지 않음(그 주 휴간, 생기면 다음 시도에 잠금)')
         return 1
     doc = dict(doc)
-    doc.update({'v': 1, 'date': sat, 'asof': doc.get('asof') or asof, 'state': 'locked', 'revisions': doc.get('revisions') or []})
+    doc.update({'v': 2 if is_v2(doc) else 1, 'date': sat, 'asof': doc.get('asof') or asof, 'state': 'locked', 'revisions': doc.get('revisions') or []})
     doc['issue'] = doc.get('issue') or issue_no(sat)
     if isinstance(doc['issue'], str):
         m = re.search(r'\d+', doc['issue'])
@@ -223,13 +270,17 @@ def cmd_lock(A):
         filled, nums, errs = numfill.fill(doc, doc['asof'])
     except Exception as e:  # noqa: BLE001
         filled, nums, errs = doc, {}, [{'tok': '', 'path': '', 'why': f'numfill 실패: {type(e).__name__}: {e}'[:200]}]
-    filled['nums'] = nums
+    filled['nums'] = {**(doc.get('nums') or {}), **(nums or {})}
+    ge, g = gate_v2(filled, sat, write=True)   # v2: fresh·seen 써 넣고, 걸린 탭·후보는 빼고, 호 전체 기준은 HARD
     res = check(filled, 'lock', doc['asof'])
-    res['warns'] = [f"숫자 빠짐 {x.get('path')}: ⟦{x.get('tok')}⟧ — {x.get('why')}" for x in errs] + res['warns']
+    res['errors'] = [e for e in ge if e.startswith('잠금 기준')] + res['errors']
+    res['warns'] = [e for e in ge if not e.startswith('잠금 기준')] + [f"숫자 빠짐 {x.get('path')}: ⟦{x.get('tok')}⟧ — {x.get('why')}" for x in errs] + res['warns']
     hard = [e for e in res['errors'] if e.startswith(HARD)]
     res['ok'] = not hard
     filled['checks'] = {'ok': res['ok'], 'hard': hard, 'soft': [e for e in res['errors'] if e not in hard], 'warns': res['warns'][:60],
                         'missing': len(errs), 'at': now.isoformat(timespec='minutes'), 'src': where, **(res.get('stats') or {})}
+    if g:
+        filled['checks'].update({'overlap': g['overlap'], 'fresh': g['fresh'], 'dropped': list(g['drop']) + [d['sector'] for d in g['drop_cands']]})
     res['src'] = where
     save_check(res, sat, reh, wr, now, 'lock')
     report(res, f'석코노미 잠금 {sat}{" (시험)" if reh else ""}')
@@ -248,7 +299,7 @@ def headline_of(doc):
 
 
 def reading_of(doc):
-    n = sum(len(s) for _, s in _walk({k: doc.get(k) for k in PARTS}, '', []))
+    n = sum(len(s) for _, s in _walk({k: doc.get(k) for k in parts_of(doc)}, '', []))
     return f'{max(3, round(n / 600))}분'
 
 
@@ -278,7 +329,10 @@ def register_preds(doc):
             except ValueError:
                 pass
     new = []
-    for i, x in enumerate(((doc.get('next') or {}).get('preds') or []), 1):
+    pl = ((doc.get('next') or {}).get('preds') or []) if isinstance(doc.get('next'), dict) else []
+    if is_v2(doc) and isinstance(doc.get('preds'), list):
+        pl = pl + doc['preds']
+    for i, x in enumerate(pl, 1):
         if not isinstance(x, dict) or str(x.get('area', '')).startswith('rehearsal:'):
             continue
         x = dict(x)

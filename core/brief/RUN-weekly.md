@@ -50,6 +50,38 @@
 12. **빈 칸은 빼고 보낸다.** `next.swap` 같은 칸에 빈 글자('')를 두지 않는다. 지면에 내부 말(조건판·경보선·반증선·그림자 지표·자료 파일 이름·'반대편 최강 (…)' 머리말)과 이 지시서 문장을 옮겨 적지 않는다 — `lock.py --pre --weekly`가 '설계 말'로 잡는다. 경보선은 값 토큰을 붙이거나 "이번 주보다 더 벌어지나"처럼 쓴다. 줄표(—)는 한 문단에 하나 이하.
 - 편집장 마지막 점검 한 줄: "이 판을 다 읽은 사람이 브리프 5일치를 읽은 사람보다 무엇을 더 이해하게 됐나?" — 답이 사실 목록이면 다시 쓴다.
 
+## v2 — 2호(12/19 판)부터 이 절이 2·3·3-1·4·5·7절의 옛 칸 줄보다 우선 (2026-12-13 석스님 직접 지시 · 재기획 `core/council/2026-12-13-seokonomy-replan/final.md` 결정 1~9)
+> **Astra 외부 검토(12/13 11:50, 석스님 "적극 반영해" — `core/council/2026-12-13-seokonomy-replan/seat-astra.md`)**: B 대화 세션이 반영 중(선점 `seokonomy-v2-astra반영`). 🔴 새 사실 '이름+숫자 쌍 3/4' 규칙 폐기 → 잠금에서 막지 않고 보조 검사(경고)로만 · 다음 대장은 `next_scan.py` 2판(상태 넷 — 잠재·초기 주도·확립·경계, 잠재·초기가 카드 후보, 머리말이 원본) · 🟡 탭 다섯(공부는 다음 대장 카드 안 상세 읽기로) 검토 중. **이 절과 그쪽 결과가 다르면 그쪽을 따른다.**
+
+탭 여섯과 '얻는 것' `core/seokonomy/PLAN.md` '새 틀 v2', 칸 모양·글자 수 `core/brief/CONTRACT.md` 13-1절(이 둘이 원본 — 여기엔 만드는 순서만). 대기판 겉봉은 `{v:2, issue, date:"<토>", asof, range, state:"hold", tabs:[week,depth,calls,port,next,study], headline, summary, week, depth, calls, port, next, study, preds:[], cards:[], nums:{}, checks:{}}`. `story`·`verdict`·`depth.indepth`·`depth.street`·`depth.industry`·`next.sectors`·`next.watch`는 쓰지 않는다.
+
+**재료 더하기(1절 표 위에)** — 서버 토 07:00 코드 묶음(편입 전이면 직접 돌린다: `python3 core/seokonomy/tools/week_pool.py --sat <토>` · `python3 core/seokonomy/tools/next_scan.py`(2판) — 둘 다 원천 호출 0·토큰 0):
+- `core/seokonomy/week/<토>-pool.json` — 주간 합산 아홉 칸(콜 말투·렌즈·값 순위×추정·ETF 주간·애널리스트 갈림·서프라이즈·지수 변경·글로벌 꼬리표·브리프에 안 실린 카드) + **`depth_topics` 깊이 주제 후보 셋**. 비공개 칸(콜·렌즈·글로벌·소화 카드)은 서버에서만 채워진다 — 비어 있으면 week 묶음과 목 21:03 `depth-mid.md`로 대신한다.
+- `core/seokonomy/next/<토>.json`(+ `next/log.jsonl`) — 다음 대장 2판: 업종마다 상태(잠재 후보·초기 주도·확립된 주도·경계 후보)·선정 이유·제외 사유·대표 1·위협하는 경쟁사 1. 카드는 잠재·초기부터. **후보를 고르거나 바꾸지 않는다**(결정 6).
+- 그 주 브리프 판 `core/brief/editions/<화~토>.json` — 겹침을 피하려고 먼저 훑는다(같은 사실을 다시 쓰면 잠금이 막는다).
+
+**자리(2절 대신)** — 기자 judge 셋(동시에) → 편집장 top:
+| 자리 | 쓰는 칸 |
+|---|---|
+| 기자 ① 깊이 사실 | `depth_topics`·`depth-mid.md`에서 편집장이 고를 질문 후보마다 '새로 드러난 사실' 3~4개(출처·날짜, 같은 사건을 돌려 쓴 리포트 여럿은 하나), 브리프에 '이름+숫자'로 이미 나온 것은 빼고 표시 |
+| 기자 ② 검증대 | `calls.tone`(코드 표 — pool `calls_tone`을 옮김), `calls.items` **4장**(한 말·누구의 어떤 숫자로 확인·지금까지 증거·상태 ok/no/mixed/wait·판가름 날짜, 칸마다 80자), `calls.carry`(지난 호 `calls.items`·`carry` 다시 채점 — 1호의 `depth.calls`도 읽음) |
+| 기자 ③ 전제·후보 재료 | `port.premises` 12줄의 `why`(글 근거 한 줄 — 카드·콜 근거 필수)와 판정 up/same/down/hold·깃발 warn(깨질 조짐 — '깨짐'은 석스님 확인 전 쓰지 않음), `next.cands`마다 돈과 추정 재료(`cross` — pool `etf_week`·`analyst_diverge`·`lead_vs_est`) |
+| **편집장(top)** | `depth` 전문(① `q` → ② `facts` → ③ `link` **2문단** → ④ `see`(굵은 한 문장 + 300자) → ⑤ `contra` 300자 → ⑥ `decides` 표 2~4줄 — 판가름은 여기 한 곳에만) · `port.axes` 3줄·`port.contra`(세 축을 들고 가는 논리 전체에 대한 반론 300자 + `would_show` — 그 주 브리프 반론 칸에 없던 것) · `next.cands[].why·real_if·when·against`·`next.link`(같이 보면) · `week.changed` 3줄(사건 말고 **우리 판단이 바뀐 것만** — 전제 판정 이동·검증대 상태 바뀜·후보 들고 남·채점된 예측)·`week.read`(숫자끼리의 관계 3~4문장 250자·토큰 2개)·`week.first` 3줄 · `study`(1위 후보 업종 — 가치사슬·병목·돈 버는 구조·사이클 + 볼 신호 셋, 1,500자) · `headline`·`summary` |
+
+- 깊이 질문은 `depth_topics` 셋(서로 다른 자료 셋 이상이 같은 업종을 가리키거나 엇갈리는 곳) + 목요일 `depth-mid.md` 후보 셋에서 하나를 고르고 `depth.picked_from`에 고른 것 먼저 적는다(고르지 않은 것은 다음 주 후보). 1호 주장에서 한 걸음 더 나간 물음이면 좋다.
+- 면 장부 연결은 내부에서 그대로(④=claim, ②③=lines, ⑤=rival, ⑥=scenarios — 5-2절 수정안). 지면에 '면'·'장부'·'근거 사슬'이라는 말을 쓰지 않는다. '숫자는 코드가 풀어' 같은 안내 문구도 쓰지 않는다.
+- 코드 칸(`week.scorecard`·`calls.tone`·`port.premises[].code`·`port.market_vote`·`next.asof·universe·cands[].leaders·weeks·rank·score·sig·missing`·`next.already·fresh_in`·`fresh`·`seen`)은 묶음 파일 값을 그대로 옮기거나 비워 둔다 — 고쳐 쓰지 않는다.
+- **토큰 몫(1차, 어림)**: 깊이 40% · 포트 점검 20% · 다음 대장 해설 20% · 검증대 10% · 한 주 평과 공부 10% — 1호보다 본문이 절반이라 B 주간 몫 10% 안팎. 웹 검색은 쓰지 않는다. 원문 다시 읽기는 확신 80 미만인 사실 하나에만.
+- **밀릴 때 버리는 순서**: 공부 → 한 주 '처음 나오는 것' → 검증대 그림 문단(`calls.frame`). 버리지 않는 것: 깊이, 전제 표, 후보 카드, 잠금 검사.
+
+**검사(5절에 더함 — 토 11:00 1차 푸시 전, 일 06:30 2차 통과본 전 똑같이)**:
+```
+python3 core/brief/tools/lock.py --pre --weekly          # v2면 잠금과 같은 겹침·새 사실·금지 칸 기준까지(통과해야 푸시)
+python3 core/seokonomy/tools/overlap_check.py <write_root>seokonomy.json --sat <토> --show 8   # 어느 문장이 그 주 브리프와 겹쳤나 보기
+```
+- 막히면 겹친 문장을 우리 판단·새 사실로 다시 쓴다. 깊이 새 사실·검증대 새 증거 몫은 경고로만 나온다(Astra 🔴 — 막지 않음, 그래도 반복된 사실은 고쳐 쓴다). 다른 탭이 걸리면 그 탭은 잠금이 '이번 호 쉼'으로 빼고 나간다.
+- 화면은 `/seokonomy/`가 v 값으로 새 틀을 그린다(따로 손댈 것 없음). 글자 맞춤 들쭉은 화면 몫(`audit_textfit.py --url /seokonomy/`).
+
 ## 0. 차례 (08:35)
 ```
 cd <허브> && git pull --rebase -q && python3 core/brief/tools/today.py --slot weekly
@@ -120,11 +152,11 @@ week.json 칸: `gists`(그 주 요지) · `thread_draft`(금 18:50 주간 실 �
 
 ## 5. 검사·두기 (토 10:50 → 11:00 1차 푸시)
 ```
-python3 core/brief/tools/lock.py --pre --weekly                 # 대기판 검사(막는 것: 대기판 없음·summary·금지어 — 나머지는 경고)
+python3 core/brief/tools/lock.py --pre --weekly                 # 대기판 검사(막는 것: 대기판 없음·summary·금지어 + v2는 '잠금 기준' 겹침·새 사실·금지 칸 — 나머지는 경고)
 python3 core/brief/tools/predict.py check <write_root>seokonomy.json
 python3 core/brief/tools/numfill.py lint <write_root>seokonomy.json
 ```
-- 대기판 겉봉: `{v:1, issue:<N>, date:"<토>", asof:"<금 미국 마감>", range:"<일>~<토>", state:"hold", revisions:[], summary, headline(=story.one), story, depth, verdict, next, nums:{}, checks:{}}`.
+- 대기판 겉봉(옛 v1 — 2호부터는 위 'v2' 절 겉봉): `{v:1, issue:<N>, date:"<토>", asof:"<금 미국 마감>", range:"<일>~<토>", state:"hold", revisions:[], summary, headline(=story.one), story, depth, verdict, next, nums:{}, checks:{}}`.
 - **토 11:00 1차 푸시**(커밋 신원 hangseokemail-spec, `git pull --rebase` 먼저) — 이 판만으로도 일요일에 나갈 수 있는 완성본이어야 한다. 서버 `seokonomy-lock` 일 06:50(막히면 3분마다 07:25까지) → `seokonomy-release` 일 06:57 → 공개 **일 07:00**. **늦으면 쓴 데까지** — 다 못 쓴 칸은 비워 두면 화면이 숨긴다.
 - 결과 편지(core/signal/hq/inbox/)에 **'1차 몇 시 푸시 · 제미나이 일감 id 둘 · ⑥ 예약 있나' 한 줄**(2차는 '몇 시 끝 · 깨 보기 고리별 판정 · 고친 칸')을 꼭 넣는다.
 - 1차 푸시 직후 제미나이 일감 둘(서버 agent-tasks 토 14:20·17:20·20:20이 돌림, 결과는 2차가 읽음):
@@ -157,7 +189,8 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 - `core/brief/rehearsal/ON`이 켜져 있으면 `today.py --slot weekly`가 아니라 `write_root`가 `core/brief/rehearsal/<토>/` — 여기에만 쓴다. `core/seokonomy/`·issues·outcomes는 건드리지 않는다. 기자 셋을 한 명(차례로)으로 줄여도 된다. runlog 작업 이름 `주간-시험`.
 - 시험 회차가 끝나면 `ON`을 지운다(켠 세션 몫).
 
-## 7. 중간 종합 (계정 B 「석코노미 ② 증권가 중간 종합」 — 목 21:03)
+## 7. 중간 종합 (계정 B 「석코노미 ② 증권가 중간 종합」 — 목 21:03) — **v2(12/17 목부터): '깊이 질문 후보 3'으로 바뀜**
+- v2: 같은 입력으로 `depth-mid.md`(같은 드라이브 폴더)에 **깊이 질문 후보 3** — 후보마다 질문 한 문장 · 서로 다른 자료 셋 이상의 근거(무엇이 같은 곳을 가리키거나 엇갈리나) · 빠진 근거(토요일까지 무엇이 있어야 답이 나오나) · 그 주 브리프에 이미 나온 사실은 표시. 옛 `street-mid.md`(증권가 종합 초안)는 쓰지 않는다. 아래 옛 줄의 입력·두는 곳 규칙은 그대로.
 - 입력: 드라이브 `AI/석코노미/week/<이번 토>/<토>-mid.json`(서버 목 20:50 — 화~목 리포트 카드·요지·실 장부·숫자), 없으면 허브 `core/seokonomy/week/` 공개 표만. **그리고 같은 날 18:13에 나온 글로벌 리서치 주간정리**(1절 표) — 해외 운용사·증권사가 모인 곳·갈린 곳을 증권가 초안에 함께 넣는다(국내 리포트와 같은 결론이면 '안팎이 같다', 다르면 갈린 곳으로). 원문은 다시 열지 않는다(확신 80 미만만, 검색 10회 안).
 - 쓰는 것: `street-mid.md` — PLAN 1절 옛 ①~⑤의 중간 초안(모인 결론 후보 3 · 갈린 곳 1~2 · 시각이 움직인 곳 · 우리 세 축 논리와 같은 곳·다른 곳 · 증권가가 안 보는 것) + **인뎁스 후보 질문 2개**(여러 리포트가 다른 쪽에서 건드린 한 현상 — 근거 카드 id·숫자와 함께). 후보마다 두 줄을 더 적는다(12/13 결정 16, 후보당 약 150자): ⓐ **가장 비슷한 일간 결론** — 그 주 브리프 `front.meaning`·`summary` 중 가장 가까운 한 문장(날짜) ⓑ **새로 설명할 연결 하나** — 그 결론에 없고 이 후보만 잇는 인과 한 줄. 토 편집장은 **리포트 한 편만 읽어도 같은 결론이 나는 후보를 탈락**시키고, ⓑ가 빈 후보도 탈락. 쓰인 적 없는 A등급 리포트 목록 한 줄.
 - 두는 곳: 드라이브 `AI/석코노미/week/<이번 토>/street-mid.md`(드라이브 쓰기가 안 되면 허브에 두지 말고 `core/signal/hq/inbox/` 편지로 '드라이브 쓰기 막힘'만 — 리포트 내용은 공개 허브에 두지 않는다). 22:20까지 끝(22:30 뒤 무거운 작업 금지).
