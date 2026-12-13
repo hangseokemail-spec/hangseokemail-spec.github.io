@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
 PARTS = ('story', 'depth', 'verdict', 'next')
 PARTS2 = ('week', 'depth', 'calls', 'port', 'next', 'study')   # v2(12/13 재기획 final.md 결정 7 — 12/20 2호부터)
-HARD = ('대기판 없음', 'summary', '금지어', '잠금 기준')   # '잠금 기준' = v2 겹침·새 사실·금지 칸(core/seokonomy/tools/overlap_check.py gate — 경고로 통과 없음)
+HARD = ('대기판 없음', 'summary', '금지어', '잠금 기준', '숫자 연결')   # '잠금 기준' = v2 겹침·금지 칸(overlap_check gate) · '숫자 연결' = 12/13 Astra 🔴 numlink_check 실패
 BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 때|해야)|(사|팔)(라|세요)[.!\s]|비중\s?(확대|축소|을 늘|을 줄|조절)|목표가\s?[\$\d⟦{]|손절|물타기|몰빵')
 BLIND_RE = re.compile(r'보유\s?(종목|비중|현황)|우리\s?(보유|포트|계좌)|내\s?(계좌|포트|보유)|계좌')
 
@@ -275,6 +275,14 @@ def cmd_lock(A):
     res = check(filled, 'lock', doc['asof'])
     res['errors'] = [e for e in ge if e.startswith('잠금 기준')] + res['errors']
     res['warns'] = [e for e in ge if not e.startswith('잠금 기준')] + [f"숫자 빠짐 {x.get('path')}: ⟦{x.get('tok')}⟧ — {x.get('why')}" for x in errs] + res['warns']
+    try:   # 12/13 Astra 🔴 숫자 연결 검사 — 지표·대상·기간·단위·값을 완성 문장과 대조(실패=잠금 막음, 경고=기록)
+        sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'seokonomy', 'tools')))
+        import numlink_check as NL
+        nf, nw = NL.check(filled)
+        res['errors'] += [f"숫자 연결 {x.get('tok')} {x.get('path')}: {x.get('why')}"[:240] for x in nf]
+        res['warns'] += [f"숫자 연결(경고) {x.get('tok')} {x.get('path')}: {x.get('why')}"[:240] for x in nw]
+    except Exception as e:  # noqa: BLE001
+        res['warns'].append(f'숫자 연결 검사 못 돎: {type(e).__name__}: {str(e)[:120]}')
     hard = [e for e in res['errors'] if e.startswith(HARD)]
     res['ok'] = not hard
     filled['checks'] = {'ok': res['ok'], 'hard': hard, 'soft': [e for e in res['errors'] if e not in hard], 'warns': res['warns'][:60],

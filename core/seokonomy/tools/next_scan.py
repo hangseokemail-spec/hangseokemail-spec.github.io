@@ -605,7 +605,7 @@ def build_log(I, log, ed, res):
                 elif key == 'w12':
                     res_v = '주도' if st_now == '확립된 주도' or r.get('lead_top') else f'아님({st_now})'
             cps[key] = dict(name=name, due=due, result=res_v)
-        c = dict(sub=g, sub_ko=I.gko.get(g, g), state=st_now, is_cand=is_c, label=label,
+        c = dict(sub=g, sub_ko=I.gko.get(g, g), state=st_now, is_cand=is_c, card=(r.get('picked') or {}).get('card'), label=label,
                  first_seen=e['ed'], weeks_in=weeks_in, weeks_since_first=since, history=hist, checkpoints=cps)
         if g not in first:
             c['entry'] = e
@@ -651,6 +651,29 @@ def main():
         r['prev_rank'] = pr.get('rank')
         r['prev_state'] = pr.get('state', None if not pr else '제외: ' + pr.get('excluded', ''))
 
+    # 카드 고르기(상태 우선, 최대 3장): ① 초기 주도 1위 ② 잠재 후보 1위 ③ 남은 잠재·초기 중 순위 높은 것.
+    # 잠재·초기가 모자라면 빈 채로 둔다 — 확립·경계·가격만은 카드가 아니라 줄로만.
+    cards = []
+    ini = [g for g in now['order'] if rows[g]['state'] == '초기 주도']
+    pot = [g for g in now['order'] if rows[g]['state'] == '잠재 후보']
+    if ini:
+        cards.append((ini[0], '① 초기 주도 1위'))
+    if pot:
+        cards.append((pot[0], '② 잠재 후보 1위'))
+    rest = [g for g in now['order'] if rows[g]['state'] in CAND and g not in {c for c, _ in cards}]
+    if rest:
+        cards.append((rest[0], '③ 남은 잠재·초기 중 순위 1위'))
+    slot = {g: (i, w) for i, (g, w) in enumerate(cards, 1)}
+    for g in now['order']:
+        r = rows[g]
+        if g in slot:
+            i, w = slot[g]
+            r['picked'] = dict(card=i, why=f"카드 {i} — {w}(전체 {r['rank']}위)")
+        elif r['state'] in CAND:
+            r['picked'] = dict(card=None, why='잠재·초기지만 카드 3장이 다 참 — 줄로만')
+        else:
+            r['picked'] = dict(card=None, why=f"{r['state']} — 카드 대상 아님(줄로만)")
+
     code = dict(path=rel(__file__), sha256=sha(__file__), rule=RULE_V)
     states = {s: [rows[g]['sub_ko'] for g in now['order'] if rows[g]['state'] == s] for s in ORDER}
     excl = {}
@@ -682,6 +705,9 @@ def main():
         counts=dict(industries=len(rows), scored=len(now['order']), excluded=excl,
                     states={s: len(v) for s, v in states.items()}),
         lead_board_known=now['lead_known'],
+        cards=[dict(card=i, sub=g, sub_ko=rows[g]['sub_ko'], state=rows[g]['state'], rank=rows[g]['rank'], rule=w)
+               for i, (g, w) in enumerate(cards, 1)],
+        card_rule='상태 우선 최대 3장: ① 초기 주도 1위 ② 잠재 후보 1위 ③ 남은 잠재·초기 중 순위 1위. 모자라면 빈 채로(확립·경계·가격만은 줄로만)',
         states=states, table=table)
 
     log_path = os.path.join(a.out_dir, 'log.jsonl')
@@ -724,6 +750,7 @@ def main():
               f"{fmt(r['price']['ex4_med'], 1, '%p')} | {r['price']['strong_weeks']}주 | {r['spread']['beat_pct']:.0f}% | "
               f"{fmt(r['spread']['ex4_med_wo_top'], 1, '%p')} | {fmt(r['earn']['net_ratio'], 2)}({r['earn']['n_est']}) | "
               f"×{(r['aux']['dv_ratio'] or 0):.2f} | {fl} | {pk['lead']['t']} · {rv} |")
+    print('카드:', ' · '.join(f"{i}. {rows[g]['sub_ko']}({rows[g]['state']}, {w})" for i, (g, w) in enumerate(cards, 1)) or '없음')
     if line['track']:
         print('후보 장부:', ' · '.join(f"{c['sub_ko']}({c['label']}, 처음 {c['first_seen']})" for c in line['track']))
     else:

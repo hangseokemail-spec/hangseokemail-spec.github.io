@@ -6,7 +6,7 @@
  "prev_asof": "2026-12-04",
  "code": {
   "path": "core/seokonomy/tools/next_scan.py",
-  "sha256": "a232374ffe0a6847",
+  "sha256": "54e452e25b9d25ba",
   "rule": "next-2(2026-12-13 Astra 검토 반영)"
  },
  "rules": {
@@ -106,6 +106,33 @@
   }
  },
  "lead_board_known": true,
+ "cards": [
+  {
+   "card": 1,
+   "sub": "Communications Equipment",
+   "sub_ko": "통신 장비",
+   "state": "초기 주도",
+   "rank": 4,
+   "rule": "① 초기 주도 1위"
+  },
+  {
+   "card": 2,
+   "sub": "Integrated Oil & Gas",
+   "sub_ko": "종합 석유·가스",
+   "state": "잠재 후보",
+   "rank": 1,
+   "rule": "② 잠재 후보 1위"
+  },
+  {
+   "card": 3,
+   "sub": "Technology Hardware, Storage & Peripherals",
+   "sub_ko": "컴퓨터·저장장치",
+   "state": "잠재 후보",
+   "rank": 2,
+   "rule": "③ 남은 잠재·초기 중 순위 1위"
+  }
+ ],
+ "card_rule": "상태 우선 최대 3장: ① 초기 주도 1위 ② 잠재 후보 1위 ③ 남은 잠재·초기 중 순위 1위. 모자라면 빈 채로(확립·경계·가격만은 줄로만)",
  "states": {
   "잠재 후보": [
    "종합 석유·가스",
@@ -303,7 +330,11 @@
    },
    "rank": 1,
    "prev_rank": 1,
-   "prev_state": "잠재 후보"
+   "prev_state": "잠재 후보",
+   "picked": {
+    "card": 2,
+    "why": "카드 2 — ② 잠재 후보 1위(전체 1위)"
+   }
   },
   {
    "sub": "Technology Hardware, Storage & Peripherals",
@@ -438,7 +469,11 @@
    },
    "rank": 2,
    "prev_rank": 4,
-   "prev_state": "초기 주도"
+   "prev_state": "초기 주도",
+   "picked": {
+    "card": 3,
+    "why": "카드 3 — ③ 남은 잠재·초기 중 순위 1위(전체 2위)"
+   }
   },
   {
    "sub": "Investment Banking & Brokerage",
@@ -552,7 +587,11 @@
    },
    "rank": 3,
    "prev_rank": 2,
-   "prev_state": "잠재 후보"
+   "prev_state": "잠재 후보",
+   "picked": {
+    "card": null,
+    "why": "잠재·초기지만 카드 3장이 다 참 — 줄로만"
+   }
   },
   {
    "sub": "Communications Equipment",
@@ -671,7 +710,11 @@
    },
    "rank": 4,
    "prev_rank": 3,
-   "prev_state": "초기 주도"
+   "prev_state": "초기 주도",
+   "picked": {
+    "card": 1,
+    "why": "카드 1 — ① 초기 주도 1위(전체 4위)"
+   }
   },
   {
    "sub": "Consumer Staples Merchandise Retail",
@@ -782,7 +825,11 @@
    },
    "rank": 5,
    "prev_rank": 20,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "확립된 주도 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Biotechnology",
@@ -896,7 +943,11 @@
    },
    "rank": 6,
    "prev_rank": 5,
-   "prev_state": "확립된 주도"
+   "prev_state": "확립된 주도",
+   "picked": {
+    "card": null,
+    "why": "확립된 주도 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Pharmaceuticals",
@@ -1032,7 +1083,11 @@
    },
    "rank": 7,
    "prev_rank": 6,
-   "prev_state": "확립된 주도"
+   "prev_state": "확립된 주도",
+   "picked": {
+    "card": null,
+    "why": "확립된 주도 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Movies & Entertainment",
@@ -1145,7 +1200,11 @@
    },
    "rank": 8,
    "prev_rank": 25,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "확립된 주도 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Hotels, Resorts & Cruise Lines",
@@ -1241,7 +1300,11 @@
    },
    "rank": 9,
    "prev_rank": 29,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "확립된 주도 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Financial Exchanges & Data",
@@ -1333,7 +1396,11 @@
    },
    "rank": 10,
    "prev_rank": 39,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "확립된 주도 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Health Care Equipment",
@@ -1457,7 +1524,11 @@
    },
    "rank": 11,
    "prev_rank": 7,
-   "prev_state": "경계 후보"
+   "prev_state": "경계 후보",
+   "picked": {
+    "card": null,
+    "why": "경계 후보 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Automobile Manufacturers",
@@ -1570,7 +1641,11 @@
    },
    "rank": 12,
    "prev_rank": 49,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "IT Consulting & Other Services",
@@ -1672,7 +1747,11 @@
    },
    "rank": 13,
    "prev_rank": 48,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Transaction & Payment Processing Services",
@@ -1779,7 +1858,11 @@
    },
    "rank": 14,
    "prev_rank": 47,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Electronic Components",
@@ -1888,7 +1971,11 @@
    },
    "rank": 15,
    "prev_rank": 8,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Soft Drinks & Non-alcoholic Beverages",
@@ -1997,7 +2084,11 @@
    },
    "rank": 16,
    "prev_rank": 51,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Construction Machinery & Heavy Transportation Equipment",
@@ -2097,7 +2188,11 @@
    },
    "rank": 17,
    "prev_rank": 12,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Diversified Support Services",
@@ -2187,7 +2282,11 @@
    },
    "rank": 18,
    "prev_rank": 59,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Oil & Gas Storage & Transportation",
@@ -2277,7 +2376,11 @@
    },
    "rank": 19,
    "prev_rank": 14,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Passenger Airlines",
@@ -2367,7 +2470,11 @@
    },
    "rank": 20,
    "prev_rank": 56,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Electronic Equipment & Instruments",
@@ -2459,7 +2566,11 @@
    },
    "rank": 21,
    "prev_rank": 16,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Construction & Engineering",
@@ -2549,7 +2660,11 @@
    },
    "rank": 22,
    "prev_rank": 13,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Telecom Tower REITs",
@@ -2639,7 +2754,11 @@
    },
    "rank": 23,
    "prev_rank": 58,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Paper & Plastic Packaging Products & Materials",
@@ -2729,7 +2848,11 @@
    },
    "rank": 24,
    "prev_rank": 55,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Multi-line Insurance",
@@ -2819,7 +2942,11 @@
    },
    "rank": 25,
    "prev_rank": 53,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Homebuilding",
@@ -2909,7 +3036,11 @@
    },
    "rank": 26,
    "prev_rank": 62,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Aerospace & Defense",
@@ -3022,7 +3153,11 @@
    },
    "rank": 27,
    "prev_rank": 19,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Life Sciences Tools & Services",
@@ -3135,7 +3270,11 @@
    },
    "rank": 28,
    "prev_rank": 21,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Rail Transportation",
@@ -3235,7 +3374,11 @@
    },
    "rank": 29,
    "prev_rank": 22,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Electric Utilities",
@@ -3340,7 +3483,11 @@
    },
    "rank": 30,
    "prev_rank": 23,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Property & Casualty Insurance",
@@ -3449,7 +3596,11 @@
    },
    "rank": 31,
    "prev_rank": 24,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Restaurants",
@@ -3545,7 +3696,11 @@
    },
    "rank": 32,
    "prev_rank": 26,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Health Care REITs",
@@ -3641,7 +3796,11 @@
    },
    "rank": 33,
    "prev_rank": 27,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Multi-Utilities",
@@ -3737,7 +3896,11 @@
    },
    "rank": 34,
    "prev_rank": 28,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Air Freight & Logistics",
@@ -3827,7 +3990,11 @@
    },
    "rank": 35,
    "prev_rank": 30,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Industrial Conglomerates",
@@ -3917,7 +4084,11 @@
    },
    "rank": 36,
    "prev_rank": 32,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Insurance Brokers",
@@ -4009,7 +4180,11 @@
    },
    "rank": 37,
    "prev_rank": 36,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Construction Materials",
@@ -4099,7 +4274,11 @@
    },
    "rank": 38,
    "prev_rank": 35,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Packaged Foods & Meats",
@@ -4189,7 +4368,11 @@
    },
    "rank": 39,
    "prev_rank": 42,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Health Care Distributors",
@@ -4279,7 +4462,11 @@
    },
    "rank": 40,
    "prev_rank": 40,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Household Products",
@@ -4369,7 +4556,11 @@
    },
    "rank": 41,
    "prev_rank": 38,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Multi-Family Residential REITs",
@@ -4459,7 +4650,11 @@
    },
    "rank": 42,
    "prev_rank": 43,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Specialty Chemicals",
@@ -4549,7 +4744,11 @@
    },
    "rank": 43,
    "prev_rank": 44,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Environmental & Facilities Services",
@@ -4639,7 +4838,11 @@
    },
    "rank": 44,
    "prev_rank": 37,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Casinos & Gaming",
@@ -4729,7 +4932,11 @@
    },
    "rank": 45,
    "prev_rank": 46,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Automotive Retail",
@@ -4819,7 +5026,11 @@
    },
    "rank": 46,
    "prev_rank": 45,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Retail REITs",
@@ -4909,7 +5120,11 @@
    },
    "rank": 47,
    "prev_rank": 41,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Building Products",
@@ -4999,7 +5214,11 @@
    },
    "rank": 48,
    "prev_rank": 33,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Industrial Machinery & Supplies & Components",
@@ -5089,7 +5308,11 @@
    },
    "rank": 49,
    "prev_rank": 34,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Trading Companies & Distributors",
@@ -5179,7 +5402,11 @@
    },
    "rank": 50,
    "prev_rank": 31,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Oil & Gas Exploration & Production",
@@ -5279,7 +5506,11 @@
    },
    "rank": 51,
    "prev_rank": 10,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Electrical Components & Equipment",
@@ -5390,7 +5621,11 @@
    },
    "rank": 52,
    "prev_rank": 9,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Managed Health Care",
@@ -5499,7 +5734,11 @@
    },
    "rank": 53,
    "prev_rank": 50,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Health Care Services",
@@ -5608,7 +5847,11 @@
    },
    "rank": 54,
    "prev_rank": 11,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Consumer Finance",
@@ -5708,7 +5951,11 @@
    },
    "rank": 55,
    "prev_rank": 52,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Apparel, Accessories & Luxury Goods",
@@ -5798,7 +6045,11 @@
    },
    "rank": 56,
    "prev_rank": 61,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Electronic Manufacturing Services",
@@ -5888,7 +6139,11 @@
    },
    "rank": 57,
    "prev_rank": 15,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Health Care Supplies",
@@ -5978,7 +6233,11 @@
    },
    "rank": 58,
    "prev_rank": 57,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Life & Health Insurance",
@@ -6068,7 +6327,11 @@
    },
    "rank": 59,
    "prev_rank": 54,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Oil & Gas Refining & Marketing",
@@ -6158,7 +6421,11 @@
    },
    "rank": 60,
    "prev_rank": 17,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Oil & Gas Equipment & Services",
@@ -6248,7 +6515,11 @@
    },
    "rank": 61,
    "prev_rank": 18,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Regional Banks",
@@ -6338,7 +6609,11 @@
    },
    "rank": 62,
    "prev_rank": 60,
-   "prev_state": "가격만"
+   "prev_state": "가격만",
+   "picked": {
+    "card": null,
+    "why": "가격만 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Asset Management & Custody Banks",
@@ -6454,7 +6729,11 @@
    },
    "rank": 63,
    "prev_rank": 63,
-   "prev_state": "해당 없음"
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Application Software",
@@ -6591,7 +6870,11 @@
    },
    "rank": 64,
    "prev_rank": 65,
-   "prev_state": "해당 없음"
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Diversified Banks",
@@ -6737,7 +7020,11 @@
    },
    "rank": 65,
    "prev_rank": 64,
-   "prev_state": "해당 없음"
+   "prev_state": "해당 없음",
+   "picked": {
+    "card": null,
+    "why": "해당 없음 — 카드 대상 아님(줄로만)"
+   }
   },
   {
    "sub": "Advertising",
@@ -7307,6 +7594,7 @@
    "sub_ko": "종합 석유·가스",
    "state": "잠재 후보",
    "is_cand": true,
+   "card": 2,
    "label": "신규 발견",
    "first_seen": "2026-12-12",
    "weeks_in": 1,
@@ -7356,6 +7644,7 @@
    "sub_ko": "컴퓨터·저장장치",
    "state": "잠재 후보",
    "is_cand": true,
+   "card": 3,
    "label": "신규 발견",
    "first_seen": "2026-12-12",
    "weeks_in": 1,
@@ -7411,6 +7700,7 @@
    "sub_ko": "투자은행·증권",
    "state": "잠재 후보",
    "is_cand": true,
+   "card": null,
    "label": "신규 발견",
    "first_seen": "2026-12-12",
    "weeks_in": 1,
@@ -7462,6 +7752,7 @@
    "sub_ko": "통신 장비",
    "state": "초기 주도",
    "is_cand": true,
+   "card": 1,
    "label": "신규 발견",
    "first_seen": "2026-12-12",
    "weeks_in": 1,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>석코노미 새 틀 견본</title>
-<meta name="description" content="석코노미 v2 견본 — 한 주 · 깊이 · 검증대 · 포트 점검 · 다음 대장 · 공부 (2026-12-13 재기획, 12/20 2호부터)">
+<meta name="description" content="석코노미 v2 견본 — 한 주 · 깊이 · 검증대 · 포트 점검 · 다음 대장 (2026-12-13 재기획, 12/20 2호부터)">
 <meta name="theme-color" content="#edf1f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237A1426'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='34' fill='%23f3ead4'%3ES%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -81,7 +81,14 @@ h2.sec small{font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(
   .sk-dl dd{font-size:16.5px}
   .sk-tbl{font-size:15.5px}
 }
+a.sk-go{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--wine);color:#fff;text-decoration:none;font-weight:800;font-size:14.5px;min-height:28px}
 @media (max-width:760px){
+  table.sk-tbl{display:block;overflow-x:auto;max-width:100%!important}
+  table.dec{display:table;overflow:visible}
+  table.dec thead{display:none}
+  table.dec tr{display:block;padding:8px 0;border-bottom:1px solid var(--hair)}
+  table.dec td{display:block;border:0;padding:2px 0}
+  table.dec td[data-h]::before{content:attr(data-h) ' — ';color:var(--mute);font-weight:700;font-size:13px}
   .sk-two{grid-template-columns:1fr}
   .sk-axis,.sk-dl{grid-template-columns:1fr}
 }
@@ -99,7 +106,6 @@ h2.sec small{font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(
     <button class="tab" role="tab" data-v="calls" aria-selected="false">검증대</button>
     <button class="tab" role="tab" data-v="port" aria-selected="false">포트 점검</button>
     <button class="tab" role="tab" data-v="next" aria-selected="false">다음 대장</button>
-    <button class="tab" role="tab" data-v="study" aria-selected="false">공부</button>
   </nav>
 </header>
 <main>
@@ -108,12 +114,11 @@ h2.sec small{font-family:var(--sans);font-weight:600;font-size:13.5px;color:var(
 <section class="view" id="v-calls" role="tabpanel"></section>
 <section class="view" id="v-port" role="tabpanel"></section>
 <section class="view" id="v-next" role="tabpanel"></section>
-<section class="view" id="v-study" role="tabpanel"></section>
 </main>
 <div id="pop" role="dialog" aria-live="polite"></div>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
-<script src="/core/ui/textfit.js?v=4" data-all data-skip="#pop,.sk-sig,nav.tabs" defer></script>
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="#pop,.sk-sig,nav.tabs" defer></script>
 <script src="../brief/lib.js?v=11"></script>
-<script src="v2.js?v=4"></script>
+<script src="v2.js?v=6"></script>
 </body>
 </html>
