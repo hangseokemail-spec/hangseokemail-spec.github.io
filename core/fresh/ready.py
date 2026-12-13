@@ -128,8 +128,7 @@ def paper_items():
     st = 'missing' if rg is None else ('bad' if rg.get('error') or not (rg.get('movers') or {}).get('items') else 'ok')
     item('research_gpt', 'GPT 조사원', '04:55', st, (rg or {}).get('error', '')[:120] if rg else '',
          committed('news-data', f'{rd}/research_gpt.json'), 'nd-research-gpt', used_by='paper')
-    t = sum(int((raw('news-data', f'{rd}/{f}.json') or {}).get('threads') or 0) for f in ('reddit_gpt', 'reddit_gemini'))
-    item('reddit', '레딧(GPT — Gemini는 12/1 끔)', '05:45', 'ok' if t else 'bad', f'글 {t}개', None, None, sev='low', used_by='paper')
+    # 레딧 칸은 12/13 석스님 지시로 뺌(X로 대체, D-hq-2026-12-13-원천정리)
     mk = raw('news-data', f'{rd}/markets.json') or {}
     mt = (mk.get('^GSPC') or {}).get('time', '')
     got = committed('news-data', f'{rd}/markets.json')

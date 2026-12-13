@@ -2277,7 +2277,6 @@
     "mkdir -p ~/.codex && printf 'cli_auth_credentials_store = \"file\"\\n' > ~/.codex/config.toml",
     "python codex_auth.py load",
     "python research_gpt.py",
-    "timeout 1000 python reddit_research.py gpt || echo \"레딧(GPT) 실패\"",
     "timeout 960 python research_gpt.py --pass2 || echo \"GPT 조사원 2 실패\""
    ],
    "timeout_min": 55,

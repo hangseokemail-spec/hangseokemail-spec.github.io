@@ -160,21 +160,15 @@
   },
   {
    "id": "reddit",
-   "name": "레딧(GPT·제미나이 요약)",
-   "collect": {
-    "job": "nd-reddit-gemini 05:30",
-    "nd_raw": "reddit_gpt.json",
-    "count": "any",
-    "every_h": 24
-   },
+   "name": "레딧(내림 12/13 — X로 대체)",
+   "collect": null,
    "card": {
     "prefix": "reddit",
     "where": "am 소화 재료"
    },
-   "use": [
-    "브리프(심리)"
-   ],
-   "expect_cards_per_day": 0
+   "use": [],
+   "expect_cards_per_day": 0,
+   "retired": "2026-12-13 석스님 \"레딧 조사는 없애.. x로 대체\" — 12/15 판부터 안 받음(nd-research-gpt의 레딧 단계 뺌, nd-reddit-gemini는 12/1부터 꺼짐)"
   },
   {
    "id": "research",
@@ -206,7 +200,8 @@
    "use": [
     "P_crowd(보도 급증 시계) — 카드 없음이 정상"
    ],
-   "expect_cards_per_day": 0
+   "expect_cards_per_day": 0,
+   "note": "12/13 석스님: 쓸모 없으면 받지 말고 괜찮으면 카드. 받기는 코드뿐이라 토큰 0 — 수집·시계는 그대로, 카드는 12/8~12/12 코드 대조(우리 카드에 없는 사건 하루 2건 이상이면 석스님께 여쭘)로 정함. 대조 결과 전까지 card null."
   },
   {
    "id": "global-research",
