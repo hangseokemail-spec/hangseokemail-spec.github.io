@@ -44,6 +44,16 @@ def check_cards(hub, now):
             'fix': '서버 thesis-cards(06:45)·thesis-status 실행 기록(runner_log) 확인 → 실패면 다시 돌리기(core/runner/kick)'}
 
 
+def digest_due(now):
+    """지난 DIGEST_H시간 안에 끝난 소화 회차 중 발행 있는 것 — today.py 판정 그대로(12/14 H9). 못 불러오면 None(그대로 셈)."""
+    try:
+        sys.path.insert(0, os.path.join(HUB0, 'core', 'brief', 'tools'))
+        import today
+        return today.digest_due_between(now - dt.timedelta(hours=DIGEST_H), now)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def check_digest(now, cards_fn=None):
     if cards_fn is None:
         sys.path.insert(0, os.path.join(HUB0, 'core', 'data'))
@@ -55,6 +65,9 @@ def check_digest(now, cards_fn=None):
         if not glob.glob(os.path.join(ledger.root(), 'cards', '*.jsonl')):
             return {'kind': '소화카드', 'ok': None, 'why': '확인 못 함(이 자리에 카드 장부 없음)'}
         cards_fn = digest.get_cards
+    due = digest_due(now)
+    if due is not None and not due:
+        return {'kind': '소화카드', 'ok': None, 'why': f'지난 {DIGEST_H}시간 발행 있는 소화 회차 없음(today.py --slot digest = none — 토 pm·일·월 am·휴장 다음 날)'}
     since = (now - dt.timedelta(hours=DIGEST_H)).isoformat(timespec='seconds')
     n = len(cards_fn(since=since))
     return {'kind': '소화카드', 'ok': n > 0, 'why': f'지난 {DIGEST_H}시간 새 카드 {n}장',
@@ -154,6 +167,14 @@ def selftest():
     txt = open(sent[0], encoding='utf-8').read()
     assert '급함: 즉시' in txt and '받는 곳: hq' in txt
     assert check_digest(now, None)['ok'] in (None, True, False)
+    # 12/14 H9 — 발행 없는 회차(토 pm·일 am/pm·월 am)만 낀 24시간은 0장이어도 경보 없음
+    sun = dt.datetime(2026, 12, 13, 8, 23, tzinfo=KST)   # 토 08:23~일 08:23: 토 pm·일 am 모두 none
+    mon = dt.datetime(2026, 12, 14, 8, 23, tzinfo=KST)   # 일 pm·월 am none
+    for t in (sun, mon):
+        r = check_digest(t, lambda since: [])
+        assert r['ok'] is None and '발행 있는 소화 회차 없음' in r['why'], r
+    assert check_digest(dt.datetime(2026, 12, 14, 19, 23, tzinfo=KST), lambda since: [])['ok'] is False, '월 pm은 셈'
+    assert check_digest(dt.datetime(2026, 12, 12, 7, 23, tzinfo=KST), lambda since: [])['ok'] is False, '토 am은 셈'
     print('watchdog selftest 통과')
 
 

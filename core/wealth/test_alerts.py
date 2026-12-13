@@ -489,6 +489,7 @@ def t_trigwatch(tmp, hub):
     hq = [f for f in os.listdir(os.path.join(hub, 'core/b/inbox')) if '행동알림' in f]
     ok(hq, '세 곳 ③: B inbox 행동알림 편지(B 실행기 깨움)')
     body = open(os.path.join(hub, 'core/b/inbox', hq[0]), encoding='utf-8').read()
+    ok('- 실행: B만' in body, '행동알림은 B만(API 실행기는 푸시 못 함 — 12/14 H9)')
     ok('급함: 즉시' in body and 'PushNotification' in body and not any(x in body for x in ('AAA', 'BBB', 'CCC', '가짜 계좌')), '편지엔 id만(종목 0)')
     # 세 곳 ①②: 웹 푸시 + 텔레그램 '행동 알림' + 5분 뒤 한 번 더
     tgs = []

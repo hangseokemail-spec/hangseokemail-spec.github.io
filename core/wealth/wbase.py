@@ -202,7 +202,8 @@ def trading_days_between(a, b):
 def hq_action_letter(hub, ids, why, t=None):
     """공개 B inbox에 `*-wealth-행동알림-*.md`(급함 즉시 → 서버 signal-watch가 B 실행기(즉시) 루틴을 깨움).
     12/11 석스님 — 전략실 수신기가 질문을 못 집어서 질문·행동 알림·판단 요청은 모두 core/b/inbox로(이름은 옛 그대로 둠).
-    본문엔 알림 id만 — 보유·종목·비중 없음. B는 비공개 장부 wealth/alerts.jsonl에서 그 id를 읽어 PushNotification."""
+    본문엔 알림 id만 — 보유·종목·비중 없음. B는 비공개 장부 wealth/alerts.jsonl에서 그 id를 읽어 PushNotification.
+    `- 실행: B만`(12/14 H9) — API 실행기는 휴대폰 푸시를 못 해 이어받아도 헛걸음(12/13 0c1f26)."""
     t = t or now()
     if not ids:
         return None
@@ -216,6 +217,7 @@ def hq_action_letter(hub, ids, why, t=None):
 - 받는 곳: b
 - 급함: 즉시
 - 할 때: 바로
+- 실행: B만
 - 종류: 행동알림
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 1% 안
 - 결과 둘 곳: 처리 줄만(이 일감 파일) — 회신 편지 없음

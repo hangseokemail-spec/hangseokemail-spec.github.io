@@ -184,6 +184,30 @@ def judge(now, date_arg=None, slot=None):
     return out, (0 if do else 3)
 
 
+# 소화 묶음 am·pm이 끝나는 시각(core/data/digest.py WINDOWS의 끝과 같게 — 바꾸면 둘 다)
+DIGEST_ENDS = (('am', 5, 50), ('pm', 18, 20))
+
+
+def digest_slot(now):
+    """그 시각 소화 회차 판정 'am' | 'pm' | 'none' — judge(slot='digest') 그대로.
+    경보(digest-build 묶음 0장·watchdog 소화카드 24시간 0장)가 발행 없는 회차(토 pm·일 am/pm·월 am·휴장 다음 날)를 세지 않게 쓴다(12/14 H9)."""
+    out, _ = judge(now, None, 'digest')
+    return out.get('digest') or 'none'
+
+
+def digest_due_between(lo, hi):
+    """(lo, hi] 안에 끝나는 소화 회차 중 카드가 있어야 하는 것 [(끝 시각, 'am'|'pm')]."""
+    lo, hi = lo.astimezone(KST), hi.astimezone(KST)
+    got, d = [], lo.date()
+    while d <= hi.date():
+        for when, h, m in DIGEST_ENDS:
+            t = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=KST)
+            if lo < t <= hi and digest_slot(t) == when:
+                got.append((t, when))
+        d += dt.timedelta(days=1)
+    return got
+
+
 def main():
     ap = argparse.ArgumentParser(description='석스 브리프 발행일 판정')
     ap.add_argument('--date', help='KST 날짜 YYYY-MM-DD(시험 모드 무시)')

@@ -915,6 +915,10 @@ def selftest():
     assert put_cards([{'event_id': 'report:x1', 'void': True}]) == 0 and len(get_cards()) == before - 1
     assert 'card:report:x1' not in {c['id'] for c in get_cards()}
     _selftest_point()
+    # 12/14 H9 — 발행 없는 회차는 0장 편지 안 씀(today.py 판정 그대로)
+    assert no_publish_slot('2026-12-12', 'pm') and no_publish_slot('2026-12-13', 'am') and no_publish_slot('2026-12-13', 'pm') and no_publish_slot('2026-12-14', 'am')
+    assert not no_publish_slot('2026-12-12', 'am') and not no_publish_slot('2026-12-14', 'pm') and not no_publish_slot('2026-12-15', 'am')
+    assert not no_publish_slot('2026-12-12', 'week')
     print('digest selftest 통과 —', tmp)
 
 
@@ -1084,6 +1088,19 @@ def sync(repo, limit=DAILY_CAP, hours=48, keep_days=14, asks=os.path.join(_HUB, 
     return {'cards_added': added, 'used_added': used, 'bad': errs, 'queue': len(rows), 'digests_copied': copied}
 
 
+def no_publish_slot(day, when):
+    """그 묶음이 발행 없는 회차인가(토 pm·일 am/pm·월 am·휴장 다음 날) — 판정은 core/brief/tools/today.py 그대로(규칙 두 벌 없음, 12/14 H9).
+    am·pm만 본다(week는 따로). 판정을 못 불러오면 False(경보는 그대로 냄)."""
+    if when not in ('am', 'pm'):
+        return False
+    try:
+        sys.path.insert(0, os.path.abspath(os.path.join(HERE, '..', 'brief', 'tools')))
+        import today
+        return today.digest_slot(_at(day, WINDOWS[when][1])) == 'none'
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def zero_letter(d):
     """묶음 카드 0장 → 허브 core/signal/hq/inbox 편지(급함 즉시). 같은 묶음은 한 번만(12/8 점선면-2 — 12/3 pm~12/7 0장이 나흘 아무도 몰랐음)."""
     hub = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -1133,7 +1150,8 @@ def main():
         print(f'묶음 {when} {d["date"]}: 카드 {d["n"]}', json.dumps({k: len(v) for k, v in d['by_cls'].items()}, ensure_ascii=False),
               f'· links ok/전체 {lk.get("ok", 0)}/{lk.get("total", 0)}(글 {lk.get("posts", 0)})')
         if not d['n'] and not a.date:
-            print('편지', zero_letter(d))
+            off = no_publish_slot(d['date'], when)
+            print(f'편지 없음 — 발행 없는 회차({d["date"]} {when}, today.py --slot digest = none)' if off else ('편지', zero_letter(d)))
     elif a.cmd == 'sync':
         r = sync(a.repo, hours=a.hours)
         print('digest-sync', json.dumps(r, ensure_ascii=False))
