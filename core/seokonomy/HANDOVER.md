@@ -13,6 +13,7 @@
 1. 허브 → CLAUDE.md → 이 파일 → core/seokonomy/PLAN.md·core/brief/RUN-weekly.md 맨 위 v3 절(‘매주 도는 길’ 상자) → core/seokonomy/EDITOR.md.
 2. 결정 근거: core/council/2026-12-13-seokonomy-v3/final.md(15절 Astra 반영).
 3. 바로 다음 할 일: 12/20 2호가 v3로 나오는지(금 23:00 pack → 토 08:35 세 자리 → 일 06:50 잠금 gate_v3) 확인, 전략실 예약 ④⑥ 지시문이 v3 절을 따르는지.
+4. 팁랭크스 인뎁스(12/13 수신기 판정 — 일감 core/b/inbox/done/20261213-1506-수신기판정-20261213-1450.md): 토 셀렉션에서 깊이 종목을 정하면 그때 core/data/tipranks.py에 deep 부르기를 kick 1회짜리로 더해 그 종목만 부른다(월 50회·RESERVE 10 안, api_budget.json `tipranks_api_calls` 12/19 몫 3회). 정하기 전에는 tr_assets·ratings 수치로 쓴다.
 
 ## 자원 (이름만)
 - 서버 작업: seokonomy-week·seokonomy-agents·seokonomy-pool·seokonomy-lock·seokonomy-release (core/runner/jobs.json), 배포는 deploy-site(seokonomy/**·core/seokonomy/issues/** 즉시)
