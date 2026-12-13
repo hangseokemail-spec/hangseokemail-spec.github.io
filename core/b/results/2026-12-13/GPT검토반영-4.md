@@ -51,3 +51,8 @@ A 예약 목록 = `core/agents/usage.json` A keeps · `core/orders/handover.json
 
 ## 두 번째 시각
 - 바뀐 코드 index_diff.py +128줄·slate_replay.py 새 파일·jobs.json 3줄 → 푸시 뒤 `second_opinion.py ask --kind code` 요청(결과 편지에 판정).
+- **결과(`20261213-so-code-gpt검토반영4`, GPT 9건·제미나이 8건 — 거의 같은 지적)** — 모두 받음(버그·경계 조건), 버림 0:
+  - slate_replay: ① 미발행 판의 hot이 공개 갈래에 들어가던 것 → `state:published`만 ② 갈래마다 판 수가 달라(표본 old·new 9 vs used·pub 15) 견줄 수 없던 것 → **세 갈래가 모두 있는 공통 판(`common`, 판정용)**과 전체(`all`, 운영 기록)를 따로, 판 수 `_eds` ③ 실이 하나라도 잡히면 실 없는 큰 사건이 통째로 빠지던 것 → 카드·실 두 단위를 함께, 실 없는 큰 사건 수 `card_no_thr`, 보충 계산 카드의 실도 씀 ④ 장부·preempt 못 읽음·서버 맥락 실패가 '라벨 없음' 성공으로 공개 요약을 덮던 것 → 끝 코드 1, 공개 파일 그대로, 깨진 줄 수 기록 ⑤ 같은 카드 여러 줄이면 첫 줄 고정 → 뒤 줄(brain-preempt는 매번 통째로 다시 씀) ⑥ 메모리 — 재생 대상 카드만 읽고 날짜 파일은 한 번씩.
+  - index_diff: ⑦ 60분 늦게 돈 07:40 회차가 잠금 뒤에도 '08:20 전 배정' 편지 → 잠금 뒤면 감사·이월 안내(급함 다음 정기) ⑧ RUNNER_SLOT이 없으면 벽시계 분에 기대 회차를 놓치던 것 → 06:20~07:39·07:40~08:59 창으로, 형식이 깨지면 끝 코드 1 ⑨ 편지 이름이 실행 분이라 재시도마다 늘던 것 → 판·회차로 고정·덮지 않음 ⑩ 감사 JSON보다 편지가 먼저 → JSON(임시 파일 후 교체) 다음 편지 ⑪ revise_until이 지나도 개정판 제안 → 그날 그 시각 전만(끝 코드 2), 편지 글도 설정값 그대로.
+  - jobs.json: ⑫ index-watch 커밋 범위가 `core/brief/draft` 전체 → `draft/*/index-diff-*.json`·`*-지수차집합.md`만, brief-late-audit도 `*-late.json`·`*-늦은재료감사.md`만.
+  - 고친 뒤 두 selftest 다시 통과(재시도 편지 1장·잠금 뒤 안내·미발행 pub 0·preempt 없음 실패·뒤 줄 우선 시험 추가).

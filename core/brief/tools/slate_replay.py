@@ -72,9 +72,10 @@ def arms(ed, vault=VAULT, draft=DRAFT, editions=EDITIONS):
             t3['used'] = [x.get('card') for x in sorted(sl.get('items') or [], key=lambda x: x.get('rank') or 99) if x.get('card')][:3]
     e = jload(os.path.join(editions, f'{ed}.json'), {}) or {}
     hot = sorted([h for h in (e.get('front') or {}).get('hot') or [] if isinstance(h, dict)], key=lambda h: h.get('rank') or 99)
-    cov = [list(h.get('cards') or []) for h in hot[:3]]
+    published = bool(e) and e.get('state') == 'published'
+    cov = [list(h.get('cards') or []) for h in hot[:3]] if published else []   # 미발행·예행 판은 공개 갈래에 넣지 않음(두 번째 시각)
     t3['pub'] = [c[0] for c in cov if c]
-    return {'ed': ed, 'source': src, 'published': bool(e) and e.get('state') == 'published', 'top3': t3, 'covers': {'pub': cov}, 'cands': cands}
+    return {'ed': ed, 'source': src, 'published': published, 'top3': t3, 'covers': {'pub': cov}, 'cands': cands}
 
 
 def eds_between(since, until, vault=VAULT, draft=DRAFT):
@@ -83,31 +84,49 @@ def eds_between(since, until, vault=VAULT, draft=DRAFT):
     return sorted(d for d in have if since <= d <= until)
 
 
-def load_labels(root):
+class InputError(Exception):
+    pass
+
+
+def load_labels(root, want=None, bad=None):
+    """preempt.jsonl → {card: 줄}. want가 있으면 그 카드만(메모리). brain-preempt는 매번 통째로 다시 쓰고 카드마다 한 줄이라 같은 카드가 또 나오면 뒤 줄을 쓴다.
+    파일이 없거나 못 읽으면 InputError(라벨 없는 요약으로 덮지 않게 — 두 번째 시각). 깨진 줄은 bad 목록에 셈."""
     out = {}
     if not root:
         return out
     p = os.path.join(root, 'digest', 'preempt.jsonl')
     try:
-        for ln in open(p, encoding='utf-8'):
+        fh = open(p, encoding='utf-8')
+    except OSError as e:
+        raise InputError(f'선점 채점 기록 못 읽음 {p}: {type(e).__name__}')
+    with fh:
+        for i, ln in enumerate(fh):
             try:
                 r = json.loads(ln)
             except ValueError:
+                if bad is not None:
+                    bad.append(i + 1)
                 continue
-            if isinstance(r, dict) and r.get('card'):
-                out.setdefault(r['card'], r)
-    except OSError:
-        pass
+            if isinstance(r, dict) and r.get('card') and (want is None or r['card'] in want):
+                out[r['card']] = r
     return out
 
 
+_DAY = {}
+
+
 def _card_from_day(root, ed, cid):
-    for k in ('am', 'pm'):
-        x = jload(os.path.join(root, 'digest', 'day', ed, f'{k}.json'))
-        for c in (x.get('cards') if isinstance(x, dict) else x) or []:
-            if isinstance(c, dict) and (c.get('event_id') == cid or c.get('id') == cid):
-                return c
-    return None
+    if ed not in _DAY:   # 날짜마다 한 번만 읽음(두 번째 시각)
+        m = {}
+        for k in ('am', 'pm'):
+            x = jload(os.path.join(root, 'digest', 'day', ed, f'{k}.json'))
+            for c in (x.get('cards') if isinstance(x, dict) else x) or []:
+                if isinstance(c, dict):
+                    for key in (c.get('event_id'), c.get('id')):
+                        if key:
+                            m.setdefault(key, c)
+        _DAY[ed] = m
+    return _DAY[ed].get(cid)
 
 
 def label_missing(root, until, need):
@@ -118,16 +137,15 @@ def label_missing(root, until, need):
         sys.path.insert(0, HERE)
         import importance as IM
         ctx = IM.server_ctx(until)
-    except Exception as e:  # noqa: BLE001 — 서버 밖이면 라벨 없음으로 둔다
-        print(f'slate_replay: 서버 맥락 없음({type(e).__name__}) — 빠진 라벨 {len(need)}건은 라벨 없음', file=sys.stderr)
-        return {}
+    except Exception as e:  # noqa: BLE001 — 서버 맥락이 안 열리면 실패로(공개 요약을 덮지 않음 — 두 번째 시각)
+        raise InputError(f'서버 맥락 못 엶({type(e).__name__}) — 빠진 라벨 {len(need)}건')
     out = {}
     for cid, (ed, c) in need.items():
         c = c or _card_from_day(root, ed, cid)
         if not c:
             continue
         try:
-            out[cid] = {'card': cid, 'label': IM.label(ctx, c, ed, until), 'src': 'replay'}
+            out[cid] = {'card': cid, 'label': IM.label(ctx, c, ed, until), 'src': 'replay', 'thr': c.get('thr')}
         except Exception as e:  # noqa: BLE001
             print(f'slate_replay: {cid} 라벨 실패 {type(e).__name__}', file=sys.stderr)
     return out
@@ -140,8 +158,40 @@ def _yh(rec, w):
     return y, h
 
 
+def _common(rows):
+    """비교 갈래(old·new·used)가 모두 있는 판만 — 갈래끼리 같은 판·같은 표본으로 견줌(두 번째 시각). pub은 공개된 판에서만 따로."""
+    return [r for r in rows if all(r['top3'].get(a) for a in ('old', 'new', 'used'))]
+
+
 def score(rows, labels, thr_of=None):
-    """rows = arms() 결과 목록 → 갈래·창별 숫자 + 먼저 잡음. labels {card: preempt 줄}. thr_of {card: 실 이름} (없으면 카드 단위만)."""
+    """rows → {'all': 갈래별 전체(운영 기록), 'common': 공통 판만(판정용), 'first': 카드·실 두 단위}. labels {card: preempt 줄}. thr_of {card: 실 이름}."""
+    com = _common(rows)
+    a_all, _ = _score_rows(rows, labels, thr_of)
+    a_com, first = _score_rows(com, labels, thr_of)
+    a_all['_eds'] = {a: sum(1 for r in rows if r['top3'].get(a)) for a in ARMS}
+    a_com['_eds'] = {a: sum(1 for r in com if r['top3'].get(a)) for a in ARMS}
+    return {'all': a_all, 'common': a_com, 'common_editions': len(com), 'first': _first_sum(first)}, first
+
+
+def _first_sum(first):
+    out = {}
+    for unit in ('card', 'thr'):
+        evs = [v for (kind, _), v in first.items() if kind == unit]
+        wins = {a: 0 for a in ARMS}
+        solo = {a: 0 for a in ARMS}
+        for f in evs:
+            m = min(f.values())
+            best = [a for a, d in f.items() if d == m]
+            for a in best:
+                wins[a] += 1
+            if len(best) == 1:
+                solo[best[0]] += 1
+        out[unit] = {'events': len(evs), 'earliest': wins, 'only_earliest': solo}
+    out['card_no_thr'] = sum(1 for (kind, _), v in first.items() if kind == 'card_nothr')
+    return out
+
+
+def _score_rows(rows, labels, thr_of=None):
     thr_of = thr_of or {}
     tab = {a: {w: {'n': 0, 'cap': 0, 'hit': 0, 'wait': 0, 'nolabel': 0} for w in WINS} for a in ARMS}
     first = {}   # 큰 사건 키 → {갈래: 가장 이른 판}
@@ -172,36 +222,27 @@ def score(rows, labels, thr_of=None):
                     y, _ = _yh(labels.get(cid), 'y5')
                 if y != 1:
                     continue
-                for key in [('card', cid)] + ([('thr', thr_of[cid])] if thr_of.get(cid) else []):
+                for key in [('card', cid)] + ([('thr', thr_of[cid])] if thr_of.get(cid) else [('card_nothr', cid)]):
                     f = first.setdefault(key, {})
                     if a not in f or r['ed'] < f[a]:
                         f[a] = r['ed']
-    wins = {a: 0 for a in ARMS}
-    solo = {a: 0 for a in ARMS}
-    for f in [v for (kind, _), v in first.items() if kind == 'thr'] or [v for (kind, _), v in first.items() if kind == 'card']:
-        m = min(f.values())
-        best = [a for a, d in f.items() if d == m]
-        for a in best:
-            wins[a] += 1
-        if len(best) == 1:
-            solo[best[0]] += 1
-    unit = 'thr' if any(k == 'thr' for k, _ in first) else 'card'
-    return {'arms': tab, 'first': {'unit': unit, 'events': sum(1 for k, _ in first if k == unit), 'earliest': wins, 'only_earliest': solo}}, first
+    return tab, first
 
 
 def run(since, until, root, out_public=PUBLIC, vault=VAULT, draft=DRAFT, editions=EDITIONS):
     eds = eds_between(since, until, vault, draft)
     rows = [arms(e, vault, draft, editions) for e in eds]
-    labels = load_labels(root)
-    need = {}
+    want = {}
     for r in rows:
         for a in ARMS:
             ids = list(r['top3'].get(a) or []) + ([c for cs in r['covers'].get('pub') or [] for c in cs] if a == 'pub' else [])
             for cid in ids:
-                if cid and cid not in labels and cid not in need:
-                    need[cid] = (r['ed'], r['cands'].get(cid))
-    labels.update(label_missing(root, until, need))
-    thr_of = {}
+                if cid:
+                    want.setdefault(cid, (r['ed'], r['cands'].get(cid)))
+    bad = []
+    labels = load_labels(root, set(want), bad)
+    labels.update(label_missing(root, until, {k: v for k, v in want.items() if k not in labels}))
+    thr_of = {cid: v['thr'][0] for cid, v in labels.items() if isinstance(v.get('thr'), list) and v['thr']}   # 보충 계산한 카드의 실
     for r in rows:
         for cid, c in r['cands'].items():
             t = c.get('thr')
@@ -211,8 +252,10 @@ def run(since, until, root, out_public=PUBLIC, vault=VAULT, draft=DRAFT, edition
     now = dt.datetime.now(KST).isoformat(timespec='minutes')
     pub = {'asof': until, 'at': now, 'since': since, 'editions': len(rows),
            'sources': {s: sum(1 for r in rows if r['source'] == s) for s in sorted({str(r['source']) for r in rows})},
-           **sm, 'labels': {'preempt': sum(1 for v in labels.values() if v.get('src') != 'replay'), 'replay': sum(1 for v in labels.values() if v.get('src') == 'replay')},
-           '_설명': '결정 21번 그림자 재생(slate_replay.py) — 갈래 old 옛 순서·new 현행 점수순·used 실제 배치순·pub 공개 판 1~3위. cap=포착(방향 무관)·hit=적중, earliest=큰 사건(포착 1)을 가장 이른 판 상위 3에 넣은 횟수. 숫자만 — 카드·종목 이름 없음. 1/10 월간 판정용.'}
+           **sm, 'labels': {'want': len(want), 'preempt': sum(1 for v in labels.values() if v.get('src') != 'replay'),
+                            'replay': sum(1 for v in labels.values() if v.get('src') == 'replay'), 'bad_lines': len(bad)},
+           'thr_mapped': round(sum(1 for c in want if c in thr_of) / len(want), 3) if want else None,
+           '_설명': '결정 21번 그림자 재생(slate_replay.py) — 갈래 old 옛 순서·new 현행 점수순·used 실제 배치순·pub 공개 판 1~3위. common=세 갈래가 모두 있는 판만(판정용)·all=전체(운영 기록), cap=포착(방향 무관)·hit=적중, first.card/thr=큰 사건(포착 1)을 가장 이른 판 상위 3에 넣은 횟수(카드·실 두 단위, card_no_thr=실 없는 큰 사건). 숫자만 — 카드·종목 이름 없음. 1/10 월간 판정용.'}
     if out_public:
         os.makedirs(os.path.dirname(os.path.abspath(out_public)), exist_ok=True)
         open(out_public, 'w', encoding='utf-8').write(json.dumps(pub, ensure_ascii=False, indent=1) + '\n')
@@ -252,12 +295,31 @@ def selftest():
          'c2': {'label': {'y5': None, 'Y4': None, 'Y8': None}}}
     thr = {'o2': 't-big', 'c4': 't-big', 'c1': 't-c1'}
     sm, first = score([a12, a15], L, thr)
-    t = sm['arms']
+    t = sm['all']
     assert t['old']['y5'] == {'n': 5, 'cap': 3, 'hit': 3, 'wait': 0, 'nolabel': 1}, t['old']['y5']
     assert t['new']['Y4']['cap'] == 2 and t['new']['Y4']['hit'] == 1 and t['used']['y5']['wait'] == 1, t
     # 큰 사건 실 t-big: old가 12/12에 o2로 먼저, pub도 12/12(o2를 덮음), new·used는 12/15
     assert first[('thr', 't-big')] == {'old': '2026-12-12', 'pub': '2026-12-12', 'new': '2026-12-15', 'used': '2026-12-15'}, first
-    assert sm['first']['unit'] == 'thr' and sm['first']['earliest'] == {'old': 1, 'new': 0, 'used': 0, 'pub': 1} and sm['first']['only_earliest']['old'] == 0
+    assert sm['first']['thr']['earliest'] == {'old': 1, 'new': 0, 'used': 0, 'pub': 1} and sm['first']['thr']['only_earliest']['old'] == 0
+    assert sm['first']['card']['events'] == 2 and sm['common_editions'] == 2 and sm['all']['_eds']['pub'] == 1, sm
+    # 실 없는 큰 사건도 카드 단위엔 남음
+    sm2, _ = score([a12, a15], L, {'o2': 't-big'})
+    assert sm2['first']['card']['events'] == 2 and sm2['first']['card_no_thr'] == 1, sm2['first']
+    # 미발행 판은 pub 갈래 0
+    json.dump({'state': 'draft', 'front': {'hot': [{'rank': 1, 'cards': ['c1']}]}}, open(os.path.join(ed_, '2026-12-15.json'), 'w'))
+    assert arms('2026-12-15', va, dr, ed_)['top3']['pub'] == []
+    # 장부가 있는데 preempt.jsonl이 없으면 실패(공개 요약을 덮지 않음)
+    rt = os.path.join(tmp, 'ledger')
+    os.makedirs(os.path.join(rt, 'digest'))
+    try:
+        run('2026-12-01', '2026-12-31', rt, os.path.join(tmp, 'pub2.json'), va, dr, ed_)
+        raise AssertionError('preempt 없는데 통과')
+    except InputError:
+        assert not os.path.exists(os.path.join(tmp, 'pub2.json'))
+    # 같은 카드 두 줄이면 뒤 줄, 깨진 줄은 셈
+    open(os.path.join(rt, 'digest', 'preempt.jsonl'), 'w').write('{"card":"c1","label":{"Y4":null}}\n깨짐\n{"card":"c1","label":{"Y4":1}}\n')
+    b = []
+    assert load_labels(rt, {'c1'}, b)['c1']['label']['Y4'] == 1 and b == [2]
     pub = run('2026-12-01', '2026-12-31', None, os.path.join(tmp, 'pub.json'), va, dr, ed_)
     assert pub['editions'] == 2 and pub['sources'] == {'slate-shadow': 1, 'vault': 1} and 'c4' not in json.dumps(pub), pub
     print('slate_replay selftest 통과 — 얼림/slate shadow 갈래 · 포착·적중·대기·라벨 없음 · 실 단위 먼저 잡음 · 공개 요약에 카드 이름 없음')
@@ -292,8 +354,12 @@ def main():
         print('LEDGER_DIR가 없음 — 서버에서 돌린다(라벨이 비공개 장부에 있음)', file=sys.stderr)
         return 2
     until = a.until or dt.datetime.now(KST).strftime('%Y-%m-%d')
-    pub = run(a.since, until, root, a.out_public)
-    print(json.dumps({k: pub[k] for k in ('asof', 'editions', 'sources', 'first')}, ensure_ascii=False))
+    try:
+        pub = run(a.since, until, root, a.out_public)
+    except InputError as e:
+        print(f'입력 오류: {e} — 공개 요약은 그대로 둠', file=sys.stderr)
+        return 1
+    print(json.dumps({k: pub[k] for k in ('asof', 'editions', 'common_editions', 'sources', 'first')}, ensure_ascii=False))
     return 0
 
 

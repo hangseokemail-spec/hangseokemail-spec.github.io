@@ -4244,8 +4244,8 @@
    "commit": {
     "paths": [
      "core/data/index_changes.json",
-     "core/brief/draft",
-     "core/signal/hq/inbox"
+     "core/brief/draft/*/index-diff-*.json",
+     "core/signal/hq/inbox/*-지수차집합.md"
     ],
     "message": "지수 변경 {kst_date} {kst_hm}(서버) — 편입·편출·정기 변경",
     "theirs": true,
@@ -8456,8 +8456,8 @@
    "timeout_min": 3,
    "commit": {
     "paths": [
-     "core/brief/check",
-     "core/signal/hq/inbox"
+     "core/brief/check/*-late.json",
+     "core/signal/hq/inbox/*-늦은재료감사.md"
     ],
     "message": "brief-late-audit: 늦은 재료 감사 {kst_date} {kst_hm}(서버)",
     "theirs": true
