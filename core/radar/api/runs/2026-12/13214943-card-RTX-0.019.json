@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-13T21:49:43+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-27-RTX",
+ "usd": 0.0192,
+ "sec": 102.6,
+ "tokens_in": 1988,
+ "tokens_out": 681,
+ "tokens": {
+  "in": 1364,
+  "out": 681,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "RTX 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1364,
+   "out": 681,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0192
+  }
+ ]
+}

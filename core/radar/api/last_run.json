@@ -1,64 +1,9 @@
 {
- "at": "2026-12-13T13:02:02+09:00",
+ "at": "2026-12-13T21:57:23+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-06-02-PANW",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0284,
-   "sec": 111.8
-  },
-  {
-   "key": "2026-01-22-GE",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0325,
-   "sec": 94.2
-  },
-  {
-   "key": "2026-11-04-NVO",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0256,
-   "sec": 85.7
-  },
-  {
-   "key": "2025-11-17-MUFG",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0206,
-   "sec": 84.8
-  },
-  {
-   "key": "2026-07-23-BX",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0317,
-   "sec": 104.1
-  },
-  {
-   "key": "2026-08-06-COP",
+   "key": "2026-04-22-PM",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -66,21 +11,76 @@
    "check_ok": true,
    "errors": [],
    "usd": 0.0278,
-   "sec": 77.9
+   "sec": 105.6
   },
   {
-   "key": "2026-08-19-TJX",
+   "key": "2026-06-03-CRWD",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0291,
-   "sec": 94.1
+   "usd": 0.0223,
+   "sec": 103.2
   },
   {
-   "key": "2026-04-22-IBM",
+   "key": "2026-01-20-NFLX",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0269,
+   "sec": 94.6
+  },
+  {
+   "key": "2026-01-27-RTX",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0192,
+   "sec": 102.6
+  },
+  {
+   "key": "2026-01-28-TSLA",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0273,
+   "sec": 81.1
+  },
+  {
+   "key": "2026-01-29-MA",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0251,
+   "sec": 97.8
+  },
+  {
+   "key": "2026-04-29-AZN",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0288,
+   "sec": 90.8
+  },
+  {
+   "key": "2026-05-28-TD",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -88,16 +88,16 @@
    "check_ok": true,
    "errors": [],
    "usd": 0.0234,
-   "sec": 85.9
+   "sec": 87.5
   }
  ],
  "stop": "",
- "day_usd": 2.924,
- "month_usd": 9.43,
+ "day_usd": 3.124,
+ "month_usd": 9.63,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.027,
-  "sec_per_card": 92.3
+  "usd_per_card": 0.025,
+  "sec_per_card": 95.4
  }
 }
