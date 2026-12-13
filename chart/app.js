@@ -287,11 +287,11 @@
         <a class="t10-tk" href="#${esc(z.t)}"><b>${esc(z.t)}</b><em>${esc(z.n)}</em></a>
         <span class="t10-tier ${z.tier === 'cand' ? 'cand' : 'high'}" title="${z.tier === 'cand' ? '판정은 아직 매수 쪽이 아니지만 점수·추세·가격 조건을 통과한 후보' : '판정 매수·분할매수 + 점수·추세·가격 조건 모두 통과'}">${z.tier === 'cand' ? '후보' : '확신 높음'}</span>
         <span class="t10-v ${VC(z.v)}">${esc(z.v)}</span>
-        <span class="t10-ph">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}</span>
+        <span class="t10-ph">${esc(z.p)}${(() => { const q = IXM[z.t] || {}; return sepaChip(q.sv, q.st, q.tt, q.rs); })()}${window.XSIG ? XSIG.tags((IXM[z.t] || {}).xs, 'dot') : ''}</span>
         <span class="t10-px">${z.live ? '지금' : '종가'} <b>${num(z.px)}</b>${z.b1 != null ? ` · 1차 매수 ${num(z.b1)}<i>(${sgn((z.b1 / z.px - 1) * 100)})</i>` : ''}</span>
         <span class="t10-rsi">RSI ${num(z.rsi, 0)}</span>
       </li>`;
-    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span>${calBtn()}</div></div>${calHtml()}
+    box.innerHTML = `<div class="card-head"><h2>오늘의 TOP10 <small>기술 지표로 본 '지금 당장 산다면'</small></h2><div class="ch-r"><span class="hint">${esc(T10.asof)} 종가 판정 · 가격은 ${anyLive ? '지금(15~30분 지연)' : '종가'} 기준</span>${window.XSIG ? XSIG.link() : ''}${calBtn()}</div></div>${calHtml()}
       <div class="t10-hero t${tier}">
         <img class="t10-img" src="img/top10-${tier}.webp" alt="${esc(msg)}" onerror="this.style.display='none'">
         <div class="t10-say"><div class="t10-n"><b>${n}</b>개</div><p class="t10-msg">${esc(msg.replace('{n}', n))}</p><p class="t10-sub">${n ? `확신 높음 <b>${nHigh}</b> · 후보 <b>${n - nHigh}</b> — ` : ''}${esc(sub)}</p>
@@ -306,6 +306,7 @@
         <p>기술 지표만 본 후보예요. 다각도 모델 상위 10% 구간의 과거 20거래일 뒤 시장보다 잘 간 비율은 ${T10.hist && T10.hist['상위 10%'] ? num(T10.hist['상위 10%'].hit * 100, 1) + '%' : '약 54%'}로, 우위는 작아요.</p>
       </details>${SEPA_HELP}</div>`;
     box.hidden = false;
+    if (window.XSIG) XSIG.ready.then(() => XSIG.bind(box));
   }
 
   /* ───────── 사요? 마요? (종목 화면 탭 + 모아 보기 #sayo) ───────── */
@@ -577,7 +578,9 @@
     $('#h-ticker').textContent = d.ticker;
     $('#h-name').textContent = d.name;
     $('#h-chips').innerHTML = (d.sector ? `<span class="chip">${esc(d.sector)}</span>` : '') + (d.rank ? `<span class="chip">시총 ${d.rank}위</span>` : '')
-      + (d.tech_only ? '<span class="chip" title="실적·밸류·섹터 비교가 없는 종목(ETF·펀드 등) — 차트·기술 지표만 봐요">기술적 분석만(ETF·펀드)</span>' : '');
+      + (d.tech_only ? '<span class="chip" title="실적·밸류·섹터 비교가 없는 종목(ETF·펀드 등) — 차트·기술 지표만 봐요">기술적 분석만(ETF·펀드)</span>' : '')
+      + (window.XSIG ? XSIG.tags(d.xsig) + XSIG.link() : '');   // 12/13 검증된 보조 신호(chart/XSIG.md) — 세 화면 같은 자리
+    if (window.XSIG) XSIG.ready.then(() => { const h = $('#h-chips'); if (h && h.isConnected) { h.querySelectorAll('.xsig-tag,.xsig-link').forEach(b => b.remove()); h.insertAdjacentHTML('beforeend', XSIG.tags(d.xsig) + XSIG.link()); XSIG.bind(h); } });
     $('#h-co').innerHTML = d.tech_only ? '' : coBtn(d.ticker);
     renderTop(d);
     $('.h-verdict').className = 'h-verdict ' + VC(v.verdict);
@@ -930,6 +933,9 @@
         : { time: t, position: 'aboveBar', color: ok === false ? '#74c0fc' : '#1864ab', shape: 'arrowDown', text: `매도${res}`, size: 1.4 });
     });
     if (SHOW.pat && TF === 'd') d.patterns.forEach((p) => { const t = snap(p.date); if (t) marks.push({ time: t, position: p.dir > 0 ? 'belowBar' : 'aboveBar', color: p.valid ? '#7048e8' : '#adb5bd', shape: 'circle', text: p.name.replace('(상승)', '').replace('(하락)', '') }); });
+    const XM = window.XSIG ? XSIG.marks(d.xsig) : [];   // 검증된 보조 신호(표시 중인 것만, chart/XSIG.md)
+    XM.forEach((m) => { const seen = new Set(); m.days.forEach((dt, k) => { const t = snap(dt); if (!t || seen.has(t)) return; seen.add(t);
+      marks.push({ time: t, position: m.side === 'warn' ? 'aboveBar' : 'belowBar', color: m.color, shape: 'square', size: 0.7, text: k === m.days.length - 1 ? m.short : '' }); }); });
     marks.sort((x, y) => (x.time < y.time ? -1 : 1));
     candle.setMarkers(marks);
     // RSI
@@ -972,7 +978,9 @@
     $('.legend').innerHTML = TF_MA[TF].map(([n, col, lab]) => `<span><i class="ln" style="border-color:${col}"></i>${lab}</span>`).join('')
       + '<span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절(종가)</span>'
       + '<span><i class="ln" style="border-color:#2b8a3e;border-top-style:dashed"></i>지지선</span><span><i class="ln" style="border-color:#e8590c;border-top-style:dashed"></i>저항선</span>'
-      + '<span style="color:#c2255c">▲ 매수 콜</span><span style="color:#1864ab">▼ 매도 콜</span><span class="hint">✓ 맞음 · ✗ 틀림(연한 색)</span>';
+      + '<span style="color:#c2255c">▲ 매수 콜</span><span style="color:#1864ab">▼ 매도 콜</span><span class="hint">✓ 맞음 · ✗ 틀림(연한 색)</span>'
+      + XM.map((m) => `<span style="color:${m.color}" class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0">■ ${esc(m.short)}</span>`).join('');
+    if (XM.length) XSIG.bind($('.legend'));
   }
   function setRange(n) {
     if (!main) return;

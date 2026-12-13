@@ -1,0 +1,396 @@
+{
+ "about": "석스 차트 검증된 보조 신호 등록부 — 차트 전체(Picker 종목 화면·브리프 Chart 탭·TOP10)가 이 한 파일을 읽음. 규칙 chart/XSIG.md",
+ "version": 1,
+ "updated": "2026-12-13",
+ "display": "on",
+ "N_tests": 50,
+ "thresholds": {
+  "t_main": "max(3.3, z(0.05/N 양측))",
+  "t_each": 2.5,
+  "t_sector": 2.5,
+  "t_first": 2.0,
+  "years_sign": 0.7,
+  "min_effect_pct": {
+   "60": 0.4,
+   "20": 0.2
+  },
+  "shadow_min_months": 6,
+  "shadow_min_events": 300,
+  "promote_t": 2.0,
+  "demote_min_events": 150,
+  "demote_t": 1.0,
+  "max_new_per_month": 5
+ },
+ "rounds": [
+  {
+   "month": "2026-12",
+   "date": "2026-12-13",
+   "candidates": 14,
+   "tests": 50,
+   "shown": 0,
+   "shadow": 2,
+   "rejected": 12,
+   "by": "Claude 7 + GPT 아스트라 6.3 7, 협의 Claude·GPT·Fable",
+   "council": "core/council/2026-12-13-chart-ta/",
+   "result": "chart/db/tvpicks/"
+  }
+ ],
+ "changes": [
+  {
+   "date": "2026-12-13",
+   "what": "첫 회차 — 14개 시험, 공식 채택 0, 그림자 2(tsv_bull·kalman_dn)"
+  }
+ ],
+ "signals": [
+  {
+   "id": "tsv_bull",
+   "name": "거래량 흐름 강세 엇갈림",
+   "plain": "주가는 20일 신저가인데, 거래량을 실은 매매 흐름(TSV)은 직전 20일보다 덜 나쁜 상태",
+   "status": "shadow",
+   "side": "buy",
+   "horizon": 60,
+   "expect_sign": 1,
+   "min_effect_pct": 0.4,
+   "shadow_start": "2026-12-14",
+   "review_after": "2027-06-14",
+   "rev": 1,
+   "hide": false,
+   "formula": "chart/tools/tvpicks.py ind_tsv: NTSV = Σ(거래량×종가변화) / Σ(거래량×|종가변화|) (18일). 켜짐 = 종가가 20일 최저 이하 & NTSV > 어제까지 20일 NTSV 최저",
+   "params": {
+    "n": 18,
+    "low": 20
+   },
+   "source": {
+    "title": "Enhanced Time Segmented Volume",
+    "author": "StephXAGs",
+    "url": "https://www.tradingview.com/script/672uPH9q-Enhanced-Time-Segmented-Volume/",
+    "picked_by": "GPT 아스트라 6.3"
+   },
+   "what": "가격이 새 바닥을 찍는 동안 거래량이 실린 날의 움직임은 오히려 덜 나빠지는 '엇갈림'. 파는 힘이 약해지고 있다는 뜻으로 읽는다.",
+   "how": "켜지면 60거래일 뒤 같은 날·같은 조건 종목보다 평균 0.5~0.7%p 더 나았다(통계적 경향, 개별 종목 보장 아님). 적중률은 51% 안팎이라 단독 매수 근거로 쓰지 않는다.",
+   "evidence": {
+    "ex60_ctrl": {
+     "is": [
+      0.666,
+      3.35
+     ],
+     "oos": [
+      0.673,
+      4.39
+     ]
+    },
+    "ex20_ctrl": {
+     "is": [
+      0.333,
+      2.62
+     ],
+     "oos": [
+      0.223,
+      2.55
+     ]
+    },
+    "ex60_fe_q": {
+     "is": [
+      0.51,
+      3.02
+     ],
+     "oos": [
+      0.733,
+      3.17
+     ]
+    },
+    "ex20_fe_q": {
+     "is": [
+      0.228,
+      2.3
+     ],
+     "oos": [
+      0.275,
+      2.27
+     ]
+    },
+    "ex60_sector": {
+     "is": [
+      0.501,
+      3.82
+     ],
+     "oos": [
+      0.46,
+      2.87
+     ]
+    },
+    "first_day_ex60": {
+     "is": [
+      -0.068,
+      -0.41
+     ],
+     "oos": [
+      0.434,
+      2.63
+     ]
+    },
+    "years_pos": 0.86
+   },
+   "limits": "사전에 정한 20일 기준(t≥3) 미달 · 60일은 결과를 보고 고른 기간 · 연속 사건 첫날만 보면 표본 안에서 사라짐 · 지금 구성 종목만(생존 편향) · 원문 Pine 대신 설명 기준 재구현",
+   "why_status": "그림자: 60일만 기준을 넘고 사전 기준(20일)과 첫날만 검사에서 미달. 2026-12-14 이후 새 자료로만 다시 판정.",
+   "short": "TSV 엇갈림"
+  },
+  {
+   "id": "kalman_dn",
+   "name": "이례적 급락(칼만 예측 오차)",
+   "plain": "칼만 필터가 예상한 값보다 평소의 2.05배 넘게 아래로 벗어난 날",
+   "status": "shadow",
+   "side": "warn",
+   "horizon": 60,
+   "expect_sign": -1,
+   "min_effect_pct": 0.4,
+   "shadow_start": "2026-12-14",
+   "review_after": "2027-06-14",
+   "rev": 1,
+   "hide": false,
+   "formula": "chart/tools/tvpicks.py ind_kalman: 로그 종가 2상태(수준·기울기) 칼만, 예측 오차 e가 최근 50일 오차의 평균에서 2.05×표준편차 넘게 아래면 켜짐(이상 오차는 측정 잡음에 0.05×e² 더해 덜 믿음)",
+   "params": {
+    "smooth": 20,
+    "look": 50,
+    "thr": 2.05,
+    "damp": 0.05
+   },
+   "source": {
+    "title": "Innovation Adaptive Kalman Filter Oscillator",
+    "author": "jdehorty",
+    "url": "https://kr.tradingview.com/script/06GCx5qL-Innovation-Adaptive-Kalman-Filter-Oscillator/",
+    "picked_by": "Claude"
+   },
+   "what": "그 종목이 평소 움직이는 폭에 비해 '예상 밖으로' 크게 떨어진 날. 단순 하락률이 아니라 그 종목의 최근 흐름에서 벗어난 정도를 본다.",
+   "how": "기존 지표(RSI·200일선·모멘텀·변동성)를 같게 두고 보면 켜진 뒤 60거래일 동안 평균 0.7~1.1%p 더 약했다(되돌림보다 추가 약세 쪽). 다만 통제 전 단순 평균으로는 부진이 거의 없다.",
+   "evidence": {
+    "ex60_ctrl": {
+     "is": [
+      -0.717,
+      -3.18
+     ],
+     "oos": [
+      -1.161,
+      -3.27
+     ]
+    },
+    "ex20_ctrl": {
+     "is": [
+      -0.122,
+      -0.95
+     ],
+     "oos": [
+      -0.371,
+      -1.63
+     ]
+    },
+    "ex60_fe_q": {
+     "is": [
+      -0.719,
+      -2.51
+     ],
+     "oos": [
+      -1.102,
+      -3.29
+     ]
+    },
+    "ex60_sector": {
+     "is": [
+      -0.504,
+      -2.72
+     ],
+     "oos": [
+      -0.654,
+      -2.57
+     ]
+    },
+    "years_neg": 0.82
+   },
+   "limits": "표본 안 t −2.5로 기준 3 미달 · 20일은 약함 · 실적 발표 뒤 표류일 수 있음(실적일 자료로 대조 못 함) · 낙폭·거짓 경고율 미검증",
+   "why_status": "그림자: 표본 밖은 기준을 넘었으나 표본 안이 미달. 경고로 쓰려면 낙폭·거짓 경고율 검증 필요.",
+   "short": "칼만 급락"
+  },
+  {
+   "id": "vacci",
+   "name": "RedK DualTF Volume-Accelerated CCI",
+   "status": "rejected",
+   "source": {
+    "title": "RedK DualTF Volume-Accelerated CCI",
+    "author": "RedKTrader",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/lygT3bP0-RedK-DualTF-Volume-Accelerated-CCI-RedK-VA-CCI/"
+   },
+   "why_status": "통제 뒤 추가 효과 없음(20일 표본 밖 t −0.1), 상태 전략 샤프 0.52 < 200일선 0.93",
+   "rev": 1
+  },
+  {
+   "id": "kalman_up",
+   "name": "Innovation Adaptive Kalman(이례적 급등)",
+   "status": "rejected",
+   "source": {
+    "title": "Innovation Adaptive Kalman(이례적 급등)",
+    "author": "jdehorty",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/06GCx5qL-Innovation-Adaptive-Kalman-Filter-Oscillator/"
+   },
+   "why_status": "표본 안·밖 부호 같으나 |t|<3, 20일 효과 없음",
+   "rev": 1
+  },
+  {
+   "id": "ttr",
+   "name": "Trend Target Ribbon [BOSWaves]",
+   "status": "rejected",
+   "source": {
+    "title": "Trend Target Ribbon [BOSWaves]",
+    "author": "BOSWaves",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/tnQ7FvvW-Trend-Target-Ribbon-BOSWaves/"
+   },
+   "why_status": "전환 사건 효과 없음, 상태 전략 샤프 0.83 < 200일선 0.93",
+   "rev": 1
+  },
+  {
+   "id": "rsmk",
+   "name": "TASC 2026.10 Katsanos RSMK 눌림",
+   "status": "rejected",
+   "source": {
+    "title": "TASC 2026.10 Katsanos RSMK 눌림",
+    "author": "PineCodersTASC",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/2S4BqQzQ-TASC-2026-10-A-Low-Risk-ETF-Trading-Strategy/"
+   },
+   "why_status": "통제 뒤 표본 안 음수(t −2.0), 밖 효과 없음",
+   "rev": 1
+  },
+  {
+   "id": "volctl",
+   "name": "Vol-Control Fund Positioning",
+   "status": "rejected",
+   "source": {
+    "title": "Vol-Control Fund Positioning",
+    "author": "EdgeTools",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/5gHQJXjj-Vol-Control-Fund-Positioning/"
+   },
+   "why_status": "시장 전체 — 겹친 날짜라 독립 구간 적음, VIX와 겹침. VIX 통제 재시험 후보",
+   "rev": 1
+  },
+  {
+   "id": "dpr",
+   "name": "Dual-Phase Reversal(9/13 카운트)",
+   "status": "rejected",
+   "source": {
+    "title": "Dual-Phase Reversal(9/13 카운트)",
+    "author": "dgtrd",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/cmFOrVlp-Dual-Phase-Reversal-by-DGT/"
+   },
+   "why_status": "b9 60일 t 1.3/2.0 미달, b13 표본 안·밖 부호 반대",
+   "rev": 1
+  },
+  {
+   "id": "st",
+   "name": "Supertrend(10,3)·격자",
+   "status": "rejected",
+   "source": {
+    "title": "Supertrend(10,3)·격자",
+    "author": "LuxAlgo",
+    "picked_by": "Claude",
+    "url": "https://kr.tradingview.com/script/kSMLs0Hh-Supertrend-Parameter-Sensitivity-3D-LuxAlgo/"
+   },
+   "why_status": "격자 9개 모두 표본 밖 샤프 0.72~0.83 < 200일선 0.93",
+   "rev": 1
+  },
+  {
+   "id": "ci",
+   "name": "Congestion Index(Katsanos)",
+   "status": "rejected",
+   "source": {
+    "title": "Congestion Index(Katsanos)",
+    "author": "ceyhun",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/V7e88j8Y/"
+   },
+   "why_status": "추가 효과·부분 IC 모두 0 근처",
+   "rev": 1
+  },
+  {
+   "id": "gaps",
+   "name": "Gaps Profile(미충전 갭)",
+   "status": "rejected",
+   "source": {
+    "title": "Gaps Profile(미충전 갭)",
+    "author": "vnhilton",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/rfBdCeg1-Gaps-Profile-vnhilton/"
+   },
+   "why_status": "하락 갭 유지 뒤 반등은 통제하면 사라짐(t 0.3)",
+   "rev": 1
+  },
+  {
+   "id": "vama",
+   "name": "VAMA(거래량 단위 이동평균)",
+   "status": "rejected",
+   "source": {
+    "title": "VAMA(거래량 단위 이동평균)",
+    "author": "allanster",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/WzvigqK7-VAMA-Volume-Adjusted-Moving-Average-Function/"
+   },
+   "why_status": "돌파 사건·점수 모두 효과 없음",
+   "rev": 1
+  },
+  {
+   "id": "tvi",
+   "name": "Trend Volatility Index",
+   "status": "rejected",
+   "source": {
+    "title": "Trend Volatility Index",
+    "author": "chikaharu",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/U55O07q4/"
+   },
+   "why_status": "표본 안·밖 부호 뒤집힘, 변동성 예측도 표본 밖 없음",
+   "rev": 1
+  },
+  {
+   "id": "dcorr",
+   "name": "Spearman 시장 동행(하락일 상관)",
+   "status": "rejected",
+   "source": {
+    "title": "Spearman 시장 동행(하락일 상관)",
+    "author": "mortdiggiddy",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/y5n6dlJm-Spearman-Rank-Correlation-Coefficient/"
+   },
+   "why_status": "부분 IC·5분위 차이 0 근처",
+   "rev": 1
+  },
+  {
+   "id": "tsv_bear",
+   "name": "Enhanced TSV 약세 엇갈림",
+   "status": "rejected",
+   "source": {
+    "title": "Enhanced TSV 약세 엇갈림",
+    "author": "StephXAGs",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/672uPH9q-Enhanced-Time-Segmented-Volume/"
+   },
+   "why_status": "표본 안·밖 부호 반대",
+   "rev": 1
+  },
+  {
+   "id": "pps",
+   "name": "Pivot Point Supertrend",
+   "status": "rejected",
+   "source": {
+    "title": "Pivot Point Supertrend",
+    "author": "LonesomeTheBlue",
+    "picked_by": "GPT 아스트라 6.3",
+    "url": "https://www.tradingview.com/script/L0AIiLvH-Pivot-Point-Supertrend/"
+   },
+   "why_status": "상태 전략 샤프 0.82 < 200일선 0.93, 전환 사건 효과 없음",
+   "rev": 1
+  }
+ ]
+}

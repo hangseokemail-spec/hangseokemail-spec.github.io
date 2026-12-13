@@ -9,6 +9,7 @@ import model as M
 import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26)
 from signals import load_csv, detect
 import aggregate as AG   # AI 판정과 모델이 엇갈릴 때 맞추는 규칙(reconcile)
+import xsig as XS   # 검증된 보조 신호 — 차트 전체 한 곳(2026-12-13, chart/XSIG.md)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -502,6 +503,11 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
             print("섹터 수익률 계산 실패", repr(e))
     os.makedirs(os.path.join(ROOT, "data", "t"), exist_ok=True)
     index, snap, live_rows, dropped = [], [], [], []
+    xreg, xrows = XS.registry(), {}
+    try:
+        spy_px = F.load_px(px_dir, "SPY")
+    except Exception:
+        spy_px = None
     for x in sel:
         tk = x["t"]
         if tk not in today.index: continue
@@ -528,6 +534,11 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
             except Exception:
                 pass
         res = apply_ai(res)
+        try:   # 검증된 보조 신호(그림자·표시) — 백테스트와 같은 수식. 실패해도 판정은 그대로
+            res["xsig"] = XS.compute(df, spy_px[spy_px.index <= last_day] if spy_px is not None else None, xreg)
+            if not res.get("auto"): xrows[tk] = res["xsig"]
+        except Exception as e:
+            print("보조 신호 실패", tk, repr(e))
         vw = res["view"]
         if intraday:
             # 화면 판정이 AI면 가격선도 AI 최종 가격선(TOP10·종가 판정과 같게) — 12/02 고침
@@ -539,7 +550,8 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
                               "rsi": round(res["trend"]["rsi14"], 1) if res["trend"].get("rsi14") is not None else None,
                               "atr": round(res["trend"]["atr14"], 2) if res["trend"].get("atr14") is not None else None,
                               **({"cf": vw["conflict"]["kind"], "av": vw["conflict"]["ai"]} if vw.get("conflict") else {}),
-                              **({"sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
+                              **({"sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {}),
+                              **({"xs": XS.shown_on(res.get("xsig"))} if XS.shown_on(res.get("xsig")) else {})})
             continue
         json.dump(res, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
         KEY = ("52주 신고가", "52주 신저가", "200일선", "골든크로스", "데드크로스", "돌파", "이탈", "거래량 2배")
@@ -551,6 +563,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
                       **hilo52(df),
                       "top": res["top100"], "rk": res["rank"], "ai": bool(res["ai"]), "d": res["model"]["dec_up"],
                       **({"auto": True} if res.get("auto") else {}),
+                      **({"xs": XS.shown_on(res.get("xsig"))} if XS.shown_on(res.get("xsig")) else {}),
                       **({"cf": vw["conflict"]["kind"], "av": vw["conflict"]["ai"]} if vw.get("conflict") else {}),
                       **({"rs": res["sepa"].get("rs_rating"), "tt": res["sepa"]["tt_pass"], "st": res["sepa"]["stage"], "sv": res["sepa"]["verdict"]} if (res.get("sepa") or {}).get("ok") else {})})
         if res.get("auto"):   # 자동 차트 종목은 채점 기록(db/log)에 넣지 않는다(모델 성적표는 S&P 500·상위 100 기준 그대로)
@@ -581,6 +594,11 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
             print("오늘의 TOP10(종가 기준):", top10.build()["picks_close"])
         except Exception as e:
             print("TOP10 실패", repr(e))
+        if log and len(xrows) > 300:   # 보조 신호 그림자·표시 기록(실시간 채점용, chart/XSIG.md) — 전 종목 판만
+            try:
+                XS.log_day(str(last_day.date()), xrows)
+            except Exception as e:
+                print("보조 신호 기록 실패", repr(e))
         if log:
             os.makedirs(os.path.join(ROOT, "db", "log"), exist_ok=True)
             lp = os.path.join(ROOT, "db", "log", f"{last_day.date()}.json")

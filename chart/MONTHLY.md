@@ -49,6 +49,14 @@ SAYO.md 8절 '품질 관리 계획'의 월간 몫. 기준값은 `tools/sayo.py` 
 - TOP10 규칙(판정 매수·분할매수, 상승 추세/조정, RSI 70 미만, 1차 매수가 + ATR 1배, 최대 10개)은 **자동으로 바꾸지 않는다**. 실제 기록 20거래일 채점이 60건 넘게 쌓인 뒤, 실제와 모의 모두 20일 시장 대비 적중이 50% 아래로 석 달 이어지면 바꿀 후보(RSI 기준·ATR 배수 등 한 번에 하나)를 모의로 시험해 보고에 적고 선생님께 묻는다.
 - 보고서에 한 단락: 실제 기록 일수·고른 종목 수·5·20거래일 시장 대비 적중과 평균, 모의 3년 적중·평균·해마다.
 
+## 2-4. 검증된 보조 신호(xsig) 월간 회차 (석스님 2026-12-13 "1달에 한번 새로운 방법을 능동적으로 찾아 백테스트, 좋으면 자동 반영" — 규칙 `XSIG.md`)
+1. **후보 찾기**: Claude가 트레이딩뷰 에디터 픽(https://kr.tradingview.com/scripts/editors-picks/) 새 글·이번 달 논문(2단계)에서 가격·거래량만으로 계산되는 후보를 고르고, 따로 GPT 아스트라 6.3에 `core/agents/tasks/req/<날짜>-gpt-xsig-scout.json`(to gpt, "model": "gpt-6.3-astra")으로 독립 선정을 맡긴다. 의뢰문에 우리 원자료 경로만 적는다(허브 `chart/XSIG.md`·`chart/data/xsig_registry.json`·`chart/db/tvpicks/`, 공동 풀 `/srv/seoks/data/prices/bars`, 드라이브 `AI/Seoks App`) — 애매한 외부 검색 금지. 등록부에 이미 있는 것(기각 포함, 재등록 시점 전)은 빼고 합쳐 **최대 5개**.
+2. 새 수식은 `tools/tvpicks.py`에 `ind_<이름>`로 넣고 `python3 tools/tests/tvpicks_lookahead.py`로 미래 값 안 쓰는지 본다.
+3. **사전 등록** `db/xsig/prereg/<YYYY-MM>.json`(형식 XSIG.md 4절) → 커밋·푸시 **먼저**. 결과를 본 뒤 고치지 않는다.
+4. 관문·채점은 서버가 밤에 코드로 돈다(`xsig_gate.py`·`xsig_track.py`, 실행기 작업 chart-xsig-monthly). 다음 날 `db/xsig/gate/<YYYY-MM>.json`·`db/xsig/track/<YYYY-MM>.json`을 읽는다.
+5. `live.ready`인 신호가 있으면 GPT(agent-tasks)·Fable(서브에이전트 model "fable")에 검토를 받아 `core/council/<날짜>-xsig-<id>/`에 남기고 `python3 tools/xsig_track.py --promote <id> --review <경로들>`. 화면 꼬리표가 생기므로 PC·모바일 스크린샷으로 확인한다.
+6. 보고서 한 단락: 후보·통과·기각(까닭), 그림자 실시간 성적, 올림·내림, 누적 검정 수.
+
 ## 3. 월간 보고서
 `db/reviews/month-{YYYY-MM}.md`: 시총 상위 100 구성 변화(들어온·나간 종목과 순위, 없으면 '변화 없음'), 모델 교체 여부와 성적(전체·최근 3년·최근 1년 AUC, 10단계 적중률), 각도별 비중 변화, 요즘 잘 맞는 지표 상위 5개와 안 맞게 된 지표, 판정자 A·B·C·D·모델의 한 달 성적과 새 가중치, 새로 반영한 논문·기법, **사요? 마요? 품질 점검(그림자 비교 점수·판정 일치·갱신 팀 정책, 결과 채점 요약, 재평가 표시 점검, 고친 기준·점검 항목)**, **미너비니 SEPA 비중(2-2: 모델 특징 사용 여부·섞는 비중·노출 최소값과 성적)**, **오늘의 TOP10 기록(2-3: 실제·모의 적중과 평균)**.
 

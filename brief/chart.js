@@ -22,11 +22,15 @@
     const [t10, idx, why, sec, live] = await Promise.all(['top10.json', 'index.json', 'why.json', 'sectors.json', 'live.json'].map(f => get(DIR + f).catch(() => null)));
     const ins = await get('../core/data/insider_signal.json').catch(() => null);
     Object.assign(C, {t10, idx, why, sec, live, ins});
-    await loadDD();
+    await Promise.all([loadDD(), loadXS()]);
   }
   // 12/10 10:59 석스님 "기업들의 mdd·52주 신고가 대비 하락률… 3년 최대 하락과 평균 하락 값에 선을 연하게" — 숫자는 서버 코드
   // (core/data/drawdown.py, 풀 조정가)가 계산한 core/data/drawdown.json을 읽기만. dd52 = 52주 고점 대비, mdd3 = 3년 최대 낙폭,
   // avgdd3 = 3년 평균 낙폭(−5%보다 깊은 하락 구간 바닥 평균), n_ep = 구간 수, dd_w = 1년 주간 물속 그래프(끝 = dd52).
+  // 12/13 석스님 "chart 전체에 일괄 반영 … 새로운 거 들어오면 팝업이나 링크로" — Picker와 같은 파일(../chart/xsig.js, 등록부 chart/data/xsig_registry.json)을 그대로 쓴다.
+  const loadXS = () => C.xsp = C.xsp || (window.XSIG ? XSIG.ready : new Promise(res => { const s = document.createElement('script'); s.src = '../chart/xsig.js?v=20261213a';
+    s.onload = () => (window.XSIG ? XSIG.ready : Promise.resolve()).then(res); s.onerror = () => res(); document.head.appendChild(s); }));
+  const xsTags = t => { if (!window.XSIG) return ''; const x = ((C.idx || {}).list || []).find(r => r.t === t); return x ? XSIG.tags(x.xs, 'dot') : ''; };
   const loadDD = () => C.ddp = C.ddp || get('../core/data/drawdown.json').then(d => C.dd = d).catch(() => null);
   const ddOf = t => { const x = C.dd && C.dd[t]; return x && x.dd52 != null ? x : null; };
   const ddCell = t => { const x = ddOf(t); if (!x) return '';
@@ -114,7 +118,7 @@
      자료는 Picker 종목 파일 ../chart/data/t/<티커>.json(고를 때만 읽음) — 화면은 읽어 그리기만, 숫자를 적어 넣지 않는다. */
   const row = (t, i, kind, title, d1, close, sub) => { const q = liveQ(t), lv = q && close != null && Math.abs(q[0] - close) > 1e-6, ch = lv ? q[1] : d1;
     return `<button type="button" class="cr-row ${kind}" data-h="${esc(t)}" data-kind="${kind}" title="${esc(title)}" aria-pressed="false">
-      <span class="rk">${i + 1}</span><span class="cr-tk"><b class="tk">${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${insBadge(t)}</span><span class="gx" data-kind="${kind}"></span>${ch == null ? '<small class="num cr-c"></small>' : `<small class="num cr-c ${cls(ch)}">${pct(ch, 1)}</small>`}${ddCell(t) || '<i class="ddv"></i>'}</button>`; };
+      <span class="rk">${i + 1}</span><span class="cr-tk"><b class="tk">${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${insBadge(t)}${xsTags(t)}</span><span class="gx" data-kind="${kind}"></span>${ch == null ? '<small class="num cr-c"></small>' : `<small class="num cr-c ${cls(ch)}">${pct(ch, 1)}</small>`}${ddCell(t) || '<i class="ddv"></i>'}</button>`; };
   /* 12/12 석스님 "매수 매도 top10 이거 맞지? 잘 확인해" — 옛 화면은 종가 선정(picks_close)이 10개가 안 되면 가격 조건(1차 매수가 + ATR 1배 이하·손절가 위)을
      못 넘은 '확신 높음' 종목까지 붙여 10개를 채웠다(12/11: P가 가격 조건 탈락인데 10위로 보임). top10.py 5) 규칙 그대로 지금 가격(없으면 종가)으로
      다시 거르고, 통과한 것만 확신 높음 → 후보 순(점수 순)으로 최대 10개. 모자라면 모자란 대로(11/25 석스님 "있는 것만"). */
@@ -186,9 +190,14 @@
     ix.forEach((i, k) => { const up = c.c[i] >= (i ? c.c[i - 1] : c.o[i]) ? c.c[i] >= c.o[i] : c.c[i] >= c.o[i], col = c.c[i] >= c.o[i] ? PK.up : PK.dn, x = X(k), w = Math.max(1, bw * 0.62);
       cd += `<line x1="${f(x)}" x2="${f(x)}" y1="${f(Y(c.h[i]))}" y2="${f(Y(c.l[i]))}" stroke="${col}"/><rect x="${f(x - w / 2)}" y="${f(Y(Math.max(c.o[i], c.c[i])))}" width="${f(w)}" height="${f(Math.max(1, Math.abs(Y(c.o[i]) - Y(c.c[i]))))}" fill="${col}"/>`;
       const vh = (c.v[i] || 0) / vmax * VH; vo += `<rect x="${f(x - w / 2)}" y="${f(vb - vh)}" width="${f(w)}" height="${f(vh)}" fill="${(i && c.c[i] >= c.c[i - 1]) || (!i && up) ? 'rgba(224,49,49,.25)' : 'rgba(28,126,214,.25)'}"/>`; });
+    // 검증된 보조 신호(표시 중인 것만) — Picker 차트와 같은 색(◆), 이름은 범례(cp-lg)
+    let xm = ''; if (window.XSIG) XSIG.marks(d.xsig).forEach(m => { const pos = new Map(ix.map((i, k) => [c.t[i], k])); m.days.forEach((dt, j) => { const k = pos.get(dt); if (k == null) return; const i = ix[k];
+      const y = m.side === 'warn' ? Y(c.h[i]) - 8 : Y(c.l[i]) + 8, x = X(k);
+      xm += `<path d="M${f(x)} ${f(y - 4)}L${f(x + 4)} ${f(y)}L${f(x)} ${f(y + 4)}L${f(x - 4)} ${f(y)}Z" fill="${m.color}"><title>${esc(m.name)} ${dt}</title></path>`
+; }); });   // 이름은 그림 위에 쓰지 않고 아래 범례에(계획선 이름표와 겹치지 않게)
     const last = c.c[n0 - 1];
     const lastTag = `<rect x="${W - P.r + 2}" y="${f(Y(last) - 9)}" width="${P.r - 4}" height="18" rx="4" fill="${c.c[n0 - 1] >= c.c[n0 - 2] ? PK.up : PK.dn}"/><text x="${W - P.r + 6}" y="${f(Y(last) + 4)}" class="pk-last">${fmt(last, 2)}</text>`;
-    return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${lines}${labs}${lastTag}</svg>`;
+    return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${labs}${lastTag}</svg>`;
   }
   // 근거 — Picker 화면의 판정 머리(render)·지금 차트 읽기(renderChartRead)·각도(renderWhy)에서 쓰는 칸 그대로
   function pkWhy(d, kind, extra) {
@@ -227,16 +236,17 @@
     const extra = [];
     if (z) extra.push(`<b>TOP10 ${z.tier === 'cand' ? '후보' : '확신 높음'}</b> — 가격 조건 통과(지금 가격이 1차 매수가 + ATR 1배 안, 손절가 위)`);
     if (x && (x.sig || []).length) extra.push(`<b>매도 신호</b> — ${esc(x.sig.join(', '))}${x.r1 != null ? ` · 1달 ${pct(x.r1, 1)}` : ''}`);
-    box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>
+    box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) : ''}
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
       <div class="cp-chart"></div>
-      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span><span class="h">일봉 6개월 · 아래 막대 거래량</span></p>
+      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}<span class="h">일봉 6개월 · 아래 막대 거래량</span></p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
     const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) cv.innerHTML = pkSvg(d, w, h); };
     draw(); if (C.ro) C.ro.disconnect(); C.ro = new ResizeObserver(() => { clearTimeout(C.rt); C.rt = setTimeout(draw, 60); }); C.ro.observe(cv);
     if (typeof gloss === 'function') gloss(box);
+    if (window.XSIG) XSIG.bind(box);
     if (window.TextFit && window.TextFit.run) window.TextFit.run(box);
   }
   // 신고가·신저가 가운데 원인이 기사·회사 발표로 확인된 것만(‘뚜렷한 개별 뉴스 없음’·‘추정’은 뺌) — 12/8 21:19 석스님
@@ -269,7 +279,7 @@
     const asof = (C.t10 || {}).asof || (C.idx || {}).asof;
     const lv = C.live && C.live.at ? ` · 장중 ${new Date(C.live.at).toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'})}` : '';
     const mv = moves(), ins = insList();
-    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}</p></div>
+    el.innerHTML = `<div class="ch-bar">${form()}<p class="ch-date">${esc(sdate(asof))} 종가 판정${esc(lv)}</p>${window.XSIG ? XSIG.link() : ''}</div>
       <div class="ch-main">
         <section class="cr-side buy"><h2 class="sec">매수 TOP10</h2>${buyRows()}${mv ? `<div class="ch-mv">${mv}</div>` : ''}</section>
         <section class="cp" aria-live="polite"></section>
@@ -280,6 +290,7 @@
     el.querySelector('.ch-find').onsubmit = ev => { ev.preventDefault(); const q = ev.target.q.value.trim(); if (q) location.hash = 'chart/' + encodeURIComponent(q.toUpperCase()); };
     el.querySelectorAll('.cr-row').forEach(b => b.onclick = () => { pick(el, b.dataset.h, b.dataset.kind); if (innerWidth < 1100) { const cp = el.querySelector('.cp'); if (cp) cp.scrollIntoView({behavior: 'smooth', block: 'start'}); } });
     gloss(el);
+    if (window.XSIG) XSIG.bind(el);
     drawRows(el);
     const keep = C.sel && el.querySelector(`.cr-row[data-h="${CSS.escape(C.sel.t)}"][data-kind="${C.sel.kind}"]`), first = keep || el.querySelector('.cr-row');
     if (first) pick(el, first.dataset.h, first.dataset.kind);

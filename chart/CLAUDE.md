@@ -126,3 +126,8 @@ https://hangseokemail-spec.github.io/chart/ 는 미국 주식 티커를 넣으�
 - **모델은 이름이 아니라 등급**: `core/models/roles.json`(top·judge·work·fast). 지침의 "Fable"=top, "Opus"=judge. 새로 모델 이름을 박지 않는다 — 코드는 roles.json을 읽고(옛 id는 `replaced`로 자동 교체), 새 모델이 나오면 지휘 본부가 표만 바꾼다(`core/models/README.md`). 모델이 바뀐 뒤 첫 가중치 점검은 decision 줄 note에 '모델 바뀜'.
 - **확신 80**: 확신 80 이상이면 하고, 미만이면 "확신 N — 이유, 제가 고르면 A"로 전략실에 묻는다(`core/signal/hq/inbox/`).
 - **융합**: 일이 끝나면 `core/fusion/subjects/<과목>.md` '최근 발견'에 한 줄, 판단은 예측 한 줄(`core/fusion/outcomes.jsonl`), 다른 과목에 쓸 만한 것은 `core/fusion/links.jsonl` 한 줄. 흐름표 `core/fusion/FLOW.md`.
+
+## 검증된 보조 신호(xsig) — 2026-12-13 석스님·협의(Claude·GPT·Fable)
+- 새 기술적 분석 방법은 **반드시** `XSIG.md` 길로만 화면에 올린다: 사전 등록 → 관문(`tools/xsig_gate.py`) → 그림자 6개월·독립 300건 → GPT·Fable 검토 → 표시. 자동 올림은 꼬리표·차트 표시·설명까지, 판정·TOP10·모델은 이 길로 바꾸지 않는다.
+- 화면은 `xsig.js` 한 파일을 Picker·브리프 Chart가 같이 쓴다(어디는 되고 어디는 안 되는 일 없게). 화면별로 따로 그리지 않는다. 끄기는 등록부 `display`.
+- 매달 회차는 MONTHLY.md 2-4. 첫 회차(2026-12) 공식 채택 0 · 그림자 2 · 기각 12.
