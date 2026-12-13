@@ -42,6 +42,9 @@
     {"key": "judge_recheck", "from": "2026-12-15", "value": "07:40", "note": "07:40 합본 때 총평이 기댄 기사·핵심 토큰·결론 비교(judge_diff.py) → 바뀐 것만 편집장이 07:50 안에(결정 15번)"},
     {"key": "revise_window", "from": "2026-12-15", "value": {"audit": "08:40", "until": "13:00", "max": 1}, "note": "낮 개정판 — 하루 1번, 13:00 KST 전, 화면 '개정판 HH:MM'(결정 15번)"},
 
-    {"key": "slate_freeze", "from": "2026-12-15", "value": true, "note": "05:40 슬레이트 후보 전부·입력 버전·산정 시각을 core/brief/vault/slate/<판>.json에 얼림(결정 21번)"}
+    {"key": "slate_freeze", "from": "2026-12-15", "value": true, "note": "05:40 슬레이트 후보 전부·입력 버전·산정 시각을 core/brief/vault/slate/<판>.json에 얼림(결정 21번)"},
+
+    {"key": "fork_pid", "until": "2026-12-14", "value": false, "note": "옛 판 — 내일 갈림길 예측 번호 없어도 통과"},
+    {"key": "fork_pid", "from": "2026-12-15", "value": true, "note": "석스님 12/13 W50 확정 3(D-hq-2026-12-13-3) — 총평 '내일 갈림길'은 채점되는 예고만: meaning.fork.pid가 비면 잠금 막음(checks.meaning_check, pre는 '고칠 것')"}
   ]
 }

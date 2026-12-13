@@ -88,7 +88,7 @@
 | `meaning.why` | 필수 | 왜 — 화면 이름 **'총평'**(12/15 판부터). 첫 문단 = 오늘 판단 + 어제 판에서 바뀐 점, 마지막 줄 = 내일 갈림길(12/13 결정 13번, RUN-judge 맨 위 상자 2). 길이는 지금처럼(최근 판 1,400~2,200자), **최근 5판 중앙값의 90% 아래로 줄이지 않는다**(검사 경고, 12/12 14:50 — 700자 상한 없음). 문단은 `\n\n`. 글로벌 리서치는 필요할 때만 2문장 이하(위 ⑤) |
 | `meaning.lead` | 필수(12/15 판부터) | `{text, talk}` — 대장 업종 글(RUN-judge 1-1절). 숫자·순위·대장주 행동은 코드 `core/brief/tools/lead_sector.py` → 판 `snap.lead`(잠글 때 찍음) |
 | ~~`meaning.axes`~~ | 12/12 폐지 | 옛 판(12/12까지)만 `{ai,semi,cyber}` — 화면은 `lead`가 없을 때만 그린다 |
-| `meaning.fork` | 필수 | 내일 갈림길 `{text,pid}` — `pid`는 `preds[]`의 예측 id |
+| `meaning.fork` | 필수 | 내일 갈림길 `{text,pid}` — `pid`는 `preds[]`의 예측 id. **12/15 판부터 `pid` 필수**(비면 잠금 막음 — 12/13 W50 확정 3, rules_by_date `fork_pid`) |
 | `meaning.stance` | 필수 | `bull·bear·neutral` (반대 리포트 고르기 기준) |
 | `meaning.basis` | 선택(12/15 판부터 권장) | 총평이 기댄 핫이슈 카드 id 목록(3~5개) — 07:40 `judge_diff.py diff`가 이 기사만 견주고(결정 15번), 화면 '근거 N위 ›' 링크의 보조 근거(결정 14번). 화면에 글로 나오지 않음 |
 | `hot[]` | 필수, 정확히 8 | 아래 표 |

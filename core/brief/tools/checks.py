@@ -292,6 +292,10 @@ def meaning_check(front):
         out.append(_f('front.meaning.lead', '대장 업종 칸(lead{text,talk}) 빠짐', 'judge'))
     if not isinstance(m.get('fork'), dict) or not (m['fork'].get('text') or '').strip():
         out.append(_f('front.meaning.fork', '내일 갈림길 빠짐', 'judge'))
+    elif not str(m['fork'].get('pid') or '').strip() and \
+            edrules.get('fork_pid', str((front or {}).get('ed') or (front or {}).get('edition') or '9999'), False):
+        # 12/13 석스님 W50 확정 3: 갈림길은 채점되는 예고만 — 예측 번호(preds[].id) 없으면 잠금 막음(12/15 판부터)
+        out.append(_f('front.meaning.fork.pid', '내일 갈림길 예측 번호(fork.pid) 빠짐 — 채점되는 예고만(12/15 판부터)', 'judge'))
     if m.get('stance') not in ('bull', 'bear', 'neutral'):
         out.append(_f('front.meaning.stance', 'stance는 bull·bear·neutral', 'judge'))
     s = (front or {}).get('summary') or ''
@@ -1156,6 +1160,13 @@ def selftest():
     wh5 = [x['what'] for x in r5['fail']]
     assert any('확신' in x for x in wh5) and any('제목 주인공 NVDA' in x for x in wh5), wh5
     assert 'lead_dup' in r5['checks'] and 'off_sectors' in r5['checks']
+    # 12/13 W50 확정 3: 갈림길 예측 번호 — 12/15 판부터 pid 비면 잠금 실패(pre는 '고칠 것'), 12/14 판까지는 통과
+    fk = {'ed': '2026-12-15', 'meaning': {'line': 'a', 'why': 'b', 'lead': {'text': 'c'}, 'stance': 'neutral', 'fork': {'text': '내일 갈림길'}}, 'summary': 's'}
+    assert any(x['where'] == 'front.meaning.fork.pid' for x in meaning_check(fk)), meaning_check(fk)
+    assert not any(x['where'] == 'front.meaning.fork.pid' for x in meaning_check(dict(fk, ed='2026-12-14')))
+    fk['meaning']['fork']['pid'] = 'P-1'
+    assert not any(x['where'] == 'front.meaning.fork.pid' for x in meaning_check(fk))
+    assert any('fork.pid' in x['where'] for x in predict_check(fk, None))   # P-1이 preds에 없으면 기존 검사가 막음
     rb = rule_only_brief()
     assert rb['by'] == '코드판' and 'exposure' not in rb and rb['regime']['why'] == ''
     # 12/15 새 형식(layout 2): grid·short 모양·상한·토큰 출처·큰 숫자 중복·ref 범위·dir 부호 — 12/19까지 경고, 12/20 판부터 실패
