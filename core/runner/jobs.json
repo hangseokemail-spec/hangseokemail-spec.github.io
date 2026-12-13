@@ -14021,13 +14021,12 @@
     "lock": "06:50",
     "to": "07:00",
     "max_to": "07:25",
-    "est_cap": 25,
+    "est_cap": 120,
     "short_min": 4,
     "exempt_prefix": [
-     "seokonomy-",
-     "brief-",
-     "frames-"
+     "seokonomy-"
     ],
+    "why_review": "GPT 검토 12/13: est_min 없는 작업은 timeout_min 그대로(est_cap 120), 예외는 seokonomy-만(brief-·frames- 뺌), 3분 연장은 max_to를 넘기지 않음",
     "allow": [
      "fresh-gate-brief",
      "deploy-site",

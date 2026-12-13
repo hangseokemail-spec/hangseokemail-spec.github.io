@@ -408,7 +408,8 @@ def _window_hold(job, now, bw):
         key = (now.date() - dt.timedelta(days=bw.get('locked_days_back', 0))).isoformat()
         locked = os.path.join(root('hub'), *bw.get('locked', 'core/brief/locked/{date}.json').format(date=key).split('/'))
         if not os.path.exists(locked):
-            return now.replace(second=0, microsecond=0) + dt.timedelta(minutes=3)
+            mx = now.replace(hour=_hm(bw.get('max_to', '09:30')) // 60, minute=_hm(bw.get('max_to', '09:30')) % 60, second=0, microsecond=0)
+            return min(now.replace(second=0, microsecond=0) + dt.timedelta(minutes=3), mx)   # max_to를 넘기지 않음(GPT 검토 12/13)
     return None
 
 
