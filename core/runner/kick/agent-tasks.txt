@@ -4,3 +4,4 @@
 2026-12-13 16:58 석스 브리프 차트 업그레이드 — 20261213-gpt-tvpicks-select 줍기
 2026-12-13 22:21 B 변곡점 — 20261213-gpt-turnpts-council1 줍기
 2026-12-13 22:34 B 변곡점 — 20261213-gpt-turnpts-council2 줍기
+2026-12-13 23:02 B 변곡점 — 20261213-gpt-turnpts-verify 줍기
