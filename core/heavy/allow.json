@@ -110,6 +110,22 @@
    ],
    "timeout_min": 150,
    "note": "2026-12-14 평소 매매 기준 — 사전 등록 prereg4.json exposure_history 복원 + exposure_value·band_rebalance·pace_by_stage(담당 C). 앱 시장 점수 규칙을 과거 주마다 그날까지 시세로 다시 계산(features.build — TA-Lib·ta·pandas-ta-classic 필요), 결과 chart/db/turnpts/result_practice_c.json·exposure_hist.json. 정기 반복 금지"
+  },
+  "vote_buy_pre": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts_vote_buy.py --precheck",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 90,
+   "note": "2026-12-14 신호 묶음(투표) 매수 쪽 사전 점검 — prereg5.json precheck(2004~2016만, 결과 칸 안 읽음): 가족 합치기·K 확정·검정력 등, 결과 chart/db/turnpts/vote_precheck_buy.json. 정기 반복 금지"
+  },
+  "vote_buy": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/turnpts_vote_buy.py",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 180,
+   "note": "2026-12-14 신호 묶음(투표) 매수 쪽 본계산 — vote_precheck_buy.json의 가족·K로 vote_buy_fam·vote_dose_buy(자리바꿈 1,000회)·보고만·7월 사례, 결과 chart/db/turnpts/result_vote_buy.json. 사전 점검 커밋 뒤 한 번만. 정기 반복 금지"
   }
  }
 }
