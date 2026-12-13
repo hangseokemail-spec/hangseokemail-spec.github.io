@@ -18,6 +18,7 @@ ap.add_argument('--tabs', default='front,brief,desk,lens,flow,chart,port')
 ap.add_argument('--url', default='', help='브리프 대신 볼 화면 주소(예: /seokonomy/)')
 ap.add_argument('--sizes', default='세로,폰')
 ap.add_argument('--wait', type=float, default=5.0)
+ap.add_argument('--font-dir', default='', help='CDN이 막힌 곳: npm pack pretendard 푼 폴더(package) — jsdelivr Pretendard 요청을 여기서 채움(12/13 B)')
 A = ap.parse_args()
 ROOT = A.root
 ALLSIZE = {'세로': (1032, 1376), '가로': (1376, 1032), '폰': (390, 844)}
@@ -78,12 +79,23 @@ async def main():
                 if r.status >= 400: print('못 받음', u, r.status, file=sys.stderr)
                 await route.fulfill(response=r)
             await ctx.route('http://x.test/**', handle)
+            if A.font_dir:
+                async def font(route):
+                    rel = route.request.url.split('/dist/', 1)[-1].split('?')[0]
+                    f = os.path.join(A.font_dir, 'dist', rel)
+                    if os.path.isfile(f):
+                        return await route.fulfill(path=f, headers={'access-control-allow-origin': '*'})
+                    return await route.continue_()
+                await ctx.route('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@*/dist/**', font)
             pg = await ctx.new_page()
             for t in TABS:
                 await pg.goto(f'http://x.test{t}')
                 await pg.wait_for_timeout(A.wait * 1000)
                 await pg.evaluate("document.querySelectorAll('details').forEach(d=>d.open=true)")
                 await pg.wait_for_timeout(2000)
+                if t == TABS[0]:
+                    fok = await pg.evaluate("document.fonts.check('16px \"Pretendard Variable\"') && [...document.fonts].some(f => /Pretendard/.test(f.family) && f.status === 'loaded')")
+                    print(f'글꼴 {sz}: Pretendard {"실제" if fok else "못 읽음(대체 글꼴)"}', file=sys.stderr)
                 r = await pg.evaluate(AUDIT)
                 res[f'{sz} {t}'] = r
             await ctx.close()
