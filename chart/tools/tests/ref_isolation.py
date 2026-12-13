@@ -82,7 +82,7 @@ def main():
         # 1) 켬
         shutil.copytree(src_t, os.path.join(tmp, 'data', 't'))
         rows = copy.deepcopy(IX['list'])
-        E._ref_attach('-', U, data, {}, rows, spy_px, asof, reg)
+        E._ref_attach('-', U, data, {}, rows, spy_px, asof, reg, full=True)
         n_ref = n_same = n_diff = 0; diff = []
         for f in sorted(os.listdir(src_t)):
             a = json.load(open(os.path.join(src_t, f))); b = json.load(open(os.path.join(tmp, 'data', 't', f)))
@@ -105,7 +105,7 @@ def main():
         rows = copy.deepcopy(IX['list']); real_day = XR.day
         XR.day = lambda *a, **k: (_ for _ in ()).throw(RuntimeError('시험용 실패'))
         try:
-            E._ref_attach('-', U, data, {}, rows, spy_px, asof, reg)
+            E._ref_attach('-', U, data, {}, rows, spy_px, asof, reg, full=True)
         finally:
             XR.day = real_day
         same = all(open(os.path.join(src_t, f), 'rb').read() == open(os.path.join(tmp, 'data', 't', f), 'rb').read() for f in os.listdir(src_t))

@@ -686,8 +686,11 @@
     return `<div class="gauge"><div class="g-bar">${segs}<b style="left:${Math.min(100, Math.max(0, v))}%"></b></div><div class="g-lab">${labs}</div></div>`;
   }
   let TS = null;   // data/turn_stats.json — 점수 구간별 '그 뒤 S&P 500'(월간 재계산)
+  // 시장 통계 칸이 실제로 있고 유효한 숫자인지(아스트라 검증 must_fix 3) — 칸이 없거나 숫자가 아니면 '자료 결손'으로 보고 문구를 내지 않는다(표본 0번과 구분).
+  const fin = (v) => typeof v === 'number' && Number.isFinite(v);
+  const tsOk = (o, keys) => !!o && typeof o === 'object' && keys.every((k) => Object.prototype.hasOwnProperty.call(o, k) && fin(o[k]));
   function tsFact(kind, band) {
-    if (!TS || !TS[kind] || !TS[kind][band] || !TS[kind][band].n) return '';
+    if (!tsOk(TS && TS[kind] && TS[kind][band], ['n', 'dd5', 'up20']) || !(TS[kind][band].n > 0) || !tsOk(TS.all, ['n', 'dd5', 'up20'])) return '';   // 결손은 표본 0과 구분해 아무것도 안 냄
     const x = TS[kind][band], A = TS.all, few = x.n < 30;
     const y = TS.from ? TS.from.slice(0, 4) : '';
     let take;
@@ -702,16 +705,20 @@
   // 숫자는 turn_stats.json에서, 조건도 자료에 건다: '조심' = 그 구간 dd5 ≥ 평소×1.3 그리고 n ≥ 30 · 확인 가까움은 표본 30번 미만일 때만 · 새 상승은 표본 0번일 때만.
   // 조건이 안 맞으면(자료가 바뀌어 문구가 틀려지면) 아무 줄도 안 냄. 행동 낱말만 굵게, 새 색 없이 그 구간 눈금 색 왼쪽 2px 줄.
   function turnLine(kind, band, col, T) {
-    if (!TS || !TS[kind] || !TS.all) return '';
-    const x = TS[kind][band] || {}, A = TS.all, n = x.n || 0;
-    const careful = n >= 30 && x.dd5 >= A.dd5 * 1.3, r0 = (v) => Math.round(v), ratio = A.dd5 ? (x.dd5 / A.dd5).toFixed(1) : '–';
+    if (!TS || !TS[kind] || !tsOk(TS.all, ['n', 'dd5', 'up20']) || !(TS.all.dd5 > 0)) return '';
+    const x = TS[kind][band], A = TS.all;
+    if (!x || typeof x !== 'object' || !tsOk(x, ['n']) || x.n < 0) return '';   // 그 구간 칸이 없으면(결손) 아무 줄도 안 냄
+    const n = x.n, need = (ks) => tsOk(x, ks);
+    const careful = n >= 30 && need(['dd5']) && x.dd5 >= A.dd5 * 1.3, r0 = (v) => Math.round(v), ratio = (x.dd5 / A.dd5).toFixed(1);
     let t = '';
-    if (kind === 'top' && band === '위험' && careful) t = `<b>조심</b> — 지난 20년 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%의 ${ratio}배). 20일 뒤 올라 있던 때도 ${r0(x.up20)}%라 팔 때라는 뜻은 아니에요. <b>새로 살 땐 나눠서.</b>`;
-    else if (kind === 'top' && band === '심각' && careful && T.exposure != null) t = `<b>많이 조심</b> — 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소의 ${ratio}배), 빠질 땐 평균 ${sgn(x.dd_avg, 1)}. 주식이 비중 제안(${num(T.exposure, 0)}%)보다 많으면 제안에 맞춰 <b>나눠서 줄이기(분할매도)를 고려</b>해요 — 앱 비중 규칙에 따른 안내이고 수익 예측은 아니에요.`;
+    if (kind === 'top' && band === '위험' && careful && need(['up20'])) t = `<b>조심</b> — 지난 20년 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%의 ${ratio}배). 20일 뒤 올라 있던 때도 ${r0(x.up20)}%라 팔 때라는 뜻은 아니에요. <b>새로 살 땐 나눠서.</b>`;
+    // dd_avg = turn_stats.py: 그 구간 모든 표본의 '20일 안 가장 낮았던 종가 ÷ 그날 종가 − 1' 평균(−5% 넘게 빠진 표본만의 평균이 아님).
+    // 실제 보유 비중이 제안보다 많은지는 이 화면이 모르므로 조건형('…보다 많으면') 안내 그대로 — 제안값이 있을 때만.
+    else if (kind === 'top' && band === '심각' && careful && need(['dd_avg']) && T && fin(T.exposure)) t = `<b>많이 조심</b> — 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소의 ${ratio}배), 이 구간 모든 날의 20일 안 가장 깊었던 하락 평균 ${sgn(x.dd_avg, 1)}. 주식이 비중 제안(${num(T.exposure, 0)}%)보다 많으면 제안에 맞춰 <b>나눠서 줄이기(분할매도)를 고려</b>해요 — 앱 비중 규칙에 따른 안내이고 수익 예측은 아니에요.`;
     else if (kind === 'bot' && band === '미확인') t = `아직 바닥 신호 없음 — 더 떨어진다는 뜻은 아니에요. <b>비중 제안대로.</b>`;
     else if (kind === 'bot' && band === '찾는 중' && careful) t = `<b>서두르지 않기</b> — 이 구간 뒤 20일 안에 −5% 넘게 빠진 적 ${r0(x.dd5)}%(평소 ${r0(A.dd5)}%). 살 거면 한 번에 말고 <b>여러 번 나눠서(분할매수).</b>`;
-    else if (kind === 'bot' && band === '확인 가까움' && n > 0 && n < 30) t = `앱 비중 규칙상 <b>조금씩 나눠 사기 시작을 고려</b>하는 구간 — 지난 20년 ${n}번뿐이라 통계로는 판단 유보(${r0(n * x.up20 / 100)}번 상승, ${r0(n * x.dd5 / 100)}번은 중간에 −5% 넘게).`;
-    else if (kind === 'bot' && band === '새 상승' && n === 0) t = `앱 비중 규칙상 <b>비중을 다시 늘리는 구간</b> — 지난 20년 표본 0번. <b>늘릴 땐 나눠서.</b>`;
+    else if (kind === 'bot' && band === '확인 가까움' && n > 0 && n < 30 && need(['up20', 'dd5'])) t = `앱 비중 규칙상 <b>조금씩 나눠 사기 시작을 고려</b>하는 구간 — 지난 20년 ${n}번뿐이라 통계로는 판단 유보(${r0(n * x.up20 / 100)}번 상승, ${r0(n * x.dd5 / 100)}번은 중간에 −5% 넘게).`;
+    else if (kind === 'bot' && band === '새 상승' && n === 0) t = `앱 비중 규칙상 <b>비중을 다시 늘리는 구간</b> — 지난 20년 표본 0번. <b>늘릴 땐 나눠서.</b>`;   // n이 실제 숫자 0일 때만(칸 없음·숫자 아님은 위에서 걸러짐)
     if (!t) return '';
     const y = TS.from ? TS.from.slice(0, 4) : '';
     return `<p class="turn-line" style="--bc:${col}">${t} <small>예측 아님 · ${y}~ 주 1회 표본(20일 창 겹침)</small></p>`;
@@ -961,13 +968,22 @@
     marks.sort((x, y) => (x.time < y.time ? -1 : 1));
     candle.setMarkers(marks);
     // 참고(검증 미달) — 속 빈 무채색 ◇(분할매수, 봉 아래)·□(매수 보류, 봉 위) + '참고'. 기존 표식과 따로 그림(xsig.js refPrim, TURNPTS.md 14절)
-    const RM = window.XSIG && TF === 'd' ? XSIG.refMarks(d.ref) : [];
+    const RM = window.XSIG && TF === 'd' ? XSIG.refMarks(d.ref, d.ticker) : [];
     if (RM.length && candle.attachPrimitive) {
       const pos = new Map(ts.map((t, i) => [t, i]));
       const items = RM.map((m) => { const t = snap(m.day), i = t == null ? null : pos.get(t); if (i == null) return null;
         const busy = marks.some((k) => k.time === t && k.position === (m.pos === 'above' ? 'aboveBar' : 'belowBar'));
         return { time: t, kind: m.kind, shape: m.shape, pos: m.pos, low: c.l[i], high: c.h[i], lift: busy ? 22 : 0 }; }).filter(Boolean);
-      if (items.length) candle.attachPrimitive(XSIG.refPrim(items, XSIG.refColor($('#chart'))));
+      if (items.length) {
+        const prim = XSIG.refPrim(items, XSIG.refColor($('#chart')), XSIG.refBg ? XSIG.refBg($('#chart')) : '#fff');
+        candle.attachPrimitive(prim);
+        // 표식 누르기·손가락 탭 → 그 종목·그 종류 팝업(켜진 날·원인). 손가락은 판정 칸을 조금 넓게(아스트라 검증 must_fix 5)
+        const coarse = matchMedia('(pointer: coarse)').matches, cel = $('#chart');
+        if (prim.hit) {
+          main.subscribeClick((p) => { const it = p && p.point ? prim.hit(p.point.x, p.point.y, coarse ? 8 : 2) : null; if (it) XSIG.refPopup(`${d.ticker}|${it.kind}`); });
+          if (!coarse) main.subscribeCrosshairMove((p) => { const on = !!(p && p.point && prim.hit(p.point.x, p.point.y, 2)); if (cel.dataset.xrefHover !== String(on)) { cel.dataset.xrefHover = on; cel.style.cursor = on ? 'pointer' : ''; } });
+        }
+      }
     }
     // RSI
     const cr = mk($('#chart-rsi'), { time: false, logo: false, fmt: (x) => x.toFixed(0) });
@@ -1011,7 +1027,7 @@
       + '<span><i class="ln" style="border-color:#2b8a3e;border-top-style:dashed"></i>지지선</span><span><i class="ln" style="border-color:#e8590c;border-top-style:dashed"></i>저항선</span>'
       + '<span style="color:#c2255c">▲ 매수 콜</span><span style="color:#1864ab">▼ 매도 콜</span><span class="hint">✓ 맞음 · ✗ 틀림(연한 색)</span>'
       + XM.map((m) => `<span style="color:${m.color}" class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0">■ ${esc(m.short)}</span>`).join('')
-      + (RM.length ? XSIG.refLegend(d.ref) : '');
+      + (RM.length ? XSIG.refLegend(d.ref, d.ticker) : '');
     if (XM.length || RM.length) XSIG.bind($('.legend'));
   }
   function setRange(n) {

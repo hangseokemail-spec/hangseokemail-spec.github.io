@@ -10,7 +10,11 @@ import minervini as MV   # 미너비니 SEPA·시장 꼭지/바닥(2026-11-26)
 from signals import load_csv, detect
 import aggregate as AG   # AI 판정과 모델이 엇갈릴 때 맞추는 규칙(reconcile)
 import xsig as XS   # 검증된 보조 신호 — 차트 전체 한 곳(2026-12-13, chart/XSIG.md)
-import xref as XR   # 변곡점 '참고(검증 미달)' 표시 — xsig와 따로(2026-12-14, chart/TURNPTS.md 14절)
+try:   # 변곡점 '참고(검증 미달)' 표시 — xsig와 따로(2026-12-14, chart/TURNPTS.md 14절). 불러오기 실패해도 기존 엔진은 그대로(아스트라 검증 must_fix 2)
+    import xref as XR
+except Exception as _e:
+    XR = None
+    print("참고 표시 모듈 불러오기 실패 — 참고 표시만 끔", repr(_e)[:200])
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -447,15 +451,17 @@ def run(px_dir, only=None, log=True, daily=False, intraday=False):
             if got != want:
                 raise SystemExit(f"기준일 {got} ≠ 마지막으로 끝난 미국 거래일 {want} — 판정 파일을 쓰지 않음(예비 실행이 다시 함)")
         sel = [x for x in uni if x["t"] in set(only)]
-        return _finish(px_dir, uni, sel, d, m, log=log, partial=True, intraday=intraday)
+        return _finish(px_dir, uni, sel, d, m, log=log, partial=True, intraday=intraday, full=True)
     sel = [x for x in uni if (not only or x["t"] in only)]
     # 특징값: 시장 폭 계산은 S&P 500 전체로 하므로 전 종목 목록을 넘기되 계산은 선택 종목만
     d, m = F.build(px_dir, uni, dates="last:5", min_bars=60) if not only else build_subset(px_dir, uni, sel)
-    return _finish(px_dir, uni, sel, d, m, log=log, partial=bool(only))
+    return _finish(px_dir, uni, sel, d, m, log=log, partial=bool(only), full=not only)
 
 
-def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
-    """intraday=True(장중 임시 판정, tools/intraday.py): 같은 계산을 하되 data/intraday.json 한 장만 쓰고 종목 파일·index·TOP10·기록(db/log)·주봉 파일은 건드리지 않는다."""
+def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, full=None):
+    """full: 전 종목 판인지(부르는 쪽이 명시 — run의 daily 판·티커 없는 판 True, 요청 종목만 False). None이면 not partial.
+    참고 표시(ref)는 full일 때만 새로 계산하고, 아니면 지난 ref 중 기준일·버전·판정 상태·마지막 봉이 맞는 것만 이어 쓴다(종목 수로 추정하지 않음).
+    intraday=True(장중 임시 판정, tools/intraday.py): 같은 계산을 하되 data/intraday.json 한 장만 쓰고 종목 파일·index·TOP10·기록(db/log)·주봉 파일은 건드리지 않는다."""
     models, meta = M.load()
     AUTO = {x["t"] for x in uni if x.get("auto")}
     imp = meta["importance"]["up20"]["feature"]
@@ -507,7 +513,11 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
     xreg, xrows, xpcl = XS.registry(), {}, {}   # xpcl: 시장 문맥 그림자(panic_rebound_loser)용 최근 종가 — 비자동 종목만 320봉(약 1.3MB)
     # 변곡점 '참고(검증 미달)' 표시(ref) — 등록부 ref_display가 on일 때만. 비자동 종목 최근 XR.REF_BARS봉 OHLCV(약 9MB)를 모아 끝에서 한 번 계산.
     # 결과는 종목 파일 'ref'·index 줄 'rf' 칸에만(xsig·콜·점수·순위·기록과 따로). 꺼져 있으면 아무것도 안 모으고 안 씀.
-    xr_on, xohl, xr_old = (bool(XR.config(xreg)) and not intraday), {}, {}
+    xr_on, xohl, xr_old = False, {}, {}
+    try:   # 등록부 구조 오류 등으로 설정을 못 읽으면 참고 표시만 끔(기존 계산은 그대로 — 아스트라 검증 must_fix 2)
+        xr_on = XR is not None and not intraday and bool(XR.config(xreg))
+    except Exception as e:
+        print("참고 표시 설정 실패 — 참고 표시만 끔", repr(e)[:200])
     try:
         spy_px = F.load_px(px_dir, "SPY")
     except Exception:
@@ -535,7 +545,7 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
             try:
                 old = json.load(open(p))
                 if old.get("ai"): res["ai"] = old["ai"]
-                if xr_on and old.get("ref"): xr_old[tk] = old["ref"]   # 전 종목 판이 아닐 때(요청 종목 하나 등)만 이어 씀
+                if xr_on and old.get("ref"): xr_old[tk] = old["ref"]   # 전 종목 판이 아닐 때(요청 종목 하나 등)만, 맞는 것만 이어 씀(XR.reuse)
             except Exception:
                 pass
         res = apply_ai(res)
@@ -592,7 +602,10 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
     if intraday:
         return live_rows, mkt, str(last_day.date())
     if xr_on:
-        _ref_attach(px_dir, uni, xohl, xr_old, index, spy_px, last_day, xreg)
+        try:
+            _ref_attach(px_dir, uni, xohl, xr_old, index, spy_px, last_day, xreg, full=(not partial) if full is None else bool(full))
+        except Exception as e:   # 어떤 실패도 기존 index·기록·TOP10 쓰기를 막지 않음
+            print("참고 표시 실패", repr(e)[:200])
     xohl = None
     ip = os.path.join(ROOT, "data", "index.json")
     if partial and os.path.exists(ip):
@@ -654,14 +667,35 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False):
     return index
 
 
-def _ref_attach(px_dir, uni, xohl, xr_old, index, spy_px, last_day, xreg):
-    """변곡점 '참고(검증 미달)' 표시 — 종목 파일에 'ref', index 줄에 'rf'만 더한다(다른 칸은 건드리지 않음 — tests/ref_isolation.py).
-    전 종목 판(비자동 XR.REF_MIN_N 이상)이면 XR.day로 새로 계산, 아니면(요청 종목 하나 등) 그 종목의 지난 'ref'를 이어 씀.
-    실패하면 그날 참고 표시만 비고 나머지 판정·파일은 그대로."""
+def _write_json_atomic(p, obj):
+    """같은 폴더 임시 파일에 끝까지 쓴 뒤 os.replace로 바꿔 넣는다 — 쓰는 도중 실패해도 원본 파일은 그대로(아스트라 검증 must_fix 2).
+    실패하면 임시 파일을 지우고 예외를 다시 던진다."""
+    import tempfile
+    dd = os.path.dirname(os.path.abspath(p))
+    fd, tmp = tempfile.mkstemp(prefix="." + os.path.basename(p) + ".", suffix=".tmp", dir=dd)
+    try:
+        with os.fdopen(fd, "w") as fh:
+            json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _ref_attach(px_dir, uni, xohl, xr_old, index, spy_px, last_day, xreg, full):
+    """변곡점 '참고(검증 미달)' 표시 — 종목 파일에 'ref', index 줄에 'rf'만 더한다(다른 칸은 건드리지 않음 — tests/ref_isolation.py·ref_onoff.py).
+    full(전 종목 판, 부르는 쪽이 명시): XR.day로 새로 계산. 자료가 모자라면(종목 수 < XR.REF_MIN_N·SPY/VIX 결손) 그날 표시는 비고 지난 ref를 되살리지 않는다.
+    full 아님(요청 종목만): 지난 ref 중 기준일 = 오늘 기준일·버전 = 등록부·판정 상태 허용·종목 마지막 봉 = 기준일인 것만 XR.reuse로 이어 씀, 안 맞으면 ref·rf 함께 비움.
+    종목 파일은 새로 쓴 판정(ref 없음) 위에 원자 쓰기로 ref를 더하고, 바꿔 넣기에 성공한 줄에만 rf를 단다. 실패하면 그날 참고 표시만 빔."""
     import time as _t
     t0 = _t.time()
     try:
-        if len(xohl) >= XR.REF_MIN_N:
+        if full:
             vx = F.load_px(px_dir, "^VIX")
             spy = XS.to_tv(spy_px) if spy_px is not None else None
             refs, info = XR.day(xohl, spy, vx.close if vx is not None else None,
@@ -669,7 +703,13 @@ def _ref_attach(px_dir, uni, xohl, xr_old, index, spy_px, last_day, xreg):
             print("참고 표시:", len(refs), "종목", {k: sum(1 for r in refs.values() if r.get(k)) for k in info["kinds"]},
                   "결손" if info["miss"] else "", info["miss"] or "", "실패" if info["err"] else "", info["err"] or "", f"{_t.time() - t0:.1f}초")
         else:
-            refs = {t: r for t, r in xr_old.items() if t in xohl}
+            refs = {}
+            for t, r in xr_old.items():
+                d_ = xohl.get(t)
+                r2 = XR.reuse(r, last_day, d_.index[-1] if d_ is not None and len(d_) else None, xreg)
+                if r2:
+                    refs[t] = r2
+            print("참고 표시(요청 종목만): 지난 표시", len(xr_old), "중 이어 씀", len(refs))
     except Exception as e:
         print("참고 표시 계산 실패", repr(e)); return
     for row in index:
@@ -680,11 +720,11 @@ def _ref_attach(px_dir, uni, xohl, xr_old, index, spy_px, last_day, xreg):
         try:
             res = json.load(open(p))
             res["ref"] = r
-            json.dump(res, open(p, "w"), ensure_ascii=False, separators=(",", ":"))
-            f = XR.rf(r)
-            if f: row["rf"] = f
+            _write_json_atomic(p, res)
         except Exception as e:
-            print("참고 표시 쓰기 실패", row["t"], repr(e))
+            print("참고 표시 쓰기 실패", row["t"], repr(e)); continue
+        f = XR.rf(r)
+        if f: row["rf"] = f
 
 
 def build_subset(px_dir, uni, sel):

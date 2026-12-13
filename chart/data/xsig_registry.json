@@ -1,7 +1,7 @@
 {
  "about": "석스 차트 검증된 보조 신호 등록부 — 차트 전체(Picker 종목 화면·브리프 Chart 탭·TOP10)가 이 한 파일을 읽음. 규칙 chart/XSIG.md",
  "version": 1,
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "display": "on",
  "ref_display": "on",
  "ref": {
@@ -40,11 +40,12 @@
     "src": [
      "panic_rebound_loser"
     ],
-    "line": "공포(VIX 10일 최고 30 이상) 뒤 시장 폭이 바닥에서 25%p 넘게 되살아난 첫날, 52주 고점보다 30% 넘게 빠져 있던 종목이에요. 한 번에 말고 나눠 사는 쪽의 참고로만 보세요.",
+    "line": "공포가 지나고 시장 폭이 되살아나기 시작한 첫날, 고점보다 크게 빠져 있던 종목이에요. 한 번에 말고 나눠 사는 쪽의 참고로만 보세요.",
+    "cond": "조건: VIX 10일 최고 30 이상 · 시장 폭(50일선 위 종목 비율)이 10일 최저 25% 이하에서 25%p 이상 회복한 첫날 · 52주 고점 대비 30% 이상 하락",
     "weak": [
      "사건의 42%가 2008년 한 해",
-     "사건 분기 16개 · 9개 해뿐(나머지 해는 0건)",
-     "생존 편향 — 지금 남아 있는 종목만으로 시험해 유리하게 나옴",
+     "사건 분기 16개 · 사건 30건 이상인 해 9개뿐(그 밖의 해 사건 37건)",
+     "생존 편향 — 지금 남아 있는 종목만으로 시험해 유리하게 나왔을 수 있음",
      "2022년엔 반대(−3.73%p)",
      "통제 전 위 장벽 먼저 48.9% ≈ 평소 49.5%"
     ],
@@ -65,7 +66,8 @@
       "p2_t_oos": 1.7,
       "indep_t": 2.37,
       "qtrs": 16,
-      "years": 9,
+      "years30": 9,
+      "n_other": 37,
       "up_first": 48.9,
       "dn_first": 20.4,
       "base_up_first": 49.5,
@@ -82,7 +84,7 @@
     "id": "hold_ref",
     "label": "매수 보류",
     "title": "매수 보류 참고",
-    "sub": "거래량 터진 급락 직후",
+    "sub": "급락 뒤 반등 신호 4종 중 하나",
     "shape": "square",
     "pos": "above",
     "judge": "hold_warning",
@@ -101,7 +103,7 @@
     "weak": [
      "통제 전 아래 장벽(−2×ATR) 먼저 36.4~39.8% ≈ 평소 39.3% — 더 떨어진다는 근거는 없음",
      "표본 밖(2017~) t −1.83 ~ −2.92 — 넷 중 3개는 표본 안보다 약함",
-     "8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 효과가 사라짐(−0.33%p, t −0.08)"
+     "8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 통계적으로 뚜렷하지 않음(−0.33%p, t −0.08)"
     ],
     "causes": [
      {
@@ -120,7 +122,8 @@
       "p2_t_oos": -2.3,
       "indep_t": -3.52,
       "qtrs": 88,
-      "years": 22,
+      "years30": 22,
+      "n_other": 0,
       "up_first": 47.0,
       "dn_first": 39.8,
       "base_up_first": 49.5,
@@ -147,7 +150,8 @@
       "p2_t_oos": -1.83,
       "indep_t": -3.57,
       "qtrs": 88,
-      "years": 22,
+      "years30": 22,
+      "n_other": 0,
       "up_first": 43.8,
       "dn_first": 37.0,
       "base_up_first": 49.5,
@@ -174,7 +178,8 @@
       "p2_t_oos": -1.89,
       "indep_t": -4.12,
       "qtrs": 88,
-      "years": 22,
+      "years30": 22,
+      "n_other": 0,
       "up_first": 45.8,
       "dn_first": 37.7,
       "base_up_first": 49.5,
@@ -201,7 +206,8 @@
       "p2_t_oos": -2.92,
       "indep_t": -4.34,
       "qtrs": 88,
-      "years": 22,
+      "years30": 22,
+      "n_other": 0,
       "up_first": 41.0,
       "dn_first": 36.4,
       "base_up_first": 49.5,
@@ -243,6 +249,7 @@
      "multi_cause_share": 5.5,
      "asof": "2026-12-11",
      "n_tickers": 517,
+     "title": "묶음 기술 통계(통제 전)",
      "src": "chart/db/turnpts/ref_bundle.json",
      "note": "표시용 참고 — 판정·누적 검정 수 N에 넣지 않음, 통제·회귀 없는 사건 날 평균"
     }
@@ -256,7 +263,7 @@
    }
   ]
  },
- "N_tests": 110,
+ "N_tests": 114,
  "thresholds": {
   "t_main": "max(3.3, z(0.05/N 양측))",
   "t_each": 2.5,
@@ -294,17 +301,17 @@
    "title": "변곡점 신호 검증",
    "date": "2026-12-13",
    "asof": "2026-12-11",
-   "candidates": 33,
-   "buy": 19,
-   "sell": 14,
-   "stock": 26,
+   "candidates": 37,
+   "buy": 21,
+   "sell": 16,
+   "stock": 30,
    "market": 7,
-   "tests": 110,
-   "tests_added": 60,
-   "tests_note": "1차 21개×2(42, N 50→92) + 2차 12개(17, N→109) + hold_warning 1(N→110)",
+   "tests": 114,
+   "tests_added": 64,
+   "tests_note": "1차 21개×2(42, N 50→92) + 2차 12개(17, N→109) + hold_warning 1(N→110) + 3차 엘더 임펄스(주봉) 4(N→114)",
    "shown": 0,
    "shadow": 1,
-   "rejected": 32,
+   "rejected": 36,
    "prereg": 1,
    "by": "후보 Fable·아스트라 각자(1차 21) + 석스님 전달 GPT 조사 중 새것과 시장 시점(2차 12) · 백테스트 Opus 2명 · 결정 Fable·아스트라 협의",
    "council": "core/council/2026-12-13-turnpts/",
@@ -315,7 +322,20 @@
     "title": "변곡점 신호 검증 · 2026.12.11 자료 기준",
     "text": "바닥과 꼭지를 알려 준다는 신호 33개(매수 19, 매도 14)를 미리 정해 둔 기준으로 시험했습니다. 기준을 통과한 신호는 0개여서 차트에 변곡점 표시는 넣지 않았습니다. 1개(공포가 풀릴 때 많이 빠진 종목의 반등)는 화면에 내지 않고 기록만 하며 지켜봅니다. 거래량이 터진 급락은 흔히 바닥 신호로 불리지만, 이 자료에서는 비슷하게 빠진 다른 종목보다 반등이 오히려 덜 나왔습니다. 이것도 아직 확인된 사실이 아니어서 앞으로 쌓이는 자료로 다시 시험합니다. 지금 차트의 표시와 점수는 그대로입니다."
    },
-   "table_note": "종목 신호: P2 = 진입 뒤 20거래일 안에 ±2×ATR 장벽 중 기대 쪽(매수 위·매도 아래)에 먼저 닿을 확률이 기존 지표 통제 뒤 얼마나 달라졌나(%p), 날짜 고정효과·분기 군집 t. 안/밖 = 2004~16 / 2017~. 시장 신호: SPY 20일 수익이 모든 날보다 얼마나 달랐나(독립 사건). 통과 기준 t ≥ 3.46(1차)·3.50(2차)."
+   "table_note": "종목 신호: P2 = 진입 뒤 20거래일 안에 ±2×ATR 장벽 중 기대 쪽(매수 위·매도 아래)에 먼저 닿을 확률이 기존 지표 통제 뒤 얼마나 달라졌나(%p), 날짜 고정효과·분기 군집 t. 안/밖 = 2004~16 / 2017~. 시장 신호: SPY 20일 수익이 모든 날보다 얼마나 달랐나(독립 사건). 통과 기준 t ≥ 3.46(1차)·3.50(2차).",
+   "addenda": [
+    {
+     "id": "elder",
+     "date": "2026-12-14",
+     "title": "3차 · 주봉 엘더 임펄스(석스님 전달 12/14)",
+     "text": "빨강 주에 사지 않고 건너뛰어도 9개(SPY·QQQ·빅테크 7) 중 7개에서 그냥 매주 꾸준히 산 것보다 약간 덜 벌었고(최종 금액 차이 −0.70~+0.86%), 종목 검정 4개는 모두 기준 미달 — 매매 규칙·차트 표시에 쓰지 않아요. 빨강·초록 전환으로 사고팔면 9개 모두 연 수익이 낮았고 최대 낙폭은 줄었어요(관문 N에 안 넣는 기술 통계).",
+     "src": [
+      "chart/db/turnpts/prereg3.json",
+      "chart/db/turnpts/result_elder.json",
+      "chart/db/turnpts/result_elder_idx.json"
+     ]
+    }
+   ]
   }
  ],
  "changes": [
@@ -332,6 +352,11 @@
    "date": "2026-12-13",
    "round": "2026-12-turnpts",
    "what": "아스트라 검증(조건부 통과) must_fix 반영 — 한 줄 까닭 표현 고침('효과 없음'→'효과 확인 못함', 검정 구분, 근거 파일 why_src), panic_rebound_loser 독립 공포 국면 정의 동결(꺼진 뒤 20거래일 넘게 지나 다시 켜지면 새 국면), 매일 기록 결손·기준일·보존 처리"
+  },
+  {
+   "date": "2026-12-14",
+   "round": "2026-12-turnpts",
+   "what": "3차 엘더 임펄스(주봉) 4개 사전 등록·시험(prereg3.json) — 관문 0/4·참고 기준 0/4 → 기각 4, 매매 규칙·차트 표시에 안 넣음. 누적 검정 110 → 114. 실전 규칙 비교(result_elder_idx.json)는 N에 안 넣는 기술 통계"
   }
  ],
  "signals": [
@@ -2004,6 +2029,170 @@
    "why_src": [
     "chart/db/turnpts/result_mkt.json",
     "core/council/2026-12-13-turnpts/round2.md"
+   ]
+  },
+  {
+   "id": "elder_turn_green",
+   "round": "2026-12-turnpts",
+   "name": "주봉 초록 전환",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 3,
+   "key": "P2 −0.24%p (t −0.85) · 안/밖 t −0.64/−0.64 · 독립 t −1.46",
+   "nums": {
+    "n": 66987,
+    "p2": [
+     -0.243,
+     -0.85
+    ],
+    "p2_t_is": -0.64,
+    "p2_t_oos": -0.64,
+    "p1": [
+     -0.083,
+     -1.71
+    ],
+    "indep_t": -1.46,
+    "years_same": 0.41,
+    "gate_N": 114,
+    "gate_t": 3.516
+   },
+   "why_status": "기준 미달(주 측정 |t| 0.85, 기준 3.52) — 초록 전환 뒤 위 장벽 먼저가 오히려 조금 덜함, 해마다 같은 부호 41%",
+   "source": {
+    "title": "Alexander Elder, Come Into My Trading Room(2002) — Impulse System(주봉, EMA13·MACD 12/26/9)",
+    "picked_by": "석스님 전달(트레이딩뷰 Elder Impulse System 글)"
+   },
+   "result": "chart/db/turnpts/result_elder.json",
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_elder.json",
+    "chart/db/turnpts/prereg3.json"
+   ]
+  },
+  {
+   "id": "elder_green_state",
+   "round": "2026-12-turnpts",
+   "name": "주봉 초록 상태(매도 금지 구간)",
+   "status": "rejected",
+   "side": "buy",
+   "turn": "buy",
+   "scope": "종목",
+   "set": 3,
+   "key": "P2 −0.27%p (t −0.86) · 안/밖 t −0.84/−0.45 · 독립 t −1.30",
+   "nums": {
+    "n": 973764,
+    "p2": [
+     -0.271,
+     -0.86
+    ],
+    "p2_t_is": -0.84,
+    "p2_t_oos": -0.45,
+    "p1": [
+     -0.113,
+     -1.76
+    ],
+    "indep_t": -1.3,
+    "years_same": 0.36,
+    "gate_N": 114,
+    "gate_t": 3.516
+   },
+   "why_status": "기준 미달(주 측정 |t| 0.86) — 초록 구간이라고 위 장벽 먼저가 더 잦지 않음, 해마다 같은 부호 36%",
+   "source": {
+    "title": "Alexander Elder, Come Into My Trading Room(2002) — Impulse System(주봉, EMA13·MACD 12/26/9)",
+    "picked_by": "석스님 전달(트레이딩뷰 Elder Impulse System 글)"
+   },
+   "result": "chart/db/turnpts/result_elder.json",
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_elder.json",
+    "chart/db/turnpts/prereg3.json"
+   ]
+  },
+  {
+   "id": "elder_turn_red",
+   "round": "2026-12-turnpts",
+   "name": "주봉 빨강 전환",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 3,
+   "key": "P2 −0.42%p (t −1.38) · 안/밖 t −0.63/−1.28 · 독립 t −1.94",
+   "nums": {
+    "n": 50719,
+    "p2": [
+     -0.421,
+     -1.38
+    ],
+    "p2_t_is": -0.63,
+    "p2_t_oos": -1.28,
+    "p1": [
+     0.049,
+     0.69
+    ],
+    "indep_t": -1.94,
+    "years_same": 0.45,
+    "gate_N": 114,
+    "gate_t": 3.516,
+    "aux_upfirst": [
+     -0.024,
+     -0.07
+    ]
+   },
+   "why_status": "기준 미달(주 측정 |t| 1.38) — 빨강 전환 뒤 아래 장벽 먼저가 오히려 조금 덜함",
+   "source": {
+    "title": "Alexander Elder, Come Into My Trading Room(2002) — Impulse System(주봉, EMA13·MACD 12/26/9)",
+    "picked_by": "석스님 전달(트레이딩뷰 Elder Impulse System 글)"
+   },
+   "result": "chart/db/turnpts/result_elder.json",
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_elder.json",
+    "chart/db/turnpts/prereg3.json"
+   ]
+  },
+  {
+   "id": "elder_red_state",
+   "round": "2026-12-turnpts",
+   "name": "주봉 빨강 상태(매수 금지 구간)",
+   "status": "rejected",
+   "side": "warn",
+   "turn": "sell",
+   "scope": "종목",
+   "set": 3,
+   "key": "P2 −0.05%p (t −0.17) · 안/밖 t −0.37/+0.13 · 독립 t −1.96",
+   "nums": {
+    "n": 652392,
+    "p2": [
+     -0.05,
+     -0.17
+    ],
+    "p2_t_is": -0.37,
+    "p2_t_oos": 0.13,
+    "p1": [
+     -0.222,
+     -2.91
+    ],
+    "indep_t": -1.96,
+    "years_same": 0.45,
+    "gate_N": 114,
+    "gate_t": 3.516,
+    "aux_upfirst": [
+     -1.175,
+     -3.91
+    ]
+   },
+   "why_status": "기준 미달(사전 등록 주 측정 아래 장벽 먼저 −0.05%p, t −0.17). 보조로 본 위 장벽 먼저는 −1.18%p(t −3.91)로 기대 방향이지만 효과 2%p 미만이고 주 측정이 아님",
+   "source": {
+    "title": "Alexander Elder, Come Into My Trading Room(2002) — Impulse System(주봉, EMA13·MACD 12/26/9)",
+    "picked_by": "석스님 전달(트레이딩뷰 Elder Impulse System 글)"
+   },
+   "result": "chart/db/turnpts/result_elder.json",
+   "rev": 1,
+   "why_src": [
+    "chart/db/turnpts/result_elder.json",
+    "chart/db/turnpts/prereg3.json"
    ]
   },
   {

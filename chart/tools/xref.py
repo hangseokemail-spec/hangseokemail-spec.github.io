@@ -170,6 +170,29 @@ def day(data, spy, vix, sectors, asof, reg=None, bars=REF_BARS, min_n=REF_MIN_N)
     return out, info
 
 
+def reuse(old, asof, last_bar, reg=None):
+    """요청 종목만 다시 계산할 때(전 종목 판 아님) 지난 ref를 이어 써도 되는지 — 아스트라 검증 must_fix 1.
+    기준일(old.asof = 오늘 기준일)·버전(old.v = 등록부 ref.version)·판정 상태(지금 config에 켜진 종류만)·종목 마지막 봉(= 기준일)이
+    모두 맞을 때만 그 종류를 남긴다. D+n이 1..WINDOW 밖이면 버림. 하나도 안 남으면 None(ref·rf 함께 비움)."""
+    if not isinstance(old, dict):
+        return None
+    reg = reg if reg is not None else registry()
+    a = pd.Timestamp(asof).normalize()
+    if old.get('asof') != str(a.date()):
+        return None
+    if last_bar is None or pd.Timestamp(last_bar).normalize() != a:
+        return None
+    ver = (reg.get('ref') or {}).get('version')
+    if ver is None or old.get('v') != ver:
+        return None
+    out = {'asof': old['asof'], 'v': ver}
+    for k in config(reg):
+        x = old.get(k)
+        if isinstance(x, dict) and isinstance(x.get('d'), int) and 1 <= x['d'] <= WINDOW and x.get('on_day'):
+            out[k] = x
+    return out if any(k in out for k in KINDS) else None
+
+
 def rf(ref):
     """index.json 줄용 작은 칸: {'b': D+n, 'h': D+n} 중 켜진 것."""
     if not ref:
@@ -271,7 +294,7 @@ def _cause(sid, fn, o, reg):
     name = next((x.get('name') for x in reg.get('signals', []) if x.get('id') == sid), sid)
     return {'id': sid, 'name': name, 'n': int(o['n_events']), 'p2': [round(a['coef'], 3), a['t']], 'p1': [round(o['p1']['all']['coef'], 3), o['p1']['all']['t']],
             'p2_t_is': o['p2']['is']['t'], 'p2_t_oos': o['p2']['oos']['t'], 'indep_t': o['p2_indep']['t'],
-            'qtrs': int(a['qtrs']), 'years': len(yrs), 'up_first': o['desc']['all']['up_first'], 'dn_first': o['desc']['all']['dn_first'],
+            'qtrs': int(a['qtrs']), 'years30': len(yrs), 'n_other': int(o['n_events']) - sum(int(v['n']) for v in yrs.values()), 'up_first': o['desc']['all']['up_first'], 'dn_first': o['desc']['all']['dn_first'],
             'base_up_first': o['desc']['base_all_days']['up_first'], 'base_dn_first': o['desc']['base_all_days']['dn_first'],
             'no_earn': [round(o['p2_no_earn']['coef'], 3), o['p2_no_earn']['t']] if o.get('p2_no_earn') else None,
             'src': f'chart/db/turnpts/{fn}'}
@@ -294,6 +317,7 @@ def registry_ref(reg=None):
     if os.path.exists(bpath):
         B = json.load(open(bpath, encoding='utf-8'))
         bundle_ = {k: B[k] for k in ('events', 'all_days', 'is', 'oos', 'qtrs', 'years', 'multi_cause_share', 'asof', 'n_tickers')}
+        bundle_['title'] = '묶음 기술 통계(통제 전)'
         bundle_['src'] = 'chart/db/turnpts/ref_bundle.json'
         bundle_['note'] = '표시용 참고 — 판정·누적 검정 수 N에 넣지 않음, 통제·회귀 없는 사건 날 평균'
     return {
@@ -306,21 +330,22 @@ def registry_ref(reg=None):
         'items': [
             {'id': 'buy_ref', 'label': '분할매수', 'title': '분할매수 참고', 'sub': '공포 뒤 낙폭주', 'shape': 'diamond', 'pos': 'below',
              'judge': 'panic_rebound_loser', 'judge_ok': ['shadow'], 'src': KINDS['buy_ref'],
-             'line': '공포(VIX 10일 최고 30 이상) 뒤 시장 폭이 바닥에서 25%p 넘게 되살아난 첫날, 52주 고점보다 30% 넘게 빠져 있던 종목이에요. 한 번에 말고 나눠 사는 쪽의 참고로만 보세요.',
+             'line': '공포가 지나고 시장 폭이 되살아나기 시작한 첫날, 고점보다 크게 빠져 있던 종목이에요. 한 번에 말고 나눠 사는 쪽의 참고로만 보세요.',
+             'cond': '조건: VIX 10일 최고 30 이상 · 시장 폭(50일선 위 종목 비율)이 10일 최저 25% 이하에서 25%p 이상 회복한 첫날 · 52주 고점 대비 30% 이상 하락',
              'weak': [f"사건의 {round(py['2008']['n'] / n * 100)}%가 2008년 한 해",
-                      f"사건 분기 {c_p['qtrs']}개 · {c_p['years']}개 해뿐(나머지 해는 0건)",
-                      '생존 편향 — 지금 남아 있는 종목만으로 시험해 유리하게 나옴',
+                      f"사건 분기 {c_p['qtrs']}개 · 사건 30건 이상인 해 {c_p['years30']}개뿐" + (f"(그 밖의 해 사건 {c_p['n_other']}건)" if c_p['n_other'] > 0 else ''),
+                      '생존 편향 — 지금 남아 있는 종목만으로 시험해 유리하게 나왔을 수 있음',
                       f"2022년엔 반대({f(py['2022']['coef'])}%p)",
                       f"통제 전 위 장벽 먼저 {c_p['up_first']}% ≈ 평소 {c_p['base_up_first']}%"],
              'causes': [c_p]},
-            {'id': 'hold_ref', 'label': '매수 보류', 'title': '매수 보류 참고', 'sub': '거래량 터진 급락 직후', 'shape': 'square', 'pos': 'above',
+            {'id': 'hold_ref', 'label': '매수 보류', 'title': '매수 보류 참고', 'sub': '급락 뒤 반등 신호 4종 중 하나', 'shape': 'square', 'pos': 'above',
              'judge': 'hold_warning', 'judge_ok': ['prereg'], 'src': KINDS['hold_ref'],
              'line': '거래량이 터지거나 시장·섹터로 설명되지 않는 급락 뒤, 바닥 신호처럼 보이는 네 가지 중 하나가 켜진 종목이에요.',
              'fixed2': '비슷하게 빠진 다른 종목보다 반등이 약했던 조건입니다. 추가 하락을 뜻하지 않습니다.',
              'causes_note': '원인마다 따로 본 숫자예요. 넷의 평균·최댓값은 묶음 성적이 아닙니다.',
              'weak': [f"통제 전 아래 장벽(−2×ATR) 먼저 {dn_lo}~{dn_hi}% ≈ 평소 {hold[0]['base_dn_first']}% — 더 떨어진다는 근거는 없음",
                       f"표본 밖(2017~) t {f(max(oos))} ~ {f(min(oos))} — 넷 중 {sum(abs(c['p2_t_oos']) < abs(c['p2_t_is']) for c in hold)}개는 표본 안보다 약함",
-                      f"8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 효과가 사라짐({f(svd['no_earn'][0])}%p, t {f(svd['no_earn'][1])})"],
+                      f"8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 통계적으로 뚜렷하지 않음({f(svd['no_earn'][0])}%p, t {f(svd['no_earn'][1])})"],
              'causes': hold, 'bundle': bundle_}],
         'not_shown': [{'id': 'shock_vol_up', 'name': next((x.get('name') for x in reg.get('signals', []) if x.get('id') == 'shock_vol_up'), ''),
                        'why': f"글자로는 참고 기준(반대 부호)에 들지만 등록된 가설이 아니라 표시하지 않음 — 실적 발표 추정일을 빼면 부호도 뒤집힘(P2 {f(up['p2_no_earn']['coef'])}%p, t {f(up['p2_no_earn']['t'])})"}],

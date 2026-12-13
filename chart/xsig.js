@@ -59,11 +59,12 @@
     // 제목은 final.md 원문과 글자 그대로(' · ' 포함) — 뒤쪽(자료 기준일)만 작은 회색 글씨로(2026-12-13 아스트라 검증: 가운데점이 사라졌던 것 고침).
     const sc = (x.screen || {}), tt = String(sc.title || x.title || '').split(' · ');
     const cnt = k => T.filter(s => s.status === k).length, side = k => T.filter(s => s.turn === k);
-    const row = s => `<tr class="r"><td class="n"><b>${e(s.name)}</b>${s.scope === '시장' ? '<span class="xsig-mk">시장</span>' : ''}<small>${e(s.why_status)}</small></td>
+    const row = s => `<tr class="r"><td class="n"><b>${e(s.name)}</b>${s.scope === '시장' ? '<span class="xsig-mk">시장</span>' : ''}${s.set === 3 ? '<span class="xsig-mk">3차 · 주봉</span>' : ''}<small>${e(s.why_status)}</small></td>
       <td class="s">${s.turn === 'sell' ? '매도' : '매수'}</td><td class="k">${String(s.key || '').split(' · ').map(k => `<span>${e(k)}</span>`).join('<i> · </i>')}</td><td class="v"><span class="xsig-v ${e(s.status)}">${e(TPV[s.status] || s.status)}</span></td></tr>`;
     const grp = (k, lb) => side(k).length ? `<tr class="g"><td colspan="4">${lb} <span>${side(k).length}</span></td></tr>${side(k).map(row).join('')}` : '';
     return `<section class="xsig-tp" id="xsig-${e(x.id)}"><h4>${e(tt[0])}${tt[1] ? `<small> · ${e(tt.slice(1).join(' · '))}</small>` : ''}</h4>
       <p class="xsig-plain">${e(sc.text || '')}</p>
+      ${(x.addenda || []).map(z => `<p class="xsig-plain xsig-add"><b>${e(z.title)}</b> ${e(z.text)}</p>`).join('')}
       <details class="xsig-tpd"><summary>후보 ${T.length}개와 판정<span>표시 ${cnt('shown')} · 그림자 ${cnt('shadow')} · 기각 ${cnt('rejected')}</span></summary>
       ${x.table_note ? `<p class="xsig-sm">${e(x.table_note)}</p>` : ''}
       <table class="xsig-tb xsig-tpt"><thead><tr><th>후보</th><th>쪽</th><th>핵심 숫자</th><th>판정</th></tr></thead><tbody>${grp('buy', '매수 · 바닥')}${grp('sell', '매도 · 꼭지')}</tbody></table></details>
@@ -101,33 +102,46 @@
     const tip = ks.map(k => `${refIt(k).title} D+${rf[RK[k]]}/${REG.ref.window || 20}`).join(' · ');
     return `<span class="xref-dot" role="button" tabindex="0" data-xref="${e((t || '') + '|' + ks.join(',') + '|' + ks.map(k => rf[RK[k]]).join(','))}" data-textfit="off" title="${e(tip)} · 참고(검증 미달)" aria-label="${e(tip)} 참고(검증 미달)">${ks.map(k => ic(SH[k], 9)).join('')}</span>`;
   }
-  function refMarks(ref) {
-    return refKinds(ref).map(k => ({kind: k, day: ref[k].on_day, shape: SH[k], pos: refIt(k).pos === 'above' ? 'above' : 'below', title: refIt(k).title}));
+  // t(티커)를 주면 팝업에 그 종목의 켜진 날·원인이 나오도록 REFS에 적어 둔다(차트 표식·범례도 — 아스트라 검증 must_fix 5).
+  function refMarks(ref, t) {
+    const ks = refKinds(ref); if (t && ks.length) REFS[t] = ref;
+    return ks.map(k => ({kind: k, day: ref[k].on_day, shape: SH[k], pos: refIt(k).pos === 'above' ? 'above' : 'below', title: refIt(k).title, t: t || ''}));
   }
-  function refLegend(ref) {
-    const M = refMarks(ref); if (!M.length) return '';
-    return `<span class="xref-lg" role="button" tabindex="0" data-xref="|${e(M.map(m => m.kind).join(','))}" title="누르면 설명">${M.map(m => ic(m.shape, 10)).join('')} ${e(REG.ref.legend || '참고(검증 미달)')}</span>`;
+  function refLegend(ref, t) {
+    const M = refMarks(ref, t); if (!M.length) return '';
+    return `<span class="xref-lg" role="button" tabindex="0" data-xref="${e((t || '') + '|' + M.map(m => m.kind).join(','))}" title="누르면 설명">${M.map(m => ic(m.shape, 10)).join('')} ${e(REG.ref.legend || '참고(검증 미달)')}</span>`;
   }
   // 페이지 바탕이 어두우면 밝은 회색(#adb5bd), 아니면 진회색(#868e96) — 지금 Picker·브리프는 밝은 바탕뿐이지만 바탕을 보고 고른다.
-  function refColor(el) {
+  function refBg(el) {   // 표식 둘레 테(선·글자가 다른 선과 겹쳐도 읽히게)에 쓰는 바탕색
     let n = el || document.body, bg = '';
     while (n && n.nodeType === 1) { bg = getComputedStyle(n).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) break; n = n.parentElement; bg = ''; }
-    const m = (bg || 'rgb(255,255,255)').match(/\d+(\.\d+)?/g) || [255, 255, 255];
+    return bg || 'rgb(255, 255, 255)';
+  }
+  function refColor(el) {
+    const m = refBg(el).match(/\d+(\.\d+)?/g) || [255, 255, 255];
     return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) < 110 ? '#adb5bd' : '#868e96';
   }
   // SVG(브리프 가운데 차트): x·y는 봉 중심·끝(아래 표식은 저가, 위 표식은 고가). 표식 + '참고' 글자.
-  function refSvg(m, x, yBar, col, tip) {
+  function refSvg(m, x, yBar, col, tip, bg) {
+    bg = bg || '#fff';
     const s = 5.2, gap = 9, y = m.pos === 'above' ? yBar - gap - s : yBar + gap + s, f = v => v.toFixed(1);
-    const shp = m.shape === 'diamond' ? `<path d="M${f(x)} ${f(y - s)}L${f(x + s)} ${f(y)}L${f(x)} ${f(y + s)}L${f(x - s)} ${f(y)}Z" fill="#fff" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`
-      : `<rect x="${f(x - s + 0.6)}" y="${f(y - s + 0.6)}" width="${f(2 * s - 1.2)}" height="${f(2 * s - 1.2)}" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
+    // 도형 속은 투명(속 빈 도형 원칙 — 어두운 바탕에서도 같게). 누르기 쉬게 투명한 넓은 사각형을 아래에 깐다.
+    const shp = m.shape === 'diamond' ? `<path d="M${f(x)} ${f(y - s)}L${f(x + s)} ${f(y)}L${f(x)} ${f(y + s)}L${f(x - s)} ${f(y)}Z" fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round"/>`
+      : `<rect x="${f(x - s + 0.6)}" y="${f(y - s + 0.6)}" width="${f(2 * s - 1.2)}" height="${f(2 * s - 1.2)}" fill="none" stroke="${col}" stroke-width="1.5"/>`;
+    const halo = shp.replace(/stroke="[^"]*" stroke-width="1.5"/, `stroke="${bg}" stroke-width="4"`);   // 바탕색 테 — 속은 투명 그대로
     const ty = m.pos === 'above' ? y - s - 3 : y + s + 9.5;
-    return `<g class="xref-m" data-xref="|${e(m.kind)}" role="button" tabindex="0">${shp}<text x="${f(x)}" y="${f(ty)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${col}">참고</text><title>${e(tip || m.title)} · 참고(검증 미달) — 누르면 설명</title></g>`;
+    const hy = Math.min(y - s, ty - 9) - 3, hh = Math.max(y + s, ty + 2) + 3 - hy;
+    return `<g class="xref-m" data-xref="${e((m.t || '') + '|' + m.kind)}" role="button" tabindex="0" style="cursor:pointer"><rect x="${f(x - 13)}" y="${f(hy)}" width="26" height="${f(hh)}" fill="transparent"/>${halo}${shp}<text x="${f(x)}" y="${f(ty)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${col}" stroke="${bg}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">참고</text><title>${e(tip || m.title)} · 참고(검증 미달) — 누르면 설명</title></g>`;
   }
   // lightweight-charts 4.x 시리즈 그림(attachPrimitive) — 기존 setMarkers(▲▼●■)와 따로 그려 겹침·순서를 건드리지 않는다.
   // items: [{time, kind, shape, pos, low, high, lift}] — lift: 같은 봉에 기존 표식이 있으면 그만큼 더 띄움(px).
-  function refPrim(items, color) {
-    let ch = null, se = null;
-    const draw = tg => tg.useMediaCoordinateSpace(({context: c}) => {
+  // 누르기(아스트라 검증 must_fix 5): 그릴 때 도형·글자 자리를 HIT에 적어 두고, prim.hit(x, y)로 그 자리 안의 표식을 돌려준다
+  // (chart.subscribeClick의 param.point와 같은 화면 좌표 — 손가락 탭도 click으로 들어옴).
+  function refPrim(items, color, bg) {
+    bg = bg || '#fff';
+    let ch = null, se = null, HIT = [];
+    const draw = tg => tg.useMediaCoordinateSpace(({context: c, mediaSize: ms}) => {
+      HIT = [];
       if (!ch || !se) return;
       c.save(); c.lineWidth = 1.5; c.strokeStyle = color; c.fillStyle = color; c.lineJoin = 'round';
       c.font = '600 10.5px Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; c.textAlign = 'center';
@@ -138,13 +152,18 @@
         c.beginPath();
         if (it.shape === 'diamond') { c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); }
         else c.rect(x - s + 0.75, y - s + 0.75, 2 * s - 1.5, 2 * s - 1.5);
-        c.save(); c.fillStyle = '#fff'; c.fill(); c.restore(); c.stroke();
-        c.fillText('참고', x, it.pos === 'above' ? y - s - 4 : y + s + 11);
+        c.save(); c.strokeStyle = bg; c.lineWidth = 4; c.stroke(); c.restore();   // 바탕색 테 — 지나가는 선과 떼어 보이게(속은 투명)
+        c.stroke();   // 속은 투명(채우지 않음)
+        // 오른쪽 끝(가격선 이름표 자리)에 가까우면 '참고'를 도형 왼쪽에 써 이름표와 덜 겹치게
+        const side = ms && x > ms.width - 70, tx = side ? x - s - 4 : x, ty = side ? y + 4 : it.pos === 'above' ? y - s - 4 : y + s + 11;
+        c.save(); c.textAlign = side ? 'right' : 'center'; c.strokeStyle = bg; c.lineWidth = 3.5; c.strokeText('참고', tx, ty); c.fillText('참고', tx, ty); c.restore();   // 글자 테(가격선·이동평균과 겹쳐도 읽힘)
+        HIT.push({it, x0: side ? x - s - 30 : x - 14, x1: x + 14, y0: Math.min(y - s, ty - 10) - 4, y1: Math.max(y + s, ty + 2) + 4});
       });
       c.restore();
     });
     const view = {zOrder: () => 'top', renderer: () => ({draw})};
-    return {attached(p) { ch = p.chart; se = p.series; }, detached() { ch = se = null; }, updateAllViews() {}, paneViews: () => [view]};
+    return {attached(p) { ch = p.chart; se = p.series; }, detached() { ch = se = null; HIT = []; }, updateAllViews() {}, paneViews: () => [view],
+      hit(x, y, pad) { pad = pad || 0; const h = HIT.find(b => x >= b.x0 - pad && x <= b.x1 + pad && y >= b.y0 - pad && y <= b.y1 + pad); return h ? h.it : null; }};
   }
   const pp = (v, d) => v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
   const tt = v => `t ${pp(v, 2)}`;
@@ -153,7 +172,9 @@
     const unsure = Math.abs(c.p1[1]) < 2;
     const a = `<div class="xref-c"><span class="k">비슷한 종목 대비</span><b>${pp(c.p2[0], 1)}%p</b><span class="s">위 장벽 먼저 닿은 비율 차이</span><span class="s">${tt(c.p2[1])}${Math.abs(c.p2[1]) < 2 ? ' · 확실치 않음' : ''}</span></div>`;
     const b = `<div class="xref-c"><span class="k">20일 수익 차이</span><b>${pp(c.p1[0], 2)}%p</b><span class="s">통제 뒤 · SPY 대비</span><span class="s">${tt(c.p1[1])}${unsure ? ' · <em>확실치 않음</em>' : ''}</span></div>`;
-    const w = `<div class="xref-c${rare ? ' rare' : ''}"><span class="k">근거 폭${rare ? ' · 드문 신호' : ''}</span><b>${e(c.qtrs)}개 분기 · ${e(c.years)}개 해</b><span class="s">사건 ${n0(c.n)}건 · 2004~2026</span></div>`;
+    // 근거 폭: 사건이 있었던 분기 수 + 사건 30건 이상인 해 수(30건 미만인 해는 따로 세지 않았으므로 '그 밖 n건'으로만 — 아스트라 검증 must_fix 4)
+    const y30 = c.years30 != null ? c.years30 : c.years;
+    const w = `<div class="xref-c${rare ? ' rare' : ''}"><span class="k">근거 폭${rare ? ' · 드문 신호' : ''}</span><b>${e(c.qtrs)}개 분기</b><span class="s">30건 이상인 해 ${e(y30)}개${c.n_other ? ` · 그 밖 ${n0(c.n_other)}건` : ''}</span><span class="s">사건 ${n0(c.n)}건 · 2004~2026</span></div>`;
     return `<div class="xref-cells" data-textfit="off">${rare ? w + a + b : a + b + w}</div>`;   // 드문 신호(사건 분기 40개 미만)는 근거 폭을 첫 숫자로(ref_final.md 1절)
   }
   function refSection(k, x, t) {
@@ -167,22 +188,30 @@
       <h4>${ic(SH[k], 14)}<span>${e(it.title)} · ${e(it.sub)}</span><i class="xref-b">참고(검증 미달)</i>${one && rare(it.causes[0]) ? '<i class="xref-b">드문 신호</i>' : ''}</h4>
       <p class="xref-line">${e(it.line)}</p>
       ${it.fixed2 ? `<p class="xref-f2">${e(it.fixed2)}</p>` : ''}
-      ${one ? cells(it.causes[0], rare(it.causes[0]))
+      ${one ? cells(it.causes[0], rare(it.causes[0])) + (it.cond ? `<p class="xsig-sm xref-cond">${e(it.cond)}</p>` : '')
         : `<p class="xsig-sm">${e(it.causes_note || '')}</p><ul class="xref-cs" data-textfit="off">${it.causes.map(c => `<li class="${x && (x.src || []).includes(c.id) ? 'on' : ''}"><div class="xref-cn"><b>${e(c.name)}</b>${x && (x.src || []).includes(c.id) ? '<i class="xref-b">이 종목</i>' : ''}</div>${cells(c, rare(c))}</li>`).join('')}</ul>`}
       <p class="xsig-sm">${e(R.cells_note || '')}</p>
       <div class="xref-weak" data-textfit="off"><b>약점</b><ul>${(it.weak || []).map(w => `<li>${e(w)}</li>`).join('')}</ul></div>
-      ${it.bundle ? `<details class="xref-bd"><summary>묶음 기술 통계 <span>표시용 참고 · 판정·검정 수에 안 넣음</span></summary><div class="xref-bt" data-textfit="off">
+      ${it.bundle ? `<details class="xref-bd"><summary>${e(it.bundle.title || '묶음 기술 통계(통제 전)')} <span>표시용 참고 · 판정·검정 수에 안 넣음</span></summary><div class="xref-bt" data-textfit="off">
         <span><em>사건</em>${n0(it.bundle.events.n)}건 · ${e(it.bundle.qtrs)}개 분기</span><span><em>위 장벽 먼저</em>${e(it.bundle.events.up_first)}% <small>평소 ${e(it.bundle.all_days.up_first)}%</small></span>
-        <span><em>아래 장벽 먼저</em>${e(it.bundle.events.dn_first)}% <small>평소 ${e(it.bundle.all_days.dn_first)}%</small></span><span><em>20일 SPY 초과(비용 뺀)</em>${pp(it.bundle.events.p1_net, 2)}% <small>평소 ${pp(it.bundle.all_days.p1_net, 2)}%</small></span>
-        <span><em>원인 둘 이상 겹친 날</em>${e(it.bundle.multi_cause_share)}%</span></div><p class="xsig-sm">${e(it.bundle.note)} · 통제 전 날것이라 위 원인별 숫자와 견주지 않아요.</p></details>` : ''}
+        <span><em>아래 장벽 먼저</em>${e(it.bundle.events.dn_first)}% <small>평소 ${e(it.bundle.all_days.dn_first)}%</small></span><span><em>20일 SPY 초과(비용 뺀)</em>${pp(it.bundle.events.p1_net, 3)}% <small>평소 ${pp(it.bundle.all_days.p1_net, 3)}%</small></span>
+        <span><em>원인 둘 이상 겹친 날</em>${e(it.bundle.multi_cause_share)}%</span></div><p class="xsig-sm">${e(it.bundle.note)} · 통제 전 날것이라 위 원인별 숫자와 견주지 않고, 두 평균의 작은 차이에도 뜻을 두지 않아요.</p></details>` : ''}
       <p class="xref-fx">${e(R.fixed)}</p>
       ${on}${later.length ? `<p class="xsig-sm" data-textfit="off">표시 중 다시 켜진 원인(연장·가산 없음): ${later.map(([s, d]) => `${e((it.causes.find(c => c.id === s) || {}).name || s)} ${d.filter(z => z !== x.on_day).map(e).join('·')}`).join(' / ')}</p>` : ''}
     </section>`;
   }
+  // 팝업 닫기 — 어느 길(배경·×·Escape)로 닫아도 Escape 듣기를 함께 뗀다.
+  function closer(box) {
+    const k = ev => { if (ev.key === 'Escape') close(); };
+    const close = () => { box.remove(); document.removeEventListener('keydown', k); };
+    box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('.xsig-x')) close(); });
+    document.addEventListener('keydown', k);
+  }
   function refPopup(arg) {
     if (!REG || !REG.ref) return;
     const [t, ks0, ds] = String(arg || '').split('|');
-    const ks = (ks0 || '').split(',').filter(k => refLive(k));
+    const asked = (ks0 || '').split(',').filter(Boolean), ks = asked.filter(k => refLive(k));
+    const gone = asked.length && !ks.length;   // 누른 표시가 지금은 내려간 참고면 다른 설명으로 바꿔 보이지 않음(아스트라 검증)
     const ref = t && REFS[t];
     const dd = (ds || '').split(',');
     const xOf = (k, i) => ref && ref[k] ? ref[k] : dd[i] ? {d: dd[i]} : null;
@@ -191,12 +220,11 @@
     box.innerHTML = `<div class="xsig-card xref-card" role="dialog" aria-label="참고(검증 미달) 표시 설명">
       <div class="xsig-hd"><button type="button" class="xsig-x" aria-label="닫기">×</button><h3>${ks.length ? ks.map(k => ic(SH[k], 15)).join('') : ''} 참고 표시<small>정식 검증을 통과하지 못한 신호 · 속 빈 회색 도형 = 참고(검증 미달) · 채운 색 = 검증됨</small></h3></div>
       ${ks.length > 1 ? '<p class="xref-mix">두 참고가 함께 켜져 있어요 — 어느 쪽도 우선하지 않습니다.</p>' : ''}
-      ${(ks.length ? ks : ['buy_ref', 'hold_ref'].filter(refLive)).map((k, i) => refSection(k, ks.length ? xOf(k, i) : null, t)).join('')}
+      ${gone || !refOn() ? '<p class="xref-mix">이 참고 표시는 지금 내려가 있어요(정식 판정 상태가 바뀌었거나 표시를 껐어요).</p>'
+        : (ks.length ? ks : ['buy_ref', 'hold_ref'].filter(refLive)).map((k, i) => refSection(k, ks.length ? xOf(k, asked.indexOf(k)) : null, t)).join('')}
       <p class="xsig-sm">${e(REG.ref.live_note || '')} 기준: ${e(REG.ref.criteria || '')}. 명단 ${e(REG.ref.version || '')} 동결 · 정식 판정에서 기각되면 그날 내림(자동 승격 없음). 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
     document.body.appendChild(box);
-    const close = () => box.remove();
-    box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('.xsig-x')) close(); });
-    document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+    closer(box);
   }
   // 검증 현황 팝업 안 한 단락 — 참고 명단·shock_vol_up 미표시 사유
   function refStatus(R) {
@@ -227,9 +255,7 @@
       ${(R.changes || []).length ? `<details class="xsig-rej"><summary>바뀐 내역</summary><ul>${R.changes.slice().reverse().map(c => `<li>${e(c.date)} — ${e(c.what)}</li>`).join('')}</ul></details>` : ''}
       <p class="xsig-sm">협의 기록·규칙: 허브 core/council/2026-12-13-chart-ta/ · chart/XSIG.md. 통계적 경향이며 투자 권유가 아닙니다.</p></div>`;
     document.body.appendChild(box);
-    const close = () => box.remove();
-    box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('.xsig-x')) close(); });
-    document.addEventListener('keydown', function k(ev) { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', k); } });
+    closer(box);
     if (focus && focus !== '*') { const t = box.querySelector('#xsig-' + CSS.escape(focus)); if (t) t.scrollIntoView({block: 'start'}); }
   }
   function bind(root) {
@@ -272,6 +298,7 @@
 .xsig-rej{margin-top:14px;font-size:13.5px;background:#f8f9fa;border-radius:10px;padding:8px 12px}.xsig-rej summary{cursor:pointer;font-weight:600}.xsig-rej li{margin:4px 0}
 .xsig-card a{color:#1971c2}
 .xsig-tp{border-top:1px solid #e9ecef;margin-top:18px;padding-top:2px}.xsig-tp p{margin:6px 0}
+.xsig-add{margin:8px 0;padding:7px 11px;background:#f8f9fa;border-radius:8px;font-size:13.5px}.xsig-add b{display:block;font-size:13px;color:#495057;margin-bottom:1px}
 .xsig-tp h4{margin:16px 0 6px;font-size:16px}.xsig-tp h4 small{font-size:12.5px;font-weight:400;color:#868e96}
 .xsig-tpd{margin-top:10px;border:1px solid #e9ecef;border-radius:10px;padding:0 12px}
 .xsig-tpd summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:9px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -295,7 +322,7 @@
 .xsig-tb th{border-color:#373a40}.xsig-tb td{border-color:#2c2e33}.xsig-tb td:first-child{color:#ced4da}
 .xsig-tp{border-color:#2c2e33}.xsig-tpd{border-color:#2c2e33}.xsig-tpd[open] summary{border-color:#2c2e33}.xsig-tpt td.n b{color:#e9ecef}.xsig-tpt td.k,.xsig-tpt td.s{color:#ced4da}
 .xsig-tpt tr.g td{background:#25262b;color:#ced4da;border-color:#2c2e33}.xsig-tpt tr.r{border-color:#2c2e33}.xsig-mk{border-color:#495057;color:#ced4da}
-.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
+.xsig-add{background:#25262b}.xsig-add b{color:#ced4da}.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
   const css2 = `
 .xref-chip,.xref-dot,.xref-lg,.xref-m{--xc:var(--xref-c,#868e96)}
 .xref-chip{font:inherit;font-size:12px;line-height:18px;font-weight:600;border:1.5px solid var(--xc);border-radius:999px;padding:0 9px 0 6px;margin:0 2px;background:transparent;color:#495057;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
@@ -329,5 +356,5 @@
 .xref-weak>b,.xref-weak li,.xref-on{color:#ced4da}.xref-fx{background:#25262b;color:#ced4da}.xref-bd{border-color:#373a40}.xref-bt small{color:#909296}}`;
   const st = document.createElement('style'); st.textContent = css + css2; document.head.appendChild(st);
   window.XSIG = {ready, tags, link, bind, popup, marks, COLR, reg: () => REG,
-    refOn, refChip, refDot, refMarks, refLegend, refColor, refSvg, refPrim, refPopup};
+    refOn, refChip, refDot, refMarks, refLegend, refColor, refBg, refSvg, refPrim, refPopup};
 })();
