@@ -173,9 +173,9 @@ def to_drive(files):
     for f in files:
         name = os.path.splitext(os.path.basename(f))[0]
         # 전날 시트 지우기 — 구글 시트는 rclone 목록에 '이름.xlsx'처럼 내보내기 확장자를 달고 보인다
-        subprocess.run(['rclone', 'delete', f'{REMOTE}{DRIVE_DIR}', '--include', f'/{name}.*', '--include', f'/{name}', '--max-depth', '1'],
+        subprocess.run(['rclone', 'delete', '--drive-export-formats', 'csv', f'{REMOTE}{DRIVE_DIR}', '--include', f'/{name}.*', '--include', f'/{name}', '--max-depth', '1'],
                        capture_output=True, timeout=120)
-        r = subprocess.run(['rclone', 'copyto', '--drive-import-formats', 'csv', f, f'{REMOTE}{DRIVE_DIR}/{os.path.basename(f)}'],
+        r = subprocess.run(['rclone', 'copyto', '--drive-import-formats', 'csv', '--drive-export-formats', 'csv', f, f'{REMOTE}{DRIVE_DIR}/{os.path.basename(f)}'],
                            capture_output=True, text=True, timeout=300)
         print('드라이브', name, '올림' if r.returncode == 0 else f'실패: {r.stderr[-200:]}')
 

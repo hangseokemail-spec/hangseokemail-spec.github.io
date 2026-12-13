@@ -202,8 +202,8 @@ def upload(a, doc, date, title, md, body):
         hp = os.path.join('/tmp', f'{title}.html')
         open(hp, 'w', encoding='utf-8').write(md_html(md, title))
         try:
-            subprocess.run(['rclone', 'delete', f'{REMOTE}{DRIVE_DIR}', '--include', f'/{title}.*', '--include', f'/{title}', '--max-depth', '1'], capture_output=True, timeout=120)
-            r = subprocess.run(['rclone', 'copyto', '--drive-import-formats', 'html', hp, f'{REMOTE}{DRIVE_DIR}/{title}.html'], capture_output=True, text=True, timeout=300)
+            subprocess.run(['rclone', 'delete', '--drive-export-formats', 'html', f'{REMOTE}{DRIVE_DIR}', '--include', f'/{title}.*', '--include', f'/{title}', '--max-depth', '1'], capture_output=True, timeout=120)
+            r = subprocess.run(['rclone', 'copyto', '--drive-import-formats', 'html', '--drive-export-formats', 'html', hp, f'{REMOTE}{DRIVE_DIR}/{title}.html'], capture_output=True, text=True, timeout=300)
             st['drive'] = 'ok' if r.returncode == 0 else ('실패: ' + re.sub(r'[A-Za-z0-9_\-]{32,}', '[가림]', (r.stderr or '')[-300:]))
         except Exception as e:
             st['drive'] = f'실패: {type(e).__name__}: {e}'[:300]
