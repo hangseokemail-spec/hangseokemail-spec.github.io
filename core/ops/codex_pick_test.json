@@ -1,0 +1,191 @@
+{
+ "at": "2026-12-13T11:55:14+09:00",
+ "models": {
+  "deep": "gpt-6.3-astra",
+  "code": "gpt-6.2-sol",
+  "analysis": "gpt-6.1-sol",
+  "simple": "gpt-6-luna"
+ },
+ "chains": {
+  "deep": [
+   "gpt-6.3-astra",
+   "gpt-6.2-astra",
+   "gpt-6-astra"
+  ],
+  "code": [
+   "gpt-6.2-sol",
+   "gpt-6.1-sol",
+   "gpt-6-sol"
+  ],
+  "analysis": [
+   "gpt-6.1-sol",
+   "gpt-6-sol",
+   "gpt-6.1"
+  ],
+  "simple": [
+   "gpt-6-luna",
+   "gpt-5.6-luna"
+  ]
+ },
+ "known": [
+  "codex-auto-review",
+  "gpt-5",
+  "gpt-5.6",
+  "gpt-5.6-luna",
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+  "gpt-6",
+  "gpt-6-astra",
+  "gpt-6-luna",
+  "gpt-6-sol",
+  "gpt-6.1",
+  "gpt-6.1-sol",
+  "gpt-6.1-terra",
+  "gpt-6.2",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol"
+ ],
+ "explicit_models": {
+  "gpt-5.6-luna": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 7.6,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6-astra": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 5.1,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6-luna": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.3,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6-sol": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 5.0,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6.1": {
+   "rc": 1,
+   "ok": false,
+   "answer": "",
+   "sec": 2.9,
+   "pick": "explicit",
+   "tail": "rning: Model metadata for `gpt-6.1` not found. Defaulting to fallback metadata; this can degrade performance and cause issues. / ERROR: The 'gpt-6.1' model is not supported when using Codex with a ChatGPT account. / ERROR: The 'gpt-6.1' model is not supported when using Codex with a ChatGPT account."
+  },
+  "gpt-6.1-sol": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.9,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6.2-astra": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.5,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6.2-sol": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.1,
+   "pick": "explicit",
+   "tail": ""
+  },
+  "gpt-6.3-astra": {
+   "rc": 1,
+   "ok": false,
+   "answer": "",
+   "sec": 3.0,
+   "pick": "explicit",
+   "tail": "ata for `gpt-6.3-astra` not found. Defaulting to fallback metadata; this can degrade performance and cause issues. / ERROR: The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account. / ERROR: The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account."
+  }
+ },
+ "auto": {
+  "deep": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.4,
+   "pick": "task=deep model=gpt-6.2-astra",
+   "tail": ""
+  },
+  "code": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 5.3,
+   "pick": "task=code model=gpt-6.2-sol",
+   "tail": ""
+  },
+  "analysis": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.2,
+   "pick": "task=analysis model=gpt-6.1-sol",
+   "tail": ""
+  },
+  "simple": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.8,
+   "pick": "task=simple model=gpt-6-luna",
+   "tail": ""
+  },
+  "default": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.0,
+   "pick": "task=default model=default",
+   "tail": ""
+  }
+ },
+ "checks": {
+  "explicit_first": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 3.6,
+   "pick": "explicit",
+   "tail": "",
+   "pass_": true
+  },
+  "stdin_auto": {
+   "rc": 0,
+   "ok": true,
+   "answer": "OK",
+   "sec": 4.9,
+   "pick": "task=code model=gpt-6.2-sol",
+   "tail": "",
+   "pass_": true
+  }
+ },
+ "use": {
+  "deep": "gpt-6.2-astra",
+  "code": "gpt-6.2-sol",
+  "analysis": "gpt-6.1-sol",
+  "simple": "gpt-6-luna"
+ },
+ "all_ok": true
+}
