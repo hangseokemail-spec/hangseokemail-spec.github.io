@@ -12315,6 +12315,7 @@
   },
   {
    "name": "api-exec",
+   "priority": 6,
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
@@ -12333,7 +12334,7 @@
    "cmd": [
     ". ./core/tools/claude_cli.sh; ANTHROPIC_API_KEY=\"$ANTHROPIC_API_KEY_B\" python3 core/tools/api_exec.py pick --max 1"
    ],
-   "note": "12/9 석스님 14:53 허락 \"b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로\": B 선점이 끝나지 않고 만료됐거나·올라온 지 20분 넘게 B가 안 잡았거나·core/b/LIMIT.json 표시일 때만 B 일감을 Claude API(Claude Code 헤드리스, 키 B)로 이어받음. 한 번에 하나, 아침 창(화~토 04:20~08:45) 안 함, 지우기·키·예약 금지, 비용 ask 장부 app api-exec, 예산판 agent_exec 120달러/달. · 12/9 15:03 석스님 \"20분 정도로\" — 10분마다 확인, 20분 미처리면 이어받음, 끝난 일감은 core/ops/done/b_inbox.jsonl(owner.py)"
+   "note": "12/9 석스님 14:53 허락 \"b를 우선으로 하고 b가 한도에 도달하면 그 때 b일을 이어받는 용도로\": B 선점이 끝나지 않고 만료됐거나·올라온 지 20분 넘게 B가 안 잡았거나·core/b/LIMIT.json 표시일 때만 B 일감을 Claude API(Claude Code 헤드리스, 키 B)로 이어받음. 한 번에 하나, 아침 창(화~토 04:20~08:45) 안 함, 지우기·키·예약 금지, 비용 ask 장부 app api-exec, 예산판 agent_exec 120달러/달. · 12/9 15:03 석스님 \"20분 정도로\" — 10분마다 확인, 20분 미처리면 이어받음, 끝난 일감은 core/ops/done/b_inbox.jsonl(owner.py) · 12/13 11:3x B 대화(석스님 \"고쳐\"): 우선순위 0이라 매분·2분·5분 도는 4~7등급 작업에 밀려 09:16 뒤 큰 자리를 한 번도 못 잡음(알파카 일감 1시간 넘게 대기) → priority 6(레이더·리포트와 같은 급, 같으면 이른 시각 먼저)"
   },
   {
    "name": "api-exec-diag",
