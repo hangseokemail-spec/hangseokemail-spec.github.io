@@ -14483,6 +14483,52 @@
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 — gate_v3 한 번 + 지시문 만들기)",
    "note": "석코노미 v3 채점 안티그래비티 자리(12/13 15:06 석스님 '채점은 페이블, 안티그래비티가 같이 하자.. 안 되면 제미나이'): 토 11:05 judge_v3.py ask(to gemini — agy 먼저, 안 되면 제미나이 API) · 15:30 read → check/judge-agy-<토>.json. 페이블 자리는 토 1차 세션 하위 에이전트, 합치기는 judge_v3.py combine(둘 다 80↑ pass)."
+  },
+  {
+   "name": "src-ledger",
+   "lane": "paper",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 7,
+   "cron": [
+    "20 9 * * *",
+    "20 7 * * 0"
+   ],
+   "late_ok_min": 180,
+   "after": [
+    "brief-release",
+    "seokonomy-release"
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/tools/src_ledger.py --out \"$RUNNER_TMP/ledger/src\" --global-rclone --drive --public"
+   ],
+   "timeout_min": 8,
+   "commit": [
+    {
+     "paths": [
+      "core/data/src_usage.json"
+     ],
+     "message": "src-ledger: 출처 장부 공개 몫 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "src"
+     ],
+     "message": "src-ledger: 출처 장부 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "where": "server",
+   "where_why": "드라이브 '글로벌' 폴더 목록과 시트 올리기(rclone seoks-drive:)·비공개 seoks-ledger가 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리, 잠긴 일간지·석코노미 호 전부 + rclone 목록 한 번)",
+   "note": "12/13 16:26 석스님 '어디서 어떤 정보로 만들었는지 구글 시트로 … 어떤 정보가 계속 쓰이는지', 16:27 '석코노미도 마찬가지'. core/tools/src_ledger.py — 브리프 잠긴 판 핫이슈 src와 석코노미 refs를 한 줄 = 한 번 쓰임으로 모아(토큰 0) 드라이브 「AI/Seoks App/출처 장부」에 시트 둘(출처 장부·출처 순위 — 날마다 새로 올림, 폴더 주소 그대로), 비공개 seoks-ledger src/rows.jsonl, 공개 core/data/src_usage.json(원천별 횟수만). 석코노미 잠긴 주소는 풀지 않고 드라이브 글로벌 목록·자료 풀에서 같은 원문을 다시 찾음. 매일 09:20(브리프 발행 뒤)·일 07:20(석코노미 발행 뒤)"
   }
  ],
  "server": {

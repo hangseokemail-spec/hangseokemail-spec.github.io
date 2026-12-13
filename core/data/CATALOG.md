@@ -207,3 +207,8 @@
 | `tmdb:titles` 단골 책방 영상 후보(seoks-ledger docs/dangol/video_titles.json)마다 TMDB id·평점·투표 수·인기도·장르·한국 정액제 볼 곳 | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 15:18 ⚠ |
 | `tmdb:trending` 이번 주 인기 영화·드라마 — trending/week 각 40 + discover(watch_region=KR, 정액제) 각 40 | 공식 | TMDB 영화·드라마 정보(themoviedb.org, 무료 v3 키, 조회 전용) (TMDB_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET) | 일 19:30 | core/data/tmdb/status.json | json core/data/tmdb/status.json · 코드 core/data/feed_tmdb.py | 단골 책방 | 2026-12-03 15:18 ⚠ |
 
+
+## 출처 장부(12/13 석스님 "어디서 어떤 정보로 만들었는지 … 어떤 정보가 계속 쓰이는지")
+- 석스 브리프(핫이슈 근거)·석코노미(원문 번호)가 쓴 원문을 한 줄 = 한 번 쓰임으로 모은다 — `core/tools/src_ledger.py`, 서버 `src-ledger` 매일 09:20·일 07:20(토큰 0).
+- 사람이 보는 곳: 드라이브 「AI/Seoks App/출처 장부」 시트 둘(출처 장부 — 쓴 날·매체·칸·원천·등급·원문 제목·주소 / 출처 순위 — 원천별 최근 30일·전체 횟수). 날마다 새로 올려 시트 주소는 바뀌고 폴더 주소는 그대로.
+- 코드가 읽는 곳: 비공개 seoks-ledger `src/rows.jsonl` · 공개 `core/data/src_usage.json`(원천별 횟수만). 새 앱·새 호가 원천을 고를 때 먼저 본다.
