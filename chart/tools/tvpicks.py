@@ -1,0 +1,439 @@
+"""트레이딩뷰 에디터 픽 지표 백테스트 (2026-12-13 석스님 "의미가 있는 것이 있으면 우리꺼에 적용하자 … 백테스트좀 돌려보고")
+
+깃허브 Actions(core/heavy, 이름 tvpicks)에서 돈다. 서버 메모리·게임 시간을 쓰지 않음.
+  python3 chart/tools/tvpicks.py [--since 2004-01-01] [--max N] [--out chart/db/tvpicks]
+
+원칙
+- 룩어헤드 금지: 모든 신호는 t일 종가까지의 값으로 만들고, 사고팖은 t+1일 시가(시가→시가 수익).
+  주봉 맥락(VA-CCI 위 시간대)은 '끝난 주'의 값만 다음 주에 씀.
+- 거래비용: 한 번 사고팔 때마다 편도 0.10%(사건 연구는 왕복 0.20%를 뺌).
+- 표본 안(2004~2016)·표본 밖(2017~) 따로. 파라미터는 지은이 기본값 그대로(고르지 않음 → 과적합 없음).
+  Supertrend는 파라미터 민감도 격자만 따로 보고.
+- 비교: 단순 보유(같은 종목 동일 가중), 기존 Picker 성격의 간단한 기준(200일선 위, RSI14<30, 12-1 모멘텀).
+- 추가 정보 확인: 날짜별 횡단면 순위 IC와, 기존 핵심 특징(12-1 모멘텀·200일선 거리·RSI14)을 빼고 남은 부분 IC.
+- 한계: 지금 S&P 500·상위 100 구성 종목만(생존 편향) — 절대 수익은 부풀고, 지표 사이 '상대 비교'가 주 목적.
+
+지표(원문 Pine 소스는 사이트에서 받지 못해 각 페이지에 적힌 계산 설명대로 다시 짬 — 결과에 '설명 기준 재구현'으로 표시)
+ 1 vacci   RedK DualTF Volume-Accelerated CCI — 거래량 가중 CCI(20, HLC3) + 주봉 CCI 맥락, 둘 다 0 위면 '정렬'
+ 2 kalman  Innovation Adaptive Kalman Filter Oscillator(jdehorty) — 예측 오차(innovation)로 '이상 움직임'(2.05배) 표시
+ 3 ttr     Trend Target Ribbon [BOSWaves] — ALMA(34) 기울기/ATR > 0.08 이고 종가가 ALMA ± 0.65σ 밴드 밖이면 추세 전환
+ 4 rsmk    TASC 2026.10 Katsanos 저위험 ETF 전략 — SPY 대비 상대강도(RSMK) 강세 속 눌림(RSI10<35) 매수, 30일·+25%·RSMK<−3 청산
+ 5 volctl  Vol-Control Fund Positioning(EdgeTools) — 변동성 목표 펀드 4종의 추정 주식 비중 백분위(시장 전체, SPY)
+ 6 dpr     Dual-Phase Reversal by DGT — 4봉 전 종가 비교 9카운트(모멘텀 소진) → 13카운트(최종 소진)
+ 7 st      Supertrend Parameter Sensitivity [LuxAlgo] — Supertrend(10,3) + 격자(ATR 7~14 × 배수 2~4)
+"""
+import argparse, datetime as dt, json, math, os, sys, time
+
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'core', 'data'))
+
+COST = 0.001          # 편도
+SPLIT = '2017-01-01'  # 표본 밖 시작
+HZ = (5, 20, 60)
+
+
+# ───────────── 자료 ─────────────
+def load(tickers, since, local=None):
+    """{t: DataFrame(o,h,l,c,v) 조정가 기준}. local이면 chart/data/t 320봉(코드 점검용)."""
+    out = {}
+    if local:
+        for t in tickers:
+            p = os.path.join(ROOT, 'chart', 'data', 't', t + '.json')
+            if not os.path.exists(p):
+                continue
+            ch = json.load(open(p))['chart']
+            df = pd.DataFrame({'o': ch['o'], 'h': ch['h'], 'l': ch['l'], 'c': ch['c'], 'v': ch['v']},
+                              index=pd.to_datetime(ch['t'], unit='s' if isinstance(ch['t'][0], (int, float)) else None))
+            df.index = df.index.normalize()
+            out[t] = df.dropna()
+        return out
+    import prices
+    res = prices.get_daily(tickers, since=since, app='tvpicks', allow_fetch=True, workers=8)
+    for t, rows in res.items():
+        if not rows or len(rows) < 300:
+            continue
+        df = pd.DataFrame(rows)
+        df['date'] = pd.to_datetime(df['date'])
+        df = df.set_index('date').sort_index()
+        for k in ('open', 'high', 'low', 'close', 'adjclose', 'volume'):
+            df[k] = pd.to_numeric(df[k], errors='coerce')
+        df = df.dropna(subset=['open', 'high', 'low', 'close'])
+        f = (df['adjclose'] / df['close']).fillna(1.0)
+        out[t] = pd.DataFrame({'o': df['open'] * f, 'h': df['high'] * f, 'l': df['low'] * f,
+                               'c': df['adjclose'].fillna(df['close']), 'v': df['volume'].fillna(0)})
+        out[t] = out[t][(out[t][['o', 'h', 'l', 'c']] > 0).all(axis=1)]
+    return out
+
+
+# ───────────── 공통 도구 ─────────────
+def ema(x, n):
+    return x.ewm(span=n, adjust=False).mean()
+
+
+def rma(x, n):
+    return x.ewm(alpha=1.0 / n, adjust=False).mean()
+
+
+def atr(d, n=14):
+    pc = d['c'].shift()
+    tr = pd.concat([d['h'] - d['l'], (d['h'] - pc).abs(), (d['l'] - pc).abs()], axis=1).max(axis=1)
+    return rma(tr, n)
+
+
+def rsi(c, n=14):
+    ch = c.diff()
+    up, dn = rma(ch.clip(lower=0), n), rma((-ch).clip(lower=0), n)
+    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+
+
+def alma(x, n=34, offset=0.85, sigma=6):
+    m = offset * (n - 1); s = n / sigma
+    w = np.exp(-((np.arange(n) - m) ** 2) / (2 * s * s)); w /= w.sum()
+    return x.rolling(n).apply(lambda a: float(np.dot(a, w)), raw=True)
+
+
+# ───────────── 1 VA-CCI ─────────────
+def va_cci(h, l, c, v, n=20):
+    tp = (h + l + c) / 3
+    vv = v.where(v > 0, 1.0)
+    vw = (tp * vv).rolling(n).sum() / vv.rolling(n).sum()
+    # 거래량 가중 평균 절대 편차(창 안 각 봉과 지금 평균의 차이)
+    tpa, va = tp.to_numpy(), vv.to_numpy(); vwa = vw.to_numpy()
+    md = np.full(len(tp), np.nan)
+    for i in range(n - 1, len(tp)):
+        a, w = tpa[i - n + 1:i + 1], va[i - n + 1:i + 1]
+        md[i] = np.sum(np.abs(a - vwa[i]) * w) / np.sum(w)
+    return (tp - vw) / (0.015 * pd.Series(md, index=tp.index).replace(0, np.nan))
+
+
+def ind_vacci(d):
+    cci = va_cci(d['h'], d['l'], d['c'], d['v'])
+    w = d.resample('W-FRI').agg({'h': 'max', 'l': 'min', 'c': 'last', 'v': 'sum'}).dropna()
+    wc = va_cci(w['h'], w['l'], w['c'], w['v'])
+    # 끝난 주의 값만: 그 주 금요일 값 → 다음 주 첫날부터. 주 마지막 거래일 종가에 이미 알 수 있으므로 그 날짜에 붙이고 앞으로 채움
+    last_day = d['c'].groupby(d.index.to_period('W-FRI')).apply(lambda s: s.index[-1])
+    wc.index = wc.index.to_period('W-FRI')
+    wmap = pd.Series(wc.values, index=[last_day.get(p) for p in wc.index]).dropna() if len(wc) else pd.Series(dtype=float)
+    wmap = wmap[wmap.index.notna()]
+    wctx = wmap.reindex(d.index).ffill()
+    align = ((cci > 0) & (wctx > 0)).astype(float)
+    ev = (align.diff() == 1)
+    return {'state': align, 'event_up': ev, 'score': cci.clip(-300, 300) / 100 + wctx.clip(-300, 300) / 100}
+
+
+# ───────────── 2 Kalman innovation ─────────────
+def ind_kalman(d, smooth=20, look=50, thr=2.05, damp=0.05):
+    z = np.log(d['c'].to_numpy())
+    n = len(z); x = np.array([z[0], 0.0]); P = np.eye(2)
+    F = np.array([[1, 1], [0, 1]]); H = np.array([1.0, 0.0])
+    q = 1.0 / (smooth ** 2)
+    innov = np.zeros(n); flag = np.zeros(n); lvl = np.zeros(n); slope = np.zeros(n)
+    hist = []
+    r0 = np.var(np.diff(z[:look + 1])) if n > look + 1 else 1e-4
+    R = r0
+    for i in range(n):
+        x = F @ x; P = F @ P @ F.T + q * R * np.array([[0.25, 0.5], [0.5, 1.0]])
+        e = z[i] - H @ x
+        base = np.var(hist[-look:]) if len(hist) >= 10 else r0
+        cen = np.mean(hist[-look:]) if len(hist) >= 10 else 0.0   # 추세 중심 맞추기
+        unusual = abs(e - cen) > thr * math.sqrt(max(base, 1e-12))
+        Rt = base + (damp * e * e if unusual else 0.0)
+        S = H @ P @ H + Rt; K = P @ H / S
+        x = x + K * e; P = (np.eye(2) - np.outer(K, H)) @ P
+        innov[i] = e; flag[i] = np.sign(e) if unusual else 0; lvl[i] = x[0]; slope[i] = x[1]
+        hist.append(e); R = base
+    idx = d.index
+    fl = pd.Series(flag, index=idx)
+    return {'state': (pd.Series(slope, index=idx) > 0).astype(float),
+            'event_up': fl > 0, 'event_dn': fl < 0,
+            'score': pd.Series(innov, index=idx) / pd.Series(innov, index=idx).rolling(look).std()}
+
+
+# ───────────── 3 Trend Target Ribbon ─────────────
+def ind_ttr(d, n=34, conf=0.65, mins=0.08, dev=20):
+    a = alma(d['c'], n); at = atr(d, 14)
+    sl = (a - a.shift(1)) / at
+    sd = d['c'].rolling(dev).std()
+    up = (sl > mins) & (d['c'] > a + conf * sd)
+    dn = (sl < -mins) & (d['c'] < a - conf * sd)
+    st = pd.Series(np.where(up, 1.0, np.where(dn, 0.0, np.nan)), index=d.index).ffill().fillna(0.0)
+    return {'state': st, 'event_up': st.diff() == 1, 'event_dn': st.diff() == -1, 'score': sl}
+
+
+# ───────────── 4 Katsanos RSMK (stock vs SPY) ─────────────
+def ind_rsmk(d, spy, rsbars=35):
+    s = spy['c'].reindex(d.index).ffill()
+    lr = np.log(d['c'] / s)
+    rs = 100 * ema(lr - lr.shift(rsbars), 4)
+    r10 = rsi(d['c'], 10)
+    e5, s15 = ema(d['c'], 5), d['c'].rolling(15).mean()
+    roc6 = s / s.shift(6) - 1
+    corr = d['c'].pct_change().rolling(60).corr(s.pct_change())
+    dv = (d['c'] * d['v']).rolling(5).mean()
+    entry = ((rs > rs.rolling(50).mean()) & (rs > 3) & (rs >= rs.rolling(4).max()) &
+             (r10.rolling(20).min() < 35) & (r10 > r10.shift(3)) & (rs < 25) & (e5 > s15.shift(5)) &
+             (((roc6 > -0.06) & (corr > 0.3)) | ((roc6 < -0.06) & (corr < -0.3))) & (dv > 1e7))
+    # 보유 상태: 들어간 뒤 30일·+25%·(상관>0.5 이고 RSMK가 −3 아래로) 중 먼저
+    c = d['c'].to_numpy(); en = entry.to_numpy(); rsa = rs.to_numpy(); co = corr.to_numpy()
+    st = np.zeros(len(c)); hold = 0; px = 0.0
+    for i in range(1, len(c)):
+        if hold:
+            hold += 1
+            if hold > 30 or c[i] >= px * 1.25 or (co[i] > 0.5 and rsa[i] < -3 <= rsa[i - 1]):
+                hold = 0
+            else:
+                st[i] = 1
+        elif en[i]:
+            hold, px, st[i] = 1, c[i], 1
+    return {'state': pd.Series(st, index=d.index), 'event_up': entry & ~entry.shift(1, fill_value=False), 'score': rs}
+
+
+# ───────────── 5 Vol-control 펀드 비중(시장) ─────────────
+def ind_volctl(spy, ief, target=0.10, cap=1.5, lag=2):
+    r = np.log(spy['c']).diff()
+    v1 = np.sqrt(np.maximum((r ** 2).ewm(alpha=0.06, adjust=False).mean(), (r ** 2).ewm(alpha=0.03, adjust=False).mean()) * 252)
+    v2 = np.sqrt((r ** 2).rolling(21).mean() * 252)
+    v3 = np.sqrt((r ** 2).rolling(63).mean() * 252)
+    b = np.log(ief['c'].reindex(spy.index).ffill()).diff()
+    pr = 0.6 * r + 0.4 * b
+    v4 = np.sqrt((pr ** 2).rolling(63).mean() * 252)
+    ex = [(target / v).clip(upper=cap) for v in (v1, v2, v3)] + [(target / v4).clip(upper=cap) * 0.6]
+    e = pd.concat(ex, axis=1).mean(axis=1).shift(lag)
+    pct = e.rolling(1260, min_periods=min(504, len(e) // 2)).apply(lambda a: (a[:-1] < a[-1]).mean() * 100, raw=True)
+    return e, pct
+
+
+# ───────────── 6 Dual-Phase(9·13) ─────────────
+def ind_dpr(d):
+    c, l, h = d['c'].to_numpy(), d['l'].to_numpy(), d['h'].to_numpy(); n = len(c)
+    bs = np.zeros(n, int); ss = np.zeros(n, int)
+    b9 = np.zeros(n, bool); s9 = np.zeros(n, bool); b13 = np.zeros(n, bool); s13 = np.zeros(n, bool)
+    bcd = scd = -1
+    for i in range(4, n):
+        bs[i] = bs[i - 1] + 1 if c[i] < c[i - 4] else 0
+        ss[i] = ss[i - 1] + 1 if c[i] > c[i - 4] else 0
+        if bs[i] == 9: b9[i] = True; bcd = 0; scd = -1
+        if ss[i] == 9: s9[i] = True; scd = 0; bcd = -1
+        if bcd >= 0 and i >= 2 and c[i] <= l[i - 2]:
+            bcd += 1
+            if bcd == 13: b13[i] = True; bcd = -1
+        if scd >= 0 and i >= 2 and c[i] >= h[i - 2]:
+            scd += 1
+            if scd == 13: s13[i] = True; scd = -1
+    I = d.index
+    return {'b9': pd.Series(b9, I), 's9': pd.Series(s9, I), 'b13': pd.Series(b13, I), 's13': pd.Series(s13, I),
+            'score': pd.Series(ss - bs, I).astype(float)}
+
+
+# ───────────── 7 Supertrend ─────────────
+def supertrend(d, n=10, m=3.0):
+    a = atr(d, n).to_numpy(); hl2 = ((d['h'] + d['l']) / 2).to_numpy(); c = d['c'].to_numpy()
+    up, dn = hl2 - m * a, hl2 + m * a
+    st = np.zeros(len(c)); fu, fd = up.copy(), dn.copy(); trend = 1
+    for i in range(1, len(c)):
+        fu[i] = max(up[i], fu[i - 1]) if c[i - 1] > fu[i - 1] else up[i]
+        fd[i] = min(dn[i], fd[i - 1]) if c[i - 1] < fd[i - 1] else dn[i]
+        if trend == -1 and c[i] > fd[i - 1]: trend = 1
+        elif trend == 1 and c[i] < fu[i - 1]: trend = -1
+        st[i] = 1.0 if trend == 1 else 0.0
+    return pd.Series(st, index=d.index)
+
+
+# ───────────── 평가 ─────────────
+def fwd_excess(d, spy, h):
+    """t일 신호 → t+1 시가 진입 → t+h 종가. SPY 같은 구간을 뺀 초과 수익."""
+    o1 = d['o'].shift(-1); ch = d['c'].shift(-h)
+    so1 = spy['o'].reindex(d.index).shift(-1); sch = spy['c'].reindex(d.index).shift(-h)
+    return (ch / o1 - 1) - (sch / so1 - 1)
+
+
+def period(ix):
+    return np.where(ix < pd.Timestamp(SPLIT), 'is', 'oos')
+
+
+def summarize_events(rows):
+    """rows: DataFrame(date, ex5, ex20, ex60, base…) — 월별 평균 → 월 단위 t값(겹침·종목 간 상관 줄임)."""
+    out = {}
+    for per in ('is', 'oos'):
+        r = rows[rows['per'] == per]
+        if len(r) < 30:
+            out[per] = {'n': int(len(r))}
+            continue
+        o = {'n': int(len(r))}
+        for h in HZ:
+            k = f'ex{h}'
+            rr = r.dropna(subset=[k])
+            x = rr[k] - 0.002                      # 왕복 비용
+            mm = x.groupby(rr['date'].dt.to_period('M')).mean()
+            se = mm.std(ddof=1) / math.sqrt(len(mm)) if len(mm) > 2 else np.nan
+            o[f'm{h}'] = round(float(x.mean() * 100), 3)
+            o[f'hit{h}'] = round(float((x > 0).mean() * 100), 1)
+            o[f't{h}'] = round(float(mm.mean() / se), 2) if se and se > 0 else None
+            o[f'lift{h}'] = round(float((rr[k].mean() - rr[f'b{h}'].mean()) * 100), 3)  # 같은 종목·같은 구간 아무 날 대비(비용 전)
+        out[per] = o
+    return out
+
+
+def port_stats(ret, expo=None):
+    ret = ret.dropna()
+    if len(ret) < 50:
+        return None
+    eq = (1 + ret).cumprod()
+    yrs = len(ret) / 252
+    cagr = eq.iloc[-1] ** (1 / yrs) - 1
+    vol = ret.std() * math.sqrt(252)
+    mdd = (eq / eq.cummax() - 1).min()
+    o = {'cagr': round(cagr * 100, 2), 'vol': round(vol * 100, 2), 'sharpe': round(ret.mean() / ret.std() * math.sqrt(252), 2) if ret.std() > 0 else None,
+         'mdd': round(mdd * 100, 2), 'calmar': round(cagr / abs(mdd), 2) if mdd < 0 else None}
+    if expo is not None:
+        o['expo'] = round(float(expo.reindex(ret.index).mean() * 100), 1)
+    return o
+
+
+def ic_table(panel, sig, ctrl, step=20):
+    """날짜별 횡단면 스피어만 IC(신호 vs 20일 초과)와 통제 뒤 부분 IC. step일마다 표본(겹침 없음)."""
+    dates = sorted(panel['date'].unique())[::step]
+    P = panel[panel['date'].isin(dates)]
+    res = {'is': [], 'oos': []}; part = {'is': [], 'oos': []}
+    for dte, g in P.groupby('date'):
+        g = g.dropna(subset=[sig, 'ex20'] + ctrl)
+        if len(g) < 50:
+            continue
+        rk = g[[sig, 'ex20'] + ctrl].rank()
+        per = 'is' if dte < pd.Timestamp(SPLIT) else 'oos'
+        res[per].append(rk[sig].corr(rk['ex20']))
+        X = np.column_stack([np.ones(len(rk))] + [rk[c].to_numpy() for c in ctrl])
+        beta, *_ = np.linalg.lstsq(X, rk[sig].to_numpy(), rcond=None)
+        resid = rk[sig].to_numpy() - X @ beta
+        part[per].append(np.corrcoef(resid, rk['ex20'].to_numpy())[0, 1])
+    def s(a):
+        a = np.array([x for x in a if np.isfinite(x)])
+        return {'ic': round(float(a.mean()), 4), 't': round(float(a.mean() / (a.std(ddof=1) / math.sqrt(len(a)))), 2), 'n': len(a)} if len(a) > 5 else None
+    return {per: {'ic': s(res[per]), 'partial': s(part[per])} for per in ('is', 'oos')}
+
+
+def main():
+    global SPLIT
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--since', default='2004-01-01')
+    ap.add_argument('--max', type=int, default=0)
+    ap.add_argument('--local', action='store_true', help='chart/data/t 320봉으로 코드만 점검')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'chart', 'db', 'tvpicks'))
+    ap.add_argument('--warm', type=int, default=250)
+    ap.add_argument('--split', default=SPLIT)
+    a = ap.parse_args()
+    SPLIT = a.split
+    W = a.warm
+    t0 = time.time()
+    U = json.load(open(os.path.join(ROOT, 'chart', 'db', 'universe.json')))
+    tick = [x['t'] for x in U['list'] if not x.get('auto')]
+    if a.max:
+        tick = tick[:a.max]
+    data = load(tick + ['SPY', 'IEF'], a.since, local=a.local)
+    spy = data.pop('SPY'); ief = data.pop('IEF', None)
+    if ief is None:
+        ief = spy.copy(); ief[:] = np.nan
+    print('종목', len(data), '기간', spy.index[0].date(), '~', spy.index[-1].date(), file=sys.stderr)
+
+    ev_rows = {k: [] for k in ('vacci_up', 'kalman_up', 'kalman_dn', 'ttr_up', 'ttr_dn', 'rsmk_up', 'dpr_b9', 'dpr_s9', 'dpr_b13', 'dpr_s13', 'base_rsi30', 'st_up', 'st_dn')}
+    states = {k: {} for k in ('bh', 'sma200', 'vacci', 'kalman', 'ttr', 'rsmk', 'st')}
+    grid = [(n, m) for n in (7, 10, 14) for m in (2.0, 3.0, 4.0)]
+    gstate = {g: {} for g in grid}
+    oo = {}
+    panel = []
+    for t, d in data.items():
+        if len(d) < W + 150:
+            continue
+        d = d[~d.index.duplicated()]
+        oret = d['o'].shift(-1) / d['o'] - 1         # 결정(t 종가) → 보유 t+1 시가 ~ t+2 시가: pos.shift(1) × 이 값의 shift(-1)
+        oo[t] = oret
+        ex = {h: fwd_excess(d, spy, h) for h in HZ}
+        base = {h: ex[h] for h in HZ}
+        sig = {}
+        try:
+            v = ind_vacci(d); k = ind_kalman(d); tr = ind_ttr(d); rk = ind_rsmk(d, spy); dp = ind_dpr(d); stt = supertrend(d)
+        except Exception as e:
+            print('건너뜀', t, e, file=sys.stderr); continue
+        sma = (d['c'] > d['c'].rolling(200).mean()).astype(float)
+        r14 = rsi(d['c'], 14)
+        evs = {'vacci_up': v['event_up'], 'kalman_up': k['event_up'], 'kalman_dn': k['event_dn'], 'ttr_up': tr['event_up'],
+               'ttr_dn': tr['event_dn'], 'rsmk_up': rk['event_up'], 'dpr_b9': dp['b9'], 'dpr_s9': dp['s9'], 'dpr_b13': dp['b13'],
+               'dpr_s13': dp['s13'], 'base_rsi30': (r14 < 30) & (r14.shift() >= 30), 'st_up': stt.diff() == 1, 'st_dn': stt.diff() == -1}
+        bmean = {h: base[h].groupby(period(d.index)).transform('mean') for h in HZ}
+        for name, e in evs.items():
+            e = e.fillna(False).astype(bool)
+            e.iloc[:W] = False      # 지표가 자리 잡기 전 1년 버림
+            ix = e[e].index
+            if len(ix) == 0:
+                continue
+            ev_rows[name].append(pd.DataFrame({'date': ix, 'per': period(ix), 't': t,
+                                               **{f'ex{h}': ex[h].reindex(ix).to_numpy() for h in HZ},
+                                               **{f'b{h}': bmean[h].reindex(ix).to_numpy() for h in HZ}}))
+        for name, s in (('bh', pd.Series(1.0, index=d.index)), ('sma200', sma), ('vacci', v['state']), ('kalman', k['state']),
+                        ('ttr', tr['state']), ('rsmk', rk['state']), ('st', stt)):
+            s = s.copy(); s.iloc[:W] = np.nan
+            states[name][t] = s
+        for g in grid:
+            s = supertrend(d, *g); s.iloc[:W] = np.nan; gstate[g][t] = s
+        mom = d['c'].shift(21) / d['c'].shift(252) - 1
+        dist = d['c'] / d['c'].rolling(200).mean() - 1
+        panel.append(pd.DataFrame({'date': d.index, 't': t, 'ex20': ex[20].to_numpy(), 'mom': mom.to_numpy(), 'dist': dist.to_numpy(),
+                                   'rsi': r14.to_numpy(), 'vacci': v['score'].to_numpy(), 'kalman': k['score'].to_numpy(),
+                                   'ttr': tr['score'].to_numpy(), 'rsmk': rk['score'].to_numpy(), 'dpr': dp['score'].to_numpy()}))
+
+    R = {'asof': spy.index[-1].date().isoformat(), 'since': a.since, 'n_tickers': len(oo), 'split': SPLIT, 'cost_oneway': COST,
+         'note': '지금 구성 종목(생존 편향) · 신호 t 종가 → t+1 시가 체결 · 원문 Pine 대신 설명 기준 재구현', 'events': {}, 'states': {}, 'grid': {}, 'ic': {}}
+    for name, L in ev_rows.items():
+        if L:
+            R['events'][name] = summarize_events(pd.concat(L, ignore_index=True))
+
+    O = pd.DataFrame(oo)
+    def strat(stmap):
+        S = pd.DataFrame(stmap).reindex(O.index)
+        pos = S.shift(1)                                  # t 종가 결정 → t+1 시가부터 보유
+        valid = pos.notna() & O.shift(-1).notna()
+        r = (pos * O.shift(-1)).where(valid)               # 보유 구간 t+1 시가 → t+2 시가
+        turn = S.diff().abs().shift(1).where(valid).fillna(0)
+        net = r - turn * COST
+        port = net.sum(axis=1) / valid.sum(axis=1).replace(0, np.nan)   # 종목 동일 가중(빠진 돈은 현금 0%)
+        expo = pos.where(valid).sum(axis=1) / valid.sum(axis=1).replace(0, np.nan)
+        return port, expo
+    for name, stmap in states.items():
+        p, e = strat(stmap)
+        R['states'][name] = {per: port_stats(p[m], e[m]) for per, m in (('is', p.index < SPLIT), ('oos', p.index >= SPLIT))}
+    for g, stmap in gstate.items():
+        p, e = strat(stmap)
+        R['grid'][f'{g[0]}x{g[1]:g}'] = {per: port_stats(p[m], e[m]) for per, m in (('is', p.index < SPLIT), ('oos', p.index >= SPLIT))}
+
+    # 시장 전체: vol-control 비중 백분위 구간별 SPY 앞으로 20·60일 수익·최대 낙폭
+    ex_, pct = ind_volctl(spy, ief)
+    c = spy['c']
+    f20, f60 = c.shift(-20) / c - 1, c.shift(-60) / c - 1
+    fdd = pd.Series([(c.iloc[i + 1:i + 61].min() / c.iloc[i] - 1) if i + 61 <= len(c) else np.nan for i in range(len(c))], index=c.index)
+    zone = pd.cut(pct, [-1, 10, 90, 101], labels=['낮음(≤10)', '보통', '높음(≥90)'])
+    vt = {}
+    for per, m in (('is', c.index < SPLIT), ('oos', c.index >= SPLIT)):
+        g = pd.DataFrame({'z': zone[m], 'f20': f20[m], 'f60': f60[m], 'dd': fdd[m]}).dropna()
+        vt[per] = {str(z): {'n': int(len(x)), 'f20': round(x['f20'].mean() * 100, 2), 'f60': round(x['f60'].mean() * 100, 2),
+                            'dd60': round(x['dd'].mean() * 100, 2), 'dd60_bad': round((x['dd'] < -0.10).mean() * 100, 1)}
+                   for z, x in g.groupby('z', observed=True)}
+    R['volctl'] = vt
+    R['volctl_now'] = {'expo': round(float(ex_.iloc[-1]) * 100, 1) if np.isfinite(ex_.iloc[-1]) else None,
+                       'pct': round(float(pct.iloc[-1]), 1) if np.isfinite(pct.iloc[-1]) else None}
+
+    P = pd.concat(panel, ignore_index=True)
+    for s in ('vacci', 'kalman', 'ttr', 'rsmk', 'dpr', 'mom', 'dist', 'rsi'):
+        ctrl = [x for x in ('mom', 'dist', 'rsi') if x != s]
+        R['ic'][s] = ic_table(P, s, ctrl)
+    R['took_s'] = round(time.time() - t0)
+    os.makedirs(a.out, exist_ok=True)
+    json.dump(R, open(os.path.join(a.out, 'result.json' if not a.local else 'result_local.json'), 'w'), ensure_ascii=False, indent=1)
+    print('끝', R['took_s'], '초', file=sys.stderr)
+
+
+if __name__ == '__main__':
+    main()
