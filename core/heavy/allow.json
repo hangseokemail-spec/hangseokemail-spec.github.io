@@ -70,6 +70,14 @@
    ],
    "timeout_min": 90,
    "note": "변곡점 2차(prereg2.json) 시장(SPY) 시점, 결과 chart/db/turnpts/result_mkt.json"
+  },
+  "turnpts_ref_bundle": {
+   "cmd": "pip install -q pandas numpy && python3 chart/tools/xref.py --bundle",
+   "paths": [
+    "chart/db/turnpts"
+   ],
+   "timeout_min": 90,
+   "note": "2026-12-14 변곡점 '참고(검증 미달)' 표시(ref_final.md 2절) — 매수 보류 묶음(넷 중 하나라도, 20거래일 간격) 기술 통계 한 번(표시용 참고, 판정·N에 안 넣음), 결과 chart/db/turnpts/ref_bundle.json. 정기 반복 금지"
   }
  }
 }
