@@ -107,7 +107,7 @@
         "20:43"
       ],
       "model": "work",
-      "result": "리서치카드 시트 + 요약 core/b/results/<날짜>/A한도-vooy-take.md",
+      "result": "리서치카드 시트 + 요약 core/b/results/<날짜>/A한도-vooy-take-<시각>.md",
       "todo": [
         "계정 A 예약 「Vooy 리포트 카드 받기」(trig_01KotVEhCDoMrmxFRT23pYCQ) 지시와 같게 — Vooy 결과를 숫자 검증 뒤 리서치카드 시트로. 이미 받았으면 건너뜀(20:43은 18:43에 못 받은 몫만)."
       ]
@@ -120,7 +120,7 @@
         "21:17"
       ],
       "model": "judge",
-      "result": "주문서가 정한 자리 + 요약 core/b/results/<날짜>/A한도-order-exec.md",
+      "result": "주문서가 정한 자리 + 요약 core/b/results/<날짜>/A한도-order-exec-<시각>.md",
       "todo": [
         "계정 A 예약 「주문서 실행기·우편함」(trig_01P11CDU8MKN8HUG4bZ9azLb)과 같게 — core/orders/의 '실행: A 실행기' 미처리 주문과 hq 우편함 처리. 석스님 PC가 필요한 일(RISE·Paper X)은 하지 않고 hq 편지로 남긴다.",
         "판단이 필요한 주문은 결과에 '제 안: A'로 적고 전략실 판정을 기다리지 않는다(CHANNEL 3-1)."
@@ -136,7 +136,7 @@
         "21:37"
       ],
       "model": "work",
-      "result": "seoks-ledger command/outbox/ + 요약 core/b/results/<날짜>/A한도-command-pickup.md",
+      "result": "seoks-ledger command/outbox/ + 요약 core/b/results/<날짜>/A한도-command-pickup-<시각>.md",
       "todo": [
         "계정 A 예약 「지휘 결과 줍기」(trig_01AkR98HZjKHNBAFb11G7rmz)와 같게 — seoks-ledger(add_repo push)의 `command/tools/pickup.py`로 지메일 [지휘:<이름>] 답을 outbox/로. 4시간마다 한 번이라 그 사이 몫을 한꺼번에.",
         "지메일 연결이 없으면 '연결 없음'으로 닫는다. 내용은 허브로 옮기지 않는다."

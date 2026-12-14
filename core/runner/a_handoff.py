@@ -116,14 +116,15 @@ def plan(hub, now):
 def body(job, at, now, lim):
     day = at.strftime('%Y%m%d')
     when = '바로'
-    todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat())}' for i, t in enumerate(job.get('todo', []), 1))
+    hm = at.strftime('%H%M')   # <시각> — 하루 여러 번 도는 몫의 회차별 결과 파일(두 번째 시각 8)
+    todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat()).replace("<시각>", hm)}' for i, t in enumerate(job.get('todo', []), 1))
     return (f'# A한도 넘김 — {job.get("name", job["id"])} ({at:%m/%d})\n'
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
             f'- 할 때: {when}\n'
             f'- 급함: 즉시\n'
             f'- 실행: B 먼저(막히면 API 실행기)\n'
             f'- 모델: {job.get("model", "judge")}\n'
-            f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day)}\n'
+            f'- 결과 둘 곳: {job.get("result", "core/b/results/<날짜>/").replace("<날짜>", day).replace("<시각>", hm)}\n'
             f'- 까닭: core/a/LIMIT.json 계정 A 한도 표시(until {lim:%m/%d %H:%M}) — 원래 A 예약 {job["at"]} 몫. '
             f'A 예약이 이미 해냈으면(결과가 있으면) 처리 줄만 달고 닫는다.\n'
             f'- 할 일:\n{todo}\n'
