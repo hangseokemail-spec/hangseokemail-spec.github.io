@@ -217,8 +217,11 @@ def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
         return 0
 
 
-# ───────────── 텔레그램(종목·비중 없이 — 단 '가까워짐'은 12/13부터 행동 요령 내용까지, 석스님 개인 채팅) ─────────────
+# ───────────── 텔레그램(종목·비중 없이 — 단 선에 닿은 트리거는 12/15부터 할 일까지, 석스님 개인 채팅. '가까워짐'은 12/15부터 보내지 않음) ─────────────
 def tg_text(batch):
+    fire = [a['tg'] for a in batch if a.get('kind') == 'trigger' and a.get('tg') and '다시' not in str(a.get('title') or '')][:5]
+    if fire:   # 12/15 석스님 "기준선에 오면 연락하자" — 선에 닿은 트리거는 무엇이 닿았고 지금 무엇을 하는지까지(개인 채팅, 장부 'tg' 칸)
+        return '자산관리사: 걸어 둔 선에 닿음 — 지금 할 일\n' + '\n'.join('· ' + b for b in fire) + '\n(seoks.app/wealth/#act)'
     if any(a.get('loud') or a.get('kind') == 'trigger' for a in batch):
         return '자산관리사: 행동 알림 — 앱에서 확인 (seoks.app/wealth/)'
     if any(a.get('kind') == 'near' for a in batch):   # 12/11 '가까워짐' · 12/13 대행 H7: 석스님 개인 채팅이라 행동 요령 내용까지(장부 'tg' 칸)

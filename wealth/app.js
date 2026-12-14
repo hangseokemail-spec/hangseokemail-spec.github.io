@@ -14,7 +14,8 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261214b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel } from './panels.js?v=20261214f';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick } from './panels.js?v=20261215a';
+import { pull as pullLive, live } from './live.js?v=20261215a';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261214b';
 
@@ -114,7 +115,7 @@ function refreshPrices() {
   if (pricing) return pricing;
   pricing = (async () => {
     const keys = [...new Set(D.accounts.flatMap((a) => (a.holdings || []).map((h) => h.key)))];
-    if (!keys.length) return;
+    if (!keys.length && !BOOK.data) return;
     let fresh = false;
     if (Date.now() - fxAt > 18e5) { try { await refreshFx(); fxAt = Date.now(); } catch { /* 다음에 다시 */ } }
     /* 1) 시세 DB 새 판(바뀌지 않았으면 304) */
@@ -126,20 +127,18 @@ function refreshPrices() {
     } catch { /* 지금 값 그대로 */ }
     /* 2) 국내 개별주는 시세 목록 값이 비어 있을 수 있어 전 종목 목록 값으로 채움 */
     try { const kr = await ensureKrAll(); for (const k of keys) { const it = assetInfo(k), v = kr.get(k); if (it && !it.p && v?.price) it.p = v.price; } } catch { /* 없음 */ }
-    /* 3) 장중 값 */
-    if (location.origin === 'https://seoks.app') {
-      const items = keys.map((k) => assetInfo(k)).filter((x) => x?.y);
-      for (let i = 0; i < items.length; i += 100) {
-        try {
-          const part = items.slice(i, i + 100);
-          const q = (await (await fetch(`${QSRV}/quote?t=${encodeURIComponent(part.map((x) => x.y).join(','))}`, { cache: 'no-store' })).json()).q || {};
-          for (const it of part) {
-            const v = q[it.y.toUpperCase()]; if (!v || !(v[0] > 0)) continue;
-            const d = ymdIn(v[2], it.m === 'KR' ? 'Asia/Seoul' : 'America/New_York');
-            if (d >= (it.e || 0)) Object.assign(it, { p: v[0], pp: v[3] > 0 ? v[3] : it.pp, e: d });
-          }
-        } catch { /* 서버가 안 되면 저장된 시세 */ }
+    /* 3) 지금 값 — 보유 + 걸어 둔 트리거 대상 + 추천 비교(포트 종목·추천 종목·SPY·QQQ)를 한 번에(12/15 석스님 "시세 빠르게") */
+    const cmp = BOOK.data?.perf?.model?.compare;
+    const extra = [...(BOOK.data?.triggers || []).filter((t) => !t.state || /대기|발동/.test(t.state)).map((t) => t.target),
+      ...(cmp?.items || []).flatMap((it) => Object.keys(it.lw || {}))];
+    if (await pullLive([...keys, ...extra], (k) => assetInfo(k) || infoOf(k))) {
+      for (const k of keys) {
+        const it = assetInfo(k), q = live(k);
+        if (!it || !q) continue;
+        const d = +q.d.replace(/-/g, '');
+        if (d >= (it.e || 0)) Object.assign(it, { p: q.p, pp: q.pc > 0 ? q.pc : it.pp, e: d });
       }
+      fresh = true;
     }
     if (fresh) pricedAt = new Date(); /* 시세를 실제로 받아 본 때만 */
   })().finally(() => { pricing = null; });
@@ -154,6 +153,8 @@ async function tickPrices() {
   if (document.hidden || !currentUser()) return;
   await refreshPrices();
   if (tab === 'account' && $('#live') && !$('#renF')) drawLive(); /* 이름 고치는 중엔 다시 그리지 않음 */
+  if (tab === 'act') refreshAct(main);   /* 12/15 행동 요령 거리·단계·말을 지금 값으로 */
+  if (tab === 'pick') refreshPick(main); /* 12/15 추천 수익률 비교·추천 뒤 숫자를 지금 값으로 */
 }
 
 // ------------------------------------------------------------------ 계산
@@ -942,7 +943,7 @@ async function boot() {
   window.onhashchange = () => show(location.hash.slice(1));
   await show(location.hash.slice(1) || 'account');
   /* 2판: 장부 먼저(못 보낸 것 보내고 → 받아서 다시 그림), 그다음 시세 */
-  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) show(tab); })();
+  (async () => { await flushOutbox(D, saveD).catch(() => 0); if (await syncBook().catch(() => false)) { await show(tab); tickPrices().catch(() => {}); } })();   /* 12/15 장부가 오면 트리거·추천 종목 지금 값도 바로 */
   refreshPrices().catch(() => {}).then(() => serverLink()).catch(() => {});
   /* 시세: 장중(미국·국내)이면 1분마다, 장 밖이면 5분마다 — 보는 순간 가장 최근 값 */
   let lastTick = Date.now();

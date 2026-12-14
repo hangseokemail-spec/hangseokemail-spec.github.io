@@ -432,3 +432,12 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 .cmpsvg{width:100%;height:auto;margin-top:12px;display:block}
 .cmpsvg .ax{font-size:12px;fill:var(--sub)}
 .cmp .stl{font-size:11px;color:var(--sub);margin-inline-start:4px;white-space:nowrap}
+/* 12/15 행동 요령 단계(기다림·준비·지금·지나침·되돌아옴) — 지금 값으로 1분마다 다시 잼(panels.js refreshAct) */
+.pill.stg.far{background:var(--line);color:var(--ink)}
+.pill.stg.near{background:color-mix(in srgb,var(--mid) 22%,transparent);color:#8a5d0e}
+.pill.stg.hit,.pill.stg.past{background:#c8102e;color:#fff;font-weight:700}
+.pill.stg.back{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.pill.stg.watch{background:none;border:1px dashed var(--line);color:var(--ink)}
+.sayline{display:inline-block;margin-top:2px;line-height:1.5}
+.sayline.hit,.sayline.past{font-weight:700}
+.fire .sayline{font-size:16px}

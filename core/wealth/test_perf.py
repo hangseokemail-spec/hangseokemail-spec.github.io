@@ -115,6 +115,27 @@ def test_compare_doc():
     assert any(m['id'] == 'NEW' and '기다림' in m['why'] for m in c2['missing']) and not any(m['id'] == 'ZZZ' for m in c2['missing'])
 
 
+def test_compare_live_basis():
+    """12/15 — 화면이 장중 값을 얹을 바탕: 포트는 기준일 종가 비중(lw, 현금 몫 1−합)·종가(lp), 종목·지수는 {자기: 1}."""
+    p = P.Px({**px().p, 'QQQ': dict(zip(DAYS, [200, 202, 204, 206, 210]))})
+    ev = [{'at': '2026-12-09T20:00+09:00', 'weights': {'AAA': 0.5, 'BBB': 0.3}, 'ref': 'j1'}]
+    st = {}
+    rows, trades, _, _ = P.run_port(ev, p, DAYS, DAYS[-1], state_out=st)
+    assert st['day'] == DAYS[-1] and abs(st['val'] - rows[-1]['nav']) < 1e-3, st
+    j = {'at': '2026-12-09T20:00+09:00', 'model_ports': [{'direction': '공격', 'holdings': [{'ticker': 'AAA', 'weight': 50}, {'ticker': 'BBB', 'weight': 30}]}]}
+    c = P.compare_doc('/nonexistent', {'blank-all-atk2': rows}, {'blank-all-atk2': trades}, [], p, DAYS, DAYS[-1], '2026-12-14',
+                      judgment=j, states={'blank-all-atk2': st})
+    ids = {it['id']: it for it in c['items']}
+    pt = ids['blank-all-atk2']
+    assert set(pt['lw']) == {'AAA', 'BBB'} and 0.7 < sum(pt['lw'].values()) < 0.9, pt.get('lw')   # 현금 20% 남짓
+    val = P.Px.at(p, 'AAA', DAYS[-1])
+    assert pt['lp']['AAA'] == round(val, 4)
+    assert ids['SPY']['lw'] == {'SPY': 1.0} and ids['SPY']['lp']['SPY']
+    # 재생: 지금 값 = 기준일 종가면 오늘 점 = 끝값
+    k = sum(w * 1.0 for w in pt['lw'].values()) + (1 - sum(pt['lw'].values()))
+    assert abs(k - 1) < 1e-9
+
+
 if __name__ == '__main__':
     n = 0
     for k, f in list(globals().items()):

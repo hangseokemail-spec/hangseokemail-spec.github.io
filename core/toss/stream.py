@@ -108,6 +108,9 @@ def market_open(now=None):
 def symbols():
     from collect import MARKET_ETF, us_universe
     first = list(MARKET_ETF)
+    # 12/15 석스님 "자산관리사 시세 빠르게" — 자산관리사 트리거 대상·보유·추천 포트(비공개 장부 wealth/live_syms.json, 미국 것만) 맨 앞
+    for lp in (os.path.join(ROOT, 'repos', 'all', 'seoks-ledger@main', 'wealth', 'live_syms.json'),):
+        first += [x for x in ((jload(lp, {}) or {}).get('syms') or []) if '.' not in x or x.endswith(('.A', '.B'))]
     first += (jload(os.path.join(HUB, 'core/model/universe.json'), {}) or {}).get('etf', [])
     # 규칙 모델 셋 보유(core/model/target/live·today.json)는 12/8 모델 셋 폐지로 뺌 — ETF 묶음(universe.json)과 TOP100만
     first += [x['t'] for x in (jload(os.path.join(HUB, 'chart/data/index.json'), {}) or {}).get('list', []) if x.get('top')]

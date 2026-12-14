@@ -27,8 +27,19 @@
 '가까워짐'(가격 문턱 3% 안) → 장부 알림 kind 'near'(중) — 같은 트리거(구간)는 하루 한 번(12/13 대행 H7, 석스님 12/11 텔레그램 지시).
   앱 푸시 제목·본문엔 종목 없이, 장부 알림 'tg' 칸에 행동 요령 내용(대상·지금 값·문턱·거리·할 일)을 적어 wealth-push가 석스님 텔레그램 개인 채팅으로만 보낸다.
 장부 항목 칸: side(buy|sell)·account·from_pct·to_pct — 판단 쪽이 씀(없으면 화면이 행동 글로 어림).
+
+12/15 석스님 06:27 "추천 수익률, 시세, 행동요령 모두 시세 빠르게 … 데이터풀에 데이터 들어오면 자동연동 … 미리 걸어둔 기준에 따라
+행동요령 말이 달라지게 … 텔레그램 알림은 미리 주지 말고 기준선에 오면 연락":
+  · 장중(미국·국내) 1분마다 돎 — 새 시세(풀 quote.json·토스 웹소켓·국내는 야후 spark 직접)가 없으면 `fresh` 검사가 건너뜀.
+  · 국내 6자리 종목(069500 등)은 풀 기호(069500.KS — Stock 시세 목록 y)로 바꿔 잼(전에는 시세를 못 찾아 영영 안 울렸음).
+  · 단계(stage) far(멀리)·near(3% 안)·hit(닿음·발동)·past(닿은 뒤 past_pct% 넘게 더 감)와 그 단계의 말(say_now).
+    판단 쪽이 트리거에 say {far, near, hit, past}(자리표 {d} {lv} {now} {action})·past_pct를 적으면 그 말, 없으면 코드 기본 말.
+    화면(wealth/panels.js stageOf·sayOf)도 같은 규칙을 장중 1분 시세로 다시 잰다.
+  · '가까워짐'은 화면 표시만 — 앱 푸시·텔레그램·hq 편지 없음. 알림은 선에 닿아 발동할 때만(텔레그램에 할 일까지).
+  · 바뀐 게 시세 칸(measure·checked 등)뿐이면 15분에 한 번만 장부를 씀(1분마다 커밋하지 않게).
+  · 풀·토스 구독 목록 wealth/live_syms.json(비공개 — 트리거 대상·보유·추천 포트 종목, 풀 기호)을 바뀔 때만 씀.
 """
-import argparse, datetime as dt, json, os, sys
+import argparse, datetime as dt, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -66,6 +77,148 @@ def stale_accounts(L):
     except Exception as e:   # 판정 못 하면 표시 없이 예전처럼(경보는 port_sync audit·wealth-fresh가 맡음)
         print(f'포트 판정 못 함: {type(e).__name__}', file=sys.stderr)
         return set()
+
+KR_CODE = re.compile(r'^\d[0-9A-Z]{5}$')   # 국내 종목 코드(069500·0123A0) — 풀 기호는 .KS/.KQ
+_YMAP = None
+
+
+def pool_sym(target, hub=None):
+    """트리거 대상 → 공동 시세 풀 기호. 국내 6자리는 Stock 시세 목록(stock/data/universe.json)의 y(069500.KS), 없으면 .KS."""
+    global _YMAP
+    t = str(target or '').strip().upper()
+    if not KR_CODE.match(t):
+        return t
+    if _YMAP is None:
+        _YMAP = {}
+        try:
+            u = B.load(os.path.join(hub or B.HUB, 'stock', 'data', 'universe.json'), {}) or {}
+            _YMAP = {str(x.get('k')).upper(): x.get('y') for x in u.get('items') or [] if x.get('k') and x.get('y')}
+        except Exception:  # noqa: BLE001
+            _YMAP = {}
+    return _YMAP.get(t) or t + '.KS'
+
+
+def kr_open(t):
+    """국내 정규장(09:00~15:30 KST, 주말·휴장일 빼고) — 동시호가 뒤 5분까지."""
+    if t.weekday() >= 5:
+        return False
+    try:
+        sys.path.insert(0, os.path.join(B.HUB, 'core', 'data'))
+        import prices as P
+        if t.date().isoformat() in (P.calendar().get('kr') or {}).get('closed', []):
+            return False
+    except Exception:  # noqa: BLE001
+        pass
+    m = t.hour * 60 + t.minute
+    return 9 * 60 <= m <= 15 * 60 + 35
+
+
+def us_open(t):
+    try:
+        sys.path.insert(0, os.path.join(B.HUB, 'core', 'data'))
+        import prices as P
+        return bool(P.us_market_open(t))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+# ───────────── 단계와 그 단계의 말(12/15 석스님 "미리 걸어둔 기준에 따라 행동요령 말이 달라지게") ─────────────
+STAGE_KO = {'far': '기다림', 'near': '준비', 'hit': '지금', 'past': '지나침', 'back': '되돌아옴', 'watch': '직접 확인'}
+PAST_PCT = 5.0
+SAY_DEFAULT = {
+    'far': '{lv}까지 {d}% {way} — 지금은 아무것도 안 함. 닿으면: {action}',
+    'near': '선까지 {d}%({lv}) — 주문을 미리 준비{plan}. 닿으면 바로: {action}',
+    'hit': '선에 닿음({now}) — 지금 할 일: {action}',
+    'past': '선을 {d}% 넘어 더 감({now}) — 안 했으면 지금: {action}. 했으면 더 하지 않음(더 하려면 새 판단)',
+    'back': '발동 뒤 선 밖으로 {d}% 되돌아옴({now}) — 했으면 그대로, 안 했으면 다시 닿을 때: {action}',
+    'watch': '코드가 못 재는 조건 — 숫자가 나오면 판단 쪽이 적음. 그때 할 일: {action}',
+}
+
+
+def plan_of(x):
+    """'준비' 단계 말에 끼우는 주문 크기 — 계좌·몇 %→몇 %(판단 쪽 칸). 없으면 ''."""
+    a, f, t_ = x.get('account'), x.get('from_pct'), x.get('to_pct')
+    if f is None or t_ is None:
+        return ''
+    try:
+        f, t_ = float(f), float(t_)
+    except (TypeError, ValueError):
+        return ''
+    g = lambda v: f'{v:g}'  # noqa: E731
+    return f"({(str(a) + ' ') if a else ''}{g(f)}%→{g(t_)}%)"
+
+
+def reached(cond, m):
+    """가격 문턱으로 바꾼 조건에 지금 값이 닿았나(measure 기준 — 화면 reached()와 같은 규칙). 모르면 None."""
+    if not isinstance(cond, dict) or m.get('kind') != 'price' or m.get('now') is None:
+        return None
+    p, ty = float(m['now']), cond.get('type')
+    if ty == 'price_range' and m.get('lo') is not None and m.get('hi') is not None:
+        return float(m['lo']) <= p <= float(m['hi'])
+    lv = m.get('level')
+    if lv is None:
+        return None
+    if ty == 'price_above' or (ty == 'ma_gap' and cond.get('op', '>=') in ('>=', '>', 'ge', '이상')):
+        return p >= float(lv)
+    return p <= float(lv)
+
+
+def _fmt(v):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return '?'
+    return f'{v:,.0f}' if abs(v) >= 1000 else f'{v:,.2f}'
+
+
+def stage_of(x, m):
+    """→ (단계, %). far·near = 선까지 남은 %, hit = 닿음(넘어선 %), past = 닿은 뒤 past_pct% 넘게 더 감,
+    back = 발동했는데 지금은 선 밖으로 되돌아옴(벗어난 %), watch = 가격으로 못 잼."""
+    if not isinstance(m, dict) or m.get('kind') != 'price' or m.get('now') is None or m.get('dist_pct') is None:
+        return 'watch', None
+    d = float(m['dist_pct'])
+    r = reached(x.get('cond'), m)
+    fired = '발동' in str(x.get('state') or '')
+    if r:
+        lv = m.get('level')
+        over = 0.0 if (x.get('cond') or {}).get('type') == 'price_range' or not lv else abs((float(m['now']) / float(lv) - 1) * 100)
+        try:
+            pp = float(x.get('past_pct') or PAST_PCT)
+        except (TypeError, ValueError):
+            pp = PAST_PCT
+        return ('past' if over >= pp else 'hit'), round(over, 1)
+    if fired:
+        return 'back', abs(d)
+    return ('near' if abs(d) <= NEAR_PCT else 'far'), abs(d)
+
+
+def say_of(x, m, st=None, d=None):
+    """그 단계의 말 — 판단 쪽 say[단계]가 있으면 그것, 없으면 기본. 자리표 {d} {lv} {now} {action} {way} {plan}."""
+    if st is None:
+        st, d = stage_of(x, m)
+    tpl = ((x.get('say') or {}) if isinstance(x.get('say'), dict) else {}).get(st) or SAY_DEFAULT.get(st) or ''
+    lv = m.get('level') if isinstance(m, dict) else None
+    if isinstance(m, dict) and m.get('lo') is not None and m.get('hi') is not None:
+        lvs = f"{_fmt(m['lo'])}~{_fmt(m['hi'])}"
+    else:
+        lvs = _fmt(lv) if lv is not None else '?'
+    way = '더 올라야' if (m or {}).get('dist_pct') is not None and m['dist_pct'] > 0 else '더 내려야'
+    try:
+        return tpl.format(d=f'{(d or 0):.1f}', lv=lvs, now=_fmt((m or {}).get('now')), action=str(x.get('action') or '(할 일 칸 비어 있음)'), way=way, plan=plan_of(x))
+    except (KeyError, IndexError, ValueError):
+        return tpl
+
+
+VOLATILE = ('measure', 'distance', 'checked', 'stage', 'say_now', 'near_at')
+
+
+def _stable(trs):
+    """시세 따라 늘 바뀌는 칸을 뺀 모양 — 이것만 같으면 15분 안엔 다시 쓰지 않음."""
+    return _key([{k: v for k, v in x.items() if k not in VOLATILE} if isinstance(x, dict) else x for x in trs])
+
+
+WRITE_EVERY_MIN = 15
+
 
 IND = ('vix', 'a50', 'fg', 'top_score', 'margin_dd')
 MARGIN_FRESH_DAYS = 70   # 월간 발표(한 달 늦게) — 마지막 달 1일이 70일 안이면 신선
@@ -281,6 +434,18 @@ def near_tg(x, m, rec=None):
             + (f"\n  기한: {x.get('until')}" if x.get('until') else ''))
 
 
+def fire_tg(x, m, now_s, rec=None):
+    """발동 텔레그램(석스님 개인 채팅 — 12/15 "기준선에 오면 연락") — 무엇이 닿았고 지금 무엇을 하나. 장부 alerts.jsonl에만 적힘."""
+    sd = side_of(x)
+    head = f"{'사자' if sd == 'buy' else '줄이자' if sd == 'sell' else '확인'} — {x.get('target')} {now_s}"
+    lab = x.get('label') or ''
+    return (head + (f" · {lab}" if lab else '') + ma_line(x, rec)
+            + f"\n  {x.get('say_now') or ''}"
+            + (f"\n  안 하면: {x.get('if_not')}" if x.get('if_not') else '')
+            + (f"\n  근거: {str(x.get('basis'))[:160]}" if x.get('basis') else '')
+            + (f"\n  계좌 비중 {x.get('from_pct')}% → {x.get('to_pct')}%" if x.get('from_pct') is not None and x.get('to_pct') is not None else ''))
+
+
 def side_of(x):
     """사기·팔기 — 장부 side가 우선, 없으면 행동 글로 어림."""
     s = x.get('side')
@@ -293,27 +458,42 @@ def side_of(x):
 
 
 def quotes(hub, L, syms, t):
+    """시세: 일봉(풀) + 지금 값(장중이면 토스 웹소켓 → 풀 quote.json → 그 시장이 열려 있고 풀에 없으면 야후 spark 직접).
+    대상 이름(069500)으로 돌려줌 — 풀 기호(069500.KS)는 안에서만."""
     q = {'px': {}, 'bars': {}, 'ind': {}, 'eps': {}}
     sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+    ps = {s: pool_sym(s, hub) for s in syms}
+    back = {}
+    for s, p in ps.items():
+        back.setdefault(p, s)
     try:
         import prices as P
-        r = P.get_daily(syms, since=(t.date() - dt.timedelta(days=400)).isoformat(), app='wealth', allow_fetch=False)
-        q['bars'] = {k: list(v) for k, v in r.items()}
+        r = P.get_daily(sorted(set(ps.values())), since=(t.date() - dt.timedelta(days=400)).isoformat(), app='wealth', allow_fetch=False)
+        q['bars'] = {s: list(r[ps[s]]) for s in syms if ps[s] in r}
         q['px_date'], q['live'] = {}, set()
         for k, v in q['bars'].items():
             c = T.closes(v)
             if c:
                 q['px'][k] = c[-1]
                 q['px_date'][k] = str((T.valid(v)[-1] or {}).get('date') or '')[:10]
-        try:
-            lv = P.get_quote(syms, max_age_min=20, app='wealth', allow_fetch=False)
-            for k, v in (lv.items() if hasattr(lv, 'items') else []):
-                p = v.get('price') if isinstance(v, dict) and not v.get('stale') else None
-                if p:
-                    q['px'][k] = float(p)
-                    q['live'].add(k)
-        except Exception:  # noqa: BLE001
-            pass
+        uo, ko = us_open(t), kr_open(t)
+        groups = (([p for p in set(ps.values()) if P.market_of(p) == 'us'], uo),
+                  ([p for p in set(ps.values()) if P.market_of(p) == 'kr'], ko))
+        for part, opened in groups:
+            if not part:
+                continue
+            try:
+                lv = P.get_quote(part, max_age_min=5, app='wealth', allow_fetch=opened)
+                for k, v in (lv.items() if hasattr(lv, 'items') else []):
+                    p = v.get('price') if isinstance(v, dict) and not v.get('stale') else None
+                    if p:
+                        for s in syms:
+                            if ps[s] == k:
+                                q['px'][s] = float(p)
+                                q['live'].add(s)
+                        q.setdefault('src', {})[back.get(k, k)] = v.get('src')
+            except Exception:  # noqa: BLE001
+                pass
     except Exception as e:  # noqa: BLE001
         print(f'시세 풀 못 읽음: {type(e).__name__}')
     def _fresh(k):   # 지표 날짜 키가 STALE_DAYS 안인가(12/14 금융고리 2차 — 지표 시리즈가 멈춰도 옛 값으로 판정하던 빈 곳)
@@ -350,6 +530,85 @@ def quotes(hub, L, syms, t):
         if e.get('current') is not None and e.get('30daysAgo'):
             q['eps'][s] = (e['current'] - e['30daysAgo']) / abs(e['30daysAgo']) * 100
     return q
+
+
+def live_list(L, hub, trs):
+    """풀·토스 구독에 올릴 자산관리사 종목(풀 기호) — 트리거 대상(대기·발동)·보유·지금 추천 포트·추천 종목. 지수·지표 대상은 뺌."""
+    out = set()
+    for x in trs:
+        if isinstance(x, dict) and (x.get('state') or '대기') in ('대기', '발동') and x.get('target') not in IND:
+            t_ = str(x.get('target') or '').strip()
+            if B.TICK_RE.match(t_) and ' ' not in t_:
+                out.add(pool_sym(t_, hub))
+    try:
+        for rows in B.holdings(L).values():
+            out.update(pool_sym(t_, hub) for t_ in rows)
+    except Exception:  # noqa: BLE001
+        pass
+    ms = B.load(os.path.join(L, 'wealth', 'model', 'summary.json'), {}) or {}
+    for pt in (ms.get('ports') or {}).values():
+        out.update(pool_sym(t_, hub) for t_ in ((pt or {}).get('holding') or {}))
+    for it in ((ms.get('compare') or {}).get('items') or []):
+        if it.get('kind') in ('stock', 'bench'):
+            out.add(pool_sym(it.get('id'), hub))
+        out.update(pool_sym(t_, hub) for t_ in (it.get('lw') or {}))
+    return sorted(s_ for s_ in out if s_ and B.TICK_RE.match(s_) and not s_.upper().startswith('CASH'))
+
+
+def write_live_syms(L, hub, trs):
+    """비공개 장부 wealth/live_syms.json — 공동 시세 풀 consumers.json 'wealth'와 토스 웹소켓 구독(core/toss/stream.py)이 읽음. 바뀔 때만 씀."""
+    p = os.path.join(L, 'wealth', 'live_syms.json')
+    syms = live_list(L, hub, trs)
+    old = (B.load(p, {}) or {}).get('syms')
+    if old != syms and syms:
+        B.write(p, {'_설명': '자산관리사 장중 시세 종목(풀 기호) — trigger_watch.py가 씀, 공동 시세 풀 wealth 소비자·토스 구독이 읽음. 공개 저장소에 옮기지 말 것',
+                    'made': B.stamp(), 'syms': syms}, mode=0o644)
+        return True
+    return False
+
+
+def _seen_path():
+    return os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'state', 'wealth', 'trigger_seen.json')
+
+
+def _feed_stamps(hub):
+    """새 시세가 들어왔나 보는 표 — 풀 quote.json 'at'·토스 웹소켓 quotes.json 'at'(분까지)."""
+    out = {}
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+        import prices as P
+        pd = P.pool_dir()
+        if pd:
+            out['pool'] = (B.load(os.path.join(pd, 'quote.json'), {}) or {}).get('at')
+    except Exception:  # noqa: BLE001
+        pass
+    tl = os.environ.get('TOSS_LIVE') or os.path.join(os.environ.get('RUNNER_ROOT', '/srv/seoks'), 'share', 'toss', 'live', 'quotes.json')
+    out['toss'] = str((B.load(tl, {}) or {}).get('at') or '')[:16]
+    return out
+
+
+def mark_seen(t):
+    try:
+        p = _seen_path()
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        B.write(p, {'at': B.stamp(t), 'feeds': _feed_stamps(B.HUB)}, mode=0o644)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def fresh(hub, t=None):
+    """skip_if용: 0 = 건너뜀(새 시세 없음), 1 = 돌아야 함. 국내 장중은 풀에 없는 국내 값을 직접 받으니 늘 돎.
+    마지막 실행이 15분 넘었거나 판단 쪽이 트리거를 바꿨어도(watch·after는 skip_on 밖) 돎."""
+    t = t or B.now()
+    if kr_open(t):
+        return 1
+    seen = B.load(_seen_path(), {}) or {}
+    try:
+        if (t - dt.datetime.fromisoformat(seen.get('at'))).total_seconds() >= WRITE_EVERY_MIN * 60:
+            return 1
+    except (TypeError, ValueError):
+        return 1
+    return 1 if _feed_stamps(hub) != (seen.get('feeds') or {}) else 0
 
 
 def run(L, hub, data, dry=False, t=None, q=None):
@@ -420,25 +679,17 @@ def run(L, hub, data, dry=False, t=None, q=None):
             x['measure'] = m
             x['distance'] = m.get('dist_pct') if m.get('kind') == 'price' else None
             x['checked'] = B.stamp(t)
+            st_, d_ = stage_of(x, m)
+            x['stage'], x['say_now'] = st_, say_of(x, m, st_, d_)
             if not hit:
+                # 12/15 석스님 "텔레그램 알림은 미리 주지 말고 기준선에 오면 연락" — 가까워짐은 화면 표시(near_at)만, 알림 줄·편지 없음
                 if is_near(m):
-                    if x.get('near_day') != today:   # 같은 구간은 하루 한 번(12/13 대행 H7)
-                        first = not x.get('near_day')
-                        x['near_at'], x['near_day'] = B.stamp(t), today
-                        rid = B.alert_id('trigger', tid, f'near:{today}')
-                        sd = side_of(x)
-                        rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'near', 'target': f'trig:{tid}',
-                               'trigger': tid, 'level': 'mid', 'loud': False,
-                               'title': f'행동 요령 확인 — {"사는" if sd == "buy" else "줄이는" if sd == "sell" else "걸어 둔"} 구간에 가까워짐',
-                               'push': f'걸어 둔 조건까지 {abs(m.get("dist_pct") or 0):.1f}% — 앱 \'행동 요령\'에서 할 일을 미리 보세요',
-                               'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m, ma_rec(MAL, x))}
-                        if x.get('port_stale'):
-                            rec['push'] = PORT_NOTE + ' · ' + rec['push']
-                            rec['tg'] = PORT_NOTE + '\n' + (rec['tg'] or '')
-                        if not dry and B.queue_alert(L, rec) and first:
-                            near.append(rid)   # hq 편지(B 깨움)는 그 트리거 첫 가까워짐 때만 — 다음 날부터는 텔레그램·앱만
+                    if x.get('near_day') != today:
+                        x['near_day'] = today
+                        near.append(tid)
+                    x['near_at'] = x.get('near_at') or B.stamp(t)
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
-                    x.pop('near_at', None)   # 화면의 '가까워짐' 표시만 끔 — 알림은 near_day(하루 한 번)가 정함
+                    x.pop('near_at', None)
                 continue
             x.update(state='발동', fired_at=B.stamp(t), fired_value=now_s)
             rid = B.alert_id('trigger', tid, 'fire')
@@ -448,9 +699,11 @@ def run(L, hub, data, dry=False, t=None, q=None):
                    'push': T.text(f'{x.get("target")} {now_s} — 미리 걸어 둔 조건에 닿음', x.get('basis') or '',
                                   '', x.get('action') or '', x.get('if_not') or '정해 둔 행동을 미루면 그 구간의 기회·방어를 놓친다'),
                    'url': f'/wealth/#trigger={tid}'}
-            _ml = ma_line(x, ma_rec(MAL, x))
-            if _ml:
-                rec['tg'] = f"{x.get('target')} 발동 {now_s}{_ml}\n  할 일: {x.get('action') or '(행동 칸 비어 있음 — 앱에서 확인)'}"
+            st2, d2 = stage_of(x, m)
+            if st2 not in ('hit', 'past'):   # 발동 = 닿음(지표·EPS 조건 포함)
+                st2, d2 = 'hit', 0.0
+            x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
+            rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
             if x.get('port_stale'):
                 rec['push'] = PORT_NOTE + ' · ' + rec['push']
                 if rec.get('tg'):
@@ -460,6 +713,15 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 if rec['loud']:
                     loud.append(rid)
         elif st == '발동':
+            if not px_stale(x.get('target'), q, t.date()):   # 발동 뒤에도 지금 값·단계 말을 새로(지나침·되돌아옴)
+                m = measure(x.get('cond'), x.get('target'), q)
+                if m:
+                    x['measure'] = m
+                    st2, d2 = stage_of(x, m)
+                    if st2 == 'watch':
+                        st2, d2 = 'hit', 0.0
+                    x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
+                    x['checked'] = B.stamp(t)
             if str(x.get('account') or '') in STALE:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
                 x['port_stale'] = PORT_NOTE
             else:
@@ -486,8 +748,8 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 if not dry and B.queue_alert(L, rec):
                     repeat.append(rid)
                 x.setdefault('repeated', {})[today] = rid
-    if (loud or near) and not dry:
-        B.hq_action_letter(hub, loud + near, 'trigger_watch', t)
+    if loud and not dry:
+        B.hq_action_letter(hub, loud, 'trigger_watch', t)
     if stale and not dry:
         B.task_file(hub, 'hq', f'wealth-트리거시세묵음-{t:%m%d}', f"""# 자산관리사 트리거 감시 — 시세 묵음 ({t:%Y-%m-%d %H:%M})
 - 보낸 곳: 서버 wealth-trigger-watch(자동, core/wealth/trigger_watch.py) · 받는 곳: hq · 급함: 다음 정기 · 종류: 경보
@@ -497,30 +759,44 @@ def run(L, hub, data, dry=False, t=None, q=None):
 ## 막힌 것
 없음
 """, t)
+    wrote = False
     if not dry:
         j2, fresh = load_triggers(L)   # 그 사이 판단 쪽이 바꿨으면 id 기준으로 합침(덮어써 잃지 않게)
         if _key(fresh) != _key(loaded):
             trs = merge_triggers(loaded, trs, fresh)
             j = j2 if isinstance(j2, dict) else j
             print('걸어 둔 트리거: 감시 중 파일이 바뀜 — id 기준 병합')
-        if isinstance(j, dict):
-            j['triggers'] = trs
-            j['watched'] = B.stamp(t)
-        else:
-            j = {'triggers': trs, 'watched': B.stamp(t)}
-        B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
-    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 가까워짐 {len(near)} · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)}(이름 안 찍음)')
-    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale}
+        try:
+            last_w = dt.datetime.fromisoformat(str((j2 if isinstance(j2, dict) else {}).get('watched') or ''))
+            age = (t - last_w).total_seconds() / 60
+        except (ValueError, TypeError):
+            age = 1e9
+        if _stable(trs) != _stable(fresh or []) or age >= WRITE_EVERY_MIN or fired or repeat:
+            if isinstance(j, dict):
+                j['triggers'] = trs
+                j['watched'] = B.stamp(t)
+            else:
+                j = {'triggers': trs, 'watched': B.stamp(t)}
+            B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
+            wrote = True
+        write_live_syms(L, hub, trs)
+    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)}'
+          f" · 장중 값 {len((q or {}).get('live') or ())} · 장부 {'씀' if wrote else '그대로(시세 칸만 바뀜)'}(이름 안 찍음)")
+    if not dry:
+        mark_seen(t)
+    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['run'])
+    ap.add_argument('cmd', choices=['run', 'fresh'])
     ap.add_argument('--ledger', default='.')
     ap.add_argument('--hub', default=B.HUB)
     ap.add_argument('--data', default='/srv/seoks/state/radar-data')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
+    if a.cmd == 'fresh':   # skip_if: 끝 코드 0이면 '이미 됨' — 새 시세가 없을 때 0
+        sys.exit(1 if fresh(os.path.abspath(a.hub)) else 0)
     run(os.path.abspath(a.ledger), os.path.abspath(a.hub), a.data, a.dry)
 
 

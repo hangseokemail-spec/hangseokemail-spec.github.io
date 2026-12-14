@@ -9484,7 +9484,8 @@
       "wealth/alerts.jsonl",
       "wealth/scoreboard.json",
       "wealth/etf_look.json",
-      "wealth/ma_levels.json"
+      "wealth/ma_levels.json",
+      "wealth/triggers.json"
      ]
     },
     {
@@ -9687,7 +9688,8 @@
    ],
    "after": [
     "wealth-turn",
-    "wealth-triggers"
+    "wealth-triggers",
+    "wealth-trigger-watch:changed"
    ],
    "env_opt": [
     "TELEGRAM_BOT_TOKEN",
@@ -9804,6 +9806,7 @@
    "priority": 5,
    "repo": "seoks-ledger",
    "cron": [
+    "45 6 * * 2-6",
     "50 7 * * *"
    ],
    "cmd": [
@@ -9842,7 +9845,8 @@
      ]
     }
    ],
-   "compare_link": "12/14 추천 수익률 비교(B 일감 1740) — summary.json에 compare(추천 포트·추천 종목·SPY·QQQ 지수 줄)를 함께 씀, 거울 wealth-book이 perf.model.compare로 실어 추천 탭이 읽음. perf.py가 바뀌면 바로 한 번 더(watch)"
+   "compare_link": "12/14 추천 수익률 비교(B 일감 1740) — summary.json에 compare(추천 포트·추천 종목·SPY·QQQ 지수 줄)를 함께 씀, 거울 wealth-book이 perf.model.compare로 실어 추천 탭이 읽음. perf.py가 바뀌면 바로 한 번 더(watch)",
+   "live_link": "12/15 — 06:45(prices-daily 06:12·06:26 뒤)에 한 번 더: 추천 수익률 비교 종가를 일찍 굳힘. 장중·마감 직후는 화면이 compare 항목의 lw(기준일 비중)·lp(기준일 종가)로 지금 값을 얹음(wealth/compare.js liveDoc)"
   },
   {
    "name": "wealth-turn-bt",
@@ -9920,14 +9924,15 @@
     }
    ],
    "cron": [
-    "*/15 23 * * 1-5",
-    "*/15 0-5 * * 2-6",
+    "* 22,23 * * 1-5",
+    "* 0-6 * * 2-6",
+    "* 9-15 * * 1-5",
     "10 8,18 * * *"
    ],
    "cmd": [
     "python3 core/wealth/trigger_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --data /srv/seoks/state/radar-data"
    ],
-   "timeout_min": 4,
+   "timeout_min": 3,
    "commit": [
     {
      "paths": [
@@ -9940,7 +9945,8 @@
      "checkout": "{tmp}/ledger",
      "paths": [
       "wealth/triggers.json",
-      "wealth/alerts.jsonl"
+      "wealth/alerts.jsonl",
+      "wealth/live_syms.json"
      ],
      "message": "자산관리사 걸어 둔 트리거 {kst_date} {kst_hm}(서버)"
     }
@@ -9964,7 +9970,13 @@
      ]
     }
    ],
-   "min_gap_min": 10
+   "min_gap_min": 1,
+   "skip_if": "python3 core/wealth/trigger_watch.py fresh --hub .",
+   "skip_on": [
+    "cron"
+   ],
+   "log_skip": false,
+   "live_link": "12/15 석스님 06:27 \"추천 수익률, 시세, 행동요령 모두 시세 빠르게 … 데이터풀에 데이터 들어오면 자동연동 … 기준선에 오면 연락\": 미국·국내 장중 1분마다 — skip_if `trigger_watch.py fresh`가 풀 quote.json·토스 웹소켓 at이 그대로면 건너뜀(국내 장중은 늘 돎, 15분마다 한 번은 돎). 국내 6자리 대상은 .KS 풀 기호로(전에는 시세를 못 찾아 안 울림). 가까워짐 알림 없앰(화면만), 발동하면 텔레그램에 할 일까지 → wealth-push가 바로 뒤. 시세 칸만 바뀐 회차는 장부를 안 써 커밋 0(15분마다 한 번). wealth/live_syms.json(비공개)을 공동 시세 풀 wealth 소비자·토스 구독이 읽음"
   },
   {
    "name": "wealth-co-need",

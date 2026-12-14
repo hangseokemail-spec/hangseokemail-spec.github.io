@@ -452,6 +452,51 @@ import trigger_watch as TW_  # noqa: E402
 import beta as BE  # noqa: E402
 
 
+def t_live_stage(tmp, hub):
+    """12/15 석스님 '시세 빠르게·기준에 따라 말이 달라지게·미리 알리지 말고 선에 오면' — 단계·말·국내 기호·쓰기 줄이기·fresh."""
+    m = {'kind': 'price', 'now': 100.0, 'level': 90.0, 'dist_pct': -10.0}
+    x = {'id': 's1', 'target': 'AAA', 'cond': {'type': 'price_below', 'value': 90}, 'action': 'AAA 5% 담기', 'state': '대기'}
+    ok(TW_.stage_of(x, m) == ('far', 10.0) and '90.00까지 10.0% 더 내려야 — 지금은 아무것도 안 함. 닿으면: AAA 5% 담기' == TW_.say_of(x, m), f'멀리 → far·기본 말 ({TW_.say_of(x, m)})')
+    m2 = dict(m, now=92.0, dist_pct=-2.2)
+    ok(TW_.stage_of(x, m2)[0] == 'near', '3% 안 → near')
+    m3 = dict(m, now=89.0, dist_pct=1.1)
+    ok(TW_.stage_of(x, m3)[0] == 'hit', '닿음 → hit(발동 전이라도 값으로)')
+    m4 = dict(m, now=84.0, dist_pct=7.1)
+    ok(TW_.stage_of(x, m4)[0] == 'past', '선 넘어 5% 넘게 더 → past')
+    xs = dict(x, say={'far': '아직 — {d}% 남음', 'past': '{d}% 더 빠짐: 남은 몫 나눠 담기'}, past_pct=8)
+    ok(TW_.say_of(xs, m) == '아직 — 10.0% 남음', '판단 쪽 say가 기본 말을 대신')
+    ok(TW_.stage_of(xs, m4)[0] == 'hit', 'past_pct(8)를 트리거가 정하면 그 기준')
+    m5 = dict(m, now=97.0, dist_pct=-7.2)
+    ok(TW_.stage_of(dict(x, state='발동'), m5)[0] == 'back', '발동 뒤 선 밖으로 되돌아옴 → back')
+    xa = {'cond': {'type': 'price_above', 'value': 110}, 'action': '줄이기', 'state': '대기'}
+    ok(TW_.stage_of(xa, {'kind': 'price', 'now': 111.0, 'level': 110.0, 'dist_pct': -0.9})[0] == 'hit', '위로 닿는 조건도 hit')
+    xg = {'cond': {'type': 'ma_gap', 'ma': 200, 'op': '<=', 'value': -10}, 'action': 'z', 'state': '대기'}
+    ok(TW_.stage_of(xg, {'kind': 'price', 'now': 88.0, 'level': 90.0, 'dist_pct': 2.3})[0] == 'hit', '이격 <= 조건은 아래로 닿음')
+    ok(TW_.stage_of(x, {'kind': 'manual'})[0] == 'watch', '글 조건 → watch')
+    ok('(a1 0%→5%)' in TW_.say_of(dict(x, account='a1', from_pct=0, to_pct=5), m2), '준비 말에 주문 크기(계좌·몇 %→몇 %)')
+    # 국내 6자리 → 풀 기호
+    TW_._YMAP = None
+    ok(TW_.pool_sym('069500', hub).endswith('.KS') and TW_.pool_sym('SOXX', hub) == 'SOXX', '국내 코드는 풀 기호(.KS), 미국은 그대로')
+    # 쓰기 줄이기: 시세 칸만 바뀌면 15분 안엔 안 씀
+    L = os.path.join(tmp, 'ledger_s')
+    D = os.path.join(tmp, 'data_s')
+    fake_ledger(L)
+    os.makedirs(os.path.join(L, 'wealth'), exist_ok=True)
+    json.dump({'triggers': [dict(x)]}, open(os.path.join(L, 'wealth/triggers.json'), 'w'))
+    q = {'px': {'AAA': 100.0}, 'bars': {}, 'ind': {}, 'eps': {}}
+    t0 = dt.datetime(2026, 12, 15, 0, 1, tzinfo=KST)
+    r1 = TW_.run(L, hub, D, t=t0, q=q)
+    r2 = TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=1), q={'px': {'AAA': 99.5}, 'bars': {}, 'ind': {}, 'eps': {}})
+    r3 = TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=16), q={'px': {'AAA': 99.0}, 'bars': {}, 'ind': {}, 'eps': {}})
+    ok(r1['wrote'] and not r2['wrote'] and r3['wrote'], f"시세 칸만 바뀜 → 15분에 한 번만 씀 ({r1['wrote']},{r2['wrote']},{r3['wrote']})")
+    r4 = TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=17), q={'px': {'AAA': 89.0}, 'bars': {}, 'ind': {}, 'eps': {}})
+    ok(r4['wrote'] and r4['fired'], '닿으면 바로 씀(발동)')
+    A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger']
+    ok(A and 'AAA 5% 담기' in (A[0].get('tg') or '') and '사자' in A[0]['tg'], f"발동 tg: 사자·할 일 ({A[0].get('tg') if A else ''})")
+    ls = B.load(os.path.join(L, 'wealth/live_syms.json'), {}) or {}
+    ok('AAA' in (ls.get('syms') or []), '장중 시세 종목표(비공개 live_syms.json)에 트리거 대상')
+
+
 def t_trigwatch(tmp, hub):
     L = os.path.join(tmp, 'ledger_w')
     D = os.path.join(tmp, 'data_w')
@@ -478,11 +523,11 @@ def t_trigwatch(tmp, hub):
     ok(m4.get('level') and m4.get('ma') and abs(m4['level'] / m4['ma'] - 1.3) < 1e-3 and m4.get('dist_pct') is not None, f'이동평균 조건도 가격 문턱·거리로 바꿈 ({m4})')
     ok(J['t5'].get('near_at') and (J['t5'].get('measure') or {}).get('dist_pct') == -2.0, '문턱 3% 안 → 가까워짐 표시')
     N = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']
-    ok(len(N) == 1 and 'DDD' not in N[0]['title'] + N[0]['push'] and '행동 요령' in N[0]['title'], '가까워짐 알림 한 번(종목 0)')
+    ok(not N, '가까워짐은 알림 줄 없음 — 화면 표시만(12/15 석스님 "미리 주지 말고 기준선에 오면 연락")')
+    ok(J['t5'].get('stage') == 'near' and '선까지 2.0%' in (J['t5'].get('say_now') or '') and 'DDD 3% 담기' in J['t5']['say_now'], f"단계 near·그 단계 말 ({J['t5'].get('say_now')})")
+    ok(J['t1'].get('stage') == 'hit' and '지금 할 일' in (J['t1'].get('say_now') or ''), f"발동 → 단계 hit·말 '지금 할 일' ({J['t1'].get('say_now')})")
     TW_.run(L, hub, D, t=t0 + dt.timedelta(minutes=10), q=q)
-    ok(len([a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near']) == 1, '가까워짐은 같은 날엔 한 번만')
-    ok(N[0].get('tg') and 'DDD' in N[0]['tg'] and 'DDD 3% 담기' in N[0]['tg'] and '2.0%' in N[0]['tg'], '가까워짐 tg 칸: 행동 요령 내용(장부에만, 12/13 H7)')
-    ok('행동 요령 — 걸어 둔 구간 3% 안' in PU.tg_text(N) and 'DDD 3% 담기' in PU.tg_text(N), '텔레그램 개인 채팅: 행동 요령 내용까지')
+    ok(not [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'near'], '다음 회차에도 가까워짐 알림 없음')
     ok(TW_.is_near({'kind': 'price', 'dist_pct': 3.5, 'vol_x': 0.5}) is False, '3% 밖이면 흔들림이 작아도 가까워짐 아님(12/13 H7)')
     A = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if a['kind'] == 'trigger' and '다시' not in a['title']]
     ok(len(A) == 1 and A[0]['loud'] and '10%→5%' in A[0]['push'], '발동 알림: 강·웹 푸시 본문에 행동')
@@ -494,7 +539,7 @@ def t_trigwatch(tmp, hub):
     # 세 곳 ①②: 웹 푸시 + 텔레그램 '행동 알림' + 5분 뒤 한 번 더
     tgs = []
     PU.send(L, D, dry=False, opener=lambda *a, **k: None, tg=lambda s: tgs.append(s) or 'ok', t=t0)
-    ok(tgs and '행동 알림' in tgs[0] and 'AAA' not in tgs[0], '텔레그램 행동 알림(종목 0)')
+    ok(tgs and '선에 닿음' in tgs[0] and '10%→5%' in tgs[0] and '지금 할 일' in tgs[0], f'텔레그램: 닿은 선과 지금 할 일(개인 채팅, 12/15) ({tgs[:1]})')
     PU.send(L, D, tg=lambda s: tgs.append(s) or 'ok', t=t0 + dt.timedelta(minutes=10))
     ok(len(tgs) == 2 and '다시' in tgs[1], '강하면 텔레그램 한 번 더')
     # 다시 알림: 다음 날 하루 한 번, 봤음이면 멈춤
@@ -588,6 +633,7 @@ def run(tmp):
     t_backtest(tmp)
     t_eps(tmp, hub)
     t_trigwatch(tmp, hub)
+    t_live_stage(tmp, hub)
     t_beta()
     t_ack_http(tmp)
     return N

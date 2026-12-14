@@ -341,8 +341,9 @@ def _model_actions(j):
     return out
 
 
-def run_port(events, px, us_days, last_day):
-    """이벤트 → (nav 줄, trades 줄, picks 줄별 성과). NAV 100에서 시작, 비중대로 사서 들고 감(다시 맞추기는 이벤트 때만)."""
+def run_port(events, px, us_days, last_day, state_out=None):
+    """이벤트 → (nav 줄, trades 줄, picks 줄별 성과). NAV 100에서 시작, 비중대로 사서 들고 감(다시 맞추기는 이벤트 때만).
+    state_out(dict)을 주면 마지막 날 들고 있는 것 {units, cash, val, day}를 채움 — 화면이 장중 값을 얹는 데 씀(12/15)."""
     trades, pend = [], []
     sched = {}
     for e in events:
@@ -401,6 +402,8 @@ def run_port(events, px, us_days, last_day):
                     missing.add(t)
         val = cash + sum(u * (px.at(t, d) or 0) for t, u in units.items())
         rows.append({'date': d, 'nav': round(val, 4)})
+    if state_out is not None and rows:
+        state_out.update(units=dict(units), cash=cash, val=val, day=rows[-1]['date'])
     for ln in lines:
         end = ln.get('sold') or last_day
         p1 = ln.get('px_out') or px.at(ln['ticker'], end)
@@ -603,7 +606,7 @@ def _safe_compare(*a):
         return None
 
 
-def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, now=None, judgment=None):
+def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, now=None, judgment=None, states=None):
     """추천 탭 '추천 수익률 비교' 자료 — 같은 날짜 줄(dates) 위에 항목마다 시작 칸(i0)과 지수(시작 = 100).
     항목: 지금 판의 모델 포트(blank-all-<방향>) · 추천 포트(picks) · 개별 추천 종목(포트에 담긴 것·추천 줄 ticker/in·물어보기 '산다') · SPY·QQQ.
     시작 = perf 체결 규칙(추천 뒤 처음 끝나는 미국장 종가). 시세 없으면 missing에 까닭. 화면이 기간·켜고 끄기를 계산한다."""
@@ -690,13 +693,34 @@ def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, n
         for x in raw:
             prev = x if x else prev   # 빈 날은 앞 값(쉬는 날·늦은 봉)
             v.append(round(prev / base * 100, 3))
-        out_items.append({'id': it['id'], 'name': it['name'], 'kind': it['kind'], 'start': it['start'], 'i0': i0, 'v': v,
-                          'asof': last_real or it['start']})
+        row = {'id': it['id'], 'name': it['name'], 'kind': it['kind'], 'start': it['start'], 'i0': i0, 'v': v,
+               'asof': last_real or it['start']}
+        row.update(live_basis(it, row['asof'], px, (states or {}).get(it['id'])))
+        out_items.append(row)
     expect = _expect_us(now)
     return {'v': 1, 'made': B.stamp(), 'asof': last_us, 'expect': expect,
             'fresh': bool(expect) and last_us >= expect, 'next_close': _next_close_kst(last_us) if last_us else None,
             'dates': dates, 'items': out_items, 'missing': missing,
             'how': '추천 뒤 처음 끝나는 미국장 종가 = 0%(perf 체결 규칙), 모델 포트는 NAV·종목은 배당 재투자 종가, SPY·QQQ도 같은 날부터 다시 0%'}
+
+def live_basis(it, asof, px, st=None):
+    """화면이 장중·마감 직후 값을 얹을 바탕(12/15 석스님 "추천 수익률 … 시세 빠르게") — lw = 기준일(asof) 종가 기준 비중(현금 몫은 1−합),
+    lp = 기준일 종가. 화면(wealth/compare.js liveDoc)이 v 끝값 × (현금 몫 + Σ lw × 지금 값/lp)으로 오늘 점을 더한다. 못 구하면 빈 dict."""
+    try:
+        if it['kind'] in ('stock', 'bench'):
+            p0 = px.at(it['id'], asof)
+            return {'lw': {it['id']: 1.0}, 'lp': {it['id']: round(p0, 4)}} if p0 else {}
+        if not st or not st.get('val') or st.get('day') != asof:
+            return {}
+        lw, lp = {}, {}
+        for t, u in (st.get('units') or {}).items():
+            p0 = px.at(t, asof)
+            if p0 and u:
+                lw[t], lp[t] = round(u * p0 / st['val'], 6), round(p0, 4)
+        return {'lw': lw, 'lp': lp} if lw else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
 
 # ───────────── 실행 ─────────────
 def run(L, hub, dry=False, fetch=True, today=None):
@@ -735,8 +759,9 @@ def run(L, hub, dry=False, fetch=True, today=None):
     for b in BENCH:
         series[b] = bench_returns(px, b, start)
     ports, port_lines, trades_all, pend_all = {}, [], {}, list(pending)
+    states = {}
     for pid, es in sorted(ev.items()):
-        rows, trades, lines, pend = run_port(es, px, us_days, last_us)
+        rows, trades, lines, pend = run_port(es, px, us_days, last_us, state_out=states.setdefault(pid, {}))
         ports[pid] = rows
         trades_all[pid] = trades
         port_lines += [{**ln, 'port': pid} for ln in lines]
@@ -779,7 +804,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
                             'periods': table.get(pid), 'holding': (trades_all[pid][-1].get('weights') if trades_all[pid] and trades_all[pid][-1].get('kind') == 'switch' else None)}
                       for pid, rows in ports.items()},
             'lines': port_lines, 'pending': pend_all,
-            'compare': _safe_compare(L, ports, trades_all, port_lines, px, us_days, last_us, today),
+            'compare': _safe_compare(L, ports, trades_all, port_lines, px, us_days, last_us, today, None, None, states),
             'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 판이면 그날 종가로 갈아탐'}
     if not dry:
         sd = os.path.join(L, 'wealth', 'score')

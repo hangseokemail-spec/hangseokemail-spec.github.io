@@ -1,5 +1,5 @@
 /* 자산관리사 추천 탭 — 추천 수익률 비교(석스님 12/14 17:35 "추천 앱들 수익률 비교 … s&p500, 나스닥100과도 … 각자 버튼 … 다 넣거나 일부만").
-   자료는 서버 wealth-perf(core/wealth/perf.py compare_doc)가 장부 거울에 넣은 perf.model.compare 하나만 읽는다 — 새 시세 받기 없음.
+   자료는 서버 wealth-perf(core/wealth/perf.py compare_doc)가 장부 거울에 넣은 perf.model.compare — 12/15부터 panels.js가 live.js liveDoc으로 오늘 점(지금 값)을 얹어 넘긴다.
    계산(기간 기준일·다시 0%·SPY·QQQ 대비)은 여기 순수 함수로, 시험은 core/wealth/test_compare.mjs. 다른 모듈을 import하지 않는다(book.js 두 벌 막기).
    줄 중간 // 주석 금지(지침). */
 
@@ -150,15 +150,17 @@ export function compareHtml(doc, st, now = Date.now()) {
   const rows = table(doc, sel, per), L = lines(doc, sel, per);
   const stl = stale ? ' <small class="stl">종가 갱신 전</small>' : '';
   const cell = (v, extra = '') => `<td class="r num ${dcls(v)}">${sgn(v)}${v != null ? stl : ''}${extra}</td>`;
-  return `<section class="card cmp" id="cmpBox"><div class="spread"><h2>추천 수익률 비교</h2><span class="cap">기준일 ${esc(doc.asof || '–')} 미국장 종가${stale ? ' <span class="pill warn">종가 갱신 전</span>' : ''}</span></div>
+  const lv = doc.live, hmOf = (sec) => (sec ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(sec * 1000)) : '');
+  const head = lv ? `지금 값 ${esc(md(lv.day))} ${esc(hmOf(lv.at))} <span class="pill ok">실시간</span> · 바탕 ${esc(md(lv.base))} 종가` : `기준일 ${esc(doc.asof || '–')} 미국장 종가${stale ? ' <span class="pill warn">종가 갱신 전</span>' : ''}`;
+  return `<section class="card cmp" id="cmpBox"><div class="spread"><h2>추천 수익률 비교</h2><span class="cap">${head}</span></div>
     <div class="cmpper" role="group" aria-label="기간">${PERIODS.map(([k, n]) => `<button type="button" class="chip${per === k ? ' on' : ''}" data-per="${k}" aria-pressed="${per === k}">${n}</button>`).join('')}</div>
     ${G.map(([k, n]) => { const I = arr(doc.items).filter((x) => x.kind === k); return I.length ? `<div class="cmpg"><span class="cap">${n}</span>${I.map((it) => chip(it, on.has(it.id))).join('')}</div>` : ''; }).join('')}
     <div class="cmpg"><button type="button" class="chip" data-cmpall="1">전부</button><button type="button" class="chip" data-cmpall="0">모두 끄기</button></div>
     ${svg(doc, L)}
     ${rows.length ? `<div class="scroll"><table class="stack cmpt"><thead><tr><th>항목</th><th>시작</th><th class="r">수익률</th><th class="r">SPY 대비</th><th class="r">QQQ 대비</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td data-l="항목"><i class="sw" style="${BCOL[r.id] ? `border-top:3px dashed ${BCOL[r.id].c};background:none` : `background:${colorOf(r.id)}`}"></i><b>${esc(r.name)}</b>${r.stale ? ' <span class="cap">(종가 갱신 전)</span>' : ''}</td><td data-l="시작" class="num">${esc(md(r.from))}${r.short ? '<span class="cap">*</span>' : ''}</td>${cell(r.pct)}${r.kind === 'bench' ? '<td class="r num cap">–</td><td class="r num cap">–</td>' : cell(r.vsSPY, '<span class="cap">p</span>') + cell(r.vsQQQ, '<span class="cap">p</span>')}</tr>`).join('')}
+      ${rows.map((r) => `<tr><td data-l="항목"><i class="sw" style="${BCOL[r.id] ? `border-top:3px dashed ${BCOL[r.id].c};background:none` : `background:${colorOf(r.id)}`}"></i><b>${esc(r.name)}</b>${r.stale ? ` <span class="cap">(${lv ? '지금 값 없음 — 마지막 종가' : '종가 갱신 전'})</span>` : ''}</td><td data-l="시작" class="num">${esc(md(r.from))}${r.short ? '<span class="cap">*</span>' : ''}</td>${cell(r.pct)}${r.kind === 'bench' ? '<td class="r num cap">–</td><td class="r num cap">–</td>' : cell(r.vsSPY, '<span class="cap">p</span>') + cell(r.vsQQQ, '<span class="cap">p</span>')}</tr>`).join('')}
     </tbody></table></div>` : ''}
-    <p class="cap">추천마다 처음 끝난 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 그날을 0%로, SPY·QQQ도 같은 날부터 다시 잰 값이에요. 대비는 %p. * 추천이 그 기간보다 늦게 나와 체결일부터.${per === 'since' ? ' 비교 지수 줄은 켜진 추천 중 가장 이른 날부터.' : ''} 서버 ${esc(String(doc.made || '').slice(5, 16).replace('T', ' '))} 계산.</p>
+    <p class="cap">추천마다 처음 끝난 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 그날을 0%로, SPY·QQQ도 같은 날부터 다시 잰 값이에요. 대비는 %p.${lv ? ' 맨 끝 점은 서버 종가 위에 지금 값(1분마다)을 얹은 것 — 장 마감 뒤 서버가 종가로 굳혀요.' : ''} * 추천이 그 기간보다 늦게 나와 체결일부터.${per === 'since' ? ' 비교 지수 줄은 켜진 추천 중 가장 이른 날부터.' : ''} 서버 ${esc(String(doc.made || '').slice(5, 16).replace('T', ' '))} 계산.</p>
     ${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}
   </section>`;
 }
@@ -171,6 +173,7 @@ export function bindCompare(box, doc, st0) {
   const el = box.querySelector('#cmpBox');
   if (!el || !doc || !arr(doc.items).length) return;
   let st = st0 || compareState(doc);
+  el._redraw = (d2) => { if (d2 && arr(d2.items).length) { doc = d2; draw(); } };   /* 12/15 지금 값이 새로 오면 고른 칩·기간 그대로 다시 그림 */
   const draw = () => {
     save(doc, st.sel, st.per);
     const tmp = document.createElement('div');
