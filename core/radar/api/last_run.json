@@ -1,90 +1,64 @@
 {
- "at": "2026-12-14T23:57:25+09:00",
+ "at": "2026-12-15T01:24:19+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-07-14-WFC",
+   "key": "2026-02-25-HSBC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0224,
-   "sec": 82.3
+   "usd": 0.0335,
+   "sec": 106.4
   },
   {
-   "key": "2026-05-05-PFE",
+   "key": "2026-01-21-JNJ",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0261,
-   "sec": 102.5
+   "usd": 0.0298,
+   "sec": 119.9
   },
   {
-   "key": "2022-11-13-MUFG",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": false,
-   "errors": [
-    "같은 숫자 1조 3회"
-   ],
-   "usd": 0.0241,
-   "sec": 78.2
-  },
-  {
-   "key": "2026-05-06-NVO",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": false,
-   "errors": [
-    "같은 숫자 4% 3회"
-   ],
-   "usd": 0.0294,
-   "sec": 89.4
-  },
-  {
-   "key": "2025-10-28-SAN",
+   "key": "2026-04-13-BAC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0218,
-   "sec": 69.7
+   "usd": 0.0216,
+   "sec": 98.3
   },
   {
-   "key": "2026-05-07-GILD",
+   "key": "2026-02-03-AMGN",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0267,
-   "sec": 103.1
+   "usd": 0.0258,
+   "sec": 86.4
   },
   {
-   "key": "2026-01-30-RY",
+   "key": "2026-04-14-C",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0243,
-   "sec": 94.1
+   "usd": 0.0236,
+   "sec": 104.1
   },
   {
-   "key": "2025-10-30-AZN",
+   "key": "2026-02-03-MRK",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -92,16 +66,38 @@
    "check_ok": true,
    "errors": [],
    "usd": 0.0256,
-   "sec": 85.0
+   "sec": 81.4
+  },
+  {
+   "key": "2026-04-14-JPM",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0263,
+   "sec": 80.7
+  },
+  {
+   "key": "2026-02-03-NVO",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0262,
+   "sec": 104.7
   }
  ],
  "stop": "",
- "day_usd": 1.98,
- "month_usd": 12.125,
+ "day_usd": 0.214,
+ "month_usd": 12.339,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.025,
-  "sec_per_card": 88.0
+  "usd_per_card": 0.027,
+  "sec_per_card": 97.7
  }
 }

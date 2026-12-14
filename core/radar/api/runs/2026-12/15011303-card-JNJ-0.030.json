@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-15T01:13:03+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-01-21-JNJ",
+ "usd": 0.0298,
+ "sec": 119.9,
+ "tokens_in": 2164,
+ "tokens_out": 1177,
+ "tokens": {
+  "in": 1540,
+  "out": 1177,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "JNJ 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1540,
+   "out": 1177,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0298
+  }
+ ]
+}
