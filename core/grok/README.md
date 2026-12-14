@@ -33,3 +33,8 @@
 - 그록 쪽: 본판 04:30까지, 마감판(06:05 회차)은 기준 넷 중 하나라도 맞을 때만 06:20까지 `-close.json`(`"edition":"close","trigger":[…]`), 아니면 파일 없음(`ORDERS.md` 12/13 줄).
 - **06:25 마감판 소화**(화~토): `<오늘>-close.json`(없으면 드라이브 `AI/Seoks App/그록수집/<오늘>-close.json`)이 06:35까지 없으면 아무것도 안 함. 있으면 글마다 소화 카드(출처 `grok-close`, 맞은 기준 표시)를 seoks-ledger `digest/day/<날짜>/close.json`에 쓰고 파일을 `inbox/done/`으로. 만드는 일은 B 일감 `core/b/inbox/20261213-1045-그록마감판·레딧·지메일-원천정리.md`.
 - 편집장(06:57)·기자(~07:40)는 `close.json`이 있으면 함께 읽고, 그날 핫이슈보다 큰 일일 때만 핫이슈 하나를 바꾸거나 '오늘의 의미'에 반영. 08:30 발행 시각 그대로.
+
+## 12/14 서버 예비 받기(금융고리 2차 — 12/14 A 받기 예약 한도 실패, B 08:45 대행)
+- 서버 `grok-main-pull`(`core/grok/pull_main.py`, 04:45·05:15·06:00): 본판 `inbox/<날짜>.json`이 아직 inbox에 있으면(= 04:35 예약이 못 옮김) news-data `data/raw/<전날>/x_evening.json`에 합치고(같은 주소 하나, `lanes` grok)·`x_grok.json` primary·inbox→done·`score.jsonl` 수치 한 줄(`by: server grok-main-pull`, `evaluated: false`). 이미 done이면 skip_if로 아무것도 안 함(두 번 합치지 않음). 마감판(-close)은 건드리지 않음.
+- 평가 글(ORDERS.md '지난 회차 평가')은 판단 일이라 그대로 A 받기 예약 몫 — 다음 회차 예약이 `evaluated: false` 줄을 보면 그 회차 평가도 같이 쓴다.
+- 아침 준비표(`core/fresh/ready.py` grok_main)가 본판이 inbox에 남아 있으면 'bad'로 잡는다.

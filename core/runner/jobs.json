@@ -3838,6 +3838,49 @@
    "note": "O-hq-그록활용 ①⑤(석스님 12/12 20:57 \"조사쪽은 굉장히 강할 수 있으니 적극 활용\" — B 실행기 12/12): 그록 예약(05:20)이 드라이브 '에이전트 일감'에 둔 [그록X] <날짜> → core/agents/grokchat/x/<날짜>.md·.json. 게시물 주소 무작위 2개를 X 공개 oEmbed로 열어 계정이 맞는지 확인 — 틀리면 use:false(그날 재료 안 씀). agent_eval(who grok) 한 줄. 06:40에도 없으면 '안 옴'. 브리프 RUN-front·석코노미 RUN-weekly·출근 대화가 읽음"
   },
   {
+   "name": "grok-main-pull",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "45 4 * * *",
+    "15 5 * * *",
+    "0 6 * * *"
+   ],
+   "skip_if": "python3 core/grok/pull_main.py --check",
+   "cmd": [
+    "python3 core/grok/pull_main.py run --nd \"$RUNNER_TMP/nd\""
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "data/raw"
+     ],
+     "message": "그록 본판 합침(서버 grok-main-pull — A 받기 예약 대신) {kst_date} {kst_hm}"
+    },
+    {
+     "paths": [
+      "core/grok/inbox",
+      "core/grok/score.jsonl"
+     ],
+     "message": "그록 본판 받음 → inbox/done·수치 {kst_date} {kst_hm}(서버 grok-main-pull)"
+    }
+   ],
+   "timeout_min": 5,
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "note": "12/14 금융고리 2차: 계정 A 받기 예약(04:35)이 한도로 실패하면 본판이 inbox에 남아 아침 소화에 X가 빠짐 → 04:45부터 서버가 합침(x_evening 같은 주소 하나)·inbox→done·score 수치(평가 글은 A 몫, evaluated false). A가 먼저 옮겼으면 skip_if로 아무것도 안 함. 마감판(-close)은 grok-close-digest.",
+   "need_1201": "아니오",
+   "where_why": "그록 본판 합침"
+  },
+  {
    "name": "grok-close-digest",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
