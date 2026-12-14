@@ -2,7 +2,7 @@
 "asof": "2026-12-02",
 "top_n": 100,
 "rank_asof": "2026-12-02",
-"count": 571,
+"count": 577,
 "top100": 100,
 "list": [
 {
@@ -6470,6 +6470,19 @@
 "auto": true
 },
 {
+"t": "E",
+"name": "E",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
 "t": "EEM",
 "name": "iShares MSCI Emerging Markets ETF",
 "sector": null,
@@ -6485,6 +6498,19 @@
 {
 "t": "EFA",
 "name": "EFA",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
+"t": "G",
+"name": "G",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -6535,6 +6561,19 @@
 "auto": true
 },
 {
+"t": "I",
+"name": "I",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
 "t": "IBIT",
 "name": "iShares Bitcoin Trust ETF",
 "sector": null,
@@ -6563,6 +6602,19 @@
 {
 "t": "IWM",
 "name": "iShares Russell 2000 Index Fund",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
+"t": "K",
+"name": "K",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -6615,6 +6667,19 @@
 {
 "t": "QQQM",
 "name": "QQQM",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
+"t": "R",
+"name": "R",
 "sector": null,
 "sector_ko": null,
 "etf": null,
@@ -6860,6 +6925,19 @@
 "auto": true
 },
 {
+"t": "X",
+"name": "X",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
 "t": "XLB",
 "name": "XLB",
 "sector": null,
@@ -7003,5 +7081,5 @@
 "auto": true
 }
 ],
-"auto": 45
+"auto": 51
 }
