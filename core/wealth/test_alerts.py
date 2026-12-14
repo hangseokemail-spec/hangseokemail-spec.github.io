@@ -524,11 +524,14 @@ def t_beta():
         a.append(a[-1] * (1 + 1.5 * r + random.gauss(0, 0.002)))
         lo.append(lo[-1] * (1 + 0.4 * r + random.gauss(0, 0.002)))
     fx = [1300 + i * 0.5 for i in range(301)]
-    bt = BE.compute({'QQQ': bars(m), 'SPY': bars(m), 'AAA': bars(a), 'BBB': bars(lo), 'KRW=X': bars(fx), 'CCC.KS': bars([x * f / 1000 for x, f in zip(m, fx)])},
+    kr = [x * f / 1000 for x, f in zip(m, fx)]
+    kr = kr[:1] + kr[:-1]  # 서울 장은 전날 밤 뉴욕 장을 따라감(1일 시차)
+    bt = BE.compute({'QQQ': bars(m), 'SPY': bars(m), 'AAA': bars(a), 'BBB': bars(lo), 'KRW=X': bars(fx), 'CCC.KS': bars(kr)},
                     ['AAA', 'BBB', 'CCC.KS'])
     ok(1.35 <= bt['AAA']['qqq'] <= 1.65, f'고베타 값 범위 ({bt["AAA"]["qqq"]})')
     ok(0.3 <= bt['BBB']['qqq'] <= 0.5 and bt['BBB']['qqq_6m'] is not None, f'저베타·6개월 보조 ({bt["BBB"]["qqq"]})')
-    ok(bt['CCC.KS']['basis'] == '원화' and 0.95 <= bt['CCC.KS']['qqq'] <= 1.05, f'국내 상장 원화 기준 ({bt["CCC.KS"]["qqq"]})')
+    ok(bt['CCC.KS']['basis'] == '원화' and 0.95 <= bt['CCC.KS']['qqq'] <= 1.05, f'국내 상장 원화 기준·1일 시차 ({bt["CCC.KS"]["qqq"]})')
+    ok(bt['CCC.KS'].get('lag') == 1 and abs(bt['CCC.KS']['qqq_same'] or 0) < 0.3, f'같은 날짜 베타는 참고로만 ({bt["CCC.KS"].get("qqq_same")})')
 
 
 def t_ack_http(tmp):

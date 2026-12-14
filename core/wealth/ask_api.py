@@ -210,9 +210,30 @@ def px(t, hub=HUB):
     return out[-400:]
 
 
-def beta(a, m, n=252):
-    """일간 수익률 베타(날짜를 맞춰서). 표본 60일 미만이면 None."""
-    mm = dict(m)
+KR_RE = re.compile(r'^[0-9][0-9A-Z]{5}(\.K[SQ])?$')
+
+
+def is_kr(t):
+    """국내 상장(6자리 코드·.KS·.KQ)인가."""
+    return bool(KR_RE.match((t or '').upper()))
+
+
+def lag1(a, m):
+    """1일 시차 맞춤(12/14 수신기 판정): 국내 종가 날짜 d마다 d보다 앞선 마지막 미국 거래일 값을 붙인다
+    — 서울 장은 전날 밤 뉴욕 장을 따라가므로. [(날짜, 값)] 둘 → m을 a 날짜에 옮긴 [(날짜, 값)]."""
+    ms = sorted(m)
+    out, j = [], -1
+    for d, _ in a:
+        while j + 1 < len(ms) and ms[j + 1][0] < d:
+            j += 1
+        if j >= 0:
+            out.append((d, ms[j][1]))
+    return out
+
+
+def beta(a, m, n=252, lag=False):
+    """일간 수익률 베타(날짜를 맞춰서, lag=True면 지수를 1일 시차로). 표본 60일 미만이면 None."""
+    mm = dict(lag1(a, m) if lag else m)
     pairs = [(c, mm[d]) for d, c in a[-(n + 1):] if d in mm]
     if len(pairs) < 61:
         return None
@@ -243,7 +264,13 @@ def tech(t, qqq, hub=HUB):
         o['ret_3m_pct'] = round((last / c[-64] - 1) * 100, 1)
         if len(qqq) > 63:
             o['vs_qqq_3m_pp'] = round(o['ret_3m_pct'] - (qqq[-1][1] / qqq[-64][1] - 1) * 100, 1)
-    o['beta_qqq_1y'] = beta(a, qqq)
+    if is_kr(t):
+        # 국내 상장: 1일 시차 베타가 본값(원지수 베타와 맞음), 같은 날짜 베타는 참고로만
+        o['beta_qqq_1y'] = beta(a, qqq, lag=True)
+        o['beta_qqq_1y_same_day'] = beta(a, qqq)
+        o['beta_note'] = '국내 상장 — 전날 미국 종가와 맞춘 1일 시차 베타(같은 날짜 값은 참고)'
+    else:
+        o['beta_qqq_1y'] = beta(a, qqq)
     return o
 
 

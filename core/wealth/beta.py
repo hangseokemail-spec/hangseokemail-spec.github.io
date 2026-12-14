@@ -5,10 +5,11 @@
   python3 core/wealth/beta.py run --ledger <seoks-ledger> [--hub <허브>] [--dry]
 대상: 보유 종목 + 후보(논리 카드 축 감시 목록 axes.json watch · 주요 ETF CANDS · TOP100 명부가 있으면 그 종목).
 베타 = cov(종목, 지수) / var(지수), 같은 날짜 일간 수익률 — 1년(252일, 기본)·6개월(126일, 보조), 지수 QQQ·SPY.
-국내 상장(.KS·.KQ)은 원화 기준: 지수(QQQ·SPY) × 원/달러(KRW=X)로 바꾼 뒤 같은 계산(해외 지수 추종 ETF의 환율 몫까지).
+국내 상장(.KS·.KQ·6자리 코드)은 원화 기준: 지수(QQQ·SPY) × 원/달러(KRW=X)로 바꾼 뒤, 국내 날짜마다 전날 지수 값과 맞춘
+1일 시차 베타가 본값(12/14 수신기 판정 — 같은 날짜 베타는 `qqq_same`·`spy_same` 참고로만, `lag: 1`).
 → 장부 wealth/beta.json {made, asof, beta: {티커: {qqq, spy, qqq_6m, spy_6m, n}}} — 판단·대안·화면이 읽는다. 시세는 공동 풀만.
 """
-import argparse, datetime as dt, os, sys
+import argparse, datetime as dt, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -49,6 +50,19 @@ def beta(a, m, n):
     return round(cov / var, 2), k
 
 
+def lag1(a, m):
+    """1일 시차 맞춤(12/14 수신기 판정): 국내 날짜 d마다 d보다 앞선 마지막 지수 날짜의 값 → {d: 값}.
+    서울 장은 전날 밤 뉴욕 장을 따라가므로 같은 날짜로 재면 베타가 0.2~0.5로 낮게 나온다."""
+    ms = sorted(m)
+    out, j = {}, -1
+    for d in sorted(a):
+        while j + 1 < len(ms) and ms[j + 1] < d:
+            j += 1
+        if j >= 0:
+            out[d] = m[ms[j]]
+    return out
+
+
 def compute(bars, syms):
     fx = series(bars.get('KRW=X'))
     idx = {'qqq': series(bars.get('QQQ')), 'spy': series(bars.get('SPY'))}
@@ -58,15 +72,24 @@ def compute(bars, syms):
         a = series(bars.get(t))
         if not a:
             continue
-        kr = t.upper().endswith(('.KS', '.KQ'))
+        kr = t.upper().endswith(('.KS', '.KQ')) or bool(re.match(r'^[0-9][0-9A-Z]{5}$', t.upper()))
         base = idx_kr if kr else idx
         if not base:
             continue
         r = {'basis': '원화' if kr else '달러'}
         for k, m in base.items():
-            r[k], n = beta(a, m, 252)
-            r[k + '_6m'], _ = beta(a, m, 126)
+            if kr:
+                # 본값은 1일 시차, 같은 날짜 베타는 참고(_same)로만
+                ml = lag1(a, m)
+                r[k], n = beta(a, ml, 252)
+                r[k + '_6m'], _ = beta(a, ml, 126)
+                r[k + '_same'], _ = beta(a, m, 252)
+            else:
+                r[k], n = beta(a, m, 252)
+                r[k + '_6m'], _ = beta(a, m, 126)
             r['n'] = max(r.get('n', 0), n)
+        if kr:
+            r['lag'] = 1
         if r.get('qqq') is not None or r.get('spy') is not None:
             out[t] = r
     return out
@@ -96,7 +119,7 @@ def run(L, hub, dry=False, bars=None, t=None):
         bars = {k: list(v) for k, v in r.items()}
     bt = compute(bars, syms)
     asof = max((b[-1]['date'] for b in bars.values() if b), default='')
-    doc = {'made': B.stamp(t), 'asof': asof, 'how': '일간 수익률 1년(252)·6개월(126) 베타, 지수 QQQ·SPY(국내 상장은 원화 기준) — core/wealth/beta.py',
+    doc = {'made': B.stamp(t), 'asof': asof, 'how': '일간 수익률 1년(252)·6개월(126) 베타, 지수 QQQ·SPY(국내 상장은 원화 기준·1일 시차) — core/wealth/beta.py',
            'beta': bt}
     if not dry:
         B.write(os.path.join(L, 'wealth', 'beta.json'), doc, mode=0o644)
