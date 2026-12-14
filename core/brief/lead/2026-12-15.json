@@ -1,0 +1,664 @@
+{
+ "v": 2,
+ "asof": "2026-12-14",
+ "groups_n": 37,
+ "top_q": 9,
+ "base": {
+  "w1": -3.29,
+  "m1": -7.88,
+  "m3": -7.69,
+  "d1": -1.11
+ },
+ "big": [
+  {
+   "etf": "XLP",
+   "name": "필수소비재",
+   "rel_m1": 5.7,
+   "rel_m3": 14.7
+  },
+  {
+   "etf": "XLV",
+   "name": "헬스케어",
+   "rel_m1": 2.9,
+   "rel_m3": 14.5
+  },
+  {
+   "etf": "XLRE",
+   "name": "부동산",
+   "rel_m1": 6.0,
+   "rel_m3": 9.6
+  }
+ ],
+ "lead": {
+  "id": "sub:Movies & Entertainment",
+  "name": "영화·엔터테인먼트",
+  "kind": "gics",
+  "n": 5,
+  "rank": 1,
+  "score": 89.2,
+  "rel": {
+   "d1": 1.5,
+   "w1": 4.5,
+   "m1": 15.4,
+   "m3": 21.4
+  },
+  "rs80": 40,
+  "near_hi": 60,
+  "leaders": [
+   {
+    "t": "DIS",
+    "n": "Walt Disney Company (The)",
+    "rs": 94.0,
+    "d1": 0.39,
+    "w1": -0.55,
+    "m1": 11.82,
+    "h52": -0.7,
+    "stage": 2,
+    "act": "신고가 근처"
+   },
+   {
+    "t": "LYV",
+    "n": "Live Nation Entertainment",
+    "rs": 86.0,
+    "d1": -1.18,
+    "w1": 1.18,
+    "m1": 7.48,
+    "h52": -1.2,
+    "stage": 2,
+    "act": "신고가 근처"
+   },
+   {
+    "t": "TKO",
+    "n": "TKO Group Holdings",
+    "rs": 75.0,
+    "d1": 2.06,
+    "w1": 4.14,
+    "m1": 12.83,
+    "h52": -1.5,
+    "stage": 1,
+    "act": "신고가 근처"
+   },
+   {
+    "t": "SKYD",
+    "n": "Skydance",
+    "rs": 4.0,
+    "d1": 9.63,
+    "w1": 20.19,
+    "m1": 1.98,
+    "h52": -43.6,
+    "stage": 4,
+    "act": "버팀 · 그날 강하게 오름"
+   }
+  ],
+  "leaders_held": 4,
+  "members": [
+   "NFLX",
+   "DIS",
+   "LYV",
+   "SKYD",
+   "TKO"
+  ]
+ },
+ "chase": [
+  {
+   "id": "sub:Biotechnology",
+   "name": "바이오",
+   "kind": "gics",
+   "n": 8,
+   "rank": 2,
+   "score": 88.8,
+   "rel": {
+    "d1": 0.5,
+    "w1": 2.1,
+    "m1": 7.7,
+    "m3": 26.1
+   },
+   "rs80": 88,
+   "near_hi": 75,
+   "leaders": [
+    {
+     "t": "MRNA",
+     "n": "Moderna",
+     "rs": 99.0,
+     "d1": -3.38,
+     "w1": -12.08,
+     "m1": -1.8,
+     "h52": -15.5,
+     "stage": 2,
+     "act": "밀림 · 그날 크게 밀림"
+    },
+    {
+     "t": "BIIB",
+     "n": "Biogen",
+     "rs": 98.0,
+     "d1": -0.5,
+     "w1": 1.81,
+     "m1": 19.9,
+     "h52": -2.6,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "REGN",
+     "n": "Regeneron Pharmaceuticals",
+     "rs": 98.0,
+     "d1": -0.64,
+     "w1": -0.07,
+     "m1": 8.87,
+     "h52": -2.5,
+     "stage": 2,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "AMGN",
+     "n": "Amgen",
+     "rs": 97.0,
+     "d1": 0.53,
+     "w1": -1.34,
+     "m1": 2.25,
+     "h52": -2.2,
+     "stage": 2,
+     "act": "신고가 근처"
+    }
+   ],
+   "leaders_held": 3,
+   "members": [
+    "ABBV",
+    "AMGN",
+    "GILD",
+    "BIIB",
+    "INCY",
+    "MRNA",
+    "REGN",
+    "VRTX"
+   ]
+  },
+  {
+   "id": "sub:Consumer Staples Merchandise Retail",
+   "name": "생필품 대형 소매",
+   "kind": "gics",
+   "n": 5,
+   "rank": 3,
+   "score": 82.9,
+   "rel": {
+    "d1": -0.1,
+    "w1": 0.5,
+    "m1": 9.1,
+    "m3": 21.1
+   },
+   "rs80": 40,
+   "near_hi": 100,
+   "leaders": [
+    {
+     "t": "TGT",
+     "n": "Target Corporation",
+     "rs": 96.0,
+     "d1": -0.87,
+     "w1": -8.86,
+     "m1": 1.22,
+     "h52": -8.9,
+     "stage": 2,
+     "act": "숨 고르기"
+    },
+    {
+     "t": "DLTR",
+     "n": "Dollar Tree",
+     "rs": 93.0,
+     "d1": -1.32,
+     "w1": -2.82,
+     "m1": 3.3,
+     "h52": -5.6,
+     "stage": 2,
+     "act": "숨 고르기"
+    },
+    {
+     "t": "COST",
+     "n": "Costco",
+     "rs": 79.0,
+     "d1": -1.17,
+     "w1": -5.49,
+     "m1": -2.43,
+     "h52": -6.2,
+     "stage": 1,
+     "act": "밀림"
+    },
+    {
+     "t": "DG",
+     "n": "Dollar General",
+     "rs": 73.0,
+     "d1": 0.66,
+     "w1": -0.28,
+     "m1": 3.39,
+     "h52": -9.6,
+     "stage": 1,
+     "act": "버팀"
+    }
+   ],
+   "leaders_held": 1,
+   "members": [
+    "WMT",
+    "COST",
+    "DG",
+    "DLTR",
+    "TGT"
+   ]
+  },
+  {
+   "id": "sub:Restaurants",
+   "name": "외식",
+   "kind": "gics",
+   "n": 6,
+   "rank": 4,
+   "score": 78.0,
+   "rel": {
+    "d1": 1.7,
+    "w1": 2.7,
+    "m1": 14.4,
+    "m3": 21.0
+   },
+   "rs80": 33,
+   "near_hi": 67,
+   "leaders": [
+    {
+     "t": "DRI",
+     "n": "Darden Restaurants",
+     "rs": 82.0,
+     "d1": 0.28,
+     "w1": -2.42,
+     "m1": 2.05,
+     "h52": -5.0,
+     "stage": 2,
+     "act": "숨 고르기"
+    },
+    {
+     "t": "YUM",
+     "n": "Yum! Brands",
+     "rs": 80.0,
+     "d1": 0.81,
+     "w1": 1.94,
+     "m1": 7.49,
+     "h52": 0.0,
+     "stage": 1,
+     "act": "신고가 근처"
+    },
+    {
+     "t": "SBUX",
+     "n": "Starbucks",
+     "rs": 73.0,
+     "d1": 1.63,
+     "w1": -4.4,
+     "m1": -2.06,
+     "h52": -5.1,
+     "stage": 2,
+     "act": "약해짐"
+    },
+    {
+     "t": "CMG",
+     "n": "Chipotle Mexican Grill",
+     "rs": 70.0,
+     "d1": -5.8,
+     "w1": -2.0,
+     "m1": 7.17,
+     "h52": -7.8,
+     "stage": 1,
+     "act": "숨 고르기 · 그날 크게 밀림"
+    }
+   ],
+   "leaders_held": 1,
+   "members": [
+    "MCD",
+    "CMG",
+    "DPZ",
+    "DRI",
+    "SBUX",
+    "YUM"
+   ]
+  },
+  {
+   "id": "sub:Financial Exchanges & Data",
+   "name": "거래소·금융 데이터",
+   "kind": "gics",
+   "n": 9,
+   "rank": 5,
+   "score": 76.9,
+   "rel": {
+    "d1": -0.6,
+    "w1": -0.8,
+    "m1": 5.2,
+    "m3": 21.2
+   },
+   "rs80": 44,
+   "near_hi": 56,
+   "leaders": [
+    {
+     "t": "CBOE",
+     "n": "Cboe Global Markets",
+     "rs": 96.0,
+     "d1": -1.9,
+     "w1": -4.21,
+     "m1": -0.17,
+     "h52": -5.5,
+     "stage": 2,
+     "act": "약해짐"
+    },
+    {
+     "t": "NDAQ",
+     "n": "Nasdaq, Inc.",
+     "rs": 90.0,
+     "d1": -1.76,
+     "w1": -2.66,
+     "m1": 0.94,
+     "h52": -5.7,
+     "stage": 2,
+     "act": "숨 고르기"
+    },
+    {
+     "t": "FDS",
+     "n": "FactSet",
+     "rs": 85.0,
+     "d1": -2.65,
+     "w1": -8.41,
+     "m1": -9.24,
+     "h52": -12.4,
+     "stage": 2,
+     "act": "밀림"
+    },
+    {
+     "t": "ICE",
+     "n": "Intercontinental Exchange",
+     "rs": 80.0,
+     "d1": -1.45,
+     "w1": -0.33,
+     "m1": -0.24,
+     "h52": -3.6,
+     "stage": 2,
+     "act": "약해짐"
+    }
+   ],
+   "leaders_held": 0,
+   "members": [
+    "CBOE",
+    "CME",
+    "COIN",
+    "FDS",
+    "ICE",
+    "MCO",
+    "MSCI",
+    "NDAQ",
+    "SPGI"
+   ]
+  }
+ ],
+ "weak": [
+  {
+   "id": "sub:Regional Banks",
+   "name": "지방 은행",
+   "kind": "gics",
+   "n": 6,
+   "rank": 37,
+   "score": 9.5,
+   "rel": {
+    "d1": -0.5,
+    "w1": -4.6,
+    "m1": -8.1,
+    "m3": -11.3
+   },
+   "rs80": 0,
+   "near_hi": 0,
+   "leaders": [
+    {
+     "t": "FITB",
+     "n": "Fifth Third Bancorp",
+     "rs": 25.0,
+     "d1": -1.4,
+     "w1": -7.61,
+     "m1": -15.27,
+     "h52": -22.4,
+     "stage": 4,
+     "act": "밀림"
+    },
+    {
+     "t": "MTB",
+     "n": "M&T Bank",
+     "rs": 19.0,
+     "d1": -1.45,
+     "w1": -7.85,
+     "m1": -13.72,
+     "h52": -24.9,
+     "stage": 4,
+     "act": "밀림"
+    },
+    {
+     "t": "RF",
+     "n": "Regions Financial Corporation",
+     "rs": 18.0,
+     "d1": -1.93,
+     "w1": -8.66,
+     "m1": -15.15,
+     "h52": -24.6,
+     "stage": 4,
+     "act": "밀림"
+    },
+    {
+     "t": "KEY",
+     "n": "KeyCorp",
+     "rs": 16.0,
+     "d1": -1.79,
+     "w1": -7.66,
+     "m1": -16.69,
+     "h52": -25.2,
+     "stage": 4,
+     "act": "밀림"
+    }
+   ],
+   "leaders_held": 0,
+   "members": [
+    "CFG",
+    "FITB",
+    "HBAN",
+    "KEY",
+    "MTB",
+    "RF"
+   ]
+  },
+  {
+   "id": "sub:Semiconductor Materials & Equipment",
+   "name": "반도체 장비·소재",
+   "kind": "gics",
+   "n": 6,
+   "rank": 36,
+   "score": 9.9,
+   "rel": {
+    "d1": -2.6,
+    "w1": -1.4,
+    "m1": -8.5,
+    "m3": -17.0
+   },
+   "rs80": 0,
+   "near_hi": 0,
+   "leaders": [
+    {
+     "t": "Q",
+     "n": "Qnity Electronics",
+     "rs": 24.0,
+     "d1": -3.26,
+     "w1": -6.95,
+     "m1": -16.18,
+     "h52": -41.4,
+     "stage": 1,
+     "act": "밀림 · 그날 크게 밀림"
+    },
+    {
+     "t": "ASML",
+     "n": "ASML Holding N.V.",
+     "rs": 18.0,
+     "d1": -3.16,
+     "w1": -4.65,
+     "m1": -15.07,
+     "h52": -35.9,
+     "stage": 4,
+     "act": "약해짐 · 그날 크게 밀림"
+    },
+    {
+     "t": "KLAC",
+     "n": "KLA Corporation",
+     "rs": 13.0,
+     "d1": -4.79,
+     "w1": -3.48,
+     "m1": -13.86,
+     "h52": -55.0,
+     "stage": 4,
+     "act": "약해짐 · 그날 크게 밀림"
+    },
+    {
+     "t": "AMAT",
+     "n": "Applied Materials",
+     "rs": 7.0,
+     "d1": -4.07,
+     "w1": -4.74,
+     "m1": -21.85,
+     "h52": -58.8,
+     "stage": 4,
+     "act": "약해짐 · 그날 크게 밀림"
+    }
+   ],
+   "leaders_held": 0,
+   "members": [
+    "ASML",
+    "AMAT",
+    "LRCX",
+    "KLAC",
+    "Q",
+    "TER"
+   ]
+  },
+  {
+   "id": "sub:Diversified Banks",
+   "name": "대형 은행",
+   "kind": "gics",
+   "n": 12,
+   "rank": 35,
+   "score": 12.4,
+   "rel": {
+    "d1": -1.1,
+    "w1": -3.6,
+    "m1": -6.3,
+    "m3": -10.5
+   },
+   "rs80": 0,
+   "near_hi": 0,
+   "leaders": [
+    {
+     "t": "TD",
+     "n": "Toronto Dominion Bank (The)",
+     "rs": 43.0,
+     "d1": -2.2,
+     "w1": -4.93,
+     "m1": -14.23,
+     "h52": -17.2,
+     "stage": 1,
+     "act": "약해짐"
+    },
+    {
+     "t": "RY",
+     "n": "Royal Bank Of Canada",
+     "rs": 37.0,
+     "d1": -2.24,
+     "w1": -5.29,
+     "m1": -12.1,
+     "h52": -17.2,
+     "stage": 1,
+     "act": "밀림"
+    },
+    {
+     "t": "MUFG",
+     "n": "Mitsubishi UFJ Financial Group Inc.",
+     "rs": 32.0,
+     "d1": -2.21,
+     "w1": -7.19,
+     "m1": -14.48,
+     "h52": -22.9,
+     "stage": 1,
+     "act": "밀림"
+    },
+    {
+     "t": "JPM",
+     "n": "JPMorgan Chase",
+     "rs": 25.0,
+     "d1": -2.91,
+     "w1": -6.57,
+     "m1": -14.21,
+     "h52": -19.1,
+     "stage": 1,
+     "act": "밀림"
+    }
+   ],
+   "leaders_held": 0,
+   "members": [
+    "JPM",
+    "BAC",
+    "HSBC",
+    "RY",
+    "WFC",
+    "MUFG",
+    "C",
+    "TD",
+    "SAN",
+    "PNC",
+    "TFC",
+    "USB"
+   ]
+  }
+ ],
+ "axes": {
+  "ai": {
+   "label": "AI",
+   "group": "AI 클라우드·플랫폼",
+   "rank": 30,
+   "of": 37,
+   "in_top": false,
+   "rel_m1": -2.9,
+   "leaders_held": 1,
+   "leaders_n": 4,
+   "out_days": 2,
+   "review": false
+  },
+  "semi": {
+   "label": "반도체",
+   "group": "반도체",
+   "rank": 30,
+   "of": 37,
+   "in_top": false,
+   "rel_m1": -7.9,
+   "leaders_held": 0,
+   "leaders_n": 4,
+   "out_days": 2,
+   "review": false
+  },
+  "cyber": {
+   "label": "보안",
+   "group": "사이버보안",
+   "rank": 9,
+   "of": 37,
+   "in_top": true,
+   "rel_m1": 26.6,
+   "leaders_held": 1,
+   "leaders_n": 4,
+   "out_days": 0,
+   "review": false
+  }
+ },
+ "rule": "무리 점수 = S&P 대비 1달 0.30·3달 0.25·1주 0.10 초과 등락(중앙값) + RS 80↑ 비율 0.10 + 52주 고점 10% 안 비율 0.10 + RS 85↑ 종목 수 0.15, 무리 사이 백분위",
+ "streak": 1,
+ "prev_lead": {
+  "id": "sub:Biotechnology",
+  "name": "바이오"
+ },
+ "new_in": [
+  "외식"
+ ],
+ "dropped": [
+  "호텔·리조트·크루즈"
+ ],
+ "ed": "2026-12-15"
+}

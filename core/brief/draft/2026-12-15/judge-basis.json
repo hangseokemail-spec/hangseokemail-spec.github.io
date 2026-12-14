@@ -1,0 +1,97 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "b8dd2d8afbb4",
+ "basis": {
+  "cl:2026-12-14:week-ahead-1214": {
+   "rank": 2,
+   "title": "오라클 실적 기대 웃돌아 — 빚으로 짓는 AI, 마이크론·금리 결정이 남았다",
+   "tokens": [
+    "⟦card:cl:2026-12-15:apld-8-5pct-bond#1⟧",
+    "⟦card:cl:2026-12-15:chip-backed-debt-232b#1⟧",
+    "⟦card:cl:2026-12-15:chip-backed-debt-232b#3⟧",
+    "⟦card:cl:2026-12-15:jpm-ai-infra-peak-2027#1⟧",
+    "⟦card:gmail:1a26b21a0b33fde3#1⟧",
+    "⟦px:ORCL|d5|pct1⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-15:chip-backed-debt-232b#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-15:apld-8-5pct-bond#1⟧",
+    "⟦card:cl:2026-12-15:chip-backed-debt-232b#1⟧",
+    "⟦px:ORCL|d5|pct1⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "concl": {
+    "last": "a23d7d43f783",
+    "one": "5e875d4b523d",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-15:bond-equity-negcorr": {
+   "rank": 8,
+   "title": "국채·주식 다시 반대로 — 채권이 주가 하락을 덜어 주는 관계 돌아와",
+   "tokens": [
+    "⟦card:blog:ranto28:224515834052#1⟧",
+    "⟦card:blog:ranto28:224515834052#2⟧",
+    "⟦card:blog:ranto28:224515834052#3⟧",
+    "⟦card:cl:2026-12-15:bond-equity-negcorr#1⟧",
+    "⟦card:cl:2026-12-15:fringe-fed-bill-boj-oil#2⟧",
+    "⟦us10y|d5|bp⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-15:bond-equity-negcorr#1⟧"
+   ],
+   "numrow": [
+    "⟦card:blog:ranto28:224515834052#1⟧",
+    "⟦card:cl:2026-12-15:bond-equity-negcorr#1⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "concl": {
+    "last": "55dd5cef5f29",
+    "one": "c2ee61787ce9",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-15:kiwoom-samsung-4q-miss": {
+   "rank": 1,
+   "title": "HBM은 당기고 범용은 꺾인다 — 메모리 갈림길, 17일 마이크론이 판정",
+   "tokens": [
+    "⟦card:blog:ranto28:224514578748#1⟧",
+    "⟦card:blog:ranto28:224514578748#2⟧",
+    "⟦card:cl:2026-12-15:fringe-kr-foreign-sell-6t#1⟧",
+    "⟦card:cl:2026-12-15:fringe-kr-foreign-sell-6t#2⟧",
+    "⟦card:cl:2026-12-15:hynix-5yr-lta#1⟧",
+    "⟦card:cl:2026-12-15:hynix-5yr-lta#2⟧",
+    "⟦card:cl:2026-12-15:hynix-5yr-lta#3⟧",
+    "⟦card:cl:2026-12-15:kiwoom-samsung-4q-miss#1⟧",
+    "⟦card:cl:2026-12-15:kiwoom-samsung-4q-miss#3⟧",
+    "⟦card:cl:2026-12-15:mu-buyback-chips-ease#2⟧",
+    "⟦card:cl:2026-12-15:samsung-hbm4e-march#2⟧",
+    "⟦card:cl:2026-12-15:tw-module-sales-drop#1⟧",
+    "⟦card:cl:2026-12-15:tw-module-sales-drop#2⟧",
+    "⟦px:MU|d5|pct1⟧"
+   ],
+   "big": [
+    "⟦card:blog:ranto28:224514578748#1⟧"
+   ],
+   "numrow": [
+    "⟦card:blog:ranto28:224514578748#1⟧",
+    "⟦card:cl:2026-12-15:kiwoom-samsung-4q-miss#3⟧",
+    "⟦card:cl:2026-12-15:tw-module-sales-drop#1⟧",
+    "⟦px:MU|d5|pct1⟧"
+   ],
+   "concl": {
+    "last": "de49fc2da082",
+    "one": "0b7a341ccd1a",
+    "dir": "down",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}
