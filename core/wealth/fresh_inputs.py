@@ -30,6 +30,16 @@ INPUTS = [
     ('H', 'core/wealth/ports/track.json', 80, 'wealth-ports-track(화~토 — 추천 포트 운용 기록)'),
 ]
 
+# 포트가 바뀌면(port.json at) 다시 만들어져야 하는 파생 파일 — 12/14 금융고리 2차 ④(페이블 7: 신선도가 파일 나이만 봄).
+# 포트가 바뀐 지 PORT_GRACE분이 지났는데 파일 시각이 그보다 앞이면 '포트 바뀐 뒤 안 따라옴'.
+PORT_DEP = [
+    ('wealth/feed.json', 'wealth-score(after wealth-port-sync)'),
+    ('wealth/beta.json', 'wealth-beta(after wealth-port-sync)'),
+    ('wealth/etf_look.json', 'wealth-etf-look(after wealth-port-sync)'),
+    ('wealth/db/daily/*.json', 'wealth-daily(after wealth-port-sync)'),
+]
+PORT_GRACE = 90
+
 
 def _when(p):
     """파일 안 시각 칸(made·at·updated·asof) → aware datetime. 없으면 수정 시각."""
@@ -60,6 +70,18 @@ def check(L, hub, t=None):
         age = (t - _when(fs[-1])).total_seconds() / 3600
         if age > mx or age < -1:          # 미래 시각도 잘못(12/14 아스트라 9)
             bad.append((rel, round(age), mx, job))
+    try:
+        pa = (B.load(os.path.join(L, 'wealth', 'db', 'port.json'), {}) or {}).get('at')
+        pat = dt.datetime.fromisoformat(str(pa).replace(' KST', '+09:00').replace(' ', 'T')) if pa else None
+        if pat and pat.tzinfo is None:
+            pat = pat.replace(tzinfo=B.KST)
+        if pat and (t - pat).total_seconds() > PORT_GRACE * 60:
+            for rel, job in PORT_DEP:
+                fs = sorted(glob.glob(os.path.join(L, rel)))
+                if fs and _when(fs[-1]) < pat - dt.timedelta(minutes=1):
+                    bad.append((rel, round((t - _when(fs[-1])).total_seconds() / 3600), 0, f'{job} — 포트가 바뀐 뒤 다시 안 만들어짐'))
+    except Exception as e:
+        bad.append(('wealth/db/port.json', None, 0, f'포트 변경 시각 못 봄 {type(e).__name__}'))
     try:
         import port_sync
         p = B.load(os.path.join(L, 'wealth', 'db', 'port.json'), {}) or {}
@@ -106,6 +128,13 @@ def _selftest():
     port_sync.run(L, use_owner=False)
     bad = check(L, H, t)
     assert [b[0] for b in bad] == ['wealth/beta.json'], bad
+    # ④ 포트가 바뀐 뒤 안 따라온 파생 파일: port.json at을 파일보다 뒤(2시간 전)로, 파일은 3시간 전
+    pj = B.load(os.path.join(L, 'wealth', 'db', 'port.json'))
+    pj['at'] = B.stamp(t - dt.timedelta(hours=2)); B.write(os.path.join(L, 'wealth', 'db', 'port.json'), pj)
+    B.write(os.path.join(L, 'wealth', 'feed.json'), {'made': B.stamp(t - dt.timedelta(hours=3))})
+    bad2 = check(L, H, t)
+    assert any(b[0] == 'wealth/feed.json' and '포트가 바뀐 뒤' in b[3] for b in bad2), bad2
+    B.write(os.path.join(L, 'wealth', 'feed.json'), {'made': B.stamp(t)})
     p, msg = run(L, H)
     assert p and run(L, H)[0] is None, msg        # 같은 날 두 번째는 안 씀
     print('fresh_inputs 자체 시험 통과 — 늦은 재료 1개 찾음 · 경보 하루 한 번')
