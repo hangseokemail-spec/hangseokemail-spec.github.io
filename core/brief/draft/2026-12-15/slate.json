@@ -1,0 +1,727 @@
+{
+ "ed": "2026-12-15",
+ "asks": [],
+ "index_watch": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입",
+    "편출",
+    "편입·편출",
+    "정기 변경"
+   ],
+   "n": 40,
+   "tickers": [],
+   "rep": {
+    "title": "From record IPO to Nasdaq 100: Anthropic to join tech heavy index on December 21",
+    "link": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOYzJqUnhpaU5sQl9PODdSckRoZTA3TndJRmE3elVSYjJRbjB4U3lzY3FiUnBtQk5SLWpXa1hQSV9TYk5PeHpQUWhpTWRXV0ZWdDBRN3RDZTR3eVYyT0plQm1EZ0JiWHUycmZKVk1ueVA3RmViQ3IxZ1E0NzBWRkRzNVI2RGxDeExnVFZWYlB5Y015Z2stdGNsaG9sZ0w4UTNpRWIxcWV3dHJqN1F6QlBQV1M1UE9neDY3Rm05a09MX2hrUEVnSkRfaWVsRUxadW9XQTg5ajhiQjlsOE1EYm1hWDRJVjFWaUp6c3RkaDlzTXdLMy1leTZxbWZKMTRFbEFReEQ40gGIAkFVX3lxTE1sZzFrVVk4VnNXWUhuVHo0QzRycUNHcUVEM192X19DTUZTcV9jQTkteFFmOVhZSDFmX0Y0V1M2bzlNZ3dBTXk2SHBiNEZkSGxTYkE0U1VRQ0xSUVFQOTNBM1g5VlhsV25aa0JzcFA4ZEZXdjF5U2swblFXdC1RRnFLa1dVQWdhNmktMTJTb09kNDJRZXVkenlzQzBLTWFMdUppcDNQeXRmZGFRUmJBMElkR0NQLTZKNW8xeDN5alREeWxhYVp4dFhoNGtoUUR1M2VoVVJRbGJ3a2pULTB4NFFKekxYNUdrU2Z0dTBWaWhQa0poVnhHVF90YzIyMUpOcHEzMU50SS1kMA?oc=5",
+    "src": "The Times of India",
+    "pub": "2026-12-12T17:05+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "S&P 500",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "Weekly Recap: Cheniere extends Enel LNG contracts and joins S&P 500",
+    "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNQU1MLW9naFQtOEpkNHc3NF90M3N4UnlnZks0OUt6NXVpdjVsN1FEd3JBc28ydldLQlJfSkhDb2RpMUFfb3lFb2lBWkZCcjlybkZJTndCdWhHQVlTM19QOGpPei1NSXB1U3h4YjBkR3JqRWJuMDlEaGF5bWthQU9WSXVRWnVRaEtxN0liZC1iWTcwdXU5MlpyX2lzZFFMZkNEbHFtQk0zTXBGMDI2b20zRV9VWFQxcEVsb0RaTXF3SWxBMzlFdFZB?oc=5",
+    "src": "TradingView",
+    "pub": "2026-12-14T20:00+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "Russell",
+   "tier": "minor",
+   "kinds": [
+    "편입",
+    "정기 변경"
+   ],
+   "n": 19,
+   "tickers": [],
+   "rep": {
+    "title": "AleAnna, Inc. Announces Inclusion in the Russell 2000® and Russell 3000® Indexes",
+    "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUHRzcVppbGN2VWxEd0I3X1RZRUNVWmNyc1BzZ3NXVXRKbm1fR1M5b0lvb1pBUEROb3FqMlVZT1JHOE51Q2RaUnpHc3hLV3gwS0xuSmYxMWpoYXl1Y2lWWUxYWldjQzJlT3N0eEVKZktXYTZ0b3huTDVoVnltSGFZZklHSG5OZ2I5RS10MjBmUjNYamU4d0N6MlNOSUM1dU8tYjlKNUcwMWE3S05VeXpOQlY1M0gwWkwtY0hVcXVET0FZMTdieDRGdXY3MkRvNE5WR0k0Znl4WHdlUzRDeDNnVFViTVLSAeoBQVVfeXFMUERiOFpYbFcxMlVsY2U5NjVHR3U4a1FSX2pfNTJIRndpWHk2ci1wcENXYXk1a21xYTNtWkxmdmNwWldTbWFwWVNiVkl2aGYtTUUycGcwSzlQYko0MnFfUVVJWjZYNkpfWEkxYUlCcWlNSmVWV2ZiX0Q1MS1EaWRrMU81ZGJYNjBBWnhNUTlvQ1YxMWp1ajdTOWZkYTQ0eEJSZ0VQWGdaSzB4R2hFUWhXSl8tTGlQMDZsTXNSbmZXWnMzZHMya2dFZHVzNEg5a2ljX0xVdkFqQjI5T2M1ZFNTR1Q0R2pWTmR4VEhR?oc=5",
+    "src": "The Manila Times",
+    "pub": "2026-12-14T20:24+09:00",
+    "kind": "편입"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:04f6352ccf82",
+  "ix:0977e9feee9a",
+  "ix:0d169f45f363",
+  "ix:0eb5217a0d45",
+  "ix:0f6704b6a9c8",
+  "ix:1210e6a77a95",
+  "ix:17745ad3c0f9",
+  "ix:1e713995580f",
+  "ix:203dd6b4fa03",
+  "ix:210021f9cade",
+  "ix:273031715cce",
+  "ix:282ee1fed3ed",
+  "ix:2aec35b7455e",
+  "ix:2bd62cdf345c",
+  "ix:2ce47f426305",
+  "ix:2fe8d7e0ad37",
+  "ix:365b55b0207e",
+  "ix:39f8aad70bc2",
+  "ix:3c612ade5872",
+  "ix:3e3433bc5218",
+  "ix:419fd2854860",
+  "ix:4999bfdcfc75",
+  "ix:534eeda4c25a",
+  "ix:542b7a19fe6a",
+  "ix:552239542df1",
+  "ix:571a0eeee07a",
+  "ix:57af0df1b3e6",
+  "ix:6148fcdad1d8",
+  "ix:6850252a5aa0",
+  "ix:6f1b4706c9ab",
+  "ix:70aaaf62309e",
+  "ix:71333d64cf7c",
+  "ix:75056cc2bc99",
+  "ix:778042420f99",
+  "ix:7d5bccc9a145",
+  "ix:7f7b3d7b3cd4",
+  "ix:8013b1be5b29",
+  "ix:8785a1fe5a6d",
+  "ix:89152388aa1b",
+  "ix:8f298187d4a1",
+  "ix:9531cd568b51",
+  "ix:96df00936bb3",
+  "ix:981ac9a5bd6b",
+  "ix:983cc8454c7f",
+  "ix:9b9d0dfefd07",
+  "ix:9bebc6976f96",
+  "ix:a503fab2ef82",
+  "ix:a70ab5705441",
+  "ix:ab4d0f5554bd",
+  "ix:ac74ed3759de",
+  "ix:af763fc3926a",
+  "ix:bb710e98dfe9",
+  "ix:c56edb57e08b",
+  "ix:cc20e3183a3d",
+  "ix:dc850fa47880",
+  "ix:de008e0cf14a",
+  "ix:e56f2bfe0f42",
+  "ix:f0cd726aef5a",
+  "ix:f5b46529f43f",
+  "ix:fc0a158c0e49"
+ ],
+ "index_ids_at": "2026-12-15T05:45+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "title": "키움은 PC·스마트폰 유통 재고 급증과 중국 클라우드 수요 부진으로 범용 메모리 가격 하락 전환이 앞당겨진다며(D램 2027년 2분기·낸드 1분기) 삼성전자 4분기 영업이익이 기대에 못 미친다고 보고 목표가를 낮췄다 — 다만 HBM 이익 비중 상승이 주가 바닥을 받친다고 봤다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 70,
+   "conf": 80,
+   "research": false,
+   "desk": "축-semi",
+   "why": "관심 업종 semi",
+   "syms": [
+    "005930.KS",
+    "MU"
+   ],
+   "members": [
+    "tg0274",
+    "tg0059",
+    "tg0202"
+   ],
+   "lead": "005930.KS",
+   "sector": "소비",
+   "impact": 7,
+   "rank_score": 79.615,
+   "I": 100.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "기업",
+   "rank": 1,
+   "merge_with": [
+    2,
+    6,
+    7,
+    8,
+    9
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-14:week-ahead-1214",
+   "title": "이번 주(12/14~18)는 G20·미중 회담, 미국 11월 PPI·소매판매, 12월 PMI 예비치, 러트닉 장관의 반도체 수출통제 증언, 오라클·마이크론·나이키 실적, ECB·BoE·BoJ 결정이 몰려 있다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "memory-cycle",
+    "ai-capex"
+   ],
+   "score": 72,
+   "conf": 90,
+   "research": false,
+   "desk": "축-ai",
+   "why": "선점 구제",
+   "syms": [
+    "ORCL",
+    "MU",
+    "NKE"
+   ],
+   "members": [
+    "tg0055",
+    "tg0016",
+    "tg0061"
+   ],
+   "lead": "ORCL",
+   "sector": "소비",
+   "impact": 23,
+   "rank_score": 76.538,
+   "I": 80.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "매크로",
+   "rank": 2,
+   "merge_with": [
+    1,
+    6,
+    7,
+    8,
+    9
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "title": "액시오스는 트럼프가 이스라엘과 함께 이란 공세 재개를 검토 중이라고 보도했고, 트럼프는 이란 작전 자금 제한이 붙으면 국방수권법에 거부권을 쓸 수 있다고 시사했다 — 대중 장비 수출통제 법제화도 함께 늦어질 수 있다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "geo",
+   "thr": [
+    "export-control",
+    "win-geo"
+   ],
+   "score": 60,
+   "conf": 70,
+   "research": true,
+   "desk": "창문-1",
+   "why": "매크로·지정학",
+   "syms": [],
+   "members": [
+    "tg0207",
+    "tg0343",
+    "tg0080"
+   ],
+   "lead": null,
+   "sector": "정책",
+   "impact": 8,
+   "rank_score": 66.154,
+   "I": 80.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 3,
+   "merge_with": [
+    4
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-15:g20-us-china-no-deal",
+   "title": "G20 미중 정상회담(올해 네 번째)에서 1월 10일 끝나는 무역 휴전 연장이나 비민감 품목 관세 인하는 가능하지만, 첨단 칩 수출통제 이견은 그대로이고 공동선언도 처음 무산될 위기라는 관측이 나온다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "geo",
+   "thr": [
+    "export-control",
+    "win-geo"
+   ],
+   "score": 55,
+   "conf": 70,
+   "research": true,
+   "desk": "창문-1",
+   "why": "score",
+   "syms": [],
+   "members": [
+    "tg0822"
+   ],
+   "lead": null,
+   "sector": "정책",
+   "impact": 8,
+   "rank_score": 64.231,
+   "I": 80.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 4,
+   "merge_with": [
+    3
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-15:ai-hack-80-agencies",
+   "title": "최근 공개된 마이크로소프트 IIS 취약점을 이용한 AI 기반 해킹이 NASA·에너지부·특허청 등 미국 정부기관 약 80곳을 덮쳤고, 보안업체들은 잠재 피해 대상을 300곳 넘게 본다 — 공격 속도가 최대 100배 빨라졌다는 말이 나왔다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 68,
+   "conf": 80,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [
+    "MSFT"
+   ],
+   "members": [
+    "tg0269",
+    "tg0826",
+    "tg1070"
+   ],
+   "lead": "MSFT",
+   "sector": "기타",
+   "impact": 15,
+   "rank_score": 61.123,
+   "I": 58.4,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "rank": 5,
+   "recall": []
+  },
+  {
+   "card": "blog:ssh_fedinsight:224514299306",
+   "title": "성상현은 12월 10일 확정된 미국 은행 자본규제 개편(2028년 1월 시행)이 기준금리와 별개로 은행의 신용 공급 능력을 넓힌다며, 추가 대출 여력 약 1조 1,700억 달러 중 56%가 주택담보대출이라 기업 신용보다 주택금융 복원에 초점이 있고 지역은행 혜택은 장기금리에 따라 달라진다고 봤다 — 다만 은행 설문으론 여력이 곧 대출로 이어지지는 않는다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "policy",
+   "thr": [
+    "rates-liquidity",
+    "win-policy"
+   ],
+   "score": 52,
+   "conf": 72,
+   "research": true,
+   "desk": "창문-1",
+   "why": "score",
+   "syms": [
+    "JPM",
+    "BAC",
+    "KRE"
+   ],
+   "members": [],
+   "lead": "JPM",
+   "sector": "정책",
+   "impact": 24,
+   "rank_score": 56.581,
+   "I": 54.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 6,
+   "merge_with": [
+    1,
+    2,
+    7,
+    8,
+    9
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "blog:egzion:224515163084",
+   "title": "이은택은 11월 근원 CPI가 높았지만 워시가 강조한 '3% 넘게 오르는 품목 비중'의 6개월·가중치 기준이 39%로 급락했고, 슈퍼코어 0.44%는 계절조정으로 부풀려진 호텔 요금을 빼면 0.23%로 오히려 둔화했다며, 내년 1분기쯤 물가 안정 신호가 나오면 피벗 기대가 커질 것(단기 신중·중기 낙관·장기 의심)이라고 봤다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 66,
+   "conf": 72,
+   "research": true,
+   "desk": "창문-2",
+   "why": "대장 업종",
+   "syms": [],
+   "members": [
+    "tg0056"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "impact": 8,
+   "rank_score": 51.112,
+   "I": 45.3,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "lead_group": "호텔·리조트·크루즈",
+   "rank": 7,
+   "merge_with": [
+    1,
+    2,
+    6,
+    8,
+    9
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-15:bond-equity-negcorr",
+   "title": "미국채와 S&P500의 30일 상관계수가 이란 전쟁 뒤 가장 강한 음의 관계로 돌아서 국채의 헤지 기능이 살아났다 — 선물은 1월 연속 인상 확률을 80%까지 반영하지만 연말 주가가 크게 빠지면 낮아질 수 있고, 이번 주 ECB·BOJ·BOE 모두 25bp 인상이 예상된다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 60,
+   "conf": 72,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [
+    "tg0803",
+    "tg0552"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "impact": 8,
+   "rank_score": 43.154,
+   "I": 34.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "index_change": {
+    "index": "S&P 500",
+    "tier": "major",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "Weekly Recap: Cheniere extends Enel LNG contracts and joins S&P 500",
+     "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNQU1MLW9naFQtOEpkNHc3NF90M3N4UnlnZks0OUt6NXVpdjVsN1FEd3JBc28ydldLQlJfSkhDb2RpMUFfb3lFb2lBWkZCcjlybkZJTndCdWhHQVlTM19QOGpPei1NSXB1U3h4YjBkR3JqRWJuMDlEaGF5bWthQU9WSXVRWnVRaEtxN0liZC1iWTcwdXU5MlpyX2lzZFFMZkNEbHFtQk0zTXBGMDI2b20zRV9VWFQxcEVsb0RaTXF3SWxBMzlFdFZB?oc=5",
+     "src": "TradingView",
+     "pub": "2026-12-14T20:00+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8,
+   "merge_with": [
+    1,
+    2,
+    6,
+    7,
+    9
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-15:anthropic-ib-split",
+   "title": "앤트로픽 상장 뒤 리서치 제한이 풀리자 모건스탠리는 연산 규모가 2028년 말 약 23GW로 경쟁사 최대가 된다며 비중확대(목표 175달러)로 시작했고, 번스타인은 연산·임대 약정이 약 9,009억 달러라며 위워크를 떠올리게 한다고 경고했다 — 21일부터 나스닥100에 들어가고 코어위브는 빠진다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "ai-capex"
+   ],
+   "score": 64,
+   "conf": 78,
+   "research": true,
+   "desk": "축-ai",
+   "why": "지수 변경",
+   "syms": [
+    "ANT",
+    "CRWV"
+   ],
+   "members": [
+    "tg0137",
+    "tg0683",
+    "tg0596",
+    "tg0115",
+    "tg0260"
+   ],
+   "lead": "ANTHROPIC",
+   "sector": "금융",
+   "impact": 4,
+   "rank_score": 57.054,
+   "I": 61.8,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "index_change": {
+    "index": "Nasdaq-100",
+    "tier": "major",
+    "kinds": [
+     "편입",
+     "편출",
+     "편입·편출",
+     "정기 변경"
+    ],
+    "tickers": [],
+    "n": 40,
+    "rep": {
+     "title": "From record IPO to Nasdaq 100: Anthropic to join tech heavy index on December 21",
+     "link": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOYzJqUnhpaU5sQl9PODdSckRoZTA3TndJRmE3elVSYjJRbjB4U3lzY3FiUnBtQk5SLWpXa1hQSV9TYk5PeHpQUWhpTWRXV0ZWdDBRN3RDZTR3eVYyT0plQm1EZ0JiWHUycmZKVk1ueVA3RmViQ3IxZ1E0NzBWRkRzNVI2RGxDeExnVFZWYlB5Y015Z2stdGNsaG9sZ0w4UTNpRWIxcWV3dHJqN1F6QlBQV1M1UE9neDY3Rm05a09MX2hrUEVnSkRfaWVsRUxadW9XQTg5ajhiQjlsOE1EYm1hWDRJVjFWaUp6c3RkaDlzTXdLMy1leTZxbWZKMTRFbEFReEQ40gGIAkFVX3lxTE1sZzFrVVk4VnNXWUhuVHo0QzRycUNHcUVEM192X19DTUZTcV9jQTkteFFmOVhZSDFmX0Y0V1M2bzlNZ3dBTXk2SHBiNEZkSGxTYkE0U1VRQ0xSUVFQOTNBM1g5VlhsV25aa0JzcFA4ZEZXdjF5U2swblFXdC1RRnFLa1dVQWdhNmktMTJTb09kNDJRZXVkenlzQzBLTWFMdUppcDNQeXRmZGFRUmJBMElkR0NQLTZKNW8xeDN5alREeWxhYVp4dFhoNGtoUUR1M2VoVVJRbGJ3a2pULTB4NFFKekxYNUdrU2Z0dTBWaWhQa0poVnhHVF90YzIyMUpOcHEzMU50SS1kMA?oc=5",
+     "src": "The Times of India",
+     "pub": "2026-12-12T17:05+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 9,
+   "merge_with": [
+    1,
+    2,
+    6,
+    7,
+    8
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": null,
+   "title": "AleAnna, Inc. Announces Inclusion in the Russell 2000® and Russell 3000® Indexes",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "Russell",
+    "tier": "minor",
+    "kinds": [
+     "편입",
+     "정기 변경"
+    ],
+    "tickers": [],
+    "n": 19,
+    "rep": {
+     "title": "AleAnna, Inc. Announces Inclusion in the Russell 2000® and Russell 3000® Indexes",
+     "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUHRzcVppbGN2VWxEd0I3X1RZRUNVWmNyc1BzZ3NXVXRKbm1fR1M5b0lvb1pBUEROb3FqMlVZT1JHOE51Q2RaUnpHc3hLV3gwS0xuSmYxMWpoYXl1Y2lWWUxYWldjQzJlT3N0eEVKZktXYTZ0b3huTDVoVnltSGFZZklHSG5OZ2I5RS10MjBmUjNYamU4d0N6MlNOSUM1dU8tYjlKNUcwMWE3S05VeXpOQlY1M0gwWkwtY0hVcXVET0FZMTdieDRGdXY3MkRvNE5WR0k0Znl4WHdlUzRDeDNnVFViTVLSAeoBQVVfeXFMUERiOFpYbFcxMlVsY2U5NjVHR3U4a1FSX2pfNTJIRndpWHk2ci1wcENXYXk1a21xYTNtWkxmdmNwWldTbWFwWVNiVkl2aGYtTUUycGcwSzlQYko0MnFfUVVJWjZYNkpfWEkxYUlCcWlNSmVWV2ZiX0Q1MS1EaWRrMU81ZGJYNjBBWnhNUTlvQ1YxMWp1ajdTOWZkYTQ0eEJSZ0VQWGdaSzB4R2hFUWhXSl8tTGlQMDZsTXNSbmZXWnMzZHMya2dFZHVzNEg5a2ljX0xVdkFqQjI5T2M1ZFNTR1Q0R2pWTmR4VEhR?oc=5",
+     "src": "The Manila Times",
+     "pub": "2026-12-14T20:24+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 10
+  }
+ ],
+ "min_off": 0,
+ "off_n": 6,
+ "fixes": [
+  {
+   "out": "cl:2026-12-15:chip-backed-debt-232b",
+   "in": "cl:2026-12-14:week-ahead-1214",
+   "why": "선점 구제"
+  },
+  {
+   "add": "cl:2026-12-15:anthropic-ib-split",
+   "why": "지수 변경"
+  },
+  {
+   "add": "cl:2026-12-15:bond-equity-negcorr",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:Russell",
+   "why": "지수 변경"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "cl:2026-12-14:week-ahead-1214",
+   "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "cl:2026-12-15:g20-us-china-no-deal",
+   "cl:2026-12-15:ai-hack-80-agencies",
+   "blog:ssh_fedinsight:224514299306",
+   "blog:egzion:224515163084",
+   "cl:2026-12-15:bond-equity-negcorr",
+   "cl:2026-12-15:anthropic-ib-split"
+  ],
+  "new": [
+   "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "cl:2026-12-14:week-ahead-1214",
+   "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "cl:2026-12-15:g20-us-china-no-deal",
+   "cl:2026-12-15:ai-hack-80-agencies",
+   "blog:ssh_fedinsight:224514299306",
+   "blog:egzion:224515163084"
+  ],
+  "blend": [
+   "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "cl:2026-12-15:chip-backed-debt-232b",
+   "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "cl:2026-12-15:g20-us-china-no-deal",
+   "cl:2026-12-15:ai-hack-80-agencies",
+   "blog:ssh_fedinsight:224514299306",
+   "blog:egzion:224515163084"
+  ],
+  "old": [
+   "cl:2026-12-15:chip-backed-debt-232b",
+   "cl:2026-12-15:mu-preview-ms-cut",
+   "cl:2026-12-15:ai-hack-80-agencies",
+   "blog:ssh_fedinsight:224514299306",
+   "blog:egzion:224515163084",
+   "cl:2026-12-15:citadel-warsh-hikes",
+   "cl:2026-12-15:oil-glut-2027"
+  ],
+  "spread": [
+   "cl:2026-12-15:chip-backed-debt-232b",
+   "cl:2026-12-15:anthropic-ib-split",
+   "cl:2026-12-15:samsung-hbm4e-march",
+   "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "cl:2026-12-15:ai-hack-80-agencies",
+   "cl:2026-12-15:token-price-rebound-kb",
+   "cl:2026-12-15:tsmc-mature-10pct",
+   "cl:2026-12-15:oil-glut-2027",
+   "cl:2026-12-15:meta-azure-outage"
+  ],
+  "random": [
+   "cl:2026-12-15:chip-backed-debt-232b",
+   "cl:2026-12-15:kashkari-no-bubble",
+   "cl:2026-12-15:tw-module-sales-drop",
+   "cl:2026-12-15:citadel-ai-billing-flat",
+   "cl:2026-12-15:hynix-5yr-lta",
+   "blog:doctordk:224515809797",
+   "blog:ssh_fedinsight:224514276320",
+   "cl:2026-12-15:china-capex-peak-2027",
+   "cl:2026-12-15:gs-hynix-tour",
+   "cl:2026-12-15:g20-us-china-no-deal"
+  ],
+  "applied": true,
+  "scored": 51,
+  "cands": 51,
+  "asks": [],
+  "imp_status": {
+   "ok": true,
+   "why": null,
+   "measured": 51,
+   "filled": 0,
+   "cands": 51,
+   "top3_measured": 3,
+   "top3": 3,
+   "input_match": true,
+   "applied": true
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "금융",
+  "정책"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    2,
+    6,
+    7,
+    8,
+    9
+   ],
+   "cards": [
+    "cl:2026-12-15:kiwoom-samsung-4q-miss",
+    "cl:2026-12-14:week-ahead-1214",
+    "blog:ssh_fedinsight:224514299306",
+    "blog:egzion:224515163084",
+    "cl:2026-12-15:bond-equity-negcorr",
+    "cl:2026-12-15:anthropic-ib-split"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 memory-cycle",
+    "같은 실 rates-liquidity"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  },
+  {
+   "ranks": [
+    3,
+    4
+   ],
+   "cards": [
+    "cl:2026-12-15:trump-iran-offensive-ndaa",
+    "cl:2026-12-15:g20-us-china-no-deal"
+   ],
+   "why": [
+    "같은 실 export-control"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  }
+ ],
+ "week_windows": [
+  "china",
+  "eujp"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "imp_status": {
+  "ok": true,
+  "why": null,
+  "measured": 51,
+  "filled": 0,
+  "cands": 51,
+  "top3_measured": 3,
+  "top3": 3,
+  "input_match": true,
+  "applied": true
+ }
+}

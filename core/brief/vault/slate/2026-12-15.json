@@ -1,0 +1,8387 @@
+{
+ "ed": "2026-12-15",
+ "frozen_at": "2026-12-15T05:45:00+09:00",
+ "rehearsal": false,
+ "inputs": [
+  {
+   "path": "digest/day/2026-12-15/am.json",
+   "sha": "ff78f74a81aa485e"
+  }
+ ],
+ "versions": {
+  "rules_by_date": "05cfe29b86240928",
+  "imp_weights": "dfefbe57c1100b76",
+  "index_changes": "41d537616a5c1d36",
+  "brief_select": "d697ea583cb28f38",
+  "importance": "81a1567a576ac776",
+  "lead": [
+   "바이오",
+   "영화·엔터테인먼트",
+   "호텔·리조트·크루즈"
+  ]
+ },
+ "mode": "new",
+ "lead_mode": true,
+ "cands": [
+  {
+   "event_id": "cl:2026-12-15:samsung-hbm4e-march",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 72,
+   "conf": 82,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "NVDA",
+    "MU"
+   ],
+   "members": [
+    "tg0116",
+    "tg0118",
+    "tg0408",
+    "tg0484"
+   ],
+   "claim": "삼성전자가 HBM4E 양산을 내년 상반기에서 3월로 약 3개월 앞당겨 엔비디아 베라 루빈 울트라 일정에 맞추고 협력사에 공유했다는 보도가 나와, HBM 차세대 경쟁에서 먼저 물량을 잡으려는 움직임이 분명해졌다.",
+   "src": [
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4438",
+     "grade": "C",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    },
+    {
+     "name": "선진짱 주식공부방",
+     "url": "https://t.me/sunstudy111/140130",
+     "grade": "C",
+     "src_key": "tg:선진짱 주식공부방"
+    },
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://t.me/G2strategy/35189",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://t.me/growthresearch/32023",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    }
+   ],
+   "imp": {
+    "I": 61.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.964,
+    "Q": 1.0,
+    "R": 0.7,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 4,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "02d3869e053e",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 62.238
+  },
+  {
+   "event_id": "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 70,
+   "conf": 80,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "005930.KS",
+    "MU"
+   ],
+   "members": [
+    "tg0274",
+    "tg0059",
+    "tg0202"
+   ],
+   "claim": "키움은 PC·스마트폰 유통 재고 급증과 중국 클라우드 수요 부진으로 범용 메모리 가격 하락 전환이 앞당겨진다며(D램 2027년 2분기·낸드 1분기) 삼성전자 4분기 영업이익이 기대에 못 미친다고 보고 목표가를 낮췄다 — 다만 HBM 이익 비중 상승이 주가 바닥을 받친다고 봤다.",
+   "src": [
+    {
+     "name": "키움 반도체,이차전지 PRIME☀️",
+     "url": "https://t.me/kiwoom_semibat/19163",
+     "grade": "C",
+     "src_key": "tg:키움 반도체,이차전지 PRIME☀️"
+    },
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4431",
+     "grade": "C",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    },
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://t.me/habit4117/90050",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    }
+   ],
+   "imp": {
+    "I": 100.0,
+    "L": 0.786,
+    "L_type": "어닝콜 수주·재고·가이던스",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 0.667,
+    "R": 1.0,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "e36ca0bfff6c",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 79.615
+  },
+  {
+   "event_id": "cl:2026-12-15:tw-module-sales-drop",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 62,
+   "conf": 78,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [],
+   "members": [
+    "tg0242"
+   ],
+   "claim": "대만 메모리 모듈 업체들의 월매출이 10·11월 두 달 연속 전월보다 두 자릿수로 줄었다 — 계약가 상승 둔화와 현물가 하락 속에 고객사가 연말 재고를 줄이려 납품을 2027년 1분기로 미루고 있다.",
+   "src": [
+    {
+     "name": "TNBfolio",
+     "url": "https://t.me/TNBfolio/72361",
+     "grade": "C",
+     "src_key": "tg:TNBfolio"
+    }
+   ],
+   "imp": {
+    "I": 80.3,
+    "L": 0.786,
+    "L_type": "어닝콜 수주·재고·가이던스",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.967,
+    "Q": 0.0,
+    "R": 1.0,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "9bd7bfba018d",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 65.15
+  },
+  {
+   "event_id": "cl:2026-12-15:gs-hynix-tour",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 58,
+   "conf": 72,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "000660.KS"
+   ],
+   "members": [
+    "tg0102"
+   ],
+   "claim": "골드만은 SK하이닉스 미팅 뒤 신규 팹 공급이 2028년에야 의미 있게 붙어 D램 수급이 2027년 내내 빡빡하고 2027년 D램 가격의 전년 대비 하락은 없다고 보며 매수를 유지했다 — 같은 날 키움·대만 모듈 업체가 보낸 둔화 신호와 정면으로 갈린다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21579",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 70.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.946,
+    "Q": 0.0,
+    "R": 0.7,
+    "V": 1.0,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "a8d87a22834c",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 60.435
+  },
+  {
+   "event_id": "cl:2026-12-15:hynix-5yr-lta",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 55,
+   "conf": 70,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU",
+    "000660.KS"
+   ],
+   "members": [
+    "tg0057",
+    "tg0071"
+   ],
+   "claim": "노무라 집계로 SK하이닉스는 14곳, 삼성은 10곳, 마이크론은 26곳 고객사와 5년 장기 메모리 공급 계약을 맺었고 일부는 2031년까지 늘어났다 — 장기 계약이 이번 사이클의 진폭을 줄일 수 있다는 근거로 쓰인다.",
+   "src": [
+    {
+     "name": "CTRINE",
+     "url": "https://t.me/teamctrine/17587",
+     "grade": "C",
+     "src_key": "tg:CTRINE"
+    },
+    {
+     "name": "테크밸리 Insight",
+     "url": "https://t.me/triple_stock/17775",
+     "grade": "C",
+     "src_key": "tg:테크밸리 Insight"
+    }
+   ],
+   "imp": {
+    "I": 71.3,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.961,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "221a8bd80f6a",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 59.496
+  },
+  {
+   "event_id": "cl:2026-12-15:mu-preview-ms-cut",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 68,
+   "conf": 78,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0606",
+    "tg0171"
+   ],
+   "claim": "모건스탠리는 마이크론 비중확대를 유지하되 AI 금융·규제 불안을 반영해 목표가를 1,200달러에서 1,080달러로 낮췄고, 17일 장 마감 뒤 11월 분기 매출을 615억 달러로 컨센서스와 비슷하게 봤다 — 메모리보다 연산 종목의 지속성을 더 선호한다고 했다.",
+   "src": [
+    {
+     "name": "엄브렐라리서치 Jay의 주식투자교실",
+     "url": "https://t.me/Jstockclass/15674",
+     "grade": "C",
+     "src_key": "tg:엄브렐라리서치 Jay의 주식투자교실"
+    },
+    {
+     "name": "카이에 de market",
+     "url": "https://t.me/cahier_de_market/11836",
+     "grade": "C",
+     "src_key": "tg:카이에 de market"
+    }
+   ],
+   "imp": {
+    "I": 55.5,
+    "L": 0.386,
+    "L_type": "목표가",
+    "P": 0.75,
+    "P_crowd": 1.0,
+    "P_price": 0.501,
+    "P_cons": null,
+    "X": null,
+    "N": 0.901,
+    "Q": 0.333,
+    "R": 0.7,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "db364c84566b",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 59.673
+  },
+  {
+   "event_id": "cl:2026-12-15:mu-buyback-chips-ease",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 55,
+   "conf": 76,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "hk0012"
+   ],
+   "claim": "미 반도체법의 자사주 매입 제한이 9일부터 풀리면서 마이크론이 지난주 4% 오른 반면 삼성전자·SK하이닉스는 7% 안팎 빠졌다 — 멜리어스는 마이크론이 내년 9월까지 1,300억 달러를 사들일 여력이 있다고 봤다.",
+   "src": [
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612148544i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    }
+   ],
+   "imp": {
+    "I": 45.8,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.75,
+    "P_crowd": 1.0,
+    "P_price": 0.501,
+    "P_cons": null,
+    "X": null,
+    "N": 0.929,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f137f6836728",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 49.823
+  },
+  {
+   "event_id": "cl:2026-12-15:tsmc-mature-10pct",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 58,
+   "conf": 70,
+   "thr": [
+    "foundry-packaging"
+   ],
+   "syms": [
+    "TSM"
+   ],
+   "members": [
+    "tg0176",
+    "tg0497",
+    "tg0100"
+   ],
+   "claim": "TSMC가 내년 1분기 성숙 공정 가격을 약 10% 올리고 리얼텍 같은 팹리스가 고객사 가격에 넘길 것이라는 공급망 보도가 나왔다 — AI 잡음 속에서도 파운드리 쪽은 아직 판매자 우위라는 신호다.",
+   "src": [
+    {
+     "name": "카이에 de market",
+     "url": "https://t.me/cahier_de_market/11837",
+     "grade": "C",
+     "src_key": "tg:카이에 de market"
+    },
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://t.me/growthresearch/32008",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    },
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21577",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 63.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.971,
+    "Q": 0.667,
+    "R": 0.7,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "467269037621",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 59.927
+  },
+  {
+   "event_id": "cl:2026-12-15:meta-cpu-orders-gf",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 55,
+   "conf": 65,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "INTC",
+    "AMD",
+    "ARM",
+    "META"
+   ],
+   "members": [
+    "tg0075"
+   ],
+   "claim": "GF증권은 메타가 2027년 서버 CPU를 100만 개 넘게 더 주문해(주로 인텔) 엔비디아 Grace·Vera로 옮겨 간 감소분을 메우고도 남는다며 2027년 서버 CPU 출하가 33% 늘 것으로 봤다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21589",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 56.4,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": 0.608,
+    "P_crowd": 1.0,
+    "P_price": 0.216,
+    "P_cons": null,
+    "X": null,
+    "N": 0.96,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.624,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "649934ba95cd",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 56.662
+  },
+  {
+   "event_id": "cl:2026-12-15:cohr-bofa-upgrade",
+   "type": "event",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 58,
+   "conf": 75,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "COHR"
+   ],
+   "members": [
+    "tg0148",
+    "tg0829"
+   ],
+   "claim": "BofA는 구리에서 광으로의 전환이 가속기 간 스케일업 연결까지 번지며 설비투자 사이클과 꽤 따로 움직인다고 보고 코히런트를 매수로 올렸고(목표가 325달러), 회사는 2027년 물량이 사실상 매진됐다고 밝혔다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21590",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "신한 리서치",
+     "url": "https://t.me/shinhanresearch/54020",
+     "grade": "C",
+     "src_key": "tg:신한 리서치"
+    }
+   ],
+   "imp": {
+    "I": 50.5,
+    "L": 0.386,
+    "L_type": "목표가",
+    "P": 0.63,
+    "P_crowd": 1.0,
+    "P_price": 0.261,
+    "P_cons": null,
+    "X": null,
+    "N": 0.96,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.609,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "6a1eef489eea",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 50.25
+  },
+  {
+   "event_id": "cl:2026-12-15:china-accel-hbm-gap",
+   "type": "event",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "window": "china",
+   "cls": "산업",
+   "score": 60,
+   "conf": 70,
+   "thr": [
+    "export-control",
+    "memory-cycle",
+    "win-china"
+   ],
+   "syms": [],
+   "members": [
+    "tg0088"
+   ],
+   "claim": "모건스탠리는 중국산 AI 가속기 출하가 2027년 460만 개, 2028년 660만 개로 늘지만 2027년 중국 HBM 수요의 71%를 스스로 못 채운다고 추정했다 — 미국 HBM 규제와 재고 소진이 중국 AI의 메모리 병목을 키운다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21581",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 59.7,
+    "L": 0.786,
+    "L_type": "어닝콜 수주·재고·가이던스",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.954,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "ce10f271f51f",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 55.235
+  },
+  {
+   "event_id": "cl:2026-12-15:h3c-nvda-guarantee-half",
+   "type": "event",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "window": "china",
+   "cls": "기업",
+   "score": 52,
+   "conf": 72,
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg1033"
+   ],
+   "claim": "중국 H3C가 엔비디아 제품 외상 구매에 대한 지급보증 한도를 20억 달러에서 10억 달러로 절반 줄이겠다고 공시했다 — 이유는 밝히지 않았고, 중국 빅테크의 국산 대체 흐름과 맞물려 읽힌다.",
+   "src": [
+    {
+     "name": "하나증권 미국주식 강재구",
+     "url": "https://t.me/hana_us_stock/11349",
+     "grade": "C",
+     "src_key": "tg:하나증권 미국주식 강재구"
+    }
+   ],
+   "imp": {
+    "I": 52.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.916,
+    "P_crowd": 1.0,
+    "P_price": 0.831,
+    "P_cons": null,
+    "X": null,
+    "N": 0.952,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.409,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "8f5612c0e4c8",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 50.765
+  },
+  {
+   "event_id": "cl:2026-12-15:china-capex-peak-2027",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "china",
+   "cls": "산업",
+   "score": 48,
+   "conf": 68,
+   "thr": [
+    "ai-capex",
+    "export-control",
+    "win-china"
+   ],
+   "syms": [
+    "BABA",
+    "TCEHY"
+   ],
+   "members": [
+    "tg0084"
+   ],
+   "claim": "알리바바·텐센트는 AI 설비투자 정점이 2027년~2028년 상반기이고 그 뒤 국산 연산이 늘며 설비투자가 줄 것이라고 신호했다 — 중국 수요는 해외 칩에서 국산 칩으로 옮겨 가는 중이다.",
+   "src": [
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://t.me/G2strategy/35178",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    }
+   ],
+   "imp": {
+    "I": 62.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.953,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c274fd698f11",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 53.458
+  },
+  {
+   "event_id": "cl:2026-12-15:token-jevons-a16z",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 66,
+   "conf": 72,
+   "thr": [
+    "ai-monetization"
+   ],
+   "syms": [],
+   "members": [
+    "tg0474",
+    "tg0060"
+   ],
+   "claim": "a16z 집계로 4월 이후 토큰 단가가 71% 내렸는데 사용량이 약 10배 늘어 토큰 지출은 3배가 됐고, H200·B200 임대료는 오히려 2배 넘게 올랐다 — 값이 싸질수록 수요가 더 크게 느는 구간이라는 해석이다.",
+   "src": [
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://t.me/growthresearch/32007",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    },
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21582",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 67.0,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.333,
+    "R": 0.7,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "487fe169d519",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 58.885
+  },
+  {
+   "event_id": "cl:2026-12-15:citadel-ai-billing-flat",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 66,
+   "conf": 72,
+   "thr": [
+    "ai-monetization"
+   ],
+   "syms": [],
+   "members": [
+    "tg0389",
+    "tg0507"
+   ],
+   "claim": "시타델 증권은 AI 사용량이 89% 늘었는데 청구액은 거의 그대로이고 토큰 가격이 47% 떨어졌다며, 수요 이탈이 아니라 경쟁적 가격 인하이고 멀티 클라우드 전환으로 협상력이 구매자로 넘어가 프런티어 연구소 수익성이 나빠진다고 봤다 — a16z의 같은 숫자 읽기와 정반대다.",
+   "src": [
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://t.me/G2strategy/35187",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73990",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 47.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.984,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "fa52d2a1badb",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 49.185
+  },
+  {
+   "event_id": "cl:2026-12-15:token-price-rebound-kb",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 58,
+   "conf": 65,
+   "thr": [
+    "ai-monetization"
+   ],
+   "syms": [],
+   "members": [
+    "tg0079",
+    "hk0017",
+    "tg0778"
+   ],
+   "claim": "KB증권은 지난주 토큰지출 가격지수가 1년 새 가장 큰 주간 상승(35.6%)을 보였다며 중국 저가 모델 비중 축소·구글 할인 종료로 출혈 경쟁이 일단락되고 있다고 봤다 — 마이크론 17일 실적이 이 해석의 첫 가늠자다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21585",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612148445i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    },
+    {
+     "name": "[하나증권 ETF] 박승진",
+     "url": "https://t.me/globaletfi/23110",
+     "grade": "C",
+     "src_key": "tg:[하나증권 ETF] 박승진"
+    }
+   ],
+   "imp": {
+    "I": 67.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.987,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "769116f5b34c",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 60.004
+  },
+  {
+   "event_id": "cl:2026-12-15:open-models-80pct",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "china",
+   "cls": "산업",
+   "score": 56,
+   "conf": 74,
+   "thr": [
+    "ai-monetization",
+    "win-china"
+   ],
+   "syms": [],
+   "members": [
+    "hk0029",
+    "tg0428"
+   ],
+   "claim": "오픈라우터에서 개방형 모델이 토큰 사용량의 약 80%를 차지하고 지출 기준 폐쇄형 비중은 90%에서 70%로 내려왔다 — 다만 지난주엔 메타 무료 모델이 들어오며 미국 모델 호출량이 80% 늘어 중국 비중이 52%로 줄었다.",
+   "src": [
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612147471i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73989",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 62.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.981,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "1754072ae876",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 56.485
+  },
+  {
+   "event_id": "cl:2026-12-15:chip-backed-debt-232b",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": null,
+   "cls": "전략",
+   "score": 70,
+   "conf": 82,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "AVGO",
+    "NVDA"
+   ],
+   "members": [
+    "hk0041",
+    "tg0466",
+    "tg0858",
+    "tg0724",
+    "hk0044"
+   ],
+   "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+   "src": [
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612147363i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    },
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://t.me/growthresearch/32002",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    },
+    {
+     "name": "[하나증권 해외채권] 허성우",
+     "url": "https://t.me/deandatbond/2172",
+     "grade": "C",
+     "src_key": "tg:[하나증권 해외채권] 허성우"
+    },
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://t.me/G2strategy/35171",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612147295i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    }
+   ],
+   "imp": {
+    "I": 81.7,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.969,
+    "Q": 1.0,
+    "R": 1.0,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 4,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "1697ce9a9d0e",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 73.158
+  },
+  {
+   "event_id": "cl:2026-12-15:jpm-ai-infra-peak-2027",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "전략",
+   "score": 64,
+   "conf": 70,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "META",
+    "ORCL"
+   ],
+   "members": [
+    "tg0917"
+   ],
+   "claim": "JP모건 M&A 총괄은 AI 인프라 투자가 약정·집행 시차로 내년 정점을 찍은 뒤 자금 조달 제약 때문에 3~4년 정체할 수 있다고 봤다 — 급감보다는 정체, 성장축은 응용 서비스로 옮겨 간다는 시각이다.",
+   "src": [
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://t.me/growthresearch/32030",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    }
+   ],
+   "imp": {
+    "I": 70.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.675,
+    "P_crowd": 1.0,
+    "P_price": 0.35,
+    "P_cons": null,
+    "X": null,
+    "N": 0.975,
+    "Q": 0.0,
+    "R": 1.0,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.577,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "cbdd7cc2fac7",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 66.019
+  },
+  {
+   "event_id": "cl:2026-12-15:openai-texas-primrose",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 56,
+   "conf": 75,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "syms": [
+    "HAL",
+    "LBRT"
+   ],
+   "members": [
+    "tg0185",
+    "tg0707"
+   ],
+   "claim": "세마포 보도로 오픈AI가 텍사스 이스트랜드 카운티 셰일 부호 윌크스 가문 땅에 최소 80억 달러 규모 데이터센터 두 곳(프림로즈)을 추진하며, 인허가가 순조로우면 2027년 여름 착공한다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21593",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "TNBfolio",
+     "url": "https://t.me/TNBfolio/72372",
+     "grade": "C",
+     "src_key": "tg:TNBfolio"
+    }
+   ],
+   "imp": {
+    "I": 55.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.944,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_price",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "a25bc7feb576",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 50.827
+  },
+  {
+   "event_id": "cl:2026-12-15:apld-8-5pct-bond",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 45,
+   "conf": 78,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "APLD"
+   ],
+   "members": [
+    "tg0600"
+   ],
+   "claim": "어플라이드디지털이 자회사로 14.9억 달러 담보부 회사채를 쿠폰 8.5%·액면 대비 약 4.4% 할인에 사모 발행했다 — AI 인프라 조달 비용이 고금리로 올라선 사례다.",
+   "src": [
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4442",
+     "grade": "C",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    }
+   ],
+   "imp": {
+    "I": 51.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.891,
+    "P_crowd": 1.0,
+    "P_price": 0.782,
+    "P_cons": null,
+    "X": null,
+    "N": 0.963,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.426,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "faa92c62870a",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 46.135
+  },
+  {
+   "event_id": "cl:2026-12-15:anthropic-ib-split",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 64,
+   "conf": 78,
+   "thr": [
+    "ai-monetization",
+    "ai-capex"
+   ],
+   "syms": [
+    "ANT",
+    "CRWV"
+   ],
+   "members": [
+    "tg0137",
+    "tg0683",
+    "tg0596",
+    "tg0115",
+    "tg0260"
+   ],
+   "claim": "앤트로픽 상장 뒤 리서치 제한이 풀리자 모건스탠리는 연산 규모가 2028년 말 약 23GW로 경쟁사 최대가 된다며 비중확대(목표 175달러)로 시작했고, 번스타인은 연산·임대 약정이 약 9,009억 달러라며 위워크를 떠올리게 한다고 경고했다 — 21일부터 나스닥100에 들어가고 코어위브는 빠진다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21591",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73996",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "주식소리통 NEO by Bilanx Research",
+     "url": "https://t.me/davidstocknew/54868",
+     "grade": "C",
+     "src_key": "tg:주식소리통 NEO by Bilanx Research"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71679",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "서화백의 그림놀이 🚀",
+     "url": "https://t.me/easobi/17525",
+     "grade": "C",
+     "src_key": "tg:서화백의 그림놀이 🚀"
+    }
+   ],
+   "imp": {
+    "I": 61.8,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.972,
+    "Q": 1.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 5,
+    "miss": [
+     "L_link",
+     "P_price",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2adafb309bd3",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 57.054
+  },
+  {
+   "event_id": "cl:2026-12-15:anthropic-inhouse-robot",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 38,
+   "conf": 70,
+   "thr": [
+    "ai-monetization"
+   ],
+   "syms": [
+    "ANT"
+   ],
+   "members": [
+    "tg0157",
+    "tg0515"
+   ],
+   "claim": "앤트로픽 채용 공고에서 사내 자체 제작 로봇을 지킬 보안 연구원을 뽑는 내용이 드러났고, 문의 직후 공고가 내려졌다 — 모델이 데이터센터 밖 기기로 나가기 시작했다는 표현이 들어 있었다.",
+   "src": [
+    {
+     "name": "꿈을 담는 단지",
+     "url": "https://t.me/dykim0210/1485",
+     "grade": "C",
+     "src_key": "tg:꿈을 담는 단지"
+    },
+    {
+     "name": "잠실개미&10X’s N.E.R.D.S",
+     "url": "https://t.me/jake8lee/14813",
+     "grade": "C",
+     "src_key": "tg:잠실개미&10X’s N.E.R.D.S"
+    }
+   ],
+   "imp": {
+    "I": 51.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.969,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_price",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "9ea444f904d4",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 40.885
+  },
+  {
+   "event_id": "cl:2026-12-15:ai-hack-80-agencies",
+   "type": "event",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 68,
+   "conf": 80,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [
+    "MSFT"
+   ],
+   "members": [
+    "tg0269",
+    "tg0826",
+    "tg1070"
+   ],
+   "claim": "최근 공개된 마이크로소프트 IIS 취약점을 이용한 AI 기반 해킹이 NASA·에너지부·특허청 등 미국 정부기관 약 80곳을 덮쳤고, 보안업체들은 잠재 피해 대상을 300곳 넘게 본다 — 공격 속도가 최대 100배 빨라졌다는 말이 나왔다.",
+   "src": [
+    {
+     "name": "TNBfolio",
+     "url": "https://t.me/TNBfolio/72369",
+     "grade": "C",
+     "src_key": "tg:TNBfolio"
+    },
+    {
+     "name": "하나증권 미국주식 강재구",
+     "url": "https://t.me/hana_us_stock/11354",
+     "grade": "C",
+     "src_key": "tg:하나증권 미국주식 강재구"
+    },
+    {
+     "name": "[삼성 이영진] 글로벌 AI/SW",
+     "url": "https://t.me/Samsung_Global_AI_SW/5297",
+     "grade": "C",
+     "src_key": "tg:[삼성 이영진] 글로벌 AI/SW"
+    }
+   ],
+   "imp": {
+    "I": 58.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 0.667,
+    "R": 0.7,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "5827038b5ff7",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 61.123
+  },
+  {
+   "event_id": "cl:2026-12-15:vuln-disclosure-10x",
+   "type": "event",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 58,
+   "conf": 74,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [],
+   "members": [
+    "tg0072"
+   ],
+   "claim": "주요 기술기업 17곳·오픈소스 4곳의 고위험 보안 취약점 공개가 연초 월 300건에서 9월 약 3,500건으로 10배 넘게 늘었고, 공개 당일이나 그 전에 이미 공격된 비중이 2026년 70%를 넘었다 — 방어가 공격 속도를 따라잡느냐가 관건이다.",
+   "src": [
+    {
+     "name": "[하나증권 ETF] 박승진",
+     "url": "https://t.me/globaletfi/23113",
+     "grade": "C",
+     "src_key": "tg:[하나증권 ETF] 박승진"
+    }
+   ],
+   "imp": {
+    "I": 47.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.985,
+    "Q": 0.0,
+    "R": 0.7,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "3ad0496d5ec2",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 47.062
+  },
+  {
+   "event_id": "cl:2026-12-15:pqc-memory-demand",
+   "type": "event",
+   "axis": [
+    "cyber",
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 50,
+   "conf": 72,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [
+    "CSCO",
+    "HPE"
+   ],
+   "members": [
+    "tg0099",
+    "tg0654"
+   ],
+   "claim": "미국이 2027년 1월부터 국가안보시스템 새 장비에 양자내성암호(CNSA 2.0)를 원칙적으로 의무화해 2031년까지 전환을 끝낸다 — 키·서명이 10배 이상 커져 네트워크 장비 교체와 D램·보안칩 고사양화로 이어지지만 초기 수혜는 보안·네트워크 장비가 먼저다.",
+   "src": [
+    {
+     "name": "선진짱 주식공부방",
+     "url": "https://t.me/sunstudy111/140128",
+     "grade": "C",
+     "src_key": "tg:선진짱 주식공부방"
+    },
+    {
+     "name": "TNBfolio",
+     "url": "https://t.me/TNBfolio/72370",
+     "grade": "C",
+     "src_key": "tg:TNBfolio"
+    }
+   ],
+   "imp": {
+    "I": 61.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.993,
+    "P_crowd": 1.0,
+    "P_price": 0.986,
+    "P_cons": null,
+    "X": null,
+    "N": 0.958,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.355,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f41e34be9dd3",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 56.235
+  },
+  {
+   "event_id": "cl:2026-12-15:meta-azure-outage",
+   "type": "event",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 40,
+   "conf": 78,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [
+    "META",
+    "MSFT"
+   ],
+   "members": [
+    "tg0155",
+    "tg0108",
+    "tg0266"
+   ],
+   "claim": "인스타그램·페이스북·왓츠앱이 동시에 멈추고 같은 시간 마이크로소프트 애저에서도 장애가 났지만, 메타는 내부 기술 문제이고 사이버 공격이 아니라고 밝혔다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21592",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21587",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4431",
+     "grade": "C",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 54.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.94,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "b76aa5839144",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 47.969
+  },
+  {
+   "event_id": "cl:2026-12-15:supercore-yoy-3-8",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 52,
+   "conf": 72,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0189"
+   ],
+   "claim": "미국 슈퍼코어 CPI 전년비가 3.8%로 헤드라인(3.7%)과 근원(2.9%)을 웃돌았다 — 서비스 물가가 긴축 판단의 중심에 남는다.",
+   "src": [
+    {
+     "name": "[하나증권 ETF] 박승진",
+     "url": "https://t.me/globaletfi/23108",
+     "grade": "C",
+     "src_key": "tg:[하나증권 ETF] 박승진"
+    }
+   ],
+   "imp": {
+    "I": 42.9,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.932,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "ba3e94adf3f2",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 44.527
+  },
+  {
+   "event_id": "cl:2026-12-15:citadel-warsh-hikes",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 66,
+   "conf": 70,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0053"
+   ],
+   "claim": "12월 인상과 매파 점도표를 맞혔던 시타델 증권은 연준이 1월·3월 한 번씩 더 올려 누적 100bp를 채운 뒤 관망하고, 경기 둔화가 봄에 앞당겨지면 3월이 마지막 인상이 된다고 봤다 — 증시 매도는 긴축 계획의 일부이지 정책 실수가 아니라는 판단이다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73983",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 40.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.968,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "76a6c61c89bd",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 48.512
+  },
+  {
+   "event_id": "cl:2026-12-15:bond-equity-negcorr",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 60,
+   "conf": 72,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0803",
+    "tg0552"
+   ],
+   "claim": "미국채와 S&P500의 30일 상관계수가 이란 전쟁 뒤 가장 강한 음의 관계로 돌아서 국채의 헤지 기능이 살아났다 — 선물은 1월 연속 인상 확률을 80%까지 반영하지만 연말 주가가 크게 빠지면 낮아질 수 있고, 이번 주 ECB·BOJ·BOE 모두 25bp 인상이 예상된다.",
+   "src": [
+    {
+     "name": "[하나증권 해외채권] 허성우",
+     "url": "https://t.me/deandatbond/2174",
+     "grade": "C",
+     "src_key": "tg:[하나증권 해외채권] 허성우"
+    },
+    {
+     "name": "YIELD & SPREAD",
+     "url": "https://t.me/yieldnspread/6935",
+     "grade": "C",
+     "src_key": "tg:YIELD & SPREAD"
+    }
+   ],
+   "imp": {
+    "I": 34.0,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.968,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f018644f345e",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 43.154
+  },
+  {
+   "event_id": "cl:2026-12-15:kashkari-no-bubble",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 45,
+   "conf": 78,
+   "thr": [
+    "rates-liquidity",
+    "ai-capex",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0583",
+    "tg0584"
+   ],
+   "claim": "카시카리 미니애폴리스 연은 총재는 기업들이 AI로 실제 생산성을 높이고 있다며 AI 산업 전체가 버블이라는 징후는 보이지 않는다고 말했다.",
+   "src": [
+    {
+     "name": "우주방산AI로봇 아카이브",
+     "url": "https://t.me/defence_24/6721",
+     "grade": "C",
+     "src_key": "tg:우주방산AI로봇 아카이브"
+    },
+    {
+     "name": "주식소리통 NEO by Bilanx Research",
+     "url": "https://t.me/davidstocknew/54867",
+     "grade": "C",
+     "src_key": "tg:주식소리통 NEO by Bilanx Research"
+    }
+   ],
+   "imp": {
+    "I": 35.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.969,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "719e120d57f4",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 38.185
+  },
+  {
+   "event_id": "cl:2026-12-15:btig-vixmas-ghost",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "전략",
+   "score": 54,
+   "conf": 62,
+   "thr": [
+    "sector-rotation",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0454",
+    "tg0696"
+   ],
+   "claim": "BTIG 크린스키는 나스닥100에 1990년 이후 약세장 4번에서만 나온 'VIXmas 유령' 신호가 떴다며 과거 11번 모두 10거래일 안에 플러스가 없었고, 반복되면 크리스마스 전 11월 저점을 깨고 2월 중순 약 21,500까지 갈 수 있다고 경고했다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73972",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://t.me/G2strategy/35182",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    }
+   ],
+   "imp": {
+    "I": 57.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.959,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "e3a392a1a08b",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 53.415
+  },
+  {
+   "event_id": "cl:2026-12-15:kis-permabear-end",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "전략",
+   "score": 52,
+   "conf": 62,
+   "thr": [
+    "rates-liquidity",
+    "sector-rotation",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0673"
+   ],
+   "claim": "한투 정정영은 S&P500이 넉 달 연속 빠지고(-8%) 12월 FOMC가 2027년 50bp 추가 인상을 예고했지만, 유가 상단이 낮아지고 데이터센터 속도 조절이 금리를 누르며 연준의 말과 행동이 다를 수 있어 지금은 시장을 떠날 때가 아니라고 봤다 — BTIG 경고와 반대편이다.",
+   "src": [
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://t.me/G2strategy/35175",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    }
+   ],
+   "imp": {
+    "I": 39.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.935,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "bf784129f401",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 42.927
+  },
+  {
+   "event_id": "cl:2026-12-15:oil-glut-2027",
+   "type": "event",
+   "axis": [],
+   "window": "energy",
+   "cls": "매크로",
+   "score": 62,
+   "conf": 74,
+   "thr": [
+    "rates-liquidity",
+    "win-energy"
+   ],
+   "syms": [],
+   "members": [
+    "tg0603",
+    "tg0323",
+    "hk0046"
+   ],
+   "claim": "블룸버그NEF는 원유 공급 부족이 4분기 하루 150만 배럴 과잉으로 돌았고 호르무즈가 4월 완전히 열리면 2027년 4분기 과잉이 430만 배럴까지 커진다고 봤다 — 반면 IEA는 러시아 정유시설·유조선 공격으로 내년 과잉 전망을 380만에서 250만 배럴로 낮췄다.",
+   "src": [
+    {
+     "name": "[하나증권 ETF] 박승진",
+     "url": "https://t.me/globaletfi/23115",
+     "grade": "C",
+     "src_key": "tg:[하나증권 ETF] 박승진"
+    },
+    {
+     "name": "하나증권/에너지화학/윤재성",
+     "url": "https://t.me/energy_youn/3453",
+     "grade": "C",
+     "src_key": "tg:하나증권/에너지화학/윤재성"
+    },
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612147245i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    }
+   ],
+   "imp": {
+    "I": 47.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.97,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "9a853aec6ba6",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 50.673
+  },
+  {
+   "event_id": "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "type": "event",
+   "axis": [],
+   "window": "geo",
+   "cls": "매크로",
+   "score": 60,
+   "conf": 70,
+   "thr": [
+    "export-control",
+    "win-geo"
+   ],
+   "syms": [],
+   "members": [
+    "tg0207",
+    "tg0343",
+    "tg0080"
+   ],
+   "claim": "액시오스는 트럼프가 이스라엘과 함께 이란 공세 재개를 검토 중이라고 보도했고, 트럼프는 이란 작전 자금 제한이 붙으면 국방수권법에 거부권을 쓸 수 있다고 시사했다 — 대중 장비 수출통제 법제화도 함께 늦어질 수 있다.",
+   "src": [
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://t.me/habit4117/90061",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    },
+    {
+     "name": "IT의 신 이형수",
+     "url": "https://t.me/hslpartners/9930",
+     "grade": "C",
+     "src_key": "tg:IT의 신 이형수"
+    },
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21580",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 80.0,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.952,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.0,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [
+     "잊지않음:P-export"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "922f130780a5",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 66.154
+  },
+  {
+   "event_id": "cl:2026-12-15:g20-us-china-no-deal",
+   "type": "event",
+   "axis": [],
+   "window": "geo",
+   "cls": "매크로",
+   "score": 55,
+   "conf": 70,
+   "thr": [
+    "export-control",
+    "win-geo"
+   ],
+   "syms": [],
+   "members": [
+    "tg0822"
+   ],
+   "claim": "G20 미중 정상회담(올해 네 번째)에서 1월 10일 끝나는 무역 휴전 연장이나 비민감 품목 관세 인하는 가능하지만, 첨단 칩 수출통제 이견은 그대로이고 공동선언도 처음 무산될 위기라는 관측이 나온다.",
+   "src": [
+    {
+     "name": "[하나증권 ETF] 박승진",
+     "url": "https://t.me/globaletfi/23116",
+     "grade": "C",
+     "src_key": "tg:[하나증권 ETF] 박승진"
+    }
+   ],
+   "imp": {
+    "I": 80.0,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.901,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.0,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [
+     "잊지않음:P-export"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "ea1a29f3c3d2",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 64.231
+  },
+  {
+   "event_id": "cl:2026-12-15:taiwan-strait-5t",
+   "type": "event",
+   "axis": [],
+   "window": "geo",
+   "cls": "매크로",
+   "score": 40,
+   "conf": 60,
+   "thr": [
+    "foundry-packaging",
+    "win-geo"
+   ],
+   "syms": [],
+   "members": [
+    "tg0943"
+   ],
+   "claim": "대만해협 충돌로 반도체 공급이 끊기면 중국·대만을 뺀 세계 손실이 약 5조 달러(세계 GDP의 5%)이고, 반도체에 걸린 경제활동 비중은 베트남 13.7%·한국 13.4%·미국 4.0%로 추정됐다.",
+   "src": [
+    {
+     "name": "[하나증권 ETF] 박승진",
+     "url": "https://t.me/globaletfi/23118",
+     "grade": "C",
+     "src_key": "tg:[하나증권 ETF] 박승진"
+    }
+   ],
+   "imp": {
+    "I": 32.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.993,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2dd8f814800a",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 34.512
+  },
+  {
+   "event_id": "cl:2026-12-15:oracle-earnings-watch",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 55,
+   "conf": 75,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "ORCL"
+   ],
+   "members": [
+    "tg0401",
+    "tg0392"
+   ],
+   "claim": "오라클 실적(한국 15일 새벽)의 관전 포인트는 OCI 매출 성장률·RPO의 매출 전환 속도·데이터센터 설비투자 가이던스·잉여현금흐름과 추가 조달, 오픈AI 계약 이행 위험이다.",
+   "src": [
+    {
+     "name": "HS아카데미 대표 이효석",
+     "url": "https://t.me/HS_academy/11234",
+     "grade": "C",
+     "src_key": "tg:HS아카데미 대표 이효석"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4438",
+     "grade": "C",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 55.8,
+    "L": 0.786,
+    "L_type": "어닝콜 수주·재고·가이던스",
+    "P": 0.732,
+    "P_crowd": 1.0,
+    "P_price": 0.464,
+    "P_cons": null,
+    "X": null,
+    "N": 0.965,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.538,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "8ba1525220b1",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 52.131
+  },
+  {
+   "event_id": "cl:2026-12-15:fringe-meta-global-outage",
+   "type": "fringe",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 30,
+   "conf": 65,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [],
+   "members": [
+    "tg0055"
+   ],
+   "claim": "메타의 인스타그램·페이스북·왓츠앱이 전 세계적으로 동시에 접속 장애를 겪었다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71672",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 49.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 1.0,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.03,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "29e985b5619a",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 40.085
+  },
+  {
+   "event_id": "cl:2026-12-15:fringe-fed-bill-boj-oil",
+   "type": "fringe",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 35,
+   "conf": 65,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0067"
+   ],
+   "claim": "블룸버그 개장 전 정리에서 연준이 1월 14일까지 단기 국채 100억 달러를 사들여 연말 유동성을 받치고, BOJ는 이번 주 1.5%로 올린 뒤에도 더 올릴 여지가 있으며, WTI는 76달러 아래로 8월 이후 최저까지 밀렸다.",
+   "src": [
+    {
+     "name": "한화투자증권 경제 임혜윤",
+     "url": "https://t.me/lim_econ/2166",
+     "grade": "C",
+     "src_key": "tg:한화투자증권 경제 임혜윤"
+    }
+   ],
+   "imp": {
+    "I": 31.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.922,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "162d9d9b6a11",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 32.188
+  },
+  {
+   "event_id": "cl:2026-12-15:fringe-kr-foreign-sell-6t",
+   "type": "fringe",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "전략",
+   "score": 30,
+   "conf": 65,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [],
+   "members": [
+    "tg0281"
+   ],
+   "claim": "12월 둘째 주 외국인이 한국 현물에서 6.2조 원을 순매도했고, 그중 반도체가 4.6조 원, SK하이닉스 한 종목이 3조 원이었다.",
+   "src": [
+    {
+     "name": "[미래에셋 ETF/파생] 윤재홍",
+     "url": "https://t.me/qooowooo/6188",
+     "grade": "C",
+     "src_key": "tg:[미래에셋 ETF/파생] 윤재홍"
+    }
+   ],
+   "imp": {
+    "I": 52.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.969,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.065,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "697ec945a687",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 37.588
+  },
+  {
+   "event_id": "cl:2026-12-15:fringe-kr-president-stock-cheap",
+   "type": "fringe",
+   "axis": [],
+   "window": "policy",
+   "cls": "기타",
+   "score": 25,
+   "conf": 65,
+   "thr": [
+    "win-policy"
+   ],
+   "syms": [],
+   "members": [
+    "tg0092"
+   ],
+   "claim": "이재명 대통령이 한국 주식이 지금 가장 싼 시점이라며 증안펀드 확대를 포함해 필요한 모든 조치를 하겠다고 말했다.",
+   "src": [
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://t.me/habit4117/90054",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    }
+   ],
+   "imp": {
+    "I": 27.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.984,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "58ef70870aef",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 26.642
+  },
+  {
+   "event_id": "blog:egzion:224515163084",
+   "type": "blog",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 66,
+   "conf": 72,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [
+    "tg0056"
+   ],
+   "claim": "이은택은 11월 근원 CPI가 높았지만 워시가 강조한 '3% 넘게 오르는 품목 비중'의 6개월·가중치 기준이 39%로 급락했고, 슈퍼코어 0.44%는 계절조정으로 부풀려진 호텔 요금을 빼면 0.23%로 오히려 둔화했다며, 내년 1분기쯤 물가 안정 신호가 나오면 피벗 기대가 커질 것(단기 신중·중기 낙관·장기 의심)이라고 봤다.",
+   "src": [
+    {
+     "name": "이그전: 이은택의 매크로 투자 전략",
+     "url": "https://blog.naver.com/egzion/224515163084",
+     "grade": "C",
+     "src_key": "blog:egzion"
+    },
+    {
+     "name": "이그전 (이은택의 그림 전략)",
+     "url": "https://t.me/egzion/6480",
+     "grade": "C",
+     "src_key": "tg:이그전 (이은택의 그림 전략)"
+    }
+   ],
+   "imp": {
+    "I": 45.3,
+    "L": 0.343,
+    "L_type": "시황·주가 해설",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.975,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "02c472cf708e",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 51.112
+  },
+  {
+   "event_id": "blog:ranto28:224515834052",
+   "type": "blog",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 58,
+   "conf": 78,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "메르는 SOFR-IORB 격차가 0.13%p까지 벌어지고 상설레포 이용이 이틀 새 650억 달러로 1년 중 최대가 되자 연준이 금리를 올리면서도 단기국채 매입(RMP)을 월 100억 달러로 재개했다며, 아직은 윤활유 수준이지만 매입이 늘어나는지가 돈이 다시 풀리는 신호라고 봤다.",
+   "src": [
+    {
+     "name": "메르의 블로그",
+     "url": "https://blog.naver.com/ranto28/224515834052",
+     "grade": "C",
+     "src_key": "blog:ranto28"
+    }
+   ],
+   "imp": {
+    "I": 40.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.962,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f1e1b0c00070",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 45.385
+  },
+  {
+   "event_id": "blog:ranto28:224514578748",
+   "type": "blog",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 62,
+   "conf": 78,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU"
+   ],
+   "members": [],
+   "claim": "메르는 512Gb TLC 낸드 웨이퍼 현물가가 7주 새 45.8% 빠지고 트렌드포스가 4분기 낸드 계약가 상승률을 8~13%로 낮추며 내년 1분기 하락을 점친 반면 D램은 아직 오르고 있다며, 18일 마이크론 실적에선 이번 분기 숫자보다 다음 분기 매출총이익률 가이던스(지난 가이던스 86.25%)와 장기공급계약 증가를 봐야 한다고 정리했다.",
+   "src": [
+    {
+     "name": "메르의 블로그",
+     "url": "https://blog.naver.com/ranto28/224514578748",
+     "grade": "C",
+     "src_key": "blog:ranto28"
+    }
+   ],
+   "imp": {
+    "I": 81.8,
+    "L": 0.786,
+    "L_type": "어닝콜 수주·재고·가이던스",
+    "P": 0.75,
+    "P_crowd": 1.0,
+    "P_price": 0.501,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.0,
+    "R": 1.0,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.035,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "e345cdde388e",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 69.362
+  },
+  {
+   "event_id": "blog:doctordk:224515809797",
+   "type": "blog",
+   "axis": [
+    "ai",
+    "semi",
+    "cyber"
+   ],
+   "window": null,
+   "cls": "전략",
+   "score": 50,
+   "conf": 60,
+   "thr": [
+    "ai-monetization",
+    "security-platform"
+   ],
+   "syms": [
+    "ANT"
+   ],
+   "members": [],
+   "claim": "의교창은 앤트로픽 안에서 Claude가 맡는 모델 연구개발 비중이 2월 1% 미만에서 8월 26%로 늘어 AI가 다음 AI를 만드는 재귀적 자기개선이 시작됐다며, 연산 효율이 사용량 증가보다 빨라지면 반도체 이익이 늘어도 멀티플은 내려갈 수 있고 그다음 희소 자원은 프런티어 모델과 사이버 보안이 될 수 있다고 봤다.",
+   "src": [
+    {
+     "name": "군포금융치료센터",
+     "url": "https://blog.naver.com/doctordk/224515809797",
+     "grade": "C",
+     "src_key": "blog:doctordk"
+    }
+   ],
+   "imp": {
+    "I": 54.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.972,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.035,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_price",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "366eeb94341a",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 47.3
+  },
+  {
+   "event_id": "blog:ssh_fedinsight:224516103506",
+   "type": "blog",
+   "axis": [],
+   "window": "macro",
+   "cls": "전략",
+   "score": 30,
+   "conf": 55,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "성상현은 고령화로 노동 투입이 줄고 부채가 성장보다 빨리 늘면 화폐가치 하락과 자산가격 상승이 이어져 임금의 자산 구매력이 떨어지므로, AI·로봇 시대에는 노동소득보다 미래 생산성에 대한 소유권(기업 지분·인프라·에너지)을 갖는 것이 중요해진다고 봤다.",
+   "src": [
+    {
+     "name": "매크로 비욘드(성상현)",
+     "url": "https://blog.naver.com/ssh_fedinsight/224516103506",
+     "grade": "C",
+     "src_key": "blog:ssh_fedinsight"
+    }
+   ],
+   "imp": {
+    "I": 36.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.98,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "493f724f1d65",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 32.665
+  },
+  {
+   "event_id": "blog:ssh_fedinsight:224514276320",
+   "type": "blog",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 50,
+   "conf": 70,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "성상현은 은행마다 필요로 하는 최소 지급준비금(LCLoR)이 제각각 움직여 연준도 적정 지준을 정확히 모른다며, 이번 RMP 재개는 지준 부족의 증거라기보다 선제 대응이고 작은 대차대조표를 원하는 워시도 이 제약에서 자유로울 수 없다고 봤다 — RMP 확대·지준 증가·EFFR-IORB 안정을 완화 신호로 보겠다고 했다.",
+   "src": [
+    {
+     "name": "매크로 비욘드(성상현)",
+     "url": "https://blog.naver.com/ssh_fedinsight/224514276320",
+     "grade": "C",
+     "src_key": "blog:ssh_fedinsight"
+    }
+   ],
+   "imp": {
+    "I": 40.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.974,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "cef2b9a7126b",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 42.358
+  },
+  {
+   "event_id": "blog:ssh_fedinsight:224514299306",
+   "type": "blog",
+   "axis": [],
+   "window": "policy",
+   "cls": "매크로",
+   "score": 52,
+   "conf": 72,
+   "thr": [
+    "rates-liquidity",
+    "win-policy"
+   ],
+   "syms": [
+    "JPM",
+    "BAC",
+    "KRE"
+   ],
+   "members": [],
+   "claim": "성상현은 12월 10일 확정된 미국 은행 자본규제 개편(2028년 1월 시행)이 기준금리와 별개로 은행의 신용 공급 능력을 넓힌다며, 추가 대출 여력 약 1조 1,700억 달러 중 56%가 주택담보대출이라 기업 신용보다 주택금융 복원에 초점이 있고 지역은행 혜택은 장기금리에 따라 달라진다고 봤다 — 다만 은행 설문으론 여력이 곧 대출로 이어지지는 않는다.",
+   "src": [
+    {
+     "name": "매크로 비욘드(성상현)",
+     "url": "https://blog.naver.com/ssh_fedinsight/224514299306",
+     "grade": "C",
+     "src_key": "blog:ssh_fedinsight"
+    }
+   ],
+   "imp": {
+    "I": 54.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "66d716f87744",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 56.581
+  },
+  {
+   "event_id": "blog:ssh_fedinsight:224514303496",
+   "type": "blog",
+   "axis": [],
+   "window": "policy",
+   "cls": "매크로",
+   "score": 45,
+   "conf": 70,
+   "thr": [
+    "rates-liquidity",
+    "consumer-labor",
+    "win-policy"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "성상현은 은행 자본규제 개편으로 우량 주택담보대출의 위험가중치가 50%에서 최저 25%로 내려가 같은 자본으로 두 배를 빌려줄 수 있게 됐다며, 장기금리가 함께 내리면 모기지 스프레드가 줄어 주택 거래와 건설·가전·건자재 수요로 번질 수 있지만 공급이 부족하면 집값만 올릴 수 있다고 봤다.",
+   "src": [
+    {
+     "name": "매크로 비욘드(성상현)",
+     "url": "https://blog.naver.com/ssh_fedinsight/224514303496",
+     "grade": "C",
+     "src_key": "blog:ssh_fedinsight"
+    }
+   ],
+   "imp": {
+    "I": 40.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.971,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c960050cf1a2",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 40.435
+  },
+  {
+   "event_id": "blog:doctordk:224514656847",
+   "type": "blog",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 45,
+   "conf": 60,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU",
+    "000660.KS",
+    "005930.KS"
+   ],
+   "members": [],
+   "claim": "의교창은 메모리 주가를 누르는 건 이익 부족이 아니라 이익의 지속성에 대한 불신이라며, 2027년 하반기~2028년 가격이 고점 대비 30~50% 빠져도 장기공급계약으로 이익과 현금흐름이 지켜지면 그때가 오히려 메모리 멀티플이 다시 매겨지는 계기가 될 수 있다고 봤다.",
+   "src": [
+    {
+     "name": "군포금융치료센터",
+     "url": "https://blog.naver.com/doctordk/224514656847",
+     "grade": "C",
+     "src_key": "blog:doctordk"
+    }
+   ],
+   "imp": {
+    "I": 45.1,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": 0.75,
+    "P_crowd": 1.0,
+    "P_price": 0.501,
+    "P_cons": null,
+    "X": null,
+    "N": 0.955,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.035,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "3d731bf1a307",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 46.012
+  },
+  {
+   "event_id": "blog:ranto28:224513205608",
+   "type": "blog",
+   "axis": [],
+   "window": "geo",
+   "cls": "매크로",
+   "score": 45,
+   "conf": 78,
+   "thr": [
+    "win-geo"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "메르는 아이젠코트가 하레디 5표와 아랍계 라암 8표를 끌어와 찬성 58 대 반대 50으로 네타냐후를 밀어내고 총리가 됐다며, 이란 핵 저지는 같지만 정권 붕괴를 전쟁 목표로 두지 않는 점이 다르고 미국 하원의 종전 결의안과 맞물려 유가에 영향을 주고 있다고 봤다.",
+   "src": [
+    {
+     "name": "메르의 블로그",
+     "url": "https://blog.naver.com/ranto28/224513205608",
+     "grade": "C",
+     "src_key": "blog:ranto28"
+    }
+   ],
+   "imp": {
+    "I": 36.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 1.0,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "6ae50952723e",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 38.535
+  },
+  {
+   "event_id": "blog:ssh_fedinsight:224513237648",
+   "type": "blog",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 40,
+   "conf": 68,
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "성상현은 넉 달 멈췄던 연준의 신규 자산 매입이 100억 달러로 다시 시작된 것을 유동성 악화가 멈추는 변곡점 신호로 보며, 연준 피벗은 나오겠지만 그 시점이 내년 1분기일지 2분기일지는 알 수 없다고 했다.",
+   "src": [
+    {
+     "name": "매크로 비욘드(성상현)",
+     "url": "https://blog.naver.com/ssh_fedinsight/224513237648",
+     "grade": "C",
+     "src_key": "blog:ssh_fedinsight"
+    }
+   ],
+   "imp": {
+    "I": 35.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.967,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "803de90fb8e9",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 36.412
+  },
+  {
+   "event_id": "blog:doctordk:224513221444",
+   "type": "blog",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 40,
+   "conf": 60,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "SNDK"
+   ],
+   "members": [],
+   "claim": "의교창은 트렌드포스가 4분기 기업용 SSD 매출 증가가 중국 수요 급감으로 둔화한다고 보고 YMTC가 우한에 팹 4기 증설을 추진하는 등 여러 곳에서 같은 신호가 나온다며 낸드 가격 하락 방향이 빨라질 것이라고 봤다.",
+   "src": [
+    {
+     "name": "군포금융치료센터",
+     "url": "https://blog.naver.com/doctordk/224513221444",
+     "grade": "C",
+     "src_key": "blog:doctordk"
+    }
+   ],
+   "imp": {
+    "I": 53.8,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.939,
+    "P_crowd": 1.0,
+    "P_price": 0.877,
+    "P_cons": null,
+    "X": null,
+    "N": 0.988,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.035,
+    "K": 0.7,
+    "K_eff": 0.393,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "ef280a904471",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 45.362
+  },
+  {
+   "event_id": "blog:oilpro1:224513599007",
+   "type": "blog",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "전략",
+   "score": 25,
+   "conf": 65,
+   "thr": [
+    "sector-rotation"
+   ],
+   "syms": [
+    "SOXL",
+    "TSLA"
+   ],
+   "members": [],
+   "claim": "오일전문가는 금리 상승기엔 스왑 조달 비용이 커져 SOXL 같은 3배 레버리지 상품의 장기 보유가 구조적으로 불리하다며, 5년 누적으로 SOXL -48.6%·테슬라 +3.0%에 그친 반면 배당 재투자한 하나금융지주는 +271.2%였다고 비교했다.",
+   "src": [
+    {
+     "name": "오일전문가",
+     "url": "https://blog.naver.com/oilpro1/224513599007",
+     "grade": "C",
+     "src_key": "blog:oilpro1"
+    }
+   ],
+   "imp": {
+    "I": 56.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.984,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.035,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "98981240f9cf",
+    "at": "2026-12-15T05:44:40+09:00"
+   },
+   "by": "judge(예약 석스 소화 am)",
+   "rank_score": 43.15
+  }
+ ],
+ "recent": [
+  {
+   "event_id": "report:20261209-d934ce",
+   "type": "report",
+   "axis": [],
+   "window": "2026-12-14-pm",
+   "cls": "매크로",
+   "score": 70,
+   "conf": 78,
+   "thr": [
+    "power-grid",
+    "rates-liquidity"
+   ],
+   "syms": [
+    "NEXT",
+    "VG",
+    "SRE"
+   ],
+   "members": [],
+   "claim": "호르무즈 봉쇄로 중동 원유 차질이 남아 있어도 세계 석유는 이미 재고가 쌓이는 쪽으로 돌아서 브렌트가 2027년 내내 내려가고, 미국은 가스·도매 전력값이 떨어지는데도 송배전 비용 탓에 가정 전기요금은 계속 오르는 두 갈래 국면에 들어섰다.",
+   "src": [
+    {
+     "name": "미국 에너지정보청(EIA)·단기 에너지 전망",
+     "url": "https://www.eia.gov/outlooks/steo/pdf/steo_full.pdf",
+     "grade": "A",
+     "src_key": "card:20261209-d934ce"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 62.969
+  },
+  {
+   "event_id": "report:20261210-374aef",
+   "type": "report",
+   "axis": [
+    "ai"
+   ],
+   "window": "2026-12-14-pm",
+   "cls": "전략",
+   "score": 72,
+   "conf": 76,
+   "thr": [
+    "rates-liquidity",
+    "ai-capex"
+   ],
+   "syms": [
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META",
+    "ORCL",
+    "NVDA"
+   ],
+   "members": [],
+   "claim": "미국 경제는 AI·안보·전력 고정투자와 생산성 덕에 2027년에도 컨센서스보다 강하겠지만, 연준 추가 인상·자본 조달 경쟁·높아진 이익 기저 때문에 주식 수익은 계단처럼 더디고 고르게 갈린다.",
+   "src": [
+    {
+     "name": "KKR·2027 Outlook From Escalator to Staircase",
+     "url": null,
+     "grade": "A",
+     "src_key": "card:20261210-374aef"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 64.508
+  },
+  {
+   "event_id": "gmail:1a26b19016ee4613",
+   "type": "blog",
+   "axis": [
+    "ai"
+   ],
+   "window": "2026-12-14-pm",
+   "cls": "전략",
+   "score": 62,
+   "conf": 70,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "투자자는 연준 긴축과 빚으로 키운 AI 붐의 붕괴를 걱정해 밸류에이션을 깎고 있지만 애널리스트 이익 전망은 오히려 오르고 있어, 야데니는 1월 한 번 더 올린 뒤 연준이 멈추고 이익이 버텨 이번 하락이 2022년처럼 사는 자리가 될 수 있다고 본다.",
+   "src": [
+    {
+     "name": "석스-리서치·Yardeni QuickTakes",
+     "url": null,
+     "grade": "C",
+     "src_key": "gmail:yardeni"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 53.354
+  },
+  {
+   "event_id": "gmail:1a270cd204cf96da",
+   "type": "blog",
+   "axis": [
+    "ai"
+   ],
+   "window": "2026-12-14-pm",
+   "cls": "전략",
+   "score": 60,
+   "conf": 68,
+   "thr": [
+    "ai-capex",
+    "sector-rotation"
+   ],
+   "syms": [
+    "CAT"
+   ],
+   "members": [],
+   "claim": "데이터센터 자금 조달 차질 소식으로 AI 관련 업종 밸류에이션이 계속 꺼지는 가운데, 야데니는 중동 긴장 완화를 보고 에너지 비중을 시장 비중으로 낮추고 기술은 시장 비중을 유지한다.",
+   "src": [
+    {
+     "name": "석스-리서치·Yardeni QuickTakes",
+     "url": null,
+     "grade": "C",
+     "src_key": "gmail:yardeni"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 56.815
+  },
+  {
+   "event_id": "gmail:1a26b21a0b33fde3",
+   "type": "blog",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "window": "2026-12-14-pm",
+   "cls": "기업",
+   "score": 58,
+   "conf": 72,
+   "thr": [
+    "memory-cycle",
+    "ai-capex"
+   ],
+   "syms": [
+    "MU",
+    "ORCL",
+    "NKE",
+    "LEN",
+    "CCL",
+    "FCEL"
+   ],
+   "members": [],
+   "claim": "이번 주 실적은 메모리 호황이 숫자로 확인될 마이크론과 설비투자 부담에 주가가 꺾인 오라클이 축이고, 나이키·레나는 기대가 낮은 채 들어간다.",
+   "src": [
+    {
+     "name": "석스-리서치·Earnings Whispers",
+     "url": null,
+     "grade": "C",
+     "src_key": "gmail:ewhispers"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 59.123
+  },
+  {
+   "event_id": "gmail:1a272dfd6301d279",
+   "type": "blog",
+   "axis": [],
+   "window": "2026-12-14-pm",
+   "cls": "전략",
+   "score": 45,
+   "conf": 55,
+   "thr": [
+    "new:비미국 분산"
+   ],
+   "syms": [
+    "JD",
+    "BABA",
+    "BIDU"
+   ],
+   "members": [],
+   "claim": "마이클 버리는 홍콩 상장 기술·소비주가 주가매출비율로 역사적 바닥에 있어 미국 쏠림을 덜어낼 비미국 자산 후보가 된다고 보면서도, 이동평균상 심리 반전 신호는 아직 없다고 인정한다.",
+   "src": [
+    {
+     "name": "석스-리서치·Substack·Michael Burry",
+     "url": "https://michaeljburry.substack.com/p/hong-kong-stocks-part-iii-buy-when",
+     "grade": "C",
+     "src_key": "gmail:substack"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 49.892
+  },
+  {
+   "event_id": "gmail:1a2664a7ccdf962f",
+   "type": "blog",
+   "axis": [],
+   "window": "2026-12-14-pm",
+   "cls": "기업",
+   "score": 48,
+   "conf": 60,
+   "thr": [
+    "export-control"
+   ],
+   "syms": [
+    "ELMT"
+   ],
+   "members": [],
+   "claim": "1월 1일부터 국방부 납품에 중국산 텅스텐이 막히면서 미국 내 공급망을 세우려는 국방부 자금이 시가총액만 한 규모로 작은 부품사 엘멧에 몰렸다.",
+   "src": [
+    {
+     "name": "석스-리서치·Quiver Quantitative",
+     "url": "https://www.quiverquant.com/stories/pentagon-tungsten-elmet/",
+     "grade": "C",
+     "src_key": "gmail:기타"
+    }
+   ],
+   "by": "claude(B 실행기 — 소화 pm 대행 12/15판)",
+   "rank_score": 48.738
+  },
+  {
+   "event_id": "cl:2026-12-14:jpm-memory-gmm",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": "industry",
+   "cls": "산업",
+   "score": 82,
+   "conf": 80,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0005",
+    "tg0019"
+   ],
+   "claim": "JP모건은 메모리 모델을 고쳐 D램·낸드 모두 2년 공급 부족 뒤 2028년 균형이나 소폭 과잉으로 넘어간다고 보면서도, 장기공급계약과 서버 비중 덕에 사이클 전체 마진은 과거 하락기보다 높게 남는다며 비중확대를 유지했다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21572",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4425",
+     "grade": "C",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    }
+   ],
+   "imp": {
+    "I": 82.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.75,
+    "P_crowd": 1.0,
+    "P_price": 0.501,
+    "P_cons": null,
+    "X": null,
+    "N": 0.956,
+    "Q": 0.333,
+    "R": 1.0,
+    "V": 1.0,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c3be959ee689",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 78.558
+  },
+  {
+   "event_id": "cl:2026-12-14:nand-spot-drop",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": "industry",
+   "cls": "산업",
+   "score": 74,
+   "conf": 70,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0091",
+    "tg0064",
+    "tg0035"
+   ],
+   "claim": "낸드 현물가가 한 주 새 20% 급락하면서 메모리 꼭대기 우려가 커졌고, 소비자용 수요가 가격 급등에 눌린 것이 현물 약세의 원인으로 꼽혔다.",
+   "src": [
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4449316",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    },
+    {
+     "name": "재야의 고수들",
+     "url": "https://t.me/gaoshoukorea/66567",
+     "grade": "C",
+     "src_key": "tg:재야의 고수들"
+    }
+   ],
+   "imp": {
+    "I": 99.7,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.971,
+    "Q": 0.333,
+    "R": 1.0,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "b495f00f0d2c",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 84.081
+  },
+  {
+   "event_id": "cl:2026-12-14:fed-bill-purchase",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 78,
+   "conf": 60,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0066"
+   ],
+   "claim": "연준이 앞으로 30일 동안 단기 국채 222억 달러를 사들여 12월 15일부터 새 유동성 100억 달러를 공급한다는 속보가 나왔다 — 긴축 걱정 속 단기 자금시장 숨통을 틔우는 조치다.",
+   "src": [
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://t.me/habit4117/90038",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    }
+   ],
+   "imp": {
+    "I": 32.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.979,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "008a32f59ce9",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 50.231
+  },
+  {
+   "event_id": "cl:2026-12-14:us-china-g20-summit",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 80,
+   "conf": 85,
+   "thr": [
+    "export-control"
+   ],
+   "syms": [],
+   "members": [
+    "tg0096",
+    "tg0033",
+    "tg0106",
+    "tg0030",
+    "tg0052",
+    "tg0029"
+   ],
+   "claim": "트럼프·시진핑이 G20(마이애미, 12/14~15) 계기로 정상회담·만찬을 갖지만 백악관은 별도 발표를 예상하지 않는다고 했고, 1월 10일 끝나는 무역 휴전 연장과 희토류가 핵심 의제다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71597",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://n.news.naver.com/article/001/0016495569?sid=104",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71596",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "루팡",
+     "url": "https://www.reuters.com/world/china/what-expect-this-weeks-g20-summit-2026-12-13/?taid=6b1e82e702dc910001d45661&utm_campaign=trueAnthem:+Trending+Content&utm_medium=trueAnthem&utm",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 55.1,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.942,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "44eb0c726483",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 63.704
+  },
+  {
+   "event_id": "cl:2026-12-14:midterm-final-democrats",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 66,
+   "conf": 80,
+   "thr": [],
+   "syms": [],
+   "members": [
+    "tg0012",
+    "tg0044"
+   ],
+   "claim": "루이지애나 결선투표로 미국 중간선거가 마무리돼 민주당이 하원 260석·상원 56석으로 양원 과반을 확보했다 — 내년 재정·관세 정책 협상력이 의회 쪽으로 옮겨 간다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71626",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71627",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 37.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.968,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.25,
+    "K_eff": 0.188,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "eb6026fcf581",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 48.265
+  },
+  {
+   "event_id": "cl:2026-12-14:value-vs-growth-2000",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "macro",
+   "cls": "전략",
+   "score": 76,
+   "conf": 72,
+   "thr": [
+    "sector-rotation",
+    "ai-capex"
+   ],
+   "syms": [
+    "COST",
+    "WMT",
+    "LLY",
+    "BRK.B",
+    "AAPL",
+    "PG",
+    "V",
+    "MA"
+   ],
+   "members": [
+    "tg0118",
+    "tg0042"
+   ],
+   "claim": "AI주 급락 속 러셀1000 가치지수가 올해 +18%, 성장지수가 -9.8%로 벌어져 가치주 상대수익률이 2000년 이후 가장 컸고, BofA는 투자자들이 코스트코·월마트 같은 9개 우량주(클라우드 9)에 몰린다고 짚었다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73931",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71634",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 57.6,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.973,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "02e810380bba",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 68.031
+  },
+  {
+   "event_id": "cl:2026-12-14:texas-dc-no-tenant",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "industry",
+   "cls": "산업",
+   "score": 72,
+   "conf": 70,
+   "thr": [
+    "power-grid",
+    "ai-capex"
+   ],
+   "syms": [],
+   "members": [
+    "tg0058",
+    "tg0043",
+    "tg0082"
+   ],
+   "claim": "텍사스 전력 당국 일괄 심사에서 대형부하 대기열의 90%(180GW)는 적격을 통과했지만, 블룸버그는 텍사스 데이터센터 계획의 3분의 2가 아직 최종 임차인이 없다고 보도해 AI 전력 수요 중 허수 논쟁이 다시 붙었다.",
+   "src": [
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data",
+     "grade": "C",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    },
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4424",
+     "grade": "C",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    },
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://t.me/habit4117/90034",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    }
+   ],
+   "imp": {
+    "I": 75.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.951,
+    "Q": 0.333,
+    "R": 1.0,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "7f5bec40b179",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 67.7
+  },
+  {
+   "event_id": "cl:2026-12-14:nspm19-cyber-ai",
+   "type": "event",
+   "axis": [
+    "cyber",
+    "ai"
+   ],
+   "window": "policy",
+   "cls": "기타",
+   "score": 78,
+   "conf": 85,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [],
+   "members": [
+    "tg0001",
+    "tg0024",
+    "tg0038",
+    "tg0119"
+   ],
+   "claim": "백악관이 연방기관과 핵심 인프라에 AI 기반 사이버 방어 도구 도입을 의무화하는 국가안보 대통령 각서(NSPM-19)를 냈다 — 정부 보안 예산이 AI 보안 쪽으로 몰릴 근거다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://www.whitehouse.gov/presidential-actions/2026/12/national-security-presidential-memorandum-nspm-19/",
+     "grade": "C",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71638",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 50.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.333,
+    "R": 0.7,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "1d9a5a7fb945",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 59.281
+  },
+  {
+   "event_id": "cl:2026-12-14:openai-astra-ipo",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "industry",
+   "cls": "기업",
+   "score": 64,
+   "conf": 70,
+   "thr": [
+    "ai-monetization"
+   ],
+   "syms": [],
+   "members": [
+    "tg0072",
+    "tg0017",
+    "tg0127",
+    "tg0002",
+    "tg0028",
+    "tg0014"
+   ],
+   "claim": "오픈AI가 새 모델 GPT-6.3 아스트라를 내놓고 내년 상반기 상장을 추진한다는 보도가 나와, 앤트로픽 흥행에 이은 AI 모델 회사 몸값 경쟁이 증시 자금을 끌어갈지가 쟁점으로 떠올랐다.",
+   "src": [
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4449344",
+     "grade": "C",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    },
+    {
+     "name": "요약하는 고잉",
+     "url": "https://t.me/one_going/4709",
+     "grade": "C",
+     "src_key": "tg:요약하는 고잉"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787978#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 41.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.973,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "1529d558b484",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 46.519
+  },
+  {
+   "event_id": "cl:2026-12-14:softbank-cds",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 62,
+   "conf": 55,
+   "thr": [
+    "ai-capex",
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0032"
+   ],
+   "claim": "소프트뱅크 CDS가 622까지 올라 AI 거래 실패 위험이 신용시장 값에 반영되고 있다는 지적이 나왔다.",
+   "src": [
+    {
+     "name": "CTRINE",
+     "url": "https://t.me/teamctrine/17570",
+     "grade": "C",
+     "src_key": "tg:CTRINE"
+    }
+   ],
+   "imp": {
+    "I": 60.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.978,
+    "Q": 0.0,
+    "R": 1.0,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [
+     "깨짐쪽×1.3"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "8a5d0e639379",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 58.227
+  },
+  {
+   "event_id": "cl:2026-12-14:china-ai-ascend",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": "industry",
+   "cls": "산업",
+   "score": 64,
+   "conf": 70,
+   "thr": [
+    "export-control"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0071",
+    "tg0022",
+    "tg0093"
+   ],
+   "claim": "딥시크에 이어 키미·미니맥스 등 중국 AI 회사들이 화웨이 어센드 칩과 협력을 넓히고, 화웨이는 내년 중국 대형 모델이 10조(10T) 파라미터급으로 커진다고 밝혀 엔비디아의 중국 의존 축소가 빨라지고 있다.",
+   "src": [
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://m.newspim.com/news/view/20261213000067",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/livenews/3214434?ivk=1#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 44.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.687,
+    "P_crowd": 1.0,
+    "P_price": 0.374,
+    "P_cons": null,
+    "X": null,
+    "N": 0.959,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.569,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "a9de0deeee06",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 53.538
+  },
+  {
+   "event_id": "cl:2026-12-14:tsmc-arizona-2nm",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": "industry",
+   "cls": "산업",
+   "score": 58,
+   "conf": 75,
+   "thr": [
+    "foundry-packaging"
+   ],
+   "syms": [
+    "TSM"
+   ],
+   "members": [
+    "tg0036"
+   ],
+   "claim": "BofA는 2032년까지 TSMC 애리조나 5개 공장이 월 12만~13만 장까지 늘어 미국 내 2나노 이하 생산능력 비중이 0%에서 15%로 오른다고 봤다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://t.me/HANAchina/73940",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 62.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": 1.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.984,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "e1961378bfd4",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 59.377
+  },
+  {
+   "event_id": "cl:2026-12-14:azn-rhythm-10b",
+   "type": "event",
+   "axis": [],
+   "window": "company",
+   "cls": "기업",
+   "score": 56,
+   "conf": 70,
+   "thr": [],
+   "syms": [
+    "AZN",
+    "RYTM"
+   ],
+   "members": [
+    "tg0090",
+    "tg0021"
+   ],
+   "claim": "아스트라제네카가 희귀질환 바이오텍 리듬 파마슈티컬스를 약 100억 달러에 인수하는 합의에 근접했고, 이르면 다음 주 발표될 수 있다는 보도가 나왔다.",
+   "src": [
+    {
+     "name": "TNBfolio",
+     "url": "https://t.me/TNBfolio/72353",
+     "grade": "C",
+     "src_key": "tg:TNBfolio"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71639",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 47.8,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.889,
+    "P_crowd": 1.0,
+    "P_price": 0.778,
+    "P_cons": null,
+    "X": null,
+    "N": 1.0,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.396,
+    "K_eff": 0.242,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "652a5630c4f7",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 50.438
+  },
+  {
+   "event_id": "cl:2026-12-14:santa-2018-analogy",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "전략",
+   "score": 70,
+   "conf": 70,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0100",
+    "tg0037"
+   ],
+   "claim": "유진 허재환은 지금 장이 산타랠리가 없던 2018년 12월과 닮았지만 근원 PCE가 그때 1.9%가 아니라 3.3%라 연준이 방향을 바꾸기 더 어렵다며, 반등 계기로 유가 안정과 1~2월 실적 시즌 둘을 꼽았다.",
+   "src": [
+    {
+     "name": "허재환 유진증권 전략",
+     "url": "https://t.me/huhjae/4803",
+     "grade": "C",
+     "src_key": "tg:허재환 유진증권 전략"
+    },
+    {
+     "name": "HS아카데미 대표 이효석",
+     "url": "https://t.me/HS_academy/11231",
+     "grade": "C",
+     "src_key": "tg:HS아카데미 대표 이효석"
+    }
+   ],
+   "imp": {
+    "I": 38.0,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.959,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "d01482d242f2",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 50.154
+  },
+  {
+   "event_id": "cl:2026-12-14:week-ahead-1214",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 72,
+   "conf": 90,
+   "thr": [
+    "rates-liquidity",
+    "memory-cycle",
+    "ai-capex"
+   ],
+   "syms": [
+    "ORCL",
+    "MU",
+    "NKE"
+   ],
+   "members": [
+    "tg0055",
+    "tg0016",
+    "tg0061"
+   ],
+   "claim": "이번 주(12/14~18)는 G20·미중 회담, 미국 11월 PPI·소매판매, 12월 PMI 예비치, 러트닉 장관의 반도체 수출통제 증언, 오라클·마이크론·나이키 실적, ECB·BoE·BoJ 결정이 몰려 있다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71631",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 80.0,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": 0.732,
+    "P_crowd": 1.0,
+    "P_price": 0.464,
+    "P_cons": null,
+    "X": null,
+    "N": 0.962,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.0,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [
+     "잊지않음:P-export"
+    ],
+    "ver": "imp-2026-12-09.2",
+    "sha": "4bcf62b478aa",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 76.538
+  },
+  {
+   "event_id": "cl:2026-12-14:cuba-ultimatum",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 52,
+   "conf": 65,
+   "thr": [],
+   "syms": [],
+   "members": [
+    "tg0063",
+    "tg0045",
+    "tg0112",
+    "tg0122"
+   ],
+   "claim": "NYT는 트럼프 행정부가 쿠바 지도부에 튀르키예 망명을 제안하는 사실상 최후통첩을 보냈다고 보도했고, 트럼프도 가까운 미래에 쿠바와 관련된 일이 있을 것이라고 말해 지정학 위험이 한 곳 더 늘었다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71622",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71623",
+     "grade": "C",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    }
+   ],
+   "imp": {
+    "I": 37.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.965,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.25,
+    "K_eff": 0.188,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "7a7a4ee302d8",
+    "at": "2026-12-15T00:14:47+09:00"
+   },
+   "by": "B 실행기(메움 12/14 am)",
+   "rank_score": 42.881
+  },
+  {
+   "event_id": "cl:2026-12-12:us-broad-selloff",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 90,
+   "conf": 92,
+   "thr": [
+    "rates-liquidity",
+    "sector-rotation"
+   ],
+   "syms": [],
+   "members": [
+    "tg0576",
+    "tg0082",
+    "x1568",
+    "tg0585",
+    "tg0703",
+    "x1531",
+    "x1549",
+    "x1550",
+    "tg0629",
+    "tg0550",
+    "tg0578",
+    "tg0873",
+    "hk0037",
+    "tg0240"
+   ],
+   "claim": "12월 10일 미국 증시는 매파 점도표·끈적한 근원 서비스 물가·AI 자금조달 불안이 한꺼번에 겹치며 S&P500 전 업종이 1% 넘게 빠지는 1년여 만의 가장 넓은 매도가 나왔고, 반도체지수 낙폭이 가장 컸다.",
+   "src": [
+    {
+     "name": "[미래에셋증권 시황] 김석환, 김주연",
+     "url": "https://securities.miraeasset.com/bbs/download/2148983.pdf?attachmentId=2148983",
+     "grade": "C",
+     "src_key": "tg:[미래에셋증권 시황] 김석환, 김주연"
+    },
+    {
+     "name": "사제콩이_서상영",
+     "url": "https://t.me/ehdwl/11387",
+     "grade": "C",
+     "src_key": "tg:사제콩이_서상영"
+    },
+    {
+     "name": "@wallstengine",
+     "url": "https://x.com/wallstengine/status/2131134189173133740",
+     "grade": "D",
+     "src_key": "x:@wallstengine"
+    }
+   ],
+   "imp": {
+    "I": 39.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.96,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "22fe2f2d9af9",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 58.446
+  },
+  {
+   "event_id": "cl:2026-12-12:breadth-cta-7164",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "전략",
+   "score": 72,
+   "conf": 82,
+   "thr": [
+    "sector-rotation"
+   ],
+   "syms": [],
+   "members": [
+    "tg0494",
+    "tg0082"
+   ],
+   "claim": "골드만 트레이딩 데스크는 매도 압력이 2025년 4월 이후 처음 기술주에서 시장 전반으로 번졌다고 보고, S&P500이 CTA 장기 추세선 7,164를 계속 밑돌면 추세 추종 자금이 추가 순매도로 돌아설 수 있다고 경고했다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787886#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "사제콩이_서상영",
+     "url": "https://t.me/ehdwl/11387",
+     "grade": "C",
+     "src_key": "tg:사제콩이_서상영"
+    }
+   ],
+   "imp": {
+    "I": 39.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.964,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f4d58fa1abcc",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 51.723
+  },
+  {
+   "event_id": "cl:2026-12-12:bank-index-bear",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 70,
+   "conf": 75,
+   "thr": [
+    "rates-liquidity",
+    "ai-capex"
+   ],
+   "syms": [],
+   "members": [
+    "tg0924",
+    "tg1307"
+   ],
+   "claim": "하루 급락의 본질은 기준금리 경로가 높아진 데 신용 스프레드가 실제 공사를 멈출 수 있음이 확인된 '조달 금리' 문제이며, 10년물이 9월보다 낮은데도 대형 은행 지수가 8월 고점 대비 21% 넘게 빠져 약세장에 들어섰다는 해석이 나왔다.",
+   "src": [
+    {
+     "name": "인상주의 투자 인생 업그레이드노트",
+     "url": "https://t.me/insangnism/29968",
+     "grade": "D",
+     "src_key": "tg:인상주의 투자 인생 업그레이드노트"
+    },
+    {
+     "name": "석학들의 마켓 (인)사이트 PRO",
+     "url": "https://t.me/getfeed/158852",
+     "grade": "D",
+     "src_key": "tg:석학들의 마켓 (인)사이트 PRO"
+    }
+   ],
+   "imp": {
+    "I": 41.5,
+    "L": 0.37,
+    "L_type": "시황·주가 해설",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.98,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "d0d7a4aac1b2",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 53.058
+  },
+  {
+   "event_id": "cl:2026-12-12:cpi-supercore-hot",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 85,
+   "conf": 92,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "x1752",
+    "tg0518",
+    "x1701",
+    "x1552",
+    "x1570",
+    "x1624",
+    "tg0154",
+    "hk0027",
+    "x1759",
+    "tg0749",
+    "hk0041"
+   ],
+   "claim": "11월 CPI는 헤드라인이 휘발유 급락으로 전월 대비 내렸지만 근원 서비스가 넉 달 연속 0.3%대 중반으로 뜨거웠고 근원 전년비가 기저효과로 2.9%까지 올라, 예상 부합에도 1월 인상 확률은 오히려 80%로 높아졌다.",
+   "src": [
+    {
+     "name": "YIELD & SPREAD",
+     "url": "https://t.me/yieldnspread/6919",
+     "grade": "C",
+     "src_key": "tg:YIELD & SPREAD"
+    },
+    {
+     "name": "@LizAnnSonders",
+     "url": "https://x.com/LizAnnSonders/status/2131050858708099536",
+     "grade": "D",
+     "src_key": "x:@LizAnnSonders"
+    },
+    {
+     "name": "@LizAnnSonders",
+     "url": "https://x.com/LizAnnSonders/status/2131030306303996245",
+     "grade": "D",
+     "src_key": "x:@LizAnnSonders"
+    },
+    {
+     "name": "삼성리서치 매크로 정성태",
+     "url": "https://t.me/samsung_macro/2278",
+     "grade": "C",
+     "src_key": "tg:삼성리서치 매크로 정성태"
+    }
+   ],
+   "imp": {
+    "I": 54.0,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.894,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "bd53772cc0a4",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 63.923
+  },
+  {
+   "event_id": "cl:2026-12-12:samsung-cpi-march-hike",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 62,
+   "conf": 80,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0154",
+    "tg0149"
+   ],
+   "claim": "삼성 정성태는 상품 물가가 유가·관세 효과 축소로 내년 1분기를 정점으로 꺾이겠지만 노동집약적 서비스 물가가 내려오지 않아 3월 인상 전망을 유지한다고 봤다.",
+   "src": [
+    {
+     "name": "삼성리서치 매크로 정성태",
+     "url": "https://t.me/samsung_macro/2278",
+     "grade": "C",
+     "src_key": "tg:삼성리서치 매크로 정성태"
+    },
+    {
+     "name": "삼성리서치 매크로 정성태",
+     "url": "https://t.me/samsung_macro/2279",
+     "grade": "C",
+     "src_key": "tg:삼성리서치 매크로 정성태"
+    }
+   ],
+   "imp": {
+    "I": 40.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2dfa998ccca5",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 48.177
+  },
+  {
+   "event_id": "cl:2026-12-12:goolsbee-hike",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 74,
+   "conf": 90,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0579"
+   ],
+   "claim": "비둘기로 분류되던 굴스비 시카고 연은 총재가 인플레이션이 잘못된 방향으로 가고 있을 수 있다며 금리 인상을 지지하고 대응이 이미 늦었을 수 있다고 말해, 연준 안 매파 합의가 넓어졌다.",
+   "src": [
+    {
+     "name": "COINNESS News Feed (코인니스)",
+     "url": "https://coinness.com/news/1179095",
+     "grade": "D",
+     "src_key": "tg:COINNESS News Feed (코인니스)"
+    }
+   ],
+   "imp": {
+    "I": 31.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.972,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "fc6ef15cf448",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 48.642
+  },
+  {
+   "event_id": "cl:2026-12-12:timiraos-one-month",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 66,
+   "conf": 85,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0568",
+    "tg0318",
+    "x1642",
+    "x1493"
+   ],
+   "claim": "닉 티미라오스는 한 달 물가로 추세를 뒤집을 수 없고 18명 중 17명이 내년 2~3차례 인상을 본 점도표의 합의가 더 중요하다며, 11월 CPI가 1월 인상 기대를 바꾸지 못한다고 짚었다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787834#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71429",
+     "grade": "D",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "@adamkhootrader",
+     "url": "https://x.com/adamkhootrader/status/2131238510648848771",
+     "grade": "D",
+     "src_key": "x:@adamkhootrader"
+    },
+    {
+     "name": "@TrumpDailyPosts",
+     "url": "https://x.com/TrumpDailyPosts/status/2131233008263024821",
+     "grade": "D",
+     "src_key": "x:@TrumpDailyPosts"
+    }
+   ],
+   "imp": {
+    "I": 58.6,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.975,
+    "Q": 1.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 4,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "5f77fc2f8d86",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 58.915
+  },
+  {
+   "event_id": "cl:2026-12-12:market-vs-economists",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 55,
+   "conf": 75,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "hk0031"
+   ],
+   "claim": "시장은 미·유럽·영·일 금리가 2029년까지 지금보다 높을 것으로 값을 매기는 반면 경제학자 다수는 내년 완화 시작을 예상해, 금리 경로에 대한 시장과 전문가의 시각이 크게 갈렸다.",
+   "src": [
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612113395i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    }
+   ],
+   "imp": {
+    "I": 36.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.98,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "4bb1c4bb0d9d",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 43.435
+  },
+  {
+   "event_id": "cl:2026-12-12:trump-fed-attack",
+   "type": "event",
+   "axis": [],
+   "window": "policy",
+   "cls": "기타",
+   "score": 55,
+   "conf": 85,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0360",
+    "tg0699",
+    "tg0714",
+    "tg0245",
+    "x1504",
+    "x1812",
+    "x1956",
+    "x1486"
+   ],
+   "claim": "트럼프 대통령은 연준이 증시를 1,500포인트 끌어내리고 2조 3천억 달러를 날렸다며 금리 정책이 미쳤다고 공격하고 워시 의장과는 대화하지 않았다고 해, 정책 압박이 다시 커졌다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71430",
+     "grade": "D",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "도널드 J. 트럼프 대통령",
+     "url": "https://t.me/goddessTTF/88013",
+     "grade": "D",
+     "src_key": "tg:도널드 J. 트럼프 대통령"
+    },
+    {
+     "name": "하나증권 미국주식 강재구",
+     "url": "https://t.me/hana_us_stock/11332",
+     "grade": "C",
+     "src_key": "tg:하나증권 미국주식 강재구"
+    },
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://news.einfomax.co.kr/news/articleView.html?idxno=4449072",
+     "grade": "D",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    }
+   ],
+   "imp": {
+    "I": 42.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 1.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 4,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c9f56ece5965",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 46.835
+  },
+  {
+   "event_id": "cl:2026-12-12:existing-home-low",
+   "type": "event",
+   "axis": [],
+   "window": "consumer",
+   "cls": "매크로",
+   "score": 64,
+   "conf": 88,
+   "thr": [
+    "rates-liquidity",
+    "consumer-labor"
+   ],
+   "syms": [
+    "HOV"
+   ],
+   "members": [
+    "tg0437",
+    "tg0358"
+   ],
+   "claim": "11월 기존주택 판매가 연율 349만 채로 2010년 7월 이후 최저까지 떨어지고 주택건설사는 계약 취소율 상승에 금리 할인 판촉을 쏟아붓고 있어, 고금리가 주택 쪽부터 실물을 누르고 있다.",
+   "src": [
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4396",
+     "grade": "D",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    },
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://t.me/d_ticker/4397",
+     "grade": "D",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    }
+   ],
+   "imp": {
+    "I": 37.7,
+    "L": 0.49,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.982,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "1cf2b8291d9a",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 48.465
+  },
+  {
+   "event_id": "cl:2026-12-12:nscale-board-sale",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 92,
+   "conf": 88,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0051",
+    "tg0052",
+    "tg0832",
+    "tg0177",
+    "tg0843",
+    "tg0081",
+    "tg0201",
+    "tg0462",
+    "x1824",
+    "tg0343",
+    "hk0038",
+    "hk0034"
+   ],
+   "claim": "공사를 멈춘 엔스케일 이사회가 브리지론·엔비디아 추가 신용지원과 함께 최후의 수단으로 웨스트버지니아 모나크 캠퍼스 매각까지 논의하고 350억 달러 IPO도 미뤄, 네오클라우드 자금 경색이 실제 자산 매각 단계로 넘어갈지 보는 국면이 됐다.",
+   "src": [
+    {
+     "name": "[삼성 이영진] 글로벌 AI/SW",
+     "url": "https://t.me/Samsung_Global_AI_SW/5268",
+     "grade": "C",
+     "src_key": "tg:[삼성 이영진] 글로벌 AI/SW"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787842#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "투자의 빅 픽처를 위한 퍼즐 한 조각",
+     "url": "https://n.news.naver.com/article/001/0016493082",
+     "grade": "D",
+     "src_key": "tg:투자의 빅 픽처를 위한 퍼즐 한 조각"
+    }
+   ],
+   "imp": {
+    "I": 30.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.034,
+    "P_crowd": null,
+    "P_price": 0.034,
+    "P_cons": null,
+    "X": null,
+    "N": 0.881,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.688,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "e8b4af4330a4",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 57.758
+  },
+  {
+   "event_id": "cl:2026-12-12:gs-compute-debt",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 88,
+   "conf": 85,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0621",
+    "tg0915",
+    "tg0225"
+   ],
+   "claim": "골드만삭스는 엔스케일 사태의 핵심이 공사 중단이 아니라 엔비디아 신용보증 지연이며 공급업체가 대출자 역할을 하던 순환 금융이 멈춘 첫 관측 사례라고 보고, 이것이 번지면 AI 밸류체인이 8~10% 더 빠질 수 있다고 경고했다.",
+   "src": [
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787860#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    },
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://wallstreetcn.com/articles/3787860#from=android",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787852#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 51.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.558,
+    "P_crowd": null,
+    "P_price": 0.558,
+    "P_cons": null,
+    "X": null,
+    "N": 0.95,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.505,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2db92f7e420d",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 63.777
+  },
+  {
+   "event_id": "cl:2026-12-12:nvda-receivables-guarantee",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 86,
+   "conf": 82,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0196",
+    "tg0824"
+   ],
+   "claim": "엔비디아 10-Q에서 매출채권이 9개월 새 두 배로 늘고 데이터센터 지급보증이 1,180억 달러에 이르며 네오클라우드·관련 매출이 전체의 40%를 넘어, 그동안의 AI 수요 일부가 엔비디아 자신의 신용에 기대고 있었다는 점이 드러났다.",
+   "src": [
+    {
+     "name": "한투증권 미국/중국전략 정정영",
+     "url": "https://n.news.naver.com/article/123/0002395977?sid=104",
+     "grade": "C",
+     "src_key": "tg:한투증권 미국/중국전략 정정영"
+    },
+    {
+     "name": "CTRINE",
+     "url": "https://t.me/teamctrine/17544",
+     "grade": "D",
+     "src_key": "tg:CTRINE"
+    }
+   ],
+   "imp": {
+    "I": 33.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.034,
+    "P_crowd": null,
+    "P_price": 0.034,
+    "P_cons": null,
+    "X": null,
+    "N": 0.932,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.688,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "a474b9834c7d",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 56.95
+  },
+  {
+   "event_id": "cl:2026-12-12:ai-dc-35-setbacks",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 78,
+   "conf": 75,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "syms": [],
+   "members": [
+    "tg0385",
+    "tg0829",
+    "tg0960"
+   ],
+   "claim": "9월 이후 AI 데이터센터 악재 35건을 모아 보면 IPO(주식) → 대출·채권(부채) → 프로젝트 동결(실물) 순으로 번졌고, 약한 고리는 수요가 아니라 외부 자금에 기대는 네오클라우드·개발사의 조달 구조라는 분석이다.",
+   "src": [
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://telegram.me/growth_semi",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    },
+    {
+     "name": "Nihil's view of data & information",
+     "url": "https://www.reuters.com/business/nscale-temporarily-pause-work-west-virginia-ai-campus-over-financing-delays-2026-12-10/",
+     "grade": "D",
+     "src_key": "tg:Nihil's view of data & information"
+    },
+    {
+     "name": "Nihil's view of data & information",
+     "url": "https://www.youtube.com/watch?v=SODs424UA6o&t=869s",
+     "grade": "D",
+     "src_key": "tg:Nihil's view of data & information"
+    }
+   ],
+   "imp": {
+    "I": 51.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.938,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "65e41755b4cc",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 56.754
+  },
+  {
+   "event_id": "cl:2026-12-12:cat-power-names-hit",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 76,
+   "conf": 85,
+   "thr": [
+    "power-grid",
+    "ai-capex"
+   ],
+   "syms": [
+    "CAT",
+    "BE",
+    "GEV",
+    "VRT"
+   ],
+   "members": [
+    "tg0400",
+    "x1427"
+   ],
+   "claim": "엔스케일 모나크 캠퍼스에 2GW 발전기를 수주한 캐터필러가 7.8% 급락하고 블룸에너지·GE버노바·버티브도 빠지며, AI 전력 설비주가 데이터센터 자금 문제에 가장 먼저 노출됐다.",
+   "src": [
+    {
+     "name": "딘스티커 Dean's Ticker",
+     "url": "https://www.bloomberg.com/news/articles/2026-12-10/caterpillar-shares-drop-as-nscale-pause-raises-ai-trade-fears",
+     "grade": "D",
+     "src_key": "tg:딘스티커 Dean's Ticker"
+    },
+    {
+     "name": "@jimcramer",
+     "url": "https://x.com/jimcramer/status/2130965680279195734",
+     "grade": "D",
+     "src_key": "x:@jimcramer"
+    }
+   ],
+   "imp": {
+    "I": 68.0,
+    "L": 0.786,
+    "L_type": "어닝콜 수주·재고·가이던스",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.964,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "058ec134a761",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 70.154
+  },
+  {
+   "event_id": "cl:2026-12-12:neocloud-names-fall",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 60,
+   "conf": 70,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "CRWV"
+   ],
+   "members": [
+    "tg0907"
+   ],
+   "claim": "엔스케일 공사 중단에 코어위브는 30억 달러를 조달하고도 하락했고 AI·네오클라우드 관련주가 함께 빠져, 자금 조달 성공 자체가 주가를 받치지 못하는 분위기다.",
+   "src": [
+    {
+     "name": "📈실시간 특징주 뉴스 속보📈 [그로쓰리서치]",
+     "url": "http://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A202612110004&t=NN",
+     "grade": "C",
+     "src_key": "tg:📈실시간 특징주 뉴스 속보📈 [그로쓰리서치]"
+    }
+   ],
+   "imp": {
+    "I": 29.5,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.939,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "863c7fdab78d",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 40.519
+  },
+  {
+   "event_id": "cl:2026-12-12:ercot-audit-94",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "energy",
+   "cls": "산업",
+   "score": 62,
+   "conf": 85,
+   "thr": [
+    "power-grid"
+   ],
+   "syms": [],
+   "members": [
+    "tg0097",
+    "tg0053"
+   ],
+   "claim": "ERCOT 대규모 부하 연결 감사에서 18개 프로젝트가 탈락했다는 헤드라인과 달리 용량 기준 94%가 통과했고 탈락분도 재신청이 가능해, 텍사스 데이터센터 전력 연결 자체가 막힌 것은 아니다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21546",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "Macro Jungle | micro lens",
+     "url": "https://t.me/Macrojunglemicrolens/5811",
+     "grade": "D",
+     "src_key": "tg:Macro Jungle | micro lens"
+    }
+   ],
+   "imp": {
+    "I": 58.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.978,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.396,
+    "K_eff": 0.297,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "795b058be4e0",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 57.227
+  },
+  {
+   "event_id": "cl:2026-12-12:bloom-onsite-survey",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "energy",
+   "cls": "산업",
+   "score": 55,
+   "conf": 78,
+   "thr": [
+    "power-grid"
+   ],
+   "syms": [
+    "BE"
+   ],
+   "members": [
+    "tg0065"
+   ],
+   "claim": "블룸에너지 설문에서 미국 상업·산업 기업의 82%가 전력 확보를 주요 과제로 꼽고 51%가 새 시설에 자체 발전을 주 전력원으로 쓰기로 해, 전력 부족이 데이터센터를 넘어 산업 전반으로 번지고 있다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://www.bloomenergy.com/news/more-than-half-of-u-s-commercial-and-industrial-businesses-are-pursuing-onsite-power-as-grid-constraints-intensify-bloom-energy-survey-finds/",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 67.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.964,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.25,
+    "K_eff": 0.125,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "edc6f1ba12be",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 60.573
+  },
+  {
+   "event_id": "cl:2026-12-12:jensen-hearing-rental",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": "policy",
+   "cls": "기업",
+   "score": 88,
+   "conf": 90,
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0075",
+    "tg0479",
+    "x1805",
+    "x2044",
+    "x1607",
+    "x1602",
+    "x1846",
+    "tg0185",
+    "tg0324",
+    "x1500",
+    "x1897",
+    "x1488"
+   ],
+   "claim": "젠슨 황은 하원 정보위 비공개 청문회에서 칩 중국 유출과 개인 보안 소홀을 사과하고, 베라 루빈부터 해외 지역 클라우드에는 칩을 팔지 않고 엔비디아가 소유권을 쥔 채 최종 사용자 공개와 위치 추적을 붙이는 임대형 공급으로 바꾸겠다고 밝혔다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21534",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "Fund Easy 잡담모드",
+     "url": "https://t.me/fundeasy_choi/8942",
+     "grade": "D",
+     "src_key": "tg:Fund Easy 잡담모드"
+    },
+    {
+     "name": "@fulllleverage",
+     "url": "https://x.com/fulllleverage/status/2131149709645595058",
+     "grade": "D",
+     "src_key": "x:@fulllleverage"
+    }
+   ],
+   "imp": {
+    "I": 36.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.034,
+    "P_crowd": null,
+    "P_price": 0.034,
+    "P_cons": null,
+    "X": null,
+    "N": 0.973,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.688,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "a2a3a86ab13f",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 61.846
+  },
+  {
+   "event_id": "cl:2026-12-12:dell-bypass-risk",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 58,
+   "conf": 68,
+   "thr": [
+    "export-control",
+    "ai-capex"
+   ],
+   "syms": [
+    "DELL",
+    "SMCI"
+   ],
+   "members": [
+    "tg0608"
+   ],
+   "claim": "엔비디아가 서버업체를 거치지 않는 공급 방식을 검토한다고 밝히자 델이 약세를 보여, 임대형 모델이 서버 조립사의 몫을 줄일 수 있다는 우려가 주가에 먼저 반영됐다.",
+   "src": [
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4316",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 24.2,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": 0.034,
+    "P_crowd": null,
+    "P_price": 0.034,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.688,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "0174f7c43d77",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 40.946
+  },
+  {
+   "event_id": "cl:2026-12-12:china-blackmarket-30",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": "china",
+   "cls": "산업",
+   "score": 62,
+   "conf": 80,
+   "thr": [
+    "export-control",
+    "win-china"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "x1875",
+    "x1502",
+    "x1551"
+   ],
+   "claim": "미국이 지난달 칩 구매에 정부 허가를 받도록 규제를 강화한 뒤 중국 암시장의 엔비디아 칩 가격이 30% 뛰어, 통제가 실제 공급을 조이고 있다.",
+   "src": [
+    {
+     "name": "@GONOGO_Korea",
+     "url": "https://x.com/GONOGO_Korea/status/2131008296618483857",
+     "grade": "D",
+     "src_key": "x:@GONOGO_Korea"
+    },
+    {
+     "name": "@wallstengine",
+     "url": "https://x.com/wallstengine/status/2130963671887327565",
+     "grade": "D",
+     "src_key": "x:@wallstengine"
+    },
+    {
+     "name": "@Investingcom",
+     "url": "https://x.com/Investingcom/status/2131039295133614301",
+     "grade": "D",
+     "src_key": "x:@Investingcom"
+    }
+   ],
+   "imp": {
+    "I": 26.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.034,
+    "P_crowd": null,
+    "P_price": 0.034,
+    "P_cons": null,
+    "X": null,
+    "N": 0.968,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.688,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "439dd2e2ab8d",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 42.615
+  },
+  {
+   "event_id": "cl:2026-12-12:avgo-frontier-only",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 72,
+   "conf": 80,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "AVGO"
+   ],
+   "members": [
+    "x1804",
+    "x1833",
+    "x1852",
+    "x1586"
+   ],
+   "claim": "브로드컴은 네오클라우드의 AI 칩 문의에 프런티어 연구소 5곳이 아니면 관심이 없다며 상위 5곳이 AI 수요의 약 80%를 차지하고 더 강해질 것이라고 해, 자금이 약한 수요는 처음부터 받지 않는 구조임을 드러냈다.",
+   "src": [
+    {
+     "name": "@Rocketesla_KR",
+     "url": "https://x.com/Rocketesla_KR/status/2131209074754887815",
+     "grade": "D",
+     "src_key": "x:@Rocketesla_KR"
+    },
+    {
+     "name": "@rdd147",
+     "url": "https://x.com/rdd147/status/2131149870887326154",
+     "grade": "D",
+     "src_key": "x:@rdd147"
+    },
+    {
+     "name": "@VulcanMK5",
+     "url": "https://x.com/VulcanMK5/status/2131044550898504078",
+     "grade": "D",
+     "src_key": "x:@VulcanMK5"
+    },
+    {
+     "name": "@wallstengine",
+     "url": "https://x.com/wallstengine/status/2131042245193429441",
+     "grade": "D",
+     "src_key": "x:@wallstengine"
+    }
+   ],
+   "imp": {
+    "I": 62.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 1.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 4,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c5a558aa3a80",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 64.512
+  },
+  {
+   "event_id": "cl:2026-12-12:kr-export-dram-record",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 80,
+   "conf": 92,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [],
+   "members": [
+    "tg0110",
+    "tg0070",
+    "tg0217",
+    "tg0061"
+   ],
+   "claim": "12월 1~10일 한국 수출이 377억 달러로 같은 기간 역대 최대를 기록하고 반도체가 243.8% 늘어 비중이 48%에 이르렀으며 DRAM 수출 단가도 역대 최고를 크게 경신해, 주가 급락과 달리 메모리 실물 숫자는 아직 꺾이지 않았다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://www.newsis.com/view/NISX20261211_0003904886",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "루팡",
+     "url": "https://www.etoday.co.kr/news/view/2659744",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "[메리츠 Tech 김선우, 양승수, 김동관]",
+     "url": "https://t.me/merITz_tech/19897",
+     "grade": "C",
+     "src_key": "tg:[메리츠 Tech 김선우, 양승수, 김동관]"
+    }
+   ],
+   "imp": {
+    "I": 58.6,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.956,
+    "Q": 0.333,
+    "R": 0.7,
+    "V": 0.0,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "1f055edb2b7d",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 62.377
+  },
+  {
+   "event_id": "cl:2026-12-12:nand-contract-mu-preview",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 78,
+   "conf": 82,
+   "thr": [
+    "memory-cycle"
+   ],
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0234",
+    "tg0368",
+    "tg0261"
+   ],
+   "claim": "마이크론 실적(12/17)을 앞두고 범용 NAND 11월 계약가가 2024년 말 이후 처음 8% 내렸고 도이치뱅크는 목표가를 1,550달러에서 1,000달러로 낮추면서도 DRAM 수급 불균형이 2028년까지 간다며 매수를 유지해, 메모리는 가격 꺾임과 공급 부족 논리가 맞선다.",
+   "src": [
+    {
+     "name": "TNBfolio",
+     "url": "https://t.me/TNBfolio/72343",
+     "grade": "D",
+     "src_key": "tg:TNBfolio"
+    },
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://t.me/growthresearch/31939",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    },
+    {
+     "name": "그로쓰리서치(Growth Research) [독립리서치]",
+     "url": "https://www.youtube.com/watch?v=Rgktik2MOXE",
+     "grade": "C",
+     "src_key": "tg:그로쓰리서치(Growth Research) [독립리서치]"
+    }
+   ],
+   "imp": {
+    "I": 65.1,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": 0.738,
+    "P_crowd": null,
+    "P_price": 0.738,
+    "P_cons": null,
+    "X": null,
+    "N": 0.878,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.442,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "6fcd0d1e2976",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 69.473
+  },
+  {
+   "event_id": "cl:2026-12-12:asic-shipments-85",
+   "type": "event",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 66,
+   "conf": 75,
+   "thr": [
+    "ai-capex",
+    "foundry-packaging"
+   ],
+   "syms": [
+    "GOOGL",
+    "AVGO",
+    "NVDA"
+   ],
+   "members": [
+    "hk0003"
+   ],
+   "claim": "트렌드포스는 북미 4대 빅테크의 내년 자체 칩(ASIC) 출하가 85% 늘어 GPU 증가율 30%를 크게 웃돌 것으로 보고, KGI는 구글 TPU 출하가 364만 개에서 788만 개로 두 배를 넘는다고 추정해 추론 중심 전환이 엔비디아 독점을 흔들 수 있다.",
+   "src": [
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/2026121150731",
+     "grade": "C",
+     "src_key": "hk:한경"
+    }
+   ],
+   "imp": {
+    "I": 68.4,
+    "L": 0.786,
+    "L_type": "원자료 숫자",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2e99c9632c15",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 68.046
+  },
+  {
+   "event_id": "cl:2026-12-12:anthropic-risk-pause",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 74,
+   "conf": 88,
+   "thr": [
+    "ai-monetization",
+    "ai-capex"
+   ],
+   "syms": [],
+   "members": [
+    "tg0098",
+    "tg0916",
+    "tg0569"
+   ],
+   "claim": "앤트로픽은 내부 모델 성능이 크게 오르자 AI 연구개발 자동화 위험을 '낮음'에서 '불확실'로 올리고 차세대 최첨단 모델의 사전학습을 2027년 1월까지 미뤘으며, 보안·정렬이 모자라면 더 미룰 수 있다고 밝혔다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://www.anthropic.com/news/risk-report-updates?utm",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "투자의 빅 픽처를 위한 퍼즐 한 조각",
+     "url": "https://n.news.naver.com/article/001/0016494111",
+     "grade": "D",
+     "src_key": "tg:투자의 빅 픽처를 위한 퍼즐 한 조각"
+    },
+    {
+     "name": "하나 중국/신흥국 전략 김경환",
+     "url": "https://wallstreetcn.com/articles/3787843#from=ios",
+     "grade": "C",
+     "src_key": "tg:하나 중국/신흥국 전략 김경환"
+    }
+   ],
+   "imp": {
+    "I": 46.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.971,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "e50cc4664893",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 52.765
+  },
+  {
+   "event_id": "cl:2026-12-12:anthropic-lockup-1215",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 55,
+   "conf": 70,
+   "thr": [
+    "ai-monetization"
+   ],
+   "syms": [],
+   "members": [
+    "tg0268"
+   ],
+   "claim": "앤트로픽은 12월 15일 약 3억 300만 주의 보호예수가 풀릴 수 있고 1·2월에도 단계적으로 풀려, 다음 주 수급 부담이 하나 더 있다.",
+   "src": [
+    {
+     "name": "습관이 부자를 만든다. 🧘",
+     "url": "https://t.me/habit4117/89926",
+     "grade": "D",
+     "src_key": "tg:습관이 부자를 만든다. 🧘"
+    }
+   ],
+   "imp": {
+    "I": 35.4,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.961,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "76125aa91a9a",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 40.008
+  },
+  {
+   "event_id": "cl:2026-12-12:openai-china-sub",
+   "type": "event",
+   "axis": [
+    "ai"
+   ],
+   "window": "china",
+   "cls": "기업",
+   "score": 45,
+   "conf": 78,
+   "thr": [
+    "ai-monetization",
+    "win-china"
+   ],
+   "syms": [],
+   "members": [
+    "tg0121",
+    "tg0837"
+   ],
+   "claim": "오픈AI가 상하이 자유무역시험구에 공급망 관리 자회사를 세워, 하드웨어 사업을 위한 중국 현지 공급망 구축에 나섰다.",
+   "src": [
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71504",
+     "grade": "D",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "[삼성 이영진] 글로벌 AI/SW",
+     "url": "https://t.me/Samsung_Global_AI_SW/5276",
+     "grade": "C",
+     "src_key": "tg:[삼성 이영진] 글로벌 AI/SW"
+    }
+   ],
+   "imp": {
+    "I": 43.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.969,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "0bba2803f7f0",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 40.112
+  },
+  {
+   "event_id": "cl:2026-12-12:rotation-to-ai-users",
+   "type": "event",
+   "axis": [
+    "ai",
+    "cyber"
+   ],
+   "window": null,
+   "cls": "전략",
+   "score": 50,
+   "conf": 60,
+   "thr": [
+    "sector-rotation",
+    "ai-monetization"
+   ],
+   "syms": [],
+   "members": [
+    "tg0370",
+    "tg0374"
+   ],
+   "claim": "소수의견은 AI 인프라가 쉬는 동안 2027년 상반기는 비AI주와 AI로 돈 버는 보안·광고(애드테크·AI 게임) 쪽이 낫다고 보고 있다.",
+   "src": [
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4285",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4284",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 42.8,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.955,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "bda427f329d6",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 42.938
+  },
+  {
+   "event_id": "cl:2026-12-12:cybercom-breach",
+   "type": "event",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 76,
+   "conf": 82,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [],
+   "members": [
+    "tg0526",
+    "tg0162",
+    "x2071",
+    "tg0797",
+    "tg1196"
+   ],
+   "claim": "미국 사이버사령부 내부망 두 곳이 외국 적대 세력에 뚫리고 국방부 소프트웨어망 차단이 이어진 데 이어 삼성전자 클라우드 업무 시스템도 외주 협력사를 통해 파일 수천 건이 빠져나간 정황이 나와, 공격 경로가 공급망·협력사로 옮겨 가고 있다.",
+   "src": [
+    {
+     "name": "이지스스트레티지 리서치",
+     "url": "https://n.news.naver.com/mnews/article/138/0002251747",
+     "grade": "C",
+     "src_key": "tg:이지스스트레티지 리서치"
+    },
+    {
+     "name": "YM리서치",
+     "url": "https://www.fnnews.com/news/202612110657187085",
+     "grade": "C",
+     "src_key": "tg:YM리서치"
+    },
+    {
+     "name": "🗽엄브렐라(Umbrella Research) 리서치+ 네프콘 옆집부자형 since 2020",
+     "url": "https://it.chosun.com/news/articleView.html?idxno=3000000003183",
+     "grade": "D",
+     "src_key": "tg:🗽엄브렐라(Umbrella Research) 리서치+ 네프콘 옆집부자형 since 2020"
+    }
+   ],
+   "imp": {
+    "I": 59.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 0.667,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c8a21561bdc7",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 59.935
+  },
+  {
+   "event_id": "cl:2026-12-12:cyber-theme-gates",
+   "type": "event",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "산업",
+   "score": 70,
+   "conf": 80,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [
+    "BUG"
+   ],
+   "members": [
+    "tg0153",
+    "tg0193",
+    "tg0451"
+   ],
+   "claim": "블룸버그의 사이버 공격 언급 기사가 한 달 1만 4천 건으로 사상 최고를 찍고 빌 게이츠가 2027년엔 매주 공격이 일어날 것이라고 경고하는 가운데, 사이버보안 ETF BUG는 한 달 20%, 4월 이후 132% 올랐다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21561",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "루팡",
+     "url": "https://www.cnbc.com/2026/12/11/bill-gates-cyberattacks-warning.html",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4298",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 52.1,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.964,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "51e0dd7a3f09",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 54.896
+  },
+  {
+   "event_id": "cl:2026-12-12:house-iran-war-powers",
+   "type": "event",
+   "axis": [],
+   "window": "geo",
+   "cls": "기타",
+   "score": 72,
+   "conf": 92,
+   "thr": [],
+   "syms": [],
+   "members": [
+    "tg0068",
+    "x2019",
+    "x1619",
+    "tg0056"
+   ],
+   "claim": "미 하원이 의회 승인 없는 대이란 군사행동을 멈추라는 전쟁권한 결의안을 213대 208로 통과시켰고 공화당 4명도 찬성해, 이란 전쟁에 의회 제동이 걸리기 시작했다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21538",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "@EdKrassen",
+     "url": "https://x.com/EdKrassen/status/2131312095052357663",
+     "grade": "D",
+     "src_key": "x:@EdKrassen"
+    },
+    {
+     "name": "@Reuters",
+     "url": "https://x.com/Reuters/status/2131291655189696882",
+     "grade": "D",
+     "src_key": "x:@Reuters"
+    },
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21533",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 47.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.966,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.5,
+    "K_eff": 0.375,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f2900cd85df5",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 52.496
+  },
+  {
+   "event_id": "cl:2026-12-12:israel-eisenkot",
+   "type": "event",
+   "axis": [],
+   "window": "geo",
+   "cls": "기타",
+   "score": 70,
+   "conf": 90,
+   "thr": [],
+   "syms": [],
+   "members": [
+    "tg0690",
+    "x1598",
+    "x1712",
+    "x1836",
+    "x1984",
+    "tg0342",
+    "tg0348"
+   ],
+   "claim": "이스라엘 의회가 58대 50으로 아이젠코트를 새 총리로 뽑아 네타냐후의 약 19년 집권이 끝났고, 새 총리는 이란 정권 교체보다 핵 프로그램에 집중할 것으로 보여 중동 긴장 완화 기대가 커졌다.",
+   "src": [
+    {
+     "name": "Fund Easy 잡담모드",
+     "url": "https://t.me/fundeasy_choi/8941",
+     "grade": "D",
+     "src_key": "tg:Fund Easy 잡담모드"
+    },
+    {
+     "name": "@GONOGO_Korea",
+     "url": "https://x.com/GONOGO_Korea/status/2131213735918465192",
+     "grade": "D",
+     "src_key": "x:@GONOGO_Korea"
+    }
+   ],
+   "imp": {
+    "I": 44.5,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.987,
+    "Q": 0.333,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.396,
+    "K_eff": 0.297,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c5c3ffadfd92",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 50.327
+  },
+  {
+   "event_id": "cl:2026-12-12:oil-below-80",
+   "type": "event",
+   "axis": [],
+   "window": "energy",
+   "cls": "매크로",
+   "score": 64,
+   "conf": 78,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "x2056",
+    "tg0240",
+    "tg0379",
+    "tg0382",
+    "tg0597",
+    "tg0376",
+    "tg0596"
+   ],
+   "claim": "하원 결의와 이스라엘 정권 교체로 유가가 크게 내려 WTI가 80달러 초반까지 밀리고 에너지주 추세가 꺾여, 유가 하락이 물가·긴축 우려를 덜 수 있는 몇 안 되는 완충으로 떠올랐다.",
+   "src": [
+    {
+     "name": "@Tesla_Teslaway",
+     "url": "https://x.com/Tesla_Teslaway/status/2131295267496563049",
+     "grade": "D",
+     "src_key": "x:@Tesla_Teslaway"
+    },
+    {
+     "name": "미국 주식 인사이더 🇺🇸 (US Stocks Insider)",
+     "url": "https://t.me/insidertracking/71443",
+     "grade": "D",
+     "src_key": "tg:미국 주식 인사이더 🇺🇸 (US Stocks Insider)"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4314",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 48.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.984,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2152260dab6c",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 54.15
+  },
+  {
+   "event_id": "cl:2026-12-12:xi-g20-miami",
+   "type": "event",
+   "axis": [],
+   "window": "china",
+   "cls": "기타",
+   "score": 68,
+   "conf": 92,
+   "thr": [
+    "win-china",
+    "export-control"
+   ],
+   "syms": [],
+   "members": [
+    "tg0191",
+    "x1884",
+    "x2023",
+    "x2086"
+   ],
+   "claim": "중국이 시진핑 주석의 12월 13~16일 마이애미 G20 정상회의 참석을 공식 확인해, 미·중 정상 대면이 다음 주 변수로 잡혔다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21553",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    },
+    {
+     "name": "@wallstengine",
+     "url": "https://x.com/wallstengine/status/2131318837660549369",
+     "grade": "D",
+     "src_key": "x:@wallstengine"
+    },
+    {
+     "name": "@GONOGO_Korea",
+     "url": "https://x.com/GONOGO_Korea/status/2131320520406872321",
+     "grade": "D",
+     "src_key": "x:@GONOGO_Korea"
+    },
+    {
+     "name": "@joejo2038",
+     "url": "https://x.com/joejo2038/status/2131295887095890354",
+     "grade": "D",
+     "src_key": "x:@joejo2038"
+    }
+   ],
+   "imp": {
+    "I": 43.8,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.988,
+    "Q": 1.0,
+    "R": 0.2,
+    "V": 0.0,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 4,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "d5bf941514c5",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 49.208
+  },
+  {
+   "event_id": "cl:2026-12-12:asia-selloff-kospi",
+   "type": "event",
+   "axis": [
+    "semi"
+   ],
+   "window": "eujp",
+   "cls": "기타",
+   "score": 66,
+   "conf": 90,
+   "thr": [
+    "sector-rotation"
+   ],
+   "syms": [],
+   "members": [
+    "hk0007",
+    "x1676",
+    "x1525",
+    "hk0023",
+    "tg0123",
+    "tg0233",
+    "tg0183"
+   ],
+   "claim": "미국발 AI 인프라 불안이 아시아로 번져 코스피가 매도 사이드카 속에 5.36% 급락해 5,064로 마감하고 외국인이 3조 원을 던졌으며 일본·대만도 크게 내렸다.",
+   "src": [
+    {
+     "name": "한경",
+     "url": "https://www.hankyung.com/article/202612114702i",
+     "grade": "C",
+     "src_key": "hk:한경"
+    },
+    {
+     "name": "@BullTheoryio",
+     "url": "https://x.com/BullTheoryio/status/2131282836292538534",
+     "grade": "D",
+     "src_key": "x:@BullTheoryio"
+    }
+   ],
+   "imp": {
+    "I": 33.4,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.958,
+    "Q": 0.333,
+    "R": 0.4,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.07,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 2,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "591247550087",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 43.238
+  },
+  {
+   "event_id": "cl:2026-12-12:stellantis-canada",
+   "type": "event",
+   "axis": [],
+   "window": "eujp",
+   "cls": "기업",
+   "score": 30,
+   "conf": 80,
+   "thr": [],
+   "syms": [
+    "STLA"
+   ],
+   "members": [
+    "x1677",
+    "x1885",
+    "x2066"
+   ],
+   "claim": "스텔란티스가 캐나다 정부와 합의해 가동을 멈춘 캐나다 공장 매각을 되돌리기로 했다.",
+   "src": [
+    {
+     "name": "@Reuters",
+     "url": "https://x.com/Reuters/status/2131309290849808776",
+     "grade": "D",
+     "src_key": "x:@Reuters"
+    },
+    {
+     "name": "@ReutersBiz",
+     "url": "https://x.com/ReutersBiz/status/2131290448203235747",
+     "grade": "D",
+     "src_key": "x:@ReutersBiz"
+    },
+    {
+     "name": "@WSJbusiness",
+     "url": "https://x.com/WSJbusiness/status/2131306487183991048",
+     "grade": "D",
+     "src_key": "x:@WSJbusiness"
+    }
+   ],
+   "imp": {
+    "I": 38.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 1.0,
+    "Q": 0.667,
+    "R": 0.2,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.5,
+    "K_eff": 0.375,
+    "roots": 3,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "2099671656d3",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 33.331
+  },
+  {
+   "event_id": "cl:2026-12-12:recession-drawdown-call",
+   "type": "event",
+   "axis": [],
+   "window": "macro",
+   "cls": "전략",
+   "score": 58,
+   "conf": 55,
+   "thr": [
+    "rates-liquidity",
+    "sector-rotation"
+   ],
+   "syms": [],
+   "members": [
+    "tg0263",
+    "tg0257",
+    "tg0262",
+    "tg0270",
+    "tg0271",
+    "tg0291",
+    "tg0292",
+    "tg0276",
+    "tg0278"
+   ],
+   "claim": "소수의견은 연준이 무언가 부러질 때까지 올린다는 우려 속에 2018년 12월과 같은 경로라며, 침체를 반영하면 나스닥 -20~-25%·S&P500 -15~-20%까지 열어 두고 반전 신호는 긴축 철회나 AI 인프라 규제 완화이며 둘 다 최소 1월까지 기다려야 한다고 봤다.",
+   "src": [
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4258",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4261",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    },
+    {
+     "name": "소수의견(26년 4분기)",
+     "url": "https://t.me/c/3823106087/4260",
+     "grade": "D",
+     "src_key": "tg:소수의견(26년 4분기)"
+    }
+   ],
+   "imp": {
+    "I": 59.6,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.946,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.06,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "95a0ae7347de",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 57.108
+  },
+  {
+   "event_id": "cl:2026-12-12:fringe-ercot-131gw",
+   "type": "fringe",
+   "axis": [
+    "ai"
+   ],
+   "window": "energy",
+   "cls": "산업",
+   "score": 30,
+   "conf": 72,
+   "thr": [
+    "power-grid"
+   ],
+   "syms": [],
+   "members": [
+    "tg0053"
+   ],
+   "claim": "ERCOT 감사 뒤에도 데이터센터 사업자가 2028년 말까지 텍사스 전력망 연결을 원하는 규모가 131GW, 응답 프로젝트 기준 연결 요청은 177.4GW에 달해 수요 줄은 여전히 길다.",
+   "src": [
+    {
+     "name": "Macro Jungle | micro lens",
+     "url": "https://t.me/Macrojunglemicrolens/5811",
+     "grade": "D",
+     "src_key": "tg:Macro Jungle | micro lens"
+    }
+   ],
+   "imp": {
+    "I": 46.0,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.977,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.065,
+    "K": 0.25,
+    "K_eff": 0.188,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "70f796691413",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 38.769
+  },
+  {
+   "event_id": "cl:2026-12-12:fringe-kr-sidecar-kiwoom",
+   "type": "fringe",
+   "axis": [],
+   "window": "eujp",
+   "cls": "전략",
+   "score": 30,
+   "conf": 60,
+   "thr": [
+    "sector-rotation"
+   ],
+   "syms": [],
+   "members": [
+    "tg0050"
+   ],
+   "claim": "키움 한지영은 개장 직후 사이드카가 걸린 국내 증시가 오후까지 코스피 -4%대·코스닥 -3%대로 회복하지 못하는 이유를 미국발 AI 자금 불안과 수급 이탈로 짚었다.",
+   "src": [
+    {
+     "name": "키움증권 전략/시황 한지영",
+     "url": "https://t.me/hedgecat0301/3026",
+     "grade": "C",
+     "src_key": "tg:키움증권 전략/시황 한지영"
+    }
+   ],
+   "imp": {
+    "I": 31.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.958,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.333,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "5bd684ce580a",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 27.388
+  },
+  {
+   "event_id": "cl:2026-12-12:fringe-sahm-top20-inflation",
+   "type": "fringe",
+   "axis": [],
+   "window": "macro",
+   "cls": "매크로",
+   "score": 30,
+   "conf": 65,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [
+    "tg0149"
+   ],
+   "claim": "클라우디아 삼은 2%를 넘는 물가 상당 부분을 에너지·AI 영향의 지출 상위 20%가 차지하지만 중간 부문 기여도도 높아 2% 목표 달성엔 금리 인상이 필요하다고 봤고, 삼성 정성태도 일리 있다고 평했다.",
+   "src": [
+    {
+     "name": "삼성리서치 매크로 정성태",
+     "url": "https://t.me/samsung_macro/2279",
+     "grade": "C",
+     "src_key": "tg:삼성리서치 매크로 정성태"
+    }
+   ],
+   "imp": {
+    "I": 35.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.96,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "7f2e7d10d950",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 32.565
+  },
+  {
+   "event_id": "cl:2026-12-12:fringe-india-spicejet",
+   "type": "fringe",
+   "axis": [],
+   "window": "eujp",
+   "cls": "기타",
+   "score": 30,
+   "conf": 70,
+   "thr": [],
+   "syms": [],
+   "members": [
+    "x1615"
+   ],
+   "claim": "인도 증권 당국이 운항을 멈춘 스파이스젯의 공시 위반·회계 부정 가능성을 조사해, 자금난 항공사의 압박이 커졌다.",
+   "src": [
+    {
+     "name": "@Reuters",
+     "url": "https://x.com/Reuters/status/2131291954784698657",
+     "grade": "D",
+     "src_key": "x:@Reuters"
+    }
+   ],
+   "imp": {
+    "I": 32.7,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.981,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.25,
+    "K_eff": 0.188,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "b9a922b1bf47",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 27.888
+  },
+  {
+   "event_id": "cl:2026-12-12:fringe-net-jefferies-buy",
+   "type": "fringe",
+   "axis": [
+    "cyber"
+   ],
+   "window": null,
+   "cls": "기업",
+   "score": 30,
+   "conf": 75,
+   "thr": [
+    "security-platform"
+   ],
+   "syms": [
+    "NET"
+   ],
+   "members": [
+    "tg0125"
+   ],
+   "claim": "제프리스가 클라우드플레어를 매수로 올리고 목표가를 315달러에서 500달러로 높이며 Workers 플랫폼과 제로 트러스트·에이전틱 인터넷 사업이 성장 변곡점에 들어섰다고 봤다.",
+   "src": [
+    {
+     "name": "루팡",
+     "url": "https://t.me/bornlupin/21555",
+     "grade": "D",
+     "src_key": "tg:루팡"
+    }
+   ],
+   "imp": {
+    "I": 62.2,
+    "L": 0.386,
+    "L_type": "목표가",
+    "P": 1.0,
+    "P_crowd": null,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.949,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.06,
+    "B": 0.065,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "6ffe627e84bc",
+    "at": "2026-12-12T05:42:59+09:00"
+   },
+   "by": "judge",
+   "rank_score": 46.869
+  },
+  {
+   "event_id": "blog:ranto28:224511321393",
+   "type": "blog",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "window": "2026-12-11-pm",
+   "cls": "기업",
+   "score": 74,
+   "conf": 72,
+   "thr": [
+    "ai-capex"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [],
+   "claim": "엔비디아는 늦게 낸 3분기 10-Q에서 데이터센터 지급보증·장기 공급 약정·결제기간 연장을 한꺼번에 늘려 고객의 자금 부족을 자기 신용으로 메우고 있어, 이제 반도체만 파는 회사가 아니라 AI 인프라 고객이 무너지면 손실을 같이 떠안는 구조가 됐다.",
+   "src": [
+    {
+     "name": "메르의 블로그",
+     "url": "https://blog.naver.com/ranto28/224511321393",
+     "grade": "C",
+     "src_key": "blog:ranto28"
+    }
+   ],
+   "imp": {
+    "I": 18.9,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.017,
+    "P_crowd": 0.0,
+    "P_price": 0.034,
+    "P_cons": null,
+    "X": null,
+    "N": 0.0,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.688,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "87026d79284f",
+    "at": "2026-12-12T00:32:36+09:00"
+   },
+   "by": "claude(소화 pm 12/12판 — 이웃 블로그)",
+   "rank_score": 45.988
+  },
+  {
+   "event_id": "blog:ranto28:224511886788",
+   "type": "blog",
+   "axis": [
+    "ai"
+   ],
+   "window": "2026-12-11-pm",
+   "cls": "산업",
+   "score": 72,
+   "conf": 74,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "syms": [
+    "NVDA"
+   ],
+   "members": [],
+   "claim": "엔스케일은 앤트로픽과 대형 장기계약을 맺고도 매출보다 손실이 훨씬 커 공사비를 빌려야 했는데, 엔비디아 신용보증 협상이 젠슨 황 문제로 길어지자 공사가 멈춰 — 보증 하나가 늦어지는 것만으로 네오클라우드 데이터센터가 서는 구조가 드러났다.",
+   "src": [
+    {
+     "name": "메르의 블로그",
+     "url": "https://blog.naver.com/ranto28/224511886788",
+     "grade": "C",
+     "src_key": "blog:ranto28"
+    }
+   ],
+   "imp": {
+    "I": 20.3,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": 0.0,
+    "P_crowd": 0.0,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.0,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_price",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "5feb3270d6d9",
+    "at": "2026-12-12T00:32:36+09:00"
+   },
+   "by": "claude(소화 pm 12/12판 — 이웃 블로그)",
+   "rank_score": 42.073
+  },
+  {
+   "event_id": "blog:ssh_fedinsight:224511713487",
+   "type": "blog",
+   "axis": [],
+   "window": "2026-12-11-pm",
+   "cls": "매크로",
+   "score": 58,
+   "conf": 60,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "근원 PCE가 근원 CPI를 약 50bp 웃도는 격차가 소수 항목·가중치 차이에서 나오고 두 지표에 공통된 물가와 임금이 함께 꺾이면 연준은 인상에서 동결·인하로 돌아설 수 있고, 그때 장기 실질금리까지 내려와야 금이 먼저, 비트코인이 시차를 두고 통화가치 하락 거래로 되살아난다.",
+   "src": [
+    {
+     "name": "매크로 비욘드(성상현)",
+     "url": "https://blog.naver.com/ssh_fedinsight/224511713487",
+     "grade": "C",
+     "src_key": "blog:ssh_fedinsight"
+    }
+   ],
+   "imp": {
+    "I": 30.9,
+    "L": 0.49,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.0,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "f973ee071fd8",
+    "at": "2026-12-12T00:32:36+09:00"
+   },
+   "by": "claude(소화 pm 12/12판 — 이웃 블로그)",
+   "rank_score": 44.296
+  },
+  {
+   "event_id": "blog:oilpro1:224511927773",
+   "type": "blog",
+   "axis": [],
+   "window": "2026-12-11-pm",
+   "cls": "기업",
+   "score": 34,
+   "conf": 45,
+   "thr": [
+    "sector-rotation"
+   ],
+   "syms": [
+    "TSLA"
+   ],
+   "members": [],
+   "claim": "테슬라는 주식 수가 10년 내내 늘고 배당이 없으며 EPS가 정점을 지난 데다 이익의 상당 부분을 탄소 크레딧에 기대고 있어 장기 보유의 근거가 약하고, 스페이스X와 합병하면 주주가치가 더 깎일 수 있다.",
+   "src": [
+    {
+     "name": "오일전문가",
+     "url": "https://blog.naver.com/oilpro1/224511927773",
+     "grade": "C",
+     "src_key": "blog:oilpro1"
+    }
+   ],
+   "imp": {
+    "I": 32.5,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": 0.75,
+    "P_crowd": 0.5,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.0,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "af5e267a42a8",
+    "at": "2026-12-12T00:32:36+09:00"
+   },
+   "by": "claude(소화 pm 12/12판 — 이웃 블로그)",
+   "rank_score": 36.25
+  },
+  {
+   "event_id": "blog:doctordk:224512375296",
+   "type": "blog",
+   "axis": [],
+   "window": "2026-12-11-pm",
+   "cls": "전략",
+   "score": 48,
+   "conf": 55,
+   "thr": [
+    "rates-liquidity"
+   ],
+   "syms": [],
+   "members": [],
+   "claim": "지금은 이익이 늘어도 긴축과 유동성 부족으로 멀티플이 깎이는 역금융장세라 반등을 장세 전환으로 착각하지 말아야 하며, 끝은 금리 인하 기대와 장기 국채금리 하락으로 유동성이 돌아올 때 오니 그때까지는 현금을 지키고 다음 주도주를 공부하는 편이 낫다.",
+   "src": [
+    {
+     "name": "군포금융치료센터",
+     "url": "https://blog.naver.com/doctordk/224512375296",
+     "grade": "C",
+     "src_key": "blog:doctordk"
+    }
+   ],
+   "imp": {
+    "I": 25.2,
+    "L": 0.443,
+    "L_type": "기본",
+    "P": null,
+    "P_crowd": null,
+    "P_price": null,
+    "P_cons": null,
+    "X": null,
+    "N": 0.0,
+    "Q": 0.0,
+    "R": 0.2,
+    "V": 0.667,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.525,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_crowd",
+     "P_price",
+     "P_cons",
+     "P",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "c8aa0982f8b7",
+    "at": "2026-12-12T00:32:36+09:00"
+   },
+   "by": "claude(소화 pm 12/12판 — 이웃 블로그)",
+   "rank_score": 33.369
+  },
+  {
+   "event_id": "gmail:1a2633fc56941f34",
+   "type": "blog",
+   "axis": [
+    "ai"
+   ],
+   "window": "2026-12-11-pm",
+   "cls": "전략",
+   "score": 60,
+   "conf": 62,
+   "thr": [
+    "rates-liquidity",
+    "ai-capex"
+   ],
+   "syms": [
+    "NVDA",
+    "CAT"
+   ],
+   "members": [],
+   "claim": "야데니는 매파 연준과 AI 신용경색이 겹친 12/10 급락을 투매성 하락으로 보고 11/20 저점 시험에서 바닥이 설 가능성이 크다고 보며, 위험한 AI 차입자에게 신용이 좁혀지는 것은 오히려 시스템 전반의 신용 위기 위험을 줄이고 내년 인상도 한 번(중립금리 4.25~4.50%)에 그칠 것이라고 본다.",
+   "src": [
+    {
+     "name": "석스-리서치·Yardeni QuickTakes",
+     "url": null,
+     "grade": "C",
+     "src_key": "gmail:yardeni"
+    }
+   ],
+   "imp": {
+    "I": 32.0,
+    "L": 0.271,
+    "L_type": "시황·주가 해설",
+    "P": 0.5,
+    "P_crowd": 0.0,
+    "P_price": 1.0,
+    "P_cons": null,
+    "X": null,
+    "N": 0.0,
+    "Q": 0.0,
+    "R": 0.4,
+    "V": 1.0,
+    "S": 0.0,
+    "B": 0.0,
+    "K": 0.7,
+    "K_eff": 0.35,
+    "roots": 1,
+    "miss": [
+     "L_link",
+     "P_cons",
+     "X"
+    ],
+    "flags": [],
+    "ver": "imp-2026-12-09.2",
+    "sha": "04d91cc0e41d",
+    "at": "2026-12-12T00:32:36+09:00"
+   },
+   "by": "claude(소화 pm 12/12판 — 지메일)",
+   "rank_score": 47.923
+  }
+ ],
+ "picked": [
+  {
+   "rank": 1,
+   "card": "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "why": "관심 업종 semi",
+   "rank_score": 79.615
+  },
+  {
+   "rank": 2,
+   "card": "cl:2026-12-14:week-ahead-1214",
+   "why": "선점 구제",
+   "rank_score": 76.538
+  },
+  {
+   "rank": 3,
+   "card": "cl:2026-12-15:trump-iran-offensive-ndaa",
+   "why": "매크로·지정학",
+   "rank_score": 66.154
+  },
+  {
+   "rank": 4,
+   "card": "cl:2026-12-15:g20-us-china-no-deal",
+   "why": "score",
+   "rank_score": 64.231
+  },
+  {
+   "rank": 5,
+   "card": "cl:2026-12-15:ai-hack-80-agencies",
+   "why": "관심 업종 cyber",
+   "rank_score": 61.123
+  },
+  {
+   "rank": 6,
+   "card": "blog:ssh_fedinsight:224514299306",
+   "why": "score",
+   "rank_score": 56.581
+  },
+  {
+   "rank": 7,
+   "card": "blog:egzion:224515163084",
+   "why": "대장 업종",
+   "rank_score": 51.112
+  },
+  {
+   "rank": 8,
+   "card": "cl:2026-12-15:bond-equity-negcorr",
+   "why": "지수 변경",
+   "rank_score": 43.154
+  },
+  {
+   "rank": 9,
+   "card": "cl:2026-12-15:anthropic-ib-split",
+   "why": "지수 변경",
+   "rank_score": 57.054
+  },
+  {
+   "rank": 10,
+   "card": null,
+   "why": "지수 변경",
+   "rank_score": null
+  }
+ ],
+ "index_ids": [
+  "ix:04f6352ccf82",
+  "ix:0977e9feee9a",
+  "ix:0d169f45f363",
+  "ix:0eb5217a0d45",
+  "ix:0f6704b6a9c8",
+  "ix:1210e6a77a95",
+  "ix:17745ad3c0f9",
+  "ix:1e713995580f",
+  "ix:203dd6b4fa03",
+  "ix:210021f9cade",
+  "ix:273031715cce",
+  "ix:282ee1fed3ed",
+  "ix:2aec35b7455e",
+  "ix:2bd62cdf345c",
+  "ix:2ce47f426305",
+  "ix:2fe8d7e0ad37",
+  "ix:365b55b0207e",
+  "ix:39f8aad70bc2",
+  "ix:3c612ade5872",
+  "ix:3e3433bc5218",
+  "ix:419fd2854860",
+  "ix:4999bfdcfc75",
+  "ix:534eeda4c25a",
+  "ix:542b7a19fe6a",
+  "ix:552239542df1",
+  "ix:571a0eeee07a",
+  "ix:57af0df1b3e6",
+  "ix:6148fcdad1d8",
+  "ix:6850252a5aa0",
+  "ix:6f1b4706c9ab",
+  "ix:70aaaf62309e",
+  "ix:71333d64cf7c",
+  "ix:75056cc2bc99",
+  "ix:778042420f99",
+  "ix:7d5bccc9a145",
+  "ix:7f7b3d7b3cd4",
+  "ix:8013b1be5b29",
+  "ix:8785a1fe5a6d",
+  "ix:89152388aa1b",
+  "ix:8f298187d4a1",
+  "ix:9531cd568b51",
+  "ix:96df00936bb3",
+  "ix:981ac9a5bd6b",
+  "ix:983cc8454c7f",
+  "ix:9b9d0dfefd07",
+  "ix:9bebc6976f96",
+  "ix:a503fab2ef82",
+  "ix:a70ab5705441",
+  "ix:ab4d0f5554bd",
+  "ix:ac74ed3759de",
+  "ix:af763fc3926a",
+  "ix:bb710e98dfe9",
+  "ix:c56edb57e08b",
+  "ix:cc20e3183a3d",
+  "ix:dc850fa47880",
+  "ix:de008e0cf14a",
+  "ix:e56f2bfe0f42",
+  "ix:f0cd726aef5a",
+  "ix:f5b46529f43f",
+  "ix:fc0a158c0e49"
+ ],
+ "top3": {
+  "old": [
+   "cl:2026-12-15:chip-backed-debt-232b",
+   "cl:2026-12-15:mu-preview-ms-cut",
+   "cl:2026-12-15:ai-hack-80-agencies"
+  ],
+  "new": [
+   "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "cl:2026-12-14:week-ahead-1214",
+   "cl:2026-12-15:trump-iran-offensive-ndaa"
+  ],
+  "used": [
+   "cl:2026-12-15:kiwoom-samsung-4q-miss",
+   "cl:2026-12-14:week-ahead-1214",
+   "cl:2026-12-15:trump-iran-offensive-ndaa"
+  ]
+ },
+ "_설명": "결정 21번(GPT 검토 12/13) — 같은 후보로 옛 순서·현행 점수순·실제 배치순 상위 3건을 그림자 재생(재생 코드는 1/10 월간 판정 전까지). 보유·비중 없음."
+}
