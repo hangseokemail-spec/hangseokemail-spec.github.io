@@ -57,7 +57,7 @@ def normalize(j, scope=None):
     return fixed
 
 
-COND_TYPES = ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high', 'indicator', 'eps_cut', 'manual')
+COND_TYPES = ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high', 'indicator', 'eps_cut', 'manual', 'all')
 
 
 def trig_list(j):
@@ -79,7 +79,7 @@ def fix_trigger(x):
     return out
 
 
-IND_T = ('vix', 'a50', 'fg', 'top_score')
+IND_T = ('vix', 'a50', 'fg', 'top_score', 'margin_dd')   # trigger_watch.IND와 같게
 
 
 def _num(v):
@@ -94,6 +94,11 @@ def cond_ok(c, target):
     if not isinstance(c, dict):
         return False
     ty = c.get('type')
+    if ty == 'all':   # 여러 지표 AND(12/14 A인계 ②) — 하위 조건이 모두 잴 수 있어야
+        subs = c.get('conds')
+        return isinstance(subs, list) and len(subs) >= 1 and all(isinstance(x, dict) and cond_ok(x, x.get('series') or target) for x in subs)
+    if ty == 'indicator' and c.get('series'):
+        target = c['series']
     if target in IND_T:
         return _num(c.get('value')) and c.get('op', '>=') in ('>=', '<=', '>', '<') if ty in (None, 'indicator') else ty == 'manual'
     if ty == 'manual':

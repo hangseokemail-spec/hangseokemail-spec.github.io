@@ -14,7 +14,11 @@
     price_above {value} · price_below {value} · price_range {lo, hi} — 가격(장중이면 공동 시세 풀 장중 값, 아니면 마지막 종가)
     ma_gap {ma: 50|200, op: ">="|"<=", value: %} — 이동평균 이격
     from_high {value: %} — 52주 고점 대비 value% 이상 내려옴
-    indicator {op, value} — target이 vix·a50(S&P500 50일선 위 %)·fg(공포탐욕)·top_score(Picker 꼭지 점수)일 때
+    indicator {op, value} — target이 vix·a50(S&P500 50일선 위 %)·fg(공포탐욕)·top_score(Picker 꼭지 점수)·margin_dd일 때
+    indicator {series, op, value} — series 칸이 있으면 target 대신 그 지표(여러 지표를 한 트리거에 묶을 때)
+    all {conds: [조건…]} — 모두 닿아야 울림(12/14 A인계 ② — 예: 공포탐욕 < 20 AND FINRA 신용잔고 고점 대비 −10% 이하).
+        하나라도 자료가 없으면 판정 안 함(None). margin_dd = FINRA 신용잔고(core/series/us_margin.json 월간) 최근 24개월 고점 대비 %,
+        월간이라 마지막 달이 70일 안이면 신선으로 본다.
     eps_cut {value: %} — EPS 추정 30일 하향(실적 숫자 — 레이더 카드 칸은 다음 판)
 발동 → state '발동'·fired_at, 장부 wealth/alerts.jsonl에 강 알림(웹 푸시 본문에 행동까지), 텔레그램(push.py — 강은 한 번 더),
        공개 hq inbox `*-wealth-행동알림.md`(id만 — 수신기가 PushNotification). '봤음'(POST /api/wealth/ack)을 누를 때까지 하루 한 번 다시(최대 3일).
@@ -63,13 +67,39 @@ def stale_accounts(L):
         print(f'포트 판정 못 함: {type(e).__name__}', file=sys.stderr)
         return set()
 
-IND = ('vix', 'a50', 'fg', 'top_score')
+IND = ('vix', 'a50', 'fg', 'top_score', 'margin_dd')
+MARGIN_FRESH_DAYS = 70   # 월간 발표(한 달 늦게) — 마지막 달 1일이 70일 안이면 신선
 REPEAT_DAYS = 3
 
 
 def load_triggers(L):
     j = B.load(os.path.join(L, 'wealth', 'triggers.json'), {}) or {}
     return j, (j.get('triggers') if isinstance(j, dict) else j) or []
+
+
+def _key(x):
+    return json.dumps(x, ensure_ascii=False, sort_keys=True)
+
+
+def merge_triggers(loaded, ours, fresh):
+    """동시 쓰기 병합(12/14 A인계 ④-6) — 감시가 읽은 뒤 판단 쪽(세션·triggers.py·git pull)이 파일을 바꿨으면 id 기준으로 합친다.
+    loaded = 감시가 읽을 때의 항목 사본, ours = 감시가 고친 항목, fresh = 쓰기 직전 파일의 항목.
+    · fresh에서 그 항목이 읽은 때와 같으면 → 감시 몫(ours)
+    · 다른 쪽이 그 항목을 바꿨으면 → 다른 쪽 것(다음 회차에 감시가 다시 잼)
+    · 다른 쪽이 새로 넣은 항목 → 그대로 · 다른 쪽이 뺀 항목(읽을 땐 있었는데 지금 없음) → 뺌
+    · id 없는 항목은 fresh 것을 그대로. 순서는 fresh 기준."""
+    if fresh is None:
+        return ours
+    lid = {x.get('id'): _key(x) for x in loaded if isinstance(x, dict) and x.get('id')}
+    oid = {x.get('id'): x for x in ours if isinstance(x, dict) and x.get('id')}
+    out = []
+    for x in fresh:
+        i = x.get('id') if isinstance(x, dict) else None
+        if i and i in oid and lid.get(i) == _key(x):
+            out.append(oid[i])
+        else:
+            out.append(x)
+    return out
 
 
 def cmp(op, a, b):
@@ -83,6 +113,17 @@ def check(cond, target, q):
     if not cond or not isinstance(cond, dict):
         return None, ''
     ty = cond.get('type')
+    if ty == 'all':   # 여러 조건 AND(12/14 A인계 ②)
+        subs = [c for c in (cond.get('conds') or []) if isinstance(c, dict)]
+        if not subs:
+            return None, '조건 모양 틀림'
+        res = [check(c, c.get('series') or target, q) for c in subs]
+        notes = ' · '.join(n for _, n in res if n)
+        if any(h is None for h, _ in res):
+            return None, notes
+        return all(h for h, _ in res), notes
+    if ty == 'indicator' and cond.get('series'):
+        target = cond['series']
     try:
         if target in IND:
             v = q['ind'].get(target)
@@ -146,6 +187,11 @@ def measure(cond, target, q):
     if not isinstance(cond, dict):
         return {'kind': 'manual', 'note': str(cond)[:200]}   # 글 조건 — 사람이 확인(화면 '직접 확인')
     ty = cond.get('type')
+    if ty == 'all':   # 여러 지표 AND — 지표마다 지금 값·거리(화면은 parts를 줄줄이)
+        parts = [dict(measure(c, c.get('series') or target, q), series=c.get('series') or target) for c in (cond.get('conds') or []) if isinstance(c, dict)]
+        return {'kind': 'all', 'parts': parts}
+    if ty == 'indicator' and cond.get('series'):
+        target = cond['series']
     out = {'kind': 'manual' if ty == 'manual' else 'price'}
     try:
         if target in IND or ty == 'indicator':
@@ -285,6 +331,16 @@ def quotes(hub, L, syms, t):
             if _fresh(k):
                 q['ind']['fg'] = se[k]['fg']
             break
+    mg = (B.load(os.path.join(hub, 'core', 'series', 'us_margin.json'), {}) or {}).get('data') or {}
+    mk = sorted(k for k in mg if isinstance(mg.get(k), dict) and mg[k].get('debit_mn'))
+    if mk:
+        try:
+            fresh_m = (t.date() - dt.date.fromisoformat(mk[-1][:10])).days <= MARGIN_FRESH_DAYS
+        except ValueError:
+            fresh_m = False
+        peak = max(float(mg[k]['debit_mn']) for k in mk[-24:])
+        if fresh_m and peak:
+            q['ind']['margin_dd'] = round((float(mg[mk[-1]]['debit_mn']) / peak - 1) * 100, 2)
     vb = q['bars'].get('^VIX')
     if vb:
         q['ind']['vix'] = T.closes(vb)[-1]
@@ -300,6 +356,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
     t = t or B.now()
     today = t.date().isoformat()
     j, trs = load_triggers(L)
+    loaded = json.loads(json.dumps(trs, ensure_ascii=False))   # 읽은 때 사본 — 쓰기 직전 병합용(④-6)
     if not trs:
         print('걸어 둔 트리거: 없음')
         return {'fired': [], 'repeat': []}
@@ -441,6 +498,11 @@ def run(L, hub, data, dry=False, t=None, q=None):
 없음
 """, t)
     if not dry:
+        j2, fresh = load_triggers(L)   # 그 사이 판단 쪽이 바꿨으면 id 기준으로 합침(덮어써 잃지 않게)
+        if _key(fresh) != _key(loaded):
+            trs = merge_triggers(loaded, trs, fresh)
+            j = j2 if isinstance(j2, dict) else j
+            print('걸어 둔 트리거: 감시 중 파일이 바뀜 — id 기준 병합')
         if isinstance(j, dict):
             j['triggers'] = trs
             j['watched'] = B.stamp(t)
