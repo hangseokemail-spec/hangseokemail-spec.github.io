@@ -35,7 +35,7 @@ def snapshot(L):
     H = B.holdings(L)
     from book import fp_of
     accs = {}
-    for aid, rows in sorted(H.items()):
+    for aid, rows in sorted(H.items()):   # 변경 감지는 실제 줄로 계산(장부를 손으로 고쳐 fp 칸이 안 바뀌어도 잡힘)
         accs[aid] = (fp_of([{'ticker': t, 'qty': r['qty']} for t, r in rows.items()]), len(rows))
     s = '|'.join(f'{a}:{f}' for a, (f, _) in sorted(accs.items()) if f)
     fp = hashlib.sha1(s.encode()).hexdigest()[:16] if s else ''
@@ -74,19 +74,18 @@ def run(L, by='server port_sync', use_owner=True):
     B.write(_port_p(L), doc)
     B.append_jsonl(os.path.join(L, 'wealth', 'db', 'port_events.jsonl'),
                    {'v': v, 'at': doc['at'], 'fp': fp, 'prev_fp': doc['prev_fp'], 'changed': changed})
-    if guard:
-        try:
-            guard.done(JOB, f'v{v}', by, local=True)
-        except Exception:
-            pass
-    return v, f'포트 v{v} — 바뀐 계좌 {len(changed)}개, 보유 종목 {len(tickers)}개 → 연동 작업 깨움(after wealth-port-sync:changed)'
+    # 끝난 장부(owner.done)는 쓰지 않는다 — 커밋·푸시 전에 영구 기록하면 푸시 실패 뒤 같은 v<N>을 '끝남'으로 건너뛰어
+    # 버전이 영영 안 오른다(12/14 페이블 점검 1). 선점은 10분 뒤 저절로 풀리고, 두 번 막기는 지문 비교가 맡는다.
+    return v, f'포트 v{v} — 바뀐 계좌 {len(changed)}개 → 연동 작업 깨움(after wealth-port-sync:changed)'
 
 
 def stale_judgments(L):
     """{계좌: (판단 지문, 지금 지문)} — 마지막 판단이 지금 보유와 다른 계좌."""
     _, accs, _ = snapshot(L)
+    fm = B.fp_map(L)   # 판단 fp와 견줄 때는 장부에 적힌 지문이 정본(triggers와 같은 값 — 12/14 페이블 점검 4), 없을 때만 계산값
     out = {}
     for aid, (f, _) in accs.items():
+        f = fm.get(aid) or f
         js = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', aid, '*.json')))
         if not js or not f:
             continue
@@ -107,13 +106,18 @@ def ask_judgments(L, data, hub):
     askp = os.path.join(data, 'wealth', 'in', 'port_asked.json')
     asked = B.load(askp, {}) or {}
     inbox = os.path.join(hub or B.HUB, 'core', 'b', 'inbox')
-    pending = set(os.listdir(inbox)) if os.path.isdir(inbox) else set()
+    since = (B.now() - __import__('datetime').timedelta(hours=24)).strftime('%Y%m%d-%H%M')
+    letters = []   # 처리 전(inbox)·처리 중/끝(done·hold) 판단요청 일감 — 24시간 안 것은 이미 물은 것으로 본다
+    for sub in ('', 'done', 'hold'):
+        dd = os.path.join(inbox, sub)
+        if os.path.isdir(dd):
+            letters += [x for x in os.listdir(dd) if '-판단요청-' in x and (sub == '' or x[:13] >= since)]
     n = 0
     for aid, (jf, f) in sorted(stale_judgments(L).items()):
-        if asked.get(aid) == f or os.path.exists(os.path.join(req, f'{aid}.json')):
+        if asked.get(aid) == f:
             continue
-        if any(x.endswith(f'-판단요청-{aid}.md') for x in pending):
-            asked[aid] = f
+        if os.path.exists(os.path.join(req, f'{aid}.json')) or any(x.endswith(f'-판단요청-{aid}.md') for x in letters):
+            asked[aid] = f          # 화면 길이 이미 물음 — 이 지문은 다시 안 물음(12/14 페이블 점검 3)
             continue
         book._judge_req(data, aid, jf, f, f'{B.stamp()[5:16]} 포트 연동 — 마지막 판단이 지금 보유보다 옛것')
         asked[aid] = f

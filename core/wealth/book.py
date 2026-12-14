@@ -770,7 +770,7 @@ def _letter(acc, req, t):
 - 실행: API
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 8% 안
 - 결과 둘 곳: 비공개 장부 seoks-ledger `wealth/judgments/{acc}/<YYYYMMDD-HHMM>.json` (B가 못 쓰면 드라이브 `AI/자산관리사/판단_B/` — 전략실이 옮김) + hq 결과 편지(보유·숫자 없이)
-- 계좌: {acc} · 지문 {req.get('fp_before') or '(처음)'} → {req.get('fp_after') or '(빈 계좌)'} · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}
+- 계좌: {acc} · 지문은 공개 편지에 쓰지 않음(12/14 — 종목 적은 계좌는 대입으로 풀림) → 장부 holdings.json의 이 계좌 `fp`(없으면 `python3 -c "import sys;sys.path.insert(0,'core/wealth');import book"`의 book.fp_of)로 · 처음 바뀐 때 {str(req.get('first'))[:16]} · 마지막 {str(req.get('last'))[:16]}
 - 까닭:
 {why}
 - 할 일: core/wealth/JUDGE.md 3절대로 이 계좌 판단(보유는 장부 `wealth/db/holdings.json`의 이 계좌, 판단 틀 그대로 — 새 종목이면 4절 약정 초안도) → 같은 구성(지문 같은) 계좌는 묶어 같은 판단을 씀 → 모아보기 판단 요청 편지를 `core/signal/hq/inbox/<시각>-wealth-모아보기-판단요청.md`에(같은 틀, 보유 없이 계좌 id·지문만).
