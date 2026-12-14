@@ -1,21 +1,21 @@
 {
- "made": "2026-12-14T16:45+09:00",
+ "made": "2026-12-14T17:21+09:00",
  "ok": true,
  "src": "ka10081(주식일봉, 수정주가) vs 공동 시세 풀(야후·네이버)",
  "asof": "2026-12-14",
  "summary": {
-  "universe": 1360,
-  "got": 1360,
+  "universe": 1359,
+  "got": 1359,
   "compared": 1353,
-  "match": 1248,
-  "match_rate": 0.9224,
-  "adj_match_rate": 0.9224,
-  "diff_n": 105,
-  "no_pool_day": 7,
+  "match": 1245,
+  "match_rate": 0.9202,
+  "adj_match_rate": 0.9202,
+  "diff_n": 108,
+  "no_pool_day": 6,
   "fail_n": 0,
   "prev_day_compared": 1358,
   "prev_day_match_rate": 0.8108,
-  "rate_14d": 0.9173,
+  "rate_14d": 0.917,
   "days_14d": 8,
   "switch_candidate": false
  },
@@ -23,10 +23,19 @@
   {
    "sym": "000990.KS",
    "d": "2026-12-14",
-   "kiwoom": 81100.0,
+   "kiwoom": 80800.0,
    "pool_close": 76200.0,
    "pool_adj": 76200.0,
-   "pct": 6.43,
+   "pct": 6.04,
+   "src": ""
+  },
+  {
+   "sym": "298380.KQ",
+   "d": "2026-12-14",
+   "kiwoom": 53100.0,
+   "pool_close": 52500.0,
+   "pool_adj": 52500.0,
+   "pct": 1.14,
    "src": ""
   },
   {
@@ -41,97 +50,88 @@
   {
    "sym": "002380.KS",
    "d": "2026-12-14",
-   "kiwoom": 454000.0,
+   "kiwoom": 453500.0,
    "pool_close": 458500.0,
    "pool_adj": 458500.0,
-   "pct": -0.98,
-   "src": ""
-  },
-  {
-   "sym": "353200.KS",
-   "d": "2026-12-14",
-   "kiwoom": 81500.0,
-   "pool_close": 80800.0,
-   "pool_adj": 80800.0,
-   "pct": 0.87,
+   "pct": -1.09,
    "src": ""
   },
   {
    "sym": "226950.KQ",
    "d": "2026-12-14",
-   "kiwoom": 109800.0,
+   "kiwoom": 110000.0,
    "pool_close": 108900.0,
    "pool_adj": 108900.0,
+   "pct": 1.01,
+   "src": ""
+  },
+  {
+   "sym": "353200.KS",
+   "d": "2026-12-14",
+   "kiwoom": 81600.0,
+   "pool_close": 80800.0,
+   "pool_adj": 80800.0,
+   "pct": 0.99,
+   "src": ""
+  },
+  {
+   "sym": "319400.KQ",
+   "d": "2026-12-14",
+   "kiwoom": 19310.0,
+   "pool_close": 19130.0,
+   "pool_adj": 19130.0,
+   "pct": 0.94,
+   "src": ""
+  },
+  {
+   "sym": "007660.KS",
+   "d": "2026-12-14",
+   "kiwoom": 75700.0,
+   "pool_close": 75000.0,
+   "pool_adj": 75000.0,
+   "pct": 0.93,
+   "src": ""
+  },
+  {
+   "sym": "131290.KQ",
+   "d": "2026-12-14",
+   "kiwoom": 185700.0,
+   "pool_close": 184000.0,
+   "pool_adj": 184000.0,
+   "pct": 0.92,
+   "src": ""
+  },
+  {
+   "sym": "000500.KS",
+   "d": "2026-12-14",
+   "kiwoom": 241500.0,
+   "pool_close": 239500.0,
+   "pool_adj": 239500.0,
+   "pct": 0.84,
+   "src": ""
+  },
+  {
+   "sym": "058610.KQ",
+   "d": "2026-12-14",
+   "kiwoom": 109200.0,
+   "pool_close": 108300.0,
+   "pool_adj": 108300.0,
    "pct": 0.83,
    "src": ""
   },
   {
-   "sym": "298380.KQ",
+   "sym": "012330.KS",
    "d": "2026-12-14",
-   "kiwoom": 52900.0,
-   "pool_close": 52500.0,
-   "pool_adj": 52500.0,
-   "pct": 0.76,
-   "src": ""
-  },
-  {
-   "sym": "272210.KS",
-   "d": "2026-12-14",
-   "kiwoom": 67200.0,
-   "pool_close": 66700.0,
-   "pool_adj": 66700.0,
-   "pct": 0.75,
-   "src": ""
-  },
-  {
-   "sym": "029780.KS",
-   "d": "2026-12-14",
-   "kiwoom": 42000.0,
-   "pool_close": 42300.0,
-   "pool_adj": 42300.0,
-   "pct": -0.71,
-   "src": ""
-  },
-  {
-   "sym": "454910.KS",
-   "d": "2026-12-14",
-   "kiwoom": 57600.0,
-   "pool_close": 57200.0,
-   "pool_adj": 57200.0,
-   "pct": 0.7,
-   "src": ""
-  },
-  {
-   "sym": "145020.KQ",
-   "d": "2026-12-14",
-   "kiwoom": 215000.0,
-   "pool_close": 216500.0,
-   "pool_adj": 216500.0,
-   "pct": -0.69,
-   "src": ""
-  },
-  {
-   "sym": "006260.KS",
-   "d": "2026-12-14",
-   "kiwoom": 222000.0,
-   "pool_close": 220500.0,
-   "pool_adj": 220500.0,
-   "pct": 0.68,
-   "src": ""
-  },
-  {
-   "sym": "012750.KS",
-   "d": "2026-12-14",
-   "kiwoom": 103400.0,
-   "pool_close": 102700.0,
-   "pool_adj": 102700.0,
-   "pct": 0.68,
+   "kiwoom": 392500.0,
+   "pool_close": 389500.0,
+   "pool_adj": 389500.0,
+   "pct": 0.77,
    "src": ""
   }
  ],
  "first_fail": null,
  "rule": "같은 날 종가: 키움 수정주가 vs 풀 close(분할 반영)가 0.2% 넘게 다르면 다름. adj_match는 풀 adjclose(배당까지 반영) 기준 참고",
- "calls": 1436,
+ "calls": 1441,
  "token": {
   "ok": true,
   "cached": true,
