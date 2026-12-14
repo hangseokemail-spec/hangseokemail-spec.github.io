@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-14T23:56:00+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2025-10-30-AZN",
+ "usd": 0.0256,
+ "sec": 85.0,
+ "tokens_in": 2095,
+ "tokens_out": 982,
+ "tokens": {
+  "in": 1471,
+  "out": 982,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "AZN 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1471,
+   "out": 982,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0256
+  }
+ ]
+}

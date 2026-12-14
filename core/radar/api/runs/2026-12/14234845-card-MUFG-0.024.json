@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-14T23:48:45+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2022-11-13-MUFG",
+ "usd": 0.0241,
+ "sec": 78.2,
+ "tokens_in": 2120,
+ "tokens_out": 899,
+ "tokens": {
+  "in": 1496,
+  "out": 899,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "MUFG 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1496,
+   "out": 899,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0241
+  }
+ ]
+}
