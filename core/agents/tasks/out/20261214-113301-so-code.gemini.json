@@ -1,0 +1,78 @@
+{
+ "id": "20261214-113301-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261214-113301-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-14T11:35:25+09:00",
+ "finished": "2026-12-14T11:37:17+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "이평선 가격·차이 계산, 반올림 일치, 공개/비공개 분리는 잘 설계되었으나, 접두사가 붙은 티커 매칭 누락, 지원 외 이평선에서의 빈 '선:' 줄 출력, 해제된 트리거로 인한 반복 경보, 테스트의 하드코딩 경로 등 몇 가지 경계 조건 수정이 필요합니다.",
+  "items": [
+   {
+    "where": "core/wealth/trigger_watch.py 290, 304줄 (run 함수 내 MAL.get)",
+    "issue": "ma_levels.py의 targets()와 wealth/book.js의 maRec()은 ':' 뒤의 순수 티커만 키로 쓰지만, trigger_watch.py는 MAL.get(str(x.get('target') or ''))로 접두사(예: 'US:AAPL', 'KR:005930')나 공백을 떼지 않고 조회해 매칭에 실패하면 선 가격 줄이 조용히 빠집니다.",
+    "suggest": "MAL.get(str(x.get('target') or '').split(':')[-1].strip())처럼 공통 헬퍼나 동일한 정규화로 조회하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/trigger_watch.py 174-182줄 (ma_line 함수)",
+    "issue": "'일선' 문자열 포함 여부만 검사하고 MA.annotate 결과를 비교하지 않아, LINES(20·50·60·100·120·150·200) 밖의 표현(예: '5일선', '10일선')이나 이미 괄호가 붙은 문구에서도 가격이 빠진 '선: ... · 종가 기준 ...' 줄이 붙습니다. 또한 fresh=False일 때 괄호 안 '기준 YYYY-MM-DD'와 뒤의 '종가 기준 YYYY-MM-DD'가 중복 출력됩니다.",
+    "suggest": "ann = MA.annotate(s, rec)를 먼저 구해 ann == s면 ''을 반환하도록 바꾸고, fresh가 False일 때는 뒤의 ' · 종가 기준 ...' 꼬리를 생략하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/ma_levels.py 113-121줄 (targets) 및 179-184줄 (run)",
+    "issue": "targets(L)가 triggers.json의 state(해제·만료·완료 등)를 거르지 않고 모든 트리거 대상을 수집합니다. 이미 끝난 트리거에 상장폐지·미제공 종목이 남아 있으면 매 실행마다 miss로 잡혀 warn()이 장부 알림과 hq 점검 편지를 계속 발생시킵니다.",
+    "suggest": "열려 있는 트리거·보유 종목·SPY·QQQ만 miss 경보 대상(bad 판정)으로 삼거나, targets() 또는 경보 필터에서 닫힌 상태 트리거를 제외하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/ma_levels.py 124-131줄 (_px_file) 및 174줄 (run 내 expected_date)",
+    "issue": "_px_file()이 f['c'] 요소에 null(None)이 섞여 있거나 d0가 없으면 float(c)에서 TypeError가 나 전체 작업이 중단됩니다. 또한 run() 174줄에서 P.expected_date() 예외를 exp = None으로 삼켜 fresh가 무조건 True로 판정되어 오래된 종가 검증이 조용히 꺼질 수 있습니다.",
+    "suggest": "_px_file()에서 c is None인 봉을 건너뛰고(필요 시 키 검증), expected_date() 실패 시에는 warn 목록에 기록하거나 경고 로그·점검 플래그를 남기세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/test_ma.py 111줄 (t_js_same)",
+    "issue": "테스트 대상 book.js를 M.B.HUB 기준으로 불러오기 때문에 작업 브랜치·워크트리·임시 클론에서 실행하면 현재 수정한 wealth/book.js가 아니라 허브 경로의 파일을 검사합니다.",
+    "suggest": "os.path.abspath(os.path.join(HERE, '..', '..', 'wealth', 'book.js'))로 현재 저장소의 book.js를 불러오도록 바꾸세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/turn_alert.py 262-264줄 (evaluate 내 MA.compute)",
+    "issue": "expect 없이 MA.compute(t, h.get('bars') or [])를 호출해 항상 fresh=True로 처리되므로, 해당 종목 bars가 묵은 종가여도 '종가 갱신 전' 대신 옛 선 가격이 들어갑니다.",
+    "suggest": "today와 core/data/prices.py의 expected_date(또는 이미 계산된 wealth/ma_levels.json)로 신선도를 함께 확인해 묵은 데이터면 숫자를 붙이지 않도록 맞추세요.",
+    "severity": "mid",
+    "confidence": 75
+   },
+   {
+    "where": "core/wealth/trigger_watch.py 304-306줄 (발동 시 rec['tg'])",
+    "issue": "발동 트리거의 push 문구에는 근거(basis)와 미실행 위험(if_not)이 들어가지만, _ml이 있을 때 새로 만드는 rec['tg']에는 할 일(action)만 있고 basis·if_not이 빠져 텔레그램 알림 정보가 줄어듭니다.",
+    "suggest": "near_tg와 마찬가지로 rec['tg']에도 basis(및 if_not)를 함께 포함하세요.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "wealth/panels.js 283줄 (judgeTab 내 nc)",
+    "issue": "다음 확인 문구(nc)에서 트리거 쪽(labOf)은 maNote를 타지만 최우선으로 쓰이는 s.next_check에는 maNote가 적용되지 않아 '50일선' 문구가 있어도 선 가격이 붙지 않습니다.",
+    "suggest": "s.next_check ? maNote(s.next_check, k) : ... 형태로 maNote를 함께 적용하세요.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
