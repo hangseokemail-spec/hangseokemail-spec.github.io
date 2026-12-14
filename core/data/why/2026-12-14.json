@@ -1,0 +1,73 @@
+{
+ "date": "2026-12-14",
+ "made": "2026-12-15 06:12",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "BMY",
+   "chg": -8.41,
+   "why": "2026-12-14 아침 존슨앤드존슨과 함께 개발하는 혈액응고 억제제 밀벡시안의 3상 LIBREXIA 뇌졸중 시험이 재발 뇌졸중 감소라는 1차 평가 목표를 달성하지 못했다고 발표(주요 출혈 증가는 없었음)",
+   "src": [
+    "Stock Titan|https://www.stocktitan.net/articles/stock-market-today-live-december-14-2026",
+    "Longbridge|https://longbridge.com/en/news/308707497"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "EXPE",
+   "chg": -6.02,
+   "why": "2026-12-14 제프리스가 익스피디아 투자의견을 매수에서 보유로 낮추고 목표가를 325달러에서 280달러로 내림",
+   "src": [
+    "MarketBeat|https://www.marketbeat.com/instant-alerts/price-expedia-group-nasdaq-expe-shares-down-51-after-analyst-downgrade-2026-12-14/"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "DDOG",
+   "chg": 6.44,
+   "why": "네슬레·산토리·위즈에어·라이언에어·울워스 등 대형 기업·기관의 사이버 보안 사고가 잇따르며 기업 보안·위협 탐지 수요 기대가 커져 클라우드 SIEM 등 보안 제품을 파는 데이터독에 매수가 몰림",
+   "src": [
+    "Longbridge|https://longbridge.com/en/news/308701229",
+    "Wisevoter|https://wisevoter.com/world/2026/12/14/datadog-shares-rise-cybersecurity-incidents"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "TTWO",
+   "chg": -9.4,
+   "why": "GTA VI 온라인 멀티플레이 출시가 2027년 여름 이후로 늦어질 수 있다는 출처 미공개 보도가 하락 원인으로 지목됨(오픈AI 영상 생성 모델 Astra 출시도 부담으로 거론)",
+   "src": [
+    "Unusual Whales|https://unusualwhales.com/news/take-two-stock-falls-gta-vi-online-timing-report-2026-12-14",
+    "24/7 Wall St.|https://247wallst.com/investing/2026/12/14/take-two-interactive-slides-7-days-after-openai-launched-an-astra-model-with-native-video-is-ai-coming-for-video-game-makers/"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "TSLA",
+   "chg": 3.84,
+   "why": "SpaceX 합병 협상 결렬 뒤 일주일 약세 끝에, 주말 사이 FSD v15('Reality View' 기능) 배포 시작과 12/10 텍사스 밖 첫 지역인 마이애미 사이버캡 일반 탑승 개시가 반등 재료로 꼽힘",
+   "src": [
+    "Invezz|https://invezz.com/news/2026/12/14/why-tesla-shares-are-up-5-on-monday/"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "NVDA",
+   "chg": -3.07,
+   "why": "엔비디아가 투자한 데이터센터 개발사 Nscale이 자금 조달을 찾는 동안 웨스트버지니아 부지 공사를 멈췄다는 로이터 보도로 AI 투자 자금 조달 우려가 커짐(엔비디아의 중국向 하드웨어 전용 의혹에 대한 의회 압박도 거론)",
+   "src": [
+    "Benzinga|https://www.benzinga.com/markets/market-summary/26/12/64135249/stock-market-today-wall-street-sinks",
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-monday-december-14-dow-sp-500-nasdaq-ai-trade-151411918.html"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 12/11까지). SKYD·PCG·META는 그날 원인 기사를 확인 못 해 뺌"
+}
