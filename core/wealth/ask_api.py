@@ -277,11 +277,20 @@ def held(book, scope):
     return out
 
 
-def weights(H, hub=HUB):
-    """보유 → ([{t, name, w(%), pl(%)}], 시세 없는 티커들)(원화 환산 — 환율은 stock/data/px/FX_USDKRW 마지막 값)."""
+def weights(H, hub=HUB, cash=None):
+    """보유 → ([{t, name, w(%), pl(%)}], 시세 없는 티커들)(원화 환산 — 환율은 stock/data/px/FX_USDKRW 마지막 값).
+    cash={KRW: 숫자, USD: 숫자}를 주면 CASH_KRW·CASH_USD 줄로 분모에 넣는다(score.py 장부 비중 — 12/14 수신기 판정 1)."""
     fx = px('FX_USDKRW', hub)
     fx = fx[-1][1] if fx else 1400.0
     agg, unpriced = {}, []
+    for cur, amt in ((cash or {}).items() if isinstance(cash, dict) else []):
+        try:
+            v = float(amt or 0) * (fx if cur == 'USD' else 1)
+        except (TypeError, ValueError):
+            continue
+        if v > 0:
+            a = agg.setdefault(f'CASH_{cur}', {'t': f'CASH_{cur}', 'name': '현금', 'v': 0.0, 'cost': 0.0})
+            a['v'] += v
     for rows in H.values():
         for r in rows:
             try:

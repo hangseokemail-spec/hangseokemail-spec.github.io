@@ -508,9 +508,11 @@ def held_tickers(L):
     if not L:
         return out
     port = jl(os.path.join(L, 'wealth', 'db', 'port.json'))  # 12/14 포트 한 원본(core/wealth/port_sync.py 파생본) 먼저
+    rels = [('wealth', 'weights', 'latest.json'), ('thesis', 'beliefs.json')]
     if isinstance(port, dict) and isinstance(port.get('tickers'), list):
         out.update(x for x in port['tickers'] if isinstance(x, str) and TK.match(x))
-    for rel in (('wealth', 'weights', 'latest.json'), ('thesis', 'beliefs.json')):
+        rels = rels[1:]   # 12/14 수신기 판정 4(아스트라 6): 포트 원본이 있으면 옛 화면 비중은 안 섞음(전량 판 종목이 보유로 남지 않게) — 관심(beliefs)만 더함
+    for rel in rels:
         o = jl(os.path.join(L, *rel))
         if o is not None:
             _walk_tickers(o, out)
@@ -727,8 +729,14 @@ def write_front(L, rec, mode):
     y, w, _ = t.isocalendar()
     wp = os.path.join(L, 'radar', 'memo', sub, '_week', f'{y}-W{w:02d}.jsonl')
     os.makedirs(os.path.dirname(wp), exist_ok=True)
-    with open(wp, 'a', encoding='utf-8') as f:
-        f.write(json.dumps({'at': rec['at'], 'ticker': rec['ticker'], 'lines': [p['ko'] for p in rec['picked']]}, ensure_ascii=False) + '\n')
+    accn = (rec.get('eightk') or {}).get('accn')
+    try:   # 12/14 수신기 판정 4(아스트라 8): 상태 저장 전에 멈췄다 다시 돌아도 같은 접수번호 줄은 한 번만
+        seen = {(x.get('ticker'), x.get('accn')) for x in (json.loads(l) for l in open(wp, encoding='utf-8') if l.strip())}
+    except Exception:
+        seen = set()
+    if not accn or (rec['ticker'], accn) not in seen:
+        with open(wp, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'at': rec['at'], 'ticker': rec['ticker'], 'accn': accn, 'lines': [p['ko'] for p in rec['picked']]}, ensure_ascii=False) + '\n')
     return fp
 
 
@@ -821,8 +829,12 @@ def universe_tickers():
     return [e['ticker'] for e in u.get('entries') or [] if e.get('ticker')]
 
 
+LOOKUP = {'tried': 0, 'failed': 0}   # todo_auto SEC 조회 성적(12/14 수신기 판정 4 — 실패를 조용히 삼키지 않게)
+
+
 def todo_auto(L, sec, cmap, limit, days=10):
-    """레이더 명부 회사 중 최근 days일 안 실적 8-K·10-Q·10-K가 있는데 메모에 그 접수번호 짝이 없는 곳."""
+    """레이더 명부 회사 중 최근 days일 안 실적 8-K·10-Q·10-K가 있는데 메모에 그 접수번호 짝이 없는 곳.
+    창은 8-K와 짝 정기보고서 중 늦은 접수일 기준(아스트라 7 — 8-K 15일 뒤 나온 10-Q도 놓치지 않음)."""
     st = jl(os.path.join(L, 'radar', 'memo', '_state.json'), {}) if L else {}
     cut = (now().date() - dt.timedelta(days=days))
     out = []
@@ -830,12 +842,14 @@ def todo_auto(L, sec, cmap, limit, days=10):
         info = cmap.get(tk)
         if not info:
             continue
+        LOOKUP['tried'] += 1
         try:
             fl = sec.filings(info['cik'])
         except Exception:
+            LOOKUP['failed'] += 1
             continue
         ek, per, _, _ = pick_target(fl, 'auto')
-        if not ek or dd(ek['filed']) < cut:
+        if not ek or max(dd(ek['filed']), dd(per['filed']) if per else dd(ek['filed'])) < cut:
             continue
         key = ek['accn'] + '|' + (per['accn'] if per else '')
         if (st or {}).get(tk) == key:
@@ -866,9 +880,12 @@ def main():
     L = a.ledger
     if a.auto:
         todo = todo_auto(L, sec, cmap, a.limit, a.days)
+        bad = LOOKUP['tried'] and LOOKUP['failed'] * 2 >= LOOKUP['tried']   # 절반 넘게 조회 실패 = 막힘(빈 할 일로 보지 않음)
+        if LOOKUP['failed']:
+            print(f"SEC 조회 실패 {LOOKUP['failed']}/{LOOKUP['tried']}")
         if a.check:
             print('할 일', len(todo))
-            sys.exit(0 if not todo else 1)
+            sys.exit(0 if not todo and not bad else 1)
         tks = [t for t, _ in todo]
     else:
         tks = [t.strip().upper() for t in (a.only or '').split(',') if t.strip()]
@@ -879,7 +896,7 @@ def main():
     else:
         use_api = CA is not None and bool(CA._keys())
     held = held_tickers(L)
-    recs, spent = [], 0.0
+    recs, spent, st_new = [], 0.0, {}
     pub = jl(NOTABLE, {'about': "실적 레이더 회사 한 장 '이번 공시에서 눈에 띈 것' — core/radar/watch_numbers.py(공시 숫자만, 코드 문턱)", 'by': {}})
     for tk in tks:
         info = cmap.get(tk)
@@ -903,11 +920,8 @@ def main():
             write_memo(L, r, mode)
             if r['held']:
                 write_front(L, r, mode)
-            if mode == 'auto':
-                stp = os.path.join(L, 'radar', 'memo', '_state.json')
-                st = jl(stp, {}) or {}
-                st[tk] = r['eightk']['accn'] + '|' + ((r.get('periodic') or {}).get('accn') or '')
-                jsave(stp, st)
+            if mode == 'auto':   # 완료 표시는 공개 결과까지 저장한 뒤 한꺼번에(아스트라 8)
+                st_new[tk] = r['eightk']['accn'] + '|' + ((r.get('periodic') or {}).get('accn') or '')
         if not a.test:
             pub['by'][tk] = public_line(r)
             done_for(tk, r['eightk']['filed'], ['s1_pr'], 'watch_numbers')   # 검토 일감(review_plan) 있으면 s1 끝 표시
@@ -915,6 +929,11 @@ def main():
     if not a.test and any(not (r.get('error') or r.get('skip')) for r in recs):
         pub['asof'] = now().isoformat(timespec='seconds')
         jsave(NOTABLE, pub)
+    if L and st_new:
+        stp = os.path.join(L, 'radar', 'memo', '_state.json')
+        st = jl(stp, {}) or {}
+        st.update(st_new)
+        jsave(stp, st)
     if a.test:
         jsave(os.path.join(HUB, 'core', 'radar', 'watch', 'test_last.json'),
               {'at': now().isoformat(timespec='seconds'), 'api': use_api, 'usd': round(spent, 4),
@@ -924,6 +943,9 @@ def main():
     if a.json_out:
         jsave(a.json_out, recs)
     print(f'끝: {len(recs)}곳, API ${spent:.3f}')
+    if a.auto and LOOKUP['tried'] and LOOKUP['failed'] * 2 >= LOOKUP['tried']:
+        print('SEC 조회가 절반 넘게 실패 — 실패로 끝냄(실행기 경보)')
+        sys.exit(2)
 
 
 class _FakeMeter:

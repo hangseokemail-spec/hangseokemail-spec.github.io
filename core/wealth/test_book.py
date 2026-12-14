@@ -5,7 +5,7 @@
 ① 캡처(replace) → 거울·작업 줄 → 지문 바뀜 → 판단 요청(10분 미룸) → 일감 파일 ② 체결 문자(delta) 평균단가 이동평균·전량 매도 지움
 ③ 9종목째 경고 ④ 장부 옮기기(sync)·바뀐 기록·판단 읽기 ⑤ 하루 한 장(종가·배당) ⑥ 레이더 API를 띄워 쿠키 없이 401·쿠키로 GET/POST
 """
-import datetime as dt, hashlib, hmac, json, os, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import datetime as dt, hashlib, hmac, json, os, re, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -80,6 +80,8 @@ def t_rules(tmp):
     ok(len(made) == 1 and made[0].startswith('core/b/inbox/') and not os.path.exists(req), '10분 지나면 일감 하나')
     txt = open(os.path.join(hub, made[0]), encoding='utf-8').read()
     ok('AAA' not in txt and 'T0' not in txt and '가짜 계좌' not in txt and 'JUDGE.md' in txt, '일감에 종목·계좌 이름 없음')
+    # 12/14 수신기 판정 3: 계좌 id(a1 같은 번호)는 일감 제목·본문에 들어가는 것이 의도(B가 장부에서 그 계좌를 찾음) — 이름·종목·지문만 금지
+    ok('a1' in txt and not re.search(r'[0-9a-f]{12,}', txt), '일감엔 계좌 id만(지문·이름 없음)')
     return D
 
 

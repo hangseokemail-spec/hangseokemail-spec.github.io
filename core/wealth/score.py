@@ -3,6 +3,8 @@
 
 석스님 12/8 20:06 "비중은 그냥 서버로 넘겨도 되" — 비중(종목→%)만, 금액은 어디에도 두지 않는다.
 정본: 비공개 seoks-ledger wealth/weights/latest.json(전략실이 고치거나, 자산관리사 화면이 보낸 것을 서버가 넣음).
+12/14 수신기 판정 1: 채점·판단 재료는 장부 wealth/db/holdings.json 보유+시세로 코드가 만든 비중을 먼저 쓴다(book_weights —
+ask_api.weights 재사용, 미국 계좌 = kind 'overseas'). 장부·시세가 없는 묶음만 latest.json.
 공개 허브에는 숫자를 남기지 않는다 — 이 코드는 읽고 계산할 뿐, 결과는 seoks-ledger와 서버 자료 폴더에만 쓴다.
 
   python3 core/wealth/score.py run --ledger <seoks-ledger> [--hub <허브>] [--data /srv/seoks/state/radar-data]
@@ -258,7 +260,7 @@ def score_scope(sid, sc, C):
         'single_max': {'ok': not over_s, 'line': RULES['single_max'], 'over': over_s},
     }
     kept = sum(1 for c in checks.values() if c['ok'])
-    return {'name': SCOPES[sid], 'asof': sc.get('asof'), 'n': len(rows), 'sum_pct': round(sum(r['pct'] for r in rows), 1),
+    return {'name': SCOPES[sid], 'asof': sc.get('asof'), 'src': sc.get('src') or 'weights', 'unpriced': sc.get('unpriced', 0), 'n': len(rows), 'sum_pct': round(sum(r['pct'] for r in rows), 1),
             'axis_pct': ax, 'checks': checks, 'kept': kept, 'of': len(checks), 'rows': rows}
 
 
@@ -381,8 +383,50 @@ def defense(hub):
     return {'date': t.get('date'), 'stage': {k: v.get('stage') for k, v in (t.get('portfolios') or {}).items() if isinstance(v, dict)}}
 
 
+def book_weights(L, hub):
+    """장부 보유+시세 → load_weights와 같은 모양 {scope: {asof, rows, src, unpriced}} (12/14 수신기 판정 1 — 화면 비중 대신).
+    미국 계좌 = 장부 accounts.json의 kind 'overseas' 계좌, 가족 전체 = 모든 계좌. 비중 계산은 ask_api.weights 그대로.
+    화면 비중(latest.json)의 axis·cls 표시는 같은 키면 이어 받는다. 장부가 없거나 시세가 하나도 없으면 그 묶음은 비움."""
+    h = _load(os.path.join(L, 'wealth', 'db', 'holdings.json'))
+    if not isinstance(h, dict) or not isinstance(h.get('accounts'), dict) or not h['accounts']:
+        return {}
+    try:
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        import ask_api as A
+    except Exception:  # noqa: BLE001 — 못 읽으면 화면 비중으로
+        return {}
+    accs = (_load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {}) or {}).get('accounts') or []
+    us_ids = {a.get('id') for a in accs if isinstance(a, dict) and a.get('kind') == 'overseas'}
+    old = load_weights(os.path.join(L, 'wealth', 'weights', 'latest.json'))
+    meta = {r['key']: {x: r[x] for x in ('axis', 'cls') if r.get(x)} for sc in old.values() for r in sc['rows']}
+    asof = str(h.get('asof') or '')[:10] or f'{now():%Y-%m-%d}'
+    out = {}
+    for sid, ids in (('us', us_ids), ('family', None)):
+        sub = {k: v for k, v in h['accounts'].items() if isinstance(v, dict) and (ids is None or k in ids)}
+        if not sub:
+            continue
+        cash = {}
+        for v in sub.values():
+            for cur, amt in ((v.get('cash') or {}).items() if isinstance(v.get('cash'), dict) else []):
+                try:
+                    cash[cur] = cash.get(cur, 0.0) + float(amt or 0)
+                except (TypeError, ValueError):
+                    pass
+        try:
+            W, unpriced = A.weights(A.held({'holdings': {'accounts': sub}}, 'all'), hub, cash=cash)
+        except Exception:  # noqa: BLE001
+            continue
+        if not W:
+            continue
+        out[sid] = {'asof': asof, 'src': 'book', 'unpriced': len(unpriced),
+                    'rows': [{'key': w['t'], 'pct': w['w'], **meta.get(w['t'], {})} for w in W]}
+    return out
+
+
 def build_feed(L, hub, C):
-    W = load_weights(os.path.join(L, 'wealth', 'weights', 'latest.json'))
+    # 12/14 수신기 판정 1: 장부 보유+시세 비중이 먼저, 없는 묶음만 화면 비중(latest.json)
+    W = {**load_weights(os.path.join(L, 'wealth', 'weights', 'latest.json')), **book_weights(L, hub)}
     S = score_all(W, C)
     cards = card_state(L)
     watch_all = frozenset(s for x in ('ai', 'semi', 'cyber') for s in ((C.axes.get(x) or {}).get('watch') or []))
