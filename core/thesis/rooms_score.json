@@ -1,13 +1,13 @@
 {
- "asof": "2026-12-14",
+ "asof": "2026-12-15",
  "rooms": [
   {
    "room": "루팡",
    "pick": true,
-   "cards": 33,
-   "view_n": 29,
-   "logic": 9,
-   "logic_ratio": 0.31,
+   "cards": 36,
+   "view_n": 32,
+   "logic": 11,
+   "logic_ratio": 0.344,
    "view3_lead": 0,
    "scored": 0,
    "hit_rate": null,
@@ -30,16 +30,16 @@
   {
    "room": "private:나머지",
    "pick": false,
-   "cards": 250,
-   "view_n": 172,
-   "logic": 70,
-   "logic_ratio": 0.407,
+   "cards": 275,
+   "view_n": 197,
+   "logic": 83,
+   "logic_ratio": 0.421,
    "view3_lead": 4,
    "scored": 0,
    "hit_rate": null,
    "preempt": 0,
    "lead_src_post": null,
-   "rooms_n": 71,
+   "rooms_n": 74,
    "hit_avg": null
   }
  ],
