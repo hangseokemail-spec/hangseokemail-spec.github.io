@@ -7,6 +7,7 @@ import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261214b';
 import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261214b';
+import { compareHtml, compareState, bindCompare } from './compare.js?v=20261214c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -405,7 +406,9 @@ export function pickTab() {
   if (!j) return '<section class="card"><h2>추천</h2><p class="sub">판단이 나오면 추천이 여기에 떠요.</p></section>';
   const P = picksOf(j), M = arr(j.model_ports);
   const hasPicks = arr(j.picks).length > 0;
+  const cmp = BOOK.data?.perf?.model?.compare;
   return `${j.thesis ? `<section class="card"><p class="head">${esc(j.thesis)}</p></section>` : ''}
+    ${compareHtml(cmp, compareState(cmp))}
     ${P.length ? `<div class="picks">${P.map((p, i) => pickCard(p, i, j, sc)).join('')}</div>` : '<p class="sub">이번 판단엔 추천이 없어요.</p>'}
     ${j.benchmarks ? `<p class="cap">비교 3년 CAGR·MDD — ${Object.entries(j.benchmarks).map(([k, v]) => `${esc(k)} ${esc(v['3y']?.cagr ?? '–')}%·${esc(v['3y']?.mdd ?? '–')}%`).join(' · ')} · 오늘 고른 종목으로 과거를 돌린 값이라 수익은 부풀려져요(낙폭 비교용)${j.at ? ` · 판단 ${esc(fmtFull(j.at).slice(0, 10))}` : ''}</p>` : ''}
     ${M.length && !hasPicks ? `<details class="card"><summary><b>백지 협의체 포트(예전 표)</b></summary>
@@ -423,6 +426,7 @@ function chgList(j) {
   return `<section class="card"><h2>바뀐 기록</h2>${PC.map((c) => `<details class="more"${c === PC[0] ? ' open' : ''}><summary><b>${esc(c.port || '')}</b> <span class="cap">${esc(fmtFull(c.at).slice(0, 16))}</span></summary>${c.summary ? `<p class="sub">${esc(txt(c.summary))}</p>` : ''}${arr(c.out).length ? `<h3>뺀 것 — 왜</h3><ul>${arr(c.out).map((x) => li(x, '−')).join('')}</ul>` : ''}${arr(c.in).length ? `<h3>넣은 것 — 왜</h3><ul>${arr(c.in).map((x) => li(x, '+')).join('')}</ul>` : ''}${arr(c.considered).length ? `<p class="cap">고려했지만 안 넣음: ${arr(c.considered).map((x) => `${esc(x.ticker)}(${esc(txt(x.why_not || x.why))})`).join(' · ')}</p>` : ''}</details>`).join('')}</section>`;
 }
 export function bindBt(box, onBacktest) {
+  bindCompare(box, BOOK.data?.perf?.model?.compare);   /* 추천 수익률 비교 칩(12/14) */
   $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));
   $$('tr.hrow', box).forEach((tr) => { const t = () => { const m = $(`tr.hmore[data-for="${tr.dataset.h}"]`, box); if (m) { m.hidden = !m.hidden; tr.setAttribute('aria-expanded', !m.hidden); } }; tr.onclick = t; tr.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
 }

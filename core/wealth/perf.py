@@ -554,6 +554,141 @@ def cal_run(L, hub, dry=False, today=None):
     return c
 
 
+
+# ───────────── ④ 추천 수익률 비교(12/14 석스님 — 추천끼리 + S&P500·나스닥100, 화면 추천 탭 칩) ─────────────
+CMP_BACK = 63      # 3달(PERIODS '3m')까지 비교선이 닿게 기준일 앞으로 더 둠
+
+
+def _latest_judgment(L, scope='all'):
+    fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', scope, '*.json')))
+    for f in reversed(fs):
+        j = B.load(f, {}) or {}
+        if isinstance(j, dict) and (j.get('model_ports') or j.get('picks')):
+            return j, f
+    return {}, None
+
+
+def _next_close_kst(asof):
+    """asof 다음 미국 거래일 마감 시각(KST ISO) — 화면이 이 시각을 넘겼는데 숫자가 그대로면 '종가 갱신 전'."""
+    try:
+        import prices as PR  # noqa
+        d = dt.date.fromisoformat(asof)
+        for _ in range(10):
+            d += dt.timedelta(days=1)
+            if PR.us_open(d):
+                return PR.us_close_kst(d).isoformat(timespec='minutes')
+    except Exception:  # noqa: BLE001
+        pass
+    d = dt.date.fromisoformat(asof) + dt.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += dt.timedelta(days=1)
+    return dt.datetime(d.year, d.month, d.day, 6, 0, tzinfo=B.KST).isoformat(timespec='minutes')   # 겨울 마감 = 한국 다음 날 06:00
+
+
+def _expect_us(now=None):
+    try:
+        import prices as PR  # noqa
+        return PR.expected_date('SPY', now).isoformat()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _safe_compare(*a):
+    try:
+        return compare_doc(*a)
+    except Exception as e:  # noqa: BLE001 — 비교가 깨져도 성적표·모델 포트는 그대로
+        print(f'추천 수익률 비교 못 만듦: {type(e).__name__}')
+        return None
+
+
+def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, now=None, judgment=None):
+    """추천 탭 '추천 수익률 비교' 자료 — 같은 날짜 줄(dates) 위에 항목마다 시작 칸(i0)과 지수(시작 = 100).
+    항목: 지금 판의 모델 포트(blank-all-<방향>) · 추천 포트(picks) · 개별 추천 종목(포트에 담긴 것·추천 줄 ticker/in·물어보기 '산다') · SPY·QQQ.
+    시작 = perf 체결 규칙(추천 뒤 처음 끝나는 미국장 종가). 시세 없으면 missing에 까닭. 화면이 기간·켜고 끄기를 계산한다."""
+    j = judgment if judgment is not None else _latest_judgment(L)[0]
+    items, missing = [], []
+    dirs = []
+    for x in list(j.get('model_ports') or []) + list(j.get('picks') or []):
+        d = x.get('direction') or x.get('title')
+        if d and d in DIR_KEY and d not in dirs:
+            dirs.append(d)
+    stock_start = {}
+
+    def want(t, d):
+        """개별 추천 종목 — 여러 곳에서 나오면 가장 이른 체결일. d None = 아직 체결 전."""
+        t = str(t or '').strip().upper()
+        if not t or t in BENCH or not B.TICK_RE.match(t) or t.startswith('CASH'):
+            return
+        if t not in stock_start or (d and (stock_start[t] is None or d < stock_start[t])):
+            stock_start[t] = d
+
+    for d in dirs:
+        pid = f'blank-all-{DIR_KEY[d]}'
+        rows = ports.get(pid) or []
+        if not rows:
+            missing.append({'id': pid, 'name': d, 'kind': 'port', 'why': '미국장 종가 기다림(아직 안 삼)'})
+            continue
+        items.append({'id': pid, 'name': d, 'kind': 'port', 'start': rows[0]['date'], 'nav': rows})
+        sw = [t for t in trades_all.get(pid) or [] if t.get('kind') == 'switch']
+        if sw:
+            for t in sw[-1].get('weights') or {}:
+                want(t, sw[-1]['date'])
+    if ports.get('picks'):
+        items.append({'id': 'picks', 'name': '추천 포트(물어보기)', 'kind': 'port', 'start': ports['picks'][0]['date'], 'nav': ports['picks']})
+    for ln in port_lines:
+        if ln.get('port') == 'picks' and not ln.get('sold'):
+            want(ln.get('ticker'), ln.get('date'))
+    jd = trade_day(j.get('at'), us_days) if j.get('at') else None
+    for p in j.get('picks') or []:
+        for t in [p.get('ticker')] + list(p.get('in') or []):
+            if isinstance(t, dict):
+                t = t.get('ticker')
+            if t:
+                want(t, jd)
+    for t, d in sorted(stock_start.items()):
+        if d is None:
+            missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '미국장 종가 기다림(아직 안 삼)'})
+            continue
+        if not px.sorted.get(t):
+            missing.append({'id': t, 'name': t, 'kind': 'stock', 'why': '시세 없음(공동 풀·허브 px 둘 다 없음)'})
+            continue
+        items.append({'id': t, 'name': t, 'kind': 'stock', 'start': d})
+    starts = [it['start'] for it in items]
+    ytd0 = [d for d in us_days if d < f'{last_us[:4]}-01-01']
+    cands = starts + ([ytd0[-1]] if ytd0 else []) + ([us_days[-1 - CMP_BACK]] if len(us_days) > CMP_BACK else us_days[:1])
+    d0 = min(cands) if cands else last_us
+    dates = [d for d in us_days if d0 <= d <= last_us]
+    out_items = []
+    for it in items + [{'id': b, 'name': {'SPY': 'S&P500(SPY)', 'QQQ': '나스닥100(QQQ)'}[b], 'kind': 'bench', 'start': dates[0] if dates else None} for b in BENCH]:
+        if not dates or it['start'] is None or it['start'] not in dates:
+            if it['kind'] == 'bench':
+                missing.append({'id': it['id'], 'name': it['name'], 'kind': 'bench', 'why': '시세 없음'})
+            elif it['start'] not in dates:
+                missing.append({'id': it['id'], 'name': it['name'], 'kind': it['kind'], 'why': '시작일 시세 없음'})
+            continue
+        i0 = dates.index(it['start'])
+        if it['kind'] == 'port':
+            nv = {r['date']: r['nav'] for r in it['nav']}
+            raw = [nv.get(d) for d in dates[i0:]]
+            last_real = max((d for d in dates[i0:] if d in nv), default=it['start'])
+        else:
+            raw = [px.at(it['id'], d) for d in dates[i0:]]
+            last_real = max((d for d in dates[i0:] if px.has(it['id'], d)), default=None)
+        if not raw or not raw[0]:
+            missing.append({'id': it['id'], 'name': it['name'], 'kind': it['kind'], 'why': '시작일 시세 없음'})
+            continue
+        base, v, prev = raw[0], [], raw[0]
+        for x in raw:
+            prev = x if x else prev   # 빈 날은 앞 값(쉬는 날·늦은 봉)
+            v.append(round(prev / base * 100, 3))
+        out_items.append({'id': it['id'], 'name': it['name'], 'kind': it['kind'], 'start': it['start'], 'i0': i0, 'v': v,
+                          'asof': last_real or it['start']})
+    expect = _expect_us(now)
+    return {'v': 1, 'made': B.stamp(), 'asof': last_us, 'expect': expect,
+            'fresh': bool(expect) and last_us >= expect, 'next_close': _next_close_kst(last_us) if last_us else None,
+            'dates': dates, 'items': out_items, 'missing': missing,
+            'how': '추천 뒤 처음 끝나는 미국장 종가 = 0%(perf 체결 규칙), 모델 포트는 NAV·종목은 배당 재투자 종가, SPY·QQQ도 같은 날부터 다시 0%'}
+
 # ───────────── 실행 ─────────────
 def run(L, hub, dry=False, fetch=True, today=None):
     L, hub = os.path.realpath(L), os.path.realpath(hub)
@@ -571,7 +706,16 @@ def run(L, hub, dry=False, fetch=True, today=None):
     acts = {(a.get('model_action') or {}).get('ticker') for a in _decision_rows(L)}
     start0 = (snaps[0][0] if snaps else today)
     since = (dt.date.fromisoformat(start0) - dt.timedelta(days=15)).isoformat()
-    px = Px(load_prices(hub, held | port_t | set(BENCH) | {'KRW=X', 'FX_USDKRW'} | {t for t in acts if t}, since=since, fetch=fetch))
+    pxd = load_prices(hub, held | port_t | set(BENCH) | {'KRW=X', 'FX_USDKRW'} | {t for t in acts if t}, since=since, fetch=fetch)
+    long0 = f'{int(today[:4]) - 1}-12-01'   # 추천 수익률 비교의 올해·3달 칸 — 비교선 SPY·QQQ만 더 길게(나머지는 그대로)
+    if long0 < since:
+        try:
+            for b, sr in load_prices(hub, set(BENCH), since=long0, fetch=fetch).items():
+                if len(sr) > len(pxd.get(b) or {}):
+                    pxd[b] = sr
+        except Exception as e:  # noqa: BLE001
+            print(f'비교선 긴 시세 못 읽음: {type(e).__name__}')
+    px = Px(pxd)
     us_days = px.sorted.get('SPY') or []
     last_us = us_days[-1] if us_days else today
     fx = _fx(px, today)
@@ -626,6 +770,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
                             'periods': table.get(pid), 'holding': (trades_all[pid][-1].get('weights') if trades_all[pid] and trades_all[pid][-1].get('kind') == 'switch' else None)}
                       for pid, rows in ports.items()},
             'lines': port_lines, 'pending': pend_all,
+            'compare': _safe_compare(L, ports, trades_all, port_lines, px, us_days, last_us, today),
             'how': '추천 뒤 처음 끝나는 미국장 종가 체결, 수수료 0, 배당 재투자, 새 판이면 그날 종가로 갈아탐'}
     if not dry:
         sd = os.path.join(L, 'wealth', 'score')

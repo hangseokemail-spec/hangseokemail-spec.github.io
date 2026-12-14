@@ -86,6 +86,28 @@ def test_decisions_from_actions():
     assert len(r) == 1 and r[0]['did'] and abs(r[0]['h']['5'] - 10) < 1e-9, r
 
 
+def test_compare_doc():
+    """추천 수익률 비교 — 지금 판 방향만, 종목은 포트 체결일부터, 시세 없음은 빠진 것, SPY·QQQ는 같은 날짜 줄."""
+    p = P.Px({**px().p, 'QQQ': dict(zip(DAYS, [200, 202, 204, 206, 210]))})
+    ev = [{'at': '2026-12-09T20:00+09:00', 'weights': {'AAA': 0.5, 'ZZZ': 0.5}, 'ref': 'j1'}]
+    rows, trades, _, _ = P.run_port(ev, p, DAYS, DAYS[-1])
+    old_rows, _, _, _ = P.run_port([{'at': '2026-12-08T20:00+09:00', 'weights': {'BBB': 1.0}, 'ref': 'j0'}], p, DAYS, DAYS[-1])
+    j = {'at': '2026-12-09T20:00+09:00', 'model_ports': [{'direction': '공격', 'holdings': [{'ticker': 'AAA', 'weight': 50}]}],
+         'picks': [{'direction': '공격', 'title': '공격'}, {'title': '하나', 'ticker': 'BBB'}]}
+    c = P.compare_doc('/nonexistent', {'blank-all-atk2': rows, 'blank-all-barbell': old_rows}, {'blank-all-atk2': trades}, [],
+                      p, DAYS, DAYS[-1], '2026-12-14', judgment=j)
+    ids = {it['id']: it for it in c['items']}
+    assert 'blank-all-barbell' not in ids, ids.keys()            # 지금 판에 없는 방향은 뺌
+    assert ids['blank-all-atk2']['start'] == '2026-12-09' and ids['blank-all-atk2']['v'][0] == 100
+    assert ids['AAA']['start'] == '2026-12-09' and ids['AAA']['v'][-1] == 120.0, ids['AAA']   # 10 → 12
+    assert ids['BBB']['start'] == '2026-12-09'                   # 추천 줄 ticker = 판단 시각 뒤 첫 종가
+    assert ids['SPY']['i0'] == 0 and ids['QQQ']['v'][-1] == 105.0
+    assert any(m['id'] == 'ZZZ' and '시세 없음' in m['why'] for m in c['missing']), c['missing']
+    assert c['asof'] == '2026-12-14' and c['next_close'] and c['dates'][0] == DAYS[0]
+    BS = DAYS.index('2026-12-09')
+    assert ids['AAA']['i0'] == BS
+
+
 if __name__ == '__main__':
     n = 0
     for k, f in list(globals().items()):

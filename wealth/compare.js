@@ -1,0 +1,180 @@
+/* 자산관리사 추천 탭 — 추천 수익률 비교(석스님 12/14 17:35 "추천 앱들 수익률 비교 … s&p500, 나스닥100과도 … 각자 버튼 … 다 넣거나 일부만").
+   자료는 서버 wealth-perf(core/wealth/perf.py compare_doc)가 장부 거울에 넣은 perf.model.compare 하나만 읽는다 — 새 시세 받기 없음.
+   계산(기간 기준일·다시 0%·SPY·QQQ 대비)은 여기 순수 함수로, 시험은 core/wealth/test_compare.mjs. 다른 모듈을 import하지 않는다(book.js 두 벌 막기).
+   줄 중간 // 주석 금지(지침). */
+
+const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sgn = (x, d = 1) => (x == null || !isFinite(x) ? '–' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}%`);
+const dcls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
+
+/* perf.py PERIODS와 같은 정의 — 1주 5거래일·1달 21·3달 63·올해(1/1부터)·추천 뒤(각 추천 체결일부터) */
+export const PERIODS = [['since', '추천 뒤'], ['1w', '1주'], ['1m', '1달'], ['3m', '3달'], ['ytd', '올해']];
+const NDAYS = { '1w': 5, '1m': 21, '3m': 63 };
+export const BENCH = ['SPY', 'QQQ'];
+const KEY = 'wealth.cmp.v1';
+
+/* 기간의 기준일(그날 종가 = 0%). 'since'는 항목마다 달라 null */
+export function periodBase(dates, key) {
+  const D = arr(dates);
+  if (!D.length || key === 'since') return null;
+  if (key === 'ytd') {
+    const y = `${D.at(-1).slice(0, 4)}-01-01`;
+    const before = D.filter((d) => d < y);
+    return before.length ? before.at(-1) : D[0];
+  }
+  const n = NDAYS[key];
+  return D[Math.max(0, D.length - 1 - n)];
+}
+/* 항목의 날짜 → 지수(시작 = 100) */
+export function valAt(doc, it, d) {
+  const i = arr(doc.dates).indexOf(d) - it.i0;
+  return i >= 0 && i < it.v.length ? it.v[i] : null;
+}
+/* 항목 하나의 [from, to] 수익률(%) — from이 항목 시작보다 앞이면 시작부터(short) */
+export function itemRet(doc, it, key) {
+  const base = periodBase(doc.dates, key);
+  const from = base == null || base < it.start ? it.start : base;
+  const to = it.asof && it.asof < doc.asof ? it.asof : doc.asof;
+  const a = valAt(doc, it, from), b = valAt(doc, it, to);
+  return { from, to, pct: a && b ? (b / a - 1) * 100 : null, short: base != null && base < it.start };
+}
+/* 같은 창의 비교선 수익률 */
+export function benchRet(doc, id, from, to) {
+  const b = arr(doc.items).find((x) => x.id === id);
+  if (!b) return null;
+  const s = from < b.start ? b.start : from;
+  const x = valAt(doc, b, s), y = valAt(doc, b, to);
+  return x && y ? (y / x - 1) * 100 : null;
+}
+/* 표 — 켜진 항목마다 기간 수익률과 SPY·QQQ 대비 차이(같은 창) */
+export function table(doc, sel, key) {
+  const on = new Set(sel);
+  return arr(doc.items).filter((it) => on.has(it.id)).map((it) => {
+    const r = itemRet(doc, it, key);
+    if (it.kind === 'bench') {
+      const from = key === 'since' ? chartBase(doc, sel, key) : r.from;
+      const pct = benchRet(doc, it.id, from, doc.asof);
+      return { id: it.id, name: it.name, kind: it.kind, from, to: doc.asof, pct, short: false, vsSPY: null, vsQQQ: null, stale: false };
+    }
+    const spy = benchRet(doc, 'SPY', r.from, r.to), qqq = benchRet(doc, 'QQQ', r.from, r.to);
+    return { id: it.id, name: it.name, kind: it.kind, from: r.from, to: r.to, pct: r.pct, short: r.short, spy, qqq,
+      vsSPY: r.pct != null && spy != null ? r.pct - spy : null, vsQQQ: r.pct != null && qqq != null ? r.pct - qqq : null, stale: !!(it.asof && it.asof < doc.asof) };
+  });
+}
+/* 그림의 왼쪽 끝 — '추천 뒤'면 켜진 추천 중 가장 이른 체결일(없으면 전체 추천 중), 아니면 기간 기준일 */
+export function chartBase(doc, sel, key) {
+  const b = periodBase(doc.dates, key);
+  if (b) return b;
+  const on = new Set(sel);
+  const st = arr(doc.items).filter((x) => x.kind !== 'bench');
+  const pick = st.filter((x) => on.has(x.id));
+  const s = (pick.length ? pick : st).map((x) => x.start).sort();
+  return s[0] || arr(doc.dates)[0] || null;
+}
+/* 선 — 켜진 항목마다 [날짜, 누적 %], 각자 max(왼쪽 끝, 시작)에서 0% */
+export function lines(doc, sel, key) {
+  const D = arr(doc.dates), b0 = chartBase(doc, sel, key), on = new Set(sel);
+  return arr(doc.items).filter((it) => on.has(it.id)).map((it) => {
+    const from = b0 && b0 > it.start ? b0 : it.start;
+    const base = valAt(doc, it, from);
+    const pts = D.filter((d) => d >= from && d <= (it.asof || doc.asof)).map((d) => [d, base ? (valAt(doc, it, d) / base - 1) * 100 : null]).filter((p) => p[1] != null);
+    return { id: it.id, name: it.name, kind: it.kind, pts };
+  }).filter((l) => l.pts.length);
+}
+
+/* 켜고 끄기 — 기본은 모델 포트 전부 + SPY·QQQ, 개별 종목은 꺼 둠. 처음 보는 항목은 기본값을 따름 */
+export const isDefaultOn = (it) => it.kind !== 'stock';
+export function defaultSel(doc) { return arr(doc.items).filter(isDefaultOn).map((x) => x.id); }
+export function toggle(sel, id) { return sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]; }
+export function allOn(doc) { return arr(doc.items).map((x) => x.id); }
+export function allOff() { return []; }
+export function mergeSaved(doc, saved) {
+  if (!saved || !Array.isArray(saved.sel)) return defaultSel(doc);
+  const known = new Set(arr(saved.known));
+  return arr(doc.items).filter((it) => (known.has(it.id) ? saved.sel.includes(it.id) : isDefaultOn(it))).map((x) => x.id);
+}
+/* 묵은 종가 — 서버가 만들 때 이미 묵었거나(fresh=false), 다음 미국장 마감이 지났는데 아직 그대로 */
+export function isStale(doc, now = Date.now()) {
+  if (!doc) return false;
+  if (doc.fresh === false) return true;
+  const n = doc.next_close ? Date.parse(doc.next_close) : NaN;
+  return isFinite(n) && now > n + 30 * 60e3;
+}
+
+/* 항목마다 고정 색(이름으로 정함 — 날마다 안 바뀜), SPY·QQQ는 회색 점선 */
+const PALC = ['#1f7a5c', '#c98a1b', '#3f6fb5', '#a2506f', '#6f5aa8', '#4b97a6', '#8c7a4c', '#d0603a', '#2f8f3a', '#7a4fb8', '#b5446e', '#3a8fb7'];
+const BCOL = { SPY: { c: '#7d8580', d: '6 4' }, QQQ: { c: '#4d5551', d: '2 3' } };
+export function colorOf(id) {
+  if (BCOL[id]) return BCOL[id].c;
+  let h = 0; for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return PALC[h % PALC.length];
+}
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+function save(doc, sel, per) { try { localStorage.setItem(KEY, JSON.stringify({ sel, per, known: arr(doc.items).map((x) => x.id) })); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } }
+
+const md = (d) => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '–');
+function svg(doc, L) {
+  const pts = L.flatMap((l) => l.pts);
+  if (!pts.length) return '<p class="cap">켜진 항목이 없어요 — 위 단추를 눌러 고르세요.</p>';
+  const days = [...new Set(pts.map((p) => p[0]))].sort();
+  if (days.length < 2) return `<p class="cap">아직 하루치(${esc(md(days[0]))})만 있어요 — 거래일이 하루 더 지나면 선이 그려져요.</p>`;
+  const ys = pts.map((p) => p[1]).concat([0]);
+  let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+  const W = 960, H = 300, l = 52, r = 12, t = 12, b = 26;
+  const x = (d) => l + (days.indexOf(d) / (days.length - 1)) * (W - l - r);
+  const y = (v) => t + (1 - (v - lo) / (hi - lo)) * (H - t - b);
+  const ticks = [hi, (hi + lo) / 2, lo, 0].filter((v, i, a) => a.indexOf(v) === i);
+  const xt = [days[0], days[Math.floor((days.length - 1) / 2)], days.at(-1)];
+  return `<svg viewBox="0 0 ${W} ${H}" class="cmpsvg" role="img" aria-label="추천 수익률 비교 누적 선">
+    ${ticks.map((v) => `<line x1="${l}" x2="${W - r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"${v === 0 ? '' : ' stroke-dasharray="2 4"'}/><text x="${l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="ax">${esc(sgn(v))}</text>`).join('')}
+    ${xt.map((d, i) => `<text x="${x(d).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}" class="ax">${esc(md(d))}</text>`).join('')}
+    ${L.map((ln) => { const bc = BCOL[ln.id]; return `<polyline fill="none" stroke="${colorOf(ln.id)}" stroke-width="${bc ? 2 : 2.4}"${bc ? ` stroke-dasharray="${bc.d}"` : ''} stroke-linejoin="round" points="${ln.pts.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"><title>${esc(ln.name)} ${esc(sgn(ln.pts.at(-1)[1]))}</title></polyline>`; }).join('')}
+  </svg>`;
+}
+function chip(it, on) {
+  const bc = BCOL[it.id];
+  return `<button type="button" class="chip cmpc${on ? ' on' : ''}" data-cmp="${esc(it.id)}" aria-pressed="${on}"><i style="${bc ? `border-top:3px dashed ${bc.c};background:none` : `background:${colorOf(it.id)}`}"></i>${esc(it.name)}</button>`;
+}
+export function compareHtml(doc, st, now = Date.now()) {
+  if (!doc || !arr(doc.items).length) return '<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">서버가 장 마감 뒤(07:50) 첫 비교를 쓰면 여기에 추천끼리·S&amp;P500·나스닥100 선이 떠요.</p></section>';
+  const sel = st.sel, per = st.per, stale = isStale(doc, now);
+  const on = new Set(sel);
+  const G = [['port', '추천 포트'], ['bench', '비교 지수'], ['stock', '추천 종목']];
+  const rows = table(doc, sel, per), L = lines(doc, sel, per);
+  const stl = stale ? ' <small class="stl">종가 갱신 전</small>' : '';
+  const cell = (v, extra = '') => `<td class="r num ${dcls(v)}">${sgn(v)}${v != null ? stl : ''}${extra}</td>`;
+  return `<section class="card cmp" id="cmpBox"><div class="spread"><h2>추천 수익률 비교</h2><span class="cap">기준일 ${esc(doc.asof || '–')} 미국장 종가${stale ? ' <span class="pill warn">종가 갱신 전</span>' : ''}</span></div>
+    <div class="cmpper" role="group" aria-label="기간">${PERIODS.map(([k, n]) => `<button type="button" class="chip${per === k ? ' on' : ''}" data-per="${k}" aria-pressed="${per === k}">${n}</button>`).join('')}</div>
+    ${G.map(([k, n]) => { const I = arr(doc.items).filter((x) => x.kind === k); return I.length ? `<div class="cmpg"><span class="cap">${n}</span>${I.map((it) => chip(it, on.has(it.id))).join('')}</div>` : ''; }).join('')}
+    <div class="cmpg"><button type="button" class="chip" data-cmpall="1">전부</button><button type="button" class="chip" data-cmpall="0">모두 끄기</button></div>
+    ${svg(doc, L)}
+    ${rows.length ? `<div class="scroll"><table class="stack cmpt"><thead><tr><th>항목</th><th>시작</th><th class="r">수익률</th><th class="r">SPY 대비</th><th class="r">QQQ 대비</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td data-l="항목"><i class="sw" style="${BCOL[r.id] ? `border-top:3px dashed ${BCOL[r.id].c};background:none` : `background:${colorOf(r.id)}`}"></i><b>${esc(r.name)}</b>${r.stale ? ' <span class="cap">(종가 갱신 전)</span>' : ''}</td><td data-l="시작" class="num">${esc(md(r.from))}${r.short ? '<span class="cap">*</span>' : ''}</td>${cell(r.pct)}${r.kind === 'bench' ? '<td class="r num cap">–</td><td class="r num cap">–</td>' : cell(r.vsSPY, '<span class="cap">p</span>') + cell(r.vsQQQ, '<span class="cap">p</span>')}</tr>`).join('')}
+    </tbody></table></div>` : ''}
+    <p class="cap">추천마다 처음 끝난 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 그날을 0%로, SPY·QQQ도 같은 날부터 다시 잰 값이에요. 대비는 %p. * 추천이 그 기간보다 늦게 나와 체결일부터.${per === 'since' ? ' 비교 지수 줄은 켜진 추천 중 가장 이른 날부터.' : ''} 서버 ${esc(String(doc.made || '').slice(5, 16).replace('T', ' '))} 계산.</p>
+    ${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}
+  </section>`;
+}
+export function compareState(doc) {
+  const s = load();
+  const per = PERIODS.some(([k]) => k === s?.per) ? s.per : 'since';
+  return { sel: doc ? mergeSaved(doc, s) : [], per };
+}
+export function bindCompare(box, doc, st0) {
+  const el = box.querySelector('#cmpBox');
+  if (!el || !doc || !arr(doc.items).length) return;
+  let st = st0 || compareState(doc);
+  const draw = () => {
+    save(doc, st.sel, st.per);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = compareHtml(doc, st);
+    const n = tmp.firstElementChild;
+    el.replaceWith(n);
+    bindCompare(box, doc, st);
+  };
+  el.querySelectorAll('[data-cmp]').forEach((b) => { b.onclick = () => { st = { ...st, sel: toggle(st.sel, b.dataset.cmp) }; draw(); }; });
+  el.querySelectorAll('[data-per]').forEach((b) => { b.onclick = () => { st = { ...st, per: b.dataset.per }; draw(); }; });
+  el.querySelectorAll('[data-cmpall]').forEach((b) => { b.onclick = () => { st = { ...st, sel: b.dataset.cmpall === '1' ? allOn(doc) : allOff() }; draw(); }; });
+}

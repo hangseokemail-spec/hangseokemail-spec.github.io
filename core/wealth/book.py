@@ -585,7 +585,7 @@ def _perf(L):
     if isinstance(s, dict):
         out['score'] = {k: s[k] for k in ('line', 'month', 'periods', 'curves', 'decisions', 'start', 'asof_us', 'scoreboard_line', 'made') if k in s}
     if isinstance(m, dict):
-        out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made') if k in m}
+        out['model'] = {k: m[k] for k in ('ports', 'lines', 'pending', 'asof_us', 'made', 'compare') if k in m}
     return out
 
 

@@ -421,3 +421,14 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 .calg .tk i{font-style:normal;font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0}.calg .tk b{font-weight:600;font-size:12px!important;flex:none}
 @media(max-width:700px){.calg .cd{min-height:52px;padding:2px 2px}.calg .tk{flex-direction:column!important;gap:0;font-size:10px!important;padding:1px 2px!important;border-left-width:2px}.calg .tk i{letter-spacing:-.4px}.calg .tk b{font-size:10px!important}}
 @media(max-width:700px){.divsvg2 .amt{font-size:17px}.divsvg2 .ax{font-size:16px}}
+
+/* 추천 수익률 비교(12/14) — 칩은 손가락 크기, SPY·QQQ 회색 점선 */
+.cmp .cmpper,.cmp .cmpg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.cmp .cmpg>.cap{min-width:5.5em}
+.cmp button.chip{min-height:44px;padding:8px 14px;font-size:15px}
+.cmp button.chip.on{background:var(--band);color:var(--bandink);border-color:var(--band)}
+.cmp .chip i,.cmpt .sw{display:inline-block;width:14px;height:4px;border-radius:2px;flex:none}
+.cmpt .sw{margin-inline-end:6px;vertical-align:middle}
+.cmpsvg{width:100%;height:auto;margin-top:12px;display:block}
+.cmpsvg .ax{font-size:12px;fill:var(--sub)}
+.cmp .stl{font-size:11px;color:var(--sub);margin-inline-start:4px;white-space:nowrap}
