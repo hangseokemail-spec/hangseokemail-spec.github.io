@@ -1,0 +1,6 @@
+{
+  "about": "계정 A 한도 표시 — core/b/LIMIT.json과 같은 꼴. until(KST ISO)이 지금 뒤면 서버 signal-watch(core/runner/a_handoff.py)가 그 사이 A 몫(core/a/HANDOFF.json)을 B 일감으로 넘긴다. 전략실·석스님만 고친다. 비우면 꺼짐.",
+  "until": "",
+  "set_by": "",
+  "why": ""
+}

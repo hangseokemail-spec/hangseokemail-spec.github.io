@@ -1,0 +1,38 @@
+{
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(없으면 매일). 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다.",
+  "jobs": [
+    {
+      "id": "grok",
+      "name": "그록 받기·평가",
+      "at": "04:35",
+      "model": "judge",
+      "result": "각 원래 자리(news-data·core/grok) + 요약 core/b/results/<날짜>/A한도-grok.md",
+      "todo": [
+        "core/grok/README.md·ORDERS.md를 읽고 그 순서대로 오늘 본판을 찾는다. 서버 grok-main-pull이 이미 합쳤으면(inbox/done·score.jsonl `evaluated: false`) 합치기는 건너뛰고 평가 글만 ORDERS.md '지난 회차 평가'에 쓴다.",
+        "네 자리 어디에도 없으면 hq 편지로 '그록 앱 실행이 안 남았음'(대안 함께)."
+      ]
+    },
+    {
+      "id": "digest",
+      "name": "석스 브리프 ① 소화(am)",
+      "at": "04:50",
+      "model": "judge",
+      "result": "core/brief/RUN-digest.md가 정한 자리 + 요약 core/b/results/<날짜>/A한도-digest.md",
+      "todo": [
+        "먼저 `python3 core/brief/tools/today.py --slot digest` — none이면 '할 일 없음'으로 닫는다.",
+        "am이면 `claim.py take brief-digest-<date>-am`을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다."
+      ]
+    },
+    {
+      "id": "research",
+      "name": "하루 1장 글로벌 리서치",
+      "at": "05:47",
+      "model": "top",
+      "result": "seoks-ledger research/www/sheets/<날짜>.html + 요약 core/b/results/<날짜>/A한도-research.md('오늘의 1장' 한 줄)",
+      "todo": [
+        "먼저 오늘 장(<날짜>)이 이미 있는지 본다 — 있으면 건너뜀.",
+        "절차는 계정 A 예약 「하루 1장 글로벌 리서치」와 같다 — 12/14 대행 지시 seoks-ledger command/b-duet/inbox/20261214-0820-b-duet-글로벌리서치-1214.md를 날짜만 바꿔 따른다(장부는 add_repo push로). 마감 12:00 KST."
+      ]
+    }
+  ]
+}

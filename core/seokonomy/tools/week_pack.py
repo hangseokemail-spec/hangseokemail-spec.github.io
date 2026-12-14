@@ -19,6 +19,8 @@
   due          지난 호들의 '앞으로 볼 것'(watch 블록)·keep.checks 가운데 만기가 된 것(채점 대상) + 다음 7일 안에 만기 될 것
   questions    지난 호 keep.q·q_also·fix(다시 쓸 질문)
   global       글로벌 리서치 주간정리 — 드라이브 문서 이름·찾는 법만(내용 없음, 재배포 금지)
+  research     하루 1장 글로벌 리서치(research.seoks.app, 비공개) — 그 주 장 찾는 곳만(내용 없음). 제목·날짜·주소는 --ledger 비공개 몫 research_week
+               (12/14 수신기 판정 4 — 석코노미 재료 목록에만 먼저, 주 1회 참고 재료이지 판단 글 아님. 브리프 등 다른 판 재료는 아직 아님)
   brain        뇌 로직의 '지금 알려도 의미 있는 놓침'(core/seokonomy/indepth_candidates/<토>.json, 있으면)
   bundles      묶일 후보 — 서로 다른 날·다른 산업의 사실 셋 이상이 같은 낱말 무리(주제 사전 TOPICS)로 묶이는 무리, 점수 순 최대 8
 """
@@ -510,6 +512,35 @@ def global_part(sat):
             'rule': '내용은 이 묶음에 넣지 않는다 — 허브 원고에는 숫자와 우리 말 요지만, 출처는 회사·날짜만(재배포 금지)'}
 
 
+RESEARCH_URL = 'https://research.seoks.app/'
+
+
+def research_part(sat):
+    return {'where': 'seoks-ledger research/www/sheets/<YYYYMMDD>.html (그 주 일~토, 하루 1장)',
+            'url': RESEARCH_URL + '#d<YYYYMMDD>',
+            'private': 'research_week(--ledger 비공개 몫) — 날짜·제목·주소만',
+            'rule': '주 1회 참고 재료 — 그 주 글로벌 흐름을 보는 눈으로만 쓰고 판단·숫자의 근거로 옮겨 적지 않는다. 내용은 이 묶음·허브 원고에 넣지 않는다(비공개·재배포 금지)'}
+
+
+def research_week(ledger, sat):
+    """그 주(일~토) 하루 1장 — 날짜·제목·주소. 장부 research/www/sheets/<YYYYMMDD>.html(또는 <YYYY-MM-DD>.html)."""
+    base = os.path.join(ledger, 'research', 'www', 'sheets')
+    rows = []
+    for d in week_days(sat):
+        ymd = d.replace('-', '')
+        f = next((x for x in (os.path.join(base, ymd + '.html'), os.path.join(base, d + '.html')) if os.path.isfile(x)), None)
+        if not f:
+            continue
+        html = open(f, encoding='utf-8', errors='ignore').read()
+        m = (re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S | re.I) or re.search(r'<h2[^>]*>(.*?)</h2>', html, re.S | re.I)
+             or re.search(r'<title[^>]*>(.*?)</title>', html, re.S | re.I))
+        title = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.group(1))).strip()[:160] if m else ''
+        rows.append({'date': d, 'title': title, 'url': RESEARCH_URL + '#d' + ymd})
+    if not rows:
+        return {'missing': f'그 주 하루 1장 없음(seoks-ledger research/www/sheets, {week_days(sat)[0]}~{sat.isoformat()})'}
+    return {'n': len(rows), 'sheets': rows}
+
+
 def brain_part(sat):
     d = jload(P('core', 'seokonomy', 'indepth_candidates', f'{sat.isoformat()}.json'))
     if not isinstance(d, (dict, list)):
@@ -568,7 +599,8 @@ def private_part(ledger, sat, btext):
     out = {}
     s = sat.isoformat()
     for name, fn in (('global_tags', lambda: WP.global_tags(ledger, s)), ('unseen_cards', lambda: WP.unseen_cards(ledger, s, btext)),
-                     ('calls_tone', lambda: WP.calls_tone(ledger, s)), ('lens_week', lambda: WP.lens_week(ledger, s))):
+                     ('calls_tone', lambda: WP.calls_tone(ledger, s)), ('lens_week', lambda: WP.lens_week(ledger, s)),
+                     ('research_week', lambda: research_week(ledger, sat))):
         try:
             v = fn()
             if isinstance(v, tuple):   # calls_tone → (공개 집계, 회사별 신호)
@@ -596,7 +628,7 @@ def build(sat, ledger=None, now=None):
         ('bundles', bundles(f1 + f2)),
         ('brief', br), ('lens', lens_part(sat)), ('reports', reports_part(sat)), ('earnings', ea),
         ('tables', tb), ('due', due_part(sat, issues, series)), ('questions', questions_part(issues)),
-        ('global', global_part(sat)), ('brain', brain_part(sat)),
+        ('global', global_part(sat)), ('research', research_part(sat)), ('brain', brain_part(sat)),
     ])
     priv = None
     if ledger:

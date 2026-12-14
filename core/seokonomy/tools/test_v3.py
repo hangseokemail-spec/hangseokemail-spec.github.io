@@ -170,7 +170,7 @@ class WeekPackTest(unittest.TestCase):
         p = self.pack
         self.assertEqual(p['sat'], '2026-12-12')
         self.assertEqual(p['range'], '12/6~12/12')
-        for k in ('bundles', 'brief', 'lens', 'reports', 'earnings', 'tables', 'due', 'questions', 'global', 'brain', 'private'):
+        for k in ('bundles', 'brief', 'lens', 'reports', 'earnings', 'tables', 'due', 'questions', 'global', 'research', 'brain', 'private'):
             self.assertIn(k, p)
         self.assertIn('private', p['missing'])   # --ledger 없이도 돈다
         self.assertEqual(p['global']['doc_name'], '주간정리_20261211')
@@ -217,8 +217,18 @@ class WeekPackTest(unittest.TestCase):
         try:
             p, priv = W.build(SAT, tmp)
             self.assertIn('path', p['private'])
-            self.assertEqual(sorted(priv), ['calls_tone', 'global_tags', 'lens_week', 'unseen_cards'])
+            self.assertEqual(sorted(priv), ['calls_tone', 'global_tags', 'lens_week', 'research_week', 'unseen_cards'])
             self.assertTrue(all(isinstance(v, dict) for v in priv.values()))
+            self.assertIn('missing', priv['research_week'])   # 장 없으면 빠짐으로
+            sh = os.path.join(tmp, 'research', 'www', 'sheets')
+            os.makedirs(sh)
+            with open(os.path.join(sh, '20261210.html'), 'w', encoding='utf-8') as f:
+                f.write('<html><title>t</title><h1>AI가 <b>값</b>을\n흔든다</h1></html>')
+            with open(os.path.join(sh, '20261213.html'), 'w', encoding='utf-8') as f:   # 다음 주(일) — 빠져야 함
+                f.write('<h1>x</h1>')
+            rw = W.research_week(tmp, SAT)
+            self.assertEqual(rw['sheets'], [{'date': '2026-12-10', 'title': 'AI가 값을 흔든다', 'url': 'https://research.seoks.app/#d20261210'}])
+            self.assertNotIn('sheets', p['research'])   # 공개 묶음엔 내용 없음
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
