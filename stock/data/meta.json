@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-13T17:21:52Z",
- "fetched": 1616,
- "incremental": 1616,
- "full": 0,
+ "updated": "2026-12-14T08:01:01Z",
+ "fetched": 1615,
+ "incremental": 1610,
+ "full": 5,
  "failed": [],
- "files_changed": 0,
+ "files_changed": 1357,
  "tr_check_worst": [],
  "kr_etf": {
   "src": "datago",
-  "pool": 1196,
+  "pool": 1195,
   "naver": 1195,
-  "all": 1196
+  "all": 1195
  },
  "us_expect": 20261211,
  "us_stale": [],
  "us_stale_n": 0,
  "us_stale_fund": [],
  "fund": {
-  "KR_STOCK": {
-   "updated": "2026-12-13T17:21:51Z",
-   "tickers": 172,
-   "nodata": 4
+  "US_STOCK": {
+   "updated": "2026-12-14T08:01:01Z",
+   "tickers": 159,
+   "nodata": 6
   }
  }
 }
