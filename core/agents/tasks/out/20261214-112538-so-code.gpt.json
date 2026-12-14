@@ -1,0 +1,50 @@
+{
+ "id": "20261214-112538-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261214-112538-so-code",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-14T11:31:08+09:00",
+ "finished": "2026-12-14T11:31:33+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "시차 적용 방향은 타당하지만, 지수 데이터 누락 시 오래된 가격을 계속 재사용해 베타가 왜곡될 수 있습니다. 두 구현의 국내 상장 판정과 검증 범위도 일치시킬 필요가 있습니다.",
+  "items": [
+   {
+    "where": "core/wealth/ask_api.py lag1(), core/wealth/beta.py lag1()",
+    "issue": "미국 지수 데이터가 중간에 누락되거나 갱신이 멈춰도 마지막 종가를 무기한 재사용합니다. 누락 기간의 지수 수익률이 0으로 처리되고 복구일에 변동이 몰리며, 실제 지수 관측치가 부족해도 표본 수 조건을 통과할 수 있습니다.",
+    "suggest": "미국 거래일 기준으로 직전 종가가 실제 존재하는지 검사하고, 누락된 구간은 계산에서 제외하거나 결과를 None으로 처리합니다. 정상 휴장과 수집 실패를 구분하고 지수 갱신 중단·중간 누락 회귀 시험을 추가합니다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/wealth/ask_api.py KR_RE·is_kr(), core/wealth/beta.py compute()",
+    "issue": "국내 상장 판정이 서로 다릅니다. 이번 시험에 사용한 CCC.KS도 beta.py에서는 국내 상장이지만 ask_api.py에서는 해외 상장으로 분류되어 같은 날짜 베타가 본값으로 들어갑니다.",
+    "suggest": "두 파일에서 공통 판정 함수를 사용하고, .KS·.KQ 접미사 또는 접미사 없는 6자리 코드라는 동일한 조건을 적용합니다. CCC.KS와 숫자·영문 혼합 6자리 코드를 양쪽에서 검사합니다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/wealth/test_alerts.py t_beta() 마지막 검사",
+    "issue": "abs(bt['CCC.KS']['qqq_same'] or 0) 표현은 참고 베타가 계산 실패로 None이어도 0으로 바꿔 시험을 통과시킵니다.",
+    "suggest": "참고값이 None이 아닌지 먼저 확인한 뒤 절댓값 범위를 검사합니다. ask_api.tech()에서도 본값과 참고값이 각각 기대 범위에 들어오는지 검사합니다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/wealth/test_alerts.py t_beta() 시차 시험 데이터",
+    "issue": "국내와 미국 날짜가 완전히 동일한 계열을 한 칸씩 밀어 시험하므로, 직전 미국 거래일을 찾는 구현이 단순 배열 이동으로 바뀌어도 시험이 통과합니다. 양국 휴장일이 다를 때의 핵심 동작이 검증되지 않습니다.",
+    "suggest": "미국만 휴장한 날, 한국만 휴장한 날, 주말 직후, 최초 미국 관측일 이전을 포함한 짧은 날짜별 입력을 만들고 두 lag1()의 결과를 예상 날짜·가격과 직접 대조합니다.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
