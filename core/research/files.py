@@ -13,13 +13,16 @@
   file    하루 1장들이 링크한 파일 id를 모아, 아직 반영완료 밖에 있으면 반영완료/<YYYY-MM>/로 moveto (research-file — 장이 바뀌면·매일 07:05)
   sweep   월요일 아침 장(05:47) 뒤: 반영완료 밖 PDF 중 '이번 주 월요일 0시(KST) 전에 받은' 것을 드라이브 휴지통으로(deletefile, 30일 되살림)
           — 일·월 아침 장이 주중 못 실은 것 중 중요한 것을 먼저 썼으니 남은 것은 버림 (research-sweep, 월 07:15)
+  untrash 하루 1장이 링크한 원문이 휴지통에 있으면 되살림(Drive API trashed=false) — 12/15: 12/14 장이 07:15 sweep 뒤(08:38)에 나와 그 장 원문 10편이 버려졌던 일 막음. file 앞에 늘 돎
+  logsync 장부 research/하루1장_기록.md → 드라이브 글로벌/<YYYY>/<MM>/하루1장_기록.md(덮어쓰기) — 클로드 드라이브 커넥터는 있는 파일에 덧붙이지 못해서(12/15 석스님 "구글 드라이브에 쓸 수 있게 조치하고")
   restore 12/12 밤 report-global이 리포트함 반영완료/글로벌로 옮겨 버린 원문을 글로벌 원래 자리로 되돌림(한 번, 장부 reports/global/index.json의 path)
 장부(비공개 seoks-ledger): research/files.jsonl (옮김·버림·되돌림 한 줄씩).
 
-  python3 "$RUNNER_HUB/core/research/files.py" file|sweep|restore --ledger . [--dry]
+  python3 "$RUNNER_HUB/core/research/files.py" untrash|file|sweep|logsync|restore --ledger . [--dry]
+sweep은 월요일에 그날 장(sheets/<오늘>.html)이 아직 없으면 건너뜀 — 월요일 장은 지난주 원문을 쓰므로 장이 나온 뒤에 버린다.
   python3 core/research/files.py selftest
 """
-import argparse, datetime as dt, glob, json, os, re, sys
+import argparse, datetime as dt, glob, json, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, '..', 'reports')))
@@ -81,6 +84,47 @@ def cmd_file(a):
     print(f"글로벌 하루 1장: {'(시험) ' if a.dry else ''}쓴 원문 {n}편 반영완료로")
 
 
+def drive_api(method, fid, body=None, fields='id,name,trashed'):
+    tok = drive._access_token()
+    if not tok:
+        raise RuntimeError('드라이브 토큰 없음')
+    req = urllib.request.Request(f'https://www.googleapis.com/drive/v3/files/{fid}?fields={fields}&supportsAllDrives=true',
+                                 method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read() or b'{}')
+
+
+def cmd_untrash(a):
+    n = bad = 0
+    for fid in sorted(used_ids(a.ledger)):
+        try:
+            meta = drive_api('GET', fid)
+        except Exception as e:  # 없는 id·권한 없음은 넘어감
+            bad += 1; print('조회 실패', fid[:12], str(e)[:120]); continue
+        if not meta.get('trashed'):
+            continue
+        if not a.dry:
+            try:
+                drive_api('PATCH', fid, {'trashed': False})
+            except Exception as e:
+                bad += 1; print('되살리기 실패', meta.get('name', '')[:60], str(e)[:120]); continue
+            log(a.ledger, {'do': '휴지통에서 되살림', 'name': meta.get('name', ''), 'id': fid})
+        n += 1
+    print(f"하루 1장 원문 휴지통 되살림: {'(시험) ' if a.dry else ''}{n}편 · 조회·실패 {bad}")
+
+
+def cmd_logsync(a):
+    src = os.path.join(a.ledger, 'research', '하루1장_기록.md')
+    if not os.path.exists(src):
+        print('기록 파일 없음 — 건너뜀'); return
+    dest = f"{GLOBAL}/{now():%Y}/{now():%m}/하루1장_기록.md"
+    if a.dry:
+        print('(시험) 기록 →', dest); return
+    x = drive.rclone(['copyto', src, '@R:' + dest], box=False, timeout=120)
+    print('하루 1장 기록 → 드라이브', 'ok' if x.returncode == 0 else '실패 ' + drive.err(x))
+
+
 def week_start(t=None):
     t = t or now()
     d = (t - dt.timedelta(days=t.weekday())).date()
@@ -96,6 +140,9 @@ def got_at(it):
 
 
 def cmd_sweep(a):
+    t = now()
+    if t.weekday() == 0 and not os.path.exists(os.path.join(a.ledger, 'research', 'www', 'sheets', f'{t:%Y%m%d}.html')):
+        print(f'월요일 장({t:%m/%d})이 아직 없음 — 그 장이 지난주 원문을 쓰니 버리기는 장이 나온 뒤로 미룸'); return
     cut = week_start()
     ids = used_ids(a.ledger)
     gone = keep = 0
@@ -147,13 +194,13 @@ def cmd_selftest(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['file', 'sweep', 'restore', 'selftest'])
+    ap.add_argument('cmd', choices=['untrash', 'file', 'sweep', 'logsync', 'restore', 'selftest'])
     ap.add_argument('--ledger', default='.')
     ap.add_argument('--dry', action='store_true')
     a = ap.parse_args()
     if a.cmd != 'selftest' and not a.dry and not drive.remote()[0]:
         print('드라이브 연결 없음 — 건너뜀'); return
-    {'file': cmd_file, 'sweep': cmd_sweep, 'restore': cmd_restore, 'selftest': cmd_selftest}[a.cmd](a)
+    {'untrash': cmd_untrash, 'file': cmd_file, 'sweep': cmd_sweep, 'logsync': cmd_logsync, 'restore': cmd_restore, 'selftest': cmd_selftest}[a.cmd](a)
 
 
 if __name__ == '__main__':

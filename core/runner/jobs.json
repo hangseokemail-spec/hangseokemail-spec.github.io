@@ -9343,21 +9343,24 @@
     {
      "repo": "seoks-ledger",
      "paths": [
-      "research/www/sheets"
+      "research/www/sheets",
+      "research/하루1장_기록.md"
      ]
     }
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/research/files.py\" file --ledger ."
+    "python3 \"$RUNNER_HUB/core/research/files.py\" untrash --ledger .",
+    "python3 \"$RUNNER_HUB/core/research/files.py\" file --ledger .",
+    "python3 \"$RUNNER_HUB/core/research/files.py\" logsync --ledger ."
    ],
    "timeout_min": 15,
    "commit": {
     "paths": [
      "research/files.jsonl"
     ],
-    "message": "글로벌 하루 1장에 쓴 원문 → 반영완료 {kst_date} {kst_hm}(서버 research-file)"
+    "message": "글로벌 하루 1장에 쓴 원문 → 반영완료·기록 드라이브로 {kst_date} {kst_hm}(서버 research-file)"
    },
-   "note": "석스님 12/13 06:24 \"글로벌 리포트는 매일 1장씩 … 그 주 리포트는 그 주에 소화 못한건 그냥 버리면 됨.. 소화된건 반영완료 폴더 만들어서 놓고\" — 하루 1장(research/www/sheets/*.html)이 원본 링크로 쓴 드라이브 파일 id를 글로벌/반영완료/<YYYY-MM>/로 moveto. 장이 바뀌면 + 매일 07:05"
+   "note": "석스님 12/13 06:24 \"글로벌 리포트는 매일 1장씩 … 그 주 리포트는 그 주에 소화 못한건 그냥 버리면 됨.. 소화된건 반영완료 폴더 만들어서 놓고\" — 하루 1장(research/www/sheets/*.html)이 원본 링크로 쓴 드라이브 파일 id를 글로벌/반영완료/<YYYY-MM>/로 moveto. 장이 바뀌면 + 매일 07:05 · 12/15 석스님 \"구글 드라이브에 쓸 수 있게 조치하고\": 앞에 untrash(장이 링크한 원문이 휴지통에 있으면 되살림), 뒤에 logsync(장부 research/하루1장_기록.md → 드라이브 글로벌/<YYYY>/<MM>/하루1장_기록.md 덮어쓰기 — 클로드 드라이브 커넥터는 있는 파일에 덧붙이지 못함)"
   },
   {
    "lane": "signal",
@@ -9371,9 +9374,11 @@
    "need_1201": "아니오",
    "name": "research-sweep",
    "cron": [
-    "15 7 * * 1"
+    "15 7 * * 1",
+    "15 7 * * 2"
    ],
    "cmd": [
+    "python3 \"$RUNNER_HUB/core/research/files.py\" untrash --ledger .",
     "python3 \"$RUNNER_HUB/core/research/files.py\" file --ledger .",
     "python3 \"$RUNNER_HUB/core/research/files.py\" sweep --ledger ."
    ],
@@ -9384,7 +9389,15 @@
     ],
     "message": "글로벌 지난주 못 쓴 원문 버림 {kst_date}(서버 research-sweep)"
    },
-   "note": "석스님 12/13 06:24 \"글로벌 리포트는 매일 1장씩 … 그 주 리포트는 그 주에 소화 못한건 그냥 버리면 됨.. 소화된건 반영완료 폴더 만들어서 놓고\" — 월 07:15(월요일 아침 장 뒤): 반영완료 밖 PDF 중 이번 주 월요일 0시 전에 받은 것을 드라이브 휴지통으로(30일 되살림). 쓴 것은 먼저 반영완료로"
+   "note": "석스님 12/13 06:24 \"글로벌 리포트는 매일 1장씩 … 그 주 리포트는 그 주에 소화 못한건 그냥 버리면 됨.. 소화된건 반영완료 폴더 만들어서 놓고\" — 월 07:15(월요일 아침 장 뒤): 반영완료 밖 PDF 중 이번 주 월요일 0시 전에 받은 것을 드라이브 휴지통으로(30일 되살림). 쓴 것은 먼저 반영완료로 · 12/15 고침: 12/14 장이 07:15 뒤(08:38)에 나와 그 장 원문 10편이 버려졌음 → sweep은 월요일 그날 장이 없으면 미루고, 장이 올라오면(감시) 다시 돎. 화 07:15 예비. 버림 기준(이번 주 월요일 0시 전에 받은 것)은 그대로라 여러 번 돌아도 같음",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "research/www/sheets"
+     ]
+    }
+   ]
   },
   {
    "name": "wealth-score",
