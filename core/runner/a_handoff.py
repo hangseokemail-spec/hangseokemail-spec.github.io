@@ -17,6 +17,7 @@ core/a/LIMIT.json 의 until(KST)이 지금 뒤면, 그 사이에 도는 A 몫(co
     (오후에 한도가 걸려도 아침에 A가 끝낸 몫을 다시 안 넘기게).
   · signal-watch는 이 일감을 _run 뒤에 쓴다 → 커밋·푸시된 다음 회차가 B를 깨움(푸시 전에 B가 깨어 못 보는 일 막기).
   · 같은 이름 파일이 core/b/inbox · inbox/done · inbox/hold 어디든 있으면 다시 쓰지 않는다.
+  · job "at"은 "HH:MM" 하나 또는 목록(하루 여러 번 — 시각마다 한 장, 파일 이름에 시각이 들어 겹치지 않음).
 """
 import argparse, datetime as dt, json, os, sys
 
@@ -73,6 +74,17 @@ def exists(hub, name):
     return any(os.path.exists(os.path.join(base, sub, name)) for sub in ('', 'done', 'hold'))
 
 
+def expand(jobs):
+    """"at"이 목록이면(하루 여러 번 도는 A 예약 — 지휘 결과 줍기·주문서 실행기 등, 12/14 A인계 ④-1) 시각마다 한 장으로 편다."""
+    out = []
+    for job in jobs if isinstance(jobs, list) else []:
+        if isinstance(job, dict) and isinstance(job.get('at'), list):
+            out += [dict(job, at=a) for a in job['at'] if isinstance(a, str)]
+        else:
+            out.append(job)
+    return out
+
+
 def plan(hub, now):
     """[(파일 이름, job, job 시각)] — 지금 써야 할 일감."""
     until = limit_until(hub, now)
@@ -82,7 +94,7 @@ def plan(hub, now):
     now = now.astimezone(KST)
     day = now.date()
     out = []
-    for job in _load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', []):
+    for job in expand(_load(os.path.join(hub, 'core', 'a', 'HANDOFF.json'), {}).get('jobs', [])):
         try:
             hh, mm = (int(x) for x in job['at'].split(':'))
             jid = job['id']

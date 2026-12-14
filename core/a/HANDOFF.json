@@ -1,5 +1,5 @@
 {
-  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다.",
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능.",
   "jobs": [
     {
       "id": "grok",
@@ -32,6 +32,114 @@
       "todo": [
         "먼저 오늘 장(<날짜>)이 이미 있는지 본다 — 있으면 건너뜀.",
         "절차는 계정 A 예약 「하루 1장 글로벌 리서치」와 같다 — 12/14 대행 지시 seoks-ledger command/b-duet/inbox/20261214-0820-b-duet-글로벌리서치-1214.md를 날짜만 바꿔 따른다(장부는 add_repo push로). 마감 12:00 KST."
+      ]
+    },
+    {
+      "id": "brief-front",
+      "name": "석스 브리프 ② 의미 쓰기",
+      "at": "05:40",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "model": "top",
+      "result": "core/brief/RUN-front.md가 정한 자리(draft·hold) + 요약 core/b/results/<날짜>/A한도-brief-front.md",
+      "todo": [
+        "먼저 `python3 core/brief/tools/today.py --slot front`(없으면 RUN-front.md 0절 판정) — none이면 '할 일 없음'으로 닫는다. A 예약이 이미 hold/<날짜-iso>/front.json을 썼으면 건너뛴다.",
+        "core/brief/RUN-front.md를 끝까지 읽고 그대로(판 날짜별 규칙은 core/brief/rules_by_date.json). 06:57 편집장 회차가 읽으니 06:50까지 쓴 데까지 푸시."
+      ]
+    },
+    {
+      "id": "brief-judge",
+      "name": "석스 브리프 ③ 편집장(판단·1면)",
+      "at": "06:57",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "model": "top",
+      "result": "core/brief/RUN-judge.md가 정한 자리 + 요약 core/b/results/<날짜>/A한도-brief-judge.md",
+      "todo": [
+        "core/brief/RUN-judge.md와 RUN-front.md 5-1(윤문 07:40~07:56)·5-1b(아스트라 07:57 요청 — `python3 core/brief/tools/astra.py req --date <날짜-iso> --push`)를 그대로. 08:20 잠금 전 마감.",
+        "A 예약이 이미 판을 짜는 중이면(claim·최근 커밋) 새로 시작하지 않고 끝난 뒤 빈 곳만."
+      ]
+    },
+    {
+      "id": "brief-fix",
+      "name": "석스 브리프 고치기·아스트라 판정·편집장 마무리",
+      "at": "08:05",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "model": "top",
+      "result": "hold/<날짜-iso> 판 + 요약 core/b/results/<날짜>/A한도-brief-fix.md",
+      "todo": [
+        "08:05 서버 사전 검사 '고칠 것'과 `python3 core/brief/tools/astra.py wait --date <날짜-iso>`(08:10 기한, 끝 코드 3이면 기다리지 않음) → `astra.py show` → 지적마다 받음/버림 → `astra.py decide --decisions …` → 판 고치기 → `polish.py finish` → 08:18 마감(RUN-front 5-1b).",
+        "숫자는 아스트라 값이 아니라 풀(core/data/)과 대조해서만 고친다. 08:20 잠금은 서버 몫 — 건드리지 않는다."
+      ]
+    },
+    {
+      "id": "vooy-send",
+      "name": "Vooy 리포트 카드 일감 보내기",
+      "at": "17:41",
+      "model": "work",
+      "result": "드라이브 일감 + 요약 core/b/results/<날짜>/A한도-vooy-send.md",
+      "todo": [
+        "계정 A 예약 「Vooy 리포트 카드 일감 보내기」(trig_014EVVUEU3zrzFWQRwvbWdMY, core/orders/handover.json vooy_cards) 지시와 같게 — 피클 리포트 1차 카드를 Vooy 일감으로(드라이브 일감 + 깨움 메일). 오늘 이미 보냈으면 건너뜀.",
+        "드라이브·지메일 연결이 없으면 '연결 없음'으로 닫고 hq 편지."
+      ]
+    },
+    {
+      "id": "vooy-take",
+      "name": "Vooy 리포트 카드 받기",
+      "at": [
+        "18:43",
+        "20:43"
+      ],
+      "model": "work",
+      "result": "리서치카드 시트 + 요약 core/b/results/<날짜>/A한도-vooy-take.md",
+      "todo": [
+        "계정 A 예약 「Vooy 리포트 카드 받기」(trig_01KotVEhCDoMrmxFRT23pYCQ) 지시와 같게 — Vooy 결과를 숫자 검증 뒤 리서치카드 시트로. 이미 받았으면 건너뜀(20:43은 18:43에 못 받은 몫만)."
+      ]
+    },
+    {
+      "id": "order-exec",
+      "name": "주문서 실행기·우편함",
+      "at": [
+        "12:17",
+        "21:17"
+      ],
+      "model": "judge",
+      "result": "주문서가 정한 자리 + 요약 core/b/results/<날짜>/A한도-order-exec.md",
+      "todo": [
+        "계정 A 예약 「주문서 실행기·우편함」(trig_01P11CDU8MKN8HUG4bZ9azLb)과 같게 — core/orders/의 '실행: A 실행기' 미처리 주문과 hq 우편함 처리. 석스님 PC가 필요한 일(RISE·Paper X)은 하지 않고 hq 편지로 남긴다.",
+        "판단이 필요한 주문은 결과에 '제 안: A'로 적고 전략실 판정을 기다리지 않는다(CHANNEL 3-1)."
+      ]
+    },
+    {
+      "id": "command-pickup",
+      "name": "지휘 결과 줍기",
+      "at": [
+        "09:37",
+        "13:37",
+        "17:37",
+        "21:37"
+      ],
+      "model": "work",
+      "result": "seoks-ledger command/outbox/ + 요약 core/b/results/<날짜>/A한도-command-pickup.md",
+      "todo": [
+        "계정 A 예약 「지휘 결과 줍기」(trig_01AkR98HZjKHNBAFb11G7rmz)와 같게 — seoks-ledger(add_repo push)의 `command/tools/pickup.py`로 지메일 [지휘:<이름>] 답을 outbox/로. 4시간마다 한 번이라 그 사이 몫을 한꺼번에.",
+        "지메일 연결이 없으면 '연결 없음'으로 닫는다. 내용은 허브로 옮기지 않는다."
       ]
     }
   ]

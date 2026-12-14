@@ -51,7 +51,9 @@ assert '- 할 때: 바로' in txt; ok += 1
 d = hub('2026-12-15T20:00+09:00')
 lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
 json.dump({'until': '2026-12-15 20:00 KST', 'since': '2026-12-15T05:00+09:00'}, open(lp, 'w'))
-assert [n for n, _, _ in H.plan(d, t('2026-12-15T15:00'))] == ['20261215-0547-A한도-research.md']; ok += 1
+assert [n for n, _, _ in H.plan(d, t('2026-12-15T15:00'))] == ['20261215-0547-A한도-research.md', '20261215-0540-A한도-brief-front.md',
+    '20261215-0657-A한도-brief-judge.md', '20261215-0805-A한도-brief-fix.md', '20261215-1217-A한도-order-exec.md',
+    '20261215-0937-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md'], H.plan(d, t('2026-12-15T15:00')); ok += 1
 # 5-2) Z 꼴·못 읽는 until 경고
 assert H.parse_t('2026-12-15T05:00Z').astimezone(KST).hour == 14; ok += 1
 json.dump({'until': '내일 저녁'}, open(lp, 'w'))
@@ -67,4 +69,8 @@ assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1
 d = hub('2026-12-14T20:00+09:00')
 json.dump({'jobs': [{'id': 'x'}, {'at': '05:00'}, {'id': 'y', 'at': '06:00', 'days': [6]}, {'id': 'z', 'at': '06:00', 'days': []}]}, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w'))
 assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1  # 12/14는 월(0) — days [6]·[]는 빠짐
+# 8) 월요일(12/14)엔 브리프 몫(화~토) 없음, 여러 시각 몫은 시각마다 한 장(12/14 A인계 ④-1)
+d = hub('2026-12-15T20:00+09:00')
+ns = [n for n, _, _ in H.plan(d, t('2026-12-14T22:00'))]
+assert not any('brief' in n for n in ns) and '20261214-1843-A한도-vooy-take.md' in ns and '20261214-2043-A한도-vooy-take.md' in ns and '20261214-2117-A한도-order-exec.md' in ns, ns; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')
