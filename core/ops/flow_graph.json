@@ -6618,6 +6618,19 @@
    ]
   },
   {
+   "from": "wealth-book",
+   "to": "wealth-score",
+   "repo": "seoks-ledger",
+   "path": "wealth/db",
+   "how": "cron",
+   "to_cron": [
+    "12,42 * * * *"
+   ],
+   "from_cron": [
+    "*/5 * * * *"
+   ]
+  },
+  {
    "from": "wealth-perf",
    "to": "wealth-score",
    "repo": "seoks-ledger",
@@ -6797,6 +6810,20 @@
    ]
   },
   {
+   "from": "wealth-ma-levels",
+   "to": "wealth-book",
+   "repo": "seoks-ledger",
+   "path": "wealth/ma_levels.json",
+   "how": "watch",
+   "to_cron": [
+    "*/5 * * * *"
+   ],
+   "from_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ]
+  },
+  {
    "from": "wealth-etf-look",
    "to": "wealth-book",
    "repo": "seoks-ledger",
@@ -6890,6 +6917,23 @@
    ],
    "from_cron": [
     "55 6 * * *"
+   ]
+  },
+  {
+   "from": "digest-sync",
+   "to": "wealth-fresh",
+   "repo": "seoks-ledger",
+   "path": "digest",
+   "how": "cron",
+   "to_cron": [
+    "20 9,13,20 * * *"
+   ],
+   "from_cron": [
+    "55 4 * * *",
+    "55 5 * * *",
+    "25 17 * * *",
+    "25 18 * * *",
+    "5 6 * * 6"
    ]
   },
   {
@@ -7157,7 +7201,7 @@
    "to": "wealth-judge-req",
    "repo": "seoks-ledger",
    "path": "wealth/db",
-   "how": "cron",
+   "how": "after",
    "to_cron": [
     "*/5 * * * *"
    ],
@@ -7170,7 +7214,7 @@
    "to": "wealth-judge-req",
    "repo": "seoks-ledger",
    "path": "wealth/qa",
-   "how": "cron",
+   "how": "after",
    "to_cron": [
     "*/5 * * * *"
    ],
@@ -7183,7 +7227,7 @@
    "to": "wealth-judge-req",
    "repo": "seoks-ledger",
    "path": "wealth/acks.jsonl",
-   "how": "cron",
+   "how": "after",
    "to_cron": [
     "*/5 * * * *"
    ],
@@ -7196,7 +7240,7 @@
    "to": "wealth-judge-req",
    "repo": "seoks-ledger",
    "path": "wealth/turn/book_state.json",
-   "how": "cron",
+   "how": "after",
    "to_cron": [
     "*/5 * * * *"
    ],
@@ -7295,6 +7339,20 @@
     "*/15 23 * * 1-5",
     "*/15 0-5 * * 2-6",
     "10 8,18 * * *"
+   ]
+  },
+  {
+   "from": "wealth-ma-levels",
+   "to": "wealth-judge-req",
+   "repo": "seoks-ledger",
+   "path": "wealth/ma_levels.json",
+   "how": "cron",
+   "to_cron": [
+    "*/5 * * * *"
+   ],
+   "from_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
    ]
   },
   {
@@ -7527,6 +7585,20 @@
     "*/15 23 * * 1-5",
     "*/15 0-5 * * 2-6",
     "10 8,18 * * *"
+   ]
+  },
+  {
+   "from": "wealth-ma-levels",
+   "to": "wealth-daily",
+   "repo": "seoks-ledger",
+   "path": "wealth/ma_levels.json",
+   "how": "cron",
+   "to_cron": [
+    "30 7 * * 2-6"
+   ],
+   "from_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
    ]
   },
   {
@@ -8268,6 +8340,98 @@
    ],
    "from_cron": [
     "12,42 * * * *"
+   ]
+  },
+  {
+   "from": "stock-data",
+   "to": "wealth-ma-levels",
+   "repo": "hangseokemail-spec.github.io",
+   "path": "stock/data",
+   "how": "cron",
+   "to_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ],
+   "from_cron": [
+    "40 6 * * 2-6",
+    "50 16 * * 1-5",
+    "10 7 * * 0"
+   ]
+  },
+  {
+   "from": "prices-daily",
+   "to": "wealth-ma-levels",
+   "repo": "hangseokemail-spec.github.io",
+   "path": "core/data/prices",
+   "how": "after",
+   "to_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ],
+   "from_cron": [
+    "12 6 * * 2-6",
+    "26 6 * * 2-6",
+    "40 7 * * 2-6"
+   ]
+  },
+  {
+   "from": "prices-kr",
+   "to": "wealth-ma-levels",
+   "repo": "hangseokemail-spec.github.io",
+   "path": "core/data/prices",
+   "how": "after",
+   "to_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ],
+   "from_cron": [
+    "40 16 * * 1-5",
+    "20 17 * * 1-5"
+   ]
+  },
+  {
+   "from": "prices-live",
+   "to": "wealth-ma-levels",
+   "repo": "hangseokemail-spec.github.io",
+   "path": "core/data/prices",
+   "how": "cron",
+   "to_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ],
+   "from_cron": [
+    "1-56/5 22,23 * * 1-5",
+    "1-56/5 0-6 * * 2-6"
+   ]
+  },
+  {
+   "from": "wealth-score",
+   "to": "wealth-ma-levels",
+   "repo": "seoks-ledger",
+   "path": "wealth",
+   "how": "cron",
+   "to_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ],
+   "from_cron": [
+    "12,42 * * * *"
+   ]
+  },
+  {
+   "from": "wealth-trigger-watch",
+   "to": "wealth-ma-levels",
+   "repo": "seoks-ledger",
+   "path": "wealth/triggers.json",
+   "how": "cron",
+   "to_cron": [
+    "50 7 * * 2-6",
+    "35 17 * * 1-5"
+   ],
+   "from_cron": [
+    "*/15 23 * * 1-5",
+    "*/15 0-5 * * 2-6",
+    "10 8,18 * * *"
    ]
   },
   {

@@ -15,6 +15,22 @@ export const fmtWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return 
 
 /* ------------------------------------------------------------------ 장부 주고받기 */
 export const BOOK = { on: false, data: null, at: 0, err: null };
+/* 12/14 석스님 "50일선에 닿으면 … 가격이 얼마가 되는지 현재 가격과 차이가 얼만지" — 'N일선' 글 바로 뒤에 (선 가격, 현재가보다 ±차이 · ±%).
+   숫자는 서버 core/wealth/ma_levels.py가 매 거래일 종가 뒤 계산(장부 wealth/ma_levels.json → 거울 ma_levels). 틀은 파이썬 phrase()와 같음.
+   부호 = 선 − 현재가(−면 선이 지금 값보다 아래). 종가가 묵었으면 숫자 대신 '종가 갱신 전', 거래일이 모자라면 '계산 불가'. */
+const MA_RE = /(?<![0-9])(20|50|60|100|120|150|200)일\s?(?:이동평균)?선(?!\s?\()/g;
+const maMoney = (v, cur) => (cur === 'KRW' ? `${Math.round(v).toLocaleString('en-US')}원` : `${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}달러`);
+const maSign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±');
+export function maPhrase(n, r) {
+  if (!r) return `${n}일선(시세 없음)`;
+  if (r.fresh === false) return `${n}일선(종가 갱신 전 — 기준 ${r.asof})`;
+  const m = (r.ma || {})[String(n)];
+  if (!m) return `${n}일선(계산 불가 — 거래일 모자람)`;
+  const cur = r.cur || 'USD', gap = (r.warn || []).includes('gap') ? ' · 이상값 의심' : '';
+  return `${n}일선(${maMoney(m.level, cur)}, 현재가보다 ${maSign(m.diff)}${maMoney(Math.abs(m.diff), cur)} · ${maSign(m.pct)}${Math.abs(m.pct).toFixed(1)}%${gap})`;
+}
+export const maRec = (t) => BOOK.data?.ma_levels?.tickers?.[String(t || '').split(':').pop()] || null;
+export function maNote(text, t) { const s = text == null ? '' : String(text), r = maRec(t); return r && s.includes('일') ? s.replace(MA_RE, (_, n) => maPhrase(n, r)) : s; }
 export async function getBook() {
   try {
     const r = await fetch('/api/wealth/book', { cache: 'no-store' });
@@ -93,8 +109,8 @@ function stockHtml(s, nm) {
   const mine = s.mine || s.i_would || s.call || {}, call = typeof mine === 'string' ? mine : mine.call || mine.action || '', why = typeof mine === 'string' ? s.why || '' : mine.why || '';
   const parts = [['펀더멘털', s.fundamental], ['센티멘털', s.sentiment], ['매크로', s.macro], ['강점', s.strength], ['약점', s.weakness]].filter(([, v]) => v);
   const vote = s.hold_vote;
-  return `<details class="stk"><summary><b>${esc(nm(s.key || s.ticker))}</b> <span class="pill ${vCls(call)}">${esc(call || '–')}</span> <span class="sub">${esc(why)}</span></summary>
-    <dl class="kv">${parts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(txt(v))}</dd>`).join('')}${vote ? `<dt>표결</dt><dd>${esc(arr(vote.votes || vote).map((v) => (typeof v === 'object' ? `${v.lens || ''} ${v.vote || ''}${v.prob != null ? ` ${v.prob}%` : ''}` : v)).join(' · '))}${vote.prob != null ? ` — 보유 안 함 확률 ${esc(vote.prob)}%` : ''}</dd>` : ''}${s.pledge ? `<dt>약정</dt><dd>${esc(txt(s.pledge))}</dd>` : ''}</dl></details>`;
+  return `<details class="stk"><summary><b>${esc(nm(s.key || s.ticker))}</b> <span class="pill ${vCls(call)}">${esc(call || '–')}</span> <span class="sub">${esc(maNote(why, s.key || s.ticker))}</span></summary>
+    <dl class="kv">${parts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(maNote(txt(v), s.key || s.ticker))}</dd>`).join('')}${vote ? `<dt>표결</dt><dd>${esc(arr(vote.votes || vote).map((v) => (typeof v === 'object' ? `${v.lens || ''} ${v.vote || ''}${v.prob != null ? ` ${v.prob}%` : ''}` : v)).join(' · '))}${vote.prob != null ? ` — 보유 안 함 확률 ${esc(vote.prob)}%` : ''}</dd>` : ''}${s.pledge ? `<dt>약정</dt><dd>${esc(txt(s.pledge))}</dd>` : ''}</dl></details>`;
 }
 function altHtml(alts, i) {
   const a = alts[i]; if (!a) return '';
@@ -122,7 +138,7 @@ const fired = (t) => /발동|fired/.test(t.state || t.status || '');
 function trigHtml(trigs, acks) {
   const T = arr(trigs); if (!T.length) return '';
   const hot = T.filter((t) => fired(t) && !acks?.[t.id]), wait = T.filter((t) => !fired(t));
-  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(condTxt(t.cond || t.condition))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
+  const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
   return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
     ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why || t.basis ? `<br><span class="sub">${esc(txt(t.why || t.basis))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }

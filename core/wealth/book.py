@@ -556,7 +556,15 @@ def build_mirror(L):
             'changes': list(reversed(_jsonl(os.path.join(db, 'changes.jsonl'), tail=60))),
             'judgments': _judgments(L), 'alerts': list(reversed(_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), tail=30))),
             'scoreboard': _scoreboard(L), 'triggers': _triggers(L), 'acks': _acks(L), 'qa': _qa(L),
-            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'synced_at': stamp()}
+            'actions': list(reversed(_jsonl(os.path.join(L, 'wealth', 'actions.jsonl'), tail=50))), 'perf': _perf(L), 'cal': _load(os.path.join(L, 'wealth', 'cal.json')), 'etf_look': _etf_look(L), 'ma_levels': _ma_levels(L), 'synced_at': stamp()}
+
+
+def _ma_levels(L):
+    """이동평균선 가격표(서버 ma_levels.py → 장부 wealth/ma_levels.json, 매 거래일 종가 뒤) — 화면 maNote가 'N일선' 글에 선 가격·차이를 끼움."""
+    j = _load(os.path.join(L, 'wealth', 'ma_levels.json'))
+    if not isinstance(j, dict) or not isinstance(j.get('tickers'), dict):
+        return None
+    return {'made': j.get('made'), 'tickers': j['tickers'], 'check': j.get('check')}
 
 
 def _etf_look(L):

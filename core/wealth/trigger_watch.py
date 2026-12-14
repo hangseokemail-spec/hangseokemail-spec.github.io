@@ -30,6 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import turn_alert as T  # noqa: E402
+import ma_levels as MA  # noqa: E402
 
 IND = ('vix', 'a50', 'fg', 'top_score')
 REPEAT_DAYS = 3
@@ -170,12 +171,24 @@ def is_near(m):
     return abs(d) <= NEAR_PCT
 
 
-def near_tg(x, m):
+def ma_line(x, rec):
+    """트리거 글(이름표·조건)에 'N일선'이 있으면 그 선의 가격·현재가와의 차이를 끼운 한 줄(12/14 석스님). 없으면 ''."""
+    c = x.get('cond') or {}
+    s = x.get('label') or (c.get('text') if isinstance(c, dict) else '') or ''
+    if isinstance(c, dict) and c.get('type') == 'ma_gap' and '일선' not in s:
+        s = f"{c.get('ma')}일선 이격 {c.get('op', '')} {c.get('value')}%"
+    if '일선' not in s or not rec:
+        return ''
+    return f"\n  선: {MA.annotate(s, rec)} · 종가 기준 {rec.get('asof')}"
+
+
+def near_tg(x, m, rec=None):
     """텔레그램 개인 채팅용 행동 요령 한 덩이 — 장부(비공개) alerts.jsonl에만 적힘, 허브·커밋엔 안 감."""
     lv = m.get('level')
     rng = f"{m['lo']:g}~{m['hi']:g}" if m.get('lo') is not None and m.get('hi') is not None else (f'{lv:g}' if lv is not None else '?')
     now = m.get('now')
-    return (f"{x.get('target')} 지금 {now if now is None else format(now, 'g')} · 걸어 둔 구간 {rng}까지 {abs(m.get('dist_pct') or 0):.1f}%\n"
+    return (f"{x.get('target')} 지금 {now if now is None else format(now, 'g')} · 걸어 둔 구간 {rng}까지 {abs(m.get('dist_pct') or 0):.1f}%"
+            + ma_line(x, rec) + "\n"
             f"  할 일: {x.get('action') or '(행동 칸 비어 있음 — 앱에서 확인)'}"
             + (f"\n  근거: {str(x.get('basis'))[:160]}" if x.get('basis') else '')
             + (f"\n  기한: {x.get('until')}" if x.get('until') else ''))
@@ -244,6 +257,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
     fired, repeat, loud, near = [], [], [], []
+    MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     for x in trs:
         st = x.get('state') or '대기'
         tid = str(x.get('id') or '')
@@ -273,7 +287,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
                                'trigger': tid, 'level': 'mid', 'loud': False,
                                'title': f'행동 요령 확인 — {"사는" if sd == "buy" else "줄이는" if sd == "sell" else "걸어 둔"} 구간에 가까워짐',
                                'push': f'걸어 둔 조건까지 {abs(m.get("dist_pct") or 0):.1f}% — 앱 \'행동 요령\'에서 할 일을 미리 보세요',
-                               'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m)}
+                               'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m, MAL.get(str(x.get('target') or '')))}
                         if not dry and B.queue_alert(L, rec) and first:
                             near.append(rid)   # hq 편지(B 깨움)는 그 트리거 첫 가까워짐 때만 — 다음 날부터는 텔레그램·앱만
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
@@ -287,6 +301,9 @@ def run(L, hub, data, dry=False, t=None, q=None):
                    'push': T.text(f'{x.get("target")} {now_s} — 미리 걸어 둔 조건에 닿음', x.get('basis') or '',
                                   '', x.get('action') or '', x.get('if_not') or '정해 둔 행동을 미루면 그 구간의 기회·방어를 놓친다'),
                    'url': f'/wealth/#trigger={tid}'}
+            _ml = ma_line(x, MAL.get(str(x.get('target') or '')))
+            if _ml:
+                rec['tg'] = f"{x.get('target')} 발동 {now_s}{_ml}\n  할 일: {x.get('action') or '(행동 칸 비어 있음 — 앱에서 확인)'}"
             if not dry and B.queue_alert(L, rec):
                 fired.append(rid)
                 if rec['loud']:

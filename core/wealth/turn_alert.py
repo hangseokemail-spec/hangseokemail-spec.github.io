@@ -23,6 +23,7 @@ import argparse, datetime as dt, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
+import ma_levels as MA  # noqa: E402
 
 TH = {
     'fear_a50_on': 20.0, 'fear_vix_on': 30.0, 'fear_a50_off': 30.0, 'fear_vix_off': 24.0,
@@ -258,6 +259,9 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
         if h.get('cls') == 'etf':
             continue
         S = stock_state(h.get('bars') or [], h.get('style', 'comp'), h.get('eps_chg'), h.get('axis_broken'), th)
+        # 12/14 석스님 — '50일선' 글에 그 선의 가격·현재가와의 차이(같은 틀 ma_levels.annotate, 계산은 코드)
+        _ma = MA.compute(t, h.get('bars') or [])
+        S['price'] = [MA.annotate(x, _ma) for x in S['price']]
         key = f'stock:{t}'
         p_on = bool(S['price'])
         p_off = S['known'] and not S['price'] and not S['below50']   # 50일선 위로 돌아와야 꺼짐, 시세 없으면 그대로

@@ -5,8 +5,8 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ } from './book.js?v=20261212a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261212b';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261214a';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261214a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -62,6 +62,8 @@ function condTxt(c) {
   const v = c.value;
   return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: (/^(<=|<|le|이하)$/.test(c.op || '') ? (+v === 0 ? `${c.ma}일선까지 내려오면` : `${c.ma}일선 ${+v > 0 ? '위 ' + v + '% 안으로' : '아래 ' + Math.abs(v) + '%까지'} 내려오면`) : (+v === 0 ? `${c.ma}일선 위로 올라서면` : `${c.ma}일선 ${+v > 0 ? '위 ' + v + '%' : '아래 ' + Math.abs(v) + '%'} 위로 올라서면`)), from_high: `52주 고점 −${v}% 이상`, indicator: c.what || `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상`, manual: c.text })[c.type] || txt(c);
 }
+/* 트리거 글 한 줄 — 이름표(없으면 조건)에 'N일선'이 있으면 선 가격·현재가와의 차이를 끼움(12/14) */
+const labOf = (t) => maNote(t.label || condTxt(t.cond), t.target);
 const lastAction = (tid) => arr(BOOK.data?.actions).find((a) => a.trigger === tid) || null;
 
 /* ------------------------------------------------------------------ 계좌 탭: 구성 막대(영역·업종·나라) + 겹침 경고 */
@@ -278,7 +280,7 @@ export function judgeTab(sc, { rows, nameOf, earnOf }) {
     const bT = brkT(k), bd = bT ? null : s.break_distance;
     const tk = trig.filter((t) => t.target === k && isOpen(t));
     const tNear = tk.filter((t) => distOf(t) != null).sort((a, b) => Math.abs(distOf(a)) - Math.abs(distOf(b)))[0];
-    const nc = s.next_check || earnOf(k) || (tNear ? `${sideOf(tNear) === 'sell' ? '줄이자' : '사자'} ${tNear.label || condTxt(tNear.cond)}` : tk[0] ? (tk[0].label || condTxt(tk[0].cond)) : '');
+    const nc = s.next_check || earnOf(k) || (tNear ? `${sideOf(tNear) === 'sell' ? '줄이자' : '사자'} ${labOf(tNear)}` : tk[0] ? labOf(tk[0]) : '');
     return `<tr class="jrow" data-k="${esc(k)}" tabindex="0"><td data-l="종목"><b>${esc(nameOf(k))}</b>${r ? ` <span class="cap">${pct(r.weight)}</span>` : ' <span class="cap">판단만</span>'}</td>
       <td data-l="판단">${c ? `<span class="pill ${CALLC[c] || ''}">${esc(c)}</span>` : '<span class="cap">–</span>'}</td>
       <td data-l="이유">${esc(s.line || (s.me ? firstLine(s.me) : '다음 판단에서 봐요'))}</td>
@@ -448,16 +450,16 @@ export function actTab(sc, { nameOf }) {
   const withD = open.filter((t) => distOf(t) != null);
   const sells = withD.filter((t) => sideOf(t) === 'sell').sort((a, b) => distOf(b) - distOf(a));
   const buys = withD.filter((t) => sideOf(t) !== 'sell').sort((a, b) => distOf(b) - distOf(a));
-  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num">${howTxt(t)}</span> <span class="cap">${esc(t.label || condTxt(t.cond))}</span>${nearTag(t)}</a></li>`;
+  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num">${howTxt(t)}</span> <span class="cap">${esc(labOf(t))}</span>${nearTag(t)}</a></li>`;
   const byT = {}; for (const t of open) (byT[t.target] ||= []).push(t);
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
-  return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b class="say ${sideOf(t)}">${SAY(t)}</b> <b>${esc(nm(t))}</b> — ${esc(condTxt(t.cond))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>할 일: <b>${esc(txt(t.action))}</b>${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
+  return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b class="say ${sideOf(t)}">${SAY(t)}</b> <b>${esc(nm(t))}</b> — ${esc(maNote(condTxt(t.cond), t.target))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>할 일: <b>${esc(txt(t.action))}</b>${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
       <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 전략실이 자동으로 확인해 채점해요(물어보지 않음 — 다른 종목을 사도 그대로 기록)'}</p>${sideOf(t) !== 'sell' ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}</div>`; }).join('')}</section>` : ''}
     <section class="card ladder"><h2>사다리 — 지금 값에서 각 선까지</h2>
       <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>
       <p class="cap">위 빨강 = 줄이자, 아래 초록 = 사자. 선에 가까워지면(3% 안 또는 평소 하루 흔들림 1배 안) 앱·텔레그램으로 미리 알려요.</p></section>
     <div class="tcards">${tks.map((k) => tickCard(k, byT[k], nm(byT[k][0]))).join('')}</div>
-    ${past.length ? `<details class="card more"><summary>지난 트리거 ${past.length}개(발동 처리·해제·만료)</summary><ul class="list">${past.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(condTxt(t.cond))} → ${esc(txt(t.action))} <span class="pill">${esc(t.state || '')}</span>${t.close_why ? ` <span class="cap">${esc(t.close_why)}</span>` : ''}${lastAction(t.id) ? ` <span class="cap">${esc(CH[lastAction(t.id).choice] || '')}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
+    ${past.length ? `<details class="card more"><summary>지난 트리거 ${past.length}개(발동 처리·해제·만료)</summary><ul class="list">${past.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} → ${esc(txt(t.action))} <span class="pill">${esc(t.state || '')}</span>${t.close_why ? ` <span class="cap">${esc(t.close_why)}</span>` : ''}${lastAction(t.id) ? ` <span class="cap">${esc(CH[lastAction(t.id).choice] || '')}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
 const nearTag = (t) => { const m = t.measure || {}; const d = distOf(t); return d != null && (Math.abs(d) <= 3 || (m.vol_x != null && m.vol_x <= 1)) ? ' <span class="pill warn">가까워짐</span>' : ''; };
 /* 종목 하나 = 카드 하나: 1년 가격선 위에 모든 선(사자 초록·줄이자 빨강)과 값, 그 아래 선마다 할 일 */
@@ -468,7 +470,7 @@ function tickCard(k, L, nm) {
     <div class="spread"><h3>${esc(nm)}</h3>${m0.now ? `<span class="cap">지금 ${esc(fmtPrice(m0.now, curK(k)))}</span>` : ''}</div>
     ${priced.length ? `<div class="tchart" data-tk="${esc(k)}"><p class="cap">1년 가격 불러오는 중…</p></div>` : ''}
     <ul class="tlist">${L.map((t) => { const how = howTxt(t);
-      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(t.label || condTxt(t.cond))}</b>${how ? ` <span class="num">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'}${nearTag(t)}<br>${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
+      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(labOf(t))}</b>${how ? ` <span class="num">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'}${nearTag(t)}<br>${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
   </section>`;
 }
 async function drawTickChart(el, k, L) {
@@ -556,7 +558,7 @@ function answerBody(a) {
   return `<div class="row"><span class="pill big ${VERD(a.conclusion)}">${esc(a.conclusion || '–')}</span>${a.confidence != null ? `<b>확신 ${esc(a.confidence)}</b>` : ''}</div>
     ${a.line ? `<p class="head">${esc(a.line)}</p>` : ''}
     ${R.length ? `<h3>근거</h3><ul class="list">${R.map((r) => `<li>${r.axis ? `<b>${esc(r.axis)}</b> ` : ''}${esc(txt(r.text || r))}</li>`).join('')}</ul>` : ''}
-    ${T.length ? `<h3>이 구간이면 이렇게</h3><ul class="list">${T.map((t) => `<li>${esc(txt(t.target || ''))}${t.cond ? ` — ${esc(condTxt(t.cond))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}${typeof t === 'string' ? esc(t) : ''}</li>`).join('')}</ul>` : ''}
+    ${T.length ? `<h3>이 구간이면 이렇게</h3><ul class="list">${T.map((t) => `<li>${esc(txt(t.target || ''))}${t.cond ? ` — ${esc(maNote(condTxt(t.cond), t.target))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}${typeof t === 'string' ? esc(t) : ''}</li>`).join('')}</ul>` : ''}
     ${a.remove ? `<p class="sub"><b>뺄 것</b> ${esc(txt(a.remove))}</p>` : ''}
     ${C.length ? `<details><summary>위원별 의견 ${C.length}</summary><ul class="list">${C.map((c) => `<li><b>${esc([c.model, c.lens].filter(Boolean).join(' — ') || c.seat || '')}</b> ${esc(c.conclusion || c.verdict || '')}${c.confidence != null ? ` · 확신 ${esc(c.confidence)}` : ''}<br><span class="sub">${esc(txt(c.line || c.headline || c.why || ''))}</span></li>`).join('')}</ul></details>` : ''}`;
 }
