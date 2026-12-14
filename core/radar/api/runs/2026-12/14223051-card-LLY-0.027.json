@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-14T22:30:51+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-04-30-LLY",
+ "usd": 0.0267,
+ "sec": 87.9,
+ "tokens_in": 2097,
+ "tokens_out": 1032,
+ "tokens": {
+  "in": 1473,
+  "out": 1032,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "LLY 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1473,
+   "out": 1032,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0267
+  }
+ ]
+}

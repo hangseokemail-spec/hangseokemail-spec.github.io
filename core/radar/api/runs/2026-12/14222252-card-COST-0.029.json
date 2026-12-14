@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-14T22:22:52+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-05-28-COST",
+ "usd": 0.0294,
+ "sec": 102.7,
+ "tokens_in": 2200,
+ "tokens_out": 997,
+ "tokens": {
+  "in": 1576,
+  "out": 997,
+  "cache_write": 624,
+  "cache_read": 0
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "COST 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1576,
+   "out": 997,
+   "cache_write": 624,
+   "cache_read": 0,
+   "usd": 0.0294
+  }
+ ]
+}
