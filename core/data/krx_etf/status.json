@@ -1,23 +1,26 @@
 {
- "at": "2026-12-13T07:07+09:00",
+ "at": "2026-12-14T14:06+09:00",
  "ok": true,
- "basDt": "2026-12-10",
- "n": 1196,
+ "basDt": "2026-12-11",
+ "n": 1195,
  "op": "GetSecuritiesProductInfoService_V2/getETFPriceInfo_V2",
  "calls": 3,
  "fetched_days": [
-  "2026-12-10"
+  "2026-12-11"
  ],
- "server_files": 9,
+ "server_files": 10,
  "missing_fields": [],
  "flows_etfs": 53,
  "nav_check": {
   "date": "2026-12-11",
-  "n": 0,
-  "match_0.1pct": 0,
+  "n": 53,
+  "match_0.1pct": 34,
   "exact": 0,
-  "rate": null,
-  "worst": null
+  "rate": 64.2,
+  "worst": [
+   "0271B0",
+   1.806
+  ]
  },
  "traffic_limit": "공공데이터포털 개발계정 기본 하루 10,000건(오퍼레이션마다) — 이 작업은 하루 약 3~20건",
  "about": "서버 /srv/seoks/data/krx_etf/<기준일>.json(90일, 보관 core/data/archive.py) — 여기는 개수·기준일만. 규칙 core/data/PRICES.md 9절"
