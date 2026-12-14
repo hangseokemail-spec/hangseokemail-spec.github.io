@@ -1,19 +1,7 @@
 {
  "ok": false,
  "errors": [
-  "brief 대기판 없음",
-  "front.summary(카드 한 문장) 빈 칸",
-  "front.meaning.line(오늘의 의미 한 줄) 빈 칸",
-  "meaning.why 빈 칸",
-  "meaning.fork 빈 칸",
-  "meaning.stance 빈 칸",
-  "meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)",
-  "[B] front.meaning.line: 오늘의 의미 line 빠짐",
-  "[B] front.meaning.why: 오늘의 의미 why 빠짐",
-  "[B] front.meaning.lead: 대장 업종 칸(lead{text,talk}) 빠짐 — 12/15 판부터",
-  "[B] front.meaning.fork: 내일 갈림길 빠짐",
-  "[B] front.meaning.stance: stance는 bull·bear·neutral",
-  "[B] front.summary: 가판대 한 문장 빠짐",
+  "[B] brief.signals[2].why: 숫자 못 채움 ['⟦px:CRWV|d5|pct1⟧ 풀에 없음(universe) px:CRWV']",
   "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
   "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-11 · 12일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
   "[B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-11 · 12일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
@@ -47,16 +35,16 @@
   "[B] fig.Brief 풍향계 점수 — 계기판·지난 흐름: 그림 끝 2026-12-11 ≠ 판 2026-12-14",
   "[B] fig.Brief 심리 바람 — 계기판·지난 흐름: 그림 끝 2026-12-11 ≠ 판 2026-12-14",
   "[B] fig.Brief 유동성 바람 — 계기판·지난 흐름: 그림 끝 2026-12-11 ≠ 판 2026-12-14",
-  "[B] fig.미국 증시 현황 판 날짜: 현황 판 2026-12-11 ≠ 판 2026-12-14",
-  "[B] fig.Brief 위험 바늘(계기판): 자료 2026-12-11 ≠ 판 2026-12-14",
-  "[B] fig.Brief 시장 체력 막대: 자료 2026-12-11 ≠ 판 2026-12-14",
-  "[B] fig.섹터 흐름 막대·기간 막대 12줄: 자료 2026-12-11 ≠ 판 2026-12-14",
-  "[B] fig.Picker 주봉·월봉 이음: SNDK 주봉 긴 기록 끝 6.56(2025-08-29) → 일봉 첫 값 8.57(2025-09-05) 31% 절벽"
+  "[B] fig.미국 증시 현황 판 날짜: 현황 판 2026-12-11 ≠ 판 2026-12-14"
  ],
  "warns": [
   "독자 글에 '분석가' — 만든 과정 이야기면 빼기",
-  "[B] brief: Brief 원고 없음 — 잠금 때 코드판 대체(rule_only_brief)",
-  "글 기준(긴 문장): '65곳' @ front.hot[1].wrong_if → 70자 넘는 문장 65개 — 가장 긴 곳 front.hot[1].wrong_if(145자)",
+  "독자 글에 '기자' — 만든 과정 이야기면 빼기",
+  "[B] front.hot[0].fact[0]: \"HBM\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[2].fact[1]: \"셧다운\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[2].fact[3]: \"WTI\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "[B] front.hot[6].meaning: \"점도표\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
+  "글 기준(긴 문장): '60곳' @ front.meaning.why → 70자 넘는 문장 60개 — 가장 긴 곳 front.meaning.why(118자)",
   "fred 지난 값 — DGS2 없음, DFF 없음, DGS10 없음 (기준일 2026-12-14 전날 2026-12-13까지 필요) · feed-macro 다시 깨움",
   "feed-macro 깨우기 건너뜀(서버 실행기 밖)"
  ],
@@ -64,15 +52,15 @@
   "hot": 10,
   "off_axis": 6,
   "street": 0,
-  "preds": 2,
-  "tokens": 175,
+  "preds": 3,
+  "tokens": 201,
   "checks_b": true,
   "numfill_b": true
  },
  "checks": {
-  "nums": "ok",
+  "nums": "fail",
   "bare": 0,
-  "missing": 0,
+  "missing": 1,
   "banned": 0,
   "off_axis": 6,
   "street_diff": 0,
@@ -80,8 +68,8 @@
   "blind": true,
   "predict": "ok",
   "contra": "ok",
-  "ifthen": "none",
-  "preds_n": 2,
+  "ifthen": "ok",
+  "preds_n": 3,
   "card_repeat": 0,
   "lead_dup": 0,
   "off_sectors": [
@@ -91,7 +79,7 @@
   "conf_missing": 0,
   "stale": 0,
   "horizon": 0,
-  "gloss": 0,
+  "gloss": 4,
   "style": 0,
   "comment": 0,
   "layout2": {
@@ -111,6 +99,8 @@
     507
    ],
    "level": "warn",
+   "why_len": 2267,
+   "why_med5": 1372,
    "issues": 0
   },
   "index_watch": {
@@ -121,7 +111,7 @@
   "etf_late": 4,
   "lens_date": "ok",
   "chart_bad": 1,
-  "figure_bad": 32,
+  "figure_bad": 28,
   "write_lint": 0,
   "fred_late": [
    "DGS2 없음",
@@ -130,8 +120,8 @@
   ]
  },
  "src": "core/brief/hold/2026-12-15",
- "fp": "ccfcf0016218a455",
- "at": "2026-12-15T06:33+09:00",
+ "fp": "f8f68f3133f9fc56",
+ "at": "2026-12-15T07:53+09:00",
  "edition": "2026-12-15",
  "mode": "pre",
  "rehearsal": false

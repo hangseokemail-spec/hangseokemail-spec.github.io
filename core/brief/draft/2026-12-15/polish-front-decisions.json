@@ -1,0 +1,302 @@
+[
+ {
+  "path": "hot-1.title",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.fact.0",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.fact.1",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.fact.3",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-10.fact.0",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-10.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-10.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-10.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-10.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.title",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.fact.0",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.fact.1",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.fact.3",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-2.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.title",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.fact.1",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.fact.3",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-3.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-4.title",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-4.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-4.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-4.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-5.title",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-5.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-5.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-5.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-5.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-6.fact.1",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-6.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-6.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-6.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-6.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-7.fact.0",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-7.fact.1",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-7.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-7.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-7.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-7.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-8.fact.0",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-8.fact.2",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-8.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-8.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-8.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-9.meaning",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-9.link",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-9.wrong_if",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "street.contra.text",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "street.contra.would_show",
+  "verdict": "accept",
+  "note": ""
+ },
+ {
+  "path": "hot-1.fact.3",
+  "verdict": "self",
+  "note": "토큰 뒤 '였고'가 '-6.2조 원였고'로 읽혀 조사 고침(제미나이 반영 뒤 직접)"
+ },
+ {
+  "path": "hot-1.meaning",
+  "verdict": "self",
+  "note": "같은 조사 고침"
+ }
+]
