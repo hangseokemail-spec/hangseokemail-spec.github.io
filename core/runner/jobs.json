@@ -1833,6 +1833,45 @@
    "why_cd": "12/13 W50: 앞 줄 (cd scripts …) 뒤 작업 폴더가 scripts로 남아 scripts/scripts/radar_link.py를 찾다 63번 연속 실패 — 저장소 맨 위로 cd 하고 부름"
   },
   {
+   "name": "finviz-signals",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "50 7 * * 2-6"
+   ],
+   "late_ok_min": 60,
+   "after": [
+    "freeze"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_TMP/ledger/tools/finviz_signals.py\" --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 5,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/data/finviz_signals.json"
+    ],
+    "message": "Finviz 신호 명단 {kst_date}(서버 finviz-signals — 개수·티커만, 그림자)"
+   },
+   "where": "server",
+   "where_why": "Finviz 스냅샷(seoks-ledger snap, 비공개)을 읽음 — 키 없음",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, CSV 5,500행)",
+   "need_1201": "아니오",
+   "enabled": false,
+   "note": "O-hq-Finviz전면 1묶음(12/14 API 실행기): freeze 07:20 스냅샷 뒤 신고가·신저가·거래량 급증·애널리스트 상향/하향(전날 태그 대조)·실적 전후·차트 패턴 명단. 그림자 — 화면에 안 씀. enabled는 전략실이 켠다(제안: 켬)",
+   "settle": {
+    "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
+   }
+  },
+  {
    "name": "top100-light-update",
    "lane": "signal",
    "repo": "top100",
