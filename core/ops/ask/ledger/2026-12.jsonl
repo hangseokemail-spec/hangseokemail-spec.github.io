@@ -681,3 +681,4 @@
 {"at": "2026-12-14T10:06:57+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 2066, "out": 900, "cw": 0, "cr": 0, "usd": 0.013132}
 {"at": "2026-12-14T10:07:04+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
 {"at": "2026-12-14T10:07:12+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1696, "out": 900, "cw": 0, "cr": 0, "usd": 0.012392}
+{"at": "2026-12-14T10:08+09:00", "app": "api-exec", "job": "20261214-0855-Finviz전면-1묶음", "label": "일감", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.4156, "turns": 20, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 2.6}
