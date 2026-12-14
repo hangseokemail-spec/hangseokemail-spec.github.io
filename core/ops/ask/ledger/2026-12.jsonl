@@ -796,3 +796,5 @@
 {"at": "2026-12-14T22:41:06+09:00", "app": "radar", "job": "press-eps", "label": "보도자료 숫자", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": false, "in": 4222, "out": 648, "cw": 0, "cr": 829, "usd": 0.015007}
 {"at": "2026-12-14T22:41:12+09:00", "app": "radar", "job": "press-eps", "label": "보도자료 숫자", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": false, "in": 4644, "out": 740, "cw": 0, "cr": 829, "usd": 0.016771}
 {"at": "2026-12-14T22:41:15+09:00", "app": "radar", "job": "press-eps", "label": "보도자료 숫자", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": false, "in": 3440, "out": 172, "cw": 0, "cr": 829, "usd": 0.008683}
+{"at": "2026-12-14T22:43:50+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 2066, "out": 900, "cw": 0, "cr": 0, "usd": 0.013132}
+{"at": "2026-12-14T22:43:57+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
