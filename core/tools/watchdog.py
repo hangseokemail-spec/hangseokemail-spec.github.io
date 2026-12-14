@@ -6,14 +6,18 @@
   ① 논리 카드 나이 > 26시간(매일 06:45 → 하루 + 2시간 여유) — 공개 core/thesis/status.json의 축별 made
   ② 소화 카드 지난 24시간 0장 — 서버 장부 cards(digest.get_cards). 장부가 없는 자리(클라우드)면 '확인 못 함'으로 건너뜀
   ③ 성적표 안 생김 — core/fusion/scorecard.json updated가 마지막 23:40 회차(늦게 줍기 포함 03:00까지)보다 옛것
+  ④ 외부 자리 멈춤(12/15 B 일감 외부자리-통로-멈춤) — 요청이 30분 넘게 기다리는데 마지막 결과가 6시간 넘게 없음.
+     공개 agent-tasks(core/agents/tasks/req→out)와 비공개 협의체(--ledger 장부 wealth/council-req→council-out) 둘.
+     편지엔 건수·시간만(요청 id·종목·보유 0). 매시 23·53분(30분 안에 알림).
 
-    python3 core/tools/watchdog.py run  [--state DIR] [--hub DIR] [--now 2026-12-09T10:23+09:00] [--dry]
+    python3 core/tools/watchdog.py run  [--state DIR] [--hub DIR] [--ledger DIR] [--now 2026-12-09T10:23+09:00] [--dry]
     python3 core/tools/watchdog.py selftest
 """
 import datetime as dt
 import glob
 import json
 import os
+import re
 import sys
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -95,6 +99,104 @@ def check_score(hub, now):
             'fix': '서버 fusion-score(23:40) 실행 기록 확인 → 실패면 로그의 첫 오류(풀·장부 체크아웃)부터, 다시 돌리기'}
 
 
+SEAT_QUIET_H = 6      # 마지막 결과가 이만큼 없고
+SEAT_WAIT_MIN = 30    # 요청이 이만큼 넘게 기다리면 경보
+
+
+def _jtime(p):
+    """결과 파일 시각 — json의 at(있으면) 아니면 파일 시각(서버 체크아웃은 pull 시각이 될 수 있어 at 먼저)."""
+    if p.endswith('.json'):
+        try:
+            t = _ts(json.load(open(p, encoding='utf-8')).get('at'))
+            if t:
+                return t
+        except (OSError, ValueError, AttributeError):
+            pass
+    try:
+        return dt.datetime.fromtimestamp(os.path.getmtime(p), KST)
+    except OSError:
+        return None
+
+
+def _req_time(p, r):
+    """요청 시각 — at·created, 없으면 id 앞머리 YYYYMMDD-HHMM(장부 요청엔 at이 없음), 그래도 없으면 파일 시각."""
+    t = _ts(r.get('at')) or _ts(r.get('created'))
+    if t:
+        return t
+    m = re.match(r'(\d{8})-(\d{4})', str(r.get('id') or os.path.basename(p)))
+    if m:
+        try:
+            return dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST)
+        except ValueError:
+            pass
+    return dt.datetime.fromtimestamp(os.path.getmtime(p), KST)
+
+
+def morning_hold_window(now):
+    """agent-tasks 아침 발행 창(화~토 04:40~08:50) — 그동안 발행 외 일감은 일부러 미루므로 대기로 세지 않음."""
+    return now.weekday() in (1, 2, 3, 4, 5) and dt.time(4, 40) <= now.time() < dt.time(8, 50)
+
+
+def check_seat(kind, req_dir, out_dir, now, done_fn, skip=None):
+    if not os.path.isdir(req_dir):
+        return {'kind': kind, 'ok': None, 'why': '확인 못 함(이 자리에 요청 폴더 없음)'}
+    if skip:
+        return {'kind': kind, 'ok': None, 'why': skip}
+    waiting = []
+    for p in glob.glob(os.path.join(req_dir, '*.json')):
+        try:
+            r = json.load(open(p, encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        rid = str(r.get('id') or os.path.basename(p)[:-5])
+        if str(r.get('to') or '').lower() == 'grok':   # 그록은 로그인 전엔 일부러 안 돎(run.py grok_ready) — 멈춤 아님
+            continue
+        nb = _ts(r.get('not_before'))
+        if nb and nb > now:
+            continue
+        if done_fn(rid, r):
+            continue
+        t = _req_time(p, r)
+        if t and (now - t).total_seconds() / 60 >= SEAT_WAIT_MIN:
+            waiting.append(t)
+    outs = [t for t in (_jtime(p) for p in glob.glob(os.path.join(out_dir, '*')) if not os.path.basename(p).startswith('_')) if t]
+    last = max(outs) if outs else None
+    quiet = (now - last).total_seconds() / 3600 if last else None
+    why = (f'{SEAT_WAIT_MIN}분 넘게 기다리는 요청 {len(waiting)}건'
+           + (f'(가장 오래된 것 {(now - min(waiting)).total_seconds() / 3600:.1f}시간)' if waiting else '')
+           + ' · 마지막 결과 ' + (f'{last.isoformat(timespec="minutes")} — {quiet:.1f}시간 전' if last else '없음'))
+    bad = bool(waiting) and (quiet is None or quiet > SEAT_QUIET_H)
+    return {'kind': kind, 'ok': not bad, 'why': why,
+            'fix': '서버 runner_log에서 그 작업(skip_if·잠금·lane codex 대기열·예외) 확인 → 원인 고치고 core/runner/kick/<작업>.txt로 깨우기. '
+                   '--check가 0인데 요청이 남으면 요청 id 꼴·판정 코드(council.py ID_RE 같은 것)부터'}
+
+
+def check_agent_tasks(hub, now):
+    base = os.path.join(hub, 'core', 'agents', 'tasks')
+    out = os.path.join(base, 'out')
+
+    def done(rid, r):
+        return bool(glob.glob(os.path.join(out, glob.escape(rid) + '.*')))
+    return check_seat('외부자리-일감통로', os.path.join(base, 'req'), out, now, done,
+                      '아침 발행 창(화~토 04:40~08:50) — 미룬 일감이 있어 세지 않음' if morning_hold_window(now) else None)
+
+
+def check_council(ledger, now):
+    if not ledger:
+        return {'kind': '외부자리-협의체', 'ok': None, 'why': '확인 못 함(--ledger 없음)'}
+    rq, out = os.path.join(ledger, 'wealth', 'council-req'), os.path.join(ledger, 'wealth', 'council-out')
+    try:
+        st = json.load(open(os.path.join(out, '_state.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        st = {}
+    chat = st.get('chat') or {}
+
+    def done(rid, r):
+        who = 'gpt' if str(r.get('to') or '').strip().lower() == 'gpt' else 'gemini'
+        return rid in chat or any(os.path.exists(os.path.join(out, f'{rid}.{who}.{e}')) for e in ('json', 'md', 'err.json'))
+    return check_seat('외부자리-협의체', rq, out, now, done)
+
+
 def letter(hub, now, r, dry=False):
     box = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     os.makedirs(box, exist_ok=True)
@@ -106,7 +208,7 @@ def letter(hub, now, r, dry=False):
     return p
 
 
-def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None):
+def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None, ledger=None):
     now = now or dt.datetime.now(KST)
     sp = os.path.join(state, 'watchdog.json') if state else None
     st = {}
@@ -116,7 +218,8 @@ def run(hub=HUB0, state=None, now=None, dry=False, cards_fn=None):
         except ValueError:
             st = {}
     today = now.date().isoformat()
-    res = [check_cards(hub, now), check_digest(now, cards_fn), check_score(hub, now)]
+    res = [check_cards(hub, now), check_digest(now, cards_fn), check_score(hub, now),
+           check_agent_tasks(hub, now), check_council(ledger, now)]
     sent = []
     for r in res:
         if r['ok'] is False:
@@ -150,12 +253,12 @@ def selftest():
     json.dump({'updated': '2026-12-08', 'last_ok': '2026-12-08T23:41+09:00'}, open(os.path.join(hub, 'core', 'fusion', 'scorecard.json'), 'w'))
     good = lambda since: [{'id': 'c1'}]
     res, sent = run(hub, stdir, now, cards_fn=good)
-    assert all(r['ok'] for r in res) and not sent, res
+    assert all(r['ok'] for r in res[:3]) and not sent, res
     # 카드 6일 멈춤 · 소화 0장 · 성적표 이틀 전
     json.dump({'axes': {'ai': {'made': '2026-12-03T06:46+09:00'}}}, open(os.path.join(hub, 'core', 'thesis', 'status.json'), 'w'))
     json.dump({'updated': '2026-12-07'}, open(os.path.join(hub, 'core', 'fusion', 'scorecard.json'), 'w'))
     res, sent = run(hub, stdir, now, cards_fn=lambda since: [])
-    assert [r['ok'] for r in res] == [False, False, False] and len(sent) == 3, (res, sent)
+    assert [r['ok'] for r in res[:3]] == [False, False, False] and len(sent) == 3, (res, sent)
     assert '144시간' in res[0]['why'] or '148시간' in res[0]['why'] or '시간 전' in res[0]['why']
     res, sent = run(hub, stdir, now + dt.timedelta(hours=1), cards_fn=lambda since: [])
     assert sent == [], '같은 날 두 번째 편지 없음'
@@ -175,6 +278,28 @@ def selftest():
         assert r['ok'] is None and '발행 있는 소화 회차 없음' in r['why'], r
     assert check_digest(dt.datetime(2026, 12, 14, 19, 23, tzinfo=KST), lambda since: [])['ok'] is False, '월 pm은 셈'
     assert check_digest(dt.datetime(2026, 12, 12, 7, 23, tzinfo=KST), lambda since: [])['ok'] is False, '토 am은 셈'
+    # 12/15 ④ 외부 자리 — 요청 대기 + 6시간 조용 = 경보, 결과 최근이면 정상, 막 들어온 요청은 셈 안 함
+    led = tempfile.mkdtemp()
+    rq, out = os.path.join(led, 'wealth', 'council-req'), os.path.join(led, 'wealth', 'council-out')
+    os.makedirs(rq); os.makedirs(out)
+    t0 = dt.datetime(2026, 12, 15, 7, 23, tzinfo=KST)
+    json.dump({'id': '20261215-0645-가-gem', 'at': '2026-12-15T06:45+09:00'}, open(os.path.join(rq, '20261215-0645-가-gem.json'), 'w'))
+    json.dump({'id': '20261211-x', 'at': '2026-12-11T23:24+09:00'}, open(os.path.join(out, '20261211-x.gemini.json'), 'w'))
+    json.dump({'last_run': '2026-12-11T23:24+09:00'}, open(os.path.join(out, '_state.json'), 'w'))
+    r = check_council(led, t0)
+    assert r['ok'] is False and '1건' in r['why'] and '가-gem' not in r['why'], r
+    assert check_council(led, dt.datetime(2026, 12, 15, 7, 0, tzinfo=KST))['ok'] is True, '15분 된 요청은 아직'
+    json.dump({'id': '20261215-0645-가-gem', 'at': '2026-12-15T07:10+09:00'}, open(os.path.join(out, '20261215-0645-가-gem.gemini.json'), 'w'))
+    assert check_council(led, t0)['ok'] is True
+    assert check_council(None, t0)['ok'] is None
+    os.remove(os.path.join(out, '20261215-0645-가-gem.gemini.json'))
+    json.dump({'id': '20261215-0645-가-gem'}, open(os.path.join(rq, '20261215-0645-가-gem.json'), 'w'))
+    assert check_council(led, t0)['ok'] is False, 'at 없으면 id 앞머리 시각'
+    hub2 = tempfile.mkdtemp()
+    os.makedirs(os.path.join(hub2, 'core', 'agents', 'tasks', 'req')); os.makedirs(os.path.join(hub2, 'core', 'agents', 'tasks', 'out'))
+    json.dump({'id': 'q1', 'at': '2026-12-15T00:00+09:00'}, open(os.path.join(hub2, 'core', 'agents', 'tasks', 'req', 'q1.json'), 'w'))
+    assert check_agent_tasks(hub2, dt.datetime(2026, 12, 15, 7, 0, tzinfo=KST))['ok'] is None, '아침 창은 셈 안 함'
+    assert check_agent_tasks(hub2, dt.datetime(2026, 12, 15, 9, 23, tzinfo=KST))['ok'] is False
     print('watchdog selftest 통과')
 
 
@@ -185,6 +310,6 @@ if __name__ == '__main__':
     elif a[:1] == ['run']:
         g = lambda k, d=None: a[a.index(k) + 1] if k in a else d
         nw = _ts(g('--now')) if g('--now') else None
-        run(g('--hub', HUB0), g('--state'), nw, '--dry' in a)
+        run(g('--hub', HUB0), g('--state'), nw, '--dry' in a, ledger=g('--ledger'))
     else:
         print(__doc__)

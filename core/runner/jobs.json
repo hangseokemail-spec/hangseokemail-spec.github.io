@@ -12466,14 +12466,14 @@
    "where": "server",
    "priority": 3,
    "cron": [
-    "23 * * * *"
+    "23,53 * * * *"
    ],
    "late_ok_min": 30,
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 + 카드 장부 읽기)",
    "timeout_min": 3,
    "cmd": [
-    "python3 core/tools/watchdog.py run --state \"$RUNNER_ROOT/state\""
+    "python3 core/tools/watchdog.py run --state \"$RUNNER_ROOT/state\" --ledger \"$RUNNER_TMP/ledger\""
    ],
    "commit": {
     "paths": [
@@ -12482,7 +12482,13 @@
     "message": "생존 감시 편지 {kst_date} {kst_hm}(서버 watchdog)"
    },
    "where_why": "서버 카드 장부를 읽음 — 코드만(토큰 0)",
-   "note": "12/9 제미나이 기획 검토 5① 채택(일감 core/b/inbox/done/20261209-0555-동료검토-반영.md): 매시 23분 ① 논리 카드 나이 >26시간(공개 core/thesis/status.json made) ② 소화 카드 지난 24시간 0장(서버 장부 cards) ③ 성적표(core/fusion/scorecard.json) 마지막 23:40 회차보다 옛것 → core/signal/hq/inbox/<시각>-감시-<무엇>.md(급함 즉시). 같은 일 하루 한 장(state/watchdog.json), 고쳐지면 조용."
+   "note": "12/9 제미나이 기획 검토 5① 채택(일감 core/b/inbox/done/20261209-0555-동료검토-반영.md): 매시 23분 ① 논리 카드 나이 >26시간(공개 core/thesis/status.json made) ② 소화 카드 지난 24시간 0장(서버 장부 cards) ③ 성적표(core/fusion/scorecard.json) 마지막 23:40 회차보다 옛것 → core/signal/hq/inbox/<시각>-감시-<무엇>.md(급함 즉시). 같은 일 하루 한 장(state/watchdog.json), 고쳐지면 조용. · 12/15 B 일감 외부자리-통로-멈춤: ④ 외부 자리(agent-tasks 공개 req→out, 협의체 장부 council-req→council-out) — 30분 넘게 기다리는 요청이 있고 마지막 결과가 6시간 넘게 없으면 편지(건수·시간만). 30분 안에 알리게 매시 23·53분, 장부는 읽기만(커밋은 허브 편지만).",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ]
   },
   {
    "name": "frame-score",
