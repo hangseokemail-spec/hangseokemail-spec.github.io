@@ -1049,6 +1049,34 @@
    "mem_src": "추정"
   },
   {
+   "name": "fresh-ready-feed",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "12 6 * * 0,1",
+    "50 6 * * 0,1"
+   ],
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN",
+    "GH_TOKEN": "GH_TOKEN"
+   },
+   "cmd": [
+    "python3 core/fresh/ready.py --only feed"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "core/fresh"
+    ],
+    "message": "아침 준비표(일·월 그록·리서치)"
+   },
+   "note": "12/14 A인계 ④-3(전략실 결정 '준비표 매일로'): 브리프가 없는 일·월에도 그록 본판·그록 X·하루 1장 글로벌 리서치만 core/fresh/ready-<날짜>.json에 — 화~토는 fresh-ready 그대로",
+   "where": "server",
+   "where_why": "fresh-ready와 같음",
+   "mem_mb": 30,
+   "mem_src": "추정"
+  },
+  {
    "name": "morning-audit",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

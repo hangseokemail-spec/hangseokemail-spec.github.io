@@ -550,7 +550,17 @@ def content_items():
             ITEMS[-1]['no_rev'] = ITEMS[-1]['table_only'] = True
 
 
+FEED_ONLY = ('grok_main', 'grok_x', 'research')   # 일·월 가벼운 회차(12/14 A인계 ④-3 — 준비표 매일로, 그록·리서치만)
+
+
 def main():
+    if '--only' in args and args[args.index('--only') + 1:args.index('--only') + 2] == ['feed']:
+        try:
+            _feed_core()
+        except Exception as e:  # noqa: BLE001
+            item('feed:core', '준비표 항목 검사 실패(_feed_core)', '07:15', 'bad', type(e).__name__, None, None, sev='low')
+        ITEMS[:] = [i for i in ITEMS if i.get('id') in FEED_ONLY or str(i.get('id', '')).startswith('feed:')]
+        return finish()
     paper_items()
     wind_items()
     picker_items()
@@ -565,6 +575,10 @@ def main():
         else:
             paper_published()
             bridge_items()
+    return finish()
+
+
+def finish():
     path = os.path.join(HERE, f'ready-{D}.json')
     rep = {'date': D, 'us_date': U.isoformat(), 'us_close_kst': US_CLOSE.strftime('%H:%M'), 'edition': EDITION,
            'made': NOW.strftime('%Y-%m-%d %H:%M KST'), 'items': ITEMS}
