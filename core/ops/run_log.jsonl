@@ -370,3 +370,7 @@
 {"kind": "agent", "date": "2026-12-13", "at": "10:56:19", "app": "seoks", "task": "가중치점검", "role": "결정 담당(주간)", "model": "fable", "tokens": 197369, "tools": 12, "ms": 92075, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-13", "at": "10:56:19", "app": "seoks", "task": "가중치점검", "start": "10:48", "end": "10:56", "edition": "자동", "late_min": null, "missing": null, "note": "주간 점검 유지 v3. 위원회 요청 2건(umcsent_src·aaii_hist, 5/5), 등록·넣기·빼기 없음. 2라운드 토큰은 SendMessage 이어가기라 따로 안 잡힘. 12/6 월간 점검 기록 없음"}
 {"kind": "run", "date": "2026-12-14", "at": "18:59:11", "app": "brief", "task": "소화-pm", "start": "18:55", "end": "18:59", "edition": null, "late_min": null, "missing": 1, "note": "B 대행"}
+{"kind": "agent", "date": "2026-12-15", "at": "05:05:49", "app": "brief", "task": "소화-am", "role": "fast-1", "model": "claude-haiku-5-5", "tokens": 219645, "tools": 5, "ms": 177144, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-15", "at": "05:05:49", "app": "brief", "task": "소화-am", "role": "fast-2", "model": "claude-haiku-5-5", "tokens": 201821, "tools": 4, "ms": 174730, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-15", "at": "05:05:49", "app": "brief", "task": "소화-am", "role": "web-fetch", "model": "claude-opus-5-5", "tokens": 15977, "tools": 1, "ms": 306499, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-15", "at": "05:05:49", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:07", "edition": null, "late_min": null, "missing": 2, "note": "사건 39·변방 4(1건 사건과 겹쳐 뺌)·이그전 블로그 링크 직접 열기 실패"}
