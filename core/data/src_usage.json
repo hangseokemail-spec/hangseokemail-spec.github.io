@@ -1,6 +1,6 @@
 {
  "_설명": "석스 출처 장부 공개 몫 — 원천 이름별 쓴 횟수만(제목·주소는 비공개 장부와 드라이브 「AI/Seoks App/출처 장부」). core/tools/src_ledger.py",
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "sources": [
   {
    "who": "스티펠",
@@ -12,8 +12,8 @@
   },
   {
    "who": "넷앱",
-   "recent30": 17,
-   "times": 17,
+   "recent30": 20,
+   "times": 20,
    "media": "석코노미",
    "grade": "",
    "last": "2026-12-12"
@@ -91,6 +91,14 @@
    "last": "2026-12-12"
   },
   {
+   "who": "TrendForce",
+   "recent30": 5,
+   "times": 5,
+   "media": "석코노미",
+   "grade": "",
+   "last": "2026-12-12"
+  },
+  {
    "who": "한투증권 미국/중국전략 정정영",
    "recent30": 5,
    "times": 5,
@@ -145,6 +153,22 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-11"
+  },
+  {
+   "who": "미 연준",
+   "recent30": 4,
+   "times": 4,
+   "media": "석코노미",
+   "grade": "",
+   "last": "2026-12-12"
+  },
+  {
+   "who": "브로드컴",
+   "recent30": 4,
+   "times": 4,
+   "media": "석코노미",
+   "grade": "",
+   "last": "2026-12-12"
   },
   {
    "who": "소수의견",
@@ -219,28 +243,12 @@
    "last": "2026-12-12"
   },
   {
-   "who": "미 연준",
-   "recent30": 3,
-   "times": 3,
-   "media": "석코노미",
-   "grade": "",
-   "last": "2026-12-12"
-  },
-  {
    "who": "미국 주식 인사이더 🇺🇸",
    "recent30": 3,
    "times": 3,
    "media": "석스 브리프",
    "grade": "D",
    "last": "2026-12-08"
-  },
-  {
-   "who": "브로드컴",
-   "recent30": 3,
-   "times": 3,
-   "media": "석코노미",
-   "grade": "",
-   "last": "2026-12-12"
   },
   {
    "who": "유진투자증권",
@@ -396,6 +404,14 @@
   },
   {
    "who": "신한투자증권",
+   "recent30": 2,
+   "times": 2,
+   "media": "석코노미",
+   "grade": "",
+   "last": "2026-12-12"
+  },
+  {
+   "who": "씨게이트",
    "recent30": 2,
    "times": 2,
    "media": "석코노미",
@@ -723,6 +739,14 @@
    "last": "2026-12-09"
   },
   {
+   "who": "Futurum",
+   "recent30": 1,
+   "times": 1,
+   "media": "석코노미",
+   "grade": "",
+   "last": "2026-12-12"
+  },
+  {
    "who": "Gotrade 실적 미리보기",
    "recent30": 1,
    "times": 1,
@@ -841,6 +865,14 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-11"
+  },
+  {
+   "who": "World Oil",
+   "recent30": 1,
+   "times": 1,
+   "media": "석코노미",
+   "grade": "",
+   "last": "2026-12-12"
   },
   {
    "who": "YIELD & SPREAD",
@@ -1153,14 +1185,6 @@
    "media": "석스 브리프",
    "grade": "C",
    "last": "2026-12-09"
-  },
-  {
-   "who": "씨게이트",
-   "recent30": 1,
-   "times": 1,
-   "media": "석코노미",
-   "grade": "",
-   "last": "2026-12-12"
   },
   {
    "who": "야후파이낸스 FOMC 실시간",
