@@ -9672,7 +9672,15 @@
    "after": [
     "wealth-port-sync:changed"
    ],
-   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 방아쇠·판단 일감)"
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 방아쇠·판단 일감)",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/judgments/**"
+     ]
+    }
+   ]
   },
   {
    "name": "wealth-scoreboard",
@@ -9851,7 +9859,15 @@
    "after": [
     "wealth-port-sync:changed"
    ],
-   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(걸어 둔 트리거·행동 알림)"
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(걸어 둔 트리거·행동 알림)",
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/judgments/**"
+     ]
+    }
+   ]
   },
   {
    "name": "wealth-co-need",
