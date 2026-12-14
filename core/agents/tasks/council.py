@@ -20,7 +20,9 @@ import datetime as dt, glob, json, os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
-ID_RE = re.compile(r'^[0-9A-Za-z_.\-]{1,64}$')
+# 12/15 석스님 '제미나이 통로 고쳐 — 이유 찾아': 예전 [0-9A-Za-z_.-]는 한글 id('…-a1-판단-gem')를 말없이 건너뛰어
+# 12/12~12/15 요청 7건이 '이미 됨'으로 skip됐다(runner_log). 한글 포함 낱자(\w, 유니코드)를 받고, 그래도 안 맞으면 err로 남긴다.
+ID_RE = re.compile(r'^[\w.\-]{1,80}$')
 REMOTE = os.environ.get('DRIVE_REMOTE', 'seoks-drive:')
 INBOX, OUTBOX = 'AI/Seoks App/제미나이 일감', 'AI/Seoks App/제미나이 결과'
 STALE_H = 30
@@ -78,7 +80,16 @@ def todo(L):
         except Exception:
             continue
         rid = str(r.get('id') or os.path.basename(p)[:-5])
-        if not ID_RE.match(rid) or done(out, rid, who_of(r)) or rid in st['chat']:
+        if not ID_RE.match(rid):
+            if not done(out, rid, who_of(r)):
+                try:
+                    os.makedirs(out, exist_ok=True)
+                    _w(os.path.join(out, f'{re.sub(r"[^\w.-]", "_", rid)[:80]}.{who_of(r)}.err.json'),
+                       {'id': rid, 'at': now().isoformat(timespec='seconds'), 'error': '요청 id 꼴이 틀림(낱자·숫자·._- 80자 안)'})
+                except Exception:
+                    pass
+            continue
+        if done(out, rid, who_of(r)) or rid in st['chat']:
             continue
         r['id'] = rid
         try:
