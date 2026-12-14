@@ -14964,6 +14964,48 @@
     "TELEGRAM_BOT_TOKEN",
     "TELEGRAM_CHAT_ID"
    ]
+  },
+  {
+   "name": "hk-pickle-pull",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "52 17 * * *",
+    "2 18 * * *",
+    "32 22 * * *",
+    "47 22 * * *"
+   ],
+   "cmd": [
+    "python3 core/hk/pickle_pull.py run --nd \"$RUNNER_TMP/nd\""
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "data/raw"
+     ],
+     "message": "한경 피클 수집 합침 {kst_date} {kst_hm}(서버 hk-pickle-pull)"
+    },
+    {
+     "paths": [
+      "core/signal/hq/inbox"
+     ],
+     "message": "한경 피클 수집 이상 편지 {kst_date} {kst_hm}(서버 hk-pickle-pull)"
+    }
+   ],
+   "timeout_min": 5,
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "note": "12/14 석스님 '잘 가져오면 한경은 피클 전담': 피클이 17:40·22:20 드라이브 AI/원장 보관/뉴스/한경에 올린 JSON을 검사해 news-data hankyung_evening.json에 합치고 hk_passes를 넣음 → 집 컴퓨터 18:07 회차가 한경을 건너뜀. 검사 탈락이면 합치지 않고 hq 편지(집 컴퓨터가 그대로 모음). 규칙 core/hk/README.md",
+   "need_1201": "아니오",
+   "where_why": "드라이브(rclone)·news-data 쓰기"
   }
  ],
  "server": {

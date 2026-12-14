@@ -203,6 +203,7 @@
 - **브리프 선정 리포트 폴더**: 드라이브 `AI/경제 리포트함/브리프 선정 리포트`(id `1Kh1PQGIhmhVibtXcfq0sVo6TUZtvk9aX`) — 소화가 seoks-ledger `reports/drive/brief_pick.jsonl`에 적으면 `report-sync`가 옮김. 증권사는 질이 먼저, 비슷하면 덜 나온 증권사를 먼저.
 - **소화 리포트 거르기**: 20쪽 넘고 미국 주식이 들었거나 미국이 기준인 리포트만, 본문 날짜 14일 지나면 산업 전망·밸류체인만 — `core/brief/RUN-digest.md` 2절 0번.
 - 대학 투자학회 리서치: 서버 `report-univ`(09:20·17:20)가 성균관대 STAR·고려대 KUVIC를 리포트함으로, 서울대 SMIC는 크롬 예약(5절).
+- **한경 프리미엄(12/14~ 피클 전담 시험)**: 피클 17:40·22:20 → 드라이브 `AI/원장 보관/뉴스/한경/hk_<날짜>_<시각>.json` → 서버 `hk-pickle-pull`(17:52·18:02·22:32·22:47) 검사·합침 → news-data `hankyung_evening.json`+`hk_passes` → 집 컴퓨터 18:07 회차는 건너뜀(예비). 이상하면 hq 편지 → 재지시, 두 번째면 위임 중지. `core/hk/README.md`.
 - **글로벌 리서치**: 피클이 매주 목 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/` → duet 「글로벌 리서치 주간 읽기」 `주간정리_<목>` → 연결 예약(5절) 카드 → 석코노미·브리프 대장 업종 talk. 받은 날 → 다음 날 아침 1장(화~토), 소화된 원문은 `글로벌/반영완료/<YYYY-MM>`, 그 주에 못 쓴 원문은 월 07:15 휴지통(`core/research/files.py`). 원문 재배포 금지.
 - **어닝콜 전문**: 시총 1~100, 회사별 최근 4개 분기 — 규칙 `core/earnings/README.md`. 원문 드라이브 `AI/경제 리포트함/어닝콜/<YYYY>Q<n>/`, 정리본 seoks-ledger `digest/calls/`. 수집은 서버 `earnings-collect` 한 곳, 크롬은 `_missing.json` 빈 칸 메우기만.
 - 실적 숫자: 원천 수집은 서버 feed-sec(클라우드 작업실은 SEC·야후·나스닥이 403). XBRL 함정(매출 개념 섞임·재작성 역산 오류·분할 EPS·10-Q 늦음) 주의, 체인은 YoY보다 달러 비율로.
