@@ -45,6 +45,21 @@ def main():
         ok(not C.done(out, 'b1') and C.load_state(out)['fails'].get('b1') == 1, '일반 실패 1번 → 다음 회차')
         C.run_once(L, gem=lambda *a: {'text': '# 의견', 'model': 'agy'}, chat=lambda rid, r: False, pull=False)
         ok(os.path.exists(os.path.join(out, 'b1.gemini.md')), '다음 회차에 됨(md)')
+        # 아스트라(GPT) 자리 — 12/14 20:21: to gpt면 council-out/<id>.gpt.json, 채팅 넘김 없음, 두 번 실패 → err
+        json.dump({'id': 'g1', 'to': 'gpt', 'kind': 'council', 'prompt': '가짜 종목', 'want': 'json'}, open(os.path.join(rq, 'g1.json'), 'w'))
+        json.dump({'id': 'g2', 'to': 'gpt', 'kind': 'council', 'prompt': '가짜 종목', 'want': 'json'}, open(os.path.join(rq, 'g2.json'), 'w'))
+        seen = []
+
+        def gpt(p, w, t, m):
+            seen.append(m)
+            return {'data': {'prob': 40}, 'model': 'codex:' + m} if len(seen) == 1 else {'error': 'rc=1'}
+        C.run_once(L, gem=lambda *a: {'error': 'x'}, gpt=gpt, chat=lambda rid, r: ok(False, '아스트라는 채팅 안 감'), pull=False)
+        ok(seen[0] == 'gpt-6.3-astra', '아스트라 기본 모델')
+        got = [g for g in ('g1', 'g2') if os.path.exists(os.path.join(out, g + '.gpt.json'))]
+        ok(len(got) == 1 and not C.done(out, got[0], 'gemini'), '아스트라 결과 → <id>.gpt.json(제미나이 칸 아님)')
+        C.run_once(L, gem=lambda *a: {'error': 'x'}, gpt=lambda *a: {'error': 'rc=1'}, chat=lambda rid, r: False, pull=False)
+        miss = [g for g in ('g1', 'g2') if g not in got][0]
+        ok(os.path.exists(os.path.join(out, miss + '.gpt.err.json')), '아스트라 두 번 실패 → gpt.err')
         # 채팅 결과 받기(가짜 rclone)
         keep = C.rclone
         C.rclone = lambda args, timeout=120: type('R', (), {'returncode': 0, 'stdout': '{"hold": true, "prob": 20}'})()

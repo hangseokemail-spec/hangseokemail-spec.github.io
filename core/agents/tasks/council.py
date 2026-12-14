@@ -9,6 +9,8 @@
   wealth/council-out/<id>.gemini.json | .gemini.md       결과(이 코드가 씀 — 실행기가 장부에 커밋)
   wealth/council-out/<id>.gemini.err.json                agy·채팅 둘 다 안 됨
   wealth/council-out/_state.json                         채팅으로 넘긴 것(보낸 시각)
+  ※ to: "gpt"(12/14 20:21 석스님 — 판단·로직·해석 자리 = 아스트라 GPT 6.3): Codex 읽기 전용(run.py run_gpt, 모델 req model 없으면
+    gpt-6.3-astra) → council-out/<id>.gpt.json|md. 채팅 넘김 없음 — 두 번 실패하면 <id>.gpt.err.json(판단 쪽이 Claude 자리로 대신).
 1순위 Antigravity CLI(agy) → 한도·로그인 문제거나 두 번 실패하면 2순위 제미나이 채팅을 비공개로(드라이브 일감 문서 'c-<id>'만,
 공개 core/agents/gemchat/ 폴더·hq 편지에 내용 없음 — gemchat.py pull은 c- 결과를 건너뜀). Gemini API는 부르지 않는다(12/10 02:41).
 공개 쪽(허브 out·로그·출력)에는 id와 성공 여부만 남긴다 — 종목·보유는 어디에도 찍지 않는다.
@@ -54,8 +56,16 @@ def paths(L):
     return os.path.join(L, 'wealth', 'council-req'), os.path.join(L, 'wealth', 'council-out')
 
 
-def done(out, rid):
-    return any(os.path.exists(os.path.join(out, f'{rid}.gemini.{e}')) for e in ('json', 'md', 'err.json'))
+ASTRA = 'gpt-6.3-astra'
+
+
+def who_of(r):
+    """요청 자리 — to가 gpt면 아스트라(GPT), 아니면 제미나이(옛 요청은 to가 없거나 gemini)."""
+    return 'gpt' if str(r.get('to') or '').strip().lower() == 'gpt' else 'gemini'
+
+
+def done(out, rid, who='gemini'):
+    return any(os.path.exists(os.path.join(out, f'{rid}.{who}.{e}')) for e in ('json', 'md', 'err.json'))
 
 
 def todo(L):
@@ -68,7 +78,7 @@ def todo(L):
         except Exception:
             continue
         rid = str(r.get('id') or os.path.basename(p)[:-5])
-        if not ID_RE.match(rid) or done(out, rid) or rid in st['chat']:
+        if not ID_RE.match(rid) or done(out, rid, who_of(r)) or rid in st['chat']:
             continue
         r['id'] = rid
         try:
@@ -105,12 +115,12 @@ def prompt_of(r):
     return str(r.get('prompt') or '') + RULE + ('\n- 마지막 답으로 JSON 하나만 출력한다(설명·코드 울타리 없이).' if want == 'json' else '\n- 마크다운으로 쓴다.')
 
 
-def write_result(out, rid, res, want, route):
+def write_result(out, rid, res, want, route, who='gemini'):
     meta = {'id': rid, 'at': now().isoformat(timespec='seconds'), 'route': route, 'model': res.get('model')}
     if want == 'json':
-        _w(os.path.join(out, f'{rid}.gemini.json'), {**meta, 'data': res.get('data')})
+        _w(os.path.join(out, f'{rid}.{who}.json'), {**meta, 'data': res.get('data')})
     else:
-        _w(os.path.join(out, f'{rid}.gemini.md'), f'<!-- {json.dumps(meta, ensure_ascii=False)} -->\n{res.get("text") or ""}\n')
+        _w(os.path.join(out, f'{rid}.{who}.md'), f'<!-- {json.dumps(meta, ensure_ascii=False)} -->\n{res.get("text") or ""}\n')
 
 
 def rclone(args, timeout=120):
@@ -163,23 +173,25 @@ def chat_pull(out, st, run_mod=None):
     return got
 
 
-def run_once(L, gem=None, chat=chat_push, pull=True, run_mod=None):
-    """gem(prompt, want, timeout, model) → run.py run_gemini 결과 모양. 시험에서 바꿔 끼움."""
+def run_once(L, gem=None, chat=chat_push, pull=True, run_mod=None, gpt=None):
+    """gem(prompt, want, timeout, model) → run.py run_gemini 결과 모양 · gpt(같은 꼴) → run_gpt. 시험에서 바꿔 끼움."""
     t0 = time.time()
     rq, out = paths(L)
     os.makedirs(out, exist_ok=True)
     items, st = todo(L)
     st['last_run'] = now().isoformat(timespec='seconds')
     _w(os.path.join(out, '_state.json'), st)   # 돌았다는 흔적부터(한도에 잘려도 남게)
-    if run_mod is None and gem is None:
+    if run_mod is None and (gem is None or gpt is None):
         os.environ.setdefault('AGENT_TASKS_BUDGET_S', str(BUDGET_S))   # run.py left()가 이 회차 예산을 따르게(import 전에)
         import run as run_mod  # noqa
     if gem is None:
         gem = lambda p, w, t, m: run_mod.run_gemini(p, w, t, model=m, api_ok=False)  # noqa: E731
+    if gpt is None:
+        gpt = lambda p, w, t, m: run_mod.run_gpt(p, w, t, model=m or ASTRA, task='deep')  # noqa: E731
     n_ok = n_chat = n_err = 0
     for r in list(items):
         if req_age_h(r) > STALE_H:
-            _w(os.path.join(out, f"{r['id']}.gemini.err.json"), {'id': r['id'], 'at': now().isoformat(timespec='seconds'),
+            _w(os.path.join(out, f"{r['id']}.{who_of(r)}.err.json"), {'id': r['id'], 'at': now().isoformat(timespec='seconds'),
                                                                  'error': f'{STALE_H}시간 넘은 지난 요청 — 다시 표결하지 않고 닫음'})
             st['fails'].pop(r['id'], None)
             items.remove(r)
@@ -192,6 +204,25 @@ def run_once(L, gem=None, chat=chat_push, pull=True, run_mod=None):
             print(f'협의체 제미나이 {rid}: 이 회차 시간 다 씀 — 다음 회차에')
             break
         tmo = int(max(90, min(int(r.get('timeout') or 600), ITEM_MAX_S, left_s - 60)))
+        if who_of(r) == 'gpt':   # 아스트라 자리 — 채팅 넘김 없이 두 번 실패하면 err
+            res = gpt(prompt_of(r), want, tmo, r.get('model') or ASTRA)
+            if not res.get('error'):
+                write_result(out, rid, res, want, 'codex', 'gpt')
+                st['fails'].pop(rid, None)
+                n_ok += 1
+                print(f'협의체 아스트라 {rid}: 됨({round(time.time() - t0)}초)')
+            else:
+                st['fails'][rid] = st['fails'].get(rid, 0) + 1
+                if st['fails'][rid] >= 2:
+                    _w(os.path.join(out, f'{rid}.gpt.err.json'), {'id': rid, 'at': now().isoformat(timespec='seconds'),
+                                                                 'error': 'codex 두 번 안 됨', 'gpt': str(res['error'])[:200]})
+                    st['fails'].pop(rid, None)
+                    n_err += 1
+                    print(f'협의체 아스트라 {rid}: 안 됨(err)')
+                else:
+                    print(f'협의체 아스트라 {rid}: 실패 1번 — 다음 회차에 다시')
+            _w(os.path.join(out, '_state.json'), st)
+            continue
         model = None
         if run_mod is not None:
             try:
@@ -205,7 +236,7 @@ def run_once(L, gem=None, chat=chat_push, pull=True, run_mod=None):
             if not res.get('error'):
                 res['route'] = (res.get('route') or 'agy') + '(권한 거부 → 명령 없이 다시)'
         if not res.get('error'):
-            write_result(out, rid, res, want, res.get('route') or 'agy')
+            write_result(out, rid, res, want, res.get('route') or 'agy', 'gemini')
             st['fails'].pop(rid, None)
             n_ok += 1
             print(f'협의체 제미나이 {rid}: 됨({round(time.time() - t0)}초)')
