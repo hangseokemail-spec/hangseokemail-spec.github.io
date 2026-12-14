@@ -281,10 +281,15 @@ def feed_items():
     보유 실적 → 판단 준비를 아침 표에 올린다. 공개 표라 이름·숫자 없이 수만."""
     ymd = D.replace('-', '')
     # ① 그록 본판(허브 core/grok/inbox → 받기 예약이 done으로 옮김)
-    g = raw(ROOT_REPO, f'core/grok/inbox/done/{D}.json') or raw(ROOT_REPO, f'core/grok/inbox/{D}.json')
-    item('grok_main', '그록 X 본판(core/grok/inbox, 04:30까지)', '04:45', 'ok' if g else 'missing',
-         ('받음' + (' · 일부(partial)' if isinstance(g, dict) and g.get('partial') else '')) if g else '본판 없음 — 그록 자동화·받기 예약 확인',
-         None, None, sev='mid', used_by='brief 아침 소화')
+    g = raw(ROOT_REPO, f'core/grok/inbox/done/{D}.json')
+    gi = None if g else raw(ROOT_REPO, f'core/grok/inbox/{D}.json')
+    if g:
+        st, det = 'ok', '받음' + (' · 일부(partial)' if isinstance(g, dict) and g.get('partial') else '')
+    elif gi:
+        st, det = 'bad', '본판은 왔는데 받기 예약(04:35)이 안 옮김 — 늦게 왔거나 예약이 놓침, 아침 소화에 X 빠짐'
+    else:
+        st, det = 'missing', '본판 없음 — 그록 자동화 확인'
+    item('grok_main', '그록 X 본판(core/grok/inbox, 04:30까지)', '04:50', st, det, None, None, sev='mid', used_by='brief 아침 소화')
     # ② 그록 X 반응 묶음(grok-x-pull 05:40~06:40 — 핫이슈 '시장 반응' 후보). 06:40 회차가 '안 옴'을 써야 정상 — 파일조차 없으면 작업이 안 돈 것
     gx = raw(ROOT_REPO, f'core/agents/grokchat/x/{ymd}.json')
     if gx is None:
@@ -314,6 +319,30 @@ def feed_items():
          'missing' if age is None else ('ok' if age <= 72 else 'bad'),
          f"{age:.0f}시간 전 · {h.get('n')}곳" if age is not None else 'handoff.json 없음', None, 'radar-rebuild', sev='low', used_by='brief,seokonomy')
     earn_judge_item()
+    seokonomy_item()
+
+
+def seokonomy_item():
+    """석코노미(토 08:35 제작 → 일 06:50 잠금 · 07:00 공개) 재료 묶음 core/seokonomy/week/<토>-pack.json — 토·일에만.
+    pool(토 07:00) 뒤 다시 만들어졌는지(made ≥ 토 07:00)·빠진 재료 칸(missing) 수."""
+    if DAY.weekday() not in (5, 6):
+        return
+    sat = DAY if DAY.weekday() == 5 else DAY - dt.timedelta(days=1)
+    pk = raw(ROOT_REPO, f'core/seokonomy/week/{sat.isoformat()}-pack.json')
+    if not isinstance(pk, dict):
+        item('seokonomy_pack', '석코노미 재료 묶음(pack)', '08:30', 'missing', f'{sat} pack 없음 — seokonomy-pool·pack 확인', None, 'seokonomy-pack', sev='mid', used_by='seokonomy')
+        return
+    try:
+        md = dt.datetime.fromisoformat(str(pk.get('made')))
+        md = md if md.tzinfo else md.replace(tzinfo=KST)
+    except Exception:
+        md = None
+    pool_at = dt.datetime.combine(sat, dt.time(7, 0), KST)
+    miss = pk.get('missing') or []
+    st = 'bad' if (md is None or md < pool_at) else 'ok'
+    item('seokonomy_pack', '석코노미 재료 묶음(pack)', '08:30', st,
+         f"만든 때 {md:%m-%d %H:%M}" if md else '만든 때 모름', None, 'seokonomy-pack', sev='mid', used_by='seokonomy')
+    ITEMS[-1]['detail'] += f" · 빠진 재료 {len(miss)}칸" + (' · pool(토 07:00) 앞 묶음' if st == 'bad' else '')
 
 
 def earn_judge_item():
