@@ -283,6 +283,13 @@ def run(L, hub, data, dry=False, t=None, q=None):
     fired, repeat, loud, near = [], [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
+    try:   # 글 release → release_note(장부도 이 회차에 고쳐 씀 — judge_lint와 같은 규칙)
+        import judge_lint as JL
+        nfix = sum(len(JL.fix_trigger(x)) for x in trs if isinstance(x, dict))
+        if nfix:
+            print(f'트리거 모양 고침 {nfix}(글 release → release_note)')
+    except Exception as e:
+        print(f'트리거 모양 고침 못 함: {type(e).__name__}', file=sys.stderr)
     for x in trs:
         st = x.get('state') or '대기'
         tid = str(x.get('id') or '')

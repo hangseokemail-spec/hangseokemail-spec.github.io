@@ -7,7 +7,9 @@
  고치는 것(--fix, 그리고 거울·물어보기가 읽을 때 normalize):
   - do_now는 늘 글 목록. 글 하나면 [글], 글자 하나씩 쪼개진 목록(12/12 05:50 a1 판)은 다시 붙임
   - 추천 넷(picks·model_ports)은 모아보기(all) 판단에만 — 계좌 판단에서는 뺌
+ - 트리거(triggers[])의 release가 글이면 release_note로 옮김(12/14 금융고리 2차 — 글 release에서 트리거 감시가 죽었음)
  막는 것(고쳐 써야 함 — 종료 코드 1):
+  - 트리거 cond가 글이거나 type이 없음(코드가 잴 수 없어 영영 안 울림 — trigger_watch.py 머리의 모양으로)
   - 옛 이름(아래 OLD_NAMES — JUDGE.md '옛 이름 금지 목록')이 글에 있음(기록 칸 port_changes·port_checks·history는 안 봄)
   - 앞 판의 headline·do_now·stocks.me를 그대로 베낌(그 순간 상태로 새로 써야 함)
 출력에 종목·숫자를 찍지 않는다.
@@ -45,12 +47,49 @@ def normalize(j, scope=None):
         if n != j['do_now']:
             j['do_now'] = n
             fixed.append('do_now 글 목록으로')
+    for x in trig_list(j):
+        fixed += fix_trigger(x)
     if scope and scope != 'all':
         for k in ALL_ONLY:
             if k in j:
                 j.pop(k)
                 fixed.append(f'계좌 판단에서 {k} 뺌')
     return fixed
+
+
+COND_TYPES = ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high', 'indicator', 'eps_cut', 'manual')
+
+
+def trig_list(j):
+    t = j.get('triggers') if isinstance(j, dict) else j
+    if isinstance(t, dict):
+        t = t.get('triggers')
+    return [x for x in t if isinstance(x, dict)] if isinstance(t, list) else []
+
+
+def fix_trigger(x):
+    """트리거 하나 제자리 고침 → 고친 것 목록. release 글 → release_note(사람이 읽음)."""
+    out = []
+    r = x.get('release')
+    if r is not None and not isinstance(r, dict):
+        if str(r).strip():
+            x['release_note'] = str(r)
+        x.pop('release')
+        out.append('트리거 release 글 → release_note')
+    return out
+
+
+def bad_conds(j):
+    """잴 수 없는 cond(글·type 없음·모르는 type) — id만."""
+    out = []
+    for x in trig_list(j):
+        c = x.get('cond')
+        if (x.get('state') or '대기') != '대기':
+            continue
+        if not isinstance(c, dict) or c.get('type') not in COND_TYPES:
+            if not (isinstance(c, dict) and x.get('target') in ('vix', 'a50', 'fg', 'top_score') and 'value' in c):
+                out.append(str(x.get('id') or '?'))
+    return out
 
 
 def _walk(v, key=''):
@@ -99,12 +138,13 @@ def check(j, scope=None, prev=None):
     fixed = normalize(j, scope)
     block = [f'옛 이름: {w}' for w in old_names(j)]
     block += [f'앞 판 베낌: {k}' for k in copied(j, prev)]
+    block += [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
     return fixed, block
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['check'])
+    ap.add_argument('cmd', choices=['check', 'triggers'])
     ap.add_argument('file')
     ap.add_argument('--scope', default=None, help='계좌 id 또는 all (없으면 파일이 든 폴더 이름)')
     ap.add_argument('--prev', default=None)
@@ -112,6 +152,14 @@ def main():
     a = ap.parse_args()
     with open(a.file, encoding='utf-8') as f:
         j = json.load(f)
+    if a.cmd == 'triggers':   # 장부 wealth/triggers.json 통째로 — 판단 세션이 트리거를 쓴 뒤
+        fixed = [y for x in trig_list(j) for y in fix_trigger(x)]
+        block = [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
+        if a.fix and fixed:
+            with open(a.file, 'w', encoding='utf-8') as f:
+                json.dump(j, f, ensure_ascii=False, indent=1)
+        print(f"트리거 고침 {len(fixed)}{' (씀)' if a.fix and fixed else ''} · 막음 {len(block)}: {', '.join(block) or '-'}")
+        sys.exit(1 if block else 0)
     scope = a.scope or os.path.basename(os.path.dirname(os.path.abspath(a.file)))
     prev = None
     if a.prev:
