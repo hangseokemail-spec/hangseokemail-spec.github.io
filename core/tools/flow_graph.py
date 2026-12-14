@@ -16,7 +16,23 @@ import argparse, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 FIN = ('wealth', 'radar', 'brief', 'top100', 'earnings', 'seokonomy', 'chart', 'report', 'prices', 'thesis', 'macro',
-       'etf', 'stock', 'card', 'mp', 'brain', 'fresh', 'late', 'digest', 'guru', 'orders', 'bridge', 'toss', 'kis', 'kiwoom')
+       'etf', 'stock', 'card', 'mp', 'brain', 'fresh', 'late', 'digest', 'guru', 'orders', 'bridge', 'toss', 'kis', 'kiwoom',
+       # 12/14 2차(석스님 09:40 "그록·리포트 읽는 정보·브리프·석코노미도"): 그록·리서치·원천 수집
+       'grok', 'research', 'nd', 'feed', 'alpaca', 'filings', 'analyst', 'fusion', 'morning', 'yf', 'fh', 'fred', 'gemini', 'gem')
+# 작업표 밖에서 쓰는 쪽(Claude 예약·바깥 에이전트) — 고리에 함께 그린다(이름, 저장소, 경로, 언제)
+EXTERNAL = [
+    ('[그록 자동화] 본판', 'hangseokemail-spec.github.io', 'core/grok/inbox', '매일 04:30까지'),
+    ('[그록 자동화] 마감판', 'hangseokemail-spec.github.io', 'core/grok/inbox', '화~토 06:20까지(기준 맞을 때만)'),
+    ('[예약 A] 그록 받기·평가 04:35', 'news-data', 'data/raw', '매일 04:35 — x_evening.json'),
+    ('[예약 A] 하루 1장 글로벌 리서치 05:47', 'seoks-ledger', 'research/www/sheets', '매일 05:47'),
+    ('[예약 A] 브리프 편집장·기자', 'hangseokemail-spec.github.io', 'core/brief/drafts', '화~토 06:57~07:40'),
+    ('[예약 A] 석코노미 제작', 'hangseokemail-spec.github.io', 'core/seokonomy/drafts', '토 08:35'),
+    ('[B·API] 자산관리사 판단·트리거', 'seoks-ledger', 'wealth/judgments', '판단 요청 뒤 10분~(B 실행기)'),
+    ('[B·API] 자산관리사 판단·트리거', 'seoks-ledger', 'wealth/triggers.json', '판단과 같은 커밋'),
+    ('[바깥] 피클 글로벌 리포트 수집', 'drive', 'AI/원장 보관/리포트/글로벌', '매일 16:30'),
+    ('[바깥] Vooy 리서치카드', 'drive', '시트 리서치카드', '15분마다'),
+]
+FRESH_WORDS = ('asof', 'stale', 'fresh', '신선', '기준일', 'expected', 'age', 'made_at', 'built')
 SCRIPT = re.compile(r'((?:core|chart|stock|brief|radar|tools|seokonomy)/[\w/\-.]+\.(?:py|sh|mjs|js))')
 SKIP_PATHS = {'core/b/inbox', 'core/signal/hq/inbox', 'core/claims', 'core/ops/done', 'wealth/alerts.jsonl'}
 
@@ -53,16 +69,36 @@ def scripts(j):
     return sorted(s)
 
 
-def text_of(paths, cache={}):
-    t = ''
-    for p in paths:
-        if p not in cache:
-            fp = os.path.join(HUB, p)
-            try:
-                cache[p] = open(fp, encoding='utf-8', errors='ignore').read()
-            except OSError:
-                cache[p] = ''
-        t += cache[p]
+IMPORT = re.compile(r'^\s*(?:from\s+([A-Za-z_][\w]*)\s+import|import\s+([A-Za-z_][\w]*(?:\s*,\s*[A-Za-z_][\w]*)*))', re.M)
+
+
+def _read(p, cache={}):
+    if p not in cache:
+        try:
+            cache[p] = open(os.path.join(HUB, p), encoding='utf-8', errors='ignore').read()
+        except OSError:
+            cache[p] = ''
+    return cache[p]
+
+
+def text_of(paths, depth=2):
+    """스크립트 본문 + 같은 폴더에서 가져오는 모듈(2단계까지 — 12/14 2차: lock.py가 부르는 checks·numfill처럼 읽기가 모듈 안에 있는 곳)."""
+    seen, todo, t = set(), [(p, 0) for p in paths], ''
+    while todo:
+        p, d = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        x = _read(p)
+        t += x
+        if d >= depth or not p.endswith('.py'):
+            continue
+        base = os.path.dirname(p)
+        for a, b in IMPORT.findall(x):
+            for m in ([a] if a else [y.strip() for y in b.split(',')]):
+                q = f'{base}/{m}.py'
+                if os.path.exists(os.path.join(HUB, q)):
+                    todo.append((q, d + 1))
     return t
 
 
@@ -104,7 +140,53 @@ def build(only_fin=True):
             how = 'watch' if watched(j, repo, path) else 'after' if pn in aft else 'cron'
             edges.append({'from': pn, 'to': j['name'], 'repo': repo, 'path': path, 'how': how,
                           'to_cron': j.get('cron') or [], 'from_cron': next((x.get('cron') for x in J if x['name'] == pn), [])})
+    # 본문에 경로가 없어도 watch·after로 걸린 고리(예: radar-rebuild → radar/index.html → top100-fund 감시) — 12/14 2차
+    have = {(e['from'], e['to']) for e in edges}
+    for j in J:
+        for pn, repo, path in prod:
+            if pn == j['name'] or (pn, j['name']) in have:
+                continue
+            if watched(j, repo, path):
+                edges.append({'from': pn, 'to': j['name'], 'repo': repo, 'path': path, 'how': 'watch', 'to_cron': j.get('cron') or [], 'from_cron': []})
+                have.add((pn, j['name']))
+        for a in j.get('after') or []:
+            an = a.split(':')[0]
+            if (an, j['name']) not in have and any(x['name'] == an for x in J):
+                edges.append({'from': an, 'to': j['name'], 'repo': j.get('repo'), 'path': '(after)', 'how': 'after', 'to_cron': j.get('cron') or [], 'from_cron': []})
+                have.add((an, j['name']))
+    # 작업표 밖에서 쓰는 쪽(EXTERNAL) → 그 경로를 읽는 작업
+    for name, repo, path, when in EXTERNAL:
+        for j in J:
+            t = text_of(scripts(j))
+            if t and any(n in t for n in needles(path)) or watched(j, repo, path):
+                how = 'watch' if watched(j, repo, path) else 'cron'
+                edges.append({'from': name, 'to': j['name'], 'repo': repo, 'path': path, 'how': how, 'to_cron': j.get('cron') or [], 'from_cron': [when]})
     return J, edges
+
+
+def nodes(J, E):
+    """읽는 작업마다 한 줄: 읽는 자료 수 · 바로 이어짐 · 시각만 · 신선도 검사 흔적(본문에 asof·stale 같은 말) · 실패를 삼키는 꼬리(|| echo·|| true)."""
+    out = []
+    by = {}
+    for e in E:
+        by.setdefault(e['to'], []).append(e)
+    for j in J:
+        es = by.get(j['name'])
+        if not es:
+            continue
+        t = text_of(scripts(j))
+        cmd = ' '.join(j.get('cmd') or [])
+        out.append({'job': j['name'], 'n_in': len(es),
+                    'linked': sorted({e['from'] for e in es if e['how'] != 'cron'}), 'cron_only': sorted({e['from'] for e in es if e['how'] == 'cron'}),
+                    'fresh_check': any(w in t for w in FRESH_WORDS), 'swallow': ('|| echo' in cmd or '|| true' in cmd), 'cron': j.get('cron') or []})
+    return out
+
+
+def md_nodes(N):
+    rows = ['| 읽는 작업 | 바로 이어짐(watch·after) | 시각만 | 신선도 검사 흔적 | 실패 삼킴 꼬리 |', '|---|---|---|---|---|']
+    for n in sorted(N, key=lambda x: x['job']):
+        rows.append(f"| {n['job']} | {', '.join(n['linked']) or '—'} | {', '.join(n['cron_only']) or '—'} | {'있음' if n['fresh_check'] else '**없음**'} | {'있음' if n['swallow'] else '—'} |")
+    return '\n'.join(rows)
 
 
 def md(edges):
@@ -120,8 +202,13 @@ def main():
     ap.add_argument('--all', action='store_true', help='금융 밖 작업도')
     ap.add_argument('--json')
     ap.add_argument('--md')
+    ap.add_argument('--nodes-md', help='읽는 작업별 요약 표(신선도 검사·실패 삼킴 칸)')
+    ap.add_argument('--grep', help='작업 이름에 이 말이 든 고리만(쉼표로 여럿 — 예 grok,research,brief,seokonomy)')
     a = ap.parse_args()
     J, E = build(not a.all)
+    if a.grep:
+        ks = [k for k in a.grep.split(',') if k]
+        E = [e for e in E if any(k in e['from'] or k in e['to'] or k in e['path'] for k in ks)]
     n = {k: sum(1 for e in E if e['how'] == k) for k in ('watch', 'after', 'cron')}
     print(f'작업 {len(J)}개 · 고리 {len(E)}개 — 바로 이어짐 {n["watch"] + n["after"]} · 시각만 {n["cron"]}')
     if a.json:
@@ -130,6 +217,9 @@ def main():
     if a.md:
         with open(a.md, 'w', encoding='utf-8') as f:
             f.write(md(E) + '\n')
+    if a.nodes_md:
+        with open(a.nodes_md, 'w', encoding='utf-8') as f:
+            f.write(md_nodes(nodes(J, E)) + '\n')
 
 
 if __name__ == '__main__':

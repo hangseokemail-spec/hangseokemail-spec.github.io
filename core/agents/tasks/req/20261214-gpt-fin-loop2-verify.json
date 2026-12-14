@@ -1,0 +1,21 @@
+{
+ "id": "20261214-gpt-fin-loop2-verify",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "review",
+ "kind": "code",
+ "job": "code_review",
+ "want": "json",
+ "timeout_min": "30",
+ "title": "금융 앱 순환 고리 2차 변경분 점검 — 아스트라",
+ "prompt": "너는 석스 금융 앱 '순환 고리' 2차 점검의 아스트라 자리다(1차 20261214-gpt-port-flow-verify에 이어 2차 변경분만 짧게). 석스님 12/14 09:40: \"그록·리포트 읽는 정보·브리프·석코노미도 모두 다 연동되게 … 완벽을 기해\".\nB가 오늘 13시대에 허브 main에 올린 것(git log 'Co-Authored' 2차 커밋들):\n- core/wealth/trigger_watch.py: check()/measure()가 글(문자열) 조건이면 None/manual(전에는 cond.get에서 AttributeError로 회차 전체가 죽음 — 오늘 11시 판단들이 release를 글로 씀). 매 회차 judge_lint.fix_trigger로 글 release → release_note. stale_accounts(port_sync.stale_judgments) 계좌 트리거에 port_stale 표시와 알림 앞머리 문구(끄지 않음).\n- core/wealth/judge_lint.py: triggers 명령·fix_trigger·bad_conds(잴 수 없는 cond 막기).\n- core/runner/jobs.json: wealth-triggers·wealth-trigger-watch에 watch seoks-ledger wealth/judgments/**.\n- core/radar/watch_numbers.py retro_held(): 새로 보유가 된 종목의 최근 14일 메모를 held로 바꾸고 _front에 넣음, --check도 소급 있으면 1.\n- core/wealth/fresh_inputs.py PORT_DEP: port.json at 뒤 90분 지나도 다시 안 만들어진 파생 파일 경보.\n- core/fresh/ready.py feed_items()·earn_judge_item()·seokonomy_item(): 그록 본판·그록 X(grok-x-pull 다시 줄 세움)·글로벌 리서치 장·레이더 handoff 나이·보유 실적 → 표결 준비·토요일 석코노미 pack. 공개 표라 수만.\n- core/tools/flow_graph.py: 모듈 따라 읽기·watch/after만 걸린 고리·작업표 밖 쓰는 쪽(EXTERNAL)·읽는 작업별 신선도 흔적 표.\n찾을 것(코드를 직접 읽고): ① 이번 변경이 새로 만든 빵구(예: 감시 자기 커밋이 자기를 다시 깨움, 판단 감시가 너무 자주 깨움, 소급이 두 번 들어감, 준비표가 공개 표에 이름을 흘림, 오경보로 편지 폭주) ② 2차 범위(그록·리서치·브리프·석코노미)에서 아직 끊긴 고리·옛 자료를 읽는 곳 ③ 실패해도 조용한 곳. JSON으로: {\"seat\":\"아스트라\",\"findings\":[{\"where\",\"problem\",\"scenario\",\"fix\",\"severity\":\"high|mid|low\"}],\"ok\":[...]}. 추측이면 [추정]. 최대 10개.",
+ "files": [
+  "core/wealth/trigger_watch.py",
+  "core/wealth/judge_lint.py",
+  "core/radar/watch_numbers.py",
+  "core/wealth/fresh_inputs.py",
+  "core/fresh/ready.py",
+  "core/tools/flow_graph.py",
+  "core/runner/runner.py"
+ ]
+}
