@@ -454,7 +454,7 @@ export function actTab(sc, { nameOf }) {
   const withD = open.filter((t) => distOf(t) != null);
   const sells = withD.filter((t) => sideOf(t) === 'sell').sort((a, b) => distOf(b) - distOf(a));
   const buys = withD.filter((t) => sideOf(t) !== 'sell').sort((a, b) => distOf(b) - distOf(a));
-  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num">${howTxt(t)}</span> <span class="cap">${esc(labOf(t))}</span>${nearTag(t)}</a></li>`;
+  const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num">${howTxt(t)}</span> <span class="cap">${esc(labOf(t))}</span>${nearTag(t)}${flagTag(t)}</a></li>`;
   const byT = {}; for (const t of open) (byT[t.target] ||= []).push(t);
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
   return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b class="say ${sideOf(t)}">${SAY(t)}</b> <b>${esc(nm(t))}</b> — ${esc(maNote(condTxt(t.cond), t.target))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>할 일: <b>${esc(txt(t.action))}</b>${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
@@ -465,6 +465,10 @@ export function actTab(sc, { nameOf }) {
     <div class="tcards">${tks.map((k) => tickCard(k, byT[k], nm(byT[k][0]))).join('')}</div>
     ${past.length ? `<details class="card more"><summary>지난 트리거 ${past.length}개(발동 처리·해제·만료)</summary><ul class="list">${past.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} → ${esc(txt(t.action))} <span class="pill">${esc(t.state || '')}</span>${t.close_why ? ` <span class="cap">${esc(t.close_why)}</span>` : ''}${lastAction(t.id) ? ` <span class="cap">${esc(CH[lastAction(t.id).choice] || '')}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
+// 12/14 A인계 ④-5 — 감시가 단 깃발(포트 바뀜·시세 묵음·잴 수 없음)을 화면에. 숫자·종목 없이 짧은 말만
+const flagTag = (t) => (t.port_stale ? ' <span class="pill warn" title="' + esc(String(t.port_stale)) + '">포트 바뀜 — 먼저 확인</span>' : '')
+  + (t.stale_px ? ' <span class="pill warn" title="시세가 며칠 묵어 발동·가까워짐 판정을 멈춤">시세 묵음</span>' : '')
+  + (t.unmeasurable ? ' <span class="pill" title="' + esc(String(t.unmeasurable)) + '">직접 확인</span>' : '');
 const nearTag = (t) => { const m = t.measure || {}; const d = distOf(t); return d != null && (Math.abs(d) <= 3 || (m.vol_x != null && m.vol_x <= 1)) ? ' <span class="pill warn">가까워짐</span>' : ''; };
 /* 종목 하나 = 카드 하나: 1년 가격선 위에 모든 선(사자 초록·줄이자 빨강)과 값, 그 아래 선마다 할 일 */
 function tickCard(k, L, nm) {
@@ -474,7 +478,7 @@ function tickCard(k, L, nm) {
     <div class="spread"><h3>${esc(nm)}</h3>${m0.now ? `<span class="cap">지금 ${esc(fmtPrice(m0.now, curK(k)))}</span>` : ''}</div>
     ${priced.length ? `<div class="tchart" data-tk="${esc(k)}"><p class="cap">1년 가격 불러오는 중…</p></div>` : ''}
     <ul class="tlist">${L.map((t) => { const how = howTxt(t);
-      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(labOf(t))}</b>${how ? ` <span class="num">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'}${nearTag(t)}<br>${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
+      return `<li class="${sideOf(t) || ''}" id="t-${esc(t.id)}"><b class="say ${sideOf(t) || ''}">${SAY(t)}</b> <b>${esc(labOf(t))}</b>${how ? ` <span class="num">${how}</span>` : ' <span class="cap">(실적·지표 — 나오면 판단 쪽이 적음)</span>'}${nearTag(t)}${flagTag(t)}<br>${esc(txt(t.action))}${t.from_pct != null && t.to_pct != null ? ` <span class="cap">(${esc(t.from_pct)}% → ${esc(t.to_pct)}%)</span>` : ''}${t.basis ? `<br><span class="sub">근거 ${esc(txt(t.basis))}</span>` : ''}${t.release_note ? `<br><span class="sub">풀리는 조건 ${esc(txt(t.release_note))}</span>` : ''}${t.until ? ` <span class="cap">· ~${esc(t.until)}</span>` : ''}</li>`; }).join('')}</ul>
   </section>`;
 }
 async function drawTickChart(el, k, L) {
