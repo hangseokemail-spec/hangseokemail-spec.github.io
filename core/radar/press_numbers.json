@@ -771,6 +771,20 @@
     "gm": 47.6,
     "op_margin": 15.2,
     "v": 2
+   },
+   "FY2026Q2": {
+    "form": "8-K",
+    "filed": "2026-08-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000046/exhibit991pressreleaseq220.htm",
+    "at": "2026-12-14T22:41+09:00",
+    "period_end": "2026-06-30",
+    "rev_label": "Revenue",
+    "adj_label": null,
+    "revenue_m": 3583.0,
+    "rev_yoy": 34,
+    "gm": 47.7,
+    "op_margin": 13.6,
+    "v": 2
    }
   },
   "PFE": {
@@ -1751,9 +1765,168 @@
     "rev_yoy": 2,
     "v": 2
    }
+  },
+  "BLK": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526420979/blk-ex99_1.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Revenue",
+    "adj_label": "Diluted EPS, as adjusted",
+    "eps_gaap": 10.57,
+    "eps_adj": 15.93,
+    "rev_yoy": 19,
+    "v": 2
+   }
+  },
+  "PGR": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/80661/000008066126000367/pgr202609ex99earningsrelea.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Total revenues",
+    "adj_label": null,
+    "eps_gaap": 4.37,
+    "v": 2
+   }
+  },
+  "JPM": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026065582/a3q26erfex992supplement.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Total net revenue",
+    "adj_label": null,
+    "eps_gaap": 5.57,
+    "revenue_m": 50172.0,
+    "rev_yoy": 8,
+    "v": 2
+   }
+  },
+  "JNJ": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000189/a2026q3exhibit991.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": null,
+    "rev_label": "Reported sales",
+    "adj_label": "Adjusted EPS (diluted)",
+    "eps_gaap": 0.09,
+    "eps_adj": 2.59,
+    "revenue_m": 25400.0,
+    "rev_yoy": 5.9,
+    "v": 2
+   }
+  },
+  "UNH": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000255/earningsrelease3q26unh.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Revenues",
+    "adj_label": "Adjusted Earnings",
+    "eps_gaap": 4.56,
+    "eps_adj": 4.69,
+    "revenue_m": 112700.0,
+    "op_margin": 5.9,
+    "v": 2
+   }
+  },
+  "GS": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000529/a3q26gsearningsresults.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-30",
+    "rev_label": "Net revenues",
+    "adj_label": null,
+    "eps_gaap": 17.01,
+    "revenue_m": 18680.0,
+    "rev_yoy": 23,
+    "v": 2
+   }
+  },
+  "PEP": {
+   "FY2026Q3": {
+    "form": "8-K",
+    "filed": "2026-10-08",
+    "url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000050/q320268-kxexhibit991.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-05",
+    "rev_label": "Net revenue",
+    "adj_label": "Core EPS",
+    "eps_gaap": 2.23,
+    "eps_adj": 2.34,
+    "revenue_m": 25274.0,
+    "rev_yoy": 5.6,
+    "gm": 54.4,
+    "op_margin": 16.9,
+    "v": 2
+   }
+  },
+  "MU": {
+   "FY2026Q4": {
+    "form": "8-K",
+    "filed": "2026-09-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm",
+    "at": "2026-12-14T22:40+09:00",
+    "period_end": "2026-09-03",
+    "rev_label": "Revenue",
+    "adj_label": "Non-GAAP diluted earnings per share",
+    "eps_gaap": 32.87,
+    "eps_adj": 33.42,
+    "revenue_m": 54229.0,
+    "gm": 86.8,
+    "op_margin": 80.7,
+    "v": 2
+   }
+  },
+  "ADBE": {
+   "FY2026Q3:miss": "2026-12-14"
+  },
+  "ORCL": {
+   "FY2027Q1": {
+    "form": "8-K",
+    "filed": "2026-09-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526387905/orcl-ex99_1.htm",
+    "at": "2026-12-14T22:41+09:00",
+    "period_end": "2026-08-31",
+    "rev_label": "Total revenues",
+    "adj_label": "non-GAAP earnings per share",
+    "eps_gaap": 1.56,
+    "eps_adj": 1.92,
+    "revenue_m": 19345.0,
+    "rev_yoy": 30,
+    "v": 2
+   }
+  },
+  "CEG": {
+   "FY2026Q2": {
+    "form": "8-K",
+    "filed": "2026-08-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000097/ceg-20260806991.htm",
+    "at": "2026-12-14T22:41+09:00",
+    "period_end": "2026-06-30",
+    "rev_label": "Operating revenues",
+    "adj_label": "Adjusted (non-GAAP) Operating Earnings",
+    "eps_gaap": 1.42,
+    "eps_adj": 2.55,
+    "revenue_m": 7504.0,
+    "v": 2
+   }
   }
  },
- "at": "2026-12-14T10:38+09:00",
+ "at": "2026-12-14T22:41+09:00",
  "source": "SEC 8-K EX-99.1·6-K 보도자료(공개) → 숫자만 Claude API 추출·원문 대조",
  "note": "레이더 숫자 칸·시장 예상 대비 성적표의 조정 EPS·외국 회사 콜 분기 매출. revenue_m은 백만 달러. core/radar/press_eps.py"
 }
