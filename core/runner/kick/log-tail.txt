@@ -1,1 +1,1 @@
-깨움 2026-12-13 14:44 B 실행기(즉시) — 수신기 판정 3: runner-log 깨움(14:15)에도 runner_status 12/12 10:21 그대로 → runner-log 로그 끝 보기(--jobs에 runner-log 더함)
+깨움 2026-12-14 10:20 B 실행기(즉시) — 포트 연동: wealth-port-sync 첫 판단 요청이 일감으로 안 나옴 → port-sync·judge-req 로그 끝 보기
