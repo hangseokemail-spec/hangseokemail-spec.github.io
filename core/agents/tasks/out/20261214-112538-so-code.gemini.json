@@ -1,0 +1,41 @@
+{
+ "id": "20261214-112538-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261214-112538-so-code",
+ "model": "gemini-chat",
+ "route": "chat(agy 안 됨 → 제미나이 채팅)",
+ "finished": "2026-12-14T12:04:59+09:00",
+ "result": {
+  "summary": "국내 상장 1일 시차 베타 도입 방향은 타당하지만, 미국 휴장일·시세 지연 시 lag1()이 같은 미국 종가를 반복 매핑해 0% 수익률을 조용히 섞는 경계 결함과 ask_api·beta.py 간 is_kr/lag1 중복·불일치, ask_api 테스트 누락을 보완해야 합니다.",
+  "items": [
+   {
+    "where": "core/wealth/ask_api.py:221-231, core/wealth/beta.py:53-63 (lag1)",
+    "issue": "미국 휴장일에 국내 장이 연속 개장하거나 미국 지수 시세(QQQ·SPY) 수집이 멈춘 경우, while 조건(ms[j+1] < d)이 직전 미국 거래일 종가 ms[j]를 여러 국내 거래일에 그대로 중복 매핑한다. 이 결과 지수 일간 수익률이 0%로 반복 투입되어 오류 없이 베타가 조용히 왜곡된다.",
+    "suggest": "직전 국내 날짜에 이미 사용한 미국 날짜 인덱스 j는 재사용하지 않고 건너뛰거나, 국내 날짜 d와 매핑된 미국 날짜 ms[j]의 일수 차가 허용 한도(예: 5~7일)를 넘으면 매핑을 생략해 휴장일 중복과 시세 지연이 0% 수익률로 섞이지 않게 방어한다.",
+    "severity": "high",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/ask_api.py:213-231, core/wealth/beta.py:53-75 (is_kr, lag1)",
+    "issue": "국내 상장 판별과 lag1 로직이 두 파일에 중복 구현되어 있으며 기준도 어긋난다. ask_api.py의 KR_RE 패턴은 .KS/.KQ 앞부분까지 6자리 숫자 시작을 요구하는 반면, beta.py는 .KS/.KQ 접미사만으로 국내 상장을 판별해 test_alerts.py의 'CCC.KS'조차 두 파일의 판정이 다르다.",
+    "suggest": "국내 상장 판별(is_kr)과 1일 시차 맞춤(lag1)을 공용 헬퍼 한 곳으로 통합하고, (t or '').strip().upper() 기준으로 '.KS'/'.KQ' 접미사와 6자리 국내 코드 규칙을 동일하게 적용한다.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/wealth/ask_api.py:221-231 (lag1)",
+    "issue": "beta.py의 lag1은 sorted(a)로 정렬 후 순회하지만, ask_api.py의 lag1은 m만 정렬하고 a는 입력 순서 그대로 순회한다. a가 날짜 오름차순이 아닌 상태로 전달되면 단조 증가하는 포인터 j가 되돌아가지 못해 이전 날짜에 미래 미국 종가가 조용히 붙는다.",
+    "suggest": "ask_api.py의 lag1에서도 a를 날짜 기준으로 정렬해 순회(for d, _ in sorted(a):)하거나, beta.py와 통합한 공용 헬퍼에서 입력 정렬을 보장한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/wealth/test_alerts.py:524-535 (t_beta)",
+    "issue": "테스트가 beta.py의 BE.compute만 검증하고 새로 변경된 ask_api.py의 is_kr, lag1, beta(..., lag=True), tech() 국내/해외 분기는 전혀 검증하지 않는다. 또한 시험 데이터가 미국·한국 날짜가 1:1로 맞물린 연속 계열뿐이라 미국 휴장일·한국 연휴 같은 경계 조건이 통과 여부에서 빠진다.",
+    "suggest": "ask_api.is_kr(6자리·.KS/.KQ·미국 티커·빈 값), ask_api.beta(..., lag=True), ask_api.tech()의 국내 상장 필드(beta_qqq_1y, beta_qqq_1y_same_day, beta_note) 검증을 추가하고, 미국 거래일이 하루 빠진 휴장일 케이스에서 lag1이 기대대로 동작하는지 테스트를 넣는다.",
+    "severity": "mid",
+    "confidence": 90
+   }
+  ]
+ }
+}
