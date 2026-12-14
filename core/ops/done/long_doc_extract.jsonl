@@ -116,3 +116,10 @@
 {"key": "SAP:2026-02-03", "by": "server:radar-api-card", "at": "2026-12-14T09:51+09:00"}
 {"key": "PM:2026-02-06", "by": "server:radar-api-card", "at": "2026-12-14T09:52+09:00"}
 {"key": "HSBC:2026-07-23", "by": "server:radar-api-card", "at": "2026-12-14T09:54+09:00"}
+{"key": "HD:2026-05-19", "by": "server:radar-api-card", "at": "2026-12-14T10:17+09:00"}
+{"key": "SCHW:2026-01-21", "by": "server:radar-api-card", "at": "2026-12-14T10:18+09:00"}
+{"key": "XOM:2026-01-30", "by": "server:radar-api-card", "at": "2026-12-14T10:20+09:00"}
+{"key": "KO:2026-02-10", "by": "server:radar-api-card", "at": "2026-12-14T10:21+09:00"}
+{"key": "MRK:2026-08-04", "by": "server:radar-api-card", "at": "2026-12-14T10:22+09:00"}
+{"key": "RY:2026-08-27", "by": "server:radar-api-card", "at": "2026-12-14T10:24+09:00"}
+{"key": "WMT:2026-05-21", "by": "server:radar-api-card", "at": "2026-12-14T10:25+09:00"}
