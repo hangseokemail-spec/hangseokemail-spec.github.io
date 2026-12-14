@@ -148,6 +148,21 @@ export function mixHtml(rows, by = 'area') {
     <div class="mixbar" role="img" aria-label="${esc(GROUPERS[by]?.[0] || '영역')}별 비중">${segs.map(([k, w], i) => `<span style="width:${(w * 100).toFixed(2)}%;background:${col(k, i)}" title="${esc(k)} ${pct(w)}"></span>`).join('')}</div>
     <ul class="legend inline">${segs.map(([k, w], i) => `<li><span class="dot" style="background:${col(k, i)}"></span><span class="nm">${esc(k)}</span> <b class="num">${pct(w)}</b></li>`).join('')}</ul>${deepNote}`;
 }
+/* 주간 점검 한 줄(12/14 평소 매매 기준 합의 — core/council/2026-12-14-practice/final.md): 주식 비중이 계획('당신 길' 첫 길 weights_after)보다
+   +5%p 넘으면 초과분 절반은 이번 주, 남은 초과분은 다음 주. 숫자는 화면에서 장부로 계산만 하고 코드·저장소에 쓰지 않는다. 계획이 없으면 안 그림. */
+const SHIELD = /^(DBMF|BTAL|GLD|IAU|TLT|IEF|SHY|BIL|SGOV|BND|AGG|CASH.*)$/i;
+const eqOf = (cls, key, name) => (SHIELD.test(String(key || '')) || /채권|국채|머니마켓|MMF|KOFR|CD금리|금현물|골드/.test(String(name || '')) || cls === '현금' || cls === '채권·현금성' ? 0 : cls === '혼합' || /혼합/.test(String(name || '')) ? 0.5 : 1);
+export function weeklyCheck(rows, j) {
+  const W = arr(j?.paths)[0]?.weights_after; if (!W || typeof W !== 'object') return '';
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+  let tot = 0, eq = 0;
+  for (const [k, v] of Object.entries(W)) { const w = +v; if (!(w > 0)) continue; const r = byKey[k]; tot += w; eq += w * eqOf(r?.exp?.cls || (/^CASH|현금/i.test(k) ? '현금' : ''), k, r?.name || k); }
+  if (!(tot > 0)) return '';
+  const plan = (eq / tot) * 100, now = rows.reduce((t, r) => t + (r.isCash ? 0 : (r.weight || 0) * eqOf(r.exp?.cls, r.key, r.name)), 0) * 100, gap = now - plan;
+  const p1 = (x) => `${x.toFixed(1)}%`;
+  if (gap > 5) return `<p class="note warn weekly">주간 점검: 주식 비중 <b class="num">${p1(now)}</b> — 계획 <span class="num">${p1(plan)}</span>보다 <b class="num">+${gap.toFixed(1)}%p</b>. 초과분 절반(<span class="num">${(gap / 2).toFixed(1)}%p</span>)은 이번 주에 줄이고, 남은 초과분은 다음 주에 다시 봐요.</p>`;
+  return `<p class="cap weekly">주간 점검: 주식 비중 <span class="num">${p1(now)}</span> · 계획 <span class="num">${p1(plan)}</span> — +5%p 안이라 정해 둔 날 계획대로.</p>`;
+}
 export function overlapLine(rows) {
   const name = (r) => r.name || r.key;
   const etf = rows.filter((r) => !r.isCash && ((infoOf(r.key) || {}).t === 'etf' || /ETF|TIGER|KODEX|ACE|SOL|RISE|PLUS|HANARO|KIWOOM/i.test(r.name || '')));

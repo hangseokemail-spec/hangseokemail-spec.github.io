@@ -14,7 +14,7 @@ import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261214b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, divBars, donutHtml, divPanel } from './panels.js?v=20261214e';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel } from './panels.js?v=20261214f';
 import { watchCos } from './colink.js?v=20261211b';
 import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261214b';
 
@@ -296,7 +296,7 @@ function drawLive() {
     <div class="row sumrow"><b class="big">${money(T.total, cur, fx)}</b><span class="num ${dcls(T.day)}">오늘 ${T.dayPct == null ? '–' : chg(T.dayPct, 2)} ${money(T.day, cur, fx, true)}</span><span class="cap">환율 ${fx.toFixed(1)}원${fxTxt(fxd) ? `(${esc(fxTxt(fxd))} 기준)` : ''} · 시세 ${asof || '–'}${pricedAt ? ` · ${esc(fmtAt(pricedAt, 11))} 확인` : ''}</span></div></section>
   ${noPx ? `<p class="note">시세를 못 찾은 종목 ${noPx}개는 캡처에 있던 평가액 그대로예요.</p>` : ''}
   <section class="card"><div class="spread"><h2>자산 구성</h2><div class="row" role="tablist"><button type="button" class="chip" data-donut="asset" aria-pressed="${donutMode === 'asset'}">자산</button><button type="button" class="chip" data-donut="div" aria-pressed="${donutMode === 'div'}">배당</button></div></div><div id="donutBox">${donutMode === 'asset' ? donutHtml(rows, { mode: 'asset', center: money(T.total, cur, fx) }) : '<p class="cap">배당 기록을 모으는 중…</p>'}</div>
-    <h3 class="h3" style="margin-top:14px">영역·업종·나라로 묶어 보기</h3><div id="mixBox">${mixHtml(rows, mixBy)}</div>${overlapLine(rows)}</section>
+    <h3 class="h3" style="margin-top:14px">영역·업종·나라로 묶어 보기</h3><div id="mixBox">${mixHtml(rows, mixBy)}</div>${overlapLine(rows)}${weeklyCheck(rows, judgmentFor(scope).j)}</section>
   <details class="card poscard"><summary class="spread"><h2>종목 ${rows.filter((r) => !r.isCash).length}개 <span class="cap">눌러서 펼치기</span></h2>${a ? '<button class="btn small" type="button" id="toUp">새 캡처 올리기</button>' : ''}</summary><div class="scroll"><table class="stack pos five"><thead><tr><th>종목</th><th class="r">비중</th><th class="r">평가액</th><th class="r">수익률</th><th class="r">오늘</th></tr></thead><tbody>
       ${rows.map((r) => (r.isCash ? `<tr><td data-l="종목">${esc(r.name)}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td></td><td></td></tr>`
     : `<tr class="prow" data-k="${esc(r.key)}" tabindex="0"><td data-l="종목">${esc(r.name)}${String(r.key).startsWith('X_') ? ' <span class="pill warn">시세 없음</span>' : ''}</td><td data-l="비중" class="r num">${pct(r.weight)}</td><td data-l="평가액" class="r">${money(r.value, cur, fx)}</td><td data-l="수익률" class="r num ${dcls(r.plPct)}">${r.plPct == null ? '' : chg(r.plPct)}</td><td data-l="오늘" class="r num ${dcls(r.dayPct)}">${r.dayPct == null ? '' : chg(r.dayPct, 2)}</td></tr>
