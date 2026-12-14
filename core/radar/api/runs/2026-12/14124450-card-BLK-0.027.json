@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-14T12:44:50+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-04-14-BLK",
+ "usd": 0.0266,
+ "sec": 87.2,
+ "tokens_in": 2061,
+ "tokens_out": 1037,
+ "tokens": {
+  "in": 1437,
+  "out": 1037,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "BLK 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1437,
+   "out": 1037,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0266
+  }
+ ]
+}

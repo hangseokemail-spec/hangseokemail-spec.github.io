@@ -1,42 +1,9 @@
 {
- "at": "2026-12-14T11:55:50+09:00",
+ "at": "2026-12-14T12:52:00+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-08-04-GILD",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0298,
-   "sec": 81.8
-  },
-  {
-   "key": "2026-01-29-BX",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0207,
-   "sec": 77.2
-  },
-  {
-   "key": "2026-02-05-COP",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0266,
-   "sec": 96.0
-  },
-  {
-   "key": "2026-08-04-NVO",
+   "key": "2026-08-04-PFE",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -44,62 +11,95 @@
    "check_ok": true,
    "errors": [],
    "usd": 0.0271,
-   "sec": 80.6
+   "sec": 86.8
   },
   {
-   "key": "2026-10-13-WFC",
+   "key": "2023-05-13-MUFG",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": false,
    "errors": [
-    "같은 숫자 11% 3회"
+    "같은 숫자 1조 3회"
    ],
-   "usd": 0.0247,
-   "sec": 92.2
+   "usd": 0.028,
+   "sec": 70.7
   },
   {
-   "key": "2026-06-24-COST",
+   "key": "2025-11-19-BABA",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0336,
-   "sec": 94.8
+   "usd": 0.0295,
+   "sec": 91.8
   },
   {
-   "key": "2026-03-02-TTE",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 1,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1315,
-   "sec": 103.3
-  },
-  {
-   "key": "2026-04-13-GS",
+   "key": "2026-04-14-BLK",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0224,
-   "sec": 84.1
+   "usd": 0.0266,
+   "sec": 87.2
+  },
+  {
+   "key": "2026-08-05-LLY",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0317,
+   "sec": 97.2
+  },
+  {
+   "key": "2026-02-03-SAN",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0213,
+   "sec": 79.2
+  },
+  {
+   "key": "2026-02-11-SHOP",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0237,
+   "sec": 84.6
+  },
+  {
+   "key": "2026-04-15-MS",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0258,
+   "sec": 81.0
   }
  ],
  "stop": "",
- "day_usd": 1.145,
- "month_usd": 11.29,
+ "day_usd": 1.359,
+ "month_usd": 11.504,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.04,
-  "sec_per_card": 88.8
+  "usd_per_card": 0.027,
+  "sec_per_card": 84.8
  }
 }
