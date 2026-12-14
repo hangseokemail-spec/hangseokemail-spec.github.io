@@ -11,10 +11,12 @@ core/a/LIMIT.json 의 until(KST)이 지금 뒤면, 그 사이에 도는 A 몫(co
 
 규칙:
   · until 이 비었거나 지났으면 아무것도 안 함.
-  · 오늘(KST) 그 job 시각이 until 보다 앞이고 days 에 오늘이 들면 대상 — 이미 지난 시각도 넣는다
-    (한도는 보통 실패를 본 뒤에 표시되므로, 12/14처럼 새벽 몫을 아침에 넘김).
+  · 오늘(KST) 그 job 시각이 지났고(at ≤ 지금) until 보다 앞이며 days 에 오늘이 들면 대상 — 아직 안 온 몫은 그 시각이 되어야 쓴다
+    (미리 쓰면 즉시 깨운 B가 할 일이 없고 제 시각엔 다시 안 깨움 — 12/14 두 번째 시각). 이미 지난 시각도 넣는다
+    (한도는 보통 실패를 본 뒤에 표시되므로, 12/14처럼 새벽 몫을 아침에 넘김). LIMIT.json `since`가 있으면 그보다 앞선 몫은 뺀다
+    (오후에 한도가 걸려도 아침에 A가 끝낸 몫을 다시 안 넘기게).
+  · signal-watch는 이 일감을 _run 뒤에 쓴다 → 커밋·푸시된 다음 회차가 B를 깨움(푸시 전에 B가 깨어 못 보는 일 막기).
   · 같은 이름 파일이 core/b/inbox · inbox/done · inbox/hold 어디든 있으면 다시 쓰지 않는다.
-  · job 시각이 아직 안 왔으면 '할 때'를 그 시각으로 둬 B가 미리 하지 않게 한다.
 """
 import argparse, datetime as dt, json, os, sys
 
@@ -32,15 +34,33 @@ def _load(p, d):
 def parse_t(s):
     if not s:
         return None
+    s = str(s).strip().replace('KST', '').strip().replace(' ', 'T')
+    if s.endswith('Z'):
+        s = s[:-1] + '+00:00'
     try:
-        t = dt.datetime.fromisoformat(str(s).strip().replace(' ', 'T'))
+        t = dt.datetime.fromisoformat(s)
     except ValueError:
         return None
     return t if t.tzinfo else t.replace(tzinfo=KST)
 
 
+def limit(hub):
+    """(until, since, 경고) — 파일이 깨졌거나 until 글자를 못 읽으면 경고 글."""
+    p = os.path.join(hub, 'core', 'a', 'LIMIT.json')
+    if not os.path.exists(p):
+        return None, None, ''
+    d = _load(p, None)
+    if not isinstance(d, dict):
+        return None, None, 'core/a/LIMIT.json을 JSON으로 못 읽음 — A 몫 넘김 꺼짐'
+    raw = str(d.get('until') or '').strip()
+    u = parse_t(raw)
+    if raw and not u:
+        return None, None, f'core/a/LIMIT.json until 시각을 못 읽음({raw[:40]}) — 예 2026-12-15T20:00+09:00'
+    return u, parse_t(d.get('since')), ''
+
+
 def limit_until(hub, now):
-    u = parse_t(_load(os.path.join(hub, 'core', 'a', 'LIMIT.json'), {}).get('until'))
+    u = limit(hub)[0]
     return u if u and now < u else None
 
 
@@ -58,6 +78,7 @@ def plan(hub, now):
     until = limit_until(hub, now)
     if not until:
         return []
+    since = limit(hub)[1]
     now = now.astimezone(KST)
     day = now.date()
     out = []
@@ -68,10 +89,10 @@ def plan(hub, now):
         except Exception:  # noqa: BLE001
             continue
         days = job.get('days')
-        if days and day.weekday() not in days:
+        if days is not None and day.weekday() not in days:
             continue
         at = dt.datetime.combine(day, dt.time(hh, mm), KST)
-        if at >= until:
+        if at >= until or at > now or (since and at < since):
             continue
         name = fname(day, job)
         if not jid or exists(hub, name):
@@ -82,8 +103,8 @@ def plan(hub, now):
 
 def body(job, at, now, lim):
     day = at.strftime('%Y%m%d')
-    when = '바로' if at <= now else f'{at:%Y-%m-%d %H:%M} KST 이후'
-    todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day)}' for i, t in enumerate(job.get('todo', []), 1))
+    when = '바로'
+    todo = '\n'.join(f'  {i}. {t.replace("<날짜>", day).replace("<날짜-iso>", at.date().isoformat())}' for i, t in enumerate(job.get('todo', []), 1))
     return (f'# A한도 넘김 — {job.get("name", job["id"])} ({at:%m/%d})\n'
             f'- 보낸 곳: hq(서버 signal-watch · a_handoff.py)\n'
             f'- 할 때: {when}\n'
@@ -99,6 +120,9 @@ def body(job, at, now, lim):
 
 def run(hub, now, dry=False, say=print):
     wrote = []
+    warn = limit(hub)[2]
+    if warn:
+        say('A한도 넘김 경고:', warn)
     lim = limit_until(hub, now)
     for name, job, at in plan(hub, now):
         p = os.path.join(hub, 'core', 'b', 'inbox', name)

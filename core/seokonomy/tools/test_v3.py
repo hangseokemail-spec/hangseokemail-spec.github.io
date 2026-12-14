@@ -223,11 +223,11 @@ class WeekPackTest(unittest.TestCase):
             sh = os.path.join(tmp, 'research', 'www', 'sheets')
             os.makedirs(sh)
             with open(os.path.join(sh, '20261210.html'), 'w', encoding='utf-8') as f:
-                f.write('<html><title>t</title><h1>AI가 <b>값</b>을\n흔든다</h1></html>')
+                f.write('<html><!-- <h1>옛</h1> --><title>t</title><h1>AI가 <b>값</b>을\n흔든다 &amp; 끝</h1></html>')
             with open(os.path.join(sh, '20261213.html'), 'w', encoding='utf-8') as f:   # 다음 주(일) — 빠져야 함
                 f.write('<h1>x</h1>')
             rw = W.research_week(tmp, SAT)
-            self.assertEqual(rw['sheets'], [{'date': '2026-12-10', 'title': 'AI가 값을 흔든다', 'url': 'https://research.seoks.app/#d20261210'}])
+            self.assertEqual(rw['sheets'], [{'date': '2026-12-10', 'title': 'AI가 값을 흔든다 & 끝', 'url': 'https://research.seoks.app/#d20261210'}])
             self.assertNotIn('sheets', p['research'])   # 공개 묶음엔 내용 없음
         finally:
             shutil.rmtree(tmp, ignore_errors=True)

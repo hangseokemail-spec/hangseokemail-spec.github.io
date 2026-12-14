@@ -1,6 +1,6 @@
 name: 서버 밖 심박(서버 커밋 3시간 끊김)
 # 12/14 수신기 판정 2(B 편지 20261214-1341 — 뮤즈·Dot '감시자를 감시하는 고리'): 서버가 통째로 멈추면 서버 안 watchdog·경보도 같이 멈춘다.
-# 매시 한 번, 공개 커밋 기록만 보고 지난 3시간 안에 서버 커밋(메시지에 '서버')이 하나도 없으면 실패 → GitHub 실패 메일이 석스님께.
+# 매시 한 번, 공개 커밋 기록만 보고 지난 3시간 안에 서버 커밋(첫 줄에 '(서버)'·'(서버 …)' — 서버 실행기 꼴)이 하나도 없으면 실패 → GitHub 실패 메일이 석스님께.
 # 키·비밀값 없음(GITHUB_TOKEN 읽기만). 체크아웃 안 함 — API 한 번(많아야 세 쪽), 몇 초.
 on:
   schedule:
@@ -23,7 +23,8 @@ jobs:
           HOURS: "3"
         run: |
           python3 - <<'PY'
-          import datetime as dt, json, os, sys, urllib.request
+          import datetime as dt, json, os, re, sys, time, urllib.error, urllib.request
+          SRV = re.compile(r'\(서버[ )]')
           h = float(os.environ['HOURS'])
           now = dt.datetime.now(dt.timezone.utc)
           since = (now - dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -33,10 +34,18 @@ jobs:
               url = f"https://api.github.com/repos/{os.environ['REPO']}/commits?sha=main&since={since}&per_page=100&page={page}"
               req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
                                                          'Accept': 'application/vnd.github+json'})
-              rows = json.load(urllib.request.urlopen(req, timeout=30))
+              for k in range(3):   # GitHub API 잠깐 오류(5xx·연결)는 두 번 더 — 서버 멈춤과 섞이지 않게
+                  try:
+                      rows = json.load(urllib.request.urlopen(req, timeout=30))
+                      break
+                  except (urllib.error.URLError, TimeoutError) as e:
+                      if k == 2 or (isinstance(e, urllib.error.HTTPError) and e.code < 500):
+                          print(f'::warning::GitHub API 못 읽음({e}) — 서버 판정 못 함, 이번은 넘어감')
+                          sys.exit(0)
+                      time.sleep(10)
               n += len(rows)
               for r in rows:
-                  if '서버' in r['commit']['message'].split('\n', 1)[0]:
+                  if SRV.search(r['commit']['message'].split('\n', 1)[0]):
                       last = r['commit']['committer']['date']
                       break
               if last or len(rows) < 100:

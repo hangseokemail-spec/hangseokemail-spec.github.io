@@ -39,12 +39,24 @@ assert '- 할 때: 바로' in txt and '20261214.html' in txt and '- 급함: 즉�
 assert H.plan(d, t('2026-12-14T08:30')) == []; ok += 1
 os.rename(os.path.join(d, 'core', 'b', 'inbox', names[0]), os.path.join(d, 'core', 'b', 'inbox', 'done', names[0]))
 assert H.plan(d, t('2026-12-14T09:00')) == []; ok += 1
-# 5) 전날 밤 표시(until 다음날 05:00) → 04:35·04:50만, 아직 안 온 시각은 '할 때'가 그 시각
+# 5) 전날 밤 표시(until 다음날 05:00) → 00:10엔 아무것도(미리 안 씀), 04:40엔 04:35만, 04:55엔 04:50 더
+d = hub('2026-12-15T05:00Z')   # Z 꼴도 읽음(= 14:00 KST)
 d = hub('2026-12-15T05:00+09:00')
-names = H.run(d, t('2026-12-15T00:10'), say=lambda *a: None)
-assert names == ['20261215-0435-A한도-grok.md', '20261215-0450-A한도-digest.md'], names; ok += 1
-txt = open(os.path.join(d, 'core', 'b', 'inbox', names[0]), encoding='utf-8').read()
-assert '- 할 때: 2026-12-15 04:35 KST 이후' in txt; ok += 1
+assert H.run(d, t('2026-12-15T00:10'), say=lambda *a: None) == []; ok += 1
+assert H.run(d, t('2026-12-15T04:40'), say=lambda *a: None) == ['20261215-0435-A한도-grok.md']; ok += 1
+assert H.run(d, t('2026-12-15T04:55'), say=lambda *a: None) == ['20261215-0450-A한도-digest.md']; ok += 1
+txt = open(os.path.join(d, 'core', 'b', 'inbox', '20261215-0435-A한도-grok.md'), encoding='utf-8').read()
+assert '- 할 때: 바로' in txt; ok += 1
+# 5-1) since — 오후에 걸린 한도는 아침 몫을 안 넘김
+d = hub('2026-12-15T20:00+09:00')
+lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
+json.dump({'until': '2026-12-15 20:00 KST', 'since': '2026-12-15T05:00+09:00'}, open(lp, 'w'))
+assert [n for n, _, _ in H.plan(d, t('2026-12-15T15:00'))] == ['20261215-0547-A한도-research.md']; ok += 1
+# 5-2) Z 꼴·못 읽는 until 경고
+assert H.parse_t('2026-12-15T05:00Z').astimezone(KST).hour == 14; ok += 1
+json.dump({'until': '내일 저녁'}, open(lp, 'w'))
+w = []
+assert H.run(d, t('2026-12-15T15:00'), say=lambda *a: w.append(a)) == [] and w and '못 읽음' in str(w[0]); ok += 1
 # 6) 시험 모드는 파일을 안 씀
 d = hub('2026-12-14T20:00+09:00')
 H.run(d, t('2026-12-14T08:16'), dry=True, say=lambda *a: None)
@@ -53,6 +65,6 @@ assert os.listdir(os.path.join(d, 'core', 'b', 'inbox')) == ['done']; ok += 1
 open(os.path.join(d, 'core', 'a', 'LIMIT.json'), 'w').write('{깨짐')
 assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1
 d = hub('2026-12-14T20:00+09:00')
-json.dump({'jobs': [{'id': 'x'}, {'at': '05:00'}, {'id': 'y', 'at': '06:00', 'days': [6]}]}, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w'))
-assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1  # 12/14는 월(0) — days [6]은 빠짐
+json.dump({'jobs': [{'id': 'x'}, {'at': '05:00'}, {'id': 'y', 'at': '06:00', 'days': [6]}, {'id': 'z', 'at': '06:00', 'days': []}]}, open(os.path.join(d, 'core', 'a', 'HANDOFF.json'), 'w'))
+assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1  # 12/14는 월(0) — days [6]·[]는 빠짐
 print(f'a_handoff 시험 {ok}/{ok} 통과')

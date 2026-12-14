@@ -26,6 +26,7 @@
 """
 import datetime as dt
 import glob
+import html as _html
 import json
 import os
 import re
@@ -531,10 +532,10 @@ def research_week(ledger, sat):
         f = next((x for x in (os.path.join(base, ymd + '.html'), os.path.join(base, d + '.html')) if os.path.isfile(x)), None)
         if not f:
             continue
-        html = open(f, encoding='utf-8', errors='ignore').read()
+        html = re.sub(r'<!--.*?-->', '', open(f, encoding='utf-8', errors='ignore').read(), flags=re.S)
         m = (re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S | re.I) or re.search(r'<h2[^>]*>(.*?)</h2>', html, re.S | re.I)
              or re.search(r'<title[^>]*>(.*?)</title>', html, re.S | re.I))
-        title = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', m.group(1))).strip()[:160] if m else ''
+        title = re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip()[:160] if m else ''
         rows.append({'date': d, 'title': title, 'url': RESEARCH_URL + '#d' + ymd})
     if not rows:
         return {'missing': f'그 주 하루 1장 없음(seoks-ledger research/www/sheets, {week_days(sat)[0]}~{sat.isoformat()})'}

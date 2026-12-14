@@ -5,7 +5,7 @@
   signal_watch.py run  [--dry] [--hub 폴더] [--state 폴더] [--now ISO]   새 편지 처리(서버 작업 signal-watch가 부름)
   signal_watch.py idle [--hub …] [--state …]                            할 일이 없으면 0(실행기 skip_if용), 있으면 1
   signal_watch.py show [--hub …] [--state …]                            장부 요약
-  core/a/LIMIT.json(계정 A 한도 표시) 중이면 A 몫(core/a/HANDOFF.json)을 B 일감으로 먼저 쓴다(a_handoff.py, 12/14).
+  core/a/LIMIT.json(계정 A 한도 표시) 중이면 A 몫(core/a/HANDOFF.json)을 B 일감으로 쓴다(편지 처리 뒤 — 다음 회차가 깨움)(a_handoff.py, 12/14).
   --ledger 폴더(seoks-ledger)를 주면 지휘 우편함 command/b-duet/inbox 의 '새편지'로 계정 B 듀엣 루틴도 깨운다(command_watch.py, 12/12).
 
 동작(README core/signal/README.md):
@@ -277,12 +277,12 @@ def run(dry):
         say('신호줄: 다른 감시가 돌고 있음 — 이번은 건너뜀(겹침 막기)')
         return
     try:
-        try:  # A 한도 표시 중이면 A 몫을 B 일감으로 먼저 쓴다(12/14 수신기 판정 1, a_handoff.py) — 같은 회차가 B를 깨움
+        _run(dry, hub, state)
+        try:  # A 한도 표시 중이면 A 몫을 B 일감으로 쓴다(12/14 수신기 판정 1, a_handoff.py) — _run 뒤라 커밋·푸시된 다음 회차가 B를 깨움
             import a_handoff
             a_handoff.run(hub, now_kst(), dry, say)
         except Exception as e:
             say('A한도 넘김 오류(신호줄은 계속):', e.__class__.__name__, str(e)[:160])
-        _run(dry, hub, state)
         if A.ledger:  # 지휘 우편함 b-duet 깨우기(12/12, command_watch.py) — 허브 편지 처리와 따로, 실패해도 신호줄은 그대로
             try:
                 import command_watch

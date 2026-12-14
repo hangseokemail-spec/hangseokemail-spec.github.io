@@ -1,5 +1,5 @@
 {
-  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(없으면 매일). 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다.",
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다.",
   "jobs": [
     {
       "id": "grok",
@@ -20,7 +20,7 @@
       "result": "core/brief/RUN-digest.md가 정한 자리 + 요약 core/b/results/<날짜>/A한도-digest.md",
       "todo": [
         "먼저 `python3 core/brief/tools/today.py --slot digest` — none이면 '할 일 없음'으로 닫는다.",
-        "am이면 `claim.py take brief-digest-<date>-am`을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다."
+        "am이면 `claim.py take brief-digest-<date>-am`(<date>는 RUN-digest.md·today.py가 쓰는 꼴 그대로)을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다."
       ]
     },
     {
