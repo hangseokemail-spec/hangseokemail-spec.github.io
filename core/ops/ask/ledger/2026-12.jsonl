@@ -800,3 +800,5 @@
 {"at": "2026-12-14T22:43:57+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
 {"at": "2026-12-14T22:49:04+09:00", "app": "radar", "job": "watch", "label": "보도자료 문장 고르기", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": true, "in": 24, "out": 307, "cw": 1211, "cr": 0, "usd": 0.003073}
 {"at": "2026-12-14T22:49:09+09:00", "app": "radar", "job": "watch", "label": "위험 요인 새 문단", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": false, "in": 926, "out": 587, "cw": 0, "cr": 0, "usd": 0.007722}
+{"at": "2026-12-14T22:52:03+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 2066, "out": 900, "cw": 0, "cr": 0, "usd": 0.013132}
+{"at": "2026-12-14T22:52:10+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
