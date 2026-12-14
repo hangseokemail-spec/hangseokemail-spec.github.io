@@ -1,0 +1,64 @@
+{
+ "id": "20261214-113301-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261214-113301-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-14T11:35:25+09:00",
+ "finished": "2026-12-14T11:36:07+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "종가 기준 이격을 실시간 현재가와 함께 표시해 서로 다른 시점의 값이 같은 계산처럼 읽힙니다. 다른 종목을 가리키는 문장에도 가격을 붙이고, 달력 조회 실패를 정상으로 처리하므로 자동으로 표시하는 숫자의 기준부터 바로잡아야 합니다. 서버 파일 조회는 승인 요청이 거부되어 제공된 diff만 검토했습니다.",
+  "items": [
+   {
+    "where": "core/wealth/ma_levels.py:compute·phrase, wealth/book.js:maPhrase, wealth/panels.js:tickCard",
+    "issue": "이격은 마지막 종가로 계산하지만 화면은 이를 ‘현재가보다’라고 쓰고 같은 카드에 트리거가 측정한 ‘지금’ 가격을 표시합니다. 장중에는 이격의 크기와 방향이 실제 현재가 기준과 달라질 수 있습니다.",
+    "suggest": "저장된 이격에는 ‘기준일 종가 대비’와 기준일을 표시하세요. 현재가 대비 이격이 필요하면 카드와 알림에 이미 쓰는 같은 시점의 시세로 금액과 비율을 계산하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/wealth/ma_levels.py:run·compute, core/wealth/turn_alert.py:evaluate, wealth/book.js:maPhrase",
+    "issue": "달력 조회 예외가 나면 expect가 비어 모든 날짜가 fresh로 처리됩니다. turn_alert도 expect 없이 계산합니다. 화면은 생성 당시의 fresh만 읽으므로 다음 거래일 갱신 작업이 실패하면 이전 종가를 계속 정상으로 표시합니다.",
+    "suggest": "기준일 확인 실패를 별도 상태로 기록하고 숫자 표시를 막으세요. turn_alert에도 거래일 검증을 적용하고, 화면과 알림에 값을 공급할 때 저장된 asof를 시장별 최신 완료 거래일과 다시 대조하세요. 미래 날짜도 거부하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "wealth/book.js:stockHtml·maNote, core/wealth/test_ma.py:t_annotate",
+    "issue": "종목별 자유 문장에 나오는 모든 이평선에 카드 종목의 가격을 붙입니다. 시험도 ‘S&P500 50일선 위 비율’에 카드 종목의 가격이 삽입되어야 통과하므로, 지수나 다른 종목을 설명하는 문장에 틀린 숫자가 붙습니다.",
+    "suggest": "대상 티커와 이평 기간이 구조화된 트리거에만 자동으로 붙이세요. 다른 대상을 언급하는 자유 문장은 그대로 두고, 시험에서도 해당 문장에 가격이 붙지 않는지 확인하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/wealth/ma_levels.py:compute·_px_file·run, core/wealth/turn_alert.py:evaluate",
+    "issue": "숫자로 변환할 수 없는 종가나 잘못된 압축 시세 날짜 하나가 전체 작업을 중단시킵니다. NaN은 달러 시세에서 계산과 JSON 출력까지 통과할 수 있고, 중복 거래일과 중간의 0 이하 종가는 이평에 포함됩니다. turn_alert도 이 계산을 호출하므로 가격 설명을 붙이는 과정에서 기존 알림 평가가 중단될 수 있습니다.",
+    "suggest": "종목별로 날짜와 유한한 양수 종가를 검증하고 거래일 중복을 검사하세요. 잘못된 종목은 계산 불가로 집계해 경보에 포함하고 나머지 종목은 계속 처리하세요. turn_alert에서는 설명용 계산이 실패해도 기존 알림을 보내도록 하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/wealth/ma_levels.py:targets·annotate, core/wealth/trigger_watch.py:run·ma_line, wealth/book.js:maRec·maNote",
+    "issue": "가격표 대상을 수집할 때는 접두사와 공백을 제거하지만 텔레그램에서 조회할 때는 원래 target을 그대로 씁니다. 접두사가 있는 트리거는 화면에서 가격을 찾아도 알림에서 빠집니다. 시세가 없는 종목은 가격표에 항목 자체가 없어 화면과 알림 모두 ‘시세 없음’ 대신 기존 문구만 남깁니다.",
+    "suggest": "생성과 조회에 동일한 티커 정규화 규칙을 적용하세요. 조회했으나 시세가 없는 종목에는 상태를 저장하고, 대상이 확인된 이평 조건에 그 상태를 표시하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/wealth/ma_levels.py:targets·warn, core/runner/jobs.json:wealth-ma-levels",
+    "issue": "공개 경보에 비공개 보유와 트리거에서 파생된 대상 수·누락 수가 들어가고, 포트 변경 직후에도 공개 커밋이 생길 수 있습니다. 여러 번 비교하면 후보 종목 수의 변화나 포트 변경 시점을 좁힐 수 있습니다.",
+    "suggest": "상세 집계와 즉시 경보는 비공개 장부나 비공개 경로에 저장하세요. 공개 운영 경보가 필요하면 정시 점검에서 작업 상태만 게시하세요.",
+    "severity": "mid",
+    "confidence": 94
+   }
+  ]
+ }
+}
