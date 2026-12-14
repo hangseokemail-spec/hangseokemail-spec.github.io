@@ -369,3 +369,4 @@
 {"kind": "agent", "date": "2026-12-13", "at": "10:56:19", "app": "seoks", "task": "가중치점검", "role": "위원O3 1라운드", "model": "opus", "tokens": 215585, "tools": 12, "ms": 106387, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-13", "at": "10:56:19", "app": "seoks", "task": "가중치점검", "role": "결정 담당(주간)", "model": "fable", "tokens": 197369, "tools": 12, "ms": 92075, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-13", "at": "10:56:19", "app": "seoks", "task": "가중치점검", "start": "10:48", "end": "10:56", "edition": "자동", "late_min": null, "missing": null, "note": "주간 점검 유지 v3. 위원회 요청 2건(umcsent_src·aaii_hist, 5/5), 등록·넣기·빼기 없음. 2라운드 토큰은 SendMessage 이어가기라 따로 안 잡힘. 12/6 월간 점검 기록 없음"}
+{"kind": "run", "date": "2026-12-14", "at": "18:59:11", "app": "brief", "task": "소화-pm", "start": "18:55", "end": "18:59", "edition": null, "late_min": null, "missing": 1, "note": "B 대행"}
