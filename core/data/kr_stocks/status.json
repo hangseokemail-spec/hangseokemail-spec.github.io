@@ -1,11 +1,15 @@
 {
- "made": "2026-12-14T03:11+09:00",
- "mode": "fill",
+ "made": "2026-12-14T20:20+09:00",
+ "mode": "daily",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.4,
+ "calls": 2953,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-15T19:09:05+09:00"
+ },
+ "minutes": 14.8,
  "universe": {
   "live": 2771,
   "ready": 2771,
@@ -14,25 +18,30 @@
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
-  "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
-  "fails": 0,
+  "daily": 2767,
+  "daily_new": 2767,
+  "adjusted": 3,
+  "filled": 3,
+  "fill_rows": 15594,
+  "pages": 2798,
+  "fails": 1,
   "skipped_time": 0
  },
- "fails": [],
+ "fails": [
+  {
+   "k": "001527",
+   "err": "빈 응답"
+  }
+ ],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 5.6,
  "shadow": {
   "today": {
    "day": "2026-12-14",
-   "n": 841,
-   "match": 456,
-   "rate": 0.5422,
-   "diff_n": 385,
+   "n": 836,
+   "match": 482,
+   "rate": 0.5766,
+   "diff_n": 354,
    "top": [
     {
      "k": "218410",
@@ -42,18 +51,18 @@
      "pct": 5.82
     },
     {
+     "k": "000990",
+     "d": 20261214,
+     "kiwoom": 79600,
+     "stock_px": 76200.0,
+     "pct": 4.46
+    },
+    {
      "k": "000500",
      "d": 20261211,
      "kiwoom": 248500,
      "stock_px": 239000.0,
      "pct": 3.97
-    },
-    {
-     "k": "000880",
-     "d": 20261207,
-     "kiwoom": 93100,
-     "stock_px": 89800.0,
-     "pct": 3.67
     },
     {
      "k": "036930",
@@ -77,13 +86,6 @@
      "pct": 3.31
     },
     {
-     "k": "078930",
-     "d": 20261207,
-     "kiwoom": 91800,
-     "stock_px": 89000.0,
-     "pct": 3.15
-    },
-    {
      "k": "454910",
      "d": 20261211,
      "kiwoom": 60300,
@@ -103,13 +105,20 @@
      "kiwoom": 181500,
      "stock_px": 176500.0,
      "pct": 2.83
+    },
+    {
+     "k": "080220",
+     "d": 20261211,
+     "kiwoom": 52000,
+     "stock_px": 50600.0,
+     "pct": 2.77
     }
    ]
   },
   "days": 12,
-  "rate_7d": 0.5488,
+  "rate_7d": 0.5537,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 b652cd31"
 }
