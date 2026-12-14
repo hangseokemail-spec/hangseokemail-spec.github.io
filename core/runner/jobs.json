@@ -3844,7 +3844,7 @@
    "cron": [
     "45 4 * * *",
     "15 5 * * *",
-    "0 6 * * *"
+    "40 5 * * *"
    ],
    "skip_if": "python3 core/grok/pull_main.py --check",
    "cmd": [
@@ -3876,7 +3876,7 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정",
-   "note": "12/14 금융고리 2차: 계정 A 받기 예약(04:35)이 한도로 실패하면 본판이 inbox에 남아 아침 소화에 X가 빠짐 → 04:45부터 서버가 합침(x_evening 같은 주소 하나)·inbox→done·score 수치(평가 글은 A 몫, evaluated false). A가 먼저 옮겼으면 skip_if로 아무것도 안 함. 마감판(-close)은 grok-close-digest.",
+   "note": "12/14 금융고리 2차: 계정 A 받기 예약(04:35)이 한도로 실패하면 본판이 inbox에 남아 아침 소화에 X가 빠짐 → 04:45부터 서버가 합침(x_evening 같은 주소 하나)·inbox→done·score 수치(평가 글은 A 몫, evaluated false). A가 먼저 옮겼으면 skip_if로 아무것도 안 함. 마감판(-close)은 grok-close-digest. · 마지막 회차 05:40 = 아침 소화 digest-build(05:50) 앞(Dot 5: 늦게 합치면 소화에 안 들어감).",
    "need_1201": "아니오",
    "where_why": "그록 본판 합침"
   },

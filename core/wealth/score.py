@@ -454,6 +454,8 @@ def build_feed(L, hub, C):
     score = {sid: {k: v for k, v in s.items() if k != 'rows'} for sid, s in S.items()}
     return S, {
         'v': 1, 'asof': today, 'weights_asof': {sid: (S[sid] or {}).get('asof') for sid in SCOPES},
+        # 이 재료가 본 포트 버전(port.json v) — 신선도(fresh_inputs)가 지금 포트와 견줌(12/14 금융고리 2차, Dot·피클·뮤즈 '버전 도장')
+        'port_v': (_load(os.path.join(L, 'wealth', 'db', 'port.json'), {}) or {}).get('v'),
         'headline': head, 'lines': lines, 'score': score,
         'cards': cards, 'alerts': raw, 'defense': defense(hub),
         'schedule': [x for x in sched if isinstance(x, dict) and str(x.get('date') or '') >= today][:12],

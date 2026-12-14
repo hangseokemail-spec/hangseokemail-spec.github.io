@@ -89,6 +89,10 @@ def check(L, hub, t=None):
         if os.path.exists(os.path.join(L, 'wealth', 'db', 'port.json')) and (pat is None or pat > t + dt.timedelta(hours=1)):
             bad.append(('wealth/db/port.json', None, 0, 'port.json 변경 시각(at)이 없거나 미래 — 포트 연동 시각 검사를 못 함(아스트라 2차 7)'))
         elif pat and (t - pat).total_seconds() > PORT_GRACE * 60:
+            pv = (B.load(os.path.join(L, 'wealth', 'db', 'port.json'), {}) or {}).get('v')
+            fv = (B.load(os.path.join(L, 'wealth', 'feed.json'), {}) or {}).get('port_v')
+            if pv is not None and fv is not None and fv != pv:   # 버전 도장이 있으면 시각보다 먼저 본다
+                bad.append(('wealth/feed.json', None, 0, f'wealth-score — 판단 재료가 옛 포트 버전(v{fv}, 지금 v{pv})을 봄'))
             for rel, job in PORT_DEP:
                 fs = sorted(glob.glob(os.path.join(L, rel)))
                 if fs and _has_time(fs[-1]) and _when(fs[-1]) < pat - dt.timedelta(minutes=1):
