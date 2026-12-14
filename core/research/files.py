@@ -14,7 +14,8 @@
   sweep   월요일 아침 장(05:47) 뒤: 반영완료 밖 PDF 중 '이번 주 월요일 0시(KST) 전에 받은' 것을 드라이브 휴지통으로(deletefile, 30일 되살림)
           — 일·월 아침 장이 주중 못 실은 것 중 중요한 것을 먼저 썼으니 남은 것은 버림 (research-sweep, 월 07:15)
   untrash 하루 1장이 링크한 원문이 휴지통에 있으면 되살림(Drive API trashed=false) — 12/15: 12/14 장이 07:15 sweep 뒤(08:38)에 나와 그 장 원문 10편이 버려졌던 일 막음. file 앞에 늘 돎
-  logsync 장부 research/하루1장_기록.md → 드라이브 글로벌/<YYYY>/<MM>/하루1장_기록.md(덮어쓰기) — 클로드 드라이브 커넥터는 있는 파일에 덧붙이지 못해서(12/15 석스님 "구글 드라이브에 쓸 수 있게 조치하고")
+  logsync 장부 research/하루1장_기록.md → … 와 인용 목록(반영완료/인용_목록.md — 장마다 번호 → 원문 링크, 반영완료 밖이면 ⚠)
+          장부 research/하루1장_기록.md → 드라이브 글로벌/<YYYY>/<MM>/하루1장_기록.md(덮어쓰기) — 클로드 드라이브 커넥터는 있는 파일에 덧붙이지 못해서(12/15 석스님 "구글 드라이브에 쓸 수 있게 조치하고")
   restore 12/12 밤 report-global이 리포트함 반영완료/글로벌로 옮겨 버린 원문을 글로벌 원래 자리로 되돌림(한 번, 장부 reports/global/index.json의 path)
 장부(비공개 seoks-ledger): research/files.jsonl (옮김·버림·되돌림 한 줄씩).
 
@@ -123,6 +124,37 @@ def cmd_logsync(a):
         print('(시험) 기록 →', dest); return
     x = drive.rclone(['copyto', src, '@R:' + dest], box=False, timeout=120)
     print('하루 1장 기록 → 드라이브', 'ok' if x.returncode == 0 else '실패 ' + drive.err(x))
+    cite_index(a)
+
+
+RF_RE = re.compile(r'<a class="rf" href="https://drive\.google\.com/file/d/([A-Za-z0-9_-]{20,})/view"[^>]*>(\d+)</a>')
+
+
+def cite_index(a):
+    """인용 목록 — 하루 1장마다 번호 → 원문 이름·자리·링크. 드라이브 글로벌/반영완료/인용_목록.md (12/15 석스님 "인용된것들은 따로 폴더 만들어서 잘 관리하고..그래야 원본 링크를 열어 확인할 수 있으니까")."""
+    where = {it.get('ID'): it for it in listing()}
+    lines = ['# 하루 1장 인용 원문 목록', '',
+             '하루 1장(research.seoks.app)의 주홍 번호가 가리키는 원문. 모두 이 폴더(반영완료/<YYYY-MM>/)에 두고 버리지 않는다.',
+             '서버 research-file이 장이 바뀔 때·매일 07:05 다시 만든다. ⚠ 줄은 반영완료 밖이거나 찾지 못한 원문(다음 회차가 되살리기·옮기기를 다시 시도).', '']
+    miss = 0
+    for p in sorted(glob.glob(os.path.join(a.ledger, 'research', 'www', 'sheets', '[0-9]*.html')), reverse=True):
+        d = os.path.basename(p)[:8]
+        refs = RF_RE.findall(open(p, encoding='utf-8', errors='ignore').read())
+        if not refs:
+            continue
+        lines += [f'## {d[:4]}-{d[4:6]}-{d[6:]}', '']
+        for fid, no in refs:
+            it = where.get(fid)
+            ok = bool(it and in_done(it))
+            miss += 0 if ok else 1
+            name = it['Name'] if it else '(목록에 없음 — 휴지통이거나 다른 폴더)'
+            lines.append(f"- {no}. {'' if ok else '⚠ '}[{name}](https://drive.google.com/file/d/{fid}/view)")
+        lines.append('')
+    tmp = os.path.join(a.ledger, 'research', '.cite_index.md')
+    open(tmp, 'w', encoding='utf-8').write('\n'.join(lines))
+    x = drive.rclone(['copyto', tmp, '@R:' + GLOBAL + '/' + DONE + '/인용_목록.md'], box=False, timeout=120)
+    os.remove(tmp)
+    print(f"인용 목록 → 드라이브 {'ok' if x.returncode == 0 else '실패 ' + drive.err(x)} · 반영완료 밖 {miss}편")
 
 
 def week_start(t=None):
@@ -188,6 +220,7 @@ def cmd_selftest(a):
     assert week_start(dt.datetime(2026, 12, 14, 7, 15, tzinfo=KST)).day == 14
     assert ym_of({'Name': '20261211_스티펠_x.pdf'}) == '2026-12'
     assert ID_RE.findall('<a href="https://drive.google.com/file/d/1AbcDEFghiJKLmnopQRstu-_xyz/view">') == ['1AbcDEFghiJKLmnopQRstu-_xyz']
+    assert RF_RE.findall('<a class="rf" href="https://drive.google.com/file/d/1AbcDEFghiJKLmnopQRstu-_xyz/view" target="_blank" rel="noopener">3</a>') == [('1AbcDEFghiJKLmnopQRstu-_xyz', '3')]
     assert got_at({'ModTime': '2026-12-11T07:30:00Z'}) < dt.datetime(2026, 12, 14, tzinfo=KST)
     print('selftest 통과')
 
