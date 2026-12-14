@@ -211,11 +211,13 @@ def px(t, hub=HUB):
 
 
 KR_RE = re.compile(r'^[0-9][0-9A-Z]{5}(\.K[SQ])?$')
+LAG_MAX_DAYS = 4
 
 
 def is_kr(t):
-    """국내 상장(6자리 코드·.KS·.KQ)인가."""
-    return bool(KR_RE.match((t or '').upper()))
+    """국내 상장(6자리 코드·.KS·.KQ 꼬리)인가 — beta.py·ma_levels.py와 같은 판정."""
+    t = (t or '').upper()
+    return t.endswith(('.KS', '.KQ')) or bool(KR_RE.match(t))
 
 
 def lag1(a, m):
@@ -226,7 +228,8 @@ def lag1(a, m):
     for d, _ in a:
         while j + 1 < len(ms) and ms[j + 1][0] < d:
             j += 1
-        if j >= 0:
+        # 지수 자료가 끊긴 구간은 옛 값을 끌어 쓰지 않음(주말+연휴까지 4일 안만 — 12/14 두 번째 시각)
+        if j >= 0 and (d - ms[j][0]).days <= LAG_MAX_DAYS:
             out.append((d, ms[j][1]))
     return out
 

@@ -531,7 +531,19 @@ def t_beta():
     ok(1.35 <= bt['AAA']['qqq'] <= 1.65, f'고베타 값 범위 ({bt["AAA"]["qqq"]})')
     ok(0.3 <= bt['BBB']['qqq'] <= 0.5 and bt['BBB']['qqq_6m'] is not None, f'저베타·6개월 보조 ({bt["BBB"]["qqq"]})')
     ok(bt['CCC.KS']['basis'] == '원화' and 0.95 <= bt['CCC.KS']['qqq'] <= 1.05, f'국내 상장 원화 기준·1일 시차 ({bt["CCC.KS"]["qqq"]})')
-    ok(bt['CCC.KS'].get('lag') == 1 and abs(bt['CCC.KS']['qqq_same'] or 0) < 0.3, f'같은 날짜 베타는 참고로만 ({bt["CCC.KS"].get("qqq_same")})')
+    ok(bt['CCC.KS'].get('lag') == 1 and bt['CCC.KS'].get('qqq_same') is not None and abs(bt['CCC.KS']['qqq_same']) < 0.3,
+       f'같은 날짜 베타는 참고로만 ({bt["CCC.KS"].get("qqq_same")})')
+    # 시차 맞춤: 미국만 쉰 날·한국만 쉰 날·주말 뒤·첫 미국 값 전·지수 끊김(4일 넘음)
+    us = {'2026-03-02': 1.0, '2026-03-03': 2.0, '2026-03-05': 4.0, '2026-03-06': 5.0, '2026-03-20': 9.0}
+    kr = {d: 0 for d in ('2026-03-02', '2026-03-03', '2026-03-04', '2026-03-06', '2026-03-09', '2026-03-13', '2026-03-23')}
+    got = BE.lag1(kr, us)
+    ok(got == {'2026-03-03': 1.0, '2026-03-04': 2.0, '2026-03-06': 4.0, '2026-03-09': 5.0, '2026-03-23': 9.0},
+       f'1일 시차: 앞선 마지막 미국 거래일, 4일 넘게 끊기면 뺌 ({got})')
+    import ask_api as AA
+    da = lambda s: dt.date.fromisoformat(s)  # noqa: E731
+    got2 = dict(AA.lag1([(da(d), 0) for d in sorted(kr)], [(da(d), v) for d, v in us.items()]))
+    ok({str(k): v for k, v in got2.items()} == got, 'ask_api·beta.py 시차 맞춤이 같음')
+    ok(all(AA.is_kr(t) for t in ('CCC.KS', '069500', '0271B0', '005930.KQ')) and not any(AA.is_kr(t) for t in ('AAPL', 'BRK.B', 'QQQ')), '국내 상장 판정')
 
 
 def t_ack_http(tmp):

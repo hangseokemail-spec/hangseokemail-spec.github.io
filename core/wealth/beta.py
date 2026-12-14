@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 
+LAG_MAX_DAYS = 4
 CANDS = ['SPY', 'QQQ', 'SMH', 'SOXX', 'CIBR', 'HACK', 'XLK', 'XLV', 'XLP', 'XLU', 'SCHD', 'VIG', 'USMV', 'SPLV',
          'SHY', 'SGOV', 'BIL', 'VGSH', 'IEF', 'TLT', 'GLD']
 
@@ -58,7 +59,8 @@ def lag1(a, m):
     for d in sorted(a):
         while j + 1 < len(ms) and ms[j + 1] < d:
             j += 1
-        if j >= 0:
+        # 지수 자료가 끊긴 구간은 옛 값을 끌어 쓰지 않음(주말+연휴까지 4일 안만 — 12/14 두 번째 시각)
+        if j >= 0 and (dt.date.fromisoformat(d[:10]) - dt.date.fromisoformat(ms[j][:10])).days <= LAG_MAX_DAYS:
             out[d] = m[ms[j]]
     return out
 
