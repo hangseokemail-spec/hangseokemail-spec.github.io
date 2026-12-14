@@ -371,7 +371,10 @@ def earn_judge_item():
         sym, d = r.get('symbol'), r.get('date')
         if sym not in held or not d:
             continue
-        gap = (DAY - dt.date.fromisoformat(d)).days
+        try:
+            gap = (DAY - dt.date.fromisoformat(str(d)[:10])).days
+        except ValueError:   # 한 줄 날짜가 틀려도 검사 전체가 깨지지 않게(12/14 제미나이 두 번째 시각)
+            continue
         if -2 <= gap < 0:
             soon += 1
             continue
@@ -383,12 +386,17 @@ def earn_judge_item():
             asked += 1
             v = raw('seoks-ledger', f'wealth/votes/{sym}.json') or {}
             try:
+                at_k = dt.datetime.fromisoformat(str(st[k]))
+                at_k = at_k if at_k.tzinfo else at_k.replace(tzinfo=KST)
+            except (TypeError, ValueError):
+                at_k = None
+            try:
                 vt = dt.datetime.fromisoformat(str(v.get('at')))
                 vt = vt if vt.tzinfo else vt.replace(tzinfo=KST)
-                fresh_vote = vt >= dt.datetime.fromisoformat(st[k]) - dt.timedelta(minutes=5)
+                fresh_vote = bool(at_k) and vt >= at_k - dt.timedelta(minutes=5)
             except Exception:
                 fresh_vote = False
-            if not fresh_vote and NOW - dt.datetime.fromisoformat(st[k]) > dt.timedelta(hours=12):
+            if not fresh_vote and (at_k is None or NOW - at_k > dt.timedelta(hours=12)):
                 late += 1
         elif gap >= 3:
             late += 1   # 실적 뒤 첫 종가가 지났는데 표결 일감이 안 나감(3일 — 금요일 휴장이 끼어도 오경보 없게, 페이블 2차 6)
