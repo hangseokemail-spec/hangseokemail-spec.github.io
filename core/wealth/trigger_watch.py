@@ -270,14 +270,20 @@ def quotes(hub, L, syms, t):
             pass
     except Exception as e:  # noqa: BLE001
         print(f'시세 풀 못 읽음: {type(e).__name__}')
+    def _fresh(k):   # 지표 날짜 키가 STALE_DAYS 안인가(12/14 금융고리 2차 — 지표 시리즈가 멈춰도 옛 값으로 판정하던 빈 곳)
+        try:
+            return (t.date() - dt.date.fromisoformat(str(k)[:10])).days <= STALE_DAYS
+        except ValueError:
+            return False
     br = B.load(os.path.join(hub, 'core', 'series', 'us_breadth.json'), {}) or {}
-    if br.get('data'):
+    if br.get('data') and _fresh(max(br['data'])):
         q['ind']['a50'] = ((br['data'][max(br['data'])] or {}).get('spx') or {}).get('a50')
     q['ind']['top_score'] = ((B.load(os.path.join(hub, 'chart', 'data', 'market_turn.json'), {}) or {}).get('turn') or {}).get('top_score')
     se = (B.load(os.path.join(hub, 'core', 'series', 'us_sentiment.json'), {}) or {}).get('data') or {}
     for k in sorted(se, reverse=True):
         if se[k].get('fg') is not None:
-            q['ind']['fg'] = se[k]['fg']
+            if _fresh(k):
+                q['ind']['fg'] = se[k]['fg']
             break
     vb = q['bars'].get('^VIX')
     if vb:
