@@ -1,0 +1,19 @@
+{
+ "id": "20261214-gpt-port-flow-verify",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "review",
+ "kind": "code",
+ "job": "code_review",
+ "want": "json",
+ "timeout_min": "30",
+ "title": "포트 연동·금융 앱 순환 고리 최종 점검 — 아스트라",
+ "prompt": "너는 석스 금융 앱 '순환 고리' 최종 점검의 아스트라 자리다(페이블 자리도 같은 안건을 따로 본다). 석스님 12/14: \"모든 앱의 순환 로직 … 절대로 빵구 나면 안되. 모든 앱은 항상 최신 데이터로 … 반복 작업 정량은 다 코드로\".\nB가 방금 한 일(허브 main에 있음):\n- core/wealth/port_sync.py(새): 장부 wealth/db/holdings.json 하나를 원본으로 → wealth/db/port.json(버전·지문·티커) 파생 → 지문이 바뀐 때만 커밋 → 실행기 after로 9개 작업 깨움 + 판단이 옛 보유를 보는 계좌에 판단 요청(같은 지문 1번).\n- core/wealth/fresh_inputs.py(새): 판단·추천 재료 11개 + port.json 신선도 → 늦으면 hq 경보 하루 1번.\n- core/radar/watch_numbers.py held_tickers: port.json 먼저.\n- core/runner/jobs.json: 새 작업 wealth-port-sync·wealth-fresh, 9개 작업에 \"after\": [\"wealth-port-sync:changed\"], wealth-perf after wealth-daily:changed(after_skip_why cron).\n- 실행기 동작: core/runner/runner.py 531~720줄(watch_check·after·pending), 1140~1152줄(last_pushed).\n- 흐름 표: core/b/results/20261214/포트연동.md · 금융고리-요약.md, 고리 뽑기 core/tools/flow_graph.py.\n찾을 것(코드를 직접 읽고): ① 빵구 — 포트가 바뀌었는데 어떤 앱이 끝내 옛 포트를 보는 경로(첫 실행·커밋 실패·감시 첫 기록만 하는 동작·after 6시간 창·min_gap/max_per_day·not_during 등) ② 같은 변경이 두 번 돌거나 판단 요청이 쌓이는 경로 ③ 끊긴 고리(실적→레이더→TOP100·브리프→판단 기준→자산관리사)에서 옛 데이터를 읽는 곳 ④ 실패해도 조용한 곳 ⑤ 공개 저장소에 보유가 새는 곳. \nJSON으로: {\"seat\":\"아스트라\",\"findings\":[{\"where\":\"파일:줄 또는 작업 이름\",\"problem\",\"scenario\":\"구체적으로 어떻게 터지나\",\"fix\":\"고칠 방법 한 줄\",\"severity\":\"high|mid|low\"}],\"ok\":[\"문제없다고 본 것\"]}. 추측이면 [추정]. 최대 12개, 심각한 것 먼저.",
+ "files": [
+  "core/wealth/port_sync.py",
+  "core/wealth/fresh_inputs.py",
+  "core/radar/watch_numbers.py",
+  "core/tools/flow_graph.py",
+  "core/b/results/20261214/포트연동.md"
+ ]
+}

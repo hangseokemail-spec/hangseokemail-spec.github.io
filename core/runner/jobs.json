@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-13 20:30 KST",
+ "updated": "2026-12-14 09:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -506,7 +506,11 @@
    "where_why": "비공개 장부(seoks-ledger) 보유·판단을 서버 사본에서만 읽음 — 공개 저장소엔 섞인 티커 목록만",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리, JSON 몇 개)",
-   "note": "O-picker-내종목차트(12/11 20:13 석스님 \"내가 가진 종목이나 너가 추천한 애들은 차트 만들어줘 … etf도\"): 보유·추천·Active ETF 공통 상위 30·주요 ETF 묶음을 섞은 한 목록(chart/db/watch_auto.json, 출처 칸 없음·쌓기만)을 만들고 universe.json에 auto:true로 끼움. 시세·분석은 다음 chart-daily(06:35)가 함께 — TOP10·순위·시장 폭·채점 밖. 보유·비중은 출력·커밋 메시지에 쓰지 않음. 코드·토큰 0. B 실행기 12/11"
+   "note": "O-picker-내종목차트(12/11 20:13 석스님 \"내가 가진 종목이나 너가 추천한 애들은 차트 만들어줘 … etf도\"): 보유·추천·Active ETF 공통 상위 30·주요 ETF 묶음을 섞은 한 목록(chart/db/watch_auto.json, 출처 칸 없음·쌓기만)을 만들고 universe.json에 auto:true로 끼움. 시세·분석은 다음 chart-daily(06:35)가 함께 — TOP10·순위·시장 폭·채점 밖. 보유·비중은 출력·커밋 메시지에 쓰지 않음. 코드·토큰 0. B 실행기 12/11",
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(Picker 자동 차트 종목)"
   },
   {
    "name": "chart-sayo-flags",
@@ -9279,7 +9283,8 @@
     "12,42 * * * *"
    ],
    "after": [
-    "thesis-cards"
+    "thesis-cards",
+    "wealth-port-sync:changed"
    ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/wealth/score.py\" run --ledger . --hub \"$RUNNER_HUB\" --data /srv/seoks/state/radar-data"
@@ -9313,7 +9318,8 @@
      ]
     }
    ],
-   "note": "O-hq-점선면(12/9 B 일감 '비중 서버로 간단히', 석스님 12/8 20:06 \"비중은 그냥 서버로 넘겨도 되\"): ① 자산관리사 화면이 POST /api/wealth/weights로 보낸 비중(레이더 API가 자료 폴더 wealth/in/pending.json에 둠) → 비공개 장부 wealth/weights/latest.json·<해-W주>.json(같은 비중이면 안 씀, 전략실이 더 늦게 고친 장부는 안 덮음) ② latest.json 채점(미국 계좌·가족 전체 따로 — 반도체 3분의 1 이상·상품 하나 25% 이하·개별주 하나 20% 이하) → wealth/score.json ③ 판단 재료 wealth/feed.json(채점 문장·보유 종목 경보·논리 카드 상태·방어 단계·일정 wealth/schedule.json) → 자료 폴더로 복사해 GET /api/wealth/feed. 토큰 0, 금액 없음, 출력에 종목·비중 안 찍음. 공개 허브에는 아무 숫자도 안 씀"
+   "note": "O-hq-점선면(12/9 B 일감 '비중 서버로 간단히', 석스님 12/8 20:06 \"비중은 그냥 서버로 넘겨도 되\"): ① 자산관리사 화면이 POST /api/wealth/weights로 보낸 비중(레이더 API가 자료 폴더 wealth/in/pending.json에 둠) → 비공개 장부 wealth/weights/latest.json·<해-W주>.json(같은 비중이면 안 씀, 전략실이 더 늦게 고친 장부는 안 덮음) ② latest.json 채점(미국 계좌·가족 전체 따로 — 반도체 3분의 1 이상·상품 하나 25% 이하·개별주 하나 20% 이하) → wealth/score.json ③ 판단 재료 wealth/feed.json(채점 문장·보유 종목 경보·논리 카드 상태·방어 단계·일정 wealth/schedule.json) → 자료 폴더로 복사해 GET /api/wealth/feed. 토큰 0, 금액 없음, 출력에 종목·비중 안 찍음. 공개 허브에는 아무 숫자도 안 씀",
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(비중 채점·판단 재료 feed)"
   },
   {
    "name": "wealth-book",
@@ -9363,6 +9369,82 @@
     }
    ],
    "note": "12/10 B 일감 '자산관리사 2판 ① 장부·입력·화면'(석스님 12/10 13:14~13:25 \"계좌 구성은 데이터베이스에 담아두고 매일매일 기록해\"): 작업 줄을 장부 wealth/db(accounts·holdings·changes.jsonl)에 같은 규칙(캡처=replace, 거래·메시지=delta 이동평균)으로 적용 → 장부(판단·알림·성적표 포함)로 거울을 다시 만들어 GET /api/wealth/book이 읽음. 토큰 0, 출력에 종목·수량 안 찍음. 작업 줄이 없으면 거울만 갱신(장부 판단이 바뀌면 화면에 반영)"
+  },
+  {
+   "name": "wealth-port-sync",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/15 * * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/db/holdings.json",
+      "wealth/db/accounts.json"
+     ],
+     "bypass_cap": true
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/port_sync.py"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/wealth/port_sync.py\" run --ledger . --data /srv/seoks/state/radar-data --hub \"$RUNNER_HUB\"",
+    "python3 \"$RUNNER_HUB/core/wealth/port_sync.py\" audit --ledger . --data /srv/seoks/state/radar-data || true"
+   ],
+   "timeout_min": 2,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/db/port.json",
+     "wealth/db/port_events.jsonl"
+    ],
+    "message": "자산관리사 포트 버전 {kst_date} {kst_hm}(서버 wealth-port-sync — 원본 holdings.json이 바뀜)"
+   },
+   "where": "server",
+   "where_why": "포트 원본(비공개 장부 holdings.json) 지문이 바뀐 때만 port.json 버전을 올려 커밋 → after 'wealth-port-sync:changed'를 단 금융 작업을 한 번에 깨움",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 몇 개)",
+   "need_1201": "아니오",
+   "note": "12/14 B 일감 20261214-0937 포트 연동(석스님 09:35 \"포트 반영 시키면 … 모든 걸 연동\") — 한 원본 → 한 파생본(port.json) → 변경 이벤트. 지문 같으면 아무것도 안 씀(두 번 안 돎), owner.py 선점 wealth-port:v<N>(파일만)."
+  },
+  {
+   "name": "wealth-fresh",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "20 9,13,20 * * *"
+   ],
+   "cmd": [
+    "python3 core/wealth/fresh_inputs.py run --ledger \"$RUNNER_TMP/ledger\" --hub ."
+   ],
+   "timeout_min": 2,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "자산관리사 재료 늦음 경보(서버 wealth-fresh) {kst_date} {kst_hm}"
+   },
+   "where": "server",
+   "where_why": "판단·추천 재료(장부·허브 파일 11개 + 포트 파생본)의 시각 칸을 보고 늦으면 하루 한 번 hq 경보 — 보유 없이 파일 이름·나이만",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 몇 개)",
+   "need_1201": "아니오",
+   "note": "12/14 B 일감 20261214-0937 덧붙임 B(석스님 09:39 \"자산관리사는 언제나 최신 정보 … 비어 있는 곳 체크\")"
   },
   {
    "name": "wealth-judge-req",
@@ -9415,7 +9497,11 @@
    "mem_mb": 40,
    "mem_src": "추정",
    "need_1201": "아니오",
-   "note": "12/10 B 일감 '자산관리사 2판 ①': 화~토 07:30 KST(미국 종가 뒤) daily/<날짜>.json — 그날 보유 + 종가 + 평가액(원래 통화, 환율 저장 안 함) + 최근 1년 주당 배당·수익률. 국내 개별주처럼 px 파일이 없는 종목은 종가 빈칸(세기만)"
+   "note": "12/10 B 일감 '자산관리사 2판 ①': 화~토 07:30 KST(미국 종가 뒤) daily/<날짜>.json — 그날 보유 + 종가 + 평가액(원래 통화, 환율 저장 안 함) + 최근 1년 주당 배당·수익률. 국내 개별주처럼 px 파일이 없는 종목은 종가 빈칸(세기만)",
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(하루 장부(오늘 날짜 다시))"
   },
   {
    "name": "wealth-turn",
@@ -9538,7 +9624,11 @@
    "note": "자산관리사 방아쇠(JUDGE.md 1·4·5절, 30분마다): ① 보유 종목 실적 D-1 미리 적기 일감·발표 날 21:00 알림·D+1 미국 종가 뒤 표결 일감 ② 약정(wealth/why/ 확정) 코드 조건 닿음 → 확정 문장 그대로 인용 알림(상한 밖)+표결 ③ 논리 카드 닿음 → 그 축 보유 종목 표결 ④ 판단 90일 → 조용히 판단 요청 ⑤ 표결(wealth/votes/) 보유 안 함 2표 → 즉시 알림+대안, 풀림 3표 보유·평균 40% 아래. 공개 일감 본문엔 보유 없이(장부 wealth/turn/*_req/ 참조)",
    "where": "server",
    "need_1201": "아니오",
-   "nice": 10
+   "nice": 10,
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 방아쇠·판단 일감)"
   },
   {
    "name": "wealth-scoreboard",
@@ -9597,7 +9687,14 @@
    "mem_mb": 60,
    "mem_src": "추정(보유·추천 종목 일봉)",
    "need_1201": "아니오",
-   "note": "석스님 12/11 10:54 일감 1·2('내가 시장을 이기나' 성적표 + 추천 모델 포트 누적 기록): ① 계좌별·모아보기 보유 기준 일간 수익률(전날 보유×오늘 가격 — 입금·출금 제외) 시간가중 누적 vs SPY·QQQ·추천 포트 → wealth/score/daily.jsonl·summary.json ② 모델 포트 picks(model_action·물어보기 '산다/일부')·blank-<범위>-<방향>(백지 포트)·path-<계좌>-<방향>('당신 길')을 추천 뒤 첫 미국장 종가 체결·배당 재투자로 → wealth/model/<포트>/nav·trades.jsonl, summary.json, pending.jsonl ③ 행동 기록 did 채점 5·21거래일. 매 회차 장부 첫날부터 다시 계산해 통째로 씀(빠진 날 자동 채움). 이름 wealth-score는 이미 비중 채점 작업이 써서 wealth-perf. 거울은 wealth-book이 perf 칸으로 실음. 토큰 0, 출력에 종목·비중·금액 없음 ④ 일감 3 달력: 보유·추천·물어본 기업 실적일(core/data/earnings_cal.json)·FOMC·CPI(event_odds)·트리거 다시 볼 날 30일 → wealth/cal.json(거울 cal 칸), 내일 실적이면 알림 줄 kind cal(텔레그램은 '내일 실적 일정 있음'만, 웹 푸시에 종목)"
+   "note": "석스님 12/11 10:54 일감 1·2('내가 시장을 이기나' 성적표 + 추천 모델 포트 누적 기록): ① 계좌별·모아보기 보유 기준 일간 수익률(전날 보유×오늘 가격 — 입금·출금 제외) 시간가중 누적 vs SPY·QQQ·추천 포트 → wealth/score/daily.jsonl·summary.json ② 모델 포트 picks(model_action·물어보기 '산다/일부')·blank-<범위>-<방향>(백지 포트)·path-<계좌>-<방향>('당신 길')을 추천 뒤 첫 미국장 종가 체결·배당 재투자로 → wealth/model/<포트>/nav·trades.jsonl, summary.json, pending.jsonl ③ 행동 기록 did 채점 5·21거래일. 매 회차 장부 첫날부터 다시 계산해 통째로 씀(빠진 날 자동 채움). 이름 wealth-score는 이미 비중 채점 작업이 써서 wealth-perf. 거울은 wealth-book이 perf 칸으로 실음. 토큰 0, 출력에 종목·비중·금액 없음 ④ 일감 3 달력: 보유·추천·물어본 기업 실적일(core/data/earnings_cal.json)·FOMC·CPI(event_odds)·트리거 다시 볼 날 30일 → wealth/cal.json(거울 cal 칸), 내일 실적이면 알림 줄 kind cal(텔레그램은 '내일 실적 일정 있음'만, 웹 푸시에 종목)",
+   "after": [
+    "wealth-daily:changed"
+   ],
+   "after_skip_why": [
+    "cron"
+   ],
+   "port_link": "12/14 포트 연동 — 포트 변경으로 wealth-daily가 오늘 장부를 다시 쓰면 성적표도 다시(07:30 정기 daily 뒤엔 07:50 정기로 충분해 건너뜀)"
   },
   {
    "name": "wealth-turn-bt",
@@ -9706,7 +9803,11 @@
    "note": "자산관리사 걸어 둔 트리거 감시(JUDGE.md 9절, 석스님 12/10 13:41 \"도저히 모를 수가 없게\"): 장부 wealth/triggers.json(대기) 조건(가격대·이격·52주 고점 대비·VIX·시장 폭·공포탐욕·꼭지 점수·EPS 하향)을 미국 장중 15분·장외 08:10·18:10에 확인 → 발동이면 강 알림 줄(웹 푸시 본문에 행동, 텔레그램 '행동 알림' 5분 뒤 한 번 더, hq inbox *-wealth-행동알림.md로 수신기 PushNotification). '봤음'(POST /api/wealth/ack) 전까지 하루 한 번 다시(최대 3일). release 닿으면 해제, until 지나면 만료",
    "where": "server",
    "need_1201": "아니오",
-   "nice": 10
+   "nice": 10,
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(걸어 둔 트리거·행동 알림)"
   },
   {
    "name": "wealth-co-need",
@@ -9768,7 +9869,11 @@
    "mem_mb": 40,
    "mem_src": "추정(Finviz CSV 5,500행 + JSON 몇 개)",
    "need_1201": "아니오",
-   "note": "12/11 B 일감 자산관리사-TOP100연결·150(석스님 10:54 \"top100과 링크 … 없으면 새로 하나 만들어서 채워줘. 이건 자동으로 … 시총으로 150위 정도까지만\"): core/wealth/co_need.py — ① 장부 wealth/co/need.json(보유 개별 기업 + 살아 있는 추천 + 30일 안 물어본 기업, tier top100/ext150/out·rep·link) → 자료 폴더 wealth/co_links.json(화면 링크용) ② 보고서 없는 150위 안 기업은 B inbox TOP100-<티커>-새보고서(실행: API — SEC·Finviz), 150위 밖 보유는 장부 wealth/co/req/<id>.json + inbox 자산관리사-비공개보고서-<id>(티커 없음). 하루 최대 3장, 한 기업 한 번(wealth/co/kicked.json). 토큰 0, 출력은 개수만"
+   "note": "12/11 B 일감 자산관리사-TOP100연결·150(석스님 10:54 \"top100과 링크 … 없으면 새로 하나 만들어서 채워줘. 이건 자동으로 … 시총으로 150위 정도까지만\"): core/wealth/co_need.py — ① 장부 wealth/co/need.json(보유 개별 기업 + 살아 있는 추천 + 30일 안 물어본 기업, tier top100/ext150/out·rep·link) → 자료 폴더 wealth/co_links.json(화면 링크용) ② 보고서 없는 150위 안 기업은 B inbox TOP100-<티커>-새보고서(실행: API — SEC·Finviz), 150위 밖 보유는 장부 wealth/co/req/<id>.json + inbox 자산관리사-비공개보고서-<id>(티커 없음). 하루 최대 3장, 한 기업 한 번(wealth/co/kicked.json). 토큰 0, 출력은 개수만",
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 회사 TOP100 보고서 필요 목록)"
   },
   {
    "name": "wealth-beta",
@@ -9794,7 +9899,11 @@
    "note": "자산관리사 베타(JUDGE.md 10절 — 공격은 고베타, 수비는 저베타): 보유 + 후보(축 감시 목록·주요 ETF) 1년·6개월 일간 베타, QQQ·SPY 대비, 국내 상장은 원화 기준(지수×KRW=X) → wealth/beta.json",
    "where": "server",
    "need_1201": "아니오",
-   "nice": 10
+   "nice": 10,
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 베타)"
   },
   {
    "name": "wealth-etf-look",
@@ -9822,7 +9931,11 @@
    "need_1201": "아니오",
    "nice": 10,
    "note": "12/11 일감 '자산관리사 ETF 속 노출': 장부 보유 ETF(QQQM·SMH·SOXX·KODEX·TIGER·KoAct)의 공개 구성 종목·비중 → 장부 wealth/etf_look.json(보유·수량·계좌는 안 씀). 국내 운용사가 막히면 같은 지수를 따르는 미국 ETF로 '어림' 표시. 호출 사이 3초(삼성은 Cloudflare 429가 쉬움). 일요일 밤이라 평일 아침 발행과 겹치지 않음. 화면은 거울 etf_look을 읽어 '속까지'를 계산",
-   "cron_why": "12/11 석스님 ETF 누르면 속 보기 — 판단(07:30) 뒤 추천에 새로 든 미국 ETF도 받게 화~토 07:55 한 번 더"
+   "cron_why": "12/11 석스님 ETF 누르면 속 보기 — 판단(07:30) 뒤 추천에 새로 든 미국 ETF도 받게 화~토 07:55 한 번 더",
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(ETF 속 노출)"
   },
   {
    "name": "radar-candidates",
@@ -10235,7 +10348,11 @@
    "mem_mb": 90,
    "mem_src": "추정(표준 라이브러리 — 10-K 본문 2MB를 HTMLParser로 한 번에)",
    "need_1201": "아니오",
-   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침 · 12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): 맨 앞에 review_plan.py plan(코드, 0원 — period/ 훑어 검토 일감·단계 상태 갱신, 실패해도 본 작업 계속)을 붙이고, period 갱신(top100-earn-watch가 core/radar/period/index.json을 바꿀 때 — 회사 분기가 실제로 바뀔 때만 커밋됨) 뒤에도 깨어 plan→watch_numbers(s1 끝 표시)가 돌게 함. 결과 core/radar/review(일감·index) 커밋. enabled는 건드리지 않음."
+   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침 · 12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): 맨 앞에 review_plan.py plan(코드, 0원 — period/ 훑어 검토 일감·단계 상태 갱신, 실패해도 본 작업 계속)을 붙이고, period 갱신(top100-earn-watch가 core/radar/period/index.json을 바꿀 때 — 회사 분기가 실제로 바뀔 때만 커밋됨) 뒤에도 깨어 plan→watch_numbers(s1 끝 표시)가 돌게 함. 결과 core/radar/review(일감·index) 커밋. enabled는 건드리지 않음.",
+   "after": [
+    "wealth-port-sync:changed"
+   ],
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(레이더 보유 종목 우선)"
   },
   {
    "name": "radar-mu-shadow",

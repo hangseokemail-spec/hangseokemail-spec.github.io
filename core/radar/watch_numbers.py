@@ -503,10 +503,13 @@ def _walk_tickers(o, out, key=None):
 
 
 def held_tickers(L):
-    """seoks-ledger wealth/weights/latest.json + thesis/beliefs.json 안 티커(집합). 목록은 출력·기록하지 않는다."""
+    """seoks-ledger wealth/db/port.json(보유 원본 파생) + wealth/weights/latest.json + thesis/beliefs.json 안 티커(집합). 목록은 출력·기록하지 않는다."""
     out = set()
     if not L:
         return out
+    port = jl(os.path.join(L, 'wealth', 'db', 'port.json'))  # 12/14 포트 한 원본(core/wealth/port_sync.py 파생본) 먼저
+    if isinstance(port, dict) and isinstance(port.get('tickers'), list):
+        out.update(x for x in port['tickers'] if isinstance(x, str) and TK.match(x))
     for rel in (('wealth', 'weights', 'latest.json'), ('thesis', 'beliefs.json')):
         o = jl(os.path.join(L, *rel))
         if o is not None:
