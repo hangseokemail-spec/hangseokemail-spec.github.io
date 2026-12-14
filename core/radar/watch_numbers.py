@@ -519,10 +519,36 @@ def held_tickers(L):
     return out
 
 
+def _memo_lines(p):
+    """메모 파일 줄들 — 깨진 줄만 건너뜀(아스트라 2차 5: 한 줄 오류로 파일 전체를 버리지 않게). → (줄, 깨진 수)"""
+    out, bad = [], 0
+    try:
+        raw = open(p, encoding='utf-8').read().splitlines()
+    except OSError:
+        return [], 1
+    for l in raw:
+        if not l.strip():
+            continue
+        try:
+            out.append(json.loads(l))
+        except Exception:
+            bad += 1
+    return out, bad
+
+
+def _filed(r):
+    """8-K와 짝 정기 보고서 중 늦은 접수일(todo_auto 창과 같은 기준 — 아스트라 2차 4)."""
+    ds = [x for x in ((r.get('eightk') or {}).get('filed'), (r.get('periodic') or {}).get('filed')) if x]
+    return max(ds) if ds else None
+
+
 def retro_held(L, held, days=14, dry=False):
-    """포트가 바뀌어 새로 보유·관심이 된 종목의 최근 메모(접수 days일 안, 고른 줄 있음, held False)를 소급해
+    """포트가 바뀌어 새로 보유·관심이 된 종목의 최근 메모(늦은 접수일이 days일 안, 고른 줄 있음, held 아님)를 소급해
     Front 재료(_front)·주간 모음에 넣는다 — 12/14 금융고리 2차 ③(페이블 6: 보유 우선이 지난 공시에 소급 안 됨).
-    SEC·API를 다시 부르지 않는다(메모에 이미 있는 줄만). → 소급한 종목 수(목록은 찍지 않음)."""
+    종목마다 창 안의 가장 최근 유효 메모 한 줄(마지막 줄이 고른 것 없음이어도 앞 줄을 봄). SEC·API를 다시 부르지 않는다.
+    기록 순서: Front·주간 모음을 먼저 쓰고 그 뒤 메모 held(아스트라 2차 3 — 중간에 멈추면 다음 회차가 다시 소급).
+    → 소급한 종목 수(목록은 찍지 않음). 깨진 줄 수는 RETRO_BAD에."""
+    RETRO_BAD[0] = 0
     if not L or not held:
         return 0
     d0 = now().date() - dt.timedelta(days=days)
@@ -531,29 +557,37 @@ def retro_held(L, held, days=14, dry=False):
         tk = os.path.basename(p)[:-6]
         if tk.startswith('_') or tk not in held:
             continue
-        try:
-            lines = [json.loads(x) for x in open(p, encoding='utf-8') if x.strip()]
-        except Exception:
-            continue
-        if not lines:
-            continue
-        r = lines[-1]
-        f = (r.get('eightk') or {}).get('filed')
-        if r.get('held') or not r.get('picked') or not f:
-            continue
-        try:
-            if dd(f) < d0:
+        lines, bad = _memo_lines(p)
+        RETRO_BAD[0] += bad
+        r = None
+        for x in reversed(lines):
+            f = _filed(x)
+            try:
+                if not f or dd(f) < d0:
+                    continue
+            except Exception:
                 continue
-        except Exception:
+            if x.get('picked'):
+                r = x
+                break
+        if r is None or r.get('held'):
             continue
         n += 1
         if dry:
             continue
-        r['held'] = True
-        r['held_retro'] = now().isoformat(timespec='seconds')
-        write_memo(L, r, 'auto')
-        write_front(L, r, 'auto')
+        try:   # 페이블 2차 4: 한 종목 메모 모양이 틀려도 회차 전체가 죽지 않게
+            r['held'] = True
+            write_front(L, r, 'auto')
+            r['held_retro'] = now().isoformat(timespec='seconds')
+            write_memo(L, r, 'auto')
+        except Exception as e:
+            n -= 1
+            RETRO_BAD[0] += 1
+            print(f'소급 실패 1곳: {type(e).__name__}', file=sys.stderr)
     return n
+
+
+RETRO_BAD = [0]
 
 
 # ───────────────────────── 한 회사 ─────────────────────────
@@ -741,7 +775,7 @@ def write_memo(L, rec, mode):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     lines = []
     if os.path.exists(p):
-        lines = [json.loads(x) for x in open(p, encoding='utf-8') if x.strip()]
+        lines, _ = _memo_lines(p)   # 깨진 줄은 버리고 다시 씀(아스트라 2차 5)
     lines = [x for x in lines if (x.get('eightk') or {}).get('accn') != rec['eightk']['accn'] or (x.get('periodic') or {}).get('accn') != (rec.get('periodic') or {}).get('accn')]
     lines.append(rec)
     with open(p + '.tmp', 'w', encoding='utf-8') as f:
@@ -936,7 +970,10 @@ def main():
         bad = LOOKUP['tried'] and LOOKUP['failed'] * 2 >= LOOKUP['tried']   # 절반 넘게 조회 실패 = 막힘(빈 할 일로 보지 않음)
         if LOOKUP['failed']:
             print(f"SEC 조회 실패 {LOOKUP['failed']}/{LOOKUP['tried']}")
-        retro = retro_held(L, held_tickers(L), a.days, dry=True) if L else 0   # 포트 변경 소급(③)도 할 일
+        try:
+            retro = retro_held(L, held_tickers(L), a.days, dry=True) if L else 0
+        except Exception:
+            retro = 0   # 포트 변경 소급(③)도 할 일
         if a.check:
             print('할 일', len(todo), '· 보유 소급', retro)
             sys.exit(0 if not todo and not bad and not retro else 1)
@@ -952,8 +989,8 @@ def main():
     held = held_tickers(L)
     if L and mode == 'auto':
         nr = retro_held(L, held, a.days)
-        if nr:
-            print(f'보유 소급: {nr}곳(최근 메모 → Front 재료)')
+        if nr or RETRO_BAD[0]:
+            print(f'보유 소급: {nr}곳(최근 메모 → Front 재료)' + (f' · 깨진 메모 줄 {RETRO_BAD[0]}(건너뜀)' if RETRO_BAD[0] else ''))
     recs, spent, st_new = [], 0.0, {}
     pub = jl(NOTABLE, {'about': "실적 레이더 회사 한 장 '이번 공시에서 눈에 띈 것' — core/radar/watch_numbers.py(공시 숫자만, 코드 문턱)", 'by': {}})
     for tk in tks:

@@ -33,6 +33,7 @@ EXTERNAL = [
     ('[바깥] Vooy 리서치카드', 'drive', '시트 리서치카드', '15분마다'),
 ]
 FRESH_WORDS = ('asof', 'stale', 'fresh', '신선', '기준일', 'expected', 'age', 'made_at', 'built')
+FRESH_RE = re.compile(r'(?<![A-Za-z_])(?:asof|stale|fresh|expected|age|made_at|built)(?![A-Za-z_])|신선|기준일')   # 낱말 경계(아스트라 2차 10 — message·page 속 age 안 셈)
 SCRIPT = re.compile(r'((?:core|chart|stock|brief|radar|tools|seokonomy)/[\w/\-.]+\.(?:py|sh|mjs|js))')
 SKIP_PATHS = {'core/b/inbox', 'core/signal/hq/inbox', 'core/claims', 'core/ops/done', 'wealth/alerts.jsonl'}
 
@@ -117,8 +118,11 @@ def watched(j, repo, path):
         if w.get('repo', j.get('repo')) != repo:
             continue
         for p in w.get('paths') or ['**']:
-            q = p.replace('/**', '').replace('**', '')
-            if not q or path.startswith(q) or q.startswith(path):
+            q = p.replace('/**', '').replace('**', '').rstrip('/')
+            if '*' in q:
+                q = q.split('*')[0].rstrip('/')
+            # 경로 마디 경계로만(아스트라 2차 8: data/raw 와 data/raw_old를 같은 것으로 보지 않게)
+            if not q or path == q or path.startswith(q + '/') or q.startswith(path + '/'):
                 return True
     return False
 
@@ -178,7 +182,7 @@ def nodes(J, E):
         cmd = ' '.join(j.get('cmd') or [])
         out.append({'job': j['name'], 'n_in': len(es),
                     'linked': sorted({e['from'] for e in es if e['how'] != 'cron'}), 'cron_only': sorted({e['from'] for e in es if e['how'] == 'cron'}),
-                    'fresh_check': any(w in t for w in FRESH_WORDS), 'swallow': ('|| echo' in cmd or '|| true' in cmd), 'cron': j.get('cron') or []})
+                    'fresh_check': bool(FRESH_RE.search(t)), 'swallow': ('|| echo' in cmd or '|| true' in cmd), 'cron': j.get('cron') or []})
     return out
 
 

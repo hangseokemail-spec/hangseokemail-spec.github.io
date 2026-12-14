@@ -72,23 +72,52 @@ def fix_trigger(x):
     out = []
     r = x.get('release')
     if r is not None and not isinstance(r, dict):
-        if str(r).strip():
-            x['release_note'] = str(r)
+        if str(r).strip():   # 있던 메모는 이어 붙임(페이블 2차 9)
+            x['release_note'] = (str(x['release_note']) + ' / ' if x.get('release_note') else '') + str(r)
         x.pop('release')
         out.append('트리거 release 글 → release_note')
     return out
 
 
+IND_T = ('vix', 'a50', 'fg', 'top_score')
+
+
+def _num(v):
+    try:
+        return float(v) == float(v)
+    except (TypeError, ValueError):
+        return False
+
+
+def cond_ok(c, target):
+    """trigger_watch.check가 실제로 잴 수 있는 모양인가(아스트라 2차 2 — type만이 아니라 필요한 숫자·대상까지)."""
+    if not isinstance(c, dict):
+        return False
+    ty = c.get('type')
+    if target in IND_T:
+        return _num(c.get('value')) and c.get('op', '>=') in ('>=', '<=', '>', '<') if ty in (None, 'indicator') else ty == 'manual'
+    if ty == 'manual':
+        return True
+    if ty in ('price_above', 'price_below', 'from_high', 'eps_cut'):
+        return _num(c.get('value'))
+    if ty == 'price_range':
+        return _num(c.get('lo')) and _num(c.get('hi')) and float(c['lo']) <= float(c['hi'])
+    if ty == 'ma_gap':
+        return _num(c.get('value')) and str(c.get('ma', 200)) in ('50', '200') and c.get('op', '>=') in ('>=', '<=', '>', '<')
+    return False   # indicator인데 대상이 지표가 아님·모르는 type
+
+
 def bad_conds(j):
-    """잴 수 없는 cond(글·type 없음·모르는 type) — id만."""
+    """잴 수 없는 cond·release(글은 fix_trigger가 release_note로 옮긴 뒤) — id만."""
     out = []
     for x in trig_list(j):
-        c = x.get('cond')
         if (x.get('state') or '대기') != '대기':
             continue
-        if not isinstance(c, dict) or c.get('type') not in COND_TYPES:
-            if not (isinstance(c, dict) and x.get('target') in ('vix', 'a50', 'fg', 'top_score') and 'value' in c):
-                out.append(str(x.get('id') or '?'))
+        tg = x.get('target')
+        if not cond_ok(x.get('cond'), tg):
+            out.append(str(x.get('id') or '?'))
+        elif isinstance(x.get('release'), dict) and not cond_ok(x['release'], tg):
+            out.append(str(x.get('id') or '?') + '(release)')
     return out
 
 

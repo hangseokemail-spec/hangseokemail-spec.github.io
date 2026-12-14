@@ -314,9 +314,27 @@ def run(L, hub, data, dry=False, t=None, q=None):
         nfix = sum(len(JL.fix_trigger(x)) for x in trs if isinstance(x, dict))
         if nfix:
             print(f'트리거 모양 고침 {nfix}(글 release → release_note)')
+        nbad = JL.bad_conds(trs)
+        for x in trs:
+            if isinstance(x, dict):
+                x.pop('unmeasurable', None)
+        for x in trs:
+            if isinstance(x, dict) and str(x.get('id') or '?') in {b.split('(')[0] for b in nbad}:
+                x['unmeasurable'] = '코드가 잴 수 없는 조건 — 사람이 확인하거나 판단 쪽이 모양을 고침(JUDGE.md 9절)'
+        if nbad and not dry:   # 영영 안 울리는 트리거를 조용히 두지 않음(아스트라 2차 2) — 공개 편지엔 수만(id에 종목이 섞일 수 있음)
+            B.task_file(hub, 'hq', f'wealth-트리거잴수없음-{t:%m%d}', f"""# 자산관리사 트리거 — 코드가 잴 수 없는 조건 {len(nbad)}개 ({t:%Y-%m-%d})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: hq · 급함: 다음 정기 · 종류: 경보
+- 대기 중 트리거 {len(nbad)}개의 cond/release가 trigger_watch.py 모양이 아니라 자동으로 울리지 않는다(장부 triggers.json `unmeasurable` 칸).
+- 할 일: 판단 쪽(B)이 `python3 core/wealth/judge_lint.py triggers <장부>/wealth/triggers.json`로 보고 모양을 고치거나 `{{type: manual}}`로 바꾼다.
+
+## 막힌 것
+없음
+""", t)
     except Exception as e:
         print(f'트리거 모양 고침 못 함: {type(e).__name__}', file=sys.stderr)
     for x in trs:
+        if not isinstance(x, dict):   # 페이블 2차 7: 글 항목 하나로 회차 전체가 죽지 않게(장부엔 그대로 남김)
+            continue
         st = x.get('state') or '대기'
         tid = str(x.get('id') or '')
         if not tid:
@@ -385,11 +403,19 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 if rec['loud']:
                     loud.append(rid)
         elif st == '발동':
+            if str(x.get('account') or '') in STALE:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
+                x['port_stale'] = PORT_NOTE
+            else:
+                x.pop('port_stale', None)
             if tid in ack or str(B.alert_id('trigger', tid, 'fire')) in ack:
                 if not x.get('acked'):
                     x['acked'] = B.stamp(t)
                 continue
-            f0 = dt.date.fromisoformat(str(x.get('fired_at'))[:10])
+            try:
+                f0 = dt.date.fromisoformat(str(x.get('fired_at'))[:10])
+            except ValueError:   # 손으로 '발동'만 적은 항목(페이블 2차 7) — 오늘 발동으로 채움
+                x['fired_at'] = B.stamp(t)
+                f0 = t.date()
             n = (t.date() - f0).days
             if 1 <= n <= REPEAT_DAYS and x.get('repeated', {}).get(today) is None and t.hour >= 9:
                 rid = B.alert_id('trigger', tid, f'again:{today}')
@@ -398,6 +424,8 @@ def run(L, hub, data, dry=False, t=None, q=None):
                        'title': f'다시 알림({n}/{REPEAT_DAYS}) — 걸어 둔 트리거 {x.get("target")}',
                        'push': f'{x.get("fired_at", "")[:10]}에 발동한 트리거를 아직 확인 안 하셨어요 · 할 일: {x.get("action") or ""} · 앱에서 \'봤음\'을 누르면 멈춤',
                        'url': f'/wealth/#trigger={tid}'}
+                if x.get('port_stale'):
+                    rec['push'] = PORT_NOTE + ' · ' + rec['push']
                 if not dry and B.queue_alert(L, rec):
                     repeat.append(rid)
                 x.setdefault('repeated', {})[today] = rid

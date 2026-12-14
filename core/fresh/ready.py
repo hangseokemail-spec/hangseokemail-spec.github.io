@@ -277,6 +277,15 @@ def brief_items():
 
 
 def feed_items():
+    """항목마다 따로 — 하나가 깨져도 준비표 전체가 죽지 않게(페이블 2차 6)."""
+    for f in (_feed_core, earn_judge_item, seokonomy_item):
+        try:
+            f()
+        except Exception as e:
+            item('feed:' + f.__name__.strip('_'), f'준비표 항목 검사 실패({f.__name__})', '07:15', 'bad', type(e).__name__, None, None, sev='low')
+
+
+def _feed_core():
     """12/14 금융고리 2차(석스님 09:40 "그록·리포트 읽는 정보·브리프·석코노미도 모두 연동"): 브리프·석코노미가 읽는 그록·리서치·레이더 재료와
     보유 실적 → 판단 준비를 아침 표에 올린다. 공개 표라 이름·숫자 없이 수만."""
     ymd = D.replace('-', '')
@@ -289,7 +298,7 @@ def feed_items():
         st, det = 'bad', '본판은 왔는데 받기 예약(04:35)이 안 옮김 — 늦게 왔거나 예약이 놓침, 아침 소화에 X 빠짐'
     else:
         st, det = 'missing', '본판 없음 — 그록 자동화 확인'
-    item('grok_main', '그록 X 본판(core/grok/inbox, 04:30까지)', '04:50', st, det, None, None, sev='mid', used_by='brief 아침 소화')
+    item('grok_main', '그록 X 본판(core/grok/inbox, 04:30까지)', '04:50', st, det, None, 'grok-main-pull' if gi else None, sev='mid', used_by='brief 아침 소화')
     # ② 그록 X 반응 묶음(grok-x-pull 05:40~06:40 — 핫이슈 '시장 반응' 후보). 06:40 회차가 '안 옴'을 써야 정상 — 파일조차 없으면 작업이 안 돈 것
     gx = raw(ROOT_REPO, f'core/agents/grokchat/x/{ymd}.json')
     if gx is None:
@@ -318,8 +327,6 @@ def feed_items():
     item('radar_handoff', '실적 레이더 어닝콜 묶음(브리프 earn 재료)', '07:00',
          'missing' if age is None else ('ok' if age <= 72 else 'bad'),
          f"{age:.0f}시간 전 · {h.get('n')}곳" if age is not None else 'handoff.json 없음', None, 'radar-rebuild', sev='low', used_by='brief,seokonomy')
-    earn_judge_item()
-    seokonomy_item()
 
 
 def seokonomy_item():
@@ -340,6 +347,8 @@ def seokonomy_item():
     pool_at = dt.datetime.combine(sat, dt.time(7, 0), KST)
     miss = pk.get('missing') or []
     st = 'bad' if (md is None or md < pool_at) else 'ok'
+    if st == 'bad' and NOW < at('08:30') and DAY == sat:
+        st = 'wait'   # 페이블 2차 5: pool(07:00)→pack이 아직일 수 있는 토요일 아침엔 기한 전 bad로 치지 않음
     item('seokonomy_pack', '석코노미 재료 묶음(pack)', '08:30', st,
          f"만든 때 {md:%m-%d %H:%M}" if md else '만든 때 모름', None, 'seokonomy-pack', sev='mid', used_by='seokonomy')
     ITEMS[-1]['detail'] += f" · 빠진 재료 {len(miss)}칸" + (' · pool(토 07:00) 앞 묶음' if st == 'bad' else '')
@@ -381,8 +390,8 @@ def earn_judge_item():
                 fresh_vote = False
             if not fresh_vote and NOW - dt.datetime.fromisoformat(st[k]) > dt.timedelta(hours=12):
                 late += 1
-        elif gap >= 2:
-            late += 1   # 실적 뒤 첫 종가가 지났는데 표결 일감이 안 나감
+        elif gap >= 3:
+            late += 1   # 실적 뒤 첫 종가가 지났는데 표결 일감이 안 나감(3일 — 금요일 휴장이 끼어도 오경보 없게, 페이블 2차 6)
     det = f'곧 실적 {soon} · 지난 5일 실적 {past} · 표결 일감 {asked} · 밀림 {late}'
     item('earn_judge', '보유 실적 → 종목 표결 준비(자산관리사·브리프)', '08:10', 'bad' if late else 'ok', det, None, None, sev='mid', used_by='wealth,brief')
 

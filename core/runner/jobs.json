@@ -9723,7 +9723,8 @@
       "wealth/judgments/**"
      ]
     }
-   ]
+   ],
+   "min_gap_min": 10
   },
   {
    "name": "wealth-scoreboard",
@@ -9910,7 +9911,8 @@
       "wealth/judgments/**"
      ]
     }
-   ]
+   ],
+   "min_gap_min": 10
   },
   {
    "name": "wealth-co-need",

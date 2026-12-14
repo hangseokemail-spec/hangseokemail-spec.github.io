@@ -41,6 +41,17 @@ PORT_DEP = [
 PORT_GRACE = 90
 
 
+def _has_time(p):
+    """시각 칸이 시:분까지 있나(날짜만이면 23:59로 어림돼 포트 변경과 견줄 수 없음 — 아스트라 2차 6)."""
+    j = B.load(p) if p.endswith('.json') else None
+    if isinstance(j, dict):
+        for k in ('made', 'at', 'updated', 'asof', 'date'):
+            v = j.get(k)
+            if isinstance(v, str) and len(v) >= 10:
+                return len(v) > 10
+    return False
+
+
 def _when(p):
     """파일 안 시각 칸(made·at·updated·asof) → aware datetime. 없으면 수정 시각."""
     j = B.load(p) if p.endswith('.json') else None
@@ -75,10 +86,12 @@ def check(L, hub, t=None):
         pat = dt.datetime.fromisoformat(str(pa).replace(' KST', '+09:00').replace(' ', 'T')) if pa else None
         if pat and pat.tzinfo is None:
             pat = pat.replace(tzinfo=B.KST)
-        if pat and (t - pat).total_seconds() > PORT_GRACE * 60:
+        if os.path.exists(os.path.join(L, 'wealth', 'db', 'port.json')) and (pat is None or pat > t + dt.timedelta(hours=1)):
+            bad.append(('wealth/db/port.json', None, 0, 'port.json 변경 시각(at)이 없거나 미래 — 포트 연동 시각 검사를 못 함(아스트라 2차 7)'))
+        elif pat and (t - pat).total_seconds() > PORT_GRACE * 60:
             for rel, job in PORT_DEP:
                 fs = sorted(glob.glob(os.path.join(L, rel)))
-                if fs and _when(fs[-1]) < pat - dt.timedelta(minutes=1):
+                if fs and _has_time(fs[-1]) and _when(fs[-1]) < pat - dt.timedelta(minutes=1):
                     bad.append((rel, round((t - _when(fs[-1])).total_seconds() / 3600), 0, f'{job} — 포트가 바뀐 뒤 다시 안 만들어짐'))
     except Exception as e:
         bad.append(('wealth/db/port.json', None, 0, f'포트 변경 시각 못 봄 {type(e).__name__}'))
