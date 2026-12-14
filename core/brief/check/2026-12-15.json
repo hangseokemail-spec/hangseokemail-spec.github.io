@@ -1,8 +1,6 @@
 {
  "ok": false,
  "errors": [
-  "예측 P-brief-2026-12-15-11: 자신감 0.55가 기저율 0.59과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
-  "예측 P-brief-2026-12-15-12: 자신감 0.58가 기저율 0.59과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
   "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
   "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-11 · 12일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
   "[B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-11 · 12일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
@@ -37,22 +35,18 @@
  ],
  "warns": [
   "독자 글에 '분석가' — 만든 과정 이야기면 빼기",
-  "독자 글에 '기자' — 만든 과정 이야기면 빼기",
-  "[B] front.preds[0]: 확신과 평소 확률(clim 0.59)이 10%p 안쪽 — 새 정보가 없는 줄",
-  "[B] front.preds[1]: 이미 참인 예측(persist:true) — 맞히기 쉬운 줄",
-  "[B] front.preds[1]: 확신과 평소 확률(clim 0.59)이 10%p 안쪽 — 새 정보가 없는 줄",
   "[B] front.hot[0].fact[0]: \"HBM\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
   "[B] front.hot[2].fact[1]: \"셧다운\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
   "[B] front.hot[2].fact[3]: \"WTI\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
   "[B] front.hot[6].meaning: \"점도표\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
   "글 기준(긴 문장): '57곳' @ front.hot[2].short.next.t → 70자 넘는 문장 57개 — 가장 긴 곳 front.hot[2].short.next.t(102자)",
-  "fred 지난 값 — DFF 2026-12-10 (기준일 2026-12-14 전날 2026-12-13까지 필요) · feed-macro 다시 깨움"
+  "fred 지난 값 — DFF 2026-12-11 (기준일 2026-12-14 전날 2026-12-13까지 필요) · feed-macro 다시 깨움"
  ],
  "stats": {
   "hot": 10,
   "off_axis": 6,
   "street": 0,
-  "preds": 3,
+  "preds": 1,
   "tokens": 200,
   "checks_b": true,
   "numfill_b": true
@@ -69,7 +63,7 @@
   "predict": "ok",
   "contra": "ok",
   "ifthen": "ok",
-  "preds_n": 3,
+  "preds_n": 1,
   "card_repeat": 0,
   "lead_dup": 0,
   "off_sectors": [
@@ -114,12 +108,12 @@
   "figure_bad": 25,
   "write_lint": 0,
   "fred_late": [
-   "DFF 2026-12-10"
+   "DFF 2026-12-11"
   ]
  },
  "src": "core/brief/hold/2026-12-15",
- "fp": "1d48a2a47d1d52a2",
- "at": "2026-12-15T08:05+09:00",
+ "fp": "08bd34d6bad15eb6",
+ "at": "2026-12-15T08:12+09:00",
  "edition": "2026-12-15",
  "mode": "pre",
  "rehearsal": false
