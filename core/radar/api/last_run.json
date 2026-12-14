@@ -1,105 +1,103 @@
 {
- "at": "2026-12-14T12:52:00+09:00",
+ "at": "2026-12-14T21:55:12+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-08-04-PFE",
+   "key": "2026-01-29-AZN",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0271,
-   "sec": 86.8
+   "usd": 0.023,
+   "sec": 89.2
   },
   {
-   "key": "2023-05-13-MUFG",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": false,
-   "errors": [
-    "같은 숫자 1조 3회"
-   ],
-   "usd": 0.028,
-   "sec": 70.7
-  },
-  {
-   "key": "2025-11-19-BABA",
+   "key": "2026-02-06-TD",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0295,
-   "sec": 91.8
+   "usd": 0.0333,
+   "sec": 105.3
   },
   {
-   "key": "2026-04-14-BLK",
+   "key": "2026-02-19-WMT",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0266,
-   "sec": 87.2
+   "usd": 0.0334,
+   "sec": 96.2
   },
   {
-   "key": "2026-08-05-LLY",
+   "key": "2026-04-14-JNJ",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0317,
-   "sec": 97.2
+   "usd": 0.0265,
+   "sec": 97.8
   },
   {
-   "key": "2026-02-03-SAN",
+   "key": "2026-04-15-BAC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0213,
-   "sec": 79.2
+   "usd": 0.0193,
+   "sec": 74.9
   },
   {
-   "key": "2026-02-11-SHOP",
+   "key": "2026-02-24-HD",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0237,
-   "sec": 84.6
+   "usd": 0.0273,
+   "sec": 96.3
   },
   {
-   "key": "2026-04-15-MS",
+   "key": "2026-04-28-NVS",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0258,
-   "sec": 81.0
+   "usd": 0.0261,
+   "sec": 87.4
+  },
+  {
+   "key": "2026-05-05-HSBC",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0227,
+   "sec": 110.1
   }
  ],
  "stop": "",
- "day_usd": 1.359,
- "month_usd": 11.504,
+ "day_usd": 1.569,
+ "month_usd": 11.714,
  "summary": {
   "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.027,
-  "sec_per_card": 84.8
+  "usd_per_card": 0.026,
+  "sec_per_card": 94.7
  }
 }
