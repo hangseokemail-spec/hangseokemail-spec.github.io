@@ -25,6 +25,7 @@
 """
 import datetime as dt
 import json
+import math
 import os
 import re
 import threading
@@ -284,11 +285,14 @@ def weights(H, hub=HUB, cash=None):
     fx = fx[-1][1] if fx else 1400.0
     agg, unpriced = {}, []
     for cur, amt in ((cash or {}).items() if isinstance(cash, dict) else []):
+        cur = str(cur).upper()
+        if cur not in ('KRW', 'USD'):   # 두 통화만(다른 코드는 1:1 원화로 잘못 셈 — 두 번째 시각)
+            continue
         try:
             v = float(amt or 0) * (fx if cur == 'USD' else 1)
         except (TypeError, ValueError):
             continue
-        if v > 0:
+        if math.isfinite(v) and v > 0:
             a = agg.setdefault(f'CASH_{cur}', {'t': f'CASH_{cur}', 'name': '현금', 'v': 0.0, 'cost': 0.0})
             a['v'] += v
     for rows in H.values():

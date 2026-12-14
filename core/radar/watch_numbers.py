@@ -729,13 +729,28 @@ def write_front(L, rec, mode):
     y, w, _ = t.isocalendar()
     wp = os.path.join(L, 'radar', 'memo', sub, '_week', f'{y}-W{w:02d}.jsonl')
     os.makedirs(os.path.dirname(wp), exist_ok=True)
-    accn = (rec.get('eightk') or {}).get('accn')
-    try:   # 12/14 수신기 판정 4(아스트라 8): 상태 저장 전에 멈췄다 다시 돌아도 같은 접수번호 줄은 한 번만
-        seen = {(x.get('ticker'), x.get('accn')) for x in (json.loads(l) for l in open(wp, encoding='utf-8') if l.strip())}
-    except Exception:
-        seen = set()
+    ek_a, per_a = (rec.get('eightk') or {}).get('accn'), (rec.get('periodic') or {}).get('accn')
+    accn = (ek_a + ('|' + per_a if per_a else '')) if ek_a else None   # _state.json 키와 같게 — 뒤에 나온 10-Q·10-K 줄도 들어가게(두 번째 시각)
+    # 12/14 수신기 판정 4(아스트라 8): 상태 저장 전에 멈췄다 다시 돌아도 같은 접수번호 줄은 한 번만(이번·지난 주 파일, 깨진 줄만 건너뜀)
+    seen, tail_ok = set(), True
+    py, pw, _ = (t - dt.timedelta(days=7)).isocalendar()
+    for q in (wp, os.path.join(L, 'radar', 'memo', sub, '_week', f'{py}-W{pw:02d}.jsonl')):
+        try:
+            raw = open(q, encoding='utf-8').read()
+        except FileNotFoundError:
+            continue
+        if q == wp and raw and not raw.endswith('\n'):
+            tail_ok = False
+        for l in raw.splitlines():
+            try:
+                x = json.loads(l)
+                seen.add((x.get('ticker'), x.get('accn')))
+            except Exception:
+                pass
     if not accn or (rec['ticker'], accn) not in seen:
         with open(wp, 'a', encoding='utf-8') as f:
+            if not tail_ok:
+                f.write('\n')   # 끊긴 마지막 줄에 붙지 않게
             f.write(json.dumps({'at': rec['at'], 'ticker': rec['ticker'], 'accn': accn, 'lines': [p['ko'] for p in rec['picked']]}, ensure_ascii=False) + '\n')
     return fp
 
@@ -836,6 +851,7 @@ def todo_auto(L, sec, cmap, limit, days=10):
     """레이더 명부 회사 중 최근 days일 안 실적 8-K·10-Q·10-K가 있는데 메모에 그 접수번호 짝이 없는 곳.
     창은 8-K와 짝 정기보고서 중 늦은 접수일 기준(아스트라 7 — 8-K 15일 뒤 나온 10-Q도 놓치지 않음)."""
     st = jl(os.path.join(L, 'radar', 'memo', '_state.json'), {}) if L else {}
+    LOOKUP.update(tried=0, failed=0)
     cut = (now().date() - dt.timedelta(days=days))
     out = []
     for tk in universe_tickers():

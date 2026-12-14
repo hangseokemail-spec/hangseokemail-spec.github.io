@@ -267,7 +267,10 @@ def score_scope(sid, sc, C):
 def score_all(W, C):
     out = {}
     for sid in SCOPES:
-        out[sid] = score_scope(sid, W[sid], C) if sid in W else {'name': SCOPES[sid], 'status': '입력 대기'}
+        if sid in W and W[sid].get('empty'):
+            out[sid] = {'name': SCOPES[sid], 'status': '보유 없음', 'src': 'book'}
+        else:
+            out[sid] = score_scope(sid, W[sid], C) if sid in W else {'name': SCOPES[sid], 'status': '입력 대기'}
     return out
 
 
@@ -283,6 +286,9 @@ def rule_lines(S):
         nm = SCOPES[sid]
         if s.get('status') == '입력 대기':
             out.append({'kind': 'rule', 'scope': sid, 'level': 'info', 'text': f'{nm} 비중이 아직 들어오지 않아 이 계좌 묶음은 점검을 비워 둔다.'})
+            continue
+        if s.get('status') == '보유 없음':
+            out.append({'kind': 'rule', 'scope': sid, 'level': 'info', 'text': f'{nm}는 장부에 보유도 예수금도 없어 이 계좌 묶음은 점검을 비워 둔다.'})
             continue
         c = s['checks']
         sm = c['semi_min']
@@ -394,12 +400,13 @@ def book_weights(L, hub):
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import ask_api as A
-    except Exception:  # noqa: BLE001 — 못 읽으면 화면 비중으로
+    except Exception as e:  # noqa: BLE001 — 못 읽으면 화면 비중으로(알리고)
+        print(f'장부 비중 못 만듦(ask_api 읽기): {type(e).__name__}', file=sys.stderr)
         return {}
     accs = (_load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {}) or {}).get('accounts') or []
     us_ids = {a.get('id') for a in accs if isinstance(a, dict) and a.get('kind') == 'overseas'}
     old = load_weights(os.path.join(L, 'wealth', 'weights', 'latest.json'))
-    meta = {r['key']: {x: r[x] for x in ('axis', 'cls') if r.get(x)} for sc in old.values() for r in sc['rows']}
+    meta = {sid: {r['key']: {x: r[x] for x in ('axis', 'cls') if r.get(x)} for r in sc['rows']} for sid, sc in old.items()}   # 묶음별(두 번째 시각)
     asof = str(h.get('asof') or '')[:10] or f'{now():%Y-%m-%d}'
     out = {}
     for sid, ids in (('us', us_ids), ('family', None)):
@@ -414,13 +421,18 @@ def book_weights(L, hub):
                 except (TypeError, ValueError):
                     pass
         try:
-            W, unpriced = A.weights(A.held({'holdings': {'accounts': sub}}, 'all'), hub, cash=cash)
-        except Exception:  # noqa: BLE001
+            H = A.held({'holdings': {'accounts': sub}}, 'all')
+            W, unpriced = A.weights(H, hub, cash=cash)
+        except Exception as e:  # noqa: BLE001
+            print(f'장부 비중 못 만듦({SCOPES[sid]}): {type(e).__name__}', file=sys.stderr)
             continue
-        if not W:
+        if not H and not W:   # 장부를 제대로 읽었는데 보유·예수금이 모두 없음(전량 매도·출금) — 옛 화면 비중으로 되살리지 않음
+            out[sid] = {'asof': asof, 'src': 'book', 'unpriced': 0, 'rows': [], 'empty': True}
+            continue
+        if H and not any(not w['t'].startswith('CASH_') for w in W):   # 보유는 있는데 시세가 하나도 없음 — 현금 100%로 채점하지 않고 화면 비중으로
             continue
         out[sid] = {'asof': asof, 'src': 'book', 'unpriced': len(unpriced),
-                    'rows': [{'key': w['t'], 'pct': w['w'], **meta.get(w['t'], {})} for w in W]}
+                    'rows': [{'key': w['t'], 'pct': w['w'], **meta.get(sid, {}).get(w['t'], {})} for w in W]}
     return out
 
 
@@ -437,6 +449,8 @@ def build_feed(L, hub, C):
     head = next((x['text'] for x in lines if x['level'] == 'warn'), None) or '두 계좌 묶음 모두 정해 둔 비중 원칙 안에 있고, 갖고 있는 종목에 걸린 경고도 없다.'
     if not W:
         head = '비중이 아직 없어 점검을 비워 둔다.'
+    elif not any('kept' in x for x in S.values()):   # 장부에 보유·예수금이 모두 없음(두 번째 시각 — 빈 장부를 '원칙 안'으로 쓰지 않게)
+        head = '장부에 보유가 없어 비중 점검을 비워 둔다.'
     score = {sid: {k: v for k, v in s.items() if k != 'rows'} for sid, s in S.items()}
     return S, {
         'v': 1, 'asof': today, 'weights_asof': {sid: (S[sid] or {}).get('asof') for sid in SCOPES},
@@ -514,7 +528,7 @@ def run(L, hub, data):
         new = _load(fp)
         if cur != new:
             _write(dst, new, 0o660)
-    kept = ', '.join(f'{SCOPES[s]} {S[s]["kept"]}/{S[s]["of"]}' if 'kept' in S[s] else f'{SCOPES[s]} 입력 대기' for s in SCOPES)
+    kept = ', '.join(f'{SCOPES[s]} {S[s]["kept"]}/{S[s]["of"]}' if 'kept' in S[s] else f'{SCOPES[s]} {S[s].get("status") or "입력 대기"}' for s in SCOPES)
     print(f'{msg} · 채점 {kept} · 쓴 파일 {", ".join(wrote) or "없음(같음)"}')   # 종목·비중은 찍지 않는다
 
 
