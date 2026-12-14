@@ -9792,7 +9792,16 @@
    "after_skip_why": [
     "cron"
    ],
-   "port_link": "12/14 포트 연동 — 포트 변경으로 wealth-daily가 오늘 장부를 다시 쓰면 성적표도 다시(07:30 정기 daily 뒤엔 07:50 정기로 충분해 건너뜀)"
+   "port_link": "12/14 포트 연동 — 포트 변경으로 wealth-daily가 오늘 장부를 다시 쓰면 성적표도 다시(07:30 정기 daily 뒤엔 07:50 정기로 충분해 건너뜀)",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/wealth/perf.py"
+     ]
+    }
+   ],
+   "compare_link": "12/14 추천 수익률 비교(B 일감 1740) — summary.json에 compare(추천 포트·추천 종목·SPY·QQQ 지수 줄)를 함께 씀, 거울 wealth-book이 perf.model.compare로 실어 추천 탭이 읽음. perf.py가 바뀌면 바로 한 번 더(watch)"
   },
   {
    "name": "wealth-turn-bt",

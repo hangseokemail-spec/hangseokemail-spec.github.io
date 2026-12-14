@@ -17,6 +17,9 @@
 ③ 결정 채점 — 장부 wealth/actions.jsonl(12/12부터 자동 채점 auto_act.py — auto_done·auto_other·auto_none, 옛 [했음]/[안 함]도 — 트리거 target·side로 종목·방향) 마다
    '했을 때 vs 안 했을 때' 그 뒤 5·21거래일 차이(산다=종목−SPY, 판다=SPY−종목; did=false면 놓친 차이로 부호만 뒤집어 보임).
 
+④ 추천 수익률 비교(12/14 석스님) — compare_doc: 지금 판의 모델 포트·추천 포트·개별 추천 종목·SPY·QQQ를 같은 날짜 줄 위
+   지수(체결일 = 100)로 model/summary.json의 compare에 씀. 화면 추천 탭(wealth/compare.js)이 기간·켜고 끄기·SPY·QQQ 대비를 계산.
+
 쓰는 곳(비공개 장부만): wealth/score/daily.jsonl · wealth/score/summary.json · wealth/model/<포트>/{nav,trades}.jsonl ·
 wealth/model/summary.json · wealth/model/pending.jsonl(추천만, 아직 안 삼). 매 회차 장부 첫날부터 다시 계산해 통째로 씀 —
 한 번 빠져도 다음 회차에 빠진 날까지 채워짐. 공개 허브에는 아무것도 안 쓰고 출력에 종목·비중·금액을 찍지 않는다.
