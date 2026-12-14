@@ -1,6 +1,6 @@
 {
  "_note": "검토 깊이 일감 목록 — review_plan.py plan이 고침",
- "updated": "2026-12-15T07:23+09:00",
+ "updated": "2026-12-15T08:51+09:00",
  "jobs": [
   {
    "key": "CRM-FY2027Q3",
@@ -43,6 +43,19 @@
    ],
    "done": [],
    "est_usd": 0.19
+  },
+  {
+   "key": "ORCL-FY2026Q2",
+   "rank": 32,
+   "tier": "code",
+   "announced": "2026-12-14",
+   "ready": [
+    "s0_detect",
+    "s1_pr",
+    "s2_code"
+   ],
+   "done": [],
+   "est_usd": 0.03
   }
  ]
 }
