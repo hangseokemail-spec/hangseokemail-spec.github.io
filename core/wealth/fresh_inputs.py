@@ -58,12 +58,14 @@ def check(L, hub, t=None):
             bad.append((rel, None, mx, job))
             continue
         age = (t - _when(fs[-1])).total_seconds() / 3600
-        if age > mx:
+        if age > mx or age < -1:          # 미래 시각도 잘못(12/14 아스트라 9)
             bad.append((rel, round(age), mx, job))
     try:
         import port_sync
         p = B.load(os.path.join(L, 'wealth', 'db', 'port.json'), {}) or {}
-        if os.path.exists(os.path.join(L, 'wealth', 'db', 'holdings.json')) and p.get('fp') != port_sync.snapshot(L)[0]:
+        if not os.path.exists(os.path.join(L, 'wealth', 'db', 'holdings.json')):
+            bad.append(('wealth/db/holdings.json', None, 0, '포트 원본 없음(wealth-book)'))
+        elif p.get('fp') != port_sync.snapshot(L)[0] or sorted(p.get('tickers') or []) != port_sync.snapshot(L)[2]:
             bad.append(('wealth/db/port.json', None, 0, 'wealth-port-sync(포트 원본과 파생본이 다름 — 연동 작업이 옛 포트를 봄)'))
     except Exception as e:
         bad.append(('wealth/db/port.json', None, 0, f'포트 지문 못 봄 {type(e).__name__}'))
@@ -85,7 +87,9 @@ def run(L, hub, dry=False):
 """
     if dry:
         return None, body
-    p = B.task_file(hub, 'hq', f'wealth-재료늦음-{B.now():%m%d}', body)
+    import hashlib   # 같은 날이라도 늦은 목록이 달라지면 새 경보(12/14 아스트라 9)
+    key = hashlib.sha1('|'.join(sorted(r for r, *_ in bad)).encode()).hexdigest()[:6]
+    p = B.task_file(hub, 'hq', f'wealth-재료늦음-{B.now():%m%d}-{key}', body)
     return p, f'늦은 재료 {len(bad)}개' + (' — 경보 편지 씀' if p else ' — 오늘 경보는 이미 씀')
 
 
@@ -97,6 +101,9 @@ def _selftest():
         p = os.path.join(L if where == 'L' else H, rel.replace('*', t.strftime('%Y-%m-%d')))
         B.write(p, {'made': B.stamp(t)})
     B.write(os.path.join(L, 'wealth', 'beta.json'), {'made': B.stamp(t - dt.timedelta(hours=50))})
+    B.write(os.path.join(L, 'wealth', 'db', 'holdings.json'), {'accounts': {'t1': {'holdings': [{'ticker': 'AAA', 'qty': 1}]}}})
+    import port_sync
+    port_sync.run(L, use_owner=False)
     bad = check(L, H, t)
     assert [b[0] for b in bad] == ['wealth/beta.json'], bad
     p, msg = run(L, H)

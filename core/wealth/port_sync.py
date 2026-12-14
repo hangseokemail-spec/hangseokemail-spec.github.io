@@ -87,12 +87,17 @@ def stale_judgments(L):
     for aid, (f, _) in accs.items():
         f = fm.get(aid) or f
         js = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', aid, '*.json')))
-        if not js or not f:
+        if not js:
+            if f:
+                out[aid] = ('', f)          # 판단이 한 번도 없는 새 계좌(12/14 아스트라 3)
             continue
         j = B.load(js[-1], {}) or {}
         jf = j.get('fp') if isinstance(j, dict) else None
-        if jf and jf != f:
-            out[aid] = (jf, f)
+        if jf is None:
+            if f:
+                out[aid] = ('', f)          # 판단에 fp가 없음 — 어느 보유를 본 판단인지 모름
+        elif jf != f:
+            out[aid] = (jf, f)              # 전량 매도로 f가 ''이어도 잡음(12/14 제미나이 6)
     return out
 
 
@@ -112,17 +117,22 @@ def ask_judgments(L, data, hub):
         dd = os.path.join(inbox, sub)
         if os.path.isdir(dd):
             letters += [x for x in os.listdir(dd) if '-판단요청-' in x and (sub == '' or x[:13] >= since)]
-    n = 0
+    n, dirty = 0, False
     for aid, (jf, f) in sorted(stale_judgments(L).items()):
         if asked.get(aid) == f:
             continue
-        if os.path.exists(os.path.join(req, f'{aid}.json')) or any(x.endswith(f'-판단요청-{aid}.md') for x in letters):
-            asked[aid] = f          # 화면 길이 이미 물음 — 이 지문은 다시 안 물음(12/14 페이블 점검 3)
-            continue
+        rq = B.load(os.path.join(req, f'{aid}.json'))
+        if isinstance(rq, dict):
+            if rq.get('fp_after') == f:
+                asked[aid] = f; dirty = True   # 화면 길이 이 지문으로 이미 물음(12/14 페이블 3)
+            continue                            # 다른 지문 요청이면 letters가 가져간 뒤 다음 회차에 다시 봄(제미나이 1·아스트라 2)
+        if any(x.endswith(f'-판단요청-{aid}.md') for x in letters):
+            continue                            # 24시간 안 일감 있음 — 지문을 모르니 asked에 안 적음, 하루 지나도 옛것이면 다시 물음
         book._judge_req(data, aid, jf, f, f'{B.stamp()[5:16]} 포트 연동 — 마지막 판단이 지금 보유보다 옛것')
-        asked[aid] = f
+        asked[aid] = f; dirty = True
         n += 1
-    B.write(askp, asked)
+    if dirty:
+        B.write(askp, asked)
     return n
 
 
@@ -130,6 +140,8 @@ def audit(L, data=None):
     """복사본·낡은 파생 — 건수만. 반환: 문제 목록(문장)."""
     L = os.path.realpath(L)
     out = []
+    if not os.path.exists(os.path.join(L, 'wealth', 'db', 'holdings.json')):
+        return ['포트 원본 holdings.json 없음']
     port = B.load(_port_p(L), {}) or {}
     fp, accs, tickers = snapshot(L)
     if port.get('fp') != fp:
@@ -138,7 +150,8 @@ def audit(L, data=None):
     ds = sorted(glob.glob(os.path.join(L, 'wealth', 'db', 'daily', '*.json')))
     if ds:
         d = B.load(ds[-1], {}) or {}
-        n = sum(1 for a, x in (d.get('accounts') or {}).items() if isinstance(x, dict) and x.get('fp') and x['fp'] != fps.get(a))
+        da = {a: (x.get('fp') if isinstance(x, dict) else '') or '' for a, x in (d.get('accounts') or {}).items()}
+        n = sum(1 for a in set(da) | set(fps) if (da.get(a) or '') != (fps.get(a) or ''))
         if n:
             out.append(f'하루 장부 {os.path.basename(ds[-1])}의 계좌 {n}개가 원본과 다름 — wealth-daily가 after로 다시 씀')
     w = B.load(os.path.join(L, 'wealth', 'weights', 'latest.json'))
@@ -148,18 +161,24 @@ def audit(L, data=None):
             sys.path.insert(0, os.path.join(HERE, '..', 'radar'))
             from watch_numbers import _walk_tickers
             _walk_tickers(w, wt)
-        except Exception:
-            pass
-        miss = len(set(tickers) - wt)
+            miss = len(set(tickers) - wt)
+        except Exception as e:
+            out.append(f'비중 파일 점검 못 함 {type(e).__name__}')
+            miss = 0
         if miss:
             out.append(f'비중 파일 weights/latest.json에 원본 보유 {miss}종목이 없음 — 레이더는 이제 port.json을 먼저 읽음')
+    fm = B.fp_map(L)
+    nfm = sum(1 for a, f in fm.items() if f != fps.get(a))
+    if nfm:
+        out.append(f'계좌 {nfm}곳 장부 fp 칸이 실제 보유와 다름(장부를 손으로 고침?) — book.py 길로 다시 넣어야 판단 지문이 맞음')
     nst = len(stale_judgments(L))
     if nst:
         out.append(f'계좌 {nst}곳 판단이 지금 보유보다 옛것 — run --data가 판단 요청(같은 지문은 한 번만)')
     if data:
         m = B.load(os.path.join(data, 'wealth', 'book.json'), {}) or {}
         ma = ((m.get('holdings') or {}).get('accounts') or {}) if isinstance(m, dict) else {}
-        n = sum(1 for a, x in ma.items() if isinstance(x, dict) and x.get('fp') and x['fp'] != fps.get(a))
+        mf = {a: (x.get('fp') if isinstance(x, dict) else '') or '' for a, x in ma.items()}
+        n = sum(1 for a in set(mf) | set(fps) if (mf.get(a) or '') != (fps.get(a) or ''))
         if n:
             out.append(f'화면 거울 book.json 계좌 {n}개가 원본과 다름 — wealth-book 다음 회차가 다시 만듦')
     return out
@@ -188,8 +207,11 @@ def _selftest():
     v3, _ = run(d, by='server port_sync test', use_owner=False)
     p3 = B.load(_port_p(d))
     assert v3 == 3 and p3['fp'] == p1['fp'] and 'DDD' not in p3['tickers'], p3
+    assert len(stale_judgments(d)) == 2            # 판단 없는 새 계좌 둘
+    for a, (f, _) in snapshot(d)[1].items():
+        B.write(os.path.join(d, 'wealth', 'judgments', a, '20990101-0000.json'), {'fp': f})
     assert audit(d) == [], audit(d)
-    B.write(os.path.join(d, 'wealth', 'judgments', 't1', '20990101-0000.json'), {'fp': 'old'})
+    B.write(os.path.join(d, 'wealth', 'judgments', 't1', '20990101-0001.json'), {'fp': 'old'})
     data = os.path.join(d, 'data'); os.makedirs(data)
     hub = os.path.join(d, 'hub'); os.makedirs(os.path.join(hub, 'core', 'b', 'inbox'))
     assert ask_judgments(d, data, hub) == 1 and os.path.exists(os.path.join(data, 'wealth', 'in', 'judge_req', 't1.json'))
