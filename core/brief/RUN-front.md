@@ -142,6 +142,14 @@ python3 core/brief/tools/numfill.py lint H
 4. wait 끝 코드 3(기한 넘음·두 번 실패)이면 기다리지 않는다 — polish.py `GUIDE` 기준으로 1~3위 제목·meaning만 직접 다듬고 `verdict:"self"`로 기록한다. 발행을 늦추지 않는다.
 5. 기록 `core/brief/polish/<id>.json`을 커밋한다(받음·고쳐 받음·버림 비율 — 주간 효율화 보고).
 
+## 5-1b. 아스트라 최종 검토 — 로직·판단·해석 한 번 (07:57~08:16, 12/15 판부터 · 석스님 12/14 20:13·20:21)
+> "일간지 다 나오면 아스트로 6.3한테 검토 한번만 받자.. 최종적으로~ 그거 반영해서 마무리" · "아스트라한테 받아야 하는건 윤문 같은게 아니라 로직, 판단, 기사를 해석하는 관점 같은거야.. 윤문은 gemini, 피클, 뮤즈 같은 애들 시켜"
+1. **07:57** 윤문 반영·`polish.py finish` 뒤 바로: 요청 한 장 `core/agents/tasks/req/<YYYYMMDD>-gpt-astra-brief.json` = `{"id","to":"gpt","model":"gpt-6.3-astra","rules":"review","want":"json","timeout_min":12,"title":"브리프 최종 검토 — 로직·판단·해석","prompt":<아래 질문 + hold/<날짜>의 front(총평 meaning·핫이슈 제목·본문·stance·fork)와 brief.json 판단 칸>}` → 커밋·푸시(서버 agent-tasks가 1~2분 안에 돌림). B가 `astra.py`를 만들면 그것으로 대신한다.
+   - 질문: "윤문·문장·맞춤법·숫자는 보지 마라. 다음만 본다 — ① 근거에서 결론으로 건너뛴 곳 ② 총평·핫이슈 판단(stance·fork)이 근거와 맞나 ③ 같은 기사를 다르게 읽을 관점·반대 해석 ④ 시장이 이미 반영한 것을 새것처럼 쓴 곳 ⑤ 대장 업종·순위 판단 ⑥ 빠진 큰 흐름. JSON {issues:[{where:칸 id, kind:로직|판단|해석|빠진 관점, problem, alt:다른 해석·판단, why, severity:고침|권함}]} 최대 8개, 중요한 순."
+2. **~08:10** 결과 `core/agents/tasks/out/<id>.gpt.json`. 지적마다 받음/버림을 정하고 버리면 까닭 한 줄(`second_opinion.py decide --id <id> --who gpt`). 받은 것은 판을 고친다 — 숫자는 아스트라 값이 아니라 풀(core/data/)과 대조해서만. 08:12 검사 '고칠 것'과 함께 → `polish.py finish` → **08:18 마감**.
+3. **08:10까지 결과가 없으면 기다리지 않고 잠근다.** 늦게 온 지적 중 총평 결론을 뒤집는 것만 5-2 낮 개정판(13:00 전 1번), 나머지는 다음 판 규칙으로.
+4. 한 번만 — 되돌려 보내기·재검토 요청 없음. 윤문(문장)은 5-1(제미나이 → 뮤즈 → 피클)이 맡고 아스트라에게 보내지 않는다.
+
 ## 5-2. 낮 개정판 (12/13 GPT 검토 결정 15번 — 석스님 07:15 "매우 중요한걸 놓쳤다면 낮에 개정판을 내자", 12/15 판부터)
 - **08:40 늦은 재료 감사**: `python3 core/brief/tools/index_diff.py late --date <date> --out core/brief/check/<date>-late.json` — 공개 판이 범위(36시간 ∪ 직전 잠금 이후 미처리)의 지수 발표를 다뤘나. 끝 코드 2 = major(S&P 500·Nasdaq-100·다우) 빠짐이고 오늘 개정판을 아직 안 냄.
 - **기준(둘 중 하나일 때만)**: ① 필수 발표 누락 — major 지수 편입·편출·정기 변경(감사 끝 코드 2) ② 총평 결론(`meaning.line`·`fork`·`stance`)을 뒤집을 사건이 08:20 잠금 전에 나왔는데 판에 없음(편집장 판단, hq 편지로 까닭 한 줄). 그 밖(작은 지수·후속 보도·표현)은 다음 판 몫.
