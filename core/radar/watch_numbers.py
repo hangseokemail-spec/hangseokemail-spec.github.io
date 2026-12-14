@@ -519,6 +519,43 @@ def held_tickers(L):
     return out
 
 
+def retro_held(L, held, days=14, dry=False):
+    """포트가 바뀌어 새로 보유·관심이 된 종목의 최근 메모(접수 days일 안, 고른 줄 있음, held False)를 소급해
+    Front 재료(_front)·주간 모음에 넣는다 — 12/14 금융고리 2차 ③(페이블 6: 보유 우선이 지난 공시에 소급 안 됨).
+    SEC·API를 다시 부르지 않는다(메모에 이미 있는 줄만). → 소급한 종목 수(목록은 찍지 않음)."""
+    if not L or not held:
+        return 0
+    d0 = now().date() - dt.timedelta(days=days)
+    n = 0
+    for p in glob.glob(os.path.join(memo_dir(L, 'auto'), '*.jsonl')):
+        tk = os.path.basename(p)[:-6]
+        if tk.startswith('_') or tk not in held:
+            continue
+        try:
+            lines = [json.loads(x) for x in open(p, encoding='utf-8') if x.strip()]
+        except Exception:
+            continue
+        if not lines:
+            continue
+        r = lines[-1]
+        f = (r.get('eightk') or {}).get('filed')
+        if r.get('held') or not r.get('picked') or not f:
+            continue
+        try:
+            if dd(f) < d0:
+                continue
+        except Exception:
+            continue
+        n += 1
+        if dry:
+            continue
+        r['held'] = True
+        r['held_retro'] = now().isoformat(timespec='seconds')
+        write_memo(L, r, 'auto')
+        write_front(L, r, 'auto')
+    return n
+
+
 # ───────────────────────── 한 회사 ─────────────────────────
 def pick_target(fl, mode):
     """→ (실적 8-K, 같은 분기 10-Q·10-K 또는 None, 직전 실적 8-K, 직전 10-K).
@@ -899,9 +936,10 @@ def main():
         bad = LOOKUP['tried'] and LOOKUP['failed'] * 2 >= LOOKUP['tried']   # 절반 넘게 조회 실패 = 막힘(빈 할 일로 보지 않음)
         if LOOKUP['failed']:
             print(f"SEC 조회 실패 {LOOKUP['failed']}/{LOOKUP['tried']}")
+        retro = retro_held(L, held_tickers(L), a.days, dry=True) if L else 0   # 포트 변경 소급(③)도 할 일
         if a.check:
-            print('할 일', len(todo))
-            sys.exit(0 if not todo and not bad else 1)
+            print('할 일', len(todo), '· 보유 소급', retro)
+            sys.exit(0 if not todo and not bad and not retro else 1)
         tks = [t for t, _ in todo]
     else:
         tks = [t.strip().upper() for t in (a.only or '').split(',') if t.strip()]
@@ -912,6 +950,10 @@ def main():
     else:
         use_api = CA is not None and bool(CA._keys())
     held = held_tickers(L)
+    if L and mode == 'auto':
+        nr = retro_held(L, held, a.days)
+        if nr:
+            print(f'보유 소급: {nr}곳(최근 메모 → Front 재료)')
     recs, spent, st_new = [], 0.0, {}
     pub = jl(NOTABLE, {'about': "실적 레이더 회사 한 장 '이번 공시에서 눈에 띈 것' — core/radar/watch_numbers.py(공시 숫자만, 코드 문턱)", 'by': {}})
     for tk in tks:
