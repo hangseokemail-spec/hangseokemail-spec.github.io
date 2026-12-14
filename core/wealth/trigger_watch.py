@@ -35,6 +35,23 @@ import ma_levels as MA  # noqa: E402
 PORT_NOTE = '포트가 바뀌어 새 판단 전 — 이 계좌에 아직 그 종목·현금이 있는지 먼저 확인'
 
 
+STALE_DAYS = 4   # 일봉 마지막 날짜가 오늘보다 이만큼(달력 일) 넘게 앞이면 묵은 시세 — 주말+하루 휴장까지는 정상
+
+
+def px_stale(target, q, today):
+    """가격 조건 대상의 시세가 묵었으면 그 날짜(문자열), 아니면 None. 장중 시세(live)가 있으면 늘 신선.
+    12/14 금융고리 2차: 시세 풀 일봉이 멈춰도 마지막 종가로 발동·가까워짐을 판정하던 빈 곳 — 묵으면 판정하지 않고 하루 한 번 hq 경보."""
+    if target in IND or target in (q.get('live') or ()) or 'px_date' not in q:   # 날짜 칸 없는 q(시험·옛 호출)는 판정 안 함
+        return None
+    d = (q.get('px_date') or {}).get(target)
+    if not d:
+        return None if target not in (q.get('px') or {}) else 'unknown'
+    try:
+        return d if (today - dt.date.fromisoformat(d)).days > STALE_DAYS else None
+    except ValueError:
+        return 'unknown'
+
+
 def stale_accounts(L):
     """마지막 판단이 지금 보유와 다른 계좌 id 집합(port_sync.stale_judgments — 2차 금융고리 ②, 12/14).
     트리거를 끄지 않는다(빵구 없게) — 알림·화면에 '새 판단 전' 표시만 붙인다. 판단이 새로 오면 triggers.py가 트리거를 바꾼다.
@@ -236,16 +253,19 @@ def quotes(hub, L, syms, t):
         import prices as P
         r = P.get_daily(syms, since=(t.date() - dt.timedelta(days=400)).isoformat(), app='wealth', allow_fetch=False)
         q['bars'] = {k: list(v) for k, v in r.items()}
+        q['px_date'], q['live'] = {}, set()
         for k, v in q['bars'].items():
             c = T.closes(v)
             if c:
                 q['px'][k] = c[-1]
+                q['px_date'][k] = str((T.valid(v)[-1] or {}).get('date') or '')[:10]
         try:
             lv = P.get_quote(syms, max_age_min=20, app='wealth', allow_fetch=False)
             for k, v in (lv.items() if hasattr(lv, 'items') else []):
                 p = v.get('price') if isinstance(v, dict) and not v.get('stale') else None
                 if p:
                     q['px'][k] = float(p)
+                    q['live'].add(k)
         except Exception:  # noqa: BLE001
             pass
     except Exception as e:  # noqa: BLE001
@@ -280,7 +300,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
     syms = sorted({x.get('target') for x in trs if x.get('target') and x.get('target') not in IND} | {'^VIX'})
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
-    fired, repeat, loud, near = [], [], [], []
+    fired, repeat, loud, near, stale = [], [], [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
     try:   # 글 release → release_note(장부도 이 회차에 고쳐 씀 — judge_lint와 같은 규칙)
@@ -307,6 +327,13 @@ def run(L, hub, data, dry=False, t=None, q=None):
             if rel:
                 x.update(state='해제', closed_at=B.stamp(t))
                 continue
+            sd_ = px_stale(x.get('target'), q, t.date())
+            if sd_:
+                x['stale_px'] = sd_
+                x['checked'] = B.stamp(t)
+                stale.append(tid)
+                continue   # 묵은 시세로 발동·가까워짐을 판정하지 않는다(경보는 아래 한 번)
+            x.pop('stale_px', None)
             hit, now_s = check(x.get('cond'), x.get('target'), q)
             m = measure(x.get('cond'), x.get('target'), q)
             x['measure'] = m
@@ -370,6 +397,15 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 x.setdefault('repeated', {})[today] = rid
     if (loud or near) and not dry:
         B.hq_action_letter(hub, loud + near, 'trigger_watch', t)
+    if stale and not dry:
+        B.task_file(hub, 'hq', f'wealth-트리거시세묵음-{t:%m%d}', f"""# 자산관리사 트리거 감시 — 시세 묵음 ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버 wealth-trigger-watch(자동, core/wealth/trigger_watch.py) · 받는 곳: hq · 급함: 다음 정기 · 종류: 경보
+- 걸어 둔 트리거 {len(stale)}개의 대상 시세(공동 시세 풀 일봉)가 {STALE_DAYS}일 넘게 묵어 발동·가까워짐 판정을 멈춤(종목은 장부 triggers.json stale_px 칸).
+- 할 일: prices-daily·prices-kr 마지막 실행·실패를 보고 다시 돌린다. 시세가 들어오면 다음 회차에 저절로 다시 판정.
+
+## 막힌 것
+없음
+""", t)
     if not dry:
         if isinstance(j, dict):
             j['triggers'] = trs
@@ -377,8 +413,8 @@ def run(L, hub, data, dry=False, t=None, q=None):
         else:
             j = {'triggers': trs, 'watched': B.stamp(t)}
         B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
-    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 가까워짐 {len(near)} · 다시 알림 {len(repeat)}(이름 안 찍음)')
-    return {'fired': fired, 'repeat': repeat, 'near': near}
+    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 가까워짐 {len(near)} · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)}(이름 안 찍음)')
+    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale}
 
 
 def main():
