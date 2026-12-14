@@ -67,6 +67,16 @@ def fix_time(t, day):
     return t
 
 
+def tick(v):
+    """['삼성전자'] 꼴로 — 피클이 [{"name","code"}]로 줘도 이름만(집 컴퓨터 판과 같은 모양)."""
+    out = []
+    for t in v or []:
+        t = (t.get('name') or t.get('code') or '') if isinstance(t, dict) else str(t)
+        if t.strip() and t.strip() not in out:
+            out.append(t.strip())
+    return out
+
+
 def judge(doc, day):
     """(통과, 이유 목록). 숫자 기준은 README 3절."""
     why = []
@@ -112,7 +122,7 @@ def merge(nd, day, doc, fname, hm):
         if not summ:
             continue  # 요약 없는 목록 줄은 싣지 않는다(아침 소화가 빈 요약을 못 씀) — 목록 전체는 드라이브 원본에 남음
         new = {'time': fix_time(r.get('time') or a.get('time'), day), 'title': (r.get('title') or a.get('title') or '').strip(),
-               'url': u, 'summary': summ, 'tickers': r.get('tickers') or [], 'by': 'pickle'}
+               'url': u, 'summary': summ, 'tickers': tick(r.get('tickers')), 'by': 'pickle'}
         old = by.get(u)
         if old is None:
             added += 1
@@ -123,7 +133,7 @@ def merge(nd, day, doc, fname, hm):
         if u not in by and (r.get('summary') or '').strip():
             added += 1
             by[u] = {'time': fix_time(r.get('time'), day), 'title': r.get('title', ''), 'url': u,
-                     'summary': r['summary'].strip(), 'tickers': r.get('tickers') or [], 'by': 'pickle'}
+                     'summary': r['summary'].strip(), 'tickers': tick(r.get('tickers')), 'by': 'pickle'}
     arts = sorted(by.values(), key=lambda a: a.get('time') or '', reverse=True)
     cur.update({'date': day, 'collected': hm, 'articles': arts})
     cur.pop('note', None)  # 로그인된 수집본으로 바꿨으니 '공개 부분' 표시를 걷는다(PC_COLLECT 0-2절 규칙과 같음)
