@@ -8,6 +8,7 @@
 - 12/14 새벽 변곡점 '참고(검증 미달)' 표시 구현(석스님 A 선택, 합의안 core/council/2026-12-13-turnpts/ref_final.md): 사후 기준 통과 5개를 속 빈 무채색 ◇ 분할매수 참고(panic_rebound_loser)·□ 매수 보류 참고(hold_warning 구성 넷)로 20거래일 — 종목 머리 칩·차트 표식·TOP10/목록 축소 도형·범례·팝업·검증 현황 '참고 표시' 단락, 시장 꼭지·바닥 칸 아래 '시장 한 줄'. 매일 계산 tools/xref.py(engine `_ref_attach`, 약 7초·+13MB), 끄기 등록부 `ref_display`. 정리 chart/TURNPTS.md 14절. 아스트라 검증 조건부 통과 → must_fix 6개 고침 + 켬·끔 회귀 검사 ref_onoff(ec56e7f).
 - 12/14 아침 엘더 임펄스(주봉) 3차 사전 등록·시험(prereg3, result_elder*.json): 관문 0/4, 빨강 주 건너뛰기 9개 중 7개 손해 → 쓰지 않음, N 114(TURNPTS.md 15절).
 - 12/14 아침 '평소 매매 기준'(언제 사고 언제 파나): Fable·아스트라 → 실전 규칙 6개 사전 등록 시험(prereg4, result_practice_c/d.json, 복원 비중 exposure_hist.json) → 합의 core/council/2026-12-14-practice/final.md. 화면 문구 교체(c7eb998, TURNPTS.md 16절). 아스트라 문구 검증 의뢰 20261214-gpt-practice-verify.
+- 12/14 오전 신호 묶음(투표) 시험(prereg5, result_vote_*.json): 매수 반대 부호 유의 = hold_warning 되풀이 기록만, 매도 판단 불가(검정력 부족). 새 표시 없음, N 118(TURNPTS.md 17절, 8078514).
 - 주소: seoks.app/brief/#chart(브리프 Chart 탭), seoks.app/chart/view.html#<티커>. 지금 화면엔 '검증 현황' 단추·팝업만(꼬리표 0개 — 그림자는 숨김).
 - 마지막으로 한 일: 백테스트 3단계·Claude·GPT·Fable 협의(core/council/2026-12-13-chart-ta/), 등록부·xsig.py(chart-daily 안)·xsig.js(세 화면 공용, PC·모바일 스크린샷 확인)·xsig_gate.py·xsig_track.py, 문서 chart/XSIG.md·MONTHLY.md 2-4·CLAUDE.md·WIKI 한 줄. 커밋 5879f7f, 4662eda.
 - 하다 만 일: 서버 작업 `chart-xsig-monthly` 추가를 전략실에 요청(core/signal/hq/inbox/20261213-1758-…). 답은 core/signal/brief-chart/inbox/.
