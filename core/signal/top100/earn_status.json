@@ -1,8 +1,15 @@
 {
- "at": "2026-12-11T13:08:32+09:00",
- "checked": 70,
+ "at": "2026-12-15T03:13:27+09:00",
+ "checked": 73,
  "new": [],
- "overdue": [],
+ "overdue": [
+  {
+   "t": "ORCL",
+   "rank": 32,
+   "top50": true,
+   "next_earn": "2026-12-14"
+  }
+ ],
  "unread": [],
  "about": "core/runner/earn_watch.py(서버 top100-earn-watch) — 실적 예약은 new가 비면 모델 없이 끝낸다"
 }
