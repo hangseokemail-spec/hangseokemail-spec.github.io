@@ -1,6 +1,9 @@
 {
- "ok": false,
- "errors": [
+ "ok": true,
+ "errors": [],
+ "warns": [
+  "용어 괄호 풀이 19곳 → gloss 칸(화면 밑줄 풀이)",
+  "독자 글에 '분석가' — 만든 과정 이야기면 빼기",
   "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
   "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-11 · 12일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
   "[B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-11 · 12일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
@@ -31,23 +34,15 @@
   "[B] fig.Desk 시장 카드 silver: 기준일 2026-12-11 ≠ 판 2026-12-14",
   "[B] fig.Desk 시장 카드 copper: 기준일 2026-12-11 ≠ 판 2026-12-14",
   "[B] fig.Flow 보조판 애틀랜타 연준 GDPNow: 카드 기준일 2026-12-14 ≠ 그림 끝 2026-12-10",
-  "[B] fig.Brief 풍향계 바늘·지난 흐름: 풍향계 자료를 못 읽음"
- ],
- "warns": [
-  "독자 글에 '분석가' — 만든 과정 이야기면 빼기",
-  "[B] front.hot[0].fact[0]: \"HBM\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
-  "[B] front.hot[2].fact[1]: \"셧다운\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
-  "[B] front.hot[2].fact[3]: \"WTI\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
-  "[B] front.hot[6].meaning: \"점도표\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
-  "글 기준(긴 문장): '57곳' @ front.hot[2].short.next.t → 70자 넘는 문장 57개 — 가장 긴 곳 front.hot[2].short.next.t(102자)",
-  "fred 지난 값 — DFF 2026-12-11 (기준일 2026-12-14 전날 2026-12-13까지 필요) · feed-macro 다시 깨움"
+  "[B] fig.Brief 풍향계 바늘·지난 흐름: 풍향계 자료를 못 읽음",
+  "글 기준(긴 문장): '51곳' @ front.hot[2].short.next.t → 70자 넘는 문장 51개 — 가장 긴 곳 front.hot[2].short.next.t(103자)"
  ],
  "stats": {
   "hot": 10,
   "off_axis": 6,
   "street": 0,
   "preds": 1,
-  "tokens": 200,
+  "tokens": 0,
   "checks_b": true,
   "numfill_b": true
  },
@@ -73,7 +68,7 @@
   "conf_missing": 0,
   "stale": 0,
   "horizon": 0,
-  "gloss": 4,
+  "gloss": 0,
   "style": 0,
   "comment": 0,
   "layout2": {
@@ -106,15 +101,13 @@
   "lens_date": "ok",
   "chart_bad": 1,
   "figure_bad": 25,
-  "write_lint": 0,
-  "fred_late": [
-   "DFF 2026-12-11"
-  ]
+  "write_lint": 0
  },
- "src": "core/brief/hold/2026-12-15",
  "fp": "08bd34d6bad15eb6",
- "at": "2026-12-15T08:12+09:00",
+ "fp_pre": "08bd34d6bad15eb6",
+ "fp_match": true,
+ "at": "2026-12-15T08:25+09:00",
  "edition": "2026-12-15",
- "mode": "pre",
+ "mode": "lock",
  "rehearsal": false
 }
