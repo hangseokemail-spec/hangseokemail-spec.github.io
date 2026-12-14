@@ -1,7 +1,7 @@
 {
- "at": "2026-12-11T14:35+09:00",
+ "at": "2026-12-14T14:21+09:00",
  "ok": true,
- "calls": 383,
+ "calls": 344,
  "parts": {
   "index": {
    "rows_added": 5,
@@ -29,19 +29,19 @@
    "opt_ok": true,
    "oi_key": "opnint",
    "incomplete_days": 0,
-   "opt_bf_end": "2026-10-08",
-   "opt_bf_rows": 19,
+   "opt_bf_end": "2026-09-10",
+   "opt_bf_rows": 16,
    "opt_bf_done": false,
    "opt_bf_stopped": false,
-   "rows_added": 22
+   "rows_added": 19
   },
   "div": {
-   "new_rows": 71651,
+   "new_rows": 71655,
    "codes": 2509,
    "amt_key": "stckGenrDvdnAmt",
    "day_key": "dvdnBasDt",
-   "raw_total": 71650,
-   "api_total": 71650,
+   "raw_total": 71654,
+   "api_total": 71654,
    "fetched": true,
    "incomplete": 0,
    "rows_added": 2
