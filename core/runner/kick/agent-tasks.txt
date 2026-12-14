@@ -1,14 +1,1 @@
-2026-12-13 14:13 B 대화 — 20261213-gpt-석코노미v3-astra 줍기
-
-2026-12-13 16:35 B 대화 — 20261213-gpt-석코노미1호반론 줍기
-2026-12-13 16:58 석스 브리프 차트 업그레이드 — 20261213-gpt-tvpicks-select 줍기
-2026-12-13 22:21 B 변곡점 — 20261213-gpt-turnpts-council1 줍기
-2026-12-13 22:34 B 변곡점 — 20261213-gpt-turnpts-council2 줍기
-2026-12-13 23:02 B 변곡점 — 20261213-gpt-turnpts-verify 줍기
-2026-12-14 04:53 B 변곡점 — 20261214-gpt-turnpts-ref 줍기
-2026-12-14 05:28 B 변곡점 — 20261214-gpt-turnpts-ref-verify 줍기
-2026-12-14 05:39 B 매매기준 — 20261214-gpt-practice-rules 줍기
-2026-12-14 06:22 B 매매기준 — 20261214-gpt-practice-final 줍기
-2026-12-14 06:57 B 매매기준 — 20261214-gpt-practice-verify 줍기
-2026-12-14 07:23 B 신호묶음 — 20261214-gpt-ensemble-design 줍기
-2026-12-14 08:24 B 신호묶음 — 20261214-gpt-ensemble-decide 줍기
+kick 2026-12-15 06:53 브리프 Front 윤문 20261215-gem-polish-front
