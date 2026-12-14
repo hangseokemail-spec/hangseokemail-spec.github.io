@@ -10485,7 +10485,7 @@
    ],
    "cron": [
     "25 6 * * 2-6",
-    "50 7 * * 2-6",
+    "20 7 * * 2-6",
     "25 10 * * *",
     "25 22 * * *"
    ],
@@ -10542,7 +10542,7 @@
    "mem_mb": 90,
    "mem_src": "추정(표준 라이브러리 — 10-K 본문 2MB를 HTMLParser로 한 번에)",
    "need_1201": "아니오",
-   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침 · 12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): 맨 앞에 review_plan.py plan(코드, 0원 — period/ 훑어 검토 일감·단계 상태 갱신, 실패해도 본 작업 계속)을 붙이고, period 갱신(top100-earn-watch가 core/radar/period/index.json을 바꿀 때 — 회사 분기가 실제로 바뀔 때만 커밋됨) 뒤에도 깨어 plan→watch_numbers(s1 끝 표시)가 돌게 함. 결과 core/radar/review(일감·index) 커밋. enabled는 건드리지 않음.",
+   "note": "O-hq-실적레이더-2판(B 일감 20261208-2225 — 석스님 12/8 22:18 \"8-K, 10-K에서 주목해서 봐야 하는 수치들은 잘 메모도 하고, 정리해서 알려줘\"): core/radar/watch_numbers.py — 코드가 companyfacts·공동 풀(series:sec)·10-Q·10-K 인라인 XBRL·보도자료 표에서 숫자, 정규식으로 가이던스·ARR, API(claude_api bucket earnings·work)는 코드가 못 찾은 문장 고르기와 10-K 위험 요인 새 문단 한 줄만(원문 대조 통과분만). 문턱(성장 방향·마진 ±1%p·전망 중간값·재고일수 +10일·RPO 격차 부호·위험 새 문단) → 비공개 radar/memo/<티커>.jsonl, 보유·관심이면 radar/memo/_front·_week, 공개 core/radar/watch/notable.json(공시 숫자 문장만 — 회사 한 장 '이번 공시에서 눈에 띈 것', v2_build가 읽음). 미국 장 마감 뒤 실적 8-K(06:25·07:50 KST)·10-Q·10-K(10:25·22:25)를 레이더 명부 회사마다 submissions로 보고 새 접수번호 짝만. 한 실행 API 3달러 상한. 12/17 MU 실적(12/18 06:25)이 첫 실전. 다시 하려면 kick 파일을 고침 · 12/13 수신기 판정(B 일감 20261213-1116, 원편지 20261213-1035 제 안 A): 맨 앞에 review_plan.py plan(코드, 0원 — period/ 훑어 검토 일감·단계 상태 갱신, 실패해도 본 작업 계속)을 붙이고, period 갱신(top100-earn-watch가 core/radar/period/index.json을 바꿀 때 — 회사 분기가 실제로 바뀔 때만 커밋됨) 뒤에도 깨어 plan→watch_numbers(s1 끝 표시)가 돌게 함. 결과 core/radar/review(일감·index) 커밋. enabled는 건드리지 않음. · 12/14 A인계 ④-4: 아침 둘째 회차 07:50 → 07:20(브리프 편집장 판 짜기 06:57~07:40 안에 재료가 들게, 08:20 잠금보다 한참 앞)",
    "after": [
     "wealth-port-sync:changed"
    ],
