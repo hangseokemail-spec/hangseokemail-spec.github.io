@@ -1,0 +1,614 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-15",
+ "runs": {
+  "brief:2026-12-15.json": {
+   "app": "brief",
+   "asof": "2026-12-14",
+   "at": "2026-12-15T08:28+09:00",
+   "total": 80,
+   "count": {
+    "맞음": 31,
+    "카드 확인 못 함": 49
+   },
+   "bad": 0,
+   "bare": 12,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "n13",
+     "tok": "card:cl:2026-12-15:apld-8-5pct-bond#1",
+     "label": "APLD 회사채 쿠폰",
+     "shown": "8.5",
+     "asof_shown": "2026-12-14",
+     "src": "딘스티커 Dean's Ticker",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n16",
+     "tok": "card:cl:2026-12-15:kiwoom-samsung-4q-miss#1",
+     "label": "삼성전자 4Q26 영업이익 추정",
+     "shown": "124",
+     "asof_shown": "2026-12-14",
+     "src": "키움 반도체,이차전지 PRIME☀️",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n17",
+     "tok": "card:cl:2026-12-15:kiwoom-samsung-4q-miss#3",
+     "label": "HBM의 전사 영업이익 비중 2028년 전망(2026년 7%)",
+     "shown": "63",
+     "asof_shown": "2026-12-14",
+     "src": "키움 반도체,이차전지 PRIME☀️",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n18",
+     "tok": "card:cl:2026-12-15:tw-module-sales-drop#1",
+     "label": "팀그룹 11월 매출 전월 대비 감소",
+     "shown": "28.3",
+     "asof_shown": "2026-12-14",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n19",
+     "tok": "card:cl:2026-12-15:tw-module-sales-drop#2",
+     "label": "트랜센드 11월 매출 전월 대비 감소",
+     "shown": "22.16",
+     "asof_shown": "2026-12-14",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n20",
+     "tok": "card:blog:ranto28:224514578748#1",
+     "label": "512Gb TLC 낸드 웨이퍼 현물가 7주 하락",
+     "shown": "45.8",
+     "asof_shown": "2026-12-07",
+     "src": "메르의 블로그",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n21",
+     "tok": "card:cl:2026-12-15:samsung-hbm4e-march#2",
+     "label": "1c 공정 HBM4E 코어다이 웨이퍼 투입",
+     "shown": "100",
+     "asof_shown": "2026-12-14",
+     "src": "딘스티커 Dean's Ticker",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n22",
+     "tok": "card:cl:2026-12-15:mu-buyback-chips-ease#2",
+     "label": "마이크론 내년 9월까지 자사주 매입 여력(멜리어스)",
+     "shown": "1300",
+     "asof_shown": "2026-12-14",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n23",
+     "tok": "card:cl:2026-12-15:fringe-kr-foreign-sell-6t#1",
+     "label": "외국인 주간 현물 순매도",
+     "shown": "-6.2",
+     "asof_shown": "2026-12-11",
+     "src": "[미래에셋 ETF/파생] 윤재홍",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n24",
+     "tok": "card:cl:2026-12-15:fringe-kr-foreign-sell-6t#2",
+     "label": "외국인 SK하이닉스 순매도",
+     "shown": "-3",
+     "asof_shown": "2026-12-11",
+     "src": "[미래에셋 ETF/파생] 윤재홍",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n26",
+     "tok": "card:cl:2026-12-15:hynix-5yr-lta#2",
+     "label": "마이크론 장기공급계약 고객사",
+     "shown": "26",
+     "asof_shown": "2026-12-14",
+     "src": "CTRINE",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n27",
+     "tok": "card:cl:2026-12-15:hynix-5yr-lta#1",
+     "label": "SK하이닉스 5년 장기공급계약 고객사",
+     "shown": "14",
+     "asof_shown": "2026-12-14",
+     "src": "CTRINE",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n28",
+     "tok": "card:cl:2026-12-15:hynix-5yr-lta#3",
+     "label": "삼성 장기공급계약 고객사",
+     "shown": "10",
+     "asof_shown": "2026-12-14",
+     "src": "CTRINE",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:blog:ranto28:224514578748#2",
+     "label": "마이크론 이번 분기 매출총이익률 가이던스",
+     "shown": "86.25",
+     "asof_shown": "2026-12-14",
+     "src": "메르의 블로그",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:gmail:1a26b21a0b33fde3#1",
+     "label": "마이크론 분기 EPS 컨센서스(12/17 발표)",
+     "shown": "38.28",
+     "asof_shown": "FQ1'27",
+     "src": "석스-리서치·Earnings Whispers",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-15:chip-backed-debt-232b#1",
+     "label": "AI 반도체 담보 차입 누적",
+     "shown": "2320",
+     "asof_shown": "2026-12-14",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n32",
+     "tok": "card:cl:2026-12-15:chip-backed-debt-232b#3",
+     "label": "내년 추가 조달 전망",
+     "shown": "600",
+     "asof_shown": "2026-12-14",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n33",
+     "tok": "card:cl:2026-12-15:jpm-ai-infra-peak-2027#1",
+     "label": "5대 하이퍼스케일러 올해 설비투자 전망",
+     "shown": "7800",
+     "asof_shown": "2026-12-14",
+     "src": "그로쓰리서치(Growth Research) [독립리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n35",
+     "tok": "card:cl:2026-12-15:trump-iran-offensive-ndaa#1",
+     "label": "국방수권법 규모(약)",
+     "shown": "1.15",
+     "asof_shown": "2026-12-14",
+     "src": "습관이 부자를 만든다. 🧘",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n36",
+     "tok": "card:cl:2026-12-15:oil-glut-2027#1",
+     "label": "4분기 원유 공급 과잉 전환(BNEF)",
+     "shown": "150",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-15:oil-glut-2027#2",
+     "label": "IEA 내년 공급과잉 전망(380만에서 하향)",
+     "shown": "250",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n40",
+     "tok": "card:cl:2026-12-15:oil-glut-2027#3",
+     "label": "추가 차질 없을 때 2027년 유가 하방(블룸버그)",
+     "shown": "50",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n41",
+     "tok": "card:blog:ranto28:224513205608#2",
+     "label": "미 하원 이란전쟁 종전 결의안 찬성(반대 208)",
+     "shown": "213",
+     "asof_shown": "2026-12-10",
+     "src": "메르의 블로그",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n43",
+     "tok": "card:cl:2026-12-15:h3c-nvda-guarantee-half#1",
+     "label": "H3C 엔비디아 구매 지급보증 새 한도(기존 20억)",
+     "shown": "10",
+     "asof_shown": "2026-12-14",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n44",
+     "tok": "card:cl:2026-12-15:china-accel-hbm-gap#1",
+     "label": "2027년 중국산 AI 가속기 출하 전망",
+     "shown": "460",
+     "asof_shown": "2026-12-14",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-15:china-accel-hbm-gap#2",
+     "label": "2027년 중국 HBM 자체 공급 충족률",
+     "shown": "29",
+     "asof_shown": "2026-12-14",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n46",
+     "tok": "card:cl:2026-12-15:ai-hack-80-agencies#1",
+     "label": "피해 미국 정부기관 수(약)",
+     "shown": "80",
+     "asof_shown": "2026-12-14",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n47",
+     "tok": "card:cl:2026-12-15:ai-hack-80-agencies#2",
+     "label": "잠재 피해 대상(Hudson Rock·SOCRadar)",
+     "shown": "300",
+     "asof_shown": "2026-12-14",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n48",
+     "tok": "card:cl:2026-12-15:vuln-disclosure-10x#1",
+     "label": "9월 고위험 취약점 공개(월)",
+     "shown": "3,500",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n49",
+     "tok": "card:cl:2026-12-15:vuln-disclosure-10x#2",
+     "label": "공개 당일 이전 악용 비중(2026, IMF)",
+     "shown": "70",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n52",
+     "tok": "card:blog:ssh_fedinsight:224514299306#1",
+     "label": "잠재 추가 대출 여력(상한)",
+     "shown": "1조 1,700",
+     "asof_shown": "2026-12-10",
+     "src": "매크로 비욘드(성상현)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n53",
+     "tok": "card:blog:ssh_fedinsight:224514299306#2",
+     "label": "그중 주택담보대출 비중",
+     "shown": "56",
+     "asof_shown": "2026-12-10",
+     "src": "매크로 비욘드(성상현)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n54",
+     "tok": "card:blog:ssh_fedinsight:224514303496#1",
+     "label": "우량 주택담보대출 위험가중치(기존 50%)",
+     "shown": "25",
+     "asof_shown": "2026-12-10",
+     "src": "매크로 비욘드(성상현)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n55",
+     "tok": "card:blog:ssh_fedinsight:224514303496#2",
+     "label": "추가 대출 여력 중 주택담보대출",
+     "shown": "6,540",
+     "asof_shown": "2026-12-10",
+     "src": "매크로 비욘드(성상현)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n56",
+     "tok": "card:blog:ssh_fedinsight:224514299306#3",
+     "label": "초대형 은행 CET1 요구량 누적 변화",
+     "shown": "-4.1",
+     "asof_shown": "2026-12-10",
+     "src": "매크로 비욘드(성상현)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n57",
+     "tok": "card:blog:egzion:224515163084#3",
+     "label": "11월 근원 CPI 전년비",
+     "shown": "2.9",
+     "asof_shown": "2026-12-14",
+     "src": "이그전: 이은택의 매크로 투자 전략",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n58",
+     "tok": "card:blog:egzion:224515163084#1",
+     "label": "3% 넘는 품목 비중(6개월·가중치, 주거비 제외)",
+     "shown": "39",
+     "asof_shown": "2026-12-14",
+     "src": "이그전: 이은택의 매크로 투자 전략",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n59",
+     "tok": "card:blog:egzion:224515163084#2",
+     "label": "호텔 제외 11월 슈퍼코어(전월비, 포함 시 0.44%)",
+     "shown": "0.23",
+     "asof_shown": "2026-12-14",
+     "src": "이그전: 이은택의 매크로 투자 전략",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n60",
+     "tok": "card:cl:2026-12-15:supercore-yoy-3-8#1",
+     "label": "슈퍼코어 CPI 전년비",
+     "shown": "3.8",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n61",
+     "tok": "card:cl:2026-12-15:supercore-yoy-3-8#2",
+     "label": "헤드라인 CPI 전년비",
+     "shown": "3.7",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n62",
+     "tok": "card:cl:2026-12-15:citadel-warsh-hikes#1",
+     "label": "누적 인상 폭(1·3월 추가 인상 포함 전망)",
+     "shown": "100",
+     "asof_shown": "2026-12-14",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n63",
+     "tok": "card:cl:2026-12-15:kis-permabear-end#2",
+     "label": "12월 점도표 2027년 추가 인상 폭",
+     "shown": "50",
+     "asof_shown": "2026-12-14",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n65",
+     "tok": "card:cl:2026-12-15:bond-equity-negcorr#1",
+     "label": "1월 연속 인상 확률(선물)",
+     "shown": "80",
+     "asof_shown": "2026-12-14",
+     "src": "[하나증권 해외채권] 허성우",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n66",
+     "tok": "card:cl:2026-12-15:fringe-fed-bill-boj-oil#2",
+     "label": "BOJ 예상 기준금리",
+     "shown": "1.5",
+     "asof_shown": "2026-12-14",
+     "src": "한화투자증권 경제 임혜윤",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n67",
+     "tok": "card:blog:ranto28:224515834052#1",
+     "label": "RMP 신규 단기국채 매입(12/14~1/14)",
+     "shown": "100",
+     "asof_shown": "2026-12-12",
+     "src": "메르의 블로그",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n68",
+     "tok": "card:blog:ranto28:224515834052#2",
+     "label": "SOFR-IORB 격차(11/30)",
+     "shown": "0.13",
+     "asof_shown": "2026-11-30",
+     "src": "메르의 블로그",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n69",
+     "tok": "card:blog:ranto28:224515834052#3",
+     "label": "상설레포(SRF) 이틀 이용액(11/27·30)",
+     "shown": "650",
+     "asof_shown": "2026-11-30",
+     "src": "메르의 블로그",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n70",
+     "tok": "card:cl:2026-12-15:anthropic-ib-split#3",
+     "label": "2028년 말 앤트로픽 연산 규모(MS)",
+     "shown": "23",
+     "asof_shown": "2026-12-14",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n71",
+     "tok": "card:cl:2026-12-15:anthropic-ib-split#2",
+     "label": "번스타인 집계 연산·임대 약정",
+     "shown": "9009",
+     "asof_shown": "2026-12-14",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    }
+   ],
+   "bare_rows": [
+    {
+     "path": "front.hot[0].cards[2]",
+     "nums": [
+      "4514578748"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[0].cards[9]",
+     "nums": [
+      "224514656847"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[2].cards[2]",
+     "nums": [
+      "4513205608"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].card",
+     "nums": [
+      "224514299306"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].cards[0]",
+     "nums": [
+      "224514299306"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[5].cards[1]",
+     "nums": [
+      "224514303496"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[6].card",
+     "nums": [
+      "224515163084"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[6].cards[0]",
+     "nums": [
+      "224515163084"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[7].cards[1]",
+     "nums": [
+      "4515834052"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[7].cards[3]",
+     "nums": [
+      "224514276320"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.turn.exposure_note",
+     "nums": [
+      "40%",
+      "20"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.lead.rule",
+     "nums": [
+      "10%",
+      "0.30",
+      "0.25",
+      "80",
+      "0.10",
+      "0.10"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/brief/locked/2026-12-15.json"
+  }
+ },
+ "summary": {
+  "brief:2026-12-15.json": {
+   "total": 80,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-15T08:28+09:00"
+  }
+ }
+}
