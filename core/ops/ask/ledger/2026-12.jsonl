@@ -840,3 +840,4 @@
 {"at": "2026-12-15T07:09:06+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
 {"at": "2026-12-15T07:26:27+09:00", "app": "radar", "job": "watch", "label": "보도자료 문장 고르기", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": true, "in": 24, "out": 1089, "cw": 2454, "cr": 0, "usd": 0.008537}
 {"at": "2026-12-15T08:01:09+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
+{"at": "2026-12-15T08:54:44+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
