@@ -8,13 +8,14 @@
 대상: 보유 종목 + 걸어 둔 트리거 대상(티커 모양만) + SPY·QQQ. 시세는 공동 시세 풀(core/data/prices.py)만 — 국내 6자리는 .KS → .KQ 순서로
 찾고, 풀에 없으면 허브 stock/data/px(같은 풀이 만든 사본)를 읽는다. 새 복사본을 만들지 않는다.
 → 장부 wealth/ma_levels.json {made, how, tickers: {티커: {asof, close, cur, fresh, expect, warn[], ma: {"50": {level, diff, pct}|null, …(20·50·60·100·120·150·200)}}}}
-   diff = 선 가격 − 현재가(종가), pct = (선 ÷ 현재가 − 1) × 100. 부호 하나로 통일: '현재가보다 −6.35달러'면 선이 지금 값보다 아래.
+   diff = 선 가격 − 기준일 종가, pct = (선 ÷ 종가 − 1) × 100. 부호 하나로 통일: '12/11 종가보다 −6.35달러'면 선이 그 종가보다 아래.
+   (장중 값이 아니라 종가 기준이라 '현재가' 대신 기준일 종가라고 쓴다 — 12/14 두 번째 시각)
 문구는 틀 하나(phrase·annotate) — 화면(wealth/book.js maNote)·텔레그램·판단 글이 같은 틀로 숫자를 끼운다(손으로 쓰는 숫자 0).
 검증: ① 기준일이 그 시장의 마지막 거래일보다 앞서면 fresh=false → 숫자 대신 '종가 갱신 전'
       ② 거래일이 모자라 그 선을 못 내면 null → '계산 불가'  ③ 최근 200거래일 안 하루 ±25% 넘는 틈(분할·이상값 의심) → warn 'gap'
 실패는 조용히 넘기지 않음: 로그 + 장부 알림(wealth/alerts.jsonl, 텔레그램 길) + 공개 hq 편지(종목 없이 개수만), 끝 코드 1.
 """
-import argparse, datetime as dt, json, os, re, sys
+import argparse, datetime as dt, json, math, os, re, sys
 from decimal import Decimal, ROUND_HALF_UP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +25,7 @@ import wbase as B  # noqa: E402
 LINES = (20, 50, 60, 100, 120, 150, 200)
 GAP_PCT = 25.0
 KR6 = re.compile(r'^[0-9][0-9A-Z]{5}$')
+OTHER_RE = re.compile(r'S&P|SPY|QQQ|나스닥|코스피|코스닥|다우|지수|시장|VIX')
 MA_RE = re.compile(r'(?<![0-9])(20|50|60|100|120|150|200)일\s?(?:이동평균)?선(?!\s?\()')
 
 
@@ -37,17 +39,33 @@ def cur_of(t):
 
 
 def compute(t, bars, expect=None):
-    """bars: [{date, close}] → 한 종목 기록. expect: 이 날짜보다 앞선 기준일이면 fresh=false."""
-    bars = sorted((b for b in bars or [] if b.get('close') is not None and b.get('date')), key=lambda b: b['date'])
+    """bars: [{date, close}] → 한 종목 기록. expect: 그 시장 마지막 거래일 — 앞서거나(묵음) 크게 뒤면(미래) fresh=false,
+    None(달력 조회 실패)이면 확인 못 함 → fresh=false, False면 검사 안 함."""
+    by = {}
+    for b in bars or []:   # 날짜·유한한 양수 종가만, 같은 날짜는 마지막 것 하나(12/14 두 번째 시각)
+        try:
+            d, v = str(b.get('date') or '')[:10], float(b.get('close'))
+            dt.date.fromisoformat(d)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(v) and v > 0:
+            by[d] = v
+    bars = [{'date': d, 'close': by[d]} for d in sorted(by)]
     if not bars:
         return None
-    c = [float(b['close']) for b in bars]
+    c = [b['close'] for b in bars]
     last, asof = c[-1], str(bars[-1]['date'])[:10]
     rec = {'asof': asof, 'close': last, 'cur': cur_of(t), 'warn': [], 'ma': {}}
     rec['expect'] = str(expect) if expect else None
-    rec['fresh'] = not (expect and asof < str(expect))
-    if not rec['fresh']:
-        rec['warn'].append('stale')
+    if expect is False:          # 시험·설명용: 기준일 검사를 일부러 안 함
+        rec['fresh'] = True
+    elif not expect:             # 거래일 달력 조회 실패 — 확인 못 한 값을 최신인 척 쓰지 않음
+        rec['fresh'] = False
+        rec['warn'].append('unchecked')
+    else:
+        rec['fresh'] = str(expect) <= asof <= (dt.date.fromisoformat(str(expect)[:10]) + dt.timedelta(days=3)).isoformat()
+        if not rec['fresh']:
+            rec['warn'].append('stale' if asof < str(expect) else 'future')
     tail = c[-201:]
     jumps = [i for i in range(1, len(tail)) if tail[i - 1] > 0 and abs(tail[i] / tail[i - 1] - 1) * 100 > GAP_PCT]
     if jumps:
@@ -84,11 +102,13 @@ def _signed(v, cur):
 
 
 def phrase(n, rec):
-    """'50일선(182.40달러, 현재가보다 −6.35달러 · −3.4%)' — 종가가 묵었거나 계산이 안 되면 숫자 대신 그 까닭."""
+    """'50일선(182.40달러, 12/11 종가보다 −6.35달러 · −3.4%)' — 종가가 묵었거나 계산이 안 되면 숫자 대신 그 까닭."""
     n = int(n)
-    if not rec:
+    if not rec or rec.get('missing'):
         return f'{n}일선(시세 없음)'
     m = (rec.get('ma') or {}).get(str(n))
+    if 'unchecked' in (rec.get('warn') or []):
+        return f'{n}일선(기준일 확인 못 함 — 숫자 안 보임)'
     if not rec.get('fresh', True):
         return f'{n}일선(종가 갱신 전 — 기준 {rec.get("asof")})'
     if not m:
@@ -97,7 +117,16 @@ def phrase(n, rec):
     p = m['pct']
     ps = f'{"+" if p > 0 else "−" if p < 0 else "±"}{abs(p):.1f}%'
     tail = ' · 이상값 의심' if 'gap' in (rec.get('warn') or []) else ''
-    return f'{n}일선({_money(m["level"], cur)}, 현재가보다 {_signed(m["diff"], cur)} · {ps}{tail})'
+    return f'{n}일선({_money(m["level"], cur)}, {md(rec.get("asof"))} 종가보다 {_signed(m["diff"], cur)} · {ps}{tail})'
+
+
+def md(d):
+    """'2026-12-11' → '12/11'"""
+    try:
+        x = dt.date.fromisoformat(str(d)[:10])
+        return f'{x.month}/{x.day}'
+    except (TypeError, ValueError):
+        return '마지막'
 
 
 def annotate(text, rec, asof_note=False):
@@ -105,7 +134,14 @@ def annotate(text, rec, asof_note=False):
     LINES 밖의 선은 rec에 없으니 '계산 불가'."""
     if not text or not rec:
         return text
-    out = MA_RE.sub(lambda mo: phrase(mo.group(1), rec), str(text))
+    s = str(text)
+
+    def sub(mo):
+        # 바로 앞(14자)에 지수·시장 이름이 있으면 다른 대상의 선 — 그대로 둔다(12/14 두 번째 시각)
+        if OTHER_RE.search(s[max(0, mo.start() - 14):mo.start()]):
+            return mo.group(0)
+        return phrase(mo.group(1), rec)
+    out = MA_RE.sub(sub, s)
     if asof_note and out != text:
         out += f' (종가 기준 {rec.get("asof")})'
     return out
@@ -174,6 +210,7 @@ def run(L, hub, dry=False, t=None, data=None):
     for s in syms:
         if s not in got:
             miss.append(s)
+            tick[s] = {'missing': True, 'warn': ['missing'], 'ma': {}}
             continue
         bars, key = got[s]
         exp = None
@@ -182,24 +219,30 @@ def run(L, hub, dry=False, t=None, data=None):
                 exp = P.expected_date(key if not KR6.match(s.upper()) else s + '.KS', t)
             except Exception:  # noqa: BLE001
                 exp = None
-        r = compute(s, bars, exp)
+        try:
+            r = compute(s, bars, exp if P is not None else False)
+        except Exception as e:  # noqa: BLE001 — 한 종목이 깨져도 나머지는 계속
+            print(f'한 종목 계산 실패: {type(e).__name__}')
+            r = None
         if r:
             tick[s] = r
         else:
             miss.append(s)
-    stale = [s for s, r in tick.items() if not r['fresh']]
-    gap = [s for s, r in tick.items() if 'gap' in r['warn']]
-    nocalc = [s for s, r in tick.items() if r['ma'].get('50') is None]
+            tick[s] = {'missing': True, 'warn': ['missing'], 'ma': {}}
+    good = {s: r for s, r in tick.items() if not r.get('missing')}
+    stale = [s for s, r in good.items() if not r['fresh']]
+    gap = [s for s, r in good.items() if 'gap' in r['warn']]
+    nocalc = [s for s, r in good.items() if r['ma'].get('50') is None]
     doc = {'made': B.stamp(t), 'how': '단순 이동평균 20·50·60·100·120·150·200일, 종가 기준 — diff = 선 − 현재가, pct = 선/현재가 − 1 (core/wealth/ma_levels.py)',
            'lines': list(LINES), 'tickers': tick,
-           'check': {'n': len(syms), 'ok': len(tick) - len(stale), 'stale': len(stale), 'gap': len(gap), 'no_50': len(nocalc), 'missing': len(miss)}}
-    bad = (not tick) or stale or miss
+           'check': {'n': len(syms), 'ok': len(good) - len(stale), 'stale': len(stale), 'gap': len(gap), 'no_50': len(nocalc), 'missing': len(miss)}}
+    bad = (not good) or stale or miss
     if not dry:
         B.write(os.path.join(L, 'wealth', 'ma_levels.json'), doc, mode=0o644)
-    print(f'자산관리사 이평선 가격표: {len(tick)}/{len(syms)}종목 · 묵음 {len(stale)} · 이상값 {len(gap)} · 50일선 불가 {len(nocalc)} · 시세 없음 {len(miss)}(이름 안 찍음)')
+    print(f'자산관리사 이평선 가격표: {len(good)}/{len(syms)}종목 · 묵음 {len(stale)} · 이상값 {len(gap)} · 50일선 불가 {len(nocalc)} · 시세 없음 {len(miss)}(이름 안 찍음)')
     if bad and not dry:
         warn(L, hub, doc['check'], stale + miss, t)
-    return doc, (1 if not tick else 0)
+    return doc, (1 if not good else 0)
 
 
 def warn(L, hub, chk, names, t):
@@ -211,8 +254,8 @@ def warn(L, hub, chk, names, t):
                       'tg': '이평선 가격표 점검\n  묵은 종가·시세 없음: ' + ', '.join(names[:12]), 'url': '/wealth/#act'})
     B.task_file(hub, 'hq', f'wealth-이평선-점검-{day}{"-am" if t.hour < 12 else "-pm"}', f"""# 자산관리사 이평선 가격표 점검 (자동 — 서버 wealth-ma-levels)
 - 보낸 곳: wealth(서버 코드) · 받는 곳: hq · 급함: 다음 정기 · 종류: 경보
-- 대상 {chk['n']} · 정상 {chk['ok']} · 묵은 종가 {chk['stale']} · 시세 없음 {chk['missing']} · 이상값 {chk['gap']} · 50일선 불가 {chk['no_50']}
-- 화면·알림은 그 종목에 숫자 대신 '종가 갱신 전'·'계산 불가'를 보인다(옛 값을 최신인 척 쓰지 않음). 종목 이름은 비공개 장부 wealth/ma_levels.json.
+- 묵은 종가 또는 시세 없는 종목이 있음 — 개수·이름은 비공개 장부 wealth/ma_levels.json `check`(공개 편지엔 보유에서 나온 숫자를 쓰지 않음).
+- 화면·알림은 그 종목에 숫자 대신 '종가 갱신 전'·'시세 없음'을 보인다(옛 값을 최신인 척 쓰지 않음).
 
 ## 막힌 것
 - 공동 시세 풀 갱신(07:40 예비·국내 16:30)이 늦었는지 core/data 신선도 감시부터 본다.

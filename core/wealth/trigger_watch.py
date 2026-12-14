@@ -182,6 +182,12 @@ def ma_line(x, rec):
     return f"\n  선: {MA.annotate(s, rec)} · 종가 기준 {rec.get('asof')}"
 
 
+def ma_rec(MAL, x):
+    """가격표에서 그 트리거 대상 찾기 — ma_levels.targets와 같은 정규화(접두사·공백 뺌). 없으면 '시세 없음' 기록."""
+    k = str(x.get('target') or '').split(':')[-1].strip()
+    return MAL.get(k) or ({'missing': True, 'warn': ['missing'], 'ma': {}} if MAL and k else None)
+
+
 def near_tg(x, m, rec=None):
     """텔레그램 개인 채팅용 행동 요령 한 덩이 — 장부(비공개) alerts.jsonl에만 적힘, 허브·커밋엔 안 감."""
     lv = m.get('level')
@@ -287,7 +293,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
                                'trigger': tid, 'level': 'mid', 'loud': False,
                                'title': f'행동 요령 확인 — {"사는" if sd == "buy" else "줄이는" if sd == "sell" else "걸어 둔"} 구간에 가까워짐',
                                'push': f'걸어 둔 조건까지 {abs(m.get("dist_pct") or 0):.1f}% — 앱 \'행동 요령\'에서 할 일을 미리 보세요',
-                               'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m, MAL.get(str(x.get('target') or '')))}
+                               'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m, ma_rec(MAL, x))}
                         if not dry and B.queue_alert(L, rec) and first:
                             near.append(rid)   # hq 편지(B 깨움)는 그 트리거 첫 가까워짐 때만 — 다음 날부터는 텔레그램·앱만
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
@@ -301,7 +307,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
                    'push': T.text(f'{x.get("target")} {now_s} — 미리 걸어 둔 조건에 닿음', x.get('basis') or '',
                                   '', x.get('action') or '', x.get('if_not') or '정해 둔 행동을 미루면 그 구간의 기회·방어를 놓친다'),
                    'url': f'/wealth/#trigger={tid}'}
-            _ml = ma_line(x, MAL.get(str(x.get('target') or '')))
+            _ml = ma_line(x, ma_rec(MAL, x))
             if _ml:
                 rec['tg'] = f"{x.get('target')} 발동 {now_s}{_ml}\n  할 일: {x.get('action') or '(행동 칸 비어 있음 — 앱에서 확인)'}"
             if not dry and B.queue_alert(L, rec):

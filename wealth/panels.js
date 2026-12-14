@@ -5,8 +5,8 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261214a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261214a';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261214b';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261214b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

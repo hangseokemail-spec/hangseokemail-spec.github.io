@@ -17,20 +17,30 @@ export const fmtWhen = (iso) => { const d = new Date(iso); if (isNaN(d)) return 
 export const BOOK = { on: false, data: null, at: 0, err: null };
 /* 12/14 석스님 "50일선에 닿으면 … 가격이 얼마가 되는지 현재 가격과 차이가 얼만지" — 'N일선' 글 바로 뒤에 (선 가격, 현재가보다 ±차이 · ±%).
    숫자는 서버 core/wealth/ma_levels.py가 매 거래일 종가 뒤 계산(장부 wealth/ma_levels.json → 거울 ma_levels). 틀은 파이썬 phrase()와 같음.
-   부호 = 선 − 현재가(−면 선이 지금 값보다 아래). 종가가 묵었으면 숫자 대신 '종가 갱신 전', 거래일이 모자라면 '계산 불가'. */
+   부호 = 선 − 기준일 종가(−면 선이 그 종가보다 아래) — 장중 값이 아니라 종가 기준이라 '현재가' 대신 'M/D 종가'(12/14 두 번째 시각). 종가가 묵었으면 숫자 대신 '종가 갱신 전', 거래일이 모자라면 '계산 불가'. */
 const MA_RE = /(?<![0-9])(20|50|60|100|120|150|200)일\s?(?:이동평균)?선(?!\s?\()/g;
 const maMoney = (v, cur) => (cur === 'KRW' ? `${Math.round(v).toLocaleString('en-US')}원` : `${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}달러`);
 const maSign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±');
-export function maPhrase(n, r) {
-  if (!r) return `${n}일선(시세 없음)`;
-  if (r.fresh === false) return `${n}일선(종가 갱신 전 — 기준 ${r.asof})`;
+const maMD = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? `${+m[2]}/${+m[3]}` : '마지막'; };
+/* 화면에서 한 번 더: 서버가 신선하다고 적었어도 기준일이 오늘보다 6일 넘게 앞서거나 미래면 숫자를 막음(서버 작업이 멈춘 날 대비) */
+const maOld = (d) => { const t = Date.parse(`${String(d || '').slice(0, 10)}T00:00:00+09:00`); if (!t) return true; const age = (Date.now() - t) / 864e5; return age > 6 || age < -1; };
+export function maPhrase(n, r, now = true) {
+  if (!r || r.missing) return `${n}일선(시세 없음)`;
+  if ((r.warn || []).includes('unchecked')) return `${n}일선(기준일 확인 못 함 — 숫자 안 보임)`;
+  if (r.fresh === false || (now && maOld(r.asof))) return `${n}일선(종가 갱신 전 — 기준 ${r.asof})`;
   const m = (r.ma || {})[String(n)];
   if (!m) return `${n}일선(계산 불가 — 거래일 모자람)`;
   const cur = r.cur || 'USD', gap = (r.warn || []).includes('gap') ? ' · 이상값 의심' : '';
-  return `${n}일선(${maMoney(m.level, cur)}, 현재가보다 ${maSign(m.diff)}${maMoney(Math.abs(m.diff), cur)} · ${maSign(m.pct)}${Math.abs(m.pct).toFixed(1)}%${gap})`;
+  return `${n}일선(${maMoney(m.level, cur)}, ${maMD(r.asof)} 종가보다 ${maSign(m.diff)}${maMoney(Math.abs(m.diff), cur)} · ${maSign(m.pct)}${Math.abs(m.pct).toFixed(1)}%${gap})`;
 }
-export const maRec = (t) => BOOK.data?.ma_levels?.tickers?.[String(t || '').split(':').pop()] || null;
-export function maNote(text, t) { const s = text == null ? '' : String(text), r = maRec(t); return r && s.includes('일') ? s.replace(MA_RE, (_, n) => maPhrase(n, r)) : s; }
+export const maRec = (t) => BOOK.data?.ma_levels?.tickers?.[String(t || '').split(':').pop().trim()] || null;
+const MA_OTHER = /S&P|SPY|QQQ|나스닥|코스피|코스닥|다우|지수|시장|VIX/;   // 바로 앞에 이게 있으면 다른 대상의 선 — 그대로
+export function maNote(text, t) {
+  const s = text == null ? '' : String(text), k = String(t || '').split(':').pop().trim();
+  if (!k || !s.includes('일')) return s;
+  const r = maRec(k) || { missing: true };
+  return s.replace(MA_RE, (all, n, off) => (MA_OTHER.test(s.slice(Math.max(0, off - 14), off)) ? all : maPhrase(n, r)));
+}
 export async function getBook() {
   try {
     const r = await fetch('/api/wealth/book', { cache: 'no-store' });
@@ -109,8 +119,8 @@ function stockHtml(s, nm) {
   const mine = s.mine || s.i_would || s.call || {}, call = typeof mine === 'string' ? mine : mine.call || mine.action || '', why = typeof mine === 'string' ? s.why || '' : mine.why || '';
   const parts = [['펀더멘털', s.fundamental], ['센티멘털', s.sentiment], ['매크로', s.macro], ['강점', s.strength], ['약점', s.weakness]].filter(([, v]) => v);
   const vote = s.hold_vote;
-  return `<details class="stk"><summary><b>${esc(nm(s.key || s.ticker))}</b> <span class="pill ${vCls(call)}">${esc(call || '–')}</span> <span class="sub">${esc(maNote(why, s.key || s.ticker))}</span></summary>
-    <dl class="kv">${parts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(maNote(txt(v), s.key || s.ticker))}</dd>`).join('')}${vote ? `<dt>표결</dt><dd>${esc(arr(vote.votes || vote).map((v) => (typeof v === 'object' ? `${v.lens || ''} ${v.vote || ''}${v.prob != null ? ` ${v.prob}%` : ''}` : v)).join(' · '))}${vote.prob != null ? ` — 보유 안 함 확률 ${esc(vote.prob)}%` : ''}</dd>` : ''}${s.pledge ? `<dt>약정</dt><dd>${esc(txt(s.pledge))}</dd>` : ''}</dl></details>`;
+  return `<details class="stk"><summary><b>${esc(nm(s.key || s.ticker))}</b> <span class="pill ${vCls(call)}">${esc(call || '–')}</span> <span class="sub">${esc(why)}</span></summary>
+    <dl class="kv">${parts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(txt(v))}</dd>`).join('')}${vote ? `<dt>표결</dt><dd>${esc(arr(vote.votes || vote).map((v) => (typeof v === 'object' ? `${v.lens || ''} ${v.vote || ''}${v.prob != null ? ` ${v.prob}%` : ''}` : v)).join(' · '))}${vote.prob != null ? ` — 보유 안 함 확률 ${esc(vote.prob)}%` : ''}</dd>` : ''}${s.pledge ? `<dt>약정</dt><dd>${esc(txt(s.pledge))}</dd>` : ''}</dl></details>`;
 }
 function altHtml(alts, i) {
   const a = alts[i]; if (!a) return '';

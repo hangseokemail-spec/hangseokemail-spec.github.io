@@ -178,6 +178,17 @@ def turn_stats_line(hub, band):
 
 
 # ───────────── 한 회차 ─────────────
+def ma_expect(t, today):
+    """그 종목 시장의 마지막 거래일(공동 시세 풀 달력) — 못 구하면 None(문구는 '기준일 확인 못 함')."""
+    try:
+        sys.path.insert(0, os.path.join(B.HUB, 'core', 'data'))
+        import prices as P
+        k = t + '.KS' if MA.KR6.match(str(t).upper()) else t
+        return P.expected_date(k)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
     """순수 계산 — inp(시장), held{티커: {axes, accts, style, bars, eps_chg, axis_broken}}, st(상태) → 울림 목록.
     상태 st는 제자리에서 고친다(켜짐·꺼짐)."""
@@ -260,8 +271,11 @@ def evaluate(inp, held, st, th, today, hub=B.HUB, names=None):
             continue
         S = stock_state(h.get('bars') or [], h.get('style', 'comp'), h.get('eps_chg'), h.get('axis_broken'), th)
         # 12/14 석스님 — '50일선' 글에 그 선의 가격·현재가와의 차이(같은 틀 ma_levels.annotate, 계산은 코드)
-        _ma = MA.compute(t, h.get('bars') or [])
-        S['price'] = [MA.annotate(x, _ma) for x in S['price']]
+        try:   # 설명 숫자가 깨져도 원래 알림은 그대로 보냄(12/14 두 번째 시각)
+            _ma = MA.compute(t, h.get('bars') or [], ma_expect(t, today))
+            S['price'] = [MA.annotate(x, _ma) for x in S['price']]
+        except Exception as e:  # noqa: BLE001
+            print(f'이평선 문구 못 붙임: {type(e).__name__}')
         key = f'stock:{t}'
         p_on = bool(S['price'])
         p_off = S['known'] and not S['price'] and not S['below50']   # 50일선 위로 돌아와야 꺼짐, 시세 없으면 그대로
