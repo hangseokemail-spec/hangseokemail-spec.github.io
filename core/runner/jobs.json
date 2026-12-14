@@ -15031,6 +15031,27 @@
    "note": "12/14 석스님 '잘 가져오면 한경은 피클 전담': 피클이 17:40·22:20 드라이브 AI/원장 보관/뉴스/한경에 올린 JSON을 검사해 news-data hankyung_evening.json에 합치고 hk_passes를 넣음 → 집 컴퓨터 18:07 회차가 한경을 건너뜀. 검사 탈락이면 합치지 않고 hq 편지(집 컴퓨터가 그대로 모음). 규칙 core/hk/README.md",
    "need_1201": "아니오",
    "where_why": "드라이브(rclone)·news-data 쓰기"
+  },
+  {
+   "name": "wealth-tw-diag-1215",
+   "once": "2026-12-15T07:03",
+   "once_until": "2026-12-15T09:00",
+   "lane": "quick",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "cmd": [
+    "bash -c 'OUT=$PWD/wealth/diag/tw-1215.txt; mkdir -p wealth/diag; { date; cd \"$RUNNER_HUB\" && git log -1 --format=%h; python3 core/wealth/trigger_watch.py fresh --hub .; echo fresh_rc=$?; ls -la \"$RUNNER_ROOT/state/wealth\" 2>&1; python3 -c \"import json,sys;s=json.load(open(sys.argv[1]));print(json.dumps(s.get(\\\"jobs\\\",{}).get(\\\"wealth-trigger-watch\\\"),ensure_ascii=False)[:1200])\" \"$RUNNER_ROOT/state/state-quick.json\" 2>&1; grep -h wealth-trigger-watch \"$RUNNER_ROOT\"/state/log/2026-12-15.jsonl 2>&1 | tail -6; } > \"$OUT\" 2>&1; true'"
+   ],
+   "timeout_min": 3,
+   "mem_mb": 40,
+   "where": "server",
+   "where_why": "12/15 자산관리사 1분 감시가 첫 회차 커밋이 없어 서버 상태를 한 번 봄",
+   "commit": {
+    "paths": [
+     "wealth/diag"
+    ],
+    "message": "자산관리사 트리거 감시 진단 {kst_date} {kst_hm}(서버, 한 번)"
+   }
   }
  ],
  "server": {
