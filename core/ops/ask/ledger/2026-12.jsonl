@@ -734,3 +734,5 @@
 {"at": "2026-12-14T11:54:13+09:00", "app": "radar", "job": "api-card", "label": "TTE 인용 다시", "model": "claude-sonnet-5-5", "key": "A", "bucket": "report_card", "batch": false, "in": 239, "out": 488, "cw": 38491, "cr": 0, "usd": 0.101585}
 {"at": "2026-12-14T11:54:25+09:00", "app": "radar", "job": "api-card", "label": "TTE 병목 판정", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1394, "out": 1212, "cw": 0, "cr": 624, "usd": 0.029941}
 {"at": "2026-12-14T11:55:50+09:00", "app": "radar", "job": "api-card", "label": "GS 병목 판정", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1466, "out": 823, "cw": 0, "cr": 624, "usd": 0.022449}
+{"at": "2026-12-14T11:58:31+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 2066, "out": 900, "cw": 0, "cr": 0, "usd": 0.013132}
+{"at": "2026-12-14T11:58:38+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
