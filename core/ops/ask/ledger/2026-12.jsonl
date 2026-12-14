@@ -748,3 +748,5 @@
 {"at": "2026-12-14T12:49:14+09:00", "app": "radar", "job": "api-card", "label": "SAN 병목 판정", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1449, "out": 768, "cw": 0, "cr": 624, "usd": 0.021281}
 {"at": "2026-12-14T12:50:39+09:00", "app": "radar", "job": "api-card", "label": "SHOP 병목 판정", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1497, "out": 878, "cw": 0, "cr": 624, "usd": 0.023673}
 {"at": "2026-12-14T12:52:00+09:00", "app": "radar", "job": "api-card", "label": "MS 병목 판정", "model": "claude-opus-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1517, "out": 980, "cw": 0, "cr": 624, "usd": 0.025793}
+{"at": "2026-12-14T12:55:14+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 2066, "out": 900, "cw": 0, "cr": 0, "usd": 0.013132}
+{"at": "2026-12-14T12:55:20+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
