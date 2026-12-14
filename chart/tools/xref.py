@@ -300,6 +300,11 @@ def _cause(sid, fn, o, reg):
             'src': f'chart/db/turnpts/{fn}'}
 
 
+# 신호 묶음(투표, 2026-12-14 — 합의 core/council/2026-12-14-ensemble/final.md, 정리 chart/TURNPTS.md 17절) 결과로 □ 약점 칸에 붙이는 고정 문장.
+# 숫자 없이 늘 같은 문장 — 종목별 '몇 종류 켜짐'은 계산·표시하지 않는다.
+VOTE_HOLD_WEAK = '다른 종류의 매수 신호가 함께 울려도 이 약함은 줄지 않았어요 — 같은 급락 상황을 다시 잰 것이라 새 근거는 아니에요(2026.12.11 자료).'
+
+
 def registry_ref(reg=None):
     reg = reg if reg is not None else registry()
     R = _results()
@@ -345,7 +350,8 @@ def registry_ref(reg=None):
              'causes_note': '원인마다 따로 본 숫자예요. 넷의 평균·최댓값은 묶음 성적이 아닙니다.',
              'weak': [f"통제 전 아래 장벽(−2×ATR) 먼저 {dn_lo}~{dn_hi}% ≈ 평소 {hold[0]['base_dn_first']}% — 더 떨어진다는 근거는 없음",
                       f"표본 밖(2017~) t {f(max(oos))} ~ {f(min(oos))} — 넷 중 {sum(abs(c['p2_t_oos']) < abs(c['p2_t_is']) for c in hold)}개는 표본 안보다 약함",
-                      f"8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 통계적으로 뚜렷하지 않음({f(svd['no_earn'][0])}%p, t {f(svd['no_earn'][1])})"],
+                      f"8% 넘는 급락 + 거래량 3배는 실적 발표 추정일을 빼면 통계적으로 뚜렷하지 않음({f(svd['no_earn'][0])}%p, t {f(svd['no_earn'][1])})",
+                      VOTE_HOLD_WEAK],
              'causes': hold, 'bundle': bundle_}],
         'not_shown': [{'id': 'shock_vol_up', 'name': next((x.get('name') for x in reg.get('signals', []) if x.get('id') == 'shock_vol_up'), ''),
                        'why': f"글자로는 참고 기준(반대 부호)에 들지만 등록된 가설이 아니라 표시하지 않음 — 실적 발표 추정일을 빼면 부호도 뒤집힘(P2 {f(up['p2_no_earn']['coef'])}%p, t {f(up['p2_no_earn']['t'])})"}],

@@ -12,7 +12,7 @@
   let REG = null;
   const ready = fetch(BASE + 'data/xsig_registry.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => (REG = j));
   const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const ST = {shown: '표시 중', shadow: '그림자(기록만)', retired: '내림', rejected: '기각'};
+  const ST = {shown: '표시 중', shadow: '그림자(기록만)', retired: '내림', rejected: '기각', inconclusive: '판단 불가'};
   const sig = id => ((REG || {}).signals || []).find(s => s.id === id);
   const on = () => REG && REG.display === 'on';
   const tn = v => Array.isArray(v) && v[0] != null ? `<b class="${v[0] > 0 ? 'up' : v[0] < 0 ? 'dn' : ''}">${v[0] > 0 ? '+' : ''}${(+v[0]).toFixed(2)}%p</b> <small>t ${v[1] == null ? '–' : (+v[1]).toFixed(1)}</small>` : '–';
@@ -53,9 +53,9 @@
   // 변곡점 신호 검증(2026-12-13 석스님 "매수 매도 시점 각각 변곡점 찾는 방법" — 협의 core/council/2026-12-13-turnpts/final.md, 정리 chart/TURNPTS.md).
   // 문구·숫자는 등록부 회차(screen·table_note)와 신호(key·why_status)를 그대로 그린다. 차트 위 표시는 없음(표시 0).
   // 핵심 숫자는 ' · ' 마디마다 한 줄(블록) — 공용 글자 맞춤(core/ui/textfit.js)이 한 줄짜리는 건드리지 않아 숫자 자간이 벌어지지 않는다.
-  const TPV = {rejected: '기각', shadow: '그림자', shown: '표시', retired: '내림', prereg: '사전 등록'};
+  const TPV = {rejected: '기각', shadow: '그림자', shown: '표시', retired: '내림', prereg: '사전 등록', inconclusive: '판단 불가'};
   function turn(x, R) {
-    const T = (R.signals || []).filter(s => s.round === x.id && s.status !== 'prereg');
+    const T = (R.signals || []).filter(s => s.round === x.id && s.status !== 'prereg' && s.set !== 'vote');   // 신호 묶음(set:'vote')은 아래 vote()에서 따로
     // 제목은 final.md 원문과 글자 그대로(' · ' 포함) — 뒤쪽(자료 기준일)만 작은 회색 글씨로(2026-12-13 아스트라 검증: 가운데점이 사라졌던 것 고침).
     const sc = (x.screen || {}), tt = String(sc.title || x.title || '').split(' · ');
     const cnt = k => T.filter(s => s.status === k).length, side = k => T.filter(s => s.turn === k);
@@ -235,6 +235,31 @@
       <ul class="xref-sl">${(F.items || []).map(it => `<li>${ic(SH[it.id], 12)} <b>${e(it.title)}</b> · ${e(it.sub)} — ${it.causes.map(c => e(c.name)).join(' · ')}</li>`).join('')}</ul>
       ${(F.not_shown || []).map(x => `<p class="xsig-sm"><b>${e(x.name || x.id)}</b> 미표시 — ${e(x.why)}</p>`).join('')}</section>`;
   }
+  // 신호 묶음(투표, 2026-12-14 — 합의 core/council/2026-12-14-ensemble/final.md, 정리 chart/TURNPTS.md 17절). 새 신호·표시 없음, 기록만.
+  // 기록 두 줄(매수·매도)은 늘 보이고, 시험 4개는 접힌 표. 계수(%p)와 t는 칸을 나눠 헷갈리지 않게(final.md '숫자 주의'). 문구·숫자는 등록부 회차 'vote'와 신호 nums 그대로.
+  function vote(x, R) {
+    const V = x.vote; if (!V) return '';
+    const S = (V.ids || []).map(sig).filter(Boolean); if (!S.length) return '';
+    const f2 = v => v == null ? '–' : pp(+v, 2), f1 = v => v == null ? '–' : pp(+v, 2);
+    const sub = s => { const n = s.nums || {}, dose = !!n.slope, a = dose ? n.slope_is : n.p2_is, b = dose ? n.slope_oos : n.p2_oos;
+      const L = [`안/밖 계수 ${f2(a && a[0])} / ${f2(b && b[0])}%p · t ${f1(a && a[1])} / ${f1(b && b[1])}`];
+      if (dose && n.dummies) L.push(`켜진 종류 1·2·3+ ${['F1', 'F2', 'F3+'].map(k => f2(n.dummies[k])).join(' · ')}%p`);
+      if (!dose && n.hold_overlap != null) L.push(`사건의 ${Math.round(n.hold_overlap * 100)}%에 매수 보류 넷 중 하나 켜짐`);
+      if (!dose && s.status === 'inconclusive' && n.mde_pp != null) L.push(`최소 탐지 효과 ${(+n.mde_pp).toFixed(2)}%p(4%p 넘으면 검정력 부족)`);
+      return L.map(l => `<span>${e(l)}</span>`).join(''); };
+    const row = s => { const n = s.nums || {}, m = n.slope || n.p2 || [];
+      return `<tr class="r"><td class="n"><b>${e(s.name)}</b><small>${sub(s)}</small></td><td class="c">${f2(m[0])}<small>%p${n.slope ? '/종류' : ''}</small></td><td class="t">${f1(m[1])}</td><td class="v"><span class="xsig-v ${e(s.status)}">${e(s.verdict || TPV[s.status] || s.status)}</span></td></tr>`; };
+    const grp = (k, lb) => { const g = S.filter(s => s.turn === k); return g.length ? `<tr class="g"><td colspan="4">${lb}</td></tr>${g.map(row).join('')}` : ''; };
+    const cnt = {}; S.forEach(s => { const k = s.verdict || TPV[s.status]; cnt[k] = (cnt[k] || 0) + 1; });
+    return `<section class="xsig-tp xsig-vt" id="xsig-vote"><h4>${e(V.title)}<small> · ${e(V.sub || '')}</small></h4>
+      <p class="xsig-plain">${e(V.text || '')}</p>
+      <ul class="xsig-prl xsig-vl">${(V.lines || []).map(l => `<li><b>${e(l.label)}</b><span class="xsig-v ${l.side === 'sell' ? 'inconclusive' : 'rejected'}">${e(l.verdict)}</span><p>${e(l.text)}</p></li>`).join('')}</ul>
+      ${V.conclusion ? `<p class="xsig-pr-c">${e(V.conclusion)}</p>` : ''}
+      <details class="xsig-tpd"><summary>시험 ${S.length}개와 판정<span>${Object.entries(cnt).map(([k, v]) => `${e(k.replace(/\(.*\)$/, ''))} ${v}`).join(' · ')}</span></summary>
+      ${V.table_note ? `<p class="xsig-sm">${e(V.table_note)}</p>` : ''}
+      <table class="xsig-tb xsig-tpt xsig-vtb"><thead><tr><th>시험</th><th>계수</th><th>t</th><th>판정</th></tr></thead><tbody>${grp('buy', '매수 · 바닥')}${grp('sell', '매도 · 꼭지')}</tbody></table></details>
+      <p class="xsig-sm">협의 기록 허브 ${e(V.council || '')} · 정리 ${e(V.doc || '')}</p></section>`;
+  }
   // 평소 매매 기준 시험(2026-12-14 — 합의 core/council/2026-12-14-practice/final.md, 정리 chart/TURNPTS.md 16절). 문구·숫자는 등록부 'practice' 칸 그대로.
   // 결론 한 줄은 늘 보이고, 7개 결과는 접힌 짧은 목록(한 줄씩).
   function practice(R) {
@@ -263,7 +288,7 @@
       ${R.display !== 'on' ? '<p class="xsig-off">지금 꼬리표 표시는 꺼져 있습니다(등록부 display).</p>' : ''}
       ${[...by('shown'), ...by('shadow'), ...by('retired')].map(one).join('') || ''}
       ${rej.length ? `<details class="xsig-rej"><summary>기각한 ${rej.length}개와 까닭</summary><ul>${rej.map(s => `<li><b>${e(s.name)}</b> (${e((s.source || {}).picked_by || '')}) — ${e(s.why_status)}${s.source && s.source.url ? ` <a href="${e(s.source.url)}" target="_blank" rel="noopener">원문</a>` : ''}</li>`).join('')}</ul></details>` : ''}
-      ${(R.rounds || []).filter(x => x.kind === 'turnpts').map(x => turn(x, R)).join('')}
+      ${(R.rounds || []).filter(x => x.kind === 'turnpts').map(x => turn(x, R) + vote(x, R)).join('')}
       ${practice(R)}
       ${refStatus(R)}
       ${(R.changes || []).length ? `<details class="xsig-rej"><summary>바뀐 내역</summary><ul>${R.changes.slice().reverse().map(c => `<li>${e(c.date)} — ${e(c.what)}</li>`).join('')}</ul></details>` : ''}
@@ -330,16 +355,22 @@
 .xsig-mk{display:inline-block;font-size:11px;line-height:16px;border:1px solid #ced4da;color:#495057;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
 .xsig-v{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;white-space:nowrap;background:#f1f3f5;color:#868e96}
 .xsig-v.shadow{background:#fff;color:#343a40;box-shadow:inset 0 0 0 1px #adb5bd}
+.xsig-v.inconclusive{background:#fff;color:#495057;box-shadow:none;outline:1px dashed #adb5bd;outline-offset:-1px}
+.xsig-vl li>b{display:inline-block;min-width:2.4em}
+.xsig-vtb td.c,.xsig-vtb td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:#343a40;font-size:13px;text-align:right!important}.xsig-vtb td.c small{color:#868e96;font-size:11px;margin-left:1px}
+.xsig-vtb th:nth-child(2),.xsig-vtb th:nth-child(3){text-align:right!important}.xsig-vtb td.n small span{display:block}
 @media (max-width:600px){.xsig-pop{padding:0;align-items:flex-end}.xsig-card{max-height:92vh;border-radius:16px 16px 0 0;padding:0 16px 24px;font-size:14px}.xsig-sum{grid-template-columns:repeat(2,1fr)}.xsig-tb{font-size:12px}.xsig-tb td,.xsig-tb th{padding:4px 4px}
 .xsig-tpd{padding:0 10px}.xsig-tpt thead{display:none}.xsig-tpt,.xsig-tpt tbody{display:block}
 .xsig-tpt tr.r{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "k s";gap:3px 10px;padding:8px 0;border-bottom:1px solid #f1f3f5}
 .xsig-tpt tr.r td{border:0;padding:0;min-width:0}.xsig-tpt td.n{grid-area:n}.xsig-tpt td.v{grid-area:v;text-align:right!important}.xsig-tpt td.k{grid-area:k}.xsig-tpt td.s{grid-area:s;text-align:right!important;align-self:start;color:#868e96;font-size:12px;padding-top:1px}.xsig-tpt td.k{font-size:12px;margin-top:2px}
-.xsig-tpt tr.g{display:block}.xsig-tpt tr.g td{display:block;margin-top:6px;border-radius:6px}}
+.xsig-tpt tr.g{display:block}.xsig-tpt tr.g td{display:block;margin-top:6px;border-radius:6px}
+.xsig-vtb tr.r{grid-template-columns:auto auto 1fr;grid-template-areas:"n n n" "c t v";gap:4px 12px}.xsig-vtb td.c{grid-area:c;text-align:left!important}.xsig-vtb td.t{grid-area:t;text-align:left!important}
+.xsig-vtb td.c::before{content:'계수 ';color:#868e96;font-size:12px}.xsig-vtb td.t::before{content:'t ';color:#868e96;font-size:12px}}
 @media (prefers-color-scheme:dark){.xsig-card{background:#1e1f22;color:#e9ecef}.xsig-hd{border-color:#2c2e33}.xsig-sum div,.xsig-rej{background:#25262b}.xsig-x{background:#2c2e33;color:#ced4da}.xsig-plain{color:#ced4da}
 .xsig-tb th{border-color:#373a40}.xsig-tb td{border-color:#2c2e33}.xsig-tb td:first-child{color:#ced4da}
 .xsig-tp{border-color:#2c2e33}.xsig-tpd{border-color:#2c2e33}.xsig-tpd[open] summary{border-color:#2c2e33}.xsig-tpt td.n b{color:#e9ecef}.xsig-tpt td.k,.xsig-tpt td.s{color:#ced4da}
 .xsig-tpt tr.g td{background:#25262b;color:#ced4da;border-color:#2c2e33}.xsig-tpt tr.r{border-color:#2c2e33}.xsig-mk{border-color:#495057;color:#ced4da}
-.xsig-pr-c{background:#25262b;border-color:#adb5bd}.xsig-prl li{border-color:#2c2e33}.xsig-prl li>p{color:#ced4da}.xref-act{border-color:#5c5f66}.xsig-add{background:#25262b}.xsig-add b{color:#ced4da}.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
+.xsig-pr-c{background:#25262b;border-color:#adb5bd}.xsig-prl li{border-color:#2c2e33}.xsig-prl li>p{color:#ced4da}.xref-act{border-color:#5c5f66}.xsig-add{background:#25262b}.xsig-add b{color:#ced4da}.xsig-v{background:#2c2e33;color:#909296}.xsig-v.shadow{background:transparent;color:#e9ecef;box-shadow:inset 0 0 0 1px #5c5f66}.xsig-v.inconclusive{background:transparent;color:#ced4da;outline-color:#5c5f66}.xsig-vtb td.c,.xsig-vtb td.t{color:#e9ecef}.xsig-one{border-color:#2c2e33}.xsig-card a{color:#74c0fc}.xsig-link{color:#ced4da;border-color:#495057}.xsig-link i{background:#373a40}}`;
   const css2 = `
 .xref-chip,.xref-dot,.xref-lg,.xref-m{--xc:var(--xref-c,#868e96)}
 .xref-chip{font:inherit;font-size:12px;line-height:18px;font-weight:600;border:1.5px solid var(--xc);border-radius:999px;padding:0 9px 0 6px;margin:0 2px;background:transparent;color:#495057;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
