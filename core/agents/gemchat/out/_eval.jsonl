@@ -75,3 +75,4 @@
 {"at": "2026-12-13T03:40:46+09:00", "id": "t-radar-AMGN-FY2026Q3-card-v1", "who": "gemchat", "route": "chat", "sec": 2631, "title": "실적 레이더 어닝콜 풀이 AMGN-FY2026Q3 카드", "chars": 6821}
 {"at": "2026-12-13T03:41:02+09:00", "id": "t-radar-AMGN-FY2026Q3-qa-v1", "who": "gemchat", "route": "chat", "sec": 2641, "title": "실적 레이더 어닝콜 풀이 AMGN-FY2026Q3 질의응답", "chars": 8649}
 {"at": "2026-12-14T12:04:59+09:00", "id": "t-20261214-112538-so-code", "who": "gemchat", "route": "chat", "sec": 1922, "title": "두 번째 시각(code) 20261214-112538-so-code", "chars": 1977}
+{"at": "2026-12-14T14:31:37+09:00", "id": "t-20261214-131817-so-code", "who": "gemchat", "route": "chat", "sec": 4229, "title": "두 번째 시각(code) 20261214-131817-so-code", "chars": 3475}
