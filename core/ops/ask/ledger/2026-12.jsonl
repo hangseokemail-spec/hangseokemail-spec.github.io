@@ -662,3 +662,6 @@
 {"at": "2026-12-14T08:15:47+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
 {"at": "2026-12-14T08:15:55+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1696, "out": 900, "cw": 0, "cr": 0, "usd": 0.012392}
 {"at": "2026-12-14T08:45+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0862, "turns": 4, "ok": true, "min": 0.2}
+{"at": "2026-12-14T09:03:59+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 2066, "out": 900, "cw": 0, "cr": 0, "usd": 0.013132}
+{"at": "2026-12-14T09:04:05+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1221, "out": 900, "cw": 0, "cr": 0, "usd": 0.011442}
+{"at": "2026-12-14T09:04:13+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "A", "bucket": "earnings", "batch": false, "in": 1696, "out": 900, "cw": 0, "cr": 0, "usd": 0.012392}
