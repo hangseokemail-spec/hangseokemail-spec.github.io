@@ -65,3 +65,14 @@ assert.ok(h.includes('종가 갱신 전'));
 assert.ok(C.compareHtml(null, { sel: [], per: 'since' }).includes('07:50'));
 assert.equal(C.colorOf('blank-all-atk2'), C.colorOf('blank-all-atk2'));
 console.log('추천 수익률 비교 시험 통과');
+
+/* 두 번째 시각 반영 — 묵은 종목의 기간 역전·비교선 늦음·빈 항목 */
+T = C.table(doc, ['BBB'], '1w');   /* 기준일 1/2 < 시작 12/10 → 시작부터, to 12/11 */
+near(T[0].pct, 20);
+const late = { ...doc, items: doc.items.map((x) => (x.id === 'QQQ' ? { ...x, asof: '2026-12-11' } : x)) };
+T = C.table(late, ['blank-all-atk2', 'QQQ'], 'since');
+assert.equal(T.find((r) => r.id === 'blank-all-atk2').vsQQQ, null);
+const q = T.find((r) => r.id === 'QQQ'); assert.equal(q.to, '2026-12-11'); assert.equal(q.stale, true);
+assert.equal(C.benchRet(doc, 'SPY', '2026-12-14', '2026-12-11'), null);
+assert.ok(C.compareHtml({ ...doc, items: [] }, { sel: [], per: 'since' }).includes('CCC(시세 없음'));
+console.log('두 번째 시각 시험 통과');

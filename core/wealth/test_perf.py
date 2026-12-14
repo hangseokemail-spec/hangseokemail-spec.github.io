@@ -92,7 +92,7 @@ def test_compare_doc():
     ev = [{'at': '2026-12-09T20:00+09:00', 'weights': {'AAA': 0.5, 'ZZZ': 0.5}, 'ref': 'j1'}]
     rows, trades, _, _ = P.run_port(ev, p, DAYS, DAYS[-1])
     old_rows, _, _, _ = P.run_port([{'at': '2026-12-08T20:00+09:00', 'weights': {'BBB': 1.0}, 'ref': 'j0'}], p, DAYS, DAYS[-1])
-    j = {'at': '2026-12-09T20:00+09:00', 'model_ports': [{'direction': '공격', 'holdings': [{'ticker': 'AAA', 'weight': 50}]}],
+    j = {'at': '2026-12-09T20:00+09:00', 'model_ports': [{'direction': '공격', 'holdings': [{'ticker': 'AAA', 'weight': 50}, {'ticker': 'ZZZ', 'weight': 50}]}],
          'picks': [{'direction': '공격', 'title': '공격'}, {'title': '하나', 'ticker': 'BBB'}]}
     c = P.compare_doc('/nonexistent', {'blank-all-atk2': rows, 'blank-all-barbell': old_rows}, {'blank-all-atk2': trades}, [],
                       p, DAYS, DAYS[-1], '2026-12-14', judgment=j)
@@ -106,6 +106,13 @@ def test_compare_doc():
     assert c['asof'] == '2026-12-14' and c['next_close'] and c['dates'][0] == DAYS[0]
     BS = DAYS.index('2026-12-09')
     assert ids['AAA']['i0'] == BS
+    assert '새 구성' not in ids['blank-all-atk2']['name']
+    # 새 판이 장 마감 전에 나옴 — 새 종목은 체결 대기, 포트 이름에 표시, 빠진 종목(ZZZ)은 목록에서 빠짐
+    j2 = {**j, 'model_ports': [{'direction': '공격', 'holdings': [{'ticker': 'AAA', 'weight': 50}, {'ticker': 'NEW', 'weight': 50}]}]}
+    c2 = P.compare_doc('/nonexistent', {'blank-all-atk2': rows}, {'blank-all-atk2': trades}, [], p, DAYS, DAYS[-1], '2026-12-14', judgment=j2)
+    ids2 = {it['id']: it for it in c2['items']}
+    assert '새 구성' in ids2['blank-all-atk2']['name'] and 'AAA' in ids2
+    assert any(m['id'] == 'NEW' and '기다림' in m['why'] for m in c2['missing']) and not any(m['id'] == 'ZZZ' for m in c2['missing'])
 
 
 if __name__ == '__main__':

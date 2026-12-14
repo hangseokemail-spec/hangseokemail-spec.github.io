@@ -574,6 +574,7 @@ def _latest_judgment(L, scope='all'):
 def _next_close_kst(asof):
     """asof 다음 미국 거래일 마감 시각(KST ISO) — 화면이 이 시각을 넘겼는데 숫자가 그대로면 '종가 갱신 전'."""
     try:
+        sys.path.insert(0, os.path.join(HERE, '..', 'data'))
         import prices as PR  # noqa
         d = dt.date.fromisoformat(asof)
         for _ in range(10):
@@ -582,14 +583,12 @@ def _next_close_kst(asof):
                 return PR.us_close_kst(d).isoformat(timespec='minutes')
     except Exception:  # noqa: BLE001
         pass
-    d = dt.date.fromisoformat(asof) + dt.timedelta(days=1)
-    while d.weekday() >= 5:
-        d += dt.timedelta(days=1)
-    return dt.datetime(d.year, d.month, d.day, 6, 0, tzinfo=B.KST).isoformat(timespec='minutes')   # 겨울 마감 = 한국 다음 날 06:00
+    return None   # 달력을 못 읽으면 모름 — 화면은 서버 fresh만 봄(어림 시각으로 하루 일찍 '갱신 전'을 띄우지 않게, 12/14 두 번째 시각)
 
 
 def _expect_us(now=None):
     try:
+        sys.path.insert(0, os.path.join(HERE, '..', 'data'))
         import prices as PR  # noqa
         return PR.expected_date('SPY', now).isoformat()
     except Exception:  # noqa: BLE001
@@ -625,17 +624,24 @@ def compare_doc(L, ports, trades_all, port_lines, px, us_days, last_us, today, n
         if t not in stock_start or (d and (stock_start[t] is None or d < stock_start[t])):
             stock_start[t] = d
 
+    cur_w = {}
+    for x in j.get('model_ports') or []:
+        d = x.get('direction')
+        if d in DIR_KEY:
+            cur_w[d] = _norm_w({h.get('ticker'): h.get('weight') for h in x.get('holdings') or []})
     for d in dirs:
         pid = f'blank-all-{DIR_KEY[d]}'
         rows = ports.get(pid) or []
         if not rows:
             missing.append({'id': pid, 'name': d, 'kind': 'port', 'why': '미국장 종가 기다림(아직 안 삼)'})
             continue
-        items.append({'id': pid, 'name': d, 'kind': 'port', 'start': rows[0]['date'], 'nav': rows})
         sw = [t for t in trades_all.get(pid) or [] if t.get('kind') == 'switch']
-        if sw:
-            for t in sw[-1].get('weights') or {}:
-                want(t, sw[-1]['date'])
+        last = set((sw[-1].get('weights') or {}) if sw else {})
+        now_t = set(cur_w.get(d) or last)
+        wait = bool(now_t - last)   # 지금 판 구성이 아직 체결 전(새 판이 장 마감 전에 나옴) — 옛 구성 성적은 그대로 두고 표시만
+        items.append({'id': pid, 'name': d + (' · 새 구성 종가 기다림' if wait else ''), 'kind': 'port', 'start': rows[0]['date'], 'nav': rows})
+        for t in now_t:
+            want(t, sw[-1]['date'] if sw and t in last else None)
     if ports.get('picks'):
         items.append({'id': 'picks', 'name': '추천 포트(물어보기)', 'kind': 'port', 'start': ports['picks'][0]['date'], 'nav': ports['picks']})
     for ln in port_lines:
@@ -710,7 +716,7 @@ def run(L, hub, dry=False, fetch=True, today=None):
     start0 = (snaps[0][0] if snaps else today)
     since = (dt.date.fromisoformat(start0) - dt.timedelta(days=15)).isoformat()
     pxd = load_prices(hub, held | port_t | set(BENCH) | {'KRW=X', 'FX_USDKRW'} | {t for t in acts if t}, since=since, fetch=fetch)
-    long0 = f'{int(today[:4]) - 1}-12-01'   # 추천 수익률 비교의 올해·3달 칸 — 비교선 SPY·QQQ만 더 길게(나머지는 그대로)
+    long0 = min(f'{int(today[:4]) - 1}-12-01', (dt.date.fromisoformat(today) - dt.timedelta(days=110)).isoformat())   # 추천 수익률 비교의 올해·3달 칸 — 비교선 SPY·QQQ만 더 길게(나머지는 그대로)
     if long0 < since:
         try:
             for b, sr in load_prices(hub, set(BENCH), since=long0, fetch=fetch).items():

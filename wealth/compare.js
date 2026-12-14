@@ -27,8 +27,10 @@ export function periodBase(dates, key) {
   return D[Math.max(0, D.length - 1 - n)];
 }
 /* 항목의 날짜 → 지수(시작 = 100) */
+const IDX = new WeakMap();
+const idxOf = (doc, d) => { let m = IDX.get(doc); if (!m) { m = new Map(arr(doc.dates).map((x, i) => [x, i])); IDX.set(doc, m); } return m.has(d) ? m.get(d) : -1; };
 export function valAt(doc, it, d) {
-  const i = arr(doc.dates).indexOf(d) - it.i0;
+  const i = idxOf(doc, d) - it.i0;
   return i >= 0 && i < it.v.length ? it.v[i] : null;
 }
 /* 항목 하나의 [from, to] 수익률(%) — from이 항목 시작보다 앞이면 시작부터(short) */
@@ -36,14 +38,15 @@ export function itemRet(doc, it, key) {
   const base = periodBase(doc.dates, key);
   const from = base == null || base < it.start ? it.start : base;
   const to = it.asof && it.asof < doc.asof ? it.asof : doc.asof;
-  const a = valAt(doc, it, from), b = valAt(doc, it, to);
+  const a = from <= to ? valAt(doc, it, from) : null, b = valAt(doc, it, to);
   return { from, to, pct: a && b ? (b / a - 1) * 100 : null, short: base != null && base < it.start };
 }
-/* 같은 창의 비교선 수익률 */
+/* 같은 창의 비교선 수익률 — 비교선 종가가 그 창 끝까지 안 왔으면(앞 값 채움) 비움 */
 export function benchRet(doc, id, from, to) {
   const b = arr(doc.items).find((x) => x.id === id);
-  if (!b) return null;
+  if (!b || (b.asof && b.asof < to)) return null;
   const s = from < b.start ? b.start : from;
+  if (s > to) return null;
   const x = valAt(doc, b, s), y = valAt(doc, b, to);
   return x && y ? (y / x - 1) * 100 : null;
 }
@@ -54,8 +57,9 @@ export function table(doc, sel, key) {
     const r = itemRet(doc, it, key);
     if (it.kind === 'bench') {
       const from = key === 'since' ? chartBase(doc, sel, key) : r.from;
-      const pct = benchRet(doc, it.id, from, doc.asof);
-      return { id: it.id, name: it.name, kind: it.kind, from, to: doc.asof, pct, short: false, vsSPY: null, vsQQQ: null, stale: false };
+      const to = it.asof && it.asof < doc.asof ? it.asof : doc.asof;
+      const x = valAt(doc, it, from), y = valAt(doc, it, to);
+      return { id: it.id, name: it.name, kind: it.kind, from, to, pct: x && y && from <= to ? (y / x - 1) * 100 : null, short: false, vsSPY: null, vsQQQ: null, stale: to < doc.asof };
     }
     const spy = benchRet(doc, 'SPY', r.from, r.to), qqq = benchRet(doc, 'QQQ', r.from, r.to);
     return { id: it.id, name: it.name, kind: it.kind, from: r.from, to: r.to, pct: r.pct, short: r.short, spy, qqq,
@@ -78,7 +82,7 @@ export function lines(doc, sel, key) {
   return arr(doc.items).filter((it) => on.has(it.id)).map((it) => {
     const from = b0 && b0 > it.start ? b0 : it.start;
     const base = valAt(doc, it, from);
-    const pts = D.filter((d) => d >= from && d <= (it.asof || doc.asof)).map((d) => [d, base ? (valAt(doc, it, d) / base - 1) * 100 : null]).filter((p) => p[1] != null);
+    const pts = D.filter((d) => d >= from && d <= (it.asof || doc.asof)).map((d) => { const v = valAt(doc, it, d); return [d, base && v != null ? (v / base - 1) * 100 : null]; }).filter((p) => p[1] != null);
     return { id: it.id, name: it.name, kind: it.kind, pts };
   }).filter((l) => l.pts.length);
 }
@@ -120,16 +124,16 @@ function svg(doc, L) {
   if (!pts.length) return '<p class="cap">켜진 항목이 없어요 — 위 단추를 눌러 고르세요.</p>';
   const days = [...new Set(pts.map((p) => p[0]))].sort();
   if (days.length < 2) return `<p class="cap">아직 하루치(${esc(md(days[0]))})만 있어요 — 거래일이 하루 더 지나면 선이 그려져요.</p>`;
-  const ys = pts.map((p) => p[1]).concat([0]);
-  let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
+  let lo = 0, hi = 0; for (const p of pts) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; } if (hi - lo < 1) { hi += 0.5; lo -= 0.5; }
   const W = 960, H = 300, l = 52, r = 12, t = 12, b = 26;
-  const x = (d) => l + (days.indexOf(d) / (days.length - 1)) * (W - l - r);
+  const di = new Map(days.map((d, i) => [d, i]));
+  const x = (d) => l + (di.get(d) / (days.length - 1)) * (W - l - r);
   const y = (v) => t + (1 - (v - lo) / (hi - lo)) * (H - t - b);
   const ticks = [hi, (hi + lo) / 2, lo, 0].filter((v, i, a) => a.indexOf(v) === i);
-  const xt = [days[0], days[Math.floor((days.length - 1) / 2)], days.at(-1)];
+  const xt = days.length > 2 ? [days[0], days[Math.floor((days.length - 1) / 2)], days.at(-1)] : [days[0], days.at(-1)];
   return `<svg viewBox="0 0 ${W} ${H}" class="cmpsvg" role="img" aria-label="추천 수익률 비교 누적 선">
     ${ticks.map((v) => `<line x1="${l}" x2="${W - r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"${v === 0 ? '' : ' stroke-dasharray="2 4"'}/><text x="${l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="ax">${esc(sgn(v))}</text>`).join('')}
-    ${xt.map((d, i) => `<text x="${x(d).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}" class="ax">${esc(md(d))}</text>`).join('')}
+    ${xt.map((d, i) => `<text x="${x(d).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === xt.length - 1 ? 'end' : 'middle'}" class="ax">${esc(md(d))}</text>`).join('')}
     ${L.map((ln) => { const bc = BCOL[ln.id]; return `<polyline fill="none" stroke="${colorOf(ln.id)}" stroke-width="${bc ? 2 : 2.4}"${bc ? ` stroke-dasharray="${bc.d}"` : ''} stroke-linejoin="round" points="${ln.pts.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"><title>${esc(ln.name)} ${esc(sgn(ln.pts.at(-1)[1]))}</title></polyline>`; }).join('')}
   </svg>`;
 }
@@ -138,7 +142,8 @@ function chip(it, on) {
   return `<button type="button" class="chip cmpc${on ? ' on' : ''}" data-cmp="${esc(it.id)}" aria-pressed="${on}"><i style="${bc ? `border-top:3px dashed ${bc.c};background:none` : `background:${colorOf(it.id)}`}"></i>${esc(it.name)}</button>`;
 }
 export function compareHtml(doc, st, now = Date.now()) {
-  if (!doc || !arr(doc.items).length) return '<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">서버가 장 마감 뒤(07:50) 첫 비교를 쓰면 여기에 추천끼리·S&amp;P500·나스닥100 선이 떠요.</p></section>';
+  if (!doc) return '<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">서버가 장 마감 뒤(07:50) 첫 비교를 쓰면 여기에 추천끼리·S&amp;P500·나스닥100 선이 떠요.</p></section>';
+  if (!arr(doc.items).length) return `<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">아직 비교할 항목이 없어요(기준일 ${esc(doc.asof || '–')}).</p>${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}</section>`;
   const sel = st.sel, per = st.per, stale = isStale(doc, now);
   const on = new Set(sel);
   const G = [['port', '추천 포트'], ['bench', '비교 지수'], ['stock', '추천 종목']];
