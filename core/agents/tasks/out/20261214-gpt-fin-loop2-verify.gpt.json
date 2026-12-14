@@ -1,0 +1,96 @@
+{
+ "id": "20261214-gpt-fin-loop2-verify",
+ "to": "gpt",
+ "title": "금융 앱 순환 고리 2차 변경분 점검 — 아스트라",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "seat": "gpt",
+ "started": "2026-12-14T13:12:38+09:00",
+ "finished": "2026-12-14T13:13:29+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "아스트라",
+  "findings": [
+   {
+    "where": "core/wealth/trigger_watch.py run() 발동 재알림",
+    "problem": "포트 변경 경고는 대기 상태에서만 갱신하며 재알림에는 붙이지 않는다.",
+    "scenario": "발동 후 포트가 바뀌면 최대 3일간 옛 행동 요령이 경고 없이 다시 전달된다.",
+    "fix": "발동 상태에서도 STALE을 재판정하고 재알림 본문과 화면 표시를 갱신한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/wealth/judge_lint.py bad_conds()",
+    "problem": "조건 종류만 검사해 실제 측정에 필요한 값 누락과 대상 불일치를 통과시킨다.",
+    "scenario": "price_range에 hi가 없거나 일반 종목에 indicator를 넣어도 검사에 합격하고 감시에서는 계속 None이 된다.",
+    "fix": "종류별 필수 숫자·범위·연산자·대상을 검증하고 release에도 같은 검사를 적용한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/radar/watch_numbers.py retro_held()",
+    "problem": "Front와 주간 모음에 쓰기 전에 held=True를 메모에 저장한다.",
+    "scenario": "메모 저장 직후 중단되면 재실행과 --check 모두 이미 소급한 것으로 판단해 브리프 재료가 영구 누락된다.",
+    "fix": "두 전달처 기록이 성공한 뒤 소급 완료를 저장하고 접수번호로 전달 여부를 대조한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/radar/watch_numbers.py retro_held()·todo_auto()",
+    "problem": "소급은 마지막 메모 한 줄의 8-K 접수일만 보며 신규 처리와 날짜 기준이 다르다.",
+    "scenario": "8-K가 20일 전이고 10-Q가 3일 전이면 신규 처리 대상이지만 이후 보유로 바뀌어도 소급에서 빠진다. 마지막 줄에 picked가 없으면 앞선 유효 메모도 빠진다.",
+    "fix": "두 접수일 중 늦은 날짜를 공통 기준으로 삼고 기간 안의 유효 메모를 접수번호별로 검사한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/radar/watch_numbers.py retro_held()·main()",
+    "problem": "메모 한 줄의 JSON 오류로 해당 파일 전체를 조용히 건너뛴다. 개별 run_one 실패도 최종 종료 코드에 반영되지 않는다.",
+    "scenario": "손상된 과거 한 줄 때문에 최신 실적 소급이 누락되어도 --check가 할 일 없음으로 끝날 수 있다.",
+    "fix": "줄별 복구와 오류 집계를 적용하고 미처리 건이 남으면 실행기에서 구별 가능한 실패 코드를 반환한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/wealth/fresh_inputs.py _when()·PORT_DEP",
+    "problem": "날짜만 있는 자료를 당일 23:59로 간주해 생성 시각 비교가 왜곡된다.",
+    "scenario": "오전 생성 자료가 오후 포트 변경보다 새것으로 판정된다. 같은 자료가 낮에는 미래 시각 오류로도 잡힌다.",
+    "fix": "자료 기준일과 실제 생성 시각을 분리하고 포트 연동은 생성 시각 또는 원본 지문으로 검증한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/wealth/fresh_inputs.py check()",
+    "problem": "port.json의 at이 없거나 미래이면 90분 경과 검사가 조용히 생략된다.",
+    "scenario": "지문과 종목 목록이 일치하더라도 생성 시각이 누락된 경우 파생 파일 갱신 중단을 놓친다.",
+    "fix": "at 누락·미래 시각을 독립 경보로 처리하고 파생 파일에 적용한 포트 지문을 기록한다.",
+    "severity": "mid"
+   },
+   {
+    "where": "core/tools/flow_graph.py watched()·build()",
+    "problem": "경로 접두사만 비교하며 자기 작업 고리와 같은 작업 쌍의 추가 감시 경로를 제외한다.",
+    "scenario": "data/raw와 data/raw_old가 연결된 것으로 표시될 수 있고 자기 커밋 재기동 위험은 표에서 발견할 수 없다.",
+    "fix": "실행기와 동일한 경로 매칭을 사용하고 자기 고리는 별도 위험 항목으로 출력한다. 중복 키에 저장소와 경로를 포함한다.",
+    "severity": "mid"
+   },
+   {
+    "where": "core/tools/flow_graph.py EXTERNAL·build()·nodes()",
+    "problem": "외부 예약은 생산자로만 등록된다. 외부 편집장과 석코노미 제작이 실제로 읽는 입력은 추적하지 않는다.",
+    "scenario": "[추정] 그록·글로벌 리서치가 늦어 브리프나 석코노미가 전판을 읽어도 그래프에서 해당 소비 경로 자체가 빠질 수 있다.",
+    "fix": "외부 예약별 필수 입력 경로·기준 회차·마감 시각을 등록하고 실제 소비한 입력의 버전을 대조한다.",
+    "severity": "high"
+   },
+   {
+    "where": "core/tools/flow_graph.py nodes()·FRESH_WORDS",
+    "problem": "신선도 검사를 단순 부분 문자열로 판정한다.",
+    "scenario": "message나 page에 포함된 age만으로도 신선도 검사 흔적이 있다고 표시된다. 가져온 모듈의 무관한 검사도 합산된다.",
+    "fix": "단어 경계와 실제 비교식을 확인하고 입력별 검사 여부를 구분한다. 확인되지 않은 경우 미확인으로 표시한다.",
+    "severity": "mid"
+   }
+  ],
+  "ok": [
+   "문자열 release가 check()에서 회차 전체를 중단시키던 경로는 차단됐다.",
+   "정상 완료된 소급은 held 표시로 재실행을 막고 같은 날짜 Front는 종목별 교체, 주간 모음은 접수번호 조합으로 중복을 방지한다.",
+   "제공된 public_line()에는 held·held_retro가 포함되지 않는다.",
+   "ready.py·runner.py·jobs.json 사본은 실행 환경의 접근 실패로 확인하지 못했다. 준비표 이름 노출, 실제 자기 재기동·판단 감시 빈도, 그록 재대기열과 석코노미 준비 판정은 검증 보류다."
+  ]
+ }
+}
