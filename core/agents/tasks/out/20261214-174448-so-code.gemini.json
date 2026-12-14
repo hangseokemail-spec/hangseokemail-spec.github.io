@@ -1,0 +1,64 @@
+{
+ "id": "20261214-174448-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261214-174448-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-14T17:46:31+09:00",
+ "finished": "2026-12-14T17:48:02+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "구조와 테스트는 깔끔하지만, KST 다음 마감 시각 fallback이 하루 앞당겨지는 버그와 묵은 종목의 기간 계산이 역전되는 경계 조건을 고치는 편이 좋습니다.",
+  "items": [
+   {
+    "where": "core/wealth/perf.py 585-588줄 (_next_close_kst fallback)",
+    "issue": "prices 모듈 호출이 실패해 fallback으로 빠질 때, d는 다음 미국 거래일(US 날짜)인데 dt.datetime(d.year, d.month, d.day, 6, 0, tzinfo=B.KST)로 만들어 한국 시각 기준 24시간 이른 시각(전날 마감 시각)이 반환됩니다. 그 결과 compare.js의 isStale이 아직 장 시작도 전에 '종가 갱신 전'을 띄웁니다.",
+    "suggest": "d를 구한 뒤 한국 다음 날을 가리키도록 k = d + dt.timedelta(days=1)로 하루 더해 dt.datetime(k.year, k.month, k.day, 6, 0, tzinfo=B.KST)를 반환하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "wealth/compare.js 35-48줄 (itemRet, benchRet)",
+    "issue": "종목 시세가 멈춘 상태(it.asof < doc.asof)에서 '1주/1달/3달/올해'의 기준일(base)이 it.asof보다 뒤면 from > to가 됩니다. perf.py가 v를 doc.asof까지 앞 값으로 채워 두었기 때문에 valAt가 null을 반환하지 않아, itemRet이 거꾸로 된 구간의 수익률을 내고 benchRet도 SPY·QQQ 수익률을 역방향(to~from)으로 계산해 vsSPY/vsQQQ 부호가 뒤집힙니다.",
+    "suggest": "itemRet에서 from > to이면 pct: null을 반환하고, benchRet에서도 s > to이면 즉시 null을 반환하도록 막으세요.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "wealth/compare.js 78줄 (lines)",
+    "issue": "valAt(doc, it, d)가 null을 반환할 경우(예: v 길이 불일치) 자바스크립트에서 null / base가 0으로 계산되어, 해당 점이 걸러지지 않고 -100% 급락 점으로 그려집니다.",
+    "suggest": "const v = valAt(doc, it, d); 로 먼저 꺼낸 뒤 base && v != null 일 때만 (v / base - 1) * 100을 계산하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/perf.py 713-715줄 (run 내 long0)",
+    "issue": "long0 = f'{int(today[:4]) - 1}-12-01'은 연초(1~3월 초)이면서 snaps 시작이 늦어 since > long0가 되는 경우 63거래일(CMP_BACK, 3달 칸)을 채우기에 약 20~40거래일밖에 확보하지 못합니다.",
+    "suggest": "long0 = min(f'{int(today[:4]) - 1}-12-01', (dt.date.fromisoformat(today) - dt.timedelta(days=110)).isoformat())로 해 연초에도 3달 칸이 빠지지 않게 하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "wealth/compare.js 55-58줄 (table 내 bench 분기)",
+    "issue": "bench(SPY·QQQ)는 benchRet에 r.to 대신 doc.asof를 넘기고 stale: false로 고정해, 두 지수 중 하나만 갱신이 늦어져도(it.asof < doc.asof) 앞 값으로 채워진 숫자를 최신으로 표시합니다.",
+    "suggest": "benchRet(doc, it.id, from, r.to)를 쓰고 to: r.to, stale: !!(it.asof && it.asof < doc.asof)로 일반 항목과 동일하게 맞추세요.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "wealth/compare.js 125줄 (svg x축 눈금 xt)",
+    "issue": "거래일이 이틀치(days.length === 2)일 때 Math.floor((days.length - 1) / 2)가 0이 되어 days[0] 라벨이 왼쪽(start)과 가운데(middle)에 두 번 겹쳐 찍힙니다.",
+    "suggest": "const xt = days.length > 2 ? [days[0], days[Math.floor((days.length - 1) / 2)], days.at(-1)] : [days[0], days.at(-1)]; 로 분기하세요.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
