@@ -134,7 +134,8 @@ def paper_items():
     item('close', '미국 마감 숫자(nd-close)', '06:12', st, f'S&P 기준일 {mt or "없음"} · 미국 마감 {US_CLOSE:%H:%M}', got, 'nd-close', used_by='paper')
     prev = (DAY - dt.timedelta(days=1)).isoformat()
     x = raw('news-data', f'data/raw/{prev}/x_evening.json')
-    item('x_hk', 'X·한경 저녁 수집(선생님 컴퓨터)', '04:30', 'ok' if x else 'missing', f'{prev} 저녁', None, None, sev='low', used_by='paper')
+    item('x_hk', 'X 그록 본판 → news-data x_evening(받기 예약 04:35, 12/12 그록 전담)', '04:50', 'ok' if x else 'missing', f'{prev} 저녁', None, None,
+         sev='mid', used_by='brief 아침 소화')
 
 
 def wind_items():
@@ -273,6 +274,88 @@ def brief_items():
     if not ok and NOW < at(due) + dt.timedelta(minutes=5):
         return   # 마감+5분 전에는 아직 안 나왔어도 문제로 치지 않음
     item('brief_pub', '석스 브리프 발행', due, 'ok' if ok else 'missing', f'hub.json {hub.get("date")} {hub.get("label", "")}'.strip(), None, None)
+
+
+def feed_items():
+    """12/14 금융고리 2차(석스님 09:40 "그록·리포트 읽는 정보·브리프·석코노미도 모두 연동"): 브리프·석코노미가 읽는 그록·리서치·레이더 재료와
+    보유 실적 → 판단 준비를 아침 표에 올린다. 공개 표라 이름·숫자 없이 수만."""
+    ymd = D.replace('-', '')
+    # ① 그록 본판(허브 core/grok/inbox → 받기 예약이 done으로 옮김)
+    g = raw(ROOT_REPO, f'core/grok/inbox/done/{D}.json') or raw(ROOT_REPO, f'core/grok/inbox/{D}.json')
+    item('grok_main', '그록 X 본판(core/grok/inbox, 04:30까지)', '04:45', 'ok' if g else 'missing',
+         ('받음' + (' · 일부(partial)' if isinstance(g, dict) and g.get('partial') else '')) if g else '본판 없음 — 그록 자동화·받기 예약 확인',
+         None, None, sev='mid', used_by='brief 아침 소화')
+    # ② 그록 X 반응 묶음(grok-x-pull 05:40~06:40 — 핫이슈 '시장 반응' 후보). 06:40 회차가 '안 옴'을 써야 정상 — 파일조차 없으면 작업이 안 돈 것
+    gx = raw(ROOT_REPO, f'core/agents/grokchat/x/{ymd}.json')
+    if gx is None:
+        st, det = 'missing', '확인 파일 없음 — grok-x-pull이 안 돌았거나 실패'
+    elif not gx.get('got'):
+        st, det = 'bad', str(gx.get('why') or '안 옴')[:80]
+    elif not gx.get('use'):
+        st, det = 'bad', '받았지만 주소 확인 실패 — 그날 그록 재료 안 씀'
+    else:
+        st, det = 'ok', f"게시물 {gx.get('items_with_url')}개 · 확인 통과"
+    item('grok_x', '그록 X 반응(브리프 시장 반응 후보)', '06:45', st, det, None, 'grok-x-pull', sev='low', used_by='brief')
+    # ③ 하루 1장 글로벌 리서치(비공개 원장 research/www/sheets/<날짜>.html — 예약 05:47, research-sync가 서버로)
+    try:
+        c = api(f'repos/{OWNER}/seoks-ledger/contents/research/www/sheets/{ymd}.html')
+        ok = isinstance(c, dict) and c.get('type') == 'file'
+    except Exception:
+        ok = False
+    item('research', '하루 1장 글로벌 리서치(research.seoks.app)', '06:30', 'ok' if ok else 'missing',
+         '오늘 장 있음' if ok else '오늘 장 없음 — 예약 「하루 1장 글로벌 리서치」 확인', None, None, sev='mid', used_by='research 화면')
+    # ④ 실적 레이더 어닝콜 묶음(radar/handoff.json — 브리프 earn·석코노미·TOP100이 읽음). 레이더가 새로 그릴 때마다 — 3일 넘게 그대로면 의심
+    h = raw(ROOT_REPO, 'radar/handoff.json') or {}
+    try:
+        age = (NOW - dt.datetime.fromisoformat(h.get('built'))).total_seconds() / 3600
+    except Exception:
+        age = None
+    item('radar_handoff', '실적 레이더 어닝콜 묶음(브리프 earn 재료)', '07:00',
+         'missing' if age is None else ('ok' if age <= 72 else 'bad'),
+         f"{age:.0f}시간 전 · {h.get('n')}곳" if age is not None else 'handoff.json 없음', None, 'radar-rebuild', sev='low', used_by='brief,seokonomy')
+    earn_judge_item()
+
+
+def earn_judge_item():
+    """⑥ 실적 → 판단 → 브리프 전 준비(12/14 아스트라 10): 보유 종목 실적(core/data/earnings_cal.json)이 지난 5일 안에 나왔으면
+    서버 triggers.py가 표결 일감을 냈는지(trig_state earn_vote)·장부 표결(wealth/votes/<티커>.json)이 왔는지. 수만(티커 안 씀)."""
+    port = raw('seoks-ledger', 'wealth/db/port.json')
+    if not isinstance(port, dict):
+        item('earn_judge', '보유 실적 → 표결 준비', '08:10', 'bad', '포트 파생본 못 읽음(비공개 장부 토큰?)', None, None, sev='low', used_by='wealth,brief')
+        return
+    held = set(port.get('tickers') or [])
+    cal = raw(ROOT_REPO, 'core/data/earnings_cal.json') or {}
+    cols = cal.get('cols') or []
+    rows = [dict(zip(cols, r)) for r in cal.get('rows') or []]
+    st = (raw('seoks-ledger', 'wealth/turn/trig_state.json') or {}).get('done') or {}
+    soon = past = asked = late = 0
+    for r in rows:
+        sym, d = r.get('symbol'), r.get('date')
+        if sym not in held or not d:
+            continue
+        gap = (DAY - dt.date.fromisoformat(d)).days
+        if -2 <= gap < 0:
+            soon += 1
+            continue
+        if not 1 <= gap <= 5:
+            continue
+        past += 1
+        k = f'earn_vote:{sym}:{d}'
+        if k in st:
+            asked += 1
+            v = raw('seoks-ledger', f'wealth/votes/{sym}.json') or {}
+            try:
+                vt = dt.datetime.fromisoformat(str(v.get('at')))
+                vt = vt if vt.tzinfo else vt.replace(tzinfo=KST)
+                fresh_vote = vt >= dt.datetime.fromisoformat(st[k]) - dt.timedelta(minutes=5)
+            except Exception:
+                fresh_vote = False
+            if not fresh_vote and NOW - dt.datetime.fromisoformat(st[k]) > dt.timedelta(hours=12):
+                late += 1
+        elif gap >= 2:
+            late += 1   # 실적 뒤 첫 종가가 지났는데 표결 일감이 안 나감
+    det = f'곧 실적 {soon} · 지난 5일 실적 {past} · 표결 일감 {asked} · 밀림 {late}'
+    item('earn_judge', '보유 실적 → 종목 표결 준비(자산관리사·브리프)', '08:10', 'bad' if late else 'ok', det, None, None, sev='mid', used_by='wealth,brief')
 
 
 def retry(path):
@@ -428,6 +511,7 @@ def main():
     fresh_items()
     pool_items()
     judge_items()
+    feed_items()
     content_items()
     if '--audit' in args:
         if D >= BRIEF_START:   # 12/8 석스 브리프 전환 — 옛 Paper·Bridge는 내지 않으니 브리프 공개만 본다(RUNBOOK 맨 위 결정)
