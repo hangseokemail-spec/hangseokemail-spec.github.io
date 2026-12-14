@@ -32,6 +32,20 @@ import wbase as B  # noqa: E402
 import turn_alert as T  # noqa: E402
 import ma_levels as MA  # noqa: E402
 
+PORT_NOTE = '포트가 바뀌어 새 판단 전 — 이 계좌에 아직 그 종목·현금이 있는지 먼저 확인'
+
+
+def stale_accounts(L):
+    """마지막 판단이 지금 보유와 다른 계좌 id 집합(port_sync.stale_judgments — 2차 금융고리 ②, 12/14).
+    트리거를 끄지 않는다(빵구 없게) — 알림·화면에 '새 판단 전' 표시만 붙인다. 판단이 새로 오면 triggers.py가 트리거를 바꾼다.
+    target은 재는 종목이라 파는 종목과 다를 수 있어(예: 실적·지표로 다른 종목을 줄임) 'target 보유 여부'로 보류하지 않는다."""
+    try:
+        import port_sync as PS
+        return set(PS.stale_judgments(L))
+    except Exception as e:   # 판정 못 하면 표시 없이 예전처럼(경보는 port_sync audit·wealth-fresh가 맡음)
+        print(f'포트 판정 못 함: {type(e).__name__}', file=sys.stderr)
+        return set()
+
 IND = ('vix', 'a50', 'fg', 'top_score')
 REPEAT_DAYS = 3
 
@@ -46,8 +60,10 @@ def cmp(op, a, b):
 
 
 def check(cond, target, q):
-    """→ (닿음 True/False/None(자료 없음), 지금 값 설명)."""
-    if not cond:
+    """→ (닿음 True/False/None(자료 없음), 지금 값 설명).
+    조건이 글(문자열)이면 코드가 잴 수 없다 → None(사람이 읽는 메모). 12/14 금융고리 2차: 판단이 release를 글로 적어
+    cond.get에서 죽던 길(감시 회차 전체가 멈춰 다른 트리거 알림까지 끊김)을 막음."""
+    if not cond or not isinstance(cond, dict):
         return None, ''
     ty = cond.get('type')
     try:
@@ -110,6 +126,8 @@ def measure(cond, target, q):
     가격으로 못 바꾸는 조건(지표·EPS)은 지표 값끼리 거리(dist_pct = 문턱−지금, 단위 그대로)."""
     if not cond:
         return {}
+    if not isinstance(cond, dict):
+        return {'kind': 'manual', 'note': str(cond)[:200]}   # 글 조건 — 사람이 확인(화면 '직접 확인')
     ty = cond.get('type')
     out = {'kind': 'manual' if ty == 'manual' else 'price'}
     try:
@@ -264,12 +282,17 @@ def run(L, hub, data, dry=False, t=None, q=None):
     ack = B.acks(data)
     fired, repeat, loud, near = [], [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
+    STALE = stale_accounts(L)
     for x in trs:
         st = x.get('state') or '대기'
         tid = str(x.get('id') or '')
         if not tid:
             continue
         if st == '대기':
+            if str(x.get('account') or '') in STALE:
+                x['port_stale'] = PORT_NOTE
+            else:
+                x.pop('port_stale', None)
             if x.get('until') and str(x['until']) < today:
                 x.update(state='만료', closed_at=B.stamp(t))
                 continue
@@ -294,6 +317,9 @@ def run(L, hub, data, dry=False, t=None, q=None):
                                'title': f'행동 요령 확인 — {"사는" if sd == "buy" else "줄이는" if sd == "sell" else "걸어 둔"} 구간에 가까워짐',
                                'push': f'걸어 둔 조건까지 {abs(m.get("dist_pct") or 0):.1f}% — 앱 \'행동 요령\'에서 할 일을 미리 보세요',
                                'url': f'/wealth/#act={tid}', 'tg': near_tg(x, m, ma_rec(MAL, x))}
+                        if x.get('port_stale'):
+                            rec['push'] = PORT_NOTE + ' · ' + rec['push']
+                            rec['tg'] = PORT_NOTE + '\n' + (rec['tg'] or '')
                         if not dry and B.queue_alert(L, rec) and first:
                             near.append(rid)   # hq 편지(B 깨움)는 그 트리거 첫 가까워짐 때만 — 다음 날부터는 텔레그램·앱만
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
@@ -310,6 +336,10 @@ def run(L, hub, data, dry=False, t=None, q=None):
             _ml = ma_line(x, ma_rec(MAL, x))
             if _ml:
                 rec['tg'] = f"{x.get('target')} 발동 {now_s}{_ml}\n  할 일: {x.get('action') or '(행동 칸 비어 있음 — 앱에서 확인)'}"
+            if x.get('port_stale'):
+                rec['push'] = PORT_NOTE + ' · ' + rec['push']
+                if rec.get('tg'):
+                    rec['tg'] = PORT_NOTE + '\n' + rec['tg']
             if not dry and B.queue_alert(L, rec):
                 fired.append(rid)
                 if rec['loud']:
