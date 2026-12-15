@@ -5,9 +5,9 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261214b';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261214b';
-import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261215a';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261216a';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261216a';
+import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
 import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261215a';
 
 const $ = (s, r = document) => r.querySelector(s);

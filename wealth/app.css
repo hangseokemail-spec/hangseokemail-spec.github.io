@@ -441,3 +441,12 @@ table.bq td,table.bq th{padding:8px 10px}table.bq .up{color:var(--up,#1f7a5c)}ta
 .sayline{display:inline-block;margin-top:2px;line-height:1.5}
 .sayline.hit,.sayline.past{font-weight:700}
 .fire .sayline{font-size:16px}
+/* 12/16 수익률 비교 — 선 색 고르기(10색) */
+.cmp .chip i{width:18px;height:5px}
+.cmpcol{margin-top:10px}.cmpcol>summary{cursor:pointer;font-weight:700;font-size:14px}
+.cmpcol .colrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.cmpcol .colrow .nm{min-width:9em;display:inline-flex;align-items:center;gap:6px;font-size:13.5px}.cmpcol .colrow .nm i{display:inline-block;width:18px;height:5px;border-radius:2px}
+.cmpcol .swb{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.cmpcol .swb.on{box-shadow:0 0 0 3px var(--ink)}
+@media(max-width:700px){.cmpcol .colrow .nm{min-width:100%}.cmpcol .swb{width:30px;height:30px}}
+.cmp .chip i{box-shadow:0 0 0 1.5px #fff}

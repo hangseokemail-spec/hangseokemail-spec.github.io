@@ -238,7 +238,7 @@ function fitAssets(assets) {
   return { assets: out.map((a) => ({ key: a.key, w: +(a.w * 100 / t).toFixed(2), st: a.st })), drop };
 }
 const ymBack = (y) => { const d = new Date(); d.setMonth(d.getMonth() - y * 12); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
-const COL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)'];
+const COL = ['#e6194b', '#1f5fe0', '#2e9e3e', '#f58231', '#8b2fc9', '#00a8c6', '#e83e8c', '#8a5a1f', '#111111', '#9a9a9a'];   /* 12/16 수익 비교 선은 서로 멀리 떨어진 10색(compare.js PAL10과 같음) */
 function lineSvg(series, key, { h = 220, pctAxis = false } = {}) {
   const W = 640, P = 34, all = series.flatMap((s) => s[key]);
   if (!all.length) return '';
@@ -248,7 +248,7 @@ function lineSvg(series, key, { h = 220, pctAxis = false } = {}) {
   const ticks = [lo, (lo + hi) / 2, hi];
   return `<svg viewBox="0 0 ${W} ${h}" class="bt-svg" role="img" aria-label="${pctAxis ? '낙폭' : '누적 수익'}">
     ${ticks.map((t) => `<line x1="${P}" x2="${W - 8}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="var(--line)"/><text x="2" y="${(y(t) + 4).toFixed(1)}" class="ax">${pctAxis ? pct(t, 0) : `${(t).toFixed(1)}배`}</text>`).join('')}
-    ${series.map((s, k) => `<polyline fill="none" stroke="${COL[k % COL.length]}" stroke-width="${k ? 1.6 : 2.4}" points="${s[key].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`).join('')}
+    ${series.map((s, k) => `<polyline fill="none" stroke="${COL[k % COL.length]}" stroke-width="${k ? 2.4 : 3}" points="${s[key].map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}"/>`).join('')}
     <text x="${P}" y="${h - 4}" class="ax">${esc(series[0].labels[0] || '')}</text><text x="${W - 8}" y="${h - 4}" class="ax" text-anchor="end">${esc(series[0].labels.at(-1) || '')}</text></svg>`;
 }
 async function runOne(name, assets, period, from = null) {

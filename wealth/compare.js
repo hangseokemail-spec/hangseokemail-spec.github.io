@@ -106,14 +106,35 @@ export function isStale(doc, now = Date.now()) {
   return isFinite(n) && now > n + 30 * 60e3;
 }
 
-/* 항목마다 고정 색(이름으로 정함 — 날마다 안 바뀜), SPY·QQQ는 회색 점선 */
-const PALC = ['#1f7a5c', '#c98a1b', '#3f6fb5', '#a2506f', '#6f5aa8', '#4b97a6', '#8c7a4c', '#d0603a', '#2f8f3a', '#7a4fb8', '#b5446e', '#3a8fb7'];
-const BCOL = { SPY: { c: '#7d8580', d: '6 4' }, QQQ: { c: '#4d5551', d: '2 3' } };
-export function colorOf(id) {
-  if (BCOL[id]) return BCOL[id].c;
-  let h = 0; for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return PALC[h % PALC.length];
+/* 12/16 01:43 석스님 "색이 비슷해서 눈에 잘 안들어와 … 색을 선택하게 … 색 차이 많이 나게 10가지 … 무채색도"
+   — 서로 멀리 떨어진 10색(무채색 검정·회색 포함). 켜진 항목 순서대로 겹치지 않게 자동으로 주고, 석스님이 고른 색은 기기에 기억(먼저 씀). */
+export const PAL10 = [
+  ['#e6194b', '빨강'], ['#1f5fe0', '파랑'], ['#2e9e3e', '초록'], ['#f58231', '주황'], ['#8b2fc9', '보라'],
+  ['#00a8c6', '하늘'], ['#e83e8c', '분홍'], ['#8a5a1f', '갈색'], ['#111111', '검정'], ['#9a9a9a', '회색'],
+];
+const BDASH = { SPY: '6 4', QQQ: '2 3' };
+const BDEF = { SPY: '#9a9a9a', QQQ: '#111111' };
+const CKEY = 'wealth.cmp.color.v1';
+const loadCol = () => { try { return JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { return {}; } };
+const saveCol = (m) => { try { localStorage.setItem(CKEY, JSON.stringify(m)); } catch (e) { /* 저장 못 해도 이번 화면엔 적용 */ } };
+let CUR = new Map();
+/* 켜진 항목(sel 순서)에 색 나눠 주기: 고른 색 먼저, 지수는 회색·검정, 나머지는 아직 안 쓴 색부터 */
+export function assignColors(ids, picked = {}) {
+  const out = new Map(), used = new Set();
+  for (const id of ids) if (picked[id]) { out.set(id, picked[id]); used.add(picked[id]); }
+  for (const id of ids) if (!out.has(id) && BDEF[id] && !used.has(BDEF[id])) { out.set(id, BDEF[id]); used.add(BDEF[id]); }
+  const free = PAL10.map((c) => c[0]).filter((c) => !used.has(c) && !Object.values(BDEF).includes(c)).concat(Object.values(BDEF).filter((c) => !used.has(c)));
+  let k = 0;
+  for (const id of ids) if (!out.has(id)) { out.set(id, free[k % free.length] || PAL10[k % 10][0]); k++; }
+  return out;
 }
+export function colorOf(id) {
+  if (CUR.has(id)) return CUR.get(id);
+  if (BDEF[id]) return BDEF[id];
+  let h = 0; for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return PAL10[h % 8][0];
+}
+const BCOL = { SPY: { d: BDASH.SPY }, QQQ: { d: BDASH.QQQ } };
 
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
 function save(doc, sel, per) { try { localStorage.setItem(KEY, JSON.stringify({ sel, per, known: arr(doc.items).map((x) => x.id) })); } catch (e) { /* 저장 못 해도 화면은 그대로 */ } }
@@ -134,18 +155,19 @@ function svg(doc, L) {
   return `<svg viewBox="0 0 ${W} ${H}" class="cmpsvg" role="img" aria-label="추천 수익률 비교 누적 선">
     ${ticks.map((v) => `<line x1="${l}" x2="${W - r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"${v === 0 ? '' : ' stroke-dasharray="2 4"'}/><text x="${l - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="ax">${esc(sgn(v))}</text>`).join('')}
     ${xt.map((d, i) => `<text x="${x(d).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === xt.length - 1 ? 'end' : 'middle'}" class="ax">${esc(md(d))}</text>`).join('')}
-    ${L.map((ln) => { const bc = BCOL[ln.id]; return `<polyline fill="none" stroke="${colorOf(ln.id)}" stroke-width="${bc ? 2 : 2.4}"${bc ? ` stroke-dasharray="${bc.d}"` : ''} stroke-linejoin="round" points="${ln.pts.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"><title>${esc(ln.name)} ${esc(sgn(ln.pts.at(-1)[1]))}</title></polyline>`; }).join('')}
+    ${L.map((ln) => { const bc = BCOL[ln.id]; return `<polyline fill="none" stroke="${colorOf(ln.id)}" stroke-width="${bc ? 2.2 : 2.8}"${bc ? ` stroke-dasharray="${bc.d}"` : ''} stroke-linejoin="round" points="${ln.pts.map((p) => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}"><title>${esc(ln.name)} ${esc(sgn(ln.pts.at(-1)[1]))}</title></polyline>`; }).join('')}
   </svg>`;
 }
 function chip(it, on) {
   const bc = BCOL[it.id];
-  return `<button type="button" class="chip cmpc${on ? ' on' : ''}" data-cmp="${esc(it.id)}" aria-pressed="${on}"><i style="${bc ? `border-top:3px dashed ${bc.c};background:none` : `background:${colorOf(it.id)}`}"></i>${esc(it.name)}</button>`;
+  return `<button type="button" class="chip cmpc${on ? ' on' : ''}" data-cmp="${esc(it.id)}" aria-pressed="${on}"><i style="${bc ? `border-top:3px dashed ${colorOf(it.id)};background:none` : `background:${colorOf(it.id)}`}"></i>${esc(it.name)}</button>`;
 }
 export function compareHtml(doc, st, now = Date.now()) {
   if (!doc) return '<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">서버가 장 마감 뒤(07:50) 첫 비교를 쓰면 여기에 추천끼리·S&amp;P500·나스닥100 선이 떠요.</p></section>';
   if (!arr(doc.items).length) return `<section class="card" id="cmpBox"><h2>추천 수익률 비교</h2><p class="sub">아직 비교할 항목이 없어요(기준일 ${esc(doc.asof || '–')}).</p>${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}</section>`;
   const sel = st.sel, per = st.per, stale = isStale(doc, now);
-  const on = new Set(sel);
+  const on = new Set(sel), picked = loadCol();
+  CUR = assignColors([...sel, ...arr(doc.items).map((x) => x.id).filter((id) => !on.has(id))].slice(0, 200), picked);
   const G = [['port', '추천 포트'], ['bench', '비교 지수'], ['stock', '추천 종목']];
   const rows = table(doc, sel, per), L = lines(doc, sel, per);
   const stl = stale ? ' <small class="stl">종가 갱신 전</small>' : '';
@@ -156,9 +178,10 @@ export function compareHtml(doc, st, now = Date.now()) {
     <div class="cmpper" role="group" aria-label="기간">${PERIODS.map(([k, n]) => `<button type="button" class="chip${per === k ? ' on' : ''}" data-per="${k}" aria-pressed="${per === k}">${n}</button>`).join('')}</div>
     ${G.map(([k, n]) => { const I = arr(doc.items).filter((x) => x.kind === k); return I.length ? `<div class="cmpg"><span class="cap">${n}</span>${I.map((it) => chip(it, on.has(it.id))).join('')}</div>` : ''; }).join('')}
     <div class="cmpg"><button type="button" class="chip" data-cmpall="1">전부</button><button type="button" class="chip" data-cmpall="0">모두 끄기</button></div>
+    ${sel.length ? `<details class="cmpcol"><summary>선 색 고르기</summary>${arr(doc.items).filter((it) => on.has(it.id)).map((it) => `<div class="colrow"><span class="nm"><i style="background:${colorOf(it.id)}"></i>${esc(it.name)}</span>${PAL10.map(([c, nm]) => `<button type="button" class="swb${colorOf(it.id) === c ? ' on' : ''}" data-setcol="${esc(it.id)}|${c}" style="background:${c}" aria-label="${esc(it.name)} ${nm}" title="${nm}"></button>`).join('')}</div>`).join('')}<button type="button" class="chip" data-colreset="1">자동 색으로</button><p class="cap">고른 색은 이 기기에 기억해요. 안 고른 줄은 켜진 순서대로 서로 다른 색을 자동으로 받아요.</p></details>` : ''}
     ${svg(doc, L)}
     ${rows.length ? `<div class="scroll"><table class="stack cmpt"><thead><tr><th>항목</th><th>시작</th><th class="r">수익률</th><th class="r">SPY 대비</th><th class="r">QQQ 대비</th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td data-l="항목"><i class="sw" style="${BCOL[r.id] ? `border-top:3px dashed ${BCOL[r.id].c};background:none` : `background:${colorOf(r.id)}`}"></i><b>${esc(r.name)}</b>${r.stale ? ` <span class="cap">(${lv ? '지금 값 없음 — 마지막 종가' : '종가 갱신 전'})</span>` : ''}</td><td data-l="시작" class="num">${esc(md(r.from))}${r.short ? '<span class="cap">*</span>' : ''}</td>${cell(r.pct)}${r.kind === 'bench' ? '<td class="r num cap">–</td><td class="r num cap">–</td>' : cell(r.vsSPY, '<span class="cap">p</span>') + cell(r.vsQQQ, '<span class="cap">p</span>')}</tr>`).join('')}
+      ${rows.map((r) => `<tr><td data-l="항목"><i class="sw" style="${BCOL[r.id] ? `border-top:3px dashed ${colorOf(r.id)};background:none` : `background:${colorOf(r.id)}`}"></i><b>${esc(r.name)}</b>${r.stale ? ` <span class="cap">(${lv ? '지금 값 없음 — 마지막 종가' : '종가 갱신 전'})</span>` : ''}</td><td data-l="시작" class="num">${esc(md(r.from))}${r.short ? '<span class="cap">*</span>' : ''}</td>${cell(r.pct)}${r.kind === 'bench' ? '<td class="r num cap">–</td><td class="r num cap">–</td>' : cell(r.vsSPY, '<span class="cap">p</span>') + cell(r.vsQQQ, '<span class="cap">p</span>')}</tr>`).join('')}
     </tbody></table></div>` : ''}
     <p class="cap">추천마다 처음 끝난 미국장 종가에 샀다고 보고(수수료 0·배당 재투자) 그날을 0%로, SPY·QQQ도 같은 날부터 다시 잰 값이에요. 대비는 %p.${lv ? ' 맨 끝 점은 서버 종가 위에 지금 값(1분마다)을 얹은 것 — 장 마감 뒤 서버가 종가로 굳혀요.' : ''} * 추천이 그 기간보다 늦게 나와 체결일부터.${per === 'since' ? ' 비교 지수 줄은 켜진 추천 중 가장 이른 날부터.' : ''} 서버 ${esc(String(doc.made || '').slice(5, 16).replace('T', ' '))} 계산.</p>
     ${arr(doc.missing).length ? `<p class="cap">빠진 것: ${doc.missing.map((m) => `${esc(m.name)}(${esc(m.why)})`).join(' · ')}</p>` : ''}
@@ -184,5 +207,7 @@ export function bindCompare(box, doc, st0) {
   };
   el.querySelectorAll('[data-cmp]').forEach((b) => { b.onclick = () => { st = { ...st, sel: toggle(st.sel, b.dataset.cmp) }; draw(); }; });
   el.querySelectorAll('[data-per]').forEach((b) => { b.onclick = () => { st = { ...st, per: b.dataset.per }; draw(); }; });
+  el.querySelectorAll('[data-setcol]').forEach((b) => { b.onclick = () => { const [id, c] = b.dataset.setcol.split('|'); const m = loadCol(); for (const k of Object.keys(m)) if (m[k] === c && k !== id) delete m[k]; m[id] = c; saveCol(m); const op = el.querySelector('.cmpcol')?.open; draw(); if (op) box.querySelector('#cmpBox .cmpcol')?.setAttribute('open', ''); }; });
+  el.querySelectorAll('[data-colreset]').forEach((b) => { b.onclick = () => { saveCol({}); draw(); }; });
   el.querySelectorAll('[data-cmpall]').forEach((b) => { b.onclick = () => { st = { ...st, sel: b.dataset.cmpall === '1' ? allOn(doc) : allOff() }; draw(); }; });
 }
