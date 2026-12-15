@@ -175,20 +175,71 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-15T22:22:04+09:00",
+  "at": "2026-12-15T22:31:51+09:00",
   "customs": "ok",
   "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
-  "error_sample": [],
-  "errors": 0,
+  "error_sample": [
+   "scout hsimp: Comtrade 2026-11: HTTPError"
+  ],
+  "errors": 1,
   "fail_streak": 0,
-  "last_ok": "2026-12-15T22:22:04+09:00",
+  "last_ok": "2026-12-15T22:31:51+09:00",
   "mem_public_points": 8,
+  "mem_spot": {
+   "board": {
+    "ddr5": {
+     "date": "2026-12-15",
+     "from": "2026-12-02",
+     "id": "dram:ddr5_16gb_2gx8_4800_5600",
+     "n": 8,
+     "name": "DDR5 16Gb(2Gx8) 4800/5600 현물 평균",
+     "unit": "달러",
+     "value": 53.2
+    }
+   },
+   "hist": {
+    "ddr5": [
+     [
+      "2026-12-02",
+      59.0
+     ],
+     [
+      "2026-12-07",
+      57.1
+     ],
+     [
+      "2026-12-08",
+      56.5
+     ],
+     [
+      "2026-12-09",
+      56.167
+     ],
+     [
+      "2026-12-10",
+      55.833
+     ],
+     [
+      "2026-12-11",
+      54.833
+     ],
+     [
+      "2026-12-14",
+      54.0
+     ],
+     [
+      "2026-12-15",
+      53.2
+     ]
+    ]
+   }
+  },
   "ok": true,
   "taiwan_rows_added": 0,
-  "vast_rows_added": 4
+  "vast_rows_added": 5
  },
  "feed-macro": {
   "at": "2026-12-15T18:05:48+09:00",
