@@ -1,0 +1,12 @@
+{
+ "id": "20261215-gem-scout-backfill",
+ "to": "gemini",
+ "job": "web_research",
+ "model": "orchestrator",
+ "want": "json",
+ "timeout_min": 40,
+ "title": "새 지표 탐사 백필 — ERCOT 대형 부하 연계 대기열 단계별 MW(월)",
+ "prompt": "ERCOT(텍사스 전력망)의 Large Load Interconnection(대형 부하 연계) 현황 월별 값을 2025-04~2026-11 모아 JSON으로 달라. 단계별 MW: 심사 자료 미제출(no studies submitted), 심사 중(under review), 계통 검토 승인(planning studies approved), 통전 승인(approved to energize), 이미 가동(operational), 취소·철회(cancelled/withdrawn, 있으면). 각 값에 원출처 주소(src — ERCOT 위원회 발표 자료 PDF·보도자료 우선)와 기준일(as_of)·공개일(released, 모르면 빈칸)을 단다. 출처 없는 값·추정 값은 넣지 말고 빈칸(넣으면 버린다). 원출처는 https://www.ercot.com/news/presentations/ 와 ERCOT 이사회·TAC·LFLTF 회의 자료. 모양: {\"ercot_large_load\":[{\"as_of\":\"YYYY-MM-DD\",\"no_studies_mw\":..,\"under_review_mw\":..,\"planning_approved_mw\":..,\"approved_energize_mw\":..,\"operational_mw\":..,\"cancelled_mw\":..,\"src\":\"..\",\"released\":\"..\"}], \"notes\":\"빠진 달과 까닭\"}",
+ "from": "B 실행기(즉시) — 일감 20261215-지표탐사-시험",
+ "then": "결과가 오면 core/factors/scout/20261215-사전등록.md 1절 잣대(월 자료 시차 21·42·63거래일, 변환 A 통전 승인+가동 MW 3개월 변화·B 계통 승인 이상 비중, 대상 VST·GEV·PWR)로 X22 시험 — 전략실이 B 일감으로(사전등록 correction 한 줄 먼저)"
+}
