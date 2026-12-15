@@ -147,6 +147,8 @@ VAST_GPU = {'H100 SXM': 'h100_sxm', 'H200': 'h200', 'A100 SXM4': 'a100_sxm4', 'R
 
 MEM_PUB = {'ddr5': ('dram:ddr5_16gb_2gx8_4800_5600', 'DDR5 16Gb(2Gx8) 4800/5600 현물 평균')}
 MEM_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'series', 'mem_spot.json')
+# 12/15 과거 값(장부 첫 날 앞만 채움) — 신한투자증권 리포트 그림(TrendForce)에서 읽어 DRAMeXchange 실값으로 보정한 값, 파일 about 참고
+MEM_BACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'series', 'backfill', 'mem_ddr5_16gb.json')
 
 
 def mem_public(errs):
@@ -158,11 +160,18 @@ def mem_public(errs):
         errs.append(f'mem_public: {e}'[:120])
         return 0
     hist, board = {}, {}
+    try:
+        back = (_json.load(open(MEM_BACK, encoding='utf-8')).get('hist') or {})
+    except (OSError, ValueError):
+        back = {}
     for k, (sid, name) in MEM_PUB.items():
         rows = [[r['date'], round(float(r['value']), 4)] for r in got.get(sid, []) if isinstance(r['value'], (int, float))]
-        hist[k] = rows[-800:]
+        first = rows[0][0] if rows else '9999'
+        old = [p for p in back.get(k, []) if p[0] < first]   # 장부 실값이 있는 날은 장부가 이김
+        hist[k] = (old + rows)[-800:]
         if rows:
-            board[k] = {'name': name, 'id': sid, 'unit': '달러', 'date': rows[-1][0], 'value': rows[-1][1], 'n': len(rows), 'from': rows[0][0]}
+            board[k] = {'name': name, 'id': sid, 'unit': '달러', 'date': rows[-1][0], 'value': rows[-1][1], 'n': len(rows), 'from': rows[0][0],
+                        'back_to': old[-1][0] if old else None, 'back_src': 'TrendForce(신한투자증권 리포트 그림에서 읽은 값, ±0.2달러)' if old else None}
     if not any(hist.values()):
         errs.append('mem_public: 장부에 DDR5 16Gb 현물 값 없음')
         return 0

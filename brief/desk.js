@@ -26,7 +26,7 @@ const SER = {
   sec:   {src: 'p', col: '005930', label: '삼성전자',      dp: 0, kind: 'pct', unit: '원'},
   skh:   {src: 'p', col: '000660', label: 'SK하이닉스',    dp: 0, kind: 'pct', unit: '원'},
   // 12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘" — DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균(서버 feed-industry가 core/series/mem_spot.json으로 냄)
-  mem:   {src: 'm', col: 'ddr5', label: '메모리 현물(DDR5)', dp: 2, kind: 'pct', pre: '$', src_note: 'DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균 · 대만 장 기준일'},
+  mem:   {src: 'm', col: 'ddr5', label: '메모리 현물(DDR5)', dp: 2, kind: 'pct', pre: '$', src_note: 'DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균 · 대만 장 기준일 · 12/1까지는 TrendForce 계열을 리포트 그림에서 읽은 값(±0.2달러)'},
 };
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
 const LOCKTOK = {vix: 'vix|last', us10y: 'us10y|last', spx: 'spx|last', ndx: 'ndx|last', dxy: 'dxy|last'};
