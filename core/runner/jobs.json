@@ -10361,7 +10361,8 @@
     {
      "checkout": "{tmp}/ledger",
      "paths": [
-      "radar/v2"
+      "radar/v2",
+      "radar/v3"
      ],
      "message": "실적 레이더 정식 빌드(비공개 radar.json) {kst_date} {kst_hm}(서버 radar-rebuild)"
     },
@@ -10372,7 +10373,8 @@
       "radar/handoff.json",
       "radar/crosscheck.json",
       "core/signal/hq/inbox",
-      "radar/coverage.json"
+      "radar/coverage.json",
+      "radar/v3"
      ],
      "message": "실적 레이더 새 어닝콜 반영·새로 들어온 분석·어닝콜 묶음 {kst_date} {kst_hm}(서버 radar-rebuild)"
     }

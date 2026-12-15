@@ -7,6 +7,8 @@
   GET /radar/qa?call=<티커>-FY<연도>Q<분기>&n=<문답 번호>   → {ok, cached, model, item:{n,topic,asker,firm,q_short,q_ko,a_by,a_role,a_ko,quote,loc}}
   GET /radar/qa/src?call=<id>&n=<번호>  → (잠금) 문답 원문 {turns:[{loc,kind,speaker,role,text}], has_tr} — 12/10 「질의응답 보기」
   GET /radar/qa/tr?call=<id>&n=<번호>   → (잠금) '번역 보기' 한국어 번역 {turns:[{loc,ko}]} — 서버 키 금고 길, qa_cache/<id>/<n>.tr.json에 저장
+  GET /radar/call/full?call=<id>     → (잠금) 어닝콜 전문 {turns:[{i,sec:'prepared'|'qa',qn?,speaker,role,loc,en,ko?,part,cont?,closing?}], parts, tr_cached:[k…]} — 12/15 전문 팝업
+  GET /radar/call/tr?call=<id>&part=<k> → (잠금) 전문 k번째 조각(약 6,000자) 한국어 {part, turns:[{i,ko}]} — qa_cache/<id>/full.<k>.tr.json에 저장
   GET /radar/qa/health                                         → {ok, today, used, cap}
   GET /radar/prepared?call=<id>   → 준비 발언 주제별 요지(미리 만든 곳만) · GET /radar/me → {unlocked}
   POST /radar/login {"pw": …}     → 맞으면 서명 쿠키 1년(Path=/api — 12/9부터, HttpOnly·Secure) — 기기마다 기억
@@ -20,7 +22,7 @@
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
        → 202, 금액·수량 칸·100 넘는 값은 400 · GET /wealth/feed → 판단 재료(core/wealth/score.py가 만든 것) · /radar/me는 옛 쿠키를 /api로 다시 심음
   (앞에 /api가 붙어도 같음 — seoks.app/api/radar/* 를 Cloudflare Pages 함수가 이 서버로 넘김)
-- 입력은 콜 id·문답 번호뿐. 원문은 서버의 비공개 장부 사본(<ledger>/radar/calls_in/<id>.json)에서 읽는다. 원문은 돌려주지 않는다.
+- 입력은 콜 id·문답 번호뿐. 원문은 서버의 비공개 장부 사본(<ledger>/radar/calls_in/<id>.json)에서 읽는다. 원문은 잠금 풀린 기기의 /radar/qa/src·/radar/call/full에만 돌려준다.
 - 모델은 core/models/roles.json의 tiers.work.model(지금 Sonnet). 키는 환경 변수 ANTHROPIC_API_KEY(값은 어디에도 쓰지 않음).
 - 저장: <ledger>/radar/qa_cache/<id>/<n>.json — 있으면 그대로 돌려줌. --push면 저장 뒤 장부에 커밋·푸시(묶어서).
 - 하루 상한(KST) 기본 300회 — 넘으면 429. 같은 문답을 동시에 두 번 부르지 않음(잠금).
@@ -408,6 +410,201 @@ def qa_translate(store, key, n, model=None, ukey=None):
             with store.lock:
                 store.dirty.append(os.path.relpath(tp, store.L))
         return 200, {'ok': True, 'cached': False, 'model': model, 'sec': doc['sec'], 'turns': turns}
+    finally:
+        with store.lock:
+            store.busy.pop(bk, None)
+        ev.set()
+
+
+# ───────────── 어닝콜 전문 보기(12/15 — 잠금 풀린 기기만) ─────────────
+# 화면 radar/v3/c/<T>.html 팝업: 준비 발언·문답·맺음말 전체 턴을 순서대로(원문), 한국어는 약 6,000자 조각(part)마다
+# 누를 때만 번역해 qa_cache/<id>/full.<k>.tr.json에 둔다(한 번 만든 조각은 다시 안 부름 — 하루 상한도 안 씀).
+FULL_PART_CHARS = 6000   # 한 조각 영어 글자 수(Pages 함수 100초 안에 번역이 끝나는 크기)
+FULL_PIECE_CHARS = 3000  # 이보다 긴 발언(준비 발언은 1만~2만 자도 있음)은 문장 경계에서 나눠 이어지는 턴(cont)으로
+FULL_TR_SYSTEM = """너는 미국 상장사 실적 발표 콜(준비 발언·질의응답)의 받아쓰기 원문을 한국어로 옮기는 번역가다. 입력은 JSON(turns: i·sec·speaker·role·en)이다.
+지킬 것:
+- 발언마다 빠짐없이 옮긴다. 요약·생략·덧붙임을 하지 않는다. 숫자·단위·기간·조건·단서는 원문 그대로($390 billion → 3,900억 달러, 200 basis points → 200bp).
+- 받아쓰기(음성 인식) 오류로 보이는 낱말은 앞뒤 문맥으로 바로잡아 옮긴다. 확신이 없으면 원문 뜻대로 둔다.
+- 회사·제품·사람 이름 표기는 처음부터 끝까지 하나로 통일한다(처음 한 번만 원어를 괄호로). 발언이 문장 중간에서 끊겨 이어지면 끊긴 그대로 자연스럽게 잇는다.
+- 자연스러운 한국어 문어체(합니다체가 아닌 '~다'체). 원문에 없는 해석·평가·매수·매도 권유를 쓰지 않는다.
+답은 JSON 하나만(설명·코드 울타리 없이): {"turns":[{"i":0,"ko":"번역"}, …]}  — 입력 turns와 같은 수·같은 순서·같은 i."""
+
+
+def _pieces(text, size=FULL_PIECE_CHARS):
+    """긴 발언을 문장 경계(없으면 빈칸)에서 size 안팎으로 나눔 — 원문 글자는 그대로(공백만 정리)."""
+    text = text.strip()
+    if len(text) <= size:
+        return [text]
+    sents = re.split(r'(?<=[.!?])\s+', text)
+    out, cur = [], ''
+    for s in sents:
+        while len(s) > size:   # 마침표 없는 아주 긴 문장 — 빈칸에서 자름
+            cut = s.rfind(' ', 0, size)
+            cut = cut if cut > size // 2 else size
+            head, s = s[:cut].strip(), s[cut:].strip()
+            if cur:
+                out.append(cur); cur = ''
+            out.append(head)
+        if cur and len(cur) + 1 + len(s) > size:
+            out.append(cur); cur = s
+        else:
+            cur = (cur + ' ' + s).strip()
+    if cur:
+        out.append(cur)
+    return out
+
+
+def full_turns(c):
+    """콜 → 전문 턴 [{i, sec, qn?, speaker, role, loc, en, cont?, closing?}] (준비 발언 → 문답 → 맺음말 순서)."""
+    raw = []
+    for t in c.get('prepared') or []:
+        if isinstance(t, dict) and (t.get('text') or '').strip():
+            raw.append(({'sec': 'prepared'}, t, t.get('loc') or 'prepared'))
+    for b in c.get('qa') or []:
+        if not isinstance(b, dict):
+            continue
+        bl = b.get('loc') or f"qa#{b.get('n')}"
+        ts = [t for t in b.get('turns') or [] if isinstance(t, dict) and (t.get('text') or '').strip()]
+        for j, t in enumerate(ts):   # loc는 qa_block과 같은 규칙(qa#3.0, qa#3.1 …)
+            raw.append(({'sec': 'qa', 'qn': b.get('n')}, t, f'{bl}.{j}'))
+    for t in c.get('closing') or []:
+        if isinstance(t, dict) and (t.get('text') or '').strip():
+            raw.append(({'sec': 'qa', 'closing': True}, t, t.get('loc') or 'closing'))
+    out = []
+    for head, t, loc in raw:
+        for p, en in enumerate(_pieces(t['text'])):
+            d = {'i': len(out), **head, 'speaker': t.get('speaker') or '', 'role': t.get('role') or '', 'loc': loc, 'en': en}
+            if head.get('qn') is None:
+                d.pop('qn', None)
+            if p:
+                d['cont'] = True   # 앞 턴과 같은 발언이 이어짐(긴 발언을 나눈 것)
+            out.append(d)
+    return out
+
+
+def full_parts(turns, size=FULL_PART_CHARS):
+    """턴을 순서대로 약 size자씩 조각 → [[i…], …] (한 턴은 쪼개지 않음)."""
+    parts, cur, n = [], [], 0
+    for t in turns:
+        if cur and n + len(t['en']) > size:
+            parts.append(cur); cur, n = [], 0
+        cur.append(t['i']); n += len(t['en'])
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def _full_tr_path(store, key, k):
+    return os.path.join(store.L, 'radar', 'qa_cache', key, f'full.{k}.tr.json')
+
+
+def _full_tr_read(store, key, k, ids):
+    """그 조각의 저장된 번역 {i: ko} — 원문이 바뀌어 턴 번호가 안 맞으면 None(다시 만듦)."""
+    p = _full_tr_path(store, key, k)
+    if not os.path.exists(p):
+        return None
+    try:
+        d = json.load(open(p, encoding='utf-8'))
+        m = {int(x['i']): x['ko'] for x in d.get('turns') or []}
+    except Exception:
+        return None
+    return m if sorted(m) == sorted(ids) else None
+
+
+def _full_load(store, key):
+    if not KEY_RE.match(key or ''):
+        return None, (400, {'ok': False, 'error': '콜 id가 틀림'})
+    c = store.call(key)
+    if not c:
+        return None, (404, {'ok': False, 'error': '그 콜 없음'})
+    turns = full_turns(c)
+    if not turns:
+        return None, (404, {'ok': False, 'error': '그 콜에 원문 발언이 없음'})
+    return (c, turns, full_parts(turns)), None
+
+
+def call_full(store, key):
+    """전문(원문 턴 전체 + 이미 만든 한국어) — 잠금 풀린 기기만."""
+    got, err = _full_load(store, key)
+    if err:
+        return err
+    c, turns, parts = got
+    cached = []
+    for k, ids in enumerate(parts):
+        m = _full_tr_read(store, key, k, ids)
+        if m:
+            cached.append(k)
+            for i in ids:
+                turns[i]['ko'] = m[i]
+    for k, ids in enumerate(parts):
+        for i in ids:
+            turns[i]['part'] = k
+    return 200, {'ok': True, 'call': key, 'ticker': c.get('ticker'), 'fq': c.get('fq'), 'call_date': c.get('call_date'),
+                 'source_name': c.get('source_name'), 'turns': turns, 'parts': len(parts), 'tr_cached': cached}
+
+
+def call_full_translate(store, key, k, model=None, ukey=None):
+    got, err = _full_load(store, key)
+    if err:
+        return err
+    c, turns, parts = got
+    if not (0 <= k < len(parts)):
+        return 400, {'ok': False, 'error': f'조각 번호가 틀림(0~{len(parts) - 1})'}
+    ids = parts[k]
+    m = _full_tr_read(store, key, k, ids)
+    if m:
+        return 200, {'ok': True, 'cached': True, 'part': k, 'parts': len(parts), 'turns': [{'i': i, 'ko': m[i]} for i in ids]}
+    bk = ('full', key, k)
+    with store.lock:
+        ev = store.busy.get(bk)
+        mine = ev is None
+        if mine:
+            ev = store.busy[bk] = threading.Event()
+    if not mine:
+        ev.wait(150)
+        m = _full_tr_read(store, key, k, ids)
+        if m:
+            return 200, {'ok': True, 'cached': True, 'part': k, 'parts': len(parts), 'turns': [{'i': i, 'ko': m[i]} for i in ids]}
+        return 503, {'ok': False, 'error': '다른 요청이 번역하는 중 — 잠시 뒤 다시'}
+    try:
+        if not ukey and not store.take():
+            return 429, {'ok': False, 'error': f'오늘 한도 {store.cap}회를 다 씀'}
+        model = model or model_name()
+        t0 = time.time()
+        block = {'ticker': c.get('ticker'), 'fq': c.get('fq'), 'part': k, 'parts': len(parts),
+                 'turns': [{'i': i, 'sec': turns[i]['sec'], 'speaker': turns[i]['speaker'], 'role': turns[i]['role'], 'en': turns[i]['en']} for i in ids]}
+        ok = lambda o: (isinstance(o, dict) and isinstance(o.get('turns'), list)
+                        and all(isinstance(x, dict) and isinstance(x.get('ko'), str) and x['ko'].strip() for x in o['turns'])
+                        and [x.get('i') for x in o['turns']] == ids)
+        try:
+            mt = min(8000, 1500 + sum(len(turns[i]['en']) for i in ids))
+            out, usage = claude(block, model, timeout=85, ukey=ukey, system=FULL_TR_SYSTEM, max_tokens=mt)   # Pages 함수 앞단 100초 안
+            if not ok(out) and time.time() - t0 < 30:   # 모양이 틀리면 시간이 남을 때만 한 번 더
+                u0 = usage
+                out, usage = claude(block, model, timeout=55, ukey=ukey, system=FULL_TR_SYSTEM, max_tokens=mt)
+                usage = {x: (u0.get(x) or 0) + (usage.get(x) or 0) for x in ('input_tokens', 'output_tokens')}
+        except urllib.error.HTTPError as e:
+            if not ukey: store.give_back()
+            return 502, {'ok': False, 'error': f'모델 호출 실패 HTTP {e.code}'}
+        except Exception as e:
+            if not ukey: store.give_back()
+            return 502, {'ok': False, 'error': f'모델 호출 실패 {type(e).__name__}'}
+        if not ok(out):
+            return 502, {'ok': False, 'error': '번역 모양이 틀림(발언 수가 다름)'}
+        src = ' '.join(turns[i]['en'] for i in ids)
+        extra, cover = num_check(' '.join(x['ko'] for x in out['turns']), src)
+        tr = [{'i': x['i'], 'ko': x['ko']} for x in out['turns']]
+        doc = {'key': key, 'part': k, 'parts': len(parts), 'kind': 'full-translate', 'model': model, 'made_at': now().isoformat(timespec='seconds'),
+               'sec': round(time.time() - t0, 1), 'usage': {x: usage.get(x) for x in ('input_tokens', 'output_tokens')},
+               'check': {'num_extra': extra, 'num_cover': list(cover)}, 'turns': tr}
+        tp = _full_tr_path(store, key, k)
+        os.makedirs(os.path.dirname(tp), exist_ok=True)
+        json.dump(doc, open(tp + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        os.replace(tp + '.tmp', tp)
+        if store.push:
+            with store.lock:
+                store.dirty.append(os.path.relpath(tp, store.L))
+        return 200, {'ok': True, 'cached': False, 'model': model, 'sec': doc['sec'], 'part': k, 'parts': len(parts), 'turns': tr}
     finally:
         with store.lock:
             store.busy.pop(bk, None)
@@ -832,6 +1029,21 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(400, {'ok': False, 'error': '콜 id가 틀림'})
                 pre = store.pre(call)
                 return self._send(200 if pre else 404, {'ok': bool(pre), 'items': (pre or {}).get('prepared') or []})
+            if path.endswith('/radar/call/full') or path.endswith('/radar/call/tr'):   # 12/15 어닝콜 전문 보기 — 원문·번역(잠금 풀린 기기만)
+                if not self._authed():
+                    return self._send(401, {'ok': False, 'error': '비밀번호로 먼저 들어가야 함'})
+                call = (q.get('call') or [''])[0]
+                if path.endswith('/full'):
+                    code, obj = call_full(store, call)
+                    return self._send(code, obj)
+                try:
+                    k = int((q.get('part') or ['-1'])[0])
+                except ValueError:
+                    k = -1
+                saved = vault.get() if vault else {}
+                want = saved.get('model') or ''
+                code, obj = call_full_translate(store, call, k, model=want if want in allowed_models() else None, ukey=None)   # 서버 공용 통로만(12/12와 같음)
+                return self._send(code, obj)
             if path.endswith('/radar/qa/src') or path.endswith('/radar/qa/tr'):   # 12/10 질의응답 보기 — 원문·번역(잠금 풀린 기기만)
                 if not self._authed():
                     return self._send(401, {'ok': False, 'error': '비밀번호로 먼저 들어가야 함'})

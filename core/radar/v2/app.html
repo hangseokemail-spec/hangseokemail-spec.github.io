@@ -405,6 +405,7 @@ footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px}
     <input id="q" type="search" placeholder="회사 찾기 · NVDA · 엔비디아 · nvidia" autocomplete="off" spellcheck="false" aria-label="회사 찾기">
     <div class="sug" id="sug" role="listbox"></div>
   </div>
+  <a class="optb" href="/radar/v3/" style="width:auto;padding:0 10px;font-size:12.5px;font-weight:700;text-decoration:none;display:flex;align-items:center" title="3판 — 발표 일정·선·면 차례, 회사마다 7장">새 틀 ›</a>
   <button class="optb" onclick="openSettings()" aria-label="설정">⚙</button>
 </div></header>
 <main id="view"></main>
@@ -739,7 +740,7 @@ function company(c) {
   const n = c.numbers || {}, r = c.reaction || {};
   const H = [], S = Seen();
   const meta = [c.ticker, nodeName(c) && chainName(c.chain || 'ai_infra') + ' · ' + nodeName(c) + ' 단계', c.period, c.call_date && kmd(c.call_date, c.ticker) + ' 발표'].filter(Boolean);
-  const corpLink = `<a class="corpln" href="#corp:${c.ticker}">${esc(c.ko)} 기업 소개·분석 보기 ›</a>`;
+  const corpLink = `<a class="corpln" href="#corp:${c.ticker}">${esc(c.ko)} 기업 소개·분석 보기 ›</a>` + (c.status === 'reported' && (c.call_date || '') >= '2026-11-15' ? ` <a class="corpln" href="/radar/v3/c/${encodeURIComponent(c.ticker)}.html" style="font-weight:800">새 틀 7장(실적·어닝콜·선·면) ›</a>` : '');
   H.push(menuHTML('co'));
   H.push(`<div class="wrap"><div class="co-top"><div class="co-name"><h1>${esc(c.ko)}</h1><span class="tk">${esc(c.en && c.en !== c.ticker ? enName(c.en) : '')}</span></div><div class="co-meta">${meta.map(esc).join(' · ')}</div>${corpLink}`);
   if (c.status !== 'reported') {
