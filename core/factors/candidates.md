@@ -79,6 +79,13 @@
 | X14 | 미국 컨테이너 수입 TEU(Descartes) | + | Descartes 월보 | 수입 물동량 → 유통 재고·운송 | 대기 — 제미나이 백필 `20261211-gem-scout-backfill` 뒤 시험 |
 | X15 | 미국 반도체·관련 소자 PPI 전년비 3개월 변화(그림자 `semi.ppisemi`) | + (SMH·MU·INTC 1~3개월) | BLS PPI·FRED PCU334413334413(풀 `fred:ppi_semi`) | 수급이 빡빡해지면 출하 가격 결정력이 손익계산서보다 먼저 판가 전년비 반등으로 나타남(후보 가설과 같은 쪽 — 월 23점) | 빠른 편입 2026-12-11 — 그림자 (12/11 2회차 `scout/20261211-2-결과.md`, 전년비 수준(A)은 탈락) |
 | X16 | 한국은행 ECOS D램·플래시메모리 수출물가지수 | + (MU·메모리 1~2개월) | ECOS 수출물가지수 품목 표 | 한국 수출 단가가 분기 실적보다 먼저 ASP 변곡점을 보임 | 대기 — API 실행기도 ECOS 키 없음, 서버에서 `ecos_dram_fetch_20261211.py` 실행 필요 |
+| X17 | 미국 민간 데이터센터 건설 지출 전년비·3개월 변화(Census C30) | + (VRT·ETN·DLR 1~3개월) | Census C30 | 진행 공사 지출 가속 → 전력·열관리 장비·임대 | 대기 — 서버 API 실행기 시험(`b/inbox/20261215-1845-지표탐사-서버원천.md`, 사전등록 `scout/20261215-사전등록.md`) |
+| X18 | 미국 AI 서버·처리장치 수입액(HS 847150·847180·847330) | + (SMH·NVDA·QQQ 1~3개월) | Census 국제무역 API | 서버 반입이 하이퍼스케일러 CapEx·GPU 업황보다 먼저 | 대기 — 같은 서버 일감 |
+| X19 | EIA-930 Dominion 심야 부하·ERCOT 일 수요 전년비 | + (CEG·XLU·DLR / VST·XLU·GEV 1~8주) | EIA-930(EIA API v2) | 데이터센터 실제 가동이 전력 판매보다 먼저 | 대기 — 같은 서버 일감 |
+| X20 | ERCOT 배터리 방전 ÷ 가스발전 · ERCOT GIS 가스+배터리 대기열 | − (VST·GEV·XLU) · + (GEV·PWR·ETN 1~3개월) | EIA-930 연료별 · ERCOT GIS Report | 배터리의 가스 대체 / 연계 신청 가속 → 기기 수주 | 대기 — 같은 서버 일감 |
+| X21 | EIA-860M 가스발전 계획 용량·건설 중 예정일 후퇴 비율 | + / − (GEV·VST·CEG 1~3개월) | EIA-860M 월별 파일 | 계획 증가 → 가스터빈 수주, 반복 연기 → 병목·수요 꺾임 | 대기 — 같은 서버 일감 |
+| X22 | ERCOT 대형 부하 대기열 단계별 MW | + (VST·GEV·PWR) | ERCOT 위원회 자료(보도 수치) | 승인 단계로 넘어가는 MW 둔화 = 데이터센터 지연 | 대기 — 제미나이 백필 `20261215-gem-scout-backfill` 뒤 시험 |
+| — | OpenRouter 토큰(12/15 탐사 1·7) | — | OpenRouter | — | X12와 같음 — 못 받음(과거 일별 공개 없음), 다시 안 봄 |
 (Polymarket 거시/금리 확률은 위 E1·E2·S7과 같음 — 따로 두지 않음)
 
 - **아무도 안 읽는 계열 15개(12/9 B 일감 1935 — 쓰게 할지/끌지 전략실 판정)**: fred:BAMLC0A0CM(IG 스프레드) · CPIAUCSL · DTWEXBGS(달러 지수 — 풍향계 liq2.py는 FRED 직접) · GACDFSA066MSFRBPHI(필라델피아 연준) · ICSA(실업수당) · RSAFS(소매판매) · UNRATE · VXVCLS(VIX 3개월 — 12/3 팩터 시험 sim만) · ecos:m2 · macro_more:us_mmf · macro_more:aaii(풍향계는 시트판 us_sentiment.json을 읽음) · edgar_form4 · eps_revision · kr_credit_deposit · series:vast.ai(12/10 첫 줄, X8). 결과 core/b/results/20261210/쓰는곳-장부.md
