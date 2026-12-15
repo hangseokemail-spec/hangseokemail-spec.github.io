@@ -903,3 +903,4 @@
 {"at": "2026-12-15T19:54+09:00", "app": "api-exec", "job": "20261215-1845-지표탐사-서버원천", "label": "일감", "model": "claude-opus-5-5", "key": "B", "batch": false, "usd": 4.8863, "turns": 102, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 21.5}
 {"at": "2026-12-15T21:31:01+09:00", "app": "hq", "job": "doc-watch", "label": "지침·공지 점검", "model": "claude-sonnet-5-5", "key": "A", "bucket": "misc", "batch": false, "in": 3722, "out": 4322, "cw": 514, "cr": 0, "usd": 0.051949, "rjob": "doc_watch", "slot": "fixed"}
 {"at": "2026-12-16T01:03+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0822, "turns": 3, "ok": true, "min": 0.2}
+{"at": "2026-12-16T02:12+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0913, "turns": 4, "ok": true, "min": 0.3}
