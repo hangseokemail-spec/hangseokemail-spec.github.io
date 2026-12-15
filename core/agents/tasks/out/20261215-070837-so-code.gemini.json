@@ -1,0 +1,70 @@
+{
+ "id": "20261215-070837-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261215-070837-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "fixed",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-15T18:15:13+09:00",
+ "finished": "2026-12-15T18:16:33+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "요청·결과 시각 파싱과 아침 발행 창 직후의 경계 조건에서 실제 오탐·미탐이 발생할 수 있습니다. 특히 체크아웃 환경에서 비-JSON 결과 파일의 mtime이 현재 시각으로 덮여 멈춤 감지가 무력화될 위험이 가장 큽니다.",
+  "items": [
+   {
+    "where": "core/tools/watchdog.py `_jtime` · `check_seat` (L106-119, L162)",
+    "issue": "`_jtime`은 `.json`이 아닌 파일(예: `council-out`의 `.md` 파일)이나 `at`이 없는 `.json`에 대해 `os.path.getmtime(p)`를 반환합니다. `core/runner/jobs.json`의 `checkouts`로 `seoks-ledger`를 새로 체크아웃·풀하면 파일의 `mtime`이 모두 현재 시각이 되어, 같은 요청의 `.json` `at`이 며칠 전이어도 `max(outs)`가 현재 시각(`quiet ≈ 0시간`)으로 계산되어 멈춤 경보가 전혀 울리지 않습니다. 또한 `glob.glob(os.path.join(out_dir, '*'))`가 하위 디렉터리까지 포함합니다.",
+    "suggest": "`_jtime`에서도 `_req_time`처럼 파일명 앞머리 `YYYYMMDD-HHMM` 파싱을 `getmtime`보다 먼저 시도하고, `out_dir` 순회 시 `os.path.isfile(p)`로 파일만 거르며, `council-out` 등은 `.json`이 있으면 짝이 되는 `.md`의 `mtime`을 제외해 체크아웃 시각에 가려지지 않게 하세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/watchdog.py `morning_hold_window` · `check_agent_tasks` (L135-137, L174-181)",
+    "issue": "화~토 `04:40~08:50`에 들어온 비발행 일감은 의도적으로 미뤄지는데, 창이 끝난 직후 첫 실행(`08:53`)에서 `morning_hold_window`가 False가 되면 요청 생성 시각(`at`) 기준으로 이미 30분을 넘긴 것으로 계산됩니다. 마지막 결과가 6시간 전이면 일감이 실제 실행 가능해진 지 3분 만에 거짓 경보가 나가고, `state/watchdog.json`의 하루 1회 제한 때문에 그날 이후의 진짜 멈춤 경보까지 막힙니다.",
+    "suggest": "`morning_hold_window`의 끝을 `08:50 + SEAT_WAIT_MIN`인 `09:20`까지로 넓히거나, `check_agent_tasks`에서 창 동안 대기한 요청의 시작 시각을 `08:50` 이후(`max(t, hold_end)`)로 보정해 최소 30분은 실제 처리 여유를 주세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/watchdog.py `check_seat` (L154-161)",
+    "issue": "`not_before`가 있는 예약 요청에서 `nb > now`일 때는 건너뛰지만, `not_before` 시각이 막 지난 직후에는 `_req_time(p, r)`이 원래 등록 시각(`at`·`created`)을 그대로 씁니다. 예를 들어 전날 등록하고 `not_before`가 `12:00`인 요청을 `12:05`에 검사하면 실제 대기 5분 만에 30분 이상 대기로 잡힙니다.",
+    "suggest": "`nb`가 존재하면 `t = max(t, nb)`(또는 `t`가 없으면 `nb`)로 실제 실행 가능해진 시각부터 `SEAT_WAIT_MIN`을 계산하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/watchdog.py `check_seat` · `check_council` (L146-151, L188-192)",
+    "issue": "`_jtime`과 달리 `check_seat`와 `check_council`은 `except (OSError, ValueError):`만 잡아, `req_dir` 내 JSON이나 `_state.json`이 유효한 JSON이되 `dict`가 아닌 값(`null`, `[]` 등)일 경우 `r.get(...)` 또는 `st.get(...)`에서 `AttributeError`가 나며 전체 `watchdog.py` 실행이 중단됩니다.",
+    "suggest": "`except (OSError, ValueError, AttributeError):`로 확장하거나 `isinstance(r, dict)` / `isinstance(st, dict)` 검사를 추가하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/watchdog.py `check_council` `done` (L194-196)",
+    "issue": "`str(r.get('to') or '').strip().lower() == 'gpt'`가 아니면 일괄 `'gemini'`로 처리하므로, `to`가 `'both'`·목록·다른 대상이거나 비어 있는 요청 형식에는 미완료로 오판할 여지가 있습니다.",
+    "suggest": "단일 대상이면 `who = str(r.get('to') or 'gemini').strip().lower()`처럼 값을 살리고, 복수 대상(`both` 등) 규격이 있다면 해당 대상들 모두의 결과 파일 존재를 확인하도록 분기하세요.",
+    "severity": "low",
+    "confidence": 75
+   },
+   {
+    "where": "core/tools/watchdog.py `_req_time` (L122-132)",
+    "issue": "`re.match(r'(\\d{8})-(\\d{4})', str(r.get('id') or os.path.basename(p)))`는 `r.get('id')`가 비어 있지 않지만 날짜가 없는 문자열일 때 `os.path.basename(p)`의 날짜 접두사를 확인하지 않고 바로 `getmtime`으로 떨어집니다.",
+    "suggest": "`r.get('id')`에서 정규식이 매치되지 않으면 `os.path.basename(p)`에서도 한 번 더 매치한 뒤 `getmtime`으로 내려가게 하세요.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/tools/watchdog.py `check_council` · `check_seat` (L140-142, L184-186)",
+    "issue": "`core/runner/jobs.json`에서 `--ledger \"$RUNNER_TMP/ledger\"`를 명시해 호출할 때도 `seoks-ledger` 체크아웃이 실패해 디렉터리가 없으면 `ok: None`('확인 못 함')으로 조용히 넘어갑니다.",
+    "suggest": "`ledger`가 명시적으로 전달됐는데 `not os.path.isdir(rq)`인 경우에는 체크아웃 누락·경로 변경을 알 수 있게 `ok: False` 또는 별도 경고를 남기는 편이 안전합니다.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
