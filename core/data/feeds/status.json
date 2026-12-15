@@ -213,17 +213,17 @@
   "with_symbols": 10
  },
  "feed-sec": {
-  "at": "2026-12-14T22:58:27+09:00",
+  "at": "2026-12-15T09:44:32+09:00",
   "cik_added": 0,
   "error_sample": [],
   "errors": 0,
-  "events_added": 23,
-  "facts_refetched": 0,
+  "events_added": 36,
+  "facts_refetched": 1,
   "facts_ver": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-14T22:58:27+09:00",
+  "last_ok": "2026-12-15T09:44:32+09:00",
   "ok": true,
-  "q4_fixed": 0,
+  "q4_fixed": 1,
   "series_rows_added": 0
  },
  "shadow-hk": {
