@@ -48,3 +48,22 @@
 {"at": "2026-12-14 00:14", "ev": "강화", "day": "2026-12-14", "key": "px:QQQ~px:SMH", "src": "comove"}
 {"at": "2026-12-14 00:14", "ev": "강화", "day": "2026-12-14", "key": "px:QQQ~px:TSM", "src": "comove"}
 {"at": "2026-12-14 23:31", "ev": "잊지 않는 목록 켜짐", "day": "2026-12-14", "pin": "P-export"}
+{"at": "2026-12-15 23:30", "ev": "잊지 않는 목록 켜짐", "day": "2026-12-15", "pin": "P-vixterm"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:MU~px:TSM", "src": "comove", "s": 4.974}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:SMH~px:TSM", "src": "comove", "s": 3.968}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:MU~px:NVDA", "src": "comove", "s": 4.974}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:MU~px:QQQ", "src": "comove", "s": 4.974}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:NVDA~px:QQQ", "src": "comove", "s": 3.968}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:NVDA~px:SMH", "src": "comove", "s": 4.974}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:NVDA~px:TSM", "src": "comove", "s": 4.974}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:QQQ~px:SMH", "src": "comove", "s": 3.968}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:QQQ~px:TSM", "src": "comove", "s": 4.974}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:MU~px:TSM", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:SMH~px:TSM", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:MU~px:NVDA", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:MU~px:QQQ", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:NVDA~px:QQQ", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:NVDA~px:SMH", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:NVDA~px:TSM", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:QQQ~px:SMH", "src": "comove"}
+{"at": "2026-12-15 23:30", "ev": "강화", "day": "2026-12-15", "key": "px:QQQ~px:TSM", "src": "comove"}
