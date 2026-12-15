@@ -1,17 +1,17 @@
 {
  "about": "글로벌 리서치 폴더 훑기 숫자판(core/reports/global_in.py summary) — 편수·티커별 편수만. 제목·원문은 비공개 원장 reports/global",
- "updated": "2026-12-14T20:59+09:00",
- "total": 160,
+ "updated": "2026-12-15T20:54+09:00",
+ "total": 173,
  "kind": {
-  "macro": 135,
-  "other": 13,
-  "note": 12
+  "macro": 145,
+  "other": 15,
+  "note": 13
  },
  "moved": 0,
- "pending_move": 160,
+ "pending_move": 173,
  "brokers": {
-  "스티펠": 107,
-  "국태해통증권": 21,
+  "스티펠": 117,
+  "국태해통증권": 23,
   "스테이트 스트리트": 5,
   "JP모간": 5,
   "블랙록": 4,
@@ -24,8 +24,8 @@
   "골드만삭스": 1
  },
  "note_tickers_top10": {
-  "SPCX": 2,
-  "TSLA": 2,
+  "SPCX": 3,
+  "TSLA": 3,
   "PLTR": 2,
   "MSFT": 2,
   "CRM": 2,
@@ -36,11 +36,11 @@
   "AMZN": 1
  },
  "last_run": {
-  "at": "2026-12-14T20:56+09:00",
-  "listed": 30,
-  "new": 12,
+  "at": "2026-12-15T20:52+09:00",
+  "listed": 53,
+  "new": 13,
   "kind": {
-   "macro": 9,
+   "macro": 10,
    "note": 1,
    "other": 2
   },
@@ -51,7 +51,7 @@
   "move_fail": 0,
   "fail": 0,
   "left": 0,
-  "sec": 89,
+  "sec": 99,
   "move_err": null,
   "err": null
  },
