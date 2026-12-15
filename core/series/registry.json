@@ -2,6 +2,30 @@
  "_설명": "공동 팩터·자료 등록부(PLAN 3-2절). 한 번 쌓기 시작한 자료는 판단에서 빠져도 수집을 멈추지 않는다. 단계: 관찰 → 사용 → 뺌(뺌이어도 수집은 계속).",
  "series": [
   {
+   "id": "census:c30_datacenter",
+   "stage": "관찰",
+   "src": "census",
+   "unit": "백만 달러(연율, 계절조정)",
+   "freq": "월",
+   "axis": [
+    "ai"
+   ],
+   "history": "2014-01~(Census C30 Value of Private Construction Put in Place — Data center)",
+   "note": "미국 민간 데이터센터 건설 지출 — 빠른 편입 2026-12-15 그림자 ai.c30dc (core/factors/scout/20261215-결과-서버.md)"
+  },
+  {
+   "id": "comtrade:us_imp_aiserver",
+   "stage": "관찰",
+   "src": "comtrade",
+   "unit": "달러(월, 세 HS 코드 합)",
+   "freq": "월",
+   "axis": [
+    "ai"
+   ],
+   "history": "2023-01~(UN Comtrade 공개 미리보기 — 미국 보고분 HS 847150·847180·847330 수입)",
+   "note": "미국 AI 서버·처리장치 수입액 — 빠른 편입 2026-12-15 그림자 ai.hsimp (core/factors/scout/20261215-결과-서버.md)"
+  },
+  {
    "id": "customs10:<품목>:<구간>",
    "stage": "관찰",
    "src": "customs",
@@ -805,6 +829,30 @@
    ],
    "history": "일별 400일·월별 60개월(ECOS에서 더 길게 받을 수 있음)",
    "note": "원/달러 매매기준율(731Y001) — core/series/ecos_usdkrw.json, 서버 macro-ecos(O-hq-키확인 12/3)"
+  },
+  {
+   "id": "eia930:dom_night",
+   "stage": "관찰",
+   "src": "eia930",
+   "unit": "MW(현지 00~05시 평균)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2023-07~(EIA-930 PJM 하위 지역 DOM, 6개월 묶음 CSV)",
+   "note": "PJM Dominion 심야 부하 — 빠른 편입 2026-12-15 그림자 ai.domn (core/factors/scout/20261215-결과-서버.md)"
+  },
+  {
+   "id": "eia930:erco_demand",
+   "stage": "관찰",
+   "src": "eia930",
+   "unit": "MWh/일",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2023-06~(EIA-930 ERCO 일 수요, 중부 시각)",
+   "note": "ERCOT 일 수요 — 빠른 편입 2026-12-15 그림자 ai.erco (core/factors/scout/20261215-결과-서버.md)"
   },
   {
    "id": "epss:hi_count",

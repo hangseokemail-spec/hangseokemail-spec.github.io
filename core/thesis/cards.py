@@ -121,6 +121,13 @@ def card_ai():
         ind.append(scout_fast.indicator('rampai'))
     except Exception as e:  # noqa: BLE001
         ind.append({'id': 'rampai', 'name': 'Ramp AI 지수 — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    for w, nm in (('hsimp', '미국 AI 서버·처리장치 수입액'), ('c30dc', '미국 민간 데이터센터 건설 지출'),
+                  ('domn', 'PJM Dominion 심야 부하'), ('erco', 'ERCOT 일 수요')):   # 12/15 빠른 트랙 편입(서버 회차) 그림자 줄(core/thesis/scout_fast.py)
+        try:
+            import scout_fast
+            ind.append(scout_fast.indicator(w))
+        except Exception as e:  # noqa: BLE001
+            ind.append({'id': w, 'name': nm + ' — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     return {'axis': 'ai', 'thesis': AXES['ai']['thesis'], 'indicators': ind}
 
 

@@ -215,7 +215,8 @@
    "priority": 5,
    "mem_mb": 60,
    "env_opt": [
-    "DATA_GO_KR_KEY"
+    "DATA_GO_KR_KEY",
+    "EIA_API_KEY"
    ],
    "cmd": [
     "python3 core/data/feed_industry.py"
