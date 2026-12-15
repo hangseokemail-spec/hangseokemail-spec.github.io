@@ -175,20 +175,20 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-15T22:04:39+09:00",
+  "at": "2026-12-15T22:16:24+09:00",
   "customs": "ok",
   "customs_nation": "오늘 받음",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 2,
+  "dram_rows_added": 0,
   "error_sample": [],
   "errors": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-15T22:04:39+09:00",
+  "last_ok": "2026-12-15T22:16:24+09:00",
   "mem_public_points": 8,
   "ok": true,
   "taiwan_rows_added": 0,
-  "vast_rows_added": 7
+  "vast_rows_added": 6
  },
  "feed-macro": {
   "at": "2026-12-15T18:05:48+09:00",
