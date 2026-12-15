@@ -8,9 +8,7 @@
   "meaning.fork 빈 칸",
   "meaning.stance 빈 칸",
   "meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)",
-  "hot[8] 의미(433자)가 사실(442자)보다 길지 않음",
   "[B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-16 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt",
-  "[B] front.hot[8].meaning: 의미가 사실보다 길어야 함(433≤442자)",
   "[B] front.meaning.line: 오늘의 의미 line 빠짐",
   "[B] front.meaning.why: 오늘의 의미 why 빠짐",
   "[B] front.meaning.lead: 대장 업종 칸(lead{text,talk}) 빠짐 — 12/15 판부터",
@@ -134,7 +132,7 @@
   ]
  },
  "src": "core/brief/hold/2026-12-16",
- "fp": "46bfa0c144628677",
+ "fp": "94c73ab0dfe126aa",
  "at": "2026-12-16T06:20+09:00",
  "edition": "2026-12-16",
  "mode": "pre",
