@@ -25,6 +25,8 @@ const SER = {
   usdkrw:{src: 'p', col: 'FX_USDKRW', label: '원/달러',    dp: 1, kind: 'pct', unit: '원'},
   sec:   {src: 'p', col: '005930', label: '삼성전자',      dp: 0, kind: 'pct', unit: '원'},
   skh:   {src: 'p', col: '000660', label: 'SK하이닉스',    dp: 0, kind: 'pct', unit: '원'},
+  // 12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘" — DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균(서버 feed-industry가 core/series/mem_spot.json으로 냄)
+  mem:   {src: 'm', col: 'ddr5', label: '메모리 현물(DDR5)', dp: 2, kind: 'pct', pre: '$', src_note: 'DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균 · 대만 장 기준일'},
 };
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
 const LOCKTOK = {vix: 'vix|last', us10y: 'us10y|last', spx: 'spx|last', ndx: 'ndx|last', dxy: 'dxy|last'};
@@ -68,7 +70,8 @@ B.load = () => P = P || Promise.all([
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
   get('../chart/data/turn_stats.json').catch(() => null), get('../chart/data/index.json').catch(() => null),
   get('../core/data/earnings_season.json').catch(() => null),   // 12/12 석스님 "이번 분기 실적 누적" — 서버 fh-earnings가 넉 달 쌓음
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, p: {}}));
+  get('../core/series/mem_spot.json').catch(() => null),          // 12/15 석스님 — 메모리 현물가(Desk 칸)
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es, ms]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, ms, p: {}}));
 // 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — 12/12 2차 수정(석스님): 삼성전자·SK하이닉스 칸을 지표판에서 빼서 원/달러만 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
 B.loadKR = () => Promise.all(['FX_USDKRW'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;
   const f = await get(`../stock/data/px/${k}.json`).catch(() => null), a = pxSeries(f); if (a && a.length) P0[k] = a; }));
@@ -90,6 +93,7 @@ function ser0(k) {
   if (def.src === 'c' && d.c && d.c.hist) return (d.c.hist[def.col] || []).filter(p => p[1] != null);
   if (def.src === 'x' && d.sx) return d.sx;
   if (def.src === 'p' && d.p && d.p[def.col]) return d.p[def.col];
+  if (def.src === 'm' && d.ms && d.ms.hist) return (d.ms.hist[def.col] || []).filter(p => fin(p[1]));
   return [];
 }
 B.ser = ser;
@@ -420,7 +424,7 @@ B.chartOpen = (title, pts, def, th, note, read) => {   // read: 12/12 Desk 단�
 };
 B.chart = (k, th, read) => { const def = SER[k]; if (!def) return; const a = ser(k).slice(); const lv = lastOf(k, a);
   if (a.length && lv != null && Math.abs(lv - a[a.length - 1][1]) > 1e-9) a[a.length - 1] = [a[a.length - 1][0], lv];
-  B.chartOpen(def.label, a, def, th, `자료 풀(풍향계 계열·원자재 계열) · 기준일 ${asofOf(k, a)}`, read); };
+  B.chartOpen(def.label, a, def, th, `${def.src_note || '자료 풀(풍향계 계열·원자재 계열)'} · 기준일 ${asofOf(k, a)}`, read); };
 // 누를 수 있는 칸: data-ch="계열"(+ data-th-op·data-th-v·data-th-by) 또는 data-odds·data-sec
 B.bind = root => {
   root.querySelectorAll('[data-ch]').forEach(el => { el.classList.add('clk'); el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
@@ -457,8 +461,11 @@ B.soxMini = () => { const a = serL('sox'), def = SER.sox; if (!a.length) return 
    왼쪽 2/3 = 지표판 4열×4줄(12/12 2차 수정 — '더 보기' 없앰) → 아래 '오늘 숫자 읽기' 3줄(판 front.desk_reads — pick이 있으면 그 셋).
    오른쪽 1/3 = 시장 체력(대장주 버팀 큰 숫자 + S&P 500 시장 폭 60거래일 선) · 섹터 강도(11업종 × 1일·1주·1달·6개월 색 표, 머리에 대장 업종 한 줄).
    사건 확률·오른 종목/내린 종목·'미국 증시 현황' 풍향계 판은 화면에서 뺐다(자료 수집은 그대로 — 여기서 읽지만 않음). 같은 숫자는 한 번만. */
-// 12/12 15:54 2차 수정(석스님 5): 삼성전자·SK하이닉스·나스닥 종합을 빼고 '더 보기' 없이 4×4 — 지수 / 위험·금리·달러 / 한국·원유 / 원자재
-const DK_GRID = ['spx', 'ndx', 'dji', 'sox', 'vix', 'us10y', 'hy', 'dxy', 'kospi', 'usdkrw', 'wti', 'brent', 'natgas', 'gold', 'silver', 'copper'];
+// 12/12 15:54 2차 수정(석스님 5): 삼성전자·SK하이닉스·나스닥 종합을 빼고 '더 보기' 없이 4×4
+// 12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘 … 비슷한 분류군끼리 모아줘" — 줄마다 한 무리, 줄 앞에 세로 이름표
+const DK_ROWS = [['미국 주식', ['spx', 'ndx', 'dji', 'vix']], ['반도체·한국', ['sox', 'mem', 'kospi', 'usdkrw']],
+  ['금리·달러·금', ['us10y', 'hy', 'dxy', 'gold']], ['에너지·금속', ['wti', 'natgas', 'silver', 'copper']]];
+const DK_GRID = DK_ROWS.flatMap(r => r[1]);
 const DK_PICK0 = ['us10y', 'spx', 'kospi'];
 B.RD = {};
 B.readOf = k => { const v = B.RD[k]; return v ? fillNums(String(v), B.N || {}) : ''; };
@@ -468,11 +475,13 @@ B.loadKR = () => Promise.all([loadKR0(), (async () => { const P0 = B.d; if (!P0 
 function dkTile(k) {
   const a = serL(k), def = SER[k]; if (!def) return '';
   if (!a.length) return `<div class="dk-t emp" role="listitem"><p class="n">${esc(def.label)}</p><p class="v num">–</p><p class="p">자료 없음</p></div>`;
-  const c = chgOf(a, def), c3 = a.length > 63 ? chgOf(a, def, 63) : null, rd = !!B.RD[k];
+  const c = chgOf(a, def), rd = !!B.RD[k];
+  // 석 달이 안 쌓인 계열(메모리 현물 — 12/2부터)은 첫 값부터의 변화를 그 날짜와 함께 적는다
+  const c3 = a.length > 63 ? chgOf(a, def, 63) : a.length > 2 ? chgOf(a, def, a.length - 1) : null, p3 = a.length > 63 ? '3개월' : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
   return `<div class="dk-t${rd ? ' rd' : ''}" role="listitem" data-ch="${k}"${rd ? ' data-rd' : ''} title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 ${rd ? '한 줄 풀이와 ' : ''}큰 차트">
     <p class="n">${esc(k === 'sox' && a.etf ? '반도체(SOXX)' : def.label)}${rd ? '<i class="rdm" aria-label="풀이 있음"></i>' : ''}</p>
     <p class="v num">${nf(lastOf(k, a), def)}<em class="${cls(c)}">${chgTxt(c, def) || '–'}</em></p>
-    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num">3개월 ${c3 == null ? '–' : chgTxt(c3, def)}<span>${esc(sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
+    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num">${p3} ${c3 == null ? '–' : chgTxt(c3, def)}<span>${esc(sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
 }
 const LEAD_WORD = (k, n) => k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
 function dkHealth(turn, past) {
@@ -498,15 +507,20 @@ function dkHealth(turn, past) {
     <details class="dk-why"><summary>어떻게 재나</summary><div><p>대장주 = 시가총액 상위 100곳 가운데 최근 1년 상대 강도(RS) 90 이상을 강한 순으로 최대 15개. 그날 종가가 최근 50거래일 평균보다 위면 버팀(빨강), 아래면 꺾임(회색) — 하루 등락이 아니라 평균과의 거리다. 아래 선은 S&amp;P 500 종목 가운데 50일선 위에 있는 비율(시장 폭, 가운데 선 = 50%). 대장주는 Picker 엔진(chart/data/market_turn.json), 시장 폭은 공동 시세 풀로 계산(core/series/us_breadth.json).</p></div></details></section>`;
 }
 function dkLead(e, N) {
-  const S = (e && e.snap) || {}, L = S.lead || {}, R = L.rel || {};
+  // 12/15 고침: 판 snap.lead는 2판 묶음({v:2, lead, chase, streak, axes …}) — 예전엔 snap을 그대로 읽어 업종 이름이 비었다(대장 업종 칸이 빈 상자)
+  const S0 = (e && e.snap) || {}, S = S0.lead && S0.lead.lead ? S0.lead : S0, L = S.lead || {}, R = L.rel || {};
   let T = ((((e || {}).front || {}).meaning || {}).lead) || {}; if (typeof T === 'string') T = {text: T};
   if (!L.name && !T.text) return '';
-  const one = L.name ? `<b>대장 업종 · ${esc(L.name)}</b> ${esc(S.streak || 1)}거래일째 1위${R.m1 == null ? '' : ` · S&amp;P 대비 1달 <span class="num ${cls(R.m1)}">${pct(R.m1, 1).replace('%', '%p')}</span>`}${(L.leaders || []).length ? ` · 대장주 ${L.leaders.slice(0, 4).map(x => `<a href="#chart/${encodeURIComponent(x.t)}" title="${esc(x.act || '')}">${esc(x.t)}</a>`).join(' ')}` : ''}` : '<b>대장 업종</b>';
   const ax = Object.values(S.axes || {});
   const more = [T.text ? `<p data-g>${fillNums(T.text, N)}</p>` : '', T.talk ? `<p class="lk">이 업종에서 나오는 이야기</p><p data-g>${fillNums(T.talk, N)}</p>` : '',
     (S.chase || []).length ? `<p class="lk">뒤쫓는 업종 · ${S.chase.slice(0, 3).map(c => esc(c.name)).join(' · ')}${(S.dropped || []).length ? ` · 위에서 밀려난 업종 ${S.dropped.map(esc).join(' · ')}` : ''}</p>` : '',
     ax.length ? `<p class="lk">관심 업종 자리 · ${ax.map(a => `${esc(a.label)} ${esc(a.rank)}위${a.review ? ' 점검' : ''}`).join(' · ')}${S.groups_n ? ` (무리 ${esc(S.groups_n)}개 중)` : ''}</p>` : ''].join('');
-  return `<div class="dk-lead"><p>${one}</p>${more ? `<details class="dk-why"><summary>왜 대장인가</summary><div>${more}</div></details>` : ''}</div>`;
+  const why = more ? `<details class="dk-why"><summary>왜 대장인가</summary><div>${more}</div></details>` : '';
+  if (!L.name) return `<div class="dk-lead"><p class="l1"><span class="t">대장 업종</span></p><div class="l2">${why}</div></div>`;
+  const st = [`${esc(S.streak || 1)}거래일째 1위`, R.m1 == null ? '' : `S&amp;P 대비 1달 <b class="num ${cls(R.m1)}">${pct(R.m1, 1).replace('%', '%p')}</b>`].filter(Boolean).join(' · ');
+  const lds = (L.leaders || []).slice(0, 4).map(x => `<a href="#chart/${encodeURIComponent(x.t)}" title="${esc(NAME[x.t] || x.n || x.t)}${x.act ? ' · ' + esc(x.act) : ''}">${esc(x.t)}</a>`).join('');
+  return `<div class="dk-lead"><p class="l1"><span class="t">대장 업종</span><b class="nm">${esc(L.name)}</b><span class="st">${st}</span></p>
+    <div class="l2">${lds ? `<span class="ld"><i>대장주</i>${lds}</span>` : '<span></span>'}${why}</div></div>`;
 }
 const DK_SP = [['d1', '1일'], ['w1', '1주'], ['m1', '1달'], ['m6', '6개월']];
 function dkSec(past, lead) {
@@ -514,12 +528,12 @@ function dkSec(past, lead) {
   const all = sec.list, L = all.filter(x => x.etf !== 'SPY').sort((a, b) => (b.m1 ?? -1e9) - (a.m1 ?? -1e9)), spy = all.find(x => x.etf === 'SPY');
   const mx = Object.fromEntries(DK_SP.map(([k]) => [k, Math.max(1e-9, ...all.map(x => Math.abs(x[k] || 0)))]));
   const td = (x, k) => { const v = x[k]; if (v == null) return '<td>–</td>'; const t = Math.min(1, Math.abs(v) / mx[k]), a = (.06 + .62 * t).toFixed(2);
-    return `<td class="num${t > .55 ? ' w' : ''}" style="background:${v >= 0 ? `rgba(198,47,47,${a})` : `rgba(36,86,200,${a})`}">${pct(v, 1)}</td>`; };
+    return `<td class="num${t > .6 ? ' w' : ''}" style="background:${v >= 0 ? `rgba(198,47,47,${a})` : `rgba(36,86,200,${a})`}">${pct(v, 1)}</td>`; };
   // S&P 500 줄의 1일은 왼쪽 지표판 S&P 500 칸과 같은 숫자라 싣지 않는다(같은 숫자 두 번 금지)
   const row = x => `<tr data-sec="${esc(x.etf)}" class="${x.etf === 'SPY' ? 'spy' : ''}"><th>${esc(x.etf === 'SPY' ? 'S&P 500' : x.s)}</th>${DK_SP.map(([k]) => x.etf === 'SPY' && k === 'd1' ? '<td class="ref" title="왼쪽 지표판 S&amp;P 500 칸">←</td>' : td(x, k)).join('')}</tr>`;
   const stale = past && String(sec.asof || '').slice(0, 10) > B.cut;
-  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 1달 순 · 줄을 누르면 기간별 막대</small></h2>${lead || ''}
-    <table class="dk-st" data-textfit="off"><thead><tr><th></th>${DK_SP.map(([, n]) => `<th>${n}</th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${spy ? row(spy) : ''}</tbody></table></section>`;
+  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 줄을 누르면 기간별 막대</small></h2>${lead || ''}
+    <table class="dk-st" data-textfit="off"><colgroup><col class="c0"><col><col><col><col></colgroup><thead><tr><th></th>${DK_SP.map(([k, n]) => `<th${k === 'm1' ? ' class="srt" title="이 기간 순으로 줄을 세움"' : ''}>${n}${k === 'm1' ? ' ▾' : ''}</th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${spy ? row(spy) : ''}</tbody></table></section>`;
 }
 B.desk = (e, sub) => {
   const N = (e && e.nums) || {}; B.N = N;
@@ -531,7 +545,7 @@ B.desk = (e, sub) => {
     ${pick.map(k => `<p class="dk-rl"><b data-ch="${k}" data-rd>${esc(SER[k].label)}</b><span data-g>${B.readOf(k)}</span></p>`).join('')}</section>` : '';
   return `${e && typeof head === 'function' ? head(e) : ''}<div class="dk1">
     <div class="dk1-l">
-      <div class="dk-g" role="list" aria-label="지표판" data-textfit="off">${DK_GRID.map(dkTile).join('')}</div>
+      <div class="dk-g" role="list" aria-label="지표판" data-textfit="off">${DK_ROWS.map(([n, ks]) => `<p class="dk-gl" aria-hidden="true"><span>${esc(n)}</span></p>${ks.map(dkTile).join('')}`).join('')}</div>
       ${reads}
     </div>
     <div class="dk1-r">${dkHealth(turn || (past ? turnNow() : null), past && !(e && e.snap && e.snap.turn))}${dkSec(past, dkLead(e, N))}</div>

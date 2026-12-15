@@ -226,7 +226,8 @@
     "paths": [
      "core/data/feeds/status.json",
      "core/series/registry.json",
-     "core/agents/tasks/req"
+     "core/agents/tasks/req",
+     "core/series/mem_spot.json"
     ],
     "message": "feed-industry: 새 원천 수집 {kst_date} {kst_hm}(서버)",
     "theirs": true,

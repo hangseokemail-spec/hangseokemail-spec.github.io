@@ -4,6 +4,8 @@
 - 대만 월매출(TWSE 상장 t187ap05_L + TPEx 장외 mopsfin_t187ap05_O): 최신 한 달치만 주므로 매일 받아 날짜가 바뀔 때만 쌓는다.
   series twse:rev_<코드> (값 = 당월 매출, 천 대만달러), known_at = 出表日期. 대표 기업 합계 twse:rev_watch_sum.
 - 메모리 현물가(DRAMeXchange 첫 화면 표): series dram:<품목> = Session Average. 값은 서버에만 — 공개 화면에는 4주 변화 방향만(최종안 1절).
+  예외(12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘"): DDR5 16Gb(2Gx8) 4800/5600 현물 평균 한 품목만 core/series/mem_spot.json으로 공개
+  (브리프 Desk 칸, 출처 DRAMeXchange 명시). 나머지 품목·서버 RDIMM·계약가는 그대로 서버에만. 따로 돌리기: python3 core/data/feed_industry.py mem
 - 한국 반도체 수출(관세청 품목별 수출입실적, 공공데이터포털): series customs:exp_hs<코드> (달러), 최근 13개월을 매번 다시 받아 수정치는 새 줄.
   키 DATA_GO_KR_KEY가 없거나 아직 등록 전이면 그 칸만 건너뛴다.
 - 나라별(관세청 품목별 국가별 수출입실적 nitemtrade, 12/9): series customs:<HS>:<나라>(달러)·customs:<HS>:<나라>:kg(물량),
@@ -134,13 +136,43 @@ def dram(errs):
             sid = f'dram:{slug}'
             n += ledger.put_series(sid, [{'date': day, 'value': avg, 'known_at': feed.now().isoformat(timespec='seconds')}])
             ledger.register(sid, src='dramexchange', unit='달러', freq='평일', axis=['semi'], history='2026-12~(과거 없음)',
-                            note=f'{name} 현물 평균({tid}) — 값은 서버에만, 공개는 4주 방향만')
+                            note=f'{name} 현물 평균({tid}) — ' + ('공개(브리프 Desk 칸, core/series/mem_spot.json — 12/15 석스님)' if sid in {v[0] for v in MEM_PUB.values()} else '값은 서버에만, 공개는 4주 방향만'))
     if not seen:
         errs.append('dram: 표를 못 읽음(화면이 바뀌었을 수 있음)')
     return n
 
 
 VAST_GPU = {'H100 SXM': 'h100_sxm', 'H200': 'h200', 'A100 SXM4': 'a100_sxm4', 'RTX 4090': 'rtx4090'}
+
+
+MEM_PUB = {'ddr5': ('dram:ddr5_16gb_2gx8_4800_5600', 'DDR5 16Gb(2Gx8) 4800/5600 현물 평균')}
+MEM_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'series', 'mem_spot.json')
+
+
+def mem_public(errs):
+    """12/15 석스님 — 브리프 Desk '메모리 현물(DDR5)' 칸이 읽는 공개 파일. 서버 장부 값(날짜마다 마지막 수정치)을 그대로 옮김(코드만, 토큰 0)."""
+    import json as _json
+    try:
+        got = ledger.get_series([v[0] for v in MEM_PUB.values()])
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'mem_public: {e}'[:120])
+        return 0
+    hist, board = {}, {}
+    for k, (sid, name) in MEM_PUB.items():
+        rows = [[r['date'], round(float(r['value']), 4)] for r in got.get(sid, []) if isinstance(r['value'], (int, float))]
+        hist[k] = rows[-800:]
+        if rows:
+            board[k] = {'name': name, 'id': sid, 'unit': '달러', 'date': rows[-1][0], 'value': rows[-1][1], 'n': len(rows), 'from': rows[0][0]}
+    if not any(hist.values()):
+        errs.append('mem_public: 장부에 DDR5 16Gb 현물 값 없음')
+        return 0
+    out = {'about': '메모리 현물가 — DRAMeXchange 첫 화면 현물 평균(Session Average, 대만 장 기준일). 석스 브리프 Desk 칸(12/15 석스님). 원값 서버 장부, 이 한 품목만 공개 — core/data/feed_industry.py mem_public',
+           'src': 'DRAMeXchange (dramexchange.com)', 'updated': feed.now().strftime('%Y-%m-%d %H:%M KST'), 'board': board, 'hist': hist}
+    tmp = MEM_OUT + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        _json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, MEM_OUT)
+    return sum(len(v) for v in hist.values())
 
 
 def _median(xs):
@@ -326,9 +358,15 @@ def selftest():
 def main():
     if sys.argv[1:2] == ['selftest']:
         return selftest()
+    if sys.argv[1:2] == ['mem']:
+        e = []
+        n = mem_public(e)
+        print(f'mem_spot.json {n}점', e or '')
+        return 0 if n else 1
     errs = []
     tw = taiwan(errs)
     dr = dram(errs)
+    mp = mem_public(errs)
     try:  # 12/9 O-hq-서버디램선행: 서버 RDIMM 현물 — 제미나이 백필·알림 카드·수집 공백 편지(코드만, 토큰 0)
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'thesis'))
         import memory_srv
@@ -349,7 +387,7 @@ def main():
     cu, cu_state = customs(errs)
     cn, cn_state = customs_nation(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 

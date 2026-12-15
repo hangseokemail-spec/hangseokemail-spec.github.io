@@ -36,13 +36,15 @@ SER = {
     'hy': ('s', 'lq_hy', 'bp'), 'dxy': ('s', 'dxy', 'pct'), 'wti': ('c', 'wti', 'pct'), 'gold': ('c', 'gold', 'pct'),
     'kospi': ('s', 'kospi', 'pct'), 'dji': ('s', 'dji', 'pct'), 'ixic': ('s', 'ixic', 'pct'), 'brent': ('c', 'brent', 'pct'),
     'natgas': ('c', 'natgas', 'pct'), 'silver': ('c', 'silver', 'pct'), 'copper': ('c', 'copper', 'pct'), 'sox': ('x', 'sox', 'pct'),
+    'mem': ('m', 'ddr5', 'pct'),   # 12/15 Desk 메모리 현물(DRAMeXchange DDR5 16Gb) — core/series/mem_spot.json
 }
 SER_ASOF = {'us10y': 'us10y', 'hy': 'hy'}      # desk.js asofOf — latest.json asof 칸
 LOCKTOK = {'vix': 'vix|last', 'us10y': 'us10y|last', 'spx': 'spx|last', 'ndx': 'ndx|last', 'dxy': 'dxy|last'}
 TILES = ['spx', 'ndx', 'sox', 'vix', 'us10y', 'hy', 'dxy', 'wti', 'gold', 'kospi']
-DESK = ['us10y', 'dxy', 'spx', 'ndx', 'ixic', 'dji', 'kospi', 'wti', 'brent', 'natgas', 'gold', 'silver', 'copper']
+# 12/15 Desk 지표판(desk.js DK_ROWS)과 같게 — 브렌트 빠지고 메모리 현물 들어옴(원/달러는 Stock 가격 파일이라 여기서 안 봄)
+DESK = ['spx', 'ndx', 'dji', 'vix', 'sox', 'mem', 'kospi', 'us10y', 'hy', 'dxy', 'gold', 'wti', 'natgas', 'silver', 'copper']
 # 원천이 본래 하루 늦게 오는 계열(FRED 하이일드 등) — 늦음은 '원천 늦음'으로 적고 어긋남으로 세지 않음(그림·숫자는 같은 날)
-LAG_OK = {'hy': 3}
+LAG_OK = {'hy': 3, 'mem': 4}   # 메모리 현물은 대만 장 기준일(대만 휴장·하루 늦음)
 # 화면 코드에 있는 그림 함수 — selftest가 이 목록과 FIGS를 맞춰 본다(새 그림이 생기면 둘 다 더함)
 SCREEN_FIGS = {
     'brief/desk.js': ['tileSpark', 'spark', 'chartOpen', 'oddsChart', 'secChart', 'secRows', 'B.pulse', 'B.leaders', 'B.needles'],
@@ -67,7 +69,9 @@ def seoks(name):
     """풍향계 자료 data/<name>.json — SEOKS_DATA → ../seoks/data(서버 체크아웃·로컬) → seoks.app"""
     if name in _SK:
         return _SK[name]
+    import glob as _glob
     cands = [os.environ.get('SEOKS_DATA') or '', os.path.join(os.path.dirname(ROOT), 'seoks', 'data'),
+             *sorted(_glob.glob(os.path.join(os.path.dirname(ROOT), 'seoks@*', 'data'))),   # 서버 /srv/seoks/repos/all/seoks@main(12/15 — 자료 없음으로 눈멀던 일)
              os.path.join(os.path.dirname(ROOT), 'hangseokemail-spec', 'seoks', 'data'), '/home/user/hangseokemail-spec/seoks/data']
     for d in cands:
         p = os.path.join(d, name + '.json') if d else ''
@@ -108,6 +112,9 @@ def ser(k):
     if src == 'c':
         c = J('core', 'series', 'us_cmdty.json') or {}
         return [tuple(p) for p in ((c.get('hist') or {}).get(col) or []) if p[1] is not None]
+    if src == 'm':
+        m = J('core', 'series', 'mem_spot.json') or {}
+        return [tuple(p) for p in ((m.get('hist') or {}).get(col) or []) if p[1] is not None]
     f = J('stock', 'data', 'px', 'IDX_SOX.json') or J('stock', 'data', 'px', 'SOXX.json')
     return px_rows(f)
 
