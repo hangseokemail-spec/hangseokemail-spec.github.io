@@ -1,0 +1,20 @@
+{
+ "id": "20261215-so-radar-plan-review",
+ "to": [
+  "gpt",
+  "gemini"
+ ],
+ "rules": "review",
+ "kind": "plan",
+ "want": "json",
+ "timeout_min": 30,
+ "title": "실적 레이더 개편 계획서 4판 — 판단 검토(아스트라)·자료 확인(제미나이) 1회씩",
+ "use": "석스님 12/15 22:03 추천대로 진행 + 계정 B 요청. 최종 판단은 전략실",
+ "made": "2026-12-15T22:50+09:00",
+ "due": "2026-12-17T21:00+09:00",
+ "files": [
+  "core/radar/plan/20261215/index.html",
+  "core/orders/hq.md"
+ ],
+ "prompt": "너는 클로드가 짠 실적 레이더 개편 계획(회사별 1장 펀더멘털 완결 → 2장 어닝콜 → 두 장이 완벽해진 뒤 엮기, 탭 3개, 원장 radar/q/)을 검토하는 두 번째 시각이다. GPT는 판단(순서·범위·빠진 위험), 제미나이는 자료(10-Q·8-K 원천이 계획한 칸을 채울 수 있는지, 컨센서스·분기 이력 공백)를 본다. 고칠 점만 구체적으로, 확신 낮으면 confidence를 낮게. 결정권은 클로드. 출력: JSON 하나({findings:[{where,issue,fix,confidence}]})."
+}

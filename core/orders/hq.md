@@ -834,3 +834,10 @@ index e1e811d..b224040 100755
 - 판단 쪽 몫: 트리거마다 `say`{far, near, hit, past, back}를 걸어 둠(JUDGE.md 9절) — 없으면 코드 기본 말(준비 단계에 계좌·몇 %→몇 %).
 - 확인(07:18 서버 첫 회차, 깨우기): 장부 triggers.json에 stage·say_now, live_syms.json 48종목, 국내 이동평균 트리거 2개가 처음으로 잼(전엔 measure 빈 칸). 추천 비교 27항목 모두 lw·lp(06:45 perf).
 - 남은 것: 국내 신규 상장 ETF 하나의 '52주 고점 대비' 트리거 3개는 공동 시세 풀에 일봉이 없어 아직 '직접 확인'(watch) — 대안 ① 판단 쪽이 그 트리거를 가격 조건(price_below)으로 바꿈(바로 가능) ② 키움·data.go.kr ETF 일봉(/srv/seoks/data/krx_etf, 90일)을 풀에 붙여 상장 뒤 고점으로 잼 — 다음 판단 때 ①로.
+
+### 12/15 22:45 갱신 — O-hq-실적레이더-2판 (계정 B 「실적 레이더 수정」 지시서 12/15 2150·2205·2225, 석스님 22:02·22:03 "추천대로 진행")
+- 방향 바뀜(판 2): 정체성 = "회사마다 1장(가로형 실적 펀더멘털 — 10-Q·10-K·8-K 완결) + 2장 어닝콜로 '처음 산 논리가 아직 맞나' 확인, 두 장이 완벽해진 뒤 엮어 병목 이동을 봄". 병목 렌즈는 AI 체인 회사에만. 위 12/8 '병목 실 장부' 항목 중 화면·카드 구조는 이 판이 우선(코드는 계정 B가 core/radar/에서). 탭 3개(오늘·회사·산업 흐름), 기업 분석(top100 iframe) 탭 폐지. 일정: 0 판정 코드 삭제(12/18 MU 전, 12/15 stage0.py 반영) → 1 원장 radar/q/ 30곳(12/26) → 2 1장(1/2) → 3 2장(1/7) → 4 검수·연결(1/9) → 5 135곳(1/23) → 6 엮기(2월).
+- TipRanks 몫: core/agents/api_budget.json `tipranks_api_calls.radar_share` — 12월 2회(MU 직후 시험), 1월 15회 상한(일 2회, 묶음 도구 먼저).
+- 읽는 쪽 점검(수신기, 12/15): brief/desk.js 598(v.label·reaction.read 빈 값이면 태그·주가 칸이 숨음 — `o.tag ?`·`x.reaction && x.reaction.read ?` 가드 있음) OK · week_pack.py 362(tag None이 카드에 실림, 쓰는 곳 없음) OK · gate_v3.py·fresh/ready.py는 handoff의 발표일·시각만 읽음 OK · wealth·thesis는 레이더 verdict 안 읽음 · season_line·counts.good/bad 읽는 곳 못 찾음. 남은 위험: handoff.json·updates.json 칸 이름은 유지, changed.json·radar/q/ 새로 생기면 flow_graph '시각만→바로 이어짐' 전환은 1단계(12/26) 때 전략실 고리 계획과 맞춤.
+- 서버 잠금 주소로 어닝콜 전문 팝업: 공개 허브 전문 게시는 저작권상 금지 유지. 석스님 비밀번호 뒤(레이더 해석과 같은 쿠키 방식) 비공개 장부 녹취 팝업은 찬성 — 구현은 계정 B, 서버 설치는 전략실 확인 후(주문 새로 쓸 때).
+- 아스트라·제미나이 검토 1회씩: 일감 core/agents/tasks/req/20261215-so-radar-plan-review.json (수신기 환경에서 GPT·제미나이 직접 호출 불가라 일감만 걸어 둠).
