@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T08:53+09:00",
+ "at": "2026-12-15T10:01+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -193,14 +193,18 @@
    "ok": true
   },
   "ORCL": {
-   "missing": [],
-   "filled": [
-    "gm"
+   "missing": [
+    "rev_yoy",
+    "gm",
+    "op_margin",
+    "eps",
+    "capex"
    ],
+   "filled": [],
    "na": [],
-   "src": "SEC XBRL",
-   "yf": true,
-   "reason": ""
+   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "yf": false,
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "MRK": {
    "missing": [],
@@ -498,7 +502,7 @@
     "gm"
    ],
    "na": [],
-   "src": "SEC XBRL(코드 카드)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": ""
   },
@@ -592,7 +596,7 @@
     "op_margin"
    ],
    "na": [],
-   "src": "SEC XBRL(코드 카드)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": ""
   },
@@ -602,7 +606,7 @@
     "gm"
    ],
    "na": [],
-   "src": "SEC XBRL(코드 카드)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": ""
   },
@@ -1231,12 +1235,12 @@
   }
  ],
  "counts": {
-  "filled": 73,
-  "missing": 21,
+  "filled": 72,
+  "missing": 26,
   "na": 112,
   "diff": 16,
   "sanity": 4,
-  "checked": 101,
+  "checked": 100,
   "known": 22
  }
 }
