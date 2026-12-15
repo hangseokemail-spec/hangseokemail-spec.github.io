@@ -564,7 +564,7 @@
     "semi"
    ],
    "history": "2026-12~(과거 없음)",
-   "note": "DDR5 16Gb (2Gx8) 4800/5600 현물 평균(tb_NationalDramSpotPrice) — 값은 서버에만, 공개는 4주 방향만"
+   "note": "DDR5 16Gb (2Gx8) 4800/5600 현물 평균(tb_NationalDramSpotPrice) — 공개(브리프 Desk 칸, core/series/mem_spot.json — 12/15 석스님)"
   },
   {
    "id": "dram:ddr5_16gb_2gx8_ett",
