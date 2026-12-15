@@ -594,6 +594,11 @@ def main():
     F = front(R, chains, web, [t for t in T if f'{t}: ' not in ' '.join(bad)])
     ftpl = open(os.path.join(HERE, 'front.html'), encoding='utf-8').read()
     open(os.path.join(a.out, 'index.html'), 'w', encoding='utf-8').write(ftpl.replace('/*__F__*/{}', json.dumps(F, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+    if not a.private:  # 다른 앱(브리프·TOP100·석코노미)이 새 틀 주소를 찾는 목록 — 숫자 없이 주소·분기만
+        ok = [t for t in sorted(T) if f'{t}: ' not in ' '.join(bad)]
+        pg = {'v': 1, 'about': '실적 레이더 새 틀(회사 7탭) 주소 — 티커 → 쪽. 탭: #p1 실적 · #p4 어닝콜 · #p6 선 · #p7 면',
+              'pages': {t: {'url': f'/radar/v3/c/{t}.html', 'call_date': (R['companies'][t].get('call_date') or '')} for t in ok}}
+        json.dump(pg, open(os.path.join(a.out, 'pages.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'v3: 회사 {len(T) - len(bad)}곳 · 첫 화면 → {a.out}' + (f' · 실패 {len(bad)}: ' + ' | '.join(bad) if bad else ''))
     return 1 if bad and len(bad) == len(T) else 0
 

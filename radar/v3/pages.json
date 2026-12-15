@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "about": "실적 레이더 새 틀(회사 7탭) 주소 — 티커 → 쪽. 탭: #p1 실적 · #p4 어닝콜 · #p6 선 · #p7 면",
+ "pages": {
+  "ADI": {
+   "url": "/radar/v3/c/ADI.html",
+   "call_date": "2026-11-24"
+  },
+  "AVGO": {
+   "url": "/radar/v3/c/AVGO.html",
+   "call_date": "2026-12-09"
+  },
+  "BABA": {
+   "url": "/radar/v3/c/BABA.html",
+   "call_date": "2026-11-19"
+  },
+  "COST": {
+   "url": "/radar/v3/c/COST.html",
+   "call_date": "2026-12-10"
+  },
+  "CRDO": {
+   "url": "/radar/v3/c/CRDO.html",
+   "call_date": "2026-12-01"
+  },
+  "CRM": {
+   "url": "/radar/v3/c/CRM.html",
+   "call_date": "2026-12-02"
+  },
+  "CRWD": {
+   "url": "/radar/v3/c/CRWD.html",
+   "call_date": "2026-11-23"
+  },
+  "DE": {
+   "url": "/radar/v3/c/DE.html",
+   "call_date": "2026-11-25"
+  },
+  "DELL": {
+   "url": "/radar/v3/c/DELL.html",
+   "call_date": "2026-11-24"
+  },
+  "DIS": {
+   "url": "/radar/v3/c/DIS.html",
+   "call_date": "2026-11-17"
+  },
+  "HD": {
+   "url": "/radar/v3/c/HD.html",
+   "call_date": "2026-11-17"
+  },
+  "INTU": {
+   "url": "/radar/v3/c/INTU.html",
+   "call_date": "2026-11-19"
+  },
+  "MDB": {
+   "url": "/radar/v3/c/MDB.html",
+   "call_date": "2026-12-01"
+  },
+  "MDT": {
+   "url": "/radar/v3/c/MDT.html",
+   "call_date": "2026-11-24"
+  },
+  "MRVL": {
+   "url": "/radar/v3/c/MRVL.html",
+   "call_date": "2026-12-01"
+  },
+  "NTAP": {
+   "url": "/radar/v3/c/NTAP.html",
+   "call_date": "2026-12-01"
+  },
+  "NVDA": {
+   "url": "/radar/v3/c/NVDA.html",
+   "call_date": "2026-11-17"
+  },
+  "ORCL": {
+   "url": "/radar/v3/c/ORCL.html",
+   "call_date": "2026-12-14"
+  },
+  "PANW": {
+   "url": "/radar/v3/c/PANW.html",
+   "call_date": "2026-11-18"
+  },
+  "PSTG": {
+   "url": "/radar/v3/c/PSTG.html",
+   "call_date": "2026-11-18"
+  },
+  "RY": {
+   "url": "/radar/v3/c/RY.html",
+   "call_date": "2026-12-03"
+  },
+  "SNOW": {
+   "url": "/radar/v3/c/SNOW.html",
+   "call_date": "2026-12-02"
+  },
+  "TD": {
+   "url": "/radar/v3/c/TD.html",
+   "call_date": "2026-12-03"
+  },
+  "TJX": {
+   "url": "/radar/v3/c/TJX.html",
+   "call_date": "2026-11-18"
+  },
+  "WMT": {
+   "url": "/radar/v3/c/WMT.html",
+   "call_date": "2026-11-19"
+  }
+ }
+}
