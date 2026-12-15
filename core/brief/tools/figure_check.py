@@ -114,6 +114,8 @@ def ser(k):
         return [tuple(p) for p in ((c.get('hist') or {}).get(col) or []) if p[1] is not None]
     if src == 'm':
         m = J('core', 'series', 'mem_spot.json') or {}
+        if not ((m.get('hist') or {}).get(col)):   # desk.js와 같게 — 비었으면 feed-industry 상태 줄
+            m = ((J('core', 'data', 'feeds', 'status.json') or {}).get('feed-industry') or {}).get('mem_spot') or {}
         return [tuple(p) for p in ((m.get('hist') or {}).get(col) or []) if p[1] is not None]
     f = J('stock', 'data', 'px', 'IDX_SOX.json') or J('stock', 'data', 'px', 'SOXX.json')
     return px_rows(f)

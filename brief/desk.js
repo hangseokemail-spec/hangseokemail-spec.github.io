@@ -70,7 +70,8 @@ B.load = () => P = P || Promise.all([
   get('../stock/data/px/IDX_SOX.json').catch(() => get('../stock/data/px/SOXX.json').catch(() => null)),
   get('../chart/data/turn_stats.json').catch(() => null), get('../chart/data/index.json').catch(() => null),
   get('../core/data/earnings_season.json').catch(() => null),   // 12/12 석스님 "이번 분기 실적 누적" — 서버 fh-earnings가 넉 달 쌓음
-  get('../core/series/mem_spot.json').catch(() => null),          // 12/15 석스님 — 메모리 현물가(Desk 칸)
+  // 12/15 석스님 — 메모리 현물가(Desk 칸). mem_spot.json이 비었으면 feed-industry 상태 줄(core/data/feeds/status.json)의 같은 값
+  get('../core/series/mem_spot.json').then(m => m && m.hist && (m.hist.ddr5 || []).length ? m : get('../core/data/feeds/status.json').then(t => ((t || {})['feed-industry'] || {}).mem_spot || m)).catch(() => null),
 ]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es, ms]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, ms, p: {}}));
 // 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — 12/12 2차 수정(석스님): 삼성전자·SK하이닉스 칸을 지표판에서 빼서 원/달러만 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
 B.loadKR = () => Promise.all(['FX_USDKRW'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;

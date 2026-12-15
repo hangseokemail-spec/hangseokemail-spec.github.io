@@ -172,7 +172,11 @@ def mem_public(errs):
     with open(tmp, 'w', encoding='utf-8') as fh:
         _json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
     os.replace(tmp, MEM_OUT)
+    MEM_LAST.update(board=board, hist=hist)
     return sum(len(v) for v in hist.values())
+
+
+MEM_LAST = {}   # 12/15 — 서버 커밋이 mem_spot.json을 못 싣는 동안 상태 줄(status.json, 늘 올라감)에도 같은 값을 실어 Desk가 읽게 함
 
 
 def _median(xs):
@@ -387,7 +391,7 @@ def main():
     cu, cu_state = customs(errs)
     cn, cn_state = customs_nation(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 
