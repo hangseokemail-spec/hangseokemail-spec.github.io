@@ -1,0 +1,17 @@
+{
+ "id": "20261215-gem-레이더3판-화면",
+ "to": "gemini",
+ "model": "neon",
+ "effort": "high",
+ "rules": "review",
+ "kind": "plan",
+ "want": "json",
+ "timeout_min": 30,
+ "title": "실적 레이더 3판 화면·숫자 크로스체크(제미나이 네온)",
+ "files": [
+  "core/radar/v3/company.html",
+  "core/radar/v3/front.html",
+  "core/radar/v3/gen.py"
+ ],
+ "prompt": "너는 다른 AI(클로드)가 만든 화면을 검토하는 '두 번째 시각'이다. 의견만 낸다.\n\n무엇: 미국 주식 실적 레이더 3판 — 회사 하나를 아이패드 프로 12.9 가로 화면에 스크롤 없이 탭 7개(1 한눈에 · 2 속을 보기 · 3 9분기 추세 · 4 준비 발언 · 5 질문과 답 · 6 선=이어진 회사 · 7 면=산업 그물)로 보여 준다. 첫 화면 https://seoks.app/radar/v3/ (발표 일정 → 선 차례 → 면 차례), 회사 예: https://seoks.app/radar/v3/c/NVDA.html , /c/AVGO.html , /c/WMT.html , /c/RY.html (반영까지 몇 분 걸릴 수 있음 — 안 열리면 첨부한 틀 코드만 보라).\n\n볼 것:\n1) 숫자 대조: NVDA·AVGO·WMT·CRM·ORCL 다섯 곳의 이번 분기 매출·전년 대비 성장·총이익률·영업이익률·다음 분기 매출 전망을 회사 보도자료(웹 검색)와 맞춰 보고 다른 것만 적어라(화면 단위 '억 달러' = 1e8 달러).\n2) 화면 구성: 빈 공간·겹침·잘림·읽기 어려운 차트, 한 화면에 안 들어가는 곳.\n3) 한국어: 뜻이 애매한 칸 이름, 번역투, 영어 약어 병기가 빠진 곳.\n4) 선·면이 '회사끼리 연결'과 '밸류체인 그물'의 의미를 제대로 전하는지.\n출력: JSON 하나 {\"summary\":\"\",\"items\":[{\"where\":\"탭·칸\",\"issue\":\"\",\"suggest\":\"\",\"severity\":\"high|mid|low\",\"confidence\":0-100}]}"
+}

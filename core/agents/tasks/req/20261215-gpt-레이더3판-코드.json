@@ -1,0 +1,20 @@
+{
+ "id": "20261215-gpt-레이더3판-코드",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "review",
+ "kind": "code",
+ "want": "json",
+ "timeout_min": 30,
+ "title": "실적 레이더 3판 코드 크로스체크(아스트라 6.3)",
+ "files": [
+  "core/radar/v3/gen.py",
+  "core/radar/v3/company.html",
+  "core/radar/v3/front.html",
+  "core/radar/rebuild.py",
+  "core/radar/qa_api.py",
+  "core/radar/v3/kpi.json",
+  "core/radar/v3/web.json"
+ ],
+ "prompt": "너는 다른 AI(클로드)가 만든 코드를 검토하는 '두 번째 시각'이다. 결정권은 클로드에게 있고 너는 의견만 낸다. 칭찬은 빼고 고칠 점만 구체적으로.\n\n무엇: 실적 레이더 3판. core/radar/v3/gen.py가 공개판 R(radar/index.html 안 const R)·비공개 장부 seoks-ledger radar/data/numbers.json(SEC XBRL)·radar/cards_api(콜 카드)를 읽어 11/15 이후 발표 회사 25곳의 7탭 화면(radar/v3/c/<티커>.html, 틀 company.html)과 첫 화면(radar/v3/index.html, 틀 front.html)을 만든다. rebuild.py 6단계가 서버 재빌드마다 부르고, qa_api.py에 잠금 GET /radar/call/full·/radar/call/tr를 더했다.\n\n석스님 원칙: 숫자는 원본에서 코드로 자동 입력 — 원본만 맞으면 다시 확인할 필요가 없어야 한다. 공개판에는 어닝콜 답 요지·전문을 싣지 않는다(잠금 API로만).\n\n볼 것(우선순위):\n1) 숫자가 틀릴 수 있는 곳 — 단위(백만 달러→억 달러 /100, USD_B ×10, USD_M /100), 회계 분기 이름(fq_labels가 history 길이로 거꾸로 붙임 — period_end 없는 회사), 현재 분기 덧붙이기(missing 판정), 1년 전 비교(Q[-5]), 전망 파싱(parse_eok·parse_pct), unit_fix가 맞는 숫자를 잘못 고칠 위험, 통화(CAD 등) 섞임.\n2) 빈 값·없는 키에서 깨지는 곳(Python·JS 모두), 한 회사가 깨지면 전체가 멈추는지.\n3) 공개 출력에 비공개(답 요지·전문·보유)가 새는 길(--private는 허브 밖에만).\n4) rebuild.py에 붙인 6단계가 기존 단계(옛 화면·updates·handoff)를 망가뜨릴 수 있는지, 서버 시간·메모리.\n5) qa_api 새 엔드포인트의 잠금·입력 검사·동시성.\n출력: JSON 하나 {\"summary\":\"\",\"items\":[{\"where\":\"파일:줄\",\"issue\":\"\",\"suggest\":\"\",\"severity\":\"high|mid|low\",\"confidence\":0-100}]}"
+}
