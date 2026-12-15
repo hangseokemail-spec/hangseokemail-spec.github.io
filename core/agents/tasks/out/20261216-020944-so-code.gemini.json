@@ -1,0 +1,64 @@
+{
+ "id": "20261216-020944-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261216-020944-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-16T02:14:14+09:00",
+ "finished": "2026-12-16T02:15:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "주간 협의체 파이프라인(안건 생성·요청·모음·반영·일정)이 전반적으로 잘 짜여 있으나, 임시(adhoc) 협의체 때 발동 사유가 안건/프롬프트에 전달되지 않는 문제와 LLM 출력 파싱·타입 처리에서 깨질 수 있는 경계 조건이 있습니다.",
+  "items": [
+   {
+    "where": "core/wealth/ports_council.py ask()·dossier()·triggers_of()",
+    "issue": "임시 협의체(adhoc) 실행 시 key가 '<주>-adhoc-<시각>'으로 만들어지는데, dossier()에 adhoc 사유가 전달되지 않고 shock_checks(X1·X2)도 안 돌며, 해당 폴더에 queue.jsonl이 없어(주간 방아쇠는 '<주>/queue.jsonl'에 쌓이고 req에는 queued=true가 찍힘) 세 자리 프롬프트와 Fable 결정 일감에 '왜 임시 협의체가 열렸는지' 빠질 수 있습니다.",
+    "suggest": "ask()에서 dossier()로 adhoc 문자열을 넘겨 triggers에 {'code': 'ADHOC', 'why': adhoc}를 넣거나, adhoc일 때 주간 '<주>/queue.jsonl'을 함께 읽고 decide()에서도 ask.json의 'adhoc' 값을 지시문에 포함하도록 고치세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/ports_council.py plan_changes()·publish()·QFRAME",
+    "issue": "QFRAME에서는 out/in을 문자열 리스트(['뺄 종목']), weights를 문자열 비율로 안내하지만 plan_changes()와 publish()는 out/in 원소가 딕셔너리({'ticker'})이고 weights 값이 int/float일 때만 처리합니다. Fable이나 Opus×2가 문자열로 답하면 o.get('ticker')에서 AttributeError로 tick()이 멈추거나, 문자열 weights('25', '25%')가 무시되어 after가 '기존 보유에서 out만 뺀 포트폴리오'(신규 in 종목 누락)로 잘못 백테스트됩니다.",
+    "suggest": "out/in 각 항목을 (x if isinstance(x, dict) else {'ticker': str(x)})로 정규화하고, weights는 문자열('%' 포함)도 float으로 변환해 파싱하며, stance가 '교체'인데 in 종목이 after에 빠졌을 때 경고/오류를 남기세요.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/ports_council.py _parse()·collect()",
+    "issue": "_parse()가 첫 '{'부터 마지막 '}'까지 통째로 잘라 json.loads를 시도하므로, 뮤즈 마크다운(m-<id>.md)이나 응답 설명·각주·원문 URL에 '{' 또는 '}'가 하나라도 섞이면 JSONDecodeError(ValueError)가 나서 정상 응답도 조용히 '불참(결과를 JSON 틀로 못 읽음)' 처리됩니다.",
+    "suggest": "먼저  ...  코드 블록을 우선 추출하고, 실패 시 문자열 내 '{' 위치들을 순회하며 json.JSONDecoder().raw_decode()로 파싱해 'ports' 또는 'result' 키가 있는 dict를 고르도록 바꾸세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/wealth/ports_council.py Pool.est()",
+    "issue": "조건 'if cur and old and float(old) > 0'에서 cur가 0(0.0)이면 falsy로 걸러져 변화율 -100.0% 대신 None을 반환합니다.",
+    "suggest": "'if cur is not None and old is not None and float(old) > 0'으로 바꾸세요.",
+    "severity": "low",
+    "confidence": 95
+   },
+   {
+    "where": "core/wealth/ports_council.py perf_of()",
+    "issue": "'all(r is not None for _, r in rs)' 조건 때문에 포트폴리오 구성 종목 중 단 하나만 시세가 없어도(신규 상장 등) 포트 전체 주간 수익률(wk)이 None이 됩니다.",
+    "suggest": "wk_ret가 None이 아닌 종목들만으로 가중치 합을 재정규화해 주간 수익률을 계산하고, 누락 종목이 있을 때만 별도 표시하거나 전부 None일 때만 None을 반환하세요.",
+    "severity": "low",
+    "confidence": 80
+   },
+   {
+    "where": "core/wealth/ports_council.py ports_of()",
+    "issue": "'str(x.get('at') or '')[:16] > upto' 비교에서 날짜·시각 구분자가 공백(' ')인 값과 'T'인 값이 섞이면 ASCII 순서(' ' < 'T') 때문에 같은 날 시각 비교가 어긋날 수 있습니다.",
+    "suggest": "양쪽 모두 '.replace(' ', 'T')[:16]'로 맞춘 뒤 비교하세요.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
