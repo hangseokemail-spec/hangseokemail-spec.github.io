@@ -1,5 +1,5 @@
 {
- "at": "2026-12-15T11:36+09:00",
+ "at": "2026-12-15T11:51+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -196,8 +196,6 @@
    "missing": [
     "rev_yoy",
     "gm",
-    "op_margin",
-    "eps",
     "capex"
    ],
    "filled": [],
@@ -1236,7 +1234,7 @@
  ],
  "counts": {
   "filled": 72,
-  "missing": 26,
+  "missing": 24,
   "na": 112,
   "diff": 16,
   "sanity": 4,
