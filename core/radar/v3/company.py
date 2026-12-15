@@ -365,6 +365,26 @@ def build(t, a):
         stats = dc.get('stats') or {}
         if a.transcript:
             tr = [{'s': x.get('speaker'), 'r': x.get('role'), 'sec': sec, 'tx': x.get('text')} for sec in ('prepared', 'qa') for x in (dc.get('sections') or {}).get(sec, [])]
+            if a.trko and os.path.exists(a.trko):
+                ko = json.load(open(a.trko, encoding='utf-8')).get('tr') or []
+                if len(ko) == len(tr):
+                    for x, k_ in zip(tr, ko):
+                        x['ko'] = k_
+                else:
+                    print('경고: 번역 턴 수가 다름', len(ko), len(tr))
+        q0 = len((dc.get('sections') or {}).get('prepared', []))
+        for q in qs:
+            if q.get('turn') is not None:
+                q['turn'] = q['turn'] + q0   # 답 요지 파일의 turn = 문답 안 순번 → 전문 전체 순번
+    # ── 콜 한국어(인용·준비 발언 그림) ──
+    ck = {}
+    if a.callko and os.path.exists(a.callko):
+        ck = json.load(open(a.callko, encoding='utf-8'))
+    for q in qs:
+        q['quote_ko'] = (ck.get('quotes_ko') or {}).get(str(q['n']))
+        if (ck.get('who_fix') or {}).get(str(q['n'])):
+            q['who'] = ck['who_fix'][str(q['n'])]
+    prep_v = ck.get('prep_v') or []
     # ── 면: 체인·동종 ──
     ch = json.load(open(os.path.join(HUB, 'core', 'radar', 'chains.json'), encoding='utf-8'))
     chain = next((c for c in ch['chains'] if c['id'] == C.get('chain')), None)
@@ -412,6 +432,26 @@ def build(t, a):
          'chain': {'name': (chain or {}).get('name'), 'q': (chain or {}).get('question'), 'steps': steps}, 'cust': cust,
          'src': {'k8': k8url, 'xbrl': xb.get('source'), 'cons': 'Finnhub(발표 전날 얼림)', 'calls': [c['call_date'] for c in cs]},
          'built': R.get('built_at')}
+    # ── 선: 이어진 회사 ──
+    links = []
+    for L in kdef.get('links', []):
+        c2 = R['companies'].get(L['t']) or {}
+        n2 = c2.get('numbers') or {}
+        ok = c2.get('status') == 'reported'
+        links.append(dict(L, yoy=n2.get('rev_yoy') if ok else None, fq=c2.get('fq') if ok else None, state=(c2.get('signal') or {}).get('state') if ok else None,
+                          say=(c2.get('signal') or {}).get('say') if ok else None, tight=(c2.get('signal') or {}).get('short_supply') if ok else None,
+                          d1x=(c2.get('reaction') or {}).get('d1_excess') if ok else None))
+    # ── 면: 그물 지도 ──
+    W = json.load(open(os.path.join(HERE, 'web.json'), encoding='utf-8'))
+    byid = {nd['id']: nd for row in steps for nd in row}
+    wn = []
+    for nid, pos in W['nodes'].items():
+        nd = byid.get(nid) or {}
+        wn.append(dict(pos, id=nid, name=nd.get('name', nid), role=nd.get('role'), temp=nd.get('temp'), cos=nd.get('cos', []), me=nd.get('me', False),
+                       tight=sum(1 for c in nd.get('cos', []) if c.get('tight'))))
+    tight = {n['id']: n['tight'] for n in wn}
+    we = [dict(e, hot=bool(e.get('bneck') and (tight.get(e['a']) or tight.get(e['b'])))) for e in W['edges']]
+    D.update({'also_nodes': kdef.get('also_nodes', []), 'prep_v': prep_v, 'links': links, 'web': {'nodes': wn, 'edges': we}})
     return D
 
 
@@ -420,6 +460,7 @@ def main():
     ap.add_argument('ticker'); ap.add_argument('--radar', default=os.path.join(HUB, 'radar', 'index.html'))
     ap.add_argument('--ledger', required=True); ap.add_argument('--answers'); ap.add_argument('--out', required=True)
     ap.add_argument('--transcript', action='store_true'); ap.add_argument('--json')
+    ap.add_argument('--trko', help='전문 한국어 번역 json(tr 목록, 턴 수 같게)'); ap.add_argument('--callko', help='인용 한국어·준비 발언 그림 json')
     a = ap.parse_args()
     D = build(a.ticker, a)
     if a.json:
