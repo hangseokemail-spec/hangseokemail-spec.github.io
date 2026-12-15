@@ -1,0 +1,250 @@
+{
+ "id": "20261215-gem-scout-backfill",
+ "to": "gemini",
+ "title": "새 지표 탐사 백필 — ERCOT 대형 부하 연계 대기열 단계별 MW(월)",
+ "model": "agy:gemini-pro-orchestrator",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "job": "web_research",
+ "seat": "gemini:orchestrator",
+ "started": "2026-12-15T18:35:03+09:00",
+ "finished": "2026-12-15T18:47:54+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "ercot_large_load": [
+   {
+    "as_of": "2025-04-30",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 6779,
+    "operational_mw": 3691,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/05/15/ERCOT-Monthly-Operational-Overview-April-2025.pdf",
+    "released": "2025-05-15"
+   },
+   {
+    "as_of": "2025-05-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 6874,
+    "operational_mw": 3489,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/06/17/ERCOT-Monthly-Operational-Overview-May-2025.pdf",
+    "released": "2025-06-17"
+   },
+   {
+    "as_of": "2025-06-30",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 6874,
+    "operational_mw": 3605,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/07/17/ERCOT-Monthly-Operational-Overview-June-2025.pdf",
+    "released": "2025-07-17"
+   },
+   {
+    "as_of": "2025-07-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 7150,
+    "operational_mw": 3820,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/08/15/ERCOT-Monthly-Operational-Overview-July-2025.pdf",
+    "released": "2025-08-15"
+   },
+   {
+    "as_of": "2025-08-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 7502,
+    "operational_mw": 3694,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/09/22/ERCOT-Monthly-Operational-Overview-August-2025.pdf",
+    "released": "2025-09-22"
+   },
+   {
+    "as_of": "2025-09-30",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 7502,
+    "operational_mw": null,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/10/17/ERCOT-Monthly-Operational-Overview-September-2025.pdf",
+    "released": "2025-10-17"
+   },
+   {
+    "as_of": "2025-10-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 7502,
+    "operational_mw": 4126,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/11/17/ERCOT-Monthly-Operational-Overview-October-2025.pdf",
+    "released": "2025-11-17"
+   },
+   {
+    "as_of": "2025-11-18",
+    "no_studies_mw": 128000,
+    "under_review_mw": 52000,
+    "planning_approved_mw": 38500,
+    "approved_energize_mw": 2200,
+    "operational_mw": 5300,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/12/19/ERCOT-Monthly-November-2025.pdf",
+    "released": "2025-12-19"
+   },
+   {
+    "as_of": "2025-11-30",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 7502,
+    "operational_mw": 3960,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2025/12/16/ERCOT-Monthly-Operational-Overview-November-2025.pdf",
+    "released": "2025-12-16"
+   },
+   {
+    "as_of": "2025-12-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 8787,
+    "operational_mw": 3349,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/01/15/ERCOT-Monthly-Operational-Overview-December-2025.pdf",
+    "released": "2026-01-15"
+   },
+   {
+    "as_of": "2026-01-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 8787,
+    "operational_mw": 4049,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/02/17/ERCOT-Monthly-Operational-Overview-January-2026.pdf",
+    "released": "2026-02-17"
+   },
+   {
+    "as_of": "2026-02-28",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 9043,
+    "operational_mw": 4037,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/03/18/ERCOT-Monthly-Operational-Overview-February-2026.pdf",
+    "released": "2026-03-18"
+   },
+   {
+    "as_of": "2026-03-26",
+    "no_studies_mw": 293651,
+    "under_review_mw": 86605,
+    "planning_approved_mw": 21343,
+    "approved_energize_mw": 3241,
+    "operational_mw": 5778,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/03/26/Large_Load_Interconnection_Status_Update.pptx",
+    "released": "2026-03-26"
+   },
+   {
+    "as_of": "2026-03-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 9042,
+    "operational_mw": 4008,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/04/16/ERCOT-Monthly-Operational-Overview-March-2026.pdf",
+    "released": "2026-04-16"
+   },
+   {
+    "as_of": "2026-05-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 9062,
+    "operational_mw": 4145,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/06/15/ERCOT-Monthly-Operational-Overview-May-2026.pdf",
+    "released": "2026-06-15"
+   },
+   {
+    "as_of": "2026-06-18",
+    "no_studies_mw": 257600,
+    "under_review_mw": 151100,
+    "planning_approved_mw": 0,
+    "approved_energize_mw": 3200,
+    "operational_mw": 5700,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/committees/ce/llwg",
+    "released": "2026-06-18"
+   },
+   {
+    "as_of": "2026-06-30",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 8926,
+    "operational_mw": 3966,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/07/17/ERCOT-Monthly-Operational-Overview-June-2026.pdf",
+    "released": "2026-07-17"
+   },
+   {
+    "as_of": "2026-07-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": null,
+    "operational_mw": 4370,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/08/17/ERCOT-Monthly-Operational-Overview-July-2026.pdf",
+    "released": "2026-08-17"
+   },
+   {
+    "as_of": "2026-08-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 9456,
+    "operational_mw": 4316,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/09/16/ERCOT-Monthly-Operational-Overview-August-2026.pdf",
+    "released": "2026-09-16"
+   },
+   {
+    "as_of": "2026-09-30",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 9456,
+    "operational_mw": 4132,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/10/16/ERCOT-Monthly-Operational-Overview-September-2026.pdf",
+    "released": "2026-10-16"
+   },
+   {
+    "as_of": "2026-10-31",
+    "no_studies_mw": null,
+    "under_review_mw": null,
+    "planning_approved_mw": null,
+    "approved_energize_mw": 9456,
+    "operational_mw": 5115,
+    "cancelled_mw": null,
+    "src": "https://www.ercot.com/files/docs/2026/11/17/ERCOT-Monthly-Operational-Overview-October-2026.pdf",
+    "released": "2026-11-17"
+   }
+  ],
+  "notes": "1) 빠진 달: 2026-04는 ERCOT Monthly Operational Overview PDF(https://www.ercot.com/files/docs/2026/05/19/ERCOT-Monthly-Operational-Overview-April-2026.pdf, 공개일 2026-05-19)가 존재하나 본문에서 정확한 정수 MW 수치를 직접 확인하지 못해 제외했다(5월 보고서에서 5월 4,145 MW가 4월 대비 소폭 감소라고만 언급). 2026-11은 2026-12-15 기준 ERCOT-Monthly-Operational-Overview-November-2026.pdf가 아직 공개·색인되지 않아 빠졌다. 2) 단계별 빈칸 까닭: ERCOT Monthly Operational Overview는 통전 승인 누적 MW(approved_energize_mw)와 해당 월 비동시 최대소비 관측치(operational_mw)만 문장으로 명시하고, 심사 자료 미제출·심사 중·계통 검토 승인 단계는 누적 막대그래프로만 제시해 월별 수치 표를 별도 공개하지 않는다. 전체 단계별 MW 수치는 ERCOT 월간/위원회 발표에서 직접 확인된 2025-11-18(총 약 226,000 MW), 2026-03-26(총 410,618 MW), 2026-06-18(총 466,497 MW, GW 단위 반올림 환산) 기준일을 별도 행으로 수록했다. 2026-06-18의 경우 PGRR115 체계 전환으로 기존 Planning Studies Approved 항목은 0 MW로 집계되고 Section 9.4/9.5 Requirements Met 37,100 MW와 Section 9.4 Only 11,800 MW로 재분류됐다. 3) 2026-07 이후 중단: ERCOT는 2026-07-11 발효된 PGRR145(Texas SB 6, Batch Zero 일괄 심사) 전환과 2026-08 텍사스 주지사·PUCT 감사 지시에 따라 기존 5단계 월별 대기열 갱신을 중단했다. 4) 지표 정의 차이: 월말 행(Monthly Operational Overview)의 approved_energize_mw는 가동분을 포함한 누적 통전 승인 합계이며 operational_mw는 당월 비동시 최대소비 관측치다. 반면 전체 단계 스냅샷 행(2025-11-18, 2026-03-26, 2026-06-18)의 approved_energize_mw는 통전 승인 후 미가동(Approved to Energize, Not Operational), operational_mw는 누적 관측 가동(Observed Energized)으로 5개 단계가 상호 배타적이다(예: 2025-11-18 합계 7,500 MW = 미가동 2,200 MW + 가동 5,300 MW; 2026-03-26 합계 9,019 MW = 미가동 3,241 MW + 가동 5,778 MW). 5) 부분 누락 및 취소·철회: 2025-09는 9월 단독 관측치가 미확인(2025-10-17 공개본에 10월 관측치 4,126 MW와 9월 대비 소폭 감소만 표기)이어서 operational_mw를 비웠고, 2026-07은 누적 통전 승인 정수 미확인으로 approved_energize_mw를 비웠다. cancelled_mw는 ERCOT가 월별 발표에서 독립 항목으로 집계하지 않아 전 기간 null이다(참고로 요청 기간 밖인 2026-12 Batch Zero 감사 결과 18건, 11,237 MW가 부적격 제외됨)."
+ }
+}
