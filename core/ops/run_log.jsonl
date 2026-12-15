@@ -391,3 +391,6 @@
 {"kind": "run", "date": "2026-12-15", "at": "08:10:10", "app": "brief", "task": "의미쓰기", "start": "05:40", "end": "08:12", "edition": null, "late_min": null, "missing": null, "note": null}
 {"kind": "run", "date": "2026-12-15", "at": "18:37:47", "app": "brief", "task": "소화-pm", "start": "18:36", "end": "18:46", "edition": null, "late_min": null, "missing": null, "note": "B 대행 — 새 카드 0장"}
 {"kind": "run", "date": "2026-12-15", "at": "18:53:31", "app": "brief", "task": "소화-pm", "start": "18:50", "end": "18:53", "edition": null, "late_min": null, "missing": null, "note": "12/16판 — B 실행기가 18:45에 리포트·지메일 0장으로 먼저 돎, A 예약이 이웃 블로그 새 글 4편 처리(카드 2·폐기 2)"}
+{"kind": "agent", "date": "2026-12-16", "at": "05:01:04", "app": "brief", "task": "소화-am", "role": "분류1", "model": "claude-haiku-5-5", "tokens": 238336, "tools": 5, "ms": 239322, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-16", "at": "05:01:04", "app": "brief", "task": "소화-am", "role": "분류2", "model": "claude-haiku-5-5", "tokens": 214144, "tools": 4, "ms": 209702, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-16", "at": "05:01:04", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:02", "edition": null, "late_min": null, "missing": 0, "note": "사건 46·변방 5·요지 8줄, 블로그 새 글 0, 덩이 2(1,344건→분류 876)"}
