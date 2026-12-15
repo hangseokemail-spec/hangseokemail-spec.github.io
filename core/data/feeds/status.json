@@ -175,16 +175,16 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-14T18:26:14+09:00",
+  "at": "2026-12-15T18:59:11+09:00",
   "customs": "ok",
   "customs_nation": "ok",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
-  "dram_rows_added": 20,
+  "dram_rows_added": 7,
   "error_sample": [],
   "errors": 0,
   "fail_streak": 0,
-  "last_ok": "2026-12-14T18:26:14+09:00",
+  "last_ok": "2026-12-15T18:59:11+09:00",
   "ok": true,
   "taiwan_rows_added": 0,
   "vast_rows_added": 8
