@@ -210,7 +210,8 @@
     }
    ],
    "cron": [
-    "25 18 * * *"
+    "40 19 * * *",
+    "10 23 * * 1-5"
    ],
    "priority": 5,
    "mem_mb": 60,
@@ -234,7 +235,7 @@
     "always": true
    },
    "where": "server",
-   "note": "12/9 수신기 판정 4조: commit always — 끝 상태 1(대만 원천 실패 등)이어도 status.json(fail_streak·error_sample)을 올림(12/9 18:25 보고가 비던 까닭). 새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)"
+   "note": "12/15 석스님 '매일 최신으로' — DRAMeXchange 현물표는 대만 18:10(한국 19:10)에 갱신돼 옛 18:25 회차는 늘 하루 전 값을 받음 → 19:40으로 옮기고 평일 23:10 한 번 더(빠진 날 메움). mem_spot.json은 deploy-site 한도 없는 감시에 넣어 바로 화면으로. 12/9 수신기 판정 4조: commit always — 끝 상태 1(대만 원천 실패 등)이어도 status.json(fail_streak·error_sample)을 올림(12/9 18:25 보고가 비던 까닭). 새 판 3번(12/2): 대만 월매출(TWSE·TPEx 대표 19사) + DRAMeXchange 현물가(평일) + 관세청 반도체 수출(HS 8542·854232) + Vast.ai GPU 임대 단가 하루 한 줄(12/9 판정 0920 X8, vast:dph_*) + 서버 RDIMM 계약가 월 1회 제미나이 일감(memory_srv.contract_req, 12/9 판정 0652)"
   },
   {
    "name": "feed-reports",
@@ -3307,7 +3308,8 @@
       "seokonomy/**",
       "core/brief/editions/**",
       "core/brief/hub.json",
-      "core/seokonomy/issues/**"
+      "core/seokonomy/issues/**",
+      "core/series/mem_spot.json"
      ],
      "bypass_cap": true,
      "why": "석스 브리프·석코노미 공개·수정판 — 정시 창 밖이어도 한도 없이 즉시(12/7 RUNBOOK 판정 16). core/brief의 대기판·초안·잠근 판·검사는 첫 감시에서 빼 하루 한도를 지킴"
