@@ -1,0 +1,27 @@
+{
+ "_note": "회사별 '봐야 할 숫자' 정의(개편 계획 1단계). 틀(frame)이 기본값을 주고 회사 줄이 덮어쓴다. metric = 어닝콜 카드(facts)의 metric 이름 또는 xbrl:/k8:/calc: 접두. 바꾸면 changed에 날짜·이유를 남긴다.",
+ "frames": {
+  "ai_chip": {"name": "AI 칩·맞춤 칩", "kpi": ["ai_rev", "ai_next", "ai_year", "rpo"]},
+  "memory": {"name": "메모리", "kpi": ["hbm", "dram_price", "capex", "inv_days"]},
+  "cloud": {"name": "클라우드·빅테크", "kpi": ["cloud_growth", "capex", "rpo", "ai_rev"]},
+  "equip": {"name": "반도체 장비", "kpi": ["bookings", "backlog", "china", "service"]},
+  "software": {"name": "소프트웨어", "kpi": ["rpo", "crpo", "nrr", "subs"]},
+  "power": {"name": "전력·데이터센터 설비", "kpi": ["backlog", "book_to_bill", "dc_share", "op_margin"]},
+  "network": {"name": "네트워크·광", "kpi": ["ai_net", "backlog", "gm", "top_cust"]}
+ },
+ "companies": {
+  "AVGO": {
+   "frame": "ai_chip",
+   "kpi": [
+    {"id": "ai_rev", "name": "AI 반도체 매출", "metric": "segment:ai_semiconductor", "kind": "num", "why": "매출의 63% — 이 숫자가 회사 전체를 끈다"},
+    {"id": "ai_next", "name": "다음 분기 AI 전망", "metric": "segment:ai_semiconductor", "kind": "guide_next", "why": "회사가 스스로 건 다음 분기 약속"},
+    {"id": "ai_year", "name": "FY2027 AI 매출 전망", "metric": "segment:ai_semiconductor", "kind": "guide_year", "period": "FY2027", "why": "콜마다 올렸는지가 추세의 핵심"},
+    {"id": "rpo", "name": "수주 잔고(남은 계약)", "metric": "xbrl:rpo", "kind": "xbrl", "why": "아직 매출이 안 된 확정 주문 — 10-Q·10-K에만 나옴"},
+    {"id": "rvg", "name": "고객 잔존가치보증", "metric": "rvg_exposure", "kind": "risk", "now": 1.5, "why": "고객 데이터센터 리스에 회사가 선 보증 — 새 위험"}
+   ],
+   "segments": [["AI 반도체", "segment:ai_semiconductor"], ["그 밖의 반도체", "segment:non_ai_semiconductor"], ["인프라 소프트웨어", "segment:infrastructure_software"]],
+   "inv_days_stated": {"FY2025Q4": 58, "FY2026Q1": 68, "FY2026Q2": 86, "FY2026Q3": 59, "FY2026Q4": 57},
+   "changed": [["2026-12-15", "처음 정함(계획서 4판) — AI 칩 틀 + 잔존가치보증"]]
+  }
+ }
+}
