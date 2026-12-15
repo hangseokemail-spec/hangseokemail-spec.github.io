@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-15",
+ "made": "2026-12-16 06:08",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "ORCL",
+   "chg": 9.89,
+   "why": "전날(12/14) 장 마감 뒤 발표한 2027 회계연도 2분기 실적과 매출 전망이 시장 예상을 웃돌아 주가가 크게 올랐다.",
+   "src": [
+    "Seeking Alpha 뉴스|https://seekingalpha.com/news/4682665-wall-street-is-mixed-after-hotter-than-expected-core-ppi-oracles-earnings-led-gains"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  },
+  {
+   "t": "OKTA",
+   "chg": 5.2,
+   "why": "회사 자체 소식 없이 지스케일러·루브릭·테너블 등 사이버보안 종목이 함께 오르는 흐름을 타고 상승했다.",
+   "src": [
+    "Seeking Alpha 뉴스|https://seekingalpha.com/news/4682870-okta-climbs-6-percent-as-cybersecurity-peers-trade-higher"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "NVDA",
+   "chg": -3.56,
+   "why": "엔비디아가 아마존에 최신 GPU 대금을 최대 364일 뒤에 내도록 허용했다(메타는 90일)는 FT 보도가 나와 매출채권 증가와 AI 설비 자금 조달 부담 우려가 커졌다.",
+   "src": [
+    "Bloomberg(Yahoo Finance 게재, FT 인용)|https://finance.yahoo.com/technology/ai/articles/nvidia-gives-amazon-pay-ai-065551225.html"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 풀 12/15 봉 없음). DDOG·AZO·JKHY·ULTA·DIS·WELL은 12/15 기사로 원인 확인 못 해 뺌."
+}
