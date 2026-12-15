@@ -1,11 +1,15 @@
 {
- "made": "2026-12-15T03:40+09:00",
- "mode": "fill",
+ "made": "2026-12-15T20:23+09:00",
+ "mode": "daily",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.4,
+ "calls": 2927,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-16T19:22:58+09:00"
+ },
+ "minutes": 14.4,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -14,32 +18,44 @@
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
+  "daily": 2771,
+  "daily_new": 2771,
   "adjusted": 0,
   "filled": 0,
   "fill_rows": 0,
-  "pages": 0,
-  "fails": 0,
+  "pages": 2772,
+  "fails": 1,
   "skipped_time": 0
  },
- "fails": [],
+ "fails": [
+  {
+   "k": "001527",
+   "err": "빈 응답"
+  }
+ ],
  "fill_eta": null,
  "rows_per_page": null,
  "shadow": {
   "today": {
    "day": "2026-12-15",
-   "n": 836,
-   "match": 482,
-   "rate": 0.5766,
-   "diff_n": 354,
+   "n": 835,
+   "match": 495,
+   "rate": 0.5928,
+   "diff_n": 340,
    "top": [
     {
-     "k": "218410",
-     "d": 20261208,
-     "kiwoom": 74500,
-     "stock_px": 70400.0,
-     "pct": 5.82
+     "k": "377300",
+     "d": 20261215,
+     "kiwoom": 43350,
+     "stock_px": 39050.0,
+     "pct": 11.01
+    },
+    {
+     "k": "226950",
+     "d": 20261215,
+     "kiwoom": 120100,
+     "stock_px": 114000.0,
+     "pct": 5.35
     },
     {
      "k": "000990",
@@ -54,6 +70,13 @@
      "kiwoom": 248500,
      "stock_px": 239000.0,
      "pct": 3.97
+    },
+    {
+     "k": "087010",
+     "d": 20261211,
+     "kiwoom": 70600,
+     "stock_px": 68100.0,
+     "pct": 3.67
     },
     {
      "k": "036930",
@@ -89,27 +112,13 @@
      "kiwoom": 76200,
      "stock_px": 74000.0,
      "pct": 2.97
-    },
-    {
-     "k": "131290",
-     "d": 20261211,
-     "kiwoom": 181500,
-     "stock_px": 176500.0,
-     "pct": 2.83
-    },
-    {
-     "k": "080220",
-     "d": 20261211,
-     "kiwoom": 52000,
-     "stock_px": 50600.0,
-     "pct": 2.77
     }
    ]
   },
   "days": 13,
-  "rate_7d": 0.5621,
+  "rate_7d": 0.5645,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 7344cff6"
 }
