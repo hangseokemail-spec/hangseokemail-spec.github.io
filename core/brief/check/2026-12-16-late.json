@@ -1,0 +1,31 @@
+{
+ "ed": "2026-12-16",
+ "at": "2026-12-16T08:26+09:00",
+ "edition": true,
+ "groups": 3,
+ "major_miss": 0,
+ "revised_today": 0,
+ "revise_max": 1,
+ "revise_until": "13:00",
+ "revise_open": true,
+ "miss": [
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:c61d926f5d10"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Paycom Software stock enters S&P MidCap 400 on December 2",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPT2tCODVEUWlBeGJxb2FFMm5CMGVvSUxuNjlCWWx2MHRIWVJONzdMV3hqbnQ4Z1lta0hHM2MwMXZOVnBvOG10ZDNEVGlOSmpzUWdKOEVyLXZibkNXZnNUWFM2SWxHLWY5M1VVRXdIaVpTMXljdjBIY1lMUmhvd1VUSFV6dG1XaHFBZm5kZEo1U0s5TURNUVE3NWFGcFVJTnFRV1BCaWFCdE5ONTM3b2NPOHM1bGhEb1JVZEVobg?oc=5",
+    "src": "AD HOC NEWS",
+    "pub": "2026-12-15T09:42+09:00",
+    "kind": "편입"
+   }
+  }
+ ]
+}
