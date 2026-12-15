@@ -1,6 +1,6 @@
 {
  "_note": "검토 깊이 일감 목록 — review_plan.py plan이 고침",
- "updated": "2026-12-15T10:27+09:00",
+ "updated": "2026-12-16T06:37+09:00",
  "jobs": [
   {
    "key": "CRM-FY2027Q3",
@@ -51,10 +51,11 @@
    "announced": "2026-12-14",
    "ready": [
     "s0_detect",
-    "s1_pr",
     "s2_code"
    ],
-   "done": [],
+   "done": [
+    "s1_pr"
+   ],
    "est_usd": 0.03
   }
  ]
