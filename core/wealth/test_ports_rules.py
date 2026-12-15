@@ -78,9 +78,12 @@ def t_p9_two():
     ok(len(p9) == 1 and p9[0]['why'].startswith('AAA: 교체 우선'), f'P9 둘 깨짐 → 교체 우선 ({p9})')
     ok(not any('BBB' in c['why'] for c in p9), '멀쩡한 BBB는 안 울림')
     ok(os.path.exists(os.path.join(L, 'wealth', 'ports', 'est_snap.json')), '내년 매출 추정 스냅 기록')
+    # 12/16 석스님 01:53 — 교체 우선도 급한 일감 대신 다음 토요일 협의체 안건 맨 앞(JUDGE 14절)
     inbox = glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))
-    ok(inbox and '즉시' in open(inbox[0]).read(), '교체 우선이면 일감 급함 즉시')
-    ok(inbox and 'AAA' not in open(inbox[0]).read(), '공개 일감에 티커 없음')
+    ok(not inbox, f'주중 방아쇠는 B 일감을 안 냄 ({inbox})')
+    qs = glob.glob(os.path.join(L, 'wealth', 'ports', 'council', '*', 'queue.jsonl'))
+    ok(qs and 'AAA: 교체 우선' in open(qs[0]).read(), '다음 토요일 안건 queue.jsonl에 쌓임')
+    ok(r and r.get('queued') is True, '요청 기록에 queued 표시')
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
@@ -130,8 +133,31 @@ def t_rebal():
     shutil.rmtree(L)
 
 
+def t_council():
+    """12/16 주간 협의체 — 쌓인 방아쇠로 안건 묶음, P9 둘 이상 포트가 안건 맨 앞 '교체 검토', 마감 뒤 tick이 결정 일감(티커 없음)."""
+    import ports_council as PC
+    import wbase as B
+    hub, L = make(bad_eps=True, bad_trend=True)
+    PW.run(L, hub, dry=False)
+    t = B.now()
+    key = PC.week_key(PC.saturday_for(t))
+    r = PC.dossier(L, hub, key, t)
+    ok(r and r[0]['ports'][0]['p9_count'] == 1 and any(c['code'] == 'P9' for c in r[0]['ports'][0]['triggers']), '안건 ⑤에 P9')
+    ok(PC.agenda(r[0])[0]['head'] == '교체 검토', 'P9 둘 이상 → 안건 맨 앞 교체 검토')
+    PC.ask(L, hub, key, t)
+    ok(os.path.exists(os.path.join(L, 'wealth', 'council-req', f"ports-{key.replace('-', '').lower()}-gem.json")), '제미나이 자리 요청(장부)')
+    mreq = glob.glob(os.path.join(hub, 'core', 'agents', 'tasks', 'req', '*-muse.json'))
+    ok(mreq and '"w"' not in open(mreq[0]).read(), '뮤즈 요청엔 비중 없음')
+    PC.tick(L, hub, t=t + dt.timedelta(days=8))
+    inbox = glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))
+    ok(len(inbox) == 1 and '모델: top' in open(inbox[0]).read() and 'AAA' not in open(inbox[0]).read(), '마감 뒤 결정 일감(top, 티커 없음)')
+    seats = [json.load(open(f))['state'] for f in glob.glob(os.path.join(PC.cdir(L, key), 'seat_*.json'))]
+    ok(seats.count('불참') == 3, '안 온 자리는 불참')
+    shutil.rmtree(hub); shutil.rmtree(L)
+
+
 if __name__ == '__main__':
-    for f in (t_fill, t_p9_two, t_p9_one, t_p9_none, t_guide, t_rebal):
+    for f in (t_fill, t_p9_two, t_p9_one, t_p9_none, t_guide, t_rebal, t_council):
         f()
     print('실패', len(FAIL)) if FAIL else print('시험 모두 통과')
     sys.exit(1 if FAIL else 0)

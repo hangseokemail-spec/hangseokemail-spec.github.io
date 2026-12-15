@@ -27,6 +27,7 @@
 | `core/seokonomy/check/judge-fable-<토>.json`·`judge-agy-<토>.json`·`judge-<토>.json` | 채점 두 자리와 합친 판정 | 1차(페이블)·2차 |
 | 뮤즈 윤문·Dot 반론 결과(드라이브 `AI/연합 모임/석코노미<토>`, 지휘 우편함 `[결과:muse]`·`[결과:dot]`) · 참고 일감 `core/agents/tasks/out/<토8>-gem-sk-*` | 바깥 검수 — 있는 것만, 기다리지 않음 | 2차 |
 | `core/seokonomy/principles.json`·`map.json`·`questions.jsonl` | 장부 | 2차(넣기) |
+| `core/seokonomy/week/<토>-council.json` | 추천 포트 주간 협의체 결정 한 줄(토 11:30~13:00, JUDGE 14절 — 12/16 석스님) — 한 주 탭에 한 줄로 넣기(유지여도 "그대로 — 까닭"), 없으면 넣지 않음 | 2차 |
 
 ## ① 1차 엮기 — 출력 `core/seokonomy/hold/<토>/seokonomy.json` + `core/seokonomy/week/<토>-chief.json`
 

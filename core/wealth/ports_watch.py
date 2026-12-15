@@ -16,12 +16,15 @@
   P5 논리 카드   core/thesis/status.json 축이 '닿음'(touched>0) — ai·semi 축은 공격·올라운드·방어(AVGO·APH 등)
   P6 시장 국면   브리프 Brief 국면 이름(core/brief/editions/<판>.json brief.regime.name)이 바뀜 — 참고로만 붙이고 혼자는 안 울림
   P7 잣대 이탈   공격·방어가 체결 뒤 63거래일 넘게 QQQ보다 10%p 넘게 뒤처짐 · 노후가 체결 뒤 낙폭 -8%
-  P8 주간 점검   토요일 석코노미 발행(10:00) 뒤 한 번 — 방아쇠가 없어도 넷 모두 한 주 돌아보기(--weekly)
+  P8 주간 점검   (12/16부터 토요일 협의체 안건 묶음이 대신 — --weekly는 남겨 둠)
   P9 종목 조건   담은 종목의 숫자 '빼는 조건'(holdings[].break_rule, 없으면 break_rules.default_rule) 하나라도 참 → 점검,
-                 둘 이상이면 '교체 우선'(일감 급함). 조건: 내년 EPS 추정 60일 −5% · 실적 뒤 내년 매출 추정 −3% ·
+                 둘 이상이면 '교체 우선'(협의체 안건 맨 앞 '교체 검토'). 조건: 내년 EPS 추정 60일 −5% · 실적 뒤 내년 매출 추정 −3% ·
                  200일선 밑 20거래일+SPY 대비 63일 −15%p · 현금 ETF 단기 금리 3% 밑 · 국채 ETF 낙폭 (12/16 석스님 01:44)
-울리면: 비공개 장부 wealth/ports/req/<id>.json(무엇이·얼마나·언제) + 공개 B inbox 일감(종목 없이 id만). 같은 포트·같은 방아쇠는
-3일에 한 번만(wealth/ports/seen.json). 출력엔 개수만.
+  X1 하루 −15% 이상 · X2 내년 매출 추정 −10% 이상(30일 안 최고 대비) — 임시 협의체 숫자 예외(ports_council.shock_checks)
+울리면(12/16 석스님 01:53 — JUDGE 14절 '결정은 주 1회 포트 협의체'): 결정하지 않고 장부 wealth/ports/council/<다음 토요일 주>/queue.jsonl에
+쌓는다(토요일 07:20 안건 묶음 ⑤). 예외 = 임시 협의체(P1·X1·X2·사고): 장부 wealth/ports/req/<id>.json + 그날 ports_council.ask(adhoc,
+마감 3시간) → tick이 decide → apply. 예전 B '점검 일감'·P9 둘 이상 '교체 우선' 급한 일감 길은 껐다(P9 둘 이상은 안건 맨 앞 '교체 검토').
+같은 포트·같은 방아쇠는 3일에 한 번만(wealth/ports/seen.json). 출력엔 개수만.
 """
 import datetime as dt
 import glob
@@ -34,6 +37,7 @@ sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import perf as PF  # noqa: E402
 import break_rules as BR  # noqa: E402
+import ports_council as PC  # noqa: E402
 
 PORT_DD = {'공격': -30, '방어': -10, '노후': -6, '올라운드': -13}
 HOLD_DD = {'공격': -25}
@@ -49,7 +53,7 @@ def arg(name, default=None):
 
 def latest_j(L):
     fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json')))
-    return (B.load(fs[-1], {}) or {}), (fs[-1] if fs else None)
+    return ((B.load(fs[-1], {}) or {}) if fs else {}), (fs[-1] if fs else None)
 
 
 def series(hub, t):
@@ -182,6 +186,8 @@ def run(L, hub, dry=False, weekly=False, t=None):
             k = sum(1 for x in res if x['hit'])
             if k:
                 trig.append(('P9', f"{tk}: {'교체 우선 — ' if k >= 2 else ''}{BR.say(res)}"))
+        for c in PC.shock_checks(hub, mp.get('holdings') or [], C):
+            trig.append((c['code'], c['why']))
         for tk in earnings_hits(hub, set(tick), us_today):
             trig.append(('P4', f'{tk}: 실적 발표 다음 날'))
         if kind != '노후' and any(a in TECH_AXES for a in touched):
@@ -190,7 +196,7 @@ def run(L, hub, dry=False, weekly=False, t=None):
             trig.append(('P8', '토요일 주간 점검'))
         fresh = []
         for code, why in trig:
-            key = f'{kind}|{code}|{why.split(":")[0] if code in ("P2", "P3", "P4", "P9") else ""}'
+            key = f'{kind}|{code}|{why.split(":")[0] if code in ("P2", "P3", "P4", "P9", "X1", "X2") else ""}'
             last = seen.get(key)
             if code != 'P8' and last and (today - dt.date.fromisoformat(last)).days < GAP_DAYS:
                 continue
@@ -208,22 +214,24 @@ def run(L, hub, dry=False, weekly=False, t=None):
         print('포트 방아쇠 0'); return 0
     rid = B.opaque_id()
     rel = f'wealth/ports/req/{rid}.json'
+    adhoc = [h for h in hits if PC.is_adhoc(h['trig'])]
     rec = {'id': rid, 'at': B.stamp(t), 'judgment': os.path.basename(path or ''), 'hits': hits,
-           'context': {'brief_regime': reg, 'regime_changed': reg_changed, 'thesis_touched': touched}, 'weekly': weekly}
+           'context': {'brief_regime': reg, 'regime_changed': reg_changed, 'thesis_touched': touched}, 'weekly': weekly,
+           'queued': not adhoc}
     n = sum(len(h['trig']) for h in hits)
     if dry:
-        print('포트', len(hits), '· 방아쇠', n, '(시험 — 안 씀)'); return 0
-    B.write(os.path.join(L, rel), rec, mode=0o644)
+        print('포트', len(hits), '· 방아쇠', n, '· 임시 협의체' if adhoc else '· 다음 토요일 안건', '(시험 — 안 씀)'); return 0
     B.write(seen_p, seen, mode=0o644)
-    todo = ("JUDGE.md 13절 '포트 운용'대로: 요청 파일의 방아쇠를 보고 포트마다 '유지'·'일부 교체'를 정한다. 브리프(그날 판 core/brief/editions)·"
-            "석코노미·리포트 카드·실적 레이더를 함께 읽는다. P9(종목 숫자 조건 깨짐)는 그 종목부터 보고, 바꾸면 JUDGE.md 14절 '대체 종목 고르기'(점수 상위 3 → 잣대 백테스트 1위)를 따른다. 제미나이 자리 한 번(core/agents/tasks/run.py --council 길)을 받고 클로드가 정한다. "
-            "바꾸면 새 판단 파일(최신 판 복사, 바뀐 포트의 picks·model_ports만, fill_at 없이 → 다음 미국 종가 체결)과 `port_changes[]` 한 줄을 쓴다 — "
-            "뺀 종목마다 왜 빼나(방아쇠·숫자·날짜·출처), 넣은 종목마다 왜 넣나(실적·추정치·밸류·추세·자금·잣대 충족), 고려했지만 안 넣은 것과 까닭, "
-            "바꾸기 전·후 백테스트를 최대한 자세히. 유지면 `port_checks[]`에 한 줄(왜 그대로인가). 끝나면 장부 wealth/alerts.jsonl에 kind 'port' 한 줄.")
-    task_rel = f'추천 포트 점검 {rid}'
-    import triggers as TG
-    TG.task(hub, task_rel, f'추천 포트 점검(방아쇠 {n}개, 포트 {len(hits)}개)', rel, todo, t, urgent=any(c['code'] in ('P1', 'P7') or (c['code'] == 'P9' and '교체 우선' in c['why']) for h in hits for c in h['trig']))
-    print('포트', len(hits), '· 방아쇠', n, '→ 점검 일감')
+    # 12/16 석스님 01:53 — 주중 방아쇠는 결정하지 않고 다음 토요일 협의체 안건에 쌓는다(JUDGE 14절). 예전 '점검 일감'·P9 둘 이상 '교체 우선' 급한 일감 길은 끔.
+    # 예외 = 임시 협의체(사고·내년 매출 추정 −10%↑·하루 −15%↑·P1): 그날 같은 순서(안건 → 세 자리 → 3시간 마감 → Fable 결정 → Opus 반영).
+    B.write(os.path.join(L, rel), rec, mode=0o644)
+    key = PC.queue(L, hits, t)
+    if adhoc:
+        why = '; '.join(f"{h['port']} " + ', '.join(c['code'] for c in h['trig'] if c['code'] in ('P1', 'X1', 'X2', 'X3')) for h in adhoc)
+        PC.ask(L, hub, t=t, adhoc=why)
+        print('포트', len(hits), '· 방아쇠', n, '→ 임시 협의체(마감 3시간)')
+    else:
+        print('포트', len(hits), '· 방아쇠', n, f'→ {key} 안건에 쌓음')
     return 0
 
 

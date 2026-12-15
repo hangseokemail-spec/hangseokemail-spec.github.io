@@ -455,11 +455,20 @@ export function pickTab() {
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p>`;
 }
 /* 바뀐 기록(12/11 20:29 석스님 — 빼고 넣은 까닭을 자세히, JUDGE 13절 '포트 운용') */
+/* 12/16 석스님 01:53 — 주마다 '협의체 결정' 줄(유지여도), 자리별 한 줄 요지는 접기(JUDGE 14절 port_councils[]) */
+const SEAT_NAME = { muse: '뮤즈 · 센티', gemini: '제미나이 · 매크로', gpt: '아스트라 · 반론' };
+function councilRow(c) {
+  const L = arr(c.lines);
+  const head = L.map((x) => `${x.port} ${x.stance}`).join(' · ');
+  const seats = L.filter((x) => x.seats && Object.keys(x.seats).length).map((x) => `<li><b>${esc(x.port)}</b> — ${Object.entries(x.seats).map(([k, v]) => `${esc(SEAT_NAME[k] || k)}: ${esc(txt(v))}`).join(' / ')}</li>`).join('');
+  return `<details class="more"><summary><b>협의체 결정</b> <span class="cap">${esc(c.week || '')} · ${esc(fmtFull(c.at).slice(0, 16))}${c.by ? ` · ${esc(c.by)}` : ''}</span><br><span class="sub">${esc(head)}</span></summary>${L.map((x) => `<p class="sub"><b>${esc(x.port)} ${esc(x.stance)}</b> — ${esc(txt(x.why))}</p>`).join('')}${seats ? `<details class="more"><summary class="cap">자리별 한 줄 요지</summary><ul>${seats}</ul></details>` : ''}</details>`;
+}
 function chgList(j) {
   const PC = arr(j.port_changes).slice().reverse();
-  if (!PC.length) return '';
+  const CC = arr(j.port_councils).slice().reverse();
+  if (!PC.length && !CC.length) return '';
   const li = (x, s) => `<li><b>${s} ${esc(x.ticker)}</b>${x.weight != null ? ` ${esc(x.weight)}%` : ''} — ${esc(txt(x.why))}</li>`;
-  return `<section class="card"><h2>바뀐 기록</h2>${PC.map((c) => `<details class="more"${c === PC[0] ? ' open' : ''}><summary><b>${esc(c.port || '')}</b> <span class="cap">${esc(fmtFull(c.at).slice(0, 16))}</span></summary>${c.summary ? `<p class="sub">${esc(txt(c.summary))}</p>` : ''}${arr(c.out).length ? `<h3>뺀 것 — 왜</h3><ul>${arr(c.out).map((x) => li(x, '−')).join('')}</ul>` : ''}${arr(c.in).length ? `<h3>넣은 것 — 왜</h3><ul>${arr(c.in).map((x) => li(x, '+')).join('')}</ul>` : ''}${arr(c.considered).length ? `<p class="cap">고려했지만 안 넣음: ${arr(c.considered).map((x) => `${esc(x.ticker)}(${esc(txt(x.why_not || x.why))})`).join(' · ')}</p>` : ''}</details>`).join('')}</section>`;
+  return `<section class="card"><h2>바뀐 기록</h2>${CC.map(councilRow).join('')}${PC.map((c) => `<details class="more"${c === PC[0] ? ' open' : ''}><summary><b>${esc(c.port || '')}</b> <span class="cap">${esc(fmtFull(c.at).slice(0, 16))}</span></summary>${c.summary ? `<p class="sub">${esc(txt(c.summary))}</p>` : ''}${arr(c.out).length ? `<h3>뺀 것 — 왜</h3><ul>${arr(c.out).map((x) => li(x, '−')).join('')}</ul>` : ''}${arr(c.in).length ? `<h3>넣은 것 — 왜</h3><ul>${arr(c.in).map((x) => li(x, '+')).join('')}</ul>` : ''}${arr(c.considered).length ? `<p class="cap">고려했지만 안 넣음: ${arr(c.considered).map((x) => `${esc(x.ticker)}(${esc(txt(x.why_not || x.why))})`).join(' · ')}</p>` : ''}</details>`).join('')}</section>`;
 }
 export function bindBt(box, onBacktest) {
   bindCompare(box, CMP());   /* 추천 수익률 비교 칩(12/14) — 12/15 지금 값 얹음 */
