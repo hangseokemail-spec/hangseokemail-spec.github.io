@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-15",
+ "made_at": "2026-12-15T21:31+09:00",
+ "docs": [
+  "core/hk/README.md",
+  "core/NOW.md",
+  "core/earnings/README.md",
+  "core/grok/README.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/grok/README.md",
+   "path": "core/grok/inbox/YYYY-MM-DD.json"
+  }
+ ],
+ "untested": [
+  "core/factors/scout/fasttrack_20261215_server.py",
+  "core/thesis/cards.py",
+  "core/thesis/scout_fast.py",
+  "core/tools/indicator_scout.py",
+  "core/tools/watchdog.py",
+  "core/toss/stream.py"
+ ],
+ "conflicts": [
+  {
+   "file": "core/hk/README.md",
+   "rule": "12/15 18:07 회차부터 집 컴퓨터는 한경을 건너뛰고 서버 피클이 한경을 전담한다",
+   "clash": "같은 파일 12/14 22:29 줄의 '집 컴퓨터 길이 그대로 모으니 재료 손실 없음'. 이제 집 컴퓨터 길은 한경을 모으지 않는다",
+   "fix": "22:29 줄의 '집 컴퓨터 길이 그대로 모으니' 문장 뒤에 '(12/15 18:07부터 한경은 건너뜀, 피클 전담)'을 붙이거나 지운다. 서버 hk-pickle-pull이 멈추면 한경 재료가 끊긴다는 점을 감시 항목에 적는다."
+  },
+  {
+   "file": "core/grok/README.md",
+   "rule": "받기 예약(04:35)이 '★ 다음 회차 꼭 할 것' 칸을 매 회차 새로 쓴다",
+   "clash": "같은 절의 '전략실 다른 세션이 그 자리에서 꼭 할 것을 고쳐도 된다'. 다른 세션이 고친 내용을 다음 04:35 회차가 덮어쓸 수 있다",
+   "fix": "받기 예약은 칸을 새로 쓰기 전에 직접 고친 줄(수정 시각·작성자 표시)을 먼저 읽어 남기도록 한 줄 더한다. 직접 고친 줄에는 '(수동 날짜 시각)'을 붙이게 한다."
+  },
+  {
+   "file": "core/grok/README.md",
+   "rule": "마감판은 전날 것이 inbox에 남아 있어도 옮기지 않고 읽기만 한다",
+   "clash": "같은 파일 40행 '아침 준비표(ready.py grok_main)가 본판이 inbox에 남아 있으면 bad로 잡는다'. 마감판이 남은 것도 bad로 잡힐 수 있는지 문서에 없다",
+   "fix": "40행에 'bad 판정은 본판만, 마감판(-close.json)은 제외'라고 적는다. 마감판도 잡는다면 '옮기지 않음'을 고친다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "core/hk/README.md",
+   "what": "12/14 22:29 줄의 '원인 미확인, 12/15 18:15 확인 때 …'가 12/15 줄에서 이미 정리됐다(작업표가 서버에 늦게 실린 탓으로 봄). 옛 상태가 그대로 남았다",
+   "fix": "22:29 줄의 미확인·18:15 확인 문구를 '→ 12/15 17:52 서버 합침으로 해소'로 바꾼다."
+  },
+  {
+   "file": "core/hk/README.md",
+   "what": "12/14 20:58 줄의 '고칠 것 둘'(목록 요약 6/50, 종목 {name,code} 꼴)이 12/14 22:29 줄(49건 모두 요약)과 12/15 줄(종목 이름 목록)에서 이미 해결됐는데 열린 일처럼 남았다",
+   "fix": "20:58 줄 끝에 '→ 둘 다 해결(12/14 22:29, 12/15 17:52)'을 붙인다."
+  },
+  {
+   "file": "core/grok/README.md",
+   "what": "코드가 찾은 없는 경로 core/grok/inbox/YYYY-MM-DD.json은 자리표시 문구인데 실제 파일 이름과 다르게 읽힌다. 새 절은 inbox/done/<어제>-close.json 꼴을 쓴다",
+   "fix": "YYYY-MM-DD를 <날짜>로 바꾸고, inbox 본판과 done/<날짜>-close.json의 이름 규칙을 한 곳에 표로 모아 두 표기를 맞춘다."
+  },
+  {
+   "file": "core/earnings/README.md",
+   "what": "watch.py 설명 한 줄에 '12/15 더함' 변경 내용(press.json key, PREPARED_CDN)이 날짜와 함께 붙어 길고 읽기 어렵다",
+   "fix": "'12/15 더함' 부분을 watch.py 아래 하위 목록 두 줄(key 항목, 준비 원고 CDN)로 나누고 날짜 표기는 지운다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/toss/stream.py",
+   "test_file": "core/toss/test_stream_io.py",
+   "draft": "import sys, os, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport stream\n\nd = tempfile.mkdtemp()\np = os.path.join(d, 'a.json')\n# 없는 파일은 기본값\nassert stream.jload(p, {'x': 1}) == {'x': 1}\n# atomic으로 쓰고 jload로 읽으면 같다\nstream.atomic(p, {'k': [1, 2]})\nassert stream.jload(p) == {'k': [1, 2]}\n# 덮어쓰기\nstream.atomic(p, {'k': 3})\nassert stream.jload(p) == {'k': 3}\nprint('ok')"
+  },
+  {
+   "file": "core/tools/indicator_scout.py",
+   "test_file": "core/tools/test_indicator_scout_jload.py",
+   "draft": "import sys, os, json, tempfile\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport indicator_scout as s\n\nd = tempfile.mkdtemp()\np = os.path.join(d, 'a.json')\n# 없는 파일은 기본값\nassert s.jload(p, []) == []\nassert s.jload(p) is None\n# 있는 파일은 내용\nwith open(p, 'w') as f:\n    json.dump({'a': 1}, f)\nassert s.jload(p) == {'a': 1}\nprint('ok')"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.0519
+ }
+}
