@@ -195,3 +195,11 @@
 {"key": "ACN:2026-03-19", "by": "server:radar-api-card", "at": "2026-12-15T11:18+09:00"}
 {"key": "T:2026-04-22", "by": "server:radar-api-card", "at": "2026-12-15T11:19+09:00"}
 {"key": "VZ:2026-04-27", "by": "server:radar-api-card", "at": "2026-12-15T11:21+09:00"}
+{"key": "TMUS:2026-04-28", "by": "server:radar-api-card", "at": "2026-12-15T12:09+09:00"}
+{"key": "WELL:2026-04-28", "by": "server:radar-api-card", "at": "2026-12-15T12:10+09:00"}
+{"key": "WMB:2026-05-04", "by": "server:radar-api-card", "at": "2026-12-15T12:12+09:00"}
+{"key": "BUD:2026-05-05", "by": "server:radar-api-card", "at": "2026-12-15T12:14+09:00"}
+{"key": "WMB:2025-11-03", "by": "server:radar-api-card", "at": "2026-12-15T12:16+09:00"}
+{"key": "ACN:2025-12-18", "by": "server:radar-api-card", "at": "2026-12-15T12:17+09:00"}
+{"key": "T:2026-01-28", "by": "server:radar-api-card", "at": "2026-12-15T12:19+09:00"}
+{"key": "VZ:2026-01-30", "by": "server:radar-api-card", "at": "2026-12-15T12:21+09:00"}

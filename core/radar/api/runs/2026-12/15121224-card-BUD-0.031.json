@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-15T12:12:24+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-05-05-BUD",
+ "usd": 0.0306,
+ "sec": 104.0,
+ "tokens_in": 2228,
+ "tokens_out": 1205,
+ "tokens": {
+  "in": 1604,
+  "out": 1205,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "BUD 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1604,
+   "out": 1205,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0306
+  }
+ ]
+}

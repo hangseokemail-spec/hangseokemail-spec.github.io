@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-15T12:16:14+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2025-12-18-ACN",
+ "usd": 0.0303,
+ "sec": 101.0,
+ "tokens_in": 2062,
+ "tokens_out": 1222,
+ "tokens": {
+  "in": 1438,
+  "out": 1222,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "ACN 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1438,
+   "out": 1222,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0303
+  }
+ ]
+}
