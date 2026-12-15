@@ -1,0 +1,150 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "29ac20d0a0c1",
+ "basis": {
+  "cl:2026-12-16:oracle-fy2q27-oci-146": {
+   "rank": 2,
+   "title": "오라클, AI 수요는 숫자로 증명했다 — 이제 주가는 현금이 정한다",
+   "tokens": [
+    "⟦card:cl:2026-12-16:oracle-call-rpo-china#1⟧",
+    "⟦card:cl:2026-12-16:oracle-call-rpo-china#2⟧",
+    "⟦card:cl:2026-12-16:oracle-call-rpo-china#3⟧",
+    "⟦card:cl:2026-12-16:oracle-fy2q27-oci-146#1⟧",
+    "⟦card:cl:2026-12-16:oracle-fy2q27-oci-146#2⟧",
+    "⟦card:cl:2026-12-16:oracle-fy2q27-oci-146#3⟧",
+    "⟦card:cl:2026-12-16:oracle-pullforward-fcf#1⟧",
+    "⟦card:cl:2026-12-16:oracle-pullforward-fcf#2⟧",
+    "⟦card:cl:2026-12-16:oracle-pullforward-fcf#3⟧",
+    "⟦px:ORCL|d1|pct1⟧",
+    "⟦px:ORCL|ytd|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-16:oracle-pullforward-fcf#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-16:oracle-fy2q27-oci-146#1⟧",
+    "⟦card:cl:2026-12-16:oracle-fy2q27-oci-146#2⟧",
+    "⟦card:cl:2026-12-16:oracle-pullforward-fcf#1⟧",
+    "⟦px:ORCL|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "a62803c07a87",
+    "one": "86c362c867ed",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-16:fed-hikes-priced-2027": {
+   "rank": 5,
+   "title": "1월 금리 인상·내년 두 번까지 반영 — 스와프 역전, 과잉 긴축 걱정",
+   "tokens": [
+    "⟦card:cl:2026-12-16:fed-hikes-priced-2027#1⟧",
+    "⟦card:cl:2026-12-16:fed-hikes-priced-2027#2⟧",
+    "⟦card:cl:2026-12-16:fed-hikes-priced-2027#3⟧",
+    "⟦card:cl:2026-12-16:gs-sp8700-gdp-cut#3⟧",
+    "⟦card:cl:2026-12-16:us-ppi-nov#2⟧",
+    "⟦t10y2y|last|num2⟧",
+    "⟦us2y|last|num2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-16:fed-hikes-priced-2027#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-16:fed-hikes-priced-2027#1⟧",
+    "⟦card:cl:2026-12-16:fed-hikes-priced-2027#2⟧",
+    "⟦t10y2y|last|num2⟧",
+    "⟦us2y|last|num2⟧"
+   ],
+   "concl": {
+    "last": "5ce54ce4a708",
+    "one": "80b30061be2a",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-16:ddr5-rdimm-spot-40pct": {
+   "rank": 1,
+   "title": "서버 D램 현물가까지 꺾였다 — 17일 마이크론이 계약가 버틸지 가른다",
+   "tokens": [
+    "⟦card:cl:2026-12-16:ddr5-rdimm-spot-40pct#1⟧",
+    "⟦card:cl:2026-12-16:ddr5-rdimm-spot-40pct#2⟧",
+    "⟦card:cl:2026-12-16:dram-capex-2027-samsung#1⟧",
+    "⟦card:cl:2026-12-16:dram-capex-2027-samsung#2⟧",
+    "⟦card:cl:2026-12-16:dram-capex-2027-samsung#3⟧",
+    "⟦card:cl:2026-12-16:ms-semis-turn-positive#1⟧",
+    "⟦card:cl:2026-12-16:sell-side-semis-cuts#1⟧",
+    "⟦card:cl:2026-12-16:sell-side-semis-cuts#2⟧",
+    "⟦card:cl:2026-12-16:sell-side-semis-cuts#3⟧",
+    "⟦px:MU|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-16:ddr5-rdimm-spot-40pct#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-16:ddr5-rdimm-spot-40pct#1⟧",
+    "⟦card:cl:2026-12-16:ddr5-rdimm-spot-40pct#2⟧",
+    "⟦px:MU|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "6b20e79d88b5",
+    "one": "acc16c85bce7",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-16:g20-trump-xi-truce": {
+   "rank": 3,
+   "title": "트럼프는 휴전 연장·칩 수출 허용 쪽, 엔비디아는 중국 출하 멈췄다",
+   "tokens": [
+    "⟦card:cl:2026-12-16:g20-trump-xi-truce#2⟧",
+    "⟦card:cl:2026-12-16:nvda-china-ship-halt#1⟧",
+    "⟦card:cl:2026-12-16:nvda-china-ship-halt#3⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-16:nvda-china-ship-halt#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-16:nvda-china-ship-halt#1⟧",
+    "⟦card:cl:2026-12-16:nvda-china-ship-halt#3⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "700c368d4222",
+    "one": "1975868a1319",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-16:china-nov-data-miss": {
+   "rank": 7,
+   "title": "중국 11월 내수 지표 모두 예상 밑돌아 — 돈 풀 약속에도 소비 식어",
+   "tokens": [
+    "⟦card:cl:2026-12-16:china-nov-data-miss#1⟧",
+    "⟦card:cl:2026-12-16:china-nov-data-miss#2⟧",
+    "⟦card:cl:2026-12-16:china-nov-data-miss#3⟧",
+    "⟦px:FXI|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-16:china-nov-data-miss#3⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-16:china-nov-data-miss#1⟧",
+    "⟦card:cl:2026-12-16:china-nov-data-miss#2⟧",
+    "⟦card:cl:2026-12-16:china-nov-data-miss#3⟧",
+    "⟦px:FXI|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "cff0255c9021",
+    "one": "2dfcb0c46847",
+    "dir": "down",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}
