@@ -1,0 +1,1037 @@
+{
+ "ed": "2026-12-16",
+ "asks": [],
+ "index_watch": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입",
+    "정기 변경",
+    "편입·편출",
+    "편출"
+   ],
+   "n": 14,
+   "tickers": [],
+   "rep": {
+    "title": "Nasdaq stock faces Nasdaq-100 reshuffle as five firms join",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQV3E3WjBhTXpNdUN5M2R5M3kyQ2NYVnlvLXEza2twcHpCMjkzOFFVZXhqVGlRSmJRN3ZBZ1lJcEFXZUVYME14TVJuekdIRld3alZRbHNxcGRpb1Naa25nZFNlT3J2aXRLMkFzcjBWem1tUFRKSlhOX1FET0Y4NXpZX1FyVTFFbTkxNGhvbDdzbmM2V2w1VzIyd3hBMUxjaUJQQ2RUazFrUmJCLTB1eDdrcUdRQlJ1RlItcGJaZVl3?oc=5",
+    "src": "AD HOC NEWS",
+    "pub": "2026-12-14T21:25+09:00",
+    "kind": "정기 변경"
+   }
+  },
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "Paycom Software stock enters S&P MidCap 400 on December 2",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPT2tCODVEUWlBeGJxb2FFMm5CMGVvSUxuNjlCWWx2MHRIWVJONzdMV3hqbnQ4Z1lta0hHM2MwMXZOVnBvOG10ZDNEVGlOSmpzUWdKOEVyLXZibkNXZnNUWFM2SWxHLWY5M1VVRXdIaVpTMXljdjBIY1lMUmhvd1VUSFV6dG1XaHFBZm5kZEo1U0s5TURNUVE3NWFGcFVJTnFRV1BCaWFCdE5ONTM3b2NPOHM1bGhEb1JVZEVobg?oc=5",
+    "src": "AD HOC NEWS",
+    "pub": "2026-12-15T09:42+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "Russell",
+   "tier": "minor",
+   "kinds": [
+    "편입",
+    "정기 변경"
+   ],
+   "n": 14,
+   "tickers": [],
+   "rep": {
+    "title": "Corvex Joins the Russell 2000 and Russell 3000 Indexes",
+    "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQX0s0ZlFWd04tZEJsUmwtbjJwWjZLTVdjRlBHajhxRVZKYUdHa0VsOS03Q0cwb3VhNFR5RHhhMWZHSHdxeGpmLWstbll2RS0tSHZKcVctZVZMMS1PNFBtb0J4NE8zQmlFS2s4dUc5cnF0Y0o1WFh3X3hNSUxtTmpQdVhMZ1F4U1I3bTJVYVBOeE52cThRMnJjR09XRXpSSUtoUzR5U3pxd2Q4bFpnNzJr?oc=5",
+    "src": "PR Newswire",
+    "pub": "2026-12-14T21:30+09:00",
+    "kind": "편입"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:0d169f45f363",
+  "ix:0eb5217a0d45",
+  "ix:0f6704b6a9c8",
+  "ix:1210e6a77a95",
+  "ix:210021f9cade",
+  "ix:273031715cce",
+  "ix:2bd62cdf345c",
+  "ix:3e3433bc5218",
+  "ix:419fd2854860",
+  "ix:6148fcdad1d8",
+  "ix:6f1b4706c9ab",
+  "ix:6f5063e6f17a",
+  "ix:7f7b3d7b3cd4",
+  "ix:85bd8ce5f643",
+  "ix:89152388aa1b",
+  "ix:9b9d0dfefd07",
+  "ix:9bebc6976f96",
+  "ix:a503fab2ef82",
+  "ix:ac74ed3759de",
+  "ix:acd1681b38b7",
+  "ix:b955fa3454af",
+  "ix:bb710e98dfe9",
+  "ix:c61d926f5d10",
+  "ix:cfa083c4de2f",
+  "ix:d4e9f54b81eb",
+  "ix:de008e0cf14a",
+  "ix:ec55b2566889",
+  "ix:f5b46529f43f",
+  "ix:fc0a158c0e49"
+ ],
+ "index_ids_at": "2026-12-16T05:42+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-16:ddr5-rdimm-spot-40pct",
+   "title": "서버 DDR5 RDIMM 현물가가 10월 12일 2,185달러에서 12월 14일 1,320달러로 고점 대비 약 40% 내려 6월 말 수준으로 돌아갔다 — 같은 날 중국 512Gb TLC 낸드 웨이퍼 현물가도 1주 새 30% 넘게 빠져, 범용 메모리 가격이 꺾이는 신호가 겹쳤다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 82,
+   "conf": 86,
+   "research": false,
+   "desk": "축-semi",
+   "why": "관심 업종 semi",
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0163",
+    "tg0333",
+    "tg0235",
+    "tg0587"
+   ],
+   "lead": "MU",
+   "sector": "금융",
+   "impact": 21,
+   "rank_score": 87.065,
+   "I": 94.9,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "rank": 1,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:kiwoom-samsung-4q-miss",
+     "date": "2026-12-15",
+     "claim": "키움은 PC·스마트폰 유통 재고 급증과 중국 클라우드 수요 부진으로 범용 메모리 가격 하락 전환이 앞당겨진다며(D램 2027년 2분기·낸드 1분기) 삼성전자 4분기 영업이익이 기대에 못 미친다고 보고 목표가를 낮췄다",
+     "stance": "bear",
+     "A": 0.6931,
+     "I": 100.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "005930.KS",
+      "MU",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:chip-backed-debt-232b",
+     "date": "2026-12-15",
+     "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+     "stance": "bear",
+     "A": 0.491,
+     "I": 81.7,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AVGO",
+      "NVDA",
+      "ai-capex",
+      "ai.capex_ocf"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:tw-module-sales-drop",
+     "date": "2026-12-15",
+     "claim": "대만 메모리 모듈 업체들의 월매출이 10·11월 두 달 연속 전월보다 두 자릿수로 줄었다 — 계약가 상승 둔화와 현물가 하락 속에 고객사가 연말 재고를 줄이려 납품을 2027년 1분기로 미루고 있다.",
+     "stance": "bear",
+     "A": 0.4737,
+     "I": 80.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "memory-cycle",
+      "semi.tw_rev"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:samsung-hbm4e-march",
+     "date": "2026-12-15",
+     "claim": "삼성전자가 HBM4E 양산을 내년 상반기에서 3월로 약 3개월 앞당겨 엔비디아 베라 루빈 울트라 일정에 맞추고 협력사에 공유했다는 보도가 나와, HBM 차세대 경쟁에서 먼저 물량을 잡으려는 움직임이 분명해졌다.",
+     "stance": "bull",
+     "A": 0.2054,
+     "I": 61.4,
+     "why": "reappear",
+     "opposite": true,
+     "cues": [
+      "MU",
+      "NVDA",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-16:oracle-fy2q27-oci-146",
+   "title": "오라클 회계 2분기는 클라우드 인프라(OCI) 매출이 100.4억 달러로 1년 새 146% 늘며 예상을 넘었고 연간 설비투자 900억~950억 달러 계획도 유지했지만, 수주잔고(RPO)는 6,380억 달러로 직전 분기보다 줄어 예상(6,890억 달러)에 못 미쳤다 — AI 수요는 숫자로 확인됐고 남은 질문은 현금이다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "ai-monetization"
+   ],
+   "score": 90,
+   "conf": 92,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 ai",
+   "syms": [
+    "ORCL"
+   ],
+   "members": [
+    "tg0032",
+    "tg0796",
+    "tg0173",
+    "tg0405",
+    "tg0349",
+    "tg0495",
+    "tg0053",
+    "tg1036",
+    "hk0012",
+    "tg0255",
+    "tg0312",
+    "tg1000",
+    "tg0318",
+    "tg0128"
+   ],
+   "lead": "ORCL",
+   "sector": "금융",
+   "impact": 14,
+   "rank_score": 75.65,
+   "I": 71.3,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "기업",
+   "rank": 2,
+   "merge_with": [
+    8
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:kiwoom-samsung-4q-miss",
+     "date": "2026-12-15",
+     "claim": "키움은 PC·스마트폰 유통 재고 급증과 중국 클라우드 수요 부진으로 범용 메모리 가격 하락 전환이 앞당겨진다며(D램 2027년 2분기·낸드 1분기) 삼성전자 4분기 영업이익이 기대에 못 미친다고 보고 목표가를 낮췄다",
+     "stance": "bear",
+     "A": 0.6931,
+     "I": 100.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "005930.KS",
+      "MU",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:chip-backed-debt-232b",
+     "date": "2026-12-15",
+     "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+     "stance": "bear",
+     "A": 0.491,
+     "I": 81.7,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AVGO",
+      "NVDA",
+      "ai-capex",
+      "ai.capex_ocf"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:tw-module-sales-drop",
+     "date": "2026-12-15",
+     "claim": "대만 메모리 모듈 업체들의 월매출이 10·11월 두 달 연속 전월보다 두 자릿수로 줄었다 — 계약가 상승 둔화와 현물가 하락 속에 고객사가 연말 재고를 줄이려 납품을 2027년 1분기로 미루고 있다.",
+     "stance": "bear",
+     "A": 0.4737,
+     "I": 80.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "memory-cycle",
+      "semi.tw_rev"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:samsung-hbm4e-march",
+     "date": "2026-12-15",
+     "claim": "삼성전자가 HBM4E 양산을 내년 상반기에서 3월로 약 3개월 앞당겨 엔비디아 베라 루빈 울트라 일정에 맞추고 협력사에 공유했다는 보도가 나와, HBM 차세대 경쟁에서 먼저 물량을 잡으려는 움직임이 분명해졌다.",
+     "stance": "bull",
+     "A": 0.2054,
+     "I": 61.4,
+     "why": "reappear",
+     "opposite": true,
+     "cues": [
+      "MU",
+      "NVDA",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-16:g20-trump-xi-truce",
+   "title": "G20 마지막 날 트럼프·시진핑이 올해 네 번째로 만났고, 트럼프는 1월 10일 끝나는 관세·핵심광물 휴전이 연장될 것이라 했다 — 중국 외교부는 결과를 '적절한 때 발표'한다고만 했고, 의회는 엔비디아 건으로 수출통제 강화를 요구하는 반면 트럼프는 자유시장을 내세워 칩 수출 허용 쪽에 무게를 실었다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "geo",
+   "thr": [
+    "export-control",
+    "win-geo"
+   ],
+   "score": 70,
+   "conf": 78,
+   "research": true,
+   "desk": "창문-1",
+   "why": "매크로·지정학",
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "tg0267",
+    "tg0539",
+    "tg0052",
+    "tg0106"
+   ],
+   "lead": "NVDA",
+   "sector": "정책",
+   "impact": 20,
+   "rank_score": 74.615,
+   "I": 80.0,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "매크로",
+   "rank": 3,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:chip-backed-debt-232b",
+     "date": "2026-12-15",
+     "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+     "stance": "bear",
+     "A": 0.491,
+     "I": 81.7,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AVGO",
+      "NVDA",
+      "ai-capex",
+      "ai.capex_ocf"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:g20-us-china-no-deal",
+     "date": "2026-12-15",
+     "claim": "G20 미중 정상회담(올해 네 번째)에서 1월 10일 끝나는 무역 휴전 연장이나 비민감 품목 관세 인하는 가능하지만, 첨단 칩 수출통제 이견은 그대로이고 공동선언도 처음 무산될 위기라는 관측이 나온다.",
+     "stance": "neutral",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "export-control",
+      "win-geo"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:trump-iran-offensive-ndaa",
+     "date": "2026-12-15",
+     "claim": "액시오스는 트럼프가 이스라엘과 함께 이란 공세 재개를 검토 중이라고 보도했고, 트럼프는 이란 작전 자금 제한이 붙으면 국방수권법에 거부권을 쓸 수 있다고 시사했다 — 대중 장비 수출통제 법제화도 함께 늦어질 수 있다",
+     "stance": "bear",
+     "A": 0.47,
+     "I": 80.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "export-control",
+      "win-geo"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:samsung-hbm4e-march",
+     "date": "2026-12-15",
+     "claim": "삼성전자가 HBM4E 양산을 내년 상반기에서 3월로 약 3개월 앞당겨 엔비디아 베라 루빈 울트라 일정에 맞추고 협력사에 공유했다는 보도가 나와, HBM 차세대 경쟁에서 먼저 물량을 잡으려는 움직임이 분명해졌다.",
+     "stance": "bull",
+     "A": 0.2054,
+     "I": 61.4,
+     "why": "reappear",
+     "opposite": true,
+     "cues": [
+      "MU",
+      "NVDA",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-16:ai-intrusion-91x",
+   "title": "크라우드스트라이크 집계로 AI를 쓴 사이버 침입이 7~11월 사이 91배로 늘었고, MS에 들어온 취약점 신고는 11월에 1년 전보다 1,600% 넘게 늘었다 — 공격이 똑똑해지기보다 흔해진 것이 문제라, MS 사장도 60일 안에 인프라 사고가 날 수 있다고 경고했다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 76,
+   "conf": 84,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [
+    "CRWD",
+    "MSFT"
+   ],
+   "members": [
+    "tg0129",
+    "tg0284",
+    "tg0187",
+    "tg0250",
+    "tg0102"
+   ],
+   "lead": "CRWD",
+   "sector": "기타",
+   "impact": 13,
+   "rank_score": 72.081,
+   "I": 75.7,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "rank": 4,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:chip-backed-debt-232b",
+     "date": "2026-12-15",
+     "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+     "stance": "bear",
+     "A": 0.491,
+     "I": 81.7,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AVGO",
+      "NVDA",
+      "ai-capex",
+      "ai.capex_ocf"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:jpm-ai-infra-peak-2027",
+     "date": "2026-12-15",
+     "claim": "JP모건 M&A 총괄은 AI 인프라 투자가 약정·집행 시차로 내년 정점을 찍은 뒤 자금 조달 제약 때문에 3~4년 정체할 수 있다고 봤다 — 급감보다는 정체, 성장축은 응용 서비스로 옮겨 간다는 시각이다.",
+     "stance": "bear",
+     "A": 0.3436,
+     "I": 70.5,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMZN",
+      "GOOGL",
+      "META",
+      "MSFT",
+      "ORCL",
+      "ai-capex",
+      "ai.capex4"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:china-capex-peak-2027",
+     "date": "2026-12-15",
+     "claim": "알리바바·텐센트는 AI 설비투자 정점이 2027년~2028년 상반기이고 그 뒤 국산 연산이 늘며 설비투자가 줄 것이라고 신호했다 — 중국 수요는 해외 칩에서 국산 칩으로 옮겨 가는 중이다.",
+     "stance": "bear",
+     "A": 0.2199,
+     "I": 62.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "BABA",
+      "TCEHY",
+      "ai-capex",
+      "export-control",
+      "win-china"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:samsung-hbm4e-march",
+     "date": "2026-12-15",
+     "claim": "삼성전자가 HBM4E 양산을 내년 상반기에서 3월로 약 3개월 앞당겨 엔비디아 베라 루빈 울트라 일정에 맞추고 협력사에 공유했다는 보도가 나와, HBM 차세대 경쟁에서 먼저 물량을 잡으려는 움직임이 분명해졌다.",
+     "stance": "bull",
+     "A": 0.2054,
+     "I": 61.4,
+     "why": "reappear",
+     "opposite": true,
+     "cues": [
+      "MU",
+      "NVDA",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-16:fed-hikes-priced-2027",
+   "title": "선물시장은 1월 25bp 인상을 약 78.5%, 2027년 두 번 인상을 66.6%로 반영하고 있고 2027년 말 기준금리 전망은 4.1%에서 4.6%로 올라갔다 — 트럼프는 G20에서 연준에 인하를 요구했지만, 2년·10년 스왑은 2024년 말 이후 처음 역전됐고 무디스 잔디는 이번 인상이 실수라 결국 무언가 터질 것이라 경고했다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 74,
+   "conf": 84,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "syms": [],
+   "members": [
+    "tg0169",
+    "tg0329",
+    "tg0952",
+    "tg0362",
+    "tg0306",
+    "tg0251",
+    "tg0285",
+    "tg0850",
+    "tg0299"
+   ],
+   "lead": "MCO",
+   "sector": "금융",
+   "impact": 10,
+   "rank_score": 62.958,
+   "I": 61.3,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 5,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:chip-backed-debt-232b",
+     "date": "2026-12-15",
+     "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+     "stance": "bear",
+     "A": 0.491,
+     "I": 81.7,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AVGO",
+      "NVDA",
+      "ai-capex",
+      "ai.capex_ocf"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:jpm-ai-infra-peak-2027",
+     "date": "2026-12-15",
+     "claim": "JP모건 M&A 총괄은 AI 인프라 투자가 약정·집행 시차로 내년 정점을 찍은 뒤 자금 조달 제약 때문에 3~4년 정체할 수 있다고 봤다 — 급감보다는 정체, 성장축은 응용 서비스로 옮겨 간다는 시각이다.",
+     "stance": "bear",
+     "A": 0.3436,
+     "I": 70.5,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AMZN",
+      "GOOGL",
+      "META",
+      "MSFT",
+      "ORCL",
+      "ai-capex",
+      "ai.capex4"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:china-capex-peak-2027",
+     "date": "2026-12-15",
+     "claim": "알리바바·텐센트는 AI 설비투자 정점이 2027년~2028년 상반기이고 그 뒤 국산 연산이 늘며 설비투자가 줄 것이라고 신호했다 — 중국 수요는 해외 칩에서 국산 칩으로 옮겨 가는 중이다.",
+     "stance": "bear",
+     "A": 0.2199,
+     "I": 62.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "BABA",
+      "TCEHY",
+      "ai-capex",
+      "export-control",
+      "win-china"
+     ]
+    },
+    {
+     "card": "card:blog:ssh_fedinsight:224517222092",
+     "date": "2026-12-15",
+     "claim": "매크로 비욘드는 연준이 금리를 올린 직후 단기국채 매입(RMP)을 다시 시작한 것을 완화 신호로 읽으면 틀리고, 역레포 완충이 사라진 채 부채한도 해소 뒤 TGA 재건이 겹치는 2027년 2~5월에 레포 금리 급등과",
+     "stance": "bear",
+     "A": 0.0,
+     "I": null,
+     "why": "reappear",
+     "opposite": true,
+     "cues": [
+      "rates-liquidity",
+      "win-macro"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-16:tsla-fsd-eu-approval",
+   "title": "EU 회원국들이 가중다수결로 테슬라 FSD(감독형) 승인에 동의해 네덜란드 당국이 EU 전역 승인을 낼 길이 열렸다 — 22개국 찬성·반대 0, 늦어도 1월 말 승인 전망이며 월 99유로 구독의 판로가 12개국에서 EU 전체로 넓어진다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "eujp",
+   "thr": [
+    "win-eujp"
+   ],
+   "score": 64,
+   "conf": 88,
+   "research": false,
+   "desk": "창문-2",
+   "why": "score",
+   "syms": [
+    "TSLA"
+   ],
+   "members": [
+    "tg0797",
+    "tg0353",
+    "tg0846",
+    "tg1028",
+    "tg0777"
+   ],
+   "lead": "TSLA",
+   "sector": "소비",
+   "impact": 15,
+   "rank_score": 60.235,
+   "I": 59.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "rank": 6,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-16:china-nov-data-miss",
+   "title": "중국 11월 내수 지표가 모두 예상에 못 미쳤다 — 소매판매 0.5%(예상 0.8%), 산업생산 4.6%(예상 5.0%), 1~11월 고정투자 -8.9%였고, 중국은 2027년 정부 지출이 '늘기만 할 뿐 줄지 않는다'며 하한선을 제시했다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "china",
+   "thr": [
+    "win-china"
+   ],
+   "score": 58,
+   "conf": 88,
+   "research": false,
+   "desk": "축-ai",
+   "why": "대장 업종",
+   "syms": [],
+   "members": [
+    "tg0381",
+    "tg0834",
+    "tg0537",
+    "tg0588",
+    "tg0823"
+   ],
+   "lead": null,
+   "sector": "소비",
+   "impact": 8,
+   "rank_score": 50.785,
+   "I": 50.8,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "lead_group": "생필품 대형 소매",
+   "rank": 7,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:china-capex-peak-2027",
+     "date": "2026-12-15",
+     "claim": "알리바바·텐센트는 AI 설비투자 정점이 2027년~2028년 상반기이고 그 뒤 국산 연산이 늘며 설비투자가 줄 것이라고 신호했다 — 중국 수요는 해외 칩에서 국산 칩으로 옮겨 가는 중이다.",
+     "stance": "bear",
+     "A": 0.2199,
+     "I": 62.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "BABA",
+      "TCEHY",
+      "ai-capex",
+      "export-control",
+      "win-china"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-15:anthropic-ib-split",
+   "title": "앤트로픽 상장 뒤 리서치 제한이 풀리자 모건스탠리는 연산 규모가 2028년 말 약 23GW로 경쟁사 최대가 된다며 비중확대(목표 175달러)로 시작했고, 번스타인은 연산·임대 약정이 약 9,009억 달러라며 위워크를 떠올리게 한다고 경고했다 — 21일부터 나스닥100에 들어가고 코어위브는 빠진다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "ai-capex"
+   ],
+   "score": 64,
+   "conf": 78,
+   "research": true,
+   "desk": "축-ai",
+   "why": "지수 변경",
+   "syms": [
+    "ANT",
+    "CRWV"
+   ],
+   "members": [
+    "tg0137",
+    "tg0683",
+    "tg0596",
+    "tg0115",
+    "tg0260"
+   ],
+   "lead": "ANTHROPIC",
+   "sector": "금융",
+   "impact": 4,
+   "rank_score": 57.054,
+   "I": 61.8,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "index_change": {
+    "index": "Nasdaq-100",
+    "tier": "major",
+    "kinds": [
+     "편입",
+     "정기 변경",
+     "편입·편출",
+     "편출"
+    ],
+    "tickers": [],
+    "n": 14,
+    "rep": {
+     "title": "Nasdaq stock faces Nasdaq-100 reshuffle as five firms join",
+     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQV3E3WjBhTXpNdUN5M2R5M3kyQ2NYVnlvLXEza2twcHpCMjkzOFFVZXhqVGlRSmJRN3ZBZ1lJcEFXZUVYME14TVJuekdIRld3alZRbHNxcGRpb1Naa25nZFNlT3J2aXRLMkFzcjBWem1tUFRKSlhOX1FET0Y4NXpZX1FyVTFFbTkxNGhvbDdzbmM2V2w1VzIyd3hBMUxjaUJQQ2RUazFrUmJCLTB1eDdrcUdRQlJ1RlItcGJaZVl3?oc=5",
+     "src": "AD HOC NEWS",
+     "pub": "2026-12-14T21:25+09:00",
+     "kind": "정기 변경"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8,
+   "merge_with": [
+    2
+   ],
+   "merge_strong": false,
+   "recall": [
+    {
+     "card": "card:cl:2026-12-15:kiwoom-samsung-4q-miss",
+     "date": "2026-12-15",
+     "claim": "키움은 PC·스마트폰 유통 재고 급증과 중국 클라우드 수요 부진으로 범용 메모리 가격 하락 전환이 앞당겨진다며(D램 2027년 2분기·낸드 1분기) 삼성전자 4분기 영업이익이 기대에 못 미친다고 보고 목표가를 낮췄다",
+     "stance": "bear",
+     "A": 0.6931,
+     "I": 100.0,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "005930.KS",
+      "MU",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:chip-backed-debt-232b",
+     "date": "2026-12-15",
+     "claim": "FT 집계로 AI 반도체를 담보로 한 차입이 2,320억 달러에 이르고 거의 전부 올해 일어났다 — 빚이 칩 수요를 앞당기는 구조라 금리가 오르는 지금은 조달 뉴스 하나에 메모리·AI 주가가 흔들릴 수 있다.",
+     "stance": "bear",
+     "A": 0.491,
+     "I": 81.7,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "AVGO",
+      "NVDA",
+      "ai-capex",
+      "ai.capex_ocf"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:tw-module-sales-drop",
+     "date": "2026-12-15",
+     "claim": "대만 메모리 모듈 업체들의 월매출이 10·11월 두 달 연속 전월보다 두 자릿수로 줄었다 — 계약가 상승 둔화와 현물가 하락 속에 고객사가 연말 재고를 줄이려 납품을 2027년 1분기로 미루고 있다.",
+     "stance": "bear",
+     "A": 0.4737,
+     "I": 80.3,
+     "why": "reappear",
+     "opposite": false,
+     "cues": [
+      "memory-cycle",
+      "semi.tw_rev"
+     ]
+    },
+    {
+     "card": "card:cl:2026-12-15:samsung-hbm4e-march",
+     "date": "2026-12-15",
+     "claim": "삼성전자가 HBM4E 양산을 내년 상반기에서 3월로 약 3개월 앞당겨 엔비디아 베라 루빈 울트라 일정에 맞추고 협력사에 공유했다는 보도가 나와, HBM 차세대 경쟁에서 먼저 물량을 잡으려는 움직임이 분명해졌다.",
+     "stance": "bull",
+     "A": 0.2054,
+     "I": 61.4,
+     "why": "reappear",
+     "opposite": true,
+     "cues": [
+      "MU",
+      "NVDA",
+      "memory-cycle",
+      "semi.dram"
+     ]
+    }
+   ]
+  },
+  {
+   "card": null,
+   "title": "Paycom Software stock enters S&P MidCap 400 on December 2",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "S&P MidCap 400",
+    "tier": "minor",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "Paycom Software stock enters S&P MidCap 400 on December 2",
+     "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPT2tCODVEUWlBeGJxb2FFMm5CMGVvSUxuNjlCWWx2MHRIWVJONzdMV3hqbnQ4Z1lta0hHM2MwMXZOVnBvOG10ZDNEVGlOSmpzUWdKOEVyLXZibkNXZnNUWFM2SWxHLWY5M1VVRXdIaVpTMXljdjBIY1lMUmhvd1VUSFV6dG1XaHFBZm5kZEo1U0s5TURNUVE3NWFGcFVJTnFRV1BCaWFCdE5ONTM3b2NPOHM1bGhEb1JVZEVobg?oc=5",
+     "src": "AD HOC NEWS",
+     "pub": "2026-12-15T09:42+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 9
+  },
+  {
+   "card": null,
+   "title": "Corvex Joins the Russell 2000 and Russell 3000 Indexes",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "Russell",
+    "tier": "minor",
+    "kinds": [
+     "편입",
+     "정기 변경"
+    ],
+    "tickers": [],
+    "n": 14,
+    "rep": {
+     "title": "Corvex Joins the Russell 2000 and Russell 3000 Indexes",
+     "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQX0s0ZlFWd04tZEJsUmwtbjJwWjZLTVdjRlBHajhxRVZKYUdHa0VsOS03Q0cwb3VhNFR5RHhhMWZHSHdxeGpmLWstbll2RS0tSHZKcVctZVZMMS1PNFBtb0J4NE8zQmlFS2s4dUc5cnF0Y0o1WFh3X3hNSUxtTmpQdVhMZ1F4U1I3bTJVYVBOeE52cThRMnJjR09XRXpSSUtoUzR5U3pxd2Q4bFpnNzJr?oc=5",
+     "src": "PR Newswire",
+     "pub": "2026-12-14T21:30+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 10
+  }
+ ],
+ "min_off": 0,
+ "off_n": 6,
+ "fixes": [
+  {
+   "add": "cl:2026-12-15:anthropic-ib-split",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:S&P MidCap 400",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:Russell",
+   "why": "지수 변경"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-16:ddr5-rdimm-spot-40pct",
+   "cl:2026-12-16:oracle-fy2q27-oci-146",
+   "cl:2026-12-16:g20-trump-xi-truce",
+   "cl:2026-12-16:ai-intrusion-91x",
+   "cl:2026-12-16:fed-hikes-priced-2027",
+   "cl:2026-12-16:tsla-fsd-eu-approval",
+   "cl:2026-12-16:china-nov-data-miss",
+   "cl:2026-12-15:anthropic-ib-split"
+  ],
+  "new": [
+   "cl:2026-12-16:ddr5-rdimm-spot-40pct",
+   "cl:2026-12-16:oracle-fy2q27-oci-146",
+   "cl:2026-12-16:g20-trump-xi-truce",
+   "cl:2026-12-16:ai-intrusion-91x",
+   "cl:2026-12-16:fed-hikes-priced-2027",
+   "cl:2026-12-16:tsla-fsd-eu-approval",
+   "cl:2026-12-16:china-nov-data-miss"
+  ],
+  "blend": [
+   "cl:2026-12-16:ddr5-rdimm-spot-40pct",
+   "cl:2026-12-16:oracle-fy2q27-oci-146",
+   "cl:2026-12-16:g20-trump-xi-truce",
+   "cl:2026-12-16:ai-intrusion-91x",
+   "cl:2026-12-16:fed-hikes-priced-2027",
+   "cl:2026-12-16:tsla-fsd-eu-approval",
+   "cl:2026-12-16:china-nov-data-miss"
+  ],
+  "old": [
+   "cl:2026-12-16:nvda-amzn-364d-terms",
+   "cl:2026-12-16:ddr5-rdimm-spot-40pct",
+   "cl:2026-12-16:us-close-1215-sp7000",
+   "cl:2026-12-16:net-86b-cpu-deal",
+   "cl:2026-12-16:g20-trump-xi-truce",
+   "cl:2026-12-16:fed-hikes-priced-2027",
+   "cl:2026-12-16:china-nov-data-miss"
+  ],
+  "spread": [
+   "cl:2026-12-16:oracle-fy2q27-oci-146",
+   "cl:2026-12-16:nvda-amzn-364d-terms",
+   "cl:2026-12-16:fed-hikes-priced-2027",
+   "cl:2026-12-16:openai-skydive-voice",
+   "cl:2026-12-16:net-86b-cpu-deal",
+   "cl:2026-12-16:us-ppi-nov",
+   "cl:2026-12-16:oracle-pullforward-fcf",
+   "cl:2026-12-16:ai-intrusion-91x",
+   "cl:2026-12-16:tsla-fsd-eu-approval",
+   "cl:2026-12-16:ms-wilson-peak-hawk"
+  ],
+  "random": [
+   "cl:2026-12-16:hormuz-tanker-hit",
+   "cl:2026-12-16:openai-skydive-voice",
+   "cl:2026-12-16:eu-defense-ms-germany",
+   "cl:2026-12-16:kr-foreign-sell-hynix-buyback",
+   "cl:2026-12-16:tsmc-cowos-14x",
+   "cl:2026-12-16:bigtech-capex-over-ocf",
+   "cl:2026-12-16:mstr-strc-overissue",
+   "cl:2026-12-16:anthropic-12-brokers-buy",
+   "cl:2026-12-16:gs-sp8700-gdp-cut",
+   "cl:2026-12-16:openai-federal-ai-agency"
+  ],
+  "applied": true,
+  "scored": 46,
+  "cands": 46,
+  "asks": [],
+  "imp_status": {
+   "ok": true,
+   "why": null,
+   "measured": 46,
+   "filled": 0,
+   "cands": 46,
+   "top3_measured": 3,
+   "top3": 3,
+   "input_match": true,
+   "applied": true
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "금융",
+  "소비",
+  "정책"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    2,
+    8
+   ],
+   "cards": [
+    "cl:2026-12-16:oracle-fy2q27-oci-146",
+    "cl:2026-12-15:anthropic-ib-split"
+   ],
+   "why": [
+    "같은 실 ai-capex"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  }
+ ],
+ "week_windows": [
+  "china",
+  "eujp"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "imp_status": {
+  "ok": true,
+  "why": null,
+  "measured": 46,
+  "filled": 0,
+  "cands": 46,
+  "top3_measured": 3,
+  "top3": 3,
+  "input_match": true,
+  "applied": true
+ }
+}

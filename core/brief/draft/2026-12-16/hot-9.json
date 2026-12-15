@@ -1,0 +1,129 @@
+{
+ "rank": 9,
+ "title": "러셀 12월 정기 변경 적용 — 코벡스 등 편입, 지수 수급은 이미 끝나",
+ "axis": [],
+ "off_axis": true,
+ "window": "macro",
+ "thr": [],
+ "sector": "금융",
+ "lead": null,
+ "follow": false,
+ "card": null,
+ "cards": [],
+ "fact": [
+  "FTSE러셀의 러셀 미국 지수 12월 정기 변경이 미국 12/11(금) 장 마감 뒤 적용돼, 12/14(월) 개장부터 새 구성으로 돌아갔다. 러셀이 올해부터 다시 한 해 두 번(6월·12월)으로 바꾼 정기 변경의 두 번째 회차다.",
+  "적용 뒤 12/14(월) 회사들의 편입 발표가 이어졌다. AI 연산 인프라 회사 코벡스(MOVE)·글루(GLOO)·TON 스트래티지·알레안나·테레스트리얼 에너지·아비타 메디컬은 중소형주 지수 러셀2000에, 퍼싱 스퀘어는 대형주 지수 러셀1000에, 마자르 뱅코프(MGYR)는 러셀3000에 들어갔다.",
+  "이 지수를 그대로 따르는 펀드는 적용일인 12/11 마감 가격에 맞춰 종목을 사고팔기 때문에, 편입에 따른 기계적 매수는 그날 대부분 끝났다. 러셀2000 지수는 미국 12/15 하루 ⟦rut|d1|pct1⟧, 최근 5거래일 ⟦rut|d5|pct1⟧ 움직였다."
+ ],
+ "numrow": [
+  {
+   "label": "러셀2000 12/15 하루",
+   "tok": "⟦rut|d1|pct1⟧"
+  },
+  {
+   "label": "러셀2000 최근 5거래일(12/15까지)",
+   "tok": "⟦rut|d5|pct1⟧"
+  }
+ ],
+ "meaning": "이번 소식은 앞으로 일어날 변경이 아니라 이미 끝난 적용을 회사들이 알린 것이다. 그래서 편입 종목에 지수 펀드 돈이 새로 들어올 것이라는 기대는 맞지 않는다. 기계적 매수는 12/11 장 마감 한 번에 몰렸고, 12/14 이후 편입 종목 주가는 다시 각자의 실적과 재료로 움직인다. 보도자료 날짜만 보고 '이제 편입되니 오른다'고 읽으면 순서를 거꾸로 본 것이다.\n\n더 오래 갈 변화는 일정 쪽이다. 정기 변경이 한 해 두 번이 되면서, 올해 새로 상장했거나 합병으로 덩치가 커진 회사가 반년을 기다리지 않고 지수에 들어온다. AI 인프라처럼 빠르게 커지는 업종의 새 회사가 중소형주 지수에 더 일찍 섞인다는 뜻이다. 다만 러셀2000은 대형 기술주 지수에 비하면 시장 전체에 주는 파급이 작다. 이번 변경은 중소형주 지수 펀드의 수급을 다시 짠 일 정도로 보는 것이 근거에 맞는 크기다.",
+ "link": "같은 주 미국에서는 대형 지수 변경도 이어진다. 나스닥100 정기 변경은 12/21(월) 장 시작 전에, S&P 500 편입은 이번 주 금요일 마감에 적용된다. 이 둘은 아직 적용 전이라 지수 펀드 매수가 남아 있다는 점에서, 이미 끝난 러셀 변경과 성격이 다르다.",
+ "wrong_if": "1월 중순까지 이번에 러셀2000에 들어간 종목들이 지수보다 꾸준히 강하게 오르고, 지수 펀드의 추가 매수가 원인으로 확인되면 '편입 수급은 12/11에 끝났다'는 해석은 틀린다.",
+ "src": [
+  {
+   "name": "LSEG FTSE러셀 보도자료(12월 반기 정기 변경 — 12/11 마감 뒤 적용)",
+   "url": "https://www.lseg.com/en/media-centre/press-releases/ftse-russell/2026/ftse-russell-begins-december-2026-semi-annual-russell-us-indexes-reconstitution",
+   "grade": "A"
+  },
+  {
+   "name": "PR Newswire(코벡스 러셀2000·러셀3000 편입)",
+   "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQX0s0ZlFWd04tZEJsUmwtbjJwWjZLTVdjRlBHajhxRVZKYUdHa0VsOS03Q0cwb3VhNFR5RHhhMWZHSHdxeGpmLWstbll2RS0tSHZKcVctZVZMMS1PNFBtb0J4NE8zQmlFS2s4dUc5cnF0Y0o1WFh3X3hNSUxtTmpQdVhMZ1F4U1I3bTJVYVBOeE52cThRMnJjR09XRXpSSUtoUzR5U3pxd2Q4bFpnNzJr?oc=5",
+   "grade": "B"
+  },
+  {
+   "name": "GuruFocus(글루 러셀2000 편입)",
+   "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPVHZJbzFQbUk5bFpMU2tpeDhldXdGRUN5dWo4TkVZMjh1SHBCajRUQldRT2NGYXFLaS1JaENDQ2ZGLXBKbGNBcG1jSkZqQXhBQnBnYjFBZmFIWXVPblJPQUhGMWlZb2xYQVdEMFpwZ1JqMVV1RkRtVXp5Z3lwdk1fbkp3UU1rVmFURUlsaWJiWllJVUZJeVdxaDJjeC0?oc=5",
+   "grade": "C"
+  },
+  {
+   "name": "StreetInsider(퍼싱 스퀘어 러셀1000 편입)",
+   "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPTTBoenFFSlpiMW9LOWotSW1RWGdZbm9mQTRiYTdjVlhBM2RPemZ3bzJCNm95X2RLUGM3aS1kVWd6YXVjTjZDNmpQMzF3azZaTkFQRmVYal9YYVFqZk85amQ2OGRwdVBGVkVCZllyNk14UVdRWXJmbGpXUEhNNTEtbkpGV252bHZTQ1ZRMWRwMVBHeXphUlRZME9vSnNXa29ZZWF3?oc=5",
+   "grade": "C"
+  },
+  {
+   "name": "TradingView(마자르 뱅코프 러셀3000 편입)",
+   "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPcTVqTXpUNW5TTWhid0JqNW5NYjRpUGpHQUswQmFPNEQtdFctYmgxaE9KaGVERndGWlVTSy1CNkZhdkJQa1ZzRjRtY2R6dzBEaS1rQ20tR081dXhCdTJSbzQ5UWp6Wkd4OHFuVFJMVmlENW1aN191NTFJZkNKNVptU3c5VEMtbTZTQ21wSk96SG0xMHRYMkgxMmRDV0lCN2xseHpRbHFmdTN6QklhQmpwQjdjMHg1d1VfRVNqakxn?oc=5",
+   "grade": "C"
+  }
+ ],
+ "conf": 74,
+ "by": "축-cyber",
+ "research": 3,
+ "gloss": {
+  "정기 변경": "지수 회사가 정해진 때 구성 종목을 다시 고르는 일",
+  "러셀2000": "미국 상장 중소형주로 만든 지수. 많은 중소형주 펀드가 이 지수를 그대로 따라 산다",
+  "러셀1000": "미국 상장 대형주로 만든 지수",
+  "러셀3000": "러셀1000과 러셀2000을 합친 미국 주식 전체 지수",
+  "기계적 매수": "지수를 그대로 따르는 펀드가 종목의 좋고 나쁨과 상관없이 지수에 들어갔다는 이유만으로 사는 일"
+ },
+ "grid": {
+  "title": "러셀 12월 정기 변경, 편입 수급은 이미 끝나",
+  "big": "⟦rut|d5|pct1⟧",
+  "big_label": "러셀2000 최근 5거래일",
+  "one": "코벡스 등이 러셀2000에 들어갔지만 적용은 12/11 마감이라 지수 펀드 매수는 그날 끝났다. 이제 편입 종목은 실적으로 움직이고, 한 해 두 번 변경으로 새 회사가 더 일찍 지수에 섞인다.",
+  "dir": "mix"
+ },
+ "short": {
+  "core": "러셀 편입 발표가 쏟아졌지만 적용은 이미 끝났고, 편입 종목에 지수 펀드 돈이 새로 들어올 일은 없다.",
+  "lines": [
+   {
+    "t": "러셀 미국 지수 12월 정기 변경은 미국 12/11(금) 장 마감 뒤 적용돼 12/14(월) 개장부터 새 구성으로 돌았다. 올해부터 다시 한 해 두 번(6월·12월)으로 바꾼 일정의 두 번째 회차다.",
+    "ref": {
+     "p": "fact:0",
+     "s": [
+      0
+     ]
+    }
+   },
+   {
+    "t": "코벡스·글루·TON 스트래티지·알레안나·테레스트리얼 에너지·아비타 메디컬은 러셀2000에, 퍼싱 스퀘어는 러셀1000에 들어갔다. 지수 펀드는 12/11 마감에 맞춰 이미 사 담았다.",
+    "ref": {
+     "p": [
+      "fact:1",
+      "fact:2"
+     ],
+     "s": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   {
+    "t": "러셀2000은 미국 12/15 하루 ⟦rut|d1|pct1⟧ 움직였다. 정기 변경이 한 해 두 번이 되면서 AI 인프라 같은 새 회사가 반년 빨리 중소형주 지수에 섞인다.",
+    "ref": {
+     "p": [
+      "fact:2",
+      "meaning:1"
+     ],
+     "s": [
+      0
+     ]
+    }
+   }
+  ],
+  "caution": {
+   "t": "러셀2000은 대형 기술주 지수보다 시장 전체에 주는 파급이 작아, 중소형주 지수 펀드 수급을 다시 짠 일 정도로 보는 것이 맞다.",
+   "ref": {
+    "p": "meaning:1",
+    "s": []
+   }
+  },
+  "next": {
+   "t": "1월 중순까지 이번 러셀2000 편입 종목들이 지수보다 꾸준히 강하고 지수 펀드 추가 매수가 원인으로 확인되면 '수급은 12/11에 끝났다'는 해석은 틀린다.",
+   "ref": {
+    "p": "wrong_if",
+    "s": []
+   }
+  }
+ }
+}
