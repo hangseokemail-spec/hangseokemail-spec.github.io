@@ -394,3 +394,7 @@
 {"kind": "agent", "date": "2026-12-16", "at": "05:01:04", "app": "brief", "task": "소화-am", "role": "분류1", "model": "claude-haiku-5-5", "tokens": 238336, "tools": 5, "ms": 239322, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-16", "at": "05:01:04", "app": "brief", "task": "소화-am", "role": "분류2", "model": "claude-haiku-5-5", "tokens": 214144, "tools": 4, "ms": 209702, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-16", "at": "05:01:04", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:02", "edition": null, "late_min": null, "missing": 0, "note": "사건 46·변방 5·요지 8줄, 블로그 새 글 0, 덩이 2(1,344건→분류 876)"}
+{"kind": "agent", "date": "2026-12-16", "at": "06:39:30", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 201805, "tools": 12, "ms": 149869, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-16", "at": "06:39:30", "app": "seoks", "task": "아침코멘트", "role": "원인·실적 일꾼", "model": "opus", "tokens": 191580, "tools": 52, "ms": 122429, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-16", "at": "06:39:30", "app": "seoks", "task": "아침코멘트", "role": "기사 읽기 일꾼", "model": "web-fetch", "tokens": 144734, "tools": 8, "ms": 106428, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-16", "at": "06:39:30", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:40", "edition": "정식", "late_min": null, "missing": null, "note": null}
