@@ -1,0 +1,235 @@
+{
+ "id": "20261215-gpt-레이더3판-코드",
+ "to": "gpt",
+ "title": "실적 레이더 3판 코드 크로스체크(아스트라 6.3)",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "started": "2026-12-16T00:03:52+09:00",
+ "finished": "2026-12-16T00:06:35+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "우선 수정할 부분은 분기 식별, 지표별 단위·통화 변환, 전망 기간 판별, 비공개 출력 경로 차단이다. 현재는 원본 숫자가 정확해도 다른 분기나 단위로 표시될 수 있다. 한 회사의 실패가 전체 출력에 영향을 주는 경로도 남아 있다. 작업 폴더 읽기가 격리 오류와 승인 요청 실패로 막혀 제공된 본문만 정적 검토했다. front.html·qa_api.py·kpi.json·web.json과 company.py의 unit_fix 구현은 미확인이다. 특히 신규 API의 서버 측 잠금·입력 검사·동시성은 검증하지 못했다. 줄 번호는 제공 본문 기준 근사치다.",
+  "items": [
+   {
+    "where": "core/radar/v3/gen.py:142-159 (missing, fq_labels)",
+    "issue": "period_end가 없으면 매출 차이 0.5%로 이번 분기 존재 여부를 판단한다. 서로 다른 두 분기의 매출이 같거나 비슷하면 이번 분기가 누락되고, 같은 분기의 매출이 정정되면 중복 추가된다. 이후 마지막 행에 현재 fq를 강제로 붙여 전체 분기 이름이 밀린다.",
+    "suggest": "history에 원천의 회계연도·분기 식별자를 보존하고 fq 또는 확정된 종료일로 병합한다. 식별할 수 없는 행은 현재 분기로 확정하지 말고 비교와 전망 판정에서 제외한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:143-153 (missing)",
+    "issue": "period_end와 history가 모두 없으면 missing이 빈 목록이 되어 numbers.revenue가 있어도 이번 분기를 만들지 않는다. 반대로 history 마지막 매출이 0이면 ZeroDivisionError, 없으면 KeyError 또는 TypeError가 발생한다.",
+    "suggest": "빈 history와 당기 숫자가 있는 경우를 먼저 처리한다. 매출 비교가 필요한 경우 양쪽 값의 유효성과 분모를 검사하고, 0과 결측을 분리한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:145-178 (hist.append, cur)",
+    "issue": "USD가 아닌 회사는 기존 history가 있으면 이번 분기가 명백히 빠져도 추가하지 않는다. 그 상태에서 지난 분기 행에 현재 fq를 붙이고 이번 분기의 CapEx·RPO까지 덮어쓸 수 있다.",
+    "suggest": "통화 일치 여부를 행별로 확인한다. 같은 통화면 당기를 병합하고 다른 통화면 별도 계열로 분리한다. 당기임이 확인된 행에만 보도자료 값을 보충한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:150-159, 225-237, 268-274 (fq_labels, Q[-5], ser[-5])",
+    "issue": "history 길이로 분기를 역산하고 다섯 번째 전 행을 전년 동기로 사용한다. 중간 분기 누락·중복·역순이 있으면 다른 분기와 비교한다. 특히 ser는 결측을 제거한 뒤 다섯 번째 값을 찾으므로 원래 history가 완전해도 오류가 난다.",
+    "suggest": "원천 fq를 키로 정렬·중복 제거하고 FY(y-1)Qq를 직접 조회한다. 해당 분기 값이 없으면 전년 비교를 숨긴다. 전년 매출 증가율을 계산하는 hist[-4]도 같은 방식으로 바꾼다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:248-263 (met, conv)",
+    "issue": "한 지표의 모든 분기에 마지막으로 삽입된 단위 하나를 적용한다. 과거 1,000 USD_M과 최근 1 USD_B는 모두 10억 달러인데 최근 단위를 일괄 적용하면 과거가 10,000억 달러로 표시된다.",
+    "suggest": "각 per[p]의 value와 unit을 한 쌍으로 변환한 뒤 계열을 만든다. 단위가 바뀌거나 금액·비율이 혼재하면 변환 가능 여부를 검사하고 비교 불가능한 행을 분리한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:52-62, 135-166, 187-201, 257-263 (amt_eok, U)",
+    "issue": "amt_eok는 통화와 무관하게 _B·_M 접미사만 처리하고 결과에 회사 매출 통화 U를 붙인다. USD_B 전망과 CAD 매출이 섞여도 같은 통화로 비교한다. XBRL 금액도 원천 통화 확인 없이 U로 표시한다.",
+    "suggest": "금액을 값·통화·배율·출처로 관리한다. 매출 백만 단위, XBRL 원단위, 카드의 통화별 B·M을 명시적으로 변환하고 통화가 일치할 때만 차이와 비율을 계산한다. 통화 미확인은 별도로 표시한다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/radar/v3/gen.py:64-80 (parse_eok)",
+    "issue": "범위 전망을 단일값으로 잘못 읽는다. '120~130억 달러'는 130, '120억~130억 달러'는 120이 된다. '120 million'은 처리하지 못하고 음수 부호도 사라진다. 숫자 정규식이 쉼표와 소수점만 있는 문자열도 허용해 float 변환이 실패할 수 있다.",
+    "suggest": "구조화된 하한·상한·중앙값·통화를 우선 사용한다. 문자열은 범위 양끝의 단위 상속과 부호를 처리하고, 모호하거나 숫자 형식이 잘못된 경우 None을 반환한다. 범위의 어느 값을 비교에 사용했는지 표시한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:82-91, 191-201 (parse_pct, guide_pct)",
+    "issue": "parse_pct는 '75% ± 1%p' 같은 문장에서 기준값과 변동폭을 구분하지 못하고, %p도 %로 읽는다. guide_pct는 숫자 value가 있으면 unit을 확인하지 않아 0.75 비율이나 7500bp를 그대로 0.75%·7500%로 표시할 수 있다.",
+    "suggest": "퍼센트·소수 비율·bp·%p를 구분해 정규화하고, 절대 이익률과 증감폭을 분리한다. 기준값·범위·허용폭이 불명확한 문장은 자동 판정에서 제외한다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/radar/v3/gen.py:201-211 (g_next)",
+    "issue": "다음 분기 전망을 찾을 때 항목에 '분기'가 있거나 다음 회계연도 숫자만 있으면 채택한다. 연간 매출 전망이나 다른 분기 전망이 다음 분기 매출로 들어갈 수 있다. 또한 guide_next_vs_actual로 역산한 값을 회사가 직접 발표한 전망과 구분하지 않는다.",
+    "suggest": "대상 fq와 기간 유형이 정확히 일치하는 전망만 사용한다. 연간 전망·다른 분기·성장률 전망은 제외하고, 역산값은 [추정]으로 표시하거나 회사 전망 비교에서 제외한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:177-201, 247-256, 316-334 (num, gd, kept)",
+    "issue": "모든 사실과 전망에서 v[-1]을 채택한다. 이 파일 안에는 call_date 정렬이나 실적 발표 이전 전망인지 확인하는 과정이 없다. 카드 순서가 달라지거나 사후 수정 전망이 들어오면 '지난 콜 전망'과 약속 이행률이 바뀐다.",
+    "suggest": "call_date를 날짜로 정렬하고 대상 분기 실적 발표 이전의 유효한 전망만 선택한다. 최초 전망과 최종 수정 전망을 구분하고 선택한 카드 날짜를 결과에 기록한다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/radar/v3/gen.py:157-174, 213-244, 321-333 (r1, kept)",
+    "issue": "금액을 억 단위 소수 한 자리로 먼저 반올림한 뒤 성장률·전망 대비·FCF·약속 이행 여부를 계산한다. 작은 금액은 0이 되고 경계 부근의 판정이 뒤집힐 수 있다. kept에서는 금액을 다시 정수로 반올림해 표시값과 차이율이 맞지 않을 수 있다.",
+    "suggest": "계산과 판정에는 원천 정밀도를 유지하고 화면 출력 직전에만 반올림한다. 약속 표에는 차이율을 설명할 수 있는 자리수까지 표시한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:164-175 (fcf, capex 보충)",
+    "issue": "FCF를 계산한 뒤 보도자료 CapEx를 보충한다. XBRL OCF가 있고 CapEx만 보도자료에 있는 경우 두 값이 모두 채워져도 FCF가 생기지 않는다.",
+    "suggest": "동일 분기·동일 통화의 원천값 보충을 먼저 끝내고 마지막에 FCF 등 파생 지표를 일괄 계산한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:157-175, 229-238 (EPS·0 처리)",
+    "issue": "매출·RPO·CapEx·조정 EPS 등에 참거짓 검사를 사용해 유효한 0을 결측으로 취급한다. eps_adj가 0이면 GAAP EPS로 바뀐다. 당기 행에서는 eps_gaap를 우선하지만 요약 비교에서는 n.eps를 GAAP로 표시해 기준이 달라질 수 있다.",
+    "suggest": "값 존재 여부는 is not None으로 검사하고 분모의 0만 따로 차단한다. GAAP EPS와 조정 EPS의 원천 필드를 한 번 정규화해 표·요약·추세에서 공유한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:214-222, 242-247, 276-285 (cur, kt)",
+    "issue": "매출은 있고 yoy가 없으면 핵심 3줄의 {cur['yoy']:+.1f}에서 TypeError가 발생해 회사 전체가 빠진다. 이전 성장률과 비교할 때는 누락된 현재 성장률을 0으로 바꾼다. g_next와 Q가 있어도 cur.rev가 없거나 0이면 KPI 설명 계산이 실패한다.",
+    "suggest": "매출·성장률·전망 비교 문장을 각각 독립적으로 생성한다. 두 성장률이 모두 있을 때만 차이를 계산하고 전망 대비 계산은 유효한 양수 매출을 확인한 뒤 실행한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:337-365 (known, fx, nums_in)",
+    "issue": "unit_fix에 넘기는 known은 회사의 모든 기간·지표·통화 금액을 한 집합에 섞는다. 다른 분기나 다른 지표의 숫자가 우연히 일치하면 올바른 원문을 잘못 보정할 위험이 있다. 실제 보정 조건은 company.py 미제공으로 미확인이다. nums_in은 음수 부호를 추출하지 않아 -5%가 5%로 강조된다.",
+    "suggest": "보정 근거를 동일 지표·기간·통화로 제한하고 확정할 근거가 없으면 원문을 유지한다. 원문·수정값·근거를 비공개 점검 기록에 남긴다. 강조 숫자는 부호와 범위까지 보존한다.",
+    "severity": "high",
+    "confidence": 87
+   },
+   {
+    "where": "core/radar/v3/gen.py:460-479 (D.kt, kdef)",
+    "issue": "kdef.kt가 있으면 자동 계산한 핵심 문장을 통째로 덮어쓴다. 손질 파일에 특정 분기 숫자가 포함된 경우 다음 실적 발표 뒤에도 예전 숫자가 남을 수 있다. 실제 kpi.json 내용은 확인하지 못했다.",
+    "suggest": "손질 파일에는 문장 틀과 지표 키만 두고 숫자는 정규화한 당기 데이터에서 채운다. 분기 전용 손질은 fq가 일치할 때만 적용한다.",
+    "severity": "mid",
+    "confidence": 91
+   },
+   {
+    "where": "core/radar/v3/gen.py:608-631 (--private, --json, --pool)",
+    "issue": "--private는 --out만 검사한다. 허브 밖 --out과 허브 안 --json 또는 --pool을 함께 지정하면 add_private가 넣은 답 요지·인용·전문이 허브 안 JSON에 그대로 기록된다. abspath와 startswith 검사로는 심볼릭 링크가 가리키는 실제 위치도 확인하지 못한다.",
+    "suggest": "파일을 만들기 전에 --out·--json·--pool의 실제 경로와 최종 파일 경로를 모두 검사한다. realpath와 commonpath로 허브 내부를 차단하고 비공개 출력은 별도의 허용 디렉터리로 제한한다. 공개용 D와 비공개용 D도 별도 객체로 유지한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:260-263, 365-380, 463-478 (공개 D 구성)",
+    "issue": "비공개 콜 카드의 ko 문장 일부를 KPI sub에 그대로 싣는다. 공개 D에는 claims·reaction·verdict·tenq 등의 객체 전체와 손질 링크 전체도 들어간다. 원천에 답 요지나 비공개 속성이 추가되면 화면에서 사용하지 않는 필드까지 HTML 소스에 포함될 수 있다. 실제 유출 여부는 원천 미확인이다.",
+    "suggest": "공개 출력 전용 허용 필드 목록을 중첩 객체까지 적용한다. 비공개 카드에서는 검증된 숫자·단위·기간만 가져오고 설명은 공개 가능한 필드로 재구성한다. 공개 HTML과 JSON에 비공개 시험 문자열이 남지 않는 회귀 검사를 추가한다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/radar/v3/gen.py:137-142, 179-185, 363-375, 395-403 (build)",
+    "issue": "xq의 end, 카드 facts·call_date, 질문 n, 주제 t, 사슬 steps·nodes 등을 직접 참조한다. 선택 자료 한 건이 불완전하거나 topics·dodged가 명시적 null이면 해당 회사의 정상 실적 숫자까지 전부 사라진다.",
+    "suggest": "필수 회사 식별자와 선택 자료를 구분해 입력을 검증한다. 선택 자료는 잘못된 행만 제외하고 티커·출처·필드별 오류를 기록한다. 카드나 사슬 실패가 실적 탭 생성을 막지 않게 분리한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/radar/v3/gen.py:602-645 (main, front)",
+    "issue": "회사별 예외 처리는 build 호출만 감싼다. add_private, JSON 직렬화, 풀 저장, HTML 쓰기에서 한 회사가 실패하면 이후 회사가 모두 중단된다. front는 전체 R을 다시 순회하므로 build에서 제외한 잘못된 회사나 불완전한 temp.score·phase 때문에 첫 화면과 pages.json까지 실패할 수 있다.",
+    "suggest": "회사별 생성·검증·저장 전체를 예외 처리하고 성공한 티커를 별도 집합에 기록한다. front에서도 행별 검증을 수행하고 공통 자료 오류와 개별 회사 오류를 구분해 보고한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/gen.py:402-409, 450-458, 626-645 (page, bad, pages.json)",
+    "issue": "연결 회사의 page 여부는 실제 생성 성공과 무관하게 고정 SINCE와 발표 상태만 본다. --only·--since 변경이나 회사 생성 실패 시 없는 페이지 또는 지난 분기 파일로 이동한다. 실패 티커를 문자열 부분 검색으로 제외해 긴 티커의 접미사와 같은 정상 티커도 누락될 수 있다.",
+    "suggest": "생성 성공 티커 집합을 확정한 뒤 회사 링크·첫 화면·pages.json을 같은 집합으로 만든다. 실패 정보는 티커 키의 딕셔너리로 관리하고 지난 파일의 분기와 생성 시각도 검증한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/company.html:169-189 (XQ, PX, stats)",
+    "issue": "OCF가 있는 분기만 추린 뒤 다섯 번째 전 행을 전년 동기로 사용한다. OCF 한 분기만 빠져도 설비투자·재고·DSO 비교가 틀어진다. 순이익 0은 Infinity 또는 NaN 배수로 표시되고 매출이나 매출채권이 없으면 null일이 표시되거나 null이 0으로 계산돼 경고가 잘못 켜진다.",
+    "suggest": "지표별 최신 유효 분기와 해당 전년 동기를 fq로 조회한다. 순이익 0과 음수의 배수 해석을 분리하고 DSO는 양쪽 계산 결과가 모두 유한한 경우에만 비교한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/company.html:185-190 (gap, gapTxt)",
+    "issue": "GAAP 문자열이 포함된 첫 비교 항목을 찾기 때문에 조정 EPS가 없는 회사에서도 '1년 전(GAAP)'을 당기 GAAP로 가져와 당기 EPS를 Non-GAAP로 소개할 수 있다.",
+    "suggest": "비교 항목에 gaap_current, gaap_prior 같은 식별자를 넣는다. 당기 GAAP와 당기 조정 EPS가 모두 확인된 경우에만 두 기준의 차이를 설명한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/company.html:166-168, 185-190, 204-207 (EPS 표시)",
+    "issue": "분기 표·추세·GAAP 비교 설명이 EPS를 달러로 고정한다. Python 요약에서 eps_ccy를 표시하더라도 다른 탭에서는 통화가 달라진다.",
+    "suggest": "D와 각 분기 행에 EPS 통화를 보존하고 모든 탭에서 동일한 통화 표시 함수를 사용한다. 통화가 다르면 전년 EPS 증가율도 계산하지 않는다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/company.html:130-146, 211-217, 337-351 (bars, line3, draw)",
+    "issue": "bars는 결측값을 0으로 그린다. line3은 성장률이 동일하거나 최근 값이 없어서 acc가 0인 경우에도 '이번 분기는 느려졌다'고 쓴다. 영업이익률 결측은 숫자 없이 %만 표시한다. 초록 막대도 개별 분기 가속 여부가 아니라 마지막 연속 가속 구간만 표시한다.",
+    "suggest": "결측 막대는 그리지 않고 선도 결측 구간에서 끊는다. 증가·동일·감소·비교 불가를 구분하며 실제 인접 분기끼리 비교해 색을 정한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/company.html:225-230, 283-292, 316-335 (pvCard, KC, drawLine, drawWeb)",
+    "issue": "p.steps·p.bars가 없거나 손질 링크의 kind가 KC에 없으면 초기 렌더링 중 예외가 발생한다. D.ko.length와 n.name.split도 이름이 null이면 실패한다. 탭을 모두 한 스크립트에서 미리 만들기 때문에 뒤쪽 탭의 오류가 앞쪽 탭의 이벤트 등록까지 막을 수 있다.",
+    "suggest": "자료 생성 시 배열·이름·관계 종류를 정규화하고, JS에서는 티커와 기본 관계를 대체값으로 사용한다. 각 탭의 렌더링 실패를 격리해 다른 탭과 탐색 기능을 유지한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/radar/v3/gen.py:138-141 (numbers.json 로드)",
+    "issue": "회사마다 numbers.json 전체를 읽고 파싱한다. 25개 회사면 같은 파일을 25번 파싱하고 재빌드 중 원천 파일이 교체되면 회사마다 서로 다른 시점의 데이터를 읽는다. 파일이 없거나 손상되면 모든 회사가 실패한다.",
+    "suggest": "main에서 한 번 읽어 티커별로 전달한다. 공통 원천 오류는 한 번만 기록하고 공개 R로 생성 가능한 항목을 유지한다. 실행 시간과 최대 메모리는 실제 서버에서 별도로 측정한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/rebuild.py:30-36, 151-161 및 core/radar/v3/gen.py:620-645 (6단계)",
+    "issue": "6단계 시작 전에 옛 화면·updates·handoff가 이미 저장되지만 subprocess.run에 제한 시간이 없어 생성기가 멈추면 재빌드 프로세스 전체가 끝나지 않는다. 3판은 공개 경로에 직접 덮어써 중간 실패 시 새 회사 파일과 옛 첫 화면이 섞인다. 일부 회사만 실패하면 종료 코드도 0이다.",
+    "suggest": "6단계에 별도 제한 시간을 두고 임시 출력에서 대상 수·성공 수·링크·JSON을 검증한 뒤 게시한다. 실패 시 직전 정상 3판을 유지하고 부분 실패도 별도 상태와 전략실 알림으로 남긴다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/rebuild.py:112-120, 151-161 (--dry)",
+    "issue": "--dry가 6단계 전에 반환하므로 현재 시험 실행으로는 3판 생성 오류나 신규 입력 형식 문제를 발견할 수 없다.",
+    "suggest": "--dry에서도 임시 radar.public.json을 입력으로 3판을 임시 폴더에 생성하고 회사 수·실패 목록·분기 일치·공개 금지 필드를 검사한다. 실제 공개 경로와 비공개 풀은 변경하지 않는다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/v3/company.html:264-276, 370-376 (loadFull, trAll)",
+    "issue": "번역 버튼을 여러 번 누르면 같은 조각 요청이 중복 실행된다. 요청 실패나 인증 만료가 있어도 반복이 끝나면 버튼을 제거한다. 팝업을 닫거나 다시 열어도 진행 중인 작업이 전역 FULL을 계속 수정한다.",
+    "suggest": "진행 중 버튼을 비활성화하고 호출별 작업 상태를 분리한다. 성공한 조각만 완료 처리하고 실패 조각의 재시도와 401 재인증을 제공한다. 서버에서도 동일 콜·조각의 중복 작업 방지를 확인한다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/radar/qa_api.py:신규 /radar/call/full·/radar/call/tr 처리부 (본문 미제공)",
+    "issue": "서버 구현을 읽지 못해 두 경로의 인증 선행 여부, call·part 입력 검증, 비공개 응답 캐시 정책, 동시 번역 요청 처리를 확인할 수 없다. 클라이언트의 401 처리만으로 서버 잠금 여부를 판정할 수 없다.",
+    "suggest": "배포 전 두 경로 모두 기존 인증 절차를 먼저 거치는지 확인한다. 허용된 콜 식별자와 유효한 정수 조각 범위만 받고 비공개 응답의 저장을 제한한다. 동일 조각 동시 요청은 한 번만 처리하고 캐시는 원자적으로 저장하는지 검증한다.",
+    "severity": "high",
+    "confidence": 100
+   }
+  ]
+ }
+}
