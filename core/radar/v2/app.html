@@ -626,8 +626,8 @@ function chainPool(c) {
   return [...ch, ...cl].filter(x => CHAINRE.test(x.topic + ' ' + x.text));
 }
 const leftOf = c => (c.left && c.left.length ? c.left : chainPool(c));
-const EFF = {up: ['g', '↑', '좋아짐'], new: ['g', '＋', '새로 나옴'], dn: ['r', '↓', '나빠짐'], risk: ['r', '!', '위험'], n: ['n', '·', '그대로']};
-const effLi = x => { const e = EFF[x.eff] || EFF.n; return `<li><span class="ic ${e[0]}">${e[1]}</span><span class="tx"><span class="mu">${e[2]}</span> ${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`; };
+const EFF = {up: ['g', '↑', ''], new: ['g', '＋', '새로 나옴'], dn: ['r', '↓', ''],  /* 12/15 0단계: 좋아짐·나빠짐 글자 뺌(화살표만) */ risk: ['r', '!', '위험'], n: ['n', '·', '그대로']};
+const effLi = x => { const e = EFF[x.eff] || EFF.n; return `<li><span class="ic ${e[0]}">${e[1]}</span><span class="tx">${e[2] ? `<span class="mu">${e[2]}</span> ` : ''}${esc(x.text)}${x.quote ? `<span class="q">“${esc(x.quote)}”</span>` : ''}</span></li>`; };
 const dateTxt = c => { const nx = nextOf(c); return c.status === 'reported' && c.call_date && c.call_date >= addDays(TODAY, -14) ? kmd(c.call_date, c.ticker) + ' 발표' : nx ? kmd(nx.d, c.ticker) + (nx.est ? '쯤' : ' 발표') : ''; };
 
 /* ---------- 회사 한 장 ---------- */
@@ -1288,7 +1288,7 @@ function loadSide(cb) {
 }
 function briefLines(c) {
   const b = (BRIEFS && BRIEFS.items || []).find(x => x.ticker === c.ticker && x.call_date === c.call_date);
-  if (b) return {lines: b.lines, tag: b.tag, api: true};
+  if (b) return {lines: b.lines, tag: '', api: true};  /* 12/15 0단계: 판정 태그 안 보임 */
   const S = Seen(); const ls = S.take([...leftOf(c), ...(c.changed || []), ...(c.warnings || []).map(w => ({text: w}))], 4).map(x => x.text);
   return {lines: ls, tag: '', api: false};
 }

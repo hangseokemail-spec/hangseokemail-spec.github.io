@@ -12,6 +12,11 @@ here = os.path.dirname(os.path.abspath(__file__))
 tpl = open(os.path.join(here, 'app.html')).read()
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 data = json.load(open(a.data))
+import sys; sys.path.insert(0, os.path.dirname(here))
+try:  # 0단계(12/15 개편 계획): 12/8에 뺀 판정 태그·해석 문구·늦은 컨센서스를 화면 직전에 지움
+    import stage0; print('stage0', stage0.strip(data))
+except Exception as e:  # noqa: BLE001 — 실패해도 화면은 그림(지난 판정이 남는 것뿐)
+    print('stage0 실패:', type(e).__name__, e)
 chains = json.load(open(a.chains)) if a.chains and os.path.exists(a.chains) else None
 cjs = open(a.chainjs).read().replace('</script', '<\\/script') if a.chainjs and os.path.exists(a.chainjs) else ''
 META = '<meta name="claude:search" content="회사를 검색하면 실에 남긴 것·숫자·달라진 말·체인 자리·얽힌 회사·다음 발표·질의응답이 한 화면에 나오는 실적 레이더">'

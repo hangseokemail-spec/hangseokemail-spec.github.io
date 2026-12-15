@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실적 레이더 개편 계획</title>
+<meta name="claude:search" content="미국 대형주 실적 화면을 다시 짜는 개편 계획서. 결론과 결정할 것, 회사 한 장 화면 시안, 지금 상태 진단, 자료·자동 수집·분석 로직, 단계별 일정이 한 페이지에 있다. 흰 바탕에 파란 강조색의 보고서형 문서이고 아이패드 화면 모형이 들어 있다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#1d1d1f,#f2f2f4);--sub:light-dark(#6e6e73,#a1a1a8);--line:light-dark(#e5e5ea,#2a2b30);--soft:light-dark(#f5f5f7,#1a1b1f);--acc:light-dark(#0062cc,#4ea1ff);--good:light-dark(#1a7f37,#4cc46f);--bad:light-dark(#c4320a,#ff7a52);--dim:light-dark(#b8b8be,#55565c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.w{max-width:1180px;margin:0 auto;padding:0 max(20px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px);border-top:1px solid var(--line)}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.08;margin:.2em 0 .35em;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;margin:0 0 .6em;letter-spacing:-.01em}
+h3{font-size:19px;margin:1.4em 0 .4em}
+p{margin:.5em 0;max-width:72ch;text-align:justify;text-justify:inter-character}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.6;max-width:62ch}
+.sub{color:var(--sub);font-size:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;background:var(--soft)}
+nav.scroll a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--soft);border-radius:16px;padding:18px 20px}
+.card b.t{display:block;font-size:17px;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:22px 0 6px}
+.steps div{border-radius:10px;padding:10px 10px 12px;background:var(--soft);font-size:13.5px;line-height:1.35}
+.steps div b{display:block;font-size:15px;margin-bottom:2px}
+.steps .hot{background:var(--acc);color:#fff}
+.steps .hot .sub{color:#e6f0ff}
+.s7{grid-template-columns:repeat(7,minmax(0,1fr))}.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){.steps,.s7,.s5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--sub);font-weight:600}
+.scroll{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12.5px;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--sub);white-space:nowrap}
+.dec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dec .n{font-size:28px;font-weight:800;color:var(--acc);line-height:1}
+.dec .rec{color:var(--acc);font-weight:600}
+ul{padding-left:1.2em;margin:.4em 0}li{margin:.25em 0}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+/* 시안 */
+.ipad{background:#111;border-radius:28px;padding:14px;margin:18px 0 8px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.scr{background:#fff;color:#1d1d1f;border-radius:16px;overflow:hidden;font-size:13.5px;line-height:1.45}
+:root[data-theme=dark] .scr,:root:not([data-theme]) .scr{color-scheme:light}
+.scr .top{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid #e5e5ea;flex-wrap:wrap}
+.scr .tabs{display:flex;gap:16px;font-size:13.5px;color:#6e6e73}
+.scr .tabs b{color:#1d1d1f;border-bottom:2px solid #1d1d1f;padding-bottom:2px}
+.scr .hd{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;padding:12px 18px 6px}
+.scr .hd .nm{font-size:24px;font-weight:800}
+.scr .mix{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:2px 18px 0}
+.scr .mixl{display:flex;gap:14px;padding:3px 18px 8px;font-size:12px;color:#6e6e73;flex-wrap:wrap}
+.scr .con{margin:4px 18px 10px;background:#1d1d1f;color:#fff;border-radius:12px;padding:11px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.scr .con p{color:#fff;margin:0;font-size:15.5px;font-weight:600;flex:1 1 420px;text-align:left}
+.chip{background:#2c2c2e;border-radius:8px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
+.chip i{font-style:normal;font-weight:700}
+.scr .mid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;padding:0 18px}
+.scr .tbl td,.scr .tbl th{padding:4px 6px;font-size:12.5px;border-bottom:1px solid #eee;color:#1d1d1f}
+.scr .tbl th{color:#8e8e93;font-weight:500}
+.scr .tbl td.pv{color:#8e8e93}
+.scr .tbl .lab{white-space:nowrap}
+.scr .tbl .def{font-size:10.5px;color:#8e8e93;margin-left:4px}
+.scr .why{font-size:12.5px}
+.scr .why div{padding:6px 0;border-bottom:1px solid #eee}
+.scr .why b{font-size:12px;color:#0062cc}
+.scr .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 18px 10px}
+.scr .kpi div{border:1.5px solid #cfe0f5;border-radius:10px;padding:7px 10px;font-size:11.5px;color:#6e6e73}
+.scr .kpi b{display:block;font-size:11.5px;color:#0062cc;font-weight:700}
+.scr .kpi .v{display:block;font-size:17px;font-weight:800;color:#1d1d1f;margin:1px 0}
+.scr .kpih{padding:0 18px 4px;font-size:11.5px;color:#6e6e73}
+@media(max-width:760px){.scr .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scr .judge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px 18px 16px}
+.scr .judge div{background:#f5f5f7;border-radius:10px;padding:8px 10px;font-size:12px}
+.scr .judge b{display:block;font-size:12px;color:#6e6e73;font-weight:600}
+.scr .judge .v{font-size:17px;font-weight:800;display:block;margin:2px 0}
+.scr .judge .st{display:block;font-size:11px;color:#8e8e93;margin-top:2px}
+.scr .drw{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+.scr .drw span{border:1px solid #d2d2d7;border-radius:99px;padding:3px 10px;font-size:12px;color:#3a3a3c}
+@media(max-width:820px){.scr .mid{grid-template-columns:1fr}.scr .judge{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scr .c2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 18px 12px}
+.scr .pn{background:#f5f5f7;border-radius:12px;padding:12px 14px;font-size:12.5px}
+.scr .pt{display:block;font-size:13.5px;margin-bottom:8px}
+.scr .qbar{display:flex;gap:2px;height:30px;border-radius:7px;overflow:hidden}
+.scr .qbar span{color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 3px}
+.scr .qdots{display:flex;gap:4px;margin:8px 0 4px;flex-wrap:wrap}
+.scr .qdots i,.scr .lg i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.scr i.dw{background:#c4320a}.scr i.dm{background:#e8835f}.scr i.dg{background:#aeaeb2}.scr i.do{background:#1a7f37}
+.scr i.dx{box-shadow:0 0 0 2.5px #fff,0 0 0 4.5px #1d1d1f}.scr i.dx0{background:#fff;box-shadow:inset 0 0 0 2px #1d1d1f}
+.scr .lg{display:flex;gap:10px;flex-wrap:wrap;color:#6e6e73;font-size:11.5px}.scr .lg span{display:flex;align-items:center;gap:4px}.scr .lg i{width:10px;height:10px}
+.scr .ev{margin-top:10px;background:#fff;border-radius:8px;padding:8px 10px;line-height:1.5}.scr .ev b{display:block;font-size:12px;color:#c4320a;margin-bottom:2px}
+.scr .lk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #e5e5ea}
+.scr .lk .q{font-size:12px;color:#3a3a3c}.scr .lk .ar{color:#0062cc;font-weight:800}
+.scr .lk .mt{background:#0062cc;color:#fff;border-radius:7px;padding:3px 7px;font-weight:700;font-size:12px;text-align:center;white-space:nowrap}
+.scr .lk .mt small{display:block;font-weight:400;font-size:10px;opacity:.85}.scr .lk .mt.na{background:#aeaeb2}
+.scr .ld{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:6px 0}
+.scr .ld .ln{font-size:11.5px;color:#3a3a3c}.scr .ld .st{position:relative;height:24px;background:#e5e5ea;border-radius:5px;overflow:hidden}
+.scr .ld .st i{position:absolute;left:0;top:0;bottom:0;background:#aeaeb2}.scr .ld .st em{position:relative;font-style:normal;font-size:11px;color:#fff;padding-left:6px;line-height:24px;font-weight:700;text-shadow:0 0 2px rgba(0,0,0,.35)}
+.scr .nw,.scr .up{display:inline-block;font-size:10.5px;border-radius:5px;padding:0 5px;margin-right:4px;color:#fff}.scr .nw{background:#0062cc}.scr .up{background:#c4320a}
+.scr button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%}
+.scr .tbtn{width:auto;background:#0062cc;color:#fff;border-radius:99px;padding:5px 14px;font-weight:700;font-size:12.5px}
+.scr .qmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;margin:12px 0 8px}
+.scr .qn{display:flex;flex-direction:column;align-items:center;gap:2px}
+.scr .qn b{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.scr .qn.ev0 b{background:#fff;color:var(--c);border:3px dashed #c4320a}
+.scr .qn s{text-decoration:none;font-size:10px;color:#c4320a;font-weight:700}
+.scr .qn:hover b,.scr .lk:hover,.scr .ld:hover{filter:brightness(.93)}
+.scr .tip{margin:6px 0 0;font-size:11px;color:#8e8e93}
+.scr .drw span{cursor:pointer}
+.scr .lk{display:grid}.scr .ld{display:grid}
+.popbg{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.popbg[hidden]{display:none}
+.pop{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:82vh;overflow:auto;padding:22px 24px 16px;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.25);font-size:14px;line-height:1.6}
+.pop .px{position:absolute;right:12px;top:8px;border:0;background:none;font-size:26px;color:#8e8e93;cursor:pointer}
+.pop .pk{margin:0 0 4px;font-size:12px;color:#6e6e73;display:flex;align-items:center;gap:6px}.pop .pk i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pop h4{margin:0 0 4px;font-size:17px;line-height:1.45}
+.pop .who{margin:0 0 10px;color:#6e6e73;font-size:12.5px}
+.pop .pa{background:#f5f5f7;border-radius:10px;padding:8px 12px;margin:6px 0}.pop .pa b{display:block;font-size:12px;color:#0062cc}
+.pop blockquote{margin:10px 0 0;border-left:3px solid #0062cc;padding:4px 12px;color:#3a3a3c;font-size:13px;font-style:italic}
+.pop blockquote small{display:block;font-style:normal;color:#0062cc;margin-top:4px;cursor:pointer}
+.pop .pnav{display:flex;justify-content:space-between;margin-top:12px}.pop .pnav button{border:1px solid #d2d2d7;background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;cursor:pointer}
+.pop .fbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pop .fbar span{border:1px solid #d2d2d7;border-radius:99px;padding:2px 10px;font-size:12px}.pop .fbar .on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.pop .tr p{margin:0 0 10px;font-size:13.5px}.pop .tr .sp{display:block;font-size:12px}.pop .sp.ceo{color:#0062cc}.pop .sp.cfo{color:#5e5ce6}.pop .sp.an{color:#c4320a}
+.pop .tr .hl{background:#fff4e5;border-radius:8px;padding:6px 10px}.pop .qhead{font-size:12px!important;color:#6e6e73;border-top:1px solid #e5e5ea;padding-top:8px}.pop .tnote{color:#8e8e93;font-size:12px!important}
+@media(max-width:900px){.scr .c2{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.who div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.who b{display:block}
+.who .x{color:var(--bad);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="w" style="padding-top:clamp(28px,5vw,60px);padding-bottom:20px">
+<div class="sub">실적 레이더 · 개편 계획서 · 2026년 12월 15일 2판 · 석스님 22:03 "추천대로 진행" — 0단계 시작</div>
+<h1>발표가 나면 실적 한 장, 다음 장에 어닝콜.<br>둘이 완벽해진 뒤에 엮습니다</h1>
+<p class="lede">새로 모을 자료는 거의 없습니다. 숫자·분기 이력·회사 전망·어닝콜 문답은 이미 70~95% 모여 있는데, 한 칸을 채우는 원천이 5~10갈래로 덧대져 있고 화면이 그 순서를 그때그때 정합니다. 그래서 같은 숫자가 여러 번 나오고, 기준이 섞이고, 어닝콜 말이 숫자와 따로 놉니다. 회사·분기마다 기록 하나(원장)를 만들고, 분기 실적이 나오면 <b>첫 장에 가로형 한 장으로 펀더멘털 분석을 끝내고, 다음 장에 어닝콜을 정리</b>합니다. 이 두 장이 검수 기준을 통과한 뒤에야 둘을 엮어 분기 흐름과 산업 묶음을 만듭니다. 그리고 한 장이 바뀔 때마다 이 자료를 읽는 모든 앱(브리프·TOP100·석코노미·자산관리사)이 같은 순간에 최신으로 바뀌게 합니다.</p>
+<div class="steps s7" aria-label="일정">
+<div class="hot"><b>0단계</b>지난 결정 마무리<br><span class="sub">12/18 · 2일</span></div>
+<div class="hot"><b>1단계</b>회사·분기 원장<br><span class="sub">12/26 · 6일</span></div>
+<div class="hot"><b>2단계</b>1장 실적 한 장<br><span class="sub">1/2 · 5일</span></div>
+<div class="hot"><b>3단계</b>2장 어닝콜<br><span class="sub">1/7 · 3일</span></div>
+<div class="hot"><b>4단계</b>완벽 검수·고리 연결<br><span class="sub">1/9 · 2일</span></div>
+<div><b>5단계</b>135곳으로 넓히기<br><span class="sub">1/23 · 3일</span></div>
+<div><b>6단계</b>엮기: 흐름·묶음<br><span class="sub">2월 · 6일</span></div>
+</div>
+<p class="sub">파란 칸 = 1월 12일 실적 시즌(JPM·JNJ부터) 전에 끝낼 것. 처음엔 30곳만 제대로 만들고, 1월 27일 대형 기술주 발표 전까지 135곳으로 넓힙니다. 엮기는 두 장이 시즌 실전에서 검수를 통과한 뒤 2월에 합니다. 모두 약 27일 분량이고, 코드가 대부분이라 Claude API 추가 비용은 분기 5~10달러로 어림합니다.</p>
+</header>
+
+<nav class="scroll w" aria-label="목차">
+<a href="#decide">정한 것</a><a href="#mock">화면 시안</a><a href="#diag">지금 상태</a><a href="#struct">구조</a><a href="#ux">화면·탭</a><a href="#data">자료 구성</a><a href="#code">자동 수집 코드</a><a href="#logic">분석 로직</a><a href="#plan">작업 순서</a><a href="#council">협의 경과</a>
+</nav>
+
+<section class="band" id="decide"><div class="w">
+<h2>정한 것 다섯 — 추천안대로</h2>
+<p>12월 15일 22:03 석스님이 "추천대로 진행"으로 정하셨습니다. 아래 파란 글이 정해진 내용입니다.</p>
+<div class="dec"><span class="n">1</span><div><b>레이더의 정체성 문장을 바꿀지</b><br><span class="rec">추천: "분기 실적이 나오면 회사마다 실적 한 장과 어닝콜 한 장으로 '처음 산 논리가 아직 맞나'를 확인하게 하고, 그 장들이 완벽해진 뒤 묶어서 병목이 어디로 옮겼는지 보여 주는 장부."</span><br>12월 8일에는 "회사 카드는 재료일 뿐, 단위는 밸류체인 마디"로 정했습니다. 그 결정 때문에 코스트코의 핵심 한 줄이 '메모리 가격'이 되는 식으로 모든 회사를 AI 병목으로 읽게 됐습니다. 병목 판은 버리지 않고 회사 한 장 위에 얹는 보기 하나로 내리고, AI 체인 회사에만 병목 질문을 씁니다. 다른 안: 12/8 문장은 그대로 두고 회사 화면 순서만 바꿉니다(이 경우 코스트코 문제는 남습니다).</div></div>
+<div class="dec"><span class="n">2</span><div><b>처음 제대로 만들 30곳</b><br><span class="rec">추천: 1월 12~30일 발표 순서대로 + 체인 핵심 회사.</span> 시즌에 바로 쓰이는 회사부터 채워 매일 새 카드가 새 틀로 나오게 합니다. 다른 안: 시총 상위 30곳.</div></div>
+<div class="dec"><span class="n">3</span><div><b>"논리가 깨지는 조건"을 누가 적나</b><br><span class="rec">추천: 135곳 모두 코드가 같은 모양으로 기본 문턱 2~3개를 만들고(예: 다음 분기 AI 매출 전망이 얼마 아래, 총이익률이 얼마 아래), 석스님 개인 문턱은 비공개 장부에만 둡니다.</span> 공개 화면에서 무엇을 가졌는지 드러나지 않게 하려는 것입니다. 다른 안: 관심 회사만 석스님이 직접 적습니다.</div></div>
+<div class="dec"><span class="n">4</span><div><b>분기 표의 숫자 기준</b><br><span class="rec">추천: 흐름 표는 회계 기준(GAAP) 8분기, 조정 EPS는 별도 줄. 시장 예상과 견주는 칩만 조정 기준.</span> 지금은 보도자료 비GAAP 73%가 SEC 기준 69% 막대 옆에 붙어 '가짜 급등'이 생깁니다. 다른 안: 표 전체를 조정 기준으로(회사마다 정의가 달라 비교가 흔들립니다).</div></div>
+<div class="dec"><span class="n">5</span><div><b>'기업 분석' 탭을 없애고 탭을 셋으로 (회사를 누르면 1장 실적 → 2장 어닝콜)</b><br><span class="rec">추천: 없애고 회사 한 장의 서랍으로 넣습니다. 탭은 오늘 · 회사 · 산업 흐름.</span> 지금 기업 분석 탭은 옛 TOP100 화면을 통째로 띄울 뿐 레이더 자료와 이어지지 않습니다. 다른 안: 탭은 두고 회사 화면에서 링크만 겁니다.</div></div>
+</div></section>
+
+<section class="band" id="mock" style="background:var(--soft)"><div class="w">
+<h2>1장 시안 — 브로드컴 4분기 실적</h2>
+<p>분기 실적이 나오면 먼저 보는 가로형 한 장입니다. 10-Q·10-K·보도자료 숫자만으로 펀더멘털 분석을 이 한 장에서 끝내고, 어닝콜은 다음 장으로 넘깁니다. 아이패드 프로 13인치 가로 한 화면에 들어가도록 짰습니다. 숫자는 지금 레이더에 들어 있는 실제 값(SEC·보도자료·어닝콜)이고, 아래 '판단 재료' 다섯 칸의 값 중 추정치 변화·말 맞힘 적중률·선행 PER·깨지는 조건 문턱은 모양을 보여 드리려 넣은 예시입니다.</p>
+<div class="ipad"><div class="scr">
+<div class="top"><b style="font-size:15px">실적 레이더</b><div class="tabs"><span>오늘</span><b>회사</b><span>산업 흐름</span></div><span style="margin-left:auto;color:#8e8e93;font-size:12.5px">회사 찾기</span></div>
+<div class="hd"><span class="nm">브로드컴</span><span style="color:#6e6e73">AVGO · FY2026 4분기 · 12/9 발표 · 다음 발표 3월 초(추정)</span><span style="margin-left:auto;font-size:12.5px;color:#6e6e73">발표 다음 날 <b style="color:#1a7f37">+2.0%</b>(시장 대비 +4.9%) · 지금까지 <b style="color:#1a7f37">+10.0%</b></span></div>
+<div class="mix" aria-label="매출 구성"><span style="width:63%;background:#0062cc"></span><span style="width:12%;background:#7fb0e6"></span><span style="width:25%;background:#c7c7cc"></span></div>
+<div class="mixl"><span>■ AI 반도체 63% · 223억 달러</span><span>■ 기타 반도체 12%</span><span>■ 인프라 소프트웨어 25%</span></div>
+<div class="con"><p>AI 반도체 매출 223억 달러(+245%), 다음 분기 전망 387억 달러. 다만 고객사 잔존가치보증이 15억에서 500억 달러로 커질 예정이라 새 위험이 생겼습니다.</p>
+<span class="chip">매출 vs 예상 <i style="color:#ff8a6a">−0.5%</i></span><span class="chip">조정 EPS vs 예상 <i style="color:#7ee29b">+0.5%</i></span><span class="chip">다음 분기 전망 vs 예상 <i>자료 대기</i></span></div>
+<div class="kpih"><b style="color:#1d1d1f">이 회사에서 봐야 할 숫자</b> · 매출·EPS는 위 칩과 표에 · 아래 넷은 브로드컴용으로 고른 것(AI 칩 틀)</div>
+<div class="kpi">
+<div><b>AI 반도체 매출</b><span class="v">223억</span>전년 대비 +245% · 매출의 63%</div>
+<div><b>다음 분기 AI 전망</b><span class="v">260억</span>회사가 처음 낸 숫자</div>
+<div><b>FY2027 AI 매출 전망</b><span class="v">1,250억</span>지난 콜 1,150억 → +8.7%</div>
+<div><b>고객 잔존가치보증</b><span class="v" style="color:#c4320a">15억 → 500억</span>FY27 말 예정 · 새 위험</div>
+</div>
+<div class="mid">
+<div>
+<svg id="ch" width="100%" height="190" role="img" aria-label="분기 매출과 전년 대비 성장률"></svg>
+<div class="scroll"><table class="tbl" id="qt"></table></div>
+<div style="font-size:11px;color:#8e8e93;padding:4px 0 0">흐린 칸 = 보도자료 숫자(10-Q 전 잠정) · 막대·표는 같은 기준끼리만 잇습니다</div>
+</div>
+<div class="why">
+<div><b>부문</b><br>반도체 265억(+140%) · 그중 AI 223억(+245%) · 비AI 43억(전 분기 +3%) · 인프라 소프트웨어 89억(+28%)</div>
+<div><b>현금·재무</b><br>영업으로 번 돈 중 남은 현금 133억 = 매출의 38% · 설비투자 9.5억 · 현금 286억 · 이번 분기 부채 23억 상환</div>
+<div><b>재고·수주</b><br>재고 57억(+12억), 재고일수 59→57일 · 고객 잔존가치보증 15억 → FY27 말 500억 예정 <span style="color:#c4320a">새 위험</span></div>
+<div><b>회사 전망</b><br>1분기 매출 387억 · AI 260억 · FY2027 AI 1,150 → 1,250억(+8.7%) · 지난 약속: 4분기 348억 → 354억(넘음)</div>
+<div style="border:0;color:#0062cc">2장 어닝콜 보기 ›</div>
+</div>
+</div>
+<div class="judge">
+<div><b>추정치 방향</b><span class="v" style="color:#1a7f37">↑ +6%</span>내년 EPS 예상, 발표 뒤 30일<span class="st">예시 값 · 애널리스트 n명</span></div>
+<div><b>이익의 질</b><span class="v">재고 59→57일</span>현금흐름 133억 = 매출의 38%<span class="st">확정 · 자기 과거 대비 양호</span></div>
+<div><b>말 맞힘</b><span class="v">4/4 분기</span>이번 분기 +1.7% 넘김<span class="st">예시 값 · 4분기 미만이면 점수 없음</span></div>
+<div><b>주가에 담긴 것</b><span class="v">선행 PER 상위 20%</span>자기 5년 범위 안<span class="st">예시 값 · 해석 문장 없음</span></div>
+<div><b>논리가 깨지는 조건</b><span class="v" style="color:#c4320a">1개 위협</span>AI 매출 전망 하향 · 총이익률 &lt;70%(조정)<span class="st">예시 문턱</span></div>
+</div>
+<div class="drw"><span>회사 소개·사업 구조 ▸</span><span>전망 전체 목록 ▸</span><span>10-Q·10-K 원문 쪽수 ▸</span><span>산업 흐름 속 위치: AI 칩 마디 ▸</span></div>
+</div></div>
+<h3>2장 시안 — 같은 분기 어닝콜, 한눈에 보고 눌러서 깊이</h3>
+<p>첫 화면에는 그림 세 개와 한 줄만 둡니다. 애널리스트 질문 10개가 어디로 몰렸고 어디서 숫자 없이 넘어갔는지, 경영진의 말이 1장의 어느 숫자를 설명하는지, 회사 전망이 어떻게 움직였는지입니다. 자세한 것은 누르면 팝업으로 뜹니다. <b>아래 시안의 동그라미·줄·단추를 직접 눌러 보세요.</b> 어닝콜 전문도 팝업에서 그대로 읽습니다.</p>
+<div class="ipad"><div class="scr">
+<div class="top"><b style="font-size:15px">실적 레이더</b><div class="tabs"><span>오늘</span><b>회사</b><span>산업 흐름</span></div><span style="margin-left:auto;color:#0062cc;font-size:12.5px">‹ 1장 실적</span></div>
+<div class="hd"><span class="nm">브로드컴 어닝콜</span><span style="color:#6e6e73">12/9 · FY2026 4분기 · CEO 혹 탄, CFO 에이미 튜너 · 질문 10개 · 7,568단어</span><button class="tbtn" data-pop="full" style="margin-left:auto">전문 보기</button></div>
+<div class="con"><p>수요가 공급을 넘는다는 말을 숫자로 받쳤다(AI 223억, 전망 상향). 질문 10개 중 4개가 2028년이었고, 그중 하나와 이익률 하나는 숫자 없이 넘어갔다.</p></div>
+<div class="c2">
+<div class="pn"><b class="pt">질문 10개, 어디로 몰렸나</b>
+<div class="qbar"><span style="flex:4;background:#c4320a">2028 AI 매출 4</span><span style="flex:2;background:#e8835f">이익률 2</span><span style="flex:2;background:#1a7f37">XPU 고객 2</span><span style="flex:2;background:#8e8e93">기타 2</span></div>
+<div class="qmap"><button class="qn" style="--c:#1a7f37" data-pop="q1"><b>1</b></button><button class="qn" style="--c:#c4320a" data-pop="q2"><b>2</b></button><button class="qn" style="--c:#e8835f" data-pop="q3"><b>3</b></button><button class="qn" style="--c:#8e8e93" data-pop="q4"><b>4</b></button><button class="qn" style="--c:#c4320a" data-pop="q5"><b>5</b></button><button class="qn ev0" style="--c:#e8835f" data-pop="q6"><b>6</b><s>숫자 없음</s></button><button class="qn" style="--c:#c4320a" data-pop="q7"><b>7</b></button><button class="qn ev0" style="--c:#c4320a" data-pop="q8"><b>8</b><s>숫자 없음</s></button><button class="qn" style="--c:#8e8e93" data-pop="q9"><b>9</b></button><button class="qn" style="--c:#1a7f37" data-pop="q10"><b>10</b></button></div>
+<div class="lg"><span><i style="background:#c4320a"></i>2028</span><span><i style="background:#e8835f"></i>이익률</span><span><i style="background:#1a7f37"></i>XPU 고객</span><span><i style="background:#8e8e93"></i>기타</span><span><i class="dx0"></i>숫자 없이 넘어감 2</span></div>
+<p class="tip">번호 = 질문 순서. 누르면 질문·답·원문</p>
+</div>
+<div class="pn"><b class="pt">경영진의 말 → 1장의 숫자</b>
+<button class="lk" data-pop="l1"><span class="q">"수요가 공급 능력을 넘는다"</span><span class="ar">→</span><span class="mt">매출 +97%<small>확인됨</small></span></button>
+<button class="lk" data-pop="l2"><span class="q">"웨이퍼·메모리·기판 매우 빠듯, 선급금으로 확보"</span><span class="ar">→</span><span class="mt">재고 +12억<small>확인됨</small></span></button>
+<button class="lk" data-pop="q3"><span class="q">"총이익률은 낮아져도 영업이익률은 오른다"</span><span class="ar">→</span><span class="mt">총이익률 67.7%<small>설명 맞음</small></span></button>
+<button class="lk" data-pop="q8"><span class="q">"2028년 모멘텀에 자신"</span><span class="ar">→</span><span class="mt na">숫자 없음<small>나중에 확인</small></span></button>
+<p class="tip">줄을 누르면 말한 대목 원문과 숫자의 출처(10-Q 쪽)</p>
+</div>
+<div class="pn"><b class="pt">회사 전망이 어떻게 움직였나</b>
+<button class="ld" data-pop="g1"><span class="ln">FY2027 AI 매출</span><span class="st"><i style="width:92%"></i><em>1,150억</em></span><span class="st"><i style="width:100%;background:#0062cc"></i><em>1,250억 ↑</em></span></button>
+<button class="ld" data-pop="g1"><span class="ln">4분기 AI 매출</span><span class="st"><i style="width:84%"></i><em>전망 217억</em></span><span class="st"><i style="width:86%;background:#1a7f37"></i><em>실제 223억 ✓</em></span></button>
+<button class="ld" data-pop="g1"><span class="ln">다음 분기 AI</span><span class="st"><i style="width:0"></i><em style="color:#8e8e93;text-shadow:none">—</em></span><span class="st"><i style="width:100%;background:#0062cc"></i><em>260억 처음</em></span></button>
+<div class="lg" style="margin-top:4px"><span><i style="background:#aeaeb2"></i>지난 콜</span><span><i style="background:#0062cc"></i>이번 콜</span><span><i style="background:#1a7f37"></i>실제가 전망을 넘음</span></div>
+<div class="ev" style="margin-top:8px"><b>지난 콜과 달라진 말</b><span class="nw">처음</span> 잔존가치보증 위험을 숫자로(15억 → 500억)<br><span class="up">강해짐</span> 공급 부족 "빠듯" → "매우 빠듯"</div>
+</div>
+</div>
+<div class="drw"><span data-pop="prep">준비 발언 요지 8개 ▸</span><span data-pop="q1">질문 10개 하나씩 넘기기 ▸</span><span data-pop="full">어닝콜 전문(영어 원문·화자별) ▸</span></div>
+</div></div>
+<div class="popbg" id="popbg" hidden><div class="pop" role="dialog" aria-modal="true"><button class="px" aria-label="닫기">×</button><div id="popin"></div><div class="pnav"><button data-step="-1">‹ 이전 질문</button><button data-step="1">다음 질문 ›</button></div></div></div>
+<template id="q1"><p class="pk"><i style="background:#1a7f37"></i>질문 1 · XPU 고객</p><h4>프런티어 모델 고객 4곳이 모두 남의 칩 대신 자기 칩(XPU)을 만든다는 뜻인가?</h4><p class="who">블레인 커티스 · 제프리스</p><div class="pa"><b>회사 답(요지)</b>"최첨단 모델을 지키려면 결국 자기 가속기를 갖게 된다." 원칙으로 길게 답함.</div><div class="pa"><b>1장 숫자와 연결</b>AI 반도체 매출 223억</div><blockquote>Yes, we've always said if you have a frontier model that's state-of-the-art... you eventually, sooner or later, want to have your own AI compute accelerator.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q2"><p class="pk"><i style="background:#c4320a"></i>질문 2 · 2028 AI 매출</p><h4>2028년 전망에 얼마나 자신 있나?</h4><p class="who">조지프 무어 · 모건스탠리</p><div class="pa"><b>회사 답(요지)</b>2027년 데이터센터 부지는 대부분 확정, 고객에게 위치를 보고받고 선급금도 받는다. 2028년 숫자는 다시 말하지 않음.</div><div class="pa"><b>1장 숫자와 연결</b>재고 +12억 · 선급금</div><blockquote>A lot of these sites... are pretty much, very much locked in... we even require customers to make prepayments towards it.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q3"><p class="pk"><i style="background:#e8835f"></i>질문 3 · 이익률</p><h4>다음 분기 총이익률이 71%로 내려가는데 영업이익률은?</h4><p class="who">벤 라이체스 · 멜리우스</p><div class="pa"><b>회사 답(요지)</b>AI 비중이 커져서 생기는 단순한 계산이고, 영업이익률은 오른다.</div><div class="pa"><b>1장 숫자와 연결</b>총이익률 67.7%</div><blockquote>If we do simple math... more and more AI revenue, which, as you know, is just growing very strongly.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q4"><p class="pk"><i style="background:#8e8e93"></i>질문 4 · 기타</p><h4>네트워크 칩(토마호크) 수요와 랙당 매출은?</h4><p class="who">할런 수 · JP모건</p><div class="pa"><b>회사 답(요지)</b>토마호크 6은 역대 가장 빠르게 늘고, 7세대는 내년 말 출시해 더 빠를 것.</div><div class="pa"><b>1장 숫자와 연결</b>부문: 반도체 265억</div><blockquote>Tomahawk 6... it's ramping faster than you've ever seen.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q5"><p class="pk"><i style="background:#c4320a"></i>질문 5 · 2028 AI 매출</p><h4>FY2028 AI 매출 2,300억·EPS 30달러 그대로인가? 프런티어 연구소 투자가 꺾이면?</h4><p class="who">비벡 아리아 · BofA</p><div class="pa"><b>회사 답(요지)</b>질문 뒷부분부터 답함. 잔존가치보증 고객은 2곳뿐이고 신중하게 골랐다. 2,300억을 다시 확인하지는 않음.</div><div class="pa"><b>1장 숫자와 연결</b>잔존가치보증 15억→500억</div><blockquote>We have only two customers that... we have been thoughtful, careful, and prudent before we step up to backstop partially through RVG.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q6"><p class="pk"><i style="background:#e8835f"></i>질문 6 · 이익률 · <b style="color:#c4320a">숫자 없이 넘어감</b></p><h4>총이익률 말고, 영업이익률이 얼마나 더 좋아지나?</h4><p class="who">스테이시 라스곤 · 번스타인</p><div class="pa"><b>회사 답(요지)</b>"영업이익률을 유지하는 데 자신 있다"는 한 문장. 숫자 없음.</div><div class="pa"><b>1장 숫자와 연결</b>영업이익률 — 숫자 없음</div><blockquote>We feel good about maintaining operating margin.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q7"><p class="pk"><i style="background:#c4320a"></i>질문 7 · 2028 AI 매출</p><h4>2028 전망은 자금·인허가가 끝난 사업만 넣은 것인가? 회사가 돈을 대 주나?</h4><p class="who">칼 애커먼 · BNP파리바</p><div class="pa"><b>회사 답(요지)</b>자금 지원은 신중하게 하고, 부지를 하나하나 추적한다. "매우 편안하다."</div><div class="pa"><b>1장 숫자와 연결</b>현금 286억</div><blockquote>We provide financing in a very careful, judicious manner... we feel very, very comfortable with where these things are headed.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q8"><p class="pk"><i style="background:#c4320a"></i>질문 8 · 2028 AI 매출 · <b style="color:#c4320a">숫자 없이 넘어감</b></p><h4>2,300억을 다시 확인한 것인가, 아니면 올린 것인가?</h4><p class="who">조슈아 부할터 · TD코웬</p><div class="pa"><b>회사 답(요지)</b>"그 질문엔 답하지 않겠다. 몇 번을 말해야 하나." 숫자 없음.</div><div class="pa"><b>1장 숫자와 연결</b>FY2028 AI — 숫자 없음</div><blockquote>I'm not answering that question. I said what I said in many ways. How many ways do you want me to say it?<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q9"><p class="pk"><i style="background:#8e8e93"></i>질문 9 · 기타</p><h4>배당 계산법이 바뀌었나? 현금흐름보다 덜 늘었다.</h4><p class="who">윌 스타인 · 트루이스트</p><div class="pa"><b>회사 답(요지)</b>배당은 해마다 정하고, 배당 말고도 주주에게 돌려주는 길이 있다.</div><div class="pa"><b>1장 숫자와 연결</b>현금흐름 133억</div><blockquote>We determined that it's not just dividends as the only way we return capital to shareholders.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="q10"><p class="pk"><i style="background:#1a7f37"></i>질문 10 · XPU 고객</p><h4>모델 회사는 왜 꼭 자기 칩(XPU)이 있어야 하나?</h4><p class="who">하시 쿠마르 · BMO</p><div class="pa"><b>회사 답(요지)</b>이유는 여럿. 모델 회사마다 알고리즘이 달라 거기 맞춘 칩이 필요하다.</div><div class="pa"><b>1장 숫자와 연결</b>AI 반도체 매출 223억</div><blockquote>Yeah, multiple reasons... Each of the model builders, frankly, are very great scientists.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="l1"><p class="pk">경영진의 말 → 1장의 숫자</p><h4>"수요가 공급 능력을 넘는다" → 매출 +97%</h4><div class="pa"><b>숫자</b>4분기 매출 354억 달러, 전년 대비 +97%(보도자료·10-K). AI 반도체 223억(+245%).</div><div class="pa"><b>판정</b>확인됨 — 말과 숫자가 같은 방향, 다음 분기 전망 387억도 같은 이야기.</div><blockquote>Consolidated revenue was a record $35.4 billion... <small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="l2"><p class="pk">경영진의 말 → 1장의 숫자</p><h4>"웨이퍼·메모리·기판 매우 빠듯" → 재고 +12억</h4><div class="pa"><b>숫자</b>재고 57억 달러(전 분기 +12억), 재고일수 59→57일. 고객 선급금 요구(콜 발언).</div><div class="pa"><b>판정</b>확인됨 — 재고가 늘었지만 일수는 줄어 '쌓인 것'이 아니라 '확보한 것'.</div><blockquote>Simply because supply wafers, memory, substrates. All been so tight and precious, we do not want to waste precious material.<small>원문 · 전문에서 이 자리로 ›</small></blockquote></template>
+<template id="g1"><p class="pk">회사 전망 사다리</p><h4>FY2027 AI 매출 전망: 1,150억 → 1,250억(+8.7%)</h4><div class="pa"><b>콜마다</b>9월 콜 1,150억 → 12월 콜 1,250억. 같은 항목·같은 기간끼리만 잇습니다.</div><div class="pa"><b>지난 약속을 지켰나</b>4분기 AI 전망 217억 → 실제 223억(+2.8% 넘음). 매출 전망 348억 → 실제 354억.</div><div class="pa"><b>새로 생긴 전망</b>1분기 AI 260억, 1분기 매출 387억.</div></template>
+<template id="prep"><p class="pk">준비 발언 요지 8개(CEO 4 · CFO 4)</p><h4>숫자가 있는 것만 앞에</h4><div class="pa"><b>1</b>4분기 매출 354억(+97%), 사상 최대 매출·영업이익.</div><div class="pa"><b>2</b>AI 반도체 223억(+245%), 다음 분기 260억 전망.</div><div class="pa"><b>3</b>FY2027 AI 매출 1,250억으로 올림.</div><div class="pa"><b>4</b>프런티어 모델 고객 수요가 공급을 넘음, 부품은 선급금으로 확보.</div><div class="pa"><b>…</b>나머지 넷(소프트웨어·현금·배당·잔존가치보증)은 실제 화면에서 같은 모양으로.</div></template>
+<template id="full"><p class="pk">어닝콜 전문 · 영어 원문 그대로 · 50턴</p><div class="fbar"><span class="on">전체</span><span>준비 발언</span><span>질문·답</span><span>질문 번호로 ▾</span><span>한글 풀이 켜기</span></div>
+<div class="tr"><p><b class="sp ceo">혹 탄 · CEO</b>Thank you, G. And thank you, everyone, for joining us today. Well, we delivered our fourth quarter 2026 results with record revenue, operating income, and earnings…</p>
+<p><b class="sp cfo">에이미 튜너 · CFO</b>Thank you, Hawk. Let me now provide additional detail on our Q4 and fiscal year 2026 financial performance. Consolidated revenue was a record $35.4 billion…</p>
+<p class="qhead">질문 8 · 2028 AI 매출 · 숫자 없이 넘어감</p>
+<p><b class="sp an">조슈아 부할터 · TD코웬</b>…Was that meant to reiterate the $230 billion and the gigawatt numbers that you outlined on that last call, or have those forecasts moved up…?</p>
+<p class="hl"><b class="sp ceo">혹 탄 · CEO</b>I'm not answering that question. I said what I said in many ways. How many ways do you want me to say it? You're really nitpicking. Thank you.</p>
+<p><b class="sp an">조슈아 부할터 · TD코웬</b>Can't urge to try. Thank you, Hawk.</p>
+<p class="tnote">시안에는 몇 대목만 넣었습니다. 실제 화면은 7,568단어 50턴 전부를 화자별 색으로 보여 주고, 질문 번호로 건너뛰며, 1장 숫자와 이어진 문장에는 밑줄을 긋습니다.</p></div></template>
+<p class="sub"><b>어닝콜 전문 팝업</b>: 녹취 원문은 저작권이 있어 공개 저장소(허브 화면)에 그대로 싣지 않는 것이 안전합니다. 그래서 화면에는 질문·답 요지와 짧은 인용만 두고, 전문은 서버의 잠금 주소(석스님만 여는 비밀번호 한 번)에서 비공개 장부의 녹취를 읽어 팝업으로 띄우는 길을 추천합니다. 그 전까지는 드라이브 원문(AI/경제 리포트함/어닝콜)으로 바로 가는 단추로 대신합니다.</p>
+<p class="sub">질문 10개의 순서·주제·답 요지와 원문 인용은 12/9 실제 녹취에서 옮겼습니다. '강해짐'의 표현 비교는 모양을 보여 드리려 넣은 예시입니다. 이 시안은 뮤즈·피클·안티그래비티(제미나이)에 보내 "의미가 한눈에 전달되는가"를 기준으로 피드백을 받는 중입니다.</p>
+<p class="sub">지금 화면에서 바뀌는 것: 맨 위를 차지하던 '산업 흐름 속 위치'는 서랍으로 내려가고, 큰 숫자 카드 4장·기본 지표 상자는 1장의 표 하나로, 좋은/나쁜/확인 세 칸과 문답은 2장으로 갑니다. 387억 달러 전망이 네 번 넘게 나오던 것이 한 번으로 줄고, 준비 발언 여덟 칸의 긴 글은 눌러서 펼칩니다. 휴대폰에서는 결론 → 표 → 설명 → 판단 재료 순으로 세로로 쌓입니다.</p>
+</div></section>
+
+<section class="band" id="kpi"><div class="w">
+<h2>회사마다 다른 '봐야 할 숫자'</h2>
+<p>매출과 EPS는 모든 회사에 똑같이 두고, 그 밑에 그 회사의 실적을 실제로 가르는 숫자 3~4개를 따로 띄웁니다. 수주 산업이면 수주 잔고, 설비를 깔아야 크는 회사면 설비투자, 구독 회사면 남은 계약 금액이 그 자리에 들어갑니다. 위 1장 시안의 파란 테두리 네 칸이 브로드컴의 예입니다.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>회사 유형(틀)</th><th>예</th><th>1장에 띄울 숫자 3~4개</th></tr></thead>
+<tbody>
+<tr><td>AI 칩·맞춤 칩</td><td>엔비디아·브로드컴·마벨</td><td>AI·데이터센터 매출, 다음 분기 AI 전망, 총이익률(같은 기준), 재고일수</td></tr>
+<tr><td>메모리</td><td>마이크론</td><td>HBM 매출·비중, D램·낸드 가격 변화(회사 발표 기준), 설비투자 전망, 재고일수</td></tr>
+<tr><td>파운드리</td><td>TSMC</td><td>첨단 공정(3·2나노) 매출 비중, 연간 설비투자 전망, 총이익률, 월 매출 추이</td></tr>
+<tr><td>반도체 장비</td><td>ASML·램리서치·AMAT</td><td>신규 수주·수주 잔고, 중국 매출 비중, 서비스 매출, 다음 분기 전망</td></tr>
+<tr><td>클라우드·빅테크</td><td>마이크로소프트·아마존·알파벳·메타</td><td>클라우드 매출 성장률, 설비투자(분기·연간 전망), 남은 계약 금액(RPO), AI 매출 언급치</td></tr>
+<tr><td>소프트웨어</td><td>오라클·세일즈포스·서비스나우</td><td>남은 계약 금액(RPO·cRPO), 구독 매출, 순매출유지율, 다음 분기 전망</td></tr>
+<tr><td>전력·데이터센터 설비</td><td>버티브·GE버노바·이튼</td><td>수주 잔고, 수주÷매출(북투빌), 데이터센터 비중, 영업이익률</td></tr>
+<tr><td>네트워크·광</td><td>아리스타·시에나·코히런트</td><td>AI 네트워크 매출, 수주 잔고·이연 매출, 총이익률, 상위 고객 비중</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>고르는 법</b>: 업종 틀에서 시작하고, 회사가 직접 핵심 지표로 공시하는 숫자(10-Q 경영진 논의·보도자료 표)가 있으면 그것을 앞에 둡니다. 처음 30곳의 숫자 정의는 클로드가 초안을 쓰고 계정 A가 검수해 원장에 회사별로 고정합니다. 바꾸면 바꾼 날과 이유를 남깁니다.</li>
+<li><b>원장</b>: 회사마다 <code>kpi</code> 정의(이름·단위·기준·원천 위치)를 두고, 매출·EPS처럼 8분기를 채웁니다. 회사가 정의를 바꾸면 선을 끊고 표시합니다. 숫자는 10-Q·10-K·보도자료에서 코드가 뽑고, 표에 없는 숫자(콜에서만 말한 HBM 비중 등)는 녹취에서 뽑아 '콜 발언' 꼬리표를 답니다.</li>
+<li><b>판단과 연결</b>: '이익의 질'과 '논리가 깨지는 조건'의 문턱도 이 숫자로 겁니다(예: 장비 회사는 수주÷매출이 두 분기 연속 1 밑). 2장의 '경영진의 말 → 1장의 숫자'도 이 칸들과 이어집니다.</li>
+<li><b>일정</b>: 1단계(원장, 12/26)에 30곳 정의와 8분기 채우기를 넣고, 2단계(1장, 1/2)에 화면 네 칸을 붙입니다. 전체 일정은 그대로입니다.</li>
+</ul>
+</div></section>
+
+<section class="band" id="diag"><div class="w">
+<h2>지금 상태: 재료는 있는데 붙어 있지 않습니다</h2>
+<p>오늘 화면 사진을 찍고, 화면에 들어 있는 자료를 회사별로 직접 셌습니다(명부 135곳, 최근 분기 카드 131곳).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>칸</th><th class="num">채운 곳</th><th>뜻</th></tr></thead>
+<tbody>
+<tr><td>매출 · 전년 대비 성장</td><td class="num">88% · 95%</td><td>기본 숫자는 거의 다 있음</td></tr>
+<tr><td>영업이익률 · 총이익률</td><td class="num">85% · 75%</td><td>있지만 출처 표시가 없는 곳이 83곳</td></tr>
+<tr><td>GAAP EPS · 조정 EPS</td><td class="num">74% · 63%</td><td>EPS 칸 이름이 넷으로 갈려 기준이 섞일 수 있음</td></tr>
+<tr><td>회사 전망 · 어닝콜 문답</td><td class="num">77% · 73%</td><td>녹취 정리본 443개, 107곳, 대부분 4분기씩</td></tr>
+<tr><td>분기 이력</td><td class="num">8분기 110곳</td><td>23곳은 0분기. 화면엔 작은 회색 막대로만 나옴</td></tr>
+<tr><td>지난 약속 대 실제</td><td class="num">46%</td><td>빈칸이 화면에 "말한 것 – → 한 것 –"로 노출</td></tr>
+<tr><td><b>시장 예상 대비</b></td><td class="num"><b>2~4%</b></td><td>발표 직전 컨센서스는 103곳 모아 두고 화면엔 6곳만 붙음. 그중 3곳은 발표 뒤에 받은 값이라 쓸 수 없음</td></tr>
+</tbody></table></div>
+<h3>'정리 안 된 창고'의 뿌리 넷</h3>
+<div class="grid">
+<div class="card"><b class="t">한 칸에 원천이 여러 갈래</b>매출 칸 하나를 SEC, 보도자료, 야후, 검증판, 옛 시험판, TOP100 표가 차례로 덮어씁니다. 그 순서를 화면 빌드(v2_build)가 그때그때 정합니다. DELL의 성장률 103.4%는 자료 안에 10번 들어 있습니다.</div>
+<div class="card"><b class="t">기준이 꼬리표 없이 섞임</b>순매출과 총매출, GAAP와 조정이 같은 줄에 붙습니다. 코스트코 총이익률 11.2%(상품 기준) 옆 막대는 12.7~13.1%(총매출 기준)라 '2%p 급락'처럼 보였습니다.</div>
+<div class="card"><b class="t">어닝콜이 숫자와 따로 놂</b>"총이익률이 왜 내려갔나"의 답이 숫자에서 두 화면 아래 글 벽 속에 있습니다. 회사 소개는 아예 다른 탭(옛 TOP100 화면을 띄운 것)에 있습니다.</div>
+<div class="card"><b class="t">지우기로 한 판정이 살아 있음</b>12월 8일에 '좋아짐·나빠짐' 태그와 개수형 판정을 빼기로 했는데, 코드 세 곳에 그대로 남아 오늘 브로드컴 화면에도 '좋아짐'이 찍힙니다. EPS가 2%만 넘어도 '상회'라서 거의 모든 회사가 좋게 나옵니다.</div>
+</div>
+<p class="sub">마지막 항목은 2026년의 '실적이 좋으면 주가도 좋다'는 함정을 코드가 그대로 되풀이한다는 뜻이라, 0단계에서 가장 먼저 지웁니다.</p>
+</div></section>
+
+<section class="band" id="struct"><div class="w">
+<h2>구조: 회사 한 장 → 분기 흐름 → 산업 묶음</h2>
+<p>석스님이 말씀하신 점·선·면을 그대로 따르되, 각 층이 아래층만 읽게 해 서로 덧대지 않게 합니다. 엮기(분기 흐름·산업 묶음)는 두 장이 검수를 통과한 뒤에 시작합니다.</p>
+<div class="grid">
+<div class="card"><b class="t">바닥: 회사·분기 원장</b>회사 하나·분기 하나 = 기록 하나. 숫자마다 값·단위·기준(GAAP/조정)·범위(순/총/부문)·출처·받은 날이 붙습니다. 컨센서스는 발표 전날 값으로 얼려 두고, 회사 전망은 절대 기간("FY2027 1분기")으로 적습니다. 화면은 이 원장만 읽습니다.</div>
+<div class="card"><b class="t">1장 실적 · 2장 어닝콜(점)</b>1장: 머리 · 결론 한 줄과 시장 예상 칩 셋 · 회사별 핵심 숫자 3~4칸 · 8분기 표와 그래프 · 부문·현금·재고·전망 · 판단 재료 다섯 칸. 2장: 콜 한 줄 · 질문 지도 · 말→숫자 · 전망 사다리 · 달라진 말을 그림으로 한 화면에, 질문별 답·원문·준비 발언·어닝콜 전문은 눌러서 팝업으로. 칸마다 자료 상태(확정/잠정/부족)를 달고, 부족하면 문장을 쓰지 않습니다.</div>
+<div class="card"><b class="t">분기 흐름(선)</b>한 회사 안에서 다섯 가지를 잇습니다. 성장이 빨라지나·꺾이나, 회사 전망이 콜마다 어떻게 바뀌었나, 지난 전망을 맞혔나(4~8분기 적중률), 어닝콜 발언이 어느 숫자 얘기인가, 애널리스트 내년 추정치가 오르나 내리나.</div>
+<div class="card"><b class="t">산업 묶음(면)</b>섹터·테마·AI 체인 마디로 묶습니다. 같은 분기에 3곳 이상, 시총 기준 절반 이상이 발표했을 때만 결론 문장을 쓰고, '몇 월 기준, 아직 안 나온 곳 n곳'과 '이 판단이 틀렸다는 가장 강한 증거 하나'를 늘 붙입니다. 지금의 병목 판은 여기 들어갑니다.</div>
+</div>
+</div></section>
+
+<section class="band" id="ux"><div class="w">
+<h2>화면·탭: 다섯 탭을 셋으로</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>새 탭</th><th>들어가는 것</th><th>지금 탭에서</th></tr></thead>
+<tbody>
+<tr><td><b>오늘</b></td><td>이번 주 발표와 새로 들어온 분석을 한 달력에(지금은 12월 달력이 두 개 겹침), 아래에 최근 발표 회사의 결론 한 줄 카드</td><td>발표 일정 + 어닝콜</td></tr>
+<tr><td><b>회사</b></td><td>찾기·업종 거르기·최근 발표순. 누르면 회사 한 장</td><td>전체 회사 + 기업 분석</td></tr>
+<tr><td><b>산업 흐름</b></td><td>섹터·테마·체인 묶음과 병목 판. 회사 한 장의 서랍에서도 들어옴</td><td>병목 판</td></tr>
+</tbody></table></div>
+<ul>
+<li>탭이 셋이면 휴대폰에서 '전체 회사'가 '전'으로 잘리던 문제가 사라집니다.</li>
+<li>같은 사실이 한 화면에 두 번 나오면 빌드가 멈추는 검사를 회사 한 장에도 겁니다.</li>
+<li>단위 코드(USD_B 같은 것)·빈칸 표시("–")·"질문 0개"가 화면에 나오지 않게, 비면 사유 한 줄만 둡니다.</li>
+<li>양쪽 정렬은 그대로 쓰되, 서른 자가 안 되는 좁은 칸만 왼쪽 정렬로 둡니다. 지금 좁은 세 칸에서 글자 사이가 크게 벌어집니다(석스님 확인 필요한 작은 예외).</li>
+</ul>
+</div></section>
+
+<section class="band" id="data"><div class="w">
+<h2>자료 구성: 원천은 그대로, 순서는 고정</h2>
+<p>숫자는 <b>10-Q XBRL &gt; 8-K 보도자료 표(잠정) &gt; 콜에서 말한 숫자 &gt; 야후(메움 표시)</b> 순서 하나로만 고릅니다. 기준이 다르면 같은 칸에 넣지 않습니다.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>원천</th><th>맡길 일</th><th>비용</th><th>조심할 것</th></tr></thead>
+<tbody>
+<tr><td>SEC XBRL·10-Q</td><td>GAAP 원장 1순위. 9분기 → 13분기로 늘림</td><td>0</td><td>회사 고유 태그, 외국 기업은 분기 자료 없음</td></tr>
+<tr><td>SEC 8-K 보도자료</td><td>발표 당일 숫자·조정 EPS·회사 전망</td><td>뽑기만 몇 센트</td><td>표 모양이 회사마다 다름</td></tr>
+<tr><td><b>TipRanks 서버 API(월 50회)</b></td><td>이미 도는 tr_assets(174종목 4회 묶음)에서 컨센서스·목표가·실적일을 읽기만(추가 0회) + 실적 뒤 tr-event 등급 변경을 1장 '추정치 방향' 칸에</td><td>보유 키</td><td>한 달 50회를 브리프·석코노미와 나눠 씀. 시즌 몫은 전략실에 문의 중</td></tr>
+<tr><td>Finnhub</td><td>발표일, 매출·EPS 컨센서스(발표 전날 얼림)</td><td>무료</td><td>EPS가 조정 기준이라 꼬리표 필수</td></tr>
+<tr><td>yfinance</td><td>내년 EPS 추정치 변화(7·30일), 애널리스트 수</td><td>0</td><td>비공식이라 막힐 수 있음. 보조만</td></tr>
+<tr><td>Finviz Elite(보유)</td><td>실적일 확정 여부, 다음 분기 EPS 예상 교차 확인</td><td>이미 냄</td><td>지금 내보내기에 서프라이즈 열 없음, 열 구성 확인</td></tr>
+<tr><td>Alpha Vantage·Equibles</td><td>어닝콜 녹취(지금처럼)</td><td>무료·서버 몫</td><td>하루 한도, 문답 없는 곳 38곳</td></tr>
+<tr><td>Roic 커넥터</td><td>녹취 빈칸을 사람 손으로만(회사당 최근 2콜)</td><td>무료</td><td>무료 판은 연간 재무만, 서버 키 없음</td></tr>
+<tr><td>TipRanks 커넥터</td><td>자동 수집엔 쓰지 않음(사람 손 확인만)</td><td>—</td><td>커넥터는 월 10회, 서버 API와 별개</td></tr>
+<tr><td>제미나이(agy)</td><td>16~30위 10-Q 정독, 긴 원문 뽑기 교차 확인</td><td>구독</td><td>출력 검사 필요</td></tr>
+</tbody></table></div>
+<p class="sub">TipRanks는 서버 API 키(월 50회)가 따로 있어서, 이미 받아 두는 174종목 요약을 읽는 것만으로 컨센서스 교차 확인이 추가 비용 없이 됩니다. 실적 시즌에 레이더 몫을 더 받을 수 있는지는 전략실에 물었습니다.</p>
+</div></section>
+
+<section class="band" id="code"><div class="w">
+<h2>자동 수집 코드: 사이에 원장 층 하나를 끼웁니다</h2>
+<div class="steps s5">
+<div><b>모으기</b>지금 것 유지<br><span class="sub">sec_numbers · watch · press_eps · consensus · collect</span></div>
+<div class="hot"><b>원장 만들기</b>새 q_ledger.py<br><span class="sub">우선순위대로 합치고 꼬리표</span></div>
+<div class="hot"><b>검증</b>coverage 흡수<br><span class="sub">기준·분기 어긋나면 실패</span></div>
+<div class="hot"><b>분석</b>q_lines · q_planes<br><span class="sub">흐름·전망·말 맞힘·묶음</span></div>
+<div><b>화면</b>v2_build가 원장만 읽음<br><span class="sub">radar-rebuild 그대로</span></div>
+</div>
+<ul>
+<li><b>원장 위치</b>: 비공개 seoks-ledger <code>radar/q/&lt;티커&gt;/&lt;회계분기&gt;.json</code>, 공개해도 되는 숫자만 허브에 사본.</li>
+<li><b>버릴 것</b>: 판정 함수 셋과 태그 글, 1차 시험판 잔재(build.py·render.py·preview.html·old8), 회사 전망 세 갈래 중 둘, 기업 분석 탭의 옛 화면 띄우기, 발표 뒤 받은 컨센서스로 만든 대비 값.</li>
+<li><b>어닝콜 연결</b>: 녹취에서 사실을 뽑을 때(api_card) 사실마다 어느 숫자 얘기인지 열쇠(매출·총이익률·EPS·설비투자·부문명)를 함께 답니다. 추가 호출 없이 지금 추출 틀을 넓히는 일입니다.</li>
+<li><b>연결된 곳 전부 최신으로</b>: 원장의 한 회사·분기가 바뀌면 그 자리에서 '바뀐 회사 목록'을 내고, 이것을 읽는 작업(브리프 실적 칸·TOP100 실적 칸·석코노미·자산관리사 판단 재료·가설 카드)이 정시를 기다리지 않고 바로 다시 돕니다. 전략실의 금융 고리 표(flow_graph)에서 지금 '시각만'으로 깨는 레이더 읽기 작업들을 '바로 이어짐'으로 옮기는 일이고, 바꾼 것은 모두 전략실에 알려 알고리즘 점검을 받습니다.</li>
+<li><b>지키기</b>: 지금처럼 화~토 04:20~08:45에는 쓰지 않고, 회사 수가 10% 넘게 줄면 올리지 않고 전략실에 편지.</li>
+</ul>
+</div></section>
+
+<section class="band" id="logic"><div class="w">
+<h2>분석 로직: 코드가 재고, AI는 한 줄만 씁니다</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>무엇</th><th>규칙</th><th>누가</th></tr></thead>
+<tbody>
+<tr><td>성장 흐름</td><td>최근 3분기 중 2번 넘게 성장률이 오르면 빨라짐. 비교는 그 회사 자신의 과거</td><td>코드</td></tr>
+<tr><td>이익의 질</td><td>총이익률 ±1%p(같은 기준), 재고일수 +10일, 영업현금흐름÷순이익, 수주잔고 성장과 매출 성장의 방향, 일회성 표시</td><td>코드(일회성 문장만 API)</td></tr>
+<tr><td>시장 예상 대비</td><td>발표 전날 얼린 컨센서스와 비교. <b>다음 분기 회사 전망 대 컨센서스</b>를 가장 앞에. 실적은 넘었는데 전망이 밑돌면 '실적 좋고 전망 약함'(세일즈포스 사례). 평소에 넘기던 폭을 빼고 봄</td><td>코드</td></tr>
+<tr><td>전망 변화</td><td>같은 항목·같은 기간 전망을 콜마다 이어 "1,150→1,250억(+8.7%)"</td><td>코드(항목 이름 맞추기만 API)</td></tr>
+<tr><td>말 맞힘</td><td>범위 위 넘음 / 안 / 아래 못 미침, 4~8분기 적중률과 평균 오차. 2분기 미만이면 점수 없음</td><td>코드</td></tr>
+<tr><td>주가에 담긴 것</td><td>선행 PER의 자기 5년 범위 내 위치, 발표 전 30일 수익률, 발표 뒤 5일 시장 대비. 숫자만, 해석 문장 없음</td><td>코드</td></tr>
+<tr><td>논리가 깨지는 조건</td><td>문턱 2~3개를 처음에 고정 저장, 분기마다 지킴/위협/깨짐. 문턱을 바꾸면 이력 남김</td><td>코드(문턱 초안만 API)</td></tr>
+<tr><td>결론 한 줄</td><td>원장 표를 주고 "주가·추정치를 가장 크게 움직일 사실 하나"를 고르게 함. 병목 질문은 AI 체인 회사에만</td><td>서버 Claude API</td></tr>
+<tr><td>산업 묶음</td><td>개수 대신 시총 가중 중앙값과 회사 이름·값. 표본 규칙 못 채우면 '아직 판단 불가'</td><td>코드 + 엇갈림 문장만 API</td></tr>
+</tbody></table></div>
+<p><b>사후 검증</b>: 4단계(1월 9일)에 지난 4분기의 흐름 신호를 60일 뒤 주가·추정치와 맞대 봅니다. 아무것도 예측하지 못한 신호는 화면에서 빼고, 시즌이 끝난 3월 초에 한 번 더 봅니다. 사례에 맞춰 규칙을 고치지 않고, 정해 둔 규칙대로 어떻게 나왔는지를 보여 드립니다.</p>
+</div></section>
+
+<section class="band" id="plan"><div class="w">
+<h2>작업 순서와 규모</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>단계</th><th class="num">일</th><th>기한</th><th>누가</th><th>끝났다고 보는 기준</th></tr></thead>
+<tbody>
+<tr><td>0. 지난 결정 마무리</td><td class="num">2</td><td>12/18</td><td>코드</td><td>판정 함수·태그 삭제, 발표 뒤 컨센서스 3곳 제거, 화면에 '좋아짐' 0건. 12/18 마이크론 발표 처리와 겹치지 않게 그 전에</td></tr>
+<tr><td>1. 회사·분기 원장</td><td class="num">6</td><td>12/26</td><td>코드(계정 B)</td><td>30곳×8분기, 표 6줄 + 회사별 핵심 숫자 3~4개 채움 95%·꼬리표 100%, 기준 충돌이면 빌드 실패, 모아 둔 컨센서스 전부 연결</td></tr>
+<tr><td>2. 1장 실적 한 장</td><td class="num">5</td><td>1/2</td><td>코드 + 계정 A 검수</td><td>30곳 새 틀, 13인치 가로 한 화면 사진 통과(실제 글꼴), 같은 숫자 두 번 0건, 폰 세로 확인</td></tr>
+<tr><td>3. 2장 어닝콜</td><td class="num">3</td><td>1/7</td><td>코드 + 서버 API</td><td>30곳, 발언마다 1장 숫자 꼬리표, 인용 원문 대조 100%, 문답 없는 곳은 사유 한 줄</td></tr>
+<tr><td>4. 완벽 검수·고리 연결</td><td class="num">2</td><td>1/9</td><td>코드 + 계정 A·아스트라 검토</td><td>숫자 원문 대조 표본 30곳 오류 0, 발표 전 컨센서스 자동 얼리기, 원장 바뀌면 연결 앱 바로 다시 돎(전략실 알고리즘 점검 통과)</td></tr>
+<tr><td>5. 135곳으로 넓히기</td><td class="num">3</td><td>1/23</td><td>코드</td><td>135곳, 13분기 백필, 옛 화면과 나란히 비교 끝</td></tr>
+<tr><td>6. 엮기: 분기 흐름·산업 묶음</td><td class="num">6</td><td>2월</td><td>코드 + API</td><td>두 장이 시즌 실전 검수를 통과한 뒤 시작. 숫자↔말 잇기·전망 사다리·말 맞힘·사후 검증, 표본 규칙 든 산업 묶음</td></tr>
+</tbody></table></div>
+<p class="sub">1월 12일 전에 0~4단계가 끝나야 이번 시즌의 '시장 예상 대비' 칸이 다시 오염되지 않습니다. 코드는 계정 B가 짜서 서버에서 돌리고(토큰 0), 화면 글 규칙과 최종 검수는 계정 A가 맡습니다. 회사 한 장 결론 한 줄과 어닝콜 사실 뽑기의 비용은 지금 카드 비용(분기 약 18달러)과 같고, 더해지는 것은 분기 5~10달러입니다.</p>
+</div></section>
+
+<section class="band" id="council"><div class="w">
+<h2>협의 경과</h2>
+<p>각 자리가 서로의 의견을 보지 않고 한 번씩 낸 뒤, 페이블이 의장으로 판정해 위 합의안을 만들었습니다.</p>
+<div class="who">
+<div><b>페이블 · 의장</b>합의안 작성, 사실 재확인(판정 코드가 살아 있음, SEC 9분기)</div>
+<div><b>오퍼스 1 · 회사 한 장·화면</b>블록 설계, 탭 셋, 기업 분석 흡수</div>
+<div><b>오퍼스 2 · 자료·코드</b>원장 모양, 원천 순서, 파이프라인·작업량</div>
+<div><b>아스트라 6.3 자리 · 판단 반론</b>판단 재료 여섯 칸, 표본 규칙, 판정 삭제<span class="x"> 대역: 오퍼스</span></div>
+<div><b>제미나이 자리 · 자료 사실 확인</b>채움 비율·되풀이 횟수·원천 갈래 집계<span class="x"> 대역: 소넷</span></div>
+<div><b>뮤즈·피클 자리 · 윤문·바깥 조사</b>이번 바퀴엔 빠짐<span class="x"> 대역 없음</span></div>
+</div>
+<p class="sub">이 작업 환경에서는 GPT(아스트라)·제미나이·뮤즈·피클에 닿을 길이 없어, 아스트라·제미나이 자리는 클로드가 그 역할로 대신 앉았고 뮤즈·피클은 빠졌습니다. 대안: 진행을 정하시면 이 계획서를 서버 통로로 아스트라에 판단 검토 한 번, 제미나이에 자료 확인 한 번 보내고, 2단계 화면 글은 뮤즈→피클 순으로 윤문을 맡기겠습니다.</p>
+<details><summary>합의 과정에서 버린 의견과 까닭</summary>
+<ul>
+<li>회사 화면에 12분기 표 전체 → 한 화면에 안 들어가 8분기 표 + 12분기 그래프로.</li>
+<li>정체성은 그대로 두고 화면 순서만 바꾸기 → 체인 밖 회사를 병목으로 읽는 문제가 남음.</li>
+<li>18일 동안 135곳을 한 번에 → 시즌 전에 못 끝남. 30곳 먼저.</li>
+<li>산업 묶음을 섹터 단순 중앙값으로 → '2곳짜리 마디 온도'가 다시 생김. 표본 규칙부터.</li>
+<li>판단 재료 여섯 칸만 두고 그래프는 빼기 → 분기 흐름이 없으면 '자기 과거 대비' 판단을 못 함.</li>
+<li>사후 검증을 맨 먼저 → 검증할 신호가 원장 뒤에야 나옴. 대신 판정 코드 삭제를 0단계로 당김.</li>
+<li>산 이유를 공개 화면에 → 보유가 드러나 비공개 장부로.</li>
+</ul></details>
+<p class="sub" style="margin-top:20px">근거: 오늘 찍은 레이더 화면(첫 화면·브로드컴·병목 판), 화면에 내장된 회사 자료 집계, 허브 core/radar 코드와 12/8 협의 최종안·12/12 품질 감사. 보유 종목·비중은 이 문서에 쓰지 않았습니다.</p>
+</div></section>
+
+<script>
+{
+const Q=[["24.4Q",14054,51.2,64.1,32.9,.90],["25.1Q",14916,24.7,68.0,42.0,1.14],["25.2Q",15004,20.2,68.0,38.8,1.03],["25.3Q",15952,22.0,67.1,36.9,.85],["25.4Q",18015,28.2,68.0,41.7,1.75],["26.1Q",19311,29.5,68.1,44.3,1.50],["26.2Q",22187,47.9,69.5,48.6,1.91],["26.3Q",29591,85.5,69.1,53.9,2.68],["26.4Q",35400,97.0,67.7,54.8,3.22]];
+const t=document.getElementById('qt');
+const rows=[["매출(억 달러)","순·GAAP",r=>Math.round(r[1]/100).toLocaleString()],["전년 대비","",r=>(r[2]>0?"+":"")+r[2].toFixed(0)+"%"],["총이익률","GAAP",r=>r[3].toFixed(1)+"%"],["영업이익률","GAAP",r=>r[4].toFixed(1)+"%"],["EPS","GAAP",r=>"$"+r[5].toFixed(2)],["조정 EPS","조정",(r,i)=>i==8?"$3.91":"·"]];
+const sl=Q.slice(1);
+t.innerHTML='<tr><th></th>'+sl.map(r=>'<th class="num">'+r[0]+'</th>').join('')+'</tr>'+rows.map(([n,d,f])=>'<tr><td class="lab">'+n+(d?'<span class="def">'+d+'</span>':'')+'</td>'+sl.map((r,i)=>'<td class="num'+(i==7?' pv':'')+'">'+f(r,i+1)+'</td>').join('')+'</tr>').join('');
+const svg=document.getElementById('ch');
+const draw=()=>{const W=svg.clientWidth||600,H=190,p=28,n=Q.length,bw=(W-p*2)/n,mx=36000;let s='';
+Q.forEach((r,i)=>{const h=(r[1]/mx)*(H-58),x=p+i*bw+bw*.18,y=H-26-h;s+=`<rect x="${x}" y="${y}" width="${bw*.64}" height="${h}" rx="3" fill="${i==n-1?'#7fb0e6':'#0062cc'}"/><text x="${x+bw*.32}" y="${H-10}" font-size="10.5" text-anchor="middle" fill="#8e8e93">${r[0]}</text><text x="${x+bw*.32}" y="${y-4}" font-size="10.5" text-anchor="middle" fill="#3a3a3c">${Math.round(r[1]/100)}</text>`});
+const pts=Q.map((r,i)=>[p+i*bw+bw*.5,22+(1-r[2]/100)*(H-80)]);
+s+=`<polyline points="${pts.map(a=>a.join(',')).join(' ')}" fill="none" stroke="#c4320a" stroke-width="2"/>`+pts.map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="2.6" fill="#c4320a"/>`).join('');
+s+=`<text x="${p}" y="12" font-size="11" fill="#6e6e73">막대 = 분기 매출(억 달러) · 선 = 전년 대비 성장률 · 마지막 분기는 보도자료 잠정</text>`;
+svg.innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+}
+</script>
+<script>
+(()=>{const bg=document.getElementById('popbg'),pin=document.getElementById('popin'),nav=bg.querySelector('.pnav');let cur=null;
+function open(id){const t=document.getElementById(id);if(!t)return;cur=id;pin.innerHTML=t.innerHTML;nav.style.display=/^q\d+$/.test(id)?'flex':'none';bg.hidden=false;bg.querySelector('.pop').scrollTop=0;
+pin.querySelectorAll('blockquote small').forEach(x=>x.onclick=()=>open('full'));}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pop]');if(el){e.preventDefault();open(el.dataset.pop);return}
+const st=e.target.closest('[data-step]');if(st&&cur){let n=+cur.slice(1)+ +st.dataset.step;if(n<1)n=10;if(n>10)n=1;open('q'+n);return}
+if(e.target===bg||e.target.closest('.px'))bg.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bg.hidden=true});})();
+</script>
+</body>
+</html>
