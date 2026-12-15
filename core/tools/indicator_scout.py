@@ -11,6 +11,7 @@
   python3 core/tools/indicator_scout.py collect [--check]  indicator-scout-collect — out/ 결과를 core/factors/scout/<YYYYMMDD>.json으로
                                                            (이미 풀·후보에 있는 것은 seen 표시, --check: 모을 것이 없으면 0)
 읽는 곳: B 실행기 상시 일감 core/b/STANDING-지표탐사.md — 새 후보마다 최근 1~2년 선행성 시험 → 통과하면 빠른 편입(그림자 지표·카드).
+B가 못 닿는 원천(census·eia·ercot·openrouter·fred·sec)이 섞인 묶음은 일감에 `- 실행: API`(서버 API 실행기, 12/15 수신기 판정).
 보내지 않는 것: 키·보유 종목·비중·계좌. 표준 라이브러리만.
 """
 import datetime as dt
@@ -182,8 +183,28 @@ def clean(c):
     return out
 
 
+# B 클라우드에서 프록시 403인 원천 — 후보 주소가 여기 걸리면 일감을 처음부터 `- 실행: API`로(서버 API 실행기).
+# 12/15 수신기 판정(B 결과 20261215-1830 제안 채택, B 회차 하나 절약). CHANNEL 2절과 같은 규칙.
+API_ONLY = ('census.gov', 'eia.gov', 'ercot.com', 'openrouter.ai', 'fred.stlouisfed.org', 'stlouisfed.org', 'sec.gov')
+
+
+def needs_api(c):
+    """후보의 url·evidence에 API_ONLY 도메인이 있으면 그 도메인을 돌려줌(없으면 '')."""
+    hosts = re.findall(r'https?://([^/\s)\]]+)', f'{c.get("url", "")} {c.get("evidence", "")}')
+    for h in hosts:
+        h = h.lower()
+        for d in API_ONLY:
+            if h == d or h.endswith('.' + d):
+                return d
+    return ''
+
+
 def b_order(day, rel, fresh):
-    """새 후보가 생기면 B 실행기 일감 한 장(코드가 씀, 토큰 0) — 같은 날 묶음엔 한 장만, 결과가 둘째로 와도 덧붙임."""
+    """새 후보가 생기면 B 실행기 일감 한 장(코드가 씀, 토큰 0) — 같은 날 묶음엔 한 장만, 결과가 둘째로 와도 덧붙임.
+    후보 하나라도 B가 못 닿는 원천(API_ONLY)이면 `- 실행: API` 줄을 넣어 서버 API 실행기가 바로 잡게 한다."""
+    blocked = sorted({d for d in (needs_api(c) for c in fresh) if d})
+    api_line = (f'- 실행: API ({"·".join(blocked)} — B 클라우드에서 프록시 403, CHANNEL 2절·12/15 수신기 판정)\n'
+                if blocked else '')
     inbox = os.path.join(ROOT, 'core', 'b', 'inbox')
     name = f'{day}-지표탐사-시험.md'
     path = os.path.join(inbox, name)
@@ -191,6 +212,13 @@ def b_order(day, rel, fresh):
     lines = '\n'.join(f'  - {c.get("name")} ({c.get("axis", "")}, {c.get("freq", "")}, {c.get("history_from", "")}~) — {c.get("leads", "")}'
                       for c in fresh)
     if os.path.exists(path):          # 아직 처리 안 된 일감 → 덧붙임
+        if api_line:
+            with open(path, encoding='utf-8') as f:
+                txt = f.read()
+            if '- 실행:' not in txt and '- 급함:' in txt:
+                txt = txt.replace('- 급함:', api_line + '- 급함:', 1)
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(txt)
         with open(path, 'a', encoding='utf-8') as f:
             f.write(f'\n## 더 온 후보 ({now().strftime("%m/%d %H:%M")})\n{lines}\n')
         return
@@ -203,7 +231,7 @@ def b_order(day, rel, fresh):
     body = f"""# 새 지표 탐사 후보 시험 — {day} (빠른 트랙)
 - 보낸 곳: hq(서버 indicator-scout-collect — 코드가 씀)
 - 할 때: 바로(화~토 04:20~08:45 아침 창에는 발행 파일을 건드리지 않음)
-- 급함: 다음 정기
+{api_line}- 급함: 다음 정기
 - 상한: 웹 검색 10회(자료 주소 확인·과거 값 받기만) · 계정 B 사용량 약 6% 안 · 과거 값을 사람이 찾아야 하면 제미나이 일감으로
 - 결과 둘 곳: `core/factors/scout/{day}-결과.md` + 통과한 것은 `core/factors/candidates.md` 상태 줄
 - 왜: 석스님 12/9 06:35 "새로운걸 발견하면 시뮬레이션 최근 1~2년 해보고 선행지표로 쓸만 하면 바로 수용해 … 너무 오랫동안 맞아야 한다는 잣대를 높일 필요가 없어"
