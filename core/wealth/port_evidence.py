@@ -255,6 +255,14 @@ def fill(path, force=False, dry=False):
         print(f'— {p.get("title")}')
         for k in KEYS:
             print(f'   {k:8} {ev[k].get("level")}  {ev[k].get("text")}  ({len(ev[k].get("text", ""))}자)')
+    try:   # 12/16 석스님 01:44 — 종목마다 숫자 '빼는 조건'(break_rule)도 빈 곳만 함께 채움
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import break_rules as BR  # noqa: E402
+        nb = BR.fill_doc(j)
+        n += nb
+        print(f'break_rule 채움 {nb}')
+    except Exception as e:  # noqa: BLE001
+        print('break_rule 채우기 실패', e)
     if not dry:
         j.setdefault('evidence_by', 'core/wealth/port_evidence.py(코드 — 빈 칸만, 12/11 석스님 "포트 추천 근거 채워")')
         json.dump(j, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -17,6 +17,9 @@
   P6 시장 국면   브리프 Brief 국면 이름(core/brief/editions/<판>.json brief.regime.name)이 바뀜 — 참고로만 붙이고 혼자는 안 울림
   P7 잣대 이탈   공격·방어가 체결 뒤 63거래일 넘게 QQQ보다 10%p 넘게 뒤처짐 · 노후가 체결 뒤 낙폭 -8%
   P8 주간 점검   토요일 석코노미 발행(10:00) 뒤 한 번 — 방아쇠가 없어도 넷 모두 한 주 돌아보기(--weekly)
+  P9 종목 조건   담은 종목의 숫자 '빼는 조건'(holdings[].break_rule, 없으면 break_rules.default_rule) 하나라도 참 → 점검,
+                 둘 이상이면 '교체 우선'(일감 급함). 조건: 내년 EPS 추정 60일 −5% · 실적 뒤 내년 매출 추정 −3% ·
+                 200일선 밑 20거래일+SPY 대비 63일 −15%p · 현금 ETF 단기 금리 3% 밑 · 국채 ETF 낙폭 (12/16 석스님 01:44)
 울리면: 비공개 장부 wealth/ports/req/<id>.json(무엇이·얼마나·언제) + 공개 B inbox 일감(종목 없이 id만). 같은 포트·같은 방아쇠는
 3일에 한 번만(wealth/ports/seen.json). 출력엔 개수만.
 """
@@ -30,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import perf as PF  # noqa: E402
+import break_rules as BR  # noqa: E402
 
 PORT_DD = {'공격': -30, '방어': -10, '노후': -6, '올라운드': -13}
 HOLD_DD = {'공격': -25}
@@ -138,6 +142,14 @@ def run(L, hub, dry=False, weekly=False, t=None):
     touched = [a for a, v in (st.get('axes') or {}).items() if (v or {}).get('touched')]
     reg = regime(hub)
     reg_changed = bool(reg and seen.get('_regime') and seen.get('_regime') != reg)
+    snap_p = os.path.join(L, 'wealth', 'ports', 'est_snap.json')
+    C = BR.Ctx(hub, B.load(snap_p, {}) or {})
+    C.snap = BR.snap_update(C.snap, C.Y, us_today.isoformat()) if C.Y else C.snap
+    rules_of = {}
+    for p in j.get('picks') or []:
+        for h in p.get('holdings') or []:
+            if isinstance(h, dict) and h.get('break_rule'):
+                rules_of[(p.get('direction') or p.get('title'), h.get('ticker'))] = h['break_rule']
     hits = []
     for mp in mps:
         kind = mp['direction']
@@ -163,6 +175,13 @@ def run(L, hub, dry=False, weekly=False, t=None):
                 continue
             for code, why in (hold_checks(hub, tk, kind, start) if start else []):
                 trig.append((code, f'{tk}: {why}'))
+        for h in mp.get('holdings') or []:
+            tk = h.get('ticker')
+            rule = h.get('break_rule') or rules_of.get((kind, tk)) or BR.default_rule(tk, h.get('kind', ''))
+            res = BR.evaluate(rule, tk, C)
+            k = sum(1 for x in res if x['hit'])
+            if k:
+                trig.append(('P9', f"{tk}: {'교체 우선 — ' if k >= 2 else ''}{BR.say(res)}"))
         for tk in earnings_hits(hub, set(tick), us_today):
             trig.append(('P4', f'{tk}: 실적 발표 다음 날'))
         if kind != '노후' and any(a in TECH_AXES for a in touched):
@@ -171,7 +190,7 @@ def run(L, hub, dry=False, weekly=False, t=None):
             trig.append(('P8', '토요일 주간 점검'))
         fresh = []
         for code, why in trig:
-            key = f'{kind}|{code}|{why.split(":")[0] if code in ("P2", "P3", "P4") else ""}'
+            key = f'{kind}|{code}|{why.split(":")[0] if code in ("P2", "P3", "P4", "P9") else ""}'
             last = seen.get(key)
             if code != 'P8' and last and (today - dt.date.fromisoformat(last)).days < GAP_DAYS:
                 continue
@@ -181,6 +200,8 @@ def run(L, hub, dry=False, weekly=False, t=None):
             hits.append({'port': kind, 'trig': [{'code': c, 'why': w} for c, w in fresh]})
     if reg:
         seen['_regime'] = reg
+    if not dry and C.Y:
+        B.write(snap_p, C.snap, mode=0o644)
     if not hits:
         if not dry:
             B.write(seen_p, seen, mode=0o644)
@@ -195,13 +216,13 @@ def run(L, hub, dry=False, weekly=False, t=None):
     B.write(os.path.join(L, rel), rec, mode=0o644)
     B.write(seen_p, seen, mode=0o644)
     todo = ("JUDGE.md 13절 '포트 운용'대로: 요청 파일의 방아쇠를 보고 포트마다 '유지'·'일부 교체'를 정한다. 브리프(그날 판 core/brief/editions)·"
-            "석코노미·리포트 카드·실적 레이더를 함께 읽는다. 제미나이 자리 한 번(core/agents/tasks/run.py --council 길)을 받고 클로드가 정한다. "
+            "석코노미·리포트 카드·실적 레이더를 함께 읽는다. P9(종목 숫자 조건 깨짐)는 그 종목부터 보고, 바꾸면 JUDGE.md 14절 '대체 종목 고르기'(점수 상위 3 → 잣대 백테스트 1위)를 따른다. 제미나이 자리 한 번(core/agents/tasks/run.py --council 길)을 받고 클로드가 정한다. "
             "바꾸면 새 판단 파일(최신 판 복사, 바뀐 포트의 picks·model_ports만, fill_at 없이 → 다음 미국 종가 체결)과 `port_changes[]` 한 줄을 쓴다 — "
             "뺀 종목마다 왜 빼나(방아쇠·숫자·날짜·출처), 넣은 종목마다 왜 넣나(실적·추정치·밸류·추세·자금·잣대 충족), 고려했지만 안 넣은 것과 까닭, "
             "바꾸기 전·후 백테스트를 최대한 자세히. 유지면 `port_checks[]`에 한 줄(왜 그대로인가). 끝나면 장부 wealth/alerts.jsonl에 kind 'port' 한 줄.")
     task_rel = f'추천 포트 점검 {rid}'
     import triggers as TG
-    TG.task(hub, task_rel, f'추천 포트 점검(방아쇠 {n}개, 포트 {len(hits)}개)', rel, todo, t, urgent=any(c['code'] in ('P1', 'P7') for h in hits for c in h['trig']))
+    TG.task(hub, task_rel, f'추천 포트 점검(방아쇠 {n}개, 포트 {len(hits)}개)', rel, todo, t, urgent=any(c['code'] in ('P1', 'P7') or (c['code'] == 'P9' and '교체 우선' in c['why']) for h in hits for c in h['trig']))
     print('포트', len(hits), '· 방아쇠', n, '→ 점검 일감')
     return 0
 

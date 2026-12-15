@@ -9,7 +9,9 @@
 
 - 포트 구성은 비공개 장부의 모아보기 판단(wealth/judgments/all/*.json)의 model_ports(공격·방어·노후·올라운드)를 시간순으로 —
   체결 = fill_at(없으면 판단 시각) 뒤 처음 끝나는 미국장 종가(perf.py trade_day와 같은 규칙). 바뀌는 날 종가에 새 비중으로 갈아탐,
-  그 사이는 산 비중 그대로 들고 감(재조정 없음 — 실제 계좌와 같게). 시세는 허브 stock/data/px 조정 종가(배당 재투자).
+  그 사이는 산 비중 그대로 들고 감. 시세는 허브 stock/data/px 조정 종가(배당 재투자).
+- 비중 되돌리기(12/16 석스님 01:44 — 오른 종목 쏠림 막기): 분기 첫 거래일(1·4·7·10월) 종가에 어느 종목이든 목표 비중에서 ±5%p 넘게
+  벗어났으면 그날 종가로 목표 비중 복귀. track.json changes에 kind 'rebalance'(이유 한 줄), 장부 최신 모아보기 판단 port_changes에도 한 줄.
 - 비교선 QQQ·SPY를 같은 날부터. 공개 파일(모델 포트는 석스님 보유가 아님 — 명세도 공개 허브 core/wealth/ports/)이라 브리프 Port 탭이 잠금 없이 바로 그림.
 - 날마다: nav(시작=100)·하루 수익·누적·고점 대비 낙폭. 지표: 누적·연환산(20일 넘으면)·최대 낙폭·변동성(20일, 연환산)·베타(SPY, 20일 넘으면)·
   샤프(무위험 0, 20일 넘으면)·QQQ·SPY 대비 누적 차이·오른 날 비율·가장 좋은/나쁜 날·교체 횟수·지금 종목 수.
@@ -60,10 +62,24 @@ def events(L, us_days):
     return ev
 
 
-def simulate(evs, px, days):
-    """[(날짜, nav)] — 첫 체결일 종가 = 100."""
+REBAL_BAND = 0.05   # 목표 비중 ±5%p
+
+
+def quarter_first(days):
+    """미국 거래일 목록 → 분기 첫 거래일 집합(1·4·7·10월의 첫 거래일)."""
+    out, prev = set(), None
+    for d in days:
+        if d[5:7] in ('01', '04', '07', '10') and prev is not None and prev[:7] != d[:7]:
+            out.add(d)
+        prev = d
+    return out
+
+
+def simulate(evs, px, days, reb=None):
+    """[(날짜, nav)] — 첫 체결일 종가 = 100. reb(list)를 주면 비중 되돌림을 {d, drift, why}로 담는다."""
     if not evs:
         return []
+    qf = quarter_first(days)
     start = evs[0][0]
     out, hold, nav = [], {}, 100.0
     k = 0
@@ -80,6 +96,17 @@ def simulate(evs, px, days):
             hold = {t: (nav * w, px.get(t, {}).get(d)) for t, w in evs[k][1].items()}
             hold = {t: (a, p0 if p0 else 1.0) for t, (a, p0) in hold.items()}
             k += 1
+        elif d in qf and hold and k:   # 분기 첫 거래일 — 목표 비중 ±5%p 벗어나면 되돌림
+            tgt = evs[k - 1][1]
+            tot = sum(a for a, _ in hold.values()) or 1
+            drift = {t: hold.get(t, (0, 0))[0] / tot - w for t, w in tgt.items()}
+            far = {t: x for t, x in drift.items() if abs(x) > REBAL_BAND}
+            if far:
+                hold = {t: (tot * w, hold.get(t, (0, px.get(t, {}).get(d) or 1.0))[1]) for t, w in tgt.items()}
+                if reb is not None:
+                    top = sorted(far.items(), key=lambda x: -abs(x[1]))[:3]
+                    reb.append({'d': d, 'drift': {t: round(x * 100, 1) for t, x in far.items()},
+                                'why': '분기 첫 거래일 — ' + ', '.join(f'{t} {x * 100:+.1f}%p' for t, x in top) + ' 벗어나 그날 종가로 목표 비중 복귀'})
         out.append((d, nav))
         prev = d
     return out
@@ -170,14 +197,18 @@ def build(L, hub):
     bench = {b: [(d, px[b][d] / px[b][s0] * 100) for d in days if d in px[b] and s0 in px[b]] for b in BENCH}
     out = {'v': 1, 'made': B.stamp(), 'start': s0, 'asof': days[-1] if days else s0, 'ports': {}, 'bench': {}}
     for p in PORTS:
-        rows = simulate(ev[p], px, days)
+        reb = []
+        rows = simulate(ev[p], px, days, reb)
         if not rows:
             continue
         st = rows[0][0]
         q = [x for x in bench['QQQ'] if x[0] >= st]
         s = [x for x in bench['SPY'] if x[0] >= st]
         out['ports'][p] = {'series': [[d, round(v, 3)] for d, v in rows], 'm': metrics(rows, q, s, max(0, len(ev[p]) - 1), len(ev[p][-1][1])),
-                           'changes': [{'d': d, 'n': len(w), 'from': f} for d, w, f in ev[p]]}
+                           'changes': sorted([{'d': d, 'n': len(w), 'from': f} for d, w, f in ev[p]]
+                                             + [{'d': r['d'], 'kind': 'rebalance', 'why': r['why']} for r in reb], key=lambda x: x['d'])}
+        if reb:
+            out.setdefault('_rebal', {})[p] = reb
     for b in BENCH:
         out['bench'][b] = {'series': [[d, round(v, 3)] for d, v in bench[b]], 'm': metrics(bench[b])}
     return out
@@ -195,6 +226,17 @@ def selftest():
     assert [round(v, 2) for _, v in rows] == [100.0, 105.0, 105.0], rows   # 12/11 AAA+10%·BBB 0 → 105, 12/14 AAA 60·BBB 45 → 105
     m = metrics(rows)
     assert m['cum'] == 5.0 and m['mdd'] == 0.0, m
+    # 비중 되돌리기 — 분기 첫 거래일에 ±5%p 넘게 벗어나면 목표로
+    d2 = ['2026-12-30', '2026-12-31', '2027-01-04', '2027-01-05']
+    px2 = {'AAA': dict(zip(d2, [10, 20, 20, 10])), 'BBB': dict(zip(d2, [10, 10, 10, 10]))}
+    reb = []
+    r2 = simulate([('2026-12-30', {'AAA': .5, 'BBB': .5}, 'x')], px2, d2, reb)
+    assert len(reb) == 1 and reb[0]['d'] == '2027-01-04' and 'AAA' in reb[0]['drift'], reb
+    # 12/31 AAA 2배 → 150, 1/4 되돌림(75·75), 1/5 AAA 반토막 → 37.5+75 = 112.5 (안 되돌렸으면 100+50 = 150→... AAA 100→50 = 100)
+    assert round(r2[-1][1], 2) == 112.5, r2
+    reb = []
+    simulate([('2026-12-30', {'AAA': .5, 'BBB': .5}, 'x')], {'AAA': dict(zip(d2, [10, 10.5, 10.5, 10])), 'BBB': dict(zip(d2, [10] * 4))}, d2, reb)
+    assert reb == [], reb   # 띠 안이면 그대로
     selftest_bt()
     print('selftest ok')
 
@@ -445,6 +487,27 @@ def public_picks(L, hub=None):
     return {'v': 1, 'made': B.stamp(), 'from': os.path.basename(f), 'j': pj, 'etf_look': look, 'dropped': dropped}
 
 
+def record_rebal(L, rebal):
+    """비중 되돌림을 장부 최신 모아보기 판단 port_changes에 kind 'rebalance'로(같은 포트·같은 날은 한 번)."""
+    fs = sorted(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json')))
+    if not fs:
+        return 0
+    j = B.load(fs[-1], {}) or {}
+    pc = j.setdefault('port_changes', [])
+    have = {(c.get('port'), c.get('d')) for c in pc if c.get('kind') == 'rebalance'}
+    n = 0
+    for p, rs in rebal.items():
+        for r in rs:
+            if (p, r['d']) in have:
+                continue
+            pc.append({'kind': 'rebalance', 'at': B.stamp(), 'd': r['d'], 'port': p, 'trigger': ['분기 비중 되돌리기 ±5%p'],
+                       'drift': r['drift'], 'summary': r['why'], 'out': [], 'in': [], 'by': 'code:ports_track'})
+            n += 1
+    if n:
+        B.write(fs[-1], j, mode=0o644)
+    return n
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ''
     if cmd == 'selftest':
@@ -459,7 +522,10 @@ def main():
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print('포트 운용 기록', len(out['ports']), '개 ·', out['start'], '~', out['asof'])
+    rebal = out.pop('_rebal', {})
+    print('포트 운용 기록', len(out['ports']), '개 ·', out['start'], '~', out['asof'], '· 비중 되돌림', sum(len(v) for v in rebal.values()))
+    if rebal and '--dry' not in sys.argv:
+        print('장부 port_changes', record_rebal(arg('--ledger', '.'), rebal), '줄 더함')
     pub = public_picks(arg('--ledger', '.'), hub)
     if pub:
         pp = os.path.join(os.path.dirname(p), 'picks.json')

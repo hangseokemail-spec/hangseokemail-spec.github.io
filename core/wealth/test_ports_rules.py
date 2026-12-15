@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""추천 포트 종목 '빼는 조건'(break_rule)·P9·비중 되돌리기 시험 (12/16 석스님 01:44).
+가짜 허브(px·yf_est·실적 달력)와 가짜 장부로 ports_watch.run을 돌려 P9가 울리는지, 둘 이상이면 '교체 우선'인지 본다.
+  python3 core/wealth/test_ports_rules.py   → 실패가 있으면 끝 코드 1"""
+import datetime as dt
+import glob
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import break_rules as BR  # noqa: E402
+import ports_watch as PW  # noqa: E402
+import ports_track as PT  # noqa: E402
+
+FAIL = []
+
+
+def ok(c, what):
+    if not c:
+        FAIL.append(what)
+        print('실패:', what)
+
+
+def px_file(hub, t, closes, d0=dt.date(2025, 1, 2)):
+    p = os.path.join(hub, 'stock', 'data', 'px', f'{t}.json')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump({'d0': int(d0.strftime('%Y%m%d')), 'dd': [1] * (len(closes) - 1), 'c': closes}, open(p, 'w'))
+
+
+def make(bad_eps=True, bad_trend=True):
+    hub, L = tempfile.mkdtemp(), tempfile.mkdtemp()
+    n = 300
+    days = [(dt.date(2025, 1, 2) + dt.timedelta(days=i)).isoformat() for i in range(n)]
+    px_file(hub, 'SPY', [100 + i * 0.1 for i in range(n)])
+    px_file(hub, 'QQQ', [100 + i * 0.1 for i in range(n)])
+    px_file(hub, 'SGOV', [100.0 * 1.00016 ** i for i in range(n)])
+    px_file(hub, 'AAA', [200 - i * 0.4 for i in range(n)] if bad_trend else [100 + i * 0.2 for i in range(n)])
+    px_file(hub, 'BBB', [100 + i * 0.2 for i in range(n)])
+    os.makedirs(os.path.join(hub, 'core', 'data'))
+    Y = {'AAA': {'eps_trend': {'+1y': {'current': 9.0 if bad_eps else 10.1, '60daysAgo': 10.0}}, 'revenue_estimate': {'+1y': {'avg': 100.0}}},
+         'BBB': {'eps_trend': {'+1y': {'current': 11.0, '60daysAgo': 10.0}}, 'revenue_estimate': {'+1y': {'avg': 100.0}}}}
+    json.dump({'at': days[-1] + ' 09:00 KST', 'data': Y}, open(os.path.join(hub, 'core', 'data', 'yf_est.json'), 'w'))
+    json.dump({'cols': ['date', 'symbol'], 'rows': []}, open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), 'w'))
+    os.makedirs(os.path.join(L, 'wealth', 'judgments', 'all'))
+    fill = (dt.date.fromisoformat(days[-30]) + dt.timedelta(days=1)).isoformat() + 'T05:00+09:00'
+    j = {'at': fill, 'picks': [{'direction': '공격', 'break': '말로 된 까닭', 'holdings': [{'ticker': 'AAA', 'weight': 50, 'kind': '기업'}, {'ticker': 'BBB', 'weight': 40, 'kind': '기업'}, {'ticker': 'SGOV', 'weight': 10, 'kind': 'ETF'}]}],
+         'model_ports': [{'direction': '공격', 'fill_at': fill, 'holdings': [{'ticker': 'AAA', 'weight': 50}, {'ticker': 'BBB', 'weight': 40}, {'ticker': 'SGOV', 'weight': 10}]}]}
+    BR.fill_doc(j)
+    json.dump(j, open(os.path.join(L, 'wealth', 'judgments', 'all', '20250101-0000.json'), 'w'), ensure_ascii=False)
+    return hub, L
+
+
+def req_of(L):
+    fs = glob.glob(os.path.join(L, 'wealth', 'ports', 'req', '*.json'))
+    return json.load(open(fs[0])) if fs else None
+
+
+def t_fill():
+    _, L = make()
+    j = json.load(open(glob.glob(os.path.join(L, 'wealth', 'judgments', 'all', '*.json'))[0]))
+    hs = j['picks'][0]['holdings'] + j['model_ports'][0]['holdings']
+    ok(all(h.get('break_rule') and len(h['break_rule']['rules']) >= 2 for h in hs), '모든 종목 break_rule 둘 이상')
+    ok(j['model_ports'][0]['holdings'][0]['break_rule']['why'] == '말로 된 까닭', '말로 된 까닭은 why에')
+    ok(all(h['break_rule'].get('line') for h in hs), '화면 한 줄 line')
+
+
+def t_p9_two():
+    hub, L = make(bad_eps=True, bad_trend=True)
+    os.environ['SEOKS_NO_PUSH'] = '1'
+    PW.run(L, hub, dry=False)
+    r = req_of(L)
+    trig = [c for h in (r or {}).get('hits', []) for c in h['trig']]
+    p9 = [c for c in trig if c['code'] == 'P9']
+    ok(len(p9) == 1 and p9[0]['why'].startswith('AAA: 교체 우선'), f'P9 둘 깨짐 → 교체 우선 ({p9})')
+    ok(not any('BBB' in c['why'] for c in p9), '멀쩡한 BBB는 안 울림')
+    ok(os.path.exists(os.path.join(L, 'wealth', 'ports', 'est_snap.json')), '내년 매출 추정 스냅 기록')
+    inbox = glob.glob(os.path.join(hub, 'core', 'b', 'inbox', '*.md'))
+    ok(inbox and '즉시' in open(inbox[0]).read(), '교체 우선이면 일감 급함 즉시')
+    ok(inbox and 'AAA' not in open(inbox[0]).read(), '공개 일감에 티커 없음')
+    shutil.rmtree(hub); shutil.rmtree(L)
+
+
+def t_p9_one():
+    hub, L = make(bad_eps=True, bad_trend=False)
+    PW.run(L, hub, dry=False)
+    p9 = [c for h in (req_of(L) or {}).get('hits', []) for c in h['trig'] if c['code'] == 'P9']
+    ok(len(p9) == 1 and '교체 우선' not in p9[0]['why'] and '60일' in p9[0]['why'], f'P9 하나 깨짐 → 점검만 ({p9})')
+    shutil.rmtree(hub); shutil.rmtree(L)
+
+
+def t_p9_none():
+    hub, L = make(bad_eps=False, bad_trend=False)
+    PW.run(L, hub, dry=False)
+    p9 = [c for h in (req_of(L) or {}).get('hits', []) for c in h['trig'] if c['code'] == 'P9']
+    ok(not p9, f'멀쩡하면 P9 없음 ({p9})')
+    shutil.rmtree(hub); shutil.rmtree(L)
+
+
+def t_guide():
+    class C(BR.Ctx):
+        def __init__(self):
+            self.hub, self._px, self._rate, self.spy = '/nope', {}, (4.0, 4.0), {}
+            self.Y = {'AAA': {'revenue_estimate': {'+1y': {'avg': 96.0}}}}
+            self.snap = {'AAA': {'2026-12-01': 100.0, '2026-12-10': 99.0}}
+            self.today = '2026-12-14'
+
+        def last_earn(self, t):
+            return '2026-12-11'
+    res = BR.evaluate({'rules': [{'kind': 'guide', 'le': -3, 'text': 'g'}]}, 'AAA', C())
+    ok(res[0]['hit'] and round(res[0]['val'], 2) == -3.03, f'가이던스 뒤 추정 −3% ({res})')
+    c = C(); c.today = '2026-12-30'
+    ok(not BR.evaluate({'rules': [{'kind': 'guide', 'le': -3, 'text': 'g'}]}, 'AAA', c)[0]['hit'], '발표 7일 지나면 guide 안 봄')
+
+
+def t_rebal():
+    d = ['2027-03-30', '2027-03-31', '2027-04-01', '2027-04-02']
+    reb = []
+    PT.simulate([('2027-03-30', {'AAA': .6, 'BBB': .4}, 'x')], {'AAA': dict(zip(d, [10, 13, 13, 13])), 'BBB': dict(zip(d, [10] * 4))}, d, reb)
+    ok(len(reb) == 1 and reb[0]['d'] == '2027-04-01' and '목표 비중 복귀' in reb[0]['why'], f'분기 첫 거래일 되돌림 ({reb})')
+    L = tempfile.mkdtemp()
+    os.makedirs(os.path.join(L, 'wealth', 'judgments', 'all'))
+    json.dump({'at': 'x'}, open(os.path.join(L, 'wealth', 'judgments', 'all', '1.json'), 'w'))
+    ok(PT.record_rebal(L, {'공격': reb}) == 1 and PT.record_rebal(L, {'공격': reb}) == 0, '장부 port_changes rebalance 한 번만')
+    j = json.load(open(os.path.join(L, 'wealth', 'judgments', 'all', '1.json')))
+    ok(j['port_changes'][0]['kind'] == 'rebalance', 'kind rebalance')
+    shutil.rmtree(L)
+
+
+if __name__ == '__main__':
+    for f in (t_fill, t_p9_two, t_p9_one, t_p9_none, t_guide, t_rebal):
+        f()
+    print('실패', len(FAIL)) if FAIL else print('시험 모두 통과')
+    sys.exit(1 if FAIL else 0)
