@@ -1,12 +1,72 @@
 {
  "_설명": "채점할 날이 지난 결정과 답 기한이 지난 권고. core-decisions 액션이 매일 다시 만든다.",
- "made": "2026-12-15 09:07 KST",
+ "made": "2026-12-16 12:19 KST",
  "to_grade": [
   {
    "id": "D-paper-2026-12-01-1",
    "app": "paper",
    "review_on": "2026-12-15",
    "metric": "다음 2주 판단 자료(12/15 점검)의 저장 종합 점수와 2거래일 out 순위 상관"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-fable51",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "top 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-fable5",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "top 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-haiku45",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "fast 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-opus45",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "judge 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-opus46",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "judge 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-opus47",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "judge 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-opus48",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "judge 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-opus5",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "judge 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-sonnet46",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "work 등급 일의 정시·오류"
+  },
+  {
+   "id": "D-hq-2026-12-02-모델-sonnet5",
+   "app": "hq",
+   "review_on": "2026-12-16",
+   "metric": "work 등급 일의 정시·오류"
   }
  ],
  "unanswered_advice": []
