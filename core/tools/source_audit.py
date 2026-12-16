@@ -24,6 +24,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 SERIES_LAG = {'us_margin.json': 50, 'us_cot.json': 10, 'tga_daily.json': 5, 'us_short.json': 20,
               'ecos_current_account.json': 70, 'ecos_exports.json': 45, 'ecos_m2.json': 75}
 UPDATED_MAX_D = 3      # 파일을 마지막으로 쓴 때(updated·at)가 이보다 오래면 '수집 멈춤 의심'
+UPDATED_MAX_BY = {'us_margin.json': 8}   # 주 1회(금 10:10) 모으는 것 — 12/16 점검: 5일 전이 정상이라 오탐
 ESCALATE_ISSUES = 6    # 한 회차 문제 수가 이 이상이거나
 ESCALATE_REPEAT = 2    # 같은 원천이 연속 이 회차 이상 걸리면 → 주 2회로
 RELAX_CLEAN = 2        # 문제 2건 이하인 회차가 연속 이만큼이면 주 1회로 되돌림
@@ -56,7 +57,7 @@ def check_series(today):
             out.append({'src': f'series:{name}', 'kind': '읽기 실패', 'why': 'JSON을 못 읽음'})
             continue
         up = pdate(d.get('updated') or d.get('at'))
-        if up and (today - up).days > UPDATED_MAX_D:
+        if up and (today - up).days > UPDATED_MAX_BY.get(name, UPDATED_MAX_D):
             out.append({'src': f'series:{name}', 'kind': '수집 멈춤 의심', 'why': f'마지막 수집 {up} ({(today - up).days}일 전)'})
         lasts = d.get('last')
         items = lasts.items() if isinstance(lasts, dict) else [('', lasts)] if lasts else []
