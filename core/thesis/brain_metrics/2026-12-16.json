@@ -126,16 +126,16 @@
   ]
  },
  "ver": "brain-metrics-2026-12-09.1",
- "made": "2026-12-16T23:47+09:00",
- "applied": true,
- "fallback": false,
+ "made": "2026-12-17T00:05+09:00",
+ "applied": false,
+ "fallback": true,
  "guard": {
   "1": {
    "state": "정상",
    "armed": true
   },
   "2": {
-   "state": "걸림",
+   "state": "정상",
    "armed": true
   },
   "3a": {
@@ -167,7 +167,5 @@
    "armed": true
   }
  },
- "guard_trips": [
-  "2"
- ]
+ "guard_trips": []
 }
