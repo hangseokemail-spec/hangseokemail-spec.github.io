@@ -1,0 +1,83 @@
+{
+ "id": "20261217-gpt-astra-brief",
+ "edition": "2026-12-17",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "summary": "반도체에 쏠린 반등이라 바닥 확인을 유보한 판단은 타당하다. 다만 HYG 보합을 신용시장의 불신으로 해석하고, 금리 인상 전망과 기업별 자금 조달 사례를 약세 결론으로 연결하는 과정에서 근거보다 판단이 앞섰다.",
+ "decided": "2026-12-17T07:42+09:00",
+ "verdict": "채택",
+ "rows": [
+  {
+   "n": 1,
+   "where": "summary · meaning.line · meaning.why · meaning.fork · brief.signals.1",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "HYG 보합을 채권 투자자들이 주가 반등을 믿지 않는다는 증거로 삼았다. 같은 보합을 공포 매도가 하루로 끝났다는 근거로도 쓴다.",
+   "verdict": "받음",
+   "note": "summary·총평 첫·둘째 단락에서 HYG 하루 보합을 '불신의 증거'로 단정한 문장을 국채 금리 영향 가능성과 스프레드 확인 조건으로 낮춤(brief.signals는 의장 칸이라 손대지 않음)"
+  },
+  {
+   "n": 2,
+   "where": "meaning.stance · meaning.fork · brief.regime · brief.signals.3",
+   "kind": "판단",
+   "severity": "고침",
+   "problem": "골드만의 전망 변경을 시장의 1월 인상 기본 전망으로 확대하고, 이미 알려진 근원 PCE 예상치를 향후 신용 스프레드 확대의 추가 근거로 썼다.",
+   "verdict": "받음",
+   "note": "fork의 '1월 인상이 기본 전망'을 '골드만이 1월로 당김'으로 좁히고 PCE는 긴축 부담 지속 근거로만"
+  },
+  {
+   "n": 3,
+   "where": "hot.1.title · hot.1.meaning · hot.1.link · brief.signals.2",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "애플의 구매 약정을 현금 선지급으로 확정하고, 미국산 모바일 메모리 확보를 서버 D램 계약가에 대한 첫 답으로 제시했다.",
+   "verdict": "받음",
+   "note": "1위 제목·격자·상세의 '돈 먼저 내고' 표현을 '직접 약정'으로, '첫 답' 문장 고침, 현금 예치·최저가 여부 미공개 한 문장 더함"
+  },
+  {
+   "n": 4,
+   "where": "hot.5.meaning · hot.5.lead · brief.signals.2 · brief.noise.2",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "필요할 때 인출하는 장비 금융 한도 전액을 이미 엔비디아에 묶인 돈으로 처리했다. 엔비디아의 상대 약세도 공급사 금융 부담과 중국 수출 불확실성 양쪽에서 각각 시장의 답으로 사용했다.",
+   "verdict": "받음",
+   "note": "5위 의미에 '필요할 때 꺼내 쓰는 한도라 실제 인출액·위험 부담 주체는 회사 확인 전' 더함. 주인공은 제목 순서대로 메타 유지(동결 중 대표 카드 그대로)"
+  },
+  {
+   "n": 5,
+   "where": "contra.would_show · brief.ifthen.1 · brief.ifthen.4 · brief.ifthen.5",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "강세 반론의 여러 조건 중 하나만 어긋나도 신중론이 맞다고 판정한다. 조건판에서도 단일 지표가 특정 원인과 시장 전체의 상태를 확정하는 구조가 반복된다.",
+   "verdict": "받음",
+   "note": "반론 would_show를 메모리·물가·신용 따로 판정으로 고침. 조건판(brief.ifthen)은 의장 칸이라 이번 판엔 손대지 않음"
+  },
+  {
+   "n": 6,
+   "where": "meaning.lead · hot.1.sector · hot.4.sector · hot.4.meaning",
+   "kind": "판단",
+   "severity": "고침",
+   "problem": "사이버보안의 상대 강도를 업종 자금 유입과 구글 신제품의 수혜로 연결했다. 반도체와 보안이라는 핵심 업종은 핫이슈에서 모두 기타로 분류됐다.",
+   "verdict": "받음",
+   "note": "meaning.lead '자금이 모이는 까닭'을 '덜 내린 업종이 순위에서 앞설 수 있음' 단서로, 4위 의미의 '호재' 단정을 수주·단가로 확인할 가설로. sector 칸은 허용 값(기타 등)이라 그대로"
+  },
+  {
+   "n": 7,
+   "where": "hot.3.meaning · hot.3.rank · hot.6.meaning · hot.8.rank",
+   "kind": "빠진 관점",
+   "severity": "권함",
+   "problem": "당일 시장 반응이 확인되지 않은 AI 규제안을 상위에 두고 이미 적용된 지수 변경까지 실으면서, 총평의 핵심인 소비 지표와 국채 금리 상승, 지역은행 약세를 독립적인 핫이슈로 다루지 않았다.",
+   "verdict": "받음",
+   "note": "이미 11/11 적용된 S&P 미드캡400 재탕 8위를 뺌. 순위 바꾸기는 동결(12/15~1/15) 중이라 버림"
+  },
+  {
+   "n": 8,
+   "where": "meaning.why · cal_look.opex_ndx · hot.6.meaning",
+   "kind": "해석",
+   "severity": "고침",
+   "problem": "동시 만기와 지수 변경이 겹친다는 이유로 금요일 마감 변동의 대부분을 일시적 수급으로 미리 확정했다.",
+   "verdict": "받음",
+   "note": "총평·이번 주 볼 것·6위에서 '금요일 출렁임은 대부분 수급'을 '편입·편출 종목은 수급 영향이 크지만 마이크론 실적 뒤 반도체·금리·신용은 따로 본다'로"
+  }
+ ]
+}
