@@ -1,0 +1,49 @@
+{
+ "ed": "2026-12-17",
+ "at": "2026-12-17T08:24+09:00",
+ "edition": true,
+ "groups": 3,
+ "major_miss": 1,
+ "revised_today": 0,
+ "revise_max": 1,
+ "revise_until": "13:00",
+ "revise_open": true,
+ "miss": [
+  {
+   "index": "Dow Jones Industrial Average",
+   "tier": "major",
+   "kinds": [
+    "편출"
+   ],
+   "ids": [
+    "ix:a9fa3eda2067"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Dow Jones: Nvidia Leads 786-Point Drop as Hot Core PPI Weighs on Stocks",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR0IxcGNROWtUYUltcEs3eFRabVRUWDF2VUlIanFuUXlmRnFmNkZseTNhWkpma1o5M3d6Q2dWakFNZERTb2pFdDNONnFqZVVoVEItTnNvZEhWVFdDMHpYUXlmRW1VWFo1UzZ1Rkx0MUlwSHUzYzd3OFRfekVUNjhlTUU2QkJBMllNdldROU1PMWNROFlIVXZwWWFpQ3lXWHFOSXd1ekRlN0ZDcWtZSzdwWEZ0R1A3Q09QVkF2dHpB?oc=5",
+    "src": "FXEmpire",
+    "pub": "2026-12-16T13:48+09:00",
+    "kind": "편출"
+   }
+  },
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:02871fd734e4"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
+    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNUtMc1RyX3Rfejk5M1ZJemhuM3RCT3RjZF9scHNsSlc4dVltUnRQaG9CR0tjbTFjR3dHQmNTSjI2QXhSWUFVNU9WZnFlZHJ2amFDWjhFN0V1U2V5LWVhS1c1bkhicHVwV1RKX0d6UGNHN2s5RU5FWjBFeW13WVJ6cVRFV3VyamR6RUhCeFo0SjNndWQtX1hLd3V6NWdoNVg1TU1YczZOckNKZ1pwQk5JcHdLb0RVZXR3NWp3?oc=5",
+    "src": "scanx.trade",
+    "pub": "2026-12-16T00:13+09:00",
+    "kind": "편입"
+   }
+  }
+ ]
+}
