@@ -1,0 +1,37 @@
+{
+ "ed": "2026-12-16",
+ "at": "2026-12-16T12:32+09:00",
+ "slot": "07:40",
+ "by": "index-watch(서버)",
+ "ref": "2026-12-16T08:30+09:00",
+ "lo": "2026-12-14T20:30+09:00",
+ "prev_lock": "2026-12-15",
+ "bad_pub": [],
+ "prev_lock_at": "2026-12-15T08:25+09:00",
+ "seen": 29,
+ "now": 28,
+ "new": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:a62ed2512b5e"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Nasdaq adds Anthropic, GM, Hilton to Nasdaq-100 index Dec. 21",
+    "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFB4UHVWenhDYmY3elNhVzUxZXZYQWEtdkJEYzFWV3QwVFZrOVJhQzVDUlpBSFlXems1ejhQcjQyRjFnYVZhbjgxZy1RMmRib3hiM2NOMWtzWDJBVmh5M09qSnljNHVRLTJ6NXc?oc=5",
+    "src": "qz.com",
+    "pub": "2026-12-15T14:03+09:00",
+    "kind": "편입"
+   },
+   "covered": true
+  }
+ ],
+ "todo": 0,
+ "_설명": "05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(RUN-front 2절). 서버 index-watch가 06:20·07:40에 코드로 씀",
+ "after_lock": true
+}
