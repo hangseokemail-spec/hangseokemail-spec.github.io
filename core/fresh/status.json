@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-17 00:19 KST",
- "ok": false,
+ "checked_at": "2026-12-17 02:16 KST",
+ "ok": true,
  "items": [
   {
    "id": "wind",
@@ -38,10 +38,10 @@
    "app": "Picker 장중 가격",
    "owner": "이 저장소 · chart-live 액션",
    "retry": "chart-live.yml",
-   "actual": "12-16 23:35",
+   "actual": "12-17 02:04",
    "expected": "장중 45분 이내",
    "state": "ok",
-   "msg": "45분 전 값"
+   "msg": "12분 전 값"
   },
   {
    "id": "stock",
@@ -49,9 +49,9 @@
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
    "expected": "2026-12-15",
-   "actual": "2026-12-14",
-   "state": "late",
-   "msg": "1거래일 늦음"
+   "actual": "2026-12-15",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "top100_daily",
@@ -68,10 +68,10 @@
    "app": "TOP100 장중 가격",
    "owner": "다른 계정 · TOP100 프로젝트(quotes.yml)",
    "retry": null,
-   "actual": "12-17 00:05",
+   "actual": "12-17 02:05",
    "expected": "장중 45분 이내",
    "state": "ok",
-   "msg": "14분 전 값"
+   "msg": "10분 전 값"
   },
   {
    "id": "top100_px",
@@ -108,10 +108,10 @@
    "app": "공동 시세 풀 장중",
    "owner": "허브 · 서버 prices-live(O-hq-공동시세풀)",
    "retry": "prices-live",
-   "actual": "12-16 23:33",
+   "actual": "12-17 02:11",
    "expected": "장중 45분 이내",
-   "state": "late",
-   "msg": "47분 전 값"
+   "state": "ok",
+   "msg": "4분 전 값"
   },
   {
    "id": "content:wind:spx",
@@ -177,11 +177,9 @@
  "prices": [
   {
    "ticker": "NVDA",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-15",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -189,8 +187,8 @@
      "close": 119.22
     },
     "Stock": {
-     "date": "2026-12-14",
-     "close": 123.62
+     "date": "2026-12-15",
+     "close": 119.22
     },
     "TOP100": {
      "date": "2026-12-15",
@@ -200,11 +198,9 @@
   },
   {
    "ticker": "AAPL",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-15",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -212,8 +208,8 @@
      "close": 327.68
     },
     "Stock": {
-     "date": "2026-12-14",
-     "close": 332.67
+     "date": "2026-12-15",
+     "close": 327.68
     },
     "TOP100": {
      "date": "2026-12-15",
@@ -223,11 +219,9 @@
   },
   {
    "ticker": "MSFT",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-15",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -235,8 +229,8 @@
      "close": 422.28
     },
     "Stock": {
-     "date": "2026-12-14",
-     "close": 428.19
+     "date": "2026-12-15",
+     "close": 422.28
     },
     "TOP100": {
      "date": "2026-12-15",
@@ -246,11 +240,9 @@
   },
   {
    "ticker": "TSM",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-15",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -258,8 +250,8 @@
      "close": 317.41
     },
     "Stock": {
-     "date": "2026-12-14",
-     "close": 323.2
+     "date": "2026-12-15",
+     "close": 317.41
     },
     "TOP100": {
      "date": "2026-12-15",
@@ -269,11 +261,9 @@
   },
   {
    "ticker": "AVGO",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-15",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -281,8 +271,8 @@
      "close": 349.95
     },
     "Stock": {
-     "date": "2026-12-14",
-     "close": 348.12
+     "date": "2026-12-15",
+     "close": 349.95
     },
     "TOP100": {
      "date": "2026-12-15",
@@ -292,11 +282,9 @@
   },
   {
    "ticker": "LLY",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-15",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -304,8 +292,8 @@
      "close": 1347.48
     },
     "Stock": {
-     "date": "2026-12-14",
-     "close": 1363.35
+     "date": "2026-12-15",
+     "close": 1347.48
     },
     "TOP100": {
      "date": "2026-12-15",
@@ -314,10 +302,7 @@
    }
   }
  ],
- "retry": [
-  "prices-live",
-  "stock-data.yml"
- ],
+ "retry": [],
  "content_warn": [],
- "summary": "늦음 2 · 주의 6"
+ "summary": "모두 최신"
 }
