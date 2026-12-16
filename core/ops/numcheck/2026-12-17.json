@@ -1,0 +1,504 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-17",
+ "runs": {
+  "brief:2026-12-17.json": {
+   "app": "brief",
+   "asof": "2026-12-16",
+   "at": "2026-12-17T08:28+09:00",
+   "total": 73,
+   "count": {
+    "맞음": 28,
+    "카드 확인 못 함": 45
+   },
+   "bad": 0,
+   "bare": 2,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "n7",
+     "tok": "card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#1",
+     "label": "애플의 직접 재정 약정",
+     "shown": "85",
+     "asof_shown": "2026-12-16",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n9",
+     "tok": "card:cl:2026-12-17:dram-nand-spot-week#2",
+     "label": "DDR5 16Gb 주간 변동",
+     "shown": "-5.28",
+     "asof_shown": "2026-12-15",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n14",
+     "tok": "card:cl:2026-12-17:us-retail-nov#3",
+     "label": "컨트롤 그룹 전월비(예상 0.4)",
+     "shown": "0.7",
+     "asof_shown": "2026-12-16",
+     "src": "주식소리통 NEO by Bilanx Research",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n15",
+     "tok": "card:cl:2026-12-17:core-pce-3-4-est#1",
+     "label": "11월 근원 PCE 전년비 추정",
+     "shown": "3.4",
+     "asof_shown": "2026-12-16",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n18",
+     "tok": "card:cl:2026-12-17:gs-bigtech-cheaper#1",
+     "label": "미국 전체 선행 PER",
+     "shown": "16.7",
+     "asof_shown": "2026-12-16",
+     "src": "CTRINE",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n19",
+     "tok": "card:cl:2026-12-17:gs-bigtech-cheaper#2",
+     "label": "빅테크 제외 선행 PER",
+     "shown": "16.9",
+     "asof_shown": "2026-12-16",
+     "src": "CTRINE",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n21",
+     "tok": "card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#2",
+     "label": "마이크론 매너서스 증설 투자",
+     "shown": "10",
+     "asof_shown": "2026-12-16",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n22",
+     "tok": "card:cl:2026-12-17:memory-lta-floor-view#1",
+     "label": "마이크론 9월 실적 때 받은 고객 재정 약정(26건)",
+     "shown": "320",
+     "asof_shown": "2026-12-17",
+     "src": "테크밸리 Insight",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n23",
+     "tok": "card:cl:2026-12-17:dram-nand-spot-week#1",
+     "label": "DDR5 16Gb 평균 현물가(12/9 56.17)",
+     "shown": "53.20",
+     "asof_shown": "2026-12-15",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n24",
+     "tok": "card:cl:2026-12-17:dram-nand-spot-week#3",
+     "label": "낸드 512Gb TLC 웨이퍼 현물가(주간 -6.89%)",
+     "shown": "9.375",
+     "asof_shown": "2026-12-14",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n25",
+     "tok": "card:cl:2026-12-17:omdia-dram-2028-down#1",
+     "label": "2026년 범용 D램 가격 변동 전망",
+     "shown": "+322",
+     "asof_shown": "2026-12-16",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n26",
+     "tok": "card:cl:2026-12-17:omdia-dram-2028-down#2",
+     "label": "2028년 가격 변동 전망",
+     "shown": "-12",
+     "asof_shown": "2026-12-16",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n27",
+     "tok": "card:cl:2026-12-17:omdia-dram-2028-down#3",
+     "label": "2029년 D램 생산(용량) 증가율 전망",
+     "shown": "27",
+     "asof_shown": "2026-12-16",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:cl:2026-12-17:samsung-kv-cache-socamm#1",
+     "label": "KV캐시 용량 수요 증가",
+     "shown": "2.5",
+     "asof_shown": "2026-12-16",
+     "src": "선진짱 주식공부방",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:cl:2026-12-17:trump-xi-dinner-chips#1",
+     "label": "만찬 회담 길이",
+     "shown": "2시간 36",
+     "asof_shown": "2026-12-15",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-17:greer-short-truce#2",
+     "label": "최근 휴전 연장 단위(이전 6개월)",
+     "shown": "2",
+     "asof_shown": "2026-12-15",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n32",
+     "tok": "card:cl:2026-12-17:greer-short-truce#1",
+     "label": "관세 대상에서 뺄 수입품 규모",
+     "shown": "300",
+     "asof_shown": "2026-12-15",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n35",
+     "tok": "card:cl:2026-12-17:dc-power-tax-bill#1",
+     "label": "데이터센터 전력세율(20MW 10센트, 500MW 20센트)",
+     "shown": "10~20",
+     "asof_shown": "2026-12-15",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n36",
+     "tok": "card:cl:2026-12-17:dc-power-tax-bill#2",
+     "label": "10년 세수 예상",
+     "shown": "4,400",
+     "asof_shown": "2026-12-16",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-17:states-sue-frontier-ai#1",
+     "label": "소송 낸 주 법무장관",
+     "shown": "4",
+     "asof_shown": "2026-12-16",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n38",
+     "tok": "card:cl:2026-12-17:states-sue-frontier-ai#2",
+     "label": "안전 연구에 쓰라고 요구한 연산 비중(최소)",
+     "shown": "10",
+     "asof_shown": "2026-12-16",
+     "src": "하나증권 미국주식 강재구",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n39",
+     "tok": "card:cl:2026-12-17:ai-public-sentiment-low#1",
+     "label": "AI 개발 중단 찬성 미국인 비중",
+     "shown": "41",
+     "asof_shown": "2026-12-16",
+     "src": "CTRINE",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n44",
+     "tok": "card:cl:2026-12-17:gemini-titanium-security-model#1",
+     "label": "검증 취약점 발견 수(경쟁 모델 대비)",
+     "shown": "5",
+     "asof_shown": "2026-12-16",
+     "src": "카이에 de market",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-17:gemini-titanium-security-model#2",
+     "label": "위즈와 클라우드 결함을 찾은 시간",
+     "shown": "15",
+     "asof_shown": "2026-12-16",
+     "src": "카이에 de market",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n46",
+     "tok": "card:cl:2026-12-17:pqc-hw-refresh-wb#1",
+     "label": "시스코 고객 중 교체 가속·증액 의사",
+     "shown": "5",
+     "asof_shown": "2026-12-16",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n51",
+     "tok": "card:cl:2026-12-17:nvda-orcl-157b-vendor-fin#1",
+     "label": "엔비디아의 오라클 장비 구매 금융",
+     "shown": "157",
+     "asof_shown": "2026-12-16",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n52",
+     "tok": "card:cl:2026-12-17:nvda-orcl-157b-vendor-fin#2",
+     "label": "고정금리(2029년 3월까지 인출)",
+     "shown": "5.5",
+     "asof_shown": "2026-12-16",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n53",
+     "tok": "card:cl:2026-12-17:nvda-orcl-157b-vendor-fin#3",
+     "label": "오라클 분기 설비투자(영업현금흐름 64억)",
+     "shown": "308",
+     "asof_shown": "2026-12-16",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n54",
+     "tok": "card:cl:2026-12-17:orcl-prepay-refund-133b#1",
+     "label": "반환할 고객 선수금",
+     "shown": "133",
+     "asof_shown": "2026-12-16",
+     "src": "딘스티커 Dean's Ticker",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n55",
+     "tok": "card:cl:2026-12-17:ai-chip-backed-debt-232b#1",
+     "label": "AI 칩 담보 조달 규모",
+     "shown": "2,320",
+     "asof_shown": "2026-12-16",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n56",
+     "tok": "card:cl:2026-12-17:ai-chip-backed-debt-232b#2",
+     "label": "2027년 전망(골드만·모건스탠리)",
+     "shown": "3,200~3,500",
+     "asof_shown": "2026-12-16",
+     "src": "한투증권 미국/중국전략 정정영",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n58",
+     "tok": "card:cl:2026-12-17:nvda-lease-accounting#1",
+     "label": "운용리스 최악 가정 시 분기 매출 과소 계상",
+     "shown": "220",
+     "asof_shown": "2026-12-16",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n59",
+     "tok": "card:cl:2026-12-17:nvda-lease-accounting#2",
+     "label": "매출 성장률(최악 가정)",
+     "shown": "103→65",
+     "asof_shown": "2026-12-16",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n60",
+     "tok": "card:cl:2026-12-17:ndx-death-cross#2",
+     "label": "직전 데드크로스 이후 기간",
+     "shown": "20",
+     "asof_shown": "2026-12-16",
+     "src": "🗽엄브렐라(Umbrella Research) 리서치+ 네프콘 옆집부자형 since 2020",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n61",
+     "tok": "card:cl:2026-12-17:ndx-death-cross#1",
+     "label": "나스닥100 이번 분기 하락",
+     "shown": "14",
+     "asof_shown": "2026-12-15",
+     "src": "🗽엄브렐라(Umbrella Research) 리서치+ 네프콘 옆집부자형 since 2020",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n62",
+     "tok": "card:cl:2026-12-17:bofa-ndx-30pct#1",
+     "label": "고점 대비 하락 가능 폭",
+     "shown": "30",
+     "asof_shown": "2026-12-16",
+     "src": "습관이 부자를 만든다. 🧘",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n63",
+     "tok": "card:cl:2026-12-17:ackman-best-buy-since-2020#1",
+     "label": "애크먼의 MSFT 매수·현재 PER",
+     "shown": "19→24",
+     "asof_shown": "2026-12-14",
+     "src": "딘스티커 Dean's Ticker",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n64",
+     "tok": "card:cl:2026-12-17:ackman-best-buy-since-2020#2",
+     "label": "우버 향후 1년 이익 성장 전망",
+     "shown": "30~35",
+     "asof_shown": "2026-12-14",
+     "src": "딘스티커 Dean's Ticker",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n65",
+     "tok": "card:cl:2026-12-17:gs-defensives-not-rich#1",
+     "label": "필수소비재 합산 선행 PER",
+     "shown": "23",
+     "asof_shown": "2026-12-12",
+     "src": "엄브렐라리서치 Jay의 주식투자교실",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n66",
+     "tok": "card:cl:2026-12-17:gs-defensives-not-rich#2",
+     "label": "필수소비재 중간값 종목 PER",
+     "shown": "17",
+     "asof_shown": "2026-12-12",
+     "src": "엄브렐라리서치 Jay의 주식투자교실",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n67",
+     "tok": "card:cl:2026-12-17:insider-buy-top30#1",
+     "label": "피터 틸 PLTR 매수(11/20)",
+     "shown": "1억 2,230만",
+     "asof_shown": "2026-12-16",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n68",
+     "tok": "card:cl:2026-12-17:insider-buy-top30#2",
+     "label": "코히런트 이사 매수",
+     "shown": "5,210만",
+     "asof_shown": "2026-12-16",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n69",
+     "tok": "card:cl:2026-12-17:insider-buy-top30#3",
+     "label": "두 건이 전체 매수액에서 차지한 비중",
+     "shown": "49.8",
+     "asof_shown": "2026-12-16",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n71",
+     "tok": "card:cl:2026-12-17:oil-4m-low-inventory-draw#1",
+     "label": "WTI(15일, -1.86%)",
+     "shown": "76.08",
+     "asof_shown": "2026-12-15",
+     "src": "슈퍼개미 이세무사TV",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n72",
+     "tok": "card:cl:2026-12-17:williams-further-tightening#2",
+     "label": "2027년 물가 전망",
+     "shown": "2.5",
+     "asof_shown": "2026-12-15",
+     "src": "YIELD & SPREAD",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    }
+   ],
+   "bare_rows": [
+    {
+     "path": "snap.turn.exposure_note",
+     "nums": [
+      "40%",
+      "20"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.lead.rule",
+     "nums": [
+      "10%",
+      "0.30",
+      "0.25",
+      "80",
+      "0.10",
+      "0.10"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/brief/locked/2026-12-17.json"
+  }
+ },
+ "summary": {
+  "brief:2026-12-17.json": {
+   "total": 73,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-17T08:28+09:00"
+  }
+ }
+}
