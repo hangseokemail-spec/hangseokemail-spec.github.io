@@ -1,0 +1,287 @@
+{
+ "date": "2026-12-15",
+ "nh_total": 101,
+ "sectors": [
+  {
+   "name": "헬스케어",
+   "count": 10,
+   "pct": 37.0
+  },
+  {
+   "name": "경기소비재",
+   "count": 4,
+   "pct": 14.8
+  },
+  {
+   "name": "산업재",
+   "count": 4,
+   "pct": 14.8
+  },
+  {
+   "name": "커뮤니케이션",
+   "count": 3,
+   "pct": 11.1
+  },
+  {
+   "name": "부동산",
+   "count": 3,
+   "pct": 11.1
+  },
+  {
+   "name": "기술",
+   "count": 2,
+   "pct": 7.4
+  },
+  {
+   "name": "소재",
+   "count": 1,
+   "pct": 3.7
+  }
+ ],
+ "top40": [
+  {
+   "t": "ANT",
+   "name": "Anthropic PBC",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 1727237.53,
+   "chg": 4.88,
+   "desc": "AI 모델 개발 (클로드)"
+  },
+  {
+   "t": "DIS",
+   "name": "Walt Disney Co",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 221565.61,
+   "chg": -1.88,
+   "desc": "테마파크·영화·스트리밍"
+  },
+  {
+   "t": "WELL",
+   "name": "Welltower Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 184414.85,
+   "chg": -0.97,
+   "desc": "노인 주거·의료 시설 리츠"
+  },
+  {
+   "t": "CHT",
+   "name": "Chunghwa Telecom ADR",
+   "sector": "커뮤니케이션",
+   "ind": "Telecom Services",
+   "mcap": 40401.06,
+   "chg": 0.95,
+   "desc": "대만 1위 통신사"
+  },
+  {
+   "t": "AHR",
+   "name": "American Healthcare REIT Inc",
+   "sector": "부동산",
+   "ind": "REIT - Healthcare Facilities",
+   "mcap": 14475.54,
+   "chg": -0.83,
+   "desc": "미국 헬스케어 리츠"
+  },
+  {
+   "t": "JAN",
+   "name": "Janus Living Inc",
+   "sector": "부동산",
+   "ind": "REIT - Residential",
+   "mcap": 11772.2,
+   "chg": -0.43,
+   "desc": "미국 주거 리츠"
+  },
+  {
+   "t": "KOD",
+   "name": "Kodiak Sciences Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 8049.54,
+   "chg": 3.4,
+   "desc": "망막질환 신약 바이오"
+  },
+  {
+   "t": "SLAB",
+   "name": "Silicon Laboratories Inc",
+   "sector": "기술",
+   "ind": "Semiconductors",
+   "mcap": 7525.81,
+   "chg": 0.25,
+   "desc": "사물인터넷 무선 칩"
+  },
+  {
+   "t": "RLAY",
+   "name": "Relay Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 5033.46,
+   "chg": 16.34,
+   "desc": null
+  },
+  {
+   "t": "VRDN",
+   "name": "Viridian Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 4551.42,
+   "chg": 0.78,
+   "desc": "갑상선 안병증 치료제 바이오"
+  },
+  {
+   "t": "XERS",
+   "name": "Xeris Biopharma Holdings Inc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 3701.51,
+   "chg": 5.63,
+   "desc": "미국 특수·복제약 제약"
+  },
+  {
+   "t": "AMC",
+   "name": "AMC Entertainment Holdings Inc",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 3454.38,
+   "chg": 3.48,
+   "desc": "미국 영화관 체인"
+  },
+  {
+   "t": "BRVE",
+   "name": "Braveheart Bio Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 2869.55,
+   "chg": -6.8,
+   "desc": "미국 바이오"
+  },
+  {
+   "t": "CHA",
+   "name": "Chagee Holdings Ltd ADR",
+   "sector": "경기소비재",
+   "ind": "Restaurants",
+   "mcap": 2647.8,
+   "chg": 0.07,
+   "desc": "중국 차 음료 체인 (패왕차희)"
+  },
+  {
+   "t": "CBLL",
+   "name": "Ceribell Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 1176.7,
+   "chg": 2.05,
+   "desc": "휴대용 뇌파(EEG) 진단 기기"
+  },
+  {
+   "t": "SWBI",
+   "name": "Smith & Wesson Brands Inc",
+   "sector": "산업재",
+   "ind": "Aerospace & Defense",
+   "mcap": 941.56,
+   "chg": 4.12,
+   "desc": null
+  },
+  {
+   "t": "RGR",
+   "name": "Sturm, Ruger & Co Inc",
+   "sector": "산업재",
+   "ind": "Aerospace & Defense",
+   "mcap": 853.4,
+   "chg": 1.14,
+   "desc": null
+  },
+  {
+   "t": "SGHT",
+   "name": "Sight Sciences Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 751.98,
+   "chg": 0.37,
+   "desc": "녹내장 등 안과 의료기기"
+  },
+  {
+   "t": "MOBI",
+   "name": "Mobia Medical Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 630.23,
+   "chg": 3.47,
+   "desc": null
+  },
+  {
+   "t": "TRXB",
+   "name": "Trex Bio Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 604.56,
+   "chg": 5.26,
+   "desc": "미국 바이오"
+  },
+  {
+   "t": "FENC",
+   "name": "Fennec Pharmaceuticals Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 589.94,
+   "chg": 7.25,
+   "desc": "항암치료 청력손실 예방약"
+  },
+  {
+   "t": "BNED",
+   "name": "Barnes & Noble Education Inc",
+   "sector": "경기소비재",
+   "ind": "Specialty Retail",
+   "mcap": 584.34,
+   "chg": 5.06,
+   "desc": null
+  },
+  {
+   "t": "JXG",
+   "name": "JX Luxventure Group Inc",
+   "sector": "경기소비재",
+   "ind": "Apparel Manufacturing",
+   "mcap": 367.4,
+   "chg": 5.15,
+   "desc": "중국 의류 제조"
+  },
+  {
+   "t": "POWW",
+   "name": "Outdoor Holding Co",
+   "sector": "산업재",
+   "ind": "Aerospace & Defense",
+   "mcap": 332.06,
+   "chg": 6.5,
+   "desc": "총기 온라인 장터 (건브로커)"
+  },
+  {
+   "t": "SPWH",
+   "name": "Sportsman's Warehouse Holdings Inc",
+   "sector": "경기소비재",
+   "ind": "Specialty Retail",
+   "mcap": 104.74,
+   "chg": 92.09,
+   "desc": null
+  },
+  {
+   "t": "AERT",
+   "name": "Aeries Technology Inc",
+   "sector": "산업재",
+   "ind": "Consulting Services",
+   "mcap": 44.01,
+   "chg": 3.11,
+   "desc": "싱가포르 컨설팅"
+  },
+  {
+   "t": "CNEY",
+   "name": "CN Energy Group Inc",
+   "sector": "소재",
+   "ind": "Specialty Chemicals",
+   "mcap": 22.4,
+   "chg": 0.0,
+   "desc": "중국 특수화학"
+  }
+ ],
+ "_설명": "신고가 업종 칩 보관(그날 풍향계 숫자판 sectors·top40) — core/data/t40_ret.py newhigh. 브리프 지난 호가 숫자판이 없을 때 읽음."
+}
