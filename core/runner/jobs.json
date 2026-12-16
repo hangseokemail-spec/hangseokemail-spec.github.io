@@ -9302,6 +9302,56 @@
    "tested": "12/12 작업공간 — 새로 4·그대로 4·지움 1·설치 전 확인"
   },
   {
+   "name": "research-hub",
+   "lane": "signal",
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "10 6 * * *",
+    "50 8 * * *",
+    "20 11 * * *"
+   ],
+   "late_ok_min": 60,
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "research/www/sheets/index.json"
+     ]
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/research-hub.txt",
+      "core/research/hub_feed.py"
+     ]
+    }
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/led"
+    }
+   ],
+   "cmd": [
+    "python3 -I core/research/hub_feed.py --index \"$RUNNER_TMP/led/research/www/sheets/index.json\" --out core/research/hub.json"
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/research/hub.json"
+    ],
+    "message": "글로벌 리서치 새 장 신호(날짜만) {kst_date} {kst_hm}(서버 research-hub)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 research/www를 읽어야 함(공개 허브에는 날짜만 씀)",
+   "mem_mb": 15,
+   "mem_src": "추정(표준 라이브러리, JSON 하나)",
+   "need_1201": "아니오",
+   "note": "2026-12-16 석스님 \"글로벌 리서치도 내가 안 읽었으면 안 읽었다고.. 새로 나왔다고 가판대에 알림은 울리게 해줘\": 비공개 장부 research/www/sheets/index.json의 가장 새 날짜만 → 허브 core/research/hub.json(제목·주제 없음) → deploy-site가 seoks.app에 → 가판대 globaldaily 카드(hub 어댑터)가 '새로 나왔어요/아직 안 봤어요'. 날짜가 같으면 파일을 안 건드림. 05:47 예약 푸시를 watch로 바로, 늦은 장(12/14 08:38 같은)은 08:50·11:20 cron이 받침"
+  },
+  {
    "lane": "signal",
    "priority": 6,
    "repo": "seoks-ledger",

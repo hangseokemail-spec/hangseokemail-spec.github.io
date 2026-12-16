@@ -187,7 +187,8 @@
       "added": "2026-12-12",
       "noAI": true,
       "source": {
-        "type": "static",
+        "type": "hub",
+        "feed": "/core/research/hub.json",
         "label": "하루 1장",
         "title": "비공개 · 비밀번호",
         "cover": "/icons/global-daily-cover.webp",
@@ -209,7 +210,7 @@
         ],
         "time": "06:00"
       },
-      "read": "12/12 석스님 요청(글로벌-리서치-브리핑 채널). 리포트 내용이라 공개 저장소에 싣지 않고 석스님만 열리는 Claude 아티팩트(로그인)에 둔다 — 카드·표지에 내용 없음. 표지 Higgsfield(icons/global-daily-cover.webp). 매일 아침 예약이 아티팩트에 sheets/<날짜>.html과 sheets/index.json 한 줄을 더한다. 12/12 14:50 석스님 A안: 로그인 잠금 그대로 + 표지 자물쇠(cover.lock) + 주 1회 공유 상태 점검.",
+      "read": "12/12 석스님 요청(글로벌-리서치-브리핑 채널). 리포트 내용이라 공개 저장소에 싣지 않고 석스님만 열리는 서버 주소 research.seoks.app(비밀번호)에 둔다 — 카드·표지에 내용 없음. 표지 Higgsfield(icons/global-daily-cover.webp). 12/16 석스님 \"안 읽었으면 안 읽었다고.. 새로 나왔다고 알림\" — hub 어댑터가 core/research/hub.json(날짜만, 서버 research-hub가 비공개 장부 목록에서 만듦)을 읽어 새 장이면 '새로 나왔어요/아직 안 봤어요'. research.seoks.app의 '가판대' 단추가 ?seen=globaldaily.<읽은 날짜>로 돌아와 여기서도 읽음 처리.",
       "summaryTone": "한다체"
     },
     {

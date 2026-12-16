@@ -1652,6 +1652,17 @@
       fill,
       repaint: (p) => { const it = state.items[p.id]; if (!it) return; fillCard(p, it, Date.now()); paintRead(); equalizeSoon(); },
     });
+    // 다른 주소의 앱이 '가판대'로 돌아오며 ?seen=<id>.<호 키(YYYY-MM-DD)>를 붙이면 그 호까지 읽음으로 적는다
+    // (research.seoks.app은 비밀번호 뒤라 여기서 읽었는지 알 수 없어서 — 2026-12-16 석스님 "안 읽었으면 안 읽었다고").
+    try {
+      const q = new URLSearchParams(location.search).get('seen');
+      const m = q && /^([a-z0-9]+)\.(\d{4}-\d{2}-\d{2})$/.exec(q);
+      if (m && state.cfg.projects.some((x) => x.id === m[1])) {
+        const o = seenAll(), cur = o[m[1]];
+        if (!cur || !cur.key || String(cur.key) < m[2]) { o[m[1]] = { key: m[2], at: Date.now() }; seenSave(o); }
+      }
+      if (q) history.replaceState(null, '', location.pathname + location.hash);
+    } catch (err) { /* 무시 */ }
     const fromHash = decodeURIComponent(location.hash.slice(1));
     const asked = state.tabs.some((t) => t.id === fromHash) ? fromHash : null;
     let saved = null; try { saved = localStorage.getItem(TABSTORE); } catch (err) { saved = null; }
