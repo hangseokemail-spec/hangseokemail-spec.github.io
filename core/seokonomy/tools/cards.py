@@ -2,14 +2,15 @@
 """석코노미 후보 카드 — 일간지가 판마다 0~2장 쌓고, 토요일 편집장이 순위를 매긴다 (석스님 2026-12-16 10:40 결정, 토큰 0·표준 라이브러리만).
 
 왜: 주말에 한꺼번에 고르면 '화요일엔 작았는데 금요일에 커진 이야기'·날이 다른 자료 사이 연결·주 초 가설의 채점이 빠진다.
-    일간지 의장이 판을 잠근 뒤(08:20) 이미 읽은 것만으로 카드를 남기고, 다음 판에서 새 사실이 나오면 증거를 덧붙인다.
+    카드 쓰는 자리(일간지 의장 08:20~08:40, 또는 공개 뒤 B 예약 — CARDS.md)가 그날 판만으로 카드를 남기고, 다음 판에서 새 사실이 나오면 증거를 덧붙인다.
 
 쓰는 법:
   python3 core/seokonomy/tools/cards.py add   --date <판> --json <파일|->      # 새 카드(판당 최대 2장)
   python3 core/seokonomy/tools/cards.py evid  --id <카드 id> --json <파일|->   # 기존 카드에 지지·반대 증거 한 줄
-  python3 core/seokonomy/tools/cards.py open  [--date <판>]                    # 아직 열린 카드 목록(의장이 증거 덧붙일 때 봄)
+  python3 core/seokonomy/tools/cards.py open  [--date <판>]                    # 아직 열린 카드 목록(증거 덧붙일 때 봄)
   python3 core/seokonomy/tools/cards.py week  --sat <토> [--out 파일]          # 그 주 카드 + 지난주에서 넘어온 안 쓴 카드
   python3 core/seokonomy/tools/cards.py check <파일>                           # 모양 검사만
+  python3 core/seokonomy/tools/cards.py brief --date <판>                      # 그 판을 숫자 채운 글로(카드 쓰는 자리가 읽음)
 
 카드 파일: core/seokonomy/cards/<판 날짜>.json = {"date", "cards": [카드…]}
 카드 모양(필수 *):
@@ -22,7 +23,7 @@
   hyp*       {text 가설, check 무엇을 보면 가려지나, by YYYY-MM-DD(석 달 안)}
   route      column|depth|cross|core|next (짐작)
   refs*      ["brief:<판>#hot<n>"|"brief:<판>#meaning"|…] 이 카드가 기댄 판 자리
-  by         카드 쓴 자리(의장|편집장|시험)
+  by         카드 쓴 자리(B 예약|편집장|시험)
   expires    이 날 뒤로는 주제로 쓰지 않음(기본 판+21일)
   evidence   [{date, dir: 지지|반대|새 갈래, fact, src, ref}] — evid가 덧붙임
 금지: 보유·비중·계좌, 매수·매도 권유, 리포트 원문 문장 통째(우리 말로), 목표가 숫자.
@@ -257,12 +258,48 @@ def cmd_check(A):
     sys.exit(1 if bad else 0)
 
 
+def cmd_brief(A):
+    """잠긴 판(core/brief/locked/<판>.json, 없으면 editions/)을 숫자({{nX}})를 채운 읽기 글로."""
+    date = arg(A, '--date')
+    src = None
+    for sub in ('locked', 'editions'):
+        p = os.path.join(ROOT, 'core', 'brief', sub, f'{date}.json')
+        if os.path.exists(p):
+            src = jload(p)
+            if (src or {}).get('front'):
+                break
+    if not src or not src.get('front'):
+        sys.exit(f'판 없음: {date} (쉬는 날이면 카드도 없음)')
+    nums = src.get('nums') or {}
+
+    def r(t):
+        if isinstance(t, list):
+            return '\n'.join(r(x) for x in t)
+        if isinstance(t, dict):
+            return ' '.join(f'{k}: {r(v)}' for k, v in t.items() if isinstance(v, (str, list)))
+        t = str(t or '')
+        return re.sub(r'\{\{(n\d+)\}\}', lambda m: str((nums.get(m.group(1)) or {}).get('d') or m.group(0)), t)
+    fr = src['front']
+    out = [f'# 일간지 {date} 판' + (' (잠긴 판)' if src.get('locked_at') else '')]
+    m = fr.get('meaning') or {}
+    out.append('## 총평\n' + r(m.get('line') or m.get('title') or '') + '\n' + r(m.get('why') or m.get('body') or ''))
+    for h in fr.get('hot') or []:
+        out.append(f"## {h.get('rank')}. {r(h.get('title'))}  [축 {','.join(h.get('axis') or []) or (h.get('window') or '-')}]")
+        for k, lab in (('fact', '사실'), ('meaning', '뜻'), ('wrong_if', '틀리려면'), ('watch', '볼 것')):
+            if h.get(k):
+                out.append(f'- {lab}: ' + r(h[k]))
+    for k, lab in (('contra', '반대 시각'), ('preds', '예측'), ('cal_look', '일정')):
+        if fr.get(k):
+            out.append(f'## {lab}\n' + r(json.dumps(fr[k], ensure_ascii=False))[:3000])
+    print('\n'.join(out))
+
+
 def main():
     A = sys.argv[1:]
     if not A:
         print(__doc__)
         return
-    cmd = {'add': cmd_add, 'evid': cmd_evid, 'open': cmd_open, 'week': cmd_week, 'check': cmd_check}.get(A[0])
+    cmd = {'add': cmd_add, 'evid': cmd_evid, 'open': cmd_open, 'week': cmd_week, 'check': cmd_check, 'brief': cmd_brief}.get(A[0])
     if not cmd:
         sys.exit(f'모르는 명령: {A[0]}')
     cmd(A[1:])
