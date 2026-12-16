@@ -1,0 +1,680 @@
+{
+ "ed": "2026-12-17",
+ "asks": [],
+ "index_watch": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입",
+    "편출",
+    "정기 변경"
+   ],
+   "n": 8,
+   "tickers": [],
+   "rep": {
+    "title": "Nasdaq-100 Rebalancing: What QQQ ETF Investors Should Know",
+    "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQYk4zYkxWcnZrc3p4aEpXUUQ3Y0g0U3ZITmszeUhodldXYTlRQUdCeGlXNjlsdUFZRktsZGFCdVhXbWJCY201YmxhRU81YkxNMDI3RWgwcDF3VkdrdDFpbmcyb0pWRExnc21POG5Vc3FyUm1hakhkT1R6R1NXcGRwREZ6R3l5Wk9tbjc1YzlUVTVlbEk5UzB5MHRMRQ?oc=5",
+    "src": "Yahoo Finance",
+    "pub": "2026-12-15T21:00+09:00",
+    "kind": "정기 변경"
+   }
+  },
+  {
+   "index": "Dow Jones Industrial Average",
+   "tier": "major",
+   "kinds": [
+    "편출"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "Dow Jones: Nvidia Leads 786-Point Drop as Hot Core PPI Weighs on Stocks",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR0IxcGNROWtUYUltcEs3eFRabVRUWDF2VUlIanFuUXlmRnFmNkZseTNhWkpma1o5M3d6Q2dWakFNZERTb2pFdDNONnFqZVVoVEItTnNvZEhWVFdDMHpYUXlmRW1VWFo1UzZ1Rkx0MUlwSHUzYzd3OFRfekVUNjhlTUU2QkJBMllNdldROU1PMWNROFlIVXZwWWFpQ3lXWHFOSXd1ekRlN0ZDcWtZSzdwWEZ0R1A3Q09QVkF2dHpB?oc=5",
+    "src": "FXEmpire",
+    "pub": "2026-12-16T13:48+09:00",
+    "kind": "편출"
+   }
+  },
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
+    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNUtMc1RyX3Rfejk5M1ZJemhuM3RCT3RjZF9scHNsSlc4dVltUnRQaG9CR0tjbTFjR3dHQmNTSjI2QXhSWUFVNU9WZnFlZHJ2amFDWjhFN0V1U2V5LWVhS1c1bkhicHVwV1RKX0d6UGNHN2s5RU5FWjBFeW13WVJ6cVRFV3VyamR6RUhCeFo0SjNndWQtX1hLd3V6NWdoNVg1TU1YczZOckNKZ1pwQk5JcHdLb0RVZXR3NWp3?oc=5",
+    "src": "scanx.trade",
+    "pub": "2026-12-16T00:13+09:00",
+    "kind": "편입"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:02871fd734e4",
+  "ix:6f5063e6f17a",
+  "ix:85bd8ce5f643",
+  "ix:8c6fcd64804c",
+  "ix:a9fa3eda2067",
+  "ix:acd1681b38b7",
+  "ix:bd940cb3824a",
+  "ix:d4e9f54b81eb",
+  "ix:e9c77e15ddf1",
+  "ix:ec55b2566889"
+ ],
+ "index_ids_at": "2026-12-17T05:42+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+   "title": "애플과 마이크론이 미국산 메모리 장기 계약을 넓혔다 — 마이크론이 버지니아 매너서스 공장에서 1α 공정으로 미국 첫 LPDDR5X를 만들어 애플 자체 5G 모뎀용으로 공급하고, 애플은 약 85억 달러를 직접 약정했으며 생산은 2028년부터 2030년 이후까지 이어진다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 88,
+   "conf": 95,
+   "research": false,
+   "desk": "축-semi",
+   "why": "관심 업종 semi",
+   "syms": [
+    "AAPL",
+    "MU"
+   ],
+   "members": [
+    "tg0129",
+    "tg0579"
+   ],
+   "lead": "AAPL",
+   "sector": "금융",
+   "impact": 20,
+   "rank_score": 108,
+   "I": 61.2,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "rank": 1,
+   "merge_with": [
+    4,
+    5,
+    9,
+    10
+   ],
+   "merge_strong": true
+  },
+  {
+   "card": "cl:2026-12-17:trump-xi-dinner-chips",
+   "title": "15일 트럼프·시진핑 마이애미 만찬(2시간 36분) 뒤 미국은 아무 발표도 하지 않았고, 중국 측만 트럼프가 '중국에 반도체를 더 수출할 용의가 있다'·'대만 지도자의 생각과 행동을 지지하지 않는다'고 말했다고 전했다 — 1월 10일 끝나는 무역휴전 연장과 AI 안전장치 합의는 나오지 않았다. 반면 하원 중국특위는 계열사 규정 조기 시행과 중국 기업의 미국 데이터센터 이용 차단을 요구했다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "geo",
+   "thr": [
+    "export-control",
+    "win-geo"
+   ],
+   "score": 82,
+   "conf": 85,
+   "research": false,
+   "desk": "축-semi",
+   "why": "매크로·지정학",
+   "syms": [
+    "NVDA"
+   ],
+   "members": [
+    "hk0002",
+    "hk0004",
+    "tg0903",
+    "tg0070",
+    "tg0803",
+    "hk0054"
+   ],
+   "lead": "NVDA",
+   "sector": "정책",
+   "impact": 23,
+   "rank_score": 105,
+   "I": 53.8,
+   "quiet": false,
+   "quiet_loose": true,
+   "cls": "매크로",
+   "rank": 2
+  },
+  {
+   "card": "cl:2026-12-17:dc-power-tax-bill",
+   "title": "민주당 워런·블런트 로체스터 상원의원과 슈나이더 하원의원이 대형 AI 데이터센터 전력에 kWh당 10센트 또는 20센트를 매기는 법안을 냈다 — 10년간 4,400억 달러 넘는 세수를 예상하고, 진보·중도 진영이 함께 밀며 민주당이 다음 달 의회 주도권을 넘겨받는다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": "policy",
+   "thr": [
+    "power-grid",
+    "win-policy"
+   ],
+   "score": 70,
+   "conf": 85,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 ai",
+   "syms": [
+    "AMZN",
+    "MSFT",
+    "META",
+    "EQIX"
+   ],
+   "members": [
+    "tg0196",
+    "tg0496"
+   ],
+   "lead": "AMZN",
+   "sector": "정책",
+   "impact": 30,
+   "rank_score": 100,
+   "I": 60.0,
+   "quiet": false,
+   "quiet_loose": true,
+   "cls": "산업",
+   "rank": 3
+  },
+  {
+   "card": "cl:2026-12-17:memory-lta-floor-view",
+   "title": "테크밸리는 애플·마이크론 계약을 근거로 이번 AI 인프라 반등이 메모리에서 먼저 올 수 있다고 봤다 — 엔비디아는 고객에게 돈을 대주지만 마이크론은 고객 26곳에서 320억 달러 약정(대부분 현금 예치)을 받아 돈의 방향이 반대이고, 최저가를 박은 장기 계약이 모바일까지 번지면 다음 하강기의 이익 바닥이 높아진다는 논리다. 가격이 다시 오르지 않아도 현물 하락 둔화·2027 추정치 안정만으로 반등 조건이 된다고 했다.",
+   "axis": [
+    "semi",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 72,
+   "conf": 75,
+   "research": true,
+   "desk": "창문-1",
+   "why": "대장 업종",
+   "syms": [
+    "MU",
+    "NVDA",
+    "AAPL"
+   ],
+   "members": [
+    "tg0808",
+    "tg0617"
+   ],
+   "lead": "AAPL",
+   "sector": "금융",
+   "impact": 19,
+   "rank_score": 91,
+   "I": 70.9,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "산업",
+   "lead_group": "인터넷 인프라",
+   "rank": 4,
+   "merge_with": [
+    1,
+    5,
+    9,
+    10
+   ],
+   "merge_strong": true
+  },
+  {
+   "card": "cl:2026-12-17:semis-open-rebound-1216",
+   "title": "16일 뉴욕 장 초반 애플·마이크론 계약 소식에 반도체가 고르게 반등했다 — 마이크론 5.5%, 샌디스크 7.0%, AMD 4.9%, 어플라이드 4.3%, ASML 3.2% 올랐고 코어위브(4.9%)·오라클(2.1%) 등 AI 인프라도 소폭 올랐다(개장 무렵 값, 종가 아님).",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle",
+    "sector-rotation"
+   ],
+   "score": 66,
+   "conf": 70,
+   "research": true,
+   "desk": "창문-2",
+   "why": "대장 업종",
+   "syms": [
+    "MU",
+    "SNDK",
+    "AMD",
+    "AMAT",
+    "ASML",
+    "CRWV",
+    "ORCL"
+   ],
+   "members": [
+    "tg0552"
+   ],
+   "lead": "AAPL",
+   "sector": "기타",
+   "impact": 19,
+   "rank_score": 85,
+   "I": 52.6,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "lead_group": "인터넷 인프라",
+   "rank": 5,
+   "merge_with": [
+    1,
+    4,
+    9,
+    10
+   ],
+   "merge_strong": true
+  },
+  {
+   "card": "cl:2026-12-17:gemini-titanium-security-model",
+   "title": "구글이 보안 특화 프런티어 모델 'Gemini Titanium'을 냈다 — 크롬 코드에서 검증된 취약점을 경쟁 모델보다 5배 많이 찾았고 위즈와 15분 만에 중대한 클라우드 결함을 잡았으며, 승인된 인프라 운영자·동맹국 정부 등에 단계적으로 연다. 모델 연구소가 보안 시장에서 직접 겨루기 시작했다.",
+   "axis": [
+    "cyber",
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 66,
+   "conf": 85,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [
+    "GOOGL"
+   ],
+   "members": [
+    "tg0753",
+    "tg1336"
+   ],
+   "lead": "GOOGL",
+   "sector": "기타",
+   "impact": 18,
+   "rank_score": 84,
+   "I": 34.4,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "rank": 6
+  },
+  {
+   "card": "cl:2026-12-17:meta-compute-met",
+   "title": "메타 인프라 부사장은 올해 공격적으로 잡은 연산 확보 목표를 대부분 달성해 AI·비AI 내부 수요를 이미 채웠고 지금은 내년치 용량을 짓고 있다고 말했다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex"
+   ],
+   "score": 54,
+   "conf": 75,
+   "research": true,
+   "desk": "축-ai",
+   "why": "대장 업종",
+   "syms": [
+    "META"
+   ],
+   "members": [
+    "tg0231"
+   ],
+   "lead": "META",
+   "sector": "기타",
+   "impact": 15,
+   "rank_score": 69,
+   "I": 45.9,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "lead_group": "인터넷 인프라",
+   "rank": 7
+  },
+  {
+   "card": null,
+   "title": "Dow Jones: Nvidia Leads 786-Point Drop as Hot Core PPI Weighs on Stocks",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "Dow Jones Industrial Average",
+    "tier": "major",
+    "kinds": [
+     "편출"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "Dow Jones: Nvidia Leads 786-Point Drop as Hot Core PPI Weighs on Stocks",
+     "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR0IxcGNROWtUYUltcEs3eFRabVRUWDF2VUlIanFuUXlmRnFmNkZseTNhWkpma1o5M3d6Q2dWakFNZERTb2pFdDNONnFqZVVoVEItTnNvZEhWVFdDMHpYUXlmRW1VWFo1UzZ1Rkx0MUlwSHUzYzd3OFRfekVUNjhlTUU2QkJBMllNdldROU1PMWNROFlIVXZwWWFpQ3lXWHFOSXd1ekRlN0ZDcWtZSzdwWEZ0R1A3Q09QVkF2dHpB?oc=5",
+     "src": "FXEmpire",
+     "pub": "2026-12-16T13:48+09:00",
+     "kind": "편출"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8
+  },
+  {
+   "card": "cl:2026-12-17:ndx-death-cross",
+   "title": "나스닥100에서 15일 50일선이 200일선을 밑도는 데드크로스가 20개월 만에 나왔다 — 이번 분기에만 14% 넘게 빠졌고 러셀2000은 11월에 먼저 나왔다. 과거엔 약세가 한 달 남짓 이어진 뒤 장기 수익률은 좋았던 경우가 많았다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "sector-rotation"
+   ],
+   "score": 68,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [
+    "tg0826",
+    "tg0318",
+    "hk0008"
+   ],
+   "lead": "NDAQ",
+   "sector": "금융",
+   "impact": 13,
+   "rank_score": 81,
+   "I": 54.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "index_change": {
+    "index": "Nasdaq-100",
+    "tier": "major",
+    "kinds": [
+     "편입",
+     "편출",
+     "정기 변경"
+    ],
+    "tickers": [],
+    "n": 8,
+    "rep": {
+     "title": "Nasdaq-100 Rebalancing: What QQQ ETF Investors Should Know",
+     "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQYk4zYkxWcnZrc3p4aEpXUUQ3Y0g0U3ZITmszeUhodldXYTlRQUdCeGlXNjlsdUFZRktsZGFCdVhXbWJCY201YmxhRU81YkxNMDI3RWgwcDF3VkdrdDFpbmcyb0pWRExnc21POG5Vc3FyUm1hakhkT1R6R1NXcGRwREZ6R3l5Wk9tbjc1YzlUVTVlbEk5UzB5MHRMRQ?oc=5",
+     "src": "Yahoo Finance",
+     "pub": "2026-12-15T21:00+09:00",
+     "kind": "정기 변경"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 9,
+   "merge_with": [
+    1,
+    4,
+    5,
+    10
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-17:ackman-best-buy-since-2020",
+   "title": "빌 애크먼은 지금 변동성이 2020년 3월 이후 최고의 매수 기회라며, AI로 지능이 범용품이 되는 만큼 하드웨어 우위보다 대체 불가능한 플랫폼·네트워크에서 해자를 찾아야 한다고 했다 — 마이크로소프트(조정 때 PER 19배에 사 24배인 지금도 보유), 우버(이익 30~35% 성장 기대에 PER 16배 미만) 등을 꼽았다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "sector-rotation"
+   ],
+   "score": 46,
+   "conf": 70,
+   "research": true,
+   "desk": "축-cyber",
+   "why": "대장 업종",
+   "syms": [
+    "MSFT",
+    "UBER",
+    "NFLX"
+   ],
+   "members": [
+    "tg0075"
+   ],
+   "lead": "MSFT",
+   "sector": "기타",
+   "impact": 19,
+   "rank_score": 65,
+   "I": 59.2,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "전략",
+   "lead_group": "영화·엔터테인먼트",
+   "rank": 10,
+   "merge_with": [
+    1,
+    4,
+    5,
+    9
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": null,
+   "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "S&P MidCap 400",
+    "tier": "minor",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
+     "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNUtMc1RyX3Rfejk5M1ZJemhuM3RCT3RjZF9scHNsSlc4dVltUnRQaG9CR0tjbTFjR3dHQmNTSjI2QXhSWUFVNU9WZnFlZHJ2amFDWjhFN0V1U2V5LWVhS1c1bkhicHVwV1RKX0d6UGNHN2s5RU5FWjBFeW13WVJ6cVRFV3VyamR6RUhCeFo0SjNndWQtX1hLd3V6NWdoNVg1TU1YczZOckNKZ1pwQk5JcHdLb0RVZXR3NWp3?oc=5",
+     "src": "scanx.trade",
+     "pub": "2026-12-16T00:13+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 11
+  }
+ ],
+ "min_off": 0,
+ "off_n": 3,
+ "fixes": [
+  {
+   "add": "cl:2026-12-17:ndx-death-cross",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:Dow Jones Industrial Average",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:S&P MidCap 400",
+   "why": "지수 변경"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+   "cl:2026-12-17:trump-xi-dinner-chips",
+   "cl:2026-12-17:dc-power-tax-bill",
+   "cl:2026-12-17:memory-lta-floor-view",
+   "cl:2026-12-17:semis-open-rebound-1216",
+   "cl:2026-12-17:gemini-titanium-security-model",
+   "cl:2026-12-17:meta-compute-met",
+   "cl:2026-12-17:ndx-death-cross",
+   "cl:2026-12-17:ackman-best-buy-since-2020"
+  ],
+  "new": [
+   "cl:2026-12-14:nand-spot-drop",
+   "cl:2026-12-17:nvda-orcl-157b-vendor-fin",
+   "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+   "cl:2026-12-17:memory-lta-floor-view",
+   "cl:2026-12-17:dc-power-tax-bill",
+   "cl:2026-12-17:pqc-hw-refresh-wb",
+   "cl:2026-12-17:semis-open-rebound-1216",
+   "cl:2026-12-17:ackman-best-buy-since-2020",
+   "cl:2026-12-17:gemini-titanium-security-model"
+  ],
+  "blend": [
+   "cl:2026-12-17:nvda-orcl-157b-vendor-fin",
+   "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+   "cl:2026-12-17:memory-lta-floor-view",
+   "cl:2026-12-17:dc-power-tax-bill",
+   "cl:2026-12-17:pqc-hw-refresh-wb",
+   "cl:2026-12-17:semis-open-rebound-1216",
+   "cl:2026-12-17:ackman-best-buy-since-2020",
+   "cl:2026-12-17:gemini-titanium-security-model",
+   "cl:2026-12-17:meta-compute-met"
+  ],
+  "old": [
+   "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+   "cl:2026-12-17:trump-xi-dinner-chips",
+   "cl:2026-12-17:dc-power-tax-bill",
+   "cl:2026-12-17:memory-lta-floor-view",
+   "cl:2026-12-17:semis-open-rebound-1216",
+   "cl:2026-12-17:gemini-titanium-security-model",
+   "cl:2026-12-17:meta-compute-met",
+   "cl:2026-12-17:ackman-best-buy-since-2020"
+  ],
+  "spread": [
+   "cl:2026-12-17:us-close-1215-two-down",
+   "cl:2026-12-17:nvda-ny-ag-probe",
+   "cl:2026-12-17:trump-xi-dinner-chips",
+   "cl:2026-12-17:samsung-kv-cache-socamm",
+   "cl:2026-12-17:security-stocks-strong",
+   "cl:2026-12-17:nvda-orcl-157b-vendor-fin",
+   "cl:2026-12-17:hy-spread-regional-banks",
+   "cl:2026-12-17:ndx-death-cross",
+   "cl:2026-12-17:greer-short-truce",
+   "cl:2026-12-17:grail-galleri-fda",
+   "cl:2026-12-17:oil-4m-low-inventory-draw"
+  ],
+  "random": [
+   "cl:2026-12-17:nvda-ny-ag-probe",
+   "cl:2026-12-17:oil-4m-low-inventory-draw",
+   "cl:2026-12-17:hy-spread-regional-banks",
+   "cl:2026-12-17:eu-luxury-china-slump",
+   "cl:2026-12-17:anthropic-mcap-60pct-nvda",
+   "cl:2026-12-17:nvda-orcl-157b-vendor-fin",
+   "cl:2026-12-17:nvda-lease-accounting",
+   "cl:2026-12-17:orcl-prepay-refund-133b",
+   "cl:2026-12-17:core-pce-3-4-est",
+   "cl:2026-12-17:anthropic-agent-teams",
+   "cl:2026-12-17:security-stocks-strong"
+  ],
+  "applied": false,
+  "scored": 45,
+  "cands": 45,
+  "asks": [],
+  "imp_status": {
+   "ok": false,
+   "why": "적용일 아님·비상 전환",
+   "measured": 45,
+   "filled": 0,
+   "cands": 45,
+   "top3_measured": 3,
+   "top3": 3,
+   "input_match": true,
+   "applied": false
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "금융"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    4,
+    5,
+    9,
+    10
+   ],
+   "cards": [
+    "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+    "cl:2026-12-17:memory-lta-floor-view",
+    "cl:2026-12-17:semis-open-rebound-1216",
+    "cl:2026-12-17:ndx-death-cross",
+    "cl:2026-12-17:ackman-best-buy-since-2020"
+   ],
+   "why": [
+    "같은 실 memory-cycle",
+    "같은 실 sector-rotation",
+    "주인공 AAPL"
+   ],
+   "strong": true,
+   "strong_pairs": {
+    "1": [
+     4,
+     5
+    ],
+    "4": [
+     1,
+     5
+    ],
+    "5": [
+     1,
+     4
+    ]
+   }
+  }
+ ],
+ "week_windows": [
+  "china",
+  "eujp"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "imp_status": {
+  "ok": false,
+  "why": "적용일 아님·비상 전환",
+  "measured": 45,
+  "filled": 0,
+  "cands": 45,
+  "top3_measured": 3,
+  "top3": 3,
+  "input_match": true,
+  "applied": false
+ }
+}
