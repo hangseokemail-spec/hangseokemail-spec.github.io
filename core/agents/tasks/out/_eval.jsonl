@@ -551,3 +551,4 @@
 {"at": "2026-12-16T07:20:20+09:00", "id": "20261216-gem-polish-judge", "who": "gemini", "route": "cli", "model": "agy", "sec": 199, "tokens": 48009, "kind": null, "title": "석스 브리프 윤문 검토 20261216-gem-polish-judge"}
 {"at": "2026-12-16T07:48:54+09:00", "id": "20261216-gpt-astra-brief", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 64, "tokens": null, "kind": null, "title": "브리프 최종 검토 — 로직·판단·해석"}
 {"at": "2026-12-17T07:18:13+09:00", "id": "20261217-gem-polish-judge", "who": "gemini", "route": "cli", "model": "agy", "sec": 207, "tokens": 48777, "kind": null, "title": "석스 브리프 윤문 검토 20261217-gem-polish-judge"}
+{"at": "2026-12-17T07:27:39+09:00", "id": "20261217-gem-polish-front", "who": "gemini", "route": "cli", "model": "agy", "sec": 286, "tokens": 72429, "kind": null, "title": "석스 브리프 윤문 검토 20261217-gem-polish-front"}
