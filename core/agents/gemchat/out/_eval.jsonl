@@ -77,3 +77,4 @@
 {"at": "2026-12-14T12:04:59+09:00", "id": "t-20261214-112538-so-code", "who": "gemchat", "route": "chat", "sec": 1922, "title": "두 번째 시각(code) 20261214-112538-so-code", "chars": 1977}
 {"at": "2026-12-14T14:31:37+09:00", "id": "t-20261214-131817-so-code", "who": "gemchat", "route": "chat", "sec": 4229, "title": "두 번째 시각(code) 20261214-131817-so-code", "chars": 3475}
 {"at": "2026-12-16T00:47:08+09:00", "id": "t-20261215-gem-radar-mock", "who": "gemchat", "route": "chat", "sec": 2215, "title": "두 번째 시각(design) 실적 레이더 1장·2장 시안", "chars": 5502}
+{"at": "2026-12-16T20:50:53+09:00", "id": "cards-20261215-1d", "who": "gemchat", "route": "chat", "sec": null, "title": null, "chars": 4002}
