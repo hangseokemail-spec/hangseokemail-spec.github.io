@@ -1,11 +1,15 @@
 {
- "made": "2026-12-16T03:13+09:00",
- "mode": "fill",
+ "made": "2026-12-16T20:20+09:00",
+ "mode": "daily",
  "ok": true,
  "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 0.4,
+ "calls": 2944,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-17T19:16:15+09:00"
+ },
+ "minutes": 14.6,
  "universe": {
   "live": 2772,
   "ready": 2772,
@@ -14,25 +18,30 @@
   "pref": 112
  },
  "stats": {
-  "daily": 0,
-  "daily_new": 0,
-  "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
-  "fails": 0,
+  "daily": 2770,
+  "daily_new": 2770,
+  "adjusted": 1,
+  "filled": 1,
+  "fill_rows": 5019,
+  "pages": 2781,
+  "fails": 1,
   "skipped_time": 0
  },
- "fails": [],
+ "fails": [
+  {
+   "k": "001527",
+   "err": "빈 응답"
+  }
+ ],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 1.8,
  "shadow": {
   "today": {
    "day": "2026-12-16",
-   "n": 835,
-   "match": 495,
-   "rate": 0.5928,
-   "diff_n": 340,
+   "n": 838,
+   "match": 481,
+   "rate": 0.574,
+   "diff_n": 357,
    "top": [
     {
      "k": "377300",
@@ -77,13 +86,6 @@
      "pct": 3.43
     },
     {
-     "k": "180640",
-     "d": 20261209,
-     "kiwoom": 198700,
-     "stock_px": 205500.0,
-     "pct": -3.31
-    },
-    {
      "k": "005940",
      "d": 20261211,
      "kiwoom": 24950,
@@ -103,13 +105,20 @@
      "kiwoom": 76200,
      "stock_px": 74000.0,
      "pct": 2.97
+    },
+    {
+     "k": "131290",
+     "d": 20261211,
+     "kiwoom": 181500,
+     "stock_px": 176500.0,
+     "pct": 2.83
     }
    ]
   },
   "days": 14,
-  "rate_7d": 0.5666,
+  "rate_7d": 0.5639,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 06d84f65"
 }
