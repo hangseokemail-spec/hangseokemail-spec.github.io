@@ -612,6 +612,19 @@ def private_part(ledger, sat, btext):
     return out
 
 
+def cards_part(sat):
+    """일간지 의장이 판마다 남긴 석코노미 후보 카드(core/seokonomy/cards/) — 그 주 + 넘어온 안 쓴 카드. 순위는 편집장 고르기 몫(12/16 석스님)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import cards
+        out = cards.week_cards(sat)
+        if not out['n']:
+            return {'missing': '이번 주 후보 카드 없음(core/seokonomy/cards/ — 일간지 판단 예약 08:20 뒤 단계)'}
+        return out
+    except Exception as e:
+        return {'missing': f'카드 읽기 실패 {type(e).__name__}: {str(e)[:100]}'}
+
+
 def build(sat, ledger=None, now=None):
     now = now or dt.datetime.now(KST)
     days = week_days(sat)
@@ -630,6 +643,7 @@ def build(sat, ledger=None, now=None):
         ('brief', br), ('lens', lens_part(sat)), ('reports', reports_part(sat)), ('earnings', ea),
         ('tables', tb), ('due', due_part(sat, issues, series)), ('questions', questions_part(issues)),
         ('global', global_part(sat)), ('research', research_part(sat)), ('brain', brain_part(sat)),
+        ('cards', cards_part(sat)),
     ])
     priv = None
     if ledger:
@@ -650,6 +664,7 @@ def summary_line(pack):
     return (f"재료 묶음 {pack['sat']} ({pack['range']}) · 일간지 {len(br.get('editions') or [])}판 핫이슈 {br.get('n_items', 0)}건/{len(br.get('groups') or [])}무리 · "
             f"Lens 바뀐 줄 {len((pack['lens'] or {}).get('changes') or [])} · 리포트 {(pack['reports'] or {}).get('n', 0)}편 · "
             f"어닝콜 새 {len((pack['earnings'] or {}).get('new') or [])} · 만기 {len(pack['due']['due'])} · 묶일 후보 {len(pack['bundles'])}"
+            f" · 후보 카드 {(pack.get('cards') or {}).get('n', 0)}"
             + (f" · 빠짐 {','.join(pack['missing'])}" if pack['missing'] else ''))
 
 

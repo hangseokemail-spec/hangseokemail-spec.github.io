@@ -147,6 +147,16 @@ python3 core/brief/tools/checks.py H/front.json H/brief.json --mode pre --ed <da
 - 08:10까지 `H/brief.json`이 없으면 편집장이 국면 한 줄·이유 한 단락·조건판 3줄(반증 2)로 짧게 쓰고 `by:"편집장 대체"`, `fallback:true`.
 - 그것도 없으면 `lock.py`가 빈 국면 칸만 넣고 `by:"코드판"` — 문장 칸은 비고 화면이 '판단 빠짐'을 붙인다. 이 예약은 그 칸에 안내 문구를 미리 써 두지 않는다.
 
+## 4-1. 석코노미 후보 카드 (08:20 잠금 뒤 → 08:40, 12/17 판부터 · 석스님 12/16 10:40 "일간지 작업 끝에 카드 추가하고.. 주말에 순위 매기기 해보자")
+- **왜**: 주말에 한꺼번에 고르면 '화요일엔 작았는데 금요일에 커진 이야기', 날이 다른 자료 사이의 연결, 주 초 가설의 채점이 빠진다. 그날 판을 가장 넓게 읽은 의장이 판을 잠근 뒤 석코노미 주제가 될 만한 것을 남긴다. 순위는 토요일 석코노미 편집장이 매긴다(`core/seokonomy/prompts/editor.md` ①).
+- **'08:20 뒤에는 쓰지 않는다'는 판(`H/`) 이야기다** — 카드는 판 밖 파일(`core/seokonomy/cards/`)이라 잠금 뒤에 쓴다. 판·발행을 늦추지 않는다. 08:40이 지나면 그날 카드는 건너뛴다.
+- **새로 읽지 않는다** — 이 세션이 이미 읽은 것(오늘 대기판 front·brief, 요지, 소화 카드, 글로벌 리서치)만. 웹 검색·원문 열기 없음. 토큰 1만 안.
+1. `python3 core/seokonomy/tools/cards.py open --date <판>` — 아직 열린 카드. 오늘 판에 그 카드의 가설을 **지지·반대하거나 새 갈래를 여는 사실**이 있으면 카드마다 한 줄 덧붙인다(새 카드보다 먼저 — 이어지는 이야기는 새 카드로 쪼개지 않는다):
+   `python3 core/seokonomy/tools/cards.py evid --id <K-…> --json '{"date":"<판>","dir":"지지|반대|새 갈래","fact":"우리 말 한 문장(숫자는 판의 값 그대로, 날짜 포함)","src":"누가·어디서","ref":"brief:<판>#hot<n>|#meaning"}'`
+2. **새 카드 0~2장**(억지로 채우지 않음 — 없으면 0장). 고르는 눈은 석코노미 고르기와 같다(SPEC 8절): 기대와 반대로 움직인 두 숫자(점) + 같은 원리가 보이는 **다른 산업·다른 날** 사실(선) + 2~8주 안에 무엇을 보면 가려지는가(면). 일간지가 이미 결론까지 낸 이야기·하루짜리 소식·보유 종목을 말해야 성립하는 것은 카드가 아니다. 축 밖(거시·정책·중국 등)도 같은 잣대.
+   `python3 core/seokonomy/tools/cards.py add --date <판> --json <파일>` — 칸: `topic`(60자 안) · `point` · `line`([{fact, src, date}] 1개 이상) · `principle`(`core/seokonomy/principles.json`에 있으면 그 id로 시작) · `q`(열린 물음 하나) · `hyp`({text, check, by — 석 달 안}) · `route`(column|depth|cross|core|next 짐작) · `refs`(["brief:<판>#hot<n>"…]) · `by:"의장"`. 모양이 틀리거나 금지 말(보유·계좌·행동 권유·목표가 숫자)이면 코드가 막는다. 견본은 `core/seokonomy/cards/2026-12-15.json`.
+3. `core/seokonomy/cards/` 커밋·푸시(신원 `hangseokemail-spec`, `git pull --rebase` 먼저). 시험 모드 판은 카드를 쓰지 않는다.
+
 ## 5. 끝
 ```
 python3 core/tools/runlog.py add brief 판단 "<자리>|<모델>|<토큰>|<도구수>|<밀리초>" …   # 편집장·분석가·의장마다, 도구가 알려 준 값만

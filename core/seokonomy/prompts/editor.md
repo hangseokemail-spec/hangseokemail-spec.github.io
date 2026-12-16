@@ -21,6 +21,7 @@
 | 파일 | 무엇 | 없으면 |
 |---|---|---|
 | `core/seokonomy/week/<토>-pack.json` | 재료 묶음(일간지 5판 핫이슈·Lens 바뀐 논리·리포트 목록·새 어닝콜·숫자 표·만기 확인 거리·지난 호 물음·묶일 후보) | 원 파일: `core/brief/editions/<그 주 화~토>.json`, `core/brief/lens/latest.json`, `core/reports/daily/<그 주>.json`, `radar/briefs.json`·`radar/handoff.json` |
+| 묶음의 `cards`(원본 `core/seokonomy/cards/<그 주 판>.json`) | 일간지 의장이 판마다 남긴 후보 카드 0~2장 + 다음 판들이 덧붙인 지지·반대 증거, 지난주에서 넘어온 안 쓴 카드 | `python3 core/seokonomy/tools/cards.py week --sat <토>` · 그래도 없으면 카드 순위 없이 |
 | `core/seokonomy/week/<토>-tables.json` | 숫자 성적표·주간 숫자(코드) | '숫자로 본 한 주'를 쓰지 않고 `issues`에 |
 | `core/seokonomy/next/<토>.json`·`next/log.jsonl` | 길목 업종 점검·지난 후보 추적(코드) | 길목은 추적 표만 |
 | 드라이브 `AI/석코노미/week/<토>/depth-mid.md` | 목요일 깊이 예비 후보(있으면) | 건너뜀 |
@@ -38,6 +39,7 @@
 ## ① 고르기 — 출력 `core/seokonomy/week/<토>-pick.json`
 
 0. **지난주 장부 확인**: `core/seokonomy/week/<지난 토>-chief.json`의 `ledger_updates.applied`가 `false`면 그 줄들을 먼저 `principles.json`·`map.json`·`questions.jsonl`에 넣고 `true`로 고친다(넣는 법은 `prompts/chief.md` ② 4번).
+0-1. **후보 카드 순위**(12/16 석스님 "주말에 순위 매기기 해보자", 12/20 2호부터): 묶음 `cards`의 카드마다 ① 주중 증거를 보고 가설 상태를 정한다 — `강해짐`(지지가 쌓임) · `그대로` · `약해짐`(반대가 더 셈) · `판가름`(가설 기한이 지나 답이 남, 맞음/빗나감을 `why`에) · `갈라짐`(새 갈래가 원래 물음보다 커짐) ② 아래 2번과 **같은 100점 틀**로 잰다(카드라고 덧점 없음, 탈락 ①~⑤도 그대로) ③ 점수순으로 `cardrank`에 적는다. 70점 넘는 카드는 1번 후보에 그대로 올리고(`from: "card:<id>"`), 같은 이야기를 묶음에서도 찾았으면 한 후보로 합친다. 판가름 난 카드는 주제가 못 되더라도 한 주 탭이나 `keep.fix` 재료다. 카드가 없으면 `cardrank: []`.
 1. **점·선·면**(SPEC 8절 1~3): 후보 **셋 이상**. 후보마다 점 한 문장, 같은 원리가 보이는 다른 산업의 사실 둘 이상(날짜·출처), 경쟁 설명과 가를 관찰값, 2~8주 안의 장면.
 2. **채점**: 탈락 ①~⑤ 먼저, 남은 것을 `select.json` 100점 틀로. `taste` 줄이 있으면 더하고 `why`에 적는다.
 3. **나누기**: 칼럼(여러 산업을 묶음) · 깊이(한 회사·한 층) · 겹쳐 읽기(리포트가 갈림·함께 기댄 가정). 칼럼과 깊이가 같은 원리면 증거를 나눠 `split`에 적는다.
@@ -49,7 +51,7 @@
   "sat": "<토>", "issue": <호>, "made": "YYYY-MM-DDTHH:MM+09:00",
   "kind": "정규|얇은|쉼",
   "cands": [
-    {"id": "c1", "topic": "주제 한 줄",
+    {"id": "c1", "from": "pack|card:K-20261215-2", "topic": "주제 한 줄",
      "point": "기대와 반대로 움직인 두 숫자 한 문장(출처·날짜)",
      "line": [{"fact": "같은 원리가 보이는 다른 산업의 사실", "src": "누가·어디서", "date": "12/16"}],
      "plane": "2~8주 안 어디서 무엇이 먼저 보일지 한 문장",
@@ -60,6 +62,7 @@
      "score": {"new": 0, "move": 0, "check": 0, "decide": 0, "ind": 0, "contra": 0, "bonus": 0, "taste": 0, "sum": 0},
      "route": "column|depth|cross|core|next|keep"}
   ],
+  "cardrank": [{"card": "K-20261215-2", "rank": 1, "state": "강해짐|그대로|약해짐|판가름|갈라짐", "score": 0, "why": "주중 증거·점수 까닭 한두 문장", "used_as": "c1 또는 null"}],
   "assign": {
     "column": {"cand": "c3", "q": "칼럼 제목 — 물음 하나", "conclusion": "결론 한 문장", "evidence": [{"fact": "…", "src": "…", "date": "…"}], "split": "깊이에 넘긴 증거"},
     "depth": {"cand": "c1", "q": "…", "conclusion": "결론 가설", "company": "…", "verify": [{"what": "두 분기 제품 매출·이익률", "where": "회사 IR 녹취·분기 보고서"}], "scene_hint": "장면 실마리", "split": "칼럼이 쓰는 증거(쓰지 말 것)"},
@@ -73,7 +76,7 @@
   "issues": ["못 한 것·이상한 숫자"]
 }
 ```
-**끝 조건**: 후보 셋 이상 채점 · 호 판정 · 정규면 `assign`의 칼럼·깊이·겹쳐 읽기가 모두 채워짐(얇은 호면 칼럼만) · 30분 안. 쉼이면 `rest_line`만 남기고 끝.
+**끝 조건**: 카드 전부 `cardrank`에 · 후보 셋 이상 채점 · 호 판정 · 정규면 `assign`의 칼럼·깊이·겹쳐 읽기가 모두 채워짐(얇은 호면 칼럼만) · 30분 안. 쉼이면 `rest_line`만 남기고 끝.
 
 ## ② 쓰기 — 출력 `core/seokonomy/week/<토>-editor.json`
 

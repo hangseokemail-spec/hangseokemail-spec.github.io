@@ -1,4 +1,10 @@
-# 석코노미 인수 카드 — 마지막 갱신 2026-12-13 (계정 B)
+# 석코노미 인수 카드 — 마지막 갱신 2026-12-16 11:20 (계정 B)
+
+## 12/16 후보 카드(석스님 10:40 결정)
+- 일간지 의장(계정 A 브리프 ③)이 판 잠금 뒤 08:20~08:40에 카드 0~2장 + 열린 카드에 지지·반대 증거 — `core/brief/RUN-judge.md` 4-1절, 도구 `tools/cards.py`, 파일 `core/seokonomy/cards/<판>.json`. 첫 실전은 12/17 판.
+- 묶음 `week_pack.py`에 `cards` 칸 → 토 편집장이 고르기 0-1에서 같은 100점 틀로 순위(`pick.json` `cardrank`, 후보 `from`). 12/20 2호가 첫 순위 매기기.
+- 견본 카드 3장(12/15 메모리 갈림·빌려서 짓는 AI, 12/16 긴축 엇박자)은 계정 B가 발행본으로 직접 만듦 — 메모리 카드 가설은 12/18 마이크론으로 판가름.
+- 주말 점검 거리: 카드 출신 주제가 값을 했나(`from`), 카드 수·토큰, 의장이 08:40 안에 끝내나.
 
 ## 지금 상태(12/13 20:15)
 - 1호 공개(반론 반영·원문 87편 잠금 v2). 규칙 원본 SPEC.md, 평가 eval/, 점검 제안 드라이브 「AI/석코노미/점검/석코노미 점검 제1호」(석스님 의견 대기), 교정 기록 fixes.jsonl.
@@ -12,7 +18,7 @@
 - 주소: https://seoks.app/seokonomy/ · 화면 v3.0(`seokonomy/v3.js`·`weekly.js`·`index.html` — v3 호만 그림)
 - 규칙: **`core/seokonomy/SPEC.md` 한 장**(12/13 굳힘). 정답 견본 `core/seokonomy/issues/2026-12-12.json`(1호 v3).
 - 12/13 정리: 옛 판 원고(`issues/2026-12-12-v1.json`·`-v2.json`)·옛 견본 화면(`seokonomy-v2/`)·옛 그리기 길(`v2.js`, weekly.js의 v1·v2)을 지움. 잠금(`weekly.py`)은 v3이 아닌 원고를 막음.
-- 알려진 문제: 아주 낮은 창(높이 940 아래)에서 세 산업·길목 카드 판은 안에서 스크롤 · `numlink_check_test.py`가 옛 v1 칸(story)을 찾아 깨짐 · 견본 `nums.src` 여러 줄에 저장소 경로(EDITOR.md 3절).
+- 알려진 문제: `test_v3.py`의 `test_earnings_new_only_in_week` 1건 실패(12/16 확인, 카드 작업 전부터 — 어닝콜 recent_20d 날짜 범위) · 아주 낮은 창(높이 940 아래)에서 세 산업·길목 카드 판은 안에서 스크롤 · `numlink_check_test.py`가 옛 v1 칸(story)을 찾아 깨짐 · 견본 `nums.src` 여러 줄에 저장소 경로(EDITOR.md 3절).
 
 ## 이어받는 법
 1. 허브 → CLAUDE.md → 이 파일 → `core/seokonomy/SPEC.md`(규칙) → `PLAN.md`(계정·일정) → `core/brief/RUN-weekly.md`(그날 실행 순서).
