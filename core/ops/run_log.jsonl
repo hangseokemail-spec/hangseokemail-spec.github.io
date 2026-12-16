@@ -414,3 +414,8 @@
 {"kind": "agent", "date": "2026-12-17", "at": "05:00:57", "app": "brief", "task": "소화-am", "role": "fast-1", "model": "claude-haiku-5-5", "tokens": 212592, "tools": 7, "ms": 140119, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-17", "at": "05:00:57", "app": "brief", "task": "소화-am", "role": "fast-2", "model": "claude-haiku-5-5", "tokens": 200263, "tools": 4, "ms": 138191, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-17", "at": "05:00:57", "app": "brief", "task": "소화-am", "start": "04:52", "end": "05:00", "edition": null, "late_min": null, "missing": null, "note": "사건 45·변방 5·요지 8줄, 이웃 블로그 새 글 0"}
+{"kind": "agent", "date": "2026-12-17", "at": "06:32:11", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 184727, "tools": 7, "ms": 96565, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-17", "at": "06:32:11", "app": "seoks", "task": "아침코멘트", "role": "읽기 일꾼(종목 원인)", "model": "opus", "tokens": 145503, "tools": 10, "ms": 45843, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-17", "at": "06:32:11", "app": "seoks", "task": "아침코멘트", "role": "읽기 일꾼(시장 흐름)", "model": "opus", "tokens": 102281, "tools": 6, "ms": 87213, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-17", "at": "06:32:11", "app": "seoks", "task": "아침코멘트", "role": "읽기 일꾼(마감 기사 1·2차)", "model": "opus", "tokens": 120758, "tools": 9, "ms": 65281, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-17", "at": "06:32:11", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:32", "edition": "정식", "late_min": null, "missing": null, "note": null}
