@@ -13,15 +13,15 @@
   "series": 15
  },
  "datagokr-more": {
-  "at": "2026-12-15T14:25:36+09:00",
-  "calls": 370,
+  "at": "2026-12-16T14:25:28+09:00",
+  "calls": 380,
   "deriv": {
    "days": 1,
    "fut_ok": true,
    "incomplete_days": 0,
    "oi_key": "opnint",
    "opt_bf_done": false,
-   "opt_bf_end": "2026-08-13",
+   "opt_bf_end": "2026-07-16",
    "opt_bf_rows": 18,
    "opt_bf_stopped": false,
    "opt_days": 1,
@@ -30,14 +30,14 @@
   },
   "div": {
    "amt_key": "stckGenrDvdnAmt",
-   "api_total": 71659,
+   "api_total": 71684,
    "codes": 2509,
    "day_key": "dvdnBasDt",
    "fetched": true,
    "incomplete": 0,
-   "new_rows": 71660,
-   "raw_total": 71659,
-   "rows_added": 4
+   "new_rows": 71685,
+   "raw_total": 71684,
+   "rows_added": 22
   },
   "error_sample": [],
   "errors": 0,
@@ -61,7 +61,7 @@
    ],
    "vkospi_name": "코스피 200 변동성지수"
   },
-  "last_ok": "2026-12-15T14:25:36+09:00",
+  "last_ok": "2026-12-16T14:25:28+09:00",
   "ok": true
  },
  "etf-krx-daily": {
