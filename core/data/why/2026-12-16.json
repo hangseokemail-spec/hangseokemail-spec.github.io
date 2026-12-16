@@ -1,0 +1,70 @@
+{
+ "date": "2026-12-16",
+ "made": "2026-12-17 06:08",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "JBL",
+   "chg": 20.88,
+   "why": "12/16 장 전에 낸 2027 회계연도 1분기 실적이 매출 125억 달러(전년 83억 달러)·핵심 EPS 4.96달러로 예상을 넘었고, 연간 매출 전망을 504억 달러·핵심 EPS 22.25달러로 올렸다.",
+   "src": [
+    "Jabil 실적 발표(SEC 8-K)|https://www.sec.gov/Archives/edgar/data/0000898293/000162828026079456/jbl-20261216ex991.htm",
+    "GuruFocus|https://www.gurufocus.com/news/9259441/jabil-jbl-stock-jumps-12-after-q1-beat-and-raised-fy2027-guidance"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  },
+  {
+   "t": "CIEN",
+   "chg": 13.66,
+   "why": "12/16 서스퀘하나가 투자의견 Positive·목표가 350달러로 분석을 새로 시작하며 광전송·AI 데이터센터 연결 수요를 근거로 들었다.",
+   "src": [
+    "Investing.com|https://www.investing.com/news/stock-market-news/ciena-shares-jump-9-as-susquehanna-initiates-coverage-at-positive-5090713"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  },
+  {
+   "t": "P",
+   "chg": 11.96,
+   "why": "2027 회계연도 3분기 실적이 예상을 넘고 연간 매출 전망을 52.0억~52.1억 달러로 올렸다.",
+   "src": [
+    "GuruFocus|https://www.gurufocus.com/news/9259681/everpure-p-stock-jumps-9-after-q3-beat-and-raised-revenue-outlook"
+   ],
+   "kind": "가이던스",
+   "sure": "확인"
+  },
+  {
+   "t": "PFE",
+   "chg": -4.17,
+   "why": "12/15 내놓은 2027년 전망(매출 580억~610억 달러, 조정 EPS 2.70~2.90달러)이 월가 추정을 밑돌자 12/16 RBC·모건스탠리·BofA가 목표가를 낮춰 이틀째 하락했다.",
+   "src": [
+    "Motley Fool|https://www.fool.com/investing/2026/12/16/why-pfizer-stock-keeps-dropping/"
+   ],
+   "kind": "가이던스",
+   "sure": "확인"
+  },
+  {
+   "t": "NVDA",
+   "chg": 3.41,
+   "why": "트럼프 대통령이 시진핑 주석에게 중국에 칩을 더 수출할 뜻을 밝혔다는 보도 속에 필라델피아 반도체지수가 5.7% 오른 반도체 반등에 올라탔다.",
+   "src": [
+    "Reuters (Investing.com 게재)|https://ca.investing.com/news/economy-news/sp-500-nasdaq-climb-as-rebound-in-chips-leads-tech-higher-5017103"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "AVGO",
+   "chg": 3.07,
+   "why": "필라델피아 반도체지수가 5.7% 오른 반도체 업종 반등에 함께 올랐다.",
+   "src": [
+    "Reuters (Investing.com 게재)|https://ca.investing.com/news/economy-news/sp-500-nasdaq-climb-as-rebound-in-chips-leads-tech-higher-5017103"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 풀 12/16 봉 없음). LVS·CMG·META는 12/16 기사로 원인 확인 못 해 뺌."
+}
