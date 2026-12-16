@@ -1,0 +1,100 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "55d34d86516b",
+ "basis": {
+  "cl:2026-12-17:aapl-mu-85b-us-lpddr5x": {
+   "rank": 1,
+   "title": "애플이 돈 먼저 내고 마이크론 물량 묶었다 — 현물은 아직 내린다",
+   "tokens": [
+    "⟦card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#1⟧",
+    "⟦card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#2⟧",
+    "⟦card:cl:2026-12-17:dram-nand-spot-week#1⟧",
+    "⟦card:cl:2026-12-17:dram-nand-spot-week#2⟧",
+    "⟦card:cl:2026-12-17:dram-nand-spot-week#3⟧",
+    "⟦card:cl:2026-12-17:memory-lta-floor-view#1⟧",
+    "⟦card:cl:2026-12-17:omdia-dram-2028-down#1⟧",
+    "⟦card:cl:2026-12-17:omdia-dram-2028-down#2⟧",
+    "⟦card:cl:2026-12-17:omdia-dram-2028-down#3⟧",
+    "⟦card:cl:2026-12-17:samsung-kv-cache-socamm#1⟧",
+    "⟦px:AAPL|d1|pct1⟧",
+    "⟦px:MU|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#1⟧",
+    "⟦card:cl:2026-12-17:dram-nand-spot-week#2⟧",
+    "⟦px:MU|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "4fed8f29a123",
+    "one": "415e85f36536",
+    "dir": "mix",
+    "stance": null
+   }
+  },
+  "cl:2026-12-17:ndx-death-cross": {
+   "rank": 6,
+   "title": "나스닥100 데드크로스 20개월 만에 — 정기 변경·동시 만기 앞둬",
+   "tokens": [
+    "⟦card:cl:2026-12-17:bofa-ndx-30pct#1⟧",
+    "⟦card:cl:2026-12-17:ndx-death-cross#1⟧",
+    "⟦card:cl:2026-12-17:ndx-death-cross#2⟧",
+    "⟦hy_oas|d20|bp⟧",
+    "⟦hy_oas|last|num2⟧",
+    "⟦ndx|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-17:ndx-death-cross#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-17:ndx-death-cross#1⟧",
+    "⟦card:cl:2026-12-17:ndx-death-cross#2⟧",
+    "⟦hy_oas|last|num2⟧",
+    "⟦ndx|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "1612e1a42a75",
+    "one": "8da4d8f9ba50",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-17:ackman-best-buy-since-2020": {
+   "rank": 7,
+   "title": "애크먼·골드만 '빅테크 더는 비싸지 않다' — 약세장 속 반대 목소리",
+   "tokens": [
+    "⟦card:cl:2026-12-17:ackman-best-buy-since-2020#1⟧",
+    "⟦card:cl:2026-12-17:ackman-best-buy-since-2020#2⟧",
+    "⟦card:cl:2026-12-17:gs-bigtech-cheaper#1⟧",
+    "⟦card:cl:2026-12-17:gs-bigtech-cheaper#2⟧",
+    "⟦card:cl:2026-12-17:gs-defensives-not-rich#1⟧",
+    "⟦card:cl:2026-12-17:gs-defensives-not-rich#2⟧",
+    "⟦card:cl:2026-12-17:insider-buy-top30#1⟧",
+    "⟦card:cl:2026-12-17:insider-buy-top30#2⟧",
+    "⟦card:cl:2026-12-17:insider-buy-top30#3⟧",
+    "⟦px:MSFT|d1|pct1⟧",
+    "⟦px:UBER|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-17:gs-bigtech-cheaper#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-17:ackman-best-buy-since-2020#1⟧",
+    "⟦card:cl:2026-12-17:gs-bigtech-cheaper#1⟧",
+    "⟦card:cl:2026-12-17:gs-bigtech-cheaper#2⟧",
+    "⟦px:MSFT|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "72bf62d01920",
+    "one": "69ab6ea2296e",
+    "dir": "down",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}
