@@ -1,0 +1,67 @@
+{
+ "changed": [
+  {
+   "card": "cl:2026-12-17:aapl-mu-85b-us-lpddr5x",
+   "title": "애플이 돈 먼저 내고 마이크론 물량 묶었다 — 현물은 아직 내린다",
+   "was_rank": 1,
+   "now_rank": 1,
+   "changes": [
+    "결론 바뀜 — meaning 결론 문단"
+   ],
+   "sentences": [
+    {
+     "i": 12,
+     "t": "필라델피아 반도체지수가 ⟦sox|d1|pct1⟧, 나스닥100이 ⟦ndx|d1|pct1⟧ 올랐다."
+    },
+    {
+     "i": 17,
+     "t": "반등을 이끈 재료는 애플이 마이크론에 ⟦card:cl:2026-12-17:aapl-mu-85b-us-lpddr5x#1⟧를 미리 약정한 계약이었다."
+    },
+    {
+     "i": 18,
+     "t": "마이크론은 ⟦px:MU|d1|pct1⟧ 올랐다."
+    },
+    {
+     "i": 20,
+     "t": "같은 주 DDR5 현물가는 한 주 새 ⟦card:cl:2026-12-17:dram-nand-spot-week#2⟧ 움직였다."
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-17:ndx-death-cross",
+   "title": "나스닥100 데드크로스 20개월 만에 — 정기 변경·동시 만기 앞둬",
+   "was_rank": 6,
+   "now_rank": 6,
+   "changes": [
+    "결론 바뀜 — meaning 결론 문단"
+   ],
+   "sentences": [
+    {
+     "i": 12,
+     "t": "필라델피아 반도체지수가 ⟦sox|d1|pct1⟧, 나스닥100이 ⟦ndx|d1|pct1⟧ 올랐다."
+    },
+    {
+     "i": 24,
+     "t": "가장 최근 값인 ⟦hy_oas|date⟧ 하이일드 스프레드는 ⟦hy_oas|last|num2⟧로, 20거래일 새 ⟦hy_oas|d20|bp⟧ 벌어진 수준이다."
+    }
+   ]
+  },
+  {
+   "card": "cl:2026-12-17:ackman-best-buy-since-2020",
+   "title": "애크먼·골드만 '빅테크 더는 비싸지 않다' — 약세장 속 반대 목소리",
+   "was_rank": 7,
+   "now_rank": 7,
+   "changes": [
+    "결론 바뀜 — meaning 결론 문단"
+   ],
+   "sentences": [
+    {
+     "i": 40,
+     "t": "골드만은 미국 시장 전체의 선행 PER이 ⟦card:cl:2026-12-17:gs-bigtech-cheaper#1⟧로, 빅테크를 뺀 시장의 ⟦card:cl:2026-12-17:gs-bigtech-cheaper#2⟧보다"
+    }
+   ]
+  }
+ ],
+ "n": 3,
+ "_설명": "바뀐 것만 편집장이 07:50 안에 그 문장(sentences i — meaning.why를 문장으로 나눈 번호)만 고침. 발행 08:30 그대로"
+}
