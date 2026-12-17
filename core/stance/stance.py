@@ -1,0 +1,883 @@
+#!/usr/bin/env python3
+"""대세 협의체 — 시장 방향을 먼저 정하고 행동 요령은 그 아래 (JUDGE.md 17절, 석스님 12/18 05:03·05:07·05:08).
+
+"시장 지수가 2.5% 넘게 오르거나 내리는 날은 협의체가 자동 구성되고.. 전체 방향 설정이 필요한듯.. 그 이후 세부 행동 요령들이
+ 정해지면 좋겠어.. 그 행동요령이 코드화 되어 자동알림이 와야 하는데.. 대세, 방향성 정할 때는 그 동안 모아둔 자료와 새롭게
+ 추가된 자료 바탕으로 센티, 펀더, 매크로 다 고려해야지" · "실적레이더도 같이 봐"
+
+  python3 core/stance/stance.py check   [--hub H] [--day YYYY-MM-DD] [--force 까닭] [--dry]   # 열지 정함 → 열면 dossier+ask까지
+  python3 core/stance/stance.py dossier [--hub H] [--day D] [--dry]                            # 재료 묶음만(시험·손으로)
+  python3 core/stance/stance.py ask     [--hub H] [--day D] [--dry]                            # 세 자리 요청(req)
+  python3 core/stance/stance.py decide  [--hub H] [--day D] [--now] [--dry]                    # 마감 뒤 → B inbox Fable(top) 일감
+  python3 core/stance/stance.py apply   [--hub H] [--ledger L] [--day D] [--dry]               # 결정 생기면 → Opus 반영 일감·대세 카드
+  python3 core/stance/stance.py tick    [--hub H] [--ledger L] [--only check|decide|apply] [--dry]  # 서버가 자주 — 위 순서를 알아서
+  python3 core/stance/stance.py card    --ledger L --day D [--dry]                            # 대세 카드 손으로 다시 쌓기
+  python3 core/stance/stance.py lint    [--day D]                                             # current.json 모양 점검(0 = 좋음)
+  python3 core/stance/stance.py selftest
+
+공개 허브 core/stance/ (보유·계좌·비중 없음 — 공개 재료와 시장 판단만):
+  current.json            지금 대세 {day, at, by, phase, direction, conf, why{fund,senti,macro,all}, valid_until,
+                          invalid_if[{what, op, value, text}], confirm_if[...], alarm, next}
+  log/<날짜>.json          그날 결정(Fable이 current.json과 같이 씀)
+  open/<날짜>.json         협의체 기록 — 왜 열었나·요청 id·마감·결정 시각·반영 여부
+  dossier/<날짜>.json·.md  재료 묶음(펀더=실적 레이더 중심·센티·매크로·시장 내부·우리 해석)
+  seats/<날짜>.json        자리 의견 모음(아스트라·네온·뮤즈, 없으면 '불참')
+비공개 장부(seoks-ledger) wealth/stance/<날짜>/ : todo.json(계좌별 할 일 표 — Opus 반영 일감이 씀) · card.json(보낸 카드 기록)
+  · wealth/stance/queue.jsonl(대세와 어긋나 쉬는 트리거가 닿은 기록 — 다음 협의체 재료, trigger_watch.py가 씀).
+표준 라이브러리만. 시세는 공동 풀(core/data/prices.py), 매크로 장부(core/data/ledger.py) — 새로 모으지 않는다.
+"""
+import datetime as dt
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB0 = os.path.abspath(os.path.join(HERE, '..', '..'))
+KST = dt.timezone(dt.timedelta(hours=9))
+
+BIG = 2.5            # 지수 큰 날 ±%
+EARN_MOVE = 7.0      # 실적 큰 날 — 시간외(또는 다음 날) ±%
+EARN_GUIDE = 5.0     # 다음 분기 안내 vs 컨센서스 ±%
+TIER1_TOP = 15       # 레이더 1등급 = 시총 15위 안 + AI 체인 핵심
+AI_CORE = ('NVDA', 'AVGO', 'TSM', 'MU', 'AMD', 'ASML', 'AMAT', 'LRCX', 'KLAC', 'ANET', 'ORCL', 'MSFT', 'AMZN', 'GOOGL', 'META',
+           'VRT', 'CEG', 'SMCI', 'DELL', 'CRWV', 'MRVL')
+ASK_MIN = 55         # 요청 뒤 결정까지(분) — 자리가 비면 '불참'으로 진행
+EARN_DECIDE = (7, 50)   # 실적 큰 날(1등급 장 뒤 발표가 낀 날)은 콜 풀이를 기다려 07:50(12/18 0512 일감 3)
+CARD_WAIT_MIN = 40   # 결정 뒤 Opus 계좌별 표를 기다리는 시간 — 지나면 표 없이 대세 카드 먼저
+PHASES = ('바닥', '상승 초입', '상승', '과열', '꼭지', '하락 초입', '하락', '중간(반등/조정)')
+DIRS = ('공격', '중립', '수비')
+FRAME = {'phase': '|'.join(PHASES), 'direction': '|'.join(DIRS), 'conf': '확신 % (0~100 정수)',
+         'why': {'fund': '펀더(실적 레이더) 한 줄', 'senti': '센티 한 줄', 'macro': '매크로 한 줄'},
+         'invalid_if': [{'what': 'SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10', 'op': '<|>', 'value': '숫자', 'text': '쉬운 말 한 줄'}],
+         'confirm_if': ['확인 조건 한 줄(예: 반등 4~7일째 +1.25%·거래량 증가)'],
+         'alarm': "바닥이면 '겁내지 말고 사세요', 꼭지면 '너무 취하지 말고 파세요', 아니면 빈칸",
+         '반론': '이 판단이 틀릴 가장 강한 까닭 한두 줄'}
+SEATS = (('gpt', '아스트라', '반론', 'gpt-6.3-astra'), ('gemini', '네온', '매크로·과거 비슷한 국면', 'neon'),
+         ('muse', '뮤즈', '센티·현장', None))
+SECTORS = ('XLK', 'SMH', 'XLC', 'XLY', 'XLF', 'XLI', 'XLE', 'XLV', 'XLP', 'XLU', 'XLB', 'XLRE')
+
+
+# ───────────────────────── 바탕
+def now():
+    return dt.datetime.now(KST)
+
+
+def stamp(t=None):
+    return (t or now()).isoformat(timespec='minutes')
+
+
+def load(p, default=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    tmp = p + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    os.replace(tmp, p)
+
+
+def arg(name, default=None):
+    a = sys.argv
+    return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else default
+
+
+def sdir(hub, *p):
+    return os.path.join(hub, 'core', 'stance', *p)
+
+
+def _mods(hub):
+    sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+    import prices as P  # noqa
+    try:
+        import ledger as LG  # noqa
+    except Exception:  # noqa: BLE001
+        LG = None
+    return P, LG
+
+
+def pct(a, b):
+    return None if a in (None, 0) or b is None else round((b / a - 1) * 100, 2)
+
+
+def closes(P, syms, since, now_=None):
+    """{sym: [(date, close, volume)]} — 풀에서(없으면 prices.py가 야후 직접)."""
+    out = {}
+    try:
+        r = P.get_daily(list(syms), since=since, app='stance', now=now_)
+    except Exception as e:  # noqa: BLE001
+        print(f'시세 못 읽음: {type(e).__name__}', file=sys.stderr)
+        return out
+    for s, rows in r.items():
+        out[s] = [(x['date'], x.get('close'), x.get('volume')) for x in rows if x.get('close') is not None]
+    return out
+
+
+# ───────────────────────── check — 열지 정함
+def session_of(P, t):
+    return P.last_us_session(t, grace_min=10)
+
+
+def index_moves(P, day):
+    since = (day - dt.timedelta(days=20)).isoformat()
+    c = closes(P, ['^GSPC', '^NDX', 'SPY', 'QQQ'], since)
+    out = {}
+    for name, a, b in (('S&P500', '^GSPC', 'SPY'), ('나스닥100', '^NDX', 'QQQ')):
+        for sym in (a, b):
+            rows = [x for x in c.get(sym, []) if x[0] <= day.isoformat()]
+            if len(rows) >= 2 and rows[-1][0] == day.isoformat():
+                out[name] = {'sym': sym, 'date': rows[-1][0], 'close': rows[-1][1], 'prev': rows[-2][1], 'chg': pct(rows[-2][1], rows[-1][1])}
+                break
+        out.setdefault(name, {'sym': a, 'date': None, 'chg': None, 'note': '그날 종가 없음(풀 미갱신)'})
+    return out
+
+
+def measure_now(hub, P, LG, what):
+    """invalid_if·confirm 숫자 — 지금(마지막) 값."""
+    w = str(what or '').strip()
+    wl = w.lower()
+    if wl in ('vix', '^vix'):
+        b = load(os.path.join(hub, 'core', 'series', 'us_macro_board.json'), {}) or {}
+        for c in b.get('cards') or []:
+            v = ((c.get('extra') or {}).get('vix') or {}).get('value')
+            if v is not None:
+                return v
+        w = '^VIX'
+    if wl == 'fg':
+        s = load(os.path.join(hub, 'core', 'series', 'us_sentiment.json'), {}) or {}
+        d = s.get('data') or {}
+        return d[max(d)].get('fg') if d else None
+    if wl == 'a50':
+        s = load(os.path.join(hub, 'core', 'series', 'us_breadth.json'), {}) or {}
+        d = s.get('data') or {}
+        return ((d[max(d)] or {}).get('spx') or {}).get('a50') if d else None
+    if wl in ('hy', 'dgs10', 'dgs2'):
+        sid = {'hy': 'fred:BAMLH0A0HYM2', 'dgs10': 'fred:DGS10', 'dgs2': 'fred:DGS2'}[wl]
+        try:
+            rows = (LG.get_series([sid]) if LG else {}).get(sid) or []
+            return rows[-1]['value'] if rows else None
+        except Exception:  # noqa: BLE001
+            return None
+    c = closes(P, [w], (now().date() - dt.timedelta(days=10)).isoformat())
+    rows = c.get(w) or []
+    return rows[-1][1] if rows else None
+
+
+def invalid_hits(hub, P, LG, cur):
+    hits = []
+    for c in (cur or {}).get('invalid_if') or []:
+        if not isinstance(c, dict) or c.get('value') in (None, '') or c.get('op') not in ('<', '>', '<=', '>='):
+            continue
+        try:
+            v, lim = measure_now(hub, P, LG, c.get('what')), float(c['value'])
+        except (TypeError, ValueError):
+            continue
+        if v is None:
+            continue
+        ok = {'<': v < lim, '>': v > lim, '<=': v <= lim, '>=': v >= lim}[c['op']]
+        if ok:
+            hits.append({**c, 'now': v})
+    return hits
+
+
+def tier1(hub):
+    s = set(AI_CORE)
+    c = load(os.path.join(hub, 'core', 'data', 'companies', 'us_profile.json'), {}) or {}
+    cols, rows = c.get('cols') or [], c.get('rows') or []
+    if cols and rows and 'mcap' in cols:
+        i, it = cols.index('mcap'), cols.index('t')
+        top = sorted((r for r in rows if isinstance(r, list) and r[i]), key=lambda r: -r[i])[:TIER1_TOP]
+        s |= {r[it] for r in top}
+    return s
+
+
+def earn_rows(hub, day):
+    """그 미국 세션에 발표한 1등급 — 장 뒤(amc)는 그날, 장 전(bmo)은 그날 아침."""
+    e = load(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), {}) or {}
+    cols = e.get('cols') or []
+    t1 = tier1(hub)
+    out = []
+    for r in e.get('rows') or []:
+        x = dict(zip(cols, r))
+        if x.get('date') == day.isoformat() and x.get('symbol') in t1:
+            out.append(x)
+    return out
+
+
+def radar_cards(hub, since, until=None):
+    """실적 레이더 공개 화면 자료 — 어닝콜 요지(briefs.json)·새로 들어온 분석(updates.json). until = 그 날 다음 날까지(장 뒤 발표 콜은 KST로 하루 뒤)."""
+    b = load(os.path.join(hub, 'radar', 'briefs.json'), {}) or {}
+    u = load(os.path.join(hub, 'radar', 'updates.json'), {}) or {}
+    hi = until or '9999'
+    cards = [x for x in (b.get('items') or []) if since <= str(x.get('call_date') or '') <= hi]
+    ev, seen = [], set()
+    for x in u.get('events') or []:
+        k = (x.get('t'), x.get('kind'), x.get('line'))
+        if since <= str(x.get('call_date') or x.get('d') or '') <= hi and k not in seen:
+            seen.add(k)
+            ev.append(x)
+    return cards, ev
+
+
+def earn_big(hub, P, day, t):
+    """실적 큰 날: 1등급 발표 뒤 시간외(장 뒤면 다음 장중/종가)±7% 또는 안내 vs 컨센서스 ±5%. 카드가 없으면 '레이더 대기'."""
+    rows = earn_rows(hub, day)
+    if not rows:
+        return [], []
+    cards, ev = radar_cards(hub, day.isoformat(), (day + dt.timedelta(days=1)).isoformat())
+    have = {x.get('ticker') for x in cards} | {x.get('t') for x in ev}
+    big, wait = [], []
+    for x in rows:
+        s = x['symbol']
+        mv = None
+        try:
+            q = P.get_quote([s], max_age_min=30, app='stance')
+            qq = q.get(s) or {}
+            px = qq.get('price') or qq.get('last')
+            c = closes(P, [s], (day - dt.timedelta(days=7)).isoformat()).get(s) or []
+            base = [r for r in c if r[0] <= day.isoformat()]
+            if px and base:
+                mv = pct(base[-1][1], px)
+        except Exception:  # noqa: BLE001
+            pass
+        g = guide_gap(hub, s, day)
+        rec = {'t': s, 'hour': x.get('hour'), 'move': mv, 'guide_gap': g, 'radar': s in have}
+        if (mv is not None and abs(mv) >= EARN_MOVE) or (g is not None and abs(g) >= EARN_GUIDE):
+            big.append(rec)
+        if s not in have:
+            wait.append(rec)
+    return big, wait
+
+
+def guide_gap(hub, sym, day):
+    """레이더 보도자료 숫자(press_numbers.json)의 다음 분기 매출 안내 vs 컨센서스(%) — 없으면 None."""
+    pn = load(os.path.join(hub, 'core', 'radar', 'press_numbers.json'), {}) or {}
+    try:
+        x = (pn.get('by') or pn).get(sym) or {}
+        if isinstance(x, dict) and x:
+            last = x[max(x)] if all(isinstance(v, dict) for v in x.values()) else x
+            g, c = last.get('guide_rev_mid') or last.get('guide_rev'), last.get('cons_next_rev')
+            if g and c:
+                return pct(c, g)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def opened(hub, day):
+    return load(sdir(hub, 'open', f'{day}.json'))
+
+
+def check(hub, t=None, day=None, force=None, dry=False):
+    t = t or now()
+    P, LG = _mods(hub)
+    day = dt.date.fromisoformat(day) if day else session_of(P, t)
+    if opened(hub, day.isoformat()) and not force:
+        print(f'대세 협의체 {day}: 이미 열림')
+        return None
+    try:   # 자동 회차는 막 끝난 세션만(서머타임 05:10 회차가 전날 세션을 뒤늦게 여는 일 막기) — 토요일 정기는 금요일 세션
+        age = (t - P.us_close_kst(day)).total_seconds() / 3600
+    except Exception:  # noqa: BLE001
+        age = 0
+    if not force and age > (30 if t.weekday() == 5 else 8):
+        print(f'대세 협의체 {day}: 지난 세션({age:.0f}시간 전 마감) — 열지 않음')
+        return None
+    mv = index_moves(P, day)
+    why = []
+    for k, v in mv.items():
+        if v.get('chg') is not None and abs(v['chg']) >= BIG:
+            why.append(f"{k} {v['chg']:+.2f}%")
+    cur = load(sdir(hub, 'current.json'), {}) or {}
+    inv = invalid_hits(hub, P, LG, cur) if cur.get('direction') else []
+    if inv:
+        why.append('무효 조건 닿음: ' + ' · '.join(str(x.get('text') or f"{x.get('what')} {x.get('op')} {x.get('value')}") for x in inv))
+    big, wait = earn_big(hub, P, day, t)
+    if big:
+        why.append('실적 큰 날: ' + ' · '.join(f"{x['t']}" + (f" {x['move']:+.1f}%" if x.get('move') is not None else '')
+                                           + (f" 안내 {x['guide_gap']:+.1f}%" if x.get('guide_gap') is not None else '') for x in big))
+    if t.weekday() == 5 and not why:
+        why.append('토요일 정기(포트 협의체 앞)')
+    if force:
+        why.append(f'손으로 열기: {force}')
+    rec = {'day': day.isoformat(), 'checked_at': stamp(t), 'moves': mv, 'why': why, 'earn_big': big, 'radar_wait': wait}
+    if not why:
+        print(f'대세 협의체 {day}: 열지 않음 — ' + ' · '.join(f"{k} {v['chg']:+.2f}%" if v.get('chg') is not None else f'{k} 없음'
+                                                       for k, v in mv.items()))
+        return rec
+    prev = sorted(f[-15:-5] for f in glob.glob(sdir(hub, 'open', '20*.json')))
+    rec['mode'] = 'review' if prev and prev[-1] >= (day - dt.timedelta(days=4)).isoformat() and any('%' in w for w in why) else 'full'
+    earn_amc = any(x.get('hour') == 'amc' for x in earn_rows(hub, day))
+    dec = t + dt.timedelta(minutes=ASK_MIN)
+    if earn_amc:
+        dec = max(dec, t.replace(hour=EARN_DECIDE[0], minute=EARN_DECIDE[1], second=0, microsecond=0))
+        rec['wait_radar'] = sorted(x['symbol'] for x in earn_rows(hub, day) if x.get('hour') == 'amc')
+    rec['decide_at'] = stamp(dec)
+    print(f'대세 협의체 {day}: 엶 — {" / ".join(why)} · 결정 {rec["decide_at"]}')
+    if dry:
+        return rec
+    write(sdir(hub, 'open', f'{day}.json'), rec)
+    dossier(hub, day.isoformat(), t)
+    ask(hub, day.isoformat(), t)
+    return rec
+
+
+# ───────────────────────── dossier — 재료(새로 모으지 않음)
+def _last(d, n=None):
+    if not d:
+        return None, None
+    ks = sorted(d)
+    return ks[-1], d[ks[-1]]
+
+
+def fund_of(hub, P, day):
+    since = (day - dt.timedelta(days=7)).isoformat()
+    cards, ev = radar_cards(hub, since, (day + dt.timedelta(days=1)).isoformat())
+    ch = load(os.path.join(hub, 'core', 'radar', 'chains.json'), {}) or {}
+    node_of = {}
+    for c in ch.get('chains') or []:
+        for stp in c.get('steps') or []:
+            for nd in stp.get('nodes') or []:
+                for tk in nd.get('tickers') or []:
+                    node_of.setdefault(tk, []).append((c.get('id'), nd.get('id'), [x for x in nd.get('tickers') or [] if x not in (nd.get('private') or [])]))
+    rep = []
+    seen = set()
+    for x in cards:
+        tk = x.get('ticker')
+        seen.add(tk)
+        evs = [e for e in ev if e.get('t') == tk]
+        peers = sorted({p for _, _, ps in node_of.get(tk, []) for p in ps if p != tk})[:6]
+        rep.append({'t': tk, 'ko': x.get('ko'), 'call_date': x.get('call_date'), 'period': x.get('period'), 'node': x.get('node'),
+                    'tag': x.get('tag'), '요지': x.get('lines') or [],
+                    '공시 주목': [e.get('line') for e in evs if e.get('kind') == 'watch'][:3],
+                    '숫자 카드': [e.get('line') for e in evs if e.get('kind') == 'num'][:3], 'peers': peers})
+    for e in ev:
+        if e.get('t') not in seen and e.get('kind') in ('num', 'call', 'watch'):
+            seen.add(e.get('t'))
+            rep.append({'t': e.get('t'), 'call_date': e.get('call_date'), '요지': [], '공시 주목': [e.get('line')], 'peers': []})
+    # 밸류 체인 반응(실) — 발표 회사의 같은 마디 회사들 그날 등락
+    syms = sorted({p for r in rep for p in r['peers']} | {r['t'] for r in rep if r.get('t')} | {'NVDA'})
+    c = closes(P, syms, (day - dt.timedelta(days=10)).isoformat())
+    def chg(s):
+        rows = [r for r in c.get(s, []) if r[0] <= day.isoformat()]
+        return pct(rows[-2][1], rows[-1][1]) if len(rows) >= 2 and rows[-1][0] == day.isoformat() else None
+    for r in rep:
+        r['그날'] = chg(r['t'])
+        r['체인 반응'] = {p: chg(p) for p in r['peers']}
+    wait = [x['symbol'] for x in earn_rows(hub, day) if x['symbol'] not in seen]
+    # 이익 수정 폭(그 주) — yf_est 요약이 있으면
+    rev = None
+    y = load(os.path.join(hub, 'core', 'data', 'yf_est.json'), {}) or {}
+    if isinstance(y.get('summary'), dict):
+        rev = y['summary']
+    # 산업 지도 온도 — 레이더 coverage
+    cov = load(os.path.join(hub, 'radar', 'coverage.json'), {}) or {}
+    temp = cov.get('temp') or cov.get('nodes_temp') or None
+    return {'reported': rep, '레이더 대기': wait or [], 'eps_revision': rev or '없음', '산업 지도 온도': temp or '없음',
+            'season': cov.get('season') or cov.get('progress') or '없음'}
+
+
+def senti_of(hub, P, day):
+    se = load(os.path.join(hub, 'core', 'series', 'us_sentiment.json'), {}) or {}
+    d = {k: v for k, v in (se.get('data') or {}).items() if k <= day.isoformat()}
+    k, last = _last(d)
+    wk = [x for x in sorted(d) if x <= (day - dt.timedelta(days=7)).isoformat()]
+    aa = [x for x in sorted(d) if (d[x].get('aaii') or {}).get('bull') is not None]
+    out = {'asof': k, 'fg': (last or {}).get('fg'), 'fg_rating': (last or {}).get('fg_rating'),
+           'fg_1w': d[wk[-1]].get('fg') if wk else None, 'putcall': (last or {}).get('pc'),
+           'aaii': ({'asof': aa[-1], **d[aa[-1]]['aaii']} if aa else '없음')}
+    b = load(os.path.join(hub, 'core', 'series', 'us_macro_board.json'), {}) or {}
+    for cd in b.get('cards') or []:
+        ex = cd.get('extra') or {}
+        if 'vix' in ex:
+            out['vix'] = ex['vix'].get('value')
+            out['vix_term_9d_3m'] = cd.get('value')
+    m = load(os.path.join(hub, 'core', 'series', 'us_margin.json'), {}) or {}
+    md = m.get('data') or {}
+    if md:
+        mk = max(md)
+        out['finra_margin'] = {'asof': mk, 'v': md[mk]}
+    # 분산일(지난 25거래일, 지수 −0.2%↓ + 거래량 늘어난 날) — SPY·QQQ 대용
+    c = closes(P, ['SPY', 'QQQ'], (day - dt.timedelta(days=45)).isoformat())
+    for s in ('SPY', 'QQQ'):
+        rows = [r for r in c.get(s, []) if r[0] <= day.isoformat()][-26:]
+        n = sum(1 for a, b2 in zip(rows, rows[1:]) if b2[1] and a[1] and (b2[1] / a[1] - 1) <= -0.002 and (b2[2] or 0) > (a[2] or 0))
+        out[f'분산일_{s}'] = n if rows else '없음'
+    out['뮤즈 현장'] = '뮤즈 자리 의견으로'
+    return out
+
+
+def macro_of(hub, LG, day):
+    out = {}
+    if LG:
+        ids = {'미 10년물': 'fred:DGS10', '미 2년물': 'fred:DGS2', '달러 지수': 'fred:DTWEXBGS', '하이일드 스프레드': 'fred:BAMLH0A0HYM2',
+               'VIX(fred)': 'fred:VIXCLS', '금융여건(NFCI)': 'fred:NFCI'}
+        try:
+            got = LG.get_series(list(ids.values()), since=(day - dt.timedelta(days=40)).isoformat())
+        except Exception:  # noqa: BLE001
+            got = {}
+        for k, sid in ids.items():
+            rows = [r for r in got.get(sid) or [] if isinstance(r.get('value'), float)]
+            if rows:
+                wk = [r for r in rows if r['date'] <= (dt.date.fromisoformat(rows[-1]['date']) - dt.timedelta(days=7)).isoformat()]
+                out[k] = {'asof': rows[-1]['date'], 'v': rows[-1]['value'], '1주 전': wk[-1]['value'] if wk else None}
+    od = load(os.path.join(hub, 'core', 'data', 'odds.json'), {}) or {}
+    if od:
+        out['사건 확률'] = {k: od[k] for k in list(od)[:6] if k not in ('_설명', 'about')}
+    cm = load(os.path.join(hub, 'core', 'series', 'us_cmdty.json'), {}) or {}
+    if cm:
+        out['원자재'] = {k: cm[k] for k in ('last', 'board') if k in cm} or '있음(형식 다름)'
+    try:
+        out['이번 주 지표'] = [{'date': i.get('date'), 'name': i.get('name') or i.get('title'), 'kind': i.get('kind')}
+                          for i in (LG.get_calendar(days=7, kinds=['macro', 'fomc', 'econ'], today=day.isoformat()) if LG else [])][:12] or '없음'
+    except Exception:  # noqa: BLE001
+        out['이번 주 지표'] = '없음'
+    for k in ('미 10년물', '미 2년물', '달러 지수', '하이일드 스프레드'):
+        out.setdefault(k, '없음')
+    return out
+
+
+def inside_of(hub, P, day):
+    br = load(os.path.join(hub, 'core', 'series', 'us_breadth.json'), {}) or {}
+    d = {k: v for k, v in (br.get('data') or {}).items() if k <= day.isoformat()}
+    k, last = _last(d)
+    out = {'asof': k, 'spx': (last or {}).get('spx'), 'ndx': (last or {}).get('ndx')}
+    c = closes(P, ['RSP', 'SPY', *SECTORS], (day - dt.timedelta(days=40)).isoformat())
+    def ch(s, n):
+        rows = [r for r in c.get(s, []) if r[0] <= day.isoformat()]
+        return pct(rows[-1 - n][1], rows[-1][1]) if len(rows) > n else None
+    out['동일가중−시총가중 20일'] = (None if ch('RSP', 20) is None or ch('SPY', 20) is None else round(ch('RSP', 20) - ch('SPY', 20), 2))
+    sec = {s: {'1일': ch(s, 1), '5일': ch(s, 5)} for s in SECTORS}
+    out['섹터'] = sec
+    out['주도(5일)'] = [s for s, _ in sorted(((s, v['5일']) for s, v in sec.items() if v['5일'] is not None), key=lambda x: -x[1])[:3]]
+    return out
+
+
+def ours_of(hub, day):
+    out = {}
+    fs = sorted(f for f in glob.glob(os.path.join(hub, 'core', 'brief', 'editions', '20*.json')) if os.path.basename(f)[:10] <= (day + dt.timedelta(days=1)).isoformat())
+    if fs:
+        e = load(fs[-1], {}) or {}
+        b = e.get('brief') or {}
+        out['브리프'] = {'판': os.path.basename(fs[-1])[:10], '국면': (b.get('regime') or {}).get('name'), '총평': (b.get('regime') or {}).get('why'),
+                      '갈림길': [x.get('if') or x.get('text') or x for x in (b.get('ifthen') or [])][:3] if isinstance(b.get('ifthen'), list) else b.get('ifthen')}
+    si = load(os.path.join(hub, 'core', 'seokonomy', 'issues', 'index.json'), {}) or {}
+    iss = si.get('issues') if isinstance(si, dict) else si
+    if isinstance(iss, list) and iss:
+        x = iss[0] if str(iss[0].get('date', '')) >= str(iss[-1].get('date', '')) else iss[-1]
+        out['석코노미'] = {'호': x.get('label') or x.get('no'), 'date': x.get('date'), 'summary': x.get('summary')}
+    ax = load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
+    if ax:
+        rows = ax.get('axes') or ax.get('items') or []
+        if isinstance(rows, list):
+            out['점선면 논리 카드'] = [{'id': a.get('id'), 'name': a.get('name') or a.get('ko'), 'state': a.get('state') or a.get('status')} for a in rows][:12]
+    rp = load(os.path.join(hub, 'core', 'reports', 'latest.json'), {}) or {}
+    if rp:
+        out['새 리포트'] = [{'title': r.get('title'), 'firm': r.get('firm') or r.get('broker')} for r in (rp.get('top10') or [])[:5]]
+    for k in ('브리프', '석코노미', '점선면 논리 카드', '새 리포트'):
+        out.setdefault(k, '없음')
+    return out
+
+
+def dossier(hub, day, t=None, dry=False):
+    t = t or now()
+    P, LG = _mods(hub)
+    d0 = dt.date.fromisoformat(day)
+    op = opened(hub, day) or {}
+    D = {'day': day, 'made_at': stamp(t), 'why_open': op.get('why') or ['손으로'], 'mode': op.get('mode', 'full'),
+         'moves': op.get('moves') or index_moves(P, d0), 'prev_stance': load(sdir(hub, 'current.json'), {}) or '없음'}
+    for k, f in (('펀더', lambda: fund_of(hub, P, d0)), ('센티', lambda: senti_of(hub, P, d0)), ('매크로', lambda: macro_of(hub, LG, d0)),
+                 ('시장 내부', lambda: inside_of(hub, P, d0)), ('우리 해석', lambda: ours_of(hub, d0))):
+        try:
+            D[k] = f()
+        except Exception as e:  # noqa: BLE001 — 한 칸이 죽어도 나머지는 묶는다
+            D[k] = f'없음({type(e).__name__})'
+    if dry:
+        print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
+        return D
+    write(sdir(hub, 'dossier', f'{day}.json'), D)
+    with open(sdir(hub, 'dossier', f'{day}.md'), 'w', encoding='utf-8') as f:
+        f.write(dossier_md(D))
+    print(f'재료 묶음 {day}: 펀더 {len((D.get("펀더") or {}).get("reported", []) if isinstance(D.get("펀더"), dict) else [])}곳')
+    return D
+
+
+def _j(v):
+    return json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v
+
+
+def dossier_md(D):
+    L = [f"# 대세 협의체 재료 {D['day']}", f"- 연 까닭: {' / '.join(D.get('why_open') or [])} · 방식: {'어제 판단 유지/수정' if D.get('mode') == 'review' else '전체 판단'}",
+         '- 지수: ' + ' · '.join(f"{k} {v.get('chg'):+.2f}%" if v.get('chg') is not None else f'{k} 없음' for k, v in (D.get('moves') or {}).items())]
+    pv = D.get('prev_stance')
+    if isinstance(pv, dict) and pv.get('direction'):
+        L.append(f"- 지금 대세: {pv.get('phase')} · {pv.get('direction')} · 확신 {pv.get('conf')}% ({pv.get('day')})")
+    f = D.get('펀더')
+    L.append('\n## 펀더 — 실적 레이더')
+    if isinstance(f, dict):
+        for r in f.get('reported') or []:
+            L.append(f"### {r.get('t')} {r.get('ko') or ''} ({r.get('call_date')}) 그날 {r.get('그날')}%")
+            for x in (r.get('요지') or [])[:5]:
+                L.append(f'- {x}')
+            for x in (r.get('공시 주목') or []) + (r.get('숫자 카드') or []):
+                if x:
+                    L.append(f'- 숫자: {x}')
+            if r.get('체인 반응'):
+                L.append('- 체인 반응: ' + ' · '.join(f'{k} {v}%' for k, v in r['체인 반응'].items()))
+        L.append(f"- 레이더 대기: {', '.join(f.get('레이더 대기') or []) or '없음'}")
+        L.append(f"- 이익 수정 폭: {_j(f.get('eps_revision'))[:300]} · 산업 지도 온도: {_j(f.get('산업 지도 온도'))[:200]}")
+    else:
+        L.append(f'- {f}')
+    for k in ('센티', '매크로', '시장 내부', '우리 해석'):
+        L.append(f'\n## {k}')
+        v = D.get(k)
+        if isinstance(v, dict):
+            for kk, vv in v.items():
+                L.append(f'- {kk}: {_j(vv)[:400]}')
+        else:
+            L.append(f'- {v}')
+    return '\n'.join(L) + '\n'
+
+
+# ───────────────────────── ask — 세 자리
+ROLE = {
+    'gpt': '너는 대세 협의체의 아스트라 자리(반론)다. 아래 재료에서 다수가 내릴 결론을 먼저 짐작하고, 그 결론이 틀릴 가장 강한 근거로 네 판단을 세운다.',
+    'gemini': '너는 대세 협의체의 네온 자리(매크로·과거 비슷한 국면)다. 금리·달러·유가·스프레드·지표와 지수 움직임을 보고, 지금과 비슷했던 과거 국면(연도·기간)과 그 뒤 1~3개월을 근거로 판단한다.',
+    'muse': '너는 대세 협의체의 뮤즈 자리(센티·현장)다. 스레드·X·커뮤니티의 개인 투자자 분위기를 원문으로 확인해 과열·공포·무관심 어디인지와 그것이 앞으로 1~3개월에 주는 뜻으로 판단한다. 근거마다 원문 주소.',
+}
+
+
+def seat_prompt(who, D):
+    mode = ('어제 협의체 판단(재료의 prev_stance)을 유지할지 수정할지만 묻는다 — 수정하면 무엇이 달라졌는지.\n'
+            if D.get('mode') == 'review' else '')
+    return (ROLE[who] + '\n' + mode +
+            '시장 전체(미국 주식)의 대세만 본다 — 개별 종목 매매 권유·보유 언급 금지. 펀더(실적 레이더)·센티·매크로를 다 본다. '
+            '다른 자리 의견은 보지 않는다. invalid_if는 코드로 잴 수 있는 숫자 2~4개(what은 틀의 값 가운데 하나).\n'
+            '아래 JSON 틀 그대로 답한다(설명 글 없이 JSON만):\n' + json.dumps(FRAME, ensure_ascii=False) +
+            '\n\n[재료]\n' + json.dumps({k: D.get(k) for k in ('day', 'why_open', 'moves', 'prev_stance', '펀더', '센티', '매크로', '시장 내부', '우리 해석')},
+                                       ensure_ascii=False)[:60000])
+
+
+def ask(hub, day, t=None, dry=False):
+    t = t or now()
+    D = load(sdir(hub, 'dossier', f'{day}.json')) or dossier(hub, day, t, dry=dry)
+    op = opened(hub, day) or {'day': day, 'why': ['손으로'], 'decide_at': stamp(t + dt.timedelta(minutes=ASK_MIN))}
+    if op.get('ids') and not dry:
+        print(f'대세 협의체 {day}: 이미 요청함')
+        return op
+    stem = day.replace('-', '')
+    ids, reqs = {}, []
+    for who, name, role, model in SEATS:
+        rid = f'{stem}-stance-{who}'
+        ids[who] = rid
+        r = {'id': rid, 'to': who, 'kind': 'council', 'rules': 'work', 'want': 'json', 'job': 'council_seats',
+             'title': f'대세 협의체 {day} — {name} {role}', 'deadline': op.get('decide_at'), 'timeout_min': 40,
+             'prompt': seat_prompt(who, D)}
+        if model:
+            r['model'] = model
+        reqs.append(r)
+    op['ids'] = ids
+    op['asked_at'] = stamp(t)
+    op['paths'] = {'gpt': f'core/agents/tasks/out/{ids["gpt"]}.gpt.json', 'gemini': f'core/agents/tasks/out/{ids["gemini"]}.gemini.json',
+                   'muse': f'core/agents/muse/out/m-{ids["muse"]}.md'}
+    if dry:
+        return op, reqs
+    for r in reqs:
+        write(os.path.join(hub, 'core', 'agents', 'tasks', 'req', r['id'] + '.json'), r)
+    write(sdir(hub, 'open', f'{day}.json'), op)
+    print(f'대세 협의체 {day}: 세 자리 요청 — 결정 {op.get("decide_at")}')
+    return op
+
+
+# ───────────────────────── decide — Fable 일감
+def _parse(txt):
+    if isinstance(txt, dict):
+        return txt
+    s = str(txt or '')
+    a, b = s.find('{'), s.rfind('}')
+    if a < 0 or b <= a:
+        return None
+    try:
+        return json.loads(s[a:b + 1])
+    except ValueError:
+        return None
+
+
+def collect(hub, op):
+    got = {}
+    for who, name, role, _ in SEATS:
+        src = (op.get('paths') or {}).get(who) or ''
+        raw = None
+        for cand in (src, src.replace('.json', '.md')):
+            fp = os.path.join(hub, cand)
+            if cand and os.path.exists(fp):
+                raw = open(fp, encoding='utf-8').read()
+                break
+        j = _parse(raw) if raw else None
+        if isinstance(j, dict) and 'result' in j and not j.get('direction'):
+            j = _parse(j['result']) or j
+        rec = {'who': who, 'name': name, 'role': role, 'src': src}
+        if isinstance(j, dict) and j.get('direction'):
+            rec.update(state='참석', view={k: j.get(k) for k in FRAME})
+        else:
+            rec.update(state='불참', why='마감까지 결과 없음' if not raw else '결과를 JSON 틀로 못 읽음')
+        got[who] = rec
+    return got
+
+
+def radar_ready(hub, op):
+    need = op.get('wait_radar') or []
+    if not need:
+        return True, []
+    cards, ev = radar_cards(hub, op['day'])
+    have = {x.get('ticker') for x in cards} | {x.get('t') for x in ev if x.get('kind') == 'call'}
+    miss = [s for s in need if s not in have]
+    return not miss, miss
+
+
+def decide(hub, day, t=None, force=False, dry=False):
+    t = t or now()
+    op = opened(hub, day)
+    if not op or not op.get('ids'):
+        print(f'{day}: 요청 기록 없음 — decide 건너뜀')
+        return None
+    if op.get('task') and not force:
+        return op
+    seats = collect(hub, op)
+    came = [r['name'] for r in seats.values() if r['state'] == '참석']
+    due = stamp(t) >= str(op.get('decide_at') or '')
+    if not (force or due or len(came) == len(SEATS)):
+        return None
+    if not force and not due:
+        return None   # 다 와도 정한 시각까지 기다림(레이더 카드 — 0512 일감 3)
+    ok, miss = radar_ready(hub, op)
+    if not dry:   # 실적 레이더가 늦으면 다시 묶음(새 카드 반영) — 콜 풀이 없으면 '콜 풀이 대기'
+        dossier(hub, day, t)
+        write(sdir(hub, 'seats', f'{day}.json'), {'day': day, 'at': stamp(t), 'seats': seats})
+    note = ('' if ok else f"레이더 콜 풀이 대기: {', '.join(miss)} — 숫자·가이던스만으로 정하고 log에 '콜 풀이 대기'로 적는다. ")
+    rel = f'core/stance'
+    title = f'대세 협의체 결정 {day}'
+    body = f"""# {title} (자동 — 서버 core/stance/stance.py decide)
+- 보낸 곳: hq(서버 코드)
+- 받는 곳: b
+- 급함: 즉시
+- 할 때: 바로
+- 모델: top
+- 상한: 웹 검색 3회 · 계정 B 사용량 약 4% 안 · API 0
+- 자리: {', '.join(came) or '없음'} 참석 · {len(SEATS) - len(came)}자리 불참
+- 할 일: JUDGE.md 17절대로 Fable 자리가 시장 대세를 정한다. 허브 `{rel}/dossier/{day}.md`(재료 — 펀더는 실적 레이더 중심)·`{rel}/seats/{day}.json`(자리 의견, '불참'이면 그 자리 없이)·`{rel}/current.json`(지금 대세)을 읽고, 자리 의견은 받되 독립으로 판단한다. {note}
+  **`{rel}/current.json`과 `{rel}/log/{day}.json` 두 파일만** 같은 내용으로 쓴다: {{"day":"{day}","at","by":"fable"|"opus×2","phase":"{'|'.join(PHASES)}","direction":"{'|'.join(DIRS)}","conf":정수,"changed":"바뀐 점 한 줄(유지면 '유지 — 까닭')","why":{{"fund","senti","macro","all"}},"valid_until":"YYYY-MM-DD","invalid_if":[{{"what":"SPY|QQQ|^GSPC|^NDX|vix|hy|fg|a50|dgs10","op":"<|>","value":숫자,"text":"쉬운 말"}}],"confirm_if":["…"],"alarm":"","seats":{{"gpt":"한 줄","gemini":"한 줄","muse":"한 줄"}},"next":"다음 협의체(토 07:00 정기 또는 조건)"}}.
+  invalid_if는 코드가 재는 숫자 2~4개(stance.py measure_now가 읽는 what만). Fable이 안 되면 Opus 둘을 서로 안 보게 띄워 합치고 by를 'opus×2'. 행동 요령·트리거·알림·화면은 건드리지 않는다 — 반영은 서버 apply가 낸 다음 일감(Opus).
+- 지킬 것: 공개 허브라 보유·계좌·비중을 쓰지 않는다(시장 판단만). 커밋 뒤 `python3 core/stance/stance.py lint --day {day}` 0.
+
+## 막힌 것
+없음
+"""
+    if dry:
+        return {'seats': seats, 'task': body}
+    sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+    import wbase as B  # noqa
+    p = B.task_file(hub, 'b', title, body, t)
+    op['task'] = os.path.relpath(p, hub) if p else op.get('task') or '이미 있음'
+    op['decided_ask_at'] = stamp(t)
+    op['seats_came'] = came
+    write(sdir(hub, 'open', f'{day}.json'), op)
+    print(f'{day}: 결정 일감 {"씀" if p else "이미 있음"} · 참석 {len(came)}/{len(SEATS)}')
+    return op
+
+
+# ───────────────────────── lint — 결정 모양 점검
+def lint(hub, day=None):
+    cur = load(sdir(hub, 'current.json'), {}) or {}
+    bad = []
+    if cur.get('phase') not in PHASES:
+        bad.append('phase')
+    if cur.get('direction') not in DIRS:
+        bad.append('direction')
+    if not isinstance(cur.get('conf'), (int, float)):
+        bad.append('conf')
+    inv = [c for c in cur.get('invalid_if') or [] if isinstance(c, dict) and c.get('op') in ('<', '>', '<=', '>=')
+           and isinstance(c.get('value'), (int, float))]
+    if not 1 <= len(inv) <= 4:
+        bad.append('invalid_if(잴 수 있는 숫자 1~4개)')
+    if day and not os.path.exists(sdir(hub, 'log', f'{day}.json')):
+        bad.append(f'log/{day}.json 없음')
+    print('대세 모양: ' + ('좋음' if not bad else '고칠 것 ' + ', '.join(bad)))
+    return len(bad)
+
+
+# ───────────────────────── apply — 결정 → Opus 반영 일감 · 대세 카드
+def card_text(cur, todo=None):
+    w = cur.get('why') or {}
+    L = [f"[대세] {cur.get('phase')} · {cur.get('direction')} · 확신 {cur.get('conf')}% ({cur.get('day')})",
+         f"바뀐 점: {cur.get('changed') or '-'}"]
+    if cur.get('alarm'):
+        L.append(f"★ {cur['alarm']}")
+    L += ['근거', f"· 펀더(실적 레이더): {w.get('fund') or '-'}", f"· 센티: {w.get('senti') or '-'}", f"· 매크로: {w.get('macro') or '-'}"]
+    if w.get('all'):
+        L.append(f"· 종합: {w['all']}")
+    inv = [c.get('text') or f"{c.get('what')} {c.get('op')} {c.get('value')}" for c in cur.get('invalid_if') or [] if isinstance(c, dict)]
+    L.append('무효 조건: ' + (' / '.join(inv) or '-'))
+    L.append('확인 조건: ' + (' / '.join(str(x) for x in cur.get('confirm_if') or []) or '-'))
+    rows = (todo or {}).get('rows') or []
+    if rows:
+        L.append('계좌별 지금 할 일')
+        for r in rows:
+            L.append(f"· {r.get('account')} — {r.get('ticker') or ''} {r.get('from_pct', '')}%→{r.get('to_pct', '')}%"
+                     + (f" {r.get('shares')}주" if r.get('shares') not in (None, '') else '')
+                     + (f" · 가격선 {r.get('price')}" if r.get('price') not in (None, '') else '')
+                     + (f" · {r.get('why')}" if r.get('why') else ''))
+    else:
+        L.append('계좌별 지금 할 일: ' + ((todo or {}).get('note') or '정리 중 — 행동 요령 반영 뒤 따로 보냄'))
+    L.append(f"다음 협의체: {cur.get('next') or '토 07:00 정기'}")
+    return '\n'.join(L)
+
+
+def apply(hub, L, day, t=None, dry=False):
+    t = t or now()
+    op = opened(hub, day) or {}
+    dec = load(sdir(hub, 'log', f'{day}.json'))
+    if not dec:
+        return None
+    if not op.get('apply_task'):
+        title = f'대세 반영 {day}'
+        body = f"""# {title} (자동 — 서버 core/stance/stance.py apply)
+- 보낸 곳: hq(서버 코드)
+- 받는 곳: b
+- 급함: 즉시
+- 할 때: 바로
+- 실행: B만
+- 모델: judge
+- 상한: 웹 검색 0회 · 계정 B 사용량 약 5% 안 · API 0
+- 할 일: JUDGE.md 17절 '행동 요령은 대세에서 나온다'대로 Opus가 반영한다(결정은 바꾸지 않음). 허브 `core/stance/log/{day}.json`을 읽고 비공개 장부(seoks-ledger, add_repo push)에서
+  ① 계좌 등급별 행동 요령 다시 짜기 — a1 기동 계좌는 대세대로 비중·베타, 가족 장기 계좌(a2~a9)는 바닥·꼭지가 아니면 보유를 팔지 않고 새 납입 방향만.
+  ② `wealth/triggers.json` 모든 트리거에 `stance_gate`(살아 있을 대세 방향 목록, 예 ["공격","중립"])를 단다 — 지금 대세와 어긋난 트리거는 trigger_watch가 '대세 대기'로 쉬게 함. 같은 축 반대 방향 공존 금지(4절 린트), 묶음·개별 한 장. 오늘 아침 '행동 요령 충돌' 협의체 결정과 겹치면 그 결정을 따르고 대세는 그 위에.
+  ③ 장부 `wealth/stance/{day}/todo.json` = {{"day":"{day}","rows":[{{"account":"계좌 별칭","ticker","from_pct","to_pct","shares","price","why"}}]}} — 계좌 번호·원화 잔고·평가 금액 금지(별칭만). 이 파일이 생기면 서버 stance tick이 텔레그램·앱 푸시로 대세 카드를 본문 그대로 보낸다.
+  ④ `python3 core/wealth/judge_lint.py triggers <장부>/wealth/triggers.json` 막음 0.
+- 지킬 것: 공개 허브·편지에는 종목·비중·계좌를 쓰지 않는다(줄 수만).
+
+## 막힌 것
+없음
+"""
+        if not dry:
+            sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+            import wbase as B  # noqa
+            p = B.task_file(hub, 'b', title, body, t)
+            op['apply_task'] = os.path.relpath(p, hub) if p else '이미 있음'
+            op['applied_at'] = stamp(t)
+            write(sdir(hub, 'open', f'{day}.json'), op)
+        print(f'{day}: 반영 일감 씀')
+    return card(hub, L, day, t, dry=dry)
+
+
+def card(hub, L, day, t=None, dry=False, force=False):
+    """대세 카드 — 장부 alerts.jsonl 한 줄(push.py가 앱 푸시 + 텔레그램 본문 그대로). 표가 오거나 기다림이 끝나면."""
+    t = t or now()
+    if not L:
+        return None
+    op = opened(hub, day) or {}
+    cur = load(sdir(hub, 'log', f'{day}.json')) or {}
+    if not cur:
+        return None
+    sent = load(os.path.join(L, 'wealth', 'stance', day, 'card.json'), {}) or {}
+    todo = load(os.path.join(L, 'wealth', 'stance', day, 'todo.json'))
+    late = stamp(t) >= stamp(dt.datetime.fromisoformat(op.get('applied_at') or stamp(t)) + dt.timedelta(minutes=CARD_WAIT_MIN))
+    if sent.get('full') or (sent.get('first') and not todo):
+        return None
+    if not (todo or late or force):
+        return None
+    sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+    import wbase as B  # noqa
+    kind = 'full' if todo else 'first'
+    if sent.get('first') and todo:
+        kind = 'table'
+    text = card_text(cur, todo) if kind != 'table' else '[대세] 계좌별 지금 할 일 (앞 카드에 이어)\n' + card_text(cur, todo).split('계좌별 지금 할 일', 1)[-1]
+    rid = B.alert_id('stance', day, kind)
+    rec = {'id': rid, 'at': stamp(t), 'send_at': stamp(t), 'src': 'stance', 'kind': 'stance', 'target': f'stance:{day}',
+           'level': 'strong' if cur.get('alarm') or ('유지' not in str(cur.get('changed') or '')) else 'mid', 'loud': bool(cur.get('alarm')),
+           'title': f"대세 {cur.get('phase')} · {cur.get('direction')} · 확신 {cur.get('conf')}%",
+           'push': f"{cur.get('changed') or ''} · 근거 펀더/센티/매크로 · 무효 조건 " + ' / '.join(
+               str(c.get('text') or '') for c in cur.get('invalid_if') or [] if isinstance(c, dict))[:150],
+           'tg': text, 'url': '/wealth/#act'}
+    if dry:
+        print(text)
+        return rec
+    if B.queue_alert(L, rec):
+        sent[kind if kind != 'table' else 'full'] = stamp(t)
+        if kind == 'full':
+            sent['first'] = sent.get('first') or stamp(t)
+        write(os.path.join(L, 'wealth', 'stance', day, 'card.json'), sent)
+        print(f'{day}: 대세 카드 {kind} 쌓음({len(text)}자)')
+    return rec
+
+
+# ───────────────────────── tick — 서버가 자주
+def tick(hub, L=None, t=None, dry=False, only=None):
+    """only: None(전부) | 'check' | 'decide' | 'apply' — 서버 작업 stance-check·stance-decide·stance-apply가 나눠 부름."""
+    t = t or now()
+    P, _ = _mods(hub)
+    day = session_of(P, t).isoformat()
+    if only in (None, 'check') and 4 <= t.hour < 12 and t.weekday() in (1, 2, 3, 4, 5) and not opened(hub, day):
+        check(hub, t, dry=dry)   # 화~토 아침 — 마감 뒤 첫 회차가 엶(서머타임이면 05:10, 아니면 06:10 무렵)
+    for f in sorted(glob.glob(sdir(hub, 'open', '20*.json')))[-3:]:
+        d = os.path.basename(f)[:10]
+        op = load(f, {}) or {}
+        if only in (None, 'decide') and op.get('ids') and not op.get('task'):
+            decide(hub, d, t, dry=dry)
+        if only in (None, 'apply') and os.path.exists(sdir(hub, 'log', f'{d}.json')):
+            apply(hub, L, d, t, dry=dry)
+
+
+# ───────────────────────── 시험
+def selftest():
+    cur = {'day': '2026-12-17', 'phase': '중간(반등/조정)', 'direction': '중립', 'conf': 55, 'changed': '수비 → 중립',
+           'why': {'fund': 'MU 가이던스 상향', 'senti': '공포탐욕 22', 'macro': '1월 인상 확률 높음'},
+           'invalid_if': [{'what': 'SPY', 'op': '<', 'value': 600, 'text': 'SPY 600 아래'}], 'confirm_if': ['반등 4~7일째 +1.25%']}
+    s = card_text(cur, {'rows': [{'account': '기동', 'ticker': 'QQQ', 'from_pct': 20, 'to_pct': 30, 'why': '대세 중립'}]})
+    assert '계좌별 지금 할 일' in s and '무효 조건' in s and '펀더' in s
+    assert _parse('앞 {"direction":"중립"} 뒤')['direction'] == '중립'
+    print('selftest 통과')
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    hub = os.path.abspath(arg('--hub', HUB0))
+    L = arg('--ledger')
+    dry = '--dry' in sys.argv
+    day = arg('--day')
+    t = now()
+    if cmd == 'check':
+        check(hub, t, day, arg('--force'), dry)
+    elif cmd == 'dossier':
+        P, _ = _mods(hub)
+        dossier(hub, day or session_of(P, t).isoformat(), t, dry)
+    elif cmd == 'ask':
+        P, _ = _mods(hub)
+        ask(hub, day or session_of(P, t).isoformat(), t, dry)
+    elif cmd == 'decide':
+        P, _ = _mods(hub)
+        decide(hub, day or session_of(P, t).isoformat(), t, '--now' in sys.argv, dry)
+    elif cmd == 'apply':
+        P, _ = _mods(hub)
+        apply(hub, L, day or session_of(P, t).isoformat(), t, dry)
+    elif cmd == 'card':
+        card(hub, L, day, t, dry, force=True)
+    elif cmd == 'lint':
+        sys.exit(1 if lint(hub, day) else 0)
+    elif cmd == 'tick':
+        tick(hub, L, t, dry, arg('--only'))
+    elif cmd == 'selftest':
+        selftest()
+    else:
+        print(__doc__)
+        sys.exit(2)
+
+
+if __name__ == '__main__':
+    main()

@@ -15244,6 +15244,111 @@
    },
    "enabled": false,
    "off_note": "2026-12-15 07:08 한 번 돌고 끝 — 감시는 아침 창 혼잡으로 06:4x 회차가 밀렸던 것(코드 문제 아님)"
+  },
+  {
+   "lane": "quick",
+   "priority": 4,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 6,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 80,
+   "mem_src": "추정(일봉 30개·JSON)",
+   "need_1201": "아니오",
+   "name": "stance-check",
+   "cron": [
+    "10 5,6 * * 2-6",
+    "0 7 * * 6",
+    "40 6,7 * * 2-6"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py tick --only check --hub ."
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/stance",
+      "core/agents/tasks/req"
+     ],
+     "message": "대세 협의체 열기·재료·세 자리 요청(서버 stance-check) {kst_date} {kst_hm}"
+    }
+   ],
+   "where_why": "공동 시세 풀(지수 종가)·허브 재료를 읽고 공개 core/stance·req에 씀(보유 없음)",
+   "note": "JUDGE.md 17절(석스님 12/18 05:03) — 화~토 미국 마감 뒤(06:10, 서머타임 05:10) S&P500·나스닥100 종가 ±2.5%·지금 대세 무효 조건 닿음·실적 큰 날(레이더 1등급 시간외 ±7%·안내 ±5%)·토 07:00 정기면 협의체를 엶 → 재료 core/stance/dossier/<날짜> → 아스트라·네온·뮤즈 req. 하루 한 번(open/<날짜>.json 있으면 건너뜀), 8시간 넘게 지난 세션은 열지 않음. 06:40·07:40은 풀 늦을 때 예비. 토 07:00 = 포트 협의체(07:20) 앞."
+  },
+  {
+   "lane": "quick",
+   "priority": 4,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 6,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 80,
+   "mem_src": "추정(일봉 30개·JSON)",
+   "need_1201": "아니오",
+   "name": "stance-decide",
+   "cron": [
+    "*/5 6-9 * * 2-6",
+    "*/10 7-12 * * 6"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py tick --only decide --hub ."
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/stance",
+      "core/b/inbox"
+     ],
+     "message": "대세 협의체 결정 일감(서버 stance-decide) {kst_date} {kst_hm}"
+    }
+   ],
+   "where_why": "자리 의견(tasks/out·muse/out)을 모아 공개 B inbox에 Fable(top) 일감",
+   "note": "JUDGE 17절 — 요청 뒤 55분(1등급 장 뒤 실적이 낀 날은 07:50 — 레이더 콜 풀이 기다림, 없으면 '콜 풀이 대기')이 지나면 자리 의견을 seats/<날짜>.json에 모으고(빈 자리 '불참') 재료를 다시 묶어 B inbox '대세 협의체 결정' 일감(모델 top) — Fable이 core/stance/current.json·log/<날짜>.json만 씀."
+  },
+  {
+   "lane": "quick",
+   "priority": 4,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 6,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 80,
+   "mem_src": "추정(일봉 30개·JSON)",
+   "need_1201": "아니오",
+   "name": "stance-apply",
+   "cron": [
+    "*/5 6-11 * * 2-6",
+    "*/10 7-14 * * 6"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py tick --only apply --hub . --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "commit": [
+    {
+     "paths": [
+      "core/stance",
+      "core/b/inbox"
+     ],
+     "message": "대세 반영 일감(서버 stance-apply) {kst_date} {kst_hm}"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "wealth/alerts.jsonl",
+      "wealth/stance"
+     ],
+     "message": "대세 카드 {kst_date} {kst_hm}(서버 stance-apply)"
+    }
+   ],
+   "where_why": "결정(공개 log)을 보고 B inbox Opus 반영 일감 + 비공개 장부 alerts.jsonl에 대세 카드(계좌별 표는 장부 todo.json)",
+   "note": "JUDGE 17절 — log/<날짜>.json이 생기면 바로 Opus 반영 일감(계좌 등급별 행동 요령·stance_gate·todo.json) 한 번, 장부 wealth/stance/<날짜>/todo.json이 오면 대세 카드(텔레그램 본문 그대로 + 앱 푸시 — push.py), 40분 안에 안 오면 표 없이 먼저 보내고 표는 이어서 한 장."
   }
  ],
  "server": {
