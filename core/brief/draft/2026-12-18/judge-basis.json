@@ -1,0 +1,167 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "009b3a6b6e75",
+ "basis": {
+  "cl:2026-12-18:us-intraday-1217-ai-rally": {
+   "rank": 1,
+   "title": "엔비디아가 이끈 AI·반도체 급반등 — 수요 증거보다 걱정이 줄었다",
+   "tokens": [
+    "⟦card:cl:2026-12-18:jpm-rebalance-140b#1⟧",
+    "⟦card:cl:2026-12-18:jpm-rebalance-140b#2⟧",
+    "⟦card:cl:2026-12-18:jpm-rebalance-140b#3⟧",
+    "⟦card:cl:2026-12-18:us-intraday-1217-ai-rally#1⟧",
+    "⟦card:cl:2026-12-18:us-intraday-1217-ai-rally#2⟧",
+    "⟦card:cl:2026-12-18:us-intraday-1217-ai-rally#3⟧",
+    "⟦ixic|d1|pct1⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧",
+    "⟦spx|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-18:jpm-rebalance-140b#1⟧",
+    "⟦ixic|d1|pct1⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "2fd84e5d6cf8",
+    "one": "50a472856fc6",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-18:mu-fq1-27": {
+   "rank": 2,
+   "title": "마이크론, 안내 위쪽 끝을 또 넘었다 — 다음 분기 성장·이익률은 멈칫",
+   "tokens": [
+    "⟦card:cl:2026-12-18:china-csp-shrink-lta#1⟧",
+    "⟦card:cl:2026-12-18:dram-spot-ddr5-down-trendforce#1⟧",
+    "⟦card:cl:2026-12-18:dram-spot-ddr5-down-trendforce#2⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#10⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#11⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#12⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#13⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#14⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#15⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#16⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#17⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#18⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#19⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#1⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#24⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#25⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#26⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#2⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#30⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#3⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#4⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#5⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#6⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#7⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#8⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#9⟧",
+    "⟦px:MU|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-18:mu-fq1-27#12⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-18:mu-fq1-27#12⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#19⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#1⟧",
+    "⟦card:cl:2026-12-18:mu-fq1-27#9⟧"
+   ],
+   "concl": {
+    "last": "aa6537c8403a",
+    "one": "6eed25a9ba8f",
+    "dir": "flat",
+    "stance": null
+   }
+  },
+  "cl:2026-12-18:us-china-truce-extended": {
+   "rank": 3,
+   "title": "미중 무역 휴전 연장 발표 — 관세는 숨통, 칩 통제는 그대로 간다",
+   "tokens": [
+    "⟦card:cl:2026-12-18:connected-vehicle-act-china-cars#1⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦px:NVDA|d5|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦px:NVDA|d5|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-18:connected-vehicle-act-china-cars#1⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦px:NVDA|d5|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "a7a60204a9ef",
+    "one": "5580645684e3",
+    "dir": "mix",
+    "stance": null
+   }
+  },
+  "cl:2026-12-18:jobless-claims-181k-1969-low": {
+   "rank": 4,
+   "title": "실업수당 청구 1969년 이후 최저 — 해킹이 숫자 흐렸다",
+   "tokens": [
+    "⟦card:cl:2026-12-18:bowman-ai-funding-credit-risk#1⟧",
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#1⟧",
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#2⟧",
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#3⟧",
+    "⟦us10y|d1|bp⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#1⟧",
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#2⟧",
+    "⟦card:cl:2026-12-18:jobless-claims-181k-1969-low#3⟧",
+    "⟦us10y|d1|bp⟧"
+   ],
+   "concl": {
+    "last": "8a0c5bdb47e8",
+    "one": "f00759ef2d3d",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-18:anthropic-ndx100-1221": {
+   "rank": 8,
+   "title": "앤트로픽 나스닥100 편입, 칩은 빚으로 — AI 돈줄이 공개시장으로",
+   "tokens": [
+    "⟦card:cl:2026-12-18:anthropic-17b-chip-debt#1⟧",
+    "⟦card:cl:2026-12-18:anthropic-17b-chip-debt#2⟧",
+    "⟦card:cl:2026-12-18:anthropic-17b-chip-debt#3⟧",
+    "⟦card:cl:2026-12-18:anthropic-ndx100-1221#1⟧",
+    "⟦card:cl:2026-12-18:anthropic-ndx100-1221#2⟧",
+    "⟦card:cl:2026-12-18:openai-ipo-feb-filing#1⟧",
+    "⟦card:cl:2026-12-18:openai-ipo-feb-filing#2⟧",
+    "⟦card:cl:2026-12-18:openai-ipo-feb-filing#3⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-18:anthropic-ndx100-1221#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-18:anthropic-17b-chip-debt#1⟧",
+    "⟦card:cl:2026-12-18:anthropic-ndx100-1221#1⟧",
+    "⟦card:cl:2026-12-18:anthropic-ndx100-1221#2⟧",
+    "⟦card:cl:2026-12-18:openai-ipo-feb-filing#1⟧"
+   ],
+   "concl": {
+    "last": "dc3797618739",
+    "one": "1169cdfcc333",
+    "dir": "up",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}

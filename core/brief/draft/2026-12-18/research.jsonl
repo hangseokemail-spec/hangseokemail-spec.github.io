@@ -8,3 +8,11 @@
 {"hot":1,"q":"Micron fiscal first quarter 2027 results guidance December 17 2026","url":"https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm","seat":"축-semi","at":"06:40"}
 {"hot":1,"q":"Micron results estimates shares after hours December 17 2026","url":"(검색)","seat":"축-semi","at":"06:41"}
 {"hot":1,"q":"Micron $68 billion second-quarter forecast fiscal 2027 shares","url":"(검색)","seat":"축-semi","at":"06:41"}
+{"hot":2,"q":"Micron shares after hours December 17 2026 gross margin guidance prepayments (지난해 결과만 나옴)","url":"(검색)","seat":"분석-B","at":"07:3x"}
+{"hot":2,"q":"Micron stock falls OR rises extended trading fiscal second quarter 2027 forecast margin (2026년 3월 결과만 나옴)","url":"(검색)","seat":"분석-B","at":"07:3x"}
+{"hot":2,"q":"Micron first quarter fiscal 2027 results stock reaction December 17 — 제목: 'shares fall after hours'(stockanalysis)·'Micron shares slip 5% despite record quarter'(investing.com)·cnbc 실적 기사, 본문 미확인","url":"https://stockanalysis.com/news/mu-q1-fy2027-earnings-beat/","seat":"분석-B","at":"07:3x"}
+{"hot":0,"q":"Treasury yields December 17 2026 2-year 10-year jobless claims ECB (12/17 2년물·장 뒤 금리 — 검색 결과에 12/17 값 없음, 2025년 기사만)","url":"websearch","seat":"분석-A","at":"07:05"}
+{"hot":0,"q":"Micron fiscal first quarter 2027 results December 17 2026 guidance (SEC 8-K 보도자료 주소만 확인, 본문 안 엶 — B 몫)","url":"https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm","seat":"분석-A","at":"07:05"}
+{"card":"cl:2026-12-18:fringe-token-price-vs-gpu-rent","q":"원글 확인 — 조선비즈 12/17 기사 직접(사이트 막힘)","url":"https://biz.chosun.com/it-science/ict/2026/12/17/O5OEQEUCA5CH5I4TG6CP2RPQPY/","seat":"분석-C","at":"07:20"}
+{"card":"cl:2026-12-18:fringe-token-price-vs-gpu-rent","q":"AI 토큰값 71% GPU 임대료 2배 추론 반도체 수급","url":"websearch","seat":"분석-C","at":"07:21"}
+{"card":"cl:2026-12-18:fringe-token-price-vs-gpu-rent","q":"조선비즈 \"GPU 임대료\" 토큰 71% 추론 2026년 12월 — 원문 못 찾음, 3회 한도","url":"websearch","seat":"분석-C","at":"07:22"}
