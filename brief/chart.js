@@ -64,7 +64,7 @@
     const word = ddWord(x), avg = x.n_ep >= 2 ? x.avgdd3 : null, yrs = x.short ? `상장 ${fmt(x.yrs, 1)}년치` : '3년';
     return `<section class="ch-dd"><p class="h" data-g><b>${esc(t)}</b> 지금 52주 고점 대비 <b class="${x.dd52 < 0 ? 'down' : ''}">${pct(x.dd52, 1)}</b>${word ? ` — ${esc(word)}` : ''}</p>
       ${ddSvg(x)}
-      <p class="bf-msp-l" data-g>최근 1년 물속 그래프(위가 고점) · 연한 선 = ${esc(yrs)} 최대 낙폭 ${x.mdd3 != null ? pct(x.mdd3, 0) : '–'}${avg != null ? ` · ${esc(yrs)} 평균 낙폭 ${pct(avg, 0)}(하락 ${x.n_ep}번)` : ' · 평균 낙폭은 표본 적음'} · ${esc(sdate(x.asof))} 종가</p></section>`;
+      <p class="bf-msp-l" data-g>최근 1년 물속 그래프(위가 고점) · 점선 = ${esc(yrs)} 최대·평균 낙폭${avg != null ? `(5% 넘는 하락 ${x.n_ep}번의 평균)` : ' · 평균 낙폭은 표본 적음'} · ${esc(sdate(x.asof))} 종가</p></section>`;
   }
   // 내부자 점수(30일, 매수 4배 가중) 3 이상·시총 3억$ 이상만 꼬리표 — 숫자는 서버 코드가 계산, 화면은 읽기만
   const insOf = t => { const s = C.ins && C.ins.data && C.ins.data[t]; return s && s.score >= 3 && !s.small ? s : null; };
@@ -181,7 +181,7 @@
     const band = buys.length ? `<rect x="${P.l}" width="${W - P.l - P.r}" y="${f(Y(Math.max(...buys)))}" height="${f(Math.max(2, Y(Math.min(...buys)) - Y(Math.max(...buys))))}" class="pk-bz"/>` : '';
     const lab = [];
     const hl = (v, col, name, dash, w) => { if (v == null) return ''; lab.push({y: Y(v), col, name}); return `<line x1="${P.l}" x2="${W - P.r}" y1="${f(Y(v))}" y2="${f(Y(v))}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`; };
-    const lines = buys.map((v, k) => hl(v, PK.buy, `매수${k + 1}`, '', 1.6)).join('') + sells.map((v, k) => hl(v, PK.sell, `매도${k + 1}`, '', 1.6)).join('') + hl(stop, PK.stop, '손절', '6 4', 2.2);
+    const lines = buys.map((v, k) => hl(v, PK.buy, `매수${k + 1}`, '', 1.2)).join('') + sells.map((v, k) => hl(v, PK.sell, `매도${k + 1}`, '4 3', 1.2)).join('') + hl(stop, PK.stop, '손절', '6 4', 1.6);   // 12/17 디자인 점검(아스트라·제미나이): 선 이름·값은 아래 가격 직선에 한 번만 — 차트에는 선만, 매도는 점선으로 하락 봉 파랑과 구분
     lab.sort((a, b) => a.y - b.y); for (let k = 1; k < lab.length; k++) if (lab[k].y - lab[k - 1].y < 13) lab[k].y = lab[k - 1].y + 13;   // 이름표 겹치지 않게
     const labs = lab.map(o => `<text x="${W - P.r - 4}" y="${f(o.y - 3)}" class="pk-lab" fill="${o.col}">${o.name}</text>`).join('');
     // 이동평균
@@ -201,7 +201,7 @@
       xm += XSIG.refSvg(m, X(k), m.pos === 'above' ? Y(c.h[i]) : Y(c.l[i]), rc, `${m.title} ${m.day}`, rb); }); }
     const last = c.c[n0 - 1];
     const lastTag = `<rect x="${W - P.r + 2}" y="${f(Y(last) - 9)}" width="${P.r - 4}" height="18" rx="4" fill="${c.c[n0 - 1] >= c.c[n0 - 2] ? PK.up : PK.dn}"/><text x="${W - P.r + 6}" y="${f(Y(last) + 4)}" class="pk-last">${fmt(last, 2)}</text>`;
-    return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${labs}${lastTag}</svg>`;
+    return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${lastTag}</svg>`;
   }
   // 근거 — Picker 화면의 판정 머리(render)·지금 차트 읽기(renderChartRead)·각도(renderWhy)에서 쓰는 칸 그대로
   function pkWhy(d, kind, extra) {
@@ -243,7 +243,7 @@
     if (se.length) z += zone(Math.min(...se), Math.max(...se), 'sell');
     pts.sort((a, b2) => a.x - b2.x);
     const m = pts.map((q, i) => { const x = X(q.x), al = x < 12 ? 'l' : x > 88 ? 'r' : 'c';
-      return `<span class="cl-m ${q.k}${q.now ? ' now' : ''} ${i % 2 ? 'dn' : 'up'} ${al}" style="left:${x.toFixed(2)}%" title="${esc([q.when, q.now ? '' : `지금에서 ${pct((q.x / p - 1) * 100, 1)}`].filter(Boolean).join(' · '))}"><i></i><em>${esc(q.t)} <b class="num">${money(q.x)}</b>${q.now ? '' : ` <small>${pct((q.x / p - 1) * 100, 1)}</small>`}</em></span>`; }).join('');
+      return `<span class="cl-m ${q.k}${q.now ? ' now' : ''} ${i % 2 ? 'dn' : 'up'} ${al}" style="left:${x.toFixed(2)}%" title="${esc([q.when, q.now ? '' : `지금에서 ${pct((q.x / p - 1) * 100, 1)}`].filter(Boolean).join(' · '))}"><i></i><em>${esc(q.t)}${q.now ? '' : ` <b class="num">${money(q.x)}</b> <small>${pct((q.x / p - 1) * 100, 1)}</small>`}</em></span>`; }).join('');
     return `<div class="cp-line" data-textfit="off" role="img" aria-label="가격 계획 직선 — 손절·매수·지금·매도 위치"><span class="cl-t"></span>${z}${m}</div>`;
   }
   // 직선 이름표 겹침 풀기 — 값 순서대로 위·아래·위 둘째·아래 둘째 줄 가운데 비어 있는 첫 줄에(그려진 뒤 실제 폭으로 잼)
@@ -275,12 +275,12 @@
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
       <div class="cp-chart"></div>
-      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
+      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
-    const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) { cv.innerHTML = pkSvg(d, w, h); if (window.XSIG) XSIG.bind(cv); } };
+    const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) { cv.innerHTML = pkSvg(d, w, h); if (window.XSIG) XSIG.bind(cv); } layLine(box); };
     draw(); if (C.ro) C.ro.disconnect(); C.ro = new ResizeObserver(() => { clearTimeout(C.rt); C.rt = setTimeout(draw, 60); }); C.ro.observe(cv);
-    layLine(box);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (box.isConnected) layLine(box); });
     if (typeof gloss === 'function') gloss(box);
     if (window.XSIG) XSIG.bind(box);
     if (window.TextFit && window.TextFit.run) window.TextFit.run(box);
@@ -305,7 +305,7 @@
     .ch-ddc .bf-msp{display:block;width:100%;height:auto;max-height:170px}.ch-ddc .b3{stroke:#a3b1b8;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
     .ch-ddc polyline{fill:none;stroke:#2456c8;stroke-width:1.6;vector-effect:non-scaling-stroke}.ch-ddc .z0{stroke:#a3b1b8;stroke-width:1;vector-effect:non-scaling-stroke}
     .ch-ddc .ar{fill:rgba(36,86,200,.08);stroke:none}.ch-ddc circle{fill:#9a7420}.ch-ddc text{font-size:13px;fill:#6b7b85}
-    .ch-ddc .bf-msp-l{display:block;font-size:11.5px;color:#6b7b85;margin:2px 0 0}
+    .ch-ddc .bf-msp-l{display:block;font-size:12px;color:#52616d;margin:2px 0 0}
     @media (max-width:640px){.ch-ddc text{font-size:17px}}`;
   function ddInto(f, t) {
     let d; try { d = f.contentDocument; } catch (e) { return; }

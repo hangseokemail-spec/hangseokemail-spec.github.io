@@ -709,7 +709,7 @@ b.n.stale{text-decoration:underline dotted #9aa8b0}
 .ch-sec .hb.down{background:var(--down)}
 .ch-sec em{font-style:normal;font-weight:700}
 .ch-back{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ch-back .ch-new{margin-left:auto;font-size:13px}
-.ch-frame{width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--hair);border-radius:14px;background:#fff}
+.ch-frame{width:100%;height:calc(100vh - 170px);min-height:560px;border:1px solid var(--hair);border-radius:14px;background:#fff;overscroll-behavior:contain}
 @media (max-width:900px){.ch-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ch-row{grid-template-columns:26px 1fr auto;grid-template-areas:"rk who px" "rk vd vd" "rk lad lad" "rk hl hl"}}
 @media (max-width:640px){.ch-sec .opt{display:none}.ch-sec .bar-c{min-width:90px}.ch-frame{height:calc(100vh - 150px)}}

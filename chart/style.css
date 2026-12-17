@@ -767,8 +767,8 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 /* 12/17 20:25 석스님 — 앞으로 계획: 넓게(지금 볼 것 1 : 계획 2), 낮게(작은 칸 한 줄에 셋), 보이게(언제 꼬리표 · 지금에서의 거리 막대) */
 .h-cols2{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .plan2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px;font-variant-numeric:tabular-nums}
-.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"w w" "a p" "bar bar" "sh sh";align-items:baseline;gap:3px 6px;padding:8px 10px 7px;border:1px solid var(--line);border-left:4px solid #adb5bd;border-radius:10px;background:#fff}
-.pc.buy{border-left-color:#d6336c}.pc.sell{border-left-color:#1971c2}.pc.stop{border-left-color:#495057}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"w w" "a p" "sh sh";align-items:baseline;gap:3px 6px;padding:8px 10px 7px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pc.now{background:#fffbe6;border-color:#f3e3a1}
 .pc-w{grid-area:w;justify-self:start;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;line-height:1.3;padding:1px 8px 1px 6px;border-radius:999px;background:var(--soft);color:var(--ink2)}
 .pc-w i{font-style:normal;font-size:10px}
 .pc-w.now{background:#fff3bf;color:#5c4400}.pc-w.dn{background:#fff0f6;color:#a61e4d}.pc-w.up{background:#e7f5ff;color:#1864ab}.pc-w.x{background:#e9ecef;color:#343a40}
@@ -787,4 +787,7 @@ ul.sh-list{list-style:none;padding-left:0}ul.sh-list .sepa-chip{margin-right:6px
 @media (max-width:760px){ .h-cols2{grid-template-columns:1fr} .plan2{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* 칸이 좁으면(폰·좁은 창) 이름 · 가격을 두 줄로 — 겹치지 않게 */
 .h-cols2 .h-box{container-type:inline-size}
-@container (max-width:560px){ .pc{grid-template-columns:1fr;grid-template-areas:"w" "a" "p" "bar" "sh"} .pc-p{text-align:left} }
+@container (max-width:560px){ .pc{grid-template-columns:1fr;grid-template-areas:"w" "a" "p" "sh"} .pc-p{text-align:left} }
+/* 12/17 디자인 점검: 사다리는 이름만(값은 계획 칸) — 이름표 한 줄이라 높이를 줄임 */
+.ladder .lp.dn em{top:56px}
+.pc-p b{font-size:16px}

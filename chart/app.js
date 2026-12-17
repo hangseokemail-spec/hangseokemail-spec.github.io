@@ -825,9 +825,8 @@
     const dmax = Math.max(5, ...ds.filter((x) => x != null).map(Math.abs));
     const ic = (r, d) => (/손절|깨지|이탈/.test(r.do + r.when) ? ['x', '✕'] : d == null || Math.abs(d) < 0.05 || /지금/.test(r.when) ? ['now', '●'] : d < 0 ? ['dn', '▼'] : ['up', '▲']);
     $('#h-plan').innerHTML = rows.map((r, i) => { const d = ds[i], [k, sym] = ic(r, d), w = d == null ? 0 : Math.max(1.5, Math.abs(d) / dmax * 50);
-      return `<div class="pc ${cls(r.do)}"><span class="pc-w ${k}"><i>${sym}</i>${esc(r.when || '')}</span><b class="pc-a">${esc(r.do)}</b>
-        <span class="pc-p"><b>${r.price != null ? usd(r.price) : ''}</b>${d != null ? `<small>${sgn(d)}</small>` : ''}</span>
-        <span class="pc-bar" title="지금 가격에서 ${d != null ? sgn(d) : '–'}"><i class="${d != null && d < 0 ? 'l' : 'r'}" style="width:${w.toFixed(1)}%"></i></span>
+      return `<div class="pc ${cls(r.do)}${k === 'now' ? ' now' : ''}"><span class="pc-w ${k}"><i>${sym}</i>${esc(r.when || '')}</span><b class="pc-a">${esc(r.do)}</b>
+        <span class="pc-p"><b>${r.price != null ? usd(r.price) : ''}</b>${d != null && k !== 'now' ? `<small>${sgn(d)}</small>` : ''}</span>
         ${sh[i] ? `<span class="pc-sh">${esc(sh[i])}</span>` : ''}</div>`; }).join('');
     // 한 종목에 넣을 최대 금액(참고): 손절까지 잃는 돈이 계좌의 1%가 되도록
     const L = levelsOf(d), buys = (L.buy || []).length ? L.buy : [p];
@@ -855,9 +854,9 @@
     if (L.stop != null) html += band(lo - pad, L.stop, 'stop');
     if (buys.length) html += band(Math.min(...buys), Math.max(...buys), 'buy');
     if (sells.length) html += band(Math.min(...sells), Math.max(...sells), 'sell');
-    // 12/17 석스님 화면(AMD 매수1·지금 이름표 겹침): '지금'까지 값 순서로 세워 위·아래를 번갈아 — 가까운 두 값은 서로 반대쪽에
+    // 12/17 디자인 점검(아스트라·제미나이): 값은 아래 계획 칸에 한 번만 — 사다리는 위치와 이름만. 12/17 석스님 화면(AMD 매수1·지금 이름표 겹침): '지금'까지 값 순서로 세워 위·아래를 번갈아 — 가까운 두 값은 서로 반대쪽에
     const all = [...pts, { x: p, k: 'now', t: '지금' }].sort((a, b) => a.x - b.x);
-    html += all.map((q, i) => `<span class="lp ${q.k} ${i % 2 ? 'dn' : 'up'}" style="left:${X(q.x)}%"><i></i><em>${q.t}<br>${num(q.x)}</em></span>`).join('');
+    html += all.map((q, i) => `<span class="lp ${q.k} ${i % 2 ? 'dn' : 'up'}" style="left:${X(q.x)}%"><i></i><em>${q.t}</em></span>`).join('');
     $('#h-ladder').innerHTML = `<div class="ladder">${html}</div>`;
   }
 

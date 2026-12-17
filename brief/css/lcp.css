@@ -374,3 +374,10 @@ html.po-noscroll{overflow:hidden}
 .cp-line .cl-m.up2 em{top:0}.cp-line .cl-m.dn2 em{bottom:0}
 .cp-line.two .cl-m.up em{top:15px}.cp-line.two .cl-m.dn em{bottom:15px}
 .cp-line.np .cl-m em small{display:none}
+/* 12/17 디자인 점검(아스트라·제미나이 공통): 11형 가로(1100~1250px)는 양쪽 목록을 좁혀 가운데 차트 폭을 늘림 */
+@media (min-width:1100px) and (max-width:1250px){
+  .ch-main{grid-template-columns:282px minmax(0,1fr) 282px}
+  .cr-side{padding-right:10px}.cr-side.sell{padding-left:10px;padding-right:0}
+  .cp{margin:0 10px;padding:8px 10px}
+  .cr-row{grid-template-columns:18px minmax(0,1fr) 58px 46px 60px;gap:5px;padding-left:5px;padding-right:6px}
+}
