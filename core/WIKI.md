@@ -240,6 +240,7 @@
 |---|---|---|---|---|
 | Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 | 허브 외 다수 | — |
 | 연합 작전 중계 (union) | A·B 공용(duet 채널 「연합-에이전트-모임」) | 연합 모임 장부 ↔ 텔레그램 방(4절) | 허브 `core/notify/union_relay.py` / 서버 union-relay·union-listen | `core/signal/duet/inbox/` |
+| AI 연합 작업실 (workroom) | A(프로젝트 「워크 스페이스 구축」) | 구독 AI 열 명이 한 방에서 일을 나눠 하고 픽셀 캐릭터 화면이 비춤 — 명령 창구는 텔레그램 「연합 작전 중계」 하나(12/18 석스님 결정, 대장은 프로젝트마다 화면에서 고름) | 허브 `workroom/`·`core/workroom/` / 서버 workroom-state·workroom-order(jobs.json) | `core/signal/workroom/inbox/` |
 | 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리) | 매일 아침 글로벌 리서치 한 장(석스님 전용) | 비공개 seoks-ledger `research/` / trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 |
 | Seok's Paper 편집국 (paper) | A | 예비 창구(X 수집 갈래) | news-data·news | `core/signal/paper/inbox/` |
 | 증시 풍향계 (seoks) | A | 현황판 | seoks / 05:56·일 10:47 | `core/signal/seoks/inbox/` |
