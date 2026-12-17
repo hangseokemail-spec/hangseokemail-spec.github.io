@@ -1,0 +1,35 @@
+{
+ "candidates": [
+  {
+   "card": "report:20261216-8518ab",
+   "broker": "뱅가드",
+   "title": "경제·시장 전망(VEMO) — 2027: Our global outlook",
+   "url": "https://corporate.vanguard.com/content/dam/corp/research/pdf/isg_vemo_2027.pdf",
+   "grade": "A",
+   "thesis": "뱅가드는 AI 설비투자가 2027년 미국 성장과 이익을 계속 받치지만 중립금리가 4% 부근으로 올라 고금리가 굳고, AI가 구축에서 확산으로 넘어가는 사이의 시차가 가장 큰 위험이라 AI 비중은 지키되 가치주·미국 밖 선진국 주식·우량 국채로 넓혀야 한다고 본다.",
+   "view": "none",
+   "target_dir": "none",
+   "target_chg_pct": null,
+   "stance": "neutral",
+   "contra": true
+  }
+ ],
+ "contra": [
+  {
+   "card": "report:20261216-8518ab",
+   "broker": "뱅가드",
+   "title": "경제·시장 전망(VEMO) — 2027: Our global outlook",
+   "url": "https://corporate.vanguard.com/content/dam/corp/research/pdf/isg_vemo_2027.pdf",
+   "grade": "A",
+   "thesis": "뱅가드는 AI 설비투자가 2027년 미국 성장과 이익을 계속 받치지만 중립금리가 4% 부근으로 올라 고금리가 굳고, AI가 구축에서 확산으로 넘어가는 사이의 시차가 가장 큰 위험이라 AI 비중은 지키되 가치주·미국 밖 선진국 주식·우량 국채로 넓혀야 한다고 본다.",
+   "view": "none",
+   "target_dir": "none",
+   "target_chg_pct": null,
+   "stance": "neutral",
+   "contra": true
+  }
+ ],
+ "contra_n": 1,
+ "contra_none": null,
+ "_설명": "same_as_us는 증권가 기자가 판단해 정한다(contra=true면 반대 후보). 목표가 숫자는 싣지 않는다 — 변화율 토큰만."
+}

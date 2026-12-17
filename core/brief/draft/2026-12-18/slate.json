@@ -1,0 +1,649 @@
+{
+ "ed": "2026-12-18",
+ "asks": [],
+ "index_watch": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입",
+    "정기 변경"
+   ],
+   "n": 7,
+   "tickers": [],
+   "rep": {
+    "title": "Anthropic Joins the Nasdaq-100 on Dec. 21. Here's What a $5,000 Investment Could Be Worth by the End of 2027.",
+    "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQV2VleDdEZWxEOUNCdkdWbzZNVWNBY3IweGlCUERfQXpmSFhZNFVGdzlEVXBGdUtmb3V2VFctbTlpSm1pY2UySnFBZENXdVAtc1kxTjlOcThraTZxeXl2RWl1ajU2ZWpoTEl1UFY0dnVybEk3UzhOZGlIb2wtQVdHM3B2TXpDczNPd2JDZ1lNTF9qeXdoQ0F4WklOTUp1eDltS2pha3UyV1Roc3VyZnRJS1VtQW1pQnM?oc=5",
+    "src": "Nasdaq",
+    "pub": "2026-12-17T06:52+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "S&P SmallCap 600",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "Why Miami International (MIAX) Stock Is Up Today: Joining S&P SmallCap 600",
+    "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcElwN2hfd3o5ZmFKYUVnLWsxY1VCU3M5aVpiUHNjWFNfdFZJMS1pR2o1TUNmdVZlUlREeWpNMzNaY2pXX0pvQ2VGRFE3c0RTVlZaVVA5elhWQTBvS3hCZVFoYzlNSmRPSGlWdWZQWXJRNTRyRV9QandLRDlNUE9tcjZqOEVFMUhiZzd3RW1IMXVRM2w4WHg2VVRGMWNJWXptR2pKRFlFWFhMRkpQZ3c?oc=5",
+    "src": "GuruFocus",
+    "pub": "2026-12-18T00:29+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입",
+    "정기 변경"
+   ],
+   "n": 5,
+   "tickers": [],
+   "rep": {
+    "title": "SS&C Technologies Holdings Set to Join S&P MidCap 400; KBR and Miami International Holdings to Join S&P SmallCap 600",
+    "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQajFXS0xxZ3J0aWdGcVgwaEg2Zi0wc0N3dU43cmpBN1AwYXFjaTMyMm5PMDBVV1Y3SnBnS1NyeDA4bzdBNktPY0pSSy1TcDc5UzhITE9hb1VwbFpZUWhtSkh4cFhkcnA3TXRIcFBxbFJwelJZb1d4ZXpCRVZxM2FXcFFBaXJzb0ZyWUVMWnVSMkRvRWxuRTdHNGY4SFFwb0ozYno5NmhBNWs1NUxJdzUzTndaN0lGYjMzN1NGNmNhMmhtS2szRzItZDd3cThvWEEzbnJLSFVxdnVwWExmdElhWV9KT2pJOEV4bElET1ZINEFBZUpScHFFTUN2UWo?oc=5",
+    "src": "PR Newswire",
+    "pub": "2026-12-17T08:30+09:00",
+    "kind": "편입"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:0e0056d86d79",
+  "ix:160176ada371",
+  "ix:38447a4adcf9",
+  "ix:404909e8a1e9",
+  "ix:5324170e00b9",
+  "ix:65d12c032b5f",
+  "ix:76bb0197d4e5",
+  "ix:8720c680fa32",
+  "ix:ab11fb72b8ac",
+  "ix:b3b5a12c7230",
+  "ix:bd940cb3824a",
+  "ix:bf3abf8e7881",
+  "ix:e2796cf2ed69"
+ ],
+ "index_ids_at": "2026-12-18T05:42+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-18:us-intraday-1217-ai-rally",
+   "title": "17일 뉴욕장은 AI 관련주가 끌어올린 급반등으로 흘렀다 — 장중 나스닥이 3.45%, S&P500이 2.59%, 다우가 1.77%까지 올랐고 엔비디아는 10% 넘게, 필라델피아 반도체지수는 6.87% 뛰었다. 앤트로픽의 칩 구매 자금 조달 소식과 러트닉 청문회가 수출 통제 불확실성을 덜어 준 것이 배경으로 꼽혔고, 장 마감 뒤 마이크론 실적이 다음 판정대다(종가는 이 묶음에 없음).",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "sector-rotation",
+    "ai-capex"
+   ],
+   "score": 86,
+   "conf": 80,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 ai",
+   "syms": [
+    "NVDA",
+    "NBIS",
+    "CRWV",
+    "AMD",
+    "DELL"
+   ],
+   "members": [
+    "tg1359",
+    "tg1381",
+    "tg0334",
+    "tg0631",
+    "tg1204"
+   ],
+   "lead": "NDAQ",
+   "sector": "금융",
+   "impact": 22,
+   "rank_score": 108,
+   "I": 80.5,
+   "quiet": true,
+   "quiet_loose": true,
+   "cls": "매크로",
+   "rank": 1,
+   "merge_with": [
+    2,
+    5,
+    8
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-18:sox-1216-close-6pct",
+   "title": "16일 필라델피아 반도체지수는 30개 종목이 모두 오르며 6.0% 급등한 9,370에 마감했다 — 트럼프의 대중 반도체 수출 확대 의향 보도, 마이크론의 애플향 85억 달러 공급 계약, TSMC 텍사스 부지 확정이 겹쳤고 샌디스크 11.9%·AMD 9.3%·마이크론 7.9%가 앞장섰다. 같은 날 세일즈포스는 2.7% 내려 소프트웨어에서 반도체로 돈이 옮겨 갔다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "sector-rotation",
+    "memory-cycle"
+   ],
+   "score": 78,
+   "conf": 90,
+   "research": false,
+   "desk": "축-semi",
+   "why": "관심 업종 semi",
+   "syms": [
+    "SNDK",
+    "MU",
+    "AMD",
+    "QCOM",
+    "ARM",
+    "MRVL",
+    "NVDA",
+    "LRCX",
+    "CRM"
+   ],
+   "members": [
+    "tg1104",
+    "tg1316"
+   ],
+   "lead": "MU",
+   "sector": "금융",
+   "impact": 25,
+   "rank_score": 103,
+   "I": 45.2,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "rank": 2,
+   "merge_with": [
+    1,
+    5,
+    8
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-18:us-china-truce-extended",
+   "title": "중국 상무부가 1월 초 끝나는 미중 무역 휴전 합의를 연장하겠다고 17일 발표했다 — 15일 마이애미 만찬 뒤 하루 넘게 지나 나온 발표로 쿠알라룸푸르 합의를 이어 가는 형태다. 연장의 무게는 관세 유예보다 희토류 수출허가 확대 등 미국이 받아낼 실물 공급에 있다는 해석이 붙었다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "geo",
+   "thr": [
+    "export-control"
+   ],
+   "score": 80,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "매크로·지정학",
+   "syms": [],
+   "members": [
+    "tg0917",
+    "tg1294",
+    "hk0002",
+    "tg1095"
+   ],
+   "lead": null,
+   "sector": "정책",
+   "impact": 14,
+   "rank_score": 94,
+   "I": 47.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 3
+  },
+  {
+   "card": "cl:2026-12-18:jobless-claims-181k-1969-low",
+   "title": "미국 주간 신규 실업수당 청구가 1.4만 건 줄어든 18.1만 건으로 예상(19.5만 건)을 밑돌며 1969년 이후 최저로 내려갔다 — 다만 연말 계절 요인과 함께, 12월 4일 이후 최소 17개 주 실업급여 시스템이 AI 기반 사이버 공격을 받아 7개 주 이상이 신청 사이트를 멈춘 영향이 통계를 왜곡했을 수 있다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 78,
+   "conf": 85,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [],
+   "members": [
+    "tg1227",
+    "tg0795",
+    "tg1101",
+    "tg1145",
+    "tg0793"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "impact": 11,
+   "rank_score": 89,
+   "I": 57.2,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 4
+  },
+  {
+   "card": "cl:2026-12-18:meta-dc-40pct-delay",
+   "title": "메타의 올해 2.1GW 연산 증설 목표가 한때 847MW, 약 40% 뒤처졌던 것으로 전해졌다 — 장비 설계·사양의 갑작스러운 변경과 구매 주문 지연이 원인이며, 같은 기간 구글·아마존의 데이터센터 완공률도 60%에 못 미쳤다. 번스타인이 신용도 1위로 꼽은 사업자조차 지연을 피하지 못했다는 점이 경계를 낳는다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "power-grid"
+   ],
+   "score": 70,
+   "conf": 75,
+   "research": true,
+   "desk": "창문-2",
+   "why": "대장 업종",
+   "syms": [
+    "META",
+    "GOOGL",
+    "AMZN"
+   ],
+   "members": [
+    "tg0327",
+    "tg0366",
+    "tg0758",
+    "tg0572"
+   ],
+   "lead": "META",
+   "sector": "금융",
+   "impact": 19,
+   "rank_score": 89,
+   "I": 85.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "lead_group": "생명과학 장비·서비스",
+   "rank": 5,
+   "merge_with": [
+    1,
+    2,
+    8
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-18:aws-pqc-default",
+   "title": "AWS가 NIST 양자내성암호 표준을 주요 클라우드 서비스에 적용했다 — API 엔드포인트 대부분이 지원하고 일부 공개 엔드포인트는 100% ML-KEM 키 교환을, KMS·사설 인증기관에는 ML-DSA 서명을 넣었다. 마이클 델은 AI가 패치보다 빨리 취약점을 찾는다며 산업용 네트워크 하드웨어 가운데 패치가 가능한 것은 55~65%뿐이라는 JP모건 추정을 들었다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 62,
+   "conf": 80,
+   "research": false,
+   "desk": "축-ai",
+   "why": "대장 업종",
+   "syms": [
+    "AMZN",
+    "DELL"
+   ],
+   "members": [
+    "tg1068",
+    "tg1400",
+    "tg0068",
+    "tg0092"
+   ],
+   "lead": "AMZN",
+   "sector": "소비",
+   "impact": 20,
+   "rank_score": 82,
+   "I": 63.7,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "lead_group": "생명과학 장비·서비스",
+   "rank": 6,
+   "merge_with": [
+    7
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-18:kr-banks-hack-woori-sc",
+   "title": "우리은행과 SC제일은행도 해킹으로 정보가 새면서 10월 이후 국내 4대 시중은행이 모두 뚫렸다 — 우리은행은 제휴서비스 신청 시스템을 통해 직원·신청인 정보 약 1만4,000건, SC제일은행은 고객 236명 정보가 유출됐고, 2차 인증이 AI에 뚫렸다는 보도가 이어졌다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 58,
+   "conf": 80,
+   "research": false,
+   "desk": "축-semi",
+   "why": "대장 업종",
+   "syms": [],
+   "members": [
+    "tg0136",
+    "tg0147",
+    "tg0870",
+    "tg0233",
+    "tg0552",
+    "tg0314"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "impact": 6,
+   "rank_score": 64,
+   "I": 45.8,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "lead_group": "생명과학 장비·서비스",
+   "rank": 7,
+   "merge_with": [
+    6
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-18:anthropic-ndx100-1221",
+   "title": "앤트로픽이 21일 개장 전 나스닥100에 편입된다 — 11일 종가 121.64달러로 공모가보다 46.6% 오른 상태라 QQQ 등 추종 펀드가 높은 값에 사야 하고, JP모건은 펀드 매수 규모를 약 127억 달러로 추정했다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "sector-rotation"
+   ],
+   "score": 55,
+   "conf": 80,
+   "research": false,
+   "desk": "축-ai",
+   "why": "지수 변경",
+   "syms": [
+    "ANT",
+    "QQQ"
+   ],
+   "members": [
+    "tg1178",
+    "tg0254"
+   ],
+   "lead": "ANTHROPIC",
+   "sector": "금융",
+   "impact": 10,
+   "rank_score": 65,
+   "I": 53.9,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "전략",
+   "index_change": {
+    "index": "Nasdaq-100",
+    "tier": "major",
+    "kinds": [
+     "편입",
+     "정기 변경"
+    ],
+    "tickers": [],
+    "n": 7,
+    "rep": {
+     "title": "Anthropic Joins the Nasdaq-100 on Dec. 21. Here's What a $5,000 Investment Could Be Worth by the End of 2027.",
+     "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQV2VleDdEZWxEOUNCdkdWbzZNVWNBY3IweGlCUERfQXpmSFhZNFVGdzlEVXBGdUtmb3V2VFctbTlpSm1pY2UySnFBZENXdVAtc1kxTjlOcThraTZxeXl2RWl1ajU2ZWpoTEl1UFY0dnVybEk3UzhOZGlIb2wtQVdHM3B2TXpDczNPd2JDZ1lNTF9qeXdoQ0F4WklOTUp1eDltS2pha3UyV1Roc3VyZnRJS1VtQW1pQnM?oc=5",
+     "src": "Nasdaq",
+     "pub": "2026-12-17T06:52+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8,
+   "merge_with": [
+    1,
+    2,
+    5
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": null,
+   "title": "Why Miami International (MIAX) Stock Is Up Today: Joining S&P SmallCap 600",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "S&P SmallCap 600",
+    "tier": "minor",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "Why Miami International (MIAX) Stock Is Up Today: Joining S&P SmallCap 600",
+     "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcElwN2hfd3o5ZmFKYUVnLWsxY1VCU3M5aVpiUHNjWFNfdFZJMS1pR2o1TUNmdVZlUlREeWpNMzNaY2pXX0pvQ2VGRFE3c0RTVlZaVVA5elhWQTBvS3hCZVFoYzlNSmRPSGlWdWZQWXJRNTRyRV9QandLRDlNUE9tcjZqOEVFMUhiZzd3RW1IMXVRM2w4WHg2VVRGMWNJWXptR2pKRFlFWFhMRkpQZ3c?oc=5",
+     "src": "GuruFocus",
+     "pub": "2026-12-18T00:29+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 9
+  },
+  {
+   "card": null,
+   "title": "SS&C Technologies Holdings Set to Join S&P MidCap 400; KBR and Miami International Holdings to Join S&P SmallCap 600",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "S&P MidCap 400",
+    "tier": "minor",
+    "kinds": [
+     "편입",
+     "정기 변경"
+    ],
+    "tickers": [],
+    "n": 5,
+    "rep": {
+     "title": "SS&C Technologies Holdings Set to Join S&P MidCap 400; KBR and Miami International Holdings to Join S&P SmallCap 600",
+     "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQajFXS0xxZ3J0aWdGcVgwaEg2Zi0wc0N3dU43cmpBN1AwYXFjaTMyMm5PMDBVV1Y3SnBnS1NyeDA4bzdBNktPY0pSSy1TcDc5UzhITE9hb1VwbFpZUWhtSkh4cFhkcnA3TXRIcFBxbFJwelJZb1d4ZXpCRVZxM2FXcFFBaXJzb0ZyWUVMWnVSMkRvRWxuRTdHNGY4SFFwb0ozYno5NmhBNWs1NUxJdzUzTndaN0lGYjMzN1NGNmNhMmhtS2szRzItZDd3cThvWEEzbnJLSFVxdnVwWExmdElhWV9KT2pJOEV4bElET1ZINEFBZUpScHFFTUN2UWo?oc=5",
+     "src": "PR Newswire",
+     "pub": "2026-12-17T08:30+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 10
+  }
+ ],
+ "min_off": 0,
+ "off_n": 3,
+ "fixes": [
+  {
+   "add": "cl:2026-12-18:anthropic-ndx100-1221",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:S&P SmallCap 600",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:S&P MidCap 400",
+   "why": "지수 변경"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-18:us-intraday-1217-ai-rally",
+   "cl:2026-12-18:sox-1216-close-6pct",
+   "cl:2026-12-18:us-china-truce-extended",
+   "cl:2026-12-18:jobless-claims-181k-1969-low",
+   "cl:2026-12-18:meta-dc-40pct-delay",
+   "cl:2026-12-18:aws-pqc-default",
+   "cl:2026-12-18:kr-banks-hack-woori-sc",
+   "cl:2026-12-18:anthropic-ndx100-1221"
+  ],
+  "new": [
+   "cl:2026-12-18:dram-spot-ddr5-down-trendforce",
+   "cl:2026-12-18:china-csp-shrink-lta",
+   "cl:2026-12-18:us-intraday-1217-ai-rally",
+   "cl:2026-12-18:meta-dc-40pct-delay",
+   "cl:2026-12-18:ai-bubble-credit-view",
+   "cl:2026-12-18:aws-pqc-default",
+   "cl:2026-12-18:us-china-truce-extended"
+  ],
+  "blend": [
+   "cl:2026-12-18:dram-spot-ddr5-down-trendforce",
+   "cl:2026-12-18:us-intraday-1217-ai-rally",
+   "cl:2026-12-18:meta-dc-40pct-delay",
+   "cl:2026-12-18:ai-bubble-credit-view",
+   "cl:2026-12-18:aws-pqc-default",
+   "cl:2026-12-18:us-china-truce-extended",
+   "cl:2026-12-18:kr-banks-hack-woori-sc"
+  ],
+  "old": [
+   "cl:2026-12-18:us-intraday-1217-ai-rally",
+   "cl:2026-12-18:sox-1216-close-6pct",
+   "cl:2026-12-18:us-china-truce-extended",
+   "cl:2026-12-18:jobless-claims-181k-1969-low",
+   "cl:2026-12-18:meta-dc-40pct-delay",
+   "cl:2026-12-18:aws-pqc-default",
+   "cl:2026-12-18:kr-banks-hack-woori-sc"
+  ],
+  "spread": [
+   "cl:2026-12-18:samsung-texas-133b",
+   "cl:2026-12-18:spacex-avgo-chip-denied",
+   "cl:2026-12-18:burry-nvda-puts-to-calls",
+   "cl:2026-12-18:lutnick-hearing-chip-self-disable",
+   "cl:2026-12-18:mrna-mrk-bladder-ph2",
+   "cl:2026-12-18:kr-banks-hack-woori-sc",
+   "cl:2026-12-18:us-intraday-1217-ai-rally",
+   "cl:2026-12-18:anthropic-17b-chip-debt",
+   "cl:2026-12-18:china-csp-shrink-lta",
+   "cl:2026-12-18:jobless-claims-181k-1969-low"
+  ],
+  "random": [
+   "cl:2026-12-18:mrna-mrk-bladder-ph2",
+   "cl:2026-12-18:sox-1216-close-6pct",
+   "cl:2026-12-18:us-china-truce-extended",
+   "cl:2026-12-18:ai-bubble-credit-view",
+   "cl:2026-12-18:bernstein-ai-hw-3-scenarios",
+   "cl:2026-12-18:lly-orforglipron-eu",
+   "cl:2026-12-18:wfc-mu-downgrade-860",
+   "cl:2026-12-18:mideast-tanker-attacks",
+   "cl:2026-12-18:hynix-contract-price-not-down",
+   "cl:2026-12-18:openai-ipo-feb-filing"
+  ],
+  "applied": false,
+  "scored": 44,
+  "cands": 44,
+  "asks": [],
+  "imp_status": {
+   "ok": false,
+   "why": "적용일 아님·비상 전환",
+   "measured": 44,
+   "filled": 0,
+   "cands": 44,
+   "top3_measured": 3,
+   "top3": 3,
+   "input_match": true,
+   "applied": false
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "금융",
+  "정책"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    2,
+    5,
+    8
+   ],
+   "cards": [
+    "cl:2026-12-18:us-intraday-1217-ai-rally",
+    "cl:2026-12-18:sox-1216-close-6pct",
+    "cl:2026-12-18:meta-dc-40pct-delay",
+    "cl:2026-12-18:anthropic-ndx100-1221"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 sector-rotation"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  },
+  {
+   "ranks": [
+    6,
+    7
+   ],
+   "cards": [
+    "cl:2026-12-18:aws-pqc-default",
+    "cl:2026-12-18:kr-banks-hack-woori-sc"
+   ],
+   "why": [
+    "같은 실 security-platform"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  }
+ ],
+ "week_windows": [
+  "china",
+  "eujp"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "imp_status": {
+  "ok": false,
+  "why": "적용일 아님·비상 전환",
+  "measured": 44,
+  "filled": 0,
+  "cands": 44,
+  "top3_measured": 3,
+  "top3": 3,
+  "input_match": true,
+  "applied": false
+ }
+}
