@@ -54,7 +54,7 @@
   },
   "ask": {
    "cap": 30,
-   "what": "앱 질문하기(Picker·Stock·자산관리사·단골·결 등 사람 질문)",
+   "what": "앱 질문하기(Picker·Stock·자산관리사·단골·결 등 사람 질문) — 12/17 공용 키 규칙: 서버 길 /api/wealth/claude(잠금)·/api/ai/claude(누구나 — stock 200·chart 100·dangol 100회/일, 기기당 30회/일, work 등급, qa_api.py OPEN_APPS)",
    "tier": "judge",
    "batch": false,
    "why": "석스님 12/8 22:07 '앱 질문에 30달러면 충분.. 보는 사람이 거의 없어서'"

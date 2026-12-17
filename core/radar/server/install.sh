@@ -6,8 +6,9 @@
 #   1. group seoks-rq, system user seoks-radar (nologin); runner user seoks joins seoks-rq
 #   2. data dir /srv/seoks/state/radar-data/{radar/calls_in,radar/calls_ko,radar/qa_cache,.state}  (seoks-radar:seoks-rq 2770)
 #      (the runner job radar-sync copies private ledger files in, and saved interpretations back to the ledger)
-#   3. /usr/local/sbin/seoks-radar-key: copies ONLY the ANTHROPIC_API_KEY line of /etc/seoks/secrets.env
-#      to /run/seoks-radar/key (owner seoks-radar, 0400) — value never printed; .path unit re-copies when secrets change
+#   3. /usr/local/sbin/seoks-radar-keys: copies ONLY the ANTHROPIC_API_KEY and ANTHROPIC_API_KEY_B lines of /etc/seoks/secrets.env
+#      to /run/seoks-radar/keys.env (owner seoks-radar, 0400) — values never printed; seoks-radar-keys.path restarts the
+#      service when secrets change (ExecStartPre=+ re-copies). A first, B on 401/403/429/no credit (12/17 shared-key rule)
 #   4. systemd seoks-radar-api.service: 127.0.0.1:8830, --gate (password hash check, signed cookie), Restart=always,
 #      restarts every 6h to pick up hub code, MemoryMax 80M
 #   5. Caddy: backup -> append block radar.3-34-169-45.sslip.io (443 only, disable_http_challenge) -> validate -> reload
@@ -44,20 +45,32 @@ chmod 2700 "$D/.state"   # cookie secret + daily counter: service only
 ls -ld "$D" "$D/radar/qa_cache" "$D/.state"
 
 say "3/6 key helper"
-cat > /usr/local/sbin/seoks-radar-key <<'EOK'
+# 12/17 shared-key rule (hub core/WIKI.md 3): take BOTH ANTHROPIC_API_KEY and ANTHROPIC_API_KEY_B (nova style).
+# The service tries A first and moves to B on 401/403/429/no credit. Values are never printed.
+cat > /usr/local/sbin/seoks-radar-keys <<'EOK'
 #!/bin/sh
-# copy only ANTHROPIC_API_KEY from /etc/seoks/secrets.env to /run/seoks-radar/key (0400 seoks-radar). Never prints the value.
-D=/run/seoks-radar; F=$D/key; S=/etc/seoks/secrets.env
+# copy only ANTHROPIC_API_KEY / ANTHROPIC_API_KEY_B lines of /etc/seoks/secrets.env to /run/seoks-radar/keys.env (0400 seoks-radar).
+D=/run/seoks-radar; F=$D/keys.env; S=/etc/seoks/secrets.env
 umask 077
 mkdir -p "$D"; chown seoks-radar:seoks-rq "$D"; chmod 750 "$D"
-V=$(sed -n 's/^ANTHROPIC_API_KEY=//p' "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
-T=$(mktemp "$D/.k.XXXXXX"); printf '%s' "$V" > "$T"; chown seoks-radar:seoks-rq "$T"; chmod 400 "$T"
-if [ -f "$F" ] && cmp -s "$T" "$F"; then rm -f "$T"; else mv -f "$T" "$F"; fi
+T=$(mktemp "$D/.k.XXXXXX")
+for N in ANTHROPIC_API_KEY ANTHROPIC_API_KEY_B; do
+  V=$(sed -n "s/^$N=//p" "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
+  [ -n "$V" ] && printf '%s=%s\n' "$N" "$V" >> "$T"
+done
+chown seoks-radar:seoks-rq "$T"; chmod 400 "$T"
+if [ -f "$F" ] && cmp -s "$T" "$F"; then rm -f "$T"; exit 0; fi
+mv -f "$T" "$F"
+rm -f "$D/key"   # old single-key file (before 12/17)
 exit 0
 EOK
-chmod 755 /usr/local/sbin/seoks-radar-key
-/usr/local/sbin/seoks-radar-key
-[ -s /run/seoks-radar/key ] && echo "ANTHROPIC_API_KEY: set" || echo "ANTHROPIC_API_KEY: EMPTY (click interpretations fail until: sudo seoks-secret ANTHROPIC_API_KEY)"
+chmod 755 /usr/local/sbin/seoks-radar-keys
+# old single-key helper/units (before 12/17) -> off
+systemctl disable --now seoks-radar-key.path >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/seoks-radar-key.path /etc/systemd/system/seoks-radar-key.service /usr/local/sbin/seoks-radar-key
+/usr/local/sbin/seoks-radar-keys
+grep -q '^ANTHROPIC_API_KEY=' /run/seoks-radar/keys.env && echo "ANTHROPIC_API_KEY: set" || echo "ANTHROPIC_API_KEY: EMPTY"
+grep -q '^ANTHROPIC_API_KEY_B=' /run/seoks-radar/keys.env && echo "ANTHROPIC_API_KEY_B: set" || echo "ANTHROPIC_API_KEY_B: EMPTY (no fallback key)"
 
 say "4/6 systemd units"
 cat > /etc/systemd/system/seoks-radar-api.service <<EOS
@@ -72,8 +85,9 @@ UMask=0007
 RuntimeDirectory=seoks-radar
 RuntimeDirectoryMode=0750
 RuntimeDirectoryPreserve=yes
-ExecStartPre=+/usr/local/sbin/seoks-radar-key
-ExecStart=/usr/bin/python3 -I $APP --ledger $D --port $PORT --state $D/.state --gate --key-file /run/seoks-radar/key --cap 300
+ExecStartPre=+/usr/local/sbin/seoks-radar-keys
+EnvironmentFile=-/run/seoks-radar/keys.env
+ExecStart=/usr/bin/python3 -I $APP --ledger $D --port $PORT --state $D/.state --gate --cap 300
 Restart=always
 RestartSec=3
 RuntimeMaxSec=6h
@@ -83,23 +97,23 @@ Nice=5
 [Install]
 WantedBy=multi-user.target
 EOS
-cat > /etc/systemd/system/seoks-radar-key.path <<'EOS'
+cat > /etc/systemd/system/seoks-radar-keys.path <<'EOS'
 [Unit]
-Description=Re-copy the radar API key when /etc/seoks/secrets.env changes
+Description=Restart the radar API when /etc/seoks/secrets.env changes (shared Claude keys A/B)
 [Path]
 PathChanged=/etc/seoks/secrets.env
 [Install]
 WantedBy=multi-user.target
 EOS
-cat > /etc/systemd/system/seoks-radar-key.service <<'EOS'
+cat > /etc/systemd/system/seoks-radar-keys.service <<'EOS'
 [Unit]
-Description=Copy ANTHROPIC_API_KEY for the radar API
+Description=Re-read shared Claude keys for the radar API (restart; ExecStartPre copies the two lines)
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/seoks-radar-key
+ExecStart=/bin/systemctl restart seoks-radar-api.service
 EOS
 systemctl daemon-reload
-systemctl enable --now seoks-radar-key.path >/dev/null
+systemctl enable --now seoks-radar-keys.path >/dev/null
 systemctl enable seoks-radar-api >/dev/null
 systemctl restart seoks-radar-api
 sleep 2
@@ -133,6 +147,7 @@ fi
 say "6/6 checks"
 curl -s -o /dev/null -w "local health %{http_code}\n" http://127.0.0.1:$PORT/api/radar/health
 curl -s -o /dev/null -w "local qa without cookie %{http_code} (want 401)\n" "http://127.0.0.1:$PORT/api/radar/qa?call=NVDA-FY2027Q3&n=1"
+curl -s -o /dev/null -w "local wealth/claude without cookie %{http_code} (want 401)\n" -X POST -H "content-type: application/json" -d '{"messages":[]}' "http://127.0.0.1:$PORT/api/wealth/claude"
 sleep 15
 curl -s -o /dev/null -w "https health %{http_code} ssl=%{ssl_verify_result}\n" https://$HOST/api/radar/health || true
 for s in caddy gugutop nova-ask seoks-radar-api; do printf '%s: ' $s; systemctl is-active $s || true; done

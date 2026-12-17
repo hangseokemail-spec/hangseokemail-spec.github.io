@@ -580,7 +580,7 @@ function openCapture() {
   const withKey = hasKey();
   const s = sheet(`<h3>계좌 캡처로 불러오기</h3>
     <div class="dropzone" id="dz"><b>여기에 캡처를 놓거나 눌러서 고르세요</b><br><span class="cap">여러 장 가능(같은 계좌의 이어진 화면) · PNG/JPG</span><input type="file" id="dzIn" accept="image/*" multiple hidden></div>
-    <p class="cap" style="margin-top:10px">${withKey ? '이 이미지를 Anthropic API로 보내 인식해요. 내 키로 직접 보내며 이 앱의 서버는 없어요.' : '이미지는 이 기기 안에서만 읽어요. 밖으로 보내지 않아요. (설정에 Claude API 키를 넣으면 훨씬 정확하게 읽어요.)'}</p>
+    <p class="cap" style="margin-top:10px">${withKey ? '이 이미지를 서버 공용 키로 Claude에 보내 인식해요(저장하지 않아요).' : '이미지는 이 기기 안에서만 읽어요. 밖으로 보내지 않아요. (seoks.app에서 열면 Claude가 훨씬 정확하게 읽어요.)'}</p>
     <div id="capStatus"></div><div class="actions"><button class="btn" type="button" data-close>닫기</button></div>`, { wide: true });
   $('[data-close]', s.root).onclick = s.close;
   const dz = $('#dz', s.root), inp = $('#dzIn', s.root);

@@ -1,15 +1,33 @@
-// (선택) Claude API — 사용자가 설정에 자기 키를 넣었을 때만. 키는 계정 암호화 저장소(ss.priv)에.
+// Claude API — 12/17 석스님 "AI 키는 서버 공용 키 하나": seoks.app에서는 서버 길(POST /api/ai/claude, 앱·기기마다 하루 상한)로 부른다.
+// 서버 길이 안 될 때(다른 주소·서버 오류)만 예전에 넣어 둔 기기 키(계정 암호화 저장소 ss.priv)로 직접 부른다. 키 넣기 칸은 없앴다.
 import { settings } from '../ui/dom.js';
 import { searchAssets, getUniverse } from './data.js';
 import { defaultBtState, newPortfolio } from './nlp.js';
 
-export function hasKey() { return !!settings().apiKey; }
+const SERVER = /(^|\.)seoks\.app$/.test(location.hostname);
+export function hasKey() { return SERVER || !!settings().apiKey; }
 
-/** use: 'parse'(문장 해석·캡처 인식) | 'explain'(백테스트 결과 해석) | 'report'(리포트 요약) — 설정에서 기능마다 모델을 고른다 */
+/** use: 'parse'(문장 해석·캡처 인식) | 'explain'(백테스트 결과 해석) | 'report'(리포트 요약) — 기기 키로 부를 때만 설정의 모델(서버 길은 서버가 정함) */
 export const modelFor = (use) => settings().models?.[use] || settings().model || 'claude-sonnet-5-5';
+async function viaServer(body) {
+  try {
+    const r = await fetch('/api/ai/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ app: 'stock', ...body }) });
+    const j = await r.json().catch(() => null);
+    if (r.ok && j && j.content) return { j };
+    return { err: (j && j.error) || `서버 ${r.status}`, fallback: !j || j.fallback !== false };
+  } catch (e) { return { err: '서버에 닿지 못함', fallback: true }; }
+}
 async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
   const s = settings();
-  if (!s.apiKey) throw new Error('API 키가 없어요');
+  const body = { model: modelFor(use), max_tokens: maxTokens, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] };
+  let srvErr = '';
+  if (SERVER) {
+    const o = await viaServer(body);
+    if (o.j) return (o.j.content || []).map((c) => c.text || '').join('');
+    srvErr = o.err;
+    if (!s.apiKey) throw new Error(srvErr);
+  }
+  if (!s.apiKey) throw new Error('서버 공용 키 길은 seoks.app에서만 열려요');
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -17,11 +35,11 @@ async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
       'anthropic-dangerous-direct-browser-access': 'true',
     },
     // 시스템 프롬프트는 늘 같아 프롬프트 캐시를 건다(5분 안 재호출 시 그 부분 입력비 약 90%↓, 최소 길이보다 짧으면 그냥 캐시 안 됨 — 2026-12-01 O-hq-시세판정점검)
-    body: JSON.stringify({ model: modelFor(use), max_tokens: maxTokens, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }] }),
+    body: JSON.stringify(body),
   });
   if (!r.ok) {
     const t = await r.text().catch(() => '');
-    if (r.status === 401) throw new Error('API 키가 맞지 않아요');
+    if (r.status === 401) throw new Error(srvErr || '기기에 남은 API 키가 맞지 않아요');
     throw new Error(`API 오류 ${r.status} ${t.slice(0, 120)}`);
   }
   const j = await r.json();

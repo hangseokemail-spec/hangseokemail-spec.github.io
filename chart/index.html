@@ -22,7 +22,7 @@
       <datalist id="tickers"></datalist>
       <button type="submit">분석</button>
     </form>
-    <!-- 설정(판정 단추 비밀번호·질문하기 Claude API 키·사용액) — api.js -->
+    <!-- 설정(질문하기·사용액 — 질문은 서버 공용 키, 12/17) — api.js -->
     <button type="button" class="set-btn" data-api="open" aria-label="설정" title="설정 · 판정 단추 비밀번호"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="set-lb">설정</span></button>
   </div>
 </header>
@@ -175,7 +175,7 @@
   <!-- 사요? 마요?: 기술·기업·시장 담당 셋 + 자산관리사(최종). data/sayo/{티커}.json, 탭 안 '판정 의뢰하기'로 의뢰한 종목만(SAYO.md) -->
   <section class="sayo-pane" id="sayo-pane" hidden></section>
 
-  <!-- 질문하기: 이 종목 자료를 붙여 Claude에 바로 묻기(설정에 API 키, api.js) — 두 탭 모두 아래에 -->
+  <!-- 질문하기: 이 종목 자료를 붙여 Claude에 묻기(서버 공용 키, api.js) — 두 탭 모두 아래에 -->
   <section id="ask-card" hidden></section>
 
   <footer class="foot">
@@ -204,7 +204,7 @@
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all defer></script>
-<script src="api.js?v=20261202t"></script>
+<script src="api.js?v=20261217k"></script>
 <script src="xsig.js?v=20261214r"></script>
 <script src="app.js?v=20261217c"></script>
 </body>

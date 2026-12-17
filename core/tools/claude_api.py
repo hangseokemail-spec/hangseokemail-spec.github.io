@@ -556,6 +556,12 @@ def _call(meter, label, model, system, blocks, max_tokens, tries, think_budget, 
                 if e.code == 400 and 'thinking' in msg.lower() and th:
                     print(f"  {label}: 생각하기 방식 {th['type']} 안 됨 → 다음 방식", file=sys.stderr)
                     break
+                # 12/17 공용 키 규칙(WIKI 3절): 키 거절(401·403)이거나 마지막 시도의 429면 남은 다른 키로 넘김
+                if (e.code in (401, 403) or (e.code == 429 and i >= tries - 1)) and kname not in skip \
+                        and any(n not in skip and n != kname for n in _env_keys()):
+                    skip.add(kname)
+                    print(f'  {label}: 키 {kname} 오류 {e.code} — 다른 키로', file=sys.stderr)
+                    continue
                 if e.code in (401, 403):
                     raise RuntimeError(f'{label}: 키 {kname} 거절({e.code})')
                 if e.code in (429, 500, 502, 503, 529) and i < tries - 1:

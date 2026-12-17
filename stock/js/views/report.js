@@ -195,7 +195,7 @@ function renderAi(rd, bt) {
   const pay = aiPayload(rd, bt), sig = JSON.stringify(pay);
   const saved = store('ss.aiReport');
   if (!hasKey()) {
-    box.innerHTML = `<div class="ai-head"><span class="ai-badge">Claude 요약</span><span class="cap">설정(⚙)에 Claude API 키를 넣으면 이 한 장을 읽고 “그래서 지금 무엇을 해야 하나”를 정리해 줘요(단추를 눌렀을 때만, 금액 없이 비율만 보내요).</span></div>`;
+    box.innerHTML = `<div class="ai-head"><span class="ai-badge">Claude 요약</span><span class="cap">seoks.app에서 열면 이 한 장을 읽고 “그래서 지금 무엇을 해야 하나”를 정리해 줘요(단추를 눌렀을 때만, 금액 없이 비율만 보내요).</span></div>`;
     return;
   }
   const o = saved?.out;

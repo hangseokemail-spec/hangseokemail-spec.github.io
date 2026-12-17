@@ -18,6 +18,7 @@
   (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint} · POST /wealth/ack {id}('봤음')
   (12/11 브리프 Port 탭) GET /wealth/pick → 모아보기 최신 판단·성적·ETF 속만(가벼운 판)
   (12/17 공용 키) POST /wealth/claude — 자산관리사 화면의 Claude 부르기를 서버 공용 키로(화면에 키 안 넣음)
+  (12/17 공용 키) POST /ai/claude {app: stock|chart|dangol, …} — 누구나 여는 앱의 Claude 부르기(앱·IP 하루 상한, work 등급)
   (12/11 물어보기 API) POST /wealth/ask {q, scope} → {id, status:'생각 중'} · GET /wealth/ask/<id> → 상태·위원 진행·답(core/wealth/ask_api.py)
   (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표·물어보기) · POST /wealth/book → core/wealth/book.py 규칙으로 적용 · GET·POST /wealth/qa {text} → 물어보기
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
@@ -215,6 +216,91 @@ def api_key():
     if KEY_FILE and os.path.exists(KEY_FILE):
         return open(KEY_FILE).read().strip()
     return os.environ.get('ANTHROPIC_API_KEY', '').strip()
+
+
+class NoKey(RuntimeError):
+    pass
+
+
+def server_keys():
+    """[(이름, 값)] — A(ANTHROPIC_API_KEY) 먼저, 그다음 B(ANTHROPIC_API_KEY_B). 키 파일(옛 설치)이 있으면 그것이 A.
+    서비스는 install.sh가 secrets.env에서 이 두 줄만 뽑은 keys.env를 EnvironmentFile로 읽는다. 값은 어디에도 찍지 않음."""
+    out, seen = [], set()
+    a = api_key()
+    b = os.environ.get('ANTHROPIC_API_KEY_B', '').strip()
+    for n, v in (('A', a), ('B', b)):
+        if v and v not in seen:
+            out.append((n, v))
+            seen.add(v)
+    return out
+
+
+def _switch_key(code, body):
+    """다음 키로 넘길 오류인가 — 401·403(키 거절)·429(한도)·잔액 부족(402, 400 credit/billing)."""
+    b = (body or '').lower()
+    return code in (401, 402, 403, 429) or (code == 400 and ('credit' in b or 'billing' in b))
+
+
+def post_messages(body, timeout=300):
+    """(응답 dict, 쓴 키 이름). A가 401·403·429·잔액 부족이면 B로. 둘 다 안 되면 마지막 HTTPError(msg_body 붙임)."""
+    keys = server_keys()
+    if not keys:
+        raise NoKey('ANTHROPIC_API_KEY 없음')
+    last = None
+    for i, (kname, kval) in enumerate(keys):
+        req = urllib.request.Request(API + '/v1/messages', data=json.dumps(body).encode(),
+                                     headers={'content-type': 'application/json', 'x-api-key': kval, 'anthropic-version': '2023-06-01'})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode()), kname
+        except urllib.error.HTTPError as e:
+            e.msg_body = e.read().decode('utf-8', 'replace')[:600]
+            last = e
+            if i < len(keys) - 1 and _switch_key(e.code, e.msg_body):
+                print(f'  공용 키 {kname} 오류 {e.code} — 다음 키로', file=sys.stderr, flush=True)
+                continue
+            raise
+    raise last
+
+
+# 누구나 여는 앱의 서버 길(POST /api/ai/claude) — 앱마다 하루 상한, 주소(IP)마다 하루 상한(KST). 12/17 B 일감 공용키 옮기기.
+OPEN_APPS = {'stock': 200, 'chart': 100, 'dangol': 100}
+OPEN_IP_CAP = 30
+
+
+class OpenMeter:
+    """<state>/ai_open.json {date, app:{이름:n}, ip:{주소:n}} — 서비스 사용자만 읽음. 질문·답 내용은 두지 않음."""
+    def __init__(self, state):
+        self.p = os.path.join(state, 'ai_open.json') if state else None
+        self.lock = threading.Lock()
+
+    def take(self, app, ip):
+        """넘었으면 까닭 글, 아니면 '' (하나 셈)."""
+        with self.lock:
+            today = f'{now():%Y-%m-%d}'
+            d = {}
+            try:
+                d = json.load(open(self.p, encoding='utf-8')) if self.p else {}
+            except Exception:
+                d = {}
+            if d.get('date') != today:
+                d = {'date': today, 'app': {}, 'ip': {}}
+            na, ni = d['app'].get(app, 0), d['ip'].get(ip, 0)
+            if na >= OPEN_APPS.get(app, 0):
+                return f'오늘 이 앱 공용 몫({OPEN_APPS.get(app, 0)}회)을 다 씀 — 내일 다시'
+            if ni >= OPEN_IP_CAP:
+                return f'오늘 이 기기 몫({OPEN_IP_CAP}회)을 다 씀 — 내일 다시'
+            d['app'][app] = na + 1
+            d['ip'][ip] = ni + 1
+            if self.p:
+                try:
+                    tmp = self.p + '.tmp'
+                    with open(tmp, 'w', encoding='utf-8') as f:
+                        json.dump(d, f)
+                    os.replace(tmp, self.p)
+                except OSError:
+                    pass
+            return ''
 
 
 def claude(block, model, timeout=90, ukey=None, system=None, max_tokens=4500):
@@ -745,6 +831,7 @@ class Vault:
 
 def serve(store, port, allow_origin, gate=None, vault=None):
     vault = vault or Vault(store.state)
+    open_meter = OpenMeter(store.state)
     asker = None
     if ASK is not None and BOOK is not None:
         def ask_key():   # 서버 금고 키 먼저, 없으면 설정 금고(석스님이 넣은 키) — 값은 어디에도 찍지 않음
@@ -916,11 +1003,15 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             except ValueError as e:
                 return self._send(400, {'ok': False, 'error': str(e) or '보낸 모양이 틀림'})
 
-        def _claude_post(self):
+        def _claude_post(self, open_app=None):
             """POST /api/wealth/claude — 자산관리사 화면의 Claude 부르기(캡처·글 읽기, 화면 판단)를 서버 공용 키로 대신 보냄.
             석스님 12/17 20:19 "AI 키 공용 방식은 앞으로 만드는 모든 곳에 적용" — 화면에 키를 넣지 않아도 되게. 잠금 쿠키 필수.
-            몸통은 Anthropic messages 모양 그대로(model은 roles.json 등급의 모델만, stream 없음). 키 값·내용은 어디에도 찍지 않음."""
-            if gate is None or not self._authed():
+            POST /api/ai/claude {"app": "stock|chart|dangol", …messages 몸통} — 누구나 여는 앱(12/17 B 일감 공용키 옮기기):
+            쿠키 없이도 받되 앱마다·주소(IP)마다 하루 상한(OPEN_APPS·OPEN_IP_CAP), 모델은 work 등급·답 길이 4000까지(잠금 풀린 기기는 자산관리사와 같게).
+            몸통은 Anthropic messages 모양 그대로(model은 roles.json 등급의 모델만, stream 없음). 키 값·내용은 어디에도 찍지 않음.
+            키는 A(ANTHROPIC_API_KEY) → 401·403·429·잔액 부족이면 B(ANTHROPIC_API_KEY_B) — post_messages()."""
+            authed = gate is not None and self._authed()
+            if open_app is None and not authed:
                 return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
             try:
                 n = int(self.headers.get('Content-Length') or 0)
@@ -928,7 +1019,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 n = -1
             if n <= 0:
                 return self._send(400, {'ok': False, 'error': '길이가 틀림'})
-            if n > 15_000_000:
+            if n > (15_000_000 if authed else 8_000_000):
                 return self._send(413, {'ok': False, 'error': '너무 큼(캡처를 줄여 주세요)'})
             try:
                 body = json.loads(self.rfile.read(n).decode('utf-8') or '{}')
@@ -936,45 +1027,50 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
             if not isinstance(body, dict) or not isinstance(body.get('messages'), list):
                 return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            app = 'wealth'
+            if open_app is not None:
+                app = str(body.get('app') or '')
+                if app not in OPEN_APPS:
+                    return self._send(400, {'ok': False, 'error': '등록되지 않은 앱'})
+                if not authed:
+                    why = open_meter.take(app, self._ip())
+                    if why:
+                        return self._send(429, {'ok': False, 'error': why, 'fallback': True})
             allowed = set()
             try:
                 t = json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json')))['tiers']
                 allowed = {v['model'] for v in t.values()}
                 judge = t['judge']['model']
+                work = t['work']['model']
             except Exception:
-                judge = 'claude-opus-5-5'
-            model = body.get('model') if body.get('model') in allowed else judge
+                judge, work = 'claude-opus-5-5', 'claude-sonnet-5-5'
+            if authed:
+                model = body.get('model') if body.get('model') in allowed else judge
+            else:
+                model = work   # 누구나 여는 앱은 work 등급만
             note = ''
             if CA is not None:
                 try:
                     model, note = CA.plan_call(model, 'ask')   # 예산판 — top은 judge로, ask 칸 상한이면 work로
                 except Exception as e:
-                    return self._send(503, {'ok': False, 'error': f'이번 달 API 몫이 찼어요 — {str(e)[:80]}'})
-            b = {k: body[k] for k in ('system', 'messages', 'tools', 'tool_choice', 'thinking', 'temperature') if k in body}
+                    return self._send(503, {'ok': False, 'error': f'이번 달 API 몫이 찼어요 — {str(e)[:80]}', 'fallback': True})
+            keep = ('system', 'messages', 'tools', 'tool_choice', 'thinking', 'temperature') if authed else ('system', 'messages', 'temperature')
+            b = {k: body[k] for k in keep if k in body}
             b['model'] = model
-            b['max_tokens'] = max(256, min(int(body.get('max_tokens') or 8000), 32000))
-            key = api_key()
-            if not key and CA is not None:
-                try:
-                    _, key = CA.pick_key()
-                except Exception:
-                    key = ''
-            if not key:
-                return self._send(503, {'ok': False, 'error': '서버 공용 키가 아직 없음'})
-            req = urllib.request.Request(API + '/v1/messages', data=json.dumps(b).encode(),
-                                         headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
+            b['max_tokens'] = max(256, min(int(body.get('max_tokens') or 8000), 32000 if authed else 4000))
             try:
-                with urllib.request.urlopen(req, timeout=300) as r:
-                    res = json.loads(r.read().decode())
+                res, kname = post_messages(b, timeout=300)
+            except NoKey:
+                return self._send(503, {'ok': False, 'error': '서버 공용 키가 아직 없음', 'fallback': True})
             except urllib.error.HTTPError as e:
-                msg = e.read().decode('utf-8', 'replace')[:300]
-                return self._send(e.code if e.code in (400, 429, 500, 502, 503, 529) else 502, {'ok': False, 'error': f'Claude 오류 {e.code}', 'detail': msg})
+                return self._send(e.code if e.code in (400, 429, 500, 502, 503, 529) else 502,
+                                  {'ok': False, 'error': f'Claude 오류 {e.code}', 'detail': getattr(e, 'msg_body', '')[:300], 'fallback': True})
             except Exception as e:
-                return self._send(504, {'ok': False, 'error': f'Claude에 닿지 못함({type(e).__name__})'})
+                return self._send(504, {'ok': False, 'error': f'Claude에 닿지 못함({type(e).__name__})', 'fallback': True})
             if CA is not None:
                 try:
-                    m = CA.Meter('wealth', 'screen', bucket='ask')
-                    m.add(model, res.get('usage') or {}, 'wealth-screen', key='A')
+                    m = CA.Meter(app, 'screen', bucket='ask')
+                    m.add(model, res.get('usage') or {}, f'{app}-screen', key=kname)
                 except Exception:
                     pass
             res['_via'] = 'server'
@@ -986,6 +1082,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             u = urllib.parse.urlparse(self.path)
             if u.path.rstrip('/').endswith('/wealth/claude'):
                 return self._claude_post()
+            if u.path.rstrip('/').endswith('/ai/claude'):
+                return self._claude_post(open_app=True)
             if u.path.rstrip('/').endswith('/wealth/ask'):
                 return self._ask_post()
             if u.path.rstrip('/').endswith('/wealth/weights'):

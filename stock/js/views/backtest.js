@@ -254,7 +254,7 @@ function showNotes(report, text) {
   if (d.length && !report.patch) items.push(`<div class="sentence-note info">점선은 말하지 않아서 기본값으로 정한 부분이에요. 눌러서 바꿀 수 있어요.</div>`);
   if (st.period?.note) items.push(`<div class="sentence-note info">${esc(st.period.note)}</div>`);
   if (report.ai) items.push(`<div class="sentence-note info">Claude가 해석했어요. 입력한 문장만 보냈고 보유 자산은 보내지 않았어요.</div>`);
-  if ((report.ignored || []).length && !report.ai) items.push(`<div class="sentence-note">‘${esc(report.ignored.slice(0, 5).join('’, ‘'))}’은 반영하지 못했어요. ${hasKey() ? '' : '설정에 Claude API 키를 넣으면 이런 복잡한 문장은 Claude가 해석해요.'}</div>`);
+  if ((report.ignored || []).length && !report.ai) items.push(`<div class="sentence-note">‘${esc(report.ignored.slice(0, 5).join('’, ‘'))}’은 반영하지 못했어요. ${hasKey() ? '' : 'seoks.app에서 열면 이런 복잡한 문장은 Claude가 해석해요.'}</div>`);
   if (hasKey() && text && !report.ai && (report.empty || (report.warnings || []).length || (report.ignored || []).length)) items.push(`<div class="sentence-note info"><button class="btn small" type="button" id="aiRetry">Claude로 다시 해석</button> 입력한 문장만 Anthropic API로 보내요(보유 자산은 보내지 않아요).</div>`);
   box.innerHTML = items.join('');
   $('#aiRetry', box)?.addEventListener('click', () => interpret(text, { useAI: true }));
@@ -1336,7 +1336,7 @@ function aiPayload() {
 function renderAiExplain() {
   const box = $('#aiExplain', root);
   if (!box || !last) return;
-  if (!hasKey()) { box.innerHTML = '<p class="cap ai-hint">설정(⚙)에 Claude API 키를 넣으면 “왜 이 기간에 뒤졌는지”, “무엇이 어떤 상황에 강한지”를 Claude가 풀어 줘요.</p>'; return; }
+  if (!hasKey()) { box.innerHTML = '<p class="cap ai-hint">seoks.app에서 열면 “왜 이 기간에 뒤졌는지”, “무엇이 어떤 상황에 강한지”를 Claude가 풀어 줘요.</p>'; return; }
   const a = last.ai;
   const head = `<div class="ai-head"><span class="ai-badge">Claude 해석</span>${a?.at ? `<span class="cap">${esc(a.at)} · ${esc(a.model)}</span>` : '<span class="cap">진단 카드는 정해진 규칙으로, 이건 Claude가 결과 숫자를 읽고 풀어 줘요</span>'}<span class="spacer"></span>
     <button class="btn small${a?.out ? ' ghost' : ' primary'}" type="button" id="aiGo">${a?.out ? '다시 해석' : '결과 해석 받기'}</button></div>`;

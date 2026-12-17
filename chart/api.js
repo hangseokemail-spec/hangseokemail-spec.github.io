@@ -5,7 +5,7 @@
    ② 사요? 마요? '다시 판정'·'꼼꼼히'·'긴급 재판정'·'바로 판정하기': Picker 서버 받는 곳(core/runner/README.md 8절)
       POST /sayo(헤더 X-Picker-Key) → GET /status?req= 를 몇 초마다 → done이면 서버 작업이 저장소에 올린 판정 기록을 다시 읽어 그린다.
       진행 중 요청은 이 기기에 남겨 화면을 닫았다 열어도 이어 본다.
-   ③ 질문하기: 이 종목 자료를 붙여 Claude에 바로 묻기(브라우저 → Claude API, 키는 이 기기에만)
+   ③ 질문하기: 이 종목 자료를 붙여 Claude에 묻기 — 서버 공용 키 길(POST /api/ai/claude, 12/17). 서버 길이 안 될 때만 예전에 넣어 둔 기기 키로 직접
    공개 저장소다 — 키·비밀번호는 코드·파일 어디에도 쓰지 않는다. app.js가 window.PICKER로 화면 함수를 넘겨준다. */
 (() => {
   'use strict';
@@ -40,7 +40,9 @@
   const keys = () => ls.get(K_STORE, {});
   const pkey = () => String(keys().pk || '');
   const ready = () => !!pkey();
-  const canAsk = () => !!keys().ck;
+  // 12/17 석스님 "AI 키는 서버 공용 키 하나": seoks.app에서는 서버 길(POST /api/ai/claude)로 묻는다. 기기 키는 서버 길이 안 될 때만(예전에 넣어 둔 것).
+  const SERVER = /(^|\.)seoks\.app$/.test(location.hostname);
+  const canAsk = () => SERVER || !!keys().ck;
   const askModel = () => keys().askModel || CFG.models.ask || 'claude-sonnet-5-5';
 
   /* ── 판정 단추 받는 곳(Picker 서버 — core/runner/picker_api.py가 응답 모양의 정답) ── */
@@ -102,10 +104,6 @@
 
   /* ── Claude API(질문하기·연결 확인 — 브라우저에서 바로) ── */
   const CH = () => ({ 'x-api-key': keys().ck, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' });
-  async function testClaude(k) {
-    const r = await fetch('https://api.anthropic.com/v1/models?limit=1', { headers: { ...CH(), 'x-api-key': k } });
-    if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {} throw new Error(`Claude ${r.status}${m ? ' · ' + m : ''}`); }
-  }
   function costOf(model, u, batch) {
     const p = (PM[model] || PM['claude-opus-5-5']).p;
     return ((u.input_tokens || 0) * p.in + (u.output_tokens || 0) * p.out + (u.cache_creation_input_tokens || 0) * p.cw + (u.cache_read_input_tokens || 0) * p.cr) / 1e6 * (batch ? 0.5 : 1);
@@ -140,10 +138,9 @@
     const k = keys(), am = askModel();
     body.innerHTML = `
       <!-- 1. 판정 단추 비밀번호: 사요? 마요? 폐지(2026-12-02, O-picker-사요폐지)로 뺌 — 기술적 분석 즉시 계산(/calc)은 비밀번호가 필요 없음 -->
-      <section class="api-sec" id="api-sec-key"><h3>1. 질문하기 — Claude API 키</h3>
-        <p class="hint">종목 화면 아래 '물어보기'에만 써요. 키는 <b>이 기기 브라우저에만</b> 저장되고 공개 저장소·코드에는 남지 않아요.</p>
-        <label class="api-f"><span>Claude API 키</span><input type="password" id="api-ck" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(k.ck || '')}"><button type="button" class="api-eye" data-api="eye" data-for="api-ck">보기</button></label>
-        <div class="api-row"><button type="button" class="api-btn" data-api="savekeys">확인하고 저장</button><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>
+      <section class="api-sec" id="api-sec-key"><h3>1. 질문하기</h3>
+        <p class="hint">종목 화면 아래 '물어보기'는 <b>서버 공용 키</b>로 Claude를 불러요 — 키를 넣을 필요 없어요(하루 쓸 수 있는 횟수가 정해져 있어요).</p>
+        ${k.ck ? `<div class="api-row"><span class="hint">예전에 이 기기에 넣어 둔 키는 서버 길이 안 될 때만 써요.</span><button type="button" class="api-btn sub" data-api="forget">이 기기에서 지우기</button></div>` : ''}
         <div class="api-msg" id="api-keymsg"></div>
         <label class="api-m"><span><b>질문 답변 모델</b><small>이 기기에서만</small></span><select id="api-askm">${MODELS.map((m) => `<option value="${m.id}"${am === m.id ? ' selected' : ''}>${m.name} · 입력 $${m.p.in}/출력 $${m.p.out}</option>`).join('')}</select></label>
         <label class="api-f sm"><span>질문할 때 앞 대화</span><span class="api-two">최근 <input type="number" min="0" max="20" id="api-hist" value="${k.hist ?? 6}"> 번까지만 함께 보내기</span></label>
@@ -151,8 +148,6 @@
       </section>
       <section class="api-sec"><h3>2. 이번 달 사용액</h3><div id="api-use"><p class="hint">불러오는 중…</p></div></section>`;
     renderUse();
-    const f = focus === 'key' ? $('#api-ck') : null;
-    if (f) f.focus();
   }
   async function pkState() {
     const m = $('#api-pkstate'); if (!m) return;
@@ -189,7 +184,7 @@
     if (a === 'open') return openSettings(el.dataset.focus);
     if (a === 'close') return closeSettings();
     if (a === 'eye') { const i = $('#' + el.dataset.for); i.type = i.type === 'password' ? 'text' : 'password'; el.textContent = i.type === 'password' ? '보기' : '숨기기'; return; }
-    if (a === 'forget') { const k = keys(); delete k.ck; ls.set(K_STORE, k); $('#api-ck').value = ''; msg('api-keymsg', '이 기기에서 Claude 키를 지웠어요.'); return; }
+    if (a === 'forget') { const k = keys(); delete k.ck; ls.set(K_STORE, k); msg('api-keymsg', '이 기기에서 Claude 키를 지웠어요.'); return; }
     if (a === 'savepk') {
       const k = keys(), v = ($('#api-pk').value || '').trim();
       if (v) k.pk = v; else delete k.pk; ls.set(K_STORE, k);
@@ -198,18 +193,6 @@
     if (a === 'saveask') {
       const k = keys(); k.askModel = $('#api-askm').value; k.hist = Math.max(0, Math.min(20, +$('#api-hist').value || 0)); ls.set(K_STORE, k);
       msg('api-askmsg', '이 기기에 저장했어요 ✓'); return;
-    }
-    if (a === 'savekeys') {
-      if (BUSY) return; BUSY = true; el.disabled = true;
-      try {
-        const ck = $('#api-ck').value.trim();
-        if (!ck) { msg('api-keymsg', 'Claude API 키를 넣어 주세요.', true); return; }
-        if (/[^\x21-\x7e]/.test(ck)) { msg('api-keymsg', '키에 한글·공백 같은 글자가 섞였어요. 복사한 키만 그대로 붙여 넣어 주세요.', true); return; }
-        msg('api-keymsg', '확인하는 중…');
-        try { await testClaude(ck); } catch (e) { msg('api-keymsg', 'Claude 키 확인 실패: ' + e.message, true); return; }
-        const k = keys(); k.ck = ck; ls.set(K_STORE, k);
-        msg('api-keymsg', 'Claude 키 확인 ✓ — 이 기기에 저장했어요.');
-      } finally { BUSY = false; el.disabled = false; }
     }
   }
 
@@ -345,7 +328,7 @@
   }
   function askHtml(tk) {
     const L = askLog(tk);
-    if (!canAsk()) return `<div class="card ask-card"><h3>이 종목에 물어보기</h3><p class="hint">설정에서 Claude API 키를 넣으면 이 종목 자료(차트 분석·사요? 마요? 판정·지금 가격)를 붙여 바로 물어볼 수 있어요.</p><button type="button" class="api-btn sub" data-api="open" data-focus="key">설정 열기</button></div>`;
+    if (!canAsk()) return `<div class="card ask-card"><h3>이 종목에 물어보기</h3><p class="hint">seoks.app에서 열면 이 종목 자료(차트 분석·사요? 마요? 판정·지금 가격)를 붙여 바로 물어볼 수 있어요.</p><button type="button" class="api-btn sub" data-api="open" data-focus="key">설정 열기</button></div>`;
     return `<div class="card ask-card"><div class="ask-h"><h3>${esc(tk)}에 물어보기</h3>${L.length ? `<button type="button" class="ask-clear" data-ask-clear="${esc(tk)}">대화 지우기</button>` : ''}</div>
       <div class="ask-log" id="ask-log">${L.map((m) => `<div class="ask-m ${m.role}">${m.role === 'user' ? esc(m.content) : mdLite(m.content)}${m.usd ? `<span class="ask-usd">${money(m.usd)}</span>` : ''}</div>`).join('')}</div>
       ${L.length ? '' : `<div class="ask-quick">${QUICK.map((q) => `<button type="button" data-ask-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
@@ -375,6 +358,18 @@
     let text = '', usage = {};
     try {
       ASK.ctrl = new AbortController();
+      let srvErr = '', done = false;
+      if (SERVER) {
+        try {
+          const sr = await fetch('/api/ai/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', signal: ASK.ctrl.signal,
+            body: JSON.stringify({ app: 'chart', model, max_tokens: 2000, system: sys, messages: hist }) });
+          const sj = await sr.json().catch(() => null);
+          if (sr.ok && sj && sj.content) { text = sj.content.map((c) => c.text || '').join(''); Object.assign(usage, sj.usage || {}); out.innerHTML = mdLite(text); done = true; }
+          else srvErr = (sj && sj.error) || `서버 ${sr.status}`;
+        } catch (e) { if (e.name === 'AbortError') throw e; srvErr = '서버에 닿지 못함'; }
+        if (!done && !keys().ck) throw new Error(srvErr);
+      }
+      if (!done) {
       const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: CH(), signal: ASK.ctrl.signal,
         body: JSON.stringify({ model, max_tokens: 2000, stream: true, system: sys, messages: hist }) });
       if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {} throw new Error(`${r.status}${m ? ' · ' + m : ''}`); }
@@ -392,11 +387,12 @@
           else if (ev.type === 'error') throw new Error((ev.error || {}).message || '스트림 오류');
         }
       }
+      }
       const usd = costOf(model, usage); addLocalUse(usd); seoksUsage('picker', 'ask', model, usage);
       L.push({ role: 'assistant', content: text || '(빈 답)', usd }); setAskLog(tk, L);
     } catch (e) {
       L.pop(); setAskLog(tk, L);
-      out.innerHTML = `<p class="bad">답을 받지 못했어요: ${esc(e.message)}${/401/.test(e.message) ? ' — 설정에서 키를 다시 확인해 주세요.' : ''}</p>`;
+      out.innerHTML = `<p class="bad">답을 받지 못했어요: ${esc(e.message)}</p>`;
       ASK.busy = false; $('#ask-send').disabled = false; $('#ask-in').value = q; return;
     }
     ASK.busy = false; askRender();

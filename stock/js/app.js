@@ -183,8 +183,7 @@ function openSettings() {
       <label class="field">개별주 상한<div class="input-unit"><input class="input num" id="s_cap1" value="${st.capSingle}"><span>%</span></div></label>
       <label class="field">상품 상한<div class="input-unit"><input class="input num" id="s_cap2" value="${st.capProduct}"><span>%</span></div></label>
     </div>
-    <label class="field">Claude API 키 (선택)<input class="input" id="s_key" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(st.apiKey)}"></label>
-    <p class="cap">키는 계정 저장소에 암호화돼 이 기기에만 저장되고 Anthropic으로만 전송돼요. 공용 컴퓨터에서는 넣지 마세요. 키가 있으면 복잡한 문장 해석과 계좌 캡처 인식에 Claude를 쓰고, 없으면 기본 해석기와 기기 안 글자 인식(OCR)으로 동작해요.</p>
+    <p class="cap">복잡한 문장 해석·계좌 캡처 인식·결과 풀이는 서버 공용 키로 Claude를 불러요(키를 넣을 필요 없음, 하루 쓸 수 있는 횟수가 정해져 있어요). 서버에 닿지 않으면 기본 해석기와 기기 안 글자 인식(OCR)으로 동작해요.</p>
     <div class="field">기능마다 쓸 모델 <span class="cap" style="display:block;font-weight:400">해석은 빠르고 싼 Sonnet, 결과를 풀어 쓰는 일은 더 깊이 생각하는 Opus가 좋아요</span>
       <div class="grid3 model-grid">${[['parse', '문장 해석·캡처 인식'], ['explain', '백테스트 결과 해석'], ['report', '리포트 요약']].map(([k, l]) => `<label class="field"><span class="cap">${l}</span><select class="input" data-model="${k}">${[['claude-sonnet-5-5', 'Sonnet 5.5 (빠름)'], ['claude-opus-5-5', 'Opus 5.5 (깊음)'], ['claude-haiku-5-5', 'Haiku 5.5 (가벼움)']].map(([m, n]) => `<option value="${m}" ${st.models[k] === m ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}</div></div>
     ${currentUser()?.role === 'master' ? `<label class="field">계정 저장소 주소(구글 Apps Script 웹 앱 URL)<input class="input" id="s_backend" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(localStorage.getItem('ss.backendUrl') || '')}"></label><div class="row"><button class="btn small" type="button" id="s_ping">연결 확인</button><span class="cap" id="s_pingr"></span></div><p class="cap">이 주소가 있으면 가입한 계정과 암호화된 개인 데이터를 운영자 구글 드라이브에 기억해 어느 기기에서든 같은 아이디로 들어와요. 여기 넣은 주소는 이 기기에서만 쓰여요. 모든 기기에 적용하려면 Claude에게 주소를 알려 주세요(저장소에 반영).</p>` : ''}
@@ -202,7 +201,7 @@ function openSettings() {
   $('#s_ping', s.root)?.addEventListener('click', async () => { const u = $('#s_backend', s.root).value.trim(); const o = $('#s_pingr', s.root); o.textContent = '확인 중…'; try { o.textContent = (await pingBackend(u)) ? '✓ 연결됐어요' : '응답이 이상해요(배포 설정 확인)'; } catch (e) { o.textContent = `연결 실패: ${e.message}`; } });
   $('[data-ok]', s.root).onclick = () => {
     if ($('#s_backend', s.root)) setBackendOverride($('#s_backend', s.root).value.trim());
-    saveSettings({ theme: pressed('s_theme'), updown: pressed('s_updown'), currency: pressed('s_cur'), altStyle: pressed('s_alt'), bandAbs: +$('#s_band', s.root).value || 3, capSingle: +$('#s_cap1', s.root).value || 20, capProduct: +$('#s_cap2', s.root).value || 25, apiKey: $('#s_key', s.root).value.trim(), models: Object.fromEntries($$('[data-model]', s.root).map((x) => [x.dataset.model, x.value])), feeBp: Math.round((+$('#s_fee', s.root).value || 0) * 100) });
+    saveSettings({ theme: pressed('s_theme'), updown: pressed('s_updown'), currency: pressed('s_cur'), altStyle: pressed('s_alt'), bandAbs: +$('#s_band', s.root).value || 3, capSingle: +$('#s_cap1', s.root).value || 20, capProduct: +$('#s_cap2', s.root).value || 25, apiKey: settings().apiKey, models: Object.fromEntries($$('[data-model]', s.root).map((x) => [x.dataset.model, x.value])), feeBp: Math.round((+$('#s_fee', s.root).value || 0) * 100) });
     s.close(); toast('설정을 저장했어요.');
   };
   $('#s_export', s.root).onclick = async () => {
