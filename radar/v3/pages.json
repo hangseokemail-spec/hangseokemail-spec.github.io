@@ -2,105 +2,680 @@
  "v": 1,
  "about": "실적 레이더 새 틀(회사 7탭) 주소 — 티커 → 쪽. 탭: #p1 실적 · #p4 어닝콜 · #p6 선 · #p7 면",
  "pages": {
+  "005930.KS": {
+   "url": "/radar/v3/c/005930.KS.html",
+   "fq": null,
+   "call_date": ""
+  },
+  "2317.TW": {
+   "url": "/radar/v3/c/2317.TW.html",
+   "fq": null,
+   "call_date": ""
+  },
+  "AAPL": {
+   "url": "/radar/v3/c/AAPL.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-11-02"
+  },
+  "ABBV": {
+   "url": "/radar/v3/c/ABBV.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-30"
+  },
+  "ABT": {
+   "url": "/radar/v3/c/ABT.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "ADBE": {
+   "url": "/radar/v3/c/ADBE.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-09-22"
+  },
   "ADI": {
    "url": "/radar/v3/c/ADI.html",
+   "fq": "FY2026Q4",
    "call_date": "2026-11-24"
+  },
+  "AMAT": {
+   "url": "/radar/v3/c/AMAT.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-11-12"
+  },
+  "AMD": {
+   "url": "/radar/v3/c/AMD.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-03"
+  },
+  "AMGN": {
+   "url": "/radar/v3/c/AMGN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-03"
+  },
+  "AMKR": {
+   "url": "/radar/v3/c/AMKR.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-26"
+  },
+  "AMZN": {
+   "url": "/radar/v3/c/AMZN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "ANET": {
+   "url": "/radar/v3/c/ANET.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-03"
+  },
+  "ANT": {
+   "url": "/radar/v3/c/ANT.html",
+   "fq": null,
+   "call_date": ""
+  },
+  "APH": {
+   "url": "/radar/v3/c/APH.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "ARM": {
+   "url": "/radar/v3/c/ARM.html",
+   "fq": "FY2027Q2",
+   "call_date": "2026-11-04"
+  },
+  "ASML": {
+   "url": "/radar/v3/c/ASML.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-14"
   },
   "AVGO": {
    "url": "/radar/v3/c/AVGO.html",
+   "fq": "FY2026Q4",
    "call_date": "2026-12-09"
+  },
+  "AXP": {
+   "url": "/radar/v3/c/AXP.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-23"
+  },
+  "AZN": {
+   "url": "/radar/v3/c/AZN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-30"
   },
   "BABA": {
    "url": "/radar/v3/c/BABA.html",
+   "fq": "FY2027Q2",
    "call_date": "2026-11-19"
+  },
+  "BAC": {
+   "url": "/radar/v3/c/BAC.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-14"
+  },
+  "BHP": {
+   "url": "/radar/v3/c/BHP.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-08-17"
+  },
+  "BKNG": {
+   "url": "/radar/v3/c/BKNG.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-03"
+  },
+  "BLK": {
+   "url": "/radar/v3/c/BLK.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-14"
+  },
+  "BRK-A": {
+   "url": "/radar/v3/c/BRK-A.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-09"
+  },
+  "BSX": {
+   "url": "/radar/v3/c/BSX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "BX": {
+   "url": "/radar/v3/c/BX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-22"
+  },
+  "C": {
+   "url": "/radar/v3/c/C.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-13"
+  },
+  "CAT": {
+   "url": "/radar/v3/c/CAT.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "CB": {
+   "url": "/radar/v3/c/CB.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-20"
+  },
+  "CEG": {
+   "url": "/radar/v3/c/CEG.html",
+   "fq": "FY2026Q2",
+   "call_date": "2026-08-06"
+  },
+  "CI": {
+   "url": "/radar/v3/c/CI.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-05"
+  },
+  "COHR": {
+   "url": "/radar/v3/c/COHR.html",
+   "fq": "FY2026Q1",
+   "call_date": "2026-11-04"
+  },
+  "COP": {
+   "url": "/radar/v3/c/COP.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-05"
   },
   "COST": {
    "url": "/radar/v3/c/COST.html",
+   "fq": "FY2027Q1",
    "call_date": "2026-12-10"
   },
   "CRDO": {
    "url": "/radar/v3/c/CRDO.html",
+   "fq": "FY2027Q2",
    "call_date": "2026-12-01"
   },
   "CRM": {
    "url": "/radar/v3/c/CRM.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-12-02"
   },
   "CRWD": {
    "url": "/radar/v3/c/CRWD.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-23"
+  },
+  "CRWV": {
+   "url": "/radar/v3/c/CRWV.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-10"
+  },
+  "CSCO": {
+   "url": "/radar/v3/c/CSCO.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-12"
+  },
+  "CVS": {
+   "url": "/radar/v3/c/CVS.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-04"
+  },
+  "CVX": {
+   "url": "/radar/v3/c/CVX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-30"
   },
   "DE": {
    "url": "/radar/v3/c/DE.html",
+   "fq": "FY2026Q4",
    "call_date": "2026-11-25"
   },
   "DELL": {
    "url": "/radar/v3/c/DELL.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-24"
+  },
+  "DHR": {
+   "url": "/radar/v3/c/DHR.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
   },
   "DIS": {
    "url": "/radar/v3/c/DIS.html",
+   "fq": "FY2026Q4",
    "call_date": "2026-11-17"
+  },
+  "ELV": {
+   "url": "/radar/v3/c/ELV.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "ETN": {
+   "url": "/radar/v3/c/ETN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-03"
+  },
+  "FN": {
+   "url": "/radar/v3/c/FN.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-02"
+  },
+  "GE": {
+   "url": "/radar/v3/c/GE.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-20"
+  },
+  "GEV": {
+   "url": "/radar/v3/c/GEV.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "GILD": {
+   "url": "/radar/v3/c/GILD.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "GOOGL": {
+   "url": "/radar/v3/c/GOOGL.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "GS": {
+   "url": "/radar/v3/c/GS.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-13"
   },
   "HD": {
    "url": "/radar/v3/c/HD.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-17"
+  },
+  "HSBC": {
+   "url": "/radar/v3/c/HSBC.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-27"
+  },
+  "IBM": {
+   "url": "/radar/v3/c/IBM.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "INTC": {
+   "url": "/radar/v3/c/INTC.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
   },
   "INTU": {
    "url": "/radar/v3/c/INTU.html",
+   "fq": "FY2027Q1",
    "call_date": "2026-11-19"
+  },
+  "ISRG": {
+   "url": "/radar/v3/c/ISRG.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-20"
+  },
+  "JNJ": {
+   "url": "/radar/v3/c/JNJ.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-13"
+  },
+  "JPM": {
+   "url": "/radar/v3/c/JPM.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-13"
+  },
+  "KKR": {
+   "url": "/radar/v3/c/KKR.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-09"
+  },
+  "KLAC": {
+   "url": "/radar/v3/c/KLAC.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-10-28"
+  },
+  "KO": {
+   "url": "/radar/v3/c/KO.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-27"
+  },
+  "LIN": {
+   "url": "/radar/v3/c/LIN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "LITE": {
+   "url": "/radar/v3/c/LITE.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-02"
+  },
+  "LLY": {
+   "url": "/radar/v3/c/LLY.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "LRCX": {
+   "url": "/radar/v3/c/LRCX.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-10-21"
+  },
+  "MA": {
+   "url": "/radar/v3/c/MA.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "MCD": {
+   "url": "/radar/v3/c/MCD.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-04"
   },
   "MDB": {
    "url": "/radar/v3/c/MDB.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-12-01"
   },
   "MDT": {
    "url": "/radar/v3/c/MDT.html",
+   "fq": "FY2027Q2",
    "call_date": "2026-11-24"
+  },
+  "META": {
+   "url": "/radar/v3/c/META.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "MRK": {
+   "url": "/radar/v3/c/MRK.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
   },
   "MRVL": {
    "url": "/radar/v3/c/MRVL.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-12-01"
+  },
+  "MS": {
+   "url": "/radar/v3/c/MS.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-14"
+  },
+  "MSFT": {
+   "url": "/radar/v3/c/MSFT.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-10-28"
+  },
+  "MU": {
+   "url": "/radar/v3/c/MU.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-09-30"
+  },
+  "MUFG": {
+   "url": "/radar/v3/c/MUFG.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-05-19"
+  },
+  "NBIS": {
+   "url": "/radar/v3/c/NBIS.html",
+   "fq": null,
+   "call_date": ""
+  },
+  "NEE": {
+   "url": "/radar/v3/c/NEE.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "NFLX": {
+   "url": "/radar/v3/c/NFLX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-20"
+  },
+  "NOW": {
+   "url": "/radar/v3/c/NOW.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
   },
   "NTAP": {
    "url": "/radar/v3/c/NTAP.html",
+   "fq": "FY2027Q2",
    "call_date": "2026-12-01"
   },
   "NVDA": {
    "url": "/radar/v3/c/NVDA.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-17"
+  },
+  "NVO": {
+   "url": "/radar/v3/c/NVO.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-04"
+  },
+  "NVS": {
+   "url": "/radar/v3/c/NVS.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-27"
   },
   "ORCL": {
    "url": "/radar/v3/c/ORCL.html",
+   "fq": "FY2027Q2",
    "call_date": "2026-12-14"
   },
   "PANW": {
    "url": "/radar/v3/c/PANW.html",
+   "fq": "FY2027Q1",
    "call_date": "2026-11-18"
+  },
+  "PEP": {
+   "url": "/radar/v3/c/PEP.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-08"
+  },
+  "PFE": {
+   "url": "/radar/v3/c/PFE.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-03"
+  },
+  "PG": {
+   "url": "/radar/v3/c/PG.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-10-22"
+  },
+  "PGR": {
+   "url": "/radar/v3/c/PGR.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-14"
+  },
+  "PLTR": {
+   "url": "/radar/v3/c/PLTR.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-02"
+  },
+  "PM": {
+   "url": "/radar/v3/c/PM.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
   },
   "PSTG": {
    "url": "/radar/v3/c/PSTG.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-18"
+  },
+  "QCOM": {
+   "url": "/radar/v3/c/QCOM.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-11-04"
+  },
+  "RTX": {
+   "url": "/radar/v3/c/RTX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-20"
   },
   "RY": {
    "url": "/radar/v3/c/RY.html",
+   "fq": "FY2026Q4",
    "call_date": "2026-12-03"
+  },
+  "SAN": {
+   "url": "/radar/v3/c/SAN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "SAP": {
+   "url": "/radar/v3/c/SAP.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "SCHW": {
+   "url": "/radar/v3/c/SCHW.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-15"
+  },
+  "SHEL": {
+   "url": "/radar/v3/c/SHEL.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "SHOP": {
+   "url": "/radar/v3/c/SHOP.html",
+   "fq": "FY2026Q2",
+   "call_date": "2026-08-05"
+  },
+  "SKHY": {
+   "url": "/radar/v3/c/SKHY.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-27"
+  },
+  "SMCI": {
+   "url": "/radar/v3/c/SMCI.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-11-03"
   },
   "SNOW": {
    "url": "/radar/v3/c/SNOW.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-12-02"
+  },
+  "SONY": {
+   "url": "/radar/v3/c/SONY.html",
+   "fq": "FY2027Q2",
+   "call_date": "2026-11-05"
+  },
+  "SPCX": {
+   "url": "/radar/v3/c/SPCX.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-20"
+  },
+  "STX": {
+   "url": "/radar/v3/c/STX.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-10-27"
+  },
+  "SYK": {
+   "url": "/radar/v3/c/SYK.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "T": {
+   "url": "/radar/v3/c/T.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
   },
   "TD": {
    "url": "/radar/v3/c/TD.html",
+   "fq": "FY2026Q4",
    "call_date": "2026-12-03"
   },
   "TJX": {
    "url": "/radar/v3/c/TJX.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-18"
+  },
+  "TM": {
+   "url": "/radar/v3/c/TM.html",
+   "fq": "FY2027Q2",
+   "call_date": "2026-11-05"
+  },
+  "TMO": {
+   "url": "/radar/v3/c/TMO.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "TMUS": {
+   "url": "/radar/v3/c/TMUS.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "TSLA": {
+   "url": "/radar/v3/c/TSLA.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "TSM": {
+   "url": "/radar/v3/c/TSM.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-15"
+  },
+  "TTE": {
+   "url": "/radar/v3/c/TTE.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-29"
+  },
+  "TXN": {
+   "url": "/radar/v3/c/TXN.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-21"
+  },
+  "UBER": {
+   "url": "/radar/v3/c/UBER.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-04"
+  },
+  "UNH": {
+   "url": "/radar/v3/c/UNH.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-13"
+  },
+  "UNP": {
+   "url": "/radar/v3/c/UNP.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-22"
+  },
+  "V": {
+   "url": "/radar/v3/c/V.html",
+   "fq": "FY2026Q4",
+   "call_date": "2026-10-27"
+  },
+  "VRT": {
+   "url": "/radar/v3/c/VRT.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-28"
+  },
+  "VST": {
+   "url": "/radar/v3/c/VST.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-11-06"
+  },
+  "VZ": {
+   "url": "/radar/v3/c/VZ.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-26"
+  },
+  "WDC": {
+   "url": "/radar/v3/c/WDC.html",
+   "fq": "FY2027Q1",
+   "call_date": "2026-10-22"
+  },
+  "WELL": {
+   "url": "/radar/v3/c/WELL.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-26"
+  },
+  "WFC": {
+   "url": "/radar/v3/c/WFC.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-14"
   },
   "WMT": {
    "url": "/radar/v3/c/WMT.html",
+   "fq": "FY2027Q3",
    "call_date": "2026-11-19"
+  },
+  "XOM": {
+   "url": "/radar/v3/c/XOM.html",
+   "fq": "FY2026Q3",
+   "call_date": "2026-10-30"
   }
  }
 }

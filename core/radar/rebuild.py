@@ -13,7 +13,8 @@
   4. v2/render.py로 radar/index.html(공개) — code_cards.patch_public과 같은 틀·같은 잠금 API 주소
   5. events.py → radar/updates.json(첫 화면 '새로 들어온 분석' 달력) · radar/handoff.json(브리프·TOP100·석코노미가 읽는 어닝콜 묶음)
      · crosscheck.py → radar/crosscheck.json(석코노미 '어닝콜 검증대' — 콜에서 한 말을 누구의 실적으로 확인하나)
-  6. v3/gen.py → radar/v3/(첫 화면 + c/<티커>.html 회사 7탭) — 11/15 이후 발표 회사 전부를 매번 다시(이어진 회사 선·면 같은 날 갱신),
+  6. v3/gen.py → radar/v3/(첫 화면 + c/<티커>.html 회사 7탭) — 레이더에서 발표한 회사 전부를 매번 다시(12/17 전체 기업, 이어진 회사 선·면 같은 날 갱신),
+     임시 폴더에 만들고(10분 제한) 회사 수가 지난판의 80% 이상일 때만 바꿔 끼움(실패면 지난판 그대로),
      자료는 seoks-ledger radar/v3/pool/<티커>/<분기>.json(데이터풀)
 TOP100은 서버 top100-fund가 radar/index.html이 바뀌면(watch) radar_link.py로 바로 따라온다.
 
@@ -28,12 +29,35 @@ import events  # noqa: E402
 KST = D.timezone(D.timedelta(hours=9))
 
 
-def run(*args):
-    r = subprocess.run([sys.executable, *args], capture_output=True, text=True)
+def run(*args, timeout=None):
+    try:
+        r = subprocess.run([sys.executable, *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f'시간 초과({timeout}초): {os.path.basename(args[0])}')
     if r.returncode:
         print(r.stdout[-2000:], r.stderr[-3000:])
         raise SystemExit(f'실패: {os.path.basename(args[0])}')
     return r.stdout
+
+
+def v3_swap(H, L, pub_html, work):
+    """3판을 임시 폴더에 만들고 점검한 뒤에만 radar/v3/를 바꿔 끼운다(12/17 크로스체크 — 반쯤 쓰인 화면·남은 옛 파일 막기)."""
+    dst = os.path.join(H, 'radar', 'v3')
+    tmp = os.path.join(work, 'v3new')
+    print(run(os.path.join(HERE, 'v3', 'gen.py'), '--radar', pub_html, '--ledger', L, '--out', tmp,
+              '--pool', os.path.join(L, 'radar', 'v3', 'pool'), timeout=600).strip().splitlines()[-1])
+    cdir = os.path.join(tmp, 'c')
+    n_new = len([f for f in os.listdir(cdir) if f.endswith('.html')]) if os.path.isdir(cdir) else 0
+    n_old = len([f for f in os.listdir(os.path.join(dst, 'c')) if f.endswith('.html')]) if os.path.isdir(os.path.join(dst, 'c')) else 0
+    if not os.path.exists(os.path.join(tmp, 'index.html')) or not os.path.exists(os.path.join(tmp, 'pages.json')) or n_new < max(1, int(n_old * 0.8)):
+        raise SystemExit(f'3판 점검 실패 — 새 판 {n_new}곳 / 지난판 {n_old}곳(80% 미만이거나 첫 화면 없음), 지난판 그대로 둠')
+    os.makedirs(dst, exist_ok=True)
+    if os.path.isdir(os.path.join(dst, 'c')):
+        shutil.rmtree(os.path.join(dst, 'c'))
+    shutil.copytree(cdir, os.path.join(dst, 'c'))
+    for f in ('index.html', 'pages.json'):
+        shutil.copy2(os.path.join(tmp, f), os.path.join(dst, f))
+    print(f'3판 바꿔 끼움: {n_old}곳 → {n_new}곳')
 
 
 def letter(hub, title, body):
@@ -147,9 +171,8 @@ def main():
         except Exception as e:
             print('기본 지표 편지 건너뜀:', e)
         try:  # 6. 3판 회사 화면(7탭)·첫 화면 — 12/15 23:27 석스님 "한 회사가 발표되면 연관 회사 전체 … 그날 한꺼번에 연동"
-            #    매번 11/15 이후 발표 회사 전부를 최신 R로 다시 만든다 → 이어진 회사의 선·면도 같은 회차에 갱신. 자료는 비공개 데이터풀에 분기별로 쌓음.
-            print(run(os.path.join(HERE, 'v3', 'gen.py'), '--radar', pub_html, '--ledger', L, '--out', os.path.join(H, 'radar', 'v3'),
-                      '--pool', os.path.join(L, 'radar', 'v3', 'pool')).strip().splitlines()[-1])
+            #    매번 발표한 회사 전부(12/17부터 전체)를 최신 R로 다시 만든다 → 이어진 회사의 선·면도 같은 회차에 갱신. 자료는 비공개 데이터풀에 분기별로 쌓음.
+            v3_swap(H, L, pub_html, work)
         except (Exception, SystemExit) as e:  # run()은 실패 때 SystemExit — 3판이 깨져도 옛 화면 갱신은 지킴
             print('3판 화면 건너뜀:', e)
         print(f'공개 화면 다시 그림 · 새로 들어온 것 {len(added)}건 · 어닝콜 묶음 {n}곳')

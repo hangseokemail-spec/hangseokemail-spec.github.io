@@ -286,7 +286,8 @@
      "now": "늦어지는 중",
      "st": "near"
     }
-   ]
+   ],
+   "fq": "FY2026Q4"
   }
  },
  "_links_note": "links = 이 회사와 이어진 회사(선). kind: customer(돈을 주는 쪽)·supplier(이 회사가 돈을 주는 쪽)·rival(같은 일감 경쟁)·partner(부품을 사 가는 쪽). w = 중요도 1~3(선 굵기). num = 선 위에 쓸 숫자, src = 그 말이 나온 콜 날짜."
