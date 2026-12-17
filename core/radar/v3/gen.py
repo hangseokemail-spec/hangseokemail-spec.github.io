@@ -652,7 +652,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
          'call_line': fx(C.get('call_line')), 'prep': prep, 'qs': qs, 'qa_call': C.get('qa_call'), 'next_date': C.get('next_date'),
          'links': links, 'line1': line1, 'reads': reads[:4], 'after': [L['ko'] for L in after],
          'chain': {'id': (ch or {}).get('id'), 'name': (ch or {}).get('name'), 'q': (ch or {}).get('question')}, 'web': webd,
-         'tenq': C.get('tenq'), 'unit_fixes': fixes, 'built': R.get('built_at'),
+         'tenq': C.get('tenq'), 'unit_fixes': fixes, 'top100': C.get('group') == 'top100', 'built': R.get('built_at'),
          'src': {'xbrl': bool(xq), 'cards': [c['call_date'] for c in cs]}}
     return D
 
@@ -729,7 +729,8 @@ def front(R, chains, web, out_list, pyoy=None, nxt=None):
                      'nx': {k: (nxt.get(t) or {}).get(k) for k in ('hour', 'status', 'yoy_e', 'rev_e', 'rev_ok', 'fq')} if nxt.get(t) else None,
                      'fq': c.get('fq'), 'yoy': pyoy[t] if pyoy.get(t) is not None else (((c.get('history') or [{}])[-1].get('yoy') if n.get('rev_yoy') is None else n.get('rev_yoy')) if c.get('status') == 'reported' else None), 'verdict': (c.get('verdict') or {}).get('label'),
                      'vtag': (c.get('verdict') or {}).get('tag'), 'd1x': (c.get('reaction') or {}).get('d1_excess'), 'state': (c.get('signal') or {}).get('state'),
-                     'page': t in out_list, 'nlinks': len(c.get('links') or [])})
+                     'page': t in out_list, 'nlinks': len(c.get('links') or []),
+                     'al': [x for x in [c.get('en')] + list(c.get('alias') or []) if x], 'top': c.get('group') == 'top100'})
     nt = R.get('node_temp') or {}
     chs = []
     for ch in chains['chains']:

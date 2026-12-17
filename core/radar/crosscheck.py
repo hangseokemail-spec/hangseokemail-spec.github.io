@@ -239,7 +239,7 @@ def build(R, chains, days=21, at=None, hub=None):
                       # 이 회사 마디 + 바로 위·아래 마디의 반도체 숫자(대만 월매출·관세청 수출·메모리 현물) — 콜의 말과 맞대 보기
                       'data': {'own': node_data(nd, S) if ch == 'ai_infra' else [],
                                'up': node_data(order_node(ch, nd, -1), S) if ch == 'ai_infra' else [],
-                               'down': node_data(order_node(ch, nd, +1), S) if ch == 'ai_infra' else []}, 'tenq': (co.get('tenq') or {}).get('line'), 'url': f'https://seoks.app/radar/#{t}/call'})
+                               'down': node_data(order_node(ch, nd, +1), S) if ch == 'ai_infra' else []}, 'tenq': (co.get('tenq') or {}).get('line'), 'url': f'https://seoks.app/radar/v3/c/{t}.html#p5'})
     items.sort(key=lambda x: (x['rank'] or 999))
     return {'v': 1, 'built': at.isoformat(timespec='minutes'), 'days': days, 'n': len(items),
             'semi': {'src': S.get('src'), 'facts': S.get('facts'), 'about': '반도체 숫자 맞대 보기 — 대만 월매출·관세청 수출(금액·물량·kg당 값)·서버 메모리 현물(방향만). 회사의 말이 공급망 숫자와 같은 쪽인지 보는 재료'},

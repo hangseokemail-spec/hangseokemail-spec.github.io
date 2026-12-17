@@ -342,7 +342,7 @@
       "desc": "회사를 검색하면 실적 판정·체인 속 자리·산업 온도가 한 장에 — 어닝콜 해석은 비밀번호",
       "group": "always",
       "tab": "market",
-      "url": "/radar/",
+      "url": "/radar/v3/",
       "accent": "#3ee0a8",
       "source": {
         "type": "static",

@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* 12/17 석스님 "옛 화면 가기 버튼 없애줘 … 나누지 말고" — 옛 화면은 새 틀로 넘김(이 파일은 TOP100·생성기가 읽는 자료로만 남음). #티커 → 회사 화면, #티커/call → 어닝콜 탭 */
+(function(){var h=decodeURIComponent((location.hash||'').slice(1)).split('/'),t=h[0]||'',M={'':'','cal':'#f1','calls':'#f4','news':'#f4','board':'#f3','list':'#f1','corp':''};
+location.replace('/radar/v3/'+(t in M?M[t]:'c/'+encodeURIComponent(t)+'.html'+(h[1]==='call'?'#p5':'')))})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>실적 레이더</title>

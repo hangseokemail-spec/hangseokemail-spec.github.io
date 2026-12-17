@@ -103,7 +103,7 @@ def ask(path):
     cd = dict(a['card'], nums=nums, src=[{'name': '엔비디아 10-Q(SEC)', 'url': n['docs']['now']['url'], 'grade': 'A', 'src_key': 'sec:10-Q'}])
     out = {'ed': a['ed'], 'cards': [cd], 'asks': [{'id': a['rid'], 'who': a['who'], 'ask': a['ask'], 'order': a['order'], 'card': eid, 'axis': hot['axis'], 'titles': a['titles'], 'hot': hot,
            'concerns': [{'q': x['q'], 'tag': x['tag'], 'a': x['a'], 'p': x['p'], 'next': x['next']} for x in card['concerns']], 'count': card['count'], 'editor': a['editor'],
-           'radar': '/radar/#' + n['ticker']}],
+           'radar': '/radar/v3/c/' + n['ticker'] + '.html'}],
            '_설명': '석스님 지정 꼭지 — brief_select.py slate가 그날 핫이슈 한 자리로 꼭 넣고(총 건수는 그대로), 기자는 hot(초안)·concerns(우려별 판정 재료 — 숫자는 글에 직접 옮기지 말고 cards[].nums 토큰으로)·editor를 주 재료로 쓴다. 만드는 코드: core/radar/tenq_cards.py --ask'}
     p = os.path.join(HUB, 'core', 'brief', 'asks', a['ed'] + '.json')
     old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None

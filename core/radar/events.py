@@ -132,7 +132,7 @@ def handoff(new, path, at=None, days=30):
             'tenq': (co.get('tenq') or {}).get('line'),
             'next_date': co.get('next_date'),
             'api': bool(co.get('api_card')), 'made_at': (co.get('api_card') or {}).get('made_at'),
-            'url': f'https://seoks.app/radar/#{tk}',
+            'url': f'https://seoks.app/radar/v3/c/{tk}.html',
         })
     items.sort(key=lambda x: (x['call_date'], -(x['rank'] or 999)), reverse=True)
     out = {'v': 1, 'built': at.isoformat(timespec='minutes'), 'days': days, 'n': len(items),
