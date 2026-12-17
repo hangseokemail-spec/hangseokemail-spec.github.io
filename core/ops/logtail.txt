@@ -1,14 +1,40 @@
-# 서버 작업 로그 끝 — 2026-12-17T17:29:54+09:00
+# 서버 작업 로그 끝 — 2026-12-17T17:43:29+09:00
 
 ## codex-login-b.log (끝 80줄)
-(못 읽음: FileNotFoundError)
+
+===== 2026-12-17 17:32:04 KST codex-login-b (queue) =====
+{"checked": "2026-12-17T17:40+09:00", "accounts": {"a": {"logged_in": true}, "b": {"logged_in": true}}, "note": "키·토큰 없음. 이어 쓰기 순서 A → B → … (core/tools/seoks_codex.py), 쉬는 시각은 서버 ~/.seoks_codex_state.json"}
+깔았음: codex, codex-b, gemini
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 47, 'cg_mb': 159}
+
+===== 2026-12-17 17:41:46 KST codex-login-b (queue) =====
+계정 B 이미 로그인됨
+{"checked": "2026-12-17T17:41+09:00", "accounts": {"a": {"logged_in": true}, "b": {"logged_in": true}}, "note": "키·토큰 없음. 이어 쓰기 순서 A → B → … (core/tools/seoks_codex.py), 쉬는 시각은 서버 ~/.seoks_codex_state.json"}
+깔았음: codex, codex-b, gemini
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 40, 'cg_mb': 18}
+
+===== 2026-12-17 17:41:54 KST codex-login-b (watch) =====
+계정 B 이미 로그인됨
+{"checked": "2026-12-17T17:41+09:00", "accounts": {"a": {"logged_in": true}, "b": {"logged_in": true}}, "note": "키·토큰 없음. 이어 쓰기 순서 A → B → … (core/tools/seoks_codex.py), 쉬는 시각은 서버 ~/.seoks_codex_state.json"}
+깔았음: codex, codex-b, gemini
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 40, 'cg_mb': 132}
+
+===== 2026-12-17 17:42:32 KST codex-login-b (watch) =====
+계정 B 이미 로그인됨
+{"checked": "2026-12-17T17:42+09:00", "accounts": {"a": {"logged_in": true}, "b": {"logged_in": true, "same_as_a": false}}, "note": "키·토큰 없음. 이어 쓰기 순서 A → B → … (core/tools/seoks_codex.py), 쉬는 시각은 서버 ~/.seoks_codex_state.json"}
+깔았음: codex, codex-b, gemini
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 40, 'cg_mb': 20}
 
 ## 상태 state-codex.json · codex-login-b
-{"last_slot": "2026-12-17T17:19:57.028647+09:00", "init": "2026-12-17T17:19:57.028647+09:00"}
+{"last_slot": "2026-12-17T17:19:57.028647+09:00", "last_start": "2026-12-17T17:42:32.113090+09:00", "last_end": "2026-12-17T17:43:28.793820+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:43:28.793820+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 4}, "oom_retry": 0, "init": "2026-12-17T17:19:57.028647+09:00"}
 
-## 줄 대기 표시(state/queue/codex-login-b): 있음
+## 줄 대기 표시(state/queue/codex-login-b): 없음
 
-## 실행 기록(state/log 최근 이틀) · codex-login-b 0줄
+## 실행 기록(state/log 최근 이틀) · codex-login-b 4줄
+{"job": "codex-login-b", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-17T17:32:04+09:00", "end": "2026-12-17T17:40:36+09:00", "sec": 512, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 47, "cg_mb": 159}
+{"job": "codex-login-b", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-17T17:41:46+09:00", "end": "2026-12-17T17:41:54+09:00", "sec": 7, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 40, "cg_mb": 18}
+{"job": "codex-login-b", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T17:41:54+09:00", "end": "2026-12-17T17:42:32+09:00", "sec": 37, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 40, "cg_mb": 132}
+{"job": "codex-login-b", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T17:42:32+09:00", "end": "2026-12-17T17:43:28+09:00", "sec": 56, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 40, "cg_mb": 20}
 
 ## agent-tasks.log (끝 80줄)
 20261212-gem-sk-miss 아침 발행 창(화~토 04:40~08:45) — 발행에 안 쓰는 일감이라 08:50 뒤로 미룸
@@ -988,12 +1014,6 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 
 ## wealth-port-sync.log (끝 80줄)
 비중 파일 weights/latest.json에 원본 보유 6종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 18}
-
-===== 2026-12-17 14:17:12 KST wealth-port-sync (cron 14:15) =====
-포트 그대로(v3) — 깨울 것 없음
-새 판단 요청 없음
-비중 파일 weights/latest.json에 원본 보유 6종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 35}
 
 ===== 2026-12-17 14:31:04 KST wealth-port-sync (cron 14:30) =====
@@ -1068,13 +1088,18 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 비중 파일 weights/latest.json에 원본 보유 6종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 19}
 
+===== 2026-12-17 17:32:27 KST wealth-port-sync (cron 17:30) =====
+포트 그대로(v3) — 깨울 것 없음
+새 판단 요청 없음
+비중 파일 weights/latest.json에 원본 보유 6종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 51}
+
 ## 상태 state-quick.json · wealth-port-sync
-{"last_slot": "2026-12-17T17:15:00+09:00", "last_start": "2026-12-17T17:16:46.159331+09:00", "last_end": "2026-12-17T17:16:49.116236+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:16:49.116236+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 59}, "oom_retry": 0, "init": "2026-12-14T09:45:02.213195+09:00"}
+{"last_slot": "2026-12-17T17:30:00+09:00", "last_start": "2026-12-17T17:32:27.190081+09:00", "last_end": "2026-12-17T17:32:28.433547+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:32:28.433547+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 60}, "oom_retry": 0, "init": "2026-12-14T09:45:02.213195+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-port-sync): 없음
 
-## 실행 기록(state/log 최근 이틀) · wealth-port-sync 144줄
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "12:30", "start": "2026-12-17T12:31:00+09:00", "end": "2026-12-17T12:31:07+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 20}
+## 실행 기록(state/log 최근 이틀) · wealth-port-sync 145줄
 {"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "12:45", "start": "2026-12-17T12:46:35+09:00", "end": "2026-12-17T12:46:42+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 23}
 {"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "13:00", "start": "2026-12-17T13:01:45+09:00", "end": "2026-12-17T13:01:52+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 35}
 {"job": "wealth-port-sync", "lane": "quick", "why": "watch", "slot": null, "start": "2026-12-17T13:32:20+09:00", "end": "2026-12-17T13:33:10+09:00", "sec": 49, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 24, "cg_mb": 21}
@@ -1094,20 +1119,9 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 {"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "16:45", "start": "2026-12-17T16:48:21+09:00", "end": "2026-12-17T16:48:22+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 95}
 {"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:00", "start": "2026-12-17T17:00:22+09:00", "end": "2026-12-17T17:00:24+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 17}
 {"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:15", "start": "2026-12-17T17:16:46+09:00", "end": "2026-12-17T17:16:49+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 19}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:30", "start": "2026-12-17T17:32:27+09:00", "end": "2026-12-17T17:32:28+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 51}
 
 ## wealth-judge-req.log (끝 80줄)
-
-===== 2026-12-17 16:35:35 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 18}
-
-===== 2026-12-17 16:40:12 KST wealth-judge-req (cron 16:40) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 16}
-
-===== 2026-12-17 16:40:53 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 19}
 
 ===== 2026-12-17 16:45:18 KST wealth-judge-req (cron 16:45) =====
 판단 요청 일감 0건
@@ -1177,15 +1191,24 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 판단 요청 일감 0건
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 190}
 
+===== 2026-12-17 17:30:53 KST wealth-judge-req (cron 17:30) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 31}
+
+===== 2026-12-17 17:31:54 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 32}
+
+===== 2026-12-17 17:41:43 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 132}
+
 ## 상태 state-quick.json · wealth-judge-req
-{"last_slot": "2026-12-17T17:20:00+09:00", "last_start": "2026-12-17T17:29:22.708843+09:00", "last_end": "2026-12-17T17:29:47.278099+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:29:47.278099+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 364}, "oom_retry": 0, "init": "2026-12-10T13:51:01.434423+09:00"}
+{"last_slot": "2026-12-17T17:30:00+09:00", "last_start": "2026-12-17T17:41:43.498909+09:00", "last_end": "2026-12-17T17:41:46.616256+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:41:46.616256+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 367}, "oom_retry": 0, "init": "2026-12-10T13:51:01.434423+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-judge-req): 없음
 
-## 실행 기록(state/log 최근 이틀) · wealth-judge-req 878줄
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T16:35:35+09:00", "end": "2026-12-17T16:35:42+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 18}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "16:40", "start": "2026-12-17T16:40:12+09:00", "end": "2026-12-17T16:40:15+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 16}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T16:40:53+09:00", "end": "2026-12-17T16:40:56+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 19}
+## 실행 기록(state/log 최근 이틀) · wealth-judge-req 881줄
 {"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "16:45", "start": "2026-12-17T16:45:18+09:00", "end": "2026-12-17T16:45:26+09:00", "sec": 7, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 19}
 {"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T16:54:29+09:00", "end": "2026-12-17T16:54:52+09:00", "sec": 23, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 265}
 {"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "16:50", "start": "2026-12-17T16:55:03+09:00", "end": "2026-12-17T16:55:16+09:00", "sec": 12, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 24}
@@ -1203,6 +1226,9 @@ Pages 함수 실음: api/radar/[[path]].js, api/wealth/[[path]].js
 {"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "17:20", "start": "2026-12-17T17:20:08+09:00", "end": "2026-12-17T17:20:16+09:00", "sec": 7, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 16}
 {"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T17:21:07+09:00", "end": "2026-12-17T17:21:11+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 20}
 {"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T17:29:22+09:00", "end": "2026-12-17T17:29:47+09:00", "sec": 24, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 190}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "17:30", "start": "2026-12-17T17:30:53+09:00", "end": "2026-12-17T17:31:54+09:00", "sec": 61, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 31}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T17:31:54+09:00", "end": "2026-12-17T17:31:57+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 32}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-17T17:41:43+09:00", "end": "2026-12-17T17:41:46+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 132}
 
 ## wrangler wrangler-2026-12-17_03-23-40_659.log (오류 둘레 0줄)
 
