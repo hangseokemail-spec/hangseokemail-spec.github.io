@@ -33,6 +33,10 @@ def main():
     done = []
     if put(os.path.join(HUB, 'core', 'agents', 'AGENTS.md'), os.path.join(home, '.codex', 'AGENTS.md')):
         done.append('codex')
+    import glob  # 12/17 둘째·셋째 GPT 계정(~/.codex-b …, seoks_codex.py 이어 쓰기)도 같은 지침
+    for d in sorted(glob.glob(os.path.join(home, '.codex-[b-z]'))):
+        if put(os.path.join(HUB, 'core', 'agents', 'AGENTS.md'), os.path.join(d, 'AGENTS.md')):
+            done.append('codex-' + d[-1])
     if put(os.path.join(HUB, 'core', 'agents', 'GEMINI.md'), os.path.join(home, '.gemini', 'GEMINI.md')):
         done.append('gemini')
     if A.ledger and put(os.path.join(A.ledger, 'wiki', '선생님.md'), os.path.join(home, 'seoks-wiki', '선생님.md'), 0o600):

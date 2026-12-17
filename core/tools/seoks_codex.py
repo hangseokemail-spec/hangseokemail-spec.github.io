@@ -13,8 +13,17 @@
 -- 뒤에는 기존 exec 인수를 그대로 둔다(권한 -s·웹 검색 -c·--output-last-message 등 그대로). -m 또는 --model 이 있으면 그것이 최우선.
 자동 분류는 한 줄 작업 또는 표준 입력(-)에 적용. 옵션이 많거나 공통 규칙이 붙은 지시문이면 --task 권장.
 --dry-run: 고른 모델 이름만 출력(실행 안 함, 직접 지정이면 explicit).
+
+여러 GPT 계정 이어 쓰기(2026-12-17 석스님 "gpt a 사용량 떨어지면 b가 이어서 할 수 있게"):
+  · 계정 A = 기본 ~/.codex(지금처럼 codex_auth.py load가 채움). 계정 B·C… = ~/.codex-b, ~/.codex-c …(각각 CODEX_HOME,
+    로그인은 core/tools/codex_login.py --account b — 기기 코드 한 번).
+  · 로그인된 계정이 하나뿐이면 예전과 똑같이 os.execv(바뀐 것 없음).
+  · 둘 이상이면 하위 프로세스로 A부터 부르고, 사용량 한도 오류(usage limit·rate limit·429 등)면 그 계정을 '다시 쓸 시각'까지
+    쉬게 적고(~/.seoks_codex_state.json) 같은 인수·같은 입력으로 다음 계정이 바로 이어 한다. 쉬는 계정은 시각이 지나면 다시 맨 앞.
+    부르는 쪽 timeout이 이 프로세스를 죽이면 codex도 같이 죽는다(PR_SET_PDEATHSIG).
+  · python3 seoks_codex.py --accounts : 계정별 로그인·쉬는 시각만 출력(키·토큰 없음).
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, datetime as dt, glob, json, os, re, shutil, signal, subprocess, sys, tempfile
 
 MODELS = dict(deep="gpt-6.3-astra", code="gpt-6.2-sol",
               analysis="gpt-6.1-sol", simple="gpt-6-luna")
@@ -65,6 +74,103 @@ def pick(task):
     return chain[0]
 
 
+STATE = os.environ.get("SEOKS_CODEX_STATE") or os.path.expanduser("~/.seoks_codex_state.json")
+LIMIT_RE = re.compile(r"usage.?limit|rate.?limit|quota|too many requests|\b429\b|hit your limit|limit reached", re.I)
+
+
+def accounts():
+    """[(이름, CODEX_HOME 또는 None)] — A(기본 ~/.codex)는 늘 맨 앞, 나머지는 auth.json이 있는 ~/.codex-<x>만."""
+    out = [("a", None)]
+    for d in sorted(glob.glob(os.path.expanduser("~/.codex-*"))):
+        name = os.path.basename(d)[len(".codex-"):]
+        if re.fullmatch(r"[b-z]", name) and os.path.isfile(os.path.join(d, "auth.json")):
+            out.append((name, d))
+    return out
+
+
+def _now():
+    return dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+
+
+def load_state():
+    try:
+        return json.load(open(STATE, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(st):
+    try:
+        tmp = STATE + ".tmp"
+        json.dump(st, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        os.replace(tmp, STATE)
+    except Exception:
+        pass
+
+
+def resting(st, name):
+    until = (st.get(name) or {}).get("until")
+    try:
+        return bool(until) and _now() < dt.datetime.fromisoformat(until)
+    except Exception:
+        return False
+
+
+def rest_until(text):
+    """한도 오류 글에서 '다시 쓸 시각'을 어림 — 못 찾으면 60분 뒤(다시 한 번 부딪혀 보는 값이 싸다)."""
+    m = re.search(r"try again in\s+(?:(\d+)\s*d(?:ays?)?)?\s*(?:(\d+)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m(?:in(?:utes?)?)?)?", text, re.I)
+    mins = 0
+    if m and any(m.groups()):
+        d, h, mi = (int(x) if x else 0 for x in m.groups())
+        mins = d * 1440 + h * 60 + mi
+    return _now() + dt.timedelta(minutes=max(15, min(mins or 60, 8 * 1440)))
+
+
+def order(accs, st):
+    fresh = [a for a in accs if not resting(st, a[0])]
+    return fresh or sorted(accs, key=lambda a: (st.get(a[0]) or {}).get("until") or "")
+
+
+def _die_with_parent():
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)  # PR_SET_PDEATHSIG
+    except Exception:
+        pass
+
+
+def run_failover(argv_, data, accs):
+    st = load_state()
+    last = None
+    for name, home in order(accs, st):
+        env = dict(os.environ)
+        if home:
+            env["CODEX_HOME"] = home
+        p = subprocess.Popen(argv_, env=env, stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, preexec_fn=_die_with_parent)
+        out, err = p.communicate(data)
+        last = (p.returncode, out, err)
+        txt = (err or b"").decode("utf-8", "replace") + "\n" + (out or b"").decode("utf-8", "replace")[-4000:]
+        if p.returncode != 0 and LIMIT_RE.search(txt):
+            until = rest_until(txt)
+            st[name] = {"until": until.isoformat(timespec="minutes"), "at": _now().isoformat(timespec="minutes"), "why": "사용량 한도"}
+            save_state(st)
+            print(f"seoks_codex: 계정 {name.upper()} 사용량 한도 — {until:%m/%d %H:%M}까지 쉼, 다음 계정으로 이어서", file=sys.stderr, flush=True)
+            continue
+        if p.returncode == 0 and (st.get(name) or {}).get("until"):
+            st.pop(name, None)
+            save_state(st)
+        if name != "a":
+            print(f"seoks_codex: 계정 {name.upper()}로 함", file=sys.stderr, flush=True)
+        break
+    rc, out, err = last
+    sys.stdout.buffer.write(out or b"")
+    sys.stdout.flush()
+    sys.stderr.buffer.write(err or b"")
+    sys.stderr.flush()
+    return rc
+
+
 def argv(task="auto", model=None):
     """부르는 쪽(파이썬)이 쓰는 앞머리: [python3, seoks_codex.py, --task, task, --, (-m model)] + 기존 exec 인수."""
     return [sys.executable, os.path.abspath(__file__), "--task", task, "--", *(["-m", model] if model else [])]
@@ -74,8 +180,15 @@ def main(args):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", choices=["auto", "default", *MODELS], default="auto")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--accounts", action="store_true", help="계정별 로그인·쉬는 시각만 출력")
     parser.add_argument("rest", nargs=argparse.REMAINDER)
     opts = parser.parse_args(args)
+    if opts.accounts:
+        st = load_state()
+        for name, home in accounts():
+            r = (st.get(name) or {}).get("until") if resting(st, name) else None
+            print(f"{name.upper()}: {home or '~/.codex'} · " + (f"쉼({r}까지)" if r else "씀"))
+        return 0
     rest = opts.rest
     if rest[:1] == ["--"]:
         rest = rest[1:]
@@ -119,6 +232,11 @@ def main(args):
     argv = [*command, "exec", *rest]
     if os.name == "nt":
         return subprocess.run(argv, input=data).returncode
+    accs = accounts()
+    if len(accs) > 1:  # 계정이 둘 이상일 때만 이어 쓰기 — 입력을 미리 읽어 두어야 다음 계정에도 같은 걸 준다
+        if data is None and "-" in rest:
+            data = sys.stdin.buffer.read()
+        return run_failover(argv, data, accs)
     if data is not None:  # 분류하느라 읽은 표준 입력을 codex에 그대로 다시 준다(임시 파일 → fd 0)
         tmp = tempfile.TemporaryFile()
         tmp.write(data)

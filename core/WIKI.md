@@ -142,7 +142,7 @@
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
 - **편지함을 누가 비우나**: Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망 · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.
 - 주문의 `실행:` 칸에는 실제로 그 주문서를 읽는 것만 쓴다(A 실행기 등).
-- **GPT·제미나이 일감 통로**: 세션이 `core/agents/tasks/req/<id>.json`을 푸시하면 서버 `agent-tasks`(줄 codex)가 Gemini(agy 먼저, 안 되면 API+구글 검색)·GPT(Codex 읽기 전용+웹 검색)를 동시에 돌려 `out/<id>.<gpt|gemini>.json|md`를 바로 올린다. 선점 키 `agent-task-<id>`, 쓰는 법 `core/agents/tasks/README.md`(협의체 자리 8절).
+- **GPT·제미나이 일감 통로**: 세션이 `core/agents/tasks/req/<id>.json`을 푸시하면 서버 `agent-tasks`(줄 codex)가 Gemini(agy 먼저, 안 되면 API+구글 검색)·GPT(Codex 읽기 전용+웹 검색)를 동시에 돌려 `out/<id>.<gpt|gemini>.json|md`를 바로 올린다. 선점 키 `agent-task-<id>`, 쓰는 법 `core/agents/tasks/README.md`(협의체 자리 8절). **GPT 여러 계정(12/17)**: 모든 GPT 호출은 `core/tools/seoks_codex.py`를 거치고, 계정 A(~/.codex)가 사용량 한도면 로그인된 다음 계정(~/.codex-b …)이 같은 일을 바로 이어 한다(쉬는 시각은 서버 ~/.seoks_codex_state.json, 상태 `core/ops/codex_accounts.json`). 계정 더하기: `core/tools/codex_login.py --account b`(서버 작업 codex-login-b, 깨우기 `core/runner/kick/codex-login-b.txt` — 기기 코드는 텔레그램).
 
 ## 5. 예약(계정 A) — id는 `core/orders/handover.json`
 | 예약 | 시각(KST) | id |
