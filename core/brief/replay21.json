@@ -1,212 +1,212 @@
 {
- "asof": "2026-12-16",
- "at": "2026-12-16T23:49+09:00",
+ "asof": "2026-12-17",
+ "at": "2026-12-17T23:48+09:00",
  "since": "2026-12-15",
- "editions": 2,
+ "editions": 3,
  "sources": {
-  "vault": 2
+  "vault": 3
  },
  "all": {
   "old": {
    "y5": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y4": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y8": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    }
   },
   "new": {
    "y5": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y4": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y8": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    }
   },
   "used": {
    "y5": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y4": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y8": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    }
   },
   "pub": {
    "y5": {
-    "n": 3,
+    "n": 6,
     "cap": 0,
     "hit": 0,
-    "wait": 3,
+    "wait": 6,
     "nolabel": 0
    },
    "Y4": {
-    "n": 3,
+    "n": 6,
     "cap": 0,
     "hit": 0,
-    "wait": 3,
+    "wait": 6,
     "nolabel": 0
    },
    "Y8": {
-    "n": 3,
+    "n": 6,
     "cap": 0,
     "hit": 0,
-    "wait": 3,
+    "wait": 6,
     "nolabel": 0
    }
   },
   "_eds": {
-   "old": 2,
-   "new": 2,
-   "used": 2,
-   "pub": 1
+   "old": 3,
+   "new": 3,
+   "used": 3,
+   "pub": 2
   }
  },
  "common": {
   "old": {
    "y5": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y4": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y8": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    }
   },
   "new": {
    "y5": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y4": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y8": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    }
   },
   "used": {
    "y5": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y4": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    },
    "Y8": {
-    "n": 6,
+    "n": 9,
     "cap": 0,
     "hit": 0,
-    "wait": 6,
+    "wait": 9,
     "nolabel": 0
    }
   },
   "pub": {
    "y5": {
-    "n": 3,
+    "n": 6,
     "cap": 0,
     "hit": 0,
-    "wait": 3,
+    "wait": 6,
     "nolabel": 0
    },
    "Y4": {
-    "n": 3,
+    "n": 6,
     "cap": 0,
     "hit": 0,
-    "wait": 3,
+    "wait": 6,
     "nolabel": 0
    },
    "Y8": {
-    "n": 3,
+    "n": 6,
     "cap": 0,
     "hit": 0,
-    "wait": 3,
+    "wait": 6,
     "nolabel": 0
    }
   },
   "_eds": {
-   "old": 2,
-   "new": 2,
-   "used": 2,
-   "pub": 1
+   "old": 3,
+   "new": 3,
+   "used": 3,
+   "pub": 2
   }
  },
- "common_editions": 2,
+ "common_editions": 3,
  "first": {
   "card": {
    "events": 0,
@@ -241,8 +241,8 @@
   "card_no_thr": 0
  },
  "labels": {
-  "want": 25,
-  "preempt": 25,
+  "want": 39,
+  "preempt": 39,
   "replay": 0,
   "bad_lines": 0
  },
