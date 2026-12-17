@@ -227,7 +227,8 @@
       for (let j = a; j <= z; j++) if (j !== i && sg * (v[j] - v[i]) < 0) { ok = false; break; } if (ok) piv.push(i); }
     let best = null; const from = Math.max(0, n - 170);
     for (let x = 0; x < piv.length; x++) for (let y = x + 1; y < piv.length; y++) { const a = piv[x], b = piv[y];
-      if (a < from || b - a < 8) continue; const s = (v[b] - v[a]) / (b - a), Y = i => v[a] + s * (i - a);
+      if (a < from || b - a < 8 || n - 1 - a < 26) continue;   // 반년 넘게 이어진 선만(최근 몇 주 꺾임은 빼고)
+      const s = (v[b] - v[a]) / (b - a), Y = i => v[a] + s * (i - a);
       let bad = false; for (let i = a; i < n; i++) if (sg * (v[i] - Y(i)) < -0.03 || sg * (cl[i] - Y(i)) < -0.015) { bad = true; break; }
       if (bad) continue;
       const now = Y(n - 1); if (Math.abs(cl[n - 1] - now) > 0.35) continue;   // 지금 가격에서 너무 먼 선은 뺌
@@ -263,16 +264,16 @@
       return `<line x1="${f(X(a - s0))}" y1="${f(Y(lnAt(q, a)))}" x2="${f(X(e - s0))}" y2="${f(Y(lnAt(q, e)))}" stroke="${col}" stroke-width="2.4"/><line x1="${f(X(e - s0))}" y1="${f(Y(lnAt(q, e)))}" x2="${f(X(x2 - s0))}" y2="${f(Y(lnAt(q, x2)))}" stroke="${col}" stroke-width="2" stroke-dasharray="3 4"/>`; };
     const last = B[n0 - 1].c;
     const labs = [...hz.map(z => ({y: Y(z.p), c: z.c, t: z.t})),
-      ...(res ? [{y: Y(lnAt(res, n0 - 1)), c: '#ff6b6b', t: `하락 추세선 ${money(lnAt(res, n0 - 1))}`}] : []).map(o => ({...o, t: res.s > 0 ? o.t.replace('하락', '상승 저항') : o.t})),
-      ...(sup ? [{y: Y(lnAt(sup, n0 - 1)), c: '#38d9a9', t: `${sup.s >= 0 ? '상승' : '하락'} 추세선 ${money(lnAt(sup, n0 - 1))}`}] : [])].sort((a, b) => a.y - b.y);
+      ...(res ? [{y: Y(lnAt(res, n0 - 1)), c: '#ff6b6b', t: `${res.s > 0 ? '오르는' : '내리는'} 저항선 ${money(lnAt(res, n0 - 1))}`}] : []),
+      ...(sup ? [{y: Y(lnAt(sup, n0 - 1)), c: '#38d9a9', t: `${sup.s >= 0 ? '오르는' : '내리는'} 지지선 ${money(lnAt(sup, n0 - 1))}`}] : [])].sort((a, b) => a.y - b.y);
     for (let k = 1; k < labs.length; k++) if (labs[k].y - labs[k - 1].y < 14) labs[k].y = labs[k - 1].y + 14;
     const lx = W - P.r + 8, labT = labs.map(o => `<text x="${lx}" y="${f(o.y + 4)}" class="pk-wl" fill="${o.c}">${esc(o.t)}</text>`).join('');
     const dot = `<circle cx="${f(X(N - 1))}" cy="${f(Y(last))}" r="3.5" fill="#212529"/>`;
     const ap = apex && apex.k - (n0 - 1) <= AH ? `<circle cx="${f(X(apex.k - s0))}" cy="${f(Y(apex.p))}" r="4" fill="#fff" stroke="#212529" stroke-width="1.5"/>` : '';
     const svg = `<svg class="pk pkw" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 주봉 5년 로그 눈금 · 추세선 · 지지·저항">${fut}${g}${yr}${hzl}${m40 ? m40 + PK.ma200 + '"/>' : ''}${m10 ? m10 + PK.ma50 + '"/>' : ''}${cd}${tl(res, '#ff6b6b')}${tl(sup, '#38d9a9')}${ap}${dot}${labT}</svg>`;
     let note = '';
-    if (sup && res && apex) { const wk = Math.round(apex.k - (n0 - 1)); note = wk <= AH ? `두 추세선이 좁혀지는 삼각형 — 꼭짓점이 약 ${wk}주 뒤 ${money(apex.p)} 부근, 그 전에 한쪽으로 빠져나올 가능성이 크다.` : `두 추세선이 좁혀지는 중 — 꼭짓점은 3개월 넘게 남았다(약 ${wk}주 뒤).`; }
-    else if (sup && res) note = '두 추세선이 벌어지는 중 — 변동 폭이 커지는 모양.';
+    if (sup && res && apex) { const wk = Math.round(apex.k - (n0 - 1)); note = wk <= AH ? `지지선과 저항선이 좁혀지는 삼각형 — 꼭짓점이 약 ${wk}주 뒤 ${money(apex.p)} 부근, 그 전에 한쪽으로 빠져나올 가능성이 크다.` : `지지선과 저항선이 좁혀지는 중 — 꼭짓점은 3개월 넘게 남았다(약 ${wk}주 뒤).`; }
+    else if (sup && res) note = '지지선과 저항선이 벌어지는 중 — 변동 폭이 커지는 모양.';
     return {svg, note, sup, res};
   }
   // 근거 — Picker 화면의 판정 머리(render)·지금 차트 읽기(renderChartRead)·각도(renderWhy)에서 쓰는 칸 그대로
@@ -385,11 +386,13 @@
   const DD_CSS = `header.top{display:none!important}#ask-card{display:none!important}
     .ch-ddc{padding:16px 20px 12px}.ch-ddc h2{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.ch-ddc h2 small{font-size:12.5px;color:#8a929c;font-weight:500}
     .ch-ddc .ch-dd{border:0;padding:0;margin:0;background:none}.ch-ddc .h{margin:0 0 4px;font-size:15px;text-align:left}.ch-ddc .h b.down{color:#2456c8}.ch-ddc .note{margin:0;font-size:13px;color:#8a929c}
-    .ch-ddc .bf-msp{display:block;width:100%;height:auto;max-height:170px}.ch-ddc .b3{stroke:#a3b1b8;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-    .ch-ddc polyline{fill:none;stroke:#2456c8;stroke-width:1.6;vector-effect:non-scaling-stroke}.ch-ddc .z0{stroke:#a3b1b8;stroke-width:1;vector-effect:non-scaling-stroke}
-    .ch-ddc .ar{fill:rgba(36,86,200,.08);stroke:none}.ch-ddc circle{fill:#9a7420}.ch-ddc text{font-size:13px;fill:#6b7b85}
+    .ch-ddc .bf-msp{display:block;width:100%;height:auto;max-height:170px}.ch-dd .b3{stroke:#a3b1b8;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+    .ch-dd polyline{fill:none;stroke:#2456c8;stroke-width:1.6;vector-effect:non-scaling-stroke}.ch-dd .z0{stroke:#a3b1b8;stroke-width:1;vector-effect:non-scaling-stroke}
+    .ch-dd .ar{fill:rgba(36,86,200,.08);stroke:none}.ch-dd circle{fill:#9a7420}.ch-dd text{font-size:13px;fill:#6b7b85}
     .ch-ddc .bf-msp-l{display:block;font-size:12px;color:#52616d;margin:2px 0 0}
-    @media (max-width:640px){.ch-ddc text{font-size:17px}}`;
+    .ch-tlc .pk{display:block;width:100%;height:auto}.ch-tlc .pk-g{stroke:#eef0f2;stroke-width:1}.ch-tlc .pk-ax{font-size:11px;fill:#6b7280}.ch-tlc .pk-ax.c{text-anchor:middle}
+    .ch-tlc .pk-fut{fill:#f1f3f5}.ch-tlc .pk-wl{font-size:12px;font-weight:800}.ch-tlc .h{margin:6px 0 0;font-size:14px;font-weight:700}
+    @media (max-width:640px){.ch-dd text{font-size:17px}}`;
   function ddInto(f, t) {
     let d; try { d = f.contentDocument; } catch (e) { return; }
     if (!d || !d.body) return;
@@ -400,6 +403,12 @@
       const at = d.getElementById('more') || d.getElementById('ask-card'), host = (at && at.parentNode) || d.getElementById('app') || d.body;
       host.insertBefore(box, at && at.parentNode === host ? at : null); }
     box.innerHTML = `<h2>고점 대비 하락(MDD) <small>최근 1년 · 3년 최대·평균 낙폭</small></h2>${html}`;
+    // 12/17 21:44 석스님 "그어진 선이 안 보이는데?" — 종목 화면에도 '주봉 5년 · 추세선' 칸(MDD 칸 바로 위, Chart 탭과 같은 코드)
+    Promise.all([getT(t), getH(t)]).then(([td, h]) => { if (!td || !box.isConnected) return; const B = weekly(h, td); if (!B || B.length < 30) return;
+      let tb = d.getElementById('brief-tl'); if (!tb) { tb = d.createElement('section'); tb.id = 'brief-tl'; tb.className = 'card ch-ddc ch-tlc'; box.parentNode.insertBefore(tb, box); }
+      const put = () => { const w = Math.round((tb.clientWidth || 900) - 40), R = pkWSvg(td, B, Math.max(320, w), 360);
+        tb.innerHTML = `<h2>추세선 <small>주봉 5년 · 로그 눈금 · 오른쪽 회색 = 앞으로 3개월</small></h2>${R.svg}${R.note ? `<p class="h">${esc(R.note)}</p>` : ''}<p class="bf-msp-l">초록 = 저점을 이은 지지선 · 빨강 = 고점을 이은 저항선 · 점선 = 여러 번 받치거나 막힌 가로 가격 · 선은 코드가 고점·저점을 이어 그은 것</p>`; };
+      put(); if (d.defaultView && d.defaultView.ResizeObserver) new d.defaultView.ResizeObserver(() => { clearTimeout(tb._t); tb._t = setTimeout(put, 80); }).observe(tb); });
     if (d.defaultView && d.defaultView.TextFit && d.defaultView.TextFit.run) d.defaultView.TextFit.run(box);
   }
   function stock(el, t) {
