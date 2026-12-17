@@ -1,6 +1,6 @@
 {
  "_설명": "core/tools/gaps.py가 만든 빈 칸·낡은 칸 표(O-hq-빈칸채우기). 값·보유는 쓰지 않음. blocked는 원천이 없거나 키가 막힌 칸(손으로 덧붙임 — gaps.py가 지우지 않음).",
- "made_at": "2026-12-16T22:43+09:00",
+ "made_at": "2026-12-17T22:45+09:00",
  "root": "/srv/seoks",
  "summary": {
   "top100": {
@@ -86,6 +86,12 @@
     "na": 5093,
     "blocked": 1287,
     "open": 243
+   }
+  },
+  "brief": {
+   "낡음": 1,
+   "칸별": {
+    "open": 1
    }
   },
   "radar": {
@@ -3780,6 +3786,13 @@
    "kinds": {
     "open": 25
    }
+  },
+  {
+   "app": "brief",
+   "file": "core/brief/series_map.json",
+   "field": "kr_base",
+   "ticker": "ecos:base_rate",
+   "why": "낡음 — 마지막 2026-11-01(허용 45일)"
   },
   {
    "app": "radar",
