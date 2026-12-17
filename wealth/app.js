@@ -12,12 +12,12 @@ import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261217a';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261216a';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261218a';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick } from './panels.js?v=20261216c';
-import { pull as pullLive, live } from './live.js?v=20261215a';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick } from './panels.js?v=20261218a';
+import { pull as pullLive, live } from './live.js?v=20261218a';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261216a';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261218a';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);

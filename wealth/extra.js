@@ -1,7 +1,7 @@
 /* 자산관리사 — 성적표 · 모델 포트 성과 · 실적·결정 달력 · 매수 전 1분 점검(주수 계산기·다음 납입 자리) · 위기 재현
    (석스님 12/11 10:54 일감 1~4·6). 숫자는 서버 장부 거울(BOOK.data.perf·cal — core/wealth/perf.py)만 읽고, 위기 재현은 Stock stressTest 그대로.
    보유·비중은 화면 안에서만 계산한다(어디에도 보내지 않음). 줄 중간 // 주석 금지(지침). */
-import { BOOK } from './book.js?v=20261216a';
+import { BOOK } from './book.js?v=20261218a';
 import { fmtPct, esc } from '../stock/js/ui/format.js';
 import { stressTest } from '../stock/js/core/holdings.js';
 import { loadPx } from '../stock/js/core/data.js';
@@ -89,19 +89,37 @@ function d1Card(e, nameOf) {
     <p class="sub">이 숫자 2개만: 매출 예상 <b class="num">${esc(money(e.est?.rev))}</b> · 주당순이익(EPS) 예상 <b class="num">${e.est?.eps ?? '–'}</b> — 위면 계획대로, 아래면 아래 할 일.</p>
     ${t.length ? `<ul class="list">${t.map((x) => `<li>${esc(x.cond || '')} → <b>${esc(x.action || '')}</b></li>`).join('')}</ul>` : '<p class="cap">걸어 둔 트리거 없음 — 숫자만 보고 판단 탭으로.</p>'}</div>`;
 }
+/* 12/18 석스님 행동 요령 협의체 — 위쪽 날짜 칩: 같은 회사는 한 칩(가장 이른 날 + '외 N일'), 짧은 이름, 지난 실적은 뺌 */
+const tickOf = (k) => (String(k || '').split(':').pop().match(/^[A-Za-z0-9.^-]+/) || [''])[0];
+export function shortName(k, nameOf) {
+  const t = tickOf(k), n = String(nameOf(t) || t).replace(/(,\s*|\s+)(Inc\.?|Corp(oration)?\.?|Co\.?|Ltd\.?|plc|N\.V\.|Holdings?|Incorporated)\s*$/i, '').trim();
+  return /^[A-Za-z]/.test(n) && n.length > 10 && /^[A-Z.]{1,6}$/.test(t) ? t : n;
+}
+/* 미국 날짜 실적이 한국 시각으로 지났나 — 장 전(bmo)은 그날 23:30, 장 뒤·모름은 다음 날 07:00 KST */
+export const earnPast = (e, now = Date.now()) => e.kind === 'earn' && now > Date.parse(`${e.date}T${e.hour === 'bmo' ? '23:30' : '07:00'}:00+09:00`) + (e.hour === 'bmo' ? 0 : 864e5);
+export function calNear(events, t0, t14) {
+  const out = [], at = {};
+  for (const e of arr(events)) {
+    if (e.date > t14 || (e.kind !== 'earn' && e.date < t0) || earnPast(e)) continue;
+    const k = e.ticker ? `t:${tickOf(e.ticker)}` : `m:${e.title}`;
+    if (k in at) { const o = out[at[k]]; if (e.kind === 'earn' && o.kind !== 'earn') Object.assign(o, { kind: 'earn', date: e.date, hour: e.hour }); o.more = (o.more || 0) + (o.date === e.date ? 0 : 1); continue; }
+    at[k] = out.length; out.push({ ...e, ticker: e.ticker ? tickOf(e.ticker) : e.ticker, more: 0 });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
 export function calStrip(sc, { nameOf }) {
   const c = BOOK.data?.cal;
   if (!c || !arr(c.events).length) return '<p class="cap">다가오는 일: 서버 달력(07:50)이 첫 장을 쓰면 실적·FOMC·CPI·다시 볼 날이 여기에 떠요.</p>';
   const t0 = KST_TODAY(), t14 = addD(t0, 14), tom = addD(t0, 1);
-  const near = c.events.filter((e) => e.date >= t0 && e.date <= t14);
-  const d1 = c.events.filter((e) => e.kind === 'earn' && (e.date === tom || (e.date === t0 && e.hour === 'amc')));
-  const chip = (e) => `<span class="calchip ${e.kind}"><b class="num">${esc(e.date.slice(5).replace('-', '/'))}</b> ${esc(e.ticker ? nameOf(e.ticker) : '')} ${esc(e.kind === 'macro' ? e.title : KIND[e.kind])}</span>`;
+  const near = calNear(c.events, t0, t14);
+  const d1 = c.events.filter((e) => e.kind === 'earn' && !earnPast(e) && (e.date === tom || (e.date === t0 && e.hour === 'amc')));
+  const chip = (e) => `<span class="calchip ${e.kind}"><b class="num">${esc(e.date.slice(5).replace('-', '/'))}</b> ${esc(e.ticker ? shortName(e.ticker, nameOf) : '')} ${esc(e.kind === 'macro' ? e.title : KIND[e.kind])}${e.more ? ` <span class="cap">외 ${e.more}일</span>` : ''}</span>`;
   const byDay = {};
   for (const e of c.events) (byDay[e.date] ||= []).push(e);
   return `<section class="card calband"><div class="spread"><h2>다가오는 일 <span class="cap">14일</span></h2><button type="button" class="btn small" id="calBtn" aria-expanded="false">달력 보기</button></div>
     ${d1.map((e) => d1Card(e, nameOf)).join('')}
     <div class="calrow">${near.length ? near.map(chip).join('') : '<span class="cap">14일 안에 없음</span>'}</div>
-    <div id="calBox" hidden><ul class="list">${Object.entries(byDay).map(([d, es]) => `<li><b class="num">${esc(d)}</b> ${es.map((e) => `${esc(e.ticker ? nameOf(e.ticker) : '')} ${esc(e.kind === 'earn' ? `실적 ${HOUR[e.hour] || ''}` : e.kind === 'macro' ? e.title : `다시 볼 날 — ${e.action || ''}`)}`).join(' · ')}</li>`).join('')}</ul><p class="cap">${esc(c.note || '')}</p></div></section>`;
+    <div id="calBox" hidden><ul class="list">${Object.entries(byDay).map(([d, es]) => `<li><b class="num">${esc(d)}</b> ${es.map((e) => `${esc(e.ticker ? shortName(e.ticker, nameOf) : '')} ${esc(e.kind === 'earn' ? `실적 ${HOUR[e.hour] || ''}` : e.kind === 'macro' ? e.title : `다시 볼 날 — ${e.action || ''}`)}`).join(' · ')}</li>`).join('')}</ul><p class="cap">${esc(c.note || '')}</p></div></section>`;
 }
 export function bindCal(box) {
   const b = $('#calBtn', box), x = $('#calBox', box);

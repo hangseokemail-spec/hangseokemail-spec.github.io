@@ -46,6 +46,7 @@ sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import turn_alert as T  # noqa: E402
 import ma_levels as MA  # noqa: E402
+import trigger_axis as AX  # noqa: E402  12/18 한 축 한 방향(협의체 K1~K11)
 
 PORT_NOTE = '포트가 바뀌어 새 판단 전 — 이 계좌에 아직 그 종목·현금이 있는지 먼저 확인'
 
@@ -129,7 +130,7 @@ SAY_DEFAULT = {
     'far': '{lv}까지 {d}% {way} — 지금은 아무것도 안 함. 닿으면: {action}',
     'near': '선까지 {d}%({lv}) — 주문을 미리 준비{plan}. 닿으면 바로: {action}',
     'hit': '선에 닿음({now}) — 지금 할 일: {action}',
-    'past': '선을 {d}% 넘어 더 감({now}) — 안 했으면 지금: {action}. 했으면 더 하지 않음(더 하려면 새 판단)',
+    'past': '선({lv})은 이미 지났고 지금 {now} — 안 했으면 지금: {action}. 했으면 더 하지 않음(더 하려면 새 판단)',  # 12/18 쉬운 말(선과 지금 값을 나란히)
     'back': '발동 뒤 선 밖으로 {d}% 되돌아옴({now}) — 했으면 그대로, 안 했으면 다시 닿을 때: {action}',
     'watch': '코드가 못 재는 조건 — 숫자가 나오면 판단 쪽이 적음. 그때 할 일: {action}',
 }
@@ -446,6 +447,87 @@ def fire_tg(x, m, now_s, rec=None):
             + (f"\n  계좌 비중 {x.get('from_pct')}% → {x.get('to_pct')}%" if x.get('from_pct') is not None and x.get('to_pct') is not None else ''))
 
 
+CLASH = '충돌 — 협의체 중'
+
+
+def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
+    """이번 회차에 울린 트리거(pend=[(x, rec)])를 축마다 묶는다(12/18 협의체 K1·K7·K10).
+    ① 같은 축에서 오늘 반대 방향이 함께 울림(이번 회차 + 오늘 먼저 발동한 것) → 모두 state '충돌 — 협의체 중', 알림 한 번(가족 축 순변화 %p),
+       B에 협의체 일감 한 장. K7 쌍(논리 깨짐 줄이기 ↔ 새 납입 사자)은 충돌이 아니라 ② 로.
+    ② 논리 깨짐 줄이기(thesis)가 울리면 그 축 느린 계좌 새 납입 사자는 '보류'(알림 없음).
+    ③ 같은 축·같은 방향 여러 장 → 알림 한 번(카드 한 장). level low(중간 구간 납입 안내)는 화면에만(알림 없음).
+    축이 없는 트리거는 예전처럼 한 장씩."""
+    byax, solo = {}, []
+    for x, rec in pend:
+        ax = AX.axis_of(x)[0] if AX.axis_of(x)[1] == 'core' else None
+        (byax.setdefault(ax, []) if ax else solo).append((x, rec))
+    fw = None
+    for ax, xs in byax.items():
+        hot = [y for y in trs if isinstance(y, dict) and y not in [a for a, _ in xs] and str(y.get('state') or '') == '발동'
+               and str(y.get('fired_at') or '')[:10] == today and AX.axis_of(y) == (ax, 'core')]
+        allx = [a for a, _ in xs] + hot
+        th = [a for a in allx if AX.dir_of(a) == -1 and a.get('thesis') is True]
+        if th:   # ② K7
+            for y in trs:
+                if (isinstance(y, dict) and AX.axis_of(y)[0] == ax and AX.dir_of(y) == 1 and y.get('funding') == 'new_cash'
+                        and all(AX.is_slow(v) for v in AX.accounts_of(y) or ['?']) and str(y.get('state') or '대기') in ('대기', '발동')):
+                    y.update(state='보류', hold_why=f'같은 축 논리 깨짐 줄이기가 울림({B.stamp(t)}) — 사자 보류(K7)')
+            xs = [(a, r) for a, r in xs if a.get('state') != '보류']
+            allx = [a for a in allx if a.get('state') != '보류']
+        dirs = {AX.dir_of(a) for a in allx} - {0}
+        if dirs == {1, -1}:   # ① K1 — 같은 날 반대 방향
+            fw = fw if fw is not None else AX.family_weights(L)
+            pp, n_new = AX.net_pp(allx, fw)
+            for a in allx:
+                a.update(state=CLASH, clash_at=B.stamp(t), clash_ids=[b.get('id') for b in allx if b is not a])
+            rid = B.alert_id('trigger', f'clash:{ax}', today)
+            n_s, n_b = sum(AX.dir_of(a) == -1 for a in allx), sum(AX.dir_of(a) == 1 for a in allx)
+            net = (f'가족 축 순변화 {pp:+.1f}%p' if pp is not None else '가족 축 순변화 모름') + (f' + 새 납입 {n_new}장(금액 모름)' if n_new else '')
+            rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'clash:{ax}',
+                   'trigger': ','.join(str(a.get('id')) for a in allx), 'level': 'strong', 'loud': True,
+                   'title': f'같은 축에서 사자·줄이자가 함께 울림 — 협의체로',
+                   'push': f'줄이자 {n_s} · 사자 {n_b}가 같은 원인으로 함께 울려 둘 다 멈춤 · {net} · 지금은 아무것도 하지 않음(협의체가 한 방향으로 정함)',
+                   'tg': f'충돌 — {ax} 축 줄이자 {n_s} · 사자 {n_b}\n  둘 다 멈춤(협의체 중) · {net}\n  ' + '\n  '.join(f"{'줄이자' if AX.dir_of(a) == -1 else '사자'} {a.get('account') or ','.join(AX.accounts_of(a))} {a.get('target')}" for a in allx),
+                   'url': '/wealth/#act=clash'}
+            clash.append(rid)
+            if not dry and B.queue_alert(L, rec):
+                fired.append(rid)
+                loud.append(rid)
+                B.task_file(hub, 'b', f'wealth-트리거충돌-{t:%m%d}', f"""# 자산관리사 — 같은 축 트리거가 반대 방향으로 함께 울림 ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 즉시 · 실행: B만
+- 할 때: 바로
+- 모델: top
+- 할 일: 비공개 장부 wealth/triggers.json의 state '{CLASH}' 트리거({len(allx)}장)를 협의체로 한 방향으로 정한다(JUDGE.md 9절 '한 축 한 방향'). 보류·해제·합침 뒤 `judge_lint.py triggers` 막음 0. 알림 id {rid}.
+
+## 막힌 것
+없음
+""", t)
+            continue
+        for d in sorted(dirs or {0}):   # ③ 같은 방향은 한 번
+            grp = [(a, r) for a, r in xs if (AX.dir_of(a) or 0) == d]
+            if not grp:
+                continue
+            send = [(a, r) for a, r in grp if a.get('level') != 'low']
+            if not send:
+                continue   # 중간 구간 납입 안내 — 화면에만
+            if len(send) == 1:
+                solo.append(send[0])
+                continue
+            a0, r0 = send[0]
+            r0 = dict(r0, id=B.alert_id('trigger', f'group:{ax}:{d}', today), trigger=','.join(str(a.get('id')) for a, _ in send),
+                      title=f'같은 원인으로 {len(send)}장이 함께 울림 — {a0.get("target")}',
+                      tg='\n'.join(r.get('tg') or '' for _, r in send))
+            r0['loud'] = any(r.get('loud') for _, r in send)
+            solo.append((a0, r0))
+    for x, rec in solo:
+        if x.get('level') == 'low':
+            continue
+        if not dry and B.queue_alert(L, rec):
+            fired.append(rec['id'])
+            if rec.get('loud'):
+                loud.append(rec['id'])
+
+
 def side_of(x):
     """사기·팔기 — 장부 side가 우선, 없으면 행동 글로 어림."""
     s = x.get('side')
@@ -623,6 +705,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
     fired, repeat, loud, near, stale = [], [], [], [], []
+    pend, rearm, clash = [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
     try:   # 글 release → release_note(장부도 이 회차에 고쳐 씀 — judge_lint와 같은 규칙)
@@ -708,10 +791,14 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 rec['push'] = PORT_NOTE + ' · ' + rec['push']
                 if rec.get('tg'):
                     rec['tg'] = PORT_NOTE + '\n' + rec['tg']
-            if not dry and B.queue_alert(L, rec):
-                fired.append(rid)
-                if rec['loud']:
-                    loud.append(rid)
+            pend.append((x, rec))   # 12/18 — 같은 축은 아래에서 묶어 한 번(K10)·반대 방향이면 충돌(K1)
+        elif st == '보류':   # 12/18 새 상태 — 알림 없음. 다시 볼 조건(rearm)에 닿으면 실행이 아니라 새 판단 일감 한 번
+            rc = x.get('rearm')
+            if isinstance(rc, dict) and rc.get('type') not in (None, 'manual', 'event') and x.get('rearm_hit') is None:
+                hit_r, _ = check(rc, x.get('target'), q)
+                if hit_r:
+                    x['rearm_hit'] = B.stamp(t)
+                    rearm.append(tid)
         elif st == '발동':
             if not px_stale(x.get('target'), q, t.date()):   # 발동 뒤에도 지금 값·단계 말을 새로(지나침·되돌아옴)
                 m = measure(x.get('cond'), x.get('target'), q)
@@ -736,7 +823,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 x['fired_at'] = B.stamp(t)
                 f0 = t.date()
             n = (t.date() - f0).days
-            if 1 <= n <= REPEAT_DAYS and x.get('repeated', {}).get(today) is None and t.hour >= 9:
+            if 1 <= n <= REPEAT_DAYS and x.get('repeated', {}).get(today) is None and t.hour >= 9 and x.get('level') != 'low':   # 납입 안내(low)는 다시 알림 없음
                 rid = B.alert_id('trigger', tid, f'again:{today}')
                 rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'trig:{tid}',
                        'trigger': tid, 'level': x.get('level') or 'strong', 'loud': False,
@@ -748,6 +835,17 @@ def run(L, hub, data, dry=False, t=None, q=None):
                 if not dry and B.queue_alert(L, rec):
                     repeat.append(rid)
                 x.setdefault('repeated', {})[today] = rid
+    group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry)
+    if rearm and not dry:   # 보류 트리거의 다시 볼 조건 — 공개 편지엔 수만
+        B.task_file(hub, 'b', f'wealth-보류재검토-{t:%m%d}', f"""# 자산관리사 — 보류한 트리거 {len(rearm)}개가 다시 볼 조건에 닿음 ({t:%Y-%m-%d})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: b · 급함: 다음 정기 · 실행: B만
+- 할 때: 바로
+- 모델: judge
+- 할 일: 비공개 장부 wealth/triggers.json에서 `rearm_hit`가 오늘인 '보류' 트리거를 협의체로 새로 판단한다(바로 실행하지 않음 — JUDGE.md 9절 '보류'). 결정대로 state를 대기·해제로 바꾸고 `judge_lint.py triggers` 막음 0.
+
+## 막힌 것
+없음
+""", t)
     if loud and not dry:
         B.hq_action_letter(hub, loud, 'trigger_watch', t)
     if stale and not dry:
@@ -780,11 +878,11 @@ def run(L, hub, data, dry=False, t=None, q=None):
             B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
             wrote = True
         write_live_syms(L, hub, trs)
-    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)}'
+    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 충돌 {len(clash)} · 보류 재검토 {len(rearm)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)}'
           f" · 장중 값 {len((q or {}).get('live') or ())} · 장부 {'씀' if wrote else '그대로(시세 칸만 바뀜)'}(이름 안 찍음)")
     if not dry:
         mark_seen(t)
-    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote}
+    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote, 'clash': clash, 'rearm': rearm}
 
 
 def main():

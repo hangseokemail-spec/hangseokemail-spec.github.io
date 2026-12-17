@@ -12,9 +12,16 @@
   - 트리거 cond가 글이거나 type이 없음(코드가 잴 수 없어 영영 안 울림 — trigger_watch.py 머리의 모양으로)
   - 옛 이름(아래 OLD_NAMES — JUDGE.md '옛 이름 금지 목록')이 글에 있음(기록 칸 port_changes·port_checks·history는 안 봄)
   - 앞 판의 headline·do_now·stocks.me를 그대로 베낌(그 순간 상태로 새로 써야 함)
+  - (12/18 석스님 "사자, 팔자가 한꺼번에 오면 이상한거 아냐??" — 협의체 결정) 장부 전체와 맞춰 본 축 규칙(trigger_axis.lint):
+    같은 축 반대 방향 구간 겹침(L2) · 느린 계좌 중간·바닥 가격 매도(L4·L5) · 느린 계좌 사자는 새 납입(L6·L7) · 가족 띠(L8)
+    · 같은 조건 여러 장(L9 — 묶음 한 장) · 합침 꼬임(L10) · '옮기자' 모양(L12) · 빈 상태·계좌(L13) · 어려운 말(L16).
+    막음이 있으면 장부에 쓰지 않고 협의체 안건으로 돌린다. --fix는 대상으로 알 수 있는 axis·axis_dir를 채운다.
 출력에 종목·숫자를 찍지 않는다.
 """
 import argparse, json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trigger_axis as AX  # noqa: E402  12/18 한 축 한 방향(협의체 K1~K11·린트 L1~L18)
 
 OLD_NAMES = ('바벨', '편집장 포트', '공격 강화', '방어 보강', 'MDD 낮추기', '깨짐')
 SKIP_KEYS = ('port_changes', 'port_checks', 'history', 'changed', 'changed_auto', 'prev', 'id', 'file')
@@ -167,12 +174,34 @@ def copied(j, prev):
     return out
 
 
-def check(j, scope=None, prev=None):
+def axis_check(new, ledger=None, fix=False):
+    """새 트리거(new)를 장부 전체와 합쳐 축 린트 — 새 id가 낀 막음만. → (고친 것, 막음, 경고 수)."""
+    fixed = [f'{x.get("id")} {k}' for x in new for k in (AX.fix_axis(x) if fix else [])]
+    allx = list(new)
+    ref, fw = {}, None
+    if ledger:
+        try:
+            with open(os.path.join(ledger, 'wealth', 'triggers.json'), encoding='utf-8') as f:
+                old = trig_list(json.load(f))
+        except (OSError, ValueError):
+            old = []
+        mine = {x.get('id') for x in new}
+        allx = [x for x in old if x.get('id') not in mine] + list(new)
+        ref, fw = AX.ref_from_ma(ledger), AX.family_weights(ledger)
+    b, w = AX.lint(allx, ref, fw, only={x.get('id') for x in new} if ledger else None)
+    return fixed, b, len(w)
+
+
+def check(j, scope=None, prev=None, ledger=None):
     """→ (고친 것, 막는 것)."""
     fixed = normalize(j, scope)
     block = [f'옛 이름: {w}' for w in old_names(j)]
     block += [f'앞 판 베낌: {k}' for k in copied(j, prev)]
     block += [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
+    if trig_list(j):
+        f2, b2, _ = axis_check(trig_list(j), ledger, fix=True)
+        fixed += f2
+        block += b2
     return fixed, block
 
 
@@ -182,13 +211,22 @@ def main():
     ap.add_argument('file')
     ap.add_argument('--scope', default=None, help='계좌 id 또는 all (없으면 파일이 든 폴더 이름)')
     ap.add_argument('--prev', default=None)
+    ap.add_argument('--ledger', default=None, help='장부 뿌리 — 판단의 새 트리거를 장부 전체와 맞춰 봄(축 린트)')
     ap.add_argument('--fix', action='store_true')
     a = ap.parse_args()
     with open(a.file, encoding='utf-8') as f:
         j = json.load(f)
     if a.cmd == 'triggers':   # 장부 wealth/triggers.json 통째로 — 판단 세션이 트리거를 쓴 뒤
         fixed = [y for x in trig_list(j) for y in fix_trigger(x)]
+        fixed += [f'{x.get("id")} {k}' for x in trig_list(j) for k in (AX.fix_axis(x) if a.fix else [])]
         block = [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
+        L = a.ledger or os.path.dirname(os.path.dirname(os.path.abspath(a.file)))
+        b2, w2 = AX.lint(trig_list(j), AX.ref_from_ma(L), AX.family_weights(L))
+        block += b2
+        if w2:
+            n3 = sum(1 for x in w2 if x.startswith('L3'))
+            rest = ', '.join(x for x in w2 if not x.startswith('L3')) or '-'
+            print(f"경고 {len(w2)}: {rest}" + (f' · 빠른·느린 계좌 사이 반대 방향(L3) {n3}' if n3 else ''))
         if a.fix and fixed:
             with open(a.file, 'w', encoding='utf-8') as f:
                 json.dump(j, f, ensure_ascii=False, indent=1)
@@ -199,7 +237,7 @@ def main():
     if a.prev:
         with open(a.prev, encoding='utf-8') as f:
             prev = json.load(f)
-    fixed, block = check(j, scope, prev)
+    fixed, block = check(j, scope, prev, a.ledger)
     if a.fix and fixed:
         with open(a.file, 'w', encoding='utf-8') as f:
             json.dump(j, f, ensure_ascii=False, indent=1)

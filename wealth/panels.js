@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261216a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261216a';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218a';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261218a';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261215a';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261218a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,9 +49,11 @@ const firstLine = (s) => { const t = txt(s).split(/[—]/).slice(1).join('—').
 
 /* ------------------------------------------------------------------ 트리거 공통 */
 export const trigAcc = (t) => t.account || (String(t.action || '').match(/\ba(\d{1,2})\b/) || [])[0] || null;
-export const trigsFor = (sc) => arr(BOOK.data?.triggers).filter((t) => sc === 'all' || !trigAcc(t) || trigAcc(t) === sc);
+/* 12/18 묶음 트리거(accounts·children)는 그 계좌들 모두에서 보임 */
+const accsOf = (t) => (Array.isArray(t.accounts) && t.accounts.length ? t.accounts.map(String) : trigAcc(t) ? [trigAcc(t)] : []);
+export const trigsFor = (sc) => arr(BOOK.data?.triggers).filter((t) => sc === 'all' || !accsOf(t).length || accsOf(t).includes(sc));
 function sideOf(t) {
-  if (t.side === 'buy' || t.side === 'sell') return t.side;
+  if (t.side === 'buy' || t.side === 'sell' || t.side === 'switch') return t.side;
   const a = String(t.action || '');
   if (/→|줄|팔|뺀|정리|절반/.test(a) && !/담|산다|사기|더 사/.test(a)) return 'sell';
   return a ? 'buy' : null;
@@ -67,7 +69,7 @@ const isOpen = (t) => !t.state || t.state === '대기';
 function condTxt(c) {
   if (!c || typeof c !== 'object') return txt(c);
   const v = c.value;
-  return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: (/^(<=|<|le|이하)$/.test(c.op || '') ? (+v === 0 ? `${c.ma}일선까지 내려오면` : `${c.ma}일선 ${+v > 0 ? '위 ' + v + '% 안으로' : '아래 ' + Math.abs(v) + '%까지'} 내려오면`) : (+v === 0 ? `${c.ma}일선 위로 올라서면` : `${c.ma}일선 ${+v > 0 ? '위 ' + v + '%' : '아래 ' + Math.abs(v) + '%'} 위로 올라서면`)), from_high: `52주 고점 −${v}% 이상`, indicator: c.what || `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상`, manual: c.text })[c.type] || txt(c);
+  return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: `${+v === 0 ? `${c.ma}일선` : `${c.ma}일선보다 ${Math.abs(v)}% ${+v < 0 ? '낮은' : '높은'} 선`} ${/^(<=|<|le|이하)$/.test(c.op || '') ? '아래로 내려오면' : '위로 올라오면'}`,   /* 12/18 쉬운 말 — '아래 15% 위로' 대신 */ from_high: `52주 고점 −${v}% 이상`, indicator: c.what || `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상`, manual: c.text })[c.type] || txt(c);
 }
 /* 트리거 글 한 줄 — 이름표(없으면 조건)에 'N일선'이 있으면 선 가격·현재가와의 차이를 끼움(12/14) */
 const labOf = (t) => maNote(t.label || condTxt(t.cond), t.target);
@@ -489,23 +491,50 @@ export function howTxt(t) {
   if (st.st === 'hit' || st.st === 'past') return `선 닿음${st.d ? ` · ${st.d.toFixed(1)}% 넘음` : ''}${at}`;
   return d < 0 ? `${Math.abs(d).toFixed(1)}% 더 내리면${at}` : d > 0 ? `${d.toFixed(1)}% 더 오르면${at}` : `지금 선 위${at}`;
 }
-const SAY = (t) => (sideOf(t) === 'sell' ? '줄이자' : sideOf(t) === 'buy' ? '사자' : '확인');
+const SAY = (t) => (t.state === CLASH ? '충돌' : sideOf(t) === 'switch' ? '옮기자' : sideOf(t) === 'sell' ? '줄이자' : sideOf(t) === 'buy' ? (t.level === 'low' ? '납입 안내' : '사자') : '확인');
+/* 12/18 석스님 "사자, 팔자가 한꺼번에 오면 이상한거 아냐??" — 협의체 결정(JUDGE.md 9절 '한 축 한 방향'): 같은 원인은 카드 한 장(원인 한 줄 + 계좌별 할 일 표 + 방향 하나) */
+const CLASH = '충돌 — 협의체 중';
+const AXNAME = { SOXX: '반도체 지수(SOXX)', SMH: '반도체 ETF(SMH)', QQQ: '나스닥100(QQQ)', CIBR: '사이버보안 ETF(CIBR)', SPY: 'S&P500(SPY)' };
+const tickK = (k) => (String(k || '').split(':').pop().match(/^[A-Za-z0-9.^-]+/) || [''])[0];
+export function plainCause(t, nm, ahead = false) {
+  const c = t.cond || {}, m = mOf(t), cur = curK(t.target), v = +c.value, who = AXNAME[tickK(t.target)] || nm || t.target || '';
+  const lv = m.level != null ? `(${fmtPrice(m.level, cur)})` : '', now = m.now != null ? ` — 지금 ${fmtPrice(m.now, cur)}` : '';
+  if (c.type === 'ma_gap') return `${who}: ${v === 0 ? `${c.ma}일선${lv}` : `${c.ma}일선보다 ${Math.abs(v)}% ${v < 0 ? '낮은' : '높은'} 선${lv}`} ${zoneUp(c) ? (ahead ? '위로 올라오면' : '위로 올라옴') : (ahead ? '아래로 내려가면' : '아래로 내려감')}${now}`;
+  if (c.type === 'price_above') return `${who}: ${fmtPrice(v, cur)} 위로 올라옴${now}`;
+  if (c.type === 'price_below') return `${who}: ${fmtPrice(v, cur)} 아래로 내려감${now}`;
+  if (c.type === 'from_high') return `${who}: 1년 고점보다 ${v}% 넘게 내려감${now}`;
+  return `${who}: ${maNote(condTxt(c), t.target)}`;
+}
+const causeKey = (t) => (t.state === CLASH ? `clash|${t.axis || ''}` : `${t.axis || tickK(t.target)}|${JSON.stringify(t.cond || {})}|${sideOf(t)}`);
+const accRows = (L) => L.flatMap((t) => (Array.isArray(t.children) && t.children.length ? t.children.map((r) => ({ t, a: r.account, what: `${r.target || t.target} ${r.from_pct ?? ''}%→${r.to_pct ?? ''}%` })) : [{ t, a: accsOf(t).join('·') || '–', what: txt(t.action) }]));
+function causeCard(L, nm, hold) {
+  const t0 = L[0], clash = t0.state === CLASH, dirs = new Set(L.map(sideOf)), dir = clash ? '충돌' : dirs.size > 1 ? '옮기자' : SAY(t0);
+  const rows = accRows(L);
+  return `<div class="fire${clash ? ' clash' : ''}"><b class="say ${clash ? 'warn' : sideOf(t0)}">${esc(dir)}</b> ${esc(plainCause(t0, nm(t0), hold && !isFired(t0)))}${t0.fired_value && !hold ? ` <span class="cap">(발동 때 ${esc(t0.fired_value)})</span>` : ''}
+    ${clash ? '<p class="sub">같은 원인으로 사자·줄이자가 함께 울려 <b>둘 다 멈췄어요</b> — 협의체가 한 방향으로 정할 때까지 아무것도 하지 않아요.</p>' : ''}${t0.level === 'low' ? '<p class="cap">중간 구간 — 새로 넣는 돈만, 가진 것은 팔지 않음(푸시 없이 여기만)</p>' : ''}
+    <table class="ht"><thead><tr><th>계좌</th><th>할 일</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.a)}</b>${clash ? ` <span class="cap">${esc(SAY({ ...r.t, state: '' }))}</span>` : ''}</td><td>${esc(r.what)}</td></tr>`).join('')}</tbody></table>
+    ${hold ? `<p class="sub">다시 볼 때: ${esc(txt(t0.release_note) || t0.council_1218?.재검토 || txt(t0.rearm) || '새 판단에서')}${t0.hold_why ? ` <span class="cap">${esc(t0.hold_why)}</span>` : ''}</p>` : L.length === 1 && !clash ? sayLine(t0) : ''}</div>`;
+}
 const priceOf = (t) => { const m = mOf(t); return t.cond?.type === 'price_range' ? [m.lo, m.hi] : m.level != null ? [m.level] : []; };
 export function actTab(sc, { nameOf }) {
   const T = trigsFor(sc);
   if (!T.length) return '<section class="card"><h2>행동 요령</h2><p class="sub">걸어 둔 트리거가 없어요. 판단에서 "이 구간이면 이렇게"가 나오면 여기에 모여요.</p></section>';
   const nm = (t) => (hasT(t.target) ? nameOf(t.target) : t.target || '');
-  const hot = T.filter((t) => isFired(t) && !/^auto_done|^done|^skip/.test(lastAction(t.id)?.choice || ''));
+  const hot = T.filter((t) => (isFired(t) || t.state === CLASH) && !/^auto_done|^done|^skip/.test(lastAction(t.id)?.choice || ''));
+  const held = T.filter((t) => t.state === '보류');
   const open = T.filter(isOpen);
-  const past = T.filter((t) => !isOpen(t) && !hot.includes(t));
+  const past = T.filter((t) => !isOpen(t) && !hot.includes(t) && !held.includes(t) && t.state !== '대체됨');
+  const groups = (L) => { const g = new Map(); for (const t of L) { const k = causeKey(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); } return [...g.values()]; };
+  const hotG = groups(hot);
   const withD = open.filter((t) => distOf(t) != null);
   const sells = withD.filter((t) => sideOf(t) === 'sell').sort((a, b) => distOf(b) - distOf(a));
   const buys = withD.filter((t) => sideOf(t) !== 'sell').sort((a, b) => distOf(b) - distOf(a));
   const rung = (t, cls) => `<li class="${cls}"><a href="#act=${esc(t.target)}" data-go="${esc(t.target)}"><b class="say">${SAY(t)}</b> <b>${esc(nm(t))}</b> <span class="num" data-lh="${esc(t.id)}">${howTxt(t)}</span> ${stagePill(t)} <span class="cap">${esc(labOf(t))}</span>${flagTag(t)}</a></li>`;
   const byT = {}; for (const t of open) (byT[t.target] ||= []).push(t);
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
-  return `${hot.length ? `<section class="fireband" role="alert"><h2>지금 울린 트리거 ${hot.length}</h2>${hot.map((t) => { const la = lastAction(t.id); return `<div class="fire"><b class="say ${sideOf(t)}">${SAY(t)}</b> <b>${esc(nm(t))}</b> — ${esc(maNote(condTxt(t.cond), t.target))}${t.fired_value ? ` (발동 때 ${esc(t.fired_value)})` : ''}<br>${sayLine(t)}${t.if_not ? `<br><span class="sub">안 하면: ${esc(t.if_not)}</span>` : ''}
-      <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 전략실이 자동으로 확인해 채점해요(물어보지 않음 — 다른 종목을 사도 그대로 기록)'}</p>${sideOf(t) !== 'sell' ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}</div>`; }).join('')}</section>` : ''}
+  return `${hot.length ? `<section class="fireband" role="alert" id="t-clash"><h2>지금 울린 트리거 ${hotG.length}${hotG.length !== hot.length ? ` <span class="cap">(${hot.length}장을 원인별로 묶음)</span>` : ''}</h2>${hotG.map((L) => { const t = L[0], la = lastAction(t.id); return `${causeCard(L, nm, false)}${t.if_not ? `<p class="sub">안 하면: ${esc(t.if_not)}</p>` : ''}
+      <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 전략실이 자동으로 확인해 채점해요(물어보지 않음 — 다른 종목을 사도 그대로 기록)'}</p>${sideOf(t) === 'buy' && t.state !== CLASH ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}`; }).join('')}</section>` : ''}
+    ${held.length ? `<section class="card"><h2>보류 — 지금은 하지 않음 <span class="cap">${held.length}</span></h2>${groups(held).map((L) => causeCard(L, nm, true)).join('')}</section>` : ''}
     <section class="card ladder"><h2>사다리 — 지금 값에서 각 선까지</h2>
       <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>
       <p class="cap">위 빨강 = 줄이자, 아래 초록 = 사자. 거리·단계·말은 장중 1분마다 지금 값으로 다시 재요(기다림 → 준비(3% 안) → 지금(선 닿음) → 지나침). 알림은 미리 보내지 않고, 선에 닿는 순간 앱·텔레그램으로 할 일까지 보내요.</p></section>

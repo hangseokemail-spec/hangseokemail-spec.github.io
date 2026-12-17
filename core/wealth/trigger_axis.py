@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""트리거 축·충돌 규칙 (2026-12-18 석스님 "사자, 팔자가 한꺼번에 오면 이상한거 아냐?? 행동요령 로직 수정 요망" — 협의체 결정 K1~K11·린트 L1~L18).
+
+정본: 비공개 장부 wealth/council-out/20261218-trigger-logic/decision.md · 원칙 요약 JUDGE.md 9절 '한 축 한 방향'.
+쓰는 곳: judge_lint.py triggers(만들 때 막기) · trigger_watch.py(같은 날 반대 방향 묶음 알림·보류·다시 볼 조건) · 화면 wealth/panels.js(카드 한 장).
+
+  - 축(axis): 같은 기초 묶음. 반도체 = SOXX·SMH·390390·381180(핵심, 노출 1). 개별주 MU·NVDA·AMD·AVGO·TSM·MRVL은 넓은 묶음(경고만).
+  - 계좌 등급: 빠른 = a1 하나, 느린 = a2~a9.
+  - 충돌은 '같은 날'이 아니라 조건 구간(축 기준 지수 가격)의 겹침 + 기간 겹침 + 방향 반대. 구간으로 못 바꾸면 겹치는 것으로 본다.
+출력에 종목·비중을 찍지 않는다(id·규칙 번호만) — 공개 저장소 코드.
+"""
+import datetime as dt
+import json
+import os
+import re
+
+AXES = {'semi': {'core': ('SOXX', 'SMH', '390390', '381180'), 'wide': ('MU', 'NVDA', 'AMD', 'AVGO', 'TSM', 'MRVL'), 'index': 'SOXX'}}
+FAST = ('a1',)
+SLOW = tuple(f'a{i}' for i in range(2, 10))
+LIVE = ('대기', '발동')
+PRICE_CONDS = ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high')
+FAMILY_BAND_HI = 38.0     # 느린 가족 계좌 합산 축 비중 문(사자만 막음) — 첫 값(decision.md 남은 것)
+ACCOUNT_CAP = 40.0
+TOP_GAP, BOTTOM_GAP, BOTTOM_DD, TOP_SCORE = 15.0, -20.0, 40.0, 85.0
+BAD_SAY = re.compile(r'아래.*위로|넘어 더 감')
+
+
+def tick(s):
+    """'KRX:390390' · 'MU 실적(한국 …)' → '390390' · 'MU'."""
+    m = re.match(r'[A-Za-z0-9.^-]+', str(s or '').split(':')[-1].strip())
+    return m.group(0).upper() if m else ''
+
+
+def axis_of(x):
+    """→ (축, 'core'|'wide') 또는 (None, None). 장부 axis 칸이 우선, 없으면 대상(target) 종목으로(행동 글은 안 봄 — 옮기기 글에 축 종목이 섞여 헛 충돌)."""
+    if x.get('axis') in AXES:
+        return x['axis'], 'core'
+    for ax, d in AXES.items():
+        if tick(x.get('target')) in d['core']:
+            return ax, 'core'
+        if tick(x.get('target')) in d['wide']:
+            return ax, 'wide'
+    return None, None
+
+
+def dir_of(x):
+    """축 방향 +1(늘림)·−1(줄임)·0(같은 계좌 안 옮기기·확인)."""
+    v = x.get('axis_dir')
+    if v in (1, -1, 0):
+        return v
+    s = x.get('side')
+    return {'buy': 1, 'sell': -1}.get(s, 0)
+
+
+def accounts_of(x):
+    a = x.get('accounts')
+    if isinstance(a, list) and a:
+        return [str(v) for v in a]
+    return [str(x['account'])] if x.get('account') else []
+
+
+def is_slow(a):
+    return str(a) in SLOW
+
+
+def fix_axis(x):
+    """축 칸 채우기(--fix) — 대상·행동으로 알 수 있으면 axis·axis_dir를 적는다. 고친 칸 이름 목록."""
+    if not isinstance(x, dict):
+        return []
+    ax, kind = axis_of(x)
+    out = []
+    if ax and kind == 'core':
+        if 'axis' not in x:
+            x['axis'] = ax
+            out.append('axis')
+        if 'axis_dir' not in x and x.get('side') in ('buy', 'sell', 'switch'):
+            x['axis_dir'] = dir_of(x)
+            out.append('axis_dir')
+    return out
+
+
+# ───────────── 조건 → 축 기준 지수 가격 구간 ─────────────
+def interval(x, ref=None):
+    """조건을 축 기준 지수(SOXX) 가격 구간 (lo, hi)로. 못 바꾸면 None(= 겹치는 것으로 침).
+    ref = {'ma': {50: 값, 200: 값}, 'high': 52주 고점} — 없으면 이평·고점 조건은 None."""
+    c = x.get('cond') if isinstance(x.get('cond'), dict) else None
+    ax, _ = axis_of(x)
+    if not c or not ax or tick(x.get('target')) != AXES[ax]['index']:
+        return None
+    ty, v = c.get('type'), c.get('value')
+    ref = ref or {}
+    try:
+        if ty == 'price_below':
+            return (float('-inf'), float(v))
+        if ty == 'price_above':
+            return (float(v), float('inf'))
+        if ty == 'price_range':
+            return (float(c['lo']), float(c['hi']))
+        if ty == 'ma_gap':
+            ma = (ref.get('ma') or {}).get(int(c.get('ma') or 200))
+            if ma is None:
+                return None
+            lv = float(ma) * (1 + float(v) / 100)
+            return (lv, float('inf')) if str(c.get('op', '>=')) in ('>=', '>', 'ge', '이상') else (float('-inf'), lv)
+        if ty == 'from_high':
+            hi = ref.get('high')
+            return None if hi is None else (float('-inf'), float(hi) * (1 - float(v) / 100))
+    except (TypeError, ValueError, KeyError):
+        return None
+    return None
+
+
+def _overlap(a, b):
+    if a is None or b is None:
+        return True
+    return max(a[0], b[0]) <= min(a[1], b[1])
+
+
+def _span(x):
+    s = str(x.get('made') or '')[:10] or '0000-00-00'
+    e = str(x.get('until') or '')[:10] or '9999-12-31'
+    return s, e
+
+
+def _period_overlap(a, b):
+    (s1, e1), (s2, e2) = _span(a), _span(b)
+    return max(s1, s2) <= min(e1, e2)
+
+
+def conflicts(trs, ref=None, only=None):
+    """K1·K2 — 살아 있는 트리거 쌍 중 같은 축·반대 방향·기간 겹침·구간 겹침.
+    → [(id1, id2, '차단'|'경고')]. only = 새로 만든 id 집합(있으면 그 id가 낀 쌍만)."""
+    live = [x for x in trs if isinstance(x, dict) and (x.get('state') or '대기') in LIVE and axis_of(x)[0]]
+    out = []
+    for i, a in enumerate(live):
+        for b in live[i + 1:]:
+            if only and a.get('id') not in only and b.get('id') not in only:
+                continue
+            if axis_of(a)[0] != axis_of(b)[0] or dir_of(a) * dir_of(b) != -1:
+                continue
+            s_, b_ = (a, b) if dir_of(a) == -1 else (b, a)
+            if s_.get('thesis') is True and b_.get('funding') == 'new_cash':
+                continue   # K7 — 논리 깨짐 줄이기가 울리면 감시가 그 축 새 납입 사자를 보류로 돌림(겹쳐도 한 방향)
+            if not _period_overlap(a, b) or not _overlap(interval(a, ref), interval(b, ref)):
+                continue
+            A, Bc = accounts_of(a), accounts_of(b)
+            same = bool(set(A) & set(Bc))
+            both_slow = A and Bc and all(is_slow(v) for v in A + Bc)
+            wide = 'wide' in (axis_of(a)[1], axis_of(b)[1])
+            out.append((a.get('id'), b.get('id'), '차단' if (same or both_slow) and not wide else '경고'))
+    return out
+
+
+def regime_of(cond):
+    """트리거 조건선이 어느 구간인가(K3) — 모르면 None."""
+    if not isinstance(cond, dict):
+        return None
+    ty, v = cond.get('type'), cond.get('value')
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        return None
+    if ty == 'ma_gap' and int(cond.get('ma') or 200) == 200:
+        return 'top' if v >= TOP_GAP else 'bottom' if v <= BOTTOM_GAP else 'mid'
+    if ty == 'from_high':
+        return 'bottom' if v >= BOTTOM_DD else 'mid'
+    if ty == 'indicator' and str(cond.get('what') or cond.get('key') or '') == 'top_score':
+        return 'top' if v >= TOP_SCORE else 'mid'
+    return None
+
+
+# ───────────── 가족 축 비중(장부 db/daily 가장 새 날 — 느린 계좌만, 원화) ─────────────
+def family_weights(L, ax='semi'):
+    """→ {'family': %, 'acct': {계좌: %}, 'value': {계좌: 평가액}, 'date': 날짜} 또는 None. 값이 없으면 None(0으로 치지 않음)."""
+    d = os.path.join(L, 'wealth', 'db', 'daily')
+    try:
+        f = sorted(n for n in os.listdir(d) if n.endswith('.json'))[-1]
+        with open(os.path.join(d, f), encoding='utf-8') as fh:
+            j = json.load(fh)
+    except (OSError, IndexError, ValueError):
+        return None
+    core = AXES[ax]['core']
+    acct, val, tot, axv = {}, {}, 0.0, 0.0
+    for aid, a in (j.get('accounts') or {}).items():
+        if not is_slow(aid) or not isinstance(a, dict):
+            continue
+        rows = a.get('holdings') or []
+        v = sum(float(r.get('value') or 0) for r in rows if isinstance(r, dict))
+        s = sum(float(r.get('value') or 0) for r in rows if isinstance(r, dict) and tick(r.get('ticker')) in core)
+        cash = a.get('cash')
+        if isinstance(cash, dict):
+            v += sum(float(c or 0) for k, c in cash.items() if str(k).upper() in ('KRW', 'KRW_CASH', 'CASH'))
+        if v <= 0:
+            continue
+        acct[aid], val[aid] = round(s / v * 100, 1), v
+        tot, axv = tot + v, axv + s
+    if tot <= 0:
+        return None
+    return {'family': round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5]}
+
+
+def net_pp(xs, fw):
+    """같은 원인으로 울린 트리거들의 가족 축 순변화(%p) — 기존 보유를 덜거나 더하는 칸(from_pct·to_pct, 묶음은 children)만.
+    새 납입(funding=new_cash)은 금액을 몰라 따로 셈. → (순변화 %p 또는 None, 새 납입 장 수)."""
+    if not fw:
+        return None, 0
+    tot = sum(fw['value'].values())
+    s, n_new, known = 0.0, 0, False
+    for x in xs:
+        if x.get('funding') == 'new_cash':
+            n_new += 1
+            continue
+        rows = x.get('children') if isinstance(x.get('children'), list) and x['children'] else [x]
+        for r in rows:
+            a, f, t_ = str(r.get('account') or x.get('account') or ''), r.get('from_pct'), r.get('to_pct')
+            if a not in fw['value'] or f is None or t_ is None:
+                continue
+            try:
+                s += (float(t_) - float(f)) / 100 * fw['value'][a]
+                known = True
+            except (TypeError, ValueError):
+                pass
+    return (round(s / tot * 100, 1) if known else None), n_new
+
+
+# ───────────── 린트(L1~L18 중 코드로 잴 수 있는 것) ─────────────
+def lint(trs, ref=None, fw=None, only=None):
+    """→ (막음 목록, 경고 목록) — 글은 'L번호 id(…)'만(종목·비중 없음). only = 새로 만든 id 집합."""
+    block, warn = [], []
+    ids = {x.get('id'): x for x in trs if isinstance(x, dict)}
+    mine = (lambda x: x.get('id') in only) if only else (lambda x: True)
+    for x in trs:
+        if not isinstance(x, dict) or not mine(x):
+            continue
+        tid, st = x.get('id'), x.get('state') or ''
+        alive = st in LIVE or st == '보류'
+        ax, kind = axis_of(x)
+        accs, d = accounts_of(x), dir_of(x)
+        slow = bool(accs) and all(is_slow(a) for a in accs)
+        c = x.get('cond') if isinstance(x.get('cond'), dict) else {}
+        if st == '보류' and isinstance(x.get('rearm'), dict) and x['rearm'].get('type') != 'manual':
+            c = x['rearm']   # 보류는 다시 볼 조건이 실제 문턱
+        if not st or (not accs and alive and ax):
+            block.append(f'L13 {tid}(상태·계좌 빈칸)')
+        if x.get('merged_into'):
+            p = ids.get(x['merged_into'])
+            if not p or p is x or p.get('merged_into') or st != '대체됨':
+                block.append(f'L10 {tid}(합침 꼬임)')
+        if isinstance(x.get('children'), list) and x['children'] and (x.get('from_pct') is not None or x.get('to_pct') is not None):
+            block.append(f'L10 {tid}(묶음에 따로 숫자)')
+        if isinstance(x.get('children'), list) and '절반' in str(x.get('action') or ''):
+            for r in x['children']:
+                try:
+                    if abs(float(r['to_pct']) - float(r['from_pct']) / 2) > 0.3:
+                        warn.append(f'L11 {tid}(절반과 표 숫자 다름)')
+                        break
+                except (KeyError, TypeError, ValueError):
+                    pass
+        if st == '보류' and not x.get('rearm') and not x.get('release_note'):
+            warn.append(f'L18 {tid}(보류에 다시 볼 조건 없음)')
+        for k in ('say', 'label'):
+            v = x.get(k)
+            if BAD_SAY.search(json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else str(v or '')):
+                block.append(f'L16 {tid}(어려운 말 — "무엇이 · 어느 선(가격)을 · 어느 쪽으로 — 지금 값")')
+        if not alive or not ax:
+            continue
+        if kind == 'core' and ('axis' not in x or 'axis_dir' not in x):
+            block.append(f'L1 {tid}(축 칸 빠짐 — --fix로 채움)')
+        if slow and d == -1 and c.get('type') in PRICE_CONDS and x.get('thesis') is not True:
+            if c.get('type') == 'ma_gap' and int(c.get('ma') or 0) == 50:
+                block.append(f'L5 {tid}(느린 계좌 50일선 매도)')
+            if regime_of(c) != 'top':
+                block.append(f'L4 {tid}(느린 계좌 가격 매도는 꼭지에서만)')
+        if slow and d == 1:
+            if x.get('funding') != 'new_cash':
+                block.append(f'L6 {tid}(느린 계좌 사자는 새 납입)')
+            rg = x.get('regime') or regime_of(c)
+            if rg == 'top':
+                block.append(f'L7 {tid}(꼭지 구간 사자)')
+            elif rg == 'mid' and (x.get('level') or 'strong') != 'low':
+                block.append(f'L7 {tid}(중간 구간 사자는 level low)')
+            if st in LIVE and fw is not None:
+                a = accs[0]
+                over = fw['family'] > FAMILY_BAND_HI
+                try:
+                    cap = fw['acct'].get(a) is None or fw['acct'][a] + max(0.0, float(x.get('to_pct') or 0) - float(x.get('from_pct') or fw['acct'][a])) > ACCOUNT_CAP
+                except (TypeError, ValueError):
+                    cap = False
+                if over or cap:
+                    block.append(f'L8 {tid}(가족 띠·계좌 상한 — 보류여야 함)')
+        if x.get('side') == 'switch' and isinstance(x.get('legs'), list):
+            la = {str(g.get('account') or x.get('account')) for g in x['legs'] if isinstance(g, dict)}
+            if len(la) > 1 or x.get('axis_delta_pp') is None:
+                block.append(f'L12 {tid}(옮기자는 한 계좌 안·순변화 칸)')
+    # L9 같은 원인·같은 방향 여러 장(묶음 한 장 — K8)
+    seen = {}
+    for x in trs:
+        if not isinstance(x, dict) or (x.get('state') or '대기') not in LIVE or not axis_of(x)[0]:
+            continue
+        c = x.get('cond') if isinstance(x.get('cond'), dict) else {}
+        ck = x.get('cause_key') or (tick(x.get('target')), c.get('type'), c.get('ma'), c.get('op'), c.get('value'))
+        if (c.get('type') in ('manual', 'event') and not x.get('cause_key')) or dir_of(x) == 0:
+            continue   # 글·사건 조건과 확인·옮기기는 묶음 판정 안 함
+        k = (axis_of(x)[0], json.dumps(ck, ensure_ascii=False), dir_of(x), x.get('funding') or '')
+        seen.setdefault(k, []).append(x)
+    for k, xs in seen.items():
+        if len(xs) >= 2 and not k[1].startswith('"') and (not only or any(x.get('id') in only for x in xs)):
+            block.append(f"L9 {','.join(str(x.get('id')) for x in xs)}(같은 조건 여러 장 — 묶음 한 장)")
+    for a, b, lv in conflicts(trs, ref, only):
+        (block if lv == '차단' else warn).append(f'{"L2" if lv == "차단" else "L3"} {a}↔{b}(같은 축 반대 방향 겹침)')
+    return block, warn
+
+
+def ref_from_ma(L, ax='semi'):
+    """장부 wealth/ma_levels.json(서버 wealth-ma-levels) → 축 기준 지수의 {'ma': {50: 선, 200: 선}, 'high': None}. 없으면 {}."""
+    try:
+        with open(os.path.join(L, 'wealth', 'ma_levels.json'), encoding='utf-8') as fh:
+            r = (json.load(fh).get('tickers') or {}).get(AXES[ax]['index']) or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+    ma = {}
+    for k in (50, 200):
+        v = ((r.get('ma') or {}).get(str(k)) or {}).get('level')
+        if v is not None:
+            ma[k] = float(v)
+    return {'ma': ma, 'high': r.get('high_52w')}
+
+
+def today_kst():
+    return (dt.datetime.utcnow() + dt.timedelta(hours=9)).date().isoformat()

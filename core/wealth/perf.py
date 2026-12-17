@@ -24,7 +24,7 @@
 wealth/model/summary.json · wealth/model/pending.jsonl(추천만, 아직 안 삼). 매 회차 장부 첫날부터 다시 계산해 통째로 씀 —
 한 번 빠져도 다음 회차에 빠진 날까지 채워짐. 공개 허브에는 아무것도 안 쓰고 출력에 종목·비중·금액을 찍지 않는다.
 """
-import argparse, datetime as dt, glob, json, os, sys
+import argparse, datetime as dt, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -537,7 +537,8 @@ def calendar(L, hub, today=None, days=30):
     for g in trg:
         u = str(g.get('until') or '')[:10]
         if u and t0.isoformat() <= u <= t1.isoformat():
-            ev.append({'date': u, 'kind': 'trigger', 'ticker': str(g.get('target') or '').split(':')[-1], 'id': g.get('id'),
+            tk_ = re.match(r'[A-Za-z0-9.^-]+', str(g.get('target') or '').split(':')[-1].strip())   # 12/18 'MU 실적(…)' 같은 글 대상 → 'MU'
+            ev.append({'date': u, 'kind': 'trigger', 'ticker': tk_.group(0) if tk_ else str(g.get('target') or ''), 'id': g.get('id'),
                        'title': '트리거 다시 볼 날', 'action': g.get('action')})
     ev.sort(key=lambda e: (e['date'], {'earn': 0, 'macro': 1, 'trigger': 2}.get(e['kind'], 3)))
     return {'v': 1, 'made': B.stamp(), 'today': t0.isoformat(), 'days': days, 'events': ev,
