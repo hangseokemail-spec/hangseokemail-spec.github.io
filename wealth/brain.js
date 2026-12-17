@@ -27,9 +27,25 @@ function parseLoose(txt) {
   try { return JSON.parse(raw); } catch { /* 고쳐 읽기 */ }
   return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1').replace(/[\u201c\u201d]/g, '"'));
 }
+/* 12/17 석스님 "AI 키 공용 방식은 앞으로 만드는 모든 곳에 적용" — 먼저 서버 공용 키 길(/api/wealth/claude, 잠금 쿠키),
+   서버가 잠겨 있거나 키가 없을 때만 이 기기에 넣어 둔 키로(있으면). 화면에서 키를 넣으라고 하지 않는다. */
+async function viaServer(body, tries) {
+  for (let n = 1; ; n++) {
+    let r;
+    try { r = await fetch('/api/wealth/claude', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
+    catch (e) { if (n < tries) { await sleep(2500 * n); continue; } throw new Error('Claude에 닿지 못했어요(인터넷·화면 꺼짐). 다시 눌러 주세요'); }
+    if (r.ok) return r.json();
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 || r.status === 404 || (r.status === 503 && /공용 키|코드/.test(j.error || ''))) return null; /* 이 길을 못 씀 → 기기 키 */
+    if ([429, 500, 502, 503, 504, 529].includes(r.status) && n < tries) { await sleep(4000 * n); continue; }
+    throw new Error(`${j.error || 'API 오류'} ${r.status} (${body.model})`);
+  }
+}
 async function post(body, tries = 3) {
+  const srv = await viaServer(body, tries);
+  if (srv) return srv;
   const s = settings();
-  if (!s.apiKey) throw new Error('Claude API 키가 없어요');
+  if (!s.apiKey) throw new Error('이 기기는 자산관리사 잠금이 안 풀렸어요 — 비밀번호로 잠금을 풀면 서버가 읽어요');
   for (let n = 1; ; n++) {
     let r;
     try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) }); }

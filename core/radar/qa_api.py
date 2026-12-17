@@ -17,6 +17,7 @@
        에만 — 화면에는 끝 네 글자만, 기록·저장소·응답 어디에도 키 값 없음. /radar/qa는 이 키·모델을 쓴다(머리글 X-Claude-Key가 오면 그것 먼저).
   (12/10 자산관리사 알림) GET /wealth/push/key → VAPID 공개 키 · POST /wealth/push/subscribe {PushSubscription.toJSON()} · POST /wealth/push/unsubscribe {endpoint} · POST /wealth/ack {id}('봤음')
   (12/11 브리프 Port 탭) GET /wealth/pick → 모아보기 최신 판단·성적·ETF 속만(가벼운 판)
+  (12/17 공용 키) POST /wealth/claude — 자산관리사 화면의 Claude 부르기를 서버 공용 키로(화면에 키 안 넣음)
   (12/11 물어보기 API) POST /wealth/ask {q, scope} → {id, status:'생각 중'} · GET /wealth/ask/<id> → 상태·위원 진행·답(core/wealth/ask_api.py)
   (12/10 자산관리사 2판) GET /wealth/book → 장부 거울(계좌·보유·바뀐 기록·판단·알림·성적표·물어보기) · POST /wealth/book → core/wealth/book.py 규칙으로 적용 · GET·POST /wealth/qa {text} → 물어보기
   (12/9 자산관리사, 같은 쿠키) POST /wealth/weights {"scopes":{"us"|"family":{"weights":{종목:%},"meta":{종목:{axis,cls}},"asof"}}}
@@ -915,8 +916,76 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             except ValueError as e:
                 return self._send(400, {'ok': False, 'error': str(e) or '보낸 모양이 틀림'})
 
+        def _claude_post(self):
+            """POST /api/wealth/claude — 자산관리사 화면의 Claude 부르기(캡처·글 읽기, 화면 판단)를 서버 공용 키로 대신 보냄.
+            석스님 12/17 20:19 "AI 키 공용 방식은 앞으로 만드는 모든 곳에 적용" — 화면에 키를 넣지 않아도 되게. 잠금 쿠키 필수.
+            몸통은 Anthropic messages 모양 그대로(model은 roles.json 등급의 모델만, stream 없음). 키 값·내용은 어디에도 찍지 않음."""
+            if gate is None or not self._authed():
+                return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = -1
+            if n <= 0:
+                return self._send(400, {'ok': False, 'error': '길이가 틀림'})
+            if n > 15_000_000:
+                return self._send(413, {'ok': False, 'error': '너무 큼(캡처를 줄여 주세요)'})
+            try:
+                body = json.loads(self.rfile.read(n).decode('utf-8') or '{}')
+            except (ValueError, UnicodeDecodeError):
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            if not isinstance(body, dict) or not isinstance(body.get('messages'), list):
+                return self._send(400, {'ok': False, 'error': '보낸 모양이 틀림'})
+            allowed = set()
+            try:
+                t = json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json')))['tiers']
+                allowed = {v['model'] for v in t.values()}
+                judge = t['judge']['model']
+            except Exception:
+                judge = 'claude-opus-5-5'
+            model = body.get('model') if body.get('model') in allowed else judge
+            note = ''
+            if CA is not None:
+                try:
+                    model, note = CA.plan_call(model, 'ask')   # 예산판 — top은 judge로, ask 칸 상한이면 work로
+                except Exception as e:
+                    return self._send(503, {'ok': False, 'error': f'이번 달 API 몫이 찼어요 — {str(e)[:80]}'})
+            b = {k: body[k] for k in ('system', 'messages', 'tools', 'tool_choice', 'thinking', 'temperature') if k in body}
+            b['model'] = model
+            b['max_tokens'] = max(256, min(int(body.get('max_tokens') or 8000), 32000))
+            key = api_key()
+            if not key and CA is not None:
+                try:
+                    _, key = CA.pick_key()
+                except Exception:
+                    key = ''
+            if not key:
+                return self._send(503, {'ok': False, 'error': '서버 공용 키가 아직 없음'})
+            req = urllib.request.Request(API + '/v1/messages', data=json.dumps(b).encode(),
+                                         headers={'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01'})
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    res = json.loads(r.read().decode())
+            except urllib.error.HTTPError as e:
+                msg = e.read().decode('utf-8', 'replace')[:300]
+                return self._send(e.code if e.code in (400, 429, 500, 502, 503, 529) else 502, {'ok': False, 'error': f'Claude 오류 {e.code}', 'detail': msg})
+            except Exception as e:
+                return self._send(504, {'ok': False, 'error': f'Claude에 닿지 못함({type(e).__name__})'})
+            if CA is not None:
+                try:
+                    m = CA.Meter('wealth', 'screen', bucket='ask')
+                    m.add(model, res.get('usage') or {}, 'wealth-screen', key='A')
+                except Exception:
+                    pass
+            res['_via'] = 'server'
+            if note:
+                res['_note'] = note
+            return self._send(200, res)
+
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
+            if u.path.rstrip('/').endswith('/wealth/claude'):
+                return self._claude_post()
             if u.path.rstrip('/').endswith('/wealth/ask'):
                 return self._ask_post()
             if u.path.rstrip('/').endswith('/wealth/weights'):

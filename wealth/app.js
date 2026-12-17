@@ -11,7 +11,7 @@ import { settings, saveSettings, store } from '../stock/js/ui/dom.js';
 import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/data.js';
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
-import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261211a';
+import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261217a';
 import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261216a';
 import { dividendForecast } from '../stock/js/core/holdings.js';
 import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick } from './panels.js?v=20261216c';
@@ -359,7 +359,6 @@ function imgB64(f) {
 }
 let upTo = null, files = [], readNo = 0, msgText = '';
 async function readShots(fs, onStep, text = '') {
-  if (!settings().apiKey) throw Object.assign(new Error('캡처·글은 Claude가 읽어요. API 키를 먼저 넣어 주세요(Seok\'s Stock 설정과 같은 키).'), { needKey: true });
   const R = await roles(), imgs = [];
   for (const f of fs) imgs.push(await imgB64(f)); /* 한 장씩 — 휴대폰 메모리 */
   onStep(`${R.judge}가 ${imgs.length ? `캡처 ${imgs.length}장` : ''}${imgs.length && text ? '과 ' : ''}${text ? '붙여 넣은 글' : ''}을 읽는 중…`);
@@ -400,7 +399,6 @@ function renderUpload() {
     <div id="picked" class="row" style="margin-top:10px"></div>
     <label class="f" style="margin-top:10px">또는 글 붙여넣기 — 체결 문자·카톡·거래 내역<textarea id="msg" rows="4" placeholder="[체결] 매수 AAA 10주 @123.45 …">${esc(msgText)}</textarea></label>
     <div class="row" style="margin-top:12px"><button class="btn gold" id="readBtn" type="button">읽기</button><span class="cap" id="step" role="status"></span></div>
-    ${settings().apiKey ? '' : keyBox()}
     <p class="cap">캡처 원본은 저장하지 않아요. 읽은 종목·수량만 계정 금고(암호화)에 남고, 계좌번호·이름은 읽지 않아요.</p></section><div id="preview"></div>`;
   /* 계좌·그림을 바꾸면 읽던 것과 앞 초안은 버린다 */
   const reset = () => { readNo += 1; draft = null; if ($('#preview')) $('#preview').innerHTML = ''; };
@@ -676,7 +674,6 @@ async function payloadOf(sc) {
 const slim = (p) => (p.votes ? { stage: p.stage, model: p.model, votes: p.votes.map((x) => ({ lens: x.lens, out: { verdict: x.out?.verdict, confidence: x.out?.confidence, headline: x.out?.headline } })) } : { stage: p.stage, model: p.model, out: { verdict: p.out?.verdict, confidence: p.out?.confidence, headline: p.out?.headline, split: p.out?.split || null } });
 async function startJudge(sc) {
   if (JOBS[sc]) { if (JOBS[sc].fp !== fpOf(sc)) JOBS[sc].again = true; return; } /* 판단 중에 보유가 바뀌면 끝난 뒤 한 번 더 */
-  if (!settings().apiKey) { toast('API 키를 먼저 넣어 주세요'); return; }
   const fp = fpOf(sc); if (!fp) { toast('판단할 종목이 없어요'); return; }
   const J = JOBS[sc] = { t0: Date.now(), base: '자료 모으는 중…', fp };
   const tick = setInterval(() => { const s = $('#jStep'); if (s && s.dataset.sc === sc) s.textContent = `${J.base} ${Math.round((Date.now() - J.t0) / 1000)}초`; }, 500);
@@ -705,11 +702,10 @@ function drawJudge(sc, err = null) {
   const trig = (BOOK.data?.triggers || []).filter((t) => sc === 'all' || !t.account || t.account === sc);
   const server = ''; /* 장부 판단은 판단 탭 위쪽(panels.js)이 그림 — 여기는 '지금 바로(API)'만 */
   const api = `<section class="card judge" style="margin-top:12px"><div class="spread"><h2 style="font-size:17px">${BOOK.data ? '지금 바로(API) 판단' : sc === 'all' ? '모든 계좌를 합친 판단' : '이 계좌 판단'}</h2><div class="row">${J ? '' : `<button class="btn ${BOOK.data ? 'small' : !j || changed ? 'gold' : 'small'}" type="button" id="jBtn">${BOOK.data ? '지금 바로(API)' : j ? '다시 판단 받기' : '판단 받기'}</button>`}</div></div>
-    ${BOOK.data ? '<p class="cap" style="margin:0">급할 때만 — 이 기기의 Claude API 키로 바로 판단해요. 기본 판단은 위 장부 판단이에요.</p>' : ''}
+    ${BOOK.data ? '<p class="cap" style="margin:0">급할 때만 — 서버 공용 키로 바로 판단해요. 기본 판단은 위 장부 판단이에요.</p>' : ''}
     ${J ? `<p class="note" role="status"><span id="jStep" data-sc="${esc(sc)}">${esc(J.base)}</span><br><span class="cap">보통 1~4분 걸려요. 이 화면을 켜 둔 채로 기다려 주세요(다른 탭은 봐도 돼요).</span></p>` : ''}
     ${err ? `<p class="note warn">${esc(err)}</p>` : ''}
     ${changed && !J ? '<p class="note warn">보유가 바뀌었어요 — 아래는 바뀌기 전 판단이에요.</p>' : ''}
-    ${settings().apiKey ? '' : keyBox()}
     ${j ? (BOOK.data ? `<details><summary>마지막 API 판단 ${esc(fmtAt(j.at, 5))}</summary>${judgeHtml(j)}</details>` : judgeHtml(j)) : J ? '' : `<p class="sub">아직 API 판단이 없어요. 비중만 보내고 금액은 보내지 않아요.</p>`}
     ${list.length > 1 ? `<details style="margin-top:12px"><summary>지난 API 판단 ${list.length - 1}개</summary>${list.slice(1).map((x) => `<details class="old"><summary><b class="num">${esc(fmtAt(x.at, 2).slice(0, 14))}</b> <span class="pill ${vCls(x.out?.verdict)}">${esc(x.out?.verdict || '')}</span> ${esc(x.out?.headline || '')}</summary>${judgeHtml(x)}</details>`).join('')}</details>` : ''}</section>`;
   box.innerHTML = `${server}<details class="card more"><summary>급할 때 — 지금 바로(API) 판단</summary>${api}</details>`;
