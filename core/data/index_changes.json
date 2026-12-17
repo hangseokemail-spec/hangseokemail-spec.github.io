@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-17T13:04+09:00",
+ "made": "2026-12-17T13:24+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -158,6 +158,20 @@
    "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9Uekp2MEFta2JDajBKbWVOcE5ZYWxJNEwtOWs2clFHMTI4c19HRm1QVDJrZEtmWENEdkRENG05SzY1T0ZhTWgtSDktcmFwaWVoYzU0bjBJTno3THUtZTJQcmNoell6ZDdkZC1zWnFCQjJ2ZGlN?oc=5",
    "src": "Crypto Briefing",
    "pub": "2026-12-16T01:26+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:02871fd734e4",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNUtMc1RyX3Rfejk5M1ZJemhuM3RCT3RjZF9scHNsSlc4dVltUnRQaG9CR0tjbTFjR3dHQmNTSjI2QXhSWUFVNU9WZnFlZHJ2amFDWjhFN0V1U2V5LWVhS1c1bkhicHVwV1RKX0d6UGNHN2s5RU5FWjBFeW13WVJ6cVRFV3VyamR6RUhCeFo0SjNndWQtX1hLd3V6NWdoNVg1TU1YczZOckNKZ1pwQk5JcHdLb0RVZXR3NWp3?oc=5",
+   "src": "scanx.trade",
+   "pub": "2026-12-16T00:13+09:00",
    "tickers": []
   },
   {
@@ -750,11 +764,11 @@
   }
  ],
  "status": {
-  "at": "2026-12-17T13:04+09:00",
+  "at": "2026-12-17T13:24+09:00",
   "ok": true,
-  "raw": 320,
+  "raw": 321,
   "calls": {
-   "google": 12,
+   "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
@@ -767,7 +781,7 @@
    "gn:\"join the Nasdaq-100\"": 40,
    "gn:\"Dow Jones Industrial Average\" change join replace": 3,
    "gn:Russell reconstitution": 16,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 8,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 3,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
