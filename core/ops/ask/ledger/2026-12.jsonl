@@ -912,3 +912,4 @@
 {"at": "2026-12-18T07:20:03+09:00", "app": "radar", "job": "watch", "label": "보도자료 문장 고르기", "model": "claude-sonnet-5-5", "key": "B", "bucket": "report_card", "batch": true, "in": 24, "out": 616, "cw": 2302, "cr": 0, "usd": 0.005981}
 {"at": "2026-12-18T07:20:09+09:00", "app": "radar", "job": "watch", "label": "위험 요인 새 문단", "model": "claude-sonnet-5-5", "key": "B", "bucket": "report_card", "batch": false, "in": 1036, "out": 631, "cw": 0, "cr": 0, "usd": 0.008382}
 {"at": "2026-12-18T07:47:33+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 676, "out": 900, "cw": 0, "cr": 0, "usd": 0.010352}
+{"at": "2026-12-18T08:56+09:00", "app": "api-exec", "job": "편지 4장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1465, "turns": 6, "ok": true, "min": 0.5}
