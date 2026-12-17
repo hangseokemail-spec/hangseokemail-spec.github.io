@@ -1,0 +1,61 @@
+{
+ "date": "2026-12-17",
+ "made": "2026-12-18 06:11",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "NVDA",
+   "chg": 11.75,
+   "why": "12/17 러트닉 상무장관이 상원 청문회에서 엔비디아 칩이 중국으로 직접 갔을 가능성은 낮다고 증언해 우려가 누그러졌고, 앤트로픽의 약 170억 달러 엔비디아 하드웨어 구매 협의 보도가 겹쳤다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html",
+    "TLDR Daily News|https://tldrdailynews.com/news/business/business/nvidia-surges-10percent-as-lutnick-testimony-fails-to-escalate-chip-scandal-zf2znfgxjx"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "AMD",
+   "chg": 11.6,
+   "why": "12/17 러트닉 청문회 뒤 엔비디아를 앞세운 반도체주 동반 급등(필라델피아 반도체지수 장중 약 +8%)에 함께 올랐다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html",
+    "TLDR Daily News|https://tldrdailynews.com/news/business/business/nvidia-surges-10percent-as-lutnick-testimony-fails-to-escalate-chip-scandal-zf2znfgxjx"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "AVGO",
+   "chg": 7.87,
+   "why": "12/17 러트닉 청문회 뒤 엔비디아를 앞세운 반도체주 동반 급등에 함께 올랐다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "HOOD",
+   "chg": 12.12,
+   "why": "로빈후드가 미국 연방 신탁은행 인가(national trust bank charter)를 신청한 사실(12/8자 신청서)이 12/17 공개됐다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html"
+   ],
+   "kind": "정책",
+   "sure": "확인"
+  },
+  {
+   "t": "MRNA",
+   "chg": 9.61,
+   "why": "12/17 모더나가 머크 키트루다와 함께 쓴 방광암 백신 초기 임상 결과를 내놓아 개장 전 한때 최대 40% 뛰었다.",
+   "src": [
+    "Yahoo Finance|https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html"
+   ],
+   "kind": "기타",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(섹터 ETF 시세 12/16까지)"
+}
