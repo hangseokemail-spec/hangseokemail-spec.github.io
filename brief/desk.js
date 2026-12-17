@@ -558,7 +558,7 @@ B.deskAfter = (el, e) => {
 
 /* ---------- 실적 탭 한 쪽 (12/12 석스님 "데스크를 나눠서 실적 칸 하나 더. 다가오는 발표 캘린더를 위로. 매일 어닝콜이나 실적 자료 분석된 거 보여주고, 없음 말고(숨김)") ----------
    ① 다가오는 발표 달력(10거래일, 한국 시각) ② 그날 분석(최근 7일 어닝콜 — 실적 레이더 radar/briefs.json 핵심 + radar/handoff.json 판정, 없으면 줄째 숨김)
-   ③ 이번 시즌 서프라이즈 | 미스 2단(12/12 2차 수정 — 최근 7일 표는 그 칸 '더 보기') ④ 링크 띠(실적 레이더 /radar/#티커 · TOP100 /top100/#co-티커). */
+   ③ 이번 시즌 서프라이즈 | 미스 2단(12/12 2차 수정 — 최근 7일 표는 그 칸 '더 보기') ④ 링크 띠(실적 레이더 /radar/v3/c/티커.html · TOP100 /top100/#co-티커). */
 const HOUR_KR = {amc: '아침', bmo: '밤'}, HOUR_KR2 = {amc: '아침 · 미국 장 마감 뒤', bmo: '밤 · 미국 장 열기 전'};
 const arriveKR = (us, h) => h === 'amc' ? ymd(new Date(new Date(us + 'T12:00:00Z').getTime() + 864e5)) : us;
 function earnCal10(rows, ix, ref, K) {
@@ -571,7 +571,7 @@ function earnCal10(rows, ix, ref, K) {
   const today = ymd(kst(new Date()));
   const cell = dd => { const L = (by[dd] || []).sort((a, b) => (a.h === 'amc' ? 0 : 1) - (b.h === 'amc' ? 0 : 1) || b.big - a.big), d0 = new Date(dd + 'T12:00:00Z');
     return `<div class="ec ${dd === today ? 'tdy' : ''} ${L.length ? '' : 'emp'}"><p class="dh"><b>${d0.getUTCMonth() + 1}/${d0.getUTCDate()}</b> ${'일월화수목금토'[d0.getUTCDay()]}${dd === today ? ' <i>오늘</i>' : ''}</p>
-      <div class="evs">${L.map(x => `<a class="ev ${x.done ? 'done' : ''} ${x.big ? 'big' : ''}" href="${K.r(x.sym) || '/radar/#cal'}" title="${esc(K.n(x.sym))}${HOUR_KR2[x.h] ? ' · 한국 ' + HOUR_KR2[x.h] : ''}${x.done ? ' · 발표 끝' : ''} · 실적 레이더"><b>${esc(x.sym)}</b><small>${esc(K.n(x.sym) !== x.sym ? K.n(x.sym) : '')}</small>${HOUR_KR[x.h] ? `<em>${HOUR_KR[x.h]}</em>` : ''}</a>`).join('') || '<p class="no">큰 회사 발표 없음</p>'}</div></div>`; };
+      <div class="evs">${L.map(x => `<a class="ev ${x.done ? 'done' : ''} ${x.big ? 'big' : ''}" href="${K.r(x.sym) || '/radar/v3/#f1'}" title="${esc(K.n(x.sym))}${HOUR_KR2[x.h] ? ' · 한국 ' + HOUR_KR2[x.h] : ''}${x.done ? ' · 발표 끝' : ''} · 실적 레이더"><b>${esc(x.sym)}</b><small>${esc(K.n(x.sym) !== x.sym ? K.n(x.sym) : '')}</small>${HOUR_KR[x.h] ? `<em>${HOUR_KR[x.h]}</em>` : ''}</a>`).join('') || '<p class="no">큰 회사 발표 없음</p>'}</div></div>`; };
   return `<div class="ea-cg">${days.map(cell).join('')}</div>`;
 }
 let EX = null;
@@ -587,7 +587,7 @@ B.earnPage = async (el, e) => {
   // 회사 이름·링크 — 레이더 회사(updates.json seen + 어닝콜 묶음), TOP100 보고서(top100/data/reports.json)
   const RS = new Set([...Object.keys((up || {}).seen || {}), ...((ho || {}).items || []).map(x => x.t), ...((bf || {}).items || []).map(x => x.ticker)]);
   const KO = {}; Object.entries(rp || {}).forEach(([t, v]) => { if (v && v.ko) KO[t] = v.ko; }); ((bf || {}).items || []).forEach(x => { if (x.ko) KO[x.ticker] = x.ko; }); ((ho || {}).items || []).forEach(x => { if (x.ko) KO[x.t] = x.ko; });
-  const K = {n: t => NAME[t] || KO[t] || t, r: t => RS.has(t) ? `/radar/#${encodeURIComponent(t)}` : '', t: t => rp && rp[t] ? `/top100/#co-${encodeURIComponent(t.toLowerCase())}` : ''};
+  const K = {n: t => NAME[t] || KO[t] || t, r: t => RS.has(t) ? `/radar/v3/c/${encodeURIComponent(t)}.html` : '', t: t => rp && rp[t] ? `/top100/#co-${encodeURIComponent(t.toLowerCase())}` : ''};
   const big = (ec ? ec.rows : []).filter(r => r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9);
   const surpOf = (t, cd) => { const r = big.find(r => r[ix.symbol] === t && r[ix.epsActual] != null && Math.abs(new Date(r[ix.date]) - new Date(cd)) <= 4 * 864e5); if (!r) return null;
     const ag = (ix.surp_agree != null && r[ix.surp_agree]) || [null, null];
@@ -600,16 +600,16 @@ B.earnPage = async (el, e) => {
     const k = x.ticker + '|' + cd, o = M.get(k) || {t: x.ticker, ko: x.ko, cd, period: x.period, tag: '', line: '', lines: []}; o.lines = x.lines; o.tag = o.tag || x.tag || ''; M.set(k, o); });
   const cards = [...M.values()].filter(o => o.lines.length || o.line).sort((a, b) => b.cd.localeCompare(a.cd));
   const card = o => { const s = surpOf(o.t, o.cd);
-    return `<article class="ea-c"><header><a href="${K.r(o.t) || '/radar/#calls'}"><b>${esc(o.ko || K.n(o.t))}</b></a><small>${esc(o.t)} · ${esc(o.period || '')} · 미국 ${esc(sdate(o.cd))}</small>${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ''}</header>
+    return `<article class="ea-c"><header><a href="${K.r(o.t) || '/radar/v3/#f4'}"><b>${esc(o.ko || K.n(o.t))}</b></a><small>${esc(o.t)} · ${esc(o.period || '')} · 미국 ${esc(sdate(o.cd))}</small>${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ''}</header>
       ${s ? `<p class="sp num">예상 대비 EPS ${s.eps} · 매출 ${s.rev}</p>` : ''}${o.line ? `<p class="ln" data-g>${esc(o.line)}</p>` : ''}
       <ul>${o.lines.slice(0, 3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>
       ${o.lines.length > 3 || o.re ? `<details class="dk-why"><summary>더 보기</summary><div>${o.lines.length > 3 ? `<ul>${o.lines.slice(3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>` : ''}${o.re ? `<p class="lk">발표 뒤 주가 반응 · ${esc(o.re.read)}${fin(o.re.d1) ? ` (다음 날 ${pct(o.re.d1, 1)})` : ''}</p>` : ''}</div></details>` : ''}
-      <p class="lks"><a href="${K.r(o.t) ? K.r(o.t) + '/call' : '/radar/#calls'}">어닝콜 풀이 ›</a>${K.t(o.t) ? ` <a href="${K.t(o.t)}">TOP100 기업 분석 ›</a>` : ''}</p></article>`; };
+      <p class="lks"><a href="${K.r(o.t) ? K.r(o.t) + '#p5' : '/radar/v3/#f4'}">어닝콜 풀이 ›</a>${K.t(o.t) ? ` <a href="${K.t(o.t)}">TOP100 기업 분석 ›</a>` : ''}</p></article>`; };
   // ③ 들어온 실적 — 한국 시각 도착일 기준 최근 7일(분석 카드에 있는 회사는 카드에)
   const got = big.filter(r => { const a = arriveKR(r[ix.date], r[ix.hour]); return r[ix.epsActual] != null && a > lo && a <= ref; })
     .sort((a, b) => arriveKR(b[ix.date], b[ix.hour]).localeCompare(arriveKR(a[ix.date], a[ix.hour])) || (b[ix.revenueEstimate] || 0) - (a[ix.revenueEstimate] || 0));
   const gotRow = r => { const t = r[ix.symbol], ag = (ix.surp_agree != null && r[ix.surp_agree]) || [null, null];
-    return `<tr><th><a href="${K.r(t) || '/radar/#cal'}"><b>${esc(t)}</b> <small>${esc(K.n(t) !== t ? K.n(t) : '')}</small></a></th><td>${esc(usWhen(r[ix.date], r[ix.hour]))}</td><td class="num">${surpCell(surp(r[ix.epsActual], r[ix.epsEstimate]), ix.eps_surp2 != null ? r[ix.eps_surp2] : null, ag[0])}</td><td class="num">${surpCell(surp(r[ix.revenueActual], r[ix.revenueEstimate]), ix.rev_surp2 != null ? r[ix.rev_surp2] : null, ag[1])}</td></tr>`; };
+    return `<tr><th><a href="${K.r(t) || '/radar/v3/#f1'}"><b>${esc(t)}</b> <small>${esc(K.n(t) !== t ? K.n(t) : '')}</small></a></th><td>${esc(usWhen(r[ix.date], r[ix.hour]))}</td><td class="num">${surpCell(surp(r[ix.epsActual], r[ix.epsEstimate]), ix.eps_surp2 != null ? r[ix.eps_surp2] : null, ag[0])}</td><td class="num">${surpCell(surp(r[ix.revenueActual], r[ix.revenueEstimate]), ix.rev_surp2 != null ? r[ix.rev_surp2] : null, ag[1])}</td></tr>`; };
   // ③' 12/12 15:54 2차 수정(석스님 6): '그 밖에 들어온 실적' 자리 → 어닝 서프라이즈(왼쪽·빨강) | 어닝 미스(오른쪽·회색) 2단.
   // 이번 시즌 누적 = 자료(earnings_cal.json)에 있는 큰 회사 발표 전부(판 기준일까지, 위 분석 카드 회사도 넣음), 미국 발표일의 달로 묶음.
   // 값은 표·카드와 같은 규칙(surpCell): 두 집계 부호가 같으면 절댓값이 작은 쪽, 엇갈리면 어느 쪽에도 넣지 않고 아래 줄에 센다. ±3% 안은 아래 '예상 수준 n곳'.
@@ -624,7 +624,7 @@ B.earnPage = async (el, e) => {
   const MID = seas.filter(o => o.ag !== false && o.x != null && Math.abs(o.x) < SURP_MIN), MIX = seas.filter(o => o.ag === false);
   const monthCol = (arr, c) => { if (!arr.length) return '<p class="no">아직 없음</p>';
     const by = {}; arr.forEach(o => (by[o.d.slice(0, 7)] = by[o.d.slice(0, 7)] || []).push(o));
-    return Object.keys(by).sort().reverse().map(m => `<h4>${+m.slice(5)}월 발표 <small>${by[m].length}곳</small></h4><p class="ea-sl">${by[m].sort((p, q) => Math.abs(q.x) - Math.abs(p.x)).map(o => `<a class="${c}" href="${K.r(o.t) || '/radar/#cal'}" title="${esc(K.n(o.t))} · 미국 ${esc(sdate(o.d))} · EPS 예상 대비"><b>${esc(o.t)}</b> <span class="num">${pct(o.x, 1)}</span></a>`).join('')}</p>`).join(''); };
+    return Object.keys(by).sort().reverse().map(m => `<h4>${+m.slice(5)}월 발표 <small>${by[m].length}곳</small></h4><p class="ea-sl">${by[m].sort((p, q) => Math.abs(q.x) - Math.abs(p.x)).map(o => `<a class="${c}" href="${K.r(o.t) || '/radar/v3/#f1'}" title="${esc(K.n(o.t))} · 미국 ${esc(sdate(o.d))} · EPS 예상 대비"><b>${esc(o.t)}</b> <span class="num">${pct(o.x, 1)}</span></a>`).join('')}</p>`).join(''); };
   const tks = arr => arr.map(o => esc(o.t)).join(' ');
   const seasHtml = `<section class="ea-got ea-sm" aria-label="이번 시즌 서프라이즈와 미스"><h2 class="dk-h">이번 시즌 실적 <small>시총 큰 회사 · EPS 예상 대비 · ±${SURP_MIN}% 밖만 · 미국 발표일의 달</small></h2>
     <div class="ea-sm2"><div class="sp"><h3>▲ 어닝 서프라이즈 <small>${SP.length}곳</small></h3><div class="sc">${monthCol(SP, 'sp')}</div></div>
@@ -640,7 +640,7 @@ B.earnPage = async (el, e) => {
     <div class="ea-bot">
       ${seasHtml}
       <section class="ea-lk" aria-label="링크"><h2 class="dk-h">더 깊이 <small>회사 이름 = 실적 레이더 · T = TOP100 기업 분석</small></h2>
-        <p class="ea-lk0"><a href="/radar/">실적 레이더 ›</a><a href="/radar/#calls">어닝콜 모아 보기 ›</a><a href="/radar/#cal">발표 일정 전체 ›</a><a href="/top100/">TOP100 ›</a></p>
+        <p class="ea-lk0"><a href="/radar/v3/">실적 레이더 ›</a><a href="/radar/v3/#f4">어닝콜 모아 보기 ›</a><a href="/radar/v3/#f1">발표 일정 전체 ›</a><a href="/top100/">TOP100 ›</a></p>
         <div class="ea-lkc">${seen.map(t => `<span>${K.r(t) ? `<a href="${K.r(t)}">${esc(K.n(t))}</a>` : esc(K.n(t))}${K.t(t) ? `<a class="t1" href="${K.t(t)}" title="${esc(K.n(t))} TOP100 기업 분석">T</a>` : ''}</span>`).join('')}</div></section>
     </div></div>`;
   B.bind(el); if (typeof gloss === 'function') gloss(el);
