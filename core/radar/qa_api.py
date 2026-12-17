@@ -82,6 +82,15 @@ except Exception as _e:  # 없으면 /api/wealth/ask만 503(화면은 예전 길
     print(f'[qa_api] 자산관리사 물어보기 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
     ASK = None
 
+# AI 작업실 명령 받기(12/18 06:27 석스님 "거기 글로 치면 바로 연락이 닿아야지") — /api/workroom/*, 같은 잠금 쿠키
+try:
+    _sp5 = _ilu.spec_from_file_location('workroom_order', os.path.join(HUB, 'core', 'workroom', 'order_api.py'))
+    WORKROOM = _ilu.module_from_spec(_sp5)
+    _sp5.loader.exec_module(WORKROOM)
+except Exception as _e:  # 없으면 /api/workroom만 503
+    print(f'[qa_api] 작업실 명령 모듈 못 읽음: {type(_e).__name__} {_e}', file=sys.stderr)
+    WORKROOM = None
+
 KST = dt.timezone(dt.timedelta(hours=9))
 KEY_RE = re.compile(r'^[A-Z][A-Z0-9.\-]{0,9}-FY20\d\dQ[1-4]$')
 API = os.environ.get('ANTHROPIC_BASE_URL', 'https://api.anthropic.com').rstrip('/')
@@ -865,6 +874,22 @@ def serve(store, port, allow_origin, gate=None, vault=None):
         def _authed(self):
             return gate is None or gate.ok(self.headers.get('Cookie'))
 
+        def _workroom(self, path, method):
+            """/api/workroom/* — AI 작업실 명령 칸(core/workroom/order_api.py). 잠금 풀린 기기만, 자료 폴더에만 씀."""
+            if gate is None or not self._authed():
+                return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
+            if WORKROOM is None:
+                return self._send(503, {'ok': False, 'error': '작업실 명령 코드가 아직 없음'})
+            raw = ''
+            if method == 'POST':
+                n = min(int(self.headers.get('Content-Length') or 0), 8000)
+                raw = self.rfile.read(n).decode('utf-8', 'replace')
+            try:
+                code, obj = WORKROOM.handle(store.L, method, path, raw)
+            except Exception as e:  # noqa: BLE001
+                code, obj = 500, {'ok': False, 'error': f'작업실 명령 저장 실패({type(e).__name__})'}
+            return self._send(code, obj)
+
         def _wealth_post(self):
             """POST /api/wealth/weights — 비중(종목→%)만. 금액·수량 칸이나 100 넘는 값은 거절. 받은 것은 서비스 자료 폴더에만 두고
             실행기 작업 wealth-score가 비공개 장부로 옮긴다(이 서비스는 장부에 직접 쓰지 않음)."""
@@ -1080,6 +1105,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
 
         def do_POST(self):
             u = urllib.parse.urlparse(self.path)
+            if '/workroom/' in u.path:
+                return self._workroom(u.path, 'POST')
             if u.path.rstrip('/').endswith('/wealth/claude'):
                 return self._claude_post()
             if u.path.rstrip('/').endswith('/ai/claude'):
@@ -1133,6 +1160,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             u = urllib.parse.urlparse(self.path)
             q = urllib.parse.parse_qs(u.query)
             path = u.path.rstrip('/')
+            if '/workroom/' in path + '/':
+                return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):
                 return self._send(200, {'ok': True, 'today': f'{now():%Y-%m-%d}', 'used': store.used(), 'cap': store.cap, 'model': model_name()})
             if path.endswith('/radar/me'):

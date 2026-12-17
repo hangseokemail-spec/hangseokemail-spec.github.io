@@ -163,7 +163,7 @@ function seatIn(room, id) {
 function roomOf(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
-  if (s === 'work') return c.m.id === 'lead' && !['meet', 'deliver'].includes(st.kind) ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
+  if (s === 'work') return (st.kind === 'lead' || (c.m.id === 'lead' && !['meet', 'deliver'].includes(st.kind))) ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
   if (s === 'meet') return 'meet';
   if (s === 'deliver') return 'desk';
   return 'lounge';   // 쉬는 중·답 기다림·자는 중 — 활동 안 할 때는 휴게실
@@ -306,12 +306,13 @@ function renderTabs() {
   const room = Math.max(1, Math.floor(($('#tabs').clientWidth - 230) / 150));
   for (const p of P.slice(0, room)) {
     const dn = p.total ? p.done / p.total * 100 : 0, dg = p.total ? p.doing / p.total * 100 : 0;
-    h += `<button class="tab${tab === p.id ? ' on' : ''}" data-t="${esc(p.id)}"><span class="tn">${esc(p.name)}</span>
+    const ld = chars[leadMap[p.name]]?.m.name;
+    h += `<button class="tab${tab === p.id ? ' on' : ''}" data-t="${esc(p.id)}"><span class="tn">${esc(p.name)}${ld ? ` <small>· 대장 ${esc(ld)}</small>` : ''}</span>
       <span class="tm"><span class="bar"><i style="width:${dn}%"></i><i class="d" style="width:${dg}%"></i></span>${p.doing ? `<span>${p.doing} 진행</span>` : ''}<span>남은 ${p.total - p.done}</span></span></button>`;
   }
   $('#tabs').innerHTML = h;
 }
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
 function renderSrc() {
   const e = $('#src');
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
@@ -319,44 +320,86 @@ function renderSrc() {
   e.className = 'src real'; e.textContent = `실제 · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
 }
 
-/* ---------- 명령 칸 ---------- */
-const OK = 'wr-orders-v1';   // 이 기기에만 — 서버·공개 저장소에 남기지 않음
-const orders = () => { try { return JSON.parse(localStorage.getItem(OK) || '[]'); } catch (e) { return []; } };
+/* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
+// 보낸 명령은 서버(잠금 쿠키) → 자료 폴더 → 실행기 workroom-order가 비공개 장부 지시서·대장 깨움·텔레그램 '받음'.
+// 이 기기에는 내 명령 기록·못 보낸 명령(서버 길이 잠깐 안 될 때 자동 다시 보냄)·대장 표만 둔다. 공개 저장소에는 쓰지 않는다.
+const OK = 'wr-orders-v1', OB = 'wr-outbox-v1', LK = 'wr-leads-v1';
+const jget = k => { try { return JSON.parse(localStorage.getItem(k) || (k === LK ? '{}' : '[]')); } catch (e) { return k === LK ? {} : []; } };
+const jset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const orders = () => jget(OK);
+let srvOrders = null;          // 서버가 아는 명령(상태 포함)
+let leadMap = jget(LK);        // 프로젝트 이름 → 대장 id
 function mergedEvents() {
-  const o = orders().slice(-5).map(x => ({ at: x.at, who: 'me', text: `명령 — ${x.text}${x.via === 'server' ? ' (대장에게 전달)' : ' (복사해 둠)'}` }));
-  return [...o, ...(data?.events || [])].sort((a, b) => new Date(b.at) - new Date(a.at));
+  const mine = (srvOrders || orders()).slice(-6).map(x => ({ at: x.at, who: 'me', text: `명령${x.project ? ' [' + x.project + ']' : ''} → ${chars[x.lead]?.m.name || x.lead_name || '대장'} — ${x.text} (${x.state || (x.via === 'queued' ? '보내는 중' : '접수')})` }));
+  const q = jget(OB).map(x => ({ at: x.at, who: 'me', text: `명령 → ${chars[x.lead]?.m.name || '대장'} — ${x.text} (서버 길 기다리는 중, 자동으로 보냄)` }));
+  return [...mine, ...q, ...(data?.events || [])].sort((a, b) => new Date(b.at) - new Date(a.at));
 }
+const projNames = () => (data?.projects || []).map(p => p.name);
 function fillTo() {
-  const cur = $('#cto').value;
-  const on = Object.values(chars).filter(c => c.m.id !== 'lead' && (c.st.state || 'off') !== 'off');
-  $('#cto').innerHTML = `<option value="lead">대장에게</option>` + on.map(c => `<option value="${c.m.id}">${esc(c.m.name)}에게 바로</option>`).join('');
-  if ([...$('#cto').options].some(o => o.value === cur)) $('#cto').value = cur;
+  const pj = $('#cpj').value, curL = $('#cto').value;
+  $('#cpj').innerHTML = `<option value="">새 일</option>` + projNames().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if ([...$('#cpj').options].some(o => o.value === pj)) $('#cpj').value = pj;
+  const cand = Object.values(chars).filter(c => c.m.id === 'lead' || (c.st.state || 'off') !== 'off' || ['ca', 'bd', 'cb'].includes(c.m.id));
+  $('#cto').innerHTML = cand.map(c => `<option value="${c.m.id}">대장 ${esc(c.m.name)}</option>`).join('');
+  const want = ($('#cpj').value && leadMap[$('#cpj').value]) || curL || 'lead';
+  $('#cto').value = [...$('#cto').options].some(o => o.value === want) ? want : 'lead';
 }
 function renderLast() {
-  const o = orders().at(-1);
-  $('#clast').innerHTML = o ? `<b>${o.via === 'server' ? '전달됨' : '복사됨'}</b> ${ago(o.at)} · ${esc(o.text)}` : '';
+  const L = srvOrders || orders(), o = L.at(-1), q = jget(OB);
+  if (q.length) { $('#clast').innerHTML = `<b style="color:var(--work)">보내는 중 ${q.length}</b> 서버 길이 켜지면 자동으로`; return; }
+  $('#clast').innerHTML = o ? `<b>${esc(o.state || '접수')}</b> ${ago(o.at)} · ${esc(o.text)}` : '';
 }
+async function api(path, body) {
+  const r = await fetch('/api/workroom/' + path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin', cache: 'no-store' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+  return j;
+}
+async function pullOrders() {
+  if (LOCAL || demo) return;
+  try {
+    const j = await api('orders');
+    srvOrders = j.orders || []; leadMap = { ...leadMap, ...(j.leads || {}) }; jset(LK, leadMap);
+  } catch (e) { /* 서버 길이 아직이면 기기 기록으로 */ }
+  await flushOut(); renderLast(); renderSide();
+}
+async function flushOut() {
+  const q = jget(OB); if (!q.length || LOCAL || demo) return;
+  const left = [];
+  for (const o of q) { try { await api('order', o); } catch (e) { left.push(o); } }
+  jset(OB, left);
+  if (q.length && !left.length) toast(`기다리던 명령 ${q.length}건을 대장에게 보냈어요`);
+}
+$('#cpj').addEventListener('change', () => { const pj = $('#cpj').value; if (pj && leadMap[pj]) $('#cto').value = leadMap[pj]; });
+$('#cto').addEventListener('change', async () => {
+  const pj = $('#cpj').value, lead = $('#cto').value; if (!pj) return;
+  leadMap[pj] = lead; jset(LK, leadMap); renderTabs();
+  toast(`${pj} 대장을 ${chars[lead]?.m.name}(으)로 정했어요`);
+  if (!LOCAL && !demo) { try { await api('lead', { project: pj, lead }); } catch (e) { /* 다음 명령 때 같이 감 */ } }
+});
 $('#cmd').addEventListener('submit', async e => {
   e.preventDefault();
   const text = $('#ctext').value.trim(); if (!text) return;
-  const to = $('#cto').value, toName = to === 'lead' ? '' : chars[to]?.m.name;
-  let via = 'copy';
-  if (!LOCAL && !demo) {
-    try {
-      const r = await fetch('/api/workroom/order', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to, text }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) via = 'server';
-    } catch (err) { /* 길 없음 → 복사 */ }
-  }
-  if (demo) via = 'server';
-  const line = (toName ? '@' + toName + ' ' : '') + text;
-  if (via === 'copy') { try { await navigator.clipboard.writeText(line); } catch (err) { /* 복사 막힘 */ } }
-  const L = orders(); L.push({ at: new Date().toISOString(), to, text, via }); localStorage.setItem(OK, JSON.stringify(L.slice(-30)));
+  const project = $('#cpj').value, lead = $('#cto').value;
+  const body = { text, project, lead, names: { [lead]: chars[lead]?.m.name || '' }, remember: !!project, at: new Date().toISOString() };
   $('#ctext').value = '';
-  toast(via === 'server' ? (demo ? '시연: 대장이 명령을 받아 쪼개기 시작합니다' : '대장에게 전달했어요 — 곧 방에 일이 생깁니다')
-    : '아직 서버 길이 열리기 전이라 글을 복사했어요 — 텔레그램 「연합 작전 중계」 방에 붙여 넣으면 대장이 받습니다');
-  if (demo) demoOrder(text, to);
-  renderLast(); renderCards();
+  if (demo) {
+    const L = orders(); L.push({ ...body, via: 'server', state: '대장 깨움' }); jset(OK, L.slice(-30));
+    toast(`시연: ${chars[lead]?.m.name || '대장'}이(가) 명령을 받아 쪼개기 시작합니다`); demoOrder(text, lead, project);
+  } else if (LOCAL) {
+    toast('이 화면은 시험 주소라 보내지 않았어요');
+  } else {
+    try {
+      const j = await api('order', body);
+      const L = orders(); L.push({ ...body, id: j.id, via: 'server', state: '접수' }); jset(OK, L.slice(-30));
+      toast(`${project || '새 일'} → 대장 ${chars[lead]?.m.name || ''}에게 보냈어요 — 1분 안에 깨우고 텔레그램 방에도 '받음'이 떠요`);
+      setTimeout(pullOrders, 70000);
+    } catch (err) {
+      const q = jget(OB); q.push(body); jset(OB, q);
+      toast('서버 길이 잠깐 안 닿아 이 기기에 담아 뒀어요 — 닿는 대로 자동으로 보냅니다');
+    }
+  }
+  pullOrders(); renderLast(); renderCards();
 });
 // 받아쓰기(아이패드 사파리·크롬) — 글로 바뀐 것을 보고 보냄
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -419,18 +462,15 @@ function demoState() {
   const m = {}; for (const id in chars) m[id] = D[id] || { state: 'sleep' };
   return { source: 'demo', updated: new Date().toISOString(), connected: Object.keys(chars), projects: P, members: m, events: D.ev.slice(0, 10) };
 }
-function demoOrder(text, to) {
-  const now = new Date().toISOString(), id = 'o' + Date.now().toString(36), name = text.slice(0, 14);
+function demoOrder(text, to, project) {
+  const now = new Date().toISOString(), id = 'o' + Date.now().toString(36), name = project || text.slice(0, 14);
   const steps = [['조사', 'research'], ['초안 만들기', 'write'], ['코드 짜기', 'code'], ['그림·표', 'art'], ['검수', 'write'], ['보고', 'deliver']];
-  D.p.unshift({ id, name, k: steps.map(s => s[1]), steps: steps.map(s => ({ t: s[0], s: 'todo', who: '' })) });
-  if (to === 'lead' || !D[to]) {
-    D.lead = { state: 'work', kind: 'lead', task: '석스님 명령을 쪼개는 중 — ' + text, project: name, since: now, src: '시연' };
-    D.ev.unshift({ at: now, who: 'lead', text: '명령 받음 — ' + name + '을 6단계로 쪼갬' });
-  } else {
-    const st = D.p[0].steps[0]; st.s = 'doing'; st.who = to;
-    D[to] = { state: 'work', kind: 'research', task: text, step: st.t, project: name, since: now, src: '시연' };
-    D.ev.unshift({ at: now, who: to, text: '바로 맡음 — ' + text });
-  }
+  const old = D.p.find(p => p.name === name);
+  if (old) steps.forEach(x => { old.steps.push({ t: x[0], s: 'todo', who: '' }); old.k.push(x[1]); });
+  else D.p.unshift({ id, name, k: steps.map(s => s[1]), steps: steps.map(s => ({ t: s[0], s: 'todo', who: '' })) });
+  const who = D[to] ? to : 'lead';
+  D[who] = { state: 'work', kind: 'lead', task: '석스님 명령을 쪼개는 중 — ' + text, project: name, since: now, src: '시연', use: D[who]?.use };
+  D.ev.unshift({ at: now, who, text: `${name} 대장으로 명령 받음 — 6단계로 쪼갬` });
   applyData(demoState(), false);
 }
 function demoStep(quiet) {
@@ -554,6 +594,7 @@ async function start() {
   const q = new URLSearchParams(location.search);
   if (q.has('demo')) setDemo(true); else await poll(true);
   setInterval(() => poll(false), POLL);
+  pullOrders(); setInterval(pullOrders, 20000);
   addEventListener('visibilitychange', () => { if (!document.hidden) poll(false); });
 }
 

@@ -98,7 +98,7 @@ button,input,select{font:inherit;color:inherit}
 /* 명령 칸 */
 .cmd{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:6px 8px 6px 14px;box-shadow:0 4px 16px #6b4f3a1a;border:2px solid var(--ink);min-width:0}
 .cmdk{font-size:13px;font-weight:800;color:var(--acc);white-space:nowrap}
-.cmd select{height:36px;border-radius:11px;border:1.5px solid var(--line);background:#fffaf3;padding:0 8px;font-size:13.5px;max-width:150px}
+.cmd select{height:36px;border-radius:11px;border:1.5px solid var(--line);background:#fffaf3;padding:0 8px;font-size:13px;max-width:138px}
 .cmd input{flex:1;min-width:0;height:36px;border:0;outline:0;background:transparent;font-size:15px}
 .cmd button{height:36px;padding:0 16px;border-radius:11px;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:14px;white-space:nowrap}
 .cmd .connect{background:var(--acc)}
@@ -212,3 +212,4 @@ button,input,select{font:inherit;color:inherit}
 .mbtn2 button{height:32px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
 .mic{background:#efe5d6!important;color:var(--ink)!important}
 .mic.on{background:var(--wait)!important;color:#fff!important}
+.tab .tn small{font-weight:600;color:var(--acc);font-size:11px}
