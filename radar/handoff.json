@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-17T20:04+09:00",
+ "built": "2026-12-17T21:23+09:00",
  "days": 30,
  "n": 22,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -97,7 +97,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-15T09:47:50+09:00",
-   "url": "https://seoks.app/radar/#ORCL"
+   "url": "https://seoks.app/radar/v3/c/ORCL.html"
   },
   {
    "t": "COST",
@@ -175,7 +175,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:13:41+09:00",
-   "url": "https://seoks.app/radar/#COST"
+   "url": "https://seoks.app/radar/v3/c/COST.html"
   },
   {
    "t": "AVGO",
@@ -277,7 +277,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-10T09:45:30+09:00",
-   "url": "https://seoks.app/radar/#AVGO"
+   "url": "https://seoks.app/radar/v3/c/AVGO.html"
   },
   {
    "t": "RY",
@@ -369,7 +369,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:18:03+09:00",
-   "url": "https://seoks.app/radar/#RY"
+   "url": "https://seoks.app/radar/v3/c/RY.html"
   },
   {
    "t": "TD",
@@ -471,7 +471,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:15:49+09:00",
-   "url": "https://seoks.app/radar/#TD"
+   "url": "https://seoks.app/radar/v3/c/TD.html"
   },
   {
    "t": "CRM",
@@ -555,7 +555,7 @@
    "next_date": null,
    "api": false,
    "made_at": null,
-   "url": "https://seoks.app/radar/#CRM"
+   "url": "https://seoks.app/radar/v3/c/CRM.html"
   },
   {
    "t": "SNOW",
@@ -651,7 +651,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:20:39+09:00",
-   "url": "https://seoks.app/radar/#SNOW"
+   "url": "https://seoks.app/radar/v3/c/SNOW.html"
   },
   {
    "t": "MDB",
@@ -755,7 +755,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:22:32+09:00",
-   "url": "https://seoks.app/radar/#MDB"
+   "url": "https://seoks.app/radar/v3/c/MDB.html"
   },
   {
    "t": "MRVL",
@@ -844,7 +844,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-09T11:47:02+09:00",
-   "url": "https://seoks.app/radar/#MRVL"
+   "url": "https://seoks.app/radar/v3/c/MRVL.html"
   },
   {
    "t": "CRDO",
@@ -950,7 +950,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-09T10:34:50+09:00",
-   "url": "https://seoks.app/radar/#CRDO"
+   "url": "https://seoks.app/radar/v3/c/CRDO.html"
   },
   {
    "t": "NTAP",
@@ -1039,7 +1039,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-09T02:42:23+09:00",
-   "url": "https://seoks.app/radar/#NTAP"
+   "url": "https://seoks.app/radar/v3/c/NTAP.html"
   },
   {
    "t": "DE",
@@ -1126,7 +1126,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T10:27:50+09:00",
-   "url": "https://seoks.app/radar/#DE"
+   "url": "https://seoks.app/radar/v3/c/DE.html"
   },
   {
    "t": "DELL",
@@ -1213,7 +1213,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-09T01:16:14+09:00",
-   "url": "https://seoks.app/radar/#DELL"
+   "url": "https://seoks.app/radar/v3/c/DELL.html"
   },
   {
    "t": "ADI",
@@ -1314,7 +1314,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T10:25:59+09:00",
-   "url": "https://seoks.app/radar/#ADI"
+   "url": "https://seoks.app/radar/v3/c/ADI.html"
   },
   {
    "t": "CRWD",
@@ -1412,7 +1412,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T10:23:55+09:00",
-   "url": "https://seoks.app/radar/#CRWD"
+   "url": "https://seoks.app/radar/v3/c/CRWD.html"
   },
   {
    "t": "WMT",
@@ -1512,7 +1512,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-12T23:59:19+09:00",
-   "url": "https://seoks.app/radar/#WMT"
+   "url": "https://seoks.app/radar/v3/c/WMT.html"
   },
   {
    "t": "BABA",
@@ -1588,7 +1588,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-12T21:44:55+09:00",
-   "url": "https://seoks.app/radar/#BABA"
+   "url": "https://seoks.app/radar/v3/c/BABA.html"
   },
   {
    "t": "PANW",
@@ -1686,7 +1686,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T02:48:38+09:00",
-   "url": "https://seoks.app/radar/#PANW"
+   "url": "https://seoks.app/radar/v3/c/PANW.html"
   },
   {
    "t": "TJX",
@@ -1789,7 +1789,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-12T09:55:26+09:00",
-   "url": "https://seoks.app/radar/#TJX"
+   "url": "https://seoks.app/radar/v3/c/TJX.html"
   },
   {
    "t": "NVDA",
@@ -1888,7 +1888,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-09T11:46:03+09:00",
-   "url": "https://seoks.app/radar/#NVDA"
+   "url": "https://seoks.app/radar/v3/c/NVDA.html"
   },
   {
    "t": "HD",
@@ -1984,7 +1984,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:31:46+09:00",
-   "url": "https://seoks.app/radar/#HD"
+   "url": "https://seoks.app/radar/v3/c/HD.html"
   },
   {
    "t": "DIS",
@@ -2075,7 +2075,7 @@
    "next_date": null,
    "api": true,
    "made_at": "2026-12-11T22:29:17+09:00",
-   "url": "https://seoks.app/radar/#DIS"
+   "url": "https://seoks.app/radar/v3/c/DIS.html"
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-17T20:04+09:00",
+ "built": "2026-12-17T21:23+09:00",
  "days": 21,
  "n": 11,
  "semi": {
@@ -189,30 +189,21 @@
     "src": "대만 거래소 월매출 공시",
     "unit": "전년 같은 달 대비 %"
    },
-   "cus:854232:TW": {
-    "name": "한국 메모리 수출 대만행",
-    "month": "2026-11",
-    "yoy": 168.5,
-    "kg_yoy": -6.0,
-    "unit_price_yoy": 185.6,
-    "src": "관세청 품목별 국가별 수출",
-    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
-   },
-   "cus:854232:US": {
-    "name": "한국 메모리 수출 미국행",
-    "month": "2026-11",
-    "yoy": 956.3,
-    "kg_yoy": 192.8,
-    "unit_price_yoy": 260.7,
-    "src": "관세청 품목별 국가별 수출",
-    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
-   },
    "cus:854232:ALL": {
     "name": "한국 메모리 수출 전체",
     "month": "2026-11",
     "yoy": 296.6,
     "kg_yoy": 35.7,
     "unit_price_yoy": 192.3,
+    "src": "관세청 품목별 국가별 수출",
+    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
+   },
+   "cus:854232:CN": {
+    "name": "한국 메모리 수출 중국행",
+    "month": "2026-11",
+    "yoy": 462.7,
+    "kg_yoy": 9.9,
+    "unit_price_yoy": 411.9,
     "src": "관세청 품목별 국가별 수출",
     "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
    },
@@ -225,12 +216,21 @@
     "src": "관세청 품목별 국가별 수출",
     "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
    },
-   "cus:854232:CN": {
-    "name": "한국 메모리 수출 중국행",
+   "cus:854232:US": {
+    "name": "한국 메모리 수출 미국행",
     "month": "2026-11",
-    "yoy": 462.7,
-    "kg_yoy": 9.9,
-    "unit_price_yoy": 411.9,
+    "yoy": 956.3,
+    "kg_yoy": 192.8,
+    "unit_price_yoy": 260.7,
+    "src": "관세청 품목별 국가별 수출",
+    "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
+   },
+   "cus:854232:TW": {
+    "name": "한국 메모리 수출 대만행",
+    "month": "2026-11",
+    "yoy": 168.5,
+    "kg_yoy": -6.0,
+    "unit_price_yoy": 185.6,
     "src": "관세청 품목별 국가별 수출",
     "unit": "전년 같은 달 대비 % (금액·물량·kg당 값)"
    },
@@ -692,7 +692,7 @@
     ]
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#AVGO/call"
+   "url": "https://seoks.app/radar/v3/c/AVGO.html#p5"
   },
   {
    "t": "COST",
@@ -975,7 +975,7 @@
     "down": []
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#COST/call"
+   "url": "https://seoks.app/radar/v3/c/COST.html#p5"
   },
   {
    "t": "ORCL",
@@ -1350,7 +1350,7 @@
     ]
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#ORCL/call"
+   "url": "https://seoks.app/radar/v3/c/ORCL.html#p5"
   },
   {
    "t": "RY",
@@ -1631,7 +1631,7 @@
     "down": []
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#RY/call"
+   "url": "https://seoks.app/radar/v3/c/RY.html#p5"
   },
   {
    "t": "TD",
@@ -1911,7 +1911,7 @@
     "down": []
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#TD/call"
+   "url": "https://seoks.app/radar/v3/c/TD.html#p5"
   },
   {
    "t": "CRM",
@@ -2139,7 +2139,7 @@
     "down": []
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#CRM/call"
+   "url": "https://seoks.app/radar/v3/c/CRM.html#p5"
   },
   {
    "t": "SNOW",
@@ -2359,7 +2359,7 @@
     "down": []
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#SNOW/call"
+   "url": "https://seoks.app/radar/v3/c/SNOW.html#p5"
   },
   {
    "t": "MDB",
@@ -2580,7 +2580,7 @@
     "down": []
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#MDB/call"
+   "url": "https://seoks.app/radar/v3/c/MDB.html#p5"
   },
   {
    "t": "MRVL",
@@ -2983,7 +2983,7 @@
     ]
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#MRVL/call"
+   "url": "https://seoks.app/radar/v3/c/MRVL.html#p5"
   },
   {
    "t": "CRDO",
@@ -3417,7 +3417,7 @@
     ]
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#CRDO/call"
+   "url": "https://seoks.app/radar/v3/c/CRDO.html#p5"
   },
   {
    "t": "NTAP",
@@ -3825,7 +3825,7 @@
     ]
    },
    "tenq": null,
-   "url": "https://seoks.app/radar/#NTAP/call"
+   "url": "https://seoks.app/radar/v3/c/NTAP.html#p5"
   }
  ]
 }
