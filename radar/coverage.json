@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T00:03+09:00",
+ "at": "2026-12-18T07:33+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -97,7 +97,17 @@
    "ok": true
   },
   "MU": {
-   "ok": true
+   "missing": [
+    "gm",
+    "op_margin",
+    "eps",
+    "capex"
+   ],
+   "filled": [],
+   "na": [],
+   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "yf": false,
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "V": {
    "missing": [],
@@ -1038,7 +1048,7 @@
   {
    "t": "MU",
    "why": [
-    "매출 성장률 379.3% 이상치"
+    "매출 성장률 366.3% 이상치"
    ]
   },
   {
@@ -1234,11 +1244,11 @@
  ],
  "counts": {
   "filled": 72,
-  "missing": 24,
+  "missing": 28,
   "na": 112,
   "diff": 16,
   "sanity": 4,
-  "checked": 100,
+  "checked": 99,
   "known": 22
  }
 }
