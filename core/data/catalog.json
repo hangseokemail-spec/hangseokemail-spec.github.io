@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-17T08:22+09:00",
+ "updated": "2026-12-17T19:00+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
@@ -43,7 +43,8 @@
   "companies:us_profile",
   "yf_est:yf_est",
   "yf_est:yf_est_sp500",
-  "digest:cards"
+  "digest:cards",
+  "alpaca:news"
  ],
  "keys_bad": [],
  "keys_unknown": [
@@ -148,7 +149,7 @@
      "name": "증시 풍향계"
     }
    ],
-   "note": "종목 2107개(앱별 wealth 51, stock 1619, picker 578, top100 126, bridge 16, brief_dd 30, brief_t40 79, wind 17, paper 25) · 규칙 core/data/PRICES.md",
+   "note": "종목 2117개(앱별 wealth 51, stock 1619, picker 578, top100 126, bridge 16, brief_dd 30, brief_t40 89, wind 17, paper 25) · 규칙 core/data/PRICES.md",
    "since": "2026-12-01",
    "max_age_h": 73.5,
    "fresh": "ok",
@@ -186,7 +187,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-16 12:56",
+   "last": "2026-12-17 13:19",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -217,7 +218,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-16 12:56",
+   "last": "2026-12-17 13:19",
    "max_age_h": 71.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -305,7 +306,7 @@
    "freq": "16:40·17:20 예비(묵은 것만)",
    "where": "서버 /srv/seoks/data/prices/bars/<종목>.csv · 요약 core/data/prices/status.json",
    "hub": "core/data/prices/status.json",
-   "last": "2026-12-16 17:21",
+   "last": "2026-12-17 17:21",
    "read": "core/data/prices.py get_daily(['SPY'], since='2020-01-01')",
    "status": "공식",
    "apps": [
@@ -355,7 +356,7 @@
      "name": "증시 풍향계"
     }
    ],
-   "note": "종목 2107개(앱별 wealth 51, stock 1619, picker 578, top100 126, bridge 16, brief_dd 30, brief_t40 79, wind 17, paper 25) · 규칙 core/data/PRICES.md",
+   "note": "종목 2117개(앱별 wealth 51, stock 1619, picker 578, top100 126, bridge 16, brief_dd 30, brief_t40 89, wind 17, paper 25) · 규칙 core/data/PRICES.md",
    "since": "2026-12-01",
    "max_age_h": 74.3,
    "fresh": "ok",
@@ -420,7 +421,7 @@
    ],
    "note": "ka10081",
    "since": "2026-12-03",
-   "last": "2026-12-16 17:28",
+   "last": "2026-12-17 17:28",
    "max_age_h": 74.3,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -493,7 +494,7 @@
    ],
    "note": "getETFPriceInfo(_V2)",
    "since": "2026-12-03",
-   "last": "2026-12-16 14:06",
+   "last": "2026-12-17 14:06",
    "max_age_h": 72.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -573,7 +574,7 @@
    ],
    "note": "ka40003",
    "since": "2026-12-03",
-   "last": "2026-12-16 16:27",
+   "last": "2026-12-17 16:27",
    "max_age_h": 73.3,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -605,7 +606,7 @@
    ],
    "note": "계산",
    "since": "2026-12-03",
-   "last": "2026-12-16 14:06",
+   "last": "2026-12-17 14:06",
    "max_age_h": 72.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -649,7 +650,7 @@
    ],
    "note": "ka40004",
    "since": "2026-12-03",
-   "last": "2026-12-16 16:31",
+   "last": "2026-12-17 16:31",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -796,7 +797,7 @@
    "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
    "since": "2026-12-09",
    "freq": "1,2,11,12,21,22일 11:20·15:20",
-   "max_age_h": 215.0,
+   "max_age_h": 126.7,
    "fresh": "?",
    "first_seen": "2026-12-09"
   },
@@ -882,7 +883,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -911,7 +912,7 @@
      "name": "Seok's Bridge"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -940,7 +941,7 @@
      "name": "Seok's Bridge"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -969,7 +970,7 @@
      "name": "Paper·SEOKONOMY"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1010,7 +1011,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1051,7 +1052,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1072,7 +1073,7 @@
    "hub": "core/series/ecos_m2.json",
    "read": "json core/series/ecos_m2.json (원격: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/series/ecos_m2.json) · 코드 core/data/feed_ecos.py",
    "status": "그림자",
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1113,7 +1114,7 @@
      "name": "Seok's Stock"
     }
    ],
-   "last": "2026-12-16 18:27",
+   "last": "2026-12-17 18:48",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1136,7 +1137,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:BAMLC0A0CM'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1176,7 +1177,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:BAMLH0A0HYM2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1199,7 +1200,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:CPIAUCSL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1229,7 +1230,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DFF'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1264,7 +1265,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS10'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1294,7 +1295,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DGS2'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1317,7 +1318,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:DTWEXBGS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1347,7 +1348,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:EFFR'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1370,7 +1371,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:GACDFSA066MSFRBPHI'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1393,7 +1394,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:ICSA'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1423,7 +1424,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:M2SL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1453,7 +1454,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:NFCI'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1488,7 +1489,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:RRPONTSYD'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1511,7 +1512,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:RSAFS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1541,7 +1542,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y2Y'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1571,7 +1572,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:T10Y3M'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1601,7 +1602,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:TOTBKCR'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1624,7 +1625,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:UNRATE'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1654,7 +1655,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VIXCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1677,7 +1678,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:VXVCLS'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1707,7 +1708,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WALCL'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1742,7 +1743,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:WTREGEN'])",
    "note": "단계 관찰 · 원천 주기",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1765,7 +1766,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:ppi_semi'])",
    "note": "단계 관찰 · 월",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1788,7 +1789,7 @@
    "source": "FRED(세인트루이스 연준)",
    "read": "core/data/ledger.py get_series(['fred:ramp_ai'])",
    "note": "단계 관찰 · 월",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:10",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -1873,7 +1874,7 @@
    ],
    "note": "미국 재무부 FiscalData DTS operating_cash_balance(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-16 19:45",
+   "last": "2026-12-17 12:13",
    "max_age_h": 62.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1893,7 +1894,7 @@
    "status": "그림자",
    "note": "ICI 주간 MMF",
    "since": "2026-12-03",
-   "last": "2026-12-16 21:17",
+   "last": "2026-12-17 13:47",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1927,7 +1928,7 @@
    ],
    "note": "풀 HYG·IEF(수정종가)·HG=F·GC=F",
    "since": "2026-12-03",
-   "last": "2026-12-16 13:05",
+   "last": "2026-12-17 13:47",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -1955,7 +1956,7 @@
    ],
    "note": "구글 시트 「수치 조사_gemini」 탭 '일별 기록'(제미나이가 매일 기록, rclone seoks-drive: xlsx) · Cboe 일별…",
    "since": "2026-12-08",
-   "last": "2026-12-17 08:10",
+   "last": "2026-12-17 18:20",
    "max_age_h": 11.0,
    "fresh": "ok",
    "first_seen": "2026-12-08"
@@ -2031,7 +2032,7 @@
    ],
    "note": "FRED T5YIE·T5YIFR·DFII10",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:32",
+   "last": "2026-12-17 18:50",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2059,7 +2060,7 @@
    ],
    "note": "FRED WRESBAL·RRPONTSYD·ECBASSETSW·JPNASSETS·DEXUSEU·DEXJPUS + 뉴욕 연준 Markets API…",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:33",
+   "last": "2026-12-17 18:51",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2099,7 +2100,7 @@
    ],
    "note": "위 여섯 묶음 + us_cmdty·tga_daily 요약",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:33",
+   "last": "2026-12-17 18:51",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2127,7 +2128,7 @@
    ],
    "note": "FRED GDPNOW(+ 매 회차 찍어 둔 판, 2026-08~ ALFRED로 채움)",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:32",
+   "last": "2026-12-17 18:50",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2155,7 +2156,7 @@
    ],
    "note": "재무부 FiscalData Debt to the Penny + TreasuryDirect 입찰",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:33",
+   "last": "2026-12-17 18:51",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2290,7 +2291,7 @@
    ],
    "note": "ka10051·ka90009",
    "since": "2026-12-03",
-   "last": "2026-12-16 16:31",
+   "last": "2026-12-17 16:31",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2328,7 +2329,7 @@
    ],
    "note": "usa24101 외(규격 확인 중)",
    "since": "2026-12-03",
-   "last": "2026-12-16 09:21",
+   "last": "2026-12-17 12:09",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2356,7 +2357,7 @@
    ],
    "note": "야후(풀)",
    "since": "2026-12-03",
-   "last": "2026-12-16 19:45",
+   "last": "2026-12-17 18:59",
    "max_age_h": 73.5,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2376,7 +2377,7 @@
    "status": "그림자",
    "note": "aaii.com sentiment.xls",
    "since": "2026-12-03",
-   "last": "2026-12-16 21:17",
+   "last": "2026-12-17 13:47",
    "max_age_h": 171.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2411,7 +2412,7 @@
    ],
    "note": "키움 ka10051 종합 줄",
    "since": "2026-12-03",
-   "last": "2026-12-16 16:31",
+   "last": "2026-12-17 16:31",
    "max_age_h": 75.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2451,7 +2452,7 @@
    ],
    "note": "공동 시세 풀 일봉(S&P500 chart/db/universe.json, 나스닥100 nasdaq.com 목록 중 풀에 있는 것)",
    "since": "2026-12-03",
-   "last": "2026-12-16 13:05",
+   "last": "2026-12-17 13:47",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2479,7 +2480,7 @@
    ],
    "note": "CBOE cdn 일별 옵션 통계(Origin 머리 필요)·SKEW_History.csv",
    "since": "2026-12-03",
-   "last": "2026-12-17 08:10",
+   "last": "2026-12-17 18:20",
    "max_age_h": 73.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2637,7 +2638,7 @@
    ],
    "note": "CFTC TFF 공개 API(gpe5-46if) 13874A·209742·043602·098662",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:32",
+   "last": "2026-12-17 18:50",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2665,7 +2666,7 @@
    ],
    "note": "야후 ^MOVE·^VIX9D·^VIX·^VIX3M·^VIX6M(풀이 최신이면 풀)",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:32",
+   "last": "2026-12-17 18:50",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2743,7 +2744,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-17 08:02",
+   "last": "2026-12-17 14:07",
    "max_age_h": 139.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2782,7 +2783,7 @@
     }
    ],
    "since": "2026-12-03",
-   "last": "2026-12-16 18:31",
+   "last": "2026-12-17 18:49",
    "max_age_h": 62.2,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2899,7 +2900,7 @@
    ],
    "note": "Kalshi trade-api/v2(공개 읽기)·Polymarket gamma-api(키 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:59",
+   "last": "2026-12-17 18:59",
    "max_age_h": 15.0,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -2933,7 +2934,7 @@
    ],
    "note": "Kalshi trade-api/v2·Polymarket gamma-api(읽기만, 거래·지갑·계정 없음)",
    "since": "2026-12-03",
-   "last": "2026-12-16 18:33",
+   "last": "2026-12-17 18:51",
    "max_age_h": 62.8,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -3157,7 +3158,7 @@
     }
    ],
    "since": "2026-12-11",
-   "last": "2026-12-16 18:40",
+   "last": "2026-12-17 18:54",
    "max_age_h": 37.9,
    "fresh": "ok",
    "first_seen": "2026-12-03"
@@ -3317,7 +3318,7 @@
    "source": "census",
    "read": "core/data/ledger.py get_series(['census:c30_datacenter'])",
    "note": "단계 관찰 · 예 census:c30_datacenter",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3332,7 +3333,7 @@
    "source": "comtrade",
    "read": "core/data/ledger.py get_series(['comtrade:us_imp_aiserver'])",
    "note": "단계 관찰 · 예 comtrade:us_imp_aiserver",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3384,7 +3385,7 @@
    "source": "datagokr",
    "read": "core/data/ledger.py get_series(['krx_deriv:k200_pc_vol'])",
    "note": "단계 관찰 · 예 krx_deriv:k200_pc_vol",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3426,7 +3427,7 @@
    "source": "eia930",
    "read": "core/data/ledger.py get_series(['eia930:dom_night'])",
    "note": "단계 관찰 · 예 eia930:dom_night",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3441,7 +3442,7 @@
    "source": "first-epss",
    "read": "core/data/ledger.py get_series(['epss:hi_count'])",
    "note": "단계 관찰 · 예 epss:hi_count",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3456,7 +3457,7 @@
    "source": "indeed-hiring-lab",
    "read": "core/data/ledger.py get_series(['indeed:ai_share_us'])",
    "note": "단계 관찰 · 예 indeed:ai_share_us",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3478,7 +3479,7 @@
    "source": "kalshi·polymarket",
    "read": "core/data/ledger.py get_series(['odds:macro'])",
    "note": "단계 관찰 · 예 odds:macro",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3507,7 +3508,7 @@
    "source": "sec",
    "read": "core/data/ledger.py get_series(['sec:AAPL.capex'])",
    "note": "단계 관찰 · 예 sec:AAPL.capex",
-   "last": "2026-12-16 22:31",
+   "last": "2026-12-17 09:43",
    "max_age_h": 66.8,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3523,7 +3524,7 @@
    "source": "sec-edgar-fts",
    "read": "core/data/ledger.py get_series(['sec:8k_105'])",
    "note": "단계 관찰 · 예 sec:8k_105",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3545,7 +3546,7 @@
    "source": "squeezemetrics",
    "read": "core/data/ledger.py get_series(['sqz:dix'])",
    "note": "단계 관찰 · 예 sqz:dix",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3567,7 +3568,7 @@
    "source": "treasury",
    "read": "core/data/ledger.py get_series(['treasury:tga_daily'])",
    "note": "단계 관찰 · 예 treasury:tga_daily",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3589,7 +3590,7 @@
    "source": "trendforce",
    "read": "core/data/ledger.py get_series(['dram:server_rdimm_contract'])",
    "note": "단계 관찰 · 예 dram:server_rdimm_contract",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3631,7 +3632,7 @@
    "source": "vast.ai",
    "read": "core/data/ledger.py get_series(['vast:dph_a100_sxm4'])",
    "note": "단계 관찰 · 예 vast:dph_a100_sxm4",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3658,7 +3659,7 @@
    "source": "yahoo(공동 시세 풀)",
    "read": "core/data/ledger.py get_series(['yahoo:vix_term'])",
    "note": "단계 관찰 · 예 yahoo:vix_term",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3680,7 +3681,7 @@
    "source": "yf_est",
    "read": "core/data/ledger.py get_series(['yf_est:<티커>:base1y'])",
    "note": "단계 관찰 · 예 yf_est:<티커>:base1y",
-   "last": "2026-12-17 08:17",
+   "last": "2026-12-17 18:53",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3820,7 +3821,7 @@
     }
    ],
    "since": "2026-12-11",
-   "last": "2026-12-16 18:40",
+   "last": "2026-12-17 18:54",
    "max_age_h": 37.9,
    "fresh": "ok",
    "first_seen": "2026-12-11"
@@ -3878,7 +3879,7 @@
     }
    ],
    "since": "2026-12-02",
-   "last": "2026-12-17 04:30",
+   "last": "2026-12-17 18:13",
    "max_age_h": 10.7,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3909,7 +3910,7 @@
     }
    ],
    "since": "2026-12-02",
-   "last": "2026-12-17 08:00",
+   "last": "2026-12-17 18:53",
    "max_age_h": 4.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -4092,7 +4093,7 @@
    "since": "2026-12-03",
    "last": "2026-12-16 20:11",
    "max_age_h": 15.0,
-   "fresh": "ok",
+   "fresh": "⚠",
    "first_seen": "2026-12-03"
   },
   {
