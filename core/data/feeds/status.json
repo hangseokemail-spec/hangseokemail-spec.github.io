@@ -3448,14 +3448,14 @@
  },
  "shadow-hk": {
   "articles": 0,
-  "at": "2026-12-17T03:34:48+09:00",
+  "at": "2026-12-17T21:47:07+09:00",
   "body_ok": 0,
   "cookie": false,
   "error_sample": [
    "목록: HTTP 403 · https://www.hankyung.com/premium9"
   ],
   "errors": 1,
-  "fail_streak": 15,
+  "fail_streak": 16,
   "last_ok": null,
   "login": null,
   "ok": false,
