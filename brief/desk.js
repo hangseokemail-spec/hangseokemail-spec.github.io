@@ -579,15 +579,15 @@ B.earnPage = async (el, e) => {
   if (e && typeof archFill === 'function' && typeof edDate === 'function') { D.cur = edDate(e); archFill(D.cur); }
   const cutNow = B.cut;
   if (!EX) { el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<p class="note">불러오는 중입니다.</p>`;
-    EX = await Promise.all(['../radar/briefs.json', '../radar/handoff.json', '../radar/updates.json', '/top100/data/reports.json'].map(u => get(u).catch(() => null))); }
+    EX = await Promise.all(['../radar/briefs.json', '../radar/handoff.json', '../radar/updates.json', '/top100/data/reports.json', '/radar/v3/pages.json'].map(u => get(u).catch(() => null))); }
   B.cut = cutNow;
-  const [bf, ho, up, rp] = EX, d = B.d || {}, ec = d.ec, ix = ec ? Object.fromEntries(ec.cols.map((c, i) => [c, i])) : {}, N = (e && e.nums) || {};
+  const [bf, ho, up, rp, pg] = EX, d = B.d || {}, ec = d.ec, ix = ec ? Object.fromEntries(ec.cols.map((c, i) => [c, i])) : {}, N = (e && e.nums) || {};
   const today = ymd(kst(new Date())), ref = B.cut ? String((e && (e.edition || e.date)) || B.cut).slice(0, 10) : today;
   const lo = ymd(new Date(new Date(ref + 'T12:00:00Z').getTime() - 7 * 864e5));
   // 회사 이름·링크 — 레이더 회사(updates.json seen + 어닝콜 묶음), TOP100 보고서(top100/data/reports.json)
   const RS = new Set([...Object.keys((up || {}).seen || {}), ...((ho || {}).items || []).map(x => x.t), ...((bf || {}).items || []).map(x => x.ticker)]);
   const KO = {}; Object.entries(rp || {}).forEach(([t, v]) => { if (v && v.ko) KO[t] = v.ko; }); ((bf || {}).items || []).forEach(x => { if (x.ko) KO[x.ticker] = x.ko; }); ((ho || {}).items || []).forEach(x => { if (x.ko) KO[x.t] = x.ko; });
-  const K = {n: t => NAME[t] || KO[t] || t, r: t => RS.has(t) ? `/radar/#${encodeURIComponent(t)}` : '', t: t => rp && rp[t] ? `/top100/#co-${encodeURIComponent(t.toLowerCase())}` : ''};
+  const K = {n: t => NAME[t] || KO[t] || t, r: t => pg && pg.pages && pg.pages[t] ? pg.pages[t].url : RS.has(t) ? `/radar/#${encodeURIComponent(t)}` : '', rc: t => pg && pg.pages && pg.pages[t] ? pg.pages[t].url + '#p4' : K.r(t) ? K.r(t) + '/call' : '', t: t => rp && rp[t] ? `/top100/#co-${encodeURIComponent(t.toLowerCase())}` : ''};
   const big = (ec ? ec.rows : []).filter(r => r[ix.top100] || (r[ix.revenueEstimate] || 0) > 5e9);
   const surpOf = (t, cd) => { const r = big.find(r => r[ix.symbol] === t && r[ix.epsActual] != null && Math.abs(new Date(r[ix.date]) - new Date(cd)) <= 4 * 864e5); if (!r) return null;
     const ag = (ix.surp_agree != null && r[ix.surp_agree]) || [null, null];
@@ -604,7 +604,7 @@ B.earnPage = async (el, e) => {
       ${s ? `<p class="sp num">예상 대비 EPS ${s.eps} · 매출 ${s.rev}</p>` : ''}${o.line ? `<p class="ln" data-g>${esc(o.line)}</p>` : ''}
       <ul>${o.lines.slice(0, 3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>
       ${o.lines.length > 3 || o.re ? `<details class="dk-why"><summary>더 보기</summary><div>${o.lines.length > 3 ? `<ul>${o.lines.slice(3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>` : ''}${o.re ? `<p class="lk">발표 뒤 주가 반응 · ${esc(o.re.read)}${fin(o.re.d1) ? ` (다음 날 ${pct(o.re.d1, 1)})` : ''}</p>` : ''}</div></details>` : ''}
-      <p class="lks"><a href="${K.r(o.t) ? K.r(o.t) + '/call' : '/radar/#calls'}">어닝콜 풀이 ›</a>${K.t(o.t) ? ` <a href="${K.t(o.t)}">TOP100 기업 분석 ›</a>` : ''}</p></article>`; };
+      <p class="lks"><a href="${K.rc(o.t) || '/radar/#calls'}">어닝콜 풀이 ›</a>${K.t(o.t) ? ` <a href="${K.t(o.t)}">TOP100 기업 분석 ›</a>` : ''}</p></article>`; };
   // ③ 들어온 실적 — 한국 시각 도착일 기준 최근 7일(분석 카드에 있는 회사는 카드에)
   const got = big.filter(r => { const a = arriveKR(r[ix.date], r[ix.hour]); return r[ix.epsActual] != null && a > lo && a <= ref; })
     .sort((a, b) => arriveKR(b[ix.date], b[ix.hour]).localeCompare(arriveKR(a[ix.date], a[ix.hour])) || (b[ix.revenueEstimate] || 0) - (a[ix.revenueEstimate] || 0));
