@@ -1,0 +1,260 @@
+{
+ "date": "2026-12-16",
+ "nh_total": 77,
+ "sectors": [
+  {
+   "name": "헬스케어",
+   "count": 10,
+   "pct": 41.7
+  },
+  {
+   "name": "기술",
+   "count": 6,
+   "pct": 25.0
+  },
+  {
+   "name": "커뮤니케이션",
+   "count": 3,
+   "pct": 12.5
+  },
+  {
+   "name": "산업재",
+   "count": 2,
+   "pct": 8.3
+  },
+  {
+   "name": "경기소비재",
+   "count": 1,
+   "pct": 4.2
+  },
+  {
+   "name": "소재",
+   "count": 1,
+   "pct": 4.2
+  },
+  {
+   "name": "유틸리티",
+   "count": 1,
+   "pct": 4.2
+  }
+ ],
+ "top40": [
+  {
+   "t": "ANT",
+   "name": "Anthropic PBC",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 1757579.87,
+   "chg": 1.76,
+   "desc": "AI 모델 개발 (클로드)"
+  },
+  {
+   "t": "CHT",
+   "name": "Chunghwa Telecom ADR",
+   "sector": "커뮤니케이션",
+   "ind": "Telecom Services",
+   "mcap": 40633.79,
+   "chg": 0.58,
+   "desc": "대만 1위 통신사"
+  },
+  {
+   "t": "LSCC",
+   "name": "Lattice Semiconductor Corp",
+   "sector": "기술",
+   "ind": "Semiconductors",
+   "mcap": 24249.48,
+   "chg": 8.47,
+   "desc": "저전력 FPGA 반도체"
+  },
+  {
+   "t": "ALKS",
+   "name": "Alkermes plc",
+   "sector": "헬스케어",
+   "ind": "Drug Manufacturers - Specialty & Generic",
+   "mcap": 11403.43,
+   "chg": 27.1,
+   "desc": null
+  },
+  {
+   "t": "KOD",
+   "name": "Kodiak Sciences Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 8680.28,
+   "chg": 7.84,
+   "desc": "망막질환 신약 바이오"
+  },
+  {
+   "t": "ORKA",
+   "name": "Oruka Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 8270.94,
+   "chg": 15.82,
+   "desc": "건선 치료제 바이오"
+  },
+  {
+   "t": "ADPT",
+   "name": "Adaptive Biotechnologies Corp",
+   "sector": "헬스케어",
+   "ind": "Diagnostics & Research",
+   "mcap": 5233.47,
+   "chg": 7.52,
+   "desc": "면역 유전체 진단·연구"
+  },
+  {
+   "t": "RLAY",
+   "name": "Relay Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 5194.76,
+   "chg": 3.07,
+   "desc": "정밀 표적 항암제 개발 바이오"
+  },
+  {
+   "t": "ZIM",
+   "name": "Zim Integrated Shipping Services Ltd",
+   "sector": "산업재",
+   "ind": "Marine Shipping",
+   "mcap": 3953.67,
+   "chg": 1.8,
+   "desc": "이스라엘 컨테이너 해운사"
+  },
+  {
+   "t": "AXGN",
+   "name": "Axogen Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 3921.92,
+   "chg": 2.67,
+   "desc": "말초신경 재건 의료기기"
+  },
+  {
+   "t": "MSGR",
+   "name": "MSG Rangers Corp",
+   "sector": "커뮤니케이션",
+   "ind": "Entertainment",
+   "mcap": 3645.71,
+   "chg": 2.65,
+   "desc": "미국 엔터테인먼트"
+  },
+  {
+   "t": "PVLA",
+   "name": "Palvella Therapeutics Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 2648.86,
+   "chg": 3.54,
+   "desc": null
+  },
+  {
+   "t": "RDWR",
+   "name": "Radware",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 1877.72,
+   "chg": 4.25,
+   "desc": null
+  },
+  {
+   "t": "CRTO",
+   "name": "Criteo S.A",
+   "sector": "커뮤니케이션",
+   "ind": "Advertising Agencies",
+   "mcap": 1480.61,
+   "chg": 5.91,
+   "desc": "온라인 광고 기술"
+  },
+  {
+   "t": "CBLL",
+   "name": "Ceribell Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 1210.1,
+   "chg": 2.84,
+   "desc": "휴대용 뇌파(EEG) 진단 기기"
+  },
+  {
+   "t": "TLS",
+   "name": "Telos Corp",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 786.06,
+   "chg": 2.39,
+   "desc": "사이버 보안·신원 인증 IT"
+  },
+  {
+   "t": "PRTH",
+   "name": "Priority Technology Holdings Inc",
+   "sector": "기술",
+   "ind": "Software - Infrastructure",
+   "mcap": 658.14,
+   "chg": 0.38,
+   "desc": null
+  },
+  {
+   "t": "FENC",
+   "name": "Fennec Pharmaceuticals Inc",
+   "sector": "헬스케어",
+   "ind": "Biotechnology",
+   "mcap": 600.89,
+   "chg": 1.86,
+   "desc": "항암치료 청력손실 예방약"
+  },
+  {
+   "t": "MOBI",
+   "name": "Mobia Medical Inc",
+   "sector": "헬스케어",
+   "ind": "Medical Devices",
+   "mcap": 588.24,
+   "chg": -6.66,
+   "desc": "미국 의료기기"
+  },
+  {
+   "t": "BNED",
+   "name": "Barnes & Noble Education Inc",
+   "sector": "경기소비재",
+   "ind": "Specialty Retail",
+   "mcap": 576.69,
+   "chg": -1.31,
+   "desc": "대학 서점 운영"
+  },
+  {
+   "t": "VHI",
+   "name": "Valhi Inc",
+   "sector": "소재",
+   "ind": "Chemicals",
+   "mcap": 519.98,
+   "chg": 0.55,
+   "desc": null
+  },
+  {
+   "t": "GNE",
+   "name": "Genie Energy Ltd",
+   "sector": "유틸리티",
+   "ind": "Utilities - Regulated Electric",
+   "mcap": 493.4,
+   "chg": -2.08,
+   "desc": null
+  },
+  {
+   "t": "IMMR",
+   "name": "Immersion Corp",
+   "sector": "기술",
+   "ind": "Software - Application",
+   "mcap": 268.26,
+   "chg": 4.27,
+   "desc": null
+  },
+  {
+   "t": "AERT",
+   "name": "Aeries Technology Inc",
+   "sector": "산업재",
+   "ind": "Consulting Services",
+   "mcap": 44.23,
+   "chg": 0.5,
+   "desc": "싱가포르 컨설팅"
+  }
+ ],
+ "_설명": "신고가 업종 칩 보관(그날 풍향계 숫자판 sectors·top40) — core/data/t40_ret.py newhigh. 브리프 지난 호가 숫자판이 없을 때 읽음."
+}
