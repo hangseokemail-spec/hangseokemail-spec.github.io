@@ -46,6 +46,7 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
 - 토큰 값을 화면·채팅·로그·git 설정·명령 인자에 남기지 않아요. 출력에는 `| sed 's/github_pat_[A-Za-z0-9_]*/[hidden]/g'`를 붙여요.
 - 토큰 넣기·바꾸기: 석스님이 직접 해요. 웹 터미널에서 `sudo seoks-set-token`을 실행해 숨김 입력 칸을 띄우고 석스님께 부탁해요(글자가 안 보이는 게 정상, 한 번만 붙여 넣고 Enter). 이 스크립트는 GITHUB_TOKEN 줄만 바꾸고, 받은 글자 수를 보여 주고(Fine-grained 토큰 약 93자), Lightsail 터미널이 두 번 붙여 넣은 경우 하나만 남기고, gugutop 읽기를 시험해 결과를 알려 줘요.
 - 토큰: fine-grained "Seoks Server", Contents 읽기·쓰기, 저장소 seoks·hangseokemail-spec.github.io·news·news-data·bios·nova·gugutop·guru13f·gyeol·omok·bioinfo-manual·science-inquiry-manager·top100·etf-tracker·top100-work·ai-manual·seoks-ledger.
+- **앱이 Claude API를 써야 하면 앱 전용 키를 만들거나 석스님께 넣어 달라고 하지 않아요**(12/17 석스님, 앞으로 만드는 모든 앱). `secrets.env`의 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B` 두 줄만 서비스 `ExecStartPre=+`로 `/run/<앱>-keys/keys.env`(600)에 뽑아 `EnvironmentFile=-`로 읽고, 첫 키 거절(401·403·429·잔액 부족) 시 둘째 키, `<앱>-keys.path`(PathChanged=/etc/seoks/secrets.env)가 키 변경 때 서비스를 다시 켜요. 본보기 nova 저장소 `편집실/site/ask_server/`. 허브 `core/WIKI.md` 0-1절.
 - **`sudo --preserve-env`나 `sudo env VAR=...`로 토큰을 넘기지 않아요.** sudo가 그 값을 `/var/log/auth.log`와 journal에 적어요(2026-11-28 실제로 겪음). 다른 사용자로 넘길 때는 `GITHUB_TOKEN="$TOK" runuser -u <사용자> -m -- env HOME=<홈> git ...`처럼 runuser를 써요.
 - root 셸 안에서 git을 쓸 때 쓰는 모양(토큰이 명령 인자에 안 나타남):
   ```
