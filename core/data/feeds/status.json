@@ -87,14 +87,14 @@
   "ok": true
  },
  "feed-alpaca-news": {
-  "at": "2026-12-16T20:11:25+09:00",
-  "calls": 7,
+  "at": "2026-12-17T20:15:28+09:00",
+  "calls": 34,
   "error_sample": [],
   "errors": 0,
-  "events_added": 299,
+  "events_added": 1689,
   "fail_streak": 0,
-  "got": 300,
-  "last_ok": "2026-12-16T20:11:25+09:00",
+  "got": 1690,
+  "last_ok": "2026-12-17T20:15:28+09:00",
   "note": "알파카 뉴스 그림자(O-hq-알파카) — 사건 장부 kind alpaca_news(비공개), 지금 앱·화면에 안 씀",
   "ok": true,
   "sources": [
