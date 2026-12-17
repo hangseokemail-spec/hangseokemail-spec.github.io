@@ -1,0 +1,42 @@
+{
+ "day": "2026-12-17",
+ "checked_at": "2026-12-18T07:51+09:00",
+ "moves": {
+  "S&P500": {
+   "sym": "^GSPC",
+   "date": "2026-12-17",
+   "close": 7196.60009765625,
+   "prev": 6974.080078125,
+   "chg": 3.19
+  },
+  "나스닥100": {
+   "sym": "^NDX",
+   "date": "2026-12-17",
+   "close": 27406.294921875,
+   "prev": 26252.6796875,
+   "chg": 4.39
+  }
+ },
+ "why": [
+  "S&P500 +3.19%",
+  "나스닥100 +4.39%"
+ ],
+ "earn_big": [],
+ "radar_wait": [],
+ "mode": "full",
+ "wait_radar": [
+  "MU"
+ ],
+ "decide_at": "2026-12-18T08:46+09:00",
+ "ids": {
+  "gpt": "20261217-stance-gpt",
+  "gemini": "20261217-stance-gemini",
+  "muse": "20261217-stance-muse"
+ },
+ "asked_at": "2026-12-18T07:51+09:00",
+ "paths": {
+  "gpt": "core/agents/tasks/out/20261217-stance-gpt.gpt.json",
+  "gemini": "core/agents/tasks/out/20261217-stance-gemini.gemini.json",
+  "muse": "core/agents/muse/out/m-20261217-stance-muse.md"
+ }
+}
