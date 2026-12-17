@@ -1,6 +1,6 @@
 {
  "about": "과목×분야 신뢰도 배수(0.5~1.5, 표본 적으면 1.0). 채점 작업이 고침(core/fusion/README.md 3절). 종합 판단만 이 배수로 섞고 각 과목 내부 판단은 건드리지 않는다.",
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "weights": {
   "invest": {
    "all": 1.0,
@@ -9,7 +9,7 @@
    "paper": 1.0,
    "seokonomy": 0.917,
    "brief-front": 0.952,
-   "brief": 1.042
+   "brief": 1.06
   },
   "paper": {
    "all": 1.0,
