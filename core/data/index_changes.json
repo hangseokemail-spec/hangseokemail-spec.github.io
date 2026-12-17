@@ -1,8 +1,65 @@
 {
  "v": 1,
- "made": "2026-12-17T13:24+09:00",
+ "made": "2026-12-17T21:45+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:404909e8a1e9",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic is joining the Nasdaq 100. What does this mean?",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQVmU1OXF6dmVUdDE5a3Nwa1BFYzdvU01FYy1Vb2QxakR6VjJlRHBiY1ktOGZYb1JBRURydmNKSHpKbkZsSUxsczRsbzNZSWxXS1VQcDVFYXJfd2Y0ZWF2TnVJbS16Q0NHeFNMYnJXaUltbmFMX2g3cjNuNkpacTUwNU80U3Z5bXhPM0JDM2xsaGpuYUx5Y29USw?oc=5",
+   "src": "Seeking Alpha",
+   "pub": "2026-12-17T21:00+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:160176ada371",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Joins the Nasdaq-100 Before the End of the Year. History Says This Is What Happens Next.",
+   "link": "https://news.google.com/rss/articles/CBMijAJBVV95cUxPa3dnTTJ1RmUwNENqYmRVZ2dMLVppMENxa1JDOEFRUmE5S2E2MFNueThEc2VBSTFtRkdLUmdvZGtYWG9uUVNkNEZNMVFxU0VKWDJXQTc5aVpzR0dhY25JeXYzblJEcmNXekFLZjlkUEVCZURHVzNUYTRCVTZjZ2hSeGllMFBFV05UT2Uza2dMZGIwb1BXUzJfNHdsZ0xTMGVjRFNKcmp1SzRCOFNrWHBNa1REWmxKR3FtVmlhck5iWlVOVGNqbW9TZGdCMm05S0tHQkxOVnY5SllBTlVQYTRuZkFTcHZnMzJjMjFubnlxNTBuU0w3SWFfVmcwa3Q3NENPNS04czZCM3dTN0tu?oc=5",
+   "src": "The Globe and Mail",
+   "pub": "2026-12-17T20:32+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:65d12c032b5f",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400",
+    "S&P SmallCap 600"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "SS&C Technologies to join S&P MidCap 400; KBR, Miami International to join S&P SmallCap 600",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPNWFuc0cwZG1hRkEzakhYRnJvSGdPbDRjc29yOVV3WW1pRnJhZFhnbzRVTzNidHJBWk9GMHFKbDQyRFRTcmJIWmJ1UnM1NTk5RmpKc1pPYXlLNlAtQXBYS3JrdnZWMkZFbHlZZ2FhRk1OaTNUWGgzTm1VQTJTWFItdFhFRkp6WUM5U1RlcDJBbkF6UTBfNWlkTUhwRHMyYjU3OGE4cnI0QmlKVVAtVS1vUENJdTlIUDZQOEl3ZWktVkxLNnNWdG9udFNVWjRWalpSWWhVa3FGb0RPMVZ5Z3pyTTdrU3Fjb2M?oc=5",
+   "src": "TradingView",
+   "pub": "2026-12-17T18:42+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:bf3abf8e7881",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "정기 변경",
+   "title": "Nasdaq-100 Rebalance Meets Quadruple Witching: How Volatile Could Friday’s Close Be?",
+   "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE8wdUtLV1FjcTJwaU55NWZvT3h2enAyakkwb1pBaGJnZW16Y0t5N2lIY1lSUG5KSlhiVEotbDdjeGRUTENfZnR1al9ma0pwdmVzTGYwWW1MTU5qaDZSYXJweHpQNDk?oc=5",
+   "src": "Binance",
+   "pub": "2026-12-17T16:50+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:38447a4adcf9",
    "index": "S&P MidCap 400",
@@ -44,9 +101,7 @@
    "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQajFXS0xxZ3J0aWdGcVgwaEg2Zi0wc0N3dU43cmpBN1AwYXFjaTMyMm5PMDBVV1Y3SnBnS1NyeDA4bzdBNktPY0pSSy1TcDc5UzhITE9hb1VwbFpZUWhtSkh4cFhkcnA3TXRIcFBxbFJwelJZb1d4ZXpCRVZxM2FXcFFBaXJzb0ZyWUVMWnVSMkRvRWxuRTdHNGY4SFFwb0ozYno5NmhBNWs1NUxJdzUzTndaN0lGYjMzN1NGNmNhMmhtS2szRzItZDd3cThvWEEzbnJLSFVxdnVwWExmdElhWV9KT2pJOEV4bElET1ZINEFBZUpScHFFTUN2UWo?oc=5",
    "src": "PR Newswire",
    "pub": "2026-12-17T08:30+09:00",
-   "tickers": [
-    "KBR"
-   ]
+   "tickers": []
   },
   {
    "id": "ix:76bb0197d4e5",
@@ -57,7 +112,7 @@
    "tier": "minor",
    "kind": "편입",
    "title": "SS&C Technologies Set to Join S&P MidCap 400 on Dec. 22",
-   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNdng1eHVpS2xmMjFQMk85WTdGZHp6a1dyNW82M09Bcm91MVFSQXMtSENENEZaajBOeFQxUEt4cUNuZW5Ra3JJOEpIRk9xVlgxZG5mSEVCRk1NcHdrVzFzeWJHSFpldzF1ME4zX2pwTXREZ2JFd21wNHN2RWFvVGM3TDl1ZWppM0IyaTlRaXY3eVdmNXBnV21TWFNGa1NBcXJzYXZSTXhoSFpMc1FKcjVSaENidFVPTGQ2aTZaWjBadw?oc=5",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxORUZOZllFeVZ4cnZzQ251U2d4VUVhNkNsM1Vfek0td0dvaHVObU1CWE15djd0NnFpTFNKU3VlandxZmdQYVhPLTR0TmRRaXhTRXk3T1pJQUZmUW8wS0g2VGpsaVF6aHBIYTZmMkswYWFpUWpmQ0pqSXozMzA2YnlFQ3JBOGpsY3JHa2JiZVR0RFFUdDVLdDJFX2dTZ092VXUxdlZ2aS1Pc3BUSEN0WlZ0SWhpUmZHOHl3VVQ0alQtWlE?oc=5",
    "src": "StockTitan",
    "pub": "2026-12-17T08:30+09:00",
    "tickers": []
@@ -158,20 +213,6 @@
    "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9Uekp2MEFta2JDajBKbWVOcE5ZYWxJNEwtOWs2clFHMTI4c19HRm1QVDJrZEtmWENEdkRENG05SzY1T0ZhTWgtSDktcmFwaWVoYzU0bjBJTno3THUtZTJQcmNoell6ZDdkZC1zWnFCQjJ2ZGlN?oc=5",
    "src": "Crypto Briefing",
    "pub": "2026-12-16T01:26+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:02871fd734e4",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
-   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNUtMc1RyX3Rfejk5M1ZJemhuM3RCT3RjZF9scHNsSlc4dVltUnRQaG9CR0tjbTFjR3dHQmNTSjI2QXhSWUFVNU9WZnFlZHJ2amFDWjhFN0V1U2V5LWVhS1c1bkhicHVwV1RKX0d6UGNHN2s5RU5FWjBFeW13WVJ6cVRFV3VyamR6RUhCeFo0SjNndWQtX1hLd3V6NWdoNVg1TU1YczZOckNKZ1pwQk5JcHdLb0RVZXR3NWp3?oc=5",
-   "src": "scanx.trade",
-   "pub": "2026-12-16T00:13+09:00",
    "tickers": []
   },
   {
@@ -357,6 +398,20 @@
    "tickers": []
   },
   {
+   "id": "ix:d2156acd1f93",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Bernstein sets $140 price target for Anthropic ahead of Nasdaq 100 inclusion",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAtblZERVp2Ni04UTNUb0FUUHhFZkxQOEVKeWJiby1GbnFITXdLa3NLYlJEOXUyelRQUHMzRWNkN3REYTU0WTN5MS1fSWJOQ0V3ZEFzcTRJTVVMdUdJRjNXRlpxV2ZRdmNMSC0xb3h5VzhnRWhXdC02QnpqcVA3OTg?oc=5",
+   "src": "Crypto Briefing",
+   "pub": "2026-12-14T23:42+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:de008e0cf14a",
    "index": "Russell",
    "indexes": [
@@ -511,20 +566,6 @@
    "tickers": []
   },
   {
-   "id": "ix:9bebc6976f96",
-   "index": "Russell",
-   "indexes": [
-    "Russell"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "Pershing Square Joins the Russell 1000 Index",
-   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQQS0tOFhFSU5CMUNUQ21BRHRzVnl2WW93NEFXcUluVkVuajhjUXozN05MNUhMeUlTQW9kUlc3VVFlRTlyUUlDRnh4Y2Y5RjRySldGRU41ZWlCbXlhaFVSekZDdU1NYUhsNG5ydFhPa0dkWHhSQ0prTGt4LTZiZFNRcXNRQnFBUHVkQzg4RkJ2QnU?oc=5",
-   "src": "Quantisnow",
-   "pub": "2026-12-14T21:03+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:3e3433bc5218",
    "index": "Russell",
    "indexes": [
@@ -564,20 +605,6 @@
    "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNQU1MLW9naFQtOEpkNHc3NF90M3N4UnlnZks0OUt6NXVpdjVsN1FEd3JBc28ydldLQlJfSkhDb2RpMUFfb3lFb2lBWkZCcjlybkZJTndCdWhHQVlTM19QOGpPei1NSXB1U3h4YjBkR3JqRWJuMDlEaGF5bWthQU9WSXVRWnVRaEtxN0liZC1iWTcwdXU5MlpyX2lzZFFMZkNEbHFtQk0zTXBGMDI2b20zRV9VWFQxcEVsb0RaTXF3SWxBMzlFdFZB?oc=5",
    "src": "TradingView",
    "pub": "2026-12-14T20:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:a70ab5705441",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편출",
-   "title": "CoreWeave and four other companies will be removed from the Nasdaq 100 Index: who will be added",
-   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQNXVSc1RmandWR2UyWWxOTFdRX0hkY25EVm1BN1pqZkFrOUNrZG9DZTZRTjVQb0VWTkdfZXFjUkNyMV9wOHRvYUJnRWJtWmlTRVhRd28xT25yeEZ4YllqUXlQVmZ4anhHUXFfRUNFYnpCbU51bDNYSzVNanpGbE9jWWZZUTMxQm9Pbm5aUDRfXy02dWcwN1FnaG9ENUpDcW9lOTBqU003VDFmYk9GanRjM2ExbldZQWRBMWFlQ21lZUdha0RKTkdCMFZISl84bmt3cURHMEJuMlpONEZY0gHcAUFVX3lxTFA1dVJzVGZqd1ZHZTJZbE5MV1FfSGRjbkRWbUE3WmpmQWs5Q2tkb0NlNlFONVBvRVZOR19lcWNSQ3IxX3A4dG9hQmdFYm1aaVNFWFF3bzFPbnJ4RnhiWWpReVBWZnhqeEdRcV9FQ0ViekJtTnVsM1hLNU1qekZsT2NZZllRMzFCb09ublpQNF9fLTZ1ZzA3UWdob0Q1SkNxb2U5MGpTTTdUMWZiT0ZqdGMzYTFuV1lBZEExYWVDbWVlR2FrREpOR0IwVkhKXzhua3dxREcwQm4yWk40Rlg?oc=5",
-   "src": "LIGA.net",
-   "pub": "2026-12-14T18:05+09:00",
    "tickers": []
   },
   {
@@ -691,82 +718,12 @@
    "src": "UrduPoint",
    "pub": "2026-12-14T02:30+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:6850252a5aa0",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Anthropic to Join Nasdaq-100 on Dec 21 as CoreWeave Gets Kicked Out in Annual Reshuffle",
-   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNQld3UFZFS3JvMHkxMHFqdGozYkhBMnFyYU1nYWFHY0g1NTlodld1MmhHM1NTV3JaZWlSTlVnaWQ3WkM5Y2ZPVVc5YnR4aVBHY19NQl9NQmhCWEhqeC0wRnRVdWc5RVJ5ME5vZ09qWV8zMU5KWHJTZVlVVUZ1RERqRGpGRzZvVDVBVjFJRW55N3B4a2VhcmlJNVhOZ2h3aEdHRG54aFhDTQ?oc=5",
-   "src": "AI Weekly",
-   "pub": "2026-12-13T17:00+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:571a0eeee07a",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic to join tech heavyweights in Nasdaq 100 on 21 December",
-   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPbXlXRUV2MC1Dam5Nd3liYzBrUGJFektjcUIzdGpHWFVmZkRjVFloWmg2SExJbFMwLUQwTzcteUdhWFBWYlpBa2dTcEpGUmpqODkzd0ZfU2I2M1UtN25MN3F4MXlUWU8xRmQzb3AwOW5IamFQNnZIVllaRUhTeU9KZUdPLXdTblB0c3ExNEhLWFNmYVdFNl9ja1Y4WFRaWVE?oc=5",
-   "src": "China Labour Bulletin",
-   "pub": "2026-12-13T15:56+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:d54e708f961b",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic to join tech heavyweights in Nasdaq 100 on December 21",
-   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQMDEzTVk2QXUzN0Z5SkEtamRBNWl0UDAtczR0UVJ4U3dBbWEycHpXZHU0MlR5WjhiQWxZVkdITkh3d3U4OEpFOHV0Z0RkYnZ1Q2xMTkltNXl6STdDTGhWZ21mV0kxWnI2SzFWRmlzSDJMdzQ4Yy0tVUVneVVOUFE4M3FGb19uM253d2ZzTGJlRWZqc1ZiYmVyVncwQkpTSHhCckJDQXowY0FPLXVwNW9DUVVrS0JRcEJRdlE?oc=5",
-   "src": "The Standard (HK)",
-   "pub": "2026-12-13T15:56+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:0977e9feee9a",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "GM, Hilton, Kimberly-Clark and Medline to Join the Nasdaq-100 on December 21",
-   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOVmNCemlGZHZjelFYMmNyVXYzOVllQVhXUUc1Vm9rMW5vcW4zdHBkV01MampnNmFxX3RQRUExeDVNZHJsbEdpU2JKS25lYUYtUElhSG1sckVFQURJNE9DelJQYjd0emtla1BTN2JoT0JUcGpoN24xQ3g4M2gyWGRMODZ2OU0zakZvMnV3bGpDRlNSRmZ4OF95bW01LWJFcUJfY0NPMTNoNUloQ2s?oc=5",
-   "src": "CEOWORLD magazine",
-   "pub": "2026-12-13T15:41+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:2aec35b7455e",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic joins the Nasdaq 100 just one month after its IPO.",
-   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZHJpWFJGcUZZNnlKR3liWVZwWnM5SHVSRGtTQk9uNjVHRVJiTU1OdDdXUV85a1FiRFZUZ2xqdFFCZlpON0xqZUMyRFRRdl8zYWQtN1ZrblhXMkh0WS05UFRmeVF1OWxFQ3owMFNhNkpLaEtfRDgtNEd1TzRRWUU0Wm1SNVMxUkpV?oc=5",
-   "src": "Vietnam.vn",
-   "pub": "2026-12-13T13:41+09:00",
-   "tickers": []
   }
  ],
  "status": {
-  "at": "2026-12-17T13:24+09:00",
+  "at": "2026-12-17T21:45+09:00",
   "ok": true,
-  "raw": 321,
+  "raw": 318,
   "calls": {
    "google": 11,
    "PR Newswire": 1,
@@ -775,13 +732,13 @@
   "src": {
    "gn:\"set to join S&P 500\"": 10,
    "gn:\"S&P 500\" index changes": 63,
-   "gn:\"join the S&P 500\"": 8,
+   "gn:\"join the S&P 500\"": 9,
    "gn:\"Nasdaq-100\" annual reconstitution": 16,
-   "gn:\"added to the Nasdaq-100\"": 14,
-   "gn:\"join the Nasdaq-100\"": 40,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 3,
-   "gn:Russell reconstitution": 16,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 8,
+   "gn:\"added to the Nasdaq-100\"": 12,
+   "gn:\"join the Nasdaq-100\"": 39,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 4,
+   "gn:Russell reconstitution": 15,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 3,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
