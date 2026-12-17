@@ -1,7 +1,6 @@
 {
  "ok": false,
  "errors": [
-  "예측 P-brief-2026-12-18-11: 자신감 0.55가 기저율 0.46과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것",
   "[B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-18 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt",
   "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
   "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
@@ -52,17 +51,16 @@
   "토큰 아닌 숫자 front.meaning.basis[3]: 1969",
   "토큰 아닌 숫자 front.meaning.basis[4]: 1221",
   "독자 글에 '기자' — 만든 과정 이야기면 빼기",
-  "[B] front.preds[0]: 확신과 평소 확률(clim 0.46)이 10%p 안쪽 — 새 정보가 없는 줄",
   "[B] front.hot[1].fact[1]: \"매출총이익률\" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)",
   "글 기준(번역투): '를 통해' @ front.hot[2].fact[1] → 흔한 번역투 — '그래서'·'~해서'로 바꿀 수 있으면",
-  "글 기준(긴 문장): '71곳' @ front.hot[6].wrong_if → 70자 넘는 문장 71개 — 가장 긴 곳 front.hot[6].wrong_if(119자)",
+  "글 기준(긴 문장): '70곳' @ front.hot[6].wrong_if → 70자 넘는 문장 70개 — 가장 긴 곳 front.hot[6].wrong_if(119자)",
   "fred 지난 값 — DFF 2026-12-15 (기준일 2026-12-17 전날 2026-12-16까지 필요) · feed-macro 다시 깨움"
  ],
  "stats": {
   "hot": 9,
   "off_axis": 2,
   "street": 0,
-  "preds": 3,
+  "preds": 2,
   "tokens": 226,
   "checks_b": true,
   "numfill_b": true
@@ -79,7 +77,7 @@
   "predict": "ok",
   "contra": "ok",
   "ifthen": "ok",
-  "preds_n": 3,
+  "preds_n": 2,
   "card_repeat": 0,
   "lead_dup": 0,
   "off_sectors": [
@@ -127,8 +125,8 @@
   ]
  },
  "src": "core/brief/hold/2026-12-18",
- "fp": "812d5048e9cf2dc1",
- "at": "2026-12-18T08:06+09:00",
+ "fp": "1c10d65c84732446",
+ "at": "2026-12-18T08:12+09:00",
  "edition": "2026-12-18",
  "mode": "pre",
  "rehearsal": false
