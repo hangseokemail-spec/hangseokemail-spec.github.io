@@ -11,6 +11,7 @@
   python3 core/stance/stance.py decide  [--hub H] [--day D] [--now] [--dry]                    # 마감 뒤 → B inbox Fable(top) 일감
   python3 core/stance/stance.py apply   [--hub H] [--ledger L] [--day D] [--dry]               # 결정 생기면 → Opus 반영 일감·대세 카드
   python3 core/stance/stance.py tick    [--hub H] [--ledger L] [--only check|decide|apply] [--dry]  # 서버가 자주 — 위 순서를 알아서
+  python3 core/stance/stance.py watch   [--hub H] [--dry]                                     # 08:20 뒤 '열 조건인데 안 열림'이면 hq 텔레그램 한 줄(끝 0 = 놓침)
   python3 core/stance/stance.py card    --ledger L --day D [--dry]                            # 대세 카드 손으로 다시 쌓기
   python3 core/stance/stance.py lint    [--day D]                                             # current.json 모양 점검(0 = 좋음)
   python3 core/stance/stance.py selftest
@@ -21,6 +22,7 @@
   log/<날짜>.json          그날 결정(Fable이 current.json과 같이 씀)
   open/<날짜>.json         협의체 기록 — 왜 열었나·요청 id·마감·결정 시각·반영 여부
   dossier/<날짜>.json·.md  재료 묶음(펀더=실적 레이더 중심·센티·매크로·시장 내부·우리 해석)
+  wait/<날짜>.json         풀 대기 기록(지수 종가가 풀에 없던 회차 시각·놓침 알림 시각 — 12/18 시각고침)
   seats/<날짜>.json        자리 의견 모음(아스트라·네온·뮤즈, 없으면 '불참')
 비공개 장부(seoks-ledger) wealth/stance/<날짜>/ : todo.json(계좌별 할 일 표 — Opus 반영 일감이 씀) · card.json(보낸 카드 기록)
   · wealth/stance/queue.jsonl(대세와 어긋나 쉬는 트리거가 닿은 기록 — 다음 협의체 재료, trigger_watch.py가 씀).
@@ -290,6 +292,16 @@ def check(hub, t=None, day=None, force=None, dry=False, L=None):
         print(f'대세 협의체 {day}: 지난 세션({age:.0f}시간 전 마감) — 열지 않음')
         return None
     mv = index_moves(P, day)
+    if not force and all(v.get('chg') is None for v in mv.values()):
+        # 풀 대기(12/18 시각고침): 그 세션 종가가 아직 풀에 없음 — '새 세션 없음'으로 끝내지 않고 기록 → 실행기가 15분 뒤 다시(retry)
+        wp = sdir(hub, 'wait', f'{day}.json')
+        w = load(wp, {}) or {'day': day.isoformat(), 'tries': []}
+        w['tries'] = (w.get('tries') or [])[-20:] + [stamp(t)]
+        w.update(state='풀 대기', note='지수 종가(^GSPC·^NDX·SPY·QQQ)가 아직 풀에 없음 — 15분 뒤 다시 봄')
+        print(f'대세 협의체 {day}: 풀 대기 — 지수 종가 없음({len(w["tries"])}번째)')
+        if not dry:
+            write(wp, w)
+        return {'day': day.isoformat(), 'wait': True}
     why = []
     for k, v in mv.items():
         if v.get('chg') is not None and abs(v['chg']) >= BIG:
@@ -823,8 +835,10 @@ def tick(hub, L=None, t=None, dry=False, only=None):
     t = t or now()
     P, _ = _mods(hub)
     day = session_of(P, t).isoformat()
+    waiting = False
     if only in (None, 'check') and 4 <= t.hour < 12 and t.weekday() in (1, 2, 3, 4, 5) and not opened(hub, day):
-        check(hub, t, dry=dry, L=L)   # 화~토 아침 — 마감 뒤 첫 회차가 엶(서머타임이면 05:10, 아니면 06:10 무렵)
+        rec = check(hub, t, dry=dry, L=L)   # 화~토 아침 — prices-daily 뒤 잇기로 돎(12/18 시각고침), 예비 07:50·08:10
+        waiting = bool(rec and rec.get('wait'))
     for f in sorted(glob.glob(sdir(hub, 'open', '20*.json')))[-3:]:
         d = os.path.basename(f)[:10]
         op = load(f, {}) or {}
@@ -832,6 +846,46 @@ def tick(hub, L=None, t=None, dry=False, only=None):
             decide(hub, d, t, dry=dry)
         if only in (None, 'apply') and os.path.exists(sdir(hub, 'log', f'{d}.json')):
             apply(hub, L, d, t, dry=dry)
+    return 'wait' if waiting else None
+
+
+# ───────────────────────── watch — '열 조건인데 안 열림' 감시(12/18 시각고침 5)
+WATCH_FROM = (8, 20)   # 이 시각(KST) 뒤에도 안 열렸으면 알림 — 예비 07:50·08:10이 다 지난 뒤
+
+
+def watch(hub, t=None, dry=False):
+    """화~토 아침: 마지막 세션 협의체가 '열 조건'(또는 풀 대기 중)인데 open/<날짜>.json이 없으면 hq 텔레그램 한 줄
+    (core/notify/out → 서버 notify-relay). 하루 한 번(wait/<날짜>.json alerted). 끝 코드: 0 = 알림 보냄(놓침), 1 = 괜찮음."""
+    t = t or now()
+    P, LG = _mods(hub)
+    if t.weekday() not in (1, 2, 3, 4, 5) or (t.hour, t.minute) < WATCH_FROM or t.hour >= 12:
+        return 1
+    day = session_of(P, t)
+    if opened(hub, day.isoformat()):
+        return 1
+    wp = sdir(hub, 'wait', f'{day}.json')
+    w = load(wp, {}) or {}
+    if w.get('alerted'):
+        return 1
+    rec = check(hub, t, day.isoformat(), dry=True)
+    if rec is None:            # 이미 열림·지난 세션
+        return 1
+    if rec.get('wait'):
+        line = f"대세 협의체 {day}: {t:%H:%M}까지 안 열림 — 공동 시세 풀에 지수 종가가 아직 없음(풀 대기 {len(w.get('tries') or [])}번). prices-daily·pool.py를 봐 주세요."
+    elif rec.get('why'):
+        line = f"대세 협의체 {day}: 열 조건인데 {t:%H:%M}까지 안 열림 — {' / '.join(rec['why'])}. stance-check 실행 기록을 봐 주세요(손으로: stance.py check)."
+    else:
+        return 1               # 열 조건 아님 — 조용히
+    print(line)
+    if dry:
+        return 0
+    os.makedirs(os.path.join(hub, 'core', 'notify', 'out'), exist_ok=True)
+    with open(os.path.join(hub, 'core', 'notify', 'out', f'{t:%Y%m%d-%H%M}-대세협의체-안열림.md'), 'w', encoding='utf-8') as f:
+        f.write(line + '\n')
+    w = load(wp, {}) or {'day': day.isoformat(), 'tries': []}
+    w['alerted'] = stamp(t)
+    write(wp, w)
+    return 0
 
 
 # ───────────────────────── 시험
@@ -871,7 +925,10 @@ def main():
     elif cmd == 'lint':
         sys.exit(1 if lint(hub, day) else 0)
     elif cmd == 'tick':
-        tick(hub, L, t, dry, arg('--only'))
+        if tick(hub, L, t, dry, arg('--only')) == 'wait' and not dry:
+            sys.exit(75)   # 풀 대기 — 실행기 retry가 15분 뒤 다시(jobs.json stance-check)
+    elif cmd == 'watch':
+        sys.exit(watch(hub, t, dry))
     elif cmd == 'selftest':
         selftest()
     else:
