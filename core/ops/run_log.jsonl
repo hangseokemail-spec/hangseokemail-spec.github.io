@@ -431,3 +431,4 @@
 {"kind": "agent", "date": "2026-12-17", "at": "08:22:28", "app": "brief", "task": "판단", "role": "분석-B", "model": "opus", "tokens": 182349, "tools": 21, "ms": 193617, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-17", "at": "08:22:28", "app": "brief", "task": "판단", "role": "분석-C", "model": "opus", "tokens": 183769, "tools": 22, "ms": 249099, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-17", "at": "08:22:28", "app": "brief", "task": "판단", "start": "06:57", "end": "08:23", "edition": "정식", "late_min": null, "missing": 0, "note": "의장 칸 6조건(반증 4)·예측 0, 편집장 fork 1, 윤문 25칸(받음 21·고쳐 받음 4), 기댄 기사 3건 결론 방향 그대로, 석코노미 카드 증거 4·새 1, 하이일드 스프레드 묵은 값(12/15) 문장 바로잡음"}
+{"kind": "run", "date": "2026-12-17", "at": "18:39:23", "app": "brief", "task": "소화-pm", "start": "18:37", "end": "18:52", "edition": null, "late_min": null, "missing": null, "note": "B 대행"}
