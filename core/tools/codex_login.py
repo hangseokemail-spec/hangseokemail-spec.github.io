@@ -43,11 +43,29 @@ def logged_in(acc):
         return False
 
 
+def account_key(acc):
+    """auth.json의 계정 번호(없으면 id_token 이메일)를 해시 앞 8자로만 — 두 계정이 같은 계정인지 가리는 데만 쓴다(원문은 남기지 않음)."""
+    import base64, hashlib
+    try:
+        t = json.load(open(os.path.join(home_of(acc), 'auth.json'), encoding='utf-8')).get('tokens') or {}
+        k = t.get('account_id')
+        if not k and t.get('id_token'):
+            pl = t['id_token'].split('.')[1]
+            k = json.loads(base64.urlsafe_b64decode(pl + '=' * (-len(pl) % 4))).get('email')
+        return hashlib.sha256(str(k).encode()).hexdigest()[:8] if k else None
+    except Exception:
+        return None
+
+
 def status():
     import glob
     accs = ['a'] + sorted(os.path.basename(d)[-1] for d in glob.glob(os.path.expanduser('~/.codex-[b-z]')))
     res = {'checked': now().isoformat(timespec='minutes'), 'accounts': {a: {'logged_in': logged_in(a)} for a in accs},
            'note': '키·토큰 없음. 이어 쓰기 순서 A → B → … (core/tools/seoks_codex.py), 쉬는 시각은 서버 ~/.seoks_codex_state.json'}
+    ka = account_key('a')
+    for a_ in accs[1:]:
+        kb = account_key(a_)
+        res['accounts'][a_]['same_as_a'] = (kb == ka) if (ka and kb) else None
     try:
         st = json.load(open(os.path.expanduser('~/.seoks_codex_state.json'), encoding='utf-8'))
         for a, v in st.items():
