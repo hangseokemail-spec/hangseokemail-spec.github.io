@@ -72,11 +72,12 @@
   const insLabel = s => s.cluster ? `내부자 ${s.buyers}명 매수` : s.top_buy ? '경영진 매수' : '내부자 매수';
   const insTip = s => `${insLabel(s)} · 30일 ${usd(s.buy_usd)}${s.sell_usd ? ` · 매도 ${usd(s.sell_usd)}` : ''} · 점수 ${s.score} (참고 — 순위에 안 씀)`;
   const insBadge = t => { const s = insOf(t); return s ? `<i class="ins" title="${esc(insTip(s))}">${esc(insLabel(s))}</i>` : ''; };
-  /* 12/12 2차 11번: 내부자 매수 상위는 아래 띠에 2단(왼쪽·오른쪽 반씩) */
+  /* 12/12 2차 11번: 내부자 매수 상위는 아래 띠에. 12/17 20:25 석스님 "내부자 매수 상위를 조금 줄이고" — 8개 4줄 → 6개 2줄(3단),
+     점수·업종은 줄에 대면(title) 보임. 줄인 높이만큼 위 세 칸(매수·차트·매도)이 길어진다. */
   function insList() {
     const I = C.ins; if (!I || !(I.picks || []).length) return '';
-    const L = I.picks.slice(0, 8).map(t => [t, I.data[t]]).filter(x => x[1]);
-    return `<section class="ch-insb"><h2 class="sec">내부자 매수 상위 <small>최근 30일 · ${esc(sdate(String(I.at || '').slice(0, 10)))} · SEC 공시(Form 4) 매수 4배 가중·여럿이면 가점 · 참고(TOP10 순서에 안 씀)</small></h2><ul class="ch-odd ch-ins">${L.map(([t, s]) => `<li><a href="#chart/${encodeURIComponent(t)}"><b>${esc(t)}</b><i class="up">${esc(insLabel(s))}</i></a><span>${esc(usd(s.buy_usd))} 매수${s.sell_usd ? ` · 매도 ${esc(usd(s.sell_usd))}` : ''} · 마지막 ${esc(sdate(s.last))}${s.ind ? ` · ${esc(s.ind)}` : ''} · 점수 ${fmt(s.score, 1)}</span></li>`).join('')}</ul></section>`;
+    const L = I.picks.slice(0, 6).map(t => [t, I.data[t]]).filter(x => x[1]);
+    return `<section class="ch-insb"><h2 class="sec">내부자 매수 상위 <small>최근 30일 · ${esc(sdate(String(I.at || '').slice(0, 10)))} · SEC 공시(Form 4) · 참고(TOP10 순서에 안 씀)</small></h2><ul class="ch-odd ch-ins">${L.map(([t, s]) => `<li title="${esc(`${s.ind ? s.ind + ' · ' : ''}점수 ${fmt(s.score, 1)}(매수 4배 가중·여럿이면 가점)`)}"><a href="#chart/${encodeURIComponent(t)}"><b>${esc(t)}</b><i class="up">${esc(insLabel(s))}</i></a><span>${esc(usd(s.buy_usd))} 매수${s.sell_usd ? ` · 매도 ${esc(usd(s.sell_usd))}` : ''} · ${esc(sdate(s.last))}</span></li>`).join('')}</ul></section>`;
   }
   const liveQ = t => C.live && C.live.q && C.live.q[t];
   function pxCell(t, close, d1) {
@@ -263,16 +264,36 @@
   function form() {
     return `<form class="ch-find" autocomplete="off"><label for="ch-q">종목 화면 열기</label><input id="ch-q" name="q" placeholder="티커 (예: NVDA)" maxlength="12" autocapitalize="characters" spellcheck="false"><button type="submit">열기</button></form>`;
   }
+  /* 12/17 20:25 석스님 "개별 종목을 치면 mdd가 위에 보이는데 그걸 아래쪽 어딘가에 넣어주고 … 아래쪽에 물어보기 없애주고":
+     낙폭(물속 그래프) 칸을 종목 화면 위에서 빼서 Picker 화면 안 차트 칸 바로 아래(근거 접는 칸 위)에 넣는다(같은 출처 iframe).
+     '물어보기'는 브리프 안에서만 숨긴다(Picker 단독 화면은 그대로). 숫자는 그대로 core/data/drawdown.json을 읽기만. */
+  const DD_CSS = `header.top{display:none!important}#ask-card{display:none!important}
+    .ch-ddc{padding:16px 20px 12px}.ch-ddc h2{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.ch-ddc h2 small{font-size:12.5px;color:#8a929c;font-weight:500}
+    .ch-ddc .ch-dd{border:0;padding:0;margin:0;background:none}.ch-ddc .h{margin:0 0 4px;font-size:15px;text-align:left}.ch-ddc .h b.down{color:#2456c8}.ch-ddc .note{margin:0;font-size:13px;color:#8a929c}
+    .ch-ddc .bf-msp{display:block;width:100%;height:auto;max-height:170px}.ch-ddc .b3{stroke:#a3b1b8;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+    .ch-ddc polyline{fill:none;stroke:#2456c8;stroke-width:1.6;vector-effect:non-scaling-stroke}.ch-ddc .z0{stroke:#a3b1b8;stroke-width:1;vector-effect:non-scaling-stroke}
+    .ch-ddc .ar{fill:rgba(36,86,200,.08);stroke:none}.ch-ddc circle{fill:#9a7420}.ch-ddc text{font-size:13px;fill:#6b7b85}
+    .ch-ddc .bf-msp-l{display:block;font-size:11.5px;color:#6b7b85;margin:2px 0 0}
+    @media (max-width:640px){.ch-ddc text{font-size:17px}}`;
+  function ddInto(f, t) {
+    let d; try { d = f.contentDocument; } catch (e) { return; }
+    if (!d || !d.body) return;
+    if (!d.getElementById('brief-embed-css')) { const s = d.createElement('style'); s.id = 'brief-embed-css'; s.textContent = DD_CSS; (d.head || d.body).appendChild(s); }
+    const html = ddPanel(t); if (!html) return;
+    let box = d.getElementById('brief-dd');
+    if (!box) { box = d.createElement('section'); box.id = 'brief-dd'; box.className = 'card ch-ddc';
+      const at = d.getElementById('more') || d.getElementById('ask-card'), host = (at && at.parentNode) || d.getElementById('app') || d.body;
+      host.insertBefore(box, at && at.parentNode === host ? at : null); }
+    box.innerHTML = `<h2>고점 대비 하락(MDD) <small>최근 1년 · 3년 최대·평균 낙폭</small></h2>${html}`;
+    if (d.defaultView && d.defaultView.TextFit && d.defaultView.TextFit.run) d.defaultView.TextFit.run(box);
+  }
   function stock(el, t) {
     t = String(t).toUpperCase().replace(/[^A-Z0-9.\-^=]/g, '');
     el.innerHTML = `<p class="dateline ch-back"><a href="#chart">‹ Chart</a> · <b>${esc(t)}</b> 종목 화면 <a class="ch-new" href="../chart/view.html#${encodeURIComponent(t)}" target="_blank" rel="noopener">새 창으로</a></p>
-      <div class="ch-ddw"></div>
       <iframe class="ch-frame" title="${esc(t)} 종목 화면" src="../chart/view.html#${encodeURIComponent(t)}" loading="eager"></iframe>`;
-    loadDD().then(() => { const b = el.querySelector('.ch-ddw'); if (b && b.isConnected) { b.innerHTML = ddPanel(t); gloss(b); } });
     const f = el.querySelector('iframe');
-    f.addEventListener('load', () => {  // 같은 출처라 Picker 머리를 숨긴다(S1 2-4)
-      try { const d = f.contentDocument, s = d.createElement('style'); s.textContent = 'header.top{display:none!important}'; d.head.appendChild(s); } catch (e) {}
-    });
+    const put = () => loadDD().then(() => { if (f.isConnected) ddInto(f, t); });
+    f.addEventListener('load', put);  // 같은 출처라 Picker 머리·물어보기를 숨기고 낙폭 칸을 차트 아래에 넣는다(S1 2-4)
   }
   async function show(el, t) {
     if (t) { stock(el, t); return; }

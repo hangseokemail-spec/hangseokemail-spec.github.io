@@ -187,7 +187,7 @@
 .ch-band{margin-top:8px;border-top:2px solid var(--ink)}
 .ch-band h2.sec{font-size:15.5px;margin:4px 0 2px;border-top:0;padding-top:0}
 .ch-band h2.sec small{font-size:11.5px;margin-left:6px}
-.ch-ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:0 22px;margin:0;padding:0;list-style:none}
+.ch-ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:0 22px;margin:0;padding:0;list-style:none}
 .ch-band .ch-odd li{display:flex;align-items:baseline;gap:8px;padding:2px 0;font-size:12.5px;line-height:1.45;border-bottom:1px solid var(--hair)}
 .ch-band .ch-odd li>a{display:inline-flex;align-items:baseline;gap:4px;flex:none;text-decoration:none}
 .ch-band .ch-odd li>a b{font-size:13.5px;color:var(--ink)}
@@ -200,12 +200,18 @@
 .ch-mv .ch-odd li>a{margin-right:6px}
 .ch-band .ch-odd li>span{flex:1 1 auto;max-width:none;display:block}
 @media (min-width:1100px){
-  .ch-main{grid-template-columns:minmax(280px,320px) minmax(0,1fr) minmax(280px,320px);gap:0;height:calc(var(--pageh) - 262px);min-height:560px}
+  /* 12/17 20:25 석스님 "차트 창 세로로 조금 더 · 내부자 줄이고 · 가운데와 매수·매도 TOP10 길이 맞춰": 아래 띠를 2줄로 줄인 만큼 세 칸을 늘리고,
+     매수·매도 목록 10줄이 가운데 칸 바닥까지 고르게 늘어나 세 칸 바닥이 한 줄에 맞는다(특이 사항이 있는 날 매수 쪽은 그 칸이 남은 높이를 채움). */
+  .ch-main{grid-template-columns:minmax(280px,320px) minmax(0,1fr) minmax(280px,320px);gap:0;height:calc(var(--pageh) - 204px);min-height:600px}
+  .cr-side{display:flex;flex-direction:column}
+  .cr-side:not(:has(.ch-mv))>.cr-list{flex:1 1 auto;min-height:0}
+  .cr-side:not(:has(.ch-mv))>.cr-list>.cr-row{flex:1 1 0;min-height:40px}
+  .cr-side:not(:has(.ch-mv))>.cr-list>.cr-row .gx,.cr-side:not(:has(.ch-mv))>.cr-list>.cr-row .gx .cs{height:34px}
   .cr-side{min-height:0;padding:0 14px 0 0;border-right:1px solid var(--hair)}
   .cr-side.sell{padding:0 0 0 14px;border-right:0;border-left:1px solid var(--hair)}
   .cp{margin:0 14px;min-height:0;overflow:hidden}
   .cp-ev{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}   /* 낮은 화면(11형)에선 근거 칸만 안에서 스크롤 — 차트는 최소 높이를 지킴 */
-  .cp-chart{flex:1 0 200px}
+  .cp-chart{flex:1 0 300px}
   .cr-list{gap:4px}
   .cr-side.buy{display:flex;flex-direction:column}
   .cr-side .ch-mv{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:8px}
@@ -216,13 +222,13 @@
   #v-chart .bf-foot{margin:4px 0 0;font-size:12px}
 }
 @media (min-width:1100px) and (max-height:900px){
-  .ch-main{height:calc(var(--pageh) - 236px);min-height:446px}
+  .ch-main{height:calc(var(--pageh) - 198px);min-height:480px}
   .cr-row{min-height:34px;padding-top:2px;padding-bottom:2px}
   .cr-row .gx,.cr-row .gx .cs{height:26px}
   .cr-side h2.sec{margin:4px 0 4px}
   .cp-ev{margin-top:6px;padding-top:6px}
   .cp-why li{font-size:12px;line-height:1.42}
-  .cp-chart{min-height:190px;flex-basis:190px}
+  .cp-chart{min-height:240px;flex-basis:240px}
   .cp-hl{font-size:13.5px}
   .cp-lg{font-size:11px}
 }
@@ -231,6 +237,7 @@
   .cp-ev{grid-template-columns:1fr}
   .cp-chart{height:300px;flex:none}
   .ch-ins{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}
+  .ch-ins li:nth-child(n+5){display:none}
   .ch-band .ch-odd li{display:block}
   .ch-band .ch-odd li>a{margin-right:6px}
 }

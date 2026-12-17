@@ -819,7 +819,16 @@
     }
     const sh = shares(rows, v.verdict);
     const cls = (s) => (/매수/.test(s) ? 'buy' : /매도|정리|줄이기/.test(s) ? 'sell' : /손절/.test(s) ? 'stop' : '');
-    $('#h-plan').innerHTML = rows.map((r, i) => `<tr class="${cls(r.do)}"><td class="w">${esc(r.when)}</td><td class="a">${esc(r.do)}<div class="sh">${esc(sh[i] || '')}</div></td><td class="p">${r.price != null ? usd(r.price) : ''}</td><td class="d">${r.price != null ? sgn((r.price / p - 1) * 100) : ''}</td></tr>`).join('');
+    /* 12/17 20:25 석스님 "앞으로의 계획 세로폭을 줄이고 … 지금, 내려오면 이런걸 좀 더 시각화": 표(한 줄에 하나) → 작은 칸 격자(한 줄에 셋).
+       칸마다 언제(● 지금 · ▼ 내려오면 · ▲ 올라가면 · ✕ 종가 이탈)를 색 꼬리표로, 지금 가격에서의 거리를 가운데(지금) 기준 막대로 보인다. */
+    const ds = rows.map((r) => (r.price != null && p ? (r.price / p - 1) * 100 : null));
+    const dmax = Math.max(5, ...ds.filter((x) => x != null).map(Math.abs));
+    const ic = (r, d) => (/손절|깨지|이탈/.test(r.do + r.when) ? ['x', '✕'] : d == null || Math.abs(d) < 0.05 || /지금/.test(r.when) ? ['now', '●'] : d < 0 ? ['dn', '▼'] : ['up', '▲']);
+    $('#h-plan').innerHTML = rows.map((r, i) => { const d = ds[i], [k, sym] = ic(r, d), w = d == null ? 0 : Math.max(1.5, Math.abs(d) / dmax * 50);
+      return `<div class="pc ${cls(r.do)}"><span class="pc-w ${k}"><i>${sym}</i>${esc(r.when || '')}</span><b class="pc-a">${esc(r.do)}</b>
+        <span class="pc-p"><b>${r.price != null ? usd(r.price) : ''}</b>${d != null ? `<small>${sgn(d)}</small>` : ''}</span>
+        <span class="pc-bar" title="지금 가격에서 ${d != null ? sgn(d) : '–'}"><i class="${d != null && d < 0 ? 'l' : 'r'}" style="width:${w.toFixed(1)}%"></i></span>
+        ${sh[i] ? `<span class="pc-sh">${esc(sh[i])}</span>` : ''}</div>`; }).join('');
     // 한 종목에 넣을 최대 금액(참고): 손절까지 잃는 돈이 계좌의 1%가 되도록
     const L = levelsOf(d), buys = (L.buy || []).length ? L.buy : [p];
     const avg = buys.reduce((s, x) => s + x, 0) / buys.length;
