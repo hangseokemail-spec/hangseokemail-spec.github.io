@@ -12,12 +12,12 @@ import { loadUniverse, assetInfo, loadPx, searchAssets } from '../stock/js/core/
 import { valuate, mergeByKey, riskCheck, toBacktestAssets, ensureKrAll, matchName, infoOf, refreshFx, fxNow, uid, priceDates, periodPerf, benchPerf } from '../stock/js/core/holdings.js';
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { roles, callClaude, escalate, tech, fundamentals, sentiment, twins } from './brain.js?v=20261217a';
-import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261218a';
+import { BOOK, getBook, postBook, flushOutbox, accountsFromBook, topLines, judgeCard, bindJudgeCard, historyHtml, renderBacktestIn, enablePush, pushState, alertsHtml, fmtWhen, markSeenJ, askHtml, sendAsk, getAsk } from './book.js?v=20261218b';
 import { dividendForecast } from '../stock/js/core/holdings.js';
-import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick } from './panels.js?v=20261218a';
-import { pull as pullLive, live } from './live.js?v=20261218a';
+import { judgmentFor, judgeTab, bindJudgeTab, pickTab, bindBt, actTab, bindActTab, askTab, fillAskPrices, mixHtml, overlapLine, weeklyCheck, divBars, donutHtml, divPanel, refreshAct, refreshPick, stanceBand } from './panels.js?v=20261218b';
+import { pull as pullLive, live } from './live.js?v=20261218b';
 import { watchCos } from './colink.js?v=20261211b';
-import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261218a';
+import { perfStrip, bindPerf, calStrip, bindCal, bindCheck, bindCrisis } from './extra.js?v=20261218b';
 
 const WKEY = 'ss.wealth';
 PERSONAL.add(WKEY);
@@ -892,7 +892,7 @@ function renderPick() {
 }
 function renderAct() {
   fixScope();
-  main.innerHTML = `${scopeBar()}${BOOK.data ? calStrip(scope, { nameOf: nameOfK }) + actTab(scope, { nameOf: nameOfK }) : noBook()}`;
+  main.innerHTML = `${scopeBar()}${stanceBand(STANCE)}${BOOK.data ? calStrip(scope, { nameOf: nameOfK }) + actTab(scope, { nameOf: nameOfK }) : noBook()}`;
   bindScopeBar(); bindCal(main); bindCheck(main, chkCtx()); bindActTab(main);
 }
 function renderHistory() {
@@ -951,7 +951,10 @@ async function boot() {
 const PRE = {
   uni: loadUniverse(),
   axes: fetch('/core/thesis/axes.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({})),
+  stance: fetch('/core/stance/current.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),   /* 12/18 대세 띠 */
 };
+let STANCE = null;
+PRE.stance.then((c) => { STANCE = c; });
 PRE.uni.catch(() => {});
 async function start() {
   document.body.classList.remove('locked');

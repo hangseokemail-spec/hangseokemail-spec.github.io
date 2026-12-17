@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218a';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261218a';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218b';
+import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261218b';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261218a';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261218b';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -479,6 +479,17 @@ export function bindBt(box, onBacktest) {
 }
 
 /* ------------------------------------------------------------------ 행동 요령 탭 */
+/* 12/18 석스님 05:03 JUDGE 17절 — '지금 대세' 띠(공개 core/stance/current.json: 국면·방향·확신·근거 세 줄·무효 조건·다음 협의체). 행동 요령은 이 대세에서 나온 것만 */
+const GATED = '대세 대기';
+export function stanceBand(c) {
+  if (!c || !c.direction) return '<section class="stanceband"><h2>지금 대세</h2><p class="sub">아직 대세 협의체 결정이 없어요 — 지수가 하루 ±2.5% 움직이거나 토요일 정기 협의체가 열리면 여기에 떠요.</p></section>';
+  const w = c.why || {}, inv = (c.invalid_if || []).map((x) => x.text || `${x.what} ${x.op} ${x.value}`);
+  const dcls = c.direction === '공격' ? 'buy' : c.direction === '수비' ? 'sell' : '';
+  return `<section class="stanceband" id="stance"><h2>지금 대세 <b class="say ${dcls}">${esc(c.direction)}</b> <span class="pill">${esc(c.phase || '')}</span> <span class="cap">확신 ${esc(String(c.conf ?? '–'))}% · ${esc(c.day || '')}${c.by && c.by !== 'fable' ? ` · ${esc(c.by)}` : ''}</span></h2>
+    ${c.alarm ? `<p class="alarm"><b>${esc(c.alarm)}</b></p>` : ''}${c.changed ? `<p class="sub">${esc(c.changed)}</p>` : ''}
+    <ul class="list why"><li><b>펀더</b> ${esc(w.fund || '–')}</li><li><b>센티</b> ${esc(w.senti || '–')}</li><li><b>매크로</b> ${esc(w.macro || '–')}</li></ul>
+    <p class="cap">무효 조건: ${esc(inv.join(' / ') || '–')} · 다음 협의체: ${esc(c.next || '토 07:00 정기')}</p></section>`;
+}
 /* 12/12 05:51 석스님: [했음/안 함] 묻지 않음 — "계좌를 바꾸면 너가 알아서 확인" · 선 위에 '사자/줄이자'를 직접 · 종목별 차트 하나에 선과 수치 */
 const CH = { done: '했음', skip: '안 함', later: '나중에', auto_done: '계좌에서 확인 — 했음', auto_other: '계좌에서 확인 — 다른 것을 함', auto_none: '계좌에서 확인 — 그대로' };
 /* 12/12 06:07 석스님 "몇%오르면 옆에 구체적 수치 … 얼마가 되면" — 거리와 그 가격(이동평균 선은 오늘 값, 서버가 15분마다 새로 잼) */
@@ -523,7 +534,8 @@ export function actTab(sc, { nameOf }) {
   const hot = T.filter((t) => (isFired(t) || t.state === CLASH) && !/^auto_done|^done|^skip/.test(lastAction(t.id)?.choice || ''));
   const held = T.filter((t) => t.state === '보류');
   const open = T.filter(isOpen);
-  const past = T.filter((t) => !isOpen(t) && !hot.includes(t) && !held.includes(t) && t.state !== '대체됨');
+  const gated = T.filter((t) => t.state === GATED);   /* 12/18 JUDGE 17절 — 대세와 어긋나 쉬는 트리거는 아래 접힌 한 줄로만 */
+  const past = T.filter((t) => !isOpen(t) && !hot.includes(t) && !held.includes(t) && t.state !== '대체됨' && t.state !== GATED);
   const groups = (L) => { const g = new Map(); for (const t of L) { const k = causeKey(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); } return [...g.values()]; };
   const hotG = groups(hot);
   const withD = open.filter((t) => distOf(t) != null);
@@ -539,6 +551,7 @@ export function actTab(sc, { nameOf }) {
       <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>
       <p class="cap">위 빨강 = 줄이자, 아래 초록 = 사자. 거리·단계·말은 장중 1분마다 지금 값으로 다시 재요(기다림 → 준비(3% 안) → 지금(선 닿음) → 지나침). 알림은 미리 보내지 않고, 선에 닿는 순간 앱·텔레그램으로 할 일까지 보내요.</p></section>
     <div class="tcards">${tks.map((k) => tickCard(k, byT[k], nm(byT[k][0]))).join('')}</div>
+    ${gated.length ? `<details class="card more"><summary>대세 대기 ${gated.length}개 — 지금 대세와 맞지 않아 쉬어요(울리지 않음)</summary><ul class="list">${gated.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} <span class="cap">${esc(t.gate_why || '')}</span></li>`).join('')}</ul></details>` : ''}
     ${past.length ? `<details class="card more"><summary>지난 트리거 ${past.length}개(발동 처리·해제·만료)</summary><ul class="list">${past.map((t) => `<li><b>${SAY(t)}</b> <b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))} → ${esc(txt(t.action))} <span class="pill">${esc(t.state || '')}</span>${t.close_why ? ` <span class="cap">${esc(t.close_why)}</span>` : ''}${lastAction(t.id) ? ` <span class="cap">${esc(CH[lastAction(t.id).choice] || '')}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
 }
 // 12/14 A인계 ④-5 — 감시가 단 깃발(포트 바뀜·시세 묵음·잴 수 없음)을 화면에. 숫자·종목 없이 짧은 말만
