@@ -56,6 +56,8 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
 ### 드라이브(rclone `seoks-drive:`, 사용자 seoks)
 - 12/12부터 **서버 전용 OAuth 클라이언트**(구글 클라우드 프로젝트 seoks-paper-research, 앱 「Seoks Server rclone」, 프로덕션 게시, 클라이언트 「seoks-server-rclone」)로 붙음 — 공용 rclone 클라이언트는 RATE_LIMIT_EXCEEDED로 목록이 빈 채 끝났다. 다시 붙여야 하면 석스님이 `sudo -u seoks -H bash /srv/seoks/hub/core/tools/drive_reauth.sh`(비밀값 숨김 입력, 구글 허용 뒤 localhost 주소 붙여 넣기). 옛 설정은 `/srv/seoks/home/.config/rclone/rclone.conf.bak.*`.
 
+- **AI 키는 서버 공용 키 하나(석스님 12/17 20:18·20:19 "하나하나 키 넣지 말고" · "내가 앞으로 만드는 모든 곳에 다 적용")**: 질의응답·요약·캡처 읽기 등 Claude API가 필요한 기능은 앱마다 키를 만들거나 석스님께 넣어 달라고 하지 않는다. 서버 `/etc/seoks/secrets.env`의 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B`(전략실 관리·key-health 감시)를 systemd `ExecStartPre=+`로 그 두 줄만 뽑아 `EnvironmentFile=-`로 읽고, 첫 키가 401·403·429·잔액 부족이면 둘째 키, `<앱>-keys.path`(PathChanged=secrets.env)로 키가 바뀌면 다시 켬(본보기 nova `편집실/site/ask_server/`). 화면(브라우저) 기능은 서버 길을 거친다(본보기 자산관리사 `POST /api/wealth/claude` — 잠금 쿠키·예산판 `ask` 칸). 서버 밖(Actions)은 저장소 시크릿을 새로 만들지 말고 키 없는 방식부터 검토. 새 키는 공용 키 자체를 갈 때만(만료 길게).
+
 ## 4. 깃허브 저장소 다루기
 
 1. 먼저 작업 공간에서 `add_repo`(access push)를 불러요. 미리 `curl`·`gh`로 확인하지 말아요(비공개라 404로 보임).
