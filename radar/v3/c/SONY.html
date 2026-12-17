@@ -102,6 +102,7 @@ table{border-collapse:collapse;width:100%}
  .row{display:flex!important;flex-direction:column}.cv{min-height:190px}.map{min-height:520px}.ql,.gm{grid-auto-rows:auto}
 }
 @media (max-width:1300px){.tabs .grp{display:none}}
+@media (min-width:901px) and (max-width:1300px) and (min-height:561px){.p5r{grid-template-columns:minmax(0,.85fr) minmax(0,1.55fr) minmax(0,.7fr)!important}.p5r .qmap{gap:4px 4px;grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}.p5r .qn b{width:28px;height:28px;font-size:12.5px}.p5r .qn small{display:none}.p5r .qn s{font-size:9.5px}.p5r .tl{font-size:11.5px;gap:2px 6px}.p5r .tl b:nth-of-type(n+5),.p5r .tl div:nth-of-type(n+5){display:none}.p5r .ql{grid-template-columns:1fr 1fr;column-gap:12px;grid-auto-flow:column;grid-template-rows:repeat(5,1fr)}.p5r .ql .q{-webkit-line-clamp:3}}
 </style></head><body>
 <header class="top">
  <div class="r1"><a class="home" href="../">‹ 레이더</a><span class="co" id="co"></span><span id="vd"></span><span class="rx" id="rx"></span><button class="fs" id="fs">⛶ 전체 화면</button></div>
@@ -241,7 +242,7 @@ topics.sort((a,b)=>b.n-a.n);{const W=['#c2410c','#f59e0b','#be185d','#ea580c','#
 const tcol=n=>topics.find(t=>t.t===n)?.c||'#9ca3af';const ND=QS.filter(q=>q.dodged);const tmx=Math.max(1,...topics.map(t=>t.n));
 const QUO=QS.filter(q=>q.quote_ko||q.quote);
 page('p5',QS.length?'minmax(0,1fr) auto':'minmax(0,1fr) auto',QS.length?`
-<div class="row" style="grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.9fr)">
+<div class="row p5r" style="grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.9fr)">
  <div class="c"><h3>질문 ${QS.length}개, 어디로 몰렸나 <small>동그라미 = 질문 · 누르면 답 요지</small></h3>
   <div class="tl">${topics.map(t=>`<b style="color:${t.c}">${esc(t.t)}</b><div class="bar"><i style="width:${t.n/tmx*100}%;background:${t.c}"></i><em style="${t.n/tmx>.25?'color:#fff':''}">${t.n}개</em></div>`).join('')}</div>
   <div class="qmap">${QS.map(q=>`<button class="qn ${q.dodged?'dg':''}" style="--c:${tcol(q.topic)}" data-pop="q${q.n}"><b>${q.n}</b>${q.dodged?'<s>확답 피함</s>':''}<small>${esc((q.who||'').split(' · ').at(-1))}</small></button>`).join('')}</div>
