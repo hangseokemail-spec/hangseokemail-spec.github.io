@@ -1,11 +1,12 @@
 {
- "checked": "2026-12-17T17:41+09:00",
+ "checked": "2026-12-17T17:42+09:00",
  "accounts": {
   "a": {
    "logged_in": true
   },
   "b": {
-   "logged_in": true
+   "logged_in": true,
+   "same_as_a": false
   }
  },
  "note": "키·토큰 없음. 이어 쓰기 순서 A → B → … (core/tools/seoks_codex.py), 쉬는 시각은 서버 ~/.seoks_codex_state.json"
