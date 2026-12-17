@@ -1,0 +1,182 @@
+[
+ {
+  "path": "front.summary",
+  "verdict": "reject",
+  "final": "",
+  "note": "08:07 늦게 도착 — 긴 칸은 이미 다듬은 원문 유지"
+ },
+ {
+  "path": "front.meaning.line",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.meaning.why",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "front.meaning.lead.text",
+  "verdict": "reject",
+  "final": "",
+  "note": "08:07 늦게 도착 — 긴 칸은 이미 다듬은 원문 유지"
+ },
+ {
+  "path": "front.meaning.fork.text",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "front.desk_reads.us10y",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.dxy",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.spx",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.kospi",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.wti",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.gold",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "front.desk_reads.copper",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.regime.why",
+  "verdict": "adapt",
+  "final": "주가 반등이 반도체 외 종목과 위험 회사채까지 번지면서 하락세는 멈췄다. 하지만 같은 날 장기 금리가 또 올랐고 1월 금리 인상 전망도 그대로라, 자금을 조이는 압박은 오히려 굳어졌다. 회사채 가산금리도 아직 한 해 최고 수준 근처라 바닥이라 부르기엔 이르다.",
+  "note": "괄호 풀이 걷음(12/10 규칙)"
+ },
+ {
+  "path": "brief.signals.0.what",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.signals.0.why",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "brief.signals.1.what",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.signals.1.why",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "brief.signals.2.what",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.signals.2.why",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "brief.noise.0.why",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "brief.noise.1.why",
+  "verdict": "reject",
+  "final": "",
+  "note": "괄호 풀이 더함(12/10 규칙)"
+ },
+ {
+  "path": "brief.ifthen.0.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.1.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.1.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.2.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.3.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.3.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.4.if",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.4.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ },
+ {
+  "path": "brief.ifthen.5.then",
+  "verdict": "accept",
+  "final": "",
+  "note": "뜻 그대로 더 쉬움"
+ }
+]
