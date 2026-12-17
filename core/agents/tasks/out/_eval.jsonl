@@ -559,3 +559,4 @@
 {"at": "2026-12-17T18:18:06+09:00", "id": "20261217-council-album-gem", "who": "gemini", "route": "cli", "model": "agy", "sec": 105, "tokens": 30862, "kind": "council", "title": "성장 앨범 협의체 — 감각·화면석", "job": "plan_review", "slot": "fixed", "seat": "gemini", "usd": null}
 {"at": "2026-12-17T18:33:37+09:00", "id": "20261217-review-여행지도-astra", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 44, "tokens": null, "kind": "council", "title": "여행 지도 앱 첫 완성본 검수"}
 {"at": "2026-12-17T18:34:22+09:00", "id": "20261217-review-여행지도-gem", "who": "gemini", "route": "cli", "model": "agy", "sec": 89, "tokens": 21005, "kind": "council", "title": "여행 지도 앱 첫 완성본 검수"}
+{"at": "2026-12-17T21:13:25+09:00", "id": "20261217-gpt-디자인점검-astra", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 69, "tokens": null, "kind": null, "title": "석스 브리프 Chart·종목 화면 디자인 점검(아스트라)"}
