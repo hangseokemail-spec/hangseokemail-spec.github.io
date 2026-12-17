@@ -275,7 +275,7 @@ def opened(hub, day):
     return load(sdir(hub, 'open', f'{day}.json'))
 
 
-def check(hub, t=None, day=None, force=None, dry=False):
+def check(hub, t=None, day=None, force=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
     day = dt.date.fromisoformat(day) if day else session_of(P, t)
@@ -323,7 +323,7 @@ def check(hub, t=None, day=None, force=None, dry=False):
     if dry:
         return rec
     write(sdir(hub, 'open', f'{day}.json'), rec)
-    dossier(hub, day.isoformat(), t)
+    dossier(hub, day.isoformat(), t, L=L)
     ask(hub, day.isoformat(), t)
     return rec
 
@@ -485,7 +485,18 @@ def ours_of(hub, day):
     return out
 
 
-def dossier(hub, day, t=None, dry=False):
+def relstrength_of(hub, L, day):
+    """보유 종목 상대 강도 안건(JUDGE 17절, 석스님 12/18 05:20) — 계산·재료는 비공개 장부 wealth/relstrength·wealth/stance/<날짜>/relstrength.json,
+    공개 재료엔 걸린 수만."""
+    sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+    import relstrength as RS  # noqa
+    res, bars = RS.run(L, hub, day)
+    a = RS.agenda(hub, L, day, res, bars)
+    return {'걸린 수': a['n'], '임시(하루 −6% 사고)': len(a['temp']), '재료': f'비공개 장부 wealth/stance/{day}/relstrength.json',
+            '다룸': '대세 반영(Opus) 일감에서 종목마다 유지·비중·교체'}
+
+
+def dossier(hub, day, t=None, dry=False, L=None):
     t = t or now()
     P, LG = _mods(hub)
     d0 = dt.date.fromisoformat(day)
@@ -498,6 +509,13 @@ def dossier(hub, day, t=None, dry=False):
             D[k] = f()
         except Exception as e:  # noqa: BLE001 — 한 칸이 죽어도 나머지는 묶는다
             D[k] = f'없음({type(e).__name__})'
+    if L:
+        try:
+            D['상대 강도 안건'] = relstrength_of(hub, L, day)
+        except Exception as e:  # noqa: BLE001
+            D['상대 강도 안건'] = f'없음({type(e).__name__})'
+    else:   # 장부 없이 다시 묶을 때(decide)는 앞 판의 걸린 수를 이어 씀
+        D['상대 강도 안건'] = (load(sdir(hub, 'dossier', f'{day}.json'), {}) or {}).get('상대 강도 안건') or '없음(장부 없이 묶음)'
     if dry:
         print(json.dumps(D, ensure_ascii=False, indent=1)[:3000])
         return D
@@ -534,7 +552,7 @@ def dossier_md(D):
         L.append(f"- 이익 수정 폭: {_j(f.get('eps_revision'))[:300]} · 산업 지도 온도: {_j(f.get('산업 지도 온도'))[:200]}")
     else:
         L.append(f'- {f}')
-    for k in ('센티', '매크로', '시장 내부', '우리 해석'):
+    for k in ('센티', '매크로', '시장 내부', '우리 해석', '상대 강도 안건'):
         L.append(f'\n## {k}')
         v = D.get(k)
         if isinstance(v, dict):
@@ -741,6 +759,7 @@ def apply(hub, L, day, t=None, dry=False):
   ② `wealth/triggers.json` 모든 트리거에 `stance_gate`(살아 있을 대세 방향 목록, 예 ["공격","중립"])를 단다 — 지금 대세와 어긋난 트리거는 trigger_watch가 '대세 대기'로 쉬게 함. 같은 축 반대 방향 공존 금지(4절 린트), 묶음·개별 한 장. 오늘 아침 '행동 요령 충돌' 협의체 결정과 겹치면 그 결정을 따르고 대세는 그 위에.
   ③ 장부 `wealth/stance/{day}/todo.json` = {{"day":"{day}","rows":[{{"account":"계좌 별칭","ticker","from_pct","to_pct","shares","price","why"}}]}} — 계좌 번호·원화 잔고·평가 금액 금지(별칭만). 이 파일이 생기면 서버 stance tick이 텔레그램·앱 푸시로 대세 카드를 본문 그대로 보낸다.
   ④ `python3 core/wealth/judge_lint.py triggers <장부>/wealth/triggers.json` 막음 0.
+  ⑤ 보유 종목 상대 강도 안건(17절, 석스님 12/18 05:20) — 장부 `wealth/stance/{day}/relstrength.json`(없으면 `python3 core/wealth/relstrength.py run --ledger <장부> --day {day}`)의 종목마다 원인 셋(회사 소식·업종·시장 요인 성장/가치·금리)을 나누고 산 이유(논리 카드)가 그대로인지 본 뒤 유지·비중 조정·교체(무엇으로) 가운데 하나와 까닭을 같은 파일 `rows[].결론`에 쓴다. 공격 계좌(a1)는 '공격 계좌 기회비용'도 견준다. 이미 걸린 교체 트리거가 있으면 함께 판단(어긋나면 하나로). 비중·교체가 나오면 ③ todo.json 줄로 — 개별 알림은 만들지 않고 대세 카드 한 장에 담는다.
 - 지킬 것: 공개 허브·편지에는 종목·비중·계좌를 쓰지 않는다(줄 수만).
 
 ## 막힌 것
@@ -805,7 +824,7 @@ def tick(hub, L=None, t=None, dry=False, only=None):
     P, _ = _mods(hub)
     day = session_of(P, t).isoformat()
     if only in (None, 'check') and 4 <= t.hour < 12 and t.weekday() in (1, 2, 3, 4, 5) and not opened(hub, day):
-        check(hub, t, dry=dry)   # 화~토 아침 — 마감 뒤 첫 회차가 엶(서머타임이면 05:10, 아니면 06:10 무렵)
+        check(hub, t, dry=dry, L=L)   # 화~토 아침 — 마감 뒤 첫 회차가 엶(서머타임이면 05:10, 아니면 06:10 무렵)
     for f in sorted(glob.glob(sdir(hub, 'open', '20*.json')))[-3:]:
         d = os.path.basename(f)[:10]
         op = load(f, {}) or {}
@@ -834,10 +853,10 @@ def main():
     day = arg('--day')
     t = now()
     if cmd == 'check':
-        check(hub, t, day, arg('--force'), dry)
+        check(hub, t, day, arg('--force'), dry, L=L)
     elif cmd == 'dossier':
         P, _ = _mods(hub)
-        dossier(hub, day or session_of(P, t).isoformat(), t, dry)
+        dossier(hub, day or session_of(P, t).isoformat(), t, dry, L=L)
     elif cmd == 'ask':
         P, _ = _mods(hub)
         ask(hub, day or session_of(P, t).isoformat(), t, dry)
