@@ -1,0 +1,54 @@
+{
+ "v": 1,
+ "ticker": "MU",
+ "ko": "마이크론",
+ "fq": "FY2027Q1",
+ "call_date_et": "2026-12-17",
+ "made_at": "2026-12-18T06:40:11+09:00",
+ "stage": "1차(보도자료)",
+ "line": "매출 636억 달러로 가이던스 상단(630억)을 넘고 2분기 680억 달러를 제시 — 다만 총마진은 87%에서 멈췄다.",
+ "numbers": {
+  "revenue_usd_b": 63.61,
+  "revenue_qoq_pct": 17.3,
+  "revenue_yoy_pct": 366.3,
+  "gm_non_gaap_pct": 87.0,
+  "eps_non_gaap": 39.93,
+  "guide_q2_revenue_usd_b": "68.0±1.5",
+  "guide_q2_gm_pct": 87,
+  "guide_q2_eps_non_gaap": "43.50±1.00",
+  "capex_net_usd_b": 11.73,
+  "adj_fcf_usd_b": 36.52
+ },
+ "said_vs_done": [
+  {
+   "item": "1분기 매출",
+   "guided": "615억±15억 달러",
+   "actual": "636.1억 달러",
+   "verdict": "beat"
+  },
+  {
+   "item": "1분기 비GAAP 주당순이익",
+   "guided": "38.15±1.00달러",
+   "actual": "39.93달러",
+   "verdict": "beat"
+  },
+  {
+   "item": "1분기 비GAAP 총마진",
+   "guided": "약 86.25%",
+   "actual": "87.0%",
+   "verdict": "beat"
+  }
+ ],
+ "quotes": [
+  {
+   "q": "both exceeding the high end of our guidance ranges",
+   "who": "CEO(보도자료)"
+  },
+  {
+   "q": "we expect another record quarter in fiscal Q2",
+   "who": "CEO(보도자료)"
+  }
+ ],
+ "src": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm",
+ "about": "실적 레이더 당일 1차 — 공개용 숫자·한 줄만(비공개 카드는 seoks-ledger). 매수·매도 권유 아님."
+}
