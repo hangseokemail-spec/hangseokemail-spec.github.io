@@ -16,6 +16,7 @@
 - 임시 파일: 실행기가 작업마다 `TMPDIR=/srv/seoks/tmp/<작업>-<시각>/`을 주고 끝나면 비운다(runner.py). 스스로 `tempfile.mkdtemp`를 쓰는 코드는 끝날 때 `try/finally`로 지운다(12/3 deploy_cf.py가 배포마다 /tmp에 258MB를 남겨 38GB·디스크 90%). /tmp·/srv/seoks/tmp 3일 지난 파일은 systemd-tmpfiles가 지운다(root 설정).
 - journal 상한 200M(journald `SystemMaxUse`), apt·npm 캐시 주 1회 비움(root 설정).
 - 목표 **디스크 60% 아래**. 감시 `disk-watch`(매시, core/runner/disk.py → core/ops/disk.json): 80% 휴대폰 한 줄, 90% 72시간 지난 임시 파일 자동 정리 + `core/signal/hq/inbox/` 즉시 편지. 큰 것 목록은 `disk-survey-*` 작업(once 값을 바꿔 다시) → core/ops/disk_survey.json.
+- **12/17 석스님 "50% 넘으면 바로 정리·주기적으로"(nova 편지 O-nova-서버디스크)**: 12/3 28% → 12/17 55%로 하루 약 2%씩 늘었다(원인 미확인 — 서버에서 du를 못 돌려 봄). 대책: ① `disk-tidy`(일 10:40, backup-drive 09:10 뒤) = `disk.py tidy` — /srv·/var·/home 큰 것 30개 목록 + 임시 24시간 정리 + 백업 스냅숏 최근 2벌만 → `core/ops/disk_tidy.json` + 휴대폰 한 줄 ② `disk-watch`가 50% 넘으면 하루 한 번 같은 정리를 자동으로. 큰 것 목록(`top`·`unknown_gb`)을 보고 원인 작업을 고친다.
 
 ## 2. 드라이브 자리 (`AI/원장 보관/`)
 - `금융/<YYYY>/<MM>/<원천>.csv.gz` — 90일 지난 원장·스냅샷을 달마다 묶어서

@@ -194,6 +194,43 @@ def write(path, obj):
     os.replace(path + '.tmp', path)
 
 
+def prune_backup(keep=2, dry=False):
+    """<뿌리>/backup/<YYYY-MM-DD> 하드링크 스냅숏을 최근 keep벌만 남김(mirror·그 밖 폴더는 안 건드림). 긴 보관은 드라이브 backup-drive(주 1회)."""
+    b = os.path.join(ROOT, 'backup')
+    if not os.path.isdir(b):
+        return {'n': 0, 'gb': 0}
+    days = sorted(n for n in os.listdir(b) if re.fullmatch(r'\d{4}-\d{2}-\d{2}', n) and os.path.isdir(os.path.join(b, n)))
+    n, kb = 0, 0
+    for name in days[:-keep] if keep else days:
+        p = os.path.join(b, name)
+        kb += sum(k for k, _ in du_k(p, 0)[-1:])
+        if not dry:
+            shutil.rmtree(p, ignore_errors=True)
+        n += 1
+    return {'n': n, 'gb': round(kb / 1024 / 1024, 2)}
+
+
+def tidy(a):
+    """주 1회(+50% 넘으면 하루 한 번): 지금 쓰는 곳 전체 큰 것 목록 → 임시 파일 24시간 정리 → 백업 스냅숏 2벌만. 기록 core/ops/disk_tidy.json (경로·크기만)."""
+    before = df('/')
+    rep = {'at': now().strftime('%Y-%m-%d %H:%M'), 'before': before}
+    big = []
+    for base in ('/srv/seoks', '/var', '/home', '/opt', '/usr/local', '/root'):
+        if os.path.isdir(base):
+            big += [(k, p) for k, p in du_k(base, 2) if p != base]
+    big.sort(reverse=True)
+    rep['top'] = [{'gb': round(k / 1024 / 1024, 2), 'path': mask(p)} for k, p in big[:30]]
+    rep['tmp'] = clean(24, a.dry)
+    rep['backup'] = prune_backup(2, a.dry)
+    rep['after'] = df('/')
+    rep['unknown_gb'] = round(max(0, before['used_gb'] - sum(k for k, p in big if p.count('/') == 2) / 1024 / 1024), 1)
+    write(a.out, rep)
+    print(f"디스크 {before['pct']}% → {rep['after']['pct']}% · 임시 {rep['tmp']['gb']}GB · 백업 스냅숏 {rep['backup']['n']}벌 {rep['backup']['gb']}GB → {a.out}")
+    if not a.dry:
+        notify(f"서버 디스크 정리: {before['pct']}% → {rep['after']['pct']}% (임시 {rep['tmp']['gb']}GB·옛 백업 {rep['backup']['gb']}GB 지움). 큰 것 목록 core/ops/disk_tidy.json")
+    return rep
+
+
 def watch(a):
     t = now()
     d = df('/')
@@ -226,6 +263,14 @@ def watch(a):
         if state.get('warn') != today:
             state['warn'] = today
             notify(f"서버 디스크 {d['pct']}%(남은 {d['free_gb']}GB) — 80% 넘음. 90%가 되면 자동 정리")
+    if d['pct'] >= 50 and state.get('tidy') != today:
+        # 12/17 석스님 "50% 넘으면 정리" — 하루 한 번 자동 정리(임시 24시간·백업 스냅숏 2벌), 결과는 core/ops/disk_tidy.json
+        state['tidy'] = today
+        write(state_p, state)
+        try:
+            rec['tidy'] = tidy(argparse.Namespace(out=os.path.join(HUB, 'core', 'ops', 'disk_tidy.json'), dry=False))['after']['pct']
+        except Exception as e:
+            print(f'자동 정리 실패: {type(e).__name__}')
     write(state_p, state)
     try:
         hist = json.load(open(a.out)).get('hist', [])
@@ -248,10 +293,13 @@ def main():
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('survey'); s.add_argument('--out', required=True)
     c = sp.add_parser('clean'); c.add_argument('--hours', type=float, default=48); c.add_argument('--dry', action='store_true'); c.add_argument('--prefix', action='append', help='이 이름으로 시작하는 항목만(여러 번)')
+    t = sp.add_parser('tidy'); t.add_argument('--out', required=True); t.add_argument('--dry', action='store_true')
     w = sp.add_parser('watch'); w.add_argument('--out', required=True)
     a = ap.parse_args()
     if a.cmd == 'survey':
         survey(a)
+    elif a.cmd == 'tidy':
+        tidy(a)
     elif a.cmd == 'clean':
         clean(a.hours, a.dry, a.prefix)
     else:

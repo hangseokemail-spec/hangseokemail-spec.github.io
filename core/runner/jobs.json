@@ -7906,6 +7906,25 @@
    "off_note": "2026-12-13 대행 H3(D-hq-2026-12-13-W50마무리) — 끝난 한 번짜리라 끔(지우지 않음, core/b/results/20261213/서버예약-겹침.md 3절)"
   },
   {
+   "name": "disk-tidy",
+   "cron": [
+    "40 10 * * 0"
+   ],
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "python3 core/runner/disk.py tidy --out core/ops/disk_tidy.json"
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "core/ops/disk_tidy.json"
+    ],
+    "message": "서버 디스크 주간 정리 {kst_hm}(서버 disk-tidy)"
+   }
+  },
+  {
    "name": "disk-watch",
    "cron": [
     "13 * * * *"
@@ -7920,6 +7939,7 @@
    "commit": {
     "paths": [
      "core/ops/disk.json",
+     "core/ops/disk_tidy.json",
      "core/signal/hq/inbox"
     ],
     "message": "서버 디스크 {kst_hm}(서버 disk-watch)"
