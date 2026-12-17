@@ -444,10 +444,43 @@ def fire_tg(x, m, now_s, rec=None):
             + f"\n  {x.get('say_now') or ''}"
             + (f"\n  안 하면: {x.get('if_not')}" if x.get('if_not') else '')
             + (f"\n  근거: {str(x.get('basis'))[:160]}" if x.get('basis') else '')
-            + (f"\n  계좌 비중 {x.get('from_pct')}% → {x.get('to_pct')}%" if x.get('from_pct') is not None and x.get('to_pct') is not None else ''))
+            + (f"\n  계좌 비중 {x.get('from_pct')}% → {x.get('to_pct')}%" if x.get('from_pct') is not None and x.get('to_pct') is not None else '')
+            + _stance_line(x))
+
+
+def _stance_line(x):
+    """12/18 05:08 텔레그램 '행동 요령 울림' — 대세와의 관계 한 줄(지금 대세가 없으면 빈칸)."""
+    cur = stance_now(None)
+    if not cur:
+        return ''
+    g = gate_list(x)
+    return (f"\n  대세와의 관계: 지금 대세 {cur.get('phase')} · {cur.get('direction')}"
+            + (f" — 이 행동은 {', '.join(map(str, g))} 대세에서 사는 행동" if g else ' — 이 트리거엔 대세 문(stance_gate)이 아직 없음'))
 
 
 CLASH = '충돌 — 협의체 중'
+GATED = '대세 대기'   # 12/18 JUDGE 17절 — 지금 대세와 어긋난 트리거(stance_gate 밖)는 쉬고 울리지 않음
+
+
+def stance_now(hub):
+    """허브 core/stance/current.json(대세 협의체 결정 — 공개, 보유 없음). 없거나 유효 기간이 지났으면 {} → 문 없이 예전처럼."""
+    c = B.load(os.path.join(hub or B.HUB, 'core', 'stance', 'current.json'), {}) or {}
+    if c.get('valid_until') and str(c['valid_until']) < B.now().date().isoformat():
+        return {}
+    return c if c.get('direction') else {}
+
+
+def gate_list(x):
+    g = x.get('stance_gate')
+    return [g] if isinstance(g, str) else list(g or [])
+
+
+def gate_ok(x, cur):
+    """None = 문 없음(대세 없음·stance_gate 없음) · True = 지금 대세가 문 안 · False = 문 밖(쉼)."""
+    g = gate_list(x)
+    if not g or not cur:
+        return None
+    return cur.get('direction') in g or cur.get('phase') in g
 
 
 def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
@@ -704,7 +737,8 @@ def run(L, hub, data, dry=False, t=None, q=None):
     syms = sorted({x.get('target') for x in trs if x.get('target') and x.get('target') not in IND} | {'^VIX'})
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
-    fired, repeat, loud, near, stale = [], [], [], [], []
+    fired, repeat, loud, near, stale, gated = [], [], [], [], [], []
+    STANCE = stance_now(hub)
     pend, rearm, clash = [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
@@ -738,6 +772,23 @@ def run(L, hub, data, dry=False, t=None, q=None):
         tid = str(x.get('id') or '')
         if not tid:
             continue
+        if st in ('대기', GATED):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
+            g = gate_ok(x, STANCE)
+            if g is False:
+                if st == '대기':
+                    x.update(state=GATED, gate_why=f"지금 대세 {STANCE.get('direction')}({STANCE.get('day')}) — 이 트리거는 {', '.join(map(str, gate_list(x)))}에서만")
+                hit_g, now_g = check(x.get('cond'), x.get('target'), q)
+                if hit_g and x.get('gate_hit_day') != today:
+                    x['gate_hit_day'] = today
+                    if not dry:
+                        B.append_jsonl(os.path.join(L, 'wealth', 'stance', 'queue.jsonl'),
+                                       {'at': B.stamp(t), 'trigger': tid, 'target': x.get('target'), 'now': now_g,
+                                        'stance': STANCE.get('direction'), 'gate': gate_list(x)})
+                    gated.append(tid)
+                continue
+            if st == GATED:
+                x['state'] = st = '대기'
+                x.pop('gate_why', None)
         if st == '대기':
             if str(x.get('account') or '') in STALE:
                 x['port_stale'] = PORT_NOTE
@@ -878,11 +929,11 @@ def run(L, hub, data, dry=False, t=None, q=None):
             B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
             wrote = True
         write_live_syms(L, hub, trs)
-    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 충돌 {len(clash)} · 보류 재검토 {len(rearm)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)}'
+    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 충돌 {len(clash)} · 보류 재검토 {len(rearm)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)} · 대세 대기 닿음 {len(gated)}(재료 큐만)'
           f" · 장중 값 {len((q or {}).get('live') or ())} · 장부 {'씀' if wrote else '그대로(시세 칸만 바뀜)'}(이름 안 찍음)")
     if not dry:
         mark_seen(t)
-    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote, 'clash': clash, 'rearm': rearm}
+    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote, 'clash': clash, 'rearm': rearm, 'gated': gated}
 
 
 def main():

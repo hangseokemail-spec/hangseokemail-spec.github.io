@@ -3,7 +3,7 @@
 
   python3 core/wealth/push.py send   --ledger <seoks-ledger> --data /srv/seoks/state/radar-data [--hub <허브>] [--dry]
       장부 wealth/alerts.jsonl 중 아직 안 보낸 줄(send_at이 지났고 그림자 아님)을 → 구독한 기기 모두에 웹 푸시(본문에 종목 이름까지 —
-      비공개 길) + 텔레그램 한 통(종목·비중 없이 "자산관리사: 강한 알림 1건 — 앱에서"). 보낸 기록은 장부 wealth/turn/push_state.json.
+      비공개 길) + 텔레그램(12/18부터 본문 그대로 — 대세·추천·행동 요령, 계좌 별칭·종목·비중, 번호·잔고 없이, 4,000자 단위로 나눠). 보낸 기록은 장부 wealth/turn/push_state.json.
       404·410 구독은 바로 지우고, 다른 실패가 5번 이어진 구독도 지운다.
   python3 core/wealth/push.py keygen --data <D>     # VAPID 키(없을 때만 만듦) — 공개 키만 찍음
   python3 core/wealth/push.py ping   --data <D>     # 구독 기기 모두에 시험 알림 한 통
@@ -217,25 +217,64 @@ def send_one(sub, payload, priv, pub, urgency='normal', ttl=86400, opener=None):
         return 0
 
 
-# ───────────── 텔레그램(종목·비중 없이 — 단 선에 닿은 트리거는 12/15부터 할 일까지, 석스님 개인 채팅. '가까워짐'은 12/15부터 보내지 않음) ─────────────
+# ───────────── 텔레그램 — 본문 그대로(12/18 05:08 석스님 "텔레그램은 내용을 구체적으로 적어서 보여줘.. 앱 보라고 알림만 보내지 말고")
+# 석스님 1:1 봇 대화에 대세·새 추천·행동 요령을 본문 그대로: 계좌 별칭·종목·비중 %·주 수·가격선·까닭. 계좌 번호·원화 잔고·평가 금액·비밀번호는 쓰지 않는다
+# (장부 'tg' 칸을 쓰는 쪽 — stance.py·trigger_watch.py·book.py — 이 그 규칙을 지킴, 여기서는 한 번 더 걸러 냄). 길면 4,000자 단위로 나눠 차례로.
+TG_MAX = 4000
+TG_ORDER = {'stance': 0, 'pick': 1, 'trigger': 2, 'judgment': 3, 'near': 4, 'cal': 5}
+_RE = __import__('re')
+_ACCT = _RE.compile(r'\b\d+(?:-\d+){1,3}\b')            # 숫자 10자리 넘는 줄표 묶음 = 계좌 번호로 보고 뺌(날짜 2026-12-18은 8자리라 남음)
+_NO = _RE.compile(r'(계좌\s*번호[^\n]*)|(평가\s*금액[^\n]*)|(잔고\s*[:：]?\s*[\d,]+\s*원)|(비밀\s*번호[^\n]*)')
+
+
+def _scrub(s):
+    s = _ACCT.sub(lambda m: '(뺌)' if sum(c.isdigit() for c in m.group(0)) >= 10 else m.group(0), str(s or ''))
+    return _NO.sub('(뺌)', s)
+
+
+def tg_body(a):
+    """알림 한 줄 → 텔레그램 한 덩이. 'tg' 칸(본문)이 있으면 그대로, 없으면 제목 + 푸시 본문(앱 보라는 말만 보내지 않음)."""
+    if a.get('tg'):
+        return _scrub(a['tg'])
+    head = a.get('title') or LEVEL_KO.get(a.get('level', 'mid'), '알림')
+    body = a.get('push') or ''
+    return _scrub(head + (f"\n  {body}" if body and body != head else ''))
+
+
 def tg_text(batch):
-    fire = [a['tg'] for a in batch if a.get('kind') == 'trigger' and a.get('tg') and '다시' not in str(a.get('title') or '')][:5]
-    if fire:   # 12/15 석스님 "기준선에 오면 연락하자" — 선에 닿은 트리거는 무엇이 닿았고 지금 무엇을 하는지까지(개인 채팅, 장부 'tg' 칸)
-        return '자산관리사: 걸어 둔 선에 닿음 — 지금 할 일\n' + '\n'.join('· ' + b for b in fire) + '\n(seoks.app/wealth/#act)'
-    if any(a.get('loud') or a.get('kind') == 'trigger' for a in batch):
-        return '자산관리사: 행동 알림 — 앱에서 확인 (seoks.app/wealth/)'
-    if any(a.get('kind') == 'near' for a in batch):   # 12/11 '가까워짐' · 12/13 대행 H7: 석스님 개인 채팅이라 행동 요령 내용까지(장부 'tg' 칸)
-        body = [a['tg'] for a in batch if a.get('kind') == 'near' and a.get('tg')][:5]
-        if body:
-            return '자산관리사: 행동 요령 — 걸어 둔 구간 3% 안\n' + '\n'.join('· ' + b for b in body) + '\n(seoks.app/wealth/#act)'
-        return '자산관리사: 행동 요령 확인 — 걸어 둔 구간에 가까워졌어요 (seoks.app/wealth/#act)'
-    if all(a.get('kind') == 'cal' for a in batch):   # 12/11 달력 D-1 — 종목 이름은 앱 안에서만
-        return '자산관리사: 내일 실적 일정 있음 — 앱에서 확인 (seoks.app/wealth/#act)'
-    n = {}
-    for a in batch:
-        n[a.get('level', 'mid')] = n.get(a.get('level', 'mid'), 0) + 1
-    parts = [f'{LEVEL_KO[k]} {n[k]}건' for k in ('strong', 'mid', 'info') if n.get(k)]
-    return f'자산관리사: {" · ".join(parts)} — 앱에서 확인 (seoks.app/wealth/)'
+    """보낼 묶음 → 한 글(나누기는 tg_chunks). 대세 카드 → 새 추천 → 걸어 둔 선 닿음 → 판단 → 나머지 순."""
+    rows = sorted(batch, key=lambda a: TG_ORDER.get(a.get('kind'), 9))
+    parts = [tg_body(a) for a in rows if '다시' not in str(a.get('title') or '') or a.get('tg')]
+    parts = [p for p in parts if p.strip()]
+    if not parts:
+        return ''
+    head = '자산관리사' + (' — 대세' if any(a.get('kind') == 'stance' for a in batch) else '') + f' ({len(parts)}건)'
+    return head + '\n\n' + '\n\n'.join(parts) + '\n\n(seoks.app/wealth/#act)'
+
+
+def tg_chunks(text, n=TG_MAX):
+    """4,000자 단위로 — 덩이(빈 줄) 경계에서 자르고, 한 덩이가 길면 줄에서, 그래도 길면 글자에서."""
+    out, cur = [], ''
+    for blk in str(text or '').split('\n\n'):
+        pieces = [blk] if len(blk) <= n else [blk[i:i + n] for i in range(0, len(blk), n)]
+        for pc in pieces:
+            add = (cur + '\n\n' + pc) if cur else pc
+            if len(add) <= n:
+                cur = add
+            else:
+                if cur:
+                    out.append(cur)
+                cur = pc
+    if cur:
+        out.append(cur)
+    if len(out) > 1:
+        out = [f'({i}/{len(out)}) ' + c if len(c) + 8 <= n + 8 else c for i, c in enumerate(out, 1)]
+    return out
+
+
+def tg_send_all(text, sender=None):
+    rs = [(sender or tg_send)(c) for c in tg_chunks(text)]
+    return ' · '.join(str(r) for r in rs) if rs else '보낼 글 없음'
 
 
 def tg_send(text):
@@ -275,7 +314,8 @@ def send(L, data, dry=False, opener=None, tg=None, t=None):
     tnow = t or B.now()
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
     if again and not dry:   # 강한 행동 알림은 텔레그램을 한 번 더(5분 뒤 — 이 작업은 10분마다라 다음 회차, JUDGE 9절)
-        (tg or tg_send)('자산관리사: 행동 알림(다시) — 앱에서 확인 (seoks.app/wealth/)')
+        bodies = [x.get('text') for x in again if x.get('text')]
+        tg_send_all('자산관리사: 행동 알림 다시\n\n' + '\n\n'.join(bodies) if bodies else '', tg)
         st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again]
         if not batch:
             B.write(os.path.join(L, 'wealth', 'turn', 'push_state.json'), st, mode=0o644)
@@ -303,9 +343,12 @@ def send(L, data, dry=False, opener=None, tg=None, t=None):
             keep.append(s)
     if not dry and (gone or subs):
         B.write(subs_path(data), keep)
-    tgr = '건너뜀(시험)' if dry else (tg or tg_send)(tg_text(batch))
-    if any(a.get('loud') for a in batch):
-        st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')})
+    body = tg_text(batch)
+    tgr = '건너뜀(시험)' if dry else tg_send_all(body, tg)
+    if any(a.get('loud') for a in batch):   # 강한 알림은 5분 뒤 같은 본문을 한 번 더(앱 보라는 말만 보내지 않음)
+        loud_txt = '\n\n'.join(tg_body(a) for a in batch if a.get('loud'))[:TG_MAX * 2]
+        st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes'),
+                                              'text': loud_txt})
     sent = st.setdefault('sent', {})
     for a in batch:
         sent[a['id']] = {'at': B.stamp(t), 'web': len(keep), 'tg': (tgr or '')[:40]}

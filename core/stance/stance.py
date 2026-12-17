@@ -714,29 +714,10 @@ def lint(hub, day=None):
 
 # ───────────────────────── apply — 결정 → Opus 반영 일감 · 대세 카드
 def card_text(cur, todo=None):
-    w = cur.get('why') or {}
-    L = [f"[대세] {cur.get('phase')} · {cur.get('direction')} · 확신 {cur.get('conf')}% ({cur.get('day')})",
-         f"바뀐 점: {cur.get('changed') or '-'}"]
-    if cur.get('alarm'):
-        L.append(f"★ {cur['alarm']}")
-    L += ['근거', f"· 펀더(실적 레이더): {w.get('fund') or '-'}", f"· 센티: {w.get('senti') or '-'}", f"· 매크로: {w.get('macro') or '-'}"]
-    if w.get('all'):
-        L.append(f"· 종합: {w['all']}")
-    inv = [c.get('text') or f"{c.get('what')} {c.get('op')} {c.get('value')}" for c in cur.get('invalid_if') or [] if isinstance(c, dict)]
-    L.append('무효 조건: ' + (' / '.join(inv) or '-'))
-    L.append('확인 조건: ' + (' / '.join(str(x) for x in cur.get('confirm_if') or []) or '-'))
-    rows = (todo or {}).get('rows') or []
-    if rows:
-        L.append('계좌별 지금 할 일')
-        for r in rows:
-            L.append(f"· {r.get('account')} — {r.get('ticker') or ''} {r.get('from_pct', '')}%→{r.get('to_pct', '')}%"
-                     + (f" {r.get('shares')}주" if r.get('shares') not in (None, '') else '')
-                     + (f" · 가격선 {r.get('price')}" if r.get('price') not in (None, '') else '')
-                     + (f" · {r.get('why')}" if r.get('why') else ''))
-    else:
-        L.append('계좌별 지금 할 일: ' + ((todo or {}).get('note') or '정리 중 — 행동 요령 반영 뒤 따로 보냄'))
-    L.append(f"다음 협의체: {cur.get('next') or '토 07:00 정기'}")
-    return '\n'.join(L)
+    """대세 카드 글 — 틀은 core/wealth/tg_forms.py stance_card(텔레그램 틀 셋, 12/18 05:08)."""
+    sys.path.insert(0, os.path.join(HUB0, 'core', 'wealth'))
+    import tg_forms as TF  # noqa
+    return TF.stance_card(cur, (todo or {}).get('rows'), (todo or {}).get('note'))
 
 
 def apply(hub, L, day, t=None, dry=False):

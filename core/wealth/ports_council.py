@@ -680,6 +680,16 @@ def apply(L, hub, key, t=None, dry=False, dec=None):
     if dry:
         return {'plan': plan, 'task': body}
     B.write(os.path.join(d, 'plan.json'), plan, mode=0o644)
+    try:   # 12/18 05:08 석스님 — 새 기업·ETF 추천은 텔레그램에 본문 그대로(무엇을·왜·비중·빼는 것·깨지는 조건)
+        import tg_forms as TF
+        chg = [p_ for p_ in dec.get('ports') or [] if p_.get('stance') in ('교체', '비중')]
+        if chg:
+            B.queue_alert(L, {'id': B.alert_id('pick', key, 'decision'), 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'ports_council',
+                              'kind': 'pick', 'level': 'mid', 'title': f'추천 포트 바뀜 {key} — {len(chg)}개',
+                              'push': ' · '.join(f"{p_.get('port')} {p_.get('stance')}" for p_ in chg)[:160],
+                              'tg': '\n\n'.join(TF.pick_card(p_) for p_ in chg), 'url': '/wealth/#picks'})
+    except Exception as e:  # noqa: BLE001
+        print(f'새 추천 알림 못 씀: {type(e).__name__}', file=sys.stderr)
     p = B.task_file(hub, 'b', title, body, t)
     print(f'{key}: 반영 일감 {"씀" if p else "이미 있음"} · 바뀜 {n_chg}')
     return {'plan': plan, 'task': p}
