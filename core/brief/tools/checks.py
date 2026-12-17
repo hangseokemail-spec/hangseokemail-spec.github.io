@@ -130,7 +130,7 @@ def hand_numbers(front, brief=None):
         if not isinstance(d, dict):
             continue
         for path, s in _walk({k: v for k, v in d.items() if k not in ('preds', 'nums', 'checks', 'calendar') and not k.startswith('_')}, part, []):
-            if re.search(r'\.(url|link_url|pid|by|id|card|cards|axis|thr|window|broker|grade|view|target_dir)$', path) or re.search(r'numrow\[\d+\]\.label$|\.ref\.p(\[\d+\])?$|\.cards\[\d+\]$', path):   # 12/15 카드 id 목록(blog:…:숫자)은 손 숫자 아님
+            if re.search(r'\.(url|link_url|pid|by|id|card|cards|axis|thr|window|broker|grade|view|target_dir)$', path) or re.search(r'numrow\[\d+\]\.label$|\.ref\.p(\[\d+\])?$|\.cards\[\d+\]$|\.basis\[\d+\]$', path):   # 12/15 카드 id 목록(blog:…:숫자)은 손 숫자 아님 · 12/18 meaning.basis(기댄 카드 id)도
                 continue
             if re.search(r'ifthen\[\d+\]\.value$', path):   # 조건판 문턱은 숫자 칸(계약 4절)
                 continue
