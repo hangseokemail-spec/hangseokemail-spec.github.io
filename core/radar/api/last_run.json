@@ -1,48 +1,13 @@
 {
- "at": "2026-12-15T12:45:45+09:00",
+ "at": "2026-12-18T06:07:06+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-02-10-WELL",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0319,
-   "sec": 92.4
-  },
-  {
-   "key": "2026-02-11-TMUS",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0268,
-   "sec": 87.4
-  },
-  {
-   "key": "2026-02-13-BUD",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0253,
-   "sec": 71.8
+   "key": "2026-12-17-MU",
+   "failed": true
   }
  ],
  "stop": "",
- "day_usd": 1.238,
- "month_usd": 13.363,
- "summary": {
-  "cards": 3,
-  "quote_pass": 1.0,
-  "usd_per_card": 0.028,
-  "sec_per_card": 83.9
- }
+ "day_usd": 0.0,
+ "month_usd": 13.363
 }
