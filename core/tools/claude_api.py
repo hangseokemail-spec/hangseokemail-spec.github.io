@@ -294,7 +294,8 @@ def pick_key(urgent=False, skip=(), notify=True):
 
 def _credit_error(code, body):
     b = (body or '').lower()
-    return code == 402 or (code == 400 and ('credit' in b or 'billing' in b)) or (code == 429 and 'spend' in b)
+    # 12/18: 콘솔 월 한도 400 'You have reached your specified API usage limits'도 키 소진으로 보고 다음 키로
+    return code == 402 or (code == 400 and ('credit' in b or 'billing' in b or 'usage limit' in b)) or (code == 429 and 'spend' in b)
 
 
 # ───────────────────────── 사용량 ─────────────────────────

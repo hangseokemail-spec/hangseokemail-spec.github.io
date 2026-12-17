@@ -99,7 +99,8 @@ def _next_key(err):
         body = raw.decode("utf-8", "replace").lower()
     except Exception:
         body = ""
-    credit = code == 402 or (code == 400 and ("credit" in body or "billing" in body)) or (code == 429 and "spend" in body)
+    # 12/18: 콘솔 월 한도는 400 "You have reached your specified API usage limits" — credit·billing 글자가 없어 넘김을 못 해 report-lens가 5번 멈췄다
+    credit = code == 402 or (code == 400 and ("credit" in body or "billing" in body or "usage limit" in body)) or (code == 429 and "spend" in body)
     if credit and _KEY_I[0] + 1 < len(_keys()):
         _KEY_I[0] += 1
         print(f"[claude_api] 키 {KEY_NAMES[_KEY_I[0] - 1]} 크레딧·한도 끝 — {KEY_NAMES[_KEY_I[0]]}로 넘어감", file=sys.stderr)
