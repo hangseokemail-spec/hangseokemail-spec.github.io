@@ -93,6 +93,15 @@ description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws,
    ```
 3. 서버 프로그램이 있는 앱은 systemd 서비스로 등록(`Restart=always`, 전용 사용자, 127.0.0.1의 안 쓰는 포트)하고 Caddy 블록에서 `reverse_proxy 127.0.0.1:<포트>`로 넘겨요. 서버가 다시 켜져도 살아나는지 `systemctl is-enabled`로 확인해요.
 
+### E. AI(Claude API) 질의응답이 필요한 앱 — 공용 키 방식 (12/17 석스님 결정, 모든 앱·앞으로 만드는 곳 전부)
+- 앱마다 키를 새로 만들지 않고, 석스님께 키를 넣어 달라고 하지 않는다. 서버 공용 키(`/etc/seoks/secrets.env`의 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B`, 전략실 관리·`key-health` 감시)를 쓴다.
+- 서비스 유닛: `ExecStartPre=+`로 secrets.env에서 위 두 줄**만** `/run/<앱>-keys/keys.env`(600)로 뽑고 `EnvironmentFile=-/run/<앱>-keys/keys.env`로 읽는다(다른 비밀값은 넘기지 않음).
+- 코드: 첫 키가 401·403·429·잔액 부족이면 둘째 키로 다시 시도.
+- `<앱>-keys.path`(`PathChanged=/etc/seoks/secrets.env`) + `<앱>-keys.service`가 공용 키가 바뀌면 그 서비스를 `try-restart`.
+- 본보기: 저장소 hangseokemail-spec/nova `편집실/site/ask_server/`(nova-ask.service, nova-ask-keys.path·.service, nova_ask.py의 `_api_keys`·`_post_messages`).
+- 서버 밖(깃허브 Actions 등)에서 돌면 저장소 시크릿을 새로 만들지 말고 키 없는 방식(Workload Identity Federation, GitHub OIDC)을 먼저 검토(Lightsail 서버 안에서는 어려움 — 전략실 검토 중). 키를 새로 만드는 건 공용 키 자체를 갱신할 때뿐이고 그때는 만료를 길게.
+- 하루 $5·한 앱 한 달 $30 경보(`ask-usage`)는 그대로 — 앱 호출은 사용량 기록 규칙(`core/ops/ask/README.md`)을 따른다.
+
 ### C. Caddy에 주소 더하기·바꾸기 (항상 이 순서)
 - 전제: 석스님이 Cloudflare에 `<이름>.seoks.app` A → 3.34.169.45(프록시 끔)를 넣었는지 `dig +short <이름>.seoks.app A`로 확인. 안 잡혀 있으면 석스님께 부탁.
 - 80번은 구구탑이 쓰므로 Caddy는 **443번만** 써요. 맨 위 전역 설정(`http_port 18080`, `auto_https disable_redirects`)과 각 블록의 `disable_http_challenge`를 지워선 안 돼요.

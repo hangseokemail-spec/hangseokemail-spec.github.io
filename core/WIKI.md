@@ -219,6 +219,7 @@
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.
 - Claude API 기록: 서버 `ask-usage`(23:50) → `core/ops/ask/README.md` 표, 하루 $5·한 앱 한 달 $30 경보.
 - 구독: 클로드 울트라 계정 2개. 반복 AI 몫은 서버 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B` + Message Batches API — `chart/tools/claude_api.py`가 첫 키가 다하면 둘째 키로, `key-health`가 둘 다 확인.
+- **앱의 AI 질의응답 키(12/17 석스님, 모든 앱·앞으로 만드는 곳 전부)**: 앱마다 키를 새로 만들거나 석스님께 넣어 달라고 하지 않고 서버 공용 키 둘을 systemd가 두 줄만 뽑아 넘겨 쓴다(첫 키가 401·403·429·잔액 부족이면 둘째 키, `<앱>-keys.path`가 secrets.env 변경 때 서비스 try-restart). 본보기 nova 저장소 `편집실/site/ask_server/`, 절차 스킬 seoks-aws-server 5절 E. 서버 밖(Actions)은 시크릿을 새로 만들지 말고 키 없는 방식(WIF·GitHub OIDC)을 먼저 검토, 키를 새로 만드는 건 공용 키 자체를 갱신할 때뿐(만료는 길게).
 - **모델은 등급으로**: `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-5 · work=claude-sonnet-5-5 · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`(클로드)·`peer-model-watch`(제미나이·GPT)가 알아채고 `role-trial`이 6과목 시험 → routing.json 반영, 등급표는 심사·그림자·기록 뒤 교체(`core/models/README.md`).
 
 ## 10. 저장
