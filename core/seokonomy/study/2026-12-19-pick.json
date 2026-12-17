@@ -1,0 +1,94 @@
+{
+ "sat": "2026-12-19",
+ "scan": "core/seokonomy/next/2026-12-12.json",
+ "scan_asof": "2026-12-11",
+ "studied_recent": [],
+ "last_sectors": [],
+ "rule": "SPEC 3-7 — 요청 먼저, 없으면 점수 1위",
+ "pick": {
+  "sub": "Biotechnology",
+  "sub_ko": "바이오",
+  "sector": "Health Care",
+  "sector_ko": "헬스케어",
+  "how": "request",
+  "why": "석스님 요청(2026-12-17 13:41) — 차세대 대장 후보로 바이오를 물음 — 무엇으로 돈을 벌고 어떤 회사들이 있나부터",
+  "state": "확립된 주도",
+  "n_scan": 8,
+  "ex4_med": 7.15,
+  "beat_pct": 100.0,
+  "earn": {
+   "n_est": 3,
+   "up": 3,
+   "down": 0,
+   "verdict": "개선"
+  },
+  "picks": {
+   "lead": {
+    "t": "AMGN",
+    "name": "암젠",
+    "mcap": 252.3,
+    "ex4": 8.56,
+    "earn": {
+     "dir": 1,
+     "up": 25,
+     "down": 4
+    },
+    "why": "+1y 추정 30일 상향 25·하향 4(상향) · 4주 초과 +8.6%p(업종 8곳 중 3위) · 시총 2520억 달러"
+   },
+   "rival": {
+    "t": "GILD",
+    "name": "길리어드",
+    "mcap": 217.1,
+    "ex4": 5.82,
+    "earn": {
+     "dir": 1,
+     "up": 20,
+     "down": 4
+    },
+    "why": "같은 업종 2위 · +1y 추정 30일 상향 20·하향 4(상향) · 4주 초과 +5.8%p · 시총 2170억 달러"
+   }
+  },
+  "companies": [
+   {
+    "t": "ABBV",
+    "name": "AbbVie",
+    "mcap": 514.3
+   },
+   {
+    "t": "AMGN",
+    "name": "Amgen",
+    "mcap": 252.3
+   },
+   {
+    "t": "GILD",
+    "name": "Gilead Sciences",
+    "mcap": 217.1
+   },
+   {
+    "t": "BIIB",
+    "name": "Biogen",
+    "mcap": null
+   },
+   {
+    "t": "INCY",
+    "name": "Incyte",
+    "mcap": null
+   },
+   {
+    "t": "MRNA",
+    "name": "Moderna",
+    "mcap": null
+   },
+   {
+    "t": "REGN",
+    "name": "Regeneron Pharmaceuticals",
+    "mcap": null
+   },
+   {
+    "t": "VRTX",
+    "name": "Vertex Pharmaceuticals",
+    "mcap": null
+   }
+  ]
+ }
+}

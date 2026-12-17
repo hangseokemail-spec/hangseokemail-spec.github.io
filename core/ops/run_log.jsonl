@@ -434,3 +434,6 @@
 {"kind": "run", "date": "2026-12-17", "at": "18:39:23", "app": "brief", "task": "소화-pm", "start": "18:37", "end": "18:52", "edition": null, "late_min": null, "missing": null, "note": "B 대행"}
 {"kind": "agent", "date": "2026-12-17", "at": "19:00:35", "app": "brief", "task": "소화-pm", "role": "web-fetch", "model": "fast", "tokens": 15645, "tools": 1, "ms": 305351, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-17", "at": "19:00:35", "app": "brief", "task": "소화-pm", "start": "18:51", "end": "19:00", "edition": null, "late_min": null, "missing": null, "note": "12/18판 pm 리포트·지메일은 B 실행기가 먼저 끝냄 — 이 회차는 이웃 블로그 메움 10장(RSS·본문 직접, 서버 원장 pending은 클라우드에서 0으로 보임)·라이브 공지 1 버림, 이그전 investing.com 링크 못 엶"}
+{"kind": "agent", "date": "2026-12-17", "at": "21:14:52", "app": "seokonomy", "task": "주간-중간", "role": "공부석", "model": "claude-opus-5-5", "tokens": 169100, "tools": 47, "ms": 380520, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-17", "at": "21:14:52", "app": "seokonomy", "task": "주간-중간", "role": "증권가 중간 종합", "model": "claude-opus-5-5", "tokens": 206031, "tools": 44, "ms": 496417, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-17", "at": "21:14:52", "app": "seokonomy", "task": "주간-중간", "start": "21:03", "end": "21:21", "edition": null, "late_min": null, "missing": 0, "note": "street-mid·depth-mid 드라이브, 공부 초고 허브, 서버 mid.json 없음"}
