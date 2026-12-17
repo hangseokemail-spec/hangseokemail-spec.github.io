@@ -203,6 +203,78 @@
     const lastTag = `<rect x="${W - P.r + 2}" y="${f(Y(last) - 9)}" width="${P.r - 4}" height="18" rx="4" fill="${c.c[n0 - 1] >= c.c[n0 - 2] ? PK.up : PK.dn}"/><text x="${W - P.r + 6}" y="${f(Y(last) + 4)}" class="pk-last">${fmt(last, 2)}</text>`;
     return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${lastTag}</svg>`;
   }
+  /* ---- 주봉 5년 · 추세선(12/17 21:30 석스님 "이런 가상의 지지선 그려줄 수 있어? 핀비즈에서도 그런 기능") ----
+     Finviz는 추세선을 그림(이미지)으로만 보여 주고 선의 좌표는 내보내지 않는다(스크리너에는 '패턴 이름'만) → 선은 우리 코드가 긋는다.
+     · 재료: Picker 주봉(../chart/data/h/<티커>.json w, 약 5.7년) + 그 뒤 일봉으로 이번 주까지 이어 붙임. 로그 눈금.
+     · 꼭짓점(피벗): 앞뒤 5주 안에서 가장 낮은 저가·가장 높은 고가.
+     · 지지 추세선: 피벗 저점 두 개를 잇고, 그 뒤 모든 주의 저가가 선보다 3% 넘게 아래로 가지 않으며 종가가 1.5% 넘게 깨지지 않은 선 가운데
+       ① 선에 3% 안으로 닿은 저점 수 ② 길이 ③ 최근성 점수가 가장 높은 것. 저항 추세선은 고점으로 똑같이(위아래만 반대).
+     · 가로선: Picker가 이미 계산한 지지·저항(닿은 횟수)과 52주 최저·사상 최고. 숫자를 적어 넣지 않고 읽어 그리기만.
+     · 앞보기는 최대 3개월(13주, 석스님 12/9 규칙) — 두 선이 13주 안에 만나면 꼭짓점까지 점선, 아니면 13주까지만. */
+  const wkFri = s => { const d = new Date(s + 'T00:00:00Z'), k = (5 - d.getUTCDay() + 7) % 7; d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
+  function weekly(h, d) {
+    const w = h && h.w; if (!w || !(w.t || []).length) return null;
+    const B = w.t.map((t, i) => ({t, o: w.o[i], h: w.h[i], l: w.l[i], c: w.c[i]})).filter(b => b.c != null && b.h != null && b.l != null);
+    const last = B.length ? B[B.length - 1].t : '', c = d.chart || {};
+    (c.t || []).forEach((t, i) => { if (t <= last) return; const k = wkFri(t), b = B[B.length - 1];
+      if (b && b.t === k) { b.h = Math.max(b.h, c.h[i]); b.l = Math.min(b.l, c.l[i]); b.c = c.c[i]; }
+      else B.push({t: k, o: c.o[i], h: c.h[i], l: c.l[i], c: c.c[i]}); });
+    return B;
+  }
+  function trendLine(B, lo) {   // lo = true 지지(저점), false 저항(고점)
+    const n = B.length, K = 5, v = B.map(b => Math.log(lo ? b.l : b.h)), cl = B.map(b => Math.log(b.c)), sg = lo ? 1 : -1;
+    const piv = []; for (let i = K; i < n - 2; i++) { const a = Math.max(0, i - K), z = Math.min(n - 1, i + K); let ok = true;
+      for (let j = a; j <= z; j++) if (j !== i && sg * (v[j] - v[i]) < 0) { ok = false; break; } if (ok) piv.push(i); }
+    let best = null; const from = Math.max(0, n - 170);
+    for (let x = 0; x < piv.length; x++) for (let y = x + 1; y < piv.length; y++) { const a = piv[x], b = piv[y];
+      if (a < from || b - a < 8) continue; const s = (v[b] - v[a]) / (b - a), Y = i => v[a] + s * (i - a);
+      let bad = false; for (let i = a; i < n; i++) if (sg * (v[i] - Y(i)) < -0.03 || sg * (cl[i] - Y(i)) < -0.015) { bad = true; break; }
+      if (bad) continue;
+      const now = Y(n - 1); if (Math.abs(cl[n - 1] - now) > 0.35) continue;   // 지금 가격에서 너무 먼 선은 뺌
+      const touch = piv.filter(i => i >= a && Math.abs(v[i] - Y(i)) < 0.03).length;
+      const score = touch * 2 + (b - a) / 26 + (b - from) / 52;
+      if (!best || score > best.score) best = {a, b, s, y0: v[a], score, touch}; }
+    return best;
+  }
+  function pkWSvg(d, B, W, Hh) {
+    const n0 = B.length, N = Math.min(262, n0), s0 = n0 - N, L = d.levels || {}, T = d.trend || {}, AH = 13;
+    const sup = trendLine(B, true), res = trendLine(B, false);
+    const lnAt = (q, i) => Math.exp(q.y0 + q.s * (i - q.a));
+    let apex = null; if (sup && res && sup.s > res.s) { const k = (res.y0 - res.s * res.a - sup.y0 + sup.s * sup.a) / (sup.s - res.s); if (k > n0 - 1) apex = {k, p: lnAt(sup, k)}; }
+    const ahead = apex && apex.k - (n0 - 1) <= AH ? apex.k - (n0 - 1) : AH;
+    const P = {l: 6, r: 168, t: 10, b: 20}, VW = N + AH, bw = (W - P.l - P.r) / VW, X = k => P.l + (k + 0.5) * bw;
+    const ath = Math.max(...B.map(b => b.h)), hz = [];
+    (L.resistances || []).slice(0, 2).forEach(r => hz.push({p: r.price, c: '#4dabf7', t: `저항 ${money(r.price)}${r.touches > 1 ? ` · ${r.touches}번 막힘` : ''}`}));
+    (L.supports || []).slice(0, 2).forEach(r => hz.push({p: r.price, c: '#69db7c', t: `지지 ${money(r.price)}${r.touches > 1 ? ` · ${r.touches}번 받침` : ''}`}));
+    if (ath && !hz.some(z => Math.abs(z.p / ath - 1) < 0.01)) hz.push({p: ath, c: '#e599f7', t: `5년 최고 ${money(ath)}`});
+    let lo = Infinity, hi = -Infinity; for (let i = s0; i < n0; i++) { lo = Math.min(lo, B[i].l); hi = Math.max(hi, B[i].h); }
+    hz.forEach(z => { lo = Math.min(lo, z.p); hi = Math.max(hi, z.p); });
+    const LL = Math.log(lo) - 0.04, LH = Math.log(hi) + 0.04, Y = v => P.t + (LH - Math.log(v)) / (LH - LL) * (Hh - P.t - P.b), f = v => v.toFixed(1);
+    let g = ''; [10, 20, 50, 100, 200, 300, 500, 1000, 2000, 5000].forEach(v => { if (v > Math.exp(LL) && v < Math.exp(LH)) g += `<line x1="${P.l}" x2="${f(X(N - 1))}" y1="${f(Y(v))}" y2="${f(Y(v))}" class="pk-g"/><text x="${f(X(N - 1) + 4)}" y="${f(Y(v) + 4)}" class="pk-ax">${v}</text>`; });
+    let yr = ''; for (let k = 1; k < N; k++) { const a = B[s0 + k - 1].t, b = B[s0 + k].t; if (a.slice(0, 4) !== b.slice(0, 4)) yr += `<line x1="${f(X(k))}" x2="${f(X(k))}" y1="${P.t}" y2="${Hh - P.b}" class="pk-g"/><text x="${f(X(k))}" y="${Hh - 5}" class="pk-ax c">${b.slice(0, 4)}</text>`; }
+    const fut = `<rect x="${f(X(N - 1) + bw / 2)}" y="${P.t}" width="${f(AH * bw)}" height="${Hh - P.t - P.b}" class="pk-fut"/>`;
+    let cd = ''; const w = Math.max(1, bw * 0.6);
+    for (let k = 0; k < N; k++) { const b = B[s0 + k], col = b.c >= b.o ? PK.up : PK.dn, x = X(k);
+      cd += `<line x1="${f(x)}" x2="${f(x)}" y1="${f(Y(b.h))}" y2="${f(Y(b.l))}" stroke="${col}" stroke-width=".8"/><rect x="${f(x - w / 2)}" y="${f(Y(Math.max(b.o, b.c)))}" width="${f(w)}" height="${f(Math.max(.8, Math.abs(Y(b.o) - Y(b.c))))}" fill="${col}"/>`; }
+    const wma = (m) => { const o = []; for (let k = 0; k < N; k++) { const i = s0 + k; if (i < m - 1) continue; let t = 0; for (let j = i - m + 1; j <= i; j++) t += B[j].c; o.push(`${f(X(k))},${f(Y(t / m))}`); } return o.length > 1 ? `<polyline points="${o.join(' ')}" fill="none" stroke-width="1.4" stroke="` : ''; };
+    const m40 = wma(40), m10 = wma(10);
+    const hzl = hz.map(z => `<line x1="${P.l}" x2="${f(X(N - 1 + AH))}" y1="${f(Y(z.p))}" y2="${f(Y(z.p))}" stroke="${z.c}" stroke-width="1.2" stroke-dasharray="5 4"/>`).join('');
+    const tl = (q, col) => { if (!q) return ''; const a = Math.max(q.a, s0), e = n0 - 1, x2 = e + ahead;
+      return `<line x1="${f(X(a - s0))}" y1="${f(Y(lnAt(q, a)))}" x2="${f(X(e - s0))}" y2="${f(Y(lnAt(q, e)))}" stroke="${col}" stroke-width="2.4"/><line x1="${f(X(e - s0))}" y1="${f(Y(lnAt(q, e)))}" x2="${f(X(x2 - s0))}" y2="${f(Y(lnAt(q, x2)))}" stroke="${col}" stroke-width="2" stroke-dasharray="3 4"/>`; };
+    const last = B[n0 - 1].c;
+    const labs = [...hz.map(z => ({y: Y(z.p), c: z.c, t: z.t})),
+      ...(res ? [{y: Y(lnAt(res, n0 - 1)), c: '#ff6b6b', t: `하락 추세선 ${money(lnAt(res, n0 - 1))}`}] : []).map(o => ({...o, t: res.s > 0 ? o.t.replace('하락', '상승 저항') : o.t})),
+      ...(sup ? [{y: Y(lnAt(sup, n0 - 1)), c: '#38d9a9', t: `${sup.s >= 0 ? '상승' : '하락'} 추세선 ${money(lnAt(sup, n0 - 1))}`}] : [])].sort((a, b) => a.y - b.y);
+    for (let k = 1; k < labs.length; k++) if (labs[k].y - labs[k - 1].y < 14) labs[k].y = labs[k - 1].y + 14;
+    const lx = W - P.r + 8, labT = labs.map(o => `<text x="${lx}" y="${f(o.y + 4)}" class="pk-wl" fill="${o.c}">${esc(o.t)}</text>`).join('');
+    const dot = `<circle cx="${f(X(N - 1))}" cy="${f(Y(last))}" r="3.5" fill="#212529"/>`;
+    const ap = apex && apex.k - (n0 - 1) <= AH ? `<circle cx="${f(X(apex.k - s0))}" cy="${f(Y(apex.p))}" r="4" fill="#fff" stroke="#212529" stroke-width="1.5"/>` : '';
+    const svg = `<svg class="pk pkw" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 주봉 5년 로그 눈금 · 추세선 · 지지·저항">${fut}${g}${yr}${hzl}${m40 ? m40 + PK.ma200 + '"/>' : ''}${m10 ? m10 + PK.ma50 + '"/>' : ''}${cd}${tl(res, '#ff6b6b')}${tl(sup, '#38d9a9')}${ap}${dot}${labT}</svg>`;
+    let note = '';
+    if (sup && res && apex) { const wk = Math.round(apex.k - (n0 - 1)); note = wk <= AH ? `두 추세선이 좁혀지는 삼각형 — 꼭짓점이 약 ${wk}주 뒤 ${money(apex.p)} 부근, 그 전에 한쪽으로 빠져나올 가능성이 크다.` : `두 추세선이 좁혀지는 중 — 꼭짓점은 3개월 넘게 남았다(약 ${wk}주 뒤).`; }
+    else if (sup && res) note = '두 추세선이 벌어지는 중 — 변동 폭이 커지는 모양.';
+    return {svg, note, sup, res};
+  }
   // 근거 — Picker 화면의 판정 머리(render)·지금 차트 읽기(renderChartRead)·각도(renderWhy)에서 쓰는 칸 그대로
   function pkWhy(d, kind, extra) {
     const v = d.view || {}, m = d.model || {}, t = d.trend || {}, S = d.sepa || {}, p = d.price, out = [];
@@ -274,11 +346,22 @@
     box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) + XSIG.refChip(d.ref, t) : ''}
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
+      <div class="cp-tf" role="group" aria-label="차트 기간"><button type="button" data-tf="d"${C.tf !== 'w' ? ' class="on"' : ''}>일봉 6개월</button><button type="button" data-tf="w"${C.tf === 'w' ? ' class="on"' : ''}>주봉 5년 · 추세선</button></div>
       <div class="cp-chart"></div>
+      <p class="cp-wn" data-g hidden></p>
       <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
-    const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) { cv.innerHTML = pkSvg(d, w, h); if (window.XSIG) XSIG.bind(cv); } layLine(box); };
+    const cv = box.querySelector('.cp-chart'), wn = box.querySelector('.cp-wn'), lg = box.querySelector('.cp-lg');
+    const draw = async () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w <= 50 || h <= 50) return;
+      if (C.tf === 'w') { const B = weekly(await getH(t), d); if (!cv.isConnected || C.tf !== 'w') return;
+        const R = B && B.length > 30 ? pkWSvg(d, B, w, h) : null;
+        cv.innerHTML = R ? R.svg : '<p class="empty">주봉 자료가 없습니다.</p>'; wn.hidden = !(R && R.note); wn.textContent = R && R.note || '';
+        lg.innerHTML = '<span><i style="border-color:#ff6b6b"></i>저항 추세선</span><span><i style="border-color:#38d9a9"></i>지지 추세선</span><span><i class="st"></i>가로 지지·저항</span><span><i style="border-color:' + PK.ma50 + '"></i>10주선</span><span><i style="border-color:' + PK.ma200 + '"></i>40주선</span><span class="h">로그 눈금 · 오른쪽 회색 = 앞으로 3개월</span>'; }
+      else { cv.innerHTML = pkSvg(d, w, h); wn.hidden = true; lg.innerHTML = lg0; if (window.XSIG) XSIG.bind(cv); }
+      layLine(box); };
+    const lg0 = lg.innerHTML;
+    box.querySelectorAll('.cp-tf button').forEach(b => b.onclick = () => { C.tf = b.dataset.tf; box.querySelectorAll('.cp-tf button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
     draw(); if (C.ro) C.ro.disconnect(); C.ro = new ResizeObserver(() => { clearTimeout(C.rt); C.rt = setTimeout(draw, 60); }); C.ro.observe(cv);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (box.isConnected) layLine(box); });
     if (typeof gloss === 'function') gloss(box);
