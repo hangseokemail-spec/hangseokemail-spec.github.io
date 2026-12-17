@@ -334,7 +334,7 @@ async function showFlow(date, active) {
   windIn($('#slot-flow'), cur && ['tc', 'lq'].includes(cur.dataset.t) ? cur.dataset.t : 'tc', 'flow');
 }
 async function showChart(t, active) {
-  await need('chart.js?v=27');
+  await need('chart.js?v=28');
   if (!active()) return;
   if (window.BRIEF_CHART) return window.BRIEF_CHART.show($('#v-chart'), t);
   $('#v-chart').innerHTML = failBox('차트 화면을 불러오지 못했습니다.');

@@ -199,9 +199,14 @@
     // 참고(검증 미달) — 속 빈 무채색 ◇ 봉 아래·□ 봉 위 + '참고'(Picker 차트와 같은 부품 xsig.js refSvg, chart/TURNPTS.md 14절)
     if (window.XSIG) { const pos = new Map(ix.map((i, k) => [c.t[i], k])), rc = XSIG.refColor(), rb = XSIG.refBg ? XSIG.refBg() : '#fff'; XSIG.refMarks(d.ref, d.ticker).forEach(m => { const k = pos.get(m.day); if (k == null) return; const i = ix[k];
       xm += XSIG.refSvg(m, X(k), m.pos === 'above' ? Y(c.h[i]) : Y(c.l[i]), rc, `${m.title} ${m.day}`, rb); }); }
+    // 12/17 21:49 석스님 "고점끼리 연결한 선, 저점 연결한 선 — 추세 흐름 쉽게 탁" — 기본 일봉 6개월에도 추세선(주봉과 같은 규칙, 일봉 눈금: 앞뒤 5일 꼭짓점, 두 달 넘게 이어진 선)
+    const DB = ix.map(i => ({o: c.o[i], h: c.h[i], l: c.l[i], c: c.c[i]})), tlo = {K: 5, gap: 10, len: 40, back: N};
+    const tld = (q, col, nm) => { if (!q) return ''; const at = k => Y(Math.exp(q.y0 + q.s * (k - q.a))), e = N - 1;
+      return `<line x1="${f(X(q.a))}" y1="${f(at(q.a))}" x2="${f(X(e))}" y2="${f(at(e))}" stroke="${col}" stroke-width="2.2" opacity=".9"/><text x="${f(X(e) - 2)}" y="${f(at(e) + (nm === '지지선' ? 14 : -6))}" class="pk-tl" fill="${col}">${nm}</text>`; };
+    const tlines = tld(trendLine(DB, true, tlo), '#12b886', '지지선') + tld(trendLine(DB, false, tlo), '#f03e3e', '저항선');
     const last = c.c[n0 - 1];
     const lastTag = `<rect x="${W - P.r + 2}" y="${f(Y(last) - 9)}" width="${P.r - 4}" height="18" rx="4" fill="${c.c[n0 - 1] >= c.c[n0 - 2] ? PK.up : PK.dn}"/><text x="${W - P.r + 6}" y="${f(Y(last) + 4)}" class="pk-last">${fmt(last, 2)}</text>`;
-    return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${lastTag}</svg>`;
+    return `<svg class="pk" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(d.ticker)} 일봉 6개월 · 이동평균 · 매수 구간 · 손절선">${g}${mo}${band}${vo}${ml(m200, PK.ma200, 2)}${ml(m50, PK.ma50, 1.5)}${ml(m20, PK.ma20, 1.5)}${cd}${xm}${lines}${tlines}${lastTag}</svg>`;
   }
   /* ---- 주봉 5년 · 추세선(12/17 21:30 석스님 "이런 가상의 지지선 그려줄 수 있어? 핀비즈에서도 그런 기능") ----
      Finviz는 추세선을 그림(이미지)으로만 보여 주고 선의 좌표는 내보내지 않는다(스크리너에는 '패턴 이름'만) → 선은 우리 코드가 긋는다.
@@ -221,13 +226,13 @@
       else B.push({t: k, o: c.o[i], h: c.h[i], l: c.l[i], c: c.c[i]}); });
     return B;
   }
-  function trendLine(B, lo) {   // lo = true 지지(저점), false 저항(고점)
-    const n = B.length, K = 5, v = B.map(b => Math.log(lo ? b.l : b.h)), cl = B.map(b => Math.log(b.c)), sg = lo ? 1 : -1;
+  function trendLine(B, lo, o = {}) {   // lo = true 지지(저점), false 저항(고점) · o = 일봉용 {K, gap, len, back}
+    const n = B.length, K = o.K || 5, v = B.map(b => Math.log(lo ? b.l : b.h)), cl = B.map(b => Math.log(b.c)), sg = lo ? 1 : -1;
     const piv = []; for (let i = K; i < n - 2; i++) { const a = Math.max(0, i - K), z = Math.min(n - 1, i + K); let ok = true;
       for (let j = a; j <= z; j++) if (j !== i && sg * (v[j] - v[i]) < 0) { ok = false; break; } if (ok) piv.push(i); }
-    let best = null; const from = Math.max(0, n - 170);
+    let best = null; const from = Math.max(0, n - (o.back || 170)), GAP = o.gap || 8, LEN = o.len || 26;
     for (let x = 0; x < piv.length; x++) for (let y = x + 1; y < piv.length; y++) { const a = piv[x], b = piv[y];
-      if (a < from || b - a < 8 || n - 1 - a < 26) continue;   // 반년 넘게 이어진 선만(최근 몇 주 꺾임은 빼고)
+      if (a < from || b - a < GAP || n - 1 - a < LEN) continue;   // 반년 넘게 이어진 선만(최근 몇 주 꺾임은 빼고)
       const s = (v[b] - v[a]) / (b - a), Y = i => v[a] + s * (i - a);
       let bad = false; for (let i = a; i < n; i++) if (sg * (v[i] - Y(i)) < -0.03 || sg * (cl[i] - Y(i)) < -0.015) { bad = true; break; }
       if (bad) continue;
@@ -350,7 +355,7 @@
       <div class="cp-tf" role="group" aria-label="차트 기간"><button type="button" data-tf="d"${C.tf !== 'w' ? ' class="on"' : ''}>일봉 6개월</button><button type="button" data-tf="w"${C.tf === 'w' ? ' class="on"' : ''}>주봉 5년 · 추세선</button></div>
       <div class="cp-chart"></div>
       <p class="cp-wn" data-g hidden></p>
-      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
+      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i style="border-color:#12b886"></i>지지선(저점 이음)</span><span><i style="border-color:#f03e3e"></i>저항선(고점 이음)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
     const cv = box.querySelector('.cp-chart'), wn = box.querySelector('.cp-wn'), lg = box.querySelector('.cp-lg');
