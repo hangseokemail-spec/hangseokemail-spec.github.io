@@ -440,3 +440,9 @@
 {"kind": "agent", "date": "2026-12-18", "at": "05:00:42", "app": "brief", "task": "소화-am", "role": "fast-1", "model": "claude-haiku-5-5", "tokens": 237096, "tools": 5, "ms": 210685, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-18", "at": "05:00:42", "app": "brief", "task": "소화-am", "role": "fast-2", "model": "claude-haiku-5-5", "tokens": 219560, "tools": 5, "ms": 188172, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-18", "at": "05:00:42", "app": "brief", "task": "소화-am", "start": "04:52", "end": "05:00", "edition": null, "late_min": null, "missing": null, "note": "사건 44·변방 5·요지 8줄, 이웃 블로그 대기 0, 덩이 2 모두 분류"}
+{"kind": "agent", "date": "2026-12-18", "at": "06:31:21", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 184397, "tools": 9, "ms": 108571, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-18", "at": "06:31:21", "app": "seoks", "task": "아침코멘트", "role": "실적 일꾼", "model": "opus", "tokens": 138374, "tools": 6, "ms": 16227, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-18", "at": "06:31:21", "app": "seoks", "task": "아침코멘트", "role": "조사 일꾼", "model": "opus", "tokens": 161193, "tools": 20, "ms": 38043, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-18", "at": "06:31:21", "app": "seoks", "task": "아침코멘트", "role": "기사 읽기", "model": "web-fetch", "tokens": 71545, "tools": 5, "ms": 72332, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-18", "at": "06:31:21", "app": "seoks", "task": "아침코멘트", "role": "웹 지표 읽기", "model": "web-fetch", "tokens": 49468, "tools": 4, "ms": 19821, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-18", "at": "06:31:22", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:31", "edition": "정식", "late_min": null, "missing": null, "note": null}
