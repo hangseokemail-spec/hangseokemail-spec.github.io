@@ -1,7 +1,7 @@
 {
- "at": "2026-12-16T14:21+09:00",
+ "at": "2026-12-17T14:21+09:00",
  "ok": true,
- "calls": 380,
+ "calls": 397,
  "parts": {
   "index": {
    "rows_added": 5,
@@ -29,22 +29,22 @@
    "opt_ok": true,
    "oi_key": "opnint",
    "incomplete_days": 0,
-   "opt_bf_end": "2026-07-16",
-   "opt_bf_rows": 18,
+   "opt_bf_end": "2026-06-18",
+   "opt_bf_rows": 20,
    "opt_bf_done": false,
    "opt_bf_stopped": false,
-   "rows_added": 21
+   "rows_added": 23
   },
   "div": {
-   "new_rows": 71685,
-   "codes": 2509,
+   "new_rows": 71687,
+   "codes": 2510,
    "amt_key": "stckGenrDvdnAmt",
    "day_key": "dvdnBasDt",
-   "raw_total": 71684,
-   "api_total": 71684,
+   "raw_total": 71686,
+   "api_total": 71686,
    "fetched": true,
    "incomplete": 0,
-   "rows_added": 22
+   "rows_added": 4
   }
  },
  "errors": [],
