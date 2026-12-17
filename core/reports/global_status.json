@@ -1,17 +1,17 @@
 {
  "about": "글로벌 리서치 폴더 훑기 숫자판(core/reports/global_in.py summary) — 편수·티커별 편수만. 제목·원문은 비공개 원장 reports/global",
- "updated": "2026-12-16T20:54+09:00",
- "total": 185,
+ "updated": "2026-12-17T20:59+09:00",
+ "total": 197,
  "kind": {
-  "macro": 154,
-  "other": 16,
+  "macro": 165,
+  "other": 17,
   "note": 15
  },
  "moved": 0,
- "pending_move": 185,
+ "pending_move": 197,
  "brokers": {
-  "스티펠": 126,
-  "국태해통증권": 25,
+  "스티펠": 135,
+  "국태해통증권": 27,
   "스테이트 스트리트": 5,
   "JP모간": 5,
   "블랙록": 4,
@@ -19,9 +19,9 @@
   "모간스탠리운용": 3,
   "JP모건 자산운용": 2,
   "피델리티": 2,
+  "핌코": 2,
   "UBS": 1,
-  "골드만삭스 자산운용": 1,
-  "골드만삭스": 1
+  "골드만삭스 자산운용": 1
  },
  "note_tickers_top10": {
   "SPCX": 3,
@@ -36,12 +36,12 @@
   "AMZN": 1
  },
  "last_run": {
-  "at": "2026-12-16T20:52+09:00",
-  "listed": 65,
+  "at": "2026-12-17T20:55+09:00",
+  "listed": 77,
   "new": 12,
   "kind": {
-   "macro": 9,
-   "note": 2,
+   "macro": 11,
+   "note": 0,
    "other": 1
   },
   "moved": 0,
@@ -51,7 +51,7 @@
   "move_fail": 0,
   "fail": 0,
   "left": 0,
-  "sec": 82,
+  "sec": 81,
   "move_err": null,
   "err": null
  },
