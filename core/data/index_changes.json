@@ -1,8 +1,95 @@
 {
  "v": 1,
- "made": "2026-12-17T05:31+09:00",
+ "made": "2026-12-17T13:04+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
+  {
+   "id": "ix:38447a4adcf9",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "정기 변경",
+   "title": "SS&C to Join S&P MidCap 400 in Two-Benchmark Index Reshuffle",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPQVNPQ1NzLXY3bW12S3RFdkxPeHVKZ0dHRWpmcFdXOXlRbWdYU2pPYmtrTWxRSFJUU18xaFBNN3FqNlNGSEZqdXF4aExhZWV5bWJkTUJwWW1HOTl5UnduMWpuSk1QMHhlMDFTNHZyT0c4SE14YmZaNWZUT0g3UlpwdHF6M1NrQ0RZdUFwa25MYVFmUEdBX1FYSEo3WQ?oc=5",
+   "src": "Securities.io",
+   "pub": "2026-12-17T08:54+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:0e0056d86d79",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "SS&C Technologies Holdings Set to Join S&P MidCap 400; KBR and...",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOaldtUUZlQ1BuY0pSZXJIbW9ZWXBQbDFPbk0yOGgwLVJpUWR1YWVnQXgxN3F6R2ptWGJQOFhKellmNkNyVmhqMmtKYzNiaFpOTmVybEYtQXFyYWdHcV9sZ0VGbWhscGpYVnNPZ2lIZmdFNXZJclJOcVJwb29wRTRVYnV5bWlWY05YVE1DM2Y5bGsxX1M5dVJ0VzhkbmdtcmM?oc=5",
+   "src": "Quantisnow",
+   "pub": "2026-12-17T08:39+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:e2796cf2ed69",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400",
+    "S&P SmallCap 600"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "SS&C Technologies Holdings Set to Join S&P MidCap 400; KBR and Miami International Holdings to Join S&P SmallCap 600",
+   "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQajFXS0xxZ3J0aWdGcVgwaEg2Zi0wc0N3dU43cmpBN1AwYXFjaTMyMm5PMDBVV1Y3SnBnS1NyeDA4bzdBNktPY0pSSy1TcDc5UzhITE9hb1VwbFpZUWhtSkh4cFhkcnA3TXRIcFBxbFJwelJZb1d4ZXpCRVZxM2FXcFFBaXJzb0ZyWUVMWnVSMkRvRWxuRTdHNGY4SFFwb0ozYno5NmhBNWs1NUxJdzUzTndaN0lGYjMzN1NGNmNhMmhtS2szRzItZDd3cThvWEEzbnJLSFVxdnVwWExmdElhWV9KT2pJOEV4bElET1ZINEFBZUpScHFFTUN2UWo?oc=5",
+   "src": "PR Newswire",
+   "pub": "2026-12-17T08:30+09:00",
+   "tickers": [
+    "KBR"
+   ]
+  },
+  {
+   "id": "ix:76bb0197d4e5",
+   "index": "S&P MidCap 400",
+   "indexes": [
+    "S&P MidCap 400"
+   ],
+   "tier": "minor",
+   "kind": "편입",
+   "title": "SS&C Technologies Set to Join S&P MidCap 400 on Dec. 22",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNdng1eHVpS2xmMjFQMk85WTdGZHp6a1dyNW82M09Bcm91MVFSQXMtSENENEZaajBOeFQxUEt4cUNuZW5Ra3JJOEpIRk9xVlgxZG5mSEVCRk1NcHdrVzFzeWJHSFpldzF1ME4zX2pwTXREZ2JFd21wNHN2RWFvVGM3TDl1ZWppM0IyaTlRaXY3eVdmNXBnV21TWFNGa1NBcXJzYXZSTXhoSFpMc1FKcjVSaENidFVPTGQ2aTZaWjBadw?oc=5",
+   "src": "StockTitan",
+   "pub": "2026-12-17T08:30+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:ab11fb72b8ac",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Anthropic Joins the Nasdaq-100 on Dec. 21. Here's What a $5,000 Investment Could Be Worth by the End of 2027.",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOSm5WNHc1VGJuTTlfWVM5VDdNMHBPaFRJeloyRUdtSXpSOTNIZmZNYkg4X2JTZWVoYjAyXzg0OFFBYlJ6cC05VGJucnNGLVppT0dWZGlSWGU3QmNFTmJPaUdORVZsZm9FOU42ZFV2dnhEdzRGS0ctN0R2VHU4bEtVdWFIcXVHRGQ3TTdiaTJOTmFXU0l5LU5aWWNFRmZkYndyTzBjXzJ0dGlRd0FpajRWRk9XeTNpbl9od0N5Sjh0T3Jnd0czckE?oc=5",
+   "src": "The Motley Fool",
+   "pub": "2026-12-17T06:52+09:00",
+   "tickers": []
+  },
+  {
+   "id": "ix:b3b5a12c7230",
+   "index": "Nasdaq-100",
+   "indexes": [
+    "Nasdaq-100"
+   ],
+   "tier": "major",
+   "kind": "편입",
+   "title": "Kimberly-Clark Joins the Nasdaq-100 Index",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNaFdja003ejdIMFFFUGZRYm53dU5BYS10R1hidlhvNFlPMlVBRGFiMGFqTlVMc2RrQjhPalk5YjhGM3JMWk95NHRCbG8tRDFnQkRWTWJHLVFwTnZqd0JkZkM1UmJHcF9UdTczbXhLeF81ZjkzNDFuYjJzaFVDbk9wc0pZbGZQdHZUUndxRm43RllpU3EzbUE?oc=5",
+   "src": "Nonwovens Industry",
+   "pub": "2026-12-17T00:10+09:00",
+   "tickers": []
+  },
   {
    "id": "ix:bd940cb3824a",
    "index": "Nasdaq-100",
@@ -18,20 +105,6 @@
    "tickers": []
   },
   {
-   "id": "ix:a9fa3eda2067",
-   "index": "Dow Jones Industrial Average",
-   "indexes": [
-    "Dow Jones Industrial Average"
-   ],
-   "tier": "major",
-   "kind": "편출",
-   "title": "Dow Jones: Nvidia Leads 786-Point Drop as Hot Core PPI Weighs on Stocks",
-   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR0IxcGNROWtUYUltcEs3eFRabVRUWDF2VUlIanFuUXlmRnFmNkZseTNhWkpma1o5M3d6Q2dWakFNZERTb2pFdDNONnFqZVVoVEItTnNvZEhWVFdDMHpYUXlmRW1VWFo1UzZ1Rkx0MUlwSHUzYzd3OFRfekVUNjhlTUU2QkJBMllNdldROU1PMWNROFlIVXZwWWFpQ3lXWHFOSXd1ekRlN0ZDcWtZSzdwWEZ0R1A3Q09QVkF2dHpB?oc=5",
-   "src": "FXEmpire",
-   "pub": "2026-12-16T13:48+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:e9c77e15ddf1",
    "index": "Nasdaq-100",
    "indexes": [
@@ -43,20 +116,6 @@
    "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOVlJDYXkwb21BM3p2NmFsMEVFY3Niamt1MnRjQlFtU21zYml5dlJTaElCTlRNNm1CTnBfcTlrN1dVSUd1YnRuTkhHcVV2UlFCLXRmTGhvbGlxRmxEQmhydjhoSGVlUWc1YVBEdEhYcEd1SXhHUFdEMmFoeVRzdGtIVHlsVlo?oc=5",
    "src": "AOL.com",
    "pub": "2026-12-16T12:57+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:8c6fcd64804c",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "How Nasdaq 100 Inclusion At Kimberly Clark Stock Has Changed Its Investment Story",
-   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOUk0ybFlMUWdrVFJmNGhSVGoyTHZybWVSMXBEeGstcE1neF9hRnpSUFBVczVtaVM5b2ctUHdaUmIwR3BqMWlXalc0dV94QVpvamVIaVQ3QmlHMTRTZmxGSlUzS3ZPaUx4VXdOMUM1YURhb3h6MF85cU04NnBDWG5BcldwbzlTTXhiVS1QNzdEMDltRDB1UjVuaVJaVG9uQTY0R3lvQ09WLWYyYjNPY2g4ZDZjc0FLRE0xS1FuM3dPcEhzVk1WWDhXQlFGRWxkd9IB0wFBVV95cUxPYVNhcEtMVlB5V29aXzdtcGNHT09kaUp0eFJGZFJSOFZ6TjdWSC1zZXMzdWV6Q1VfSWFqcVFKd29jaFE1aVJ6NFBBWW5lb2VKNVBINC1tcnV5TmltcjVUYnp2X2o3bWQ4WkllRzRtM0loQ2FBR0cyUHNaamZ3ZEVfR3lvUVlXdG9keHJpaFBXWlEyUnhGZ280dmRZYllmODRKY2x6U0pHbTlUSXFxRXY5Um9IcE9UVUVmZHdua3dzc1V6bmFUcXdvTHlhU1BKWHBTM1NN?oc=5",
-   "src": "Simply Wall St",
-   "pub": "2026-12-16T05:10+09:00",
    "tickers": []
   },
   {
@@ -99,20 +158,6 @@
    "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9Uekp2MEFta2JDajBKbWVOcE5ZYWxJNEwtOWs2clFHMTI4c19HRm1QVDJrZEtmWENEdkRENG05SzY1T0ZhTWgtSDktcmFwaWVoYzU0bjBJTno3THUtZTJQcmNoell6ZDdkZC1zWnFCQjJ2ZGlN?oc=5",
    "src": "Crypto Briefing",
    "pub": "2026-12-16T01:26+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:02871fd734e4",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "James Hardie Industries to replace Roku in S&P MidCap 400 index",
-   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQNUtMc1RyX3Rfejk5M1ZJemhuM3RCT3RjZF9scHNsSlc4dVltUnRQaG9CR0tjbTFjR3dHQmNTSjI2QXhSWUFVNU9WZnFlZHJ2amFDWjhFN0V1U2V5LWVhS1c1bkhicHVwV1RKX0d6UGNHN2s5RU5FWjBFeW13WVJ6cVRFV3VyamR6RUhCeFo0SjNndWQtX1hLd3V6NWdoNVg1TU1YczZOckNKZ1pwQk5JcHdLb0RVZXR3NWp3?oc=5",
-   "src": "scanx.trade",
-   "pub": "2026-12-16T00:13+09:00",
    "tickers": []
   },
   {
@@ -340,6 +385,20 @@
    "tickers": []
   },
   {
+   "id": "ix:9b9d0dfefd07",
+   "index": "Russell",
+   "indexes": [
+    "Russell"
+   ],
+   "tier": "minor",
+   "kind": "정기 변경",
+   "title": "Magyar Bancorp added to Russell 3000 Index in December reconstitution",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQdVVPbmRlVzVVdUxCZGpsMW85SE5nOVcxeTIxSUpTVjMyUTF6Ynk4dlVSVmlqc21PTUZ0b2E5NER4ZG9tOS1KdzNHXzBORFdOQ0M3dXI0OWFjZmRKekRqUnJub3VWbU5zY1JQSDlnb1E4S0RDV3cxRUNKNTZCZ1RZeWgwXzRnVzVPX2lWSmRkU1FXbGh3YXZMN3AtSDBNWWxQcFdGVGttYmxNUW1CM2RqOXdSNFFwMFBLbG9ySkNEdUhDUWNDNDJKdGhYdW8?oc=5",
+   "src": "TradingView",
+   "pub": "2026-12-14T23:17+09:00",
+   "tickers": []
+  },
+  {
    "id": "ix:6148fcdad1d8",
    "index": "Russell",
    "indexes": [
@@ -558,8 +617,8 @@
    "tier": "major",
    "kind": "정기 변경",
    "title": "NBIS Remains Only Neocloud In Nasdaq-100 After CoreWeave Booted Out In Rebalancing",
-   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPczVhZU9xdURtTGhuODBRRXlPWG1uRnUxVGxzVzZEOEJzenozUTNQUmRXaVlwRmM5MDh6aGdkWFktVXhQREtmSFlDb2FqMHNVcUVJQk8wbjRzYVlyTGxPemJPOXlnb2ZzeHJZOGtTRFlfUWp4ZXAzZTY4eUN1NWVvT0ZBYkJmMlhBWGtqeWtYYnJUekdhOUxfaDRVZFpLT1BoMXZOYTBKWUludE9CT3FKdE1DVFc4NXd1U21rQWJlMk5QdVFvWTM4UlV2ZDBVTjZKNE8tSWJkUGxTUG8?oc=5",
-   "src": "TradingView",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPeTB0dXRQNkJBdHlGenRFaFM3QUs1RU1lMXZOU1pjeWpjRDlpMVF6YUtTX1ZoaXBOanpueVZrTFA1SUg4N2dINnNMN0dXa1ZIS0JXY21hLUpMX0lYSUtpcVlVa0xGeU9wMWJEaFVQUnhva3RtSmxLV1hBNm44eEU4aF9QVGN4LVllVGh3QVRHSU9QVTR6TkwtM01vTXpSWEk?oc=5",
+   "src": "Yahoo Finance",
    "pub": "2026-12-14T14:40+09:00",
    "tickers": []
   },
@@ -688,70 +747,28 @@
    "src": "Vietnam.vn",
    "pub": "2026-12-13T13:41+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:b7c0c7e7fd62",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "ANTHROPIC TO JOIN TECH HEAVYWEIGHTS IN NASDAQ 100 | The Business Guardian - newspaper",
-   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNeUotMkRfZlU2aWZGV2hNMkhFMGdVWldIaVJGeGo3VUo5RzlsSlpQT3BpWGtZcy0wTFRfaWYwZzZPR1V0QWRrc2Rvb3lna2k4a0NsOUdJN0cxdklWdGNmRXU1WXQzMmNMYk9SU0NDeUloTHJ1UG9xU2lkcXRGQ3lhZlVHRlBXS2xBRFJ0V3JPZURUcTBGM3JreWV1dmxwck10LVdqT3VWWkhRUVlzLU5idExVWQ?oc=5",
-   "src": "Magzter",
-   "pub": "2026-12-13T11:43+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:8785a1fe5a6d",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Anthropic’s Nasdaq-100 inclusion is set for Dec. 21",
-   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQRXB1elZhZW9XVHJkZjl1LUN4OEtuMDNCeGpHeHVSR0djbXQwYnBKeXhOakxGXzJLVkdZZDVmcno0UGZQTjRrUEktUHVjajRXN0ZKeWJkQjhiOU1WeFdQb0UyLWhOb0RPSkNiZnRtRUpCUVhiM0hwYlNILXhEUU02N3hDRW1COE1H?oc=5",
-   "src": "NeoTeo",
-   "pub": "2026-12-13T10:06+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:9531cd568b51",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편입",
-   "title": "Five Firms Join Nasdaq 100; Changes Dec. 21",
-   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNdlNiQU02UTlhUHBBMGRERExHVDFxNzViWVFiT29nai1YcGd4RDM0M0IyanY4cXd5RW5UVWQxVXhHTktBQ190WVVKcEJXUEp4VFpFTEQyT1ppSzhubjRfbVdXTkRwTUMxVDZZalNrVk5MbEZPN0JaTlFxR000WlN2SEZuZ05xS19zSXNkT0Nvbmh1dw?oc=5",
-   "src": "Briefs Finance",
-   "pub": "2026-12-13T05:46+09:00",
-   "tickers": []
   }
  ],
  "status": {
-  "at": "2026-12-17T05:31+09:00",
+  "at": "2026-12-17T13:04+09:00",
   "ok": true,
-  "raw": 321,
+  "raw": 320,
   "calls": {
    "google": 12,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
-   "gn:\"set to join S&P 500\"": 9,
+   "gn:\"set to join S&P 500\"": 10,
    "gn:\"S&P 500\" index changes": 63,
    "gn:\"join the S&P 500\"": 8,
    "gn:\"Nasdaq-100\" annual reconstitution": 16,
-   "gn:\"added to the Nasdaq-100\"": 15,
-   "gn:\"join the Nasdaq-100\"": 42,
-   "gn:\"Dow Jones Industrial Average\" change join replace": 1,
-   "gn:Russell reconstitution": 15,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 10,
-   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 2,
+   "gn:\"added to the Nasdaq-100\"": 14,
+   "gn:\"join the Nasdaq-100\"": 40,
+   "gn:\"Dow Jones Industrial Average\" change join replace": 3,
+   "gn:Russell reconstitution": 16,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 7,
+   "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 3,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
    "GlobeNewswire": 20

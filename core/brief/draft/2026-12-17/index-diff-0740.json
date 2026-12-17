@@ -1,0 +1,60 @@
+{
+ "ed": "2026-12-17",
+ "at": "2026-12-17T13:04+09:00",
+ "slot": "07:40",
+ "by": "index-watch(서버)",
+ "ref": "2026-12-17T08:30+09:00",
+ "lo": "2026-12-15T20:30+09:00",
+ "prev_lock": "2026-12-16",
+ "bad_pub": [],
+ "prev_lock_at": "2026-12-16T08:24+09:00",
+ "seen": 10,
+ "now": 11,
+ "new": [
+  {
+   "index": "S&P MidCap 400",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:e2796cf2ed69",
+    "ix:76bb0197d4e5"
+   ],
+   "tickers": [
+    "KBR"
+   ],
+   "rep": {
+    "title": "SS&C Technologies Holdings Set to Join S&P MidCap 400; KBR and Miami International Holdings to Join S&P SmallCap 600",
+    "link": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQajFXS0xxZ3J0aWdGcVgwaEg2Zi0wc0N3dU43cmpBN1AwYXFjaTMyMm5PMDBVV1Y3SnBnS1NyeDA4bzdBNktPY0pSSy1TcDc5UzhITE9hb1VwbFpZUWhtSkh4cFhkcnA3TXRIcFBxbFJwelJZb1d4ZXpCRVZxM2FXcFFBaXJzb0ZyWUVMWnVSMkRvRWxuRTdHNGY4SFFwb0ozYno5NmhBNWs1NUxJdzUzTndaN0lGYjMzN1NGNmNhMmhtS2szRzItZDd3cThvWEEzbnJLSFVxdnVwWExmdElhWV9KT2pJOEV4bElET1ZINEFBZUpScHFFTUN2UWo?oc=5",
+    "src": "PR Newswire",
+    "pub": "2026-12-17T08:30+09:00",
+    "kind": "편입"
+   },
+   "covered": false
+  },
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:ab11fb72b8ac",
+    "ix:b3b5a12c7230"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Kimberly-Clark Joins the Nasdaq-100 Index",
+    "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNaFdja003ejdIMFFFUGZRYm53dU5BYS10R1hidlhvNFlPMlVBRGFiMGFqTlVMc2RrQjhPalk5YjhGM3JMWk95NHRCbG8tRDFnQkRWTWJHLVFwTnZqd0JkZkM1UmJHcF9UdTczbXhLeF81ZjkzNDFuYjJzaFVDbk9wc0pZbGZQdHZUUndxRm43RllpU3EzbUE?oc=5",
+    "src": "Nonwovens Industry",
+    "pub": "2026-12-17T00:10+09:00",
+    "kind": "편입"
+   },
+   "covered": true
+  }
+ ],
+ "todo": 1,
+ "_설명": "05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(RUN-front 2절). 서버 index-watch가 06:20·07:40에 코드로 씀",
+ "after_lock": true
+}
