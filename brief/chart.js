@@ -221,11 +221,42 @@
       return `<li title="${esc(why)}"><span class="nm">${esc(a.angle)}</span><span class="bar"><i class="${s >= 0 ? 'p' : 'n'}" style="width:${w.toFixed(0)}%"></i></span></li>`; }).join('')}</ul>
       ${((d.view || {}).watch || []).length ? `<ul class="cp-why cp-wt">${d.view.watch.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
   }
+  /* 12/17 20:37 석스님 "일부 매수·1차 매수 … 직선으로 그어서 거기에 표시해서 한 줄로, 시각적으로": 계획 칩 줄 → 가격 직선 한 줄.
+     왼쪽 = 낮은 값(손절·매수), 오른쪽 = 높은 값(매도), 검은 눈금 = 지금. 이름표는 값 순서대로 위·아래 번갈아(겹치지 않게).
+     값은 Picker 계획(view.plan, 없으면 levels) 그대로 — 화면은 읽어 그리기만. */
   function pkPlan(d) {
     const L = levOf(d), p = d.price; let rows = ((d.view || {}).plan || []).slice();
     if (!rows.length) { (L.buy || []).forEach((x, i) => rows.push({do: `${i + 1}차 매수`, price: x})); if (L.stop) rows.push({do: '손절', price: L.stop}); (L.sell || []).forEach((x, i) => rows.push({do: `${i + 1}차 매도`, price: x})); }
+    rows = rows.filter(r => r.price != null && isFinite(r.price)); if (!rows.length || !p) return '';
     const k = s => /매수/.test(s) ? 'buy' : /손절/.test(s) ? 'stop' : /매도|정리|줄이기/.test(s) ? 'sell' : '';
-    return rows.length ? `<p class="cp-plan" data-textfit="off">${rows.map(r => `<span class="${k(r.do)}"${r.when ? ` title="${esc(r.when)}"` : ''}><em>${esc(r.do)}</em>${r.price != null ? ` <b class="num">${money(r.price)}</b>${p && Math.abs(r.price / p - 1) >= 5e-4 ? ` <small>${pct((r.price / p - 1) * 100, 1)}</small>` : ''}` : ''}</span>`).join('')}</p>` : '';
+    const near = r => Math.abs(r.price / p - 1) < 5e-4;
+    const pts = rows.map(r => ({x: r.price, k: k(r.do), t: near(r) ? `지금 · ${r.do}` : r.do, now: near(r), when: r.when}));
+    if (!pts.some(q => q.now)) pts.push({x: p, k: 'now', t: '지금', now: true});
+    const xs = pts.map(q => q.x), lo = Math.min(...xs), hi = Math.max(...xs), pad = (hi - lo) * 0.04 || 1;
+    const X = v => (v - lo + pad) / (hi - lo + 2 * pad) * 100;
+    const by = c => rows.filter(r => k(r.do) === c).map(r => r.price);
+    const zone = (a, b2, c) => `<span class="cl-z ${c}" style="left:${X(Math.min(a, b2)).toFixed(2)}%;width:${Math.max(1, Math.abs(X(b2) - X(a))).toFixed(2)}%"></span>`;
+    const bu = by('buy'), se = by('sell'), st = by('stop');
+    let z = '';
+    if (st.length) z += zone(lo - pad, Math.max(...st), 'stop');
+    if (bu.length) z += zone(Math.min(...bu), Math.max(...bu), 'buy');
+    if (se.length) z += zone(Math.min(...se), Math.max(...se), 'sell');
+    pts.sort((a, b2) => a.x - b2.x);
+    const m = pts.map((q, i) => { const x = X(q.x), al = x < 12 ? 'l' : x > 88 ? 'r' : 'c';
+      return `<span class="cl-m ${q.k}${q.now ? ' now' : ''} ${i % 2 ? 'dn' : 'up'} ${al}" style="left:${x.toFixed(2)}%" title="${esc([q.when, q.now ? '' : `지금에서 ${pct((q.x / p - 1) * 100, 1)}`].filter(Boolean).join(' · '))}"><i></i><em>${esc(q.t)} <b class="num">${money(q.x)}</b>${q.now ? '' : ` <small>${pct((q.x / p - 1) * 100, 1)}</small>`}</em></span>`; }).join('');
+    return `<div class="cp-line" data-textfit="off" role="img" aria-label="가격 계획 직선 — 손절·매수·지금·매도 위치"><span class="cl-t"></span>${z}${m}</div>`;
+  }
+  // 직선 이름표 겹침 풀기 — 값 순서대로 위·아래·위 둘째·아래 둘째 줄 가운데 비어 있는 첫 줄에(그려진 뒤 실제 폭으로 잼)
+  function layLine(box) {
+    const ln = box.querySelector('.cp-line'); if (!ln) return;
+    const ms = [...ln.querySelectorAll('.cl-m')], S = ['up', 'dn', 'up2', 'dn2'];
+    const once = () => { const end = [-1e9, -1e9, -1e9, -1e9]; let used = 0, ok = true;
+      ms.forEach(m => { m.classList.remove(...S); m.classList.add('up'); const r = m.querySelector('em').getBoundingClientRect();
+        let k = [0, 1, 2, 3].find(j => end[j] + 8 <= r.left); if (k == null) { ok = false; k = end.indexOf(Math.min(...end)); }
+        m.classList.remove('up'); m.classList.add(S[k]); end[k] = r.right; used = Math.max(used, k); });
+      ln.classList.toggle('two', used >= 2); return ok; };
+    ln.classList.remove('np');
+    if (!once()) { ln.classList.add('np'); once(); }   // 좁은 화면: % 를 빼고(대면 보임) 다시 — 그래도 안 되면 겹침 최소 줄
   }
   async function pick(el, t, kind) {
     el.querySelectorAll('.cr-row').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === t && b.dataset.kind === kind)));
@@ -244,11 +275,12 @@
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
       <div class="cp-chart"></div>
-      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}<span class="h">일봉 6개월 · 아래 막대 거래량</span></p>
+      <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i class="bz"></i>매수 구간</span><span><i style="border-color:${PK.buy}"></i>매수</span><span><i style="border-color:${PK.sell}"></i>매도</span><span><i class="st"></i>손절(종가)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
     const cv = box.querySelector('.cp-chart'), draw = () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w > 50 && h > 50) { cv.innerHTML = pkSvg(d, w, h); if (window.XSIG) XSIG.bind(cv); } };
     draw(); if (C.ro) C.ro.disconnect(); C.ro = new ResizeObserver(() => { clearTimeout(C.rt); C.rt = setTimeout(draw, 60); }); C.ro.observe(cv);
+    layLine(box);
     if (typeof gloss === 'function') gloss(box);
     if (window.XSIG) XSIG.bind(box);
     if (window.TextFit && window.TextFit.run) window.TextFit.run(box);

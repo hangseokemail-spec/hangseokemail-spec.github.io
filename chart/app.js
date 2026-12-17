@@ -855,8 +855,9 @@
     if (L.stop != null) html += band(lo - pad, L.stop, 'stop');
     if (buys.length) html += band(Math.min(...buys), Math.max(...buys), 'buy');
     if (sells.length) html += band(Math.min(...sells), Math.max(...sells), 'sell');
-    html += pts.map((q, i) => `<span class="lp ${q.k} ${i % 2 ? 'dn' : 'up'}" style="left:${X(q.x)}%"><i></i><em>${q.t}<br>${num(q.x)}</em></span>`).join('');
-    html += `<span class="lp now" style="left:${X(p)}%"><i></i><em>지금<br>${num(p)}</em></span>`;
+    // 12/17 석스님 화면(AMD 매수1·지금 이름표 겹침): '지금'까지 값 순서로 세워 위·아래를 번갈아 — 가까운 두 값은 서로 반대쪽에
+    const all = [...pts, { x: p, k: 'now', t: '지금' }].sort((a, b) => a.x - b.x);
+    html += all.map((q, i) => `<span class="lp ${q.k} ${i % 2 ? 'dn' : 'up'}" style="left:${X(q.x)}%"><i></i><em>${q.t}<br>${num(q.x)}</em></span>`).join('');
     $('#h-ladder').innerHTML = `<div class="ladder">${html}</div>`;
   }
 

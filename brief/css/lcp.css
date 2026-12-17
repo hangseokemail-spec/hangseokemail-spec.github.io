@@ -352,3 +352,25 @@ html.po-noscroll{overflow:hidden}
 .po-pb:focus-visible{outline:2px solid var(--brass);outline-offset:2px;border-radius:4px}
 .po-pur{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#f6f1e4;font-size:14px;line-height:1.65;color:var(--ink2)}
 .po-pur b{display:inline-block;font-size:12px;font-weight:900;color:var(--brass);margin-right:8px}
+
+/* 12/17 20:37 석스님 — 계획을 가격 직선 한 줄로(왼쪽 낮은 값 → 오른쪽 높은 값, 검은 눈금 = 지금, 이름표 위·아래 번갈아) */
+.cp-line{position:relative;flex:none;height:58px;margin:6px 8px 0;text-align:left!important}
+.cp-line .cl-t{position:absolute;left:0;right:0;top:27px;height:4px;border-radius:2px;background:#e9ecef}
+.cp-line .cl-z{position:absolute;top:26px;height:6px;border-radius:3px}
+.cp-line .cl-z.buy{background:#f8c9d8}.cp-line .cl-z.sell{background:#cfe2f6}.cp-line .cl-z.stop{background:#d5d9dd}
+.cp-line .cl-m{position:absolute;top:0;bottom:0;width:0}
+.cp-line .cl-m i{position:absolute;left:-1.5px;top:20px;width:3px;height:18px;border-radius:2px;background:#868e96}
+.cp-line .cl-m.buy i{background:#d6336c}.cp-line .cl-m.sell i{background:#1971c2}.cp-line .cl-m.stop i{background:#343a40}
+.cp-line .cl-m.now i{left:-2.5px;top:16px;width:5px;height:26px;background:#212529}
+.cp-line .cl-m em{position:absolute;font-style:normal;white-space:nowrap;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink2);transform:translateX(-50%)}
+.cp-line .cl-m.up em{top:0}.cp-line .cl-m.dn em{bottom:0}
+.cp-line .cl-m.l em{transform:translateX(-6px)}.cp-line .cl-m.r em{transform:translateX(calc(-100% + 6px))}
+.cp-line .cl-m em b{font-weight:900;color:var(--ink)}
+.cp-line .cl-m em small{font-weight:700;color:var(--mute);font-size:10.5px}
+.cp-line .cl-m.buy em{color:#b02a5b}.cp-line .cl-m.sell em{color:#1864ab}.cp-line .cl-m.stop em{color:#343a40}
+.cp-line .cl-m.now em{background:#fff3bf;color:#5c4400;padding:0 5px;border-radius:4px}
+.cp-line.two{height:86px}
+.cp-line.two .cl-t{top:41px}.cp-line.two .cl-z{top:40px}.cp-line.two .cl-m i{top:34px}.cp-line.two .cl-m.now i{top:30px}
+.cp-line .cl-m.up2 em{top:0}.cp-line .cl-m.dn2 em{bottom:0}
+.cp-line.two .cl-m.up em{top:15px}.cp-line.two .cl-m.dn em{bottom:15px}
+.cp-line.np .cl-m em small{display:none}
