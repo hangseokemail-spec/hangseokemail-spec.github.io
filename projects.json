@@ -89,11 +89,12 @@
     {
       "id": "library",
       "name": "서재",
-      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서.",
+      "note": "서아가 기획한 과학 교양지, 나만의 단골 책방, 따라 하는 AI 사용설명서, AI 동료들이 함께 일하는 작업실.",
       "order": [
         "nova",
         "dangol",
-        "aimanual"
+        "aimanual",
+        "workroom"
       ]
     }
   ],
@@ -437,6 +438,32 @@
         "sub": "처음 하는 사람도 번호대로 따라 하는 AI 활용",
         "foot": "7개 코스 · 카드 49장"
       }
+    },
+    {
+      "id": "workroom",
+      "name": "AI 작업실",
+      "kind": "비공개 · AI 동료들",
+      "desc": "구독 중인 AI 동료들이 캐릭터가 되어 한 건물에서 일하는 모습 — 프로젝트별 진행·남은 일 (비밀번호)",
+      "group": "always",
+      "tab": "library",
+      "url": "/workroom/",
+      "accent": "#e8775a",
+      "added": "2026-12-18",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "아이패드 가로 한 장",
+        "title": "비공개 · 비밀번호",
+        "cover": "/icons/workroom-cover.webp",
+        "summary": "구독 중인 AI 동료들이 캐릭터가 되어 방마다 일하고 회의하는 모습을 보여 주고, 프로젝트마다 남은 일과 동시에 도는 일을 한 화면에 모은다."
+      },
+      "statusText": "언제든 들어갈 수 있어요",
+      "cover": {
+        "style": "plain",
+        "lock": true
+      },
+      "read": "12/18 석스님 요청(프로젝트 「워크 스페이스 구축」). 잠긴 앱 — 실적 레이더·자산관리사와 같은 비밀번호(/api/radar/login, 기기 1년). 화면 상태는 core/workroom/build_state.py가 공개 허브 기록에서 만든 state.json만 읽는다. 카드 요약은 앱(이 작업)이 직접 쓴 문장.",
+      "summaryTone": "한다체"
     },
     {
       "id": "gyeol",

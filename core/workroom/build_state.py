@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""AI 연합 작업실 — 화면이 읽는 상태 파일(state.json) 만들기. 모델을 부르지 않는 순서 코드.
+
+석스님 2026-12-18 04:54 "정말 현재 각 AI들이 뭘 하고 있는지 정확하게 알 수 있게", 05:05 "탭은 프로젝트 별로 … 얼마나 일이 남았나
+… 몇 개의 일이 동시에 진행되고 있는지 한 화면에서". 읽는 곳(모두 공개 허브 안 — 비공개 장부 내용은 쓰지 않는다):
+  core/agents/tasks/req/*.json · out/*      아스트라(GPT)·네온(제미나이) 일감 — 받음/끝남, 제목, 끝난 시각
+  core/agents/gemchat/state.json             제미나이 채팅 통로에 보낸 일
+  core/agents/grokchat/board.md              그록봇 판 — 열린 질문
+  core/agents/muse/state.json                뮤즈 — 보냄/받음/깨움 대기
+  core/workroom/live/<id>.json               (선택) 각 구성원이 직접 남기는 한 줄 {state, kind, task, project, at}
+                                             — 대장·클로드·피클·Dot·Vooy는 이 파일이 생기면 그때부터 '실제'로 보인다
+  core/workroom/join/*.json                  새 계정 연결 신청(화면 '새 계정 연결' 단추가 만든 것)
+쓰는 곳: --out (기본 core/workroom/state.json). 바뀐 것이 없으면 쓰지 않는다(종료 코드 3).
+"""
+import argparse, glob, json, os, re, subprocess, sys
+from datetime import datetime, timedelta, timezone
+
+KST = timezone(timedelta(hours=9))
+NOW = datetime.now(KST)
+PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼저 맞는 것
+    (r'작업실|workroom', 'AI 작업실'), (r'레이더|radar|어닝|earn', '실적 레이더'), (r'석코노미|seokonomy|잡지검토', '석코노미'),
+    (r'브리프|brief|풍향|wind|turnpts', '석스 브리프'), (r'nova|노바', 'Nova'), (r'점선면', '점선면 개편'),
+    (r'13f|guru|구루', '구루들의 생각'), (r'wealth|자산|포트|port', '자산관리사'), (r'rival|council|협의체|brain', '협의체'),
+]
+KIND = [(r'code|코드|rv-|review|검토', 'code'), (r'조사|research|source|수집|gaps|빈칸|chain|customs|events', 'research'),
+        (r'polish|윤문|글|write|잡지|summary|요약|번역|qa|풀이', 'write'), (r'그림|image|cover|표지', 'art'),
+        (r'council|협의|rival|회의', 'meet'), (r'data|숫자|수치|xbrl|10k|dram|sheet', 'archive')]
+
+
+def proj_of(s):
+    for pat, name in PROJ:
+        if re.search(pat, s, re.I):
+            return name
+    return '그 밖의 일'
+
+
+def kind_of(s):
+    for pat, k in KIND:
+        if re.search(pat, s, re.I):
+            return k
+    return 'code'
+
+
+SHALLOW = {}
+
+
+def git_time(hub, path):
+    if hub not in SHALLOW:   # 얕은 복제는 모든 파일 시각이 '받은 때'라 믿지 않는다
+        r = subprocess.run(['git', '-C', hub, 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True)
+        SHALLOW[hub] = r.stdout.strip() == 'true'
+    if SHALLOW[hub]:
+        return None
+    try:
+        t = subprocess.run(['git', '-C', hub, 'log', '-1', '--format=%cI', '--', path], capture_output=True, text=True, timeout=20).stdout.strip()
+        return datetime.fromisoformat(t).astimezone(KST) if t else None
+    except Exception:
+        return None
+
+
+def parse_t(s):
+    try:
+        return datetime.fromisoformat(str(s).replace('Z', '+00:00')).astimezone(KST)
+    except Exception:
+        return None
+
+
+def date_of_id(i):
+    m = re.match(r'(20\d{6})', i)
+    return datetime.strptime(m.group(1), '%Y%m%d').replace(tzinfo=KST) if m else None
+
+
+def load(p, d=None):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return d
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hub', default=os.path.join(os.path.dirname(__file__), '..', '..'))
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--days', type=int, default=3, help='프로젝트 탭에 넣는 최근 날 수')
+    a = ap.parse_args()
+    hub = os.path.abspath(a.hub)
+    out = a.out or os.path.join(hub, 'core', 'workroom', 'state.json')
+    T = os.path.join(hub, 'core', 'agents', 'tasks')
+    since = NOW - timedelta(days=a.days)
+    members, events, projects = {}, [], {}
+
+    def busy(mid, rec):
+        old = members.get(mid)
+        if not old or (rec.get('state') == 'work' and old.get('state') != 'work') or rec.get('_t', NOW) > old.get('_t', since):
+            members[mid] = rec
+
+    # 1) 일감 통로 — GPT(아스트라)·제미나이(네온)
+    outs = {}
+    for f in glob.glob(os.path.join(T, 'out', '*')):
+        b = os.path.basename(f)
+        m = re.match(r'(.+)\.(gpt|gemini|claude)\.(md|json)$', b)
+        if m:
+            outs[(m.group(1), m.group(2))] = f
+    def one_task(f, r, rid, mid):
+        title = (r.get('title') or rid).strip()
+        done_f = outs.get((rid, {'astra': 'gpt', 'gem': 'gemini'}[mid]))
+        t_req = date_of_id(rid) or git_time(hub, os.path.relpath(f, hub))
+        t_done = None
+        if done_f:
+            d = load(done_f) if done_f.endswith('.json') else None
+            t_done = parse_t((d or {}).get('finished')) or git_time(hub, os.path.relpath(done_f, hub)) or t_req
+        latest = t_done or t_req
+        if not latest or latest < since:
+            return
+        pname = proj_of(rid + ' ' + title)
+        p = projects.setdefault(pname, {'name': pname, 'steps': []})
+        p['steps'].append({'t': title, 's': 'done' if done_f else 'doing', 'who': mid, 'at': (latest or NOW).isoformat(timespec='minutes')})
+        if not done_f:
+            tmo = int(r.get('timeout_min') or 30)
+            stale = t_req and t_req.hour == 0 and t_req.minute == 0  # 날짜만 아는 일감
+            if t_req and not stale and NOW - t_req > timedelta(minutes=tmo * 3):
+                p['steps'][-1]['s'] = 'stuck'
+                busy(mid, {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname,
+                           'since': t_req.isoformat(timespec='minutes'), 'src': '일감 통로 — 받은 뒤 답이 늦음', '_t': t_req})
+            else:
+                rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, '_t': t_req or NOW}
+                if t_req and not stale:
+                    rec['since'] = t_req.isoformat(timespec='minutes')
+                busy(mid, rec)
+        elif t_done and NOW - t_done < timedelta(minutes=20):
+            busy(mid, {'state': 'rest', 'kind': 'rest', 'task': '방금 끝냄 — ' + title, 'project': pname,
+                       'since': t_done.isoformat(timespec='minutes'), 'src': '일감 통로 out/' + rid, '_t': t_done})
+        if t_done and t_done >= since:
+            events.append({'at': t_done.isoformat(timespec='minutes'), 'who': mid, 'text': '끝냄 — ' + title})
+
+    TASKS = sorted(glob.glob(os.path.join(T, 'req', '*.json')))
+    for f in TASKS:
+        r = load(f) or {}
+        rid = r.get('id') or os.path.basename(f)[:-5]
+        tos = r.get('to') if isinstance(r.get('to'), list) else [r.get('to')]
+        for to in tos:
+            mid = {'gpt': 'astra', 'gemini': 'gem'}.get(str(to))
+            if mid:
+                one_task(f, r, rid, mid)
+
+
+    # 2) 제미나이 채팅 통로
+    gs = load(os.path.join(hub, 'core', 'agents', 'gemchat', 'state.json'), {}) or {}
+    for k, v in (gs.get('pushed') or {}).items():
+        t = parse_t(v.get('at'))
+        if t and t >= since:
+            events.append({'at': t.isoformat(timespec='minutes'), 'who': 'gem', 'text': '채팅 통로로 받음 — ' + (v.get('title') or k)})
+
+    # 3) 그록봇 판 — '열린 질문' 칸에 남은 것
+    bd = os.path.join(hub, 'core', 'agents', 'grokchat', 'board.md')
+    try:
+        txt = open(bd, encoding='utf-8').read()
+        openq = txt.split('## 닫힌 질문')[0]
+        qs = re.findall(r'^### (G-\S+) (.+?)\s+\[상태: ([^\]]+)\]', openq, re.M)
+        live = [q for q in qs if '답 받음' not in q[2]]
+        if live:
+            q = live[-1]
+            busy('grok', {'state': 'work', 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
+                          'since': NOW.isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': NOW})
+    except Exception:
+        pass
+
+    # 4) 뮤즈
+    ms = load(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'), {}) or {}
+    sent, got = ms.get('sent') or {}, ms.get('got') or {}
+    pend = [k for k in sent if k not in got]
+    if pend:
+        busy('muse', {'state': 'work', 'kind': 'write', 'task': pend[-1], 'project': proj_of(pend[-1]),
+                      'since': NOW.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': NOW})
+
+    # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
+    for f in glob.glob(os.path.join(hub, 'core', 'workroom', 'live', '*.json')):
+        mid = os.path.basename(f)[:-5]
+        d = load(f) or {}
+        t = parse_t(d.get('at'))
+        if not t or NOW - t > timedelta(hours=float(d.get('ttl_h') or 2)):
+            continue
+        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project') if d.get(k)}
+        rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + mid, '_t': t})
+        busy(mid, rec)
+        if rec.get('project') and rec.get('task'):
+            p = projects.setdefault(rec['project'], {'name': rec['project'], 'steps': []})
+            p['steps'].append({'t': rec['task'], 's': 'doing' if rec.get('state') in ('work', 'meet') else 'done', 'who': mid,
+                               'at': t.isoformat(timespec='minutes')})
+        for s in d.get('steps') or []:   # 프로젝트 남은 일 목록을 통째로 주는 구성원(대장)
+            p = projects.setdefault(s.get('project') or rec.get('project') or '그 밖의 일', {'name': s.get('project') or rec.get('project'), 'steps': []})
+            p['steps'].append({'t': s.get('t', ''), 's': s.get('s', 'todo'), 'who': s.get('who', mid)})
+
+    # 6) 새 계정 연결 신청
+    join = []
+    for f in sorted(glob.glob(os.path.join(hub, 'core', 'workroom', 'join', '*.json'))):
+        d = load(f) or {}
+        if d.get('id') and d.get('name'):
+            join.append({k: d.get(k) for k in ('id', 'name', 'acct', 'sprite', 'tier', 'wake', 'room', 'at')})
+
+    plist = []
+    for p in projects.values():
+        st = p['steps']
+        st.sort(key=lambda s: s.get('at') or '')
+        done = sum(1 for s in st if s['s'] == 'done')
+        plist.append({'id': re.sub(r'\W+', '-', p['name']).strip('-').lower() or 'etc', 'name': p['name'], 'done': done, 'total': len(st),
+                      'doing': sum(1 for s in st if s['s'] in ('doing', 'stuck')), 'steps': st[-12:]})
+    plist.sort(key=lambda p: (-p['doing'], -(p['total'] - p['done']), p['name']))
+    for m in members.values():
+        m.pop('_t', None)
+    events.sort(key=lambda e: e['at'], reverse=True)
+    state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()),
+             'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
+             'projects': plist, 'members': members, 'events': events[:30], 'join': join}
+    body = json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True)
+    old = load(out, {}) or {}
+    old.pop('updated', None)
+    if json.dumps(old, ensure_ascii=False, indent=1, sort_keys=True) == body:
+        print('바뀐 것 없음')
+        sys.exit(3)
+    state['updated'] = NOW.isoformat(timespec='seconds')
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, 'w', encoding='utf-8') as f:
+        json.dump(state, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write('\n')
+    print(f'썼음 {out} — 구성원 {len(members)}, 프로젝트 {len(plist)}, 소식 {len(events)}')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f4ece0">
+<title>AI 연합 작업실</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="wr.css?v=1">
+</head>
+<body>
+<!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
+<div id="lock" hidden>
+  <form id="lockf" class="lockcard" autocomplete="off">
+    <div class="lockpic" aria-hidden="true"></div>
+    <h1>AI 연합 작업실</h1>
+    <p class="lockp">석스님만 들어오는 방입니다. 실적 레이더·자산관리사와 같은 비밀번호를 넣으면 이 기기를 1년 동안 기억합니다.</p>
+    <input id="pw" type="password" inputmode="text" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+    <button type="submit">들어가기</button>
+    <p id="lockmsg" class="lockmsg" role="status"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <a class="back" href="/" aria-label="가판대로">‹ 가판대</a>
+    <div class="ttl"><b>AI 연합 작업실</b><span class="sub">명령 창구는 텔레그램 「연합 작전 중계」 방 하나</span></div>
+    <div class="topr">
+      <span id="src" class="src"></span>
+      <span id="clock" class="clock"></span>
+      <button id="demo" class="pill" type="button" aria-pressed="false">시연</button>
+    </div>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="프로젝트"></nav>
+
+  <main class="main">
+    <section id="stagebox" class="stagebox" aria-label="작업실 건물">
+      <div id="bld" class="bld"></div>
+    </section>
+    <aside class="side">
+      <div id="detail" class="detail"></div>
+      <div id="list" class="list" role="list"></div>
+      <div id="log" class="log" aria-live="polite"></div>
+      <button id="connect" class="connect" type="button">＋ 새 계정 연결</button>
+    </aside>
+  </main>
+</div>
+
+<!-- 새 계정 연결 -->
+<div id="modal" class="modal" hidden>
+  <form id="joinf" class="mcard">
+    <h2>새 계정 연결</h2>
+    <div id="step1">
+      <label>어떤 AI인가요<select id="jtype">
+        <option value="ChatGPT">ChatGPT 구독</option><option value="Gemini">제미나이 구독</option>
+        <option value="Claude">클로드 구독</option><option value="Grok">그록 구독</option><option value="기타">그 밖의 AI</option>
+      </select></label>
+      <label>부를 이름<input id="jname" maxlength="10" placeholder="예: 민트" required></label>
+      <label>깨우는 길<select id="jwake">
+        <option value="텔레그램 방 이름표">텔레그램 「연합 작전 중계」 방 이름표</option>
+        <option value="일감 통로 tasks/req">일감 통로(허브 tasks/req)</option>
+        <option value="채팅 통로">채팅 통로(브라우저 구독 창)</option>
+        <option value="직접 한 줄 live 파일">스스로 한 줄 남기기(core/workroom/live)</option>
+      </select></label>
+      <label>주로 맡을 일<select id="jroom">
+        <option value="research">조사</option><option value="dev">코드</option><option value="write">글·검토</option>
+        <option value="art">그림</option><option value="archive">자료 정리</option><option value="desk">연락·배달</option>
+      </select></label>
+      <div class="mbtn"><button type="button" id="jcancel" class="ghost">닫기</button><button type="submit">연결하기</button></div>
+    </div>
+    <div id="step2" hidden>
+      <p id="j2msg" class="j2"></p>
+      <div class="mbtn"><button type="button" id="jclose" class="ghost">닫기</button><a id="jgh" class="gh" target="_blank" rel="noopener">깃허브에 등록 저장</a></div>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="wr.js?v=1" defer></script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=4" data-all data-skip=".bld,.tabs,.top,.lrow,.connect,.mcard label,.toast" defer></script>
+</body>
+</html>
