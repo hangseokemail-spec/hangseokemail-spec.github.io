@@ -400,7 +400,7 @@ def merge(date, root=None, clean=None, out=None, seed=None):
             vtag = (f'·논{cls[i].get("view") or 0}' + ('·지정' if cls[i].get('pick') else '')) if vo else ''
             if vo and ((cls[i].get('view') or 0) >= 2 or cls[i].get('pick')):
                 pr = pick_of(it, PR) or {}
-                body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()[:1500 if pr.get('links') else 420]   # 논리 글은 길게, 링크 여는 방(이그전)은 링크 본문까지
+                body = re.sub(r'\s+', ' ', URL_RE.sub('', it.get('text') or '')).strip()[:3500 if pr.get('links') else 420]   # 논리 글은 길게, 링크 여는 방(이그전)은 링크 본문까지 — 12/17 1500→3500(석스님 "이그전 자료 잘 받아와야 함": 블로그 본문 1.7~2.3천 자가 앞 글·링크 머리에 밀려 잘렸음)
             lines.append(f'- {i} [{cls[i]["rank"]}·{it.get("src", "?")}·조회{it.get("views", 0)}·겹침{it.get("dup", 1)}{vtag}] {body}')
         if t['n'] > 4:
             lines.append(f'- (같은 주제 {t["n"] - 4}건 더)')
