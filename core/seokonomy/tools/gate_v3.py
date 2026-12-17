@@ -37,18 +37,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 
-TABS = ('week', 'depth', 'cross', 'core', 'next')
+TABS = ('week', 'depth', 'cross', 'core', 'next', 'study')   # 공부(study)는 12/17 석스님 '길목 옆에 공부 탭' — 맨 끝
 OPTIONAL = ('calls',)
-NAMES = {'week': ('한 주',), 'depth': ('깊이',), 'cross': ('겹쳐 읽기',), 'core': ('세 산업',), 'next': ('길목', '다음 물결'), 'calls': ('말과 숫자',)}
+NAMES = {'week': ('한 주',), 'depth': ('깊이',), 'cross': ('겹쳐 읽기',), 'core': ('세 산업',), 'next': ('길목', '다음 물결'), 'study': ('공부',), 'calls': ('말과 숫자',)}
 BLOCKS = ('p', 'h', 'pair', 'box', 'table', 'flow', 'list', 'est', 'quote', 'watch', 'src')
 TITLE_HARD, TITLE_SOFT = (14, 34), (22, 30)
 LEN = {   # final.md 3절·규칙-v3 1절 표 — (하한, 상한)
     'week.column': (2200, 2800), 'week.column.thin': (800, 2200), 'week.changed': (420, 480), 'week.box': (200, 340),
-    'depth': (3000, 4000), 'cross': (5000, 7500),   # 겹쳐 읽기는 12/13 15:22 '리포트를 다시 안 읽어도 될 만큼' — 넓힘
+    'depth': (3000, 4000), 'cross': (5000, 7500), 'study': (2500, 3500),   # 겹쳐 읽기는 12/13 15:22 '리포트를 다시 안 읽어도 될 만큼' — 넓힘
 }
 HARD_LO, HARD_HI = 0.70, 1.30
 EST_MAX = 0.30
-NEED_EST = ('week', 'depth', 'cross', 'next')
+NEED_EST = ('week', 'depth', 'cross', 'next', 'study')
 OVL_SENT = 0.30        # 4어절 겹침 문장 문턱(final.md 7절 6)
 OVL_TAB_FAIL = 0.50    # 탭 겹친 문장 몫 — 셀렉션 '일간지 재탕(겹치는 문장이 절반)'
 PAIR_WARN, PAIR_FAIL = 0.50, 0.80
@@ -181,10 +181,14 @@ def check_structure(doc, r):
         r.add('fail', '①구조', 'tabs[0]', f"첫 탭은 week(한 주) — 지금 {ids[0]}")
     main = [i for i in ids if i in TABS]
     if main != [i for i in TABS if i in main]:
-        r.add('fail', '①구조', 'tabs', f"순서 {main} — 한 주 → 깊이 → 겹쳐 읽기 → 세 산업 → 길목")
-    thin = bool(ids) and set(ids) <= {'week', 'next'}
-    if not thin and set(TABS) - set(ids):
-        r.add('warn', '①구조', 'tabs', f"정규 호인데 빠진 탭 {sorted(set(TABS) - set(ids))} — 얇은 호면 week·next만(쉰 탭은 뺀다)")
+        r.add('fail', '①구조', 'tabs', f"순서 {main} — 한 주 → 깊이 → 겹쳐 읽기 → 세 산업 → 길목 → 공부")
+    if 'study' in ids and ids[-1] != 'study':
+        r.add('fail', '①구조', 'tabs.study', '공부는 맨 끝 탭(길목·말과 숫자 뒤)')
+    thin = bool(ids) and set(ids) <= {'week', 'next', 'study'}
+    if not thin and set(TABS) - set(ids) - {'study'}:
+        r.add('warn', '①구조', 'tabs', f"정규 호인데 빠진 탭 {sorted(set(TABS) - set(ids) - {'study'})} — 얇은 호면 week·next(·study)만(쉰 탭은 뺀다)")
+    if 'study' not in ids:
+        r.add('note', '①구조', 'tabs.study', '공부 탭 없음 — 목요일 초고가 없으면 쉰다(SPEC 3-7)')
     if 'calls' in ids:
         r.add('note', '①구조', 'tabs.calls', '말과 숫자는 새 실적 설명회가 한 주 4건 이상일 때만 연다')
     r.stats['mode'] = 'thin' if thin else 'regular'
@@ -417,8 +421,15 @@ def check_length(doc, r, sat):
                 lo, hi = LEN['week.box']
                 if not (lo <= n <= hi):
                     r.add('warn', '⑤분량', 'week.숫자로 본 한 주', f'{n}자 — 약 260자')
-        elif tid in ('depth', 'cross'):
+        elif tid in ('depth', 'cross', 'study'):
             judge(f'{tid}.본문', pe, LEN[tid])
+        if tid == 'study':
+            if not any(b.get('t') == 'table' for b in bl):
+                r.add('warn', '⑤분량', 'study', '주요 회사 표(table)가 없음 — 회사 4~8곳')
+            if not any(b.get('t') == 'flow' for b in bl):
+                r.add('warn', '⑤분량', 'study', '돈이 흐르는 사슬(flow)이 없음')
+            if not t.get('sub_ko'):
+                r.add('warn', '①구조', 'study.sub_ko', '공부 탭에 업종 이름(sub_ko)이 없음 — 다음 고르기가 이 업종을 다시 고를 수 있음')
         # watch 행: 날짜·두 갈래
         for i, b in enumerate(bl):
             if b.get('t') != 'watch':
@@ -468,7 +479,7 @@ def check_overlap(doc, r, sat, eds=None):
     nums = doc.get('nums') or {}
     st = {}
     for t in doc.get('tabs') or []:
-        if not isinstance(t, dict) or t.get('id') not in ('week', 'depth', 'cross', 'core', 'next', 'calls'):
+        if not isinstance(t, dict) or t.get('id') not in ('week', 'depth', 'cross', 'core', 'next', 'calls', 'study'):
             continue
         tid = t['id']
         n_s = n_ovl = n_pair = n_pair_hit = n_fresh = n_newnum = 0

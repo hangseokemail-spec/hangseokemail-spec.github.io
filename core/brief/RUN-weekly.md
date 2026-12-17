@@ -1,6 +1,6 @@
 # RUN-weekly — 석코노미 그날 실행 순서
 
-이 문서는 **무엇을 어떤 순서로 돌리나**(명령·경로·시각)만 적는다. 만드는 규칙은 모두 `core/seokonomy/SPEC.md`, 계정·예약·서버 작업은 `core/seokonomy/PLAN.md`, 자리별 지시는 `core/seokonomy/prompts/editor.md`·`writer.md`·`chief.md`. 원고는 v3(JSON `"v": 3`, 탭 다섯, 원문 꼬리표 `[@…]`)만 만든다. 한국어로만.
+이 문서는 **무엇을 어떤 순서로 돌리나**(명령·경로·시각)만 적는다. 만드는 규칙은 모두 `core/seokonomy/SPEC.md`, 계정·예약·서버 작업은 `core/seokonomy/PLAN.md`, 자리별 지시는 `core/seokonomy/prompts/editor.md`·`writer.md`·`study.md`·`chief.md`. 원고는 v3(JSON `"v": 3`, 탭 여섯 — 공부는 목요일 초고를 붙임, 원문 꼬리표 `[@…]`)만 만든다. 한국어로만.
 
 경로 머리: `<토>` = 그 주 토요일(YYYY-MM-DD), `<토8>` = YYYYMMDD, `W` = `write_root`(실전 `core/seokonomy/hold/<토>/`, 시험 `core/brief/rehearsal/<토>/`).
 
@@ -21,6 +21,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | 업종 점검 | 허브 `core/seokonomy/next/<토>.json`·`next/log.jsonl` | `python3 core/seokonomy/tools/week_pool.py --sat <토>` · `python3 core/seokonomy/tools/next_scan.py` 직접(토큰 0) |
 | week 묶음(비공개 몫) | 드라이브 `AI/석코노미/week/<토>/<토>-week.json`(토 08:32 본판, 없으면 금 예비판) | 공개 재료만 |
 | 깊이 예비 후보 | 드라이브 `AI/석코노미/week/<토>/depth-mid.md`(목 21:03 B ②) | 건너뜀 |
+| 공부 초고 | 허브 `core/seokonomy/week/<토>-study.json`(목 B ②, 없으면 드라이브 `AI/석코노미/week/<토>/study.json`) | 공부 탭 없이 간다 |
 | 글로벌 리서치 주간정리 | 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/주간정리_<목 YYYYMMDD>`(예약 「글로벌 리서치 주간 읽기」 목 18:13), 리서치카드 시트 `AI/원장 보관/리포트/글로벌/` 맨 위 | 기다리지 않음 |
 | 참고 일감 결과 | 허브 `core/agents/tasks/out/<토8>-gem-sk-miss.*`·`<토8>-gem-sk-contra.*`(토 06:50) | 기다리지 않음 |
 | 그록 X 묶음 | 허브 `core/agents/grokchat/x/<그 주 날짜>.md`·`.json`(`use: true`인 날만) | 건너뜀 |
@@ -35,7 +36,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 2. **고르기 08:35~09:05**(편집장 — `prompts/editor.md` ①) → `core/seokonomy/week/<토>-pick.json`. 쉼이면 여기서 끝(`rest_line`).
 3. **쓰기 09:05~10:30**(두 하위 자리 동시): 편집장 `prompts/editor.md` ② → `week/<토>-editor.json` · 깊이석 `prompts/writer.md` ① → `week/<토>-writer.json`.
 4. **맞검수 10:30~10:45**: `week/<토>-grade-editor.json`·`-grade-writer.json`.
-5. **마무리 1차 10:45~11:00**(`prompts/chief.md` ①) → `W/seokonomy.json` + `week/<토>-chief.json`, 그리고 5절 검사 차례 1~4·6·7.
+5. **마무리 1차 10:45~11:00**(`prompts/chief.md` ①) → `W/seokonomy.json` + `week/<토>-chief.json`. 엮은 뒤 공부 초고 붙이기 `python3 core/seokonomy/tools/study_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 공부 없이, 드라이브 초고면 `--draft <경로>`), 그리고 5절 검사 차례 1~4·6·7.
 6. **페이블 채점**:
    ```
    python3 core/seokonomy/tools/judge_v3.py prompt W/seokonomy.json --sat <토>      # → check/judge-fable-<토>.prompt.md
@@ -87,16 +88,17 @@ python3 core/brief/tools/lock.py --pre --weekly                                 
   python3 core/seokonomy/tools/screen_v3.py --root "$T" --issue <토>
   ```
 
-## 6. 깊이 예비 후보 (목 21:03, 계정 B ②)
+## 6. 깊이 예비 후보 + 공부 초고 (목 21:03, 계정 B ②)
 - 입력: 드라이브 `AI/석코노미/week/<이번 토>/<토>-mid.json`(서버 목 20:50), 없으면 허브 공개 재료 + 같은 날 18:13 글로벌 리서치 주간정리. 원문은 다시 열지 않는다(검색 10회 안).
 - 출력: 드라이브 `AI/석코노미/week/<이번 토>/depth-mid.md` — 후보 셋, SPEC 8절 틀(점·선·면, 탈락 기준, 100점)로 매긴 점수 순. 후보마다 가장 비슷한 일간지 결론 한 문장(날짜)과 그 결론에 없는 연결 하나. 리포트 한 편만 읽어도 같은 결론이 나는 후보는 뺀다.
 - 드라이브 쓰기가 안 되면 허브에 두지 말고 `core/signal/hq/inbox/`에 '드라이브 쓰기 막힘' 편지만. 22:30 뒤 무거운 작업 금지.
+- **이어서 공부 초고**(12/17 석스님 — SPEC 3-7절): `core/seokonomy/prompts/study.md` 차례 그대로. 업종은 `python3 core/seokonomy/tools/study_pick.py --sat <이번 토> --write`가 고른다. 출력 허브 `core/seokonomy/week/<이번 토>-study.json`(발행될 글이라 공개 저장소에 둬도 된다 — 보유·비중·주소 없음). 깊이 예비 후보가 늦어지면 공부는 22:30까지 되는 데까지, 못 끝내면 쓰지 않는다(그 주는 공부 탭 없이).
 
 ## 7. 예약 지시문 (계정 B 「석코노미 ④ 제작」 — cron `CRON_TZ=Asia/Seoul 35 8 * * 6`)
 ```
 너는 석코노미 제작 1차다. 한국어로만 쓴다. 질문하지 말고 끝까지. 키·비밀번호·보유 종목은 어디에도 쓰지 않는다.
 허브 hangseokemail-spec/hangseokemail-spec.github.io 를 push로 붙여 얕게 받고 core/seokonomy/SPEC.md 와 core/brief/RUN-weekly.md 를 읽고 RUN-weekly 0~2절 그대로 한다.
-원고는 v3(JSON "v": 3, 탭 다섯 — 한 주·깊이·겹쳐 읽기·세 산업·길목, 원문 꼬리표 [@…])만 만든다.
+원고는 v3(JSON "v": 3, 탭 여섯 — 한 주·깊이·겹쳐 읽기·세 산업·길목·공부, 공부는 목요일 초고를 study_merge.py로 붙임, 원문 꼬리표 [@…])만 만든다.
 토 11:00까지 1차를 core/seokonomy/hold/<오늘>/seokonomy.json 에 둔다 — 2차는 계정 A ⑥(일 05:00~06:30), 서버가 일 06:50에 잠그고 06:57에 공개, 07:00 발행.
 끝: runlog 기록 + core/agents/CAPACITY.md 한 줄. 문제는 core/signal/hq/inbox/ 편지(대안 함께).
 ```

@@ -1,7 +1,7 @@
 /* 석코노미 — 일 07:00 주간지(판 키는 그 주 토요일). 규칙 core/seokonomy/SPEC.md 7절. 브리프의 lib.js·brief.css를 같이 쓴다.
    읽는 곳: ../core/seokonomy/issues/index.json {issues:[{issue,date,headline,summary,reading,range,v}]} → ../core/seokonomy/issues/<토>.json
    v3 원고(tabs[{id,name,title,dek,lead,blocks,refs}])만 그린다 — 그리기는 v3.js(SKV3). v3이 아닌 호는 '옛 판은 더 보여 주지 않는다' 한 줄.
-   숫자 성적표는 서버 표 ../core/seokonomy/week/<토>-tables.json을 화면이 직접 읽는다(코드 칸). 옛 주소 꼬리 #port·#calls → #core, #reports → #cross. */
+   숫자 성적표는 서버 표 ../core/seokonomy/week/<토>-tables.json을 화면이 직접 읽는다(코드 칸). 옛 주소 꼬리 #port·#calls → #core, #reports → #cross. 공부 탭(#study, 12/17)이 없는 호에서 #study는 길목으로. */
 const ISS = '../core/seokonomy/issues/';
 const WK = '../core/seokonomy/week/';
 let IDX = null; const CACHE = {}, TBL = {};
@@ -18,7 +18,7 @@ function setTabs(x) {
 }
 function viewOf(v0, x) {
   const ids = (x && x.tabs || []).map(t => t.id);
-  v0 = {port: 'core', calls: ids.includes('calls') ? 'calls' : 'core', reports: 'cross', story: 'week', verdict: 'core', study: 'next'}[v0] || v0;
+  v0 = {port: 'core', calls: ids.includes('calls') ? 'calls' : 'core', reports: 'cross', story: 'week', verdict: 'core', study: ids.includes('study') ? 'study' : 'next'}[v0] || v0;
   return ids.includes(v0) ? v0 : (ids[0] || 'week');
 }
 let SEQ = 0;
