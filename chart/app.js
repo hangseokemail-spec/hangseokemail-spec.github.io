@@ -903,7 +903,7 @@
   }
 
   /* 차트 상태 */
-  let TF = 'd', H = null, SHOW = { ma: true, plan: true, sup: false, res: false, calls: true, pat: false };
+  let TF = 'd', H = null, SHOW = { ma: true, plan: true, tl: true, sup: false, res: false, calls: true, pat: false };
   const TF_MA = { d: [[20, COL.ma20, '20일선'], [50, COL.ma50, '50일선'], [200, COL.ma200, '200일선']], w: [[10, COL.ma20, '10주선'], [30, COL.ma50, '30주선'], [40, COL.ma200, '40주선']], m: [[10, COL.ma20, '10개월선'], [20, COL.ma50, '20개월선'], [60, COL.ma200, '60개월선']] };
 
   /* 주봉·월봉: 긴 기록(h 파일) + 최근 일봉으로 마지막 봉을 새로 만든다 */
@@ -940,6 +940,22 @@
     try { H = await getJSON(`data/h/${encodeURIComponent(tk)}.json`); } catch (e) { H = null; }
   }
 
+  /* 추세선 — 꼭짓점(앞뒤 K봉 안 최저 저가·최고 고가) 두 개를 잇고, 그 뒤 저가(고가)가 3% 넘게·종가가 1.5% 넘게 깨지지 않은 선 가운데
+     닿은 횟수·길이·최근성 점수가 가장 높은 것(로그 가격). 브리프 Chart 탭 일봉 6개월과 같은 규칙(brief/chart.js trendLine). */
+  function trendLine(B, lo, o = {}) {
+    const n = B.length, K = o.K || 5, v = B.map((b) => Math.log(lo ? b.l : b.h)), cl = B.map((b) => Math.log(b.c)), sg = lo ? 1 : -1;
+    const piv = []; for (let i = K; i < n - 2; i++) { const a = Math.max(0, i - K), z = Math.min(n - 1, i + K); let ok = true;
+      for (let j = a; j <= z; j++) if (j !== i && sg * (v[j] - v[i]) < 0) { ok = false; break; } if (ok) piv.push(i); }
+    let best = null; const from = Math.max(0, n - (o.back || 170)), GAP = o.gap || 8, LEN = o.len || 26;
+    for (let x = 0; x < piv.length; x++) for (let y = x + 1; y < piv.length; y++) { const a = piv[x], b = piv[y];
+      if (a < from || b - a < GAP || n - 1 - a < LEN) continue;
+      const s = (v[b] - v[a]) / (b - a), Y = (i) => v[a] + s * (i - a);
+      let bad = false; for (let i = a; i < n; i++) if (sg * (v[i] - Y(i)) < -0.03 || sg * (cl[i] - Y(i)) < -0.015) { bad = true; break; }
+      if (bad || Math.abs(cl[n - 1] - Y(n - 1)) > 0.35) continue;
+      const touch = piv.filter((i) => i >= a && Math.abs(v[i] - Y(i)) < 0.03).length, score = touch * 2 + (b - a) / 26 + (b - from) / 52;
+      if (!best || score > best.score) best = { a, b, s, y0: v[a], score, touch }; }
+    return best;
+  }
   function renderChart(d) {
     charts.forEach((c) => c.remove()); charts = [];
     const c0 = seriesFor(d);
@@ -969,6 +985,12 @@
       (L.sell || []).forEach((x, i) => pl(x, COL.sell, `매도${i + 1}`, 0, 2));
       pl(L.stop, '#000000', '손절', 2, 3);
     }
+    // 12/17 22:13 석스님 "추세선을 따로 그리지 말고 본 차트에 합쳐줘": 고점끼리 이은 저항선·저점끼리 이은 지지선을 본 차트에(일봉·주봉·월봉 모두)
+    if (SHOW.tl) { const O = TF === 'm' ? { K: 3, gap: 4, len: 8, back: 80 } : TF === 'w' ? { K: 5, gap: 8, len: 26, back: 170 } : { K: 5, gap: 10, len: 40, back: Math.min(260, ts.length) };
+      const B = ts.map((_, i) => ({ h: c.h[i], l: c.l[i], c: c.c[i] }));
+      [[true, '#12b886', '지지선'], [false, '#f03e3e', '저항선']].forEach(([lo, col, nm]) => { const q = trendLine(B, lo, O); if (!q) return; const e = ts.length - 1, at = (k) => Math.exp(q.y0 + q.s * (k - q.a));
+        const s = main.addLineSeries({ color: col, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false, title: nm });
+        s.setData([{ time: ts[q.a], value: at(q.a) }, { time: ts[e], value: at(e) }]); }); }
     if (SHOW.sup) (d.levels.supports || []).forEach((s) => pl(s.price, '#2b8a3e', `지지 ${s.touches}회`, 1, 1));
     if (SHOW.res) (d.levels.resistances || []).forEach((s) => pl(s.price, '#e8590c', `저항 ${s.touches}회`, 1, 1));
     // 화살표(매매 콜)와 패턴 표시

@@ -107,7 +107,7 @@
       <div class="seg" id="range"><button data-n="66">3개월</button><button data-n="130" class="on">6개월</button><button data-n="320">1년+</button></div>
     </div>
     <div class="toggles" id="toggles">
-      <button data-k="ma" class="on">이동평균</button><button data-k="plan" class="on">매수·매도·손절</button><button data-k="sup">지지선</button><button data-k="res">저항선</button><button data-k="calls" class="on">매매 콜 화살표</button><button data-k="pat">패턴 표시</button>
+      <button data-k="ma" class="on">이동평균</button><button data-k="plan" class="on">매수·매도·손절</button><button data-k="tl" class="on">추세선</button><button data-k="sup">지지선</button><button data-k="res">저항선</button><button data-k="calls" class="on">매매 콜 화살표</button><button data-k="pat">패턴 표시</button>
     </div>
     <div class="chart-wrap"><div id="chart" class="chart"></div><div class="ohlc" id="ohlc"></div></div>
     <div class="pane-label">RSI(14) <span class="tfn"></span> <span class="hint">70 위 과열 · 30 아래 과매도</span> <button class="g-btn" data-g="rsi14">?</button></div>
@@ -118,7 +118,7 @@
     <div class="calls-card" id="calls-card"></div>
     <div class="legend">
       <span><i class="ln ma20"></i>20일선</span><span><i class="ln ma50"></i>50일선</span><span><i class="ln ma200"></i>200일선</span>
-      <span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절(종가)</span>
+      <span><i class="ln" style="border-color:#12b886"></i>지지선(저점 이음)</span><span><i class="ln" style="border-color:#f03e3e"></i>저항선(고점 이음)</span><span><i class="ln buy"></i>분할매수</span><span><i class="ln sell"></i>분할매도</span><span><i class="ln stop"></i>손절(종가)</span>
     </div>
   </section>
 
@@ -207,6 +207,6 @@
 <script src="/core/ui/textfit.js?v=4" data-all defer></script>
 <script src="api.js?v=20261202t"></script>
 <script src="xsig.js?v=20261214r"></script>
-<script src="app.js?v=20261217c"></script>
+<script src="app.js?v=20261217d"></script>
 </body>
 </html>

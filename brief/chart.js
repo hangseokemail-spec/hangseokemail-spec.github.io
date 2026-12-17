@@ -352,13 +352,11 @@
     box.innerHTML = `<header class="cp-h"><b class="cp-tk">${esc(t)}</b><span class="cp-n">${esc(d.name || '')}${d.sector ? ` · ${esc(d.sector)}` : ''}</span><span class="cp-v ${vc}">${esc(v.verdict || '')}</span>${window.XSIG ? XSIG.tags(d.xsig) + XSIG.refChip(d.ref, t) : ''}
         <span class="cp-px num">${money(d.price)} <small>${esc(sdate(d.asof))} 종가</small></span><a class="ch-open" href="#chart/${encodeURIComponent(t)}">종목 화면 ›</a></header>
       ${v.headline ? `<p class="cp-hl" data-g>${esc(v.headline)}</p>` : ''}
-      <div class="cp-tf" role="group" aria-label="차트 기간"><button type="button" data-tf="d"${C.tf !== 'w' ? ' class="on"' : ''}>일봉 6개월</button><button type="button" data-tf="w"${C.tf === 'w' ? ' class="on"' : ''}>주봉 5년 · 추세선</button></div>
       <div class="cp-chart"></div>
-      <p class="cp-wn" data-g hidden></p>
       <p class="cp-lg" data-textfit="off"><span><i style="border-color:${PK.ma20}"></i>20일선</span><span><i style="border-color:${PK.ma50}"></i>50일선</span><span><i style="border-color:${PK.ma200}"></i>200일선</span><span><i style="border-color:#12b886"></i>지지선(저점 이음)</span><span><i style="border-color:#f03e3e"></i>저항선(고점 이음)</span>${window.XSIG ? XSIG.marks(d.xsig).map(m => `<span class="xsig-lg" data-xsig="${esc(m.id)}" role="button" tabindex="0" style="color:${m.color}">◆ ${esc(m.short)}</span>`).join('') : ''}${window.XSIG ? XSIG.refLegend(d.ref, t) : ''}</p>
       ${pkPlan(d)}
       <div class="cp-ev"><div><h4>왜 ${kind === 'buy' ? '매수' : '매도'} 후보인가</h4>${pkWhy(d, kind, extra)}</div><div><h4>각도별 힘 <small>빨강 = 시장보다 잘 갈 쪽 · 파랑 = 못 갈 쪽 · 막대에 대면 항목</small></h4>${pkAng(d)}</div></div>`;
-    const cv = box.querySelector('.cp-chart'), wn = box.querySelector('.cp-wn'), lg = box.querySelector('.cp-lg');
+    const cv = box.querySelector('.cp-chart'), wn = {}, lg = box.querySelector('.cp-lg');   // 12/17 22:13 석스님 '추세선을 따로 그리지 말고 본 차트에' — 주봉 5년 단추·종목 화면 추세선 칸은 뺌(선은 본 차트에)
     const draw = async () => { if (!cv.isConnected) return; const w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); if (w <= 50 || h <= 50) return;
       if (C.tf === 'w') { const B = weekly(await getH(t), d); if (!cv.isConnected || C.tf !== 'w') return;
         const R = B && B.length > 30 ? pkWSvg(d, B, w, h) : null;
@@ -367,7 +365,7 @@
       else { cv.innerHTML = pkSvg(d, w, h); wn.hidden = true; lg.innerHTML = lg0; if (window.XSIG) XSIG.bind(cv); }
       layLine(box); };
     const lg0 = lg.innerHTML;
-    box.querySelectorAll('.cp-tf button').forEach(b => b.onclick = () => { C.tf = b.dataset.tf; box.querySelectorAll('.cp-tf button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+
     draw(); if (C.ro) C.ro.disconnect(); C.ro = new ResizeObserver(() => { clearTimeout(C.rt); C.rt = setTimeout(draw, 60); }); C.ro.observe(cv);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (box.isConnected) layLine(box); });
     if (typeof gloss === 'function') gloss(box);
@@ -408,12 +406,7 @@
       const at = d.getElementById('more') || d.getElementById('ask-card'), host = (at && at.parentNode) || d.getElementById('app') || d.body;
       host.insertBefore(box, at && at.parentNode === host ? at : null); }
     box.innerHTML = `<h2>고점 대비 하락(MDD) <small>최근 1년 · 3년 최대·평균 낙폭</small></h2>${html}`;
-    // 12/17 21:44 석스님 "그어진 선이 안 보이는데?" — 종목 화면에도 '주봉 5년 · 추세선' 칸(MDD 칸 바로 위, Chart 탭과 같은 코드)
-    Promise.all([getT(t), getH(t)]).then(([td, h]) => { if (!td || !box.isConnected) return; const B = weekly(h, td); if (!B || B.length < 30) return;
-      let tb = d.getElementById('brief-tl'); if (!tb) { tb = d.createElement('section'); tb.id = 'brief-tl'; tb.className = 'card ch-ddc ch-tlc'; box.parentNode.insertBefore(tb, box); }
-      const put = () => { const w = Math.round((tb.clientWidth || 900) - 40), R = pkWSvg(td, B, Math.max(320, w), 360);
-        tb.innerHTML = `<h2>추세선 <small>주봉 5년 · 로그 눈금 · 오른쪽 회색 = 앞으로 3개월</small></h2>${R.svg}${R.note ? `<p class="h">${esc(R.note)}</p>` : ''}<p class="bf-msp-l">초록 = 저점을 이은 지지선 · 빨강 = 고점을 이은 저항선 · 점선 = 여러 번 받치거나 막힌 가로 가격 · 선은 코드가 고점·저점을 이어 그은 것</p>`; };
-      put(); if (d.defaultView && d.defaultView.ResizeObserver) new d.defaultView.ResizeObserver(() => { clearTimeout(tb._t); tb._t = setTimeout(put, 80); }).observe(tb); });
+
     if (d.defaultView && d.defaultView.TextFit && d.defaultView.TextFit.run) d.defaultView.TextFit.run(box);
   }
   function stock(el, t) {
