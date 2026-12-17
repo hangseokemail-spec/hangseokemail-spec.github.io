@@ -14924,8 +14924,8 @@
    },
    "where": "server",
    "where_why": "Codex CLI·계정 B 인증(~/.codex-b)이 서버 실행기 사용자에만",
-   "mem_mb": 200,
-   "mem_src": "추정(codex login 한 번)",
+   "mem_mb": 90,
+   "mem_src": "추정 — codex login은 기다리는 동안 node 한 개(약 80MB). 12/17 17:38 큰 자리가 다른 작업으로 차 있어 줄만 서고 안 돌아 작은 자리로 옮김",
    "need_1201": "아니오",
    "note": "12/17 석스님 \"여러 계정의 gpt도 각각 cli 연결 … gpt a 사용량 떨어지면 b가 이어서\": codex login --device-auth를 CODEX_HOME=~/.codex-b로 → 주소·기기 코드를 텔레그램으로(코드는 저장소에 안 씀) → 15분 기다림 → codex_accounts.json(로그인 여부만). 그 뒤 seoks_codex.py가 A 한도 때 B로 이어 씀. 다시: core/runner/kick/codex-login-b.txt 내용 바꿔 푸시. 셋째 계정은 같은 틀로 --account c"
   },
