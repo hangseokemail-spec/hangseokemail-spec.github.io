@@ -77,6 +77,19 @@ def tick(v):
     return out
 
 
+def no_digit_ok(a):
+    """숫자 없는 요약이 정상인 기사인가 — 한경 자체 AI 요약(hk_ai_summary)에도 숫자가 없으면 의견·해설·경고 기사(12/17 Fed 부의장 경고 기사).
+    한경 요약엔 숫자가 있는데 피클 요약에 없으면 피클이 숫자를 버린 것이라 탈락 그대로(README 3절)."""
+    h = (a.get('hk_ai_summary') or '').strip()
+    return bool(h) and not re.search(r'\d', h)
+
+
+def skip_urls(doc):
+    """합칠 때 뺄 기사 주소 — 숫자 없는 게 정상인 읽은 기사(목록 줄도 같이 뺌)."""
+    return {norm_url(a.get('url')) for a in (doc or {}).get('articles') or []
+            if not re.search(r'\d', (a.get('summary') or '')) and no_digit_ok(a)}
+
+
 def judge(doc, day):
     """(통과, 이유 목록). 숫자 기준은 README 3절."""
     why = []
@@ -87,8 +100,9 @@ def judge(doc, day):
     lst, arts = doc.get('list') or [], doc.get('articles') or []
     if len(lst) < MIN_LIST:
         why.append(f'목록 {len(lst)}건(최소 {MIN_LIST})')
-    if len(arts) < MIN_READ:
-        why.append(f'읽은 기사 {len(arts)}건(최소 {MIN_READ})')
+    skip = skip_urls(doc)
+    if len(arts) - len(skip) < MIN_READ:
+        why.append(f'읽은 기사 {len(arts)}건(숫자 없는 의견 기사 {len(skip)}건 빼면 {len(arts) - len(skip)}, 최소 {MIN_READ})')
     for i, a in enumerate(arts, 1):
         s = (a.get('summary') or '').strip()
         if 'hankyung.com' not in (a.get('url') or ''):
@@ -97,8 +111,8 @@ def judge(doc, day):
             why.append(f'읽은 기사 {i}: 요약이 너무 짧음({len(s)}자)')
         if len(s) > MAX_SUM:
             why.append(f'읽은 기사 {i}: 요약이 {len(s)}자 — 본문을 옮긴 것으로 보임')
-        if not re.search(r'\d', s):
-            why.append(f'읽은 기사 {i}: 요약에 숫자가 없음')
+        if not re.search(r'\d', s) and not no_digit_ok(a):
+            why.append(f'읽은 기사 {i}: 요약에 숫자가 없음(한경 요약엔 숫자 있음 — 피클이 버림)')
     for i, a in enumerate(lst, 1):
         if 'hankyung.com' not in (a.get('url') or ''):
             why.append(f'목록 {i}: 주소가 한경이 아님')
@@ -114,9 +128,12 @@ def merge(nd, day, doc, fname, hm):
     cur = jload(hp, {'date': day, 'articles': []})
     by = {norm_url(a.get('url')): a for a in cur.get('articles', [])}
     added = 0
-    read = {norm_url(a.get('url')): a for a in doc.get('articles') or []}
+    skip = skip_urls(doc)  # 숫자 없는 의견 기사는 싣지 않는다(아침 소화 재료는 숫자 있는 기사만)
+    read = {u: a for a in doc.get('articles') or [] if (u := norm_url(a.get('url'))) not in skip}
     for a in doc.get('list') or []:
         u = norm_url(a.get('url'))
+        if u in skip:
+            continue
         r = read.get(u, {})
         summ = (r.get('summary') or a.get('hk_ai_summary') or r.get('hk_ai_summary') or '').strip()
         if not summ:
@@ -140,7 +157,7 @@ def merge(nd, day, doc, fname, hm):
     cur['sources'] = sorted(set(cur.get('sources', ['pc'])) | {'pickle'})
     jdump(cur, hp)
     st = jload(sp, {'date': day, 'runs': [], 'x_passes': [], 'hk_passes': [], 'notified': []})
-    st.setdefault('runs', []).append({'time': hm, 'x': 'grok', 'hk': 'ok', 'note': f'피클 {fname} — 목록 {len(doc.get("list") or [])}·읽음 {len(doc.get("articles") or [])}·새로 {added}'})
+    st.setdefault('runs', []).append({'time': hm, 'x': 'grok', 'hk': 'ok', 'note': f'피클 {fname} — 목록 {len(doc.get("list") or [])}·읽음 {len(doc.get("articles") or [])}·새로 {added}' + (f'·숫자 없는 의견 기사 {len(skip)}건 뺌' if skip else '')})
     st.setdefault('hk_passes', []).append(hm)
     st.setdefault('pickle_files', []).append(fname)
     jdump(st, sp)
@@ -189,7 +206,8 @@ def run(nd, day=None):
             hm = f'{hm[1]}:{hm[2]}'
             if ok:
                 added, total = merge(nd, day, doc, n, hm)
-                print(f'{n}: 합침 — 새로 {added}건, 그날 한경 {total}건')
+                sk = skip_urls(doc)
+                print(f'{n}: 합침 — 새로 {added}건, 그날 한경 {total}건' + (f'(숫자 없는 의견 기사 {len(sk)}건 뺌)' if sk else ''))
             else:
                 bad += 1
                 mark_seen(nd, day, n, why)
