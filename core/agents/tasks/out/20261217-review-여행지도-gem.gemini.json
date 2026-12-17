@@ -1,0 +1,31 @@
+{
+ "id": "20261217-review-여행지도-gem",
+ "to": "gemini",
+ "title": "여행 지도 앱 첫 완성본 검수",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "kind": "council",
+ "started": "2026-12-17T18:32:53+09:00",
+ "finished": "2026-12-17T18:34:22+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "pretty": [
+   "모든 본문의 양쪽 정렬(text-align: justify)을 패널 내 좁은 카드·타임라인·메모에서 text-align: left; word-break: keep-all; text-wrap: pretty; line-height: 1.65로 바꿔 한국어 어절 사이 빈틈을 없앤다.",
+   "블루 마블과 밝은 지형 음영 위 흰 세리프 도시명·장소 이름에 text-shadow: 0 1px 2px rgba(30,29,26,0.85), 0 0 8px rgba(30,29,26,0.5)와 도시명 letter-spacing: 0.08em을 더해 밝은 해안·능선 위 가독성과 지도 인쇄 감성을 높인다.",
+   "노란 포스트잇(#F5E29C)에 다층 그림자(box-shadow: 0 2px 4px rgba(30,29,26,0.16), 0 10px 20px -6px rgba(30,29,26,0.28))와 반투명 테이프(rgba(248,245,238,0.6), backdrop-filter: blur(1px))를 적용하고, 선택 시 transform: rotate(0deg) translateY(-4px) scale(1.04)와 #C85A3F 테두리로 살짝 들리는 촉감을 준다.",
+   "상단 6개 둥근 흰 버튼을 순백 대신 반투명 종이 유리(background: rgba(248,245,238,0.88); backdrop-filter: blur(10px); border: 1px solid rgba(30,29,26,0.12))로 통일하고, 다크 모드에서는 포스트잇을 #D8C27A·패널 배경을 #1C1B18로 낮춰 위성 지도 위 눈부심을 줄인다.",
+   "오른쪽 패널 대표 사진 하단에 linear-gradient(to top, rgba(30,29,26,0.55), transparent 45%) 스크림을 깔고 손글씨 도장에 color: #C85A3F; opacity: 0.85; mix-blend-mode: multiply; transform: rotate(-6deg)를 주어 종이에 찍힌 인주 질감을 살린다."
+  ],
+  "ux": [
+   "포스트잇을 눌러 오른쪽 42% 패널이 열릴 때 Leaflet fitBounds·panTo에 paddingBottomRight: [Math.round(innerWidth*0.42)+24, 24]를 적용해 선택한 여행지와 일차별 경로가 패널 뒤에 가리지 않고 왼쪽 58% 중앙에 자동 배치되게 한다.",
+   "패널이 열리면 상단 오른쪽 6개 버튼을 패널 왼쪽 바깥(right: calc(42% + 16px))으로 옮기고, 호버가 없는 아이패드 터치 환경을 고려해 아이콘만 남기지 말고 44×44px 영역 안에 2글자 보조 라벨(목록·찜·코스·통계·추가·가림)을 함께 유지한다.",
+   "약 578px 폭 패널에서 5개 긴 탭명을 2~4글자(한눈에·일정·비용·다음팁·영상)로 줄여 1줄 44px 탭바로 고정하고, '가리기' 길게 눌러 풀기 요소에는 -webkit-touch-callout: none과 원형 진행 링을 넣어 iPadOS 기본 이미지·텍스트 팝업 메뉴 충돌을 막는다."
+  ],
+  "missing": [
+   "연도·계절·가족별 '또 갈래'·별점·장소 메모 키워드로 지도 위 포스트잇과 분홍 쪽지를 즉시 걸러 보는 통합 검색·필터 바를 추가한다.",
+   "카카오톡 전송 등으로 EXIF 위치가 빠지거나 어긋난 사진 핀을 지도에서 직접 찍고 드래그해 보정하는 편집 기능과 각 장소의 네이버·카카오맵 길찾기 바로 열기 버튼을 추가한다."
+  ]
+ }
+}
