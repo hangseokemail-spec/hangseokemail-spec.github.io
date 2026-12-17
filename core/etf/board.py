@@ -227,14 +227,23 @@ def main():
             p = prev_of(code, c.get('date') or '')
         if p:
             ph = p['h']
+            # 설정·환매 몫 빼기(12/17 백테스트 — 12/2~12/16 '샀다·팔았다' 2,252건 중 약 39%가 ETF에 돈이 들고 나서
+            # 모든 종목 수량이 같이 움직인 것이었다. 예: 12/10 0127M0 231종목 중 223개 '팔았다' = 환매).
+            # 그 ETF 공통 보유 수량 변화의 중앙값을 '같이 움직인 몫'으로 보고, 종목 변화가 그보다 ±2% 넘게 다를 때만 매니저 매매로 센다.
+            rat = sorted(float(x[0] or 0) / float(ph[t][0]) - 1 for t, x in h.items() if t in ph and float(ph[t][0] or 0) > 0)
+            scale = (rat[len(rat) // 2] if len(rat) % 2 else (rat[len(rat) // 2 - 1] + rat[len(rat) // 2]) / 2) if rat else 0.0
+            if abs(scale) > QTY_EPS:
+                chg['scale'] = round(scale * 100, 1)   # 화면: '이 ETF는 돈이 들어와(나가) 모든 종목을 x% 같이 늘림(줄임)'
             for t, x in h.items():
                 if t not in ph:
                     chg['new'].append([t, names.get(t, t), round(float(x[1] or 0), 2)])
                 else:
                     q0, q1 = float(ph[t][0] or 0), float(x[0] or 0)
-                    if q0 > 0 and abs(q1 / q0 - 1) > QTY_EPS:
-                        row = [t, names.get(t, t), round((q1 / q0 - 1) * 100, 1), round(float(x[1] or 0) - float(ph[t][1] or 0), 2)]
-                        chg['buy' if q1 > q0 else 'sell'].append(row)
+                    if q0 > 0:
+                        act = (q1 / q0) / (1 + scale) - 1   # 같이 움직인 몫을 뺀 매니저 매매
+                        if abs(act) > QTY_EPS:
+                            row = [t, names.get(t, t), round((q1 / q0 - 1) * 100, 1), round(float(x[1] or 0) - float(ph[t][1] or 0), 2), round(act * 100, 1)]
+                            chg['buy' if act > 0 else 'sell'].append(row)
             for t, x in ph.items():
                 if t not in h:
                     chg['out'].append([t, x[2] if len(x) > 2 else t, round(float(x[1] or 0), 2)])
