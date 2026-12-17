@@ -7,7 +7,7 @@
   core/agents/gemchat/state.json             제미나이 채팅 통로에 보낸 일
   core/agents/grokchat/board.md              그록봇 판 — 열린 질문
   core/agents/muse/state.json                뮤즈 — 보냄/받음/깨움 대기
-  core/workroom/live/<id>.json               (선택) 각 구성원이 직접 남기는 한 줄 {state, kind, task, project, at}
+  core/workroom/live/<id>.json               (선택) 각 구성원이 직접 남기는 한 줄 {state, kind, task, project, at, repo?, files?[], why?, model?, use?{pct,label}}
                                              — 대장·클로드·피클·Dot·Vooy는 이 파일이 생기면 그때부터 '실제'로 보인다
   core/workroom/join/*.json                  새 계정 연결 신청(화면 '새 계정 연결' 단추가 만든 것)
 쓰는 곳: --out (기본 core/workroom/state.json). 바뀐 것이 없으면 쓰지 않는다(종료 코드 3).
@@ -180,7 +180,9 @@ def main():
         t = parse_t(d.get('at'))
         if not t or NOW - t > timedelta(hours=float(d.get('ttl_h') or 2)):
             continue
-        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project') if d.get(k)}
+        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use') if d.get(k)}
+        if isinstance(rec.get('files'), list):
+            rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + mid, '_t': t})
         busy(mid, rec)
         if rec.get('project') and rec.get('task'):

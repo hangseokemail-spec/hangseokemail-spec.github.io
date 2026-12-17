@@ -1,21 +1,29 @@
 # AI 연합 작업실 (/workroom/)
 
-석스님 2026-12-18 요청: 구독 중인 AI 동료들을 캐릭터로 한 건물에 모아, 지금 누가 무엇을 하는지·프로젝트마다 남은 일과 동시에 도는 일을 아이패드 가로 한 장(스크롤 없음)으로 본다. 명령 창구는 텔레그램 「연합 작전 중계」 방 하나.
+석스님 2026-12-18 요청: 구독 중인 AI 동료들을 캐릭터로 한 사무실에 모아, 지금 누가 무엇을 하는지·프로젝트마다 남은 일과 동시에 도는 일을 아이패드 가로 한 장(스크롤 없음)으로 본다.
+
+2판(12/18 05:5x 석스님 "명령어 치는 공간 … 활동 안 할 땐 휴게실 … 가운데는 위에서 내려다본 느낌 … 작은 방을 붙여 자세히 모니터링" + "처음 시안 스타일도 … 직관적으로"):
+- 가운데 = 위에서 내려다본 3×3 사무실 지도(`img/top/`). 캐릭터는 문 → 복도 → 문으로 걸어 다니고, 새 소식이 생기면 말풍선.
+- 왼쪽 = 방 9개 작은 모니터(누가·무엇을·몇 분째, 코드면 저장소·파일). 누르면 방 모니터(옆에서 본 방 + 사람마다 하는 일·프로젝트 단계·연산 사용량·근거·깨우는 길 + 그 방 최근 활동).
+- 오른쪽 = 숫자 카드(일하는 중·회의·휴게실·답 기다림/막힘·끝), 접수·배정·진행·끝 네 칸, 작업실 대화.
+- 아래 = 명령 칸(대장에게 또는 한 동료에게 바로, 받아쓰기). `POST /api/workroom/order {to,text}`(같은 잠금 쿠키) — 서버 길이 열리기 전에는 텔레그램 「연합 작전 중계」 방에 붙일 글로 복사. 명령 글은 이 기기 localStorage(`wr-orders-v1`)에만, 공개 허브에는 남기지 않는다.
+- 쉬는 중·답 기다림·자는 중 = 휴게실, 기록 통로가 없는 계정 = '연결 전'(지도에 안 나옴).
 
 ## 파일
 - `index.html`·`wr.css`·`wr.js` — 화면. 잠금은 실적 레이더·자산관리사와 같은 비밀번호(`/api/radar/me`·`/api/radar/login`, 서명 쿠키 Path=/api 1년). 끝의 textfit 줄은 지우지 말 것.
 - `roster.json` — 구성원 명부(이름·캐릭터·빠르기·깨우는 길). 공개해도 되는 것만.
 - `img/ch/<캐릭터>.webp` — 동작 아틀라스(한 줄 12칸, 칸마다 160px): 0~3 걷기, 4~5 뛰기, 6 서기, 7 눈 감기, 8~9 타자, 10 잠, 11 손 인사. 원본 시트는 Higgsfield nano_banana_3(투명 배경, 단체 시안 job 7bb4bff4 참조).
-- `img/room/<방>.webp` — 방 그림 11장(Higgsfield).
+- `img/room/<방>.webp` — 옆에서 본 방 그림(방 모니터용), `img/top/<방>.webp` — 위에서 본 방 9장(지도용, Higgsfield nano_banana_3).
 - 상태: `core/workroom/state.json` ← `core/workroom/build_state.py`(순서 코드, 모델 호출 없음). 화면은 raw의 `workroom-state` 갈래 → `main` → `/core/workroom/state.json` 순서로 읽고, 못 읽으면 시연으로 돈다(위 '시연' 표시).
 
 ## 구성원이 직접 '지금 하는 일'을 남기는 법(대장·클로드·피클·Dot·Vooy)
 허브 `core/workroom/live/<id>.json`에 한 줄:
 ```json
 {"state":"work","kind":"code","task":"브리프 숫자 대조","project":"석스 브리프","at":"2026-12-18T05:30:00+09:00","ttl_h":2,
+ "repo":"hangseokemail-spec.github.io","files":["core/brief/check.py"],"why":"숫자 단위 어긋남 고치기","model":"opus","use":{"pct":30,"label":"이번 주"},
  "steps":[{"project":"석스 브리프","t":"숫자 대조","s":"doing","who":"ca"},{"project":"석스 브리프","t":"발행 잠금","s":"todo","who":"lead"}]}
 ```
-state = sleep·work·meet·rest·wait·deliver, kind = code·research·write·art·archive·meet·deliver. `steps`는 대장이 프로젝트 남은 일 목록을 통째로 줄 때. 비공개 내용(보유 종목·개인 정보)은 쓰지 않는다 — 공개 허브다.
+state = sleep·work·meet·rest·wait·deliver, kind = code·research·write·art·archive·meet·deliver. `repo`·`files`·`why`는 코드 짤 때 무엇을 왜(방 카드·모니터에 보임), `model`·`use`는 선택(없으면 '사용량 모름'). `steps`는 대장이 프로젝트 남은 일 목록을 통째로 줄 때. 비공개 내용(보유 종목·개인 정보)은 쓰지 않는다 — 공개 허브다.
 
 ## 새 계정 연결
-화면 '＋ 새 계정 연결' → 이 기기엔 바로 들어오고(로비 문 → 엘리베이터 → 빈 캡슐), 깃허브 새 파일 화면(`core/workroom/join/<날짜>-<id>.json`)에서 Commit 한 번이면 다음 상태 갱신부터 모든 기기에 보인다.
+화면 '＋ 새 계정 연결' → 이 기기엔 바로 들어오고(입구에서 인사 → 휴게실), 깃허브 새 파일 화면(`core/workroom/join/<날짜>-<id>.json`)에서 Commit 한 번이면 다음 상태 갱신부터 모든 기기에 보인다.
