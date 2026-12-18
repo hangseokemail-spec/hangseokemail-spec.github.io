@@ -11,6 +11,9 @@
 #   4. Caddy: backup -> block 'travel.seoks.app, travel-api.3-34-169-45.sslip.io' (443 only) -> validate -> reload
 #      (an old sslip-only block gets travel.seoks.app added to its first line; DNS: A -> 3.34.169.45, proxy off)
 #   2b. family app data: /usr/local/sbin/seoks-travel-sync copies private ledger travel/ to /var/lib/seoks-travel/private (timer 30min)
+#   2c. photos (12/18): seoks-travel-photos.timer runs photo_inbox.py as user seoks (rclone seoks-drive:) every 6h,
+#       reading Drive 'AI/<travel photo inbox>' (iPhone shortcut, every 2 weeks) and Takeout/*.zip once ->
+#       /var/lib/seoks-travel-inbox (seoks:seoks-travel 2750). libheif-examples converts HEIC from Takeout.
 #   5. checks: local /health, https /health, probe of each tool (ok / reason only)
 # Output is English only (the Lightsail web terminal cannot show Korean).
 set -euo pipefail
@@ -77,6 +80,45 @@ mkdir -p /var/lib/seoks-travel
 id $U >/dev/null && /usr/local/sbin/seoks-travel-sync
 [ -f /var/lib/seoks-travel/private/seed.json ] && echo "private data: $(ls /var/lib/seoks-travel/private/photos 2>/dev/null | wc -l) photo files, seed ok" || echo "private data: NOT YET (the runner pulls seoks-ledger every few minutes; re-run later)"
 
+say "2c/5 photo inbox (Drive -> trips found from photos)"
+IN=/var/lib/seoks-travel-inbox
+if id seoks >/dev/null 2>&1 && command -v rclone >/dev/null 2>&1; then
+  command -v heif-dec >/dev/null 2>&1 || command -v heif-convert >/dev/null 2>&1 || \
+    (DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libheif-examples >/dev/null 2>&1 && echo "libheif-examples installed") || echo "libheif-examples: install failed (HEIC photos skipped)"
+  python3 -c "import PIL" 2>/dev/null || (DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-pil >/dev/null 2>&1 && echo "python3-pil installed") || true
+  mkdir -p "$IN/photos"; chown -R seoks:seoks-travel "$IN"; chmod 2750 "$IN" "$IN/photos"
+  cat > /etc/systemd/system/seoks-travel-photos.service <<UEOF
+[Unit]
+Description=Find trips from family photos on Drive (photo inbox + Takeout)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=seoks
+Group=seoks-travel
+UMask=0027
+Environment=HOME=/srv/seoks/home
+Nice=10
+TimeoutStartSec=4h
+ExecStart=/usr/bin/python3 -I $HUB/core/travel/server/photo_inbox.py --out $IN
+UEOF
+  cat > /etc/systemd/system/seoks-travel-photos.timer <<'UEOF'
+[Unit]
+Description=Look for new travel photos every 6 hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UEOF
+  PHOTOS_OK=1
+else
+  echo "photo inbox: user seoks or rclone missing - skipped"; PHOTOS_OK=0
+fi
+
 say "3/5 systemd units"
 cat > /etc/systemd/system/seoks-travel-mcp.service <<UEOF
 [Unit]
@@ -92,7 +134,7 @@ RuntimeDirectoryMode=0750
 RuntimeDirectoryPreserve=yes
 StateDirectory=seoks-travel
 ExecStartPre=+/usr/local/sbin/seoks-travel-key
-ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private
+ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private --inbox /var/lib/seoks-travel-inbox
 Restart=always
 RestartSec=3
 # restart every 6h so hub code updates are picked up
@@ -149,6 +191,7 @@ WantedBy=timers.target
 UEOF
 systemctl daemon-reload
 systemctl enable --now seoks-travel-sync.timer >/dev/null
+[ "${PHOTOS_OK:-0}" = 1 ] && systemctl enable --now seoks-travel-photos.timer >/dev/null && systemctl start --no-block seoks-travel-photos.service && echo "photo inbox: first run started (journalctl -u seoks-travel-photos)"
 systemctl enable --now seoks-travel-key.path >/dev/null
 systemctl enable seoks-travel-mcp >/dev/null
 systemctl restart seoks-travel-mcp

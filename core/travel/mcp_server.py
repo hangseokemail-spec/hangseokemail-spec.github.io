@@ -18,12 +18,14 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.0.3'
+NAME, VERSION = 'seoks-travel', '2.1.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
 KAKAO_LOCAL = 'https://dapi.kakao.com/v2/local/search/keyword.json'
 KAKAO_NAVI = 'https://apis-navi.kakaomobility.com/v1/directions'
+KAKAO_CAT = 'https://dapi.kakao.com/v2/local/search/category.json'
+KAKAO_REG = 'https://dapi.kakao.com/v2/local/geo/coord2regioncode.json'
 AGODA_DEFAULT = 'https://affiliateapi7643.agoda.com/affiliateservice/lt_v1'   # Affiliate Lite API V2.0 문서의 주소(https는 담당자 요청)
 AGODA_SORT = ['Recommended', 'PriceAsc', 'PriceDesc', 'StarRatingDesc', 'StarRatingAsc', 'AllGuestsReviewScore',
               'BusinessTravellerReviewScore', 'CouplesReviewScore', 'SoloTravllersReviewScore', 'FamiliesWithYoungReviewScore',
@@ -529,7 +531,7 @@ def rpc(msg):
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
          'agoda_key': agoda_ready(), 'kakao_js_key': bool(key('KAKAO_JS_KEY')),
-         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'app_seed': len(_seed()), 'app_gate': _gate() is not None,
+         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'app_seed': len(_seed()), 'auto_trips': len(_auto_trips(_seed())), 'app_gate': _gate() is not None,
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
@@ -676,6 +678,131 @@ def _seed():
         return []
 
 
+# ───────── 사진으로 찾은 여행(photo_inbox.py가 만든 --inbox/auto_trips.json) ─────────
+_auto = {'m': None, 'trips': []}
+_names_busy = threading.Lock()
+
+
+def _llkey(ll):
+    return f'{ll[0]:.3f},{ll[1]:.3f}'
+
+
+def _names_path():
+    return os.path.join(_appdir(), 'auto_names.json')
+
+
+def _names():
+    try:
+        with open(_names_path(), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _short_region(n):
+    n = (n or '').strip()
+    return n[:-1] if len(n) > 2 and n[-1] in '시군구' else n
+
+
+def _name_one(ll):
+    """좌표 → {name, kind, region}. 가까운 관광명소·문화시설, 없으면 동네 이름."""
+    h = kakao_headers()
+    lat, lng = ll
+    out = {'name': '', 'kind': '', 'region': ''}
+    spend('kakao_place')
+    st, d, _ = http_json(KAKAO_REG + '?' + urllib.parse.urlencode({'x': lng, 'y': lat}), h)
+    if st == 200 and isinstance(d, dict):
+        r = next((x for x in d.get('documents') or [] if x.get('region_type') == 'H'), None) or (d.get('documents') or [{}])[0]
+        out['region'] = _short_region(r.get('region_2depth_name')) or _short_region(r.get('region_1depth_name'))
+        out['name'] = ' '.join(x for x in (r.get('region_2depth_name'), r.get('region_3depth_name')) if x)
+    for cat, kind, rad in (('AT4', '명소', 500), ('CT1', '문화', 400), ('AD5', '숙소', 150)):
+        spend('kakao_place')
+        st, d, _ = http_json(KAKAO_CAT + '?' + urllib.parse.urlencode({'category_group_code': cat, 'x': lng, 'y': lat, 'radius': rad, 'sort': 'distance', 'size': 1}), h)
+        doc = (d.get('documents') or [None])[0] if st == 200 and isinstance(d, dict) else None
+        if doc:
+            out.update(name=doc.get('place_name') or out['name'], kind=kind)
+            break
+    return out
+
+
+def _name_all(keys):
+    if not _names_busy.acquire(blocking=False):
+        return
+    try:
+        names = _names()
+        for k in keys[:150]:
+            if k in names:
+                continue
+            try:
+                names[k] = _name_one([float(x) for x in k.split(',')])
+            except ToolError:
+                break        # 키 없음·하루 한도 — 다음 번에
+            except Exception:
+                names[k] = {'name': '', 'kind': '', 'region': ''}
+        tmp = _names_path() + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(names, f, ensure_ascii=False)
+        os.replace(tmp, _names_path())
+    finally:
+        _names_busy.release()
+
+
+def _auto_trips(seed):
+    """사진으로 찾은 여행 — 이미 적어 둔 여행(씨앗·앱에서 만든 여행)과 날짜가 겹치면 뺀다."""
+    p = os.path.join(CFG.get('inbox') or '', 'auto_trips.json')
+    try:
+        m = os.path.getmtime(p)
+        if _auto['m'] != m:
+            with open(p, encoding='utf-8') as f:
+                _auto.update(m=m, trips=json.load(f).get('trips') or [])
+    except (OSError, ValueError, AttributeError):
+        return []
+    have = [(t.get('start'), t.get('end') or t.get('start'), t.get('id')) for t in seed]
+    try:
+        with _store_lock:
+            docs = _store_read()
+        for k, v in docs.items():
+            if k.startswith('trip_'):
+                try:
+                    u = json.loads((v or {}).get('json') or '{}')
+                    have.append((u.get('start'), u.get('end') or u.get('start'), u.get('id')))
+                except ValueError:
+                    pass
+    except ToolError:
+        pass
+    names, miss, out = _names(), [], []
+    for t in _auto['trips']:
+        if any(t['id'] == i or (a and a <= t['end'] and t['start'] <= b) for a, b, i in have):
+            continue
+        t = json.loads(json.dumps(t))
+        reg = (names.get(_llkey(t['anchor'])) or {}).get('region', '')
+        if _llkey(t['anchor']) not in names:
+            miss.append(_llkey(t['anchor']))
+        for d in t['days']:
+            for s in d['stops']:
+                nm = names.get(_llkey(s['ll']))
+                if nm is None:
+                    miss.append(_llkey(s['ll']))
+                    nm = {}
+                s['name'] = nm.get('name') or '이름 찾는 중'
+                s['kind'] = nm.get('kind') or ''
+                s['rv'] = f"사진 {s.get('n', 0)}장"
+            d['title'] = ' · '.join(dict.fromkeys(s['name'] for s in d['stops']))[:40]
+        y, mo = t['start'][:4], int(t['start'][5:7])
+        nts = t.get('nights') or 0
+        span = f'{nts}박 {nts + 1}일' if nts else '당일'
+        t.update(region=reg or '어딘가', country='한국', title=f"{reg or '사진 속'} {span}", tag=f'{y}.{mo} {reg} {span}'.replace('  ', ' '),
+                 season='겨울' if mo in (12, 1, 2) else '봄' if mo < 6 else '여름' if mo < 9 else '가을',
+                 intro=f"휴대폰 사진 {t.get('count', 0)}장의 찍은 날짜와 위치로 찾은 여행입니다. 장소 이름은 카카오 지도에서 가장 가까운 곳을 붙였습니다.")
+        ph = [x for d in t['days'] for s in d['stops'] for x in s.get('ph') or []]
+        if ph:
+            t['cover'] = ph[0]
+        out.append(t)
+    if miss:
+        threading.Thread(target=_name_all, args=(list(dict.fromkeys(miss)),), daemon=True).start()
+    return out
+
+
 def _ai_keys():
     out = []
     for n in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B'):
@@ -800,7 +927,8 @@ def app_page(handler):
         return handler._send(404, {'error': 'app missing'})
     data = {'authed': ok, 'noGate': _gate() is None}
     if ok:
-        data['seed'] = _seed()
+        seed = _seed()
+        data['seed'] = seed + _auto_trips(seed)
     js = re.sub(r'[^0-9A-Za-z]', '', key('KAKAO_JS_KEY'))
     inj = '<script>window.__TRAVEL__=' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
     html = html.replace('__KAKAO_JS_KEY__', js).replace('__V__', VERSION).replace('<body>', '<body>\n' + inj, 1)
@@ -830,11 +958,12 @@ def app_get(handler, path):
         handler.send_header('Location', '/')
         handler.send_header('Content-Length', '0')
         handler.end_headers(); return True
-    for pre, root in (('/photos/', 'photos'), ('/video/', 'video'), ('/up/', None)):
+    for pre, root in (('/photos/', 'photos'), ('/video/', 'video'), ('/up/', None), ('/tk/', 'tk')):
         if path.startswith(pre):
             if not _authed(handler):
                 handler._send(401, {'error': 'login'}); return True
-            base = os.path.join(_appdir(), 'up') if root is None else os.path.join(CFG.get('private') or '', root)
+            base = (os.path.join(_appdir(), 'up') if root is None else os.path.join(CFG.get('inbox') or '', 'photos') if root == 'tk'
+                    else os.path.join(CFG.get('private') or '', root))
             p = _safe_join(base, path[len(pre):])
             if not p:
                 handler._send(404, {'error': 'not found'}); return True
@@ -1068,6 +1197,7 @@ def main():
     CFG['key_dir'] = get('--key-dir', CFG['key_dir'])
     CFG['state'] = get('--state')
     CFG['private'] = get('--private', '/var/lib/seoks-travel/private')
+    CFG['inbox'] = get('--inbox', '/var/lib/seoks-travel-inbox')
     if CFG['state']:
         os.makedirs(CFG['state'], exist_ok=True)
     _load_count()

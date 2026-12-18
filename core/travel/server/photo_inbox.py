@@ -1,0 +1,349 @@
+#!/usr/bin/env python3
+"""여행 사진함 → 여행 후보 (2026-12-18 여행-후기-앱, 석스님 "아이폰으로 한다면 2주에 한번 하자").
+
+드라이브 두 곳을 읽는다(서버 rclone 원격 seoks-drive:, seoks 사용자로 돈다).
+  1) AI/여행 사진함/        아이폰 단축어가 2주마다 올리는 JPEG(위치·찍은 시각 메타데이터 그대로)
+  2) Takeout/               처음 한 번 구글 테이크아웃으로 내보낸 구글 포토 압축(.zip, 사진마다 .json 메타)
+사진 머리(EXIF)·.json에서 찍은 시각과 위치만 읽어 색인하고, '집에서 30km 넘게 떨어진 곳에서 같은 날 여러 장'이면
+여행 날로 보고 이어진 날을 한 여행으로 묶는다. 여행마다 사진 몇 장만 내려받아 줄여 둔다(전부 내려받지 않음).
+결과: OUT/auto_trips.json(앱 여행 모양, 장소 이름은 비움 — 여행 서버가 카카오로 채움), OUT/photos/<키>.jpg.
+가족 사진·위치는 이 서버 OUT 폴더에만 두고 공개 저장소에 쓰지 않는다. 드라이브 파일은 지우지 않는다.
+실행: python3 -I photo_inbox.py [--out /var/lib/seoks-travel-inbox] [--dry]
+"""
+import datetime as dt, hashlib, io, json, math, os, shutil, struct, subprocess, sys, tempfile, time, zipfile
+
+REMOTE = os.environ.get('TRAVEL_DRIVE', 'seoks-drive:')
+INBOX = 'AI/여행 사진함'
+TAKEOUT = 'Takeout'
+KST = dt.timezone(dt.timedelta(hours=9))
+IMG = ('.jpg', '.jpeg')
+HEIC = ('.heic', '.heif')
+HOME_KM, STOP_KM, TRIP_KM = 30, 2.0, 200
+DAY_MIN = 5          # 집 밖에서 같은 날 이만큼 찍으면 여행 날
+PER_STOP, PER_TRIP, MAX_PHOTOS = 3, 30, 4000
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+def rc(*args, check=True, **kw):
+    r = subprocess.run(['rclone', *args], capture_output=True, **kw)
+    if check and r.returncode:
+        raise RuntimeError('rclone ' + args[0] + ' 실패: ' + r.stderr.decode(errors='replace')[-300:])
+    return r
+
+
+def lsjson(path):
+    r = rc('lsjson', '-R', '--files-only', REMOTE + path, check=False)
+    if r.returncode:
+        return []
+    try:
+        return json.loads(r.stdout or b'[]')
+    except ValueError:
+        return []
+
+
+# ── EXIF(JPEG 머리만) ──
+def exif(b):
+    """JPEG 앞부분에서 (찍은 시각 epoch, 위도, 경도). 없으면 None."""
+    if b[:2] != b'\xff\xd8':
+        return None, None, None
+    i = 2
+    while i + 4 <= len(b):
+        if b[i] != 0xFF:
+            return None, None, None
+        mk, ln = b[i + 1], struct.unpack('>H', b[i + 2:i + 4])[0]
+        if mk == 0xE1 and b[i + 4:i + 10] == b'Exif\0\0':
+            return _tiff(b[i + 10:i + 2 + ln])
+        if mk == 0xDA:
+            break
+        i += 2 + ln
+    return None, None, None
+
+
+def _tiff(t):
+    try:
+        e = '<' if t[:2] == b'II' else '>'
+        def u16(o): return struct.unpack(e + 'H', t[o:o + 2])[0]
+        def u32(o): return struct.unpack(e + 'I', t[o:o + 4])[0]
+        def ifd(o):
+            out = {}
+            for k in range(u16(o)):
+                p = o + 2 + 12 * k
+                tag, typ, cnt = u16(p), u16(p + 2), u32(p + 4)
+                out[tag] = (typ, cnt, p + 8)
+            return out
+        def val(ent):
+            typ, cnt, p = ent
+            size = {2: 1, 3: 2, 4: 4, 5: 8}.get(typ, 1) * cnt
+            o = p if size <= 4 else u32(p)
+            if typ == 2:
+                return t[o:o + cnt].split(b'\0')[0].decode(errors='replace')
+            if typ == 5:
+                return [u32(o + 8 * k) / (u32(o + 8 * k + 4) or 1) for k in range(cnt)]
+            if typ == 3:
+                return u16(o)
+            if typ == 4:
+                return u32(o)
+            return None
+        i0 = ifd(u32(4))
+        ts = lat = lng = None
+        if 0x8769 in i0:
+            ex = ifd(val(i0[0x8769]))
+            s = val(ex[0x9003]) if 0x9003 in ex else (val(i0[0x0132]) if 0x0132 in i0 else None)
+            off = val(ex[0x9011]) if 0x9011 in ex else None
+            if s and s[:4].isdigit():
+                d = dt.datetime.strptime(s[:19], '%Y:%m:%d %H:%M:%S')
+                tz = KST
+                if off and len(off) >= 6:
+                    sg = -1 if off[0] == '-' else 1
+                    tz = dt.timezone(sg * dt.timedelta(hours=int(off[1:3]), minutes=int(off[4:6])))
+                ts = int(d.replace(tzinfo=tz).timestamp())
+        if 0x8825 in i0:
+            g = ifd(val(i0[0x8825]))
+            if 2 in g and 4 in g:
+                la, lo = val(g[2]), val(g[4])
+                lat = la[0] + la[1] / 60 + la[2] / 3600
+                lng = lo[0] + lo[1] / 60 + lo[2] / 3600
+                if 1 in g and val(g[1]) == 'S':
+                    lat = -lat
+                if 3 in g and val(g[3]) == 'W':
+                    lng = -lng
+        return ts, lat, lng
+    except Exception:
+        return None, None, None
+
+
+# ── 거리·묶기 ──
+def km(a, b):
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    d = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(min(1, d)))
+
+
+def kday(ts):
+    return dt.datetime.fromtimestamp(ts, KST).strftime('%Y-%m-%d')
+
+
+def home_of(pts):
+    cell = {}
+    for p in pts:
+        c = (round(p['lat'] / 0.05), round(p['lng'] / 0.05))
+        cell.setdefault(c, set()).add(kday(p['ts']))
+    if not cell:
+        return None
+    c = max(cell, key=lambda k: len(cell[k]))
+    return (c[0] * 0.05, c[1] * 0.05)
+
+
+def plan(index):
+    """색인 → 여행 목록(사진 키 포함)."""
+    pts = [dict(v, k=k) for k, v in index.items() if v.get('lat') and v.get('ts')]
+    home = home_of(pts)
+    away = [p for p in pts if not home or km(home, (p['lat'], p['lng'])) > HOME_KM]
+    byday = {}
+    for p in away:
+        byday.setdefault(kday(p['ts']), []).append(p)
+    days = {d: sorted(v, key=lambda p: p['ts']) for d, v in byday.items() if len(v) >= DAY_MIN}
+    trips, cur = [], None
+    for d in sorted(days):
+        c = (sum(p['lat'] for p in days[d]) / len(days[d]), sum(p['lng'] for p in days[d]) / len(days[d]))
+        if cur and (dt.date.fromisoformat(d) - dt.date.fromisoformat(cur['days'][-1]['date'])).days <= 2 and km(cur['c'], c) < TRIP_KM:
+            cur['days'].append({'date': d, 'pts': days[d]})
+        else:
+            cur = {'c': c, 'days': [{'date': d, 'pts': days[d]}]}
+            trips.append(cur)
+    out = []
+    for t in trips:
+        tdays, want = [], []
+        for n, d in enumerate(t['days'], 1):
+            stops = []
+            for p in d['pts']:   # 그날 이미 나온 곳에서 2km 안이면 같은 곳
+                near = next((s for s in stops if km(s['c'], (p['lat'], p['lng'])) < STOP_KM), None)
+                if near:
+                    near['pts'].append(p)
+                else:
+                    stops.append({'c': (p['lat'], p['lng']), 'pts': [p]})
+            stops = [s for s in stops if len(s['pts']) >= 2] or stops[:1]
+            stops = sorted(sorted(stops, key=lambda s: -len(s['pts']))[:6], key=lambda s: s['pts'][0]['ts'])
+            js = []
+            for k, s in enumerate(stops):
+                ps = s['pts']
+                m = min(PER_STOP, len(ps))
+                pick = [ps[i] for i in sorted({round(j * (len(ps) - 1) / max(1, m - 1)) for j in range(m)})]
+                want += [p['k'] for p in pick]
+                la = sum(p['lat'] for p in ps) / len(ps); lo = sum(p['lng'] for p in ps) / len(ps)
+                js.append({'id': f'a{n}_{k}', 'name': '', 'kind': '', 'll': [round(la, 4), round(lo, 4)],
+                           'time': dt.datetime.fromtimestamp(ps[0]['ts'], KST).strftime('%H:%M'),
+                           'ph': [p['k'] for p in pick], 'n': len(ps)})
+            w = '월화수목금토일'[dt.date.fromisoformat(d['date']).weekday()]
+            tdays.append({'n': n, 'date': d['date'], 'w': w, 'title': '', 'stops': js})
+        start, end = tdays[0]['date'], tdays[-1]['date']
+        out.append({'id': 'auto' + start.replace('-', ''), 'auto': True, 'start': start, 'end': end,
+                    'nights': (dt.date.fromisoformat(end) - dt.date.fromisoformat(start)).days,
+                    'anchor': [round(t['c'][0], 4), round(t['c'][1], 4)], 'count': sum(len(d['pts']) for d in t['days']),
+                    'days': tdays, '_want': want[:PER_TRIP]})
+    return out, home
+
+
+# ── 사진 줄이기 ──
+def heic2jpg(raw):
+    """HEIC(아이폰 원본)이면 heif-dec/heif-convert(libheif-examples)로 JPEG로. 없으면 None."""
+    if raw[4:8] != b'ftyp' or raw[8:12] not in (b'heic', b'heix', b'mif1', b'msf1', b'hevc'):
+        return raw
+    tool = shutil.which('heif-dec') or shutil.which('heif-convert')
+    if not tool:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        i, o = os.path.join(d, 'a.heic'), os.path.join(d, 'a.jpg')
+        open(i, 'wb').write(raw)
+        subprocess.run([tool, i, o], capture_output=True, timeout=120)
+        return open(o, 'rb').read() if os.path.exists(o) else None
+
+
+def shrink(raw, dst):
+    raw = heic2jpg(raw)
+    if not raw:
+        return False
+    try:
+        from PIL import Image, ImageOps   # 있으면 긴 변 1600px로
+        im = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
+        im.thumbnail((1600, 1600))
+        im.convert('RGB').save(dst, 'JPEG', quality=82)
+        return True
+    except Exception:
+        pass
+    if len(raw) <= 8_000_000:
+        with open(dst, 'wb') as f:
+            f.write(raw)
+        return True
+    return False
+
+
+def main():
+    a = sys.argv[1:]
+    out = a[a.index('--out') + 1] if '--out' in a else '/var/lib/seoks-travel-inbox'
+    dry = '--dry' in a
+    os.makedirs(os.path.join(out, 'photos'), exist_ok=True)
+    ip, dp = os.path.join(out, 'index.json'), os.path.join(out, 'done.json')
+    index = json.load(open(ip)) if os.path.exists(ip) else {}
+    done = set(json.load(open(dp))) if os.path.exists(dp) else set()
+    def save():
+        for p, v in ((ip, index), (dp, sorted(done))):
+            with open(p + '.tmp', 'w') as f:
+                json.dump(v, f, ensure_ascii=False)
+            os.replace(p + '.tmp', p)
+
+    if not dry:
+        rc('mkdir', REMOTE + INBOX, check=False)   # 단추가 고를 폴더가 처음부터 보이게
+    # 1) 사진함 JPEG — 머리 256KB만 읽어 색인
+    loose = [f for f in lsjson(INBOX) if f['Path'].lower().endswith(IMG)]
+    heic = [f for f in lsjson(INBOX) if f['Path'].lower().endswith(HEIC)]
+    new = 0
+    for f in loose:
+        sig = f"{INBOX}/{f['Path']}|{f.get('Size')}"
+        if sig in done:
+            continue
+        r = rc('cat', '--count', '262144', f"{REMOTE}{INBOX}/{f['Path']}", check=False)
+        ts, lat, lng = exif(r.stdout or b'')
+        if ts:
+            k = hashlib.sha1(f"{os.path.basename(f['Path'])}|{ts}".encode()).hexdigest()[:16]
+            index.setdefault(k, {'ts': ts, 'lat': lat, 'lng': lng, 'src': 'loose', 'path': f['Path']})
+            new += 1
+        done.add(sig)
+    log(f'사진함 JPEG {len(loose)}장(새로 색인 {new}), HEIC {len(heic)}장은 건너뜀')
+    save()
+
+    # 2) 테이크아웃 압축 — 먼저 .json(찍은 시각·위치)만 색인하고, 고른 사진이 든 압축만 다시 받아 꺼낸다
+    zips = [f for f in lsjson(TAKEOUT) if f['Path'].lower().endswith('.zip')]
+    def fetch(f, work):
+        if shutil.disk_usage(out).free < (f.get('Size') or 0) + 3_000_000_000:
+            log('자리가 모자라 압축을 건너뜀:', f['Path']); return None
+        tmp = tempfile.mkdtemp(dir=out, prefix='.zip-')
+        try:
+            z = os.path.join(tmp, 'a.zip')
+            log('압축 받는 중', f['Path'], f.get('Size'))
+            rc('copyto', f"{REMOTE}{TAKEOUT}/{f['Path']}", z)
+            with zipfile.ZipFile(z) as zf:
+                return work(zf)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    for f in zips:
+        sig = f"{TAKEOUT}/{f['Path']}|{f.get('Size')}"
+        if sig in done or dry:
+            continue
+        def idx(zf):
+            names, n0 = set(zf.namelist()), len(index)
+            for n in names:
+                if not n.endswith('.json'):
+                    continue
+                try:
+                    m = json.loads(zf.read(n))
+                except Exception:
+                    continue
+                title = m.get('title') or ''
+                ts = int((m.get('photoTakenTime') or {}).get('timestamp') or 0)
+                g = m.get('geoData') or {}
+                if not g.get('latitude'):
+                    g = m.get('geoDataExif') or {}
+                media = os.path.join(os.path.dirname(n), title)
+                if not ts or not title.lower().endswith(IMG + HEIC) or media not in names:
+                    continue
+                k = hashlib.sha1(f'{title}|{ts}'.encode()).hexdigest()[:16]
+                index.setdefault(k, {'ts': ts, 'lat': g.get('latitude') or None, 'lng': g.get('longitude') or None})
+                index[k].update(src='zip', zip=f['Path'], member=media)
+            return len(index) - n0
+        r = fetch(f, idx)
+        if r is not None:
+            done.add(sig)
+            log('압축 색인', f['Path'], '새 사진', r)
+            save()
+    if not dry:
+        trips, _ = plan(index)
+        want = {k for t in trips for k in t['_want'] if not os.path.exists(os.path.join(out, 'photos', k + '.jpg'))}
+        for f in zips:
+            mine = [k for k in want if (index.get(k) or {}).get('zip') == f['Path']]
+            if not mine:
+                continue
+            def ext(zf):
+                got = 0
+                for k in mine:
+                    if len(os.listdir(os.path.join(out, 'photos'))) >= MAX_PHOTOS:
+                        break
+                    try:
+                        got += shrink(zf.read(index[k]['member']), os.path.join(out, 'photos', k + '.jpg'))
+                    except KeyError:
+                        pass
+                return got
+            log('압축에서 사진 꺼냄', f['Path'], fetch(f, ext))
+
+    # 3) 묶고, 사진함 쪽 고른 사진 내려받기
+    trips, home = plan(index)
+    for t in trips:
+        for k in t['_want']:
+            v = index.get(k) or {}
+            dst = os.path.join(out, 'photos', k + '.jpg')
+            if v.get('src') == 'loose' and not os.path.exists(dst) and not dry:
+                r = rc('cat', f"{REMOTE}{INBOX}/{v['path']}", check=False)
+                if r.returncode == 0 and r.stdout:
+                    shrink(r.stdout, dst)
+    have = set(x[:-4] for x in os.listdir(os.path.join(out, 'photos')))
+    res = []
+    for t in trips:
+        for d in t['days']:
+            for s in d['stops']:
+                s['ph'] = ['/tk/' + k + '.jpg' for k in s['ph'] if k in have]
+        t.pop('_want', None)
+        if any(s['ph'] for d in t['days'] for s in d['stops']):
+            res.append(t)
+    save()
+    if not dry:
+        with open(os.path.join(out, 'auto_trips.json.tmp'), 'w') as f:
+            json.dump({'at': int(time.time()), 'trips': res, 'photos': len(index), 'heic_skipped': len(heic)}, f, ensure_ascii=False)
+        os.replace(os.path.join(out, 'auto_trips.json.tmp'), os.path.join(out, 'auto_trips.json'))
+    log(f'색인 사진 {len(index)}장 · 여행 후보 {len(res)}개 · 집 {"찾음" if home else "모름"}')
+
+
+if __name__ == '__main__':
+    main()
