@@ -64,6 +64,8 @@ function buildMap() {
     r.el = d; map.append(d);
   }
   map.append(el('div', 'gate'));
+  const sh = el('div', 'shelf'); sh.id = 'shelf'; sh.dataset.textfit = 'off'; map.append(sh);   // GPT '성과물 진열장' — 오늘 끝낸 일이 상자로 쌓임
+  sh.addEventListener('click', e => { e.stopPropagation(); const L = todayDone(); toast(L.length ? `오늘 끝낸 일 ${L.length}건: ` + L.slice(0, 5).map(x => `${chars[x.who]?.m.name || x.who} — ${x.text.replace(/^끝냄\s*—\s*/, '')}`).join(' · ') : '오늘 끝낸 일은 아직 없습니다'); });
   const mb = el('div', 'mbox', null, '<span>📮</span><b></b>'); mb.id = 'mbox'; mb.hidden = true; mb.dataset.textfit = 'off'; map.append(mb);
   mb.addEventListener('click', e => { e.stopPropagation(); const L = REAL().filter(needsMe); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${c.m.name} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
 }
@@ -243,6 +245,8 @@ function fly(kind, x0, y0, x1, y1) {
 /* 12/18 아이디어 모음(깃허브 officepals·cubicle·pixtuoid + GPT·네온·그록 협의):
    ① 막힘은 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼)
    ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
+const kday = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
+const todayDone = () => (data?.events || []).filter(e => /^끝냄|끝남/.test(e.text || '') && kday(new Date(e.at)) === kday(new Date()));
 const waitMin = st => st.state === 'wait' ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
 const waitLv = st => { const m = waitMin(st); return m < 0 ? 0 : m < 5 ? 1 : m < 20 ? 2 : 3; };
 const HAND = ['', '✋', '💧', '💢'];
@@ -386,6 +390,8 @@ function renderSide() {
   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
   $('#kan').className = 'kan' + (slim ? ' slim' : '');
   $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
+  const TD = todayDone(), shf = $('#shelf');
+  if (shf) shf.innerHTML = `<i>${Array.from({ length: Math.min(TD.length, 12) }, (_, i) => `<u style="background:${mcol(TD[i].who)}"></u>`).join('')}</i><span>오늘 끝 ${TD.length}</span>`;
   const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
   fitKan();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
