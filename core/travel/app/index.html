@@ -541,6 +541,7 @@ function renderTab(stopId){
   if(curTab==='over'){
     const ph=photosOf(t);
     /* 12/18 석스님 "사진의 느낌이 크면 좋겠는데.. 지금은 약간 블로그 스러워서" — 사진 벽을 맨 위에, 글은 세 줄만 보이고 펼치기 */
+    if(t.album)h+=`<div class="sec" style="padding-bottom:0"><a class="btn" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="${esc(t.album)}">앨범에서 사진 보기${t.count?` · ${t.count}장`:''}</a><p class="note">사진은 성장 앨범에만 둡니다. 앨범 비밀번호로 열립니다.</p></div>`;
     h+=`${ph.length?`<div class="wall"><div class="grid lk">${ph.slice(0,22).map((p,i)=>`<img src="${esc(p.src)}" data-lb="${i}" alt="${esc(p.name)}" loading="lazy">`).join('')}</div></div>`:''}
      <div class="sec"><div class="story fold"><h3>그때 이야기</h3><p class="lead">${esc(t.intro)}</p><button class="more" data-more>이야기 펼치기</button></div>${t.dateNote?`<p class="note">${esc(t.dateNote)}</p>`:''}
       ${ph.length?`<p class="note">사진 ${ph.length}장 · 누르면 크게 보입니다</p>`:''}

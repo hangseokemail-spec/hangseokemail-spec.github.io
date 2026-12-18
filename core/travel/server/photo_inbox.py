@@ -8,9 +8,10 @@
 여행 날로 보고 이어진 날을 한 여행으로 묶는다. 여행마다 사진 몇 장만 내려받아 줄여 둔다(전부 내려받지 않음).
 결과: OUT/auto_trips.json(앱 여행 모양, 장소 이름은 비움 — 여행 서버가 카카오로 채움), OUT/photos/<키>.jpg.
 가족 사진·위치는 이 서버 OUT 폴더에만 두고 공개 저장소에 쓰지 않는다. 드라이브 파일은 지우지 않는다.
+12/19부터: 성장 앨범이 /srv/album/share/trips.json을 내면 그것만 읽는다(album_trips) — 아래 1)·2)는 그 전까지만.
 실행: python3 -I photo_inbox.py [--out /var/lib/seoks-travel-inbox] [--dry]
 """
-import datetime as dt, hashlib, io, json, math, os, shutil, struct, subprocess, sys, tempfile, time, zipfile
+import datetime as dt, hashlib, io, json, math, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.parse, zipfile
 
 REMOTE = os.environ.get('TRAVEL_DRIVE', 'seoks-drive:')
 INBOX = 'AI/여행 사진함'
@@ -187,6 +188,114 @@ def plan(index):
     return out, home
 
 
+# ── 성장 앨범이 낸 여행 묶음(12/19 전략실 답·석스님 06:13 결정) ──
+# 사진 원본과 색인은 성장 앨범 한 곳이 만든다. 앨범이 같은 서버에 trips.json(id·날짜·장소·대표 좌표·사진 번호, 사진 파일 없음)을
+# 내면 여행 지도는 그것만 읽고, 테이크아웃 압축·사진함은 더 읽지 않는다. 사진은 앨범 화면(album.seoks.app/#trip=<id>)에서 본다.
+ALBUM_TRIPS = os.environ.get('TRAVEL_ALBUM_TRIPS', '/srv/album/share/trips.json')
+ALBUM_URL = 'https://album.seoks.app/#trip='
+
+
+def _f(v):
+    try:
+        return round(float(v), 4)
+    except (TypeError, ValueError):
+        return None
+
+
+def _ll(x):
+    """{lat,lng} · {ll:[a,b]} · {center:[a,b]} · {loc:{lat,lng}} 어느 모양이든 [위도, 경도]."""
+    if not isinstance(x, dict):
+        return None
+    for k in ('ll', 'center', 'latlng', 'coord'):
+        v = x.get(k)
+        if isinstance(v, (list, tuple)) and len(v) >= 2 and _f(v[0]) is not None and _f(v[1]) is not None:
+            return [_f(v[0]), _f(v[1])]
+    for k in ('loc', 'location', 'geo'):
+        if isinstance(x.get(k), dict):
+            r = _ll(x[k])
+            if r:
+                return r
+    a, b = _f(x.get('lat')), _f(x.get('lng', x.get('lon')))
+    return [a, b] if a is not None and b is not None else None
+
+
+def _day(v):
+    v = str(v or '')[:10]
+    try:
+        dt.date.fromisoformat(v)
+        return v
+    except ValueError:
+        return ''
+
+
+def album_trips(path=ALBUM_TRIPS):
+    """앨범 trips.json → 앱 여행 모양 목록. 파일이 없거나 못 읽으면 None(그러면 예전 방식 그대로)."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return None
+    items = raw.get('trips') if isinstance(raw, dict) else raw
+    if not isinstance(items, list):
+        return None
+    out = []
+    for t in items:
+        if not isinstance(t, dict) or not t.get('id'):
+            continue
+        dr = t.get('dates') if isinstance(t.get('dates'), (list, tuple)) else []
+        start = _day(t.get('start') or t.get('from') or t.get('date_from') or (dr[0] if dr else ''))
+        end = _day(t.get('end') or t.get('to') or t.get('date_to') or (dr[-1] if dr else '')) or start
+        anchor = _ll(t)
+        if not start or not anchor:
+            continue
+        if end < start:
+            start, end = end, start
+        phs = t.get('photos') or t.get('photo_ids') or []
+        count = int(t.get('count') or (len(phs) if isinstance(phs, list) else 0) or 0)
+        place = str(t.get('place') or t.get('name') or t.get('title') or '').strip()
+        days = []
+        for n, d in enumerate([d for d in (t.get('days') or []) if isinstance(d, dict)], 1):
+            date = _day(d.get('date')) or start
+            stops = []
+            for k, x in enumerate([x for x in (d.get('stops') or d.get('places') or []) if isinstance(x, dict)]):
+                ll = _ll(x)
+                if not ll:
+                    continue
+                xp = x.get('photos') or x.get('photo_ids') or []
+                stops.append({'id': f'b{n}_{k}', 'name': str(x.get('name') or x.get('place') or '').strip(), 'kind': '',
+                              'll': ll, 'time': str(x.get('time') or '')[:5], 'ph': [],
+                              'n': int(x.get('count') or (len(xp) if isinstance(xp, list) else 0) or 0)})
+            if stops:
+                days.append({'n': len(days) + 1, 'date': date, 'title': '', 'stops': stops})
+        if not days:     # 날짜별 자리가 없으면 첫날 한 곳(대표 좌표)만
+            days = [{'n': 1, 'date': start, 'title': '', 'stops': [{'id': 'b1_0', 'name': place, 'kind': '', 'll': anchor,
+                                                                     'time': '', 'ph': [], 'n': count}]}]
+        for d in days:
+            d['w'] = '월화수목금토일'[dt.date.fromisoformat(d['date']).weekday()]
+        aid = re.sub(r'[^0-9A-Za-z_-]', '', str(t['id']))[:40] or start.replace('-', '')
+        out.append({'id': 'alb' + aid, 'auto': True, 'album': ALBUM_URL + urllib.parse.quote(str(t['id']), safe=''),
+                    'place': place, 'start': start, 'end': end,
+                    'nights': (dt.date.fromisoformat(end) - dt.date.fromisoformat(start)).days,
+                    'anchor': anchor, 'count': count, 'days': days})
+    return out
+
+
+def album_mode(out, dry, trips):
+    """앨범 묶음만 쓴다 — 드라이브는 읽지 않고, 예전에 만든 사진 사본·색인은 지운다(사진은 앨범에만, 전략실 답 2항)."""
+    if not dry:
+        shutil.rmtree(os.path.join(out, 'photos'), ignore_errors=True)
+        os.makedirs(os.path.join(out, 'photos'), exist_ok=True)
+        for x in ('index.json', 'done.json'):
+            try:
+                os.remove(os.path.join(out, x))
+            except OSError:
+                pass
+        with open(os.path.join(out, 'auto_trips.json.tmp'), 'w') as f:
+            json.dump({'at': int(time.time()), 'src': 'album', 'trips': trips, 'photos': sum(t['count'] for t in trips)}, f, ensure_ascii=False)
+        os.replace(os.path.join(out, 'auto_trips.json.tmp'), os.path.join(out, 'auto_trips.json'))
+    log(f'앨범 여행 묶음 {len(trips)}개를 읽음(테이크아웃·사진함은 앨범 몫이라 건너뜀)')
+
+
 # ── 사진 줄이기 ──
 def heic2jpg(raw):
     """HEIC(아이폰 원본)이면 heif-dec/heif-convert(libheif-examples)로 JPEG로. 없으면 None."""
@@ -258,6 +367,9 @@ def main():
     out = a[a.index('--out') + 1] if '--out' in a else '/var/lib/seoks-travel-inbox'
     dry = '--dry' in a
     os.makedirs(os.path.join(out, 'photos'), exist_ok=True)
+    at = album_trips()
+    if at is not None:
+        album_mode(out, dry, at); return
     for x in os.listdir(out):   # 지난번에 끊겨 남은 압축 임시 폴더(한 번에 하나만 돌므로 안전)
         if x.startswith('.zip-'):
             shutil.rmtree(os.path.join(out, x), ignore_errors=True)

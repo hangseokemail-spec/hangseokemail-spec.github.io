@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.5.0'
+NAME, VERSION = 'seoks-travel', '2.6.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -790,19 +790,21 @@ def _auto_trips(seed):
         for d in t['days']:
             for s in d['stops']:
                 nm = names.get(_llkey(s['ll']))
-                if nm is None:
+                if nm is None and not s.get('name'):
                     miss.append(_llkey(s['ll']))
-                    nm = {}
-                s['name'] = nm.get('name') or '이름 찾는 중'
-                s['kind'] = nm.get('kind') or ''
+                nm = nm or {}
+                s['name'] = s.get('name') or nm.get('name') or '이름 찾는 중'   # 앨범이 준 장소 이름이 먼저
+                s['kind'] = s.get('kind') or nm.get('kind') or ''
                 s['rv'] = f"사진 {s.get('n', 0)}장"
             d['title'] = ' · '.join(dict.fromkeys(s['name'] for s in d['stops']))[:40]
         y, mo = t['start'][:4], int(t['start'][5:7])
         nts = t.get('nights') or 0
         span = f'{nts}박 {nts + 1}일' if nts else '당일'
+        reg = reg or _short_region(t.get('place') or '')
         t.update(region=reg or '어딘가', country='한국', title=f"{reg or '사진 속'} {span}", tag=f'{y}.{mo} {reg} {span}'.replace('  ', ' '),
                  season='겨울' if mo in (12, 1, 2) else '봄' if mo < 6 else '여름' if mo < 9 else '가을',
-                 intro=f"휴대폰 사진 {t.get('count', 0)}장의 찍은 날짜와 위치로 찾은 여행입니다. 장소 이름은 카카오 지도에서 가장 가까운 곳을 붙였습니다.")
+                 intro=(f"성장 앨범의 사진 {t.get('count', 0)}장으로 찾은 여행입니다. 사진은 같은 서버에 두 번 두지 않으려고 앨범에만 있고, 위 '앨범에서 사진 보기'로 봅니다." if t.get('album') else
+                        f"휴대폰 사진 {t.get('count', 0)}장의 찍은 날짜와 위치로 찾은 여행입니다. 장소 이름은 카카오 지도에서 가장 가까운 곳을 붙였습니다."))
         ph = [x for d in t['days'] for s in d['stops'] for x in s.get('ph') or []]
         if ph:
             t['cover'] = ph[0]
