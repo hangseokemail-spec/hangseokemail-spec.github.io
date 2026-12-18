@@ -403,6 +403,14 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         if m in SKIP_MET or m is None or not re.match(r'FY\d{4}Q\d$', p_ or ''):
             continue
         met.setdefault(m, {})[p_] = v[-1]
+    # 이번 분기 값이 콜 카드에 없으면 당일 보도자료(digest/calls/live/…/press.json, 코드가 뽑은 표)에서 채운다 — 12/18 마이크론 회사 기준 GM
+    pk = press_key(led, t, C.get('call_date'))
+    for m_, k_ in (('gross_margin', 'gross_margin_pct'), ('operating_margin', 'op_margin_pct')):
+        pv = (pk.get(k_) or {}) if isinstance(pk.get(k_), dict) else {}
+        if m_ in met and C['fq'] not in met[m_] and pv.get('non_gaap') is not None:
+            u_ = next(iter({(x[2] or '') for x in met[m_].values()}), '%')
+            if u_ == '%':
+                met[m_][C['fq']] = (C.get('call_date'), pv['non_gaap'], '%')
     for m, per in sorted(met.items(), key=lambda kv: (-(C['fq'] in kv[1]), -len(kv[1]))):
         if len(per) < 2 or len(kp) >= 4:
             continue
@@ -771,6 +779,19 @@ def pick_est(rows, call_date):
     cd = _d(call_date)
     best = [r for r in rows or [] if cd and _d(r['date']) and abs((_d(r['date']) - cd).days) <= 4]
     return best[-1] if best else None
+
+
+def press_key(led, t, call_date):
+    """당일 감시(core/earnings/watch.py)가 보도자료 표에서 코드로 뽑은 숫자(press.json 'key') — 없으면 {}."""
+    if not call_date:
+        return {}
+    for d in (call_date, (_d(call_date) - dt.timedelta(days=1)).isoformat() if _d(call_date) else call_date):
+        p = os.path.join(led, 'digest', 'calls', 'live', f'{d}-{t}', 'press.json')
+        try:
+            return json.load(open(p, encoding='utf-8')).get('key') or {}
+        except (OSError, ValueError):
+            continue
+    return {}
 
 
 def load_next(hub):
