@@ -1,0 +1,711 @@
+{
+ "ed": "2026-12-19",
+ "asks": [
+  "cl:2026-12-19:a16z-big-ideas-2027"
+ ],
+ "index_watch": [
+  {
+   "index": "S&P 500",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "n": 3,
+   "tickers": [
+    "LNG"
+   ],
+   "rep": {
+    "title": "Who are Cheniere Energy and Roivant Sciences, the new S&P 500 stocks joining December 21?",
+    "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNbXRiRlhwVTZLTFg3VXJydjlsbHVoY19KRy1SbjFhT1JfRndFaE9oWGFMLUt3a210QnpRbE1uZXkxUFZWOWdPVmhYajJWMVQzZWNwbnRacU42d3d3R2Jxd295eFh2SXk4RFV4OGZUTFJkdHc3YnN6ekRNUmFvanhBT2JaUkZtZ3p3ekNHdW5sQVRMTDhMM2Iya20xa3NlSkhveHZlNXQ2eFAwZHJ1ZjJSczMzdTZSNDlmY1E?oc=5",
+    "src": "Nacionale",
+    "pub": "2026-12-18T13:51+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입",
+    "편출"
+   ],
+   "n": 16,
+   "tickers": [],
+   "rep": {
+    "title": "Anthropic Joins the Nasdaq-100 Before the End of the Year. History Says This Is What Happens Next.",
+    "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQbndJaHJ2NUhURGVKQkV0c09OSklGRGVqaEZuUk8ydjlwaDFCX2xJSVVOWUhCNm9nOTctSmtacXRHeGpkNlZWZzh4eGQ2UFJoMmZWNUdaQVFSSTVOUXZLbzM2YVdNaDZsay15c093MXltQ0p4dmQ1YjdIcVFFRUpnUHZKWkRLTmo1VkhZWF9PWXc0UjdSRk9fMFBtTGFvTXNJd0d2aXp6Skg0aTJERzBQeVkzYXh5Zzl5VW01NnhGVGNBUmxpME9LQ1lteTRwY3dPTy1vWUxB?oc=5",
+    "src": "The Motley Fool",
+    "pub": "2026-12-17T20:32+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "S&P SmallCap 600",
+   "tier": "minor",
+   "kinds": [
+    "정기 변경",
+    "편입"
+   ],
+   "n": 2,
+   "tickers": [],
+   "rep": {
+    "title": "Why Miami International (MIAX) Stock Is Up Today: Joining S&P SmallCap 600",
+    "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcElwN2hfd3o5ZmFKYUVnLWsxY1VCU3M5aVpiUHNjWFNfdFZJMS1pR2o1TUNmdVZlUlREeWpNMzNaY2pXX0pvQ2VGRFE3c0RTVlZaVVA5elhWQTBvS3hCZVFoYzlNSmRPSGlWdWZQWXJRNTRyRV9QandLRDlNUE9tcjZqOEVFMUhiZzd3RW1IMXVRM2w4WHg2VVRGMWNJWXptR2pKRFlFWFhMRkpQZ3c?oc=5",
+    "src": "GuruFocus",
+    "pub": "2026-12-18T00:29+09:00",
+    "kind": "편입"
+   }
+  },
+  {
+   "index": "Russell",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "LightPath Technologies joins Russell 2000 and 3000 Indexes",
+    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNbzRCTDVSeFpROU1EekU1b2xlUmlwcTN2d205OFhjOVJsOXRPYXpCa2kxSkZVMk1sRER0UE40VnMyZ29HMVZyT3o1Rzh0cnBHUjdiTzFnUXRucXVIaGZEUzdJTmpsNVkyNEw3X2ZsLTgxYWVGQVctbXB2ZzZLQkpEY3MzWkQ5SFdJOGIyYzA4TXM3Vmw4T0JkeXpmSldUV1R6c2U5N3N4V3l4UVVpbnNWbUI5SkxLYkZRbTcxWg?oc=5",
+    "src": "scanx.trade",
+    "pub": "2026-12-18T12:04+09:00",
+    "kind": "편입"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:160176ada371",
+  "ix:34402fb8f969",
+  "ix:3e9c132e4743",
+  "ix:404909e8a1e9",
+  "ix:51c1852780b5",
+  "ix:51eec11449f6",
+  "ix:5324170e00b9",
+  "ix:5ecd10fa0c75",
+  "ix:67a17e832cef",
+  "ix:702fbc5e94e0",
+  "ix:77f87ab1d9e3",
+  "ix:7df9d8fadf2c",
+  "ix:8720c680fa32",
+  "ix:a6bc2256424f",
+  "ix:aeea823a652c",
+  "ix:b7a50542c41d",
+  "ix:c87d1b2d3e7a",
+  "ix:c9c8c82a6f90",
+  "ix:cd008da68132",
+  "ix:d30773b74d26",
+  "ix:efe2273bad0b",
+  "ix:fea680823fa7"
+ ],
+ "index_ids_at": "2026-12-19T05:43+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-19:nvda-hearing-relief-1217-close",
+   "title": "17일 뉴욕은 러트닉 상무장관의 엔비디아 두둔과 앤트로픽의 170억 달러 칩 구매 자금 논의에 이틀째 급등 마감했다 — S&P500 +3.19%, 나스닥 +4.14%, 엔비디아 +11.75%, AMD +11.60%, 마이크론 +7.24%. 젠슨 황의 2028년 전 사임 예측 확률은 하루 새 55%에서 41%로 내렸다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "export-control",
+    "sector-rotation"
+   ],
+   "score": 86,
+   "conf": 90,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 ai",
+   "syms": [
+    "NVDA",
+    "AMD",
+    "MU"
+   ],
+   "members": [
+    "hk0037",
+    "tg0049",
+    "tg0902",
+    "tg0224",
+    "tg0238",
+    "tg0258",
+    "tg0259",
+    "tg0363"
+   ],
+   "lead": "NVDA",
+   "sector": "금융",
+   "impact": 27,
+   "rank_score": 113,
+   "I": 58.9,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 1,
+   "merge_with": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "merge_strong": true
+  },
+  {
+   "card": "cl:2026-12-19:mu-fy1q27-beat",
+   "title": "마이크론의 회계 2027년 1분기(12월 3일 마감)는 매출·EPS·마진이 모두 예상과 회사 가이던스 상단을 넘었다 — 매출 636.1억 달러로 전년 대비 4.7배, 조정 매출총이익률 87.0%, 클라우드 메모리와 핵심 데이터센터 두 부문이 매출의 65.7%를 냈고 이사회는 자사주 매입 한도를 360억 달러 늘렸다.",
+   "axis": [
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "memory-cycle"
+   ],
+   "score": 92,
+   "conf": 92,
+   "research": false,
+   "desk": "축-semi",
+   "why": "관심 업종 semi",
+   "syms": [
+    "MU"
+   ],
+   "members": [
+    "tg0048",
+    "tg0097",
+    "tg0071",
+    "tg0089",
+    "tg0168",
+    "tg0391",
+    "tg0327"
+   ],
+   "lead": "MU",
+   "sector": "금융",
+   "impact": 15,
+   "rank_score": 107,
+   "I": 49.4,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "기업",
+   "rank": 2
+  },
+  {
+   "card": "cl:2026-12-19:a16z-big-ideas-2027",
+   "title": "a16z 파트너들의 2027년 큰 그림 두 편(1부 21개·2부 25개) — 작년(2026판)이 화면 속 AI(데이터 병목·앱 장터·음성 에이전트)였다면 올해는 AI가 하드웨어·공장·의료로 나가고(비트는 쐐기, 원자가 상), 공격 비용이 0에 가까워진 보안이 해자가 된다는 쪽으로 무게가 옮겼다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "security-platform"
+   ],
+   "score": 85,
+   "conf": 80,
+   "research": false,
+   "desk": "축-ai",
+   "why": "석스님 지정",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "헬스케어",
+   "impact": 9,
+   "rank_score": 94,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "ask": "a16z-big-ideas-2027",
+   "ask_file": "core/brief/asks/2026-12-19.json",
+   "rank": 3,
+   "merge_with": [
+    4
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-19:jpm-pqc-july-2027",
+   "title": "JP모건이 양자내성암호 도입 목표를 2027년 7월 1일로 당겼다 — 다이먼이 은행 CEO 비공개 회의에서 밝힌 일정이며, 12월 NSA 경고 뒤 2030년 이후를 보던 대형 은행들도 일정을 다시 짜고 있어 은행 내부·고객·외부 업체 연결 전반의 암호 교체 수요가 앞당겨진다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform"
+   ],
+   "score": 74,
+   "conf": 85,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [
+    "JPM"
+   ],
+   "members": [
+    "tg0163",
+    "tg1154",
+    "tg0455"
+   ],
+   "lead": "JPM",
+   "sector": "금융",
+   "impact": 18,
+   "rank_score": 92,
+   "I": 64.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "rank": 4,
+   "merge_with": [
+    3
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-19:ust10y-near-5pct",
+   "title": "유가와 증시 랠리에 미 국채 10년물이 장중 5%를 찍었다 — 17일 10년물 4.99%(+8.6bp), 2년물 4.81%(+10.4bp)로 장단기차는 17.7bp로 좁아졌다. 시장이 다시 금리 상승을 견딜지가 문제다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity"
+   ],
+   "score": 82,
+   "conf": 88,
+   "research": false,
+   "desk": "창문-1",
+   "why": "매크로·지정학",
+   "syms": [],
+   "members": [
+    "tg1105",
+    "tg0600"
+   ],
+   "lead": null,
+   "sector": "에너지",
+   "impact": 8,
+   "rank_score": 90,
+   "I": 29.8,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 5,
+   "merge_with": [
+    1,
+    6,
+    7,
+    8,
+    9
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-19:iran-tankers-brent-90",
+   "title": "이란이 하루에 유조선 최소 8척을 때렸다 — 2월 전쟁 시작 뒤 하루 최다로 바스라항 인근에서 불이 났고, 브렌트는 수요일 약 3%·목요일 4% 올라 89.54달러, WTI는 81.37달러로 주간 약 5% 올랐다. 골드만은 유가 급등 꼬리 위험이 다시 커졌다고 경고했다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "energy",
+   "thr": [
+    "rates-liquidity",
+    "win-energy"
+   ],
+   "score": 82,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "score",
+   "syms": [],
+   "members": [
+    "tg0431",
+    "tg0116"
+   ],
+   "lead": null,
+   "sector": "에너지",
+   "impact": 8,
+   "rank_score": 90,
+   "I": 29.6,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 6,
+   "merge_with": [
+    1,
+    5,
+    7,
+    8,
+    9
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-19:boj-hike-150",
+   "title": "일본은행이 정책금리를 1.25%에서 1.50%로 올렸다 — 1995년 이후 최고, 1989년 이후 처음인 한 해 세 번 인상이며 7대 2 결정이었다. 시장 예상과 같아 엔/달러는 161엔으로 0.32% 내리는 데 그쳤고 장기금리는 올랐다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "eujp",
+   "thr": [
+    "rates-liquidity",
+    "win-eujp"
+   ],
+   "score": 80,
+   "conf": 92,
+   "research": false,
+   "desk": "창문-2",
+   "why": "score",
+   "syms": [],
+   "members": [
+    "tg0066",
+    "tg1150",
+    "tg0065",
+    "tg0240"
+   ],
+   "lead": null,
+   "sector": "금융",
+   "impact": 8,
+   "rank_score": 88,
+   "I": 47.5,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "rank": 7,
+   "merge_with": [
+    1,
+    5,
+    6,
+    8,
+    9
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-17:ndx-death-cross",
+   "title": "나스닥100에서 15일 50일선이 200일선을 밑도는 데드크로스가 20개월 만에 나왔다 — 이번 분기에만 14% 넘게 빠졌고 러셀2000은 11월에 먼저 나왔다. 과거엔 약세가 한 달 남짓 이어진 뒤 장기 수익률은 좋았던 경우가 많았다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "sector-rotation"
+   ],
+   "score": 68,
+   "conf": 85,
+   "research": false,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [
+    "tg0826",
+    "tg0318",
+    "hk0008"
+   ],
+   "lead": "NDAQ",
+   "sector": "금융",
+   "impact": 13,
+   "rank_score": 81,
+   "I": 54.0,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "index_change": {
+    "index": "Russell",
+    "tier": "minor",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "LightPath Technologies joins Russell 2000 and 3000 Indexes",
+     "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNbzRCTDVSeFpROU1EekU1b2xlUmlwcTN2d205OFhjOVJsOXRPYXpCa2kxSkZVMk1sRER0UE40VnMyZ29HMVZyT3o1Rzh0cnBHUjdiTzFnUXRucXVIaGZEUzdJTmpsNVkyNEw3X2ZsLTgxYWVGQVctbXB2ZzZLQkpEY3MzWkQ5SFdJOGIyYzA4TXM3Vmw4T0JkeXpmSldUV1R6c2U5N3N4V3l4UVVpbnNWbUI5SkxLYkZRbTcxWg?oc=5",
+     "src": "scanx.trade",
+     "pub": "2026-12-18T12:04+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8,
+   "merge_with": [
+    1,
+    5,
+    6,
+    7,
+    9
+   ],
+   "merge_strong": false
+  },
+  {
+   "card": "cl:2026-12-16:us-close-1215-sp7000",
+   "title": "15일 S&P500은 1.16% 내린 6,984로 7,000선을 내줬고 필라델피아 반도체지수는 3.07% 빠졌다 — 엔스케일 건설 중단과 AI 자금조달 우려에 엔비디아가 19개월 최저로 밀렸고, 마감 직전 낙폭은 지지선 이탈에 따른 기계적 매도였다는 해석이 붙었다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "macro",
+   "thr": [
+    "rates-liquidity",
+    "win-macro"
+   ],
+   "score": 74,
+   "conf": 90,
+   "research": false,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [
+    "SPY",
+    "NVDA"
+   ],
+   "members": [
+    "tg0371",
+    "tg0519",
+    "tg0198",
+    "tg0852"
+   ],
+   "lead": "NVDA",
+   "sector": "금융",
+   "impact": 22,
+   "rank_score": 96,
+   "I": 42.3,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "index_change": {
+    "index": "S&P 500",
+    "tier": "major",
+    "kinds": [
+     "편입"
+    ],
+    "tickers": [
+     "LNG"
+    ],
+    "n": 3,
+    "rep": {
+     "title": "Who are Cheniere Energy and Roivant Sciences, the new S&P 500 stocks joining December 21?",
+     "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNbXRiRlhwVTZLTFg3VXJydjlsbHVoY19KRy1SbjFhT1JfRndFaE9oWGFMLUt3a210QnpRbE1uZXkxUFZWOWdPVmhYajJWMVQzZWNwbnRacU42d3d3R2Jxd295eFh2SXk4RFV4OGZUTFJkdHc3YnN6ekRNUmFvanhBT2JaUkZtZ3p3ekNHdW5sQVRMTDhMM2Iya20xa3NlSkhveHZlNXQ2eFAwZHJ1ZjJSczMzdTZSNDlmY1E?oc=5",
+     "src": "Nacionale",
+     "pub": "2026-12-18T13:51+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 9,
+   "merge_with": [
+    1,
+    5,
+    6,
+    7,
+    8
+   ],
+   "merge_strong": true
+  },
+  {
+   "card": null,
+   "title": "Why Miami International (MIAX) Stock Is Up Today: Joining S&P SmallCap 600",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "S&P SmallCap 600",
+    "tier": "minor",
+    "kinds": [
+     "정기 변경",
+     "편입"
+    ],
+    "tickers": [],
+    "n": 2,
+    "rep": {
+     "title": "Why Miami International (MIAX) Stock Is Up Today: Joining S&P SmallCap 600",
+     "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQcElwN2hfd3o5ZmFKYUVnLWsxY1VCU3M5aVpiUHNjWFNfdFZJMS1pR2o1TUNmdVZlUlREeWpNMzNaY2pXX0pvQ2VGRFE3c0RTVlZaVVA5elhWQTBvS3hCZVFoYzlNSmRPSGlWdWZQWXJRNTRyRV9QandLRDlNUE9tcjZqOEVFMUhiZzd3RW1IMXVRM2w4WHg2VVRGMWNJWXptR2pKRFlFWFhMRkpQZ3c?oc=5",
+     "src": "GuruFocus",
+     "pub": "2026-12-18T00:29+09:00",
+     "kind": "편입"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 10
+  }
+ ],
+ "min_off": 0,
+ "off_n": 6,
+ "fixes": [
+  {
+   "out": "cl:2026-12-19:security-sector-leadership",
+   "in": "cl:2026-12-19:a16z-big-ideas-2027",
+   "why": "석스님 지정"
+  },
+  {
+   "add": "cl:2026-12-16:us-close-1215-sp7000",
+   "why": "지수 변경"
+  },
+  {
+   "add": "cl:2026-12-17:ndx-death-cross",
+   "why": "지수 변경"
+  },
+  {
+   "add": "지수 변경:S&P SmallCap 600",
+   "why": "지수 변경"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-19:nvda-hearing-relief-1217-close",
+   "cl:2026-12-19:mu-fy1q27-beat",
+   "cl:2026-12-19:a16z-big-ideas-2027",
+   "cl:2026-12-19:jpm-pqc-july-2027",
+   "cl:2026-12-19:ust10y-near-5pct",
+   "cl:2026-12-19:iran-tankers-brent-90",
+   "cl:2026-12-19:boj-hike-150",
+   "cl:2026-12-17:ndx-death-cross",
+   "cl:2026-12-16:us-close-1215-sp7000"
+  ],
+  "new": [
+   "cl:2026-12-19:mu-nand-consumer-china-drag",
+   "cl:2026-12-19:nvda-hearing-relief-1217-close",
+   "cl:2026-12-19:jpm-pqc-july-2027",
+   "cl:2026-12-19:boj-hike-150",
+   "cl:2026-12-19:lilly-oral-obesity-europe",
+   "cl:2026-12-19:ecb-hike-275-boe-hold",
+   "cl:2026-12-19:security-sector-leadership"
+  ],
+  "blend": [
+   "cl:2026-12-19:mu-nand-consumer-china-drag",
+   "cl:2026-12-19:nvda-hearing-relief-1217-close",
+   "cl:2026-12-19:jpm-pqc-july-2027",
+   "cl:2026-12-19:boj-hike-150",
+   "cl:2026-12-19:lilly-oral-obesity-europe",
+   "cl:2026-12-19:ecb-hike-275-boe-hold",
+   "cl:2026-12-19:security-sector-leadership"
+  ],
+  "old": [
+   "cl:2026-12-19:nvda-hearing-relief-1217-close",
+   "cl:2026-12-19:mu-fy1q27-beat",
+   "cl:2026-12-19:jpm-pqc-july-2027",
+   "cl:2026-12-19:ust10y-near-5pct",
+   "cl:2026-12-19:iran-tankers-brent-90",
+   "cl:2026-12-19:boj-hike-150",
+   "cl:2026-12-19:security-sector-leadership"
+  ],
+  "spread": [
+   "cl:2026-12-19:mu-guide-ah-selloff",
+   "cl:2026-12-19:security-sector-leadership",
+   "cl:2026-12-19:nvda-hearing-relief-1217-close",
+   "cl:2026-12-19:mu-fy1q27-beat",
+   "cl:2026-12-19:market-regime-views",
+   "cl:2026-12-19:mu-hbm-2027-soldout",
+   "cl:2026-12-19:boj-hike-150",
+   "cl:2026-12-19:b2c-agent-platform-threat",
+   "cl:2026-12-19:anthropic-sw-leadership",
+   "cl:2026-12-19:mu-sca-deposits-exceed-capex"
+  ],
+  "random": [
+   "cl:2026-12-19:boj-hike-150",
+   "cl:2026-12-19:nvda-gpu-rental-model",
+   "cl:2026-12-19:allianz-2027-two-speed",
+   "cl:2026-12-19:boj-dilemma-weak-yen",
+   "cl:2026-12-19:cantor-mu-tp-1500",
+   "cl:2026-12-19:record-options-expiry-negative-gamma",
+   "cl:2026-12-19:coinbase-kyc-vendor-breach",
+   "cl:2026-12-19:mu-hbm-2027-soldout",
+   "cl:2026-12-19:openai-retail-ir-hire",
+   "cl:2026-12-19:jpm-pqc-july-2027"
+  ],
+  "applied": false,
+  "scored": 35,
+  "cands": 35,
+  "asks": [
+   "cl:2026-12-19:a16z-big-ideas-2027"
+  ],
+  "imp_status": {
+   "ok": false,
+   "why": "적용일 아님·비상 전환",
+   "measured": 35,
+   "filled": 0,
+   "cands": 35,
+   "top3_measured": 2,
+   "top3": 3,
+   "input_match": true,
+   "applied": false
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "금융",
+  "에너지"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "cards": [
+    "cl:2026-12-19:nvda-hearing-relief-1217-close",
+    "cl:2026-12-19:ust10y-near-5pct",
+    "cl:2026-12-19:iran-tankers-brent-90",
+    "cl:2026-12-19:boj-hike-150",
+    "cl:2026-12-17:ndx-death-cross",
+    "cl:2026-12-16:us-close-1215-sp7000"
+   ],
+   "why": [
+    "같은 실 rates-liquidity",
+    "같은 실 sector-rotation",
+    "주인공 NVDA"
+   ],
+   "strong": true,
+   "strong_pairs": {
+    "1": [
+     9
+    ],
+    "9": [
+     1
+    ]
+   }
+  },
+  {
+   "ranks": [
+    3,
+    4
+   ],
+   "cards": [
+    "cl:2026-12-19:a16z-big-ideas-2027",
+    "cl:2026-12-19:jpm-pqc-july-2027"
+   ],
+   "why": [
+    "같은 실 security-platform"
+   ],
+   "strong": false,
+   "strong_pairs": {}
+  }
+ ],
+ "week_windows": [
+  "china",
+  "eujp"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "imp_status": {
+  "ok": false,
+  "why": "적용일 아님·비상 전환",
+  "measured": 35,
+  "filled": 0,
+  "cands": 35,
+  "top3_measured": 2,
+  "top3": 3,
+  "input_match": true,
+  "applied": false
+ }
+}
