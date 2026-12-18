@@ -203,8 +203,9 @@ def b_order(day, rel, fresh):
     """새 후보가 생기면 B 실행기 일감 한 장(코드가 씀, 토큰 0) — 같은 날 묶음엔 한 장만, 결과가 둘째로 와도 덧붙임.
     후보 하나라도 B가 못 닿는 원천(API_ONLY)이면 `- 실행: API` 줄을 넣어 서버 API 실행기가 바로 잡게 한다."""
     blocked = sorted({d for d in (needs_api(c) for c in fresh) if d})
-    api_line = (f'- 실행: API ({"·".join(blocked)} — B 클라우드에서 프록시 403, CHANNEL 2절·12/15 수신기 판정)\n'
-                if blocked else '')
+    # 12/18 수신기 판정(B 결과 20261218-2145 제안 채택): B 클라우드는 탐사 원천·가격 원천 모두 프록시 403 → 늘 API
+    why = ("·".join(blocked) + ' — ') if blocked else ''
+    api_line = f'- 실행: API ({why}B 클라우드에서 원천·가격 프록시 403, 12/18 수신기 판정)\n'
     inbox = os.path.join(ROOT, 'core', 'b', 'inbox')
     name = f'{day}-지표탐사-시험.md'
     path = os.path.join(inbox, name)
