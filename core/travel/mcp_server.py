@@ -7,18 +7,25 @@
   /run/seoks-travel/ 에 옮긴다. 키 값은 응답·로그 어디에도 내보내지 않는다.
 - 카카오 길찾기 결과는 저장(캐시)하지 않는다 — 카카오모빌리티 이용 조건.
 - 하루 호출 상한(도구별)과 분당 상한으로 키 할당량을 지킨다.
+- 아고다 요금(agoda_rates, 12/18 석스님 "아고다 api 받을 수 있게"): 아고다 제휴 Long Tail 검색 API(Affiliate Lite API V2.0).
+  AGODA_SITE_ID·AGODA_API_KEY 두 키가 다 있을 때만 도구 목록에 나온다(없으면 조용히 빠지고 앱은 관광공사·웹 검색 그대로).
+  주소를 담당자가 따로 주면 AGODA_ENDPOINT에 넣는다. 아고다 약관(4.1.6)에 따라 요금은 저장하지 않는다.
 표준 라이브러리만 쓴다. 실행: python3 -I mcp_server.py serve --port 8850 --key-dir /run/seoks-travel --state /var/lib/seoks-travel
 """
 import json, os, re, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '1.0.0'
+NAME, VERSION = 'seoks-travel', '1.1.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 KAKAO_LOCAL = 'https://dapi.kakao.com/v2/local/search/keyword.json'
 KAKAO_NAVI = 'https://apis-navi.kakaomobility.com/v1/directions'
+AGODA_DEFAULT = 'http://affiliateapi7643.agoda.com/affiliateservice/lt_v1'   # Affiliate Lite API V2.0 문서의 주소(https는 담당자 요청)
+AGODA_SORT = ['Recommended', 'PriceAsc', 'PriceDesc', 'StarRatingDesc', 'StarRatingAsc', 'AllGuestsReviewScore',
+              'BusinessTravellerReviewScore', 'CouplesReviewScore', 'SoloTravllersReviewScore', 'FamiliesWithYoungReviewScore',
+              'FamiliesWithTeenReviewScore', 'GroupsReviewScore']
 TYPES = {'stay': '32', 'sight': '12', 'food': '39', 'culture': '14', 'leisure': '28', 'festival': '15', 'shop': '38', 'all': ''}
-DAY_CAP = {'tour': 900, 'kakao_place': 3000, 'kakao_route': 1500}   # 관광공사 개발계정 1,000/일보다 아래로
+DAY_CAP = {'tour': 900, 'kakao_place': 3000, 'kakao_route': 1500, 'agoda': 500}   # 관광공사 개발계정 1,000/일보다 아래로
 MIN_CAP = 60
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -39,7 +46,7 @@ def key(name):
 
 def scrub(text):
     """응답 글에서 키 값이 섞여 나오지 않게 지운다."""
-    for k in ('DATA_GO_KR_KEY', 'KAKAO_REST_KEY'):
+    for k in ('DATA_GO_KR_KEY', 'KAKAO_REST_KEY', 'AGODA_SITE_ID', 'AGODA_API_KEY'):
         v = key(k)
         if v:
             text = text.replace(v, '***').replace(urllib.parse.quote(v, safe=''), '***')
@@ -91,11 +98,15 @@ class ToolError(Exception):
         self.code = code
 
 
-def http_json(url, headers=None, timeout=12):
-    req = urllib.request.Request(url, headers={'User-Agent': 'seoks-travel/1.0', **(headers or {})})
+def http_json(url, headers=None, timeout=12, body=None):
+    req = urllib.request.Request(url, data=body, headers={'User-Agent': 'seoks-travel/1.0', **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read().decode('utf-8', 'replace')
+            raw = r.read()
+            if r.headers.get('Content-Encoding') == 'gzip':
+                import gzip
+                raw = gzip.decompress(raw)
+            body = raw.decode('utf-8', 'replace')
             status = r.status
     except urllib.error.HTTPError as e:
         body = e.read().decode('utf-8', 'replace')
@@ -286,6 +297,73 @@ def tool_kakao_route(a):
             'at': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST')}
 
 
+# ───────── 아고다(제휴 Long Tail 검색 API) ─────────
+def agoda_ready():
+    return bool(key('AGODA_SITE_ID') and key('AGODA_API_KEY'))
+
+
+def _day(v, label):
+    try:
+        return dt.date.fromisoformat(str(v)[:10])
+    except ValueError:
+        raise ToolError('bad_input', f'{label}는 YYYY-MM-DD 날짜여야 합니다.')
+
+
+def tool_agoda_rates(a):
+    if not agoda_ready():
+        raise ToolError('no_key', '아고다 제휴 키(AGODA_SITE_ID·AGODA_API_KEY)가 서버에 없습니다.')
+    cin, cout = _day(a.get('check_in'), 'check_in'), _day(a.get('check_out'), 'check_out')
+    today = dt.datetime.now(KST).date()
+    if cin < today or cout <= cin or (cout - cin).days > 30:
+        raise ToolError('bad_input', '날짜를 확인하세요: 오늘 이후 체크인, 체크아웃은 체크인 뒤 30박 안.')
+    adults = max(1, min(int(a.get('adults') or 2), 10))
+    ages = [max(0, min(int(x), 17)) for x in (a.get('child_ages') or [])][:6]
+    kids = int(a.get('children') if a.get('children') not in (None, '') else len(ages))
+    if kids != len(ages):
+        raise ToolError('bad_input', 'children 수와 child_ages 길이가 같아야 합니다(아이 나이를 모두 넣으세요).')
+    add = {'currency': str(a.get('currency') or 'KRW')[:3].upper(), 'language': str(a.get('language') or 'ko-kr')[:5],
+           'occupancy': {'numberOfAdult': adults, 'numberOfChildren': kids, **({'childrenAges': ages} if ages else {})}}
+    crit = {'checkInDate': cin.isoformat(), 'checkOutDate': cout.isoformat(), 'additional': add}
+    hids = [int(x) for x in (a.get('hotel_ids') or [])][:30]
+    if hids:
+        crit['hotelId'] = hids
+    elif a.get('city_id') not in (None, ''):
+        crit['cityId'] = int(a['city_id'])
+        add['maxResult'] = max(1, min(int(a.get('max_result') or 10), 30))
+        add['sortBy'] = a.get('sort') if a.get('sort') in AGODA_SORT else 'Recommended'
+        if a.get('min_star') not in (None, ''):
+            add['minimumStarRating'] = max(0, min(float(a['min_star']), 5))
+        if a.get('min_review') not in (None, ''):
+            add['minimumReviewScore'] = max(1, min(float(a['min_review']), 10))
+        if a.get('max_daily_rate') not in (None, ''):
+            add['dailyRate'] = {'minimum': 0, 'maximum': max(1, float(a['max_daily_rate']))}
+    else:
+        raise ToolError('bad_input', 'city_id(아고다 도시 번호)나 hotel_ids(아고다 숙소 번호) 가운데 하나가 필요합니다.')
+    spend('agoda')
+    url = key('AGODA_ENDPOINT') or AGODA_DEFAULT
+    h = {'Authorization': key('AGODA_SITE_ID') + ':' + key('AGODA_API_KEY'), 'Content-Type': 'application/json',
+         'Accept-Encoding': 'gzip'}
+    status, data, raw = http_json(url, h, timeout=20, body=json.dumps({'criteria': crit}).encode())
+    if isinstance(data, dict) and data.get('error'):
+        e = data['error']
+        if str(e.get('id')) == '911':
+            return {'source': '아고다 제휴 검색(Long Tail API)', 'items': [], 'note': '이 조건에 빈방이 없습니다.'}
+        raise ToolError('agoda_error', scrub(f"아고다 오류 {e.get('id')}: {e.get('message', '')}"))
+    if status != 200 or not isinstance(data, dict):
+        hint = {401: ' — 사이트 ID·API 키가 맞는지, 서버 IP(3.34.169.45)가 허용됐는지 담당자에게 확인하세요.',
+                403: ' — 약관 위반이나 호출 한도 초과로 막혔습니다. 아고다 담당자에게 문의하세요.'}.get(status, '')
+        raise ToolError('agoda_error', scrub(f'아고다 응답 오류(HTTP {status}){hint}'))
+    out = []
+    for r in data.get('results') or []:
+        out.append({'agoda_id': r.get('hotelId'), 'name': r.get('hotelName'), 'room': r.get('roomtypeName') or '',
+                    'star': r.get('starRating'), 'review': r.get('reviewScore'), 'review_count': r.get('reviewCount'),
+                    'currency': r.get('currency'), 'nightly': r.get('dailyRate'), 'was': r.get('crossedOutRate'),
+                    'discount_pct': r.get('discountPercentage'), 'breakfast': bool(r.get('includeBreakfast')),
+                    'wifi': bool(r.get('freeWifi')), 'image': r.get('imageURL') or '', 'url': r.get('landingURL') or ''})
+    return {'source': '아고다 제휴 검색(Long Tail API) — 세금·봉사료 빼기 전 1박 값, 예약 화면 값과 다를 수 있음',
+            'at': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST'), 'nights': (cout - cin).days, 'items': out}
+
+
 POINT = {'type': 'object', 'properties': {'lat': {'type': 'number'}, 'lng': {'type': 'number'}}, 'required': ['lat', 'lng']}
 TYPE_ENUM = {'type': 'string', 'enum': list(TYPES), 'description': 'stay 숙박, sight 관광지, food 음식점, culture 문화시설, leisure 레포츠, festival 행사, shop 쇼핑, all 전체'}
 TOOLS = [
@@ -303,7 +381,20 @@ TOOLS = [
      {'type': 'object', 'properties': {'origin': POINT, 'destination': POINT, 'waypoints': {'type': 'array', 'items': POINT, 'maxItems': 5}},
       'required': ['origin', 'destination']}),
 ]
-TOOL_MAP = {t[0]: t for t in TOOLS}
+AGODA_TOOL = ('agoda_rates', '아고다 실시간 1박 요금·할인·조식 여부(제휴 Long Tail API). 도시 번호(city_id)로 최대 30곳, 또는 숙소 번호(hotel_ids) 목록으로. 요금은 저장하지 않는다.',
+              tool_agoda_rates,
+              {'type': 'object', 'properties': {
+                  'check_in': {'type': 'string', 'description': 'YYYY-MM-DD'}, 'check_out': {'type': 'string', 'description': 'YYYY-MM-DD'},
+                  'city_id': {'type': 'integer', 'description': '아고다 도시 번호'}, 'hotel_ids': {'type': 'array', 'items': {'type': 'integer'}, 'maxItems': 30},
+                  'adults': {'type': 'integer'}, 'children': {'type': 'integer'}, 'child_ages': {'type': 'array', 'items': {'type': 'integer'}},
+                  'currency': {'type': 'string', 'description': '기본 KRW'}, 'language': {'type': 'string', 'description': '기본 ko-kr'},
+                  'max_result': {'type': 'integer', 'description': '도시 검색 1~30'}, 'sort': {'type': 'string', 'enum': AGODA_SORT},
+                  'min_star': {'type': 'number'}, 'min_review': {'type': 'number'}, 'max_daily_rate': {'type': 'number'}},
+               'required': ['check_in', 'check_out']})
+
+
+def active_tools():
+    return TOOLS + ([AGODA_TOOL] if agoda_ready() else [])
 
 
 def rpc(msg):
@@ -316,14 +407,14 @@ def rpc(msg):
             'protocolVersion': want if want in PROTOCOLS else PROTOCOLS[0],
             'capabilities': {'tools': {'listChanged': False}},
             'serverInfo': {'name': NAME, 'version': VERSION},
-            'instructions': '한국 여행 자료(관광공사 TourAPI·카카오). 모두 읽기 전용. 값과 빈방은 실시간 예약 정보가 아니다.'}}
+            'instructions': '한국 여행 자료(관광공사 TourAPI·카카오, 키가 있으면 아고다 요금). 모두 읽기 전용. 관광공사 값은 실시간이 아니고, 아고다 agoda_rates만 실시간 요금이다.'}}
     if method == 'ping':
         return {'jsonrpc': '2.0', 'id': mid, 'result': {}}
     if method == 'tools/list':
         return {'jsonrpc': '2.0', 'id': mid, 'result': {'tools': [
-            {'name': n, 'description': d, 'inputSchema': s, 'annotations': {'readOnlyHint': True, 'openWorldHint': True}} for n, d, _, s in TOOLS]}}
+            {'name': n, 'description': d, 'inputSchema': s, 'annotations': {'readOnlyHint': True, 'openWorldHint': True}} for n, d, _, s in active_tools()]}}
     if method == 'tools/call':
-        t = TOOL_MAP.get(params.get('name'))
+        t = {x[0]: x for x in active_tools()}.get(params.get('name'))
         if not t:
             return {'jsonrpc': '2.0', 'id': mid, 'error': {'code': -32602, 'message': 'unknown tool'}}
         try:
@@ -343,6 +434,7 @@ def rpc(msg):
 
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
+         'agoda_key': agoda_ready(),
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),

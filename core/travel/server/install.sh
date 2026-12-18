@@ -4,7 +4,8 @@
 #   sudo bash /srv/seoks/hub/core/travel/server/install.sh --no-caddy (skip the Caddy step)
 # What it does (nothing else is touched):
 #   1. system user seoks-travel (nologin)
-#   2. /usr/local/sbin/seoks-travel-key: root copies ONLY the DATA_GO_KR_KEY and KAKAO_REST_KEY lines of
+#   2. /usr/local/sbin/seoks-travel-key: root copies ONLY the DATA_GO_KR_KEY, KAKAO_REST_KEY and (optional, 12/18)
+#      AGODA_SITE_ID, AGODA_API_KEY, AGODA_ENDPOINT lines of
 #      /etc/seoks/secrets.env to /run/seoks-travel/ (owner seoks-travel, 0400). Values are never printed.
 #   3. systemd: seoks-travel-mcp.service (127.0.0.1:8850), seoks-travel-key.path watches secrets.env
 #   4. Caddy: backup -> block 'travel.seoks.app, travel-api.3-34-169-45.sslip.io' (443 only) -> validate -> reload
@@ -36,11 +37,11 @@ id $U
 say "2/5 key helper"
 cat > /usr/local/sbin/seoks-travel-key <<'KEOF'
 #!/bin/sh
-# copy only DATA_GO_KR_KEY and KAKAO_REST_KEY to /run/seoks-travel (0400 seoks-travel). Never prints values.
+# copy only the travel keys (TourAPI, Kakao, optional Agoda) to /run/seoks-travel (0400 seoks-travel). Never prints values.
 D=/run/seoks-travel; S=/etc/seoks/secrets.env
 umask 077
 mkdir -p "$D"; chown seoks-travel:seoks-travel "$D"; chmod 750 "$D"
-for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
+for N in DATA_GO_KR_KEY KAKAO_REST_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
   V=$(sed -n "s/^$N=//p" "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
   T=$(mktemp "$D/.k.XXXXXX"); printf '%s' "$V" > "$T"; chown seoks-travel:seoks-travel "$T"; chmod 400 "$T"
   if [ -f "$D/$N" ] && cmp -s "$T" "$D/$N"; then rm -f "$T"; else mv -f "$T" "$D/$N"; fi
@@ -51,6 +52,9 @@ chmod 755 /usr/local/sbin/seoks-travel-key
 /usr/local/sbin/seoks-travel-key
 for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: EMPTY (add with: sudo seoks-secret $N)"
+done
+for N in AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
+  [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: not set (optional - agoda_rates stays hidden until AGODA_SITE_ID and AGODA_API_KEY are set)"
 done
 
 say "3/5 systemd units"
