@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.2.0'
+NAME, VERSION = 'seoks-travel', '2.3.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -298,9 +298,18 @@ def tool_kakao_route(a):
         raise ToolError('no_route', f"길을 찾지 못했습니다: {r.get('result_msg', '')}")
     s = r.get('summary') or {}
     legs = [{'minutes': round((x.get('duration') or 0) / 60), 'km': round((x.get('distance') or 0) / 1000, 1)} for x in (r.get('sections') or [])]
-    return {'source': '카카오모빌리티 길찾기(자동차, 지금 교통 기준)', 'minutes': round((s.get('duration') or 0) / 60),
-            'km': round((s.get('distance') or 0) / 1000, 1), 'toll_won': (s.get('fare') or {}).get('toll', 0), 'legs': legs,
-            'at': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST')}
+    out = {'source': '카카오모빌리티 길찾기(자동차, 지금 교통 기준)', 'minutes': round((s.get('duration') or 0) / 60),
+           'km': round((s.get('distance') or 0) / 1000, 1), 'toll_won': (s.get('fare') or {}).get('toll', 0), 'legs': legs,
+           'at': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST')}
+    if a.get('path'):   # 지도에 실제 도로를 그리려고 — 구간마다 [위도, 경도] 목록, 너무 길면 솎는다
+        paths = []
+        for sec in (r.get('sections') or []):
+            v = [c for road in (sec.get('roads') or []) for c in (road.get('vertexes') or [])]
+            pts = [[round(v[i + 1], 5), round(v[i], 5)] for i in range(0, len(v) - 1, 2)]
+            step = max(1, len(pts) // 100)
+            paths.append(pts[::step] + ([pts[-1]] if pts and (len(pts) - 1) % step else []))
+        out['paths'] = paths
+    return out
 
 
 # ───────── 행정안전부 숙박업 인허가(영업 중인지) ─────────
@@ -471,7 +480,7 @@ TOOLS = [
      {'type': 'object', 'properties': {'query': {'type': 'string'}, 'lat': {'type': 'number'}, 'lng': {'type': 'number'},
                                        'radius_m': {'type': 'integer'}, 'size': {'type': 'integer'}}, 'required': ['query']}),
     ('kakao_route', '카카오모빌리티 자동차 길찾기 — 걸리는 분·거리·통행료, 들르는 곳(최대 5)마다 구간 시간. 결과는 저장하지 않는다.', tool_kakao_route,
-     {'type': 'object', 'properties': {'origin': POINT, 'destination': POINT, 'waypoints': {'type': 'array', 'items': POINT, 'maxItems': 5}},
+     {'type': 'object', 'properties': {'origin': POINT, 'destination': POINT, 'waypoints': {'type': 'array', 'items': POINT, 'maxItems': 5}, 'path': {'type': 'boolean', 'description': 'true면 실제 도로 좌표(구간별)를 함께'}},
       'required': ['origin', 'destination']}),
     ('lodging_status', '행정안전부 숙박업 인허가 — 숙소 이름으로 영업 중인지(영업·휴업·폐업), 인허가일, 도로명 주소, 전화. addr_hint로 시군 이름을 주면 그 주소만. 기본은 폐업 뺌.', tool_lodging_status,
      {'type': 'object', 'properties': {'name': {'type': 'string'}, 'addr_hint': {'type': 'string', 'description': '예: 통영, 서귀포시'},
@@ -975,6 +984,7 @@ def app_get(handler, path):
             with _store_lock:
                 _merge_results()
                 docs = _store_read()
+            _refire_pending(docs)
         except ToolError as e:
             handler._send(503, {'error': e.code, 'message': str(e)}); return True
         handler._send(200, {'docs': docs})
@@ -1003,6 +1013,30 @@ def _course_file(k, v):
 
 ROUTINE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server', 'routine.json')
 _fired = {}
+_tries = {}
+# 예약 작업의 지침 칸이 짧아도 되게, 깨울 때 할 일을 통째로 함께 보낸다(12/18 석스님이 API로 깨우는 예약 작업을 새로 만듦)
+ROUTINE_HOWTO = """[여행 코스 요청 <id>] 석스님 「우리 가족 여행 지도」(travel.seoks.app)의 코스 요청 하나를 처리한다. 한국어로만 생각하고 쓰고, 묻지 말고 끝까지 한다.
+1. 아래 [요청 JSON]의 prompt 칸(가족이 다녀온 여행 기록·조건·규칙·출력 형식·숙소)을 그대로 따른다. angles 칸의 다섯 성격마다 코스 한 개씩, 모두 다섯 개를 짜고 다섯 코스끼리 장소가 겹치지 않게 한다. 장소가 지금 영업하는지·운영 시간은 웹 검색으로 확인하고, 확실하지 않은 곳은 넣지 않는다. 좌표는 소수 4자리. Seoks MCP 연결(관광공사 tour_*, 카카오 kakao_place·kakao_route, 행안부 lodging_status)이 있으면 장소 좌표·이동 시간·숙소 확인에 쓴다.
+2. 결과는 JSON 하나: {"id":"<id>","region":"<요청 region>","nights":<요청 nights>,"courses":[{"title":"","area":"","why":"","days":[{"day":1,"stops":[{"name":"","lat":0,"lng":0,"note":"","drive_min":0}]}],"tip":"","stay":"","stays":[{"night":1,"name":"","tour_id":null,"kind":"","addr":"","room":"","why":"","check":"","price":"","lat":0,"lng":0,"url":""}]}, … 5개]}. JSON이 올바른지 스스로 확인한다.
+3. 구글 드라이브 연결로 폴더 「AI/여행 지도/코스 결과」를 search_files로 찾고, create_file로 그 폴더(parentId)에 제목 res_<id>.json, contentMimeType application/json, disableConversionToGoogleType true, textContent에 그 JSON을 올린다. 같은 이름이 이미 있으면 다시 만들지 않는다. 드라이브 연결이 없으면 "드라이브 연결 없음"이라고만 남기고 끝낸다.
+4. 가족 기록·사진·이름은 결과 파일 말고 다른 곳(깃허브, 메일, 다른 폴더)에 쓰지 않는다. 드라이브 파일은 지우지 않는다. 키·비밀번호는 어디에도 쓰지 않는다. 끝나면 요청 id와 코스 제목만 한 줄로 남긴다."""
+
+
+def _refire_pending(docs):
+    """결과가 70분 넘게 안 온 요청은 다시 깨운다(요청마다 세 번까지)."""
+    now = time.time()
+    for k, v in list((docs or {}).items()):
+        if not k.startswith('crq_'):
+            continue
+        rid = k[4:]
+        if _tries.get(rid, 0) >= 3 or now - _fired.get(rid, 0) < 4200:
+            continue
+        try:
+            at = json.loads((v or {}).get('json') or '{}').get('at') or 0
+        except ValueError:
+            continue
+        if _fired.get(rid) or now - at / 1000 > 4200:
+            threading.Thread(target=_fire_routine, args=(rid, v), daemon=True).start()
 
 
 def _fire_routine(rid, v):
@@ -1017,12 +1051,12 @@ def _fire_routine(rid, v):
     if not tok or not r or time.time() - _fired.get(rid, 0) < 600:
         return
     _fired[rid] = time.time()
+    _tries[rid] = _tries.get(rid, 0) + 1
     try:
         q = json.loads((v or {}).get('json') or '{}')
     except ValueError:
         return
-    text = ('[여행 코스 요청 ' + rid + '] 아래 요청 하나만 처리해라(드라이브 「AI/여행 지도/저장한 코스」의 crq_' + rid + '.json과 같다).\n'
-            + json.dumps(q, ensure_ascii=False))[:60000]
+    text = (ROUTINE_HOWTO.replace('<id>', rid) + '\n\n[요청 JSON]\n' + json.dumps(q, ensure_ascii=False))[:60000]
     body = json.dumps({'text': text}).encode()
     try:
         req = urllib.request.Request(f'https://api.anthropic.com/v1/claude_code/routines/{r}/fire', data=body, method='POST', headers={

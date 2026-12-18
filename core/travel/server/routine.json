@@ -1,1 +1,1 @@
-{"routine_id": "trig_01CxV3ev5YyrNrmeyjgwBAsb", "name": "여행 코스 짜기 (가족 여행 지도)", "note": "id만 — 깨우는 토큰은 서버 금고 TRAVEL_ROUTINE_TOKEN"}
+{"routine_id": "trig_019m2QripZsaxZygDo9XszVK", "name": "여행 코스 짜기", "note": "12/18 석스님이 만든 API로 깨우는 예약 작업. id만 — 깨우는 토큰은 서버 금고 TRAVEL_ROUTINE_TOKEN. 할 일은 깨울 때 글(ROUTINE_HOWTO)로 함께 보낸다"}
