@@ -45,7 +45,7 @@ cat > /usr/local/sbin/seoks-travel-key <<'KEOF'
 D=/run/seoks-travel; S=/etc/seoks/secrets.env
 umask 077
 mkdir -p "$D"; chown seoks-travel:seoks-travel "$D"; chmod 750 "$D"
-for N in DATA_GO_KR_KEY KAKAO_REST_KEY KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT ANTHROPIC_API_KEY ANTHROPIC_API_KEY_B; do
+for N in DATA_GO_KR_KEY KAKAO_REST_KEY KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT ANTHROPIC_API_KEY ANTHROPIC_API_KEY_B TRAVEL_ROUTINE_TOKEN; do
   V=$(sed -n "s/^$N=//p" "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
   T=$(mktemp "$D/.k.XXXXXX"); printf '%s' "$V" > "$T"; chown seoks-travel:seoks-travel "$T"; chmod 400 "$T"
   if [ -f "$D/$N" ] && cmp -s "$T" "$D/$N"; then rm -f "$T"; else mv -f "$T" "$D/$N"; fi
@@ -57,6 +57,7 @@ chmod 755 /usr/local/sbin/seoks-travel-key
 for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: EMPTY (add with: sudo seoks-secret $N)"
 done
+[ -s /run/seoks-travel/TRAVEL_ROUTINE_TOKEN ] && echo "TRAVEL_ROUTINE_TOKEN: set (course requests wake the scheduled task at once)" || echo "TRAVEL_ROUTINE_TOKEN: EMPTY (course requests wait for the hourly run; add with: sudo seoks-secret TRAVEL_ROUTINE_TOKEN)"
 [ -s /run/seoks-travel/ANTHROPIC_API_KEY ] && echo "ANTHROPIC_API_KEY: set (course/stay recommendations in the app)" || echo "ANTHROPIC_API_KEY: EMPTY (app recommendations stay off)"
 for N in KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: not set (optional - agoda_rates stays hidden until AGODA_SITE_ID and AGODA_API_KEY are set)"
@@ -114,6 +115,34 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UEOF
+  # saved course sets (app 'crs_' docs) -> files here (seoks-travel:seoks-travel 2770; the Drive job runs as seoks with group seoks-travel) -> Drive every 30 min
+  CD=/var/lib/seoks-travel-courses
+  mkdir -p "$CD/res"; chown seoks-travel:seoks-travel "$CD" "$CD/res"; chmod 2770 "$CD" "$CD/res"
+  cat > /etc/systemd/system/seoks-travel-courses.service <<UEOF
+[Unit]
+Description=Travel course queue and saved courses <-> Drive
+
+[Service]
+Type=oneshot
+User=seoks
+Group=seoks-travel
+UMask=0007
+Environment=HOME=/srv/seoks/home
+TimeoutStartSec=10min
+ExecStart=/usr/bin/python3 -I $HUB/core/travel/server/photo_inbox.py --courses
+UEOF
+  cat > /etc/systemd/system/seoks-travel-courses.timer <<'UEOF'
+[Unit]
+Description=Travel course queue <-> Drive every 2 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+AccuracySec=20s
+
+[Install]
+WantedBy=timers.target
+UEOF
   PHOTOS_OK=1
 else
   echo "photo inbox: user seoks or rclone missing - skipped"; PHOTOS_OK=0
@@ -134,7 +163,7 @@ RuntimeDirectoryMode=0750
 RuntimeDirectoryPreserve=yes
 StateDirectory=seoks-travel
 ExecStartPre=+/usr/local/sbin/seoks-travel-key
-ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private --inbox /var/lib/seoks-travel-inbox
+ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private --inbox /var/lib/seoks-travel-inbox --courses /var/lib/seoks-travel-courses
 Restart=always
 RestartSec=3
 # restart every 6h so hub code updates are picked up
@@ -143,6 +172,7 @@ MemoryMax=200M
 Nice=5
 NoNewPrivileges=yes
 ProtectSystem=strict
+ReadWritePaths=-/var/lib/seoks-travel-courses
 ProtectHome=yes
 PrivateTmp=yes
 CapabilityBoundingSet=
@@ -192,6 +222,7 @@ UEOF
 systemctl daemon-reload
 systemctl enable --now seoks-travel-sync.timer >/dev/null
 [ "${PHOTOS_OK:-0}" = 1 ] && systemctl enable --now seoks-travel-photos.timer >/dev/null && systemctl start --no-block seoks-travel-photos.service && echo "photo inbox: first run started (journalctl -u seoks-travel-photos)"
+[ "${PHOTOS_OK:-0}" = 1 ] && systemctl enable --now seoks-travel-courses.timer >/dev/null && echo "course queue <-> Drive: timer on (2 min)"
 systemctl enable --now seoks-travel-key.path >/dev/null
 systemctl enable seoks-travel-mcp >/dev/null
 systemctl restart seoks-travel-mcp

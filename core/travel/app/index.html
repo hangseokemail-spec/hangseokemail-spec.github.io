@@ -364,7 +364,7 @@ const SEED=(window.__TRAVEL__&&window.__TRAVEL__.seed)||[];
 const CITIES=[];   /* 카카오맵에 지명이 있어 따로 안 씀 */
 
 /* ───────── 상태 ───────── */
-const S={trips:[...SEED],notes:{},wishes:[],userTrips:[],prefs:{locked:false},db:null,uid:null,assets:null,sample:null};
+const S={courseSets:[],curSet:null,trips:[...SEED],notes:{},wishes:[],userTrips:[],prefs:{locked:false},db:null,uid:null,assets:null,sample:null};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Math.round(n)||0).toLocaleString('ko-KR')+'원';
@@ -657,12 +657,33 @@ function sheetRec(){
    <div class="row2"><div class="field"><label>출발지</label><input id="rf" value="원주"></div><div class="field"><label>아이 나이</label><input id="ra" placeholder="예: 초등학생 둘"></div></div>
    <div class="field"><label>꼭 넣고 싶은 것</label><div class="chips" id="rp">${['아이 체험','공연','동물','바다','실내','맛집','수영장','걷기 적게','회 먹기'].map(x=>`<button class="chip" data-rp="${x}">${x}</button>`).join('')}</div></div>
    <div class="field"><label>더 바라는 것</label><textarea id="rx" placeholder="예: 한 번 이동은 40분 안, 숙소는 한 곳에서 2박"></textarea></div>
-   <button class="btn" id="rgo">코스 다섯 개 받아 보기</button> <span class="note" id="rst"></span>
+   <div id="rsaved"></div>
+   <button class="btn" id="rgo">코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" title="Claude API로 지금 바로 받습니다(사용료가 듭니다)">즉시 받기</button> <span class="note" id="rst"></span>
+   <p class="note">기본은 요청을 올려 두면 Claude가 한 시간 안에 짜서 드라이브에 저장합니다. 급할 때만 '즉시 받기'(API).</p>
    <div id="rsteps"></div><div id="rout"></div>`;
   $$('#rp .chip,#rpu .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
-  $('#rgo').onclick=recommend;
+  $('#rgo').onclick=()=>recommend(false);$('#rnow').onclick=()=>recommend(true);
+  $('#rr').oninput=drawSaved;drawSaved();
   if(lastCourses)drawCourses(lastCourses);
 }
+/* 받은 코스 저장(12/18 석스님 "한번 받은 코스를 저장하고 다시 쓰게 하자.. 저장은 구글 드라이브에") —
+   서버 기록(crs_…)에 두고, 서버가 30분마다 드라이브 AI/여행 지도/저장한 코스로 복사한다. 같은 지역을 다시 물으면 저장본을 먼저 보인다. */
+const rnorm=x=>String(x||'').replace(/\s+/g,'').replace(/[(),·.]/g,'');
+function savedFor(region){const r=rnorm(region);if(!r||r==='어디든국내우선')return [];
+  return (S.courseSets||[]).filter(x=>{const q=rnorm(x.region);return q&&(q===r||q.includes(r)||r.includes(q))})}
+function setLabel(x){const d=new Date(x.at);return `${x.region} ${x.nights}박 · ${d.getMonth()+1}월 ${d.getDate()}일에 받음 · 코스 ${(x.courses||[]).length}개`}
+function showSet(x){S.curSet=x;lastCourses=x.courses||[];drawCourses(lastCourses);
+  const r=$('#rst');if(r)r.textContent=`저장해 둔 코스를 보여 드려요(${setLabel(x)}).`;
+  const o=$('#rgo');if(o){o.textContent='새로 요청하기';o.onclick=()=>recommend(false,true)}}
+function saveSet(){const x=S.curSet;if(!x)return;x.courses=lastCourses;put('crs_'+x.id,{json:JSON.stringify(x)})}
+function drawSaved(){const box=$('#rsaved');if(!box)return;const v=$('#rr')?$('#rr').value:'';
+  const hit=savedFor(v),rest=(S.courseSets||[]).filter(x=>!hit.includes(x)).slice(0,6);
+  const wait=(S.courseReqs||[]).map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
+  if(!hit.length&&!rest.length&&!wait){box.innerHTML='';return}
+  box.innerHTML=(wait?`<div class="field"><label>Claude가 짜는 중</label><ul class="note">${wait}</ul></div>`:'')+(hit.length||rest.length?`<div class="field"><label>${hit.length?'이 지역에서 저장해 둔 코스':'저장해 둔 코스'}</label><div class="chips"></div></div>`:'');
+  if(!hit.length&&!rest.length)return;
+  const ch=$('.chips',box);
+  for(const x of [...hit,...rest]){const b=document.createElement('button');b.className='chip'+(hit.includes(x)?' on':'');b.textContent=setLabel(x);b.onclick=()=>{$('#rr').value=x.region;showSet(x)};ch.appendChild(b)}}
 function contextForClaude(){
   const lines=[];
   for(const t of allTrips()){const n=noteOf(t.id);
@@ -674,9 +695,8 @@ function contextForClaude(){
   if(S.wishes.length)lines.push('가고 싶은 곳: '+S.wishes.map(w=>w.name+(w.tags&&w.tags.length?'('+w.tags.join('/')+')':'')).join(', '));
   return lines.join('\n');
 }
-async function recommend(){
-  const sample=S.sample||(S.sample=await claude.use('sample').catch(()=>null));
-  if(!sample){$('#rst').textContent='이 화면에서는 Claude에게 물을 수 없습니다.';return}
+async function recommend(now,skipSaved){
+  if(!now&&!skipSaved){const hit=savedFor($('#rr')&&$('#rr').value);if(hit.length){showSet(hit[0]);return}}
   const C=recCond(), {nights,when,region,from,wants}=C, extra=C.extra==='없음'?'':C.extra;
   const prompt=`너는 한국 가족의 여행 코스를 짜 주는 사람이다. 아래 가족이 실제로 다녀온 여행 기록과 후기, 가고 싶은 곳을 보고 이 가족 취향에 맞는 코스 5개를 제안해라.
 
@@ -703,9 +723,16 @@ ${contextForClaude()}
 
 JSON만 출력해라. 다른 글은 쓰지 마라. 형식:
 {"courses":[{"title":"코스 이름(15자 안)","area":"지역","why":"이 가족에게 맞는 이유 두 문장","days":[{"day":1,"stops":[{"name":"장소","lat":0,"lng":0,"note":"한 줄","drive_min":0}]}],"tip":"한 줄 팁","stay":"숙소 잡기 좋은 동네: 까닭 한 줄"}]}`;
+  if(!now){   /* 기본: 대기열 — 서버 기록 crq_ → 드라이브 → 1시간마다 도는 Claude 예약 작업(구독)이 짜서 드라이브에 결과 → 서버가 저장 코스로 */
+    const q={id:Date.now().toString(36),at:Date.now(),status:'wait',region:C.region,nights:C.nights,purpose:C.purpose,angles:REC_ANGLES,cond:C,prompt};
+    S.courseReqs=[...(S.courseReqs||[]),q];put('crq_'+q.id,{json:JSON.stringify(q)});drawSaved();
+    $('#rst').textContent='요청을 올렸습니다. Claude가 한 시간 안에 코스 다섯 개를 짜서 드라이브에 저장하면 여기 「저장해 둔 코스」에 뜹니다. 창을 닫아도 됩니다.';
+    return}
+  const sample=S.sample||(S.sample=await claude.use('sample').catch(()=>null));
+  if(!sample){$('#rst').textContent='이 화면에서는 Claude에게 물을 수 없습니다.';return}
   /* 다섯 개를 한 답에 받으면 잘려 읽지 못했다 → 코스마다 따로 부르되(12/18 석스님 "ㅇㅇ 그러자") 다섯을 동시에 부른다.
      코스마다 성격을 미리 나눠 주고, 다른 코스의 성격도 알려 겹치지 않게 하며, 받은 뒤 같은 장소는 먼저 받은 코스에만 남긴다. */
-  $('#rgo').disabled=true;$('#rout').innerHTML='';lastCourses=[];
+  $('#rgo').disabled=true;$('#rnow').disabled=true;$('#rout').innerHTML='';lastCourses=[];
   const st=REC_ANGLES.map((a,i)=>({t:`${i+1}번 코스 · ${a}`,st:'now',sub:'짜는 중'}));
   const show=()=>{const e=$('#rsteps');if(e)e.innerHTML=stepsHtml(st)};
   let stop='',done=0;
@@ -734,7 +761,9 @@ JSON만 출력해라. 다른 글은 쓰지 마라. 형식:
     }));
   }finally{
     $('#rst').textContent=(stop==='ai_error'||stop==='no_key')?`서버 추천이 멈췄습니다(${window.__recErr||'오류'}). 잠시 뒤 다시 눌러 주세요.`:stop==='not_granted'?'Claude 사용을 허락하지 않아 추천을 받을 수 없습니다.':stop==='rate_limited'?`${lastCourses.length}개를 받았고, 사용량이 잠시 막혔습니다. 조금 뒤 다시 눌러 주세요.`:lastCourses.length?`${lastCourses.length}개를 받았습니다.`+(lastCourses.length<REC_ANGLES.length?' 못 받은 코스는 다시 누르면 새로 짭니다.':''):'답을 읽지 못했습니다. 한 번 더 눌러 주세요.';
-    $('#rgo').disabled=false;
+    $('#rgo').disabled=false;$('#rgo').textContent='코스 다섯 개 받아 보기';$('#rgo').onclick=()=>recommend(false);$('#rnow').disabled=false;
+    if(lastCourses.length){S.curSet={id:Date.now().toString(36),at:Date.now(),region:C.region,nights:C.nights,purpose:C.purpose,courses:lastCourses};
+      S.courseSets=[S.curSet,...(S.courseSets||[])];saveSet();drawSaved()}
   }
 }
 const REC_ANGLES=['아이가 몸으로 해 보는 체험이 중심','바다·산·숲 같은 자연이 중심','그 지역 맛집과 시장이 중심','역사·과학처럼 보고 배우는 곳이 중심','비가 와도 괜찮은 실내와 쉼이 중심'];
@@ -869,7 +898,7 @@ JSON만 출력해라. 형식:
         catch(e){S.lodgeOff=1;break}}
       const n0=c.stays.length;c.stays=c.stays.filter(st=>!(st.license&&st.license.open===false));c.stayClosed=n0-c.stays.length}
     c.staySrc=(r.sources||[]).filter(x=>safeUrl(x.url)).slice(0,6);
-    drawStays(c,d);btn.textContent='숙소 다시 찾기';
+    drawStays(c,d);saveSet();btn.textContent='숙소 다시 찾기';
   }catch(e){
     box.innerHTML='<p class="note"></p>';
     $('p',box).textContent=e&&e.code==='not_granted'?'Claude 사용을 허락하지 않아 숙소를 찾을 수 없습니다.':e&&e.code==='rate_limited'?'잠시 뒤에 다시 눌러 주세요.':'답을 읽지 못했습니다. 한 번 더 눌러 주세요.';
@@ -951,7 +980,7 @@ JSON만 출력해라. 형식:
     const txt=(r.text||'').replace(/^[\s\S]*?(\{)/,'$1').replace(/\}[^}]*$/,'}');
     const data=JSON.parse(txt);
     c.plan={days:(data.days||[]).filter(x=>x&&Array.isArray(x.items)),warn:(data.warn||[]).slice(0,5)};
-    drawPlan(c,d);
+    drawPlan(c,d);saveSet();
     if(!S.mcpOff&&!S.kakaoOff){btn.textContent='카카오 길찾기로 이동 시간 맞추는 중';try{await routePlan(c,C)}catch(e){}drawPlan(c,d)}
     btn.textContent='시간표 다시 짜기';
   }catch(e){
@@ -1121,10 +1150,10 @@ async function connect(){
     const uid=await user.id();if(!uid)return;S.db=db;S.uid=uid;
     db.collection('data/users/'+uid).onSnapshot(snap=>{
       if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
-      const w=[],u=[];
+      const w=[],u=[],cs=[],rq=[];
       for(const d of snap.docs){const id=d.id,v=d.data();let o;try{o=JSON.parse(v.json)}catch{continue}
-        if(id.startsWith('note_'))S.notes[id.slice(5)]=o;else if(id.startsWith('wish_'))w.push(o);else if(id.startsWith('trip_'))u.push(o);else if(id==='prefs')S.prefs=o}
-      S.wishes=w.sort((a,b)=>a.at-b.at);S.userTrips=u;applyLock();drawTrips();drawPlaces();drawWishes();zoomRules();
+        if(id.startsWith('note_'))S.notes[id.slice(5)]=o;else if(id.startsWith('wish_'))w.push(o);else if(id.startsWith('trip_'))u.push(o);else if(id.startsWith('crs_'))cs.push(o);else if(id.startsWith('crq_'))rq.push(o);else if(id==='prefs')S.prefs=o}
+      S.wishes=w.sort((a,b)=>a.at-b.at);S.userTrips=u;S.courseSets=cs.sort((a,b)=>b.at-a.at);S.courseReqs=rq.filter(q=>!cs.some(x=>x.id===q.id));if(sheetKind==='rec')drawSaved();applyLock();drawTrips();drawPlaces();drawWishes();zoomRules();
       if(sheetKind==='wish')sheetWish();
     },()=>{});
   }catch{}

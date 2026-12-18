@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.1.0'
+NAME, VERSION = 'seoks-travel', '2.2.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -973,12 +973,105 @@ def app_get(handler, path):
             handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
         try:
             with _store_lock:
+                _merge_results()
                 docs = _store_read()
         except ToolError as e:
             handler._send(503, {'error': e.code, 'message': str(e)}); return True
         handler._send(200, {'docs': docs})
         return True
     return False
+
+
+def _course_file(k, v):
+    """저장한 코스 한 묶음을 --courses 폴더에 파일로(서버 seoks 사용자가 30분마다 드라이브로 복사). 실패해도 기록은 그대로."""
+    base = CFG.get('courses')
+    if not base or not os.path.isdir(base):
+        return
+    p = os.path.join(base, k + '.json')
+    try:
+        if v is None:
+            if os.path.exists(p):
+                os.remove(p)
+            return
+        o = json.loads((v or {}).get('json') or '{}')
+        with open(p + '.tmp', 'w', encoding='utf-8') as f:
+            json.dump(o, f, ensure_ascii=False, indent=1)
+        os.replace(p + '.tmp', p)
+    except (OSError, ValueError):
+        pass
+
+
+ROUTINE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server', 'routine.json')
+_fired = {}
+
+
+def _fire_routine(rid, v):
+    """코스 요청(crq_)이 오면 Claude 예약 작업 「여행 코스 짜기」를 바로 깨운다(구독 세션 — API 사용료 아님).
+    토큰 TRAVEL_ROUTINE_TOKEN(석스님이 예약 작업 설정에서 만들어 금고에 넣음)이 없으면 아무것도 안 하고, 1시간마다 도는 실행이 줍는다."""
+    tok = key('TRAVEL_ROUTINE_TOKEN')
+    try:
+        with open(ROUTINE_FILE, encoding='utf-8') as f:
+            r = json.load(f).get('routine_id') or ''
+    except (OSError, ValueError):
+        r = ''
+    if not tok or not r or time.time() - _fired.get(rid, 0) < 600:
+        return
+    _fired[rid] = time.time()
+    try:
+        q = json.loads((v or {}).get('json') or '{}')
+    except ValueError:
+        return
+    text = ('[여행 코스 요청 ' + rid + '] 아래 요청 하나만 처리해라(드라이브 「AI/여행 지도/저장한 코스」의 crq_' + rid + '.json과 같다).\n'
+            + json.dumps(q, ensure_ascii=False))[:60000]
+    body = json.dumps({'text': text}).encode()
+    try:
+        req = urllib.request.Request(f'https://api.anthropic.com/v1/claude_code/routines/{r}/fire', data=body, method='POST', headers={
+            'Authorization': 'Bearer ' + tok, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01',
+            'content-type': 'application/json'})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            print('routine fired', rid, resp.status, flush=True)
+    except Exception as e:
+        print('routine fire failed', rid, type(e).__name__, getattr(e, 'code', ''), flush=True)
+
+
+def _merge_results():
+    """드라이브 「코스 결과」에서 내려받은 res_<id>.json → 저장 코스 crs_<id>로 옮기고 요청 crq_<id>를 지운다. _store_lock 안에서 부른다."""
+    base = os.path.join(CFG.get('courses') or '', 'res')
+    try:
+        names = [x for x in os.listdir(base) if x.startswith('res_') and x.endswith('.json')]
+    except OSError:
+        return
+    d, changed = None, []
+    for n in names:
+        rid = n[4:-5]
+        if not re.fullmatch(r'[A-Za-z0-9_\-]{1,60}', rid):
+            continue
+        if d is None:
+            d = _store_read()
+        if 'crs_' + rid in d:
+            continue
+        try:
+            with open(os.path.join(base, n), encoding='utf-8') as f:
+                res = json.load(f)
+            cs = [c for c in (res.get('courses') or []) if isinstance(c, dict) and c.get('days')][:5]
+        except (OSError, ValueError, AttributeError):
+            continue
+        if not cs:
+            continue
+        try:
+            q = json.loads((d.get('crq_' + rid) or {}).get('json') or '{}')
+        except ValueError:
+            q = {}
+        st = {'id': rid, 'at': int(time.time() * 1000), 'region': q.get('region') or res.get('region') or '', 'nights': q.get('nights') or res.get('nights') or 0,
+              'purpose': q.get('purpose') or '', 'by': '예약 작업', 'courses': cs}
+        d['crs_' + rid] = {'json': json.dumps(st, ensure_ascii=False)}
+        d.pop('crq_' + rid, None)
+        changed.append(rid)
+    if changed:
+        _store_write(d)
+        for rid in changed:
+            _course_file('crs_' + rid, d['crs_' + rid])
+            _course_file('crq_' + rid, None)
 
 
 def _body(handler, cap):
@@ -1069,6 +1162,10 @@ def app_write(handler, method, path):
             else:
                 handler._send(405, {'error': 'method'}); return True
             _store_write(d)
+            if k.startswith(('crs_', 'crq_')):
+                _course_file(k, d.get(k))
+            if k.startswith('crq_') and method == 'PUT':
+                threading.Thread(target=_fire_routine, args=(k[4:], d.get(k)), daemon=True).start()
         except ToolError as e:
             handler._send(503, {'error': e.code, 'message': str(e)}); return True
         handler._send(200, {'ok': True}); return True
@@ -1198,6 +1295,7 @@ def main():
     CFG['state'] = get('--state')
     CFG['private'] = get('--private', '/var/lib/seoks-travel/private')
     CFG['inbox'] = get('--inbox', '/var/lib/seoks-travel-inbox')
+    CFG['courses'] = get('--courses', '/var/lib/seoks-travel-courses')
     if CFG['state']:
         os.makedirs(CFG['state'], exist_ok=True)
     _load_count()

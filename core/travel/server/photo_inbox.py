@@ -221,8 +221,29 @@ def shrink(raw, dst):
     return False
 
 
+def courses_to_drive(src='/var/lib/seoks-travel-courses'):
+    """코스 대기열·저장 코스(서버 파일) → 드라이브 AI/여행 지도/저장한 코스, 드라이브 AI/여행 지도/코스 결과 → 서버 res/.
+    2분마다(타이머). 드라이브 쪽 파일은 지우지 않는다(보관)."""
+    up, down = REMOTE + 'AI/여행 지도/저장한 코스', REMOTE + 'AI/여행 지도/코스 결과'
+    if not os.path.isdir(src):
+        log('코스 폴더 없음'); return
+    mark = os.path.join(src, 'res', '.made')
+    if not os.path.exists(mark):
+        rc('mkdir', up, check=False); rc('mkdir', down, check=False)
+        os.makedirs(os.path.dirname(mark), exist_ok=True); open(mark, 'w').close()
+    if any(x.endswith('.json') for x in os.listdir(src)):
+        r = rc('copy', src, up, '--max-depth', '1', '--include', '*.json', check=False)
+        if r.returncode:
+            log('올리기 실패', r.stderr.decode(errors='replace')[-200:])
+    r = rc('copy', down, os.path.join(src, 'res'), '--include', 'res_*.json', '--ignore-existing', check=False)
+    if r.returncode:
+        log('결과 받기 실패', r.stderr.decode(errors='replace')[-200:])
+
+
 def main():
     a = sys.argv[1:]
+    if '--courses' in a:
+        courses_to_drive(); return
     out = a[a.index('--out') + 1] if '--out' in a else '/var/lib/seoks-travel-inbox'
     dry = '--dry' in a
     os.makedirs(os.path.join(out, 'photos'), exist_ok=True)
