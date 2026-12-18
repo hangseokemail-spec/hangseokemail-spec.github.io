@@ -68,6 +68,7 @@
 |---|---|---|
 | seoks-handover | 작업을 멈출 때마다 인수 카드 | `core/b/skills/seoks-handover/SKILL.md` |
 | grill-me | 그릴해줘·계획 캐묻기 | `core/b/skills/grill-me/SKILL.md` |
+| seoks-design | 화면·게임·표지·문서를 만들거나 고칠 때 — 디자인 우선, 월 1회 트렌드 노트, Opus·Neon 급 협의체·검수(12/18 석스님 "모든 것들의 우선 순위에 디자인") | `core/skills/seoks-design/SKILL.md` |
 | seoks-character-sheet | 캐릭터 만들어줘·주인공·보스·마스코트·캐릭터 디자인 — 모델시트(4~5칸)→표정시트(3×3) 먼저, 이후 모든 그림은 시트 참조(12/4 선생님 결정) | `core/b/skills/seoks-character-sheet/SKILL.md` |
 
 
