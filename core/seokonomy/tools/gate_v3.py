@@ -38,17 +38,17 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 
 TABS = ('week', 'depth', 'cross', 'core', 'next', 'study')   # 공부(study)는 12/17 석스님 '길목 옆에 공부 탭' — 맨 끝
-OPTIONAL = ('calls',)
-NAMES = {'week': ('한 주',), 'depth': ('깊이',), 'cross': ('겹쳐 읽기',), 'core': ('세 산업',), 'next': ('길목', '다음 물결'), 'study': ('공부',), 'calls': ('말과 숫자',)}
+OPTIONAL = ('calls', 'ask')   # ask = 석스님 요청 특집(12/18 석스님 '지정한 건 탭을 하나 더 만들어서 따로') — 공부 앞
+NAMES = {'week': ('한 주',), 'depth': ('깊이',), 'cross': ('겹쳐 읽기',), 'core': ('세 산업',), 'next': ('길목', '다음 물결'), 'study': ('공부',), 'calls': ('말과 숫자',), 'ask': ('특집',)}
 BLOCKS = ('p', 'h', 'pair', 'box', 'table', 'flow', 'list', 'est', 'quote', 'watch', 'src')
 TITLE_HARD, TITLE_SOFT = (14, 34), (22, 30)
 LEN = {   # final.md 3절·규칙-v3 1절 표 — (하한, 상한)
     'week.column': (2200, 2800), 'week.column.thin': (800, 2200), 'week.changed': (420, 480), 'week.box': (200, 340),
-    'depth': (3000, 4000), 'cross': (5000, 7500), 'study': (2500, 3500),   # 겹쳐 읽기는 12/13 15:22 '리포트를 다시 안 읽어도 될 만큼' — 넓힘
+    'depth': (3000, 4000), 'cross': (5000, 7500), 'study': (2500, 3500), 'ask': (4000, 7500),   # 겹쳐 읽기는 12/13 15:22 '리포트를 다시 안 읽어도 될 만큼' — 넓힘
 }
 HARD_LO, HARD_HI = 0.70, 1.30
 EST_MAX = 0.30
-NEED_EST = ('week', 'depth', 'cross', 'next', 'study')
+NEED_EST = ('week', 'depth', 'cross', 'next', 'study', 'ask')
 OVL_SENT = 0.30        # 4어절 겹침 문장 문턱(final.md 7절 6)
 OVL_TAB_FAIL = 0.50    # 탭 겹친 문장 몫 — 셀렉션 '일간지 재탕(겹치는 문장이 절반)'
 PAIR_WARN, PAIR_FAIL = 0.50, 0.80
@@ -191,6 +191,8 @@ def check_structure(doc, r):
         r.add('note', '①구조', 'tabs.study', '공부 탭 없음 — 목요일 초고가 없으면 쉰다(SPEC 3-7)')
     if 'calls' in ids:
         r.add('note', '①구조', 'tabs.calls', '말과 숫자는 새 실적 설명회가 한 주 4건 이상일 때만 연다')
+    if 'ask' in ids and ids.index('ask') < max(ids.index(x) for x in ids if x in ('week', 'depth', 'cross', 'core', 'next', 'calls')):
+        r.add('fail', '①구조', 'tabs.ask', '특집은 길목·말과 숫자 뒤, 공부 앞')
     r.stats['mode'] = 'thin' if thin else 'regular'
     for t in tabs:
         if not isinstance(t, dict):
@@ -421,7 +423,7 @@ def check_length(doc, r, sat):
                 lo, hi = LEN['week.box']
                 if not (lo <= n <= hi):
                     r.add('warn', '⑤분량', 'week.숫자로 본 한 주', f'{n}자 — 약 260자')
-        elif tid in ('depth', 'cross', 'study'):
+        elif tid in ('depth', 'cross', 'study', 'ask'):
             judge(f'{tid}.본문', pe, LEN[tid])
         if tid == 'study':
             if not any(b.get('t') == 'table' for b in bl):
@@ -479,7 +481,7 @@ def check_overlap(doc, r, sat, eds=None):
     nums = doc.get('nums') or {}
     st = {}
     for t in doc.get('tabs') or []:
-        if not isinstance(t, dict) or t.get('id') not in ('week', 'depth', 'cross', 'core', 'next', 'calls', 'study'):
+        if not isinstance(t, dict) or t.get('id') not in ('week', 'depth', 'cross', 'core', 'next', 'calls', 'study', 'ask'):
             continue
         tid = t['id']
         n_s = n_ovl = n_pair = n_pair_hit = n_fresh = n_newnum = 0

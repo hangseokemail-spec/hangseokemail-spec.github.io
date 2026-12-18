@@ -2,7 +2,7 @@
 
 이 문서는 **무엇을 어떤 순서로 돌리나**(명령·경로·시각)만 적는다. 만드는 규칙은 모두 `core/seokonomy/SPEC.md`, 계정·예약·서버 작업은 `core/seokonomy/PLAN.md`, 자리별 지시는 `core/seokonomy/prompts/editor.md`·`writer.md`·`study.md`·`chief.md`. 원고는 v3(JSON `"v": 3`, 탭 여섯 — 공부는 목요일 초고를 붙임, 원문 꼬리표 `[@…]`)만 만든다. 한국어로만.
 
-> **옛 지시문 읽는 법(12/18 전략실)**: A ⑥(trig_018KTJx51h7bf5LKdXeCziQQ)·A ⑤(trig_01K2HjP8eEc9yDMUjQd8aazx) 예약 지시문은 v2 시절 글이라 '5-1절'·'주간지의 결'·`depth.indepth`·`predict.py`·`numfill.py`·'잠금 칸(내 장부)'을 말한다. 그 말은 무시하고 ⑥은 **3절+5절**, ⑤는 **4절+5절**을 한다. 원고는 v3만. 석스님 지정 원고(1절)가 있으면 그 탭 주제·결론은 바꾸지 않는다.
+> **옛 지시문 읽는 법(12/18 전략실)**: 12/18 이전 A ⑥·⑤ 예약 지시문이 '5-1절'·'주간지의 결'·`depth.indepth`·`predict.py`·`numfill.py`·'잠금 칸(내 장부)'을 말하면 무시하고 ⑥은 **3절+5절**, ⑤는 **4절+5절**을 한다. 원고는 v3만.
 
 경로 머리: `<토>` = 그 주 토요일(YYYY-MM-DD), `<토8>` = YYYYMMDD, `W` = `write_root`(실전 `core/seokonomy/hold/<토>/`, 시험 `core/brief/rehearsal/<토>/`).
 
@@ -28,7 +28,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | 참고 일감 결과 | 허브 `core/agents/tasks/out/<토8>-gem-sk-miss.*`·`<토8>-gem-sk-contra.*`(토 06:50) | 기다리지 않음 |
 | 그록 X 묶음 | 허브 `core/agents/grokchat/x/<그 주 날짜>.md`·`.json`(`use: true`인 날만) | 건너뜀 |
 | 그 주 일간지 | 허브 `core/brief/editions/<화~토>.json` — 겹치지 않게 보는 용도 | — |
-| **석스님 지정 원고** | 허브 `core/seokonomy/week/<토>-pin-<탭id>.json`(전략실이 석스님 지시로 미리 쓴 탭 원고 — `why`·`how`·`tab`·`nums`·`gloss`·`keep`·`week_watch`) | 없으면 건너뜀. **있으면 그 탭 주제는 고르기에서 바꾸지 않는다** — `how`대로 넣고 관문·문장 검사만 맞춘다(12/18 석스님 지시, FEEDBACK 21번) |
+| **특집(석스님 지정)** | 허브 `core/seokonomy/week/<토>-ask.json`(전략실이 석스님 지시로 미리 쓴 `ask` 탭 — SPEC 3-8) | 없으면 건너뜀. 있으면 정규 탭과 **따로** 붙이고(2절 5번), 정규 탭 주제는 평소대로 고르되 특집과 같은 주제는 고르지 않는다(12/18 석스님, FEEDBACK 21번) |
 | 장부 | `core/seokonomy/questions.jsonl`·`principles.json`·`map.json`·`score/ledger.jsonl`·`select.json` | — |
 
 원문은 깊이석만 확인한다(실적 설명회 녹취·분기 보고서·공시, 3~5회). 원장·유료·글로벌 리서치는 숫자와 우리 말 요지만, 출처는 회사·날짜만.
@@ -39,7 +39,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 2. **고르기 08:35~09:05**(편집장 — `prompts/editor.md` ①) → `core/seokonomy/week/<토>-pick.json`. 쉼이면 여기서 끝(`rest_line`).
 3. **쓰기 09:05~10:30**(두 하위 자리 동시): 편집장 `prompts/editor.md` ② → `week/<토>-editor.json` · 깊이석 `prompts/writer.md` ① → `week/<토>-writer.json`.
 4. **맞검수 10:30~10:45**: `week/<토>-grade-editor.json`·`-grade-writer.json`.
-5. **마무리 1차 10:45~11:00**(`prompts/chief.md` ①) → `W/seokonomy.json` + `week/<토>-chief.json`. 엮은 뒤 공부 초고 붙이기 `python3 core/seokonomy/tools/study_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 공부 없이, 드라이브 초고면 `--draft <경로>`), 그리고 5절 검사 차례 1~4·6·7.
+5. **마무리 1차 10:45~11:00**(`prompts/chief.md` ①) → `W/seokonomy.json` + `week/<토>-chief.json`. 엮은 뒤 특집 붙이기 `python3 core/seokonomy/tools/ask_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 특집 없는 주) → 공부 초고 붙이기 `python3 core/seokonomy/tools/study_merge.py W/seokonomy.json --sat <토>`(끝 코드 1이면 공부 없이, 드라이브 초고면 `--draft <경로>`), 그리고 5절 검사 차례 1~4·6·7.
 6. **페이블 채점**:
    ```
    python3 core/seokonomy/tools/judge_v3.py prompt W/seokonomy.json --sat <토>      # → check/judge-fable-<토>.prompt.md
@@ -54,6 +54,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 cd <허브> && git pull --rebase -q && python3 core/brief/tools/today.py --slot weekly        # 일요일이면 W = hold/<어제 토>/
 python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --ttl 100        # 1이면 다른 세션이 하는 중 — 끝
 ```
+0. 특집 파일(`week/<토>-ask.json`)이 있는데 대기판에 `ask` 탭이 없으면 `ask_merge.py`로 붙인다.
 1. 대기판이 없으면(1차 실패) 재료로 한 주(짧은 칼럼)와 길목만 — 얇은 호로 06:30까지.
 2. **채점 합치기**: `python3 core/seokonomy/tools/judge_v3.py read --sat <토> || true` → `python3 core/seokonomy/tools/judge_v3.py combine --sat <토>`. revise면 items로 한 번 고쳐 쓰고 관문 → 페이블만 다시 → `combine --sat <토> --round 2`. 그래도 아래면 얇은 호.
 3. **바깥 결과 읽기**(있는 것만, 기다리지 않음): 드라이브 「뮤즈결과_…」·Dot 반론(연합 모임 폴더·지휘 우편함 `[결과:muse]`·`[결과:dot]`), 참고 일감 `core/agents/tasks/out/<토8>-gem-sk-*`. 반영은 `prompts/chief.md` ② 그대로(고치기만).

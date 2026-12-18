@@ -136,7 +136,7 @@ def screen(date):
 
 def write_readme(rows):
     rows = sorted(rows, key=lambda r: r['date'])[-8:]
-    tabs = ['week', 'depth', 'cross', 'core', 'next', 'study']
+    tabs = ['week', 'depth', 'cross', 'core', 'next', 'ask', 'study']
     L = ['# 석코노미 평가 기록 — 최근 호 나란히',
          '',
          '`core/seokonomy/tools/eval_v3.py`가 호마다 같은 잣대로 잰 것(토큰 0). **주중에는 이것을 보고 로직을 바꾸지 않는다** — 주말 점검에서 석스님이 판단한다. 규칙 원본은 `core/seokonomy/SPEC.md`.',

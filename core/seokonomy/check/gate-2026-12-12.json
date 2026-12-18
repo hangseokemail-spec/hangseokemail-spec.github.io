@@ -5,37 +5,42 @@
   {
    "rule": "④keep",
    "where": "keep.checks",
-   "why": "확인 거리 4개 — 2~3개로 줄인다"
+   "why": "확인 거리 5개 — 2~3개로 줄인다"
   },
   {
    "rule": "⑤분량",
    "where": "week.칼럼",
-   "why": "2,042자 — 2,200~2,800자"
+   "why": "2,910자 — 2,200~2,800자"
   },
   {
    "rule": "⑤분량",
-   "where": "week.blocks[10].rows[2]",
-   "why": "when '다음 실적 발표' — 날짜(숫자)가 없음. 언제 판가름 나는지 날짜로"
+   "where": "depth.본문",
+   "why": "4,091자 — 3,000~4,000자"
   },
   {
-   "rule": "⑤분량",
-   "where": "cross.blocks[17].rows[1]",
-   "why": "when '매주' — 날짜(숫자)가 없음. 언제 판가름 나는지 날짜로"
+   "rule": "⑧탭 사이",
+   "where": "cl_n445",
+   "why": "같은 숫자 키가 core·depth에 — 넷앱 재고 전년 대비 증가 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
   },
   {
-   "rule": "⑤분량",
-   "where": "cross.blocks[17].rows[2]",
-   "why": "when '몇 달 안(시점 미정)' — 날짜(숫자)가 없음. 언제 판가름 나는지 날짜로"
+   "rule": "⑧탭 사이",
+   "where": "fx2_essd_q4",
+   "why": "같은 숫자 키가 depth·week에 — 기업용 SSD 4분기 계약값 상승 전망(전 분기 대비) (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
   },
   {
-   "rule": "⑤분량",
-   "where": "core.blocks[8].rows[0]",
-   "why": "when '매주 금요일 종가, 다음 다섯 번' — 날짜(숫자)가 없음. 언제 판가름 나는지 날짜로"
+   "rule": "⑧탭 사이",
+   "where": "fx2_nand_23m",
+   "why": "같은 숫자 키가 core·week에 — 128Gb MLC 범용 낸드 계약값이 처음 내린 것이 몇 달 만인지 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
   },
   {
-   "rule": "⑤분량",
-   "where": "core.blocks[28].rows[1]",
-   "why": "when '같은 실적' — 날짜(숫자)가 없음. 언제 판가름 나는지 날짜로"
+   "rule": "⑧탭 사이",
+   "where": "n13",
+   "why": "같은 숫자 키가 core·week에 — 하이일드 스프레드 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "n14",
+   "why": "같은 숫자 키가 core·week에 — 하이일드 스프레드 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
   },
   {
    "rule": "⑧탭 사이",
@@ -54,75 +59,100 @@
   },
   {
    "rule": "⑧탭 사이",
+   "where": "n47",
+   "why": "같은 숫자 키가 core·week에 — 서버 D램 현물 앞선 고점 대비 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "n52",
+   "why": "같은 숫자 키가 core·week에 — 설비투자÷영업현금(최근 분기) (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "n53",
+   "why": "같은 숫자 키가 core·week에 — 설비투자÷영업현금(직전 분기) (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "n54",
+   "why": "같은 숫자 키가 core·week에 — 하이일드 스프레드 지켜보는 선 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "n56",
+   "why": "같은 숫자 키가 core·week에 — 대만 공급망 열아홉 회사 매출 전년비 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "n60",
+   "why": "같은 숫자 키가 core·week에 — 사이버보안 기업 매출 성장 중앙값 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "nx_n505",
+   "why": "같은 숫자 키가 core·next에 — 슈퍼마이크로 내년 주당순이익 추정 30일 변화 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "nx_n508",
+   "why": "같은 숫자 키가 core·next에 — 샌디스크 넉 주 초과 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "pt_n427",
+   "why": "같은 숫자 키가 core·week에 — 구글 클라우드 매출 증가율(3분기) (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "rp_n426",
+   "why": "같은 숫자 키가 cross·next에 — 미국 전력망 연결 대기 발전·저장 설비 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "rp_n432",
+   "why": "같은 숫자 키가 cross·week에 — CCC 등급 가산금리(1,125bp) (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
+   "where": "rp_n437",
+   "why": "같은 숫자 키가 cross·week에 — 세일즈포스 AI 수주 증가율 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
+  },
+  {
+   "rule": "⑧탭 사이",
    "where": "wk_n213",
    "why": "같은 숫자 키가 depth·week에 — 범용 낸드 11월 계약값 한 달 하락폭 (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
   },
   {
    "rule": "⑧탭 사이",
-   "where": "2027-01-28",
-   "why": "같은 날짜 확인 거리가 4탭(core·cross·depth·week) — 묻는 것이 다를 때만, 최대 셋"
+   "where": "wk_n215",
+   "why": "같은 숫자 키가 core·cross·week에 — 연준 기준금리(12/10 한국 시각 만장일치 인상 뒤) (한쪽에서 빼거나 한쪽은 두 문장 안으로)"
   },
   {
    "rule": "⑥일간지",
    "where": "week",
-   "why": "4어절 겹침 60%: 칩을 빌리는 값은 오르는데 AI 서비스 값은 내린다."
-  },
-  {
-   "rule": "⑥일간지",
-   "where": "week",
-   "why": "4어절 겹침 88%: 인텔은 메모리 값이 너무 올라 PC 수요가 내년까지 약할 것이라고 했다."
-  },
-  {
-   "rule": "⑥일간지",
-   "where": "week",
-   "why": "4어절 겹침 60%: 자체 칩은 설계에 몇 년이 걸리고 큰돈이 든다."
-  },
-  {
-   "rule": "⑥일간지",
-   "where": "week",
-   "why": "4어절 겹침 33%: 델은 분기 보고서에 공급사에 현금을 미리 맡길 수 있다는 문장을 새로 넣었다."
-  },
-  {
-   "rule": "⑥일간지",
-   "where": "week",
-   "why": "4어절 겹침 50%: 도이치뱅크는 마이크론 추정을 낮추면서도 D램 부족이 2028년까지 간다는 판단은 거두지 않았다."
-  },
-  {
-   "rule": "⑥일간지",
-   "where": "week",
-   "why": "같은 회사+같은 숫자 문장 5/9(56%)가 그 주 일간지에도 있음"
-  },
-  {
-   "rule": "⑥일간지",
-   "where": "core",
-   "why": "4어절 겹침 31%: 시스코는 새 기준을 맞추려면 1,000억 달러 이상의 낡은 네트워크 장비를 바꿔야 한다고 추정했다는 이야기도 전해진다."
+   "why": "4어절 겹침 58%: 같은 주 인텔은 메모리 값이 너무 올라 PC 수요가 내년까지 약할 것이라고 했다[8]."
   }
  ],
  "notes": [
   {
+   "rule": "①구조",
+   "where": "tabs.study",
+   "why": "공부 탭 없음 — 목요일 초고가 없으면 쉰다(SPEC 3-7)"
+  },
+  {
    "rule": "③숫자",
-   "where": "{{wk_n213}} tabs[0].blocks[2].short",
+   "where": "{{wk_n213}} tabs[0].blocks[3].text",
    "why": "numlink 경고 ② 수준/변화: 수준 값(8.0%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
   },
   {
    "rule": "③숫자",
-   "where": "{{wk_n212}} tabs[0].blocks[4].text",
+   "where": "{{wk_n212}} tabs[0].blocks[5].text",
    "why": "numlink 경고 ② 수준/변화: 수준 값(50%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
   },
   {
    "rule": "③숫자",
-   "where": "{{wk_n213}} tabs[0].blocks[5].text",
-   "why": "numlink 경고 ② 수준/변화: 수준 값(8.0%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
-  },
-  {
-   "rule": "③숫자",
-   "where": "{{dp_n319}} tabs[1].blocks[0].text",
+   "where": "{{dp_n319}} tabs[1].blocks[2].text",
    "why": "numlink 경고 ② 수준/변화: 수준 값(6.8%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
-  },
-  {
-   "rule": "③숫자",
-   "where": "{{dp_n307}} tabs[1].blocks[1].short",
-   "why": "numlink 경고 ② 수준/변화: 수준 값(1억 5,000만 달러)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
   },
   {
    "rule": "③숫자",
@@ -131,18 +161,63 @@
   },
   {
    "rule": "③숫자",
-   "where": "{{wk_n213}} tabs[1].blocks[8].short",
+   "where": "{{dp_n307}} tabs[1].blocks[3].text",
+   "why": "numlink 경고 ③ 지표: label 지표 매출 ↔ 문장 지표 이익률"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{dp_n307}} tabs[1].blocks[5].short",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(1억 5,000만 달러)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{dp_n307}} tabs[1].blocks[7].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(1억 5,000만 달러)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n213}} tabs[1].blocks[12].short",
    "why": "numlink 경고 ② 수준/변화: 수준 값(8.0%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
   },
   {
    "rule": "③숫자",
-   "where": "{{wk_n213}} tabs[1].blocks[9].text",
+   "where": "{{wk_n213}} tabs[1].blocks[13].text",
    "why": "numlink 경고 ② 수준/변화: 수준 값(8.0%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
   },
   {
    "rule": "③숫자",
-   "where": "{{rp_n434}} tabs[2].blocks[16].text",
+   "where": "{{cr2_jpm_semi}} tabs[2].blocks[4].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(30%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{rp_n434}} tabs[2].blocks[11].text",
    "why": "numlink 경고 ② 수준/변화: 수준 값(27.1%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{cr2_bkr_drop}} tabs[2].blocks[11].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(10.5%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{cr2_cien_price}} tabs[2].blocks[13].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(한 자릿수 후반에서 10%대 후반~20% 초반)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{cr2_pimco_hy5}} tabs[2].blocks[20].text",
+   "why": "numlink 경고 ② 단위: 문맥 낱말이 %p 값을 기대하는데 값은 약 5%(%)"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{cr2_crm_crpo}} tabs[2].blocks[26].text",
+   "why": "numlink 경고 ③ 지표: label 지표 수주 ↔ 문장 지표 매출"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{fx_hc_ret}} tabs[4].blocks[27].rows[0].else",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(16%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
   }
  ],
  "stats": {
@@ -152,68 +227,68 @@
    "suggest": 0
   },
   "numbers": {
-   "places": 258,
-   "keys": 187,
-   "nums": 187,
+   "places": 398,
+   "keys": 276,
+   "nums": 280,
    "undefined": 0,
    "numlink_fail": 0,
-   "numlink_warn": 9
+   "numlink_warn": 16
   },
   "keep": {
-   "checks": 4,
+   "checks": 5,
    "new": 5
   },
   "length": {
    "week": {
-    "p": 1827,
-    "est": 215,
-    "reader": 3329,
-    "est_share": 0.11,
-    "p_share": 0.55,
+    "p": 2447,
+    "est": 463,
+    "reader": 5950,
+    "est_share": 0.16,
+    "p_share": 0.41,
     "est_n": 1,
-    "column": 2042,
-    "changed": 469,
-    "box": 302
+    "column": 2910,
+    "changed": 475,
+    "box": 318
    },
    "depth": {
-    "p": 2822,
-    "est": 316,
-    "reader": 5326,
-    "est_share": 0.1,
-    "p_share": 0.53,
+    "p": 3731,
+    "est": 360,
+    "reader": 5645,
+    "est_share": 0.09,
+    "p_share": 0.66,
     "est_n": 1
    },
    "cross": {
-    "p": 2687,
-    "est": 567,
-    "reader": 5278,
-    "est_share": 0.17,
-    "p_share": 0.51,
-    "est_n": 2
+    "p": 5896,
+    "est": 1016,
+    "reader": 7919,
+    "est_share": 0.15,
+    "p_share": 0.74,
+    "est_n": 4
    },
    "core": {
-    "p": 3473,
-    "est": 560,
-    "reader": 6204,
-    "est_share": 0.14,
-    "p_share": 0.56,
+    "p": 2410,
+    "est": 508,
+    "reader": 3738,
+    "est_share": 0.17,
+    "p_share": 0.64,
     "est_n": 2
    },
    "next": {
-    "p": 2197,
-    "est": 709,
-    "reader": 6344,
-    "est_share": 0.24,
-    "p_share": 0.35,
+    "p": 2318,
+    "est": 771,
+    "reader": 7329,
+    "est_share": 0.25,
+    "p_share": 0.32,
     "est_n": 3
    }
   },
   "time": {
    "range": "2026-12-06~2026-12-12",
-   "this_week_sentences": 15
+   "this_week_sentences": 10
   },
   "cross_tab": {
-   "shared_keys": 4
+   "shared_keys": 22
   },
   "overlap": {
    "editions": [
@@ -225,14 +300,14 @@
    ],
    "tabs": {
     "week": {
-     "sent": 79,
-     "overlap": 5,
-     "rate": 0.063,
-     "pair_sent": 9,
-     "pair_in_brief": 5,
-     "pair_rate": 0.556,
-     "fresh_pairs": 4,
-     "new_num_sent": 5
+     "sent": 114,
+     "overlap": 1,
+     "rate": 0.009,
+     "pair_sent": 22,
+     "pair_in_brief": 8,
+     "pair_rate": 0.364,
+     "fresh_pairs": 14,
+     "new_num_sent": 11
     },
     "depth": {
      "sent": 105,
@@ -242,37 +317,37 @@
      "pair_in_brief": 0,
      "pair_rate": 0.0,
      "fresh_pairs": 2,
-     "new_num_sent": 7
+     "new_num_sent": 9
     },
     "cross": {
-     "sent": 100,
+     "sent": 135,
      "overlap": 0,
      "rate": 0.0,
-     "pair_sent": 11,
+     "pair_sent": 21,
      "pair_in_brief": 1,
-     "pair_rate": 0.091,
-     "fresh_pairs": 10,
-     "new_num_sent": 14
+     "pair_rate": 0.048,
+     "fresh_pairs": 20,
+     "new_num_sent": 26
     },
     "core": {
-     "sent": 121,
-     "overlap": 1,
-     "rate": 0.008,
-     "pair_sent": 16,
-     "pair_in_brief": 2,
-     "pair_rate": 0.125,
-     "fresh_pairs": 14,
-     "new_num_sent": 14
-    },
-    "next": {
-     "sent": 112,
+     "sent": 58,
      "overlap": 0,
      "rate": 0.0,
-     "pair_sent": 3,
+     "pair_sent": 10,
+     "pair_in_brief": 1,
+     "pair_rate": 0.1,
+     "fresh_pairs": 9,
+     "new_num_sent": 11
+    },
+    "next": {
+     "sent": 128,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 7,
      "pair_in_brief": 0,
      "pair_rate": 0.0,
-     "fresh_pairs": 3,
-     "new_num_sent": 10
+     "fresh_pairs": 7,
+     "new_num_sent": 19
     }
    }
   },
@@ -283,15 +358,15 @@
    },
    "⑤분량": {
     "fail": 0,
-    "warn": 6
+    "warn": 2
    },
    "⑥일간지": {
     "fail": 0,
-    "warn": 7
+    "warn": 1
    },
    "⑧탭 사이": {
     "fail": 0,
-    "warn": 5
+    "warn": 22
    }
   }
  },
