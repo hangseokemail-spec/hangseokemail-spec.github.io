@@ -22,7 +22,7 @@ PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼�
     (r'브리프|brief|풍향|wind|turnpts', '석스 브리프'), (r'nova|노바', 'Nova'), (r'점선면', '점선면 개편'),
     (r'13f|guru|구루', '구루들의 생각'), (r'wealth|자산|포트|port', '자산관리사'), (r'rival|council|협의체|brain', '협의체'),
 ]
-KIND = [(r'노래|음악|작곡|수노|suno|영상|쇼츠|music|video', 'media'), (r'학교|수업|평가|출제|생기부|세특|교무|학생|공문|법률', 'school'),
+KIND = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'), (r'노래|음악|작곡|수노|suno|영상|쇼츠|music|video', 'media'), (r'학교|수업|평가|출제|생기부|세특|교무|학생|공문|법률', 'school'),
         (r'code|코드|rv-|review|검토', 'code'), (r'조사|research|source|수집|gaps|빈칸|chain|customs|events', 'research'),
         (r'polish|윤문|글|write|잡지|summary|요약|번역|qa|풀이', 'write'), (r'그림|image|cover|표지', 'art'),
         (r'council|협의|rival|회의', 'meet'), (r'data|숫자|수치|xbrl|10k|dram|sheet', 'archive')]

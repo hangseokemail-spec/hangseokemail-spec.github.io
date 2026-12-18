@@ -23,16 +23,16 @@ const ROOMS = [
   { id: 'lounge', name: '휴게실', r: 1, c: 1, side: 'L', seats: [[.36, .5], [.38, .7], [.52, .8], [.66, .72], [.7, .52], [.52, .42], [.24, .32], [.78, .3], [.22, .84], [.82, .88], [.45, .6], [.6, .6], [.3, .6], [.75, .65]] },
   { id: 'write', name: '편집실', r: 1, c: 2, side: 'R', seats: [[.28, .45], [.74, .58], [.5, .66], [.5, .35]] },
   { id: 'art', name: '그림방', r: 2, c: 0, side: 'L', seats: [[.3, .38], [.56, .58], [.38, .78], [.7, .35]] },
-  { id: 'school', name: '교무실', r: 2, c: 1, side: 'R', seats: [[.35, .45], [.65, .45], [.3, .72], [.68, .74]] },   // 12/18 석스님 "실제로 내가 주로 하는 일" — 학교 업무·수업·평가·법률
+  { id: 'broadcast', name: '방송실', r: 2, c: 1, side: 'R', seats: [[.35, .45], [.65, .45], [.3, .72], [.68, .74]] },   // 12/18 석스님 "전체 공지는 거기서" — 모든 계정에 전달·공지(교무실 자리, 학교 일은 편집실)
   { id: 'media', name: '음악·영상실', r: 2, c: 2, side: 'R', seats: [[.32, .45], [.66, .42], [.5, .7], [.25, .76]] },   // 노래(수노)·영상
 
 ];
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
-const KROOM = { code: 'dev', research: 'research', write: 'write', art: 'art', archive: 'research', meet: 'meet', deliver: 'desk', lead: 'lead', school: 'school', media: 'media' };
-const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상' };
+const KROOM = { code: 'dev', research: 'research', write: 'write', art: 'art', archive: 'research', meet: 'meet', deliver: 'desk', lead: 'lead', school: 'write', media: 'media', broadcast: 'broadcast' };
+const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', broadcast: '방송·공지' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
-const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'write', 'art', 'school', 'media'];
+const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'write', 'art', 'broadcast', 'media'];
 const MCOL = ['#e8775a', '#d9a035', '#7a6ee0', '#3a9bd1', '#4fae7b', '#5b7bd9', '#c85fa0', '#2fa59a', '#8a7c70', '#b5644a', '#6a9a3a', '#d65a5a', '#9a6ad6', '#3a8a9b'];
 const mcol = id => { const i = roster.findIndex(m => m.id === id); return id === 'me' ? '#f2c14e' : MCOL[(i < 0 ? 0 : i) % MCOL.length]; };
 
@@ -98,6 +98,7 @@ function poseOf(c, st) {   // 일의 종류·상태 → 동작
   if (s !== 'work') return 'idle';
   if (REVIEW.test(t)) return 'check';
   if (st.kind === 'media') return /영상|쇼츠|촬영|뮤비|video|film/i.test(t) ? 'film' : 'sing';
+  if (st.kind === 'broadcast') return 'teach';
   if (st.kind === 'school') return /채점|평가|시험|출제|생기부|세특|성적/.test(t) ? 'grade' : 'teach';
   return { art: 'draw', research: 'read', archive: 'read', meet: 'talk', lead: 'talk', deliver: 'carry' }[st.kind] || 'type';
 }

@@ -261,15 +261,21 @@ def overlay(L, st):
 
 BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy'}
 BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
-BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media'}
+BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media', 'broadcast'}
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|password|비밀번호\s*[:=])', re.I)
-BEAT_GUESS = [(r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
+BEAT_GUESS = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'),
+              (r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
               (r'학교|수업|평가|출제|시험지|생기부|세특|업무분장|교무|과학부|학생|담임|공문|연수|변호사|법률|법적|규정', 'school'),
               (r'회의|협의|논의|상의|council|meet', 'meet'), (r'그림|이미지|표지|캐릭터|디자인|일러스트|image|cover|art', 'art'),
               (r'조사|검색|찾아|리서치|research|자료 ?수집|출처', 'research'), (r'정리|목록|장부|데이터|수치|숫자|표 |시트|archive|data', 'archive'),
               (r'글|원고|요약|번역|편지|문서|기사|교정|write|doc', 'write'), (r'대장|배정|쪼개|지휘|lead', 'lead'),
               (r'코드|개발|버그|서버|배포|화면|앱|code|fix|deploy', 'code')]
 _hits = {}
+
+
+def _bk(x):
+    """예전에 다른 방으로 적힌 줄도 전체 전달·공지 글이면 방송실로(12/18 석스님)."""
+    return 'broadcast' if re.search(BEAT_GUESS[0][0], (x.get('task') or '') + ' ' + (x.get('project') or ''), re.I) else x.get('kind')
 
 
 def beat(L, body, ip=''):
@@ -360,7 +366,7 @@ def _beats_into(L, st, nowt):
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: x['at'])
         b = act[-1] if act else max(bs, key=lambda x: x['at'])
-        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': x['kind'], 'since': x['at']} for x in reversed(act[:-1])]
+        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at']} for x in reversed(act[:-1])]
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
@@ -369,7 +375,7 @@ def _beats_into(L, st, nowt):
         st_now = b['state']
         if b.get('step') == 'done' and (nowt - _ts(b['at'])).total_seconds() < 90:
             st_now = 'deliver'   # 끝내면 결과를 창구에 내려놓고(90초) 곧장 휴게실로
-        m.update({'state': st_now, 'kind': 'deliver' if st_now == 'deliver' else b['kind'], 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
+        m.update({'state': st_now, 'kind': 'deliver' if st_now == 'deliver' else _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': max(m.get('last') or '', b['at']), 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
