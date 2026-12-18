@@ -79,7 +79,7 @@
     {
       "id": "people",
       "name": "사람",
-      "note": "나와 우리의 결을 읽는 성향 검사, 그리고 그 결로 고르게 조를 짜는 학교판."
+      "note": "나와 우리의 결을 읽는 성향 검사, 그 결로 고르게 조를 짜는 학교판, 그리고 우리 가족 성장 앨범."
     },
     {
       "id": "bio",
@@ -511,6 +511,32 @@
         "sub": "학생들의 결을 보고 조를 짜요",
         "foot": "검사는 한 번, 조는 활동마다"
       }
+    },
+    {
+      "id": "album",
+      "name": "성장 앨범",
+      "kind": "비공개 · 가족 앨범",
+      "desc": "아이들 사진·영상을 연도·나이·아이별로, 장소는 지도 핀으로 모아 보는 가족 앨범 (석스님만)",
+      "group": "always",
+      "tab": "people",
+      "url": "https://claude.ai/artifact/QrzGu4P1a8teaoSzmFCrgQ",
+      "accent": "#c68568",
+      "added": "2026-12-18",
+      "noAI": true,
+      "source": {
+        "type": "static",
+        "label": "연도 · 나이 · 장소",
+        "title": "비공개 · 석스님만",
+        "cover": "/icons/album-cover.webp",
+        "summary": "흩어진 가족 사진을 아이별·나이별로 나란히 놓고 지도 핀으로 장소를 되짚게 해, 같은 나이 때 모습을 한 화면에서 견줘 봐요."
+      },
+      "statusText": "언제든 열어 볼 수 있어요",
+      "cover": {
+        "style": "plain",
+        "lock": true
+      },
+      "read": "12/18 석스님 요청(프로젝트 「아이들의 성장 앨범」). 표지는 힉스필드·제미나이·GPT 시안 셋 중 GPT 기획+GPT Image 2.6 그림(실제 인물 없음). 잠긴 앱 — 카드·표지에 아이 이름·사진·장소 쓰지 않음. 주소는 지금 앨범 샘플(claude.ai 아티팩트, 석스님 계정만 열림) — 서버 앨범 주소가 생기면 바꿈.",
+      "summaryTone": "해요체"
     },
     {
       "id": "dangol",
