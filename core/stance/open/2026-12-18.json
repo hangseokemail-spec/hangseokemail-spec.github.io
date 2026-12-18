@@ -1,0 +1,38 @@
+{
+ "day": "2026-12-18",
+ "checked_at": "2026-12-19T08:11+09:00",
+ "moves": {
+  "S&P500": {
+   "sym": "^GSPC",
+   "date": "2026-12-18",
+   "close": 7301.330078,
+   "prev": 7196.600098,
+   "chg": 1.46
+  },
+  "나스닥100": {
+   "sym": "^NDX",
+   "date": "2026-12-18",
+   "close": 27826.761719,
+   "prev": 27406.289062,
+   "chg": 1.53
+  }
+ },
+ "why": [
+  "토요일 정기(포트 협의체 앞)"
+ ],
+ "earn_big": [],
+ "radar_wait": [],
+ "mode": "full",
+ "decide_at": "2026-12-19T09:06+09:00",
+ "ids": {
+  "gpt": "20261218-stance-gpt",
+  "gemini": "20261218-stance-gemini",
+  "muse": "20261218-stance-muse"
+ },
+ "asked_at": "2026-12-19T08:11+09:00",
+ "paths": {
+  "gpt": "core/agents/tasks/out/20261218-stance-gpt.gpt.json",
+  "gemini": "core/agents/tasks/out/20261218-stance-gemini.gemini.json",
+  "muse": "core/agents/muse/out/m-20261218-stance-muse.md"
+ }
+}
