@@ -15,9 +15,10 @@
 import json, os, re, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '1.1.0'
+NAME, VERSION = 'seoks-travel', '1.2.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
+LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
 KAKAO_LOCAL = 'https://dapi.kakao.com/v2/local/search/keyword.json'
 KAKAO_NAVI = 'https://apis-navi.kakaomobility.com/v1/directions'
 AGODA_DEFAULT = 'http://affiliateapi7643.agoda.com/affiliateservice/lt_v1'   # Affiliate Lite API V2.0 문서의 주소(https는 담당자 요청)
@@ -25,7 +26,7 @@ AGODA_SORT = ['Recommended', 'PriceAsc', 'PriceDesc', 'StarRatingDesc', 'StarRat
               'BusinessTravellerReviewScore', 'CouplesReviewScore', 'SoloTravllersReviewScore', 'FamiliesWithYoungReviewScore',
               'FamiliesWithTeenReviewScore', 'GroupsReviewScore']
 TYPES = {'stay': '32', 'sight': '12', 'food': '39', 'culture': '14', 'leisure': '28', 'festival': '15', 'shop': '38', 'all': ''}
-DAY_CAP = {'tour': 900, 'kakao_place': 3000, 'kakao_route': 1500, 'agoda': 500}   # 관광공사 개발계정 1,000/일보다 아래로
+DAY_CAP = {'tour': 900, 'kakao_place': 3000, 'kakao_route': 1500, 'agoda': 500, 'lodging': 500}   # 관광공사 개발계정 1,000/일보다 아래로
 MIN_CAP = 60
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -297,6 +298,91 @@ def tool_kakao_route(a):
             'at': dt.datetime.now(KST).strftime('%Y-%m-%d %H:%M KST')}
 
 
+# ───────── 행정안전부 숙박업 인허가(영업 중인지) ─────────
+LODGING_OPS = ['/info', '', '/getInfo']   # 문서에 작업 주소가 없어 차례로 시도하고, 맞은 것을 기억한다
+_lodging_op = {'v': None}
+_PICK = {
+    'name': ['BPLC_NM', 'bplcNm', 'bplcnm'],
+    'status': ['DTL_SALS_STTS_NM', 'SALS_STTS_NM', 'dtlStateNm', 'trdStateNm', 'SALS_STTS_CD'],
+    'addr': ['ROAD_NM_ADDR', 'rdnWhlAddr', 'LOTNO_ADDR', 'siteWhlAddr'],
+    'lot_addr': ['LOTNO_ADDR', 'siteWhlAddr'],
+    'permit': ['LCPMT_YMD', 'apvPermYmd'],
+    'closed': ['CLSBIZ_YMD', 'dcbYmd'],
+    'tel': ['TELNO', 'siteTel'],
+    'kind': ['BZSTAT_SE_NM', 'uptaeNm', 'CULT_BZTP_NM'],
+    'rooms_single': ['KSRM_CNT'], 'rooms_double': ['WSRM_CNT'],
+    'updated': ['DAT_UPDT_PNT', 'lastModTs'],
+}
+
+
+def _pick(it, names):
+    for n in names:
+        v = it.get(n)
+        if v not in (None, ''):
+            return str(v).strip()
+    return ''
+
+
+def _find_rows(data):
+    """응답 모양이 문서에 없어, 사업장명(BPLC_NM)이 든 사전 목록을 찾아 돌려준다."""
+    stack = [data]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, list):
+            if x and all(isinstance(r, dict) for r in x) and any(_pick(r, _PICK['name']) for r in x):
+                return x
+            stack.extend(x)
+        elif isinstance(x, dict):
+            if _pick(x, _PICK['name']):
+                return [x]
+            stack.extend(x.values())
+    return []
+
+
+def lodging_call(params):
+    k = key('DATA_GO_KR_KEY')
+    if not k:
+        raise ToolError('no_key', '공공데이터 키(DATA_GO_KR_KEY)가 서버에 없습니다.')
+    spend('lodging')
+    sk = k if '%' in k else urllib.parse.quote(k, safe='')
+    q = urllib.parse.urlencode({'pageNo': 1, 'numOfRows': 100, 'returnType': 'json', **params})
+    last = ''
+    for op in ([_lodging_op['v']] if _lodging_op['v'] is not None else LODGING_OPS):
+        status, data, raw = http_json(LODGING + op + '?serviceKey=' + sk + '&' + q)
+        if status == 200 and isinstance(data, (dict, list)):
+            head = (data.get('response') or {}).get('header') or data.get('header') or {} if isinstance(data, dict) else {}
+            code = str(head.get('resultCode') or '')
+            if code not in ('', '0', '00', '0000', 'INFO-000'):
+                last = f"{code} {head.get('resultMsg', '')}"
+                continue
+            _lodging_op['v'] = op
+            return _find_rows(data)
+        m = re.search(r'<returnAuthMsg>([^<]+)|<resultMsg>([^<]+)|<errMsg>([^<]+)', raw)
+        last = f'HTTP {status} ' + next((g for g in (m.groups() if m else ()) if g), raw[:80])
+    hint = ' — 공공데이터포털에서 「행정안전부_문화_숙박업 조회서비스」 활용신청 승인(보통 1~2시간)이 났는지 확인하세요.' if ('SERVICE' in last.upper() or 'HTTP 40' in last) else ''
+    raise ToolError('lodging_error', scrub(f'숙박업 인허가 응답 오류: {last}{hint}'))
+
+
+def tool_lodging_status(a):
+    name = str(a.get('name') or '').strip()
+    if len(name) < 2:
+        raise ToolError('bad_input', '숙소 이름(name)을 두 글자 이상 넣으세요.')
+    rows = lodging_call({'cond[BPLC_NM::LIKE]': name})
+    hint = str(a.get('addr_hint') or '').strip()
+    out = []
+    for it in rows:
+        r = {k: _pick(it, v) for k, v in _PICK.items()}
+        if hint and hint not in (r['addr'] + ' ' + r['lot_addr']):
+            continue
+        st = r['status']
+        r['open'] = None if not st else (('영업' in st or '정상' in st or st in ('01', '1')) and '폐업' not in st and '휴업' not in st)
+        out.append({k: v for k, v in r.items() if v not in ('', None)})
+    if a.get('open_only', True):
+        out = [r for r in out if r.get('open') is not False]
+    return {'source': '행정안전부 숙박업 인허가(공공데이터포털) — 지자체 인허가 대장 기준, 실제 영업과 다를 수 있음',
+            'query': name, 'items': out[:20], 'total': len(out)}
+
+
 # ───────── 아고다(제휴 Long Tail 검색 API) ─────────
 def agoda_ready():
     return bool(key('AGODA_SITE_ID') and key('AGODA_API_KEY'))
@@ -380,6 +466,9 @@ TOOLS = [
     ('kakao_route', '카카오모빌리티 자동차 길찾기 — 걸리는 분·거리·통행료, 들르는 곳(최대 5)마다 구간 시간. 결과는 저장하지 않는다.', tool_kakao_route,
      {'type': 'object', 'properties': {'origin': POINT, 'destination': POINT, 'waypoints': {'type': 'array', 'items': POINT, 'maxItems': 5}},
       'required': ['origin', 'destination']}),
+    ('lodging_status', '행정안전부 숙박업 인허가 — 숙소 이름으로 영업 중인지(영업·휴업·폐업), 인허가일, 도로명 주소, 전화. addr_hint로 시군 이름을 주면 그 주소만. 기본은 폐업 뺌.', tool_lodging_status,
+     {'type': 'object', 'properties': {'name': {'type': 'string'}, 'addr_hint': {'type': 'string', 'description': '예: 통영, 서귀포시'},
+                                       'open_only': {'type': 'boolean', 'description': '기본 true'}}, 'required': ['name']}),
 ]
 AGODA_TOOL = ('agoda_rates', '아고다 실시간 1박 요금·할인·조식 여부(제휴 Long Tail API). 도시 번호(city_id)로 최대 30곳, 또는 숙소 번호(hotel_ids) 목록으로. 요금은 저장하지 않는다.',
               tool_agoda_rates,
@@ -407,7 +496,7 @@ def rpc(msg):
             'protocolVersion': want if want in PROTOCOLS else PROTOCOLS[0],
             'capabilities': {'tools': {'listChanged': False}},
             'serverInfo': {'name': NAME, 'version': VERSION},
-            'instructions': '한국 여행 자료(관광공사 TourAPI·카카오, 키가 있으면 아고다 요금). 모두 읽기 전용. 관광공사 값은 실시간이 아니고, 아고다 agoda_rates만 실시간 요금이다.'}}
+            'instructions': '한국 여행 자료(관광공사 TourAPI·카카오·행안부 숙박업 인허가, 키가 있으면 아고다 요금). 모두 읽기 전용. 관광공사 값은 실시간이 아니고, 아고다 agoda_rates만 실시간 요금이다.'}}
     if method == 'ping':
         return {'jsonrpc': '2.0', 'id': mid, 'result': {}}
     if method == 'tools/list':
@@ -439,6 +528,7 @@ def health(probe=False):
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
                  ('kakao_place', tool_kakao_place, {'query': '성산일출봉', 'size': 1}),
+                 ('lodging', tool_lodging_status, {'name': '해비치', 'addr_hint': '서귀포', 'open_only': False}),
                  ('kakao_route', tool_kakao_route, {'origin': {'lat': 33.4996, 'lng': 126.5312}, 'destination': {'lat': 33.4614, 'lng': 126.9349}})]
         h['probe'] = {}
         for name, fn, arg in tests:

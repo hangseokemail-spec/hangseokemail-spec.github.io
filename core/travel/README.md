@@ -9,6 +9,7 @@
 | tour_search | 이름·낱말로 찾기 | `searchKeyword2` |
 | tour_detail | 소개·운영 시간·쉬는 날·주차, 숙박이면 체크인·객실 인원·비수기 최저가 | `detailCommon2`·`detailIntro2`·`detailInfo2` |
 | kakao_place | 장소 이름 → 좌표·도로명 주소·전화 | 카카오 로컬 키워드 검색 |
+| lodging_status | 숙소 이름 → 영업·휴업·폐업, 인허가일, 도로명 주소, 전화(시군 이름으로 거르기) | 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124, `apis.data.go.kr/1741000/lodgings`). 같은 `DATA_GO_KR_KEY`로 열림(12/18 석스님 활용신청). 작업 주소가 문서에 없어 `/info`·없음·`/getInfo`를 차례로 시도해 맞은 것을 기억. 하루 500회 |
 | kakao_route | 자동차 길찾기 분·km·통행료, 구간별 | 카카오모빌리티 길찾기(결과 저장 금지 — 캐시하지 않음) |
 | agoda_rates | 실시간 1박 요금·할인율·조식·와이파이·평점(도시 번호로 최대 30곳, 또는 숙소 번호 목록) | 아고다 제휴 Long Tail 검색 API(Affiliate Lite API V2.0). **AGODA_SITE_ID·AGODA_API_KEY가 둘 다 있을 때만 목록에 나옴** — 없으면 조용히 빠짐. 요금 저장 안 함(제휴 약관 4.1.6) |
 
