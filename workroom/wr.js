@@ -223,7 +223,7 @@ function apply(id, st, instant) {
   const prev = c.st; c.st = st;
   const room = roomOf(c, st);
   const pose = poseOf(c, st);
-  c.el.className = 'ch k-' + (st.state || 'off') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '');
+  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '');
   if (prev && c.dest && c.dest.room === room) { c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
@@ -232,6 +232,37 @@ function apply(id, st, instant) {
   const d = { room, x: s.x, y: s.y, pose, run: st.state === 'meet' || st.state === 'deliver', dir: room === 'desk' ? 1 : s.x > tx(RM[room].c) + T / 2 ? -1 : 1 };
   if (instant) { c.path = []; c.dest = d; c.room = room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.el.hidden = false; draw(c); return; }
   go(c, d);
+}
+const REAL = () => Object.values(chars).filter(c => !c.m.clone);
+/* 분신 — 한 계정이 동시에 하는 다른 일마다 그 방에 같은 캐릭터를 하나 더 세운다(12/18 석스님 "그림방에 사람 없는데?").
+   일 하나 = 캐릭터 하나 = 카드 한 줄이라 지도와 카드가 늘 같다. 끝난 분신은 입구로 나가 사라진다. */
+function syncClones(instant) {
+  const want = {};
+  for (const c of REAL()) {
+    if (!['work', 'meet'].includes(c.st.state)) continue;
+    (c.st.also || []).slice(0, 3).forEach(a => {
+      const cid = c.m.id + '~' + (a.project || a.task || '').slice(0, 24);
+      want[cid] = { c, st: { state: 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, src: c.m.name + '의 동시 진행 일' } };
+    });
+  }
+  for (const cid in want) {
+    const { c, st } = want[cid];
+    let k = chars[cid];
+    if (!k) {
+      k = makeChar({ ...c.m, id: cid, clone: true, base: c.m.id, leader: false });
+      k.el.querySelector('.tag').textContent = c.m.name + ' · ' + (st.project || st.task).slice(0, 8);
+      if (!instant) { k.x = c.x; k.y = c.y; }   // 본체 자리에서 갈라져 나감
+    }
+    k.dying = false;
+    apply(cid, st, instant);
+  }
+  for (const id of Object.keys(chars)) {
+    const k = chars[id];
+    if (!k.m.clone || want[id] || k.dying) continue;
+    k.dying = true;
+    if (instant) { if (k.seat) delete seatUse[k.seat]; k.el.remove(); delete chars[id]; }
+    else apply(id, { state: 'off' }, false);
+  }
 }
 const dimmed = c => tab !== 'all' && (c.st.project || '') !== tabName();
 const tabName = () => (data?.projects || []).find(p => p.id === tab)?.name;
@@ -247,8 +278,8 @@ function stLine(c, rich) {
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function line(c, task, project, kind, since) {
-  const s = c.st.state || 'off', k = '';
-  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}${project ? `<u>${esc(project)}</u>` : ''}${since && (s === 'work' || s === 'meet') ? ` <u>· ${dur(since)}</u>` : ''}<span class="tk">${esc(task || SNAME[s])}</span></span></div>`;
+  const s = c.st.state || 'off', k = c.m.clone ? '<em class="cl">동시</em>' : '';
+  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}</span></div>`;
 }
 function card(id) {
   const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
@@ -257,10 +288,9 @@ function card(id) {
   const idle = occ.filter(c => !busy.includes(c));
   const rows = busy.map(c => line(c, c.st.task, c.st.project, c.st.state === 'work' ? c.st.kind : '', c.st.since));
   // 한 계정이 동시에 하는 다른 일은 그 일의 방 카드에 한 줄씩
-  for (const c of Object.values(chars)) for (const a of c.st.also || []) if ((KROOM[a.kind] || 'dev') === id) rows.push(line(c, a.task + ' (동시)', a.project, a.kind, a.since));
   const MAXR = 3, more = rows.length - MAXR;
   const faces = idle.length ? `<div class="faces">${idle.slice(0, 9).map(c => av(c.m, 'fav')).join('')}<span>${id === 'lounge' ? '쉬는 중' : '대기'} ${idle.length}명</span></div>` : '';
-  return `<div class="rc${rows.length ? '' : ' calm'}${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
+  return `<div style="flex-grow:${rows.length ? (0.7 + 0.35 * Math.min(rows.length, MAXR)).toFixed(2) : .55}" class="rc${rows.length ? '' : ' calm'}${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
     <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
     ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2" data-n="${more}">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
 }
@@ -291,12 +321,12 @@ function fitCards() {
 function renderCards() {
   $('#colL').innerHTML = ORDER_L.map(card).join('');
   fitCards();
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state)) || Object.values(chars).some(c => (c.st.also || []).some(a => (KROOM[a.kind] || 'dev') === r.id))); }
+  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); }
   renderSide();
 }
 /* 오른쪽 한눈판 — 첫 시안의 숫자 카드·네 칸 판·작업실 대화 */
 function renderSide() {
-  const all = Object.values(chars), cnt = f => all.filter(f).length;
+  const all = REAL(), cnt = f => all.filter(f).length;
   const P = (data?.projects || []).filter(p => tab === 'all' || p.id === tab);
   const steps = P.flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
   const done = steps.filter(x => x.s === 'done').length;
@@ -319,7 +349,7 @@ function renderSide() {
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
   $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(chars[e.who]?.m.name || e.who)}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
 }
-$('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = Object.values(chars).filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => c.m.name).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });
+$('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = REAL().filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => c.m.name).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });
 for (const col of ['#colL']) {
   const e = $(col);
   e.addEventListener('click', ev => {
@@ -398,7 +428,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) 
 function renderTabs() {
   const P = data?.projects || [];
   const active = P.filter(p => p.doing > 0).length;
-  const busy = Object.values(chars).filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length;
+  const busy = REAL().filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length;
   const left = P.reduce((a, p) => a + (p.total - p.done), 0);
   let h = `<button class="tab all${tab === 'all' ? ' on' : ''}" data-t="all"><span class="tn">전체</span><span class="tm"><span><b>${active}</b>개 동시 진행</span><span><b>${busy}</b>명 일함</span><span>남은 <b>${left}</b></span></span></button>`;
   const room = Math.max(1, Math.floor(($('#tabs').clientWidth - 230) / 150));
@@ -437,7 +467,7 @@ function fillTo() {
   const pj = $('#cpj').value, curL = $('#cto').value;
   $('#cpj').innerHTML = `<option value="">새 일</option>` + projNames().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
   if ([...$('#cpj').options].some(o => o.value === pj)) $('#cpj').value = pj;
-  const cand = Object.values(chars).filter(c => c.m.id === 'lead' || (c.st.state || 'off') !== 'off' || ['ca', 'bd', 'cb'].includes(c.m.id));
+  const cand = REAL().filter(c => c.m.id === 'lead' || (c.st.state || 'off') !== 'off' || ['ca', 'bd', 'cb'].includes(c.m.id));
   $('#cto').innerHTML = cand.map(c => `<option value="${c.m.id}">대장 ${esc(c.m.name)}</option>`).join('');
   const want = ($('#cpj').value && leadMap[$('#cpj').value]) || curL || 'lead';
   $('#cto').value = [...$('#cto').options].some(o => o.value === want) ? want : 'lead';
@@ -544,7 +574,8 @@ function applyData(d, instant) {
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
   seenEv = new Set(evs.map(key));
   for (const j of d.join || []) addMember(j, false);
-  for (const id in chars) apply(id, d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
+  for (const id in chars) if (!chars[id].m.clone) apply(id, d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
+  syncClones(instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
   renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
 }
@@ -572,7 +603,7 @@ function demoInit() {
 }
 function demoState() {
   const P = D.p.map(p => ({ id: p.id, name: p.name, steps: p.steps, done: p.steps.filter(s => s.s === 'done').length, doing: p.steps.filter(s => s.s === 'doing').length, total: p.steps.length }));
-  const m = {}; for (const id in chars) m[id] = D[id] || { state: 'sleep' };
+  const m = {}; for (const id in chars) if (!chars[id].m.clone) m[id] = D[id] || { state: 'sleep' };
   return { source: 'demo', updated: new Date().toISOString(), connected: Object.keys(chars), projects: P, members: m, events: D.ev.slice(0, 10) };
 }
 function demoOrder(text, to, project) {
@@ -687,7 +718,7 @@ let last = performance.now(), cardT = 0, moving = false;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
-  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); }
+  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); if (c.dying && c.el.hidden) { c.el.remove(); delete chars[id]; } }
   cardT += dt;
   if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
   moving = mv;
@@ -734,7 +765,7 @@ gate();
 
 /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
 function renderBar() {
-  const all = Object.values(chars), L = all.find(c => c.m.leader);
+  const all = REAL(), L = all.find(c => c.m.leader);
   $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(L.m.name)}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {

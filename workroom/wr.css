@@ -252,7 +252,8 @@ button,input,select{font:inherit;color:inherit}
 /* 방 카드 — 일 하나에 한 줄 */
 .rc .ro .ot{font-size:var(--fs,11.5px);white-space:normal;max-height:none;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;line-height:1.38}
 .rc .ro{flex:0 0 auto}
-.rc .ro .ot .tk{display:block;color:var(--ink);font-weight:600}
+.rc .ro .ot .tk{color:var(--ink);font-weight:600}
+.rc .ro .ot u{font-size:.9em}
 .rc.calm{flex-grow:.55}
 .rc .ro .ot{line-height:1.32}
 .rmore2{font-size:11px;color:var(--mute);padding-left:33px}
@@ -297,3 +298,10 @@ button,input,select{font:inherit;color:inherit}
 .mv.stretch{background-position:-1200px 0}
 .mv.dance{background-position:-1320px 0;animation:mhop .4s ease-in-out infinite alternate}
 .cmd[hidden]{display:none}
+/* 분신 — 동시에 하는 다른 일(12/18) */
+.ch.clone .tag{border-bottom-style:dashed;font-size:11px;opacity:.92}
+.ch.clone .sp{opacity:.9}
+.ro .ot em.cl{font-style:normal;font-size:10px;font-weight:800;color:#7a5cc0;background:#efe8ff;border-radius:5px;padding:0 4px;margin-right:4px}
+.rc .ro .av{width:22px;height:22px;flex:0 0 22px;background-size:264px 22px;background-position:-132px 0;margin-top:0}
+.rc .rh .rpic{width:22px!important;height:22px!important}
+.rc{gap:3px;padding:5px 8px}
