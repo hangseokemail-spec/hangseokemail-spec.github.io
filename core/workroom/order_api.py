@@ -333,6 +333,44 @@ def beat_check(L):
     return {'ok': True, 'n': len(out), 'beats': out[:40]}
 
 
+_cm_cache = {'t': 0, 'rows': []}
+
+
+def _commit_beats(nowt):
+    """차선책: 세션이 보고를 못 해도 허브에 커밋을 올리면 '일하는 중'으로 본다(12/18 석스님 "누락되지 않도록").
+    Claude-Session 꼬리가 달린 최근 25분 커밋만. 제목이 'B '로 시작하면 계정 B(cb), 아니면 계정 A(ca).
+    프로젝트는 제목 ':' 앞 낱말(없으면 '커밋'). 1분 캐시."""
+    import subprocess
+    import time
+    if time.time() - _cm_cache['t'] < 60:
+        return _cm_cache['rows']
+    rows = []
+    try:
+        out = subprocess.run(['git', '-C', _HUB, 'log', '--since=25.minutes', '-n', '80', '--format=%ct%x1f%s%x1f%b%x1e'],
+                             capture_output=True, text=True, timeout=5).stdout
+    except Exception:  # noqa: BLE001
+        out = ''
+    seen = set()
+    for rec in out.split('\x1e'):
+        f = rec.strip('\n').split('\x1f')
+        if len(f) < 3 or 'Claude-Session:' not in f[2]:
+            continue
+        sid = re.search(r'session_(\w+)', f[2])
+        sid = sid.group(1)[-8:] if sid else ''
+        if sid in seen:   # 세션마다 가장 새 커밋 하나
+            continue
+        seen.add(sid)
+        subj = f[1].strip()
+        who = 'cb' if re.match(r'^B[ :]', subj) else 'ca'
+        proj = re.sub(r'^B\s+', '', subj.split(':', 1)[0].strip())[:40] if ':' in subj[:40] else '커밋'
+        t = datetime.fromtimestamp(int(f[0]), KST)
+        rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid,
+                     'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋으로 본 일',
+                     'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
+    _cm_cache.update(t=time.time(), rows=rows)
+    return rows
+
+
 def _beats_into(L, st, nowt):
     """beats/beat-*.json을 화면 상태에 얹는다: 사람별 가장 새 줄 + 프로젝트 탭·일감 칸 + 대화 줄."""
     mem, ev = st['members'], st['events']
@@ -364,6 +402,9 @@ def _beats_into(L, st, nowt):
             p['doing'] = p.get('doing', 0) + (s != 'done')
         if age < float(b.get('ttl_h') or 2) * 3600:
             latest.setdefault(b['who'], []).append(b)
+    for r in _commit_beats(nowt):   # 차선책: 보고 없이 커밋만 올린 세션 — 같은 계정에 보고 줄이 하나라도 있으면 보고가 먼저
+        if not any(x.get('sid') == r['sid'] for x in latest.get(r['who'], [])):
+            latest.setdefault(r['who'], []).append(r)
     for who, bs in latest.items():
         one = {}
         for x in sorted(bs, key=lambda x: x['at']):
