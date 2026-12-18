@@ -1,0 +1,19 @@
+{
+ "id": "20261219-0447-fab_ftd",
+ "name": "fab_ftd",
+ "by": "전략실 채팅 12/19 FTD",
+ "start": "2026-12-19T04:47:14+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 8,
+ "tail": [
+  "끝"
+ ],
+ "paths": [
+  "core/factors/fab/ftd_result.json"
+ ],
+ "files": [
+  "core/factors/fab/ftd_result.json"
+ ],
+ "end": "2026-12-19T04:47:21+09:00"
+}

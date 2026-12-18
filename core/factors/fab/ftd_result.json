@@ -1,0 +1,1623 @@
+{
+ "검정수": 8,
+ "끝": "2026-12-17",
+ "V1_ETF": {
+  "사건": 79,
+  "성공률": 36.7,
+  "60일평균": 1.69,
+  "200일선아래_성공_n일차_중앙값": 7.0,
+  "200일선아래_성공수": 21,
+  "늦은FTD(11일차+)_사건": 17,
+  "늦은FTD_성공률": 64.7,
+  "사건목록": [
+   {
+    "date": "2005-02-04",
+    "day_no": 9,
+    "below200": false,
+    "failed25": true,
+    "r60": -3.02,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -2.33
+   },
+   {
+    "date": "2005-03-07",
+    "day_no": 8,
+    "below200": false,
+    "failed25": true,
+    "r60": -1.86,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 2.53
+   },
+   {
+    "date": "2005-04-29",
+    "day_no": 7,
+    "below200": true,
+    "failed25": false,
+    "r60": 6.56,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 6.63
+   },
+   {
+    "date": "2006-06-21",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": 5.56,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 4.82
+   },
+   {
+    "date": "2006-07-19",
+    "day_no": 21,
+    "below200": true,
+    "failed25": false,
+    "r60": 8.43,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 8.35
+   },
+   {
+    "date": "2006-07-24",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 8.08,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.73
+   },
+   {
+    "date": "2006-08-15",
+    "day_no": 13,
+    "below200": false,
+    "failed25": false,
+    "r60": 7.99,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.92
+   },
+   {
+    "date": "2007-03-14",
+    "day_no": 7,
+    "below200": false,
+    "failed25": false,
+    "r60": 8.44,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 6.16
+   },
+   {
+    "date": "2007-08-22",
+    "day_no": 4,
+    "below200": false,
+    "failed25": true,
+    "r60": -0.76,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 0.36
+   },
+   {
+    "date": "2007-11-27",
+    "day_no": 10,
+    "below200": true,
+    "failed25": false,
+    "r60": -3.68,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -13.46
+   },
+   {
+    "date": "2008-01-31",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": 1.65,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 3.91
+   },
+   {
+    "date": "2008-02-13",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 1.86,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 0.56
+   },
+   {
+    "date": "2008-04-01",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": -3.51,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -5.96
+   },
+   {
+    "date": "2008-07-23",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": -26.84,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -25.31
+   },
+   {
+    "date": "2008-07-29",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": -28.22,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -25.64
+   },
+   {
+    "date": "2008-08-05",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": -27.49,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -32.42
+   },
+   {
+    "date": "2008-08-08",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -24.94,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -34.08
+   },
+   {
+    "date": "2008-09-25",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": -26.99,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 3.05
+   },
+   {
+    "date": "2008-10-16",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -7.1,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -9.25
+   },
+   {
+    "date": "2008-11-04",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": -17.76,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -9.03
+   },
+   {
+    "date": "2008-12-02",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": -17.2,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -17.44
+   },
+   {
+    "date": "2008-12-16",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": -17.44,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -12.69
+   },
+   {
+    "date": "2008-12-30",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -8.27,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 1.73
+   },
+   {
+    "date": "2009-01-28",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": -0.84,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 11.22
+   },
+   {
+    "date": "2009-03-18",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": 18.95,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 13.3
+   },
+   {
+    "date": "2009-04-01",
+    "day_no": 8,
+    "below200": true,
+    "failed25": true,
+    "r60": 13.3,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 4.16
+   },
+   {
+    "date": "2009-04-09",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": 2.62,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 10.28
+   },
+   {
+    "date": "2010-06-10",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": 1.59,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 6.32
+   },
+   {
+    "date": "2010-06-15",
+    "day_no": 26,
+    "below200": false,
+    "failed25": true,
+    "r60": -0.96,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 7.96
+   },
+   {
+    "date": "2010-07-13",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": 5.81,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.67
+   },
+   {
+    "date": "2011-08-23",
+    "day_no": 9,
+    "below200": true,
+    "failed25": true,
+    "r60": 6.56,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 3.89
+   },
+   {
+    "date": "2011-09-12",
+    "day_no": 22,
+    "below200": true,
+    "failed25": true,
+    "r60": 8.22,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 6.62
+   },
+   {
+    "date": "2011-09-14",
+    "day_no": 12,
+    "below200": true,
+    "failed25": false,
+    "r60": 3.84,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 8.8
+   },
+   {
+    "date": "2011-10-18",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": 5.11,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 7.68
+   },
+   {
+    "date": "2011-12-20",
+    "day_no": 17,
+    "below200": true,
+    "failed25": true,
+    "r60": 13.65,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 10.78
+   },
+   {
+    "date": "2012-05-29",
+    "day_no": 6,
+    "below200": false,
+    "failed25": true,
+    "r60": 6.07,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 8.16
+   },
+   {
+    "date": "2012-12-11",
+    "day_no": 16,
+    "below200": false,
+    "failed25": true,
+    "r60": 8.78,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 9.31
+   },
+   {
+    "date": "2015-09-30",
+    "day_no": 25,
+    "below200": true,
+    "failed25": false,
+    "r60": 7.33,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": -3.6
+   },
+   {
+    "date": "2015-10-02",
+    "day_no": 27,
+    "below200": true,
+    "failed25": false,
+    "r60": 6.36,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": -7.1
+   },
+   {
+    "date": "2015-10-15",
+    "day_no": 7,
+    "below200": true,
+    "failed25": false,
+    "r60": -4.29,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -9.91
+   },
+   {
+    "date": "2016-01-26",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 9.87,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 10.54
+   },
+   {
+    "date": "2016-01-29",
+    "day_no": 7,
+    "below200": true,
+    "failed25": false,
+    "r60": 7.85,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 11.69
+   },
+   {
+    "date": "2016-02-17",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": 7.09,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 5.2
+   },
+   {
+    "date": "2016-03-01",
+    "day_no": 12,
+    "below200": true,
+    "failed25": false,
+    "r60": 5.64,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 4.9
+   },
+   {
+    "date": "2018-04-10",
+    "day_no": 6,
+    "below200": false,
+    "failed25": true,
+    "r60": 3.0,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 6.47
+   },
+   {
+    "date": "2018-11-07",
+    "day_no": 7,
+    "below200": false,
+    "failed25": true,
+    "r60": -2.94,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 4.68
+   },
+   {
+    "date": "2018-11-26",
+    "day_no": 19,
+    "below200": true,
+    "failed25": true,
+    "r60": 4.49,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.42
+   },
+   {
+    "date": "2018-11-28",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": 1.68,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 6.02
+   },
+   {
+    "date": "2019-01-15",
+    "day_no": 14,
+    "below200": true,
+    "failed25": false,
+    "r60": 10.7,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 9.65
+   },
+   {
+    "date": "2019-01-18",
+    "day_no": 16,
+    "below200": true,
+    "failed25": false,
+    "r60": 8.89,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.3
+   },
+   {
+    "date": "2019-01-30",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": 9.65,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 4.77
+   },
+   {
+    "date": "2019-06-07",
+    "day_no": 4,
+    "below200": false,
+    "failed25": false,
+    "r60": 1.07,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 2.35
+   },
+   {
+    "date": "2020-04-02",
+    "day_no": 8,
+    "below200": true,
+    "failed25": false,
+    "r60": 20.9,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 11.26
+   },
+   {
+    "date": "2020-04-06",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": 17.24,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 17.49
+   },
+   {
+    "date": "2020-04-14",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 10.78,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 13.03
+   },
+   {
+    "date": "2020-04-29",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": 9.44,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 18.81
+   },
+   {
+    "date": "2020-05-08",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 12.86,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 14.62
+   },
+   {
+    "date": "2020-09-28",
+    "day_no": 5,
+    "below200": false,
+    "failed25": true,
+    "r60": 9.89,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 7.57
+   },
+   {
+    "date": "2020-10-09",
+    "day_no": 5,
+    "below200": false,
+    "failed25": false,
+    "r60": 7.7,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 11.12
+   },
+   {
+    "date": "2020-11-03",
+    "day_no": 28,
+    "below200": false,
+    "failed25": false,
+    "r60": 11.96,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 8.78
+   },
+   {
+    "date": "2021-03-31",
+    "day_no": 17,
+    "below200": false,
+    "failed25": false,
+    "r60": 7.64,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 5.1
+   },
+   {
+    "date": "2022-03-02",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -7.44,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -10.52
+   },
+   {
+    "date": "2022-03-15",
+    "day_no": 13,
+    "below200": true,
+    "failed25": true,
+    "r60": -5.8,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -15.48
+   },
+   {
+    "date": "2022-03-18",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -15.89,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -16.02
+   },
+   {
+    "date": "2022-03-29",
+    "day_no": 6,
+    "below200": false,
+    "failed25": true,
+    "r60": -15.48,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -12.33
+   },
+   {
+    "date": "2022-05-27",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": -0.38,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 6.77
+   },
+   {
+    "date": "2022-06-24",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": -1.54,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -1.63
+   },
+   {
+    "date": "2022-07-15",
+    "day_no": 10,
+    "below200": true,
+    "failed25": false,
+    "r60": -6.52,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -8.04
+   },
+   {
+    "date": "2022-07-27",
+    "day_no": 9,
+    "below200": true,
+    "failed25": false,
+    "r60": -8.88,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -11.66
+   },
+   {
+    "date": "2022-10-21",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": 3.83,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 10.74
+   },
+   {
+    "date": "2022-10-28",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 4.04,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 2.15
+   },
+   {
+    "date": "2022-11-10",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": 4.04,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -0.42
+   },
+   {
+    "date": "2023-01-06",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": 5.31,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 3.37
+   },
+   {
+    "date": "2023-10-06",
+    "day_no": 7,
+    "below200": false,
+    "failed25": false,
+    "r60": 9.14,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 13.13
+   },
+   {
+    "date": "2023-11-01",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 16.14,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 9.87
+   },
+   {
+    "date": "2024-08-13",
+    "day_no": 6,
+    "below200": false,
+    "failed25": true,
+    "r60": 9.04,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.15
+   },
+   {
+    "date": "2025-03-19",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 5.27,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 9.45
+   },
+   {
+    "date": "2025-04-22",
+    "day_no": 9,
+    "below200": true,
+    "failed25": false,
+    "r60": 19.03,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 11.26
+   },
+   {
+    "date": "2025-05-12",
+    "day_no": 13,
+    "below200": false,
+    "failed25": false,
+    "r60": 8.45,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.51
+   }
+  ],
+  "T3": {
+   "오름_n": 58,
+   "안오름_n": 21,
+   "차이%p": -2.54,
+   "t": -1.1,
+   "실패율_오름": 50.0,
+   "실패율_안오름": 66.7,
+   "통과": false
+  },
+  "오늘": {
+   "corr": 1.0,
+   "rally_days": 0.0,
+   "ftd_ago": 0.0,
+   "ftd_no": 18.0,
+   "ftd_gain": 0.03302447666180175,
+   "ftd_volx": 1.1761502199777403,
+   "ftd_failed": 0.0
+  }
+ },
+ "V2_지수": {
+  "사건": 77,
+  "성공률": 31.2,
+  "60일평균": 1.19,
+  "200일선아래_성공_n일차_중앙값": 6.0,
+  "200일선아래_성공수": 17,
+  "늦은FTD(11일차+)_사건": 18,
+  "늦은FTD_성공률": 50.0,
+  "사건목록": [
+   {
+    "date": "2005-10-19",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 7.14,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 4.72
+   },
+   {
+    "date": "2005-10-28",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": 6.31,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 2.14
+   },
+   {
+    "date": "2006-06-21",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": 5.56,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 4.82
+   },
+   {
+    "date": "2006-08-15",
+    "day_no": 20,
+    "below200": false,
+    "failed25": false,
+    "r60": 7.99,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.92
+   },
+   {
+    "date": "2007-08-24",
+    "day_no": 6,
+    "below200": false,
+    "failed25": false,
+    "r60": -3.08,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 0.39
+   },
+   {
+    "date": "2007-09-11",
+    "day_no": 17,
+    "below200": false,
+    "failed25": false,
+    "r60": 0.89,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": -3.64
+   },
+   {
+    "date": "2007-12-05",
+    "day_no": 7,
+    "below200": false,
+    "failed25": true,
+    "r60": -10.63,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -8.4
+   },
+   {
+    "date": "2008-01-31",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": 1.65,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 3.91
+   },
+   {
+    "date": "2008-02-25",
+    "day_no": 10,
+    "below200": true,
+    "failed25": false,
+    "r60": 3.32,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 7.83
+   },
+   {
+    "date": "2008-04-01",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": -3.51,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -5.96
+   },
+   {
+    "date": "2008-07-22",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": -29.39,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -27.49
+   },
+   {
+    "date": "2008-07-29",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": -28.22,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -25.64
+   },
+   {
+    "date": "2008-08-08",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -24.94,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -34.08
+   },
+   {
+    "date": "2008-08-28",
+    "day_no": 23,
+    "below200": true,
+    "failed25": true,
+    "r60": -38.92,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -27.83
+   },
+   {
+    "date": "2008-09-25",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": -26.99,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 3.05
+   },
+   {
+    "date": "2008-10-16",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -7.1,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -9.25
+   },
+   {
+    "date": "2008-11-04",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": -17.76,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -9.03
+   },
+   {
+    "date": "2008-12-02",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": -17.2,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -17.44
+   },
+   {
+    "date": "2008-12-16",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": -17.44,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -12.69
+   },
+   {
+    "date": "2009-01-06",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": -10.74,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 3.6
+   },
+   {
+    "date": "2009-01-28",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -0.84,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 11.22
+   },
+   {
+    "date": "2009-02-03",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": 4.39,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 13.17
+   },
+   {
+    "date": "2009-03-18",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": 18.95,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 13.3
+   },
+   {
+    "date": "2009-03-31",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": 15.79,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 3.18
+   },
+   {
+    "date": "2009-04-09",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": 2.62,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 10.28
+   },
+   {
+    "date": "2010-06-02",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -4.62,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -0.43
+   },
+   {
+    "date": "2010-06-15",
+    "day_no": 13,
+    "below200": false,
+    "failed25": true,
+    "r60": -0.96,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 7.96
+   },
+   {
+    "date": "2010-07-13",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": 5.81,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.67
+   },
+   {
+    "date": "2010-08-02",
+    "day_no": 8,
+    "below200": false,
+    "failed25": true,
+    "r60": 5.29,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 12.33
+   },
+   {
+    "date": "2011-08-23",
+    "day_no": 9,
+    "below200": true,
+    "failed25": true,
+    "r60": 6.56,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 3.89
+   },
+   {
+    "date": "2011-08-24",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": 3.41,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 4.89
+   },
+   {
+    "date": "2011-09-07",
+    "day_no": 7,
+    "below200": true,
+    "failed25": true,
+    "r60": 3.89,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 4.76
+   },
+   {
+    "date": "2011-09-14",
+    "day_no": 12,
+    "below200": true,
+    "failed25": false,
+    "r60": 3.84,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 8.8
+   },
+   {
+    "date": "2011-10-18",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": 5.11,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 7.68
+   },
+   {
+    "date": "2012-06-15",
+    "day_no": 9,
+    "below200": false,
+    "failed25": true,
+    "r60": 7.28,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.88
+   },
+   {
+    "date": "2012-07-26",
+    "day_no": 19,
+    "below200": false,
+    "failed25": false,
+    "r60": 5.3,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 1.67
+   },
+   {
+    "date": "2012-12-17",
+    "day_no": 20,
+    "below200": false,
+    "failed25": true,
+    "r60": 8.39,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 6.84
+   },
+   {
+    "date": "2015-09-08",
+    "day_no": 9,
+    "below200": true,
+    "failed25": true,
+    "r60": 5.62,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 7.28
+   },
+   {
+    "date": "2015-10-15",
+    "day_no": 12,
+    "below200": true,
+    "failed25": false,
+    "r60": -4.29,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -9.91
+   },
+   {
+    "date": "2016-01-29",
+    "day_no": 7,
+    "below200": true,
+    "failed25": false,
+    "r60": 7.85,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 11.69
+   },
+   {
+    "date": "2016-03-01",
+    "day_no": 12,
+    "below200": true,
+    "failed25": false,
+    "r60": 5.64,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 4.9
+   },
+   {
+    "date": "2016-03-29",
+    "day_no": 12,
+    "below200": false,
+    "failed25": true,
+    "r60": 1.45,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 1.75
+   },
+   {
+    "date": "2018-04-10",
+    "day_no": 40,
+    "below200": false,
+    "failed25": true,
+    "r60": 3.0,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 6.47
+   },
+   {
+    "date": "2018-11-07",
+    "day_no": 7,
+    "below200": false,
+    "failed25": true,
+    "r60": -2.94,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 4.68
+   },
+   {
+    "date": "2018-11-26",
+    "day_no": 19,
+    "below200": true,
+    "failed25": true,
+    "r60": 4.49,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.42
+   },
+   {
+    "date": "2018-11-28",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": 1.68,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 6.02
+   },
+   {
+    "date": "2019-01-04",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": 13.3,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 8.89
+   },
+   {
+    "date": "2019-01-15",
+    "day_no": 14,
+    "below200": true,
+    "failed25": false,
+    "r60": 10.7,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 9.65
+   },
+   {
+    "date": "2019-01-18",
+    "day_no": 9,
+    "below200": true,
+    "failed25": false,
+    "r60": 8.89,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.3
+   },
+   {
+    "date": "2019-01-30",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": 9.65,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 4.77
+   },
+   {
+    "date": "2020-04-02",
+    "day_no": 8,
+    "below200": true,
+    "failed25": false,
+    "r60": 20.9,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 11.26
+   },
+   {
+    "date": "2020-04-06",
+    "day_no": 10,
+    "below200": true,
+    "failed25": true,
+    "r60": 17.24,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 17.49
+   },
+   {
+    "date": "2020-04-09",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 12.79,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 14.86
+   },
+   {
+    "date": "2020-04-14",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 10.78,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 13.03
+   },
+   {
+    "date": "2020-04-17",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 11.26,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 13.57
+   },
+   {
+    "date": "2020-04-29",
+    "day_no": 6,
+    "below200": true,
+    "failed25": true,
+    "r60": 9.44,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 18.81
+   },
+   {
+    "date": "2020-05-08",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 12.86,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 14.62
+   },
+   {
+    "date": "2020-05-20",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 13.44,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 12.6
+   },
+   {
+    "date": "2020-11-03",
+    "day_no": 31,
+    "below200": false,
+    "failed25": false,
+    "r60": 11.96,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 8.78
+   },
+   {
+    "date": "2021-03-31",
+    "day_no": 17,
+    "below200": false,
+    "failed25": false,
+    "r60": 7.64,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 5.1
+   },
+   {
+    "date": "2022-01-31",
+    "day_no": 4,
+    "below200": false,
+    "failed25": true,
+    "r60": -7.25,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -10.54
+   },
+   {
+    "date": "2022-03-16",
+    "day_no": 14,
+    "below200": true,
+    "failed25": true,
+    "r60": -10.52,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -15.28
+   },
+   {
+    "date": "2022-03-18",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": -15.89,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -16.02
+   },
+   {
+    "date": "2022-03-29",
+    "day_no": 6,
+    "below200": false,
+    "failed25": true,
+    "r60": -15.48,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": -12.33
+   },
+   {
+    "date": "2022-05-26",
+    "day_no": 4,
+    "below200": true,
+    "failed25": true,
+    "r60": 1.74,
+    "success": false,
+    "c0_up10": false,
+    "r60_from10": 2.05
+   },
+   {
+    "date": "2022-06-23",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 2.77,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": -5.68
+   },
+   {
+    "date": "2022-06-24",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": -1.54,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -1.63
+   },
+   {
+    "date": "2022-07-19",
+    "day_no": 12,
+    "below200": true,
+    "failed25": false,
+    "r60": -9.1,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -6.38
+   },
+   {
+    "date": "2022-07-27",
+    "day_no": 9,
+    "below200": true,
+    "failed25": false,
+    "r60": -8.88,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -11.66
+   },
+   {
+    "date": "2022-10-21",
+    "day_no": 5,
+    "below200": true,
+    "failed25": false,
+    "r60": 3.83,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 10.74
+   },
+   {
+    "date": "2022-11-10",
+    "day_no": 5,
+    "below200": true,
+    "failed25": true,
+    "r60": 4.04,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": -0.42
+   },
+   {
+    "date": "2023-01-06",
+    "day_no": 6,
+    "below200": true,
+    "failed25": false,
+    "r60": 5.31,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 3.37
+   },
+   {
+    "date": "2023-10-06",
+    "day_no": 7,
+    "below200": false,
+    "failed25": false,
+    "r60": 9.14,
+    "success": true,
+    "c0_up10": false,
+    "r60_from10": 13.13
+   },
+   {
+    "date": "2023-11-01",
+    "day_no": 4,
+    "below200": true,
+    "failed25": false,
+    "r60": 16.14,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 9.87
+   },
+   {
+    "date": "2024-08-13",
+    "day_no": 6,
+    "below200": false,
+    "failed25": true,
+    "r60": 9.04,
+    "success": false,
+    "c0_up10": true,
+    "r60_from10": 5.15
+   },
+   {
+    "date": "2025-04-22",
+    "day_no": 9,
+    "below200": true,
+    "failed25": false,
+    "r60": 19.03,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 11.26
+   },
+   {
+    "date": "2025-05-12",
+    "day_no": 13,
+    "below200": false,
+    "failed25": false,
+    "r60": 8.45,
+    "success": true,
+    "c0_up10": true,
+    "r60_from10": 7.51
+   }
+  ],
+  "T3": {
+   "오름_n": 56,
+   "안오름_n": 21,
+   "차이%p": -1.28,
+   "t": -0.46,
+   "실패율_오름": 58.9,
+   "실패율_안오름": 61.9,
+   "통과": false
+  },
+  "오늘": {
+   "corr": 1.0,
+   "rally_days": 1.0,
+   "ftd_ago": 13.0,
+   "ftd_no": 5.0,
+   "ftd_gain": 0.014493086781740105,
+   "ftd_volx": 2.154356098176769,
+   "ftd_failed": 1.0
+  }
+ },
+ "T2_기본판": "V1_ETF"
+}
