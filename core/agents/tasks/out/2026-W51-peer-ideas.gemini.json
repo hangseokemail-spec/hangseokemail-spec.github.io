@@ -1,0 +1,65 @@
+{
+ "id": "2026-W51-peer-ideas",
+ "to": "gemini",
+ "title": "금요일 동료 아이디어 5개 2026-W51",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "kind": "ideas",
+ "job": "plan_review",
+ "seat": "gemini",
+ "started": "2026-12-18T18:04:02+09:00",
+ "finished": "2026-12-18T18:05:29+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "수집·요약 파이프라인은 빠르게 고도화됐지만, 290개 서버 작업과 누적된 규칙·출처·구독 한도를 '실제 쓰임과 사후 정확도' 기준으로 자동 정리·검증하는 제어판이 빠져 있어 규칙 드리프트와 유휴 연산 낭비가 반복되고 있습니다.",
+  "ideas": [
+   {
+    "title": "규칙·주문서 컴파일러와 구식 지시문 린터",
+    "what": "날짜별 예외와 취소선이 쌓인 COMPUTE_NOTICE.md, 활성 주문서, 결정 고정핀(decision_guard), routing.json을 서버 코드(토큰 0)가 매일 밤 단일 실행 규격(ACTIVE_RULES.json과 30줄 이내 NOW.md)으로 컴파일하고, 취소·병합된 주문이나 핀과 충돌하는 예약 지시문·절차 문서를 자동 탐지해 경고한다.",
+    "why": "O-hq-실적레이더의 구식 지시문(trig_01SwBC9TnKHAwZMTmuTis7Bj) 겹침 위험, O-hq-Finviz전면 3일 미수거, 여러 차례 수정된 연산 공지처럼 산문형 규칙이 누적될수록 모든 AI 세션이 앞부분 해석에 토큰을 허비하고 옛 규칙을 따를 사고 위험이 커진다.",
+    "first_step": "decision_guard 핀과 취소된 주문(O-paper-*, O-hq-GPT종료준비 등) 키워드를 저장소 지시문·jobs.json과 대조해 구식 참조 줄을 출력하는 파이썬 린터 1개를 추가한다.",
+    "borrow_from": "Kubernetes 선언적 상태 조정(Desired State Reconciliation)과 ADR(Architecture Decision Records) 기반 컴파일 설정",
+    "effort": "작음",
+    "confidence": 92
+   },
+   {
+    "title": "290개 작업 데이터 계보·메모리 지도와 유휴 절전",
+    "what": "core/runner/ 실행 래퍼에 작업별 최대 메모리(RSS)·소요 시간·쓰기 파일 경로를 기록하고, 최근 14일간 어떤 앱 화면이나 하위 작업도 읽지 않은 출력물과 2GB 메모리 충돌 구간(13~21시 게임 창, 04:20~08:45 발행 창)을 자동 집계해 미사용 작업을 절전 후보로 올리고 시각 어림잡기를 이벤트 연쇄(after)로 바꾼다.",
+    "why": "O-hq-정보원소화의 '모아만 두고 안 쓰는 소스 정리'가 digest-usage 외 ~290개 서버 작업에는 확장되지 않았고, O-picker-2 시각 앞당기기나 O-hq-리포트함일원화 타임아웃처럼 2GB RAM 한계와 의존 관계가 수동 조정에 머물러 있다.",
+    "first_step": "core/runner/ 종료 훅에 max_rss_mb·소요 초·갱신 파일 목록을 ops/job_profile.jsonl로 남기는 로거를 붙이고, 1주일 뒤 메모리 상위·미참조 출력 작업 10개를 뽑는다.",
+    "borrow_from": "Dagster 소프트웨어 정의 자산(Software-Defined Assets) 계보 추적과 dbt Lineage Graph",
+    "effort": "중간",
+    "confidence": 89
+   },
+   {
+    "title": "리셋 48시간 전 '남는 구독 연산 자동 회수 큐'",
+    "what": "각 구독 줄의 서로 다른 리셋 주기(Antigravity 일 08:29, A 월 20:00, B 목 07:00 등)와 core/agents/usage.json을 서버가 6시간마다 확인해, 페이스보다 남는 한도가 생기면 전략실(A)을 깨우지 않고 사전 등록된 오프라인 가치 작업 큐(밀린 20쪽+ 리포트·과거 어닝콜 51~100위 구조화, Finviz↔야후 대조, 코드 반례 시험)를 각 모델 강점에 맞춰 자동 투입한다(제미나이는 agy·gemchat만 호출).",
+    "why": "12/9 석스님 지시('모든 구독을 리셋 때 2% 안팎만 남게 쓰되 낭비 금지')에도 Antigravity 92%, GPT 84% 등 대규모 유휴 한도가 남는 반면, O-hq-실적레이더-2판 51~100위 보강이나 _eval.jsonl 표본 축적 같은 비동기 일은 수동 지시에 묶여 있다.",
+    "first_step": "우선순위·대상 줄(agy/codex/grok/api)·시간 상한을 담은 core/agents/backfill_queue.json을 만들고, 리셋 48시간 전 잔여 15% 초과 시 큐에서 1건씩 배정하는 드라이런 스크립트를 돌린다.",
+    "borrow_from": "Google Borg·AWS Spot의 유휴 자원 선점형 배치 스케줄링(Idle Capacity Harvesting)",
+    "effort": "중간",
+    "confidence": 86
+   },
+   {
+    "title": "폐기된 '생각 장부' 전 앱 통합과 출퇴근 3분 오디오",
+    "what": "Paper 종료로 취소된 O-paper-생각장부를 특정 지면에서 분리해 공동 데이터 풀(digest·Lens·실적 레이더 2판·글로벌 1장) 전체에 연결하고, 매일 새벽 agy(긴 문맥·사실 대조 전용)가 비공개 seoks-ledger/wiki/생각장부.md의 활성 가설(B1~)에 닿는 1차 지지·반대 사실과 질문 1개만 뽑아 비공개 카드와 출퇴근용 3분 오디오 브리핑 대본으로 자동 생성한다.",
+    "why": "12/3 석스님이 직접 요청한 '리포트 새 정보 → 출퇴근 음성 대화 → 생각 기록 → 반대 자료 재반영' 루프가 O-paper-생각장부 취소(12/13)와 함께 끊겼고, 현재 브리프·레이더·글로벌 1장은 모두 읽기 중심이라 출퇴근 이동 시간과 개인 가설 갱신을 잇지 못한다.",
+    "first_step": "매일 발행된 Lens·실적 레이더·글로벌 1장 JSON과 wiki/생각장부.md를 agy 1회 호출로 대조해 wiki/대화재료/<날짜>.md(지지·반대 사실과 질문 1개)를 만드는 서버 작업을 1주 시험한다.",
+    "borrow_from": "NotebookLM 오디오 오버뷰(Audio Overview)와 슈퍼포캐스팅(Superforecasting) 신념 갱신 일지",
+    "effort": "작음",
+    "confidence": 88
+   },
+   {
+    "title": "경영진 발언·출처의 '90일 사후 대조 장부'",
+    "what": "이미 데이터 풀에 모이는 객관적 실적 수치(series:sec, earnings_cal, O-hq-Finviz전면 서프라이즈)와 과거 실적 레이더 2판 3줄 요약(공급·수요·가격·증설)·리포트 소화 카드를 월·분기마다 agy 긴 문맥 대조에 넣어, 기업 경영진의 '직전 분기 발언 vs 이번 분기 실제 결과' 변화표와 출처별 주장의 사후 일치율(신호 점수)을 사실 인용으로만 집계한다.",
+    "why": "O-hq-정보원소화의 usage.json은 출처가 '인용됐는지(소비량)'만 잴 뿐 O-hq-리포트10의 Lens 논리나 O-hq-원인카드의 '추정'이 실제로 맞았는지는 검증하지 않아, 시간이 지날수록 소음이 큰 출처와 선행하는 출처를 객관적으로 가려내기 어렵다.",
+    "first_step": "연속 2개 분기 녹취 요약이 있는 실적 레이더 기업 5곳을 대상으로 '직전 분기 공급·증설 발언 vs 이번 분기 실적·발언 변화'를 사실 인용만으로 대조하는 검증 프롬프트와 JSON 스키마를 시험한다.",
+    "borrow_from": "Good Judgment Project 브라이어 점수(Brier Score) 사후 보정과 팩트체킹 약속 추적기(Promise Tracker)",
+    "effort": "중간",
+    "confidence": 85
+   }
+  ]
+ }
+}
