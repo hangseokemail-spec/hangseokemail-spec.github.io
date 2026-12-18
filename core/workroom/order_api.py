@@ -253,9 +253,11 @@ def overlay(L, st):
 
 BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy'}
 BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
-BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead'}
+BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media'}
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|password|비밀번호\s*[:=])', re.I)
-BEAT_GUESS = [(r'회의|협의|논의|상의|council|meet', 'meet'), (r'그림|이미지|표지|캐릭터|디자인|일러스트|image|cover|art', 'art'),
+BEAT_GUESS = [(r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
+              (r'학교|수업|평가|출제|시험지|생기부|세특|업무분장|교무|과학부|학생|담임|공문|연수|변호사|법률|법적|규정', 'school'),
+              (r'회의|협의|논의|상의|council|meet', 'meet'), (r'그림|이미지|표지|캐릭터|디자인|일러스트|image|cover|art', 'art'),
               (r'조사|검색|찾아|리서치|research|자료 ?수집|출처', 'research'), (r'정리|목록|장부|데이터|수치|숫자|표 |시트|archive|data', 'archive'),
               (r'글|원고|요약|번역|편지|문서|기사|교정|write|doc', 'write'), (r'대장|배정|쪼개|지휘|lead', 'lead'),
               (r'코드|개발|버그|서버|배포|화면|앱|code|fix|deploy', 'code')]

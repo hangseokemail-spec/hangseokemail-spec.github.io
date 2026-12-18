@@ -6,12 +6,12 @@
   {"id": "bd", "name": "B 듀엣", "acct": "B 듀엣 · 클로드 구독", "sprite": "duet_b", "tier": "분", "home": "write", "wake": "B 실행기 일감 파일"},
   {"id": "cb", "name": "클로드 B", "acct": "클로드 울트라 B · 보조", "sprite": "claude_b", "tier": "분", "home": "dev", "wake": "B 실행기 일감 파일"},
   {"id": "astra", "name": "아스트라", "acct": "GPT 구독 · Codex 실행기", "sprite": "astra", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gpt)"},
-  {"id": "gem", "name": "네온", "acct": "제미나이 구독 · Antigravity", "sprite": "gemini", "tier": "십분", "home": "archive", "wake": "일감 통로 tasks/req (to gemini) · 채팅 통로"},
+  {"id": "gem", "name": "네온", "acct": "제미나이 구독 · Antigravity", "sprite": "gemini", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gemini) · 채팅 통로"},
   {"id": "muse", "name": "뮤즈", "acct": "뮤즈 · 바깥 동료", "sprite": "muse", "tier": "시간", "home": "art", "wake": "뮤즈 통로(agent-post)"},
   {"id": "pickle", "name": "피클", "acct": "피클 · 바깥 동료", "sprite": "pickle", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 '피클'"},
   {"id": "grok", "name": "그록봇", "acct": "그록 구독 · X 읽기", "sprite": "grok", "tier": "시간", "home": "research", "wake": "그록봇 판(board.md) · 지메일 답"},
-  {"id": "dot", "name": "Dot", "acct": "Dot · 바깥 동료", "sprite": "dot", "tier": "시간", "home": "archive", "wake": "텔레그램 방 이름표 'Dot'"},
-  {"id": "vooy", "name": "Vooy", "acct": "Vooy · 바깥 동료", "sprite": "vooy", "tier": "시간", "home": "desk", "wake": "텔레그램 방 이름표 'Vooy'"}
+  {"id": "dot", "name": "Dot", "acct": "Dot · 바깥 동료", "sprite": "dot", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 'Dot'"},
+  {"id": "vooy", "name": "Vooy", "acct": "Vooy · 바깥 동료", "sprite": "vooy", "tier": "시간", "home": "write", "wake": "텔레그램 방 이름표 'Vooy'"}
  ],
  "spares": ["new_mint", "new_peach", "new_lemon"]
 }
