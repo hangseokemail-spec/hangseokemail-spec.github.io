@@ -233,7 +233,7 @@ def overlay(L, st):
         st2 = 'rest' if '끝' in k2 else 'wait' if '막힘' in k2 else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정')) else 'meet'
         if m.get('state') == 'work' and st2 == 'meet':
             continue
-        m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else m.get('kind') if m.get('state') == 'work' else 'meet' if st2 == 'meet' else 'code',
+        m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else 'meet' if st2 == 'meet' else next((k for pat, k in BEAT_GUESS if re.search(pat, text, re.I)), m.get('kind') if m.get('state') == 'work' else 'code'),
                   'task': (('방금 끝냄 — ' if st2 == 'rest' else '') + text.splitlines()[0])[:140] if text else kind,
                   'doing': text, 'since': t.isoformat(timespec='seconds'),
                   'src': '연합 장부 대화 탭 — ' + (kind or '말') + (' → ' + b['to'] if b.get('to') else '')})
