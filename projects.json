@@ -542,19 +542,19 @@
       "id": "travel",
       "name": "여행 지도",
       "kind": "비공개 · 가족 여행",
-      "desc": "다녀온 곳마다 지도에 쪽지를 붙이고, 다음 여행의 코스·숙소·시간표까지 짜 보는 가족 여행 지도 (석스님만)",
+      "desc": "다녀온 곳마다 카카오맵에 압정을 꽂고, 다음 여행의 코스·숙소·시간표까지 짜 보는 가족 여행 지도 (석스님만)",
       "group": "always",
       "tab": "people",
-      "url": "https://claude.ai/artifact/A2EtzHhokt11rHnGrBFVMs",
+      "url": "https://travel.seoks.app/",
       "accent": "#C85A3F",
       "added": "2026-12-18",
       "noAI": true,
       "source": {
         "type": "static",
-        "label": "지도 · 쪽지 · 코스 추천",
+        "label": "카카오맵 · 압정 · 코스 추천",
         "title": "비공개 · 비밀번호",
         "cover": "/icons/travel-cover.webp",
-        "summary": "다녀온 곳을 지도 위 노란 쪽지로 되짚고, 며칠·누구와·무엇을 하려는지 넣으면 아이 나이에 맞춘 코스와 숙소, 이동 시간을 셈한 시간표를 짜 줘요."
+        "summary": "다녀온 곳을 카카오맵 위 빨간 압정으로 되짚고, 며칠·누구와·무엇을 하려는지 넣으면 아이 나이에 맞춘 코스와 숙소, 이동 시간을 셈한 시간표를 짜 줘요."
       },
       "statusText": "비밀번호로 열어요",
       "cover": {
