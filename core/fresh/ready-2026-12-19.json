@@ -1,0 +1,230 @@
+{
+ "date": "2026-12-19",
+ "us_date": "2026-12-18",
+ "us_close_kst": "06:00",
+ "edition": true,
+ "made": "2026-12-19 05:09 KST",
+ "items": [
+  {
+   "id": "tg",
+   "app": "텔레그램(Paper 재료)",
+   "need_by": "04:20",
+   "status": "ok",
+   "detail": "",
+   "at": "03:49",
+   "retry": "nd-telegram",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "collect",
+   "app": "Finviz·시장·실적 수집",
+   "need_by": "04:45",
+   "status": "late",
+   "detail": "",
+   "at": "04:58",
+   "retry": "nd-collect",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "research_gpt",
+   "app": "GPT 조사원",
+   "need_by": "04:55",
+   "status": "skip",
+   "detail": "12/13 꺼짐(레딧 조사와 같은 작업 — X 그록으로 대체)",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper"
+  },
+  {
+   "id": "reddit",
+   "app": "레딧",
+   "need_by": "05:45",
+   "status": "skip",
+   "detail": "12/13 없앰(X 그록으로 대체)",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper"
+  },
+  {
+   "id": "close",
+   "app": "미국 마감 숫자(nd-close)",
+   "need_by": "06:12",
+   "status": "wait",
+   "detail": "S&P 기준일 2026-12-18 · 미국 마감 06:00",
+   "at": "04:58",
+   "retry": "nd-close",
+   "sev": "high",
+   "used_by": "paper"
+  },
+  {
+   "id": "x_hk",
+   "app": "X 그록 본판 → news-data x_evening(받기 예약 04:35, 12/12 그록 전담)",
+   "need_by": "04:50",
+   "status": "ok",
+   "detail": "2026-12-18 저녁",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "brief 아침 소화"
+  },
+  {
+   "id": "wind",
+   "app": "증시 풍향계 숫자판",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "date 2026-12-17",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "paper,bridge"
+  },
+  {
+   "id": "wind_fg",
+   "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
+   "need_by": "06:25",
+   "status": "wait",
+   "detail": "fg 2026-12-17 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "paper,bridge",
+   "no_rev": true,
+   "table_only": true
+  },
+  {
+   "id": "picker",
+   "app": "Picker TOP10 종가 판정",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "asof 2026-12-17",
+   "at": "06:54",
+   "retry": "chart-daily",
+   "sev": "high",
+   "used_by": "bridge"
+  },
+  {
+   "id": "picker_all",
+   "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "종목 572개 기준일 2026-12-17 · 장중 판 570개(2026-12-18)",
+   "at": null,
+   "retry": "chart-daily",
+   "sev": "mid",
+   "used_by": "picker 화면"
+  },
+  {
+   "id": "pool",
+   "app": "공동 시세 풀 일봉",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "asof 2026-12-17(기대 2026-12-18) · 묵음 5 · 실패 3 · 장중 마지막 12-19 04:24",
+   "at": "07:42",
+   "retry": "prices-daily",
+   "sev": "mid",
+   "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
+   "no_rev": true
+  },
+  {
+   "id": "px:stock",
+   "app": "Stock 백테스트 가격 날짜",
+   "need_by": "06:55",
+   "status": "bad",
+   "detail": "us_expect 20261217(기대 2026-12-18)",
+   "at": null,
+   "retry": "stock-data",
+   "sev": "mid",
+   "used_by": "stock"
+  },
+  {
+   "id": "px:top100",
+   "app": "TOP100 가격 날짜",
+   "need_by": "07:05",
+   "status": "bad",
+   "detail": "expected 2026-12-17(기대 2026-12-18) · 늦음 0",
+   "at": null,
+   "retry": "top100-daily",
+   "sev": "mid",
+   "used_by": "top100,bridge"
+  },
+  {
+   "id": "grok_main",
+   "app": "그록 X 본판(core/grok/inbox, 04:30까지)",
+   "need_by": "04:50",
+   "status": "ok",
+   "detail": "받음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "brief 아침 소화"
+  },
+  {
+   "id": "grok_x",
+   "app": "그록 X 반응(브리프 시장 반응 후보)",
+   "need_by": "06:45",
+   "status": "wait",
+   "detail": "확인 파일 없음 — grok-x-pull이 안 돌았거나 실패",
+   "at": null,
+   "retry": "grok-x-pull",
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "research",
+   "app": "하루 1장 글로벌 리서치(research.seoks.app)",
+   "need_by": "06:30",
+   "status": "wait",
+   "detail": "오늘 장 없음 — 예약 「하루 1장 글로벌 리서치」 확인",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "research 화면"
+  },
+  {
+   "id": "radar_handoff",
+   "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
+   "need_by": "07:00",
+   "status": "ok",
+   "detail": "5시간 전 · 20곳",
+   "at": null,
+   "retry": "radar-rebuild",
+   "sev": "low",
+   "used_by": "brief,seokonomy"
+  },
+  {
+   "id": "earn_judge",
+   "app": "보유 실적 → 종목 표결 준비(자산관리사·브리프)",
+   "need_by": "08:10",
+   "status": "ok",
+   "detail": "곧 실적 0 · 지난 5일 실적 0 · 표결 일감 0 · 밀림 0",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wealth,brief"
+  },
+  {
+   "id": "seokonomy_pack",
+   "app": "석코노미 재료 묶음(pack)",
+   "need_by": "08:30",
+   "status": "wait",
+   "detail": "만든 때 12-18 23:21 · 빠진 재료 1칸",
+   "at": null,
+   "retry": "seokonomy-pack",
+   "sev": "mid",
+   "used_by": "seokonomy"
+  }
+ ],
+ "runs": [
+  {
+   "at": "05:09",
+   "mode": "retry",
+   "summary": "bad 2 · late 1 · ok 5 · skip 2 · wait 9"
+  }
+ ],
+ "retried": [],
+ "summary": "bad 2 · late 1 · ok 5 · skip 2 · wait 9"
+}
