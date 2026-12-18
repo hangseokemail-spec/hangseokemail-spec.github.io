@@ -36,3 +36,4 @@
 {"app": "wind", "date": "2026-12-15", "due": "06:30", "pushed_at": "06:05:55", "live_at": "06:09:02", "live_src": "deploy-site", "late_min": -21.0, "on_time": true}
 {"app": "wind", "date": "2026-12-16", "due": "06:30", "pushed_at": "06:05:52", "live_at": "06:10:26", "live_src": "deploy-site", "late_min": -19.6, "on_time": true}
 {"app": "wind", "date": "2026-12-17", "due": "06:30", "pushed_at": "06:05:48", "live_at": "06:08:10", "live_src": "deploy-site", "late_min": -21.8, "on_time": true}
+{"app": "wind", "date": "2026-12-18", "due": "06:30", "pushed_at": "06:02:49", "live_at": "06:05:12", "live_src": "deploy-site", "late_min": -24.8, "on_time": true}
