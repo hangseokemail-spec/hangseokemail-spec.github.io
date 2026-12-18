@@ -133,7 +133,8 @@ def _done(name):
 def due(text):
     if re.search(r'^- 처리:', text, re.M) or re.search(r'^- 실행:\s*B만', text, re.M):
         return False
-    m = re.search(r'^- 할 때:\s*(.*)$', text, re.M)
+    # '- ' 없이 본문(## 할 일 아래)에 '할 때:'만 적힌 일감도 읽는다(12/18 수신기판정 1218을 하루 앞서 주운 일 고침)
+    m = re.search(r'^\s*(?:[-*]\s*)?할 때:\s*(.*)$', text, re.M)
     if not m:
         return True
     w = m.group(1).strip()
