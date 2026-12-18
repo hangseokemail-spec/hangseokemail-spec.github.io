@@ -3973,9 +3973,10 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
+    "7 9 * * *",
+    "7 21 * * *",
     "57 23 * * *"
    ],
-   "daily": true,
    "cmd": [
     "python3 \"$RUNNER_HUB/core/runner/runner.py\" flush-log --to core/ops/runner_log.jsonl --root \"$RUNNER_ROOT\""
    ],
@@ -3988,12 +3989,20 @@
     "message": "서버 실행기 기록 {kst_date}",
     "always": true
    },
-   "note": "하루 한 번 실행 기록·상태를 허브에(처음 설 때 한 번 더 — 서버가 섰다는 표시)",
+   "note": "12/19 전략실 — 상태판(runner_status.json)이 12/13 14:44 뒤로 cron 23:57 회차가 한 번도 안 돌아(기록엔 queue 회차만) TOP100 실적 감지가 매번 SEC 직접 점검으로 돌던 것(top100 편지 12/9·12/16·12/17) — daily 빼고 하루 세 번, kick 파일 감시 더함. 옛 줄: 하루 한 번 실행 기록·상태를 허브에(처음 설 때 한 번 더 — 서버가 섰다는 표시)",
    "need_1201": "-",
    "where": "server",
    "where_why": "서버 기록",
    "mem_mb": 25,
-   "mem_src": "추정"
+   "mem_src": "추정",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/runner-log.txt"
+     ]
+    }
+   ]
   },
   {
    "name": "runner-log-1209n",
