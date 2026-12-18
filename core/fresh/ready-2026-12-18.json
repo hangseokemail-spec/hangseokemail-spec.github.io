@@ -3,7 +3,7 @@
  "us_date": "2026-12-17",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-18 13:02 KST",
+ "made": "2026-12-18 13:07 KST",
  "items": [
   {
    "id": "tg",
@@ -177,13 +177,12 @@
    "id": "grok_x",
    "app": "그록 X 반응(브리프 시장 반응 후보)",
    "need_by": "06:45",
-   "status": "missing",
-   "detail": "확인 파일 없음 — grok-x-pull이 안 돌았거나 실패",
+   "status": "bad",
+   "detail": "[그록X] 20261218 rclone 목록 실패 (06:40까지)",
    "at": null,
    "retry": "grok-x-pull",
    "sev": "low",
-   "used_by": "brief",
-   "retried": "13:02"
+   "used_by": "brief"
   },
   {
    "id": "research",
@@ -274,6 +273,39 @@
    "used_by": "wind",
    "no_rev": true,
    "table_only": true
+  },
+  {
+   "id": "brief_lens",
+   "app": "석스 브리프 Lens",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "lens/latest.json 2026-12-18",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "report_card",
+   "app": "리포트 카드(어제 고른 것)",
+   "need_by": "07:15",
+   "status": "ok",
+   "detail": "2026-12-17 고름 1편 · 카드 안 된 것 0편",
+   "at": null,
+   "retry": null,
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "brief_pub",
+   "app": "석스 브리프 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-18 제9호",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -286,10 +318,16 @@
    "at": "13:02",
    "mode": "retry",
    "summary": "late 5 · missing 2 · ok 15 · skip 2"
+  },
+  {
+   "at": "13:07",
+   "mode": "audit",
+   "summary": "bad 1 · late 5 · missing 1 · ok 18 · skip 2"
   }
  ],
  "retried": [
   "grok-x-pull"
  ],
- "summary": "late 5 · missing 2 · ok 15 · skip 2"
+ "summary": "bad 1 · late 5 · missing 1 · ok 18 · skip 2",
+ "letter": "core/signal/hq/inbox/20261218-1307-아침점검.md"
 }
