@@ -329,3 +329,29 @@ button,input,select{font:inherit;color:inherit}
 .hline path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 11;filter:drop-shadow(0 0 4px #fff);animation:wrFlow .6s linear infinite}
 @keyframes wrFlow{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.hline path{animation:none}}
+/* 주특기 빛(그록) — 발밑 금빛 */
+.ch.fit::before{content:"";position:absolute;left:50%;bottom:-4px;width:74px;height:22px;margin-left:-37px;border-radius:50%;background:radial-gradient(closest-side,#ffd36e99,#ffd36e00);animation:wrGlow 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes wrGlow{50%{opacity:.45}}
+/* 여유 연산 ⚡ */
+.ch.spare .sp::after{content:"⚡";position:absolute;right:2px;top:2px;font-size:13px;background:#d9f5ea;border-radius:50%;width:19px;height:19px;line-height:19px;text-align:center;box-shadow:0 1px 3px #0002}
+.bfit b.sp{color:#2f9b78}
+/* 석스님 손 필요 — 입구 우편함과 오른쪽 맨 위 칸 */
+.mbox{position:absolute;left:520px;top:868px;width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 3px 10px #0003;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;z-index:1500;animation:wrMail 2s ease-in-out infinite}
+.mbox b{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e65f50;color:#fff;font-size:12px;line-height:20px;text-align:center}
+@keyframes wrMail{50%{transform:translateY(-4px)}}
+.ch.me .tag{outline:2px solid #e65f50;outline-offset:1px}
+.kan{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+.kan.slim{grid-template-rows:auto 30px minmax(0,1fr)}
+.kme,.kslim{grid-column:1/-1}
+.kme{background:#f2f8f3;border:1px solid #d5e9da;border-radius:14px;padding:6px 8px}
+.kme h4{font-size:12px;font-weight:800;color:#3d8a5c;display:flex;gap:6px;align-items:center}
+.kme h4::before{content:"✓"}
+.kme.on{background:#fff1ee;border:1px solid #f4c9c1;border-left:3px solid #e65f50}
+.kme.on h4{color:#c8473a}.kme.on h4::before{content:"📮"}
+.kme h4 span{background:#e65f50;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.kme p{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:5px;line-height:1.3}
+.kme p .av{width:22px;height:22px;flex:none;background-repeat:no-repeat;background-size:264px 22px;background-position:-132px 0}
+.kme p s{margin-left:auto;text-decoration:none;color:#c8473a;font-weight:700;flex:none}
+.kslim{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);background:#fffaf3;border:1px dashed var(--line);border-radius:12px}
+.src{font-size:13px}
+@media (prefers-reduced-motion:reduce){.ch.fit::before,.mbox{animation:none}}

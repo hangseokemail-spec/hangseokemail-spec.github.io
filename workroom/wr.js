@@ -20,7 +20,7 @@ const ROOMS = [
   { id: 'meet', name: '회의실', r: 0, c: 1, side: 'L', seats: [[.32, .36], [.45, .34], [.58, .34], [.7, .36], [.32, .66], [.45, .68], [.58, .68], [.7, .66], [.2, .52], [.82, .52]] },
   { id: 'research', name: '리서치실', r: 0, c: 2, side: 'R', seats: [[.55, .4], [.3, .55], [.72, .72], [.45, .75]] },
   { id: 'dev', name: '개발실', r: 1, c: 0, side: 'L', seats: [[.2, .36], [.55, .36], [.2, .72], [.62, .78], [.42, .55]] },
-  { id: 'lounge', name: '휴게실', r: 1, c: 1, side: 'L', seats: [[.36, .5], [.38, .7], [.52, .8], [.66, .72], [.7, .52], [.52, .42], [.24, .32], [.78, .3], [.22, .84], [.82, .88], [.45, .6], [.6, .6], [.3, .6], [.75, .65]] },
+  { id: 'lounge', name: '휴게실', r: 1, c: 1, side: 'L', seats: [[.42, .5], [.66, .5], [.18, .5], [.86, .5], [.3, .72], [.54, .72], [.78, .72], [.3, .3], [.54, .3], [.78, .3], [.14, .9], [.42, .92], [.68, .92], [.9, .9]] },   // 12/18 GPT 지적: 겹치지 않게 지그재그
   { id: 'write', name: '편집실', r: 1, c: 2, side: 'R', seats: [[.28, .45], [.74, .58], [.5, .66], [.5, .35]] },
   { id: 'art', name: '그림방', r: 2, c: 0, side: 'L', seats: [[.3, .38], [.56, .58], [.38, .78], [.7, .35]] },
   { id: 'broadcast', name: '방송실', r: 2, c: 1, side: 'R', seats: [[.35, .45], [.65, .45], [.3, .72], [.68, .74]] },   // 12/18 석스님 "전체 공지는 거기서" — 모든 계정에 전달·공지(교무실 자리, 학교 일은 편집실)
@@ -64,6 +64,8 @@ function buildMap() {
     r.el = d; map.append(d);
   }
   map.append(el('div', 'gate'));
+  const mb = el('div', 'mbox', null, '<span>📮</span><b></b>'); mb.id = 'mbox'; mb.hidden = true; mb.dataset.textfit = 'off'; map.append(mb);
+  mb.addEventListener('click', e => { e.stopPropagation(); const L = REAL().filter(needsMe); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${c.m.name} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
 }
 function fit() {
   const b = $('#mapbox'), s = Math.min(b.clientWidth / MW, b.clientHeight / MH);
@@ -245,6 +247,11 @@ const waitMin = st => st.state === 'wait' ? Math.max(0, (Date.now() - new Date(s
 const waitLv = st => { const m = waitMin(st); return m < 0 ? 0 : m < 5 ? 1 : m < 20 ? 2 : 3; };
 const HAND = ['', '✋', '💧', '💢'];
 const isFit = c => c.st.state === 'work' && !!c.st.kind && (c.m.good || []).includes(c.st.kind);
+/* ③ 석스님 손 필요(GPT '전용 우편함' + 그록 '내 손 연결'): 사람만 풀 수 있는 막힘만 따로 — 입구 우편함 📮과 오른쪽 맨 위 칸
+   ④ 남는 연산력(GPT): 쉬는데 이번 주 사용량이 실제로 넉넉한(60% 아래) 계정만 민트 ⚡ — 사용량을 모르면 표시하지 않음 */
+const ME_RE = /석스님|로그인|승인|결정|비밀번호|비번|결제|허락|폴더|손이 필요|직접 해|골라 주|확인 부탁/;
+const needsMe = c => c.st.state === 'wait' && ME_RE.test(`${c.st.waiting_on || ''} ${c.st.task || ''}`);
+const hasSpare = c => ['rest', 'sleep'].includes(c.st.state) && c.st.use?.pct != null && c.st.use.pct < 60;
 function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
@@ -253,6 +260,7 @@ function apply(id, st, instant) {
   const wl = waitLv(st);
   c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
   c.hand.textContent = HAND[wl];
+  if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
   if (prev && c.dest && c.dest.room === room) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
@@ -372,7 +380,13 @@ function renderSide() {
   const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
   K[3].reverse();
   const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(chars[x.who].m.name)}</i>` : ''}</div>`;
-  $('#kan').innerHTML = ['접수', '배정', '진행', '끝'].map((h, i) => `<div class="kc"><h4>${h}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`).join('');
+  const kc = i => `<div class="kc"><h4>${['접수', '배정', '진행', '끝'][i]}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`;
+  const ME = all.filter(needsMe).sort((a, b) => waitMin(b.st) - waitMin(a.st));
+  const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(c.m.name)}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
+  const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
+  $('#kan').className = 'kan' + (slim ? ' slim' : '');
+  $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
+  const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
   fitKan();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
@@ -800,7 +814,8 @@ function renderBar() {
   const all = REAL(), L = all.find(c => c.m.leader);
   $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(L.m.name)}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
   const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
-  $('#bfit').innerHTML = W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '';
+  const SP = all.filter(hasSpare);
+  $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(c.m.name)).join('·')}` : '');
   $('#bfit').title = W.length ? W.map(c => `${c.m.name}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
