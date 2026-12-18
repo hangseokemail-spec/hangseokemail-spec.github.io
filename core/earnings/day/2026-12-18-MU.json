@@ -4,9 +4,9 @@
  "ko": "마이크론",
  "fq": "FY2027Q1",
  "call_date_et": "2026-12-17",
- "made_at": "2026-12-18T06:40:11+09:00",
- "stage": "1차(보도자료)",
- "line": "매출 636억 달러로 가이던스 상단(630억)을 넘고 2분기 680억 달러를 제시 — 다만 총마진은 87%에서 멈췄다.",
+ "made_at": "2026-12-18T09:54:45+09:00",
+ "stage": "2차(보도자료+콜)",
+ "line": "가이던스 상단을 넘고 2분기 680억 달러를 냈다 — 2027년 HBM 완판·FY27 물량 80% 약정으로 공급은 더 조였지만 마진은 87%에서 멈췄다.",
  "numbers": {
   "revenue_usd_b": 63.61,
   "revenue_qoq_pct": 17.3,
@@ -17,7 +17,11 @@
   "guide_q2_gm_pct": 87,
   "guide_q2_eps_non_gaap": "43.50±1.00",
   "capex_net_usd_b": 11.73,
-  "adj_fcf_usd_b": 36.52
+  "adj_fcf_usd_b": 36.52,
+  "fy27_volume_committed_pct": 80,
+  "sca_count": 29,
+  "dram_price_qoq": "약 +10%",
+  "nand_price_qoq": "20%대 초반 +"
  },
  "said_vs_done": [
   {
@@ -45,8 +49,12 @@
    "who": "CEO(보도자료)"
   },
   {
-   "q": "we expect another record quarter in fiscal Q2",
-   "who": "CEO(보도자료)"
+   "q": "We are sold out of HBM for calendar 2027",
+   "who": "CEO(콜 준비 발언)"
+  },
+  {
+   "q": "we do see price largely offset by costs",
+   "who": "CFO(콜 Q&A)"
   }
  ],
  "src": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm",
