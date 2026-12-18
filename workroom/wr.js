@@ -374,12 +374,26 @@ function blockRows(all, steps) {
   for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: chars[x.who]?.m.name || x.who || '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
   rows.sort((a, b) => (b.me - a.me) || String(a.t).localeCompare(String(b.t)));
   const el = $('#blockband');
-  if (el) {
-    el.classList.toggle('ok', !rows.length);
-    el.innerHTML = !rows.length ? '<span class="bdot"></span><b>막힌 것 없음</b>' : rows.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time></div>`).join('') + (rows.length > 3 ? `<div class="bmore">외 ${rows.length - 3}건</div>` : '');
+  if (el) {   // 12/18 석스님 "경고 문구는 보여 주되 내가 누르면 사라지게" — 누른 줄은 이 기기에서 숨김, 새 막힘은 다시 뜸
+    const hid = bandHidden(), show = rows.filter(r => !hid[bandKey(r)]);
+    el.classList.toggle('ok', !show.length);
+    el.innerHTML = !show.length ? (rows.length || hid.ok ? '' : '<span class="bdot"></span><b>막힌 것 없음</b>') : show.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}" data-k="${esc(bandKey(r))}" title="누르면 닫힘"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time><span class="bx" aria-hidden="true">✕</span></div>`).join('') + (show.length > 3 ? `<div class="bmore" data-k="*">외 ${show.length - 3}건 · 모두 닫기</div>` : '');
+    el.hidden = !el.innerHTML;
+    el.dataset.keys = show.map(bandKey).join('\n');
   }
   return rows;
 }
+const BAND_K = 'seoks-workroom-band-hide-v1';
+const bandKey = r => `${r.who}|${r.why}|${r.task}`.slice(0, 160);
+function bandHidden() { try { const o = JSON.parse(localStorage.getItem(BAND_K) || '{}'), now = Date.now(); for (const k in o) if (now - o[k] > 864e5) delete o[k]; return o; } catch (e) { return {}; } }
+function bandHide(keys) { const o = bandHidden(); for (const k of keys) o[k] = Date.now(); try { localStorage.setItem(BAND_K, JSON.stringify(o)); } catch (e) { } }
+$('#blockband')?.addEventListener('click', e => {
+  const el = $('#blockband'), t = e.target.closest('[data-k]');
+  if (el.classList.contains('ok')) bandHide(['ok']);
+  else if (t) bandHide(t.dataset.k === '*' ? (el.dataset.keys || '').split('\n') : [t.dataset.k]);
+  else return;
+  e.stopPropagation(); renderSide();
+});
 /* 오른쪽 한눈판 — 첫 시안의 숫자 카드·네 칸 판·작업실 대화 */
 function renderSide() {
   const all = REAL(), cnt = f => all.filter(f).length;

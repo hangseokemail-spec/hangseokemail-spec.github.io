@@ -332,7 +332,40 @@ def beat_check(L):
         if t and (datetime.now(KST) - t).total_seconds() < 24 * 3600:
             out.append({'who': b.get('who'), 'project': b.get('project'), 'step': b.get('step'), 'at': b.get('at')})
     out.sort(key=lambda x: x['at'] or '', reverse=True)
-    return {'ok': True, 'n': len(out), 'beats': out[:40]}
+    return {'ok': True, 'n': len(out), 'beats': out[:40], 'rooms': room_check(L)}
+
+
+# 화면 wr.js KROOM과 같은 표 — 일 종류 → 방 이름(바꾸면 둘 다)
+KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '편집실', 'school': '편집실', 'art': '그림방',
+              'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'broadcast': '방송실', 'deliver': '창구'}
+
+
+def room_check(L):
+    """잠금 없는 확인(12/18 석스님 "한 명 불러 놓고 제대로 그곳에 가는지 체크"): 화면과 같은 상태 계산으로
+    계정마다 지금 어느 방에 있어야 하는지 — 상태·방·프로젝트만(할 일 글은 안 보임)."""
+    try:
+        st = _load(os.path.join(_dir(L), 'state.json'), None) or _load(os.path.join(_HUB, 'core', 'workroom', 'state.json'), None) \
+            or {'v': 1, 'members': {}}
+        st = overlay(L, st)
+    except Exception as e:  # noqa: BLE001
+        return {'error': type(e).__name__}
+    lounge = ('rest', 'wait', 'sleep', 'off')
+
+    def room(x):
+        if x.get('state') in lounge or not x.get('state'):
+            return '휴게실'
+        if x.get('state') == 'meet':
+            return '회의실'
+        return KROOM_NAME.get(x.get('kind'), '개발실')
+    out = {}
+    for who, m in (st.get('members') or {}).items():
+        r = {'state': m.get('state'), 'room': room(m), 'project': m.get('project'), 'last': m.get('last')}
+        al = [{'state': a.get('state', 'work'), 'room': room({'state': a.get('state', 'work'), 'kind': a.get('kind')}), 'project': a.get('project')}
+              for a in (m.get('also') or [])]
+        if al:
+            r['also'] = al
+        out[who] = r
+    return out
 
 
 _cm_cache = {'t': 0, 'rows': []}
