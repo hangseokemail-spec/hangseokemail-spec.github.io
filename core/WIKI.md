@@ -58,7 +58,7 @@
 - **에이전트 지휘 우편함**: 비공개 seoks-ledger `command/`(`README.md`·`board.json`) — 계정 A Claude Duet(hq)이 dot·muse·pickle·vooy·b-duet을 지휘. 넷은 지메일 `[지휘:<이름>] <id>` → 예약 「지휘 결과 줍기」(`command/tools/pickup.py`)가 `outbox/`로, b-duet은 장부를 직접 쓰고 서버 signal-watch가 B 루틴 「지휘 편지 확인」을 깨움(`core/runner/command_watch.py`). outbox 푸시 → 액션 `command-wake` → Duet 세션이 깸. 깨우기 간격 muse·pickle 5분 · vooy 15분 · dot 30분 · b-duet 3시간(급한 일도 이 순서). 내용은 허브로 옮기지 않음.
 
 ### 0-3. 그림
-- **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·Carbon(Fable·아스트라 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도.
+- **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·아스트라(Fable 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도.
 - **캐릭터 시트 먼저**: 주요 캐릭터는 모델시트(턴어라운드 4~5칸)→표정시트(3×3 9칸)를 먼저 확정하고 공용 자료실·앱 `assets/characters/<이름>/`에 두어 참조로 쓴다(계정 A·B 모두). 스킬 seoks-character-sheet.
 - **금융 앱 표지는 「표지 그림실」만**(trig_01HPMRH33iSCMNvE2cXBuH7r): 요청 파일 `core/assets/cover_requests/*.json` → 서버 `cover-watch` → 수신기가 그림실 절차대로. 매일 20:46 안전망. 다른 세션은 금융 표지를 직접 만들지 않는다. 원본 `core/assets/COVER_STUDIO.md`.
 - **힉스필드는 2027-01-03(KST)까지 크레딧 상한 없이** 마음껏(표지는 여전히 그림실 한 곳, 장부 기록·자료실 등록 그대로). **2027-01-04부터 새 그림은 GPT(이미지)·제미나이(이미지)로** — 이미 만든 그림은 그대로 씀. 그림실·캐릭터 시트·앱 그림 길을 12/27까지 GPT·제미나이로 옮겨 둔다(전략실).
