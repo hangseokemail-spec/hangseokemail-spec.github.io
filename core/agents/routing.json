@@ -124,14 +124,14 @@
   },
   "design_council": {
    "what": "디자인 협의체 — 시안·검수(스킬 seoks-design 4절)",
-   "primary": "claude_session(Opus 급 의장) + gemini:neon x1 + gpt:기본 모델 x1(아스트라 아님) + muse x1(큰 일만)",
-   "alt": "gemini:neon x2",
-   "note": "12/18 20:14 석스님 — 'fable, 아스트라 정도는 아니고 그 아래 오퍼스, 네온 급이면 충분'. Fable·아스트라는 석스님이 따로 말할 때만",
+   "primary": "claude_session(Opus 급 의장) + gemini:neon x1 + gemini:carbon x1 + muse x1(큰 일만)",
+   "alt": "gemini:neon x2(관점 다르게)",
+   "note": "12/18 20:14 석스님 — 'fable, 아스트라 정도는 아니고 그 아래 오퍼스, 네온 급이면 충분'. Fable·아스트라는 석스님이 따로 말할 때만 · 12/18 21:5x 전략실: Codex 기본 모델이 아스트라라 GPT 석을 제미나이 Carbon 석으로 바꿈(GPT는 석스님이 부를 때만)",
    "added": "2026-12-18 20:40 전략실"
   },
   "design_trend": {
    "what": "월 1회 디자인 트렌드 노트(core/design/trends/<YYYY-MM>.md) 재료",
-   "primary": "muse + gemini:neon + grok + gpt:기본 모델 (동시)",
+   "primary": "muse + gemini:neon + grok (동시) — GPT는 Codex 기본이 아스트라라 뺌",
    "alt": "gemini:carbon",
    "note": "12/18 석스님 '뮤즈랑 다른 에이전트들 다 불러서 최근 트렌드 파악'. 무료·구독 몫만",
    "added": "2026-12-18 20:40 전략실"
