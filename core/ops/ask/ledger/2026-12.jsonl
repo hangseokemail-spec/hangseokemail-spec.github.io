@@ -937,3 +937,4 @@
 {"at": "2026-12-18T22:31:48+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1287, "out": 900, "cw": 0, "cr": 0, "usd": 0.011574}
 {"at": "2026-12-18T22:59+09:00", "app": "api-exec", "job": "20261218-지표탐사-시험", "label": "일감", "model": "claude-opus-5-5", "key": "B", "batch": false, "usd": 5.3076, "turns": 97, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 19.1}
 {"at": "2026-12-18T23:33+09:00", "app": "api-exec", "job": "편지 1장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.0919, "turns": 3, "ok": true, "min": 0.3}
+{"at": "2026-12-18T23:57:14+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1287, "out": 900, "cw": 0, "cr": 0, "usd": 0.011574}
