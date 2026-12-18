@@ -128,10 +128,98 @@ def t_group(tmp):
     ok('넘어 더 감' not in TW.SAY_DEFAULT['past'], '지나침 말 쉬운 말')
 
 
+def t_second(tmp):
+    """두 번째 시각(044158, 12/18) — 받은 것."""
+    ok([A.tick(v) for v in ('MU 실적(한국 07:00)', 'KRX:390390', 'NASDAQ:MU', 'vix', '한글')] == ['MU', '390390', 'MU', 'VIX', ''], '설명 속 시각의 콜론에 안 속음')
+    c15 = {'type': 'ma_gap', 'ma': 200, 'value': 15}
+    ok(A.regime_of(dict(c15, op='<=')) == 'mid' and A.regime_of(dict(c15, op='>=')) == 'top', "'+15% 이하'는 꼭지 아님")
+    b, _ = A.lint([T('o', 'a2', 'sell', dict(c15, op='<='))], REF)
+    ok(any(x.startswith('L4') for x in b), '느린 계좌 "+15% 이하" 매도 → L4')
+    b, _ = A.lint([dict(T('r', 'a1', 'buy', {'type': 'price_below', 'value': 100}), axis_dir=-1)], REF)
+    ok(any('반대' in x for x in b), 'side와 axis_dir 반대 → L1')
+    b, _ = A.lint([dict(T('e', 'a1', 'buy', {'type': 'price_below', 'value': 100}), axis=None)], REF)
+    ok(any(x.startswith('L1') for x in b), '빈 축 칸 → L1')
+    mix = T('mx', None, 'sell', {'type': 'ma_gap', 'ma': 50, 'op': '>=', 'value': 0}, accounts=['a1', 'a3'])
+    buy = T('by', 'a5', 'buy', {'type': 'price_above', 'value': 100}, funding='new_cash', level='low')
+    b, _ = A.lint([mix, buy], REF)
+    ok(any(x.startswith('L5 mx') for x in b) and any(x.startswith('L2') for x in b), f'빠른 계좌가 섞인 묶음도 느린 계좌 규칙·차단 ({b})')
+    r1, r2 = (T(i, a, 'sell', {'type': 'price_range', 'lo': lo, 'hi': lo + 5}) for i, a, lo in (('r1', 'a1', 100), ('r2', 'a1', 200)))
+    b, _ = A.lint([r1, r2], REF)
+    ok(not any(x.startswith('L9') for x in b), '가격 범위가 다르면 같은 조건 아님')
+    b, w = A.lint([dict(r1, cause_key='k'), dict(r1, id='r3', cause_key='k')], REF)
+    ok(any(x.startswith('L9') for x in w) and not any(x.startswith('L9') for x in b), '원인 이름을 단 같은 조건 두 장 → 경고')
+    fw = {'family': 10.0, 'acct': {'a2': 5.0, 'a3': 39.0}, 'value': {'a2': 1, 'a3': 1}}
+    kid = T('kd', None, 'buy', {'type': 'price_below', 'value': 100}, accounts=['a2', 'a3'], funding='new_cash', regime='bottom',
+            children=[{'account': 'a2', 'from_pct': 5, 'to_pct': 8}, {'account': 'a3', 'from_pct': 39, 'to_pct': 43}])
+    b, _ = A.lint([kid], REF, fw)
+    ok(any(x.startswith('L8') for x in b), '묶음 둘째 계좌의 상한도 봄')
+    ok(not any(x.startswith('L8') for x in A.lint([kid], REF, dict(fw, acct_cap=50.0))[0]), '장부 axis_rules 숫자가 먼저')
+    _, w = A.lint([kid], REF, None)
+    ok(any(x.startswith('L8') for x in w), '평가액 없으면 조용히 넘기지 않고 경고')
+    import judge_lint as JL
+    os.makedirs(os.path.join(tmp, 'bad', 'wealth'))
+    ok(not JL.axis_check([dict(r1)], os.path.join(tmp, 'bad'))[1], '새 장부(트리거 파일 없음)는 통과')
+    with open(os.path.join(tmp, 'bad', 'wealth', 'triggers.json'), 'w') as f:
+        f.write('{깨짐')
+    ok(JL.axis_check([dict(r1)], os.path.join(tmp, 'bad'))[1] and JL.axis_check([dict(r1)], os.path.join(tmp, 'none'))[1], '깨진 장부·틀린 경로 → 막음')
+    # 감시 묶음
+    hub, now, today = os.path.join(tmp, 'hub2'), dt.datetime(2026, 12, 18, 10, 0, tzinfo=B.KST) if hasattr(B, 'KST') else dt.datetime(2026, 12, 18, 10, 0), '2026-12-18'
+    os.makedirs(hub)
+
+    def go(name, trs, pend):
+        L = ledger(os.path.join(tmp, name), trs)
+        fired, clash = [], []
+        TW.group_fires(L, hub, trs, pend, now, today, fired, [], clash)
+        return B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')), clash, L
+    man = {'type': 'manual', 'text': 'x'}
+    S = lambda i, a='a2', **k: T(i, a, 'sell', man, state='발동', **k)
+    sw = T('sw', 'a1', 'switch', man, state='발동', axis_dir=0)
+    al, _, _ = go('z0', [], [(S('p'), {'id': 'p', 'push': 'P'}), (sw, {'id': 'w', 'push': 'W'})])
+    ok({x['id'] for x in al} == {'p', 'w'}, '방향 있는 것과 함께 울린 옮기기 알림이 사라지지 않음')
+    sw['state'] = '발동'
+    al, cl, _ = go('z1', [], [(S('p'), {'id': 'p'}), (T('q', 'a1', 'buy', man, state='발동'), {'id': 'q'}), (sw, {'id': 'w'})])
+    ok(len(cl) == 1 and sw['state'] == '발동' and 'w' in {x['id'] for x in al}, '충돌에 옮기기는 끌려 들어가지 않음')
+    L = ledger(os.path.join(tmp, 'z2'), [])
+    for pair in (('g1', 'g2'), ('g3', 'g4')):
+        TW.group_fires(L, hub, [], [(S(i), {'id': i, 'push': i}) for i in pair], now, today, [], [], [])
+    al = B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))
+    ok(len(al) == 2 and 'g3' in al[1]['push'] and 'g4' in al[1]['push'], '같은 날 두 번째 묶음도 알림·본문에 모두')
+    old = S('th', thesis=True, fired_at='2026-12-15T03:00')
+    nb = T('nb', 'a7', 'buy', man, funding='new_cash', state='발동')
+    al, cl, _ = go('z3', [old, nb], [(nb, {'id': 'nb'})])
+    ok(nb['state'] == '보류' and not al and not cl, '며칠 전 논리 깨짐이 아직 안 풀렸으면 새 사자는 보류')
+    # run 통합: 전날 발동한 사자의 다시 알림 + 오늘 새로 울린 논리 깨짐
+    th = T('t1', 'a5', 'sell', {'type': 'price_below', 'value': 200}, thesis=True)
+    by = T('b1', 'a7', 'buy', {'type': 'price_below', 'value': 190}, funding='new_cash', state='발동', fired_at='2026-12-17T10:00')
+    hold = T('h1', 'a2', 'sell', man, state='보류', rearm={'type': 'price_below', 'value': 200})
+    L = ledger(os.path.join(tmp, 'z4'), [th, by, hold])
+    return L, hub, now
+
+
+def t_run(L, hub, now):
+    q = {'px': {'SOXX': 150.0}, 'bars': {}, 'live': set(), 'ind': {}, 'eps': {}, 'px_date': {'SOXX': '2026-11-01'}}
+    P = os.path.join(L, 'wealth', 'triggers.json')
+    st = lambda: {x['id']: x for x in B.load(P, {})['triggers']}
+    TW.run(L, hub, '', t=now, q=dict(q))
+    ok('rearm_hit' not in st()['h1'], '묵은 시세로는 다시 볼 조건을 찍지 않음')
+    with open(P, encoding='utf-8') as f:
+        j = json.load(f)
+    for x in j['triggers']:
+        x.pop('repeated', None)
+    B.write(P, j)
+    open(os.path.join(L, 'wealth', 'alerts.jsonl'), 'w').close()
+    r = TW.run(L, hub, '', t=now, q=dict(q, px_date={'SOXX': '2026-12-17'}))
+    s = st()
+    ok(s['t1']['state'] == '발동' and s['b1']['state'] == '보류', f"논리 깨짐 발동 · 어제 사자는 보류 ({s['t1']['state']}·{s['b1']['state']})")
+    ok(not r['repeat'] and len(r['fired']) == 1, f'보류로 바뀐 사자의 다시 알림은 나가지 않음 ({r})')
+    ok(s['h1'].get('rearm_hit') and any('보류재검토' in f for f in os.listdir(os.path.join(hub, 'core', 'b', 'inbox'))), '신선한 시세면 다시 볼 조건 → 일감')
+
+
 def main():
     t_lint()
     with tempfile.TemporaryDirectory() as tmp:
         t_group(tmp)
+        t_run(*t_second(tmp))
     print(f'한 축 한 방향 시험 {N[0]}개 통과')
 
 

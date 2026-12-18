@@ -29,6 +29,7 @@ import argparse, datetime as dt, glob, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
+import trigger_axis as AX  # noqa: E402
 
 DIR_KEY = {'공격 강화': 'atk', '방어 보강': 'def', 'MDD 낮추기': 'mdd', '편집장 포트': 'editor', '바벨': 'barbell',
            # 12/11 19:48 석스님 새 판 넷 — 공격(QQQ 이상)·방어(QQQ 이상, 낙폭 낮게)·노후(S&P 정도, 낙폭 극히 낮게)·올라운드(옛 편집장 포트 그대로). 새 기록이라 키도 새로
@@ -523,7 +524,7 @@ def calendar(L, hub, today=None, days=30):
             continue
         seen.add((tk, x['date']))
         linked = [{'id': g.get('id'), 'cond': (g.get('cond') or {}).get('text') if isinstance(g.get('cond'), dict) else g.get('cond'), 'action': g.get('action')}
-                  for g in trg if str(g.get('target') or '').split(':')[-1] == tk]
+                  for g in trg if AX.tick(g.get('target')) == tk]
         ev.append({'date': x['date'], 'kind': 'earn', 'ticker': tk, 'hour': x.get('hour') or '', 'why': tick[tk],
                    'est': {'rev': x.get('revenueEstimate'), 'eps': x.get('epsEstimate')}, 'triggers': linked,
                    'title': f'{tk} 실적'})
@@ -537,8 +538,8 @@ def calendar(L, hub, today=None, days=30):
     for g in trg:
         u = str(g.get('until') or '')[:10]
         if u and t0.isoformat() <= u <= t1.isoformat():
-            tk_ = re.match(r'[A-Za-z0-9.^-]+', str(g.get('target') or '').split(':')[-1].strip())   # 12/18 'MU 실적(…)' 같은 글 대상 → 'MU'
-            ev.append({'date': u, 'kind': 'trigger', 'ticker': tk_.group(0) if tk_ else str(g.get('target') or ''), 'id': g.get('id'),
+            tk_ = AX.tick(g.get('target'))   # 12/18 'MU 실적(한국 07:00)' 같은 글 대상 → 'MU'
+            ev.append({'date': u, 'kind': 'trigger', 'ticker': tk_ or str(g.get('target') or ''), 'id': g.get('id'),
                        'title': '트리거 다시 볼 날', 'action': g.get('action')})
     ev.sort(key=lambda e: (e['date'], {'earn': 0, 'macro': 1, 'trigger': 2}.get(e['kind'], 3)))
     return {'v': 1, 'made': B.stamp(), 'today': t0.isoformat(), 'days': days, 'events': ev,
