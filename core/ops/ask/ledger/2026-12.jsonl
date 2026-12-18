@@ -923,3 +923,4 @@
 {"at": "2026-12-18T12:04:00+09:00", "app": "radar", "job": "press-eps", "label": "보도자료 숫자", "model": "claude-sonnet-5-5", "key": "B", "bucket": "report_card", "batch": false, "in": 4915, "out": 411, "cw": 829, "cr": 0, "usd": 0.016012}
 {"at": "2026-12-18T12:08:15+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1287, "out": 900, "cw": 0, "cr": 0, "usd": 0.011574}
 {"at": "2026-12-18T12:12+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1187, "turns": 4, "ok": true, "min": 0.4}
+{"at": "2026-12-18T12:19:03+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1287, "out": 900, "cw": 0, "cr": 0, "usd": 0.011574}
