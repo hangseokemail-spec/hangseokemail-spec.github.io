@@ -336,6 +336,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 .cvt h3{margin:3px 0 4px;font:700 26px/1.25 var(--serif)}
 .cvt p{margin:0;font:400 13.5px/1.6 var(--sans);opacity:.93;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .drow{margin:18px 0 6px}
+.legs{list-style:none;margin:2px 0 4px;padding:0;font:500 13px/1.6 var(--sans);color:var(--muted)}.legs li.over{color:#C62828;font-weight:700}.legs li.sum{font-weight:700;color:var(--ink)}.legs li.sum.over{color:#C62828}.road.over b{color:#C62828}
 .dlab{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.dlab b{font:800 14px var(--sans);color:var(--cc)}.dlab span{font-size:13px;color:var(--muted)}
 .flow{display:flex;align-items:stretch;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 16px;margin:0 -4px;scrollbar-width:thin}
 .fc{flex:0 0 188px;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--paper2);box-shadow:0 8px 22px rgba(0,0,0,.13);cursor:pointer;animation:cpop .55s var(--ease) both;animation-delay:var(--d);transition:transform .25s var(--ease)}
@@ -744,7 +745,7 @@ function showSet(x){S.curSet=x;lastCourses=x.courses||[];drawCourses(lastCourses
   setTimeout(()=>{const o=$('#rout');if(o&&o.firstChild)o.scrollIntoView({behavior:reduceMo()?'auto':'smooth',block:'start'})},80);   // 저장 코스를 고르면 아래 코스 화면으로 바로 내려간다(아이패드에서 조건 칸에 가려 안 보이던 것)
   const r=$('#rst');if(r)r.textContent=`저장해 둔 코스를 보여 드려요(${setLabel(x)}).`;
   const o=$('#rgo');if(o){o.textContent='새로 요청하기';o.onclick=()=>recommend(false,true)}}
-function saveSet(){const x=S.curSet;if(!x)return;x.courses=lastCourses;put('crs_'+x.id,{json:JSON.stringify(x)})}
+function saveSet(){const x=S.curSet;if(!x||x.cand)return;x.courses=lastCourses;put('crs_'+x.id,{json:JSON.stringify(x)})}
 function drawSaved(){const box=$('#rsaved');if(!box)return;const v=$('#rr')?$('#rr').value:'';
   const hit=savedFor(v),rest=(S.courseSets||[]).filter(x=>!hit.includes(x)).slice(0,6);
   const wait=(S.courseReqs||[]).map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
@@ -907,6 +908,11 @@ function renderCourse(c,i){
   $('[data-stay]',v).onclick=async e=>{await findStays(c,st,v,e.target);renderFlow(c,i);drawRoute(c,i,false)};
   $('[data-plan]',v).onclick=e=>makePlan(c,st,v,e.target);if(c.plan)drawPlan(c,v);
   $('[data-pin]',v).onclick=e=>{let k=0;for(const s of st){if(!s.lat)continue;addWish({name:s.name,lat:+s.lat,lng:+s.lng,tags:['추천 코스'],note:`${c.title} ${s.day}일차`,from:'추천'});k++}e.target.textContent=`${k}곳 꽂았습니다`;e.target.disabled=true};
+  if(S.curSet&&S.curSet.cand){const b=document.createElement('button');b.className='btn';const key='crs_'+S.curSet.id+'-'+(i+1);
+    const have=()=>(S.courseSets||[]).some(x=>x.id===S.curSet.id+'-'+(i+1));b.textContent=have()?'앱에 넣었어요':'이 코스 앱에 넣기';b.disabled=have();
+    b.onclick=()=>{const x=S.curSet,o={id:x.id+'-'+(i+1),at:Date.now(),region:x.region||c.area||'',nights:x.nights||nightsOf(c),purpose:x.purpose||'',by:'코스 후보',cond:x.cond||null,courses:[JSON.parse(JSON.stringify(c))]};
+      put(key,{json:JSON.stringify(o)});S.courseSets=[o,...(S.courseSets||[])];b.textContent='앱에 넣었어요';b.disabled=true};
+    $('.acts',v).prepend(b)}
   if(c.stays&&c.stays.some(x=>!x.auto))drawStays(c,v);
   renderFlow(c,i);
 }
@@ -917,7 +923,7 @@ function renderFlow(c,i){
     h+=`<div class="drow"><div class="dlab"><b>${dy.day}일차</b>${dy.title?`<span>${esc(dy.title)}</span>`:''}</div><div class="flow">`;
     ss.forEach((s,k)=>{
       if(k){const m=+s.leg_min||+s.drive_min||0,km=+s.leg_km||0;
-        h+=`<div class="road" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${m?minTxt(m):'이동'}</b><small>${km?km+'km':s.leg_min?'':'어림'}</small></div>`}
+        h+=`<div class="road${m>120?' over':''}" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${m?minTxt(m):'이동'}</b><small>${km?km+'km':s.leg_min?'':'어림'}</small></div>`}
       h+=`<div class="fc" style="--d:${n*.05}s" data-fly="${esc(s.name)}" data-ll="${+s.lat||''},${+s.lng||''}"><div class="ph" style="${bgOf(s.img,col)}"><b class="no">${k+1}</b>${s.img?'':`<i class="ini">${esc(String(s.name||'').slice(0,1))}</i>`}</div><div class="fb"><h5>${esc(s.name||'')}</h5>${s.note?`<p>${esc(s.note)}</p>`:''}</div></div>`;n++});
     if(dy.day<=N){const st=stayFor(c,dy.day),sl=(c.stayLeg||{})[dy.day];
       h+=`<div class="road night" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${sl&&sl.min?minTxt(sl.min):'숙소로'}</b><small>${sl&&sl.km?sl.km+'km':''}</small></div>`;
@@ -925,6 +931,11 @@ function renderFlow(c,i){
         h+=`<div class="fc stayc" style="--d:${n*.05}s" data-ll="${+st.lat||''},${+st.lng||''}"><div class="ph" style="${bgOf(st.image,'#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>${esc(st.name)}</h5><p>${esc([rateTxt(st),st.kind,st.price||(st.dist_m!=null?'마지막 장소에서 '+(Math.round(st.dist_m/100)/10)+'km':'')].filter(Boolean).join(' · '))}</p><button class="again2" data-alt="${si}">다시 추천</button></div></div>`}
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
+    {const legs=[];let prev=dy.day===1?((c.cond&&(c.cond.from||c.cond.from_))?c.cond.from||c.cond.from_:'집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');
+      ss.forEach((s,k)=>{const m=k?(+s.leg_min||+s.drive_min||0):(+s.drive_min||0);if(m>0&&!(k===0&&s.kind==='home'))legs.push({m,a:prev,b:s.name});prev=s.name});
+      const sl=(c.stayLeg||{})[dy.day],stn=(stayFor(c,dy.day)||{}).name;if(dy.day<=N&&sl&&sl.min&&stn)legs.push({m:+sl.min,a:prev,b:stn});
+      const tot=+dy.drive_total||legs.reduce((a,x)=>a+x.m,0),mx=+dy.max_leg||Math.max(0,...legs.map(x=>x.m));
+      if(legs.length)h+=`<ul class="legs">${legs.map(x=>`<li class="${x.m>120?'over':''}">↓ 차로 ${minTxt(x.m)} · ${esc(x.a)} → ${esc(x.b)}${x.m>120?' (2시간 넘음)':''}</li>`).join('')}<li class="sum ${tot>240?'over':''}">이날 운전 ${minTxt(tot)}${tot>240?' — 하루 4시간 넘음':' · 하루 4시간 안'}${mx>120?' · 2시간 넘는 구간 있음':''}</li></ul>`}
     h+=`</div><div class="alts"></div></div>`}
   box.innerHTML=h;
   $$('.fc[data-ll]',box).forEach(e=>e.onclick=ev=>{if(ev.target.closest('button'))return;const [a,b]=e.dataset.ll.split(',').map(Number);if(a)map.flyTo([a,b],13,{duration:.8})});
@@ -980,7 +991,7 @@ async function rateStays(list){
       const v=(+o.scale||5)>5?(+o.rating)/((+o.scale)/5):+o.rating;x.rating=Math.round(v*10)/10;x.rating_n=+o.count||0;x.rating_src=String(o.src||'').slice(0,10)}}catch(e){console.warn('평점 찾기 실패',e)}
   return list;
 }
-const rateTxt=x=>x&&x.rating?`★${x.rating}${x.rating_n?` (${x.rating_src?x.rating_src+' ':''}${Number(x.rating_n).toLocaleString()})`:''}`:'';
+const rateTxt=x=>{if(!x||!x.rating)return '';const n=x.rating_n||x.reviews||0;return `★${x.rating}${n?` (${x.rating_src?x.rating_src+' ':''}${Number(n).toLocaleString()})`:''}`};
 /* 평점으로 고르기: 평점 확인된 곳 중 4.0 아래는 빼고, 높은 순(리뷰 30건 미만은 1점 깎아 뒤로). 평점 모르는 곳은 맨 뒤 */
 const byRate=list=>list.filter(x=>!x.rating||x.rating>=RATE_MIN).map(x=>({x,k:x.rating?x.rating-(x.rating_n&&x.rating_n<30?1:0):0})).sort((a,b)=>b.k-a.k).map(o=>o.x);
 async function pickStays(anchor,exclude,want){
@@ -1482,6 +1493,13 @@ setTimeout(()=>map.flyTo([35.9,127.9],6.5,{duration:2.2}),500);
 memo();
 $('#brandsub').textContent=`다녀온 여행 ${SEED.length}번 · 빨간 압정을 눌러 보세요`;
 connect();
+/* 코스 후보 미리보기(코스 추천 대화가 드라이브 「코스 후보」에 올린 cand_<id>.json): travel.seoks.app/preview/<id> → /#cand=<id>. 저장하지 않고 보여만 주며, 코스마다 '이 코스 앱에 넣기' */
+async function openCand(){const m=location.hash.match(/^#cand=([A-Za-z0-9_\-]{1,60})$/);if(!m||!(window.__TRAVEL__||{}).authed)return;
+  try{const r=await fetch('/api/cand/'+m[1],{credentials:'include'});if(!r.ok)throw new Error(r.status);const o=await r.json();
+    openSheet('rec');const x={...o,id:m[1],cand:true,at:o.at||Date.now()};if($('#rr'))$('#rr').value=x.region||'';showSet(x);
+    const t=$('#rst');if(t)t.textContent=`코스 후보 미리보기(${x.region||''} ${x.nights||''}박 · ${(x.courses||[]).length}개) — 마음에 드는 코스는 '이 코스 앱에 넣기'를 누르세요.`}
+  catch(e){console.warn('후보를 못 읽음',e);toast('코스 후보를 아직 못 받았어요. 1~2분 뒤 다시 열어 주세요.')}}
+setTimeout(openCand,600);addEventListener('hashchange',openCand);
 });
 </script>
 </body>

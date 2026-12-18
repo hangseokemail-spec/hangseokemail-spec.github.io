@@ -245,6 +245,10 @@ def courses_to_drive(src='/var/lib/seoks-travel-courses'):
     r = rc('copy', up, os.path.join(src, 'in'), '--max-depth', '1', '--include', 'crs_*.json', '--ignore-existing', check=False)
     if r.returncode:
         log('저장 코스 받기 실패', r.stderr.decode(errors='replace')[-200:])
+    # 코스 추천 대화가 올리는 후보 cand_*.json(미리보기 travel.seoks.app/preview/<id>) — 고쳐 올리면 새것으로
+    r = rc('copy', REMOTE + 'AI/여행 지도/코스 후보', os.path.join(src, 'cand'), '--max-depth', '1', '--include', 'cand_*.json', check=False)
+    if r.returncode:
+        log('코스 후보 받기 실패', r.stderr.decode(errors='replace')[-200:])
 
 
 def main():

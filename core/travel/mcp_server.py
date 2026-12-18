@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.3.5'
+NAME, VERSION = 'seoks-travel', '2.3.6'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -977,6 +977,29 @@ def app_get(handler, path):
             if not p:
                 handler._send(404, {'error': 'not found'}); return True
             _file(handler, p, cache='private, max-age=86400'); return True
+    if path.startswith('/preview/'):   # 코스 후보 미리보기 주소 → 앱이 #cand=로 열어 보여 줌
+        rid = path[len('/preview/'):].strip('/')
+        if not re.fullmatch(r'[A-Za-z0-9_\-]{1,60}', rid):
+            handler._send(404, {'error': 'not found'}); return True
+        handler.send_response(302)
+        handler.send_header('Location', '/#cand=' + rid)
+        handler.send_header('Content-Length', '0')
+        handler.end_headers(); return True
+    if path.startswith('/api/cand/'):
+        if not _authed(handler):
+            handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
+        rid = path[len('/api/cand/'):]
+        p = os.path.join(CFG.get('courses') or '', 'cand', 'cand_' + rid + '.json')
+        if not re.fullmatch(r'[A-Za-z0-9_\-]{1,60}', rid) or not os.path.isfile(p):
+            handler._send(404, {'error': 'not found', 'message': '아직 그 후보를 받지 못했습니다'}); return True
+        try:
+            with open(p, encoding='utf-8') as f:
+                o = json.load(f)
+            if isinstance(o, dict) and isinstance(o.get('json'), str):
+                o = json.loads(o['json'])
+        except (OSError, ValueError):
+            handler._send(500, {'error': 'bad file'}); return True
+        handler._send(200, o); return True
     if path == '/api/store':
         if not _authed(handler):
             handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
