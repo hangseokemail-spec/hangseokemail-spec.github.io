@@ -195,7 +195,7 @@ def overlay(L, st):
             elif 4 <= age < 4 * 3600:
                 for k in ('ask', 'asker', 'result', 'project'):
                     m.pop(k, None)
-                m.update({'state': 'work', 'kind': m.get('kind') if m.get('state') == 'work' else 'code',
+                m.update({'state': 'work', 'kind': m.get('kind') if m.get('state') == 'work' else next((k for pat, k in BEAT_GUESS if re.search(pat, label, re.I)), 'code'),
                           'task': label, 'since': t0.isoformat(timespec='seconds'), 'src': '실행기 — 지금 돌리는 중(' + b['job'] + ')',
                           'live': True})
         elif b.get('phase') != 'skip' and t1 and (nowt - t1).total_seconds() < 15 * 60:
@@ -255,6 +255,10 @@ BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 
 BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
 BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead'}
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|password|비밀번호\s*[:=])', re.I)
+BEAT_GUESS = [(r'회의|협의|논의|상의|council|meet', 'meet'), (r'그림|이미지|표지|캐릭터|디자인|일러스트|image|cover|art', 'art'),
+              (r'조사|검색|찾아|리서치|research|자료 ?수집|출처', 'research'), (r'정리|목록|장부|데이터|수치|숫자|표 |시트|archive|data', 'archive'),
+              (r'글|원고|요약|번역|편지|문서|기사|교정|write|doc', 'write'), (r'대장|배정|쪼개|지휘|lead', 'lead'),
+              (r'코드|개발|버그|서버|배포|화면|앱|code|fix|deploy', 'code')]
 _hits = {}
 
 
@@ -281,7 +285,8 @@ def beat(L, body, ip=''):
     if any(BEAT_BAD.search(x) for x in (text, proj, res)):
         raise Reject('키·비밀번호로 보이는 글은 받지 않음')
     kind = str(body.get('kind') or '').strip().lower()
-    kind = kind if kind in BEAT_KIND else ('rest' if ph == 'done' else 'code')
+    if kind not in BEAT_KIND:   # 종류를 안 주면 할 일 글로 방을 고른다(12/18 석스님 "조사실·회의실·자료실로 실제로 가나?")
+        kind = next((k for pat, k in BEAT_GUESS if re.search(pat, text + ' ' + proj, re.I)), 'code')
     slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or 'etc'
     d = _bdir(L)
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
@@ -351,7 +356,10 @@ def _beats_into(L, st, nowt):
             continue
         for k in ('ask', 'asker', 'doing'):
             m.pop(k, None)
-        m.update({'state': b['state'], 'kind': b['kind'], 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
+        st_now = b['state']
+        if b.get('step') == 'done' and (nowt - _ts(b['at'])).total_seconds() < 90:
+            st_now = 'deliver'   # 끝내면 결과를 창구에 내려놓고(90초) 곧장 휴게실로
+        m.update({'state': st_now, 'kind': 'deliver' if st_now == 'deliver' else b['kind'], 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': max(m.get('last') or '', b['at']), 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
