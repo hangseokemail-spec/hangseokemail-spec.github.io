@@ -1,0 +1,15 @@
+{
+ "id": "20261218-wr-ideas-neon",
+ "to": "gemini",
+ "title": "AI 작업실 화면 아이디어 — 네온 석(미감·요즘다움·웹 근거)",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "job": "design_council",
+ "seat": "gemini:neon",
+ "started": "2026-12-18T21:26:55+09:00",
+ "finished": "2026-12-18T21:27:21+09:00",
+ "error": "agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
+ "tries": 1
+}
