@@ -189,3 +189,5 @@ sudo bash -c 'T=$(sed -n "s/^GITHUB_TOKEN=//p" /etc/seoks/secrets.env | head -1 
 - 작업 `mailbox-bridge`(signal 줄, 작은 자리 30MB, 키 없음): `wake_dir: mailbox/in`(편지가 들어오면 앱 폴더 시각이 바뀌어 1분 안에 줄 섬) + 허브 `core/signal/*/inbox/*.md` 감시 + 5분 예비(`skip_if … idle`). 할 일은 `core/signal/README.md` 9절. 장부 `state/mailbox_seen.json`(원장 답장 전달 기록).
 - 설치(root — 실행기는 seoks라 그룹을 못 만듦): `sudo bash /srv/seoks/hub/core/runner/mailbox/install.sh`. 설치 전에는 작업이 '할 일 없음'으로 건너뛴다. 명령 목록 드라이브 「서버 우편함 설치 2026-11-29」.
 - 시험(클라우드): `python3 core/runner/mailbox_bridge.py run --root /tmp/mb --hub . --ledger <seoks-ledger 폴더> --state /tmp/st [--dry]`(`/tmp/mb/in`·`out`을 먼저 만들어 둠).
+
+- **비공개 앱 저장소를 root로 설치할 때(12/19 결 AI 중계)**: `git clone`에 Bearer 머리를 붙이면 깃허브가 받지 않고 아이디를 묻는다 — 토큰 API 묶음으로 받는다: `curl -fsSL -H @<(printf "Authorization: Bearer %s\n" "$T") https://api.github.com/repos/hangseokemail-spec/<저장소>/tarball | tar xz -C /tmp/<저장소> --strip-components=1`(토큰은 화면·ps에 안 남음).
