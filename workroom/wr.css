@@ -378,3 +378,6 @@ button,input,select{font:inherit;color:inherit}
 .blockband.ok{justify-self:start;right:auto;min-height:28px;background:#ECFDF5cc;box-shadow:inset 0 -1px 0 #A7F3D0;color:#065F46;font-size:12px}
 .blockband.ok .bdot{background:#10B981}
 .blockband .bmore{justify-self:end;font-size:11px;font-weight:700;color:#7f1d1d;background:#FEF2F2;border-radius:99px;padding:2px 8px}
+
+/* 12/19 석스님 "오늘 끝, 입구 창구 이런 건 빼고" — 지도 아래 진열장·입구 표시 숨김(오늘 끝낸 일은 오른쪽 '끝' 칸에) */
+.gate,.shelf{display:none!important}

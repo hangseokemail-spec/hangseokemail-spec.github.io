@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(KST)
+STUCK_DROP_H = 6           # 받은 지 이만큼 지나도 답 없는 일감은 '못 끝냄'으로 끝 칸(경고 띠에서 내림)
 STUCK_GRACE_MIN = 10        # 일감 시한을 넘긴 뒤 '멈춤 의심'까지 여유(분) — 오르카 stuck_timeout
 SLOW_CHANNEL_H = 4          # 그록봇 판·뮤즈처럼 사람이 깨우는 통로의 '무소식' 기준(시간)
 STUCK_PAT = re.compile(r'로그인|login|auth|401|403|permission|권한|rclone|quota|한도|rate.?limit', re.I)   # 오르카 stuck_text_patterns
@@ -152,7 +153,11 @@ def main():
     since = NOW - timedelta(days=a.days)
     members, events, projects = {}, [], {}
 
+    works = {}   # 한 동료가 동시에 받은 일감들 — 화면은 일 하나에 분신 하나(12/19 석스님 'GPT 2자리'가 한 명만 보이던 것)
+
     def busy(mid, rec):
+        if rec.get('state') == 'work':
+            works.setdefault(mid, []).append(rec)
         old = members.get(mid)
         if not old or (rec.get('state') == 'work' and old.get('state') != 'work') or rec.get('_t', NOW) > old.get('_t', since):
             members[mid] = rec
@@ -170,7 +175,8 @@ def main():
     def one_task(f, r, rid, mid):
         title = (r.get('title') or rid).strip()
         done_f = outs.get((rid, {'astra': 'gpt', 'gem': 'gemini'}[mid]))
-        t_req = date_of_id(rid) or git_time(hub, os.path.relpath(f, hub))
+        # 받은 시각: 일감의 made(분까지) > 요청 파일 커밋 시각 > 이름 앞 날짜(자정 — 무소식 계산이 틀려 화면에서 바로 휴게실로 가던 원인, 12/19)
+        t_req = parse_t(r.get('made')) or git_time(hub, os.path.relpath(f, hub)) or date_of_id(rid)
         t_done = None
         if done_f:
             d = load(done_f) if done_f.endswith('.json') else None
@@ -186,6 +192,9 @@ def main():
         if not done_f:
             tmo = int(r.get('timeout_min') or 30)
             stale = t_req and t_req.hour == 0 and t_req.minute == 0  # 날짜만 아는 일감
+            if t_req and not stale and NOW - t_req > timedelta(hours=STUCK_DROP_H):   # 오래 묵은 멈춤은 경고에서 내림(12/19 석스님 '21시간째' 정리)
+                p['steps'][-1].update(s='done', t='못 끝냄(%d시간 넘게 무소식) — ' % STUCK_DROP_H + title)
+                return
             if t_req and not stale and NOW - t_req > timedelta(minutes=tmo + STUCK_GRACE_MIN):   # 오르카 stuck_timeout — 시한+10분(12/18 협의체, 옛 ×3)
                 p['steps'][-1]['s'] = 'stuck'
                 over = int((NOW - t_req).total_seconds() // 60) - tmo
@@ -218,6 +227,14 @@ def main():
                 one_task(f, r, rid, mid)
 
 
+    for mid, ws in works.items():
+        m = members.get(mid)
+        if m and m.get('state') == 'work':
+            al = [{'state': 'work', 'kind': w['kind'], 'task': w['task'], 'project': w.get('project'), 'since': w.get('since')}
+                  for w in ws if w is not m and w.get('task') != m.get('task')]
+            if al:
+                m['also'] = al[:5]
+
     # 2) 제미나이 채팅 통로
     gs = load(os.path.join(hub, 'core', 'agents', 'gemchat', 'state.json'), {}) or {}
     for k, v in (gs.get('pushed') or {}).items():
@@ -243,10 +260,14 @@ def main():
         if live:
             q = live[-1]
             late = NOW - gtime(bd) > timedelta(hours=SLOW_CHANNEL_H)
+            if late:   # 그록봇은 아침 정해진 시각에만 답한다 — 늦은 건 막힘이 아니라 차례 기다림(12/19 석스님 '10시간째' 경고 정리)
+                busy('grok', {'state': 'rest', 'kind': 'rest', 'task': '아침 정해진 시각에 답할 차례 — ' + q[1].strip(), 'project': proj_of(q[1]),
+                              'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd)})
+                raise StopIteration
             busy('grok', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'판에 올린 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}), 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
                           'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd),
                           'ask': (re.search(r'^### ' + re.escape(q[0]) + r'.*?\n(.*?)(?=^### |\Z)', openq, re.M | re.S) or [None, ''])[1].strip()[:2000]})
-    except Exception:
+    except (Exception, StopIteration):
         pass
 
     # 4) 뮤즈
@@ -256,6 +277,9 @@ def main():
     if pend:
         mt = gtime(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'))
         late = NOW - mt > timedelta(hours=SLOW_CHANNEL_H)
+        if NOW - mt > timedelta(hours=STUCK_DROP_H):   # 오래 묵은 무소식은 경고에서 내림
+            pend = []
+    if pend:
         busy('muse', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'보낸 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}),
                       'kind': 'write', 'task': pend[-1], 'project': proj_of(pend[-1]),
                       'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})

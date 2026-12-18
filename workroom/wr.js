@@ -204,7 +204,7 @@ function roomOf(c, st) {
   if (s === 'off') return null;
   if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
   if (s === 'meet') return 'meet';
-  if (s === 'deliver') return 'desk';
+  if (s === 'deliver') return 'lounge';   // 12/19 석스님 '입구·창구 빼고' — 배달(끝낸 뒤)은 휴게실로
   if (c.m.leader) return 'lead';   // 12/18 석스님 "대장 … 쉬는중인데 대장실에 없음" — 대장은 대장실에서 대기
   return 'lounge';   // 쉬는 중·답 기다림·자는 중 — 활동 안 할 때는 휴게실
 }
