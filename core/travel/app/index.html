@@ -981,8 +981,8 @@ async function rateStays(list){
   return list;
 }
 const rateTxt=x=>x&&x.rating?`★${x.rating}${x.rating_n?` (${x.rating_src?x.rating_src+' ':''}${Number(x.rating_n).toLocaleString()})`:''}`:'';
-/* 평점으로 고르기: 평점 확인된 곳 중 4.0 아래는 빼고, 높은 순(리뷰가 적으면 조금 깎음). 평점 모르는 곳은 맨 뒤 */
-const byRate=list=>list.filter(x=>!x.rating||x.rating>=RATE_MIN).map(x=>({x,k:x.rating?x.rating-(x.rating_n&&x.rating_n<30?.3:0):0})).sort((a,b)=>b.k-a.k).map(o=>o.x);
+/* 평점으로 고르기: 평점 확인된 곳 중 4.0 아래는 빼고, 높은 순(리뷰 30건 미만은 1점 깎아 뒤로). 평점 모르는 곳은 맨 뒤 */
+const byRate=list=>list.filter(x=>!x.rating||x.rating>=RATE_MIN).map(x=>({x,k:x.rating?x.rating-(x.rating_n&&x.rating_n<30?1:0):0})).sort((a,b)=>b.k-a.k).map(o=>o.x);
 async function pickStays(anchor,exclude,want){
   const r=await tcall('tour_near',{lat:+(+anchor.lat).toFixed(5),lng:+(+anchor.lng).toFixed(5),radius_m:15000,type:'stay',rows:50});
   const ex=new Set(exclude.map(x=>String(x).replace(/\s/g,'')));
