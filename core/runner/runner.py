@@ -1114,12 +1114,35 @@ def fail_letter(lane, job, js, res):
         drop_locks(rl)
 
 
+def wr_beat(name, phase, t0, t1=None, note=None):
+    """AI 작업실 실시간(12/18 석스님 "언제나 실시간으로"): 작업 시작·끝을 자료 폴더 workroom/now/<작업>.json에 바로 남김.
+    작업실 화면이 잠금 뒤 /api/workroom/state로 몇 초마다 읽는다. 실패해도 실행기에는 아무 영향 없음."""
+    try:
+        d = os.environ.get('WORKROOM_NOW') or root('state', 'radar-data', 'workroom', 'now')
+        if not os.path.isdir(os.path.dirname(d)):
+            return
+        os.makedirs(d, exist_ok=True)
+        rec = {'job': name, 'phase': phase, 'start': t0.isoformat(timespec='seconds')}
+        if t1:
+            rec['end'] = t1.isoformat(timespec='seconds')
+        if note:
+            rec['note'] = str(note)[:160]
+        tmp = os.path.join(d, '.' + name + '.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(rec, f, ensure_ascii=False)
+        os.chmod(tmp, 0o664)
+        os.replace(tmp, os.path.join(d, name + '.json'))
+    except Exception:
+        pass
+
+
 def rec_start(st, job, slot):
     """시작 표시(부르는 쪽이 상태 잠금 안에서 부르고 상태를 쓴다)."""
     name = job['name']
     js = st['jobs'].setdefault(name, {})
     t0 = now_kst()
     js['last_start'] = t0.isoformat()
+    wr_beat(name, 'run', t0)
     if slot:
         js['last_slot'] = slot.isoformat()
     js.pop('pending', None)
@@ -1191,6 +1214,7 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         jdump(st, state_path(lane))
     finally:
         sl.release()
+    wr_beat(name, res['status'], t0, now_kst(), res.get('note'))
     say(f'끝 {name} {res["status"]} {rec["sec"]}초 {res.get("note", "")} {res.get("mem") or ""}')
     return res
 

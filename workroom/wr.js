@@ -6,7 +6,7 @@
 const $ = s => document.querySelector(s);
 const HUBRAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io';
 const STATE_URLS = ['/api/workroom/state', HUBRAW + '/workroom-state/core/workroom/state.json', HUBRAW + '/main/core/workroom/state.json', '/core/workroom/state.json'];
-const POLL = 30000;
+const POLL = 8000;   // 12/18 석스님 "언제나 실시간으로" — 잠금 뒤 서버가 물을 때마다 실행기 기록을 얹어 줌
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) || location.protocol === 'file:';
 
 /* ---------- 지도(논리 좌표 910×925): 3×3 방, 사이는 복도 ---------- */
@@ -43,7 +43,8 @@ function el(tag, cls, css, html) { const e = document.createElement(tag); if (cl
 function ago(iso) {
   if (!iso) return '';
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.floor(m / 60); if (h < 24) return h + '시간 전'; return Math.floor(h / 24) + '일 전';
+  const sec = Math.round((Date.now() - new Date(iso)) / 1000);
+  if (sec < 60) return sec < 10 ? '방금' : sec + '초 전'; if (m < 60) return m + '분 전'; const h = Math.floor(m / 60); if (h < 24) return h + '시간 전'; return Math.floor(h / 24) + '일 전';
 }
 function dur(iso) {   // '12분째'
   if (!iso) return '';
@@ -192,7 +193,7 @@ function stLine(c, rich) {
   const kind = s === 'work' && st.kind && KNAME[st.kind] ? KNAME[st.kind] + ' · ' : '';
   const code = st.repo ? ` <code>${esc(st.repo)}${st.files?.length ? ' ' + esc(st.files[0]) : ''}</code>` : '';
   const task = st.task ? esc(st.task) : (s === 'sleep' ? '쉬면서 다음 일 기다림' : SNAME[s]);
-  return `<b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : ''}`;
+  return `<b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function card(id) {
@@ -280,6 +281,7 @@ function renderMon() {
         ${st.project ? `<dt>프로젝트</dt><dd>${esc(st.project)}</dd>` : ''}
         ${st.kind && KNAME[st.kind] ? `<dt>하는 일</dt><dd>${KNAME[st.kind]}${st.why ? ' — ' + esc(st.why) : ''}</dd>` : ''}
         ${st.repo || st.files?.length ? `<dt>코드</dt><dd><code>${esc(st.repo || '')}</code> ${(st.files || []).map(f => `<code>${esc(f)}</code>`).join(' ')}</dd>` : ''}
+        <dt>마지막 소식</dt><dd>${st.last ? ago(st.last) + (st.live ? ' — 지금 실행기에서 돌고 있음' : '') : '아직 기록 없음 — 이 계정이 일하면 바로 뜹니다'}</dd>
         ${st.since ? `<dt>언제부터</dt><dd>${ago(st.since)} (${dur(st.since)})</dd>` : ''}
         ${st.model ? `<dt>모델</dt><dd>${esc(st.model)}</dd>` : ''}
         <dt>연산</dt><dd>${useBar(st)}</dd>
@@ -326,7 +328,7 @@ function renderSrc() {
   const e = $('#src');
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
   if (!data) { e.className = 'src'; e.textContent = '상태 읽는 중'; return; }
-  e.className = 'src real'; e.textContent = `실제 · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
+  e.className = 'src real'; e.textContent = `${data.live ? '실시간' : '기록'} · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
 }
 
 /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */

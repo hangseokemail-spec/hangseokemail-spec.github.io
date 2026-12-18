@@ -12,6 +12,8 @@
 실행기 작업 workroom-order(core/workroom/order_bridge.py, 1~2분)가 한다. 명령 글은 공개 허브에 쓰지 않는다.
 """
 import datetime as dt
+import glob
+from datetime import datetime
 import json
 import os
 import re
@@ -102,6 +104,100 @@ def listing(L):
     return {'ok': True, 'orders': out[-12:], 'leads': leads(L)}
 
 
+# ---- 실시간 겹치기(12/18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하는지") ----
+# 실행기가 작업 시작·끝마다 자료 폴더 workroom/now/<작업>.json을 바로 남긴다(runner.py wr_beat).
+# 화면이 상태를 물을 때마다 그 파일들을 읽어, 지금 돌고 있는 작업을 그 계정 캐릭터에 얹는다.
+_HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+_JOBS = {'t': 0, 'map': {}}
+RULES = [('workroom-order', 'lead'), ('codex', 'astra'), ('gpt', 'astra'), ('agy', 'gem'), ('gemchat', 'gem'),
+         ('gemini', 'gem'), ('grok', 'grok'), ('muse', 'muse'), ('agent-post', 'muse')]
+NOW_SKIP = {'workroom-state'}
+LABEL = {'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
+         'gemchat-pull': '제미나이 채팅 답 받기', 'gemchat-daily-late': '제미나이 아침 일 챙기기', 'wealth-council-gemini': '자산관리사 협의체 자리',
+         'agent-post-sync': '뮤즈 통로 주고받기', 'grok-x-pull': 'X 글 읽어 오기', 'grok-main-pull': '그록 아침 수집',
+         'grok-close-digest': '그록 마감 요약', 'role-trial': '역할 시험', 'peer-model-watch': '새 모델 살피기',
+         'gem-model-trial': '모델 시험 채점', 'report-gpt-fetch': '증권사 리포트 받기', 'report-gpt-ask': '증권사 리포트 찾기 부탁',
+         'workroom-order': '석스님 명령을 대장에게 전달', 'agy-usage': '제미나이 사용량 재기', 'seokonomy-agents': '석코노미 동료 검토'}
+
+
+def _jobmap():
+    import time
+    if time.time() - _JOBS['t'] < 300:
+        return _JOBS['map']
+    m = {}
+    try:
+        for j in json.load(open(os.path.join(_HUB, 'core', 'runner', 'jobs.json'), encoding='utf-8')).get('jobs', []):
+            name = j.get('name') or ''
+            txt = (name + ' ' + json.dumps(j.get('cmd') or j.get('run') or '', ensure_ascii=False)).lower()
+            who = next((w for k, w in RULES if k in txt), None)
+            if who:
+                m[name] = {'who': who, 'note': LABEL.get(name, '')}
+    except Exception:
+        pass
+    _JOBS.update(t=time.time(), map=m)
+    return m
+
+
+def _ts(x):
+    try:
+        t = datetime.fromisoformat(str(x))
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    except Exception:
+        return None
+
+
+def overlay(L, st):
+    nowt = datetime.now(KST)
+    jm = _jobmap()
+    mem = st.setdefault('members', {})
+    ev = st.setdefault('events', [])
+    d = os.path.join(_dir(L), 'now')
+    beats = []
+    for f in glob.glob(os.path.join(d, '*.json')):
+        b = _load(f, None) or {}
+        if b.get('job') in NOW_SKIP or b.get('job') not in jm:
+            continue
+        beats.append(b)
+    beats.sort(key=lambda b: b.get('end') or b.get('start') or '')
+    for b in beats:
+        info = jm[b['job']]
+        who, t0, t1 = info['who'], _ts(b.get('start')), _ts(b.get('end'))
+        if not t0:
+            continue
+        label = b['job'] + (' — ' + info['note'] if info['note'] else '')
+        m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
+        last = t1 or t0
+        if not m.get('last') or m['last'] < last.isoformat(timespec='seconds'):
+            m['last'] = last.isoformat(timespec='seconds')
+        if b.get('phase') == 'run':
+            age = (nowt - t0).total_seconds()
+            if 4 <= age < 4 * 3600 and m.get('state') == 'work' and not m.get('live'):
+                m.update({'src': '실행기 — 지금 돌리는 중(' + b['job'] + ') · ' + str(m.get('src') or ''), 'live': True,
+                          'doing': m.get('doing') or label})
+            elif 4 <= age < 4 * 3600:
+                for k in ('ask', 'asker', 'result', 'project'):
+                    m.pop(k, None)
+                m.update({'state': 'work', 'kind': m.get('kind') if m.get('state') == 'work' else 'code',
+                          'task': label, 'since': t0.isoformat(timespec='seconds'), 'src': '실행기 — 지금 돌리는 중(' + b['job'] + ')',
+                          'live': True})
+        elif b.get('phase') != 'skip' and t1 and (nowt - t1).total_seconds() < 15 * 60:
+            ev.append({'at': t1.isoformat(timespec='minutes'), 'who': who,
+                       'text': ('끝냄 — ' if b.get('phase') == 'ok' else '막힘 — ') + label})
+            if m.get('state') != 'work' or not m.get('live'):
+                if m.get('state') not in ('work', 'meet'):
+                    m.update({'state': 'rest', 'kind': 'rest', 'task': '방금 끝냄 — ' + label,
+                              'since': t1.isoformat(timespec='seconds'), 'src': '실행기 기록(' + b['job'] + ')'})
+    for mid, m in mem.items():
+        if not m.get('last') and m.get('since'):
+            m['last'] = m['since']
+    ev.sort(key=lambda e: e.get('at', ''), reverse=True)
+    st['connected'] = sorted(mem.keys())
+    st['base_updated'] = st.get('updated')
+    st['updated'] = nowt.isoformat(timespec='seconds')
+    st['live'] = True
+    return st
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
@@ -109,7 +205,9 @@ def handle(L, method, path, raw):
         return 200, listing(L)
     if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
         st = _load(os.path.join(_dir(L), 'state.json'), None)
-        return (200, st) if st else (404, {'ok': False, 'error': '상태가 아직 없음'})
+        if not st:
+            st = _load(os.path.join(_HUB, 'core', 'workroom', 'state.json'), None) or {'v': 1, 'members': {}, 'projects': [], 'events': []}
+        return 200, overlay(L, st)
     if method == 'POST':
         try:
             body = json.loads(raw or '{}') or {}

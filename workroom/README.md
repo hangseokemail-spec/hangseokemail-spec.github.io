@@ -31,3 +31,4 @@ state = sleep·work·meet·rest·wait·deliver, kind = code·research·write·ar
 화면 '＋ 새 계정 연결' → 이 기기엔 바로 들어오고(입구에서 인사 → 휴게실), 깃허브 새 파일 화면(`core/workroom/join/<날짜>-<id>.json`)에서 Commit 한 번이면 다음 상태 갱신부터 모든 기기에 보인다.
 
 - 지시 내용(12/18 석스님 "지금 어떤 업무인지 내용 보이게… 다 보이게"): 서버 `workroom-state`가 `build_state.py --detail`로 받은 지시 전문(`ask`)·결과 앞부분(`result`)·석스님 명령(`orders`)을 넣어 잠금 뒤 `/api/workroom/state`로만 내보낸다. 방 모니터의 '받은 지시'·'내놓은 결과'·'석스님 명령' 접기 칸. 공개 `core/workroom/state.json`에는 넣지 않는다. live/<id>.json에 `ask`·`doing`·`result`를 남기면 그대로 보인다.
+- 실시간(12/18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하는지"): 서버 실행기(`core/runner/runner.py` `wr_beat`)가 작업 시작·끝마다 자료 폴더 `workroom/now/<작업>.json`을 바로 남기고, `GET /api/workroom/state`가 물을 때마다 그것을 계정 캐릭터에 얹는다(작업→계정 표는 `core/workroom/order_api.py` RULES·LABEL). 화면은 8초마다 받는다. 계정마다 '마지막 소식 ○분 전'을 그대로 보여 준다.
