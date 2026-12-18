@@ -1,0 +1,13 @@
+{
+ "id": "20261218-gem-작업실-보고경로검토",
+ "to": "gemini",
+ "title": "작업실 보고 경로·상태 로직 독립 검토(네온)",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "started": "2026-12-18T21:26:25+09:00",
+ "finished": "2026-12-18T21:26:53+09:00",
+ "error": "agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools. / API로 넘기지 않음(api_fallback false)",
+ "tries": 1
+}
