@@ -1,0 +1,278 @@
+/* 석스 디자인 공용 토큰 v0.1 — 후보(아직 어떤 화면에도 붙이지 않음)
+   출처: 디자인 협의체 아스트라 석 12/18 22:07 (core/agents/tasks/out/20261218-gpt-디자인검토-astra.gpt.md 4절).
+   적용: 일요일 안건(core/orders/sunday.md) — 첫 대상 브리프 1면. 등락색은 기존 화면에 검증된 값이 있으면 그 값이 우선.
+   쓰는 법: 최상위 요소에 data-product(news|home|sim|game)·data-theme. 모든 글은 textfit.js data-all 그대로. */
+
+:root {
+  /* 글꼴 */
+  --font-sans: "Pretendard Variable", Pretendard,
+    -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", sans-serif;
+
+  --font-cover: 44px;
+  --font-title: 32px;
+  --font-section: 24px;
+  --font-card: 19px;
+  --font-body: 16px;
+  --font-control: 15px;
+  --font-caption: 13px;
+  --font-min: 12px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-cover: 1.15;
+  --leading-title: 1.22;
+  --leading-section: 1.30;
+  --leading-card: 1.35;
+  --leading-body: 1.65;
+  --leading-control: 1.45;
+  --leading-caption: 1.50;
+
+  /* textfit 적용 전 기본값 */
+  --tracking-title: -0.02em;
+  --tracking-body: 0em;
+  --numeric-style: tabular-nums;
+
+  /* 간격 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* 화면 배치 */
+  --page-max: 1280px;
+  --article-max: 720px;
+  --page-gutter: 40px;
+  --grid-gap: 24px;
+  --card-padding: 24px;
+  --control-panel-width: 320px;
+
+  /* 터치 */
+  --touch-min: 44px;
+  --touch-primary: 48px;
+  --touch-child: 64px;
+  --touch-gap: 8px;
+  --touch-child-gap: 16px;
+
+  /* 모서리 */
+  --radius-label: 6px;
+  --radius-control: 12px;
+  --radius-card: 18px;
+  --radius-feature: 24px;
+  --radius-pill: 9999px;
+
+  /* 공통 밝은 화면 */
+  --color-bg: #F5F5F7;
+  --color-surface: #FFFFFF;
+  --color-text: #1D1D1F;
+  --color-muted: #55565C;
+  --color-primary: #005BBB;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #005BBB;
+
+  --color-line: #D9DBE1;
+  --color-control-line: #747780;
+  --color-focus: #005BBB;
+  --color-warning: #92400E;
+  --color-error: #B42332;
+
+  /* 한국식 등락색 */
+  --color-up: #B42332;
+  --color-down: #1756B3;
+  --color-flat: #55565C;
+
+  /* 선과 그림자 */
+  --line-thin: 1px;
+  --line-emphasis: 2px;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  --shadow-card:
+    0 1px 2px rgb(15 23 42 / 4%),
+    0 4px 12px rgb(15 23 42 / 5%);
+
+  --shadow-floating:
+    0 8px 24px rgb(15 23 42 / 12%),
+    0 2px 6px rgb(15 23 42 / 6%);
+
+  /* 움직임 */
+  --motion-press: 160ms;
+  --motion-change: 240ms;
+  --motion-scene: 360ms;
+  --motion-play: 400ms;
+  --motion-fade: 100ms;
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-play: cubic-bezier(.34, 1.4, .64, 1);
+
+  --press-scale: .98;
+  --lift-distance: -3px;
+}
+
+/* 투자 신문 */
+[data-product="news"] {
+  --color-bg: #F7F5EF;
+  --color-surface: #FAF8F4;
+  --color-text: #18181B;
+  --color-muted: #57534E;
+  --color-primary: #174C40;
+  --color-accent: #B45309;
+  --color-focus: #174C40;
+  --color-line: #D9D5CA;
+
+  --font-body: 17px;
+  --font-key-number: 48px;
+  --radius-card: 8px;
+  --shadow-card: none;
+  --masthead-rule: 3px;
+}
+
+/* 옛 가판대 홈 */
+[data-product="home"] {
+  --color-bg: #F5F5F7;
+  --color-text: #1D1D1F;
+  --color-primary: #005BBB;
+  --color-accent: #005BBB;
+
+  --cover-width: 216px;
+  --cover-ratio: 3 / 4;
+  --cover-spine: 5px;
+  --cover-padding: 16px;
+  --shelf-gap: 24px;
+  --radius-cover: 4px;
+}
+
+/* 교육 시뮬레이터 */
+[data-product="science"] {
+  --color-bg: #F1F7F7;
+  --color-surface: #FFFFFF;
+  --color-text: #0F172A;
+  --color-muted: #475569;
+  --color-primary: #006D70;
+  --color-accent: #2563EB;
+  --color-warning: #92400E;
+  --color-focus: #006D70;
+
+  --color-variable-a: #006D70;
+  --color-variable-b: #2563EB;
+  --plot-line: 2px;
+  --annotation-line: 1.5px;
+  --slider-thumb: 24px;
+  --radius-card: 12px;
+  --grid-gap: 16px;
+  --card-padding: 16px;
+}
+
+/* 아이들 게임 */
+[data-product="game"] {
+  --color-bg: #FDF6EC;
+  --color-surface: #FFFCF7;
+  --color-text: #2E2A27;
+  --color-muted: #66564D;
+  --color-primary: #E07A5F;
+  --color-on-primary: #2E2A27;
+  --color-accent: #236556;
+  --color-focus: #236556;
+
+  --color-sage-fill: #3D8B7A;
+  --color-decoration: #E9B44C;
+
+  --font-body: 18px;
+  --font-control: 22px;
+  --touch-primary: 64px;
+  --touch-gap: 16px;
+  --radius-card: 24px;
+  --radius-control: 20px;
+  --press-scale: .96;
+}
+
+/* 공용 어두운 화면 초기값 */
+[data-theme="dark"] {
+  --color-bg: #0B0C10;
+  --color-surface: #181A20;
+  --color-text: #F5F5F7;
+  --color-muted: #B8BEC9;
+  --color-primary: #9CCAFF;
+  --color-on-primary: #0B0C10;
+  --color-accent: #9CCAFF;
+  --color-focus: #9CCAFF;
+  --color-line: #343842;
+  --color-control-line: #8992A3;
+
+  --color-up: #FF8585;
+  --color-down: #82B5FF;
+  --color-flat: #B8BEC9;
+  --color-warning: #FFC66D;
+  --color-error: #FF8585;
+
+  --shadow-card: none;
+  --shadow-floating: none;
+}
+
+/* 작품별 어두운 화면 주색 */
+[data-product="news"][data-theme="dark"] {
+  --color-primary: #91D5BC;
+  --color-accent: #F3BE78;
+}
+
+[data-product="science"][data-theme="dark"] {
+  --color-primary: #78DAD4;
+  --color-variable-a: #78DAD4;
+  --color-variable-b: #92B8FF;
+}
+
+[data-product="game"][data-theme="dark"] {
+  --color-primary: #F29A80;
+  --color-accent: #94D8B9;
+}
+
+/* 좁은 화면 */
+@media (max-width: 1024px) {
+  :root {
+    --page-gutter: 24px;
+    --grid-gap: 16px;
+    --card-padding: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --page-gutter: 16px;
+    --font-cover: 34px;
+    --font-title: 29px;
+    --font-section: 22px;
+    --font-card: 18px;
+    --grid-gap: 16px;
+  }
+
+  [data-product="home"] {
+    --cover-width: 100%;
+    --shelf-gap: 16px;
+  }
+
+  [data-product="science"] {
+    --control-panel-width: 100%;
+  }
+}
+
+/* 동작 줄이기 */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-product] {
+    --motion-press: 0ms;
+    --motion-change: 0ms;
+    --motion-scene: 0ms;
+    --motion-play: 0ms;
+    --motion-fade: 100ms;
+    --press-scale: 1;
+    --lift-distance: 0px;
+  }
+}
