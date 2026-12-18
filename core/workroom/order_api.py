@@ -6,11 +6,14 @@
   POST /api/workroom/order {text, project?, lead?}  같은 잠금 쿠키(실적 레이더·자산관리사) — 자료 폴더 workroom/orders/in/에 한 장
   GET  /api/workroom/orders                         최근 명령 12개(상태: 접수 → 대장에게 전달 → 대장 깨움) + 프로젝트별 대장
   POST /api/workroom/lead {project, lead}           프로젝트 대장 정하기(자료 폴더 workroom/leads.json)
+  GET  /api/workroom/state                          실행기 workroom-state가 만든 작업실 상태(자료 폴더 workroom/state.json)
 
 이 모듈은 자료 폴더(/srv/seoks/state/radar-data)에만 쓴다. 비공개 장부로 옮기고 대장을 깨우는 일은
 실행기 작업 workroom-order(core/workroom/order_bridge.py, 1~2분)가 한다. 명령 글은 공개 허브에 쓰지 않는다.
 """
 import datetime as dt
+import glob
+from datetime import datetime
 import json
 import os
 import re
@@ -101,11 +104,153 @@ def listing(L):
     return {'ok': True, 'orders': out[-12:], 'leads': leads(L)}
 
 
+# ---- 실시간 겹치기(12/18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하는지") ----
+# 실행기가 작업 시작·끝마다 자료 폴더 workroom/now/<작업>.json을 바로 남긴다(runner.py wr_beat).
+# 화면이 상태를 물을 때마다 그 파일들을 읽어, 지금 돌고 있는 작업을 그 계정 캐릭터에 얹는다.
+_HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+_JOBS = {'t': 0, 'map': {}}
+RULES = [('workroom-order', 'lead'), ('codex', 'astra'), ('gpt', 'astra'), ('agy', 'gem'), ('gemchat', 'gem'),
+         ('gemini', 'gem'), ('grok', 'grok'), ('muse', 'muse'), ('agent-post', 'muse')]
+NOW_SKIP = {'workroom-state'}
+LABEL = {'agent-tasks': '일감 통로 — 맡긴 일 처리', 'radar-ko': '실적 레이더 한글 풀이', 'gemchat-push': '제미나이 채팅으로 일 보내기',
+         'gemchat-pull': '제미나이 채팅 답 받기', 'gemchat-daily-late': '제미나이 아침 일 챙기기', 'wealth-council-gemini': '자산관리사 협의체 자리',
+         'agent-post-sync': '뮤즈 통로 주고받기', 'grok-x-pull': 'X 글 읽어 오기', 'grok-main-pull': '그록 아침 수집',
+         'grok-close-digest': '그록 마감 요약', 'role-trial': '역할 시험', 'peer-model-watch': '새 모델 살피기',
+         'gem-model-trial': '모델 시험 채점', 'report-gpt-fetch': '증권사 리포트 받기', 'report-gpt-ask': '증권사 리포트 찾기 부탁',
+         'workroom-order': '석스님 명령을 대장에게 전달', 'agy-usage': '제미나이 사용량 재기', 'seokonomy-agents': '석코노미 동료 검토'}
+
+
+def _jobmap():
+    import time
+    if time.time() - _JOBS['t'] < 300:
+        return _JOBS['map']
+    m = {}
+    try:
+        for j in json.load(open(os.path.join(_HUB, 'core', 'runner', 'jobs.json'), encoding='utf-8')).get('jobs', []):
+            name = j.get('name') or ''
+            txt = (name + ' ' + json.dumps(j.get('cmd') or j.get('run') or '', ensure_ascii=False)).lower()
+            who = next((w for k, w in RULES if k in txt), None)
+            if who:
+                m[name] = {'who': who, 'note': LABEL.get(name, '')}
+    except Exception:
+        pass
+    _JOBS.update(t=time.time(), map=m)
+    return m
+
+
+def _ts(x):
+    try:
+        t = datetime.fromisoformat(str(x))
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    except Exception:
+        return None
+
+
+def overlay(L, st):
+    nowt = datetime.now(KST)
+    jm = _jobmap()
+    mem = st.setdefault('members', {})
+    ev = st.setdefault('events', [])
+    d = os.path.join(_dir(L), 'now')
+    beats, says = [], []
+    for f in glob.glob(os.path.join(d, '*.json')):
+        b = _load(f, None) or {}
+        if b.get('phase') == 'say' and b.get('who'):
+            says.append(b)
+            continue
+        if b.get('job') in NOW_SKIP or b.get('job') not in jm:
+            continue
+        beats.append(b)
+    # 허브 core/workroom/live/<id>.json — 각 세션이 beat.py로 남긴 한 줄(서버 허브는 1분마다 당김)
+    for f in glob.glob(os.path.join(_HUB, 'core', 'workroom', 'live', '*.json')):
+        b = _load(f, None) or {}
+        b.setdefault('who', os.path.basename(f)[:-5])
+        b['phase'], b['src'] = 'live', '직접 남긴 한 줄'
+        says.append(b)
+    beats.sort(key=lambda b: b.get('end') or b.get('start') or '')
+    for b in beats:
+        info = jm[b['job']]
+        who, t0, t1 = info['who'], _ts(b.get('start')), _ts(b.get('end'))
+        if not t0:
+            continue
+        label = b['job'] + (' — ' + info['note'] if info['note'] else '')
+        m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
+        last = t1 or t0
+        if not m.get('last') or m['last'] < last.isoformat(timespec='seconds'):
+            m['last'] = last.isoformat(timespec='seconds')
+        if b.get('phase') == 'run':
+            age = (nowt - t0).total_seconds()
+            if 4 <= age < 4 * 3600 and m.get('state') == 'work' and not m.get('live'):
+                m.update({'src': '실행기 — 지금 돌리는 중(' + b['job'] + ') · ' + str(m.get('src') or ''), 'live': True,
+                          'doing': m.get('doing') or label})
+            elif 4 <= age < 4 * 3600:
+                for k in ('ask', 'asker', 'result', 'project'):
+                    m.pop(k, None)
+                m.update({'state': 'work', 'kind': m.get('kind') if m.get('state') == 'work' else 'code',
+                          'task': label, 'since': t0.isoformat(timespec='seconds'), 'src': '실행기 — 지금 돌리는 중(' + b['job'] + ')',
+                          'live': True})
+        elif b.get('phase') != 'skip' and t1 and (nowt - t1).total_seconds() < 15 * 60:
+            ev.append({'at': t1.isoformat(timespec='minutes'), 'who': who,
+                       'text': ('끝냄 — ' if b.get('phase') == 'ok' else '막힘 — ') + label})
+            if m.get('state') != 'work' or not m.get('live'):
+                if m.get('state') not in ('work', 'meet'):
+                    m.update({'state': 'rest', 'kind': 'rest', 'task': '방금 끝냄 — ' + label,
+                              'since': t1.isoformat(timespec='seconds'), 'src': '실행기 기록(' + b['job'] + ')'})
+    for b in sorted(says, key=lambda b: b.get('at') or ''):
+        t = _ts(b.get('at'))
+        if not t:
+            continue
+        who = b['who']
+        m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
+        if not m.get('last') or m['last'] < t.isoformat(timespec='seconds'):
+            m['last'] = t.isoformat(timespec='seconds')
+        age = (nowt - t).total_seconds()
+        text = str(b.get('text') or b.get('task') or '').strip()
+        kind = str(b.get('kind') or '')
+        if b['phase'] == 'say' and age < 15 * 60 and text:
+            ev.append({'at': t.isoformat(timespec='minutes'), 'who': who, 'text': (kind + ' — ' if kind else '') + text[:140]})
+        if m.get('live'):
+            continue
+        fresh = age < (float(b.get('ttl_h') or 2) * 3600 if b['phase'] == 'live' else 20 * 60)
+        if not fresh:
+            continue
+        if b['phase'] == 'live':
+            for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result'):
+                if b.get(k):
+                    m[k] = b[k]
+            m.update({'since': t.isoformat(timespec='seconds'), 'src': '직접 남긴 한 줄(live/' + who + ')'})
+            continue
+        k2 = kind.replace(' ', '')
+        st2 = 'rest' if '끝' in k2 else 'wait' if '막힘' in k2 else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정')) else 'meet'
+        if m.get('state') == 'work' and st2 == 'meet':
+            continue
+        m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else m.get('kind') if m.get('state') == 'work' else 'meet' if st2 == 'meet' else 'code',
+                  'task': (('방금 끝냄 — ' if st2 == 'rest' else '') + text.splitlines()[0])[:140] if text else kind,
+                  'doing': text, 'since': t.isoformat(timespec='seconds'),
+                  'src': '연합 장부 대화 탭 — ' + (kind or '말') + (' → ' + b['to'] if b.get('to') else '')})
+        for k in ('ask', 'asker', 'result'):
+            m.pop(k, None)
+    for mid, m in mem.items():
+        if not m.get('last') and m.get('since'):
+            m['last'] = m['since']
+    ev.sort(key=lambda e: e.get('at', ''), reverse=True)
+    st['connected'] = sorted(mem.keys())
+    st['base_updated'] = st.get('updated')
+    st['updated'] = nowt.isoformat(timespec='seconds')
+    st['live'] = True
+    return st
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
     if method == 'GET' and p.endswith('/workroom/orders'):
         return 200, listing(L)
+    if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
+        st = _load(os.path.join(_dir(L), 'state.json'), None)
+        if not st:
+            st = _load(os.path.join(_HUB, 'core', 'workroom', 'state.json'), None) or {'v': 1, 'members': {}, 'projects': [], 'events': []}
+        return 200, overlay(L, st)
     if method == 'POST':
         try:
             body = json.loads(raw or '{}') or {}

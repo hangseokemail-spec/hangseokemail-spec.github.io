@@ -6745,7 +6745,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -14804,7 +14804,67 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 몇 개·git)",
    "need_1201": "아니오",
-   "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 화~토 04:20~08:45 발행 보호 창은 08:45 뒤) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
+   "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
+  },
+  {
+   "name": "workroom-assign",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "* * * * *"
+   ],
+   "late_ok_min": 3,
+   "skip_if": "python3 \"$RUNNER_HUB/core/workroom/assign.py\" idle --data /srv/seoks/state/radar-data --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "env": [
+    "TELEGRAM_BOT_TOKEN"
+   ],
+   "env_opt": null,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/workroom/assign.py\" run --data /srv/seoks/state/radar-data --hub \"$RUNNER_HUB\" --state \"$RUNNER_ROOT/state\" --ledger ."
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "dispatch/hq"
+    ],
+    "message": "작업실 배정 다리 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "레이더 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹)·봇 토큰·수신기 토큰이 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 몇 개·git)",
+   "need_1201": "아니오",
+   "note": "2026-12-18 AI 작업실 배정 다리(석스님 10:02 \"뮤즈를 대장으로 정했어.. 뮤즈가 알아서 다른 친구들에게 롤을 정해서 일을 맡길 수\"): 대장이 아스트라·네온·뮤즈·그록이면 쪼개기 일감을 일감 통로로 바로, 대장 답·대화 탭 종류 '배정' 줄의 '배정: 이름 — 일'을 읽어 GPT·제미나이·뮤즈·그록 몫은 비공개 장부 지시서로(명령 다리 깨우기 줄 → 수신기가 공개용으로 다듬어 일감 통로에 — 석스님 결정 전 기본 private, WORKROOM_ROUTE=public이면 허브 req에 바로), 나머지는 연합 텔레그램 방 @이름표로. 자료는 자료 폴더 workroom/(잠금 뒤). 토큰 0"
+  },
+  {
+   "name": "workroom-state",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "late_ok_min": 4,
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/workroom/state.json --ok-same --detail"
+   ],
+   "timeout_min": 2,
+   "nice": 15,
+   "where": "server",
+   "where_why": "상태를 레이더 API 자료 폴더에 두고 잠금 뒤 GET /api/workroom/state로만 보여 줌(공개 커밋·배포를 늘리지 않음)",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 읽기)",
+   "need_1201": "아니오",
+   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0"
   },
   {
    "name": "codex-pick-test",
@@ -15211,13 +15271,15 @@
      "paths": [
       "data/raw"
      ],
-     "message": "한경 피클 수집 합침 {kst_date} {kst_hm}(서버 hk-pickle-pull)"
+     "message": "한경 피클 수집 합침 {kst_date} {kst_hm}(서버 hk-pickle-pull)",
+     "always": true
     },
     {
      "paths": [
       "core/signal/hq/inbox"
      ],
-     "message": "한경 피클 수집 이상 편지 {kst_date} {kst_hm}(서버 hk-pickle-pull)"
+     "message": "한경 피클 수집 이상 편지 {kst_date} {kst_hm}(서버 hk-pickle-pull)",
+     "always": true
     }
    ],
    "timeout_min": 5,
@@ -15294,14 +15356,13 @@
    "timeout_min": 6,
    "nice": 5,
    "where": "server",
-   "mem_mb": 120,
-   "mem_src": "추정(일봉 30개·JSON)",
+   "mem_mb": 90,
+   "mem_src": "추정(지수·보유 30여 개 일봉·JSON, 표준 라이브러리) — 12/18 120→90: light_mb(100) 위라 아침 창에 큰 자리를 기다리다 밀림",
    "need_1201": "아니오",
    "name": "stance-check",
    "cron": [
-    "10 5,6 * * 2-6",
-    "0 7 * * 6",
-    "40 6,7 * * 2-6"
+    "50 7 * * 2-6",
+    "10 8 * * 2-6"
    ],
    "cmd": [
     "python3 core/stance/stance.py tick --only check --hub . --ledger \"$RUNNER_TMP/ledger\""
@@ -15312,7 +15373,8 @@
       "core/stance",
       "core/agents/tasks/req"
      ],
-     "message": "대세 협의체 열기·재료·세 자리 요청(서버 stance-check) {kst_date} {kst_hm}"
+     "message": "대세 협의체 열기·재료·세 자리 요청(서버 stance-check) {kst_date} {kst_hm}",
+     "always": true
     },
     {
      "checkout": "{tmp}/ledger",
@@ -15324,13 +15386,51 @@
     }
    ],
    "where_why": "공동 시세 풀(지수 종가)·허브 재료를 읽고 공개 core/stance·req에 씀(보유 없음) · 보유 종목 상대 강도(17절)는 비공개 장부를 붙여 wealth/relstrength·wealth/stance/<날짜>/relstrength.json에만(공개 재료엔 걸린 수만)",
-   "note": "JUDGE.md 17절(석스님 12/18 05:03) — 화~토 미국 마감 뒤(06:10, 서머타임 05:10) S&P500·나스닥100 종가 ±2.5%·지금 대세 무효 조건 닿음·실적 큰 날(레이더 1등급 시간외 ±7%·안내 ±5%)·토 07:00 정기면 협의체를 엶 → 재료 core/stance/dossier/<날짜> → 아스트라·네온·뮤즈 req. 하루 한 번(open/<날짜>.json 있으면 건너뜀), 8시간 넘게 지난 세션은 열지 않음. 06:40·07:40은 풀 늦을 때 예비. 토 07:00 = 포트 협의체(07:20) 앞.",
+   "note": "JUDGE.md 17절(석스님 12/18 05:03) — 화~토 미국 마감 뒤(06:10, 서머타임 05:10) S&P500·나스닥100 종가 ±2.5%·지금 대세 무효 조건 닿음·실적 큰 날(레이더 1등급 시간외 ±7%·안내 ±5%)·토 07:00 정기면 협의체를 엶 → 재료 core/stance/dossier/<날짜> → 아스트라·네온·뮤즈 req. 하루 한 번(open/<날짜>.json 있으면 건너뜀), 8시간 넘게 지난 세션은 열지 않음.  · 12/18 시각고침(B 일감 20261218-0758): 06:10·06:40·07:40 시각표가 공동 시세 풀(prices-daily 06:12·06:26·07:40)보다 먼저·같은 때라 12/17 +3%대 날을 못 엶 → prices-daily 성공 뒤 잇기(after)로 돌고 시각표는 예비 07:50·08:10만. 풀에 그 세션 지수 종가가 없으면 core/stance/wait/<날짜>.json에 '풀 대기'를 적고 끝 코드 75 → retry 15분 뒤 다시(11:30까지, 다 쓰면 hq 편지). 토요일 정기도 토 06:12 prices-daily 뒤 잇기로 포트 협의체(07:20) 앞에 엶.",
    "checkouts": [
     {
      "repo": "seoks-ledger",
      "link": "{tmp}/ledger"
     }
-   ]
+   ],
+   "after": [
+    "prices-daily"
+   ],
+   "retry": {
+    "times": 8,
+    "every_min": 15,
+    "until": "11:30"
+   },
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
+  },
+  {
+   "lane": "quick",
+   "priority": 4,
+   "repo": "hangseokemail-spec.github.io",
+   "timeout_min": 4,
+   "nice": 5,
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "추정(지수 4개 일봉·JSON)",
+   "need_1201": "아니오",
+   "name": "stance-watch",
+   "cron": [
+    "25 8 * * 2-6",
+    "40 9 * * 2-6"
+   ],
+   "cmd": [
+    "python3 core/stance/stance.py watch --hub . || true"
+   ],
+   "commit": {
+    "paths": [
+     "core/stance/wait",
+     "core/notify/out"
+    ],
+    "message": "대세 협의체 놓침 감시 {kst_date} {kst_hm}(서버 stance-watch)"
+   },
+   "where_why": "공동 시세 풀 지수 종가와 core/stance/open을 대어 봄(보유 없음)",
+   "note": "12/18 시각고침 5: 화~토 08:25·09:40 — 그날 세션 협의체가 '열 조건'(지수 ±2.5%·무효 조건·실적 큰 날·토 정기)이거나 풀 대기인데 core/stance/open/<날짜>.json이 없으면 core/notify/out에 한 줄 → notify-relay가 hq 텔레그램. 하루 한 번(wait/<날짜>.json alerted). 손 점검: python3 core/runner/checks.py stance-missed"
   },
   {
    "lane": "quick",
@@ -15360,7 +15460,9 @@
     }
    ],
    "where_why": "자리 의견(tasks/out·muse/out)을 모아 공개 B inbox에 Fable(top) 일감",
-   "note": "JUDGE 17절 — 요청 뒤 55분(1등급 장 뒤 실적이 낀 날은 07:50 — 레이더 콜 풀이 기다림, 없으면 '콜 풀이 대기')이 지나면 자리 의견을 seats/<날짜>.json에 모으고(빈 자리 '불참') 재료를 다시 묶어 B inbox '대세 협의체 결정' 일감(모델 top) — Fable이 core/stance/current.json·log/<날짜>.json만 씀."
+   "note": "JUDGE 17절 — 요청 뒤 55분(1등급 장 뒤 실적이 낀 날은 07:50 — 레이더 콜 풀이 기다림, 없으면 '콜 풀이 대기')이 지나면 자리 의견을 seats/<날짜>.json에 모으고(빈 자리 '불참') 재료를 다시 묶어 B inbox '대세 협의체 결정' 일감(모델 top) — Fable이 core/stance/current.json·log/<날짜>.json만 씀.",
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   },
   {
    "lane": "quick",
@@ -15404,7 +15506,9 @@
     }
    ],
    "where_why": "결정(공개 log)을 보고 B inbox Opus 반영 일감 + 비공개 장부 alerts.jsonl에 대세 카드(계좌별 표는 장부 todo.json)",
-   "note": "JUDGE 17절 — log/<날짜>.json이 생기면 바로 Opus 반영 일감(계좌 등급별 행동 요령·stance_gate·todo.json) 한 번, 장부 wealth/stance/<날짜>/todo.json이 오면 대세 카드(텔레그램 본문 그대로 + 앱 푸시 — push.py), 40분 안에 안 오면 표 없이 먼저 보내고 표는 이어서 한 장."
+   "note": "JUDGE 17절 — log/<날짜>.json이 생기면 바로 Opus 반영 일감(계좌 등급별 행동 요령·stance_gate·todo.json) 한 번, 장부 wealth/stance/<날짜>/todo.json이 오면 대세 카드(텔레그램 본문 그대로 + 앱 푸시 — push.py), 40분 안에 안 오면 표 없이 먼저 보내고 표는 이어서 한 장.",
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   }
  ],
  "server": {
@@ -15440,6 +15544,9 @@
     "toss-us-close",
     "kis-us-close",
     "prices-daily",
+    "stance-check",
+    "stance-decide",
+    "stance-apply",
     "chart-daily",
     "chart-sayo-flags",
     "nd-close",
@@ -15451,7 +15558,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게)"
   },
   "oom_retry": 1,
   "repos": {

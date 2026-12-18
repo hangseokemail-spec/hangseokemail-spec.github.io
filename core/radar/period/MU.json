@@ -1,17 +1,17 @@
 {
- "end": "2026-09-03",
- "end_est": false,
- "fy": 2026,
- "fq": 4,
- "announced": "2026-09-30",
- "filed": "10-K 2026-10-09",
- "fy_src": "dei",
+ "end": "2026-12-03",
+ "end_est": true,
+ "fy": 2027,
+ "fq": 1,
+ "announced": "2026-12-17",
+ "filed": null,
+ "fy_src": "dei+1",
  "ann_src": "8-K",
  "t": "MU",
- "label": "2026 4Q",
+ "label": "2027 1Q",
  "depth": [
   "1차",
   "콜"
  ],
- "built": "2026-12-10T14:16+09:00"
+ "built": "2026-12-18T09:28+09:00"
 }

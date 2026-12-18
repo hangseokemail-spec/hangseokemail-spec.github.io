@@ -5,8 +5,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const HUBRAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io';
-const STATE_URLS = [HUBRAW + '/workroom-state/core/workroom/state.json', HUBRAW + '/main/core/workroom/state.json', '/core/workroom/state.json'];
-const POLL = 30000;
+const STATE_URLS = ['/api/workroom/state', HUBRAW + '/workroom-state/core/workroom/state.json', HUBRAW + '/main/core/workroom/state.json', '/core/workroom/state.json'];
+const POLL = 8000;   // 12/18 석스님 "언제나 실시간으로" — 잠금 뒤 서버가 물을 때마다 실행기 기록을 얹어 줌
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) || location.protocol === 'file:';
 
 /* ---------- 지도(논리 좌표 910×925): 3×3 방, 사이는 복도 ---------- */
@@ -43,7 +43,8 @@ function el(tag, cls, css, html) { const e = document.createElement(tag); if (cl
 function ago(iso) {
   if (!iso) return '';
   const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (m < 1) return '방금'; if (m < 60) return m + '분 전'; const h = Math.floor(m / 60); if (h < 24) return h + '시간 전'; return Math.floor(h / 24) + '일 전';
+  const sec = Math.round((Date.now() - new Date(iso)) / 1000);
+  if (sec < 60) return sec < 10 ? '방금' : sec + '초 전'; if (m < 60) return m + '분 전'; const h = Math.floor(m / 60); if (h < 24) return h + '시간 전'; return Math.floor(h / 24) + '일 전';
 }
 function dur(iso) {   // '12분째'
   if (!iso) return '';
@@ -76,8 +77,24 @@ function hov(id, on) {
 /* ---------- 캐릭터 ---------- */
 const SZ = 68;
 const FR = { walk: [0, 1, 2, 3], run: [4, 5], idle: [6], type: [8, 9], sleep: [10], wave: [11] };
-const FPS = { walk: 8, run: 9, type: 3 };
+// 12/18 석스님 "마스코트 느낌으로 다채로운 동작 … 일에 맞게" — 둘째 아틀라스 img/ch/<캐릭터>-b.webp(같은 칸 160px)
+const FR2 = { draw: [0, 1], read: [2, 3], talk: [4, 5], check: [6, 7], joy: [8, 9], think: [10, 11] };
+const FPS = { walk: 8, run: 9, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1 };
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
+const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
+const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
+function poseOf(c, st) {   // 일의 종류·상태 → 동작
+  const s = st.state || 'off', t = String(st.task || '');
+  if (s === 'sleep') return 'sleep';
+  if (s === 'wait') return 'think';
+  if (s === 'meet') return 'talk';
+  if (s === 'deliver') return 'check';
+  if (s === 'rest') return /^방금 끝냄|^끝냄/.test(t) && (!st.since || Date.now() - new Date(st.since) < 15 * 60000) ? 'joy' : 'idle';
+  if (s !== 'work') return 'idle';
+  if (REVIEW.test(t)) return 'check';
+  return { art: 'draw', research: 'read', archive: 'read', meet: 'talk', lead: 'talk', deliver: 'check' }[st.kind] || 'type';
+}
+const IDLE_FUN = ['wave', 'read', 'talk', 'joy'];
 const hueCss = m => m.hue ? `filter:hue-rotate(${m.hue}deg);` : '';
 const av = (m, cls = 'av') => `<span class="${cls}" style="background-image:url(${spriteUrl(m)});${hueCss(m)}"></span>`;
 function makeChar(m) {
@@ -89,13 +106,15 @@ function makeChar(m) {
   chars[m.id] = c; return c;
 }
 function draw(c) {
-  const fr = FR[c.pose] || FR.idle;
+  const pose = c.fun || c.pose, two = !!FR2[pose];
+  const fr = FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
-  if (fr.length > 1) k = fr[Math.floor(c.t * (FPS[c.pose] || 6)) % fr.length];
-  if (c.pose === 'idle' && c.blink < 0.14) k = 7;
+  if (fr.length > 1) k = fr[Math.floor(c.t * (FPS[pose] || 6)) % fr.length];
+  if (pose === 'idle' && c.blink < 0.14) k = 7;
+  if (c.two !== two) { c.two = two; c.sp.style.backgroundImage = `url(${two ? sprite2Url(c.m) : spriteUrl(c.m)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
   c.sp.style.transform = (c.dir < 0 && c.pose !== 'sleep') ? 'scaleX(-1)' : '';
-  let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : 0;
+  let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' ? -Math.abs(Math.sin(c.t * 7)) * 7 : 0;
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') bob = Math.sin(c.t * 3) * 3 - 4;
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
   c.el.style.zIndex = Math.round(c.y);
@@ -127,6 +146,11 @@ function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
   if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
+  if (!c.path.length && c.pose === 'idle' && c.room) {   // 쉬는 동안 가끔 손 흔들기·책 읽기·수다·폴짝(마스코트 느낌)
+    c.funT = (c.funT ?? 5 + Math.random() * 12) - dt;
+    if (c.fun) { if (c.funT < -2.6) { c.fun = null; c.funT = 8 + Math.random() * 14; } }
+    else if (c.funT < 0) c.fun = IDLE_FUN[Math.floor(Math.random() * IDLE_FUN.length)];
+  } else c.fun = null;
   const p = c.path[0];
   if (p) {
     const sp = (c.run ? 210 : 120) * dt, dx = p[0] - c.x, dy = p[1] - c.y, d = Math.hypot(dx, dy);
@@ -172,7 +196,7 @@ function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
   const room = roomOf(c, st);
-  const pose = { work: 'type', deliver: 'type', sleep: 'sleep' }[st.state] || 'idle';
+  const pose = poseOf(c, st);
   c.el.className = 'ch k-' + (st.state || 'off') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '');
   if (prev && c.dest && c.dest.room === room) { c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
@@ -192,7 +216,7 @@ function stLine(c, rich) {
   const kind = s === 'work' && st.kind && KNAME[st.kind] ? KNAME[st.kind] + ' · ' : '';
   const code = st.repo ? ` <code>${esc(st.repo)}${st.files?.length ? ' ' + esc(st.files[0]) : ''}</code>` : '';
   const task = st.task ? esc(st.task) : (s === 'sleep' ? '쉬면서 다음 일 기다림' : SNAME[s]);
-  return `<b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : ''}`;
+  return `<b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function card(id) {
@@ -249,6 +273,14 @@ function useBar(st) {
 function openMon(id, focus) {
   monRoom = id; sel = focus || null; $('#mon').hidden = false; renderMon();
 }
+function detail(st) {
+  let h = '';
+  if (st.orders?.length) h += `<details class="dt" open><summary>석스님 명령 ${st.orders.length}건</summary>${st.orders.map(o => `<div class="od"><s>${ago(o.at)}${o.project ? ' · ' + esc(o.project) : ''}${o.state ? ' · ' + esc(o.state) : ''}</s>${esc(o.text)}</div>`).join('')}</details>`;
+  if (st.ask) h += `<details class="dt"${st.state === 'work' || st.state === 'wait' ? ' open' : ''}><summary>받은 지시${st.asker ? ' — ' + esc(st.asker) + '에게서' : ''}</summary><div class="tx">${esc(st.ask)}</div></details>`;
+  if (st.doing) h += `<details class="dt" open><summary>지금 하는 중</summary><div class="tx">${esc(st.doing)}</div></details>`;
+  if (st.result) h += `<details class="dt"><summary>내놓은 결과 앞부분</summary><div class="tx">${esc(st.result)}</div></details>`;
+  return h;
+}
 function renderMon() {
   if (!monRoom) return;
   const r = RM[monRoom], occ = inRoom(monRoom);
@@ -258,8 +290,8 @@ function renderMon() {
   $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 중 있음' : ''}` : '지금 비어 있습니다';
   $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
-    const p = { work: 'type', deliver: 'type', sleep: 'sleep' }[c.st.state] || 'idle';
-    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${spriteUrl(c.m)});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
+    const p = poseOf(c, c.st);
+    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${FR2[p] ? sprite2Url(c.m) : spriteUrl(c.m)});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
   }).join('');
   const P = data?.projects || [];
   $('#mlist').innerHTML = occ.length ? occ.map(c => {
@@ -272,12 +304,14 @@ function renderMon() {
         ${st.project ? `<dt>프로젝트</dt><dd>${esc(st.project)}</dd>` : ''}
         ${st.kind && KNAME[st.kind] ? `<dt>하는 일</dt><dd>${KNAME[st.kind]}${st.why ? ' — ' + esc(st.why) : ''}</dd>` : ''}
         ${st.repo || st.files?.length ? `<dt>코드</dt><dd><code>${esc(st.repo || '')}</code> ${(st.files || []).map(f => `<code>${esc(f)}</code>`).join(' ')}</dd>` : ''}
+        <dt>마지막 소식</dt><dd>${st.last ? ago(st.last) + (st.live ? ' — 지금 실행기에서 돌고 있음' : '') : '아직 기록 없음 — 이 계정이 일하면 바로 뜹니다'}</dd>
         ${st.since ? `<dt>언제부터</dt><dd>${ago(st.since)} (${dur(st.since)})</dd>` : ''}
         ${st.model ? `<dt>모델</dt><dd>${esc(st.model)}</dd>` : ''}
         <dt>연산</dt><dd>${useBar(st)}</dd>
         <dt>근거</dt><dd>${esc(st.src || '시연')}</dd>
         <dt>깨우는 길</dt><dd>${esc(c.m.wake || '')}</dd>
       </dl>
+      ${detail(st)}
       ${steps ? `<div class="stp">${steps}</div>` : ''}
       <div class="mbtn2"><button type="button" class="ask" data-id="${c.m.id}">이 동료에게 시키기</button></div>
     </div>`;
@@ -317,7 +351,7 @@ function renderSrc() {
   const e = $('#src');
   if (demo) { e.className = 'src demo'; e.textContent = '시연 화면'; return; }
   if (!data) { e.className = 'src'; e.textContent = '상태 읽는 중'; return; }
-  e.className = 'src real'; e.textContent = `실제 · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
+  e.className = 'src real'; e.textContent = `${data.live ? '실시간' : '기록'} · ${ago(data.updated)} · 기록 연결 ${(data.connected || []).length}/${roster.length}`;
 }
 
 /* ---------- 명령 칸 — 프로젝트마다 대장(석스님 12/18 06:27) ---------- */
@@ -421,7 +455,7 @@ if (SR) {
 /* ---------- 자료 ---------- */
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadState() {
-  for (const u of STATE_URLS) { try { const d = await getJSON(u); if (d && d.members) return d; } catch (e) { /* 다음 */ } }
+  for (const u of STATE_URLS) { if (LOCAL && u.startsWith('/api/')) continue; try { const d = await getJSON(u); if (d && d.members) return d; } catch (e) { /* 다음 */ } }
   return null;
 }
 let seenEv = null;
@@ -431,7 +465,7 @@ function applyData(d, instant) {
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
   seenEv = new Set(evs.map(key));
   for (const j of d.join || []) addMember(j, false);
-  for (const id in chars) apply(id, d.members?.[id] || { state: (d.connected || []).includes(id) ? 'sleep' : 'off' }, instant);
+  for (const id in chars) apply(id, d.members?.[id] || (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
   renderTabs(); renderCards(); renderSrc(); fillTo(); if (monRoom) renderMon();
 }

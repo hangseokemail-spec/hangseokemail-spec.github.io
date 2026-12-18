@@ -38,5 +38,13 @@
   "gpt": "core/agents/tasks/out/20261217-stance-gpt.gpt.json",
   "gemini": "core/agents/tasks/out/20261217-stance-gemini.gemini.json",
   "muse": "core/agents/muse/out/m-20261217-stance-muse.md"
- }
+ },
+ "task": "core/b/inbox/20261218-0910-대세-협의체-결정-2026-12-17.md",
+ "decided_ask_at": "2026-12-18T09:10+09:00",
+ "seats_came": [
+  "아스트라",
+  "네온"
+ ],
+ "apply_task": "core/b/inbox/20261218-0920-대세-반영-2026-12-17.md",
+ "applied_at": "2026-12-18T09:20+09:00"
 }

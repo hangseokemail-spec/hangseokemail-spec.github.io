@@ -175,7 +175,9 @@ def _fq(sym, day):
 
 # IR 페이지가 자바스크립트로 그려져(Q4 플랫폼) 링크 긁기가 '아직 없음'만 내는 회사 — 문서 저장소(CDN) 주소를 차례로 직접 물어본다.
 # 12/15 리허설: FQ4-26 준비 원고가 있었는데 IR 페이지 긁기는 못 찾음 → 이 길을 더함(주소 틀은 FQ4-26 실제 문서 이름 기준, 이름이 바뀌면 다음 후보로).
-PREPARED_CDN = {'MU': ['https://s25.q4cdn.com/621799436/files/doc_financials/{fy}/q{q}/Q{q}-FY{yy}-Prepared-Remarks.pdf',
+# 12/18 MU FQ1-27 실전: 실제 이름이 Q1FY27-Prepared-Remarks.pdf(하이픈 없음 — GPT 대조 결과 출처 주소)라 세 틀 모두 빗나가 09:00까지 못 받음 → 하이픈 없는 틀을 맨 앞에.
+PREPARED_CDN = {'MU': ['https://s25.q4cdn.com/621799436/files/doc_financials/{fy}/q{q}/Q{q}FY{yy}-Prepared-Remarks.pdf',
+                       'https://s25.q4cdn.com/621799436/files/doc_financials/{fy}/q{q}/Q{q}-FY{yy}-Prepared-Remarks.pdf',
                        'https://s25.q4cdn.com/621799436/files/doc_financials/{fy}/q{q}/Q{q}-{yy}-Prepared-Remarks.pdf',
                        'https://s25.q4cdn.com/621799436/files/doc_financials/{fy}/q{q}/FQ{q}-{yy}-Prepared-Remarks.pdf']}
 

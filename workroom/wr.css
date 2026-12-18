@@ -213,3 +213,25 @@ button,input,select{font:inherit;color:inherit}
 .mic{background:#efe5d6!important;color:var(--ink)!important}
 .mic.on{background:var(--wait)!important;color:#fff!important}
 .tab .tn small{font-weight:600;color:var(--acc);font-size:11px}
+
+.dt{margin:6px 0 0;border:1px solid #e6e1d6;border-radius:8px;background:#fbf9f4}
+.dt summary{cursor:pointer;padding:5px 8px;font-size:12px;font-weight:700;color:#5b5446}
+.dt .tx{padding:2px 10px 8px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:#2c2a26}
+.dt .od{padding:3px 10px 6px;font-size:12px;line-height:1.5}
+.dt .od s{display:block;text-decoration:none;color:#8a8273;font-size:11px}
+
+/* 12/18 일에 맞는 동작(둘째 아틀라스 -b, 칸 120px) */
+.mv.draw{animation:mdraw 1s step-end infinite}
+@keyframes mdraw{0%{background-position:-0px 0}50%{background-position:-120px 0}}
+.mv.read{animation:mread 2s step-end infinite}
+@keyframes mread{0%{background-position:-240px 0}50%{background-position:-360px 0}}
+.mv.talk{animation:mtalk 0.6s step-end infinite}
+@keyframes mtalk{0%{background-position:-480px 0}50%{background-position:-600px 0}}
+.mv.check{animation:mcheck 1.4s step-end infinite}
+@keyframes mcheck{0%{background-position:-720px 0}50%{background-position:-840px 0}}
+.mv.joy{animation:mjoy 0.45s step-end infinite}
+@keyframes mjoy{0%{background-position:-960px 0}50%{background-position:-1080px 0}}
+.mv.think{animation:mthink 2s step-end infinite}
+@keyframes mthink{0%{background-position:-1200px 0}50%{background-position:-1320px 0}}
+.mv.joy{animation:mjoy .45s step-end infinite,mhop .45s ease-in-out infinite alternate}
+@keyframes mhop{from{bottom:6%}to{bottom:11%}}

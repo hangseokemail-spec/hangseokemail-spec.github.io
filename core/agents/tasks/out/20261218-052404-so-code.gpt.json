@@ -1,0 +1,106 @@
+{
+ "id": "20261218-052404-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261218-052404-so-code",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-18T09:03:29+09:00",
+ "finished": "2026-12-18T09:04:13+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "제공된 앞부분에서 토요일 정기 회차의 조기 실행, 실적 변동 판정 오류, 실패 후 재시도 누락을 확인했습니다. 자동 판단에 잘못된 자료가 들어가거나 협의체 자체가 누락될 수 있어 우선 수정이 필요합니다.",
+  "items": [
+   {
+    "where": "core/stance/stance.py check()의 age 검사·토요일 정기 조건, core/runner/jobs.json stance-check",
+    "issue": "토요일에는 05:10에도 정기 개최 조건이 참이고 지난 세션을 30시간까지 허용합니다. 겨울철 금요일 미국장 마감 전에는 목요일 세션을 정기로 열 수 있고, 마감 뒤에도 07:00 전에 정기 회차가 열립니다.",
+    "suggest": "정기 개최는 KST 토요일 07:00 이후로 제한하고, 해당 금요일의 실제 마감 여부와 휴장일 처리 규칙을 별도로 확인하세요. 조기 회차에는 일반 8시간 제한을 적용하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/stance/stance.py earn_big()의 base·mv 계산",
+    "issue": "장 전 발표도 당일 종가와 마감 후 현재가를 비교합니다. 장 전 발표로 정규장에서 8% 움직이고 시간외 가격이 그대로라면 0%로 계산되어 개최 조건을 놓칩니다. 반대로 장 뒤 발표에서 당일 종가가 없으면 전일 종가를 사용해 정규장 움직임까지 섞습니다.",
+    "suggest": "bmo는 직전 거래일 종가 대비 발표일 종가, amc는 발표일 종가 대비 발표 이후 시세로 분리하세요. 기준일과 시세 시각이 맞지 않으면 미확정으로 기록하고 재조회하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/stance/stance.py earn_rows()·earn_big()·check()",
+    "issue": "장 뒤 발표의 다음 거래일 변동도 본다는 설명과 달리 발표일이 현재 세션과 같은 종목만 조회합니다. 마지막 예비 회차 이후에 나온 실적이나 다음 정규장에서 발생한 급변은 다음 날 검사 대상에서 빠집니다.",
+    "suggest": "직전 거래일의 amc 발표 중 반응 확인이 끝나지 않은 건을 다음 세션에도 조회하고 발표일·종목 기준으로 중복 개최를 막으세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/stance/stance.py guide_gap()",
+    "issue": "인자로 받은 day를 사용하지 않고 종목별 마지막 자료를 선택합니다. 이번 발표 숫자가 아직 없을 때 이전 분기의 안내 차이가 오늘의 개최 사유로 재사용될 수 있습니다.",
+    "suggest": "발표일 또는 회계 분기가 이번 실적 일정과 일치하는 레코드만 선택하고 일치하지 않으면 None과 대기 사유를 반환하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/stance/stance.py check()의 open 기록 저장 순서·decide()의 ids 검사",
+    "issue": "open 파일을 먼저 저장한 뒤 dossier나 ask가 실패하면 다음 check는 이미 열렸다고 종료하고 decide는 ids가 없어 종료합니다. 중간 상태가 남으면 해당 회차가 자동 복구되지 않습니다.",
+    "suggest": "open에 준비·요청 완료 단계를 기록하고 ids가 없거나 요청 파일 일부가 빠졌으면 기존 회차를 이어서 완성하세요. 요청 ID는 현재처럼 날짜별로 고정해 중복 생성을 막으세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/stance/stance.py fund_of()의 chg()·dossier_md()",
+    "issue": "최근 일주일의 모든 실적 카드에 협의체 기준일의 등락률을 붙여 발표일 옆에 '그날'과 '체인 반응'으로 표시합니다. 며칠 전 발표의 반응이 오늘 등락률로 바뀌며 장 뒤 발표에는 발표 전 움직임이 들어갑니다.",
+    "suggest": "카드별 발표 시각을 기준으로 반응 거래일을 정하고 해당 거래일과 직전 거래일의 종가를 비교하세요. 반응 거래일이 아직 끝나지 않았다면 대기 상태로 표시하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/stance/stance.py index_moves()·check()·dossier()",
+    "issue": "한 지수의 종가가 늦게 들어온 상태에서 다른 이유로 개최하면 불완전한 moves가 open에 저장됩니다. 결정 직전 재료를 다시 만들 때도 비어 있지 않은 op['moves']를 그대로 사용해 뒤늦게 들어온 종가를 반영하지 않습니다.",
+    "suggest": "결정 직전에 index_moves를 다시 호출해 누락된 지수를 채우고 최초 검사값과 최종 확인값을 구분하세요. 두 종가가 실제로 연속 거래일인지도 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/stance/stance.py lint()·apply()",
+    "issue": "lint는 지정 날짜의 로그 존재만 확인하므로 current와 로그가 서로 다른 결정이거나 로그가 잘못된 JSON이어도 통과할 수 있습니다. 또한 숫자 조건을 2~4개 요구하면서 1개도 허용하고 측정 대상 이름과 확신 범위를 검사하지 않습니다. apply는 별도 검증 없이 로그를 사용합니다.",
+    "suggest": "공통 검증 함수로 두 파일의 날짜·내용 일치, 유효기간, 확신 0~100 정수, 허용된 측정 대상과 유한한 숫자 조건 2~4개를 확인하세요. apply에서도 검증 실패 시 반영과 알림을 중단하고 오류를 남기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/stance/stance.py invalid_hits()·measure_now()",
+    "issue": "측정값이 문자열이면 float인 lim과 비교하는 부분에서 TypeError가 발생합니다. 비교문이 try 밖에 있어 조건 하나 때문에 전체 check가 중단됩니다. 반대로 측정 실패로 None이 반환되면 아무 기록 없이 무효 조건 검사를 생략합니다.",
+    "suggest": "측정값과 기준값을 모두 유한한 실수로 변환하고 조건별로 오류를 격리하세요. 측정 불가 항목과 이유를 기록해 조건 미충족과 구분하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/stance/stance.py ask()의 seat_prompt()",
+    "issue": "재료를 JSON으로 직렬화한 뒤 60000자에서 그대로 자릅니다. 실적 카드가 많으면 JSON이 중간에서 끊기고 뒤쪽의 센티·매크로·시장 내부 자료가 통째로 빠질 수 있습니다.",
+    "suggest": "항목별 분량을 먼저 배정하고 실적 카드 수와 각 요지 길이를 제한한 뒤 완전한 JSON으로 직렬화하세요. 생략 건수도 함께 전달하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/jobs.json stance-apply의 cron·checkouts",
+    "issue": "화~토 06~11시에는 결정이 없는 날에도 하루 72회 비공개 장부 체크아웃을 요청합니다. 토요일에는 두 cron의 실행 시각까지 겹칩니다. 실제 처리할 결정이 없는 회차에도 서버의 복제 비용과 작업 대기가 늘어날 수 있습니다.",
+    "suggest": "공개 open·log만으로 반영 또는 카드 대기 여부를 먼저 판별해 필요한 회차에만 장부를 준비하세요. 토요일 추가 cron은 기존 범위 이후인 12~14시로 제한하세요.",
+    "severity": "mid",
+    "confidence": 89
+   },
+   {
+    "where": "core/stance/stance.py dossier()·apply(), core/runner/jobs.json stance-check·stance-decide",
+    "issue": "0525 일감에서 첫 회차부터 요구한 비공개 상대 강도 안건이 제공된 재료 생성 경로에 없습니다. check와 decide는 장부를 받지 않고 apply의 반영 지시에도 해당 안건을 읽는 단계가 없어 현재 경로만으로는 판단에 포함되지 않습니다.",
+    "suggest": "비공개 장부에서 상대 강도 자료를 생성하고 비공개 판단 단계에서 읽도록 연결하세요. 공개 dossier와 외부 자리 요청에는 개별 결과를 넣지 말고 비공개 자료 생성 여부를 별도로 검증하세요.",
+    "severity": "high",
+    "confidence": 94
+   }
+  ]
+ }
+}

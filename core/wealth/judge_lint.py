@@ -178,18 +178,22 @@ def axis_check(new, ledger=None, fix=False):
     """새 트리거(new)를 장부 전체와 합쳐 축 린트 — 새 id가 낀 막음만. → (고친 것, 막음, 경고 수)."""
     fixed = [f'{x.get("id")} {k}' for x in new for k in (AX.fix_axis(x) if fix else [])]
     allx = list(new)
-    ref, fw = {}, None
+    ref, fw, bad = {}, None, []
     if ledger:
+        old = []
         try:
             with open(os.path.join(ledger, 'wealth', 'triggers.json'), encoding='utf-8') as f:
                 old = trig_list(json.load(f))
+        except FileNotFoundError:   # 새 장부(아직 트리거 없음)만 빈 것으로 — wealth 폴더조차 없으면 경로를 잘못 준 것
+            if not os.path.isdir(os.path.join(ledger, 'wealth')):
+                bad.append('장부 경로가 아님(--ledger) — 충돌을 못 봄')
         except (OSError, ValueError):
-            old = []
+            bad.append('장부 트리거 파일을 못 읽음 — 충돌을 못 봄')
         mine = {x.get('id') for x in new}
         allx = [x for x in old if x.get('id') not in mine] + list(new)
         ref, fw = AX.ref_from_ma(ledger), AX.family_weights(ledger)
     b, w = AX.lint(allx, ref, fw, only={x.get('id') for x in new} if ledger else None)
-    return fixed, b, len(w)
+    return fixed, bad + b, len(w)
 
 
 def check(j, scope=None, prev=None, ledger=None):

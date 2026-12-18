@@ -1,0 +1,23 @@
+{
+ "id": "20261218-gpt-album-cover",
+ "to": "gpt",
+ "title": "성장 앨범 표지 기획",
+ "model": "codex:gpt-6.1-sol",
+ "route": null,
+ "note": null,
+ "started": "2026-12-18T09:44:54+09:00",
+ "finished": "2026-12-18T09:45:16+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "concept_ko": "크림색 벽의 키 재기 눈금 아래, 펼친 앨범과 크기가 다른 작은 신발을 정물처럼 배치한다. 앨범의 빈 사진 틀에는 계절별 나뭇가지와 추상적인 지도 핀을 담고, 한 장은 살짝 떠올라 다시 찾아오는 추억을 표현한다.",
+  "why_ko": "키 눈금과 신발은 성장과 아이별 기록을, 계절과 지도 핀은 시간·장소별 탐색을, 떠오르는 사진 틀은 위젯으로 돌아오는 추억을 담는다.",
+  "palette": [
+   "#F3EBDD",
+   "#C68568",
+   "#889780",
+   "#65564C"
+  ],
+  "prompt_en": "Create a vertical 3:4 editorial illustration for a private family growth album, with sophisticated magazine cover quality. Keep the upper 25 percent mostly empty warm cream wall for a separately overlaid title. Below, compose an open linen photo album beside two pairs of small shoes in different sizes and a wooden doorframe with unnumbered height ticks. Arrange blank Polaroid frames across the album, containing only botanical motifs suggesting four seasons and abstract map pins without geographic detail. Let one frame hover gently above the pages, suggesting a resurfacing memory. Use muted terracotta, sage, cream, and warm brown, soft afternoon light, subtle paper grain, and restrained gouache textures. Warm, intimate, mature, uncluttered. No people, no faces, no photographs, no personal information, no text, no letters, no numbers, no logos."
+ }
+}

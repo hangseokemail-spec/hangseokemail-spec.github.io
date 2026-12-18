@@ -1,5 +1,5 @@
 {
- "built": "2026-12-17T06:58+09:00",
+ "built": "2026-12-18T09:29+09:00",
  "src": "SEC(submissions·companyfacts dei)",
  "n": 94,
  "about": "core/radar/period.py — 회사별 지금 분기 단일 원천(석스님 12/10 결정 ①). 꼬리표 = label + (announced), 깊이 = depth",
@@ -388,8 +388,8 @@
     "1차",
     "콜"
    ],
-   "filed": null,
-   "fy_src": "dei+1"
+   "filed": "10-K 2026-12-17",
+   "fy_src": "dei"
   },
   "DELL": {
    "label": "2027 3Q",
@@ -729,17 +729,17 @@
    "fy_src": "dei"
   },
   "MU": {
-   "label": "2026 4Q",
-   "fy": 2026,
-   "fq": 4,
-   "end": "2026-09-03",
-   "announced": "2026-09-30",
+   "label": "2027 1Q",
+   "fy": 2027,
+   "fq": 1,
+   "end": "2026-12-03",
+   "announced": "2026-12-17",
    "depth": [
     "1차",
     "콜"
    ],
-   "filed": "10-K 2026-10-09",
-   "fy_src": "dei"
+   "filed": null,
+   "fy_src": "dei+1"
   },
   "MUFG": {
    "label": "2026 2Q",

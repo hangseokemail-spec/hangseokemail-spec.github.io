@@ -27,8 +27,9 @@ BAD_SAY = re.compile(r'아래.*위로|넘어 더 감')
 
 def tick(s):
     """'KRX:390390' · 'MU 실적(한국 …)' → '390390' · 'MU'."""
-    m = re.match(r'[A-Za-z0-9.^-]+', str(s or '').split(':')[-1].strip())
-    return m.group(0).upper() if m else ''
+    # 앞머리 거래소 표시(KRX:)만 떼고 맨 앞 종목만 — 설명 속 시각 'MU 실적(한국 07:00)'의 ':'에 속지 않게(두 번째 시각 044158)
+    m = re.match(r'\s*(?:[A-Za-z]{2,8}:\s*)?([A-Za-z0-9.^-]+)', str(s or ''))
+    return m.group(1).upper() if m else ''
 
 
 def axis_of(x):
@@ -70,10 +71,10 @@ def fix_axis(x):
     ax, kind = axis_of(x)
     out = []
     if ax and kind == 'core':
-        if 'axis' not in x:
+        if x.get('axis') not in AXES:
             x['axis'] = ax
             out.append('axis')
-        if 'axis_dir' not in x and x.get('side') in ('buy', 'sell', 'switch'):
+        if x.get('axis_dir') not in (1, -1, 0) and x.get('side') in ('buy', 'sell', 'switch'):
             x['axis_dir'] = dir_of(x)
             out.append('axis_dir')
     return out
@@ -145,7 +146,7 @@ def conflicts(trs, ref=None, only=None):
                 continue
             A, Bc = accounts_of(a), accounts_of(b)
             same = bool(set(A) & set(Bc))
-            both_slow = A and Bc and all(is_slow(v) for v in A + Bc)
+            both_slow = any(is_slow(v) for v in A) and any(is_slow(v) for v in Bc)   # 묶음에 빠른 계좌가 섞여도 느린 계좌끼리 부딪히면 차단
             wide = 'wide' in (axis_of(a)[1], axis_of(b)[1])
             out.append((a.get('id'), b.get('id'), '차단' if (same or both_slow) and not wide else '경고'))
     return out
@@ -161,6 +162,8 @@ def regime_of(cond):
     except (TypeError, ValueError):
         return None
     if ty == 'ma_gap' and int(cond.get('ma') or 200) == 200:
+        if v >= TOP_GAP and str(cond.get('op', '>=')) in ('<=', '<', 'le', '이하'):
+            return 'mid'   # '+15% 이하'는 꼭지가 아니라 그 아래(중간·바닥)에서 울리는 조건
         return 'top' if v >= TOP_GAP else 'bottom' if v <= BOTTOM_GAP else 'mid'
     if ty == 'from_high':
         return 'bottom' if v >= BOTTOM_DD else 'mid'
@@ -196,7 +199,31 @@ def family_weights(L, ax='semi'):
         tot, axv = tot + v, axv + s
     if tot <= 0:
         return None
-    return {'family': round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5]}
+    return {'family': round(axv / tot * 100, 1), 'acct': acct, 'value': val, 'date': f[:-5], **axis_rules(L, ax)}
+
+
+def axis_rules(L, ax='semi'):
+    """비공개 장부 wealth/axis_rules.json {"semi": {"band_hi": 숫자, "acct_cap": 숫자}} — 있으면 이 파일의 첫 값 대신 쓴다(숫자는 장부에 두는 게 원칙, JUDGE.md 9절)."""
+    try:
+        with open(os.path.join(L, 'wealth', 'axis_rules.json'), encoding='utf-8') as fh:
+            r = json.load(fh).get(ax) or {}
+        return {k: float(r[k]) for k in ('band_hi', 'acct_cap') if r.get(k) is not None}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}
+
+
+def _over_cap(x, a, fw):
+    """계좌 a가 이 사자를 받으면 계좌 상한을 넘나 — 묶음(children)이면 그 계좌 줄의 from·to로."""
+    now = fw['acct'].get(a)
+    if now is None:
+        return True
+    rows = [r for r in (x.get('children') or []) if isinstance(r, dict) and str(r.get('account')) == a] if isinstance(x.get('children'), list) else []
+    r = rows[0] if rows else x
+    try:
+        add = max(0.0, float(r.get('to_pct') or 0) - float(now if r.get('from_pct') is None else r['from_pct']))
+    except (TypeError, ValueError):
+        add = 0.0   # 숫자가 아니면 지금 비중만으로 본다(예전엔 검사를 통째로 건너뜀)
+    return now + add > fw.get('acct_cap', ACCOUNT_CAP)
 
 
 def net_pp(xs, fw):
@@ -236,7 +263,7 @@ def lint(trs, ref=None, fw=None, only=None):
         alive = st in LIVE or st == '보류'
         ax, kind = axis_of(x)
         accs, d = accounts_of(x), dir_of(x)
-        slow = bool(accs) and all(is_slow(a) for a in accs)
+        slow = any(is_slow(a) for a in accs)   # 묶음에 느린 계좌가 하나라도 있으면 느린 계좌 규칙을 적용
         c = x.get('cond') if isinstance(x.get('cond'), dict) else {}
         if st == '보류' and isinstance(x.get('rearm'), dict) and x['rearm'].get('type') != 'manual':
             c = x['rearm']   # 보류는 다시 볼 조건이 실제 문턱
@@ -262,10 +289,14 @@ def lint(trs, ref=None, fw=None, only=None):
             v = x.get(k)
             if BAD_SAY.search(json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else str(v or '')):
                 block.append(f'L16 {tid}(어려운 말 — "무엇이 · 어느 선(가격)을 · 어느 쪽으로 — 지금 값")')
+        if alive and x.get('side') == 'switch' and not (isinstance(x.get('legs'), list) and x['legs']):
+            warn.append(f'L12 {tid}(옮기자에 판 것·산 것 칸 legs 없음)')
         if not alive or not ax:
             continue
-        if kind == 'core' and ('axis' not in x or 'axis_dir' not in x):
+        if kind == 'core' and (x.get('axis') not in AXES or x.get('axis_dir') not in (1, -1, 0)):
             block.append(f'L1 {tid}(축 칸 빠짐 — --fix로 채움)')
+        elif x.get('axis_dir') in (1, -1) and {'buy': 1, 'sell': -1}.get(x.get('side'), x['axis_dir']) != x['axis_dir']:
+            block.append(f'L1 {tid}(side와 axis_dir 방향이 반대)')
         if slow and d == -1 and c.get('type') in PRICE_CONDS and x.get('thesis') is not True:
             if c.get('type') == 'ma_gap' and int(c.get('ma') or 0) == 50:
                 block.append(f'L5 {tid}(느린 계좌 50일선 매도)')
@@ -279,13 +310,11 @@ def lint(trs, ref=None, fw=None, only=None):
                 block.append(f'L7 {tid}(꼭지 구간 사자)')
             elif rg == 'mid' and (x.get('level') or 'strong') != 'low':
                 block.append(f'L7 {tid}(중간 구간 사자는 level low)')
-            if st in LIVE and fw is not None:
-                a = accs[0]
-                over = fw['family'] > FAMILY_BAND_HI
-                try:
-                    cap = fw['acct'].get(a) is None or fw['acct'][a] + max(0.0, float(x.get('to_pct') or 0) - float(x.get('from_pct') or fw['acct'][a])) > ACCOUNT_CAP
-                except (TypeError, ValueError):
-                    cap = False
+            if st in LIVE and fw is None:
+                warn.append(f'L8 {tid}(가족 띠를 잴 장부 평가액 없음 — 사람이 확인)')
+            elif st in LIVE:
+                over = fw['family'] > fw.get('band_hi', FAMILY_BAND_HI)
+                cap = any(_over_cap(x, a, fw) for a in accs if is_slow(a))   # 묶음은 계좌마다
                 if over or cap:
                     block.append(f'L8 {tid}(가족 띠·계좌 상한 — 보류여야 함)')
         if x.get('side') == 'switch' and isinstance(x.get('legs'), list):
@@ -298,14 +327,15 @@ def lint(trs, ref=None, fw=None, only=None):
         if not isinstance(x, dict) or (x.get('state') or '대기') not in LIVE or not axis_of(x)[0]:
             continue
         c = x.get('cond') if isinstance(x.get('cond'), dict) else {}
-        ck = x.get('cause_key') or (tick(x.get('target')), c.get('type'), c.get('ma'), c.get('op'), c.get('value'))
-        if (c.get('type') in ('manual', 'event') and not x.get('cause_key')) or dir_of(x) == 0:
+        if not c or c.get('type') in ('manual', 'event') or dir_of(x) == 0:
             continue   # 글·사건 조건과 확인·옮기기는 묶음 판정 안 함
-        k = (axis_of(x)[0], json.dumps(ck, ensure_ascii=False), dir_of(x), x.get('funding') or '')
+        # 조건 전체(가격 범위 lo·hi, 지표 what·series, 묶음 conds까지)로 본다 — 원인 이름(cause_key)은 화면 묶음용이라 여기 안 씀
+        ck = [tick(x.get('target')), {a: float(v) if isinstance(v, (int, float)) else v for a, v in c.items() if a not in ('text', 'note', 'label')}]
+        k = (axis_of(x)[0], json.dumps(ck, ensure_ascii=False, sort_keys=True), dir_of(x), x.get('funding') or '')
         seen.setdefault(k, []).append(x)
     for k, xs in seen.items():
-        if len(xs) >= 2 and not k[1].startswith('"') and (not only or any(x.get('id') in only for x in xs)):
-            block.append(f"L9 {','.join(str(x.get('id')) for x in xs)}(같은 조건 여러 장 — 묶음 한 장)")
+        if len(xs) >= 2 and (not only or any(x.get('id') in only for x in xs)):
+            (warn if any(x.get('cause_key') for x in xs) else block).append(f"L9 {','.join(str(x.get('id')) for x in xs)}(같은 조건 여러 장 — 묶음 한 장)")
     for a, b, lv in conflicts(trs, ref, only):
         (block if lv == '차단' else warn).append(f'{"L2" if lv == "차단" else "L3"} {a}↔{b}(같은 축 반대 방향 겹침)')
     return block, warn

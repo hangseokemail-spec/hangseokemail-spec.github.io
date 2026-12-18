@@ -7,7 +7,7 @@
 - 왼쪽 = 방 9개 작은 모니터(누가·무엇을·몇 분째, 코드면 저장소·파일). 누르면 방 모니터(옆에서 본 방 + 사람마다 하는 일·프로젝트 단계·연산 사용량·근거·깨우는 길 + 그 방 최근 활동).
 - 오른쪽 = 숫자 카드(일하는 중·회의·휴게실·답 기다림/막힘·끝), 접수·배정·진행·끝 네 칸, 작업실 대화.
 - 아래 = 명령 칸: 프로젝트(새 일·진행 중 프로젝트) + **그 프로젝트 대장**(석스님 12/18 06:27 "대장은 프로젝트마다") + 글(받아쓰기). 대장을 바꾸면 그 프로젝트에 기억(서버 `workroom/leads.json`, 탭에 '대장 ○○').
-  길: 화면 `POST /api/workroom/order {text, project, lead}` → Pages 함수 `core/radar/cf_functions/api/workroom` → 레이더 API(`core/radar/qa_api.py` → `core/workroom/order_api.py`, 같은 잠금 쿠키) → 자료 폴더 `workroom/orders/in/` → 실행기 `workroom-order`(1분, `core/workroom/order_bridge.py`)가 비공개 seoks-ledger `dispatch/hq/<시각>-workroom-명령-<id>.md` 지시서(받는 이 = 그 프로젝트 대장) → 신호 수신기 깨움(화~토 04:20~08:45 발행 보호 창은 08:45 뒤) → 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 화면은 `GET /api/workroom/orders`로 상태(접수·대장 깨움·08:45 뒤)를 보여 준다.
+  길: 화면 `POST /api/workroom/order {text, project, lead}` → Pages 함수 `core/radar/cf_functions/api/workroom` → 레이더 API(`core/radar/qa_api.py` → `core/workroom/order_api.py`, 같은 잠금 쿠키) → 자료 폴더 `workroom/orders/in/` → 실행기 `workroom-order`(1분, `core/workroom/order_bridge.py`)가 비공개 seoks-ledger `dispatch/hq/<시각>-workroom-명령-<id>.md` 지시서(받는 이 = 그 프로젝트 대장) → 신호 수신기 깨움(발행 보호 창에도 바로 — 12/18 09:29 석스님 결정) → 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 화면은 `GET /api/workroom/orders`로 상태(접수·대장 깨움·08:45 뒤)를 보여 준다.
   서버 길이 잠깐 안 닿으면 이 기기(`wr-outbox-v1`)에 담아 뒀다가 닿는 대로 자동으로 보낸다(붙여넣기 없음). 명령 글은 공개 허브에 남기지 않는다.
 - 쉬는 중·답 기다림·자는 중 = 휴게실, 기록 통로가 없는 계정 = '연결 전'(지도에 안 나옴).
 
@@ -15,6 +15,7 @@
 - `index.html`·`wr.css`·`wr.js` — 화면. 잠금은 실적 레이더·자산관리사와 같은 비밀번호(`/api/radar/me`·`/api/radar/login`, 서명 쿠키 Path=/api 1년). 끝의 textfit 줄은 지우지 말 것.
 - `roster.json` — 구성원 명부(이름·캐릭터·빠르기·깨우는 길). 공개해도 되는 것만.
 - `img/ch/<캐릭터>.webp` — 동작 아틀라스(한 줄 12칸, 칸마다 160px): 0~3 걷기, 4~5 뛰기, 6 서기, 7 눈 감기, 8~9 타자, 10 잠, 11 손 인사. 원본 시트는 Higgsfield nano_banana_3(투명 배경, 단체 시안 job 7bb4bff4 참조).
+- `img/ch/<캐릭터>-b.webp` — 일 동작 아틀라스(같은 규격): 0~1 그림(이젤), 2~3 조사(돋보기·책), 4~5 수다, 6~7 검수(클립보드), 8~9 기쁨, 10~11 고민. nano_banana_3, 기존 아틀라스를 참조로. 어떤 일에 어떤 동작인지는 wr.js `poseOf`(그림 일→그림, 조사·기록→조사, 회의·대장→수다, 검토 글→검수, 방금 끝냄→기쁨, 막힘→고민, 그 밖 일→타자). 쉬는 친구는 8~22초마다 손 인사·읽기·수다·폴짝을 잠깐.
 - `img/room/<방>.webp` — 옆에서 본 방 그림(방 모니터용), `img/top/<방>.webp` — 위에서 본 방 9장(지도용, Higgsfield nano_banana_3).
 - 상태: `core/workroom/state.json` ← `core/workroom/build_state.py`(순서 코드, 모델 호출 없음). 화면은 raw의 `workroom-state` 갈래 → `main` → `/core/workroom/state.json` 순서로 읽고, 못 읽으면 시연으로 돈다(위 '시연' 표시).
 
@@ -29,3 +30,8 @@ state = sleep·work·meet·rest·wait·deliver, kind = code·research·write·ar
 
 ## 새 계정 연결
 화면 '＋ 새 계정 연결' → 이 기기엔 바로 들어오고(입구에서 인사 → 휴게실), 깃허브 새 파일 화면(`core/workroom/join/<날짜>-<id>.json`)에서 Commit 한 번이면 다음 상태 갱신부터 모든 기기에 보인다.
+
+- 지시 내용(12/18 석스님 "지금 어떤 업무인지 내용 보이게… 다 보이게"): 서버 `workroom-state`가 `build_state.py --detail`로 받은 지시 전문(`ask`)·결과 앞부분(`result`)·석스님 명령(`orders`)을 넣어 잠금 뒤 `/api/workroom/state`로만 내보낸다. 방 모니터의 '받은 지시'·'내놓은 결과'·'석스님 명령' 접기 칸. 공개 `core/workroom/state.json`에는 넣지 않는다. live/<id>.json에 `ask`·`doing`·`result`를 남기면 그대로 보인다.
+- 실시간(12/18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하는지"): 서버 실행기(`core/runner/runner.py` `wr_beat`)가 작업 시작·끝마다 자료 폴더 `workroom/now/<작업>.json`을 바로 남기고, `GET /api/workroom/state`가 물을 때마다 그것을 계정 캐릭터에 얹는다(작업→계정 표는 `core/workroom/order_api.py` RULES·LABEL). 화면은 8초마다 받는다. 계정마다 '마지막 소식 ○분 전'을 그대로 보여 준다.
+- 모든 계정 실시간(12/18): ① 서버 실행기 작업(GPT·제미나이·그록·뮤즈·명령 전달) — runner `wr_beat` ② 연합 장부 '대화' 탭에 쓴 줄(듀엣 A·B, 클로드 A·B, 피클, Dot, Vooy …) — union-relay가 2분마다 `workroom/now/say-<계정>.json`(종류 칸 시작·진행→일하는 중, 끝남→방금 끝냄, 막힘→답 기다림, 그 밖→회의실) ③ 허브가 있는 세션 — `python3 core/workroom/beat.py <계정> start|doing|done|wait "한 줄" --push`(→ `core/workroom/live/<계정>.json`, 공개라 한 줄만). qa_api는 order_api.py가 바뀌면 스스로 다시 켠다.
+- 배정 다리(12/18 석스님 "뮤즈를 대장으로 정했어.. 알아서 롤을 정해서 일을 맡길 수"): 서버 `workroom-assign`(매분, `core/workroom/assign.py`). 대장이 아스트라·네온·뮤즈·그록이면 '쪼개기' 일감(`wr-<명령id>-lead`)을, 대장 답의 `배정: <이름> — <일>` 줄은 동료에게 나눈다. GPT·제미나이·뮤즈·그록 몫은 지금(기본 private) 비공개 장부 지시서로 신호 수신기에게 넘겨 공개용으로 다듬어 일감 통로에 넣고(석스님이 고르면 `WORKROOM_ROUTE=public`으로 허브 req에 바로), 피클·Dot·Vooy·듀엣·클로드는 연합 텔레그램 방 @이름표로 바로. 듀엣·클로드가 대장이면 연합 장부 대화 탭에 종류 '배정' 줄을 쓰면 같은 길(union-relay → 자료 폴더 `workroom/assign_in/`).

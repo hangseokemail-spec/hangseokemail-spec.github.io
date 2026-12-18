@@ -182,7 +182,15 @@ def load_bars(hub, syms, day):
     sys.path.insert(0, os.path.join(hub, 'core', 'data'))
     import prices as P  # noqa
     since = (dt.date.fromisoformat(day) - dt.timedelta(days=400)).isoformat()
+    # 12/18 시각고침 3: 풀에 아예 없는 종목만 야후에서 바로(allow_fetch) — 서버 밖·풀 늦을 때 '대상 0'이 되지 않게. 묵은 것은 풀 값 그대로.
     r = P.get_daily(sorted(syms), since=since, app='wealth', allow_fetch=False)
+    miss = list(r.meta.get('missing') or []) if hasattr(r, 'meta') else []
+    if miss:
+        try:
+            r2 = P.get_daily(sorted(miss), since=since, app='wealth', allow_fetch=True)
+            r.update({k: v for k, v in r2.items() if v})
+        except Exception as e:  # noqa: BLE001
+            print(f'상대 강도: 풀 밖 시세 못 받음 {type(e).__name__}', file=sys.stderr)
     return {k: list(v) for k, v in r.items()}
 
 
@@ -211,10 +219,24 @@ def compute(L, hub, day, bars=None, force=None):
             skipped[t] = '채권·금 ETF — 시장 따라가기 잣대 밖'
             continue
         a, m = closes(bars.get(t)), idx.get(bk) or {}
-        if not a or not m:
-            skipped[t] = '풀에 시세 없음'
+        if (not a or not m) and t not in fmap:
+            skipped[t] = '풀에 시세 없음' if not a else f'기준({bk}) 시세 없음'
             continue
-        r = judge_one(a, m, beta1y(a, m), day, idx_day.get(bk), t in earn)
+        if not a or not m:   # 강제 종목은 시세가 없어도 안건(12/18 시각고침 3)
+            items[t] = {'beta': None, 'hits': [], 'temp': False, 'skip': '풀에 시세 없음' if not a else f'기준({bk}) 시세 없음',
+                        'bench': bk, 'accounts': meta['accounts'], 'port': meta['port'], 'earn_day': t in earn,
+                        'forced': {'why': fmap[t].get('why'), 'note': fmap[t].get('note')}, 'agenda': True}
+            continue
+        late = None
+        if day not in a and t in fmap:   # 강제 종목은 시세가 하루 늦어도 마지막 날로 판정하고 늦음 표시
+            ds_ = [d for d in sorted(a) if d < day]
+            if ds_:
+                late = ds_[-1]
+        r = judge_one(a, m, beta1y(a, m), late or day, (idx_day.get(bk) if not late else
+                                                       (lambda ds: pct(m[ds[-2]], m[ds[-1]]) if len(ds) >= 2 and ds[-1] == late else None)(
+                                                           [d for d in sorted(m) if d <= late])), t in earn)
+        if late:
+            r['late'] = f'시세 하루 늦음 — {late} 종가로 판정'
         r.update(bench=bk, accounts=meta['accounts'], port=meta['port'], earn_day=t in earn)
         if t in fmap:
             r['forced'] = {'why': fmap[t].get('why'), 'note': fmap[t].get('note')}
@@ -349,7 +371,7 @@ def agenda(hub, L, day, res=None, bars=None, LG=None, write=True):
                         'note': '반등 구간에서 기대만큼 못 번 값(계좌 전체 %p) — 완충 역할(하락 때 덜 빠짐)과 견준다'})
         rows.append({
             't': t, 'accounts': r['accounts'], 'port': r['port'], 'bench': r['bench'], 'beta': r['beta'], 'hits': r['hits'],
-            'forced': r.get('forced'), 'temp': r.get('temp'), 'rally': r.get('rally'), 'decline': r.get('decline'),
+            'forced': r.get('forced'), 'temp': r.get('temp'), '시세': r.get('skip') or r.get('late') or '그날 종가', 'rally': r.get('rally'), 'decline': r.get('decline'),
             'day': {'stock': r.get('stock_day'), 'expect': r.get('expect_day'), 'cap': r.get('cap_day'), 'earn_day': r.get('earn_day')},
             '원인 재료': {'회사 뉴스': _news(LG, t, day),
                        '업종 ETF': {'etf': etf, '그날': chg(etf), '구간': chg(etf, st)},

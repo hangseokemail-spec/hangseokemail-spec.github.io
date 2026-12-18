@@ -77,11 +77,68 @@ def load(p, d=None):
         return d
 
 
+CAP = 2400
+
+
+def _txt(x):
+    if isinstance(x, (dict, list)):
+        x = json.dumps(x, ensure_ascii=False, indent=1)
+    return str(x or '').strip()[:CAP]
+
+
+def add_detail(hub, T, outs, m, mid=None):
+    """잠금 뒤 서버 자료에만: 받은 지시 전문(ask)·누가 시켰나(asker)·결과 앞부분(result)."""
+    rid = m.pop('rid', None)
+    if rid:
+        for f in glob.glob(os.path.join(T, 'req', '*.json')):
+            r = load(f) or {}
+            if (r.get('id') or os.path.basename(f)[:-5]) == rid:
+                m.setdefault('ask', _txt(r.get('prompt')))
+                if r.get('from'):
+                    m['asker'] = str(r['from'])[:40]
+                break
+        for (k, who), f in outs.items():
+            if k == rid and who == {'astra': 'gpt', 'gem': 'gemini'}.get(mid, who):
+                d = load(f) if f.endswith('.json') else None
+                if d is None:
+                    try:
+                        d = open(f, encoding='utf-8').read()
+                    except Exception:
+                        d = ''
+                elif isinstance(d, dict):
+                    d = d.get('answer') or d.get('text') or d.get('result') or d
+                m['result'] = _txt(d)
+                break
+    for k in ('ask', 'doing', 'result'):
+        if k in m:
+            m[k] = _txt(m[k])
+
+
+def add_orders(wdir, members):
+    """석스님 명령(잠금 뒤 자료 폴더 orders/) — 맡은 대장에게 최근 3건."""
+    recs = []
+    for sub in ('in', 'done'):
+        for f in glob.glob(os.path.join(wdir, 'orders', sub, '*.json')):
+            r = load(f) or {}
+            if r.get('text'):
+                recs.append(r)
+    recs.sort(key=lambda r: r.get('at') or '', reverse=True)
+    for r in recs:
+        m = members.get(r.get('lead') or 'lead')
+        if m is None:
+            continue
+        o = m.setdefault('orders', [])
+        if len(o) < 3:
+            o.append({k: r.get(k) for k in ('at', 'text', 'project', 'state') if r.get(k)})
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--hub', default=os.path.join(os.path.dirname(__file__), '..', '..'))
     ap.add_argument('--out', default=None)
     ap.add_argument('--days', type=int, default=3, help='프로젝트 탭에 넣는 최근 날 수')
+    ap.add_argument('--ok-same', action='store_true', help='바뀐 것 없어도 0으로 끝냄(실행기)')
+    ap.add_argument('--detail', action='store_true', help='받은 지시 전문·결과 앞부분까지(잠금 뒤 서버 자료 폴더에만 — 공개 허브 state.json에는 넣지 않음)')
     a = ap.parse_args()
     hub = os.path.abspath(a.hub)
     out = a.out or os.path.join(hub, 'core', 'workroom', 'state.json')
@@ -121,15 +178,15 @@ def main():
             if t_req and not stale and NOW - t_req > timedelta(minutes=tmo * 3):
                 p['steps'][-1]['s'] = 'stuck'
                 busy(mid, {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname,
-                           'since': t_req.isoformat(timespec='minutes'), 'src': '일감 통로 — 받은 뒤 답이 늦음', '_t': t_req})
+                           'since': t_req.isoformat(timespec='minutes'), 'src': '일감 통로 — 받은 뒤 답이 늦음', 'rid': rid, '_t': t_req})
             else:
-                rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, '_t': t_req or NOW}
+                rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, 'rid': rid, '_t': t_req or NOW}
                 if t_req and not stale:
                     rec['since'] = t_req.isoformat(timespec='minutes')
                 busy(mid, rec)
         elif t_done and NOW - t_done < timedelta(minutes=20):
             busy(mid, {'state': 'rest', 'kind': 'rest', 'task': '방금 끝냄 — ' + title, 'project': pname,
-                       'since': t_done.isoformat(timespec='minutes'), 'src': '일감 통로 out/' + rid, '_t': t_done})
+                       'since': t_done.isoformat(timespec='minutes'), 'src': '일감 통로 out/' + rid, 'rid': rid, '_t': t_done})
         if t_done and t_done >= since:
             events.append({'at': t_done.isoformat(timespec='minutes'), 'who': mid, 'text': '끝냄 — ' + title})
 
@@ -161,7 +218,8 @@ def main():
         if live:
             q = live[-1]
             busy('grok', {'state': 'work', 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
-                          'since': NOW.isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': NOW})
+                          'since': NOW.isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': NOW,
+                          'ask': (re.search(r'^### ' + re.escape(q[0]) + r'.*?\n(.*?)(?=^### |\Z)', openq, re.M | re.S) or [None, ''])[1].strip()[:2000]})
     except Exception:
         pass
 
@@ -180,7 +238,7 @@ def main():
         t = parse_t(d.get('at'))
         if not t or NOW - t > timedelta(hours=float(d.get('ttl_h') or 2)):
             continue
-        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use') if d.get(k)}
+        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result') if d.get(k)}
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + mid, '_t': t})
@@ -200,6 +258,13 @@ def main():
         if d.get('id') and d.get('name'):
             join.append({k: d.get(k) for k in ('id', 'name', 'acct', 'sprite', 'tier', 'wake', 'room', 'at')})
 
+    # 7) 깨우는 길이 있는 구성원은 지금 하는 일이 없어도 '휴게실 대기'(석스님 12/18 09:42 "가능한 애들이 다 휴게실에서 대기하고 있어야")
+    ros = load(os.path.join(hub, 'workroom', 'roster.json'), {}) or {}
+    for m in (ros.get('members') or []) + join:
+        mid = m.get('id')
+        if mid and mid not in members and m.get('wake'):
+            members[mid] = {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다', 'src': '깨우는 길: ' + m['wake']}
+
     plist = []
     for p in projects.values():
         st = p['steps']
@@ -208,8 +273,14 @@ def main():
         plist.append({'id': re.sub(r'\W+', '-', p['name']).strip('-').lower() or 'etc', 'name': p['name'], 'done': done, 'total': len(st),
                       'doing': sum(1 for s in st if s['s'] in ('doing', 'stuck')), 'steps': st[-12:]})
     plist.sort(key=lambda p: (-p['doing'], -(p['total'] - p['done']), p['name']))
-    for m in members.values():
+    for mid, m in members.items():
         m.pop('_t', None)
+        if a.detail:
+            add_detail(hub, T, outs, m, mid)
+        else:
+            m.pop('rid', None)
+    if a.detail:
+        add_orders(os.path.dirname(out), members)
     events.sort(key=lambda e: e['at'], reverse=True)
     state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()),
              'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
@@ -219,7 +290,7 @@ def main():
     old.pop('updated', None)
     if json.dumps(old, ensure_ascii=False, indent=1, sort_keys=True) == body:
         print('바뀐 것 없음')
-        sys.exit(3)
+        sys.exit(0 if a.ok_same else 3)
     state['updated'] = NOW.isoformat(timespec='seconds')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:

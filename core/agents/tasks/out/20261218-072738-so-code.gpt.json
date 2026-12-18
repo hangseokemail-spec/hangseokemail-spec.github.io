@@ -1,0 +1,85 @@
+{
+ "id": "20261218-072738-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261218-072738-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-18T09:04:16+09:00",
+ "finished": "2026-12-18T09:04:57+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "--flow-first가 흐름의 최종 화면을 다시 열어 점검 대상을 바꾸고, 자동 클릭은 화면 전환 뒤 다른 단추에 결과를 붙일 수 있습니다. 클릭 실패가 종료 코드에 반영되지 않고 일부 예외에서는 보고서 자체가 남지 않습니다.",
+  "items": [
+   {
+    "where": "core/tools/userflow.py · check_device의 --flow-first 분기와 sweep의 복귀 주소",
+    "issue": "흐름 직후 시작 URL을 다시 열어 최종 화면을 덮어씁니다. 입장 상태를 메모리에만 두는 게임은 첫 화면으로 돌아가고, 로그인 뒤 다른 경로로 이동한 앱도 시작 URL을 다시 점검합니다.",
+    "suggest": "흐름이 성공하면 현재 화면에서 바로 sweep을 시작하세요. 새로고침으로 복원할 수 없는 화면은 흐름을 재실행해 복원하고, 흐름이 실패하면 자동 클릭을 건너뛴 이유를 기록하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/userflow.py · MARK와 sweep의 재탐색",
+    "issue": "화면을 다시 연 뒤 data-uf 번호를 순서대로 새로 매기면서 기존 번호를 그대로 클릭합니다. 단추가 추가되거나 순서가 바뀌면 다른 단추를 누르고도 원래 단추의 반응으로 기록합니다. 위험 단추 검사도 이전 단추 정보에만 적용됩니다.",
+    "suggest": "복원 후에는 고유 ID나 역할·접근 가능한 이름·링크 대상이 일치하는 단추를 다시 찾으세요. 후보가 여러 개면 미검증으로 기록하고, 실제로 누를 후보의 이름과 링크를 다시 검사하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/userflow.py · MARK의 label·href 추출과 sweep의 자동 클릭 제외 조건",
+    "issue": "위험 단어 검사는 처음 선택된 라벨의 40자만 확인합니다. 표시 문구가 ‘확인’이고 aria-label이 ‘계정 삭제’인 단추는 통과합니다. //외부호스트/로 시작하는 링크와 form의 target·formtarget으로 새 창을 여는 단추도 제외 조건을 우회하며, 팝업을 닫는 시점에는 요청이 이미 시작됐을 수 있습니다.",
+    "suggest": "표시 문구·aria-label·title 전체를 검사하고, 링크는 현재 페이지 기준으로 해석해 출처를 비교하세요. 제출 단추는 formaction과 유효 target도 확인하고, 운영 화면에서 상태를 변경할 수 있는 단추는 명시적으로 허용된 경우에만 자동 클릭하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/tools/userflow.py · sweep의 반응 판정",
+    "issue": "클릭 전 DOM이 저절로 바뀌는지는 확인하지 않아 시계나 타이머가 있는 화면에서 아무 동작도 없는 단추가 ‘반응’으로 찍힙니다. 반대로 응답이 450ms 이후에 오거나 움직이는 화면에서 캔버스만 바뀌면 정상 동작도 ‘반응 없음’이 됩니다.",
+    "suggest": "클릭 전 DOM과 이미지의 자체 변화를 각각 확인하고, 안정적인 신호에 대해서는 제한 시간 안에서 여러 번 확인하세요. 안정적인 신호가 없으면 ‘판정 불가’로 기록하고, 느린 동작은 흐름의 expect로 확인할 수 있게 하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/tools/userflow.py · check_device의 problems와 pick_devices",
+    "issue": "모든 단추가 ‘못 누름’이나 ‘못 찾음’이어도 다른 문제가 없으면 종료 코드가 0입니다. --devices에 빈 문자열이나 쉼표만 주면 기기를 한 대도 실행하지 않고 성공합니다.",
+    "suggest": "클릭 실패와 복원 후 미발견을 각각 집계해 요약과 종료 코드에 반영하세요. 해석된 기기 목록이 비어 있으면 실행 전에 인자 오류로 종료하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/userflow.py · env_fill과 run_flow의 단계 파싱·실패 기록",
+    "issue": "없는 환경 변수는 빈 문자열로 바뀌어 fill이 통과합니다. 빈 객체나 키가 둘인 단계는 try 밖에서 예외가 나고, 빈 배열을 인자로 준 fill은 실패 기록에서 arg[0]을 다시 읽다가 전체 실행을 중단합니다.",
+    "suggest": "브라우저를 띄우기 전에 흐름 전체의 단계 형식과 인자 개수·타입을 검증하세요. 환경 변수가 설정되지 않았으면 해당 단계 오류로 표시하고, 실패 기록에는 검증된 인자만 사용하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/tools/userflow.py · Watch.attach, sweep의 이동 URL, main의 report.json",
+    "issue": "요청 URL, 이동 URL, goto 인자, 콘솔과 오류 메시지가 그대로 저장됩니다. 로그인 콜백의 쿼리·프래그먼트에 들어 있는 토큰이나 앱이 콘솔에 출력한 비밀값은 fill 인자를 가려도 보고서에 남을 수 있습니다.",
+    "suggest": "보고서에 남기는 모든 URL에서 사용자 정보·쿼리·프래그먼트를 제거하세요. 환경 변수에서 읽은 값은 오류·콘솔 문자열에서도 치환하고, 앱의 원문 로그는 명시적으로 켠 경우에만 저장하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/tools/userflow.py · resolve_target와 serve",
+    "issue": "저장소 안의 앱 폴더 하나를 점검해도 저장소 전체가 앱과 같은 출처에서 제공됩니다. 점검 대상의 스크립트가 다른 폴더나 .git 내용을 읽을 수 있고, 정적 서버가 심볼릭 링크를 따라가면 제공 범위 밖의 파일에도 접근할 수 있습니다.",
+    "suggest": "점검 대상 폴더와 명시적으로 필요한 공유 정적 경로만 제공하세요. 요청 경로를 실경로로 해석한 뒤 허용 디렉터리 안인지 확인하고, 숨김 경로와 디렉터리 목록을 차단하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/tools/userflow.py · sweep의 재열기, Watch의 목록, main의 기기 순회",
+    "issue": "단추마다 화면을 다시 열면 기본 6기기 × 40회에서 탐색 대기만 2시간 이상 누적될 수 있습니다. 오류와 요청 목록은 기기가 끝날 때까지 계속 쌓이며, 중간에 스크린샷이나 페이지 평가가 실패하면 뒤 기기와 보고서 저장까지 건너뜁니다.",
+    "suggest": "기기별 시간 한도와 복원 횟수 상한을 두고, 이벤트는 수집 시점에 중복 제거와 저장 개수 제한을 적용하세요. 기기 단위로 예외를 기록하고 컨텍스트를 정리한 뒤 다음 기기로 넘어갈 수 있게 하세요. 완료한 기기의 결과는 중간에도 저장하세요.",
+    "severity": "mid",
+    "confidence": 98
+   }
+  ]
+ }
+}

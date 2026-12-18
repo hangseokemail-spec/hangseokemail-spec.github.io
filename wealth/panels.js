@@ -5,10 +5,10 @@
 import { fmtMoney, fmtPrice, fmtPct, esc } from '../stock/js/ui/format.js';
 import { loadPx, assetInfo } from '../stock/js/core/data.js';
 import { infoOf } from '../stock/js/core/holdings.js';
-import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218b';
-import { pickPerf, portPerf, chkBtn, lookThrough } from './extra.js?v=20261218b';
+import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218c';
+import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261218c';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261218b';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261218c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -506,7 +506,6 @@ const SAY = (t) => (t.state === CLASH ? '충돌' : sideOf(t) === 'switch' ? '옮
 /* 12/18 석스님 "사자, 팔자가 한꺼번에 오면 이상한거 아냐??" — 협의체 결정(JUDGE.md 9절 '한 축 한 방향'): 같은 원인은 카드 한 장(원인 한 줄 + 계좌별 할 일 표 + 방향 하나) */
 const CLASH = '충돌 — 협의체 중';
 const AXNAME = { SOXX: '반도체 지수(SOXX)', SMH: '반도체 ETF(SMH)', QQQ: '나스닥100(QQQ)', CIBR: '사이버보안 ETF(CIBR)', SPY: 'S&P500(SPY)' };
-const tickK = (k) => (String(k || '').split(':').pop().match(/^[A-Za-z0-9.^-]+/) || [''])[0];
 export function plainCause(t, nm, ahead = false) {
   const c = t.cond || {}, m = mOf(t), cur = curK(t.target), v = +c.value, who = AXNAME[tickK(t.target)] || nm || t.target || '';
   const lv = m.level != null ? `(${fmtPrice(m.level, cur)})` : '', now = m.now != null ? ` — 지금 ${fmtPrice(m.now, cur)}` : '';

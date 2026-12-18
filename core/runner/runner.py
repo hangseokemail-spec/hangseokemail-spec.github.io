@@ -239,6 +239,12 @@ def has_secret(name, sec=None):
     return resolve_secret(name, sec)[0] is not None
 
 
+def missing_env(job, sec=None):
+    """꼭 필요한 비밀값(env) 가운데 없는 이름 — env_map으로 대신 들어오는 것은 있는 셈."""
+    sec = secrets() if sec is None else sec
+    return [n for n in job.get('env', []) if not has_secret(n, sec) and not (n in job.get('env_map', {}) and job['env_map'][n] in sec)]
+
+
 def mask(s):
     for v in list(secrets().values()) + list(_ALIAS_VALS):
         if len(v) >= 6:
@@ -1108,12 +1114,35 @@ def fail_letter(lane, job, js, res):
         drop_locks(rl)
 
 
+def wr_beat(name, phase, t0, t1=None, note=None):
+    """AI 작업실 실시간(12/18 석스님 "언제나 실시간으로"): 작업 시작·끝을 자료 폴더 workroom/now/<작업>.json에 바로 남김.
+    작업실 화면이 잠금 뒤 /api/workroom/state로 몇 초마다 읽는다. 실패해도 실행기에는 아무 영향 없음."""
+    try:
+        d = os.environ.get('WORKROOM_NOW') or root('state', 'radar-data', 'workroom', 'now')
+        if not os.path.isdir(os.path.dirname(d)):
+            return
+        os.makedirs(d, exist_ok=True)
+        rec = {'job': name, 'phase': phase, 'start': t0.isoformat(timespec='seconds')}
+        if t1:
+            rec['end'] = t1.isoformat(timespec='seconds')
+        if note:
+            rec['note'] = str(note)[:160]
+        tmp = os.path.join(d, '.' + name + '.tmp')
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(rec, f, ensure_ascii=False)
+        os.chmod(tmp, 0o664)
+        os.replace(tmp, os.path.join(d, name + '.json'))
+    except Exception:
+        pass
+
+
 def rec_start(st, job, slot):
     """시작 표시(부르는 쪽이 상태 잠금 안에서 부르고 상태를 쓴다)."""
     name = job['name']
     js = st['jobs'].setdefault(name, {})
     t0 = now_kst()
     js['last_start'] = t0.isoformat()
+    wr_beat(name, 'run', t0)
     if slot:
         js['last_slot'] = slot.isoformat()
     js.pop('pending', None)
@@ -1185,6 +1214,7 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         jdump(st, state_path(lane))
     finally:
         sl.release()
+    wr_beat(name, res['status'], t0, now_kst(), res.get('note'))
     say(f'끝 {name} {res["status"]} {rec["sec"]}초 {res.get("note", "")} {res.get("mem") or ""}')
     return res
 
@@ -1323,6 +1353,17 @@ def tick(lane):
                         say('차례 판단 실패', j['name'], mask(str(e)))
                         r = None
                     if not r:
+                        continue
+                    if missing_env(j):  # 12/18 수신기 판정 ③: 꼭 필요한 비밀값이 없으면 자리를 잡기 전에 건너뜀(매분 잡이 자리를 집지 않게)
+                        if r[1]:
+                            js['last_slot'] = r[1].isoformat()
+                        js.pop('pending', None)
+                        js['skip_secret'] = now.isoformat()
+                        if r[0] == 'queue':
+                            try:
+                                os.remove(root('state', 'queue', j['name']))
+                            except OSError:
+                                pass
                         continue
                     hu = hold_until(j, now)
                     if hu:  # 게임 시간에는 무거운 작업을 시작하지 않음 → 21시 뒤(not_during 창이면 그 창 끝)

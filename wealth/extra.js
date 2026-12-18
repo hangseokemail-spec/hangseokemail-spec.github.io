@@ -1,7 +1,7 @@
 /* 자산관리사 — 성적표 · 모델 포트 성과 · 실적·결정 달력 · 매수 전 1분 점검(주수 계산기·다음 납입 자리) · 위기 재현
    (석스님 12/11 10:54 일감 1~4·6). 숫자는 서버 장부 거울(BOOK.data.perf·cal — core/wealth/perf.py)만 읽고, 위기 재현은 Stock stressTest 그대로.
    보유·비중은 화면 안에서만 계산한다(어디에도 보내지 않음). 줄 중간 // 주석 금지(지침). */
-import { BOOK } from './book.js?v=20261218b';
+import { BOOK } from './book.js?v=20261218c';
 import { fmtPct, esc } from '../stock/js/ui/format.js';
 import { stressTest } from '../stock/js/core/holdings.js';
 import { loadPx } from '../stock/js/core/data.js';
@@ -90,7 +90,8 @@ function d1Card(e, nameOf) {
     ${t.length ? `<ul class="list">${t.map((x) => `<li>${esc(x.cond || '')} → <b>${esc(x.action || '')}</b></li>`).join('')}</ul>` : '<p class="cap">걸어 둔 트리거 없음 — 숫자만 보고 판단 탭으로.</p>'}</div>`;
 }
 /* 12/18 석스님 행동 요령 협의체 — 위쪽 날짜 칩: 같은 회사는 한 칩(가장 이른 날 + '외 N일'), 짧은 이름, 지난 실적은 뺌 */
-const tickOf = (k) => (String(k || '').split(':').pop().match(/^[A-Za-z0-9.^-]+/) || [''])[0];
+/* 앞머리 거래소 표시(KRX:)만 떼고 맨 앞 종목 — 'MU 실적(한국 07:00)'의 ':'에 속지 않게. 못 뽑으면 원래 글(한글 대상끼리 한 칩으로 합쳐지지 않게) */
+export const tickOf = (k) => (String(k || '').match(/^\s*(?:[A-Za-z]{2,8}:\s*)?([A-Za-z0-9.^-]+)/) || [0, String(k || '')])[1];
 export function shortName(k, nameOf) {
   const t = tickOf(k), n = String(nameOf(t) || t).replace(/(,\s*|\s+)(Inc\.?|Corp(oration)?\.?|Co\.?|Ltd\.?|plc|N\.V\.|Holdings?|Incorporated)\s*$/i, '').trim();
   return /^[A-Za-z]/.test(n) && n.length > 10 && /^[A-Z.]{1,6}$/.test(t) ? t : n;
@@ -98,12 +99,12 @@ export function shortName(k, nameOf) {
 /* 미국 날짜 실적이 한국 시각으로 지났나 — 장 전(bmo)은 그날 23:30, 장 뒤·모름은 다음 날 07:00 KST */
 export const earnPast = (e, now = Date.now()) => e.kind === 'earn' && now > Date.parse(`${e.date}T${e.hour === 'bmo' ? '23:30' : '07:00'}:00+09:00`) + (e.hour === 'bmo' ? 0 : 864e5);
 export function calNear(events, t0, t14) {
-  const out = [], at = {};
+  const out = [], at = {}, days = {};   // days = 회사마다 서로 다른 날짜(같은 날 여러 건은 하루로)
   for (const e of arr(events)) {
     if (e.date > t14 || (e.kind !== 'earn' && e.date < t0) || earnPast(e)) continue;
     const k = e.ticker ? `t:${tickOf(e.ticker)}` : `m:${e.title}`;
-    if (k in at) { const o = out[at[k]]; if (e.kind === 'earn' && o.kind !== 'earn') Object.assign(o, { kind: 'earn', date: e.date, hour: e.hour }); o.more = (o.more || 0) + (o.date === e.date ? 0 : 1); continue; }
-    at[k] = out.length; out.push({ ...e, ticker: e.ticker ? tickOf(e.ticker) : e.ticker, more: 0 });
+    if (k in at) { const o = out[at[k]]; if (e.kind === 'earn' && o.kind !== 'earn') Object.assign(o, { kind: 'earn', date: e.date, hour: e.hour }); days[k].add(e.date); o.more = days[k].size - 1; continue; }
+    at[k] = out.length; days[k] = new Set([e.date]); out.push({ ...e, ticker: e.ticker ? tickOf(e.ticker) : e.ticker, more: 0 });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

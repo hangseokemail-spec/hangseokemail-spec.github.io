@@ -1,0 +1,120 @@
+{
+ "id": "20261218-gpt-mu-fq1-card",
+ "to": "gpt",
+ "title": "Micron FQ1-27(미 12/17 발표) 당일 독립 기업 카드 — 계정 A 카드와 대조",
+ "model": "codex:gpt-6.1-sol",
+ "route": null,
+ "note": null,
+ "started": "2026-12-18T09:06:01+09:00",
+ "finished": "2026-12-18T09:07:28+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "ticker": "MU",
+  "fiscal_year": 2027,
+  "fiscal_quarter": 1,
+  "call_date": "2026-12-17",
+  "source": "gpt-web",
+  "numbers": {
+   "revenue": "$63.61 billion",
+   "revenue_yoy_pct": null,
+   "gross_margin_pct": 86.7,
+   "op_margin_pct": 82.9,
+   "eps": "GAAP $41.19; Non-GAAP $39.93",
+   "guide_revenue_mid": "$68.0 billion",
+   "capex": "순설비투자 $11.73 billion",
+   "출처": "S1, 2026-12-17. 총마진·영업마진은 GAAP 기준. 매출 전년비 증가율은 보도자료에 직접 제시되지 않아 null."
+  },
+  "guidance": {
+   "revenue": "$68.0 billion ± $1.5 billion",
+   "gross_margin": "GAAP·Non-GAAP 모두 Approximately 87%; 범위 미제시",
+   "eps": "GAAP $43.15 ± $1.00; Non-GAAP $43.50 ± $1.00",
+   "출처": "S1, 2026-12-17, FQ2-27 Business Outlook. [추정: 회사 전망]"
+  },
+  "claims": [
+   {
+    "text": "경영진은 FQ1 매출과 EPS가 기존 가이던스 상단을 초과했다고 밝혔다.",
+    "quote": "both exceeding the high end of our guidance ranges",
+    "where": "보도자료 + Sanjay Mehrotra, CEO; S1, 2026-12-17"
+   },
+   {
+    "text": "경영진은 달력연도 2027년 HBM 공급이 전량 판매됐고 가격과 물량이 확정됐다고 밝혔다.",
+    "quote": "We are sold out of HBM for calendar 2027, with pricing and volumes finalized.",
+    "where": "준비 원고 + Sanjay Mehrotra, CEO; S2, 2026-12-17, 3쪽"
+   },
+   {
+    "text": "경영진은 여러 고객에게 HBM4E 샘플 공급을 시작했다고 밝혔다.",
+    "quote": "We have begun sampling HBM4E to multiple customers.",
+    "where": "준비 원고 + Sanjay Mehrotra, CEO; S2, 2026-12-17, 3쪽"
+   },
+   {
+    "text": "[추정: 회사 전망] 경영진은 AI 모델 발전과 긴 컨텍스트·에이전트형 AI가 데이터센터 메모리·스토리지 수요를 늘린다고 설명했다.",
+    "quote": "advancing AI models, longer context windows and agentic AI",
+    "where": "준비 원고 + Sanjay Mehrotra, CEO; S2, 2026-12-17, 3쪽"
+   },
+   {
+    "text": "[추정: 회사 전망] 경영진은 달력연도 2027년과 2028년에도 메모리 수급이 빠듯할 것으로 예상했다.",
+    "quote": "supply-demand conditions remaining tight",
+    "where": "준비 원고 + Sanjay Mehrotra, CEO; S2, 2026-12-17, 1쪽"
+   },
+   {
+    "text": "경영진은 수출통제·데이터센터 규제와 금융·소비시장 약세의 단기 영향이 DRAM보다 NAND에 더 크다고 설명했다.",
+    "quote": "certainly more so in NAND versus DRAM",
+    "where": "콜 Q&A + Sanjay Mehrotra, CEO; S3, 2026-12-17, Timothy Arcuri 질문 답변"
+   },
+   {
+    "text": "[추정: 회사 전망] 경영진은 다음 분기 가격 상승 효과가 인센티브 보상·재료비·가동 준비 비용으로 상당 부분 상쇄될 것으로 설명했다.",
+    "quote": "we do see price largely offset by costs",
+    "where": "콜 Q&A + Mark Murphy, CFO; S3, 2026-12-17, Ben Reitzes 질문 답변"
+   }
+  ],
+  "mentions": [
+   {
+    "company": "Apple",
+    "relation": "customer",
+    "quote": "memory product purchases from our Manassas, Virginia, facility",
+    "where": "준비 원고 + Sanjay Mehrotra, CEO; 자체 5G 모뎀용 메모리 협력; S2, 2026-12-17, 3쪽"
+   },
+   {
+    "company": "Nvidia",
+    "relation": "partner",
+    "quote": "in partnership with Nvidia",
+    "where": "준비 원고 + Sanjay Mehrotra, CEO; 맞춤형 HBM4E인 NVHBM 개발; S2, 2026-12-17, 3쪽"
+   }
+  ],
+  "tone": {
+   "demand": "up",
+   "supply": "tight",
+   "guide": "none",
+   "note": "[추정: 해석] 데이터센터 중심 수요 증가와 공급 제약을 강조하지만 소비시장·NAND의 단기 약세도 인정; guide는 FQ2 기존 전망의 상향·유지·하향 비교 근거가 없어 none. 출처: S1·S2·S3, 2026-12-17."
+  },
+  "watch": [
+   "[추정: 점검 항목] HBM 확정 계약의 출하 이행과 HBM4E 고객 검증 진척. 출처: S2, 2026-12-17.",
+   "[추정: 점검 항목] 소비자용 NAND 생산을 데이터센터 SSD로 전환하는 과정과 수출통제·금융 제약의 수요 영향. 출처: S3, 2026-12-17.",
+   "콜 시각: 2026-12-17 16:30 ET = 2026-12-18 06:30 KST. 출처: S4, 2026-12-17.",
+   "발표 자료는 IR 행사 페이지에서 공개 확인했으나 PDF 본문을 직접 열지 못해 독립 근거로 사용하지 않았다. 출처: S4, 2026-12-17."
+  ],
+  "sources": [
+   {
+    "name": "S1 — SEC Form 8-K EX-99.1, Micron FQ1-27 실적 보도자료",
+    "date": "2026-12-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm"
+   },
+   {
+    "name": "S2 — Micron IR, Fiscal Q1 2027 Earnings Call Prepared Remarks",
+    "date": "2026-12-17",
+    "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf"
+   },
+   {
+    "name": "S3 — Live Earnings 공개 콜 전사·Q&A; 자동 전사 및 발언자 배정 자료",
+    "date": "2026-12-17",
+    "url": "https://live-earnings.com/live/mu-q1-fy27"
+   },
+   {
+    "name": "S4 — Micron IR, FQ1-27 콜 일정·발표 자료·준비 원고 링크",
+    "date": "2026-12-17",
+    "url": "https://investors.micron.com/events-and-presentations/event-details/2026/Microns-First-Quarter-2027-Financial-Call/default.aspx"
+   }
+  ]
+ }
+}

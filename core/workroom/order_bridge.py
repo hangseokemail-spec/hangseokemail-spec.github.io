@@ -10,7 +10,7 @@
   ① 레이더 API(qa_api → core/workroom/order_api.py)가 자료 폴더 workroom/orders/in/<id>.json에 둔 명령(잠금 쿠키 확인 끝난 것)
   ② 비공개 seoks-ledger dispatch/hq/<YYYYMMDD-HHMM>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장) → 커밋·푸시
   ③ 신호 수신기(A 듀엣)를 union-listen과 같은 길(SIG_TOKEN_hq, core/dispatch/dispatch.py)로 깨움 — 대장이 A 듀엣이 아니면
-     수신기가 그 대장의 깨우는 길(workroom/roster.json wake)로 넘긴다. 1분 간격·하루 30번, 화~토 04:20~08:45 발행 보호 창은 08:45 뒤.
+     수신기가 그 대장의 깨우는 길(workroom/roster.json wake)로 넘긴다. 1분 간격·하루 30번. 발행 보호 창(화~토 04:20~08:45)에도 바로 깨움(석스님 12/18 09:29 "작업실 명령은 늘 바로").
   ④ 텔레그램 「연합 작전 중계」 방에 봇으로 '받음 · 작업실 명령 → 대장' 한 줄(석스님이 어디서든 확인).
   ⑤ 명령 기록을 workroom/orders/done/으로 옮기며 상태(전달·깨움·08:45 뒤)를 적음 → 화면 GET /api/workroom/orders가 보여 줌.
 명령 글은 비공개 장부·수신기·석스님 텔레그램 방에만. 공개 허브·커밋 메시지·출력에는 쓰지 않는다(id·건수만).
@@ -92,7 +92,7 @@ def letter(o, R):
 - 프로젝트: {proj}
 - 이 프로젝트 대장: {lname} (id {o.get('lead') or 'lead'} · {lead.get('acct', '')} · 깨우는 길: {lead.get('wake', '')})
 - 마감: 받는 즉시
-- 할 일: {'대장(A 듀엣)이 직접 맡는다 — 아래 명령을 쪼개 구성원에게 나누고(작업실 설계: 대장은 쪼개기·종합 2번, 배정·배달은 서버 코드), 연합 모임 장부 대화 탭에 "석스님(작업실)" 줄로 남긴다.' if self_lead else f'이 프로젝트 대장은 {lname}다. 신호 수신기(A 듀엣)는 직접 풀지 말고 아래 명령을 {lname}에게 그 깨우는 길({lead.get("wake", "")})로 바로 넘긴다(연합 모임 장부 대화 탭에 "석스님(작업실) → {lname}" 줄, 초인종 안내서 8절 · B 쪽이면 seoks-ledger command/b-duet/inbox/ · GPT·제미나이면 허브 tasks/req는 공개라 명령 글 대신 비공개 장부 경로만 적음). {lname}가 쪼개기·배정·종합을 맡는다.'} 결제·송금·공유 설정·삭제·남에게 메일은 하지 않고 '막힘'으로 묻는다. 끝나면 이 지시서에 `- 처리:` 줄을 더해 dispatch/hq/done/으로 git mv·푸시. 진행은 허브 core/workroom/live/<id>.json 한 줄(state·task·project·repo·files)로 남겨 작업실 화면에 보이게 한다(명령 원문은 쓰지 않음).
+- 할 일: {'대장(A 듀엣)이 직접 맡는다 — 아래 명령을 쪼개 구성원에게 나누고(작업실 설계: 대장은 쪼개기·종합 2번, 배정·배달은 서버 코드), 연합 모임 장부 대화 탭에 "석스님(작업실)" 줄로 남긴다.' if self_lead else (f'이 프로젝트 대장은 {lname}다. 서버 배정 다리(core/workroom/assign.py)가 {lname}에게 쪼개기 일감을 이미 보냈고, {lname}의 "배정:" 줄을 읽어 동료에게 바로 나눈다. 신호 수신기는 기록만 하고 넘기지 않는다.' if (o.get('lead') or 'lead') in ('astra', 'gem', 'muse', 'grok') and os.environ.get('WORKROOM_ROUTE') == 'public' else '') + f'이 프로젝트 대장은 {lname}다. 신호 수신기(A 듀엣)는 직접 풀지 말고 아래 명령을 {lname}에게 그 깨우는 길({lead.get("wake", "")})로 바로 넘긴다(연합 모임 장부 대화 탭에 "석스님(작업실) → {lname}" 줄, 초인종 안내서 8절 · B 쪽이면 seoks-ledger command/b-duet/inbox/ · GPT·제미나이면 허브 tasks/req는 공개라 명령 글 대신 비공개 장부 경로만 적음). {lname}가 쪼개기·배정·종합을 맡는다. 배정은 연합 모임 장부 대화 탭에 종류 "배정", 내용 "배정: <동료 이름> — <맡길 일>" 줄로 쓰면 서버가 그 동료에게 바로 보낸다.'} 결제·송금·공유 설정·삭제·남에게 메일은 하지 않고 '막힘'으로 묻는다. 끝나면 이 지시서에 `- 처리:` 줄을 더해 dispatch/hq/done/으로 git mv·푸시. 진행은 허브 core/workroom/live/<id>.json 한 줄(state·task·project·repo·files)로 남겨 작업실 화면에 보이게 한다(명령 원문은 쓰지 않음).
 
 ## 석스님 명령 (원문)
 {o['text']}
@@ -110,9 +110,7 @@ def fire(a, st, rels, metas):
         return 'none'
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
-    t = now()
-    if D.in_hold(t):
-        return 'deferred'
+    t = now()   # 발행 보호 창(D.in_hold)은 일부러 보지 않음 — 석스님 12/18 09:29 결정 "작업실 명령은 늘 바로"
     today = [x for x in st.get('fired', []) if x.startswith(t.strftime('%Y-%m-%d'))]
     if len(today) >= DAY_CAP:
         return 'capped'
@@ -188,6 +186,8 @@ def cmd_run(a):
         if not o or not o.get('text'):
             os.replace(f, os.path.join(odir(a, 'bad'), os.path.basename(f)))
             continue
+        if (o.get('lead') or 'lead') in ('astra', 'gem', 'muse', 'grok') and not a.dry:   # 12/18 일감 통로 대장 — 서버 배정 다리(assign.py)가 바로 쪼개기 일감을
+            save(os.path.join(a.data, 'workroom', 'lead_q', os.path.basename(f)), o)
         name, txt, meta = letter(o, R)
         rel = f'dispatch/hq/{name}'
         if not os.path.exists(os.path.join(a.ledger, rel)):
