@@ -2,6 +2,8 @@
 
 이 문서는 **무엇을 어떤 순서로 돌리나**(명령·경로·시각)만 적는다. 만드는 규칙은 모두 `core/seokonomy/SPEC.md`, 계정·예약·서버 작업은 `core/seokonomy/PLAN.md`, 자리별 지시는 `core/seokonomy/prompts/editor.md`·`writer.md`·`study.md`·`chief.md`. 원고는 v3(JSON `"v": 3`, 탭 여섯 — 공부는 목요일 초고를 붙임, 원문 꼬리표 `[@…]`)만 만든다. 한국어로만.
 
+> **옛 지시문 읽는 법(12/18 전략실)**: A ⑥(trig_018KTJx51h7bf5LKdXeCziQQ)·A ⑤(trig_01K2HjP8eEc9yDMUjQd8aazx) 예약 지시문은 v2 시절 글이라 '5-1절'·'주간지의 결'·`depth.indepth`·`predict.py`·`numfill.py`·'잠금 칸(내 장부)'을 말한다. 그 말은 무시하고 ⑥은 **3절+5절**, ⑤는 **4절+5절**을 한다. 원고는 v3만. 석스님 지정 원고(1절)가 있으면 그 탭 주제·결론은 바꾸지 않는다.
+
 경로 머리: `<토>` = 그 주 토요일(YYYY-MM-DD), `<토8>` = YYYYMMDD, `W` = `write_root`(실전 `core/seokonomy/hold/<토>/`, 시험 `core/brief/rehearsal/<토>/`).
 
 ## 0. 시작 (토 08:35, 계정 B ④)
