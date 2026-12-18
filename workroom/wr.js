@@ -86,9 +86,11 @@ const FR = { walk: [0, 1, 2, 3], run: [4, 5], idle: [6], type: [8, 9], sleep: [1
 const FR2 = { draw: [0, 1], read: [2, 3], talk: [4, 5], check: [6, 7], joy: [8, 9], think: [10, 11] };
 // 12/18 석스님 "모션이 훨씬 더 다양하고 많으면" — 셋째 아틀라스 img/ch/<캐릭터>-c.webp: 0~1 노래 2~3 촬영 4 수업 5 채점 6~7 코코아 8 서류 나르기 9 상자 나르기 10 기지개 11 춤
 const FR3 = { sing: [0, 1], film: [2, 3], teach: [4], grade: [5], cocoa: [6, 7], papers: [8], carry: [9], stretch: [10], dance: [11] };
-const FPS = { walk: 8, run: 9, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1, sing: 2.5, film: 1, cocoa: 0.7 };
-const sheetOf = p => FR3[p] ? 3 : FR2[p] ? 2 : 1;
-const sheetUrl = (m, n) => n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
+// 12/19 석스님 "다리도 팔도 움직여야지" — 넷째 아틀라스 img/ch/<캐릭터>-w.webp: 0~7 걷기 한 바퀴(팔다리 엇갈림), 8~11 뛰기(오른쪽 보기)
+const FRW = { walk: [0, 1, 2, 3, 4, 5, 6, 7], run: [8, 9, 10, 11] };
+const FPS = { walk: 10, run: 12, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1, sing: 2.5, film: 1, cocoa: 0.7 };
+const sheetOf = p => FRW[p] ? 4 : FR3[p] ? 3 : FR2[p] ? 2 : 1;
+const sheetUrl = (m, n) => n === 4 ? `img/ch/${m.sprite}-w.webp` : n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
 const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
 const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
@@ -111,6 +113,7 @@ const hueCss = m => m.hue ? `filter:hue-rotate(${m.hue}deg);` : '';
 const av = (m, cls = 'av') => `<span class="${cls}" style="background-image:url(${spriteUrl(m)});${hueCss(m)}"></span>`;
 function makeChar(m) {
   const d = el('div', 'ch'), sp = el('div', 'sp'), tag = el('div', 'tag', null, esc(m.name)), zz = el('div', 'zz', null, 'z'), bub = el('div', 'bub'), hand = el('div', 'hand'); bub.dataset.textfit = 'off'; hand.dataset.textfit = 'off';
+  for (const n of [2, 3, 4]) new Image().src = sheetUrl(m, n);   // 동작 바꿀 때 깜빡이지 않게 미리 받음
   sp.style.backgroundImage = `url(${spriteUrl(m)})`; if (m.hue) sp.style.filter = `hue-rotate(${m.hue}deg)`;
   d.append(bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
   const c = { m, el: d, sp, bub, hand, say: 0, x: GATE.x, y: GATE.y, dir: 1, pose: 'idle', t: Math.random() * 3, path: [], room: null, seat: null, blink: 2 + Math.random() * 4, st: { state: 'off' }, dest: null };
@@ -119,15 +122,17 @@ function makeChar(m) {
 }
 function draw(c) {
   const pose = c.fun || c.pose, sh = sheetOf(pose);
-  const fr = FR3[pose] || FR2[pose] || FR[pose] || FR.idle;
+  const fr = FRW[pose] || FR3[pose] || FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
   if (fr.length > 1) k = fr[Math.floor(c.t * (FPS[pose] || 6)) % fr.length];
   if (pose === 'idle' && c.blink < 0.14) k = 7;
   if (c.sheet !== sh) { c.sheet = sh; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, sh)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
   const flip = pose === 'dance' ? Math.sin(c.t * 5) < 0 : c.dir < 0 && c.pose !== 'sleep';
-  c.sp.style.transform = flip ? 'scaleX(-1)' : '';
+  const lean = pose === 'run' ? 6 : pose === 'walk' ? Math.sin(c.t * Math.PI * 2.5) * 2.5 : 0;   // 걸을 때 살짝 흔들, 뛸 때 앞으로 기울임
+  c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + (lean ? `rotate(${lean.toFixed(1)}deg)` : '');
   let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' || pose === 'dance' ? -Math.abs(Math.sin(c.t * 7)) * 7
+    : pose === 'walk' ? -Math.abs(Math.sin(c.t * Math.PI * 2.5)) * 3 : pose === 'run' ? -Math.abs(Math.sin(c.t * Math.PI * 3)) * 6
     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') bob = Math.sin(c.t * 3) * 3 - 4;
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
