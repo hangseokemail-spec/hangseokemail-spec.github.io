@@ -401,7 +401,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 <nav id="tools">
   <button class="tb" data-act="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="lbl">다녀온 여행</span><span class="sl">다녀온 곳</span></button>
   <button class="tb" data-act="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">가고 싶은 곳</span><span class="sl">갈 곳</span></button>
-  <button class="tb" data-act="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6L20 10l-4 4 1 6-5-3-5 3 1-6-4-4 5.4-1.4z"/></svg><span class="lbl">여행 코스 추천</span><span class="sl">코스 추천</span></button>
+  <button class="tb" data-act="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6L20 10l-4 4 1 6-5-3-5 3 1-6-4-4 5.4-1.4z"/></svg><span class="lbl">가고 싶은 코스</span><span class="sl">갈 코스</span></button>
   <button class="tb" data-act="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">우리 여행 기록</span><span class="sl">기록</span></button>
   <button class="tb" data-act="lock" id="lockbtn" title="길게 누르면 풀림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="lbl" id="locklbl">사진·돈 가리기</span><span class="sl">가리기</span></button>
 </nav>
@@ -714,10 +714,12 @@ function recCond(){
     wants:$$('#rp .chip.on').map(b=>b.dataset.rp).join(', ')||'특별히 없음',extra:v('#rx')||'없음'};
 }
 function sheetRec(){
-  $('#shtitle').textContent='여행 코스 추천';
+  $('#shtitle').textContent='가고 싶은 코스';
   const nowYear=new Date().getFullYear();
-  $('#sbody').innerHTML=`<p class="note">다녀온 곳의 후기와 가고 싶은 곳을 바탕으로 Claude가 코스 다섯 개를 짜 주고, 코스마다 아이와 묵기 좋은 숙소를 웹에서 찾고, 이동 시간과 식당까지 넣은 시간표를 짜 줍니다. '코스 추천' 대화에서 짠 코스도 아래 저장한 코스에 들어옵니다. 장소가 지금도 문을 여는지는 가기 전에 한 번 더 확인해 주세요.</p>
-   <div class="row2"><div class="field"><label>몇 박</label><select id="rn">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}박 ${i+1}일</option>`).join('')}</select></div>
+  /* 12/18 석스님: 코스는 '코스 추천' 대화에서 짜고, 고른 것만 여기(가고 싶은 여행지 후보)에 넣는다. 다녀오면 '다녀왔어요'로 다녀온 여행(빨간 압정)으로 옮긴다.
+     앱에서 새로 짜는 요청 칸은 다른 함수가 읽으므로 지우지 않고 숨겨 둔다(#rform). */
+  $('#sbody').innerHTML=`<p class="note">언젠가 가 보고 싶은 여행 코스를 모아 둡니다. 코스는 Claude와 '코스 추천' 대화에서 짜고, 마음에 든 것만 여기로 들어옵니다. 다녀오면 코스 아래 '다녀왔어요'를 눌러 다녀온 여행으로 옮기세요.</p>
+   <div id="rform" hidden>   <div class="row2"><div class="field"><label>몇 박</label><select id="rn">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}박 ${i+1}일</option>`).join('')}</select></div>
    <div class="field"><label>언제</label><select id="rm">${['상관없음','봄','여름','가을','겨울',...Array.from({length:12},(_,i)=>(i+1)+'월')].map(x=>`<option>${x}</option>`).join('')}</select></div></div>
    <div class="field"><label>여행 목적</label><div class="chips" id="rpu">${PURPOSES.map(x=>`<button class="chip${x==='가족 여행'?' on':''}" data-pu="${x}">${x}</button>`).join('')}</div></div>
    <div class="row2"><div class="field"><label>어른</label><select id="rad">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}명</option>`).join('')}</select></div>
@@ -726,9 +728,9 @@ function sheetRec(){
    <div class="row2"><div class="field"><label>출발지</label><input id="rf" value="원주"></div><div class="field"><label>아이 나이</label><input id="ra" placeholder="예: 초등학생 둘"></div></div>
    <div class="field"><label>꼭 넣고 싶은 것</label><div class="chips" id="rp">${['아이 체험','공연','동물','바다','실내','맛집','수영장','걷기 적게','회 먹기'].map(x=>`<button class="chip" data-rp="${x}">${x}</button>`).join('')}</div></div>
    <div class="field"><label>더 바라는 것</label><textarea id="rx" placeholder="예: 한 번 이동은 40분 안, 숙소는 한 곳에서 2박"></textarea></div>
+   </div>
    <div id="rsaved"></div>
-   <div class="rgo"><button class="btn" id="rgo">코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" title="Claude API로 지금 바로 받습니다(사용료가 듭니다)">즉시 받기</button> <span class="note" id="rst"></span></div>
-   <p class="note">기본은 요청을 올려 두면 Claude가 몇 분 안에 짜서 드라이브에 저장합니다. 급할 때만 '즉시 받기'(API).</p>
+   <div class="rgo"><button class="btn" id="rgo" hidden>코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" hidden>즉시 받기</button> <span class="note" id="rst"></span></div>
    <div id="rsteps"></div><div id="rout"></div>`;
   $$('#rp .chip,#rpu .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   $('#rgo').onclick=()=>recommend(false);$('#rnow').onclick=()=>recommend(true);
@@ -748,9 +750,9 @@ function showSet(x){S.curSet=x;lastCourses=x.courses||[];drawCourses(lastCourses
 function saveSet(){const x=S.curSet;if(!x||x.cand)return;x.courses=lastCourses;put('crs_'+x.id,{json:JSON.stringify(x)})}
 function drawSaved(){const box=$('#rsaved');if(!box)return;const v=$('#rr')?$('#rr').value:'';
   const hit=savedFor(v),rest=(S.courseSets||[]).filter(x=>!hit.includes(x)).slice(0,20);
-  const wait=(S.courseReqs||[]).map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
-  if(!hit.length&&!rest.length&&!wait){box.innerHTML='';return}
-  box.innerHTML=(wait?`<div class="field"><label>Claude가 짜는 중</label><ul class="note">${wait}</ul></div>`:'')+(hit.length||rest.length?`<div class="field"><label>${hit.length?'이 지역에서 저장해 둔 코스':'저장해 둔 코스'}</label><div class="chips"></div></div>`:'');
+  const wait=[].map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
+  if(!hit.length&&!rest.length&&!wait){box.innerHTML='<p class="note">아직 모아 둔 코스가 없어요. \'코스 추천\' 대화에서 마음에 든 코스를 넣어 달라고 하면 여기에 생깁니다.</p>';return}
+  box.innerHTML=(wait?`<div class="field"><label>Claude가 짜는 중</label><ul class="note">${wait}</ul></div>`:'')+(hit.length||rest.length?`<div class="field"><label>모아 둔 코스</label><div class="chips"></div></div>`:'');
   if(!hit.length&&!rest.length)return;
   const ch=$('.chips',box);
   for(const x of [...hit,...rest]){const b=document.createElement('button');b.className='chip'+(hit.includes(x)?' on':'');b.textContent=setLabel(x);b.onclick=()=>{$('#rr').value=x.region;showSet(x)};ch.appendChild(b)}}
@@ -913,8 +915,32 @@ function renderCourse(c,i){
     b.onclick=()=>{const x=S.curSet,o={id:x.id+'-'+(i+1),at:Date.now(),region:x.region||c.area||'',nights:x.nights||nightsOf(c),purpose:x.purpose||'',by:'코스 후보',cond:x.cond||null,courses:[JSON.parse(JSON.stringify(c))]};
       put(key,{json:JSON.stringify(o)});S.courseSets=[o,...(S.courseSets||[])];b.textContent='앱에 넣었어요';b.disabled=true};
     $('.acts',v).prepend(b)}
+  if(S.curSet&&!S.curSet.cand){const b=document.createElement('button');b.className='btn';b.textContent='다녀왔어요';$('.acts',v).prepend(b);
+    b.onclick=()=>{if($('.went',v))return;const w=document.createElement('div');w.className='went field';
+      w.innerHTML=`<label>언제 다녀왔나요(첫날)</label><div class="chips"><input type="date"> <button class="btn">다녀온 여행으로 옮기기</button> <button class="btn ghost">그만두기</button></div>`;
+      const inp=$('input',w),ok=$$('button',w)[0];const t0=new Date();inp.value=`${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,'0')}-${String(t0.getDate()).padStart(2,'0')}`;
+      $$('button',w)[1].onclick=()=>{w.outerHTML=''};ok.onclick=()=>courseWent(c,i,inp.value);$('.acts',v).after(w)}}
   if(c.stays&&c.stays.some(x=>!x.auto))drawStays(c,v);
   renderFlow(c,i);
+}
+/* 다녀온 코스 → 다녀온 여행(빨간 압정). 장소·날짜·숙소를 옮기고 가고 싶은 코스에서는 뺀다. 사진·후기는 여행 화면에서 더한다 */
+function courseWent(c,i,ymd0){
+  const d0=new Date((ymd0||'')+'T00:00:00');if(isNaN(d0))return toast('날짜를 골라 주세요');
+  const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const id='u'+Date.now().toString(36),N=nightsOf(c);
+  const days=(c.days||[]).map((dy,k)=>{const stops=(dy.stops||[]).filter(s=>okPt(s)&&s.kind!=='home').map((s,j)=>({id:`${id}_${k+1}_${j}`,name:s.name,kind:s.kind==='food'?'맛집':s.kind==='stay'?'숙소':'놀거리',ll:[+s.lat,+s.lng],ph:[],rv:s.note||''}));
+    const st=k+1<=N?stayFor(c,k+1):null;if(st&&okPt(st)&&!stops.some(x=>x.name===st.name))stops.push({id:`${id}_${k+1}_s`,name:st.name,kind:'숙소',ll:[+st.lat,+st.lng],ph:[],rv:''});
+    return {n:k+1,date:ymd(new Date(+d0+k*864e5)),w:'',title:dy.title||'',stops}}).filter(d=>d.stops.length);
+  const all=days.flatMap(d=>d.stops);if(!all.length)return toast('지도에 놓을 장소가 없습니다');
+  const anc=all.reduce((a,s)=>[a[0]+s.ll[0]/all.length,a[1]+s.ll[1]/all.length],[0,0]);
+  const title=c.title||((S.curSet&&S.curSet.region)||'')+' 여행';
+  const t={id,title,tag:`${d0.getFullYear()}.${d0.getMonth()+1} ${title}`.slice(0,24),start:ymd(d0),end:ymd(new Date(+d0+Math.max(0,days.length-1)*864e5)),nights:N,region:c.area||(S.curSet&&S.curSet.region)||'',country:'',season:'',
+    cover:(stopsOf(c).find(s=>s.img)||{}).img||undefined,anchor:anc,intro:`가고 싶은 코스 「${c.title||''}」로 다녀온 여행입니다. 사진과 후기는 날짜별 화면에서 더해 주세요.`,days,lessons:[],kidTop:[]};
+  S.userTrips.push(t);saveTrip(t);
+  const x=S.curSet;if(x){lastCourses=(lastCourses||[]).filter(o=>o!==c);
+    if(!lastCourses.length){S.courseSets=(S.courseSets||[]).filter(o=>o!==x);if(S.db&&S.uid)S.db.collection('data/users/'+S.uid).doc('crs_'+x.id)['delete']().catch(()=>{});S.curSet=null}
+    else saveSet()}
+  closeSheet(true);drawTrips();drawPlaces();zoomRules();openTrip(t.id,'days');toast('다녀온 여행으로 옮겼어요');
 }
 /* 하루씩 한 줄: 사진 카드 → 길(움직이는 차, 걸리는 시간) → 사진 카드 … → 오늘 밤 숙소 */
 function renderFlow(c,i){
