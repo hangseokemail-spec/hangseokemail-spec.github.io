@@ -1,0 +1,499 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-19",
+ "runs": {
+  "brief:2026-12-19.json": {
+   "app": "brief",
+   "asof": "2026-12-18",
+   "at": "2026-12-19T08:33+09:00",
+   "total": 75,
+   "count": {
+    "맞음": 30,
+    "카드 확인 못 함": 45
+   },
+   "bad": 0,
+   "bare": 2,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "n5",
+     "tok": "card:cl:2026-12-19:record-options-expiry-negative-gamma#1",
+     "label": "18일 옵션 만기 명목가치",
+     "shown": "7.6",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n6",
+     "tok": "card:cl:2026-12-19:ust10y-near-5pct#2",
+     "label": "미 2년물(17일)",
+     "shown": "4.81",
+     "asof_shown": "2026-12-18",
+     "src": "[미래에셋증권 채권/경제] 민지희, 정형기",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n7",
+     "tok": "card:cl:2026-12-19:ust10y-near-5pct#3",
+     "label": "10년-2년 금리차",
+     "shown": "17.7",
+     "asof_shown": "2026-12-18",
+     "src": "[미래에셋증권 채권/경제] 민지희, 정형기",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n8",
+     "tok": "card:cl:2026-12-19:iran-tankers-brent-90#3",
+     "label": "WTI",
+     "shown": "81.37",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n13",
+     "tok": "card:cl:2026-12-19:ddr5-spot-premium-3pct#1",
+     "label": "DDR5 현물 프리미엄(한 달 전 19%)",
+     "shown": "3",
+     "asof_shown": "2026-12-18",
+     "src": "키움 반도체,이차전지 PRIME☀️",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n16",
+     "tok": "card:cl:2026-12-19:marsh-cyber-claims-141#3",
+     "label": "평균 대비",
+     "shown": "10.8",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n18",
+     "tok": "card:cl:2026-12-19:nvda-hearing-relief-1217-close#3",
+     "label": "엔비디아 17일 상승",
+     "shown": "11.75",
+     "asof_shown": "2026-12-18",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n19",
+     "tok": "card:cl:2026-12-19:nvda-hearing-relief-1217-close#1",
+     "label": "S&P500 17일 상승",
+     "shown": "3.19",
+     "asof_shown": "2026-12-18",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n21",
+     "tok": "card:cl:2026-12-19:nvda-gpu-rental-model#3",
+     "label": "시간당 사용료 중 엔비디아 우선 몫",
+     "shown": "5",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n22",
+     "tok": "card:cl:2026-12-19:nvda-gpu-rental-model#1",
+     "label": "1GW 연산 임대 사업 DCF(번스타인)",
+     "shown": "521",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n23",
+     "tok": "card:cl:2026-12-19:nvda-gpu-rental-model#2",
+     "label": "같은 규모 직접 판매 DCF",
+     "shown": "241",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n24",
+     "tok": "card:cl:2026-12-19:record-options-expiry-negative-gamma#2",
+     "label": "지수 1%당 헤지 매매(약)",
+     "shown": "80",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n25",
+     "tok": "card:cl:2026-12-19:record-options-expiry-negative-gamma#3",
+     "label": "12월 31일 만기 대형 풋 행사가",
+     "shown": "7250",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n26",
+     "tok": "card:cl:2026-12-19:mu-guide-ah-selloff#1",
+     "label": "FY2Q27 매출 가이던스 중간값",
+     "shown": "680",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n27",
+     "tok": "card:cl:2026-12-19:mu-guide-ah-selloff#2",
+     "label": "일부 투자자 기대치",
+     "shown": "700",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n28",
+     "tok": "card:cl:2026-12-19:mu-hbm-2027-soldout#1",
+     "label": "2027년 HBM 시장 규모(근접)",
+     "shown": "2000",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:cl:2026-12-19:mu-hbm-2027-soldout#2",
+     "label": "HBM3E 웨이퍼 소모 배율",
+     "shown": "3",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:cl:2026-12-19:mu-hbm-2027-soldout#3",
+     "label": "HBM5 웨이퍼 소모 배율",
+     "shown": "5",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-19:mu-2028-dram-ask-rising#2",
+     "label": "회계 2027년 내내 유지한다는 매출총이익률",
+     "shown": "87",
+     "asof_shown": "2026-12-18",
+     "src": "카이에 de market",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n32",
+     "tok": "card:cl:2026-12-19:mu-sca-deposits-exceed-capex#1",
+     "label": "FY1Q27 고객 현금 보증금",
+     "shown": "136.55",
+     "asof_shown": "2026-12-18",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n33",
+     "tok": "card:cl:2026-12-19:mu-sca-deposits-exceed-capex#2",
+     "label": "보증금 ÷ 분기 설비투자",
+     "shown": "103.4",
+     "asof_shown": "2026-12-18",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n34",
+     "tok": "card:cl:2026-12-19:kr-brokers-mu-relief-view#1",
+     "label": "마이크론 SCA 계약 수(직전 26)",
+     "shown": "29",
+     "asof_shown": "2026-12-18",
+     "src": "[메리츠 Tech 김선우, 양승수, 김동관]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n35",
+     "tok": "card:cl:2026-12-19:ddr5-spot-premium-3pct#2",
+     "label": "현물 하루 하락폭(약)",
+     "shown": "1",
+     "asof_shown": "2026-12-18",
+     "src": "키움 반도체,이차전지 PRIME☀️",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n36",
+     "tok": "card:cl:2026-12-19:jpm-cowos-cut#2",
+     "label": "2028년 CoWoS 수요 증가율 전망",
+     "shown": "37",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#1",
+     "label": "starlink_terminal_cost.2020",
+     "shown": "3,000",
+     "asof_shown": "2020",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n38",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#2",
+     "label": "starlink_terminal_cost.2023",
+     "shown": "599",
+     "asof_shown": "2023",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n39",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#3",
+     "label": "battery_pack_price.since2010",
+     "shown": "-93",
+     "asof_shown": "2010~2026",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n40",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#4",
+     "label": "interceptor_cost",
+     "shown": "400",
+     "asof_shown": "2026",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n41",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#5",
+     "label": "amazon_robots.now",
+     "shown": "100",
+     "asof_shown": "2026",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n42",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#6",
+     "label": "speedrun_demoday_investors",
+     "shown": "2,000",
+     "asof_shown": "2026",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n43",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#8",
+     "label": "speedrun_demoday_companies",
+     "shown": "80",
+     "asof_shown": "2026",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n44",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#7",
+     "label": "speedrun_demoday_intros",
+     "shown": "9,000",
+     "asof_shown": "2026",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#11",
+     "label": "lemonade_stand_target",
+     "shown": "10",
+     "asof_shown": "2027",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n46",
+     "tok": "card:cl:2026-12-19:a16z-big-ideas-2027#9",
+     "label": "chatgpt_users.2025",
+     "shown": "9",
+     "asof_shown": "2025-12",
+     "src": "a16z 「Big Ideas 2027: Part 1」(2026-12-16)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n47",
+     "tok": "card:cl:2026-12-19:marsh-cyber-claims-141#1",
+     "label": "마시 주간 사이버보험 청구",
+     "shown": "141",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n48",
+     "tok": "card:cl:2026-12-19:marsh-cyber-claims-141#2",
+     "label": "지난해 주간 평균",
+     "shown": "13",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n49",
+     "tok": "card:cl:2026-12-19:ust10y-near-5pct#1",
+     "label": "미 10년물(17일)",
+     "shown": "4.99",
+     "asof_shown": "2026-12-18",
+     "src": "[미래에셋증권 채권/경제] 민지희, 정형기",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n50",
+     "tok": "card:cl:2026-12-19:yield-curve-reinversion-risk#1",
+     "label": "골드만 12개월 내 미국 침체 확률",
+     "shown": "20",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n54",
+     "tok": "card:cl:2026-12-19:allianz-2027-two-speed#1",
+     "label": "연준 상단 전망(1·4월 인상 뒤)",
+     "shown": "4.75",
+     "asof_shown": "2026-12-18",
+     "src": "시장 이야기 by 제이슨",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n56",
+     "tok": "card:cl:2026-12-19:iran-tankers-brent-90#1",
+     "label": "하루 피격 유조선(최소)",
+     "shown": "8",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n61",
+     "tok": "card:cl:2026-12-19:boj-hike-150#1",
+     "label": "BOJ 정책금리",
+     "shown": "1.50",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n62",
+     "tok": "card:cl:2026-12-19:boj-hike-150#2",
+     "label": "달러/엔",
+     "shown": "161",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n66",
+     "tok": "card:cl:2026-12-19:ecb-hike-275-boe-hold#1",
+     "label": "ECB 예금금리",
+     "shown": "2.75",
+     "asof_shown": "2026-12-18",
+     "src": "YIELD & SPREAD",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n67",
+     "tok": "card:cl:2026-12-19:ecb-hike-275-boe-hold#2",
+     "label": "ECB 2026·2027년 물가 전망",
+     "shown": "3.1",
+     "asof_shown": "2026-12-18",
+     "src": "YIELD & SPREAD",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n68",
+     "tok": "card:cl:2026-12-19:bofa-contrarian-buy-signal#1",
+     "label": "200일·50일선 아래 세계 증시 비중",
+     "shown": "91",
+     "asof_shown": "2026-12-18",
+     "src": "소수의견(26년 4분기)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    }
+   ],
+   "bare_rows": [
+    {
+     "path": "front.hot[2].cards[1]",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.turn.exposure_note",
+     "nums": [
+      "40%",
+      "20"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/brief/locked/2026-12-19.json"
+  }
+ },
+ "summary": {
+  "brief:2026-12-19.json": {
+   "total": 75,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-19T08:33+09:00"
+  }
+ }
+}
