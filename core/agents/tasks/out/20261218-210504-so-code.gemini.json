@@ -1,0 +1,85 @@
+{
+ "id": "20261218-210504-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261218-210504-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-18T21:19:03+09:00",
+ "finished": "2026-12-18T21:20:28+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 알고리즘·벤치마크 구조는 탄탄하지만, README의 xfade 수식·전환 시점 설명이 반대로 적혀 있고, 실제 사진의 EXIF 회전·짧은/빈 오디오 예외·ffmpeg 실패 무시가 실사용 시 바로 문제를 일으킵니다.",
+  "items": [
+   {
+    "where": "core/b/results/20261218/film-kit/README.md 52행(1-2절 2단계)",
+    "issue": "ffmpeg xfade의 custom 수식 `A*(P*P*(3-2*P))+B*(1-P*P*(3-2*P))`에서 A와 B 가중치가 반대로 되어 있습니다. P는 0(앞 장면 A)에서 1(뒷 장면 B)로 진행하므로, 전환 시작(P=0) 순간 뒷 장면 B로 점프했다가 A로 역페이드한 뒤 전환 끝에 다시 B로 튑니다.",
+    "suggest": "A와 B의 가중치를 바꿔 `transition=custom:expr='A*(1-P*P*(3-2*P))+B*(P*P*(3-2*P))'` 또는 `lerp(A,B,P*P*(3-2*P))`로 수정합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/kenburns_fast.py 56-62행(scene_frames), 90-95행(_encode_scene)",
+    "issue": "스마트폰 등 실제 사진에 흔한 EXIF Orientation 회전 태그를 처리하지 않고 `img.convert('RGB')`를 호출해 EXIF 정보가 버려지므로 세로 사진이 90도/180도 돌아가 렌더링됩니다. 또한 `img.mode == 'RGB'`일 때도 `convert('RGB')`가 불필요한 원본 크기 복사본을 한 번 더 만듭니다.",
+    "suggest": "`PIL.ImageOps.exif_transpose(img)`를 `convert('RGB')` 전에 적용하고(`_encode_scene`에서는 `with Image.open(path) as img:` 사용), `if img.mode != 'RGB': img = img.convert('RGB')`로 조건부 변환합니다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/README.md 25-28행(1-1절)",
+    "issue": "코드(`p['dur'] + 1.0`을 `0..N-2` 앞 장면에 붙임)와 본문 설명(\"전환을 박 위에서 끝나게 하려면 p['start']-1.0부터 섞기 시작하도록 위 +1.0을 앞 장면에 붙이면 된다\")이 서로 모순됩니다. 앞 장면에 +1.0을 붙이면 전환이 `p['start']`에서 시작해 `p['start']+1.0`에 끝납니다.",
+    "suggest": "전환을 박 위에서 '시작'하게 두려면 설명을 '박 위에서 섞기 시작해 1초 뒤 끝난다'로 고치고, 박 위에서 '끝나게' 하려면 첫 장면(`i == 0`)에는 +1.0을 빼고 `i > 0`인 장면들(마지막 장면 포함)에 +1.0을 붙이도록 코드 예제를 바꿉니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/kenburns_fast.py 94-100행(_encode_scene)",
+    "issue": "`p.wait()` 반환 코드를 검사하지 않아 ffmpeg가 디스크 부족·메모리 초과 등으로 실패해도 빈/깨진 중간 파일을 그대로 반환하며 조용히 넘어갑니다.",
+    "suggest": "`stderr=subprocess.PIPE`로 받고 `rc = p.wait()`가 0이 아니거나 `BrokenPipeError` 발생 시 stderr를 포함한 `RuntimeError`를 발생시킵니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/kenburns_fast.py 107-128행(render_film)",
+    "issue": "1) `tmpdir=None`일 때 `tempfile.mkdtemp()`로 만든 0.5~1GB/분 규모의 무손실 mkv 중간 파일들을 끝난 뒤 지우지 않아 `/tmp`가 누적 소진됩니다. 2) `_encode_scene`은 프레임 수를 `round(dur*fps)`로 반올림해 길이(`n/fps`)가 달라지는데, `render_film`은 반올림 전 `dur`로 xfade `offset`을 누적해 긴 영상에서 전환 시점이 클립 끝과 어긋날 수 있습니다. 3) 오디오 필터에서 `loudnorm`이 `afade` 뒤에 있어 페이드인·아웃 구간 음량을 끌어올립니다.",
+    "suggest": "1) `tmpdir is None`이면 `tempfile.TemporaryDirectory` 컨텍스트로 자동 정리합니다. 2) 각 장면의 실제 길이 `max(1, round(d * fps)) / fps`로 `t`와 `total`을 계산합니다. 3) 오디오 필터 순서를 `loudnorm=I=-16,afade=t=in...,afade=t=out...`으로 바꿉니다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/beats.py 20-47행(_stft_mag, onset_env, _tempo_period)",
+    "issue": "1) 오디오가 1024샘플(~46ms) 미만이면 `_stft_mag`에서 `y[idx]`가 `IndexError`를 냅니다. 2) 1초 미만 오디오에서는 `np.convolve(d, k, 'same')` 길이가 `len(k)`로 커져 `onset_env`의 `d - np.convolve(...)`가 `ValueError`로 깨집니다. 3) 0.32초 미만에서는 `_tempo_period`의 `lags`가 비어 `argmax`가 `ValueError`를 냅니다. 4) `_stft_mag`의 `idx` 배열이 int64 전체 인덱스 행렬을 할당해(3분 곡 ~127MB, 긴 곡은 수백 MB~GB) 2GB 서버 메모리 한계에 불리합니다.",
+    "suggest": "1) `analyze`/`_stft_mag` 앞단에서 `len(y) < NFFT`면 빈 결과를 반환하거나 zero-pad하고, `onset_env`에서 `len(d) < len(k)`일 때 `k`를 `len(d)` 이하로 줄입니다. 2) `_tempo_period`에 `if not len(lags): return FPS / 2` 가드를 넣습니다. 3) `idx` 할당 대신 `np.lib.stride_tricks.sliding_window_view(y, NFFT)[::HOP]`로 메모리 복사 없이 슬라이싱합니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/beats.py 164-171행(_extend)",
+    "issue": "`bj['duration']`이 0 이하(손상·빈 오디오 등)이면 `while k * D < until + D:` 조건이 계속 참이 되어 무한 루프와 메모리 고갈을 일으킵니다.",
+    "suggest": "`if not D or D <= 0: return out, climax` 가드를 추가합니다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/kenburns_fast.py 38-53행(box_at, prescale)",
+    "issue": "1) `prescale`이 가로 비율(`small.width / img.width`) 하나만 반환해 반올림 오차로 세로 비율과 어긋날 경우 `y1 * s`가 `small.height`를 미세하게 넘거나 종횡비가 흔들릴 수 있습니다. 2) `box_at`에서 `z < 1.0`이 들어오면 `iw - w < 0`이 되어 `x0, y0`가 음수가 됩니다.",
+    "suggest": "`prescale`이 `(sx, sy)`를 반환(또는 `box` 좌표를 `(0, 0, small.width, small.height)` 안으로 clamp)하고, `box_at`에서 `z = max(1.0, z)` 또는 `max(0.0, iw - w)`로 음수 좌표를 막습니다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/b/results/20261218/film-kit/beats.py 71-73행(_local_periods)",
+    "issue": "`for f in (0.5, 2.0):` 루프에서 `p = p * f` 뒤 `break`가 없어, `0.5`로 수정된 `p`가 다음 `2.0` 반복에서 다시 검사됩니다.",
+    "suggest": "조건이 맞아 `p = p * f`를 적용한 직후 `break`를 넣습니다.",
+    "severity": "low",
+    "confidence": 85
+   }
+  ]
+ }
+}
