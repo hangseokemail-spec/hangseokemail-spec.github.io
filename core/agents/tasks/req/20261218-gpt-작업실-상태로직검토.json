@@ -1,0 +1,19 @@
+{
+ "id": "20261218-gpt-작업실-상태로직검토",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "review",
+ "kind": "code",
+ "want": "json",
+ "timeout_min": 20,
+ "title": "작업실 상태 로직 독립 검토(아스트라)",
+ "use": "클로드 결과물 검토 — 최종 판단은 클로드",
+ "files": [
+  "workroom/wr.js",
+  "core/workroom/order_api.py",
+  "core/workroom/build_state.py",
+  "workroom/roster.json"
+ ],
+ "prompt": "너는 'AI 연합 작업실' 화면 코드의 독립 검토자(아스트라)다. 이 화면은 석스님이 쓰는 모든 AI 계정의 움직임과 일 진행·막힘을 지도(3×3 방)와 방 카드로 보여 주는 모니터링 전용 화면이다(아이패드 12.9 가로 한 화면, 스크롤 없음).\n저장소 사본에서 아래 파일을 직접 읽고 상태 로직을 검토하라:\n- workroom/wr.js (화면: apply·roomOf·poseOf·syncClones(분신)·card·fitCards·applyData·renderBar·fresh(무소식이면 휴게실))\n- core/workroom/order_api.py (서버: beat 받기, BEAT_GUESS 방 고르기, _bk, _beats_into 겹쳐 얹기, also 동시 진행 목록, done 뒤 90초 deliver)\n- core/workroom/build_state.py (실행기 일감 → 상태, KIND, *.err.json 실패 처리)\n- workroom/roster.json\n석스님이 요구한 규칙(이것이 정답):\n1) 일이 끝나면 바로 휴게실로(창구에 90초 결과 내려놓기 뒤). 소식이 끊기면 일 30분·회의 30분·배달 10분·기다림 60분 뒤 휴게실. 실패한 일감도 끝으로 친다.\n2) 일의 종류에 맞는 방으로 실제로 간다: 전체 계정 전달·공지→방송실, 노래·영상→음악·영상실, 학교 일→편집실, 그림→그림방, 조사·자료→리서치실, 회의→회의실, 코드→개발실, 대장(클로드 A)은 쉴 때 대장실.\n3) 한 계정이 동시에 여러 프로젝트를 하면 일마다 그 방에 분신이 서고, 지도에 서 있는 캐릭터와 방 카드 줄이 늘 일치한다(일 하나 = 캐릭터 하나 = 카드 한 줄). 카드 글자는 자르지 않는다.\n볼 것: 위 규칙이 깨지는 실제 경로(경계 조건: 같은 프로젝트 이름 두 개, also가 본체와 같은 방, 분신이 사라지는 중 다시 생김, 탭 전환, 시간대·ISO 날짜 파싱, 상태 파일이 늦게 옴, 대장 lead/ca 합치기, 좌석 누수 seatUse), 조용히 실패하는 곳, 더 단순한 방법. 스타일 지적은 하지 않는다.\n출력: JSON 하나만. {\"summary\":\"한두 문장\",\"items\":[{\"where\":\"파일:함수(또는 줄)\",\"issue\":\"무엇이 문제\",\"repro\":\"어떤 상태에서 깨지나\",\"suggest\":\"구체적 고침\",\"severity\":\"high|mid|low\",\"confidence\":0-100}]}",
+ "made": "2026-12-18T20:45+09:00"
+}
