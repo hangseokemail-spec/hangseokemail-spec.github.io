@@ -208,9 +208,28 @@ function roomOf(c, st) {
 function fx(c, prev, st, room) {
   const startW = st.state === 'work' && (prev.state !== 'work' || prev.task !== st.task);
   const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
-  if (startW && RM[room]) { fly('doc', GATE.x, GATE.y - 20, doorX(RM[room]), ty(RM[room].r) + T * .5); c.carry = 'papers'; }
+  if (startW && RM[room]) {
+    const g = giver(c, st), x1 = doorX(RM[room]), y1 = ty(RM[room].r) + T * .5;
+    if (g) { handLine(g.x, g.y - 30, x1, y1, mcol(g.m.id)); fly('doc', g.x, g.y - 30, x1, y1); }
+    else fly('doc', GATE.x, GATE.y - 20, x1, y1);
+    c.carry = 'papers';
+  }
   if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(doorX(RM[c.room]), ty(RM[c.room].r) + T * .45, 14);
   if (doneW && c.room && RM[c.room]) { fly('box', doorX(RM[c.room]), ty(RM[c.room].r) + T * .5, GATE.x, GATE.y - 10); c.carry = st.state === 'deliver' ? 'carry' : null; }
+}
+/* 일 넘김 선(깃허브 agent-flow·hermes 아이디어): 누가 시킨 일이면 시킨 동료 자리에서 받는 방까지 빛 점선이 3초 흐른다 */
+const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse']];
+function giver(c, st) {
+  const a = String(st.asker || st.from || ''); if (!a) return null;
+  const hit = GIVER.find(([re, id]) => re.test(a) && id !== c.m.id && chars[id] && !chars[id].el.hidden);
+  return hit ? chars[hit[1]] : null;
+}
+function handLine(x0, y0, x1, y1, col) {
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
+  sv.setAttribute('class', 'hline'); sv.setAttribute('width', MW); sv.setAttribute('height', MH);
+  const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 60;
+  pa.setAttribute('d', `M${x0},${y0} Q${mx},${my} ${x1},${y1}`); pa.setAttribute('stroke', col);
+  sv.append(pa); map.append(sv); setTimeout(() => sv.classList.add('out'), 2600); setTimeout(() => sv.remove(), 3300);
 }
 function fly(kind, x0, y0, x1, y1) {
   const f = el('div', 'fly ' + kind, { left: x0 + 'px', top: y0 + 'px' });
@@ -234,7 +253,7 @@ function apply(id, st, instant) {
   const wl = waitLv(st);
   c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
   c.hand.textContent = HAND[wl];
-  if (prev && c.dest && c.dest.room === room) { c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
+  if (prev && c.dest && c.dest.room === room) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);

@@ -324,3 +324,8 @@ button,input,select{font:inherit;color:inherit}
 .fitm{font-style:normal;font-weight:800;color:#c98a1e;margin-left:4px}
 .wtime{color:#b84040;font-weight:700}
 @media (prefers-reduced-motion:reduce){.ch .hand,.tile.alarm{animation:none}}
+.hline{position:absolute;left:0;top:0;pointer-events:none;z-index:2000;overflow:visible;transition:opacity .6s}
+.hline.out{opacity:0}
+.hline path{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 11;filter:drop-shadow(0 0 4px #fff);animation:wrFlow .6s linear infinite}
+@keyframes wrFlow{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.hline path{animation:none}}
