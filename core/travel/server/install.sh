@@ -1,0 +1,157 @@
+#!/bin/bash
+# Seoks travel MCP server installer (2026-12-18, project "travel review app"). Run as root on gugutop-aws:
+#   sudo bash /srv/seoks/hub/core/travel/server/install.sh            (install / re-run safely)
+#   sudo bash /srv/seoks/hub/core/travel/server/install.sh --no-caddy (skip the Caddy step)
+# What it does (nothing else is touched):
+#   1. system user seoks-travel (nologin)
+#   2. /usr/local/sbin/seoks-travel-key: root copies ONLY the DATA_GO_KR_KEY and KAKAO_REST_KEY lines of
+#      /etc/seoks/secrets.env to /run/seoks-travel/ (owner seoks-travel, 0400). Values are never printed.
+#   3. systemd: seoks-travel-mcp.service (127.0.0.1:8850), seoks-travel-key.path watches secrets.env
+#   4. Caddy: backup -> append block travel-api.3-34-169-45.sslip.io (443 only) -> validate -> reload
+#   5. checks: local /health, https /health, probe of each tool (ok / reason only)
+# Output is English only (the Lightsail web terminal cannot show Korean).
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
+NO_CADDY=0; [ "${1:-}" = "--no-caddy" ] && NO_CADDY=1
+HUB=/srv/seoks/hub
+APP=$HUB/core/travel/mcp_server.py
+HOST=travel-api.3-34-169-45.sslip.io
+PORT=8850   # port ledger: core/runner/ports.md
+U=seoks-travel
+say(){ echo "== $*"; }
+
+say "0/5 checks"
+[ -f "$APP" ] || { echo "missing $APP (hub not pulled yet? wait a minute and re-run)"; exit 1; }
+python3 -m py_compile "$APP" && echo "mcp_server.py syntax ok"
+if ss -ltnH "sport = :$PORT" | grep -q . && ! systemctl is-active -q seoks-travel-mcp 2>/dev/null; then
+  echo "port $PORT is used by something else:"; ss -ltnpH "sport = :$PORT"; exit 1
+fi
+
+say "1/5 user"
+id $U >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin $U
+id $U
+
+say "2/5 key helper"
+cat > /usr/local/sbin/seoks-travel-key <<'KEOF'
+#!/bin/sh
+# copy only DATA_GO_KR_KEY and KAKAO_REST_KEY to /run/seoks-travel (0400 seoks-travel). Never prints values.
+D=/run/seoks-travel; S=/etc/seoks/secrets.env
+umask 077
+mkdir -p "$D"; chown seoks-travel:seoks-travel "$D"; chmod 750 "$D"
+for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
+  V=$(sed -n "s/^$N=//p" "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
+  T=$(mktemp "$D/.k.XXXXXX"); printf '%s' "$V" > "$T"; chown seoks-travel:seoks-travel "$T"; chmod 400 "$T"
+  if [ -f "$D/$N" ] && cmp -s "$T" "$D/$N"; then rm -f "$T"; else mv -f "$T" "$D/$N"; fi
+done
+exit 0
+KEOF
+chmod 755 /usr/local/sbin/seoks-travel-key
+/usr/local/sbin/seoks-travel-key
+for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
+  [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: EMPTY (add with: sudo seoks-secret $N)"
+done
+
+say "3/5 systemd units"
+cat > /etc/systemd/system/seoks-travel-mcp.service <<UEOF
+[Unit]
+Description=Seoks travel MCP server (TourAPI + Kakao, 127.0.0.1:$PORT)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$U
+Group=$U
+RuntimeDirectory=seoks-travel
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+StateDirectory=seoks-travel
+ExecStartPre=+/usr/local/sbin/seoks-travel-key
+ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel
+Restart=always
+RestartSec=3
+# restart every 6h so hub code updates are picked up
+RuntimeMaxSec=6h
+MemoryMax=80M
+Nice=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
+UEOF
+cat > /etc/systemd/system/seoks-travel-key.service <<'UEOF'
+[Unit]
+Description=Copy travel API keys for the travel MCP server
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/seoks-travel-key
+UEOF
+cat > /etc/systemd/system/seoks-travel-key.path <<'UEOF'
+[Unit]
+Description=Watch /etc/seoks/secrets.env for travel API key changes
+
+[Path]
+PathChanged=/etc/seoks/secrets.env
+Unit=seoks-travel-key.service
+
+[Install]
+WantedBy=multi-user.target
+UEOF
+systemctl daemon-reload
+systemctl enable --now seoks-travel-key.path >/dev/null
+systemctl enable seoks-travel-mcp >/dev/null
+systemctl restart seoks-travel-mcp
+sleep 2
+systemctl is-active seoks-travel-mcp
+curl -fsS "http://127.0.0.1:$PORT/health" && echo
+
+if [ "$NO_CADDY" = 0 ]; then
+  say "4/5 Caddy block $HOST"
+  CF=/etc/caddy/Caddyfile
+  if grep -q "^$HOST" "$CF"; then
+    echo "block already in Caddyfile - skip"
+  else
+    B=$CF.bak.$(date +%m%d-%H%M%S); cp -a "$CF" "$B"; echo "backup: $B"
+    cp "$CF" /tmp/Caddyfile.new
+    cat >> /tmp/Caddyfile.new <<CEOF
+
+# Seoks travel MCP server (2026-12-18) - hub core/travel/mcp_server.py
+$HOST {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	request_body {
+		max_size 64KB
+	}
+	header -Server
+	reverse_proxy 127.0.0.1:$PORT
+}
+CEOF
+    if caddy validate --config /tmp/Caddyfile.new --adapter caddyfile 2>&1 | tail -n 3 | grep -q "Valid configuration"; then
+      cp /tmp/Caddyfile.new "$CF"; systemctl reload caddy; echo "caddy reloaded"
+    else
+      caddy validate --config /tmp/Caddyfile.new --adapter caddyfile 2>&1 | tail -n 5
+      echo "INVALID - Caddyfile NOT changed (backup kept at $B)"; exit 1
+    fi
+  fi
+  say "5/5 https check (waits up to 60s for the certificate)"
+  for i in 1 2 3 4 5 6; do
+    sleep 10
+    if curl -fsS "https://$HOST/health" 2>/dev/null; then echo; echo "https ok"; break; fi
+    echo "waiting for certificate ($i)"
+  done
+fi
+
+say "tool probe (ok or reason; key values are never shown)"
+curl -sS "http://127.0.0.1:$PORT/health?probe=1"; echo
+say "services"
+systemctl is-active caddy gugutop seoks-travel-mcp || true
+echo "done. connector URL: https://$HOST/mcp"
+echo "if KAKAO_REST_KEY is EMPTY: sudo seoks-secret KAKAO_REST_KEY   (then: curl -s 'http://127.0.0.1:$PORT/health?probe=1')"
