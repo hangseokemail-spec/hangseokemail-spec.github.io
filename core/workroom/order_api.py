@@ -338,9 +338,14 @@ def _beats_into(L, st, nowt):
             p['total'] = p.get('total', 0) + 1
             p['done'] = p.get('done', 0) + (s == 'done')
             p['doing'] = p.get('doing', 0) + (s != 'done')
-        if age < float(b.get('ttl_h') or 2) * 3600 and (b['who'] not in latest or latest[b['who']]['at'] < b['at']):
-            latest[b['who']] = b
-    for who, b in latest.items():
+        if age < float(b.get('ttl_h') or 2) * 3600:
+            latest.setdefault(b['who'], []).append(b)
+    for who, bs in latest.items():
+        # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
+        act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: x['at'])
+        b = act[-1] if act else max(bs, key=lambda x: x['at'])
+        if len(act) > 1:
+            b = dict(b, task=b['task'] + ' · 외 ' + ', '.join(x.get('project') or '?' for x in act[:-1]) + ' 동시 진행')
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
