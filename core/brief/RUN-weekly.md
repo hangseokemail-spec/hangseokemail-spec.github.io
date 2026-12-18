@@ -25,6 +25,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | 깊이 예비 후보 | 드라이브 `AI/석코노미/week/<토>/depth-mid.md`(목 21:03 B ②) | 건너뜀 |
 | 공부 초고 | 허브 `core/seokonomy/week/<토>-study.json`(목 B ②, 없으면 드라이브 `AI/석코노미/week/<토>/study.json`) | 공부 탭 없이 간다 |
 | 글로벌 리서치 주간정리 | 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/주간정리_<목 YYYYMMDD>`(예약 「글로벌 리서치 주간 읽기」 목 18:13), 리서치카드 시트 `AI/원장 보관/리포트/글로벌/` 맨 위 | 기다리지 않음 |
+| 해석실 주간 묶음(12/19호부터, 1달 시험 — 석스님 12/19) | seoks-ledger `interp/week/<토>.md`(계정 B 금 21:30, 이번 주 선 상위 5·어닝콜 주장 판정·놓침 요지 — `core/interp/README.md`), 수요일 `interp/claim/<D>.md`는 어닝콜 검증대 재료. 읽은 항목은 `python3 core/interp/tools/interp.py use <id> --verdict use\|part\|drop --where seokonomy:<토> --by 석코노미-1차\|2차` | 건너뜀 |
 | 참고 일감 결과 | 허브 `core/agents/tasks/out/<토8>-gem-sk-miss.*`·`<토8>-gem-sk-contra.*`(토 06:50) | 기다리지 않음 |
 | 그록 X 묶음 | 허브 `core/agents/grokchat/x/<그 주 날짜>.md`·`.json`(`use: true`인 날만) | 건너뜀 |
 | 그 주 일간지 | 허브 `core/brief/editions/<화~토>.json` — 겹치지 않게 보는 용도 | — |

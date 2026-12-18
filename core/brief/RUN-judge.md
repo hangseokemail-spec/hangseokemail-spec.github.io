@@ -99,6 +99,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 | 재료 | 언제 | 읽는 곳 |
 |---|---|---|
 | 피클 주간 정리(목 17시) | 금요일 판(그 주 다른 날도 1-1절 `talk`에 이미 읽었으면 같은 카드) | 드라이브 `AI/원장 보관/리포트/글로벌/<YYYY>/<MM>/주간정리_<목 YYYYMMDD>` — 1-1절 `talk`과 같은 묶음, 드라이브 연결이 없으면 건너뜀 |
+| 해석실 밤 해석판(12/22 판부터, 1달 시험 — 석스님 12/19) | 매 판 | seoks-ledger `interp/night/<전날>.md`(계정 B 22:40, 선·조용한 선행 후보·논리 카드 증거·'편집장에게' 한 문단 — 규칙 `core/interp/README.md`). **참고 재료** — 우리 판단을 바꾸거나 놓친 고리를 채울 때만 쓰고, 읽었으면 항목마다 `python3 core/interp/tools/interp.py use <id> --verdict use\|part\|drop --where brief:<판> --by 편집장`. 파일이 없으면 건너뜀 |
 | 하루 1장 요지 카드(매일 06시 무렵) | 매 판 | seoks-ledger `reports/global/daily/<날짜>.json`(증권사·제목·주장 한 줄·논리 3줄·우리 판과 같은가) — 「글로벌-리서치-브리핑」 아침 예약이 쓰기 시작하면(계획서 8절 12/17 연결 예정). **파일이 없으면 건너뛴다**(억지 금지) |
 - 넣는 규칙: 총평에서 **2문장 이하**, 우리 판단을 바꾸거나 반대 시각을 더할 때만. 우리 말로 바꿔 쓰고 출처는 증권사 이름만('모건스탠리는 …로 본다'). 원문 문장·목표가·리포트 숫자·링크 금지 — 숫자가 필요하면 풀에 있는 토큰(⟦…⟧)만. 재료와 8어절 넘게 이어서 같으면 옮김으로 본다.
 - 보유·비중은 이 재료에도 없고 쓰지도 않는다. 분석가·기자 지시문에는 이 경로를 주지 않는다(편집장만).
@@ -111,7 +112,7 @@ python3 core/brief/tools/today.py 의 끝 코드가 3이면(발행일 아님) �
 | A 국면·유동성 | Wind 코멘트·`core/series/`(매크로 보조판)·풀 숫자 |
 | B 세 축·종목 | `chart/data/top10.json`(Picker)·논리 카드·`L/…/pm.json` 리포트 카드 |
 | C 변방 | `gist.fringe` 변방 5건과 score 낮은 카드를 **원글로 직접** 읽음(변방 검사가 C 메모를 본다). 원글은 서버가 미리 받아 둔 `L/digest/day/<date>/fringe-src/<n>.txt`(`index.json`에 주소·받음 여부, 12/8 brief-fringe-src)를 먼저 읽고, 못 받은 것만 웹으로 · **비공개 관찰 칸(12/13 GPT 검토 결정 20, 가볍게)**: 대장 업종 밖 변방 후보 중 반복 관측되는 후속 지표가 붙은 카드 **1건**을 골라 비공개 장부 `L/digest/day/<date>/c_watch.json`에 `{card, ind(후속 계열 id), dir(+ 또는 -), sector(작성 때 업종 이름), check_by(작성일 뒤 8주 안 날짜), why(한 줄)}`만 적는다. 지면·`D/r1-C.md`·허브 어디에도 쓰지 않는다. 확인일이 든 월간 회차에 코드(`brain_rounds.c_watch_score`)가 '그 지표가 주장 방향으로 움직였나'를 한 번 채점(맞음·틀림·미관측, 칸 오류는 따로). '그 업종이 대장 업종에 들었나'는 대장 업종 이력이 파일로 생기면 sector로 따로 채점 — 그 전엔 '업종 미채점'으로 센다 |
-- 입력(이것만): 소화물(`am.json`·`pm.json`·`gist.json`) · 숫자판(풀·`core/series/`) · 채점표 `core/fusion/scorecard.json`(없으면 `core/fusion/trust.json`). `core/model/**`는 주지 않는다(12/8 폐지). **어제 판단 성적을 먼저 본다**(scorecard의 `area:brief` 줄 — 30건 전엔 '참고').
+- 입력(이것만): 소화물(`am.json`·`pm.json`·`gist.json`) · (12/22 판부터, 1달 시험) 해석실 밤 해석판 seoks-ledger `interp/night/<전날>.md` — 자리에 맞는 선만 참고, 읽은 항목은 `interp.py use … --where brief:<판> --by 분석-<자리>`(README 5절) · 숫자판(풀·`core/series/`) · 채점표 `core/fusion/scorecard.json`(없으면 `core/fusion/trust.json`). `core/model/**`는 주지 않는다(12/8 폐지). **어제 판단 성적을 먼저 본다**(scorecard의 `area:brief` 줄 — 30건 전엔 '참고').
 - 메모 모양: 0-1절 그대로 — 국면 한 줄 · 신호 후보·소음 후보 · 조건판 후보(계열·문턱·기한, 반증 줄 표시) · `seats` 한 줄(다른 자리와 갈린 점) · 확신(0~100).
 - 재조사: 확신 80 미만인 판단만 원문·웹을 **항목당 3회, 판당 30회**까지(`D/research.jsonl`에 기자와 같은 줄 모양, `seat:"분석-A"` 등 — 기자 몫과 합쳐 30이면 멈춤). 확신 80 미만은 메모에 그대로 적고 Brief에도 '확신 N'으로 밝힌다.
 
