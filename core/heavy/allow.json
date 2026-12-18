@@ -150,6 +150,14 @@
    ],
    "timeout_min": 60,
    "note": "2026-12-14 신호 묶음 report_only — SPY 시장 매수 후보 5개 켜진 수별 표·바닥 점수 구간 교차(보고만), 결과 chart/db/turnpts/result_vote_mkt.json. 정기 반복 금지"
+  },
+  "fab_ftd": {
+   "cmd": "pip install -q pandas numpy && python3 core/factors/fab/ftd_test.py",
+   "paths": [
+    "core/factors/fab/ftd_result.json"
+   ],
+   "timeout_min": 20,
+   "note": "2026-12-19 석스님 'FTD도 넣어줘' — 석스 Fab FTD 시험(사전 등록 core/factors/fab/prereg.md 7절)"
   }
  }
 }
