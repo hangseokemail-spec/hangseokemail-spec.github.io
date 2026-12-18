@@ -1,0 +1,13 @@
+{
+ "id": "20261219-council-속도-gem",
+ "to": "gemini",
+ "model": "neon",
+ "rules": "work",
+ "kind": "council",
+ "job": "council_seats",
+ "want": "json",
+ "timeout_min": 40,
+ "title": "대협의체 AI 시대 속도 — 근거석",
+ "prompt": "석스님 투자 판단 체계를 다시 짜는 대협의체다. 안건 전문(석스님 말·근거·1판 잠정 규칙): 허브 core/council/2026-12-19-speed/brief.md (주소 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/council/2026-12-19-speed/brief.md). 그 문서를 끝까지 읽고 답한다. 특정 종목 매수·매도 권유가 아니라 '판단 규칙·운영 체계' 설계다. 한국어로만, 숫자·논문·보고서는 출처 이름·날짜·주소, 추정은 [추정].\n\n너는 근거석이다. 2023~2026 '시장 반응 속도가 빨라졌다'는 근거를 찾아라: 실적 뒤 표류(PEAD) 축소, 모멘텀·반전의 반감기 변화, 0DTE·알고·개인 매매 비중, AI·LLM의 뉴스 처리와 가격 반영 속도 연구, 업계 보고(골드만·JPM·모건스탠리 등). 그리고 이 속도에서 '사기 시점·덜기 시점'에 쓸 수 있는 선행 지표 후보 10개(무료로 매일 잴 수 있는 것, 자료 원천 이름). JSON {\"seat\":\"근거\",\"evidence\":[{\"claim\",\"source\",\"date\",\"url\",\"strength\"}],\"indicators\":[{\"name\",\"how\",\"source\",\"lead\",\"why\"}]}\n\n결과는 core/council/2026-12-19-speed/seats/ 에 모인다.",
+ "effort": "high"
+}

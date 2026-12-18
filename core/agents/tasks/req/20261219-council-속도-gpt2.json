@@ -1,0 +1,12 @@
+{
+ "id": "20261219-council-속도-gpt2",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "work",
+ "kind": "council",
+ "job": "council_seats",
+ "want": "json",
+ "timeout_min": 40,
+ "title": "대협의체 AI 시대 속도 — 반론석",
+ "prompt": "석스님 투자 판단 체계를 다시 짜는 대협의체다. 안건 전문(석스님 말·근거·1판 잠정 규칙): 허브 core/council/2026-12-19-speed/brief.md (주소 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/council/2026-12-19-speed/brief.md). 그 문서를 끝까지 읽고 답한다. 특정 종목 매수·매도 권유가 아니라 '판단 규칙·운영 체계' 설계다. 한국어로만, 숫자·논문·보고서는 출처 이름·날짜·주소, 추정은 [추정].\n\n너는 반론석이다. 석스님 말('긴 평균은 안 맞는다, 트렌드에 맞춰라')과 1판 잠정 규칙, 2절 근거 각각의 가장 강한 반대 근거를 내라: 최근 3개월·1년 표본으로 규칙을 바꾸는 과적합 위험, 2026 하반기 반도체 강세장이 끝날 때 '빨리 사기' 규칙이 낼 손실, 실행 지연 말고 다른 숨은 원인. 반론마다 그것을 막는 구체 장치(숫자). JSON {\"seat\":\"반론\",\"points\":[{\"claim\",\"why\",\"if_true\",\"guard\",\"confidence\"}]}\n\n결과는 core/council/2026-12-19-speed/seats/ 에 모인다."
+}

@@ -1,0 +1,13 @@
+{
+ "id": "20261219-council-속도-gem2",
+ "to": "gemini",
+ "model": "carbon",
+ "rules": "work",
+ "kind": "council",
+ "job": "council_seats",
+ "want": "json",
+ "timeout_min": 40,
+ "title": "대협의체 AI 시대 속도 — 하락석",
+ "prompt": "석스님 투자 판단 체계를 다시 짜는 대협의체다. 안건 전문(석스님 말·근거·1판 잠정 규칙): 허브 core/council/2026-12-19-speed/brief.md (주소 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/council/2026-12-19-speed/brief.md). 그 문서를 끝까지 읽고 답한다. 특정 종목 매수·매도 권유가 아니라 '판단 규칙·운영 체계' 설계다. 한국어로만, 숫자·논문·보고서는 출처 이름·날짜·주소, 추정은 [추정].\n\n너는 하락석이다. 미국 대형 기술·반도체 종목과 나스닥100이 −10%·−15%·−20% 빠지기 1~5거래일 전에 나타났던 신호를 설계하라: 시장 폭 무너짐, 분산일 누적, 하이일드 스프레드, VIX 기간 구조 역전, 반도체 상대강도 붕괴, 이익 추정 하향, 대형 보유자 매도, 뉴스·정책 충격(수출 통제 등). 2020~2026 실제 큰 하락 사례(날짜) 5개 이상에서 어느 신호가 며칠 먼저 울렸는지 표로. 그리고 '덜기·멈추기' 규칙 3단계(문턱 숫자). JSON {\"seat\":\"하락\",\"cases\":[{\"date\",\"drop\",\"signals_before\":[{\"name\",\"days_ahead\"}]}],\"rules\":[{\"level\",\"trigger\",\"action\"}],\"sources\":[...]}\n\n결과는 core/council/2026-12-19-speed/seats/ 에 모인다.",
+ "effort": "high"
+}
