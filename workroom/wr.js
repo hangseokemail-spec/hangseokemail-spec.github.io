@@ -77,8 +77,24 @@ function hov(id, on) {
 /* ---------- 캐릭터 ---------- */
 const SZ = 68;
 const FR = { walk: [0, 1, 2, 3], run: [4, 5], idle: [6], type: [8, 9], sleep: [10], wave: [11] };
-const FPS = { walk: 8, run: 9, type: 3 };
+// 12/18 석스님 "마스코트 느낌으로 다채로운 동작 … 일에 맞게" — 둘째 아틀라스 img/ch/<캐릭터>-b.webp(같은 칸 160px)
+const FR2 = { draw: [0, 1], read: [2, 3], talk: [4, 5], check: [6, 7], joy: [8, 9], think: [10, 11] };
+const FPS = { walk: 8, run: 9, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1 };
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
+const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
+const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
+function poseOf(c, st) {   // 일의 종류·상태 → 동작
+  const s = st.state || 'off', t = String(st.task || '');
+  if (s === 'sleep') return 'sleep';
+  if (s === 'wait') return 'think';
+  if (s === 'meet') return 'talk';
+  if (s === 'deliver') return 'check';
+  if (s === 'rest') return /^방금 끝냄|^끝냄/.test(t) && (!st.since || Date.now() - new Date(st.since) < 15 * 60000) ? 'joy' : 'idle';
+  if (s !== 'work') return 'idle';
+  if (REVIEW.test(t)) return 'check';
+  return { art: 'draw', research: 'read', archive: 'read', meet: 'talk', lead: 'talk', deliver: 'check' }[st.kind] || 'type';
+}
+const IDLE_FUN = ['wave', 'read', 'talk', 'joy'];
 const hueCss = m => m.hue ? `filter:hue-rotate(${m.hue}deg);` : '';
 const av = (m, cls = 'av') => `<span class="${cls}" style="background-image:url(${spriteUrl(m)});${hueCss(m)}"></span>`;
 function makeChar(m) {
@@ -90,13 +106,15 @@ function makeChar(m) {
   chars[m.id] = c; return c;
 }
 function draw(c) {
-  const fr = FR[c.pose] || FR.idle;
+  const pose = c.fun || c.pose, two = !!FR2[pose];
+  const fr = FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
-  if (fr.length > 1) k = fr[Math.floor(c.t * (FPS[c.pose] || 6)) % fr.length];
-  if (c.pose === 'idle' && c.blink < 0.14) k = 7;
+  if (fr.length > 1) k = fr[Math.floor(c.t * (FPS[pose] || 6)) % fr.length];
+  if (pose === 'idle' && c.blink < 0.14) k = 7;
+  if (c.two !== two) { c.two = two; c.sp.style.backgroundImage = `url(${two ? sprite2Url(c.m) : spriteUrl(c.m)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
   c.sp.style.transform = (c.dir < 0 && c.pose !== 'sleep') ? 'scaleX(-1)' : '';
-  let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : 0;
+  let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' ? -Math.abs(Math.sin(c.t * 7)) * 7 : 0;
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') bob = Math.sin(c.t * 3) * 3 - 4;
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
   c.el.style.zIndex = Math.round(c.y);
@@ -128,6 +146,11 @@ function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
   if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
+  if (!c.path.length && c.pose === 'idle' && c.room) {   // 쉬는 동안 가끔 손 흔들기·책 읽기·수다·폴짝(마스코트 느낌)
+    c.funT = (c.funT ?? 5 + Math.random() * 12) - dt;
+    if (c.fun) { if (c.funT < -2.6) { c.fun = null; c.funT = 8 + Math.random() * 14; } }
+    else if (c.funT < 0) c.fun = IDLE_FUN[Math.floor(Math.random() * IDLE_FUN.length)];
+  } else c.fun = null;
   const p = c.path[0];
   if (p) {
     const sp = (c.run ? 210 : 120) * dt, dx = p[0] - c.x, dy = p[1] - c.y, d = Math.hypot(dx, dy);
@@ -173,7 +196,7 @@ function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
   const room = roomOf(c, st);
-  const pose = { work: 'type', deliver: 'type', sleep: 'sleep' }[st.state] || 'idle';
+  const pose = poseOf(c, st);
   c.el.className = 'ch k-' + (st.state || 'off') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '');
   if (prev && c.dest && c.dest.room === room) { c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
@@ -267,8 +290,8 @@ function renderMon() {
   $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 중 있음' : ''}` : '지금 비어 있습니다';
   $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
-    const p = { work: 'type', deliver: 'type', sleep: 'sleep' }[c.st.state] || 'idle';
-    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${spriteUrl(c.m)});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
+    const p = poseOf(c, c.st);
+    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${FR2[p] ? sprite2Url(c.m) : spriteUrl(c.m)});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
   }).join('');
   const P = data?.projects || [];
   $('#mlist').innerHTML = occ.length ? occ.map(c => {

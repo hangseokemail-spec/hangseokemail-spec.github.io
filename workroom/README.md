@@ -15,6 +15,7 @@
 - `index.html`·`wr.css`·`wr.js` — 화면. 잠금은 실적 레이더·자산관리사와 같은 비밀번호(`/api/radar/me`·`/api/radar/login`, 서명 쿠키 Path=/api 1년). 끝의 textfit 줄은 지우지 말 것.
 - `roster.json` — 구성원 명부(이름·캐릭터·빠르기·깨우는 길). 공개해도 되는 것만.
 - `img/ch/<캐릭터>.webp` — 동작 아틀라스(한 줄 12칸, 칸마다 160px): 0~3 걷기, 4~5 뛰기, 6 서기, 7 눈 감기, 8~9 타자, 10 잠, 11 손 인사. 원본 시트는 Higgsfield nano_banana_3(투명 배경, 단체 시안 job 7bb4bff4 참조).
+- `img/ch/<캐릭터>-b.webp` — 일 동작 아틀라스(같은 규격): 0~1 그림(이젤), 2~3 조사(돋보기·책), 4~5 수다, 6~7 검수(클립보드), 8~9 기쁨, 10~11 고민. nano_banana_3, 기존 아틀라스를 참조로. 어떤 일에 어떤 동작인지는 wr.js `poseOf`(그림 일→그림, 조사·기록→조사, 회의·대장→수다, 검토 글→검수, 방금 끝냄→기쁨, 막힘→고민, 그 밖 일→타자). 쉬는 친구는 8~22초마다 손 인사·읽기·수다·폴짝을 잠깐.
 - `img/room/<방>.webp` — 옆에서 본 방 그림(방 모니터용), `img/top/<방>.webp` — 위에서 본 방 9장(지도용, Higgsfield nano_banana_3).
 - 상태: `core/workroom/state.json` ← `core/workroom/build_state.py`(순서 코드, 모델 호출 없음). 화면은 raw의 `workroom-state` 갈래 → `main` → `/core/workroom/state.json` 순서로 읽고, 못 읽으면 시연으로 돈다(위 '시연' 표시).
 
