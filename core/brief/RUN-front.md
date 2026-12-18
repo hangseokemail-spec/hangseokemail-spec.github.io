@@ -79,6 +79,7 @@ python3 core/brief/tools/brief_select.py check  D/slate.json                    
 - 동결 밖에서는 편집 진행이 순서·배정을 바꿀 수 있으나 **판 날짜별 축 밖 최소치(`rules_by_date.json` min_off — 12/15부터 0)·같은 카드 두 자리 금지**는 지킨다. `why:"창문 메모"` 자리는 창문 기자가 그 창문 실(`win-…`)의 최근 사건·실 장부 next_check로 쓴다(억지 기사 대신).
 - **지수 변경 차집합(12/13 GPT 검토 결정 8번, 12/15 판부터)**: slate가 선정 때 본 지수 발표 식별자 집합(`index_ids`)을 남긴다. 서버 `index-watch`가 06:20·07:40에 `core/data/index_changes.json`을 새로 쓰면(06:25·07:43 무렵 `git pull`) 편집 진행이 바로
   `python3 core/brief/tools/index_diff.py diff --date <date> --slate D/slate.json --front H --out D/index-diff-<HHMM>.json`(07:43 회차는 assemble 뒤 `--front H`, 06:25 회차는 `--front` 없이) — 끝 코드 2면 `todo`(covered=false)만 배정한다: 같은 지수 기사가 이미 있으면 그 기자에게 '기존 기사 갱신', 없으면 남은 손이 가장 적은 기자에게 새 건(맨 위 상자 1의 규칙 그대로). 범위는 **판 08:30 기준 36시간 ∪ 직전 성공 잠금 이후 미처리**(토→화처럼 36시간이 비는 휴간 구간도 메움 — `index_diff.py scope --date <date>`). 08:20 잠금 뒤 들어온 발표는 아래 5-2절(낮 개정판) 또는 다음 판 필수 이월.
+- **새로 켜진 잊지 않는 목록(12/19 전략실 — 12/16 판이 12/15 밤 켜진 P-vixterm 'VIX 기간구조 역전'을 한 줄도 안 써 뇌 로직이 비상 전환됨)**: 선정 뒤 `core/thesis/memory/pinned_status.json`에서 `state: 켜짐`이고 `since`가 직전 판 뒤인 항목을 본다. 있으면 그 이름이 든 문장을 Front 어딘가(관련 핫이슈 meaning 한 줄이면 충분, 새 칸 만들지 않음)에 넣는다 — 서버 brain-metrics 조건 2가 다음 판 글에서 `brain_metrics.PIN_KW` 낱말(예: VIX·변동성·공포지수)로 찾는다. 동결 중이라도 순서는 안 바꾸고 문장만 더한다.
 - 놓침 한 자리는 **두지 않는다**(지면 새 칸 0 — 뇌 로직 확정본 final.md 4절). 놓친 사건은 내부 기록이고, '지금 알려도 의미가 있는' 놓침만 석코노미 인뎁스 후보로 넘긴다(final.md 3-8).
 
 ## 3. 기자 6명 동시에 (judge) — 05:55~07:30

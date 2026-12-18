@@ -8229,12 +8229,11 @@
    "priority": 8,
    "repo": "seoks-ledger",
    "cron": [
-    "50-58/2 5 18 12 *",
-    "*/2 6-8 18 12 *",
-    "0 9 18 12 *"
+    "*/3 5-9 * * 2-6",
+    "*/3 21-23 * * 1-5"
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym MU"
+    "for s in $(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage press | tr ',' ' '); do python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym \"$s\" || true; done"
    ],
    "timeout_min": 3,
    "nice": 10,
@@ -8245,7 +8244,7 @@
     "paths": [
      "digest/calls/live"
     ],
-    "message": "실적 당일 감시 MU {kst_hm}(서버 earnings-watch) — O-hq-실적레이더"
+    "message": "실적 당일 감시 {kst_hm}(서버 earnings-watch)"
    },
    "where": "server",
    "where_why": "SEC·IR 페이지를 2분마다 — 클라우드 작업실은 SEC가 막힐 때가 있음",
@@ -8260,7 +8259,41 @@
      ]
     }
    ],
-   "note": "O-hq-실적레이더 첫 가동 = MU FQ1-27(미 12/17 장 뒤 → 한국 12/18 06:01 보도자료·06:30 콜): 12/18 05:50~09:00 KST 2분마다 EDGAR MU 8-K(2.02) → EX-99.1 글·숫자 줄·가이던스 문장(코드) + Micron IR 준비 원고(있으면) → 비공개 seoks-ledger digest/calls/live/2026-12-17-MU/status.json(stage waiting→press→prepared)·press.json. 바뀐 것 없으면 파일을 안 고쳐 커밋 없음. 녹취록은 여기서 안 받음(06~09시 ROIC·Equibles는 계정 A 당일 작업 전용 — core/ops/quota.json 잠금, 그 뒤 earnings-collect). 카드 작성 예약(계정 A, 12/18 06:35)이 status.json을 읽음. 다른 회사로 쓸 때는 --sym·cron만 바꿈"
+   "note": "12/19 전략실 — earnings 편지 20261218-1817(석스님 12/18 18:14 \"어닝콜 자료 바로바로 반영\") 그대로: MU 날짜 고정을 레이더 전 회사로. due_calls.py가 레이더 회사 ∩ Finnhub 달력에서 오늘·어제 장 뒤 발표인데 press 단계가 아닌 회사만 고름. 장 뒤 발표=한국 05~09시, 장 전=한국 21~23시. 옛 줄: O-hq-실적레이더 첫 가동 = MU FQ1-27(미 12/17 장 뒤 → 한국 12/18 06:01 보도자료·06:30 콜): 12/18 05:50~09:00 KST 2분마다 EDGAR MU 8-K(2.02) → EX-99.1 글·숫자 줄·가이던스 문장(코드) + Micron IR 준비 원고(있으면) → 비공개 seoks-ledger digest/calls/live/2026-12-17-MU/status.json(stage waiting→press→prepared)·press.json. 바뀐 것 없으면 파일을 안 고쳐 커밋 없음. 녹취록은 여기서 안 받음(06~09시 ROIC·Equibles는 계정 A 당일 작업 전용 — core/ops/quota.json 잠금, 그 뒤 earnings-collect). 카드 작성 예약(계정 A, 12/18 06:35)이 status.json을 읽음. 다른 회사로 쓸 때는 --sym·cron만 바꿈",
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage press --check",
+   "log_skip": false
+  },
+  {
+   "name": "radar-call-chase",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/15 9-15 * * 2-6",
+    "*/15 0-3 * * 2-6"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage call --check",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage call)\" --back 0 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "ALPHAVANTAGE_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "어닝콜 녹취 바로 받기 {kst_date} {kst_hm}(서버 radar-call-chase)"
+   },
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "note": "12/19 전략실 — earnings 편지 20261218-1817: 발표 당일·다음 날 녹취를 15분마다(09시부터 — 06~09시 ROIC·Equibles 계정 A 잠금 core/ops/quota.json 지킴). 받으면 radar-api-card가 after로 이어 카드 → radar-rebuild → 새 틀까지 손 없이."
   },
   {
    "name": "earnings-watch-rehearsal",
@@ -10314,7 +10347,8 @@
    "after": [
     "earnings-collect:changed",
     "earnings-import-drive:changed",
-    "earnings-watch:changed"
+    "earnings-watch:changed",
+    "radar-call-chase:changed"
    ],
    "watch": [
     {
@@ -15510,6 +15544,27 @@
    "note": "JUDGE 17절 — log/<날짜>.json이 생기면 바로 Opus 반영 일감(계좌 등급별 행동 요령·stance_gate·todo.json) 한 번, 장부 wealth/stance/<날짜>/todo.json이 오면 대세 카드(텔레그램 본문 그대로 + 앱 푸시 — push.py), 40분 안에 안 오면 표 없이 먼저 보내고 표는 이어서 한 장.",
    "est_min": 2,
    "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
+  },
+  {
+   "name": "brain-fallback-off-1219",
+   "once": "2026-12-19T09:00",
+   "once_until": "2026-12-19T13:00",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "python3 -c \"import json;f='core/thesis/brain_fallback.json';d=json.load(open(f));d['on']=False;d['until']='2026-12-19T09:00+09:00';d['off_why']='전략실 12/19 — P-vixterm 12/16 판 누락은 실제 누락, 12/17 판부터 변동성 문장 실림·핀 12/17 꺼짐. 재발 막기 RUN-front 2절 새 핀 한 문장 규칙. 오늘(토) 판이 끝난 09:00에 끔(판 도중 순서 바뀜 막기).';open(f,'w').write(json.dumps(d,ensure_ascii=False,indent=1)+chr(10))\""
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "core/thesis/brain_fallback.json"
+    ],
+    "message": "뇌 로직 비상 전환 해제(전략실 12/19 결정 — 서버 한 번)"
+   },
+   "where": "server",
+   "mem_mb": 15,
+   "mem_src": "추정",
+   "note": "12/19 전략실 편지 일괄 처리 — brain 비상 편지 20261216-2347. 결정 줄 D-hq-2026-12-19-c뇌비상해제(09:00 서버가 끔)."
   }
  ],
  "server": {
