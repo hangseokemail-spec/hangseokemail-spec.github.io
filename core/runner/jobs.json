@@ -14804,7 +14804,7 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 몇 개·git)",
    "need_1201": "아니오",
-   "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 화~토 04:20~08:45 발행 보호 창은 08:45 뒤) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
+   "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
   },
   {
    "name": "codex-pick-test",

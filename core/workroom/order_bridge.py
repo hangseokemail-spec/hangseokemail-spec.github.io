@@ -10,7 +10,7 @@
   ① 레이더 API(qa_api → core/workroom/order_api.py)가 자료 폴더 workroom/orders/in/<id>.json에 둔 명령(잠금 쿠키 확인 끝난 것)
   ② 비공개 seoks-ledger dispatch/hq/<YYYYMMDD-HHMM>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장) → 커밋·푸시
   ③ 신호 수신기(A 듀엣)를 union-listen과 같은 길(SIG_TOKEN_hq, core/dispatch/dispatch.py)로 깨움 — 대장이 A 듀엣이 아니면
-     수신기가 그 대장의 깨우는 길(workroom/roster.json wake)로 넘긴다. 1분 간격·하루 30번, 화~토 04:20~08:45 발행 보호 창은 08:45 뒤.
+     수신기가 그 대장의 깨우는 길(workroom/roster.json wake)로 넘긴다. 1분 간격·하루 30번. 발행 보호 창(화~토 04:20~08:45)에도 바로 깨움(석스님 12/18 09:29 "작업실 명령은 늘 바로").
   ④ 텔레그램 「연합 작전 중계」 방에 봇으로 '받음 · 작업실 명령 → 대장' 한 줄(석스님이 어디서든 확인).
   ⑤ 명령 기록을 workroom/orders/done/으로 옮기며 상태(전달·깨움·08:45 뒤)를 적음 → 화면 GET /api/workroom/orders가 보여 줌.
 명령 글은 비공개 장부·수신기·석스님 텔레그램 방에만. 공개 허브·커밋 메시지·출력에는 쓰지 않는다(id·건수만).
@@ -110,9 +110,7 @@ def fire(a, st, rels, metas):
         return 'none'
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
-    t = now()
-    if D.in_hold(t):
-        return 'deferred'
+    t = now()   # 발행 보호 창(D.in_hold)은 일부러 보지 않음 — 석스님 12/18 09:29 결정 "작업실 명령은 늘 바로"
     today = [x for x in st.get('fired', []) if x.startswith(t.strftime('%Y-%m-%d'))]
     if len(today) >= DAY_CAP:
         return 'capped'
