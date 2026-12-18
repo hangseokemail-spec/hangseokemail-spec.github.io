@@ -876,6 +876,8 @@ def serve(store, port, allow_origin, gate=None, vault=None):
 
         def _workroom(self, path, method):
             """/api/workroom/* — AI 작업실 명령 칸(core/workroom/order_api.py). 잠금 풀린 기기만, 자료 폴더에만 씀."""
+            if method == 'GET' and path.rstrip('/').endswith('/workroom/beat-check') and WORKROOM is not None:
+                return self._send(200, WORKROOM.beat_check(store.L))
             if method == 'POST' and path.rstrip('/').endswith('/workroom/beat') and WORKROOM is not None:
                 # 잠금 없는 한 줄 보고(모든 계정·세션) — order_api.beat가 이름표·글자 수·키 모양·IP당 횟수를 거른다
                 n = min(int(self.headers.get('Content-Length') or 0), 2000)

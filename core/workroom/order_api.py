@@ -297,6 +297,18 @@ def beat(L, body, ip=''):
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at']}
 
 
+def beat_check(L):
+    """잠금 없는 확인: 최근 24시간 한 줄 보고가 왔는지 — 이름표·프로젝트·단계·시각만(할 일 글은 안 보임)."""
+    out = []
+    for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json')):
+        b = _load(f, None) or {}
+        t = _ts(b.get('at'))
+        if t and (datetime.now(KST) - t).total_seconds() < 24 * 3600:
+            out.append({'who': b.get('who'), 'project': b.get('project'), 'step': b.get('step'), 'at': b.get('at')})
+    out.sort(key=lambda x: x['at'] or '', reverse=True)
+    return {'ok': True, 'n': len(out), 'beats': out[:40]}
+
+
 def _beats_into(L, st, nowt):
     """beats/beat-*.json을 화면 상태에 얹는다: 사람별 가장 새 줄 + 프로젝트 탭·일감 칸 + 대화 줄."""
     mem, ev = st['members'], st['events']
