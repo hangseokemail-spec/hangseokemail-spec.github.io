@@ -15294,8 +15294,8 @@
    "timeout_min": 6,
    "nice": 5,
    "where": "server",
-   "mem_mb": 120,
-   "mem_src": "추정(일봉 30개·JSON)",
+   "mem_mb": 90,
+   "mem_src": "추정(지수·보유 30여 개 일봉·JSON, 표준 라이브러리) — 12/18 120→90: light_mb(100) 위라 아침 창에 큰 자리를 기다리다 밀림",
    "need_1201": "아니오",
    "name": "stance-check",
    "cron": [
@@ -15476,6 +15476,7 @@
     "toss-us-close",
     "kis-us-close",
     "prices-daily",
+    "stance-check",
     "chart-daily",
     "chart-sayo-flags",
     "nd-close",
