@@ -348,6 +348,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 .fc .fb{padding:10px 12px 12px}.fc h5{margin:0;font:700 14.5px/1.35 var(--sans);color:var(--ink)}
 .fc .fb p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .fc.stayc{background:#1f3a30;color:#fff}.fc.stayc h5{color:#fff}.fc.stayc .fb p{color:rgba(255,255,255,.75)}
+.fc.stayc .no{background:#274C3E}.fc.stayc .no+.moon{left:44px}.ppst{min-width:30px;width:auto!important;padding:0 5px}
 .fc.stayc .moon{position:absolute;left:9px;top:9px;padding:4px 10px;border-radius:999px;background:rgba(20,30,40,.7);color:var(--butter);font:700 12px var(--sans);backdrop-filter:blur(4px)}
 .fc.stayc.wait .ph{animation:shim 1.6s ease-in-out infinite}
 .again2{margin-top:8px;padding:6px 11px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font:600 12.5px var(--sans);opacity:.9}
@@ -863,8 +864,11 @@ const CCOL=['#E4572E','#1F7A8C','#3A9D5D','#7B4FC9','#D98E04'];
 let selC=0,carT=null;const ENR=new WeakMap();
 const reduceMo=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 여행 처음부터 끝까지 이어지는 장소 번호(12/18 석스님 — 날마다 1부터 다시 세지 않고 겹치지 않게). 밤 숙소 카드로 대신 보이는 '숙소' 장소는 번호 없음 */
-function seqOf(c){const m=new Map();let n=0;const N=nightsOf(c);
-  for(const dy of c.days||[])for(const s of dy.stops||[]){if(s.kind==='stay'&&dy.day<=N&&stayFor(c,dy.day))continue;m.set(s,++n)}return m}
+/* 원주(집)에서 출발해 실제로 들르는 순서대로 1, 2, 3… — 그날 장소들 다음에 그날 밤 숙소. 집은 번호 없음, 같은 숙소에 이어 묵으면 처음 번호 그대로 */
+function seqOf(c){const m=new Map(),byName=new Map();let n=0;const N=nightsOf(c);
+  for(const dy of c.days||[]){for(const s of dy.stops||[]){if(s.kind==='home')continue;if(s.kind==='stay'&&dy.day<=N&&stayFor(c,dy.day))continue;m.set(s,++n)}
+    const st=dy.day<=N?stayFor(c,dy.day):null;if(st&&!m.has(st)){const k=String(st.name||'');if(byName.has(k))m.set(st,byName.get(k));else{m.set(st,++n);byName.set(k,n)}}}
+  return m}
 const stopsOf=c=>(c.days||[]).flatMap(x=>(x.stops||[]).map(s=>{s.day=x.day;return s}));
 const imgU=u=>typeof u==='string'&&/^https?:\/\/[^\s"'()<>]+$/.test(u)?u.replace(/^http:/,'https:'):'';
 const bgOf=(u,col)=>{const x=imgU(u);return x?`background-image:url('${x}'),linear-gradient(135deg,${col},#1E1D1A)`:`background-image:linear-gradient(135deg,${col},#1E1D1A)`};
@@ -963,11 +967,11 @@ function renderFlow(c,i){
     ss.forEach((s,k)=>{if(s.kind==='stay'&&dy.day<=N&&stayFor(c,dy.day))return;
       if(k){const m=+s.leg_min||+s.drive_min||0,km=+s.leg_km||0;
         h+=`<div class="road${m>120?' over':''}" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${m?minTxt(m):'이동'}</b><small>${km?km+'km':s.leg_min?'':'어림'}</small></div>`}
-      h+=`<div class="fc" style="--d:${n*.05}s" data-fly="${esc(s.name)}" data-ll="${+s.lat||''},${+s.lng||''}"><div class="ph" style="${bgOf(s.img,col)}"><b class="no">${SQ.get(s)||k+1}</b>${s.img?'':`<i class="ini">${esc(String(s.name||'').slice(0,1))}</i>`}</div><div class="fb"><h5>${esc(s.name||'')}</h5>${s.note?`<p>${esc(s.note)}</p>`:''}${S.curSet&&S.curSet.cand&&(s.alts||[]).length?`<button class="again2" data-salt="${dy.day}_${k}">다시 추천${s._ai?` ${s._ai+1}/${s.alts.length+1}`:''}</button>`:''}</div></div>`;n++});
+      h+=`<div class="fc" style="--d:${n*.05}s" data-fly="${esc(s.name)}" data-ll="${+s.lat||''},${+s.lng||''}"><div class="ph" style="${bgOf(s.img,col)}"><b class="no">${s.kind==='home'?'집':SQ.get(s)||k+1}</b>${s.img?'':`<i class="ini">${esc(String(s.name||'').slice(0,1))}</i>`}</div><div class="fb"><h5>${esc(s.name||'')}</h5>${s.note?`<p>${esc(s.note)}</p>`:''}${S.curSet&&S.curSet.cand&&(s.alts||[]).length?`<button class="again2" data-salt="${dy.day}_${k}">다시 추천${s._ai?` ${s._ai+1}/${s.alts.length+1}`:''}</button>`:''}</div></div>`;n++});
     if(dy.day<=N){const st=stayFor(c,dy.day),sl=(c.stayLeg||{})[dy.day];
       h+=`<div class="road night" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${sl&&sl.min?minTxt(sl.min):'숙소로'}</b><small>${sl&&sl.km?sl.km+'km':''}</small></div>`;
       if(st){const si=(c.stays||[]).indexOf(st);
-        h+=`<div class="fc stayc" style="--d:${n*.05}s" data-ll="${+st.lat||''},${+st.lng||''}"><div class="ph" style="${bgOf(st.image,'#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>${esc(st.name)}</h5><p>${esc([rateTxt(st),st.kind,st.price||(st.dist_m!=null?'마지막 장소에서 '+(Math.round(st.dist_m/100)/10)+'km':'')].filter(Boolean).join(' · '))}</p><button class="again2" data-alt="${si}">다시 추천${S.curSet&&S.curSet.cand&&(st.alts||[]).length&&st._ai?` ${st._ai+1}/${st.alts.length+1}`:''}</button></div></div>`}
+        h+=`<div class="fc stayc" style="--d:${n*.05}s" data-ll="${+st.lat||''},${+st.lng||''}"><div class="ph" style="${bgOf(st.image,'#274C3E')}">${SQ.get(st)?`<b class="no">${SQ.get(st)}</b>`:''}<b class="moon">오늘 밤</b></div><div class="fb"><h5>${esc(st.name)}</h5><p>${esc([rateTxt(st),st.kind,st.price||(st.dist_m!=null?'마지막 장소에서 '+(Math.round(st.dist_m/100)/10)+'km':'')].filter(Boolean).join(' · '))}</p><button class="again2" data-alt="${si}">다시 추천${S.curSet&&S.curSet.cand&&(st.alts||[]).length&&st._ai?` ${st._ai+1}/${st.alts.length+1}`:''}</button></div></div>`}
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
     h+=`</div>`;
@@ -1097,7 +1101,7 @@ function drawRoute(c,i,fly){
   const SQ=seqOf(c);(c.days||[]).forEach(dy=>(dy.stops||[]).forEach((s,k)=>{if(!okPt(s)||!SQ.has(s))return;all.push([+s.lat,+s.lng]);
     L.marker([+s.lat,+s.lng],{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:`<div class="cpin" style="--cc:${col}"><b>${SQ.get(s)}</b><small>${dy.day}</small></div><div class="pl">${esc(s.name)}</div>`})}).on('click',()=>map.flyTo([+s.lat,+s.lng],13,{duration:.8})).addTo(tempL)}));
   (c.stays||[]).forEach(st=>{if(!okPt(st))return;all.push([+st.lat,+st.lng]);
-    L.marker([+st.lat,+st.lng],{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:`<div class="ppst">숙</div><div class="pl">${esc(st.name)}</div>`})}).addTo(tempL)});
+    L.marker([+st.lat,+st.lng],{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:`<div class="ppst">${SQ.get(st)?'숙'+SQ.get(st):'숙'}</div><div class="pl">${esc(st.name)}</div>`})}).addTo(tempL)});
   if(fly&&all.length)map.flyToBounds(L.latLngBounds(all),{padding:[70,70],maxZoom:12,duration:1.1});
   setTimeout(declutter,0);   // 사진·길을 채운 뒤 다시 그릴 때는 지도가 움직이지 않아 이름표 겹침 정리가 안 돌던 것
   /* 달리는 차: 노선을 따라 천천히, 끝나면 처음부터 */
