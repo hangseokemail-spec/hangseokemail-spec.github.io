@@ -401,7 +401,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 <nav id="tools">
   <button class="tb" data-act="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="lbl">다녀온 여행</span><span class="sl">다녀온 곳</span></button>
   <button class="tb" data-act="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">가고 싶은 곳</span><span class="sl">갈 곳</span></button>
-  <button class="tb" data-act="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6L20 10l-4 4 1 6-5-3-5 3 1-6-4-4 5.4-1.4z"/></svg><span class="lbl">여행 코스 추천</span><span class="sl">코스 추천</span></button>
+  <button class="tb" data-act="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6L20 10l-4 4 1 6-5-3-5 3 1-6-4-4 5.4-1.4z"/></svg><span class="lbl">우리 코스</span><span class="sl">코스</span></button>
   <button class="tb" data-act="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">우리 여행 기록</span><span class="sl">기록</span></button>
   <button class="tb" data-act="lock" id="lockbtn" title="길게 누르면 풀림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="lbl" id="locklbl">사진·돈 가리기</span><span class="sl">가리기</span></button>
 </nav>
@@ -714,10 +714,12 @@ function recCond(){
     wants:$$('#rp .chip.on').map(b=>b.dataset.rp).join(', ')||'특별히 없음',extra:v('#rx')||'없음'};
 }
 function sheetRec(){
-  $('#shtitle').textContent='여행 코스 추천';
+  $('#shtitle').textContent='우리 코스';
   const nowYear=new Date().getFullYear();
-  $('#sbody').innerHTML=`<p class="note">다녀온 곳의 후기와 가고 싶은 곳을 바탕으로 Claude가 코스 다섯 개를 짜 주고, 코스마다 아이와 묵기 좋은 숙소를 웹에서 찾고, 이동 시간과 식당까지 넣은 시간표를 짜 줍니다. 장소가 지금도 문을 여는지는 가기 전에 한 번 더 확인해 주세요.</p>
-   <div class="row2"><div class="field"><label>몇 박</label><select id="rn">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}박 ${i+1}일</option>`).join('')}</select></div>
+  /* 12/18 석스님 결정: 코스 추천은 앱에서 빼고 '코스 추천' 대화에서만 짠다. 앱은 그 대화가 넣어 준 코스(저장한 코스)와 후보 미리보기만 보여 준다.
+     요청 칸은 다른 함수가 읽으므로 지우지 않고 숨겨 둔다(#rform). */
+  $('#sbody').innerHTML=`<p class="note">코스는 Claude와 '코스 추천' 대화에서 짜고, 마음에 든 코스만 여기에 들어옵니다. 코스를 누르면 지도에 길과 숙소, 운전 시간이 나옵니다. 장소가 지금도 문을 여는지는 가기 전에 한 번 더 확인해 주세요.</p>
+   <div id="rform" hidden><div class="row2"><div class="field"><label>몇 박</label><select id="rn">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}박 ${i+1}일</option>`).join('')}</select></div>
    <div class="field"><label>언제</label><select id="rm">${['상관없음','봄','여름','가을','겨울',...Array.from({length:12},(_,i)=>(i+1)+'월')].map(x=>`<option>${x}</option>`).join('')}</select></div></div>
    <div class="field"><label>여행 목적</label><div class="chips" id="rpu">${PURPOSES.map(x=>`<button class="chip${x==='가족 여행'?' on':''}" data-pu="${x}">${x}</button>`).join('')}</div></div>
    <div class="row2"><div class="field"><label>어른</label><select id="rad">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}명</option>`).join('')}</select></div>
@@ -726,9 +728,9 @@ function sheetRec(){
    <div class="row2"><div class="field"><label>출발지</label><input id="rf" value="원주"></div><div class="field"><label>아이 나이</label><input id="ra" placeholder="예: 초등학생 둘"></div></div>
    <div class="field"><label>꼭 넣고 싶은 것</label><div class="chips" id="rp">${['아이 체험','공연','동물','바다','실내','맛집','수영장','걷기 적게','회 먹기'].map(x=>`<button class="chip" data-rp="${x}">${x}</button>`).join('')}</div></div>
    <div class="field"><label>더 바라는 것</label><textarea id="rx" placeholder="예: 한 번 이동은 40분 안, 숙소는 한 곳에서 2박"></textarea></div>
+   </div>
    <div id="rsaved"></div>
-   <div class="rgo"><button class="btn" id="rgo">코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" title="Claude API로 지금 바로 받습니다(사용료가 듭니다)">즉시 받기</button> <span class="note" id="rst"></span></div>
-   <p class="note">기본은 요청을 올려 두면 Claude가 한 시간 안에 짜서 드라이브에 저장합니다. 급할 때만 '즉시 받기'(API).</p>
+   <div class="rgo"><button class="btn" id="rgo" hidden>코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" hidden>즉시 받기</button> <span class="note" id="rst"></span></div>
    <div id="rsteps"></div><div id="rout"></div>`;
   $$('#rp .chip,#rpu .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
   $('#rgo').onclick=()=>recommend(false);$('#rnow').onclick=()=>recommend(true);
@@ -747,9 +749,9 @@ function showSet(x){S.curSet=x;lastCourses=x.courses||[];drawCourses(lastCourses
   const o=$('#rgo');if(o){o.textContent='새로 요청하기';o.onclick=()=>recommend(false,true)}}
 function saveSet(){const x=S.curSet;if(!x||x.cand)return;x.courses=lastCourses;put('crs_'+x.id,{json:JSON.stringify(x)})}
 function drawSaved(){const box=$('#rsaved');if(!box)return;const v=$('#rr')?$('#rr').value:'';
-  const hit=savedFor(v),rest=(S.courseSets||[]).filter(x=>!hit.includes(x)).slice(0,6);
-  const wait=(S.courseReqs||[]).map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
-  if(!hit.length&&!rest.length&&!wait){box.innerHTML='';return}
+  const hit=savedFor(v),rest=(S.courseSets||[]).filter(x=>!hit.includes(x)).slice(0,20);
+  const wait=[].map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
+  if(!hit.length&&!rest.length&&!wait){box.innerHTML='<p class="note">아직 들어온 코스가 없어요. \'코스 추천\' 대화에서 마음에 든 코스를 넣어 달라고 하면 여기에 생깁니다.</p>';return}
   box.innerHTML=(wait?`<div class="field"><label>Claude가 짜는 중</label><ul class="note">${wait}</ul></div>`:'')+(hit.length||rest.length?`<div class="field"><label>${hit.length?'이 지역에서 저장해 둔 코스':'저장해 둔 코스'}</label><div class="chips"></div></div>`:'');
   if(!hit.length&&!rest.length)return;
   const ch=$('.chips',box);
@@ -921,7 +923,7 @@ function renderFlow(c,i){
   const box=$('#cdetail .cflow');if(!box)return;const col=CCOL[i%5],N=nightsOf(c);let n=0,h='';
   for(const dy of c.days||[]){const ss=dy.stops||[];
     h+=`<div class="drow"><div class="dlab"><b>${dy.day}일차</b>${dy.title?`<span>${esc(dy.title)}</span>`:''}</div><div class="flow">`;
-    ss.forEach((s,k)=>{
+    ss.forEach((s,k)=>{if(s.kind==='stay'&&dy.day<=N&&stayFor(c,dy.day))return;
       if(k){const m=+s.leg_min||+s.drive_min||0,km=+s.leg_km||0;
         h+=`<div class="road${m>120?' over':''}" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${m?minTxt(m):'이동'}</b><small>${km?km+'km':s.leg_min?'':'어림'}</small></div>`}
       h+=`<div class="fc" style="--d:${n*.05}s" data-fly="${esc(s.name)}" data-ll="${+s.lat||''},${+s.lng||''}"><div class="ph" style="${bgOf(s.img,col)}"><b class="no">${k+1}</b>${s.img?'':`<i class="ini">${esc(String(s.name||'').slice(0,1))}</i>`}</div><div class="fb"><h5>${esc(s.name||'')}</h5>${s.note?`<p>${esc(s.note)}</p>`:''}</div></div>`;n++});
@@ -931,12 +933,13 @@ function renderFlow(c,i){
         h+=`<div class="fc stayc" style="--d:${n*.05}s" data-ll="${+st.lat||''},${+st.lng||''}"><div class="ph" style="${bgOf(st.image,'#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>${esc(st.name)}</h5><p>${esc([rateTxt(st),st.kind,st.price||(st.dist_m!=null?'마지막 장소에서 '+(Math.round(st.dist_m/100)/10)+'km':'')].filter(Boolean).join(' · '))}</p><button class="again2" data-alt="${si}">다시 추천</button></div></div>`}
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
+    h+=`</div>`;
     {const legs=[];let prev=dy.day===1?((c.cond&&(c.cond.from||c.cond.from_))?c.cond.from||c.cond.from_:'집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');
       ss.forEach((s,k)=>{const m=k?(+s.leg_min||+s.drive_min||0):(+s.drive_min||0);if(m>0&&!(k===0&&s.kind==='home'))legs.push({m,a:prev,b:s.name});prev=s.name});
       const sl=(c.stayLeg||{})[dy.day],stn=(stayFor(c,dy.day)||{}).name;if(dy.day<=N&&sl&&sl.min&&stn)legs.push({m:+sl.min,a:prev,b:stn});
       const tot=+dy.drive_total||legs.reduce((a,x)=>a+x.m,0),mx=+dy.max_leg||Math.max(0,...legs.map(x=>x.m));
       if(legs.length)h+=`<ul class="legs">${legs.map(x=>`<li class="${x.m>120?'over':''}">↓ 차로 ${minTxt(x.m)} · ${esc(x.a)} → ${esc(x.b)}${x.m>120?' (2시간 넘음)':''}</li>`).join('')}<li class="sum ${tot>240?'over':''}">이날 운전 ${minTxt(tot)}${tot>240?' — 하루 4시간 넘음':' · 하루 4시간 안'}${mx>120?' · 2시간 넘는 구간 있음':''}</li></ul>`}
-    h+=`</div><div class="alts"></div></div>`}
+    h+=`<div class="alts"></div></div>`}
   box.innerHTML=h;
   $$('.fc[data-ll]',box).forEach(e=>e.onclick=ev=>{if(ev.target.closest('button'))return;const [a,b]=e.dataset.ll.split(',').map(Number);if(a)map.flyTo([a,b],13,{duration:.8})});
   $$('[data-alt]',box).forEach(b=>b.onclick=()=>altStays(c,+b.dataset.alt,$('.alts',b.closest('.drow')),()=>{renderFlow(c,i);drawRoute(c,i,false)}));
@@ -991,7 +994,7 @@ async function rateStays(list){
       const v=(+o.scale||5)>5?(+o.rating)/((+o.scale)/5):+o.rating;x.rating=Math.round(v*10)/10;x.rating_n=+o.count||0;x.rating_src=String(o.src||'').slice(0,10)}}catch(e){console.warn('평점 찾기 실패',e)}
   return list;
 }
-const rateTxt=x=>{if(!x||!x.rating)return '';const n=x.rating_n||x.reviews||0;return `★${x.rating}${n?` (${x.rating_src?x.rating_src+' ':''}${Number(n).toLocaleString()})`:''}`};
+const rateTxt=x=>{if(!x||!x.rating)return '';if(+x.rating>5)x={...x,rating:Math.round(x.rating/2*10)/10};const n=x.rating_n||x.reviews||0;return `★${x.rating}${n?` (${x.rating_src?x.rating_src+' ':''}${Number(n).toLocaleString()})`:''}`};
 /* 평점으로 고르기: 평점 확인된 곳 중 4.0 아래는 빼고, 높은 순(리뷰 30건 미만은 1점 깎아 뒤로). 평점 모르는 곳은 맨 뒤 */
 const byRate=list=>list.filter(x=>!x.rating||x.rating>=RATE_MIN).map(x=>({x,k:x.rating?x.rating-(x.rating_n&&x.rating_n<30?1:0):0})).sort((a,b)=>b.k-a.k).map(o=>o.x);
 async function pickStays(anchor,exclude,want){

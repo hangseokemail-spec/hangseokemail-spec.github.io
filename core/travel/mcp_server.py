@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.3.6'
+NAME, VERSION = 'seoks-travel', '2.4.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -1035,6 +1035,8 @@ def _course_file(k, v):
 
 
 ROUTINE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server', 'routine.json')
+# 12/18 석스님 결정: 코스 추천은 앱에서 빼고 '코스 추천' 대화(스레드)에서만 — 앱 요청으로 예약 작업을 깨우지 않는다(코드는 남김)
+ROUTINE_ON = False
 _fired = {}
 _tries = {}
 # 예약 작업의 지침 칸이 짧아도 되게, 깨울 때 할 일을 통째로 함께 보낸다(12/18 석스님이 API로 깨우는 예약 작업을 새로 만듦)
@@ -1047,6 +1049,8 @@ ROUTINE_HOWTO = """[여행 코스 요청 <id>] 석스님 「우리 가족 여행
 
 def _refire_pending(docs):
     """결과가 70분 넘게 안 온 요청은 다시 깨운다(요청마다 세 번까지)."""
+    if not ROUTINE_ON:
+        return
     now = time.time()
     for k, v in list((docs or {}).items()):
         if not k.startswith('crq_'):
@@ -1262,7 +1266,7 @@ def app_write(handler, method, path):
             _store_write(d)
             if k.startswith(('crs_', 'crq_')):
                 _course_file(k, d.get(k))
-            if k.startswith('crq_') and method == 'PUT':
+            if k.startswith('crq_') and method == 'PUT' and ROUTINE_ON:
                 threading.Thread(target=_fire_routine, args=(k[4:], d.get(k)), daemon=True).start()
         except ToolError as e:
             handler._send(503, {'error': e.code, 'message': str(e)}); return True
