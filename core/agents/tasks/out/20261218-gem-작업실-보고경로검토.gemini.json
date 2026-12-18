@@ -1,0 +1,131 @@
+{
+ "id": "20261218-gem-작업실-보고경로검토",
+ "to": "gemini",
+ "title": "작업실 보고 경로·상태 로직 독립 검토(네온)",
+ "model": "agy:gemini-4-neon-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "started": "2026-12-18T21:31:57+09:00",
+ "finished": "2026-12-18T21:34:48+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "작업 디렉터리에 저장소 사본 파일이 없고 터미널 실행도 제한되어, 지시문에 명시된 구조·경로·경계 조건을 바탕으로 보고 누락 지점을 구조 분석했다([추정] 표기 및 보수적 confidence 적용). 가장 치명적인 누락 경로는 공유 IP 60회/시간 제한, 90초 deliver와 2분 서버 갱신 간 시차 역행, 중복 글 거절의 하트비트 차단, 끝 보고 누락 및 시간대 혼용이다.",
+  "items": [
+   {
+    "where": "core/workroom/order_api.py:beat_check, core/radar/qa_api.py:do_GET",
+    "issue": "60회/시간 IP 제한이 공유 NAT(집·학교)·서버 루프백·리버스 프록시 환경에서 정상 보고를 대량 차단한다. [추정] qa_api.py가 프록시 헤더 없이 client_address[0]만 키로 쓰면 모든 외부 에이전트 요청이 프록시 단일 IP로 합산되어 분당 1회 수준에서 429로 드롭된다.",
+    "repro": "계정 A·B 다중 Claude Code 세션, 서버 실행기, 텔레그램 중계가 동시에 보고해 1시간 60회를 넘기거나, Nginx/Cloudflare 뒤에서 여러 세션이 동시 POST/GET을 보낼 때",
+    "suggest": "서버 로컬 및 유효 토큰(헤더·서명 쿼리) 요청은 IP 제한을 면제·완화하고, 외부 제한은 신뢰 프록시 헤더 파싱 후 (IP, who) 복합 버킷으로 분리하며 429 응답에 Retry-After를 명시한다.",
+    "severity": "high",
+    "confidence": 78
+   },
+   {
+    "where": "core/workroom/order_api.py:_beats_into, core/workroom/build_state.py, workroom/wr.js",
+    "issue": "_beats_into의 완료 전달(deliver) 유지 시간 90초가 서버 베이스 상태 재빌드 주기 2분(120초)보다 짧아, 완료 beat가 90초에 사라진 뒤 아직 갱신 안 된 베이스 상태의 '진행 중'이 다시 덮어씌워지는 상태 역행이 발생한다. 또한 2분 미만으로 끝난 실행기 일감은 스냅샷 사이에서 누락될 수 있다.",
+    "repro": "build_state.py 실행 직후 작업이 완료되면 t+90초~t+120초 사이에 화면(8초 갱신)이 완료→진행 중으로 되돌아가거나, 40초 만에 끝난 req→out 일감이 2분 스냅샷에 안 잡힐 때",
+    "suggest": "deliver 유지 시간을 서버 갱신 주기의 2배 이상(최소 240~300초)으로 늘리고, qa_api.py 조회 시점에 live beats뿐 아니라 now/*.json과 최근 out/ 완료 이력도 mtime 캐시로 즉시 병합하며 응답에 Cache-Control: no-store와 단조 증가 버전을 포함한다.",
+    "severity": "high",
+    "confidence": 78
+   },
+   {
+    "where": "core/workroom/order_api.py:beat_check",
+    "issue": "[추정] 키와 글이 같은 보고를 무조건 거절하면, 장시간 작업 중 생존을 알리는 하트비트(동일 문구 재전송)나 정기 작업의 반복 문구, phase만 바뀐 동일 문구까지 차단되어 타임스탬프가 갱신되지 않고 작업 중인 계정이 휴게실로 밀려난다.",
+    "repro": "세션이 20분 작업 중 5분마다 같은 text로 중간 보고를 보내거나, 실행기가 같은 text로 start→done을 보낼 때",
+    "suggest": "중복 검사 키에 phase를 포함하고, 짧은 연타 창(5~10초) 이후 들어온 동일 (key, phase, text)는 거절 대신 기존 항목의 ts만 갱신(heartbeat/touch)하고 200 OK를 반환한다.",
+    "severity": "high",
+    "confidence": 72
+   },
+   {
+    "where": "core/workroom/order_api.py:_bk, core/workroom/order_api.py:_beats_into, workroom/wr.js:syncClones",
+    "issue": "[추정] _bk가 who만으로 키를 잡으면 같은 계정의 다중 프로젝트가 서로 덮어쓰고, project나 now/<작업>.json 파일명만으로 키를 잡으면 같은 프로젝트를 보는 다른 계정(예: astra·gem)이 서로 덮어쓴다. 또한 start와 done의 project 문자열이 조금 다르거나 비어 BEAT_GUESS에 의존하면 done이 원 항목을 닫지 못해 syncClones 분신이 잔류한다.",
+    "repro": "계정 A가 두 터미널에서 서로 다른 프로젝트를 동시에 작업하거나, 두 계정이 같은 프로젝트를 동시 검토할 때, 또는 runner wr_beat가 who 없이 now/<작업>.json을 쓸 때",
+    "suggest": "_bk를 (정규화 who, 정규화 project, 선택 session_id) 복합 키로 통일하고 now 파일명도 now/<who>__<task>.json으로 분리한다. done 수신 시 정확히 일치하는 프로젝트가 없으면 해당 who의 가장 최근 열린 항목 중 같은 방(BEAT_GUESS) 항목을 닫는 폴백을 둔다.",
+    "severity": "high",
+    "confidence": 65
+   },
+   {
+    "where": "core/workroom/order_api.py:_beats_into, workroom/wr.js:fresh, core/workroom/build_state.py",
+    "issue": "[추정] 세션 강제 종료·망각으로 끝 보고(done)가 안 올 때 휴게실 전환 TTL이 단일 값이면, 길게 잡을수록 좀비가 남고 짧게 잡을수록 정상 장기 작업이 휴게실로 오인 이동된다. 특히 blocked/오류 상태까지 같은 TTL로 휴게실로 치우면 장애를 놓친다.",
+    "repro": "Claude Code 세션이 컨텍스트 초과·단절로 done 없이 종료되거나, 셸 없는 채팅에서 start GET URL만 열고 끝냈거나, 25분짜리 무중간보고 작업을 돌릴 때",
+    "suggest": "phase별 차등 만료를 적용한다(working은 10~15분 무소식 시 stale 흐림 표시→30분 시 휴게실, blocked/error는 2~6시간 또는 새 start/done까지 유지, done은 5~10분 최근 이력 표시). build_state.py는 오래된 req/ 파일의 실제 러너 PID·로그 mtime을 확인해 죽은 작업은 blocked로 전환한다.",
+    "severity": "high",
+    "confidence": 68
+   },
+   {
+    "where": "core/workroom/order_api.py, core/workroom/build_state.py, workroom/wr.js:fresh",
+    "issue": "[추정] 5개 경로(curl, 웹 GET, 서버 Python, 텔레그램 중계, 러너)가 UTC(Z), KST(+09:00), 오프셋 없는 naive ISO를 섞어 쓰면 Python 비교 시 TypeError로 항목이 통째로 스킵되거나, KST 브라우저의 JS Date.parse가 오프셋 없는 UTC를 KST로 오인해 9시간 과거로 계산함으로써 wr.js:fresh가 방금 온 보고를 즉시 만료 처리한다.",
+    "repro": "한 경로가 datetime.utcnow().isoformat() 같은 naive UTC를 저장하고 KST 환경 브라우저의 wr.js가 이를 파싱하거나, build_state.py가 aware/naive datetime을 함께 정렬할 때",
+    "suggest": "모든 경로와 저장 포맷에 정수 UTC epoch ms(ts_ms)와 Z 접미사 RFC3339 문자열을 병행 저장하고, 공통 파서에서 naive 문자열에 명시적 기준 시간대를 강제 부여하며 +5분 초과 미래 시각은 클램프 및 경고 로그를 남긴다.",
+    "severity": "high",
+    "confidence": 66
+   },
+   {
+    "where": "core/radar/qa_api.py:do_GET, core/workroom/order_api.py, core/workroom/order_bridge.py, core/workroom/assign.py",
+    "issue": "[추정] 경로 2(셸 없는 채팅 GET 보고)는 모델이 한글·&·#·?를 URL 인코딩하지 않아 text가 잘리거나, 중간 CDN/프록시/브라우저가 GET을 캐시해 재보고가 서버에 안 닿거나, 링크 프리페처·robots.txt에 의해 중복/차단될 위험이 크다. 또한 화면 명령 줄이 없어진 상태에서 order_bridge.py·assign.py 관련 엔드포인트가 qa_api.py에 잠금 없이 남아 있으면 외부 위조 보고·상태 오염 경로가 된다.",
+    "repro": "웹 채팅 모델이 text=A&B 확인 #2를 인코딩 없이 GET으로 열거나, 같은 URL을 재호출할 때 캐시가 히트되거나, 미인증 상태로 구 명령/배정 엔드포인트에 접근할 때",
+    "suggest": "GET /api/workroom/beat 응답에 Cache-Control: no-store를 강제하고 프리페치 요청 헤더를 필터링하며 짧은 공유 서명 파라미터를 도입한다. order_bridge.py·assign.py 경로는 사용하지 않는 동안 비활성화하거나 인증 뒤로 닫는다.",
+    "severity": "high",
+    "confidence": 70
+   },
+   {
+    "where": "workroom/roster.json, core/workroom/order_api.py, core/workroom/build_state.py",
+    "issue": "[추정] lead/ca 합치기 등 이름표 별칭 정규화가 5개 경로와 화면 중 일부에만 있으면, 다른 경로가 보낸 별칭(lead, 전략실, neon, 한글명 등)이 roster.json 매칭에 실패해 화면에서 누락된다. 반대로 lead와 ca를 단순 단일 키로 합치면 전략실 작업과 계정 A CLI 작업이 서로의 done으로 상대 상태를 지워 버린다.",
+    "repro": "전략실(lead)과 계정 A CLI(ca)가 동시에 일하다 한쪽이 done을 보내거나, union_relay가 텔레그램 한글 닉네임으로 now/say-<id>.json을 저장할 때",
+    "suggest": "roster.json에 aliases 필드를 단일 진실 원천으로 두고 order_api.py·build_state.py·wr.js가 모두 동일 매핑을 쓰게 하며, 합쳐진 계정(ca) 내부에서는 원본 역할(lead vs ca)을 서브키로 유지해 분신(also)으로 공존시킨다.",
+    "severity": "mid",
+    "confidence": 65
+   },
+   {
+    "where": "core/workroom/build_state.py, union_relay(now/say-<id>.json)",
+    "issue": "[추정] (1) 경로 3에서 실행기가 실패해 *.err.json을 남겼을 때 build_state.py가 이를 blocked/error 상태로 승격하지 않으면 실패 사실이 화면에서 조용히 증발한다. (2) 경로 4에서 union_relay가 대화 탭 '마지막 1줄'만 now/say-<id>.json에 기록하면 직후 석스님이나 다른 동료의 짧은 잡담 한 줄이 에이전트의 작업 보고를 덮어쓰거나 BEAT_GUESS가 엉뚱한 방으로 이동시킨다.",
+    "repro": "실행기 작업이 권한 오류·타임아웃으로 *.err.json을 생성했을 때, 또는 텔레그램 연합 방에서 뮤즈가 작업 보고 후 곧바로 다른 대화가 이어질 때",
+    "suggest": "build_state.py가 *.err.json을 phase=blocked 및 짧은 오류 원인으로 명시 반영하고, union_relay는 방 전체 마지막 1줄이 아니라 발화자별 now/say-<canonical_who>.json으로 분리 저장하며 비작업 단답 메시지는 덮어쓰기에서 제외한다.",
+    "severity": "mid",
+    "confidence": 65
+   },
+   {
+    "where": "core/workroom/build_state.py, core/workroom/order_api.py, core/workroom/beat.py",
+    "issue": "[추정] qa_api.py(웹 데몬), build_state.py(크론), union_relay, runner wr_beat, beat.py가 서로 다른 사용자/umask로 now/*.json과 beats 저장 파일을 읽고 쓰면 PermissionError로 일부 경로의 파일이 무시되거나, 비원자적 덮어쓰기 도중 읽기가 겹쳐 JSONDecodeError로 전체 오버레이가 빠진다.",
+    "repro": "대화형 셸의 beat.py나 별도 데몬이 0600 권한으로 now/*.json을 생성해 build_state.py가 못 읽거나, POST 쓰기와 GET 읽기가 동시에 겹칠 때",
+    "suggest": "작업실 상태 디렉터리에 공용 그룹·setgid(2775)·UMask=0002를 강제하고, 모든 JSON 저장을 같은 디렉터리 임시파일→fsync→chmod 0664→os.replace 원자 교체와 fcntl.flock 잠금으로 통일한다.",
+    "severity": "mid",
+    "confidence": 64
+   },
+   {
+    "where": "workroom/wr.js:syncClones, workroom/wr.js:card, workroom/wr.js:fitCards, core/workroom/order_api.py:BEAT_GUESS",
+    "issue": "[추정] 지도(syncClones)와 카드(card·fitCards)가 also 분신 처리·fresh 필터·roster 미등록 필터를 각각 따로 적용하거나, fitCards가 높이 초과 줄을 조용히 자르면 지도 위 캐릭터 수와 방 카드 줄 수가 어긋난다. BEAT_GUESS가 3×3 방 목록에 없는 ID를 반환해도 한쪽에서만 누락될 수 있다.",
+    "repro": "한 방에 여러 에이전트·분신이 몰려 fitCards가 오버플로를 잘라내거나, roster.json에 없는 who 또는 매핑 안 된 방 ID가 상태에 들어올 때",
+    "suggest": "렌더링 전에 방별 정규 뷰모델 배열을 한 번만 생성해 syncClones와 card가 동일한 배열을 소비하도록 통합하고, fitCards 절단 시 '+N건 더 있음' 배지를 표시하며 BEAT_GUESS 결과를 9개 유효 방 화이트리스트로 강제 제한한다.",
+    "severity": "mid",
+    "confidence": 62
+   },
+   {
+    "where": "core/workroom/beat.py",
+    "issue": "[추정] 경로 1(스킬→curl POST 또는 beat.py --push)에서 qa_api.py 재시작이나 순간 네트워크 오류가 나면 재시도·로컬 폴백 없이 실패가 무시되어 start 또는 done 보고가 영구 유실된다.",
+    "repro": "서버 데몬 재기동 또는 일시적 502/타임아웃 중 세션이 beat.py를 호출할 때",
+    "suggest": "beat.py에 짧은 타임아웃(3초)과 2회 지수 백오프 재시도를 넣고, 서버 내부 실행 환경에서 HTTP 전송이 실패하면 로컬 now/spool-<who>-<ts>.json에 기록해 build_state.py가 회수하도록 폴백을 둔다.",
+    "severity": "low",
+    "confidence": 60
+   }
+  ],
+  "fallbacks": [
+   {
+    "how": "1) 로컬·서버 수동 보고 대체 훅 및 프로세스 감시자(Passive Observer): Claude Code(계정 A·B)의 공식 Hooks(UserPromptSubmit·PostToolUse·Stop·SessionEnd)에 beat.py를 직접 연결하고, 서버·로컬 경량 감시자가 실행 프로세스·세션 로그 mtime·작업 디렉터리를 감시해 세션이 보고를 잊거나 급사해도 자동으로 start/working/done을 전송한다.",
+    "pros": "모델의 기억이나 스킬 호출에 의존하지 않아 보고 누락과 좀비 상태가 거의 사라지며, 작업 디렉터리 기반으로 다중 프로젝트 구분이 정확하고 추가 토큰 비용이 0이다.",
+    "cons": "계정 A·B를 쓰는 각 머신에 훅·감시 스크립트 초기 설치가 필요하며, 셸이 없는 웹 전용 채팅(수노 등)에는 적용할 수 없다."
+   },
+   {
+    "how": "2) 활동 흔적 역추적 대리 에이전트(Proxy Auditor) + 웹 세션 경량 브리지: 자체 보고가 끊긴 계정이나 셸 없는 웹 채팅(수노 등)은 결과물이 모이는 2차 채널(GitHub 커밋·PR·이슈, 허브 core/signal 편지함, 텔레그램 연합 방 대화 로그)을 서버의 주기 수집기가 2~5분마다 읽어 kind='inferred'(추정) beat로 보충한다. 웹 전용 도구는 석스님 브라우저의 경량 확장(탭 제목·도메인·활성 시각만 전송)을 선택 연동한다.",
+    "pros": "셸·curl이 없는 웹 채팅(수노 등)과 보고 지침을 따르지 않는 외부 계정까지 한 지도에 포괄할 수 있으며, kind='inferred' 구분으로 명시적 자체 보고를 덮어쓰지 않는다.",
+    "cons": "외부에 흔적이 남기 전에는 2~5분 지연이 생기고, 브라우저 확장은 석스님 PC가 켜져 있을 때만 동작하며 대상 웹 UI 변경 시 소소한 유지보수가 필요하다."
+   },
+   {
+    "how": "3) 서버 중앙 리스(Lease)·대조 보정기(Reconciler): build_state.py(또는 별도 보정 루프)가 수동 보고만 기다리지 않고, 모든 working beat에 짧은 리스(10~15분)를 부여해 미갱신 시 stale→휴게실로 자동 강등하며, req/ 대기 일감은 실제 러너 PID·로그 mtime·*.err.json과 대조해 비정상 종료를 즉시 blocked로 보정한다.",
+    "pros": "외부 인증이나 추가 클라이언트 설치 없이 현재 서버 코드 안에서 즉시 구현 가능하며, 끝 보고 누락·실행기 급사·좀비 고착 문제를 구조적으로 차단한다.",
+    "cons": "처음부터 start 보고 자체가 오지 않은 완전히 미등록된 세션은 감지하지 못하므로 1번·2번 방안과 조합해야 빈틈이 없다."
+   }
+  ]
+ }
+}
