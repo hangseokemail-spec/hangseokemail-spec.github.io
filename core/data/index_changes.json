@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-18T05:32+09:00",
+ "made": "2026-12-18T13:17+09:00",
  "_설명": "지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.",
  "items": [
   {
@@ -300,20 +300,6 @@
    "tickers": []
   },
   {
-   "id": "ix:c61d926f5d10",
-   "index": "S&P MidCap 400",
-   "indexes": [
-    "S&P MidCap 400"
-   ],
-   "tier": "minor",
-   "kind": "편입",
-   "title": "Paycom Software stock enters S&P MidCap 400 on December 2",
-   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPT2tCODVEUWlBeGJxb2FFMm5CMGVvSUxuNjlCWWx2MHRIWVJONzdMV3hqbnQ4Z1lta0hHM2MwMXZOVnBvOG10ZDNEVGlOSmpzUWdKOEVyLXZibkNXZnNUWFM2SWxHLWY5M1VVRXdIaVpTMXljdjBIY1lMUmhvd1VUSFV6dG1XaHFBZm5kZEo1U0s5TURNUVE3NWFGcFVJTnFRV1BCaWFCdE5ONTM3b2NPOHM1bGhEb1JVZEVobg?oc=5",
-   "src": "AD HOC NEWS",
-   "pub": "2026-12-15T09:42+09:00",
-   "tickers": []
-  },
-  {
    "id": "ix:cfa083c4de2f",
    "index": "Nasdaq-100",
    "indexes": [
@@ -560,8 +546,8 @@
    "tier": "minor",
    "kind": "편입",
    "title": "Corvex Joins the Russell 2000 and Russell 3000 Indexes",
-   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQX0s0ZlFWd04tZEJsUmwtbjJwWjZLTVdjRlBHajhxRVZKYUdHa0VsOS03Q0cwb3VhNFR5RHhhMWZHSHdxeGpmLWstbll2RS0tSHZKcVctZVZMMS1PNFBtb0J4NE8zQmlFS2s4dUc5cnF0Y0o1WFh3X3hNSUxtTmpQdVhMZ1F4U1I3bTJVYVBOeE52cThRMnJjR09XRXpSSUtoUzR5U3pxd2Q4bFpnNzJr?oc=5",
-   "src": "PR Newswire",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPcll6NVJyVmFfUU1uWTU2ZnNRUVZzZ0ctUE9wb2FHalY5VHNEQ1pHamRNUmtGMXNtYlREOVhjSVhuYUc2NEdOWm1OM2gtMl9icDQyc2J3bkFyb2dKVXlwZjhtMk1uUnJ2QmMxbXVmNFJ1NElPZVo5c0Z4TEFIUEtUNXBvQXgzWWVnTlN5Z04zMGFldnhISjFWaEQ3UDBFT0xZdnNkNC1tNjhfcnphcEpESlUzLVA3UQ?oc=5",
+   "src": "TradingView",
    "pub": "2026-12-14T21:30+09:00",
    "tickers": []
   },
@@ -602,9 +588,9 @@
    "tier": "minor",
    "kind": "편입",
    "title": "AleAnna, Inc. Announces Inclusion in the Russell 2000® and Russell 3000® Indexes",
-   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUHRzcVppbGN2VWxEd0I3X1RZRUNVWmNyc1BzZ3NXVXRKbm1fR1M5b0lvb1pBUEROb3FqMlVZT1JHOE51Q2RaUnpHc3hLV3gwS0xuSmYxMWpoYXl1Y2lWWUxYWldjQzJlT3N0eEVKZktXYTZ0b3huTDVoVnltSGFZZklHSG5OZ2I5RS10MjBmUjNYamU4d0N6MlNOSUM1dU8tYjlKNUcwMWE3S05VeXpOQlY1M0gwWkwtY0hVcXVET0FZMTdieDRGdXY3MkRvNE5WR0k0Znl4WHdlUzRDeDNnVFViTVLSAeoBQVVfeXFMUERiOFpYbFcxMlVsY2U5NjVHR3U4a1FSX2pfNTJIRndpWHk2ci1wcENXYXk1a21xYTNtWkxmdmNwWldTbWFwWVNiVkl2aGYtTUUycGcwSzlQYko0MnFfUVVJWjZYNkpfWEkxYUlCcWlNSmVWV2ZiX0Q1MS1EaWRrMU81ZGJYNjBBWnhNUTlvQ1YxMWp1ajdTOWZkYTQ0eEJSZ0VQWGdaSzB4R2hFUWhXSl8tTGlQMDZsTXNSbmZXWnMzZHMya2dFZHVzNEg5a2ljX0xVdkFqQjI5T2M1ZFNTR1Q0R2pWTmR4VEhR?oc=5",
-   "src": "The Manila Times",
-   "pub": "2026-12-14T20:24+09:00",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOaWMta1ZsalJBdjhkb052a3hnaVMzUWFGQU5EVUtRakN6XzZyNG14dlQ0Zmw1ejhrUmkyY05ZNmVRNTdVRUtkS0Q4Ulk0RWE5UjJhUGJGdzBZMTlMMXpHS0V3VTRodGxiMmJmbzVWeFE0Ujl5bVZQdVNMZ0FQM09TR0RIS0x4TWVRNk56N0hCckRfLTBua3dHS3N6QkdPQUprMjdkc2drTQ?oc=5",
+   "src": "Yahoo Finance",
+   "pub": "2026-12-14T20:20+09:00",
    "tickers": []
   },
   {
@@ -690,55 +676,27 @@
    "src": "EBC Financial Group",
    "pub": "2026-12-14T13:19+09:00",
    "tickers": []
-  },
-  {
-   "id": "ix:e56f2bfe0f42",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "편출",
-   "title": "CoreWeave exits the Nasdaq 100 after six months as Anthropic fast-tracks in: what changes",
-   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOcThBY2xucFdOcUZ2RlAxZjNaMFFZTlQ5WGJuejMyV3g1MUJOdFpRVVFOVjRDbzlZMWJZaU5RMWFwZzZXUmR1empCZDBFdGZ5YVNDZTRNRTFaV0U2T3Rkcll0SDdRSFNqT2hUd25Sc1dqUHhjU1hhd1pNVlVtb0NMZGpkNjMyRjJ5WTFQdDRRQnFZRHZXZU9hUUZVNktZcnp4WWdkWEVNcUVleTYtNWtoWDEtanpfM2E4eTBCZkY1eTZIUUk?oc=5",
-   "src": "investingLive",
-   "pub": "2026-12-14T11:38+09:00",
-   "tickers": []
-  },
-  {
-   "id": "ix:0078cc2fe08d",
-   "index": "Nasdaq-100",
-   "indexes": [
-    "Nasdaq-100"
-   ],
-   "tier": "major",
-   "kind": "정기 변경",
-   "title": "Anthropic to enter Nasdaq 100, CoreWeave exit in index reshuffle",
-   "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE8wOUtoeTgydFhoR1pqbjlmZzF1RWlGbl9mVlA5OXVjbVc5ZHpUNHpSRDBrX3RVVEJtUndDVHdhMnZSaUdVQTRUcG5DNWhRb0Ew?oc=5",
-   "src": "The Edge Malaysia",
-   "pub": "2026-12-14T07:52+09:00",
-   "tickers": []
   }
  ],
  "status": {
-  "at": "2026-12-18T05:32+09:00",
+  "at": "2026-12-18T13:17+09:00",
   "ok": true,
   "raw": 315,
   "calls": {
-   "google": 13,
+   "google": 11,
    "PR Newswire": 1,
    "GlobeNewswire": 1
   },
   "src": {
    "gn:\"set to join S&P 500\"": 9,
    "gn:\"S&P 500\" index changes": 63,
-   "gn:\"join the S&P 500\"": 9,
-   "gn:\"Nasdaq-100\" annual reconstitution": 16,
+   "gn:\"join the S&P 500\"": 8,
+   "gn:\"Nasdaq-100\" annual reconstitution": 14,
    "gn:\"added to the Nasdaq-100\"": 10,
-   "gn:\"join the Nasdaq-100\"": 38,
+   "gn:\"join the Nasdaq-100\"": 36,
    "gn:\"Dow Jones Industrial Average\" change join replace": 5,
-   "gn:Russell reconstitution": 14,
-   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 8,
+   "gn:Russell reconstitution": 15,
+   "gn:\"S&P MidCap 400\" \"S&P SmallCap 600\" join": 12,
    "gn:\"S&P Dow Jones Indices\" site:prnewswire.com": 3,
    "gn:Nasdaq-100 site:globenewswire.com": 100,
    "PR Newswire": 20,
