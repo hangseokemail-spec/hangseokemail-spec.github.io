@@ -1,13 +1,26 @@
 {
- "at": "2026-12-18T06:27:52+09:00",
+ "at": "2026-12-18T09:52:47+09:00",
  "mode": "auto",
  "cards": [
   {
    "key": "2026-12-17-MU",
-   "failed": true
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0337,
+   "sec": 102.1
   }
  ],
  "stop": "",
- "day_usd": 0.0,
- "month_usd": 13.363
+ "day_usd": 0.048,
+ "month_usd": 13.411,
+ "summary": {
+  "cards": 1,
+  "quote_pass": 1.0,
+  "usd_per_card": 0.034,
+  "sec_per_card": 102.1
+ }
 }
