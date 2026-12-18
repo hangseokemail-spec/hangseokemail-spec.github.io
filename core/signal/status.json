@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-12T23:28:30+09:00",
+ "updated": "2026-12-18T18:23:33+09:00",
  "letters": {
-  "core/signal/seoks/inbox/20261201-1110-공지-융합운영.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-12-01T11:13:11+09:00"
-  },
-  "core/signal/seoks/inbox/20261201-2035-hq-리포트함일원화.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-12-01T20:29:28+09:00"
-  },
   "core/signal/seoks/inbox/20261202-1225-hq-회신-late_fix넓힘.md": {
    "app": "seoks",
    "status": "next-regular",
@@ -202,6 +192,16 @@
    "app": "videdit",
    "status": "next-regular",
    "at": "2026-12-07T20:43:53+09:00"
+  },
+  "core/signal/workroom/inbox/20261218-1815-hq-회신-계정B전달.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-18T18:23:33+09:00"
+  },
+  "core/signal/workroom/inbox/20261218-1817-b-작업실보고-설치끝.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-18T18:23:33+09:00"
   }
  }
 }
