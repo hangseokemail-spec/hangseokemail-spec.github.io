@@ -305,3 +305,22 @@ button,input,select{font:inherit;color:inherit}
 .rc .ro .av{width:22px;height:22px;flex:0 0 22px;background-size:264px 22px;background-position:-132px 0;margin-top:0}
 .rc .rh .rpic{width:22px!important;height:22px!important}
 .rc{gap:3px;padding:5px 8px}
+/* 12/18 아이디어 모음 — 막힘 단계·주특기 맞춤·끝 폭죽 */
+.ch .hand{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:20px;line-height:1;pointer-events:none;display:none;filter:drop-shadow(0 2px 2px #0003)}
+.ch.w1 .hand,.ch.w2 .hand,.ch.w3 .hand{display:block;animation:wrHand 1.6s ease-in-out infinite}
+.ch.w2 .tag{background:#fff4d6}
+.ch.w3 .tag{background:#d65a5a;color:#fff;border-color:#a83b3b}
+.ch.w3 .hand{font-size:24px;animation-duration:.9s}
+@keyframes wrHand{0%,100%{transform:translate(-50%,0) rotate(-8deg)}50%{transform:translate(-50%,-5px) rotate(8deg)}}
+.ch.fit .tag::before{content:"✦";margin-right:3px;color:#e8a13a}
+.tile.alarm{box-shadow:0 0 0 3px #f08a8a,0 0 26px 6px #e0505566,0 6px 0 #c9b494;animation:wrAlarm 2.4s ease-in-out infinite}
+@keyframes wrAlarm{50%{box-shadow:0 0 0 3px #f6b0b0,0 0 10px 2px #e0505533,0 6px 0 #c9b494}}
+.num.long b{font-size:16px;letter-spacing:-.03em;line-height:1.55}
+.num.alarm{background:#fdeaea}
+.num.alarm span{color:#b84040;font-weight:700}
+.bfit{flex:none;font-size:12.5px;color:var(--mute);padding:3px 10px;border-radius:99px;background:#fbf3e2}
+.bfit:empty{display:none}
+.bfit b{color:#c98a1e;font-weight:800}
+.fitm{font-style:normal;font-weight:800;color:#c98a1e;margin-left:4px}
+.wtime{color:#b84040;font-weight:700}
+@media (prefers-reduced-motion:reduce){.ch .hand,.tile.alarm{animation:none}}

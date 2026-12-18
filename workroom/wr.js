@@ -106,10 +106,10 @@ const IDLE_FUN = ['wave', 'read', 'talk', 'joy', 'cocoa', 'stretch', 'dance', 'c
 const hueCss = m => m.hue ? `filter:hue-rotate(${m.hue}deg);` : '';
 const av = (m, cls = 'av') => `<span class="${cls}" style="background-image:url(${spriteUrl(m)});${hueCss(m)}"></span>`;
 function makeChar(m) {
-  const d = el('div', 'ch'), sp = el('div', 'sp'), tag = el('div', 'tag', null, esc(m.name)), zz = el('div', 'zz', null, 'z'), bub = el('div', 'bub'); bub.dataset.textfit = 'off';
+  const d = el('div', 'ch'), sp = el('div', 'sp'), tag = el('div', 'tag', null, esc(m.name)), zz = el('div', 'zz', null, 'z'), bub = el('div', 'bub'), hand = el('div', 'hand'); bub.dataset.textfit = 'off'; hand.dataset.textfit = 'off';
   sp.style.backgroundImage = `url(${spriteUrl(m)})`; if (m.hue) sp.style.filter = `hue-rotate(${m.hue}deg)`;
-  d.append(bub, sp, tag, zz); d.hidden = true; map.append(d);
-  const c = { m, el: d, sp, bub, say: 0, x: GATE.x, y: GATE.y, dir: 1, pose: 'idle', t: Math.random() * 3, path: [], room: null, seat: null, blink: 2 + Math.random() * 4, st: { state: 'off' }, dest: null };
+  d.append(bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
+  const c = { m, el: d, sp, bub, hand, say: 0, x: GATE.x, y: GATE.y, dir: 1, pose: 'idle', t: Math.random() * 3, path: [], room: null, seat: null, blink: 2 + Math.random() * 4, st: { state: 'off' }, dest: null };
   d.addEventListener('click', e => { e.stopPropagation(); if (c.room) openMon(c.room, m.id); });
   chars[m.id] = c; return c;
 }
@@ -209,6 +209,7 @@ function fx(c, prev, st, room) {
   const startW = st.state === 'work' && (prev.state !== 'work' || prev.task !== st.task);
   const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
   if (startW && RM[room]) { fly('doc', GATE.x, GATE.y - 20, doorX(RM[room]), ty(RM[room].r) + T * .5); c.carry = 'papers'; }
+  if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(doorX(RM[c.room]), ty(RM[c.room].r) + T * .45, 14);
   if (doneW && c.room && RM[c.room]) { fly('box', doorX(RM[c.room]), ty(RM[c.room].r) + T * .5, GATE.x, GATE.y - 10); c.carry = st.state === 'deliver' ? 'carry' : null; }
 }
 function fly(kind, x0, y0, x1, y1) {
@@ -218,12 +219,21 @@ function fly(kind, x0, y0, x1, y1) {
   setTimeout(() => { f.classList.add('land'); }, 1500);
   setTimeout(() => f.remove(), 2300);
 }
+/* 12/18 아이디어 모음(깃허브 officepals·cubicle·pixtuoid + GPT·네온·그록 협의):
+   ① 막힘은 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼)
+   ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
+const waitMin = st => st.state === 'wait' ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
+const waitLv = st => { const m = waitMin(st); return m < 0 ? 0 : m < 5 ? 1 : m < 20 ? 2 : 3; };
+const HAND = ['', '✋', '💧', '💢'];
+const isFit = c => c.st.state === 'work' && !!c.st.kind && (c.m.good || []).includes(c.st.kind);
 function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
   const room = roomOf(c, st);
   const pose = poseOf(c, st);
-  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '');
+  const wl = waitLv(st);
+  c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
+  c.hand.textContent = HAND[wl];
   if (prev && c.dest && c.dest.room === room) { c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
@@ -321,7 +331,7 @@ function fitCards() {
 function renderCards() {
   $('#colL').innerHTML = ORDER_L.map(card).join('');
   fitCards();
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); }
+  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
 /* 오른쪽 한눈판 — 첫 시안의 숫자 카드·네 칸 판·작업실 대화 */
@@ -331,13 +341,14 @@ function renderSide() {
   const steps = P.flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
   const done = steps.filter(x => x.s === 'done').length;
   const stuck = steps.filter(x => x.s === 'stuck').length;
+  const longW = Math.max(0, ...all.map(c => waitMin(c.st)));
   $('#nums').innerHTML = [
     ['w', cnt(c => ['work', 'deliver'].includes(c.st.state)), '일 중'],
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', cnt(c => c.st.state === 'wait') + stuck, '막힘·대기'],
+    ['x', cnt(c => c.st.state === 'wait') + stuck, longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
     ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '끝'],
-  ].map(([k, n, t]) => `<div class="num ${k}"><b>${n}</b><span>${t}</span></div>`).join('');
+  ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 4 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
   const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
   K[3].reverse();
@@ -396,7 +407,9 @@ function renderMon() {
       <div class="tk">${esc(st.task || (s === 'sleep' ? '쉬면서 다음 일을 기다립니다' : '지금 맡은 일이 없습니다'))}</div>
       <dl class="kv">
         ${st.project ? `<dt>프로젝트</dt><dd>${esc(st.project)}</dd>` : ''}
-        ${st.kind && KNAME[st.kind] ? `<dt>하는 일</dt><dd>${KNAME[st.kind]}${st.why ? ' — ' + esc(st.why) : ''}</dd>` : ''}
+        ${st.kind && KNAME[st.kind] ? `<dt>하는 일</dt><dd>${KNAME[st.kind]}${isFit(c) ? ' <em class="fitm">✦ 주특기</em>' : ''}${st.why ? ' — ' + esc(st.why) : ''}</dd>` : ''}
+        ${c.m.goodT ? `<dt>주특기</dt><dd>${esc(c.m.goodT)}</dd>` : ''}
+        ${s === 'wait' ? `<dt>막힌 지</dt><dd class="wtime">${HAND[waitLv(st)]} ${dur(st.since || st.last)}${st.waiting_on ? ' — ' + esc(st.waiting_on) + ' 기다림' : ''}</dd>` : ''}
         ${st.repo || st.files?.length ? `<dt>코드</dt><dd><code>${esc(st.repo || '')}</code> ${(st.files || []).map(f => `<code>${esc(f)}</code>`).join(' ')}</dd>` : ''}
         <dt>마지막 소식</dt><dd>${st.last ? ago(st.last) + (st.live ? ' — 지금 실행기에서 돌고 있음' : '') : '아직 기록 없음 — 이 계정이 일하면 바로 뜹니다'}</dd>
         ${st.since ? `<dt>언제부터</dt><dd>${ago(st.since)} (${dur(st.since)})</dd>` : ''}
@@ -409,7 +422,7 @@ function renderMon() {
       ${steps ? `<div class="stp">${steps}</div>` : ''}
       <div class="mbtn2"><button type="button" class="ask" data-id="${c.m.id}">이 동료에게 시키기</button></div>
     </div>`;
-  }).join('') : '<div class="mempty">이 방에는 지금 아무도 없습니다. 아래 명령 칸에 일을 적으면 대장이 맞는 동료를 이 방으로 보냅니다.</div>';
+  }).join('') : '<div class="mempty">이 방에는 지금 아무도 없습니다. 일이 들어오면 맞는 동료가 이 방으로 걸어옵니다.</div>';
   const ids = new Set(occ.map(c => c.m.id));
   const ev = mergedEvents().filter(e => ids.has(e.who)).slice(0, 8);
   $('#mlog').innerHTML = '<h3>이 방 최근 활동</h3>' + (ev.length ? ev.map(e => `<div class="lg"><s>${ago(e.at)}</s><b>${esc(chars[e.who]?.m.name || e.who)}</b>${esc(e.text)}</div>`).join('') : '<div class="lg">아직 기록이 없습니다.</div>');
@@ -682,9 +695,9 @@ function addMember(j, arrive) {
   }
   return c;
 }
-function burst(x, y) {
+function burst(x, y, n = 26) {
   const C = ['#e8775a', '#f2c14e', '#4fae7b', '#7a6ee0', '#3a9bd1'];
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < n; i++) {
     const b = el('div', 'burst', { left: x + 'px', top: y + 'px', background: C[i % 5] }); map.append(b);
     const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 80;
     b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 40}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => b.remove();
@@ -767,6 +780,9 @@ gate();
 function renderBar() {
   const all = REAL(), L = all.find(c => c.m.leader);
   $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(L.m.name)}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+  const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
+  $('#bfit').innerHTML = W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '';
+  $('#bfit').title = W.length ? W.map(c => `${c.m.name}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
     const g = all.filter(c => c.m.team === k); if (!g.length) return '';

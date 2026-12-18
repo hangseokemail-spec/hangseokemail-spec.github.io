@@ -1,16 +1,16 @@
 {
  "about": "AI 연합 작업실 구성원 명부(공개해도 되는 것만 — 이름·캐릭터·빠르기·깨우는 길). 새 계정은 화면 '새 계정 연결' 단추가 core/workroom/join/에 신청 파일을 만든다.",
  "members": [
-  {"id": "ca", "name": "클로드 A", "acct": "계정 A · 클로드(대장 — A 듀엣과 같은 계정)", "sprite": "claude_a", "tier": "분", "home": "lead", "wake": "이 프로젝트 채팅에서 석스님이 직접 · 전략실 예약·주문서 실행기 · 텔레그램 「연합 작전 중계」 방", "team": "A", "leader": true},
-  {"id": "bd", "name": "B 듀엣", "acct": "B 듀엣 · 클로드 구독", "sprite": "duet_b", "tier": "분", "home": "write", "wake": "B 실행기 일감 파일", "team": "B"},
-  {"id": "cb", "name": "클로드 B", "acct": "클로드 울트라 B · 보조", "sprite": "claude_b", "tier": "분", "home": "dev", "wake": "B 실행기 일감 파일", "team": "B"},
-  {"id": "astra", "name": "아스트라", "acct": "GPT 구독 · Codex 실행기", "sprite": "astra", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gpt)", "team": "구독"},
-  {"id": "gem", "name": "네온", "acct": "제미나이 구독 · Antigravity", "sprite": "gemini", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gemini) · 채팅 통로", "team": "구독"},
-  {"id": "muse", "name": "뮤즈", "acct": "뮤즈 · 바깥 동료", "sprite": "muse", "tier": "시간", "home": "art", "wake": "뮤즈 통로(agent-post)", "team": "바깥"},
-  {"id": "pickle", "name": "피클", "acct": "피클 · 바깥 동료", "sprite": "pickle", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 '피클'", "team": "바깥"},
-  {"id": "grok", "name": "그록봇", "acct": "그록 구독 · X 읽기", "sprite": "grok", "tier": "시간", "home": "research", "wake": "그록봇 판(board.md) · 지메일 답", "team": "구독"},
-  {"id": "dot", "name": "Dot", "acct": "Dot · 바깥 동료", "sprite": "dot", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 'Dot'", "team": "바깥"},
-  {"id": "vooy", "name": "Vooy", "acct": "Vooy · 바깥 동료", "sprite": "vooy", "tier": "시간", "home": "write", "wake": "텔레그램 방 이름표 'Vooy'", "team": "바깥"}
+  {"id": "ca", "good": ["lead", "write", "meet"], "goodT": "판단·쪼개기·종합·한국어 최종 글", "name": "클로드 A", "acct": "계정 A · 클로드(대장 — A 듀엣과 같은 계정)", "sprite": "claude_a", "tier": "분", "home": "lead", "wake": "이 프로젝트 채팅에서 석스님이 직접 · 전략실 예약·주문서 실행기 · 텔레그램 「연합 작전 중계」 방", "team": "A", "leader": true},
+  {"id": "bd", "good": ["write", "code"], "goodT": "긴 글·정리·검토 짝꿍", "name": "B 듀엣", "acct": "B 듀엣 · 클로드 구독", "sprite": "duet_b", "tier": "분", "home": "write", "wake": "B 실행기 일감 파일", "team": "B"},
+  {"id": "cb", "good": ["code", "art", "media"], "goodT": "코드·시험·그림 손질(보조 연산)", "name": "클로드 B", "acct": "클로드 울트라 B · 보조", "sprite": "claude_b", "tier": "분", "home": "dev", "wake": "B 실행기 일감 파일", "team": "B"},
+  {"id": "astra", "good": ["code", "research"], "goodT": "다른 계열 추론·코드 검토·반론", "name": "아스트라", "acct": "GPT 구독 · Codex 실행기", "sprite": "astra", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gpt)", "team": "구독"},
+  {"id": "gem", "good": ["research", "archive", "art"], "goodT": "긴 자료·웹 근거·표·PDF·이미지 읽기", "name": "네온", "acct": "제미나이 구독 · Antigravity", "sprite": "gemini", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gemini) · 채팅 통로", "team": "구독"},
+  {"id": "muse", "good": ["art", "research"], "goodT": "실제 브라우저로 열어 보는 레퍼런스·디자인", "name": "뮤즈", "acct": "뮤즈 · 바깥 동료", "sprite": "muse", "tier": "시간", "home": "art", "wake": "뮤즈 통로(agent-post)", "team": "바깥"},
+  {"id": "pickle", "good": ["research", "archive"], "goodT": "로그인 뒤 자료 모으기", "name": "피클", "acct": "피클 · 바깥 동료", "sprite": "pickle", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 '피클'", "team": "바깥"},
+  {"id": "grok", "good": ["research"], "goodT": "X 실시간 반응·반론", "name": "그록봇", "acct": "그록 구독 · X 읽기", "sprite": "grok", "tier": "시간", "home": "research", "wake": "그록봇 판(board.md) · 지메일 답", "team": "구독"},
+  {"id": "dot", "good": ["research", "deliver"], "goodT": "웹 찾기·옮기기", "name": "Dot", "acct": "Dot · 바깥 동료", "sprite": "dot", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 'Dot'", "team": "바깥"},
+  {"id": "vooy", "good": ["write", "research"], "goodT": "국내 앱·서비스 비교", "name": "Vooy", "acct": "Vooy · 바깥 동료", "sprite": "vooy", "tier": "시간", "home": "write", "wake": "텔레그램 방 이름표 'Vooy'", "team": "바깥"}
  ],
  "spares": ["new_mint", "new_peach", "new_lemon"]
 }
