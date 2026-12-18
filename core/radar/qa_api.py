@@ -876,6 +876,16 @@ def serve(store, port, allow_origin, gate=None, vault=None):
 
         def _workroom(self, path, method):
             """/api/workroom/* — AI 작업실 명령 칸(core/workroom/order_api.py). 잠금 풀린 기기만, 자료 폴더에만 씀."""
+            if method == 'POST' and path.rstrip('/').endswith('/workroom/beat') and WORKROOM is not None:
+                # 잠금 없는 한 줄 보고(모든 계정·세션) — order_api.beat가 이름표·글자 수·키 모양·IP당 횟수를 거른다
+                n = min(int(self.headers.get('Content-Length') or 0), 2000)
+                try:
+                    body = json.loads(self.rfile.read(n).decode('utf-8', 'replace') or '{}') or {}
+                    return self._send(200, WORKROOM.beat(store.L, body, self.headers.get('X-Radar-Client-IP') or self.client_address[0]))
+                except WORKROOM.Reject as e:
+                    return self._send(400, {'ok': False, 'error': str(e)})
+                except Exception as e:  # noqa: BLE001
+                    return self._send(400, {'ok': False, 'error': f'받지 못함({type(e).__name__})'})
             if gate is None or not self._authed():
                 return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
             if WORKROOM is None:

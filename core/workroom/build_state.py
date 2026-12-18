@@ -158,6 +158,9 @@ def main():
         m = re.match(r'(.+)\.(gpt|gemini|claude)\.(md|json)$', b)
         if m:
             outs[(m.group(1), m.group(2))] = f
+        m = re.match(r'(.+)\.(gpt|gemini|claude)\.err\.json$', b)   # 실패도 끝난 것(12/18 네온이 몇 시간 '일하는 중'으로 남던 탓)
+        if m:
+            outs.setdefault((m.group(1), m.group(2)), f)
     def one_task(f, r, rid, mid):
         title = (r.get('title') or rid).strip()
         done_f = outs.get((rid, {'astra': 'gpt', 'gem': 'gemini'}[mid]))
@@ -166,12 +169,13 @@ def main():
         if done_f:
             d = load(done_f) if done_f.endswith('.json') else None
             t_done = parse_t((d or {}).get('finished')) or git_time(hub, os.path.relpath(done_f, hub)) or t_req
+        failed = bool(done_f and done_f.endswith('.err.json'))
         latest = t_done or t_req
         if not latest or latest < since:
             return
         pname = proj_of(rid + ' ' + title)
         p = projects.setdefault(pname, {'name': pname, 'steps': []})
-        p['steps'].append({'t': title, 's': 'done' if done_f else 'doing', 'who': mid, 'at': (latest or NOW).isoformat(timespec='minutes')})
+        p['steps'].append({'t': title, 's': 'stuck' if failed else 'done' if done_f else 'doing', 'who': mid, 'at': (latest or NOW).isoformat(timespec='minutes')})
         if not done_f:
             tmo = int(r.get('timeout_min') or 30)
             stale = t_req and t_req.hour == 0 and t_req.minute == 0  # 날짜만 아는 일감
@@ -185,10 +189,10 @@ def main():
                     rec['since'] = t_req.isoformat(timespec='minutes')
                 busy(mid, rec)
         elif t_done and NOW - t_done < timedelta(minutes=20):
-            busy(mid, {'state': 'rest', 'kind': 'rest', 'task': '방금 끝냄 — ' + title, 'project': pname,
+            busy(mid, {'state': 'rest', 'kind': 'rest', 'task': ('못 함(실패) — ' if failed else '방금 끝냄 — ') + title, 'project': pname,
                        'since': t_done.isoformat(timespec='minutes'), 'src': '일감 통로 out/' + rid, 'rid': rid, '_t': t_done})
         if t_done and t_done >= since:
-            events.append({'at': t_done.isoformat(timespec='minutes'), 'who': mid, 'text': '끝냄 — ' + title})
+            events.append({'at': t_done.isoformat(timespec='minutes'), 'who': mid, 'text': ('실패 — ' if failed else '끝냄 — ') + title})
 
     TASKS = sorted(glob.glob(os.path.join(T, 'req', '*.json')))
     for f in TASKS:

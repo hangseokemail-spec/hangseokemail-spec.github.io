@@ -7,6 +7,8 @@
   GET  /api/workroom/orders                         최근 명령 12개(상태: 접수 → 대장에게 전달 → 대장 깨움) + 프로젝트별 대장
   POST /api/workroom/lead {project, lead}           프로젝트 대장 정하기(자료 폴더 workroom/leads.json)
   GET  /api/workroom/state                          실행기 workroom-state가 만든 작업실 상태(자료 폴더 workroom/state.json)
+  POST /api/workroom/beat {who, phase, text, project?, kind?}  ★ 잠금 없음 — 어느 계정·세션이든 일 한 줄(12/18 석스님 "모든 계정의 모든 프로젝트가 다 보고")
+       이름표(명부 id)·글자 수·키 모양 거르기·IP당 시간 60번. 자료 폴더 workroom/now/beat-*.json에만, 화면엔 잠금 뒤에서만 보임.
 
 이 모듈은 자료 폴더(/srv/seoks/state/radar-data)에만 쓴다. 비공개 장부로 옮기고 대장을 깨우는 일은
 실행기 작업 workroom-order(core/workroom/order_bridge.py, 1~2분)가 한다. 명령 글은 공개 허브에 쓰지 않는다.
@@ -230,6 +232,7 @@ def overlay(L, st):
                   'src': '연합 장부 대화 탭 — ' + (kind or '말') + (' → ' + b['to'] if b.get('to') else '')})
         for k in ('ask', 'asker', 'result'):
             m.pop(k, None)
+    _beats_into(L, st, nowt)
     for mid, m in mem.items():
         if not m.get('last') and m.get('since'):
             m['last'] = m['since']
@@ -239,6 +242,97 @@ def overlay(L, st):
     st['updated'] = nowt.isoformat(timespec='seconds')
     st['live'] = True
     return st
+
+
+BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy'}
+BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
+BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead'}
+BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|password|비밀번호\s*[:=])', re.I)
+_hits = {}
+
+
+def beat(L, body, ip=''):
+    """잠금 없는 한 줄 받기. 세션은 비밀값 없이 curl 한 번으로 보고한다."""
+    now = datetime.now(KST)
+    k = (ip or '-', now.strftime('%Y%m%d%H'))
+    _hits[k] = _hits.get(k, 0) + 1
+    if len(_hits) > 500:
+        _hits.clear()
+    if _hits[k] > 60:
+        raise Reject('한 시간에 너무 많이 보냄')
+    who = str(body.get('who') or '').strip().lower()
+    ph = str(body.get('phase') or '').strip().lower()
+    if who not in BEAT_IDS:
+        raise Reject('모르는 이름표: ' + ' '.join(sorted(BEAT_IDS)) + ' 중 하나')
+    if ph not in BEAT_PH:
+        raise Reject('phase는 start·doing·done·wait')
+    text = _clean(body.get('text'), 140)
+    proj = _clean(body.get('project'), 40)
+    res = _clean(body.get('result'), 300)
+    if not text:
+        raise Reject('text(할 일 한 줄)가 비었음')
+    if any(BEAT_BAD.search(x) for x in (text, proj, res)):
+        raise Reject('키·비밀번호로 보이는 글은 받지 않음')
+    kind = str(body.get('kind') or '').strip().lower()
+    kind = kind if kind in BEAT_KIND else ('rest' if ph == 'done' else 'code')
+    slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or 'etc'
+    d = _dir(L, 'now')
+    names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
+    for f in names[:-80]:   # 오래된 것 정리
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+    rec = {'phase': 'beat', 'who': who, 'step': ph, 'state': BEAT_PH[ph], 'kind': kind, 'task': text,
+           'project': proj, 'result': res, 'at': now.isoformat(timespec='seconds'),
+           'ttl_h': 2 if ph != 'done' else 0.5}
+    _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
+    return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at']}
+
+
+def _beats_into(L, st, nowt):
+    """now/beat-*.json을 화면 상태에 얹는다: 사람별 가장 새 줄 + 프로젝트 탭·일감 칸 + 대화 줄."""
+    mem, ev = st['members'], st['events']
+    plist = st.setdefault('projects', [])
+    pid = {p.get('name'): p for p in plist}
+    latest = {}
+    for f in glob.glob(os.path.join(_dir(L, 'now'), 'beat-*.json')):
+        b = _load(f, None) or {}
+        t = _ts(b.get('at'))
+        if not t or b.get('who') not in BEAT_IDS:
+            continue
+        age = (nowt - t).total_seconds()
+        if age > 24 * 3600:
+            continue
+        if age < 15 * 60:
+            ev.append({'at': t.isoformat(timespec='minutes'), 'who': b['who'],
+                       'text': {'start': '시작', 'doing': '진행', 'done': '끝냄', 'wait': '막힘'}.get(b.get('step'), '') + ' — '
+                       + ('[' + b['project'] + '] ' if b.get('project') else '') + b.get('task', '')})
+        if b.get('project'):
+            p = pid.get(b['project'])
+            if not p:
+                p = {'id': 'b-' + re.sub(r'\W+', '-', b['project']).strip('-').lower(), 'name': b['project'], 'done': 0, 'total': 0, 'doing': 0, 'steps': []}
+                pid[b['project']] = p
+                plist.append(p)
+            s = 'done' if b.get('step') == 'done' else 'stuck' if b.get('step') == 'wait' else 'doing'
+            p['steps'] = (p.get('steps') or [])[-11:] + [{'t': b.get('task', ''), 's': s, 'who': b['who'], 'at': b['at']}]
+            p['total'] = p.get('total', 0) + 1
+            p['done'] = p.get('done', 0) + (s == 'done')
+            p['doing'] = p.get('doing', 0) + (s != 'done')
+        if age < float(b.get('ttl_h') or 2) * 3600 and (b['who'] not in latest or latest[b['who']]['at'] < b['at']):
+            latest[b['who']] = b
+    for who, b in latest.items():
+        m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
+        if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
+            continue
+        for k in ('ask', 'asker', 'doing'):
+            m.pop(k, None)
+        m.update({'state': b['state'], 'kind': b['kind'], 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
+                  'since': b['at'], 'last': max(m.get('last') or '', b['at']), 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
+        if b.get('project'):
+            m['project'] = b['project']
+        if b.get('result'):
+            m['result'] = b['result']
 
 
 def handle(L, method, path, raw):
