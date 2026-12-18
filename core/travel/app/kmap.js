@@ -58,6 +58,7 @@
   class Cluster extends Group{
     constructor(o){super();this.o=o||{};this.extra=[];this._fn=()=>this._redo()}
     addLayer(m){m._parent=this;this.items.push(m);this._later();return this}
+    removeLayer(m){super.removeLayer(m);this._later();return this}
     clearLayers(){this.items.forEach(m=>m._detach());this.items=[];this._clearExtra();return this}
     _clearExtra(){this.extra.forEach(x=>x._detach());this.extra=[]}
     _attach(m){this.map=m;m._onIdle(this._fn);this._redo()}
@@ -95,7 +96,7 @@
     setLatLng(ll){this.ll=toLL(ll);return this}
     setContent(h){this.html=h;return this}
     openOn(map){map.closePopup();const off=this.o.offset||[0,0];
-      this.m=new Marker(this.ll,{interactive:false,z:20,icon:{o:{className:'kpop',html:`<div class="kpop-in" style="position:absolute;left:50%;bottom:${-off[1]}px;transform:translateX(-50%)">${this.html}</div>`,iconSize:[0,0],iconAnchor:[-off[0],0]}}});
+      this.m=new Marker(this.ll,{interactive:false,z:20,icon:{o:{className:'kpop',html:`<div class="kpop-in" style="pointer-events:auto;position:absolute;left:50%;bottom:${-off[1]}px;transform:translateX(-50%)">${this.html}</div>`,iconSize:[0,0],iconAnchor:[-off[0],0]}}});
       this.m._attach(map._k);map._pop=this;return this}
     _close(){if(this.m)this.m._detach();this.m=null}
   }

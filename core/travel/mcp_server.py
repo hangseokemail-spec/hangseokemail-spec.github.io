@@ -18,13 +18,13 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.0.2'
+NAME, VERSION = 'seoks-travel', '2.0.3'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
 KAKAO_LOCAL = 'https://dapi.kakao.com/v2/local/search/keyword.json'
 KAKAO_NAVI = 'https://apis-navi.kakaomobility.com/v1/directions'
-AGODA_DEFAULT = 'http://affiliateapi7643.agoda.com/affiliateservice/lt_v1'   # Affiliate Lite API V2.0 문서의 주소(https는 담당자 요청)
+AGODA_DEFAULT = 'https://affiliateapi7643.agoda.com/affiliateservice/lt_v1'   # Affiliate Lite API V2.0 문서의 주소(https는 담당자 요청)
 AGODA_SORT = ['Recommended', 'PriceAsc', 'PriceDesc', 'StarRatingDesc', 'StarRatingAsc', 'AllGuestsReviewScore',
               'BusinessTravellerReviewScore', 'CouplesReviewScore', 'SoloTravllersReviewScore', 'FamiliesWithYoungReviewScore',
               'FamiliesWithTeenReviewScore', 'GroupsReviewScore']
@@ -430,6 +430,8 @@ def tool_agoda_rates(a):
         raise ToolError('bad_input', 'city_id(아고다 도시 번호)나 hotel_ids(아고다 숙소 번호) 가운데 하나가 필요합니다.')
     spend('agoda')
     url = key('AGODA_ENDPOINT') or AGODA_DEFAULT
+    if not url.startswith('https://'):
+        raise ToolError('insecure', '아고다 주소가 https가 아니라 키를 보내지 않았습니다(AGODA_ENDPOINT를 https로).')
     h = {'Authorization': key('AGODA_SITE_ID') + ':' + key('AGODA_API_KEY'), 'Content-Type': 'application/json',
          'Accept-Encoding': 'gzip'}
     status, data, raw = http_json(url, h, timeout=20, body=json.dumps({'criteria': crit}).encode())
@@ -634,9 +636,14 @@ def _store_path():
 def _store_read():
     try:
         with open(_store_path(), encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
+            d = json.load(f)
+    except FileNotFoundError:
         return {}
+    except (OSError, ValueError):
+        raise ToolError('store_broken', '기록 파일을 읽지 못했습니다(백업에서 되살려야 함)')
+    if not isinstance(d, dict):
+        raise ToolError('store_broken', '기록 파일 모양이 이상합니다')
+    return d
 
 
 def _store_write(d):
@@ -685,11 +692,24 @@ def _ai_call(prompt, tier, web):
         raise ToolError('no_key', '서버에 Claude API 키가 없습니다')
     with _lock:
         day = dt.datetime.now(KST).strftime('%Y-%m-%d')
+        cp = os.path.join(_appdir(), 'ai_count.json')
+        if not _ai['day']:
+            try:
+                with open(cp) as f:
+                    _ai.update(json.load(f))
+            except (OSError, ValueError):
+                pass
         if _ai['day'] != day:
             _ai.update(day=day, n=0)
         if _ai['n'] >= AI_DAY_CAP:
             raise ToolError('rate_limited', f'오늘 추천 상한({AI_DAY_CAP}번)을 다 썼습니다. 내일 다시 해 주세요')
         _ai['n'] += 1
+        try:
+            with open(cp + '.tmp', 'w') as f:
+                json.dump({'day': _ai['day'], 'n': _ai['n']}, f)
+            os.replace(cp + '.tmp', cp)
+        except OSError:
+            pass
     body = {'model': AI_MODEL, 'max_tokens': 16000,
             'output_config': {'effort': 'medium' if tier == 'complex' else 'low'},
             'fallbacks': 'default',
@@ -708,17 +728,20 @@ def _ai_call(prompt, tier, web):
                     b.pop('fallbacks', None)
                 else:
                     h['anthropic-beta'] = 'server-side-fallback-2026-07-01'
-                texts, stop = [], ''
+                texts, stop, acc = [], '', []
                 for _ in range(4):   # 웹 검색이 길면 pause_turn — 받은 데까지 이어서 다시
                     req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(b).encode(), method='POST', headers=h)
                     with urllib.request.urlopen(req, timeout=280) as r:
                         res = json.loads(r.read().decode())
                     stop = res.get('stop_reason') or ''
-                    if stop == 'pause_turn':
-                        b['messages'] = b['messages'][:1] + [{'role': 'assistant', 'content': res.get('content') or []}]
+                    acc += res.get('content') or []
+                    if stop == 'pause_turn':   # 받은 것 전부를 그대로 돌려줘 이어 쓰게
+                        b['messages'] = b['messages'][:1] + [{'role': 'assistant', 'content': acc}]
                         continue
-                    texts = [x.get('text', '') for x in (res.get('content') or []) if x.get('type') == 'text']
+                    texts = [x.get('text', '') for x in acc if x.get('type') == 'text']
                     break
+                if stop == 'pause_turn':
+                    raise ToolError('ai_error', '검색이 길어 답을 끝내지 못했습니다. 한 번 더 눌러 주세요')
                 if stop == 'refusal':
                     raise ToolError('refusal', 'Claude가 이 요청에 답하지 않았습니다')
                 return ''.join(texts), stop == 'max_tokens'
@@ -735,8 +758,8 @@ def _ai_call(prompt, tier, web):
                     plain = True
                     continue
                 break
-            except urllib.error.URLError:
-                raise ToolError('ai_error', 'Claude API에 닿지 못했습니다')
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+                raise ToolError('ai_error', 'Claude API 답을 받지 못했습니다(시간 초과·끊김)')
         if i < len(keys) - 1 and (getattr(last, 'code', 0) in (401, 402, 403, 429, 529) or 'usage limit' in why.lower()):
             continue
         if getattr(last, 'code', 0) == 429:
@@ -819,8 +842,12 @@ def app_get(handler, path):
     if path == '/api/store':
         if not _authed(handler):
             handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
-        with _store_lock:
-            handler._send(200, {'docs': _store_read()})
+        try:
+            with _store_lock:
+                docs = _store_read()
+        except ToolError as e:
+            handler._send(503, {'error': e.code, 'message': str(e)}); return True
+        handler._send(200, {'docs': docs})
         return True
     return False
 
@@ -865,7 +892,9 @@ def app_write(handler, method, path):
             a = {}
         old, new = str(a.get('old') or ''), str(a.get('pw') or '')
         g = _gate()
-        if g and not (_authed(handler) and _pw_ok(old, g)):
+        if not g:
+            handler._send(503, {'error': 'no_gate', 'message': '비밀번호 기록이 서버에 아직 없습니다.'}); return True
+        if not (_authed(handler) and _pw_ok(old, g)):
             _fail.setdefault(ip, []).append(time.time())
             handler._send(403, {'error': 'wrong', 'message': '지금 비밀번호가 맞지 않습니다.'}); return True
         if len(new) < 4:
@@ -893,21 +922,26 @@ def app_write(handler, method, path):
         k = urllib.parse.unquote(path[len('/api/store/'):])
         if not re.fullmatch(r'[A-Za-z0-9_\-]{1,80}', k) or k == 'gate':
             handler._send(400, {'error': 'bad key'}); return True
-        with _store_lock:
+        if method == 'PUT':
+            try:
+                v_in = json.loads(_body(handler, 2_000_000) or b'null')
+            except ValueError:
+                v_in = None
+        try:
+          with _store_lock:
             d = _store_read()
             if method == 'DELETE':
                 d.pop(k, None)
             elif method == 'PUT':
-                try:
-                    v = json.loads(_body(handler, 2_000_000) or b'null')
-                except ValueError:
-                    v = None
+                v = v_in
                 if not isinstance(v, dict):
                     handler._send(400, {'error': 'bad body'}); return True
                 d[k] = v
             else:
                 handler._send(405, {'error': 'method'}); return True
             _store_write(d)
+        except ToolError as e:
+            handler._send(503, {'error': e.code, 'message': str(e)}); return True
         handler._send(200, {'ok': True}); return True
     if method != 'POST':
         handler._send(405, {'error': 'method'}); return True
@@ -919,11 +953,17 @@ def app_write(handler, method, path):
         with open(os.path.join(_appdir(), 'up', name), 'wb') as f:
             f.write(raw)
         handler._send(200, {'url': '/up/' + name}); return True
+    if int(handler.headers.get('Content-Length') or 0) > 200_000:
+        handler._send(413, {'error': 'too_big', 'message': '요청이 너무 큽니다'}); return True
     try:
         a = json.loads(_body(handler, 200_000) or b'{}')
     except ValueError:
         handler._send(400, {'error': 'bad body'}); return True
+    if not isinstance(a, dict):
+        handler._send(400, {'error': 'bad body'}); return True
     if path == '/api/ai':
+        if not str(a.get('prompt') or '').strip():
+            handler._send(400, {'error': 'empty', 'message': '물을 내용이 비었습니다'}); return True
         try:
             text, cut = _ai_call(str(a.get('prompt') or ''), a.get('tier') or 'default', bool(a.get('web')))
             handler._send(200, {'text': text, 'truncated': cut})
