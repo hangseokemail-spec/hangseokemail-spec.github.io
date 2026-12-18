@@ -283,8 +283,9 @@ def beat(L, body, ip=''):
     now = datetime.now(KST)
     k = (ip or '-', now.strftime('%Y%m%d%H'))
     _hits[k] = _hits.get(k, 0) + 1
-    if len(_hits) > 500:
-        _hits.clear()
+    if len(_hits) > 500:   # 지난 시간 것만 지움(지금 칸은 남김)
+        for kk in [x for x in _hits if x[1] != k[1]]:
+            _hits.pop(kk, None)
     if _hits[k] > 900:   # 계정 A 세션들은 같은 바깥 IP로 나올 수 있어 넉넉히(자동 고리 포함)
         raise Reject('한 시간에 너무 많이 보냄')
     who = str(body.get('who') or '').strip().lower()
@@ -314,7 +315,8 @@ def beat(L, body, ip=''):
             os.remove(f)
         except OSError:
             pass
-    rec = {'phase': 'beat', 'who': who, 'step': ph, 'state': BEAT_PH[ph], 'kind': kind, 'task': text,
+    state = 'meet' if kind == 'meet' and ph in ('start', 'doing') else BEAT_PH[ph]   # 회의는 회의 상태로
+    rec = {'phase': 'beat', 'who': who, 'step': ph, 'state': state, 'kind': kind, 'task': text,
            'project': proj, 'result': res, 'at': now.isoformat(timespec='seconds'),
            'ttl_h': (0.5 if auto else 2) if ph != 'done' else 0.5, 'auto': auto, 'sid': sid}
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
@@ -413,7 +415,7 @@ def _beats_into(L, st, nowt):
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: x['at'])
         b = act[-1] if act else max(bs, key=lambda x: x['at'])
-        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at']} for x in reversed(act[:-1])]
+        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at'], 'last': x['at'], 'state': x['state']} for x in reversed(act[:-1])]
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
@@ -423,7 +425,7 @@ def _beats_into(L, st, nowt):
         if b.get('step') == 'done' and (nowt - _ts(b['at'])).total_seconds() < 90:
             st_now = 'deliver'   # 끝내면 결과를 창구에 내려놓고(90초) 곧장 휴게실로
         m.update({'state': st_now, 'kind': 'deliver' if st_now == 'deliver' else _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
-                  'since': b['at'], 'last': max(m.get('last') or '', b['at']), 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
+                  'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
         if also:

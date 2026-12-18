@@ -179,7 +179,7 @@ function tickChar(c, dt) {
 function arrive(c) {
   const d = c.dest; c.run = false; c.carry = null;
   if (!d) return;
-  if (!d.room) { c.el.hidden = true; c.room = null; return; }
+  if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } c.el.hidden = true; return; }
   c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1;
   if (c.pending) { const p = c.pending; c.pending = null; go(c, p); }
 }
@@ -280,10 +280,12 @@ const REAL = () => Object.values(chars).filter(c => !c.m.clone);
 function syncClones(instant) {
   const want = {};
   for (const c of REAL()) {
-    if (!['work', 'meet'].includes(c.st.state)) continue;
-    (c.st.also || []).slice(0, 3).forEach(a => {
+    if (!['work', 'meet', 'wait'].includes(c.st.state)) continue;
+    (c.st.also || []).slice(0, 6).forEach(a => {
       const cid = c.m.id + '~' + (a.project || a.task || '').slice(0, 24);
-      want[cid] = { c, st: { state: 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, src: c.m.name + '의 동시 진행 일' } };
+      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, src: c.m.name + '의 동시 진행 일' });
+      if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
+      want[cid] = { c, st };
     });
   }
   for (const cid in want) {
@@ -543,8 +545,9 @@ async function pullOrders() {
   } catch (e) { /* 서버 길이 아직이면 기기 기록으로 */ }
   await flushOut(); renderLast(); renderSide();
 }
+const MONITOR_ONLY = true;
 async function flushOut() {
-  const q = jget(OB); if (!q.length || LOCAL || demo) return;
+  const q = jget(OB); if (!q.length || LOCAL || demo || MONITOR_ONLY) return;   // 12/18 모니터링 전용 — 기기에 남은 옛 명령을 보내지 않음
   const left = [];
   for (const o of q) { try { await api('order', o); } catch (e) { left.push(o); } }
   jset(OB, left);
@@ -609,7 +612,7 @@ let seenEv = null;
    마지막 소식에서 일 30분(실행기가 지금 돌린다고 한 일은 4시간)·회의 30분·배달 10분·답 기다림 60분이 지나면 쉬는 중. */
 const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
 function fresh(st) {
-  const lim = st.state === 'work' && st.live ? 240 : STALE[st.state];
+  const lim = st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240 : STALE[st.state];   // 세션 보고는 자동 고리가 5분마다 살아 있음을 보내므로 30분
   const t = st.last || st.since;
   if (!lim || !t || data?.source === 'demo') return st;
   const min = (Date.now() - new Date(t)) / 60000;
@@ -635,6 +638,7 @@ async function poll(first) {
   if (demo) return;
   const d = await loadState();
   if (d) { lastReal = d; applyData(d, first); }
+  else if (lastReal) applyData(lastReal, false);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
   else if (first) setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다');
   renderSrc();
 }

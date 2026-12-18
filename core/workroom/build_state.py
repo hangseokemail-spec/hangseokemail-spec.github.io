@@ -176,7 +176,8 @@ def main():
             return
         pname = proj_of(rid + ' ' + title)
         p = projects.setdefault(pname, {'name': pname, 'steps': []})
-        p['steps'].append({'t': title, 's': 'stuck' if failed else 'done' if done_f else 'doing', 'who': mid, 'at': (latest or NOW).isoformat(timespec='minutes')})
+        p['steps'].append({'t': ('못 함(실패) — ' if failed else '') + title, 's': 'done' if done_f else 'doing',   # 실패도 끝 칸(남은 일에 안 셈 — 아스트라 검토)
+                           'who': mid, 'at': (latest or NOW).isoformat(timespec='minutes')})
         if not done_f:
             tmo = int(r.get('timeout_min') or 30)
             stale = t_req and t_req.hour == 0 and t_req.minute == 0  # 날짜만 아는 일감
@@ -213,6 +214,14 @@ def main():
         if t and t >= since:
             events.append({'at': t.isoformat(timespec='minutes'), 'who': 'gem', 'text': '채팅 통로로 받음 — ' + (v.get('title') or k)})
 
+    def gtime(path):   # 그 파일이 마지막으로 바뀐 커밋 시각 — 매번 NOW로 새로 고치면 무소식이 영영 안 걸린다(12/18 아스트라 검토)
+        try:
+            import subprocess
+            t = subprocess.run(['git', '-C', hub, 'log', '-1', '--format=%cI', '--', path], capture_output=True, text=True, timeout=5).stdout.strip()
+            return datetime.fromisoformat(t).astimezone(NOW.tzinfo) if t else NOW
+        except Exception:  # noqa: BLE001
+            return NOW
+
     # 3) 그록봇 판 — '열린 질문' 칸에 남은 것
     bd = os.path.join(hub, 'core', 'agents', 'grokchat', 'board.md')
     try:
@@ -223,7 +232,7 @@ def main():
         if live:
             q = live[-1]
             busy('grok', {'state': 'work', 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
-                          'since': NOW.isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': NOW,
+                          'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd),
                           'ask': (re.search(r'^### ' + re.escape(q[0]) + r'.*?\n(.*?)(?=^### |\Z)', openq, re.M | re.S) or [None, ''])[1].strip()[:2000]})
     except Exception:
         pass
@@ -233,8 +242,9 @@ def main():
     sent, got = ms.get('sent') or {}, ms.get('got') or {}
     pend = [k for k in sent if k not in got]
     if pend:
+        mt = gtime(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'))
         busy('muse', {'state': 'work', 'kind': 'write', 'task': pend[-1], 'project': proj_of(pend[-1]),
-                      'since': NOW.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': NOW})
+                      'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})
 
     # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
     for f in glob.glob(os.path.join(hub, 'core', 'workroom', 'live', '*.json')):
