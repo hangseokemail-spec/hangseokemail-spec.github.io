@@ -143,6 +143,7 @@
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay(결과 `sent.json`) | `core/notify/README.md` |
 | 연합 작전 중계 | 연합 모임 장부 ↔ 텔레그램 방 | 서버 `union-relay`(2분)가 시트 「연합 모임 장부」 대화 탭 새 줄을 방 「연합 작전 중계」로(막힘·끝남 바로, 나머지 30분 묶음, 키·계좌·보유 가림, `core/notify/union_relay.py`) · `union-listen`(2분)이 방의 석스님 글 → 장부 지시서 → 수신기 | `core/notify/README.md` |
 | TipRanks | 컨센서스·목표가·스마트스코어·헤지펀드·내부자 | MCP 커넥터(A basic 월 10회, 호출 1번=1회). A 예약 「TipRanks 주간 수집」(5절) + 보유 실적 뒤 1회 점검, B는 넓은 후보. 결과는 비공개 드라이브 `AI/Seoks App/TipRanks 장부`에만. 평균 목표가가 AI 목표가와 30%p↑ 벌어지면 ⚠ | 드라이브 「TipRanks 운영 규칙·감시 목록」 |
+| **AI 작업실 보고**(12/18) | 모든 세션 → seoks.app/workroom 화면 | ① 자동 고리: 계정 A는 환경 설정 스크립트가 `~/.claude/settings.json`에 고리(요청 시작·5분 살아 있음·끝, `core/workroom/hook.py`), 계정 B는 B 세션 하나가 자기 환경에 `WORKROOM_WHO=cb`+`core/workroom/hook_setup.sh`+허용 호스트 `seoks.app` ② 손 보고: 스킬 seoks-workroom-beat(curl POST) ③ 셸 없는 채팅: GET `/api/workroom/beat?who=&phase=&project=&text=` ④ 차선책: 서버가 허브 최근 25분 Claude-Session 커밋을 '일하는 중'으로 ⑤ 일감 통로 req/out(실패 *.err.json도 끝) ⑥ 텔레그램 방은 union_relay 대화 탭. 세션은 시작 때 `echo "프로젝트 이름" > /tmp/workroom-project`. 일 배분은 명부(`workroom/roster.json` good·goodT, `core/agents/routing.json`) 주특기에 맞는 계정 먼저 | `core/workroom/`, 스킬 seoks-workroom-beat |
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
 - **편지함을 누가 비우나**: Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망 · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.
 - 주문의 `실행:` 칸에는 실제로 그 주문서를 읽는 것만 쓴다(A 실행기 등).
