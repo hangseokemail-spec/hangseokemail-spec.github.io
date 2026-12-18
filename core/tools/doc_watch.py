@@ -158,8 +158,14 @@ def cmd_run(a):
     import claude_api as CA
     m = CA.Meter('hq', 'doc-watch', target=day, bucket='misc')
     m.route = {'rjob': 'doc_watch', 'slot': 'fixed'}
-    raw = CA.call(m, '지침·공지 점검', 'work', [SYS], [user], max_tokens=6000, tries=3, bucket='misc')
-    res = CA.parse_json(raw) or {}
+    # 12/18 22:15 '답이 끊김'으로 3번 실패 → 상한 6000→12000, 그래도 끊기면 시험 초안 없이 짧게 한 번 더(12/19 전략실)
+    raw = CA.call(m, '지침·공지 점검', 'work', [SYS], [user], max_tokens=12000, tries=3, bucket='misc')
+    try:
+        res = CA.parse_json(raw) or {}
+    except ValueError:
+        short = SYS + '\n이번에는 tests를 빈 목록으로 두고, 각 목록 3개 이하·한 줄씩 짧게.'
+        raw = CA.call(m, '지침·공지 점검(짧게)', 'work', [short], [user], max_tokens=6000, tries=2, bucket='misc')
+        res = CA.parse_json(raw) or {}
     cost = {'calls': len(m.calls), 'usd': m.usd}
     os.makedirs(OUT, exist_ok=True)
     json.dump({'date': day, 'made_at': now().isoformat(timespec='minutes'), 'docs': docs, 'missing_paths': miss,
