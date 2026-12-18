@@ -293,7 +293,17 @@ def main():
                 k = hashlib.sha1(f'{title}|{ts}'.encode()).hexdigest()[:16]
                 index.setdefault(k, {'ts': ts, 'lat': g.get('latitude') or None, 'lng': g.get('longitude') or None})
                 index[k].update(src='zip', zip=f['Path'], member=media)
-            return len(index) - n0
+            n = len(index) - n0
+            # 지금까지 색인으로 고른 사진 중 이 압축에 든 것은 바로 꺼내 둔다(나중에 다시 받는 일을 줄임)
+            trips, _ = plan(index)
+            for k in {k for t in trips for k in t['_want']}:
+                v, dst = index.get(k) or {}, os.path.join(out, 'photos', k + '.jpg')
+                if v.get('zip') == f['Path'] and not os.path.exists(dst) and len(os.listdir(os.path.join(out, 'photos'))) < MAX_PHOTOS:
+                    try:
+                        shrink(zf.read(v['member']), dst)
+                    except KeyError:
+                        pass
+            return n
         r = fetch(f, idx)
         if r is not None:
             done.add(sig)
