@@ -8146,6 +8146,38 @@
    "late_ok_min": 180
   },
   {
+   "name": "radar-call-chase",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/15 9-15 * * 2-6",
+    "*/15 0-3 * * 2-6"
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage call --check",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers \"$(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage call)\" --back 0 --no-drive --state \"$RUNNER_ROOT/state/earnings\""
+   ],
+   "timeout_min": 10,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "ALPHAVANTAGE_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "어닝콜 녹취 바로 받기 {kst_date} {kst_hm}(서버 radar-call-chase)"
+   },
+   "where": "server",
+   "mem_mb": 40,
+   "mem_src": "추정",
+   "note": "12/18 18:17 석스님 \"어닝콜 자료 바로바로 반영\"(earnings 편지 20261218-1817): 발표 당일·다음 날 레이더 회사 중 녹취 못 받은 곳만 15분마다 쫓음(core/radar/due_calls.py --stage call). 09시부터 시작해 06~09시 Equibles·ROIC 계정 A 잠금(core/ops/quota.json)은 그대로 지킴. 받으면 radar-api-card(after) → radar-rebuild(after)"
+  },
+  {
    "name": "earnings-import-drive",
    "lane": "signal",
    "priority": 6,
@@ -8229,12 +8261,11 @@
    "priority": 8,
    "repo": "seoks-ledger",
    "cron": [
-    "50-58/2 5 18 12 *",
-    "*/2 6-8 18 12 *",
-    "0 9 18 12 *"
+    "*/3 5-9 * * 2-6",
+    "*/3 21-23 * * 1-5"
    ],
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym MU"
+    "for s in $(python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage press | tr ',' ' '); do python3 \"$RUNNER_HUB/core/earnings/watch.py\" --ledger . --sym \"$s\" || true; done"
    ],
    "timeout_min": 3,
    "nice": 10,
@@ -8245,7 +8276,7 @@
     "paths": [
      "digest/calls/live"
     ],
-    "message": "실적 당일 감시 MU {kst_hm}(서버 earnings-watch) — O-hq-실적레이더"
+    "message": "실적 당일 감시 {kst_hm}(서버 earnings-watch)"
    },
    "where": "server",
    "where_why": "SEC·IR 페이지를 2분마다 — 클라우드 작업실은 SEC가 막힐 때가 있음",
@@ -8260,7 +8291,9 @@
      ]
     }
    ],
-   "note": "O-hq-실적레이더 첫 가동 = MU FQ1-27(미 12/17 장 뒤 → 한국 12/18 06:01 보도자료·06:30 콜): 12/18 05:50~09:00 KST 2분마다 EDGAR MU 8-K(2.02) → EX-99.1 글·숫자 줄·가이던스 문장(코드) + Micron IR 준비 원고(있으면) → 비공개 seoks-ledger digest/calls/live/2026-12-17-MU/status.json(stage waiting→press→prepared)·press.json. 바뀐 것 없으면 파일을 안 고쳐 커밋 없음. 녹취록은 여기서 안 받음(06~09시 ROIC·Equibles는 계정 A 당일 작업 전용 — core/ops/quota.json 잠금, 그 뒤 earnings-collect). 카드 작성 예약(계정 A, 12/18 06:35)이 status.json을 읽음. 다른 회사로 쓸 때는 --sym·cron만 바꿈"
+   "note": "O-hq-실적레이더 첫 가동 = MU FQ1-27(미 12/17 장 뒤 → 한국 12/18 06:01 보도자료·06:30 콜): 12/18 05:50~09:00 KST 2분마다 EDGAR MU 8-K(2.02) → EX-99.1 글·숫자 줄·가이던스 문장(코드) + Micron IR 준비 원고(있으면) → 비공개 seoks-ledger digest/calls/live/2026-12-17-MU/status.json(stage waiting→press→prepared)·press.json. 바뀐 것 없으면 파일을 안 고쳐 커밋 없음. 녹취록은 여기서 안 받음(06~09시 ROIC·Equibles는 계정 A 당일 작업 전용 — core/ops/quota.json 잠금, 그 뒤 earnings-collect). 카드 작성 예약(계정 A, 12/18 06:35)이 status.json을 읽음. 다른 회사로 쓸 때는 --sym·cron만 바꿈 · 12/18 18:17 석스님 \"어닝콜 자료 바로바로 반영\"(earnings 편지 20261218-1817): MU 날짜 고정 cron → 실적 시즌 창(한국 5~9시 화~토·21~23시 월~금 3분마다), 대상은 core/radar/due_calls.py가 레이더 회사 ∩ 오늘 발표 중 보도자료 못 받은 곳만(없으면 skip)",
+   "skip_if": "python3 \"$RUNNER_HUB/core/radar/due_calls.py\" --hub \"$RUNNER_HUB\" --ledger . --stage press --check",
+   "log_skip": false
   },
   {
    "name": "earnings-watch-rehearsal",
@@ -10314,7 +10347,8 @@
    "after": [
     "earnings-collect:changed",
     "earnings-import-drive:changed",
-    "earnings-watch:changed"
+    "earnings-watch:changed",
+    "radar-call-chase:changed"
    ],
    "watch": [
     {
