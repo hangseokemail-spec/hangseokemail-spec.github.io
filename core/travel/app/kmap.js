@@ -5,7 +5,7 @@
   const K=()=>window.kakao.maps;
   const toLL=a=>Array.isArray(a)?{lat:+a[0],lng:+a[1]}:(a&&a.lat!==undefined?{lat:+a.lat,lng:+a.lng}:a);
   const kLL=a=>{const p=toLL(a);return new (K().LatLng)(p.lat,p.lng)};
-  const lvOf=z=>Math.max(1,Math.min(14,Math.round(20-z)));
+  const lvOf=z=>Math.max(1,Math.min(13,Math.round(20-z)));
   const emit=(o,ev,arg)=>((o._h||{})[ev]||[]).forEach(f=>{try{f(arg)}catch(e){console.error(e)}});
   const onOf=o=>function(ev,f){(o._h||(o._h={}))[ev]=(o._h[ev]||[]).concat(f);return this};
 
@@ -124,7 +124,7 @@
     panTo(ll){this._k.panTo(kLL(ll));return this}
     flyToBounds(b,o){o=o||{};const bb=b instanceof Bounds?b:new Bounds(b);if(!bb.isValid())return this;
       if(bb.pts.length===1)return this.flyTo(bb.pts[0],o.maxZoom||12);
-      const p=(o.padding&&o.padding[0])||40;this._k.setBounds(bb.toK(),p,p,p,p);
+      const p=(o.padding&&o.padding[0])||40;this._k.setBounds(bb.toK(),p,p,p,p);if(this._k.getLevel()>13)this._k.setLevel(13);
       if(o.maxZoom!=null&&this._k.getLevel()<lvOf(o.maxZoom))this._k.setLevel(lvOf(o.maxZoom));return this}
     fitBounds(b,o){return this.flyToBounds(b,o)}
     invalidateSize(){this._k.relayout();return this}

@@ -35,7 +35,7 @@ h = h.replace('<script src="vendor/leaflet.js"></script>\n<script src="vendor/le
 h = h.replace('<script src="textfit.js"', '<script src="/app/textfit.js"')
 h = h.replace("s.src='vendor/full.umd.js'", "s.src='/app/vendor/full.umd.js'")
 h = cut('/* 첫 화면에서도 바로 카카오맵으로', 'new KmCtl().addTo(map);\n', '', h)
-h = h.replace("L.map('map',{zoomControl:false,minZoom:2,maxZoom:14,", "L.map('map',{zoomControl:false,minZoom:6,maxZoom:18,")
+h = h.replace("L.map('map',{zoomControl:false,minZoom:2,maxZoom:14,", "L.map('map',{zoomControl:false,minZoom:7,maxZoom:18,")
 h = h.replace('#map::after{content:"";position:absolute;inset:0;background:rgba(16,35,45,.07);pointer-events:none;z-index:450}', '')
 h = h.replace('url("map/korea.jpg") center 40%/cover', 'radial-gradient(circle at 30% 30%,#2f6f8f,#0d2a40 70%)')
 h = re.sub(r'<div id="foot">v[^<]*</div>', '<div id="foot">v2.0.0 · 2026.12.18 · 지도: 카카오맵</div>', h)

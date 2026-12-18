@@ -363,7 +363,7 @@ const kmUrl=(title,pts)=>{const j=JSON.stringify({t:String(title||'').slice(0,40
   let s='';new TextEncoder().encode(j).forEach(c=>s+=String.fromCharCode(c));return 'https://travel.seoks.app/map#'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 
 /* ───────── 지도 ───────── */
-const map=L.map('map',{zoomControl:false,minZoom:6,maxZoom:18,zoomSnap:.25,worldCopyJump:false,maxBounds:[[-75,-200],[85,200]],attributionControl:false}).setView([25,128],2.5);
+const map=L.map('map',{zoomControl:false,minZoom:7,maxZoom:18,zoomSnap:.25,worldCopyJump:false,maxBounds:[[-75,-200],[85,200]],attributionControl:false}).setView([25,128],2.5);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.imageOverlay('map/world.jpg',[[-62,-180],[80,180]],{className:'ov'}).addTo(map);
 L.imageOverlay('map/korea.jpg',[[32.6,124.0],[38.9,131.2]],{className:'ov feather'}).addTo(map);
