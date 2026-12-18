@@ -591,3 +591,4 @@
 {"at": "2026-12-18T18:16:55+09:00", "id": "20261218-council-album-film-gpt", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 102, "tokens": null, "kind": "council", "title": "추억 영상 협의체 — 이야기 구조·반론석", "job": "plan_review", "slot": "fixed", "seat": "gpt", "usd": null}
 {"at": "2026-12-18T20:02:25+09:00", "id": "20261218-scout-gpt", "who": "gpt", "route": null, "model": "codex:gpt-6.1-sol", "sec": 133, "tokens": null, "kind": null, "title": "새 지표 탐사 20261218 — gpt"}
 {"at": "2026-12-18T20:09:05+09:00", "id": "20261218-scout-gem", "who": "gemini", "route": "cli", "model": "agy:gemini-pro-orchestrator", "sec": 533, "tokens": 108111, "kind": "research", "title": "새 지표 탐사 20261218 — gem"}
+{"at": "2026-12-18T20:15:00+09:00", "id": "20261218-gem-여행코스디자인", "who": "gemini", "route": "cli", "model": "agy:gemini-4-hydrogen-high", "sec": 75, "tokens": 30399, "kind": "code", "title": "가족 여행 지도 코스·사진 화면 디자인 안"}
