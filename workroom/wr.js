@@ -80,7 +80,11 @@ const SZ = 68;
 const FR = { walk: [0, 1, 2, 3], run: [4, 5], idle: [6], type: [8, 9], sleep: [10], wave: [11] };
 // 12/18 석스님 "마스코트 느낌으로 다채로운 동작 … 일에 맞게" — 둘째 아틀라스 img/ch/<캐릭터>-b.webp(같은 칸 160px)
 const FR2 = { draw: [0, 1], read: [2, 3], talk: [4, 5], check: [6, 7], joy: [8, 9], think: [10, 11] };
-const FPS = { walk: 8, run: 9, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1 };
+// 12/18 석스님 "모션이 훨씬 더 다양하고 많으면" — 셋째 아틀라스 img/ch/<캐릭터>-c.webp: 0~1 노래 2~3 촬영 4 수업 5 채점 6~7 코코아 8 서류 나르기 9 상자 나르기 10 기지개 11 춤
+const FR3 = { sing: [0, 1], film: [2, 3], teach: [4], grade: [5], cocoa: [6, 7], papers: [8], carry: [9], stretch: [10], dance: [11] };
+const FPS = { walk: 8, run: 9, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1, sing: 2.5, film: 1, cocoa: 0.7 };
+const sheetOf = p => FR3[p] ? 3 : FR2[p] ? 2 : 1;
+const sheetUrl = (m, n) => n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
 const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
 const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
@@ -89,13 +93,15 @@ function poseOf(c, st) {   // 일의 종류·상태 → 동작
   if (s === 'sleep') return 'sleep';
   if (s === 'wait') return 'think';
   if (s === 'meet') return 'talk';
-  if (s === 'deliver') return 'check';
+  if (s === 'deliver') return 'carry';
   if (s === 'rest') return /^방금 끝냄|^끝냄/.test(t) && (!st.since || Date.now() - new Date(st.since) < 15 * 60000) ? 'joy' : 'idle';
   if (s !== 'work') return 'idle';
   if (REVIEW.test(t)) return 'check';
-  return { art: 'draw', research: 'read', archive: 'read', meet: 'talk', lead: 'talk', deliver: 'check', school: 'check', media: 'joy' }[st.kind] || 'type';
+  if (st.kind === 'media') return /영상|쇼츠|촬영|뮤비|video|film/i.test(t) ? 'film' : 'sing';
+  if (st.kind === 'school') return /채점|평가|시험|출제|생기부|세특|성적/.test(t) ? 'grade' : 'teach';
+  return { art: 'draw', research: 'read', archive: 'read', meet: 'talk', lead: 'talk', deliver: 'carry' }[st.kind] || 'type';
 }
-const IDLE_FUN = ['wave', 'read', 'talk', 'joy'];
+const IDLE_FUN = ['wave', 'read', 'talk', 'joy', 'cocoa', 'stretch', 'dance', 'cocoa', 'sing'];
 const hueCss = m => m.hue ? `filter:hue-rotate(${m.hue}deg);` : '';
 const av = (m, cls = 'av') => `<span class="${cls}" style="background-image:url(${spriteUrl(m)});${hueCss(m)}"></span>`;
 function makeChar(m) {
@@ -107,15 +113,17 @@ function makeChar(m) {
   chars[m.id] = c; return c;
 }
 function draw(c) {
-  const pose = c.fun || c.pose, two = !!FR2[pose];
-  const fr = FR2[pose] || FR[pose] || FR.idle;
+  const pose = c.fun || c.pose, sh = sheetOf(pose);
+  const fr = FR3[pose] || FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
   if (fr.length > 1) k = fr[Math.floor(c.t * (FPS[pose] || 6)) % fr.length];
   if (pose === 'idle' && c.blink < 0.14) k = 7;
-  if (c.two !== two) { c.two = two; c.sp.style.backgroundImage = `url(${two ? sprite2Url(c.m) : spriteUrl(c.m)})`; }
+  if (c.sheet !== sh) { c.sheet = sh; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, sh)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
-  c.sp.style.transform = (c.dir < 0 && c.pose !== 'sleep') ? 'scaleX(-1)' : '';
-  let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' ? -Math.abs(Math.sin(c.t * 7)) * 7 : 0;
+  const flip = pose === 'dance' ? Math.sin(c.t * 5) < 0 : c.dir < 0 && c.pose !== 'sleep';
+  c.sp.style.transform = flip ? 'scaleX(-1)' : '';
+  let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' || pose === 'dance' ? -Math.abs(Math.sin(c.t * 7)) * 7
+    : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') bob = Math.sin(c.t * 3) * 3 - 4;
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
   c.el.style.zIndex = Math.round(c.y);
@@ -156,7 +164,7 @@ function tickChar(c, dt) {
   const p = c.path[0];
   if (p) {
     const sp = (c.run ? 210 : 120) * dt, dx = p[0] - c.x, dy = p[1] - c.y, d = Math.hypot(dx, dy);
-    c.pose = c.run ? 'run' : 'walk';
+    c.pose = c.carry ? c.carry : c.run ? 'run' : 'walk';
     if (Math.abs(dx) > 0.5) c.dir = Math.sign(dx);
     if (d <= sp) { c.x = p[0]; c.y = p[1]; c.path.shift(); if (!c.path.length) arrive(c); }
     else { c.x += dx / d * sp; c.y += dy / d * sp; }
@@ -164,7 +172,7 @@ function tickChar(c, dt) {
   draw(c);
 }
 function arrive(c) {
-  const d = c.dest; c.run = false;
+  const d = c.dest; c.run = false; c.carry = null;
   if (!d) return;
   if (!d.room) { c.el.hidden = true; c.room = null; return; }
   c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1;
@@ -189,10 +197,25 @@ function seatIn(room, id) {
 function roomOf(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
-  if (s === 'work') return (st.kind === 'lead' || (c.m.id === 'lead' && !['meet', 'deliver'].includes(st.kind))) ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
+  if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
   if (s === 'meet') return 'meet';
   if (s === 'deliver') return 'desk';
+  if (c.m.leader) return 'lead';   // 12/18 석스님 "대장 … 쉬는중인데 대장실에 없음" — 대장은 대장실에서 대기
   return 'lounge';   // 쉬는 중·답 기다림·자는 중 — 활동 안 할 때는 휴게실
+}
+/* 일감이 방으로 날아들고(서류), 끝난 결과는 입구 창구로(상자) — 12/18 석스님 "방에 뭔가가 들어오고 … 시각 효과" */
+function fx(c, prev, st, room) {
+  const startW = st.state === 'work' && (prev.state !== 'work' || prev.task !== st.task);
+  const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
+  if (startW && RM[room]) { fly('doc', GATE.x, GATE.y - 20, doorX(RM[room]), ty(RM[room].r) + T * .5); c.carry = 'papers'; }
+  if (doneW && c.room && RM[c.room]) { fly('box', doorX(RM[c.room]), ty(RM[c.room].r) + T * .5, GATE.x, GATE.y - 10); c.carry = st.state === 'deliver' ? 'carry' : null; }
+}
+function fly(kind, x0, y0, x1, y1) {
+  const f = el('div', 'fly ' + kind, { left: x0 + 'px', top: y0 + 'px' });
+  map.append(f);
+  requestAnimationFrame(() => requestAnimationFrame(() => { f.style.left = x1 + 'px'; f.style.top = y1 + 'px'; f.classList.add('go'); }));
+  setTimeout(() => { f.classList.add('land'); }, 1500);
+  setTimeout(() => f.remove(), 2300);
 }
 function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
@@ -203,6 +226,7 @@ function apply(id, st, instant) {
   if (prev && c.dest && c.dest.room === room) { c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
+  if (!instant && prev) fx(c, prev, st, room);
   const s = room === 'desk' ? { k: null, x: GATE.x - 46 + Math.random() * 92, y: CY(2) + 2 } : seatIn(room, id); c.seat = s.k;
   const d = { room, x: s.x, y: s.y, pose, run: st.state === 'meet' || st.state === 'deliver', dir: room === 'desk' ? 1 : s.x > tx(RM[room].c) + T / 2 ? -1 : 1 };
   if (instant) { c.path = []; c.dest = d; c.room = room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.el.hidden = false; draw(c); return; }
@@ -221,16 +245,27 @@ function stLine(c, rich) {
   return `<b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
+function line(c, task, project, kind, since) {
+  const s = c.st.state || 'off', k = kind && KNAME[kind] ? KNAME[kind] + ' · ' : '';
+  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}${project ? `<u>${esc(project)}</u> ` : ''}${esc(task || SNAME[s])}${since && (s === 'work' || s === 'meet') ? ` <u>· ${dur(since)}</u>` : ''}</span></div>`;
+}
 function card(id) {
   const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
-  const hot = tab !== 'all' && occ.some(c => !dimmed(c)), top = occ[0];
+  const hot = tab !== 'all' && occ.some(c => !dimmed(c));
+  const busy = occ.filter(c => ['work', 'meet', 'deliver', 'wait'].includes(c.st.state) || c.m.leader);
+  const idle = occ.filter(c => !busy.includes(c));
+  const rows = busy.map(c => line(c, c.st.task, c.st.project, c.st.state === 'work' ? c.st.kind : '', c.st.since));
+  // 한 계정이 동시에 하는 다른 일은 그 일의 방 카드에 한 줄씩
+  for (const c of Object.values(chars)) for (const a of c.st.also || []) if ((KROOM[a.kind] || 'dev') === id) rows.push(line(c, a.task + ' (동시)', a.project, a.kind, a.since));
+  const MAXR = 3, more = rows.length - MAXR;
+  const faces = idle.length ? `<div class="faces">${idle.slice(0, 9).map(c => av(c.m, 'fav')).join('')}<span>${id === 'lounge' ? '쉬는 중' : '대기'} ${idle.length}명</span></div>` : '';
   return `<div class="rc${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
     <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
-    ${top ? `<div class="ro${dimmed(top) ? ' dim' : ''}">${av(top.m)}<span class="ot">${stLine(top, false)}${occ.length > 1 ? ` <u>외 ${occ.length - 1}명</u>` : ''}</span></div>` : `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>`}</div>`;
+    ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
 }
 function renderCards() {
   $('#colL').innerHTML = ORDER_L.map(card).join('');
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); }
+  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state)) || Object.values(chars).some(c => (c.st.also || []).some(a => (KROOM[a.kind] || 'dev') === r.id))); }
   renderSide();
 }
 /* 오른쪽 한눈판 — 첫 시안의 숫자 카드·네 칸 판·작업실 대화 */
@@ -293,7 +328,7 @@ function renderMon() {
   $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
     const p = poseOf(c, c.st);
-    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${FR2[p] ? sprite2Url(c.m) : spriteUrl(c.m)});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
+    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${sheetUrl(c.m, sheetOf(p))});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
   }).join('');
   const P = data?.projects || [];
   $('#mlist').innerHTML = occ.length ? occ.map(c => {
@@ -472,6 +507,11 @@ function fresh(st) {
   return min > lim ? { ...st, state: 'rest', kind: 'rest', live: false, task: '소식 끊김 — 휴게실로 (' + (st.task || '') + ')', since: t } : st;
 }
 function applyData(d, instant) {
+  if (d.members?.lead) {   // 대장 듀엣 = 클로드 A(같은 계정) — 옛 상태 파일도 한 캐릭터로
+    const L = d.members.lead, C = d.members.ca; delete d.members.lead;
+    if (!C || (!['work', 'meet'].includes(C.state) && ['work', 'meet'].includes(L.state))) d.members.ca = L;
+  }
+  for (const e of d.events || []) if (e.who === 'lead') e.who = 'ca';
   data = d;
   const evs = d.events || [], key = e => e.at + e.who + e.text;
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
@@ -479,7 +519,7 @@ function applyData(d, instant) {
   for (const j of d.join || []) addMember(j, false);
   for (const id in chars) apply(id, d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
-  renderTabs(); renderCards(); renderSrc(); fillTo(); if (monRoom) renderMon();
+  renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
 }
 async function poll(first) {
   if (demo) return;
@@ -514,7 +554,7 @@ function demoOrder(text, to, project) {
   const old = D.p.find(p => p.name === name);
   if (old) steps.forEach(x => { old.steps.push({ t: x[0], s: 'todo', who: '' }); old.k.push(x[1]); });
   else D.p.unshift({ id, name, k: steps.map(s => s[1]), steps: steps.map(s => ({ t: s[0], s: 'todo', who: '' })) });
-  const who = D[to] ? to : 'lead';
+  const who = D[to] ? to : 'ca';
   D[who] = { state: 'work', kind: 'lead', task: '석스님 명령을 쪼개는 중 — ' + text, project: name, since: now, src: '시연', use: D[who]?.use };
   D.ev.unshift({ at: now, who, text: `${name} 대장으로 명령 받음 — 6단계로 쪼갬` });
   applyData(demoState(), false);
@@ -664,4 +704,42 @@ $('#lockf').addEventListener('submit', async e => {
   } catch (err) { $('#lockmsg').textContent = '잠금 서버에 닿지 못했어요'; }
 });
 gate();
+
+/* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
+function renderBar() {
+  const all = Object.values(chars), L = all.find(c => c.m.leader);
+  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(L.m.name)}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+  const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
+  $('#bteams').innerHTML = T.map(([k, n]) => {
+    const g = all.filter(c => c.m.team === k); if (!g.length) return '';
+    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait').length;
+    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(c.m.name)} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}</span>`;
+  }).join('');
+}
+// 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
+const SKY = { code: null, temp: null, rise: null, set: null, at: 0 };
+const WXN = c => c == null ? '' : c === 0 ? '맑음' : c <= 2 ? '구름 조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 67 || (c >= 80 && c <= 82) ? '비' : c <= 77 || c === 85 || c === 86 ? '눈' : c >= 95 ? '뇌우' : '흐림';
+async function loadSky() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.34&longitude=127.92&current=temperature_2m,weather_code,is_day&daily=sunrise,sunset&timezone=Asia%2FSeoul&forecast_days=1');
+    const j = await r.json();
+    Object.assign(SKY, { code: j.current?.weather_code, temp: j.current?.temperature_2m, rise: j.daily?.sunrise?.[0], set: j.daily?.sunset?.[0], at: Date.now() });
+  } catch (e) { /* 못 받으면 시각만으로 */ }
+  paintSky();
+}
+function paintSky() {
+  const now = new Date(), kst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+  const hm = d => d.getHours() * 60 + d.getMinutes();
+  const t = hm(kst), m = kst.getMonth();
+  const rise = SKY.rise ? hm(new Date(SKY.rise)) : [460, 445, 410, 370, 335, 315, 320, 345, 370, 395, 425, 450][m];
+  const set = SKY.set ? hm(new Date(SKY.set)) : [1050, 1080, 1105, 1130, 1155, 1175, 1175, 1150, 1110, 1070, 1035, 1025][m];
+  const ph = t < rise - 30 || t > set + 45 ? 'night' : t < rise + 50 ? 'dawn' : t > set - 50 ? 'dusk' : 'day';
+  const w = WXN(SKY.code), wx = /비|뇌우/.test(w) ? 'rain' : /눈/.test(w) ? 'snow' : /흐림|안개/.test(w) ? 'cloud' : '';
+  const b = $('#mapbox'); b.className = 'mapbox ph-' + ph + (wx ? ' wx-' + wx : '');
+  const PN = { night: '밤', dawn: '새벽', day: '낮', dusk: '저녁' }[ph];
+  $('#bsky').innerHTML = `원주 ${SKY.temp != null ? Math.round(SKY.temp) + '° · ' : ''}${w ? w + ' · ' : ''}${PN}`;
+}
+if (!$('#mapbox .sky')) { $('#mapbox').append(el('div', 'sky')); $('#mapbox').append(el('div', 'wx')); }
+loadSky(); setInterval(loadSky, 30 * 60000); setInterval(paintSky, 60000);
+
 })();

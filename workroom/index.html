@@ -9,7 +9,7 @@
 <title>AI 연합 작업실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="wr.css?v=6">
+<link rel="stylesheet" href="wr.css?v=7">
 </head>
 <body>
 <!-- 잠금: 실적 레이더·자산관리사와 같은 비밀번호, 기기마다 1년 기억(서버 쿠키 Path=/api) -->
@@ -48,14 +48,15 @@
     </section>
   </main>
 
-  <form id="cmd" class="cmd" autocomplete="off">
-    <span class="cmdk">명령</span>
-    <select id="cpj" aria-label="어느 프로젝트"></select>
-    <select id="cto" aria-label="이 프로젝트 대장"></select>
-    <input id="ctext" maxlength="400" placeholder="시킬 일을 적으세요 — 고른 대장이 받아 쪼개고 나눠 줍니다" aria-label="시킬 일">
-    <button type="submit" id="csend">보내기</button>
-    <span id="clast" class="clast"></span>
+  <!-- 12/18 석스님 "모든 에이전트·AI의 움직임과 일이 되는지 모니터링 … 아래쪽 명령 줄도 없애줘" — 명령은 프로젝트 채팅에서, 화면은 보기만 -->
+  <div id="bar" class="bar">
+    <span class="bk">지금 대장</span><span id="blead" class="blead"></span>
+    <span id="bteams" class="bteams"></span>
+    <span id="bsky" class="bsky"></span>
     <button type="button" id="connect" class="connect">＋ 새 계정</button>
+  </div>
+  <form id="cmd" class="cmd" autocomplete="off" hidden>
+    <select id="cpj"></select><select id="cto"></select><input id="ctext"><button type="submit" id="csend">보내기</button><span id="clast"></span>
   </form>
 </div>
 
@@ -101,7 +102,7 @@
 
 <div id="toast" class="toast" role="status"></div>
 
-<script src="wr.js?v=9" defer></script>
+<script src="wr.js?v=10" defer></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip=".map,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
 </body>

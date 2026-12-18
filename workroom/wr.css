@@ -235,3 +235,60 @@ button,input,select{font:inherit;color:inherit}
 @keyframes mthink{0%{background-position:-1200px 0}50%{background-position:-1320px 0}}
 .mv.joy{animation:mjoy .45s step-end infinite,mhop .45s ease-in-out infinite alternate}
 @keyframes mhop{from{bottom:6%}to{bottom:11%}}
+
+/* 12/18 저녁 — 모니터링 화면: 아래 상태 줄(명령 줄 대신) */
+.bar{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:6px 8px 6px 14px;box-shadow:0 4px 16px #6b4f3a1a;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px}
+.bar .bk{font-weight:800;color:var(--acc)}
+.blead{display:flex;align-items:center;gap:6px}
+.blead .av{width:28px;height:28px;background-repeat:no-repeat;background-size:336px 28px;background-position:-168px 0}
+.blead i{font-style:normal;font-size:11px;font-weight:700;padding:0 6px;border-radius:6px;color:#fff}
+.bteams{display:flex;gap:14px;flex:1;min-width:0;overflow:hidden;color:var(--mute)}
+.bt b{color:var(--ink);margin-right:3px}
+.bdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 1px;vertical-align:middle}
+.bsky{font-weight:700;color:#5b6b8a}
+.bar .connect{height:36px;padding:0 16px;border-radius:11px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:14px}
+.mlist .ask{display:none}
+/* 방 카드 — 일 하나에 한 줄 */
+.rc .ro .ot{white-space:nowrap;text-overflow:ellipsis;max-height:1.4em}
+.rmore2{font-size:11px;color:var(--mute);padding-left:33px}
+.faces{display:flex;align-items:center;gap:1px;flex-wrap:nowrap;overflow:hidden}
+.faces .fav{width:22px;height:22px;flex:0 0 22px;background-repeat:no-repeat;background-size:264px 22px;background-position:-132px 0}
+.faces span{font-size:11px;color:var(--mute);margin-left:5px;white-space:nowrap}
+/* 일감이 날아들고 결과가 나감 */
+.fly{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:3000;pointer-events:none;font-size:24px;line-height:30px;text-align:center;transition:left 1.4s cubic-bezier(.35,0,.25,1),top 1.4s cubic-bezier(.2,-.6,.4,1),transform 1.4s;filter:drop-shadow(0 4px 4px #0003)}
+.fly.doc::before{content:"📄"}
+.fly.box::before{content:"📦"}
+.fly.go{transform:scale(1.25) rotate(-8deg)}
+.fly.land{transform:scale(.2);opacity:0;transition:transform .5s,opacity .5s}
+/* 방 불 켜짐 — 일하는 방 */
+.tile.lit{box-shadow:0 0 0 3px #ffd98a,0 0 26px 6px #ffcf6e88,0 6px 0 #c9b494}
+.tile.lit::after{content:"";position:absolute;inset:0;border-radius:14px;background:radial-gradient(circle at 50% 45%,#fff3c455,transparent 70%);pointer-events:none}
+/* 원주 시각·날씨에 맞춘 빛 */
+.mapbox .sky,.mapbox .wx{position:absolute;inset:0;pointer-events:none;border-radius:24px}
+.mapbox .sky{transition:background 2s}
+.mapbox.ph-dawn .sky{background:linear-gradient(180deg,#ffb89a22,#9ab4ff14)}
+.mapbox.ph-dusk .sky{background:linear-gradient(180deg,#ff9a5a26,#c86ad61a)}
+.mapbox.ph-night{background:#3b4560}
+.mapbox.ph-night .tile{filter:brightness(.5) saturate(.75) hue-rotate(-8deg)}
+.mapbox.ph-night .tile.lit{filter:brightness(1.02) saturate(1)}
+.mapbox.ph-night .map{background-color:#4a5470}
+.mapbox.ph-dusk .tile:not(.lit){filter:brightness(.85) saturate(.9) sepia(.12)}
+.mapbox.wx-cloud .sky{background-color:#7d869414}
+.mapbox.wx-rain .wx{background-image:repeating-linear-gradient(105deg,transparent 0 18px,#cfe3ff55 18px 19px,transparent 19px 38px);background-size:60px 60px;animation:rain .5s linear infinite;opacity:.8}
+.mapbox.wx-snow .wx{background-image:radial-gradient(#fff 1.6px,transparent 2.2px),radial-gradient(#fff 1.2px,transparent 1.8px);background-size:46px 46px,70px 70px;background-position:0 0,23px 35px;animation:snow 6s linear infinite;opacity:.9}
+@keyframes rain{to{background-position:-20px 60px}}
+@keyframes snow{to{background-position:20px 460px,-30px 490px}}
+/* 모니터 속 셋째 아틀라스 동작 */
+.mv.sing{animation:msing .8s step-end infinite}
+@keyframes msing{0%{background-position:0 0}50%{background-position:-120px 0}}
+.mv.film{animation:mfilm 2s step-end infinite}
+@keyframes mfilm{0%{background-position:-240px 0}50%{background-position:-360px 0}}
+.mv.teach{background-position:-480px 0}
+.mv.grade{background-position:-600px 0}
+.mv.cocoa{animation:mcocoa 3s step-end infinite}
+@keyframes mcocoa{0%{background-position:-720px 0}50%{background-position:-840px 0}}
+.mv.papers{background-position:-960px 0}
+.mv.carry{background-position:-1080px 0}
+.mv.stretch{background-position:-1200px 0}
+.mv.dance{background-position:-1320px 0;animation:mhop .4s ease-in-out infinite alternate}
+.cmd[hidden]{display:none}
