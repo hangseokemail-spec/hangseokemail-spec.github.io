@@ -7,7 +7,8 @@
 #   2. /usr/local/sbin/seoks-travel-key: root copies ONLY the DATA_GO_KR_KEY and KAKAO_REST_KEY lines of
 #      /etc/seoks/secrets.env to /run/seoks-travel/ (owner seoks-travel, 0400). Values are never printed.
 #   3. systemd: seoks-travel-mcp.service (127.0.0.1:8850), seoks-travel-key.path watches secrets.env
-#   4. Caddy: backup -> append block travel-api.3-34-169-45.sslip.io (443 only) -> validate -> reload
+#   4. Caddy: backup -> block 'travel.seoks.app, travel-api.3-34-169-45.sslip.io' (443 only) -> validate -> reload
+#      (an old sslip-only block gets travel.seoks.app added to its first line; DNS: A -> 3.34.169.45, proxy off)
 #   5. checks: local /health, https /health, probe of each tool (ok / reason only)
 # Output is English only (the Lightsail web terminal cannot show Korean).
 set -euo pipefail
@@ -15,7 +16,8 @@ set -euo pipefail
 NO_CADDY=0; [ "${1:-}" = "--no-caddy" ] && NO_CADDY=1
 HUB=/srv/seoks/hub
 APP=$HUB/core/travel/mcp_server.py
-HOST=travel-api.3-34-169-45.sslip.io
+HOST=travel.seoks.app
+OLD=travel-api.3-34-169-45.sslip.io   # kept as a second address
 PORT=8850   # port ledger: core/runner/ports.md
 U=seoks-travel
 say(){ echo "== $*"; }
@@ -117,11 +119,15 @@ if [ "$NO_CADDY" = 0 ]; then
     echo "block already in Caddyfile - skip"
   else
     B=$CF.bak.$(date +%m%d-%H%M%S); cp -a "$CF" "$B"; echo "backup: $B"
+    if grep -q "^$OLD {\$" "$CF"; then
+      echo "adding $HOST to the existing $OLD block"
+      sed "s/^$OLD {\$/$HOST, $OLD {/" "$CF" > /tmp/Caddyfile.new
+    else
     cp "$CF" /tmp/Caddyfile.new
     cat >> /tmp/Caddyfile.new <<CEOF
 
 # Seoks travel MCP server (2026-12-18) - hub core/travel/mcp_server.py
-$HOST {
+$HOST, $OLD {
 	tls {
 		issuer acme {
 			disable_http_challenge
@@ -134,6 +140,7 @@ $HOST {
 	reverse_proxy 127.0.0.1:$PORT
 }
 CEOF
+    fi
     if caddy validate --config /tmp/Caddyfile.new --adapter caddyfile 2>&1 | tail -n 3 | grep -q "Valid configuration"; then
       cp /tmp/Caddyfile.new "$CF"; systemctl reload caddy; echo "caddy reloaded"
     else
@@ -144,7 +151,7 @@ CEOF
   say "5/5 https check (waits up to 60s for the certificate)"
   for i in 1 2 3 4 5 6; do
     sleep 10
-    if curl -fsS "https://$HOST/health" 2>/dev/null; then echo; echo "https ok"; break; fi
+    if curl -fsS "https://$HOST/health" 2>/dev/null; then echo; echo "https ok ($HOST)"; curl -s -o /dev/null -w "old address $OLD: %{http_code}\n" "https://$OLD/health"; break; fi
     echo "waiting for certificate ($i)"
   done
 fi
