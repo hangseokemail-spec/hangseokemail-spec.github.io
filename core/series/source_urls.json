@@ -1,8 +1,9 @@
 {
- "at": "2026-12-15T20:17+09:00",
+ "at": "2026-12-18T23:20+09:00",
  "_설명": "지표 등록부(core/series/registry.json) 계열마다 원천 주소 — 규칙으로 만듦(fill_gaps.py series-urls). sec는 SEC companyfacts(CIK는 core/data/symbols.json), 키가 필요한 원천(ecos·customs)은 키 없는 기본 주소와 통계·품목 code만.",
- "n": 1079,
+ "n": 1081,
  "missing": [
+  "cboe:vix1d",
   "census:c30_datacenter",
   "comtrade:us_imp_aiserver",
   "dram:server_rdimm_contract",
@@ -10,6 +11,7 @@
   "eia930:dom_night",
   "eia930:erco_demand",
   "epss:hi_count",
+  "hood:margin_book",
   "indeed:ai_share_us",
   "krx_deriv:k200_pc_vol",
   "krx_deriv:k200f_basis",
@@ -20,7 +22,9 @@
   "krx_idx:kospi",
   "krx_idx:krx300",
   "krx_idx:vkospi",
+  "moea:eo_ict_elec",
   "odds:macro",
+  "seaj:semi_billings_3mma",
   "sec:8k_105",
   "sqz:dix",
   "sqz:gex",
@@ -4320,6 +4324,11 @@
    "code": "2454",
    "src": "twse"
   },
+  "twse:rev_2467": {
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+   "code": "2467",
+   "src": "twse"
+  },
   "twse:rev_3017": {
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
    "code": "3017",
@@ -4368,6 +4377,11 @@
   "twse:rev_6488": {
    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
    "code": "6488",
+   "src": "twse"
+  },
+  "twse:rev_6510": {
+   "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+   "code": "6510",
    "src": "twse"
   },
   "twse:rev_6669": {
