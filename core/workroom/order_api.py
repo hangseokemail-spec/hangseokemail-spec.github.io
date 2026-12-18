@@ -134,11 +134,10 @@ def _state(L):
     newest = max(mt(a), mt(b))
     if time.time() - newest > 360 and time.time() - _fresh['t'] > 120:
         _fresh['t'] = time.time()
-        try:
-            subprocess.run(['python3', os.path.join(_HUB, 'core', 'workroom', 'build_state.py'), '--hub', _HUB, '--out', b + '.tmp',
-                            '--ok-same', '--detail'], timeout=40, capture_output=True)
-            if os.path.exists(b + '.tmp'):
-                os.replace(b + '.tmp', b)
+        try:   # 요청을 막지 않게 뒤에서 짓고 다음 요청부터 씀(12/19 — 기다리게 했더니 서버가 502)
+            subprocess.Popen(['nice', '-n', '15', 'sh', '-c', 'timeout 90 python3 "$0" --hub "$1" --out "$2.tmp" --ok-same --detail && mv -f "$2.tmp" "$2"',
+                              os.path.join(_HUB, 'core', 'workroom', 'build_state.py'), _HUB, b],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         except Exception:
             pass
     f = b if mt(b) > mt(a) else a
