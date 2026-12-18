@@ -1,0 +1,85 @@
+{
+ "id": "20261218-210504-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261218-210504-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-18T21:19:03+09:00",
+ "finished": "2026-12-18T21:20:01+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "짧은 음원과 일부 사진에서 처리가 중단되고, 렌더를 반복하면 임시 파일이 쌓입니다. 서버 읽기 승인이 실패해 제공된 diff만 정적으로 검토했으며, 기존 렌더러와의 코드 중복 및 실행 결과는 확인하지 못했습니다.",
+  "items": [
+   {
+    "where": "beats.py / _stft_mag(), onset_env(), _extend()",
+    "issue": "1024샘플 미만이면 STFT에서 인덱스 오류가 납니다. 그보다 길어도 STFT 프레임이 86개 미만이면 `convolve(..., 'same')` 결과가 입력보다 길어져 차감이 실패하거나 길이 1인 입력이 브로드캐스트됩니다. 캐시 JSON의 `duration`이 0이나 음수면 `_extend()`가 종료되지 않습니다.",
+    "suggest": "분석에 필요한 최소 길이를 검사해 빈 박 목록이나 명확한 오류를 반환하세요. 컨볼루션 결과는 항상 입력 길이로 자르고, 반복 전에 `duration`이 양의 유한값인지 검증하세요. 빈 박 목록은 곡을 반복하기 전에 균등 배치로 넘기세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "kenburns_fast.py / prescale(), scene_frames()",
+    "issue": "너비와 높이를 각각 반올림해 축소한 뒤 너비 배율을 두 축에 적용합니다. 4002×3000 사진을 `z0=z1=1.0`, `c0=c1=(0.5, 1.0)`으로 렌더하면 축소된 높이는 1871px인데 하단 좌표는 약 1871.06px이어서 Pillow가 상자를 거부합니다.",
+    "suggest": "축소 후 실제 너비와 높이에서 `sx`, `sy`를 각각 구해 해당 축 좌표에 적용하고, 부동소수점 오차까지 막도록 끝 좌표를 축소 이미지 경계로 제한하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "kenburns_fast.py / render_film(), README.md / 1-2절, bench_kb.py / T",
+    "issue": "영상당 약 0.5~1GB라는 중간 파일을 성공하거나 실패한 뒤에도 지우지 않습니다. 호출자가 같은 `tmpdir`를 두 작업에 지정하면 두 작업이 같은 `s000.mkv`부터 덮어씁니다. 벤치마크도 생성한 임시 디렉터리를 남깁니다.",
+    "suggest": "`TemporaryDirectory(dir=tmpdir, prefix='kb_')`로 호출마다 고유한 하위 디렉터리를 만들고 최종 인코딩까지 같은 컨텍스트 안에서 실행하세요. 벤치마크도 임시 디렉터리 컨텍스트 안에서 실행하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "bench_kb.py / 장면별 벤치마크의 fr, jp, decode()",
+    "issue": "1080p RGB 프레임 129장을 담은 두 리스트는 픽셀을 장당 4바이트로 보관하는 Pillow 내부 표현 기준 약 1.99GiB를 차지합니다. 원본 이미지와 SSIM 배열까지 더하면 벤치마크가 2GB 서버에서 메모리 한도를 넘을 수 있습니다. `decode()`도 영상 전체의 raw RGB를 한꺼번에 읽습니다.",
+    "suggest": "SSIM은 지정한 인덱스의 프레임만 비교하고, 떨림은 연속 두 프레임의 작은 회색조 영역과 이동량만 보관하세요. ffmpeg 출력도 프레임 크기만큼 나눠 읽으세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "kenburns_fast.py / ffmpeg_scene_cmd(), report.md / ffmpeg crop식 비교",
+    "issue": "두 번째 `crop` 필터가 출력 폭과 높이 식에 시간 변수 `t`를 넣습니다. FFmpeg의 `crop`은 폭과 높이를 필터 설정 시 평가하므로 이 식으로 프레임별 줌을 구현할 수 없습니다. 현재 명령으로 표의 줌 비교 수치를 재현할 수 있는지 의문입니다.",
+    "suggest": "벤치 명령으로 출력이 정상 생성되고 첫 프레임과 마지막 프레임의 줌이 달라지는지 확인하세요. 시간에 따라 줌을 바꾸는 필터로 고친 뒤 SSIM과 떨림을 다시 재거나, 재현할 수 없는 비교 행을 결과에서 빼세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "kenburns_fast.py / _encode_scene(), bench_kb.py / seq(), ffprobe 호출",
+    "issue": "`p.wait()`의 종료 코드를 버려 ffmpeg가 입력을 모두 읽은 뒤 인코딩이나 파일 마무리에 실패해도 성공으로 진행합니다. 프레임 생성 중 예외가 나면 파이프를 닫고 자식 프로세스를 회수하는 경로도 없습니다. 벤치의 `ffprobe` 실패는 빈 출력의 숫자 변환 오류로 드러날 수 있습니다.",
+    "suggest": "성공 경로에서는 stdin을 닫고 종료 코드가 0인지 검사하세요. 예외 경로에서는 파이프를 닫고 자식 프로세스를 종료한 뒤 `wait()`로 회수하세요. `ffprobe`는 `check=True`로 실행하고 실패한 장면이나 출력 파일을 오류에 표시하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "kenburns_fast.py / render_film(), README.md / 1-1절",
+    "issue": "장면 파일 길이는 `round(dur * fps)` 프레임으로 정해지지만 전환 오프셋은 반올림 전 초를 누적해 계산합니다. 장면이 많으면 실제 전환과 의도한 박의 차이가 누적되고, 앞 클립 끝과 겹침 종료점이 서로 다른 프레임에 걸릴 수 있습니다. README의 예제도 전환을 `p['start']`에 시작하므로 해당 시점에 끝난다는 설명과 다릅니다.",
+    "suggest": "누적 `start`를 먼저 프레임 번호로 바꾸고, 인접한 시작 프레임의 차이와 전환 프레임 수로 각 장면의 길이 및 xfade 오프셋을 함께 계산하세요. README의 기본 예제에는 전환 시작을 맞춘다고 쓰고, 끝을 맞추려면 시작점을 전환 길이만큼 앞당기는 별도 예제를 넣으세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "beats.py / _stft_mag(), onset_env()",
+    "issue": "곡 전체의 STFT 인덱스와 스펙트럼을 한꺼번에 만듭니다. 3분 입력에서 인덱스 배열만 약 121MiB이며 FFT와 로그 스펙트럼을 위한 배열이 추가됩니다. 장시간 음원이나 동시 분석에서는 2GB 서버의 메모리를 넘길 수 있습니다.",
+    "suggest": "STFT를 일정한 프레임 수씩 계산하면서 블록 경계의 스펙트럼 차이를 이어 붙이세요. 전체 곡에는 onset과 저역·전체 대역 합계처럼 뒤에서 실제로 쓰는 1차원 배열만 남기세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "beats.py / _extend(), cut_plan()의 pick()",
+    "issue": "곡의 반복 시작점은 `downbeats`에만 들어가지만 `pick()`은 `beats`에서만 후보를 가져옵니다. 반복 시작점이 허용 범위 안에 있어도 원곡에 0초 박이 없으면 그 경계를 선택할 수 없습니다.",
+    "suggest": "반복 시작점을 실제 컷 후보로 쓰려면 `beats`와 `downbeats` 양쪽에 넣고, 0초 박이 없는 짧은 곡을 여러 번 반복하는 사례에서 경계가 선택되는지 확인하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
