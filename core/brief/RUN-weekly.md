@@ -26,6 +26,7 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | 참고 일감 결과 | 허브 `core/agents/tasks/out/<토8>-gem-sk-miss.*`·`<토8>-gem-sk-contra.*`(토 06:50) | 기다리지 않음 |
 | 그록 X 묶음 | 허브 `core/agents/grokchat/x/<그 주 날짜>.md`·`.json`(`use: true`인 날만) | 건너뜀 |
 | 그 주 일간지 | 허브 `core/brief/editions/<화~토>.json` — 겹치지 않게 보는 용도 | — |
+| **석스님 지정 원고** | 허브 `core/seokonomy/week/<토>-pin-<탭id>.json`(전략실이 석스님 지시로 미리 쓴 탭 원고 — `why`·`how`·`tab`·`nums`·`gloss`·`keep`·`week_watch`) | 없으면 건너뜀. **있으면 그 탭 주제는 고르기에서 바꾸지 않는다** — `how`대로 넣고 관문·문장 검사만 맞춘다(12/18 석스님 지시, FEEDBACK 21번) |
 | 장부 | `core/seokonomy/questions.jsonl`·`principles.json`·`map.json`·`score/ledger.jsonl`·`select.json` | — |
 
 원문은 깊이석만 확인한다(실적 설명회 녹취·분기 보고서·공시, 3~5회). 원장·유료·글로벌 리서치는 숫자와 우리 말 요지만, 출처는 회사·날짜만.
