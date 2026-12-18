@@ -971,7 +971,7 @@ function renderFlow(c,i){
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
     h+=`</div>`;
-    {const legs=[];let prev=dy.day===1?((c.cond&&(c.cond.from||c.cond.from_))?c.cond.from||c.cond.from_:'집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');
+    {const legs=[];let prev=dy.day===1?((c.cond&&(c.cond.from||c.cond.from_))?c.cond.from||c.cond.from_:'원주 집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');   /* 출발지를 따로 말하지 않으면 원주(석스님 12/18) */
       ss.forEach((s,k)=>{const m=k?(+s.leg_min||+s.drive_min||0):(+s.drive_min||0);if(m>0&&!(k===0&&s.kind==='home'))legs.push({m,a:prev,b:s.name});prev=s.name});
       const sl=(c.stayLeg||{})[dy.day],stn=(stayFor(c,dy.day)||{}).name;if(dy.day<=N&&sl&&sl.min&&stn)legs.push({m:+sl.min,a:prev,b:stn});
       const tot=+dy.drive_total||legs.reduce((a,x)=>a+x.m,0),mx=+dy.max_leg||Math.max(0,...legs.map(x=>x.m));
