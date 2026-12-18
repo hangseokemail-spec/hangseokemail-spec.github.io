@@ -1,0 +1,147 @@
+{
+ "id": "20261218-gem-작업실-보고경로검토2",
+ "to": "gemini",
+ "title": "작업실 보고 경로 검토(네온, 코드 붙임)",
+ "model": "agy:gemini-4-neon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "started": "2026-12-18T21:50:35+09:00",
+ "finished": "2026-12-18T21:54:13+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "AI 작업실 보고 체계 6개 경로를 점검한 결과, 보고 유실·충돌·유령 고착을 일으키는 핵심 결함 14건을 확인했다. 가장 치명적인 지점은 (1) hook.py와 _commit_beats의 sid 형식 불일치로 인한 중복 분신 및 완료 후 25분 고착, (2) _beats_into가 시각 비교 없이 오래된 beat로 최신 runner/say/live 상태를 덮어쓰는 문제, (3) 전역 /tmp/workroom-project 및 beat-<who>-<slug>.json 덮어쓰기로 인한 동시 세션 상호 파괴, (4) BEAT_BAD의 'password' 과매칭 + hook 무음 실패, (5) wait(막힘) 상태에서 동시 진행 분신(also)이 지도에서 통째로 사라지는 불일치, (6) 서버 사용자 불일치로 인한 workroom/ 권한 오류 및 git safe.directory 무음 실패다.",
+  "items": [
+   {
+    "where": "core/workroom/order_api.py (_commit_beats, _beats_into) · core/workroom/hook.py (main)",
+    "issue": "hook.py는 sid 앞 12자(sid[:12])를 보내고 _commit_beats는 session_ 뒤 8자(group(1)[-8:])를 써서 중복 제거가 절대 동작하지 않는다. 그 결과 훅 보고 세션이 커밋을 올리면 별도 분신이 생기고, 세션이 Stop(done)을 보내도 커밋 항목(state=work, 25분 TTL)이 남아 끝난 세션이 25분간 휴게실로 가지 못한다.",
+    "repro": "계정 A Claude Code 세션이 hook.py로 보고하면서 허브에 'Claude-Session: session_01ABCDEF12345678' 커밋을 올린 뒤 작업을 종료(Stop)하면, beat 파일은 done이 되지만 _commit_beats 항목(sid='12345678', project=제목 앞부분)이 latest['ca']에 남아 25분간 일하는 중으로 표시된다.",
+    "suggest": "sid 정규화 규칙을 한 함수로 통일하고(예: 'session_' 제거 후 뒤 8자 또는 전체 해시 12자), _commit_beats는 같은 계정에 최근 25분 내 done 포함 어떤 beat라도 해당 sid와 일치하면 제외하며, done 시각이 커밋 시각보다 최신이면 커밋 항목을 무조건 버린다.",
+    "severity": "high",
+    "confidence": 0.98
+   },
+   {
+    "where": "core/workroom/order_api.py (_beats_into, overlay)",
+    "issue": "_beats_into가 기존 상태 m['since']와 beat 시각 b['at']을 비교하지 않고 덮어쓴다. live/<id>.json과 텔레그램 say는 m['live']=True를 세우지 않으므로, 1분 전 say/live 작업이 25분 전 done beat(TTL 30분)에 덮여 휴게실로 가거나, 지금 도는 실행기 작업이 1시간 반 전 work beat(TTL 2시간)에 덮인다. 또한 새 beat에 project/also/result가 없으면 기존 m의 필드가 pop되지 않아 이전 분신·프로젝트명이 잔존한다.",
+    "repro": "(1) ca가 beat로 done을 보낸 10분 뒤 live/ca.json 또는 say로 새 작업을 시작하면, 30분 TTL이 남은 이전 done beat가 새 작업을 덮어쓴다. (2) astra가 1시간 전 beat(work)를 보낸 뒤 실행기가 새 작업을 시작하면 오래된 beat가 현재 실행기 작업을 덮어쓴다.",
+    "suggest": "모든 출처(runner·say·live·beat·commit)를 하나의 후보 리스트로 모아 datetime(KST) 기준 최신순 병합으로 통일하고, _beats_into에서 상태 갱신 시 project·also·result도 항상 초기화 후 조건부 설정한다.",
+    "severity": "high",
+    "confidence": 0.96
+   },
+   {
+    "where": "core/workroom/hook.py (_project) · core/workroom/order_api.py (beat, _beats_into)",
+    "issue": "동시 다중 프로젝트·세션이 서로의 보고를 덮어쓴다. (1) hook.py가 호스트 전역 단일 파일 /tmp/workroom-project를 최우선 읽어, 한 세션이 프로젝트명을 적으면 다른 모든 세션이 같은 이름으로 보고한다. (2) 같은 저장소(예: hangseokemail-spec.github.io)에서 두 세션이 동시에 돌거나 프로젝트명 앞 24자가 같으면 동일 파일 beat-<who>-<slug>.json을 덮어써 한쪽 Stop(done)이 살아 있는 세션까지 종료시킨다. (3) project·sid 없는 손 보고(curl/GET)에서 start와 done의 text가 다르면 파일명과 _beats_into의 one 키가 달라져 start가 취소되지 않고 2시간 고착된다.",
+    "repro": "계정 A에서 허브 저장소 세션 2개를 동시에 띄운 뒤 1번 세션만 종료하면 beat-ca-hangseokemail-spec-githu.json이 done으로 덮여 2번 세션이 다음 5분 PostToolUse 전까지(도구 호출이 없으면 계속) 휴게실로 빠진다. 또는 curl로 project 없이 start('초안 작성') 후 done('초안 완료')을 보내면 start가 2시간 동안 활성으로 남는다.",
+    "suggest": "/tmp/workroom-project 대신 세션별 경로(/tmp/workroom-project-<sid>)나 WORKROOM_PROJECT 환경변수만 사용한다. beat 파일명에 sid가 있으면 beat-<who>-<slug>-<sid>.json으로 분리해 같은 저장소의 병렬 세션을 구분한다. project·sid 모두 없는 손 보고는 beat-<who>-manual.json 단일 슬롯으로 묶어 done이 직전 start를 반드시 닫게 한다.",
+    "severity": "high",
+    "confidence": 0.96
+   },
+   {
+    "where": "core/workroom/order_api.py (BEAT_BAD) · core/workroom/hook.py (_post, main)",
+    "issue": "BEAT_BAD 정규식에 'password'가 구분자([:=])나 경계 없이 들어가 있어 정상적인 개발·보안 질문까지 HTTP 400으로 거절된다. hook.py는 실패를 무음 무시하고 s['text']에 해당 프롬프트 첫 줄을 유지하므로, 그 턴의 시작·5분 하트비트·끝 보고가 전부 연쇄 거절되어 세션 전체가 작업실에서 사라진다.",
+    "repro": "Claude Code에서 'password 재설정 화면 버그 고쳐줘'라고 요청하면 UserPromptSubmit, PostToolUse, Stop 모두 BEAT_BAD에 걸려 400 반환 → hook.py가 조용히 exit 0 처리 → 작업실에 일절 표시되지 않는다.",
+    "suggest": "BEAT_BAD의 password 규칙을 '(?:password|비밀번호)\\s*[:=]\\s*\\S+'처럼 실제 값 대입 패턴으로 좁히고, hook.py는 400 거절 시 s['text']를 '요청 처리(필터됨)' 등 안전한 문구로 대체해 재전송(1회)하며 실패 로그를 /tmp/workroom-hook.log에 남긴다.",
+    "severity": "high",
+    "confidence": 0.95
+   },
+   {
+    "where": "core/workroom/order_api.py (_dir, _bdir, post, set_lead, listing, _commit_beats)",
+    "issue": "서버 프로세스 사용자 불일치로 권한 오류와 무음 실패가 발생한다. _bdir 주석 자체가 qa_api(seoks-radar)가 실행기 소유의 workroom/에 쓰기 거절될 수 있다고 경고하는데, post()/set_lead()/listing()은 여전히 workroom/ 아래에 os.makedirs 및 파일 쓰기를 수행한다. 또한 _commit_beats()는 qa_api 사용자로 git -C _HUB log를 실행하고 returncode/stderr를 버리므로, _HUB 소유자와 qa_api 사용자가 다르면 Git dubious ownership(safe.directory, exit 128)으로 영구 무음 실패한다.",
+    "repro": "실행기(seoks)가 0755로 생성한 workroom/에 qa_api(seoks-radar)가 POST /api/workroom/order 또는 lead를 쓰면 PermissionError(500)가 발생한다. 동일 환경에서 git -C _HUB log가 safe.directory 오류로 실패해도 _commit_beats는 빈 배열을 조용히 반환한다.",
+    "suggest": "orders/leads도 _bdir처럼 qa_api가 소유하거나 그룹 쓰기(setgid 2775, 공동 그룹)가 보장된 경로에 둔다. _commit_beats는 subprocess에 ['-c', 'safe.directory=' + _HUB]를 넘기거나 git 명령의 returncode!=0 시 stderr를 로깅하고, 더 안전하게는 실행기(workroom-state)가 _HUB 커밋 목록을 JSON으로 추출해 넘겨준다.",
+    "severity": "high",
+    "confidence": 0.91
+   },
+   {
+    "where": "workroom/wr.js (syncClones, roomOf) · core/workroom/order_api.py (_beats_into)",
+    "issue": "지도와 카드의 상태 불일치가 발생한다. (1) _beats_into에서 한 계정이 여러 프로젝트를 돌릴 때 최신 보고가 wait(막힘)이면 메인 state가 'wait'가 되고 실제 work 중인 다른 프로젝트들이 also로 밀리는데, wr.js의 syncClones()는 ['work','meet']만 허용해 work 중인 모든 also 분신을 지도에서 삭제한다. (2) syncClones()가 also를 3개로 자르고 cid를 24자로 잘라 5개 이상 프로젝트나 앞 24자가 같은 프로젝트가 지도에서 빠진다. (3) _beats_into에서 done 90초 경과 후 state='rest'로 바뀌면서도 kind는 'rest'가 아닌 _bk(b)(예: code·broadcast)로 남아 방 메타데이터가 어긋난다.",
+    "repro": "계정 A가 프로젝트1(work)을 돌리면서 프로젝트2에서 wait(막힘)를 보고하면, 프로젝트2가 메인(wait→휴게실)이 되고 syncClones()가 건너뛰어 프로젝트1 방에 있던 분신까지 사라진다.",
+    "suggest": "_beats_into에서 메인 선택 우선순위를 work > meet > wait > rest 순으로 두거나, wr.js의 syncClones()가 wait 상태에서도 work 중인 also 분신을 생성하게 고친다. cid에는 프로젝트 전체 해시(또는 인덱스)를 붙여 24자 충돌을 막고, done 90초 후 state='rest'일 때 kind도 'rest'로 맞춘다.",
+    "severity": "high",
+    "confidence": 0.97
+   },
+   {
+    "where": "core/workroom/order_api.py (_ts, overlay, _beats_into) · workroom/wr.js (fresh)",
+    "issue": "시간대 처리와 문자열 비교 결함으로 보고가 탈락하거나 9시간 고착된다. (1) _ts()가 KST로 변환(.astimezone(KST))하지 않고, overlay/_beats_into는 ISO 문자열을 사전순(<, max, sort) 비교해 UTC(+00:00)와 KST(+09:00)가 섞이면 순서가 9시간 뒤집힌다. (2) Python 3.10 이하에서 'Z' 접미사 UTC 문자열은 _ts()가 None을 반환해 무음 탈락한다. (3) 타임존 없는 UTC 문자열은 KST로 오인돼 age가 -9시간이 되며, runner는 4<=age 조건에서 9시간 탈락하고 beat/deliver는 9시간 고착된다. (4) wr.js fresh()는 st.last를 기준으로 쓰는데 다른 이벤트가 last를 갱신하면 오래된 work가 240분 이후에도 휴게실로 가지 않는다.",
+    "repro": "어떤 도구가 '2026-12-18T04:00:00+00:00'(KST 13:00)로 보고하고 다른 경로가 '2026-12-18T12:50:00+09:00'로 보고하면 문자열 비교에서 12:50이 더 최신으로 판정된다. 타임존 없는 UTC 시각을 beat에 넣으면 done 후 deliver 창구에서 9시간 머문다.",
+    "suggest": "_ts()에서 'Z'를 '+00:00'으로 치환하고 항상 .astimezone(KST)를 반환하며, 모든 비교·정렬은 문자열이 아닌 datetime 객체로 수행한다. 미래 시각(age < -60)은 현재 시각으로 클램프하고, wr.js fresh()는 작업 상태 만료 기준을 st.last 대신 st.since(또는 서버가 내려준 age_sec)로 계산한다.",
+    "severity": "high",
+    "confidence": 0.92
+   },
+   {
+    "where": "core/workroom/hook.py (main, _post) · core/workroom/order_api.py (beat)",
+    "issue": "hook.py 자체의 누락·경쟁 구간이 많다. (1) Claude Code 병렬 도구 호출 시 다수 PostToolUse가 /tmp/workroom-hook-<sid>.json을 잠금 없이 open(sp,'w')로 덮어써 json.load 실패 → s['text'] 유실 및 중복 POST 발생. (2) auto=1의 TTL이 30분인데 PostToolUse는 도구 완료 시에만 발화하므로 30분 넘는 단일 명령·장시간 사고·권한 승인 대기 중 휴게실로 조기 퇴장한다. (3) timeout=3에 재시도·로컬 버퍼가 없고, SIGKILL/터미널 강제 종료 시 Stop/SessionEnd가 안 돌아 30분간 유령 작업으로 남는다. (4) 백그라운드 서브에이전트가 도는 중 메인 턴 Stop이 돌면 조기 done이 전송된다.",
+    "repro": "(1) 병렬 Read/Bash 4개가 동시에 끝나면 /tmp/workroom-hook-<sid>.json 쓰기 충돌로 빈 딕셔너리가 읽혀 task가 '작업 중'으로 덮인다. (2) 35분짜리 빌드 명령을 실행하면 30분 시점에 작업실에서 사라진다. (3) 네트워크 일시 끊김 때 Stop이 실패하면 30분간 일하는 중으로 고착된다.",
+    "suggest": "상태 파일 저장을 tempfile+os.replace로 원자화하고 fcntl.flock으로 직렬화한다. PreToolUse도 연결해 장기 명령 시작을 알리고, 실패한 beat(특히 Stop/SessionEnd)는 /tmp/workroom-retry.jsonl에 저장해 다음 훅 호출 때 재전송한다.",
+    "severity": "mid",
+    "confidence": 0.92
+   },
+   {
+    "where": "core/workroom/hook.py (main) · core/workroom/order_api.py (overlay, _jobmap, _commit_beats)",
+    "issue": "이름표 충돌과 오매핑으로 계정별 활동이 섞이거나 누락된다. (1) hook.py는 WORKROOM_WHO 미설정 시 기본값 'ca'를 써서 계정 B 세션이 환경변수 누락 시 A로 보고된다. (2) _commit_beats도 제목이 'B '/'B:'로 시작하지 않으면 모두 'ca'로 돌린다. (3) overlay()의 lead→ca 병합 시 둘 다 work/meet면 lead 작업이 also로 합쳐지지 않고 버려지며, ca가 wait(막힘)일 때 lead가 work면 ca의 막힘 상태가 통째로 덮인다. (4) _jobmap()은 RULES 첫 부분문자열 일치만 써서 'gpt'와 'agy'가 함께 들어간 작업이 astra로 오매핑되고, 다중 모델 작업(agent-tasks)이 한 계정으로만 고정되며, 키워드가 없는 작업(radar-ko, seokonomy-agents 등)은 cmd에 키워드가 없으면 누락된다.",
+    "repro": "계정 B에서 WORKROOM_WHO 설정이 빠진 채 작업하면 cb는 휴게실에 있고 ca가 작업 중인 것으로 뜬다. ca가 막힘(wait) 상태에서 workroom-order(lead)가 돌면 ca의 막힘 표시가 즉시 사라진다.",
+    "suggest": "jobs.json에 명시적 'who' 필드를 두어 _jobmap의 문자열 추측을 대체한다. overlay()의 lead→ca 병합 시 lead의 work를 ca의 also로 합치고 wait 상태 덮어쓰기를 막는다. hook.py는 WORKROOM_WHO 미설정 시 계정 설정 파일(~/.claude/workroom_who 등)을 2차 조회하도록 보강한다.",
+    "severity": "mid",
+    "confidence": 0.93
+   },
+   {
+    "where": "core/workroom/order_api.py (overlay, _jobmap)",
+    "issue": "실행기 비정상 종료 및 텔레그램 say 필터링으로 보고가 차단된다. (1) 실행기 작업이 OOM/SIGKILL 등으로 죽어 now/<job>.json이 phase='run'에 멈추면 최대 4시간 동안 m['live']=True가 유지되어 그 계정의 모든 텔레그램 say와 live/<id>.json 보고가 'if m.get(live): continue'에서 차단된다. (2) say의 kind 판별이 정확히 '끝' 글자만 rest로 인식해 '완료'·'종료'·'마침'은 'meet'으로 분류되고, 이미 work 중이면 무시된다. (3) _jobmap()이 jobs.json 읽기 실패(갱신 중 부분 읽기 등) 시 빈 맵 {}을 5분간 캐시해 모든 실행기 실시간 상태를 5분간 숨긴다.",
+    "repro": "gem이 돌던 실행기 작업이 강제 종료되어 now/agy-task.json이 phase='run'으로 남으면, 이후 4시간 동안 gem이 텔레그램이나 live/gem.json으로 보내는 모든 보고가 화면에 반영되지 않는다.",
+    "suggest": "now/<job>.json에 실행 PID와 주기적 heartbeat 시각을 함께 기록해 PID가 죽었거나 10분 이상 갱신이 없으면 run을 무효화한다. say의 종료 키워드에 '완료·종료·마침·done'과 막힘 키워드에 '오류·실패·에러'를 추가한다. _jobmap()은 로드 실패 시 직전 성공 맵을 유지하고 캐시 시각을 갱신하지 않는다.",
+    "severity": "mid",
+    "confidence": 0.93
+   },
+   {
+    "where": "core/workroom/order_api.py (beat, handle)",
+    "issue": "셸 없는 채팅 경로(GET /api/workroom/beat?who&phase&project&text)는 POST JSON 전제와 어긋나는 무음 실패 위험이 있다. (1) beat()의 auto=bool(body.get('auto'))는 쿼리 문자열 '0'·'false'를 True로 평가해 TTL을 2시간에서 30분으로 단축한다. (2) GET 요청은 CDN/프록시/채팅 도구의 웹 패치 캐시에 걸려 동일 파라미터 반복 호출(doing 연장)이 서버에 닿지 않을 수 있고, 한글·기호(&, #, %, 개행) 인코딩 누락 시 파라미터가 잘려 400으로 실패한다.",
+    "repro": "채팅 AI가 GET /api/workroom/beat?who=gem&phase=doing&project=radar&text=분석중&auto=0을 두 번 호출하면, 첫 호출은 auto=True(30분 TTL)로 저장되고 두 번째 호출은 프록시/도구 캐시에 막혀 갱신되지 않을 수 있다.",
+    "suggest": "auto 파싱을 str(val).lower() in ('1','true','yes')로 고치고, GET /api/workroom/beat 응답에 'Cache-Control: no-store, max-age=0'을 강제하며(호출 규약에도 캐시 회피용 t/nonce 권장), GET 호출부에서 예외/거절 시 단순 텍스트로 원인을 반환해 채팅 모델이 교정 재시도할 수 있게 한다.",
+    "severity": "mid",
+    "confidence": 0.8
+   },
+   {
+    "where": "core/workroom/order_api.py (beat, _save)",
+    "issue": "beat()의 파일 저장·정리·속도 제한에 동시성 및 공유 버킷 결함이 있다. (1) _save()가 고정 임시파일(p + '.tmp')을 써서 동일 파일에 동시 요청이 오면 FileNotFoundError나 JSON 손상이 난다. (2) 80개 초과 파일 정리 시 sorted(..., key=os.path.getmtime) 도중 다른 요청이 파일을 지우면 처리되지 않은 FileNotFoundError로 500 실패한다. (3) 80개 상한이 전역 단일 풀이라 다수의 고유 text로 파일을 많이 쌓는 계정이 다른 계정의 활성 beat를 밀어낼 수 있고, 리버스 프록시 뒤에서 ip가 '127.0.0.1' 또는 ''로 들어오면 모든 계정이 시간당 900회 한도를 공유한다.",
+    "repro": "두 요청이 동시에 같은 beat 파일에 쓰거나 81번째 beat 정리와 겹치면 500 오류로 보고가 유실된다. 프록시가 원본 IP를 안 넘기면 전체 자동 고리가 한 IP 버킷에 합산된다.",
+    "suggest": "_save()에 PID/랜덤 접미사 임시파일(f'{p}.{os.getpid()}.{secrets.token_hex(4)}.tmp')을 쓰고, 정리 루프는 stat 실패를 무시한다. 80개 상한은 계정별 상한(예: who당 최근 20개)으로 바꾸고, 한도 키는 신뢰 프록시 헤더(CF-Connecting-IP/X-Real-IP) + who 조합으로 분리한다.",
+    "severity": "mid",
+    "confidence": 0.88
+   },
+   {
+    "where": "core/workroom/order_api.py (_beats_into) · workroom/wr.js (go, apply, arrive, inRoom)",
+    "issue": "지도와 프로젝트/방 카드 사이에 잔여 불일치와 메모리 누수가 있다. (1) _beats_into는 캐릭터 상태(latest)를 ttl_h(0.5~2시간)로 만료시키면서 st.projects는 24시간 이내 beat를 무정렬 glob 순서로 집계하므로, 캐릭터는 이미 휴게실인데 프로젝트 카드는 24시간 동안 doing으로 남고 최신 스텝이 [-11:]에 잘릴 수 있다. (2) wr.js에서 캐릭터 이동 중(c.path.length>0) 새 방 배정이 오면 go()가 c.pending에만 넣고 c.dest를 안 바꿔, 도착 전까지 방 카드(inRoom)가 이전 방에 새 작업을 표시한다. (3) arrive()가 dying 분신을 hidden 처리만 하고 chars·DOM에서 삭제하지 않는다.",
+    "repro": "프로젝트 A에 start만 보내고 3시간 지나면 캐릭터는 휴게실이지만 프로젝트 탭에는 doing:1이 유지된다. 캐릭터가 방 이동 중 폴링으로 방이 바뀌면 이전 방 카드에 새 작업명이 표시된다.",
+    "suggest": "_beats_into에서 beat-*.json을 at 순 정렬 후 집계하고, ttl_h가 지난 미완료 beat는 projects에서 'doing' 대신 'stale/paused'로 처리한다. wr.js의 inRoom은 (c.pending||c.dest)?.room을 기준으로 보고, arrive()에서 k.m.clone && k.dying이면 k.el.remove()와 delete chars[id]를 수행한다.",
+    "severity": "low",
+    "confidence": 0.9
+   },
+   {
+    "where": "core/workroom/order_api.py (_commit_beats)",
+    "issue": "차선책 _commit_beats의 관측 범위가 지나치게 좁다. (1) _HUB 저장소의 현재 체크아웃 브랜치 HEAD만 보므로 seoks-ledger·앱·게임 저장소 및 피처 브랜치 커밋이 전부 누락된다. (2) git log --since=25.minutes는 커밋 생성 시각(%ct) 기준이라 로컬 커밋 후 25분 넘어 푸시하면 잡히지 않는다. (3) Claude-Session 꼬리에 'session_' 접두사가 없으면 sid=''로 처리돼 서로 다른 세션 커밋이 하나로 뭉개진다.",
+    "repro": "계정 A가 새 앱 저장소나 허브의 feature 브랜치에 커밋·푸시해도 _commit_beats에 전혀 나타나지 않는다.",
+    "suggest": "최소 단기 보완으로 git log --all과 커밋 시각 외 서버 pull 반영 시각을 함께 보고, sid 정규식을 'Claude-Session:\\s*(\\S+)' 전체로 넓힌다. 장기적으로는 아래 차선책의 다중 저장소 감시로 대체한다.",
+    "severity": "low",
+    "confidence": 0.92
+   }
+  ],
+  "fallbacks": [
+   {
+    "how": "GitHub 전 저장소 Push/Event 감시기(Webhook 또는 서버 1분 폴링): 로컬 _HUB 단일 브랜치 대신 GitHub Webhook 또는 /users/<계정>/events·주요 저장소 커밋/PR 이벤트를 서버가 수집해 모든 저장소·브랜치의 활동을 beat로 자동 생성(비공개 저장소는 저장소 별칭과 작업 종류만 마스킹 노출).",
+    "pros": "훅 설정이 빠진 새 기기·계정이나 네트워크가 막힌 샌드박스·웹 코딩 세션이라도 코드·문서가 푸시되는 순간 누락 없이 포착된다. 허브 외 모든 앱·게임·장부 저장소와 피처 브랜치까지 포괄한다.",
+    "cons": "커밋·푸시 전의 긴 조사·대화·초안 단계는 지연되어 안 보인다. 작업 완료(done) 시점을 알 수 없어 TTL 만료에 의존해야 하며, 비공개 저장소 커밋 제목이 공개되지 않도록 마스킹 규칙 관리가 필요하다."
+   },
+   {
+    "how": "로컬/서버 프로세스·세션 로그 감시 데몬(경량 watchdog): 작업 PC와 서버에 백그라운드 스크립트(systemd/launchd)를 두고, Claude Code 세션 파일(~/.claude/projects/*/*.jsonl)의 mtime·마지막 이벤트, 실행 중인 claude/codex/agy 프로세스 및 cwd, 서버 mailbox/in 큐 변화를 30~60초마다 읽어 beat로 대리 전송(전송 실패 시 로컬 스풀 재시도).",
+    "pros": "hook.py 누락·400 거절·30분 초과 단일 명령·SIGKILL 강제 종료로 Stop이 안 도는 상황까지 프로세스 생존과 로그 갱신으로 시작·진행·끝을 가장 정확하게 추적한다. 네트워크 단절도 로컬 스풀 재전송으로 복구한다.",
+    "cons": "사용하는 각 PC·서버에 데몬을 설치·유지해야 하며, 브라우저 전용 웹 채팅(Claude.ai/ChatGPT/Gemini 웹)은 감지하지 못한다. CLI 도구 업데이트로 세션 로그 경로·형식이 바뀔 수 있다."
+   },
+   {
+    "how": "사용량 델타 + 기존 인프라(mailbox·orders·장부) 통합 보조 신호: 이미 운영 중인 agy-usage 등 계정별 사용량/호출량 폴링의 직전 대비 증가 델타와 서버 mailbox/in·out, workroom/orders, 연합 장부/텔레그램 타임스탬프를 합쳐 자체 보고가 비어 있을 때만 '추정 활동 중'으로 보강.",
+    "pros": "셸·훅·깃 커밋이 전혀 없는 웹/모바일 채팅 세션에서도 해당 계정의 연산력이 실제로 쓰이고 있는지 포착할 수 있다. 기존 서버 인프라를 재활용해 추가 설치 부담이 적다.",
+    "cons": "구체적 프로젝트·방(kind)과 정확한 종료 시점을 알기 어려워 보조('추정') 표시에 그친다. 사용량 집계 주기에 따라 실시간성이 떨어지고, 백그라운드 정기 작업과 수동 세션을 분리하려면 교차 필터링이 필요하다."
+   }
+  ]
+ }
+}
