@@ -459,13 +459,23 @@ async function loadState() {
   return null;
 }
 let seenEv = null;
+/* 끝났거나 소식이 끊긴 친구는 곧장 휴게실로(12/18 석스님 "끝나고 거기 남으면 안 됨").
+   마지막 소식에서 일 30분(실행기가 지금 돌린다고 한 일은 4시간)·회의 30분·배달 10분·답 기다림 60분이 지나면 쉬는 중. */
+const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
+function fresh(st) {
+  const lim = st.state === 'work' && st.live ? 240 : STALE[st.state];
+  const t = st.last || st.since;
+  if (!lim || !t || data?.source === 'demo') return st;
+  const min = (Date.now() - new Date(t)) / 60000;
+  return min > lim ? { ...st, state: 'rest', kind: 'rest', live: false, task: '소식 끊김 — 휴게실로 (' + (st.task || '') + ')', since: t } : st;
+}
 function applyData(d, instant) {
   data = d;
   const evs = d.events || [], key = e => e.at + e.who + e.text;
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
   seenEv = new Set(evs.map(key));
   for (const j of d.join || []) addMember(j, false);
-  for (const id in chars) apply(id, d.members?.[id] || (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
+  for (const id in chars) apply(id, d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
   renderTabs(); renderCards(); renderSrc(); fillTo(); if (monRoom) renderMon();
 }
