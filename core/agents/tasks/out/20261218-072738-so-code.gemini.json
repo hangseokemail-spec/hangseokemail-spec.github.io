@@ -1,0 +1,78 @@
+{
+ "id": "20261218-072738-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261218-072738-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-18T09:04:46+09:00",
+ "finished": "2026-12-18T09:06:09+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적인 Playwright 점검 구조는 간결하나, 실제 착지 URL이 아닌 입력 문자열과 비교해 모든 단추를 '반응'으로 오판하거나 `--flow-first` 상태를 날리는 치명적 버그가 있습니다. 또한 모달 미닫힘 시 연쇄 실패와 반복적인 `networkidle` 대기로 장시간 멈춤 위험이 큽니다.",
+  "items": [
+   {
+    "where": "core/tools/userflow.py — sweep 내 moved 판정 (pg.url.split('#')[0] != url.split('#')[0])",
+    "issue": "대상 주소 끝에 '/' 없이 입력(예: https://omok.seoks.app)하거나 리다이렉트되는 사이트는 브라우저 pg.url에 '/'나 새 경로가 붙습니다. 이때 sweep이 입력 인자 url과 문자열 비교를 하므로 단추를 눌러 아무 일도 안 일어나도 moved가 항상 True가 되어, 죽은 단추까지 전부 '반응'으로 오판하고 매 클릭마다 open_page를 다시 호출합니다.",
+    "suggest": "check_device에서 첫 open_page 직후의 실제 착지 주소(landed_url = main_pg.url)를 저장해 sweep의 기준 url로 넘기거나, 초기 주소와 비교할 때 끝 슬래시·리다이렉트된 기본 URL을 정규화해 비교하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/tools/userflow.py — check_device 내 --flow-first 분기 (run_flow 직후 open_page(main_pg, url))",
+    "issue": "--flow-first로 로그인이나 입장 흐름을 마친 직후 무조건 초기 url로 open_page를 다시 호출해, 흐름이 이동한 새 페이지(/dashboard 등)에서 벗어나고 JS 메모리 상태(SPA)도 초기화됩니다. sweep 내부의 복구 open_page 역시 초기 url을 열어 흐름 뒤 화면을 점검하지 못하게 됩니다.",
+    "suggest": "--flow-first 뒤의 open_page(main_pg, url) 호출을 없애고 흐름이 끝난 시점의 주소(sweep_url = main_pg.url)를 sweep에 넘겨 그 화면과 주소를 기준으로 점검하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/tools/userflow.py — sweep 내 Escape 닫기·클릭 실패 처리 및 check_device의 problems 집계",
+    "issue": "앞 단추가 연 모달·팝업이 Escape로 닫히지 않으면 배경 뒤 단추도 CSS상 is_visible()을 통과합니다. 그 결과 남은 단추들이 매번 hover(1.5s)+click(3s) 대기 후 오버레이에 막혀 '못 누름'으로 연쇄 실패하며, 복구(open_page) 없이 continue하고 cannot_click이 problems 합계에서도 빠져 끝 코드 0으로 잘못 통과할 수 있습니다.",
+    "suggest": "click 예외로 '못 누름'이 발생하면 다음 단추로 넘어가기 전에 open_page(pg, url)와 MARK로 화면을 복구해 연쇄 실패를 막고, cannot_click이 일정 조건 이상일 때 문제 건수에 포함할지 결정하세요.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/tools/userflow.py — DOMHASH 및 sweep의 DOM/캔버스 변화 판정",
+    "issue": "1) 화면 그림은 animated 검사로 오판을 막지만 DOM은 사전 안정 검사가 없어, 페이지에 시계·타이머·카운터 등 주기적 innerHTML 갱신이 있으면 죽은 단추도 '반응'으로 오판됩니다. 2) 반대로 body.innerHTML만 해시하므로 input.value·checked·select·내부 scrollTop 변화와 animated=True일 때의 캔버스 변화는 '반응 없음'으로 오판됩니다.",
+    "suggest": "sweep 시작 시 500ms 간격으로 DOMHASH도 비교해 자동 DOM 갱신 여부를 기록하고(또는 연속 2회 변동 시 경고 분리), DOMHASH에 input/textarea/select의 .value·.checked 상태와 주요 스크롤 값을 포함하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/userflow.py — sweep 내 재표식(await pg.evaluate(MARK, max_clicks))",
+    "issue": "화면 이동·복구 후 open_page를 다시 열고 MARK로 data-uf=\"0..N\" 인덱스를 새로 매길 때, 비동기 렌더링 순서나 저장된 상태 변화로 단추 개수·순서가 달라지면 data-uf=\"{it['i']}\"가 원래 의도한 단추가 아닌 다른 단추를 누르게 됩니다.",
+    "suggest": "재표식 뒤 loc를 클릭하기 전에 실제 요소의 텍스트·태그가 it['label']·it['tag']와 일치하는지 확인하고, 불일치하면 라벨 일치 요소로 찾거나 '못 찾음'으로 건너뛰세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/tools/userflow.py — open_page 내 wait_for_load_state('networkidle', timeout=6000) 및 반복 호출",
+    "issue": "WebSocket·SSE·폴링·분석 요청이 살아 있는 앱에서는 networkidle이 매번 타임아웃까지 6초(+800ms)를 소비합니다. 이동·사라짐 복구로 sweep에서 open_page가 수십 번 호출되고 매 클릭 shot_hash가 PNG를 인코딩하면 6개 기기 점검이 15~30분 이상 걸려 실행기 시간 한계에 걸릴 수 있습니다.",
+    "suggest": "networkidle 대기는 최초 1회(또는 짧은 1.5~2초)만 쓰고 sweep 중 화면 복구용 open_page에는 생략하며, 전체 실행 시간이나 기기당 상한(--timeout)을 두어 무한 지연·타임아웃을 방지하세요.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/tools/userflow.py — MARK의 40자 잘림, DANGER 정규식, 외부 href 검사",
+    "issue": "1) MARK에서 label을 40자로 자른 뒤 DANGER를 검사하므로 40자 뒤에 '삭제·결제·초기화'가 있는 단추가 그대로 눌립니다. 2) DANGER의 영어 단어에 단어 경계가 없어 'Preset' 같은 무해한 단추도 'reset'에 걸려 건너뜁니다. 3) 외부 주소 검사가 'https?://'만 보므로 '//external.com' 같은 프로토콜 상대 URL이나 'mailto:'/'tel:' 링크로 이탈할 수 있습니다.",
+    "suggest": "위험 단어 검사는 전체 텍스트(또는 MARK 내부에서 자르기 전 문자열)로 수행하고 영문 키워드는 \\b 경계를 붙이세요. 외부 주소는 urljoin(url, href) 결과의 scheme과 netloc으로 판별하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/tools/userflow.py — run_flow의 딕셔너리 언패킹, env_fill, check_device의 오류 시 흐름 재실행",
+    "issue": "1) run_flow에서 `(op, arg), = st.items()`를 써서 흐름 JSON 단계에 'note' 같은 보조 키가 하나만 추가돼도 ValueError로 전체가 중단됩니다. 2) env_fill은 $ENV:변수가 없을 때 경고 없이 빈 문자열을 채웁니다. 3) check_device에서 첫 open_page가 실패(err)해도 --flow-first가 아니면 뒤쪽 `if flow and 'flow' not in rep:`가 열기·흐름을 다시 실행합니다.",
+    "suggest": "run_flow는 허용된 op 키를 명시적으로 찾아 언패킹 오류를 막고, $ENV 값이 None이면 명시적 실패로 기록하세요. check_device 마지막 흐름 분기에는 `and not err` 조건을 추가하세요.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
