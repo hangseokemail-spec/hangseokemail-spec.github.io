@@ -1889,6 +1889,21 @@
     "gm": 86.8,
     "op_margin": 80.7,
     "v": 2
+   },
+   "FY2027Q1": {
+    "form": "8-K",
+    "filed": "2026-12-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm",
+    "at": "2026-12-18T12:04+09:00",
+    "period_end": "2026-12-03",
+    "rev_label": "Revenue",
+    "adj_label": "Non-GAAP diluted earnings per share",
+    "eps_gaap": 41.19,
+    "eps_adj": 39.93,
+    "revenue_m": 63613.0,
+    "gm": 86.7,
+    "op_margin": 82.9,
+    "v": 2
    }
   },
   "ADBE": {
@@ -1941,7 +1956,7 @@
    }
   }
  },
- "at": "2026-12-15T11:50+09:00",
+ "at": "2026-12-18T12:04+09:00",
  "source": "SEC 8-K EX-99.1·6-K 보도자료(공개) → 숫자만 Claude API 추출·원문 대조",
  "note": "레이더 숫자 칸·시장 예상 대비 성적표의 조정 EPS·외국 회사 콜 분기 매출. revenue_m은 백만 달러. core/radar/press_eps.py"
 }
