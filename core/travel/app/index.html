@@ -291,6 +291,17 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 .pi .pin::after{content:"";position:absolute;left:-6px;bottom:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a 0,#e5362b 35%,#8c0f0a 100%);box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .kpop-in{pointer-events:none}
 #brand .acct{margin:6px 0 0;font-size:11.5px}#brand .acct a{color:var(--muted)}body.open #brand .acct,body.sheet #brand .acct{display:none}
+
+/* 12/18 석스님 "포스트잇 줄여줘, 핀 위치로 간 곳·안 간 곳 보이게" — 쪽지 대신 압정 + 작은 이름표 */
+.tp{position:relative;width:22px;height:34px;cursor:pointer;animation:tpin .45s var(--ease) both;animation-delay:var(--dl,0s)}
+.tp .hd{position:absolute;left:2px;top:0;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a 0,#e5362b 38%,#8c0f0a 100%);box-shadow:0 2px 4px rgba(0,0,0,.45);z-index:2}
+.tp .nd{position:absolute;left:10px;top:15px;width:2px;height:19px;background:linear-gradient(#ddd,#777);border-radius:1px;box-shadow:1px 1px 1px rgba(0,0,0,.25)}
+.tp span{position:absolute;left:21px;top:1px;white-space:nowrap;padding:1px 6px;border-radius:7px;background:rgba(255,246,206,.94);color:#2b2618;font:600 11.5px/16px var(--sans);box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none}
+.tp.wish .hd{background:radial-gradient(circle at 35% 30%,#a9d4ff 0,#2f7be0 38%,#0d3c86 100%)}
+.tp.wish span{background:rgba(251,227,217,.94)}
+.tp:hover{transform:translateY(-2px)}.tp:hover span{z-index:3}
+@keyframes tpin{0%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
+.cl{width:34px;height:34px;border-radius:50%;background:#e5362b;color:#fff;font:700 14px/30px var(--sans);text-align:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer}
 </style>
 </head>
 <body>
@@ -370,8 +381,8 @@ L.imageOverlay('map/korea.jpg',[[32.6,124.0],[38.9,131.2]],{className:'ov feathe
 L.imageOverlay('map/jeju.jpg',[[33.08,126.08],[33.64,127.02]],{className:'ov feather'}).addTo(map);
 const cityL=L.layerGroup().addTo(map);
 for(const [n,la,lo,z,cls] of CITIES){const m=L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:`<div class="city ${cls||''}">${n}</div>`,iconSize:null})});m._minz=z;cityL.addLayer(m)}
-const tripL=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:125,spiderfyOnMaxZoom:false,zoomToBoundsOnClick:true,
-  iconCreateFunction:c=>L.divIcon({className:'pim',html:`<div class="stack"><i></i><i></i><i>여행 ${c.getChildCount()}개</i></div>`,iconSize:[150,90],iconAnchor:[75,100]})}).addTo(map);
+const tripL=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:44,spiderfyOnMaxZoom:false,zoomToBoundsOnClick:true,
+  iconCreateFunction:c=>L.divIcon({className:'pim',html:`<div class="cl">${c.getChildCount()}</div>`,iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
 const wishL=L.layerGroup().addTo(map);
 const placeL=L.layerGroup().addTo(map);
 const routeL=L.layerGroup().addTo(map);
@@ -379,7 +390,7 @@ let tempL=L.layerGroup().addTo(map);
 
 function postit(t,i){
   const nm=t.tag||t.title;const [a,...b]=nm.split(' ');
-  return L.divIcon({className:'pim',iconSize:[168,80],iconAnchor:[84,106],html:`<div class="pi" style="--r:${rot(t.id)}deg;--dl:${.15*i}s"><b>${esc(a)}</b><span>${esc(b.join(' '))}</span><div class="pin"></div></div>`});
+  return L.divIcon({className:'pim',iconSize:[22,34],iconAnchor:[11,34],html:`<div class="tp" style="--dl:${.08*i}s"><i class="hd"></i><i class="nd"></i><span>${esc(a)}</span></div>`});
 }
 function drawTrips(){
   tripL.clearLayers();
@@ -400,7 +411,7 @@ function drawPlaces(){
 function drawWishes(){
   wishL.clearLayers();
   for(const w of S.wishes){
-    const m=L.marker([w.lat,w.lng],{icon:L.divIcon({className:'pim',iconSize:[150,60],iconAnchor:[75,84],html:`<div class="pi wishpi" style="--r:${rot(w.id)}deg"><b>${esc(w.name)}</b><span>${esc((w.tags||[]).slice(0,2).join(' · ')||'가고 싶은 곳')}</span><div class="pin"></div></div>`})});
+    const m=L.marker([w.lat,w.lng],{icon:L.divIcon({className:'pim',iconSize:[22,34],iconAnchor:[11,34],html:`<div class="tp wish"><i class="hd"></i><i class="nd"></i><span>${esc(w.name)}</span></div>`})});
     m.on('click',()=>openSheet('wish',w.id));wishL.addLayer(m);
   }
 }
@@ -1161,7 +1172,7 @@ gLoad();
 drawTrips();drawPlaces();zoomRules();applyLock();
 setTimeout(()=>map.flyTo([35.9,127.9],6.5,{duration:2.2}),500);
 memo();
-$('#brandsub').textContent=`다녀온 여행 ${SEED.length}번 · 노란 쪽지를 눌러 보세요`;
+$('#brandsub').textContent=`다녀온 여행 ${SEED.length}번 · 빨간 압정을 눌러 보세요`;
 connect();
 });
 </script>
