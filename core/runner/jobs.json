@@ -14807,6 +14807,36 @@
    "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 화~토 04:20~08:45 발행 보호 창은 08:45 뒤) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
   },
   {
+   "name": "workroom-state",
+   "lane": "quick",
+   "priority": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "late_ok_min": 4,
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "set -eo pipefail; OUT=\"$RUNNER_ROOT/state/workroom-state.json\"; rc=0; python3 core/workroom/build_state.py --hub . --out \"$OUT\" || rc=$?; [ \"$rc\" = 3 ] && exit 0; [ \"$rc\" = 0 ] || exit \"$rc\"; D=$(mktemp -d \"$RUNNER_TMP/wrs.XXXXXX\"); mkdir -p \"$D/core/workroom\"; cp \"$OUT\" \"$D/core/workroom/state.json\"; cd \"$D\"; git init -q; git checkout -q -b workroom-state; git add core/workroom/state.json; git -c user.name=hangseokemail-spec -c user.email=hangseokemail-spec@users.noreply.github.com commit -q -m \"작업실 상태 $(TZ=Asia/Seoul date +%F\\ %H:%M)(서버)\"; git push -q -f \"https://x-access-token:${GITHUB_TOKEN}@github.com/hangseokemail-spec/hangseokemail-spec.github.io.git\" workroom-state; rm -rf \"$D\""
+   ],
+   "timeout_min": 2,
+   "nice": 10,
+   "where": "server",
+   "where_why": "상태 파일 비교 기준(서버 state 폴더)·GITHUB_TOKEN(서버 금고)",
+   "mem_mb": 40,
+   "mem_src": "추정(JSON 읽기·git 하나)",
+   "need_1201": "아니오",
+   "note": "2026-12-18 석스님 \"AI 작업실\" — 허브 공개 기록(일감·통로 상태·core/workroom/live·join)을 core/workroom/build_state.py(모델 호출 없음)로 2분마다 모아, 바뀐 것이 있을 때만(종료 3이면 건너뜀) 허브 workroom-state 갈래(늘 커밋 하나, 강제 올림)의 core/workroom/state.json으로 올림. main에는 쓰지 않아 deploy-site가 안 돎. 화면 /workroom/이 raw의 이 갈래를 먼저 읽음. 편지 20261218-0520-workroom-상태갱신-요청",
+   "env_map": {
+    "GITHUB_TOKEN": "GH_TOKEN"
+   }
+  },
+  {
    "name": "codex-pick-test",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",
