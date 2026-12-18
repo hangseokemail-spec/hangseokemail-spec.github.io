@@ -29,3 +29,5 @@ state = sleep·work·meet·rest·wait·deliver, kind = code·research·write·ar
 
 ## 새 계정 연결
 화면 '＋ 새 계정 연결' → 이 기기엔 바로 들어오고(입구에서 인사 → 휴게실), 깃허브 새 파일 화면(`core/workroom/join/<날짜>-<id>.json`)에서 Commit 한 번이면 다음 상태 갱신부터 모든 기기에 보인다.
+
+- 지시 내용(12/18 석스님 "지금 어떤 업무인지 내용 보이게… 다 보이게"): 서버 `workroom-state`가 `build_state.py --detail`로 받은 지시 전문(`ask`)·결과 앞부분(`result`)·석스님 명령(`orders`)을 넣어 잠금 뒤 `/api/workroom/state`로만 내보낸다. 방 모니터의 '받은 지시'·'내놓은 결과'·'석스님 명령' 접기 칸. 공개 `core/workroom/state.json`에는 넣지 않는다. live/<id>.json에 `ask`·`doing`·`result`를 남기면 그대로 보인다.

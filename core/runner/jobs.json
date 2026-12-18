@@ -14807,6 +14807,28 @@
    "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
   },
   {
+   "name": "workroom-state",
+   "lane": "quick",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/2 * * * *"
+   ],
+   "late_ok_min": 4,
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/workroom/state.json --ok-same --detail"
+   ],
+   "timeout_min": 2,
+   "nice": 15,
+   "where": "server",
+   "where_why": "상태를 레이더 API 자료 폴더에 두고 잠금 뒤 GET /api/workroom/state로만 보여 줌(공개 커밋·배포를 늘리지 않음)",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 읽기)",
+   "need_1201": "아니오",
+   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0"
+  },
+  {
    "name": "codex-pick-test",
    "lane": "codex",
    "repo": "hangseokemail-spec.github.io",

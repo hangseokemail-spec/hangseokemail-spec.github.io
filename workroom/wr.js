@@ -5,7 +5,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const HUBRAW = 'https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io';
-const STATE_URLS = [HUBRAW + '/workroom-state/core/workroom/state.json', HUBRAW + '/main/core/workroom/state.json', '/core/workroom/state.json'];
+const STATE_URLS = ['/api/workroom/state', HUBRAW + '/workroom-state/core/workroom/state.json', HUBRAW + '/main/core/workroom/state.json', '/core/workroom/state.json'];
 const POLL = 30000;
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) || location.protocol === 'file:';
 
@@ -249,6 +249,14 @@ function useBar(st) {
 function openMon(id, focus) {
   monRoom = id; sel = focus || null; $('#mon').hidden = false; renderMon();
 }
+function detail(st) {
+  let h = '';
+  if (st.orders?.length) h += `<details class="dt" open><summary>석스님 명령 ${st.orders.length}건</summary>${st.orders.map(o => `<div class="od"><s>${ago(o.at)}${o.project ? ' · ' + esc(o.project) : ''}${o.state ? ' · ' + esc(o.state) : ''}</s>${esc(o.text)}</div>`).join('')}</details>`;
+  if (st.ask) h += `<details class="dt"${st.state === 'work' || st.state === 'wait' ? ' open' : ''}><summary>받은 지시${st.asker ? ' — ' + esc(st.asker) + '에게서' : ''}</summary><div class="tx">${esc(st.ask)}</div></details>`;
+  if (st.doing) h += `<details class="dt" open><summary>지금 하는 중</summary><div class="tx">${esc(st.doing)}</div></details>`;
+  if (st.result) h += `<details class="dt"><summary>내놓은 결과 앞부분</summary><div class="tx">${esc(st.result)}</div></details>`;
+  return h;
+}
 function renderMon() {
   if (!monRoom) return;
   const r = RM[monRoom], occ = inRoom(monRoom);
@@ -278,6 +286,7 @@ function renderMon() {
         <dt>근거</dt><dd>${esc(st.src || '시연')}</dd>
         <dt>깨우는 길</dt><dd>${esc(c.m.wake || '')}</dd>
       </dl>
+      ${detail(st)}
       ${steps ? `<div class="stp">${steps}</div>` : ''}
       <div class="mbtn2"><button type="button" class="ask" data-id="${c.m.id}">이 동료에게 시키기</button></div>
     </div>`;
@@ -421,7 +430,7 @@ if (SR) {
 /* ---------- 자료 ---------- */
 async function getJSON(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
 async function loadState() {
-  for (const u of STATE_URLS) { try { const d = await getJSON(u); if (d && d.members) return d; } catch (e) { /* 다음 */ } }
+  for (const u of STATE_URLS) { if (LOCAL && u.startsWith('/api/')) continue; try { const d = await getJSON(u); if (d && d.members) return d; } catch (e) { /* 다음 */ } }
   return null;
 }
 let seenEv = null;
@@ -431,7 +440,7 @@ function applyData(d, instant) {
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
   seenEv = new Set(evs.map(key));
   for (const j of d.join || []) addMember(j, false);
-  for (const id in chars) apply(id, d.members?.[id] || { state: (d.connected || []).includes(id) ? 'sleep' : 'off' }, instant);
+  for (const id in chars) apply(id, d.members?.[id] || (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
   renderTabs(); renderCards(); renderSrc(); fillTo(); if (monRoom) renderMon();
 }

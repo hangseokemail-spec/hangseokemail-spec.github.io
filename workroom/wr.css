@@ -213,3 +213,9 @@ button,input,select{font:inherit;color:inherit}
 .mic{background:#efe5d6!important;color:var(--ink)!important}
 .mic.on{background:var(--wait)!important;color:#fff!important}
 .tab .tn small{font-weight:600;color:var(--acc);font-size:11px}
+
+.dt{margin:6px 0 0;border:1px solid #e6e1d6;border-radius:8px;background:#fbf9f4}
+.dt summary{cursor:pointer;padding:5px 8px;font-size:12px;font-weight:700;color:#5b5446}
+.dt .tx{padding:2px 10px 8px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:#2c2a26}
+.dt .od{padding:3px 10px 6px;font-size:12px;line-height:1.5}
+.dt .od s{display:block;text-decoration:none;color:#8a8273;font-size:11px}

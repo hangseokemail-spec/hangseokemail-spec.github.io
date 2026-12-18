@@ -6,6 +6,7 @@
   POST /api/workroom/order {text, project?, lead?}  같은 잠금 쿠키(실적 레이더·자산관리사) — 자료 폴더 workroom/orders/in/에 한 장
   GET  /api/workroom/orders                         최근 명령 12개(상태: 접수 → 대장에게 전달 → 대장 깨움) + 프로젝트별 대장
   POST /api/workroom/lead {project, lead}           프로젝트 대장 정하기(자료 폴더 workroom/leads.json)
+  GET  /api/workroom/state                          실행기 workroom-state가 만든 작업실 상태(자료 폴더 workroom/state.json)
 
 이 모듈은 자료 폴더(/srv/seoks/state/radar-data)에만 쓴다. 비공개 장부로 옮기고 대장을 깨우는 일은
 실행기 작업 workroom-order(core/workroom/order_bridge.py, 1~2분)가 한다. 명령 글은 공개 허브에 쓰지 않는다.
@@ -106,6 +107,9 @@ def handle(L, method, path, raw):
     p = path.rstrip('/')
     if method == 'GET' and p.endswith('/workroom/orders'):
         return 200, listing(L)
+    if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
+        st = _load(os.path.join(_dir(L), 'state.json'), None)
+        return (200, st) if st else (404, {'ok': False, 'error': '상태가 아직 없음'})
     if method == 'POST':
         try:
             body = json.loads(raw or '{}') or {}
