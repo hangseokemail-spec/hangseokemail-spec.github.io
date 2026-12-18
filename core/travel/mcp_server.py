@@ -523,7 +523,7 @@ def rpc(msg):
 
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
-         'agoda_key': agoda_ready(),
+         'agoda_key': agoda_ready(), 'kakao_js_key': bool(key('KAKAO_JS_KEY')),
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
@@ -560,6 +560,22 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0]
+        if path in ('/map', '/map/'):   # 카카오맵 큰 화면(핀은 주소 # 뒤에만 — 서버로 오지 않음). JS 키는 금고 KAKAO_JS_KEY
+            try:
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'map.html'), encoding='utf-8') as f:
+                    html = f.read()
+            except OSError:
+                return self._send(404, {'error': 'map page missing'})
+            js = re.sub(r'[^0-9A-Za-z]', '', key('KAKAO_JS_KEY'))
+            b = html.replace('__KAKAO_JS_KEY__', js).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(b)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Referrer-Policy', 'strict-origin')
+            self.end_headers()
+            self.wfile.write(b)
+            return
         if path == '/health':
             return self._send(200, health(probe='probe=1' in self.path))
         if path in ('/mcp', '/mcp/'):

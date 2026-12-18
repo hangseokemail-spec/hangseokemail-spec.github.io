@@ -41,7 +41,7 @@ cat > /usr/local/sbin/seoks-travel-key <<'KEOF'
 D=/run/seoks-travel; S=/etc/seoks/secrets.env
 umask 077
 mkdir -p "$D"; chown seoks-travel:seoks-travel "$D"; chmod 750 "$D"
-for N in DATA_GO_KR_KEY KAKAO_REST_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
+for N in DATA_GO_KR_KEY KAKAO_REST_KEY KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
   V=$(sed -n "s/^$N=//p" "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
   T=$(mktemp "$D/.k.XXXXXX"); printf '%s' "$V" > "$T"; chown seoks-travel:seoks-travel "$T"; chmod 400 "$T"
   if [ -f "$D/$N" ] && cmp -s "$T" "$D/$N"; then rm -f "$T"; else mv -f "$T" "$D/$N"; fi
@@ -53,7 +53,7 @@ chmod 755 /usr/local/sbin/seoks-travel-key
 for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: EMPTY (add with: sudo seoks-secret $N)"
 done
-for N in AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
+for N in KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: not set (optional - agoda_rates stays hidden until AGODA_SITE_ID and AGODA_API_KEY are set)"
 done
 

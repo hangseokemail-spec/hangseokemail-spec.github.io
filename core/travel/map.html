@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>우리 가족 여행 지도 · 카카오맵</title>
+<style>
+html,body{margin:0;height:100%;font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif;background:#F8F5EE;color:#1E1D1A}
+#map{position:fixed;inset:0}
+#bar{position:fixed;left:12px;top:12px;z-index:10;background:#F8F5EE;border-radius:14px;padding:10px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:calc(100vw - 24px)}
+#bar b{font-size:16px}#bar p{margin:3px 0 0;font-size:13px;color:#6B655B}
+.lab{background:#fff;border:1px solid #E0322B;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:600;white-space:nowrap;transform:translateY(-46px)}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:15px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="bar"><b id="ttl">우리 가족 여행 지도</b><p id="sub">카카오맵</p></div>
+<div id="msg"></div>
+<script>
+/* 핀은 주소의 # 뒤에만 실려 온다(서버로 보내지지 않음). 형식: base64url(JSON {t:제목, p:[[이름,위도,경도],...]}) */
+{
+const KEY='__KAKAO_JS_KEY__';
+const say=t=>{const m=document.getElementById('msg');m.textContent=t;m.style.display='flex'};
+let data={t:'우리 가족 여행 지도',p:[]};
+try{const h=location.hash.slice(1);if(h){const b=atob(h.replace(/-/g,'+').replace(/_/g,'/'));data=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))}}catch(e){}
+const pts=(data.p||[]).filter(x=>Array.isArray(x)&&isFinite(+x[1])&&isFinite(+x[2])).slice(0,300);
+document.getElementById('ttl').textContent=String(data.t||'우리 가족 여행 지도').slice(0,40);
+document.getElementById('sub').textContent=pts.length?`빨간 핀 ${pts.length}곳 · 카카오맵`:'핀 없이 열었습니다';
+if(!KEY||KEY.startsWith('__')){say('카카오 JavaScript 키가 아직 서버에 없습니다.')}
+else{
+  const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey='+encodeURIComponent(KEY);
+  s.onerror=()=>say('카카오맵을 불러오지 못했습니다. 카카오 개발자 콘솔에서 이 주소(travel.seoks.app)가 JavaScript SDK 도메인에 있는지, 카카오맵 사용이 켜져 있는지 확인해 주세요.');
+  s.onload=()=>kakao.maps.load(draw);document.head.appendChild(s);
+}
+function draw(){
+  const K=kakao.maps;const map=new K.Map(document.getElementById('map'),{center:new K.LatLng(36.2,127.9),level:12});
+  map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40"><path d="M15 39C15 39 2 23 2 14.5a13 13 0 0 1 26 0C28 23 15 39 15 39z" fill="#E0322B" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>';
+  const img=new K.MarkerImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),new K.Size(30,40),{offset:new K.Point(15,39)});
+  const bounds=new K.LatLngBounds();
+  pts.forEach(([name,lat,lng])=>{const ll=new K.LatLng(+lat,+lng);bounds.extend(ll);
+    const mk=new K.Marker({position:ll,image:img,title:String(name||'')});mk.setMap(map);
+    const el=document.createElement('div');el.className='lab';el.textContent=String(name||'').slice(0,30);
+    const ov=new K.CustomOverlay({position:ll,content:el,yAnchor:0});let on=false;
+    K.event.addListener(mk,'click',()=>{on=!on;ov.setMap(on?map:null)})});
+  if(pts.length)map.setBounds(bounds);
+}
+}
+</script>
+</body>
+</html>
