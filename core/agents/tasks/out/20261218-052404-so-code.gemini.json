@@ -1,0 +1,85 @@
+{
+ "id": "20261218-052404-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261218-052404-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": "권한 거부 → 명령 없이 다시: agy rc=0 fail: ermission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permission",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-18T09:03:21+09:00",
+ "finished": "2026-12-18T09:04:44+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전달된 diff가 core/stance/stance.py card() 도입부까지로 잘려 이후 파일은 검토하지 못했으나, 보이는 범위에서는 토요일 05:10 KST 크론의 전전날 세션 오발동과 실적 판정(BMO 기준가·과거 가이던스 재사용) 버그를 우선 수정해야 합니다.",
+  "items": [
+   {
+    "where": "core/stance/stance.py check() (239-243, 256-257행 부근) 및 core/runner/jobs.json stance-check cron",
+    "issue": "jobs.json의 stance-check 크론 '10 5,6 * * 2-6'이 동절기(미국 마감 06:00 KST) 토요일 05:10 KST에도 실행된다. 이때 금요일 미국 장이 아직 마감 전이라 session_of()가 목요일 세션을 반환하고(마감 약 23시간 전), check()의 '30 if t.weekday() == 5 else 8' 조건에 걸려 age(23h) <= 30을 통과한다. 목요일 open 파일이 없으면 '토요일 정기(포트 협의체 앞)' 사유로 하루 지난 목요일 세션 협의체를 열어 버리고, 06:10 KST에 금요일 세션으로 한 번 더 열 수 있다.",
+    "suggest": "check()에서 30시간 예외는 금요일 정규 마감 이후 정기 회차(예: t.weekday() == 5 and t.hour >= 7, 혹은 '0 7 * * 6' 전용 플래그)에만 적용하고, 05:10/06:10 등 일반 마감 뒤 회차는 요일과 무관하게 age > 8로 막는다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/stance/stance.py earn_big() (206-225행 부근)",
+    "issue": "1) base = [r for r in c if r[0] <= day.isoformat()]로 당일 종가를 기준가로 쓰기 때문에, 장 전(hour == 'bmo') 발표 종목은 당일 정규장 종가 대비 현재가(장마감/시간외) 변동만 재어 당일 정규장 ±7% 실적 반응을 놓친다. 2) 장 뒤(amc) 발표도 get_quote()의 price/last가 시간외 호가를 반영하지 않고 정규장 종가를 반환하면 변동이 0%로 나와 미탐지된다. 또한 루프마다 closes(P, [s], ...)를 단건 호출한다.",
+    "suggest": "x.get('hour') == 'bmo'일 때는 기준가를 r[0] < day.isoformat()(전일 종가)로 잡고 당일 종가(또는 px)와 비교한다. amc일 때는 get_quote 응답의 시간외 가격 필드(예: post_price/ext_price 등 풀 규격 확인)를 우선 사용하고, 심볼 목록 전체로 closes()를 한 번만 일괄 호출한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/stance/stance.py guide_gap() (228-238행 부근)",
+    "issue": "day 인자를 받아 두고 사용하지 않는다. press_numbers.json에서 x[max(x)]만 꺼내므로, 당일 발표 숫자가 아직 갱신되지 않았을 때 직전 분기의 안내-컨센서스 괴리(±5% 이상)를 당일 실적으로 오인해 '실적 큰 날'을 잘못 열 수 있다. 또 earn_big() 루프 안에서 매 종목마다 JSON 파일을 반복 로드한다.",
+    "suggest": "press_numbers.json 항목의 발표일/분기 날짜가 day 기준 최근(예: day ± 2일 이내)인지 확인해 일치할 때만 반환하고, press_numbers.json은 earn_big() 시작 시 한 번만 읽어 전달한다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/stance/stance.py seat_prompt() (403-412행 부근)",
+    "issue": "json.dumps(...)[:60000]으로 딕셔너리 전체를 뒷부분부터 자른다. 실적 피크 주간에 '펀더'(reported·peers·체인 반응)가 커지면 뒤쪽에 배치된 '센티', '매크로', '시장 내부', '우리 해석'이 통째로 잘려 나가고 JSON 문법도 중간에 끊긴다.",
+    "suggest": "자르지 않은 JSON 대신 간결한 dossier_md(D)를 쓰거나, '펀더.reported' 건수·항목 길이를 먼저 상한 제한한 뒤 5개 영역이 모두 포함되도록 구성한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/stance/stance.py lint() (504-518행 부근)",
+    "issue": "1) invalid_if 항목의 'what' 값이 measure_now()가 읽을 수 있는 키나 유효 티커인지 검사하지 않아 오타(예: 'SPX')가 있어도 0을 반환하고 실행 시 조용히 무시된다. 2) current.json의 day == day 여부와 valid_until 형식, log/{day}.json의 실제 JSON 파싱 가능 여부를 확인하지 않는다. 3) isinstance(True, (int, float))가 True라 bool 값도 통과한다.",
+    "suggest": "lint()에서 log/{day}.json을 실제로 load()해 필수 키(phase/direction/day)를 확인하고, cur.get('day') == day(day 지정 시), valid_until의 ISO 날짜 파싱, invalid_if[i]['what'] 비공백·유효성 및 not isinstance(..., bool) 체크를 추가한다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/stance/stance.py decide() (473-478행 부근)",
+    "issue": "'if not (force or due or len(came) == len(SEATS)): return None' 바로 다음 줄에 'if not force and not due: return None'이 있어 len(came) == len(SEATS) 분기가 사실상 죽은 코드다.",
+    "suggest": "전원 참석 시 바로 결정해도 되는 일반 날에는 두 번째 조건을 'if not force and not due and op.get(\"wait_radar\"):'로 바꾸고, 항상 decide_at까지 기다릴 의도라면 첫 줄의 'or len(came) == len(SEATS)'를 제거한다.",
+    "severity": "low",
+    "confidence": 95
+   },
+   {
+    "where": "core/stance/stance.py _parse() (428-438행 부근)",
+    "issue": "응답 문자열의 첫 '{'부터 마지막 '}'까지 자르므로, LLM이 JSON 앞뒤 설명 문장에 '{'나 '}'를 포함하면 json.loads가 ValueError로 실패해 정상 응답도 '불참(결과를 JSON 틀로 못 읽음)' 처리된다.",
+    "suggest": " 코드 블록을 우선 추출하고, 실패 시 json.JSONDecoder().raw_decode()로 각 '{' 위치에서 첫 유효 JSON 객체를 파싱한다.",
+    "severity": "low",
+    "confidence": 90
+   },
+   {
+    "where": "core/stance/stance.py card() (523-535행 부근)",
+    "issue": "open/{day}.json이 없거나 applied_at이 비어 있을 때 'op.get(\"applied_at\") or stamp(t)'가 매 tick마다 현재 시각으로 평가되어 late가 항상 False가 된다. 이 경우 todo.json이 늦어지면 CARD_WAIT_MIN(40분)이 지나도 카드를 먼저 보내지 못하고 계속 대기한다.",
+    "suggest": "op.get('applied_at')이 없을 때는 log/{day}.json의 'at' 값 또는 mtime을 기준 시각으로 대체한다.",
+    "severity": "low",
+    "confidence": 85
+   },
+   {
+    "where": "core/stance/stance.py check() (239-241행 부근) 및 tier1() (167-175행 부근)",
+    "issue": "check()에서 us_close_kst(day) 예외 시 'age = 0'으로 처리해 마감 시간 제한(8시간)을 조용히 우회한다. tier1()에서는 us_profile.json cols에 'mcap'만 있고 't'가 없거나 r[i]가 숫자가 아니면 ValueError/TypeError로 중단된다.",
+    "suggest": "us_close_kst() 실패 시에는 stderr로 원인을 남기고(force가 아니면 열지 않거나 제한적으로 처리), tier1()은 't' in cols 확인과 isinstance(r[i], (int, float)) 필터를 넣는다.",
+    "severity": "low",
+    "confidence": 80
+   }
+  ]
+ }
+}
