@@ -14767,6 +14767,7 @@
   {
    "name": "workroom-order",
    "lane": "quick",
+   "skip_if_pre": true,
    "priority": 4,
    "repo": "seoks-ledger",
    "cron": [

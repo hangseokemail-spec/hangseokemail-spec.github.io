@@ -930,6 +930,22 @@ def run_job(lane, job, why, slot, changed, no_push=False, push_branch=None):
         if missing:
             logf.write(f'비밀값 없음: {", ".join(missing)} — 건너뜀\n')
             return {'ok': None, 'status': 'skip-secret', 'note': '비밀값 없음: ' + ','.join(missing), 'pushed': False}
+        # skip_if_pre(12/18 수신기 판정 0943-0950 ②): 매분 잡이 저장소(ensure_repo — git fetch·reset)를 맞추기 전에 skip_if부터 본다.
+        # 검사가 $RUNNER_HUB·$RUNNER_ROOT만 쓰는 잡용 — cwd는 허브, 비밀값은 넣지 않는다. 0이면 저장소를 건드리지 않고 건너뜀.
+        if job.get('skip_if_pre') and job.get('skip_if') and why in job.get('skip_on', SKIP_ON_DEFAULT):
+            env0 = {'PATH': ':'.join([root('venv', 'bin'), root('node', 'bin'), '/usr/local/bin', '/usr/bin', '/bin']),
+                    'HOME': root('home'), 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC', 'PYTHONUNBUFFERED': '1',
+                    'RUNNER_HUB': root('hub'), 'RUNNER_ROOT': root(), 'RUNNER_WHY': why, 'RUNNER_SLOT': ctx['slot'],
+                    'RUNNER_LANE': lane, 'RUNNER_JOB': name, 'GIT_TERMINAL_PROMPT': '0'}
+            env0.update({k: str(v) for k, v in job.get('vars', {}).items()})
+            rc_p = skip_check(job, root('hub') if os.path.isdir(root('hub')) else root(), env0, logf)
+            if rc_p == 0:
+                logf.write('건너뜀(skip_if_pre — 저장소 맞추기 전)\n')
+                return {'ok': True, 'status': 'skip', 'note': '이미 됨', 'pushed': False}
+            if rc_p is None:
+                logf.write('skip_if_pre 검사 오류·시간 초과 — 엄격 잡이라 실패로 남김\n')
+                return {'ok': False, 'status': 'fail', 'note': 'skip_if 검사 오류', 'pushed': False}
+            job = dict(job, skip_if=None)   # 아래에서 같은 검사를 두 번 돌리지 않게
         tmp = root('tmp', f'{name}-{t0:%H%M%S}')
         os.makedirs(tmp, exist_ok=True)
         try:

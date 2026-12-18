@@ -780,10 +780,12 @@ def run(L, hub, data, dry=False, t=None, q=None):
         tid = str(x.get('id') or '')
         if not tid:
             continue
-        if st in ('대기', GATED):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
+        if st in ('대기', GATED, '발동'):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
             g = gate_ok(x, STANCE)
             if g is False:
-                if st == '대기':
+                if st == '발동':   # 12/18 수신기 판정 0943-0950 ③ — 이미 발동한 것도 문 밖이면 쉼(다시 알림 멈춤, 발동 기록은 gated_from에)
+                    x['gated_from'] = {'state': '발동', 'fired_at': x.get('fired_at'), 'at': B.stamp(t)}
+                if st in ('대기', '발동'):
                     x.update(state=GATED, gate_why=f"지금 대세 {STANCE.get('direction')}({STANCE.get('day')}) — 이 트리거는 {', '.join(map(str, gate_list(x)))}에서만")
                 hit_g, now_g = check(x.get('cond'), x.get('target'), q)
                 if hit_g and x.get('gate_hit_day') != today:

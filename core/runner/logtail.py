@@ -15,6 +15,16 @@ def clean(line):
     return LONG.sub('‹가림›', line)
 
 
+KST = dt.timezone(dt.timedelta(hours=9))
+
+
+def mtime(p):
+    try:
+        return dt.datetime.fromtimestamp(os.path.getmtime(p), KST).isoformat(timespec='seconds')
+    except OSError:
+        return '(못 읽음)'
+
+
 def tail(p, n):
     try:
         with open(p, encoding='utf-8', errors='replace') as f:
@@ -30,7 +40,12 @@ def main():
     ap.add_argument('--out', default='core/ops/logtail.txt')
     ap.add_argument('--n', type=int, default=80)
     A = ap.parse_args()
-    out = [f'# 서버 작업 로그 끝 — {dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds")}', '']
+    out = [f'# 서버 작업 로그 끝 — {dt.datetime.now(KST).isoformat(timespec="seconds")}', '']
+    # 상태 파일이 언제 쓰였나(12/18 수신기 판정 0943-0950 ① — stance-decide가 안 돈 날, state-quick이 멈춰 있었나 함께 보기)
+    out += ['## 실행기 상태 파일 쓰인 시각(KST)']
+    for f in sorted(glob.glob(os.path.join(A.root, 'state', 'state-*.json'))):
+        out.append(f'- {os.path.basename(f)}: {mtime(f)}')
+    out.append('')
     for j in A.jobs.split(','):
         out += [f'## {j}.log (끝 {A.n}줄)', *tail(os.path.join(A.root, 'logs', f'{j}.log'), A.n), '']
         # 실행기 상태 칸(시작했나·미룸·줄 대기)과 오늘·어제 실행 기록(12/2 picker 편지 — chart-intraday 23:47 회차 확인)
@@ -41,7 +56,7 @@ def main():
             except (OSError, ValueError):
                 js = None
             if js:
-                out += [f'## 상태 {os.path.basename(f)} · {j}', clean(json.dumps({k: js[k] for k in keep if k in js}, ensure_ascii=False)), '']
+                out += [f'## 상태 {os.path.basename(f)} · {j} (파일 쓰인 시각 {mtime(f)})', clean(json.dumps({k: js[k] for k in keep if k in js}, ensure_ascii=False)), '']
         q = os.path.join(A.root, 'state', 'queue', j)
         out += [f'## 줄 대기 표시(state/queue/{j}): {"있음" if os.path.exists(q) else "없음"}', '']
         rows = []
