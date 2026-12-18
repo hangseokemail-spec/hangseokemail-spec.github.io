@@ -239,6 +239,12 @@ def has_secret(name, sec=None):
     return resolve_secret(name, sec)[0] is not None
 
 
+def missing_env(job, sec=None):
+    """꼭 필요한 비밀값(env) 가운데 없는 이름 — env_map으로 대신 들어오는 것은 있는 셈."""
+    sec = secrets() if sec is None else sec
+    return [n for n in job.get('env', []) if not has_secret(n, sec) and not (n in job.get('env_map', {}) and job['env_map'][n] in sec)]
+
+
 def mask(s):
     for v in list(secrets().values()) + list(_ALIAS_VALS):
         if len(v) >= 6:
@@ -1323,6 +1329,17 @@ def tick(lane):
                         say('차례 판단 실패', j['name'], mask(str(e)))
                         r = None
                     if not r:
+                        continue
+                    if missing_env(j):  # 12/18 수신기 판정 ③: 꼭 필요한 비밀값이 없으면 자리를 잡기 전에 건너뜀(매분 잡이 자리를 집지 않게)
+                        if r[1]:
+                            js['last_slot'] = r[1].isoformat()
+                        js.pop('pending', None)
+                        js['skip_secret'] = now.isoformat()
+                        if r[0] == 'queue':
+                            try:
+                                os.remove(root('state', 'queue', j['name']))
+                            except OSError:
+                                pass
                         continue
                     hu = hold_until(j, now)
                     if hu:  # 게임 시간에는 무거운 작업을 시작하지 않음 → 21시 뒤(not_during 창이면 그 창 끝)

@@ -15338,7 +15338,9 @@
     "times": 8,
     "every_min": 15,
     "until": "11:30"
-   }
+   },
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   },
   {
    "lane": "quick",
@@ -15396,7 +15398,9 @@
     }
    ],
    "where_why": "자리 의견(tasks/out·muse/out)을 모아 공개 B inbox에 Fable(top) 일감",
-   "note": "JUDGE 17절 — 요청 뒤 55분(1등급 장 뒤 실적이 낀 날은 07:50 — 레이더 콜 풀이 기다림, 없으면 '콜 풀이 대기')이 지나면 자리 의견을 seats/<날짜>.json에 모으고(빈 자리 '불참') 재료를 다시 묶어 B inbox '대세 협의체 결정' 일감(모델 top) — Fable이 core/stance/current.json·log/<날짜>.json만 씀."
+   "note": "JUDGE 17절 — 요청 뒤 55분(1등급 장 뒤 실적이 낀 날은 07:50 — 레이더 콜 풀이 기다림, 없으면 '콜 풀이 대기')이 지나면 자리 의견을 seats/<날짜>.json에 모으고(빈 자리 '불참') 재료를 다시 묶어 B inbox '대세 협의체 결정' 일감(모델 top) — Fable이 core/stance/current.json·log/<날짜>.json만 씀.",
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   },
   {
    "lane": "quick",
@@ -15440,7 +15444,9 @@
     }
    ],
    "where_why": "결정(공개 log)을 보고 B inbox Opus 반영 일감 + 비공개 장부 alerts.jsonl에 대세 카드(계좌별 표는 장부 todo.json)",
-   "note": "JUDGE 17절 — log/<날짜>.json이 생기면 바로 Opus 반영 일감(계좌 등급별 행동 요령·stance_gate·todo.json) 한 번, 장부 wealth/stance/<날짜>/todo.json이 오면 대세 카드(텔레그램 본문 그대로 + 앱 푸시 — push.py), 40분 안에 안 오면 표 없이 먼저 보내고 표는 이어서 한 장."
+   "note": "JUDGE 17절 — log/<날짜>.json이 생기면 바로 Opus 반영 일감(계좌 등급별 행동 요령·stance_gate·todo.json) 한 번, 장부 wealth/stance/<날짜>/todo.json이 오면 대세 카드(텔레그램 본문 그대로 + 앱 푸시 — push.py), 40분 안에 안 오면 표 없이 먼저 보내고 표는 이어서 한 장.",
+   "est_min": 2,
+   "est_src": "12/18 수신기 판정 0920 — 실측 몇 초(stance-check 09:11 3초). 없으면 timeout_min(6)이 예상 시간이 되어 브리프 창 brief_hold(08:14~08:35, 판 안 잠기면 09:30까지)에 묶였음(log-tail 09:18: decide·apply pending deferred not_before 08:35, 실행 0)"
   }
  ],
  "server": {
@@ -15477,6 +15483,8 @@
     "kis-us-close",
     "prices-daily",
     "stance-check",
+    "stance-decide",
+    "stance-apply",
     "chart-daily",
     "chart-sayo-flags",
     "nd-close",
@@ -15488,7 +15496,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게)"
   },
   "oom_retry": 1,
   "repos": {
