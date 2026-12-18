@@ -10,6 +10,7 @@
 #   3. systemd: seoks-travel-mcp.service (127.0.0.1:8850), seoks-travel-key.path watches secrets.env
 #   4. Caddy: backup -> block 'travel.seoks.app, travel-api.3-34-169-45.sslip.io' (443 only) -> validate -> reload
 #      (an old sslip-only block gets travel.seoks.app added to its first line; DNS: A -> 3.34.169.45, proxy off)
+#   2b. family app data: /usr/local/sbin/seoks-travel-sync copies private ledger travel/ to /var/lib/seoks-travel/private (timer 30min)
 #   5. checks: local /health, https /health, probe of each tool (ok / reason only)
 # Output is English only (the Lightsail web terminal cannot show Korean).
 set -euo pipefail
@@ -41,7 +42,7 @@ cat > /usr/local/sbin/seoks-travel-key <<'KEOF'
 D=/run/seoks-travel; S=/etc/seoks/secrets.env
 umask 077
 mkdir -p "$D"; chown seoks-travel:seoks-travel "$D"; chmod 750 "$D"
-for N in DATA_GO_KR_KEY KAKAO_REST_KEY KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
+for N in DATA_GO_KR_KEY KAKAO_REST_KEY KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT ANTHROPIC_API_KEY ANTHROPIC_API_KEY_B; do
   V=$(sed -n "s/^$N=//p" "$S" 2>/dev/null | tail -n1 | tr -d '\r\042\047')
   T=$(mktemp "$D/.k.XXXXXX"); printf '%s' "$V" > "$T"; chown seoks-travel:seoks-travel "$T"; chmod 400 "$T"
   if [ -f "$D/$N" ] && cmp -s "$T" "$D/$N"; then rm -f "$T"; else mv -f "$T" "$D/$N"; fi
@@ -53,9 +54,28 @@ chmod 755 /usr/local/sbin/seoks-travel-key
 for N in DATA_GO_KR_KEY KAKAO_REST_KEY; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: EMPTY (add with: sudo seoks-secret $N)"
 done
+[ -s /run/seoks-travel/ANTHROPIC_API_KEY ] && echo "ANTHROPIC_API_KEY: set (course/stay recommendations in the app)" || echo "ANTHROPIC_API_KEY: EMPTY (app recommendations stay off)"
 for N in KAKAO_JS_KEY AGODA_SITE_ID AGODA_API_KEY AGODA_ENDPOINT; do
   [ -s /run/seoks-travel/$N ] && echo "$N: set" || echo "$N: not set (optional - agoda_rates stays hidden until AGODA_SITE_ID and AGODA_API_KEY are set)"
 done
+
+say "2b/5 family data (private ledger travel/ -> /var/lib/seoks-travel/private)"
+cat > /usr/local/sbin/seoks-travel-sync <<'SEOF'
+#!/bin/sh
+# copy the private ledger folder travel/ (photos, seed, gate hash) to the app's private dir. Never prints contents.
+SRC=$(ls -d /srv/seoks/repos/*/seoks-ledger@main/travel 2>/dev/null | head -n1)
+DST=/var/lib/seoks-travel/private
+[ -n "$SRC" ] && [ -f "$SRC/seed.json" ] || { echo "ledger travel/ not found yet"; exit 0; }
+mkdir -p "$DST"
+if command -v rsync >/dev/null 2>&1; then rsync -a --delete "$SRC/" "$DST/"; else cp -a "$SRC/." "$DST/"; fi
+chown -R seoks-travel:seoks-travel /var/lib/seoks-travel
+chmod -R go-rwx /var/lib/seoks-travel
+exit 0
+SEOF
+chmod 755 /usr/local/sbin/seoks-travel-sync
+mkdir -p /var/lib/seoks-travel
+id $U >/dev/null && /usr/local/sbin/seoks-travel-sync
+[ -f /var/lib/seoks-travel/private/seed.json ] && echo "private data: $(ls /var/lib/seoks-travel/private/photos 2>/dev/null | wc -l) photo files, seed ok" || echo "private data: NOT YET (the runner pulls seoks-ledger every few minutes; re-run later)"
 
 say "3/5 systemd units"
 cat > /etc/systemd/system/seoks-travel-mcp.service <<UEOF
@@ -72,12 +92,12 @@ RuntimeDirectoryMode=0750
 RuntimeDirectoryPreserve=yes
 StateDirectory=seoks-travel
 ExecStartPre=+/usr/local/sbin/seoks-travel-key
-ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel
+ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private
 Restart=always
 RestartSec=3
 # restart every 6h so hub code updates are picked up
 RuntimeMaxSec=6h
-MemoryMax=80M
+MemoryMax=200M
 Nice=5
 NoNewPrivileges=yes
 ProtectSystem=strict
@@ -108,7 +128,27 @@ Unit=seoks-travel-key.service
 [Install]
 WantedBy=multi-user.target
 UEOF
+cat > /etc/systemd/system/seoks-travel-sync.service <<'UEOF'
+[Unit]
+Description=Copy private travel family data from the ledger checkout
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/seoks-travel-sync
+UEOF
+cat > /etc/systemd/system/seoks-travel-sync.timer <<'UEOF'
+[Unit]
+Description=Sync private travel data every 30 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=30min
+
+[Install]
+WantedBy=timers.target
+UEOF
 systemctl daemon-reload
+systemctl enable --now seoks-travel-sync.timer >/dev/null
 systemctl enable --now seoks-travel-key.path >/dev/null
 systemctl enable seoks-travel-mcp >/dev/null
 systemctl restart seoks-travel-mcp
@@ -120,7 +160,15 @@ if [ "$NO_CADDY" = 0 ]; then
   say "4/5 Caddy block $HOST"
   CF=/etc/caddy/Caddyfile
   if grep -q "^$HOST" "$CF"; then
-    echo "block already in Caddyfile - skip"
+    if sed -n "/^$HOST/,/^}/p" "$CF" | grep -q "max_size 64KB"; then
+      B=$CF.bak.$(date +%m%d-%H%M%S); cp -a "$CF" "$B"; echo "backup: $B"
+      sed "/^$HOST/,/^}/ s/max_size 64KB/max_size 10MB/" "$CF" > /tmp/Caddyfile.new
+      if caddy validate --config /tmp/Caddyfile.new --adapter caddyfile 2>&1 | tail -n 3 | grep -q "Valid configuration"; then
+        cp /tmp/Caddyfile.new "$CF"; systemctl reload caddy; echo "caddy: body limit 10MB for photo uploads, reloaded"
+      else echo "INVALID - Caddyfile NOT changed (backup kept at $B)"; fi
+    else
+      echo "block already in Caddyfile - skip"
+    fi
   else
     B=$CF.bak.$(date +%m%d-%H%M%S); cp -a "$CF" "$B"; echo "backup: $B"
     if grep -q "^$OLD {\$" "$CF"; then
@@ -138,7 +186,7 @@ $HOST, $OLD {
 		}
 	}
 	request_body {
-		max_size 64KB
+		max_size 10MB
 	}
 	header -Server
 	reverse_proxy 127.0.0.1:$PORT
@@ -164,5 +212,5 @@ say "tool probe (ok or reason; key values are never shown)"
 curl -sS "http://127.0.0.1:$PORT/health?probe=1"; echo
 say "services"
 systemctl is-active caddy gugutop seoks-travel-mcp || true
-echo "done. connector URL: https://$HOST/mcp"
+echo "done. family app: https://$HOST/   connector URL: https://$HOST/mcp"
 echo "if KAKAO_REST_KEY is EMPTY: sudo seoks-secret KAKAO_REST_KEY   (then: curl -s 'http://127.0.0.1:$PORT/health?probe=1')"

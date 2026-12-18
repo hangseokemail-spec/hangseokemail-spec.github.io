@@ -19,6 +19,13 @@
 - 확인: `curl -s 'http://127.0.0.1:8850/health?probe=1'` → 도구마다 ok 또는 까닭(관광공사 활용신청 안 됨, 카카오맵 사용 꺼짐, 길찾기 권한 없음).
 - 상한: 관광공사 하루 900회(개발계정 1,000 아래), 카카오 장소 3,000·길찾기 1,500, 분당 60회.
 - 앱 쪽: claude.ai 설정 > 커넥터에 사용자 지정 커넥터로 이 주소를 「석스 여행」이라는 이름으로 더한다(sslip 주소로 더해 「Sslip MCP」로 붙어도 앱은 두 이름을 다 찾는다). 커넥터가 없거나 도구가 실패하면 앱은 예전처럼 웹 검색으로 돌아간다.
-- 개인 정보·가족 기록은 이 서버를 지나지 않는다(장소 이름·좌표만).
+- MCP 도구 길(/mcp)에는 개인 정보·가족 기록이 지나지 않는다(장소 이름·좌표만). 가족 앱은 아래 '앱' 절.
 
 - 카카오맵 큰 화면(12/18): `https://travel.seoks.app/map#<핀>` — 앱의 '카카오맵으로 크게 보기' 단추가 연다. 핀(이름·좌표)은 주소 # 뒤에만 실려 서버로 오지 않는다. 카카오 JavaScript 키는 금고 `KAKAO_JS_KEY`(`sudo seoks-secret KAKAO_JS_KEY` 뒤 설치 스크립트 한 번 더). 카카오 콘솔 앱 「석스 여행」 JavaScript SDK 도메인에 `https://travel.seoks.app` 등록됨(12/18).
+
+## 앱 — 카카오맵 가족 여행 지도 (2026-12-18 v2.0, 석스님 "4번까지 주욱 가자")
+- 주소 `https://travel.seoks.app/` — 옛 아티팩트와 같은 비밀번호로 열고(로그인 기기 1년 기억, 서명 쿠키 `tv_auth` — 비밀번호를 바꾸면 모든 기기가 다시 로그인), 바탕 지도는 카카오맵. 같은 서버(포트 8850)의 `mcp_server.py`가 함께 맡는다.
+- 화면: `app/index.html`은 옛 아티팩트 화면을 `server/build_app.py`로 바꾼 것(가족 기록 SEED를 빼고, Leaflet 대신 `app/kmap.js` — 카카오맵 위에 Leaflet과 같은 부름을 흉내 — , 아티팩트 기능은 `app/bridge.js`가 서버 길로 잇는다). **이 폴더에는 가족 사진·기록·이름을 두지 않는다**(공개 저장소).
+- 가족 자료: 비공개 장부 `seoks-ledger/travel/`(기록 `seed.json`, 사진 `photos/`, 비밀번호 섞은 값 `gate.json`) → 서버 `seoks-travel-sync`가 30분마다 `/var/lib/seoks-travel/private`로 복사. 앱에서 새로 쓴 기록(`store.json`, 날마다 백업 14개)·올린 사진(`up/`)은 `/var/lib/seoks-travel/app`. 사진·기록 길은 모두 로그인해야 열린다.
+- 서버 길: `POST /api/login`·`/api/passwd`, `GET /logout`, `GET·PUT·DELETE /api/store[/키]`, `POST /api/photo`(JPEG·PNG 8MB), `POST /api/tool/<도구>`(위 표 도구), `POST /api/ai`(코스·숙소 추천 — 공용 `ANTHROPIC_API_KEY`·`_B`, 모델 claude-opus-5-5, 웹 검색, 하루 200번 상한). 비밀번호 8번 틀리면 5분 쉼.
+- 영상(제주 영상)은 옮기지 못해 영상 칸은 숨김 — 옛 아티팩트에 남아 있다.

@@ -10,12 +10,15 @@
 - 아고다 요금(agoda_rates, 12/18 석스님 "아고다 api 받을 수 있게"): 아고다 제휴 Long Tail 검색 API(Affiliate Lite API V2.0).
   AGODA_SITE_ID·AGODA_API_KEY 두 키가 다 있을 때만 도구 목록에 나온다(없으면 조용히 빠지고 앱은 관광공사·웹 검색 그대로).
   주소를 담당자가 따로 주면 AGODA_ENDPOINT에 넣는다. 아고다 약관(4.1.6)에 따라 요금은 저장하지 않는다.
+- 가족 여행 지도 앱(2.0, 12/18 석스님 "카카오맵으로 바꾸고 싶으니까 그렇게 가자"): https://<호스트>/ 에 앱. 비밀번호(옛 앱과 같은
+  것 — 섞은 값만 비공개 장부 travel/gate.json)로 열고 이 기기를 1년 기억(서명 쿠키). 가족 자료·사진은 --private 폴더(비공개 장부
+  travel/ 사본, 공개 저장소에 없음), 새 기록·올린 사진은 --state/app 에. 코스 추천은 공용 Claude API 키(ANTHROPIC_API_KEY, _B).
 표준 라이브러리만 쓴다. 실행: python3 -I mcp_server.py serve --port 8850 --key-dir /run/seoks-travel --state /var/lib/seoks-travel
 """
-import json, os, re, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
+import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '1.2.0'
+NAME, VERSION = 'seoks-travel', '2.0.0'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -524,6 +527,7 @@ def rpc(msg):
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
          'agoda_key': agoda_ready(), 'kakao_js_key': bool(key('KAKAO_JS_KEY')),
+         'ai_key': bool(_ai_keys()), 'app_seed': len(_seed()), 'app_gate': _gate() is not None,
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
@@ -538,6 +542,390 @@ def health(probe=False):
             except ToolError as e:
                 h['probe'][name] = f'{e.code}: {e}'
     return h
+
+
+
+# ───────── 가족 여행 지도 앱(2.0) ─────────
+APP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app')
+COOKIE = 'tv_auth'
+AUTH_DAYS = 365
+AI_DAY_CAP = 200          # 하루 Claude 부르기 상한(코스 5개 = 5번, 숙소·시간표 각 1번)
+AI_MODEL = 'claude-opus-5-5'
+_fail = {}                # ip -> [실패 시각들]
+_ai = {'day': '', 'n': 0}
+_store_lock = threading.Lock()
+
+
+def _appdir():
+    d = os.path.join(CFG['state'] or '/tmp/seoks-travel', 'app')
+    os.makedirs(os.path.join(d, 'up'), exist_ok=True)
+    return d
+
+
+def _secret():
+    p = os.path.join(_appdir(), 'cookie.key')
+    try:
+        with open(p, 'rb') as f:
+            k = f.read()
+            if len(k) >= 32:
+                return k
+    except OSError:
+        pass
+    k = secrets.token_bytes(32)
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'wb') as f:
+        f.write(k)
+    return k
+
+
+def _gate():
+    """비밀번호 섞은 값 {salt, it, h}. 바꾼 것(state) > 장부 사본(private). 없으면 None."""
+    for p in (os.path.join(_appdir(), 'gate.json'), os.path.join(CFG.get('private') or '', 'gate.json')):
+        try:
+            with open(p, encoding='utf-8') as f:
+                g = json.load(f)
+            if g.get('h') and g.get('salt'):
+                return g
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def _pw_ok(pw, g):
+    d = hashlib.pbkdf2_hmac('sha256', pw.encode(), base64.b64decode(g['salt']), int(g.get('it') or 150000), 32)
+    return hmac.compare_digest(base64.b64encode(d).decode(), g['h'])
+
+
+def _token():
+    g = _gate() or {}
+    exp = int(time.time()) + AUTH_DAYS * 86400
+    gv = hashlib.sha256((g.get('h') or '').encode()).hexdigest()[:8]   # 비밀번호를 바꾸면 옛 기기 기억이 풀린다
+    msg = f'{exp}.{gv}'
+    sig = hmac.new(_secret(), msg.encode(), hashlib.sha256).hexdigest()
+    return f'{msg}.{sig}'
+
+
+def _authed(handler):
+    c = handler.headers.get('Cookie') or ''
+    m = re.search(COOKIE + r'=([0-9]+\.[0-9a-f]{8}\.[0-9a-f]{64})', c)
+    if not m:
+        return False
+    exp, gv, sig = m.group(1).split('.')
+    want = hmac.new(_secret(), f'{exp}.{gv}'.encode(), hashlib.sha256).hexdigest()
+    g = _gate() or {}
+    return hmac.compare_digest(sig, want) and int(exp) > time.time() and gv == hashlib.sha256((g.get('h') or '').encode()).hexdigest()[:8]
+
+
+def _ip(handler):
+    return (handler.headers.get('X-Forwarded-For') or handler.client_address[0]).split(',')[0].strip()
+
+
+def _slow_down(ip):
+    now = time.time()
+    lst = [t for t in _fail.get(ip, []) if now - t < 300]
+    _fail[ip] = lst
+    return len(lst) >= 8
+
+
+def _store_path():
+    return os.path.join(_appdir(), 'store.json')
+
+
+def _store_read():
+    try:
+        with open(_store_path(), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _store_write(d):
+    p = _store_path()
+    t = p + '.tmp'
+    with open(t, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.replace(t, p)
+    # 날마다 한 벌 남김(14일) — 실수로 지워도 되살릴 수 있게
+    day = dt.datetime.now(KST).strftime('%Y%m%d')
+    b = os.path.join(_appdir(), 'backup')
+    os.makedirs(b, exist_ok=True)
+    bp = os.path.join(b, f'store-{day}.json')
+    if not os.path.exists(bp):
+        with open(bp, 'w', encoding='utf-8') as f:
+            json.dump(d, f, ensure_ascii=False)
+        olds = sorted(x for x in os.listdir(b) if x.startswith('store-'))
+        for x in olds[:-14]:
+            try:
+                os.remove(os.path.join(b, x))
+            except OSError:
+                pass
+
+
+def _seed():
+    try:
+        with open(os.path.join(CFG.get('private') or '', 'seed.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def _ai_keys():
+    out = []
+    for n in ('ANTHROPIC_API_KEY', 'ANTHROPIC_API_KEY_B'):
+        v = key(n)
+        if v and v not in out:
+            out.append(v)
+    return out
+
+
+def _ai_call(prompt, tier, web):
+    """Claude 한 번(웹 검색 켜면 서버 쪽 검색 도구). (글, 잘렸나). 키 A가 거절·한도면 B로."""
+    keys = _ai_keys()
+    if not keys:
+        raise ToolError('no_key', '서버에 Claude API 키가 없습니다')
+    with _lock:
+        day = dt.datetime.now(KST).strftime('%Y-%m-%d')
+        if _ai['day'] != day:
+            _ai.update(day=day, n=0)
+        if _ai['n'] >= AI_DAY_CAP:
+            raise ToolError('rate_limited', f'오늘 추천 상한({AI_DAY_CAP}번)을 다 썼습니다. 내일 다시 해 주세요')
+        _ai['n'] += 1
+    body = {'model': AI_MODEL, 'max_tokens': 16000,
+            'output_config': {'effort': 'medium' if tier == 'complex' else 'low'},
+            'fallbacks': 'default',
+            'messages': [{'role': 'user', 'content': prompt[:60000]}]}
+    if web:
+        body['tools'] = [{'type': 'web_search_20260318', 'name': 'web_search', 'max_uses': 6,
+                          'user_location': {'type': 'approximate', 'country': 'KR', 'timezone': 'Asia/Seoul'}}]
+    last = None
+    for i, kv in enumerate(keys):
+        try:
+            texts, stop = [], ''
+            for _ in range(4):   # 웹 검색이 길면 pause_turn — 받은 데까지 이어서 다시
+                req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(), method='POST',
+                                             headers={'content-type': 'application/json', 'x-api-key': kv, 'anthropic-version': '2023-06-01',
+                                                      'anthropic-beta': 'server-side-fallback-2026-07-01'})
+                with urllib.request.urlopen(req, timeout=280) as r:
+                    res = json.loads(r.read().decode())
+                stop = res.get('stop_reason') or ''
+                if stop == 'pause_turn':
+                    body['messages'] = body['messages'][:1] + [{'role': 'assistant', 'content': res.get('content') or []}]
+                    continue
+                texts = [b.get('text', '') for b in (res.get('content') or []) if b.get('type') == 'text']
+                break
+            if stop == 'refusal':
+                raise ToolError('refusal', 'Claude가 이 요청에 답하지 않았습니다')
+            return ''.join(texts), stop == 'max_tokens'
+        except urllib.error.HTTPError as e:
+            last = e
+            if i < len(keys) - 1 and e.code in (401, 402, 403, 429, 529):
+                continue
+            if e.code == 429:
+                raise ToolError('rate_limited', '잠시 뒤 다시 해 주세요(요청이 많음)')
+            raise ToolError('ai_error', f'Claude API 오류 {e.code}')
+        except urllib.error.URLError:
+            raise ToolError('ai_error', 'Claude API에 닿지 못했습니다')
+    raise ToolError('ai_error', f'Claude API 오류 {getattr(last, "code", "")}')
+
+
+def _file(handler, path, ctype=None, cache='no-store'):
+    try:
+        with open(path, 'rb') as f:
+            b = f.read()
+    except OSError:
+        return handler._send(404, {'error': 'not found'})
+    handler.send_response(200)
+    handler.send_header('Content-Type', ctype or (mimetypes.guess_type(path)[0] or 'application/octet-stream'))
+    handler.send_header('Content-Length', str(len(b)))
+    handler.send_header('Cache-Control', cache)
+    handler.send_header('X-Content-Type-Options', 'nosniff')
+    handler.end_headers()
+    handler.wfile.write(b)
+
+
+def _safe_join(root, rel):
+    rel = urllib.parse.unquote(rel)
+    if not root or '..' in rel.split('/') or rel.startswith('/') or '\\\\' in rel:
+        return None
+    p = os.path.realpath(os.path.join(root, rel))
+    return p if p.startswith(os.path.realpath(root) + os.sep) else None
+
+
+def app_page(handler):
+    ok = _authed(handler)
+    try:
+        with open(os.path.join(APP_DIR, 'index.html'), encoding='utf-8') as f:
+            html = f.read()
+    except OSError:
+        return handler._send(404, {'error': 'app missing'})
+    data = {'authed': ok, 'noGate': _gate() is None}
+    if ok:
+        data['seed'] = _seed()
+    js = re.sub(r'[^0-9A-Za-z]', '', key('KAKAO_JS_KEY'))
+    inj = '<script>window.__TRAVEL__=' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
+    html = html.replace('__KAKAO_JS_KEY__', js).replace('__V__', VERSION).replace('<body>', '<body>\n' + inj, 1)
+    b = html.encode()
+    handler.send_response(200)
+    handler.send_header('Content-Type', 'text/html; charset=utf-8')
+    handler.send_header('Content-Length', str(len(b)))
+    handler.send_header('Cache-Control', 'no-store')
+    handler.send_header('Referrer-Policy', 'strict-origin')
+    handler.send_header('X-Frame-Options', 'DENY')
+    handler.end_headers()
+    handler.wfile.write(b)
+
+
+def app_get(handler, path):
+    """앱 GET 길. 처리했으면 True."""
+    if path in ('/', '/index.html'):
+        app_page(handler); return True
+    if path.startswith('/app/'):
+        p = _safe_join(APP_DIR, path[5:])
+        if not p or p.endswith('index.html'):
+            handler._send(404, {'error': 'not found'}); return True
+        _file(handler, p, cache='public, max-age=600'); return True
+    if path == '/logout':
+        handler.send_response(302)
+        handler.send_header('Set-Cookie', f'{COOKIE}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax')
+        handler.send_header('Location', '/')
+        handler.send_header('Content-Length', '0')
+        handler.end_headers(); return True
+    for pre, root in (('/photos/', 'photos'), ('/video/', 'video'), ('/up/', None)):
+        if path.startswith(pre):
+            if not _authed(handler):
+                handler._send(401, {'error': 'login'}); return True
+            base = os.path.join(_appdir(), 'up') if root is None else os.path.join(CFG.get('private') or '', root)
+            p = _safe_join(base, path[len(pre):])
+            if not p:
+                handler._send(404, {'error': 'not found'}); return True
+            _file(handler, p, cache='private, max-age=86400'); return True
+    if path == '/api/store':
+        if not _authed(handler):
+            handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
+        with _store_lock:
+            handler._send(200, {'docs': _store_read()})
+        return True
+    return False
+
+
+def _body(handler, cap):
+    n = int(handler.headers.get('Content-Length') or 0)
+    if n <= 0 or n > cap:
+        return None
+    return handler.rfile.read(n)
+
+
+def app_write(handler, method, path):
+    """앱 POST/PUT/DELETE 길. 처리했으면 True."""
+    if method == 'POST' and path == '/api/login':
+        ip = _ip(handler)
+        if _slow_down(ip):
+            handler._send(429, {'error': 'slow', 'message': '여러 번 틀려 5분 동안 쉽니다.'}); return True
+        raw = _body(handler, 4000)
+        try:
+            pw = str(json.loads(raw or b'{}').get('pw') or '')
+        except ValueError:
+            pw = ''
+        g = _gate()
+        if not g or not pw or not _pw_ok(pw, g):
+            _fail.setdefault(ip, []).append(time.time())
+            handler._send(403, {'error': 'wrong', 'message': '비밀번호가 맞지 않습니다.'}); return True
+        _fail.pop(ip, None)
+        b = json.dumps({'ok': True}).encode()
+        handler.send_response(200)
+        handler.send_header('Content-Type', 'application/json; charset=utf-8')
+        handler.send_header('Set-Cookie', f'{COOKIE}={_token()}; Max-Age={AUTH_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax')
+        handler.send_header('Content-Length', str(len(b)))
+        handler.send_header('Cache-Control', 'no-store')
+        handler.end_headers(); handler.wfile.write(b); return True
+    if method == 'POST' and path == '/api/passwd':
+        ip = _ip(handler)
+        if _slow_down(ip):
+            handler._send(429, {'error': 'slow', 'message': '여러 번 틀려 5분 동안 쉽니다.'}); return True
+        try:
+            a = json.loads(_body(handler, 4000) or b'{}')
+        except ValueError:
+            a = {}
+        old, new = str(a.get('old') or ''), str(a.get('pw') or '')
+        g = _gate()
+        if g and not (_authed(handler) and _pw_ok(old, g)):
+            _fail.setdefault(ip, []).append(time.time())
+            handler._send(403, {'error': 'wrong', 'message': '지금 비밀번호가 맞지 않습니다.'}); return True
+        if len(new) < 4:
+            handler._send(400, {'error': 'short', 'message': '네 자리 이상으로 정해 주세요.'}); return True
+        salt = secrets.token_bytes(16)
+        it = 150000
+        rec = {'v': 1, 'salt': base64.b64encode(salt).decode(), 'it': it,
+               'h': base64.b64encode(hashlib.pbkdf2_hmac('sha256', new.encode(), salt, it, 32)).decode(), 'at': int(time.time() * 1000)}
+        p = os.path.join(_appdir(), 'gate.json')
+        fd = os.open(p + '.tmp', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as f:
+            json.dump(rec, f)
+        os.replace(p + '.tmp', p)
+        b = json.dumps({'ok': True}).encode()
+        handler.send_response(200)
+        handler.send_header('Content-Type', 'application/json; charset=utf-8')
+        handler.send_header('Set-Cookie', f'{COOKIE}={_token()}; Max-Age={AUTH_DAYS * 86400}; Path=/; Secure; HttpOnly; SameSite=Lax')
+        handler.send_header('Content-Length', str(len(b)))
+        handler.end_headers(); handler.wfile.write(b); return True
+    if not (path.startswith('/api/store/') or path.startswith('/api/tool/') or path in ('/api/ai', '/api/photo')):
+        return False
+    if not _authed(handler):
+        handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
+    if path.startswith('/api/store/'):
+        k = urllib.parse.unquote(path[len('/api/store/'):])
+        if not re.fullmatch(r'[A-Za-z0-9_\-]{1,80}', k) or k == 'gate':
+            handler._send(400, {'error': 'bad key'}); return True
+        with _store_lock:
+            d = _store_read()
+            if method == 'DELETE':
+                d.pop(k, None)
+            elif method == 'PUT':
+                try:
+                    v = json.loads(_body(handler, 2_000_000) or b'null')
+                except ValueError:
+                    v = None
+                if not isinstance(v, dict):
+                    handler._send(400, {'error': 'bad body'}); return True
+                d[k] = v
+            else:
+                handler._send(405, {'error': 'method'}); return True
+            _store_write(d)
+        handler._send(200, {'ok': True}); return True
+    if method != 'POST':
+        handler._send(405, {'error': 'method'}); return True
+    if path == '/api/photo':
+        raw = _body(handler, 8_000_000)
+        if not raw or not (raw[:3] == b'\xff\xd8\xff' or raw[:8] == b'\x89PNG\r\n\x1a\n'):
+            handler._send(400, {'error': 'bad image', 'message': 'JPEG·PNG 사진만 받습니다'}); return True
+        name = secrets.token_hex(8) + ('.jpg' if raw[:2] == b'\xff\xd8' else '.png')
+        with open(os.path.join(_appdir(), 'up', name), 'wb') as f:
+            f.write(raw)
+        handler._send(200, {'url': '/up/' + name}); return True
+    try:
+        a = json.loads(_body(handler, 200_000) or b'{}')
+    except ValueError:
+        handler._send(400, {'error': 'bad body'}); return True
+    if path == '/api/ai':
+        try:
+            text, cut = _ai_call(str(a.get('prompt') or ''), a.get('tier') or 'default', bool(a.get('web')))
+            handler._send(200, {'text': text, 'truncated': cut})
+        except ToolError as e:
+            handler._send(429 if e.code == 'rate_limited' else 502, {'error': e.code, 'message': str(e)})
+        return True
+    name = urllib.parse.unquote(path[len('/api/tool/'):])
+    t = {x[0]: x for x in active_tools()}.get(name)
+    if not t:
+        handler._send(404, {'error': 'unknown tool', 'message': '없는 도구'}); return True
+    try:
+        handler._send(200, t[2](a if isinstance(a, dict) else {}))
+    except ToolError as e:
+        handler._send(502, {'error': e.code, 'message': str(e)})
+    except (KeyError, ValueError, TypeError) as e:
+        handler._send(400, {'error': 'bad_input', 'message': f'입력을 읽지 못했습니다: {type(e).__name__}'})
+    except Exception as e:
+        handler._send(500, {'error': 'internal', 'message': scrub(f'서버 오류: {type(e).__name__}')})
+    return True
 
 
 class H(BaseHTTPRequestHandler):
@@ -578,15 +966,26 @@ class H(BaseHTTPRequestHandler):
             return
         if path == '/health':
             return self._send(200, health(probe='probe=1' in self.path))
+        if app_get(self, path):
+            return
         if path in ('/mcp', '/mcp/'):
             self.send_response(405); self.send_header('Allow', 'POST'); self.send_header('Content-Length', '0'); self.end_headers(); return
         self._send(404, {'error': 'not found'})
 
     def do_DELETE(self):
+        if app_write(self, 'DELETE', self.path.split('?')[0]):
+            return
         self._send(405 if self.path.startswith('/mcp') else 404, None)
+
+    def do_PUT(self):
+        if app_write(self, 'PUT', self.path.split('?')[0]):
+            return
+        self._send(404, {'error': 'not found'})
 
     def do_POST(self):
         if self.path.split('?')[0] not in ('/mcp', '/mcp/'):
+            if app_write(self, 'POST', self.path.split('?')[0]):
+                return
             return self._send(404, {'error': 'not found'})
         n = int(self.headers.get('Content-Length') or 0)
         if n <= 0 or n > 64000:
@@ -611,6 +1010,7 @@ def main():
     get = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     CFG['key_dir'] = get('--key-dir', CFG['key_dir'])
     CFG['state'] = get('--state')
+    CFG['private'] = get('--private', '/var/lib/seoks-travel/private')
     if CFG['state']:
         os.makedirs(CFG['state'], exist_ok=True)
     _load_count()
