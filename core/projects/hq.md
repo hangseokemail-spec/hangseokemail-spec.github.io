@@ -96,3 +96,4 @@ claude.ai 프로젝트 「Seoks App(통합 전략팀)」의 지침 칸에는 이
 - 증권사 리포트·텔레그램 리포트방·Street MP 등 **자료 받는 법은 `core/reports/SOURCES.md`**(2026-11-29). 앱이 리포트가 필요하면 새로 모으지 말고 거기서 읽게 한다.
 - 통합 계획은 core/REMODEL.md(우선)와 core/PLAN.md. 판단 변경은 core/decisions/APP_DECIDE.md 순서.
 - 작업이 끝나면 core/ops/README.md대로 토큰·외부 API를 적는다.
+- **일 시작·끝 한 줄(O-workroom-한줄, 2026-12-18 석스님)**: 수신기·주문서 실행기·모든 예약은 시작·끝·막힘에 `python3 core/workroom/beat.py <id> start|done|wait "한 줄" --push`(또는 연합 장부 '대화' 탭 종류 칸) — 규칙 `core/signal/README.md` 10절. 예약 안내문(프롬프트) 쪽 반영은 선생님 확인 필요한 예약 수정이라 회신에 적음.

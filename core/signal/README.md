@@ -111,3 +111,10 @@
 - B 앱에 답장할 때(수신기·실행기): 회신 받을 곳이 `core/signal/<앱>/inbox/`인 편지는 그 폴더에 답장을 쓴다(공개 — 개인 정보가 들면 seoks-ledger `mail/<앱>/out/`).
 - 편지 틀·금지는 2절과 같고, 서버 사본 `core/runner/mailbox/README.md`가 우편함 뿌리에 자동으로 놓인다. 새 B 앱은 `in/<새이름>/`에 편지를 넣으면 옮겨지고(편지에 '등록 안 된 앱' 표시), 지휘 본부가 `routes.json`에 `via: mailbox`로 더하면 폴더가 저절로 생긴다.
 - 설치(root, 한 번): `sudo bash /srv/seoks/hub/core/runner/mailbox/install.sh` — 그룹 `seoks-mail`(ubuntu·seoks), 폴더 2770, 기본 ACL. 포트·서비스는 쓰지 않는다. 명령 목록은 드라이브 「서버 우편함 설치 2026-11-29」.
+
+## 10. 모든 계정은 일 시작·끝에 한 줄 (O-workroom-한줄, 2026-12-18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하고 있는지 보는 게 포인트")
+수신기·듀엣 A/B·클로드 A/B 예약·피클·Dot·Vooy 등 모든 계정·세션은 일을 **시작할 때, 끝낼 때, 막혔을 때** AI 작업실(seoks.app/workroom)에 보이게 한 줄을 남긴다. 둘 중 되는 것 하나:
+1. 연합 장부 '대화' 탭에 쓸 때 **종류 칸**을 `시작`·`진행`·`끝남`·`막힘` 중 하나로, 보낸이 칸은 이름표 그대로(A 듀엣·B 듀엣·클로드 A·클로드 B·피클·Dot·Vooy). 서버 union-relay가 2분마다 작업실 화면에 얹는다.
+2. 허브 클론이 있는 세션: `python3 core/workroom/beat.py <계정 id> start|doing|done|wait "한 줄" --push`. 계정 id: lead ca bd cb astra gem muse pickle grok dot vooy.
+- 공개 저장소라 **할 일 한 줄만**. 보유·비중·키·개인 정보 금지. 본 작업보다 먼저 막히지 않게, 실패해도 그냥 넘어간다.
+- 수신기는 편지를 받으면 시작 한 줄, 처리 뒤 끝남 한 줄(편지 제목만).
