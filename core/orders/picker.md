@@ -112,3 +112,18 @@
 
 ## O-picker-내종목차트 석스님 보유·추천 종목과 ETF도 Picker 차트로 (12/11 20:13 석스님 직접 지시)  [상태: 코드 완료(2026-12-11 21:16 B 실행기) — `chart/tools/watch_auto.py`(장부 보유 + 추천(판단 picks·대안·모델 포트·추천 포트 명세·ETF 속 보기) + Active ETF 공통 상위 30 + 주요 ETF 36, 군중 30개 미만이면 안 씀, 쌓기만·출처 칸 없음) → `universe.py --auto-only`가 auto:true로 끼움 → 서버 작업 `chart-watch-auto`(평일 20:31 + 장부·포트 명세 바뀔 때, 아침 창 밖) → 다음 06:35 chart-daily가 시세·분석·주봉 파일. features는 auto를 학습·순위·RS 분포·주도주 비율에서 빼고 백분위로만 채움, TOP10·db/log 채점·보드 분포·브리프 매도 목록·시그널 시험·시장 폭 밖. 화면: 종목 머리 '기술적 분석만(ETF·펀드)' 칩(기업 분석 단추 숨김), 자산관리사 계좌 줄·추천 종목 줄·대안의 '차트 ›'(옛 /chart/?t= 링크 고침), 브리프 Port 담은 것 줄 '차트'. figure_check 캔들 검사는 index 목록 전부라 그대로 포함. 남은 것: 서버 첫 실행 뒤 개수만 확인(보유 이름 없이)]
 - 보유는 서버에서 비공개 장부로만 읽고, 공개 목록(`chart/db/watch_auto.json`)엔 추천·Active ETF 공통 보유·주요 ETF와 섞어 출처 없이 싣는다. 기술적 분석만(AI 판정 범위는 그대로), TOP10·시장 폭 계산엔 넣지 않음.
+
+## O-picker-주도주준비도 맥박 탭에 '주도주 준비' 칸 + 석스 Fab 명단 (12/19 04:33 석스님 직접 지시 "미너비니 Fab 5를 우리 식으로 계산·가중치 조절해 더 잘 맞는 독자 지표를 맥박 탭에")  [상태: 새로]
+- 근거: `core/factors/fab/결과.md`(사전 등록 `prereg.md`, 코드 `fab_test.py`·`h2_test.py`). 요지 — 종목 점수 SF1(실적 가속 2 · 수축 1) 시험 t 2.11 통과(약함), 시장 준비도는 방향 신호 기각·급락 보강 H2 실패 → 맥박에는 **사실 숫자 + 명단 + 그림자 기록**만.
+- 시작: **화~토 08:45 KST 뒤**(chart/·brief/ 아침 창 금지). 석스님 직접 지시라 다음 판부터.
+1. `chart/tools/engine.py` 전 종목 계산 끝(market_turn.json 쓰는 곳)에 `fab` 블록: 칸 정의는 prereg.md 2·3절 그대로, 우주는 engine의 전 종목(S&P 500 + 상위 100, auto 제외). 실적은 `stock/data/fund/US_STOCK.json`의 filed ≤ 그날 분기. 거래량이 있으니 ESR·VCP는 그대로 두고 칸을 더하지 않는다(더하면 새 사전 등록).
+   - `fab = {asof, n, setup_n, setup_n_20d, leader_share, breadth_50_200, c0, setup:[{t,sf,ext,tight}] 상위 12, sf_top:[{t,sf,tt}] 상위 12, note:"사실 숫자·예측 아님"}`
+   - 3년 백분위(C0)용 시계열은 `chart/data/fab_series.json`(날짜별 M1~M6·M3n)에 쌓고, 첫 채움은 같은 규칙으로 2023-01~ 다시 계산(prices.get_daily 풀). 166종목 시험판(`core/factors/fab/market_series.csv`)과 겹치는 날 상관을 회신에 한 줄.
+2. `brief/w1.js` 맥박 칸(③) 아래에 한 줄 **'주도주 준비'**: 「매수 조건 갖춘 종목 N개 · 20일 전 M개 · 리더 비율 x% · 50·200일선 모두 위 y%」. 색은 회색 하나(경고등처럼 빨강·노랑 쓰지 않음 — 예측 아님). 'Desk 200일선 위 비율'과 다른 숫자임을 이름으로 분명히, 같은 숫자 두 번 금지.
+   - '자세히' 겹창: 매수 조건 갖춘 종목 표(종목·석스 Fab·50일선 거리·수축) → 석스 Fab 상위 표(추세 틀 통과 여부 칩) → 한 단락 풀이: "석스 Fab은 실적 가속·변동성 수축 점수(2017~ 시험에서 약한 근거). 준비도 숫자는 지수 방향을 맞히지 못했고(시험), 급락 위험과는 같은 방향이지만 아직 통계 기준 미달이라 기록 중." 종목명 → `/brief/#chart/<티커>`.
+   - 지난 호(snap.turn)에 fab이 없으면 칸을 숨긴다(빈 칸·'없음' 글 금지).
+3. 그림자: `chart/data/shadow/fab_readiness.jsonl`에 날마다 {date, c0, setup_n, h2_p(계수 h2_result.json 계수_학습)} — 화면 0.
+4. 검증실 팩터 순환 월간(2027-01-03) 안건에 'H2 재시험 — 517종목·OHLCV·FTD 상태 포함, 같은 관문' 한 줄(`core/factors/candidates.md`).
+5. textfit `data-all`·`audit_textfit.py` 들쭉 0, 화면 중복·누락 점검, 아이패드 프로 먼저 확인, `tools/check.py`. 석스 디자인 스킬 순서(수치 → 디자인 → 기능).
+- 완료 기준: seoks.app/brief/#brief/pulse 에 '주도주 준비' 한 줄과 겹창 표가 보이고 숫자가 market_turn.json `fab`와 같음, 그림자 첫 줄, 회신 한 장.
+- 실행: A 실행기

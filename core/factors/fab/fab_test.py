@@ -230,7 +230,7 @@ json.dump(res, open(os.path.join(OUT, 'result.json'), 'w'), ensure_ascii=False, 
 
 # 오늘 값
 t = idx[-1]
-S0 = sf(W0 if True else W1).loc[t]
+S0 = sf(W1).loc[t]   # 명단은 사전 등록 2절 판정대로 SF1(시험 통과)
 names_ko = {x['k']: x.get('n') for x in U}
 lst = []
 for k in setup.columns[setup.loc[t].fillna(False)]:
@@ -244,4 +244,8 @@ today = {'asof': str(t.date()), 'M': {k: (None if pd.isna(M.loc[t, k]) else roun
          'universe_n': int(n.loc[t]), 'setup': lst,
          'sf_top': sorted([{'t': k, 'n': names_ko.get(k), 'sf': round(float(S0[k]), 1), 'tt': bool(TT.loc[t, k])} for k in S0.dropna().index], key=lambda x: -x['sf'])[:15]}
 json.dump(today, open(os.path.join(OUT, 'today.json'), 'w'), ensure_ascii=False, indent=1, default=lambda o: o.item() if hasattr(o, 'item') else str(o))
-print(json.dumps(res['판정'], ensure_ascii=False))
+print(json.dumps(res['판정'], ensure_ascii=False, default=lambda o: o.item()))
+ser = M.copy()
+for k, v in CAND.items():
+    ser[k] = v
+ser.round(4).to_csv(os.path.join(OUT, 'market_series.csv'), index_label='date')
