@@ -158,6 +158,15 @@
    ],
    "timeout_min": 20,
    "note": "2026-12-19 석스님 'FTD도 넣어줘' — 석스 Fab FTD 시험(사전 등록 core/factors/fab/prereg.md 7절)"
+  },
+  "breadth_rule": {
+   "cmd": "pip install -q pandas numpy && python3 core/factors/breadth_rule/br_test.py",
+   "paths": [
+    "core/factors/breadth_rule/result.json",
+    "core/factors/breadth_rule/series.csv"
+   ],
+   "timeout_min": 20,
+   "note": "2026-12-19 석스님 — BofA 글로벌 폭 규칙 재현(사전 등록 core/factors/breadth_rule/prereg.md)"
   }
  }
 }
