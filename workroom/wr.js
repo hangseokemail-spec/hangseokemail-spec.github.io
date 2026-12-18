@@ -246,8 +246,8 @@ function stLine(c, rich) {
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function line(c, task, project, kind, since) {
-  const s = c.st.state || 'off', k = kind && KNAME[kind] ? KNAME[kind] + ' · ' : '';
-  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}${project ? `<u>${esc(project)}</u> ` : ''}${esc(task || SNAME[s])}${since && (s === 'work' || s === 'meet') ? ` <u>· ${dur(since)}</u>` : ''}</span></div>`;
+  const s = c.st.state || 'off', k = '';
+  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}${project ? `<u>${esc(project)}</u>` : ''}${since && (s === 'work' || s === 'meet') ? ` <u>· ${dur(since)}</u>` : ''}<span class="tk">${esc(task || SNAME[s])}</span></span></div>`;
 }
 function card(id) {
   const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
@@ -259,12 +259,37 @@ function card(id) {
   for (const c of Object.values(chars)) for (const a of c.st.also || []) if ((KROOM[a.kind] || 'dev') === id) rows.push(line(c, a.task + ' (동시)', a.project, a.kind, a.since));
   const MAXR = 3, more = rows.length - MAXR;
   const faces = idle.length ? `<div class="faces">${idle.slice(0, 9).map(c => av(c.m, 'fav')).join('')}<span>${id === 'lounge' ? '쉬는 중' : '대기'} ${idle.length}명</span></div>` : '';
-  return `<div class="rc${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
+  return `<div class="rc${rows.length ? '' : ' calm'}${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
     <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
-    ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
+    ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2" data-n="${more}">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
+}
+function fitKan() {
+  for (const kc of document.querySelectorAll('#kan .kc')) {
+    const ks = [...kc.querySelectorAll('.kt')]; let n = 0, m;
+    while (kc.scrollHeight > kc.clientHeight + 1 && ks.length) { ks.pop().remove(); n++;
+      if (!m) { m = document.createElement('div'); m.className = 'kmore'; kc.appendChild(m); } m.textContent = `그 밖에 ${n}건`; }
+  }
+}
+/* 카드 글은 자르지 않는다 — 안 들어가는 줄은 통째로 '그 밖에'로 넘긴다 */
+function fitCards() {
+  const over = rc => rc.scrollHeight > rc.clientHeight + 1;
+  for (const rc of document.querySelectorAll('#colL .rc')) {
+    const rows = [...rc.querySelectorAll(':scope > .ro')];
+    let m2 = rc.querySelector('.rmore2'), extra = m2 ? +(m2.dataset.n || 0) : 0;
+    for (;;) {
+      for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; }
+      if (!over(rc) || rows.length < 2) break;
+      rows.pop().remove(); extra++;
+      if (!m2) { m2 = document.createElement('div'); m2.className = 'rmore2'; const f = rc.querySelector('.faces'); f ? rc.insertBefore(m2, f) : rc.appendChild(m2); }
+      m2.dataset.n = extra; m2.textContent = `그 밖에 ${extra}가지 일 ›`;
+    }
+    // 그래도 넘치면 '그 밖에'를 머리 줄 오른쪽으로 올림
+    if (m2 && over(rc)) { rc.querySelector('.rmore').textContent = `+${extra}가지 일 ›`; m2.remove(); for (const fs of [11.5, 11, 10.5, 10, 9.5, 9]) { rc.style.setProperty('--fs', fs + 'px'); if (!over(rc)) break; } }
+  }
 }
 function renderCards() {
   $('#colL').innerHTML = ORDER_L.map(card).join('');
+  fitCards();
   for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state)) || Object.values(chars).some(c => (c.st.also || []).some(a => (KROOM[a.kind] || 'dev') === r.id))); }
   renderSide();
 }
@@ -276,17 +301,18 @@ function renderSide() {
   const done = steps.filter(x => x.s === 'done').length;
   const stuck = steps.filter(x => x.s === 'stuck').length;
   $('#nums').innerHTML = [
-    ['w', cnt(c => ['work', 'deliver'].includes(c.st.state)), '일하는 중'],
+    ['w', cnt(c => ['work', 'deliver'].includes(c.st.state)), '일 중'],
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', cnt(c => c.st.state === 'wait') + stuck, '답 기다림·막힘'],
-    ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '이 프로젝트 끝'],
+    ['x', cnt(c => c.st.state === 'wait') + stuck, '막힘·대기'],
+    ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '끝'],
   ].map(([k, n, t]) => `<div class="num ${k}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
   const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
   K[3].reverse();
   const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(chars[x.who].m.name)}</i>` : ''}</div>`;
   $('#kan').innerHTML = ['접수', '배정', '진행', '끝'].map((h, i) => `<div class="kc"><h4>${h}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`).join('');
+  fitKan();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
