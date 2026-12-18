@@ -3425,11 +3425,14 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-18T19:52:27+09:00",
-  "error": "드라이브 연결 없음(rclone seoks-drive:)",
-  "fail_streak": 1,
-  "last_ok": "2026-12-18T19:28:32+09:00",
-  "ok": false
+  "at": "2026-12-18T22:24:42+09:00",
+  "events_added": 0,
+  "fail_streak": 0,
+  "files": 713,
+  "grade_a": 154,
+  "last_ok": "2026-12-18T22:24:42+09:00",
+  "ok": true,
+  "with_symbols": 10
  },
  "feed-sec": {
   "at": "2026-12-18T12:24:57+09:00",
