@@ -1,0 +1,19 @@
+{
+ "id": "20261218-gpt-astra-travel-code",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "review",
+ "kind": "code",
+ "job": "code_review",
+ "want": "json",
+ "timeout_min": 25,
+ "files": [
+  "core/travel/mcp_server.py",
+  "core/travel/app/bridge.js",
+  "core/travel/app/kmap.js",
+  "core/travel/app/index.html",
+  "core/travel/server/install.sh"
+ ],
+ "title": "아스트라 코드 검토 — 가족 여행 지도 서버 앱(travel.seoks.app)",
+ "prompt": "너는 다른 AI(클로드)가 만든 코드를 검토하는 '두 번째 시각'이다. 결정권은 클로드에게 있다. 고칠 점만 구체적으로.\n출력: JSON 하나만 {\"summary\":\"한두 문장\",\"items\":[{\"where\":\"파일:줄\",\"issue\":\"\",\"suggest\":\"\",\"severity\":\"high|mid|low\",\"confidence\":0-100}]}\n\n대상: 허브 저장소 core/travel/ — 파이썬 표준 라이브러리 서버 mcp_server.py(가족 앱: 비밀번호 로그인 PBKDF2·서명 쿠키, /api/store, /api/photo, /api/ai = Claude Messages API 원시 HTTP 호출 _ai_call, /api/tool), app/bridge.js(옛 아티팩트의 window.claude.use를 서버 길로 잇는 다리), app/kmap.js(카카오맵 위에 Leaflet API를 흉내 내는 얇은 층), app/index.html(앱 본체, 매우 큼 — 코스 추천 부분은 'REC_ANGLES'·'코스 다섯 개'·sample( 를 찾아 볼 것), server/install.sh.\n\n가장 먼저 볼 것: '코스 다섯 개 받아 보기'가 다섯 개 모두 '받지 못함'으로 끝나던 고장. 실제 원인 하나는 /api/ai가 Claude API에서 HTTP 400을 받은 것(2.0.0). 2.0.1에서 400이면 fallbacks·베타 머리말을 빼고 한 번 더 부르도록 고쳤다. 이 고침이 맞는지, 400의 다른 원인이 될 만한 요청 본문(model claude-opus-5-5, max_tokens 16000, output_config.effort, fallbacks:'default', web_search_20260318 도구, pause_turn 이어 부르기 방식)이 있는지, 코스 JSON 파싱(looseJSON)·재시도·타임아웃(Caddy·urllib 280초)이 실패할 곳이 있는지.\n그다음: 인증 우회·경로 탈출(_safe_join)·쿠키 서명·비밀번호 시도 제한, 저장(store.json) 경합, 메모리(MemoryMax 200M에서 사진 8MB), kmap.js의 Leaflet 흉내가 앱 부름과 어긋나는 곳."
+}
