@@ -8,7 +8,7 @@
   POST /api/workroom/lead {project, lead}           프로젝트 대장 정하기(자료 폴더 workroom/leads.json)
   GET  /api/workroom/state                          실행기 workroom-state가 만든 작업실 상태(자료 폴더 workroom/state.json)
   POST /api/workroom/beat {who, phase, text, project?, kind?}  ★ 잠금 없음 — 어느 계정·세션이든 일 한 줄(12/18 석스님 "모든 계정의 모든 프로젝트가 다 보고")
-       이름표(명부 id)·글자 수·키 모양 거르기·IP당 시간 60번. 자료 폴더 workroom/now/beat-*.json에만, 화면엔 잠금 뒤에서만 보임.
+       이름표(명부 id)·글자 수·키 모양 거르기·IP당 시간 60번. 자료 폴더 workroom/beats/beat-*.json에만, 화면엔 잠금 뒤에서만 보임.
 
 이 모듈은 자료 폴더(/srv/seoks/state/radar-data)에만 쓴다. 비공개 장부로 옮기고 대장을 깨우는 일은
 실행기 작업 workroom-order(core/workroom/order_bridge.py, 1~2분)가 한다. 명령 글은 공개 허브에 쓰지 않는다.
@@ -276,7 +276,7 @@ def beat(L, body, ip=''):
     kind = str(body.get('kind') or '').strip().lower()
     kind = kind if kind in BEAT_KIND else ('rest' if ph == 'done' else 'code')
     slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or 'etc'
-    d = _dir(L, 'now')
+    d = _dir(L, 'beats')
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
     for f in names[:-80]:   # 오래된 것 정리
         try:
@@ -291,12 +291,12 @@ def beat(L, body, ip=''):
 
 
 def _beats_into(L, st, nowt):
-    """now/beat-*.json을 화면 상태에 얹는다: 사람별 가장 새 줄 + 프로젝트 탭·일감 칸 + 대화 줄."""
+    """beats/beat-*.json을 화면 상태에 얹는다: 사람별 가장 새 줄 + 프로젝트 탭·일감 칸 + 대화 줄."""
     mem, ev = st['members'], st['events']
     plist = st.setdefault('projects', [])
     pid = {p.get('name'): p for p in plist}
     latest = {}
-    for f in glob.glob(os.path.join(_dir(L, 'now'), 'beat-*.json')):
+    for f in glob.glob(os.path.join(_dir(L, 'beats'), 'beat-*.json')):
         b = _load(f, None) or {}
         t = _ts(b.get('at'))
         if not t or b.get('who') not in BEAT_IDS:
