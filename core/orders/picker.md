@@ -125,5 +125,6 @@
 3. 그림자: `chart/data/shadow/fab_readiness.jsonl`에 날마다 {date, c0, setup_n, h2_p(계수 h2_result.json 계수_학습)} — 화면 0.
 4. 검증실 팩터 순환 월간(2027-01-03) 안건에 'H2 재시험 — 517종목·OHLCV·FTD 상태 포함, 같은 관문' 한 줄(`core/factors/candidates.md`).
 5. textfit `data-all`·`audit_textfit.py` 들쭉 0, 화면 중복·누락 점검, 아이패드 프로 먼저 확인, `tools/check.py`. 석스 디자인 스킬 순서(수치 → 디자인 → 기능).
-- 완료 기준: seoks.app/brief/#brief/pulse 에 '주도주 준비' 한 줄과 겹창 표가 보이고 숫자가 market_turn.json `fab`와 같음, 그림자 첫 줄, 회신 한 장.
+6. **FTD 칸(12/19 04:45 석스님 "FTD도 넣어줘")** — `core/factors/fab/결과.md` 5절. `chart/tools/minervini.py`의 `ftd_frame`을 지수 거래량판(^GSPC·^IXIC, 시세는 prices 풀 — 없으면 풀에 두 지수 추가)으로도 한 번 더 돌려 market_turn.json `fab.ftd = {v1:{ago,day_no,gain_pct,volx,failed}, v2:{...}, base:{n:79, success:36.7, late_success:64.7, late_n:17}}`. 기본판은 V1(지금 Picker, T2 결과). 맥박 '주도주 준비' 줄 앞에 「FTD: 12/17 18일차(ETF 거래량) · 거래소 거래량 기준 아님」처럼 두 판이 갈리면 둘 다, 같으면 하나. 겹창에 '2005년 이후 FTD 79번 중 37%만 성공 · 11일차 이후 늦은 FTD 17번 중 65% 성공(참고 숫자, 판정 아님)' 한 줄. 꼭지·바닥 점수의 FTD 계산은 바꾸지 않는다(그림자 없이 바꾸면 점수 기록이 끊김).
+- 완료 기준: seoks.app/brief/#brief/pulse 에 FTD 표시·'주도주 준비' 한 줄과 겹창 표가 보이고 숫자가 market_turn.json `fab`와 같음, 그림자 첫 줄, 회신 한 장.
 - 실행: A 실행기
