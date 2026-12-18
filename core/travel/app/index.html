@@ -356,6 +356,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 .road .car{position:absolute;left:0;top:-1px;animation:drive 3.4s cubic-bezier(.45,.05,.55,.95) infinite;animation-delay:var(--dl)}
 .road b{font:800 14px var(--sans);color:var(--cc)}.road small{font-size:11.5px;color:var(--muted);min-height:14px}
 .road.night{--cc:#274C3E}
+@media (prefers-color-scheme:dark){.road.night{--cc:#8CCBAE}.alts .althd .again2{color:#8CCBAE}}
 @keyframes drive{0%{transform:translateX(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateX(60px);opacity:0}}
 @keyframes cpop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes kb{to{transform:scale(1.16)}}
@@ -416,7 +417,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey=__KAKAO_JS_KEY__"></script>
 <script src="/app/kmap.js?v=__V__"></script>
 <script src="/app/bridge.js?v=__V__"></script>
-<script src="/app/textfit.js" data-all data-skip=".pi,.pl,.city,.leaflet-container,.tabs,#tools,.stamp,.bubble,.dayh,.chips,.stars,.stat"></script>
+<script src="/app/textfit.js" data-all data-skip=".pi,.pl,.city,.leaflet-container,.tabs,#tools,.stamp,.bubble,.dayh,.chips,.stars,.stat,.cpills,.ph,.op,.road,.fc .fb,.oc .ob,.altc .fb,.dlab,.althd,.cvt small"></script>
 <script>
 kakao.maps.load(()=>{
 /* ───────── 바탕 자료 (블로그 여행기에서 옮김) ───────── */
@@ -725,7 +726,7 @@ function sheetRec(){
    <div class="field"><label>꼭 넣고 싶은 것</label><div class="chips" id="rp">${['아이 체험','공연','동물','바다','실내','맛집','수영장','걷기 적게','회 먹기'].map(x=>`<button class="chip" data-rp="${x}">${x}</button>`).join('')}</div></div>
    <div class="field"><label>더 바라는 것</label><textarea id="rx" placeholder="예: 한 번 이동은 40분 안, 숙소는 한 곳에서 2박"></textarea></div>
    <div id="rsaved"></div>
-   <button class="btn" id="rgo">코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" title="Claude API로 지금 바로 받습니다(사용료가 듭니다)">즉시 받기</button> <span class="note" id="rst"></span>
+   <div class="rgo"><button class="btn" id="rgo">코스 다섯 개 받아 보기</button> <button class="btn ghost" id="rnow" title="Claude API로 지금 바로 받습니다(사용료가 듭니다)">즉시 받기</button> <span class="note" id="rst"></span></div>
    <p class="note">기본은 요청을 올려 두면 Claude가 한 시간 안에 짜서 드라이브에 저장합니다. 급할 때만 '즉시 받기'(API).</p>
    <div id="rsteps"></div><div id="rout"></div>`;
   $$('#rp .chip,#rpu .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
@@ -740,6 +741,7 @@ function savedFor(region){const r=rnorm(region);if(!r||r==='어디든국내우�
   return (S.courseSets||[]).filter(x=>{const q=rnorm(x.region);return q&&(q===r||q.includes(r)||r.includes(q))})}
 function setLabel(x){const d=new Date(x.at);return `${x.region} ${x.nights}박 · ${d.getMonth()+1}월 ${d.getDate()}일에 받음 · 코스 ${(x.courses||[]).length}개`}
 function showSet(x){S.curSet=x;lastCourses=x.courses||[];drawCourses(lastCourses);
+  setTimeout(()=>{const o=$('#rout');if(o&&o.firstChild)o.scrollIntoView({behavior:reduceMo()?'auto':'smooth',block:'start'})},80);   // 저장 코스를 고르면 아래 코스 화면으로 바로 내려간다(아이패드에서 조건 칸에 가려 안 보이던 것)
   const r=$('#rst');if(r)r.textContent=`저장해 둔 코스를 보여 드려요(${setLabel(x)}).`;
   const o=$('#rgo');if(o){o.textContent='새로 요청하기';o.onclick=()=>recommend(false,true)}}
 function saveSet(){const x=S.curSet;if(!x)return;x.courses=lastCourses;put('crs_'+x.id,{json:JSON.stringify(x)})}
@@ -1016,6 +1018,7 @@ function drawRoute(c,i,fly){
   (c.stays||[]).forEach(st=>{if(!okPt(st))return;all.push([+st.lat,+st.lng]);
     L.marker([+st.lat,+st.lng],{icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],html:`<div class="ppst">숙</div><div class="pl">${esc(st.name)}</div>`})}).addTo(tempL)});
   if(fly&&all.length)map.flyToBounds(L.latLngBounds(all),{padding:[70,70],maxZoom:12,duration:1.1});
+  setTimeout(declutter,0);   // 사진·길을 채운 뒤 다시 그릴 때는 지도가 움직이지 않아 이름표 겹침 정리가 안 돌던 것
   /* 달리는 차: 노선을 따라 천천히, 끝나면 처음부터 */
   const path=routeOf(c).flatMap(r=>r.pts);
   if(path.length>1&&!reduceMo()){const car=L.marker(path[0],{interactive:false,icon:L.divIcon({className:'',iconSize:[34,22],iconAnchor:[17,11],html:`<div class="mcar" style="--cc:${col}">${CAR}</div>`})}).addTo(tempL);
@@ -1033,6 +1036,7 @@ function drawAllRoutes(cs,fly){
     stopsOf(c).slice(1).forEach(s=>{if(!okPt(s))return;all.push([+s.lat,+s.lng]);
       L.marker([+s.lat,+s.lng],{interactive:false,icon:L.divIcon({className:'',iconSize:[12,12],iconAnchor:[6,6],html:`<div class="cdot" style="--cc:${col}"></div>`})}).addTo(tempL)})});
   if(fly&&all.length)map.flyToBounds(L.latLngBounds(all),{padding:[60,60],maxZoom:11,duration:1.1});
+  setTimeout(declutter,0);
 }
 
 
