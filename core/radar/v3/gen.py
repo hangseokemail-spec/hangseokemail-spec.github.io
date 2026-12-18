@@ -856,7 +856,10 @@ def preview(D, rows, est_cur, today):
     ys = [q.get('yoy') for q in Q[-4:] if q.get('yoy') is not None]
     if len(ys) >= 3:
         d_ = ys[-1] - sum(ys[:-1]) / len(ys[:-1])   # 마지막 분기 ↔ 앞 분기들 평균
-        L.append(f"최근 {len(ys)}분기 매출 성장률 " + ' → '.join(f'{y:+.0f}%' for y in ys) + (' — 빨라지는 흐름.' if d_ > 2 else ' — 느려지는 흐름.' if d_ < -2 else ' — 비슷한 흐름.'))
+        dp = ys[-1] - ys[-2]                          # 마지막 분기 ↔ 바로 앞 분기
+        tail = (' — 빨라지는 흐름.' if dp > 2 else ' — 흐름은 빨라졌지만 이번 분기엔 직전보다 느려짐.' if dp < -2 else ' — 빨라진 뒤 비슷하게 유지.') if d_ > 2 else \
+               (' — 느려지는 흐름.' if dp < -2 else ' — 흐름은 느려졌지만 이번 분기엔 직전보다 빨라짐.' if dp > 2 else ' — 느려진 뒤 비슷하게 유지.') if d_ < -2 else ' — 비슷한 흐름.'
+        L.append(f"최근 {len(ys)}분기 매출 성장률 " + ' → '.join(f'{y:+.0f}%' for y in ys) + tail)
     if rev_e and not okr:
         L.insert(1 if N['status'] == 'out' else 0, f"시장 예상 매출은 {f0k(rev_e)}억 달러(참고) — 회사 발표 숫자와 같은 기준인지 대조 전이라 성장률로 바꾸지 않았다.")
     if eps_e is not None and eps_yoy is None and not oke:

@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""실적 발표 당일 '쫓을 회사' 목록 — 12/18 석스님 "어닝콜 자료 바로바로 반영해줘".
+
+레이더 회사(radar/v3/pages.json) 가운데 Finnhub 발표 달력(core/data/earnings_cal.json)에서
+오늘(미 동부) 발표했거나 어제 장 뒤에 발표한 회사를 고르고, 아직 받지 못한 것만 남긴다.
+  --stage press : 보도자료(digest/calls/live/<날짜>-<티커>/status.json stage press 이상)가 아직 없는 회사 → core/earnings/watch.py --sym
+  --stage call  : 녹취 정리본(digest/calls/<날짜>-<티커>.json, 발표일~+1일)이 아직 없는 회사 → core/earnings/collect.py --tickers
+출력: 쉼표로 이은 티커 한 줄(없으면 빈 줄). --check 이면 쫓을 회사가 없을 때 0(작업표 skip_if용), 있으면 1.
+
+  python3 core/radar/due_calls.py --hub . --ledger <seoks-ledger> --stage call [--check] [--now 2026-12-18T09:30+09:00]
+"""
+import argparse, datetime as dt, json, os, sys
+
+ET = dt.timezone(dt.timedelta(hours=-5))   # 미 동부 표준시(12~3월). 여름엔 한 시간 어긋나도 '오늘/어제' 판정엔 영향 거의 없음
+
+
+def due(hub, led, stage, now):
+    pages = json.load(open(os.path.join(hub, 'radar', 'v3', 'pages.json'), encoding='utf-8'))
+    radar = set((pages.get('pages') or {}).keys())
+    cal = json.load(open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), encoding='utf-8'))
+    ix = {k: i for i, k in enumerate(cal.get('cols') or [])}
+    today = now.astimezone(ET).date()
+    out = []
+    for r in cal.get('rows') or []:
+        t, d, h = r[ix['symbol']], r[ix['date']], (r[ix['hour']] or '')
+        if t not in radar:
+            continue
+        try:
+            dd = dt.date.fromisoformat(d)
+        except ValueError:
+            continue
+        if not (dd == today or (dd == today - dt.timedelta(days=1) and h != 'bmo')):
+            continue
+        if stage == 'press':
+            st = os.path.join(led, 'digest', 'calls', 'live', f'{d}-{t}', 'status.json')
+            try:
+                if json.load(open(st, encoding='utf-8')).get('stage') in ('press', 'prepared'):
+                    continue
+            except (OSError, ValueError):
+                pass
+        else:
+            have = any(os.path.exists(os.path.join(led, 'digest', 'calls', f'{(dd + dt.timedelta(days=k)).isoformat()}-{t}.json')) for k in (0, 1))
+            if have:
+                continue
+        out.append(t)
+    return sorted(set(out))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hub', default='.')
+    ap.add_argument('--ledger', required=True)
+    ap.add_argument('--stage', choices=['press', 'call'], default='call')
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--now', default='')
+    a = ap.parse_args()
+    now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
+    L = due(a.hub, a.ledger, a.stage, now)
+    print(','.join(L))
+    if a.check:
+        sys.exit(0 if not L else 1)
+
+
+if __name__ == '__main__':
+    main()
