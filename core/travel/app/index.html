@@ -932,7 +932,7 @@ function swapAlt(o,keys){if(!o._orig){o._orig={};keys.forEach(k=>o._orig[k]=o[k]
   const pool=[o._orig,...(o.alts||[])];o._ai=((o._ai||0)+1)%pool.length;const x=pool[o._ai];keys.forEach(k=>{o[k]=x[k]!=null?x[k]:(k==='lat'||k==='lng'?o[k]:'')})}
 async function reroute(c,firstDays,done){
   for(const dy of c.days||[]){delete dy.drive_total;delete dy.max_leg}
-  for(const d of firstDays){const dy=(c.days||[]).find(x=>x.day===d);const s0=dy&&dy.stops&&dy.stops[0];const pv=stayFor(c,d-1);
+  for(const d of firstDays){const dy=(c.days||[]).find(x=>x.day===d);const s0=dy&&dy.stops&&dy.stops[0];const cd=c.cond||(S.curSet&&S.curSet.cond)||{};const pv=d===1?{lat:+cd.from_lat||37.3422,lng:+cd.from_lng||127.9202}:stayFor(c,d-1);   /* 첫날은 집(따로 없으면 원주 집)에서 */
     if(!s0||!pv||!okPt(s0)||!okPt(pv)||s0.kind==='home')continue;
     try{const r=await tcall('kakao_route',{origin:{lat:+pv.lat,lng:+pv.lng},destination:{lat:+s0.lat,lng:+s0.lng}});if(r&&r.minutes)s0.drive_min=r.minutes}catch(e){}}
   c.road=null;c.stayLeg=null;ENR.delete(c);done&&done();enrich(c,done)}
@@ -971,7 +971,7 @@ function renderFlow(c,i){
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
     h+=`</div>`;
-    {const legs=[];let prev=dy.day===1?((c.cond&&(c.cond.from||c.cond.from_))?c.cond.from||c.cond.from_:'원주 집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');   /* 출발지를 따로 말하지 않으면 원주(석스님 12/18) */
+    {const legs=[];let prev=dy.day===1?(((c.cond||(S.curSet&&S.curSet.cond)||{}).from)||'원주 집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');   /* 출발지를 따로 말하지 않으면 원주(석스님 12/18) */
       ss.forEach((s,k)=>{const m=k?(+s.leg_min||+s.drive_min||0):(+s.drive_min||0);if(m>0&&!(k===0&&s.kind==='home'))legs.push({m,a:prev,b:s.name});prev=s.name});
       const sl=(c.stayLeg||{})[dy.day],stn=(stayFor(c,dy.day)||{}).name;if(dy.day<=N&&sl&&sl.min&&stn)legs.push({m:+sl.min,a:prev,b:stn});
       const tot=+dy.drive_total||legs.reduce((a,x)=>a+x.m,0),mx=+dy.max_leg||Math.max(0,...legs.map(x=>x.m));
@@ -1003,6 +1003,8 @@ function enrich(c,tick){
           /* 이름이 같은 관광공사 장소면 거리와 상관없이 믿고, 코스 좌표가 5km 넘게 어긋났으면 그 좌표로 바로잡는다 */
           if(b&&(b.same||b.d<.05)){if(b.x.image)s.img=imgU(b.x.image);if(b.same&&b.d>.05&&okPt(b.x)){s.lat=b.x.lat;s.lng=b.x.lng;c.road=null}}
         }catch(e){}}));dirty=true;up();if(S.mcpOff||S.tourOff)break}}
+    {const s0=((c.days||[])[0]||{}).stops&&c.days[0].stops[0];if(s0&&okPt(s0)&&s0.kind!=='home'&&!(+s0.drive_min)&&!s0.homeTried&&!S.routeOff){s0.homeTried=1;   /* 첫날 '집 → 첫 장소' 시간(집은 따로 없으면 원주) */
+      const cd=c.cond||(S.curSet&&S.curSet.cond)||{};try{const r=await tcall('kakao_route',{origin:{lat:+cd.from_lat||37.3422,lng:+cd.from_lng||127.9202},destination:{lat:+s0.lat,lng:+s0.lng}});if(r&&r.minutes){s0.drive_min=r.minutes;dirty=true;up()}}catch(e){}}}
     if(!c.road&&!S.routeOff){c.road={};
       for(const dy of c.days||[]){const pts=(dy.stops||[]).filter(okPt);if(pts.length<2)continue;const path=[];
         for(let a=0;a<pts.length-1;a+=6){const seg=pts.slice(a,a+7);
