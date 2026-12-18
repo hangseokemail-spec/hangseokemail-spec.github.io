@@ -1,0 +1,13 @@
+{
+ "id": "20261219-council-속도-gem3",
+ "to": "gemini",
+ "model": "neon",
+ "rules": "work",
+ "kind": "council",
+ "job": "council_seats",
+ "want": "json",
+ "timeout_min": 45,
+ "title": "대협의체 — 학습석",
+ "prompt": "석스님 투자 판단 체계를 처음부터 다시 만드는 대협의체다. 안건 전문은 허브 core/council/2026-12-19-speed/brief.md (https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/council/2026-12-19-speed/brief.md), 특히 0-1절(방향 전환)을 끝까지 읽고 답한다. 특정 종목 매수 권유가 아니라 체계 설계다(종목 이름은 예시로만). 한국어로만, 숫자·연구는 출처·날짜·주소, 추정은 [추정].\n\n너는 학습석이다. 2015~2026 미국 섹터·테마 반등(특히 반도체: 2016, 2019, 2020-03, 2022-10, 2023-01, 2024-08, 2025-04, 2026 하반기 등) 때 테마 지수(SOX·SMH)보다 크게 오른 종목들의 공통 특징을 연구·자료로 정리하라 — 직전 낙폭, 베타, 공매도 잔고, 이익 추정 수정, 시총, 사업 위치(메모리·장비·설계 등), 반등 시작 며칠 안에 앞서기 시작했는지. 그리고 '자금이 섹터로 들어온다'를 가장 먼저 알려 준 신호(ETF 자금 유입, 시장 폭, 옵션, 공매도 커버 등)에 대한 연구·업계 보고. JSON {\"seat\":\"학습\",\"rebounds\":[{\"period\",\"index_gain\",\"leaders\":[{\"ticker\",\"gain\",\"traits\"}]}],\"common_traits\":[{\"trait\",\"evidence\",\"strength\"}],\"early_flow_signals\":[{\"name\",\"lead_days\",\"source\",\"url\"}]}",
+ "effort": "high"
+}

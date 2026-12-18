@@ -1,0 +1,12 @@
+{
+ "id": "20261219-council-속도-gpt3",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "work",
+ "kind": "council",
+ "job": "council_seats",
+ "want": "json",
+ "timeout_min": 45,
+ "title": "대협의체 — 창안석",
+ "prompt": "석스님 투자 판단 체계를 처음부터 다시 만드는 대협의체다. 안건 전문은 허브 core/council/2026-12-19-speed/brief.md (https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/council/2026-12-19-speed/brief.md), 특히 0-1절(방향 전환)을 끝까지 읽고 답한다. 특정 종목 매수 권유가 아니라 체계 설계다(종목 이름은 예시로만). 한국어로만, 숫자·연구는 출처·날짜·주소, 추정은 [추정].\n\n너는 창안석이다. 기존 논리를 다 버리고 '흐름 감지기 → 시나리오 책 → 발동 콜' 체계를 처음부터 설계하라. 퀀트·매크로 헤지펀드·섹터 로테이션 운용역이 실제로 쓰는 방법보다 한 단계 나은 아이디어를 노린다. ① 흐름 감지 지표 설계(무료·매일 잴 수 있는 것, 계산식) ② 테마별 시나리오 5개씩(반도체·AI 인프라·소프트웨어·플랫폼·방어/금리) ③ 시나리오마다 '테마 지수보다 더 오를 후보' 고르는 점수식(요인·가중·이유) ④ 발동 콜의 크기·재원·빠지는 조건 ⑤ 매주 학습·갱신 방식 ⑥ 이 체계가 망가지는 상황과 막는 장치. JSON {\"seat\":\"창안\",\"detector\":[...],\"playbooks\":[{\"theme\",\"scenarios\":[{\"name\",\"trigger\",\"candidate_score\",\"funding\",\"size\",\"exit\"}]}],\"learning\":...,\"failure_modes\":[...],\"best_ideas\":[...]}"
+}
