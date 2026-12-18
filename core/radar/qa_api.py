@@ -1172,6 +1172,13 @@ def serve(store, port, allow_origin, gate=None, vault=None):
             u = urllib.parse.urlparse(self.path)
             q = urllib.parse.parse_qs(u.query)
             path = u.path.rstrip('/')
+            if path.endswith('/workroom/beat') and WORKROOM is not None:
+                # 셸 없는 채팅(웹 가져오기만 되는 곳)도 주소 한 번으로 보고 — ?who=ca&phase=start&project=..&text=..
+                try:
+                    body = {k: v[0] for k, v in q.items() if v}
+                    return self._send(200, WORKROOM.beat(store.L, body, self.headers.get('X-Radar-Client-IP') or self.client_address[0]))
+                except WORKROOM.Reject as e:
+                    return self._send(400, {'ok': False, 'error': str(e)})
             if '/workroom/' in path + '/':
                 return self._workroom(path, 'GET')
             if path.endswith('/radar/qa/health') or path.endswith('/radar/health'):

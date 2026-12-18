@@ -240,6 +240,14 @@ def overlay(L, st):
         for k in ('ask', 'asker', 'result'):
             m.pop(k, None)
     _beats_into(L, st, nowt)
+    if 'lead' in mem:   # 대장 듀엣 = 클로드 A — 한 캐릭터로
+        L_ = mem.pop('lead')
+        c_ = mem.get('ca')
+        if not c_ or (c_.get('state') not in ('work', 'meet') and L_.get('state') in ('work', 'meet')):
+            mem['ca'] = dict(L_, src='대장(A 듀엣) — ' + str(L_.get('src') or ''))
+    for e in ev:
+        if e.get('who') == 'lead':
+            e['who'] = 'ca'
     for mid, m in mem.items():
         if not m.get('last') and m.get('since'):
             m['last'] = m['since']
@@ -274,6 +282,7 @@ def beat(L, body, ip=''):
     if _hits[k] > 60:
         raise Reject('한 시간에 너무 많이 보냄')
     who = str(body.get('who') or '').strip().lower()
+    who = {'lead': 'ca', 'a': 'ca', 'b': 'cb', 'claude': 'ca'}.get(who, who)   # 대장 듀엣 = 클로드 A(같은 계정 A)
     ph = str(body.get('phase') or '').strip().lower()
     if who not in BEAT_IDS:
         raise Reject('모르는 이름표: ' + ' '.join(sorted(BEAT_IDS)) + ' 중 하나')
@@ -351,8 +360,7 @@ def _beats_into(L, st, nowt):
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: x['at'])
         b = act[-1] if act else max(bs, key=lambda x: x['at'])
-        if len(act) > 1:
-            b = dict(b, task=b['task'] + ' · 외 ' + ', '.join(x.get('project') or '?' for x in act[:-1]) + ' 동시 진행')
+        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': x['kind'], 'since': x['at']} for x in reversed(act[:-1])]
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
@@ -365,6 +373,8 @@ def _beats_into(L, st, nowt):
                   'since': b['at'], 'last': max(m.get('last') or '', b['at']), 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
+        if also:
+            m['also'] = also   # 한 계정이 동시에 하는 다른 일 — 화면은 일 하나에 한 줄씩
         if b.get('result'):
             m['result'] = b['result']
 
