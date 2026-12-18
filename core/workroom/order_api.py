@@ -285,7 +285,7 @@ def beat(L, body, ip=''):
     _hits[k] = _hits.get(k, 0) + 1
     if len(_hits) > 500:
         _hits.clear()
-    if _hits[k] > 60:
+    if _hits[k] > 900:   # 계정 A 세션들은 같은 바깥 IP로 나올 수 있어 넉넉히(자동 고리 포함)
         raise Reject('한 시간에 너무 많이 보냄')
     who = str(body.get('who') or '').strip().lower()
     who = {'lead': 'ca', 'a': 'ca', 'b': 'cb', 'claude': 'ca'}.get(who, who)   # 대장 듀엣 = 클로드 A(같은 계정 A)
@@ -304,7 +304,9 @@ def beat(L, body, ip=''):
     kind = str(body.get('kind') or '').strip().lower()
     if kind not in BEAT_KIND:   # 종류를 안 주면 할 일 글로 방을 고른다(12/18 석스님 "조사실·회의실·자료실로 실제로 가나?")
         kind = next((k for pat, k in BEAT_GUESS if re.search(pat, text + ' ' + proj, re.I)), 'code')
-    slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or 'etc'
+    sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[:12]
+    auto = bool(body.get('auto'))
+    slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or ('s-' + sid if sid else re.sub(r'[^0-9a-z가-힣]+', '-', text.lower()).strip('-')[:24]) or 'etc'
     d = _bdir(L)
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
     for f in names[:-80]:   # 오래된 것 정리
@@ -314,7 +316,7 @@ def beat(L, body, ip=''):
             pass
     rec = {'phase': 'beat', 'who': who, 'step': ph, 'state': BEAT_PH[ph], 'kind': kind, 'task': text,
            'project': proj, 'result': res, 'at': now.isoformat(timespec='seconds'),
-           'ttl_h': 2 if ph != 'done' else 0.5}
+           'ttl_h': (0.5 if auto else 2) if ph != 'done' else 0.5, 'auto': auto, 'sid': sid}
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at']}
 
@@ -363,6 +365,10 @@ def _beats_into(L, st, nowt):
         if age < float(b.get('ttl_h') or 2) * 3600:
             latest.setdefault(b['who'], []).append(b)
     for who, bs in latest.items():
+        one = {}
+        for x in sorted(bs, key=lambda x: x['at']):
+            one[(x.get('project') or '') or ('s-' + (x.get('sid') or x['task']))] = x
+        bs = list(one.values())
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: x['at'])
         b = act[-1] if act else max(bs, key=lambda x: x['at'])

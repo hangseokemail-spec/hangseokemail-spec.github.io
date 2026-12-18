@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""작업실 자동 보고 고리(Claude Code hooks) — 세션이 잊어도 시작·진행·끝이 저절로 간다.
+
+12/18 석스님 "보고 시스템이 누락되지 않도록 철저하게" — 사람이(Claude가) 한 줄을 잊는 길을 없앤다.
+환경 설정 스크립트가 ~/.claude/settings.json에 고리 셋을 건다(core/workroom/hook_setup.sh):
+  UserPromptSubmit → doing(처음이면 start)  ·  PostToolUse → 5분마다 doing(살아 있음)  ·  Stop → done
+보내는 곳: POST https://seoks.app/api/workroom/beat (잠금 없음). 실패해도 세션을 막지 않는다(언제나 0으로 끝).
+
+이름표: 환경 변수 WORKROOM_WHO(계정 A=ca, 계정 B=cb). 프로젝트 이름: WORKROOM_PROJECT →
+/tmp/workroom-project(스킬 seoks-workroom-beat가 적음) → 작업 폴더의 git 저장소 이름 → '세션 <앞 4글자>'.
+할 일 글: 이번 요청의 첫 줄 80자(키처럼 보이면 서버가 거절). 프롬프트 글은 잠금 뒤 화면에만, 잠금 없는 확인 길에는 안 나간다.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+
+URL = os.environ.get('WORKROOM_URL', 'https://seoks.app/api/workroom/beat')
+BEAT_GAP = 300   # PostToolUse 살아 있음 간격(초)
+
+
+def _project(cwd, sid):
+    p = os.environ.get('WORKROOM_PROJECT', '').strip()
+    if p:
+        return p
+    try:
+        p = open('/tmp/workroom-project', encoding='utf-8').read().strip()
+        if p:
+            return p
+    except OSError:
+        pass
+    try:
+        top = subprocess.run(['git', '-C', cwd or '.', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, timeout=2).stdout.strip()
+        if top:
+            return os.path.basename(top)
+    except Exception:  # noqa: BLE001
+        pass
+    return '세션 ' + (sid or '----')[:4]
+
+
+def _post(body):
+    try:
+        req = urllib.request.Request(URL, data=json.dumps(body, ensure_ascii=False).encode(), method='POST',
+                                     headers={'Content-Type': 'application/json'})
+        urllib.request.urlopen(req, timeout=3).read()
+        return True
+    except Exception:  # noqa: BLE001 — 보고가 실패해도 일은 계속
+        return False
+
+
+def main():
+    try:
+        h = json.load(sys.stdin)
+    except Exception:  # noqa: BLE001
+        return
+    ev, sid, cwd = h.get('hook_event_name') or '', h.get('session_id') or '', h.get('cwd') or ''
+    sp = '/tmp/workroom-hook-%s.json' % (sid or 'x')[:16]
+    try:
+        s = json.load(open(sp, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        s = {}
+    who = os.environ.get('WORKROOM_WHO', 'ca')
+    proj = _project(cwd, sid)
+    now = time.time()
+    body = None
+    if ev == 'UserPromptSubmit':
+        first = next((ln.strip() for ln in str(h.get('prompt') or '').splitlines() if ln.strip()), '') or '요청 처리'
+        s['text'] = first[:80]
+        body = {'phase': 'start' if not s.get('seen') else 'doing', 'text': s['text']}
+        s['seen'] = 1
+    elif ev == 'PostToolUse':
+        if now - s.get('last', 0) >= BEAT_GAP:
+            body = {'phase': 'doing', 'text': s.get('text') or '작업 중'}
+    elif ev in ('Stop', 'SessionEnd'):
+        body = {'phase': 'done', 'text': s.get('text') or '요청 처리'}
+    if body:
+        body.update({'who': who, 'project': proj, 'sid': sid[:12], 'auto': 1})
+        if _post(body):
+            s['last'] = now
+    try:
+        json.dump(s, open(sp, 'w', encoding='utf-8'), ensure_ascii=False)
+    except OSError:
+        pass
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    finally:
+        sys.exit(0)
