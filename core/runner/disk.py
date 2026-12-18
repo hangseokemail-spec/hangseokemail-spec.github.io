@@ -226,6 +226,24 @@ def watch(a):
         if state.get('warn') != today:
             state['warn'] = today
             notify(f"서버 디스크 {d['pct']}%(남은 {d['free_gb']}GB) — 80% 넘음. 90%가 되면 자동 정리")
+    if d['pct'] >= 50 and rec['level'] != 'high' and state.get('over50') != today:
+        # 12/17 20:28 석스님 "필요없는건 바로바로 정리 … 50% 넘으면" — 하루 한 번: 48시간 지난 임시 파일 정리 + 무엇이 큰지 조사 +
+        # 드라이브 백업(backup-drive) 깨우기. 남는 게 50% 넘으면 조사 결과를 보고 원인 작업을 전략실이 고친다(편지 없음 — disk.json·disk_survey.json으로).
+        state['over50'] = today
+        if rec['level'] == 'ok':
+            rec['level'] = 'over50'
+        rec['clean'] = clean(48)
+        rec['after'] = df('/')
+        try:
+            survey(argparse.Namespace(out=os.path.join(HUB, 'core', 'ops', 'disk_survey.json')))
+        except Exception as e:  # noqa
+            rec['survey_err'] = str(e)[:120]
+        try:
+            k = os.path.join(HUB, 'core', 'runner', 'kick', 'backup-drive.txt')
+            os.makedirs(os.path.dirname(k), exist_ok=True)
+            open(k, 'w', encoding='utf-8').write(f"{rec['at']} 디스크 {d['pct']}% — 50% 넘어 드라이브 백업(disk-watch)\n")
+        except Exception:
+            pass
     write(state_p, state)
     try:
         hist = json.load(open(a.out)).get('hist', [])
@@ -239,7 +257,7 @@ def watch(a):
         print(f"디스크 {d['pct']}% (ok) — 기록 안 고침")
         return
     hist = (hist + [{'at': rec['at'], 'pct': d['pct']}])[-48:]
-    write(a.out, {**rec, 'goal': '60% 아래', 'hist': hist})
+    write(a.out, {**rec, 'goal': '50% 아래(12/17 석스님)', 'hist': hist})
     print(f"디스크 {d['pct']}% ({rec['level']})")
 
 

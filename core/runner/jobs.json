@@ -4615,7 +4615,15 @@
    "need_1201": "아니오",
    "mem_measured": "추정 80~200MB(bundle 팩 계산 + rclone)",
    "where": "server",
-   "where_why": "서버 거울에서 묶음"
+   "where_why": "서버 거울에서 묶음",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/backup-drive.txt"
+     ]
+    }
+   ]
   },
   {
    "lane": "signal",
@@ -7929,7 +7937,9 @@
    "commit": {
     "paths": [
      "core/ops/disk.json",
-     "core/signal/hq/inbox"
+     "core/signal/hq/inbox",
+     "core/ops/disk_survey.json",
+     "core/runner/kick/backup-drive.txt"
     ],
     "message": "서버 디스크 {kst_hm}(서버 disk-watch)"
    },
@@ -7937,7 +7947,7 @@
    "where_why": "서버 디스크",
    "mem_mb": 30,
    "mem_src": "추정",
-   "note": "O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록"
+   "note": "12/19 전략실 — nova 편지 20261217-2030(석스님 12/17 \"필요없는건 바로바로 정리 … 50% 넘으면 드라이브 백업\"): 50% 넘으면 하루 한 번 48시간 지난 임시 파일 정리·조사(disk_survey.json)·backup-drive 깨우기. 옛 줄: O-hq-서버공간(12/3 선생님 '이 공간을 효율적으로'): 매시 df — 80% 휴대폰 한 줄(하루 한 번), 90% 72시간 지난 임시 파일 자동 정리 + core/signal/hq/inbox 즉시 편지(하루 한 번). 목표 60% 아래. 괜찮을 땐 6시간마다만 기록"
   },
   {
    "name": "disk-clean-site-1203",
