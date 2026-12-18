@@ -134,7 +134,14 @@ function draw(c) {
   let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' || pose === 'dance' ? -Math.abs(Math.sin(c.t * 7)) * 7
     : pose === 'walk' ? -Math.abs(Math.sin(c.t * Math.PI * 2.5)) * 3 : pose === 'run' ? -Math.abs(Math.sin(c.t * Math.PI * 3)) * 6
     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
-  if (c.m.sprite === 'dot' && c.pose !== 'sleep') bob = Math.sin(c.t * 3) * 3 - 4;
+  if (c.m.sprite === 'dot' && c.pose !== 'sleep') {   // 12/19 석스님 "dot는 별로 움직임이 없는데" — 로봇은 떠서 둥실·빙글·고개 갸웃
+    const t = c.t, hop = pose === 'walk' || pose === 'run';
+    bob = (hop ? bob : 0) - 10 + Math.sin(t * 2.2) * 7 + Math.sin(t * 5.3) * 1.5;   // 늘 바닥에서 떠 있고 크게 오르내림
+    const spin = Math.sin(t * 0.9) * 9 + (hop ? (pose === 'run' ? 10 : 5) : 0) + (Math.sin(t * 0.37) > 0.93 ? Math.sin(t * 9) * 14 : 0);   // 가끔 고개를 갸웃
+    const sq = 1 + Math.sin(t * 4.4) * 0.04;
+    c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + `rotate(${spin.toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
+    c.sp.style.filter = `drop-shadow(0 0 ${(4 + Math.sin(t * 3) * 3).toFixed(1)}px #5fd8ffaa)`;   // 몸에서 푸른빛이 숨 쉬듯
+  }
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
   c.el.style.zIndex = Math.round(c.y);
 }
