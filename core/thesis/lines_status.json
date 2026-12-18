@@ -1,11 +1,11 @@
 {
  "_설명": "연결 고리 상태(공개) — 값·문턱 넘은 정도는 없음. 원본 core/thesis/lines.json, 코드 core/thesis/lines.py",
- "updated": "2026-12-18 07:48",
+ "updated": "2026-12-18 17:08",
  "asof": "2026-12-18",
  "counts": {
-  "켜짐": 3,
+  "켜짐": 2,
   "꺼짐": 4,
-  "자료 없음": 7,
+  "자료 없음": 8,
   "쉼": 0
  },
  "lines": {
@@ -141,21 +141,21 @@
    },
    "frame": "F-kr-flow",
    "toward": "과열",
-   "why_none": "credit_deposit: 자료 없음; call_put: 관측 121개(126 미만)",
+   "why_none": "credit_deposit: 자료 없음",
    "need": [
     "krx_deriv 옵션(응답 지연 확인)"
    ]
   },
   "L-kr-3": {
-   "since": "2026-12-16",
-   "state": "켜짐",
+   "since": "2026-12-18",
+   "state": "자료 없음",
    "test": {
     "verdict": "대기",
     "at": "2026-12-09"
    },
    "frame": "F-kr-flow",
    "toward": "공포",
-   "dir": "내림"
+   "why_none": "open_interest: 앞 값 0"
   },
   "L-kr-4": {
    "since": "2026-12-09",
@@ -206,21 +206,18 @@
    ]
   },
   "F-kr-flow": {
-   "lean": "공포",
+   "lean": null,
    "partial": null,
-   "votes": {
-    "공포": 1
-   },
+   "votes": {},
    "rules": {
-    "기본": false,
+    "기본": null,
     "과열": null,
-    "공포": true
+    "공포": null
    },
-   "on": [
-    "L-kr-3"
-   ],
+   "on": [],
    "nodata": [
     "L-kr-2",
+    "L-kr-3",
     "L-kr-4"
    ]
   }
