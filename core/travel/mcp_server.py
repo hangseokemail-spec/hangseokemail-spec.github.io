@@ -347,7 +347,7 @@ def health(probe=False):
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
                  ('kakao_place', tool_kakao_place, {'query': '성산일출봉', 'size': 1}),
-                 ('kakao_route', tool_kakao_route, {'origin': {'lat': 33.4996, 'lng': 126.5312}, 'destination': {'lat': 33.4580, 'lng': 126.9425}})]
+                 ('kakao_route', tool_kakao_route, {'origin': {'lat': 33.4996, 'lng': 126.5312}, 'destination': {'lat': 33.4614, 'lng': 126.9349}})]
         h['probe'] = {}
         for name, fn, arg in tests:
             try:
