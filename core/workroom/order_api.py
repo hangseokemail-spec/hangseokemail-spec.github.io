@@ -51,7 +51,7 @@ def _load(p, d):
 
 
 def _save(p, obj):
-    tmp = p + '.tmp'
+    tmp = '%s.%d.%s.tmp' % (p, os.getpid(), secrets.token_hex(3))   # 동시 저장이 서로 깨지지 않게(네온 검토)
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
     os.replace(tmp, p)
@@ -230,7 +230,7 @@ def overlay(L, st):
             m.update({'since': t.isoformat(timespec='seconds'), 'src': '직접 남긴 한 줄(live/' + who + ')'})
             continue
         k2 = kind.replace(' ', '')
-        st2 = 'rest' if '끝' in k2 else 'wait' if '막힘' in k2 else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정')) else 'meet'
+        st2 = 'rest' if any(x in k2 for x in ('끝', '완료', '종료', '마침', 'done')) else 'wait' if any(x in k2 for x in ('막힘', '오류', '실패', '에러')) else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정')) else 'meet'
         if m.get('state') == 'work' and st2 == 'meet':
             continue
         m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else 'meet' if st2 == 'meet' else next((k for pat, k in BEAT_GUESS if re.search(pat, text, re.I)), m.get('kind') if m.get('state') == 'work' else 'code'),
@@ -262,7 +262,7 @@ def overlay(L, st):
 BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy'}
 BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
 BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media', 'broadcast'}
-BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|password|비밀번호\s*[:=])', re.I)
+BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|(?:password|passwd|비밀번호)\s*[:=]\s*\S+)', re.I)
 BEAT_GUESS = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'),
               (r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
               (r'학교|수업|평가|출제|시험지|생기부|세특|업무분장|교무|과학부|학생|담임|공문|연수|변호사|법률|법적|규정', 'school'),
@@ -306,7 +306,7 @@ def beat(L, body, ip=''):
     if kind not in BEAT_KIND:   # 종류를 안 주면 할 일 글로 방을 고른다(12/18 석스님 "조사실·회의실·자료실로 실제로 가나?")
         kind = next((k for pat, k in BEAT_GUESS if re.search(pat, text + ' ' + proj, re.I)), 'code')
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[:12]
-    auto = bool(body.get('auto'))
+    auto = str(body.get('auto') or '').strip().lower() in ('1', 'true', 'yes')   # GET의 '0'·'false'는 아님
     slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or ('s-' + sid if sid else re.sub(r'[^0-9a-z가-힣]+', '-', text.lower()).strip('-')[:24]) or 'etc'
     d = _bdir(L)
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
@@ -378,7 +378,7 @@ def _beats_into(L, st, nowt):
     mem, ev = st['members'], st['events']
     plist = st.setdefault('projects', [])
     pid = {p.get('name'): p for p in plist}
-    latest = {}
+    latest, done_recent = {}, {}
     for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json')):
         b = _load(f, None) or {}
         t = _ts(b.get('at'))
@@ -404,8 +404,11 @@ def _beats_into(L, st, nowt):
             p['doing'] = p.get('doing', 0) + (s != 'done')
         if age < float(b.get('ttl_h') or 2) * 3600:
             latest.setdefault(b['who'], []).append(b)
+        elif age < 25 * 60:
+            done_recent.setdefault(b['who'], []).append(b)
     for r in _commit_beats(nowt):   # 차선책: 보고 없이 커밋만 올린 세션 — 같은 계정에 보고 줄이 하나라도 있으면 보고가 먼저
-        if not any(x.get('sid') == r['sid'] for x in latest.get(r['who'], [])):
+        mine = latest.get(r['who'], []) + done_recent.get(r['who'], [])
+        if not any(x.get('sid') == r['sid'] or (x.get('at') or '') >= r['at'] for x in mine):
             latest.setdefault(r['who'], []).append(r)
     for who, bs in latest.items():
         one = {}
@@ -413,7 +416,7 @@ def _beats_into(L, st, nowt):
             one[(x.get('project') or '') or ('s-' + (x.get('sid') or x['task']))] = x
         bs = list(one.values())
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
-        act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: x['at'])
+        act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: (x['state'] in ('work', 'meet'), x['at']))   # 대표는 일·회의 먼저, 막힘은 분신으로
         b = act[-1] if act else max(bs, key=lambda x: x['at'])
         also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at'], 'last': x['at'], 'state': x['state']} for x in reversed(act[:-1])]
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})

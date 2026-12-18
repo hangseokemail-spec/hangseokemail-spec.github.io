@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 URL = os.environ.get('WORKROOM_URL', 'https://seoks.app/api/workroom/beat')
@@ -40,14 +41,44 @@ def _project(cwd, sid):
     return '세션 ' + (sid or '----')[:4]
 
 
-def _post(body):
+SPOOL = '/tmp/workroom-retry.jsonl'
+
+
+def _post1(body):
+    """0=보냄, 1=거절(글이 걸림), 2=길 막힘"""
     try:
         req = urllib.request.Request(URL, data=json.dumps(body, ensure_ascii=False).encode(), method='POST',
                                      headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-workroom-hook/1)'})
         urllib.request.urlopen(req, timeout=3).read()
-        return True
+        return 0
+    except urllib.error.HTTPError as e:
+        return 1 if e.code == 400 else 2
     except Exception:  # noqa: BLE001 — 보고가 실패해도 일은 계속
-        return False
+        return 2
+
+
+def _post(body):
+    """밀린 보고 먼저 보내고(최대 5), 이번 것을 보냄. 글이 걸리면 '요청 처리'로 한 번 더, 길이 막히면 쌓아 둠(네온 검토)."""
+    try:
+        q = [json.loads(x) for x in open(SPOOL, encoding='utf-8') if x.strip()][-20:]
+    except Exception:  # noqa: BLE001
+        q = []
+    left = []
+    for b in q[:5]:
+        if _post1(b) == 2:
+            left.append(b)
+    left += q[5:]
+    r = _post1(body)
+    if r == 1:
+        r = _post1(dict(body, text='요청 처리'))
+    if r == 2:
+        left.append(body)
+    try:
+        with open(SPOOL, 'w', encoding='utf-8') as f:
+            f.writelines(json.dumps(b, ensure_ascii=False) + '\n' for b in left[-20:])
+    except OSError:
+        pass
+    return r == 0
 
 
 def main():
