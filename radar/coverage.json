@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T09:37+09:00",
+ "at": "2026-12-18T09:57+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -98,6 +98,7 @@
   },
   "MU": {
    "missing": [
+    "rev_yoy",
     "gm",
     "op_margin",
     "eps",
@@ -1046,12 +1047,6 @@
    ]
   },
   {
-   "t": "MU",
-   "why": [
-    "매출 성장률 366.3% 이상치"
-   ]
-  },
-  {
    "t": "MUFG",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
@@ -1244,10 +1239,10 @@
  ],
  "counts": {
   "filled": 72,
-  "missing": 28,
+  "missing": 29,
   "na": 112,
   "diff": 16,
-  "sanity": 4,
+  "sanity": 3,
   "checked": 99,
   "known": 22
  }
