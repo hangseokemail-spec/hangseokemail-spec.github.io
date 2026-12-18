@@ -241,6 +241,10 @@ def courses_to_drive(src='/var/lib/seoks-travel-courses'):
     r = rc('copy', down, os.path.join(src, 'res'), '--include', 'res_*.json', '--ignore-existing', check=False)
     if r.returncode:
         log('결과 받기 실패', r.stderr.decode(errors='replace')[-200:])
+    # 다른 대화(코스 추천 스레드)가 드라이브 「저장한 코스」에 바로 넣은 crs_*.json도 내려받는다 → 서버가 처음 보는 것만 앱에 더함
+    r = rc('copy', up, os.path.join(src, 'in'), '--max-depth', '1', '--include', 'crs_*.json', '--ignore-existing', check=False)
+    if r.returncode:
+        log('저장 코스 받기 실패', r.stderr.decode(errors='replace')[-200:])
 
 
 def main():

@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.3.1'
+NAME, VERSION = 'seoks-travel', '2.3.2'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -1101,6 +1101,47 @@ def _merge_results():
         d['crs_' + rid] = {'json': json.dumps(st, ensure_ascii=False)}
         d.pop('crq_' + rid, None)
         changed.append(rid)
+    # 드라이브 「저장한 코스」에 다른 대화가 직접 넣은 crs_*.json(서버가 in/으로 내려받음) — 처음 보는 id만 더한다.
+    # 앱에서 지운 코스가 드라이브 사본 때문에 되살아나지 않게, 한 번 본 id는 meta_crsseen에 적어 둔다.
+    inn = os.path.join(CFG.get('courses') or '', 'in')
+    try:
+        ins = [x for x in os.listdir(inn) if x.startswith('crs_') and x.endswith('.json')]
+    except OSError:
+        ins = []
+    if ins:
+        if d is None:
+            d = _store_read()
+        try:
+            seen = set(json.loads((d.get('meta_crsseen') or {}).get('json') or '[]'))
+        except ValueError:
+            seen = set()
+        seen0 = set(seen)
+        seen |= {k[4:] for k in d if k.startswith('crs_')}
+        for n in ins:
+            rid = n[4:-5]
+            if not re.fullmatch(r'[A-Za-z0-9_\-]{1,60}', rid) or rid in seen:
+                continue
+            seen.add(rid)
+            try:
+                with open(os.path.join(inn, n), encoding='utf-8') as f:
+                    o = json.load(f)
+                if isinstance(o, dict) and isinstance(o.get('json'), str):
+                    o = json.loads(o['json'])
+                cs = [c for c in (o.get('courses') or []) if isinstance(c, dict) and c.get('days')][:5]
+            except (OSError, ValueError, AttributeError):
+                continue
+            if not cs:
+                continue
+            o['courses'] = cs
+            o['id'] = rid
+            o.setdefault('at', int(time.time() * 1000))
+            o.setdefault('by', '드라이브')
+            d['crs_' + rid] = {'json': json.dumps(o, ensure_ascii=False)}
+            changed.append(rid)
+        if seen != seen0:
+            d['meta_crsseen'] = {'json': json.dumps(sorted(seen))}
+            if not changed:
+                _store_write(d)
     if changed:
         _store_write(d)
         for rid in changed:
