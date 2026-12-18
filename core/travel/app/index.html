@@ -969,6 +969,7 @@ const STAYK=/리조트|호텔|펜션|글램핑|한옥|콘도|풀빌라|캠핑|�
 /* 숙소 평점: 관광공사·카카오에는 평점이 없어 웹 검색(네이버·구글·아고다·야놀자 등)으로 찾는다. 5점 만점으로 맞추고, 못 찾으면 null(지어내지 않음). 석스님 12/18 "숙소 평점 제대로 반영" */
 const RATE_MIN=4.0;
 async function rateStays(list){
+  if(list.length>3){await Promise.all([0,3,6,9].filter(i=>i<list.length).map(i=>rateStays(list.slice(i,i+3))));return list}   // 한 번에 3곳씩(검색이 길어 끊기지 않게)
   if(!list.length)return list;
   const sample=S.sample||(S.sample=await claude.use('sample').catch(()=>null));if(!sample)return list;
   let web=false;try{web=!!(await sample.limits()).webSearch}catch{}if(!web)return list;
@@ -976,7 +977,7 @@ async function rateStays(list){
   const prompt=`아래 숙소들의 손님 평점을 웹에서 찾아라. 네이버 지도·구글 지도·아고다·야놀자·여기어때 중 리뷰 수가 가장 많은 곳 하나의 값을 쓴다. 찾은 값만 쓰고 못 찾으면 rating은 null. 지어내지 마라.\n${q}\n\n답은 JSON 배열 하나만: [{"i":1,"rating":4.5,"scale":5,"count":1234,"src":"네이버"}]`;
   try{const r=await sample(prompt,{modelTier:'default',webSearch:true});const t=String((r&&(r.text||r))||'');const m=t.match(/\[[\s\S]*\]/);
     for(const o of (m?JSON.parse(m[0]):[])){const x=list[(+o.i||0)-1];if(!x||o.rating==null||!(+o.rating>0))continue;
-      const v=(+o.scale||5)>5?(+o.rating)/((+o.scale)/5):+o.rating;x.rating=Math.round(v*10)/10;x.rating_n=+o.count||0;x.rating_src=String(o.src||'').slice(0,10)}}catch(e){}
+      const v=(+o.scale||5)>5?(+o.rating)/((+o.scale)/5):+o.rating;x.rating=Math.round(v*10)/10;x.rating_n=+o.count||0;x.rating_src=String(o.src||'').slice(0,10)}}catch(e){console.warn('평점 찾기 실패',e)}
   return list;
 }
 const rateTxt=x=>x&&x.rating?`★${x.rating}${x.rating_n?` (${x.rating_src?x.rating_src+' ':''}${Number(x.rating_n).toLocaleString()})`:''}`:'';
