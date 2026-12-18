@@ -1,20 +1,7 @@
 {
  "ok": false,
  "errors": [
-  "brief 대기판 없음",
-  "front.summary(카드 한 문장) 빈 칸",
-  "front.meaning.line(오늘의 의미 한 줄) 빈 칸",
-  "meaning.why 빈 칸",
-  "meaning.fork 빈 칸",
-  "meaning.stance 빈 칸",
-  "meaning.lead 빈 칸 — 12/15 판부터 대장 업종 칸(RUN-judge 1-1절)",
   "[B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-19 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt",
-  "[B] front.meaning.line: 오늘의 의미 line 빠짐",
-  "[B] front.meaning.why: 오늘의 의미 why 빠짐",
-  "[B] front.meaning.lead: 대장 업종 칸(lead{text,talk}) 빠짐 — 12/15 판부터",
-  "[B] front.meaning.fork: 내일 갈림길 빠짐",
-  "[B] front.meaning.stance: stance는 bull·bear·neutral",
-  "[B] front.summary: 가판대 한 문장 빠짐",
   "[B] front.hot[2]: 사건 시각이 지난 판 잠금(2026-12-18 08:20) 전 — 원문 날짜 확인, 지난 판 몫이면 빼거나 새 사실로 후속(③)",
   "[B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳",
   "[B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검",
@@ -78,8 +65,8 @@
   "[B] fig.Picker 주봉·월봉 이음: ORCL 주봉 긴 기록 끝 229.33(2025-09-05) → 일봉 첫 값 303.27(2025-09-11) 32% 절벽"
  ],
  "warns": [
-  "[B] brief: Brief 원고 없음 — 잠금 때 코드판 대체(rule_only_brief)",
-  "글 기준(긴 문장): '67곳' @ front.hot[2].wrong_if → 70자 넘는 문장 67개 — 가장 긴 곳 front.hot[2].wrong_if(168자)",
+  "독자 글에 '기자' — 만든 과정 이야기면 빼기",
+  "글 기준(긴 문장): '76곳' @ front.hot[6].wrong_if → 70자 넘는 문장 76개 — 가장 긴 곳 front.hot[6].wrong_if(124자)",
   "fred 지난 값 — DGS2 없음, DFF 없음, DGS10 없음 (기준일 2026-12-18 전날 2026-12-17까지 필요) · feed-macro 다시 깨움",
   "feed-macro 깨우기 건너뜀(서버 실행기 밖)"
  ],
@@ -87,8 +74,8 @@
   "hot": 9,
   "off_axis": 5,
   "street": 0,
-  "preds": 2,
-  "tokens": 198,
+  "preds": 3,
+  "tokens": 233,
   "checks_b": true,
   "numfill_b": true
  },
@@ -103,8 +90,8 @@
   "blind": true,
   "predict": "ok",
   "contra": "ok",
-  "ifthen": "none",
-  "preds_n": 2,
+  "ifthen": "ok",
+  "preds_n": 3,
   "card_repeat": 0,
   "lead_dup": 0,
   "off_sectors": [
@@ -134,6 +121,8 @@
     504
    ],
    "level": "warn",
+   "why_len": 2241,
+   "why_med5": 2323,
    "issues": 0
   },
   "index_watch": {
@@ -153,8 +142,8 @@
   ]
  },
  "src": "core/brief/hold/2026-12-19",
- "fp": "ee098917f9f699e0",
- "at": "2026-12-19T05:56+09:00",
+ "fp": "0745d1faaec37ea4",
+ "at": "2026-12-19T07:52+09:00",
  "edition": "2026-12-19",
  "mode": "pre",
  "rehearsal": false
