@@ -513,7 +513,7 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
             allx = [a for a in allx if a.get('state') != '보류']
         dirs = {AX.dir_of(a) for a in allx} - {0}
         if dirs == {1, -1}:   # ① K1 — 같은 날 반대 방향
-            fw = fw if fw is not None else AX.family_weights(L)
+            fw = fw if fw is not None else AX.family_weights(L, hub=None if dry else hub)
             pp, n_new = AX.net_pp(allx, fw)
             for a in allx:
                 a.update(state=CLASH, clash_at=B.stamp(t), clash_ids=[b.get('id') for b in allx if b is not a])

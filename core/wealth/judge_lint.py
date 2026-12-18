@@ -174,7 +174,7 @@ def copied(j, prev):
     return out
 
 
-def axis_check(new, ledger=None, fix=False):
+def axis_check(new, ledger=None, fix=False, hub=None):
     """새 트리거(new)를 장부 전체와 합쳐 축 린트 — 새 id가 낀 막음만. → (고친 것, 막음, 경고 수)."""
     fixed = [f'{x.get("id")} {k}' for x in new for k in (AX.fix_axis(x) if fix else [])]
     allx = list(new)
@@ -191,19 +191,19 @@ def axis_check(new, ledger=None, fix=False):
             bad.append('장부 트리거 파일을 못 읽음 — 충돌을 못 봄')
         mine = {x.get('id') for x in new}
         allx = [x for x in old if x.get('id') not in mine] + list(new)
-        ref, fw = AX.ref_from_ma(ledger), AX.family_weights(ledger)
+        ref, fw = AX.ref_from_ma(ledger), AX.family_weights(ledger, hub=hub)   # hub: 축 상한 장부값 없으면 hq 편지
     b, w = AX.lint(allx, ref, fw, only={x.get('id') for x in new} if ledger else None)
     return fixed, bad + b, len(w)
 
 
-def check(j, scope=None, prev=None, ledger=None):
+def check(j, scope=None, prev=None, ledger=None, hub=None):
     """→ (고친 것, 막는 것)."""
     fixed = normalize(j, scope)
     block = [f'옛 이름: {w}' for w in old_names(j)]
     block += [f'앞 판 베낌: {k}' for k in copied(j, prev)]
     block += [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
     if trig_list(j):
-        f2, b2, _ = axis_check(trig_list(j), ledger, fix=True)
+        f2, b2, _ = axis_check(trig_list(j), ledger, fix=True, hub=hub)
         fixed += f2
         block += b2
     return fixed, block
@@ -225,7 +225,7 @@ def main():
         fixed += [f'{x.get("id")} {k}' for x in trig_list(j) for k in (AX.fix_axis(x) if a.fix else [])]
         block = [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
         L = a.ledger or os.path.dirname(os.path.dirname(os.path.abspath(a.file)))
-        b2, w2 = AX.lint(trig_list(j), AX.ref_from_ma(L), AX.family_weights(L))
+        b2, w2 = AX.lint(trig_list(j), AX.ref_from_ma(L), AX.family_weights(L, hub=AX.HUB))
         block += b2
         if w2:
             n3 = sum(1 for x in w2 if x.startswith('L3'))
@@ -241,7 +241,7 @@ def main():
     if a.prev:
         with open(a.prev, encoding='utf-8') as f:
             prev = json.load(f)
-    fixed, block = check(j, scope, prev, a.ledger)
+    fixed, block = check(j, scope, prev, a.ledger, hub=AX.HUB)
     if a.fix and fixed:
         with open(a.file, 'w', encoding='utf-8') as f:
             json.dump(j, f, ensure_ascii=False, indent=1)

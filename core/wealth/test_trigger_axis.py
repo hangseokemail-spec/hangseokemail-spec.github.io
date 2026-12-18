@@ -148,7 +148,7 @@ def t_second(tmp):
     ok(not any(x.startswith('L9') for x in b), '가격 범위가 다르면 같은 조건 아님')
     b, w = A.lint([dict(r1, cause_key='k'), dict(r1, id='r3', cause_key='k')], REF)
     ok(any(x.startswith('L9') for x in w) and not any(x.startswith('L9') for x in b), '원인 이름을 단 같은 조건 두 장 → 경고')
-    fw = {'family': 10.0, 'acct': {'a2': 5.0, 'a3': 39.0}, 'value': {'a2': 1, 'a3': 1}}
+    fw = {'family': 10.0, 'acct': {'a2': 5.0, 'a3': 39.0}, 'value': {'a2': 1, 'a3': 1}, 'band_hi': 30.0, 'acct_cap': 42.0}   # 시험용 숫자(장부 값 아님)
     kid = T('kd', None, 'buy', {'type': 'price_below', 'value': 100}, accounts=['a2', 'a3'], funding='new_cash', regime='bottom',
             children=[{'account': 'a2', 'from_pct': 5, 'to_pct': 8}, {'account': 'a3', 'from_pct': 39, 'to_pct': 43}])
     b, _ = A.lint([kid], REF, fw)
@@ -156,6 +156,14 @@ def t_second(tmp):
     ok(not any(x.startswith('L8') for x in A.lint([kid], REF, dict(fw, acct_cap=50.0))[0]), '장부 axis_rules 숫자가 먼저')
     _, w = A.lint([kid], REF, None)
     ok(any(x.startswith('L8') for x in w), '평가액 없으면 조용히 넘기지 않고 경고')
+    nr = {k: v for k, v in fw.items() if k not in A.RULE_KEYS}
+    b, w = A.lint([kid], REF, nr)
+    ok(not any(x.startswith('L8') for x in b) and any('판정 보류' in x for x in w), '장부 axis_rules 없으면 L8 판정 보류(경고)')
+    ok(not hasattr(A, 'FAMILY_BAND_HI') and not hasattr(A, 'ACCOUNT_CAP'), '공개 코드에 축 상한 숫자 없음')
+    rh = os.path.join(tmp, 'hub-rules')
+    p1 = A.rules_letter(rh)
+    ok(p1 and os.path.exists(p1) and A.rules_letter(rh) is None, '장부값 없음 hq 편지 — 하루 한 번')
+    ok(any('축상한-장부값없음' in f for f in os.listdir(os.path.join(tmp, 'hub', 'core', 'signal', 'hq', 'inbox'))), '충돌 묶음 경로(hub 줌)도 장부값 없으면 편지')
     import judge_lint as JL
     os.makedirs(os.path.join(tmp, 'bad', 'wealth'))
     ok(not JL.axis_check([dict(r1)], os.path.join(tmp, 'bad'))[1], '새 장부(트리거 파일 없음)는 통과')

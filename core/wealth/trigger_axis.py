@@ -19,8 +19,10 @@ FAST = ('a1',)
 SLOW = tuple(f'a{i}' for i in range(2, 10))
 LIVE = ('대기', '발동')
 PRICE_CONDS = ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high')
-FAMILY_BAND_HI = 38.0     # 느린 가족 계좌 합산 축 비중 문(사자만 막음) — 첫 값(decision.md 남은 것)
-ACCOUNT_CAP = 40.0
+# 가족 띠 문(band_hi)·계좌 상한(acct_cap) 숫자는 공개 코드에 두지 않는다 — 비공개 장부 wealth/axis_rules.json만(12/18 B 제안 A).
+# 장부에 없으면 L8은 판정 보류(경고) + hq 편지(rules_letter).
+RULE_KEYS = ('band_hi', 'acct_cap')
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOP_GAP, BOTTOM_GAP, BOTTOM_DD, TOP_SCORE = 15.0, -20.0, 40.0, 85.0
 BAD_SAY = re.compile(r'아래.*위로|넘어 더 감')
 
@@ -173,8 +175,11 @@ def regime_of(cond):
 
 
 # ───────────── 가족 축 비중(장부 db/daily 가장 새 날 — 느린 계좌만, 원화) ─────────────
-def family_weights(L, ax='semi'):
-    """→ {'family': %, 'acct': {계좌: %}, 'value': {계좌: 평가액}, 'date': 날짜} 또는 None. 값이 없으면 None(0으로 치지 않음)."""
+def family_weights(L, ax='semi', hub=None):
+    """→ {'family': %, 'acct': {계좌: %}, 'value': {계좌: 평가액}, 'date': 날짜, 'band_hi', 'acct_cap'} 또는 None. 값이 없으면 None(0으로 치지 않음).
+    hub를 주면(서버 판정 경로) 장부 axis_rules가 비었을 때 hq 편지를 하루 한 번 쓴다."""
+    if hub and not has_rules(axis_rules(L, ax)):
+        rules_letter(hub, ax)
     d = os.path.join(L, 'wealth', 'db', 'daily')
     try:
         f = sorted(n for n in os.listdir(d) if n.endswith('.json'))[-1]
@@ -207,9 +212,30 @@ def axis_rules(L, ax='semi'):
     try:
         with open(os.path.join(L, 'wealth', 'axis_rules.json'), encoding='utf-8') as fh:
             r = json.load(fh).get(ax) or {}
-        return {k: float(r[k]) for k in ('band_hi', 'acct_cap') if r.get(k) is not None}
+        return {k: float(r[k]) for k in RULE_KEYS if r.get(k) is not None}
     except (OSError, ValueError, TypeError, AttributeError):
         return {}
+
+
+def has_rules(fw):
+    return bool(fw) and all(isinstance(fw.get(k), (int, float)) for k in RULE_KEYS)
+
+
+def rules_letter(hub, ax='semi'):
+    """장부 axis_rules가 없거나 칸이 빠짐 → 공개 hq inbox에 편지(숫자 없이, 같은 날 한 번). → 쓴 경로 또는 None."""
+    try:
+        import wbase as B
+    except ImportError:
+        return None
+    t = B.now()
+    return B.task_file(hub, 'hq', f'wealth-축상한-장부값없음-{ax}-{t:%m%d}', f"""# 자산관리사 — 축 상한 장부값 없음 ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버 자산관리사 축 린트(자동) · 받는 곳: hq · 급함: 다음 정기 · 종류: 알림
+- 무엇: 비공개 장부 `wealth/axis_rules.json`의 `{ax}` 칸에 {'·'.join(RULE_KEYS)} 중 빠진 것이 있어 L8(가족 띠·계좌 상한) 판정을 보류함 — 사자 트리거는 막지도 통과시키지도 않고 경고로만 남김.
+- 할 일: 장부에 그 칸을 채운다(숫자는 장부에만 — 공개 허브에 쓰지 않음).
+
+## 막힌 것
+없음
+""", t)
 
 
 def _over_cap(x, a, fw):
@@ -223,7 +249,7 @@ def _over_cap(x, a, fw):
         add = max(0.0, float(r.get('to_pct') or 0) - float(now if r.get('from_pct') is None else r['from_pct']))
     except (TypeError, ValueError):
         add = 0.0   # 숫자가 아니면 지금 비중만으로 본다(예전엔 검사를 통째로 건너뜀)
-    return now + add > fw.get('acct_cap', ACCOUNT_CAP)
+    return now + add > fw['acct_cap']
 
 
 def net_pp(xs, fw):
@@ -312,8 +338,10 @@ def lint(trs, ref=None, fw=None, only=None):
                 block.append(f'L7 {tid}(중간 구간 사자는 level low)')
             if st in LIVE and fw is None:
                 warn.append(f'L8 {tid}(가족 띠를 잴 장부 평가액 없음 — 사람이 확인)')
+            elif st in LIVE and not has_rules(fw):
+                warn.append(f'L8 {tid}(축 상한 장부값 없음 — 판정 보류)')
             elif st in LIVE:
-                over = fw['family'] > fw.get('band_hi', FAMILY_BAND_HI)
+                over = fw['family'] > fw['band_hi']
                 cap = any(_over_cap(x, a, fw) for a in accs if is_slow(a))   # 묶음은 계좌마다
                 if over or cap:
                     block.append(f'L8 {tid}(가족 띠·계좌 상한 — 보류여야 함)')
