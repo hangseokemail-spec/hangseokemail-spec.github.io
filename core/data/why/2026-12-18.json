@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-18",
+ "made": "2026-12-19 06:19",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "MU",
+   "chg": -6.22,
+   "why": "12/17 장 마감 뒤 낸 2027 회계연도 1분기 실적은 예상을 넘었지만 다음 분기 매출 전망(680억±15억 달러)이 높아진 시장 기대에 못 미쳐 12/18 크게 내렸다.",
+   "src": [
+    "Trading Economics|https://tradingeconomics.com/united-states/stock-market/news/611160",
+    "Reuters|https://www.reuters.com/business/us-stock-futures-dip-chip-rally-pauses-micron-nike-slide-after-results-2026-12-18/"
+   ],
+   "kind": "가이던스",
+   "sure": "확인"
+  },
+  {
+   "t": "NKE",
+   "chg": -6.53,
+   "why": "12/17 장 마감 뒤 발표한 2027 회계연도 2분기 실적 뒤 12/18 주가가 미끄러졌다고 Reuters가 보도했다.",
+   "src": [
+    "Reuters|https://www.reuters.com/business/us-stock-futures-dip-chip-rally-pauses-micron-nike-slide-after-results-2026-12-18/"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  },
+  {
+   "t": "DRI",
+   "chg": 5.9,
+   "why": "12/18 개장 전 2027 회계연도 2분기 실적을 내 매출 32.9억 달러(+6.0%), 조정 주당순이익 2.21달러(+6.3%), 동일점포 매출 +3.0%를 기록하고 연간 전망(매출 약 137.5억 달러, 주당순이익 11.20~11.35달러)을 내놓았다.",
+   "src": [
+    "Darden 보도자료(SEC 8-K)|https://www.sec.gov/Archives/edgar/data/0000940944/000094094426000079/exhibit991-q2fy27.htm"
+   ],
+   "kind": "실적",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [],
+ "note": "섹터는 브리프 Chart 탭 몫(그날 기사로 확인 못 함). APP·RDDT·NCLH·TWLO·PANW·TSLA·CSCO·CDW·TXN·ANET은 12/18 원인 기사를 찾지 못해 뺌."
+}
