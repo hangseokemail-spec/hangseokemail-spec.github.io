@@ -117,6 +117,32 @@ def listing(L):
 # 실행기가 작업 시작·끝마다 자료 폴더 workroom/now/<작업>.json을 바로 남긴다(runner.py wr_beat).
 # 화면이 상태를 물을 때마다 그 파일들을 읽어, 지금 돌고 있는 작업을 그 계정 캐릭터에 얹는다.
 _HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+
+
+_fresh = {'t': 0}
+
+
+def _state(L):
+    """작업실 상태 원본. 실행기 workroom-state(2분)가 밀리면(아침 창 등) 이 서버가 직접 다시 만든다 — 12/19 석스님
+    '지금은 아무것도 안 나오는데' (실행기 상태가 2시간 묵어 모두 휴게실). 6분 넘게 묵었으면 2분에 한 번만 직접 짓고
+    자기 자료 폴더(workroom-beats/state-live.json)에 둔다. 둘 중 새것을 쓴다."""
+    import subprocess
+    import time
+    a = os.path.join(_dir(L), 'state.json')
+    b = os.path.join(_bdir(L), 'state-live.json')
+    mt = lambda f: os.path.getmtime(f) if os.path.exists(f) else 0
+    newest = max(mt(a), mt(b))
+    if time.time() - newest > 360 and time.time() - _fresh['t'] > 120:
+        _fresh['t'] = time.time()
+        try:
+            subprocess.run(['python3', os.path.join(_HUB, 'core', 'workroom', 'build_state.py'), '--hub', _HUB, '--out', b + '.tmp',
+                            '--ok-same', '--detail'], timeout=40, capture_output=True)
+            if os.path.exists(b + '.tmp'):
+                os.replace(b + '.tmp', b)
+        except Exception:
+            pass
+    f = b if mt(b) > mt(a) else a
+    return _load(f, None) or _load(os.path.join(_HUB, 'core', 'workroom', 'state.json'), None) or {'v': 1, 'members': {}, 'projects': [], 'events': []}
 _JOBS = {'t': 0, 'map': {}}
 RULES = [('workroom-order', 'lead'), ('codex', 'astra'), ('gpt', 'astra'), ('agy', 'gem'), ('gemchat', 'gem'),
          ('gemini', 'gem'), ('grok', 'grok'), ('muse', 'muse'), ('agent-post', 'muse')]
@@ -344,9 +370,7 @@ def room_check(L):
     """잠금 없는 확인(12/18 석스님 "한 명 불러 놓고 제대로 그곳에 가는지 체크"): 화면과 같은 상태 계산으로
     계정마다 지금 어느 방에 있어야 하는지 — 상태·방·프로젝트만(할 일 글은 안 보임)."""
     try:
-        st = _load(os.path.join(_dir(L), 'state.json'), None) or _load(os.path.join(_HUB, 'core', 'workroom', 'state.json'), None) \
-            or {'v': 1, 'members': {}}
-        st = overlay(L, st)
+        st = overlay(L, _state(L))
     except Exception as e:  # noqa: BLE001
         return {'error': type(e).__name__}
     lounge = ('rest', 'wait', 'sleep', 'off')
@@ -476,10 +500,7 @@ def handle(L, method, path, raw):
     if method == 'GET' and p.endswith('/workroom/orders'):
         return 200, listing(L)
     if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
-        st = _load(os.path.join(_dir(L), 'state.json'), None)
-        if not st:
-            st = _load(os.path.join(_HUB, 'core', 'workroom', 'state.json'), None) or {'v': 1, 'members': {}, 'projects': [], 'events': []}
-        return 200, overlay(L, st)
+        return 200, overlay(L, _state(L))
     if method == 'POST':
         try:
             body = json.loads(raw or '{}') or {}
