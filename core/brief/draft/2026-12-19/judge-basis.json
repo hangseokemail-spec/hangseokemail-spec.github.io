@@ -1,0 +1,160 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "16a4e4f3fdb0",
+ "basis": {
+  "cl:2026-12-19:nvda-hearing-relief-1217-close": {
+   "rank": 1,
+   "title": "엔비디아 반등, 최대 옵션 만기도 버텼다 — 남은 물음은 '빌려주는 칩'",
+   "tokens": [
+    "⟦card:cl:2026-12-19:nvda-gpu-rental-model#1⟧",
+    "⟦card:cl:2026-12-19:nvda-gpu-rental-model#2⟧",
+    "⟦card:cl:2026-12-19:nvda-gpu-rental-model#3⟧",
+    "⟦card:cl:2026-12-19:nvda-hearing-relief-1217-close#1⟧",
+    "⟦card:cl:2026-12-19:nvda-hearing-relief-1217-close#3⟧",
+    "⟦card:cl:2026-12-19:record-options-expiry-negative-gamma#1⟧",
+    "⟦card:cl:2026-12-19:record-options-expiry-negative-gamma#2⟧",
+    "⟦card:cl:2026-12-19:record-options-expiry-negative-gamma#3⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦px:NVDA|d5|pct1⟧",
+    "⟦sox|d1|pct1⟧",
+    "⟦spx|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-19:nvda-gpu-rental-model#1⟧",
+    "⟦card:cl:2026-12-19:record-options-expiry-negative-gamma#1⟧",
+    "⟦px:NVDA|d1|pct1⟧",
+    "⟦px:NVDA|d5|pct1⟧"
+   ],
+   "concl": {
+    "last": "0d130f4cd890",
+    "one": "82d264bb0f93",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-19:mu-fy1q27-beat": {
+   "rank": 2,
+   "title": "마이크론, 실적은 이기고 주가는 졌다 — 시장은 값을, 회사는 물량을 봤다",
+   "tokens": [
+    "⟦card:cl:2026-12-19:ddr5-spot-premium-3pct#1⟧",
+    "⟦card:cl:2026-12-19:ddr5-spot-premium-3pct#2⟧",
+    "⟦card:cl:2026-12-19:jpm-cowos-cut#2⟧",
+    "⟦card:cl:2026-12-19:kr-brokers-mu-relief-view#1⟧",
+    "⟦card:cl:2026-12-19:mu-2028-dram-ask-rising#2⟧",
+    "⟦card:cl:2026-12-19:mu-guide-ah-selloff#1⟧",
+    "⟦card:cl:2026-12-19:mu-guide-ah-selloff#2⟧",
+    "⟦card:cl:2026-12-19:mu-hbm-2027-soldout#1⟧",
+    "⟦card:cl:2026-12-19:mu-hbm-2027-soldout#2⟧",
+    "⟦card:cl:2026-12-19:mu-hbm-2027-soldout#3⟧",
+    "⟦card:cl:2026-12-19:mu-sca-deposits-exceed-capex#1⟧",
+    "⟦card:cl:2026-12-19:mu-sca-deposits-exceed-capex#2⟧",
+    "⟦px:MU|d1|pct1⟧",
+    "⟦sox|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦px:MU|d1|pct1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-19:ddr5-spot-premium-3pct#1⟧",
+    "⟦card:cl:2026-12-19:mu-guide-ah-selloff#1⟧",
+    "⟦card:cl:2026-12-19:mu-sca-deposits-exceed-capex#2⟧",
+    "⟦px:MU|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "43dabd453732",
+    "one": "aef6e80a04cb",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-19:ust10y-near-5pct": {
+   "rank": 5,
+   "title": "장단기 금리차 2년 만에 가장 좁아져 — 곡선이 다시 뒤집힐 참",
+   "tokens": [
+    "⟦card:cl:2026-12-19:allianz-2027-two-speed#1⟧",
+    "⟦card:cl:2026-12-19:ust10y-near-5pct#1⟧",
+    "⟦card:cl:2026-12-19:ust10y-near-5pct#2⟧",
+    "⟦card:cl:2026-12-19:ust10y-near-5pct#3⟧",
+    "⟦card:cl:2026-12-19:yield-curve-reinversion-risk#1⟧",
+    "⟦t10y2y|date|date⟧",
+    "⟦t10y2y|last|num2⟧",
+    "⟦us10y|d1|bp⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦us10y|last|num2⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-19:ust10y-near-5pct#2⟧",
+    "⟦card:cl:2026-12-19:ust10y-near-5pct#3⟧",
+    "⟦card:cl:2026-12-19:yield-curve-reinversion-risk#1⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "concl": {
+    "last": "4f2c81978c86",
+    "one": "90785f48c51f",
+    "dir": "mix",
+    "stance": null
+   }
+  },
+  "cl:2026-12-19:iran-tankers-brent-90": {
+   "rank": 6,
+   "title": "이란 유조선 공격에 유가 주간 급등 — 물가 걱정이 금리로 번진다",
+   "tokens": [
+    "⟦brent|d1|pct1⟧",
+    "⟦brent|d5|pct1⟧",
+    "⟦brent|last|num2⟧",
+    "⟦card:cl:2026-12-19:iran-tankers-brent-90#1⟧",
+    "⟦wti|d5|pct1⟧",
+    "⟦wti|last|num2⟧"
+   ],
+   "big": [
+    "⟦brent|d5|pct1⟧"
+   ],
+   "numrow": [
+    "⟦brent|d5|pct1⟧",
+    "⟦brent|last|num2⟧",
+    "⟦card:cl:2026-12-19:iran-tankers-brent-90#1⟧",
+    "⟦wti|d5|pct1⟧"
+   ],
+   "concl": {
+    "last": "c9ef84a51f02",
+    "one": "362ec2fc9d41",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-19:jpm-pqc-july-2027": {
+   "rank": 4,
+   "title": "JP모건 양자내성암호 기한 2027년 7월로 — 보안 지출에 날짜",
+   "tokens": [
+    "⟦card:cl:2026-12-19:marsh-cyber-claims-141#1⟧",
+    "⟦card:cl:2026-12-19:marsh-cyber-claims-141#2⟧",
+    "⟦card:cl:2026-12-19:marsh-cyber-claims-141#3⟧",
+    "⟦px:CRWD|d1|pct1⟧",
+    "⟦px:OKTA|d1|pct1⟧",
+    "⟦px:PANW|d1|pct1⟧",
+    "⟦spx|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-19:marsh-cyber-claims-141#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-19:marsh-cyber-claims-141#1⟧",
+    "⟦card:cl:2026-12-19:marsh-cyber-claims-141#3⟧",
+    "⟦px:CRWD|d1|pct1⟧",
+    "⟦px:PANW|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "a41e8be5aca9",
+    "one": "609d1793faa0",
+    "dir": "up",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}
