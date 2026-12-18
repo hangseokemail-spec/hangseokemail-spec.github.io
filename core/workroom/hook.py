@@ -43,7 +43,7 @@ def _project(cwd, sid):
 def _post(body):
     try:
         req = urllib.request.Request(URL, data=json.dumps(body, ensure_ascii=False).encode(), method='POST',
-                                     headers={'Content-Type': 'application/json'})
+                                     headers={'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (seoks-workroom-hook/1)'})
         urllib.request.urlopen(req, timeout=3).read()
         return True
     except Exception:  # noqa: BLE001 — 보고가 실패해도 일은 계속
