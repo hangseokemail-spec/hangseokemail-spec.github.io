@@ -48,7 +48,9 @@
    "who": "code+api",
    "tool": "watch_numbers.py --auto(코드 → 못 찾은 문장만 API)",
    "est_usd": 0.01,
-   "state": "ready"
+   "state": "done",
+   "done_at": "2026-12-18T22:28+09:00",
+   "note": "watch_numbers"
   },
   "s2_code": {
    "name": "코드 검사(공식 자료 칸·문턱)",
@@ -92,7 +94,7 @@
   }
  },
  "opened": "2026-12-18T09:34+09:00",
- "updated": "2026-12-18T09:34+09:00",
+ "updated": "2026-12-18T22:28+09:00",
  "ledger": {
   "app": "radar",
   "job": "review-gemini",
