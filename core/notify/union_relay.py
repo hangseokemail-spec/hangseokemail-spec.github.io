@@ -353,6 +353,56 @@ def finish_find(a, rep, code):
     return 0   # 결과(성공·실패 이유)는 보고 파일로 장부에 올라가게 늘 0 — 한 번짜리 작업
 
 
+# ── AI 작업실 실시간(12/18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하는지") ──────────
+# 대화 탭에 계정마다 마지막으로 쓴 줄을 자료 폴더 workroom/now/say-<계정>.json에 둔다. 작업실 화면(잠금 뒤)이 몇 초마다 읽는다.
+WR_WHO = {'a듀엣': 'lead', '듀엣a': 'lead', '대장': 'lead', '대장듀엣': 'lead', 'b듀엣': 'bd', '듀엣b': 'bd',
+          '클로드a': 'ca', 'claudea': 'ca', '클로드b': 'cb', 'claudeb': 'cb', '피클': 'pickle', 'pickle': 'pickle',
+          'dot': 'dot', '닷': 'dot', 'vooy': 'vooy', '부이': 'vooy', '뮤즈': 'muse', 'muse': 'muse',
+          '그록': 'grok', '그록봇': 'grok', 'grok': 'grok', '아스트라': 'astra', 'gpt': 'astra', '네온': 'gem', '제미나이': 'gem', 'gemini': 'gem'}
+
+
+def _wr_at(s):
+    s = str(s or '').strip()
+    m = re.search(r'(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+?(오전|오후)?\s*(\d{1,2}):(\d{2})', s)
+    if not m:
+        return None
+    y, mo, d, ap, h, mi = m.groups()
+    h = int(h) + (12 if ap == '오후' and int(h) < 12 else 0) - (12 if ap == '오전' and int(h) == 12 else 0)
+    try:
+        return dt.datetime(int(y), int(mo), int(d), h, int(mi), tzinfo=KST)
+    except ValueError:
+        return None
+
+
+def wr_beats(sd, rows):
+    try:
+        d = os.path.join(sd, 'radar-data', 'workroom', 'now')
+        if not os.path.isdir(os.path.dirname(d)):
+            return
+        os.makedirs(d, exist_ok=True)
+        last = {}
+        for r in rows:
+            who = WR_WHO.get(re.sub(r'\s+', '', (r.get('frm') or '')).lower())
+            if who:
+                last[who] = r
+        for who, r in last.items():
+            p = os.path.join(d, 'say-' + who + '.json')
+            try:
+                old = json.load(open(p, encoding='utf-8'))
+            except (OSError, ValueError):
+                old = {}
+            if old.get('key') == r['key']:
+                continue
+            at = _wr_at(r.get('at')) or now()
+            rec = {'who': who, 'phase': 'say', 'key': r['key'], 'at': at.isoformat(timespec='seconds'), 'kind': r.get('kind', ''),
+                   'op': r.get('op', ''), 'to': r.get('to', ''), 'text': clean(r.get('text', ''))[:1500]}
+            json.dump(rec, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False)
+            os.chmod(p + '.tmp', 0o664)
+            os.replace(p + '.tmp', p)
+    except Exception:  # noqa: BLE001 — 작업실 표시는 중계에 아무 영향도 주지 않음
+        pass
+
+
 def cmd_idle(a):
     st = load_state(a.state)
     if not st.get('chat_id'):
@@ -370,6 +420,7 @@ def cmd_idle(a):
         except ValueError:
             return 1
     st.pop('read_err', None)
+    wr_beats(a.state, parse(rows))
     urgent, batch, _ = plan(st, parse(rows))
     return 1 if (urgent or batch) else 0
 
@@ -389,6 +440,7 @@ def cmd_run(a):
         save_state(a.state, st)
         return finish_run(a, st, status, 1)
     rows = parse(raw)
+    wr_beats(a.state, rows)
     if not st.get('sent') and not st.get('primed'):
         st['primed'] = status['at']        # 첫 실행: 지금까지의 줄도 한 묶음으로 보냄(로비 공지·출석)
     urgent, batch, waiting = plan(st, rows)

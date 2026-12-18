@@ -152,12 +152,21 @@ def overlay(L, st):
     mem = st.setdefault('members', {})
     ev = st.setdefault('events', [])
     d = os.path.join(_dir(L), 'now')
-    beats = []
+    beats, says = [], []
     for f in glob.glob(os.path.join(d, '*.json')):
         b = _load(f, None) or {}
+        if b.get('phase') == 'say' and b.get('who'):
+            says.append(b)
+            continue
         if b.get('job') in NOW_SKIP or b.get('job') not in jm:
             continue
         beats.append(b)
+    # 허브 core/workroom/live/<id>.json — 각 세션이 beat.py로 남긴 한 줄(서버 허브는 1분마다 당김)
+    for f in glob.glob(os.path.join(_HUB, 'core', 'workroom', 'live', '*.json')):
+        b = _load(f, None) or {}
+        b.setdefault('who', os.path.basename(f)[:-5])
+        b['phase'], b['src'] = 'live', '직접 남긴 한 줄'
+        says.append(b)
     beats.sort(key=lambda b: b.get('end') or b.get('start') or '')
     for b in beats:
         info = jm[b['job']]
@@ -187,6 +196,40 @@ def overlay(L, st):
                 if m.get('state') not in ('work', 'meet'):
                     m.update({'state': 'rest', 'kind': 'rest', 'task': '방금 끝냄 — ' + label,
                               'since': t1.isoformat(timespec='seconds'), 'src': '실행기 기록(' + b['job'] + ')'})
+    for b in sorted(says, key=lambda b: b.get('at') or ''):
+        t = _ts(b.get('at'))
+        if not t:
+            continue
+        who = b['who']
+        m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
+        if not m.get('last') or m['last'] < t.isoformat(timespec='seconds'):
+            m['last'] = t.isoformat(timespec='seconds')
+        age = (nowt - t).total_seconds()
+        text = str(b.get('text') or b.get('task') or '').strip()
+        kind = str(b.get('kind') or '')
+        if b['phase'] == 'say' and age < 15 * 60 and text:
+            ev.append({'at': t.isoformat(timespec='minutes'), 'who': who, 'text': (kind + ' — ' if kind else '') + text[:140]})
+        if m.get('live'):
+            continue
+        fresh = age < (float(b.get('ttl_h') or 2) * 3600 if b['phase'] == 'live' else 20 * 60)
+        if not fresh:
+            continue
+        if b['phase'] == 'live':
+            for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result'):
+                if b.get(k):
+                    m[k] = b[k]
+            m.update({'since': t.isoformat(timespec='seconds'), 'src': '직접 남긴 한 줄(live/' + who + ')'})
+            continue
+        k2 = kind.replace(' ', '')
+        st2 = 'rest' if '끝' in k2 else 'wait' if '막힘' in k2 else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고')) else 'meet'
+        if m.get('state') == 'work' and st2 == 'meet':
+            continue
+        m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else m.get('kind') if m.get('state') == 'work' else 'meet' if st2 == 'meet' else 'code',
+                  'task': (('방금 끝냄 — ' if st2 == 'rest' else '') + text.splitlines()[0])[:140] if text else kind,
+                  'doing': text, 'since': t.isoformat(timespec='seconds'),
+                  'src': '연합 장부 대화 탭 — ' + (kind or '말') + (' → ' + b['to'] if b.get('to') else '')})
+        for k in ('ask', 'asker', 'result'):
+            m.pop(k, None)
     for mid, m in mem.items():
         if not m.get('last') and m.get('since'):
             m['last'] = m['since']

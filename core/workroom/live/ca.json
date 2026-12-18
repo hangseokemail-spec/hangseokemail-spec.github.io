@@ -1,0 +1,13 @@
+{
+ "state": "work",
+ "at": "2026-12-18T09:57:19+09:00",
+ "ttl_h": 2,
+ "task": "AI 작업실 실시간 연결 만들기",
+ "project": "AI 작업실",
+ "kind": "code",
+ "repo": "hangseokemail-spec.github.io",
+ "files": [
+  "core/workroom/order_api.py",
+  "core/notify/union_relay.py"
+ ]
+}
