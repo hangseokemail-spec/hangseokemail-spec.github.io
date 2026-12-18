@@ -1,0 +1,23 @@
+{
+ "id": "20261218-gem-album-cover",
+ "to": "gemini",
+ "title": "성장 앨범 표지 기획",
+ "model": "agy",
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-18T09:44:54+09:00",
+ "finished": "2026-12-18T09:45:36+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "concept_ko": "따스한 오후 햇살이 스미는 크림빛 벽면의 위쪽 25%를 고요한 여백으로 비우고, 아래쪽에 키 재기 눈금이 새겨진 원목 문틀과 펼쳐진 리넨 앨범, 겹쳐 놓인 빈 폴라로이드 틀, 테라코타 핀이 꽂힌 접힌 지도를 차분한 잡지 표지 일러스트로 배치합니다. 바닥에는 크기가 다른 작은 신발 두 켤레를 두고 창밖으로 봄빛에서 가을빛으로 물드는 나뭇가지를 비춰, 인물을 직접 그리지 않고도 아이들의 자라남을 품격 있게 표현합니다.",
+  "why_ko": "문틀의 키 눈금과 크기별 작은 신발로 시간·나이별 성장을, 핀이 꽂힌 지도로 장소별 추억을, 햇살 아래 겹쳐진 빈 폴라로이드 틀로 위젯처럼 번갈아 떠오르는 추천 순간들을 사생활 침해 없이 상징적으로 담아냅니다.",
+  "palette": [
+   "#F5EFE6",
+   "#C86D51",
+   "#6E8572",
+   "#4A3F35"
+  ],
+  "prompt_en": "Vertical 3:4 editorial magazine cover illustration in refined gouache and soft colored pencil on fine cotton paper texture. The top 25 percent is calm negative space of a sunlit warm cream plaster wall with soft diagonal window shadows. Along the left edge, a pale oak doorframe shows delicate ascending height notches. On a low walnut table below sits an open linen photo album beside gently overlapping blank Polaroid frames and a folded minimalist map dotted with tiny terracotta location pins. On the wooden floor beneath rest two small pairs of children's shoes in graduating sizes, while a side window frames a slender tree branch shifting from spring sage leaves to autumn amber. Warm, serene, mature editorial palette, no people, no faces, no text, no letters, no numbers, no watermark."
+ }
+}
