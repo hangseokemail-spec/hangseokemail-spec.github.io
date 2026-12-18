@@ -77,9 +77,16 @@ def tick(v):
     return out
 
 
-def judge(doc, day):
-    """(통과, 이유 목록). 숫자 기준은 README 3절."""
+# 숫자 없는 요약이 원래 정상인 기사(의견·해설·인터뷰) — 제목·갈래에 이 말이 있으면 그 기사만 빼고 합친다(12/18 hk-pickle-pull 막힘)
+OPINION = re.compile(r'사설|칼럼|시론|기고|에세이|인터뷰|대담|기자수첩|취재수첩|데스크|특파원|논단|포럼|오피니언|여기는|한경의 창|천자|다산|글로벌 view|opinion|column', re.I)
+MAX_NODIGIT = 1  # 의견 기사가 아닌데 숫자 없는 요약은 1건까지만 빼고 넘어간다 — 2건 넘으면 피클이 숫자를 버리는 것으로 보고 탈락
+
+
+def judge(doc, day, drop=None):
+    """(통과, 이유 목록). 숫자 기준은 README 3절.
+    drop(집합)을 주면 합칠 때 뺄 기사 주소를 채운다 — 요약에 숫자가 없는 의견·해설 기사, 또는 일반 기사 1건까지."""
     why = []
+    drop = set() if drop is None else drop
     if not isinstance(doc, dict):
         return False, ['JSON이 객체가 아님']
     if doc.get('login') != 'ok':
@@ -89,16 +96,30 @@ def judge(doc, day):
         why.append(f'목록 {len(lst)}건(최소 {MIN_LIST})')
     if len(arts) < MIN_READ:
         why.append(f'읽은 기사 {len(arts)}건(최소 {MIN_READ})')
+    plain = []
     for i, a in enumerate(arts, 1):
         s = (a.get('summary') or '').strip()
+        t = (a.get('title') or '').strip()
         if 'hankyung.com' not in (a.get('url') or ''):
             why.append(f'읽은 기사 {i}: 주소가 한경이 아님')
         if len(s) < MIN_SUM:
             why.append(f'읽은 기사 {i}: 요약이 너무 짧음({len(s)}자)')
         if len(s) > MAX_SUM:
             why.append(f'읽은 기사 {i}: 요약이 {len(s)}자 — 본문을 옮긴 것으로 보임')
-        if not re.search(r'\d', s):
-            why.append(f'읽은 기사 {i}: 요약에 숫자가 없음')
+        if s and not re.search(r'\d', s):
+            drop.add(norm_url(a.get('url')))
+            kind = ' '.join(str(a.get(k) or '') for k in ('title', 'section', 'kind', 'category'))
+            if OPINION.search(kind):
+                print(f'  · 읽은 기사 {i} 「{t[:40]}」: 의견·해설이라 숫자 없는 요약 — 그 기사만 빼고 합침')
+            else:
+                plain.append(f'읽은 기사 {i} 「{t[:40]}」')
+    if len(plain) > MAX_NODIGIT:
+        why += [f'{x}: 요약에 숫자가 없음' for x in plain] + [f'숫자 없는 요약 {len(plain)}건(의견 기사 빼고, 최대 {MAX_NODIGIT}) — 피클 요약이 숫자를 버리는 것으로 봄']
+    else:
+        for x in plain:
+            print(f'  · {x}: 요약에 숫자가 없음 — 그 기사만 빼고 합침(최대 {MAX_NODIGIT}건)')
+    if arts and len(arts) - len(drop) < MIN_READ <= len(arts):
+        why.append(f'숫자 있는 읽은 기사 {len(arts) - len(drop)}건(최소 {MIN_READ})')
     for i, a in enumerate(lst, 1):
         if 'hankyung.com' not in (a.get('url') or ''):
             why.append(f'목록 {i}: 주소가 한경이 아님')
@@ -108,13 +129,13 @@ def judge(doc, day):
     return not why, why
 
 
-def merge(nd, day, doc, fname, hm):
+def merge(nd, day, doc, fname, hm, drop=()):
     base = os.path.join(nd, 'data', 'raw', day)
     hp, sp = os.path.join(base, 'hankyung_evening.json'), os.path.join(base, 'pc_collect_status.json')
     cur = jload(hp, {'date': day, 'articles': []})
     by = {norm_url(a.get('url')): a for a in cur.get('articles', [])}
     added = 0
-    read = {norm_url(a.get('url')): a for a in doc.get('articles') or []}
+    read = {norm_url(a.get('url')): a for a in doc.get('articles') or [] if norm_url(a.get('url')) not in drop}  # 숫자 없는 요약은 뺌(목록 줄의 한경 AI 요약은 그대로)
     for a in doc.get('list') or []:
         u = norm_url(a.get('url'))
         r = read.get(u, {})
@@ -140,7 +161,7 @@ def merge(nd, day, doc, fname, hm):
     cur['sources'] = sorted(set(cur.get('sources', ['pc'])) | {'pickle'})
     jdump(cur, hp)
     st = jload(sp, {'date': day, 'runs': [], 'x_passes': [], 'hk_passes': [], 'notified': []})
-    st.setdefault('runs', []).append({'time': hm, 'x': 'grok', 'hk': 'ok', 'note': f'피클 {fname} — 목록 {len(doc.get("list") or [])}·읽음 {len(doc.get("articles") or [])}·새로 {added}'})
+    st.setdefault('runs', []).append({'time': hm, 'x': 'grok', 'hk': 'ok', 'note': f'피클 {fname} — 목록 {len(doc.get("list") or [])}·읽음 {len(doc.get("articles") or [])}·새로 {added}' + (f'·숫자 없는 요약 {len(drop)}건 뺌' if drop else '')})
     st.setdefault('hk_passes', []).append(hm)
     st.setdefault('pickle_files', []).append(fname)
     jdump(st, sp)
@@ -170,7 +191,16 @@ def letter(day, fname, why):
 
 
 def run(nd, day=None):
-    day = day or now().strftime('%Y-%m-%d')
+    """날짜를 안 주면 오늘 + 어제(news-data에 그날 폴더가 있을 때) — 늦게 올라왔거나 앞선 실행이 남기지 못한 파일을 다시 본다."""
+    if day:
+        return run_day(nd, day)
+    t = now()
+    rcs = [run_day(nd, d) for d in ((t - dt.timedelta(days=1)).strftime('%Y-%m-%d'), t.strftime('%Y-%m-%d'))
+           if d == t.strftime('%Y-%m-%d') or os.path.isdir(os.path.join(nd, 'data', 'raw', d))]
+    return max(rcs)
+
+
+def run_day(nd, day):
     st = jload(os.path.join(nd, 'data', 'raw', day, 'pc_collect_status.json'), {})
     seen = set(st.get('pickle_files', []))
     names = [n.strip() for n in rclone(['lsf', REMOTE, '--files-only', '--include', f"hk_{day.replace('-', '')}_*.json"]).splitlines() if n.strip()]
@@ -184,11 +214,12 @@ def run(nd, day=None):
             p = os.path.join(td, n)
             rclone(['copyto', REMOTE + n, p])
             doc = jload(p, None)
-            ok, why = judge(doc, day) if doc is not None else (False, ['JSON을 읽을 수 없음'])
+            drop = set()
+            ok, why = judge(doc, day, drop) if doc is not None else (False, ['JSON을 읽을 수 없음'])
             hm = (re.search(r'_(\d{2})(\d{2})\.json$', n) or [None, now().strftime('%H'), now().strftime('%M')])
             hm = f'{hm[1]}:{hm[2]}'
             if ok:
-                added, total = merge(nd, day, doc, n, hm)
+                added, total = merge(nd, day, doc, n, hm, drop)
                 print(f'{n}: 합침 — 새로 {added}건, 그날 한경 {total}건')
             else:
                 bad += 1

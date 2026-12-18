@@ -15271,13 +15271,15 @@
      "paths": [
       "data/raw"
      ],
-     "message": "한경 피클 수집 합침 {kst_date} {kst_hm}(서버 hk-pickle-pull)"
+     "message": "한경 피클 수집 합침 {kst_date} {kst_hm}(서버 hk-pickle-pull)",
+     "always": true
     },
     {
      "paths": [
       "core/signal/hq/inbox"
      ],
-     "message": "한경 피클 수집 이상 편지 {kst_date} {kst_hm}(서버 hk-pickle-pull)"
+     "message": "한경 피클 수집 이상 편지 {kst_date} {kst_hm}(서버 hk-pickle-pull)",
+     "always": true
     }
    ],
    "timeout_min": 5,
