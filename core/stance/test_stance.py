@@ -19,9 +19,79 @@ t = S.card_text({**cur, 'changed': '유지', 'why': {'fund': 'f', 'senti': 's', 
 assert '기동 — QQQ 20%→30% · 3주 · 가격선 500' in t, t
 assert all(len(c) <= 4100 for c in PU.tg_chunks('\n\n'.join(['가' * 3900] * 3)))
 assert '앱에서 확인' not in PU.tg_text([{'kind': 'trigger', 'loud': True, 'title': '발동', 'push': 'QQQ 500 — 할 일 산다'}])
+import datetime as dt  # noqa: E402
+
+good = {**cur, 'at': '2026-12-18T09:20+09:00', 'valid_until': '2026-12-26',
+        'invalid_if': [{'what': 'SPY', 'op': '<', 'value': 600}, {'what': 'vix', 'op': '<', 'value': 18}]}
+
+
+def put(h, rel, obj):
+    f = os.path.join(h, rel)
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    json.dump(obj, open(f, 'w'))
+
+
 with tempfile.TemporaryDirectory() as h:
-    os.makedirs(os.path.join(h, 'core', 'stance', 'log'))
-    json.dump({**cur, 'invalid_if': [{'what': 'SPY', 'op': '<', 'value': 600}]}, open(os.path.join(h, 'core', 'stance', 'current.json'), 'w'))
-    json.dump(cur, open(os.path.join(h, 'core', 'stance', 'log', '2026-12-17.json'), 'w'))
+    for where in ('current.json', 'log/2026-12-17.json'):
+        put(h, 'core/stance/' + where, good)
     assert S.lint(h, '2026-12-17') == 0
+    put(h, 'core/stance/current.json', {**good, 'conf': 60})
+    assert S.lint(h, '2026-12-17') == 1                                  # log와 다름
+assert S.bad_fields({**good, 'conf': True}) and S.bad_fields({**good, 'conf': 140}) and S.bad_fields({**good, 'valid_until': '다음 주'})
+assert S.bad_fields({**good, 'invalid_if': good['invalid_if'] + [{'what': 'SPX', 'op': '<', 'value': 1}]})   # 못 재는 이름
+assert S._parse('{참고} 답: {"direction":"중립","why":{"a":1}} {끝}')['direction'] == '중립'
+
+
+# ── 두 번째 시각 052404 (12/18) — 가짜 시세로: 월~금 열림, 12/17 장 뒤 발표한 종목이 12/18 +9%
+class P:
+    us_open = staticmethod(lambda d: d.weekday() < 5)
+    us_close_kst = staticmethod(lambda d: dt.datetime(d.year, d.month, d.day, 6, 0, tzinfo=S.KST) + dt.timedelta(days=1))
+
+    @staticmethod
+    def last_us_session(t, grace_min=10):
+        d = t.date()
+        while not (P.us_open(d) and t >= P.us_close_kst(d) + dt.timedelta(minutes=grace_min)):
+            d -= dt.timedelta(days=1)
+        return d
+
+    @staticmethod
+    def get_daily(syms, since=None, app=None, now=None):
+        px = {'2026-12-14': 100, '2026-12-15': 110, '2026-12-16': 110, '2026-12-17': 120, '2026-12-18': 130.8}
+        return {s: [{'date': k, 'close': v, 'volume': 1} for k, v in px.items()] for s in syms}
+
+    @staticmethod
+    def get_quote(syms, **k):
+        return {}
+
+
+S._mods = lambda hub: (P, None)
+D18, D17 = dt.date(2026, 12, 18), dt.date(2026, 12, 17)
+with tempfile.TemporaryDirectory() as h:
+    put(h, 'core/data/earnings_cal.json', {'cols': ['date', 'symbol', 'hour'], 'rows': [['2026-12-17', 'MU', 'amc'], ['2026-12-14', 'ORCL', 'amc'], ['2026-12-17', 'NVDA', 'bmo']]})
+    big, _ = S.earn_big(h, P, D18, None)
+    assert [(x['t'], x['move'], x['reported']) for x in big] == [('MU', 9.0, '2026-12-17')], big     # 앞 거래일 장 뒤 발표의 다음 날 반응
+    put(h, 'core/stance/open/2026-12-17.json', {'earn_big': [{'t': 'MU'}]})
+    assert not S.earn_big(h, P, D18, None)[0]                                                          # 이미 그 실적으로 열었으면 다시 안 엶
+    big, _ = S.earn_big(h, P, D17, None)
+    assert [(x['t'], x['move']) for x in big] == [('NVDA', 9.09)], big                                # 장 전 발표는 전 거래일 종가 대비
+    put(h, 'core/radar/press_numbers.json', {'by': {'MU': {'FY2026Q4': {'filed': '2026-09-30', 'guide_rev': 120, 'cons_next_rev': 100}}}})
+    assert S.guide_gap(h, 'MU', D17) is None and S.guide_gap(h, 'MU', dt.date(2026, 9, 30)) == 20.0    # 지난 분기 안내를 오늘 것으로 안 씀
+    put(h, 'radar/briefs.json', {'items': [{'ticker': 'MU', 'call_date': '2026-12-17', 'lines': ['가']}, {'ticker': 'ORCL', 'call_date': '2026-12-14', 'lines': ['나']}]})
+    r = {x['t']: x for x in S.fund_of(h, P, D17)['reported']}
+    assert r['ORCL']['반응일'] == '2026-12-15' and r['ORCL']['발표 반응'] == 10.0 and r['MU']['반응일'] == '대기' and r['MU']['발표 반응'] is None, r
+    os.remove(os.path.join(h, 'core', 'stance', 'open', '2026-12-17.json'))
+    # 토요일 이른 회차가 목요일 세션을 '정기'로 열지 않음, 07:00 뒤(금요일 휴장 주)는 엶
+    assert S.check(h, dt.datetime(2026, 12, 19, 5, 5, tzinfo=S.KST), day='2026-12-17', dry=True) is None      # 23시간 전 마감
+    assert S.check(h, dt.datetime(2026, 12, 19, 7, 5, tzinfo=S.KST), day='2026-12-18', dry=True)['why']
+    # 열다가 끊긴 회차를 이어 감
+    put(h, 'core/stance/open/2026-12-18.json', {'day': '2026-12-18', 'why': ['시험'], 'decide_at': '2026-12-19T08:00+09:00', 'moves': {'S&P500': {'chg': 1.0}, '나스닥100': {'chg': None}}})
+    S.tick(h, None, dt.datetime(2026, 12, 19, 7, 50, tzinfo=S.KST), only='check')
+    assert S.opened(h, '2026-12-18')['ids'] and os.path.exists(os.path.join(h, 'core', 'agents', 'tasks', 'req', '20261218-stance-gpt.json'))
+    assert S.load(S.sdir(h, 'dossier', '2026-12-18.json'))['moves']['나스닥100']['chg'] == 9.0         # 늦게 온 지수 종가를 채움
+    # 모양이 틀린 결정은 반영·카드로 안 넘어감
+    put(h, 'core/stance/log/2026-12-18.json', {**good, 'direction': '몰라'})
+    assert S.apply(h, None, '2026-12-18', dry=True) is None
+big = {'펀더': {'reported': [{'t': str(i), 'call_date': f'2026-12-{i:02d}', '요지': ['가' * 5000] * 9} for i in range(1, 18)]}, '센티': {'fg': 1}, '매크로': {'끝칸': 'ㄱ' * 50000}}
+m = json.loads(S.material(big))
+assert m['매크로']['끝칸'] and m['펀더']['reported'][0]['t'] == '17' and m['펀더']['뺀 카드 수(글자 한도)'] > 0     # 잘린 JSON 없이
 print('대세 시험 통과')
