@@ -2,6 +2,18 @@
  "_설명": "공동 팩터·자료 등록부(PLAN 3-2절). 한 번 쌓기 시작한 자료는 판단에서 빠져도 수집을 멈추지 않는다. 단계: 관찰 → 사용 → 뺌(뺌이어도 수집은 계속).",
  "series": [
   {
+   "id": "cboe:vix1d",
+   "stage": "관찰",
+   "src": "cboe",
+   "unit": "지수(연율 %)",
+   "freq": "일",
+   "axis": [
+    "ai"
+   ],
+   "history": "2022-05~(Cboe VIX1D_History.csv)",
+   "note": "Cboe 1일 변동성지수 — VIX(fred:VIXCLS)와 비율로 빠른 편입 2026-12-18 그림자 ai.vix1d (core/factors/scout/20261218-결과-서버.md)"
+  },
+  {
    "id": "census:c30_datacenter",
    "stage": "관찰",
    "src": "census",
@@ -1067,6 +1079,18 @@
    "note": "Ramp AI 지수 — 빠른 편입 2026-12-11 그림자 ai.rampai (core/factors/scout/20261211-결과-서버.md)"
   },
   {
+   "id": "hood:margin_book",
+   "stage": "관찰",
+   "src": "hood",
+   "unit": "십억 달러(월말 신용잔액)",
+   "freq": "월",
+   "axis": [
+    "ai"
+   ],
+   "history": "2022-01~(Robinhood 월별 운영자료 보도 — Margin Book, 분기말 달은 다음 달 보도의 전월 칸)",
+   "note": "Robinhood 개인 신용잔액 — 빠른 편입 2026-12-18 그림자 ai.hoodm (core/factors/scout/20261218-결과-서버.md)"
+  },
+  {
    "id": "indeed:ai_share_us",
    "stage": "관찰",
    "src": "indeed-hiring-lab",
@@ -1191,6 +1215,18 @@
    "note": "코스피 200 변동성지수(한국판 VIX) — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지). Wind 한국 심리·브리프 Front 한국 칸 재료(백분위만 공개)"
   },
   {
+   "id": "moea:eo_ict_elec",
+   "stage": "관찰",
+   "src": "moea",
+   "unit": "백만 달러(월, 資訊通信+電子 합)",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "1984-01~(대만 경제부 통계처 외銷訂單 — data.gov.tw 16361·16362 CSV)",
+   "note": "대만 ICT+전자제품 수출수주액 — 빠른 편입 2026-12-18 그림자 semi.twoeo (core/factors/scout/20261218-결과-서버.md)"
+  },
+  {
    "id": "odds:macro",
    "stage": "관찰",
    "src": "kalshi·polymarket",
@@ -1201,6 +1237,18 @@
    ],
    "history": "2026-12-03~(core/series/event_odds.json)",
    "note": "다음 FOMC·경기침체·CPI 사건 확률 — 풍향계 그림자 seoks data/shadow/event_odds.jsonl. 검증실 매달 심사 후보"
+  },
+  {
+   "id": "seaj:semi_billings_3mma",
+   "stage": "관찰",
+   "src": "seaj",
+   "unit": "백만 엔(3개월 이동평균)",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2005-01~(SEAJ 일본제 반도체 제조장비 판매액 속보 백넘버 xls)",
+   "note": "SEAJ 반도체 장비 판매액 3MMA — 빠른 편입 2026-12-18 그림자 semi.seaj (core/factors/scout/20261218-결과-서버.md)"
   },
   {
    "id": "sec:8k_105",
@@ -11983,6 +12031,18 @@
    "note": "MediaTek 월매출"
   },
   {
+   "id": "twse:rev_2467",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "대만 달러(월매출)",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2022-01~(FinMind TaiwanStockMonthRevenue — 원천 MOPS)",
+   "note": "C SUN(2467) 월매출 — 빠른 편입 2026-12-18 그림자 semi.csun (core/factors/scout/20261218-결과-서버.md)"
+  },
+  {
    "id": "twse:rev_3017",
    "stage": "관찰",
    "src": "twse",
@@ -12101,6 +12161,18 @@
    ],
    "history": "2026-12~(최신 한 달씩 쌓음)",
    "note": "GlobalWafers 월매출"
+  },
+  {
+   "id": "twse:rev_6510",
+   "stage": "관찰",
+   "src": "twse",
+   "unit": "대만 달러(월매출)",
+   "freq": "월",
+   "axis": [
+    "semi"
+   ],
+   "history": "2022-01~(FinMind TaiwanStockMonthRevenue — 원천 MOPS)",
+   "note": "CHPT(6510) 월매출 — 빠른 편입 2026-12-18 그림자 semi.chpt (core/factors/scout/20261218-결과-서버.md)"
   },
   {
    "id": "twse:rev_6669",

@@ -128,6 +128,12 @@ def card_ai():
             ind.append(scout_fast.indicator(w))
         except Exception as e:  # noqa: BLE001
             ind.append({'id': w, 'name': nm + ' — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    for w, nm in (('vix1d', 'VIX1D ÷ VIX'), ('hoodm', 'Robinhood 개인 신용잔액')):   # 12/18 빠른 트랙 편입(서버 회차) 그림자 줄(core/thesis/scout_fast2.py)
+        try:
+            import scout_fast2
+            ind.append(scout_fast2.indicator(w))
+        except Exception as e:  # noqa: BLE001
+            ind.append({'id': w, 'name': nm + ' — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     return {'axis': 'ai', 'thesis': AXES['ai']['thesis'], 'indicators': ind}
 
 
@@ -216,6 +222,13 @@ def card_semi():
         ind.append(scout_fast.indicator('ppisemi'))
     except Exception as e:  # noqa: BLE001
         ind.append({'id': 'ppisemi', 'name': '미국 반도체 PPI — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
+    for w, nm in (('twoeo', '대만 ICT·전자 수출수주액'), ('seaj', 'SEAJ 반도체 장비 판매액'),
+                  ('csun', 'C SUN 월매출'), ('chpt', 'CHPT 월매출')):   # 12/18 빠른 트랙 편입(서버 회차) 그림자 줄(core/thesis/scout_fast2.py)
+        try:
+            import scout_fast2
+            ind.append(scout_fast2.indicator(w))
+        except Exception as e:  # noqa: BLE001
+            ind.append({'id': w, 'name': nm + ' — 그림자', 'shadow': True, 'value': None, 'status': '자료 없음(그림자)', 'note': f'{type(e).__name__}'})
     days = []
     for s in AXES['semi']['inv_days']:
         inv, cogs = qmap(s, 'inventory'), qmap(s, 'cogs')

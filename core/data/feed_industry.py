@@ -392,6 +392,11 @@ def main():
         errs += scout_fast.run()
     except Exception as e:  # noqa: BLE001
         errs.append(f'scout_fast: {e}'[:120])
+    try:  # 12/18 빠른 트랙 편입(B 일감 20261218-지표탐사-시험, 서버 회차): 대만 수출수주·SEAJ·VIX1D·C SUN·CHPT·Robinhood 신용 받기·알림 카드(코드만, 토큰 0)
+        import scout_fast2
+        errs += scout_fast2.run()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'scout_fast2: {e}'[:120])
     try:
         va = vast(errs)
     except Exception as e:  # noqa: BLE001 — Vast.ai가 막혀도 다른 칸은 그대로
