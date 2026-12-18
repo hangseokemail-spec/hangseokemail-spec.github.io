@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.4.0'
+NAME, VERSION = 'seoks-travel', '2.4.1'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -1035,8 +1035,8 @@ def _course_file(k, v):
 
 
 ROUTINE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'server', 'routine.json')
-# 12/18 석스님 결정: 코스 추천은 앱에서 빼고 '코스 추천' 대화(스레드)에서만 — 앱 요청으로 예약 작업을 깨우지 않는다(코드는 남김)
-ROUTINE_ON = False
+# 앱 요청(crq_)으로 예약 작업을 깨울지(12/18 잠깐 껐다가 석스님이 앱 코스 추천을 그대로 두자고 해 다시 켬)
+ROUTINE_ON = True
 _fired = {}
 _tries = {}
 # 예약 작업의 지침 칸이 짧아도 되게, 깨울 때 할 일을 통째로 함께 보낸다(12/18 석스님이 API로 깨우는 예약 작업을 새로 만듦)
