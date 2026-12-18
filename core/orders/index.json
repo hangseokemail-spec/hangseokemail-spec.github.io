@@ -37,10 +37,12 @@
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
-  "hash": "641c3ba20ab1",
-  "updated": "2026-12-13 14:27 KST",
-  "open": [],
-  "pending": false,
+  "hash": "fb43a4ea7b4b",
+  "updated": "2026-12-19 04:48 KST",
+  "open": [
+   "O-picker-주도주준비도"
+  ],
+  "pending": true,
   "done_hash": "9d1a8dfff557"
  },
  "seoks": {
