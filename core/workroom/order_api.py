@@ -36,6 +36,13 @@ def _dir(L, *p):
     return d
 
 
+def _bdir(L):
+    """한 줄 보고 폴더 — qa_api(seoks-radar)가 늘 쓸 수 있는 자료 폴더 바로 밑(workroom/은 실행기가 만들어 쓰기 거절될 수 있음)."""
+    d = os.path.join(L, 'workroom-beats')
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
 def _load(p, d):
     try:
         return json.load(open(p, encoding='utf-8'))
@@ -276,7 +283,7 @@ def beat(L, body, ip=''):
     kind = str(body.get('kind') or '').strip().lower()
     kind = kind if kind in BEAT_KIND else ('rest' if ph == 'done' else 'code')
     slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or 'etc'
-    d = _dir(L, 'beats')
+    d = _bdir(L)
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
     for f in names[:-80]:   # 오래된 것 정리
         try:
@@ -296,7 +303,7 @@ def _beats_into(L, st, nowt):
     plist = st.setdefault('projects', [])
     pid = {p.get('name'): p for p in plist}
     latest = {}
-    for f in glob.glob(os.path.join(_dir(L, 'beats'), 'beat-*.json')):
+    for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json')):
         b = _load(f, None) or {}
         t = _ts(b.get('at'))
         if not t or b.get('who') not in BEAT_IDS:

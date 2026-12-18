@@ -14856,7 +14856,7 @@
    "late_ok_min": 4,
    "log_skip": false,
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out /srv/seoks/state/radar-data/workroom/state.json --ok-same --detail"
+    "D=/srv/seoks/state/radar-data/workroom; mkdir -p \"$D\" && chgrp -R seoks-rq \"$D\" 2>/dev/null; chmod -R g+rwX \"$D\" 2>/dev/null; find \"$D\" -type d -exec chmod g+s {} + 2>/dev/null; python3 \"$RUNNER_HUB/core/workroom/build_state.py\" --hub \"$RUNNER_HUB\" --out \"$D/state.json\" --ok-same --detail"
    ],
    "timeout_min": 2,
    "nice": 15,
@@ -14865,7 +14865,7 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 읽기)",
    "need_1201": "아니오",
-   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0"
+   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것)"
   },
   {
    "name": "codex-pick-test",
