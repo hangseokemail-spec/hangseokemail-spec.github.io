@@ -1,0 +1,21 @@
+{
+ "id": "20261219-0556-breadth_rule",
+ "name": "breadth_rule",
+ "by": "전략실 채팅 12/19 하트넷",
+ "start": "2026-12-19T05:45:03+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 22,
+ "tail": [
+  "끝"
+ ],
+ "paths": [
+  "core/factors/breadth_rule/result.json",
+  "core/factors/breadth_rule/series.csv"
+ ],
+ "files": [
+  "core/factors/breadth_rule/result.json",
+  "core/factors/breadth_rule/series.csv"
+ ],
+ "end": "2026-12-19T05:45:24+09:00"
+}
