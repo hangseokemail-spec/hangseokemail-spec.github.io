@@ -221,7 +221,7 @@ def overlay(L, st):
             m.update({'since': t.isoformat(timespec='seconds'), 'src': '직접 남긴 한 줄(live/' + who + ')'})
             continue
         k2 = kind.replace(' ', '')
-        st2 = 'rest' if '끝' in k2 else 'wait' if '막힘' in k2 else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고')) else 'meet'
+        st2 = 'rest' if '끝' in k2 else 'wait' if '막힘' in k2 else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정')) else 'meet'
         if m.get('state') == 'work' and st2 == 'meet':
             continue
         m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else m.get('kind') if m.get('state') == 'work' else 'meet' if st2 == 'meet' else 'code',

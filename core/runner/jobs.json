@@ -14807,6 +14807,44 @@
    "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
   },
   {
+   "name": "workroom-assign",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "* * * * *"
+   ],
+   "late_ok_min": 3,
+   "skip_if": "python3 \"$RUNNER_HUB/core/workroom/assign.py\" idle --data /srv/seoks/state/radar-data --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "env": [
+    "TELEGRAM_BOT_TOKEN"
+   ],
+   "env_opt": null,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/workroom/assign.py\" run --data /srv/seoks/state/radar-data --hub \"$RUNNER_HUB\" --state \"$RUNNER_ROOT/state\" --ledger ."
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "dispatch/hq"
+    ],
+    "message": "작업실 배정 다리 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "레이더 API 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹)·봇 토큰·수신기 토큰이 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 몇 개·git)",
+   "need_1201": "아니오",
+   "note": "2026-12-18 AI 작업실 배정 다리(석스님 10:02 \"뮤즈를 대장으로 정했어.. 뮤즈가 알아서 다른 친구들에게 롤을 정해서 일을 맡길 수\"): 대장이 아스트라·네온·뮤즈·그록이면 쪼개기 일감을 일감 통로로 바로, 대장 답·대화 탭 종류 '배정' 줄의 '배정: 이름 — 일'을 읽어 GPT·제미나이·뮤즈·그록 몫은 비공개 장부 지시서로(명령 다리 깨우기 줄 → 수신기가 공개용으로 다듬어 일감 통로에 — 석스님 결정 전 기본 private, WORKROOM_ROUTE=public이면 허브 req에 바로), 나머지는 연합 텔레그램 방 @이름표로. 자료는 자료 폴더 workroom/(잠금 뒤). 토큰 0"
+  },
+  {
    "name": "workroom-state",
    "lane": "quick",
    "priority": 6,

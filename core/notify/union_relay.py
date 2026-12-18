@@ -385,6 +385,15 @@ def wr_beats(sd, rows):
             who = WR_WHO.get(re.sub(r'\s+', '', (r.get('frm') or '')).lower())
             if who:
                 last[who] = r
+        ad = os.path.join(os.path.dirname(d), 'assign_in')   # 종류 '배정' 줄 → 배정 다리(core/workroom/assign.py)가 동료에게 보냄
+        for r in rows:
+            if '배정' in (r.get('kind') or '') and '배정' in (r.get('text') or ''):
+                p = os.path.join(ad, r['key'] + '.json')
+                if not os.path.exists(p):
+                    os.makedirs(ad, exist_ok=True)
+                    m = re.search(r'wr-?(\d{8}-\d{6}-[0-9a-f]{4})', (r.get('text') or '') + ' ' + (r.get('link') or ''))
+                    json.dump({'from': r.get('frm'), 'text': r.get('text'), 'oid': m.group(1) if m else None, 'at': r.get('at')},
+                              open(p, 'w', encoding='utf-8'), ensure_ascii=False)
         for who, r in last.items():
             p = os.path.join(d, 'say-' + who + '.json')
             try:
