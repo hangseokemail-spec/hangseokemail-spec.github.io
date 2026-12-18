@@ -935,11 +935,16 @@ function enrich(c,tick){
   if(ENR.has(c)){const p=ENR.get(c);if(tick)p.then(tick);return p}
   const p=(async()=>{const st=stopsOf(c),up=()=>{try{tick&&tick()}catch{}};let dirty=false;
     try{if(!c.kkDone&&!S.kakaoOff){await fixCoords(st,c.area,40);c.kkDone=1;dirty=true;up()}}catch{}
-    if(!S.tourOff){const need=st.filter(s=>!s.img&&!s.imgTried&&s.name);
-      for(let j=0;j<need.length;j+=3){await Promise.all(need.slice(j,j+3).map(async s=>{s.imgTried=1;
+    if(!S.tourOff){const need=st.filter(s=>!s.img&&!s.imgTried2&&s.name);
+      const nm=t=>String(t||'').replace(/\(.*?\)|[\s·&]/g,'').toLowerCase();
+      for(let j=0;j<need.length;j+=3){await Promise.all(need.slice(j,j+3).map(async s=>{s.imgTried2=1;
         try{const r=await tcall('tour_search',{keyword:String(s.name).replace(/\(.*?\)/g,'').trim().slice(0,30),rows:6});
-          const it=(r&&r.items||[]).filter(x=>x.image).map(x=>({x,d:okPt(x)&&okPt(s)?Math.hypot(x.lat-s.lat,(x.lng-s.lng)*.8):9}));
-          it.sort((a,b)=>a.d-b.d);if(it[0]&&it[0].d<.05)s.img=imgU(it[0].x.image)}catch(e){}}));dirty=true;up();if(S.mcpOff||S.tourOff)break}}
+          const a=nm(s.name);
+          const it=(r&&r.items||[]).map(x=>({x,d:okPt(x)&&okPt(s)?Math.hypot(x.lat-s.lat,(x.lng-s.lng)*.8):9,same:a.length>2&&(nm(x.name)===a||nm(x.name).includes(a)||a.includes(nm(x.name)))}));
+          it.sort((p,q)=>(q.same-p.same)||(p.d-q.d));const b=it[0];
+          /* 이름이 같은 관광공사 장소면 거리와 상관없이 믿고, 코스 좌표가 5km 넘게 어긋났으면 그 좌표로 바로잡는다 */
+          if(b&&(b.same||b.d<.05)){if(b.x.image)s.img=imgU(b.x.image);if(b.same&&b.d>.05&&okPt(b.x)){s.lat=b.x.lat;s.lng=b.x.lng;c.road=null}}
+        }catch(e){}}));dirty=true;up();if(S.mcpOff||S.tourOff)break}}
     if(!c.road&&!S.routeOff){c.road={};
       for(const dy of c.days||[]){const pts=(dy.stops||[]).filter(okPt);if(pts.length<2)continue;const path=[];
         for(let a=0;a<pts.length-1;a+=6){const seg=pts.slice(a,a+7);
