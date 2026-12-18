@@ -184,12 +184,35 @@ def main():
     return 0 if ok_n else 1
 
 
-def pending(hours=36):
-    """아직 카드가 없는 이웃 블로그 글(본문·링크 포함) — 소화(RUN-digest am·pm)가 카드로 쓴다."""
+def _fill_local():
+    """사건 원장이 서버에만 있어 클라우드 예약 세션에서는 pending이 늘 빈 목록이던 구멍(12/10·12/15·12/17·12/18 소화 편지) —
+    RSS를 한 번 받아 이 세션의 로컬 원장에만 넣는다. feeds/status.json은 건드리지 않는다(서버 기록과 어긋나지 않게)."""
+    syms = {s['sym'] for s in feed.symbols()}
+    now = feed.now()
+    n = 0
+    for blog in BLOGS:
+        try:
+            raw = feed.get(f'https://rss.blog.naver.com/{blog}.xml', tries=2, timeout=30, raw=True)
+            channel, events = parse(blog, raw, syms)
+            have = {x['id'] for x in ledger.get_events(kinds=['blog'], since=(now - dt.timedelta(days=BODY_DAYS + 1)).date().isoformat())}
+            add_bodies(blog, events, have)
+            n += ledger.put_events(events)
+        except Exception as e:  # noqa
+            print(f'[feed_blogs] {blog} 받기 실패: {str(e)[:80]}', file=sys.stderr)
+    return n
+
+
+def pending(hours=36, fill=True):
+    """아직 카드가 없는 이웃 블로그 글(본문·링크 포함) — 소화(RUN-digest am·pm)가 카드로 쓴다.
+    원장에 그 기간 블로그 사건이 하나도 없으면(클라우드 세션) 먼저 RSS로 로컬 원장을 채운다(fill=False면 안 함)."""
     import digest
     have = digest._have_cards()
     since = (feed.now() - dt.timedelta(hours=hours)).date().isoformat()
-    out = [e for e in ledger.get_events(kinds=['blog'], since=since)
+    evs = ledger.get_events(kinds=['blog'], since=since)
+    if fill and not evs:
+        _fill_local()
+        evs = ledger.get_events(kinds=['blog'], since=since)
+    out = [e for e in evs
            if (e.get('metrics') or {}).get('tier') == TIER and e['id'] not in have]
     out.sort(key=lambda e: e['known_at'])
     return out
@@ -198,7 +221,7 @@ def pending(hours=36):
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'pending':
         h = int(sys.argv[2]) if len(sys.argv) > 2 else 36
-        rows = pending(h)
+        rows = pending(h, fill='--no-fill' not in sys.argv)
         print(json.dumps([{k: e.get(k) for k in ('id', 'known_at', 'title', 'link', 'text', 'summary', 'links', 'syms')}
                           | {'channel': (e.get('metrics') or {}).get('channel'), 'nick': (e.get('metrics') or {}).get('nick')}
                           for e in rows], ensure_ascii=False, indent=1))
