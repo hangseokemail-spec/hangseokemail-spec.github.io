@@ -837,7 +837,7 @@ JSON만 출력해라. 다른 글은 쓰지 마라. 형식:
   }
 }
 /* 대기열 요청에는 숙소도 함께 짜 달라고 덧붙인다(12/18 석스님 "숙소도 같이 추천해줘야지") */
-const STAY_ASK=C=>`\n\n[숙소도 함께]\n- 코스마다 밤(1박째~${C.nights}박째)마다 그날 마지막 장소 근처, 차로 40분 안에서 이 가족(${C.who})이 함께 묵을 숙소 1곳을 골라 코스의 stays 칸에 넣어라. 두 밤을 한 곳에서 묵는 게 나으면 같은 곳을 두 번 적어도 된다.\n- Seoks MCP 연결이 있으면 tour_near(type stay)로 한국관광공사 등록 숙박을 찾고 lodging_status로 폐업·휴업이 아닌지 확인하라. 없으면 웹 검색으로 지금 영업하는 곳만.\n- stays 형식: [{"night":1,"name":"공식 이름","tour_id":"관광공사 id 또는 null","kind":"호텔|리조트|펜션|글램핑|한옥|기타","addr":"도로명 주소","room":"추천 객실(기준·최대 인원)","why":"아이와 묵기 좋은 점 한 문장","check":"예약 전에 확인할 것","price":"가족 1박 약 ○만~○만 원","lat":0,"lng":0,"url":"https://..."}]. 확인 못 한 칸은 비워라.`;
+const STAY_ASK=C=>`\n\n[숙소도 함께]\n- 코스마다 밤(1박째~${C.nights}박째)마다 그날 마지막 장소 근처, 차로 40분 안에서 이 가족(${C.who})이 함께 묵을 숙소 1곳을 골라 코스의 stays 칸에 넣어라. 두 밤을 한 곳에서 묵는 게 나으면 같은 곳을 두 번 적어도 된다.\n- Seoks MCP 연결이 있으면 tour_near(type stay)로 한국관광공사 등록 숙박을 찾고 lodging_status로 폐업·휴업이 아닌지 확인하라. 없으면 웹 검색으로 지금 영업하는 곳만.\n- 평점을 꼭 반영하라: 네이버 지도·구글 지도·아고다·야놀자 중 리뷰가 가장 많은 곳의 평점(5점 만점으로 환산)과 리뷰 수를 웹에서 확인해 rating·rating_n·rating_src에 적고, 4.0 아래이거나 리뷰가 30건 안 되는 곳은 고르지 마라. 찾지 못한 평점은 지어내지 말고 그 숙소 대신 평점이 확인되는 곳을 골라라.\n- stays 형식: [{"night":1,"name":"공식 이름","tour_id":"관광공사 id 또는 null","kind":"호텔|리조트|펜션|글램핑|한옥|기타","addr":"도로명 주소","room":"추천 객실(기준·최대 인원)","why":"아이와 묵기 좋은 점 한 문장","check":"예약 전에 확인할 것","price":"가족 1박 약 ○만~○만 원","rating":4.6,"rating_n":1234,"rating_src":"네이버","lat":0,"lng":0,"url":"https://..."}]. 확인 못 한 칸은 비워라.`;
 const REC_ANGLES=['아이가 몸으로 해 보는 체험이 중심','바다·산·숲 같은 자연이 중심','그 지역 맛집과 시장이 중심','역사·과학처럼 보고 배우는 곳이 중심','비가 와도 괜찮은 실내와 쉼이 중심'];
 function stepsHtml(items){return `<ol class="steps">${items.map(x=>`<li class="${x.st||''}">${esc(x.t)}${x.sub?` <small>${esc(x.sub)}</small>`:''}</li>`).join('')}</ol>`}
 /* 잘린 JSON도 끝까지 맞는 곳까지 살려 읽는다 */
@@ -922,7 +922,7 @@ function renderFlow(c,i){
     if(dy.day<=N){const st=stayFor(c,dy.day),sl=(c.stayLeg||{})[dy.day];
       h+=`<div class="road night" style="--dl:${(n%5)*.45}s"><div class="lane"><i class="car">${CAR}</i></div><b>${sl&&sl.min?minTxt(sl.min):'숙소로'}</b><small>${sl&&sl.km?sl.km+'km':''}</small></div>`;
       if(st){const si=(c.stays||[]).indexOf(st);
-        h+=`<div class="fc stayc" style="--d:${n*.05}s" data-ll="${+st.lat||''},${+st.lng||''}"><div class="ph" style="${bgOf(st.image,'#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>${esc(st.name)}</h5><p>${esc([st.kind,st.price||(st.dist_m!=null?'마지막 장소에서 '+(Math.round(st.dist_m/100)/10)+'km':'')].filter(Boolean).join(' · '))}</p><button class="again2" data-alt="${si}">다시 추천</button></div></div>`}
+        h+=`<div class="fc stayc" style="--d:${n*.05}s" data-ll="${+st.lat||''},${+st.lng||''}"><div class="ph" style="${bgOf(st.image,'#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>${esc(st.name)}</h5><p>${esc([rateTxt(st),st.kind,st.price||(st.dist_m!=null?'마지막 장소에서 '+(Math.round(st.dist_m/100)/10)+'km':'')].filter(Boolean).join(' · '))}</p><button class="again2" data-alt="${si}">다시 추천</button></div></div>`}
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
     h+=`</div><div class="alts"></div></div>`}
@@ -966,6 +966,22 @@ function enrich(c,tick){
 }
 /* 관광공사 등록 숙박 가운데 영업 중(행안부 인허가)인 곳을 골라 준다 — Claude를 부르지 않아 바로, 돈 들지 않게 */
 const STAYK=/리조트|호텔|펜션|글램핑|한옥|콘도|풀빌라|캠핑|스테이|빌리지/;
+/* 숙소 평점: 관광공사·카카오에는 평점이 없어 웹 검색(네이버·구글·아고다·야놀자 등)으로 찾는다. 5점 만점으로 맞추고, 못 찾으면 null(지어내지 않음). 석스님 12/18 "숙소 평점 제대로 반영" */
+const RATE_MIN=4.0;
+async function rateStays(list){
+  if(!list.length)return list;
+  const sample=S.sample||(S.sample=await claude.use('sample').catch(()=>null));if(!sample)return list;
+  let web=false;try{web=!!(await sample.limits()).webSearch}catch{}if(!web)return list;
+  const q=list.map((x,i)=>`${i+1}. ${x.name} (${String(x.addr||'').split(' ').slice(0,3).join(' ')})`).join('\n');
+  const prompt=`아래 숙소들의 손님 평점을 웹에서 찾아라. 네이버 지도·구글 지도·아고다·야놀자·여기어때 중 리뷰 수가 가장 많은 곳 하나의 값을 쓴다. 찾은 값만 쓰고 못 찾으면 rating은 null. 지어내지 마라.\n${q}\n\n답은 JSON 배열 하나만: [{"i":1,"rating":4.5,"scale":5,"count":1234,"src":"네이버"}]`;
+  try{const r=await sample(prompt,{modelTier:'default',webSearch:true});const t=String((r&&(r.text||r))||'');const m=t.match(/\[[\s\S]*\]/);
+    for(const o of (m?JSON.parse(m[0]):[])){const x=list[(+o.i||0)-1];if(!x||o.rating==null||!(+o.rating>0))continue;
+      const v=(+o.scale||5)>5?(+o.rating)/((+o.scale)/5):+o.rating;x.rating=Math.round(v*10)/10;x.rating_n=+o.count||0;x.rating_src=String(o.src||'').slice(0,10)}}catch(e){}
+  return list;
+}
+const rateTxt=x=>x&&x.rating?`★${x.rating}${x.rating_n?` (${x.rating_src?x.rating_src+' ':''}${Number(x.rating_n).toLocaleString()})`:''}`:'';
+/* 평점으로 고르기: 평점 확인된 곳 중 4.0 아래는 빼고, 높은 순(리뷰가 적으면 조금 깎음). 평점 모르는 곳은 맨 뒤 */
+const byRate=list=>list.filter(x=>!x.rating||x.rating>=RATE_MIN).map(x=>({x,k:x.rating?x.rating-(x.rating_n&&x.rating_n<30?.3:0):0})).sort((a,b)=>b.k-a.k).map(o=>o.x);
 async function pickStays(anchor,exclude,want){
   const r=await tcall('tour_near',{lat:+(+anchor.lat).toFixed(5),lng:+(+anchor.lng).toFixed(5),radius_m:15000,type:'stay',rows:50});
   const ex=new Set(exclude.map(x=>String(x).replace(/\s/g,'')));
@@ -984,7 +1000,7 @@ async function autoStays(c){
   for(let n=1;n<=nightsOf(c);n++){const dy=(c.days||[])[n-1]||(c.days||[]).slice(-1)[0],last=dy&&(dy.stops||[]).filter(okPt).slice(-1)[0];if(!last)continue;
     try{const prev=stayFor(c,n-1);
       if(prev&&okPt(prev)&&Math.hypot(prev.lat-last.lat,(prev.lng-last.lng)*.8)<.15){c.stays.push({...prev,night:n});continue}   // 15km 안이면 같은 숙소에서 이어 묵기
-      const [s]=await pickStays(last,c.stays.map(x=>x.name),1);if(s)c.stays.push({...s,night:n})}catch(e){if(S.mcpOff)break}}
+      const [s]=byRate(await rateStays(await pickStays(last,c.stays.map(x=>x.name),4)));if(s)c.stays.push({...s,night:n})}catch(e){if(S.mcpOff)break}}
   c.stayLeg=null;
 }
 /* 숙소 하나만 다시 추천: 그 자리에 3곳을 보여 주고 고르면 바꾼다 */
@@ -993,15 +1009,14 @@ async function altStays(c,si,box,done){
   const dy=(c.days||[])[(+st.night||1)-1]||(c.days||[]).slice(-1)[0],last=dy&&(dy.stops||[]).filter(okPt).slice(-1)[0],anc=okPt(st)?st:last;
   if(!anc){box.innerHTML='<p class="note">좌표가 없어 근처 숙소를 찾지 못했습니다.</p>';return}
   c._altSeen=c._altSeen||[];box.innerHTML='<p class="note">근처 관광공사 등록 숙박에서 영업 중인 곳을 고르는 중…</p>';
-  let list=[];try{list=await pickStays(anc,[...(c.stays||[]).map(x=>x.name),...c._altSeen],3)}catch(e){}
+  let list=[];try{const raw=await pickStays(anc,[...(c.stays||[]).map(x=>x.name),...c._altSeen],8);box.innerHTML='<p class="note">숙소 평점을 웹에서 확인하는 중…</p>';c._altSeen.push(...raw.map(x=>x.name));list=byRate(await rateStays(raw)).slice(0,3)}catch(e){}
   if(!list.length){box.innerHTML='<p class="note">더 보여 드릴 숙소를 찾지 못했습니다. 아래 \'숙소 웹으로 더 찾기\'를 눌러 보세요.</p>';return}
-  c._altSeen.push(...list.map(x=>x.name));
   box.innerHTML=`<div class="althd"><b>다른 숙소 ${list.length}곳</b><span><button class="again2" data-more>또 다른 곳</button> <button class="again2" data-x>닫기</button></span></div><div class="altrow"></div>`;
   const row=$('.altrow',box);
   list.forEach((x,j)=>{const e=document.createElement('div');e.className='altc';e.style.animationDelay=(j*.08)+'s';
     e.innerHTML=`<div class="ph"></div><div class="fb"><h5></h5><p></p><p class="lic"></p><div class="ab"><button class="btn" data-use>이걸로 바꾸기</button><a target="_blank" rel="noopener">네이버 지도</a></div></div>`;
     $('.ph',e).setAttribute('style',bgOf(x.image,'#274C3E'));$('h5',e).textContent=x.name;
-    $('p',e).textContent=[x.kind,x.dist_m!=null?(Math.round(x.dist_m/100)/10)+'km':'',x.addr.split(' ').slice(0,3).join(' ')].filter(Boolean).join(' · ');
+    $('p',e).textContent=[rateTxt(x)||'평점 못 찾음',x.kind,x.dist_m!=null?(Math.round(x.dist_m/100)/10)+'km':'',x.addr.split(' ').slice(0,3).join(' ')].filter(Boolean).join(' · ');
     $('.lic',e).textContent=x.license?'행안부 인허가: '+(x.license.status||'확인됨'):'';
     $('a',e).href='https://map.naver.com/p/search/'+encodeURIComponent(x.name+' '+x.addr.split(' ').slice(0,3).join(' '));
     $('[data-use]',e).onclick=()=>{c.stays[si]={...x,night:st.night||null};if(c.stayLeg&&st.night)delete c.stayLeg[st.night];if(c.stayLeg&&!Object.keys(c.stayLeg).length)c.stayLeg=null;
