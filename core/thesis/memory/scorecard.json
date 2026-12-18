@@ -1,10 +1,10 @@
 {
  "_설명": "해석의 기억 체계 성적(값 없음) — ① 미리 본 비율(고리+흔적) vs 고리 사전만 ② 잘못 잊음률. 8주 그림자 뒤 ①이 고리 사전만보다 낫지 않으면 끄기 판정(전략실), ②가 10% 넘으면 감쇠를 늦춤(τ×1.5).",
- "asof": "2026-12-17",
- "since": "2026-10-22",
- "big_moves": 3,
- "saw_rate": 0.333,
- "saw_rate_lines_only": 0.333,
+ "asof": "2026-12-18",
+ "since": "2026-10-23",
+ "big_moves": 6,
+ "saw_rate": 0.667,
+ "saw_rate_lines_only": 0.5,
  "missed": 2,
  "wrong_forget": 0,
  "wrong_forget_rate": 0.0,
@@ -16,13 +16,13 @@
  },
  "by_kind": {
   "fast": {
-   "n": 3,
+   "n": 6,
    "missed": 2,
    "cause": {
     "판정 전": 1,
     "사전 관측 없음": 1
    },
-   "miss_rate": 0.667
+   "miss_rate": 0.333
   },
   "slow20": {
    "n": 2,
