@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.0.0'
+NAME, VERSION = 'seoks-travel', '2.0.1'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -697,35 +697,50 @@ def _ai_call(prompt, tier, web):
     if web:
         body['tools'] = [{'type': 'web_search_20260318', 'name': 'web_search', 'max_uses': 6,
                           'user_location': {'type': 'approximate', 'country': 'KR', 'timezone': 'Asia/Seoul'}}]
-    last = None
+    last, why = None, ''
     for i, kv in enumerate(keys):
-        try:
-            texts, stop = [], ''
-            for _ in range(4):   # 웹 검색이 길면 pause_turn — 받은 데까지 이어서 다시
-                req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(body).encode(), method='POST',
-                                             headers={'content-type': 'application/json', 'x-api-key': kv, 'anthropic-version': '2023-06-01',
-                                                      'anthropic-beta': 'server-side-fallback-2026-07-01'})
-                with urllib.request.urlopen(req, timeout=280) as r:
-                    res = json.loads(r.read().decode())
-                stop = res.get('stop_reason') or ''
-                if stop == 'pause_turn':
-                    body['messages'] = body['messages'][:1] + [{'role': 'assistant', 'content': res.get('content') or []}]
+        plain = False   # 400이면 베타(fallbacks) 없이 한 번 더
+        while True:
+            try:
+                b = dict(body)
+                h = {'content-type': 'application/json', 'x-api-key': kv, 'anthropic-version': '2023-06-01'}
+                if plain:
+                    b.pop('fallbacks', None)
+                else:
+                    h['anthropic-beta'] = 'server-side-fallback-2026-07-01'
+                texts, stop = [], ''
+                for _ in range(4):   # 웹 검색이 길면 pause_turn — 받은 데까지 이어서 다시
+                    req = urllib.request.Request('https://api.anthropic.com/v1/messages', data=json.dumps(b).encode(), method='POST', headers=h)
+                    with urllib.request.urlopen(req, timeout=280) as r:
+                        res = json.loads(r.read().decode())
+                    stop = res.get('stop_reason') or ''
+                    if stop == 'pause_turn':
+                        b['messages'] = b['messages'][:1] + [{'role': 'assistant', 'content': res.get('content') or []}]
+                        continue
+                    texts = [x.get('text', '') for x in (res.get('content') or []) if x.get('type') == 'text']
+                    break
+                if stop == 'refusal':
+                    raise ToolError('refusal', 'Claude가 이 요청에 답하지 않았습니다')
+                return ''.join(texts), stop == 'max_tokens'
+            except urllib.error.HTTPError as e:
+                last = e
+                try:
+                    why = str((json.loads(e.read().decode() or '{}').get('error') or {}).get('message') or '')[:200]
+                except Exception:
+                    why = ''
+                print(f'ai http {e.code} plain={plain}: {why}', file=sys.stderr, flush=True)
+                if e.code == 400 and not plain:
+                    plain = True
                     continue
-                texts = [b.get('text', '') for b in (res.get('content') or []) if b.get('type') == 'text']
                 break
-            if stop == 'refusal':
-                raise ToolError('refusal', 'Claude가 이 요청에 답하지 않았습니다')
-            return ''.join(texts), stop == 'max_tokens'
-        except urllib.error.HTTPError as e:
-            last = e
-            if i < len(keys) - 1 and e.code in (401, 402, 403, 429, 529):
-                continue
-            if e.code == 429:
-                raise ToolError('rate_limited', '잠시 뒤 다시 해 주세요(요청이 많음)')
-            raise ToolError('ai_error', f'Claude API 오류 {e.code}')
-        except urllib.error.URLError:
-            raise ToolError('ai_error', 'Claude API에 닿지 못했습니다')
-    raise ToolError('ai_error', f'Claude API 오류 {getattr(last, "code", "")}')
+            except urllib.error.URLError:
+                raise ToolError('ai_error', 'Claude API에 닿지 못했습니다')
+        if i < len(keys) - 1 and getattr(last, 'code', 0) in (401, 402, 403, 429, 529):
+            continue
+        if getattr(last, 'code', 0) == 429:
+            raise ToolError('rate_limited', '잠시 뒤 다시 해 주세요(요청이 많음)')
+        break
+    raise ToolError('ai_error', f'Claude API 오류 {getattr(last, "code", "")} {why}'.strip())
 
 
 def _file(handler, path, ctype=None, cache='no-store'):

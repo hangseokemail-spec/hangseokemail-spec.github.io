@@ -718,14 +718,14 @@ JSON만 출력해라. 다른 글은 쓰지 마라. 형식:
         try{const r=await sample(p,{modelTier:'complex',onText:({text})=>{st[k].sub=`받는 중 ${text.length}자`;show()}});
           const o=looseJSON(r.text);const c0=o&&Array.isArray(o.courses)?o.courses[0]:o;
           if(c0&&Array.isArray(c0.days)&&c0.days.length)got=c0;else st[k].sub='다시 짜는 중'}
-        catch(e){const cd=e&&e.code;if(cd==='not_granted'||cd==='rate_limited')stop=cd;else{st[k].sub='다시 짜는 중';show()}}
+        catch(e){const cd=e&&e.code;if(cd==='not_granted'||cd==='rate_limited'||cd==='ai_error'||cd==='no_key'){stop=cd;window.__recErr=e.message||''}else{st[k].sub='다시 짜는 중';show()}}
       }
       if(got){lastCourses.push({...got,cond:C});st[k].st='ok';st[k].sub=got.title||'';drawCourses(lastCourses,lastCourses.length-1)}
-      else{st[k].st='bad';st[k].sub=stop==='rate_limited'?'사용량이 잠시 막힘':'받지 못함'}
+      else{st[k].st='bad';st[k].sub=stop==='rate_limited'?'사용량이 잠시 막힘':(stop==='ai_error'||stop==='no_key')?'서버 오류로 멈춤':'받지 못함'}
       show();
     }
   }finally{
-    $('#rst').textContent=stop==='not_granted'?'Claude 사용을 허락하지 않아 추천을 받을 수 없습니다.':stop==='rate_limited'?`${lastCourses.length}개를 받았고, 사용량이 잠시 막혔습니다. 조금 뒤 다시 눌러 주세요.`:lastCourses.length?`${lastCourses.length}개를 받았습니다.`+(lastCourses.length<REC_ANGLES.length?' 못 받은 코스는 다시 누르면 새로 짭니다.':''):'답을 읽지 못했습니다. 한 번 더 눌러 주세요.';
+    $('#rst').textContent=(stop==='ai_error'||stop==='no_key')?`서버 추천이 멈췄습니다(${window.__recErr||'오류'}). 잠시 뒤 다시 눌러 주세요.`:stop==='not_granted'?'Claude 사용을 허락하지 않아 추천을 받을 수 없습니다.':stop==='rate_limited'?`${lastCourses.length}개를 받았고, 사용량이 잠시 막혔습니다. 조금 뒤 다시 눌러 주세요.`:lastCourses.length?`${lastCourses.length}개를 받았습니다.`+(lastCourses.length<REC_ANGLES.length?' 못 받은 코스는 다시 누르면 새로 짭니다.':''):'답을 읽지 못했습니다. 한 번 더 눌러 주세요.';
     $('#rgo').disabled=false;
   }
 }
