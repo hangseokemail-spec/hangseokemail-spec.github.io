@@ -64,7 +64,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 | 사람 | gyeol | 결 | /gyeol/ | 언제든(성향 검사 도구 — 3.9: 내 결·관계·'미래 엿보기'(오늘·주·달·2027 총평), 해석 먼저·근거는 접기) | gyeol 저장소(계정 B 프로젝트 '결', 12/4 등록 편지). AI 풀이는 앱 서버 결 AI 중계(gyeol-ai, 127.0.0.1:8820, 서버는 앱 몫) |
 | 사람 | modum | 모둠결 | /gyeol/modum/#/ | 언제든(결의 학교판, 조 짜기) | gyeol 저장소 `modum/` |
 | 사람 | album | 성장 앨범 | https://album.seoks.app/ (AWS 서버, Caddy 비밀번호 잠금 — 12/18 앨범 샘플 아티팩트에서 바꿈) | 언제든 — `static`, `noAI`, 표지 `icons/album-cover.webp`(lock — 힉스필드 Soul Cinema·제미나이 Nano Banana 3·GPT Image 2.6 시안 셋 중 GPT안, 실제 인물 없음) | 프로젝트 「아이들의 성장 앨범」. 12/18 등록. 카드·표지에 아이 이름·사진·장소를 쓰지 않는다 |
-| 사람 | travel | 여행 지도 | https://claude.ai/artifact/A2EtzHhokt11rHnGrBFVMs (비공개 아티팩트, 석스님 계정만 + 앱 안 비밀번호) | 언제든 — `static`, `noAI`, 표지 `icons/travel-cover.webp`(lock — 한국 지도 그림과 쪽지만) | 프로젝트 「여행-후기-앱」. 12/18 등록. 카드·표지에 가족 사진·장소·날짜를 쓰지 않는다 |
+| 사람 | travel | 여행 지도 | https://travel.seoks.app/ (서버 core/travel, 앱 안 비밀번호 — 12/18 비공개 아티팩트에서 옮김, 카카오맵) | 언제든 — `static`, `noAI`, 표지 `icons/travel-cover.webp`(lock — 한국 지도 그림과 쪽지만) | 프로젝트 「여행-후기-앱」. 12/18 등록. 카드·표지에 가족 사진·장소·날짜를 쓰지 않는다 |
 | 사람 | dangol | 단골집(옛 단골 책방, 12/3 v2.1 이름 바꿈) | /dangol/ | 언제든(누구나 보는 맞춤 서가·별점만 열쇠·회원 로그인, 성인용, 2주마다 갱신) | 이 저장소 `dangol/` 작업(원본은 선생님 드라이브) — 카드에 작품 이름은 쓰지 않는다 |
 | 놀이 | gugutop | 구구탑 | https://gugutop.seoks.app/ | 언제든(가족 전용 · 입장 암호) | 구구탑 프로젝트(서버 설치·운영은 구구탑이 독립적으로 — 11/28 선생님 결정). 11/28 16:00 https 확인, 같은 날 옛 주소 http://3.34.169.45/ 에서 교체 |
 | 놀이 | blockpang | 블록팡 | https://blockpang.seoks.app/ | 언제든(동물 젤리 친구 맞추기 퍼즐, 휴대폰용 — 11/28 19시 테트리스에서 새 판으로 바뀌어 카드·표지 갱신) | 구구탑 프로젝트(구구탑 서버에 올림, 서버는 구구탑 몫 — 11/28 선생님 요청으로 등록, O-hq-10). 11/28 19:09 blockpang.seoks.app 열려 주소 교체(옛 sslip.io 주소에서) |
