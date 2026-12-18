@@ -701,6 +701,706 @@
     }
    ],
    "file": "core/brief/locked/2026-12-18.json"
+  },
+  "brief-edition:2026-12-18.json": {
+   "app": "brief-edition",
+   "asof": "2026-12-17",
+   "at": "2026-12-18T09:19+09:00",
+   "total": 80,
+   "count": {
+    "맞음": 21,
+    "카드 확인 못 함": 59
+   },
+   "bad": 0,
+   "bare": 12,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "n8",
+     "tok": "card:cl:2026-12-18:anthropic-17b-chip-debt#1",
+     "label": "앤트로픽 칩 구매 차입 규모",
+     "shown": "170",
+     "asof_shown": "2026-12-18",
+     "src": "유진투자증권 ETF/파생 강송철",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n9",
+     "tok": "card:cl:2026-12-18:jpm-rebalance-140b#1",
+     "label": "연말 리밸런싱 주식 매수 수요 추정",
+     "shown": "1400",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n10",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#10",
+     "label": "gm_adj.now",
+     "shown": "87.0",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n11",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#12",
+     "label": "gm_guide.next",
+     "shown": "87",
+     "asof_shown": "2027-03-04",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n12",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#7",
+     "label": "rev_qoq.now",
+     "shown": "+17",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n13",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#9",
+     "label": "rev_guide_qoq.next",
+     "shown": "+7",
+     "asof_shown": "2027-03-04",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n14",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#18",
+     "label": "ccl_nc.prev",
+     "shown": "129",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n15",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#19",
+     "label": "ccl_nc.now",
+     "shown": "266",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n18",
+     "tok": "card:cl:2026-12-18:jobless-claims-181k-1969-low#1",
+     "label": "신규 실업수당 청구",
+     "shown": "18.1",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n19",
+     "tok": "card:cl:2026-12-18:ecb-hike-25bp-275#2",
+     "label": "인상폭",
+     "shown": "25",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n21",
+     "tok": "card:cl:2026-12-18:anthropic-ndx100-1221#1",
+     "label": "지수 추종 펀드 매수 추정(JP모건)",
+     "shown": "127",
+     "asof_shown": "2026-12-18",
+     "src": "📈실시간 특징주 뉴스 속보📈 [그로쓰리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n23",
+     "tok": "card:cl:2026-12-18:us-intraday-1217-ai-rally#3",
+     "label": "엔비디아 장중 상승",
+     "shown": "10.03",
+     "asof_shown": "2026-12-18",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n24",
+     "tok": "card:cl:2026-12-18:us-intraday-1217-ai-rally#2",
+     "label": "필라델피아 반도체지수 장중 상승",
+     "shown": "6.87",
+     "asof_shown": "2026-12-18",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n25",
+     "tok": "card:cl:2026-12-18:us-intraday-1217-ai-rally#1",
+     "label": "나스닥 장중 상승폭",
+     "shown": "3.45",
+     "asof_shown": "2026-12-18",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n26",
+     "tok": "card:cl:2026-12-18:jpm-rebalance-140b#2",
+     "label": "추정치 상향폭",
+     "shown": "40",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n27",
+     "tok": "card:cl:2026-12-18:jpm-rebalance-140b#3",
+     "label": "4분기 MSCI ACWI",
+     "shown": "9",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n28",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#1",
+     "label": "rev.now",
+     "shown": "636",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n29",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#2",
+     "label": "rev_guide_mid.prev",
+     "shown": "615",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n30",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#3",
+     "label": "rev_guide_hi.prev",
+     "shown": "630",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n31",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#4",
+     "label": "eps_adj.now",
+     "shown": "39.93",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n32",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#5",
+     "label": "eps_guide_mid.prev",
+     "shown": "38.15",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n34",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#6",
+     "label": "rev_qoq.q4",
+     "shown": "+31",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n35",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#8",
+     "label": "rev_guide_mid.next",
+     "shown": "680",
+     "asof_shown": "2027-03-04",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n36",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#11",
+     "label": "gm_adj.prev",
+     "shown": "87.0",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n37",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#14",
+     "label": "cmbu_qoq.now",
+     "shown": "+28",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n38",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#15",
+     "label": "cdbu_qoq.now",
+     "shown": "+16",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n39",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#17",
+     "label": "aebu_qoq.now",
+     "shown": "+22",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n40",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#16",
+     "label": "mcbu_qoq.now",
+     "shown": "+3",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n41",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#24",
+     "label": "buyback_add.now",
+     "shown": "360",
+     "asof_shown": "2026-12-17",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n42",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#25",
+     "label": "shares_adj.now",
+     "shown": "11.50",
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n43",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#26",
+     "label": "shares_guide.next",
+     "shown": "11.3",
+     "asof_shown": "2027-03-04",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n44",
+     "tok": "card:cl:2026-12-18:china-csp-shrink-lta#1",
+     "label": "중국 서버 D램 현물가 고점 대비 하락",
+     "shown": "33",
+     "asof_shown": "2026-12-18",
+     "src": "TIME ACT!VE ETF",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n45",
+     "tok": "card:cl:2026-12-18:dram-spot-ddr5-down-trendforce#2",
+     "label": "DDR5 16Gb 최근 4주 하락",
+     "shown": "11.6",
+     "asof_shown": "2026-12-18",
+     "src": "그로쓰리서치(Growth Research) [독립리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n46",
+     "tok": "card:cl:2026-12-18:dram-spot-ddr5-down-trendforce#1",
+     "label": "DDR5 16Gb 주간 평균 현물가",
+     "shown": "52.5",
+     "asof_shown": "2026-12-18",
+     "src": "그로쓰리서치(Growth Research) [독립리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n47",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#13",
+     "label": "gm_guide.prev",
+     "shown": "86.25",
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n48",
+     "tok": "card:cl:2026-12-18:mu-fq1-27#30",
+     "label": "eps_guide_mid.next",
+     "shown": "43.50",
+     "asof_shown": "2027-03-04",
+     "src": "마이크론 1분기(FY27) 실적 보도자료(SEC 8-K EX-99.1)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n49",
+     "tok": "card:cl:2026-12-18:connected-vehicle-act-china-cars#1",
+     "label": "판매 금지 최소 기한",
+     "shown": "2042",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n51",
+     "tok": "card:cl:2026-12-18:jobless-claims-181k-1969-low#2",
+     "label": "예상치",
+     "shown": "19.5",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n52",
+     "tok": "card:cl:2026-12-18:jobless-claims-181k-1969-low#3",
+     "label": "실업급여 시스템 사이버 공격 피해 주",
+     "shown": "17",
+     "asof_shown": "2026-12-18",
+     "src": "[하나증권 ETF] 박승진",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n53",
+     "tok": "card:cl:2026-12-18:bowman-ai-funding-credit-risk#1",
+     "label": "보먼이 지지한 12월 인상폭",
+     "shown": "25",
+     "asof_shown": "2026-12-16",
+     "src": "한경",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n54",
+     "tok": "card:cl:2026-12-18:meta-dc-40pct-delay#2",
+     "label": "메타 올해 연산 증설 목표",
+     "shown": "2.1",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n55",
+     "tok": "card:cl:2026-12-18:meta-dc-40pct-delay#1",
+     "label": "메타 연산 증설 미달분",
+     "shown": "847",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n56",
+     "tok": "card:cl:2026-12-18:meta-dc-40pct-delay#3",
+     "label": "구글·아마존 데이터센터 완공률",
+     "shown": "60",
+     "asof_shown": "2026-12-18",
+     "src": "하나 중국/신흥국 전략 김경환",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n57",
+     "tok": "card:cl:2026-12-18:jassy-aws-40pct-2027-28#1",
+     "label": "AWS 2027·2028년 매출 성장 전망",
+     "shown": "40",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n58",
+     "tok": "card:cl:2026-12-18:jassy-aws-40pct-2027-28#2",
+     "label": "AWS 연환산 매출",
+     "shown": "1850",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n59",
+     "tok": "card:cl:2026-12-18:jassy-aws-40pct-2027-28#3",
+     "label": "AWS 생성형 AI 연환산 매출(첫 3년)",
+     "shown": "250",
+     "asof_shown": "2026-12-18",
+     "src": "루팡",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n60",
+     "tok": "card:cl:2026-12-18:dc-gas-plants-191gw#1",
+     "label": "데이터센터 전용 가스발전 계획",
+     "shown": "191",
+     "asof_shown": "2026-11-16",
+     "src": "가치투자클럽",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n61",
+     "tok": "card:cl:2026-12-18:dc-gas-plants-191gw#2",
+     "label": "7개월 증가분",
+     "shown": "48",
+     "asof_shown": "2026-12-18",
+     "src": "가치투자클럽",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n62",
+     "tok": "card:cl:2026-12-18:dc-gas-plants-191gw#3",
+     "label": "루이지애나 승인 발전소",
+     "shown": "7",
+     "asof_shown": "2026-12-18",
+     "src": "가치투자클럽",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n66",
+     "tok": "card:cl:2026-12-18:aws-pqc-default#1",
+     "label": "AWS 클라우드 인프라 점유율",
+     "shown": "26",
+     "asof_shown": "2026-12-18",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n67",
+     "tok": "card:cl:2026-12-18:aws-pqc-default#2",
+     "label": "패치 가능한 산업용 네트워크 하드웨어 비율(JP모건)",
+     "shown": "55~65",
+     "asof_shown": "2026-12-18",
+     "src": "COINNESS News Feed (코인니스)",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n68",
+     "tok": "card:cl:2026-12-18:kr-banks-hack-woori-sc#1",
+     "label": "우리은행 유출 정보",
+     "shown": "1.4",
+     "asof_shown": "2026-12-18",
+     "src": "습관이 부자를 만든다. 🧘",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n69",
+     "tok": "card:cl:2026-12-18:kr-banks-hack-woori-sc#2",
+     "label": "SC제일은행 유출 고객",
+     "shown": "236",
+     "asof_shown": "2026-12-18",
+     "src": "습관이 부자를 만든다. 🧘",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n70",
+     "tok": "card:cl:2026-12-18:anthropic-ndx100-1221#2",
+     "label": "11일 종가의 공모가 대비 상승",
+     "shown": "46.6",
+     "asof_shown": "2026-12-11",
+     "src": "📈실시간 특징주 뉴스 속보📈 [그로쓰리서치]",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n71",
+     "tok": "card:cl:2026-12-18:anthropic-17b-chip-debt#2",
+     "label": "엔비디아 자산운용사 파트너십 규모",
+     "shown": "5000",
+     "asof_shown": "2026-12-18",
+     "src": "유진투자증권 ETF/파생 강송철",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n72",
+     "tok": "card:cl:2026-12-18:anthropic-17b-chip-debt#3",
+     "label": "엔비디아 보증 한도",
+     "shown": "25",
+     "asof_shown": "2026-12-18",
+     "src": "유진투자증권 ETF/파생 강송철",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n73",
+     "tok": "card:cl:2026-12-18:openai-ipo-feb-filing#3",
+     "label": "유치 난항 중인 투자 규모",
+     "shown": "200",
+     "asof_shown": "2026-12-18",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n74",
+     "tok": "card:cl:2026-12-18:openai-ipo-feb-filing#2",
+     "label": "이전 목표 기업가치",
+     "shown": "14000",
+     "asof_shown": "2026-12-18",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    },
+    {
+     "k": "n75",
+     "tok": "card:cl:2026-12-18:openai-ipo-feb-filing#1",
+     "label": "오픈AI 목표 기업가치(포춘)",
+     "shown": "12500",
+     "asof_shown": "2026-12-18",
+     "src": "TNBfolio",
+     "verdict": "카드 확인 못 함",
+     "why": "카드(비공개 소화물)가 이 자리에 없음 — 서버 lock에서 대조"
+    }
+   ],
+   "bare_rows": [
+    {
+     "path": "front.meaning.basis[1]",
+     "nums": [
+      "27"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.meaning.basis[3]",
+     "nums": [
+      "1969"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.meaning.basis[4]",
+     "nums": [
+      "1221"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].card",
+     "nums": [
+      "27"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[1].cards[0]",
+     "nums": [
+      "27"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].card",
+     "nums": [
+      "1969"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[3].cards[0]",
+     "nums": [
+      "1969"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[4].cards[1]",
+     "nums": [
+      "2027",
+      "28"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[7].card",
+     "nums": [
+      "1221"
+     ],
+     "hard": false
+    },
+    {
+     "path": "front.hot[7].cards[0]",
+     "nums": [
+      "1221"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.turn.exposure_note",
+     "nums": [
+      "40%",
+      "20"
+     ],
+     "hard": false
+    },
+    {
+     "path": "snap.lead.rule",
+     "nums": [
+      "10%",
+      "0.30",
+      "0.25",
+      "80",
+      "0.10",
+      "0.10"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/brief/editions/2026-12-18.json"
   }
  },
  "summary": {
@@ -710,6 +1410,13 @@
    "bare_hard": 0,
    "ok": true,
    "at": "2026-12-18T08:28+09:00"
+  },
+  "brief-edition:2026-12-18.json": {
+   "total": 80,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-18T09:19+09:00"
   }
  }
 }
