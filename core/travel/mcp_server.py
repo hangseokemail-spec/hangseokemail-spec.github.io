@@ -1018,7 +1018,7 @@ _tries = {}
 ROUTINE_HOWTO = """[여행 코스 요청 <id>] 석스님 「우리 가족 여행 지도」(travel.seoks.app)의 코스 요청 하나를 처리한다. 한국어로만 생각하고 쓰고, 묻지 말고 끝까지 한다.
 1. 아래 [요청 JSON]의 prompt 칸(가족이 다녀온 여행 기록·조건·규칙·출력 형식·숙소)을 그대로 따른다. angles 칸의 다섯 성격마다 코스 한 개씩, 모두 다섯 개를 짜고 다섯 코스끼리 장소가 겹치지 않게 한다. 장소가 지금 영업하는지·운영 시간은 웹 검색으로 확인하고, 확실하지 않은 곳은 넣지 않는다. 좌표는 소수 4자리. Seoks MCP 연결(관광공사 tour_*, 카카오 kakao_place·kakao_route, 행안부 lodging_status)이 있으면 장소 좌표·이동 시간·숙소 확인에 쓴다.
 2. 결과는 JSON 하나: {"id":"<id>","region":"<요청 region>","nights":<요청 nights>,"courses":[{"title":"","area":"","why":"","days":[{"day":1,"stops":[{"name":"","lat":0,"lng":0,"note":"","drive_min":0}]}],"tip":"","stay":"","stays":[{"night":1,"name":"","tour_id":null,"kind":"","addr":"","room":"","why":"","check":"","price":"","lat":0,"lng":0,"url":""}]}, … 5개]}. JSON이 올바른지 스스로 확인한다.
-3. 구글 드라이브 연결로 폴더 「AI/여행 지도/코스 결과」를 search_files로 찾고, create_file로 그 폴더(parentId)에 제목 res_<id>.json, contentMimeType application/json, disableConversionToGoogleType true, textContent에 그 JSON을 올린다. 같은 이름이 이미 있으면 다시 만들지 않는다. 드라이브 연결이 없으면 "드라이브 연결 없음"이라고만 남기고 끝낸다.
+3. 구글 드라이브 연결로 폴더 「AI/여행 지도/코스 결과」를 search_files로 찾고(없으면 「AI」 폴더 아래에 「여행 지도」, 그 아래 「코스 결과」 폴더를 create_file로 만든다), create_file로 그 폴더(parentId)에 제목 res_<id>.json, contentMimeType application/json, disableConversionToGoogleType true, textContent에 그 JSON을 올린다. 같은 이름이 이미 있으면 다시 만들지 않는다. 드라이브 연결이 없으면 "드라이브 연결 없음"이라고만 남기고 끝낸다.
 4. 가족 기록·사진·이름은 결과 파일 말고 다른 곳(깃허브, 메일, 다른 폴더)에 쓰지 않는다. 드라이브 파일은 지우지 않는다. 키·비밀번호는 어디에도 쓰지 않는다. 끝나면 요청 id와 코스 제목만 한 줄로 남긴다."""
 
 

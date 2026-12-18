@@ -227,10 +227,13 @@ def courses_to_drive(src='/var/lib/seoks-travel-courses'):
     up, down = REMOTE + 'AI/여행 지도/저장한 코스', REMOTE + 'AI/여행 지도/코스 결과'
     if not os.path.isdir(src):
         log('코스 폴더 없음'); return
-    mark = os.path.join(src, 'res', '.made')
+    mark = os.path.join(src, 'res', '.made2')   # 폴더를 실제로 만든 뒤에만 표시(12/18 rclone 설정을 못 읽어 실패했는데도 표시되던 것 고침)
     if not os.path.exists(mark):
-        rc('mkdir', up, check=False); rc('mkdir', down, check=False)
-        os.makedirs(os.path.dirname(mark), exist_ok=True); open(mark, 'w').close()
+        a, b = rc('mkdir', up, check=False), rc('mkdir', down, check=False)
+        if a.returncode or b.returncode:
+            log('드라이브 폴더 만들기 실패', (a.stderr + b.stderr).decode(errors='replace')[-200:])
+        else:
+            os.makedirs(os.path.dirname(mark), exist_ok=True); open(mark, 'w').close()
     if any(x.endswith('.json') for x in os.listdir(src)):
         r = rc('copy', src, up, '--max-depth', '1', '--include', '*.json', check=False)
         if r.returncode:

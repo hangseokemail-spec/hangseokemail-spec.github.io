@@ -101,6 +101,7 @@ UMask=0027
 Environment=HOME=/srv/seoks/home
 Nice=10
 TimeoutStartSec=4h
+ExecStartPre=+-/bin/chown seoks:seoks /srv/seoks/home/.config/rclone/rclone.conf
 ExecStart=/usr/bin/python3 -I $HUB/core/travel/server/photo_inbox.py --out $IN
 UEOF
   cat > /etc/systemd/system/seoks-travel-photos.timer <<'UEOF'
@@ -129,6 +130,7 @@ Group=seoks-travel
 UMask=0007
 Environment=HOME=/srv/seoks/home
 TimeoutStartSec=10min
+ExecStartPre=+-/bin/chown seoks:seoks /srv/seoks/home/.config/rclone/rclone.conf
 ExecStart=/usr/bin/python3 -I $HUB/core/travel/server/photo_inbox.py --courses
 UEOF
   cat > /etc/systemd/system/seoks-travel-courses.timer <<'UEOF'
