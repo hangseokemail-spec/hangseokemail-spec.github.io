@@ -360,3 +360,17 @@ button,input,select{font:inherit;color:inherit}
 .shelf u:nth-child(n+7){margin-top:0}
 .shelf u{width:9px;height:8px;border-radius:2px;box-shadow:inset 0 -2px 0 #0002}
 .shelf span{font-size:12px;font-weight:800;color:#7a5a44;white-space:nowrap}
+
+/* 막힘 띠(12/18 협의체 — 시스템 막힘 빨강, 석스님 손 보라, 없으면 초록 한 줄) */
+.blockband{position:absolute;left:12px;right:12px;top:10px;z-index:30;display:grid;gap:4px;pointer-events:none}
+.blockband .brow,.blockband.ok{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:12px;background:#FEF2F2;box-shadow:inset 0 -1px 0 #FCA5A5,0 4px 14px #7f1d1d14;font-size:13px;color:#7f1d1d;line-height:1.25}
+.blockband .bdot{flex:none;width:8px;height:8px;border-radius:50%;background:#EF4444}
+.blockband .brow b{flex:none;font-weight:700}
+.blockband .brow em{flex:none;font-style:normal;font-weight:700;font-size:11px;padding:2px 7px;border-radius:99px;background:#FEE2E2;color:#B91C1C}
+.blockband .btask{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.blockband time{flex:none;font-variant-numeric:tabular-nums;font-weight:700}
+.blockband .brow.me{background:#F5F3FF;box-shadow:inset 0 -1px 0 #C4B5FD,0 4px 14px #4c1d9514;color:#4C1D95}
+.blockband .brow.me .bdot{background:#7C3AED}.blockband .brow.me em{background:#EDE9FE;color:#6D28D9}
+.blockband.ok{justify-self:start;right:auto;min-height:28px;background:#ECFDF5cc;box-shadow:inset 0 -1px 0 #A7F3D0;color:#065F46;font-size:12px}
+.blockband.ok .bdot{background:#10B981}
+.blockband .bmore{justify-self:end;font-size:11px;font-weight:700;color:#7f1d1d;background:#FEF2F2;border-radius:99px;padding:2px 8px}

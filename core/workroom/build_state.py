@@ -17,6 +17,11 @@ from datetime import datetime, timedelta, timezone
 
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(KST)
+STUCK_GRACE_MIN = 10        # 일감 시한을 넘긴 뒤 '멈춤 의심'까지 여유(분) — 오르카 stuck_timeout
+SLOW_CHANNEL_H = 4          # 그록봇 판·뮤즈처럼 사람이 깨우는 통로의 '무소식' 기준(시간)
+STUCK_PAT = re.compile(r'로그인|login|auth|401|403|permission|권한|rclone|quota|한도|rate.?limit', re.I)   # 오르카 stuck_text_patterns
+ME_PAT = re.compile(r'로그인|login|not authenticated|401|비밀번호|승인', re.I)   # 그중 석스님 손이 필요한 것만(나머지는 서버가 다시 시도)
+READY_WHO = {'grok_': 'grok', 'x_hk': 'grok'}   # 아침 준비 점검 칸 → 구성원
 PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼저 맞는 것
     (r'작업실|workroom', 'AI 작업실'), (r'레이더|radar|어닝|earn', '실적 레이더'), (r'석코노미|seokonomy|잡지검토', '석코노미'),
     (r'브리프|brief|풍향|wind|turnpts', '석스 브리프'), (r'nova|노바', 'Nova'), (r'점선면', '점선면 개편'),
@@ -181,14 +186,20 @@ def main():
         if not done_f:
             tmo = int(r.get('timeout_min') or 30)
             stale = t_req and t_req.hour == 0 and t_req.minute == 0  # 날짜만 아는 일감
-            if t_req and not stale and NOW - t_req > timedelta(minutes=tmo * 3):
+            if t_req and not stale and NOW - t_req > timedelta(minutes=tmo + STUCK_GRACE_MIN):   # 오르카 stuck_timeout — 시한+10분(12/18 협의체, 옛 ×3)
                 p['steps'][-1]['s'] = 'stuck'
-                busy(mid, {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname,
-                           'since': t_req.isoformat(timespec='minutes'), 'src': '일감 통로 — 받은 뒤 답이 늦음', 'rid': rid, '_t': t_req})
+                over = int((NOW - t_req).total_seconds() // 60) - tmo
+                busy(mid, {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'why': '멈춤 의심',
+                           'waiting_on': f'시한 {tmo}분을 {over}분 넘김', 'since': t_req.isoformat(timespec='minutes'),
+                           'src': '일감 통로 — 받은 뒤 답이 늦음', 'rid': rid, '_t': t_req})
             else:
                 rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, 'rid': rid, '_t': t_req or NOW}
                 if t_req and not stale:
                     rec['since'] = t_req.isoformat(timespec='minutes')
+                    over = int((NOW - t_req).total_seconds() // 60) - tmo
+                    if over > 0:
+                        rec['late'] = over   # 시한을 넘김(노랑) — +10분이면 위에서 막힘(빨강)
+                    rec['limit'] = tmo
                 busy(mid, rec)
         elif t_done and NOW - t_done < timedelta(minutes=20):
             busy(mid, {'state': 'rest', 'kind': 'rest', 'task': ('못 함(실패) — ' if failed else '방금 끝냄 — ') + title, 'project': pname,
@@ -231,7 +242,8 @@ def main():
         live = [q for q in qs if '답 받음' not in q[2]]
         if live:
             q = live[-1]
-            busy('grok', {'state': 'work', 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
+            late = NOW - gtime(bd) > timedelta(hours=SLOW_CHANNEL_H)
+            busy('grok', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'판에 올린 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}), 'kind': 'research', 'task': q[1].strip(), 'project': proj_of(q[1]),
                           'since': gtime(bd).isoformat(timespec='minutes'), 'src': '그록봇 판 ' + q[0], '_t': gtime(bd),
                           'ask': (re.search(r'^### ' + re.escape(q[0]) + r'.*?\n(.*?)(?=^### |\Z)', openq, re.M | re.S) or [None, ''])[1].strip()[:2000]})
     except Exception:
@@ -243,7 +255,9 @@ def main():
     pend = [k for k in sent if k not in got]
     if pend:
         mt = gtime(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'))
-        busy('muse', {'state': 'work', 'kind': 'write', 'task': pend[-1], 'project': proj_of(pend[-1]),
+        late = NOW - mt > timedelta(hours=SLOW_CHANNEL_H)
+        busy('muse', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'보낸 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}),
+                      'kind': 'write', 'task': pend[-1], 'project': proj_of(pend[-1]),
                       'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})
 
     # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
@@ -273,6 +287,20 @@ def main():
         if d.get('id') and d.get('name'):
             join.append({k: d.get(k) for k in ('id', 'name', 'acct', 'sprite', 'tier', 'wake', 'room', 'at')})
 
+    # 6-1) 아침 준비 점검(core/fresh/ready-<오늘>.json)의 bad·missing — 06:40 점검이 이미 아는 '안 옴'을 그 자리에서 캐릭터에(12/18 협의체 — 그록 6일 사후 인지)
+    rd = load(os.path.join(hub, 'core', 'fresh', f'ready-{NOW:%Y-%m-%d}.json'), {}) or {}
+    for it in rd.get('items') or []:
+        mid = next((v for k, v in READY_WHO.items() if str(it.get('id', '')).startswith(k)), None)
+        if not mid or it.get('status') not in ('bad', 'missing'):
+            continue
+        det = str(it.get('detail') or '')
+        need_me = bool(ME_PAT.search(det))
+        why = '로그인' if need_me else ('연결 실패' if STUCK_PAT.search(det) else '안 옴')
+        busy(mid, {'state': 'wait', 'kind': 'research' if mid == 'grok' else kind_of(it.get('app', '')), 'task': f"마감 {it.get('need_by') or '?'} 지남 — {it.get('app', '')[:40]}",
+                   'project': proj_of(str(it.get('used_by') or '') + ' ' + str(it.get('app') or '')),
+                   'why': why, 'waiting_on': ('석스님 로그인 필요 — ' if need_me else '') + re.sub(r'\[[^\]]*\]\s*', '', det)[:80],
+                   'since': f"{NOW:%Y-%m-%d}T{it.get('need_by') or '06:40'}+09:00", 'src': '아침 준비 점검 ready — ' + str(it.get('id')), '_t': NOW})
+
     # 7) 깨우는 길이 있는 구성원은 지금 하는 일이 없어도 '휴게실 대기'(석스님 12/18 09:42 "가능한 애들이 다 휴게실에서 대기하고 있어야")
     ros = load(os.path.join(hub, 'workroom', 'roster.json'), {}) or {}
     for m in (ros.get('members') or []) + join:
@@ -297,7 +325,11 @@ def main():
     if a.detail:
         add_orders(os.path.dirname(out), members)
     events.sort(key=lambda e: e['at'], reverse=True)
-    state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()),
+    # 막힘 띠 — 지도·숫자 카드가 같은 원천을 쓰도록 사람 기준 한 줄씩(한 건을 두 번 세지 않음)
+    blocked = sorted(({'who': mid, 'task': m.get('task', ''), 'why': m.get('why') or ('석스님 손' if ME_PAT.search(str(m.get('waiting_on', ''))) else '답 기다림'),
+                       'waiting_on': m.get('waiting_on', ''), 'since': m.get('since', '')} for mid, m in members.items() if m.get('state') == 'wait'),
+                     key=lambda b: b['since'] or '')
+    state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()), 'blocked': blocked,
              'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
              'projects': plist, 'members': members, 'events': events[:30], 'join': join}
     body = json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True)

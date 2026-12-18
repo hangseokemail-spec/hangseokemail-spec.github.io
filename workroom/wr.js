@@ -367,19 +367,33 @@ function renderCards() {
   for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
+/* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
+function blockRows(all, steps) {
+  const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
+  const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: c.m.name, me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
+  for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: chars[x.who]?.m.name || x.who || '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
+  rows.sort((a, b) => (b.me - a.me) || String(a.t).localeCompare(String(b.t)));
+  const el = $('#blockband');
+  if (el) {
+    el.classList.toggle('ok', !rows.length);
+    el.innerHTML = !rows.length ? '<span class="bdot"></span><b>막힌 것 없음</b>' : rows.slice(0, 3).map(r => `<div class="brow${r.me ? ' me' : ''}"><span class="bdot"></span><b>${esc(r.name)}</b><em>${esc(r.why)}</em><span class="btask">${esc(r.task)}${r.note ? ' · ' + esc(r.note) : ''}</span><time>${esc(ago(r.t))}</time></div>`).join('') + (rows.length > 3 ? `<div class="bmore">외 ${rows.length - 3}건</div>` : '');
+  }
+  return rows;
+}
 /* 오른쪽 한눈판 — 첫 시안의 숫자 카드·네 칸 판·작업실 대화 */
 function renderSide() {
   const all = REAL(), cnt = f => all.filter(f).length;
   const P = (data?.projects || []).filter(p => tab === 'all' || p.id === tab);
   const steps = P.flatMap(p => p.steps.map(x => ({ ...x, pj: p.name })));
   const done = steps.filter(x => x.s === 'done').length;
-  const stuck = steps.filter(x => x.s === 'stuck').length;
+  const stuck = steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait')).length;   // 사람이 이미 wait이면 두 번 세지 않음(12/18 협의체)
   const longW = Math.max(0, ...all.map(c => waitMin(c.st)));
+  const band = blockRows(all, steps);
   $('#nums').innerHTML = [
     ['w', cnt(c => ['work', 'deliver'].includes(c.st.state)), '일 중'],
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', cnt(c => c.st.state === 'wait') + stuck, longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
+    ['x', band.length, longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
     ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '끝'],
   ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 4 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
@@ -614,7 +628,7 @@ const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
 function fresh(st) {
   const lim = st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240 : STALE[st.state];   // 세션 보고는 자동 고리가 5분마다 살아 있음을 보내므로 30분
   const t = st.last || st.since;
-  if (!lim || !t || data?.source === 'demo') return st;
+  if (!lim || !t || data?.source === 'demo' || (st.state === 'wait' && st.why)) return st;   // 순서 코드가 잡은 막힘(why)은 저절로 휴게실로 보내지 않음(12/18 협의체)
   const min = (Date.now() - new Date(t)) / 60000;
   return min > lim ? { ...st, state: 'rest', kind: 'rest', live: false, task: '소식 끊김 — 휴게실로 (' + (st.task || '') + ')', since: t } : st;
 }
