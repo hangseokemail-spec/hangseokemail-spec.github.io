@@ -78,30 +78,18 @@ jobs:
         run: |
           [ "$HAS_CF" = "true" ] || { echo "::warning::CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID 비밀값이 아직 없음 — 배포 건너뜀(서버 gh-secret-put 대기)"; echo "SKIP=1" >> "$GITHUB_ENV"; }
           [ -n "$SRC_TOKEN" ] || echo "::warning::SRC_TOKEN 없음 — 비공개 원천 저장소는 못 받음"
-      - name: 바뀐 것 살피기
-        if: env.SKIP != '1'
-        id: diff
-        run: |
-          set -u
-          tok="${SRC_TOKEN:-${{ github.token }}}"
-          cur='{'
-          for spec in "hangseokemail-spec.github.io:main" news:HEAD seoks:HEAD top100:HEAD top100:data guru13f:HEAD nova:HEAD bioinfo-manual:HEAD ai-manual:HEAD gyeol:HEAD omok:HEAD "hangseokemail-spec.github.io:stock-kr"; do
-            r="${spec%%:*}"; b="${spec##*:}"
-            ref="refs/heads/$b"; [ "$b" = HEAD ] && ref=HEAD
-            sha=$(git ls-remote "https://x-access-token:${tok}@github.com/hangseokemail-spec/${r}.git" "$ref" 2>/dev/null | head -1 | cut -c1-12)
-            cur="${cur}\"${r}@${b}\":\"${sha:-?}\","
-          done
-          cur="${cur%,}}"
-          echo "$cur" > "$RUNNER_TEMP/cur.json"
-          old=$(curl -sf -H 'Cache-Control: no-cache' "https://seoks.app/deploy-stamp.json?t=$(date +%s)" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin).get("src",{}),sort_keys=True))' 2>/dev/null || echo none)
-          now=$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])),sort_keys=True))' "$RUNNER_TEMP/cur.json")
-          echo "지금: $now"; echo "배포된 것: $old"
-          if [ "${{ github.event_name }}" = schedule ] && [ "$now" = "$old" ]; then echo "바뀐 것 없음 — 건너뜀"; echo "SKIP=1" >> "$GITHUB_ENV"; fi
       - uses: actions/checkout@v4
         if: env.SKIP != '1'
         with:
           fetch-depth: 1
           path: hub
+      - name: 바뀐 것 살피기(core/tools/deploy_standby.py — 배포 3중 길 1순위)
+        if: env.SKIP != '1'
+        run: |
+          set +e
+          GITHUB_TOKEN="${SRC_TOKEN:-${{ github.token }}}" python3 hub/core/tools/deploy_standby.py due --tier actions --grace 0 --state "$RUNNER_TEMP" --cur-out "$RUNNER_TEMP/cur.json"
+          rc=$?
+          if [ "${{ github.event_name }}" = schedule ] && [ "$rc" = 0 ]; then echo "SKIP=1" >> "$GITHUB_ENV"; fi
       - uses: actions/setup-node@v4
         if: env.SKIP != '1'
         with:

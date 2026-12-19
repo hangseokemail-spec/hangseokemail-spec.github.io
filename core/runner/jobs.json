@@ -3280,14 +3280,112 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 7,
    "cron": [
-    "47 6 * * 2-6",
-    "2 7 * * 2-6",
-    "32 8 * * 2-6",
-    "32 7 * * 6",
-    "17 13 * * *",
-    "17 22 * * *"
+    "*/10 * * * *"
    ],
    "late_ok_min": 30,
+   "min_gap_min": 5,
+   "max_per_day": 110,
+   "max_per_day_why": "12/2 30 → 60: 11:33에 하루 한도 30을 다 써서 오후 푸시(Picker 수정 등)가 seoks.app에 안 나갔음(선생님 '하나도 안 바뀜'). 한 번 50초·메모리 300MB 안팎이라 60이어도 부담 작음 · 12/19 60 → 110: 12/14~16 기록을 다시 돌려 보니 화면·자료를 나누면 하루 59~83번이면 되고, 110은 넘침 막기용",
+   "checkouts": [
+    {
+     "repo": "news",
+     "link": "{tmp}/src/news"
+    },
+    {
+     "repo": "seoks",
+     "link": "{tmp}/src/seoks"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/src/top100"
+    },
+    {
+     "repo": "top100",
+     "branch": "data",
+     "link": "{tmp}/src/top100-data"
+    },
+    {
+     "repo": "guru13f",
+     "link": "{tmp}/src/guru13f"
+    },
+    {
+     "repo": "nova",
+     "link": "{tmp}/src/nova"
+    },
+    {
+     "repo": "bioinfo-manual",
+     "link": "{tmp}/src/bioinfo-manual"
+    },
+    {
+     "repo": "ai-manual",
+     "link": "{tmp}/src/ai-manual"
+    },
+    {
+     "repo": "gyeol",
+     "link": "{tmp}/src/gyeol"
+    },
+    {
+     "repo": "omok",
+     "link": "{tmp}/src/omok"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "branch": "stock-kr",
+     "link": "{tmp}/src/stock-kr"
+    }
+   ],
+   "env": [
+    "CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_ACCOUNT_ID"
+   ],
+   "cmd": [
+    "set -o pipefail; python3 core/tools/deploy_cf.py --hub . --src \"$RUNNER_TMP/src\" --env <(printf \"CLOUDFLARE_API_TOKEN=%s\\nCLOUDFLARE_ACCOUNT_ID=%s\\n\" \"$CLOUDFLARE_API_TOKEN\" \"$CLOUDFLARE_ACCOUNT_ID\") | tee \"$RUNNER_TMP/deploy.txt\"",
+    "grep -q \"빠진 저장소 없음\" \"$RUNNER_TMP/deploy.txt\" || { echo \"빠진 저장소가 있음\"; exit 1; }",
+    "sleep 20; for p in / /news/ /seoks/ /desk/ /chart/ /brief/ /shelf/ /chart/view /stock/; do c=$(curl -sL -o /dev/null -w \"%{http_code}\" \"https://seoks.app$p\"); [ \"$c\" = 200 ] || { echo \"주소 $p → $c\"; exit 1; }; done; echo \"배포 확인 200\""
+   ],
+   "timeout_min": 45,
+   "timeout_why": "12/19 12시 서버 CPU 크레딧 바닥(steal 83%) — 평소 50초인 배포가 20분을 넘겨 두 번 잘림. 크레딧 돌아오면 20으로 되돌려도 됨(워크 스페이스 구축)",
+   "fail_reply_after": 1,
+   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽) · 정시 창(fast_watch, O-hq-액션서버 11/29): 그 10분 동안은 그 저장소를 30초마다(:05·:35) 보고 바뀌면 간격·하루 횟수 한도 없이 바로 배포 — 평소 감시 주기는 그대로",
+   "need_1201": "꼭(화면)",
+   "mem_measured": "모으기 174MB(1초) + wrangler 직접 부르기 RSS 198MB·묶음 166MB(인증 단계까지 — 올리기 단계는 못 잼, npx로 부르면 묶음 308~750MB)",
+   "where": "server",
+   "cloud_candidate": "wrangler 200~400MB, Cloudflare API는 클라우드에서도 닿음(키는 seoks-ledger) — 게임 시간 350M 한도에 아슬아슬",
+   "mem_mb": 200,
+   "mem_src": "잼 wrangler RSS 198MB",
+   "closed_note": "bios 뺌(2026-11-29 바이오스 폐간 — 지난 호 주소 /bios/는 deploy_cf.py CLOSED가 홈으로 302, O-hq-바이오스폐간-2)",
+   "check_note": "12/8 전환(wip/brief-switch): /brief/ 점검 더함. /desk/ /news/ /seoks/ /chart/는 deploy_cf.py MOVED 넘김 쪽(200)이라 그대로 통과. /shelf/·/seokonomy/는 화면이 선 뒤 더함",
+   "commit": [
+    {
+     "paths": [
+      "core/signal/hq/inbox"
+     ],
+     "message": "배포 뒤 레이더 API 확인 편지 {kst_date} {kst_hm}(서버 deploy-site)"
+    }
+   ],
+   "own_clone": "deploy",
+   "light_if": {
+    "big_busy_min": 5,
+    "stale_min": 60,
+    "free_mb": 900
+   },
+   "own_clone_why": "12/19 B(배포 4시간 멈춤 재발 막기): 허브를 배포만 쓰는 사본으로 — 긴 작업이 허브 저장소를 쥐어도 배포가 안 막힘. light_if = 큰 자리가 5분 넘게(반영 속도 일감에서 20→5) 막혔거나 마지막 성공이 60분 지났고 남은 메모리가 900MB 이상이면 작은 자리에서 돎(그동안 큰 자리는 200MB 이상 작업을 새로 시작 안 함)",
+   "skip_if": "python3 core/tools/deploy_standby.py due --tier server --grace 25 --state \"$RUNNER_ROOT/state\"",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_if_pre": true,
+   "log_skip": false,
+   "env_opt": [
+    "GITHUB_TOKEN"
+   ],
+   "standby_note": "12/20 배포 3중 길 2순위(석스님 \"어디 하나 막히면 다른쪽이 뚫어주지\"): 10분마다 seoks.app/deploy-stamp.json과 저장소 커밋을 비교해, 안 나간 변화가 25분 넘게 남아 있을 때만(=Actions가 막힘) 예전처럼 배포. 감시·정시 창은 deploy-kick으로 옮김. 3순위 집 PC는 core/home(B 일감 20261220-0730-배포-3순위-집PC)."
+  },
+  {
+   "name": "deploy-kick",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 8,
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -3443,9 +3541,6 @@
      "why": "국내 개별 종목 시세 갈래(kr-stocks-daily·fill이 올림) → seoks.app /stock/data/kr/ — 2026-12-03 O-stock-국내개별주"
     }
    ],
-   "min_gap_min": 5,
-   "max_per_day": 110,
-   "max_per_day_why": "12/2 30 → 60: 11:33에 하루 한도 30을 다 써서 오후 푸시(Picker 수정 등)가 seoks.app에 안 나갔음(선생님 '하나도 안 바뀜'). 한 번 50초·메모리 300MB 안팎이라 60이어도 부담 작음 · 12/19 60 → 110: 12/14~16 기록을 다시 돌려 보니 화면·자료를 나누면 하루 59~83번이면 되고, 110은 넘침 막기용",
    "fast_watch": [
     {
      "repo": "seoks",
@@ -3493,92 +3588,20 @@
      "why": "석코노미 일 06:57 seokonomy-release 공개 커밋 → 07:00 공개(12/12 석스님 — 토 10:00에서 일 07:00으로, 12/13 첫 호부터)"
     }
    ],
-   "checkouts": [
-    {
-     "repo": "news",
-     "link": "{tmp}/src/news"
-    },
-    {
-     "repo": "seoks",
-     "link": "{tmp}/src/seoks"
-    },
-    {
-     "repo": "top100",
-     "link": "{tmp}/src/top100"
-    },
-    {
-     "repo": "top100",
-     "branch": "data",
-     "link": "{tmp}/src/top100-data"
-    },
-    {
-     "repo": "guru13f",
-     "link": "{tmp}/src/guru13f"
-    },
-    {
-     "repo": "nova",
-     "link": "{tmp}/src/nova"
-    },
-    {
-     "repo": "bioinfo-manual",
-     "link": "{tmp}/src/bioinfo-manual"
-    },
-    {
-     "repo": "ai-manual",
-     "link": "{tmp}/src/ai-manual"
-    },
-    {
-     "repo": "gyeol",
-     "link": "{tmp}/src/gyeol"
-    },
-    {
-     "repo": "omok",
-     "link": "{tmp}/src/omok"
-    },
-    {
-     "repo": "hangseokemail-spec.github.io",
-     "branch": "stock-kr",
-     "link": "{tmp}/src/stock-kr"
-    }
-   ],
-   "env": [
-    "CLOUDFLARE_API_TOKEN",
-    "CLOUDFLARE_ACCOUNT_ID"
+   "min_gap_min": 2,
+   "env_opt": [
+    "GITHUB_TOKEN"
    ],
    "cmd": [
-    "set -o pipefail; python3 core/tools/deploy_cf.py --hub . --src \"$RUNNER_TMP/src\" --env <(printf \"CLOUDFLARE_API_TOKEN=%s\\nCLOUDFLARE_ACCOUNT_ID=%s\\n\" \"$CLOUDFLARE_API_TOKEN\" \"$CLOUDFLARE_ACCOUNT_ID\") | tee \"$RUNNER_TMP/deploy.txt\"",
-    "grep -q \"빠진 저장소 없음\" \"$RUNNER_TMP/deploy.txt\" || { echo \"빠진 저장소가 있음\"; exit 1; }",
-    "sleep 20; for p in / /news/ /seoks/ /desk/ /chart/ /brief/ /shelf/ /chart/view /stock/; do c=$(curl -sL -o /dev/null -w \"%{http_code}\" \"https://seoks.app$p\"); [ \"$c\" = 200 ] || { echo \"주소 $p → $c\"; exit 1; }; done; echo \"배포 확인 200\""
+    "python3 core/tools/deploy_standby.py kick"
    ],
-   "timeout_min": 45,
-   "timeout_why": "12/19 12시 서버 CPU 크레딧 바닥(steal 83%) — 평소 50초인 배포가 20분을 넘겨 두 번 잘림. 크레딧 돌아오면 20으로 되돌려도 됨(워크 스페이스 구축)",
-   "fail_reply_after": 1,
-   "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽) · 정시 창(fast_watch, O-hq-액션서버 11/29): 그 10분 동안은 그 저장소를 30초마다(:05·:35) 보고 바뀌면 간격·하루 횟수 한도 없이 바로 배포 — 평소 감시 주기는 그대로",
-   "need_1201": "꼭(화면)",
-   "mem_measured": "모으기 174MB(1초) + wrangler 직접 부르기 RSS 198MB·묶음 166MB(인증 단계까지 — 올리기 단계는 못 잼, npx로 부르면 묶음 308~750MB)",
+   "timeout_min": 2,
+   "nice": 10,
    "where": "server",
-   "cloud_candidate": "wrangler 200~400MB, Cloudflare API는 클라우드에서도 닿음(키는 seoks-ledger) — 게임 시간 350M 한도에 아슬아슬",
-   "mem_mb": 200,
-   "mem_src": "잼 wrangler RSS 198MB",
-   "closed_note": "bios 뺌(2026-11-29 바이오스 폐간 — 지난 호 주소 /bios/는 deploy_cf.py CLOSED가 홈으로 302, O-hq-바이오스폐간-2)",
-   "check_note": "12/8 전환(wip/brief-switch): /brief/ 점검 더함. /desk/ /news/ /seoks/ /chart/는 deploy_cf.py MOVED 넘김 쪽(200)이라 그대로 통과. /shelf/·/seokonomy/는 화면이 선 뒤 더함",
-   "once": "2026-12-09T14:48",
-   "once_until": "2026-12-09T16:18",
-   "commit": [
-    {
-     "paths": [
-      "core/signal/hq/inbox"
-     ],
-     "message": "배포 뒤 레이더 API 확인 편지 {kst_date} {kst_hm}(서버 deploy-site)"
-    }
-   ],
-   "own_clone": "deploy",
-   "light_if": {
-    "big_busy_min": 5,
-    "stale_min": 60,
-    "free_mb": 900
-   },
-   "own_clone_why": "12/19 B(배포 4시간 멈춤 재발 막기): 허브를 배포만 쓰는 사본으로 — 긴 작업이 허브 저장소를 쥐어도 배포가 안 막힘. light_if = 큰 자리가 5분 넘게(반영 속도 일감에서 20→5) 막혔거나 마지막 성공이 60분 지났고 남은 메모리가 900MB 이상이면 작은 자리에서 돎(그동안 큰 자리는 200MB 이상 작업을 새로 시작 안 함)"
+   "mem_mb": 15,
+   "mem_src": "추정(표준 라이브러리, API 한 번)",
+   "log_skip": false,
+   "note": "12/20 석스님 \"서버쪽 배포 작업을 1순위 깃허브 액션으로 하고 2,3순위는 이 PC나 AWS 서버로\" — 옛 deploy-site의 감시(watch)·정시 창(fast_watch)을 그대로 두고, 바뀌면 무거운 배포 대신 Actions(.github/workflows/deploy-site.yml)에 repository_dispatch 한 번만 보냄. 실제 배포는 1순위 Actions, Actions가 25분 안에 못 내보내면 deploy-site(2순위 서버)가 이어받음 — core/tools/deploy_standby.py"
   },
   {
    "name": "deploy-watch",

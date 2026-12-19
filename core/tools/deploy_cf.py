@@ -102,6 +102,29 @@ def apply_moved(site):
     return done, skipped
 
 
+def write_stamp(site, hub, src):
+    """12/20 배포 3중 길(core/tools/deploy_standby.py): seoks.app/deploy-stamp.json = 이 배포에 실린 저장소별 커밋.
+    Actions가 미리 hub/deploy-stamp.json을 두었으면(ls-remote 기준) 그것을 그대로 쓰고, 없으면(서버·집 PC) 받은 사본에서 읽는다."""
+    import datetime as dt, json
+    out = os.path.join(site, 'deploy-stamp.json')
+    if os.path.exists(os.path.join(hub, 'deploy-stamp.json')):   # 주소 바꾸기(rewrite)가 키 이름을 바꾸지 않게 원본으로 다시 덮음
+        shutil.copy2(os.path.join(hub, 'deploy-stamp.json'), out)
+        return
+    def head(d):
+        try:
+            return subprocess.run(['git', '-C', d, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20).stdout.strip()[:12] or '?'
+        except Exception:
+            return '?'
+    dirs = {'hangseokemail-spec.github.io@main': hub, 'top100@data': os.path.join(src, 'top100-data'),
+            'hangseokemail-spec.github.io@stock-kr': os.path.join(src, 'stock-kr')}
+    for n in ('news', 'seoks', 'top100', 'guru13f', 'nova', 'bioinfo-manual', 'ai-manual', 'gyeol', 'omok'):
+        dirs[f'{n}@HEAD'] = os.path.join(src, n)
+    by = os.environ.get('DEPLOY_BY') or ('home' if os.environ.get('RUNNER_WHERE') == 'home' else 'server')
+    kst = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds')
+    with open(out, 'w', encoding='utf-8') as f:
+        json.dump({'at': kst, 'by': by, 'src': {k: head(d) if os.path.isdir(d) else '?' for k, d in dirs.items()}}, f, ensure_ascii=False)
+
+
 def copy_tree(src, dst):
     for root, dirs, files in os.walk(src):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
@@ -234,6 +257,7 @@ def build_and_deploy(a, site, tmpdirs):
     mv, mv_skip = apply_moved(site)
     print('옛 주소 넘김: ' + ('; '.join(mv) if mv else '없음') + (' · 건너뜀: ' + '; '.join(mv_skip) if mv_skip else ''))
     changed = rewrite(site)
+    write_stamp(site, a.hub, a.src)
     nfiles = sum(len(fs) for _, _, fs in os.walk(site))
     print(f'모음: {site} · 파일 {nfiles}개 · 주소 바꾼 파일 {changed}개 · 빠진 저장소 {missing or "없음"}')
     if a.dry:
