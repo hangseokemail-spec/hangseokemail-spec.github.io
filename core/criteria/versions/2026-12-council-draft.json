@@ -1,0 +1,1005 @@
+{
+ "version": "2026-12-council-draft",
+ "status": "draft — 12/20 전략실 검토 후 확정",
+ "made": "2026-12-19T16:50+09:00",
+ "source": "core/council/2026-12-19-speed/final.md",
+ "asof": "2026-12-18",
+ "note": "공개 허브. 보유·비중·계좌 없음. 종목은 후보 표시일 뿐 권유 아님.",
+ "objective": {
+  "trend_first": true,
+  "dd_target": -0.15,
+  "dd_cap": -0.2,
+  "score_order": [
+   "max_dd_within_cap_ratio",
+   "return_cost_vs_hold",
+   "return"
+  ]
+ },
+ "layers": {
+  "safety": "자산별 기계식 출구",
+  "probability": "추세 끝 확률 → 크기·거부권만",
+  "shadow": "미검증 재료 사전 등록·채점"
+ },
+ "safety_exit": {
+  "assets": [
+   "QQQ",
+   "SMH"
+  ],
+  "trim": {
+   "rule": "close <= close[t-10]*0.97",
+   "action": "next_close sell 100% of asset sleeve",
+   "to": "short_treasury_sleeve"
+  },
+  "reenter": {
+   "rule": "close > max(close[t-20..t-1])",
+   "action": "next_close buy back",
+   "half_if": "close < sma200 (SMH)"
+  },
+  "dial": {
+   "semis_share_options": {
+    "30": {
+     "dd_5y": -14.9,
+     "cost_pp_5y_2y_1y": [
+      6.5,
+      7.6,
+      9.6
+     ]
+    },
+    "50": {
+     "dd_5y": -16.6,
+     "dd_2021_24": -19.9,
+     "cost_pp_5y_2y_1y": [
+      9.7,
+      10.8,
+      14.1
+     ],
+     "requires": "sma200 half gate"
+    }
+   },
+   "proposed": 30
+  },
+  "verified": "bt/chair_etf_mix3.py, bt/dd_score.py"
+ },
+ "detectors": [
+  {
+   "id": "rebound_after_drop",
+   "status": "action",
+   "calc": "theme_idx min(close/max20-1) <= -0.10 within 5d AND (r1 or r2) > 1.5*mean(|r|,20)",
+   "false_alarm": {
+    "5y": 0.25,
+    "1y": 0.34,
+    "3m": 0.46
+   },
+   "edge_10d_pp": {
+    "in": 1.0,
+    "out": 0.4
+   }
+  },
+  {
+   "id": "semis_rs_break",
+   "status": "probability",
+   "calc": "(SMH/SPY)[t]/(SMH/SPY)[t-10]-1 <= -0.04",
+   "lead_days": 12
+  },
+  {
+   "id": "defensive_rotation",
+   "status": "probability",
+   "calc": "mean(XLP,XLU)/SPY 10d change >= +0.02",
+   "lead_days": 17
+  },
+  {
+   "id": "qqq_stage_alarm",
+   "status": "alarm",
+   "signals": [
+    "IEF 10d <= -1.5%",
+    "QQQ/sma50-1 >= 7%",
+    "defensive vs SPY 10d >= +2%",
+    "SMH/SPY 10d <= -4%",
+    "VIX > 20"
+   ],
+   "stage1_if": ">=2 → stop new buys",
+   "release": "<=1 for 3d"
+  },
+  {
+   "id": "breadth_flip",
+   "status": "display"
+  },
+  {
+   "id": "rs_bottom_turn",
+   "status": "display"
+  },
+  {
+   "id": "turnover_1.5x",
+   "status": "display"
+  },
+  {
+   "id": "intraday_30m_dot",
+   "status": "shadow"
+  },
+  {
+   "id": "vix9d_vix_ge_1",
+   "status": "shadow"
+  }
+ ],
+ "trend_end_prob": {
+  "event": "200d-rising stock/theme -10% from high",
+  "end_def": "-25% before new high within 120d",
+  "p_by_alarms": {
+   "0": 0.3,
+   "1": 0.35,
+   "2": 0.45
+  },
+  "add_unverified": {
+   "breadth_lt_45": 0.05,
+   "est_rev_down": 0.1,
+   "active_etf_outflow_or_13f_cut": 0.05,
+   "sentiment_extreme": 0.05
+  },
+  "use": "size multiplier & veto only",
+  "kill_if": "300 events: alarms=2 end rate < 40%",
+  "verified": "bt/chair_wave.py"
+ },
+ "themes": {
+  "books": [
+   "급락 뒤 반등",
+   "저항 돌파",
+   "이벤트 충격",
+   "자금 이탈",
+   "순환매 유입"
+  ],
+  "rebound": {
+   "size": "0.10~0.20 of market ETF sleeve",
+   "funding": [
+    "QQQ",
+    "SPY"
+   ],
+   "exit": [
+    "10d time stop",
+    "+8% half",
+    "theme 10d -3% all"
+   ]
+  },
+  "breakout": {
+   "entry": "next close",
+   "confirm_2d_if": "SPY 20d realized vol > 25",
+   "exit": "close below breakout line → half"
+  },
+  "event": {
+   "action": "stage1 alarm",
+   "sell": "by safety_exit only"
+  },
+  "outflow": {
+   "action": "safety_exit trim, high beta_dn first"
+  },
+  "rotation": {
+   "status": "shadow",
+   "calc": "RS 60~120d top4 themes biweekly"
+  },
+  "candidate_score": {
+   "rebound": "rank beta_up",
+   "trim": "rank beta_dn",
+   "breakout": "rank 2d rel strength",
+   "size": "unit / beta60 (clip 0.3~1.5)",
+   "note": "지렛대 순서이지 알파 아님"
+  },
+  "dip_add": {
+   "status": "shadow",
+   "need": [
+    "p_end<=0.35",
+    "close>sma200",
+    "non-chart plus>=1 (est up | active ETF add | short drop)",
+    "veto off",
+    "rebound detector on"
+   ],
+   "size": "1/3 of plan ÷ beta, before reentry price",
+   "funding": "new cash or market ETF sleeve",
+   "stop": "close < last swing low",
+   "judge_after": "~3700 shadow events"
+  }
+ },
+ "mood": {
+  "go": "safety=hold & alarms 0 & stage<=1",
+  "trim": "safety trim on any asset",
+  "wait": "stage1 or alarms>=1 → no new buys, size ×0.5",
+  "lock": "both assets trimmed & stage score 4"
+ },
+ "news_weights": {
+  "order": [
+   "켜진 감지기 테마",
+   "대기 후보·보유 관련",
+   "발동 조건까지 가까운 소식",
+   "실적·정책 이벤트",
+   "이익 추정 수정",
+   "그 밖 읽을거리(접기)"
+  ],
+  "weights": [
+   30,
+   25,
+   20,
+   15,
+   10,
+   0
+  ]
+ },
+ "exits": {
+  "first_to_trim": "beta_dn top within theme",
+  "stage2": "asset 10d -3% → all",
+  "stage3_lock": "QQQ -11% from 20d high & VIX>35 → no further selling"
+ },
+ "port_weights": {
+  "trend_gate": 35,
+  "size_beta": 20,
+  "semis_rs_break": 10,
+  "defensive_rotation": 5,
+  "est_revision": 15,
+  "peg": 8,
+  "rev_growth": 5,
+  "breadth": 2,
+  "shadow_only": 0
+ },
+ "proof": {
+  "shadow_ledger": "core/criteria/shadow/",
+  "luck_thresholds": {
+   "hit_+5pp": 3700,
+   "hit_+3pp": 10400,
+   "brier_0.002": 490
+  },
+  "mistake_repeat_agenda": 3
+ },
+ "ops": {
+  "daily_calc": "06:05 KST",
+  "order_sheet": "06:10 KST only on state change",
+  "weekly": [
+   "토 07:37 재료",
+   "일 08:43 결정(후보·크기·다이얼만)"
+  ],
+  "monthly_recalib": "forward test, both periods same sign"
+ },
+ "watchlist": [
+  {
+   "theme": "네트워크칩",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등"
+   ],
+   "d5": 17.9,
+   "d20": 13.0,
+   "from_high20": -0.7,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "AI 연산칩",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 16.1,
+   "d20": 4.4,
+   "from_high20": 0.0,
+   "rebound_top": [
+    {
+     "ticker": "ARM",
+     "score": 100,
+     "beta_up": 1.33,
+     "beta_dn": 1.11
+    },
+    {
+     "ticker": "NVDA",
+     "score": 67,
+     "beta_up": 1.13,
+     "beta_dn": 0.81
+    },
+    {
+     "ticker": "AMD",
+     "score": 33,
+     "beta_up": 0.86,
+     "beta_dn": 1.31
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "AMD",
+     "score": 83
+    },
+    {
+     "ticker": "QCOM",
+     "score": 83
+    },
+    {
+     "ticker": "NVDA",
+     "score": 33
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "AMD",
+     "score": 100,
+     "beta_dn": 1.31
+    },
+    {
+     "ticker": "ARM",
+     "score": 67,
+     "beta_dn": 1.11
+    },
+    {
+     "ticker": "NVDA",
+     "score": 33,
+     "beta_dn": 0.81
+    }
+   ]
+  },
+  {
+   "theme": "AI 서버·냉각",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 14.8,
+   "d20": 8.5,
+   "from_high20": -2.9,
+   "rebound_top": [
+    {
+     "ticker": "DELL",
+     "score": 100,
+     "beta_up": 1.35,
+     "beta_dn": 1.06
+    },
+    {
+     "ticker": "HPE",
+     "score": 67,
+     "beta_up": 1.02,
+     "beta_dn": 1.13
+    },
+    {
+     "ticker": "FIX",
+     "score": 33,
+     "beta_up": 0.74,
+     "beta_dn": 0.87
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "HPE",
+     "score": 100
+    },
+    {
+     "ticker": "DELL",
+     "score": 67
+    },
+    {
+     "ticker": "FIX",
+     "score": 33
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "VRT",
+     "score": 100,
+     "beta_dn": 1.2
+    },
+    {
+     "ticker": "HPE",
+     "score": 67,
+     "beta_dn": 1.13
+    },
+    {
+     "ticker": "DELL",
+     "score": 33,
+     "beta_dn": 1.06
+    }
+   ]
+  },
+  {
+   "theme": "메모리·저장",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 12.8,
+   "d20": 13.1,
+   "from_high20": -5.0,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "전력·원전",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 11.1,
+   "d20": 5.5,
+   "from_high20": -5.4,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "아날로그칩",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 10.3,
+   "d20": 5.9,
+   "from_high20": 0.0,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "고변동 성장",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 7.6,
+   "d20": 4.0,
+   "from_high20": -5.5,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "반도체 장비",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 7.5,
+   "d20": 1.7,
+   "from_high20": -2.0,
+   "rebound_top": [
+    {
+     "ticker": "LRCX",
+     "score": 100,
+     "beta_up": 1.31,
+     "beta_dn": 1.13
+    },
+    {
+     "ticker": "AMAT",
+     "score": 67,
+     "beta_up": 1.13,
+     "beta_dn": 0.98
+    },
+    {
+     "ticker": "KLAC",
+     "score": 33,
+     "beta_up": 0.93,
+     "beta_dn": 1.11
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "ASML",
+     "score": 100
+    },
+    {
+     "ticker": "LRCX",
+     "score": 50
+    },
+    {
+     "ticker": "KLAC",
+     "score": 50
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "LRCX",
+     "score": 100,
+     "beta_dn": 1.13
+    },
+    {
+     "ticker": "KLAC",
+     "score": 67,
+     "beta_dn": 1.11
+    },
+    {
+     "ticker": "AMAT",
+     "score": 33,
+     "beta_dn": 0.98
+    }
+   ]
+  },
+  {
+   "theme": "파운드리",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 7.2,
+   "d20": 3.1,
+   "from_high20": -6.3,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "금융",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등",
+    "폭 뒤집힘"
+   ],
+   "d5": 2.7,
+   "d20": -2.4,
+   "from_high20": -4.2,
+   "rebound_top": [
+    {
+     "ticker": "BLK",
+     "score": 100,
+     "beta_up": 1.35,
+     "beta_dn": 0.83
+    },
+    {
+     "ticker": "MS",
+     "score": 88,
+     "beta_up": 1.26,
+     "beta_dn": 1.25
+    },
+    {
+     "ticker": "GS",
+     "score": 75,
+     "beta_up": 1.18,
+     "beta_dn": 1.3
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "BLK",
+     "score": 100
+    },
+    {
+     "ticker": "JPM",
+     "score": 81
+    },
+    {
+     "ticker": "SCHW",
+     "score": 81
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "GS",
+     "score": 100,
+     "beta_dn": 1.3
+    },
+    {
+     "ticker": "MS",
+     "score": 88,
+     "beta_dn": 1.25
+    },
+    {
+     "ticker": "C",
+     "score": 75,
+     "beta_dn": 1.15
+    }
+   ]
+  },
+  {
+   "theme": "에너지",
+   "scene": "급락 뒤 반등 중",
+   "detectors_on": [
+    "급락 뒤 반등"
+   ],
+   "d5": 1.8,
+   "d20": -0.7,
+   "from_high20": -6.0,
+   "rebound_top": [
+    {
+     "ticker": "XOM",
+     "score": 100,
+     "beta_up": 1.1,
+     "beta_dn": 1.01
+    },
+    {
+     "ticker": "COP",
+     "score": 67,
+     "beta_up": 1.02,
+     "beta_dn": 1.1
+    },
+    {
+     "ticker": "CVX",
+     "score": 33,
+     "beta_up": 0.96,
+     "beta_dn": 0.97
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "CVX",
+     "score": 67
+    },
+    {
+     "ticker": "COP",
+     "score": 67
+    },
+    {
+     "ticker": "WMB",
+     "score": 50
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "COP",
+     "score": 100,
+     "beta_dn": 1.1
+    },
+    {
+     "ticker": "WMB",
+     "score": 67,
+     "beta_dn": 1.02
+    },
+    {
+     "ticker": "XOM",
+     "score": 33,
+     "beta_dn": 1.01
+    }
+   ]
+  },
+  {
+   "theme": "사이버보안",
+   "scene": "고점 근처(돌파 대기)",
+   "detectors_on": [],
+   "d5": 13.0,
+   "d20": 25.8,
+   "from_high20": -0.1,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "금리 민감",
+   "scene": "고점 근처(돌파 대기)",
+   "detectors_on": [],
+   "d5": 3.1,
+   "d20": 3.4,
+   "from_high20": 0.0,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  },
+  {
+   "theme": "광·네트워크장비",
+   "scene": "조용",
+   "detectors_on": [],
+   "d5": 14.6,
+   "d20": 20.7,
+   "from_high20": 0.0,
+   "rebound_top": [
+    {
+     "ticker": "LITE",
+     "score": 100,
+     "beta_up": 1.46,
+     "beta_dn": 1.48
+    },
+    {
+     "ticker": "GLW",
+     "score": 75,
+     "beta_up": 1.11,
+     "beta_dn": 1.07
+    },
+    {
+     "ticker": "APH",
+     "score": 50,
+     "beta_up": 0.69,
+     "beta_dn": 0.74
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "ANET",
+     "score": 88
+    },
+    {
+     "ticker": "CSCO",
+     "score": 75
+    },
+    {
+     "ticker": "APH",
+     "score": 62
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "LITE",
+     "score": 100,
+     "beta_dn": 1.48
+    },
+    {
+     "ticker": "GLW",
+     "score": 75,
+     "beta_dn": 1.07
+    },
+    {
+     "ticker": "ANET",
+     "score": 50,
+     "beta_dn": 0.82
+    }
+   ]
+  },
+  {
+   "theme": "소프트웨어",
+   "scene": "조용",
+   "detectors_on": [],
+   "d5": 7.8,
+   "d20": 8.3,
+   "from_high20": 0.0,
+   "rebound_top": [
+    {
+     "ticker": "PLTR",
+     "score": 100,
+     "beta_up": 2.2,
+     "beta_dn": 1.24
+    },
+    {
+     "ticker": "CRM",
+     "score": 75,
+     "beta_up": 1.5,
+     "beta_dn": 0.58
+    },
+    {
+     "ticker": "SHOP",
+     "score": 50,
+     "beta_up": 0.81,
+     "beta_dn": 1.23
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "PLTR",
+     "score": 100
+    },
+    {
+     "ticker": "SHOP",
+     "score": 62
+    },
+    {
+     "ticker": "CRM",
+     "score": 50
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "ORCL",
+     "score": 100,
+     "beta_dn": 1.46
+    },
+    {
+     "ticker": "PLTR",
+     "score": 75,
+     "beta_dn": 1.24
+    },
+    {
+     "ticker": "SHOP",
+     "score": 50,
+     "beta_dn": 1.23
+    }
+   ]
+  },
+  {
+   "theme": "대형 플랫폼",
+   "scene": "조용",
+   "detectors_on": [],
+   "d5": 2.8,
+   "d20": 3.2,
+   "from_high20": -0.3,
+   "rebound_top": [
+    {
+     "ticker": "META",
+     "score": 100,
+     "beta_up": 1.58,
+     "beta_dn": 1.54
+    },
+    {
+     "ticker": "AMZN",
+     "score": 80,
+     "beta_up": 1.43,
+     "beta_dn": 1.42
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 60,
+     "beta_up": 1.11,
+     "beta_dn": 1.43
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "AAPL",
+     "score": 90
+    },
+    {
+     "ticker": "MSFT",
+     "score": 70
+    },
+    {
+     "ticker": "AMZN",
+     "score": 70
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "META",
+     "score": 100,
+     "beta_dn": 1.54
+    },
+    {
+     "ticker": "GOOGL",
+     "score": 80,
+     "beta_dn": 1.43
+    },
+    {
+     "ticker": "AMZN",
+     "score": 60,
+     "beta_dn": 1.42
+    }
+   ]
+  },
+  {
+   "theme": "방어주",
+   "scene": "조용",
+   "detectors_on": [],
+   "d5": 1.0,
+   "d20": 0.6,
+   "from_high20": -2.3,
+   "rebound_top": [
+    {
+     "ticker": "MCD",
+     "score": 100,
+     "beta_up": 1.48,
+     "beta_dn": 0.12
+    },
+    {
+     "ticker": "NEE",
+     "score": 89,
+     "beta_up": 1.24,
+     "beta_dn": -0.46
+    },
+    {
+     "ticker": "PM",
+     "score": 78,
+     "beta_up": 1.23,
+     "beta_dn": 1.14
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "KO",
+     "score": 89
+    },
+    {
+     "ticker": "PG",
+     "score": 89
+    },
+    {
+     "ticker": "COST",
+     "score": 78
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "T",
+     "score": 100,
+     "beta_dn": 3.23
+    },
+    {
+     "ticker": "VZ",
+     "score": 89,
+     "beta_dn": 1.91
+    },
+    {
+     "ticker": "PEP",
+     "score": 78,
+     "beta_dn": 1.41
+    }
+   ]
+  },
+  {
+   "theme": "헬스케어",
+   "scene": "조용",
+   "detectors_on": [],
+   "d5": -1.3,
+   "d20": 0.0,
+   "from_high20": -4.5,
+   "rebound_top": [
+    {
+     "ticker": "MRK",
+     "score": 100,
+     "beta_up": 1.7,
+     "beta_dn": 0.92
+    },
+    {
+     "ticker": "GILD",
+     "score": 91,
+     "beta_up": 1.36,
+     "beta_dn": 0.67
+    },
+    {
+     "ticker": "ABT",
+     "score": 82,
+     "beta_up": 1.24,
+     "beta_dn": 0.68
+    }
+   ],
+   "breakout_top": [
+    {
+     "ticker": "TMO",
+     "score": 100
+    },
+    {
+     "ticker": "AMGN",
+     "score": 86
+    },
+    {
+     "ticker": "DHR",
+     "score": 77
+    }
+   ],
+   "trim_first": [
+    {
+     "ticker": "AMGN",
+     "score": 100,
+     "beta_dn": 2.1
+    },
+    {
+     "ticker": "UNH",
+     "score": 91,
+     "beta_dn": 1.7
+    },
+    {
+     "ticker": "JNJ",
+     "score": 82,
+     "beta_dn": 1.18
+    }
+   ]
+  },
+  {
+   "theme": "방산·항공",
+   "scene": "조용",
+   "detectors_on": [],
+   "d5": -2.3,
+   "d20": 3.2,
+   "from_high20": -4.0,
+   "rebound_top": [],
+   "breakout_top": [],
+   "trim_first": []
+  }
+ ],
+ "changed": [
+  "V/H/F/N 국면 비율표 폐기(밖 표본 0승)",
+  "A형: 비율 대신 크기 축소",
+  "종목 출구(고점 −8%·10일선) → 자산 10일 −3%·20일 고점 재진입",
+  "과속 조항 폐기",
+  "SMH 200일선: 멈춤 → 반 몫 문",
+  "QQQ 3단: 덜기 → 새 매수 멈춤 경보",
+  "가중치: 추세 문 35·크기 20, 센티·신용·13F 0(그림자)",
+  "새로: 세 층 구조, 추세 끝 확률표, 반도체 몫 다이얼, 하락 3단, 사전 등록·운 문턱, 실수 3회 자동 안건"
+ ],
+ "conflicts": [
+  {
+   "with": "JUDGE.md 현금 권고 금지·단기채 ≤20%",
+   "proposal": "덜어 둔 몫=단기채 칸, 덜어 둔 동안만 한도 예외, 재진입 트리거 필수",
+   "needs": "석스님 확인"
+  }
+ ],
+ "confidence": {
+  "structure": 70,
+  "safety": 60,
+  "prob_table": 45,
+  "dip_add": 45,
+  "rebound_call": 55,
+  "stage3": 35
+ }
+}
