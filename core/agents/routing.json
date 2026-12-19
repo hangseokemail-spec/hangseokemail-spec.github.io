@@ -1,6 +1,6 @@
 {
  "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
- "updated": "2026-12-19 15:30",
+ "updated": "2026-12-19 15:55",
  "switch_rule": {
   "min_samples": 6,
   "adopt_gap_pp": 15,
@@ -39,13 +39,17 @@
   },
   "code_review": {
    "what": "코드 검토(오류·비효율·보안)",
-   "primary": "both:gpt+gemini",
-   "alt": "gemini:carbon"
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "gemini:carbon",
+   "note": "12/19 석스님 \"코드, 기획, 영상 이쪽은 아스트라 6.3이 단연 발군\"",
+   "changed": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
   },
   "plan_review": {
    "what": "기획·설계 검토와 아이디어",
-   "primary": "both:gpt+gemini",
-   "alt": "gemini:orchestrator"
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "both:gpt+gemini",
+   "note": "12/19 석스님 아스트라 기획 발군",
+   "changed": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
   },
   "rebuttal": {
    "what": "반론·반대 근거·맞수 판단",
@@ -62,10 +66,12 @@
    "order": [
     "gemini",
     "muse",
+    "dot",
     "pickle"
    ],
    "history": "12/12 21:06 석스님 \"안티그래비티 있을 때는 그걸로 하고 없으면 gpt, 뮤즈 써\" · 20:59 \"오늘 하는 거 보고 품질이 괜찮으면 잘 나눠서 쓰자\" — 1순위 Antigravity 제미나이, agy 한도가 모자라면 제미나이 채팅 대신 GPT(논리·숫자·중복·표현 검수, to gpt)와 뮤즈(문장 다듬기)에 나눠 준다. 첫 비교: 12/13 석코노미 제1호(일요 안건함 sunday.md). run.py의 자동 대체 길은 B 일감 · 12/13 10:59 석스님 \"제 안대로\"(12/15 판부터, 대행 H6): agy 제미나이가 될 때 1순위 규칙은 그대로, 안 될 때 나눔 — 논리·숫자 검수 = GPT(draft_check), 문장 다듬기 = 뮤즈(이 칸 alt), 반론·깨 보기 = 제미나이(draft_redteam)",
-   "note": "12/14 20:21 석스님 \"윤문은 gemini, 피클, 뮤즈 같은 애들 시켜\" — 윤문 = 제미나이 → 뮤즈 → 피클 순. 아스트라(GPT)에게 윤문을 보내지 않는다. 뮤즈·피클은 [지휘:이름] 메일 통로(늦으면 기다리지 않고 제미나이 결과만)"
+   "note": "12/14 20:21 석스님 \"윤문은 gemini, 피클, 뮤즈 같은 애들 시켜\" — 윤문 = 제미나이 → 뮤즈 → 피클 순. 아스트라(GPT)에게 윤문을 보내지 않는다. 뮤즈·피클은 [지휘:이름] 메일 통로(늦으면 기다리지 않고 제미나이 결과만)",
+   "note2": "12/19 15:50 석스님 \"글은 gpt, gemini, 뮤즈 괜찮고\" — 윤문 순서에 dot(GPT) 더함: gemini → muse → dot → pickle. 판단 자리 아스트라에게 윤문은 그대로 안 보냄(12/14)"
   },
   "draft_check": {
    "what": "초고 논리·숫자 검수 — 석코노미·브리프(고칠 곳 목록만, 다시 쓰지 않음)",
@@ -88,8 +94,9 @@
   "web_research": {
    "what": "웹 조사·원천 찾기",
    "primary": "gpt",
-   "alt": "claude_api:work",
-   "note": "12/12: agy는 머리 없는 실행에서 웹 검색 도구가 자동 거부돼 웹 조사 불가(12/9 모델 시험 5개 모두 실패) — 허용 목록 시험(O-hq-agy웹권한) 통과 전까지 alt는 클로드 API"
+   "alt": "grok",
+   "note": "12/12: agy는 머리 없는 실행에서 웹 검색 도구가 자동 거부돼 웹 조사 불가(12/9 모델 시험 5개 모두 실패) — 허용 목록 시험(O-hq-agy웹권한) 통과 전까지 alt는 클로드 API",
+   "note2": "12/19 석스님 \"그록 … 기본적인 리서치 역량은 발군\" — 마감 여유 있는 조사는 그록 질문판도 함께"
   },
   "numbers_xcheck": {
    "what": "발행 숫자 교차 확인",
@@ -141,7 +148,52 @@
    "primary": "grok",
    "alt": "gpt:gpt-6.3-astra",
    "added": "2026-12-19 15:30 전략실",
-   "note": "그록 12/13~12/19 6회 안 옴 — 06:40까지 없으면 order 순서(아스트라 → Neon → dot → 뮤즈 → 피클)로 넘김"
+   "note": "그록 12/13~12/19 6회 안 옴 — 06:40까지 없으면 order 순서(아스트라 → Neon → dot → 뮤즈 → 피클)로 넘김",
+   "note2": "12/19 석스님 \"x에 있는 정보는 그록봇한테 시키면 되\""
+  },
+  "code_write": {
+   "what": "코드 짜기(큰 묶음·설계 포함)",
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "claude_session(Fable·Opus) / B",
+   "note": "12/19 석스님 — 아스트라 코드 발군, Fable은 계획·코드·일 나누기",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+  },
+  "video": {
+   "what": "영상 기획·편집 설계·영상 코드",
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "claude_session",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+  },
+  "image": {
+   "what": "사진·그림 만들기",
+   "primary": "gpt:image + gemini:nano-banana-3",
+   "alt": "higgsfield(2027-01-03까지)",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+  },
+  "sns_research": {
+   "what": "인스타·SNS 조사, 그 쪽 시각화·문장 구성",
+   "primary": "muse",
+   "alt": "grok",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+  },
+  "login_fetch": {
+   "what": "로그인 걸린 곳·정기 내려받기·기억했다 가져오기(+요약)",
+   "primary": "pickle",
+   "alt": "vooy",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+  },
+  "errand": {
+   "what": "단순 심부름(찾기·비교·예약)",
+   "primary": "vooy",
+   "alt": "pickle",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
+  },
+  "gpt_general": {
+   "what": "GPT가 할 수 있는 일(일반)",
+   "primary": "dot",
+   "alt": "gpt:gpt-6.3-astra",
+   "note": "12/19 석스님 \"dot은 gpt니까 gpt가 할 수 있는거 다 할 수 있으니 적극 활용\"",
+   "added": "2026-12-19 15:55 전략실(석스님 15:50 주특기)"
   }
  },
  "log": [
@@ -218,6 +270,11 @@
    "at": "2026-12-19 15:36",
    "by": "전략실",
    "what": "넘김 순서 확정 — 아스트라 6.3 → 제미나이 Neon → dot → 뮤즈 → 피클(석스님 15:34)"
+  },
+  {
+   "at": "2026-12-19 15:55",
+   "by": "전략실",
+   "what": "석스님 주특기 반영 — 코드·기획·영상 = 아스트라, 그림 = GPT·나노 바나나 3, 윤문 순서에 dot, 리서치 alt 그록, sns=뮤즈, 로그인 수집=피클, 심부름=Vooy"
   }
  ],
  "new_model_rule": "새 모델이 나오면 맨 먼저 금융 판단 체계 구조 점검(core/criteria/CHARTER.md 6절 — 12/19 석스님 '새로운 모델이 나오면 제일 먼저 확인할 게 바로 이 시스템의 구조'), 그다음 새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B).",
