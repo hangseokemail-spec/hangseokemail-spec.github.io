@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T18:01:20+09:00",
+ "updated": "2026-12-19T18:18:29+09:00",
  "letters": {
-  "core/signal/b/inbox/20261219-1514-hq-회신-서버차례.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T15:14:41+09:00"
-  },
   "core/signal/hq/inbox/20261219-1514-수신기-요약.md": {
    "app": "hq",
    "status": "next-regular",
@@ -420,6 +415,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T17:46:06+09:00",
+   "again": "2026-12-19T18:18:29+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNuBZmZf16S44uF7tJd"
   },
   "core/b/inbox/20261219-1750-공지-작업실보고-모든B세션.md": {
@@ -433,6 +429,12 @@
    "status": "fired",
    "at": "2026-12-19T18:01:20+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNskW7BEwiAUtKS5prF"
+  },
+  "core/b/inbox/20261219-1815-전략실-인계-남은일전부.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T18:18:29+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5XmURLLBrzdUyE4xE"
   }
  }
 }
