@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T00:41:17+09:00",
+ "updated": "2026-12-20T01:41:05+09:00",
  "letters": {
   "core/b/inbox/20261219-2030-hq편지미처리-뮤즈우편함.md": {
    "app": "b",
@@ -16,8 +16,9 @@
   },
   "core/signal/hq/inbox/20261219-2031-workroom-쉬는동료활용-B로넘김.md": {
    "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T20:30:14+09:00"
+   "status": "fired",
+   "at": "2026-12-19T20:30:14+09:00",
+   "again": "2026-12-20T01:41:05+09:00"
   },
   "core/signal/workroom/inbox/20261219-2031-b-편지미처리-뮤즈.md": {
    "app": "workroom",
@@ -277,6 +278,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T23:03:18+09:00",
+   "again": "2026-12-20T01:41:05+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/workroom/inbox/20261219-2255-b-작업실점검-3차.md": {
@@ -406,6 +408,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-20T00:10:08+09:00",
+   "again": "2026-12-20T01:41:05+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261219-2348-travel-듀엣깨우기-문의.md": {
@@ -439,12 +442,14 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-20T00:17:21+09:00",
+   "again": "2026-12-20T01:41:05+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261219-2350-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-20T00:17:21+09:00",
+   "again": "2026-12-20T01:41:05+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/b/inbox/20261220-0013-travel-핀화면-다시디자인.md": {
@@ -473,6 +478,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-20T00:37:12+09:00",
+   "again": "2026-12-20T01:41:05+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNubF3nLbxGxtWCZoSi"
   },
   "core/signal/travel/inbox/20261220-0105-b-결과-사진확인.md": {
