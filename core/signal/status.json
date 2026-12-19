@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:46:29+09:00",
+ "updated": "2026-12-19T16:48:04+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-1427-fresh-propagate.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T14:30:11+09:00"
-  },
-  "core/signal/hq/inbox/20261219-1436-wealth-재료늦음-1219-959435.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T14:37:47+09:00"
-  },
   "core/signal/hq/inbox/20261219-1446-radar-rebuild-기본지표.md": {
    "app": "hq",
    "status": "next-regular",
@@ -429,6 +419,20 @@
    "at": "2026-12-19T16:46:29+09:00",
    "not_before": "2026-12-19T16:49:47+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261219-1648-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T16:48:04+09:00",
+   "not_before": "2026-12-19T16:49:47+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261219-2100-기기1년-앱저장소.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T16:48:04+09:00",
+   "not_before": "2026-12-19T21:00:00+09:00",
+   "note": "일감 '할 때'"
   }
  }
 }
