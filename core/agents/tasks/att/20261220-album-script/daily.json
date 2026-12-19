@@ -1,0 +1,1423 @@
+{
+"theme": "daily",
+"est_sec": 100,
+"n": 106,
+"items": [
+{
+"n": 1,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "18년 전 · 봄 · 낮",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 2,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 87,
+"when": "18년 전 · 봄 · 아침",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 3,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "18년 전 · 봄 · 저녁",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 4,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 83,
+"when": "18년 전 · 여름 · 낮",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 5,
+"kind": "video",
+"vertical": false,
+"who": [
+"엄마"
+],
+"faces": 2,
+"q": 84,
+"when": "18년 전 · 여름 · 낮",
+"where": "모름",
+"smile": 0,
+"dur": 6.4
+},
+{
+"n": 6,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "18년 전 · 여름 · 아침",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 7,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 83,
+"when": "18년 전 · 여름 · 아침",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 8,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 83,
+"when": "18년 전 · 여름 · 아침",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 9,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 5,
+"q": 86,
+"when": "18년 전 · 여름 · 아침",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 10,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 84,
+"when": "16년 전 · 가을 · 아침",
+"where": "모름",
+"smile": 0.86
+},
+{
+"n": 11,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 2,
+"q": 82,
+"when": "16년 전 · 가을 · 저녁",
+"where": "모름",
+"smile": 0.0
+},
+{
+"n": 12,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마"
+],
+"faces": 1,
+"q": 83,
+"when": "15년 전 · 겨울 · 낮",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 13,
+"kind": "photo",
+"vertical": true,
+"who": [
+"엄마"
+],
+"faces": 1,
+"q": 83,
+"when": "14년 전 · 봄 · 낮",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 14,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 82,
+"when": "14년 전 · 봄 · 밤",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 15,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 4,
+"q": 88,
+"when": "14년 전 · 여름 · 낮",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 16,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 3,
+"q": 86,
+"when": "14년 전 · 여름 · 낮",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 17,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 3,
+"q": 86,
+"when": "14년 전 · 여름 · 낮",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 18,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 2,
+"q": 82,
+"when": "14년 전 · 여름 · 아침",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 19,
+"kind": "photo",
+"vertical": false,
+"who": [
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "14년 전 · 여름 · 저녁",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 20,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 84,
+"when": "12년 전 · 봄 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 21,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 84,
+"when": "12년 전 · 봄 · 저녁",
+"where": "모름",
+"smile": 0.99
+},
+{
+"n": 22,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 84,
+"when": "12년 전 · 봄 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 23,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 83,
+"when": "12년 전 · 봄 · 저녁",
+"where": "모름",
+"smile": 0.6
+},
+{
+"n": 24,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 83,
+"when": "12년 전 · 봄 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 25,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 84,
+"when": "12년 전 · 봄 · 낮",
+"where": "모름",
+"smile": 0.99
+},
+{
+"n": 26,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마",
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "12년 전 · 여름 · 낮",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 27,
+"kind": "photo",
+"vertical": true,
+"who": [
+"엄마"
+],
+"faces": 1,
+"q": 83,
+"when": "11년 전 · 겨울 · 아침",
+"where": "모름",
+"smile": 0.9
+},
+{
+"n": 28,
+"kind": "photo",
+"vertical": true,
+"who": [
+"엄마"
+],
+"faces": 1,
+"q": 83,
+"when": "11년 전 · 겨울 · 아침",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 29,
+"kind": "photo",
+"vertical": true,
+"who": [
+"엄마"
+],
+"faces": 1,
+"q": 83,
+"when": "11년 전 · 겨울 · 아침",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 30,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 2,
+"q": 83,
+"when": "11년 전 · 겨울 · 밤",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 31,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마"
+],
+"faces": 2,
+"q": 84,
+"when": "11년 전 · 여름 · 낮",
+"where": "나들이",
+"smile": 1.0
+},
+{
+"n": 32,
+"kind": "photo",
+"vertical": false,
+"who": [
+"엄마"
+],
+"faces": 2,
+"q": 86,
+"when": "11년 전 · 겨울 · 저녁",
+"where": "집",
+"smile": 1.0
+},
+{
+"n": 33,
+"kind": "photo",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 2,
+"q": 83,
+"when": "11년 전 · 겨울 · 낮",
+"where": "나들이",
+"smile": 0
+},
+{
+"n": 34,
+"kind": "video",
+"vertical": true,
+"who": [
+"아빠"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 봄 · 밤",
+"where": "모름",
+"smile": 0,
+"dur": 4.1
+},
+{
+"n": 35,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 여름 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 36,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 여름 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 37,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 여름 · 아침",
+"where": "집",
+"smile": 0,
+"dur": 28.6
+},
+{
+"n": 38,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 85,
+"when": "10년 전 · 여름 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 37.0
+},
+{
+"n": 39,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 여름 · 낮",
+"where": "집",
+"smile": 0,
+"dur": 36.1
+},
+{
+"n": 40,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 82,
+"when": "10년 전 · 여름 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 41,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 3,
+"q": 87,
+"when": "10년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0.99
+},
+{
+"n": 42,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0,
+"dur": 20.9
+},
+{
+"n": 43,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째",
+"엄마"
+],
+"faces": 2,
+"q": 87,
+"when": "10년 전 · 가을 · 저녁",
+"where": "모름",
+"smile": 0.92
+},
+{
+"n": 44,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0,
+"dur": 14.7
+},
+{
+"n": 45,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째",
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "10년 전 · 가을 · 아침",
+"where": "집",
+"smile": 1.0
+},
+{
+"n": 46,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0,
+"dur": 44.3
+},
+{
+"n": 47,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "10년 전 · 가을 · 저녁",
+"where": "모름",
+"smile": 1.0
+},
+{
+"n": 48,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 83,
+"when": "10년 전 · 가을 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 31.6
+},
+{
+"n": 49,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 83,
+"when": "10년 전 · 겨울 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 62.9
+},
+{
+"n": 50,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 85,
+"when": "10년 전 · 겨울 · 아침",
+"where": "집",
+"smile": 0,
+"dur": 34.2
+},
+{
+"n": 51,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "9년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 52,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 82,
+"when": "9년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 53,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "9년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 54,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "9년 전 · 겨울 · 저녁",
+"where": "모름",
+"smile": 0.0
+},
+{
+"n": 55,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "9년 전 · 겨울 · 저녁",
+"where": "집",
+"smile": 0.24
+},
+{
+"n": 56,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "9년 전 · 가을 · 낮",
+"where": "집",
+"smile": -0.5
+},
+{
+"n": 57,
+"kind": "video",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 83,
+"when": "9년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0,
+"dur": 3.0
+},
+{
+"n": 58,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "9년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0
+},
+{
+"n": 59,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째",
+"아빠"
+],
+"faces": 2,
+"q": 83,
+"when": "8년 전 · 봄 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 2.5
+},
+{
+"n": 60,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "8년 전 · 봄 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 61,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "8년 전 · 봄 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 62,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 86,
+"when": "8년 전 · 봄 · 아침",
+"where": "집",
+"smile": 0
+},
+{
+"n": 63,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 3,
+"q": 88,
+"when": "8년 전 · 봄 · 아침",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 64,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째",
+"엄마"
+],
+"faces": 3,
+"q": 88,
+"when": "8년 전 · 봄 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 68.8
+},
+{
+"n": 65,
+"kind": "video",
+"vertical": true,
+"who": [
+"첫째",
+"엄마"
+],
+"faces": 2,
+"q": 83,
+"when": "8년 전 · 여름 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 81.5
+},
+{
+"n": 66,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "8년 전 · 여름 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 67,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "8년 전 · 여름 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 68,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 86,
+"when": "8년 전 · 여름 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 69,
+"kind": "photo",
+"vertical": false,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 여름 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 70,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 71,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 72,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0.02
+},
+{
+"n": 73,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 겨울 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 74,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 겨울 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 75,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "7년 전 · 겨울 · 저녁",
+"where": "모름",
+"smile": 0
+},
+{
+"n": 76,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "6년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 77,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "6년 전 · 가을 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 78,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "6년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 79,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 82,
+"when": "6년 전 · 가을 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 80,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째",
+"아빠"
+],
+"faces": 2,
+"q": 86,
+"when": "6년 전 · 겨울 · 저녁",
+"where": "집",
+"smile": 1.0
+},
+{
+"n": 81,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 82,
+"when": "6년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 82,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 82,
+"when": "6년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0.0
+},
+{
+"n": 83,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 봄 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 84,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 봄 · 저녁",
+"where": "집",
+"smile": 0
+},
+{
+"n": 85,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 봄 · 저녁",
+"where": "집",
+"smile": 0.94
+},
+{
+"n": 86,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 가을 · 낮",
+"where": "집",
+"smile": -0.47
+},
+{
+"n": 87,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 가을 · 낮",
+"where": "집",
+"smile": -0.5
+},
+{
+"n": 88,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 89,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "5년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 90,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "4년 전 · 겨울 · 낮",
+"where": "집",
+"smile": -0.45
+},
+{
+"n": 91,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 2,
+"q": 86,
+"when": "4년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0.22
+},
+{
+"n": 92,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "4년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0
+},
+{
+"n": 93,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "4년 전 · 봄 · 낮",
+"where": "집",
+"smile": 0.58
+},
+{
+"n": 94,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째",
+"둘째"
+],
+"faces": 2,
+"q": 86,
+"when": "4년 전 · 가을 · 낮",
+"where": "나들이",
+"smile": 0
+},
+{
+"n": 95,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째",
+"둘째"
+],
+"faces": 2,
+"q": 83,
+"when": "4년 전 · 가을 · 낮",
+"where": "집",
+"smile": 0.01
+},
+{
+"n": 96,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째",
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "4년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0.02
+},
+{
+"n": 97,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "3년 전 · 봄 · 아침",
+"where": "집",
+"smile": 0.2
+},
+{
+"n": 98,
+"kind": "photo",
+"vertical": true,
+"who": [
+"첫째"
+],
+"faces": 1,
+"q": 83,
+"when": "3년 전 · 가을 · 아침",
+"where": "집",
+"smile": 1.0
+},
+{
+"n": 99,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "2년 전 · 가을 · 아침",
+"where": "집",
+"smile": 0.02
+},
+{
+"n": 100,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "2년 전 · 겨울 · 저녁",
+"where": "집",
+"smile": 0.77
+},
+{
+"n": 101,
+"kind": "photo",
+"vertical": false,
+"who": [
+"첫째",
+"둘째"
+],
+"faces": 2,
+"q": 86,
+"when": "2년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 1.0
+},
+{
+"n": 102,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 82,
+"when": "1년 전 · 여름 · 낮",
+"where": "나들이",
+"smile": 0.95
+},
+{
+"n": 103,
+"kind": "photo",
+"vertical": false,
+"who": [
+"둘째"
+],
+"faces": 3,
+"q": 86,
+"when": "1년 전 · 여름 · 낮",
+"where": "나들이",
+"smile": 1.0
+},
+{
+"n": 104,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "1년 전 · 가을 · 아침",
+"where": "집",
+"smile": 1.0
+},
+{
+"n": 105,
+"kind": "video",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "1년 전 · 가을 · 저녁",
+"where": "집",
+"smile": 0,
+"dur": 3.5
+},
+{
+"n": 106,
+"kind": "photo",
+"vertical": true,
+"who": [
+"둘째"
+],
+"faces": 1,
+"q": 83,
+"when": "1년 전 · 겨울 · 낮",
+"where": "집",
+"smile": 0.98
+}
+]
+}
