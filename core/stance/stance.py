@@ -217,17 +217,24 @@ def earn_rows(hub, day):
     return out
 
 
+def _has_lines(x):
+    """요지 카드에 쓸 줄(공백 아닌 글)이 한 줄 이상 — 빈 카드가 '레이더 있음'이 되지 않게(두 번째 시각 12/20)."""
+    ls = x.get('lines') if isinstance(x, dict) else None
+    return isinstance(ls, list) and any(isinstance(l, str) and l.strip() for l in ls)
+
+
 def handoff_card(it):
     """handoff.json 한 항목 → briefs.json 카드 모양(lines 5줄 안). 출처 '레이더 묶음'."""
     ar = {'up': '↑', 'down': '↓'}
-    L = [x for x in (it.get('left') or [])[:2] if x]
-    ch = [f"{ar.get(c.get('kind'), '·')}{c.get('text')}" for c in (it.get('changed') or [])[:3] if c.get('text')]
+    L = [x.strip() for x in (it.get('left') or [])[:2] if isinstance(x, str) and x.strip()]
+    ch = [f"{ar.get(c.get('kind'), '·')}{c.get('text')}" for c in (it.get('changed') or [])[:3] if isinstance(c, dict) and c.get('text')]
     if ch:
         L.append('바뀐 것: ' + ' '.join(ch))
-    g = [f"{x.get('item')} {x.get('value')}" + (f"({x['vs_prev']})" if x.get('vs_prev') else '') for x in (it.get('guide') or [])[:3]]
+    g = [f"{x.get('item')} {x.get('value')}" + (f"({x['vs_prev']})" if x.get('vs_prev') else '') for x in (it.get('guide') or [])[:3]
+         if isinstance(x, dict) and x.get('item') and x.get('value')]
     if g:
         L.append('다음 안내: ' + '; '.join(g))
-    sv = [f"{x.get('item')} {x.get('verdict')}" for x in (it.get('said_vs_done') or [])[:2] if x.get('verdict')]
+    sv = [f"{x.get('item')} {x.get('verdict')}" for x in (it.get('said_vs_done') or [])[:2] if isinstance(x, dict) and x.get('verdict')]
     tail = (['약속 대비 ' + ', '.join(sv)] if sv else []) + (['경고 ' + '; '.join((it.get('warnings') or [])[:1])] if it.get('warnings') else [])
     if tail:
         L.append(' · '.join(tail))
@@ -242,15 +249,17 @@ def radar_cards(hub, since, until=None):
     b = load(os.path.join(hub, 'radar', 'briefs.json'), {}) or {}
     u = load(os.path.join(hub, 'radar', 'updates.json'), {}) or {}
     hi = until or '9999'
-    cards = [x for x in (b.get('items') or []) if since <= str(x.get('call_date') or '') <= hi]
+    cards = [x for x in (b.get('items') or []) if since <= str(x.get('call_date') or '') <= hi and _has_lines(x)]
     # briefs.json에 아직 없는 콜은 레이더 넘김 묶음(handoff.json)으로 채움 — 요지가 늦어도 대세 재료가 숫자 한 줄만 받지 않게(12/20 깊이 점검)
     got = {(x.get('ticker'), str(x.get('call_date') or '')) for x in cards}
     h = load(os.path.join(hub, 'radar', 'handoff.json'), {}) or {}
     for it in (h.get('items') or []) if isinstance(h, dict) else []:
         k = (it.get('t'), str(it.get('call_date') or ''))
         if k[0] and since <= k[1] <= hi and k not in got and (it.get('left') or it.get('changed') or it.get('guide')):
-            got.add(k)
-            cards.append(handoff_card(it))
+            hc = handoff_card(it)
+            if _has_lines(hc):
+                got.add(k)
+                cards.append(hc)
     ev, seen = [], set()
     for x in u.get('events') or []:
         k = (x.get('t'), x.get('kind'), x.get('line'))
@@ -785,7 +794,8 @@ def radar_ready(hub, op):
     need = op.get('wait_radar') or []
     if not need:
         return True, []
-    cards, ev = radar_cards(hub, op['day'])
+    d0 = dt.date.fromisoformat(op['day'])
+    cards, ev = radar_cards(hub, op['day'], (d0 + dt.timedelta(days=1)).isoformat())   # earn_big과 같은 창(그날~다음 날) — 뒤 회차 카드로 기다림이 풀리지 않게
     have = {x.get('ticker') for x in cards}   # briefs 또는 handoff 카드(12/20 — 판정 한 줄 'call' 이벤트만으로는 기다림을 끝내지 않음)
     miss = [s for s in need if s not in have]
     return not miss, miss
@@ -1006,6 +1016,9 @@ def tick(hub, L=None, t=None, dry=False, only=None):
         due = bool(op.get('decide_at')) and stamp(t) >= str(op.get('decide_at'))
         # stance-decide가 창 안에 못 돌면(12/19 08:40~ 서버 멈춤으로 12/18 회차 빠짐) 창이 더 긴 stance-apply가 대신 결정 일감을 냄
         if op.get('ids') and not op.get('task') and (only in (None, 'decide') or (only == 'apply' and due)):
+            if due and not dry and not op.get('no_card') and t >= _when(op['decide_at'], t) + dt.timedelta(hours=LATE_H):
+                op['no_card'] = f'늦은 결정(마감 +{LATE_H}시간 넘어 냄) — 지난 판이라 대세 카드·푸시 안 보냄'   # 두 번째 시각 12/20
+                write(sdir(hub, 'open', f'{d}.json'), op)
             op = decide(hub, d, t, dry=dry) or op
         if only in (None, 'apply') and os.path.exists(sdir(hub, 'log', f'{d}.json')):
             apply(hub, L, d, t, dry=dry)

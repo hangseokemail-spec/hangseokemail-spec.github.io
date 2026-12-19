@@ -182,34 +182,48 @@ def do_briefs(R, keep=12, limit=8):
             old = {}
     C = R.get('companies') or {}
     rep = sorted([c for c in C.values() if c.get('status') == 'reported' and c.get('call_date')], key=lambda c: c['call_date'], reverse=True)[:keep]
-    items, made = [], 0
+    items, made, calls, failed = [], 0, 0, []
+    max_calls = limit * 2   # 두 번째 시각(12/20): 실패가 이어져도 호출은 성공 한도의 두 배까지만(재시도 포함)
+
+    def good_lines(j, c):
+        ls = j.get('lines') if isinstance(j, dict) else None
+        ls = [l.strip() for l in ls if isinstance(l, str) and l.strip()][:5] if isinstance(ls, list) else []
+        ls, cut = keep_sourced(ls, card_digest(c))  # 12/9 수치 자동화 — 입력 카드에 없는 숫자를 쓴 줄은 뺀다(지어낸 숫자 0)
+        for l, b in cut:
+            print(f'  {c["ticker"]}: 카드에 없는 숫자 {b} — 줄 뺌: {l[:60]}')
+        return ls
     for c in rep:
         key = f"{c['ticker']}|{c['call_date']}"
         if key in old:
             items.append(old[key])
             continue
-        if made >= limit:
+        if made >= limit or calls >= max_calls:
             continue
-        # 12/20 깊이 점검: 900토큰이면 답이 잘려(12/18 07:47~12/19 19:41 17회 모두 out=900) JSON을 못 읽고 MU를 36시간 건너뜀 → 2000 + 못 읽으면 짧게 한 번 더
+        # 12/20 깊이 점검: 900토큰이면 답이 잘려(12/18 07:47~12/19 19:41 17회 모두 out=900) JSON을 못 읽고 MU를 36시간 건너뜀 → 2000 + 검증 뒤 3줄 미만이면 짧게 한 번 더
         dig = json.dumps(card_digest(c), ensure_ascii=False)
         j = jfrom(ask(tier('work'), SYS_BRIEF, dig, 2000))
-        if len([l for l in (j.get('lines') or []) if l and str(l).strip()]) < 3:
-            print(f'  {c["ticker"]}: 첫 답을 못 읽음 — 짧게 다시')
+        calls += 1
+        lines = good_lines(j, c)
+        if len(lines) < 3 and calls < max_calls:
+            print(f'  {c["ticker"]}: 쓸 줄 {len(lines)}개 — 짧게 다시')
             j = jfrom(ask(tier('work'), SYS_BRIEF + ' 설명 없이 JSON 한 덩어리만, 줄마다 70자 안으로.', dig, 2000))
-        lines = [l.strip() for l in (j.get('lines') or []) if l and l.strip()][:5]
-        lines, cut = keep_sourced(lines, card_digest(c))  # 12/9 수치 자동화 — 입력 카드에 없는 숫자를 쓴 줄은 뺀다(지어낸 숫자 0)
-        for l, b in cut:
-            print(f'  {c["ticker"]}: 카드에 없는 숫자 {b} — 줄 뺌: {l[:60]}')
+            calls += 1
+            lines = good_lines(j, c)
         if len(lines) < 3:
-            print(f'  {c["ticker"]}: 줄 수 모자람 — 건너뜀')
+            print(f'  {c["ticker"]}: 줄 수 모자람 — 건너뜀(failed에 적음)')
+            failed.append({'key': key, 'at': now().isoformat(timespec='seconds'), 'lines': len(lines)})
             continue
         items.append({'key': key, 'ticker': c['ticker'], 'ko': c.get('ko'), 'call_date': c['call_date'], 'period': c.get('period'),
-                      'node': chain_of(c), 'lines': lines, 'tag': j.get('tag', ''), 'model': tier('work'), 'made_at': now().isoformat(timespec='seconds')})
+                      'node': chain_of(c), 'lines': lines, 'tag': (j.get('tag') if isinstance(j, dict) else '') or '', 'model': tier('work'),
+                      'made_at': now().isoformat(timespec='seconds')})
         made += 1
         print(f'  압축 {c["ticker"]} {c["call_date"]} ({len(lines)}줄)')
     items.sort(key=lambda b: b['call_date'], reverse=True)
-    json.dump({'made_at': now().isoformat(timespec='seconds'), 'items': items[:keep]}, open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'briefs: 새로 {made}건, 모두 {len(items[:keep])}건 → radar/briefs.json')
+    doc = {'made_at': now().isoformat(timespec='seconds'), 'items': items[:keep]}
+    if failed:
+        doc['failed'] = failed   # 이번 회차에 못 만든 콜(대세 재료는 handoff로 대신 채움 — stance.radar_cards)
+    json.dump(doc, open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f'briefs: 새로 {made}건, 못 만듦 {len(failed)}건, 호출 {calls}회, 모두 {len(items[:keep])}건 → radar/briefs.json')
 
 
 def do_month(R, month):

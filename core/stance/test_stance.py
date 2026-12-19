@@ -126,3 +126,15 @@ with tempfile.TemporaryDirectory() as h:
     put(h, 'core/stance/open/2026-12-17.json', {**op, 'no_card': '지난 판'})
     assert S.card(h, h, '2026-12-17', late) is None
 print('test_stance ok(늦은 결정 편지)')
+
+
+# 빈 briefs 카드는 버리고 handoff로, 둘 다 비면 카드 없음(두 번째 시각 12/20)
+with tempfile.TemporaryDirectory() as h:
+    put(h, 'radar/briefs.json', {'items': [{'ticker': 'MU', 'call_date': '2026-12-17', 'lines': ['  ']}, {'ticker': 'Z', 'call_date': '2026-12-17', 'lines': []}]})
+    put(h, 'radar/handoff.json', {'items': [{'t': 'MU', 'call_date': '2026-12-17', 'left': ['HBM 완판']}, {'t': 'Z', 'call_date': '2026-12-17', 'changed': [{}], 'left': ['']}]})
+    cs, _ = S.radar_cards(h, '2026-12-17', '2026-12-18')
+    assert [c['ticker'] for c in cs] == ['MU'] and cs[0]['src'] == '레이더 묶음', cs
+    put(h, 'radar/handoff.json', {'items': [{'t': 'MU', 'call_date': '2026-12-24', 'left': ['다음 회차']}]})
+    put(h, 'radar/briefs.json', {'items': []})
+    assert S.radar_ready(h, {'day': '2026-12-17', 'wait_radar': ['MU']}) == (False, ['MU'])   # 뒤 회차 카드로 안 풀림
+print('test_stance ok(빈 카드)')
