@@ -593,14 +593,19 @@ def _beats_into(L, st, nowt):
             ev.append({'at': t.isoformat(timespec='minutes'), 'who': b['who'],
                        'text': {'start': '시작', 'doing': '진행', 'done': '끝냄', 'wait': '막힘'}.get(b.get('step'), '') + ' — '
                        + ('[' + b['project'] + '] ' if b.get('project') else '') + b.get('task', '')})
-        if b.get('project'):
+        # 12/19 점검 ③ 좀비 '진행' 줄: 시작만 남기고 끝을 안 남긴 세션(신호 수신기 등)이 24시간 내내 진행으로 남던 것.
+        # 프로젝트 칸도 캐릭터처럼 무소식 시한(일 30분·막힘 60분)이 지나면 '끝(무소식)'으로 닫고, 오늘(KST) 줄만 센다.
+        if b.get('project') and t.astimezone(KST).date() == nowt.astimezone(KST).date():
             p = pid.get(b['project'])
             if not p:
                 p = {'id': 'b-' + re.sub(r'\W+', '-', b['project']).strip('-').lower(), 'name': b['project'], 'done': 0, 'total': 0, 'doing': 0, 'steps': []}
                 pid[b['project']] = p
                 plist.append(p)
             s = 'done' if b.get('step') == 'done' else 'stuck' if b.get('step') == 'wait' else 'doing'
-            p['steps'] = (p.get('steps') or [])[-11:] + [{'t': b.get('task', ''), 's': s, 'who': b['who'], 'at': b['at']}]
+            tk = b.get('task', '')
+            if s != 'done' and age > (3600 if s == 'stuck' else 1800):
+                s, tk = 'done', '끝(무소식) — ' + tk
+            p['steps'] = (p.get('steps') or [])[-11:] + [{'t': tk, 's': s, 'who': b['who'], 'at': b['at']}]
             p['total'] = p.get('total', 0) + 1
             p['done'] = p.get('done', 0) + (s == 'done')
             p['doing'] = p.get('doing', 0) + (s != 'done')

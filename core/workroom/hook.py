@@ -99,6 +99,15 @@ def _post(body):
     return r == 0
 
 
+_Q = __import__('re').compile(r"[\'‘「『\"“]([^\'’」』\"”\n]{2,20})[\'’」』\"”]")
+
+
+def _short(first):
+    """요청 첫 줄에서 짧은 이름 — "Seoks 신호줄의 '신호 수신기'입니다…" → '신호 수신기'(12/19 점검 ③: 프롬프트 첫머리가 이름·제목으로 남던 것)."""
+    m = _Q.search(first or '')
+    return m.group(1).strip() if m else ''
+
+
 def main():
     try:
         h = json.load(sys.stdin)
@@ -112,6 +121,12 @@ def main():
         s = {}
     who = os.environ.get('WORKROOM_WHO', 'ca')
     proj = _project(cwd, sid)
+    if ev == 'UserPromptSubmit' and not s.get('seen'):
+        first0 = next((ln.strip() for ln in str(h.get('prompt') or '').splitlines() if ln.strip()), '')
+        if _short(first0):
+            s['short'] = _short(first0)
+    if proj.startswith('세션 ') and s.get('short'):   # 저장소 없는 세션은 '세션 9c3b' 대신 짧은 이름으로
+        proj = s['short']
     if proj.startswith('세션 ') and s.get('proj'):   # 한 세션은 한 프로젝트 이름으로(처음엔 폴더가 없다가 나중에 저장소가 생겨도 줄이 둘로 갈리지 않게)
         proj = s['proj']
     elif not proj.startswith('세션 '):
@@ -120,7 +135,7 @@ def main():
     body = None
     if ev == 'UserPromptSubmit':
         first = next((ln.strip() for ln in str(h.get('prompt') or '').splitlines() if ln.strip()), '') or '요청 처리'
-        s['text'] = first[:80]
+        s['text'] = s.get('short') if not s.get('seen') and s.get('short') else first[:80]
         body = {'phase': 'start' if not s.get('seen') else 'doing', 'text': s['text']}
         s['seen'] = 1
     elif ev == 'PostToolUse':

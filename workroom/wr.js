@@ -818,7 +818,9 @@ let seenEv = null;
    마지막 소식에서 일 30분(실행기가 지금 돌린다고 한 일은 4시간)·회의 30분·배달 10분·답 기다림 60분이 지나면 쉬는 중. */
 const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
 function fresh(st) {
-  const lim = st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240 : STALE[st.state];   // 세션 보고는 자동 고리가 5분마다 살아 있음을 보내므로 30분
+  // 12/19 점검 ③ 네온: 일감 통로(req/) 일은 서버가 시한(limit)+10분을 넘기면 '멈춤 의심'으로 바꿔 주므로, 화면은 그 시한까지 일로 둔다(옛: 30분 뒤 거실로)
+  const lim = st.state === 'work' && /^일감 통로 req\//.test(st.src || '') ? Math.max(STALE.work, (+st.limit || 0) + 15)
+    : st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240 : STALE[st.state];   // 세션 보고는 자동 고리가 5분마다 살아 있음을 보내므로 30분
   const t = st.last || st.since;
   if (!lim || !t || data?.source === 'demo' || (st.state === 'wait' && st.why)) return st;   // 순서 코드가 잡은 막힘(why)은 저절로 휴게실로 보내지 않음(12/18 협의체)
   const min = (Date.now() - new Date(t)) / 60000;

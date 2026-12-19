@@ -368,7 +368,9 @@ def main():
             livew.setdefault(mid, []).append(rec)
         if rec.get('project') and rec.get('task'):
             p = projects.setdefault(rec['project'], {'name': rec['project'], 'steps': []})
-            p['steps'].append({'t': rec['task'], 's': 'doing' if rec.get('state') in ('work', 'meet') else 'done', 'who': mid,
+            quiet = NOW - t > timedelta(minutes=30)   # 12/19 점검 ③ — 30분 무소식이면 프로젝트 칸에서 '끝(무소식)'
+            p['steps'].append({'t': ('끝(무소식) — ' if quiet and rec.get('state') in ('work', 'meet') else '') + rec['task'],
+                               's': 'doing' if rec.get('state') in ('work', 'meet') and not quiet else 'done', 'who': mid,
                                'at': t.isoformat(timespec='minutes')})
         for s in d.get('steps') or []:   # 프로젝트 남은 일 목록을 통째로 주는 구성원(대장)
             p = projects.setdefault(s.get('project') or rec.get('project') or '그 밖의 일', {'name': s.get('project') or rec.get('project'), 'steps': []})
