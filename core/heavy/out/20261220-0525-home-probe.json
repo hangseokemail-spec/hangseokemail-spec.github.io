@@ -1,0 +1,18 @@
+{
+ "id": "20261220-0525-home-probe",
+ "name": "home_probe",
+ "by": "B 실행기(대화)",
+ "where": "actions",
+ "start": "2026-12-20T05:14:50+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 0,
+ "tail": [
+  "not home"
+ ],
+ "paths": [
+  "core/home/probe_out"
+ ],
+ "files": [],
+ "end": "2026-12-20T05:14:50+09:00"
+}
