@@ -8,6 +8,7 @@
   flag.k norun  지시는 있는데 30분 넘게 실행 줄이 없음
          late   시작했는데 시한을 넘겨 끝·결과가 없음
          nores  끝났는데 결과(파일·편지·한 줄)가 없음
+         fail   맡은 동료가 '못 함'으로 답함 — 빠진 줄에 같이 보이되 빨강이 아님
 
 지시 번호(oid): 작업실 명령 id · B 일감 파일 이름(.md 뺌) · 일감 통로 req id · 듀엣 과제 id · 스레드 id 중 하나(40자).
 같은 oid를 단 한 줄(beat)·req는 그 흐름의 실행으로 붙는다. oid 없는 줄도 빠뜨리지 않고 따로 보이되('번호 없음'), 빨간 표시는 하지 않는다.
@@ -235,7 +236,7 @@ def from_req(F, hub):
         t = ts(r.get('made')) or add.get(rel(p)) or id_time(rid)
         if not t or F.now - t > dt.timedelta(hours=KEEP_FLAG_H):
             continue
-        parent = clean_oid(r.get('oid')) if r.get('oid') else ''
+        parent = clean_oid(r.get('oid')) if r.get('oid') else str(r.get('handoff_of') or '')   # 다른 동료에게 넘긴 일감은 원래 흐름에 붙임
         o = F.get(parent or rid, title=str(r.get('title') or rid).strip(), by=r.get('from') or r.get('by'), at=iso(t), src='일감 통로')
         F.line(o, t, 'ca', '맡김 — ' + str(r.get('title') or rid))
         lim = int(r.get('timeout_min') or 30)
@@ -251,6 +252,10 @@ def from_req(F, hub):
                 if not te:
                     te = ts((re.search(r'finished["\s:=]+(20[\dT:+.-]+)', read(h[0])[:600]) or [0, ''])[1]) or add.get(rel(h[0])) or t
                 run.update(state='fail' if h[1] else 'done', end=iso(te))
+                if h[1]:
+                    run['why'] = 'timeout' if (meta or {}).get('why') == 'timeout' or '시한 넘김' in str((meta or {}).get('error')) else 'error'
+                    if (meta or {}).get('handoff_req'):
+                        run['why'] = 'handoff'
                 F.line(o, te, who, ('못 함 — ' + str((meta or {}).get('error') or '')[:90]) if h[1] else ('대신 끝냄(클로드)' if sub else '끝냄'))
                 if not h[1]:
                     o['result'] = {'at': iso(te), 'text': '클로드가 대신 함' if sub else '답 받음', 'path': rel(h[0])}
@@ -419,8 +424,8 @@ def judge(o, now):
     else:
         end = max((ts(r.get('end')) for r in R if r.get('end')), default=at)
         o['state'] = 'done'
-        if all(r['state'] == 'fail' for r in R):
-            o['flag'] = {'k': 'nores', 'text': '못 함', 'since': iso(end)}
+        if all(r['state'] == 'fail' for r in R):   # 답이 아예 안 온 것(시한)과 '못 한다'는 답이 온 것을 가름(dot 12/20)
+            o['flag'] = {'k': 'late', 'text': '시한 넘김', 'since': iso(end)} if any(r.get('why') == 'timeout' for r in R) else {'k': 'fail', 'text': '못 함', 'since': iso(end)}
         elif mins(end) > GRACE_MIN:
             o['flag'] = {'k': 'nores', 'text': '결과 없음', 'since': iso(end)}
     return o
@@ -533,7 +538,7 @@ def selftest():
     g = {o['id']: o for o in r['rows']}
     fl = lambda k: (g[k].get('flag') or {}).get('k')   # noqa: E731
     want = {'20261220-080000-aa': 'norun', '20261220-085000-bb': None, 'T1': None, 'T2': 'late', 'T3': 'nores', 'T4': None, '20261220-0700-gpt-a': 'late',
-            '20261220-0600-gpt-c': 'nores', '20261220-0800-가': 'norun', '20261220-0802-다': None, '20261220-0700-라': 'nores', '20261220-0701-마': None, 'x-ca|P|': None}
+            '20261220-0600-gpt-c': 'fail', '20261220-0800-가': 'norun', '20261220-0802-다': None, '20261220-0700-라': 'nores', '20261220-0701-마': None, 'x-ca|P|': None}
     bad = [(k, v, k in g and fl(k)) for k, v in want.items() if k not in g or fl(k) != v]
     if '20261220-0801-나' in g:
         bad.append('앞날 일감이 보임')
