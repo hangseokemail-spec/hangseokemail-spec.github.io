@@ -1,1 +1,1 @@
-12/19 19:08 A 실행기 — ADBE·CEG·NBIS·SHOP 새 카드 화면에 반영(O-top100-1219갱신)
+12/20 05:45 cb 대화 — 크로스체크 고침 13칸(coverage.py FIX)·한국어 풀이 3곳(ADBE·NBIS·MUFG) 화면 반영
