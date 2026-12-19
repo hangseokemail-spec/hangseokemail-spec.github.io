@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T02:27:42+09:00",
+ "updated": "2026-12-20T02:33:24+09:00",
  "letters": {
-  "core/b/inbox/20261219-2035-서버확인-hq대리-넘김.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T20:30:14+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
   "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
    "app": "b",
    "status": "fired",
@@ -504,6 +498,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T02:27:42+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0232-radar-rebuild-기본지표.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T02:33:24+09:00"
   }
  }
 }
