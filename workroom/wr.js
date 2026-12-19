@@ -1393,9 +1393,8 @@ function buildScene() {
   b.prepend(s);
   // 12/20 석스님 "아래쪽이 남쪽, 위쪽이 북쪽, 오른쪽이 동쪽 … 해도 시간별로 움직이고" — 해·달은 집 둘레를 실제 방위각 그대로 돈다(집 한가운데서 본 방향 = 방위각, 그림자는 정확히 반대쪽)
   const o = el('div', 'orbit'); o.id = 'orbit'; o.setAttribute('aria-hidden', 'true');
-  o.innerHTML = `<svg class="arc"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="halo"></div><div class="orb sun"></div><div class="mhalo"></div><svg class="orb moon" viewBox="-12 -12 24 24"><defs><filter id="msoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".35"/></filter><mask id="mmask"><path class="ml" fill="#fff" filter="url(#msoft)"/></mask></defs><image href="img/house1/moon.webp" x="-10" y="-10" width="20" height="20" class="md"/><g class="mg"><image href="img/house1/moon.webp" x="-10" y="-10" width="20" height="20" mask="url(#mmask)"/></g></svg>`;
+  o.innerHTML = `<div class="halo"></div><div class="orb sun"></div><div class="mhalo"></div><svg class="orb moon" viewBox="-12 -12 24 24"><defs><filter id="msoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".35"/></filter><mask id="mmask"><path class="ml" fill="#fff" filter="url(#msoft)"/></mask></defs><image href="img/house1/moon.webp" x="-10" y="-10" width="20" height="20" class="md"/><g class="mg"><image href="img/house1/moon.webp" x="-10" y="-10" width="20" height="20" mask="url(#mmask)"/></g></svg>`;
   s.insertBefore(o, s.querySelector('.cl'));   // 구름·산이 해·달을 가림 — 실제 능선 위로 떠오름
-  s.append(el('div', 'ticks front'));
 }
 /* 실제 방위각·고도 → 하늘 자리. 가운데 = 남(180°), 왼쪽 동·오른쪽 서. 고도 0° = 먼 산 능선, 위로 갈수록 높은 고도(낮은 고도를 조금 넓게) */
 const FOV = 136;   // 하늘 가로 = 방위 44°(비로봉 너머)~316°
@@ -1499,32 +1498,6 @@ function paintSun(now, wx) {
   B.title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}° · 달 — 방위 ${mo.az.toFixed(0)}°, 높이 ${mo.el.toFixed(0)}°, 밝은 쪽 ${Math.round(mo.f * 100)}%`;
   return mo;
 }
-/* 12/20 house3 — 오늘 해길(일출~일몰, 시각 눈금)과 달길(지금 떠 있는 동안)을 하늘 띠에 옅은 점선으로. 해·달 공은 그 위를 실제 방위·고도대로 간다.
-   눈금: 매시 점, 9·12·15시 숫자, 양 끝 해 뜸·해 짐 시각. 날·하늘 높이·폭이 바뀔 때만 다시 그림(10분 간격 표본 ≈ 60점). */
-let ARC = '';
-function paintArc(o, P, W, H, ms, cl) {   // 오늘 해길(매시 점·9·12·15시·해 뜸/해 짐) + 지금 떠 있는 달길 + 동서남북
-  const day = new Date(ms + 9 * 3600e3).toISOString().slice(0, 10), key = [day, H, W, Math.round(P(180, 0)[1]), Math.floor(ms / 1800e3)].join('|'), sv = o.querySelector('.arc'), tk = o.querySelector('.ticks'), fr = $('#scene .front');
-  sv.style.opacity = tk.style.opacity = (1 - cl * 0.5).toFixed(2);
-  if (ARC === key) return; ARC = key;
-  const base = Date.parse(day + 'T00:00:00+09:00'), ev = WONJU.eventsCached(day), px = ([x, y]) => `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
-  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', W); sv.setAttribute('height', H);
-  const line = pts => pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
-  const sp = []; let html = '', rs = [];
-  if (ev[0] != null && ev[1] != null) {
-    for (let t = ev[0]; t <= ev[1] + 599; t += 600) { const { sun } = WONJU.sky(base + Math.min(t, ev[1]) * 1000); sp.push(P(sun.az, Math.max(0, sun.el))); }
-    for (let h = Math.ceil(ev[0] / 3600); h * 3600 < ev[1]; h++) { const { sun } = WONJU.sky(base + h * 3600e3), big = h % 3 === 0; html += `<i class="tk${big ? ' b' : ''}" style="${px(P(sun.az, sun.el))}">${big ? `<b>${h}시</b>` : ''}</i>`; }
-    const hm = sec => String(Math.floor(sec / 3600)).padStart(2, '0') + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0');
-    rs = [['해 뜸 ' + hm(ev[0]), sp[0]], ['해 짐 ' + hm(ev[1]), sp.at(-1)]];
-  }
-  const mp = []; for (let t = ms - 12 * 3600e3; t <= ms + 12 * 3600e3; t += 900e3) { const { moon } = WONJU.sky(t); mp.push(moon.el > 0 ? P(moon.az, moon.el) : null); }
-  let seg = [], best = [], mid = 48; for (let i = 0; i <= mp.length; i++) { const q = mp[i]; if (q) seg.push([q, i]); else { if (seg.length && seg[0][1] <= mid + 8 && seg.at(-1)[1] >= mid - 8 && seg.length > best.length) best = seg; seg = []; } }   // 지금(±2시간) 떠 있는 동안의 달길
-  sv.querySelector('.sp').setAttribute('d', sp.length > 1 ? line(sp) : '');
-  sv.querySelector('.mp').setAttribute('d', best.length > 1 ? line(best.map(b => b[0])) : '');
-  const y = P(180, 0)[1] - 8;
-  tk.innerHTML = html;
-  fr.innerHTML = rs.map(([n, p]) => `<i class="rs" style="${px([Math.max(40, Math.min(W - 40, p[0])), y - 16])}">${n}</i>`).join('') + [['동', 90], ['남동', 135], ['남', 180], ['남서', 225], ['서', 270]].map(([n, a]) => `<i class="dir" style="${px([P(a, 0)[0], y])}">${n}</i>`).join('')
-    + [['치악산 비로봉', 54.1, 7.74], ['백운산', 192.6, 6.1]].map(([n, a, e]) => `<i class="pk" style="${px([Math.max(36, P(a, e)[0]), P(a, e)[1]])}"><b>${n}</b></i>`).join('');   // 봉우리 자리 = 지형 고도에서 잰 방위·앙각(art/skyline.json)
-}
 // 바깥 풍경: 하늘(해 고도), 해·달(실제 방위·고도 — 화면 오른쪽 동, 가운데 남, 왼쪽 서), 별, 구름·비·눈, 창 칸에 비치는 하늘
 function paintScene(sun, mo, M, wx, Lt, ms) {
   buildScene(); const s = $('#scene'), B = $('#mapbox'); if (!s) return;
@@ -1536,7 +1509,6 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
   const X = a => 50 + Math.max(-1.3, Math.min(1.3, (a - 180) / FOV)) * 50;   // 방위 → 화면 가로 %(가운데 남, 왼쪽 동, 오른쪽 서)
   const H = Math.max(0, parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0);
   const o = $('#orbit'), P = skyPos(B), so = o.querySelector('.sun'), mn = o.querySelector('.moon'), ha = o.querySelector('.halo'), mh = o.querySelector('.mhalo');
-  paintArc(o, P, B.clientWidth, B.clientHeight, ms, cl);
   const at = (e, [x, y], op) => { e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; e.style.opacity = op.toFixed(2); };
   const ps = P(sun.az, sun.el), pm = P(mo.az, mo.el), low = sun.el < 8;
   at(so, ps, SM(-1.2, 0.4, sun.el) * Math.max(.06, 1 - cl * 1.15)); so.classList.toggle('low', low);
