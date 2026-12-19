@@ -276,7 +276,14 @@ function seatIn(room, id) {
   return { k: null, x: x0 + (x1 - x0) * (.3 + Math.random() * .4), y: y0 + (y1 - y0) * (.55 + Math.random() * .3), face: 'S' };
 }
 const roomMid = id => { const b = RM[id].box; return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
+// 12/19 석스님 "여러 명일 거면 회의실로, 대장실은 혼자 뭔가 결정할 때만" — 대장실 일인데 분신이 있거나(동시 세션) 분신 자신이면 회의실
 function roomOf(c, st) {
+  const r = roomOf0(c, st);
+  if (r !== 'lead') return r;
+  const many = c.m.clone || (st.also || []).some(a => a.why !== '통로 멈춤' && a.state !== 'rest');
+  return many ? 'meet' : r;
+}
+function roomOf0(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
   if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
