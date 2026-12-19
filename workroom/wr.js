@@ -9,23 +9,25 @@ const STATE_URLS = ['/api/workroom/state', HUBRAW + '/workroom-state/core/workro
 const POLL = 8000;   // 12/18 석스님 "언제나 실시간으로" — 잠금 뒤 서버가 물을 때마다 실행기 기록을 얹어 줌
 const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) || location.protocol === 'file:';
 
-/* ---------- 지도(논리 좌표 910×925): 3×3 방, 사이는 복도 ---------- */
-const MW = 910, MH = 925, T = 260;
-const tx = c => 20 + c * 305, ty = r => 20 + r * 305;
-const CY = r => ty(r) + T + 22;          // 그 줄 아래 복도
-const VX = [302, 607];                   // 세로 복도
-const GATE = { x: 455, y: 925 };
+/* ---------- 지도: 아파트 한 층(12/19 석스님 "거실에서 쉬다가 일이 생기면 문 열고 방으로") ----------
+   좌표 = 한 장 그림 img/apt/whole(1152×864) 위 픽셀. 북쪽이 위. 자리 [x, y, 바라보는 쪽, 종류]
+   바라보는 쪽: B 뒤(왼쪽 위를 봄) · BR 뒤(오른쪽 위) · F 앞(왼쪽 아래) · FR 앞(오른쪽 아래) · S 서서 */
+const MW = 1152, MH = 864, IMG_W = 1152;
+const VIEW0 = { x: 52, y: 96, w: 1046, h: 700 };   // 건물만 보이게 자른 첫 화면
+let VIEW = VIEW0;
+const NODES = { LT: [398, 338], LB: [404, 525], LC: [610, 498], RB: [778, 532], RM: [786, 470], RT: [786, 316] };
+const EDGES = [['LT', 'LB'], ['LB', 'LC'], ['LC', 'RB'], ['RB', 'RM'], ['RM', 'RT']];
+const GATE = { x: 1000, y: 428 };   // 현관(대기실 옆)
 const ROOMS = [
-  { id: 'lead', name: '대장실', r: 0, c: 0, side: 'L', seats: [[.46, .45], [.63, .52], [.26, .64]] },
-  { id: 'meet', name: '회의실', r: 0, c: 1, side: 'L', seats: [[.34, .34], [.59, .71], [.58, .34], [.35, .71], [.46, .34], [.70, .71], [.69, .34], [.47, .71], [.22, .54], [.80, .54]] },
-  { id: 'research', name: '리서치실', r: 0, c: 2, side: 'R', seats: [[.52, .28], [.80, .80], [.36, .88], [.25, .56]] },
-  { id: 'dev', name: '개발실', r: 1, c: 0, side: 'L', seats: [[.23, .36], [.58, .36], [.29, .73], [.70, .77], [.46, .56]] },
-  { id: 'lounge', name: '휴게실', r: 1, c: 1, side: 'L', seats: [[.42, .45], [.34, .58], [.45, .68], [.60, .71], [.74, .63], [.60, .38], [.72, .36], [.14, .40], [.24, .40], [.52, .55], [.84, .50], [.30, .88], [.62, .88], [.84, .78]] },   // 12/18 GPT 지적: 겹치지 않게 지그재그
-  { id: 'waitroom', name: '대기실', r: 1, c: 2, side: 'R', seats: [[.30, .28], [.15, .66], [.65, .28], [.82, .42], [.15, .42], [.52, .28], [.82, .70], [.40, .28]] },   // 12/19 석스님 "편집실을 대기실로 — 답 기다리는 애들은 거기"
-  { id: 'art', name: '그림방', r: 2, c: 0, side: 'L', seats: [[.40, .50], [.67, .36], [.56, .63], [.75, .78], [.74, .92]] },
-  { id: 'broadcast', name: '방송실', r: 2, c: 1, side: 'R', seats: [[.34, .46], [.66, .46], [.75, .64], [.30, .74]] },   // 12/18 석스님 "전체 공지는 거기서" — 모든 계정에 전달·공지(교무실 자리)
-  { id: 'media', name: '음악·영상실', r: 2, c: 2, side: 'R', seats: [[.45, .37], [.70, .57], [.22, .50], [.76, .36], [.74, .92]] },   // 노래(수노)·영상
-
+  { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [372, 322], at: 'LT', seats: [[275, 236, 'F', 'chair'], [215, 300, 'S'], [335, 300, 'S']] },
+  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[446, 243, 'FR', 'chair'], [526, 243, 'F', 'chair'], [444, 265, 'FR', 'chair'], [528, 265, 'F', 'chair'], [444, 289, 'FR', 'chair'], [526, 288, 'F', 'chair'], [487, 218, 'F', 'chair'], [482, 312, 'B', 'chair']] },
+  { id: 'broadcast', name: '방송실', box: [580, 112, 780, 300], door: [757, 298], at: 'RT', seats: [[687, 248, 'B', 'chair'], [615, 258, 'S'], [722, 286, 'S']] },
+  { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [830, 334], at: 'RT', seats: [[850, 268, 'FR', 'chair'], [930, 268, 'F', 'chair'], [852, 292, 'FR', 'chair'], [930, 292, 'F', 'chair'], [895, 312, 'B', 'chair']] },
+  { id: 'dev', name: '개발실', box: [130, 322, 382, 500], door: [384, 346], at: 'LT', seats: [[205, 484, 'B', 'chair'], [295, 484, 'B', 'chair'], [340, 452, 'S'], [160, 452, 'S']] },
+  { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[557, 540, 'FR', 'sofa'], [592, 540, 'FR', 'sofa'], [522, 540, 'FR', 'sofa'], [627, 542, 'FR', 'sofa'], [517, 580, 'FR', 'sofa'], [517, 610, 'FR', 'sofa'], [655, 420, 'FR', 'chair'], [722, 420, 'F', 'chair'], [655, 442, 'FR', 'chair'], [722, 442, 'F', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [612, 655, 'S'], [665, 668, 'S']] },
+  { id: 'waitroom', name: '대기실', box: [796, 332, 1002, 496], door: [794, 470], at: 'RM', seats: [[880, 416, 'F', 'sofa'], [905, 416, 'F', 'sofa'], [930, 416, 'F', 'sofa'], [855, 414, 'F', 'sofa'], [880, 464, 'S'], [935, 467, 'S']] },
+  { id: 'art', name: '그림방', box: [110, 502, 386, 700], door: [362, 547], at: 'LB', seats: [[207, 604, 'B', 'stool'], [180, 650, 'B', 'stool'], [300, 602, 'S'], [262, 657, 'S']] },
+  { id: 'media', name: '음악·영상실', box: [790, 502, 1050, 700], door: [790, 550], at: 'RB', seats: [[905, 604, 'B', 'stool'], [975, 640, 'BR', 'chair'], [845, 594, 'S'], [845, 674, 'S'], [925, 674, 'S']] },
 ];
 // 12/19 석스님 "책상이 있으면 책상에 앉아야지 — 캐릭터가 도구들과 어우러지게": 자리 = 방 그림 속 의자·소파·이젤 앞(발끝 좌표)
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
@@ -58,9 +60,10 @@ function dur(iso) {   // '12분째'
 const map = $('#map');
 function buildMap() {
   for (const r of ROOMS) {
-    const d = el('div', 'tile', { left: tx(r.c) + 'px', top: ty(r.r) + 'px', backgroundImage: `url(img/top/${r.id}.webp)` });
+    const [x0, y0, x1, y1] = r.box;
+    const d = el('div', 'tile', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
     d.dataset.room = r.id; d.append(el('div', 'tl', null, esc(r.name) + '<em></em>'));
-    d.addEventListener('click', () => openMon(r.id));
+    d.addEventListener('click', e => { e.stopPropagation(); zoomed === r.id ? openMon(r.id) : zoomTo(r.id); });
     d.addEventListener('mouseenter', () => hov(r.id, true)); d.addEventListener('mouseleave', () => hov(r.id, false));
     r.el = d; map.append(d);
   }
@@ -70,9 +73,22 @@ function buildMap() {
   const mb = el('div', 'mbox', null, '<span>📮</span><b></b>'); mb.id = 'mbox'; mb.hidden = true; mb.dataset.textfit = 'off'; map.append(mb);
   mb.addEventListener('click', e => { e.stopPropagation(); const L = REAL().filter(needsMe); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${c.m.name} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
 }
+// 방을 누르면 그 방 문을 열고 들여다보듯 가까이(다시 누르면 그 방 자세히), 빈 곳·✕는 전체로
+let zoomed = null;
+function zoomTo(id) {
+  if (id && zoomed === id) return;
+  zoomed = id; map.classList.toggle('zoom', !!id);
+  if (id) {
+    const [x0, y0, x1, y1] = RM[id].box, w = x1 - x0, h = y1 - y0, cw = Math.max(w * 1.25, 300), ch = Math.max(h * 1.25, 220);
+    VIEW = { x: (x0 + x1) / 2 - cw / 2, y: (y0 + y1) / 2 - ch / 2, w: cw, h: ch };
+    if (!$('#zoomx')) { const b = el('button', 'zoomx', null, '← 집 전체'); b.id = 'zoomx'; b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); zoomed = null; VIEW = VIEW0; map.classList.remove('zoom'); b.remove(); fit(); }); $('#mapbox').append(b); }
+  } else { VIEW = VIEW0; $('#zoomx')?.remove(); }
+  fit();
+}
 function fit() {
-  const b = $('#mapbox'), s = Math.min(b.clientWidth / MW, b.clientHeight / MH);
-  map.style.transform = `translate(${(b.clientWidth - MW * s) / 2}px,${(b.clientHeight - MH * s) / 2}px) scale(${s})`;
+  const b = $('#mapbox'), V = VIEW, s = Math.min(b.clientWidth / V.w, b.clientHeight / V.h);
+  map.style.transform = `translate(${(b.clientWidth - V.w * s) / 2 - V.x * s}px,${(b.clientHeight - V.h * s) / 2 - V.y * s}px) scale(${s})`;
+  map.style.setProperty('--zs', (1 / s).toFixed(3));   // 이름표는 확대해도 화면에서 같은 크기
   renderCards();
 }
 function hov(id, on) {
@@ -81,7 +97,7 @@ function hov(id, on) {
 }
 
 /* ---------- 캐릭터 ---------- */
-const SZ = 68;
+const SZ = 44;   // 아파트 그림 속 의자·소파 크기에 맞춤
 const FR = { walk: [0, 1, 2, 3], run: [4, 5], idle: [6], type: [8, 9], sleep: [10], wave: [11] };
 // 12/18 석스님 "마스코트 느낌으로 다채로운 동작 … 일에 맞게" — 둘째 아틀라스 img/ch/<캐릭터>-b.webp(같은 칸 160px)
 const FR2 = { draw: [0, 1], read: [2, 3], talk: [4, 5], check: [6, 7], joy: [8, 9], think: [10, 11] };
@@ -91,7 +107,15 @@ const FR3 = { sing: [0, 1], film: [2, 3], teach: [4], grade: [5], cocoa: [6, 7],
 const FRW = { walk: [0, 1, 2, 3, 4, 5, 6, 7], run: [8, 9, 10, 11] };
 const FPS = { walk: 10, run: 12, type: 3, draw: 2, read: 1, talk: 3, check: 1.5, joy: 4, think: 1, sing: 2.5, film: 1, cocoa: 0.7 };
 const sheetOf = p => FRW[p] ? 4 : FR3[p] ? 3 : FR2[p] ? 2 : 1;
-const sheetUrl = (m, n) => n === 4 ? `img/ch/${m.sprite}-w.webp` : n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
+// 12/19 석스님 "의자를 빼서 정확히 앉고 앞 친구를 쳐다보고, 소파에선 TV 쪽을" — 다섯째 아틀라스 img/ch/<캐릭터>-i.webp(사선 위에서 본 앉은 모습)
+// 0~1 뒷모습 타자 2~3 뒷모습 말하기 4 뒷모습 가만히(TV·화면 보기) 5 뒷모습 쓰기 6 앉는 중(뒤) 7 앉는 중(앞) 8~9 앞모습 말하기 10 끄덕 11 소파 머그
+// 뒷모습은 왼쪽 위(북서)를, 앞모습은 왼쪽 아래를 본다 → 자리 방향 끝에 R이 붙으면 좌우를 뒤집는다
+const ISIT = new Set(['claude_a', 'duet_b', 'claude_b', 'astra', 'gemini', 'muse', 'pickle', 'grok', 'dot', 'vooy']);
+const SIT_B = { type: [0, 1], talk: [2, 3], idle: [4], think: [4], read: [4], check: [5], draw: [5], grade: [5], sing: [2, 3], film: [4], teach: [2, 3], joy: [2, 3], sleep: [4] };
+const SIT_F = { talk: [8, 9], teach: [8, 9], joy: [8, 9], sing: [8, 9], idle: [11], cocoa: [11], think: [10], check: [10], read: [10], type: [8, 10], draw: [10], grade: [10], film: [10], sleep: [10] };
+const SIT_FPS = { type: 3, talk: 2.5, teach: 2.5, sing: 2.5, joy: 3, type_f: 1 };
+const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4] };   // 의자를 빼는 쪽(탁자 반대쪽)으로 한 걸음
+const sheetUrl = (m, n) => n === 5 ? `img/ch/${m.sprite}-i.webp` : n === 4 ? `img/ch/${m.sprite}-w.webp` : n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
 const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
 const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
@@ -114,14 +138,34 @@ const hueCss = m => m.hue ? `filter:hue-rotate(${m.hue}deg);` : '';
 const av = (m, cls = 'av') => `<span class="${cls}" style="background-image:url(${spriteUrl(m)});${hueCss(m)}"></span>`;
 function makeChar(m) {
   const d = el('div', 'ch'), sp = el('div', 'sp'), tag = el('div', 'tag', null, esc(m.name)), zz = el('div', 'zz', null, 'z'), bub = el('div', 'bub'), hand = el('div', 'hand'); bub.dataset.textfit = 'off'; hand.dataset.textfit = 'off';
-  for (const n of [2, 3, 4]) new Image().src = sheetUrl(m, n);   // 동작 바꿀 때 깜빡이지 않게 미리 받음
+  for (const n of (ISIT.has(m.sprite) ? [2, 3, 4, 5] : [2, 3, 4])) new Image().src = sheetUrl(m, n);   // 동작 바꿀 때 깜빡이지 않게 미리 받음
   sp.style.backgroundImage = `url(${spriteUrl(m)})`; if (m.hue) sp.style.filter = `hue-rotate(${m.hue}deg)`;
   d.append(bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
   const c = { m, el: d, sp, bub, hand, say: 0, x: GATE.x, y: GATE.y, dir: 1, pose: 'idle', t: Math.random() * 3, path: [], room: null, seat: null, blink: 2 + Math.random() * 4, st: { state: 'off' }, dest: null };
   d.addEventListener('click', e => { e.stopPropagation(); if (c.room) openMon(c.room, m.id); });
   chars[m.id] = c; return c;
 }
+function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞는 뒷모습·앞모습, R이면 뒤집기
+  const f = c.face, back = f[0] === 'B', fl = f.length > 1 && f.endsWith('R');
+  let k;
+  if (c.sitT > 0) k = back ? 6 : 7;
+  else {
+    const pose = c.pose, fr = (back ? SIT_B : SIT_F)[pose] || (back ? [4] : [10]);
+    k = fr.length > 1 ? fr[Math.floor(c.t * (SIT_FPS[pose] || 2)) % fr.length] : fr[0];
+    if (!back && pose === 'idle' && c.fun === 'talk') k = 8 + (Math.floor(c.t * 2.5) % 2);   // 소파 옆 친구와 수다
+  }
+  if (c.sheet !== 5) { c.sheet = 5; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, 5)})`; }
+  c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
+  const breathe = c.sitT > 0 ? 0 : Math.sin(c.t * 1.6) * 0.6;
+  c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
+  c.sp.style.filter = c.m.hue ? `hue-rotate(${c.m.hue}deg)` : '';
+  const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
+  c.el.style.transform = `translate(${c.x + P[0] * slide - SZ / 2}px,${c.y + P[1] * slide - SZ + breathe}px)`;
+  c.el.style.zIndex = Math.round(c.y);
+}
+const seated = c => !c.path.length && c.face && c.face !== 'S' && c.room && c.seat && ISIT.has(c.m.sprite) && c.pose !== 'carry';
 function draw(c) {
+  if (seated(c) || c.sitT > 0 && c.face) return drawSit(c);
   const pose = c.fun || c.pose, sh = sheetOf(pose);
   const fr = FRW[pose] || FR3[pose] || FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
@@ -146,38 +190,37 @@ function draw(c) {
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
   c.el.style.zIndex = Math.round(c.y);
 }
-/* 길: 방 안 → 문 → 아래 복도 → (세로 복도) → 목적 방 아래 복도 → 문 → 자리 */
-const doorX = r => tx(r.c) + T / 2, doorY = r => ty(r.r) + T;
+/* 길: 자리 → 방 문 → 복도 마디 → … → 목적 방 문 → 자리 (벽을 뚫지 않게 정해 둔 마디로만 걷는다) */
+function nodePath(a, b) {   // 마디 사이 가장 짧은 길(마디 6개라 단순 BFS)
+  if (a === b) return [a];
+  const prev = { [a]: null }, q = [a];
+  while (q.length) { const n = q.shift(); for (const [u, v] of EDGES) for (const [p, w] of [[u, v], [v, u]]) if (p === n && !(w in prev)) { prev[w] = n; q.push(w); } }
+  const out = []; for (let n = b; n; n = prev[n]) out.unshift(n); return out;
+}
+function exitPts(room) { const r = RM[room]; return r?.door ? [r.door] : []; }
 function route(c, toRoom, sx, sy) {
+  const from = c.room && RM[c.room] ? RM[c.room] : null;
   const pts = [];
-  let cy, cx = c.x;
-  if (c.room && RM[c.room]) {
-    const a = RM[c.room];
-    pts.push([doorX(a), doorY(a) - 22], [doorX(a), doorY(a)], [doorX(a), CY(a.r)]);
-    cy = CY(a.r); cx = doorX(a);
-  } else { cy = Math.min(c.y, CY(2)); pts.push([c.x, cy]); }
-  if (!toRoom || toRoom === 'desk') {   // 입구로 나감 · 창구(입구 데스크)에 결과 내려놓기
-    if (Math.abs(cy - CY(2)) > 1) { const vx = VX.reduce((p, v) => Math.abs(v - cx) < Math.abs(p - cx) ? v : p); pts.push([vx, cy], [vx, CY(2)]); }
-    if (toRoom === 'desk') { pts.push([sx, CY(2)], [sx, sy]); return pts; }
-    pts.push([GATE.x, CY(2)], [GATE.x, GATE.y + 40]);
-    return pts;
-  }
-  const b = RM[toRoom], ty2 = CY(b.r);
-  if (Math.abs(cy - ty2) > 1) {
-    const vx = VX.reduce((p, v) => Math.abs(v - cx) + Math.abs(v - doorX(b)) < Math.abs(p - cx) + Math.abs(p - doorX(b)) ? v : p);
-    pts.push([vx, cy], [vx, ty2]);
-  }
-  pts.push([doorX(b), ty2], [doorX(b), doorY(b)], [doorX(b), doorY(b) - 22], [sx, sy]);
+  let start = from ? from.at : 'RM';
+  if (from) pts.push(...exitPts(from.id));
+  else pts.push([GATE.x - 30, GATE.y + 10], RM.waitroom.door);   // 현관으로 들어옴
+  const endRoom = toRoom && RM[toRoom] ? RM[toRoom] : null;
+  const end = endRoom ? endRoom.at : 'RM';
+  for (const n of nodePath(start, end)) pts.push(NODES[n]);
+  if (endRoom) { pts.push(...exitPts(endRoom.id)); pts.push([sx, sy]); }
+  else pts.push(RM.waitroom.door, [GATE.x, GATE.y]);   // 현관으로 나감
   return pts;
 }
 function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
   if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
+  if (c.sitT > 0) { c.sitT -= dt; if (c.standing && c.sitT <= 0) { const P = PULL[c.face] || [0, 0]; c.x += P[0]; c.y += P[1]; c.standing = false; c.face = null; } draw(c); return; }   // 앉는 중·일어나는 중
   if (!c.path.length && c.pose === 'idle' && c.room) {   // 쉬는 동안 가끔 손 흔들기·책 읽기·수다·폴짝(마스코트 느낌)
     c.funT = (c.funT ?? 5 + Math.random() * 12) - dt;
     if (c.fun) { if (c.funT < -2.6) { c.fun = null; c.funT = 8 + Math.random() * 14; } }
-    else if (c.funT < 0) c.fun = IDLE_FUN[Math.floor(Math.random() * IDLE_FUN.length)];
+    else if (c.funT < 0) c.fun = seated(c) ? (Math.random() < .5 ? 'talk' : null) : IDLE_FUN[Math.floor(Math.random() * IDLE_FUN.length)];
+    if (seated(c) && c.fun && c.fun !== 'talk') c.fun = null;
   } else c.fun = null;
   const p = c.path[0];
   if (p) {
@@ -193,25 +236,31 @@ function arrive(c) {
   const d = c.dest; c.run = false; c.carry = null;
   if (!d) return;
   if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } c.el.hidden = true; return; }
-  c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1;
+  c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face;
+  if (seated(c)) { c.sitT = 0.45; c.standing = false; }   // 의자를 빼고 앉음
   if (c.pending) { const p = c.pending; c.pending = null; go(c, p); }
 }
 function go(c, d) {
   if (c.path.length) { c.pending = d; return; }
+  if (seated(c) && !(d.room === c.room && d.x === c.dest?.x && d.y === c.dest?.y)) { c.standing = true; c.sitT = 0.35; }   // 일어나서 의자를 밀고 나감
   c.dest = d;
-  if (d.room && c.room === d.room) { c.path = [[d.x, d.y]]; c.run = false; return; }
+  const P = d.face && d.face !== 'S' ? PULL[d.face] : null;
+  if (d.room && c.room === d.room) { c.path = P ? [[d.x + P[0], d.y + P[1]], [d.x, d.y]] : [[d.x, d.y]]; c.run = false; if (!c.standing) c.face = null; return; }
   if (!d.room && !c.room && c.el.hidden) return;
   c.el.hidden = false;
   c.path = route(c, d.room, d.x, d.y); c.run = !!d.run;
-  c.room = null;
+  if (P && d.room) c.path.splice(c.path.length - 1, 0, [d.x + P[0], d.y + P[1]]);   // 의자 뒤에서 멈췄다가 앉음
+  c.room = null; if (!c.standing) c.face = null;
 }
 function seatIn(room, id) {
   const r = RM[room];
-  const pos = i => ({ k: room + ':' + i, x: tx(r.c) + T * r.seats[i][0], y: ty(r.r) + T * r.seats[i][1] });
+  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '' });
   for (let i = 0; i < r.seats.length; i++) if (seatUse[room + ':' + i] === id) return pos(i);
   for (let i = 0; i < r.seats.length; i++) if (!seatUse[room + ':' + i]) { seatUse[room + ':' + i] = id; return pos(i); }
-  return { k: null, x: tx(r.c) + T * (.25 + Math.random() * .5), y: ty(r.r) + T * (.35 + Math.random() * .45) };
+  const [x0, y0, x1, y1] = r.box;   // 자리가 다 차면 방 바닥 빈 곳에 섬
+  return { k: null, x: x0 + (x1 - x0) * (.3 + Math.random() * .4), y: y0 + (y1 - y0) * (.55 + Math.random() * .3), face: 'S' };
 }
+const roomMid = id => { const b = RM[id].box; return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
 function roomOf(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
@@ -227,13 +276,13 @@ function fx(c, prev, st, room) {
   const startW = st.state === 'work' && (prev.state !== 'work' || prev.task !== st.task);
   const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
   if (startW && RM[room]) {
-    const g = giver(c, st), x1 = doorX(RM[room]), y1 = ty(RM[room].r) + T * .5;
+    const g = giver(c, st), [x1, y1] = roomMid(room);
     if (g) { handLine(g.x, g.y - 30, x1, y1, mcol(g.m.id)); fly('doc', g.x, g.y - 30, x1, y1); }
     else fly('doc', GATE.x, GATE.y - 20, x1, y1);
     c.carry = 'papers';
   }
-  if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(doorX(RM[c.room]), ty(RM[c.room].r) + T * .45, 14);
-  if (doneW && c.room && RM[c.room]) { fly('box', doorX(RM[c.room]), ty(RM[c.room].r) + T * .5, GATE.x, GATE.y - 10); c.carry = st.state === 'deliver' ? 'carry' : null; }
+  if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
+  if (doneW && c.room && RM[c.room]) { fly('box', ...roomMid(c.room), GATE.x, GATE.y - 10); c.carry = st.state === 'deliver' ? 'carry' : null; }
 }
 /* 일 넘김 선(깃허브 agent-flow·hermes 아이디어): 누가 시킨 일이면 시킨 동료 자리에서 받는 방까지 빛 점선이 3초 흐른다 */
 const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse']];
@@ -290,9 +339,9 @@ function apply(id, st, instant) {
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);
-  const s = room === 'desk' ? { k: null, x: GATE.x - 46 + Math.random() * 92, y: CY(2) + 2 } : seatIn(room, id); c.seat = s.k;
-  const d = { room, x: s.x, y: s.y, pose, run: st.state === 'meet' || st.state === 'deliver', dir: room === 'desk' ? 1 : s.x > tx(RM[room].c) + T / 2 ? -1 : 1 };
-  if (instant) { c.path = []; c.dest = d; c.room = room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.el.hidden = false; draw(c); return; }
+  const s = seatIn(room === 'desk' ? 'lounge' : room, id); c.seat = s.k;
+  const d = { room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1 };
+  if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.el.hidden = false; draw(c); return; }
   go(c, d);
 }
 const REAL = () => Object.values(chars).filter(c => !c.m.clone);
@@ -929,7 +978,44 @@ function paintSky() {
   const w = WXN(SKY.code), wx = /비|뇌우/.test(w) ? 'rain' : /눈/.test(w) ? 'snow' : /흐림|안개/.test(w) ? 'cloud' : '';
   const b = $('#mapbox'); b.className = 'mapbox ph-' + ph + (wx ? ' wx-' + wx : '');
   const PN = { night: '밤', dawn: '새벽', day: '낮', dusk: '저녁' }[ph];
+  paintSun(now, wx);
   $('#bsky').innerHTML = `원주 ${SKY.temp != null ? Math.round(SKY.temp) + '° · ' : ''}${w ? w + ' · ' : ''}${PN}`;
+}
+// 12/19 석스님 "동서남북 공간처럼, 원주 해 뜨고 지는 데 따라 창가 빛·그림자가 방마다 다르게" — 지도 위쪽이 북, 오른쪽이 동
+function sunAt(d) {   // NOAA 간이식: 원주 37.34N 127.92E의 해 방위각(북에서 시계 방향)·고도(도)
+  const rad = Math.PI / 180, lat = 37.34 * rad, lon = 127.92;
+  const jd = d.getTime() / 864e5 + 2440587.5, n = jd - 2451545;
+  const L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;
+  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad, eps = (23.439 - 4e-7 * n) * rad;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+  const gmst = (280.46061837 + 360.98564736629 * n) % 360, ha = ((gmst + lon) * rad - ra);
+  const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha));
+  const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(ha));
+  return { az: ((az / rad) + 360) % 360, el: el / rad };
+}
+function paintSun(now, wx) {
+  const { az, el: ev } = sunAt(now), m = $('#map'); if (!m) return;
+  const cloud = wx === 'rain' || wx === 'snow' ? 0.25 : wx === 'cloud' ? 0.5 : 1;
+  const I = ev <= -4 ? 0 : Math.min(1, Math.max(0, (ev + 4) / 26)) * cloud;   // 해가 낮을수록 약하게, 흐리면 더 약하게
+  const low = ev < 12;   // 해 뜰 무렵·질 무렵은 주황빛
+  const sh = (az + 180) * Math.PI / 180, len = ev > 1 ? Math.min(26, 7 / Math.tan(Math.max(ev, 6) * Math.PI / 180)) : 0;
+  const dx = Math.sin(sh), dy = -Math.cos(sh) * 0.55;   // 그림자는 해 반대쪽(사선 위에서 보니 남북은 납작하게)
+  m.style.setProperty('--sunA', ((az + 180) % 360).toFixed(0) + 'deg');
+  m.style.setProperty('--sunI', I.toFixed(2));
+  m.style.setProperty('--sunC', low ? '#ffae6a' : '#fff0c0');
+  m.style.setProperty('--shx', (dx * len * 0.5).toFixed(1) + 'px');
+  m.style.setProperty('--shy', (dy * len * 0.5).toFixed(1) + 'px');
+  m.style.setProperty('--sha', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg');
+  m.style.setProperty('--shw', (24 + len).toFixed(0) + 'px');
+  m.style.setProperty('--sho', (0.15 + I * 0.25).toFixed(2));
+  // 남쪽 발코니 유리문으로 든 햇빛이 거실 바닥에 길게 눕는다: 해가 낮을수록 길고, 동쪽 해면 왼쪽으로·서쪽 해면 오른쪽으로 기운다
+  let p = $('#sunpool'); if (!p) { p = el('div', 'sunpool'); p.id = 'sunpool'; m.append(p); }
+  const south = Math.cos((az - 180) * Math.PI / 180);   // 해가 남쪽에 있을수록 1
+  const reach = ev > 0 && south > 0 ? Math.min(230, 60 / Math.tan(Math.max(ev, 8) * Math.PI / 180)) : 0;
+  p.style.height = reach.toFixed(0) + 'px';
+  p.style.transform = `skewX(${(-Math.sin((az - 180) * Math.PI / 180) * 38).toFixed(0)}deg)`;
+  p.style.opacity = (south > 0 ? I * south : 0).toFixed(2);
+  $('#mapbox').title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}°`;
 }
 if (!$('#mapbox .sky')) { $('#mapbox').append(el('div', 'sky')); $('#mapbox').append(el('div', 'wx')); }
 loadSky(); setInterval(loadSky, 30 * 60000); setInterval(paintSky, 60000);
