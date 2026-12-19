@@ -23,8 +23,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DAY_ALERT, MONTH_ALERT = 5.0, 30.0
 # 앱별 기준(12/2 수신기 회신 제안 1 — Picker는 선생님이 정한 월 한도 $100 안에서 auto가 스스로 줄이므로 하루 $20·한 달 $90(한도의 90%))
-APP_DAY = {'picker': 20.0, 'radar': 15.0}   # 레이더 몫(12/8 O-hq-실적레이더-2판): 하루 15달러·월 150달러
-APP_MONTH = {'picker': 90.0, 'radar': 150.0}
+APP_DAY = {'picker': 20.0, 'radar': 15.0, 'api-exec': 5.0}   # 레이더 몫(12/8 O-hq-실적레이더-2판): 하루 15달러·월 150달러 · api-exec = 예산판 agent_exec 칸(월 120달러)을 하루 5달러로(12/19 전략실 인계 5)
+APP_MONTH = {'picker': 90.0, 'radar': 150.0, 'api-exec': 120.0}
 NOVA_PRICE = (2.0, 10.0)   # work 등급(소네트) 백만 토큰당 입·출력 달러 — 추정용
 
 

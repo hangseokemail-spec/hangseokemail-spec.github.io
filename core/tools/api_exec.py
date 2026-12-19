@@ -256,6 +256,7 @@ def push_retry():
 
 
 def ledger(row):
+    row.setdefault('bucket', 'agent_exec')   # 예산판 칸(12/19 전략실 인계 5 — '칸 없음' 경보 끄기)
     os.makedirs(LEDGER, exist_ok=True)
     p = os.path.join(LEDGER, now().strftime('%Y-%m') + '.jsonl')
     with open(p, 'a', encoding='utf-8') as f:
