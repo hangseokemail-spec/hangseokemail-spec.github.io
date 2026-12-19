@@ -65,3 +65,4 @@
 {"rel": "core/signal/hq/inbox/20261219-1614-b-결과.md", "at": "2026-12-19T16:18:05+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1642-b-결과.md", "at": "2026-12-19T16:47:36+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1648-b-결과.md", "at": "2026-12-19T16:52:34+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-1642-b-결과.md", "at": "2026-12-19T17:51:13+09:00", "app": "hq", "status": "fired", "http": 200}
