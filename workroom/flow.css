@@ -39,7 +39,7 @@
 .fok{color:#2c7d54;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fwait,.fn{color:#7c6f63;white-space:nowrap}
 /* 크게 보기 */
-.fcard{width:min(1180px,95vw);height:min(820px,92vh);grid-template-rows:auto auto minmax(0,1fr)}
+.fcard{width:min(1180px,95vw);height:min(820px,92vh);grid-template-rows:auto auto auto minmax(0,1fr)}
 .fbar{display:flex;gap:8px}
 .fbar button{min-height:44px;padding:0 18px;border-radius:13px;border:1.5px solid var(--line);background:#fffaf3;font:inherit;font-size:15px;font-weight:700;color:#6f6156;cursor:pointer}
 .fbar b{font-variant-numeric:tabular-nums;margin-left:3px}
@@ -85,3 +85,14 @@
   .fbody{grid-template-rows:minmax(0,1fr)}
   .fth{display:none}.frow{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:5px 10px;align-items:start;min-height:60px}.frow .c1{grid-column:1/-1}
 }
+/* 12/20 연산 분배 — 한 줄(판)과 크게 보기 표 */
+.fcomp{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:12px;font-weight:700;color:#6f6156;padding:3px 0 5px 9px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.fcomp.warn b{color:var(--bad)}
+.fct{margin:0 0 10px;padding:10px 14px;background:#fffaf3;border:1px solid var(--line);border-radius:14px}
+.fct h3{font-size:14px;font-weight:700;margin:0 0 6px}.fct h3 small{font-size:12px;font-weight:600;color:#7c6f63;margin-left:6px}
+.fct ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:3px 18px}
+.fct li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(30px,1fr) auto auto;gap:8px;align-items:center;font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.fct li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fct li em{font-style:normal;color:#6f6156;white-space:nowrap}
+.fct .bar{display:block;height:6px;border-radius:3px;--c:#e8a13a;background:linear-gradient(90deg,var(--c) var(--w,0%),#eadfce 0)}
+.fct li.hv .bar{--c:#b93a32}.fct li.hv b,.fct li.ov em:last-child{color:#b93a32}
+.fgoal{font-size:13.5px;line-height:1.55;margin-top:10px;overflow-wrap:anywhere}.fgoal small{color:#7c6f63;margin-left:4px}.fgoal span{color:#7c6f63;margin:0 4px}

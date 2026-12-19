@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T08:29:43+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 연산 분배 첫 판 — 표·고르기 코드·작업실 연산 몫 판",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "6Ppp5a3h",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}

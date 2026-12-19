@@ -471,7 +471,15 @@ def main():
             with open(ip, 'w', encoding='utf-8') as f:
                 json.dump({**idle, 'updated': NOW.isoformat(timespec='seconds')}, f, ensure_ascii=False, indent=1, sort_keys=True)
                 f.write('\n')
-    state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()), 'blocked': blocked, 'idle': idle.get('rows', []),
+    # 9) 연산 분배 판(12/20 석스님 "골고루 … 작업실이 모니터링") — AI 이름·주간 %·오늘 실행 수·몰림만, 깨져도 나머지는 그대로
+    try:
+        sys.path.insert(0, os.path.join(hub, 'core', 'compute'))
+        import pick as compute_pick
+        comp = compute_pick.status(t=NOW)
+        comp.pop('at', None)   # 시각만 바뀐 상태 파일은 다시 쓰지 않게
+    except Exception as e:
+        comp = {'v': 1, 'rows': [], 'error': str(e)[:120]}
+    state = {'v': 1, 'source': 'real', 'compute': comp, 'connected': sorted(members.keys()), 'blocked': blocked, 'idle': idle.get('rows', []),
              'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
              'goals': [g for g in (load(os.path.join(hub, 'workroom', 'goals.json'), {}) or {}).get('goals') or [] if not g.get('done')],   # 새 목표가 배포를 안 기다리고 바로 화면에
              'projects': plist, 'members': members, 'events': events[:30], 'join': join, 'pipe': pipe}

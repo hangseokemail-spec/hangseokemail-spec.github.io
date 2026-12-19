@@ -36,6 +36,7 @@ NORUN_MIN = 30      # 지시 뒤 실행 줄이 없어도 되는 시간
 GRACE_MIN = 10      # 시한을 넘긴 뒤 '늦음'까지 여유
 KEEP_H = 24         # 화면에 두는 시간(빨간 표시는 KEEP_FLAG_H까지)
 KEEP_FLAG_H = 48
+LOW_SCORE = 3       # 검수 점수(agent_eval.jsonl score 1~5)가 이 아래면 '검수 미달'(12/20 연산 분배)
 DROP_H = 6          # 동료 한 건(일감 통로·채팅·뮤즈)의 빨간 표시는 이만큼 지나면 '못 끝냄'으로 닫음(build_state STUCK_DROP_H와 같음)
 CHAT_LIMIT = 120    # 제미나이 채팅 통로 시한(분) — 깨움 메일 5분, 안전망 매시간
 MUSE_LIMIT = 240
@@ -238,6 +239,7 @@ def from_req(F, hub):
             continue
         parent = clean_oid(r.get('oid')) if r.get('oid') else str(r.get('handoff_of') or '')   # 다른 동료에게 넘긴 일감은 원래 흐름에 붙임
         o = F.get(parent or rid, title=str(r.get('title') or rid).strip(), by=r.get('from') or r.get('by'), at=iso(t), src='일감 통로')
+        o.setdefault('goal', {'text': str(r.get('goal') or r.get('title') or rid).strip()[:120]})
         F.line(o, t, 'ca', '맡김 — ' + str(r.get('title') or rid))
         lim = int(r.get('timeout_min') or 30)
         hold = ts(r.get('not_before'))
@@ -271,6 +273,44 @@ def b_when(txt, name):
     w = m.group(1) if m else ''
     d = re.search(r'(20\d\d-\d\d-\d\d)(?:\s+(\d\d:\d\d))?', w)
     return dt.datetime.fromisoformat(d.group(1) + 'T' + (d.group(2) or '00:00')).replace(tzinfo=KST) if d else None
+
+
+def b_goal(txt, title):
+    """B 일감의 목표 — '목표:' 줄(없으면 제목)과 '마감:' 시각(첫 판). 12/20 연산 분배(작업실이 결과까지 확인)."""
+    g = re.search(r'^\s*-?\s*\**목표\**\s*:\s*(.+)$', txt, re.M)
+    d = re.search(r'^\s*-?\s*\**마감\**\s*:\s*(20\d\d-\d\d-\d\d)[ T](\d\d:\d\d)', txt, re.M)
+    out = {'text': (g.group(1) if g else title).strip()[:120]}
+    if d:
+        out['due'] = iso(ts(d.group(1) + 'T' + d.group(2)))
+    return out
+
+
+def evals(hub):
+    """검수 점수 — core/agents/agent_eval.jsonl의 id별 마지막 줄(score·verdict)."""
+    E = {}
+    for ln in read(os.path.join(hub, 'core', 'agents', 'agent_eval.jsonl')).splitlines()[-400:]:
+        try:
+            x = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(x, dict) and x.get('id'):
+            E[str(x['id'])] = x
+    return E
+
+
+def goal_check(o, now, E):
+    """목표와 어긋남 — 마감 넘김(아직 안 끝남) · 검수 점수 미달(3점 아래·버림). 이미 빨간 표시가 있으면 그대로."""
+    if o.get('flag') or o.get('loose'):
+        return o
+    g = o.get('goal') or {}
+    due = ts(g.get('due'))
+    if due and o['state'] != 'done' and now > due + dt.timedelta(minutes=GRACE_MIN):
+        o['flag'] = {'k': 'late', 'text': '마감 넘김', 'since': iso(due)}
+        return o
+    ev = E.get(o['id']) or next((v for k, v in E.items() if k.startswith(o['id'] + '-') or o['id'].startswith(k + '-')), None)
+    if ev and (str(ev.get('verdict')) == '버림' or (isinstance(ev.get('score'), (int, float)) and ev['score'] < LOW_SCORE)):
+        o['flag'] = {'k': 'low', 'text': '검수 미달', 'since': iso(ts(ev.get('at')) or now), 'score': ev.get('score'), 'who': ev.get('who')}
+    return o
 
 
 def b_result(hub, txt, stem, letters):
@@ -315,6 +355,7 @@ def from_b(F, hub):
         if not fin and F.now - start > dt.timedelta(hours=KEEP_FLAG_H):
             continue
         o = F.get(clean_oid(stem), title=title[:110], by=by, at=iso(start), src='B 일감', path=os.path.relpath(p, hub))
+        o.setdefault('goal', b_goal(txt, title))   # 12/20 연산 분배 — '목표 → 지금 결과' 칸(마감이 있으면 시한으로도 봄)
         F.line(o, at, 'cb' if by in ('b', 'cb') else 'bd' if 'duet' in by else 'ca', '맡김 — ' + title)
         if dm:
             te = ts(dm.group(1) + 'T' + dm.group(2))
@@ -471,12 +512,14 @@ def build(hub=HUB, L=None, beats=(), now=None, cap=90):
     from_chat(F, hub)
     from_lines(F, read_lines(*pats))
     from_loose(F, beats)
+    E = evals(hub)
     out, cnt = [], {'flag': 0, 'work': 0, 'done': 0}
     for o in F.f.values():
         if not o.get('title') or not o.get('at'):
             continue
         o['runs'].sort(key=lambda r: r.get('at') or '')
         judge(o, now)
+        goal_check(o, now, E)
         age_out(o, now)
         seen, ls = set(), []
         for x in sorted(o['lines'], key=lambda x: x['at']):

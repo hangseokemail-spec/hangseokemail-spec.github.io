@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "at": "2026-12-20T08:29+09:00",
+ "today_total": 43,
+ "cap": 70,
+ "share_cap": 50,
+ "rows": [
+  {
+   "id": "cb",
+   "name": "클로드 B",
+   "week": 12.0,
+   "week_why": "추정만(실측 없음)",
+   "today": 26,
+   "share": 60,
+   "heavy": true,
+   "over": false,
+   "idle": false
+  },
+  {
+   "id": "astra",
+   "name": "아스트라(GPT 6.3, Codex)",
+   "week": null,
+   "week_why": "없음 — 주간 남은 양을 아직 못 읽음(추정: 주간 70%↑ 쓰기가 목표)",
+   "today": 8,
+   "share": 19,
+   "heavy": false,
+   "over": false,
+   "idle": false
+  },
+  {
+   "id": "gem",
+   "name": "제미나이 Neon(Antigravity·채팅)",
+   "week": 100.0,
+   "week_why": "agy 01:42 실측",
+   "today": 7,
+   "share": 16,
+   "heavy": false,
+   "over": true,
+   "idle": false
+  },
+  {
+   "id": "ca",
+   "name": "클로드 A",
+   "week": 0,
+   "week_why": "추정만(실측 없음)",
+   "today": 1,
+   "share": 2,
+   "heavy": false,
+   "over": false,
+   "idle": false
+  },
+  {
+   "id": "muse",
+   "name": "뮤즈",
+   "week": null,
+   "week_why": "없음(무료 한도 넉넉 — 추정)",
+   "today": 1,
+   "share": 2,
+   "heavy": false,
+   "over": false,
+   "idle": false
+  },
+  {
+   "id": "api",
+   "name": "서버 Claude API",
+   "week": 7.8,
+   "week_why": "이달 $31 / $400(달 기준)",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": true
+  },
+  {
+   "id": "code",
+   "name": "서버 코드",
+   "week": 0.0,
+   "week_why": "토큰 0",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": false
+  },
+  {
+   "id": "d",
+   "name": "Antigravity 안 Claude",
+   "week": 16.0,
+   "week_why": "agy 01:42 실측",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": false
+  },
+  {
+   "id": "dot",
+   "name": "Dot",
+   "week": null,
+   "week_why": "없음",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": true
+  },
+  {
+   "id": "grok",
+   "name": "그록",
+   "week": null,
+   "week_why": "없음(정해진 시각만 — 횟수로만 셈)",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": true
+  },
+  {
+   "id": "pickle",
+   "name": "피클",
+   "week": null,
+   "week_why": "없음",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": true
+  },
+  {
+   "id": "vooy",
+   "name": "Vooy",
+   "week": null,
+   "week_why": "없음",
+   "today": 0,
+   "share": 0,
+   "heavy": false,
+   "over": false,
+   "idle": true
+  }
+ ],
+ "heavy": [
+  "cb"
+ ],
+ "idle": [
+  "api",
+  "dot",
+  "grok",
+  "pickle",
+  "vooy"
+ ]
+}
