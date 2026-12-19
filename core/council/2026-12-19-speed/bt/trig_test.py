@@ -21,7 +21,7 @@ for t, a in P.items():
              'thm20': float(TI[th][i] / TI[th][i - 20] - 1) if th else None,
              'spy200': bool(M['SPY'][i] > sma(M['SPY'], 200)[i])}
         for h in (5, 10, 20):
-            o = outcome(a, e, fill, th, h)
+            o = outcome(a, e, fill, th, h, t)
             if o:
                 r[f'xs{h}'], r[f'xt{h}'], r[f'r{h}'] = o['xs'], o['xt'], o['r']
                 if h == 20:
@@ -32,13 +32,14 @@ for t, a in P.items():
 base = []
 for t, a in P.items():
     th = TICK_THEME.get(t)
-    for i in range(210, N - 21, 5):
+    ok = np.where(~np.isnan(a))[0]
+    for i in range(max(210, ok[0] + 210), N - 21, 5):
         d = DATES[i]
         if not period(d):
             continue
         r = {'e': i + 1, 'pr': period(d), 'd': d.isoformat()}
         for h in (10, 20):
-            o = outcome(a, i + 1, a[i + 1], th, h)
+            o = outcome(a, i + 1, a[i + 1], th, h, t)
             if o:
                 r[f'xs{h}'], r[f'xt{h}'] = o['xs'], o['xt']
                 if h == 20:

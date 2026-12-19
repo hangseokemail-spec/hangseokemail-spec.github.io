@@ -114,7 +114,7 @@ def levels(a):
     for i in range(70, len(a)):
         for j in range(i - 3, i - 60, -1):
             seg = a[j - 3:j + 4]
-            if a[j] == seg.min():
+            if a[j] == seg.min() and a[j] < a[i]:   # 이미 깨진 저점은 건너뜀
                 sw[i] = a[j]; break
     return {'스윙저점': ('down', sw), 'ATR1': ('down', h20 - at), 'ATR1.5': ('down', h20 - 1.5 * at), 'ATR2': ('down', h20 - 2 * at),
             '50일선': ('down', sma(a, 50)), '200일선': ('down', sma(a, 200)), '돌파20': ('up', h20), '돌파50': ('up', h50)}
@@ -123,7 +123,7 @@ def levels(a):
 def beta60(a, spy, i):
     r = np.diff(a[i - 60:i + 1]) / a[i - 60:i]
     m = np.diff(spy[i - 60:i + 1]) / spy[i - 60:i]
-    v = np.var(m)
+    v = np.var(m, ddof=1)
     return float(np.cov(r, m)[0, 1] / v) if v > 0 else 1.0
 
 
@@ -137,9 +137,10 @@ def events(D):
     for t, a in D.px.items():
         L = levels(a)
         s200 = sma(a, 200)
+        first = int(np.where(~np.isnan(a))[0][0]) + 210   # 종목마다 상장 뒤 210거래일부터
         for k, (side, lv) in L.items():
             last = -999
-            for i in range(210, D.N - 1):
+            for i in range(max(210, first), D.N - 1):
                 x, y, l = a[i], a[i + 1], lv[i]
                 if np.isnan(l) or i + 1 - last < COOL:
                     continue

@@ -25,27 +25,29 @@ for th in TH:
         tr = np.maximum(H - L, np.maximum(np.abs(H - np.r_[np.nan, C[:-1]]), np.abs(L - np.r_[np.nan, C[:-1]])))
         atr = float(np.nanmean(tr[i - 13:i + 1]))
         h20 = float(np.nanmax(C[i - 19:i + 1]))
-        s50, s200 = float(np.mean(C[i - 49:i + 1])), float(np.mean(C[i - 199:i + 1]))
+        s50, s200 = float(np.nanmean(C[i - 49:i + 1])), float(np.nanmean(C[i - 199:i + 1]))
         sw = None
         for j in range(i - 3, i - 60, -1):
-            if L[j] == np.min(L[j - 3:j + 4]):
+            if L[j] == np.min(L[j - 3:j + 4]) and L[j] < C[i]:   # 이미 깨진 저점은 건너뜀(두 번째 시각)
                 sw = float(L[j]); break
         px = float(C[i])
         cand = {'20일 고점 −1.5ATR': h20 - 1.5 * atr, '스윙저점': sw, '50일선': s50}
         below = {k: v for k, v in cand.items() if v and v < px}
         buy_k, buy_v = (max(below.items(), key=lambda kv: kv[1]) if below else (None, None))
-        trim = [v for v in ((sw - atr) if sw else None, s200) if v and v < px]
-        trim_v = max(trim) if trim else None
+        top = min(px, buy_v) if buy_v else px   # 덜기는 늘 받기 아래(두 번째 시각 — 덜기가 받기보다 높던 5종목)
+        trim = [v for v in ((sw - atr) if sw else None, s200) if v and v < top]
+        trim_v = max(trim) if trim else (round(buy_v - atr, 2) if buy_v else None)
         ri = np.diff(C[i - 60:i + 1]) / C[i - 60:i]
-        sc = np.array([spy['c'][sd[d]] for d in T[i - 60:i + 1]], float)
+        sc = np.array([spy['c'][sd[d]] if d in sd else np.nan for d in T[i - 60:i + 1]], float)
         rm = np.diff(sc) / sc[:-1]
-        beta = float(np.cov(ri, rm)[0, 1] / np.var(rm))
+        okb = ~(np.isnan(ri) | np.isnan(rm))
+        beta = float(np.cov(ri[okb], rm[okb])[0, 1] / np.var(rm[okb], ddof=1))
         rows.append({'종목': t, '종가': round(px, 2), '사기(받기)': None if buy_v is None else round(buy_v, 2), '받기 근거': buy_k,
                      '받기까지%': None if buy_v is None else round((buy_v / px - 1) * 100, 1),
-                     '사기(돌파)': round(h20, 2) if h20 > px else None, '돌파까지%': round((h20 / px - 1) * 100, 1) if h20 > px else None,
-                     '덜기': None if trim_v is None else round(trim_v, 2), '덜기 근거': None if trim_v is None else ('200일선' if trim_v == s200 else '스윙저점−1ATR'),
+                     '사기(돌파)': round(h20, 2) if h20 >= px else None, '돌파까지%': round((h20 / px - 1) * 100, 1) if h20 >= px else None,
+                     '덜기': None if trim_v is None else round(trim_v, 2), '덜기 근거': None if trim_v is None else ('200일선' if trim_v == s200 else ('스윙저점−1ATR' if sw and trim_v == sw - atr else '받기−1ATR')),
                      '덜기까지%': None if trim_v is None else round((trim_v / px - 1) * 100, 1),
-                     '200일선 위': px > s200, 'ATR%': round(atr / px * 100, 1), '베타60': round(beta, 2), '크기(1÷베타)': round(min(1.5, max(0.3, 1 / beta)) if beta > 0 else 1.0, 2)})
+                     '200일선 위': px > s200, 'ATR%': round(atr / px * 100, 1), '베타60': round(beta, 2), '크기(1÷베타)': round(min(1.5, max(0.3, 1 / beta)) if beta > 0 else 1.5, 2)})
     out['themes'][th] = rows
 json.dump(out, open(os.path.join(B, 'trig_board.json'), 'w'), ensure_ascii=False, indent=1)
 print(out['asof'], sum(len(v) for v in out['themes'].values()))

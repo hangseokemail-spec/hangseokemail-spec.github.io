@@ -3,7 +3,7 @@ import os, sys, json, glob, datetime as dt
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from flow_lib import P, M, DATES, N, TI, sma, boot  # noqa
-from trig_lib import TICK_THEME, summarize  # noqa
+from trig_lib import TICK_THEME, summarize, theme_loo  # noqa
 
 B = os.path.dirname(os.path.abspath(__file__))
 ev = json.load(open(os.path.join(B, 'trig_events.json')))
@@ -42,8 +42,10 @@ buy = [r for r in ev if r['d'] >= '2023-01-01' and 'xs10' in r]
 for r in buy:
     d = DATES[r['i']]
     s = 0
-    s += 1 if (BR[d] or 0) >= 71.04 else 0            # trig_test 2023~24 가운데값
-    s += 1 if (HY[d] or -9) >= 1.926 else 0
+    if BR[d] is None or HY[d] is None:
+        r['score'] = None; continue
+    s += 1 if BR[d] >= 71.04 else 0            # trig_test 2023~24 가운데값
+    s += 1 if HY[d] >= 1.926 else 0
     s += 1 if r['up200'] else 0
     r['score'] = s
 over = {'about': '겹침 점수 = 시장 200일선 위 비율 ≥71.0 + HYG÷IEF 60일 변화 ≥1.93% + 종목 200일선 위 (문턱은 2023~24 가운데값, 두 기간 같은 방향이던 셋만). 트리거 8종 전부.'}
@@ -60,21 +62,29 @@ def conds(r):
     d = DATES[i]
     c = {}
     c['추세 반대(종목 200일선 아래에서 삼)'] = r['up200'] is False
-    c['테마가 같이 빠짐(테마 10일 −3%↓)'] = th is not None and e + 10 < N and TI[th][e + 10] / TI[th][e] - 1 < -0.03
+    ti = theme_loo(t, th) if th else None
+    if ti is not None and e + 10 < N:
+        c['테마가 같이 빠짐(테마 10일 −3%↓)'] = bool(ti[e + 10] / ti[e] - 1 < -0.03)
     c['시장 급변(SPY 10일 −3%↓)'] = e + 10 < N and spy[e + 10] / spy[e] - 1 < -0.03
     if e + 10 < N:
         rr = np.abs(np.diff(a[e:e + 11]) / a[e:e + 10])
         sd = np.nanstd(np.diff(a[i - 60:i + 1]) / a[i - 60:i])
         c['이벤트 충격(10일 안 하루 3σ 넘는 움직임)'] = bool(np.nanmax(rr) > 3 * sd)
-    c['시장 폭 좁음(200일선 위 비율 <50%)'] = BR[d] is not None and BR[d] < 50
-    c['신용 나빠지는 중(HYG÷IEF 60일 변화 <0)'] = HY[d] is not None and HY[d] < 0
-    c['급하게 빠진 뒤 받음(진입 전 5일 −8%↓)'] = a[i] / a[i - 5] - 1 < -0.08
-    c['과열 뒤 돌파(진입 전 20일 +20%↑)'] = a[i] / a[i - 20] - 1 > 0.20
+    # 자료가 없는 날은 칸을 비움(거짓으로 넣지 않음 — 두 번째 시각)
+    if BR[d] is not None:
+        c['시장 폭 좁음(200일선 위 비율 <50%)'] = BR[d] < 50
+    if HY[d] is not None:
+        c['신용 나빠지는 중(HYG÷IEF 60일 변화 <0)'] = HY[d] < 0
+    if not r['k'].startswith('돌파'):
+        c['급하게 빠진 뒤 받음(진입 전 5일 −8%↓)'] = bool(a[i] / a[i - 5] - 1 < -0.08)
+    else:
+        c['과열 뒤 돌파(진입 전 20일 +20%↑)'] = bool(a[i] / a[i - 20] - 1 > 0.20)
     if r['k'].startswith('돌파'):
         v = VOL.get(t, {}).get(DATES[e])
         if v and v[1]:
             c['거래량 없는 돌파(평소 1.2배 미만)'] = v[0] < 1.2 * v[1]
-    c['VIX 높음(25↑)'] = VX[d] is not None and VX[d] >= 25
+    if VX[d] is not None:
+        c['VIX 높음(25↑)'] = VX[d] >= 25
     return c
 
 

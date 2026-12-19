@@ -4,7 +4,7 @@
 import os, sys, json, glob, datetime as dt
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from flow_lib import P, M, DATES, IDX, N, THEMES, MEM, TI, sma, boot  # noqa: E402
+from flow_lib import P, M, DATES, IDX, N, THEMES, MEM, TI, R, sma, boot  # noqa: E402
 
 COOL = 10
 TICK_THEME = {t: k for k, v in MEM.items() for t in v}
@@ -17,13 +17,29 @@ def catr(a, n=14):
 
 
 def swing_low(a, i, w=3, back=60):
-    """i 이전(i−w까지 확정된) 가장 가까운 스윙 저점 — 앞뒤 w일보다 낮은 종가"""
+    """i 이전(i−w까지 확정된) 가장 가까운 스윙 저점 — 앞뒤 w일보다 낮은 종가, 지금 종가보다 낮은 것만(이미 깨진 저점은 건너뜀, 두 번째 시각)"""
     lo = max(w, i - back)
     for j in range(i - w, lo, -1):
         seg = a[j - w:j + w + 1]
-        if not np.isnan(seg).any() and a[j] == seg.min():
+        if not np.isnan(seg).any() and a[j] == seg.min() and a[j] < a[i]:
             return a[j]
     return np.nan
+
+
+# 테마 대비는 자기 자신을 뺀 테마 지수로(두 번째 시각 — 2종목 테마에서 차이가 반으로 줄던 것)
+_TIL = {}
+
+
+def theme_loo(t, th):
+    if (t, th) in _TIL:
+        return _TIL[(t, th)]
+    mem = [x for x in MEM.get(th, []) if x != t and x in R]
+    if not mem:
+        _TIL[(t, th)] = None
+        return None
+    r = np.nanmean(np.array([R[x] for x in mem]), axis=0)
+    _TIL[(t, th)] = np.cumprod(1 + np.nan_to_num(r))
+    return _TIL[(t, th)]
 
 
 def levels_close(a):
@@ -45,7 +61,9 @@ def events_close(t, a, idx_i0=0):
     out = []
     for k, (side, lv) in L.items():
         last = -999
-        for i in range(max(idx_i0, 210), N - 1):
+        ok = np.where(~np.isnan(a))[0]
+        first = (ok[0] + 210) if len(ok) else N   # 종목마다 상장 뒤 210거래일부터(두 번째 시각 — 새 상장 1일치 고점 돌파 막기)
+        for i in range(max(idx_i0, 210, first), N - 1):
             x, y, l = a[i], a[i + 1], lv[i]
             if np.isnan(l) or np.isnan(x) or np.isnan(y) or i + 1 - last < COOL:
                 continue
@@ -56,12 +74,13 @@ def events_close(t, a, idx_i0=0):
     return out
 
 
-def outcome(a, e, fill, theme, h):
+def outcome(a, e, fill, theme, h, t=None):
     if e + h >= N:
         return None
     r = a[e + h] / fill - 1
     spy = M['SPY'][e + h] / M['SPY'][e] - 1
-    th = TI[theme][e + h] / TI[theme][e] - 1 if theme in TI else np.nan
+    ti = theme_loo(t, theme) if t else (TI.get(theme) if theme else None)
+    th = ti[e + h] / ti[e] - 1 if ti is not None else np.nan
     seg = a[e:e + h + 1]
     return {'r': r, 'xs': r - spy, 'xt': r - th, 'mae': np.nanmin(seg) / fill - 1}
 
@@ -75,10 +94,11 @@ def period(d):
 
 
 def summarize(rows, key='xs', h=10):
-    v = np.array([r[f'{key}{h}'] for r in rows if r.get(f'{key}{h}') is not None], float)
+    keep = [r for r in rows if r.get(f'{key}{h}') is not None and not np.isnan(r[f'{key}{h}'])]   # NaN도 뺌(두 번째 시각)
+    v = np.array([r[f'{key}{h}'] for r in keep], float)
     if len(v) == 0:
         return {'n': 0}
-    days = np.array([r['e'] for r in rows if r.get(f'{key}{h}') is not None])
+    days = np.array([r['e'] for r in keep])
     lo, hi = boot(days, v)
     return {'n': int(len(v)), 'mean%': round(float(np.nanmean(v)) * 100, 2), 'hit%': round(float((v > 0).mean()) * 100, 1),
             'lo%': None if np.isnan(lo) else round(lo * 100, 2), 'hi%': None if np.isnan(hi) else round(hi * 100, 2)}
