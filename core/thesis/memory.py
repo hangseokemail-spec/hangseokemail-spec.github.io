@@ -189,9 +189,11 @@ def _archived():
     return {r['key']: r for r in _jl(P['archive']) if r.get('key')}
 
 
-def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=None, axis=None, buf=None, write=True, relearn=None):
-    """같은 쌍이면 강화(다른 날·다른 출처만), 새 쌍이면 흔적 한 줄. → (상태, 흔적)"""
+def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=None, axis=None, buf=None, write=True, relearn=None, ev=None):
+    """같은 쌍이면 강화(다른 날·다른 출처만), 새 쌍이면 흔적 한 줄. → (상태, 흔적)
+    ev: 사건 날짜 — 놀람은 놀란 날로 센다. 최근 3관측을 날마다 다시 보느라 놀람 한 번이 사흘 동안 '다른 날' 셋으로 쌓이던 것(12/20 점검 3차 P2)."""
     day = day or today_s()
+    hit = [str(ev)[:10] if ev else day, src]
     if src not in SRC_KIND:
         raise ValueError(f'출처는 {list(SRC_KIND)} 중 하나')
     if not a or not b or a == b:
@@ -204,11 +206,11 @@ def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=No
     w = first_weight(a, b, src, z, axis)
     if tr:
         seen = {(d, s) for d, s in tr.get('hits') or []}
-        if (day, src) in seen:
+        if tuple(hit) in seen:
             return '같은 날 같은 출처', tr
         _decay_one(tr, day)
         tr['s'] = round(tr['s'] + w, 3)
-        tr['hits'].append([day, src])
+        tr['hits'].append(hit)
         tr['last'] = day
         if directed and not tr.get('directed'):   # 방향을 아는 출처가 오면 방향을 단다
             tr.update(key=k, a=a, b=b, directed=True)
@@ -224,7 +226,7 @@ def add(a, b, src, day=None, directed=None, lag=None, sign=None, note=None, z=No
             buf.remove(weakest)
             _forget(weakest, day, '하루 상한에 밀림', write)
         arc = _archived().get(k) or _archived().get(alt) or relearn
-        tr = {'key': k, 'a': a, 'b': b, 'directed': directed, 's': w, 'born': day, 'last': day, 'hits': [[day, src]],
+        tr = {'key': k, 'a': a, 'b': b, 'directed': directed, 's': w, 'born': day, 'last': day, 'hits': [hit],
               'lag': lag, 'sign': sign, 'note': (note or '')[:120] or None, 'relearn': bool(arc) or None, 'tau': TAU_SHORT,
               'explore': (src == 'explore') or None}
         tr = {x: v for x, v in tr.items() if v is not None}
@@ -273,7 +275,7 @@ def _slow(today=None):
     today = today or today_s()
     f = 1.5 if (not _in_freeze(today) and (L.load_json(P['scorecard'], {}).get('decision') or {}).get('slow_decay')) else 1.0
     rg = L.load_json(P['regime'], {}) or {}
-    if rg.get('flag') and (rg.get('until') or '') >= today:
+    if rg.get('flag') and str(rg.get('since') or '')[:10] <= today <= str(rg.get('until') or '')[:10]:   # 켜진 날 앞의 과거 재생엔 안 걸리게(imp_weights.regime_on과 같게)
         f *= 0.5
     return f
 
@@ -427,7 +429,7 @@ def scan_comove(today):
                     for j in idx:
                         zb = _z([v for _, v in yb[max(0, j - 252):j]], yb[j][1])
                         if zb is not None and abs(zb) >= Z_FOLLOW:
-                            found.append((a, b, 'surprise', {'z': z0, 'axis': True, 'sign': '+' if (z0 > 0) == (zb > 0) else '-',
+                            found.append((a, b, 'surprise', {'ev': d0, 'z': z0, 'axis': True, 'sign': '+' if (z0 > 0) == (zb > 0) else '-',
                                                              'note': f'{fid} {d0} 놀람 뒤 따라감'}))
                             break
     return found
@@ -486,7 +488,7 @@ def scan(today=None, write=True):
     res = []
     for a, b, src, kw in scan_comove(today) + scan_cards(today) + scan_scout(today) + scan_explore(today) + scan_outside(today):
         try:
-            st, _ = add(a, b, src, day=today, buf=buf, write=write, **{k: v for k, v in kw.items() if k in ('lag', 'sign', 'note', 'z', 'axis', 'relearn')})
+            st, _ = add(a, b, src, day=today, buf=buf, write=write, **{k: v for k, v in kw.items() if k in ('lag', 'sign', 'note', 'z', 'axis', 'relearn', 'ev')})
         except ValueError as e:
             st = f'건너뜀: {e}'
         res.append((st, key_of(a, b, src not in ('comove', 'explore', 'replay')), src))
@@ -1727,6 +1729,17 @@ def selftest():
         decay('2025-12-08')
         tr = load_short()[0]
         assert ready(tr), tr
+        # 12/20 점검 3차 P2 — 놀람 한 번을 사흘 보아도 하루로만 셈, 다른 날 놀람이면 다시 셈
+        bf = []
+        for dd in ('2025-12-03', '2025-12-04', '2025-12-05'):
+            r_ = add('px:SA', 'px:SB', 'surprise', day=dd, ev='2025-12-03', buf=bf, write=False, z=2.5, axis=True)
+        assert r_[0] == '같은 날 같은 출처' and r_[1]['hits'] == [['2025-12-03', 'surprise']], r_
+        assert add('px:SA', 'px:SB', 'surprise', day='2025-12-08', ev='2025-12-08', buf=bf, write=False)[0] == '강화' and len(bf[0]['hits']) == 2
+        # P7 — 국면 깃발은 켜진 날부터 끝나는 날까지만
+        rg0 = L.load_json(P['regime'], None)
+        _wj(P['regime'], {'flag': True, 'since': '2025-12-10', 'until': '2025-12-20'})
+        assert [_slow(x) for x in ('2025-12-09', '2025-12-10', '2025-12-20', '2025-12-21')] == [2 * _slow('2025-12-10')] + [_slow('2025-12-10')] * 2 + [2 * _slow('2025-12-10')]
+        _wj(P['regime'], rg0) if rg0 is not None else os.remove(P['regime'])
         # 하루 상한 7
         for i in range(9):
             add(f'px:Q{i}', 'px:SMH', 'scout', day='2025-12-08')

@@ -188,6 +188,18 @@ def _load(p, default=None):
         return default
 
 
+def input_state(p):
+    """소화 카드 파일 상태 → {path, state: ok|empty|missing|broken, cards}. 없음·깨짐을 '카드 0장'과 가름(12/20 점검 F9)."""
+    name, d = os.path.basename(p), None
+    if not os.path.exists(p):
+        return {'path': name, 'state': 'missing', 'cards': 0}
+    d = _load(p)
+    if not (isinstance(d, list) or isinstance(d, dict) and isinstance(d.get('cards'), list)):
+        return {'path': name, 'state': 'broken', 'cards': 0}
+    n = len(_cards(d))
+    return {'path': name, 'state': 'ok' if n else 'empty', 'cards': n}
+
+
 def day_cards(root, date, kinds=('am',)):
     out = []
     for k in kinds:
@@ -250,9 +262,10 @@ def last_of_group(pick, j, new=None):
     return any(not any(g in groups_of(x) for k, x in enumerate(pick) if k != j) for g in gone)
 
 
-def required_groups(pick):
-    """lead_pick이 자리를 만든 필수 구성(적격 후보가 있었던 것) — slate 'required'. 판 검사가 최종 지면에도 있는지 본다."""
-    out = []
+def required_groups(pick, uniq=()):
+    """필수 구성 — slate 'required'. 판 검사가 최종 지면에도 있는지 본다. lead_pick이 자리를 만든 것 + 적격 후보(점수 40↑)가 있던 것:
+    AI·보안을 겸한 카드가 AI 자리로 뽑히고 다른 보안 카드가 없으면 보안이 빠져, 뒤에서 그 카드가 사라져도 못 잡던 것(12/20 아스트라 점검 F5)."""
+    out = [g for c in uniq if (c.get('score') or 0) >= OFF_SCORE for g in groups_of(c)]
     for s in pick:
         w = s.get('why') or ''
         if w.startswith('관심 업종 '):
@@ -465,20 +478,25 @@ def _new_on(date):
     return _MODE[0] == 'new' or (_MODE[0] == 'auto' and imp_weights.applies('brief', date))
 
 
-def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='auto', _inner=False):
+_FILL_OF = {}   # 판 날짜 → 그 판 선정에 쓴 I 중앙값 — 얼림(freeze)이 같은 점수를 적게
+
+
+def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='auto', _inner=False, _fill=None):
     """→ {ed, items[7~12], min_off, off_n, fixes[], week_windows, shadow}
     mode: auto(날짜대로 — 12/15 판부터 새 순서) · old · blend · new. 그림자는 같은 구성 제약으로 old·blend·new를 각각 한 번 더 뽑아 비교."""
-    keep = _MODE[0]
+    keep = _MODE[0], _ED[0], _FILL[0]
     _MODE[0] = mode
     try:
-        return _slate(cards, date, need_off, recent, ledger_threads, _inner)
-    finally:
-        _MODE[0] = keep
+        return _slate(cards, date, need_off, recent, ledger_threads, _inner, _fill)
+    finally:   # 그림자 계산의 중앙값이 남아 얼림 점수가 달라지던 것 — 셋 다 되돌림(12/20 점검 F6)
+        _MODE[0], _ED[0], _FILL[0] = keep
 
 
-def _slate(cards, date, need_off, recent, ledger_threads, _inner):
+def _slate(cards, date, need_off, recent, ledger_threads, _inner, _fill=None):
     _ED[0] = date
-    _FILL[0] = imp_weights.fill_of(cards)   # 그날(오늘 소화 카드) 계산된 I 중앙값 — 검수 1
+    _FILL[0] = imp_weights.fill_of(cards) if _fill is None else _fill   # 그날(오늘 소화 카드) 계산된 I 중앙값 — 검수 1. 그림자는 지면과 같은 값(_fill)
+    if not _inner:
+        _FILL_OF[date] = _FILL[0]
     need_off = min_off(date) if need_off is None else need_off
     ask_cards, asks = load_asks(date)
     if asks:   # 소화 장부로도 들어온 지정 카드는 일반 후보에서 뺀다 — 그림자(옛·새 순서)에 섞이지 않고, 늘 asks 파일의 최신 카드로 한 번만
@@ -500,7 +518,7 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
     if LM:   # 12/15 판부터: 관심 업종 1건씩 + 나머지 대장 업종, 축 밖 3건·다른 섹터 3개 규칙은 쓰지 않음(석스님 12/12 12:09)
         need_off = 0
         pick = lead_pick(uniq, N_HOT)
-        req = required_groups(pick)   # 적격 후보가 있어 자리를 만든 필수 구성 — 최종 지면에도 있어야 함(Astra 검토 ④)
+        req = required_groups(pick, uniq)   # 적격 후보가 있어 자리를 만든 필수 구성 — 최종 지면에도 있어야 함(Astra 검토 ④)
         N_HOT = max(N_MIN, len(pick))   # 대장 업종 카드가 적은 날은 억지로 12건 채우지 않음(최소 7건만)
     else:
         pick = [_slot(c, 'score') for c in uniq[:N_HOT]]
@@ -523,11 +541,14 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner):
         off_n += 1
     if off_n < need_off:  # ① 72시간 창문 실 카드
         have = {s['card'] for s in pick}
-        wins = [c for c in (recent or []) if c.get('event_id') not in have and _off(c) and _window_of(c)]
+        wins = [c for c in (recent or []) if c.get('event_id') and c.get('event_id') not in have and _off(c) and _window_of(c)]
         wins.sort(key=lambda c: -(c.get('score') or 0))
         for c in wins:
             if off_n >= need_off:
                 break
+            if c['event_id'] in have:   # 같은 사건의 am·pm 사본이 두 자리를 차지하던 것(12/20 점검 F10)
+                continue
+            have.add(c['event_id'])
             on = [i for i, s in enumerate(pick) if not s['off_axis']]
             s = _slot(c, '창문 실 72시간')
             if len(pick) < N_HOT:
@@ -626,6 +647,15 @@ def freeze(date, cards, recent, out, root=None, rehearsal=False, inputs=(), vaul
     보유·비중은 FREEZE_KEYS 화이트리스트로 아예 고르지 않는다. → 쓴 경로 또는 None(적용일 전)."""
     if not edrules.get('slate_freeze', date, False):
         return None
+    keep = _ED[0], _FILL[0]
+    _ED[0], _FILL[0] = date, _FILL_OF.get(date, _FILL[0])   # 선정 때와 같은 문맥으로 점수를 적음
+    try:
+        return _freeze(date, cards, recent, out, root, rehearsal, inputs, vault)
+    finally:
+        _ED[0], _FILL[0] = keep
+
+
+def _freeze(date, cards, recent, out, root, rehearsal, inputs, vault):
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
 
     def slim(c):
@@ -736,10 +766,11 @@ def shadows(cards, uniq, pick, date, need_off, recent, ledger_threads):
     지면엔 안 씀, imp.json에 남김. 창문 메모 자리(card 없음)는 뺀다."""
     import random
     ids = lambda doc: [x['card'] for x in doc['items'] if x.get('card')]
-    old = ids(slate(cards, date, need_off, recent, ledger_threads, mode='old', _inner=True))
-    blend = ids(slate(cards, date, need_off, recent, ledger_threads, mode='blend', _inner=True))   # 점수식만의 효과(구제 전) — Astra 검토 위험 ③
-    new_run = ids(slate(cards, date, need_off, recent, ledger_threads, mode='new', _inner=True))
-    _ED[0] = date
+    rep = {id(c) for c in uniq}   # 같은 사건 사본이 여럿이면 지면이 고른 사본으로 — 순서식 차이만 남게(12/20 점검 F7). 들어온 순서는 그대로
+    same = [c for c in cards if id(c) in rep]
+    old = ids(slate(same, date, need_off, recent, ledger_threads, mode='old', _inner=True, _fill=_FILL[0]))
+    blend = ids(slate(same, date, need_off, recent, ledger_threads, mode='blend', _inner=True, _fill=_FILL[0]))   # 점수식만의 효과(구제 전) — Astra 검토 위험 ③
+    new_run = ids(slate(same, date, need_off, recent, ledger_threads, mode='new', _inner=True, _fill=_FILL[0]))
     spread = [c['event_id'] for c in sorted(uniq, key=lambda c: (-(c.get('dup') or len(c.get('members') or []) or 1), -(c.get('views') or 0)))]
     rnd = [c['event_id'] for c in uniq]
     random.Random(str(date)).shuffle(rnd)
@@ -933,7 +964,10 @@ def check(doc, need_off=None, ed=None):
     if 'hot' in (doc or {}):   # 판·대기판: 제목 주인공 겹침 = 실패(slate는 합칠 후보 표시만)
         msgs += [m for _, m in rules.overlap_check(items)[0]]
         msgs += freeze_check(items, ed)
-    elif LM and isinstance(doc, dict) and doc.get('items'):   # slate 자체 — 필수 구성
+    if 'hot' not in (doc or {}) and isinstance(doc, dict):   # slate — 입력 파일을 못 읽었으면 건수가 맞아도 실패
+        msgs += [f"입력 파일 {'없음' if x.get('state') == 'missing' else '깨짐'} — {x.get('path')}" for x in ((doc.get('input_status') or {}).get('files') or [])
+                 if x.get('state') in ('missing', 'broken')]
+    if 'hot' not in (doc or {}) and LM and isinstance(doc, dict) and doc.get('items'):   # slate 자체 — 필수 구성
         msgs += [f'필수 구성 빠짐 — {g}' for g in doc.get('required') or [] if not any(g in groups_of(s) for s in items)]
     ok_sec, secs = rules.sector_check(items)
     if not ok_sec and off >= need_off and not LM:
@@ -1388,6 +1422,49 @@ def _selftest():
     got = sorted((x.get('index_change') or {}).get('index') for x in fl2 if x.get('index_change'))
     assert got == ['Nasdaq-100', 'S&P 500'], got
     os.remove(INDEX_FILE)
+    # 12/20 아스트라 점검 3차 — F5 겸용 카드도 두 축 모두 필수로 남음
+    D = '2026-12-16'
+    I = lambda c, v, **k: dict(c, imp=dict(I=v, L=0, P=0), **k)   # noqa: E731
+    dual = slate([card(500, 90, ['ai', 'cyber'])] + [card(501 + i, 80 - i, ['ai']) for i in range(8)], D)
+    assert dual['required'] == ['ai', 'cyber'] and check(dual, None, D)[0], dual['required']
+    gone = dict(dual, items=[x for x in dual['items'] if 'cyber' not in x['axis']])
+    assert any('필수 구성 빠짐 — cyber' in m for m in check(gone, None, D)[1])
+    # F6·F7 — 그림자·얼림이 지면과 같은 중앙값·같은 사본을 씀, 끝나면 문맥을 되돌림
+    json.dump({'ed': D, 'cards': [I(card(600, 99, ['ai']), 100)], 'asks': [{'id': 'a1', 'card': 'cl:600', 'hot': True, 'axis': ['ai']}]}, open(os.path.join(ASKS, f'{D}.json'), 'w'))
+    cs = [I(card(600, 99, ['ai']), 100), I(card(601, 70, ['semi']), 10), I(card(602, 69, ['cyber']), 20)] + [card(610 + i, 68 - i, [], 'energy') for i in range(8)] \
+        + [I(card(603, 90, [], 'bio'), 65, dup_='a'), I(card(603, 50, [], 'bio'), 100, dup_='b')]
+    seen_fill, seen_rep, rank0, ctx0 = [], [], globals()['_rank'], (_MODE[0], _ED[0], _FILL[0])
+
+    def spy(c):
+        seen_fill.append(_FILL[0])
+        if c.get('event_id') == 'cl:603' and _MODE[0] == 'old':
+            seen_rep.append(c.get('dup_'))
+        return rank0(c)
+    globals()['_rank'] = spy
+    try:
+        sh = slate(cs, D)
+    finally:
+        globals()['_rank'] = rank0
+    assert len(set(seen_fill)) == 1 and len(set(seen_rep)) == 1 and (_MODE[0], _ED[0], _FILL[0]) == ctx0, (set(seen_fill), set(seen_rep))
+    fz = json.load(open(freeze(D, cs, [], sh, vault=tempfile.mkdtemp())))
+    got = {x['card']: x['rank_score'] for x in sh['items'] if x.get('card')}
+    assert all(got[x['event_id']] == x['rank_score'] for x in fz['cands'] if x['event_id'] in got and x['event_id'] not in ('cl:600', 'cl:603'))
+    os.remove(os.path.join(ASKS, f'{D}.json'))
+    # F9 — 파일 없음·깨짐·정상 빈 목록·정상
+    for body, st, good in ((None, 'missing', False), ('{"cards": [', 'broken', False), ('{"x": 1}', 'broken', False), ('{"cards": []}', 'empty', True), (json.dumps({'cards': [card(1, 50, ['ai'])]}), 'ok', True)):
+        fp = os.path.join(ASKS, 'am.json')
+        if body is not None:
+            open(fp, 'w').write(body)
+        x = input_state(fp)
+        doc = slate(_cards(_load(fp)), D)
+        doc['input_status'] = {'files': [x]}
+        assert x['state'] == st and check(doc, None, D)[0] is good, (st, check(doc, None, D))
+        if body is not None:
+            os.remove(fp)
+    # F10 — 72시간 창문 보충: 같은 사건 사본은 한 자리, 번호 없는 카드는 안 받음
+    rc = [card(700, 60, [], 'bio'), dict(card(700, 59, [], 'bio'), claim='저녁 사본'), {k: v for k, v in card(701, 58, [], 'china').items() if k != 'event_id'}]
+    w = slate([card(i, 90 - i, ['semi']) for i in range(8)], '2026-12-08', need_off=3, recent=rc)
+    assert [x['card'] for x in w['items'] if x['why'] == '창문 실 72시간'] == ['cl:700'] and w['off_n'] == 3, [(x['card'], x['why']) for x in w['items']]
     INDEX_FILE = keep_ix
     ASKS = keep_asks
     print('select selftest 통과 — 축 밖 2→3 보정:', s['fixes'], '· 섹터:', s5['off_sectors'])
@@ -1432,13 +1509,19 @@ def main():
         fresh = False
         if not _rh:
             fresh = wait_imp(root, a.date)   # 카드·장부를 읽기 전에 — 기다리며 당긴 새 am.json을 읽는다. 결과는 imp_status에 남김(Astra 검토 ⑤)
+        ins = []
         for pth in a.cards or [_reh if _rh else os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
             cards += _cards(_load(pth))
+            ins.append(input_state(pth))
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
         if not _rh:
             attach_imp(root, a.date, cards, recent)
         out = slate(cards, a.date, a.min_off, recent, led)
+        out['input_status'] = {'files': ins, 'cards': sum(1 for s in out['items'] if s.get('card')), 'memos': sum(1 for s in out['items'] if not s.get('card'))}
+        bad_in = [f"{x['path']} {'없음' if x['state'] == 'missing' else '깨짐'}" for x in ins if x['state'] in ('missing', 'broken')]
+        if bad_in:
+            print('입력 파일 ' + ', '.join(bad_in) + ' — 창문 메모만으로 찬 판일 수 있음(check가 실패로 냄)', file=sys.stderr)
         if not _rh:
             st = imp_status(root, a.date, cards, out, fresh)
             out['imp_status'] = st
