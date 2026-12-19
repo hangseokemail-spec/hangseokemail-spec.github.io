@@ -181,6 +181,15 @@ def apply(out, hub):
             if have is None and ym.get(key) is not None:
                 n[key] = ym[key]
                 fill[key] = 'Yahoo 재무'
+        # 12/19 O-hq-편지묶음-1219 ⑥(radar-rebuild 12/18 07:33·09:57): 콜 직후엔 그 분기가 Yahoo에 없어 매출 성장률이 하루 넘게 비었다(MU) —
+        # 우리 매출(보도자료·SEC, 달러)과 Yahoo의 1년 전 같은 분기 매출로 계산해 메움(Yahoo 그 분기가 들어오면 위 'Yahoo 재무'가 먼저)
+        if ('rev_yoy' not in na and 'rev_yoy' not in prev_fill and 'rev_yoy' not in fill and n.get('rev_yoy') is None
+                and n.get('revenue') and (yf or {}).get('ccy') == 'USD'):
+            pe0 = _d(n.get('period_end'))
+            yago0 = [x for x in ((yf or {}).get('q') or []) if pe0 and _d(x['end']) and 350 <= (pe0 - _d(x['end'])).days <= 380 and x.get('revenue')]
+            if yago0:
+                n['rev_yoy'] = round(100 * (n['revenue'] / (yago0[0]['revenue'] / 1e6) - 1), 1)
+                fill['rev_yoy'] = '우리 매출 ÷ Yahoo 1년 전 분기'
         # 세 번째: 크로스 체크로 확인한 보도자료 숫자(verified_numbers.json — 원문 주소 붙음), 아직 빈 칸만
         vf = (VER.get(tk) or {})
         vpe, ppe = _d(vf.get('period_end')), _d(n.get('period_end') or n.get('period_end_yf'))
@@ -321,6 +330,13 @@ def selftest():
     assert [x['k'] for x in rep2.get('known', [])] == ['revenue'] and not rep2['diffs'], rep2
     c = out2['companies']['COP']['numbers']
     assert c['gm'] is None and 'gm' in c['na'] and 'gm_chg_bp' not in c, c
+    # 12/19 ⑥: 콜 직후(그 분기가 Yahoo에 없음) — 매출 성장률은 우리 매출 ÷ Yahoo 1년 전 분기
+    yf3 = {'ccy': 'USD', 'q': [{'end': '2025-11-27', 'revenue': 13643e6}]}
+    out3 = {'companies': {'MU': {'status': 'reported', 'call_date': '2026-12-17', 'numbers': {'revenue': 21500.0, 'period_end': '2026-11-26', 'src': '회사 발표 숫자'}}}}
+    json.dump({'by': {'MU': yf3}}, open(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), 'w'))
+    apply(out3, hub)
+    mu = out3['companies']['MU']['numbers']
+    assert mu['rev_yoy'] == 57.6 and mu['fill']['rev_yoy'].startswith('우리 매출'), mu
     print('selftest ok')
 
 

@@ -128,12 +128,22 @@ def read_public(path):
     return s, st, st + end, obj
 
 
+STALE_DAYS, STALE_PER_RUN = 5, 15
+
+
 def fetch(hub, only=None, missing_from=None):
     ents = universe(hub)
     tks = [e['ticker'] for e in ents if re.match(r'^[A-Z][A-Z\-]*$', e['ticker'])]  # 2317.TW·005930.KS는 SEC 밖
     if missing_from:
         R = read_public(missing_from)[3]
         tks = [t for t in tks if (R['companies'].get(t) or {}).get('status') != 'reported' or (R['companies'].get(t) or {}).get('card') == 'code']
+        # 12/19 O-hq-편지묶음-1219 ⑥: 한 번 받은 뒤 어닝콜 카드가 생긴 회사는 다시 안 받아, 태그 규칙을 고쳐도(12/12 sec_numbers PER_CO·CAPEX_ADD)
+        # 옛 숫자가 남았다(AXP 매출 11,232 — 고친 규칙은 20,062). 5일 넘게 묵은 줄을 하루 15곳씩 돌려 다시 받는다.
+        cut = (D.datetime.now(D.timezone.utc) - D.timedelta(days=STALE_DAYS)).isoformat(timespec='seconds')
+        olds = (jl(OUT, {}) or {}).get('by') or {}
+        stale = sorted((t for t, v in olds.items() if t not in tks and re.match(r'^[A-Z][A-Z\-]*$', t) and isinstance(v, dict)
+                        and (v.get('fetched_at') or '') < cut), key=lambda t: olds[t].get('fetched_at') or '')
+        tks += stale[:STALE_PER_RUN]
     if only:
         tks = [t for t in tks if t in only]
     cm = cik_map(hub)
