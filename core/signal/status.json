@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T21:27:38+09:00",
+ "updated": "2026-12-19T21:30:33+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
   "core/signal/workroom/inbox/20261219-1615-hq-회신-오늘지시정리.md": {
    "app": "workroom",
    "status": "next-regular",
@@ -489,6 +484,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-19T21:27:38+09:00"
+  },
+  "core/signal/earnings/inbox/20261219-2129-hq-레이더빈곳-후속답.md": {
+   "app": "earnings",
+   "status": "next-regular",
+   "at": "2026-12-19T21:30:33+09:00"
   }
  }
 }
