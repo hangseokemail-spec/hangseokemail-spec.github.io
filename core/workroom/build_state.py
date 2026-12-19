@@ -203,7 +203,8 @@ def main():
                            'waiting_on': f'시한 {tmo}분을 {over}분 넘김', 'since': t_req.isoformat(timespec='minutes'),
                            'src': '일감 통로 — 받은 뒤 답이 늦음', 'rid': rid, '_t': t_req})
             else:
-                rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, 'rid': rid, '_t': t_req or NOW}
+                rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, 'rid': rid, '_t': t_req or NOW,
+                       'model': str(r.get('model') or ('gpt' if mid == 'astra' else 'gemini'))[:40]}   # 12/19 석스님 "무엇을 어떻게" — 어떤 모델로
                 if t_req and not stale:
                     rec['since'] = t_req.isoformat(timespec='minutes')
                     over = int((NOW - t_req).total_seconds() // 60) - tmo
@@ -231,7 +232,7 @@ def main():
     for mid, ws in works.items():
         m = members.get(mid)
         if m and m.get('state') == 'work':
-            al = [{'state': 'work', 'kind': w['kind'], 'task': w['task'], 'project': w.get('project'), 'since': w.get('since')}
+            al = [{'state': 'work', 'kind': w['kind'], 'task': w['task'], 'project': w.get('project'), 'since': w.get('since'), 'model': w.get('model', '')}
                   for w in ws if w is not m and w.get('task') != m.get('task')]
             if al:
                 m['also'] = al[:5]
