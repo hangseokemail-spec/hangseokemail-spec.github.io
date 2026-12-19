@@ -419,7 +419,9 @@ def put_index(pick, groups, cands, fixes, need_off=0, n_max=N_MAX):
     for g in groups:
         info = {'index': g['index'], 'tier': g['tier'], 'kinds': g['kinds'], 'tickers': g['tickers'], 'n': g['n'], 'rep': g['rep'],
                 'file': 'core/data/index_changes.json'}
-        have = next((s for s in pick if s.get('card') and _ix_hits(g, s)), None)
+        # 다른 지수가 이미 차지한 자리는 덮어쓰지 않음 — 같은 종목이 두 지수에 걸리면 두 번째가 첫 표시를 지우던 것(12/20 아스트라 점검 F1)
+        have = next((s for s in pick if s.get('card') and _ix_hits(g, s)
+                     and (s.get('index_change') or {}).get('index') in (None, g['index'])), None)
         if have is not None:
             have['index_change'] = info
             continue
@@ -842,7 +844,7 @@ def wait_imp(root, date, now=None, sleep=30):
         return True
     n = now or dt.datetime.now(importance.KST)
     if n.date().isoformat() != date or not os.path.isdir(os.path.join(root, '.git')):
-        return os.path.exists(importance.day_path(date, root))
+        return False   # 지난 판·.git 없는 곳: 위 imp_fresh가 이미 거짓 — 파일이 있기만 해도 '입력 지문 일치'로 세던 것(12/20 아스트라 점검 F8)
     end = n.replace(hour=IMP_WAIT_HM[0], minute=IMP_WAIT_HM[1], second=0, microsecond=0)
     t0, last = time.monotonic(), None
     left = lambda: (end - n).total_seconds() - (time.monotonic() - t0)
@@ -1378,6 +1380,13 @@ def _selftest():
     fl.append(_slot(dict(card(299, 41, ['cyber']), syms=['ZQC']), '관심 업종 cyber'))
     put_index(fl, [{'index': 'S&P 500', 'tier': 'major', 'kinds': ['add'], 'tickers': ['ZZZZ'], 'n': 1, 'rep': {'title': '편입'}, 'aliases': []}], [], [], 0)
     assert len(fl) == 12 and any('cyber' in x['axis'] for x in fl) and any(x.get('index_change') for x in fl), [(x['card'], x['why']) for x in fl]
+    # 12/20 아스트라 점검 F1: 같은 종목이 두 지수에 걸려도 지수마다 자리가 하나씩(두 번째가 첫 표시를 덮어쓰지 않음)
+    fl2 = [_slot(dict(card(400 + i, 70 - i, []), syms=['ZDUP' if i == 0 else f'ZW{i}']), '대장 업종') for i in range(5)]
+    two = [{'index': nm, 'tier': 'major', 'kinds': ['add'], 'tickers': ['ZDUP'], 'n': 1, 'rep': {'title': '편입'}, 'aliases': []}
+           for nm in ('S&P 500', 'Nasdaq-100')]
+    put_index(fl2, two, [], [], 0)
+    got = sorted((x.get('index_change') or {}).get('index') for x in fl2 if x.get('index_change'))
+    assert got == ['Nasdaq-100', 'S&P 500'], got
     os.remove(INDEX_FILE)
     INDEX_FILE = keep_ix
     ASKS = keep_asks
