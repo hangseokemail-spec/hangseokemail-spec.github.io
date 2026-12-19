@@ -141,3 +141,5 @@
 {"rel": "core/signal/hq/inbox/20261220-0757-b-결과.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0713-ca-예약-보고길-부탁.md", "at": "2026-12-20T08:11:07+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0803-b-결과.md", "at": "2026-12-20T08:11:07+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0815-ai-link-연산분배-원칙.md", "at": "2026-12-20T08:20:09+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0815-연산분배-체계.md", "at": "2026-12-20T08:20:09+09:00", "app": "b", "status": "fired", "http": 200}
