@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T05:26:25+09:00",
+ "updated": "2026-12-20T05:35:25+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-2047-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T20:43:07+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/signal/hq/inbox/20261219-2044-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T20:45:27+09:00",
-   "again": "2026-12-20T00:13:21+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/signal/hq/inbox/20261219-2044-b-디자인시스템v1.md": {
    "app": "hq",
    "status": "fired",
@@ -499,6 +484,17 @@
    "at": "2026-12-20T05:26:25+09:00",
    "not_before": "2026-12-20T08:50:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/signal/hq/inbox/20261220-0537-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T05:35:25+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwTrbrMAGmUBPFovpA"
+  },
+  "core/signal/workroom/inbox/20261220-0537-b-결과.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-20T05:35:25+09:00"
   }
  }
 }
