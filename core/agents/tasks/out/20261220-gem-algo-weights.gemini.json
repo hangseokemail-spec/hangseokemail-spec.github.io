@@ -1,0 +1,18 @@
+{
+ "id": "20261220-gem-algo-weights",
+ "to": "gemini",
+ "title": "가중치 조절 시스템 점검 — 네온 자료석",
+ "model": "codex:gpt-6.3-astra",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": "모델 neon 실패(rc=1) → 다음: R: The 'neon' model is not supported when using Codex with a ChatGPT account. ERROR: The 'neon' model is not supported when using Codex with a ChatGPT account. ",
+ "kind": "council",
+ "started": "2026-12-20T08:02:03+09:00",
+ "finished": "2026-12-20T08:03:05+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "자료석(제미나이 Neon)",
+  "summary": "importance.py, imp_weights.py, imp_weights.json, APP_DECIDE.md 모두 열지 못했습니다. 샌드박스 실행 오류와 접근 승인 요청 실패로 코드 검증을 수행하지 못했습니다.",
+  "findings": []
+ }
+}
