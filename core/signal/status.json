@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T14:25:14+09:00",
+ "updated": "2026-12-19T14:30:11+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261218-1910-소화-블로그pending-클라우드빈목록.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-18T19:00:58+09:00"
-  },
   "core/signal/hq/inbox/20261218-1850-workroom-모니터링전환-미감원칙.md": {
    "app": "hq",
    "status": "fired",
@@ -440,6 +435,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-19T14:25:14+09:00"
+  },
+  "core/signal/hq/inbox/20261219-1427-fresh-propagate.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T14:30:11+09:00"
   }
  }
 }
