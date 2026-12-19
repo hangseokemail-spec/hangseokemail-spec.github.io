@@ -26,6 +26,7 @@
 
 ## 1. am (화~토 04:50, 마감 05:38)
 1. **정리층 기다리기**: `L/digest/clean/<date>-am/clean.done`을 05:05까지 1분마다(`git -C $LEDGER_DIR pull -q`). 없으면 덩이 대신 `L/digest/queue/latest.json`의 items와 어제 `day/<어제>/am.json` 카드로 가고 gist `missing`에 `"정리층"`을 적는다.
+   - **X 늦게 들어온 날(12/19 — 그록 X는 04:35~05:40 도착, 정리층은 03:4x)**: clean.done이 있으면 news-data를 `git pull -q` 한 뒤 `python3 core/runner/brief_clean.py --nd <news-data> --ledger $LEDGER_DIR --date <date> --x-late --any-time` 한 번 — 덩이에 X가 0줄이고 X 원자료가 있을 때만 덩이를 다시 만들고(아니면 '할 일 없음'), 다시 만들었으면 `digest/clean/<date>-am`을 다른 쓰기와 함께 커밋한다. 2번 분류는 그다음.
 2. **fast 분류**: `python3 core/brief/tools/triage.py prompts --date <date>` → 덩이마다 지시문 하나. fast 일꾼 3~4명(덩이 하나씩, 모델 fast)에게 그대로 준다. 결과 `L/digest/day/<date>/triage/cls-N.tsv` (`id<TAB>축<TAB>상|중|하<TAB>주제`). 시험 모드는 덩이 2개만.
 3. **합치기**: `python3 core/brief/tools/triage.py merge --date <date>` → `triage/judge_input.txt`(judge 몫)·`merged.json`(변방 재료). 출력의 `missing_chunks`가 있으면 gist `missing`에 `"덩이 N"`.
 4. **judge 1명**(이 세션 또는 judge 일꾼): `judge_input.txt` + `L/digest/threads/ledger.json`(실 장부, 없으면 `core/data/threads.json`) + 어제 `gist.json`만 읽고

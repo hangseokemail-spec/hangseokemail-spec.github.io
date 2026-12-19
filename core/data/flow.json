@@ -98,6 +98,8 @@
    },
    "card": {
     "prefix": "report:",
+    "field": "report",
+    "_field": "12/19: 리포트 카드는 src_key가 card:<rid>(report: 아님)라 머리글로 못 세던 거짓 '소화누락' — 카드에 report 칸이 있으면 리포트 카드로 셈",
     "where": "서버 report-card(하루 1~3편 — report-pick --n 3, 20쪽↑·미국) → pm 소화가 옮겨 적음"
    },
    "use": [

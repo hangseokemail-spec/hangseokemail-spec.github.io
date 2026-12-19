@@ -114,6 +114,8 @@ def cards_of(ledger_dir, date):
 
 def match_card(src, c):
     cd = src.get('card') or {}
+    if cd.get('field') and c.get(cd['field']):  # 리포트 카드(report 칸, src_key card:<rid>) — 12/19
+        return True
     s = card_src(c)
     if not cd.get('prefix') or not any(tok.startswith(cd['prefix']) for tok in s.split()):
         return False
