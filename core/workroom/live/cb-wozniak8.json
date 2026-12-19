@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-19T22:15:54+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — TOP100 결과표 확인 — 26곳 빠짐 0, HDB·PFE 보고서 일감 넘김",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "wozniak8",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
