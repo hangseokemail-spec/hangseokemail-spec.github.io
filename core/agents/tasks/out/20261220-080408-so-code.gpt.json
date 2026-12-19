@@ -1,0 +1,57 @@
+{
+ "id": "20261220-080408-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261220-080408-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "gpt:gpt-6.3-astra",
+ "seat": "gpt",
+ "started": "2026-12-20T08:20:52+09:00",
+ "finished": "2026-12-20T08:21:34+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "공개된 diff 앞부분에서 과거 기준일의 레이더 조회가 실패할 수 있고, 제2호 소급 대조 지시대로 실행하면 날짜가 다른 숫자를 잘못 고칠 수 있습니다.",
+  "items": [
+   {
+    "where": "core/brief/tools/numfill.py · _radar_pick, resolve_radar",
+    "issue": "콜 날짜를 생략하면 기준일을 고려하지 않고 가장 최근 콜을 고릅니다. 기준일 전후의 콜이 모두 있으면 유효한 과거 콜이 있어도 미래 날짜 검사에서 조회가 거절됩니다.",
+    "suggest": "날짜 생략 시 유효한 call_date 중 asof 이하인 항목을 먼저 걸러 가장 최근 콜을 선택하세요. 날짜를 명시한 경우에는 해당 날짜만 조회하고 기준일 이후면 거절하세요.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/b/inbox/20261220-0803-석코노미2호-풀칸-토큰대조.md · 할 일 2~3 / core/b/results/20261220/석코노미-숫자토큰-칸.json · wk_n2, wk_n3, pt_n4, pt_n5",
+    "issue": "감사 JSON에는 칸별 asof가 없고 같은 출처와 라벨에 값만 다른 칸이 있습니다. 두 칸에 같은 토큰을 붙여 판 기준일로 조회하면 동일한 값이 나오므로, 과거 비교값이 오류로 판정되어 덮일 수 있습니다.",
+    "suggest": "감사 결과에 원본 nums의 asof를 포함하세요. asof가 없다면 본문이나 출처에서 관측일과 비교 기간을 확인하고, 둘 중 필요한 정보를 확정할 수 없는 칸은 대조 불가로 기록해 수정 대상에서 빼세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/b/inbox/20261220-0803-석코노미2호-풀칸-토큰대조.md · 할 일 1 / core/b/results/20261220/석코노미-숫자토큰-칸.json · sp_n503",
+    "issue": "sp_n503은 다섯 종목의 특정일 시세를 평균한 값인데 '없음'으로 분류됐습니다. 유사한 시세 평균인 sp_n501과 sp_n502는 '풀'입니다. 후속 작업이 '풀' 89칸만 보면 sp_n503은 재현 가능 여부를 확인할 기회 없이 빠집니다.",
+    "suggest": "시세·관측일·집계 방식이 명시된 칸도 대조 후보에 넣으세요. 후보별로 실제 토큰으로 재현 가능한지 확인한 뒤 집계와 후속 일감의 대상 수를 갱신하세요.",
+    "severity": "mid",
+    "confidence": 93
+   },
+   {
+    "where": "core/brief/tools/numfill.py · radar_items",
+    "issue": "파일 읽기와 JSON 파싱 실패를 빈 목록으로 저장해 실제 빈 장부와 구별할 수 없습니다. 같은 프로세스에서 파일이 복구되어도 실패 결과가 캐시에 남습니다. 루트가 객체가 아니거나 items 내부에 객체가 아닌 값이 있으면 조회 도중 AttributeError가 날 수도 있습니다.",
+    "suggest": "루트 객체와 items 목록의 항목 타입을 확인하세요. 읽기·파싱·형식 오류는 경로와 오류 종류를 포함한 토큰 오류로 전달하고, 정상적으로 읽은 목록만 캐시에 저장하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/brief/tools/numfill.py · resolve_radar 토큰 파싱",
+    "issue": "파이프로 나눈 필드가 4개 이상이어도 네 번째부터 조용히 버립니다. 토큰에 잘못 붙은 필드가 있어도 잠금에서 정상 값으로 채워질 수 있습니다.",
+    "suggest": "파싱한 필드가 2개 또는 3개일 때만 허용하고 나머지는 토큰 형식 오류로 돌려주세요.",
+    "severity": "low",
+    "confidence": 99
+   }
+  ]
+ }
+}
