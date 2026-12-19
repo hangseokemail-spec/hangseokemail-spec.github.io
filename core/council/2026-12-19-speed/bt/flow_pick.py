@@ -5,7 +5,9 @@ from flow_detect import CACHE, once
 SH = {}
 for t in P:
     s = json.load(open(f'{PX}/{t}.json')).get('sh') or []
-    SH[t] = sorted((IDX.get(dt.datetime.strptime(str(a), '%Y%m%d').date(), None) or max([i for i, d in enumerate(DATES) if d <= dt.datetime.strptime(str(a), '%Y%m%d').date()] or [0]), b) for a, b in s)
+    # 주식 수는 분기 말 + 45일(공시 뒤)부터 안 것으로 본다. 2022년 무렵 앞은 자료가 없어 가장 이른 값을 그대로 쓴다(순위에만 쓰는 근사)
+    z = [(dt.datetime.strptime(str(a), '%Y%m%d').date() + dt.timedelta(days=45), b) for a, b in s]
+    SH[t] = sorted((next((i for i, d in enumerate(DATES) if d >= a), N + 1), b) for a, b in z)
 def mcap(t, i):
     s = SH[t]
     if not s: return np.nan
@@ -58,7 +60,7 @@ def spread(g, n, h, i0, i1):
         if len(hi) and len(lo): d.append(i); v.append(hi.mean() - lo.mean()); ic.append(np.corrcoef(p[ok], np.argsort(np.argsort(y[ok])))[0, 1])
     if len(v) < 5: return None
     lo, hi = boot(d, v); return dict(n=len(v), 차=round(float(np.mean(v)), 2), 구간=[round(float(lo), 2), round(float(hi), 2)], 순위상관=round(float(np.nanmean(ic)), 3), 이긴비율=round(float(np.mean(np.array(v) > 0)) * 100))
-PER = [('고르기', F0, ISPL), ('밖', ISPL, N)] + [(n, IDX[min(x for x in DATES if x >= d)], N) for n, d in WIN[2:]]
+PER = [('고르기', F0, ISPL), ('밖', ISPL, N)] + [(n, IDX[min((x for x in DATES if x >= d), default=DATES[-1])], N) for n, d in WIN[2:]]
 def evs(names, themes=THEMES): return sorted({(k, int(i)) for k in themes for nm in names for i in np.where(once(CACHE[k][0][nm]))[0] if i >= F0})
 SETS = {'급락뒤반등': ['a_급락뒤반등'], '폭뒤집힘': ['c_폭뒤집힘'], '급등뒤꺾임(나감)': ['a-_급등뒤꺾임'], '폭무너짐(나감)': ['c-_폭무너짐']}
 if __name__ == '__main__':

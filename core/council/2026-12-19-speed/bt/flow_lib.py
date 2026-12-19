@@ -6,8 +6,10 @@ PX = 'stock/data/px'
 LIVE = {}
 if os.environ.get('FLOW_LIVE'):   # 종가 파일이 하루 묵었을 때만: chart/data/live.json 장 막판 값을 그날 잠정 종가로(지금 판 표 전용, 시험에는 안 씀)
     _l = json.load(open('chart/data/live.json')); LIVE = {'d': dt.date.fromisoformat(_l['at'][:10]), 'at': _l['at'], 'q': {k: v[0] for k, v in _l['q'].items()}}
+END = os.environ.get('FLOW_END')   # 미래값 새는지 보는 시험용: 이 날짜 뒤 자료를 아예 지우고 같은 신호가 나오는지(flow_leak.py)
 def load(t):
     m = _load(t)
+    if m and END: m = {d: v for d, v in m.items() if d <= dt.date.fromisoformat(END)}; m = m or None
     if m and LIVE and LIVE['d'] > max(m):
         if t in LIVE['q']: m[LIVE['d']] = LIVE['q'][t]
         elif t == 'IDX_VIX': m[LIVE['d']] = json.load(open('core/series/vix.json'))['last']['close']
