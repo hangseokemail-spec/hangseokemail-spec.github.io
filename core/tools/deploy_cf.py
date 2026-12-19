@@ -278,10 +278,13 @@ def build_and_deploy(a, site, tmpdirs):
 
 def keep_secret(base, env, run_dir, env_path):
     """12/19 '이 기기 기억' 1년(Pages 함수 /api/keep): 서버 비밀 KEEP_SECRET을 처음 한 번 만들어 Pages 비밀로 넣는다.
-    비밀 원본은 env 파일 옆 keep_secret(0600), 넣은 표시는 keep_secret.put — 표시가 있으면 아무것도 안 한다.
+    비밀 원본은 서버 state 폴더($SEOKS_ROOT/state, 없으면 env 파일 옆)의 keep_secret(0600), 넣은 표시는 keep_secret.put — 표시가 있으면 아무것도 안 한다.
+    (12/19 B: 서버는 --env 를 <(…) 로 넘겨 옆 폴더가 /dev/fd 라 매번 저장에 실패했고, /etc/seoks 는 seoks 사용자가 못 쓴다 → state 로)
     비밀을 바꾸려면(모든 기기 한 번 다시 묻기) 두 파일을 지우고 다음 배포를 기다린다. 값은 어디에도 찍지 않는다."""
     import secrets
-    d = os.path.dirname(os.path.abspath(env_path))
+    d = os.path.join(os.environ.get('SEOKS_ROOT', '/srv/seoks'), 'state')
+    if not os.path.isdir(d):
+        d = os.path.dirname(os.path.abspath(env_path))
     f, mark = os.path.join(d, 'keep_secret'), os.path.join(d, 'keep_secret.put')
     if os.path.exists(mark):
         return
