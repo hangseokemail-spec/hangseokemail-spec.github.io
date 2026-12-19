@@ -1,4 +1,111 @@
 {
  "about": "늦게 온 수치를 낸 판에 다시 채운 기록(core/tools/fresh_propagate.py)",
- "runs": []
+ "runs": [
+  {
+   "at": "09:34",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "VIX 종가",
+     "from": 17.21,
+     "to": 17.39
+    },
+    {
+     "what": "VIX 등락%",
+     "from": -15.55,
+     "to": -14.67
+    }
+   ],
+   "date_us": "2026-12-18",
+   "text_fixed": 0,
+   "numbind_fields": 11
+  },
+  {
+   "at": "09:34",
+   "kind": "wind",
+   "app": "증시 풍향계",
+   "changes": [
+    {
+     "what": "달러인덱스",
+     "from": 106.447,
+     "to": 106.441
+    }
+   ],
+   "date_us": "2026-12-18",
+   "what": "달러인덱스 굳은 값"
+  },
+  {
+   "at": "14:27",
+   "kind": "brief",
+   "app": "석스 브리프",
+   "changes": [
+    {
+     "key": "n4",
+     "tok": "vix|last|num2",
+     "label": "VIX",
+     "from": "17.21",
+     "to": "17.39",
+     "asof_from": "2026-12-18",
+     "asof_to": "2026-12-18"
+    },
+    {
+     "key": "n55",
+     "tok": "brent|last|num2",
+     "label": "브렌트",
+     "from": "89.66",
+     "to": "88.23",
+     "asof_from": "2026-12-17",
+     "asof_to": "2026-12-18"
+    },
+    {
+     "key": "n59",
+     "tok": "wti|last|num2",
+     "label": "WTI",
+     "from": "81.51",
+     "to": "81.05",
+     "asof_from": "2026-12-17",
+     "asof_to": "2026-12-18"
+    },
+    {
+     "key": "n63",
+     "tok": "usdjpy|last|num2",
+     "label": "엔/달러",
+     "from": "161.79엔",
+     "to": "161.78엔",
+     "asof_from": "2026-12-18",
+     "asof_to": "2026-12-18"
+    }
+   ],
+   "flips": [
+    {
+     "key": "n57",
+     "tok": "brent|d1|pct1",
+     "label": "브렌트",
+     "from": "+4.0%",
+     "to": "-1.6%",
+     "asof_from": "2026-12-17",
+     "asof_to": "2026-12-18"
+    },
+    {
+     "key": "n58",
+     "tok": "brent|d5|pct1",
+     "label": "브렌트",
+     "from": "-0.6%",
+     "to": "+4.1%",
+     "asof_from": "2026-12-17",
+     "asof_to": "2026-12-18"
+    },
+    {
+     "key": "n60",
+     "tok": "wti|d5|pct1",
+     "label": "WTI",
+     "from": "-0.5%",
+     "to": "+5.0%",
+     "asof_from": "2026-12-17",
+     "asof_to": "2026-12-18"
+    }
+   ]
+  }
+ ]
 }
