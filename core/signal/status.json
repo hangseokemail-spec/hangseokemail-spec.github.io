@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T19:05:45+09:00",
+ "updated": "2026-12-19T19:18:51+09:00",
  "letters": {
-  "core/signal/assistant/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "assistant",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
   "core/signal/b/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "b",
    "status": "next-regular",
@@ -437,6 +432,12 @@
    "at": "2026-12-19T18:27:10+09:00",
    "not_before": "2026-12-22T08:50:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261219-1925-기준판-다이얼50-현금대신-교체.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T19:18:51+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9NNXB18KrMC8WiYQd"
   }
  }
 }
