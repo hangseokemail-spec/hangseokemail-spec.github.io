@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-19 18:30 KST",
+ "updated": "2026-12-19 18:55 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -15998,6 +15998,97 @@
    "mem_mb": 80,
    "need_1201": "아니오",
    "note": "12/19 석스님 17:05 \"순위 판정은 매주 토요일 기준\" — 토 09:20(미국 금요일 장 마감 뒤, 아침 창 끝난 뒤). 주중엔 순위로 넣고 빼지 않음. 새로 들어온 회사의 정식 보고서·100위 안 빈 곳은 O-top100-주간순위가 B 일감으로 따로 발행."
+  },
+  {
+   "name": "radar-api-card-1219",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-api-card-1219.txt"
+     ]
+    }
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --only ADBE:FY2026Q4,CEG:FY2026Q3,NBIS:FY2026Q3,SHOP:FY2026Q3 --status core/radar/api/last_run.json"
+   ],
+   "timeout_min": 45,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/cards_api"
+     ],
+     "message": "레이더 API 카드 {kst_date} {kst_hm}(서버 Claude API)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/radar/api",
+      "core/agents/tasks/out/_eval.jsonl",
+      "core/ops/done"
+     ],
+     "message": "레이더 API 카드 비용 기록 {kst_date} {kst_hm}(서버) — O-hq-실적레이더-2판"
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY(·_B)와 비공개 녹취 정리본(seoks-ledger)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리·스트리밍 응답)",
+   "need_1201": "아니오",
+   "once": "2026-12-19T18:50",
+   "once_until": "2026-12-19T23:50",
+   "note": "12/19 O-top100-1219갱신 ② — ROIC로 받은 ADBE·CEG·NBIS 녹취와 SHOP Q3 카드를 API 카드로(한 번)"
+  },
+  {
+   "name": "filings-pull-1219",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "priority": 7,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/tools/filings_pull.py\" --out filings --since 2026-09-01 --only PSTG,MUFG,NBIS,ADBE,CEG --max 80"
+   ],
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "filings"
+    ],
+    "message": "실적 자료 창고 {kst_date} {kst_hm} — PSTG·MUFG 등 새 공시(서버 filings-pull-1219)"
+   },
+   "note": "석스님 12/10 10:46 '실적 자료는 다운 받아서 바로 저장소에 넣어 — b가 안되니 a가 안되니 하지 말고'. 레이더 명부 SEC 공시(8-K 2.02+EX-99·10-Q·10-K·20-F·6-K) 원문 텍스트를 seoks-ledger filings/에. 새 접수번호만. 미국 실적 발표 몰리는 KST 05~09시·20~24시는 20분마다",
+   "where": "server",
+   "where_why": "sec.gov는 서버에서만 열림(B·클라우드 세션은 막힘)",
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/filings-pull-1219.txt"
+     ]
+    }
+   ],
+   "once": "2026-12-19T18:50",
+   "once_until": "2026-12-19T23:50"
   }
  ],
  "server": {
