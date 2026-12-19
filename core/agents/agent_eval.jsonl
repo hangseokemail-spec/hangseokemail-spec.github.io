@@ -24,3 +24,5 @@
 {"at": "2026-12-19T16:50+09:00", "id": "20261219-gpt-작업실-목표표시디자인", "who": "gpt", "minutes": 1, "verdict": "버림", "note": "raw.githubusercontent 주소 그림을 못 엶 — 일감 통로 아스트라는 웹 주소 대신 허브 안 경로로 줘야 함"}
 {"at": "2026-12-19T17:16+09:00", "id": "m-20261217-여행지도", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
 {"at": "2026-12-19T17:16+09:00", "id": "m-20261218-숙소추천", "who": "pickle", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 넘김: pickle→dot"}
+{"at": "2026-12-19T17:50+09:00", "id": "m-20261217-여행지도", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
+{"at": "2026-12-19T17:50+09:00", "id": "m-20261218-숙소추천", "who": "dot", "minutes": null, "verdict": "안 옴", "note": "30분 안 답 없음 — 사슬 끝"}
