@@ -1,7 +1,7 @@
 // 여행 패널(핀 누른 화면) 가짜 자료 시험 — 12/20 B. 가족 자료 없음: 이름·사진·날짜 모두 가짜.
 const {chromium}=require('playwright');const fs=require('fs');
-const H='/home/user/hangseokemail-spec.github.io/core/b/results/20261218/travel-course-ui-harness';
-const APP=process.env.APP||'/home/user/hangseokemail-spec.github.io/core/travel/app';
+const R=require('path').resolve(__dirname,'../../../../..'),H=R+'/core/b/results/20261218/travel-course-ui-harness';
+const APP=process.env.APP||R+'/core/travel/app';
 const OUT=process.env.OUT||__dirname+'/shots';fs.mkdirSync(OUT,{recursive:true});
 const img=n=>'https://img.test/'+n+'.svg';
 const st=(id,name,kind,ll,o={})=>({id,name,kind,ll,...o});
@@ -15,17 +15,20 @@ const album={id:'albX',auto:true,album:'https://album.test/#t=x',title:'가상�
  intro:'성장 앨범의 사진 48장으로 찾은 여행입니다.',cover:img(21),
  days:[{n:1,date:'2025-10-03',w:'금',title:'',stops:[st('b1_0','','',[35.1,128.4],{time:'10:12',ph:[img(21),img(22),img(23),img(24)]}),st('b1_1','','',[35.11,128.43],{time:'14:40',ph:[img(25),img(26),img(27)]})]},
   {n:2,date:'2025-10-04',w:'토',title:'',stops:[st('b2_0','','',[35.12,128.45],{time:'09:30',ph:[img(28),img(29),img(30),img(31)]}),st('b2_1','','',[35.13,128.47],{time:'13:05',ph:[img(32),img(33)]})]}]};
+/* 사진 0·1·2·3·4장, 긴 이름, 빈 소개 — TRIPS=p0,p1,p2,p3,p4 */
+const few=[0,1,2,3,4].map(k=>({id:'p'+k,title:k===4?'아주 길게 이름 붙인 가상의 가족 여행 이야기':'가상 나들이 '+k,start:'2025-05-0'+(k+1),end:'2025-05-0'+(k+1),nights:0,region:'가상군',anchor:[36+k/5,127],intro:k%2?'짧은 소개 한 줄.':'',
+ days:[{n:1,date:'2025-05-0'+(k+1),w:'목',title:'',stops:[st('p'+k+'a','가상 공원','',[36+k/5,127],{ph:k?[img(40+k)]:[]}),st('p'+k+'b','이름이 아주 긴 가상 어린이 과학 체험 전시관','실내',[36.05+k/5,127.05],{ph:[...Array(Math.max(0,k-1))].map((_,i)=>img(50+k*4+i))})]}]}));
 const svg=n=>{const h=(n*47)%360;return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="${n%3?300:500}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},70%,72%)"/><stop offset="1" stop-color="hsl(${(h+40)%360},60%,45%)"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><circle cx="${80+n*13%240}" cy="80" r="34" fill="#fff8"/><path d="M0 220 Q100 ${170+n%40} 200 215 T400 205 V500 H0z" fill="hsl(${(h+180)%360},45%,30%)" opacity=".7"/></svg>`};
 (async()=>{const b=await chromium.launch();
  const sizes=JSON.parse(process.env.SIZES||'[["ipadL",1366,1024],["ipadP",1024,1366],["phone",390,844]]');
  const trips=(process.env.TRIPS||'f1,albX').split(',');
- for(const [nm,w,h] of sizes){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:nm==='phone'});
+ for(const [nm,w,h] of sizes){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,colorScheme:process.env.DARK?'dark':'light',hasTouch:nm==='phone'});
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push('pageerror '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push('console '+m.text())});
   await pg.route('**/*',async r=>{const u=new URL(r.request().url());
    if(u.hostname==='dapi.kakao.com')return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(H+'/fakekakao.js')});
    if(u.hostname==='img.test')return r.fulfill({contentType:'image/svg+xml',body:svg(+u.pathname.replace(/\D/g,'')||1)});
    if(u.hostname!=='travel.test')return r.fulfill({status:404,body:''});
-   if(u.pathname==='/'){let x=fs.readFileSync(APP+'/index.html','utf8').replace(/__V__/g,'t').replace('function openTrip(','window.__ot=openTrip;function openTrip(').replace('<script src="https://dapi','<script>window.__TRAVEL__={authed:true,seed:'+JSON.stringify([blog,album])+'}</script><script src="https://dapi');return r.fulfill({contentType:'text/html',body:x})}
+   if(u.pathname==='/'){let x=fs.readFileSync(APP+'/index.html','utf8').replace(/__V__/g,'t').replace('function openTrip(','window.__ot=openTrip;function openTrip(').replace('<script src="https://dapi','<script>window.__TRAVEL__={authed:true,seed:'+JSON.stringify([blog,album,...few])+'}</script><script src="https://dapi');return r.fulfill({contentType:'text/html',body:x})}
    if(u.pathname.startsWith('/app/'))return r.fulfill({path:APP+u.pathname.slice(4)});
    if(u.pathname.startsWith('/api/store')&&r.request().method()==='GET')return r.fulfill({contentType:'application/json',body:'{"docs":{}}'});
    return r.fulfill({contentType:'application/json',body:'{}'})});
@@ -35,12 +38,26 @@ const svg=n=>{const h=(n*47)%360;return `<svg xmlns="http://www.w3.org/2000/svg"
    const o=await pg.evaluate(()=>{const p=document.querySelector('#pscroll');const out=[];if(p.scrollWidth>p.clientWidth+1)out.push('가로 넘침 '+p.scrollWidth+'>'+p.clientWidth);
      const nos=[...document.querySelectorAll('#pscroll .no')].map(e=>e.textContent.trim());if(nos.length&&new Set(nos).size!==nos.length)out.push('번호 겹침 '+nos.join(','));
      if(/비용/.test(p.innerText))out.push('비용 글자 남음');
+     const ss=[...p.querySelectorAll('.mo img,.allph img')].map(i=>i.src);if(new Set(ss).size!==ss.length)out.push('사진 반복');
+     const sm=[...p.querySelectorAll('button,a,summary,input,h5[data-fly]')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.width<43.5||r.height<43.5)&&getComputedStyle(e).pointerEvents!=='none'}).map(e=>(e.className||e.tagName)+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height));if(sm.length)out.push('44px 미만 '+[...new Set(sm)].join(' '));
+     const xb=document.querySelector('#panel .x').getBoundingClientRect(),hit=[...p.querySelectorAll('.ptx *,.stamp,.tabs button')].some(e=>{const r=e.tagName==='H2'||e.tagName==='P'||e.tagName==='SMALL'?(()=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect()})():e.getBoundingClientRect();return r.width&&r.right>xb.left&&r.left<xb.right&&r.bottom>xb.top&&r.top<xb.bottom});if(hit)out.push('닫기와 겹침');
      const bad=[...document.querySelectorAll('#pscroll img')].filter(i=>i.complete&&!i.naturalWidth&&i.offsetParent).length;if(bad)out.push('깨진 그림 '+bad);
      return {out,nos:nos.join(',')}});
    console.log(nm,id,tab,JSON.stringify(o));
    await pg.screenshot({path:`${OUT}/${nm}-${id}-${tab}.png`});
    if(process.env.FULL){await pg.evaluate(()=>document.querySelector('#pscroll').scrollTo(0,1e5));await pg.waitForTimeout(300);await pg.screenshot({path:`${OUT}/${nm}-${id}-${tab}-end.png`})}
   }}
+  /* CLICK=1 — 눌러 보는 시험(확대·전부·접기·별점·순서→날짜별·더보기·닫기) */
+  if(process.env.CLICK){const q=f=>pg.evaluate(f),w=n=>pg.waitForTimeout(n),C=[];
+   await q(()=>__ot('f1','over'));await w(1300);
+   await pg.click('#panel .m0');C.push('확대 '+await q(()=>document.querySelector('#lb').classList.contains('on')));await pg.click('#lb');
+   await pg.click('.m3more');await w(200);C.push('전부 '+await q(()=>document.querySelectorAll('.mo img,.allph img').length)+'장');
+   await pg.screenshot({path:`${OUT}/${nm}-click-all.png`});await pg.click('[data-allph]');C.push('접기 '+await q(()=>!document.querySelector('.allph')));
+   await pg.click('.fam .who b');await w(100);await pg.click('.fm.open [data-star$=":dad"][data-v="4"]');C.push('별 '+await q(()=>document.querySelectorAll('.fm.open .stars .on').length));
+   await pg.screenshot({path:`${OUT}/${nm}-click-fam.png`});
+   await pg.click('.rs[data-go="b1"]');await w(1600);C.push('순서→ '+await q(()=>{const e=document.querySelector('.stop.sel'),h=document.querySelector('.phead').getBoundingClientRect();return document.querySelector('.tabs .on').textContent+' '+e.id+' 머리 아래 '+Math.round(e.getBoundingClientRect().top-h.bottom)}));
+   await pg.click('.stop.sel .more3 summary');await w(200);await pg.screenshot({path:`${OUT}/${nm}-click-go.png`});
+   await pg.click('#panel .x');C.push('닫힘 '+await q(()=>!document.body.classList.contains('open')));console.log(nm,'누르기',C.join(' · '))}
   const pinNos=await pg.evaluate(()=>[...document.querySelectorAll('.tack b')].map(e=>e.textContent).join(','));console.log(nm,'지도 핀',pinNos);
   console.log(nm,'errors',JSON.stringify(errs.slice(0,6)));await ctx.close()}
  await b.close()})();
