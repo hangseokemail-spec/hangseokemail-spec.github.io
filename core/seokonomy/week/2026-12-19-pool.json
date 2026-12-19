@@ -1,0 +1,664 @@
+{
+ "sat": "2026-12-19",
+ "made_by": "core/seokonomy/tools/week_pool.py",
+ "made": "2026-12-19T08:37+09:00",
+ "calls_tone": {
+  "missing": "어닝콜 풀이 없음(비공개 radar/calls_ko — 서버에서만)"
+ },
+ "lens_week": {
+  "missing": "렌즈 장부 없음(비공개 reports/lens/day — 서버에서만)"
+ },
+ "lead_vs_est": {
+  "asof": "2026-12-17",
+  "groups": [
+   {
+    "name": "사이버보안",
+    "rank": 1,
+    "score": 96.7,
+    "rel_m1": 38.2,
+    "est30_med": 0.62,
+    "est_n": 1,
+    "same_side": true
+   },
+   {
+    "name": "생명과학 장비·서비스",
+    "rank": 1,
+    "score": 89.7,
+    "rel_m1": 5.5,
+    "est30_med": null,
+    "est_n": 0,
+    "same_side": null
+   },
+   {
+    "name": "통신 장비",
+    "rank": 2,
+    "score": 89.0,
+    "rel_m1": 23.2,
+    "est30_med": 7.54,
+    "est_n": 2,
+    "same_side": true
+   },
+   {
+    "name": "바이오",
+    "rank": 3,
+    "score": 86.5,
+    "rel_m1": 3.3,
+    "est30_med": 0.68,
+    "est_n": 1,
+    "same_side": true
+   },
+   {
+    "name": "인터넷 인프라",
+    "rank": 4,
+    "score": 84.3,
+    "rel_m1": 13.5,
+    "est30_med": 3.54,
+    "est_n": 2,
+    "same_side": true
+   },
+   {
+    "name": "지방 은행",
+    "rank": 37,
+    "score": 10.2,
+    "rel_m1": -11.6,
+    "est30_med": null,
+    "est_n": 0,
+    "same_side": null
+   },
+   {
+    "name": "석유·가스 탐사·생산",
+    "rank": 36,
+    "score": 13.3,
+    "rel_m1": -7.1,
+    "est30_med": -1.23,
+    "est_n": 1,
+    "same_side": true
+   },
+   {
+    "name": "대형 은행",
+    "rank": 35,
+    "score": 13.4,
+    "rel_m1": -7.6,
+    "est30_med": 1.24,
+    "est_n": 4,
+    "same_side": false
+   }
+  ],
+  "est_up": [
+   {
+    "t": "SMCI",
+    "pct": 24.3
+   },
+   {
+    "t": "MRVL",
+    "pct": 17.9
+   },
+   {
+    "t": "COHR",
+    "pct": 13.2
+   },
+   {
+    "t": "NTAP",
+    "pct": 13.0
+   },
+   {
+    "t": "FN",
+    "pct": 9.4
+   },
+   {
+    "t": "DELL",
+    "pct": 8.1
+   },
+   {
+    "t": "CSCO",
+    "pct": 7.5
+   },
+   {
+    "t": "SPCX",
+    "pct": 6.6
+   }
+  ],
+  "est_down": [
+   {
+    "t": "ANT",
+    "pct": -175.6
+   },
+   {
+    "t": "CRWV",
+    "pct": -30.7
+   },
+   {
+    "t": "NBIS",
+    "pct": -14.1
+   },
+   {
+    "t": "DE",
+    "pct": -7.9
+   },
+   {
+    "t": "WELL",
+    "pct": -7.0
+   },
+   {
+    "t": "SKHY",
+    "pct": -6.0
+   }
+  ]
+ },
+ "etf_week": {
+  "days": 6,
+  "new": [
+   {
+    "t": "NET",
+    "n": 3
+   },
+   {
+    "t": "CSCO",
+    "n": 3
+   },
+   {
+    "t": "SHOP",
+    "n": 3
+   },
+   {
+    "t": "SPCX",
+    "n": 3
+   },
+   {
+    "t": "ABNB",
+    "n": 3
+   },
+   {
+    "t": "AVGO",
+    "n": 2
+   },
+   {
+    "t": "ANT",
+    "n": 2
+   },
+   {
+    "t": "TCOM",
+    "n": 2
+   }
+  ],
+  "buy": [
+   {
+    "t": "ANT",
+    "n": 32
+   },
+   {
+    "t": "AVGO",
+    "n": 19
+   },
+   {
+    "t": "SHOP",
+    "n": 18
+   },
+   {
+    "t": "AMD",
+    "n": 15
+   },
+   {
+    "t": "META",
+    "n": 15
+   },
+   {
+    "t": "COHR",
+    "n": 14
+   },
+   {
+    "t": "NET",
+    "n": 13
+   },
+   {
+    "t": "TSLA",
+    "n": 12
+   }
+  ],
+  "sell": [
+   {
+    "t": "AMZN",
+    "n": 16
+   },
+   {
+    "t": "NVDA",
+    "n": 12
+   },
+   {
+    "t": "GOOGL",
+    "n": 12
+   },
+   {
+    "t": "AMD",
+    "n": 11
+   },
+   {
+    "t": "ANT",
+    "n": 10
+   },
+   {
+    "t": "MSFT",
+    "n": 9
+   },
+   {
+    "t": "NET",
+    "n": 8
+   },
+   {
+    "t": "MA",
+    "n": 8
+   }
+  ],
+  "out": [
+   {
+    "t": "DIS",
+    "n": 3
+   },
+   {
+    "t": "VRT",
+    "n": 2
+   },
+   {
+    "t": "GLW",
+    "n": 2
+   },
+   {
+    "t": "AZO",
+    "n": 2
+   },
+   {
+    "t": "NEE",
+    "n": 2
+   },
+   {
+    "t": "NBIS",
+    "n": 2
+   },
+   {
+    "t": "U",
+    "n": 2
+   },
+   {
+    "t": "DELL",
+    "n": 2
+   }
+  ]
+ },
+ "analyst_diverge": {
+  "at": "2026-12-17 19:47 KST",
+  "top_more_bull": [
+   {
+    "t": "CVX",
+    "top": "StrongBuy",
+    "all": "Buy"
+   },
+   {
+    "t": "AMGN",
+    "top": "StrongBuy",
+    "all": "Buy"
+   },
+   {
+    "t": "PFE",
+    "top": "StrongBuy",
+    "all": "Buy"
+   }
+  ],
+  "top_more_bear": [
+   {
+    "t": "SPCX",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "LLY",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "MU",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "XOM",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "COST",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "INTC",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "MS",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "SHEL",
+    "top": "Neutral",
+    "all": "Buy"
+   },
+   {
+    "t": "CAT",
+    "top": "Buy",
+    "all": "StrongBuy"
+   },
+   {
+    "t": "NFLX",
+    "top": "Sell",
+    "all": "Buy"
+   }
+  ]
+ },
+ "surprise_week": {
+  "n": 20,
+  "big": [
+   {
+    "t": "ATHR",
+    "date": "2026-12-15",
+    "surprise": -172.3
+   },
+   {
+    "t": "ZDGE",
+    "date": "2026-12-14",
+    "surprise": -100.0
+   },
+   {
+    "t": "GNSS",
+    "date": "2026-12-15",
+    "surprise": 96.1
+   },
+   {
+    "t": "KMX",
+    "date": "2026-12-17",
+    "surprise": 65.5
+   },
+   {
+    "t": "LEN",
+    "date": "2026-12-16",
+    "surprise": -47.1
+   },
+   {
+    "t": "WOR",
+    "date": "2026-12-15",
+    "surprise": 25.5
+   },
+   {
+    "t": "JBL",
+    "date": "2026-12-16",
+    "surprise": 21.3
+   },
+   {
+    "t": "IA",
+    "date": "2026-12-17",
+    "surprise": 12.9
+   },
+   {
+    "t": "SCHL",
+    "date": "2026-12-17",
+    "surprise": 11.1
+   },
+   {
+    "t": "MLKN",
+    "date": "2026-12-16",
+    "surprise": -7.3
+   }
+  ]
+ },
+ "index_events": {
+  "made": "2026-12-19T05:20+09:00",
+  "major": [
+   {
+    "index": "S&P 500",
+    "kind": "편입",
+    "title": "SpaceX’s June 2027 lockup expiry for Elon Musk and possible S&P 500 inclusion could make the month eventful."
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic gains ground in corporate America as AI giant prepares to join Nasdaq-100"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic set to join Nasdaq-100 as index funds prepare $18.7 billion in buying"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "ANT Stock Forecast: Anthropic Shares Rally Ahead of Their Inclusion in the Nasdaq-100"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic to join Nasdaq-100 with a weight of about 2.4% — CNBC"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic Joins Nasdaq 100 One Month After IPO; JPMorgan Sees approximately $18.7 Billion in Buying Demand"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "ANT Set to Join Nasdaq 100 Index, Eyes $18.7B Inflows"
+   },
+   {
+    "index": "S&P 500",
+    "kind": "편입",
+    "title": "Why Cheniere Energy (NYSE:LNG) Is in the Spotlight Pre-Market as the Company Joins the S&P 500 on Monday"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편입",
+    "title": "Anthropic, General Motors, Hilton, Kimberly-Clark and Medline join the Nasdaq-100"
+   },
+   {
+    "index": "Nasdaq-100",
+    "kind": "편출",
+    "title": "CoreWeave Tests AI Debt Model Ahead of Nasdaq-100 Exit"
+   }
+  ]
+ },
+ "global_tags": {
+  "missing": "글로벌 리서치 목록 없음(비공개 reports/global — 서버에서만)"
+ },
+ "unseen_cards": {
+  "missing": "소화 카드 없음(비공개 digest — 서버에서만)"
+ },
+ "depth_topics": [
+  {
+   "industry": "응용 소프트웨어",
+   "kind": "갈림",
+   "sources": [
+    "ETF",
+    "애널리스트",
+    "추정"
+   ],
+   "n_sources": 3,
+   "up": 1,
+   "down": 1,
+   "tickers": [
+    "CRM",
+    "INTU",
+    "SHOP",
+    "SNOW",
+    "U"
+   ],
+   "brief_hits": 0,
+   "score": 43,
+   "dirs": {
+    "ETF": 0,
+    "애널리스트": -1,
+    "추정": 1
+   },
+   "v21": {
+    "logic": {
+     "pt": 30,
+     "max": 30,
+     "name": "투자 논리를 바꿀 가능성",
+     "why": "갈림 · 회사 말과 값이 반대"
+    },
+    "link": {
+     "pt": 15,
+     "max": 25,
+     "name": "여러 자료를 이어야만 보임",
+     "why": "자료 3곳(ETF, 애널리스트, 추정)"
+    },
+    "rival": {
+     "pt": 20,
+     "max": 20,
+     "name": "경쟁 설명 검증 가능",
+     "why": "갈림 — 두 해석이 다른 숫자를 예상"
+    },
+    "concept": {
+     "pt": 15,
+     "max": 15,
+     "name": "새 개념",
+     "why": "그 주 브리프 업종 이름 0번"
+    },
+    "check": {
+     "pt": 10,
+     "max": 10,
+     "name": "2~3개월 안 확인",
+     "why": "90일 안 실적: CRM · INTU · SHOP(일정 파일이 2027-02-28까지만)"
+    }
+   },
+   "v21_total": 90,
+   "qtype_hint": "전환"
+  },
+  {
+   "industry": "인프라 소프트웨어",
+   "kind": "갈림",
+   "sources": [
+    "ETF",
+    "서프라이즈",
+    "애널리스트",
+    "추정"
+   ],
+   "n_sources": 4,
+   "up": 2,
+   "down": 1,
+   "tickers": [
+    "MDB",
+    "MSFT",
+    "NBIS",
+    "NET",
+    "NTAP",
+    "ORCL",
+    "PANW"
+   ],
+   "brief_hits": 0,
+   "score": 57,
+   "dirs": {
+    "ETF": 0,
+    "서프라이즈": 1,
+    "애널리스트": -1,
+    "추정": 1
+   },
+   "v21": {
+    "logic": {
+     "pt": 18,
+     "max": 30,
+     "name": "투자 논리를 바꿀 가능성",
+     "why": "갈림"
+    },
+    "link": {
+     "pt": 20,
+     "max": 25,
+     "name": "여러 자료를 이어야만 보임",
+     "why": "자료 4곳(ETF, 서프라이즈, 애널리스트, 추정)"
+    },
+    "rival": {
+     "pt": 20,
+     "max": 20,
+     "name": "경쟁 설명 검증 가능",
+     "why": "갈림 — 두 해석이 다른 숫자를 예상"
+    },
+    "concept": {
+     "pt": 15,
+     "max": 15,
+     "name": "새 개념",
+     "why": "그 주 브리프 업종 이름 0번"
+    },
+    "check": {
+     "pt": 10,
+     "max": 10,
+     "name": "2~3개월 안 확인",
+     "why": "90일 안 실적: MSFT · NBIS · PANW(일정 파일이 2027-02-28까지만)"
+    }
+   },
+   "v21_total": 83,
+   "qtype_hint": "엇갈림"
+  },
+  {
+   "industry": "항공우주·방위",
+   "kind": "갈림",
+   "sources": [
+    "ETF",
+    "애널리스트",
+    "추정"
+   ],
+   "n_sources": 3,
+   "up": 2,
+   "down": 1,
+   "tickers": [
+    "SPCX"
+   ],
+   "brief_hits": 0,
+   "score": 41,
+   "dirs": {
+    "ETF": 1,
+    "애널리스트": -1,
+    "추정": 1
+   },
+   "v21": {
+    "logic": {
+     "pt": 30,
+     "max": 30,
+     "name": "투자 논리를 바꿀 가능성",
+     "why": "갈림 · 회사 말과 값이 반대"
+    },
+    "link": {
+     "pt": 15,
+     "max": 25,
+     "name": "여러 자료를 이어야만 보임",
+     "why": "자료 3곳(ETF, 애널리스트, 추정)"
+    },
+    "rival": {
+     "pt": 20,
+     "max": 20,
+     "name": "경쟁 설명 검증 가능",
+     "why": "갈림 — 두 해석이 다른 숫자를 예상"
+    },
+    "concept": {
+     "pt": 15,
+     "max": 15,
+     "name": "새 개념",
+     "why": "그 주 브리프 업종 이름 0번"
+    },
+    "check": {
+     "pt": 3,
+     "max": 10,
+     "name": "2~3개월 안 확인",
+     "why": "90일 안 실적 일정 못 찾음(일정 파일이 2027-02-28까지만)"
+    }
+   },
+   "v21_total": 83,
+   "qtype_hint": "전환"
+  }
+ ],
+ "depth_rule": "v2.1 배점 초안(코드) — v21 칸마다 pt·why, 합 v21_total 순. 편집장이 칸마다 까닭을 붙여 최종 점수·질문 유형을 정한다(RUN-weekly 깊이 주제 고르기)",
+ "missing": [
+  "calls_tone",
+  "lens_week",
+  "global_tags",
+  "unseen_cards"
+ ]
+}

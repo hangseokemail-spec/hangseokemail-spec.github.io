@@ -1,0 +1,296 @@
+{
+ "ok": true,
+ "fails": [],
+ "warns": [],
+ "notes": [
+  {
+   "rule": "②문장",
+   "where": "cross.blocks[17].text",
+   "why": "확인됐다|증명한다|증명했다|결국 → 다른 결과·다른 설명도 가능하면 말의 세기를 낮춘다"
+  },
+  {
+   "rule": "②문장",
+   "where": "core.blocks[9].text",
+   "why": "초기|잠재 → 상태 이름으로 쓴 것이면 풀어 쓴다(일반 낱말이면 그대로)"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n1}} tabs[0].lead",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(20%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n7}} tabs[0].blocks[0].left.items[2]",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(10%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{wk_n1}} tabs[0].blocks[7].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(20%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{dp_n11}} tabs[1].blocks[2].short",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(56.2억 달러)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{dp_n12}} tabs[1].blocks[2].short",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(55.4억 달러)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{rp_n32}} tabs[2].blocks[13].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(8.9%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{rp_n46}} tabs[2].blocks[26].text",
+   "why": "numlink 경고 ③ 지표: label 지표 수주 ↔ 문장 지표 매출"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{pt_n1}} tabs[3].lead",
+   "why": "numlink 경고 ④ 기간: 문장 해 [2010] ↔ 값 해 [2037]"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{pt_n5}} tabs[3].blocks[3].short",
+   "why": "numlink 경고 ④ 기간: 문장 구간 ['W1'] ↔ 값 구간 ['M3']"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{pt_n12}} tabs[3].blocks[8].short",
+   "why": "numlink 경고 ④ 기간: 문장 해 [2020] ↔ 값 해 [2046]"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{pt_n19}} tabs[3].blocks[15].text",
+   "why": "numlink 경고 ③ 지표: 문장은 '고정거래'인데 값 label은 '현물'"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{pt_n21}} tabs[3].blocks[15].text",
+   "why": "numlink 경고 ③ 지표: label 지표 수주 ↔ 문장 지표 매출"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{sp_n511}} tabs[5].blocks[9].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(−19.4%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{sp_n517}} tabs[5].blocks[11].short",
+   "why": "numlink 경고 ④ 기간: 문장 해 [2035] ↔ 값 해 [2024]"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{sp_n516}} tabs[5].blocks[18].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(25%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{st_n33}} tabs[6].blocks[7].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(42%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{st_n13}} tabs[6].blocks[9].short",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(78.6%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{st_n12}} tabs[6].blocks[10].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(49.5%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{st_n23}} tabs[6].blocks[12].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(60억 달러)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{st_n20}} tabs[6].blocks[12].text",
+   "why": "numlink 경고 ② 수준/변화: 수준 값(3%)이 '올랐다/내렸다' 바로 앞 — 변화 값이 맞는지"
+  },
+  {
+   "rule": "③숫자",
+   "where": "{{st_n901}} tabs[6].blocks[15].text",
+   "why": "numlink 경고 ④ 기간: 문장 구간 ['W1'] ↔ 값 구간 ['M1']"
+  }
+ ],
+ "stats": {
+  "mode": "regular",
+  "style": {
+   "ban": 0,
+   "suggest": 2
+  },
+  "numbers": {
+   "places": 290,
+   "keys": 270,
+   "nums": 274,
+   "undefined": 0,
+   "numlink_fail": 0,
+   "numlink_warn": 21
+  },
+  "keep": {
+   "checks": 3,
+   "new": 6
+  },
+  "length": {
+   "week": {
+    "p": 2300,
+    "est": 301,
+    "reader": 4720,
+    "est_share": 0.12,
+    "p_share": 0.49,
+    "est_n": 1,
+    "column": 2601,
+    "changed": 425,
+    "box": 262
+   },
+   "depth": {
+    "p": 3045,
+    "est": 235,
+    "reader": 4085,
+    "est_share": 0.07,
+    "p_share": 0.75,
+    "est_n": 1
+   },
+   "cross": {
+    "p": 4643,
+    "est": 656,
+    "reader": 6288,
+    "est_share": 0.12,
+    "p_share": 0.74,
+    "est_n": 3
+   },
+   "core": {
+    "p": 2512,
+    "est": 163,
+    "reader": 3427,
+    "est_share": 0.06,
+    "p_share": 0.73,
+    "est_n": 1
+   },
+   "next": {
+    "p": 1514,
+    "est": 368,
+    "reader": 4568,
+    "est_share": 0.2,
+    "p_share": 0.33,
+    "est_n": 2
+   },
+   "ask": {
+    "p": 4258,
+    "est": 558,
+    "reader": 5776,
+    "est_share": 0.12,
+    "p_share": 0.74,
+    "est_n": 5
+   },
+   "study": {
+    "p": 2649,
+    "est": 151,
+    "reader": 4165,
+    "est_share": 0.05,
+    "p_share": 0.64,
+    "est_n": 1
+   }
+  },
+  "time": {
+   "range": "2026-12-13~2026-12-19",
+   "this_week_sentences": 12
+  },
+  "cross_tab": {
+   "shared_keys": 0
+  },
+  "overlap": {
+   "editions": [
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19"
+   ],
+   "tabs": {
+    "week": {
+     "sent": 109,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 9,
+     "pair_in_brief": 3,
+     "pair_rate": 0.333,
+     "fresh_pairs": 6,
+     "new_num_sent": 6
+    },
+    "depth": {
+     "sent": 87,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 3,
+     "pair_in_brief": 0,
+     "pair_rate": 0.0,
+     "fresh_pairs": 3,
+     "new_num_sent": 15
+    },
+    "cross": {
+     "sent": 123,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 10,
+     "pair_in_brief": 2,
+     "pair_rate": 0.2,
+     "fresh_pairs": 8,
+     "new_num_sent": 18
+    },
+    "core": {
+     "sent": 68,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 5,
+     "pair_in_brief": 2,
+     "pair_rate": 0.4,
+     "fresh_pairs": 3,
+     "new_num_sent": 5
+    },
+    "next": {
+     "sent": 89,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 3,
+     "pair_in_brief": 1,
+     "pair_rate": 0.333,
+     "fresh_pairs": 2,
+     "new_num_sent": 7
+    },
+    "ask": {
+     "sent": 104,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 8,
+     "pair_in_brief": 0,
+     "pair_rate": 0.0,
+     "fresh_pairs": 8,
+     "new_num_sent": 6
+    },
+    "study": {
+     "sent": 81,
+     "overlap": 0,
+     "rate": 0.0,
+     "pair_sent": 1,
+     "pair_in_brief": 0,
+     "pair_rate": 0.0,
+     "fresh_pairs": 1,
+     "new_num_sent": 13
+    }
+   }
+  },
+  "by_rule": {}
+ },
+ "sat": "2026-12-19",
+ "v": 3,
+ "issue": 2,
+ "gate": "gate_v3",
+ "src": "core/seokonomy/hold/2026-12-19/seokonomy.json"
+}
