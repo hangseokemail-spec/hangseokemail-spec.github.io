@@ -1437,28 +1437,44 @@ function paintShade(sun, mo, wx) {   // 집 외벽·나무 높이를 해(밤엔 
     if (SNOW.complete && SNOW.naturalWidth) { g.globalAlpha = Math.min(1, .25 + NOWX.white * 1.1); g.drawImage(SNOW, 0, 64.8, 1152, 734.4); g.globalAlpha = 1; } }
   else if (wx === 'rain') { g.fillStyle = `rgba(26,36,46,${(.14 + .16 * NOWX.pow).toFixed(2)})`; g.fillRect(0, 0, MW, MH); g.clearRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); }   // 비 오면 젖은 색
   if (!b) return;
-  const k = wx === 'rain' || wx === 'snow' ? .25 : wx === 'cloud' ? .5 : 1, A = (b === sun ? .46 : .42 * mo.f) * k * SM(0, 5, b.el); if (A < .004) return;
+  const k = wx === 'rain' || wx === 'snow' ? .25 : wx === 'cloud' ? .5 : 1, A = (b === sun ? .5 : .42 * mo.f) * k * SM(0, 5, b.el) * LIT.gain; if (A < .004) return;
   const v = HE.shadowVec(b), cap = ([x, y], h) => { let a = v[0] * h, c = v[1] * h; const n = Math.hypot(a, c); if (n > 1200) { a *= 1200 / n; c *= 1200 / n; } return [x + a, y + c]; };
-  const t = document.createElement('canvas'); t.width = MW; t.height = MH; const q = t.getContext('2d'); q.fillStyle = q.strokeStyle = rgba(LIT.Lt.sh[0], 1);
+  const t = document.createElement('canvas'); t.width = MW; t.height = MH; const q = t.getContext('2d'); q.fillStyle = q.strokeStyle = b === sun ? '#26303f' : rgba(LIT.Lt.sh[0], 1);
   const H = [[128, 168], [1024, 168], [1024, 696], [128, 696]], C = H.map(p => cap(p, m.wallHeight));
   const poly = P => { q.beginPath(); P.forEach(([x, y], i) => i ? q.lineTo(x, Yp(y)) : q.moveTo(x, Yp(y))); q.closePath(); q.fill(); };
   poly(C); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly([H[i], H[j], C[j], C[i]]); }   // 윗변 네 귀퉁이와 벽 네 면을 눕힘
-  for (const [x, y, h, r] of m.trees) { const a = cap([x, y], h - r); q.beginPath(); q.ellipse(a[0], Yp(a[1]), r, r * .85, 0, 0, 7); q.fill(); q.lineWidth = 7; q.beginPath(); q.moveTo(x, Yp(y)); q.lineTo(a[0], Yp(a[1])); q.stroke(); }
+  for (const [x, y, h, r] of m.trees) { const a = cap([x, y], h - r); for (let i = 0; i < 26; i++) { const w = i * 2.4, d = r * .95 * Math.sqrt((i + .5) / 26), z = r * (.2 + .13 * ((i * 7) % 5) / 4); q.beginPath(); q.ellipse(a[0] + Math.cos(w) * d, Yp(a[1]) + Math.sin(w) * d * .85, z, z * .85, 0, 0, 7); q.fill(); } q.lineWidth = 7; q.beginPath(); q.moveTo(x, Yp(y)); q.lineTo(a[0], Yp(a[1])); q.stroke(); }
   q.globalCompositeOperation = 'destination-out'; q.fillRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]);
   for (const [x, y, h, r] of m.trees) { q.beginPath(); q.arc(x, Yp(y, h - r), r + 2, 0, 7); q.fill(); }
-  g.globalAlpha = A; g.filter = 'blur(1.2px)'; g.drawImage(t, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
+  if (b === sun) { const w = document.createElement('canvas'); w.width = MW; w.height = MH; const e = w.getContext('2d'); e.fillStyle = MIXC('#6a5f48', '#6e4f30', 1 - SM(4, 22, b.el)); e.fillRect(0, 0, MW, MH); e.globalCompositeOperation = 'destination-out'; e.drawImage(t, 0, 0); e.fillRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); for (const [x, y, h, r] of m.trees) { e.beginPath(); e.arc(x, Yp(y, h - r), r + 2, 0, 7); e.fill(); } LIT.yard = [w, .55 * k * k * A / .5 * (1 - NOWX.white)]; }   // 볕이 드는 마당은 조금 더 환하게(pool 층에서 color-dodge)
+  g.globalAlpha = A; g.filter = 'blur(1.6px)'; g.drawImage(t, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
 }
-function paintPool() {   // 창 16구간으로 든 빛이 바닥에 닿은 칸(가구에 가린 곳 빼고, 방마다 잘라 옆방으로 번지지 않음)
+/* 12/20 석스님 "그에 따라 그림자의 위치, 해 들어오는 방향 같은 것들이 달라져야 해": 햇살 기둥(창 → 방 안) + 바닥·가구 윗면의 햇빛 자국. 색은 color-dodge라 바닥 결이 살아 있는 채로 밝아짐 */
+const RIDGE = [6.7,6.5,7.6,7.5,7.8,8.0,8.6,8.6,10.2,10.6,10.7,10.1,10.1,10.1,9.2,8.9,8.6,8.9,10.0,9.1,9.0,8.4,8.3,7.7,7.5,6.6,5.6,5.3,5.2,4.5,4.7,4.9,4.6,5.0,5.8,5.6,5.6,6.0,5.4,5.2,5.2,4.7,4.5,5.3,4.3,3.7,3.2,3.0,3.3,3.2,3.3,3.3,3.8,4.0,3.5,3.3,2.9,1.8,0.9,1.1,0.9,0.7,1.1,0.7,0.8,0.9,0.8,0.6,0.9];   // 실제 능선 앙각, 방위 44~316°를 4°마다(art/skyline.json) — 해가 능선 뒤에 있으면 직사광 없음
+const overRidge = b => { const i = Math.max(0, Math.min(RIDGE.length - 1.001, (b.az - 44) / 4)), j = Math.floor(i), r = RIDGE[j] + (RIDGE[j + 1] - RIDGE[j]) * (i - j); return SM(r - .5, r + .5, b.el); };
+function hull(P) { P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const c = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), H = Q => { const h = []; for (const p of Q) { while (h.length > 1 && c(h.at(-2), h.at(-1), p) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...H(P), ...H(P.reverse())]; }
+let TMP = null;
+function paintPool() {
   const g = layer('pool'); g.clearRect(0, 0, MW, MH); balOpen = HE.doors.bal.open >= .5 ? 1 : 0;
-  const P = HE.pools(LIT.ms, LIT.wx, balOpen); POOL = new Set(); LIT.cells = P.kind === 'sun' ? P.cells : []; if (!P.kind) { paintOv(); return; }
-  const c = P.kind === 'sun' ? (P.sun.el < 10 ? '#FFC27A' : '#FFE4A3') : '#B7D2FF';
-  for (const [x, y, I] of P.cells) { POOL.add(HE.key(x, y)); g.fillStyle = rgba(c, Math.min(.8, I * (P.kind === 'sun' ? 1.5 : 2))); const a = Yp(y - 2); g.fillRect(x - 2, a, 4, Yp(y + 2) - a + .3); }
+  const P = HE.pools(LIT.ms, LIT.wx, balOpen, LIT.gain); POOL = new Set(); LIT.cells = P.kind === 'sun' ? P.cells : []; LIT.sunIn = P.kind === 'sun' ? Math.max(0, ...P.beams.map(b => b.I)) : 0; const bm = layer('beam'); bm.clearRect(0, 0, MW, MH);
+  if (LIT.yard) { g.globalAlpha = LIT.yard[1]; g.filter = 'blur(2px)'; g.drawImage(LIT.yard[0], 0, 0); g.filter = 'none'; g.globalAlpha = 1; }
+  if (!P.kind) { paintOv(); return; }
+  const day = P.kind === 'sun', low = day ? 1 - SM(6, 26, P.sun.el) : 0, c = day ? MIXC('#A08F6C', '#A8794A', low) : '#8FB0E8', hz = day ? MIXC('#FFF0CC', '#FFC98A', low) : '#BCD2FF', t = TMP || (TMP = document.createElement('canvas')); t.width = MW; t.height = MH;
+  const q = t.getContext('2d'), px = (x, y, z) => [x, Yp(y, z)], sum = L => { const n = L.length, m = [0, 0]; for (const p of L) { m[0] += p[0] / n; m[1] += p[1] / n; } return m; };
+  for (const b of P.beams) { const R0 = HE.m.rooms[b.room].rect, A = b.from.map(p => px(...p)), B = b.to.map(p => px(...p)), a0 = sum(A), b0 = sum(B), pts = hull([...A, ...B]), I = Math.min(1, b.I * (day ? .68 + .32 * low : 1.3));
+    q.save(); q.beginPath(); q.rect(R0[0], Yp(R0[1], HE.m.wallHeight), R0[2] - R0[0], Yp(R0[3]) - Yp(R0[1], HE.m.wallHeight)); q.clip();
+    const k = q.createLinearGradient(a0[0], a0[1], b0[0], b0[1]); k.addColorStop(0, rgba(hz, Math.min(.62, I * 1.9))); k.addColorStop(.5, rgba(hz, Math.min(.4, I * 1.15))); k.addColorStop(1, rgba(hz, Math.min(.26, I * .7)));
+    q.fillStyle = k; q.beginPath(); pts.forEach((p, i) => i ? q.lineTo(...p) : q.moveTo(...p)); q.closePath(); q.fill(); q.restore(); }
+  bm.filter = 'blur(3px)'; bm.drawImage(t, 0, 0); bm.filter = 'none'; q.clearRect(0, 0, MW, MH);
+  for (const [x, y, I] of P.cells) { POOL.add(HE.key(x, y)); q.fillStyle = rgba(c, Math.min(.9, I * (day ? 1.35 : 2.2))); const a = Yp(y - 2); q.fillRect(x - 2, a, 4, Yp(y + 2) - a + .3); }
+  for (const [x, y, I, h] of P.tops) { q.fillStyle = rgba(c, Math.min(.9, I * (day ? 1.2 : 2))); const a = Yp(y - 2, h); q.fillRect(x - 2, a, 4, Yp(y + 2, h) - a + .3); }
+  g.filter = 'blur(2.2px)'; g.drawImage(t, 0, 0); g.filter = 'none';
   paintOv();
 }
 function paintOv() {   // 밤 덮개(곱하기) — 전등이 켜진 방은 걷어 내고 따뜻한 빛을 조금
   const g = layer('ov'), [c, a] = LIT.Lt.ov; g.clearRect(0, 0, MW, MH); g.fillStyle = rgba(c, a); g.fillRect(0, 0, MW, MH);
-  if (LIT.cells?.length) {   // 낮 실내는 마당보다 한 톤 그늘지게, 창빛이 닿은 칸만 그늘을 걷음 — 그래야 해가 움직이는 게 보임
-    g.fillStyle = 'rgba(120,96,92,.20)'; g.fillRect(136, Yp(176, HE.m.wallHeight), 880, Yp(688) - Yp(176, HE.m.wallHeight));
+  if (LIT.sunIn > .02) {   // 낮 실내는 마당보다 한 톤 그늘지게, 창빛이 닿은 칸만 그늘을 걷음 — 그래야 해가 움직이는 게 보임
+    g.fillStyle = `rgba(96,84,92,${(.2 * Math.min(1, LIT.sunIn * 3)).toFixed(3)})`; g.fillRect(136, Yp(176, HE.m.wallHeight), 880, Yp(688) - Yp(176, HE.m.wallHeight));
     g.globalCompositeOperation = 'destination-out'; for (const [x, y, I] of LIT.cells) { const t = Yp(y - 2); g.fillStyle = rgba('#000000', Math.min(1, I * 6)); g.fillRect(x - 2, t, 4, Yp(y + 2) - t + .3); }
     g.globalCompositeOperation = 'source-over';
   }
@@ -1492,8 +1508,8 @@ function paintSun(now, wx) {
   m.style.setProperty('--shy', (dy * len * 0.5).toFixed(1) + 'px');
   m.style.setProperty('--sha', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg');
   m.style.setProperty('--shw', (18 + len).toFixed(0) + 'px');
-  m.style.setProperty('--sho', src.el <= 0 ? '0' : nightL ? (0.10 + 0.22 * M).toFixed(2) : (0.36 * fd * (0.35 + 0.65 * cloud)).toFixed(2));
-  if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear' }; for (const k of ['shade', 'ov', 'pool']) layer(k); paintShade(onMap(sun), onMap(mo), wx); paintPool(); }
+  m.style.setProperty('--sho', src.el <= 0 ? '0' : nightL ? (0.10 + 0.22 * M).toFixed(2) : (0.55 * overRidge(sun) * (0.35 + 0.65 * cloud)).toFixed(2));
+  if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear', gain: overRidge(nightL || ev <= 0 ? mo : sun) * (1 - .75 * SM(.5, .95, NOWX.cover)) }; for (const k of ['shade', 'ov', 'pool', 'beam']) layer(k); paintShade(onMap(sun), onMap(mo), wx); paintPool(); }
   paintScene(sun, mo, M, wx, Lt, now.getTime());
   B.title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}° · 달 — 방위 ${mo.az.toFixed(0)}°, 높이 ${mo.el.toFixed(0)}°, 밝은 쪽 ${Math.round(mo.f * 100)}%`;
   return mo;

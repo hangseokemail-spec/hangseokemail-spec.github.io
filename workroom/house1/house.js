@@ -182,21 +182,28 @@ function create(m, opt) {
   const WX = { clear: 1, cloud: 0.5, rain: 0.25, snow: 0.25 };
   const ROOMR = m.rooms;
   // 창빛 웅덩이: 칸마다 세기. 결과 {cells:[[x,y,a,room]], color, src}
-  function pools(ms, wx, balOpen) {
-    const { sun, moon } = W.sky(ms), isN = night(ms), k = WX[wx || 'clear'] ?? 1, out = [];
+  function pools(ms, wx, balOpen, gain) {
+    const { sun, moon } = W.sky(ms), isN = night(ms), k = (WX[wx || 'clear'] ?? 1) * (gain ?? 1), out = [], tops = [], beams = [];
     const src = sun.el > 0 ? { b: sun, kind: 'sun' } : isN && moon.el > 0 ? { b: moon, kind: 'moon' } : null;
-    if (!src) return { cells: out, kind: null, sun, moon, night: isN };
+    if (!src) return { cells: out, tops, beams, kind: null, sun, moon, night: isN };
     const A = src.b.az * R, h = src.b.el * R, s = [Math.sin(A), -Math.cos(A)], u = [-s[0], -s[1]], th = Math.tan(h);
     const best = new Map();
     for (const w of m.windows) {
       const n = NRM[w.side], q = n[0] * s[0] + n[1] * s[1]; if (q <= 0) continue;
       let tr = 0.85; if (w.id === 'W11') tr = 0.85 * (1 - balOpen) + 0.85 * 0.85 * balOpen; if (w.id === 'W12') tr = 0.85 * (1 - balOpen) + balOpen;
-      const I = src.kind === 'sun' ? 0.48 * tr * q * Math.sin(h) * fade(src.b.el) * k
+      const I = src.kind === 'sun' ? 0.62 * tr * Math.sqrt(q) * Math.pow(Math.sin(h), 0.35) * fade(src.b.el) * k
         : 0.20 * tr * q * Math.pow(moon.f, 1.5) * Math.pow(Math.sin(h), 0.7) * fade(src.b.el) * k;
       if (I <= 0.005) continue;
       const [a, b] = w.ends, [z0, z1] = w.z, L0 = z0 / th, L1 = z1 / th;
       const poly = [[a[0] + u[0] * L0, a[1] + u[1] * L0], [b[0] + u[0] * L0, b[1] + u[1] * L0], [b[0] + u[0] * L1, b[1] + u[1] * L1], [a[0] + u[0] * L1, a[1] + u[1] * L1]];
-      const rm = ROOMR[w.room].rect;
+      const rm = ROOMR[w.room].rect, far = p => Math.min(u[0] > 0 ? (rm[2] - p[0]) / u[0] : u[0] < 0 ? (rm[0] - p[0]) / u[0] : 1e9, u[1] > 0 ? (rm[3] - p[1]) / u[1] : u[1] < 0 ? (rm[1] - p[1]) / u[1] : 1e9);
+      // 창에서 방 안으로 비껴 드는 햇살 기둥: 창 네 귀퉁이와, 그 광선이 바닥이나 맞은편 벽에 닿는 네 점 [x, y, z]
+      const ray = (p, z) => { const L = Math.min(z / th, Math.max(0, far(p))); return [p[0] + u[0] * L, p[1] + u[1] * L, Math.max(0, z - L * th)]; };
+      beams.push({ room: w.room, I, from: [[...a, z1], [...b, z1], [...b, z0], [...a, z0]], to: [ray(a, z1), ray(b, z1), ray(b, z0), ray(a, z0)] });
+      // 햇빛이 닿는 가구 윗면
+      for (const f of BR[w.room]) if (f.h < z1 && !f.chair) for (let y = f.rect[1] + C / 2; y < f.rect[3]; y += C) for (let x = f.rect[0] + C / 2; x < f.rect[2]; x += C) {
+        const t = w.side === 'N' || w.side === 'S' ? (a[1] - y) / s[1] : (a[0] - x) / s[0], z = f.h + t * th, c = w.side === 'N' || w.side === 'S' ? x + s[0] * t : y + s[1] * t, e = w.side === 'N' || w.side === 'S' ? 0 : 1;
+        if (t > 0 && z >= z0 && z <= z1 && c >= Math.min(a[e], b[e]) && c <= Math.max(a[e], b[e])) tops.push([x, y, I, f.h]); }
       const bx = [Math.max(rm[0], Math.min(...poly.map(p => p[0]))), Math.max(rm[1], Math.min(...poly.map(p => p[1]))), Math.min(rm[2], Math.max(...poly.map(p => p[0]))), Math.min(rm[3], Math.max(...poly.map(p => p[1])))];
       for (let y = Math.floor(bx[1] / C) * C; y < bx[3]; y += C) for (let x = Math.floor(bx[0] / C) * C; x < bx[2]; x += C) {
         const px = x + C / 2, py = y + C / 2; if (!inR(rm, px, py) || !inPoly(poly, px, py)) continue;
@@ -205,7 +212,7 @@ function create(m, opt) {
       }
     }
     for (const v of best.values()) out.push(v);
-    return { cells: out, kind: src.kind, sun, moon, night: isN, s, th };
+    return { cells: out, tops, beams, kind: src.kind, sun, moon, night: isN, s, th };
   }
   const BR = {}, BRH = {}; for (const id of Object.keys(ROOMR)) { BR[id] = blocks.filter(b => b.room === id); BRH[id] = Math.max(0, ...BR[id].map(b => b.h)); }
   function blocked(px, py, s, th, w) {   // 바닥점에서 광원 쪽으로 거슬러 가며 더 높은 가구가 먼저 있으면 그늘
