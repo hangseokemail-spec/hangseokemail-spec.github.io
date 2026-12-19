@@ -1,0 +1,28 @@
+{
+ "id": "20261219-council-속도-gpt2",
+ "to": "gpt",
+ "title": "대협의체 AI 시대 속도 — 반론석",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "job": "council_seats",
+ "seat": "gpt",
+ "started": "2026-12-19T12:33:13+09:00",
+ "finished": "2026-12-19T12:33:40+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "반론",
+  "points": [
+   {
+    "claim": "안건 전문 확인 전에는 반론 확정을 보류한다.",
+    "why": "지정된 원문과 대체 경로 모두 접근에 실패해 2절 근거와 1판 잠정 규칙을 확인하지 못했다.",
+    "if_true": "지시문만으로 반론을 작성하면 실제 근거를 오해하거나 존재하지 않는 규칙을 비판할 위험이 있다.",
+    "guard": "brief.md 전문을 첨부하거나 본문에 붙여 주시면 전체를 읽고 각 근거별 반론과 수치화한 방지 장치를 작성하겠다.",
+    "confidence": "높음"
+   }
+  ]
+ }
+}
