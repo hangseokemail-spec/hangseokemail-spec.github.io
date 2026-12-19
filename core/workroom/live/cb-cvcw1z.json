@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-19T23:21:42+09:00",
+ "ttl_h": 2,
+ "task": "ANT 나스닥100 편입·락업 해제 효과 분석 시작",
+ "who": "cb",
+ "sid": "cvcw1z",
+ "step": "start",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
