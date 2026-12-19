@@ -15,8 +15,14 @@
 - 집이 돌다 PC가 꺼지면 선점은 ttl(제한 시간+15분) 뒤 만료 — 다시 돌리려면 req를 새 이름으로 푸시.
 - out JSON `where`에 어디서 돌았는지(`actions`·`home-<기기>`).
 
-## 2단계 — CLI 일감(`core/agents/tasks/`) 집 먼저 (준비 중, `tasks: false`)
-체감이 가장 큰 곳(협의체·두 번째 시각 답이 서버 큰 자리 차례를 안 기다림). 집 PC의 codex·agy 로그인 상태를 `home_worker.json`으로 확인한 뒤, 서버 `agent-tasks`가 req 푸시 90초 안에는 집 선점을 기다리게 고쳐 켠다. 아침 발행 일감(윤문·브리프)은 계속 서버.
+## 2단계 — GPT·제미나이 일감(`core/agents/tasks/`) 집 먼저 (켜짐 — 12/19 12:20 B, `config.json` `tasks: true`)
+- **집이 맡는 것**: to가 gpt·gemini인 (일감, 쪽) 중 ① 커밋한 지 35초 안 된 새 일감, ② **10분 넘게 결과가 없는 밀린 일감**(서버가 막혔을 때 — 목록 뒤에서부터, 새 일감용으로 한 자리 남김). 동시 3건(`tasks_max`). 판정은 `run.py` `home_ok` 한 곳(집·서버가 같이 씀).
+- **맡지 않는 것**: 아침 발행 일감(`"morning": true`·`MORNING_KEEP` 낱말), `"where": "server"`, claude·api·muse·grok 쪽, `job`+`key`(중복 막기 장부) 일감, 한 번 실패한 것, not_before 전, 제미나이 주간 한도가 바닥일 때(서버의 대체 길로).
+- **도는 법**: `tasks.py start`가 `claim.py take agent-task-run-<id>-<쪽> --by home-<기기>` → 뒤에서 `tasks.py run` → 결과는 서버와 같은 모양(`write_result`, 메타에 `where: home-…`, md는 머리 주석 끝)으로 **끝나는 대로 바로** 푸시(작업 폴더를 안 쓰는 `seoks-hq/push.git`에서 커밋만 만들어 밈 — launch.py의 되돌리기와 안 부딪힘)하면서 선점도 지움.
+- **CLI 부르기**(`cli.py`): codex는 npm 안 `codex.exe`에 지시문을 **표준 입력**으로(셸·앱·확장·브라우저 도구 끔, 사용자 설정 안 읽음, 웹 검색만), agy는 `agy.exe -p`에 바로(명령줄 2.8만 자 넘으면 작업 폴더 `prompt.md`). agy는 표준 입력 지시문을 안 받음(12/19 확인).
+- **실패하면** err.json(tries 1) + 깨우기 `core/runner/kick/agent-tasks.txt`를 같이 올려 서버가 한 번 더. 그 회사는 60분 동안 집에서 쉼(로그인 풀림·한도 대비). 집이 돌다 꺼지면 선점 만료(제한 시간+12분) 뒤 서버 예비 시각(켜지는 창 30분마다)이 줍는다.
+- **서버 짝**(`run.py` `home_wait`·`home_took`): 새 일감이면 커밋 뒤 50초까지 한 번 기다렸다가 원격을 다시 받고, 한 건 시작 직전마다 원격에 집 선점·결과가 있으면 건너뜀. 아침 일감이 섞인 실행은 기다리지 않음. 둘이 같은 파일을 올려도 먼저 것이 남고, 장부 `_eval.jsonl`은 합쳐짐(`.gitattributes` union).
+- **시험**: `python3 core/home/test_tasks.py`(가짜 허브·가짜 CLI, 통과 20). 윈도우에서 직접 보려면 `core/heavy/req/`에 `{"name":"home_probe","args":"cli"}` 한 장 → 30초~1분 뒤 `core/home/probe_out/<id>.txt`(정해 둔 시험만, 새 시험은 `probe.py`에 함수로 더함 — 공개 저장소라 키·메일·계정 줄은 지우고 씀).
 
 ## 3단계 — 서버 작업 일부를 집 PC에서 먼저 (석스님 12/19 10:28 "이 컴이 켜져 있으면 서버 대용으로", 설계 전략실 · 구현 B 일감 `core/b/inbox/20261219-1035-집PC일꾼-3단계-서버대용.md`)
 - **켜져 있는 때**(`config.json` `on_hours`): 평일 17:30~20:30, 주말 07:00~21:00(대략). 이 창 밖이면 서버는 집을 기다리지 않는다 — 지금과 똑같이 돈다.
