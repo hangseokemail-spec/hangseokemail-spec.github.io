@@ -132,3 +132,5 @@
 {"rel": "core/b/inbox/20261220-0732-알고리즘-점검-2차-선정기억.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0733-알고리즘-점검-2차-추천가중.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0735-금융연계-깊이-빈곳.md", "at": "2026-12-20T07:42:41+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0740-b-결과.md", "at": "2026-12-20T07:47:35+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0742-b-결과.md", "at": "2026-12-20T07:47:35+09:00", "app": "hq", "status": "fired", "http": 200}
