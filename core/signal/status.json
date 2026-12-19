@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:19:03+09:00",
+ "updated": "2026-12-19T20:21:47+09:00",
  "letters": {
-  "core/signal/inquiry/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "inquiry",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
-  "core/signal/nova/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
-  "core/signal/paper/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
   "core/signal/picker/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "picker",
    "status": "next-regular",
@@ -450,6 +435,25 @@
    "at": "2026-12-19T20:19:03+09:00",
    "not_before": "2026-12-19T20:24:03+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/workroom/inbox/20261219-2022-claude-작업실점검-1차.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T20:21:47+09:00"
+  },
+  "core/b/inbox/20261219-2022-작업실점검-인계.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:21:47+09:00",
+   "not_before": "2026-12-19T20:22:03+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261219-2025-작업실-햇빛달빛.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:21:47+09:00",
+   "not_before": "2026-12-19T20:22:03+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
