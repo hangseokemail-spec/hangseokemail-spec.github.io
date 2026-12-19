@@ -1,1 +1,1 @@
-깨움 2026-12-18 21:18 workroom — agent-tasks가 20:15 뒤 결과 없음, 로그 보기
+깨움 2026-12-19 09:00 workroom — deploy-site가 06시부터 배포 안 함(workroom v22 미반영), 로그 보기
