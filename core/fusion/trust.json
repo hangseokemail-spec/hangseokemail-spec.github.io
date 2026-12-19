@@ -4,11 +4,11 @@
  "weights": {
   "invest": {
    "all": 1.0,
-   "n": 11,
+   "n": 14,
    "bridge": 0.955,
    "paper": 1.0,
    "seokonomy": 0.917,
-   "brief-front": 0.952,
+   "brief-front": 0.971,
    "brief": 1.06
   },
   "paper": {
