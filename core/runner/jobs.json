@@ -15899,6 +15899,7 @@
     "prices-daily",
     "macro-us",
     "macro-cmdty",
+    "agent-tasks",
     "stance-check",
     "stance-decide",
     "stance-apply",
@@ -15913,7 +15914,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825)"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림"
   },
   "oom_retry": 1,
   "repos": {
