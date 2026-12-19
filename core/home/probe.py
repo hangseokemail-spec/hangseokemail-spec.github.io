@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""집 PC 시험 길(2단계 1번) — heavy req {"name":"home_probe","args":"<시험 이름>"} 를 올리면 집 일꾼이 30초~1분 안에 돌려
+core/home/probe_out/<HEAVY_ID>.txt 를 올린다. 집이 아니면 'not home'만 적고 끝(0).
+정해 둔 시험만 돈다(임의 명령 실행 아님) — 새로 볼 것이 있으면 여기에 시험 함수를 더한다.
+출력은 공개 저장소에 올라가므로 clean()이 키·토큰·메일·계정 이름·사용자 폴더를 지운다."""
+import json, os, re, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'probe_out')
+BAD = re.compile(r'token|api.?key|secret|passw|credential|bearer|cookie|account|e-?mail|sk-[A-Za-z0-9]|AIza', re.I)
+MAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
+NOWIN = 0x08000000 if os.name == 'nt' else 0
+L = []
+
+
+def clean(t):
+    t = MAIL.sub('(메일)', t)
+    for v in {os.path.expanduser('~'), os.path.expanduser('~').replace('\\', '/')}:
+        t = t.replace(v, '~')
+    u = os.environ.get('USERNAME') or os.environ.get('USER') or ''
+    if len(u) > 4:
+        t = re.sub(re.escape(u), '(사용자)', t, flags=re.I)
+    return '\n'.join('(지운 줄)' if BAD.search(l) else l[:400] for l in t.splitlines())
+
+
+def say(*a):
+    L.append(' '.join(str(x) for x in a))
+
+
+def run(name, args, data=None, timeout=120, cwd=None, show=None):
+    t0 = time.time()
+    try:
+        r = subprocess.run(args, cwd=cwd, input=data.encode('utf-8') if data is not None else None,
+                           stdin=subprocess.DEVNULL if data is None else None, capture_output=True, timeout=timeout, creationflags=NOWIN)
+        o, e = r.stdout.decode('utf-8', 'replace'), r.stderr.decode('utf-8', 'replace')
+        say(f'\n## {name} rc={r.returncode} {time.time() - t0:.1f}초')
+        try:   # JSON 답은 사용량 칸(token)이 섞여 줄째 지워지므로 필요한 칸만
+            j = json.loads(o)
+            say('[out json]', sorted(j), '| 상태', j.get('status'), '| 모델', j.get('model'), '| 답', str(j.get('response') or j.get('result'))[:300])
+        except (ValueError, TypeError, AttributeError):
+            say('[out]\n' + (o[-show:] if show else o[-1500:]))
+        say('[err]\n' + e[-900:])
+        return r.returncode, o, e
+    except Exception as x:  # noqa: BLE001
+        say(f'\n## {name} {type(x).__name__} {time.time() - t0:.1f}초 {str(x)[:200]}')
+        return 99, '', ''
+
+
+def t_cli():
+    """codex·agy 실행 파일 자리와 표준 입력 길."""
+    sys.path.insert(0, HERE)
+    import cli
+    cx, ag = cli.codex_exe(), cli.agy_exe()
+    say('codex:', shutil.which('codex'), '→', cx)
+    say('agy:', shutil.which('agy'), '→', ag)
+    long_ko = '아래 글은 채우기용이다. ' + '가나다라마바사 "따옴표" %PATH% & | ^ ' * 1500   # 약 4만 자 — 명령줄 32K를 넘김
+    q = long_ko + '\n\n위 글은 무시하고, 마지막 답으로 JSON 하나만 출력: {"ok": true, "word": "한글확인"}'
+    w = tempfile.mkdtemp()
+    if cx:
+        run('codex 버전', [cx, '--version'])
+        last = os.path.join(w, 'last.txt')
+        run('codex 표준 입력(긴 한글)', [cx, 'exec', *cli.CODEX_SAFE, '-m', 'gpt-6-luna', '--output-last-message', last, '-'], data=q, cwd=w, timeout=150, show=300)
+        say('last:', open(last, encoding='utf-8').read()[:300] if os.path.exists(last) else '없음')
+    if ag:
+        run('agy 도움말', [ag, '--help'], show=3500)
+        run('agy 모델', [ag, 'models'], show=1500)
+        w2 = tempfile.mkdtemp()
+        run('agy 표준 입력(-p 빈칸)', [ag, '-p', '', '--output-format', 'json', '--print-timeout', '90s'], data=q, cwd=w2, timeout=110, show=600)
+        open(os.path.join(w2, 'prompt.md'), 'w', encoding='utf-8').write(q)
+        run('agy prompt.md', [ag, '-p', cli.AGY_READ, '--output-format', 'json', '--print-timeout', '90s'], cwd=w2, timeout=110, show=600)
+
+
+TESTS = {'cli': t_cli}
+
+if __name__ == '__main__':
+    rid = re.sub(r'[^\w.-]', '-', os.environ.get('HEAVY_ID') or 'local')
+    if not os.environ.get('HEAVY_WHERE', '').startswith('home'):
+        print('not home')
+        sys.exit(0)
+    for n in sys.argv[1:] or ['cli']:
+        f = TESTS.get(n)
+        say(f'# {n} {time.strftime("%F %T")}')
+        try:
+            f() if f else say('모르는 시험')
+        except Exception as x:  # noqa: BLE001
+            say(f'{type(x).__name__}: {str(x)[:300]}')
+    os.makedirs(OUT, exist_ok=True)
+    open(os.path.join(OUT, rid + '.txt'), 'w', encoding='utf-8', newline='\n').write(clean('\n'.join(L)) + '\n')
+    print('probe 끝', rid)

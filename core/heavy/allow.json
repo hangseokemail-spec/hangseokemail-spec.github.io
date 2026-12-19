@@ -173,6 +173,14 @@
    "paths": [],
    "timeout_min": 5,
    "note": "2026-12-19 집 PC 일꾼·Actions 길 확인용(운영체제 상관없이 돎)"
+  },
+  "home_probe": {
+   "cmd": "python3 core/home/probe.py",
+   "paths": [
+    "core/home/probe_out"
+   ],
+   "timeout_min": 12,
+   "note": "2026-12-19 집 PC 시험 길 — 집에서만 돎(Actions면 not home), args로 시험 이름. 결과 core/home/probe_out/<id>.txt"
   }
  }
 }
