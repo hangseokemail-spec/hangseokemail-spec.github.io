@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T17:46:06+09:00",
+ "updated": "2026-12-19T17:51:42+09:00",
  "letters": {
   "core/signal/hq/inbox/20261219-1515-b-결과.md": {
    "app": "hq",
@@ -402,6 +402,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T16:53:17+09:00",
+   "again": "2026-12-19T17:51:42+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/signal/hq/inbox/20261219-1648-b-결과.md": {
@@ -421,18 +422,17 @@
    "at": "2026-12-19T17:44:11+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8XwiWQm97ByVRSDYq"
   },
-  "core/b/inbox/20261219-1750-공지-작업실보고-모든B세션.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T17:44:11+09:00",
-   "not_before": "2026-12-19T17:46:11+09:00",
-   "note": "2분 간격"
-  },
   "core/signal/hq/inbox/20261219-1747-b-결과.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T17:46:06+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNuBZmZf16S44uF7tJd"
+  },
+  "core/b/inbox/20261219-1750-공지-작업실보고-모든B세션.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T17:51:42+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6SpLjsFszxzuEt7VW"
   }
  }
 }
