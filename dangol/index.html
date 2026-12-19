@@ -353,6 +353,8 @@ dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(6px);-webkit-ba
 
 "use strict";
 const K = {pass:"dangol.pass", state:"dangol.state.v1", endpoint:"dangol.endpoint", aiKey:"dangol.ai.key", aiModel:"dangol.ai.model", aiChat:"dangol.ai.chat"};
+/* 12/19 '이 기기 기억' 1년 — 공용 core/ui/keep.js(seoks.app /api/keep). github.io·오프라인이면 조용히 없음 */
+const seoksKeep = async () => window.SeoksKeep || (await import("/core/ui/keep.js?v=1").catch(() => 0), window.SeoksKeep);
 const store = {
   get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
@@ -1585,7 +1587,7 @@ document.addEventListener("click", e => {
       const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), ...S}, null, 1)], {type: "application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "단골책방-기록.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return;
     }
-    case "lockNow": store.del(K.pass); store.del(K2.member); location.reload(); return;
+    case "lockNow": store.del(K.pass); store.del(K2.member); seoksKeep().then(async k => { if (k) await Promise.all([k.del("dangol-owner"), k.del("dangol-member")]); location.reload(); }); return;
     case "redoQuiz": $("#settings").close(); openQuiz(); return;
     case "whoBtn": if (canRate()) openSettings(); else asOwner(() => {}); return;
     case "signupBtn": signupMode = true; $("#ownerForm").requestSubmit(); return;
@@ -1740,7 +1742,7 @@ $("#ownerForm").addEventListener("submit", async e => {
   try {
     if (id === (D.ownerId || "석스")){
       await unlockOwner(pass);
-      if ($("#remember").checked) store.set(K.pass, pass);
+      if ($("#remember").checked){ store.set(K.pass, pass); seoksKeep().then(k => k && k.set("dangol-owner", JSON.stringify(pass))); }
       MEMBER = false; ME = null;
     } else {
       if (!memberEp()){ $("#lockError").textContent = "회원 서가는 곧 열려요."; return; }
@@ -1749,7 +1751,7 @@ $("#ownerForm").addEventListener("submit", async e => {
       const j = await callMember({type: signup ? "signup" : "login", id, key});
       if (!j.ok){ $("#lockError").textContent = j.error || "들어가지 못했어요."; return; }
       OWNER = false; MEMBER = true; ME = {id, key};
-      if ($("#remember").checked) store.set(K2.member, ME); else store.del(K2.member);
+      if ($("#remember").checked){ store.set(K2.member, ME); seoksKeep().then(k => k && k.set("dangol-member", JSON.stringify(ME))); } else { store.del(K2.member); seoksKeep().then(k => k && k.del("dangol-member")); }
       if (j.state) store.set("dangol.state.m." + id, normState(j.state));
     }
     pendingOwner = null; $("#owner").close();
@@ -1765,9 +1767,11 @@ $("#owner").addEventListener("close", () => { pendingOwner = null; });
 (async () => {
   try { D = await loadShelf(); }
   catch (e){ $("#lockMsg").textContent = "책방 자료를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."; return; }
-  const saved = store.get(K.pass);
-  if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key") store.del(K.pass); } }
-  if (!OWNER){ const m = store.get(K2.member); if (m && m.id && m.key){ ME = m; MEMBER = true; } }
+  // 12/19 사파리 7일 정리 막기 — localStorage가 비면 서버 HttpOnly 1년 쿠키(/api/keep, 서버 비밀로 잠근 암호문)에서 되살림
+  const kept = async (app, k) => { let v = store.get(k); if (v) return v; const kk = await seoksKeep(); const raw = kk && await kk.get(app); if (!raw) return null; try { v = JSON.parse(raw); } catch (e){ return null; } store.set(k, v); return v; };
+  const saved = await kept("dangol-owner", K.pass);
+  if (saved){ try { await unlockOwner(saved); } catch (e){ if (e.message === "key"){ store.del(K.pass); seoksKeep().then(k => k && k.del("dangol-owner")); } } }
+  if (!OWNER){ const m = await kept("dangol-member", K2.member); if (m && m.id && m.key){ ME = m; MEMBER = true; } }
   if (!OWNER && !MEMBER) await loadPublicTaste();
   start();
   if (MEMBER) memberPull();

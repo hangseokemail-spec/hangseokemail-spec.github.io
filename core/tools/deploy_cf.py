@@ -250,6 +250,7 @@ def build_and_deploy(a, site, tmpdirs):
         tmpdirs.append(run_dir)
         shutil.copytree(fsrc, os.path.join(run_dir, 'functions'))
         print('Pages 함수 실음: ' + ', '.join(sorted(os.path.relpath(os.path.join(r, f), fsrc) for r, _, fs in os.walk(fsrc) for f in fs)))
+    keep_secret([wr] if wr else ['npx', '--yes', 'wrangler@4'], env, run_dir, a.env)
     cmd = ([wr] if wr else ['npx', '--yes', 'wrangler@4']) + ['pages', 'deploy', os.path.abspath(site), '--project-name', PROJECT,
                                                              '--branch', 'main', '--commit-dirty=true']
     # 12/11 19:30 전략실: 파일이 1만 4천 개를 넘자 256MB 힙에서 wrangler가 JSON.stringify 중 죽음(V8 heap) → 13:35 뒤 배포가 조용히 멈춤.
@@ -275,6 +276,44 @@ def build_and_deploy(a, site, tmpdirs):
     sys.exit(r.returncode)
 
 
+def keep_secret(base, env, run_dir, env_path):
+    """12/19 '이 기기 기억' 1년(Pages 함수 /api/keep): 서버 비밀 KEEP_SECRET을 처음 한 번 만들어 Pages 비밀로 넣는다.
+    비밀 원본은 env 파일 옆 keep_secret(0600), 넣은 표시는 keep_secret.put — 표시가 있으면 아무것도 안 한다.
+    비밀을 바꾸려면(모든 기기 한 번 다시 묻기) 두 파일을 지우고 다음 배포를 기다린다. 값은 어디에도 찍지 않는다."""
+    import secrets
+    d = os.path.dirname(os.path.abspath(env_path))
+    f, mark = os.path.join(d, 'keep_secret'), os.path.join(d, 'keep_secret.put')
+    if os.path.exists(mark):
+        return
+    try:
+        if not os.path.exists(f):
+            fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, 'w') as fh:
+                fh.write(secrets.token_urlsafe(48))
+        val = open(f, encoding='utf-8').read().strip()
+        r = subprocess.run(base + ['pages', 'secret', 'put', 'KEEP_SECRET', '--project-name', PROJECT],
+                           input=val + '\n', env=env, capture_output=True, text=True, cwd=run_dir, timeout=120)
+        if r.returncode == 0:
+            open(mark, 'w').write('ok\n')
+            print('이 기기 기억 비밀(KEEP_SECRET): Pages에 넣음')
+        else:
+            last = ((r.stdout + r.stderr).strip().splitlines() or [''])[-1]
+            print('이 기기 기억 비밀 넣기 실패(배포는 계속, /api/keep은 503으로 꺼진 채): ' + ('' if 'TOKEN' in last else last[:160]))
+    except Exception as e:  # noqa: BLE001
+        print(f'이 기기 기억 비밀 준비 못 함(배포는 계속): {type(e).__name__}')
+
+
+def keep_check():
+    """배포 뒤 /api/keep 이 켜졌는지(on) 한 줄만 찍는다 — 실패여도 배포는 성공으로 둔다."""
+    import urllib.request, json as _j
+    try:
+        req = urllib.request.Request('https://seoks.app/api/keep', headers={'User-Agent': 'Mozilla/5.0 (deploy-site keep_check)', 'Accept': 'application/json'})
+        with urllib.request.urlopen(req, timeout=15) as res:
+            print('이 기기 기억(/api/keep): ' + ('켜짐' if _j.loads(res.read().decode()).get('on') else '비밀 없음 — 503으로 꺼진 채'))
+    except Exception as e:  # noqa: BLE001
+        print(f'이 기기 기억(/api/keep) 확인 못 함: {type(e).__name__}')
+
+
 def api_check():
     """12/12 B 제안(레이더 원문 'Unexpected token <'): 함수가 빠진 배포면 /api/radar/*가 루트 index.html(200 text/html)로 떨어진다.
     배포 뒤 health가 JSON인지 한 번 보고, 아니면 전략실 편지를 남긴다(배포 자체는 실패로 치지 않음 — 정적 화면은 정상이므로)."""
@@ -290,6 +329,7 @@ def api_check():
             code, ct = getattr(e, 'code', 0), str(getattr(e, 'headers', {}) and e.headers.get('Content-Type', '') or e)
         if 'json' in ct:
             print(f'레이더 API 확인: {code} {ct}')
+            keep_check()
             return
         time.sleep(15)
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))

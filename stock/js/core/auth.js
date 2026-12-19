@@ -8,6 +8,9 @@ const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s 
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 export const PERSONAL = new Set(['ss.goal', 'ss.plans','ss.holdings', 'ss.snapshots', 'ss.bt', 'ss.btHistory', 'ss.planHistory', 'ss.priv', 'ss.finder', 'ss.qtyLog', 'ss.balanceDaily', 'ss.aiReport']);
 const SESS = 'ss.sess', LOCAL_ACC = 'ss.accounts';
+// 12/19 '이 기기 기억' 1년: 세션을 seoks.app /api/keep(HttpOnly 1년 쿠키, 서버 비밀로 잠근 암호문)에도 한 벌 — 공용 core/ui/keep.js
+const KEEP_APP = 'stock-sess';
+const seoksKeep = async () => window.SeoksKeep || (await import('/core/ui/keep.js?v=1').catch(() => 0), window.SeoksKeep);
 const ITER = 310000;
 
 let user = null;     // {h, name, role}
@@ -93,6 +96,7 @@ function startSession(acc, d, remember) {
   const sess = JSON.stringify({ h: acc.h, name: acc.name, role: acc.role, k: b64(d.raw), v: d.ver });
   sessionStorage.setItem(SESS, sess);
   if (remember) localStorage.setItem(SESS, sess); else localStorage.removeItem(SESS);
+  seoksKeep().then((K) => K && (remember ? K.set(KEEP_APP, sess) : K.del(KEEP_APP)));
 }
 
 /** 로그인 → {ok, error} */
@@ -196,7 +200,11 @@ export async function signup({ id, email, pw, pw2, remember = true }) {
 
 /** 새로 고침해도 로그인 유지(계정 저장소가 있으면 다른 기기에서 고친 데이터를 받아 옴) */
 export async function restoreSession() {
-  const raw = sessionStorage.getItem(SESS) || localStorage.getItem(SESS);
+  let raw = sessionStorage.getItem(SESS) || localStorage.getItem(SESS);
+  if (!raw) {   // 12/19 사파리 7일 정리 막기 — localStorage가 비면 서버 HttpOnly 1년 쿠키(/api/keep)에서 되살림
+    const K = await seoksKeep(); raw = K && await K.get(KEEP_APP);
+    if (raw) { sessionStorage.setItem(SESS, raw); localStorage.setItem(SESS, raw); }
+  }
   if (!raw) return null;
   try {
     const s = JSON.parse(raw);
@@ -214,6 +222,7 @@ export function logout(reload = true) {
   clearTimeout(saveTimer);
   if (user && vault) flush();
   sessionStorage.removeItem(SESS); localStorage.removeItem(SESS);
+  seoksKeep().then((K) => K && K.del(KEEP_APP));
   user = null; aesKey = null; vault = null; ver = null; guestMem = {};
   if (reload) setTimeout(() => location.reload(), 300);
 }

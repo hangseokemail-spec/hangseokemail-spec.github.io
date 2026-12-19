@@ -31,6 +31,7 @@ obra/superpowers(MIT)의 계획·테스트 먼저·원인 찾기·완료 전 검
 
 ## 4-1. 잠금 앱 — 같은 기기 1년 기억 (2026-12-19 석스님 "비번 치고 들어가는 모든 앱들 동일")
 - 비밀번호 화면은 서버가 주는 HttpOnly·Secure 쿠키(Max-Age 1년)로 기억하고, 비밀번호를 바꾸면 모든 기기가 다시 묻게(서명 열쇠에 해시를 섞음). Caddy basic_auth를 새로 쓰지 않는다(아이패드가 앱을 닫으면 잊음) — 서버 사이트는 공용 `core/server/auth/`(seoks-auth, `install.sh` 다시 돌리면 새 basic_auth도 바꿈). 서버가 없는 앱(Apps Script·정적)은 localStorage가 사파리에서 7일 안 쓰면 지워질 수 있다는 한계를 화면 안내·HANDOVER에 적는다.
+- **/api/keep 쓰는 법(12/19 — 사파리 7일 정리 막기, seoks.app 위 화면은 처음부터 이 길)**: localStorage에 열쇠·세션을 둘 때 `const seoksKeep = async () => window.SeoksKeep || (await import('/core/ui/keep.js?v=1').catch(() => 0), window.SeoksKeep);` 한 줄을 두고, 저장할 때 `K.set('<앱>', 문자열)`, 지울 때(로그아웃·비번 틀림) `K.del('<앱>')`, localStorage가 비었을 때만 `await K.get('<앱>')`으로 되살린다. 쿠키는 Pages 함수(`core/radar/cf_functions/api/keep`)가 서버 비밀 KEEP_SECRET으로 잠근 암호문(HttpOnly·Secure·SameSite=Lax·1년)이라 비밀번호·해시가 평문으로 안 남는다. 앱 이름은 `[a-z0-9-]` 24자, 값은 1500자 안. github.io·오프라인이면 조용히 null(예전처럼 localStorage만). 점검 `node core/tools/test_keep_fn.mjs`.
 
 ## 5. 끝 보고
 - 실제로 돌린 명령과 결과를 한 줄씩. 돌리지 않은 것은 '안 돌림'으로 적는다.

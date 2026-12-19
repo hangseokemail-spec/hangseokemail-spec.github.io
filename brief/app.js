@@ -274,7 +274,7 @@ async function lockSlot(ed, path, active = () => true) {
   try {
     const v = await get(path ? '../' + String(path).replace(/^\/+/, '') : VAULT_DIR + ed + '.json');
     if (!active() || !box.isConnected || !v || !v.ct) return;
-    await need('lock.js?v=1');
+    await need('lock.js?v=2');
     if (!active() || !box.isConnected) return;
     if (!window.BRIEF_LOCK) throw new Error('잠금 화면 없음');
     window.BRIEF_LOCK.mount(box, v);

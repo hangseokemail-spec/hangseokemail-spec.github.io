@@ -38,3 +38,6 @@ Codex 쪽에서는 `claude -p "질문"`(출력만 받는 모드)으로 이 저�
 - **모델은 이름이 아니라 등급**: `core/models/roles.json`(top·judge·work·fast). 지침의 "Fable"=top, "Opus"=judge. 새로 모델 이름을 박지 않는다 — 코드는 roles.json을 읽고(옛 id는 `replaced`로 자동 교체), 새 모델이 나오면 지휘 본부가 표만 바꾼다(`core/models/README.md`). 모델이 바뀐 뒤 첫 가중치 점검은 decision 줄 note에 '모델 바뀜'.
 - **확신 80**: 확신 80 이상이면 하고, 미만이면 "확신 N — 이유, 제가 고르면 A"로 전략실에 묻는다(`core/signal/hq/inbox/`).
 - **융합**: 일이 끝나면 `core/fusion/subjects/<과목>.md` '최근 발견'에 한 줄, 판단은 예측 한 줄(`core/fusion/outcomes.jsonl`), 다른 과목에 쓸 만한 것은 `core/fusion/links.jsonl` 한 줄. 흐름표 `core/fusion/FLOW.md`.
+
+## 이 기기 기억 1년 (2026-12-19 전략실 일감 — 지우지 말 것)
+- `js/core/auth.js`의 `KEEP_APP`·`seoksKeep()` 줄: 세션 `ss.sess`를 seoks.app `/api/keep`(HttpOnly 1년 쿠키, 서버 비밀로 잠근 암호문)에도 한 벌 둔다. 사파리가 localStorage를 지워도 `restoreSession()`이 거기서 되살린다. 로그아웃·기억 끄기는 쿠키도 지운다. 규칙 `core/skills/seoks-dev/SKILL.md` 4-1절.

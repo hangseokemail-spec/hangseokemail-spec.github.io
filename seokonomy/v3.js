@@ -99,6 +99,7 @@ window.SKV3 = (() => {
      비밀번호로 키를 만들어(PBKDF2-SHA256 20만 번 → AES-GCM) 풀고, 풀린 키는 이 기기 브라우저에만 둔다. 비밀번호 자체는 어디에도 두지 않는다. */
   let REFS = null, ENC = null, URLS = null, CUR = '';
   const LSK = 'seokonomy-refkey-v1';
+  const seoksKeep = async () => window.SeoksKeep || (await import('/core/ui/keep.js?v=1').catch(() => 0), window.SeoksKeep);
   const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   /* 열쇠 = 비밀번호를 PBKDF2-SHA256 20만 번(고정 소금) 돌린 32바이트 — 이 기기 브라우저에만 둔다(비밀번호는 어디에도 두지 않음).
      v1(옛 1호): 그 32바이트가 곧 AES-GCM 열쇠. v2: 그 32바이트가 X25519 비밀 열쇠 — 서버는 공개 열쇠로만 잠그므로 비밀번호 없이 매주 자동으로 잠근다. */
@@ -121,11 +122,19 @@ window.SKV3 = (() => {
   }
   async function unlockSaved() {
     if (URLS || !ENC) return URLS;
-    try { const raw = localStorage.getItem(LSK); if (!raw) return null; return await openWith(b64(raw)); } catch (e) { return null; }
+    let raw = null; try { raw = localStorage.getItem(LSK); } catch (e) { /* 없음 */ }
+    if (!raw) {   // 12/19 사파리 7일 정리 막기 — localStorage가 비면 서버 HttpOnly 1년 쿠키(/api/keep)에서 되살림
+      const K = await seoksKeep(); raw = K && await K.get('seokonomy-ref');
+      if (raw) try { localStorage.setItem(LSK, raw); } catch (e) { /* 없음 */ }
+    }
+    if (!raw) return null;
+    try { return await openWith(b64(raw)); } catch (e) { return null; }   // 예전처럼 지우지 않음(X25519 못 하는 옛 브라우저에서 열쇠를 잃지 않게)
   }
   async function unlockPw(pw) {
     const seed = await seedFrom(pw); await openWith(seed);
-    try { localStorage.setItem(LSK, btoa(String.fromCharCode(...seed))); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
+    const raw = btoa(String.fromCharCode(...seed));
+    try { localStorage.setItem(LSK, raw); } catch (e) { /* 저장 못 해도 이번엔 열림 */ }
+    seoksKeep().then(K => K && K.set('seokonomy-ref', raw));
     return URLS;
   }
   function refsHtml(refs) {

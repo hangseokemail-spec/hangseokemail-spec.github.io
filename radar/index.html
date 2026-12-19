@@ -1212,7 +1212,8 @@ function loadLocked(d) {
                       : '/radar/qa/src?call=' + encodeURIComponent(d.dataset.qaCall) + '&n=' + encodeURIComponent(d.dataset.qaN);
   if (!QA_API) { body.innerHTML = '<div class="blk qa-wait">어닝콜 원문·번역은 공개 주소에서만 열려요</div>'; return; }
   let unlocked = false; try { unlocked = localStorage.getItem(LOCK_KEY) === '1'; } catch (_) {}
-  if (!unlocked) return pwBox(body, () => loadLocked(d));   // 12/12 석스님 "자물쇠면 누르면 비번 물어보는거 나오고 입력하면 바로 풀리게"
+  // 12/19 사파리 7일 정리 막기: localStorage 표시가 지워져도 서버 쿠키(HttpOnly 1년)는 남으므로 먼저 서버에 물어보고 401일 때만 비번 칸(12/12 "누르면 비번 물어보는거")
+  void unlocked;
   body.innerHTML = '<div class="blk qa-wait">불러오는 중…</div>';
   apiGet(path).then(({status, j}) => {
     if (status === 401) { try { localStorage.removeItem(LOCK_KEY); } catch (_) {} return pwBox(body, () => loadLocked(d)); }
