@@ -982,6 +982,7 @@ function paintSky() {
   $('#bsky').innerHTML = `원주 ${SKY.temp != null ? Math.round(SKY.temp) + '° · ' : ''}${w ? w + ' · ' : ''}${PN}`;
 }
 // 12/19 석스님 "동서남북 공간처럼, 원주 해 뜨고 지는 데 따라 창가 빛·그림자가 방마다 다르게" — 지도 위쪽이 북, 오른쪽이 동
+const WIN = { lead: ['N', 'W'], meet: ['N'], broadcast: ['N'], research: ['N', 'E'], dev: ['W'], lounge: ['S'], waitroom: ['E'], art: ['W', 'S'], media: ['E', 'S'] };
 function sunAt(d) {   // NOAA 간이식: 원주 37.34N 127.92E의 해 방위각(북에서 시계 방향)·고도(도)
   const rad = Math.PI / 180, lat = 37.34 * rad, lon = 127.92;
   const jd = d.getTime() / 864e5 + 2440587.5, n = jd - 2451545;
@@ -1015,6 +1016,18 @@ function paintSun(now, wx) {
   p.style.height = reach.toFixed(0) + 'px';
   p.style.transform = `skewX(${(-Math.sin((az - 180) * Math.PI / 180) * 38).toFixed(0)}deg)`;
   p.style.opacity = (south > 0 ? I * south : 0).toFixed(2);
+  // 아스트라 창문빛2의 방별 창 방향(아파트 배치로 고침): 해를 마주 보는 창이 있는 방만 그 벽 쪽에서 따뜻한 빛이 번짐 — 아침엔 동쪽 방, 오후엔 서쪽 방
+  const sx = Math.sin(az * Math.PI / 180), sy = -Math.cos(az * Math.PI / 180), direct = ev > 0 ? cloud * Math.min(1, ev / 5) : 0;
+  const NRM = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] }, POS = { N: '50% 0%', E: '100% 50%', S: '50% 100%', W: '0% 50%' };
+  for (const r of ROOMS) {
+    if (!r.el) continue;
+    let g = r.el.querySelector('.sunlt'); if (!g) { g = el('i', 'sunlt'); r.el.prepend(g); }
+    let best = 0, side = null;
+    for (const w of WIN[r.id] || []) { const f = Math.max(0, NRM[w][0] * sx + NRM[w][1] * sy); if (f > best) { best = f; side = w; } }
+    const a = best * direct * (0.55 + 0.45 * (1 - Math.min(1, ev / 40)));   // 낮게 깊이 들어오는 겨울 해가 더 진함
+    g.style.opacity = a.toFixed(2);
+    if (side) g.style.background = `radial-gradient(ellipse at ${POS[side]},${low ? '#ffb56e' : '#fff0c0'} 0%,transparent 70%)`;
+  }
   $('#mapbox').title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}°`;
 }
 if (!$('#mapbox .sky')) { $('#mapbox').append(el('div', 'sky')); $('#mapbox').append(el('div', 'wx')); }

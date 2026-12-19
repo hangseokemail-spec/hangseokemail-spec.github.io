@@ -419,3 +419,4 @@ button,input,select{font:inherit;color:inherit}
   background:repeating-linear-gradient(90deg,#fff3c870 0 58px,#fff3c818 58px 66px);filter:blur(3px);-webkit-mask-image:linear-gradient(0deg,#000 10%,transparent);mask-image:linear-gradient(0deg,#000 10%,transparent)}
 .ch::after{width:var(--shw,26px);margin-left:calc(var(--shw,26px) / -2);opacity:var(--sho,.3);transform:translate(var(--shx,3px),var(--shy,0px)) rotate(var(--sha,0deg));background:radial-gradient(#000000a0,transparent 70%)}
 .mapbox.ph-night .ch .sp{filter:brightness(.78) saturate(.85)}
+.tile .sunlt{position:absolute;inset:0;border-radius:6px;pointer-events:none;mix-blend-mode:soft-light;transition:opacity 3s}
