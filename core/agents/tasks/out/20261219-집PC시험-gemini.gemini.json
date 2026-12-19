@@ -1,0 +1,20 @@
+{
+ "id": "20261219-집PC시험-gemini",
+ "to": "gemini",
+ "title": "집PC시험 — 제미나이",
+ "model": "agy:gemini-4-neon-low",
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-19T12:21:09+09:00",
+ "finished": "2026-12-19T12:21:27+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "sorted": [
+   "가을",
+   "바다",
+   "하늘"
+  ]
+ }
+}
