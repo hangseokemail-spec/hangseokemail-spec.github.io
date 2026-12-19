@@ -89,3 +89,4 @@
 {"rel": "core/b/inbox/20261219-2150-추억영상2판-이어서.md", "at": "2026-12-19T21:54:08+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2151-b-결과.md", "at": "2026-12-19T21:58:47+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261219-1847-top100-결과표-확인.md", "at": "2026-12-19T22:13:55+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2221-b-결과.md", "at": "2026-12-19T22:27:50+09:00", "app": "hq", "status": "fired", "http": 200}
