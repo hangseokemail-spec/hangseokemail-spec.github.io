@@ -1,0 +1,65 @@
+{
+ "id": "20261219-201204-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261219-201204-so-code",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "gpt:gpt-6.3-astra",
+ "seat": "gpt",
+ "started": "2026-12-19T20:13:38+09:00",
+ "finished": "2026-12-19T20:14:02+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "스킬 예제를 그대로 따르면 시작한 세션을 완료할 수 없다. API와 허브를 오가는 세션의 중복 처리, 공개 커밋 범위, 누적 파일의 조회 비용도 확인이 필요하다.",
+  "items": [
+   {
+    "where": "core/skills/seoks-workroom-beat/SKILL.md:38, doing·done·wait 예제",
+    "issue": "start에만 `--sid`가 있다. 이후 명령은 `live/<id>.json`을 갱신하므로 시작할 때 쓴 `live/<id>-<sid>.json`은 작업 중 상태로 남아 TTL까지 분신으로 표시될 수 있다.",
+    "suggest": "doing·done·wait 예제에도 start와 동일한 `--sid`를 넣고, 한 세션의 모든 단계에서 같은 값을 쓴다고 명시한다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/workroom/beat.py:71, --push의 git add·commit 호출",
+    "issue": "인덱스 전체를 커밋하므로 허브에 이미 스테이징된 다른 파일도 공개 브랜치에 올라갈 수 있다. `git add`와 `git commit`의 반환값도 무시해 이번 상태 파일을 커밋하지 못해도 이후 push가 성공하면 `올림`을 출력한다.",
+    "suggest": "`git commit --only -m <메시지> -- <상태 파일>`로 대상 경로를 제한하고, 이번 파일의 커밋이 실패하면 pull과 push를 중단한다. 변경 없음과 실제 실패는 구분한다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/workroom/beat.py:42, 비밀값 검사와 공개 JSON에 저장하는 옵션",
+    "issue": "비밀값 검사는 `text`, `ask`, `result`에만 적용된다. `project`, `repo`, `model` 등에는 같은 키 패턴이 있어도 그대로 저장되므로, 인증 정보가 포함된 저장소 URL 등을 `--push`로 공개할 수 있다.",
+    "suggest": "JSON에 기록할 최종 레코드의 문자열 값에 기존 `BAD` 검사를 적용하고, `repo`에 URL을 받을 때는 사용자 정보가 포함된 URL을 거부한다.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/workroom/order_api.py:585 및 :626, API beat와 허브 beat 병합",
+    "issue": "같은 `who`와 `sid`가 API와 허브에 모두 있으면 오늘 집계가 두 건으로 증가한다. 예를 들어 API에서 시작하고 연결 문제가 생겨 허브에서 완료하면 동일 세션이 집계에 두 번 들어가며, 화면 처리에도 두 레코드가 전달된다.",
+    "suggest": "비어 있지 않은 `(who, sid)`별로 파싱한 `at`이 가장 최신인 레코드를 먼저 선택하고, 화면 상태와 오늘 집계에 같은 목록을 사용한다. `sid`가 없는 기존 레코드는 기존 집계 단위를 유지한다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/workroom/order_api.py:570, _hub_live_beats의 sid 파싱",
+    "issue": "허브 JSON에 `\"sid\": 123`처럼 참으로 평가되는 숫자가 있으면 `[-8:]`에서 `TypeError`가 발생한다. 파일 하나의 필드 오류가 `_beats_into` 전체로 전파될 수 있다.",
+    "suggest": "`sid`가 비어 있지 않은 문자열인지 검사한 뒤 자르고, 형식이 잘못되면 파일명에서 추출한 값을 사용한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/workroom/order_api.py:553, :585, :626 및 core/workroom/beat.py:45",
+    "issue": "세션별 파일이 계속 쌓이는 구조에서 상태 요청마다 허브 파일 전체를 두 번 읽고 변환한다. 만료 여부는 파일을 읽은 뒤에 판단하므로 지난 세션이 누적될수록 조회 시간과 요청당 메모리가 늘어난다.",
+    "suggest": "한 요청 안에서 로드한 레코드를 화면과 집계에 재사용한다. 서버가 읽는 활성 목록은 오늘 집계와 TTL에 필요한 기간으로 제한하고, 기간이 지난 파일은 주기적으로 목록에서 제외한다.",
+    "severity": "mid",
+    "confidence": 97
+   }
+  ]
+ }
+}
