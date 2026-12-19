@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T18:18:29+09:00",
+ "updated": "2026-12-19T18:19:56+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-1514-수신기-요약.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T15:14:41+09:00"
-  },
   "core/signal/hq/inbox/20261219-1520-workroom-동료-적극활용.md": {
    "app": "hq",
    "status": "fired",
@@ -435,6 +430,11 @@
    "status": "fired",
    "at": "2026-12-19T18:18:29+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5XmURLLBrzdUyE4xE"
+  },
+  "core/signal/hq/inbox/20261219-1818-fresh-propagate.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T18:19:56+09:00"
   }
  }
 }
