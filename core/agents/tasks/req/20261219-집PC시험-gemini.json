@@ -1,0 +1,11 @@
+{
+ "id": "20261219-집PC시험-gemini",
+ "to": "gemini",
+ "title": "집PC시험 — 제미나이",
+ "want": "json",
+ "rules": "work",
+ "timeout_min": 8,
+ "model": "neon",
+ "effort": "low",
+ "prompt": "통로 확인용이다. 다음 세 낱말을 가나다순으로 늘어놓아라: 하늘, 가을, 바다. 결과 모양 {\"sorted\": [..]}"
+}
