@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:08:42+09:00",
+ "updated": "2026-12-19T20:11:59+09:00",
  "letters": {
-  "core/signal/brief/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "brief",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
-  "core/signal/cover-studio/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "cover-studio",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
   "core/signal/diagram/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "diagram",
    "status": "next-regular",
@@ -441,9 +431,20 @@
   },
   "core/b/inbox/20261219-2011-작업실점검-화면로직.md": {
    "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T20:11:59+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8jnbkwzfQuAn1t4oS"
+  },
+  "core/signal/hq/inbox/20261219-2015-claude-작업실점검-1차.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T20:11:59+09:00"
+  },
+  "core/b/inbox/20261219-2014-작업실점검-묵은줄.md": {
+   "app": "b",
    "status": "deferred",
-   "at": "2026-12-19T20:08:42+09:00",
-   "not_before": "2026-12-19T20:10:42+09:00",
+   "at": "2026-12-19T20:11:59+09:00",
+   "not_before": "2026-12-19T20:13:59+09:00",
    "note": "2분 간격"
   }
  }
