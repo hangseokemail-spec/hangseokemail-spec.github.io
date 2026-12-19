@@ -18,14 +18,15 @@ let VIEW = VIEW0;
 const NODES = { LT: [398, 338], LB: [404, 525], LC: [610, 498], RB: [778, 532], RM: [786, 470], RT: [786, 316] };
 const EDGES = [['LT', 'LB'], ['LB', 'LC'], ['LC', 'RB'], ['RB', 'RM'], ['RM', 'RT']];
 const GATE = { x: 1000, y: 428 };   // 현관(대기실 옆)
+const FRONT = [[236, 251, 333, 303]];   // 앞 가림 층: 대장실 책상
 const ROOMS = [
-  { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [372, 322], at: 'LT', seats: [[275, 236, 'F', 'chair'], [215, 300, 'S'], [335, 300, 'S']] },
-  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[446, 243, 'FR', 'chair'], [526, 243, 'F', 'chair'], [444, 265, 'FR', 'chair'], [528, 265, 'F', 'chair'], [444, 289, 'FR', 'chair'], [526, 288, 'F', 'chair'], [487, 218, 'F', 'chair'], [482, 312, 'B', 'chair']] },
+  { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [372, 322], at: 'LT', seats: [[284, 262, 'F', 'chair'], [215, 300, 'S'], [335, 300, 'S']] },
+  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'FR', 'chair'], [522, 249, 'F', 'chair'], [452, 282, 'FR', 'chair'], [522, 284, 'F', 'chair'], [452, 316, 'FR', 'chair'], [522, 316, 'F', 'chair'], [487, 233, 'F', 'chair'], [487, 330, 'B', 'chair']] },
   { id: 'broadcast', name: '방송실', box: [580, 112, 780, 300], door: [757, 298], at: 'RT', seats: [[687, 248, 'B', 'chair'], [615, 258, 'S'], [722, 286, 'S']] },
-  { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [830, 334], at: 'RT', seats: [[850, 268, 'FR', 'chair'], [930, 268, 'F', 'chair'], [852, 292, 'FR', 'chair'], [930, 292, 'F', 'chair'], [895, 312, 'B', 'chair']] },
-  { id: 'dev', name: '개발실', box: [130, 322, 382, 500], door: [384, 346], at: 'LT', seats: [[205, 484, 'B', 'chair'], [295, 484, 'B', 'chair'], [340, 452, 'S'], [160, 452, 'S']] },
-  { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[557, 540, 'FR', 'sofa'], [592, 540, 'FR', 'sofa'], [522, 540, 'FR', 'sofa'], [627, 542, 'FR', 'sofa'], [517, 580, 'FR', 'sofa'], [517, 610, 'FR', 'sofa'], [655, 420, 'FR', 'chair'], [722, 420, 'F', 'chair'], [655, 442, 'FR', 'chair'], [722, 442, 'F', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [612, 655, 'S'], [665, 668, 'S']] },
-  { id: 'waitroom', name: '대기실', box: [796, 332, 1002, 496], door: [794, 470], at: 'RM', seats: [[880, 416, 'F', 'sofa'], [905, 416, 'F', 'sofa'], [930, 416, 'F', 'sofa'], [855, 414, 'F', 'sofa'], [880, 464, 'S'], [935, 467, 'S']] },
+  { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [830, 334], at: 'RT', seats: [[848, 275, 'FR', 'chair'], [934, 275, 'F', 'chair'], [848, 298, 'FR', 'chair'], [934, 298, 'F', 'chair'], [897, 318, 'B', 'chair']] },
+  { id: 'dev', name: '개발실', box: [130, 322, 382, 500], door: [384, 346], at: 'LT', seats: [[207, 490, 'B', 'chair'], [308, 490, 'B', 'chair'], [340, 452, 'S'], [160, 452, 'S']] },
+  { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[560, 557, 'FR', 'sofa'], [594, 557, 'FR', 'sofa'], [527, 557, 'FR', 'sofa'], [622, 557, 'FR', 'sofa'], [524, 592, 'FR', 'sofa'], [524, 618, 'FR', 'sofa'], [655, 420, 'FR', 'chair'], [722, 420, 'F', 'chair'], [655, 442, 'FR', 'chair'], [722, 442, 'F', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [612, 655, 'S'], [665, 668, 'S']] },
+  { id: 'waitroom', name: '대기실', box: [796, 332, 1002, 496], door: [794, 470], at: 'RM', seats: [[886, 417, 'F', 'sofa'], [906, 417, 'F', 'sofa'], [926, 417, 'F', 'sofa'], [860, 440, 'S'], [880, 464, 'S'], [935, 467, 'S']] },
   { id: 'art', name: '그림방', box: [110, 502, 386, 700], door: [362, 547], at: 'LB', seats: [[207, 604, 'B', 'stool'], [180, 650, 'B', 'stool'], [300, 602, 'S'], [262, 657, 'S']] },
   { id: 'media', name: '음악·영상실', box: [790, 502, 1050, 700], door: [790, 550], at: 'RB', seats: [[905, 604, 'B', 'stool'], [975, 640, 'BR', 'chair'], [845, 594, 'S'], [845, 674, 'S'], [925, 674, 'S']] },
 ];
@@ -62,11 +63,15 @@ function buildMap() {
   for (const r of ROOMS) {
     const [x0, y0, x1, y1] = r.box;
     const d = el('div', 'tile', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
-    d.dataset.room = r.id; d.append(el('div', 'tl', null, esc(r.name) + '<em></em>'));
+    d.dataset.room = r.id;
+    // 12/19 석스님 "글자는 빛 작용에 영향 받지 않아도 됨" — 방 이름은 빛·어둠 층 위 따로 한 층에 또렷하게
+    const tl = el('div', 'tl', { left: ((x0 + x1) / 2) + 'px', top: (y0 + 4) + 'px' }, esc(r.name) + '<em></em>'); tl.dataset.room = r.id; r.tl = tl; map.append(tl);
     d.addEventListener('click', e => { e.stopPropagation(); zoomed === r.id ? openMon(r.id) : zoomTo(r.id); });
     d.addEventListener('mouseenter', () => hov(r.id, true)); d.addEventListener('mouseleave', () => hov(r.id, false));
     r.el = d; map.append(d);
   }
+  // 앞 가림 층: 캐릭터보다 카메라 쪽(남쪽)에 있는 가구를 그림에서 그대로 오려 위에 덮음 — 책상 뒤에 앉으면 다리가 책상에 가려짐
+  for (const [x0, y0, x1, y1] of FRONT) { const f = el('div', 'front', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', backgroundPosition: `${-x0}px ${-y0}px`, zIndex: y1 }); map.append(f); }
   map.append(el('div', 'gate'));
   const sh = el('div', 'shelf'); sh.id = 'shelf'; sh.dataset.textfit = 'off'; map.append(sh);   // GPT '성과물 진열장' — 오늘 끝낸 일이 상자로 쌓임
   sh.addEventListener('click', e => { e.stopPropagation(); const L = todayDone(); toast(L.length ? `오늘 끝낸 일 ${L.length}건: ` + L.slice(0, 5).map(x => `${chars[x.who]?.m.name || x.who} — ${x.text.replace(/^끝냄\s*—\s*/, '')}`).join(' · ') : '오늘 끝낸 일은 아직 없습니다'); });
@@ -146,17 +151,26 @@ function makeChar(m) {
   chars[m.id] = c; return c;
 }
 function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞는 뒷모습·앞모습, R이면 뒤집기
+  c.el.classList.add('seat');
   const f = c.face, back = f[0] === 'B', fl = f.length > 1 && f.endsWith('R');
   let k;
   if (c.sitT > 0) k = back ? 6 : 7;
   else {
-    const pose = c.pose, fr = (back ? SIT_B : SIT_F)[pose] || (back ? [4] : [10]);
-    k = fr.length > 1 ? fr[Math.floor(c.t * (SIT_FPS[pose] || 2)) % fr.length] : fr[0];
+    const pose = c.pose;
+    let fr = (back ? SIT_B : SIT_F)[pose] || (back ? [4] : [10]), fps = SIT_FPS[pose] || 2;
+    // 12/19 석스님 "개발실에 들어가 있는 애들도 뭔가 액션은" — 일하는 동안 타자 → 화면 보며 생각 → 메모 → 다시 타자, 앞모습은 말하기·끄덕·커피
+    if (pose === 'type' || pose === 'check' || pose === 'draw' || pose === 'grade' || pose === 'read') {
+      const cyc = (c.t + (c.m.id.charCodeAt(0) % 7) * 1.7) % 14;
+      if (back) fr = cyc < 7 ? [0, 1] : cyc < 9 ? [4] : cyc < 11 ? [5] : cyc < 12 ? [2, 3] : [0, 1];
+      else fr = cyc < 5 ? [8, 9] : cyc < 8 ? [10] : cyc < 10 ? [11] : [8, 10];
+      fps = 3;
+    }
+    k = fr.length > 1 ? fr[Math.floor(c.t * fps) % fr.length] : fr[0];
     if (!back && pose === 'idle' && c.fun === 'talk') k = 8 + (Math.floor(c.t * 2.5) % 2);   // 소파 옆 친구와 수다
   }
   if (c.sheet !== 5) { c.sheet = 5; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, 5)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
-  const breathe = c.sitT > 0 ? 0 : Math.sin(c.t * 1.6) * 0.6;
+  const breathe = c.sitT > 0 ? 0 : (k === 0 || k === 1) ? -Math.abs(Math.sin(c.t * 9)) * 0.8 : Math.sin(c.t * 1.6) * 0.6;
   c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
   c.sp.style.filter = c.m.hue ? `hue-rotate(${c.m.hue}deg)` : '';
   const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
@@ -166,6 +180,7 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
 const seated = c => !c.path.length && c.face && c.face !== 'S' && c.room && c.seat && ISIT.has(c.m.sprite) && c.pose !== 'carry';
 function draw(c) {
   if (seated(c) || c.sitT > 0 && c.face) return drawSit(c);
+  c.el.classList.remove('seat');
   const pose = c.fun || c.pose, sh = sheetOf(pose);
   const fr = FRW[pose] || FR3[pose] || FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
@@ -451,7 +466,7 @@ function fitCards() {
 function renderCards() {
   $('#colL').innerHTML = ORDER_L.map(card).join('');
   fitCards();
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.el.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
+  for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
 /* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
@@ -982,6 +997,7 @@ function paintSky() {
   $('#bsky').innerHTML = `원주 ${SKY.temp != null ? Math.round(SKY.temp) + '° · ' : ''}${w ? w + ' · ' : ''}${PN}`;
 }
 // 12/19 석스님 "동서남북 공간처럼, 원주 해 뜨고 지는 데 따라 창가 빛·그림자가 방마다 다르게" — 지도 위쪽이 북, 오른쪽이 동
+
 const WIN = { lead: ['N', 'W'], meet: ['N'], broadcast: ['N'], research: ['N', 'E'], dev: ['W'], lounge: ['S'], waitroom: ['E'], art: ['W', 'S'], media: ['E', 'S'] };
 function sunAt(d) {   // NOAA 간이식: 원주 37.34N 127.92E의 해 방위각(북에서 시계 방향)·고도(도)
   const rad = Math.PI / 180, lat = 37.34 * rad, lon = 127.92;

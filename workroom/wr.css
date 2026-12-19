@@ -420,3 +420,15 @@ button,input,select{font:inherit;color:inherit}
 .ch::after{width:var(--shw,26px);margin-left:calc(var(--shw,26px) / -2);opacity:var(--sho,.3);transform:translate(var(--shx,3px),var(--shy,0px)) rotate(var(--sha,0deg));background:radial-gradient(#000000a0,transparent 70%)}
 .mapbox.ph-night .ch .sp{filter:brightness(.78) saturate(.85)}
 .tile .sunlt{position:absolute;inset:0;border-radius:6px;pointer-events:none;mix-blend-mode:soft-light;transition:opacity 3s}
+/* 글자는 빛 영향 없이 맨 위 층(12/19 석스님) */
+.map>.tl{position:absolute;z-index:5000;transform:translateX(-50%) scale(var(--zs,1));transform-origin:50% 0;font-size:11px;font-weight:800;padding:1px 8px;border-radius:9px;background:#fffdf8f2;color:#3b3128;box-shadow:0 2px 6px #0002;white-space:nowrap;pointer-events:none;filter:none;mix-blend-mode:normal}
+.map>.tl em{font-style:normal;color:var(--acc);margin-left:4px}
+.ch .tag,.ch .bub,.ch .hand{z-index:5001;filter:none;mix-blend-mode:normal}
+.ch .tag{background:#fffdf8f5;color:#3b3128}
+.tile.lit{mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 60%,#ffe9a838,transparent 70%)!important}
+/* 12/19 석스님 "캐릭터 위에 누군지 표시" — 이름표는 늘 보임(머리 위) */
+.ch .tag{display:block!important;bottom:auto;top:-15px;transform:translateX(-50%) scale(var(--zs,1));transform-origin:50% 100%;font-size:10.5px;line-height:1.35;padding:0 5px;border-bottom-width:2px}
+.ch .hand{top:-30px}
+.ch .bub{bottom:62px}
+.ch .tag{top:6px;transform:translate(-50%,-100%) scale(var(--zs,1))}
+.map>.front{position:absolute;pointer-events:none;background-image:url(img/apt/whole.webp);background-size:1152px 864px;background-repeat:no-repeat}
