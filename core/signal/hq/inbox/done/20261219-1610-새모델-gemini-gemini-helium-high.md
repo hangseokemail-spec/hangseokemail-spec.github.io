@@ -1,3 +1,4 @@
+- 처리: 2026-12-19 20:29 B(hq 대리) — 알림만 — 서버 role-trial 결과 편지가 뒤따름(그때 배치표 확인). 채팅 몫 없음
 # 새 모델(gemini): gemini-helium-high
 
 - 보낸 곳: peer-model-watch(서버)
