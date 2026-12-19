@@ -42,7 +42,7 @@ def rooms():
         name = re.search(r"name: '([^']+)'", line).group(1)
         door = re.search(r"door: (\[[^\]]+\]|null)", line).group(1)
         at = re.search(r"at: '(\w+)'", line).group(1)
-        seats = re.search(r"seats: (\[.+\])\s*}$", line).group(1).replace("'", '"').replace('undefined', 'null')
+        seats = re.search(r"seats: (\[.+?\])(?:, floor: .*)?\s*}$", line).group(1).replace("'", '"').replace('undefined', 'null')
         inn = re.search(r"inn: (\[\[[^a-z]+?\]\]),", line)
         out.append({'id': rid, 'name': name, 'door': json.loads(door), 'inn': json.loads(inn.group(1)) if inn else [], 'at': at, 'seats': json.loads(seats)})
     return out

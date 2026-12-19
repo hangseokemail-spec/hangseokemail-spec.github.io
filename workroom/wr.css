@@ -492,3 +492,9 @@ button,input,select{font:inherit;color:inherit}
 /* 12/19 석스님 20:47 밤 조명 — 전등(.lit)은 해가 진 뒤 사람이 있는 방만, 거실(.cozy)은 밤 내내 은은하게. 낮엔 전등 없이 햇빛만 */
 .tile.cozy:not(.lit){mix-blend-mode:screen;background:radial-gradient(ellipse at 52% 62%,#ffcf8a3a,#ffc26e14 55%,transparent 78%)!important}
 .mapbox.ph-night .tile.lit,.mapbox.ph-dusk .tile.lit{mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 58%,#ffd98acc,#ffcf6e44 55%,transparent 82%)!important}
+/* 12/19 우편실 북쪽 바깥문(그림엔 닫힌 문) — 열릴 때만 바깥빛 + 안쪽으로 젖혀진 문짝 */
+.map>.ndoor{position:absolute;pointer-events:none;z-index:1;opacity:0;transition:opacity .25s}
+.map>.ndoor.open{opacity:1}
+.map>.ndoor::before{content:"";position:absolute;left:3px;right:3px;top:3px;bottom:0;background:linear-gradient(#bfe0f5,#e9f3d6 70%,#9cc27a);box-shadow:inset 0 0 6px #0005}
+.map>.ndoor::after{content:"";position:absolute;left:-1px;top:3px;bottom:-4px;width:13px;background:linear-gradient(90deg,#b98a58,#d6aa76);border:1px solid #8c6440;transform:skewY(14deg);transform-origin:0 0;box-shadow:2px 2px 4px #0003}
+.ch.courier .tag{border-bottom-color:#e0a23a}
