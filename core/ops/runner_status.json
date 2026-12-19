@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-19T23:09:34+09:00",
+ "checked_at": "2026-12-19T23:10:19+09:00",
  "secrets_present": {
   "ALPACA_API_KEY_ID": true,
   "ALPACA_API_SECRET": true,
@@ -273,13 +273,13 @@
   },
   "wealth-judge-req": {
    "last_status": "ok",
-   "last_ok": "2026-12-19T23:04:07.250105+09:00",
-   "last_end": "2026-12-19T23:04:07.250105+09:00",
+   "last_ok": "2026-12-19T23:09:42.714828+09:00",
+   "last_end": "2026-12-19T23:09:42.714828+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 22,
     "cpu_s": 0.1,
-    "cg_mb": 196
+    "cg_mb": 116
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -1388,13 +1388,13 @@
   },
   "deploy-site": {
    "last_status": "ok",
-   "last_ok": "2026-12-19T22:56:30.915503+09:00",
-   "last_end": "2026-12-19T22:56:30.915503+09:00",
+   "last_ok": "2026-12-19T23:09:57.825474+09:00",
+   "last_end": "2026-12-19T23:09:57.825474+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 285,
-    "cpu_s": 37.1,
-    "cg_mb": 507
+    "rss_mb": 293,
+    "cpu_s": 37.3,
+    "cg_mb": 644
    },
    "mem_peak": {
     "rss_mb": 747,
@@ -1402,14 +1402,14 @@
    }
   },
   "runner-log": {
-   "last_status": "fail",
-   "last_ok": "2026-12-16T21:49:53.657580+09:00",
-   "last_end": "2026-12-19T22:04:55.963969+09:00",
-   "fail_streak": 4,
+   "last_status": "ok",
+   "last_ok": "2026-12-19T23:09:39.524613+09:00",
+   "last_end": "2026-12-19T23:09:39.524613+09:00",
+   "fail_streak": 0,
    "mem": {
-    "rss_mb": 33,
-    "cpu_s": 0.3,
-    "cg_mb": 108
+    "rss_mb": 32,
+    "cpu_s": 0.2,
+    "cg_mb": 123
    },
    "mem_peak": {
     "rss_mb": 33,
@@ -1718,13 +1718,13 @@
   },
   "log-tail": {
    "last_status": "ok",
-   "last_ok": "2026-12-19T14:27:41.093105+09:00",
-   "last_end": "2026-12-19T14:27:41.093105+09:00",
+   "last_ok": "2026-12-19T23:10:17.723326+09:00",
+   "last_end": "2026-12-19T23:10:17.723326+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 33,
-    "cpu_s": 0.3,
-    "cg_mb": 178
+    "rss_mb": 32,
+    "cpu_s": 0.4,
+    "cg_mb": 121
    },
    "mem_peak": {
     "rss_mb": 33,
@@ -3717,13 +3717,14 @@
    }
   },
   "radar-press": {
-   "last_status": "skip",
-   "last_ok": "2026-12-18T22:35:32.829562+09:00",
-   "last_end": "2026-12-18T22:35:32.829562+09:00",
+   "last_status": "ok",
+   "last_ok": "2026-12-19T23:10:12.778303+09:00",
+   "last_end": "2026-12-19T23:10:12.778303+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 38,
-    "cg_mb": 48
+    "rss_mb": 41,
+    "cpu_s": 0.7,
+    "cg_mb": 152
    },
    "mem_peak": {
     "rss_mb": 69,
