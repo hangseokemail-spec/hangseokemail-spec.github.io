@@ -3480,7 +3480,8 @@
     "grep -q \"빠진 저장소 없음\" \"$RUNNER_TMP/deploy.txt\" || { echo \"빠진 저장소가 있음\"; exit 1; }",
     "sleep 20; for p in / /news/ /seoks/ /desk/ /chart/ /brief/ /shelf/ /chart/view /stock/; do c=$(curl -sL -o /dev/null -w \"%{http_code}\" \"https://seoks.app$p\"); [ \"$c\" = 200 ] || { echo \"주소 $p → $c\"; exit 1; }; done; echo \"배포 확인 200\""
    ],
-   "timeout_min": 20,
+   "timeout_min": 45,
+    "timeout_why": "12/19 12시 서버 CPU 크레딧 바닥(steal 83%) — 평소 50초인 배포가 20분을 넘겨 두 번 잘림. 크레딧 돌아오면 20으로 되돌려도 됨(워크 스페이스 구축)",
    "fail_reply_after": 1,
    "note": "Claude 배포 예약 5개를 대신함: 저장소가 바뀌면 5분 간격·하루 10번까지 + 정시 안전망 6번(Cloudflare 무료 한도 월 500회 안쪽) · 정시 창(fast_watch, O-hq-액션서버 11/29): 그 10분 동안은 그 저장소를 30초마다(:05·:35) 보고 바뀌면 간격·하루 횟수 한도 없이 바로 배포 — 평소 감시 주기는 그대로",
    "need_1201": "꼭(화면)",
