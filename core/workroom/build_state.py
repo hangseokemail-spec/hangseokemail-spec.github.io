@@ -374,7 +374,7 @@ def main():
         t = parse_t(d.get('at'))
         if not t or NOW - t > timedelta(hours=float(d.get('ttl_h') or 2)):
             continue
-        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result') if d.get(k)}
+        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'asker', 'doing', 'result') if d.get(k)}
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + base, '_t': t})
