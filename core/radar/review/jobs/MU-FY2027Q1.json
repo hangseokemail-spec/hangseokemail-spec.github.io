@@ -27,7 +27,7 @@
   "fq": 1,
   "end": "2026-12-03",
   "announced": "2026-12-17",
-  "filed": null,
+  "filed": "10-Q 2026-12-18",
   "depth": [
    "1차",
    "콜"
@@ -74,7 +74,7 @@
    "who": "agy",
    "tool": "tenq_numbers.py(숫자) → 정독(Opus 배치 / agy req)",
    "est_usd": 0,
-   "state": "wait"
+   "state": "ready"
   },
   "s5_explain": {
    "name": "설명 문장(왜 중요한지·전과 뭐가 다른지)",
@@ -82,7 +82,7 @@
    "who": "api:work:batch",
    "tool": "claude_api.batch — 숫자는 자리표, 글만(WRITING.md)",
    "est_usd": 0.05,
-   "state": "wait"
+   "state": "ready"
   },
   "s6_check": {
    "name": "검수·발행",
@@ -94,7 +94,7 @@
   }
  },
  "opened": "2026-12-18T09:34+09:00",
- "updated": "2026-12-19T14:33+09:00",
+ "updated": "2026-12-20T04:18+09:00",
  "ledger": {
   "app": "radar",
   "job": "review-gemini",
