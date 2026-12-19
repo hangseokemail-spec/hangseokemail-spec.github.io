@@ -3,5 +3,23 @@
  "heavy": true,
  "tasks": false,
  "poll_s": 30,
- "heavy_skip": ["selftest"]
+ "heavy_skip": [
+  "selftest"
+ ],
+ "on_hours": {
+  "about": "석스님 12/19 10:28 — 이 PC가 켜져 있는 때(대략). 서버는 이 창 밖이면 집을 기다리지 않는다(3단계).",
+  "weekday": [
+   [
+    "17:30",
+    "20:30"
+   ]
+  ],
+  "weekend": [
+   [
+    "07:00",
+    "21:00"
+   ]
+  ],
+  "tz": "Asia/Seoul"
+ }
 }
