@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T00:13:21+09:00",
+ "updated": "2026-12-20T00:17:21+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-2026-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T20:26:02+09:00",
-   "not_before": "2026-12-19T20:31:02+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261219-2045-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -458,25 +451,11 @@
    "at": "2026-12-20T00:10:08+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
-  "core/signal/hq/inbox/20261219-2353-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T00:10:08+09:00",
-   "not_before": "2026-12-20T00:15:08+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/hq/inbox/20261219-2348-travel-듀엣깨우기-문의.md": {
    "app": "hq",
    "status": "fired",
    "at": "2026-12-20T00:10:08+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNurTbrAvwexnzUY5AP"
-  },
-  "core/signal/hq/inbox/20261219-2350-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T00:10:08+09:00",
-   "not_before": "2026-12-20T00:15:08+09:00",
-   "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261220-0005-api-결과.md": {
    "app": "hq",
@@ -499,12 +478,28 @@
    "at": "2026-12-20T00:13:01+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8fHz4Ej8jrW3oSRnt"
   },
+  "core/signal/hq/inbox/20261219-2353-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T00:17:21+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261219-2350-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T00:17:21+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
   "core/b/inbox/20261220-0013-travel-핀화면-다시디자인.md": {
    "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T00:13:01+09:00",
-   "not_before": "2026-12-20T00:15:01+09:00",
-   "note": "2분 간격"
+   "status": "fired",
+   "at": "2026-12-20T00:17:21+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9DxGJtLeBJgb8P83d"
+  },
+  "core/signal/b/inbox/20261220-0015-hq-회신-결과2건.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-20T00:17:21+09:00"
   }
  }
 }
