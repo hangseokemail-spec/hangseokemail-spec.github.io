@@ -1,0 +1,18 @@
+{
+ "device": "home-desktop-knu9eat",
+ "os": "Windows-11-10.0.26300-SP0",
+ "cpu": 12,
+ "ram_gb": 31.6,
+ "python": "3.13.2",
+ "git": "git version 2.52.0.windows.1",
+ "bash": true,
+ "node": "v26.13.1",
+ "codex": "codex-cli 0.169.0",
+ "agy": "1.5.27",
+ "gemini": "0.71.1",
+ "grok": null,
+ "claude": "2.1.353 (Claude Code)",
+ "wsl": true,
+ "codex_login": true,
+ "date": "2026-12-19"
+}
