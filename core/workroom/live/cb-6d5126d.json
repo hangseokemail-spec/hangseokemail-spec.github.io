@@ -1,11 +1,12 @@
 {
- "state": "work",
- "at": "2026-12-19T20:40:39+09:00",
- "ttl_h": 2,
- "task": "작업실 — 쉬는 동료와 맞는 일 짝짓기",
+ "state": "rest",
+ "at": "2026-12-19T20:46:12+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 작업실 — 쉬는 동료 짝짓기 끝 · 허용목록 아직 403",
+ "kind": "rest",
  "who": "cb",
  "sid": "6d5126d",
- "step": "start",
+ "step": "done",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
