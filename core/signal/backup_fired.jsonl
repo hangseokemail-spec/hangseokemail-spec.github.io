@@ -122,3 +122,6 @@
 {"rel": "core/signal/hq/inbox/20261220-0652-b-결과.md", "at": "2026-12-20T06:59:29+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0600-b-결과.md", "at": "2026-12-20T07:08:42+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0720-b-결과.md", "at": "2026-12-20T07:28:12+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0726-b-결과.md", "at": "2026-12-20T07:33:05+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261213-0840-수신기판정-20261213-0806.md", "at": "2026-12-20T07:33:05+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0728-금융순환-B전용프로젝트-만들기.md", "at": "2026-12-20T07:33:05+09:00", "app": "b", "status": "fired", "http": 200}
