@@ -1,20 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:26:02+09:00",
+ "updated": "2026-12-19T20:28:28+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-1551-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T15:50:04+09:00",
-   "again": "2026-12-19T16:21:21+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwmhu7PHQLdefKf4D5"
-  },
-  "core/b/inbox/20261219-1555-작업실-옆모습앉기-길검사.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T15:59:12+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk59WW78RpuE9d9LzNM"
-  },
   "core/signal/hq/inbox/20261219-1556-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -401,26 +388,12 @@
    "not_before": "2026-12-19T20:31:02+09:00",
    "note": "5분 간격"
   },
-  "core/b/inbox/20261219-2025-작업실-햇빛달빛.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:26:02+09:00",
-   "not_before": "2026-12-19T20:28:02+09:00",
-   "note": "2분 간격"
-  },
   "core/signal/hq/inbox/20261219-2040-b-결과.md": {
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-19T20:26:02+09:00",
    "not_before": "2026-12-19T20:31:02+09:00",
    "note": "5분 간격"
-  },
-  "core/b/inbox/20261219-2030-hq편지미처리-뮤즈우편함.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:26:02+09:00",
-   "not_before": "2026-12-19T20:28:02+09:00",
-   "note": "2분 간격"
   },
   "core/signal/hq/inbox/20261219-2022-earnings-레이더-빈곳채우기.md": {
    "app": "hq",
@@ -453,19 +426,45 @@
    "at": "2026-12-19T20:26:02+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8am8jmNCW3sFXn8nM"
   },
-  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:26:02+09:00",
-   "not_before": "2026-12-19T20:28:02+09:00",
-   "note": "2분 간격"
-  },
   "core/b/inbox/20261219-2240-작업실점검-동료답-마무리.md": {
    "app": "b",
    "status": "deferred",
    "at": "2026-12-19T20:26:02+09:00",
    "not_before": "2026-12-19T22:40:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261219-2025-작업실-햇빛달빛.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:28:28+09:00",
+   "not_before": "2026-12-19T20:29:02+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261219-2030-hq편지미처리-뮤즈우편함.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:28:28+09:00",
+   "not_before": "2026-12-19T20:29:02+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:28:28+09:00",
+   "not_before": "2026-12-19T20:29:02+09:00",
+   "note": "수신기 3분 간격"
+  },
+  "core/signal/hq/inbox/20261219-2026-b-결과-작업실점검.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T20:28:28+09:00",
+   "not_before": "2026-12-19T20:31:02+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/workroom/inbox/20261219-2026-b-작업실점검-2차.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T20:28:28+09:00"
   }
  }
 }
