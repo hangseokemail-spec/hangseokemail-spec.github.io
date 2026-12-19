@@ -519,3 +519,4 @@ button,input,select{font:inherit;color:inherit}
 .ground>.lay.pool{mix-blend-mode:color-dodge}
 .ground>.lay.beam{mix-blend-mode:screen}
 .mapbox:not(.ph-night) .ch:not(.litch) .sp{filter:brightness(var(--chB,1))}
+.goal.fin{border-color:#9fd8b8;background:#eefaf2;opacity:.85}

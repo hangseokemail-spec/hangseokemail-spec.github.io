@@ -899,7 +899,7 @@ $('#mon').addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) closeMon(); });
 
 /* ---------- 탭 ---------- */
-let GOALS = null; const GSEEN = 'wr-goal-seen-v1';
+let GOALS = null;
 // 12/19 석스님 "목표마다 도형·색을 다르게 — 클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나": 일 이름·프로젝트로 목표를 맞춰 이름표 앞에 같은 표시
 function goalOf(st) {
   if (!GOALS || !['work', 'meet', 'wait', 'deliver'].includes(st?.state)) return null;
@@ -907,6 +907,18 @@ function goalOf(st) {
   for (const g of [...GOALS].filter(g => !g.done && g.match).sort((a, b) => (a.pri || 9) - (b.pri || 9))) { try { if (new RegExp(g.match, 'i').test(s)) return g; } catch (e) { /* 잘못된 낱말 */ } }
   return { id: 'none', text: '목표 밖 일', mark: '○', color: '#9a8f84' };   // 어느 목표에도 안 맞으면 회색 ○ — 목표에 이을 낱말을 goals.json match에 더함
 }
+/* 목표마다 지금 하는 일 수 n과 마지막으로 끝난 때. 하는 중 = 움직이는 친구 + 프로젝트 칸의 진행 줄(6시간 안에 시작한 것만 — 묵은 줄은 안 셈) */
+function goalLive() {
+  const o = {}, now = Date.now(), put = (g, t) => { if (g && g.id !== 'none') { const v = o[g.id] || (o[g.id] = { n: 0, t: '' }); v.n++; v.t = v.t || t || ''; } }, seen = new Set();
+  for (const c of Object.values(chars)) { const g = goalOf(c.st); if (g && c.st.task) { seen.add(c.st.task); put(g, c.st.task); } }
+  const fin = [];
+  for (const p of data?.projects || []) for (const x of p.steps || []) { const at = Date.parse(x.at), g = goalOf({ state: 'work', project: p.name, task: x.t }); if (!g || g.id === 'none' || !(now - at < 6 * 3600e3)) continue; if (x.s === 'done') fin.push([g.id, at]); else if (!seen.has(x.t)) put(g, x.t); }
+  for (const [id, at] of fin) if (!o[id] && now - at < 10 * 60000) o[id] = { n: 0, t: '' };
+  for (const id in GLAST) if (!o[id] && now - GLAST[id] < 10 * 60000) o[id] = { n: 0, t: '' };   // 방금까지 하던 목표도 10분은 ✓로
+  for (const id in o) if (o[id].n) GLAST[id] = now;
+  return o;
+}
+const GLAST = {};
 function paintGoalMarks() {
   for (const c of Object.values(chars)) {
     const t = c.el.querySelector('.tag'), g = goalOf(c.st);
@@ -916,7 +928,7 @@ function paintGoalMarks() {
     t.title = g ? '목표: ' + g.text : '';
   }
 }
-setInterval(paintGoalMarks, 1500);
+setInterval(paintGoalMarks, 1500); setInterval(() => { if (GOALS) renderTabs(); }, 30000);
 async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; renderTabs(); } } catch (e) { /* 다음에 */ } }
 function renderTabs() {
   const P = data?.projects || [];
@@ -925,12 +937,9 @@ function renderTabs() {
   const left = P.reduce((a, p) => a + (p.total - p.done), 0);
   tab = 'all';
   let h = '';   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
-  // 12/19 석스님 "맨 윗줄 그밖의 일 같은 버튼 없애고, 내 계정 전체의 목표를 써 줘 — 마무리되면 사라지는 모습" — 목표 원본 workroom/goals.json
-  const seen = (() => { try { return JSON.parse(localStorage.getItem(GSEEN) || '{}'); } catch (e) { return {}; } })();
-  const now = Date.now(), G = (GOALS || []).filter(g => !g.done || !seen[g.id] || now - seen[g.id] < 9000);
-  h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => `<span class="goal${g.done ? ' done' : ''}" data-g="${esc(g.id)}" title="${esc(g.note || '')}"><i style="color:${esc(g.done ? '#2f9b78' : g.color || 'var(--work)')}">${g.done ? '✓' : esc(g.mark || '●')}</i>${esc(g.text)}${g.done ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">진행 중인 큰 목표 없음</span>'}</div>`;
-  for (const g of G) if (g.done && !seen[g.id]) { seen[g.id] = now; setTimeout(renderTabs, 9200); }   // 끝난 목표는 이 기기에서 처음 본 뒤 9초 동안 반짝이고 접혀 사라짐
-  try { localStorage.setItem(GSEEN, JSON.stringify(seen)); } catch (e) { /* 저장 막힘 — 화면은 계속 */ }
+  // 12/19 석스님 "내 계정 전체의 목표를 써 줘 — 마무리되면 사라지는 모습" · 12/20 "리셋되는 거 맞는지, 다 한 게 남아 있는지" — 손으로 끝을 적지 않아도 실제 일로 저절로: 하는 중이면 보이고, 끝나면 ✓로 바뀌어 10분 뒤 사라지고, 새 일이 시작되면 다시 나타남
+  const LV = goalLive(), G = (GOALS || []).filter(g => !g.done && LV[g.id]);
+  h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => { const v = LV[g.id], fin = !v.n; return `<span class="goal${fin ? ' fin' : ''}" data-g="${esc(g.id)}" title="${esc(fin ? '방금 끝남 — 곧 사라집니다' : `지금 ${v.n}건 하는 중 — ${v.t}`)}"><i style="color:${esc(fin ? '#2f9b78' : g.color || 'var(--work)')}">${fin ? '✓' : esc(g.mark || '●')}</i>${esc(g.text)}${fin ? '<s>마무리</s>' : ''}</span>`; }).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
   $('#tabs').innerHTML = h;
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
