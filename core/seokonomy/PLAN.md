@@ -13,7 +13,7 @@
 | 예약 | 계정 | 언제(KST) | 하는 일 | 지시 |
 |---|---|---|---|---|
 | ② 깊이 주제 예비 후보 + 공부 초고 | B | 목 21:03(22:30 전 끝) | 깊이·겹쳐 읽기 후보 셋 → 드라이브 `AI/석코노미/week/<토>/depth-mid.md` · 공부 초고 → 허브 `core/seokonomy/week/<토>-study.json`(12/17~) | RUN-weekly 6절, `prompts/study.md` |
-| ④ 석코노미 제작 1차 | B | 토 08:35(cron `CRON_TZ=Asia/Seoul 35 8 * * 6`) → 11:00 1차 푸시 | 편집장·깊이석·마무리 1차 | RUN-weekly 1~2절, 지시문 RUN-weekly 7절 |
+| ④ 석코노미 제작 1차 | B | 토 08:35(cron `CRON_TZ=Asia/Seoul 35 8 * * 6`) · `trig_01VtC2i42bNekMmHDbK7n97W`(12/19 교체 — 옛 `trig_019BinAfCeqEvHVqSNuN6MY5`는 꺼 둠) → 11:00 1차 푸시 | 편집장·깊이석·마무리 1차 | RUN-weekly 1~2절, 지시문 RUN-weekly 7절 |
 | ⑥ 일요 2차 | A | 일 05:00~06:30 · `trig_018KTJx51h7bf5LKdXeCziQQ` | 마무리 2차(채점 합치기·반론·윤문 반영, 고치기만) | RUN-weekly 3절 |
 | ⑤ 점검 | A | 일 06:31 | 통과본 지문 판만 점검, 늦은 수정 후보 | RUN-weekly 4절 |
 
