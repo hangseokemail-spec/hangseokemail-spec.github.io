@@ -46,7 +46,7 @@ GM_COST_YF = {'MCD'}
 KNOWN = {
     ('META', 'revenue'): ('2026-09-30', 64601.0, 63504.0, 'Yahoo 매출이 자기 원가+매출총이익(64,601)과도 안 맞음 — 원문 Revenue 64,601'),
     ('V', 'revenue'): ('2026-09-30', 12139.0, 15615.0, 'Yahoo는 고객 인센티브 차감 전 총매출 — 원문 Net revenue'),
-    ('V', 'op_margin'): ('2026-09-30', 59.8, 63.7, '원문 Operating income 7,262 ÷ Net revenue 12,139 — Yahoo 값은 12/19에 49.5→63.7로 또 바뀜(Yahoo가 일정치 않음), 우리는 원문 줄 그대로'),
+    ('V', 'op_margin'): ('2026-09-30', 59.8, None, '원문 Operating income 7,262 ÷ Net revenue 12,139 — Yahoo 값은 12/19에 49.5→63.7로 또 바뀜(Yahoo가 일정치 않음), 우리는 원문 줄 그대로'),
     ('MS', 'revenue'): ('2026-09-30', 20338.0, 18871.0, '원문 Net revenues(이자비용 차감 후)'),
     ('AMGN', 'revenue'): ('2026-09-30', 10365.0, 9883.0, 'Yahoo는 제품 매출만 — 원문 Total revenues(기타 매출 포함)'),
     ('AMGN', 'gm'): ('2026-09-30', 73.1, 76.7, 'Yahoo는 제품 매출을 분모로 — 원문 총매출−Cost of sales'),
@@ -57,7 +57,7 @@ KNOWN = {
     ('ISRG', 'op_margin'): ('2026-09-30', 19.4, 34.2, 'Yahoo는 반독점 소송 합의금 제외 — 원문 Income from operations(GAAP)'),
     ('SHOP', 'op_margin'): ('2026-09-30', 15.2, 18.4, "Yahoo는 'Transaction and loan losses' 제외 — 원문 Income from operations"),
     ('VST', 'revenue'): ('2026-09-30', 6347.0, 5992.0, '원문 Operating revenues — Yahoo는 다른 정의'),
-    ('VST', 'op_margin'): ('2026-09-30', 26.9, 31.1, 'Yahoo는 자산 손상 등 제외(12/19 33.0→31.1로 바뀜) — 원문 Operating income 1,706 ÷ Operating revenues 6,347(GAAP, 10-Q 대조)'),
+    ('VST', 'op_margin'): ('2026-09-30', 26.9, None, 'Yahoo는 자산 손상 등 제외(12/19 33.0→31.1로 바뀜) — 원문 Operating income 1,706 ÷ Operating revenues 6,347(GAAP, 10-Q 대조)'),
     ('SYK', 'op_margin'): ('2026-09-30', 15.9, 20.4, 'Yahoo는 영업권 등 손상 제외 — 원문 Operating income(GAAP)'),
     ('CEG', 'op_margin'): ('2026-06-30', 7.7, -0.6, '원문 Operating income(GAAP) — Yahoo 그 분기 값이 원문과 다름'),
     ('UNP', 'revenue'): ('2026-09-30', 7197.0, 6813.0, 'Yahoo는 화물 매출만 — 원문 Total operating revenues'),
@@ -68,7 +68,44 @@ KNOWN = {
     ('TMUS', 'capex'): ('2026-09-30', 2270.0, 2594.0, '원문 유형자산 취득(자본화 이자 포함) — Yahoo는 주파수 면허 구입 포함'),
     ('SHOP', 'capex'): ('2026-09-30', 2.0, 101.0, '원문 유형자산 취득 — Yahoo는 무형자산 취득 포함'),
     ('BRK-A', 'revenue'): ('2026-09-30', 105647.0, 117593.0, "원문 Total revenues 105,647 — Yahoo는 그 아래 'Investment gains' 11,946까지 더함(재빌드 뒤 값)"),
+    ('JNJ', 'capex'): ('2026-09-27', 1362.0, None, '원문 유형자산 취득 — Yahoo는 인수한 연구개발 자산·마일스톤 995 포함(12/20 대조)'),
+    ('IBM', 'capex'): ('2026-09-30', 332.0, None, '원문 유형자산 지급 — Yahoo는 소프트웨어 투자 154 포함(12/20 대조)'),
+    ('BSX', 'capex'): ('2026-09-30', 180.0, None, '원문 설비·내부 사용 소프트웨어 구입(9개월 552 − 상반기 372) — Yahoo 251은 재현 안 됨(12/20 대조)'),
+    ('TTE', 'revenue'): ('2026-09-30', 61859.0, None, '원문 Revenues from sales(소비세 제외) — Yahoo는 소비세 포함 Sales(12/20 대조)'),
 }
+# 원문 대조로 '우리 값이 틀림'으로 판정한 칸 — 그 분기(fq)일 때만 원문 값으로 바꿔 쓴다(12/20 석스님 "이상한것들 크로스체크").
+# 새 분기가 들어오면 저절로 빠진다. (종목, 칸): (fq, 원문 값 또는 None(해당 없음), 근거)
+FIX = {
+    ('XOM', 'revenue'): ('FY2026Q3', 110503.0, '10-Q Sales and other operating revenue — 우리 값은 지분법·기타 수익 포함 Total revenues and other income'),
+    ('CVX', 'revenue'): ('FY2026Q3', 65237.0, '보도자료 Sales and other operating revenues — 우리 값은 Total revenues and other income'),
+    ('ASML', 'gm'): ('FY2026Q3', 57.5, '6-K 매출총이익 6,700 ÷ 순매출 11,662 — 우리 값은 최근 4분기 합계'),
+    ('ASML', 'op_margin'): ('FY2026Q3', 44.4, '6-K 영업이익 5,173 ÷ 11,662 — 우리 값은 최근 4분기 합계'),
+    ('BABA', 'op_margin'): ('FY2027Q2', 10.7, '6-K Ex.99.1 영업이익 29,116 ÷ 매출 271,519'),
+    ('TTE', 'gm'): ('FY2026Q3', None, '회사가 매출총이익 줄을 공시하지 않음 — 우리 값은 영업이익률이 잘못 들어감'),
+    ('TTE', 'op_margin'): ('FY2026Q3', 22.0, '6-K 줄로 계산: 매출 61,859 − 매입·영업비·탐사비·감가상각 = 13,621'),
+    ('SONY', 'gm'): ('FY2027Q2', 37.0, '6-K (매출 3,429,446 − 원가 2,162,111) ÷ 매출'),
+    ('SONY', 'op_margin'): ('FY2027Q2', 18.1, '6-K 영업이익 622,329 ÷ 매출 3,429,446'),
+    ('SKHY', 'rev_yoy'): ('FY2026Q3', 327.9, '회사 발표 원화 기준(104.6조 ÷ 24.4조) — 우리 값은 달러 환산'),
+    ('ADBE', 'revenue'): ('FY2026Q4', 6866.0, '8-K 2026-12-09 Total revenue'),
+    ('ADBE', 'op_margin'): ('FY2026Q4', 35.2, '8-K GAAP 영업이익 2,418 ÷ 6,866 — 우리 값은 Yahoo 3분기'),
+    ('ADBE', 'capex'): ('FY2026Q4', 50.0, '8-K 4분기 유형자산 취득 — 우리 값은 Yahoo 3분기'),
+}
+
+
+# 원문으로 맞다고 확인한 큰 매출 성장률(12/20) — 이 값 근처면 이상치로 세지 않는다
+GROWTH_OK = {'SKHY': (327.9,), 'MU': (366.3,), 'NBIS': (571.0, 571.3)}
+
+
+def apply_fix(tk, co, n):
+    for (t, key), (fq, v, why) in FIX.items():
+        if t != tk or co.get('fq') != fq:
+            continue
+        n[key] = v
+        n.setdefault('fill', {})[key] = '원문 대조(12/20)'
+        if v is None:
+            n.setdefault('na_fix', []).append(key)
+
+
 # 상식 문턱
 VER = {}
 TOL = {'revenue': 0.015, 'gm': 1.5, 'op_margin': 3.0, 'eps_rel': 0.05, 'eps_abs': 0.03, 'capex': 0.10}
@@ -138,7 +175,8 @@ def known_ok(tk, key, end, a, b):
     if not (pe and ke and abs((pe - ke).days) <= 10):
         return False
     close = lambda x, y: abs(x - y) <= max(0.005 * abs(y), 0.15)
-    return close(a, ko) and close(b, ky)
+    # Yahoo 값이 None이면 우리 값만 맞춰 본다 — Yahoo가 같은 분기 값을 자꾸 바꾸는 칸(V·VST 영업이익률, 12/20)
+    return close(a, ko) and (ky is None or close(b, ky))
 
 
 def apply(out, hub):
@@ -151,7 +189,8 @@ def apply(out, hub):
         if co.get('status') != 'reported':
             continue
         n = co.setdefault('numbers', {})
-        na = sorted(NA.get(tk, set()))
+        apply_fix(tk, co, n)
+        na = sorted(NA.get(tk, set()) | set(n.get('na_fix') or []))
         n.pop('na', None)
         prev_fill = {k2: v for k2, v in (n.get('fill') or {}).items() if v != 'Yahoo 재무'}   # 보도자료 GAAP 메움(advanced.py)은 둠
         if na:
@@ -245,7 +284,8 @@ def apply(out, hub):
             s.append(f'매출총이익률 {gm}% 범위 밖')
         if gm is not None and om is not None and om > gm + 0.5:
             s.append(f'영업이익률 {om}% > 매출총이익률 {gm}%')
-        if n.get('rev_yoy') is not None and abs(n['rev_yoy']) > 300:
+        if n.get('rev_yoy') is not None and abs(n['rev_yoy']) > 300 and not any(
+                abs(n['rev_yoy'] - g) <= 1.0 for g in GROWTH_OK.get(tk, ())):
             s.append(f"매출 성장률 {n['rev_yoy']}% 이상치")
         pe, cd = _d(n.get('period_end') or n.get('period_end_yf')), _d(co.get('call_date'))
         if pe and cd and (cd - pe).days > 120:
