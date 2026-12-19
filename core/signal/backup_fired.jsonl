@@ -117,3 +117,4 @@
 {"rel": "core/b/inbox/20261220-0632-travel-핀패널-새시안-반영.md", "at": "2026-12-20T06:40:33+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0635-추억영상-대본-GPT제미나이.md", "at": "2026-12-20T06:40:33+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0644-b-결과.md", "at": "2026-12-20T06:49:41+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0648-b-결과.md", "at": "2026-12-20T06:54:43+09:00", "app": "hq", "status": "fired", "http": 200}
