@@ -253,7 +253,7 @@
       "id": "guru13f",
       "name": "구루들의 생각",
       "kind": "13F 트래커",
-      "desc": "수익률로 고른 구루 30곳이 분기마다 공시하는 13F로 보는 매매",
+      "desc": "수익률로 고른 구루 30곳의 분기 매매",
       "group": "quarterly",
       "tab": "market",
       "url": "/guru13f/",
@@ -267,7 +267,8 @@
         "type": "guru13f",
         "stats": "/guru13f/data/stats.json",
         "names": "/guru13f/data/names_ko.json",
-        "lagDays": 45
+        "lagDays": 45,
+        "label": "성과로 고른 30곳의 13F"
       },
       "cover": {
         "style": "guru",
