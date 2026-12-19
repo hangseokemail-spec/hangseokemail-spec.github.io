@@ -256,13 +256,17 @@ function fly(kind, x0, y0, x1, y1) {
   setTimeout(() => f.remove(), 2300);
 }
 /* 12/18 아이디어 모음(깃허브 officepals·cubicle·pixtuoid + GPT·네온·그록 협의):
-   ① 막힘은 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼)
+   ① 석스님 손이 필요한 막힘만 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼), 보통 답 기다림은 ⏳
    ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
 const kday = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
 const todayDone = () => (data?.events || []).filter(e => /^끝냄|끝남/.test(e.text || '') && kday(new Date(e.at)) === kday(new Date()));
 const waitMin = st => st.state === 'wait' ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
-const waitLv = st => { const m = waitMin(st); return m < 0 ? 0 : m < 5 ? 1 : m < 20 ? 2 : 3; };
+/* 12/19 석스님 "대기실 아스트라·네온은 왜 빡침?" — 답 기다림은 대기실의 보통 상태라 늘 차분한 ⏳(단계 1).
+   ✋→💧→💢로 커지는 건 석스님 손이 필요한 막힘(ME_RE)만 */
+const meWait = st => st.state === 'wait' && ME_RE.test(`${st.waiting_on || ''} ${st.task || ''}`);
+const waitLv = st => { const m = waitMin(st); return m < 0 ? 0 : !meWait(st) ? 1 : m < 5 ? 1 : m < 20 ? 2 : 3; };
 const HAND = ['', '✋', '💧', '💢'];
+const handOf = st => !meWait(st) ? (st.state === 'wait' ? '⏳' : '') : HAND[waitLv(st)];
 const isFit = c => c.st.state === 'work' && !!c.st.kind && (c.m.good || []).includes(c.st.kind);
 /* ③ 석스님 손 필요(GPT '전용 우편함' + 그록 '내 손 연결'): 사람만 풀 수 있는 막힘만 따로 — 입구 우편함 📮과 오른쪽 맨 위 칸
    ④ 남는 연산력(GPT): 쉬는데 이번 주 사용량이 실제로 넉넉한(60% 아래) 계정만 민트 ⚡ — 사용량을 모르면 표시하지 않음 */
@@ -276,7 +280,7 @@ function apply(id, st, instant) {
   const pose = poseOf(c, st);
   const wl = waitLv(st);
   c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
-  c.hand.textContent = HAND[wl];
+  c.hand.textContent = handOf(st);
   if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
   if (prev && c.dest && c.dest.room === room) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
@@ -491,7 +495,7 @@ function renderMon() {
         ${st.project ? `<dt>프로젝트</dt><dd>${esc(st.project)}</dd>` : ''}
         ${st.kind && KNAME[st.kind] ? `<dt>하는 일</dt><dd>${KNAME[st.kind]}${isFit(c) ? ' <em class="fitm">✦ 주특기</em>' : ''}${st.why ? ' — ' + esc(st.why) : ''}</dd>` : ''}
         ${c.m.goodT ? `<dt>주특기</dt><dd>${esc(c.m.goodT)}</dd>` : ''}
-        ${s === 'wait' ? `<dt>막힌 지</dt><dd class="wtime">${HAND[waitLv(st)]} ${dur(st.since || st.last)}${st.waiting_on ? ' — ' + esc(st.waiting_on) + ' 기다림' : ''}</dd>` : ''}
+        ${s === 'wait' ? `<dt>${meWait(st) ? '막힌 지' : '기다린 지'}</dt><dd class="wtime">${handOf(st)} ${dur(st.since || st.last)}${st.waiting_on ? ' — ' + esc(st.waiting_on) + ' 기다림' : ''}</dd>` : ''}
         ${st.repo || st.files?.length ? `<dt>코드</dt><dd><code>${esc(st.repo || '')}</code> ${(st.files || []).map(f => `<code>${esc(f)}</code>`).join(' ')}</dd>` : ''}
         <dt>마지막 소식</dt><dd>${st.last ? ago(st.last) + (st.live ? ' — 지금 실행기에서 돌고 있음' : '') : '아직 기록 없음 — 이 계정이 일하면 바로 뜹니다'}</dd>
         ${st.since ? `<dt>언제부터</dt><dd>${ago(st.since)} (${dur(st.since)})</dd>` : ''}

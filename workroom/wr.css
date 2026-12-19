@@ -308,6 +308,7 @@ button,input,select{font:inherit;color:inherit}
 /* 12/18 아이디어 모음 — 막힘 단계·주특기 맞춤·끝 폭죽 */
 .ch .hand{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:20px;line-height:1;pointer-events:none;display:none;filter:drop-shadow(0 2px 2px #0003)}
 .ch.w1 .hand,.ch.w2 .hand,.ch.w3 .hand{display:block;animation:wrHand 1.6s ease-in-out infinite}
+.ch.w1:not(.me) .hand{font-size:16px;animation-duration:3.2s;opacity:.9}
 .ch.w2 .tag{background:#fff4d6}
 .ch.w3 .tag{background:#d65a5a;color:#fff;border-color:#a83b3b}
 .ch.w3 .hand{font-size:24px;animation-duration:.9s}
