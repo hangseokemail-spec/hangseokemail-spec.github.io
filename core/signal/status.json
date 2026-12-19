@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:00:22+09:00",
+ "updated": "2026-12-19T16:05:31+09:00",
  "letters": {
-  "core/signal/earnings/inbox/20261219-0715-hq-편지처리-답.md": {
-   "app": "earnings",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
   "core/signal/hq/inbox/20261219-0812-brief-front-윤문아스트라-결과없음.md": {
    "app": "hq",
    "status": "fired",
@@ -402,13 +397,6 @@
    "at": "2026-12-19T15:50:04+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNwmhu7PHQLdefKf4D5"
   },
-  "core/signal/hq/inbox/20261219-1600-workroom-오늘지시정리-일맡기기배움.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T15:59:12+09:00",
-   "not_before": "2026-12-19T16:04:12+09:00",
-   "note": "5분 간격"
-  },
   "core/b/inbox/20261219-1555-작업실-옆모습앉기-길검사.md": {
    "app": "b",
    "status": "fired",
@@ -423,10 +411,22 @@
   },
   "core/b/inbox/20261219-0841-대협의체-속도-의장.md": {
    "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T16:05:31+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261219-1600-workroom-오늘지시정리-일맡기기배움.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T16:05:31+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNuCw7nWoKEpJkT46JD"
+  },
+  "core/signal/hq/inbox/20261219-1612-b-결과.md": {
+   "app": "hq",
    "status": "deferred",
-   "at": "2026-12-19T16:00:22+09:00",
-   "not_before": "2026-12-19T16:01:12+09:00",
-   "note": "2분 간격"
+   "at": "2026-12-19T16:05:31+09:00",
+   "not_before": "2026-12-19T16:10:31+09:00",
+   "note": "5분 간격"
   }
  }
 }
