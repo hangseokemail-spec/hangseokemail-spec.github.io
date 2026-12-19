@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:22:18+09:00",
+ "updated": "2026-12-19T20:22:55+09:00",
  "letters": {
-  "core/signal/seokonomy/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "seokonomy",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
-  "core/signal/seoks/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
-  "core/signal/stock/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "stock",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
   "core/signal/terminal/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "terminal",
    "status": "next-regular",
@@ -455,6 +440,23 @@
    "at": "2026-12-19T20:22:18+09:00",
    "not_before": "2026-12-19T20:24:03+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261219-2022-wealth-재료늦음-1219-ef5e6f.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T20:22:55+09:00"
+  },
+  "core/signal/workroom/inbox/20261219-2030-hq-접수.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T20:22:55+09:00"
+  },
+  "core/b/inbox/20261219-2030-hq편지미처리-뮤즈우편함.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:22:55+09:00",
+   "not_before": "2026-12-19T20:24:18+09:00",
+   "note": "2분 간격"
   }
  }
 }
