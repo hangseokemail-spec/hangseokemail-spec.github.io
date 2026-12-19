@@ -1,73 +1,74 @@
 {
-  "b-account": {
-    "hash": "814c60128099",
-    "updated": "2026-11-29 06:52 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "814c60128099"
-  },
-  "etf": {
-    "hash": "fa8e155adca9",
-    "updated": "2026-12-08 12:27 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "fa8e155adca9"
-  },
-  "guru13f": {
-    "hash": "a61198fe42f1",
-    "updated": "2026-12-08 21:13 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "01f9527de601"
-  },
-  "hq": {
-    "hash": "dcea15174d1d",
-    "updated": "2026-12-19 14:27 KST",
-    "open": [
-      "O-hq-그림길"
-    ],
-    "pending": false,
-    "done_hash": "dcea15174d1d"
-  },
-  "paper": {
-    "hash": "a7742308d00e",
-    "updated": "2026-12-13 14:27 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "d4840fc0fe6b"
-  },
-  "picker": {
-    "hash": "1e01bef2d94a",
-    "updated": "2026-12-19 14:27 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "1677e1f29944"
-  },
-  "seoks": {
-    "hash": "ac020024f965",
-    "updated": "2026-12-11 21:47 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "476b4857173a"
-  },
-  "stock": {
-    "hash": "47801b2af337",
-    "updated": "2026-12-09 13:14 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "99fd4787cfd2"
-  },
-  "top100": {
-    "hash": "00035ad77d37",
-    "updated": "2026-12-19 17:34 KST",
-    "open": [],
-    "pending": false,
-    "done_hash": "958df618b9e0"
-  },
-  "sunday": {
-    "hash": "c4d3f5f0e889",
-    "updated": "2026-12-19 12:51 KST",
-    "open": [],
-    "pending": false
-  }
+ "b-account": {
+  "hash": "814c60128099",
+  "updated": "2026-11-29 06:52 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "814c60128099"
+ },
+ "etf": {
+  "hash": "fa8e155adca9",
+  "updated": "2026-12-08 12:27 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "fa8e155adca9"
+ },
+ "guru13f": {
+  "hash": "a61198fe42f1",
+  "updated": "2026-12-08 21:13 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "01f9527de601"
+ },
+ "hq": {
+  "hash": "e727b8483e61",
+  "updated": "2026-12-19 18:18 KST",
+  "open": [
+   "O-hq-그림길",
+   "O-hq-인계-1219"
+  ],
+  "pending": true,
+  "done_hash": "dcea15174d1d"
+ },
+ "paper": {
+  "hash": "a7742308d00e",
+  "updated": "2026-12-13 14:27 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "d4840fc0fe6b"
+ },
+ "picker": {
+  "hash": "1e01bef2d94a",
+  "updated": "2026-12-19 14:27 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "1677e1f29944"
+ },
+ "seoks": {
+  "hash": "ac020024f965",
+  "updated": "2026-12-11 21:47 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "476b4857173a"
+ },
+ "stock": {
+  "hash": "47801b2af337",
+  "updated": "2026-12-09 13:14 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "99fd4787cfd2"
+ },
+ "top100": {
+  "hash": "00035ad77d37",
+  "updated": "2026-12-19 17:34 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "958df618b9e0"
+ },
+ "sunday": {
+  "hash": "c4d3f5f0e889",
+  "updated": "2026-12-19 12:51 KST",
+  "open": [],
+  "pending": false
+ }
 }
