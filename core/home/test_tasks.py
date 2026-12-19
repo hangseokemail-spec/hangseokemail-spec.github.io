@@ -44,12 +44,13 @@ print(json.dumps({'status': 'SUCCESS', 'response': json.dumps({'len': len(p), 't
     sh('git', '-C', origin, 'config', 'uploadpack.allowFilter', 'true')
     for d in ('core/tools', 'core/home', 'core/runner/kick'):
         shutil.copytree(os.path.join(HUB, d), os.path.join(seed, d), ignore=shutil.ignore_patterns('__pycache__', 'probe_out'))
-    for d in ('core/agents/tasks/req', 'core/agents/tasks/out', 'core/claims', 'core/ops'):
+    for d in ('core/agents/tasks/req', 'core/agents/tasks/out', 'core/agents/gemchat/req', 'core/claims', 'core/ops'):
         os.makedirs(os.path.join(seed, d))
         open(os.path.join(seed, d, '.keep'), 'w').close()
     for f in ('core/agents/tasks/run.py', 'core/agents/tasks/models.json', 'core/agents/gemini_policy.json', 'core/agents/routing.json'):
         shutil.copyfile(os.path.join(HUB, f), os.path.join(seed, f))
     open(os.path.join(seed, 'core/agents/tasks/out/_eval.jsonl'), 'w').write('{"id": "old"}\n')
+    shutil.copyfile(os.path.join(HUB, '.gitattributes'), os.path.join(seed, '.gitattributes'))
     cp = os.path.join(seed, 'core/home/config.json')
     json.dump({'tasks': True}, open(cp, 'w'))
     env = dict(os.environ, **ident, PATH=b + os.pathsep + os.environ['PATH'])
@@ -84,7 +85,8 @@ print(json.dumps({'status': 'SUCCESS', 'response': json.dumps({'len': len(p), 't
     code = "import sys; sys.path.insert(0,'core/home'); import tasks; st={}; tasks.start({'tasks_max': 3}, st, 'home-test'); print('상태', st)"
     o = sh(sys.executable, '-c', code, cwd=hub, env=dict(env, FAKE_S='3'))
     ok('t1-집시험.gpt' in o and 't1-집시험.gemini' in o and 't4-실패.gpt' in o, '새 일감 셋 잡음: ' + o)
-    ok('t2-brief' not in o.split('상태')[-1] and 't3' not in o.split('상태')[-1] and 't0' not in o.split('상태')[-1], '아침 일감·서버 지정·오래된 것은 안 잡음')
+    ok('t2-brief' not in o.split('상태')[-1] and 't3' not in o.split('상태')[-1] , '아침 일감·서버 지정은 안 잡음')
+    ok('t0' not in o.split('상태')[-1], '새 일감이 밀린 것보다 먼저(동시 3건까지)')
 
     # 서버 짝: gpt가 도는 3초 사이 — 집 선점이 있으면 건너뛰고 나머지만
     srv = os.path.join(T, 'srv')
@@ -112,6 +114,23 @@ print(json.dumps({'status': 'SUCCESS', 'response': json.dumps({'len': len(p), 't
     ev = [json.loads(l) for l in open(os.path.join(out, '_eval.jsonl'), encoding='utf-8')]
     ok(ev[0]['id'] == 'old' and any(r['id'] == 't1-집시험' and r.get('where') == 'home-test' for r in ev), '장부는 덧붙임')
     ok(os.path.exists(os.path.join(seed, 'core/home/tasks.py')) and os.path.exists(os.path.join(seed, 'x')), '다른 파일은 그대로')
+
+    # 밀린 것(10분 넘음)은 집이 비우고, 서버는 한 건 시작 직전에 원격을 다시 봄 · 장부는 둘이 같이 덧붙여도 안 부딪힘
+    sh('git', 'fetch', '-q', '--depth', '50', cwd=hub)
+    sh('git', 'reset', '-q', '--hard', 'origin/main', cwd=hub)
+    code = ("import sys; sys.path.insert(0,'core/agents/tasks'); import run as R; r=R.jfrom(open('core/agents/tasks/req/t0-오래된것.json',encoding='utf-8').read());"
+            "t1=R.jfrom(open('core/agents/tasks/req/t1-집시험.json',encoding='utf-8').read()); print(R.home_took(r,'gpt'), R.home_took(t1,'gemini'))")
+    ok(sh(sys.executable, '-c', code, cwd=srv, env=dict(env, RUNNER_JOB='agent-tasks')).split() == ['False', 'True'], '이미 끝낸 것은 서버가 안 함')
+    o = sh(sys.executable, '-c', "import sys; sys.path.insert(0,'core/home'); import tasks; tasks.jdump({}, tasks.os.path.join(tasks.WORK,'cool.json')); st={}; tasks.start({}, st, 'home-test'); print(st)", cwd=hub, env=dict(env, FAKE_S='2'))
+    ok('t0-오래된것.gpt' in o, '밀린 것 비움: ' + o)
+    ok(sh(sys.executable, '-c', code, cwd=srv, env=dict(env, RUNNER_JOB='agent-tasks')).split()[0] == 'True', '집이 잡은 것은 서버가 안 함')
+    code = ("import sys, time; sys.path.insert(0,'core/agents/tasks'); import run as R; time.sleep(6); r={'id':'t0-오래된것','want':'json'};"
+            "R.write_result(r,'gpt',{'data':{'srv':1},'model':'s'},R.now()); R.write_result({'id':'srv-만','want':'json'},'gpt',{'data':1,'model':'s'},R.now()); R.push_now('서버 결과')")
+    o = sh(sys.executable, '-c', code, cwd=srv, env=dict(env, RUNNER_JOB='agent-tasks'))
+    ok('올림: 서버 결과' in o, '겹쳐도 서버 결과가 올라감: ' + o)
+    show = lambda p: sh('git', '--git-dir', origin, 'show', 'main:core/agents/tasks/out/' + p)
+    ok('tail' in show('t0-오래된것.gpt.json') and 'srv' not in show('t0-오래된것.gpt.json') and show('srv-만.gpt.json'), '먼저 올린 집 결과가 남음')
+    ok({'old', 't0-오래된것', 'srv-만', 't1-집시험'} <= {json.loads(l)['id'] for l in show('_eval.jsonl').splitlines()}, '장부 두 쪽 다 남음')
 
     # 서버가 먼저 끝낸 것은 덮지 않음 · 새 일감은 50초까지 기다림 · 선점이 만료되면 서버가 함
     code = ("import sys; sys.path.insert(0,'core/home'); import tasks; p='core/agents/tasks/out/t1-집시험.gemini.json';"

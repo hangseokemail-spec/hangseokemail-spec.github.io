@@ -729,7 +729,9 @@ def push_now(msg):
             return
         g('commit', '-qm', msg)
         for _ in range(3):
-            g('pull', '--rebase', '--autostash', '-q', 'origin', br)
+            # -X ours: 집 PC가 같은 결과를 먼저 올렸으면 그쪽을 남긴다(충돌로 이 실행 결과 전체가 막히지 않게 — 장부 _eval.jsonl은 .gitattributes union)
+            if g('pull', '--rebase', '--autostash', '-q', '-X', 'ours', 'origin', br).returncode:
+                g('rebase', '--abort')
             if g('push', '-q', 'origin', f'HEAD:{br}').returncode == 0:
                 print('올림:', msg)
                 return
@@ -842,6 +844,9 @@ def lane(who, jobs):
         tmo = int(req.get('timeout_min', 20)) * 60
         if left() < min(tmo, 300):
             print(req['id'], who, '시간 예산이 모자라 다음 실행으로 미룸')
+            continue
+        if home_took(req, who):
+            print(req['id'], who, '건너뜀 — 집 PC가 돌리는 중이거나 이미 끝냄')
             continue
         t_start = now()
         ok, why = own_gate(req, who)
@@ -1055,6 +1060,7 @@ def _run_one(who, fn, req, tmo):
 
 # ───────────── 집 PC 먼저(core/home/README.md 2단계, 12/19 석스님) ─────────────
 HOME_PICK_S = 35   # 집 일꾼은 req 커밋 뒤 이 안에서만 잡는다
+HOME_LATE_S = 600  # 이만큼 지나도 결과가 없으면 서버가 밀린 것 — 집이 목록 뒤에서부터 비운다(서버는 앞에서부터)
 HOME_WAIT_S = 50   # 서버는 req 커밋 뒤 이때까지 집 선점을 기다린다(실행 한 번에 한 번)
 HOME_DIR = os.path.join(ROOT, 'core', 'home')
 
@@ -1100,6 +1106,25 @@ def home_claimed(req, who):
     try:
         import claim as C
         c = C.load(home_key(req['id'], who), open(os.path.join(ROOT, 'core', 'claims', C.safe_key(home_key(req['id'], who)) + '.json'), encoding='utf-8').read())
+        return bool(c) and str(c.get('by', '')).startswith('home') and C.alive(c)
+    except Exception:
+        return False
+
+
+def home_took(req, who):
+    """서버가 한 건을 시작하기 직전: 원격 최신에 집 선점이나 결과가 있으면 True(밀린 일감을 집이 뒤에서부터 비우므로). 못 보면 False."""
+    if not os.environ.get('RUNNER_JOB') or not home_on() or not home_ok(req, who):
+        return False
+    try:
+        import claim as C
+        with GIT_LOCK:
+            g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', timeout=120)
+            if g('fetch', '-q', 'origin', '+refs/heads/main:refs/seoks/home').returncode:
+                return False
+            rel = os.path.relpath(out_path(req['id'], who, req.get('want', 'json')), ROOT).replace(os.sep, '/')
+            if g('cat-file', '-e', 'refs/seoks/home:' + rel).returncode == 0:
+                return True
+            c = C.load('', g('show', f"refs/seoks/home:core/claims/{C.safe_key(home_key(req['id'], who))}.json").stdout)
         return bool(c) and str(c.get('by', '')).startswith('home') and C.alive(c)
     except Exception:
         return False

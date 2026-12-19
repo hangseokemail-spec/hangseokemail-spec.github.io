@@ -1,0 +1,2 @@
+# 서버와 집 PC가 같은 장부 끝에 줄을 덧붙여도 부딪히지 않게(core/home 2단계, 12/19)
+core/agents/tasks/out/_eval.jsonl merge=union

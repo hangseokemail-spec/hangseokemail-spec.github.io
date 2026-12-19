@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """집 PC 2단계 — 일감 통로(core/agents/tasks/)의 GPT·제미나이 쪽을 집에서 먼저(core/home/README.md).
 
-start(cfg, st, me): worker.py가 바퀴마다 부름 — 올라온 지 35초 안 된 (일감, 쪽)을 claim.py로 잡아 뒤에서 돌린다(동시 3건, 바퀴는 안 막음).
+start(cfg, st, me): worker.py가 바퀴마다 부름 — 올라온 지 35초 안 된 (일감, 쪽)과 10분 넘게 밀린 것을 claim.py로 잡아 뒤에서 돌린다(동시 3건, 바퀴는 안 막음).
 run <일감 파일>   : 뒤에서 도는 몫 — CLI를 부르고 run.py와 같은 모양(write_result)으로 결과를 써서 바로 푸시, 선점 지움.
 올리기는 허브 사본(hub/ — launch.py가 30초마다 원격 그대로 되돌림)을 건드리지 않고 seoks-hq/push.git(빈 저장소)에서 커밋을 만들어 민다.
 실패하면 err.json(tries 1)과 서버 깨우기(core/runner/kick/agent-tasks.txt)를 같이 올려 서버가 한 번 더 한다."""
@@ -60,11 +60,14 @@ def start(cfg, st, me=ME):
     act = active()
     cool = jload(os.path.join(WORK, 'cool.json'), {})
     got = []
-    for req, who in run.todo():
+    items = [(run.req_age(r['id']), r, w) for r, w in run.todo() if run.home_ok(r, w)]
+    fresh = [x for x in items if x[0] <= run.HOME_PICK_S]
+    late = [x for x in reversed(items) if x[0] >= run.HOME_LATE_S]     # 서버는 앞에서부터 하므로 뒤에서부터
+    for _, req, who in fresh + late:
         if len(act) >= int(cfg.get('tasks_max', MAX_RUN)):
             break
         rid, key = req['id'], run.home_key(req['id'], who)
-        if key in act or not run.home_ok(req, who) or run.home_claimed(req, who) or run.req_age(rid) > run.HOME_PICK_S:
+        if key in act or run.home_claimed(req, who):
             continue
         if time.time() < cool.get(who, 0) or (who == 'gemini' and run.agy_gem_low()):
             continue
