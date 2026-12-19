@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:30:14+09:00",
+ "updated": "2026-12-19T20:33:05+09:00",
  "letters": {
-  "core/signal/bioinfo/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "bioinfo",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
   "core/signal/bios/inbox/20261219-1615-hq-공지-일나누기.md": {
    "app": "bios",
    "status": "next-regular",
@@ -429,13 +424,6 @@
    "not_before": "2026-12-19T20:31:16+09:00",
    "note": "2분 간격"
   },
-  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:29:16+09:00",
-   "not_before": "2026-12-19T20:31:16+09:00",
-   "note": "2분 간격"
-  },
   "core/signal/earnings/inbox/20261219-2045-hq-레이더빈곳-답.md": {
    "app": "earnings",
    "status": "next-regular",
@@ -451,18 +439,30 @@
    "status": "next-regular",
    "at": "2026-12-19T20:30:14+09:00"
   },
-  "core/b/inbox/20261219-2031-작업실-쉬는동료-일추천.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:30:14+09:00",
-   "not_before": "2026-12-19T20:31:16+09:00",
-   "note": "2분 간격"
-  },
   "core/b/inbox/20261219-2035-서버확인-hq대리-넘김.md": {
    "app": "b",
    "status": "next-regular",
    "at": "2026-12-19T20:30:14+09:00",
    "note": "'실행: API' — 서버 API 실행기 몫"
+  },
+  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T20:33:05+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6J3VjaDbkHUt5oeqb"
+  },
+  "core/b/inbox/20261219-2031-작업실-쉬는동료-일추천.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:33:05+09:00",
+   "not_before": "2026-12-19T20:35:05+09:00",
+   "note": "2분 간격"
+  },
+  "core/signal/hq/inbox/20261219-2032-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T20:33:05+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNv4XPGVXjQSp6dYFU2"
   }
  }
 }
