@@ -23,6 +23,8 @@ import json
 import os
 import re
 import sys
+import glob
+import hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -91,8 +93,21 @@ def letter(title, body):
     if SINK['seoks']:
         SINK.setdefault('letters', []).append([title, body])
         return
-    p = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox', f'{NOW:%Y%m%d-%H%M}-fresh-propagate.md')
-    txt = (f'# {title}\n- 보낸 곳: server(fresh-propagate) · 받는 곳: hq · 급함: 즉시 · 종류: 판단 요청\n\n{body}\n')
+    inbox = os.path.join(HUB, 'core', 'signal', 'hq', 'inbox')
+    # 같은 내용은 한 번만(12/19 브리프 유가 경보가 14:27·14:54·18:18 세 번 나감) — 제목+본문 해시를 편지에 적어 두고 받은 편지함·done 에서 찾음
+    h = hashlib.sha1((title + '\n' + body).encode('utf-8')).hexdigest()[:12]
+    mark = f'<!-- fresh-hash: {h} -->'
+    for d in (inbox, os.path.join(inbox, 'done')):
+        for fn in glob.glob(os.path.join(d, '*-fresh-propagate.md')):
+            try:
+                with open(fn, encoding='utf-8') as f:
+                    if mark in f.read():
+                        print('hq 편지 건너뜀(같은 내용을 이미 보냄):', os.path.basename(fn))
+                        return
+            except OSError:
+                pass
+    p = os.path.join(inbox, f'{NOW:%Y%m%d-%H%M}-fresh-propagate.md')
+    txt = (f'# {title}\n- 보낸 곳: server(fresh-propagate) · 받는 곳: hq · 급함: 즉시 · 종류: 판단 요청\n\n{body}\n{mark}\n')
     with open(p, 'a', encoding='utf-8') as f:
         f.write(txt)
     print('hq 편지:', os.path.relpath(p, HUB))
