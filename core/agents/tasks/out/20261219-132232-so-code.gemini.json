@@ -1,0 +1,65 @@
+{
+ "id": "20261219-132232-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261219-132232-so-code",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-19T13:22:55+09:00",
+ "finished": "2026-12-19T13:24:39+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 의도와 안전장치가 잘 잡혀 있으나, next_scan.py의 음수 EPS 변화율 부호 반전 버그와 series_latest.py의 조용한 실패·로컬 시험 장부 덮어쓰기 경계 조건은 수정이 필요합니다.",
+  "items": [
+   {
+    "where": "core/seokonomy/tools/next_scan.py:286-294 (Inputs.est_chg)",
+    "issue": "30daysAgo(p)가 음수(적자·턴어라운드 기업)일 때 c / p - 1 식의 부호가 반전됩니다. 예컨대 EPS 추정이 -1.0에서 -0.5 또는 +0.5로 상향돼도 결과는 각각 -50%, -150%가 되어 오히려 하향으로 잡히고, 반대로 -1.0에서 -2.0으로 악화되면 +100%가 됩니다. 또한 NaN/inf 문자열도 float()과 if p를 통과해 med() 정렬을 깨뜨릴 수 있습니다.",
+    "suggest": "분모에 절댓값을 써서 (c - p) / abs(p)로 계산하거나(SPEC 3-5가 흑자 추정만 본다면 p > 0 조건 사용), c와 p 모두 math.isfinite()인지 확인한 뒤 계산하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/seokonomy/tools/next_scan.py:414-416 (evaluate)",
+    "issue": "실적 판정(ev)은 표본 최소 수 MIN_EST(3곳)를 요구하지만, val_drop 판정은 len(vchg) 하한이 없습니다. eps_revisions(have)가 3곳 이상이어서 '개선'이 나와도 eps_trend의 30daysAgo가 1~2곳만 있으면 단 1개 기업의 음수 변화율만으로 업종 전체가 '해당 없음' 탈락할 수 있습니다.",
+    "suggest": "val_drop 조건에 len(vchg) >= MIN_EST를 추가하거나, SPEC 3-5 의도상 1~2곳 표본으로도 탈락시켜야 하는지 확인해 조건을 명시하세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/seokonomy/tools/next_scan.py:214-223 (Inputs.__init__)",
+    "issue": "EST_MAX_AGE = 3을 달력일 기준으로 비교하면서 str(e.get('at'))[:10]에서 시간대를 자르고 미국 장 기준일 ref와 뺍니다. 금요일 한국 오전(미국 목요일 장)에 yf-est가 돈 뒤 월요일 미국 휴장(3일 연휴)이 겹치면 화요일 ref와의 차가 4일이 되어 정상 주기에서도 next_scan과 seokonomy-pool이 멈춥니다. 또한 e.get('at')이 비었거나 잘못됐을 때 오류 문구에 'None일 묵음'이 출력되며, e2(S&P 500 나머지)의 기준일(at)은 검사하지 않습니다.",
+    "suggest": "위 줄의 _yf.fresh_rows(5일 창)에 맞춰 EST_MAX_AGE를 5일(또는 미국 거래일/US Eastern 날짜 변환 기준)로 조정하고, self.est_age가 None일 때의 오류 문구를 분기해 출력하세요.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/fresh/series_latest.py:73-75 (build), core/data/LEDGER.md:17",
+    "issue": "LEDGER.md에 따르면 서버 밖(클라우드·로컬) 시험 시 core/data/store/ 아래에 장부가 쌓입니다. build()는 ledger.root()/series에 .csv가 하나라도 있으면 서버로 간주하므로, selftest나 로컬 시험 뒤 core/data/store/series/*.csv가 남아 있는 상태에서 실행하면 tracked 파일인 core/fresh/series_latest.json을 시험 데이터로 덮어쓸 수 있습니다.",
+    "suggest": "SEOKS_DATA_DIR·RUNNER_ROOT 환경변수나 ledger.root()가 core/data/store 하위가 아님을 확인해 실제 서버 경로일 때만 쓰도록 제한하고, 시험용 쓰기는 --force 등 명시적 플래그로 분리하세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/fresh/series_latest.py:48-51, 82-91, 109 & core/runner/jobs.json:1016",
+    "issue": "실패가 조용히 묻히거나 빈 파일로 덮일 경로가 여럿 있습니다. (1) last_row에서 r['value']가 없으면 KeyError가 나고(except가 TypeError·ValueError만 잡음), build()의 except Exception: r = None이 모든 예외를 missing으로 삼켜 전체 읽기 장애 시 series: {}로 series_latest.json을 덮어씁니다. (2) jobs.json의 '|| true'가 문법·임포트·파일 오류까지 종료 코드를 삼켜 core-fresh에서 감지가 안 됩니다. (3) float()가 'NaN'/'inf'를 허용해 비표준 JSON(NaN)을 쓰고 NaN != NaN 때문에 매 회차 다시 쓰게 됩니다.",
+    "suggest": "last_row에서 r.get('value')와 math.isfinite(v)를 사용하고, build()에서는 예상 외 예외 건수·원인을 stderr로 남기며 series가 비었거나 기존(old) 대비 급감했을 때는 OUT을 덮어쓰지 마세요. jobs.json에서도 실패 시 최소한 경고 로그를 남기도록 바꾸세요.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/fresh/series_latest.py:36-46, 80 (last_row, build)",
+    "issue": "1,121개 이상 지표의 마지막 한 줄만 쓰는데 매 core-fresh 실행마다 ledger._read_series(sid)로 CSV 전체를 읽습니다. _read_series가 파일 전체를 메모리에 적재하는 구현이라면 지표 이력이 쌓일수록 core-fresh(timeout_min: 10)의 디스크 I/O·시간·메모리 부담이 커집니다. 또한 build()에서 ledger.PUBLIC_SRC 외에 ('yf_est:', 'treasury:')를 예외 허용하는데, PUBLIC_SRC 의도와 어긋나면 비공개 원천이 허브에 커밋될 위험이 있습니다.",
+    "suggest": "ledger._read_series가 전체 파싱을 한다면 파일 끝부분(tail)만 읽어 마지막 (date, rev)를 찾는 helper로 대체하고, yf_est·treasury가 공개 허용 원천이라면 예외 분기 대신 ledger.PUBLIC_SRC에 통합하세요.",
+    "severity": "low",
+    "confidence": 65
+   }
+  ]
+ }
+}
