@@ -490,6 +490,14 @@ def _finish(px_dir, uni, sel, d, m, log=True, partial=False, intraday=False, ful
         mkt["turn"] = MV.market_now(m, top_i, bot_i, leaders)
         core_rs = today[~today.index.isin(AUTO)].rs_raw   # 자동 차트 종목(auto)은 분포에서 뺀다
         if len(core_rs) > 300 and not intraday:   # 전 종목으로 계산한 날만 RS 분포를 남긴다(요청 종목 하나 다시 계산할 때 RS 등급을 매기려고)
+            try:   # 석스 Fab·주도주 준비(O-picker-주도주준비도, prereg core/factors/fab) — 사실 숫자·명단·FTD 두 판 + 그림자. 실패해도 맥박은 그대로
+                import fab as FAB
+                def _cl(t_):
+                    x_ = F.load_px(px_dir, t_)
+                    return None if x_ is None else x_["close"]
+                mkt["turn"]["fab"] = FAB.attach(mkt["turn"], _cl, uni, str(last_day.date()))
+            except Exception as e:
+                print("석스 Fab 계산 실패 — 맥박의 '주도주 준비' 칸만 빠짐", repr(e)[:200])
             json.dump({"asof": str(last_day.date()), "rs_q": [r(z, 5) for z in np.nanquantile(core_rs, np.linspace(0, 1, 201))],
                        "lead50": r(m.lead50.iloc[-1], 4), "lead_bo": r(m.lead_bo.iloc[-1], 4), "near_hi_share": r(m.near_hi_share.iloc[-1], 4), "turn": mkt["turn"]},
                       open(os.path.join(ROOT, "data", "market_turn.json"), "w"), ensure_ascii=False, indent=1)

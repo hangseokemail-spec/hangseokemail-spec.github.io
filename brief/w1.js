@@ -247,7 +247,42 @@
       ${lamp}
       ${hw ? `<div class="w1-hp ${hw[1]}"><p><span class="w1-lk">시장 체력</span><b>${hw[0]}</b><span class="w1-rr">${hw[2]} · 숫자 <a href="#desk">Desk</a></span></p>
         <span class="w1-dots" aria-hidden="true">${held.concat(L.filter(x => x.below50)).map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</span>
-        <p class="w1-dl" data-textfit="off"><i class="up"></i>버팀 <i class="dn"></i>꺾임(50일 평균 아래) · 한 칸 = 대장주 하나</p></div>` : ''}`;
+        <p class="w1-dl" data-textfit="off"><i class="up"></i>버팀 <i class="dn"></i>꺾임(50일 평균 아래) · 한 칸 = 대장주 하나</p></div>` : ''}
+      ${fabLine(t.fab)}`;
+  }
+
+  /* ---------- 주도주 준비 · FTD (12/19 석스님 04:33·04:45 — 주문 O-picker-주도주준비도, 사전 등록 core/factors/fab/prereg.md)
+     숫자는 market_turn.json turn.fab 그대로(지난 호는 snap.turn.fab — 없으면 칸 자체를 숨김). 사실 숫자·명단만, 예측 아님 → 회색 한 가지. ---------- */
+  const ftdTxt = f => `${esc(short(f.date))} ${fmt(f.day_no, 0)}일차${f.failed ? ' · 그 뒤 FTD 날 저가 깸' : ''}`;
+  function ftdLine(F) {
+    if (!F) return '';
+    const a = F.v1, b = F.v2;
+    if (!a && !b) return '';
+    if (a && b && a.date === b.date) return `<p class="w1-ftd"><span class="w1-lk">FTD</span>${ftdTxt(a)}(ETF·거래소 거래량 모두)</p>`;
+    if (a) return `<p class="w1-ftd"><span class="w1-lk">FTD</span>${ftdTxt(a)}(ETF 거래량) · 거래소 거래량 기준 아님</p>`;
+    return `<p class="w1-ftd"><span class="w1-lk">FTD</span>${ftdTxt(b)}(거래소 거래량) · ETF 거래량 기준 아님</p>`;
+  }
+  function fabLine(f) {
+    if (!f || f.setup_n == null) return '';
+    return `<div class="w1-fab">${ftdLine(f.ftd)}
+      <p><span class="w1-lk" title="사실 숫자 · 예측 아님">주도주 준비</span>매수 조건 갖춘 종목 <b class="num">${fmt(f.setup_n, 0)}개</b>${f.setup_n_20d == null ? '' : ` · 20일 전 <span class="num">${fmt(f.setup_n_20d, 0)}개</span>`} · 리더 비율 <span class="num">${fmt(f.leader_share, 1)}%</span> · 50·200일선 모두 위 <span class="num">${fmt(f.breadth_50_200, 1)}%</span>
+        <button type="button" class="w1-btn w1-fbx" data-fab="1">자세히 ›</button></p></div>`;
+  }
+  function fabOv(f) {
+    const nm = x => `<a href="#chart/${encodeURIComponent(x.t)}"><b>${esc(x.t)}</b>${x.n && x.n !== x.t ? ` <small>${esc(x.n)}</small>` : ''}</a>`;
+    const S = f.setup || [], T = f.sf_top || [], B = (f.ftd || {}).base;
+    const ftdBox = ftdLine(f.ftd) + (B ? `<p class="w1-cap">2005년 이후 FTD ${fmt(B.n, 0)}번 중 ${fmt(B.success, 0)}%만 성공 · 11일차 이후 늦은 FTD ${fmt(B.late_n, 0)}번 중 ${fmt(B.late_success, 0)}% 성공(참고 숫자, 판정 아님)</p>` : '');
+    const v2 = (f.ftd || {}).v2, v1 = (f.ftd || {}).v1;
+    const v2note = v1 && v2 && v1.date !== v2.date ? `<p class="w1-cap">거래소 거래량 기준 직전 FTD는 ${ftdTxt(v2)}. 꼭지·바닥 점수의 FTD는 지금처럼 ETF 거래량(SPY·QQQ)으로 셉니다.</p>` : '';
+    return `<p class="w1-cap">사실 숫자 · 예측 아님 · ${esc(short(f.asof))} 마감 · S&amp;P 500 + 시총 상위 100 중 1년 넘게 거래된 ${fmt(f.n, 0)}종목</p>
+      <div class="w1-fab w1-fab-o">${ftdBox}${v2note}</div>
+      <h3 class="w1-oq">매수 조건 갖춘 종목 <small>${fmt(f.setup_n, 0)}개${f.setup_n_20d == null ? '' : ` · 20일 전 ${fmt(f.setup_n_20d, 0)}개`}${S.length < f.setup_n ? ` · 석스 Fab 높은 순 ${fmt(S.length, 0)}개` : ''}</small></h3>
+      ${S.length ? `<table class="bf-tbl w1-ftb" data-textfit="off"><thead><tr><th>종목</th><th>석스 Fab</th><th>50일선 거리</th><th>수축</th></tr></thead><tbody>${S.map(x => `<tr><td>${nm(x)}</td><td class="num">${fmt(x.sf, 0)}</td><td class="num">${sgn(x.ext, 1, '%')}</td><td class="num">${fmt(x.tight, 2)}</td></tr>`).join('')}</tbody></table>` : '<p class="w1-cap">이날 조건을 모두 갖춘 종목이 없습니다.</p>'}
+      <p class="w1-cap">매수 조건 = 미너비니 추세 틀 8조건 모두 + 52주 고점에서 10% 안 + 50일선 위 10% 안 + 수축 0.40 이하. 수축 = 10일 종가 폭 ÷ 60일 종가 폭(작을수록 조용함).</p>
+      <h3 class="w1-oq">석스 Fab 상위 <small>실적 가속 2 · 변동성 수축 1</small></h3>
+      <table class="bf-tbl w1-ftb" data-textfit="off"><thead><tr><th>종목</th><th>석스 Fab</th><th>추세 틀</th></tr></thead><tbody>${T.map(x => `<tr><td>${nm(x)}</td><td class="num">${fmt(x.sf, 0)}</td><td><span class="w1-tt${x.tt ? ' on' : ''}">${x.tt ? '통과' : '밖'}</span></td></tr>`).join('')}</tbody></table>
+      <p data-g>석스 Fab은 실적 가속·변동성 수축 점수(2017~ 시험에서 약한 근거). 준비도 숫자는 지수 방향을 맞히지 못했고(시험), 급락 위험과는 같은 방향이지만 아직 통계 기준 미달이라 기록 중.</p>
+      <p class="w1-cap">리더 비율 = 추세 틀 8조건을 모두 통과한 종목 비율 · 50·200일선 모두 위 = 종가가 두 평균선 위에 함께 있는 종목 비율(Desk의 '200일선 위 비율'과 다른 숫자). 실적은 공시일 기준, 실적 자료가 없는 종목은 실적 칸을 가운데(50)로 둡니다. 근거 core/factors/fab/결과.md.</p>`;
   }
 
   /* ---------- Brief 한 쪽 ---------- */
@@ -300,6 +335,7 @@
     };
     el.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => more(btn.dataset.more));
     el.querySelectorAll('[data-nh]').forEach(btn => btn.onclick = () => nhOv(nh, btn.dataset.nh));
+    el.querySelectorAll('[data-fab]').forEach(btn => btn.onclick = () => { const t = BB.snapTurn || (CUT ? null : ((BB.d || {}).mt || {}).turn); if (t && t.fab) openOv('주도주 준비 — 매수 조건 갖춘 종목 · 석스 Fab', fabOv(t.fab)); });
     const sb = el.querySelector('.w1-wind');
     const bindPer = () => sb.querySelectorAll('[data-per]').forEach(btn => btn.onclick = () => { BB.secPer = btn.dataset.per; sb.innerHTML = windCol(BB); bindPer(); });
     if (sb) bindPer();

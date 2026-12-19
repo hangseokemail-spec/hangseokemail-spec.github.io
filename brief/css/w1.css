@@ -106,6 +106,19 @@ a.w1-tk{color:#7a5c1c;text-decoration:underline;text-underline-offset:3px}
 .w1-dots i{flex:1 1 0;height:7px;border-radius:2px;background:#1f6f6a}.w1-dots i.dn{background:#b9c2c8}
 .w1-dl{margin:5px 0 0!important;font-size:12px!important;color:var(--mute);line-height:1.5}
 .w1-dl i{display:inline-block;width:14px;height:7px;border-radius:2px;background:#1f6f6a;margin-right:4px;vertical-align:1px}.w1-dl i.dn{background:#b9c2c8;margin-left:6px}
+/* 주도주 준비 · FTD(12/19 O-picker-주도주준비도) — 사실 숫자라 회색 한 가지(경고등 색 쓰지 않음) */
+.w1-fab{margin-top:6px;padding:6px 10px;border-radius:8px;border-left:4px solid #8b979f;background:#f8fafa}
+.w1-fab p{margin:0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.w1-fab .w1-lk{display:inline;margin-right:6px;color:#4b5961}
+.w1-fab p>b{font-size:16px;color:#4b5961}
+.w1-ftd{margin-bottom:1px!important}
+.w1-fbx{padding:0 9px;font-size:12px;margin-left:4px;vertical-align:1px}
+.w1-fab-o{margin:4px 0 10px}
+#w1-ov .w1-oq small{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin-left:6px}
+.w1-ftb td a{color:inherit;text-decoration:none}.w1-ftb td a:hover b{text-decoration:underline}
+.w1-ftb td small{color:var(--mute);margin-left:4px}
+.w1-tt{display:inline-block;padding:0 8px;border-radius:999px;font-size:12px;border:1px solid #cbd5d9;color:#6b7a83}
+.w1-tt.on{border-color:#4b5961;color:#14232e;font-weight:800}
 
 /* 아래 띠: 신호 · 흘려도 될 것 · 판단 장부 */
 /* 3번(12/12 15:54): 신호 | 소음 반반, 판단 장부·조건판은 그 아래 한 줄로 작게 */
@@ -257,8 +270,17 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
 }
 /* 지난 호에 맥박 값이 없으면 맥박 칸을 빼고 두 칸(12/12 GPT안 past-gaps-2) — 사분면 그림은 세 칸일 때 크기를 넘지 않게(한 쪽 넘침 0) */
 @media (min-width:1100px){
+  #v-brief .w1-fab{margin-top:2px;padding:1px 8px}#v-brief .w1-fbx{line-height:1.25;font-size:11.5px}
+  #v-brief .w1-fab p{font-size:12px;line-height:1.3}#v-brief .w1-fab p>b{font-size:13px}
+  #v-brief .w1-hp:has(~ .w1-fab) .w1-dots{margin-top:4px}#v-brief .w1-hp:has(~ .w1-fab) .w1-dl{margin-top:2px!important}
   .w1-three.w1-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #v-brief .w1-two .w1-qsvg{max-width:360px}
+}
+/* 주도주 준비 줄이 들어간 맥박 칸 — 아이패드 프로 12.9형 가로(1366×1024)·노트북에서 한 쪽 넘침 0 */
+@media (min-width:1100px) and (max-height:1030px){
+  #v-brief .w1-fab p{font-size:11.5px;line-height:1.26}#v-brief .w1-fab{padding:0 8px}
+  #v-brief .w1-col:has(.w1-fab) .w1-lamp{margin-bottom:3px}
+  #v-brief .w1-col:has(.w1-fab) .w1-on{margin-bottom:3px}
 }
 @media (min-width:1100px) and (max-height:900px){ #v-brief .w1-two .w1-qsvg{max-width:300px} }
 /* 지난 호 13형(높이 901 이상): 국면 글·신호 글 줄 간격과 크기를 조금 더 줄여 한 쪽 넘침 0(12/12 수신기 판정 — 최신 호는 그대로) */
@@ -283,6 +305,7 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   .w1-tcr{grid-template-columns:repeat(2,minmax(0,1fr))}
   .w1-nd{grid-template-columns:130px 1fr}
   .w1-fb{margin-left:0}
+  .w1-fbx{margin-left:0}
   .w1-ix{margin-left:0}
 }
 /* 13형 가로처럼 높은 넓은 화면: Flow를 세로로 조금 더 키워 한 쪽을 채운다(넘침 0) */
