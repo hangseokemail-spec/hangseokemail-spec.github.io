@@ -1,5 +1,5 @@
 {
- "ticks": 522,
+ "ticks": 436,
  "float": 0,
  "wall": 0,
  "shut": 0,
@@ -10,7 +10,7 @@
  "empty": 0,
  "lampBad": 0,
  "doors": "D2 gate post D3 D8",
- "seats": 9,
+ "seats": 8,
  "people": 13,
  "stuck": [],
  "ex": [],

@@ -906,7 +906,7 @@ let GOALS = null, BOARD = { chips: [], of: {} }; const GMEM = {};
 // 12/19 석스님 "목표마다 도형·색을 다르게 — 클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나" · 12/20 "새 목표의 도형과 실제 일하는 애의 도형이 동일하게 … 헛돌지 않게"
 // → 윗줄과 이름표가 같은 목표판(goals.js board()) 하나를 함께 그린다. 여기서 도형을 따로 고르지 않는다
 function syncGoals(force) {
-  const src = data?.goals?.length ? data.goals : GOALS; if (!src) return;   // 서버 상태에 실려 온 목표가 먼저(배포를 안 기다림), 없으면 goals.json
+  const src = data?.goals?.length ? data.goals : GOALS; if (!src || !window.GOALBOOK) return;   // 서버 상태에 실려 온 목표가 먼저(배포를 안 기다림), 없으면 goals.json
   const W = [], S = st => ({ state: st.state, project: st.project, task: st.task, why: st.why, goal: st.goal });
   for (const [id, c] of Object.entries(chars)) if (!c.dying) W.push({ key: id, ...S(c.st || {}) });
   for (const p of data?.projects || []) for (const x of p.steps || []) if (x.s !== 'todo') W.push({ state: 'work', project: p.name, task: x.t, goal: x.goal, at: Date.parse(x.at), done: x.s === 'done' });
