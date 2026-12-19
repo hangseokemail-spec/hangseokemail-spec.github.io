@@ -1,0 +1,20 @@
+{
+ "id": "20261219-probe-cli",
+ "name": "home_probe",
+ "by": "B 실행기",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-19T12:12:41+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 38,
+ "tail": [
+  "probe 끝 20261219-probe-cli"
+ ],
+ "paths": [
+  "core/home/probe_out"
+ ],
+ "files": [
+  "core\\home\\probe_out\\20261219-probe-cli.txt"
+ ],
+ "end": "2026-12-19T12:13:20+09:00"
+}

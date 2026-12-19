@@ -1,0 +1,88 @@
+# cli 2026-12-19 12:12:41
+codex: ~\AppData\Roaming\npm\codex.CMD → ~\AppData\Roaming\npm\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe
+agy: ~\AppData\Local\Microsoft\WinGet\Packages\Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe\agy.EXE → ~\AppData\Local\Microsoft\WinGet\Packages\Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe\agy.exe
+
+## codex 버전 rc=0 0.0초
+[out]
+codex-cli 0.169.0
+
+[err]
+
+
+## codex 표준 입력(긴 한글) rc=0 4.1초
+[out json] ['ok', 'word'] | 상태 None | 모델 None | 답 None
+[err]
+가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% & | ^ 가나다라마바사 "따옴표" %PATH% &
+
+위 글은 무시하고, 마지막 답으로 JSON 하나만 출력: {"ok": true, "word": "한글확인"}
+codex
+{"ok": true, "word": "한글확인"}
+(지운 줄)
+31,615
+
+last: {"ok": true, "word": "한글확인"}
+
+## agy 도움말 rc=0 0.9초
+[out]
+
+[err]
+json keys, inline or as a file path
+
+Available subcommands:
+  acp             Start the Agent Client Protocol (ACP) stdio server
+  agent           List available agents
+  agents          List available agents
+  changelog       Show changelog and release notes
+  conversations   Manage saved conversations (list, clean, compact)
+  help            Show help for subcommands
+  install         Configure environment paths and shell settings
+  mcp             Manage MCP servers (add, remove, list, enable, disable)
+  mic-serve       Serve this machine's microphone to a CLI on another host
+  models          List available models
+  plugin          Manage plugins (install, uninstall, list, enable, disable)
+  plugins         Alias for plugin
+  remote-control  Connect this machine to web/mobile Remote Control (start, status, stop)
+  update          Update CLI
+(지운 줄)
+
+
+## agy 모델 rc=0 3.8초
+[out]
+gemini-4-neon-high	Gemini Neon (High)
+gemini-4-neon-xhigh	Gemini Neon (XHigh)
+gemini-4-neon-medium	Gemini Neon (Medium)
+gemini-4-neon-low	Gemini Neon (Low)
+gemini-4-carbon-medium	Gemini Carbon (Medium)
+gemini-4-carbon-high	Gemini Carbon (High)
+gemini-4-carbon-low	Gemini Carbon (Low)
+gemini-helium-high	Gemini Helium (High)
+gemini-helium-xhigh	Gemini Helium (XHigh)
+gemini-helium-medium	Gemini Helium (Medium)
+gemini-helium-low	Gemini Helium (Low)
+gemini-4-hydrogen-high	Gemini Hydrogen (High)
+gemini-4-hydrogen-xhigh	Gemini Hydrogen (XHigh)
+gemini-4-hydrogen-medium	Gemini Hydrogen (Medium)
+gemini-4-hydrogen-low	Gemini Hydrogen (Low)
+gemini-pro-orchestrator-neon	Orchestrator (Neon)
+gemini-pro-orchestrator	Orchestrator (Carbon)
+claude-opus-5-5-low	Claude Opus 5.5 (Low)
+claude-opus-5-5-medium	Claude Opus 5.5 (Medium)
+claude-opus-5-5-high	Claude Opus 5.5 (High)
+claude-sonnet-5-5-low	Claude Sonnet 5.5 (Low)
+claude-sonnet-5-5-medium	Claude Sonnet 5.5 (Medium)
+claude-sonnet-5-5-high	Claude Sonnet 5.5 (High)
+
+[err]
+Fetching available models...
+
+
+## agy 표준 입력(-p 빈칸) rc=1 1.0초
+[out json] ['conversation_id', 'duration_seconds', 'error', 'finished_reason', 'num_turns', 'response', 'status', 'usage'] | 상태 ERROR | 모델 None | 답 None
+[err]
+error: Error: empty prompt. Usage: agy --print "your prompt here"
+
+
+## agy prompt.md rc=0 28.5초
+[out json] ['conversation_id', 'duration_seconds', 'num_turns', 'response', 'status', 'usage'] | 상태 SUCCESS | 모델 None | 답 {"ok": true, "word": "한글확인"}
+
+[err]
