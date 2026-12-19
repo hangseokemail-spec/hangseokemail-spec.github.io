@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T19:40:26+09:00",
+ "updated": "2026-12-19T20:00:55+09:00",
  "letters": {
   "core/signal/bridge/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "bridge",
@@ -429,6 +429,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T19:25:55+09:00",
+   "again": "2026-12-19T20:00:55+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvHUWAETqV2MqLMVgB"
   },
   "core/signal/hq/inbox/20261219-1928-b-결과.md": {
