@@ -1,106 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T06:27:51+09:00",
+ "updated": "2026-12-20T07:09:26+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-2055-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T20:58:03+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/b/inbox/20261219-2100-기기1년-앱저장소.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T21:00:21+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6CgnDCqKSDwdf9PQj"
-  },
-  "core/signal/hq/inbox/20261219-2108-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T21:01:11+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/b/inbox/20261219-2105-작업실-동작시트-받아자르기.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T21:01:11+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/b/inbox/20261219-2106-작업실-나머지캐릭터-m아틀라스.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T21:01:11+09:00",
-   "not_before": "2026-12-20T10:00:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/signal/hq/inbox/20261219-2125-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T21:04:51+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/b/inbox/20261219-2110-작업실-배달부그림-받기.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T21:04:51+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/signal/hq/inbox/20261219-2116-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T21:16:16+09:00",
-   "again": "2026-12-19T23:29:54+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/b/inbox/20261219-2115-기기1년-앱저장소-2차.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T21:16:16+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7oKebU4k6XRkWdZh2"
-  },
-  "core/signal/hq/inbox/20261219-2126-radar-rebuild-기본지표.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T21:27:38+09:00"
-  },
-  "core/signal/earnings/inbox/20261219-2129-hq-레이더빈곳-후속답.md": {
-   "app": "earnings",
-   "status": "next-regular",
-   "at": "2026-12-19T21:30:33+09:00"
-  },
-  "core/signal/hq/inbox/20261219-2134-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T21:36:47+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/signal/hq/inbox/20261219-2145-자료점검.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T22:00:17+09:00"
-  },
-  "core/signal/hq/inbox/20261219-2153-travel-trips첫판-대신만들기.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T22:00:17+09:00"
-  },
-  "core/b/inbox/20261219-2150-추억영상2판-이어서.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T22:00:17+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261219-2202-작업실-공간명세-house1-구현.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T22:02:42+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8gUAuiQCtzoWmX2LK"
-  },
   "core/signal/hq/inbox/20261219-2209-flow-데이터흐름-끊김.md": {
    "app": "hq",
    "status": "next-regular",
@@ -494,6 +395,99 @@
    "status": "deferred",
    "at": "2026-12-20T06:27:51+09:00",
    "not_before": "2026-12-20T07:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/signal/hq/inbox/20261220-0630-travel-일감통로-진단요약.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0652-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T07:09:26+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261220-0700-radarflow-결과.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0706-ca-연합모임-보고길.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0713-ca-예약-보고길-부탁.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T07:09:26+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvsMSjbKxYQh6bXKpq"
+  },
+  "core/signal/hq/inbox/20261220-0730-석스금융앱-변경.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/signal/travel/inbox/20261220-0630-hq-일감통로-진단.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/signal/travel/inbox/20261220-0644-b-결과-핀패널v2.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/signal/workroom/inbox/20261220-0648-b-인테리어의견.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00"
+  },
+  "core/b/inbox/20261220-0705-보고길-전체점검.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00",
+   "note": "'실행: API' — 서버 API 실행기 몫"
+  },
+  "core/b/inbox/20261220-0705-알고리즘-점검-1차.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-20T07:09:26+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk63rxxE1HEH1VtwmBA"
+  },
+  "core/b/inbox/20261220-0705-작업실-인테리어-동료의견-늦은반영.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T07:09:26+09:00",
+   "not_before": "2026-12-20T07:11:26+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261220-0712-작업실-지시실행결과-추적판.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T07:09:26+09:00",
+   "not_before": "2026-12-20T07:11:26+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261220-0725-금융순환-빵구-고치기.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-20T07:09:26+09:00",
+   "note": "'실행: API' — 서버 API 실행기 몫"
+  },
+  "core/b/inbox/20261220-0750-travel-핀패널v2-덧붙임.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T07:09:26+09:00",
+   "not_before": "2026-12-20T07:11:26+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261220-0800-추억영상-대본-받기-이어서.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T07:09:26+09:00",
+   "not_before": "2026-12-20T08:00:00+09:00",
    "note": "일감 '할 때'"
   }
  }
