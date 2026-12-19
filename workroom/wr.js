@@ -338,8 +338,8 @@ function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
   if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
-  if (c.mailT > 0) { c.mailT -= dt; c.pose = 'idle'; if (courier?.job !== 'in' || c.mailT <= 0) { c.mailT = 0; c.holdT = 1.6; } draw(c); return; }   // 배달원이 분류대에 놓기 전에는 받지 않음
-  if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }
+  if (c.mailT > 0) { c.mailT -= dt; c.pose = 'idle'; const p = myPaper(c); if (!p || p.st === 'desk' || c.mailT <= 0) { c.mailT = 0; c.holdT = 1.6; } draw(c); return; }   // 배달원이 분류 책상에 놓기 전에는 받지 않음(내 종이가 아직 오는 중이면 기다림)
+  if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT < 1.1) { const p = myPaper(c); if (p && p.st === 'desk') p.st = 'hand'; } if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }   // 책상 위 종이 중 내 것만 집음
   if (c.sitT > 0) { c.sitT -= dt; if (c.standing && c.sitT <= 0) { const P = c.pull || PULL[c.face] || [0, 0]; c.pull = null; c.x += P[0]; c.y += P[1]; c.standing = false; c.face = null; } draw(c); return; }   // 앉는 중·일어나는 중
   if (c.retryT > 0) { if ((c.retryT -= dt) <= 0) { const n = c.pending || c.dest; c.pending = null; go(c, n); } draw(c); return; }   // 길을 못 찾으면 그 자리에서 기다렸다 다시(직선으로 뛰지 않음)
   if (!c.path.length && c.room && c.pose !== 'idle' && WORK_MIX[c.pose] && !seated(c) && c.st.state === 'work') {   // 일하는 중 짝 동작 섞기
@@ -364,7 +364,8 @@ function arrive(c) {
   if (!d) return;
   if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } bye(c); return; }
   c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face; c.pull = d.pull || null;
-  if (d.pickup && !c.pending) { c.after = d.after; if (courier?.job === 'in') { c.mailT = 12; c.pose = 'idle'; return; } c.holdT = 1.6; c.pose = 'papers'; return; }   // 분류대에서 편지 받기
+  if (d.pickup && !c.pending) { c.after = d.after; const p = myPaper(c); if (p && p.st !== 'desk') { c.mailT = 75; c.pose = 'idle'; return; } c.holdT = 1.6; c.pose = 'papers'; return; }   // 분류 책상에서 내 종이 편지 받기
+  if (d.room && !c.pending) paperPutDown(c);
   if (seated(c)) { c.sitT = 0.45; c.standing = false; }   // 의자를 빼고 앉음
   if (c.pending) { const p = c.pending; c.pending = null; go(c, p); }
 }
@@ -446,11 +447,11 @@ function fx(c, prev, st, room) {
   if (startW && RM[room]) {
     const g = giver(c, st), [x1, y1] = roomMid(room);
     if (g) { handLine(g.x, g.y - 30, x1, y1, mcol(g.m.id)); fly('doc', g.x, g.y - 30, x1, y1); }
-    else { courierBring(); if (room !== 'post') c.viaPost = true; }   // 12/19 — 종이가 문을 뚫고 날아드는 대신 배달원이 우편실 북쪽 문으로
+    else { courierBring(c); c.viaPost = true; }   // 12/19 — 종이가 문을 뚫고 날아드는 대신 배달원이 우편실 북쪽 문으로
     c.carry = 'papers';
   }
   if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
-  if (doneW) c.carry = null;
+  if (doneW) { c.carry = null; for (const p of PAPERS) if (p.owner === c && p.st === 'work') paperFile(p); }
 }
 /* 일 넘김 선(깃허브 agent-flow·hermes 아이디어): 누가 시킨 일이면 시킨 동료 자리에서 받는 방까지 빛 점선이 3초 흐른다 */
 const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse']];
@@ -483,19 +484,69 @@ function courierInit() {
   courier = makeChar(m); delete chars.courier;   // 명부·칸·세기에 넣지 않음
   courier.el.classList.add('courier'); courier.el.hidden = true; courier.job = null;
 }
-function courierBring() {   // 편지 한 통 배달(이미 오는 중이면 줄을 세움, 최대 3)
+function courierBring(owner) {   // 편지 한 통 배달(이미 오는 중이면 줄을 세움, 최대 3) — 12/20 종이 한 장(받을 친구 = owner)과 함께
   if (!courier) return;
-  if (courier.job) { cq = Math.min(3, cq + 1); return; }
+  if (courier.job) { if (cq < 3) { cq++; if (owner) paperNew(owner, 'queue'); } return; }
   const c = courier, R = HE.m.routes.courier; [c.x, c.y] = toS(...R[0]);
   c.path = hpath(R[0], R.at(-1), 'courier') || []; if (!c.path.length) return;
   c.job = 'in'; c.jt = 0; c.pose = 'walk'; c.wdir = 'f'; c.el.hidden = false;
+  for (const q of PAPERS) if (q.st === 'queue') { q.st = 'bag'; q.el.classList.remove('q'); paperAt(q, ...PHAND(c)); }   // 줄 선 편지는 이번 배달에 한꺼번에
+  cq = 0; if (owner) paperNew(owner, 'bag');
+}
+/* 12/20 석스님 "배달원이 편지를 들고오면 그걸 종이형태로 책상위에 두고..그걸 다른 친구들이 가져가는 형태" — 종이 편지 한 장 = 일감 하나.
+   queue(배달 차례 기다림·안 보임) → bag(배달원 손) → desk(우편실 분류 책상 위, 쌓인 장 수 = 아직 안 가져간 편지 수) → hand(받을 친구 손 — 주인만 집음)
+   → work(그 친구 책상 위) → file(일이 끝나면 접혀 서랍으로). 종이는 늘 목표 자리로 초속 260px 안에서 미끄러져 감(순간 이동 없음). */
+const PAPERS = []; let paperN = 0;
+const PHAND = c => [c.x + (c.dir < 0 ? -10 : 10), c.y - 22];
+function paperNew(owner, st) {
+  const p = { n: ++paperN, owner, st, x: 0, y: 0, el: el('i', 'paper' + (st === 'queue' ? ' q' : '')) };
+  p.el.innerHTML = '<b></b>'; map.append(p.el); PAPERS.push(p);
+  if (st === 'bag') paperAt(p, ...PHAND(courier)); else paperAt(p, ...toS(...HE.m.routes.courier[0]));
+  return p;
+}
+function paperAt(p, x, y) { p.x = x; p.y = y; p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+function paperDesk() { return PAPERS.filter(p => p.st === 'desk'); }
+function paperTarget(p) {
+  if (p.st === 'bag') return courier && !courier.el.hidden ? [...PHAND(courier), 4000] : null;
+  if (p.st === 'desk') { const i = paperDesk().indexOf(p), [x, y] = toS(670 + (i % 5) * 16, 238); return [x, y - 13 - Math.floor(i / 5) * 3, Math.round(Yp(250)) + 1]; }   // 분류 책상 위, 다섯 장마다 한 겹 위로
+  if (p.st === 'hand') { const c = p.owner; return [...PHAND(c), Math.round(c.y) + 1]; }
+  if (p.st === 'work' || p.st === 'file') { const c = p.owner, P = p.pull || [0, -11], L = Math.hypot(...P) || 1; return [p.sx - P[0] / L * 15, p.sy - P[1] / L * 15 - 13 + (p.st === 'file' ? 7 : 0), Math.round(p.sy - P[1] / L * 15) + 8]; }
+  return null;
+}
+function paperTick(dt) {
+  for (let i = PAPERS.length - 1; i >= 0; i--) {
+    const p = PAPERS[i], o = p.owner;
+    if (p.st === 'queue') { if (o.el.hidden && !o.path.length) { p.el.remove(); PAPERS.splice(i, 1); } continue; }   // 배달 전 주인이 나가면 그 편지는 오지 않음(안 보이던 종이)
+    if (p.st === 'desk') {   // 책상에 남은 종이: 주인이 들르지 않으면 15초 뒤 가지러 옴, 주인이 없으면 30초 뒤 그 자리에서 접어 우편실 서랍에
+      const coming = o.dest?.pickup || o.mailT > 0 || o.holdT > 0;
+      p.wt = coming ? 0 : (p.wt || 0) + dt;
+      if (!o.el.hidden && !o.dying && !o.path.length && p.wt > 15 && o.room) { p.wt = 0; viaPost(o, { ...(o.dest || {}), room: o.room, x: o.x, y: o.y, pickup: false }); }
+      else if ((o.el.hidden || o.dying) && p.wt > 30) { const [x, y] = [p.x, p.y + 13]; Object.assign(p, { st: 'file', room: 'post', sx: x, sy: y, pull: [0, -1e-9] }); }
+    }
+    if ((p.st === 'hand' || p.st === 'work') && (o.el.hidden || o.dying)) { p.st = 'gone'; }   // 주인이 나가면 같이 나감(손에 든 채, 문턱에서 흐려짐)
+    if (p.st === 'work' && (o.room !== p.room || o.path.length)) paperFile(p);
+    if (p.st === 'gone') { p.el.classList.add('out'); if ((p.gt = (p.gt || 0) + dt) > .5) { p.el.remove(); PAPERS.splice(i, 1); } continue; }
+    const T = paperTarget(p); if (!T) continue;
+    const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = 260 * dt;
+    if (d > .2) paperAt(p, ...(d <= v ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));
+    p.el.style.zIndex = T[2]; p.el.classList.toggle('held', p.st === 'hand' || p.st === 'bag');
+    if (p.st === 'file' && d < .5 && !p.fold) { p.fold = 1; p.el.classList.add('fold'); setTimeout(() => { p.el.remove(); const k = PAPERS.indexOf(p); if (k >= 0) PAPERS.splice(k, 1); FILED[p.room] = (FILED[p.room] || 0) + 1; }, 700); }
+  }
+  const b = $('#pcount'), n = paperDesk().length; if (b) { b.textContent = n; b.hidden = !n; }
+}
+const FILED = {};
+function paperFile(p) { if (p.st === 'work') p.st = 'file'; }
+function paperPutDown(c) {   // 자기 방 자리에 닿으면 손에 든 종이를 책상에(앉는 자리면 탁자 쪽, 바닥 자리면 발치 앞)
+  const p = PAPERS.find(q => q.owner === c && q.st === 'hand'); if (!p) return;
+  p.st = c.st?.state === 'work' ? 'work' : 'file'; p.room = c.room;   // 오는 사이 일이 끝났으면 바로 접어 서랍에
+  p.sx = c.x; p.sy = c.y; p.pull = seated(c) || c.face ? (c.pull || PULL[c.face] || [0, -11]) : [0, -11];
 }
 function courierTick(dt) {
   const c = courier; if (!c || !c.job) return;
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 3 + Math.random() * 4;
   if (c.path.length) c.pose = stepPath(c, 58, dt) === 'wait' ? 'open' : 'walk';
   else if ((c.jt -= dt) <= 0) {
-    if (c.job === 'in') { c.job = 'drop'; c.jt = 1.6; c.pose = 'sort'; c.dir = 1; burst(672, Yp(234, 24), 8); }   // 분류대에 놓음
+    if (c.job === 'in') { c.job = 'drop'; c.jt = 1.6; c.pose = 'sort'; c.dir = 1; for (const p of PAPERS) if (p.st === 'bag') p.st = 'desk'; }   // 분류 책상에 종이 편지를 놓음(반짝 대신 종이가 손에서 책상으로)
     else if (c.job === 'drop') { c.job = 'bye'; c.jt = 0.9; c.pose = Object.values(chars).some(o => o.dest?.pickup) ? 'give' : 'wave'; }
     else if (c.job === 'bye') { c.job = 'out'; c.path = hpath(toF(c.x, c.y), HE.m.routes.courier[0], 'courier') || []; }
     else { c.el.hidden = true; doorClear(c); c.job = null; if (cq > 0) { cq--; setTimeout(courierBring, 600); } }   // 마당길 끝까지 걸어 나간 뒤 사라짐
@@ -503,8 +554,9 @@ function courierTick(dt) {
   if (!c.el.hidden) draw(c);
 }
 /* 받을 친구: 자기 방으로 가기 전에 우편실 분류대 앞에 들러 편지를 받는다(이미 우편실이면 그 자리에서) */
+const myPaper = c => PAPERS.find(p => p.owner === c && (p.st === 'queue' || p.st === 'bag' || p.st === 'desk'));
 function viaPost(c, d) {
-  if (!d.room || d.room === 'post') { go(c, d); return; }
+  if (!d.room || (d.room === 'post' && !myPaper(c))) { go(c, d); return; }
   const [x, y] = toS(...HE.m.pickup[pickN++ % HE.m.pickup.length]);
   go(c, { room: 'post', x, y, face: 'S', pose: 'idle', pickup: true, after: d, dir: -1 });
   if (c.pending && c.pending.pickup) c.pending.after = d;
@@ -1185,7 +1237,7 @@ function untangleTags() {
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
-  envTick(dt); courierTick(dt);
+  envTick(dt); courierTick(dt); paperTick(dt);
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); }
@@ -1197,7 +1249,7 @@ function loop(now) {
 async function start() {
   $('#app').hidden = false;
   await loadHouse(); buildMap(); courierInit();
-  if (LOCAL) window.WRT = { chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, get occ() { return OCC; }, get pool() { return POOL; } };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
+  if (LOCAL) window.WRT = { chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; } };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }
   for (const j of savedJoins()) addMember(j, false);
   fit(); paintSky(); new ResizeObserver(fit).observe($('#mapbox'));
@@ -1326,7 +1378,7 @@ function buildScene() {
     <path class="m1" d="M0 96 L60 78 120 86 190 62 260 74 330 58 410 72 470 60 540 76 620 54 700 70 770 60 840 74 920 58 1000 72 V140 H0Z"/>
     <path class="m2" d="M0 112 Q80 88 160 104 T320 100 T480 108 T640 98 T800 106 T1000 100 V140 H0Z"/>${apt}
     <path class="m3" d="M0 126 Q120 112 240 124 T500 122 T760 126 T1000 120 V140 H0Z"/>
-  </svg><div class="gnd"></div>`;
+  </svg><svg class="arc" preserveAspectRatio="none"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="gnd"></div>`;
   b.prepend(s);
 }
 function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 2πp|·r) — 차는 달은 오른쪽이 밝음
@@ -1400,12 +1452,39 @@ function paintSun(now, wx) {
   m.style.setProperty('--shw', (18 + len).toFixed(0) + 'px');
   m.style.setProperty('--sho', src.el <= 0 ? '0' : nightL ? (0.10 + 0.22 * M).toFixed(2) : (0.36 * fd * (0.35 + 0.65 * cloud)).toFixed(2));
   if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear' }; for (const k of ['shade', 'ov', 'pool']) layer(k); paintShade(sun, mo, wx); paintPool(); }
-  paintScene(sun, mo, M, wx, Lt);
+  paintScene(sun, mo, M, wx, Lt, now.getTime());
   B.title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}° · 달 — 방위 ${mo.az.toFixed(0)}°, 높이 ${mo.el.toFixed(0)}°, 밝은 쪽 ${Math.round(mo.f * 100)}%`;
   return mo;
 }
+/* 12/20 house3 — 오늘 해길(일출~일몰, 시각 눈금)과 달길(지금 떠 있는 동안)을 하늘 띠에 옅은 점선으로. 해·달 공은 그 위를 실제 방위·고도대로 간다.
+   눈금: 매시 점, 9·12·15시 숫자, 양 끝 해 뜸·해 짐 시각. 날·하늘 높이·폭이 바뀔 때만 다시 그림(10분 간격 표본 ≈ 60점). */
+let ARC = '';
+function paintArc(s, X, Y, H, ms, cl) {
+  const W = s.clientWidth || 1, kst = new Date(ms + 9 * 3600e3), day = kst.toISOString().slice(0, 10), hr = Math.floor(ms / 1800e3), key = [day, H, W, hr].join('|');
+  const sv = s.querySelector('.arc'), tk = s.querySelector('.ticks'); if (!sv) return;
+  sv.style.opacity = tk.style.opacity = (1 - cl * 0.7).toFixed(2);
+  if (ARC === key) return; ARC = key;
+  const P = (az, el) => [X(az) * W / 100, Y(el)], base = Date.parse(day + 'T00:00:00+09:00'), ev = WONJU.eventsCached(day);
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', W); sv.setAttribute('height', H);
+  const line = pts => pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const sp = []; let html = '';
+  if (ev[0] != null && ev[1] != null) {
+    for (let t = ev[0]; t <= ev[1] + 1; t += 600) { const { sun } = WONJU.sky(base + Math.min(t, ev[1]) * 1000); sp.push(P(sun.az, Math.max(0, sun.el))); }
+    for (let h = Math.ceil(ev[0] / 3600); h * 3600 < ev[1]; h++) { const { sun } = WONJU.sky(base + h * 3600e3), [x, y] = P(sun.az, sun.el), big = h % 3 === 0;
+      html += `<i class="tk${big ? ' b' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${big ? `<b>${h}시</b>` : ''}</i>`; }
+    const hm = sec => String(Math.floor(sec / 3600)).padStart(2, '0') + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0');
+    const [rx, ry] = sp[0], [sx, sy] = sp.at(-1);
+    html += `<i class="rs" style="left:${rx.toFixed(1)}px;top:${ry.toFixed(1)}px"><b>해 뜸 ${hm(ev[0])}</b></i><i class="rs w" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px"><b>해 짐 ${hm(ev[1])}</b></i>`;
+  }
+  const mp = []; for (let t = ms - 12 * 3600e3; t <= ms + 12 * 3600e3; t += 900e3) { const { moon } = WONJU.sky(t); mp.push(moon.el > 0 ? P(moon.az, moon.el) : null); }
+  let seg = [], best = [], mid = 48; for (let i = 0; i <= mp.length; i++) { const q = mp[i]; if (q) seg.push([q, i]); else { if (seg.length && seg[0][1] <= mid + 8 && seg.at(-1)[1] >= mid - 8 && seg.length > best.length) best = seg; seg = []; } }   // 지금(±2시간) 떠 있는 동안의 달길
+  sv.querySelector('.sp').setAttribute('d', sp.length > 1 ? line(sp) : '');
+  sv.querySelector('.mp').setAttribute('d', best.length > 1 ? line(best.map(b => b[0])) : '');
+  html += [[90, '동'], [135, '남동'], [180, '남'], [225, '남서'], [270, '서']].map(([a, n]) => `<i class="dir" style="left:${(X(a) * W / 100).toFixed(1)}px;top:${(Y(0) + 16).toFixed(1)}px">${n}</i>`).join('');
+  tk.innerHTML = html;
+}
 // 바깥 풍경: 하늘(해 고도), 해·달(실제 방위·고도 — 화면 오른쪽 동, 가운데 남, 왼쪽 서), 별, 구름·비·눈, 창 칸에 비치는 하늘
-function paintScene(sun, mo, M, wx, Lt) {
+function paintScene(sun, mo, M, wx, Lt, ms) {
   buildScene(); const s = $('#scene'), B = $('#mapbox'); if (!s) return;
   const cl = wx === 'rain' ? 0.8 : wx === 'snow' ? 0.65 : wx === 'cloud' ? 0.55 : 0;
   let [top, hor] = skyAt(sun.el, sun.az >= 180);
@@ -1414,7 +1493,9 @@ function paintScene(sun, mo, M, wx, Lt) {
   s.style.setProperty('--skT', top); s.style.setProperty('--skH', hor);
   const X = a => 50 + Math.max(-1.15, Math.min(1.15, (180 - a) / 100)) * 42;   // 방위 → 화면 가로 %(남 180° 가운데)
   const H = Math.max(0, parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0);
-  const Y = e => H - Math.min(1, e / 38) * (H - 24);   // 고도 → 지평선 위 높이
+  // 12/20 house3 해·달 (가)안: 0°를 먼 산 능선 평균(지평선 44px 위)에 맞춤 — 전엔 땅에 맞춰 겨울 해(낮 최고 29°)가 산 뒤에 반쯤 숨었음
+  const Y = e => (H - 44) - (e >= 0 ? 1 - Math.exp(-e / 22) : e / 22) * Math.max(10, H - 44 - 14);   // 낮은 고도는 넓게, 높은 달은 위로 갈수록 좁게(꺾임 없이)
+  paintArc(s, X, Y, H, ms, cl);
   const so = s.querySelector('.sun'), mn = s.querySelector('.moon');
   so.style.left = X(sun.az) + '%'; so.style.top = Y(sun.el) + 'px'; so.style.opacity = sun.el > -2 ? (1 - cl * 0.85).toFixed(2) : '0';
   so.style.background = sun.el < 8 ? 'radial-gradient(circle,#fff4d6 0 38%,#ffb35c 40%,#ff8a3d00 72%)' : 'radial-gradient(circle,#fffbe8 0 38%,#ffe38a 40%,#ffd56a00 72%)';
