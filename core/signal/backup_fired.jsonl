@@ -91,3 +91,5 @@
 {"rel": "core/b/inbox/20261219-1847-top100-결과표-확인.md", "at": "2026-12-19T22:13:55+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2221-b-결과.md", "at": "2026-12-19T22:27:50+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2224-b-결과.md", "at": "2026-12-19T22:32:41+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2236-b-결과.md", "at": "2026-12-19T22:46:31+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261219-2240-작업실점검-동료답-마무리.md", "at": "2026-12-19T22:46:31+09:00", "app": "b", "status": "fired", "http": 200}
