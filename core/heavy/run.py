@@ -5,7 +5,12 @@
 겹침 막기(12/14 H9 — 12/13 brief-chart 2312 편지: req 두 장을 따로 푸시하면 두 번째 실행이 첫 req까지 다시 돌려 결과 rebase 충돌)
   ① 집는 것 = 이 실행의 커밋(체크아웃)에 있는 req 중, 원격 main 최신에도 out이 없는 것만 — 앞 실행이 이미 올린 req는 건너뜀.
   ② 올리는 것 = req마다 실제로 바뀐 파일만(paths 폴더 통째 아님) — out/<id>.json 'files'에 적고 .paths로 넘김.
-     명령에는 HEAVY_ID=<req id>가 환경으로 간다(결과 파일 이름을 id별로 나누고 싶은 도구용)."""
+     명령에는 HEAVY_ID=<req id>가 환경으로 간다(결과 파일 이름을 id별로 나누고 싶은 도구용).
+
+집 PC 먼저(12/19 석스님 "이 컴이 켜 있을 때 무거운 작업은 여기서 돌리자" — core/home/README.md)
+  ③ Actions에서는 HOME_WAIT초(기본 90) 기다렸다가 원격을 다시 보고, 집 일꾼이 선점(core/claims/heavy-<id>.json, by 'home-…')한
+     req는 건너뛴다. 집 PC가 꺼져 있으면 선점이 없으니 90초 늦게 지금처럼 돈다. 집에서 실패하면 req에 home_failed를 적어 다시 푸시 → 여기서 돈다.
+  ④ 집 일꾼은 HEAVY_ONLY=<id>(그 req만)·HEAVY_BASH=<bash 경로>(cmd를 bash -c로 — 윈도우 Git Bash)로 부른다."""
 import datetime as dt, glob, json, os, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +31,18 @@ def remote_done(fetch=True):
         return {os.path.splitext(os.path.basename(x))[0] for x in r.stdout.split()}
     except Exception:  # noqa: BLE001
         return None
+
+
+def home_claimed(rid):
+    """원격(FETCH_HEAD) core/claims/heavy-<rid>.json 이 살아 있고 집 일꾼 것이면 True."""
+    try:
+        r = subprocess.run(['git', 'show', f'FETCH_HEAD:core/claims/heavy-{rid}.json'], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            return False
+        c = json.loads(r.stdout)
+        return str(c.get('by', '')).startswith('home') and dt.datetime.fromisoformat(c['until']) > dt.datetime.now(KST)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def snap(paths):
@@ -53,14 +70,23 @@ def main(fetch=True):
     os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
     allow = json.load(open(os.path.join(HERE, 'allow.json'), encoding='utf-8'))['items']
     done_paths = []
+    on_actions = fetch and os.environ.get('GITHUB_ACTIONS') == 'true'
+    if on_actions and int(os.environ.get('HOME_WAIT', '90')) > 0:
+        time.sleep(int(os.environ.get('HOME_WAIT', '90')))   # 집 PC가 켜져 있으면 그사이 선점한다
     remote = remote_done(fetch)
+    only = os.environ.get('HEAVY_ONLY', '')
     for p in sorted(glob.glob(os.path.join(HERE, 'req', '*.json'))):
         rid = os.path.splitext(os.path.basename(p))[0]
+        if only and rid != only:
+            continue
         op = os.path.join(HERE, 'out', rid + '.json')
         if os.path.exists(op):
             continue
         if remote is not None and rid in remote:
             print(rid, '건너뜀 — 앞 실행이 이미 올림')
+            continue
+        if on_actions and remote is not None and home_claimed(rid):
+            print(rid, '건너뜀 — 집 PC가 돌리는 중')
             continue
         try:
             req = json.load(open(p, encoding='utf-8'))
@@ -68,7 +94,7 @@ def main(fetch=True):
             json.dump({'id': rid, 'ok': False, 'why': f'req 못 읽음 {type(e).__name__}'}, open(op, 'w', encoding='utf-8'), ensure_ascii=False)
             continue
         it = allow.get(req.get('name', ''))
-        res = {'id': rid, 'name': req.get('name'), 'by': req.get('by'), 'start': dt.datetime.now(KST).isoformat(timespec='seconds')}
+        res = {'id': rid, 'name': req.get('name'), 'by': req.get('by'), 'where': os.environ.get('HEAVY_WHERE', 'actions'), 'start': dt.datetime.now(KST).isoformat(timespec='seconds')}
         if not it:
             res.update(ok=False, why='allow.json에 없는 이름 — 돌리지 않음')
         else:
@@ -88,7 +114,8 @@ def main(fetch=True):
             t0 = time.time()
             before = snap(it.get('paths', []))
             try:
-                r = subprocess.run(cmd, shell=True, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, timeout=60 * int(it.get('timeout_min', 60)),
+                bash = os.environ.get('HEAVY_BASH')
+                r = subprocess.run([bash, '-c', cmd] if bash else cmd, shell=not bash, cwd=cwd, stdout=log, stderr=subprocess.STDOUT, timeout=60 * int(it.get('timeout_min', 60)),
                                    env=dict(os.environ, HEAVY_ID=rid))
                 code = r.returncode
             except subprocess.TimeoutExpired:

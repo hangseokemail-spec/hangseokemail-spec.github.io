@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""집 PC 일꾼(윈도우) — 켜져 있을 때 허브 일감을 먼저 집는다. 석스님 12/19 "이 컴이 켜 있을 때 무거운 작업은 여기서 돌리자".
+
+seoks-hq/launch.py(허브 밖, 고정)가 30초마다 허브를 최신으로 맞춘 뒤 `worker.py --once`를 부른다 → 이 파일을 고치면 다음 바퀴부터 바로 적용.
+  1) 무거운 계산(core/heavy/req): out이 없고 home_failed가 없고 private가 아닌 req를 claim.py로 선점(heavy-<id>, by home-<기기>) →
+     core/heavy/run.py를 HEAVY_ONLY·HEAVY_BASH(Git Bash)로 → 성공이면 결과·out 올리고 선점 지움,
+     실패면 req에 home_failed를 적고 선점 지워 푸시(→ Actions heavy.yml이 대신 돈다).
+  2) 진단: seoks-hq/diag.json(로컬), 하루 한 번 허브 core/ops/home_worker.json(사양·도구 버전만 — 값·비밀 없음).
+상태는 seoks-hq/status.json. 설정 core/home/config.json."""
+import ctypes, datetime as dt, glob, json, os, platform, shutil, socket, subprocess, sys
+
+KST = dt.timezone(dt.timedelta(hours=9))
+HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE = os.path.dirname(HUB)                       # seoks-hq
+ME = 'home-' + socket.gethostname().lower()
+NOWIN = 0x08000000 if os.name == 'nt' else 0
+PY = sys.executable.replace('pythonw.exe', 'python.exe')
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def sh(args, cwd=HUB, timeout=300, env=None):
+    try:
+        r = subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                           timeout=timeout, env=env, creationflags=NOWIN)
+        return r.returncode, (r.stdout or '') + (r.stderr or '')
+    except Exception as e:  # noqa: BLE001
+        return 99, f'{type(e).__name__}: {e}'
+
+
+def git(*a, timeout=300):
+    return sh(['git', *a], timeout=timeout)
+
+
+def push(msg, paths):
+    git('add', '-A', '--', *paths)
+    if git('diff', '--cached', '--quiet')[0] == 0:
+        return True
+    git('commit', '-qm', msg)
+    for _ in range(4):
+        git('pull', '-q', '--rebase', 'origin', 'main')
+        if git('push', '-q', 'origin', 'HEAD:main')[0] == 0:
+            return True
+    return False
+
+
+def bash_path():
+    g = shutil.which('git') or ''
+    for c in (os.path.join(os.path.dirname(os.path.dirname(g)), 'bin', 'bash.exe'),
+              r'C:\Program Files\Git\bin\bash.exe', shutil.which('bash') or ''):
+        if c and os.path.exists(c):
+            return c
+    return None
+
+
+def posix(p):
+    p = os.path.abspath(p).replace('\\', '/')
+    return f'/{p[0].lower()}{p[2:]}' if len(p) > 1 and p[1] == ':' else p
+
+
+def shim_env():
+    """bash에서 python3·pip가 venv를 가리키게."""
+    sd = os.path.join(BASE, 'shim')
+    os.makedirs(sd, exist_ok=True)
+    for name in ('python3', 'python'):
+        with open(os.path.join(sd, name), 'w', newline='\n') as f:
+            f.write(f'#!/bin/sh\nexec "{posix(PY)}" "$@"\n')
+    env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
+    env['PATH'] = os.pathsep.join([sd, os.path.dirname(PY), env.get('PATH', '')])
+    return env
+
+
+def ram_gb():
+    try:
+        class M(ctypes.Structure):
+            _fields_ = [('l', ctypes.c_ulong), ('m', ctypes.c_ulong), ('t', ctypes.c_ulonglong), ('a', ctypes.c_ulonglong),
+                        ('tp', ctypes.c_ulonglong), ('ap', ctypes.c_ulonglong), ('tv', ctypes.c_ulonglong), ('av', ctypes.c_ulonglong),
+                        ('e', ctypes.c_ulonglong)]
+        m = M(); m.l = ctypes.sizeof(M)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        return round(m.t / 2 ** 30, 1)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def ver(name, *args):
+    exe = shutil.which(name)
+    if not exe:
+        return None
+    rc, out = sh([exe, *(args or ('--version',))], cwd=BASE, timeout=30)
+    line = next((l.strip() for l in out.splitlines() if l.strip()), '')
+    return line[:80] if rc == 0 else f'있음(버전 못 읽음 rc={rc})'
+
+
+def diag():
+    try:
+        d = json.load(open(os.path.join(BASE, 'diag.json'), encoding='utf-8'))
+        if d.get('date') == now().date().isoformat() and d.get('device') == ME:
+            return d   # 하루 한 번만 다시 잰다
+    except Exception:  # noqa: BLE001
+        pass
+    d = {'device': ME, 'os': platform.platform(), 'cpu': os.cpu_count(), 'ram_gb': ram_gb(), 'python': platform.python_version(),
+         'git': ver('git'), 'bash': bool(bash_path()), 'node': ver('node'), 'codex': ver('codex'), 'agy': ver('agy'),
+         'gemini': ver('gemini'), 'grok': ver('grok'), 'claude': ver('claude'), 'wsl': bool(shutil.which('wsl')),
+         'codex_login': os.path.exists(os.path.expanduser('~/.codex/auth.json')), 'date': now().date().isoformat()}
+    json.dump(d, open(os.path.join(BASE, 'diag.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    hp = os.path.join(HUB, 'core', 'ops', 'home_worker.json')
+    try:
+        old = json.load(open(hp, encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        old = {}
+    if old.get('date') != d['date'] or {k: v for k, v in old.items() if k != 'date'} != {k: v for k, v in d.items() if k != 'date'}:
+        json.dump(d, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        push(f'집 PC 일꾼 진단 {d["date"]} ({ME})', ['core/ops/home_worker.json'])
+    return d
+
+
+def heavy(cfg, st):
+    H = os.path.join(HUB, 'core', 'heavy')
+    allow = json.load(open(os.path.join(H, 'allow.json'), encoding='utf-8'))['items']
+    bash = bash_path()
+    if not bash:
+        st['heavy'] = 'Git Bash 없음 — 건너뜀'
+        return
+    for p in sorted(glob.glob(os.path.join(H, 'req', '*.json'))):
+        rid = os.path.splitext(os.path.basename(p))[0]
+        if os.path.exists(os.path.join(H, 'out', rid + '.json')):
+            continue
+        try:
+            req = json.load(open(p, encoding='utf-8'))
+        except Exception:  # noqa: BLE001
+            continue
+        it = allow.get(req.get('name', ''))
+        if req.get('home_failed') or not it or it.get('private') or req.get('name') in cfg.get('heavy_skip', []):
+            continue
+        ttl = int(it.get('timeout_min', 60)) + 15
+        rc, out = sh([PY, 'core/tools/claim.py', 'take', f'heavy-{rid}', '--by', ME, '--ttl', str(ttl)])
+        if rc != 0:
+            continue
+        claim = f'core/claims/heavy-{rid}.json'
+        t0 = now()
+        st['heavy'] = f'{rid} 도는 중({t0:%H:%M}~)'
+        save(st)
+        env = shim_env()
+        env.update(HEAVY_ONLY=rid, HEAVY_BASH=bash, HEAVY_WHERE=ME)
+        sh([PY, 'core/heavy/run.py'], timeout=60 * ttl, env=env)
+        op = os.path.join(H, 'out', rid + '.json')
+        res = json.load(open(op, encoding='utf-8')) if os.path.exists(op) else {'ok': False, 'why': '결과 파일 없음'}
+        if os.path.exists(os.path.join(HUB, claim)):
+            os.remove(os.path.join(HUB, claim))
+        if res.get('ok'):
+            files = [x for x in open(os.path.join(H, '.paths'), encoding='utf-8').read().split('\n') if x] if os.path.exists(os.path.join(H, '.paths')) else []
+            ok = push(f'무거운 계산 결과 {now():%Y-%m-%d %H:%M}(집 PC)', [f'core/heavy/out/{rid}.json', claim, *files])
+            st['heavy'] = f'{rid} 끝 {res.get("sec")}초' + ('' if ok else ' — 올리기 실패')
+        else:
+            os.remove(op) if os.path.exists(op) else None
+            req['home_failed'] = f'{now():%m/%d %H:%M} {ME}: code={res.get("code")} {" / ".join(res.get("tail") or [])[-200:] or res.get("why", "")}'
+            json.dump(req, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            push(f'무거운 계산 {rid} 집 PC 실패 → Actions로', [f'core/heavy/req/{rid}.json', claim])
+            st['heavy'] = f'{rid} 집에서 실패 → Actions로 넘김'
+        sh(['git', 'clean', '-fdq', '--', 'core/heavy'])
+        return   # 한 바퀴에 한 건 — 다음 바퀴에 허브를 새로 받고 이어 감
+
+
+def save(st):
+    st['at'] = now().isoformat(timespec='seconds')
+    json.dump(st, open(os.path.join(BASE, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
+
+def main():
+    cfg = json.load(open(os.path.join(HUB, 'core', 'home', 'config.json'), encoding='utf-8'))
+    st = {'device': ME}
+    try:
+        st['diag'] = diag()
+        if cfg.get('heavy'):
+            heavy(cfg, st)
+        st.setdefault('heavy', '할 일 없음' if cfg.get('heavy') else '꺼짐')
+    except Exception as e:  # noqa: BLE001
+        st['error'] = f'{type(e).__name__}: {str(e)[:300]}'
+    save(st)
+
+
+if __name__ == '__main__':
+    main()
