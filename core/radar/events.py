@@ -93,6 +93,13 @@ def log_updates(old, new, path, at=None):
             e = {'d': dd, 'at': at.isoformat(timespec='minutes'), 't': tk, 'kind': k, 'fq': co.get('fq'), 'call_date': co.get('call_date'), 'line': line}
             ev.append(e)
             added.append(e)
+    # 이미 기록된 줄의 한 줄(line)도 지금 자료의 문장으로 맞춘다 — 같은 회사·같은 종류·같은 콜(분기)일 때만.
+    # 12/20: 지문이 같으면 옛 문장을 120일 그대로 둬서, 판정 문장을 고쳐도 첫 화면 '새로 들어온 분석'에 옛 문장(숫자 없는 '넘김' 49줄)이 남았음
+    cur = {(tk, k): (co, line) for tk, co in (new.get('companies') or {}).items() for k, (fp, d, line) in marks(co).items()}
+    for e in ev:
+        hit = cur.get((e.get('t'), e.get('kind')))
+        if hit and e.get('fq') == hit[0].get('fq') and e.get('call_date') == hit[0].get('call_date') and hit[1] and e.get('line') != hit[1]:
+            e['line'] = hit[1]
     cut = (at.date() - D.timedelta(days=120)).isoformat()
     ev = [e for e in ev if e['d'] >= cut]
     # 같은 회사·종류·날짜는 하나만(마지막 것)
@@ -133,8 +140,9 @@ def handoff(new, path, at=None, days=30):
             'bneck': {k: (x or {}).get('ko') for k, x in bn.items() if x and x.get('ko')},
             'warnings': (co.get('warnings') or [])[:3],
             'numbers': {k: n.get(k) for k in ('revenue', 'rev_yoy', 'rev_yoy_prev', 'gm', 'op_margin', 'eps', 'period_end') if n.get(k) is not None},
-            'reaction': {k: rx.get(k) for k in ('d1', 'd1_excess', 'd5', 'd5_partial', 'base_date', 'd1_date', 'session') if rx.get(k) not in (None, False)
-                         and not (k == 'd5' and rx.get('d5_partial'))},
+            # session: 발표가 장 전(bmo)·장중(dmh)·장 마감 뒤(amc) — None이면 발표 시각을 몰라 장 마감 뒤로 가정한 값(받는 쪽이 알 수 있게 늘 싣는다)
+            'reaction': dict({k: rx.get(k) for k in ('d1', 'd1_excess', 'd5', 'd5_partial', 'base_date', 'd1_date') if rx.get(k) not in (None, False)
+                              and not (k == 'd5' and rx.get('d5_partial'))}, **({'session': rx.get('session')} if rx.get('d1') is not None else {})),
             'tenq': (co.get('tenq') or {}).get('line'),
             'next_date': co.get('next_date'),
             'api': bool(co.get('api_card')), 'made_at': (co.get('api_card') or {}).get('made_at'),

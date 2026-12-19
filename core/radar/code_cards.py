@@ -226,6 +226,11 @@ def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
             cd = q.get('filed')  # 실적 8-K가 그 분기와 안 맞으면 10-Q/10-K 접수일
         if not cd or cd > asof:
             continue
+        if not ledger and co.get('card') == 'code' and co.get('period_end') == q['end'] and co.get('call_date') == cd:
+            # 장부 없이 도는 길(서버 radar-code-cards의 patch_public)에서 같은 분기·같은 발표일 카드는 그대로 둔다.
+            # 12/20: 여기서 SEC 숫자만으로 다시 만들면 정식 빌드가 채운 보도자료 EPS·Yahoo 메움·원문 대조 값이 매일 낮에 지워졌다(23곳) — 새 분기 카드만 만들고 나머지는 radar-rebuild 몫
+            n_code += 1
+            continue
         nums = {tk: {'quarters': qs}}
         n = V.numbers_from(tk, cd, nums, None, None)
         if n.get('rev_yoy') is None and n.get('revenue') is None:

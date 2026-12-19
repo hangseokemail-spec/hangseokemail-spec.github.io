@@ -138,15 +138,25 @@ def load_px(hub, tk):
 _CAL_HOUR = {}
 
 
+def _et(t):
+    """UTC 시각 → 미국 동부 시각(서머타임: 3월 둘째 일요일 ~ 11월 첫째 일요일). 서버에 시간대 자료(tzdata)가 없어도 같은 답이 나오게 직접 계산."""
+    u = t.astimezone(D.timezone.utc).replace(tzinfo=None)
+    y = u.year
+    mar = D.datetime(y, 3, 8) + D.timedelta(days=(6 - D.datetime(y, 3, 8).weekday()) % 7, hours=7)    # 둘째 일요일 02:00 EST = 07:00 UTC
+    nov = D.datetime(y, 11, 1) + D.timedelta(days=(6 - D.datetime(y, 11, 1).weekday()) % 7, hours=6)  # 첫째 일요일 02:00 EDT = 06:00 UTC
+    return u - D.timedelta(hours=4 if mar <= u < nov else 5)
+
+
 def session_of(hub, ledger, tk, call_date):
     """발표가 장 전(bmo)·장중(dmh)·장 마감 뒤(amc) 중 언제였나 — 모르면 None(12/20 P0 주가 반응: 모두 장 마감 뒤로 가정해 장 전 발표 회사의 반응 날짜가 하루 밀렸음).
-    ① 일정표(core/data/earnings_cal*.json)의 hour — 같은 회사·같은 날 줄만
-    ② 콜 시각(seoks-ledger digest/calls/<발표일>-<티커>.json eq_meta.callDate, 미국 동부 시각으로):
+    ① 콜 시각(seoks-ledger digest/calls/<발표일>-<티커>.json eq_meta.callDate, 미국 동부 시각으로):
        발표일 당일 16시 전 콜 → 장 전 발표(bmo), 당일 16시 뒤 콜·다음 날 콜 → 장 마감 뒤(amc). 자정(시각 없음)·날짜가 동떨어진 값은 버림
-    두 출처가 서로 다르면 None. 돌려주는 값: (session, 출처) 또는 (None, None)."""
+    ② 발표 일정 자료의 hour — 같은 회사·같은 날 줄만. 이미 발표된 줄(core/data/earnings_season.json, 넉 달 누적)이 먼저, 없으면 일정표(earnings_cal*.json)
+    둘이 다르면: 콜이 발표일 장 마감 전에 실제로 열렸으면(①이 bmo) 그쪽을 따르고(앞날 일정표는 장 전 발표를 amc로 적는 일이 있음 — CVS·TJX), 그 밖에는 None.
+    돌려주는 값: (session, 출처) 또는 (None, None)."""
     if hub not in _CAL_HOUR:
         m = {}
-        for name in ('earnings_cal.json', 'earnings_cal_ahead.json'):
+        for name in ('earnings_cal_ahead.json', 'earnings_cal.json', 'earnings_season.json'):   # 뒤에 읽는 것이 덮음 — 발표된 줄이 가장 믿을 만함
             try:
                 with open(os.path.join(hub, 'core', 'data', name), encoding='utf-8') as fh:
                     c = json.load(fh)
@@ -162,26 +172,25 @@ def session_of(hub, ledger, tk, call_date):
     b = None
     if ledger:
         try:
-            from zoneinfo import ZoneInfo
             with open(os.path.join(ledger, 'digest', 'calls', f'{str(call_date)[:10]}-{tk}.json'), encoding='utf-8') as fh:
                 d = json.load(fh)
             raw = str(((d.get('eq_meta') or {}).get('callDate')) or '')
             t = D.datetime.fromisoformat(raw.replace('Z', '+00:00')) if raw else None
             if t and t.tzinfo and not (t.hour == 0 and t.minute == 0):
-                et = t.astimezone(ZoneInfo('America/New_York'))
+                et = _et(t)
                 gap = (et.date() - D.date.fromisoformat(str(call_date)[:10])).days
                 if gap == 0:
                     b = 'amc' if et.hour >= 16 else 'bmo'
                 elif 1 <= gap <= 4:
                     b = 'amc'
-        except (OSError, ValueError, KeyError, TypeError, ImportError):
+        except (OSError, ValueError, KeyError, TypeError):
             b = None
     if a and b and (a == 'amc') != (b == 'amc'):
-        return None, None
-    if a:
-        return a, '일정표'
+        return ('bmo', '콜 시각(일정 자료와 다름)') if b == 'bmo' else (None, None)
     if b:
-        return b, '콜 시각'
+        return (a if a in ('bmo', 'dmh') and b == 'bmo' else b), '콜 시각'
+    if a:
+        return a, '발표 일정 자료'
     return None, None
 
 

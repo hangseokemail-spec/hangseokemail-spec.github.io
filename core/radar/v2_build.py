@@ -532,6 +532,47 @@ def node_names(chains):
     return names
 
 
+def _mods():
+    try:
+        import advanced
+    except Exception:  # noqa: BLE001
+        advanced = None
+    try:
+        import tenq_cards
+    except (Exception, SystemExit):  # noqa: BLE001
+        tenq_cards = None
+    return advanced, tenq_cards
+
+
+def judge_one(tk, co, advanced=None, tenq_cards=None):
+    """회사 하나의 (판정, 경고, 신호)를 지금 숫자로 — finalize와 일치 점검(consistency)이 같은 함수를 쓴다. 경영진 말투를 모르면(_tone 없음) None."""
+    n = co.get('numbers') or {}
+    code = co.get('card') == 'code'
+    tone = {} if code else co.get('_tone')
+    if tone is None:
+        return None
+    warns = warnings_from(n)
+    v = verdict_of(n, tone, warns, co.get('changed'))
+    if code:
+        v['note'] = (co.get('verdict') or {}).get('note')
+    if co.get('api_card'):
+        v = api_verdict(v, co)
+    tv = None
+    if tenq_cards and co.get('tenq'):
+        try:
+            tv = tenq_cards.verdict_patch(tk, co)
+        except (Exception, SystemExit):  # noqa: BLE001
+            tv = None
+    if tv:   # 10-Q 정독 카드가 판정 문장·근거를 갈아 끼움(태그는 그대로) — tenq_cards.apply와 같은 내용
+        v = dict(v, **tv)
+    b = co.get('beat')
+    if advanced and b:   # 시장 예상 대비 — 늘 새 판정에서 시작(line_base가 묵지 않게). 발표 뒤에 받은 예상치는 쓰지 않는다(12/15 0단계 5번 — 공개판에서 beat는 지워지는데 문장에는 남았음, SNOW)
+        import stage0
+        if not stage0._late(b, co.get('call_date')):
+            v = advanced.beat_verdict(v, b)
+    return v, warns, signal_of(n, tone, co.get('node'))
+
+
 def finalize(out, hub, chains=None):
     """판정 마무리 — 숫자가 다 확정된 뒤 한 번(2026-12-20 P0 '숫자 확정 뒤 판정 계산').
 
@@ -541,42 +582,16 @@ def finalize(out, hub, chains=None):
     주가 반응 해석 → 마디 온도·개수·시즌 문장을 다시 계산한다. 무게·문턱은 그대로(verdict_of·signal_of·warnings_from 함수 그대로) — 순서만 바로잡음.
     회사마다 경영진 말투(tone)는 main이 고른 것을 co['_tone']에 남겨 둔 것을 쓴다(코드 카드는 빈 tone). _tone이 없는 옛 radar.json 회사는 판정을 건드리지 않는다.
     돌려주는 값: signals.json에 쓸 {티커: 신호}. 몇 번을 다시 불러도 같은 결과(시험 core/radar/flow_test.py)."""
-    try:
-        import advanced
-    except Exception:  # noqa: BLE001
-        advanced = None
-    try:
-        import tenq_cards
-    except (Exception, SystemExit):  # noqa: BLE001
-        tenq_cards = None
+    advanced, tenq_cards = _mods()
     comp = out.get('companies') or {}
     signals = {}
     for tk, co in comp.items():
         if co.get('status') != 'reported':
             signals[tk] = {'signal': None, 'name': co.get('ko')}
             continue
-        n = co.get('numbers') or {}
-        code = co.get('card') == 'code'
-        tone = {} if code else co.get('_tone')
-        if tone is not None:
-            old = co.get('verdict') or {}
-            warns = warnings_from(n)
-            v = verdict_of(n, tone, warns, co.get('changed'))
-            if code:
-                v['note'] = old.get('note')
-            if co.get('api_card'):
-                v = api_verdict(v, co)
-            tv = None
-            if tenq_cards and co.get('tenq'):
-                try:
-                    tv = tenq_cards.verdict_patch(tk, co)
-                except (Exception, SystemExit):  # noqa: BLE001
-                    tv = None
-            if tv:   # 10-Q 정독 카드가 판정 문장·근거를 갈아 끼움(태그는 그대로) — tenq_cards.apply와 같은 내용
-                v = dict(v, **tv)
-            if advanced and co.get('beat'):   # 시장 예상 대비 — 늘 새 판정에서 시작(line_base가 묵지 않게)
-                v = advanced.beat_verdict(v, co['beat'])
-            co['verdict'], co['warnings'], co['signal'] = v, warns, signal_of(n, tone, co.get('node'))
+        j = judge_one(tk, co, advanced, tenq_cards)
+        if j:
+            co['verdict'], co['warnings'], co['signal'] = j
         rx = co.get('reaction')
         if isinstance(rx, dict):
             rx['read'] = reaction_read((co.get('verdict') or {}).get('tag'), rx.get('d1')) if rx.get('d1') is not None else None
@@ -602,7 +617,7 @@ def finalize(out, hub, chains=None):
                      'pending': sum(1 for c in comp.values() if c.get('status') == 'pending'),
                      'upcoming': sum(1 for c in comp.values() if c.get('status') == 'upcoming'),
                      'none': sum(1 for c in comp.values() if c.get('status') == 'none')}
-    raise_n = sum(1 for c in rep if any(str(w).startswith('전망 올림') for w in (c.get('verdict') or {}).get('why') or []))
+    raise_n = sum(1 for c in rep if '전망 올림' in ((c.get('verdict') or {}).get('why') or []))   # 세는 법은 전과 같음
     down_after = sum(1 for c in rep if (c.get('reaction') or {}).get('d1') is not None and c['reaction']['d1'] < 0)
     hot = sorted(((v['score'], k) for k, v in nt.items() if v['n'] >= 2), reverse=True)
     names = node_names(chains)
@@ -613,26 +628,26 @@ def finalize(out, hub, chains=None):
 
 
 def consistency(out):
-    """판정·신호가 최종 숫자와 맞는지(재발 점검). 어긋난 곳 목록 — 비어야 정상. finalize 뒤에는 늘 비어야 하고, flow_check·시험이 같은 함수를 쓴다."""
+    """판정·신호가 최종 숫자와 맞는지(재발 점검). 어긋난 곳 목록 — 비어야 정상. finalize 뒤에는 늘 비어야 한다.
+    회사마다 판정을 지금 숫자로 다시 내(judge_one) 태그·문장·근거·경고·신호를 통째로 맞대고, 문장 속 '매출 ±N%'도 최종 성장률과 따로 맞댄다."""
+    advanced, tenq_cards = _mods()
     bad = []
     comp = out.get('companies') or {}
     for tk, co in comp.items():
         if co.get('status') != 'reported':
             continue
         n = co.get('numbers') or {}
-        tone = {} if co.get('card') == 'code' else co.get('_tone')
         v = co.get('verdict') or {}
-        if tone is not None:
-            if (co.get('warnings') or []) != warnings_from(n):
-                bad.append(f'{tk}: 경고가 최종 숫자와 다름')
-            sig = signal_of(n, tone, co.get('node'))
-            if (sig or {}).get('score') != (co.get('signal') or {}).get('score') or (sig or {}).get('value') != (co.get('signal') or {}).get('value'):
-                bad.append(f'{tk}: 신호가 최종 숫자와 다름')
-            if not co.get('tenq'):   # 10-Q 정독 카드는 문장·근거를 통째로 갈아 끼우므로 숫자 근거 비교에서 뺌
-                base = verdict_of(n, tone, co.get('warnings') or [], co.get('changed'))
-                num_why = lambda ws: sorted(w for w in ws or [] if str(w).startswith(('성장 빨라짐', '성장 느려짐', '이익률 오름', '이익률 내림', '재고·채권 경고')))
-                if num_why(v.get('why')) != num_why(base.get('why')):
-                    bad.append(f'{tk}: 판정 근거(성장·이익률·경고)가 최종 숫자와 다름')
+        j = judge_one(tk, co, advanced, tenq_cards)
+        if j:
+            v2, w2, s2 = j
+            for name, a, b in (('판정 태그', v.get('tag'), v2.get('tag')), ('판정 문장', v.get('line'), v2.get('line')), ('판정 근거', v.get('why'), v2.get('why')),
+                               ('경고', co.get('warnings') or [], w2), ('신호', co.get('signal'), s2)):
+                if a != b:
+                    bad.append(f'{tk}: {name}이(가) 최종 숫자로 다시 낸 값과 다름')
+        m = re.match(r'매출 ([+−][\d.]+%)', v.get('line') or '')
+        if m and not co.get('tenq') and n.get('rev_yoy') is not None and m.group(1) != fmt_pct(n['rev_yoy']):
+            bad.append(f"{tk}: 문장의 매출 {m.group(1)} ≠ 숫자 칸 {fmt_pct(n['rev_yoy'])}")
         if any(str(w).startswith(('약속보다 잘함', '약속 못 미침')) for w in v.get('why') or []) and not any(svd_kind(x) == 'num' for x in co.get('said_vs_done') or []):
             bad.append(f'{tk}: 숫자 대조 없는 약속 근거가 판정에 남음')
         rx = co.get('reaction') or {}
@@ -642,8 +657,9 @@ def consistency(out):
     c = out.get('counts') or {}
     if c.get('reported') is not None and c.get('reported') != len(rep):
         bad.append(f"개수: counts.reported {c.get('reported')} ≠ 실제 {len(rep)}")
-    if 'good' in c and c['good'] != sum(1 for x in rep if (x.get('verdict') or {}).get('tag') == 'good'):
-        bad.append('개수: counts.good이 실제 태그 수와 다름')
+    for k in ('good', 'bad'):
+        if k in c and c[k] != sum(1 for x in rep if (x.get('verdict') or {}).get('tag') == k):
+            bad.append(f'개수: counts.{k}이(가) 실제 태그 수와 다름')
     return bad
 
 

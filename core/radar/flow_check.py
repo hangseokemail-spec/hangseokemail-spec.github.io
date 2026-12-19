@@ -142,7 +142,14 @@ def check(hub, site=None, now=None):
         if any(str(w).startswith(('약속보다 잘함', '약속 못 미침')) for w in why) and not co.get('tenq') \
                 and not any(svd_kind(r) == 'num' for r in co.get('said_vs_done') or []):
             pb.append(f'{t} 판정 근거에 숫자 대조 없는 약속')
-    add('promise', "근거 없는 '넘김'이 판정·묶음에 없음", 'bad' if pb else 'ok', f'{len(pb)}곳' + (' — ' + ', '.join(pb[:6]) if pb else ''),
+    # 첫 화면 '새로 들어온 분석'(radar/updates.json)의 어닝콜 줄이 지금 판정 문장과 같은가 — 옛 '넘김' 문장이 남지 않게
+    for e in (jl(os.path.join(hub, 'radar', 'updates.json'), {}) or {}).get('events') or []:
+        co = C.get(e.get('t')) or {}
+        if e.get('kind') == 'call' and co.get('card') != 'code' and e.get('fq') == co.get('fq') and e.get('call_date') == co.get('call_date'):
+            line = (co.get('verdict') or {}).get('line')
+            if line and e.get('line') != line:
+                pb.append(f"{e.get('t')} 새 분석 줄이 옛 문장")
+    add('promise', "근거 없는 '넘김'이 판정·묶음·새 분석 줄에 없음", 'bad' if pb else 'ok', f'{len(pb)}곳' + (' — ' + ', '.join(pb[:6]) if pb else ''),
         'v2_build.api_verdict·events.handoff가 rules.svd_kind == num 줄만 쓰는지 본다')
 
     # reaction
@@ -157,9 +164,11 @@ def check(hub, site=None, now=None):
         if rx.get('session') == 'amc' and rx.get('base_date') and rx['base_date'] > str(co.get('call_date'))[:10]:
             rx_bad.append(f'{t} 기준 종가가 발표일 뒤')
     rx_bad += [f"{x.get('t')} 묶음에 덜 찬 5일 값" for x in items if (x.get('reaction') or {}).get('d5_partial') and (x.get('reaction') or {}).get('d5') is not None]
+    unk = [str(x.get('t')) for x in items if (x.get('reaction') or {}).get('d1') is not None and not (x.get('reaction') or {}).get('session')]
     n_rx = sum(1 for co in C.values() if (co.get('reaction') or {}).get('d1') is not None)
     add('reaction', '주가 반응이 발표 시각에 맞는 날로 계산됨', 'bad' if rx_bad else 'ok',
-        (f'{len(rx_bad)}곳 — ' + ', '.join(rx_bad[:6]) if rx_bad else f'발표 시각을 아는 곳 {n_ses}/{n_rx}(모르는 곳은 장 마감 뒤로 가정)'),
+        (f'{len(rx_bad)}곳 — ' + ', '.join(rx_bad[:6]) if rx_bad else f'발표 시각을 아는 곳 {n_ses}/{n_rx}(모르는 곳은 장 마감 뒤로 가정)'
+         + (' · 최근 묶음 중 모르는 곳: ' + ', '.join(unk[:8]) if unk else '')),
         'core/radar/build.py session_of·reaction, events.handoff의 d5_partial 처리를 본다')
 
     # handoff ↔ 레이더 자료

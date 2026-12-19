@@ -77,6 +77,41 @@ class Order(unittest.TestCase):
         self.assertEqual(a, json.dumps(out, ensure_ascii=False, sort_keys=True))
         self.assertEqual(out['companies']['BBB']['verdict']['note'], 'AI 0')
 
+    def test_consistency_catches_text_and_tag(self):   # 문장 속 숫자·태그·개수만 살짝 바뀌어도 잡아야 함
+        out = {'companies': {'AAA': co_call()}}
+        V.finalize(out, HERE + '/../..')
+        self.assertEqual(V.consistency(out), [])
+        c = out['companies']['AAA']
+        keep = copy.deepcopy(c['verdict'])
+        c['verdict']['line'] = c['verdict']['line'].replace('+20', '+41'); self.assertTrue(V.consistency(out)); c['verdict'] = copy.deepcopy(keep)
+        c['verdict']['tag'] = 'bad'; self.assertTrue(V.consistency(out)); c['verdict'] = copy.deepcopy(keep)
+        c['verdict']['why'] = list(keep['why']) + ['약속보다 잘함 1']; self.assertTrue(V.consistency(out)); c['verdict'] = copy.deepcopy(keep)
+        out['counts']['bad'] = 9; self.assertTrue(V.consistency(out))
+
+    def test_late_consensus_not_in_line(self):   # 발표 뒤에 받은 예상치는 문장에 쓰지 않는다(공개판에서 beat 칸은 지워지므로)
+        import advanced
+        b = {'rev': {'pct': 5.0}, 'eps': {'pct': 3.0}}
+        on_time = co_call(beat=dict(b, cons_date='2026-10-27')); late = co_call(beat=dict(b, cons_date='2026-11-05'))
+        v0 = V.judge_one('AAA', co_call())[0]
+        self.assertIn('시장 예상', V.judge_one('AAA', on_time, advanced, None)[0]['line'])
+        self.assertEqual(V.judge_one('AAA', late, advanced, None)[0]['line'], v0['line'])
+
+    def test_updates_line_follows_current(self):   # 이미 기록된 '새로 들어온 분석' 줄도 지금 문장으로
+        import datetime as D
+        p = os.path.join(tempfile.mkdtemp(), 'u.json')
+        c = co_call(verdict={'line': '옛 문장 — 지난 전망을 넘김'}, api_card={'made_at': '2026-10-29T08:00+09:00'})
+        at = D.datetime(2026, 10, 29, 9, 0, tzinfo=D.timezone(D.timedelta(hours=9)))
+        events.log_updates({'companies': {}}, {'companies': {'AAA': c}}, p, at)
+        events.log_updates({'companies': {}}, {'companies': {'AAA': dict(c, ticker='AAA')}}, p, at)
+        c2 = copy.deepcopy(c); c2['verdict']['line'] = '새 문장'
+        events.log_updates({'companies': {'AAA': c}}, {'companies': {'AAA': c2}}, p, at + D.timedelta(days=1))
+        ev = [e for e in json.load(open(p))['events'] if e['t'] == 'AAA' and e['kind'] == 'call']
+        self.assertTrue(ev); self.assertEqual({e['line'] for e in ev}, {'새 문장'})
+        c3 = copy.deepcopy(c2); c3.update(fq='FY2026Q4', call_date='2027-01-28'); c3['verdict']['line'] = '다음 분기 문장'
+        events.log_updates({'companies': {'AAA': c2}}, {'companies': {'AAA': c3}}, p, at + D.timedelta(days=91))
+        ev = {e['fq']: e['line'] for e in json.load(open(p))['events'] if e['t'] == 'AAA' and e['kind'] == 'call'}
+        self.assertEqual(ev.get('FY2026Q3', '새 문장'), '새 문장'); self.assertEqual(ev['FY2026Q4'], '다음 분기 문장')   # 옛 분기 줄을 새 분기 문장으로 덮지 않음
+
     def test_legacy_without_tone_untouched(self):
         c = co_call(verdict={'tag': 'good', 'label': '좋아짐', 'line': '옛 문장', 'why': []})
         c.pop('_tone')
@@ -186,6 +221,29 @@ class Reaction(unittest.TestCase):
         S = lambda t, d: build.session_of(hub, led, t, d)[0]
         self.assertEqual([S('MU', '2026-12-17'), S('CVS', '2026-11-04'), S('CB', '2026-10-20'), S('NOW', '2026-10-28')], ['amc', 'bmo', 'amc', 'amc'])
         self.assertEqual([S('ETN', '2026-11-03'), S('PGR', '2026-10-14'), S('XX', '2026-12-18'), S('ZZ', '2026-12-18')], [None, None, None, None])
+
+    def test_session_sources(self):   # 발표된 줄(earnings_season)이 일정표를 덮고, 콜이 장 마감 전에 실제로 열렸으면 그쪽이 이긴다
+        hub, led = tempfile.mkdtemp(), tempfile.mkdtemp()
+        os.makedirs(os.path.join(hub, 'core', 'data')); os.makedirs(os.path.join(led, 'digest', 'calls'))
+        W = lambda name, rows: json.dump({'cols': ['date', 'symbol', 'hour'], 'rows': rows}, open(os.path.join(hub, 'core', 'data', name), 'w'))
+        W('earnings_cal_ahead.json', [['2026-11-17', 'WMT', 'amc'], ['2026-11-04', 'CVS', 'amc'], ['2026-11-18', 'TJX', 'amc']])
+        W('earnings_season.json', [['2026-11-17', 'WMT', 'bmo'], ['2026-11-19', 'DE', 'bmo']])
+        json.dump({'eq_meta': {'callDate': '2026-11-04T13:00:00+00:00'}}, open(os.path.join(led, 'digest', 'calls', '2026-11-04-CVS.json'), 'w'))
+        S = lambda t, d: build.session_of(hub, led, t, d)
+        self.assertEqual(S('WMT', '2026-11-17')[0], 'bmo')       # 발표된 줄이 앞날 일정표를 덮음
+        self.assertEqual(S('DE', '2026-11-19'), ('bmo', '발표 일정 자료'))
+        self.assertEqual(S('CVS', '2026-11-04')[0], 'bmo')       # 일정표는 amc라 적었지만 콜이 당일 아침에 열림
+        self.assertEqual(S('TJX', '2026-11-18')[0], 'amc')       # 콜 자료가 없으면 일정표 그대로
+        self.assertEqual(build.session_of(hub, None, 'DE', '2026-11-19')[0], 'bmo')   # 장부 없이도(서버 길)
+
+    def test_eastern_time(self):       # 시간대 자료 없이 계산 — 서머타임 경계
+        import datetime as D
+        U = lambda *a: D.datetime(*a, tzinfo=D.timezone.utc)
+        self.assertEqual(build._et(U(2026, 3, 8, 6, 59)).hour, 1)    # 3/8 둘째 일요일 02:00 전 — 겨울 시간(−5)
+        self.assertEqual(build._et(U(2026, 3, 8, 7, 0)).hour, 3)     # 그 뒤 — 여름 시간(−4)
+        self.assertEqual(build._et(U(2026, 11, 1, 5, 59)).hour, 1)   # 11/1 첫째 일요일 — 아직 여름 시간
+        self.assertEqual(build._et(U(2026, 11, 1, 6, 0)).hour, 1)    # 겨울 시간으로
+        self.assertEqual(build._et(U(2026, 12, 17, 21, 30)).hour, 16)
 
 
 class Flow(unittest.TestCase):
