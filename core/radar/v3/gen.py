@@ -51,6 +51,26 @@ MET = {  # 콜 카드 지표 → (한국어, 영어 약어)
     'revenue_growth_yoy': ('매출 성장률', 'Revenue YoY'), 'op_profit': ('영업이익', 'Operating profit'), 'ai_server': ('AI 서버 매출', 'AI server'), 'ai_orders_': ('AI 서버 주문', 'AI orders'),
     'postpaid_phone_net_adds': ('후불 휴대폰 순증', 'Postpaid net adds'), 'davinci_placements': ('다빈치 설치 대수', 'da Vinci placements'), 'ccb': ('소비자 금융 부문', 'CCB'), 'all_flash_array': ('올플래시 저장장치 매출', 'All-flash array'), 'inventory': ('재고', 'Inventory'), 'gross_margin': ('총이익률(회사 기준)', 'Non-GAAP GM'),
 }
+MET.update({  # 12/19 같은 지표의 다른 이름(콜마다 카드가 다르게 적음) — 정의가 같은 것만
+    'ai_server_backlog': MET['ai_backlog'], 'ai_server_orders': MET['ai_orders'], 'segment:google_cloud': MET['cloud'],
+    'remaining_performance_obligation': MET['rpo'], 'mcr': MET['medical_care_ratio'], 'normalized_ffo': MET['ffo_per_share'],
+    'segment:walmart_u.s._comp_sales': MET['walmart_us_comp'], 'gross_profit_growth': MET['gross_profit_yoy'],
+})
+MET.update({  # 12/19 핵심 숫자가 2개 이하이던 회사들의 콜 지표에 한국어 이름표(2분기 이상 나온 것만)
+    'segment:services': ('서비스 매출', 'Services'), 'segment:skyrizi': ('스카이리지 매출', 'Skyrizi'),
+    'segment:cgm': ('연속혈당측정기 매출 성장률', 'CGM growth'), 'segment:medical_devices': ('의료기기 매출 성장률', 'Medical Devices growth'),
+    'segment:semiconductor_systems': ('반도체 장비 매출', 'Semi Systems'), 'segment:repatha': ('레파타 매출', 'Repatha'),
+    'segment:royalty': ('로열티 매출', 'Royalty'), 'net_card_fees_growth': ('카드 연회비 성장률', 'Net card fees growth'),
+    'organic_base_fee_growth': ('유기적 기본 수수료 성장률', 'Organic base fee growth'), 'nii_ex_markets_yoy': ('순이자이익 증가율(시장 부문 제외)', 'NII ex-Markets'),
+    'segment:power_ebitda_margin': ('전력 부문 EBITDA 마진', 'Power EBITDA margin'), 'segment:electrification_equipment_backlog': ('전기화 장비 수주 잔고', 'Electrification backlog'),
+    'segment:hiv': ('HIV 치료제 매출', 'HIV'), 'segment:innovative_medicine': ('제약 부문 매출', 'Innovative Medicine'),
+    'gdv_growth': ('총결제금액 성장률', 'GDV growth'), 'cross_border_volume_growth': ('해외 결제 성장률', 'Cross-border growth'),
+    'segment:us_comp_sales': ('미국 기존점 성장', 'US comp sales'), 'segment:keytruda': ('키트루다 매출', 'Keytruda'),
+    'segment:qct_handset': ('휴대폰 칩 매출', 'QCT handset'), 'current_cloud_backlog_growth': ('클라우드 백로그 성장률', 'Current cloud backlog growth'),
+    'bank_loans': ('은행 대출 잔액', 'Bank loans'), 'segment:energy_gross_margin': ('에너지 부문 총이익률', 'Energy GM'),
+    'fsd_paid_customers': ('FSD 유료 고객', 'FSD paid customers'), 'segment:shop_ss_noi_growth': ('시니어 주거 동일점 순영업이익 성장', 'SHOP SS NOI growth'),
+    'rotce': ('유형자기자본이익률', 'ROTCE'), 'avg_deposits_yoy': ('평균 예금 증가율', 'Avg deposits growth'), 'volume_yoy': ('화물 물량 증가율', 'Volume growth'),
+})
 SKIP_MET = {'revenue', 'eps', 'rollbacks', 'nim_ex_trading_qoq', 'segment:cloud_external_revenue_yoy', 'op_income'}
 REL = {'customer': 'customer', 'supplier': 'supplier', 'partner': 'partner', 'competitor': 'rival', 'rival': 'rival'}
 
@@ -244,6 +264,18 @@ def ko_of(R, t):
     return c.get('ko') or NAMES.get(t) or t
 
 
+NO_CALL = {'BRK-A': '버크셔 해서웨이는 분기 실적 콜(어닝콜)을 열지 않는 회사입니다 — 회사 생각은 해마다 2월 주주 서한과 5월 주주총회 문답에서 나옵니다.'}
+_YFB = {}
+
+
+def YFB():
+    """core/radar/yf_fin.json 'by' — 한 번만 읽음."""
+    if 'by' not in _YFB:
+        p = os.path.join(HUB, 'core', 'radar', 'yf_fin.json')
+        _YFB['by'] = (json.load(open(p, encoding='utf-8')).get('by') or {}) if os.path.exists(p) else {}
+    return _YFB['by']
+
+
 def build(t, R, led, chains, web, K, XALL=None, EST=None):
     C = R['companies'][t]
     n = C.get('numbers') or {}
@@ -276,10 +308,14 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     Q = []
     for h, fq in zip(hist, fqs):
         x = xmap.get(h['end'], {})
+        if x.get('capex') is None and ccy == 'USD':   # SEC 표에 설비투자가 없으면 두 번째 출처(Yahoo 재무) 같은 분기(끝난 날 ±7일) — 12/19
+            yx = next((y for y in ((YFB().get(t) or {}).get('q') or []) if y.get('end') and abs((dt.date.fromisoformat(y['end']) - dt.date.fromisoformat(h['end'])).days) <= 7), None) if re.match(r'\d{4}-\d\d-\d\d$', h['end']) else None
+            if yx and yx.get('capex') is not None and ((YFB().get(t) or {}).get('ccy') or 'USD') == 'USD':
+                x = dict(x, capex=yx['capex'], _yf=True)
         q = {'fq': fq, 'lab': fq_lab(fq), 'end': h['end'], 'rev': nn(h.get('revenue'), 100), 'yoy': r1(h.get('yoy')),
              'gm': r1(h.get('gm')), 'om': r1(h.get('om')), 'eps': h.get('eps'),
              'ocf': nn(x.get('op_cash')), 'capex': nn(x.get('capex')), 'inv': nn(x.get('inventory')), 'ar': nn(x.get('receivables')),
-             'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd'))}
+             'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd')), 'yfc': bool(x.get('_yf'))}
         Q.append(q)
     byfq = {q['fq']: q for q in Q}
     for q in Q:   # 1년 전 성장률이 비면 같은 분기 1년 전(이름으로 찾음)에서
@@ -411,14 +447,28 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             u_ = next(iter({(x[2] or '') for x in met[m_].values()}), '%')
             if u_ == '%':
                 met[m_][C['fq']] = (C.get('call_date'), pv['non_gaap'], '%')
-    for m, per in sorted(met.items(), key=lambda kv: (-(C['fq'] in kv[1]), -len(kv[1]))):
-        if len(per) < 2 or len(kp) >= 4:
-            continue
+    def met_name(m):
         mk = m.lower().replace(' ', '_')
         mk2 = mk.replace('segment:', '')
-        got = MET.get(mk) or MET.get(mk2) or MET.get(mk2 + '_') or MET.get(m)
+        return MET.get(mk) or MET.get(mk2) or MET.get(mk2 + '_') or MET.get(m)
+    # 같은 지표가 콜마다 다른 이름(예: 'AI backlog' ↔ 'AI server backlog')으로 적혀도 한 줄로 — 12/19 '이번 분기 숫자 안 나옴' 오판 27곳
+    mg = {}
+    for m, per in met.items():
+        got = met_name(m)
         if not got:
             continue   # 한국어 이름이 없는 지표는 영어 원문을 그대로 내보내지 않는다(이름표를 MET에 더하면 나타남)
+        g_ = mg.setdefault(tuple(got), {})
+        for p_, x in per.items():
+            if p_ not in g_ or (x[0] or '') > (g_[p_][0] or ''):
+                g_[p_] = x
+    late = []   # 이번 분기 값이 없는 지표는 SEC 분기 표(설비투자·재고 등) 다음 자리로 — 12/19 '부족한 거 다 채워'
+    for got, per in mg.items():   # 콜에서 안 나온 이번 분기 순이익·잉여현금흐름은 SEC XBRL 분기 표(Q)로
+        qk = {'Net income': 'ni', 'FCF': 'fcf'}.get(got[1])
+        if qk and C['fq'] not in per and cur.get(qk) is not None and ccy == 'USD' and all((x[2] or '').upper() in ('USD_B', 'USD_M') for x in per.values()):
+            per[C['fq']] = (C.get('call_date'), cur[qk] / 10, 'USD_B')
+    for got, per in sorted(mg.items(), key=lambda kv: (-(C['fq'] in kv[1]), -len(kv[1]))):
+        if len(per) < 2 or len(kp) + len(late) >= 6:
+            continue
         nm, en = got
         units = {(x[2] or '') for x in per.values()}
         money = all(u.upper().endswith(('_B', '_M')) for u in units)
@@ -433,7 +483,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         uu = U if money else ('%' if u0 == '%' else u0)
         last = ser[-1][1]
         lastp = sorted(per)[-1]
-        kp.append({'id': 'm' + str(len(kp)), 'name': nm, 'en': en, 'v': f"{fm(last)}" if money else f"{last:g}", 'u': uu, 'ser': ser,
+        (kp if lastp == C['fq'] else late).append({'id': 'm' + str(len(kp) + len(late)), 'name': nm, 'en': en, 'v': f"{fm(last)}" if money else f"{last:g}", 'u': uu, 'ser': ser,
                    'sub': f"{fq_lab(lastp)} 값 · 어닝콜 {len(ser)}분기" + ('' if lastp == C['fq'] else ' · 이번 분기 숫자는 콜에서 안 나옴'), 'src': '어닝콜(회사 발표 숫자)', 'stale': lastp != C['fq']})
     for key, nm, en in (('rpo', '수주 잔고', 'RPO'), ('capex', '설비투자', 'CapEx'), ('inv', '재고', 'Inventory'), ('ocf', '영업현금흐름', 'OCF')):
         if len(kp) >= 4:
@@ -445,7 +495,10 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             lq = next(q for q in Q if q['lab'] == ser[-1][0])
             pq = ago(lq)
             kp.append({'id': key, 'name': nm, 'en': en, 'v': f"{fm(ser[-1][1])}", 'u': U, 'ser': ser[-6:],
-                       'sub': f"{ser[-1][0]} 기준" + (f" · 1년 전 {fm(pq[key])}" if pq and pq.get(key) is not None else ''), 'src': 'SEC XBRL'})
+                       'sub': f"{ser[-1][0]} 기준" + (f" · 1년 전 {fm(pq[key])}" if pq and pq.get(key) is not None else ''), 'src': 'SEC XBRL' + (' · 빈 분기는 Yahoo 재무' if key == 'capex' and any(q.get('yfc') for q in Q) else '')})
+    for k_ in late:
+        if len(kp) < 4:
+            kp.append(k_)
     # ── 3줄 ──
     kt, ktx = [], set()
     if cur.get('rev') is not None:
@@ -900,6 +953,23 @@ def r2(v):
     return None if v is None else round(v, 2)
 
 
+def yf_ref(y):
+    """Yahoo 재무(core/radar/yf_fin.json) 한 회사 → 오래된 순 분기 [{end, rev(억, 통화 그대로), yoy, gm, om}] — 대기 페이지 참고용."""
+    q = sorted([x for x in ((y or {}).get('q') or []) if x.get('end') and x.get('revenue')], key=lambda x: x['end'])
+    if len(q) < 2:
+        return None
+    by = {x['end'][:7]: x for x in q}
+    out = []
+    for x in q:
+        r = x['revenue']
+        p = by.get(f"{int(x['end'][:4]) - 1}{x['end'][4:7]}")
+        out.append({'end': x['end'], 'rev': round(r / 1e8, 1), 'ccy': (y or {}).get('ccy') or 'USD',
+                    'yoy': round((r / p['revenue'] - 1) * 100, 1) if p and p.get('revenue') else None,
+                    'gm': round(x['gross_profit'] / r * 100, 1) if x.get('gross_profit') is not None else None,
+                    'om': round(x['op_income'] / r * 100, 1) if x.get('op_income') is not None else None})
+    return out[-6:]
+
+
 def inside(path, root):
     a, b = os.path.realpath(path), os.path.realpath(root)
     return os.path.commonpath([a, b]) == b
@@ -926,6 +996,7 @@ def main():
     K = json.load(open(os.path.join(HERE, 'kpi.json'), encoding='utf-8'))
     XALL = json.load(open(os.path.join(a.ledger, 'radar', 'data', 'numbers.json'), encoding='utf-8'))
     EA = load_est(HUB)
+    YF = (json.load(open(os.path.join(HUB, 'core', 'radar', 'yf_fin.json'), encoding='utf-8')).get('by') or {}) if os.path.exists(os.path.join(HUB, 'core', 'radar', 'yf_fin.json')) else {}
     T = [t for t, c in R['companies'].items() if c.get('status') == 'reported' and c.get('fq') and (c.get('call_date') or '') >= a.since]
     PEND = [t for t, c in R['companies'].items() if not (c.get('status') == 'reported' and c.get('fq'))] if not a.since else []   # 12/17 석스님 "아직 실적 안난 것들도 형태를 다 통일"
     T += PEND
@@ -945,12 +1016,23 @@ def main():
                 D.update(fq=None, period='분기 숫자 대기', cur_fq=None, nfq=None, kt=[], res=[], kpi=[], Q=[], g_next=None,
                          pending={'why': C_.get('pending_why') or C_.get('none_why') or '분기 숫자를 아직 받지 못했습니다',
                                   'ref': {k: v for k, v in (C_.get('numbers') or {}).items() if k in ('rev_yoy', 'gm', 'op_margin', 'src')} or None})
+                yq = yf_ref(YF.get(t))   # 12/19 석스님 "부족한 거 다 채워" — 1순위 원천(SEC·보도자료)이 없을 때 두 번째 출처(Yahoo 재무) 분기 손익을 참고로
+                if yq:
+                    D['pending']['yq'] = yq
+                    last = yq[-1]
+                    if C_.get('status') == 'none' and last['end'] >= '2026-06-30':   # 상장 뒤 분기가 이미 있으면 '비상장 시절' 문구는 틀림
+                        D['pending']['why'] = f"상장 뒤 분기({last['end'][:7]}까지) 숫자가 1순위 원천(SEC·보도자료)에 아직 없어, 두 번째 출처(Yahoo 재무) 숫자를 참고로 보여 줍니다"
+                    rf = D['pending'].get('ref') or {}
+                    if rf.get('gm') is not None and last.get('gm') is not None and abs(rf['gm'] - last['gm']) > 10:
+                        D['pending']['gap'] = f"총이익률이 출처마다 다름(TOP100 {rf['gm']:.1f}% · Yahoo {last['gm']:.1f}%) — 회사 보도자료로 확정 전까지 매출만 믿을 만함"
             else:
                 est_c = pick_est(EA.get(t), R['companies'][t].get('call_date'))
                 D = build(t, R, a.ledger, chains, web, K, XALL, {t: est_c})
                 D['next'] = preview(D, NX.get(t), est_c, today)
                 if D['next'].get('date') and not D['next'].get('guess'):
                     D['next_date'] = D['next']['date']
+            if t in NO_CALL:
+                D['no_call'] = NO_CALL[t]
             if a.private:
                 add_private(D, a.ledger, a.private)
             json.dumps(D)
