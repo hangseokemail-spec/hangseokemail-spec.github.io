@@ -59,6 +59,7 @@ body.open .pim{visibility:hidden!important;pointer-events:none}
 /* 장소 핀 */
 .pp{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font:700 13px/30px var(--sans);text-align:center;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .22s var(--ease)}
 .pp:hover,.pp.on{transform:scale(1.25)}
+.dim{opacity:.22}.dim .pl{display:none!important}
 .pl{position:absolute;left:36px;top:7px;white-space:nowrap;font:700 12.5px/1.25 var(--sans);color:#1E1D1A;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none}
 .wp{width:26px;height:34px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .city{font:500 13px/1 var(--serif);color:#fff;letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none}
@@ -457,7 +458,7 @@ L.imageOverlay('map/korea.jpg',[[32.6,124.0],[38.9,131.2]],{className:'ov feathe
 L.imageOverlay('map/jeju.jpg',[[33.08,126.08],[33.64,127.02]],{className:'ov feather'}).addTo(map);
 const cityL=L.layerGroup().addTo(map);
 for(const [n,la,lo,z,cls] of CITIES){const m=L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:`<div class="city ${cls||''}">${n}</div>`,iconSize:null})});m._minz=z;cityL.addLayer(m)}
-const tripL=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:44,spiderfyOnMaxZoom:false,zoomToBoundsOnClick:true,
+const tripL=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:44,spiderfyOnMaxZoom:false,zoomToBoundsOnClick:true,onCrowd:ms=>openSheet('trips',ms.map(m=>m._tid)),
   iconCreateFunction:c=>L.divIcon({className:'pim',html:`<div class="cl">${c.getChildCount()}</div>`,iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
 const wishL=L.layerGroup().addTo(map);
 const placeL=L.layerGroup().addTo(map);
@@ -466,11 +467,11 @@ let tempL=L.layerGroup().addTo(map);
 
 function postit(t,i){
   const nm=t.tag||t.title;const [a,...b]=nm.split(' ');
-  return L.divIcon({className:'pim',iconSize:[22,34],iconAnchor:[11,34],html:`<div class="tp" style="--dl:${.08*i}s"><i class="hd"></i><i class="nd"></i><span>${esc(a)}</span></div>`});
+  return L.divIcon({className:'pim',iconSize:[22,34],iconAnchor:[11,34],html:`<div class="tp" style="--dl:${.08*Math.min(i,12)}s"><i class="hd"></i><i class="nd"></i><span>${esc(a)}</span></div>`});
 }
 function drawTrips(){
   tripL.clearLayers();
-  allTrips().forEach((t,i)=>{const mv=t.unsure&&Object.values(noteOf(t.id).moved||{})[0];const m=L.marker(mv||t.anchor,{icon:postit(t,i),riseOnHover:true,title:t.title});m.on('click',()=>openTrip(t.id));tripL.addLayer(m)});
+  allTrips().forEach((t,i)=>{const mv=t.unsure&&Object.values(noteOf(t.id).moved||{})[0];const m=L.marker(mv||t.anchor,{icon:postit(t,i),riseOnHover:true,title:t.title});m._tid=t.id;m.on('click',()=>openTrip(t.id));tripL.addLayer(m)});
 }
 function drawPlaces(){
   placeL.clearLayers();routeL.clearLayers();
@@ -479,7 +480,7 @@ function drawPlaces(){
       const c=DAYC[(d.n-1)%DAYC.length];const pts=[];
       d.stops.forEach((s,k)=>{const ll=llOf(t,s);pts.push(ll);
         const m=L.marker(ll,{icon:L.divIcon({className:'',iconSize:[30,46],iconAnchor:[15,46],html:`<div class="tack" style="--tl:${(hash(s.id)%15)-7}deg"><b>${k+1}</b><i></i></div><div class="pl">${esc(s.name)}</div>`}),riseOnHover:true});
-        m.on('click',()=>{openTrip(t.id,'days',s.id)});m._stop=s.id;placeL.addLayer(m)});
+        m.on('click',()=>{openTrip(t.id,'days',s.id)});m._stop=s.id;m._tid=t.id;placeL.addLayer(m)});
       if(pts.length>1){routeL.addLayer(L.polyline(pts,{color:'#000',weight:6,opacity:.18,lineCap:'round',interactive:false}));routeL.addLayer(L.polyline(pts,{color:c,weight:3,opacity:.9,dashArray:'2 8',lineCap:'round'}))}
     }
   }
@@ -500,6 +501,7 @@ function zoomRules(){
 }
 function declutter(){
   const z=map.getZoom(),kept=[];
+  placeL.eachLayer(m=>{const e=m.getElement();if(e)e.classList.toggle('dim',!!cur&&m._tid!==cur.id)});   /* 12/19 B: 여행을 열면 그 여행 압정만 또렷하게(앨범 여행 68개가 겹쳐 읽히지 않던 것) */
   $$('.pl').forEach(e=>{e.style.display=z>=10.3?'':'none'});
   if(z<10.3)return;
   $$('.pl').forEach(e=>{const r=e.getBoundingClientRect(),pin=e.previousElementSibling.getBoundingClientRect();
@@ -522,7 +524,7 @@ function openTrip(id,tab='over',stopId=null){
     else map.flyTo(pts[0]||t.anchor,10,{duration:1});
   },430);
 }
-function closeTrip(){document.body.classList.remove('open');cur=null;setTimeout(()=>map.invalidateSize(),430)}
+function closeTrip(){document.body.classList.remove('open');cur=null;declutter();setTimeout(()=>map.invalidateSize(),430)}
 $('#panel .x').onclick=closeTrip;
 
 function photosOf(t){return allStops(t).flatMap(s=>(s.ph||[]).map(f=>({src:f.includes('/')?f:P(f),name:s.name})))}
@@ -654,11 +656,11 @@ function openSheet(kind,focus){
 function closeSheet(keep){stopCar();document.body.classList.remove('sheet');sheetKind=null;$$('#tools .tb').forEach(b=>b.classList.remove('on'));if(!keep)setTimeout(()=>map.invalidateSize(),430)}
 $('#sheet .x2').onclick=()=>closeSheet();
 
-function sheetTrips(){
-  $('#shtitle').textContent='다녀온 여행';
-  $('#sbody').innerHTML=`<div class="field"><input id="q" type="search" placeholder="장소·지역·연도로 찾기 (예: 국수, 2024, 애월)" autocomplete="off"></div><div id="qres"></div>`+allTrips().slice().sort((a,b)=>b.start.localeCompare(a.start)).map(t=>`<div class="wl" style="cursor:pointer" data-open="${t.id}"><span class="dot" style="background:var(--butter);box-shadow:0 0 0 1px var(--fold)"></span><div><b>${esc(t.title)}</b><p>${fmtD(t.start)} · ${spanOf(t)} · ${esc(t.region)} · 장소 ${allStops(t).length}곳</p></div></div>`).join('')+
+function sheetTrips(focus){
+  $('#shtitle').textContent='다녀온 여행';const only=Array.isArray(focus)&&focus.length?new Set(focus):null;   /* 12/19 B: 지도 더미를 누르면 그 자리 여행만 */
+  $('#sbody').innerHTML=`<div class="field"><input id="q" type="search" placeholder="장소·지역·연도로 찾기 (예: 국수, 2024, 애월)" autocomplete="off"></div><div id="qres"></div>`+(only?`<p class="note">이 자리 여행 ${only.size}번 · <button class="note" data-allt style="text-decoration:underline">모두 보기</button></p>`:'')+allTrips().filter(t=>!only||only.has(t.id)).sort((a,b)=>b.start.localeCompare(a.start)).map(t=>`<div class="wl" style="cursor:pointer" data-open="${t.id}"><span class="dot" style="background:var(--butter);box-shadow:0 0 0 1px var(--fold)"></span><div><b>${esc(t.title)}</b><p>${fmtD(t.start)} · ${spanOf(t)} · ${esc(t.region)} · 장소 ${allStops(t).length}곳</p></div></div>`).join('')+
    `<p class="note" style="margin-top:16px">새 여행 사진은 구글 포토에서 자동으로 가져올 수 있게 준비하고 있습니다.</p>`;
-  $$('#sbody [data-open]').forEach(e=>e.onclick=()=>openTrip(e.dataset.open));
+  $$('#sbody [data-open]').forEach(e=>e.onclick=()=>openTrip(e.dataset.open));const at=$('#sbody [data-allt]');if(at)at.onclick=()=>sheetTrips();
   $('#q').oninput=()=>{const q=$('#q').value.trim().toLowerCase(),box=$('#qres');
     if(q.length<1){box.innerHTML='';return}
     const hits=[];for(const t of allTrips()){const ty=[t.title,t.region,t.start,t.tag||''].join(' ').toLowerCase();

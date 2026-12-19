@@ -75,7 +75,9 @@
         const lat=grp.reduce((s,g)=>s+g.m.ll.lat,0)/grp.length,lng=grp.reduce((s,g)=>s+g.m.ll.lng,0)/grp.length;
         const fake={getChildCount:()=>grp.length};
         const c=new Marker([lat,lng],{icon:this.o.iconCreateFunction?this.o.iconCreateFunction(fake):L.divIcon({html:String(grp.length)}),z:4});
-        c.on('click',()=>{const b=new Bounds(grp.map(g=>g.m.ll));this.map.flyToBounds(b,{padding:[80,80]})});
+        c.on('click',()=>{const b=new Bounds(grp.map(g=>g.m.ll));   /* 12/19 B: 같은 자리에 겹친 더미(사진으로 찾은 여행)는 더 확대해도 안 풀리니 목록으로 */
+          const la=grp.map(g=>g.m.ll.lat),lo=grp.map(g=>g.m.ll.lng),tiny=Math.max(...la)-Math.min(...la)<.002&&Math.max(...lo)-Math.min(...lo)<.002;
+          if(this.o.onCrowd&&(tiny||km.getLevel()<=2))return this.o.onCrowd(grp.map(g=>g.m));this.map.flyToBounds(b,{padding:[80,80]})});
         c._attach(km);this.extra.push(c);
       }
     }
