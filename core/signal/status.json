@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T22:00:17+09:00",
+ "updated": "2026-12-19T22:02:42+09:00",
  "letters": {
-  "core/b/inbox/20261219-1630-기기1년-사파리-보강.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T16:22:52+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7wuaoK6zToAwxAoP3"
-  },
   "core/b/inbox/20261219-1630-작업실-길9곳고침.md": {
    "app": "b",
    "status": "fired",
@@ -488,6 +482,12 @@
    "status": "fired",
    "at": "2026-12-19T22:00:17+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261219-2202-작업실-공간명세-house1-구현.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T22:02:42+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8gUAuiQCtzoWmX2LK"
   }
  }
 }
