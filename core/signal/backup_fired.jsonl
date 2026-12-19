@@ -125,3 +125,9 @@
 {"rel": "core/signal/hq/inbox/20261220-0726-b-결과.md", "at": "2026-12-20T07:33:05+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261213-0840-수신기판정-20261213-0806.md", "at": "2026-12-20T07:33:05+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0728-금융순환-B전용프로젝트-만들기.md", "at": "2026-12-20T07:33:05+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0730-ai-link-배포-3중길-표준.md", "at": "2026-12-20T07:37:55+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0730-B-AI연결관리-상설프로젝트.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0730-배포-3순위-집PC.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0730-알고리즘-전담-프로젝트-만들기.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0732-알고리즘-점검-2차-선정기억.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0733-알고리즘-점검-2차-추천가중.md", "at": "2026-12-20T07:37:55+09:00", "app": "b", "status": "fired", "http": 200}
