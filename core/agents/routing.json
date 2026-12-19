@@ -139,9 +139,9 @@
   "x_collect": {
    "what": "밤사이 X 업계 반응 수집([그록X] 05:20)",
    "primary": "grok",
-   "alt": "gpt",
+   "alt": "gpt:gpt-6.3-astra",
    "added": "2026-12-19 15:30 전략실",
-   "note": "그록 12/13~12/19 6회 '안 옴' — 06:40까지 없으면 같은 질문을 GPT 웹 조사(x.com 게시물 주소 필수)로 넘김, 그다음 뮤즈"
+   "note": "그록 12/13~12/19 6회 안 옴 — 06:40까지 없으면 order 순서(아스트라 → Neon → dot → 뮤즈 → 피클)로 넘김"
   }
  },
  "log": [
@@ -213,49 +213,73 @@
    "at": "2026-12-19 15:30",
    "by": "전략실",
    "what": "총동원·넘김 원칙 — handoff_rule·x_collect 추가(석스님 12/19 15:21~15:23)"
+  },
+  {
+   "at": "2026-12-19 15:36",
+   "by": "전략실",
+   "what": "넘김 순서 확정 — 아스트라 6.3 → 제미나이 Neon → dot → 뮤즈 → 피클(석스님 15:34)"
   }
  ],
  "new_model_rule": "새 모델이 나오면 맨 먼저 금융 판단 체계 구조 점검(core/criteria/CHARTER.md 6절 — 12/19 석스님 '새로운 모델이 나오면 제일 먼저 확인할 게 바로 이 시스템의 구조'), 그다음 새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B).",
  "handoff_rule": {
   "added": "2026-12-19 15:30 전략실",
   "what": "총동원·넘김 원칙(hq.md 공통 규칙 첫 줄) — 막히면 멈추지 않고 다음 줄로 일 자체를 넘김",
-  "claude_blocked": "클로드 자신의 안전·안정성 검사로 못 하는 영역 → 그 job의 alt(없으면 아래 agent_chain)로 일 자체를 넘기고 클로드는 손 뗌. 남을 해치거나 속이는 일만 예외",
+  "claude_blocked": "클로드 자신의 안전·안정성 검사로 못 하는 영역 → order 순서로 일 자체를 넘기고 클로드는 빠짐. 각 AI가 스스로 판단 — 클로드가 대신 판단해 끊지 않음",
   "agent_chain": {
    "muse": [
-    "pickle",
+    "gpt:gpt-6.3-astra",
+    "gemini:neon",
     "dot",
-    "gemini",
-    "gpt"
+    "pickle"
    ],
    "grok": [
-    "gpt",
+    "gpt:gpt-6.3-astra",
+    "gemini:neon",
+    "dot",
     "muse",
     "pickle"
    ],
    "vooy": [
-    "pickle",
+    "gpt:gpt-6.3-astra",
+    "gemini:neon",
     "dot",
-    "muse"
+    "muse",
+    "pickle"
    ],
    "dot": [
-    "pickle",
-    "muse"
+    "gpt:gpt-6.3-astra",
+    "gemini:neon",
+    "muse",
+    "pickle"
    ],
    "pickle": [
-    "muse",
+    "gpt:gpt-6.3-astra",
+    "gemini:neon",
     "dot",
-    "gpt"
+    "muse"
    ],
    "gemini": [
-    "gpt",
-    "claude_api:work"
+    "gpt:gpt-6.3-astra",
+    "dot",
+    "muse",
+    "pickle"
    ],
    "gpt": [
-    "gemini",
-    "claude_api:work"
+    "gemini:neon",
+    "dot",
+    "muse",
+    "pickle"
    ]
   },
   "wait_min": 30,
-  "private_rule": "비공개 일감(가족·건강·법률·보유)은 공개 허브 req로 보내지 않고 seoks-ledger command/<이름>/ 통로로만"
+  "private_rule": "비공개 일감(가족·건강·법률·보유)은 공개 허브 req로 보내지 않고 seoks-ledger command/<이름>/ 통로로만",
+  "order": [
+   "gpt:gpt-6.3-astra",
+   "gemini:neon",
+   "dot",
+   "muse",
+   "pickle"
+  ],
+  "order_note": "12/19 15:34 석스님 \"아스트라 6.3->제미나이 네온->dot->뮤즈->피클 순\""
  }
 }
