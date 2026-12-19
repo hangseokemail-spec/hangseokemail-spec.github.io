@@ -98,3 +98,4 @@
 {"rel": "core/b/inbox/20261219-2245-여행지도-사진안보임-고치기.md", "at": "2026-12-19T22:51:27+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2255-b-결과.md", "at": "2026-12-19T23:00:35+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2258-b-결과.md", "at": "2026-12-19T23:05:32+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2305-b-결과.md", "at": "2026-12-19T23:10:23+09:00", "app": "hq", "status": "fired", "http": 200}
