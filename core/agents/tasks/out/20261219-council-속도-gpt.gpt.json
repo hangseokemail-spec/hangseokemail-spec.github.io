@@ -1,0 +1,24 @@
+{
+ "id": "20261219-council-속도-gpt",
+ "to": "gpt",
+ "title": "대협의체 AI 시대 속도 — 설계석",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "job": "council_seats",
+ "seat": "gpt",
+ "started": "2026-12-19T12:33:16+09:00",
+ "finished": "2026-12-19T12:33:43+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "설계",
+  "sections": [],
+  "top3_changes_to_v1": [],
+  "status": "원문 확인 불가",
+  "reason": "지정된 주소와 깃허브 저장소, 게시 사이트에서 안건 전문을 열지 못했습니다. 원문을 끝까지 읽어야 한다는 조건에 따라 설계안과 1판 변경안을 임의로 작성하지 않았습니다.",
+  "required_input": "brief.md 파일을 첨부하거나 전문을 붙여 주세요."
+ }
+}
