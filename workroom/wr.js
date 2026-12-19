@@ -261,7 +261,10 @@ function fly(kind, x0, y0, x1, y1) {
    ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
 const kday = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
 const todayDone = () => (data?.events || []).filter(e => /^끝냄|끝남/.test(e.text || '') && kday(new Date(e.at)) === kday(new Date()));
-const waitMin = st => st.state === 'wait' ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
+const pipeW = st => st.state === 'wait' && st.why === '통로 멈춤';   // 서버 일감 통로 멈춤 — AI 잘못 아님, 경고 색 안 씀(12/19)
+const sn = st => pipeW(st) ? '통로 대기' : SNAME[st.state || 'off'];
+const sc = st => pipeW(st) ? 'c-rest' : COL[st.state || 'off'];
+const waitMin = st => st.state === 'wait' && !pipeW(st) ? Math.max(0, (Date.now() - new Date(st.since || st.last || Date.now())) / 60000) : -1;
 /* 12/19 석스님 "대기실 아스트라·네온은 왜 빡침?" — 답 기다림은 대기실의 보통 상태라 늘 차분한 ⏳(단계 1).
    ✋→💧→💢로 커지는 건 석스님 손이 필요한 막힘(ME_RE)만 */
 const meWait = st => st.state === 'wait' && ME_RE.test(`${st.waiting_on || ''} ${st.task || ''}`);
@@ -310,8 +313,9 @@ function syncClones(instant) {
   for (const c of REAL()) {
     if (!['work', 'meet', 'wait'].includes(c.st.state)) continue;
     (c.st.also || []).slice(0, 6).forEach(a => {
+      if (a.why === '통로 멈춤') return;   // 통로가 멈춰 줄 선 일은 분신 없이 한 명이 '외 n건'으로(12/19)
       const cid = c.m.id + '~' + (a.project || a.task || '').slice(0, 24);
-      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, model: a.model || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
+      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
       if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
       want[cid] = { c, st };
     });
@@ -351,12 +355,12 @@ function stLine(c, rich) {
   const kind = s === 'work' && st.kind && KNAME[st.kind] ? KNAME[st.kind] + ' · ' : '';
   const code = st.repo ? ` <code>${esc(st.repo)}${st.files?.length ? ' ' + esc(st.files[0]) : ''}</code>` : '';
   const task = st.task ? esc(st.task) : (s === 'sleep' ? '쉬면서 다음 일 기다림' : SNAME[s]);
-  return `<b>${esc(nmOf(c))}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
+  return `<b>${esc(nmOf(c))}</b><i class="${sc(st)}">${sn(st)}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function line(c, task, project, kind, since) {
   const s = c.st.state || 'off', k = c.m.clone ? '<em class="cl">동시</em>' : '';
-  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(nmOf(c))}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}</span></div>`;
+  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(nmOf(c))}</b><i class="${sc(c.st)}">${sn(c.st)}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}</span></div>`;
 }
 function card(id) {
   const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
@@ -406,6 +410,13 @@ function blockRows(all, steps) {
   const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
   const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: c.m.name, me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
   for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: chars[x.who]?.m.name || x.who || '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
+  // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
+  const pr = rows.filter(r => r.why === '통로 멈춤');
+  if (pr.length) {
+    const lo = data?.pipe?.last_out, hm = lo ? lo.slice(5, 10).replace('-', '/') + ' ' + lo.slice(11, 16) : '';
+    const n = data?.pipe?.waiting || pr.length;
+    rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 잘못 아님 — 서버 쪽 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 뒤로 결과 없음' : ''} · 살아나면 바로 돎`, t: pr.map(r => r.t).sort()[0] });
+  }
   rows.sort((a, b) => (b.me - a.me) || String(a.t).localeCompare(String(b.t)));
   const el = $('#blockband');
   if (el) {   // 12/18 석스님 "경고 문구는 보여 주되 내가 누르면 사라지게" — 누른 줄은 이 기기에서 숨김, 새 막힘은 다시 뜸
@@ -441,7 +452,7 @@ function renderSide() {
     ['w', cnt(c => ['work', 'deliver'].includes(c.st.state)), '일 중'],
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
-    ['x', band.length, longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
+    ['x', band.length, band.length && band.every(r => r.who === 'pipe') ? '통로 대기' : longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
     ['d', `${done}/${steps.length}`, tab === 'all' ? '일감 끝' : '끝'],
   ].map(([k, n, t]) => `<div class="num ${k}${String(n).length > 4 ? ' long' : ''}${k === 'x' && longW >= 20 ? ' alarm' : ''}"><b>${n}</b><span>${t}</span></div>`).join('');
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
@@ -506,7 +517,7 @@ function renderMon() {
     const st = c.st, s = st.state || 'off', pj = P.find(p => p.name === st.project);
     const steps = pj ? pj.steps.slice(-7).map(x => `<span class="${x.s}">${esc(x.t)}${x.who && chars[x.who] ? ' — ' + esc(chars[x.who].m.name) : ''}</span>`).join('') : '';
     return `<div class="mrow${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="border-left:5px solid ${mcol(c.m.id)}">
-      <div class="mh">${av(c.m)}<div><div class="nm">${esc(c.el.querySelector('.tag').textContent || c.m.name)}</div><div class="ac">${esc(c.m.acct)} · ${esc(c.m.tier)} 등급</div></div><span class="stc ${COL[s]}">${SNAME[s]}</span></div>
+      <div class="mh">${av(c.m)}<div><div class="nm">${esc(c.el.querySelector('.tag').textContent || c.m.name)}</div><div class="ac">${esc(c.m.acct)} · ${esc(c.m.tier)} 등급</div></div><span class="stc ${sc(c.st)}">${sn(c.st)}</span></div>
       <div class="tk">${esc(st.task || (s === 'sleep' ? '쉬면서 다음 일을 기다립니다' : '지금 맡은 일이 없습니다'))}</div>
       <dl class="kv">
         ${st.project ? `<dt>프로젝트</dt><dd>${esc(st.project)}</dd>` : ''}
@@ -893,8 +904,8 @@ function renderBar() {
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
     const g = all.filter(c => c.m.team === k); if (!g.length) return '';
-    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait').length;
-    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(c.m.name)} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}</span>`;
+    const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
+    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(c.m.name)} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
   }).join('');
 }
 // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림

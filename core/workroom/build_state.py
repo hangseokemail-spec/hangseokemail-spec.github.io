@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 KST = timezone(timedelta(hours=9))
 NOW = datetime.now(KST)
 STUCK_DROP_H = 6           # 받은 지 이만큼 지나도 답 없는 일감은 '못 끝냄'으로 끝 칸(경고 띠에서 내림)
+PIPE_DOWN_MIN = 60          # 통로 전체가 이만큼 결과를 못 내면 '통로 멈춤'(AI 탓 아님)
 STUCK_GRACE_MIN = 10        # 일감 시한을 넘긴 뒤 '멈춤 의심'까지 여유(분) — 오르카 stuck_timeout
 SLOW_CHANNEL_H = 4          # 그록봇 판·뮤즈처럼 사람이 깨우는 통로의 '무소식' 기준(시간)
 STUCK_PAT = re.compile(r'로그인|login|auth|401|403|permission|권한|rclone|quota|한도|rate.?limit', re.I)   # 오르카 stuck_text_patterns
@@ -56,7 +57,7 @@ def git_time(hub, path):
     if hub not in SHALLOW:   # 얕은 복제는 모든 파일 시각이 '받은 때'라 믿지 않는다
         r = subprocess.run(['git', '-C', hub, 'rev-parse', '--is-shallow-repository'], capture_output=True, text=True)
         SHALLOW[hub] = r.stdout.strip() == 'true'
-    if SHALLOW[hub]:
+    if SHALLOW[hub] and not os.environ.get('WORKROOM_TRUST_SHALLOW'):   # 시험용: 충분히 받아 둔 얕은 복제
         return None
     try:
         t = subprocess.run(['git', '-C', hub, 'log', '-1', '--format=%cI', '--', path], capture_output=True, text=True, timeout=20).stdout.strip()
@@ -173,11 +174,54 @@ def main():
         m = re.match(r'(.+)\.(gpt|gemini|claude)\.err\.json$', b)   # 실패도 끝난 것(12/18 네온이 몇 시간 '일하는 중'으로 남던 탓)
         if m:
             outs.setdefault((m.group(1), m.group(2)), f)
+    # 12/19 석스님 "안 멈췄는데 왜 멈췄다고 나오나 — 근원적 대책": 일감 하나하나를 그 AI의 '멈춤'으로 몰지 않는다.
+    # 통로 전체가 결과를 안 내면(마지막 결과가 PIPE_DOWN_MIN분 넘게 전이고 그 뒤 받은 일감이 남아 있으면) 그건 서버 통로 멈춤 —
+    # AI마다 '대기실·통로 멈춤'으로 한 줄, 일감은 '진행'(남은 일)으로 둔다. 진짜 한 일감만 늦을 때만 '멈춤 의심'.
+    last_out = None   # 통로가 마지막으로 결과를 낸 시각 — git log 한 번으로(파일마다 부르면 느림)
+    if outs and (not SHALLOW.get(hub) or os.environ.get('WORKROOM_TRUST_SHALLOW')) and git_time(hub, os.path.relpath(T, hub)) is not None:
+        try:
+            lg = subprocess.run(['git', '-C', hub, 'log', '-200', '--name-only', '--format=@%cI', '--', os.path.relpath(os.path.join(T, 'out'), hub)],
+                                capture_output=True, text=True, timeout=20).stdout
+            names, cur = {os.path.relpath(f, hub) for f in outs.values()}, None
+            for ln in lg.splitlines():
+                if ln.startswith('@'):
+                    cur = ln[1:]
+                elif ln.strip() in names and cur:
+                    last_out = datetime.fromisoformat(cur).astimezone(KST)
+                    break
+        except Exception:  # noqa: BLE001
+            last_out = None
+    if last_out is None:
+        try:
+            last_out = max(datetime.fromtimestamp(os.path.getmtime(f), KST) for f in outs.values()) if outs else None
+        except ValueError:
+            last_out = None
+    pipe = {'last_out': last_out.isoformat(timespec='minutes') if last_out else None, 'down': False, 'waiting': 0}
+
+    def t_of(f, r, rid):
+        # 받은 시각: 일감의 made(분까지) > 요청 파일 커밋 시각 > 이름 앞 날짜(자정 — 무소식 계산이 틀려 화면에서 바로 휴게실로 가던 원인, 12/19)
+        return parse_t(r.get('made')) or git_time(hub, os.path.relpath(f, hub)) or date_of_id(rid)
+
+    TASKS = sorted(glob.glob(os.path.join(T, 'req', '*.json')))
+    # 통로 멈춤 판정을 먼저 한 번에: 마지막 결과 뒤에 받은 일감 중 시한+여유를 넘긴 것이 있고, 결과가 PIPE_DOWN_MIN분 넘게 하나도 없으면
+    # 통로 전체가 멈춘 것. 그때는 그 뒤에 받은 일감 모두(방금 받은 것까지)를 '통로 멈춤 — 대기'로 본다. 일하는 척(work)으로 두지 않는다.
+    if last_out and NOW - last_out > timedelta(minutes=PIPE_DOWN_MIN):
+        for f in TASKS:
+            r = load(f) or {}
+            rid = r.get('id') or os.path.basename(f)[:-5]
+            tos = r.get('to') if isinstance(r.get('to'), list) else [r.get('to')]
+            for to in tos:
+                if str(to) not in ('gpt', 'gemini') or outs.get((rid, str(to))):
+                    continue
+                t = t_of(f, r, rid)
+                if t and not (t.hour == 0 and t.minute == 0) and t > last_out and NOW - t > timedelta(minutes=int(r.get('timeout_min') or 30) + STUCK_GRACE_MIN):
+                    pipe['down'] = True
+    waits = {}
+
     def one_task(f, r, rid, mid):
         title = (r.get('title') or rid).strip()
         done_f = outs.get((rid, {'astra': 'gpt', 'gem': 'gemini'}[mid]))
-        # 받은 시각: 일감의 made(분까지) > 요청 파일 커밋 시각 > 이름 앞 날짜(자정 — 무소식 계산이 틀려 화면에서 바로 휴게실로 가던 원인, 12/19)
-        t_req = parse_t(r.get('made')) or git_time(hub, os.path.relpath(f, hub)) or date_of_id(rid)
+        t_req = t_of(f, r, rid)
         t_done = None
         if done_f:
             d = load(done_f) if done_f.endswith('.json') else None
@@ -196,7 +240,14 @@ def main():
             if t_req and not stale and NOW - t_req > timedelta(hours=STUCK_DROP_H):   # 오래 묵은 멈춤은 경고에서 내림(12/19 석스님 '21시간째' 정리)
                 p['steps'][-1].update(s='done', t='못 끝냄(%d시간 넘게 무소식) — ' % STUCK_DROP_H + title)
                 return
-            if t_req and not stale and NOW - t_req > timedelta(minutes=tmo + STUCK_GRACE_MIN):   # 오르카 stuck_timeout — 시한+10분(12/18 협의체, 옛 ×3)
+            if stale and t_req.date() < NOW.date():   # 날짜만 아는 지난 일감 — 언제까지나 '일하는 중'으로 남던 것(12/19)
+                p['steps'][-1].update(s='done', t='못 끝냄(받은 시각 모름, 지난날) — ' + title)
+                return
+            if pipe['down'] and t_req and not stale and t_req > last_out:
+                pipe['waiting'] += 1   # AI 잘못 아님 — 통로가 살아나면 바로 돈다. 단계는 '진행'(남은 일)으로 둔다
+                waits.setdefault(mid, []).append({'task': title, 'project': pname, 'kind': kind_of(rid + title), 't': t_req, 'rid': rid,
+                                                  'model': str(r.get('model') or ('gpt' if mid == 'astra' else 'gemini'))[:40]})
+            elif t_req and not stale and NOW - t_req > timedelta(minutes=tmo + STUCK_GRACE_MIN):   # 오르카 stuck_timeout — 시한+10분(12/18 협의체, 옛 ×3)
                 p['steps'][-1]['s'] = 'stuck'
                 over = int((NOW - t_req).total_seconds() // 60) - tmo
                 busy(mid, {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'why': '멈춤 의심',
@@ -218,7 +269,6 @@ def main():
         if t_done and t_done >= since:
             events.append({'at': t_done.isoformat(timespec='minutes'), 'who': mid, 'text': ('실패 — ' if failed else '끝냄 — ') + title})
 
-    TASKS = sorted(glob.glob(os.path.join(T, 'req', '*.json')))
     for f in TASKS:
         r = load(f) or {}
         rid = r.get('id') or os.path.basename(f)[:-5]
@@ -228,6 +278,16 @@ def main():
             if mid:
                 one_task(f, r, rid, mid)
 
+
+    for mid, ws in waits.items():   # 통로 멈춤: AI마다 한 줄(대기실 ⏳), 받은 일감은 also로
+        ws.sort(key=lambda w: w['t'])
+        w0 = ws[-1]
+        rec = {'state': 'wait', 'kind': w0['kind'], 'task': w0['task'] + (' 외 %d건' % (len(ws) - 1) if len(ws) > 1 else ''), 'project': w0['project'],
+               'why': '통로 멈춤', 'waiting_on': '서버 일감 통로가 %s 뒤로 결과를 하나도 못 냄 — 이 AI 잘못 아님, 통로가 살아나면 받은 %d건이 바로 돎' % (last_out.strftime('%m/%d %H:%M'), len(ws)),
+               'since': ws[0]['t'].isoformat(timespec='minutes'), 'src': '일감 통로 — 서버 쪽 멈춤', 'rid': w0['rid'], '_t': NOW, 'model': w0['model'],
+               'also': [{'state': 'wait', 'kind': w['kind'], 'task': w['task'], 'project': w['project'], 'since': w['t'].isoformat(timespec='minutes'), 'model': w['model'], 'why': '통로 멈춤'} for w in ws[:-1]][-5:]}
+        members[mid] = rec
+        works.pop(mid, None)
 
     for mid, ws in works.items():
         m = members.get(mid)
@@ -357,7 +417,7 @@ def main():
                      key=lambda b: b['since'] or '')
     state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()), 'blocked': blocked,
              'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
-             'projects': plist, 'members': members, 'events': events[:30], 'join': join}
+             'projects': plist, 'members': members, 'events': events[:30], 'join': join, 'pipe': pipe}
     body = json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True)
     old = load(out, {}) or {}
     old.pop('updated', None)
