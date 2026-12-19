@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T21:04:51+09:00",
+ "updated": "2026-12-19T21:16:16+09:00",
  "letters": {
-  "core/signal/travel/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "travel",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
-  "core/signal/videdit/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "videdit",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
   "core/signal/work-auto/inbox/20261219-1615-hq-공지-일나누기.md": {
    "app": "work-auto",
    "status": "next-regular",
@@ -486,6 +476,19 @@
    "status": "next-regular",
    "at": "2026-12-19T21:04:51+09:00",
    "note": "'실행: API' — 서버 API 실행기 몫"
+  },
+  "core/signal/hq/inbox/20261219-2116-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T21:16:16+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/b/inbox/20261219-2115-기기1년-앱저장소-2차.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T21:16:16+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7oKebU4k6XRkWdZh2"
   }
  }
 }
