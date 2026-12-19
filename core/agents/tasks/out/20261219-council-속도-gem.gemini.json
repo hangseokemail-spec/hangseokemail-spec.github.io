@@ -1,0 +1,212 @@
+{
+ "id": "20261219-council-속도-gem",
+ "to": "gemini",
+ "title": "대협의체 AI 시대 속도 — 근거석",
+ "model": "agy:gemini-4-neon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "council",
+ "job": "council_seats",
+ "seat": "gemini:neon",
+ "started": "2026-12-19T12:43:46+09:00",
+ "finished": "2026-12-19T12:50:19+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "근거",
+  "evidence": [
+   {
+    "claim": "시가총액 하위 20% 초소형주를 제외한 미국 대형·중형주에서 애널리스트 이익 서프라이즈 기반 실적 뒤 표류(PEAD)는 2006년 이후 사실상 소멸했고 실적 발표 당일 가격 반영 폭이 수배 확대되었으며, 초소형주 표류도 2016~2019년 무렵 사라졌다(2023~2026년 PEAD 축소 논쟁의 기준 연구).",
+    "source": "Charles Martineau, 'Rest in Peace Post-Earnings Announcement Drift', Critical Finance Review Vol. 11 No. 3-4",
+    "date": "2022-08",
+    "url": "https://doi.org/10.1561/104.00000122",
+    "strength": "강함"
+   },
+   {
+    "claim": "전통적 수치 서프라이즈(SUE) 기반 PEAD는 크게 축소되었으나 실적 발표문·어닝콜 텍스트에서 추출한 비정형 정보 기반 표류(PEAD.txt)는 잔존했다. 다만 이는 LLM이 텍스트를 실시간 해석하기 직전 국면으로, 텍스트 해석 자동화 확산에 따라 잔여 표류마저 빠르게 압축될 여지를 보여준다[추정].",
+    "source": "Vitaly Meursault, Pierre Jinghong Liang, Bryan R. Routledge & Madeline Marco Scanlon, 'PEAD.txt: Post-Earnings-Announcement Drift Using Text', Journal of Financial and Quantitative Analysis Vol. 58 No. 6",
+    "date": "2023-09",
+    "url": "https://doi.org/10.1017/S0022109022001181",
+    "strength": "강함"
+   },
+   {
+    "claim": "단기 추세추종(모멘텀) 전략의 수익성 붕괴를 미시구조로 분석한 결과, 틱 크기가 작은 고유동성 종목·계약에서는 고빈도 마켓메이커(HFT)가 예측 가능한 단기 방향성 주문 앞에서 유동성을 회수하면서 단기 모멘텀의 자기강화 고리가 끊어졌고(장기 추세는 유지), 단기 추세 수명이 구조적으로 짧아졌음을 실증했다.",
+    "source": "Jutta G. Kurth, Zoltan Eisler, Adam Rej & Jean-Philippe Bouchaud (CFM), 'Is Trend Still Your Friend? A Microstructural Account of the Demise of Short-Term Trend-Following'",
+    "date": "2026-07-02",
+    "url": "https://arxiv.org/abs/2607.01550",
+    "strength": "강함"
+   },
+   {
+    "claim": "AI 매매 도입이 확산될수록 신호 쏠림·자기파괴적 신호 침식·레드퀸 경쟁의 세 경로가 겹쳐 거래 가능 신호의 반감기가 AI 도입률에 대해 볼록 감소(convex-decreasing)한다는 '알파 반감기 정리'를 도출했고, AI 펀드 간 수익률 분산 축소와 동조화 급락 취약성을 시뮬레이션으로 제시했다.",
+    "source": "Shuchen Meng & Xupeng Chen, 'AI-Driven Alpha Decay: Algorithmic Homogenization, Reflexive Signal Erosion, and the Paradox of Intelligent Markets' (arXiv:2605.23905)",
+    "date": "2026-03-23",
+    "url": "https://arxiv.org/abs/2605.23905",
+    "strength": "중간(이론·시뮬레이션)"
+   },
+   {
+    "claim": "2026년 상반기 AI 테마 주도의 강한 모멘텀 쏠림 이후, 주식 시장 전체가 상승하는 환경에서도 모멘텀 팩터가 월간 성과 기준 최근 100년 하위 1%에 해당하는 급격한 반전·언와인드를 겪었고 퀄리티·밸류 팩터가 정반대로 급반등해 쏠림 뒤 반전 속도가 극단화되었음을 보고했다.",
+    "source": "J.P. Morgan Asset Management, 'Factor Views 4Q 2026'",
+    "date": "2026-Q4",
+    "url": "https://am.jpmorgan.com/global/en/insights/portfolio-insights/factor-views-4q-2026",
+    "strength": "강함"
+   },
+   {
+    "claim": "AI 설비투자 주도로 직전 9개월 모멘텀 상위 5분위 종목의 상대성과가 1988년 이후 상위 5% 극단에 도달하고 중앙값 후행 PER 35.3배(S&P 500 중앙값 대비 44% 프리미엄, 1994년 이후 상위 10분위)로 쏠리면서 퀄리티 팩터가 하위 10%로 밀렸고, 과밀 모멘텀의 조기 피로와 급반전 취약성이 커졌음을 지적했다.",
+    "source": "Morgan Stanley Wealth Management Global Investment Office, 'When Momentum Crowds Out Quality'",
+    "date": "2026-07-10",
+    "url": "https://www.morganstanley.com/ideas/momentum-crowds-out-quality",
+    "strength": "중간(업계 전략 보고)"
+   },
+   {
+    "claim": "S&P 500 지수(SPX) 옵션 중 당일만기(0DTE) 거래량이 2025년 연간 일평균 230만 계약으로 전체 SPX 옵션 거래량의 59%를 차지했다.",
+    "source": "Cboe Global Markets, 'Cboe Global Markets Reports Trading Volume for December and Full Year 2025'",
+    "date": "2026-01-06",
+    "url": "https://ir.cboe.com/news-and-events/2026/01-06-2026",
+    "strength": "강함"
+   },
+   {
+    "claim": "SPX 옵션 중 0DTE 비중이 2026년 7월 월간 사상 최고치인 66.2%까지 확대되어, 장중 수 시간 내 가격 발견과 옵션 헤지 수급 집중이 구조적 주류로 자리잡았음을 확인했다.",
+    "source": "Cboe Global Markets, 'Cboe Global Markets Reports Trading Volume for July 2026'",
+    "date": "2026-08-05",
+    "url": "https://ir.cboe.com/news-and-events/2026/08-05-2026",
+    "strength": "강함"
+   },
+   {
+    "claim": "개인 투자자의 S&P 500 옵션 거래량 중 75% 이상이 0DTE에 집중되어 있으며, 단일 방향·고내재변동성 추격 거래 특성상 단기 수급 쏠림을 키우는 한편 개인 전체로는 일평균 수십만 달러 규모 순손실을 기록하고 있음을 실증했다.",
+    "source": "Heiner Beckmeyer, Nicole Branger & Leander Gayda, 'Retail Traders Love 0DTE Options... But Should They?' (SSRN 4404704)",
+    "date": "2023-03-30",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4404704",
+    "strength": "강함"
+   },
+   {
+    "claim": "[반증·뉘앙스] 0DTE 시장조성자(MM)의 순감마 재고는 평균적으로 양(+)이어서 평상시 장중 실현변동성을 오히려 억제하는 경향이 있으며, 0DTE가 상시 폭주를 유발하기보다 주요 거시·이벤트 충격으로 딜러 감마가 반전되는 구간에서 비선형 급변을 증폭시키는 구조임을 밝혔다.",
+    "source": "Greg Adams, Chukwuma Dim, Bjørn Eraker, Jean-Sébastien Fontaine, Chayawat Ornthanalai & Grigory Vilkov, 'Do S&P 500 Options Increase Market Volatility? Evidence from 0DTEs' (SSRN 5641974, 구 SSRN 4692190 통합·개정)",
+    "date": "2024-01",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5641974",
+    "strength": "강함"
+   },
+   {
+    "claim": "미국 주식 전체 거래량에서 개인 투자자가 차지하는 비중이 과거 장기 평균 약 10%에서 최근 3년간 약 18% 수준(2024년 기준 17.9%)으로 구조적으로 상향 안착했다.",
+    "source": "SIFMA Insights, 'Equity Market Structure Compendium'",
+    "date": "2025-02-26",
+    "url": "https://www.sifma.org/resources/research/equity-market-structure-compendium/",
+    "strength": "강함"
+   },
+   {
+    "claim": "2021년 10월~2024년 5월 표본 외 기업 뉴스 헤드라인 159,000건 이상을 검증한 결과, GPT-4는 뉴스 직후 초기 가격 반응 방향에서 약 90% 포트폴리오-일 적중률을 보였고 거래 가능한 잔여 표류 예측력은 주로 1~2거래일 단기 구간(소형주·악재 중심)에 집중되었다.",
+    "source": "Alejandro Lopez-Lira & Yuehua Tang, 'Can ChatGPT Forecast Stock Price Movements? Return Predictability and Large Language Models' (arXiv:2304.07619 / Journal of Financial Economics)",
+    "date": "2023-04-15",
+    "url": "https://arxiv.org/abs/2304.07619",
+    "strength": "강함"
+   },
+   {
+    "claim": "LLM으로 산출한 뉴스 감성 점수는 즉각적 시장 반응과 단기 수익률 표류를 유의하게 예측하지만, 시장 전반에 LLM 정보 처리 속도가 확산될수록 해당 신호의 예측력과 전략 초과수익이 빠르게 감쇠함을 보고해 AI 뉴스 처리가 가격 반영 속도를 높임을 시사했다.",
+    "source": "Yifei Chen, Bryan Kelly & Dacheng Xiu, 'Expected Returns and Large Language Models' (SSRN 4416687 / arXiv:2612.17923)",
+    "date": "2026-02",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4416687",
+    "strength": "강함"
+   },
+   {
+    "claim": "ChatGPT 출시 이후 생성형 AI·LLM 역량을 적극 도입한 헤지펀드가 비도입 펀드 대비 연환산 2~4% 더 높은 비정상 수익률을 기록했으며, 초과성과가 뉴스·실적 등 비정형 기업 데이터의 고속 분석에서 비롯됨을 실증해 기관 매매의 AI 속도 경쟁을 확인했다.",
+    "source": "Jinfei Sheng, Zheng Sun, Baozhong Yang & Alan L. Zhang, 'Generative AI and Asset Management', The Review of Financial Studies",
+    "date": "2026-05",
+    "url": "https://doi.org/10.1093/rfs/hhag050",
+    "strength": "강함"
+   },
+   {
+    "claim": "기관 트레이더 설문에서 43%가 향후 3년 매매에 가장 큰 영향을 미칠 기술 1위로 생성형 AI를 꼽았고(신설 항목 즉시 1위), 사상 처음으로 '금융시장 기술 발전'이 '유동성 접근성'을 제치고 최대 시장구조 현안으로 올라섰으며 전자매매 확대 전망은 100%였다.",
+    "source": "J.P. Morgan Markets, '2026 e-Trading Edit' (제10회 연례 전자매매 설문)",
+    "date": "2026-01",
+    "url": "https://markets.jpmorgan.com/discover-more/e-trading-survey-report",
+    "strength": "강함"
+   },
+   {
+    "claim": "AI·기계학습 기반 매매가 뉴스·대체데이터·거시발표의 가격 반영 지연시간을 극단적으로 단축하는 반면, 유사한 모델·데이터·리스크 규칙을 공유하는 알고리즘이 충격 시 동시 매도와 유동성 철수를 유발해 장중 변동성과 급락 속도를 증폭할 위험을 경고했다.",
+    "source": "IMF, 'Global Financial Stability Report, Chapter 3: Advances in Artificial Intelligence: Implications for Capital Market Activities' 및 BIS, 'Annual Economic Report 2024, Chapter III'",
+    "date": "2024-10-22",
+    "url": "https://www.imf.org/en/Publications/GFSR/Issues/2024/10/22/global-financial-stability-report-october-2024",
+    "strength": "강함"
+   },
+   {
+    "claim": "AI 기반 알고리즘 가격 결정과 자동화 모델이 거시·시장 충격에 대한 가격 조정 속도를 높이는 동시에, 다수 참여자가 동일한 신호에 동조 반응할 때 투기적 쏠림과 유동성 경색이 급격히 확대될 수 있음을 지적했다.",
+    "source": "Bank for International Settlements (BIS), 'Annual Economic Report 2024, Chapter III: Artificial intelligence and the economy: implications for central banks'",
+    "date": "2024-06-30",
+    "url": "https://www.bis.org/publ/arpdf/ar2024e3.htm",
+    "strength": "강함"
+   }
+  ],
+  "indicators": [
+   {
+    "name": "단기 변동성 기간구조 비율 (VIX9D/VIX 및 VIX/VIX3M)",
+    "how": "매일 장마감 기준 ^VIX9D÷^VIX와 ^VIX÷^VIX3M을 계산한다. VIX9D/VIX > 1.05 또는 VIX/VIX3M > 1.00(백워데이션 진입)이면 덜기·신규 사기 축소 신호, 1.10 이상 급등 뒤 1.00 하향 돌파(콘탱고 복귀 첫날)를 급락 뒤 사기 초동 신호로 판정한다.",
+    "source": "Cboe Global Markets 무료 지수 (Yahoo Finance / FRED: ^VIX9D, ^VIX, ^VIX3M)",
+    "lead": "급락 경고 1~3거래일 선행, 급락 뒤 반등 초동 0~2거래일 선행 [추정]",
+    "why": "0DTE·단기 옵션 헤지 수요가 20일 실현변동성(후행)보다 9일 만기 내재변동성에 즉각 반영되므로, 변동성 국면 전환과 딜러 감마 악화를 한 걸음 먼저 잡을 수 있다."
+   },
+   {
+    "name": "테마 내부 시장 폭 급반전 (테마 브레드스 스러스트 및 다이버전스)",
+    "how": "주요 테마별(반도체·AI인프라·소프트웨어·헬스케어 등) 구성종목 중 당일 상승 비율과 10일 이동평균 상회 비율을 매일 집계한다. 상승 비율이 30% 미만에서 1~2거래일 내 70% 이상으로 급반전하면 테마 자금 유입(사기 발동), 테마 ETF는 고점권인데 10일선 상회 종목 비율이 50% 미만으로 꺾이면 덜기 신호로 본다.",
+    "source": "Yahoo Finance / Stooq 무료 일별 OHLCV + 운용사 무료 공개 테마 ETF 구성종목 표(VanEck·iShares·SPDR 등)",
+    "lead": "테마 추세 전환 1~4거래일 선행 [추정]",
+    "why": "2026년 들어 반등 핵심 구간이 3~5거래일로 짧아진 환경에서, 이틀 종가 확인을 기다리는 대신 테마 전반의 동시 매수 확산 여부로 진짜 자금 유입과 단발 가짜 반등을 당일 가려낸다."
+   },
+   {
+    "name": "테마 상대강도(RS) 5일/20일 가속도 (단기 순환매 기울기)",
+    "how": "각 테마 ETF÷시장 벤치마크(SPY) 종가 비율(RS)의 5거래일 변화율에서 20거래일 변화율을 뺀 가속도를 매일 산출한다. RS 20일 하위권에서 5일 변화율이 양(+) 전환하며 거래대금 1.5배 이상 동반 시 사기 후보 발동, 상위 10% 과열 테마에서 RS 5일 기울기가 음(-) 급반전하고 이틀 연속 벤치마크 대비 부진 시 덜기 발동.",
+    "source": "Yahoo Finance / Stooq 무료 일별 종가·거래량 데이터",
+    "lead": "테마 간 순환매 및 모멘텀 언와인드 1~5거래일 선행 [추정]",
+    "why": "모멘텀 반감기가 압축되고 급반전이 잦아진 시장에서 6~12개월 RS는 뒷북 위험이 크므로, 5일/20일 상대강도 기울기 변화로 자금 이동의 초입과 이탈 초입을 포착한다."
+   },
+   {
+    "name": "FINRA 일별 공매도 거래 비중 5일 Z-점수",
+    "how": "FINRA 일별 공매도 거래량÷전체 거래량 비율의 5일 이동평균을 직전 60일 분포 기준 Z-점수로 표준화한다. 테마 ETF·대기 후보가 지지 구간에서 Z < -1.5로 급감(매도 압력 소진·숏커버)하면 사기 가점, 주가 반등 중 Z > +1.5로 급등하면 가짜 반등 경계·덜기 신호로 활용한다.",
+    "source": "FINRA Daily Short Sale Volume Files (무료 일별 공개, https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data)",
+    "lead": "단기 수급 반전 및 매도 압력 고조 1~3거래일 선행 [추정]",
+    "why": "월 2회 지연 공시되는 공매도 잔고는 AI 시대 속도에 너무 느리지만, FINRA 일별 공매도 거래 비중은 매일 장마감 뒤 무료로 확인 가능해 기관·알고의 단기 매도 쏠림 변화를 바로 드러낸다."
+   },
+   {
+    "name": "Cboe 개별주식 풋/콜 비율 5일 이동평균 극단 반전",
+    "how": "Cboe 일별 Equity Put/Call Ratio의 5일 이동평균과 직전 60거래일 백분위를 매일 계산한다. 90백분위 이상 공포 과열 뒤 5일선이 하향 전환하면 사기 우호 구간, 10백분위 이하 콜 투기 과열 뒤 5일선이 상향 반전하면 덜기 경고로 판정한다.",
+    "source": "Cboe Global Markets Daily Market Statistics (무료 공개, https://www.cboe.com/us/options/market_statistics/daily/)",
+    "lead": "단기 과열 정점 및 투매 바닥 반전 1~5거래일 선행 [추정]",
+    "why": "개인·단기 옵션 매매 비중이 높아진 구조에서 콜 과열 이탈과 풋 공포 해소는 모멘텀 급반전 직전의 포지션 포화를 정량적으로 보여준다."
+   },
+   {
+    "name": "하이일드 신용 스프레드(HY OAS) 및 HYG/IEF 5일 변화율",
+    "how": "FRED 미국 하이일드 옵션조정스프레드(BAMLH0A0HYM2) 5일 변화폭(bp)과 HYG÷IEF 종가 비율의 5일 변화율을 매일 추적한다. 주식 지수가 고점권인데 HY OAS가 5일 내 +25bp 이상 확대되거나 HYG/IEF가 20일 저점을 이탈하면 덜기 발동, 급등 뒤 5일 연속 축소 전환 시 사기 허용 국면으로 복귀한다.",
+    "source": "세인트루이스 연은 FRED (BAMLH0A0HYM2 무료 API) 및 Yahoo Finance (HYG, IEF)",
+    "lead": "주식 큰 하락(-10% 이상) 2~7거래일 선행 [추정]",
+    "why": "신용시장은 주식 모멘텀 추격 자금보다 유동성 경색과 디레버리징 위험을 먼저 반영하므로, 주식 차트가 붕괴하기 전에 비중을 선제적으로 줄이는 경보 장치로 작동한다."
+   },
+   {
+    "name": "시가 갭 대비 장중 유지율 (오버나이트-인트라데이 괴리)",
+    "how": "매일 테마 ETF와 대기 후보의 수익률을 오버나이트(전일 종가→당일 시가)와 인트라데이(당일 시가→당일 종가)로 분해해 5일 누적 차이를 계산한다. 갭 상승이 이어지는데 장중 수익률이 3일 연속 음(-)이면 분산·고점 매도(덜기 시점), 갭 하락 뒤 거래대금 동반 장중 양(+) 반전이 테마 전반에 나타나면 저가 흡수(사기 초동)로 본다.",
+    "source": "Yahoo Finance / Stooq 무료 일별 OHLCV(시가·종가·거래량)",
+    "lead": "단기 피로·분산 및 바닥 흡수 전환 1~3거래일 선행 [추정]",
+    "why": "AI 뉴스 처리와 0DTE 수급이 개장 시가에 재료를 즉시 반영한 뒤 장중에 차익실현·유동성 회수가 일어나는 패턴이 강해져, 종가 수익률만 보면 놓치는 장중 수급 변질을 하루 단위로 포착한다."
+   },
+   {
+    "name": "동일가중(RSP)/시총가중(SPY) 비율 및 52주 신고가-신저가 순비율",
+    "how": "매일 RSP÷SPY 비율의 10일 이동평균 이탈 여부와 미국 증시 52주 신고가-신저가 순비율의 5일 추세를 집계한다. 시총가중 지수는 상승·횡보인데 RSP/SPY가 10일선 아래로 꺾이고 신저가 종목이 급증하면 덜기 신호, 하락장 말기 신저가 급감과 RSP/SPY 반등 동반 시 사기 국면 전환 신호로 쓴다.",
+    "source": "Yahoo Finance / Stooq (RSP, SPY) 및 Nasdaq / Barchart 무료 일별 신고가·신저가 집계",
+    "lead": "소수 주도주 쏠림 붕괴 및 지수 전환 3~10거래일 선행 [추정]",
+    "why": "소수 대형주에 모멘텀이 과밀화된 뒤 급반전이 나오는 국면에서는 지수 가격보다 내부 종목 확산 약화가 먼저 나타나므로, 과열 말기 덜기 시점을 앞당길 수 있다."
+   },
+   {
+    "name": "테마·액티브 ETF 일별 발행좌수 순증감률 (실제 설정·환매 흐름)",
+    "how": "주요 테마·액티브 ETF 운용사가 매일 무료 공시하는 발행주식수(Shares Outstanding) × 순자산가치(NAV)의 전일 대비 증감액을 5일 누적해 운용자산(AUM) 대비 비율로 산출한다. 가격 횡보·조정 중 3거래일 연속 좌수 순증이면 실질 자금 유입(사기 강화), 고점권에서 연속 순감(환매) 전환이면 자금 이탈(덜기 시점)로 판정한다.",
+    "source": "ETF 운용사 일별 무료 공시 파일 (iShares·VanEck·SPDR·Invesco·ARK 등 일별 보유내역·발행좌수 CSV/JSON)",
+    "lead": "테마 추세 본격화 및 자금 이탈 1~5거래일 선행 [추정]",
+    "why": "단순 거래대금 급증은 단기 알고 회전에 불과할 수 있으나, AP 설정·환매로 나타나는 발행좌수 증감은 실제 현금 유입·유출을 직접 반영해 가짜 신호를 걸러낸다."
+   },
+   {
+    "name": "공시·뉴스 확산 배수 대비 초기 가격 반응 괴리 (재료 소진·연결 파급 지표)",
+    "how": "매일 SEC EDGAR(8-K·10-Q·Form 4) 무료 피드와 GDELT/구글뉴스 RSS에서 테마·후보별 24시간 기사·공시 건수(20일 평균 대비 배수)와 감성 방향을 집계해 당일 가격·거래량 반응과 교차한다. 긍정 공시·뉴스 확산이 2배 이상 급증했는데 아직 반응이 덜 나온 연결 공급망 테마는 사기 후보 발동, 뉴스·언급량이 3배 이상 폭증했는데 거래량 동반 음봉으로 못 오르면 재료 소진(덜기 시점)으로 판정한다.",
+    "source": "SEC EDGAR 무료 API (https://www.sec.gov/edgar/searchedgar/companysearch), GDELT Project 무료 데이터 (https://www.gdeltproject.org/), Google News RSS",
+    "lead": "연결 테마 파급 0~2거래일 선행, 재료 소진 고점 1~3거래일 선행 [추정]",
+    "why": "LLM이 1차 헤드라인을 즉시 가격에 반영해 기존 다주간 표류가 줄어든 시장에서는, 뉴스 자체보다 '확산 속도 대비 가격 탄력성(재료 소진 여부 및 2차 연결 테마 지연 반응)'이 유효한 선행 신호가 된다."
+   }
+  ]
+ }
+}
