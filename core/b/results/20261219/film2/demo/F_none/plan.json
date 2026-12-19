@@ -1,0 +1,27 @@
+{
+ "film": "F_none",
+ "ok": false,
+ "reason": "재료 부족: 같은 계절 다른 해까지 넓혀도 장면 재료 0개 < 최소 24개 — 이 편은 만들지 않음",
+ "tried": [
+  {
+   "scope": "day",
+   "items": 0,
+   "units": 0
+  },
+  {
+   "scope": "week",
+   "items": 0,
+   "units": 0
+  },
+  {
+   "scope": "month",
+   "items": 0,
+   "units": 0
+  },
+  {
+   "scope": "season",
+   "items": 0,
+   "units": 0
+  }
+ ]
+}

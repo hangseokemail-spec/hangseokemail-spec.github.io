@@ -1,0 +1,46 @@
+{
+ "_note": "편집 문법(숫자). 아스트라 답(core/agents/tasks/out/20261219-astra-album-film2-rules.gpt.md)이 오면 이 파일만 바꿔 끼운다. 길이 단위: bar=마디, beat=박, s=초.",
+ "version": "2026-12-19-base",
+ "min_scenes": 24,
+ "min_seconds": 90,
+ "photo_video_ratio": [0.6, 0.4],
+ "cold_open": {"use": true, "min_s": 3.0, "max_s": 7.0, "prefer_sound": ["voice", "loud", "ambient"], "music_in_fade_s": 0.4},
+ "lengths": {
+  "photo_bars": {"intro": [1.5, 2], "verse": [1, 2], "chorus": [0.5, 1], "bridge": [1.5, 2], "outro": [2, 3]},
+  "video_s": [2.0, 6.0],
+  "video_voice_max_s": 8.0,
+  "montage": {"min_shots": 4, "max_shots": 8, "beats_per_shot": [1, 2], "sections": ["chorus"], "chance": 0.55},
+  "first_scene_bars": 2,
+  "last_scene_bars": 3
+ },
+ "transitions": {
+  "weights": {"cut": 0.62, "match": 0.08, "flash": 0.07, "zoom": 0.08, "ramp": 0.06, "burn": 0.04, "dissolve": 0.05},
+  "section_bias": {"chorus": {"cut": 1.2, "zoom": 1.6, "flash": 1.4, "dissolve": 0.3},
+                   "bridge": {"dissolve": 2.0, "burn": 1.6, "cut": 0.8},
+                   "intro": {"dissolve": 1.8, "flash": 0.3},
+                   "outro": {"dissolve": 2.0, "burn": 1.5, "zoom": 0.2}},
+  "max_run": {"cut": 4, "default": 1},
+  "no_three_in_row": true,
+  "durations_s": {"match": 0.13, "flash": 0.18, "zoom": 0.25, "burn": 0.45, "dissolve": 0.5, "ramp": 0.0}
+ },
+ "layouts": {
+  "portrait_photo": {"split2": 0.45, "split3": 0.2, "blur": 0.35},
+  "portrait_video": {"split2": 0.3, "blur": 0.7},
+  "landscape_photo": {"full": 1.0}
+ },
+ "repetition": {
+  "window": 5,
+  "w_kind": 1.0, "w_layout": 0.8, "w_transition": 1.2, "w_length": 0.9, "w_motion": 0.5,
+  "length_same_tol": 0.12,
+  "max_penalty_accept": 3.2
+ },
+ "kenburns": {"zoom": [1.04, 1.16], "pan": 0.06, "punch_zoom": 1.14},
+ "sound": {
+  "voice_music_db": -18, "voice_music_off_ratio": 0.6, "voice_orig_db": 0,
+  "ambient_orig_db": -20, "loud_orig_db": -14, "quiet_orig_db": -30,
+  "duck_fade_ms": 400, "music_db": -3, "end_fade_s": 4.0, "lufs": -16, "true_peak": -1.5
+ },
+ "captions": {"chapter_every_sections": 1, "max_chars": 18, "hold_s": 2.4},
+ "short": {"min_s": 20, "max_s": 40, "last_scene_bars": 1.5, "photo_bars": [0.5, 1], "video_s": [1.2, 3.0], "caption_scale": 1.6, "min_scenes": 10,
+           "transitions": {"cut": 0.7, "zoom": 0.12, "flash": 0.1, "match": 0.08}}
+}

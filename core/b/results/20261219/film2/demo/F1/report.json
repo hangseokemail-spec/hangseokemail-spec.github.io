@@ -1,0 +1,343 @@
+{
+ "outputs": [
+  "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/demo/F1/F1.mp4"
+ ],
+ "seconds_total": 462.7,
+ "seconds_video": 444.0,
+ "film_seconds": 160.6,
+ "scenes": 47,
+ "peak_rss_mb_self": 508.8,
+ "peak_rss_mb_child_max": 508.8,
+ "per_scene": [
+  [
+   "video",
+   "blur",
+   7.0,
+   16.35
+  ],
+  [
+   "photo",
+   "split2",
+   4.6,
+   14.37
+  ],
+  [
+   "photo",
+   "full",
+   4.6,
+   14.15
+  ],
+  [
+   "video",
+   "blur",
+   7.5,
+   18.91
+  ],
+  [
+   "photo",
+   "split3",
+   4.0333,
+   10.08
+  ],
+  [
+   "photo",
+   "full",
+   2.3,
+   7.7
+  ],
+  [
+   "video",
+   "blur",
+   7.5,
+   19.38
+  ],
+  [
+   "photo",
+   "split2",
+   1.7333,
+   5.29
+  ],
+  [
+   "video",
+   "full",
+   5.7667,
+   14.73
+  ],
+  [
+   "photo",
+   "split2",
+   3.4667,
+   11.78
+  ],
+  [
+   "video",
+   "blur",
+   7.5,
+   19.74
+  ],
+  [
+   "photo",
+   "split3",
+   4.0333,
+   10.86
+  ],
+  [
+   "photo",
+   "full",
+   2.3,
+   6.55
+  ],
+  [
+   "photo",
+   "split2",
+   2.3333,
+   6.0
+  ],
+  [
+   "photo",
+   "blur",
+   1.1333,
+   3.39
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   3.84
+  ],
+  [
+   "photo",
+   "blur",
+   1.1333,
+   3.2
+  ],
+  [
+   "photo",
+   "blur",
+   1.1667,
+   2.91
+  ],
+  [
+   "photo",
+   "full",
+   0.5667,
+   1.61
+  ],
+  [
+   "photo",
+   "blur",
+   1.1667,
+   3.26
+  ],
+  [
+   "photo",
+   "blur",
+   0.6,
+   1.95
+  ],
+  [
+   "video",
+   "split2",
+   4.6,
+   13.03
+  ],
+  [
+   "video",
+   "split2",
+   4.6,
+   14.96
+  ],
+  [
+   "photo",
+   "split3",
+   2.3,
+   7.79
+  ],
+  [
+   "video",
+   "full",
+   7.5,
+   22.83
+  ],
+  [
+   "video",
+   "blur",
+   5.8,
+   15.67
+  ],
+  [
+   "photo",
+   "full",
+   2.8667,
+   7.58
+  ],
+  [
+   "video",
+   "split2",
+   4.6333,
+   11.26
+  ],
+  [
+   "photo",
+   "split2",
+   4.6,
+   14.34
+  ],
+  [
+   "video",
+   "blur",
+   7.5,
+   18.88
+  ],
+  [
+   "photo",
+   "full",
+   4.0333,
+   10.53
+  ],
+  [
+   "video",
+   "full",
+   4.6333,
+   13.55
+  ],
+  [
+   "photo",
+   "split2",
+   4.6,
+   12.64
+  ],
+  [
+   "video",
+   "full",
+   5.7667,
+   15.75
+  ],
+  [
+   "photo",
+   "split2",
+   3.4667,
+   8.49
+  ],
+  [
+   "photo",
+   "blur",
+   2.3333,
+   6.1
+  ],
+  [
+   "photo",
+   "full",
+   1.1333,
+   2.83
+  ],
+  [
+   "photo",
+   "full",
+   1.1333,
+   3.76
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   2.98
+  ],
+  [
+   "photo",
+   "blur",
+   1.1667,
+   3.31
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   3.34
+  ],
+  [
+   "photo",
+   "full",
+   1.1333,
+   3.13
+  ],
+  [
+   "photo",
+   "blur",
+   1.1667,
+   3.21
+  ],
+  [
+   "photo",
+   "full",
+   1.1333,
+   2.99
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   3.47
+  ],
+  [
+   "photo",
+   "blur",
+   1.1333,
+   3.14
+  ],
+  [
+   "photo",
+   "blur",
+   8.2667,
+   20.8
+  ]
+ ],
+ "film": "F1",
+ "ok": true,
+ "theme": "warm_film",
+ "concept": "2024년 봄 4월, 첫째·둘째의 하루를 오래된 필름 카메라로 한 롤 찍어 다시 넘겨 보는 영상 — 따뜻한 빛과 느린 숨, 장면 사이로 빛이 샌다.",
+ "song": {
+  "name": "song_a.mp3",
+  "id": "01fda3a90bd1",
+  "reused": false,
+  "sequence": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "start_section": 0,
+  "start_s": 0.0
+ },
+ "stats": {
+  "scenes": 47,
+  "photo_share": 0.72,
+  "layouts": {
+   "video/blur": 6,
+   "photo/split2": 7,
+   "photo/full": 14,
+   "photo/split3": 3,
+   "video/full": 4,
+   "photo/blur": 10,
+   "video/split2": 3
+  },
+  "transitions": {
+   "cut": 32,
+   "flash": 5,
+   "ramp": 1,
+   "burn": 2,
+   "zoom": 3,
+   "dissolve": 2,
+   "match": 2
+  },
+  "rep_mean": 1.944,
+  "rep_max": 5.28,
+  "max_same_transition_run": 4
+ },
+ "wall_s": 509.8
+}

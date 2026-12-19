@@ -1,0 +1,1927 @@
+{
+ "concept": "2024년 봄 4월, 첫째·둘째의 하루를 오래된 필름 카메라로 한 롤 찍어 다시 넘겨 보는 영상 — 따뜻한 빛과 느린 숨, 장면 사이로 빛이 샌다.",
+ "film": "F1",
+ "theme": "warm_film",
+ "title": "필름 한 롤",
+ "grade": "colorbalance=rs=.05:gs=.01:bs=-.05:rm=.03:bm=-.03,eq=saturation=0.92:contrast=1.03,vignette=PI/5,noise=alls=6:allf=t",
+ "font": "serif",
+ "letterbox": false,
+ "grammar": "2026-12-19-base",
+ "seed": 5720,
+ "short": false,
+ "song": {
+  "name": "song_a.mp3",
+  "id": "01fda3a90bd1",
+  "reused": false,
+  "sequence": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "start_section": 0,
+  "start_s": 0.0
+ },
+ "music_offset": 7.0,
+ "duration": 160.6,
+ "scope": "month",
+ "ok": true,
+ "reason": null,
+ "stats": {
+  "scenes": 47,
+  "photo_share": 0.72,
+  "layouts": {
+   "video/blur": 6,
+   "photo/split2": 7,
+   "photo/full": 14,
+   "photo/split3": 3,
+   "video/full": 4,
+   "photo/blur": 10,
+   "video/split2": 3
+  },
+  "transitions": {
+   "cut": 32,
+   "flash": 5,
+   "ramp": 1,
+   "burn": 2,
+   "zoom": 3,
+   "dissolve": 2,
+   "match": 2
+  },
+  "rep_mean": 1.944,
+  "rep_max": 5.28,
+  "max_same_transition_run": 4
+ },
+ "scenes": [
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v09.mp4"
+   ],
+   "ids": [
+    "v09"
+   ],
+   "ss": [
+    15.5
+   ],
+   "hdr": false,
+   "t0": 0.0,
+   "t1": 7.0,
+   "dur": 7.0,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "orig_db": 0,
+    "music_db": null
+   },
+   "seg_sound": "voice",
+   "cold_open": true,
+   "caption": null,
+   "i": 0
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p00.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p02.jpg"
+   ],
+   "ids": [
+    "p00",
+    "p02"
+   ],
+   "t0": 7.0,
+   "t1": 11.6,
+   "dur": 4.6,
+   "section": "intro",
+   "transition": {
+    "type": "flash",
+    "d": 0.18
+   },
+   "kb": {
+    "z0": 1.101,
+    "z1": 1.0,
+    "c0": [
+     0.508,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "2024년 봄",
+   "rep": 0.0,
+   "i": 1
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p04.jpg"
+   ],
+   "ids": [
+    "p04"
+   ],
+   "t0": 11.6,
+   "t1": 16.2,
+   "dur": 4.6,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.08,
+    "z1": 1.08,
+    "c0": [
+     0.59,
+     0.5
+    ],
+    "c1": [
+     0.41,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_l",
+   "move": "pan_l",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.14,
+   "i": 2
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v00.mp4"
+   ],
+   "ids": [
+    "v00"
+   ],
+   "ss": [
+    3.0
+   ],
+   "hdr": false,
+   "t0": 16.2,
+   "t1": 23.7,
+   "dur": 7.5,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "orig_db": 0,
+    "music_db": null
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.239,
+   "i": 3
+  },
+  {
+   "kind": "photo",
+   "layout": "split3",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p06.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p03.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p01.jpg"
+   ],
+   "ids": [
+    "p06",
+    "p03",
+    "p01"
+   ],
+   "t0": 23.7,
+   "t1": 27.7333,
+   "dur": 4.0333,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.05,
+    "z1": 1.0,
+    "c0": [
+     0.507,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.035,
+   "i": 4
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p09.jpg"
+   ],
+   "ids": [
+    "p09"
+   ],
+   "t0": 27.7333,
+   "t1": 30.0333,
+   "dur": 2.3,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.154,
+    "z1": 1.154,
+    "c0": [
+     0.5,
+     0.59
+    ],
+    "c1": [
+     0.5,
+     0.41
+    ]
+   },
+   "punch": false,
+   "motion_cls": "rise",
+   "move": "rise",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "4월 7일 · 첫째",
+   "rep": 1.686,
+   "i": 5
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v02.mp4"
+   ],
+   "ids": [
+    "v02"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 30.0333,
+   "t1": 37.5333,
+   "dur": 7.5,
+   "section": "verse",
+   "transition": {
+    "type": "ramp",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": {
+    "slow_from": 0.6,
+    "factor": 0.5
+   },
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "music"
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.239,
+   "i": 6
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p10.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p07.jpg"
+   ],
+   "ids": [
+    "p10",
+    "p07"
+   ],
+   "t0": 37.5333,
+   "t1": 39.2667,
+   "dur": 1.7333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.08,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.496,
+     0.509
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.17,
+   "i": 7
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v03.mp4"
+   ],
+   "ids": [
+    "v03"
+   ],
+   "ss": [
+    3.117
+   ],
+   "hdr": false,
+   "t0": 39.2667,
+   "t1": 45.0333,
+   "dur": 5.7667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "ambient",
+    "orig_db": -20
+   },
+   "seg_sound": "ambient",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.273,
+   "i": 8
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p14.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p15.jpg"
+   ],
+   "ids": [
+    "p14",
+    "p15"
+   ],
+   "t0": 45.0333,
+   "t1": 48.5,
+   "dur": 3.4667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.126,
+    "z1": 1.0,
+    "c0": [
+     0.482,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "4월 11일 · 둘째",
+   "rep": 1.548,
+   "i": 9
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v02.mp4"
+   ],
+   "ids": [
+    "v02"
+   ],
+   "ss": [
+    9.0
+   ],
+   "hdr": false,
+   "t0": 48.5,
+   "t1": 56.0,
+   "dur": 7.5,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "orig_db": 0,
+    "music_db": null
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.611,
+   "i": 10
+  },
+  {
+   "kind": "photo",
+   "layout": "split3",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p13.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p18.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p11.jpg"
+   ],
+   "ids": [
+    "p13",
+    "p18",
+    "p11"
+   ],
+   "t0": 56.0,
+   "t1": 60.0333,
+   "dur": 4.0333,
+   "section": "verse",
+   "transition": {
+    "type": "flash",
+    "d": 0.18
+   },
+   "kb": {
+    "z0": 1.08,
+    "z1": 1.08,
+    "c0": [
+     0.5,
+     0.59
+    ],
+    "c1": [
+     0.5,
+     0.41
+    ]
+   },
+   "punch": false,
+   "motion_cls": "rise",
+   "move": "rise",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 0.84,
+   "i": 11
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p20.jpg"
+   ],
+   "ids": [
+    "p20"
+   ],
+   "t0": 60.0333,
+   "t1": 62.3333,
+   "dur": 2.3,
+   "section": "verse",
+   "transition": {
+    "type": "burn",
+    "d": 0.45
+   },
+   "kb": {
+    "z0": 1.052,
+    "z1": 1.0,
+    "c0": [
+     0.486,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.629,
+   "i": 12
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p17.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p19.jpg"
+   ],
+   "ids": [
+    "p17",
+    "p19"
+   ],
+   "t0": 62.3333,
+   "t1": 64.6667,
+   "dur": 2.3333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.098,
+    "z1": 1.098,
+    "c0": [
+     0.59,
+     0.5
+    ],
+    "c1": [
+     0.41,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_l",
+   "move": "pan_l",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 2.244,
+   "i": 13
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p08.jpg"
+   ],
+   "ids": [
+    "p08"
+   ],
+   "t0": 64.6667,
+   "t1": 65.8,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": false,
+   "rep": 2.034,
+   "i": 14
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p12.jpg"
+   ],
+   "ids": [
+    "p12"
+   ],
+   "t0": 65.8,
+   "t1": 66.9667,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "zoom",
+    "d": 0.25
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": true,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 15
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p16.jpg"
+   ],
+   "ids": [
+    "p16"
+   ],
+   "t0": 66.9667,
+   "t1": 68.1,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "flash",
+    "d": 0.18
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 16
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p21.jpg"
+   ],
+   "ids": [
+    "p21"
+   ],
+   "t0": 68.1,
+   "t1": 69.2667,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 17
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p22.jpg"
+   ],
+   "ids": [
+    "p22"
+   ],
+   "t0": 69.2667,
+   "t1": 69.8333,
+   "dur": 0.5667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 18
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p23.jpg"
+   ],
+   "ids": [
+    "p23"
+   ],
+   "t0": 69.8333,
+   "t1": 71.0,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 19
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p26.jpg"
+   ],
+   "ids": [
+    "p26"
+   ],
+   "t0": 71.0,
+   "t1": 71.6,
+   "dur": 0.6,
+   "section": "chorus",
+   "transition": {
+    "type": "zoom",
+    "d": 0.25
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": true,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 20
+  },
+  {
+   "kind": "video",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v05.mov",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v02.mp4"
+   ],
+   "ids": [
+    "v05",
+    "v02"
+   ],
+   "ss": [
+    9.2,
+    17.5
+   ],
+   "hdr": true,
+   "t0": 71.6,
+   "t1": 76.2,
+   "dur": 4.6,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "still",
+   "sound": {
+    "mode": "quiet",
+    "orig_db": -30
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 0.0,
+   "i": 21
+  },
+  {
+   "kind": "video",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v05.mov",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v04.mp4"
+   ],
+   "ids": [
+    "v05",
+    "v04"
+   ],
+   "ss": [
+    1.7,
+    0.0
+   ],
+   "hdr": true,
+   "t0": 76.2,
+   "t1": 80.8,
+   "dur": 4.6,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "still",
+   "sound": {
+    "mode": "quiet",
+    "orig_db": -30
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.77,
+   "i": 22
+  },
+  {
+   "kind": "photo",
+   "layout": "split3",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p28.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p31.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p36.jpg"
+   ],
+   "ids": [
+    "p28",
+    "p31",
+    "p36"
+   ],
+   "t0": 80.8,
+   "t1": 83.1,
+   "dur": 2.3,
+   "section": "chorus",
+   "transition": {
+    "type": "burn",
+    "d": 0.45
+   },
+   "kb": {
+    "z0": 1.083,
+    "z1": 1.0,
+    "c0": [
+     0.518,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 0.99,
+   "i": 23
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v06.mp4"
+   ],
+   "ids": [
+    "v06"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 83.1,
+   "t1": 90.6,
+   "dur": 7.5,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "orig_db": 0,
+    "music_db": null
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": "4월 20일 · 둘째",
+   "rep": 0.93,
+   "i": 24
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v08.mp4"
+   ],
+   "ids": [
+    "v08"
+   ],
+   "ss": [
+    1.1
+   ],
+   "hdr": false,
+   "t0": 90.6,
+   "t1": 96.4,
+   "dur": 5.8,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "loud",
+    "orig_db": -14
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.692,
+   "i": 25
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p27.jpg"
+   ],
+   "ids": [
+    "p27"
+   ],
+   "t0": 96.4,
+   "t1": 99.2667,
+   "dur": 2.8667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.086,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.505,
+     0.494
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 0.828,
+   "i": 26
+  },
+  {
+   "kind": "video",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v07.mp4",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v09.mp4"
+   ],
+   "ids": [
+    "v07",
+    "v09"
+   ],
+   "ss": [
+    0.183,
+    0.0
+   ],
+   "hdr": false,
+   "t0": 99.2667,
+   "t1": 103.9,
+   "dur": 4.6333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "quiet",
+    "orig_db": -30
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.578,
+   "i": 27
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p25.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p24.jpg"
+   ],
+   "ids": [
+    "p25",
+    "p24"
+   ],
+   "t0": 103.9,
+   "t1": 108.5,
+   "dur": 4.6,
+   "section": "verse",
+   "transition": {
+    "type": "flash",
+    "d": 0.18
+   },
+   "kb": {
+    "z0": 1.132,
+    "z1": 1.132,
+    "c0": [
+     0.41,
+     0.5
+    ],
+    "c1": [
+     0.59,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_r",
+   "move": "pan_r",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "4월 19일 · 첫째·둘째",
+   "rep": 1.77,
+   "i": 28
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v09.mp4"
+   ],
+   "ids": [
+    "v09"
+   ],
+   "ss": [
+    7.0
+   ],
+   "hdr": false,
+   "t0": 108.5,
+   "t1": 116.0,
+   "dur": 7.5,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "orig_db": 0,
+    "music_db": null
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.688,
+   "i": 29
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p32.jpg"
+   ],
+   "ids": [
+    "p32"
+   ],
+   "t0": 116.0,
+   "t1": 120.0333,
+   "dur": 4.0333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.159,
+    "z1": 1.159,
+    "c0": [
+     0.5,
+     0.59
+    ],
+    "c1": [
+     0.5,
+     0.41
+    ]
+   },
+   "punch": false,
+   "motion_cls": "rise",
+   "move": "rise",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.104,
+   "i": 30
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v06.mp4"
+   ],
+   "ids": [
+    "v06"
+   ],
+   "ss": [
+    8.5
+   ],
+   "hdr": false,
+   "t0": 120.0333,
+   "t1": 124.6667,
+   "dur": 4.6333,
+   "section": "bridge",
+   "transition": {
+    "type": "dissolve",
+    "d": 0.5
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "orig_db": 0,
+    "music_db": -18
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": "4월 20일 · 둘째",
+   "rep": 2.187,
+   "i": 31
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p30.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p34.jpg"
+   ],
+   "ids": [
+    "p30",
+    "p34"
+   ],
+   "t0": 124.6667,
+   "t1": 129.2667,
+   "dur": 4.6,
+   "section": "bridge",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.097,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.524,
+     0.518
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 2.349,
+   "i": 32
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/videos/v01.mp4"
+   ],
+   "ids": [
+    "v01"
+   ],
+   "ss": [
+    1.117
+   ],
+   "hdr": false,
+   "t0": 129.2667,
+   "t1": 135.0333,
+   "dur": 5.7667,
+   "section": "bridge",
+   "transition": {
+    "type": "match",
+    "d": 0.13
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "quiet",
+    "orig_db": -30
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.712,
+   "i": 33
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p37.jpg",
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p39.jpg"
+   ],
+   "ids": [
+    "p37",
+    "p39"
+   ],
+   "t0": 135.0333,
+   "t1": 138.5,
+   "dur": 3.4667,
+   "section": "bridge",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.08,
+    "z1": 1.08,
+    "c0": [
+     0.5,
+     0.59
+    ],
+    "c1": [
+     0.5,
+     0.41
+    ]
+   },
+   "punch": false,
+   "motion_cls": "rise",
+   "move": "rise",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.331,
+   "i": 34
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p33.jpg"
+   ],
+   "ids": [
+    "p33"
+   ],
+   "t0": 138.5,
+   "t1": 140.8333,
+   "dur": 2.3333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.097,
+    "z1": 1.0,
+    "c0": [
+     0.487,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "4월 24일 · 첫째·둘째",
+   "rep": 1.26,
+   "i": 35
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p05.jpg"
+   ],
+   "ids": [
+    "p05"
+   ],
+   "t0": 140.8333,
+   "t1": 141.9667,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": false,
+   "rep": 2.05,
+   "i": 36
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p29.jpg"
+   ],
+   "ids": [
+    "p29"
+   ],
+   "t0": 141.9667,
+   "t1": 143.1,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 37
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p35.jpg"
+   ],
+   "ids": [
+    "p35"
+   ],
+   "t0": 143.1,
+   "t1": 144.2667,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "zoom",
+    "d": 0.25
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": true,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 38
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p38.jpg"
+   ],
+   "ids": [
+    "p38"
+   ],
+   "t0": 144.2667,
+   "t1": 145.4333,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "rep": 0.0,
+   "i": 39
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p32.jpg"
+   ],
+   "ids": [
+    "p32"
+   ],
+   "t0": 145.4333,
+   "t1": 146.6,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.08,
+    "z1": 1.08,
+    "c0": [
+     0.59,
+     0.5
+    ],
+    "c1": [
+     0.41,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_l",
+   "move": "pan_l",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 4.782,
+   "i": 40
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p17.jpg"
+   ],
+   "ids": [
+    "p17"
+   ],
+   "t0": 146.6,
+   "t1": 147.7333,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "match",
+    "d": 0.13
+   },
+   "kb": {
+    "z0": 1.144,
+    "z1": 1.144,
+    "c0": [
+     0.41,
+     0.5
+    ],
+    "c1": [
+     0.59,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_r",
+   "move": "pan_r",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 5.262,
+   "i": 41
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p28.jpg"
+   ],
+   "ids": [
+    "p28"
+   ],
+   "t0": 147.7333,
+   "t1": 148.9,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "flash",
+    "d": 0.18
+   },
+   "kb": {
+    "z0": 1.08,
+    "z1": 1.08,
+    "c0": [
+     0.59,
+     0.5
+    ],
+    "c1": [
+     0.41,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_l",
+   "move": "pan_l",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 4.454,
+   "i": 42
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p39.jpg"
+   ],
+   "ids": [
+    "p39"
+   ],
+   "t0": 148.9,
+   "t1": 150.0333,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.141,
+    "z1": 1.141,
+    "c0": [
+     0.5,
+     0.59
+    ],
+    "c1": [
+     0.5,
+     0.41
+    ]
+   },
+   "punch": false,
+   "motion_cls": "rise",
+   "move": "rise",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 4.926,
+   "i": 43
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p07.jpg"
+   ],
+   "ids": [
+    "p07"
+   ],
+   "t0": 150.0333,
+   "t1": 151.2,
+   "dur": 1.1667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.094,
+    "z1": 1.094,
+    "c0": [
+     0.59,
+     0.5
+    ],
+    "c1": [
+     0.41,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_l",
+   "move": "pan_l",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 5.28,
+   "i": 44
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p26.jpg"
+   ],
+   "ids": [
+    "p26"
+   ],
+   "t0": 151.2,
+   "t1": 152.3333,
+   "dur": 1.1333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.08,
+    "z1": 1.08,
+    "c0": [
+     0.41,
+     0.5
+    ],
+    "c1": [
+     0.59,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "pan_r",
+   "move": "pan_r",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 4.409,
+   "i": 45
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/fake/photos/p36.jpg"
+   ],
+   "ids": [
+    "p36"
+   ],
+   "t0": 152.3333,
+   "t1": 160.6,
+   "dur": 8.2667,
+   "section": "outro",
+   "transition": {
+    "type": "dissolve",
+    "d": 0.5
+   },
+   "kb": {
+    "z0": 1.07,
+    "z1": 1.0,
+    "c0": [
+     0.499,
+     0.45
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "2024. 4.",
+   "rep": 2.844,
+   "i": 46
+  }
+ ],
+ "material": {
+  "scope": "month",
+  "tried": [
+   {
+    "scope": "day",
+    "items": 1,
+    "units": 1
+   },
+   {
+    "scope": "week",
+    "items": 13,
+    "units": 15
+   },
+   {
+    "scope": "month",
+    "items": 50,
+    "units": 57
+   }
+  ]
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "films": [
+  {
+   "film": "F1",
+   "song": "01fda3a90bd1",
+   "song_name": "song_a.mp3",
+   "sections_used": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "start": 0.0,
+   "at": "2026-12-19T06:39:38",
+   "theme": "warm_film"
+  },
+  {
+   "film": "F2",
+   "song": "d4501abc28d6",
+   "song_name": "song_b.mp3",
+   "sections_used": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    1,
+    2,
+    3,
+    4,
+    3,
+    5
+   ],
+   "start": 0.0,
+   "at": "2026-12-19T06:48:06",
+   "theme": "pop_energy"
+  },
+  {
+   "film": "F3",
+   "song": "01fda3a90bd1",
+   "song_name": "song_a.mp3",
+   "sections_used": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9
+   ],
+   "start": 36.885,
+   "at": "2026-12-19T06:51:45"
+  },
+  {
+   "film": "S1",
+   "song": "01fda3a90bd1",
+   "song_name": "song_a.mp3",
+   "sections_used": [
+    1,
+    8
+   ],
+   "start": 18.425,
+   "at": "2026-12-19T06:53:47",
+   "theme": "documentary"
+  }
+ ]
+}

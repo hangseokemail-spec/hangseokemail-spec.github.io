@@ -1,0 +1,166 @@
+{
+ "outputs": [
+  "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/demo/S1/S1.mp4",
+  "/tmp/claude-0/-home-user-hangseokemail-spec-github-io/94c535c9-a3ec-55e2-b99e-fb66829bf684/scratchpad/demo/S1/S1_music_only.mp4"
+ ],
+ "seconds_total": 47.1,
+ "seconds_video": 39.8,
+ "film_seconds": 34.0,
+ "scenes": 19,
+ "peak_rss_mb_self": 508.7,
+ "peak_rss_mb_child_max": 508.7,
+ "per_scene": [
+  [
+   "photo",
+   "full",
+   1.1667,
+   1.95
+  ],
+  [
+   "video",
+   "blur",
+   1.7333,
+   1.47
+  ],
+  [
+   "photo",
+   "split2",
+   1.7333,
+   1.91
+  ],
+  [
+   "video",
+   "full",
+   2.8667,
+   3.87
+  ],
+  [
+   "video",
+   "blur",
+   3.4667,
+   2.98
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   1.04
+  ],
+  [
+   "video",
+   "blur",
+   1.7333,
+   2.74
+  ],
+  [
+   "photo",
+   "split3",
+   2.3,
+   2.7
+  ],
+  [
+   "photo",
+   "full",
+   1.1333,
+   1.09
+  ],
+  [
+   "video",
+   "blur",
+   3.4667,
+   3.66
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   1.29
+  ],
+  [
+   "photo",
+   "full",
+   1.1333,
+   1.21
+  ],
+  [
+   "photo",
+   "blur",
+   1.1667,
+   1.59
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   1.32
+  ],
+  [
+   "photo",
+   "full",
+   0.5667,
+   0.59
+  ],
+  [
+   "photo",
+   "blur",
+   0.5667,
+   0.74
+  ],
+  [
+   "photo",
+   "full",
+   1.1667,
+   0.98
+  ],
+  [
+   "photo",
+   "blur",
+   2.3,
+   2.7
+  ],
+  [
+   "photo",
+   "full",
+   4.0,
+   5.56
+  ]
+ ],
+ "film": "S1",
+ "ok": true,
+ "theme": "documentary",
+ "concept": "2024년 봄, 첫째·둘째의 하루를 다큐멘터리 한 편처럼 — 현장 소리가 장면을 끌고 하드컷으로 또박또박 넘어간다.",
+ "song": {
+  "name": "song_a.mp3",
+  "id": "01fda3a90bd1",
+  "reused": true,
+  "sequence": [
+   1,
+   8
+  ],
+  "start_section": 1,
+  "start_s": 18.425
+ },
+ "stats": {
+  "scenes": 19,
+  "photo_share": 0.74,
+  "layouts": {
+   "photo/full": 9,
+   "video/blur": 4,
+   "photo/split2": 1,
+   "video/full": 1,
+   "photo/split3": 1,
+   "photo/blur": 3
+  },
+  "transitions": {
+   "cut": 15,
+   "zoom": 1,
+   "match": 1,
+   "flash": 1,
+   "dissolve": 1
+  },
+  "rep_mean": 1.413,
+  "rep_max": 2.964,
+  "max_same_transition_run": 4
+ },
+ "wall_s": 53.1
+}
