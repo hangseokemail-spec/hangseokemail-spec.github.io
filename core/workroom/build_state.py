@@ -379,6 +379,12 @@ def main():
         mid = next((v for k, v in READY_WHO.items() if str(it.get('id', '')).startswith(k)), None)
         if not mid or it.get('status') not in ('bad', 'missing'):
             continue
+        try:   # 12/19 석스님 "그록봇은 다 끝냈다는데?" — 아침 마감을 놓친 건 그날 오전(마감+4시간)까지만 막힘으로 보이고, 그 뒤엔 지난 일(기록 agent_eval에 남음)
+            nb = datetime.fromisoformat(f"{NOW:%Y-%m-%d}T{it.get('need_by') or '06:40'}:00+09:00")
+            if NOW - nb > timedelta(hours=4):
+                continue
+        except ValueError:
+            pass
         det = str(it.get('detail') or '')
         need_me = bool(ME_PAT.search(det))
         why = '로그인' if need_me else ('연결 실패' if STUCK_PAT.search(det) else '안 옴')
