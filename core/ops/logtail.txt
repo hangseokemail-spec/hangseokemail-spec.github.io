@@ -1,41 +1,85 @@
-# 서버 작업 로그 끝 — 2026-12-18T21:39:31+09:00
+# 서버 작업 로그 끝 — 2026-12-19T14:27:32+09:00
 
 ## 실행기 상태 파일 쓰인 시각(KST)
-- state-codex.json: 2026-12-18T21:39:31+09:00
-- state-live-chart.json: 2026-12-18T21:39:31+09:00
-- state-live-top100.json: 2026-12-18T21:39:31+09:00
-- state-main.json: 2026-12-18T21:39:31+09:00
-- state-paper.json: 2026-12-18T21:39:31+09:00
-- state-quick.json: 2026-12-18T21:39:31+09:00
-- state-seoks.json: 2026-12-18T21:39:31+09:00
-- state-signal.json: 2026-12-18T21:39:31+09:00
-- state-slow.json: 2026-12-18T21:39:31+09:00
+- state-codex.json: 2026-12-19T14:27:30+09:00
+- state-live-chart.json: 2026-12-19T14:27:30+09:00
+- state-live-top100.json: 2026-12-19T14:27:30+09:00
+- state-main.json: 2026-12-19T14:27:30+09:00
+- state-paper.json: 2026-12-19T14:27:30+09:00
+- state-quick.json: 2026-12-19T14:27:30+09:00
+- state-seoks.json: 2026-12-19T14:27:30+09:00
+- state-signal.json: 2026-12-19T14:27:31+09:00
+- state-slow.json: 2026-12-19T14:27:31+09:00
 
 ## stance-check.log (끝 80줄)
 
 ===== 2026-12-18 09:11:57 KST stance-check (after) =====
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 23, 'cg_mb': 529}
 
-## 상태 state-quick.json · stance-check (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T07:40:00+09:00", "last_start": "2026-12-18T09:11:57.846175+09:00", "last_end": "2026-12-18T09:12:00.971802+09:00", "last_status": "ok", "last_ok": "2026-12-18T09:12:00.971802+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 1}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
+===== 2026-12-19 08:11:32 KST stance-check (cron 08:10) =====
+대세 협의체 2026-12-18: 엶 — 토요일 정기(포트 협의체 앞) · 결정 2026-12-19T09:06+09:00
+상대 강도 2026-12-18: 대상 23 · 건너뜀 8 · 안건 11(임시 0)
+재료 묶음 2026-12-18: 펀더 2곳
+대세 협의체 2026-12-18: 세 자리 요청 — 결정 2026-12-19T09:06+09:00
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cg_mb': 231}
+
+===== 2026-12-19 08:37:51 KST stance-check (after) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 150}
+
+## 상태 state-quick.json · stance-check (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"last_slot": "2026-12-19T08:10:00+09:00", "last_start": "2026-12-19T08:37:51.272523+09:00", "last_end": "2026-12-19T08:37:54.964065+09:00", "last_status": "ok", "last_ok": "2026-12-19T08:37:54.964065+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 2}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-check): 없음
 
-## 실행 기록(state/log 최근 이틀) · stance-check 1줄
+## 실행 기록(state/log 최근 이틀) · stance-check 3줄
 {"job": "stance-check", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T09:11:57+09:00", "end": "2026-12-18T09:12:00+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 23, "cg_mb": 529}
+{"job": "stance-check", "lane": "quick", "why": "cron", "slot": "08:10", "start": "2026-12-19T08:11:32+09:00", "end": "2026-12-19T08:12:09+09:00", "sec": 37, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 54, "cg_mb": 231}
+{"job": "stance-check", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T08:37:51+09:00", "end": "2026-12-19T08:37:54+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 150}
 
 ## stance-decide.log (끝 80줄)
 
 ===== 2026-12-18 12:34:29 KST stance-decide (cron 08:10) =====
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 18}
 
-## 상태 state-quick.json · stance-decide (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T08:10:00+09:00", "last_start": "2026-12-18T12:34:29.951310+09:00", "last_end": "2026-12-18T12:34:42.761242+09:00", "last_status": "ok", "last_ok": "2026-12-18T12:34:42.761242+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 1}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
+===== 2026-12-19 06:00:48 KST stance-decide (cron 06:00) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 48}
+
+===== 2026-12-19 06:05:39 KST stance-decide (cron 06:05) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 94}
+
+===== 2026-12-19 06:49:41 KST stance-decide (cron 06:25) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 127}
+
+===== 2026-12-19 07:07:48 KST stance-decide (cron 07:00) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 139}
+
+===== 2026-12-19 07:57:03 KST stance-decide (cron 07:10) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 84}
+
+===== 2026-12-19 08:04:28 KST stance-decide (cron 08:00) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 122}
+
+===== 2026-12-19 08:21:23 KST stance-decide (cron 08:15) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 67}
+
+===== 2026-12-19 08:36:12 KST stance-decide (cron 08:35) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 50}
+
+## 상태 state-quick.json · stance-decide (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"last_slot": "2026-12-19T08:35:00+09:00", "last_start": "2026-12-19T08:36:12.413263+09:00", "last_end": "2026-12-19T08:36:17.864866+09:00", "last_status": "ok", "last_ok": "2026-12-19T08:36:17.864866+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 8}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-decide): 없음
 
-## 실행 기록(state/log 최근 이틀) · stance-decide 1줄
+## 실행 기록(state/log 최근 이틀) · stance-decide 9줄
 {"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "08:10", "start": "2026-12-18T12:34:29+09:00", "end": "2026-12-18T12:34:42+09:00", "sec": 12, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 18}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "06:00", "start": "2026-12-19T06:00:48+09:00", "end": "2026-12-19T06:00:50+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 48}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "06:05", "start": "2026-12-19T06:05:39+09:00", "end": "2026-12-19T06:05:43+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 94}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "06:25", "start": "2026-12-19T06:49:41+09:00", "end": "2026-12-19T06:58:13+09:00", "sec": 512, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 127}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "07:00", "start": "2026-12-19T07:07:48+09:00", "end": "2026-12-19T07:07:52+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 139}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "07:10", "start": "2026-12-19T07:56:02+09:00", "end": "2026-12-19T08:01:54+09:00", "sec": 351, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 84}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "08:00", "start": "2026-12-19T08:04:28+09:00", "end": "2026-12-19T08:04:30+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 122}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "08:15", "start": "2026-12-19T08:21:22+09:00", "end": "2026-12-19T08:21:59+09:00", "sec": 37, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 67}
+{"job": "stance-decide", "lane": "quick", "why": "cron", "slot": "08:35", "start": "2026-12-19T08:36:12+09:00", "end": "2026-12-19T08:36:17+09:00", "sec": 5, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 50}
 
 ## stance-apply.log (끝 80줄)
 
@@ -46,18 +90,28 @@
 ===== 2026-12-18 12:34:50 KST stance-apply (cron 11:55) =====
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 20}
 
-## 상태 state-quick.json · stance-apply (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T11:55:00+09:00", "last_start": "2026-12-18T12:34:50.493000+09:00", "last_end": "2026-12-18T12:34:53.470561+09:00", "last_status": "ok", "last_ok": "2026-12-18T12:34:53.470561+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 2}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
+===== 2026-12-19 06:00:55 KST stance-apply (cron 06:00) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 49}
+
+===== 2026-12-19 06:05:52 KST stance-apply (cron 06:05) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 21}
+
+===== 2026-12-19 08:37:54 KST stance-apply (cron 08:35) =====
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 67}
+
+## 상태 state-quick.json · stance-apply (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"last_slot": "2026-12-19T08:35:00+09:00", "last_start": "2026-12-19T08:37:54.916466+09:00", "last_end": "2026-12-19T08:37:58.787335+09:00", "last_status": "ok", "last_ok": "2026-12-19T08:37:58.787335+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 3}, "oom_retry": 0, "init": "2026-12-18T05:23:05.222484+09:00"}
 
 ## 줄 대기 표시(state/queue/stance-apply): 없음
 
-## 실행 기록(state/log 최근 이틀) · stance-apply 2줄
+## 실행 기록(state/log 최근 이틀) · stance-apply 5줄
 {"job": "stance-apply", "lane": "quick", "why": "cron", "slot": "08:10", "start": "2026-12-18T12:34:23+09:00", "end": "2026-12-18T12:34:29+09:00", "sec": 6, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 25, "cg_mb": 23}
 {"job": "stance-apply", "lane": "quick", "why": "cron", "slot": "11:55", "start": "2026-12-18T12:34:50+09:00", "end": "2026-12-18T12:34:53+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 20}
+{"job": "stance-apply", "lane": "quick", "why": "cron", "slot": "06:00", "start": "2026-12-19T06:00:55+09:00", "end": "2026-12-19T06:00:58+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 49}
+{"job": "stance-apply", "lane": "quick", "why": "cron", "slot": "06:05", "start": "2026-12-19T06:05:52+09:00", "end": "2026-12-19T06:05:55+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 21}
+{"job": "stance-apply", "lane": "quick", "why": "cron", "slot": "08:35", "start": "2026-12-19T08:37:54+09:00", "end": "2026-12-19T08:37:58+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 67}
 
 ## prices-daily.log (끝 80줄)
-
-===== 2026-12-15 06:13:17 KST prices-daily (cron 06:12) =====
 일봉 us: 대상 708 · 받음 39/42(처음부터 24) · 새 봉 48048 · 호출 46 · 실패 3 · 묵음 5 · asof 2026-12-11
 요약: {"us": {"at": "2026-12-15T06:13:18+09:00", "expected": "2026-12-11", "asof": "2026-12-11", "universe": 708, "ok": 39, "fail_n": 3, "stale_n": 5, "calls": 46}, "kr": {"at": "2026-12-14T17:21:38+09:00", "expected": "2026-12-14", "asof": "2026-12-14", "universe": 1361, "ok": 8, "fail_n": 1, "stale_n": 
 VIX: 2026-12-11 23.25 (CBOE 공식) 전날 26.23 변화 -2.98 · 공식값으로 고친 날 5: 2026-02-06 20.370001→17.76, 2026-11-27 23.809999→23.76, 2026-11-30 21.959999→21.85, 2026-12-01 19.26→19.08, 2026-12-02 18.379999→18.21
@@ -129,17 +183,26 @@ VIX: 2026-12-17 20.38 (야후 정산값(16:15 ET 뒤)) 전날 23.77 변화 -3.39
 error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 73, 'cg_mb': 284}
 
-## 상태 state-main.json · prices-daily (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T07:40:00+09:00", "last_start": "2026-12-18T07:42:11.306204+09:00", "last_end": "2026-12-18T07:42:51.421268+09:00", "last_status": "ok", "last_ok": "2026-12-18T07:42:51.421268+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 3}, "oom_retry": 0, "init": "2026-12-01T08:48:01.502592+09:00"}
+===== 2026-12-19 06:20:19 KST prices-daily (cron 06:12) =====
+일봉 us: 대상 783 · 받음 780/783(처음부터 48) · 새 봉 125967 · 호출 800 · 실패 3 · 묵음 6 · asof 2026-12-18
+----- 끝: 실패 rc=124  메모리 {'rss_mb': 29, 'cg_mb': 807}
+
+===== 2026-12-19 08:36:17 KST prices-daily (cron 07:40) =====
+일봉 us: 대상 783 · 받음 20/23(처음부터 0) · 새 봉 15 · 호출 23 · 실패 3 · 묵음 6 · asof 2026-12-18
+요약: {"us": {"at": "2026-12-19T08:36:20+09:00", "expected": "2026-12-18", "asof": "2026-12-18", "universe": 783, "ok": 20, "fail_n": 3, "stale_n": 6, "calls": 23}, "kr": {"at": "2026-12-18T17:23:38+09:00", "expected": "2026-12-18", "asof": "2026-12-18", "universe": 1365, "ok": 9, "fail_n": 1, "stale_n": 
+VIX: 2026-12-18 17.39 (야후 정산값(16:15 ET 뒤)) 전날 20.38 변화 -2.99 · 공식값으로 고친 날 5: 2026-02-06 20.370001→17.76, 2026-11-27 23.809999→23.76, 2026-11-30 21.959999→21.85, 2026-12-01 19.26→19.08, 2026-12-02 18.379999→18.21
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 71, 'cg_mb': 206}
+
+## 상태 state-main.json · prices-daily (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"last_slot": "2026-12-19T07:40:00+09:00", "last_start": "2026-12-19T08:36:17.590463+09:00", "last_end": "2026-12-19T08:36:35.616684+09:00", "last_status": "ok", "last_ok": "2026-12-19T08:36:35.616684+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 2}, "oom_retry": 0, "init": "2026-12-01T08:48:01.502592+09:00"}
 
 ## 줄 대기 표시(state/queue/prices-daily): 없음
 
-## 실행 기록(state/log 최근 이틀) · prices-daily 5줄
-{"job": "prices-daily", "lane": "main", "why": "cron", "slot": "06:12", "start": "2026-12-17T06:15:23+09:00", "end": "2026-12-17T06:18:31+09:00", "sec": 188, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 1170, "cg_mb": 1173}
-{"job": "prices-daily", "lane": "main", "why": "cron", "slot": "06:26", "start": "2026-12-17T06:27:21+09:00", "end": "2026-12-17T06:27:29+09:00", "sec": 8, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 73, "cg_mb": 343}
-{"job": "prices-daily", "lane": "main", "why": "cron", "slot": "07:40", "start": "2026-12-17T07:41:49+09:00", "end": "2026-12-17T07:41:57+09:00", "sec": 8, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 73, "cg_mb": 93}
+## 실행 기록(state/log 최근 이틀) · prices-daily 4줄
 {"job": "prices-daily", "lane": "main", "why": "cron", "slot": "06:26", "start": "2026-12-18T06:29:13+09:00", "end": "2026-12-18T06:29:20+09:00", "sec": 6, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 67, "cg_mb": 85}
 {"job": "prices-daily", "lane": "main", "why": "cron", "slot": "07:40", "start": "2026-12-18T07:42:11+09:00", "end": "2026-12-18T07:42:51+09:00", "sec": 40, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 73, "cg_mb": 284}
+{"job": "prices-daily", "lane": "main", "why": "cron", "slot": "06:12", "start": "2026-12-19T06:20:19+09:00", "end": "2026-12-19T06:49:41+09:00", "sec": 1761, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(25분)", "rss_mb": 29, "cg_mb": 807}
+{"job": "prices-daily", "lane": "main", "why": "cron", "slot": "07:40", "start": "2026-12-19T08:36:17+09:00", "end": "2026-12-19T08:36:35+09:00", "sec": 18, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 71, "cg_mb": 206}
 
 ## codex-login-b.log (끝 80줄)
 
@@ -172,74 +235,14 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 깔았음: codex, codex-b, gemini
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 40, 'cg_mb': 20}
 
-## 상태 state-codex.json · codex-login-b (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+## 상태 state-codex.json · codex-login-b (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
 {"last_slot": "2026-12-17T17:19:57.028647+09:00", "last_start": "2026-12-17T17:47:53.974126+09:00", "last_end": "2026-12-17T17:47:57.778209+09:00", "last_status": "ok", "last_ok": "2026-12-17T17:47:57.778209+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-17", "n": 5}, "oom_retry": 0, "init": "2026-12-17T17:19:57.028647+09:00"}
 
 ## 줄 대기 표시(state/queue/codex-login-b): 없음
 
-## 실행 기록(state/log 최근 이틀) · codex-login-b 5줄
-{"job": "codex-login-b", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-17T17:32:04+09:00", "end": "2026-12-17T17:40:36+09:00", "sec": 512, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 47, "cg_mb": 159}
-{"job": "codex-login-b", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-17T17:41:46+09:00", "end": "2026-12-17T17:41:54+09:00", "sec": 7, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 40, "cg_mb": 18}
-{"job": "codex-login-b", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T17:41:54+09:00", "end": "2026-12-17T17:42:32+09:00", "sec": 37, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 40, "cg_mb": 132}
-{"job": "codex-login-b", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T17:42:32+09:00", "end": "2026-12-17T17:43:28+09:00", "sec": 56, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 40, "cg_mb": 20}
-{"job": "codex-login-b", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-17T17:47:53+09:00", "end": "2026-12-17T17:47:57+09:00", "sec": 3, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 40, "cg_mb": 20}
+## 실행 기록(state/log 최근 이틀) · codex-login-b 0줄
 
 ## agent-tasks.log (끝 80줄)
-20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-
-===== 2026-12-18 20:00:08 KST agent-tasks (watch) =====
-인증 파일 풀어 둠
-20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-scout-gpt.gpt 끝
-올림: 일감 통로: 20261218-scout-gpt.gpt 끝 12/18 20:02
-20261218-scout-gem.gemini 끝
-올림: 일감 통로: 20261218-scout-gem.gemini 끝 12/18 20:09
-인증 파일 변화 없음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 290, 'cg_mb': 503}
-20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-
-===== 2026-12-18 20:13:43 KST agent-tasks (watch) =====
-인증 파일 풀어 둠
-20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-gem-여행코스디자인.gemini 끝
-올림: 일감 통로: 20261218-gem-여행코스디자인.gemini 끝 12/18 20:15
-20261218-gpt-여행코스디자인.gpt 끝
-올림: 일감 통로: 20261218-gpt-여행코스디자인.gpt 끝 12/18 20:15
-인증 파일 변화 없음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 297, 'cg_mb': 727}
-20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-
-===== 2026-12-18 21:19:01 KST agent-tasks (queue) =====
-인증 파일 풀어 둠
-20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
-20261218-210504-so-code.gpt 끝
-올림: 일감 통로: 20261218-210504-so-code.gpt 끝 12/18 21:20
-20261218-210504-so-code.gemini 끝
-올림: 일감 통로: 20261218-210504-so-code.gemini 끝 12/18 21:20
-20261218-gpt-디자인트렌드.gpt 끝
-올림: 일감 통로: 20261218-gpt-디자인트렌드.gpt 끝 12/18 21:25
-20261218-gem-디자인트렌드.gemini 끝
-올림: 일감 통로: 20261218-gem-디자인트렌드.gemini 끝 12/18 21:26
-20261218-gem-작업실-보고경로검토.gemini 실패: agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(<
-올림: 일감 통로: 20261218-gem-작업실-보고경로검토.gemini 실패: agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(< 12/18 21:26
-20261218-wr-ideas-neon.gemini 실패: agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(<
-올림: 일감 통로: 20261218-wr-ideas-neon.gemini 실패: agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(< 12/18 21:27
 20261218-gpt-작업실-상태로직검토.gpt 끝
 올림: 일감 통로: 20261218-gpt-작업실-상태로직검토.gpt 끝 12/18 21:27
 20261218-wr-ideas-gpt.gpt 끝
@@ -265,17 +268,68 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 올림: 일감 통로: 20261218-wr-ideas-neon.gemini 실패: agy rc=0 fail: mission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. read_file(< 12/18 21:35
 인증 파일 변화 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 289, 'cg_mb': 637}
+20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
 
-## 상태 state-codex.json · agent-tasks (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-13T04:15:00+09:00", "last_start": "2026-12-18T21:31:54.577439+09:00", "last_end": "2026-12-18T21:35:19.486152+09:00", "last_status": "ok", "last_ok": "2026-12-18T21:35:19.486152+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 16}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
+===== 2026-12-18 21:50:32 KST agent-tasks (queue) =====
+인증 파일 풀어 둠
+20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-gem-작업실-보고경로검토2.gemini 끝
+올림: 일감 통로: 20261218-gem-작업실-보고경로검토2.gemini 끝 12/18 21:54
+인증 파일 변화 없음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 283, 'cg_mb': 567}
+20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
 
-## 줄 대기 표시(state/queue/agent-tasks): 없음
+===== 2026-12-18 21:56:43 KST agent-tasks (watch) =====
+인증 파일 풀어 둠
+20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-council-orca-gem.gemini 끝
+올림: 일감 통로: 20261218-council-orca-gem.gemini 끝 12/18 21:58
+20261218-astra-album-film.gpt 끝
+올림: 일감 통로: 20261218-astra-album-film.gpt 끝 12/18 22:02
+20261218-council-orca-gpt.gpt 끝
+올림: 일감 통로: 20261218-council-orca-gpt.gpt 끝 12/18 22:03
+인증 파일 변화 없음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 275, 'cg_mb': 714}
+20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
 
-## 실행 기록(state/log 최근 이틀) · agent-tasks 23줄
-{"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T18:04:45+09:00", "end": "2026-12-17T18:06:19+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 281, "cg_mb": 370}
-{"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T18:16:19+09:00", "end": "2026-12-17T18:18:47+09:00", "sec": 147, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 288, "cg_mb": 908}
-{"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T18:32:51+09:00", "end": "2026-12-17T18:34:25+09:00", "sec": 94, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 275, "cg_mb": 717}
-{"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-17T21:12:13+09:00", "end": "2026-12-17T21:14:19+09:00", "sec": 125, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 279, "cg_mb": 874}
+===== 2026-12-18 22:05:21 KST agent-tasks (watch) =====
+인증 파일 풀어 둠
+20261213-grok-trial-code grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-ko grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261213-grok-trial-x grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-grok-디자인트렌드 grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-wr-ideas-grok grok 로그인 전(core/ops/probe_grok.json) — 건너뜀
+20261218-gpt-디자인검토-astra.gpt 끝
+올림: 일감 통로: 20261218-gpt-디자인검토-astra.gpt 끝 12/18 22:07
+인증 파일 변화 없음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 184, 'cg_mb': 522}
+
+## 상태 state-codex.json · agent-tasks (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:core/agents/tasks/req"], "at": "2026-12-19T11:08:54.125490+09:00"}, "last_slot": "2026-12-13T04:15:00+09:00", "last_start": "2026-12-18T22:05:21.876789+09:00", "last_end": "2026-12-18T22:08:45.444640+09:00", "last_status": "ok", "last_ok": "2026-12-18T22:08:45.444640+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18"
+
+## 줄 대기 표시(state/queue/agent-tasks): 있음
+
+## 실행 기록(state/log 최근 이틀) · agent-tasks 19줄
 {"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T04:37:33+09:00", "end": "2026-12-18T04:39:56+09:00", "sec": 143, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 300, "cg_mb": 784}
 {"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T04:47:30+09:00", "end": "2026-12-18T04:47:32+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T05:35:43+09:00", "end": "2026-12-18T05:35:45+09:00", "sec": 1, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
@@ -292,44 +346,53 @@ error: failed to push some refs to 'https://github.‹가림›.github.io.git'
 {"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T20:13:43+09:00", "end": "2026-12-18T20:16:00+09:00", "sec": 137, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 297, "cg_mb": 727}
 {"job": "agent-tasks", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-18T21:19:01+09:00", "end": "2026-12-18T21:30:38+09:00", "sec": 696, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 294, "cg_mb": 818}
 {"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T21:31:54+09:00", "end": "2026-12-18T21:35:19+09:00", "sec": 204, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 289, "cg_mb": 637}
+{"job": "agent-tasks", "lane": "codex", "why": "queue", "slot": null, "start": "2026-12-18T21:50:32+09:00", "end": "2026-12-18T21:54:18+09:00", "sec": 225, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 283, "cg_mb": 567}
+{"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T21:56:43+09:00", "end": "2026-12-18T22:03:42+09:00", "sec": 418, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 275, "cg_mb": 714}
+{"job": "agent-tasks", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T22:05:21+09:00", "end": "2026-12-18T22:08:45+09:00", "sec": 203, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 184, "cg_mb": 522}
 
 ## brief-precheck.log (끝 80줄)
+  ✗ [B] chart.buy.BE: BE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.AAPL: AAPL 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.MSFT: MSFT 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.AMZN: AMZN 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.SPCX: SPCX 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.META: META 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.AVGO: AVGO 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.LLY: LLY 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  ✗ [B] chart.sell.BRK-B: BRK-B 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
   ✗ [B] chart.sell.WMT: WMT 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
   ✗ [B] chart.sell.JPM: JPM 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  ✗ [B] chart.dd: 낙폭 기준일 2026-12-16 ≠ 풀 일봉 2026-12-17 — drawdown 잡을 다시(kick/drawdown.txt)
-  ✗ [B] fig.Front 숫자 칸·큰 차트 sox: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Front 숫자 칸·큰 차트 us10y: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Front 숫자 칸·큰 차트 wti: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Front 숫자 칸·큰 차트 gold: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 sox: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 us10y: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 gold: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 wti: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 natgas: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 silver: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 copper: 기준일 2026-12-16 ≠ 판 2026-12-17
+  ✗ [B] fig.Front 숫자 칸·큰 차트 sox: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Front 숫자 칸·큰 차트 wti: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Front 숫자 칸·큰 차트 gold: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 sox: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 gold: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 wti: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 natgas: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 silver: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 copper: 기준일 2026-12-17 ≠ 판 2026-12-18
   ✗ [B] fig.Flow 보조판 COT S&P500 E-mini: 1주 변화 4.33 ≠ 그림 +5.581
-  · 토큰 아닌 숫자 front.meaning.basis[1]: 27
-  · 토큰 아닌 숫자 front.meaning.basis[3]: 1969
-  · 토큰 아닌 숫자 front.meaning.basis[4]: 1221
+  ✗ [B] fig.Flow 보조판 COT 나스닥100 E-mini: 1주 변화 -0.75 ≠ 그림 +4.764
+  ✗ [B] fig.Flow 보조판 COT 미 10년 국채선물: 1주 변화 0.49 ≠ 그림 -1.510
   · 독자 글에 '기자' — 만든 과정 이야기면 빼기
-  · [B] front.preds[0]: 확신과 평소 확률(clim 0.46)이 10%p 안쪽 — 새 정보가 없는 줄
-  · [B] front.hot[1].fact[1]: "매출총이익률" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)
-  · 글 기준(번역투): '를 통해' @ front.hot[2].fact[1] → 흔한 번역투 — '그래서'·'~해서'로 바꿀 수 있으면
-  · 글 기준(긴 문장): '71곳' @ front.hot[6].wrong_if → 70자 넘는 문장 71개 — 가장 긴 곳 front.hot[6].wrong_if(119자)
-  · fred 지난 값 — DFF 2026-12-15 (기준일 2026-12-17 전날 2026-12-16까지 필요) · feed-macro 다시 깨움
+  · [B] front.preds[2]: 확신과 평소 확률(clim 0.57)이 10%p 안쪽 — 새 정보가 없는 줄
+  · 글 기준(긴 문장): '76곳' @ front.hot[6].wrong_if → 70자 넘는 문장 76개 — 가장 긴 곳 front.hot[6].wrong_if(124자)
+  · fred 지난 값 — DFF 2026-12-16 (기준일 2026-12-18 전날 2026-12-17까지 필요) · feed-macro 다시 깨움
 고칠 것 있음 — core/brief/check/ 참고(막지 않음)
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 55, 'cg_mb': 92}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cg_mb': 200}
 
-===== 2026-12-18 08:12:14 KST brief-precheck (cron 08:12) =====
-TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
+===== 2026-12-19 08:13:58 KST brief-precheck (cron 08:12) =====
+TOP40 종목을 못 읽음(못 읽음(Expecting value: line 1 column 1 (char 0))) — ret.json 그대로
+TOP40 수익률 못 만듦 — 화면은 hilo만(core/data/t40_ret.py)
 ‹키 냄새 나는 줄 가림›
-  ✗ [B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-18 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt
+  ✗ 예측 P-brief-2026-12-19-1: 자신감 0.6가 기저율 0.57과 10%p 안 — 정보 없음, 빼거나 근거로 자신감을 바꿀 것
+  ✗ [B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-19 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt
+  ✗ [B] front.hot[2]: 사건 시각이 지난 판 잠금(2026-12-18 08:20) 전 — 원문 날짜 확인, 지난 판 몫이면 빼거나 새 사실로 후속(③)
   ✗ [B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳
-  ✗ [B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
-  ✗ [B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
-  ✗ [B] etf.461340: HANARO 글로벌생성형AI액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
-  ✗ [B] etf.0219Z0: HANARO 미국S&P500액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  ✗ [B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  ✗ [B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  ✗ [B] etf.461340: HANARO 글로벌생성형AI액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  ✗ [B] etf.0219Z0: HANARO 미국S&P500액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
   ✗ [B] chart.buy.DELL: DELL 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
   ✗ [B] chart.buy.MU: MU 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
   ✗ [B] chart.buy.HPE: HPE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
@@ -350,84 +413,40 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
   ✗ [B] chart.sell.BRK-B: BRK-B 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
   ✗ [B] chart.sell.WMT: WMT 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
   ✗ [B] chart.sell.JPM: JPM 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  ✗ [B] chart.dd: 낙폭 기준일 2026-12-16 ≠ 풀 일봉 2026-12-17 — drawdown 잡을 다시(kick/drawdown.txt)
-  ✗ [B] fig.Front 숫자 칸·큰 차트 sox: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Front 숫자 칸·큰 차트 us10y: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Front 숫자 칸·큰 차트 wti: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Front 숫자 칸·큰 차트 gold: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 sox: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 us10y: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 gold: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 wti: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 natgas: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 silver: 기준일 2026-12-16 ≠ 판 2026-12-17
-  ✗ [B] fig.Desk 시장 카드 copper: 기준일 2026-12-16 ≠ 판 2026-12-17
+  ✗ [B] fig.Front 숫자 칸·큰 차트 sox: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Front 숫자 칸·큰 차트 wti: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Front 숫자 칸·큰 차트 gold: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 sox: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 gold: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 wti: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 natgas: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 silver: 기준일 2026-12-17 ≠ 판 2026-12-18
+  ✗ [B] fig.Desk 시장 카드 copper: 기준일 2026-12-17 ≠ 판 2026-12-18
   ✗ [B] fig.Flow 보조판 COT S&P500 E-mini: 1주 변화 4.33 ≠ 그림 +5.581
   ✗ [B] fig.Flow 보조판 COT 나스닥100 E-mini: 1주 변화 -0.75 ≠ 그림 +4.764
-  · 토큰 아닌 숫자 front.meaning.basis[1]: 27
-  · 토큰 아닌 숫자 front.meaning.basis[3]: 1969
-  · 토큰 아닌 숫자 front.meaning.basis[4]: 1221
+  ✗ [B] fig.Flow 보조판 COT 미 10년 국채선물: 1주 변화 0.49 ≠ 그림 -1.510
   · 독자 글에 '기자' — 만든 과정 이야기면 빼기
-  · [B] front.hot[1].fact[1]: "매출총이익률" 뒤 괄호 풀이 — 괄호 빼고 밑줄 풀이로(glossary.json에 있음)(⑤·12/10)
-  · 글 기준(번역투): '를 통해' @ front.hot[2].fact[1] → 흔한 번역투 — '그래서'·'~해서'로 바꿀 수 있으면
-  · 글 기준(긴 문장): '70곳' @ front.hot[6].wrong_if → 70자 넘는 문장 70개 — 가장 긴 곳 front.hot[6].wrong_if(119자)
-  · fred 지난 값 — DFF 2026-12-15 (기준일 2026-12-17 전날 2026-12-16까지 필요) · feed-macro 다시 깨움
+  · [B] front.preds[2]: 확신과 평소 확률(clim 0.57)이 10%p 안쪽 — 새 정보가 없는 줄
+  · 글 기준(긴 문장): '76곳' @ front.hot[6].wrong_if → 70자 넘는 문장 76개 — 가장 긴 곳 front.hot[6].wrong_if(124자)
+  · fred 지난 값 — DFF 2026-12-16 (기준일 2026-12-18 전날 2026-12-17까지 필요) · feed-macro 다시 깨움
 고칠 것 있음 — core/brief/check/ 참고(막지 않음)
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cg_mb': 208}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cg_mb': 154}
 
-## 상태 state-main.json · brief-precheck (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+## 상태 state-main.json · brief-precheck (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-precheck (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T08:12:00+09:00", "last_start": "2026-12-18T08:12:14.715678+09:00", "last_end": "2026-12-18T08:12:29.744585+09:00", "last_status": "ok", "last_ok": "2026-12-18T08:12:29.744585+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 2}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
+## 상태 state-signal.json · brief-precheck (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
+{"last_slot": "2026-12-19T08:12:00+09:00", "last_start": "2026-12-19T08:13:58.454207+09:00", "last_end": "2026-12-19T08:15:52.672764+09:00", "last_status": "ok", "last_ok": "2026-12-19T08:15:52.672764+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 2}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-precheck): 없음
 
 ## 실행 기록(state/log 최근 이틀) · brief-precheck 4줄
-{"job": "brief-precheck", "lane": "signal", "why": "cron", "slot": "08:05", "start": "2026-12-17T08:08:46+09:00", "end": "2026-12-17T08:08:59+09:00", "sec": 12, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 58, "cg_mb": 187}
-{"job": "brief-precheck", "lane": "signal", "why": "cron", "slot": "08:12", "start": "2026-12-17T08:13:15+09:00", "end": "2026-12-17T08:13:26+09:00", "sec": 11, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 58, "cg_mb": 115}
 {"job": "brief-precheck", "lane": "signal", "why": "cron", "slot": "08:05", "start": "2026-12-18T08:06:41+09:00", "end": "2026-12-18T08:06:57+09:00", "sec": 15, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 55, "cg_mb": 92}
 {"job": "brief-precheck", "lane": "signal", "why": "cron", "slot": "08:12", "start": "2026-12-18T08:12:14+09:00", "end": "2026-12-18T08:12:29+09:00", "sec": 15, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 54, "cg_mb": 208}
+{"job": "brief-precheck", "lane": "signal", "why": "cron", "slot": "08:05", "start": "2026-12-19T08:06:18+09:00", "end": "2026-12-19T08:07:27+09:00", "sec": 69, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 54, "cg_mb": 200}
+{"job": "brief-precheck", "lane": "signal", "why": "cron", "slot": "08:12", "start": "2026-12-19T08:13:58+09:00", "end": "2026-12-19T08:15:52+09:00", "sec": 114, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 54, "cg_mb": 154}
 
 ## brief-lock.log (끝 80줄)
-  · [B] etf.461340: HANARO 글로벌생성형AI액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
-  · [B] etf.0219Z0: HANARO 미국S&P500액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-16 · 15일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
-  · [B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-18 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt
-  · [B] chart.buy.DELL: DELL 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.MU: MU 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.HPE: HPE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.MRNA: MRNA 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.LITE: LITE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.OKTA: OKTA 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.MRVL: MRVL 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.INTC: INTC 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-  · [B] chart.buy.GLW: GLW 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
-잠금 · ‹가림›.json · 숫자 80 · 못 채움 0 · 예측 등록 2
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 50, 'cg_mb': 252}
-
-===== 2026-12-18 08:30:19 KST brief-lock (cron 08:29) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 08:33:54 KST brief-lock (cron 08:32) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 08:36:48 KST brief-lock (cron 08:35) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 08:38:21 KST brief-lock (cron 08:38) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 08:42:42 KST brief-lock (cron 08:41) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 08:44:31 KST brief-lock (cron 08:44) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 09:26:45 KST brief-lock (cron 09:25) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 10:29:56 KST brief-lock (cron 10:25) =====
-건너뜀(skip_if — 이미 됨)
 
 ===== 2026-12-18 10:34:51 KST brief-lock (cron 10:30) =====
 건너뜀(skip_if — 이미 됨)
@@ -471,20 +490,53 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 ===== 2026-12-18 11:57:23 KST brief-lock (cron 11:55) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-main.json · brief-lock (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+===== 2026-12-19 08:21:59 KST brief-lock (cron 08:20) =====
+‹키 냄새 나는 줄 가림›
+  · 용어 괄호 풀이 1곳 → gloss 칸(화면 밑줄 풀이)
+  · 독자 글에 '기자' — 만든 과정 이야기면 빼기
+  · [B] front.hot[2]: 사건 시각이 지난 판 잠금(2026-12-18 08:20) 전 — 원문 날짜 확인, 지난 판 몫이면 빼거나 새 사실로 후속(③)
+  · [B] front.hot[5].grid.dir: dir up인데 큰 숫자 n58 값 -0.6(d5) — 부호가 반대
+  · [B] etf: Active ETF 그날 보유 49/53 — 하루 늦은 원천 4곳
+  · [B] etf.0176E0: RISE 미국AI전력인프라액티브(KB자산운용) 원천 wisereport · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  · [B] etf.495940: RISE 미국AI테크액티브(KB자산운용) 원천 wisereport · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  · [B] etf.461340: HANARO 글로벌생성형AI액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  · [B] etf.0219Z0: HANARO 미국S&P500액티브(NH-Amundi자산운용) 원천 site · 기준 2026-12-17 · 16일째 — 운용사 홈페이지 원천(etf-tracker sources.py) 점검
+  · [B] lens.bundle: Lens 오늘의 묶음 날짜 2026-12-15 ≠ 오늘 판 2026-12-19 — lens.py write_bundle/write_alt 점검, kick/report-lens.txt
+  · [B] chart.buy.DELL: DELL 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.MU: MU 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.HPE: HPE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.MRNA: MRNA 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.LITE: LITE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.OKTA: OKTA 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.MRVL: MRVL 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.INTC: INTC 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.GLW: GLW 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+  · [B] chart.buy.BE: BE 주봉 끝 2026-12-04가 판정일 2026-12-17보다 13일 늦음 — 그림에 최근 주가 빠짐(Picker h 파일 갱신 점검)
+대장 업종 판 기준일 2026-12-17 ≠ 판 2026-12-18 — 붙이지 않음
+잠금 · ‹가림›.json · 숫자 75 · 못 채움 0 · 예측 등록 3
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 50, 'cg_mb': 138}
+
+===== 2026-12-19 08:24:19 KST brief-lock (cron 08:23) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 08:31:50 KST brief-lock (cron 08:29) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 08:35:43 KST brief-lock (cron 08:32) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 08:35:48 KST brief-lock (cron 08:35) =====
+건너뜀(skip_if — 이미 됨)
+
+## 상태 state-main.json · brief-lock (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-lock (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T11:55:00+09:00", "last_start": "2026-12-18T11:57:23.512535+09:00", "last_end": "2026-12-18T11:58:02.875013+09:00", "last_status": "skip", "last_ok": "2026-12-18T11:58:02.875013+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 23}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
+## 상태 state-signal.json · brief-lock (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
+{"last_slot": "2026-12-19T08:35:00+09:00", "last_start": "2026-12-19T08:35:48.275692+09:00", "last_end": "2026-12-19T08:35:52.933218+09:00", "last_status": "skip", "last_ok": "2026-12-19T08:35:52.933218+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 5}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-lock): 없음
 
-## 실행 기록(state/log 최근 이틀) · brief-lock 71줄
-{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:35", "start": "2026-12-18T08:36:48+09:00", "end": "2026-12-18T08:37:11+09:00", "sec": 23, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
-{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:38", "start": "2026-12-18T08:38:21+09:00", "end": "2026-12-18T08:38:28+09:00", "sec": 7, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
-{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:41", "start": "2026-12-18T08:42:42+09:00", "end": "2026-12-18T08:42:49+09:00", "sec": 7, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
-{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:44", "start": "2026-12-18T08:44:31+09:00", "end": "2026-12-18T08:44:38+09:00", "sec": 7, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
-{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "09:25", "start": "2026-12-18T09:26:45+09:00", "end": "2026-12-18T09:27:43+09:00", "sec": 58, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
+## 실행 기록(state/log 최근 이틀) · brief-lock 28줄
 {"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "10:25", "start": "2026-12-18T10:29:56+09:00", "end": "2026-12-18T10:30:36+09:00", "sec": 40, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "10:30", "start": "2026-12-18T10:34:51+09:00", "end": "2026-12-18T10:35:47+09:00", "sec": 56, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
 {"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "10:40", "start": "2026-12-18T10:41:36+09:00", "end": "2026-12-18T10:42:16+09:00", "sec": 40, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
@@ -500,22 +552,13 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 {"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "11:45", "start": "2026-12-18T11:45:20+09:00", "end": "2026-12-18T11:45:27+09:00", "sec": 6, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
 {"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "11:50", "start": "2026-12-18T11:54:18+09:00", "end": "2026-12-18T11:54:21+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 {"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "11:55", "start": "2026-12-18T11:57:23+09:00", "end": "2026-12-18T11:58:02+09:00", "sec": 39, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:20", "start": "2026-12-19T08:21:59+09:00", "end": "2026-12-19T08:23:11+09:00", "sec": 72, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 50, "cg_mb": 138}
+{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:23", "start": "2026-12-19T08:24:18+09:00", "end": "2026-12-19T08:24:32+09:00", "sec": 13, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:29", "start": "2026-12-19T08:31:49+09:00", "end": "2026-12-19T08:33:30+09:00", "sec": 100, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
+{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:32", "start": "2026-12-19T08:35:42+09:00", "end": "2026-12-19T08:35:48+09:00", "sec": 5, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "brief-lock", "lane": "signal", "why": "cron", "slot": "08:35", "start": "2026-12-19T08:35:48+09:00", "end": "2026-12-19T08:35:52+09:00", "sec": 4, "status": "skip", "pushed": false, "seat": "light", "note": "이미 됨"}
 
 ## brief-switch.log (끝 80줄)
-전환 건너뜀 — 이미 합침(e030e0fc8)
-
-===== 2026-12-18 08:38:17 KST brief-switch (after) =====
-건너뜀(skip_if — 이미 됨)
-전환 건너뜀 — 이미 합침(e030e0fc8)
-
-===== 2026-12-18 08:38:31 KST brief-switch (after) =====
-건너뜀(skip_if — 이미 됨)
-전환 건너뜀 — 이미 합침(e030e0fc8)
-
-===== 2026-12-18 08:44:28 KST brief-switch (after) =====
-건너뜀(skip_if — 이미 됨)
-전환 건너뜀 — 이미 합침(e030e0fc8)
-
 ===== 2026-12-18 08:44:41 KST brief-switch (after) =====
 건너뜀(skip_if — 이미 됨)
 전환 건너뜀 — 이미 합침(e030e0fc8)
@@ -582,38 +625,34 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 
 ===== 2026-12-18 11:59:07 KST brief-switch (after) =====
 건너뜀(skip_if — 이미 됨)
+전환 할 일 있음 — 잠근 판 있음
 
-## 상태 state-main.json · brief-switch (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+===== 2026-12-19 08:26:03 KST brief-switch (after) =====
+올리기 부딪힘 1 — 최신 main 위에서 다시
+전환 · wip/brief-switch → main 7598c5477 · core/brief/switch.json
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 231, 'cg_mb': 372}
+전환 건너뜀 — 이미 합침(7598c5477)
+
+===== 2026-12-19 08:35:52 KST brief-switch (after) =====
+건너뜀(skip_if — 이미 됨)
+전환 건너뜀 — 이미 합침(7598c5477)
+
+===== 2026-12-19 08:35:56 KST brief-switch (after) =====
+건너뜀(skip_if — 이미 됨)
+
+## 상태 state-main.json · brief-switch (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-switch (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-08T12:10:00+09:00", "last_start": "2026-12-18T11:59:07.509846+09:00", "last_end": "2026-12-18T11:59:38.649638+09:00", "last_status": "skip", "last_ok": "2026-12-18T11:59:38.649638+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 23}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
+## 상태 state-signal.json · brief-switch (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
+{"last_slot": "2026-12-08T12:10:00+09:00", "last_start": "2026-12-19T08:35:56.215449+09:00", "last_end": "2026-12-19T08:36:00.701333+09:00", "last_status": "skip", "last_ok": "2026-12-19T08:36:00.701333+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 3}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-switch): 없음
 
 ## 실행 기록(state/log 최근 이틀) · brief-switch 2줄
-{"job": "brief-switch", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-17T08:21:15+09:00", "end": "2026-12-17T08:21:31+09:00", "sec": 15, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 168, "cg_mb": 233}
 {"job": "brief-switch", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T08:28:32+09:00", "end": "2026-12-18T08:28:53+09:00", "sec": 21, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 220, "cg_mb": 469}
+{"job": "brief-switch", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-19T08:26:03+09:00", "end": "2026-12-19T08:31:50+09:00", "sec": 346, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 231, "cg_mb": 372}
 
 ## brief-release.log (끝 80줄)
-
-===== 2026-12-18 10:57:28 KST brief-release (after) =====
-이미 공개됨(2026-12-18) — 할 일 없음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 30, 'cg_mb': 255}
-
-===== 2026-12-18 10:58:46 KST brief-release (after) =====
-이미 공개됨(2026-12-18) — 할 일 없음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 30, 'cg_mb': 255}
-
-===== 2026-12-18 11:01:23 KST brief-release (after) =====
-이미 공개됨(2026-12-18) — 할 일 없음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 29, 'cg_mb': 21}
-
-===== 2026-12-18 11:01:57 KST brief-release (after) =====
-이미 공개됨(2026-12-18) — 할 일 없음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 28, 'cg_mb': 21}
-
-===== 2026-12-18 11:05:36 KST brief-release (after) =====
 이미 공개됨(2026-12-18) — 할 일 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 29, 'cg_mb': 30}
 
@@ -677,19 +716,33 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 이미 공개됨(2026-12-18) — 할 일 없음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 25, 'cg_mb': 19}
 
-## 상태 state-main.json · brief-release (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+===== 2026-12-19 08:33:30 KST brief-release (after) =====
+숫자 대조 75칸 · {'맞음': 30, '카드 확인 못 함': 45}
+공개 · 2026-12-19 제10호 · editions·index·hub.json 08:33 · 늦음(late)
+Lens 고르기 · 보임 ['t5', 't2'] · 겹쳐 뺌 ['t3', 't4', 't7', 't1'] · 넘김 []
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 46, 'cg_mb': 233}
+
+===== 2026-12-19 08:36:00 KST brief-release (after) =====
+이미 공개됨(2026-12-19) — 할 일 없음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 29, 'cg_mb': 140}
+
+===== 2026-12-19 08:36:04 KST brief-release (after) =====
+이미 공개됨(2026-12-19) — 할 일 없음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 50}
+
+===== 2026-12-19 08:36:08 KST brief-release (cron 08:27) =====
+이미 공개됨(2026-12-19) — 할 일 없음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 29, 'cg_mb': 140}
+
+## 상태 state-main.json · brief-release (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
 {"last_slot": "2026-12-07T20:38:52.930643+09:00", "init": "2026-12-07T20:38:52.930643+09:00"}
 
-## 상태 state-signal.json · brief-release (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T08:27:00+09:00", "last_start": "2026-12-18T11:59:43.364062+09:00", "last_end": "2026-12-18T12:00:43.725690+09:00", "last_status": "ok", "last_ok": "2026-12-18T12:00:43.725690+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 44}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
+## 상태 state-signal.json · brief-release (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
+{"last_slot": "2026-12-19T08:27:00+09:00", "last_start": "2026-12-19T08:36:07.739585+09:00", "last_end": "2026-12-19T08:36:12.703729+09:00", "last_status": "ok", "last_ok": "2026-12-19T08:36:12.703729+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 4}, "oom_retry": 0, "init": "2026-12-07T20:44:10.303465+09:00"}
 
 ## 줄 대기 표시(state/queue/brief-release): 없음
 
-## 실행 기록(state/log 최근 이틀) · brief-release 134줄
-{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T10:57:28+09:00", "end": "2026-12-18T10:57:31+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 30, "cg_mb": 255}
-{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T10:58:46+09:00", "end": "2026-12-18T10:58:49+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 30, "cg_mb": 255}
-{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:01:23+09:00", "end": "2026-12-18T11:01:47+09:00", "sec": 23, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 29, "cg_mb": 21}
-{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:01:57+09:00", "end": "2026-12-18T11:02:31+09:00", "sec": 33, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 28, "cg_mb": 21}
+## 실행 기록(state/log 최근 이틀) · brief-release 48줄
 {"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:05:35+09:00", "end": "2026-12-18T11:05:43+09:00", "sec": 7, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 29, "cg_mb": 30}
 {"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:05:52+09:00", "end": "2026-12-18T11:05:55+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 30, "cg_mb": 22}
 {"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:29:42+09:00", "end": "2026-12-18T11:29:45+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 29, "cg_mb": 503}
@@ -706,24 +759,12 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 {"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:55:47+09:00", "end": "2026-12-18T11:55:50+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 30, "cg_mb": 98}
 {"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:58:30+09:00", "end": "2026-12-18T11:59:07+09:00", "sec": 36, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 29, "cg_mb": 21}
 {"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-18T11:59:43+09:00", "end": "2026-12-18T12:00:43+09:00", "sec": 60, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 25, "cg_mb": 19}
+{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-19T08:33:30+09:00", "end": "2026-12-19T08:33:48+09:00", "sec": 18, "status": "ok", "pushed": true, "seat": "big", "rss_mb": 46, "cg_mb": 233}
+{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-19T08:36:00+09:00", "end": "2026-12-19T08:36:04+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 29, "cg_mb": 140}
+{"job": "brief-release", "lane": "signal", "why": "after", "slot": null, "start": "2026-12-19T08:36:03+09:00", "end": "2026-12-19T08:36:08+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 50}
+{"job": "brief-release", "lane": "signal", "why": "cron", "slot": "08:27", "start": "2026-12-19T08:36:07+09:00", "end": "2026-12-19T08:36:12+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 29, "cg_mb": 140}
 
 ## earnings-collect.log (끝 80줄)
-
-===== 2026-12-14 21:41:12 KST earnings-collect (cron 21:40) =====
-{"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 26, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cg_mb': 73}
-
-===== 2026-12-15 07:47:40 KST earnings-collect (cron 07:40) =====
-{"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 26, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 49, 'cg_mb': 133}
-
-===== 2026-12-15 09:43:50 KST earnings-collect (cron 09:40) =====
-{"progress": {"cells": 339, "have": 330, "latest_have": 96, "latest_of": 100, "missing": 20, "queue_left": 0, "av_used_today": 1, "eq_used_today": 1, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 1, "inbox": 0}
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cg_mb': 97}
-
-===== 2026-12-15 12:41:06 KST earnings-collect (cron 12:40) =====
-{"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 26, "queue_left": 0, "av_used_today": 1, "eq_used_today": 1, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
------ 끝: 성공 rc=0 올림 메모리 {'rss_mb': 49, 'cg_mb': 131}
 
 ===== 2026-12-15 17:10:18 KST earnings-collect (cron 17:10) =====
 {"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 26, "queue_left": 0, "av_used_today": 1, "eq_used_today": 1, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
@@ -789,25 +830,40 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 {"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 28, "queue_left": 0, "av_used_today": 0, "eq_used_today": 1, "eq_cap": 60}, "av": {}, "drive": "rclone·seoks-drive: 없음", "got": 0, "inbox": 0}
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 41, 'cg_mb': 84}
 
-## 상태 state-signal.json · earnings-collect (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T17:10:00+09:00", "last_start": "2026-12-18T17:10:07.423931+09:00", "last_end": "2026-12-18T17:10:13.740815+09:00", "last_status": "ok", "last_ok": "2026-12-18T17:10:13.740815+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 4}, "oom_retry": 0, "init": "2026-12-05T10:47:01.486084+09:00"}
+===== 2026-12-18 21:46:34 KST earnings-collect (cron 21:40) =====
+{"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 28, "queue_left": 0, "av_used_today": 0, "eq_used_today": 1, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 48, 'cg_mb': 99}
+
+===== 2026-12-19 08:39:55 KST earnings-collect (cron 07:40) =====
+{"progress": {"cells": 318, "have": 309, "latest_have": 96, "latest_of": 100, "missing": 28, "queue_left": 0, "av_used_today": 0, "eq_used_today": 1, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 49, 'cg_mb': 105}
+
+===== 2026-12-19 10:26:23 KST earnings-collect (cron 09:40) =====
+{"progress": {"cells": 339, "have": 330, "latest_have": 96, "latest_of": 100, "missing": 22, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 54, 'cg_mb': 144}
+
+===== 2026-12-19 12:56:28 KST earnings-collect (cron 12:40) =====
+{"progress": {"cells": 317, "have": 308, "latest_have": 96, "latest_of": 100, "missing": 28, "queue_left": 0, "av_used_today": 0, "eq_used_today": 0, "eq_cap": 60}, "av": {}, "drive": "ok", "got": 0, "inbox": 0}
+----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 49, 'cpu_s': 6.3, 'cg_mb': 103}
+
+## 상태 state-signal.json · earnings-collect (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
+{"last_slot": "2026-12-19T12:40:00+09:00", "last_start": "2026-12-19T12:56:28.284464+09:00", "last_end": "2026-12-19T12:57:29.083277+09:00", "last_status": "ok", "last_ok": "2026-12-19T12:57:29.083277+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 3}, "oom_retry": 0, "init": "2026-12-05T10:47:01.486084+09:00"}
 
 ## 줄 대기 표시(state/queue/earnings-collect): 없음
 
-## 실행 기록(state/log 최근 이틀) · earnings-collect 9줄
-{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "07:40", "start": "2026-12-17T07:41:52+09:00", "end": "2026-12-17T07:42:59+09:00", "sec": 66, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cg_mb": 75}
-{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "09:40", "start": "2026-12-17T09:42:46+09:00", "end": "2026-12-17T09:44:29+09:00", "sec": 102, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 54, "cg_mb": 95}
-{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "12:40", "start": "2026-12-17T12:40:06+09:00", "end": "2026-12-17T12:40:18+09:00", "sec": 12, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 49, "cg_mb": 75}
-{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "17:10", "start": "2026-12-17T17:10:14+09:00", "end": "2026-12-17T17:10:29+09:00", "sec": 14, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 49, "cg_mb": 74}
-{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "21:40", "start": "2026-12-17T21:43:02+09:00", "end": "2026-12-17T21:43:20+09:00", "sec": 17, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 49, "cg_mb": 196}
+## 실행 기록(state/log 최근 이틀) · earnings-collect 8줄
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "07:40", "start": "2026-12-18T07:45:23+09:00", "end": "2026-12-18T07:45:56+09:00", "sec": 33, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cg_mb": 71}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "09:40", "start": "2026-12-18T09:44:55+09:00", "end": "2026-12-18T09:46:44+09:00", "sec": 109, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 53, "cg_mb": 145}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "12:40", "start": "2026-12-18T12:40:12+09:00", "end": "2026-12-18T12:40:19+09:00", "sec": 7, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 40, "cg_mb": 56}
 {"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "17:10", "start": "2026-12-18T17:10:07+09:00", "end": "2026-12-18T17:10:13+09:00", "sec": 6, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 41, "cg_mb": 84}
+{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "21:40", "start": "2026-12-18T21:46:34+09:00", "end": "2026-12-18T21:47:37+09:00", "sec": 63, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 48, "cg_mb": 99}
+{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "07:40", "start": "2026-12-19T08:39:55+09:00", "end": "2026-12-19T08:40:30+09:00", "sec": 35, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 49, "cg_mb": 105}
+{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "09:40", "start": "2026-12-19T10:26:22+09:00", "end": "2026-12-19T10:27:45+09:00", "sec": 83, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 54, "cg_mb": 144}
+{"job": "earnings-collect", "lane": "signal", "why": "cron", "slot": "12:40", "start": "2026-12-19T12:56:28+09:00", "end": "2026-12-19T12:57:29+09:00", "sec": 60, "status": "ok", "pushed": true, "seat": "light", "rss_mb": 49, "cpu_s": 6.3, "cg_mb": 103}
 
 ## earnings-collect-radar8.log (끝 80줄)
 
-## 상태 state-signal.json · earnings-collect-radar8 (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+## 상태 state-signal.json · earnings-collect-radar8 (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
 {"last_slot": "2026-12-08T07:30:01.755243+09:00", "last_start": "2026-12-08T07:44:14.550345+09:00", "last_end": "2026-12-08T07:44:30.463049+09:00", "last_status": "ok", "last_ok": "2026-12-08T07:44:30.463049+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-08", "n": 2}, "oom_retry": 0, "init": "2026-12-08T07:30:01.755243+09:00"}
 
 ## 줄 대기 표시(state/queue/earnings-collect-radar8): 없음
@@ -816,7 +872,7 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 
 ## radar-qa-api-test.log (끝 80줄)
 
-## 상태 state-signal.json · radar-qa-api-test (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+## 상태 state-signal.json · radar-qa-api-test (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
 {"last_slot": "2026-12-08T08:38:02.369778+09:00", "last_start": "2026-12-08T09:36:49.860069+09:00", "last_end": "2026-12-08T09:36:51.072147+09:00", "last_status": "fail", "last_ok": "2026-12-08T09:36:33.746004+09:00", "fail_streak": 1, "runs_day": {"d": "2026-12-08", "n": 3}, "oom_retry": 0, "init": "2026-12-08T08:38:02.369778+09:00"}
 
 ## 줄 대기 표시(state/queue/radar-qa-api-test): 없음
@@ -825,333 +881,333 @@ TOP40 수익률 71/72 · 풀 31 · 야후 직접 40 · 빈 곳 1 (LIS)
 
 ## deploy-site.log (끝 80줄)
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://7b54d185.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://897de064.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 296, 'cg_mb': 434}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 321, 'cg_mb': 750}
 
-===== 2026-12-18 19:36:58 KST deploy-site (queue) =====
+===== 2026-12-19 12:48:10 KST deploy-site (queue) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 13042개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 13135개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
 Pages 함수 실음: api/ai/[[path]].js, api/radar/[[path]].js, api/wealth/[[path]].js, api/workroom/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://0c640cbd.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://4304fa48.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 315, 'cg_mb': 381}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 312, 'cg_mb': 954}
 
-===== 2026-12-18 19:45:56 KST deploy-site (watch) =====
+===== 2026-12-19 13:04:57 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 13042개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 13135개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
 Pages 함수 실음: api/ai/[[path]].js, api/radar/[[path]].js, api/wealth/[[path]].js, api/workroom/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://05ec6a1a.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://6b60c235.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 359, 'cg_mb': 423}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 389, 'cg_mb': 977}
 
-===== 2026-12-18 20:23:04 KST deploy-site (queue) =====
+===== 2026-12-19 13:25:04 KST deploy-site (queue) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 13046개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 13136개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
 Pages 함수 실음: api/ai/[[path]].js, api/radar/[[path]].js, api/wealth/[[path]].js, api/workroom/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://9ff4c592.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://d30aee49.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 261, 'cg_mb': 431}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 309, 'cg_mb': 871}
 
-===== 2026-12-18 20:46:03 KST deploy-site (queue) =====
+===== 2026-12-19 13:46:08 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 13046개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 13141개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
 Pages 함수 실음: api/ai/[[path]].js, api/radar/[[path]].js, api/wealth/[[path]].js, api/workroom/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://fee8d87f.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://00a9f064.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 269, 'cg_mb': 353}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 309, 'cg_mb': 1039}
 
-===== 2026-12-18 21:11:53 KST deploy-site (queue) =====
+===== 2026-12-19 14:00:54 KST deploy-site (watch) =====
 다른 갈래 사본: top100-data → top100/gh-data, stock-kr → stock/data/kr
 옛 주소 넘김: /desk/ → /brief/#front (#brief→#brief,#wind→#wind,#model→#models,#etf→#models/etf); /news/ → /brief/#front; /news/seokonomy/ → /seokonomy/; /seoks/ → /brief/#wind; /chart/ → /brief/#chart/…; /shelf/ → /radar/
-모음: ‹가림› · 파일 13047개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
+모음: ‹가림› · 파일 13141개 · 주소 바꾼 파일 42개 · 빠진 저장소 없음
 Pages 함수 실음: api/ai/[[path]].js, api/radar/[[path]].js, api/wealth/[[path]].js, api/workroom/[[path]].js
 
 ✨ Uploading _headers
 ✨ Uploading _redirects
 ✨ Uploading Functions bundle
 🌎 Deploying...
-✨ Deployment complete! Take a peek over at https://430c0e66.seoks.pages.dev
+✨ Deployment complete! Take a peek over at https://8aab5ce1.seoks.pages.dev
 레이더 API 확인: 200 application/json; charset=utf-8
 배포 확인 200
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 352, 'cg_mb': 923}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 320, 'cg_mb': 852}
 
-## 상태 state-signal.json · deploy-site (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:**"], "at": "2026-12-18T21:38:11.515993+09:00"}, "last_slot": "2026-12-18T13:17:00+09:00", "last_start": "2026-12-18T21:11:52.979270+09:00", "last_end": "2026-12-18T21:14:34.765677+09:00", "last_status": "ok", "last_ok": "2026-12-18T21:14:34.765677+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 83}, "oom_re
+## 상태 state-signal.json · deploy-site (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
+{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:core/data/**,chart/data/**,chart/db/**,stock/data/**,core/radar/api/**,radar/*.json,core/series/**,core/etf/**,core/thesis/**,core/reports/**"], "at": "2026-12-19T14:25:45.122404+09:00"}, "last_slot": "2026-12-18T13:17:00+09:00", "last_start": "2026-12-19T14:20:06.495210+09:00", "last_end": "2026-12-19T14:17:34.825033+09:0
 
 ## 줄 대기 표시(state/queue/deploy-site): 없음
 
-## 실행 기록(state/log 최근 이틀) · deploy-site 170줄
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T10:37:59+09:00", "end": "2026-12-18T10:39:54+09:00", "sec": 114, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 337, "cg_mb": 668}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T12:54:15+09:00", "end": "2026-12-18T12:56:07+09:00", "sec": 111, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 363, "cg_mb": 739}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T13:32:37+09:00", "end": "2026-12-18T13:34:22+09:00", "sec": 104, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 394, "cg_mb": 829}
-{"job": "deploy-site", "lane": "signal", "why": "cron", "slot": "13:17", "start": "2026-12-18T13:34:29+09:00", "end": "2026-12-18T13:36:16+09:00", "sec": 106, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 331, "cg_mb": 834}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T13:50:55+09:00", "end": "2026-12-18T13:52:39+09:00", "sec": 104, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 322, "cg_mb": 939}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T15:03:59+09:00", "end": "2026-12-18T15:06:08+09:00", "sec": 128, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 747, "cg_mb": 765}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T15:07:10+09:00", "end": "2026-12-18T15:09:00+09:00", "sec": 110, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 349, "cg_mb": 929}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T15:21:29+09:00", "end": "2026-12-18T15:23:25+09:00", "sec": 116, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 418, "cg_mb": 838}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T16:56:04+09:00", "end": "2026-12-18T16:57:57+09:00", "sec": 112, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 356, "cg_mb": 889}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T16:59:00+09:00", "end": "2026-12-18T17:00:49+09:00", "sec": 109, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 361, "cg_mb": 880}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T18:28:49+09:00", "end": "2026-12-18T18:32:07+09:00", "sec": 197, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 396, "cg_mb": 423}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T18:44:23+09:00", "end": "2026-12-18T18:47:42+09:00", "sec": 198, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 294, "cg_mb": 850}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T18:53:03+09:00", "end": "2026-12-18T18:58:46+09:00", "sec": 342, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 343, "cg_mb": 514}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T19:07:46+09:00", "end": "2026-12-18T19:11:12+09:00", "sec": 205, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 305, "cg_mb": 382}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T19:32:05+09:00", "end": "2026-12-18T19:35:00+09:00", "sec": 175, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 296, "cg_mb": 434}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T19:36:58+09:00", "end": "2026-12-18T19:40:28+09:00", "sec": 210, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 315, "cg_mb": 381}
-{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-18T19:45:56+09:00", "end": "2026-12-18T19:49:13+09:00", "sec": 196, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 359, "cg_mb": 423}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T20:23:04+09:00", "end": "2026-12-18T20:28:40+09:00", "sec": 335, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 261, "cg_mb": 431}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T20:46:03+09:00", "end": "2026-12-18T20:51:58+09:00", "sec": 354, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 269, "cg_mb": 353}
-{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-18T21:11:52+09:00", "end": "2026-12-18T21:14:34+09:00", "sec": 161, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 352, "cg_mb": 923}
+## 실행 기록(state/log 최근 이틀) · deploy-site 130줄
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T04:37:52+09:00", "end": "2026-12-19T04:39:55+09:00", "sec": 122, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 319, "cg_mb": 676}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T04:44:56+09:00", "end": "2026-12-19T04:46:50+09:00", "sec": 114, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 342, "cg_mb": 831}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T04:51:17+09:00", "end": "2026-12-19T04:53:19+09:00", "sec": 122, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 351, "cg_mb": 751}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T04:59:07+09:00", "end": "2026-12-19T05:01:38+09:00", "sec": 151, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 377, "cg_mb": 673}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T05:15:49+09:00", "end": "2026-12-19T05:17:50+09:00", "sec": 121, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 360, "cg_mb": 624}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T05:22:22+09:00", "end": "2026-12-19T05:24:33+09:00", "sec": 131, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 353, "cg_mb": 711}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T05:37:08+09:00", "end": "2026-12-19T05:39:11+09:00", "sec": 123, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 360, "cg_mb": 692}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T05:43:39+09:00", "end": "2026-12-19T05:45:38+09:00", "sec": 118, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 329, "cg_mb": 677}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T05:49:30+09:00", "end": "2026-12-19T05:51:37+09:00", "sec": 126, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 361, "cg_mb": 682}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T05:54:57+09:00", "end": "2026-12-19T05:57:43+09:00", "sec": 166, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 313, "cg_mb": 646}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-19T10:25:24+09:00", "end": "2026-12-19T10:42:05+09:00", "sec": 1000, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 313, "cg_mb": 726}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T10:45:00+09:00", "end": "2026-12-19T11:08:53+09:00", "sec": 1432, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(20분)", "rss_mb": 88, "cg_mb": 599}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-19T11:17:13+09:00", "end": "2026-12-19T11:38:24+09:00", "sec": 1271, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(20분)", "rss_mb": 30, "cg_mb": 451}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-19T11:53:10+09:00", "end": "2026-12-19T12:15:50+09:00", "sec": 1359, "status": "fail", "pushed": false, "seat": "big", "note": "시간 초과(20분)", "rss_mb": 30, "cg_mb": 677}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-19T12:21:39+09:00", "end": "2026-12-19T12:41:19+09:00", "sec": 1179, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 321, "cg_mb": 750}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-19T12:48:10+09:00", "end": "2026-12-19T13:02:53+09:00", "sec": 883, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 312, "cg_mb": 954}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T13:04:56+09:00", "end": "2026-12-19T13:23:28+09:00", "sec": 1111, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 389, "cg_mb": 977}
+{"job": "deploy-site", "lane": "signal", "why": "queue", "slot": null, "start": "2026-12-19T13:25:03+09:00", "end": "2026-12-19T13:44:03+09:00", "sec": 1139, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 309, "cg_mb": 871}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T13:46:08+09:00", "end": "2026-12-19T13:59:34+09:00", "sec": 806, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 309, "cg_mb": 1039}
+{"job": "deploy-site", "lane": "signal", "why": "watch", "slot": null, "start": "2026-12-19T14:00:54+09:00", "end": "2026-12-19T14:17:34+09:00", "sec": 1000, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 320, "cg_mb": 852}
 
 ## api-exec.log (끝 80줄)
-끝: 20261218-1245-수신기판정-20261218-1218 · 0.40달러 · 8턴 · 올라온 지 60분 넘도록 B가 안 잡음
------ 끝: 성공 rc=0  메모리 {'rss_mb': 250, 'cg_mb': 647}
-
-===== 2026-12-18 14:00:30 KST api-exec (cron 14:00) =====
+===== 2026-12-19 00:40:23 KST api-exec (cron 00:40) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 14:10:21 KST api-exec (cron 14:10) =====
+===== 2026-12-19 00:53:36 KST api-exec (cron 00:50) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 14:20:20 KST api-exec (cron 14:20) =====
+===== 2026-12-19 01:00:20 KST api-exec (cron 01:00) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 14:30:21 KST api-exec (cron 14:30) =====
+===== 2026-12-19 01:10:12 KST api-exec (cron 01:10) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 14:40:16 KST api-exec (cron 14:40) =====
+===== 2026-12-19 01:30:28 KST api-exec (cron 01:30) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 14:50:23 KST api-exec (cron 14:50) =====
+===== 2026-12-19 01:40:14 KST api-exec (cron 01:40) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:00:16 KST api-exec (cron 15:00) =====
+===== 2026-12-19 02:01:15 KST api-exec (cron 02:00) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:10:14 KST api-exec (cron 15:10) =====
+===== 2026-12-19 02:13:26 KST api-exec (cron 02:10) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:20:29 KST api-exec (cron 15:20) =====
+===== 2026-12-19 02:21:00 KST api-exec (cron 02:20) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:30:15 KST api-exec (cron 15:30) =====
+===== 2026-12-19 02:35:46 KST api-exec (cron 02:30) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:40:22 KST api-exec (cron 15:40) =====
+===== 2026-12-19 02:40:26 KST api-exec (cron 02:40) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:50:21 KST api-exec (cron 15:50) =====
+===== 2026-12-19 02:51:41 KST api-exec (cron 02:50) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 16:00:20 KST api-exec (cron 16:00) =====
+===== 2026-12-19 03:10:25 KST api-exec (cron 03:10) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 16:10:23 KST api-exec (cron 16:10) =====
+===== 2026-12-19 03:20:16 KST api-exec (cron 03:20) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 16:20:23 KST api-exec (cron 16:20) =====
+===== 2026-12-19 03:31:39 KST api-exec (cron 03:30) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 16:30:12 KST api-exec (cron 16:30) =====
+===== 2026-12-19 03:43:16 KST api-exec (cron 03:40) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 16:40:15 KST api-exec (cron 16:40) =====
+===== 2026-12-19 03:50:32 KST api-exec (cron 03:50) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 17:07:47 KST api-exec (cron 17:00) =====
+===== 2026-12-19 04:01:40 KST api-exec (cron 04:00) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 17:13:20 KST api-exec (cron 17:10) =====
+===== 2026-12-19 04:23:12 KST api-exec (cron 04:20) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 17:22:29 KST api-exec (cron 17:20) =====
+===== 2026-12-19 04:41:56 KST api-exec (cron 04:40) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 17:33:16 KST api-exec (cron 17:30) =====
+===== 2026-12-19 04:54:38 KST api-exec (cron 04:50) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 17:40:17 KST api-exec (cron 17:40) =====
+===== 2026-12-19 05:02:45 KST api-exec (cron 05:00) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 17:50:15 KST api-exec (cron 17:50) =====
+===== 2026-12-19 05:10:37 KST api-exec (cron 05:10) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 18:00:23 KST api-exec (cron 18:00) =====
+===== 2026-12-19 05:24:53 KST api-exec (cron 05:20) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 19:41:13 KST api-exec (cron 19:40) =====
+===== 2026-12-19 05:39:35 KST api-exec (cron 05:30) =====
 건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 19:50:20 KST api-exec (cron 19:50) =====
+===== 2026-12-19 05:40:31 KST api-exec (cron 05:40) =====
 건너뜀(skip_if — 이미 됨)
 
-## 상태 state-codex.json · api-exec (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T19:50:00+09:00", "last_start": "2026-12-18T19:50:20.046804+09:00", "last_end": "2026-12-18T19:50:26.308719+09:00", "last_status": "skip", "last_ok": "2026-12-18T19:50:26.308719+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 70}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
+===== 2026-12-19 05:54:48 KST api-exec (cron 05:50) =====
+건너뜀(skip_if — 이미 됨)
 
-## 상태 state-slow.json · api-exec (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+## 상태 state-codex.json · api-exec (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"pending": {"why": "cron", "changed": [], "at": "2026-12-19T07:57:06.383318+09:00", "deferred": true, "not_before": "2026-12-19T08:35:00+09:00", "slot": "2026-12-19T07:50:00+09:00"}, "last_slot": "2026-12-19T07:50:00+09:00", "last_start": "2026-12-19T05:54:48.725814+09:00", "last_end": "2026-12-19T05:54:49.377564+09:00", "last_status": "skip", "last_ok": "2026-12-19T05:54:49.377564+09:00", "fail_
+
+## 상태 state-slow.json · api-exec (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
 {"last_slot": "2026-12-09T18:10:00+09:00", "last_start": "2026-12-09T18:13:03.479535+09:00", "last_end": "2026-12-09T18:13:04.093558+09:00", "last_status": "skip", "last_ok": "2026-12-09T18:13:04.093558+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-09", "n": 7}, "oom_retry": 0, "init": "2026-12-09T15:08:02.200849+09:00"}
 
 ## 줄 대기 표시(state/queue/api-exec): 없음
 
-## 실행 기록(state/log 최근 이틀) · api-exec 173줄
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "15:00", "start": "2026-12-18T15:00:16+09:00", "end": "2026-12-18T15:00:19+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "15:10", "start": "2026-12-18T15:10:14+09:00", "end": "2026-12-18T15:10:17+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "15:20", "start": "2026-12-18T15:20:29+09:00", "end": "2026-12-18T15:20:32+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "15:30", "start": "2026-12-18T15:30:15+09:00", "end": "2026-12-18T15:30:19+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "15:40", "start": "2026-12-18T15:40:22+09:00", "end": "2026-12-18T15:40:25+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "15:50", "start": "2026-12-18T15:50:21+09:00", "end": "2026-12-18T15:50:25+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "16:00", "start": "2026-12-18T16:00:20+09:00", "end": "2026-12-18T16:00:23+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "16:10", "start": "2026-12-18T16:10:23+09:00", "end": "2026-12-18T16:10:26+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "16:20", "start": "2026-12-18T16:20:23+09:00", "end": "2026-12-18T16:20:26+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "16:30", "start": "2026-12-18T16:30:12+09:00", "end": "2026-12-18T16:30:15+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "16:40", "start": "2026-12-18T16:40:15+09:00", "end": "2026-12-18T16:40:18+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "17:00", "start": "2026-12-18T17:07:47+09:00", "end": "2026-12-18T17:07:52+09:00", "sec": 5, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "17:10", "start": "2026-12-18T17:13:20+09:00", "end": "2026-12-18T17:13:23+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "17:20", "start": "2026-12-18T17:22:29+09:00", "end": "2026-12-18T17:22:32+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "17:30", "start": "2026-12-18T17:33:16+09:00", "end": "2026-12-18T17:33:19+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "17:40", "start": "2026-12-18T17:40:17+09:00", "end": "2026-12-18T17:40:20+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "17:50", "start": "2026-12-18T17:50:15+09:00", "end": "2026-12-18T17:50:53+09:00", "sec": 37, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "18:00", "start": "2026-12-18T18:00:23+09:00", "end": "2026-12-18T18:00:26+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "19:40", "start": "2026-12-18T19:41:13+09:00", "end": "2026-12-18T19:41:17+09:00", "sec": 4, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "19:50", "start": "2026-12-18T19:50:20+09:00", "end": "2026-12-18T19:50:26+09:00", "sec": 6, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+## 실행 기록(state/log 최근 이틀) · api-exec 108줄
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "02:10", "start": "2026-12-19T02:13:26+09:00", "end": "2026-12-19T02:13:27+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "02:20", "start": "2026-12-19T02:21:00+09:00", "end": "2026-12-19T02:21:04+09:00", "sec": 4, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "02:30", "start": "2026-12-19T02:35:46+09:00", "end": "2026-12-19T02:35:50+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "02:40", "start": "2026-12-19T02:40:26+09:00", "end": "2026-12-19T02:40:27+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "02:50", "start": "2026-12-19T02:51:41+09:00", "end": "2026-12-19T02:51:42+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:10", "start": "2026-12-19T03:10:25+09:00", "end": "2026-12-19T03:10:28+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:20", "start": "2026-12-19T03:20:16+09:00", "end": "2026-12-19T03:20:19+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:30", "start": "2026-12-19T03:31:39+09:00", "end": "2026-12-19T03:31:40+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:40", "start": "2026-12-19T03:43:16+09:00", "end": "2026-12-19T03:43:19+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "03:50", "start": "2026-12-19T03:50:32+09:00", "end": "2026-12-19T03:50:36+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "04:00", "start": "2026-12-19T04:01:40+09:00", "end": "2026-12-19T04:01:41+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "04:20", "start": "2026-12-19T04:23:12+09:00", "end": "2026-12-19T04:23:16+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "04:40", "start": "2026-12-19T04:41:56+09:00", "end": "2026-12-19T04:41:59+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "04:50", "start": "2026-12-19T04:54:38+09:00", "end": "2026-12-19T04:54:41+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "05:00", "start": "2026-12-19T05:02:45+09:00", "end": "2026-12-19T05:02:58+09:00", "sec": 13, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "05:10", "start": "2026-12-19T05:10:37+09:00", "end": "2026-12-19T05:10:41+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "05:20", "start": "2026-12-19T05:24:53+09:00", "end": "2026-12-19T05:24:53+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "05:30", "start": "2026-12-19T05:39:35+09:00", "end": "2026-12-19T05:39:36+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "05:40", "start": "2026-12-19T05:40:31+09:00", "end": "2026-12-19T05:40:31+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "api-exec", "lane": "codex", "why": "cron", "slot": "05:50", "start": "2026-12-19T05:54:48+09:00", "end": "2026-12-19T05:54:49+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 
 ## hq-letter-api.log (끝 80줄)
-===== 2026-12-18 15:11:35 KST hq-letter-api (cron 15:10) =====
-건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 15:27:02 KST hq-letter-api (cron 15:20) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 15:31:46 KST hq-letter-api (cron 15:30) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 15:43:34 KST hq-letter-api (cron 15:40) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 15:52:04 KST hq-letter-api (cron 15:50) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 16:01:44 KST hq-letter-api (cron 16:00) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 16:11:36 KST hq-letter-api (cron 16:10) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 16:21:33 KST hq-letter-api (cron 16:20) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 16:31:32 KST hq-letter-api (cron 16:30) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 16:41:27 KST hq-letter-api (cron 16:40) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 17:18:51 KST hq-letter-api (cron 17:10) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 17:23:35 KST hq-letter-api (cron 17:20) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 17:35:00 KST hq-letter-api (cron 17:30) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 17:41:39 KST hq-letter-api (cron 17:40) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 17:53:59 KST hq-letter-api (cron 17:50) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 18:01:55 KST hq-letter-api (cron 18:00) =====
-건너뜀(skip_if — 이미 됨)
-
-===== 2026-12-18 18:32:41 KST hq-letter-api (watch) =====
+===== 2026-12-18 23:38:40 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 편지 처리기: 결과 보고 1장 코드로 닫음(0원)
 편지 처리기: 편지 없음(남은 물음 없음)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 75, 'cg_mb': 191}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 75, 'cg_mb': 225}
 
-===== 2026-12-18 18:36:43 KST hq-letter-api (watch) =====
+===== 2026-12-18 23:40:13 KST hq-letter-api (watch) =====
 2.1.337 (Claude Code)
 편지 처리기: 편지 없음
------ 끝: 성공 rc=0  메모리 {'rss_mb': 22, 'cg_mb': 51}
+----- 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 21}
 
-===== 2026-12-18 19:01:35 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-끝: 편지 1장 · 0.09달러 · 3턴
------ 끝: 성공 rc=0  메모리 {'rss_mb': 239, 'cg_mb': 340}
+===== 2026-12-18 23:40:47 KST hq-letter-api (cron 23:40) =====
+건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 19:04:55 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-편지 처리기: 편지 없음
------ 끝: 성공 rc=0  메모리 {'rss_mb': 23, 'cg_mb': 127}
+===== 2026-12-19 00:23:00 KST hq-letter-api (cron 00:20) =====
+건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 21:16:43 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-편지 처리기: 결과 보고 0장 코드로 닫음(0원)
-끝: 편지 1장 · 0.10달러 · 3턴
------ 끝: 성공 rc=0  메모리 {'rss_mb': 251, 'cg_mb': 479}
+===== 2026-12-19 00:38:05 KST hq-letter-api (cron 00:30) =====
+건너뜀(skip_if — 이미 됨)
 
-===== 2026-12-18 21:18:50 KST hq-letter-api (watch) =====
-2.1.337 (Claude Code)
-편지 처리기: 결과 보고 0장 코드로 닫음(0원)
-편지 처리기: 편지 없음(모두 다른 세션이 처리 중)
------ 끝: 성공 rc=0  메모리 {'rss_mb': 24, 'cg_mb': 323}
+===== 2026-12-19 00:41:44 KST hq-letter-api (cron 00:40) =====
+건너뜀(skip_if — 이미 됨)
 
-## 상태 state-codex.json · hq-letter-api (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T18:00:00+09:00", "last_start": "2026-12-18T21:18:50.941694+09:00", "last_end": "2026-12-18T21:18:54.656256+09:00", "last_status": "ok", "last_ok": "2026-12-18T21:18:54.656256+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 78}, "oom_retry": 0, "init": "2026-12-09T19:15:55.116896+09:00"}
+===== 2026-12-19 01:01:56 KST hq-letter-api (cron 01:00) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 01:11:39 KST hq-letter-api (cron 01:10) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 01:33:36 KST hq-letter-api (cron 01:30) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 01:41:34 KST hq-letter-api (cron 01:40) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 02:07:15 KST hq-letter-api (cron 02:00) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 02:15:30 KST hq-letter-api (cron 02:10) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 02:23:50 KST hq-letter-api (cron 02:20) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 02:37:17 KST hq-letter-api (cron 02:30) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 02:43:45 KST hq-letter-api (cron 02:40) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 02:57:48 KST hq-letter-api (cron 02:50) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 03:14:03 KST hq-letter-api (cron 03:10) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 03:21:31 KST hq-letter-api (cron 03:20) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 03:37:40 KST hq-letter-api (cron 03:30) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 04:03:29 KST hq-letter-api (cron 04:00) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 04:27:52 KST hq-letter-api (cron 04:20) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 05:04:53 KST hq-letter-api (cron 05:00) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 05:19:47 KST hq-letter-api (cron 05:10) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 05:26:59 KST hq-letter-api (cron 05:20) =====
+건너뜀(skip_if — 이미 됨)
+
+===== 2026-12-19 05:41:06 KST hq-letter-api (cron 05:40) =====
+건너뜀(skip_if — 이미 됨)
+
+## 상태 state-codex.json · hq-letter-api (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"pending": {"why": "watch", "changed": ["hangseokemail-spec.github.io@main:core/signal/hq/inbox/*-b-*.md"], "at": "2026-12-19T14:17:34.905866+09:00"}, "last_slot": "2026-12-19T05:40:00+09:00", "last_start": "2026-12-19T05:41:06.519353+09:00", "last_end": "2026-12-19T05:41:07.107251+09:00", "last_status": "skip", "last_ok": "2026-12-19T05:41:07.107251+09:00", "fail_streak": 0, "runs_day": {"d": "2
 
 ## 줄 대기 표시(state/queue/hq-letter-api): 없음
 
-## 실행 기록(state/log 최근 이틀) · hq-letter-api 169줄
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "15:30", "start": "2026-12-18T15:31:46+09:00", "end": "2026-12-18T15:31:49+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "15:40", "start": "2026-12-18T15:43:34+09:00", "end": "2026-12-18T15:43:35+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "15:50", "start": "2026-12-18T15:52:04+09:00", "end": "2026-12-18T15:52:08+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "16:00", "start": "2026-12-18T16:01:44+09:00", "end": "2026-12-18T16:01:45+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "16:10", "start": "2026-12-18T16:11:36+09:00", "end": "2026-12-18T16:11:39+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "16:20", "start": "2026-12-18T16:21:33+09:00", "end": "2026-12-18T16:21:36+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "16:30", "start": "2026-12-18T16:31:32+09:00", "end": "2026-12-18T16:31:35+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "16:40", "start": "2026-12-18T16:41:27+09:00", "end": "2026-12-18T16:41:30+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "17:10", "start": "2026-12-18T17:18:51+09:00", "end": "2026-12-18T17:18:54+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "17:20", "start": "2026-12-18T17:23:35+09:00", "end": "2026-12-18T17:23:38+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "17:30", "start": "2026-12-18T17:35:00+09:00", "end": "2026-12-18T17:35:04+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "17:40", "start": "2026-12-18T17:41:39+09:00", "end": "2026-12-18T17:41:42+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "17:50", "start": "2026-12-18T17:53:59+09:00", "end": "2026-12-18T17:54:34+09:00", "sec": 35, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "18:00", "start": "2026-12-18T18:01:55+09:00", "end": "2026-12-18T18:01:59+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T18:32:41+09:00", "end": "2026-12-18T18:33:41+09:00", "sec": 59, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 75, "cg_mb": 191}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T18:36:43+09:00", "end": "2026-12-18T18:37:41+09:00", "sec": 57, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 51}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T19:01:35+09:00", "end": "2026-12-18T19:02:26+09:00", "sec": 50, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 239, "cg_mb": 340}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T19:04:55+09:00", "end": "2026-12-18T19:05:00+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 23, "cg_mb": 127}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T21:16:43+09:00", "end": "2026-12-18T21:17:22+09:00", "sec": 38, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 251, "cg_mb": 479}
-{"job": "hq-letter-api", "lane": "codex", "why": "watch", "slot": null, "start": "2026-12-18T21:18:50+09:00", "end": "2026-12-18T21:18:54+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 323}
+## 실행 기록(state/log 최근 이틀) · hq-letter-api 108줄
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "00:40", "start": "2026-12-19T00:41:44+09:00", "end": "2026-12-19T00:41:45+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "01:00", "start": "2026-12-19T01:01:56+09:00", "end": "2026-12-19T01:02:00+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "01:10", "start": "2026-12-19T01:11:39+09:00", "end": "2026-12-19T01:11:42+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "01:30", "start": "2026-12-19T01:33:36+09:00", "end": "2026-12-19T01:33:39+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "01:40", "start": "2026-12-19T01:41:34+09:00", "end": "2026-12-19T01:41:37+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "02:00", "start": "2026-12-19T02:07:15+09:00", "end": "2026-12-19T02:07:18+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "02:10", "start": "2026-12-19T02:15:30+09:00", "end": "2026-12-19T02:15:31+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "02:20", "start": "2026-12-19T02:23:50+09:00", "end": "2026-12-19T02:23:51+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "02:30", "start": "2026-12-19T02:37:17+09:00", "end": "2026-12-19T02:37:20+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "02:40", "start": "2026-12-19T02:43:45+09:00", "end": "2026-12-19T02:43:48+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "02:50", "start": "2026-12-19T02:57:48+09:00", "end": "2026-12-19T02:57:51+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "03:10", "start": "2026-12-19T03:14:03+09:00", "end": "2026-12-19T03:14:06+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "03:20", "start": "2026-12-19T03:21:31+09:00", "end": "2026-12-19T03:21:34+09:00", "sec": 2, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "03:30", "start": "2026-12-19T03:37:40+09:00", "end": "2026-12-19T03:37:44+09:00", "sec": 4, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "04:00", "start": "2026-12-19T04:03:29+09:00", "end": "2026-12-19T04:03:32+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "04:20", "start": "2026-12-19T04:27:52+09:00", "end": "2026-12-19T04:27:55+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "05:00", "start": "2026-12-19T05:04:53+09:00", "end": "2026-12-19T05:04:56+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "05:10", "start": "2026-12-19T05:19:47+09:00", "end": "2026-12-19T05:20:02+09:00", "sec": 15, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "05:20", "start": "2026-12-19T05:26:59+09:00", "end": "2026-12-19T05:27:02+09:00", "sec": 3, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
+{"job": "hq-letter-api", "lane": "codex", "why": "cron", "slot": "05:40", "start": "2026-12-19T05:41:06+09:00", "end": "2026-12-19T05:41:07+09:00", "sec": 0, "status": "skip", "pushed": false, "seat": "big", "note": "이미 됨"}
 
 ## runner-log.log (끝 80줄)
 
@@ -1163,247 +1219,234 @@ Pages 함수 실음: api/ai/[[path]].js, api/radar/[[path]].js, api/wealth/[[pat
 기록 11312줄 옮김, 상태 404개 작업
 ----- 끝: 성공 rc=0 올림 메모리 {'rss_mb': 29, 'cg_mb': 147}
 
-## 상태 state-signal.json · runner-log (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
+## 상태 state-signal.json · runner-log (파일 쓰인 시각 2026-12-19T14:27:31+09:00)
 {"last_slot": "2026-12-16T23:57:00+09:00", "last_start": "2026-12-16T21:49:48.303656+09:00", "last_end": "2026-12-16T21:49:53.657580+09:00", "last_status": "ok", "last_ok": "2026-12-16T21:49:53.657580+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-16", "n": 1}, "oom_retry": 0, "init": "2026-11-29T07:06:07.018690+09:00"}
 
-## 줄 대기 표시(state/queue/runner-log): 없음
+## 줄 대기 표시(state/queue/runner-log): 있음
 
 ## 실행 기록(state/log 최근 이틀) · runner-log 0줄
 
 ## wealth-port-sync.log (끝 80줄)
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 18}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 71}
 
-===== 2026-12-18 18:16:54 KST wealth-port-sync (cron 18:15) =====
+===== 2026-12-19 06:16:11 KST wealth-port-sync (cron 06:15) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 41}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 78}
 
-===== 2026-12-18 18:31:01 KST wealth-port-sync (cron 18:30) =====
+===== 2026-12-19 10:29:41 KST wealth-port-sync (cron 10:15) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 68}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 179}
 
-===== 2026-12-18 18:45:26 KST wealth-port-sync (cron 18:45) =====
+===== 2026-12-19 10:46:46 KST wealth-port-sync (cron 10:45) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 39}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 124}
 
-===== 2026-12-18 19:08:47 KST wealth-port-sync (cron 19:00) =====
+===== 2026-12-19 11:27:54 KST wealth-port-sync (cron 11:15) =====
+포트 그대로(v4) — 깨울 것 없음
+새 판단 요청 없음
+비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 83}
+
+===== 2026-12-19 11:59:29 KST wealth-port-sync (cron 11:45) =====
+포트 그대로(v4) — 깨울 것 없음
+새 판단 요청 없음
+비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 74}
+
+===== 2026-12-19 12:03:39 KST wealth-port-sync (cron 12:00) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 88}
 
-===== 2026-12-18 19:17:01 KST wealth-port-sync (cron 19:15) =====
+===== 2026-12-19 12:29:16 KST wealth-port-sync (cron 12:15) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 54}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 92}
 
-===== 2026-12-18 19:32:36 KST wealth-port-sync (cron 19:30) =====
+===== 2026-12-19 12:32:10 KST wealth-port-sync (cron 12:30) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 54}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 95}
 
-===== 2026-12-18 19:46:46 KST wealth-port-sync (cron 19:45) =====
+===== 2026-12-19 13:16:34 KST wealth-port-sync (cron 13:15) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 85}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 25, 'cpu_s': 0.4, 'cg_mb': 88}
 
-===== 2026-12-18 20:02:06 KST wealth-port-sync (cron 20:00) =====
+===== 2026-12-19 13:32:05 KST wealth-port-sync (cron 13:30) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 82}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cpu_s': 0.2, 'cg_mb': 71}
 
-===== 2026-12-18 20:15:09 KST wealth-port-sync (cron 20:15) =====
+===== 2026-12-19 13:47:07 KST wealth-port-sync (cron 13:45) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 25}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cpu_s': 0.2, 'cg_mb': 127}
 
-===== 2026-12-18 20:49:46 KST wealth-port-sync (cron 20:45) =====
+===== 2026-12-19 14:01:40 KST wealth-port-sync (cron 14:00) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 59}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cpu_s': 0.2, 'cg_mb': 67}
 
-===== 2026-12-18 21:14:02 KST wealth-port-sync (cron 21:00) =====
+===== 2026-12-19 14:15:26 KST wealth-port-sync (cron 14:15) =====
 포트 그대로(v4) — 깨울 것 없음
 새 판단 요청 없음
 비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 156}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cpu_s': 0.2, 'cg_mb': 38}
 
-===== 2026-12-18 21:16:57 KST wealth-port-sync (cron 21:15) =====
-포트 그대로(v4) — 깨울 것 없음
-새 판단 요청 없음
-비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 66}
-
-===== 2026-12-18 21:30:18 KST wealth-port-sync (cron 21:30) =====
-포트 그대로(v4) — 깨울 것 없음
-새 판단 요청 없음
-비중 파일 weights/latest.json에 원본 보유 7종목이 없음 — 레이더는 이제 port.json을 먼저 읽음
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 24, 'cg_mb': 33}
-
-## 상태 state-quick.json · wealth-port-sync (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T21:30:00+09:00", "last_start": "2026-12-18T21:30:18.965436+09:00", "last_end": "2026-12-18T21:30:21.908529+09:00", "last_status": "ok", "last_ok": "2026-12-18T21:30:21.908529+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 82}, "oom_retry": 0, "init": "2026-12-14T09:45:02.213195+09:00"}
+## 상태 state-quick.json · wealth-port-sync (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"last_slot": "2026-12-19T14:15:00+09:00", "last_start": "2026-12-19T14:15:25.771788+09:00", "last_end": "2026-12-19T14:15:29.062319+09:00", "last_status": "ok", "last_ok": "2026-12-19T14:15:29.062319+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 38}, "oom_retry": 0, "init": "2026-12-14T09:45:02.213195+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-port-sync): 없음
 
-## 실행 기록(state/log 최근 이틀) · wealth-port-sync 167줄
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "16:30", "start": "2026-12-18T16:31:05+09:00", "end": "2026-12-18T16:31:12+09:00", "sec": 7, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 17}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "16:45", "start": "2026-12-18T16:45:27+09:00", "end": "2026-12-18T16:45:28+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 18}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:00", "start": "2026-12-18T17:00:33+09:00", "end": "2026-12-18T17:00:34+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 115}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:15", "start": "2026-12-18T17:17:50+09:00", "end": "2026-12-18T17:17:53+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 69}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:30", "start": "2026-12-18T17:34:21+09:00", "end": "2026-12-18T17:34:22+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 281}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "17:45", "start": "2026-12-18T17:45:31+09:00", "end": "2026-12-18T17:45:38+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 17}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "18:00", "start": "2026-12-18T18:01:26+09:00", "end": "2026-12-18T18:01:29+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 18}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "18:15", "start": "2026-12-18T18:16:54+09:00", "end": "2026-12-18T18:16:57+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 41}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "18:30", "start": "2026-12-18T18:31:01+09:00", "end": "2026-12-18T18:31:07+09:00", "sec": 6, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 68}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "18:45", "start": "2026-12-18T18:45:26+09:00", "end": "2026-12-18T18:45:30+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 39}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "19:00", "start": "2026-12-18T19:08:47+09:00", "end": "2026-12-18T19:08:49+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 88}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "19:15", "start": "2026-12-18T19:17:01+09:00", "end": "2026-12-18T19:17:03+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 54}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "19:30", "start": "2026-12-18T19:32:36+09:00", "end": "2026-12-18T19:32:40+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 54}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "19:45", "start": "2026-12-18T19:46:46+09:00", "end": "2026-12-18T19:46:50+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 85}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "20:00", "start": "2026-12-18T20:02:06+09:00", "end": "2026-12-18T20:02:08+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 82}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "20:15", "start": "2026-12-18T20:15:09+09:00", "end": "2026-12-18T20:15:10+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 25}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "20:45", "start": "2026-12-18T20:49:46+09:00", "end": "2026-12-18T20:49:53+09:00", "sec": 7, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 59}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "21:00", "start": "2026-12-18T21:14:02+09:00", "end": "2026-12-18T21:14:04+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 156}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "21:15", "start": "2026-12-18T21:16:57+09:00", "end": "2026-12-18T21:16:59+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 66}
-{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "21:30", "start": "2026-12-18T21:30:18+09:00", "end": "2026-12-18T21:30:21+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 33}
+## 실행 기록(state/log 최근 이틀) · wealth-port-sync 128줄
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "04:30", "start": "2026-12-19T04:30:27+09:00", "end": "2026-12-19T04:30:29+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 72}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "04:45", "start": "2026-12-19T04:45:21+09:00", "end": "2026-12-19T04:45:24+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 57}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "05:00", "start": "2026-12-19T05:03:51+09:00", "end": "2026-12-19T05:03:54+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 34}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "05:15", "start": "2026-12-19T05:15:57+09:00", "end": "2026-12-19T05:15:58+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 64}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "05:30", "start": "2026-12-19T05:30:36+09:00", "end": "2026-12-19T05:30:38+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 83}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "05:45", "start": "2026-12-19T05:45:09+09:00", "end": "2026-12-19T05:45:10+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 33}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "06:00", "start": "2026-12-19T06:04:34+09:00", "end": "2026-12-19T06:04:36+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 71}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "06:15", "start": "2026-12-19T06:16:11+09:00", "end": "2026-12-19T06:16:12+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 24, "cg_mb": 78}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "10:15", "start": "2026-12-19T10:29:40+09:00", "end": "2026-12-19T10:29:42+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 179}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "10:45", "start": "2026-12-19T10:46:46+09:00", "end": "2026-12-19T10:46:47+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 124}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "11:15", "start": "2026-12-19T11:27:53+09:00", "end": "2026-12-19T11:28:05+09:00", "sec": 11, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 83}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "11:45", "start": "2026-12-19T11:59:28+09:00", "end": "2026-12-19T12:00:01+09:00", "sec": 32, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 74}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "12:00", "start": "2026-12-19T12:03:38+09:00", "end": "2026-12-19T12:03:53+09:00", "sec": 14, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 88}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "12:15", "start": "2026-12-19T12:29:16+09:00", "end": "2026-12-19T12:29:24+09:00", "sec": 8, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 92}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "12:30", "start": "2026-12-19T12:32:10+09:00", "end": "2026-12-19T12:32:19+09:00", "sec": 9, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cg_mb": 95}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "13:15", "start": "2026-12-19T13:16:34+09:00", "end": "2026-12-19T13:16:37+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 25, "cpu_s": 0.4, "cg_mb": 88}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "13:30", "start": "2026-12-19T13:32:04+09:00", "end": "2026-12-19T13:32:07+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cpu_s": 0.2, "cg_mb": 71}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "13:45", "start": "2026-12-19T13:47:07+09:00", "end": "2026-12-19T13:47:10+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cpu_s": 0.2, "cg_mb": 127}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "14:00", "start": "2026-12-19T14:01:39+09:00", "end": "2026-12-19T14:01:42+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cpu_s": 0.2, "cg_mb": 67}
+{"job": "wealth-port-sync", "lane": "quick", "why": "cron", "slot": "14:15", "start": "2026-12-19T14:15:25+09:00", "end": "2026-12-19T14:15:29+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 24, "cpu_s": 0.2, "cg_mb": 38}
 
 ## wealth-judge-req.log (끝 80줄)
 
-===== 2026-12-18 19:25:37 KST wealth-judge-req (cron 19:25) =====
+===== 2026-12-19 05:25:41 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 62}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 101}
 
-===== 2026-12-18 19:31:17 KST wealth-judge-req (cron 19:30) =====
+===== 2026-12-19 05:39:19 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 41}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 101}
 
-===== 2026-12-18 19:36:50 KST wealth-judge-req (after) =====
+===== 2026-12-19 05:39:27 KST wealth-judge-req (cron 05:35) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 78}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 102}
 
-===== 2026-12-18 19:36:53 KST wealth-judge-req (cron 19:35) =====
+===== 2026-12-19 05:40:23 KST wealth-judge-req (cron 05:40) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 114}
+
+===== 2026-12-19 05:41:57 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 70}
+
+===== 2026-12-19 05:46:52 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 132}
+
+===== 2026-12-19 05:48:35 KST wealth-judge-req (cron 05:45) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 64}
+
+===== 2026-12-19 05:51:51 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 67}
+
+===== 2026-12-19 05:51:59 KST wealth-judge-req (cron 05:50) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 68}
+
+===== 2026-12-19 05:57:43 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 80}
+
+===== 2026-12-19 06:02:14 KST wealth-judge-req (cron 06:00) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 40}
+
+===== 2026-12-19 06:03:53 KST wealth-judge-req (after) =====
+판단 요청 일감 0건
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 32}
+
+===== 2026-12-19 06:06:07 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 24}
 
-===== 2026-12-18 19:40:41 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 100}
-
-===== 2026-12-18 19:40:45 KST wealth-judge-req (cron 19:40) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 112}
-
-===== 2026-12-18 19:49:51 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 102}
-
-===== 2026-12-18 19:50:04 KST wealth-judge-req (cron 19:45) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 103}
-
-===== 2026-12-18 19:50:09 KST wealth-judge-req (cron 19:50) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 18}
-
-===== 2026-12-18 19:52:03 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 27}
-
-===== 2026-12-18 19:56:04 KST wealth-judge-req (cron 19:55) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 59}
-
-===== 2026-12-18 19:57:21 KST wealth-judge-req (after) =====
+===== 2026-12-19 06:06:23 KST wealth-judge-req (cron 06:05) =====
 판단 요청 일감 0건
 ----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 25}
 
-===== 2026-12-18 20:11:07 KST wealth-judge-req (after) =====
+===== 2026-12-19 08:04:34 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 33}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 123}
 
-===== 2026-12-18 20:18:05 KST wealth-judge-req (after) =====
+===== 2026-12-19 09:40:44 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 78}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 115}
 
-===== 2026-12-18 20:31:31 KST wealth-judge-req (after) =====
+===== 2026-12-19 11:08:53 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 45}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 147}
 
-===== 2026-12-18 20:54:54 KST wealth-judge-req (after) =====
+===== 2026-12-19 12:15:50 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 62}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 159}
 
-===== 2026-12-18 21:15:40 KST wealth-judge-req (after) =====
+===== 2026-12-19 14:18:38 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 192}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 128}
 
-===== 2026-12-18 21:17:22 KST wealth-judge-req (after) =====
+===== 2026-12-19 14:22:20 KST wealth-judge-req (after) =====
 판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 71}
+----- 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cpu_s': 0.2, 'cg_mb': 138}
 
-===== 2026-12-18 21:30:38 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 22, 'cg_mb': 43}
-
-===== 2026-12-18 21:36:25 KST wealth-judge-req (after) =====
-판단 요청 일감 0건
------ 끝: 성공 rc=0 바뀐 것 없음 메모리 {'rss_mb': 21, 'cg_mb': 269}
-
-## 상태 state-quick.json · wealth-judge-req (파일 쓰인 시각 2026-12-18T21:39:31+09:00)
-{"last_slot": "2026-12-18T19:55:00+09:00", "last_start": "2026-12-18T21:36:25.503699+09:00", "last_end": "2026-12-18T21:36:28.588759+09:00", "last_status": "ok", "last_ok": "2026-12-18T21:36:28.588759+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-18", "n": 358}, "oom_retry": 0, "init": "2026-12-10T13:51:01.434423+09:00"}
+## 상태 state-quick.json · wealth-judge-req (파일 쓰인 시각 2026-12-19T14:27:30+09:00)
+{"last_slot": "2026-12-19T06:05:00+09:00", "last_start": "2026-12-19T14:22:20.189809+09:00", "last_end": "2026-12-19T14:23:03.991115+09:00", "last_status": "ok", "last_ok": "2026-12-19T14:23:03.991115+09:00", "fail_streak": 0, "runs_day": {"d": "2026-12-19", "n": 150}, "oom_retry": 0, "init": "2026-12-10T13:51:01.434423+09:00"}
 
 ## 줄 대기 표시(state/queue/wealth-judge-req): 없음
 
-## 실행 기록(state/log 최근 이틀) · wealth-judge-req 860줄
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:25", "start": "2026-12-18T19:25:37+09:00", "end": "2026-12-18T19:25:39+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 62}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:30", "start": "2026-12-18T19:31:17+09:00", "end": "2026-12-18T19:31:19+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 41}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T19:36:50+09:00", "end": "2026-12-18T19:36:53+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 78}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:35", "start": "2026-12-18T19:36:53+09:00", "end": "2026-12-18T19:36:58+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 24}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T19:40:41+09:00", "end": "2026-12-18T19:40:45+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 100}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:40", "start": "2026-12-18T19:40:45+09:00", "end": "2026-12-18T19:40:56+09:00", "sec": 11, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 112}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T19:49:50+09:00", "end": "2026-12-18T19:49:52+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 102}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:45", "start": "2026-12-18T19:50:04+09:00", "end": "2026-12-18T19:50:09+09:00", "sec": 4, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 103}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:50", "start": "2026-12-18T19:50:09+09:00", "end": "2026-12-18T19:50:20+09:00", "sec": 10, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 18}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T19:52:03+09:00", "end": "2026-12-18T19:52:09+09:00", "sec": 5, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 27}
-{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "19:55", "start": "2026-12-18T19:56:04+09:00", "end": "2026-12-18T19:56:06+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 59}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T19:57:21+09:00", "end": "2026-12-18T19:57:38+09:00", "sec": 16, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 25}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T20:11:07+09:00", "end": "2026-12-18T20:11:45+09:00", "sec": 38, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 33}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T20:18:04+09:00", "end": "2026-12-18T20:20:23+09:00", "sec": 138, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 78}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T20:31:31+09:00", "end": "2026-12-18T20:33:01+09:00", "sec": 90, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 45}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T20:54:54+09:00", "end": "2026-12-18T20:56:55+09:00", "sec": 120, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 62}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T21:15:40+09:00", "end": "2026-12-18T21:16:19+09:00", "sec": 38, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 192}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T21:17:21+09:00", "end": "2026-12-18T21:18:25+09:00", "sec": 63, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 21, "cg_mb": 71}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T21:30:38+09:00", "end": "2026-12-18T21:31:40+09:00", "sec": 62, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 43}
-{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-18T21:36:25+09:00", "end": "2026-12-18T21:36:28+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 269}
+## 실행 기록(state/log 최근 이틀) · wealth-judge-req 540줄
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T05:25:41+09:00", "end": "2026-12-19T05:25:44+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 101}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T05:39:19+09:00", "end": "2026-12-19T05:39:20+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 101}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "05:35", "start": "2026-12-19T05:39:27+09:00", "end": "2026-12-19T05:39:28+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 102}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "05:40", "start": "2026-12-19T05:40:23+09:00", "end": "2026-12-19T05:40:24+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 114}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T05:41:57+09:00", "end": "2026-12-19T05:42:00+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 70}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T05:46:52+09:00", "end": "2026-12-19T05:47:32+09:00", "sec": 40, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 132}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "05:45", "start": "2026-12-19T05:48:35+09:00", "end": "2026-12-19T05:49:20+09:00", "sec": 45, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 64}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T05:51:51+09:00", "end": "2026-12-19T05:51:52+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 67}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "05:50", "start": "2026-12-19T05:51:59+09:00", "end": "2026-12-19T05:52:00+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 21, "cg_mb": 68}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T05:57:43+09:00", "end": "2026-12-19T05:58:51+09:00", "sec": 68, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 80}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "06:00", "start": "2026-12-19T06:02:14+09:00", "end": "2026-12-19T06:02:16+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 40}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T06:03:53+09:00", "end": "2026-12-19T06:03:55+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 32}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T06:06:07+09:00", "end": "2026-12-19T06:06:10+09:00", "sec": 2, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 24}
+{"job": "wealth-judge-req", "lane": "quick", "why": "cron", "slot": "06:05", "start": "2026-12-19T06:06:23+09:00", "end": "2026-12-19T06:06:26+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 25}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T08:04:33+09:00", "end": "2026-12-19T08:04:35+09:00", "sec": 1, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 123}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T09:40:43+09:00", "end": "2026-12-19T09:40:52+09:00", "sec": 8, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 115}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T11:08:53+09:00", "end": "2026-12-19T11:17:13+09:00", "sec": 500, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 147}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T12:15:50+09:00", "end": "2026-12-19T12:21:40+09:00", "sec": 349, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cg_mb": 159}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T14:18:38+09:00", "end": "2026-12-19T14:18:42+09:00", "sec": 3, "status": "ok", "pushed": false, "seat": "big", "rss_mb": 22, "cg_mb": 128}
+{"job": "wealth-judge-req", "lane": "quick", "why": "after", "slot": null, "start": "2026-12-19T14:22:20+09:00", "end": "2026-12-19T14:23:03+09:00", "sec": 43, "status": "ok", "pushed": false, "seat": "light", "rss_mb": 22, "cpu_s": 0.2, "cg_mb": 138}
 
-## wrangler wrangler-2026-12-18_11-25-28_023.log (오류 둘레 0줄)
+## wrangler wrangler-2026-12-19_04-37-45_331.log (오류 둘레 0줄)
 
-## wrangler wrangler-2026-12-18_11-48-42_843.log (오류 둘레 0줄)
+## wrangler wrangler-2026-12-19_04-57-16_031.log (오류 둘레 0줄)
 
-## wrangler wrangler-2026-12-18_12-12-57_854.log (오류 둘레 13줄)
----
-
---- 2026-12-18T12:13:43.429Z debug
-HEADERS: omitted; set WRANGLER_LOG_SANITIZE=false to include sanitized data
----
-
---- 2026-12-18T12:13:43.429Z debug
-RESPONSE: omitted; set WRANGLER_LOG_SANITIZE=false to include sanitized data
----
-
---- 2026-12-18T12:13:43.429Z debug
--- END CF API RESPONSE
----
+## wrangler wrangler-2026-12-19_05-11-24_838.log (오류 둘레 0줄)
 
