@@ -10,8 +10,9 @@
    · 깨운 지 30분이 지나도 그대로: 기다리는 일감을 API 실행기에 넘김 — core/b/inbox/<시각>-통로대신-N건.md(실행: API) 한 장에 셋까지,
      일감에는 "sub":{by,at,until}을 적어 run.py(서버·집 PC 공통 todo)가 3시간 동안 건너뛰게(겹침 막기). 3시간에 한 번.
    · 넘기지 않는 것: 다른 회사 눈이 목적인 일감(협의체 자리·코드 검토·교차 — 클로드가 대신하면 뜻이 없음), 아침 발행용, not_before 전, 집 PC가 잡은 것.
-② '결과를 못 올림'으로 막힌 줄(wait + 푸시·권한·add_repo): 드라이브 지시함에서 그 뒤에 들어온 [보고] 문서가 서버 장부(drive_inbox.json)에 있으면
-   '끝 — 드라이브 지시함으로 받음'으로 닫고, 없으면 전략실 편지 한 장(같은 줄은 한 번만). 받은 증거 없이 '받음'으로 바꾸지 않는다.
+② '결과를 못 올림'으로 막힌 줄(wait + 푸시·권한·add_repo): 그 뒤 드라이브 지시함에 들어온 [보고] 문서 이름에 **그 세션 번호나 지시 번호가 있을 때만**
+   '끝 — 드라이브 지시함으로 받음' 줄을 더해 닫는다(원래 줄은 안 고침). 없으면 전략실 편지 한 장(그 회차 것을 모아, 같은 줄은 한 번만) — 12시간 동안 문서는 계속 본다.
+   편지는 공개 허브라 동료 이름·세션 번호만 쓰고 프로젝트·할 일 글은 쓰지 않는다.
 장부: <state>/workroom_stall.json
 """
 import argparse
@@ -71,14 +72,23 @@ def pipe(data):
     return s.get('pipe') or {}
 
 
+def closed(data):
+    return {os.path.basename(p) for p in glob.glob(os.path.join(data, 'workroom-beats', 'beat-*-stall*.json'))}
+
+
+def close_name(b):
+    return f"beat-{b['who']}-stall{re.sub(r'[^0-9A-Za-z]', '', str(b.get('sid') or ''))[-8:]}.json"
+
+
 def stuck_beats(data, hub):
-    out = []
+    out, done = [], closed(data)
     for p in glob.glob(os.path.join(data, 'workroom-beats', 'beat-*.json')) + glob.glob(os.path.join(hub, 'core', 'workroom', 'live', '*.json')):
         b = load(p, {}) or {}
         txt = ' '.join(str(b.get(k) or '') for k in ('task', 'why', 'result', 'doing'))
         if b.get('state') == 'wait' and 10 < mins(b.get('at')) < 12 * 60 and PUSH_PAT.search(txt) and '석스님' not in txt:
             b.setdefault('who', os.path.basename(p).split('.')[0].split('-')[0])
-            out.append((p, b))
+            if not (b.get('sid') and close_name(b) in done):
+                out.append((p, b))
     return out
 
 
@@ -93,14 +103,21 @@ def waiting(hub):
         r = load(p, {}) or {}
         rid, m = r.get('id') or os.path.basename(p)[:-5], re.match(r'20\d{6}', os.path.basename(p))
         to = r.get('to')
-        if not m or (now().date() - dt.datetime.strptime(m.group(), '%Y%m%d').date()).days > 1 or to not in ('gpt', 'gemini') or not r.get('prompt') or r.get('sub'):
+        try:
+            old = not m or (now().date() - dt.datetime.strptime(m.group(), '%Y%m%d').date()).days > 1
+        except ValueError:
+            continue
+        if old or r.get('want', 'json') != 'md' or re.search(r'협의체|교차 ?(확인|점검|검토)|서로 안 보|독립(으로| )', str(r.get('prompt') or '')) or to not in ('gpt', 'gemini') or not r.get('prompt') or r.get('sub'):
             continue
         txt = ' '.join(str(r.get(k) or '') for k in ('id', 'title', 'kind', 'job', 'rules'))
         if PEER.search(txt) or MORNING.search(txt) or r.get('morning') or PRIV.search(txt) or (r.get('not_before') and (ts(r['not_before']) or now()) > now()):
             continue
         if glob.glob(os.path.join(glob.escape(os.path.join(T, 'out', rid)) + '.*')):
             continue
-        c = load(os.path.join(hub, 'core', 'claims', f'agent-task-run-{rid}-{to}.json'))
+        cp = os.path.join(hub, 'core', 'claims', f'agent-task-run-{rid}-{to}.json')
+        c = load(cp)
+        if c is None and os.path.exists(cp):   # 선점 장부가 깨졌으면 넘기지 않음
+            continue
         if c and (ts(c.get('until')) or now()) > now():
             continue
         out.append((p, r, rid, to))
@@ -120,24 +137,27 @@ def plan(a, st):
     if P.get('down') and mins(P.get('last_out')) >= 60:
         if mins(st.get('kick')) >= KICK_GAP:
             do.append('kick')
-        if st.get('kick_for') == P.get('last_out') and mins(st.get('kick0')) >= HAND_AFTER and mins(st.get('hand')) >= HAND_GAP:
+        if st.get('kick0') and st.get('kick_for') == P.get('last_out') and mins(st.get('kick0')) >= HAND_AFTER and mins(st.get('hand')) >= HAND_GAP and waiting(a.hub):
             do.append('hand')
     seen = st.get('push') or {}
-    rows = [(p, b) for p, b in stuck_beats(a.data, a.hub) if key_of(b) not in seen]
+    rows = [(p, b, got_by_drive(a, b)) for p, b in stuck_beats(a.data, a.hub)]
+    rows = [x for x in rows if x[2] or key_of(x[1]) not in seen]   # 편지를 보낸 줄도 문서는 계속 봄
     if rows:
         do.append('push')
     return P, do, rows
 
 
 def got_by_drive(a, b):
-    """그 줄 뒤에 드라이브 지시함에서 들어온 [보고] 문서 — drive-inbox 장부 seen{id: dispatch/…/<시각>-…보고….md}."""
-    s = load(os.path.join(a.state, 'drive_inbox.json'), {}) or {}
-    t0 = ts(b.get('at')) - dt.timedelta(minutes=30)
-    word = [w for w in re.split(r'\W+', f"{b.get('project') or ''} {b.get('task') or ''}") if len(w) >= 2]
+    """그 줄 뒤에 드라이브 지시함에서 들어온 [보고] 문서 가운데 이름에 세션 번호·지시 번호가 든 것(drive-inbox 장부 seen{id: dispatch/…/<시각>-…보고….md})."""
+    s, t0 = load(os.path.join(a.state, 'drive_inbox.json'), {}) or {}, ts(b.get('at'))
+    ids = [x for x in (str(b.get('sid') or '')[-8:], str(b.get('oid') or '')) if len(x) >= 6]
     for rel in (s.get('seen') or {}).values():
         n = os.path.basename(str(rel))
-        m = re.match(r'(\d{8})-(\d{4})', n)
-        if m and '보고' in n and dt.datetime.strptime(m.group(1) + m.group(2), '%Y%m%d%H%M').replace(tzinfo=KST) >= t0 and sum(w in n for w in word) >= 2:
+        try:
+            t = dt.datetime.strptime(n[:13], '%Y%m%d-%H%M').replace(tzinfo=KST)
+        except ValueError:
+            continue
+        if '보고' in n and t0 and t >= t0 - dt.timedelta(minutes=1) and any(x in n for x in ids):
             return n
     return ''
 
@@ -158,8 +178,8 @@ def run(a):
                 f.write(f'{iso} 일감 통로 {int(mins(P.get("last_out")))}분째 결과 없음 — 서버 workroom-stall이 깨움\n')
     if 'hand' in do:
         W = waiting(a.hub)[:MAX_HAND]
-        st['hand'] = iso
         if W:
+            st['hand'] = iso
             stem = f'{t:%Y%m%d-%H%M}-통로대신-{len(W)}건'
             log.append(f'API 실행기로 {len(W)}건')
             if not a.dry:
@@ -172,18 +192,20 @@ def run(a):
                             '- 할 일: 아래 일감마다 `core/agents/tasks/req/<id>.json`의 prompt(와 files)대로 답을 만들어 `core/agents/tasks/out/<id>.claude.md`에 쓴다. 첫 줄은 `<!-- 클로드가 대신 함: 통로 멈춤, finished: <시각> -->`. '
                             '이미 `out/<id>.*`가 있으면 건너뛴다(통로가 살아난 것). GPT·제미나이 이름으로 쓰지 않는다.\n' + ''.join(f'  - {rid} ({to}) {r.get("title", "")}\n' for _, r, rid, to in W)
                             + '- 지킬 것: 보유 종목·계좌·가족·키 0.\n')
-    for p, b in rows if 'push' in do else []:
-        n = got_by_drive(a, b)
-        st.setdefault('push', {})[key_of(b)] = iso
+    miss = []
+    for _, b, n in rows if 'push' in do else []:
         log.append('드라이브로 받음' if n else '못 올림 편지')
-        if a.dry:
-            continue
-        if n:
-            b.update({'state': 'rest', 'step': 'done', 'kind': 'rest', 'at': iso, 'ttl_h': 0.5, 'result': '드라이브 지시함으로 받음'})
-            save(p, b)
-        else:
-            letter(a.hub, '결과-못올림', f"작업실 — {b.get('project') or b['who']} 결과를 못 올리고 멈춤",
-                   f"- 누가: {b['who']} · 프로젝트 {b.get('project') or '-'} · {str(b.get('at'))[:16]}부터\n- 드라이브 지시함에 [보고] 문서가 아직 없음\n- 대안: 그 세션이 같은 내용을 드라이브 지시함에 `[보고] <일 이름> <날짜>`로 남기고 done(스킬 seoks-workroom-beat) — 세션이 이미 끝났으면 다음 회차 지시문에 그 줄을 넣는다.")
+        if not n:
+            miss.append(b)
+        elif not a.dry:   # 원래 줄은 그대로 두고 더 새 '끝' 줄을 얹음 — 그사이 세션이 새로 쓴 줄을 덮지 않게
+            save(os.path.join(a.data, 'workroom-beats', close_name(b)), {'phase': 'beat', 'who': b['who'], 'step': 'done', 'state': 'rest', 'kind': 'rest', 'task': str(b.get('task') or '')[:140],
+                 'project': b.get('project') or '', 'result': '드라이브 지시함으로 받음', 'at': iso, 'ttl_h': 0.5, 'auto': False, 'sid': b.get('sid') or '', **({'oid': b['oid']} if b.get('oid') else {})})
+    if miss and not a.dry:
+        letter(a.hub, '결과-못올림', f'작업실 — 결과를 못 올리고 멈춘 세션 {len(miss)}개',
+               ''.join(f"- {b['who']} · 세션 {str(b.get('sid') or '번호 없음')[-8:]} · {str(b.get('at'))[:16]}부터\n" for b in miss)
+               + '- 드라이브 지시함에 그 세션 번호가 든 [보고] 문서가 아직 없음. 무슨 일인지는 작업실 화면(잠금 뒤)에 있음\n- 대안: 그 세션이 같은 내용을 드라이브 지시함에 `[보고] <일 이름> <날짜> <세션 8자>`로 남기고 done(스킬 seoks-workroom-beat). 세션이 이미 끝났으면 다음 회차 지시문에 그 줄을 넣는다.')
+    for b in miss:
+        st.setdefault('push', {})[key_of(b)] = iso
     st['push'] = dict(sorted((st.get('push') or {}).items(), key=lambda x: x[1])[-60:])
     if not a.dry:
         save(sp, st)
@@ -205,7 +227,7 @@ def selftest():
     sp = os.path.join(D, 'workroom', 'state.json')
     w(sp, {'pipe': {'down': True, 'last_out': at(70)}})
     for n, x in (('a', {'title': '자료 정리'}), ('b', {'title': '협의체 자리'}), ('c', {'title': '자료 둘'}), ('d', {'title': '자료 셋'})):
-        w(os.path.join(H, f'core/agents/tasks/req/{day}-{n}.json'), {'id': f'{day}-{n}', 'to': 'gpt', 'prompt': 'p', **x})
+        w(os.path.join(H, f'core/agents/tasks/req/{day}-{n}.json'), {'id': f'{day}-{n}', 'to': 'gpt', 'want': 'md', 'prompt': 'p', **x})
     save(os.path.join(H, f'core/claims/agent-task-run-{day}-d-gpt.json'), {'by': 'home-x', 'until': at(-120)})
     a = argparse.Namespace(data=D, state=S, hub=H, dry=False)
     ok = []
@@ -219,12 +241,22 @@ def selftest():
     ok.append(len(L) == 1 and f'{day}-a' in open(L[0]).read() and f'{day}-b' not in open(L[0]).read() and f'{day}-d' not in open(L[0]).read())
     ok.append(bool(load(H + f'/core/agents/tasks/req/{day}-a.json').get('sub')) and plan(a, load(S + '/workroom_stall.json'))[1] == [])
     w(sp, {'pipe': {'down': False}})
-    w(D + '/workroom-beats/beat-ca-x.json', {'who': 'ca', 'state': 'wait', 'task': '토큰 사용 조사 — 허브 푸시 권한 없음', 'project': '토큰 조사', 'at': at(20)})
-    w(D + '/workroom-beats/beat-cb-y.json', {'who': 'cb', 'state': 'wait', 'task': '추억 영상 push 거부', 'project': '앨범', 'at': at(20)})
-    save(S + '/drive_inbox.json', {'seen': {'x': f"dispatch/hq/{box['t']:%Y%m%d-%H%M}-ca-보고-토큰-사용-조사.md"}})
+    W = lambda n, who, sid, pj: w(D + f'/workroom-beats/beat-{n}.json', {'who': who, 'state': 'wait', 'task': pj + ' — 허브 푸시 권한 없음', 'project': pj, 'sid': sid, 'at': at(20)})   # noqa: E731
+    W('ca-x', 'ca', 'aaaa1111', '비밀 조사')
+    W('cb-y', 'cb', 'bbbb2222', '비밀 조사')
+    W('cb-z', 'cb', 'cccc3333', '앨범')
+    di = lambda *n: save(S + '/drive_inbox.json', {'seen': {str(i): f"dispatch/hq/{box['t']:%Y%m%d-%H%M}-{x}.md" for i, x in enumerate(n)} | {'bad': 'dispatch/hq/20260230-9999-보고-aaaa1111.md'}})   # noqa: E731
+    di('ca-보고-비밀-조사-aaaa1111', 'ca-보고-앨범-비밀-조사')
     run(a)
-    ok.append(load(D + '/workroom-beats/beat-ca-x.json')['state'] == 'rest' and load(D + '/workroom-beats/beat-cb-y.json')['state'] == 'wait')
-    ok.append(len(glob.glob(H + '/core/signal/hq/inbox/*.md')) == 1 and plan(a, load(S + '/workroom_stall.json'))[1] == [])
+    L = glob.glob(H + '/core/signal/hq/inbox/*.md')
+    ok += [os.path.exists(D + '/workroom-beats/beat-ca-stallaaaa1111.json'), load(D + '/workroom-beats/beat-ca-x.json')['state'] == 'wait', len(L) == 1,
+           'bbbb2222' in open(L[0]).read() and 'cccc3333' in open(L[0]).read() and '비밀' not in open(L[0]).read(), plan(a, load(S + '/workroom_stall.json'))[1] == []]
+    box['t'] += dt.timedelta(minutes=10)
+    di('cb-보고-비밀-조사-bbbb2222')
+    run(a)
+    ok += [os.path.exists(D + '/workroom-beats/beat-cb-stallbbbb2222.json'), len(glob.glob(H + '/core/signal/hq/inbox/*.md')) == 1]
+    w(sp, {'pipe': {'down': True, 'last_out': None}})
+    ok.append(plan(a, {})[1] == ['kick'])
     now = real
     print('통과 %d' % len(ok) if all(ok) else ('틀림', ok))
     return 0 if all(ok) else 1
