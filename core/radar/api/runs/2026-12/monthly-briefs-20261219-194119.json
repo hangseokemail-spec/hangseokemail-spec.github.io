@@ -1,0 +1,23 @@
+{
+ "job": "monthly-briefs",
+ "at": "2026-12-19T19:41:19+09:00",
+ "usd": 0.0159,
+ "tokens": {
+  "in": 1984,
+  "out": 1190
+ },
+ "calls": [
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 1307,
+   "out": 900,
+   "usd": 0.0116
+  },
+  {
+   "model": "claude-sonnet-5-5",
+   "in": 677,
+   "out": 290,
+   "usd": 0.0043
+  }
+ ]
+}
