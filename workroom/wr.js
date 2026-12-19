@@ -1369,16 +1369,10 @@ function skyAt(el, dusk) {
 function buildScene() {
   const b = $('#mapbox'); if (!b || $('#scene')) return;
   const s = el('div', 'scene'); s.id = 'scene'; s.setAttribute('aria-hidden', 'true');
-  // 원주 느낌 풍경(실제 장소·사람 없음): 먼 산 능선 · 낮은 산 · 먼 아파트 · 들
-  const apt = [[70, 34], [100, 46], [128, 40], [560, 38], [590, 52], [622, 44], [652, 36], [860, 42], [890, 50]].map(([x, h]) =>
-    `<rect class="ap" x="${x}" y="${120 - h}" width="24" height="${h}"/>` + Array.from({ length: Math.floor(h / 9) }, (_, r) => [4, 11, 18].map(c => (x * 7 + r * 13 + c * 5) % 3 ? '' : `<rect class="aw" x="${x + c}" y="${120 - h + 4 + r * 9}" width="3" height="3"/>`).join('')).join('')).join('');
+  // 원주 느낌 풍경(실제 장소·사람 없음, 실사 그림 두 장): 먼 산 img/house1/mountains.webp(하늘은 투명) · 잔디 lawn.webp
   s.innerHTML = `<div class="sk"></div><div class="glow"></div><div class="stars"></div><div class="cl"></div>
   <div class="orb sun"></div><svg class="orb moon" viewBox="-12 -12 24 24"><circle r="10" class="md"/><path class="ml"/></svg>
-  <svg class="land" viewBox="0 0 1000 140" preserveAspectRatio="xMidYMax slice">
-    <path class="m1" d="M0 96 L60 78 120 86 190 62 260 74 330 58 410 72 470 60 540 76 620 54 700 70 770 60 840 74 920 58 1000 72 V140 H0Z"/>
-    <path class="m2" d="M0 112 Q80 88 160 104 T320 100 T480 108 T640 98 T800 106 T1000 100 V140 H0Z"/>${apt}
-    <path class="m3" d="M0 126 Q120 112 240 124 T500 122 T760 126 T1000 120 V140 H0Z"/>
-  </svg><svg class="arc" preserveAspectRatio="none"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="gnd"></div>`;
+  <div class="land"></div><svg class="arc" preserveAspectRatio="none"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="gnd"></div>`;
   b.prepend(s);
 }
 function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 2πp|·r) — 차는 달은 오른쪽이 밝음
@@ -1507,13 +1501,7 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
   g.style.setProperty('--gc', sun.az < 180 ? '#ffc6a0' : '#ff9a5c');
   s.querySelector('.stars').style.opacity = (SM(-4, -12, sun.el) * (1 - cl) * (1 - 0.5 * M)).toFixed(2);
   s.querySelector('.cl').style.opacity = cl.toFixed(2);
-  s.style.setProperty('--lights', SM(2, -6, sun.el).toFixed(2));   // 먼 아파트 창에 불
-  // 바깥 땅 색: 낮 색에 land 덮개(아스트라 multiply 값)를 직접 곱함 — 하늘·해·달은 덮지 않게
-  const [lc, la] = Lt.land, T = HX(lc), MUL = h => '#' + HX(h).map((v, i) => Math.round(v * (1 - la + la * T[i] / 255)).toString(16).padStart(2, '0')).join('');
-  const sn = wx === 'snow', C = { m1: '#8fa2a8', m2: '#62805c', m3: sn ? '#e6eaee' : '#767f3f', ap: '#d8d8d2' };
-  for (const k in C) s.querySelectorAll('.land .' + k).forEach(e => e.style.fill = MUL(C[k]));
-  const G = sn ? ['#e6eaee', '#dde2e6', '#d4dadf'] : ['#747d3e', '#6e763b', '#656c36'];
-  s.querySelector('.gnd').style.background = `linear-gradient(180deg,${MUL(G[0])},${MUL(G[1])} 30%,${MUL(G[2])})`;
+  s.classList.toggle('snowy', wx === 'snow');   // 산·들의 밤색은 CSS가 --landC·--landA로 곱함
   // 북쪽 창 네 곳에 그 하늘이 비침 — 밤에 전등이 켜진 방이면 따뜻한 빛이 조금
   if (!HE) return;
   for (const q of HE.m.windows) { if (q.side !== 'N') continue;

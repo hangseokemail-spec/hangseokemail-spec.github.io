@@ -475,10 +475,6 @@ button,input,select{font:inherit;color:inherit}
 .scene .moon{width:26px;height:26px;margin:-13px 0 0 -13px;overflow:visible;filter:drop-shadow(0 0 8px #cfe0ffaa)}
 .scene .moon .md{fill:#24304f;opacity:.55}
 .scene .moon .ml{fill:#f4f1e2}
-.scene .land{left:0;width:100%;top:calc(var(--hz) - 116px);height:140px}
-.scene .land path,.scene .land .ap{transition:fill 3s}
-.scene .land .aw{fill:#ffd88a;opacity:var(--lights,0)}
-.scene .gnd{left:0;right:0;top:calc(var(--hz) + 23px);bottom:0;background:#7e8a5a}
 .scene .sk,.scene .land,.scene .gnd,.scene .stars,.scene .cl,.scene .glow{transition:background 3s,opacity 3s,top .7s cubic-bezier(.3,.7,.2,1),height .7s cubic-bezier(.3,.7,.2,1),left 3s}
 .map>.wpane{position:absolute;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.7;border-radius:2px;transition:background 3s,box-shadow 2s}
 /* 12/19 석스님 20:47 밤 조명 — 전등(.lit)은 해가 진 뒤 사람이 있는 방만, 거실(.cozy)은 밤 내내 은은하게. 낮엔 전등 없이 햇빛만 */
@@ -512,3 +508,9 @@ button,input,select{font:inherit;color:inherit}
 .paper.q{opacity:0}
 .paper.fold{width:9px;height:6px;opacity:0;transition:opacity .7s .2s,width .5s,height .5s}
 .paper.out{opacity:0}
+/* 12/20 석스님 "일러스트 말고 실사처럼" — 먼 산·들을 사진으로. 밤·노을 색은 그 모양대로만 곱함 */
+.scene .land{left:0;right:0;top:calc(var(--hz) - 62px);height:86px;isolation:isolate;background:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x}
+.scene .gnd{left:0;right:0;top:calc(var(--hz) + 23px);bottom:0;isolation:isolate;background:url(img/house1/lawn.webp) 50% 0/420px 420px}
+.scene .land::after,.scene .gnd::after{content:"";position:absolute;inset:0;background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply;transition:background 3s,opacity 3s}
+.scene .land::after,.scene.snowy .land::before{-webkit-mask:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x;mask:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x}
+.scene.snowy .land::before,.scene.snowy .gnd::before{content:"";position:absolute;inset:0;background:#f2f6fa;opacity:.6}
