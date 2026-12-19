@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T15:48:24+09:00",
+ "updated": "2026-12-19T15:50:04+09:00",
  "letters": {
-  "core/signal/diagram/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "diagram",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/duet/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "duet",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/duet/inbox/20261219-0932-b-석코노미2호-윤문반론.md": {
-   "app": "duet",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
   "core/signal/earnings/inbox/20261219-0700-hq-작업실보고-공지.md": {
    "app": "earnings",
    "status": "next-regular",
@@ -422,6 +407,26 @@
    "status": "fired",
    "at": "2026-12-19T15:48:24+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6ZMkJQ3CUQZLqh3cM"
+  },
+  "core/signal/hq/inbox/20261219-1551-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T15:50:04+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwmhu7PHQLdefKf4D5"
+  },
+  "core/signal/hq/inbox/20261219-1600-workroom-오늘지시정리-일맡기기배움.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T15:50:04+09:00",
+   "not_before": "2026-12-19T15:55:04+09:00",
+   "note": "5분 간격"
+  },
+  "core/b/inbox/20261219-1555-작업실-옆모습앉기-길검사.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T15:50:04+09:00",
+   "not_before": "2026-12-19T15:50:24+09:00",
+   "note": "2분 간격"
   }
  }
 }
