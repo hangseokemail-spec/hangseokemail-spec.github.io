@@ -166,7 +166,7 @@ button,input,select{font:inherit;color:inherit}
   #app{position:static;display:flex;flex-direction:column;min-height:100%}
   .top{flex-wrap:wrap;height:auto}.tabs{order:3;flex-basis:100%;overflow-x:auto}
   .main{display:flex;flex-direction:column}
-  .mapbox{width:100%;height:auto;max-width:none;order:-1}
+  .mapbox{width:100%;height:auto;max-width:none;order:-1;aspect-ratio:932/980!important}
   .col{display:grid;grid-template-columns:1fr 1fr}
   .side{grid-template-rows:auto auto 260px 320px}
   .rc{min-height:110px}
@@ -277,20 +277,11 @@ button,input,select{font:inherit;color:inherit}
 .fly.land{transform:scale(.2);opacity:0;transition:transform .5s,opacity .5s}
 /* 방 불 켜짐 — 일하는 방 */
 /* 원주 시각·날씨에 맞춘 빛 */
-.mapbox .sky,.mapbox .wx{position:absolute;inset:0;pointer-events:none;border-radius:24px}
-.mapbox .sky{transition:background 2s}
-.mapbox.ph-dawn .sky{background:linear-gradient(180deg,#ffb89a22,#9ab4ff14)}
-.mapbox.ph-dusk .sky{background:linear-gradient(180deg,#ff9a5a26,#c86ad61a)}
 .mapbox.ph-night{background:#3b4560}
 .mapbox.ph-night .tile{filter:brightness(.5) saturate(.75) hue-rotate(-8deg)}
 .mapbox.ph-night .tile.lit{filter:brightness(1.02) saturate(1)}
 .mapbox.ph-night .map{background-color:#4a5470}
 .mapbox.ph-dusk .tile:not(.lit){filter:brightness(.85) saturate(.9) sepia(.12)}
-.mapbox.wx-cloud .sky{background-color:#7d869414}
-.mapbox.wx-rain .wx{background-image:repeating-linear-gradient(105deg,transparent 0 18px,#cfe3ff55 18px 19px,transparent 19px 38px);background-size:60px 60px;animation:rain .5s linear infinite;opacity:.8}
-.mapbox.wx-snow .wx{background-image:radial-gradient(#fff 1.6px,transparent 2.2px),radial-gradient(#fff 1.2px,transparent 1.8px);background-size:46px 46px,70px 70px;background-position:0 0,23px 35px;animation:snow 6s linear infinite;opacity:.9}
-@keyframes rain{to{background-position:-20px 60px}}
-@keyframes snow{to{background-position:20px 460px,-30px 490px}}
 /* 모니터 속 셋째 아틀라스 동작 */
 .mv.sing{animation:msing .8s step-end infinite}
 @keyframes msing{0%{background-position:0 0}50%{background-position:-120px 0}}
@@ -391,7 +382,7 @@ button,input,select{font:inherit;color:inherit}
 .gate,.shelf{display:none!important}
 
 /* ===== v28 아파트 한 층(12/19 석스님 "실제 아파트처럼, 문 열고 들여다보는 느낌") ===== */
-.mapbox{aspect-ratio:1152/826;background:#e9dfcf}
+.mapbox{aspect-ratio:932/848;background:#e9dfcf}
 .map{width:1152px;height:864px;background:none!important;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 /* 12/19 햇빛·달빛: 덮개 색·세기는 wr.js lightAt(아스트라 표)이 --ovC·--ovA로 — 건물 모양(whole-cut 알파)으로만 덮음, 바깥 풍경은 .scene이 따로 */
 .mapbox.ph-night .tile,.mapbox.ph-dusk .tile:not(.lit),.mapbox.ph-night .tile.lit{filter:none}
@@ -451,13 +442,11 @@ button,input,select{font:inherit;color:inherit}
 /* ===== 12/19 낮 햇빛 · 밤 달빛 · 바깥 풍경(석스님 "낮에는 햇빛.. 저녁에는 달빛..", "바깥 풍경이 보이는 형태로 해서 시간의 흐름을 알게") =====
    층: .scene(하늘·해·달·별·구름·먼 산·들 — 지도 뒤, 확대해도 그대로인 먼 배경) → .map(투명 바탕 아파트 + 덮개) → 글자·이름표(빛 영향 없음) */
 .mapbox{background:#7d8a62}
-.mapbox .sky{display:none}
 .scene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .scene>*{position:absolute;pointer-events:none}
 .scene .sk{left:0;right:0;top:0;height:calc(var(--hz) + 4px);background:linear-gradient(180deg,var(--skT,#4f8fd8),var(--skH,#bfdcf3));transition:background 3s}
 .scene .glow{top:calc(var(--hz) - 120px);width:520px;height:200px;margin-left:-260px;background:radial-gradient(ellipse at 50% 70%,var(--gc,#ffb070) 0%,transparent 65%);mix-blend-mode:screen;transition:opacity 3s,left 3s}
 .scene .stars{left:0;right:0;top:0;height:var(--hz);background-image:radial-gradient(1.3px 1.3px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 27% 58%,#fff,transparent),radial-gradient(1.6px 1.6px at 41% 14%,#fff,transparent),radial-gradient(1px 1px at 55% 40%,#fff,transparent),radial-gradient(1.2px 1.2px at 68% 18%,#fff,transparent),radial-gradient(1px 1px at 79% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 28%,#fff,transparent),radial-gradient(1px 1px at 6% 66%,#fff,transparent),radial-gradient(1px 1px at 35% 34%,#fffbe0,transparent),radial-gradient(1.2px 1.2px at 61% 66%,#fff,transparent),radial-gradient(1px 1px at 84% 10%,#fff,transparent),radial-gradient(1px 1px at 18% 44%,#fff,transparent);transition:opacity 3s}
-.scene .cl{left:-5%;right:-5%;top:0;height:calc(var(--hz) + 10px);background:radial-gradient(ellipse 18% 26% at 14% 38%,#e9edf2cc,transparent 70%),radial-gradient(ellipse 22% 30% at 40% 30%,#dfe4ebcc,transparent 70%),radial-gradient(ellipse 20% 24% at 70% 44%,#e4e8eecc,transparent 70%),radial-gradient(ellipse 16% 22% at 92% 32%,#dde2e9cc,transparent 70%);mix-blend-mode:multiply;transition:opacity 3s}
 .scene .sk,.scene .land,.scene .gnd,.scene .stars,.scene .cl,.scene .glow{transition:background 3s,opacity 3s,top .7s cubic-bezier(.3,.7,.2,1),height .7s cubic-bezier(.3,.7,.2,1),left 3s}
 .map>.wpane{position:absolute;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.7;border-radius:2px;transition:background 3s,box-shadow 2s}
 /* 12/19 석스님 20:47 밤 조명 — 전등(.lit)은 해가 진 뒤 사람이 있는 방만, 거실(.cozy)은 밤 내내 은은하게. 낮엔 전등 없이 햇빛만 */
@@ -492,14 +481,8 @@ button,input,select{font:inherit;color:inherit}
 .paper.fold{width:9px;height:6px;opacity:0;transition:opacity .7s .2s,width .5s,height .5s}
 .paper.out{opacity:0}
 /* 12/20 석스님 "일러스트 말고 실사처럼" — 먼 산·들을 사진으로. 밤·노을 색은 그 모양대로만 곱함 */
-.scene .land{left:0;right:0;top:calc(var(--hz) - 62px);height:86px;isolation:isolate;background:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x}
-.scene .gnd{left:0;right:0;top:calc(var(--hz) + 23px);bottom:0;isolation:isolate;background:url(img/house1/lawn.webp) 50% 0/420px 420px}
-.scene .land::after,.scene .gnd::after{content:"";position:absolute;inset:0;background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply;transition:background 3s,opacity 3s}
-.scene .land::after,.scene.snowy .land::before{-webkit-mask:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x;mask:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x}
-.scene.snowy .land::before,.scene.snowy .gnd::before{content:"";position:absolute;inset:0;background:#f2f6fa;opacity:.6}
 /* 12/20 해·달 궤도 — 남쪽 하늘에 실제 방위·고도대로(왼쪽 동·가운데 남·오른쪽 서). 방을 확대하면 숨김 */
 .orbit{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px;transition:opacity .5s}
-.map.zoom~.orbit{opacity:0}
 .orbit>*{position:absolute}
 .orbit .arc{left:0;top:0;overflow:visible;transition:opacity 3s}
 .orbit .arc path{fill:none;stroke-linecap:round;filter:drop-shadow(0 1px 1px #0005)}
@@ -537,3 +520,24 @@ button,input,select{font:inherit;color:inherit}
 .orbit .ticks .rs b{left:50%;right:auto;top:auto;bottom:8px;transform:translateX(-50%)}
 .orbit .ticks .rs.w b{left:50%}
 .orbit .ticks .dir{background:none;width:auto;font-size:11px;opacity:.9}
+/* 12/20 석스님 "원주 치악산 풍경 제대로 … 실제 날씨" — 산은 반곡관설동에서 본 실제 능선(SRTM 고도, 방위 44~316°·앙각 0~14°)에 실사를 입힌 그림.
+   산 높이 = 하늘 눈금과 같은 비율((14/78)^.62 = .3447), 그림 아래 20%는 앞들. 해·달(.orbit)은 산 뒤에 있어 능선 위로 떠오름 */
+.scene{--mh:calc((var(--hz) - 32px)*.3447)}
+.scene .land{left:0;right:0;top:calc(var(--hz) - 6px - var(--mh));height:calc(var(--mh)*1.2561);isolation:isolate;background:url(img/house1/chiak.webp) 0 0/100% 100%}
+.scene .gnd{left:0;right:0;top:calc(var(--hz) - 7px + var(--mh)*.2);bottom:0;isolation:isolate;background:url(img/house1/lawn.webp) 50% 0/420px 420px;-webkit-mask:linear-gradient(#0000,#000 10px);mask:linear-gradient(#0000,#000 10px)}
+.scene .land::before,.scene .land::after,.scene .gnd::before,.scene .gnd::after{content:"";position:absolute;inset:0}
+.scene .land::before,.scene .land::after{-webkit-mask:url(img/house1/chiak.webp) 0 0/100% 100%;mask:url(img/house1/chiak.webp) 0 0/100% 100%}
+.scene .land::after,.scene .gnd::after{background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply;transition:background 3s,opacity 3s}
+.scene .land::before,.scene .gnd::before{background:#eef3f8;opacity:var(--white,0);transition:opacity 3s}
+.scene .land::before{background:linear-gradient(#f4f7fb,#f4f7fbcc 45%,#f4f7fb88)}
+.scene .cl{left:0;top:0;width:calc(100% + var(--cw));height:calc(var(--hz) - 6px);--cw:calc((var(--hz) - 6px)*3.3727);background:url(img/house1/clouds.webp) 0 10%/var(--cw) auto repeat-x;filter:brightness(var(--clB,1));animation:drift var(--drift,400s) linear infinite;transition:opacity 3s,filter 3s}
+.scene .cl2{--cw:calc((var(--hz) - 6px)*4.766);background-position:0 70%;animation-duration:calc(var(--drift,400s)*1.6)}
+@keyframes drift{to{transform:translateX(calc(var(--cw)*-1))}}
+.mapbox .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:24px;z-index:3}
+.mapbox.wx-fog .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(#d5dbe288,#dfe4e9ee calc(var(--hz)*.8),#dfe4e9aa calc(var(--hz) + 60px),#dfe4e966);opacity:var(--fogA,1)}
+.scene .front{position:absolute;inset:0;z-index:1}
+.front .dir,.front .pk{position:absolute;font-style:normal;transform:translate(-50%,-50%);white-space:nowrap;font:700 11px/1 Pretendard,system-ui,sans-serif;color:#fffdf3;text-shadow:0 1px 3px #000a,0 0 2px #0008}
+.front .dir{opacity:.9}
+.front .pk b{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font:600 10.5px/1 Pretendard,system-ui,sans-serif;opacity:.92}
+.front .rs{position:absolute;font:600 10.5px/1 Pretendard,system-ui,sans-serif;font-style:normal;transform:translate(-50%,-50%);white-space:nowrap;color:#ffe9c4;text-shadow:0 1px 3px #000a,0 0 2px #0008}
+@media (max-width:600px){.front,.orbit .ticks{display:none}}

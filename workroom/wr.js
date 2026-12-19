@@ -15,7 +15,7 @@ const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) 
    캐릭터 c.x·c.y는 화면 좌표, 길 찾기·문·재실은 바닥 좌표(toF·toS로 오감). 방 상자·자리·문·창 값은 여기서 다시 적지 않는다.
    바라보는 쪽: B 뒤 · F 앞 · P 옆(오른쪽) · PR 옆(왼쪽) · S 서서, 끝에 R이 붙으면 좌우 뒤집기 */
 const MW = 1152, MH = 864;
-const VIEW0 = { x: 0, y: -26, w: 1152, h: 826 };   // 집 + 둘레 마당 + 위쪽에 먼 산·하늘
+const VIEW0 = { x: 110, y: -46, w: 932, h: 848 };   // 12/20 석스님 "집 크기가 화면에서 1/2보다는 컸으면" — 집 폭에 맞춰 당김, 마당 양끝은 화면 밖으로
 let VIEW = VIEW0;
 /* 12/20 석스님 "해·달도 실제 같이, 높이감도 … 전구처럼 수평으로 돌면 이상함": 화면 위쪽 = 남쪽(왼쪽 동·오른쪽 서). 우리가 남쪽 하늘을 바라보며 집을 내려다보는 시점이라
    해·달이 먼 산 위에 실제 방위·고도 그대로 뜨고, 그림자는 우리 쪽(북)으로 떨어진다. 0으로 바꾸면 위쪽 = 북 */
@@ -105,7 +105,7 @@ function zoomTo(id) {
 function fit() {
   const b = $('#mapbox'), V = VIEW, s = Math.min(b.clientWidth / V.w, b.clientHeight / V.h);
   const oy = (b.clientHeight - V.h * s) * (zoomed ? .5 : .97) - V.y * s;   // 남는 높이는 하늘로 — 해·달의 높이가 보이게
-  map.style.transform = `translate(${(b.clientWidth - V.w * s) / 2 - V.x * s}px,${oy}px) scale(${s})`;
+  map.style.transform = `translate(${(b.clientWidth - V.w * s) / 2 - V.x * s}px,${oy}px) scale(${s})`; FIT = { x: (b.clientWidth - V.w * s) / 2 - V.x * s, y: oy, s };
   map.style.setProperty('--zs', (1 / s).toFixed(3));   // 이름표는 확대해도 화면에서 같은 크기
   b.style.setProperty('--hz', Math.round(oy + 70 * s) + 'px');   // 바깥 풍경: 지평선은 마당 북쪽 끝(y≈65) — 확대하면 위로 밀려 하늘이 사라짐
   renderCards();
@@ -1241,7 +1241,7 @@ function untangleTags() {
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
-  envTick(dt); courierTick(dt); paperTick(dt);
+  envTick(dt); courierTick(dt); paperTick(dt); fxTick(dt);
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); }
@@ -1307,14 +1307,27 @@ function renderBar() {
 // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림
 const SKY = { code: null, temp: null, at: 0 };
 const WXN = c => c == null ? '' : c === 0 ? '맑음' : c <= 2 ? '구름 조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 67 || (c >= 80 && c <= 82) ? '비' : c <= 77 || c === 85 || c === 86 ? '눈' : c >= 95 ? '뇌우' : '흐림';
+/* 12/20 석스님 "실제 원주 반곡관설동 날씨 … 비오면 비오고 눈오면 눈오고" — 반곡관설동 좌표의 지금 날씨(Open-Meteo: 기상청 모델 먼저, 없으면 통합 모델), 10분마다 */
+const OM = 'https://api.open-meteo.com/v1/forecast?latitude=37.3235&longitude=127.9835&timezone=Asia%2FSeoul&current=';
 async function loadSky() {
-  try {
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.34&longitude=127.92&current=temperature_2m,weather_code&timezone=Asia%2FSeoul');
-    const j = await r.json();
-    Object.assign(SKY, { code: j.current?.weather_code, temp: j.current?.temperature_2m, at: Date.now() });
+  const get = async q => { try { const r = await fetch(OM + q); return r.ok ? (await r.json()).current || {} : {}; } catch (e) { return {}; } };
+  const [a, k] = await Promise.all([get('temperature_2m,weather_code,precipitation,snowfall,cloud_cover,wind_speed_10m,wind_direction_10m,snow_depth'), get('temperature_2m,weather_code,precipitation,snowfall,cloud_cover,wind_speed_10m,wind_direction_10m&models=kma_seamless')]);
+  const v = n => k[n] ?? a[n] ?? null;
+  if (v('weather_code') != null || v('temperature_2m') != null) Object.assign(SKY, { code: v('weather_code'), temp: v('temperature_2m'), rain: v('precipitation'), snow: v('snowfall'), cloud: v('cloud_cover'), wind: v('wind_speed_10m'), dir: v('wind_direction_10m'), depth: a.snow_depth ?? null, at: Date.now() });
+  else try {   // 둘 다 막히면(하루 한도 등) 노르웨이 기상청 같은 좌표 값으로
+    const r = await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=37.3235&lon=127.9835'), L = (await r.json()).properties.timeseries, n = Date.now(), q = L.filter(x => Date.parse(x.time) <= n).at(-1) || L[0], d = q.data.instant.details, h = q.data.next_1_hours || q.data.next_6_hours || {}, y = h.summary?.symbol_code || '', lv = /heavy/.test(y) ? 2 : /light/.test(y) ? 0 : 1, sn = /snow|sleet/.test(y);
+    Object.assign(SKY, { code: /thunder/.test(y) ? 95 : sn ? [71, 73, 75][lv] : /rain/.test(y) ? [61, 63, 65][lv] : /fog/.test(y) ? 45 : d.cloud_area_fraction > 80 ? 3 : d.cloud_area_fraction > 15 ? 2 : 0, temp: d.air_temperature, rain: sn ? 0 : h.details?.precipitation_amount, snow: sn ? h.details?.precipitation_amount : 0, cloud: d.cloud_area_fraction, wind: d.wind_speed * 3.6, dir: d.wind_from_direction, depth: null, at: n });
   } catch (e) { /* 못 받으면 시각만으로 */ }
-  if (Date.now() - SKY.at > 3600000) Object.assign(SKY, { code: null, temp: null });   // 12/19 점검 ④: 1시간 넘게 묵은 날씨는 비움
+  if (Date.now() - SKY.at > 3600000) Object.assign(SKY, { code: null, temp: null, rain: null, snow: null, cloud: null, depth: null });   // 1시간 넘게 묵은 날씨는 비움
   paintSky();
+}
+/* 지금 날씨를 화면 값으로: kind 비·눈·안개·뇌우, pow 세기 0~1, cover 구름 0~1, white 쌓인 눈 0~1 */
+function weather() {
+  const c = WXQ ?? SKY.code, w = WXN(c), kind = /뇌우/.test(w) ? 'storm' : /비/.test(w) ? 'rain' : /눈/.test(w) ? 'snow' : /안개/.test(w) ? 'fog' : '';
+  const heavy = [65, 67, 75, 82, 86, 95, 96, 99].includes(c) ? 1 : [63, 66, 73, 81, 85].includes(c) ? .6 : .32, mm = WXQ == null && SKY.rain != null ? Math.min(1, SKY.rain / 6) : 0;
+  const cover = kind && kind !== 'fog' ? .85 + .15 * heavy : WXQ != null ? { 0: 0, 3: .9, 45: .8 }[WXQ] ?? .8 : SKY.cloud != null ? SKY.cloud / 100 : { 0: 0, 1: .2, 2: .45, 3: .9 }[c] ?? (c == null ? 0 : .8);
+  const cm = +TQ.get('sd') || (SKY.depth || 0) * 100, white = Math.max(kind === 'snow' ? .3 + .25 * heavy : 0, Math.min(.85, cm ? .25 + cm / 12 : 0));
+  return { w, kind, pow: kind ? Math.max(heavy, mm) : 0, cover, white, wind: SKY.wind ?? 6, dir: SKY.dir ?? 300, wx: kind === 'storm' ? 'rain' : kind === 'fog' ? 'cloud' : kind || (cover > .65 ? 'cloud' : '') };
 }
 // 시험: ?T=21:00 · ?T=2026-12-20T04:00 (서울 시각) — 그 시각부터 시계가 흐름 · ?wx=rain|snow|cloud|clear
 const TQ = new URLSearchParams(location.search);
@@ -1322,7 +1335,7 @@ const TOFF = (() => { const t = TQ.get('T'); if (!t) return 0; const k = new Dat
   const m = /^(\d{4}-\d\d-\d\d)?T?(\d\d):?(\d\d)$/.exec(t); if (!m) return 0; return Date.parse(`${m[1] || k}T${m[2]}:${m[3]}:00+09:00`) - Date.now(); })();
 const RATE = Math.min(7200, Math.max(1, +TQ.get('rate') || 1)), NOW0 = Date.now();   // 시험: ?rate=1440 → 하루를 1분에
 const NOW = () => new Date(NOW0 + TOFF + (Date.now() - NOW0) * RATE);
-const WXQ = { rain: 61, snow: 71, cloud: 3, clear: 0 }[TQ.get('wx')] ?? null;
+const WXQ = { rain: 61, heavy: 65, storm: 95, snow: 71, blizzard: 75, cloud: 3, fog: 45, clear: 0 }[TQ.get('wx')] ?? null;
 function paintSky() {
   // 12/19 점검 ④: 서울 시각은 UTC+9 산술로(기기 지역 설정에 기대지 않음)
   const now = NOW(), k = new Date(now.getTime() + 9 * 3600e3);
@@ -1330,11 +1343,12 @@ function paintSky() {
   if (SKY.at && Date.now() - SKY.at > 3600000) Object.assign(SKY, { code: null, temp: null });
   const ev = WONJU.eventsCached(today), rise = (ev[0] ?? 27000) / 60, set = (ev[1] ?? 64800) / 60;   // 날씨 서비스의 일출·일몰이 아니라 원주 계산값(천문연 표본과 31초 안)
   const ph = t < rise - 30 || t > set + 45 ? 'night' : t < rise + 50 ? 'dawn' : t > set - 50 ? 'dusk' : 'day';
-  const w = WXN(WXQ != null ? WXQ : SKY.code), wx = /비|뇌우/.test(w) ? 'rain' : /눈/.test(w) ? 'snow' : /흐림|안개/.test(w) ? 'cloud' : '';
-  const b = $('#mapbox'); b.className = 'mapbox ph-' + ph + (RATE > 1 ? ' fast' : '') + (wx ? ' wx-' + wx : '');
+  const WT = weather(), w = WT.w, wx = WT.wx; NOWX = WT;
+  const b = $('#mapbox'); b.className = 'mapbox ph-' + ph + (RATE > 1 ? ' fast' : '') + (wx ? ' wx-' + wx : '') + (WT.kind === 'fog' ? ' wx-fog' : '');
+  b.style.setProperty('--white', WT.white.toFixed(2)); b.style.setProperty('--cover', WT.cover.toFixed(2)); b.style.setProperty('--drift', Math.round(Math.max(60, 520 - WT.wind * 14)) + 's');
   const PN = { night: '밤', dawn: '새벽', day: '낮', dusk: '저녁' }[ph];
   const mo = paintSun(now, wx);
-  $('#bsky').innerHTML = `원주 ${SKY.temp != null ? Math.round(SKY.temp) + '° · ' : ''}${w ? w + ' · ' : ''}${PN}${mo && mo.el > 0 && ph !== 'day' ? ` · ${PHASE(mo.p, mo.f)} ${Math.round(mo.f * 100)}%` : ''}`;
+  $('#bsky').innerHTML = `원주 반곡관설동 ${SKY.temp != null ? Math.round(SKY.temp) + '° · ' : ''}${w ? w + ' · ' : ''}${PN}${mo && mo.el > 0 && ph !== 'day' ? ` · ${PHASE(mo.p, mo.f)} ${Math.round(mo.f * 100)}%` : ''}`;
 }
 // 12/19 석스님 "동서남북 공간처럼, 원주 해 뜨고 지는 데 따라 창가 빛·그림자가 방마다 다르게" — 지도 위쪽이 북, 오른쪽이 동
 
@@ -1373,19 +1387,22 @@ function skyAt(el, dusk) {
 function buildScene() {
   const b = $('#mapbox'); if (!b || $('#scene')) return;
   const s = el('div', 'scene'); s.id = 'scene'; s.setAttribute('aria-hidden', 'true');
-  // 원주 느낌 풍경(실제 장소·사람 없음, 실사 그림 두 장): 먼 산 img/house1/mountains.webp(하늘은 투명) · 잔디 lawn.webp
-  s.innerHTML = `<div class="sk"></div><div class="glow"></div><div class="stars"></div><div class="cl"></div>
+  // 원주 풍경: 먼 산 img/house1/chiak.webp(반곡관설동에서 본 실제 치악산·백운산 능선) · 구름 clouds.webp · 잔디 lawn.webp
+  s.innerHTML = `<div class="sk"></div><div class="glow"></div><div class="stars"></div><div class="cl"></div><div class="cl cl2"></div>
   <div class="land"></div><div class="gnd"></div>`;
   b.prepend(s);
   // 12/20 석스님 "아래쪽이 남쪽, 위쪽이 북쪽, 오른쪽이 동쪽 … 해도 시간별로 움직이고" — 해·달은 집 둘레를 실제 방위각 그대로 돈다(집 한가운데서 본 방향 = 방위각, 그림자는 정확히 반대쪽)
   const o = el('div', 'orbit'); o.id = 'orbit'; o.setAttribute('aria-hidden', 'true');
   o.innerHTML = `<svg class="arc"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="halo"></div><div class="orb sun"></div><div class="mhalo"></div><svg class="orb moon" viewBox="-12 -12 24 24"><defs><filter id="msoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".35"/></filter><mask id="mmask"><path class="ml" fill="#fff" filter="url(#msoft)"/></mask></defs><image href="img/house1/moon.webp" x="-10" y="-10" width="20" height="20" class="md"/><g class="mg"><image href="img/house1/moon.webp" x="-10" y="-10" width="20" height="20" mask="url(#mmask)"/></g></svg>`;
-  b.append(o);
+  s.insertBefore(o, s.querySelector('.cl'));   // 구름·산이 해·달을 가림 — 실제 능선 위로 떠오름
+  s.append(el('div', 'ticks front'));
 }
 /* 실제 방위각·고도 → 하늘 자리. 가운데 = 남(180°), 왼쪽 동·오른쪽 서. 고도 0° = 먼 산 능선, 위로 갈수록 높은 고도(낮은 고도를 조금 넓게) */
+const FOV = 136;   // 하늘 가로 = 방위 44°(비로봉 너머)~316°
+const horizon = B => (parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0) - 6;   // 앙각 0°
 function skyPos(B) {
-  const W = B.clientWidth, hz = parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0, y0 = hz - 46, top = 30;
-  return (az, e) => [W * (0.5 + Math.max(-1.3, Math.min(1.3, (az - 180) / 118)) * 0.5), y0 - (e >= 0 ? Math.pow(e / 78, 0.8) : e / 40) * (y0 - top)];
+  const W = B.clientWidth, y0 = horizon(B), top = 26;
+  return (az, e) => [W * (0.5 + Math.max(-150, Math.min(150, az - 180)) / (2 * FOV)), y0 - (e >= 0 ? Math.pow(e / 78, 0.62) : e / 30) * (y0 - top)];
 }
 const PHASE = (p, f) => f < .02 ? '그믐(삭)' : f > .985 ? '보름달' : p < .5 ? (f < .42 ? '초승달' : f <= .58 ? '상현달' : '차오르는 달') : (f < .42 ? '그믐달' : f <= .58 ? '하현달' : '기우는 달');
 function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 2πp|·r) — 차는 달은 오른쪽이 밝음
@@ -1393,14 +1410,33 @@ function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 
   return `M0 -${r} A${r} ${r} 0 0 ${wax ? 1 : 0} 0 ${r} A${rx.toFixed(2)} ${r} 0 0 ${(k > 0) === wax ? 0 : 1} 0 -${r}Z`;
 }
 /* 빛 층 셋(모두 지도 그림 위·캐릭터 아래): shade 마당 그림자 → ov 밤 덮개(전등 켠 방은 걷어 냄) → pool 창빛 웅덩이 */
-let LIT = null, POOL = new Set(), balOpen = 0;
+/* 비·눈을 실제로 내리게: 세기만큼 빗줄기·눈송이 수, 바람만큼 기울기. 지붕을 걷어 낸 집 안에는 내리지 않음(마당·발코니·하늘만) */
+let NOWX = { w: '', kind: '', pow: 0, cover: 0, white: 0, wind: 6, dir: 300, wx: '' }, FIT = { x: 0, y: 0, s: 1 }, DROPS = [], flash = 0, fxOn = false;
+function fxTick(dt) {
+  const c = $('#mapbox .fx'); if (!c) return; const k = NOWX.kind, rain = k === 'rain' || k === 'storm', snow = k === 'snow';
+  if (!rain && !snow) { if (fxOn) { c.getContext('2d').clearRect(0, 0, c.width, c.height); DROPS = []; fxOn = false; } return; }
+  fxOn = true; const W = $('#mapbox').clientWidth, H = $('#mapbox').clientHeight; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; DROPS = []; }
+  const n = Math.round((rain ? 560 : 420) * (0.3 + 0.7 * NOWX.pow) * W * H / 680000), g = c.getContext('2d'), side = Math.sin(NOWX.dir * Math.PI / 180) * Math.min(1, NOWX.wind / 45);   // 위쪽이 남이라 서풍(270°)은 화면 왼쪽으로
+  while (DROPS.length < n) DROPS.push({ x: Math.random() * W, y: Math.random() * H, z: 0.4 + Math.random() * 0.6, p: Math.random() * 7, e: Math.random() }); DROPS.length = n;
+  g.clearRect(0, 0, W, H); const vx = side * (rain ? 260 : 70);
+  if (rain) { g.lineCap = 'round'; for (const d of DROPS) { const v = 620 + 420 * d.z; d.y += v * dt; d.x += vx * d.z * dt;
+      if (d.y > H * (0.45 + 0.55 * d.e) + 10) { if (d.y > 0 && Math.random() < .5) { g.strokeStyle = 'rgba(214,230,245,.35)'; g.lineWidth = .8; g.beginPath(); g.ellipse(d.x, d.y, 3.2, 1.3, 0, 0, 7); g.stroke(); } d.y = -20 - Math.random() * 80; d.x = Math.random() * (W + 120) - 60; d.e = Math.random(); }
+      const L = 10 + 12 * d.z; g.strokeStyle = `rgba(206,222,240,${(.16 + .3 * d.z).toFixed(2)})`; g.lineWidth = .7 + .6 * d.z; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - vx * d.z / v * L, d.y - L); g.stroke(); } }
+  else for (const d of DROPS) { d.p += dt; d.y += (26 + 46 * d.z) * dt; d.x += (vx * d.z + Math.sin(d.p * 1.3) * 12) * dt; if (d.y > H + 5) { d.y = -6; d.x = Math.random() * W; } if (d.x < -8) d.x = W + 6; if (d.x > W + 8) d.x = -6;
+      g.fillStyle = `rgba(255,255,255,${(.45 + .5 * d.z).toFixed(2)})`; g.beginPath(); g.arc(d.x, d.y, .8 + 1.9 * d.z * d.z, 0, 7); g.fill(); }
+  const q = (x, y) => [FIT.x + x * FIT.s, FIT.y + y * FIT.s], [x0, y0] = q(128, Yp(168, 88)), [x1, y1] = q(1024, 673); g.clearRect(x0, y0, x1 - x0, y1 - y0);
+  if (k === 'storm') { if (flash > 0) { flash -= dt; const y = q(0, 64.8)[1]; g.fillStyle = `rgba(235,240,255,${Math.max(0, flash * 1.6 * (Math.random() > .3 ? 1 : .2)).toFixed(2)})`; g.fillRect(0, 0, W, Math.max(0, y)); } else if (Math.random() < dt / 11) flash = .35; }
+}
+let SNOW = null, LIT = null, POOL = new Set(), balOpen = 0;
 const CV = {};
 function layer(id) { if (CV[id]) return CV[id]; const c = el('canvas', 'lay ' + id); c.width = MW; c.height = MH; let G = $('#ground'); if (!G) { G = el('div', 'ground'); G.id = 'ground'; map.prepend(G); } G.append(c); return (CV[id] = c.getContext('2d')); }
 const rgba = (h, a) => `rgba(${HX(h).join(',')},${(+a).toFixed(3)})`;
 function paintShade(sun, mo, wx) {   // 집 외벽·나무 높이를 해(밤엔 달) 방위·고도로 눕힌 그림자 — 마당에만. 길이 = 높이/tan(고도)
   const g = layer('shade'); g.clearRect(0, 0, MW, MH);
   const ms = LIT.ms, isN = HE.night(ms), b = sun.el > 0 ? sun : isN && mo.el > 0 ? mo : null, m = HE.m, HS = [128, Yp(168, m.wallHeight), 1024, 673];
-  if (wx === 'snow') { g.fillStyle = 'rgba(244,248,252,.62)'; g.fillRect(0, 0, MW, MH); g.clearRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); }   // 눈 오는 날 마당은 하얗게
+  if (NOWX.white > .02) { if (!SNOW) { SNOW = new Image(); SNOW.onload = () => paintSky(); SNOW.src = 'img/house1/whole-snow.webp'; }   // 눈 덮인 마당 실사(집 안은 투명) — 쌓인 만큼 진하게, 눈 올 때만 받음
+    if (SNOW.complete && SNOW.naturalWidth) { g.globalAlpha = Math.min(1, .25 + NOWX.white * 1.1); g.drawImage(SNOW, 0, 64.8, 1152, 734.4); g.globalAlpha = 1; } }
+  else if (wx === 'rain') { g.fillStyle = `rgba(26,36,46,${(.14 + .16 * NOWX.pow).toFixed(2)})`; g.fillRect(0, 0, MW, MH); g.clearRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); }   // 비 오면 젖은 색
   if (!b) return;
   const k = wx === 'rain' || wx === 'snow' ? .25 : wx === 'cloud' ? .5 : 1, A = (b === sun ? .46 : .42 * mo.f) * k * SM(0, 5, b.el); if (A < .004) return;
   const v = HE.shadowVec(b), cap = ([x, y], h) => { let a = v[0] * h, c = v[1] * h; const n = Math.hypot(a, c); if (n > 1200) { a *= 1200 / n; c *= 1200 / n; } return [x + a, y + c]; };
@@ -1467,42 +1503,43 @@ function paintSun(now, wx) {
    눈금: 매시 점, 9·12·15시 숫자, 양 끝 해 뜸·해 짐 시각. 날·하늘 높이·폭이 바뀔 때만 다시 그림(10분 간격 표본 ≈ 60점). */
 let ARC = '';
 function paintArc(o, P, W, H, ms, cl) {   // 오늘 해길(매시 점·9·12·15시·해 뜸/해 짐) + 지금 떠 있는 달길 + 동서남북
-  const day = new Date(ms + 9 * 3600e3).toISOString().slice(0, 10), key = [day, H, W, Math.round(P(180, 0)[1]), Math.floor(ms / 1800e3)].join('|'), sv = o.querySelector('.arc'), tk = o.querySelector('.ticks');
+  const day = new Date(ms + 9 * 3600e3).toISOString().slice(0, 10), key = [day, H, W, Math.round(P(180, 0)[1]), Math.floor(ms / 1800e3)].join('|'), sv = o.querySelector('.arc'), tk = o.querySelector('.ticks'), fr = $('#scene .front');
   sv.style.opacity = tk.style.opacity = (1 - cl * 0.5).toFixed(2);
   if (ARC === key) return; ARC = key;
   const base = Date.parse(day + 'T00:00:00+09:00'), ev = WONJU.eventsCached(day), px = ([x, y]) => `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
   sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', W); sv.setAttribute('height', H);
   const line = pts => pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
-  const sp = []; let html = '';
+  const sp = []; let html = '', rs = [];
   if (ev[0] != null && ev[1] != null) {
     for (let t = ev[0]; t <= ev[1] + 599; t += 600) { const { sun } = WONJU.sky(base + Math.min(t, ev[1]) * 1000); sp.push(P(sun.az, Math.max(0, sun.el))); }
     for (let h = Math.ceil(ev[0] / 3600); h * 3600 < ev[1]; h++) { const { sun } = WONJU.sky(base + h * 3600e3), big = h % 3 === 0; html += `<i class="tk${big ? ' b' : ''}" style="${px(P(sun.az, sun.el))}">${big ? `<b>${h}시</b>` : ''}</i>`; }
     const hm = sec => String(Math.floor(sec / 3600)).padStart(2, '0') + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0');
-    html += `<i class="rs" style="${px(sp[0])}"><b>해 뜸 ${hm(ev[0])}</b></i><i class="rs w" style="${px(sp.at(-1))}"><b>해 짐 ${hm(ev[1])}</b></i>`;
+    rs = [['해 뜸 ' + hm(ev[0]), sp[0]], ['해 짐 ' + hm(ev[1]), sp.at(-1)]];
   }
   const mp = []; for (let t = ms - 12 * 3600e3; t <= ms + 12 * 3600e3; t += 900e3) { const { moon } = WONJU.sky(t); mp.push(moon.el > 0 ? P(moon.az, moon.el) : null); }
   let seg = [], best = [], mid = 48; for (let i = 0; i <= mp.length; i++) { const q = mp[i]; if (q) seg.push([q, i]); else { if (seg.length && seg[0][1] <= mid + 8 && seg.at(-1)[1] >= mid - 8 && seg.length > best.length) best = seg; seg = []; } }   // 지금(±2시간) 떠 있는 동안의 달길
   sv.querySelector('.sp').setAttribute('d', sp.length > 1 ? line(sp) : '');
   sv.querySelector('.mp').setAttribute('d', best.length > 1 ? line(best.map(b => b[0])) : '');
-  const y = P(180, 0)[1] + 26;
-  html += [['동', P(90, 0)[0], y], ['남동', P(135, 0)[0], y], ['남', P(180, 0)[0], y], ['남서', P(225, 0)[0], y], ['서', P(270, 0)[0], y]].map(([n, x, y]) => `<i class="dir" style="${px([x, y])}">${n}</i>`).join('');
+  const y = P(180, 0)[1] - 8;
   tk.innerHTML = html;
+  fr.innerHTML = rs.map(([n, p]) => `<i class="rs" style="${px([Math.max(40, Math.min(W - 40, p[0])), y - 16])}">${n}</i>`).join('') + [['동', 90], ['남동', 135], ['남', 180], ['남서', 225], ['서', 270]].map(([n, a]) => `<i class="dir" style="${px([P(a, 0)[0], y])}">${n}</i>`).join('')
+    + [['치악산 비로봉', 54.1, 7.74], ['백운산', 192.6, 6.1]].map(([n, a, e]) => `<i class="pk" style="${px([Math.max(36, P(a, e)[0]), P(a, e)[1]])}"><b>${n}</b></i>`).join('');   // 봉우리 자리 = 지형 고도에서 잰 방위·앙각(art/skyline.json)
 }
 // 바깥 풍경: 하늘(해 고도), 해·달(실제 방위·고도 — 화면 오른쪽 동, 가운데 남, 왼쪽 서), 별, 구름·비·눈, 창 칸에 비치는 하늘
 function paintScene(sun, mo, M, wx, Lt, ms) {
   buildScene(); const s = $('#scene'), B = $('#mapbox'); if (!s) return;
-  const cl = wx === 'rain' ? 0.8 : wx === 'snow' ? 0.65 : wx === 'cloud' ? 0.55 : 0;
+  const cl = NOWX.kind === 'rain' || NOWX.kind === 'storm' ? 0.72 + 0.2 * NOWX.pow : NOWX.kind === 'snow' ? 0.68 : NOWX.cover * (NOWX.cover > .8 ? .78 : .55);
   let [top, hor] = skyAt(sun.el, sun.az >= 180);
   const dim = SM(-10, 8, sun.el);   // 흐린 하늘의 회색도 밤엔 어둡게
   if (cl) { top = MIXC(top, MIXC('#2a3040', '#8c95a6', dim), cl); hor = MIXC(hor, MIXC('#353b4c', '#b9c0ca', dim), cl); }
   s.style.setProperty('--skT', top); s.style.setProperty('--skH', hor);
-  const X = a => 50 + Math.max(-1.3, Math.min(1.3, (a - 180) / 118)) * 50;   // 방위 → 화면 가로 %(가운데 남, 왼쪽 동, 오른쪽 서)
+  const X = a => 50 + Math.max(-1.3, Math.min(1.3, (a - 180) / FOV)) * 50;   // 방위 → 화면 가로 %(가운데 남, 왼쪽 동, 오른쪽 서)
   const H = Math.max(0, parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0);
   const o = $('#orbit'), P = skyPos(B), so = o.querySelector('.sun'), mn = o.querySelector('.moon'), ha = o.querySelector('.halo'), mh = o.querySelector('.mhalo');
   paintArc(o, P, B.clientWidth, B.clientHeight, ms, cl);
   const at = (e, [x, y], op) => { e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; e.style.opacity = op.toFixed(2); };
   const ps = P(sun.az, sun.el), pm = P(mo.az, mo.el), low = sun.el < 8;
-  at(so, ps, SM(-1.2, 0.4, sun.el) * (1 - cl * 0.75)); so.classList.toggle('low', low);
+  at(so, ps, SM(-1.2, 0.4, sun.el) * Math.max(.06, 1 - cl * 1.15)); so.classList.toggle('low', low);
   at(ha, ps, SM(-3, 3, sun.el) * (1 - cl) * (low ? 0.95 : 0.8)); ha.classList.toggle('low', low);   // 해 둘레 햇살 — 그 쪽 마당이 밝아짐
   at(mn, pm, SM(-0.8, 0.5, mo.el) * (sun.el > 0 ? 0.5 : 1) * (1 - cl * 0.8));
   at(mh, pm, SM(-0.8, 3, mo.el) * (sun.el > -4 ? 0 : 0.75) * mo.f * (1 - cl));
@@ -1512,8 +1549,9 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
   g.style.left = X(sun.az) + '%'; g.style.opacity = (SM(-14, -4, sun.el) * SM(14, 2, sun.el) * (1 - cl * 0.7)).toFixed(2);
   g.style.setProperty('--gc', sun.az < 180 ? '#ffc6a0' : '#ff9a5c');
   s.querySelector('.stars').style.opacity = (SM(-4, -12, sun.el) * (1 - cl) * (1 - 0.5 * M)).toFixed(2);
-  s.querySelector('.cl').style.opacity = cl.toFixed(2);
-  s.classList.toggle('snowy', wx === 'snow');   // 산·들의 밤색은 CSS가 --landC·--landA로 곱함
+  const cv = NOWX.cover, [c1, c2] = s.querySelectorAll('.cl');   // 구름 양 = 실제 운량. 흐린 날은 두 겹, 빗구름은 어둡게, 밤엔 달빛만큼만
+  c1.style.opacity = (cv < .04 ? 0 : Math.min(.95, .4 + .7 * cv)).toFixed(2); c2.style.opacity = SM(.35, .9, cv).toFixed(2);
+  s.style.setProperty('--clB', ((0.14 + 0.1 * M * mo.f + 0.8 * SM(-8, 12, sun.el)) * (1 - 0.35 * cl)).toFixed(2));
   // 북쪽 창 네 곳에 그 하늘이 비침 — 밤에 전등이 켜진 방이면 따뜻한 빛이 조금
   if (!HE) return;
   for (const q of HE.m.windows) { if (q.side !== 'N') continue;
@@ -1524,7 +1562,7 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
     w.style.boxShadow = (LAMP[q.room] || 0) > .3 && sun.el < 2 ? 'inset 0 0 14px 4px #ffcf7aaa' : 'none';
   }
 }
-if (!$('#mapbox .sky')) { $('#mapbox').append(el('div', 'sky')); $('#mapbox').append(el('div', 'wx')); }
-loadSky(); setInterval(loadSky, 30 * 60000); setInterval(paintSky, RATE > 1 ? 250 : 60000);
+if (!$('#mapbox .fx')) $('#mapbox').append(el('canvas', 'fx'));
+loadSky(); setInterval(loadSky, 10 * 60000); setInterval(paintSky, RATE > 1 ? 250 : 60000);
 
 })();
