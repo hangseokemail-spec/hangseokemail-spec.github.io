@@ -1,0 +1,26 @@
+{
+ "about": "금융 판단 체계 구조 점검을 마친 모델(헌장 6절). 여기에 없는 새 모델이 roles.json known_models·peers_known.json에 생기면 점검 예약이 점검한다.",
+ "reviewed": [
+  "claude-fable-5-2",
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+  "claude-fable-5-1",
+  "claude-fable-5",
+  "claude-haiku-4-5-20251001",
+  "claude-opus-4-5-20251101",
+  "claude-opus-4-6",
+  "claude-opus-4-7",
+  "claude-opus-4-8",
+  "claude-opus-5",
+  "claude-sonnet-4-6",
+  "claude-sonnet-5"
+ ],
+ "peers_reviewed": [
+  "about",
+  "gemini",
+  "gpt",
+  "updated"
+ ],
+ "note": "2026-12-19 처음 만들 때 그때 알려진 모델은 모두 점검한 것으로 둠(첫 대협의체 2026-12-19가 지금 최상위 등급 Fable로 체계를 세움)"
+}
