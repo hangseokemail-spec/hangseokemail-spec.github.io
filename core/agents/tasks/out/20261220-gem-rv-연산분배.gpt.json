@@ -1,0 +1,127 @@
+{
+ "id": "20261220-gem-rv-연산분배",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261220-gem-rv-연산분배",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "gpt:gpt-6.3-astra",
+ "seat": "gpt",
+ "started": "2026-12-20T08:37:54+09:00",
+ "finished": "2026-12-20T08:39:14+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "배정 규칙과 작업실 연동에서 실제 오배정·경보 누락으로 이어질 문제가 있습니다. 특히 기획 지정의 적용 범위, 한도 소진 시 대기 처리, 검수 결과 연결을 먼저 고쳐야 합니다. 제공된 diff 앞부분 기준의 정적 검토입니다.",
+  "items": [
+   {
+    "where": "core/compute/pick.py pick()의 if lead and lead in A",
+    "issue": "기획 대장 지정이 모든 일 종류의 배정을 덮어씁니다. README 예시처럼 코드 작업에도 --lead를 전달하면 코드 순위가 무시되고, 교차 검수에도 같은 회사 모델이나 원래 작성자가 배정될 수 있습니다.",
+    "suggest": "지정 우선 조건을 K[kind].get('lead')가 참인 종류로 제한하세요. 기획 대장과 실제 실행자를 별도 필드로 관리하고 코드·교차·기계에 lead를 전달하는 회귀 시험을 추가하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/compute/pick.py pick() 마지막 반환문 및 selftest()의 '교차 막힘'",
+    "issue": "모든 후보가 바닥이어도 정상 배정과 동일한 to·route를 반환하고 종료 코드도 0입니다. 호출자가 설명 문자열을 해석하지 않으면 소진된 AI에 그대로 발송합니다. 해당 시험은 or True 때문에 결과와 관계없이 통과합니다.",
+    "suggest": "대기 결과에 state='wait', to=null, route=null을 반환하고 희망 후보는 retry_to로 분리하세요. 호출자가 발송을 중단하도록 하고 or True를 제거한 뒤 전원 소진·비상 D 사용 가능·교차에서 D 금지를 각각 검증하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/workroom/track.py from_req(), goal_check()의 E.get 및 접두어 검색",
+    "issue": "부모 oid로 묶인 요청의 실제 id와 평가 id를 연결하지 않습니다. 이번 변경의 자기 평가 두 건도 부모 번호와 요청 번호가 서로 다른 형태여서 요청 id로 평가가 기록되면 검수 미달을 놓칩니다. 접두어가 일치하는 여러 평가 중 첫 번째만 선택해 다른 하위 작업의 실패도 가릴 수 있습니다.",
+    "suggest": "from_req에서 각 흐름에 실제 rid 목록을 저장하고 평가를 정확한 id로 연결하세요. 각 rid의 최신 평가를 확인해 미달인 하위 작업을 모두 표시하고 접두어 추측은 제거하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/workroom/track.py from_req()·from_b()의 o.setdefault('goal', ...)",
+    "issue": "같은 지시에 요청과 B 일감이 함께 연결되면 먼저 들어온 goal만 남습니다. 요청의 제목으로 goal이 먼저 만들어진 경우 B 일감의 명시적인 목표와 마감이 통째로 버려져 마감 경보가 발생하지 않습니다.",
+    "suggest": "goal 객체를 필드별로 병합하세요. 명시적인 B 목표를 제목 대체값보다 우선하고 due는 기존 goal 존재 여부와 무관하게 반영하세요. 두 입력 순서를 바꾼 시험도 추가하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/compute/watch.py fresh()·letter()의 new[:15]",
+    "issue": "새 경보가 16건 이상이면 전부 발송 완료로 기록하지만 편지에는 앞 15건만 실립니다. 뒤에 있는 석스님 지시도 건수로만 남고 이후 3일간 개별 알림이 억제됩니다.",
+    "suggest": "긴급 지시를 먼저 정렬하고 15건씩 편지를 나누거나 실제로 편지에 포함한 항목만 seen에 기록하세요. 16번째가 긴급 지시인 시험을 추가하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/compute/pick.py meters()의 API 장부 처리 및 pick()의 후보 선택",
+    "issue": "유료 API 장부를 읽지 못하면 사용률이 None이 되는데 배정에서는 정상 후보로 취급합니다. 월별 파일 누락·JSON 손상·계기판 로드 실패 때도 원문뽑기와 반복틀의 1순위로 유료 API가 선택됩니다.",
+    "suggest": "유료 API는 예산 확인 실패 시 자동 배정에서 제외하고 사유를 chain에 남기세요. 기존 API 예산판의 허용 여부도 함께 확인하고 비유료 후보로 넘기거나 대기시키세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/compute/pick.py shares() 및 core/workroom/track.py build(cap=90)",
+    "issue": "오늘 실행량을 화면용 track.build() 결과에서 계산합니다. 기본 90건 제한과 표시 기간 필터가 적용되면 실제 실행 일부가 빠져 몰림 판단이 달라질 수 있습니다. track.build() 예외도 빈 사전으로 바꿔 모든 AI가 쉰 것처럼 표시합니다.",
+    "suggest": "화면 표시용 자르기 전에 오늘 실행량을 집계해 별도로 반환하세요. 집계 실패는 0건과 구분하여 상태판에 '집계 불가'를 표시하고 배정 사유에도 기록하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/compute/pick.py _agy()의 주간 행 처리",
+    "issue": "파일을 여는 부분만 예외 처리합니다. group 누락, left_pct가 null인 행, 시간대 없는 at·reset_utc가 하나라도 있으면 KeyError·TypeError 등으로 전체 배정 명령이 중단될 수 있습니다. 리셋 전 오래된 파일이 남아 있으면 리셋 이후 계속 0%로 추정하는 문제도 있습니다.",
+    "suggest": "행별로 필수 필드와 0~100 범위를 검증하고 시각을 시간대가 있는 값으로 정규화하세요. 잘못된 행만 제외해 나머지 계기판을 살리고 리셋 후 추정 0에는 유효기간을 두세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/compute/watch.py letter() 및 core/workroom/track.py b_goal()·from_req()",
+    "issue": "공개 허브에는 제목·번호·표시만 쓴다는 설명과 달리 목표 원문까지 편지에 복사합니다. 작업실 데이터에도 목표 원문이 추가됩니다. 목표에 개인 정보나 비밀값이 섞이면 앞 70자·120자 자르기로는 노출을 막을 수 없습니다.",
+    "suggest": "공개 출력에는 공개 승인된 요약과 식별자만 허용하세요. 비공개 표시가 있거나 공개 여부를 확인할 수 없는 목표는 원문을 제외하고 비공개 통로에서 확인하도록 처리하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/workroom/track.py b_goal()의 목표·마감 정규식",
+    "issue": "목표 뒤의 \\s*가 줄바꿈까지 소비해 빈 '- 목표:' 다음의 '- 마감:' 줄을 목표로 가져올 수 있습니다. 마감 시각은 Z나 +00:00 같은 시간대 접미사를 버려 UTC 입력이 한국 시각으로 잘못 해석될 수 있습니다.",
+    "suggest": "줄 내부 공백은 [ \\t]*로 제한하고 빈 목표는 제목으로 대체하세요. 마감은 시간대 접미사를 포함한 전체 값을 파싱한 뒤 KST로 변환하고 시간대가 없는 값에만 KST를 적용하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/compute/pick.py meters()·pick()·status() 및 workroom/flow.js compTable()",
+    "issue": "API의 월간 지출률을 주간 사용률 필드에 넣어 주간 70% 규칙을 적용하고 화면에도 주간으로 표시합니다. 월간 예산 400달러 중 280달러를 넘으면 문서에 적힌 350달러 경보보다 먼저 배정이 바뀝니다.",
+    "suggest": "계기판에 period='month' 또는 'week'를 명시하고 API는 기존 월간 예산 기준으로 별도 판정하세요. 화면과 배정 사유에도 실제 기간을 표시하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/compute/pick.py lead_id()·lead_in()",
+    "issue": "이름의 임의 접두어를 첫 일치 AI로 확정합니다. 공백만 전달하면 정규화 후 빈 문자열이 되어 첫 AI가 선택되고, 불완전한 이름이나 오타도 경고 없이 다른 AI로 배정되거나 기본값으로 돌아갑니다.",
+    "suggest": "정규화 후 빈 값을 거부하고 정식 id·별칭·전체 이름의 정확한 일치만 허용하세요. 지정 없음과 지정값 해석 실패를 구분해 후자는 명확한 오류로 반환하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/compute/pick.py shares()의 날짜 비교 및 status()의 heavy 계산",
+    "issue": "실행 시각의 앞 10자만 비교하므로 UTC로 기록된 실행은 한국 시각 자정 전후에 다른 날로 집계됩니다. 또한 배정은 원래 비율로 판단하지만 상태판은 반올림한 비율로 판단해 101건 중 51건처럼 50%를 조금 넘는 경우 표시와 실제 배정이 어긋납니다.",
+    "suggest": "실행 시각을 파싱해 KST 날짜로 비교하고 몰림 여부는 반올림 전 비율로 공통 계산하세요. 반올림은 화면 표시 단계에만 적용하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/compute/watch.py run()의 SEEN 읽기·편지 파일명·쓰기",
+    "issue": "같은 분에 두 번 실행되면 두 번째 편지가 첫 번째 편지를 덮어쓸 수 있습니다. alerted.json이 쓰기 도중 손상되면 모든 예외를 빈 기록으로 처리해 기존 경보를 다시 발송합니다.",
+    "suggest": "읽기부터 기록 갱신까지 단일 실행 잠금을 사용하고 편지 이름에 초 또는 고유 식별자를 넣으세요. 상태 파일은 임시 파일에 쓴 뒤 os.replace로 교체하고 파일 없음과 파싱 실패를 구분하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/workroom/track.py evals() 및 core/workroom/build_state.py의 compute_pick.status(t=NOW)",
+    "issue": "평가 마지막 400줄을 얻기 위해 파일 전체를 읽고 splitlines()로 전부 분리합니다. 상태판 생성에서도 status → shares → track.build 경로로 흐름을 다시 계산하므로 기록이 커질수록 서버의 파일 읽기와 메모리 사용이 늘어납니다. 최근 400줄 밖의 유효한 검수 결과도 사라집니다.",
+    "suggest": "이미 만든 흐름과 집계값을 status에 전달하세요. 평가는 파일을 스트리밍하면서 현재 추적 중인 요청 id의 최신 평가만 유지하거나 별도 최신 평가 색인을 사용하세요.",
+    "severity": "mid",
+    "confidence": 92
+   }
+  ]
+ }
+}
