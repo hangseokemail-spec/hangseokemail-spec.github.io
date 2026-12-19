@@ -304,6 +304,18 @@ def _bk(x):
     return 'broadcast' if re.search(BEAT_GUESS[0][0], (x.get('task') or '') + ' ' + (x.get('project') or ''), re.I) else x.get('kind')
 
 
+MODEL_KEYS = ('opus', 'fable', 'sonnet', 'haiku', 'gpt', 'codex', 'gemini', 'grok', 'suno', 'muse')
+
+
+def _model(v):
+    """모델 이름 짧게(claude-opus-5-5 → opus-5.5). 모르는 글자는 버림."""
+    v = str(v or '').strip().lower()
+    m = re.search(r'(opus|fable|sonnet|haiku|gpt|codex|gemini|grok|suno|muse)[-_ ]?(\d+(?:[-._]\d+)?)?', v)
+    if not m:
+        return ''
+    return m.group(1) + ('-' + m.group(2).replace('-', '.').replace('_', '.') if m.group(2) else '')
+
+
 def beat(L, body, ip=''):
     """잠금 없는 한 줄 받기. 세션은 비밀값 없이 curl 한 번으로 보고한다."""
     now = datetime.now(KST)
@@ -332,6 +344,7 @@ def beat(L, body, ip=''):
     if kind not in BEAT_KIND:   # 종류를 안 주면 할 일 글로 방을 고른다(12/18 석스님 "조사실·회의실·자료실로 실제로 가나?")
         kind = next((k for pat, k in BEAT_GUESS if re.search(pat, text + ' ' + proj, re.I)), 'code')
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[:12]
+    model = _model(body.get('model'))
     auto = str(body.get('auto') or '').strip().lower() in ('1', 'true', 'yes')   # GET의 '0'·'false'는 아님
     slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or ('s-' + sid if sid else re.sub(r'[^0-9a-z가-힣]+', '-', text.lower()).strip('-')[:24]) or 'etc'
     d = _bdir(L)
@@ -345,6 +358,10 @@ def beat(L, body, ip=''):
     rec = {'phase': 'beat', 'who': who, 'step': ph, 'state': state, 'kind': kind, 'task': text,
            'project': proj, 'result': res, 'at': now.isoformat(timespec='seconds'),
            'ttl_h': (0.5 if auto else 2) if ph != 'done' else 0.5, 'auto': auto, 'sid': sid}
+    if model:
+        rec['model'] = model
+    if sid:   # 12/19 석스님 "클로드 A1, A2처럼" — 같은 프로젝트라도 세션마다 따로 한 줄(분신)
+        slug = (slug[:16] + '-' + sid[-8:]).strip('-')
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at']}
 
@@ -425,7 +442,8 @@ def _commit_beats(nowt):
         who = 'cb' if re.match(r'^B[ :]', subj) else 'ca'
         proj = re.sub(r'^B\s+', '', subj.split(':', 1)[0].strip())[:40] if ':' in subj[:40] else '커밋'
         t = datetime.fromtimestamp(int(f[0]), KST)
-        rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid,
+        mm = re.search(r'Co-Authored-By:\s*Claude\s+(\w+)\s+([\d.]+)', f[2])
+        rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid, 'model': _model(' '.join(mm.groups())) if mm else '',
                      'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋으로 본 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
     _cm_cache.update(t=time.time(), rows=rows)
@@ -467,17 +485,49 @@ def _beats_into(L, st, nowt):
             done_recent.setdefault(b['who'], []).append(b)
     for r in _commit_beats(nowt):   # 차선책: 보고 없이 커밋만 올린 세션 — 같은 계정에 보고 줄이 하나라도 있으면 보고가 먼저
         mine = latest.get(r['who'], []) + done_recent.get(r['who'], [])
-        if not any(x.get('sid') == r['sid'] or (x.get('at') or '') >= r['at'] for x in mine):
+        rt = _ts(r['at'])
+
+        def same(x):   # 같은 세션으로 볼 만한 보고 줄 — 세션 id가 같거나, 같은 일감 이름이거나, 허브 저장소에서 10분 안에 보고한 자동 고리
+            if r['sid'] and x.get('sid') == r['sid']:
+                return True
+            if (x.get('project') or '') == r['project']:
+                return True
+            xt = _ts(x.get('at'))
+            return bool(x.get('auto') and xt and rt and abs((xt - rt).total_seconds()) < 600 and (x.get('project') or '').startswith('hangseokemail-spec'))
+        if not any(same(x) for x in mine):
             latest.setdefault(r['who'], []).append(r)
+    today = datetime.now(KST).strftime('%Y-%m-%d')
+    cnt = {}
+    for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json')):   # 오늘 한 일 수(세션·일감 줄 수) — 12/19 석스님 "얼마나"
+        b = _load(f, None) or {}
+        if (b.get('at') or '').startswith(today) and b.get('who') in BEAT_IDS:
+            c = cnt.setdefault(b['who'], {'n': 0, 'done': 0})
+            c['n'] += 1
+            c['done'] += b.get('step') == 'done'
+    for who, c in cnt.items():
+        mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})['today'] = c
     for who, bs in latest.items():
         one = {}
         for x in sorted(bs, key=lambda x: x['at']):
-            one[(x.get('project') or '') or ('s-' + (x.get('sid') or x['task']))] = x
+            pj = x.get('project') or ''
+            if x.get('sid'):
+                if pj and pj in one and not one[pj].get('sid'):   # 같은 세션의 손 보고(세션 id 없음)가 먼저 왔으면 그 줄로 합침
+                    one.pop(pj)
+                one[pj + '|' + x['sid']] = x
+            else:
+                ks = [k for k in one if pj and k.startswith(pj + '|')]
+                if ks:   # 세션 id 없는 손 보고 → 같은 프로젝트의 가장 새 세션 줄을 새 글로 바꿈(분신을 늘리지 않음)
+                    k = max(ks, key=lambda k: one[k]['at'])
+                    if x['at'] > one[k]['at']:
+                        one[k] = dict(x, sid=one[k]['sid'], model=x.get('model') or one[k].get('model'))
+                else:
+                    one[pj or ('s-' + x['task'])] = x
         bs = list(one.values())
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: (x['state'] in ('work', 'meet'), x['at']))   # 대표는 일·회의 먼저, 막힘은 분신으로
         b = act[-1] if act else max(bs, key=lambda x: x['at'])
-        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at'], 'last': x['at'], 'state': x['state']} for x in reversed(act[:-1])]
+        also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at'], 'last': x['at'], 'state': x['state'],
+                 'model': x.get('model') or '', 'sid': x.get('sid') or ''} for x in reversed(act[:-1])]
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
@@ -490,6 +540,8 @@ def _beats_into(L, st, nowt):
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
+        m['model'] = b.get('model') or m.get('model') or ''
+        m['sid'] = b.get('sid') or ''
         if also:
             m['also'] = also   # 한 계정이 동시에 하는 다른 일 — 화면은 일 하나에 한 줄씩
         if b.get('result'):

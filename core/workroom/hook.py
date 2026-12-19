@@ -44,6 +44,24 @@ def _project(cwd, sid):
 SPOOL = '/tmp/workroom-retry.jsonl'
 
 
+def _model(h):
+    """이 세션이 쓰는 모델(작업실 이름표 '오퍼스 A1'용) — 환경 값, 없으면 대화 기록 끝의 model 칸."""
+    m = os.environ.get('ANTHROPIC_MODEL') or os.environ.get('CLAUDE_MODEL') or ''
+    if m:
+        return m
+    tp = h.get('transcript_path') or ''
+    try:
+        with open(tp, 'rb') as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 200000))
+            tail = f.read().decode('utf-8', 'ignore')
+        import re
+        ms = re.findall(r'"model"\s*:\s*"(claude-[a-z0-9.-]+)"', tail)
+        return ms[-1] if ms else ''
+    except Exception:  # noqa: BLE001
+        return ''
+
+
 def _post1(body):
     """0=보냄, 1=거절(글이 걸림), 2=길 막힘"""
     try:
@@ -108,6 +126,10 @@ def main():
         body = {'phase': 'done', 'text': s.get('text') or '요청 처리'}
     if body:
         body.update({'who': who, 'project': proj, 'sid': sid[:12], 'auto': 1})
+        if not s.get('model'):
+            s['model'] = _model(h)
+        if s.get('model'):
+            body['model'] = s['model']
         if _post(body):
             s['last'] = now
     try:

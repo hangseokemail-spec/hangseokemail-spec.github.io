@@ -294,13 +294,23 @@ function apply(id, st, instant) {
 const REAL = () => Object.values(chars).filter(c => !c.m.clone);
 /* 분신 — 한 계정이 동시에 하는 다른 일마다 그 방에 같은 캐릭터를 하나 더 세운다(12/18 석스님 "그림방에 사람 없는데?").
    일 하나 = 캐릭터 하나 = 카드 한 줄이라 지도와 카드가 늘 같다. 끝난 분신은 입구로 나가 사라진다. */
+/* 12/19 석스님 "오퍼스 A, 페이블 B … 동시에 여럿이면 오퍼스 A1, A2" — 계정 A·B 클로드는 모델+계정(+번호)으로 부름 */
+const ACC = { ca: 'A', cb: 'B' };
+const nmOf = c => c.el?.querySelector('.tag')?.textContent || c.m.name;
+const MK = { opus: '오퍼스', fable: '페이블', sonnet: '소넷', haiku: '하이쿠' };
+const modelKo = v => { const f = String(v || '').toLowerCase().match(/opus|fable|sonnet|haiku/); return f ? MK[f[0]] : ''; };
+function labelOf(m, model, i, n) {
+  const base = m.base || m.id;
+  if (ACC[base]) return (modelKo(model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
+  return (chars[base]?.m.name || m.name) + (n > 1 ? ' ' + i : '');
+}
 function syncClones(instant) {
   const want = {};
   for (const c of REAL()) {
     if (!['work', 'meet', 'wait'].includes(c.st.state)) continue;
     (c.st.also || []).slice(0, 6).forEach(a => {
       const cid = c.m.id + '~' + (a.project || a.task || '').slice(0, 24);
-      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, src: c.m.name + '의 동시 진행 일' });
+      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, model: a.model || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
       if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
       want[cid] = { c, st };
     });
@@ -310,11 +320,17 @@ function syncClones(instant) {
     let k = chars[cid];
     if (!k) {
       k = makeChar({ ...c.m, id: cid, clone: true, base: c.m.id, leader: false });
-      k.el.querySelector('.tag').textContent = c.m.name + ' · ' + (st.project || st.task).slice(0, 8);
       if (!instant) { k.x = c.x; k.y = c.y; }   // 본체 자리에서 갈라져 나감
     }
     k.dying = false;
     apply(cid, st, instant);
+  }
+  // 이름표: 본체가 1번, 분신이 2번부터(한 명뿐이면 번호 없음)
+  for (const c of REAL()) {
+    const cl = Object.keys(want).filter(id => want[id].c === c), n = 1 + cl.length;
+    const tag = c.el.querySelector('.tag'), nm = ['work', 'meet', 'wait'].includes(c.st.state) || ACC[c.m.id] ? labelOf(c.m, c.st.model, 1, n) : c.m.name;
+    if (tag.textContent !== nm) tag.textContent = nm;
+    cl.forEach((id, j) => { const t = chars[id].el.querySelector('.tag'), x = labelOf(chars[id].m, want[id].st.model, j + 2, n); if (t.textContent !== x) t.textContent = x; });
   }
   for (const id of Object.keys(chars)) {
     const k = chars[id];
@@ -334,12 +350,12 @@ function stLine(c, rich) {
   const kind = s === 'work' && st.kind && KNAME[st.kind] ? KNAME[st.kind] + ' · ' : '';
   const code = st.repo ? ` <code>${esc(st.repo)}${st.files?.length ? ' ' + esc(st.files[0]) : ''}</code>` : '';
   const task = st.task ? esc(st.task) : (s === 'sleep' ? '쉬면서 다음 일 기다림' : SNAME[s]);
-  return `<b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
+  return `<b>${esc(nmOf(c))}</b><i class="${COL[s]}">${SNAME[s]}</i>${kind}${st.project && rich ? `<u>${esc(st.project)}</u> — ` : ''}${task}${code}${s === 'work' || s === 'meet' ? ` <u>· ${dur(st.since)}</u>` : (st.last ? ` <u>· 마지막 소식 ${ago(st.last)}</u>` : '')}`;
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function line(c, task, project, kind, since) {
   const s = c.st.state || 'off', k = c.m.clone ? '<em class="cl">동시</em>' : '';
-  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(c.m.name)}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}</span></div>`;
+  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(nmOf(c))}</b><i class="${COL[s]}">${SNAME[s]}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}</span></div>`;
 }
 function card(id) {
   const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
@@ -433,7 +449,7 @@ function renderSide() {
   const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(chars[x.who].m.name)}</i>` : ''}</div>`;
   const kc = i => `<div class="kc"><h4>${['접수', '배정', '진행', '끝'][i]}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`;
   const ME = all.filter(needsMe).sort((a, b) => waitMin(b.st) - waitMin(a.st));
-  const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(c.m.name)}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
+  const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
   $('#kan').className = 'kan' + (slim ? ' slim' : '');
   $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
@@ -482,14 +498,14 @@ function renderMon() {
   $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
     const p = poseOf(c, c.st);
-    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${sheetUrl(c.m, sheetOf(p))});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(c.m.name)}</span></div>`;
+    return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${sheetUrl(c.m, sheetOf(p))});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(nmOf(c))}</span></div>`;
   }).join('');
   const P = data?.projects || [];
   $('#mlist').innerHTML = occ.length ? occ.map(c => {
     const st = c.st, s = st.state || 'off', pj = P.find(p => p.name === st.project);
     const steps = pj ? pj.steps.slice(-7).map(x => `<span class="${x.s}">${esc(x.t)}${x.who && chars[x.who] ? ' — ' + esc(chars[x.who].m.name) : ''}</span>`).join('') : '';
     return `<div class="mrow${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="border-left:5px solid ${mcol(c.m.id)}">
-      <div class="mh">${av(c.m)}<div><div class="nm">${esc(c.m.name)}</div><div class="ac">${esc(c.m.acct)} · ${esc(c.m.tier)} 등급</div></div><span class="stc ${COL[s]}">${SNAME[s]}</span></div>
+      <div class="mh">${av(c.m)}<div><div class="nm">${esc(c.el.querySelector('.tag').textContent || c.m.name)}</div><div class="ac">${esc(c.m.acct)} · ${esc(c.m.tier)} 등급</div></div><span class="stc ${COL[s]}">${SNAME[s]}</span></div>
       <div class="tk">${esc(st.task || (s === 'sleep' ? '쉬면서 다음 일을 기다립니다' : '지금 맡은 일이 없습니다'))}</div>
       <dl class="kv">
         ${st.project ? `<dt>프로젝트</dt><dd>${esc(st.project)}</dd>` : ''}
@@ -499,7 +515,8 @@ function renderMon() {
         ${st.repo || st.files?.length ? `<dt>코드</dt><dd><code>${esc(st.repo || '')}</code> ${(st.files || []).map(f => `<code>${esc(f)}</code>`).join(' ')}</dd>` : ''}
         <dt>마지막 소식</dt><dd>${st.last ? ago(st.last) + (st.live ? ' — 지금 실행기에서 돌고 있음' : '') : '아직 기록 없음 — 이 계정이 일하면 바로 뜹니다'}</dd>
         ${st.since ? `<dt>언제부터</dt><dd>${ago(st.since)} (${dur(st.since)})</dd>` : ''}
-        ${st.model ? `<dt>모델</dt><dd>${esc(st.model)}</dd>` : ''}
+        ${st.model ? `<dt>모델</dt><dd>${esc((modelKo(st.model) ? modelKo(st.model) + ' ' : '') + st.model)}</dd>` : ''}
+        ${st.today ? `<dt>오늘</dt><dd>보고 ${st.today.n}줄 · 끝낸 일 ${st.today.done}건</dd>` : ''}
         <dt>연산</dt><dd>${useBar(st)}</dd>
         <dt>근거</dt><dd>${esc(st.src || '시연')}</dd>
         <dt>깨우는 길</dt><dd>${esc(c.m.wake || '')}</dd>
