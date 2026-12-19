@@ -28,7 +28,7 @@ const ROOMS = [
   { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[560, 557, 'FR', 'sofa'], [594, 557, 'FR', 'sofa'], [527, 557, 'FR', 'sofa'], [622, 557, 'FR', 'sofa'], [524, 592, 'FR', 'sofa'], [524, 618, 'FR', 'sofa'], [655, 420, 'FR', 'chair'], [722, 420, 'F', 'chair'], [655, 442, 'FR', 'chair'], [722, 442, 'F', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [612, 655, 'S'], [665, 668, 'S']] },
   { id: 'waitroom', name: '대기실', box: [796, 332, 1002, 496], door: [794, 470], at: 'RM', seats: [[886, 417, 'F', 'sofa'], [906, 417, 'F', 'sofa'], [926, 417, 'F', 'sofa'], [860, 440, 'S'], [880, 464, 'S'], [935, 467, 'S']] },
   { id: 'art', name: '그림방', box: [110, 502, 386, 700], door: [362, 547], at: 'LB', seats: [[207, 604, 'B', 'stool'], [180, 650, 'B', 'stool'], [300, 602, 'S'], [262, 657, 'S']] },
-  { id: 'media', name: '음악·영상실', box: [790, 502, 1050, 700], door: [790, 550], at: 'RB', seats: [[905, 604, 'B', 'stool'], [975, 640, 'BR', 'chair'], [845, 594, 'S'], [845, 674, 'S'], [925, 674, 'S']] },
+  { id: 'media', name: '음악·영상실', box: [790, 502, 1050, 700], door: [790, 550], at: 'RB', seats: [[905, 598, 'B', 'piano'], [975, 642, 'BR', 'edit'], [902, 652, 'S', 'cam', -1], [856, 600, 'S', 'mic', 1], [935, 678, 'S'], [870, 682, 'S']] },
 ];
 // 12/19 석스님 "책상이 있으면 책상에 앉아야지 — 캐릭터가 도구들과 어우러지게": 자리 = 방 그림 속 의자·소파·이젤 앞(발끝 좌표)
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
@@ -267,9 +267,13 @@ function go(c, d) {
   if (P && d.room) c.path.splice(c.path.length - 1, 0, [d.x + P[0], d.y + P[1]]);   // 의자 뒤에서 멈췄다가 앉음
   c.room = null; if (!c.standing) c.face = null;
 }
-function seatIn(room, id) {
+function seatIn(room, id, want) {
   const r = RM[room];
-  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '' });
+  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4] });
+  if (want) {   // 일에 맞는 자리(피아노·편집 책상·카메라 앞·마이크)가 비어 있으면 그 자리로 옮김
+    const i = r.seats.findIndex(x => x[3] === want);
+    if (i >= 0 && (!seatUse[room + ':' + i] || seatUse[room + ':' + i] === id)) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
+  }
   for (let i = 0; i < r.seats.length; i++) if (seatUse[room + ':' + i] === id) return pos(i);
   for (let i = 0; i < r.seats.length; i++) if (!seatUse[room + ':' + i]) { seatUse[room + ':' + i] = id; return pos(i); }
   const [x0, y0, x1, y1] = r.box;   // 자리가 다 차면 방 바닥 빈 곳에 섬
@@ -348,21 +352,30 @@ const isFit = c => c.st.state === 'work' && !!c.st.kind && (c.m.good || []).incl
 const ME_RE = /석스님|로그인|승인|결정|비밀번호|비번|결제|허락|폴더|손이 필요|직접 해|골라 주|확인 부탁/;
 const needsMe = c => c.st.state === 'wait' && ME_RE.test(`${c.st.waiting_on || ''} ${c.st.task || ''}`);
 const hasSpare = c => ['rest', 'sleep'].includes(c.st.state) && c.st.use?.pct != null && c.st.use.pct < 60;
+// 12/19 석스님 "음악이면 피아노 치는 모습, 영상이면 컴퓨터 앞 편집이나 카메라 앞" — 음악·영상실 안 자리와 동작
+function mediaSpot(st) {
+  if (st.state !== 'work' || st.kind !== 'media') return null;
+  const t = String(st.task || '');
+  if (/영상|쇼츠|뮤비|비디오|video|film|촬영|카메라|편집|렌더/i.test(t)) return /촬영|카메라|출연|녹화|찍/.test(t) ? 'cam' : 'edit';
+  return /보컬|노래 부르|가창|녹음|마이크/.test(t) ? 'mic' : 'piano';
+}
+const SPOT_POSE = { piano: 'type', edit: 'type', cam: 'talk', mic: 'sing' };
 function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
   const room = roomOf(c, st);
-  const pose = poseOf(c, st);
+  const spot = mediaSpot(st);
+  const pose = spot ? SPOT_POSE[spot] : poseOf(c, st);
   const wl = waitLv(st);
   c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
   c.hand.textContent = handOf(st);
   if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
-  if (prev && c.dest && c.dest.room === room) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
+  if (prev && c.dest && c.dest.room === room && (c.spot || null) === spot) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);
-  const s = seatIn(room === 'desk' ? 'lounge' : room, id); c.seat = s.k;
-  const d = { room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1 };
+  const s = seatIn(room === 'desk' ? 'lounge' : room, id, spot); c.seat = s.k; c.spot = spot;
+  const d = { room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
   if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.el.hidden = false; draw(c); return; }
   go(c, d);
 }
@@ -624,19 +637,21 @@ $('#mon').addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) closeMon(); });
 
 /* ---------- 탭 ---------- */
+let GOALS = null; const GSEEN = 'wr-goal-seen-v1';
+async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; renderTabs(); } } catch (e) { /* 다음에 */ } }
 function renderTabs() {
   const P = data?.projects || [];
   const active = P.filter(p => p.doing > 0).length;
   const busy = REAL().filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length;
   const left = P.reduce((a, p) => a + (p.total - p.done), 0);
-  let h = `<button class="tab all${tab === 'all' ? ' on' : ''}" data-t="all"><span class="tn">전체</span><span class="tm"><span><b>${active}</b>개 동시 진행</span><span><b>${busy}</b>명 일함</span><span>남은 <b>${left}</b></span></span></button>`;
-  const room = Math.max(1, Math.floor(($('#tabs').clientWidth - 230) / 150));
-  for (const p of P.slice(0, room)) {
-    const dn = p.total ? p.done / p.total * 100 : 0, dg = p.total ? p.doing / p.total * 100 : 0;
-    const ld = chars[leadMap[p.name]]?.m.name;
-    h += `<button class="tab${tab === p.id ? ' on' : ''}" data-t="${esc(p.id)}"><span class="tn">${esc(p.name)}${ld ? ` <small>· 대장 ${esc(ld)}</small>` : ''}</span>
-      <span class="tm"><span class="bar"><i style="width:${dn}%"></i><i class="d" style="width:${dg}%"></i></span>${p.doing ? `<span>${p.doing} 진행</span>` : ''}<span>남은 ${p.total - p.done}</span></span></button>`;
-  }
+  tab = 'all';
+  let h = '';   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
+  // 12/19 석스님 "맨 윗줄 그밖의 일 같은 버튼 없애고, 내 계정 전체의 목표를 써 줘 — 마무리되면 사라지는 모습" — 목표 원본 workroom/goals.json
+  const seen = (() => { try { return JSON.parse(localStorage.getItem(GSEEN) || '{}'); } catch (e) { return {}; } })();
+  const now = Date.now(), G = (GOALS || []).filter(g => !g.done || !seen[g.id] || now - seen[g.id] < 9000);
+  h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => `<span class="goal${g.done ? ' done' : ''}" data-g="${esc(g.id)}" title="${esc(g.note || '')}"><i>${g.done ? '✓' : '●'}</i>${esc(g.text)}${g.done ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">진행 중인 큰 목표 없음</span>'}</div>`;
+  for (const g of G) if (g.done && !seen[g.id]) { seen[g.id] = now; setTimeout(renderTabs, 9200); }   // 끝난 목표는 이 기기에서 처음 본 뒤 9초 동안 반짝이고 접혀 사라짐
+  localStorage.setItem(GSEEN, JSON.stringify(seen));
   $('#tabs').innerHTML = h;
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
@@ -934,7 +949,7 @@ async function start() {
   fit(); new ResizeObserver(fit).observe($('#mapbox'));
   addEventListener('resize', () => { renderTabs(); fit(); });
   clock(); setInterval(clock, 20000);
-  renderTabs(); renderSrc(); fillTo(); renderLast();
+  renderTabs(); renderSrc(); fillTo(); renderLast(); loadGoals(); setInterval(loadGoals, 120000);
   requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search);
   if (q.has('demo')) setDemo(true); else await poll(true);

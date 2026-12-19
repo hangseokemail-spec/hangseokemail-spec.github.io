@@ -432,3 +432,16 @@ button,input,select{font:inherit;color:inherit}
 .ch .bub{bottom:62px}
 .ch .tag{top:6px;transform:translate(-50%,-100%) scale(var(--zs,1))}
 .map>.front{position:absolute;pointer-events:none;background-image:url(img/apt/whole.webp);background-size:1152px 864px;background-repeat:no-repeat}
+/* 지금 목표 줄(12/19 석스님) — 끝나면 ✓ 반짝이고 접혀 사라짐 */
+.goals{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;flex-wrap:nowrap}
+.goals .gh{font-size:11.5px;font-weight:800;color:var(--acc);white-space:nowrap;padding:0 2px}
+.goal{display:inline-flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:260px;padding:6px 11px;border-radius:13px;background:#fffaf3;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.goal i{font-style:normal;color:var(--work);font-size:9px}
+.goal.done{border-color:#9fd8b8;background:#eefaf2;animation:goalDone 9s ease forwards}
+.goal.done i{color:#2f9b78;font-size:13px}
+.goal s{text-decoration:none;font-size:11px;color:#2f9b78;margin-left:2px}
+.gnone{font-size:12px;color:var(--mute)}
+@keyframes goalDone{0%{transform:scale(1)}8%{transform:scale(1.08);box-shadow:0 0 0 4px #bdebd0}20%{transform:scale(1)}75%{opacity:1;max-width:260px;padding:6px 11px}100%{opacity:0;max-width:0;padding:6px 0;border-width:0;margin:0}}
+@media (prefers-reduced-motion:reduce){.goal.done{animation:none;opacity:.5}}
+.goal{white-space:normal;word-break:keep-all;flex:1 1 0;max-width:none;line-height:1.25;font-size:11.5px;padding:4px 10px;overflow:visible}
+.goal{white-space:nowrap;flex:0 1 auto;font-size:12.5px;padding:6px 12px}
