@@ -21,13 +21,13 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "4e0e3dde4745",
-  "updated": "2026-12-18 10:08 KST",
+  "hash": "347e60cac635",
+  "updated": "2026-12-19 12:51 KST",
   "open": [
    "O-hq-그림길"
   ],
-  "pending": true,
-  "done_hash": "a22c3278fff1"
+  "pending": false,
+  "done_hash": "347e60cac635"
  },
  "paper": {
   "hash": "a7742308d00e",
@@ -37,13 +37,11 @@
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
-  "hash": "fb43a4ea7b4b",
-  "updated": "2026-12-19 04:48 KST",
-  "open": [
-   "O-picker-주도주준비도"
-  ],
-  "pending": true,
-  "done_hash": "9d1a8dfff557"
+  "hash": "1677e1f29944",
+  "updated": "2026-12-19 12:51 KST",
+  "open": [],
+  "pending": false,
+  "done_hash": "1677e1f29944"
  },
  "seoks": {
   "hash": "ac020024f965",
@@ -67,8 +65,8 @@
   "done_hash": "958df618b9e0"
  },
  "sunday": {
-  "hash": "db93df2d23b5",
-  "updated": "2026-12-19 05:47 KST",
+  "hash": "c4d3f5f0e889",
+  "updated": "2026-12-19 12:51 KST",
   "open": [],
   "pending": false
  }
