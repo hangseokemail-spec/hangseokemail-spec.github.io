@@ -21,12 +21,12 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "347e60cac635",
-  "updated": "2026-12-19 12:51 KST",
+  "hash": "dcea15174d1d",
+  "updated": "2026-12-19 14:27 KST",
   "open": [
    "O-hq-그림길"
   ],
-  "pending": false,
+  "pending": true,
   "done_hash": "347e60cac635"
  },
  "paper": {
@@ -37,8 +37,8 @@
   "done_hash": "d4840fc0fe6b"
  },
  "picker": {
-  "hash": "1677e1f29944",
-  "updated": "2026-12-19 12:51 KST",
+  "hash": "1e01bef2d94a",
+  "updated": "2026-12-19 14:27 KST",
   "open": [],
   "pending": false,
   "done_hash": "1677e1f29944"
