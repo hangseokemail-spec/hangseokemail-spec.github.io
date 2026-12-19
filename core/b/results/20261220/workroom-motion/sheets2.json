@@ -1,0 +1,51 @@
+{
+ "note": "나머지 9명 -m(12동작) — nano_banana_3 2k 투명 4×3, 12/20 05:06~05:08. 크레딧 9장 × 0.75 = 6.75. 참조 ref/<이름>.jpg",
+ "check": "check-m-9.jpg — 108칸 모두 합격(한 캐릭터·글자 없음·칸 순서 맞음)",
+ "sheets": [
+  {
+   "sprite": "claude_a",
+   "job": "f728736c-0fe7-45b4-b669-9f18fb086838",
+   "out": "workroom/img/ch/claude_a-m.webp"
+  },
+  {
+   "sprite": "duet_b",
+   "job": "fc5278fa-68b7-4c56-9b7d-167e1ca4e373",
+   "out": "workroom/img/ch/duet_b-m.webp"
+  },
+  {
+   "sprite": "astra",
+   "job": "c789a469-5b31-458e-a154-32820318cb71",
+   "out": "workroom/img/ch/astra-m.webp"
+  },
+  {
+   "sprite": "gemini",
+   "job": "f4675728-0f98-4ef9-a938-4576ffd568a6",
+   "out": "workroom/img/ch/gemini-m.webp"
+  },
+  {
+   "sprite": "muse",
+   "job": "71604b1a-b3fb-4912-8853-915e87c956b5",
+   "out": "workroom/img/ch/muse-m.webp"
+  },
+  {
+   "sprite": "pickle",
+   "job": "5ff4abba-7cb1-4166-9ab2-cdfe718174d7",
+   "out": "workroom/img/ch/pickle-m.webp"
+  },
+  {
+   "sprite": "grok",
+   "job": "517a611d-48a2-4e7a-b6e3-af3ca78e1b1c",
+   "out": "workroom/img/ch/grok-m.webp"
+  },
+  {
+   "sprite": "dot",
+   "job": "640cfda0-5ab6-42e6-8508-56755e910bb0",
+   "out": "workroom/img/ch/dot-m.webp"
+  },
+  {
+   "sprite": "vooy",
+   "job": "cfdd9526-94c0-481f-8c9f-08d4777d3a07",
+   "out": "workroom/img/ch/vooy-m.webp"
+  }
+ ]
+}
