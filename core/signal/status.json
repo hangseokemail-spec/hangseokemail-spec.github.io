@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T05:16:34+09:00",
+ "updated": "2026-12-20T05:22:36+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-2046-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T20:39:49+09:00",
-   "not_before": "2026-12-20T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/b/inbox/20261219-2032-seoksapp-허용목록-확인.md": {
    "app": "b",
    "status": "fired",
@@ -500,6 +493,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T05:16:34+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0520-b-결과-TOP100-레이더빈칸.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T05:22:36+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNvC1aecA6XEhbwGPjL"
   }
  }
 }
