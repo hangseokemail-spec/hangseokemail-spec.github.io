@@ -32,8 +32,11 @@ port_councils·백테스트·알림 반영, fill_at 비움 → 다음 미국 종
 """
 import datetime as dt
 import glob
+import hashlib
 import json
+import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -138,6 +141,16 @@ def ports_of(L, hub, upto=None):
 
 # ---------------------------------------------------------------- 자료 조각
 
+def num(v):
+    """유한한 숫자인가(True·False·NaN·무한대·글자는 아님)."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def price(v):
+    """쓸 수 있는 가격인가 — 유한한 양수."""
+    return num(v) and v > 0
+
+
 class Pool:
     def __init__(self, hub, sat):
         self.hub, self.sat = hub, sat
@@ -177,7 +190,7 @@ class Pool:
             return None
         before = [k for k in ks if k < self.w0]
         inwk = [k for k in ks if k >= self.w0]
-        if not before or not inwk:
+        if not before or not inwk or not price(s[inwk[-1]]) or not price(s[before[-1]]):
             return None
         return round((s[inwk[-1]] / s[before[-1]] - 1) * 100, 1)
 
@@ -185,7 +198,7 @@ class Pool:
         tr = ((self.Y.get(t) or {}).get('eps_trend') or {}).get('+1y') or {}
         cur, old = tr.get('current'), tr.get(f'{win}daysAgo')
         try:
-            return round((float(cur) / float(old) - 1) * 100, 1) if cur and old and float(old) > 0 else None
+            return round((float(cur) / float(old) - 1) * 100, 1) if cur is not None and old is not None and float(old) > 0 else None   # 추정이 0이 된 것(−100%)은 결측이 아님
         except (TypeError, ValueError):
             return None
 
@@ -204,7 +217,7 @@ class Pool:
 
     def beta(self, t, n=252):
         s, m = self.px(t), self.px('SPY')
-        ks = [k for k in sorted(s) if k in m and k <= self.w1][-(n + 1):]
+        ks = [k for k in sorted(s) if k in m and k <= self.w1 and price(s[k]) and price(m[k])][-(n + 1):]
         if len(ks) < 60:
             return None
         rp = [s[ks[i]] / s[ks[i - 1]] - 1 for i in range(1, len(ks))]
@@ -525,7 +538,7 @@ def compact(d, with_weight=True):
         out['ports'].append({
             'port': p['port'], 'ruler': p['perf']['ruler'],
             'holdings': [{'t': h['t'], **({'w': h['w']} if with_weight else {})} for h in p['holdings']],
-            'fund': [{k: f[k] for k in ('t', 'earn', 'est7', 'est30', 'wk', 'p9', 'p9_line') if f.get(k) not in (None, '', 0)} for f in p['fund']],
+            'fund': [{k: f[k] for k in ('t', 'earn', 'est7', 'est30', 'wk', 'p9', 'p9_line') if f.get(k) not in (None, '') and not (k == 'p9' and not f[k])} for f in p['fund']],
             'links': {x['t']: [y['line'] for y in x['linked']] for x in p['links']},
             'triggers': [f"{c.get('code')} {c.get('why')}" for c in p['triggers']],
             'perf': p['perf'], 'cands': [f"{c['t']} {c['score']}" for c in p['cands']]})
@@ -618,16 +631,41 @@ def _parse(txt):
         return None
 
 
+def arrived(j, raw, hub, who, rid):
+    """의견이 들어온 시각(datetime) 또는 None — 일감 통로가 적는 at·finished, 뮤즈는 우편함 장부, 글이면 머리 줄의 '→ 시각'."""
+    v = None
+    if isinstance(j, dict):
+        v = j.get('finished') or (j.get('at') if j.get('id') else None)
+    if not v and who == 'muse':
+        g = ((B.load(os.path.join(hub, 'core', 'agents', 'muse', 'state.json'), {}) or {}).get('got') or {}).get('m-' + str(rid))
+        v = g.get('at') if isinstance(g, dict) else g
+    if not v and raw:
+        m = re.search(r'^<!--[^\n]*?(?:→\s*|"at":\s*")(20\d\d-\d\d-\d\dT[0-9:.+]+)', raw)
+        v = m.group(1) if m else None
+    try:
+        x = dt.datetime.fromisoformat(str(v))
+        return x if x.tzinfo else x.replace(tzinfo=B.KST)
+    except ValueError:
+        return None
+
+
 def collect(L, hub, key):
     d = cdir(L, key)
     a = B.load(os.path.join(d, 'ask.json'), {}) or {}
     got = {}
+    try:
+        end = dt.datetime.fromisoformat(str(a.get('deadline')))
+        end = end if end.tzinfo else end.replace(tzinfo=B.KST)
+    except ValueError:
+        end = None
     for who, name, role in SEATS:
         p = os.path.join(d, f'seat_{who}.json')
+        src, rid = (a.get('paths') or {}).get(who) or '', (a.get('ids') or {}).get(who) or ''
         if os.path.exists(p):
-            got[who] = B.load(p, {})
-            continue
-        src = (a.get('paths') or {}).get(who) or ''
+            o = B.load(p, {}) or {}
+            if not src or o.get('src') == src:
+                got[who] = o
+                continue   # 다시 물어 번호가 바뀌었으면 앞 요청의 의견은 쓰지 않고 새로 모음
         base = hub if src.startswith('core/') else L
         raw = None
         for cand in (src, src.replace('.json', '.md')):
@@ -636,10 +674,16 @@ def collect(L, hub, key):
                 raw = open(fp, encoding='utf-8').read()
                 break
         j = _parse(raw) if raw else None
-        if isinstance(j, dict) and 'result' in j and not j.get('ports'):
-            j = _parse(j['result']) or j
-        rec = {'who': who, 'name': name, 'role': role}
-        if j and j.get('ports'):
+        at, other = arrived(j, raw, hub, who, rid), isinstance(j, dict) and j.get('id') and rid and j['id'] not in (rid, 'm-' + rid)
+        for box in ('result', 'data'):   # 일감 통로는 result, 협의체 통로(council.py)는 data 안에 답을 담음 — data를 안 열어 제미나이·아스트라가 늘 '불참'이 되던 것 고침(12/20)
+            if isinstance(j, dict) and box in j and not j.get('ports'):
+                j = _parse(j[box]) or j
+        rec = {'who': who, 'name': name, 'role': role, **({'arrived': at.isoformat(timespec='minutes')} if at else {})}
+        if other:
+            rec.update(state='불참', why='다른 요청의 결과', src=src)
+        elif j and j.get('ports') and at and end and at > end:
+            rec.update(state='불참', why=f'마감({end:%m/%d %H:%M}) 뒤 도착 — 참석으로 세지 않음', src=src)
+        elif j and j.get('ports'):
             rec.update(state='참석', ports=j['ports'], src=src)
         else:
             rec.update(state='불참', why='마감까지 결과 없음' if not raw else '결과를 JSON 틀로 못 읽음', src=src)
@@ -693,27 +737,76 @@ def decide(L, hub, key, t=None, dry=False):
     return {'seats': seats, 'agenda': ag, 'task': p}
 
 
+def decision_errors(dec, cur):
+    """결정 파일의 어긋난 곳 — 하나라도 있으면 반영·알림·공개를 모두 멈춘다(대체 구성을 만들지 않음). cur {포트: ports_of 칸}."""
+    bad, rows = [], dec.get('ports') if isinstance(dec, dict) else None
+    rows = [x for x in rows if isinstance(x, dict)] if isinstance(rows, list) else []
+    names = [x.get('port') for x in rows]
+    for k in PORTS:
+        if names.count(k) != 1:
+            bad.append(f'{k} 포트 결정이 {names.count(k)}번')
+    bad += [f'모르는 포트 이름 {k}' for k in names if k not in PORTS]
+    for x in rows:
+        k, st = x.get('port'), x.get('stance')
+        if k not in PORTS:
+            continue
+        if st not in STANCE:
+            bad.append(f'{k}: 결정 값이 유지·비중·교체가 아님')
+            continue
+        if st == '유지':
+            continue
+        if k not in cur:
+            bad.append(f'{k}: 지금 구성을 못 읽음')
+            continue
+        w = x.get('weights')
+        if not isinstance(w, dict) or not w:
+            bad.append(f'{k}: 새 비중이 비었음')
+            continue
+        if not all(num(v) and v >= 0 for v in w.values()):
+            bad.append(f'{k}: 비중에 숫자가 아니거나 음수인 값')
+            continue
+        after = {a for a, v in w.items() if v > 0}
+        if abs(sum(w.values()) - 100) > 0.5:
+            bad.append(f'{k}: 비중 합이 100이 아님')
+        before = {h['ticker'] for h in cur[k]['holdings'] if num(h.get('weight'))}
+        out, inn = ({o.get('ticker') for o in x.get(f) or [] if isinstance(o, dict)} for f in ('out', 'in'))
+        if out != before - after:
+            bad.append(f'{k}: 빼는 목록과 새 비중이 어긋남')
+        if inn != after - before:
+            bad.append(f'{k}: 넣는 목록과 새 비중이 어긋남')
+    return bad
+
+
+def hold_letter(hub, key, bad, t):
+    """결정이 어긋나 멈춤 — hq 편지 한 장(종목·비중은 쓰지 않음). 같은 주·같은 까닭이면 한 번."""
+    body = (f'# 협의체 결정이 어긋나 반영 멈춤 {key}\n- 보낸 곳: 서버 core/wealth/ports_council.py\n- 받는 곳: hq\n- 급함: 즉시\n- 종류: 경보\n\n'
+            + ''.join(f'- {b}\n' for b in bad) + f'- 멈춘 것: 반영 일감·알림·공개 결정 줄\n- 할 일: 장부 wealth/ports/council/{key}/decision.json을 고치면 다음 차례에 이어서 반영됨\n')
+    sig = hashlib.sha1('|'.join(bad).encode()).hexdigest()[:6]
+    return B.task_file(hub, 'hq', f'협의체결정-멈춤-{key}-{sig}', body, t)
+
+
 def plan_changes(L, hub, key, dec, ports=None, t=None):
     """decision → 반영 계획(port_changes·port_checks·port_councils 뼈대 + 바꾸기 전·후 백테스트). Opus가 문장을 채운다."""
     import ports_track as PT
     t = t or B.now()
     ports = ports or ports_of(L, hub)[0]
     cur = {p['port']: p for p in ports}
+    bad = decision_errors(dec, cur)
+    if bad:
+        raise ValueError('결정이 어긋남: ' + ' · '.join(bad))
     spy = PF._px_series(hub, 'SPY') or {}
     cal, cache = sorted(spy), {}
     chg, chk, lines = [], [], []
     for x in dec.get('ports') or []:
         k, st = x.get('port'), x.get('stance')
-        if k not in cur or st not in STANCE:
+        if k not in cur:   # 유지인데 지금 구성을 못 읽은 포트
             continue
         before = {h['ticker']: h['weight'] for h in cur[k]['holdings'] if isinstance(h.get('weight'), (int, float))}
         lines.append({'port': k, 'stance': st, 'why': x.get('why', ''), 'seats': x.get('seats') or {}})
         if st == '유지':
             chk.append({'at': B.stamp(t), 'port': k, 'trigger': ['협의체 ' + key], 'why_keep': x.get('why', ''), 'by': 'council'})
             continue
-        after = {tk: float(w) for tk, w in (x.get('weights') or {}).items() if isinstance(w, (int, float)) and w > 0}
-        if not after:
-            after = {tk: w for tk, w in before.items() if tk not in {o.get('ticker') for o in x.get('out') or []}}
+        after = {tk: float(w) for tk, w in x['weights'].items() if w > 0}
         bt_b, _ = PT.backtest_calc(before, hub, cal, cache) if cal else ({}, {})
         bt_a, bad = PT.backtest_calc(after, hub, cal, cache) if cal else ({}, {})
         chg.append({'at': B.stamp(t), 'port': k, 'kind': 'council', 'trigger': ['협의체 ' + key],
@@ -734,6 +827,12 @@ def apply(L, hub, key, t=None, dry=False, dec=None):
         return None
     if not dry and os.path.exists(os.path.join(d, 'applied.json')):
         print(f'{key}: 이미 반영됨')
+        return None
+    bad = decision_errors(dec, {p['port']: p for p in ports_of(L, hub)[0]})
+    if bad:
+        print(f'{key}: 결정이 어긋나 반영·알림 멈춤 — ' + ' · '.join(bad))
+        if not dry:
+            hold_letter(hub, key, bad, t)
         return None
     plan = plan_changes(L, hub, key, dec, t=t)
     rel = f'wealth/ports/council/{key}'
@@ -813,7 +912,7 @@ def tick(L, hub, t=None, dry=False):
         if os.path.exists(os.path.join(d, 'decision.json')) and not os.path.exists(os.path.join(d, 'plan.json')):
             apply(L, hub, key, t, dry)
             did.append(('apply', key))
-        if os.path.exists(os.path.join(d, 'decision.json')) and not dry:
+        if os.path.exists(os.path.join(d, 'decision.json')) and any(os.path.exists(os.path.join(d, f)) for f in ('plan.json', 'applied.json')) and not dry:   # 어긋난 결정은 공개 줄도 안 냄
             pub = B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json'), {}) or {}
             if not any(w.get('week') == key for w in pub.get('weeks') or []):
                 publish(L, hub, key, t)
@@ -838,14 +937,23 @@ def queue(L, hits, t=None):
     return key
 
 
+def next_day(a, b, cal):
+    """a 다음 거래일이 b인가 — SPY 달력에 사이 날이 없으면 이어진 날. SPY가 그날까지 없으면 사이에 평일이 없을 때만."""
+    if any(a < k < b for k in cal):
+        return False
+    if cal and max(cal) >= b:
+        return True
+    return B.trading_days_between(dt.date.fromisoformat(a), dt.date.fromisoformat(b)) <= 1
+
+
 def shock_checks(hub, holdings, C=None):
     """임시 협의체 숫자 예외: X1 하루 −15% 이상 · X2 내년 매출 추정 −10% 이상(장부 est_snap 30일 안 최고 대비)."""
-    out = []
+    out, spy = [], PF._px_series(hub, 'SPY') or {}
     for h in holdings:
         t = h.get('ticker')
         s = PF._px_series(hub, t) or {}
         ks = sorted(s)
-        if len(ks) >= 2 and (s[ks[-1]] / s[ks[-2]] - 1) * 100 <= -15:
+        if len(ks) >= 2 and price(s[ks[-1]]) and price(s[ks[-2]]) and next_day(ks[-2], ks[-1], spy) and (s[ks[-1]] / s[ks[-2]] - 1) * 100 <= -15:
             out.append({'code': 'X1', 'why': f'{t}: 하루 {(s[ks[-1]] / s[ks[-2]] - 1) * 100:.1f}% ({ks[-1]})'})
         if C is not None:
             now = BR.rev_now(C.Y, t)
@@ -885,8 +993,78 @@ def selftest():
                                  {'t': 'OLD', 'call_date': '2026-11-01'}]}, '2026-12-22', '2026-12-26')
     assert set(ri) == {'MU'} and ri['MU']['said_vs_done'] == 'beat 2' and len(radar_md(ri['MU'], True)) == 2
     assert radar_md(None, True) == ['  - 레이더 대기(콜 카드 아직 없음)'] and radar_md(None, False) == []
+    selftest_guards()
     print('selftest ok')
     return 0
+
+
+def selftest_guards():
+    """12/20 점검 3차(아스트라 교차 지적 F5·F6·F8·F10) — 가짜 티커만."""
+    import copy
+    import tempfile
+    L, hub, K = tempfile.mkdtemp(), tempfile.mkdtemp(), '2026-W50'
+    wj = lambda root, p, o: B.write(os.path.join(root, p), o, mode=0o644)   # noqa: E731
+    # F6 — 마감 뒤·다른 번호·앞 요청의 의견은 참석이 아님, 통로가 data에 담은 답도 읽음
+    ids = {'muse': 'x-muse', 'gemini': 'g2', 'gpt': 'a2'}
+    a = {'deadline': '2026-12-19T11:00+09:00', 'ids': ids, 'paths': {'muse': 'core/agents/muse/out/m-x-muse.md', 'gemini': 'wealth/council-out/g2.gemini.json', 'gpt': 'wealth/council-out/a2.gpt.json'}}
+    wj(L, f'wealth/ports/council/{K}/ask.json', a)
+    ans = {'ports': [{'port': '공격'}]}
+    st = lambda w: collect(L, hub, K)[w]['state']   # noqa: E731
+    for at, want in (('2026-12-19T10:59:00+09:00', '참석'), ('2026-12-19T11:00:00+09:00', '참석'), ('2026-12-19T11:01:00+09:00', '불참')):
+        wj(L, 'wealth/council-out/g2.gemini.json', {'id': 'g2', 'at': at, 'data': ans})
+        assert st('gemini') == want, (at, want)
+    wj(L, 'wealth/council-out/a2.gpt.json', {'id': 'a1', 'at': '2026-12-19T10:00:00+09:00', 'data': ans})
+    assert st('gpt') == '불참', '다른 요청의 결과'
+    wj(L, f'wealth/ports/council/{K}/seat_gpt.json', {'state': '참석', 'ports': [1], 'src': 'wealth/council-out/a1.gpt.json'})
+    assert st('gpt') == '불참', '앞 요청의 자리 기록을 다시 쓰지 않음'
+    os.makedirs(os.path.join(hub, 'core', 'agents', 'muse', 'out'))
+    open(os.path.join(hub, a['paths']['muse']), 'w').write(json.dumps(ans))
+    assert st('muse') == '참석', '시각을 모르면 받음'
+    wj(hub, 'core/agents/muse/state.json', {'got': {'m-x-muse': '2026-12-19T12:00:00+09:00'}})
+    assert st('muse') == '불참'
+    # F5 — 어긋난 결정은 반영 안 함
+    cur = {k: {'port': k, 'holdings': [{'ticker': 'AA', 'weight': 60}, {'ticker': 'BB', 'weight': 40}]} for k in PORTS}
+    ok = {'ports': [{'port': k, 'stance': '유지'} for k in PORTS[1:]] + [{'port': '공격', 'stance': '교체', 'out': [{'ticker': 'BB'}], 'in': [{'ticker': 'CC'}], 'weights': {'AA': 55, 'CC': 45}}]}
+    assert decision_errors(ok, cur) == []
+
+    def bad(f):
+        d = copy.deepcopy(ok)
+        f(d['ports'])
+        return decision_errors(d, cur)
+    w = lambda v: (lambda p: p[3].update(weights=v))   # noqa: E731
+    for f in (lambda p: p.pop(0), lambda p: p.append(dict(p[0])), lambda p: p[0].update(port='없는포트'), lambda p: p[0].update(stance='보류'), w({}), w({'AA': '55', 'CC': 45}),
+              w({'AA': float('nan'), 'CC': 45}), w({'AA': -5, 'CC': 105}), w({'AA': 55, 'CC': 30}), w({'AA': 100}), lambda p: p[3].update(out=[]), lambda p: p[3].update({'in': []})):
+        assert bad(f), '어긋난 결정을 잡음'
+    assert decision_errors({}, cur) and decision_errors({'ports': None}, cur)
+    wj(hub, 'core/wealth/ports/picks.json', {'j': {'model_ports': [{'direction': k, 'holdings': cur[k]['holdings']} for k in PORTS]}})
+    T = dt.datetime(2026, 12, 19, 12, 0, tzinfo=B.KST)
+    wj(L, f'wealth/ports/council/{K}/decision.json', {'ports': ok['ports'][:3]})
+    wj(L, f'wealth/ports/council/{K}/agenda.json', {})
+    tick(L, hub, T)
+    tick(L, hub, T)
+    hq, d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox'), os.path.join(L, 'wealth', 'ports', 'council', K)
+    assert len(os.listdir(hq)) == 1 and not os.path.exists(os.path.join(d, 'plan.json')) and not os.path.exists(os.path.join(L, 'wealth', 'alerts.jsonl')) \
+        and not os.path.exists(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json')) and not os.path.isdir(os.path.join(hub, 'core', 'b', 'inbox')), '어긋나면 편지 한 장뿐'
+    # F8·F10 — 0·NaN 가격, 빠진 거래일, 0이 된 추정치
+    P = Pool.__new__(Pool)
+    P.w0, P.w1, P.Y = '2026-12-14', '2026-12-18', {'AA': {'eps_trend': {'+1y': {'current': 0, '30daysAgo': 2}}}, 'BB': {'eps_trend': {'+1y': {'current': 1, '30daysAgo': 0}}}}
+    assert P.est('AA', 30) == -100.0 and P.est('BB', 30) is None and P.est('CC', 30) is None
+    for a0, a1, want in ((0, 5, None), (float('nan'), 5, None), (4, 5, 25.0)):
+        P._px = {'AA': {'2026-12-11': a0, '2026-12-18': a1}}
+        assert P.wk_ret('AA') == want
+    days = [(dt.date(2026, 9, 1) + dt.timedelta(days=i)).isoformat() for i in range(100)]
+    P._px = {'SPY': {k: 100 + i % 7 for i, k in enumerate(days)}, 'AA': {k: 0 if i == 50 else 50 + i % 7 for i, k in enumerate(days)}}
+    assert isinstance(P.beta('AA'), float)
+    old, cal = PF._px_series, {'2026-12-15': 1, '2026-12-16': 1, '2026-12-17': 1, '2026-12-18': 1}
+    try:
+        for s, n in (({'2026-12-17': 100, '2026-12-18': 80}, 1), ({'2026-12-15': 100, '2026-12-18': 80}, 0), ({'2026-12-17': 0, '2026-12-18': 80}, 0), ({'2026-12-18': 100, '2026-12-21': 80}, 1), ({'2026-12-17': 100, '2026-12-21': 80}, 0)):
+            PF._px_series = lambda h, t, s=s: cal if t == 'SPY' else s
+            assert len(shock_checks(hub, [{'ticker': 'AA'}])) == n, s
+    finally:
+        PF._px_series = old
+    f0 = {'t': 'AA', 'earn': None, 'est7': 0.0, 'est30': None, 'wk': 0.0, 'p9': 0, 'p9_line': ''}
+    c = compact({'week': K, 'us_window': [], 'market': {}, 'ports': [{'port': '공격', 'perf': {'ruler': ''}, 'holdings': [], 'fund': [f0], 'links': [], 'triggers': [], 'cands': []}]})
+    assert c['ports'][0]['fund'] == [{'t': 'AA', 'est7': 0.0, 'wk': 0.0}], '실제 0은 남기고 빈 칸만 뺌'
 
 
 def main():

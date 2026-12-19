@@ -96,7 +96,7 @@ def check_post(raw):
                 raise Reject(f'{sid}: 0~100% 밖의 값 — 금액으로 보이는 값은 받지 않아요')
             clean[str(k)] = round(float(v), 2)
         tot = sum(clean.values())
-        if tot > 100.5 or tot < 1:
+        if tot > 100.5 or tot <= 1.5:   # 1.5 이하는 다시 읽을 때(load_weights) 0~1 비율로 보고 100배 하는 값 — 받는 쪽도 같은 경계로(12/20)
             raise Reject(f'{sid}: 비중 합이 {tot:.1f}% — 퍼센트 합은 100 안팎이어야 해요')
         meta = {}
         if not isinstance(sc.get('meta') or {}, dict):
