@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:39:49+09:00",
+ "updated": "2026-12-19T20:43:07+09:00",
  "letters": {
-  "core/signal/cover-studio/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "cover-studio",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
   "core/signal/diagram/inbox/20261219-1615-hq-공지-일나누기.md": {
    "app": "diagram",
    "status": "next-regular",
@@ -467,6 +462,13 @@
    "status": "next-regular",
    "at": "2026-12-19T20:39:49+09:00",
    "note": "'실행: API' — 서버 API 실행기 몫"
+  },
+  "core/signal/hq/inbox/20261219-2047-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T20:43:07+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
   }
  }
 }
