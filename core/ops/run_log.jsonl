@@ -482,3 +482,4 @@
 {"kind": "agent", "date": "2026-12-19", "at": "12:51:11", "app": "hq", "task": "주문서 실행기 12/19 12:22", "role": "일꾼", "model": "Opus", "tokens": 316541, "tools": 78, "ms": 1581374, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-19", "at": "12:51:11", "app": "hq", "task": "주문서 실행기 12/19 12:22", "role": "일꾼", "model": "Opus", "tokens": 376787, "tools": 152, "ms": 892737, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-19", "at": "12:51:11", "app": "hq", "task": "주문서 실행기 12/19 12:22", "role": "일꾼", "model": "Opus", "tokens": 302254, "tools": 122, "ms": 630020, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-19", "at": "21:30:05", "app": "hq", "task": "주문서실행기-1219-2121", "start": "21:22", "end": "21:35", "edition": "자동", "late_min": null, "missing": null, "note": null}
