@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T23:13:58+09:00",
+ "updated": "2026-12-19T23:29:54+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-2021-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T20:19:03+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNthDCw3fpoWNE8fhJU"
-  },
   "core/signal/workroom/inbox/20261219-2022-claude-작업실점검-1차.md": {
    "app": "workroom",
    "status": "next-regular",
@@ -272,7 +266,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T21:16:16+09:00",
-   "again": "2026-12-19T22:26:46+09:00",
+   "again": "2026-12-19T23:29:54+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 30"
   },
@@ -335,8 +329,9 @@
   },
   "core/signal/hq/inbox/20261219-2221-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-19T22:17:06+09:00",
+   "again": "2026-12-19T23:29:54+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 30"
   },
@@ -503,6 +498,13 @@
    "at": "2026-12-19T23:13:58+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 24"
+  },
+  "core/signal/hq/inbox/20261219-2353-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T23:29:54+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
   }
  }
 }
