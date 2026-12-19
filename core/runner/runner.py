@@ -1606,6 +1606,19 @@ EVAL_SOFT = 120   # 한 번에 차례 보기(상태 잠금을 쥔 채)를 이만
 EVAL_HARD = 45    # 작업 하나의 차례 보기(감시 git 등) 한도 — 감시 하나마다 10초 더
 
 
+def starved(job, js, now):
+    """starve_min 칸이 있는 작업이 그 분을 넘게 한 번도 안 돌았으면 참 — 배포가 연달아 큰 자리를 잡아도 한 번은 먼저(12/19: api-exec가 05:54 뒤 차례 0).
+    한 번 돌면(건너뜀 포함) last_end가 새로 적혀 다시 보통 차례로 돌아간다. 아침 발행 순서(morning_rank)가 늘 앞."""
+    m = job.get('starve_min')
+    if not m:
+        return False
+    last = js.get('last_end') or js.get('init')
+    try:
+        return not last or (now - dt.datetime.fromisoformat(last)).total_seconds() > m * 60
+    except (TypeError, ValueError):
+        return False
+
+
 def eval_order(jobs, start):
     """차례 볼 순서: 아침 순서 목록(발행 작업)과 배포가 먼저, 그다음 나머지. 지난번에 끊겼으면 끊긴 작업부터 한 바퀴(굶는 작업이 없게)."""
     first = [n for n in dict.fromkeys(list((SERVER.get('morning') or {}).get('order', [])) + ['deploy-site']) if n in jobs]
@@ -1746,7 +1759,7 @@ def tick(lane):
                                 pass
                         asks.append((j['name'], stamp, r))
                         continue
-                    cands.append((morning_rank(now, j['name']), 0 if r[0] != 'cron' else 1, -j.get('priority', 0),
+                    cands.append((morning_rank(now, j['name']), -1 if starved(j, js, now) else 0 if r[0] != 'cron' else 1, -j.get('priority', 0),
                                   r[1].isoformat() if r[1] else '', j['name'], r))
                 if not light:
                     sched['last_tick'] = now.isoformat()     # 큰 자리가 살아서 차례를 본 때(light_pass가 봄)

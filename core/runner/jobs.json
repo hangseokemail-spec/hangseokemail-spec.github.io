@@ -13249,7 +13249,7 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "late_ok_min": 15,
+   "starve_min": 120, "late_ok_min": 15,
    "skip_if": "python3 core/tools/api_exec.py letters --dry | grep -q '편지 없음'",
    "env": [
     "ANTHROPIC_API_KEY_B"
@@ -13272,7 +13272,7 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "late_ok_min": 20,
+   "starve_min": 120, "late_ok_min": 20,
    "skip_if": "python3 core/tools/api_exec.py pick --dry | grep -q '일감 없음'",
    "env": [
     "ANTHROPIC_API_KEY_B"
