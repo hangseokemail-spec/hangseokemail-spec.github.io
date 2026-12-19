@@ -1,0 +1,20 @@
+{
+ "id": "20261219-probe-env",
+ "name": "home_probe",
+ "by": "B 실행기",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-19T12:14:00+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 20,
+ "tail": [
+  "probe 끝 20261219-probe-env"
+ ],
+ "paths": [
+  "core/home/probe_out"
+ ],
+ "files": [
+  "core\\home\\probe_out\\20261219-probe-env.txt"
+ ],
+ "end": "2026-12-19T12:14:19+09:00"
+}

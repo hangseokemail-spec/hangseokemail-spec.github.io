@@ -1,0 +1,125 @@
+# env 2026-12-19 12:14:00
+
+## git rev-parse --is-shallow-repository rc=0 0.0초
+[out]
+true
+
+[err]
+
+
+## git log -3 --format=%h %ct %s rc=0 0.1초
+[out]
+1a322f9 1797650037 선점: heavy-20261219-probe-env (home-desktop-knu9eat)
+
+[err]
+
+
+## git log -1 --format=%h %ct -- core/home/README.md rc=0 0.0초
+[out]
+1a322f9 1797650037
+
+[err]
+
+
+## git rev-list --count HEAD rc=0 0.0초
+[out]
+1
+
+[err]
+
+
+## git config --get core.autocrlf rc=0 0.0초
+[out]
+true
+
+[err]
+
+
+## git config --get core.quotepath rc=1 0.0초
+[out]
+
+[err]
+
+launch.py
+"""Seoks 집 일꾼 시작기 — 윈도우 로그온 때 작업 스케줄러가 pythonw로 띄운다(창 없음).
+30초마다 허브(hub)를 원격 main 그대로 맞추고 hub/core/home/worker.py --once 를 부른다. 일꾼 코드는 허브에서 고친다.
+끄기: 작업 스케줄러에서 SeoksHomeWorker 사용 안 함, 또는 이 폴더에 stop.txt를 둔다."""
+import datetime as dt, json, msvcrt, os, subprocess, sys, time
+
+D = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.join(D, 'hub')
+PY = sys.executable.replace('pythonw.exe', 'python.exe')
+NOWIN = 0x08000000
+LOG = os.path.join(D, 'log.txt')
+
+
+def log(msg):
+    try:
+        if os.path.exists(LOG) and os.path.getsize(LOG) > 1_000_000:
+            os.replace(LOG, LOG + '.1')
+        with open(LOG, 'a', encoding='utf-8') as f:
+            f.write(f'{dt.datetime.now():%m-%d %H:%M:%S} {msg}\n')
+    except OSError:
+        pass
+
+
+def run(args, timeout=300):
+    try:
+        r = subprocess.run(args, cwd=HUB, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                           timeout=timeout, creationflags=NOWIN)
+        return r.returncode, (r.stdout or '') + (r.stderr or '')
+    except Exception as e:  # noqa: BLE001
+        return 99, f'{type(e).__name__}: {e}'
+
+
+def main():
+    lock = open(os.path.join(D, 'launch.lock'), 'w')
+    try:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        return   # 이미 도는 중
+    log('시작')
+    while True:
+        poll = 30
+        if not os.path.exists(os.path.join(D, 'stop.txt')):
+            rc, out = run(['git', 'fetch', '-q', '--depth', '50', 'origin', 'main'], 120)
+            if rc == 0:
+                run(['git', 'reset', '-q', '--hard', 'origin/main'])
+                run(['git', 'clean', '-fdq', '--', 'core/heavy', 'core/claims'])
+                rc, out = run([PY, os.path.join(HUB, 'core', 'home', 'worker.py'), '--once'], 6 * 3600)
+                if rc:
+                    log(f'일꾼 rc={rc} {out[-300:]}')
+                try:
+                    poll = int(json.load(open(os.path.join(HUB, 'core', 'home', 'config.json'), encoding='utf-8')).get('poll_s', 30))
+                except Exception:  # noqa: BLE001
+                    pass
+            else:
+                log(f'허브 못 받음 {out[-200:]}')
+                poll = 120
+        time.sleep(max(15, poll))
+
+
+if __name__ == '__main__':
+    main()
+
+~/.gemini/settings.json 칸: ['security'] | 권한 칸: null
+
+## agy mcp rc=0 0.3초
+[out]
+No MCP servers configured.
+
+[err]
+
+
+## agy 스트림 입력 rc=2 0.3초
+[out]
+
+[err]
+Error: -p took "--input-format" as its prompt, so the intended prompt was left as an argument and ignored.
+Attach the prompt to the flag (-p='your prompt') and move --input-format elsewhere on the command line.
+
+
+## agy 바로(2만 자) rc=0 18.7초
+[out json] ['conversation_id', 'duration_seconds', 'num_turns', 'response', 'status', 'usage'] | 상태 SUCCESS | 모델 None | 답 {"ok": true, "word": "한글확인"}
+
+[err]
