@@ -232,6 +232,37 @@
    "expect_cards_per_day": 0
   },
   {
+   "id": "sec-form4",
+   "name": "SEC Form 4 내부자 공시(feed-sec)",
+   "collect": {
+    "job": "feed-sec 06:42·22:30 → sec-boards(after)",
+    "ledger_kind": "form4",
+    "every_h": 72
+   },
+   "card": null,
+   "use": [
+    "TOP100 내부자 칸(core/data/insider_board.json → top100 refresh_fund f4)",
+    "자산관리사 판단 재료 — 보유 종목 내부자 줄(core/wealth/score.py, 비공개 장부 안에서만)"
+   ],
+   "expect_cards_per_day": 0,
+   "_메모": "12/19 전략실 인계 4: 카드 없이 숫자 요약판(core/data/sec_boards.py)으로 씀 — 매수·매도 구분은 fv_insider 장부에서"
+  },
+  {
+   "id": "sec-8k",
+   "name": "SEC 8-K(2.02 실적 제외, feed-sec)",
+   "collect": {
+    "job": "feed-sec 06:42·22:30 → sec-boards(after)",
+    "ledger_kind": "8k",
+    "every_h": 168
+   },
+   "card": null,
+   "use": [
+    "실적 레이더 3판 회사 화면 '공시 사건' 칸(core/data/k8_board.json → core/radar/v3/gen.py, 날짜·항목 번호·원문만)"
+   ],
+   "expect_cards_per_day": 0,
+   "_메모": "12/19 전략실 인계 4"
+  },
+  {
    "id": "global-research",
    "name": "한국투자증권 「독점 글로벌 리서치」(피클이 매주 목 17:00 드라이브에 원문 PDF)",
    "collect": {

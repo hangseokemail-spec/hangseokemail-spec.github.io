@@ -925,7 +925,7 @@ async function serverLink() {
   try { const r = await fetch('/api/wealth/feed', { cache: 'no-store' }); if (r.ok) FEED = (await r.json()).feed || null; } catch { /* 없음 */ }
 }
 /* 원칙 점검 줄(kind rule)은 옛 원칙·옛 묶음 기준이라 빼고, 종목 경고·축 흐름·일정만 */
-const feedBrief = () => FEED && { asof: FEED.asof, lines: (FEED.lines || []).filter((x) => x.kind === 'alert' || x.kind === 'market').map((x) => x.text), defense: FEED.defense, schedule: FEED.schedule, cards: FEED.cards };
+const feedBrief = () => FEED && { asof: FEED.asof, lines: (FEED.lines || []).filter((x) => x.kind === 'alert' || x.kind === 'market' || x.kind === 'insider').map((x) => x.text), defense: FEED.defense, schedule: FEED.schedule, cards: FEED.cards };
 async function boot() {
   D = loadD(); applyMask();
   const u = currentUser();

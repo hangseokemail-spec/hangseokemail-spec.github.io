@@ -12131,6 +12131,37 @@
    "note": "O-hq-내부자매수(12/9 05:13 석스님 \"매도보다는 매수가 잘 맞는 거 같으니까 매수에 좀 더 가점 주고 적용할 수 있는 거 바로 진행하자\"): Finviz insidertrading 매수(tc=1)·매도(tc=2) 최신 목록을 60일 장부에 쌓고 종목별 30일 내부자 점수(매수 4배 가중·집단 매수 가점) 계산. 공개 목록은 한 번에 200건이라 하루 두 번(09:10·21:10 KST — 미국 장 끝난 뒤 공시·장중 공시) 받아 빠짐을 줄인다. 그림자 — 점수 반영은 core/factors/candidates.md I1 시험 뒤."
   },
   {
+   "name": "sec-boards",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "장부 사건(events)이 서버 자료 폴더에만 있음",
+   "nice": 15,
+   "after": [
+    "feed-sec",
+    "fv-insider"
+   ],
+   "cron": [
+    "50 9 * * 2-6"
+   ],
+   "late_ok_min": 240,
+   "cmd": [
+    "SEOKS_DATA_DIR=\"${SEOKS_DATA_DIR:-${RUNNER_ROOT:-/srv/seoks}/data}\" python3 core/data/sec_boards.py run --hub ."
+   ],
+   "timeout_min": 3,
+   "mem_mb": 60,
+   "mem_src": "추정(사건 90일 약 3천 줄 + fv_insider 2천 줄)",
+   "commit": {
+    "paths": [
+     "core/data/insider_board.json",
+     "core/data/k8_board.json"
+    ],
+    "message": "SEC 사건 요약판(Form 4 30일·8-K 90일) {kst_date} {kst_hm}(서버 sec-boards)",
+    "theirs": true
+   },
+   "note": "12/19 전략실 인계 4(흐름표밖 form4·8k): 새로 모으지 않고 장부 사건 form4·8k + fv_insider를 공개 요약 둘로. insider_board.json → TOP100 내부자 칸(top100 refresh_fund f4)·자산관리사 판단 재료(score.py 보유만) / k8_board.json → 실적 레이더 3판 회사 화면 공시 사건 칸(v3/gen.py, radar-rebuild 11:05·23:55). 시험 python3 core/data/sec_boards.py --self-test"
+  },
+  {
    "name": "peer-ideas",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",

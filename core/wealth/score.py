@@ -350,6 +350,39 @@ def alert_lines(L, S, watch_all=frozenset(), days=45):
     return out, raw
 
 
+def insider_lines(hub, S):
+    """보유 종목의 최근 30일 내부자 장내 매수·매도(사실 숫자만) — 공개 요약 core/data/insider_board.json(sec_boards.py)에서
+    보유 종목만 골라 이 비공개 재료 안에서만 맞춘다(보유는 허브에 쓰지 않음). 12/19 전략실 인계 4."""
+    B_ = _load(os.path.join(hub, 'core', 'data', 'insider_board.json'), {}) or {}
+    syms = B_.get('syms') or {}
+    held = {}
+    for sid in SCOPES:
+        for r in (S.get(sid) or {}).get('rows') or []:
+            if (r.get('pct') or 0) > 0:
+                held.setdefault(str(r['key']).upper().replace('.', '-'), set()).add(sid)
+    out, raw = [], {}
+    for t in sorted(held):
+        x = syms.get(t)
+        if not x or not (x.get('buy_n') or x.get('sell_n')):
+            continue
+        raw[t] = dict(x, held_in=sorted(held[t]))
+        parts = []
+        if x.get('buy_n'):
+            parts.append(f'장내 매수 {x["buy_n"]}건 {_usd(x.get("buy_usd"))}')
+        if x.get('sell_n'):
+            parts.append(f'장내 매도 {x["sell_n"]}건 {_usd(x.get("sell_usd"))}(10만 달러 이상 건)')
+        last = str(x.get('last') or '')[5:].replace('-', '/')
+        out.append({'kind': 'insider', 'level': 'info', 'sym': t, 'asof': B_.get('asof'),
+                    'text': f'갖고 있는 {t}의 최근 {B_.get("win") or 30}일 내부자 거래: ' + ' · '.join(parts) +
+                            (f' — SEC Form 4 공시 {x.get("n30")}건, 마지막 {last}' if x.get('n30') else '') + '. 사실 기록일 뿐 신호 점수는 아니다.'})
+    return out, raw
+
+
+def _usd(v):
+    v = float(v or 0)
+    return f'{v / 1e6:,.1f}백만 달러' if v >= 1e6 else f'{v / 1e3:,.0f}천 달러'
+
+
 def card_state(L):
     out = {}
     for ax in ('ai', 'semi', 'cyber'):
@@ -445,7 +478,8 @@ def build_feed(L, hub, C):
     al, raw = alert_lines(L, S, watch_all)
     sched = _load(os.path.join(L, 'wealth', 'schedule.json'), []) or []
     today = f'{now():%Y-%m-%d}'
-    lines = rule_lines(S) + al + market_lines(cards, S)
+    il, iraw = insider_lines(hub, S)
+    lines = rule_lines(S) + al + market_lines(cards, S) + il
     head = next((x['text'] for x in lines if x['level'] == 'warn'), None) or '두 계좌 묶음 모두 정해 둔 비중 원칙 안에 있고, 갖고 있는 종목에 걸린 경고도 없다.'
     if not W:
         head = '비중이 아직 없어 점검을 비워 둔다.'
@@ -457,7 +491,7 @@ def build_feed(L, hub, C):
         # 이 재료가 본 포트 버전(port.json v) — 신선도(fresh_inputs)가 지금 포트와 견줌(12/14 금융고리 2차, Dot·피클·뮤즈 '버전 도장')
         'port_v': (_load(os.path.join(L, 'wealth', 'db', 'port.json'), {}) or {}).get('v'),
         'headline': head, 'lines': lines, 'score': score,
-        'cards': cards, 'alerts': raw, 'defense': defense(hub),
+        'cards': cards, 'alerts': raw, 'insider': iraw, 'defense': defense(hub),
         'schedule': [x for x in sched if isinstance(x, dict) and str(x.get('date') or '') >= today][:12],
     }
 

@@ -214,6 +214,9 @@ if(KEPT.length)P3.push(card(`약속을 지켰나 <small>회사 전망 → 실제
 if(Q.filter(q=>q.rpo!=null).length>=2)P3.push(card(`수주 잔고 <span class="en">RPO</span> <small>아직 매출이 안 된 확정 계약 · ${esc(U)}</small>`,`<div class="cv"><svg id="c_rpo"></svg></div>`));
 if(Q.filter(q=>q.capex!=null).length>=3)P3.push(card(`설비투자 <span class="en">CapEx</span> <small>${esc(U)}</small>`,`<div class="cv"><svg id="c_cx"></svg></div>`));
 if(P3.length<6&&Q.some(q=>q.gm!=null))P3.push(card(`총이익률 <span class="en">GM · GAAP</span> <small>%</small>`,`<div class="cv"><svg id="c_gm2"></svg></div>`));
+/* 8-K 사건(2.02 실적 제외, 최근 90일) — 날짜·항목 번호·SEC 원문 링크만, 해석 없음(core/data/k8_board.json, 12/19 전략실 인계 4). 6칸 안에 늘 들게 다섯째 자리에 */
+const K8=D.k8||[],K8N={'1.01':'중요 계약','1.02':'계약 끝','2.01':'인수·매각 완료','2.03':'채무 발생','2.05':'구조조정','2.06':'손상','3.02':'주식 발행','5.02':'임원·이사 변동','5.03':'정관 변경','5.07':'주총 표결','7.01':'공정공시(Reg FD)','8.01':'기타 사건','9.01':'첨부 서류'};
+if(K8.length)P3.splice(Math.min(P3.length,5),0,card(`공시 사건 <span class="en">8-K</span> <small>최근 90일 · 실적 공시 뺌 · 항목 번호와 원문만</small>`,`<div class="fill"><table class="kt2"><tr><th>날짜</th><th>항목</th><th>원문</th></tr>${K8.slice(0,6).map(k=>`<tr><td>${esc(k[0].slice(5).replace('-','/'))}</td><td>${esc(String(k[1]||'').split(',').filter(x=>x&&x!=='9.01').map(x=>x+(K8N[x]?' '+K8N[x]:'')).join(' · ')||'9.01 첨부 서류')}</td><td>${k[2]?`<a href="${esc(k[2])}" target="_blank" rel="noopener">SEC ↗</a>`:''}</td></tr>`).join('')}</table></div>`));
 const p3=P3.slice(0,6),half=Math.ceil(p3.length/2);
 const yN=Q.filter(q=>q.yoy!=null);
 const y1=yN.at(-1),y0=yN.at(-2),dd=y1&&y0?y1.yoy-y0.yoy:0,omQ=Q.filter(q=>q.om!=null);

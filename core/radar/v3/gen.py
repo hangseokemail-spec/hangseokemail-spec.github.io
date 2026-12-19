@@ -1047,6 +1047,9 @@ def main():
     PEND = [t for t, c in R['companies'].items() if not (c.get('status') == 'reported' and c.get('fq'))] if not a.since else []   # 12/17 석스님 "아직 실적 안난 것들도 형태를 다 통일"
     T += PEND
     NX = load_next(HUB)
+    # 8-K 사건(2.02 실적 제외) — core/data/sec_boards.py가 장부 사건으로 만든 공개 요약(12/19 전략실 인계 4). 날짜·항목·원문만
+    K8 = ((json.load(open(os.path.join(HUB, 'core', 'data', 'k8_board.json'), encoding='utf-8')).get('syms') or {})
+          if os.path.exists(os.path.join(HUB, 'core', 'data', 'k8_board.json')) else {})
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
     if a.only:
         T = [t for t in T if t in a.only]
@@ -1090,6 +1093,7 @@ def main():
                     D['next_date'] = D['next']['date']
             if t in NO_CALL:
                 D['no_call'] = NO_CALL[t]
+            D['k8'] = K8.get(t.replace('.', '-')) or []
             if a.private:
                 add_private(D, a.ledger, a.private)
             json.dumps(D)
