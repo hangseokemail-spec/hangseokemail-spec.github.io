@@ -40,7 +40,8 @@ jobs:
           git config user.email "hangseokemail-spec@users.noreply.github.com"
           if [ -n "$DRY" ]; then
             python3 core/publish/approver.py dry $DRY --out core/publish/dry.jsonl || true
-            git add core/publish/dry.jsonl core/ops/ask/ledger && git commit -qm "승인기 모의 $DRY(깃허브 publish-gate)" && git pull -q --rebase && git push -q
+            git add core/publish/dry.jsonl core/ops/ask/ledger && git commit -qm "승인기 모의 $DRY(깃허브 publish-gate)"
+            for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
             exit 0
           fi
           rc=0

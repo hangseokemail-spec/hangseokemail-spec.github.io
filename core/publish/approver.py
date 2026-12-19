@@ -10,7 +10,7 @@
 차례: ① 코드 관문(지문 같음·잠금 관문·숫자 대조·글자 맞춤·열쇠 새는지) — 하나라도 걸리면 모델을 부르지 않고 보류
       ② Claude API work 등급이 판의 글과 관문 결과를 읽고 허락/보류 — 보류는 '이대로 나가면 안 되는 것'만, 문체는 note로
       ③ core/publish/ok/<앱>-<판>.json {ok, by:"전략실 승인기", at, sha, note} · 보류면 hq 편지(급함: 즉시) + 텔레그램 한 줄
-모델이 답을 못 하면 아무 허락도 쓰지 않는다(공개 안 됨 — 예비 허락 없음). 다음 차례에 다시 보고, 편지·텔레그램은 한 번만.
+모델이 답을 못 하면 아무 허락도 쓰지 않는다(공개 안 됨 — 예비 허락 없음). 다음 차례에 다시 보고, 편지·텔레그램은 10분 넘게 못 받을 때 한 번만.
 전략실 채팅이 쓴 허락·보류는 덮지 않는다. 앱이 판을 고쳐 다시 요청했을 때만: 채팅 허락이었으면 새로 보고, 채팅 보류였으면 편지로 채팅에 넘긴다.
 """
 import datetime as dt
@@ -199,7 +199,12 @@ def run(only=None, by='서버', ask=judge):
             except Exception as e:  # noqa: BLE001 — 답을 못 받으면 허락하지 않음
                 why = f'{type(e).__name__}: {str(e)[:160]}'
                 print(app, k, '승인기가 답을 못 받음 —', why)
-                report(r, why, '승인기멈춤')
+                try:
+                    late = now() - dt.datetime.fromisoformat(r.get('at') or '') >= dt.timedelta(minutes=10)
+                except (TypeError, ValueError):
+                    late = True
+                if late:   # 잠깐 막힌 것은 다음 차례가 다시 봄(브리프 08:27 몫은 release.py가 알림)
+                    report(r, why, '승인기멈춤')
                 n += 1
                 continue
         with open(pjoin('core', 'publish', 'ok', f'{app}-{k}.json'), 'w', encoding='utf-8') as f:
@@ -250,7 +255,7 @@ def selftest():
         w('publish/gate.json', {'on': ['brief']})
         w(f'brief/locked/{K}.json', {'asof': K, 'front': {'summary': '오늘 {{n1}} 올랐다'}, 'nums': {'n1': {'d': '+1%'}}, 'checks': {'ok': True}})
         sha = G.sha_of(HUB, 'brief', K)
-        req = {'app': 'brief', 'key': K, 'sha': sha, 'at': now().isoformat()}
+        req = {'app': 'brief', 'key': K, 'sha': sha, 'at': (now() - dt.timedelta(minutes=12)).isoformat()}
         w(f'publish/req/brief-{K}.json', req)
         okp = pjoin('core', 'publish', 'ok', f'brief-{K}.json')
         A = lambda: G.allowed(HUB, 'brief', K)[0]   # noqa: E731

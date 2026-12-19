@@ -28,12 +28,13 @@
   const miss = (t, iso) => `<span class="fmiss"><b>${t}</b><small>${since(iso)}째</small></span>`;
   /* 세 칸은 늘 같은 자리(dot 12/20 — 시킨 곳이 비면 뒤 칸이 당겨져 '실행에서 끊김'과 '결과에서 끊김'이 안 갈리던 것) */
   const byHtml = o => { const n = byName(o); return `<span class="fs${n === '석스님' ? ' me' : ''}${o.by ? '' : ' no'}">${A.esc(n)}</span>`; };
+  const over = (r, o) => r.late || (r.state === 'fail' && r.why === 'timeout' && o.flag?.k === 'late');   // 시한 넘긴 동료 — 줄 세우기와 표시가 같은 판정
   function runsHtml(o, full) {
     const R = o.runs || [];
     if (!R.length) return o.flag?.k === 'norun' ? miss('실행 누락', o.flag.since) : `<span class="fwait">${A.esc(o.note || '아직 안 잡음')}</span>`;
     const last = {}; R.forEach(r => { last[(r.name || r.who) + r.state + (r.late ? 'L' : '')] = r; });   // 같은 동료·같은 상태는 한 칩
-    const U = Object.values(last).sort((a, b) => !!a.late - !!b.late), show = full ? U : U.slice(-2);
-    return (U.length > show.length ? `<span class="fn">앞에 ${U.length - show.length}명</span>` : '') + show.map(r => { const lt = r.late || (r.state === 'fail' && r.why === 'timeout' && o.flag?.k === 'late'); return `<span class="fr ${CLS[r.state] || 'w'}">${face(r)}<b>${A.esc(runName(r))}</b>${lt ? miss('시한 초과', o.flag?.since || r.at) : r.state === 'done' ? '' : `<em>${r.why === 'handoff' ? '넘김' : WORD[r.state] || ''}</em>`}</span>`; }).join('');
+    const U = Object.values(last).sort((a, b) => !!over(a, o) - !!over(b, o)), show = full ? U : U.slice(-2);
+    return (U.length > show.length ? `<span class="fn">앞에 ${U.length - show.length}명</span>` : '') + show.map(r => { const lt = over(r, o); return `<span class="fr ${CLS[r.state] || 'w'}">${face(r)}<b>${A.esc(runName(r))}</b>${lt ? miss('시한 초과', o.flag?.since || r.at) : r.state === 'done' ? '' : `<em>${r.why === 'handoff' ? '넘김' : WORD[r.state] || ''}</em>`}</span>`; }).join('');
   }
   function resHtml(o) {
     const k = o.flag?.k;
@@ -55,11 +56,12 @@
     const order = [...bad, ...go, ...fin];   // 빠진 줄이 늘 맨 앞(아스트라 12/20 — 넷째부터 하는 중에 밀려 안 보이던 것)
     const n = { flag: F.n?.flag ?? bad.length, work: F.n?.work ?? go.length, done: F.n?.done ?? fin.length };
     return `<div class="flow" id="flow"><h4><b>지시 흐름</b><button type="button" data-f="flag" class="${n.flag ? 'on' : ''}">빠진 줄 ${n.flag}</button><button type="button" data-f="work">하는 중 ${n.work}</button><button type="button" data-f="done">끝 ${n.done}</button></h4>
-      <div class="f3 fhd"><span>지시</span><span>실행</span><span>결과</span></div><div class="flist">${order.slice(0, 12).map(o => `<div class="fl${o.flag ? ' bad' : isDone(o) ? ' fin' : ''}" data-id="${A.esc(o.id)}" role="button" tabindex="0"><p data-textfit="off">${A.esc(short(o.title))}</p><div class="f3"><span>${byHtml(o)}</span><span>${runsHtml(o)}</span><span>${resHtml(o)}</span></div></div>`).join('')}</div><button type="button" class="fall" data-f="">모두 보기</button></div>`;
+      <div class="f3 fhd"><span>지시</span><span>실행</span><span>결과</span></div><div class="flist">${order.slice(0, 12).map(o => `<div class="fl${o.flag ? ' bad' : isDone(o) ? ' fin' : ''}" data-id="${A.esc(o.id)}" role="button" tabindex="0"><p data-textfit="off">${A.esc(short(o.title))}</p><div class="f3"><span>${byHtml(o)}</span><span>${runsHtml(o)}</span><span>${resHtml(o)}</span></div></div>`).join('')}</div><button type="button" class="fall" data-f="all">모두 보기</button></div>`;
   }
   function fit() {   // 다 못 들어가는 줄은 통째로 빼고 '모두 보기'로
     const L = $('#flow .flist'); if (!L) return;
-    const rows = [...L.children];
+    if (!L._all) L._all = [...L.children]; else L.replaceChildren(...L._all);   // 화면이 넓어지면 뺐던 줄을 되살려 다시 잼
+    const rows = [...L._all];
     while (L.scrollHeight > L.clientHeight + 1 && rows.length > 1) rows.pop().remove();
     L.style.overflowY = L.scrollHeight > L.clientHeight + 1 ? 'auto' : '';   // 한 줄이 판보다 높으면 자르지 않고 밀어 봄
     const all = (F.n?.flag ?? 0) + (F.n?.work ?? 0) + (F.n?.done ?? 0), b = $('#flow .fall'); if (b) b.textContent = `모두 보기 (${all}건 가운데 ${rows.length}건 보임)`;
@@ -78,16 +80,16 @@
   function renderDlg() {
     const key = JSON.stringify([filt, sel, F.rows, Math.floor(Date.now() / 60000)]);
     if (key === seen) return; seen = key;
-    const N = { flag: F.n?.flag ?? pick('flag').length, work: F.n?.work ?? pick('work').length, done: F.n?.done ?? pick('done').length };
-    const rows = pick(filt);
+    const N = { flag: F.n?.flag ?? pick('flag').length, work: F.n?.work ?? pick('work').length, done: F.n?.done ?? pick('done').length }; N.all = N.flag + N.work + N.done;
+    const rows = filt === 'all' ? [...pick('flag'), ...pick('work'), ...pick('done')] : pick(filt);
     if (!rows.some(o => o.id === sel)) sel = rows[0]?.id || null;
-    $('#fbar').innerHTML = [['flag', '빠진 줄'], ['work', '하는 중'], ['done', '끝']].map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filt}" class="${k}">${t} <b>${N[k]}</b></button>`).join('');
+    $('#fbar').innerHTML = [['flag', '빠진 줄'], ['work', '하는 중'], ['done', '끝'], ['all', '모두']].map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filt}" class="${k}">${t} <b>${N[k]}</b></button>`).join('');
     const T = $('#ftab'), y = T.scrollTop;
     T.innerHTML = `<div class="fth" data-textfit="off"><span>지시</span><span>실행</span><span>결과</span></div>` + (rows.map(o => `<button type="button" class="frow${o.flag ? ' bad' : ''}" data-id="${A.esc(o.id)}" aria-pressed="${o.id === sel}"><span class="c1"><b data-textfit="off">${A.esc(short(o.title))}</b><small>${byHtml(o)} ${when(o.at)}</small></span><span class="c2">${runsHtml(o, true)}</span><span class="c3">${resHtml(o)}</span></button>`).join('')
       || `<p class="fempty">${filt === 'flag' ? '빠진 줄이 없습니다. 지시마다 실행과 결과가 이어져 있습니다.' : filt === 'work' ? '지금 하는 중인 지시가 없습니다.' : '하루 안에 끝난 지시가 없습니다.'}</p>`)
-      + (filt === 'done' && N.done > rows.length ? `<p class="fempty">하루 안에 끝난 ${N.done}건 가운데 새것 ${rows.length}건입니다.</p>` : '');
+      + ((filt === 'done' || filt === 'all') && N[filt] > rows.length ? `<p class="fempty">${filt === 'done' ? `하루 안에 끝난 ${N.done}건` : `모두 ${N.all}건`} 가운데 새것 ${rows.length}건입니다.</p>` : '');
     const at = [...T.querySelectorAll('.frow')].find(x => x.dataset.id === sel);
-    if (innerWidth < 900 && at) at.after(det); else dlg.querySelector('.fbody').append(det);   // 휴대폰은 고른 줄 바로 아래 펼침
+    if (innerWidth <= 900 && at) at.after(det); else dlg.querySelector('.fbody').append(det);   // 휴대폰은 고른 줄 바로 아래 펼침
     T.scrollTop = y;
     const o = rows.find(o => o.id === sel);
     const why = o?.flag && { norun: '지시는 있는데 아무도 잡지 않았습니다.', late: '맡겼는데 정해진 시간이 지나도록 답이 없습니다.', nores: '끝났다고 했는데 결과가 남지 않았습니다.', fail: '맡은 동료가 못 했다고 답했습니다. 다른 동료에게 넘길 차례입니다.' }[o.flag.k];
@@ -99,7 +101,7 @@
     if (e.target === dlg || e.target.closest('#fdx')) return close();
     const f = e.target.closest('[data-f]'), r = e.target.closest('[data-id]');
     if (f) { filt = f.dataset.f; sel = null; $('#ftab').scrollTop = 0; renderDlg(); $(`#fbar [data-f="${filt}"]`)?.focus(); }
-    else if (r) { sel = r.dataset.id; renderDlg(); [...document.querySelectorAll('#ftab .frow')].find(x => x.dataset.id === sel)?.focus({ preventScroll: true }); if (innerWidth < 900) det.scrollIntoView({ block: 'nearest' }); }
+    else if (r) { sel = r.dataset.id; renderDlg(); [...document.querySelectorAll('#ftab .frow')].find(x => x.dataset.id === sel)?.focus({ preventScroll: true }); if (innerWidth <= 900) det.scrollIntoView({ block: 'nearest' }); }
   });
   addEventListener('keydown', e => {
     if (dlg.hidden) { const r = (e.key === 'Enter' || e.key === ' ') && e.target.closest?.('#flow .fl'); if (r) { e.preventDefault(); hit(r); } return; }
