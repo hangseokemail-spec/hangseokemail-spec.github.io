@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T19:30:22+09:00",
+ "updated": "2026-12-19T19:40:26+09:00",
  "letters": {
-  "core/signal/bios/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "bios",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
   "core/signal/bridge/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "bridge",
    "status": "next-regular",
@@ -438,10 +433,14 @@
   },
   "core/signal/hq/inbox/20261219-1928-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T19:30:22+09:00",
-   "not_before": "2026-12-19T19:30:55+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-19T19:40:26+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261219-1935-radar-rebuild-기본지표.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T19:40:26+09:00"
   }
  }
 }
