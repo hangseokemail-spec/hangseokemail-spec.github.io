@@ -1,0 +1,22 @@
+{
+ "ticks": 14841,
+ "float": 0,
+ "wall": 0,
+ "shut": 0,
+ "jump": 0,
+ "two": 0,
+ "north": 0,
+ "courOut": 0,
+ "empty": 0,
+ "lampBad": 0,
+ "doors": "D2 gate post D3 D8 D4 D1 D6 D5 D7",
+ "seats": 34,
+ "people": 23,
+ "stuck": [],
+ "ex": [],
+ "vanish": 0,
+ "holders": 0,
+ "err": 0,
+ "errs": [],
+ "sec": 420
+}

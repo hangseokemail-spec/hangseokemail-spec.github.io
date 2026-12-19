@@ -1,0 +1,10 @@
+1-dawn {"t":"원주 해 — 방위 117°, 높이 -4° · 달 — 방위 342°, 높이 -35°, 밝은 쪽 77%","lamp":"lead 55%, meet 55%, post 55%, research 55%, dev 55%, lounge 45%, art 55%","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":0}
+2-noon {"t":"원주 해 — 방위 181°, 높이 29° · 달 — 방위 57°, 높이 -13°, 밝은 쪽 79%","lamp":"","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":2345}
+3-dusk {"t":"원주 해 — 방위 239°, 높이 1° · 달 — 방위 96°, 높이 38°, 밝은 쪽 81%","lamp":"","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":0}
+4-night {"t":"원주 해 — 방위 272°, 높이 -44° · 달 — 방위 186°, 높이 72°, 밝은 쪽 82%","lamp":"lead 55%, meet 55%, post 55%, research 55%, dev 55%, lounge 45%, art 55%","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":512}
+5-rain {"t":"원주 해 — 방위 204°, 높이 25° · 달 — 방위 70°, 높이 3°, 밝은 쪽 80%","lamp":"","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":2232}
+6-afternoon {"t":"원주 해 — 방위 223°, 높이 15° · 달 — 방위 82°, 높이 20°, 밝은 쪽 80%","lamp":"","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":2062}
+7-morning {"t":"원주 해 — 방위 133°, 높이 12° · 달 — 방위 10°, 높이 -36°, 밝은 쪽 78%","lamp":"","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":1077}
+8-snow {"t":"원주 해 — 방위 158°, 높이 26° · 달 — 방위 40°, 높이 -26°, 밝은 쪽 79%","lamp":"","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":2090}
+9-night-nomoon {"t":"원주 해 — 방위 102°, 높이 -25° · 달 — 방위 315°, 높이 -24°, 밝은 쪽 77%","lamp":"lead 55%, meet 55%, post 55%, research 55%, dev 55%, lounge 45%, art 55%","occ":{"lead":1,"post":1,"dev":1,"research":2,"art":1,"meet":2,"lounge":2},"pool":0}
+페이지 오류 0 

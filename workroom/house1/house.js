@@ -157,6 +157,14 @@ function create(m, opt) {
     if (first.a !== agent) return false;
     D.holder = agent; return true;
   }
+  // 줄 서기: 예약만 하고 몇 번째인지(0 = 다음 차례). 통과 허락은 문 앞점에서 doorAsk로
+  function doorRank(agent, k, exiting) {
+    const D = doors[k]; let q = D.queue.find(q => q.a === agent);
+    if (!q) D.queue.push(q = { a: agent, exit: !!exiting, t: D.seq = (D.seq || 0) + 1 });
+    return D.queue.filter(o => o !== q && (o.exit - q.exit || q.t - o.t) > 0).length;
+  }
+  // 가장 가까운 걷는 칸(문턱이면 그 문 안쪽 점)
+  function near(p) { const i = nearest(MASK.person, p, 40); if (i < 0) return null; return doorAt[i] >= 0 ? m.doors[DK[doorAt[i]]].inside.slice() : mid(i); }
   function doorDone(agent, k) { const D = doors[k]; if (D.holder === agent) D.holder = null; D.queue = D.queue.filter(q => q.a !== agent); }
   function doorDrop(agent) { for (const k of DK) { const D = doors[k]; if (D.holder !== agent) D.queue = D.queue.filter(q => q.a !== agent); } }   // 목적지 바뀜: 안 쓴 예약만 풂
 
@@ -197,10 +205,12 @@ function create(m, opt) {
     for (const v of best.values()) out.push(v);
     return { cells: out, kind: src.kind, sun, moon, night: isN, s, th };
   }
+  const BR = {}, BRH = {}; for (const id of Object.keys(ROOMR)) { BR[id] = blocks.filter(b => b.room === id); BRH[id] = Math.max(0, ...BR[id].map(b => b.h)); }
   function blocked(px, py, s, th, w) {   // 바닥점에서 광원 쪽으로 거슬러 가며 더 높은 가구가 먼저 있으면 그늘
     const dist = w.side === 'N' ? (py - w.ends[0][1]) / -s[1] : w.side === 'S' ? (w.ends[0][1] - py) / s[1] : w.side === 'E' ? (w.ends[0][0] - px) / s[0] : (px - w.ends[0][0]) / -s[0];
     for (let r = 2; r < dist; r += 2) { const x = px + s[0] * r, y = py + s[1] * r, z = r * th;
-      for (const b of blocks) if (b.room === w.room && b.h > z && inR(b.rect, x, y)) return true; }
+      if (z > BRH[w.room]) return false;
+      for (const b of BR[w.room]) if (b.h > z && inR(b.rect, x, y)) return true; }
     return false;
   }
   function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
@@ -209,7 +219,7 @@ function create(m, opt) {
   // 그림자(바닥 좌표): 높이 H인 점은 P + u·H/tan h
   function shadowVec(b) { if (b.el <= 0) return null; const A = b.az * R, th = Math.tan(b.el * R); return [-Math.sin(A) / th, Math.cos(A) / th]; }
 
-  return { m, C, GW, GH, raw, proj, unproj, key, free, keep, MASK, blocks, zoneAt, path, astar, lineOK, doors, doorTick, doorAsk, doorDone, doorDrop, DK, night, pools, lampTarget, shadowVec, kstDay, SLIDE, ZK, TILT, inR,
+  return { m, C, GW, GH, raw, proj, unproj, key, free, keep, MASK, blocks, zoneAt, path, astar, lineOK, doors, doorTick, doorAsk, doorRank, near, doorDone, doorDrop, DK, night, pools, lampTarget, shadowVec, kstDay, SLIDE, ZK, TILT, inR,
     counts: { free: free.reduce((s, v) => s + v, 0), connected: keep.reduce((s, v) => s + v, 0) } };
 }
 const api = { create };
