@@ -1,0 +1,76 @@
+{
+ "close": 155.07,
+ "ipo": 83.0,
+ "vs_ipo": 0.868,
+ "shares_out": 13086672591,
+ "float_9pct": 1177800533,
+ "cut_line_10d_-3pct_today": 122.22,
+ "cut_line_next_session": 112.21,
+ "rebuy_20d_high_close": 155.07,
+ "high_close": 155.07,
+ "ma10": 126.52,
+ "ma20": 113.72,
+ "vwap_proxy_mean_close": 112.93,
+ "first_close": 97.17,
+ "ret_5d": 0.275,
+ "ret_10d": 0.231,
+ "lockup": [
+  {
+   "when": "2027-01-05",
+   "shares": 303000000.0,
+   "vs_float_now": 0.253,
+   "vs_float_cum": 0.253,
+   "vs_so": 0.023
+  },
+  {
+   "when": "2027-01-19",
+   "shares": 353000000.0,
+   "vs_float_now": 0.294,
+   "vs_float_cum": 0.235,
+   "vs_so": 0.027
+  },
+  {
+   "when": "2027-02-02",
+   "shares": 353000000.0,
+   "vs_float_now": 0.294,
+   "vs_float_cum": 0.19,
+   "vs_so": 0.027
+  },
+  {
+   "when": "2027-03말(연간실적 뒤)",
+   "shares": 4100000000.0,
+   "vs_float_now": 3.417,
+   "vs_float_cum": 1.856,
+   "vs_so": 0.313
+  },
+  {
+   "when": "2027-05-17까지(창업자)",
+   "shares": 3000000000.0,
+   "vs_float_now": 2.5,
+   "vs_float_cum": 0.476,
+   "vs_so": 0.229
+  },
+  {
+   "when": "1분기 실적 뒤(4단계)",
+   "shares": 1800000000.0,
+   "vs_float_now": 1.5,
+   "vs_float_cum": 0.193,
+   "vs_so": 0.138
+  },
+  {
+   "when": "2분기 실적 뒤(6단계)",
+   "shares": 3100000000.0,
+   "vs_float_now": 2.583,
+   "vs_float_cum": 0.279,
+   "vs_so": 0.237
+  },
+  {
+   "when": "2027-11-18까지 나머지",
+   "shares": 1900000000.0,
+   "vs_float_now": 1.583,
+   "vs_float_cum": 0.134,
+   "vs_so": 0.145
+  }
+ ],
+ "note": "1.2B는 그림 'Trades today'(지금 거래 가능한 주식)로 읽음 — 하루 거래량 아님. 9%×13.09B≈1.18B로 맞아떨어짐."
+}
