@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T14:37:47+09:00",
+ "updated": "2026-12-19T14:47:29+09:00",
  "letters": {
-  "core/b/inbox/20261218-2009-여행지도-코스화면-시험과-다듬기.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-18T20:11:46+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4zEuHRDsUuTWMXxJU"
-  },
   "core/b/inbox/20261218-2011-앨범-v3-독립검수.md": {
    "app": "b",
    "status": "deferred",
@@ -439,6 +433,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-19T14:37:47+09:00"
+  },
+  "core/signal/hq/inbox/20261219-1446-radar-rebuild-기본지표.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T14:47:29+09:00"
   }
  }
 }
