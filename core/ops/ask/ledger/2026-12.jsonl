@@ -941,3 +941,4 @@
 {"at": "2026-12-19T14:47:41+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1307, "out": 900, "cw": 0, "cr": 0, "usd": 0.011614}
 {"at": "2026-12-19T15:53:38+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1307, "out": 900, "cw": 0, "cr": 0, "usd": 0.011614}
 {"at": "2026-12-19T16:30:14+09:00", "app": "radar", "job": "monthly", "label": "monthly", "model": "claude-sonnet-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1307, "out": 900, "cw": 0, "cr": 0, "usd": 0.011614}
+{"at": "2026-12-19T17:42+09:00", "app": "api-exec", "job": "편지 2장", "label": "편지", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.1264, "turns": 4, "ok": true, "min": 0.9}
