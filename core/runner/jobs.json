@@ -3300,8 +3300,65 @@
       "core/runner/*",
       "core/model/*",
       "core/brief/*",
-      "core/seokonomy/*"
-     ]
+      "core/seokonomy/*",
+      "core/signal/*",
+      "core/agents/*",
+      "core/b/*",
+      "core/a/*",
+      "core/claims/*",
+      "core/council/*",
+      "core/heavy/*",
+      "core/home/*",
+      "core/projects/*",
+      "core/skills/*",
+      "core/fusion/*",
+      "core/notify/*",
+      "core/mp/*",
+      "core/storage/*",
+      "core/factors/*",
+      "core/dispatch/*",
+      "core/hk/*",
+      "core/egzion/*",
+      "core/grok/*",
+      "core/tools/[!d]*",
+      "core/wealth/[!p]*",
+      "core/*.md",
+      "*/CLAUDE.md",
+      "*/README.md",
+      "CLAUDE.md",
+      "README.md",
+      "core/data/*",
+      "chart/data/*",
+      "chart/db/*",
+      "stock/data/*",
+      "core/radar/api/*",
+      "radar/*.json",
+      "core/series/*",
+      "core/etf/*",
+      "core/thesis/*",
+      "core/reports/*"
+     ],
+     "why": "화면·코드 — 사이트에 안 올라가는 폴더와 자료만 바뀐 것은 뺌(12/19 B: 선점·편지·자료 커밋이 새벽에 하루 한도 60번을 다 써서 낮 푸시가 중앙값 33분·최대 5시간 늦었음)"
+    },
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/data/**",
+      "chart/data/**",
+      "chart/db/**",
+      "stock/data/**",
+      "core/radar/api/**",
+      "radar/*.json",
+      "core/series/**",
+      "core/etf/**",
+      "core/thesis/**",
+      "core/reports/**"
+     ],
+     "exclude": [
+      "chart/data/live.json"
+     ],
+     "gap_min": 30,
+     "why": "자료만 바뀐 것은 30분에 한 번으로 모아 배포(화면 변경이 같이 있으면 그때 함께 나감)"
     },
     {
      "repo": "hangseokemail-spec.github.io",
@@ -3383,8 +3440,8 @@
     }
    ],
    "min_gap_min": 5,
-   "max_per_day": 60,
-   "max_per_day_why": "12/2 30 → 60: 11:33에 하루 한도 30을 다 써서 오후 푸시(Picker 수정 등)가 seoks.app에 안 나갔음(선생님 '하나도 안 바뀜'). 한 번 50초·메모리 300MB 안팎이라 60이어도 부담 작음",
+   "max_per_day": 110,
+   "max_per_day_why": "12/2 30 → 60: 11:33에 하루 한도 30을 다 써서 오후 푸시(Picker 수정 등)가 seoks.app에 안 나갔음(선생님 '하나도 안 바뀜'). 한 번 50초·메모리 300MB 안팎이라 60이어도 부담 작음 · 12/19 60 → 110: 12/14~16 기록을 다시 돌려 보니 화면·자료를 나누면 하루 59~83번이면 되고, 110은 넘침 막기용",
    "fast_watch": [
     {
      "repo": "seoks",
@@ -3513,11 +3570,11 @@
    ],
    "own_clone": "deploy",
    "light_if": {
-    "big_busy_min": 20,
+    "big_busy_min": 5,
     "stale_min": 60,
     "free_mb": 900
    },
-   "own_clone_why": "12/19 B(배포 4시간 멈춤 재발 막기): 허브를 배포만 쓰는 사본으로 — 긴 작업이 허브 저장소를 쥐어도 배포가 안 막힘. light_if = 큰 자리가 20분 넘게 막혔거나 마지막 성공이 60분 지났고 남은 메모리가 900MB 이상이면 작은 자리에서 돎(그동안 큰 자리는 200MB 이상 작업을 새로 시작 안 함)"
+   "own_clone_why": "12/19 B(배포 4시간 멈춤 재발 막기): 허브를 배포만 쓰는 사본으로 — 긴 작업이 허브 저장소를 쥐어도 배포가 안 막힘. light_if = 큰 자리가 5분 넘게(반영 속도 일감에서 20→5) 막혔거나 마지막 성공이 60분 지났고 남은 메모리가 900MB 이상이면 작은 자리에서 돎(그동안 큰 자리는 200MB 이상 작업을 새로 시작 안 함)"
   },
   {
    "name": "deploy-watch",

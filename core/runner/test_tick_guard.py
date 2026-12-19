@@ -112,6 +112,19 @@ def main():
     tick()
     ok(ran('heavy1') == 1, '배포가 끝나면 돎')
 
+    # 감시 칸마다 간격 — 자료만 바뀌면 길게, 화면이 섞이면 짧게
+    w = {'repo': R.HUB_REPO, 'min_gap_min': 5, 'watch': [{'paths': ['a/**']}, {'paths': ['d/**'], 'gap_min': 30}]}
+    k = [f'{R.HUB_REPO}@main:{x}/**' for x in 'ad']
+    g = lambda *c: R.pending_gap(w, {'why': 'watch', 'changed': list(c)})
+    ok((g(k[0]), g(k[1]), g(*k), R.pending_gap(w, {'why': 'cron'})) == (5, 30, 5, 5), '감시 칸마다 간격')
+    d = json.load(open(os.path.join(R.HERE, 'jobs.json'), encoding='utf-8'))
+    dj = next(j for j in d['jobs'] if j['name'] == 'deploy-site')
+    hit = lambda p: [i for i, x in enumerate(dj['watch']) if x.get('repo') == R.HUB_REPO and x.get('branch', 'main') == 'main'
+                     and any(R.fnmatch.fnmatch(p, y) or p.startswith(y.rstrip('/') + '/') for y in x['paths']) and not any(R.fnmatch.fnmatch(p, y) for y in x.get('exclude', []))]
+    ok(0 in hit('index.html') and 0 in hit('brief/app.js') and 0 in hit('core/tools/deploy_cf.py') and 0 in hit('core/wealth/ports/track.json') and 0 in hit('radar/v3/index.html'), '화면·배포 도구는 바로')
+    ok(hit('core/data/prices/x.json') == [1] and hit('stock/data/kr/a.json') == [1] and hit('radar/briefs.json') == [1], '자료는 30분 칸')
+    ok(not any(hit(p) for p in ('core/claims/x.json', 'core/signal/hq/inbox/a.md', 'core/b/inbox/a.md', 'core/agents/tasks/out/a.md', 'chart/data/live.json', 'core/home/x.txt')), '안쪽 폴더는 배포를 안 부름')
+
     # ③ 멈춘 작업 하나가 상태 잠금을 붙들지 않음
     reset = lambda *ns: R.jdump({'init': '2026-01-01', 'jobs': {n: {'last_slot': '2026-01-01', 'watch': {'k': 1}} for n in ns}}, os.path.join(root, 'state', 'state-main.json'))
     due, R.EVAL_HARD = R.due, 1

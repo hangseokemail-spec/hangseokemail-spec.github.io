@@ -814,6 +814,20 @@ def once_times(job):
     return p(job['once']), (p(job['once_until']) if job.get('once_until') else None)
 
 
+def pending_gap(job, p):
+    """밀린 감시의 최소 간격(분) — 감시 칸에 gap_min이 있으면 그 칸은 그 값(12/19 배포: 자료만 바뀐 것은 30분, 화면은 5분). 여럿이면 가장 짧은 것."""
+    g = [w.get('gap_min', job.get('min_gap_min')) for w in job.get('watch', [])
+         if f"{w.get('repo', job.get('repo', HUB_REPO))}@{w.get('branch', 'main')}:{','.join(w.get('paths', ['**']))}" in p.get('changed', [])] if p.get('why') == 'watch' else []
+    return min([x or 0 for x in g]) if g else job.get('min_gap_min')
+
+
+def light_wants(job):
+    """작은 자리가 이 작업(light_if)의 원격까지 봐야 하나 — 잠금 없이 어림으로(평소엔 안 봐서 git 호출을 아낌)."""
+    sched = jload(root('state', 'sched.json')) or {}
+    js = ((jload(state_path(lane_of(job))) or {}).get('jobs') or {}).get(job['name'], {})
+    return light_pass(job, js, sched, now_kst())
+
+
 def due(lane, job, js, heads, now, since=None):
     """(이유, 시각표 시각, 바뀐 감시 목록) 또는 None. since = 실행기가 마지막으로 차례를 본 시각(그 뒤 놓친 시각도 줍는다)."""
     name = job['name']
@@ -855,7 +869,7 @@ def due(lane, job, js, heads, now, since=None):
                   for w in job.get('watch', []) if w.get('bypass_cap')}
         if urgent and js['pending'].get('why') == 'watch' and urgent & set(js['pending'].get('changed', [])):
             fast = True
-        gap = job.get('min_gap_min')
+        gap = pending_gap(job, js['pending'])
         if gap and not fast and js.get('last_start') and dt.datetime.fromisoformat(js['last_start']) > now - dt.timedelta(minutes=gap):
             return None
         cap = job.get('max_per_day')
@@ -1512,7 +1526,7 @@ def tick(lane):
             if n_loop:
                 pull_control()
             pick = None
-            heads = remote_heads([j for j in jobs.values() if runnable(j) and (not light or is_light(j) or j.get('light_if'))])
+            heads = remote_heads([j for j in jobs.values() if runnable(j) and (not light or is_light(j) or light_wants(j))])
             sl = Lock('state', wait=90)
             if not sl.ok:
                 sl.release()
