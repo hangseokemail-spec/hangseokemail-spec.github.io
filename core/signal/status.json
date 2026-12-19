@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:53:17+09:00",
+ "updated": "2026-12-19T17:21:24+09:00",
  "letters": {
   "core/signal/hq/inbox/20261219-1446-radar-rebuild-기본지표.md": {
    "app": "hq",
@@ -381,6 +381,7 @@
    "app": "hq",
    "status": "fired",
    "at": "2026-12-19T16:21:21+09:00",
+   "again": "2026-12-19T17:21:24+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
   },
   "core/b/inbox/20261219-1630-기기1년-사파리-보강.md": {
