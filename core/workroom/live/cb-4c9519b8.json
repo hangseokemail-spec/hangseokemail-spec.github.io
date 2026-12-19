@@ -1,12 +1,11 @@
 {
- "state": "rest",
- "at": "2026-12-19T20:26:13+09:00",
- "ttl_h": 0.5,
- "task": "끝냄 — 작업실 점검 인계 — 밤 덮개·피클 답·2차 알림 끝, 남은 답 22:40",
- "kind": "rest",
+ "state": "work",
+ "at": "2026-12-19T20:26:43+09:00",
+ "ttl_h": 2,
+ "task": "hq 편지 미처리·뮤즈 우편함 복구",
  "who": "cb",
  "sid": "4c9519b8",
- "step": "done",
+ "step": "start",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
