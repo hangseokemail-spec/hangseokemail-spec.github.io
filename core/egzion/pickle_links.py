@@ -42,7 +42,9 @@ def jdump(o, p):
         f.write('\n')
 
 
-def run(nd, build=True):
+def run(nd, build=True, res_only=False):
+    """res_only(서버 egzion-res, 12/19): 피클이 올린 res_*.json만 합치고 표만 다시 — 블로그 훑기·새로 맡기기는 안 함."""
+    build = build and not res_only
     now = dt.datetime.now(KST)
     arc = os.path.join(nd, 'data', 'archive', 'egzion')
     st_p = os.path.join(arc, 'pickle_state.json')
@@ -64,10 +66,10 @@ def run(nd, build=True):
                 st['asked'].pop(it.get('url'), None)
             merged += 1
         st['seen_res'].append(n)
-    if merged and build:
+    if merged and (build or res_only):
         subprocess.run([sys.executable, 'tools/egzion.py', 'build', '--max-fetch', '0'], cwd=nd, timeout=300)   # 표 다시 씀
     # 2) 올리기 — 못 연 링크 중 아직 안 맡긴 것(또는 맡긴 지 REQ_AGAIN_H 지난 것)
-    fails = jload(os.path.join(arc, 'link_fail.json'), {}).get('links') or []
+    fails = [] if res_only else jload(os.path.join(arc, 'link_fail.json'), {}).get('links') or []
     todo = []
     for f in fails:
         t = st['asked'].get(f['url'])
@@ -96,6 +98,6 @@ def run(nd, build=True):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a and a[0] == 'run':
-        run(a[a.index('--nd') + 1], build='--no-build' not in a)
+        run(a[a.index('--nd') + 1], build='--no-build' not in a, res_only='--res-only' in a)
     else:
         print(__doc__)

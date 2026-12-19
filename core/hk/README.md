@@ -6,7 +6,7 @@
 | 단계 | 누가 | 언제(KST) | 어디 |
 |---|---|---|---|
 | 수집 | 피클(예약 작업) | 매일 17:40 본판 · 22:20 보강 | 드라이브 `AI/원장 보관/뉴스/한경/hk_<YYYYMMDD>_<HHMM>.json` (폴더 id `1YxrPucdPRnLU6ClbjFKO6rzV4ZQZtQRo`, 하위 폴더 없이 한 곳) |
-| 검사·합침 | 서버 `hk-pickle-pull`(`core/hk/pickle_pull.py`) | 17:52 · 18:02 · 22:32 · 22:47 | news-data `data/raw/<날짜>/hankyung_evening.json`(주소 기준 합침, `by: pickle`) + `pc_collect_status.json`의 `hk_passes`·`pickle_files` |
+| 검사·합침 | 서버 `hk-pickle-pull`(`core/hk/pickle_pull.py`) | 17:52 · 18:02 · 22:32 · 22:47 + 17:40~18:58·22:15~22:57에 3분마다 새 파일만(12/19) | news-data `data/raw/<날짜>/hankyung_evening.json`(주소 기준 합침, `by: pickle`) + `pc_collect_status.json`의 `hk_passes`·`pickle_files` |
 | 예비 | 집 컴퓨터 예약(A 18:07·19:07, B 18:37·19:37) | 17:00 뒤 `hk_passes`가 있으면 한경을 건너뜀 | 그대로(PC_COLLECT.md) |
 | 씀 | 아침 소화 → 석스 브리프 | 다음 날 아침 | 등급 `hankyung_paid`(reports/WEIGHTS.md) |
 

@@ -275,6 +275,10 @@ def main(a):
     if cmd == 'daily':
         print('gemchat daily: 만듦', make_daily(dry))
         return
+    if cmd == 'waiting':   # 실행기 skip_if(2분마다): 기다리는 일감이 없으면 0(건너뜀) — 정각부터 10분 칸은 늘 예전처럼 돎
+        slot = os.environ.get('RUNNER_SLOT', '')
+        w = [r for r, m in load_state()['pushed'].items() if r not in load_state()['got'] and r not in load_state().get('stale_warned', [])]
+        sys.exit(1 if w or (slot and int(slot[3:]) % 10 == 0) else 0)
     st = load_state()
     pushed, got = [], []
     if cmd in ('push', 'both'):

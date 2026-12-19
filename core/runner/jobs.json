@@ -11168,11 +11168,12 @@
    "need_1201": "아니오",
    "name": "gemchat-pull",
    "cron": [
-    "*/10 * * * *"
+    "*/2 * * * *"
    ],
    "late_ok_min": 60,
    "cmd": [
-    "python3 core/agents/gemchat/gemchat.py pull"
+    "python3 core/agents/gemchat/gemchat.py pull",
+    "python3 core/runner/drive_new.py done gemchat-pull"
    ],
    "commit": {
     "paths": [
@@ -11183,7 +11184,7 @@
     ],
     "message": "제미나이 채팅 결과 받기 {kst_date} {kst_hm}(서버)"
    },
-   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음) · 12/12 11:3x 전략실: t-(agy에서 넘어온) 결과는 back_to_tasks가 core/agents/tasks/out/<id>.gemini.md에 쓰는데 커밋 목록에 없어 허브로 안 올라옴 — 더함 · 12/12 11:5x 서버 확인: rclone 공용 클라이언트가 드라이브 RATE_LIMIT_EXCEEDED로 목록 0 — 결과 폴더 id로 바로 읽기·한도면 다시·맨 위 훑기 끔, 시간 4→8분 · 12/12 23:5x API 실행기(일감 1135): 시간 초과·올리기 실패 때 드라이브는 받음으로 옮겼는데 허브 기록이 사라져 42장이 빠짐 → 받았다는 기록을 옮기기 전에 저장, 최근 4일 보낸 일감 중 허브에 없는 것은 받음에서 다시 받기(30분에 한 번·한 번 8장), 신호 줄이 밀려 회차가 통째로 빠지던 일(05:48~11:28) 늦어도 60분까지는 돌게",
+   "note": "석스님 12/8 16:46 제미나이 채팅 통로: 드라이브 [제미나이결과] <id> 문서(AI/Seoks App/제미나이 결과 또는 내 드라이브 맨 위) → 허브 core/agents/gemchat/out/<id>.md + hq 편지. 기다리는 일감이 없으면 건너뜀. 30시간 무응답이면 막힘 편지 · 12/8 18:55 skip_if 판이 한 번도 돌지 않아(원인 미상) 빼고 10분마다 그냥 돎(rclone 목록 두 번, 받을 게 없으면 커밋 없음) · 12/12 11:3x 전략실: t-(agy에서 넘어온) 결과는 back_to_tasks가 core/agents/tasks/out/<id>.gemini.md에 쓰는데 커밋 목록에 없어 허브로 안 올라옴 — 더함 · 12/12 11:5x 서버 확인: rclone 공용 클라이언트가 드라이브 RATE_LIMIT_EXCEEDED로 목록 0 — 결과 폴더 id로 바로 읽기·한도면 다시·맨 위 훑기 끔, 시간 4→8분 · 12/12 23:5x API 실행기(일감 1135): 시간 초과·올리기 실패 때 드라이브는 받음으로 옮겼는데 허브 기록이 사라져 42장이 빠짐 → 받았다는 기록을 옮기기 전에 저장, 최근 4일 보낸 일감 중 허브에 없는 것은 받음에서 다시 받기(30분에 한 번·한 번 8장), 신호 줄이 밀려 회차가 통째로 빠지던 일(05:48~11:28) 늦어도 60분까지는 돌게 · 12/19 석스님 10:07 \"그래 그것도 붙여\" — 결과 줍기 빠르게(B): 10분 → 2분. 기다리는 일감이 있을 때만 결과 폴더 목록 한 번, 새 문서가 없으면 건너뜀. 10분 칸은 예전처럼 늘 돎(안전망)",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -11191,7 +11192,13 @@
       "core/runner/kick/gemchat-pull.txt"
      ]
     }
-   ]
+   ],
+   "skip_if": "python3 core/agents/gemchat/gemchat.py waiting || exec python3 core/runner/drive_new.py check gemchat-pull --folder 1ugf0Nhc_tiVWqg4wka2vnezrfl8lhPPj --every 10",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_if_pre": true,
+   "log_skip": false
   },
   {
    "name": "gemchat-daily-late",
@@ -15311,10 +15318,14 @@
     "52 17 * * *",
     "2 18 * * *",
     "32 22 * * *",
-    "47 22 * * *"
+    "47 22 * * *",
+    "40-58/3 17 * * *",
+    "1-58/3 18 * * *",
+    "15-57/3 22 * * *"
    ],
    "cmd": [
-    "python3 core/hk/pickle_pull.py run --nd \"$RUNNER_TMP/nd\""
+    "python3 core/hk/pickle_pull.py run --nd \"$RUNNER_TMP/nd\"",
+    "python3 core/runner/drive_new.py done hk-pickle-pull"
    ],
    "checkouts": [
     {
@@ -15343,9 +15354,15 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정",
-   "note": "12/14 석스님 '잘 가져오면 한경은 피클 전담': 피클이 17:40·22:20 드라이브 AI/원장 보관/뉴스/한경에 올린 JSON을 검사해 news-data hankyung_evening.json에 합치고 hk_passes를 넣음 → 집 컴퓨터 18:07 회차가 한경을 건너뜀. 검사 탈락이면 합치지 않고 hq 편지(집 컴퓨터가 그대로 모음). 규칙 core/hk/README.md",
+   "note": "12/14 석스님 '잘 가져오면 한경은 피클 전담': 피클이 17:40·22:20 드라이브 AI/원장 보관/뉴스/한경에 올린 JSON을 검사해 news-data hankyung_evening.json에 합치고 hk_passes를 넣음 → 집 컴퓨터 18:07 회차가 한경을 건너뜀. 검사 탈락이면 합치지 않고 hq 편지(집 컴퓨터가 그대로 모음). 규칙 core/hk/README.md · 12/19 석스님 10:07 \"그래 그것도 붙여\" — 결과 줍기 빠르게(B): 17:40~18:58·22:15~22:57에 3분마다 새 hk_*.json을 봄(없으면 건너뜀), 예전 네 시각은 늘 돎",
    "need_1201": "아니오",
-   "where_why": "드라이브(rclone)·news-data 쓰기"
+   "where_why": "드라이브(rclone)·news-data 쓰기",
+   "skip_if": "python3 core/runner/drive_new.py check hk-pickle-pull --folder 1YxrPucdPRnLU6ClbjFKO6rzV4ZQZtQRo --include 'hk_*.json' --always 17:52,18:02,22:32,22:47",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_if_pre": true,
+   "log_skip": false
   },
   {
    "name": "egzion-pickle",
@@ -15381,7 +15398,52 @@
    "mem_src": "추정(PDF 한 개씩 메모리에서 읽음)",
    "need_1201": "아니오",
    "where_why": "드라이브(rclone)·news-data 쓰기·네이버 블로그·리포트 PDF 받기",
-   "note": "12/17 석스님 \"이그전 자료 잘 받아와야 함~ 이거 자료 정리 잘 해줘~ 링크 잘 안열리면 피클 시켜\": 07:55·18:55 = 이그전 서재 갱신(블로그 새 글·링크) + 못 연 링크를 드라이브 AI/원장 보관/뉴스/이그전 링크/req_*.json으로 → 피클 예약 08:10·19:10이 열어 res_*.json → 08:45·19:45 합침(by: pickle). 규칙 core/egzion/README.md"
+   "note": "12/17 석스님 \"이그전 자료 잘 받아와야 함~ 이거 자료 정리 잘 해줘~ 링크 잘 안열리면 피클 시켜\": 07:55·18:55 = 이그전 서재 갱신(블로그 새 글·링크) + 못 연 링크를 드라이브 AI/원장 보관/뉴스/이그전 링크/req_*.json으로 → 피클 예약 08:10·19:10이 열어 res_*.json → 08:45·19:45 합침(by: pickle). 규칙 core/egzion/README.md · 12/19 석스님 10:07 \"그래 그것도 붙여\" — 결과 줍기 빠르게(B): 답(res_*.json) 합치기는 egzion-res가 4분마다, 이 작업은 고정 시각 그대로(서재 갱신·새로 맡기기)"
+  },
+  {
+   "name": "egzion-res",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50-58/4 7 * * *",
+    "2-46/4 8 * * *",
+    "50-58/4 18 * * *",
+    "2-46/4 19 * * *"
+   ],
+   "skip_if": "python3 core/runner/drive_new.py check egzion-res --folder 1V2gYWltswjMU_qeMZN7fsp3OBsuWogp9 --include 'res_*.json'",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_if_pre": true,
+   "log_skip": false,
+   "cmd": [
+    "python3 core/egzion/pickle_links.py run --nd \"$RUNNER_TMP/nd\" --res-only",
+    "python3 core/runner/drive_new.py done egzion-res"
+   ],
+   "checkouts": [
+    {
+     "repo": "news-data",
+     "link": "{tmp}/nd"
+    }
+   ],
+   "commit": [
+    {
+     "checkout": "{tmp}/nd",
+     "paths": [
+      "data/archive/egzion"
+     ],
+     "message": "이그전 피클 링크 합침 {kst_date} {kst_hm}(서버 egzion-res)"
+    }
+   ],
+   "timeout_min": 8,
+   "nice": 15,
+   "late_ok_min": 6,
+   "where": "server",
+   "where_why": "드라이브(rclone)·news-data 쓰기",
+   "mem_mb": 60,
+   "mem_src": "추정(JSON 합치기·표 다시 쓰기만 — PDF 안 받음)",
+   "need_1201": "아니오",
+   "note": "12/19 석스님 10:07 \"그래 그것도 붙여\"(B): 피클이 이그전 링크 답(res_*.json)을 올리면 07:50~08:46·18:50~19:46에 4분 안에 합침. 새 파일이 없으면 저장소도 안 건드리고 건너뜀(작은 자리)"
   },
   {
    "name": "wealth-tw-diag-1215",

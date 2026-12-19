@@ -10,7 +10,7 @@
 | 블로그 새 글 | 같은 build가 RSS `rss.blog.naver.com/egzion.xml`(최근 50편) | 같음 | 같은 서재(텔레그램에 안 올라온 블로그 글도) |
 | 못 연 링크 → 피클 | 서버 `egzion-pickle`(`core/egzion/pickle_links.py`) | 07:55·18:55 올림 | 드라이브 `AI/원장 보관/뉴스/이그전 링크/req_<YYYYMMDD>_<HHMM>.json` (폴더 id `1V2gYWltswjMU_qeMZN7fsp3OBsuWogp9`) |
 | 피클이 열기 | 피클 예약 | 08:10·19:10 (req 없으면 아무것도 안 함) | 같은 폴더 `res_<YYYYMMDD>_<HHMM>.json` |
-| 합치기 | 서버 `egzion-pickle` | 08:45·19:45 | 서재 `by: pickle` |
+| 합치기 | 서버 `egzion-res`(새 파일 있을 때만, 12/19) · `egzion-pickle` | 07:50~08:46·18:50~19:46 4분마다 · 08:45·19:45 | 서재 `by: pickle` |
 | 씀 | 아침 소화(이그전 방은 judge 재료에 본문 3,500자까지 — triage.py), 블로그 카드(feed_blogs, 허브) | 다음 소화 | 브리프 Lens·핫이슈·석코노미 |
 
 ## 2. 12/17에 고친 것
