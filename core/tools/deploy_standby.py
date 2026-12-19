@@ -59,10 +59,10 @@ def stamp_age(st):
         return 1e9
 
 
-def same(cur, st):
+def same(cur, st, gap=HUB_GAP_MIN):
     src = st.get('src') or {}
     # 못 읽은 저장소('?')는 비교에서 뺀다 — 읽기 실패로 괜히 배포하지 않게
-    young = stamp_age(st) < HUB_GAP_MIN
+    young = stamp_age(st) < gap
     keys = [k for k, v in cur.items() if v != '?' and not (young and k == f'{HUB}@main')]
     return bool(keys) and all(src.get(k) == cur[k] for k in keys)
 
@@ -89,7 +89,7 @@ def due(a):
             alive = False
         if not alive:
             grace = 0
-    if same(cur, st):
+    if same(cur, st, HUB_GAP_MIN if tier != 'server' or alive else 8):   # 1순위가 죽어 있으면 화면 푸시도 서버 몫이라 30분을 기다리지 않음
         try:
             os.remove(sf)
         except OSError:
