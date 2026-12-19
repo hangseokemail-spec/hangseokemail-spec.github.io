@@ -1,0 +1,12 @@
+{
+ "state": "work",
+ "at": "2026-12-19T20:11:20+09:00",
+ "ttl_h": 2,
+ "task": "작업실 점검 ① 보고 길 — sid 분신 길 넣고 B 환경 점검",
+ "who": "cb",
+ "sid": "qa6qfoB1",
+ "step": "start",
+ "project": "작업실 점검",
+ "kind": "code",
+ "model": "claude-opus-5-5"
+}
