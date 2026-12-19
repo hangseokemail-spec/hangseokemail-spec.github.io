@@ -207,3 +207,7 @@
 {"key": "TMUS:2026-02-11", "by": "server:radar-api-card", "at": "2026-12-15T12:44+09:00"}
 {"key": "BUD:2026-02-13", "by": "server:radar-api-card", "at": "2026-12-15T12:45+09:00"}
 {"key": "MU:2026-12-17", "by": "server:radar-api-card", "at": "2026-12-18T09:52+09:00"}
+{"key": "ADBE:2026-12-09", "by": "server:radar-api-card", "at": "2026-12-19T18:56+09:00"}
+{"key": "CEG:2026-11-09", "by": "server:radar-api-card", "at": "2026-12-19T18:57+09:00"}
+{"key": "NBIS:2026-11-12", "by": "server:radar-api-card", "at": "2026-12-19T18:59+09:00"}
+{"key": "SHOP:2026-11-03", "by": "server:radar-api-card", "at": "2026-12-19T19:01+09:00"}

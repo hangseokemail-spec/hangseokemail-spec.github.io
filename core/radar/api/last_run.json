@@ -1,26 +1,59 @@
 {
- "at": "2026-12-18T09:52:47+09:00",
- "mode": "auto",
+ "at": "2026-12-19T19:01:38+09:00",
+ "mode": "only",
  "cards": [
   {
-   "key": "2026-12-17-MU",
+   "key": "2026-12-09-ADBE",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0337,
-   "sec": 102.1
+   "usd": 0.0283,
+   "sec": 181.1
+  },
+  {
+   "key": "2026-11-09-CEG",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0308,
+   "sec": 87.9
+  },
+  {
+   "key": "2026-11-12-NBIS",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.0312,
+   "sec": 101.0
+  },
+  {
+   "key": "2026-11-03-SHOP",
+   "facts": 12,
+   "quotes_ok": 12,
+   "retried": 0,
+   "emptied": 0,
+   "check_ok": true,
+   "errors": [],
+   "usd": 0.033,
+   "sec": 118.8
   }
  ],
  "stop": "",
- "day_usd": 0.048,
- "month_usd": 13.411,
+ "day_usd": 0.123,
+ "month_usd": 13.534,
  "summary": {
-  "cards": 1,
+  "cards": 4,
   "quote_pass": 1.0,
-  "usd_per_card": 0.034,
-  "sec_per_card": 102.1
+  "usd_per_card": 0.031,
+  "sec_per_card": 122.2
  }
 }
