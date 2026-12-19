@@ -10676,7 +10676,8 @@
     "radar-qa-deep:changed",
     "radar-press:changed",
     "radar-consensus:changed",
-    "radar-yf:changed"
+    "radar-yf:changed",
+    "kr-fin:changed"
    ],
    "once": "2026-12-11T21:25",
    "once_until": "2026-12-11T23:59",
@@ -16238,6 +16239,100 @@
    "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움 / 12/19 19:30 A 실행기: 깨우기 파일이 ",
    "once": "2026-12-19T19:45",
    "once_until": "2026-12-19T23:50"
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "name": "kr-fin",
+   "cron": [
+    "20 7 * * *",
+    "50 19 * * *"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/kr-fin.txt"
+     ]
+    }
+   ],
+   "once": "2026-12-19T22:20",
+   "once_until": "2026-12-19T23:50",
+   "env": [
+    "DART_API_KEY"
+   ],
+   "cmd": [
+    "python3 core/radar/kr_fin.py --hub . --state \"$RUNNER_ROOT/state/kr-fin\" --sleep 0.6"
+   ],
+   "timeout_min": 20,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/radar/kr_fin.json"
+    ],
+    "message": "실적 레이더 한국 회사 분기 숫자(DART·네이버) {kst_date} {kst_hm}(서버 kr-fin)"
+   },
+   "where": "server",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/19 earnings 편지(20:58 서버 작업 3건) — 석스님 20:35 \"이건 해야 하는 거니까 그냥 하면 됨\", 20:38 \"삼성전자는 dart에서 받으면 됨 … 우리나라 기업은 다 거기 있음\": core/radar/kr_fin.py(OpenDART fnlttSinglAcntAll 1순위 + 네이버 증권 분기 재무 1% 대조, 키 이름 DART_API_KEY는 dart_pull·stock-fund와 같은 서버 비밀값). 레이더 티커 꼬리 .KS·.KQ + SKHY→000660 → core/radar/kr_fin.json → v3/gen.py가 4분기 넘으면 보통 회사 페이지로. 하루 두 번(07:20·19:50), 지금 한 번(once), 분기보고서 마감 무렵(2·5·8·11월 중순)엔 하루 4번으로 늘릴 수 있음. 끝나면 radar-rebuild after에 kr-fin:changed"
+  },
+  {
+   "name": "radar-api-card-1219b",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-api-card-1219b.txt"
+     ]
+    }
+   ],
+   "env": [
+    "ANTHROPIC_API_KEY"
+   ],
+   "env_opt": [
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/radar/api_card.py --ledger \"$RUNNER_TMP/ledger\" --only ADI:FY2026Q4,BABA:FY2027Q2,BX:FY2026Q3,DELL:FY2027Q3,GE:FY2026Q3,GEV:FY2026Q3,INTC:FY2026Q3,ISRG:FY2026Q3,JPM:FY2026Q3,NVO:FY2026Q3,ORCL:FY2027Q2,RY:FY2026Q4,TJX:FY2027Q3,TXN:FY2026Q3,UNP:FY2026Q3,VZ:FY2026Q3,WMT:FY2027Q3 --status core/radar/api/last_run.json"
+   ],
+   "timeout_min": 45,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/cards_api"
+     ],
+     "message": "레이더 API 카드 {kst_date} {kst_hm}(서버 Claude API)",
+     "always": true
+    },
+    {
+     "paths": [
+      "core/radar/api",
+      "core/agents/tasks/out/_eval.jsonl",
+      "core/ops/done"
+     ],
+     "message": "레이더 API 카드 비용 기록 {kst_date} {kst_hm}(서버) — O-hq-실적레이더-2판"
+    }
+   ],
+   "where": "server",
+   "where_why": "ANTHROPIC_API_KEY(·_B)와 비공개 녹취 정리본(seoks-ledger)이 서버에만",
+   "mem_mb": 60,
+   "mem_src": "추정(표준 라이브러리·스트리밍 응답)",
+   "need_1201": "아니오",
+   "once": "2026-12-19T22:30",
+   "once_until": "2026-12-19T23:50",
+   "note": "12/19 earnings 편지(20:58) ② — 지표 이름 유지 지시(api_card.py cf304166) 뒤로, 이번 분기 지표가 빠진 카드 17곳만 다시 뽑기(한 번, 카드당 약 $0.03 → 약 $0.5, 석스님 12/19 20:35 \"그냥 하면 됨\"). radar-api-card-1219와 같은 틀"
   }
  ],
  "server": {

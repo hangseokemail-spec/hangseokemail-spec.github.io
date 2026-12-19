@@ -21,14 +21,13 @@
   "done_hash": "01f9527de601"
  },
  "hq": {
-  "hash": "5f7aceeace73",
-  "updated": "2026-12-19 20:29 KST",
+  "hash": "0485d614288d",
+  "updated": "2026-12-19 21:29 KST",
   "open": [
-   "O-hq-그림길",
-   "O-hq-인계-1219"
+   "O-hq-그림길"
   ],
-  "pending": true,
-  "done_hash": "dcea15174d1d"
+  "pending": false,
+  "done_hash": "0485d614288d"
  },
  "paper": {
   "hash": "a7742308d00e",
