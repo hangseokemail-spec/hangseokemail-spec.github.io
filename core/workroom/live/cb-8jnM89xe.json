@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-19T20:32:23+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 작업실 우편함 방·리서치실 분류 끝 — 그림 받기는 API로",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "8jnM89xe",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
