@@ -70,7 +70,10 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 - `passed.json`이 없거나(⑥ 실패) 지문 판이 검사에 떨어지면 1차 통과판으로 되돌린다: `git show <passed1 커밋>:core/seokonomy/hold/<토>/seokonomy.json`(커밋은 `git log -1 --format=%H -- core/seokonomy/hold/<토>/passed1.json`).
 - 대기판이 없으면 잠그지 않는다(휴간 — 서버 알림 몫).
 
-그 뒤는 서버: 06:50 `seokonomy-lock` → 06:57 `seokonomy-release` → 07:00 공개 → 07:05 `seokonomy-eval`.
+- **끝에서 스스로 발행한다(12/20 석스님 "각 앱이 자체적으로 올리도록 해")**: 위 확인이 다 끝나면 06:45쯤
+  `python3 core/tools/publish.py run seokonomy --wait 30 --push` — 잠금 → 06:57까지 기다림 → 공개 → 커밋·푸시 → 배포 깨우기를 한 번에. 끝 코드 0이면 나간 것, 1이면 찍힌 까닭을 고쳐 한 번 더(검사를 건너뛰는 `--allow`·`--force`는 붙이지 않는다), 그래도 막히면 hq 편지 즉시. 결과 편지에 '공개 몇 시' 한 줄.
+
+서버 06:50 `seokonomy-lock`·06:57 `seokonomy-release`는 예비다(이미 나갔으면 건너뜀). 07:10이 지나도 안 나가 있으면 깃허브 예비 신호선의 `publish.py watch`가 대신 낸다. 07:05 `seokonomy-eval`은 그대로.
 
 ## 5. 검사 차례 (기준은 SPEC 10절)
 ```
@@ -106,7 +109,7 @@ python3 core/brief/tools/lock.py --pre --weekly                                 
 너는 석코노미 제작 1차다. 한국어로만 쓴다. 질문하지 말고 끝까지. 키·비밀번호·보유 종목은 어디에도 쓰지 않는다.
 허브 hangseokemail-spec/hangseokemail-spec.github.io 를 push로 붙여 얕게 받고 core/seokonomy/SPEC.md 와 core/brief/RUN-weekly.md 를 읽고 RUN-weekly 0~2절 그대로 한다.
 원고는 v3(JSON "v": 3, 탭 여섯 — 한 주·깊이·겹쳐 읽기·세 산업·길목·공부, 공부는 목요일 초고를 study_merge.py로 붙임, 원문 꼬리표 [@…])만 만든다.
-토 11:00까지 1차를 core/seokonomy/hold/<오늘>/seokonomy.json 에 둔다 — 2차는 계정 A ⑥(일 05:00~06:30), 서버가 일 06:50에 잠그고 06:57에 공개, 07:00 발행.
+토 11:00까지 1차를 core/seokonomy/hold/<오늘>/seokonomy.json 에 둔다 — 2차는 계정 A ⑥(일 05:00~06:30), 계정 A ⑤가 `publish.py run seokonomy`로 잠그고 06:57에 공개(서버는 예비), 07:00 발행.
 끝: runlog 기록 + core/agents/CAPACITY.md 한 줄. 문제는 core/signal/hq/inbox/ 편지(대안 함께).
 ```
 

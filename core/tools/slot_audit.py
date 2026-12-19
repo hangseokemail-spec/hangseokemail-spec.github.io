@@ -109,7 +109,7 @@ def once_letter(hub, miss, upto):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--days', type=int, default=7)
-    ap.add_argument('--grep', default='wealth,radar,top100,brief,seokonomy,stance,thesis,earn,criteria,fresh,flow,report-lens,report-card')
+    ap.add_argument('--grep', default='wealth,radar,top100,brief,seokonomy,stance,thesis,earn,criteria,fresh,flow,report-lens,report-card,research-hub,deploy')
     ap.add_argument('--md')
     ap.add_argument('--max-per-day', type=float, default=8, help='하루 칸이 이보다 많은 작업(분 단위 감시)은 묶어 도는 게 정상이라 뺌')
     ap.add_argument('--hub', default=HUB)

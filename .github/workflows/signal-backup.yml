@@ -25,12 +25,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 1
+          fetch-depth: 1   # publish.py·장부 올리기가 pull --rebase로 새 커밋만 더 받음
       - name: 편지함 전체 판정(core/signal/backup.py)
         env:
           SIG_TOKEN_hq: ${{ secrets.SIG_TOKEN_hq }}
           SIG_TOKEN_b: ${{ secrets.SIG_TOKEN_b }}
         run: python3 core/signal/backup.py
+      - name: 공개 늦음 예비(core/tools/publish.py watch — 공개 시각 +10분에 안 나간 판)
+        if: github.event_name != 'push'   # 20분마다 도는 차례에만
+        continue-on-error: true
+        run: |
+          git config user.name "hangseokemail-spec"
+          git config user.email "hangseokemail-spec@users.noreply.github.com"
+          python3 core/tools/publish.py watch --push --by "깃허브 예비 신호선"
       - name: 장부 올리기
         run: |
           [ -f core/signal/backup_fired.jsonl ] || exit 0
