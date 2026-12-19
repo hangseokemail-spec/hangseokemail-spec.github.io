@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T19:35+09:00",
+ "at": "2026-12-19T21:26+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -41,14 +41,7 @@
    "ok": true
   },
   "AVGO": {
-   "missing": [],
-   "filled": [
-    "capex"
-   ],
-   "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "LLY": {
    "missing": [],
@@ -97,15 +90,7 @@
    "ok": true
   },
   "MU": {
-   "missing": [
-    "rev_yoy",
-    "capex"
-   ],
-   "filled": [],
-   "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "yf": false,
-   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
+   "ok": true
   },
   "V": {
    "missing": [],
@@ -164,14 +149,7 @@
    "ok": true
   },
   "COST": {
-   "missing": [],
-   "filled": [
-    "capex"
-   ],
-   "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "KO": {
    "ok": true
@@ -202,14 +180,11 @@
   },
   "ORCL": {
    "missing": [
-    "gm",
-    "capex"
+    "gm"
    ],
-   "filled": [
-    "rev_yoy"
-   ],
+   "filled": [],
    "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
   },
@@ -278,15 +253,7 @@
    "reason": ""
   },
   "AMAT": {
-   "missing": [],
-   "filled": [
-    "capex",
-    "rev_yoy"
-   ],
-   "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "AZN": {
    "missing": [],
@@ -463,7 +430,6 @@
   "DIS": {
    "missing": [],
    "filled": [
-    "eps",
     "gm"
    ],
    "na": [],
@@ -570,14 +536,7 @@
    "ok": true
   },
   "ADI": {
-   "missing": [],
-   "filled": [
-    "eps"
-   ],
-   "na": [],
-   "src": "SEC XBRL",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "BHP": {
    "ok": true
@@ -586,14 +545,7 @@
    "ok": true
   },
   "QCOM": {
-   "missing": [],
-   "filled": [
-    "eps"
-   ],
-   "na": [],
-   "src": "SEC XBRL",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "WELL": {
    "missing": [],
@@ -643,14 +595,11 @@
   "DE": {
    "missing": [
     "gm",
-    "op_margin",
-    "capex"
+    "op_margin"
    ],
-   "filled": [
-    "rev_yoy"
-   ],
+   "filled": [],
    "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
   },
@@ -961,14 +910,6 @@
    "end": "2026-09-30"
   },
   {
-   "t": "MA",
-   "k": "capex",
-   "ours": 222.0,
-   "yahoo": 328.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
    "t": "ASML",
    "k": "gm",
    "ours": 54.33,
@@ -985,18 +926,10 @@
    "end": "2026-09-30"
   },
   {
-   "t": "COST",
+   "t": "CVX",
    "k": "revenue",
-   "ours": 74360.0,
-   "yahoo": 75767.0,
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "end": "2026-11-30"
-  },
-  {
-   "t": "CAT",
-   "k": "capex",
-   "ours": 697.0,
-   "yahoo": 1064.0,
+   "ours": 67798.0,
+   "yahoo": 65237.0,
    "src": "SEC XBRL",
    "end": "2026-09-30"
   },
@@ -1014,14 +947,6 @@
    "ours": 6.15,
    "yahoo": 10.7,
    "src": "보도자료(6-K 2026-11-19)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "AXP",
-   "k": "revenue",
-   "ours": 11232.0,
-   "yahoo": 20061.0,
-   "src": "SEC XBRL",
    "end": "2026-09-30"
   },
   {
@@ -1086,6 +1011,12 @@
    "t": "SKHY",
    "why": [
     "매출 성장률 317.29% 이상치"
+   ]
+  },
+  {
+   "t": "MU",
+   "why": [
+    "매출 성장률 366.3% 이상치"
    ]
   },
   {
@@ -1190,12 +1121,12 @@
   }
  ],
  "counts": {
-  "filled": 88,
-  "missing": 23,
+  "filled": 79,
+  "missing": 19,
   "na": 112,
-  "diff": 18,
-  "sanity": 4,
-  "checked": 118,
+  "diff": 15,
+  "sanity": 5,
+  "checked": 119,
   "known": 10
  }
 }
