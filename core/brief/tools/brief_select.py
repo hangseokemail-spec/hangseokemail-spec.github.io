@@ -1074,7 +1074,8 @@ def assemble(draft, out_path):
         front['contra_none'] = st.get('contra_none') or old.get('contra_none')
     # 12/8 구성 개편(석스님 10:21): 논쟁은 증권가 기자(street.json), 일정 한 줄·Desk 읽기는 편집장(front.json) — 있으면 그대로 싣는다
     # 12/12 석스님 단순화(12/15판부터): 오늘의 논쟁(debate)과 사건 확률 풀이(desk_reads.odds)는 싣지 않는다 — 기자가 습관대로 써도 여기서 걸러짐
-    for k in ('cal_look', 'desk_reads', 'earn'):
+    # 12/20 석스님 결정(B): 실적 한 줄(earn)은 싣지 않는다 — Front는 화면 코드가 '최근 7일 어닝콜 N건 ›' 링크만 단다(brief/desk.js earnCards)
+    for k in ('cal_look', 'desk_reads'):
         v = st.get(k) or old.get(k)
         if v:
             front[k] = v

@@ -101,7 +101,7 @@
 | `debate` | 선택(2판) — **12/15 판부터 쓰지 않음** | 오늘의 논쟁 `{q, sides[{who,claim}]}`. 12/15 판부터 반론 기자는 `contra`만 쓰고, 이 칸이 있으면 검사가 경고·화면은 그리지 않음(옛 판은 그대로 읽음) |
 | `cal_look` | 선택(2판) | 7일 큰 일정 한 줄씩 `{<키>: "무엇을 볼지"}` — 키는 `core/series/event_odds.json` events id(`fomc_next`·`cpi_mom_next`…) 또는 실적 티커(`AVGO`…) |
 | `desk_reads` | 선택(2판) | Desk 숫자의 뜻 한 줄 `{us10y·dxy·spx·ndx·kospi·wti·gold·copper: "…"}` — 손 숫자 없이(VIX·하이일드는 Wind 몫). **`odds`(사건 확률 풀이)는 12/15 판부터 쓰지 않음**(있으면 검사 경고) |
-| `earn` | 선택(2판) | 실적·어닝콜 한 줄 `[{sym,line}]` — 화면 Front '실적·어닝콜' 표(코드, `brief/desk.js`) 아래에 붙음. 재료는 허브 `radar/handoff.json`(실적 레이더 어닝콜 묶음, 12/11 — RUN-front ⑪) |
+| `earn` | 선택(2판) — **12/20 판부터 쓰지 않음** | 12/20 석스님 결정(B): Front에는 실적 내용을 쓰지 않고 화면이 '최근 7일 어닝콜 N건 ›' 링크만 단다(코드, `brief/desk.js` `earnCards` — 실적 탭과 같은 기준). 기자가 써도 `brief_select.py`가 싣지 않는다. 옛 판(12/11~12/19)의 이 칸은 화면이 그리지 않음 |
 
 **`hot[i]`**
 | 칸 | 필수 | 규칙 |
