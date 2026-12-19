@@ -1,11 +1,12 @@
 {
- "state": "work",
- "at": "2026-12-20T06:41:14+09:00",
- "ttl_h": 2,
- "task": "여행 지도 핀 패널 새 시안 반영",
+ "state": "rest",
+ "at": "2026-12-20T06:45:00+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 여행 지도 핀 패널 v2 반영·시험 0건",
+ "kind": "rest",
  "who": "cb",
  "sid": "51zw57",
- "step": "start",
+ "step": "done",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
