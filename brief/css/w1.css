@@ -283,6 +283,16 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   #v-brief .w1-col:has(.w1-fab) .w1-on{margin-bottom:3px}
 }
 @media (min-width:1100px) and (max-height:900px){ #v-brief .w1-two .w1-qsvg{max-width:300px} }
+/* 1280×800 노트북 한 쪽 넘침 0(12/19 B, 주도주 준비 줄 뒤 47px) — 맥박 칸을 넓혀 경고등·준비 줄바꿈을 줄이고, 국면 제목은 한 줄, 본문 아래 빈 여백만 거둠. 글은 그대로 */
+@media (min-width:1100px) and (max-height:900px){
+  .view#v-brief{margin-bottom:-24px}
+  #v-brief .w1-three:not(.w1-two):has(.w1-fab){grid-template-columns:minmax(0,1.2fr) minmax(0,.66fr) minmax(0,1.3fr)}
+  #v-brief .w1-three:has(.w1-fab) .w1-risk{grid-template-columns:100px 1fr;gap:4px 10px}
+  #v-brief .w1-three:has(.w1-fab) .w1-hp{padding-block:2px}
+  #v-brief .w1-three:has(.w1-fab) .w1-dots{margin-top:2px}
+  #v-brief .w1-three:has(.w1-fab) .w1-wind .w1-sec .w1-cap{margin-top:1px}
+  #v-brief .w1-reg{grid-template-columns:auto minmax(0,39%) minmax(0,1fr);padding-block:3px 4px}
+}
 /* 지난 호 13형(높이 901 이상): 국면 글·신호 글 줄 간격과 크기를 조금 더 줄여 한 쪽 넘침 0(12/12 수신기 판정 — 최신 호는 그대로) */
 @media (min-width:1100px) and (min-height:901px){
   #v-brief .w1-pst .w1-reg p{font-size:13.5px;line-height:1.4}
