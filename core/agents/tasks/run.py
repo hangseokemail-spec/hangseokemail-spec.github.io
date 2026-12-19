@@ -409,7 +409,7 @@ def claude_workspace(req, limit=None):
     for rel in ([files] if isinstance(files, str) else files):
         rel = str(rel).strip()
         src = os.path.realpath(os.path.join(root, rel.lstrip('/')))
-        canon = os.path.relpath(src, root)  # '..'·링크를 푼 저장소 안 경로 — 사본도 이 경로로만(작업 폴더 밖으로 못 나감)
+        canon = os.path.relpath(src, root).replace(os.sep, '/')  # '..'·링크를 푼 저장소 안 경로 — 사본도 이 경로로만(작업 폴더 밖으로 못 나감)
         low = '/' + canon.lower()
         if (canon.startswith('..') or any(b.lower().rstrip('/') in low for b in FILE_BLOCK)
                 or not os.path.isfile(src) or os.path.getsize(src) > 2_000_000):
@@ -667,7 +667,7 @@ def write_result(req, who, res, t_start):
     meta = {'id': rid, 'to': who, 'title': req.get('title'), 'model': res.get('model'), 'route': res.get('route'), 'note': res.get('note'),
             'kind': req.get('kind'), 'trial': req.get('trial'), 'job': req.get('job'), 'slot': req.get('slot'), 'target': req.get('target'),
             'seat': seat_name(who, res.get('model') or ('agy:' + (gemini_model(req) or '') if who == 'gemini' else None)) if req.get('job') else None, 'usd': res.get('usd'),
-            'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds')}
+            'started': t_start.isoformat(timespec='seconds'), 'finished': now().isoformat(timespec='seconds'), 'where': res.get('where')}
     meta = {k: v for k, v in meta.items() if v is not None or k in ('model', 'route', 'note')}
     if res.get('error'):
         ep = err_path(rid, who)
@@ -680,7 +680,7 @@ def write_result(req, who, res, t_start):
         body = dict(meta, grounding=res.get('grounding'), queries=res.get('queries'), result=res['data'])
         json.dump(body, open(out_path(rid, who, want), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     else:
-        head = (f'<!-- 일감 {rid} · {who} · 모델 {meta["model"]} · {meta["started"]} → {meta["finished"]} -->\n'
+        head = (f'<!-- 일감 {rid} · {who} · 모델 {meta["model"]} · {meta["started"]} → {meta["finished"]}{" · " + meta["where"] if meta.get("where") else ""} -->\n'
                 f'# {req.get("title") or rid}\n\n')
         tail = ''
         if res.get('grounding'):
@@ -693,6 +693,8 @@ def write_result(req, who, res, t_start):
         u = res.get('usage') or {}
         row = {'at': meta['finished'], 'id': rid, 'who': who, 'route': res.get('route'), 'model': res.get('model'),
                'sec': round((now() - t_start).total_seconds()), 'tokens': u.get('total_tokens'), 'kind': req.get('kind'), 'title': req.get('title')}
+        if res.get('where'):
+            row['where'] = res['where']
         if req.get('trial'):
             row['trial'] = req['trial']
         if req.get('job'):  # 배치표 성적표(core/tools/routing_review.py)가 job×자리로 묶는다
@@ -1051,17 +1053,98 @@ def _run_one(who, fn, req, tmo):
         return res
 
 
+# ───────────── 집 PC 먼저(core/home/README.md 2단계, 12/19 석스님) ─────────────
+HOME_PICK_S = 35   # 집 일꾼은 req 커밋 뒤 이 안에서만 잡는다
+HOME_WAIT_S = 50   # 서버는 req 커밋 뒤 이때까지 집 선점을 기다린다(실행 한 번에 한 번)
+HOME_DIR = os.path.join(ROOT, 'core', 'home')
+
+
+def home_on():
+    try:
+        return json.load(open(os.path.join(HOME_DIR, 'config.json'), encoding='utf-8')).get('tasks') is True
+    except (OSError, ValueError):
+        return False
+
+
+def morning_word(req):
+    words = set(re.split(r'[^a-z0-9가-힣]+', (str(req.get('id', '')) + ' ' + str(req.get('title', ''))).lower()))
+    return bool(req.get('morning')) or any(k in words for k in MORNING_KEEP)
+
+
+def home_ok(req, who):
+    """집 PC가 맡아도 되는 (일감, 쪽) — gpt·gemini만, 아침 발행 일감·where: server·중복 막기(job+key) 일감·이미 한 번 실패한 것은 서버."""
+    return (who in ('gpt', 'gemini') and req.get('where') != 'server' and not morning_word(req)
+            and not (req.get('job') and req.get('key') not in (None, '')) and os.path.exists(os.path.join(REQ, req['id'] + '.json'))
+            and not os.path.exists(err_path(req['id'], who)))
+
+
+def req_age(rid):
+    """req 파일이 마지막으로 커밋된 뒤 지난 초. 얕은 사본의 맨 끝 커밋이면(진짜 시각을 모름) 오래된 것으로 본다."""
+    try:
+        g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', timeout=60).stdout.strip()
+        ct, sha = g('log', '-1', '--format=%ct %H', '--', f'core/agents/tasks/req/{rid}.json').split()
+        sh = os.path.join(ROOT, g('rev-parse', '--git-path', 'shallow'))
+        if os.path.exists(sh) and sha in open(sh).read():
+            return 1e9
+        return time.time() - int(ct)
+    except Exception:
+        return 1e9
+
+
+def home_key(rid, who):
+    return f'agent-task-run-{rid}-{who}'
+
+
+def home_claimed(req, who):
+    """집 일꾼(by home-…)의 살아 있는 선점이 지금 사본에 있으면 True."""
+    try:
+        import claim as C
+        c = C.load(home_key(req['id'], who), open(os.path.join(ROOT, 'core', 'claims', C.safe_key(home_key(req['id'], who)) + '.json'), encoding='utf-8').read())
+        return bool(c) and str(c.get('by', '')).startswith('home') and C.alive(c)
+    except Exception:
+        return False
+
+
+def home_wait(items):
+    """서버 짝: 집이 맡을 수 있는 새 일감이면 커밋 뒤 50초까지 한 번 기다렸다가 원격을 다시 받아, 집이 잡은(또는 이미 끝낸) 쪽을 뺀다.
+    집 PC가 꺼져 있으면 선점이 없으니 50초 늦게 예전처럼. 아침 발행 일감만 있으면 기다리지 않는다."""
+    if not os.environ.get('RUNNER_JOB') or not home_on() or not any(home_ok(r, w) for r, w in items):
+        return items
+    first = {(r['id'], w) for r, w in items}
+    if any(not home_ok(r, w) and morning_word(r) for r, w in items):
+        print('아침 발행 일감이 섞여 있어 집 PC를 기다리지 않음')
+    else:
+        s = max([0] + [HOME_WAIT_S - req_age(r['id']) for r, w in items if home_ok(r, w)])
+        if s > 0:
+            print(f'집 PC 먼저 — {min(s, HOME_WAIT_S):.0f}초 기다림')
+            time.sleep(min(s, HOME_WAIT_S))
+    for a in (['fetch', '-q', 'origin', 'main'], ['merge', '-q', '--ff-only', 'FETCH_HEAD']):
+        try:
+            subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        except Exception as e:
+            print('집 선점 확인용 허브 받기 실패(가진 것으로 봄):', type(e).__name__)
+            break
+    out = []
+    for r, w in todo():
+        if home_claimed(r, w):
+            print(r['id'], w, '건너뜀 — 집 PC가 돌리는 중')
+        elif (r['id'], w) in first:   # 기다리는 사이 새로 올라온 것은 다음 실행(감시)이 — 집이 먼저 볼 틈을 준다
+            out.append((r, w))
+    return out
+
+
 def main():
     if '--council' in sys.argv:  # 자산관리사 협의체 제미나이 자리 — 비공개 장부 wealth/council-req → council-out(12/10, council.py)
         import council
         return council.main(sys.argv)
     os.makedirs(OUT, exist_ok=True)
-    items = todo()
-    if '--check' in sys.argv:  # 실행기 skip_if: 할 일이 없으면 0(건너뜀), 있으면 1
+    items = [(r, w) for r, w in todo() if not home_claimed(r, w)]
+    if '--check' in sys.argv:  # 실행기 skip_if: 할 일이 없으면(집 PC가 돌리는 중인 것 빼고) 0(건너뜀), 있으면 1
         sys.exit(1 if items else 0)
     if not items:
         print('할 일 없음')
         return
+    items = home_wait(items)
     by = {k: [r for r, w in items if w == k] for k in ('gpt', 'gemini', 'claude', 'api', 'grok', 'muse')}
     ths = [threading.Thread(target=lane, args=(w, js)) for w, js in by.items() if js]
     for t in ths:

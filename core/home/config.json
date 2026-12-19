@@ -1,7 +1,7 @@
 {
  "about": "집 PC 일꾼 설정(core/home/README.md). 고치면 1분 안에 집 PC가 따른다(켜져 있을 때).",
  "heavy": true,
- "tasks": false,
+ "tasks": true,
  "poll_s": 30,
  "heavy_skip": [
   "selftest"

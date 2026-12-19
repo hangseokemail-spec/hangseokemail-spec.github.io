@@ -5,7 +5,8 @@ seoks-hq/launch.py(허브 밖, 고정)가 30초마다 허브를 최신으로 맞
   1) 무거운 계산(core/heavy/req): out이 없고 home_failed가 없고 private가 아닌 req를 claim.py로 선점(heavy-<id>, by home-<기기>) →
      core/heavy/run.py를 HEAVY_ONLY·HEAVY_BASH(Git Bash)로 → 성공이면 결과·out 올리고 선점 지움,
      실패면 req에 home_failed를 적고 선점 지워 푸시(→ Actions heavy.yml이 대신 돈다).
-  2) 진단: seoks-hq/diag.json(로컬), 하루 한 번 허브 core/ops/home_worker.json(사양·도구 버전만 — 값·비밀 없음).
+  2) GPT·제미나이 일감(core/agents/tasks/req): core/home/tasks.py — 선점하고 뒤에서 돌림(2단계, config.json tasks).
+  3) 진단: seoks-hq/diag.json(로컬), 하루 한 번 허브 core/ops/home_worker.json(사양·도구 버전만 — 값·비밀 없음).
 상태는 seoks-hq/status.json. 설정 core/home/config.json."""
 import ctypes, datetime as dt, glob, json, os, platform, shutil, socket, subprocess, sys
 
@@ -172,8 +173,17 @@ def save(st):
 def main():
     cfg = json.load(open(os.path.join(HUB, 'core', 'home', 'config.json'), encoding='utf-8'))
     st = {'device': ME}
+    for f in (sys.stdout, sys.stderr):     # 파이프 기본 인코딩(cp949)에 없는 글자에서 멈추지 않게
+        if hasattr(f, 'reconfigure'):
+            f.reconfigure(encoding='utf-8', errors='replace')
     try:
         st['diag'] = diag()
+        if cfg.get('tasks'):     # 2단계 — 뒤에서 돌리고 바로 돌아옴(무거운 계산보다 먼저)
+            try:
+                import tasks
+                tasks.start(cfg, st, ME)
+            except Exception as e:  # noqa: BLE001
+                st['tasks'] = f'{type(e).__name__}: {str(e)[:300]}'
         if cfg.get('heavy'):
             heavy(cfg, st)
         st.setdefault('heavy', '할 일 없음' if cfg.get('heavy') else '꺼짐')
