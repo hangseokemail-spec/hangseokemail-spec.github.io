@@ -75,3 +75,6 @@
 {"rel": "core/b/inbox/20261219-2032-seoksapp-허용목록-확인.md", "at": "2026-12-19T20:39:01+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2044-b-결과.md", "at": "2026-12-19T20:48:08+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2044-b-디자인시스템v1.md", "at": "2026-12-19T20:48:08+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2046-b-결과.md", "at": "2026-12-19T20:52:48+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2047-b-결과.md", "at": "2026-12-19T20:52:48+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2048-earnings-레이더-서버작업3건.md", "at": "2026-12-19T20:52:48+09:00", "app": "hq", "status": "fired", "http": 200}
