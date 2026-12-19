@@ -1,0 +1,16 @@
+{
+ "id": "20261219-1002-ping",
+ "name": "ping",
+ "by": "hq 집 PC 첫 확인",
+ "where": "home-desktop-knu9eat",
+ "start": "2026-12-19T10:01:54+09:00",
+ "ok": true,
+ "code": 0,
+ "sec": 0,
+ "tail": [
+  "일꾼 Windows 12 CPU 3.13.2"
+ ],
+ "paths": [],
+ "files": [],
+ "end": "2026-12-19T10:01:54+09:00"
+}
