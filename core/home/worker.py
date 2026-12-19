@@ -6,6 +6,7 @@ seoks-hq/launch.py(허브 밖, 고정)가 30초마다 허브를 최신으로 맞
      core/heavy/run.py를 HEAVY_ONLY·HEAVY_BASH(Git Bash)로 → 성공이면 결과·out 올리고 선점 지움,
      실패면 req에 home_failed를 적고 선점 지워 푸시(→ Actions heavy.yml이 대신 돈다).
   2) GPT·제미나이 일감(core/agents/tasks/req): core/home/tasks.py — 선점하고 뒤에서 돌림(2단계, config.json tasks).
+  2-1) 배포 3순위(core/home/deploy.py, config.json deploy) — Actions·서버가 둘 다 막혔을 때만 seoks.app을 내보냄.
   3) 진단: seoks-hq/diag.json(로컬), 하루 한 번 허브 core/ops/home_worker.json(사양·도구 버전만 — 값·비밀 없음).
 상태는 seoks-hq/status.json. 설정 core/home/config.json."""
 import ctypes, datetime as dt, glob, json, os, platform, shutil, socket, subprocess, sys, time, urllib.request
@@ -95,6 +96,15 @@ def ver(name, *args):
     return line[:80] if rc == 0 else f'있음(버전 못 읽음 rc={rc})'
 
 
+def deploy_keys():
+    """배포 3순위 열쇠가 secrets.env에 있나(이름만 — 값은 읽어 넘기지 않음)."""
+    try:
+        import deploy
+        return '있음' if not deploy.keys()[1] else '열쇠 없음'
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def diag():
     try:
         d = json.load(open(os.path.join(BASE, 'diag.json'), encoding='utf-8'))
@@ -105,6 +115,7 @@ def diag():
     d = {'device': ME, 'os': platform.platform(), 'cpu': os.cpu_count(), 'ram_gb': ram_gb(), 'python': platform.python_version(),
          'git': ver('git'), 'bash': bool(bash_path()), 'node': ver('node'), 'codex': ver('codex'), 'agy': ver('agy'),
          'gemini': ver('gemini'), 'grok': ver('grok'), 'claude': ver('claude'), 'wsl': bool(shutil.which('wsl')),
+         'wrangler': ver('wrangler'), 'deploy_keys': deploy_keys(),
          'codex_login': os.path.exists(os.path.expanduser('~/.codex/auth.json')), 'date': now().date().isoformat()}
     json.dump(d, open(os.path.join(BASE, 'diag.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     try:
@@ -212,6 +223,12 @@ def main():
                 runjobs.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['runner'] = f'{type(e).__name__}: {str(e)[:300]}'
+        if cfg.get('deploy'):    # 5단계 — seoks.app 배포 3순위(Actions·서버가 deploy_grace_min분 넘게 못 내보낼 때만)
+            try:
+                import deploy
+                deploy.start(cfg, st, ME)
+            except Exception as e:  # noqa: BLE001
+                st['deploy'] = f'{type(e).__name__}: {str(e)[:300]}'
         beat(st)
         if cfg.get('heavy'):
             heavy(cfg, st)

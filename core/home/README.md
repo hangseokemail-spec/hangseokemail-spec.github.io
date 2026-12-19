@@ -27,7 +27,7 @@
 ## 3단계 — 서버 작업 일부를 집 PC에서 먼저 (켜짐 — 12/19 12:38 B, `config.json` `runner: true`. 석스님 12/19 10:28 "이 컴이 켜져 있으면 서버 대용으로")
 - **켜져 있는 때**(`config.json` `on_hours`): 평일 17:30~20:30, 주말 07:00~21:00(대략). 이 창 밖이면 서버는 집에 묻지 않고 바로 돈다.
 - **지금 대상**(`core/runner/jobs.json` `home_first: true`): `chart-daily`·`radar-yf`. 고르는 기준 — 비밀값이 없고, 서버에만 쌓인 캐시·자료 폴더(`/srv/…`, `$RUNNER_ROOT`)에 기대지 않는 무거운 작업만(예: `analyst-score`는 서버 이력 캐시로 채점하므로 뺌).
-- **배포(`deploy-site`)는 집에서 하지 않는다** — 12/19 11:15 전략실 공지(Cloudflare 열쇠를 집 PC에 두지 않음). `runjobs.py` `NEVER`로 막아 둠.
+- **서버 작업표의 배포(`deploy-site`)는 여기서 잡지 않는다** — `runjobs.py` `NEVER`. 집 배포는 아래 5단계의 따로 도는 바퀴(12/20 석스님 지시로 12/19 11:15 '열쇠를 집 PC에 두지 않음' 공지를 바꿈).
 - **서버 쪽**(`runner.py` `home_ask`·`home_check`): 차례가 오면 허브에 표시 `core/home/run/<작업>-<YYYYMMDDHHMM>.json`을 올리고 **잠금도 자리도 쥐지 않은 채** 다음 작업으로. 1분마다 다시 봐서 ① `done`이면 그 결과를 자기 기록으로(뒤잇기 작업도 그대로 이어짐) ② 집 선점이 살아 있으면 기다림 ③ 100초 안에 안 잡았거나·`home_failed`·선점 만료면 서버가 그대로 돈다.
 - **집 쪽**(`runjobs.py`): 표시(10분 안)를 `claim.py take runner-<작업>-<시각>`으로 잡아 한 번에 하나, 뒤에서. 서버와 같은 차례(사본 최신 → `skip_if` → cmd → 커밋·푸시)와 같은 환경 이름(`RUNNER_*`, 집은 `RUNNER_WHERE=home`). 사본은 `seoks-hq/src/`, 캐시는 `seoks-hq/cache`, 기록은 `seoks-hq/runner/<작업>.log`. 패키지는 `core/home/requirements.txt`(바뀌면 저절로 다시 깖).
 - **비밀값**: PC `seoks-hq/secrets.env`(허브에 없음)에서 그 작업 `env` 이름만 넘긴다. 이름이 빠져 있으면 잡지 않음(`skip-secret`). 지금 대상은 비밀값이 필요 없어 파일이 없어도 된다.
@@ -40,3 +40,11 @@
 - 2순위 PC는 `config.json` `second` 값을 덮어씀 — GPT·제미나이 일감만 동시 3건, 무거운 계산·서버 대용은 끔(쓰는 중인 PC가 느려지지 않게). 그 회사 CLI가 안 깔려 있으면 그 일감은 잡지 않음(`tasks.py` `able`).
 - 설치: PowerShell에 `irm https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/home/setup/setup.ps1 | iex` — 깃허브·ChatGPT 로그인 두 번만 사람 손. 파일은 사용자 폴더 `seoks-hq\`, 시작프로그램 `SeoksHomeWorker.vbs`. 멈추기 `seoks-hq\stop.txt`, 지우기는 그 둘을 지움. 윈도우에서 실제 설치는 아직 안 해 봄(12/20 05:35).
 - 진단은 `core/ops/home_worker_2.json`.
+
+## 5단계 — seoks.app 배포 3순위(12/20 석스님 07:18 "1순위 깃허브 액션 … 2,3순위는 이 PC나 AWS 서버 … 어디 하나 막히면 다른쪽이 뚫어주지")
+- 순서: ① Actions `.github/workflows/deploy-site.yml`(푸시·dispatch·10분 살피기) → ② 서버 `deploy-site`(꼬리표가 25분 넘게 다를 때) → ③ 집 PC(45분 넘게 다를 때). 모두 같은 꼬리표 `seoks.app/deploy-stamp.json`을 본다(`core/tools/deploy_standby.py`).
+- 집 쪽(`deploy.py`, `config.json` `deploy: true`·`deploy_grace_min: 45`): 10분마다 `deploy_standby.py due --tier home` → 1이면 `claim.py take deploy-home`(PC 둘이 겹치지 않게) → 뒤에서 원천 10곳을 `seoks-hq/deploysrc/`에 최신으로(Actions '원천 저장소 받기'와 같은 목록, 하나라도 못 받으면 올리지 않음) → `deploy_cf.py`(`RUNNER_WHERE=home`·`DEPLOY_BY=home`). 결과 `seoks-hq/deploy/result.json`·`deploy.log`, 작업실 한 줄(`who: home`).
+- 열쇠: PC `seoks-hq/secrets.env`의 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`가 있을 때만. 없으면 조용히 '열쇠 없음 — 3순위 대기만'(status·진단 `deploy_keys`). **넣을 토큰은 Cloudflare Pages 편집만 되는 좁은 토큰을 따로 만들어서**(석스님 몫 — 이름만 적음, 값은 어디에도 안 씀).
+- KEEP_SECRET: 서버가 이미 Pages에 넣었으므로 `seoks-hq/deploy/seoks/state/keep_secret.put`을 미리 둬서 덮지 않는다(Actions와 같음).
+- wrangler: 없으면 `npm i -g wrangler@4`를 하루 한 번 시도(node 있음). 진단 `wrangler` 칸에 버전.
+- 2순위 PC는 끔(`second.deploy: false`). 시험 `python3 core/home/test_deploy.py`(통과 10).

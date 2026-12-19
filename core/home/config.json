@@ -7,7 +7,8 @@
   "heavy": false,
   "runner": false,
   "tasks_max": 3,
-  "wait_s": 22
+  "wait_s": 22,
+  "deploy": false
  },
  "heavy": true,
  "tasks": true,
@@ -32,5 +33,8 @@
    ]
   ],
   "tz": "Asia/Seoul"
- }
+ },
+ "deploy": true,
+ "deploy_grace_min": 45,
+ "deploy_about": "석스님 12/20 07:18 배포 3중 길 — 1 Actions · 2 서버 25분 · 3 집 PC 45분(core/home/deploy.py). 열쇠(secrets.env CLOUDFLARE_*)가 없으면 대기만."
 }

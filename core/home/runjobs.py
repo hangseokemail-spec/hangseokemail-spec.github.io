@@ -4,7 +4,7 @@
 start(cfg, st, me): worker.py가 바퀴마다 — 서버가 올린 표시 core/home/run/<작업>-<시각>.json(10분 안) 중 하나를 claim.py로 잡아 뒤에서 돌린다(한 번에 하나).
 run <일감 파일>   : 서버 runner.py run_job과 같은 차례 — 사본 최신으로 → skip_if → cmd → 커밋·푸시 → 표시 파일에 done·where. 안 되면 home_failed(서버가 다음 바퀴에 돈다).
 작업 사본은 seoks-hq/src/<저장소>@<갈래>, 캐시는 seoks-hq/cache, 비밀값은 seoks-hq/secrets.env(그 작업 env에 적힌 이름만 넘김 — 없으면 안 잡음).
-배포(deploy-site)는 여기 넣지 않는다 — 열쇠를 집 PC에 두지 않기로 함(12/19 11:15 전략실 공지)."""
+서버 작업표의 배포(deploy-site)는 여기서 잡지 않는다(NEVER) — 집 배포는 따로 도는 3순위 바퀴 core/home/deploy.py(12/20 석스님, 12/19 11:15 공지를 바꿈)."""
 import datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
