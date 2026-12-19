@@ -3501,7 +3501,40 @@
      ],
      "message": "배포 뒤 레이더 API 확인 편지 {kst_date} {kst_hm}(서버 deploy-site)"
     }
-   ]
+   ],
+   "own_clone": "deploy",
+   "light_if": {
+    "big_busy_min": 20,
+    "stale_min": 60,
+    "free_mb": 900
+   },
+   "own_clone_why": "12/19 B(배포 4시간 멈춤 재발 막기): 허브를 배포만 쓰는 사본으로 — 긴 작업이 허브 저장소를 쥐어도 배포가 안 막힘. light_if = 큰 자리가 20분 넘게 막혔거나 마지막 성공이 60분 지났고 남은 메모리가 900MB 이상이면 작은 자리에서 돎(그동안 큰 자리는 200MB 이상 작업을 새로 시작 안 함)"
+  },
+  {
+   "name": "deploy-watch",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "4,14,24,34,44,54 * * * *"
+   ],
+   "late_ok_min": 10,
+   "cmd": [
+    "python3 core/tools/deploy_watch.py run --state \"$RUNNER_ROOT/state\" --hub ."
+   ],
+   "commit": {
+    "paths": [
+     "core/signal/hq/inbox"
+    ],
+    "message": "배포 멈춤 경보 {kst_date} {kst_hm}(서버 deploy-watch)"
+   },
+   "timeout_min": 3,
+   "nice": 15,
+   "where": "server",
+   "where_why": "서버 실행기 상태",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "12/19 전략실 일감(B): seoks.app 브리프·석코노미 공개판이 허브보다 30분 넘게 늦으면 hq 편지 급함 즉시(토큰 0)"
   },
   {
    "name": "signal-watch",
@@ -3836,7 +3869,8 @@
    "mem_src": "추정(git·표준 라이브러리)",
    "need_1201": "아니오",
    "note": "O-hq-뮤즈통로 ②(석스님 12/12 19:01 \"b로 가자\" — B 실행기 12/12): 허브 core/agents/muse/req/*.md → 비공개 hangseokemail-spec/agent-post muse/req/(처음이면 muse/req·out·README 만듦), agent-post muse/out/*.md → 허브 core/agents/muse/out/ + hq 편지 <시각>-muse-결과.md + agent_eval.jsonl(who muse, 분). 30시간 결과 없으면 -muse-막힘. 저장소가 없거나 토큰 범위 밖이면 state.json post=missing·hq 편지 한 번, 6시간마다 다시 봄. 깨움 메일은 state.json wake_pending을 지메일 연결 세션이 보냄(GMAIL_RULES.md). 할 일 없으면 skip_if(ls-remote 한 번)",
-   "late_ok_min": 4
+   "late_ok_min": 4,
+   "skip_if_pre": true
   },
   {
    "name": "grok-x-pull",
@@ -11198,7 +11232,8 @@
    "skip_if": "python3 -c \"import json,glob,os,sys; s=json.load(open('core/agents/gemchat/state.json')); r={os.path.basename(p)[:-3] for p in glob.glob('core/agents/gemchat/req/*.md')}; sys.exit(0 if r<=set(s.get('pushed',{})) else 1)\"",
    "skip_on": [
     "cron"
-   ]
+   ],
+   "skip_if_pre": true
   },
   {
    "lane": "signal",
@@ -14814,7 +14849,8 @@
    "where_why": "봇 토큰·드라이브 연결(rclone seoks-drive:)이 서버에만",
    "mem_mb": 50,
    "mem_src": "추정(표준 라이브러리 + rclone 토큰 새로 고침·시트 한 탭)",
-   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음"
+   "note": "2026-12-13 석스님 \"너희들끼리의 일처리 과정을 너가 텔레그램에 공유해줄 수도 있나? 이건 너가 무슨 역할을 맡든 상관없이?\" — 연합 모임 장부(드라이브 AI/연합 모임, 12/13 09:19 옮김) '대화' 탭의 새 줄을 텔레그램 「연합 작전 중계」 방으로. 2분마다 시트를 보고(보낼 것 없으면 기록 없이 건너뜀) 종류 막힘·끝남은 바로, 나머지는 30분마다 묶음. 보낸 줄은 서버 state/union_relay.json(줄 번호+내용 해시)에 표시. 키·비밀번호·계좌·보유 종목 꼴은 가림. 시트 읽기 Sheets API → 드라이브 API 파일 id 내보내기(xlsx, 석스님 계정 토큰 — 폴더를 옮겨도 안 끊김) → 마지막으로 폴더 경로 xlsx. 읽기 실패 시에도 상태 파일은 커밋하고 10분마다 다시 시도. 대장이 누구든 상관없이 돎. 방 번호는 union-relay-find가 찾음",
+   "skip_if_pre": true
   },
   {
    "name": "union-listen",
@@ -14950,7 +14986,8 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 몇 개·git)",
    "need_1201": "아니오",
-   "note": "2026-12-18 AI 작업실 배정 다리(석스님 10:02 \"뮤즈를 대장으로 정했어.. 뮤즈가 알아서 다른 친구들에게 롤을 정해서 일을 맡길 수\"): 대장이 아스트라·네온·뮤즈·그록이면 쪼개기 일감을 일감 통로로 바로, 대장 답·대화 탭 종류 '배정' 줄의 '배정: 이름 — 일'을 읽어 GPT·제미나이·뮤즈·그록 몫은 비공개 장부 지시서로(명령 다리 깨우기 줄 → 수신기가 공개용으로 다듬어 일감 통로에 — 석스님 결정 전 기본 private, WORKROOM_ROUTE=public이면 허브 req에 바로), 나머지는 연합 텔레그램 방 @이름표로. 자료는 자료 폴더 workroom/(잠금 뒤). 토큰 0"
+   "note": "2026-12-18 AI 작업실 배정 다리(석스님 10:02 \"뮤즈를 대장으로 정했어.. 뮤즈가 알아서 다른 친구들에게 롤을 정해서 일을 맡길 수\"): 대장이 아스트라·네온·뮤즈·그록이면 쪼개기 일감을 일감 통로로 바로, 대장 답·대화 탭 종류 '배정' 줄의 '배정: 이름 — 일'을 읽어 GPT·제미나이·뮤즈·그록 몫은 비공개 장부 지시서로(명령 다리 깨우기 줄 → 수신기가 공개용으로 다듬어 일감 통로에 — 석스님 결정 전 기본 private, WORKROOM_ROUTE=public이면 허브 req에 바로), 나머지는 연합 텔레그램 방 @이름표로. 자료는 자료 폴더 workroom/(잠금 뒤). 토큰 0",
+   "skip_if_pre": true
   },
   {
    "name": "workroom-state",
@@ -15731,6 +15768,23 @@
   }
  ],
  "server": {
+  "heavy_guard": {
+   "windows": [
+    {
+     "days": "2-6",
+     "from": "04:20",
+     "to": "08:45"
+    },
+    {
+     "days": "6",
+     "from": "07:00",
+     "to": "10:00"
+    }
+   ],
+   "max_min": 30,
+   "defer_to": "21:00",
+   "about": "12/19 전략실 일감(B): 아침 발행 창에 시작한 heavy 작업은 30분 넘으면 끊고 21:00 뒤로(chart-daily가 42분 큰 자리를 쥐어 배포가 4시간 섬) — runner.py heavy_cut"
+  },
   "about": "2GB 모드(주문 O-hq-15, 2026-11-29 선생님 '아마존 서버 2g로 업데이트 — 최대 메모리를 쓰는 타임이 몰리지 않게'; 예전 1GB 모드 O-hq-9). 큰 자리 하나(무거운 작업 포함 한 번에 하나) + 작은 자리 하나(mem_mb가 light_mb 아래인 가벼운 작업만 동시에). 메모리 한도는 root 도우미 seoks-memmode가 1분마다 seoks.slice에 건다(이 칸을 읽음).",
   "game_hours": [
    "00:00",

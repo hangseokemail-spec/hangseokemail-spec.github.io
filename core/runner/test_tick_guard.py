@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""실행기 멈춤 막기 시험(12/19) — 가짜 저장소·가짜 작업표로 tick을 실제로 돌린다. python3 core/runner/test_tick_guard.py → '통과 N' (네트워크 안 씀)"""
+import argparse, datetime as dt, fcntl, json, os, shutil, subprocess, sys, tempfile, threading, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import runner as R  # noqa: E402
+
+N = 0
+
+
+def ok(c, w):
+    global N
+    if not c:
+        raise SystemExit('실패: ' + w)
+    N += 1
+    print('  ✓', w)
+
+
+def sh(*a, cwd=None):
+    r = subprocess.run(a, cwd=cwd, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f'{a}: {r.stderr[-400:]}')
+    return r.stdout.strip()
+
+
+def main():
+    T = tempfile.mkdtemp(prefix='seoks-tick-')
+    for k in ('AUTHOR', 'COMMITTER'):
+        os.environ[f'GIT_{k}_NAME'], os.environ[f'GIT_{k}_EMAIL'] = 't', 't@t'
+    origin = lambda repo: os.path.join(T, 'origin', repo + '.git')
+    seeds = {}
+    for repo in (R.HUB_REPO, 'news'):
+        sh('git', 'init', '-q', '--bare', '-b', 'main', origin(repo))
+        s = seeds[repo] = os.path.join(T, 'seed', repo)
+        os.makedirs(os.path.join(s, 'site'))
+        sh('git', 'init', '-q', '-b', 'main', cwd=s)
+        sh('git', 'remote', 'add', 'origin', 'file://' + origin(repo), cwd=s)
+
+    def push(repo, path, body):
+        p = os.path.join(seeds[repo], path)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'w').write(body)
+        sh('git', 'add', '-A', cwd=seeds[repo])
+        sh('git', 'commit', '-qm', path, cwd=seeds[repo])
+        sh('git', 'push', '-q', 'origin', 'main', cwd=seeds[repo])
+    push(R.HUB_REPO, 'site/a.txt', '1')
+    push('news', 'site/n.txt', '1')
+    root = os.path.join(T, 'srv')
+    os.makedirs(os.path.join(root, 'state'))
+    sh('git', 'clone', '-q', '--depth', '1', 'file://' + origin(R.HUB_REPO), os.path.join(root, 'hub'))
+    R.repo_url = lambda repo: 'file://' + origin(repo)
+    jp = os.path.join(T, 'jobs.json')
+    mark = os.path.join(T, 'ran')
+    os.makedirs(mark)
+    ran = lambda n: len(open(os.path.join(mark, n)).read()) if os.path.exists(os.path.join(mark, n)) else 0
+    J = lambda n, **k: dict({'name': n, 'lane': 'main', 'mem_mb': 10, 'cmd': [f'printf x >> {mark}/{n}']}, **k)
+    server = {'light_mb': 100, 'heavy_mb': 200, 'morning': {'from': '06:00', 'to': '08:45', 'order': []},
+              'heavy_guard': {'windows': [{'days': '2-6', 'from': '04:20', 'to': '08:45'}], 'max_min': 0.05, 'defer_to': '21:00'}}
+
+    def table(*jobs, **srv):
+        json.dump({'lanes': ['main'], 'server': dict(server, **srv), 'jobs': list(jobs)}, open(jp, 'w'))
+    R.A = argparse.Namespace(root=root, jobs=jp, now=None, no_pull=False, no_push=False, secrets='/dev/null', branch=None, wait=False)
+    stale = lambda: os.path.exists(os.path.join(root, 'state', 'control.stamp')) and os.remove(os.path.join(root, 'state', 'control.stamp'))
+
+    def tick(lane='all'):
+        stale()
+        t = time.time()
+        R.tick(lane)
+        return time.time() - t
+    dep = J('deploy-site', mem_mb=200, watch=[{'paths': ['site/**']}, {'repo': 'news'}], own_clone='deploy', checkouts=[{'repo': 'news', 'link': '{tmp}/news'}],
+            cmd=[f'cp site/a.txt {mark}/seen; printf x >> {mark}/deploy-site'], light_if={'big_busy_min': 20, 'stale_min': 60, 'free_mb': 1})
+
+    # ① 감시로 배포 — 다른 작업이 허브 저장소 잠금을 쥐고 있어도
+    table(dep)
+    tick()
+    ok(ran('deploy-site') == 0, '처음 본 것은 기록만')
+    push(R.HUB_REPO, 'site/a.txt', '2')
+    hold = R.Lock(f'repo-{R.HUB_REPO}@main')
+    ok(hold.ok, '긴 작업 흉내: 허브 저장소 잠금 쥠')
+    tick()
+    ok(ran('deploy-site') == 1 and open(os.path.join(mark, 'seen')).read() == '2', '허브 잠금이 잡혀 있어도 배포가 최신으로 돎')
+    push('news', 'site/n.txt', '2')
+    tick()
+    ok(ran('deploy-site') == 2, '다른 저장소 감시도 그대로')
+    tick()
+    ok(ran('deploy-site') == 2, '바뀐 게 없으면 안 돎')
+    hold.release()
+
+    # ② 큰 자리가 막히면 작은 자리에서 — 메모리가 모자라면 기다림
+    push(R.HUB_REPO, 'site/a.txt', '3')
+    tick('light')
+    ok(ran('deploy-site') == 2, '큰 자리가 멀쩡하면 작은 자리는 배포를 안 함')
+    big = R.Lock('server')
+    sp = os.path.join(root, 'state', 'sched.json')
+    sc = json.load(open(sp))
+    sc['last_eval'] = (R.now_kst() - dt.timedelta(minutes=25)).isoformat()
+    json.dump(sc, open(sp, 'w'))
+    free, R.mem_free_mb = R.mem_free_mb, lambda: 0
+    tick('light')
+    ok(ran('deploy-site') == 2, '메모리가 모자라면 기다림')
+    R.mem_free_mb = free
+    tick('light')
+    ok(ran('deploy-site') == 3 and R.passing() is None, '큰 자리가 25분 막히면 작은 자리에서 배포')
+    big.release()
+    R.jdump({'job': 'deploy-site'}, os.path.join(root, 'state', 'light_pass.json'))
+    lk = R.Lock('job-deploy-site')
+    table(J('heavy1', mem_mb=300, cron=['* * * * *']), J('small', cron=['* * * * *']))
+    R.jdump({'init': '2026-01-01', 'jobs': {n: {'last_slot': '2026-01-01'} for n in ('heavy1', 'small')}}, os.path.join(root, 'state', 'state-main.json'))
+    tick()
+    ok(ran('heavy1') == 0 and ran('small') == 1, '작은 자리에서 배포가 도는 동안 무거운 작업은 안 겹침')
+    lk.release()
+    tick()
+    ok(ran('heavy1') == 1, '배포가 끝나면 돎')
+
+    # ③ 멈춘 작업 하나가 상태 잠금을 붙들지 않음
+    reset = lambda *ns: R.jdump({'init': '2026-01-01', 'jobs': {n: {'last_slot': '2026-01-01', 'watch': {'k': 1}} for n in ns}}, os.path.join(root, 'state', 'state-main.json'))
+    due, R.EVAL_HARD = R.due, 1
+
+    def stuck(lane, job, js, *a, **k):
+        if job['name'] == 'stuck':
+            js['watch'] = 'half'
+            subprocess.run(['sleep', '30'])
+        return due(lane, job, js, *a, **k)
+    R.due = stuck
+    table(J('stuck', cron=['* * * * *']), J('after1', cron=['* * * * *']))
+    reset('stuck', 'after1')
+    t = tick()
+    st = json.load(open(os.path.join(root, 'state', 'state-main.json')))
+    ok(ran('after1') == 1 and t < 12 and st['jobs']['stuck']['watch'] == {'k': 1}, f'멈춘 감시는 끊고 다음 작업으로({t:.0f}초), 기록은 원래대로')
+    R.due, R.EVAL_HARD = due, 45
+
+    # ④ 차례 보기가 길어지면 나머지는 다음 차례에 이어서
+    R.EVAL_SOFT, seen = 0.3, []
+
+    def slow(lane, job, js, *a, **k):
+        seen.append(job['name'])
+        time.sleep(0.2)
+        return None
+    R.due = slow
+    table(*[J(f'j{i}') for i in range(5)])
+    tick(); n1 = list(seen); tick()
+    ok(len(n1) < 5 and seen[len(n1)] == f'j{len(n1)}', f'끊긴 곳부터 이어 봄({n1} → {seen[len(n1)]}…)')
+    R.due, R.EVAL_SOFT = due, 120
+
+    # ⑤ 상태 잠금을 남이 쥐고 있으면 기다리다 넘김(끝없이 안 기다림)
+    L0 = R.Lock
+    R.Lock = lambda name, wait=False: L0(name, 1 if wait == 90 else wait)
+    s = L0('state')
+    t = tick()
+    ok(s.ok and t < 8, f'상태 잠금 대기 한도({t:.1f}초)')
+    s.release()
+    R.Lock = L0
+
+    # ⑥ 아침 창 heavy는 끊고 21시로
+    R.A.now = '2026-12-19T05:00:00+09:00'
+    table(J('chart-x', heavy=True, mem_mb=300, cron=['* * * * *'], cmd=['sleep 60']))
+    reset('chart-x')
+    t = tick()
+    p = json.load(open(os.path.join(root, 'state', 'state-main.json')))['jobs']['chart-x']
+    ok(t < 30 and p['pending']['not_before'].startswith('2026-12-19T21:00') and not p['fail_streak'], '아침 heavy는 끊고 21:00로 미룸(실패로 안 셈)')
+    R.SERVER.update(server)
+    at = lambda s: dt.datetime.fromisoformat(s + '+09:00')
+    ok(R.heavy_cut({'heavy': True}, at('2026-12-19T10:30')) is None and R.heavy_cut({}, at('2026-12-19T05:00')) is None, '창 밖·가벼운 작업은 그대로')
+    R.A.now = None
+
+    # ⑦ 끊긴 git이 남긴 잠금 파일
+    d = R.ensure_repo('main', R.HUB_REPO)
+    open(os.path.join(d, '.git', 'index.lock'), 'w').close()
+    R.ensure_repo('main', R.HUB_REPO)
+    ok(not os.path.exists(os.path.join(d, '.git', 'index.lock')), '남은 index.lock을 치우고 이어 감')
+    rec = [json.loads(l) for f in os.listdir(os.path.join(root, 'state', 'log')) for l in open(os.path.join(root, 'state', 'log', f))]
+    ok(any('cpu_s' in r for r in rec) and all(r['status'] == 'ok' for r in rec if r['job'] == 'deploy-site'), 'CPU 초 기록')
+    shutil.rmtree(T, ignore_errors=True)
+    print('통과', N)
+
+
+if __name__ == '__main__':
+    main()
