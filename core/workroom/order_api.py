@@ -346,6 +346,7 @@ def beat(L, body, ip=''):
     text = _clean(body.get('text'), 140)
     proj = _clean(body.get('project'), 40)
     res = _clean(body.get('result'), 300)
+    by = _clean(body.get('by') or body.get('asker') or body.get('from'), 40)   # 12/20 넘긴 동료(넘김 선)
     if not text:
         raise Reject('text(할 일 한 줄)가 비었음')
     if any(BEAT_BAD.search(x) for x in (text, proj, res)):
@@ -368,6 +369,8 @@ def beat(L, body, ip=''):
     rec = {'phase': 'beat', 'who': who, 'step': ph, 'state': state, 'kind': kind, 'task': text,
            'project': proj, 'result': res, 'at': now.isoformat(timespec='seconds'),
            'ttl_h': (0.5 if auto else 2) if ph != 'done' else 0.5, 'auto': auto, 'sid': sid}
+    if by:
+        rec['asker'] = by
     if model:
         rec['model'] = model
     if sid:   # 12/19 석스님 "클로드 A1, A2처럼" — 같은 프로젝트라도 세션마다 따로 한 줄(분신)
@@ -578,6 +581,8 @@ def _hub_live_beats():
                'task': task, 'project': str(d.get('project') or '')[:40], 'result': str(d.get('result') or '')[:300],
                'at': d.get('at'), 'ttl_h': d.get('ttl_h') or (0.5 if step == 'done' else 2), 'auto': False, 'sid': (d.get('sid') or sid)[-8:],
                'src': '허브 한 줄(live/' + os.path.basename(f) + ')'}
+        if d.get('asker'):
+            rec['asker'] = str(d['asker'])[:40]
         if d.get('model'):
             rec['model'] = _model(d['model'])
         out.append(rec)
@@ -600,7 +605,8 @@ def _beats_into(L, st, nowt):
         if age < 15 * 60:
             ev.append({'at': t.isoformat(timespec='minutes'), 'who': b['who'],
                        'text': {'start': '시작', 'doing': '진행', 'done': '끝냄', 'wait': '막힘'}.get(b.get('step'), '') + ' — '
-                       + ('[' + b['project'] + '] ' if b.get('project') else '') + b.get('task', '')})
+                       + ('[' + b['project'] + '] ' if b.get('project') else '') + b.get('task', '')
+                       + (' (← ' + b['asker'] + ')' if b.get('asker') else '')})
         # 12/19 점검 ③ 좀비 '진행' 줄: 시작만 남기고 끝을 안 남긴 세션(신호 수신기 등)이 24시간 내내 진행으로 남던 것.
         # 프로젝트 칸도 캐릭터처럼 무소식 시한(일 30분·막힘 60분)이 지나면 '끝(무소식)'으로 닫고, 오늘(KST) 줄만 센다.
         if b.get('project') and t.astimezone(KST).date() == nowt.astimezone(KST).date():
@@ -677,6 +683,8 @@ def _beats_into(L, st, nowt):
             m['project'] = b['project']
         m['model'] = b.get('model') or m.get('model') or ''
         m['sid'] = b.get('sid') or ''
+        if b.get('asker') and b['state'] != 'rest':
+            m['asker'] = b['asker']
         if also:
             m['also'] = also   # 한 계정이 동시에 하는 다른 일 — 화면은 일 하나에 한 줄씩
         if b.get('result'):

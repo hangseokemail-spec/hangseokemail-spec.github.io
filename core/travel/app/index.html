@@ -18,7 +18,7 @@
   --shadow:0 1px 1px rgba(30,29,26,.06),0 4px 10px rgba(30,29,26,.08),0 18px 40px rgba(30,29,26,.12);
   --ease:cubic-bezier(.22,1,.36,1);
   --serif:'Gowun Batang',serif; --sans:'Pretendard','Pretendard Variable',-apple-system,'Apple SD Gothic Neo',sans-serif; --pen:'Nanum Pen Script',cursive;
-  --panel:min(42vw,620px);
+  --panel:min(48vw,680px);
 }
 @media (prefers-color-scheme:dark){:root{
   --paper:#1C1E1E; --paper2:#242726; --ink:#EEE9DE; --ink2:#D2CCBF; --muted:#A39C8F; --line:#3A3D3B;
@@ -207,6 +207,74 @@ article.stop{padding:0;margin:0 0 6px;border:0;border-radius:18px;overflow:hidde
 .drv i{width:2px;height:22px;border-left:2px dashed var(--c)}
 .day>article.stop:not(:first-of-type){margin-top:0}
 .day article.stop+article.stop{margin-top:14px}
+/* ── 12/20 B v2 — Opus 안 A '필름 띠 + 지도 함께'(석스님 06:31 "시안 더 빠르게") ── */
+.hero{height:max(220px,30vh)}
+.hero img{transition:transform 12s linear}
+.hero::after{background:linear-gradient(180deg,rgba(0,0,0,.16) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
+.hero .ht h2{font:700 30px/1.25 var(--serif)}
+.hero .ht p{font-size:14px}
+.facts span{min-height:30px;background:rgba(255,255,255,.12)}
+.facts a.albtn{min-height:40px;margin-left:auto}
+.tabs{height:56px;padding:0 64px 0 14px;align-items:center;gap:10px;background:var(--paper2);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line);overflow:hidden}
+.tabs .mini{display:none;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
+.tabs .mini img,.tabs .mini i{width:36px;height:36px;border-radius:10px;object-fit:cover;flex:0 0 36px;background:linear-gradient(135deg,#274C3E,#2F6F8F)}
+.tabs .mini b{font:700 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+#pscroll.stuck .tabs .mini{display:flex}
+#panel .x{top:8px}
+.tabs .seg{flex:0 0 auto}
+.dayh{top:56px}
+.sec.rt{padding:20px 0 8px}
+.route{gap:12px;padding:4px 20px 14px;scroll-padding:0 20px}
+.rs{flex:0 0 150px}
+.rs .rp{width:150px;height:190px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.rs .no,.stop .sph .no{background:#D63B2F}
+.rs .no{left:8px;top:8px;width:30px;height:30px;font:800 13px/26px var(--sans)}
+.rs .rn{font-size:14px}.rs small{font-size:12px}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((var(--panel) - 52px)/4);gap:4px;margin:2px 20px 6px;border-radius:18px;overflow:hidden}
+.mosaic img,.mosaic .more2{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.mosaic img:first-child{grid-column:span 2;grid-row:span 2}
+.mosaic .more2{position:relative;padding:0;overflow:hidden}
+.mosaic .more2 span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,18,14,.55);color:#fff;font:700 15px/1.2 var(--sans)}
+.mosaic .more2 img{grid-column:auto;grid-row:auto}
+.story{background:#FBF6EC;border-left:3px solid #E07A3F;border-radius:4px 14px 14px 4px;padding:18px}
+.top3{display:flex;gap:10px}
+.top3 button{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:4px 2px;text-align:center}
+.top3 .tp{position:relative;width:56px;height:56px;border-radius:50%;overflow:hidden;border:3px solid #B08D2E;background:linear-gradient(135deg,#274C3E,#2F6F8F)}
+.top3 .tp img{width:100%;height:100%;object-fit:cover}
+.top3 .t1 .tp{border-color:#D8AE2E}.top3 .t2 .tp{border-color:#9EA4AB}.top3 .t3 .tp{border-color:#B9773F}
+.top3 .medal{height:22px;min-width:38px;font-size:12px!important}
+.top3 b{font:700 13px/1.3 var(--sans);color:var(--ink)}
+.fam.pills{display:flex;flex-wrap:wrap;gap:8px}
+.fam.pills .fm{padding:0;border-radius:22px;background:var(--paper2)}
+.fam.pills .fm .who{min-height:44px;margin:0;padding:0 14px;gap:8px;cursor:pointer}
+.fam.pills .fm .stars button{font-size:13px;min-width:0}
+.fam.pills .fm input,.fam.pills .fm .said{display:none}
+.fam.pills .fm .said.has{display:block;padding:0 14px 8px;margin:0;font:400 18px/1.2 var(--pen);color:var(--ink2)}
+.fam.pills .fm.open{flex:1 1 100%;border-radius:16px}
+.fam.pills .fm.open input{display:block;padding:0 14px 10px;width:100%;box-sizing:border-box}
+.fam.pills .fm.open .said{display:none}
+.actbar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;background:var(--paper2);border-top:1px solid var(--line);margin-top:6px}
+.actbar .btn{flex:1;justify-content:center;min-height:44px}
+.actbar .ib{flex:0 0 44px;width:44px;height:44px;padding:0;justify-content:center}
+.actbar .ib svg{width:20px;height:20px}
+.dayh{border-left:4px solid var(--c);border-bottom:0;padding-left:16px}
+.dayh b{font:700 24px/1 var(--serif);color:var(--ink)}
+.sph{aspect-ratio:16/10}
+article.stop{border-radius:18px}
+.stop .sph .no{width:34px;height:34px;font:800 15px/30px var(--sans)}
+.drv{justify-content:center;margin:2px 0 8px;padding:0;height:32px;gap:6px}
+.drv i{width:0;height:32px;border-left:2px dotted var(--line)}
+.drv i:last-child{display:block}
+.more3{margin-top:8px}
+.more3>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);font:700 18px/1 var(--sans);color:var(--ink2);cursor:pointer}
+.more3>summary::-webkit-details-marker{display:none}
+.more3[open]>summary{background:var(--ink);color:var(--paper)}
+.more3 .acts{margin-top:8px}
+@media (prefers-color-scheme:dark){.story{background:var(--paper2)}}
+@media (prefers-reduced-motion:reduce){.hero img,body.open .hero img{transition:none;transform:none}}
+@media (min-width:901px) and (max-width:1500px) and (orientation:landscape){body.open #tools{top:86px}}
+@media (max-width:900px),(orientation:portrait){.hero{height:230px}.rs{flex-basis:128px}.rs .rp{width:128px;height:160px}}
+@media (max-width:560px){.hero{height:210px}.tabs{padding-left:10px}.tabs .mini b{max-width:90px}.mosaic{margin:2px 12px 6px;grid-auto-rows:calc((100vw - 36px)/4)}.rs{flex-basis:112px}.rs .rp{width:112px;height:140px}.tabs button{padding:0 11px;font-size:13px}}
 @media (max-width:900px),(orientation:portrait){.hero{height:230px}.hero .ht h2{font-size:24px}.stamp{display:none}.dayh{top:58px}.sph{aspect-ratio:16/10}}
 @media (max-width:560px){.hero{height:210px}.hero .ht{left:18px;right:18px;bottom:14px}.dsec{padding:8px 12px 24px}.dayh{margin-left:-12px;margin-right:-12px;padding-left:16px}.route{padding-left:18px;padding-right:18px}.sec.rt h3{padding:0 18px}.rs{flex-basis:96px}.rs .rp{width:96px;height:96px}.acts .agl{width:100%}.acts .sp{display:none}}
 
@@ -501,7 +569,8 @@ const fmtD=d=>{const [y,m,dd]=d.split('-');return `${y}. ${+m}. ${+dd}`};
 const allStops=t=>t.days.flatMap(d=>d.stops.map(s=>({...s,day:d.n})));
 /* 12/20 B — 석스님 "번호를 줄려면 다 다른 번호": 번호 = 그 여행에서 간 순서(1일차부터 끝까지 이어서, 겹치지 않음, 지도 핀 = 카드) */
 const seqT=t=>{const m=new Map();let n=0;for(const d of t.days)for(const s of d.stops)m.set(s.id,++n);return m};
-const placeName=s=>s.name||(s.time?s.time+' 무렵':'사진 찍은 곳');
+const hm=t=>{const [h]=String(t).split(':').map(Number);return isFinite(h)?(h<12?'오전 ':'오후 ')+((h%12)||12)+'시':t};
+const placeName=s=>s.name||(s.time?hm(s.time)+' 무렵':'사진 찍은 곳');
 const noteOf=id=>S.notes[id]||(S.notes[id]={reviews:{},again:{},costs:[],moved:{},extra:{}});
 const llOf=(t,s)=>(noteOf(t.id).moved[s.id])||s.ll;
 /* 카카오맵 큰 화면(travel.seoks.app/map) — 핀은 주소 # 뒤에만 실려 서버로 가지 않는다 */
@@ -576,11 +645,11 @@ function openTrip(id,tab='over',stopId=null){
   const t=tripById(id);if(!t)return;cur=t;curTab=tab;closeSheet(true);
   document.body.classList.add('open');renderCard(stopId);
   const pts=allStops(t).map(s=>llOf(t,s));
-  setTimeout(()=>{map.invalidateSize();
+  setTimeout(()=>{map.invalidateSize({pan:false});
     if(stopId){const s=allStops(t).find(x=>x.id===stopId);map.flyTo(llOf(t,s),12.5,{duration:.9})}
-    else if(pts.length>1)map.flyToBounds(L.latLngBounds(pts),{padding:[60,60],duration:1,maxZoom:11});
+    else if(pts.length>1)map.flyToBounds(L.latLngBounds(pts),{paddingTopLeft:[60,150],paddingBottomRight:[60,60],duration:1,maxZoom:11});
     else map.flyTo(pts[0]||t.anchor,10,{duration:1});
-  },430);
+  },460);
 }
 function closeTrip(){document.body.classList.remove('open');cur=null;declutter();setTimeout(()=>map.invalidateSize(),430)}
 $('#panel .x').onclick=closeTrip;
@@ -595,8 +664,9 @@ function renderCard(stopId){
    <div class="ht"><small>${esc(t.tag||'')}</small><h2>${esc(t.title)}</h2><p>${t.start===t.end?fmtD(t.start):fmtD(t.start)+' – '+fmtD(t.end)} · ${esc(t.region||'')}</p>
     <div class="facts"><span>${spanOf(t)}</span><span>${N}곳</span>${cnt?`<span>사진 ${cnt}장</span>`:''}${t.album?`<a class="albtn" target="_blank" rel="noopener" href="${esc(t.album)}">앨범에서 사진 보기${t.count?` · ${t.count}장`:''}</a>`:''}</div></div></div>`;
   const tabs=[['over','한눈에'],['days','날짜별'],['know','다음에 알아 둘 것']].concat(t.video?[['film','영상']]:[]);
-  $('#pscroll').innerHTML=head+`<div class="tabs"><div class="seg">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===curTab?'on':''}">${l}</button>`).join('')}</div></div><div id="tabbody"></div>`;
+  $('#pscroll').innerHTML=head+`<div class="tabs"><span class="mini">${cover?`<img class="lk" src="${esc(cover)}" alt="">`:'<i></i>'}<b>${esc(t.title)}</b></span><div class="seg">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===curTab?'on':''}">${l}</button>`).join('')}</div></div><div id="tabbody"></div>`;
   $$('.tabs button').forEach(b=>b.onclick=()=>{curTab=b.dataset.tab;$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));renderTab();$('#pscroll').scrollTo({top:$('.hero').offsetHeight,behavior:'smooth'})});
+  const sc=$('#pscroll'),hh=$('.hero').offsetHeight;sc.classList.remove('stuck');sc.onscroll=()=>sc.classList.toggle('stuck',sc.scrollTop>=hh-2);
   renderTab(stopId);
 }
 function starsHtml(v,key){let h='<span class="stars">';for(let i=1;i<=5;i++)h+=key?`<button data-star="${key}" data-v="${i}" class="${i<=Math.round(v||0)?'on':''}" aria-label="${i}점">★</button>`:`<span style="color:${i<=Math.floor(v||0)?'#D9A21B':i-.5<=v?'#e7c86a':'#cfc6b0'}">★</span>`;return h+'</span>'}
@@ -605,16 +675,18 @@ function renderTab(stopId){
   if(curTab==='over'){
     const ph=photosOf(t),SQ=seqT(t);
     /* 12/18 석스님 "사진의 느낌이 크면 좋겠는데.. 지금은 약간 블로그 스러워서" — 사진 벽을 맨 위에, 글은 세 줄만 보이고 펼치기 */
-    h+=`${ph.length?`<div class="wall"><div class="grid lk">${ph.slice(0,22).map((p,i)=>`<img src="${esc(p.src)}" data-lb="${i}" alt="${esc(p.name)}" loading="lazy">`).join('')}</div></div>`:''}
-     <div class="sec rt"><h3>간 순서</h3><div class="route">${t.days.map(d=>d.stops.map((s,k)=>{const f=(s.ph||[])[0];const src=f?(f.includes('/')?f:P(f)):'';
+    const MX=13,more=ph.length>MX&&!t._allph,shown=more?ph.slice(0,MX-1):ph;
+    const srcOf=s=>{const f=(s.ph||[])[0];return f?(f.includes('/')?f:P(f)):''};
+    h+=`<div class="sec rt"><h3>간 순서</h3><div class="route">${t.days.map(d=>d.stops.map((s,k)=>{const src=srcOf(s);
        return `<button class="rs" data-go="${s.id}" style="--c:${DAYC[(d.n-1)%DAYC.length]}"><span class="rp lk">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:''}</span><b class="no">${SQ.get(s.id)}</b><span class="rn">${esc(placeName(s))}</span><small>${d.n}일차</small></button>`}).join('')).join('')}</div></div>
-     <div class="sec" style="padding-top:4px"><div class="story fold"><p class="lead">${esc(t.intro||'')}</p><button class="more" data-more>이야기 펼치기</button></div>${t.dateNote?`<p class="note">${esc(t.dateNote)}</p>`:''}
+     ${ph.length?`<div class="wall"><div class="mosaic lk">${shown.map((p,i)=>`<img src="${esc(p.src)}" data-lb="${i}" alt="${esc(p.name)}" loading="lazy">`).join('')}${more?`<button class="more2" data-allph aria-label="사진 ${ph.length-MX+1}장 더 보기"><img src="${esc(ph[MX-1].src)}" alt=""><span>사진 ${ph.length-MX+1}장 더</span></button>`:''}</div></div>`:''}
+     <div class="sec" style="padding-top:8px"><div class="story fold"><p class="lead">${esc(t.intro||'')}</p><button class="more" data-more>이야기 펼치기</button></div>${t.dateNote?`<p class="note">${esc(t.dateNote)}</p>`:''}
       ${ph.length?`<p class="note">사진 ${ph.length}장 · 누르면 크게 보입니다</p>`:''}
       <div class="lockmsg">사진은 가려 두었습니다. 위 가리기 단추를 길게 누르면 다시 보입니다.</div></div>
-     ${t.kidTop&&t.kidTop.length?`<div class="sec" style="padding-top:0"><h3>큰아이가 꼽은 TOP 3</h3><ol class="rank">${t.kidTop.map((id,i)=>{const s=allStops(t).find(x=>x.id===id);return s?`<li><i class="medal m${i+1}">${i+1}위</i><span>${esc(placeName(s))}</span><small>${s.day}일차</small></li>`:''}).join('')}</ol></div>`:''}
-     <div class="sec" style="padding-top:0"><h3>식구마다 한 줄</h3><div class="fam">${MEMBERS.map(m=>{const r=(n.reviews.trip||{})[m.id]||{};return `<div class="fm"><div class="who"><b>${m.name}</b>${starsHtml(r.s,'trip:'+m.id)}</div><input data-rev="trip:${m.id}" value="${esc(r.t||'')}" placeholder="여기에 한 줄"></div>`}).join('')}</div></div>
+     ${t.kidTop&&t.kidTop.length?`<div class="sec" style="padding-top:0"><h3>큰아이가 꼽은 TOP 3</h3><div class="top3">${t.kidTop.map((id,i)=>{const s=allStops(t).find(x=>x.id===id);if(!s)return '';const src=srcOf(s);return `<button class="t${i+1}" data-go="${s.id}"><span class="tp lk">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:''}</span><i class="medal m${i+1}">${i+1}위</i><b>${esc(placeName(s))}</b></button>`}).join('')}</div></div>`:''}
+     <div class="sec" style="padding-top:0"><h3>식구마다 한 줄</h3><div class="fam pills">${MEMBERS.map(m=>{const r=(n.reviews.trip||{})[m.id]||{};return `<div class="fm"><div class="who" data-fmo><b>${m.name}</b>${starsHtml(r.s,'trip:'+m.id)}</div><p class="said ${r.t?'has':''}">${esc(r.t||'')}</p><input data-rev="trip:${m.id}" value="${esc(r.t||'')}" placeholder="여기에 한 줄"></div>`}).join('')}</div></div>
      ${t.regret?`<div class="sec" style="padding-top:0"><h3>아쉬웠던 것</h3><p class="lead">${esc(t.regret)}</p></div>`:''}
-     <div class="sec" style="padding-top:0"><div class="chips">${t.days.length>1||allStops(t).length>1?`<button class="btn" data-replay>지도에서 길 따라가기</button>`:''}<button class="btn ghost" data-fit>이 여행 전체 보기</button><a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(kmUrl(t.title,allStops(t).map(s=>[s.name||placeName(s),...llOf(t,s)])))}">카카오맵으로 크게 보기</a></div></div>`;
+     <div class="actbar">${t.days.length>1||allStops(t).length>1?`<button class="btn" data-replay>지도에서 길 따라가기</button>`:''}<button class="btn ghost ib" data-fit aria-label="이 여행 전체 보기" title="이 여행 전체 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><a class="btn ghost ib" style="text-decoration:none" target="_blank" rel="noopener" aria-label="카카오맵으로 크게 보기" title="카카오맵으로 크게 보기" href="${esc(kmUrl(t.title,allStops(t).map(s=>[s.name||placeName(s),...llOf(t,s)])))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></a></div>`;
   }
   if(curTab==='days'){
     const SQ=seqT(t);
@@ -622,7 +694,7 @@ function renderTab(stopId){
     for(const d of t.days){const c=DAYC[(d.n-1)%DAYC.length];
       h+=`<div class="day" style="--c:${c}"><div class="dayh"><b>${d.n}일차</b><span>${esc(d.title||'')}</span><em>${fmtD(d.date)}${d.w?' ('+d.w+')':''}</em></div>`;
       d.stops.forEach((s,k)=>{const ag=(n.again[s.id]||[]);const r=n.reviews[s.id]||{};const ps=(s.ph||[]).map(f=>f.includes('/')?f:P(f));
-        if(s.drive)h+=`<div class="drv"><i></i>차로 ${s.drive}분</div>`;
+        if(s.drive)h+=`<div class="drv"><i></i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M3 16h18M7 19.5a1.5 1.5 0 1 0 0-.01M17 19.5a1.5 1.5 0 1 0 0-.01"/></svg>차로 ${s.drive}분<i></i></div>`;
         h+=`<article class="stop" id="st-${s.id}">
          <div class="sph ${ps.length>1?'many':''} ${ps.length?'':'none'}">${ps.length?`<div class="ph lk">${ps.map(src=>`<img src="${esc(src)}" alt="${esc(placeName(s))}" loading="lazy">`).join('')}</div>`:''}
           <b class="no">${SQ.get(s.id)}</b>${ps.length>1?`<span class="pc">${ps.length}장</span>`:''}
@@ -631,8 +703,8 @@ function renderTab(stopId){
           ${s.stars?`<div class="sst">${starsHtml(s.stars)} <span class="note">${s.stars}점</span></div>`:''}
           ${s.rv?`<p class="rv">${esc(s.rv)}</p>`:''}
           ${s.tips&&s.tips.length?`<div class="tips">${s.tips.map(x=>`<span class="tip">${esc(x)}</span>`).join('')}</div>`:''}
-          <div class="acts"><span class="agl">또 갈래</span>${MEMBERS.map(m=>`<button class="again ${ag.includes(m.id)?'on':''}" data-again="${s.id}:${m.id}" aria-label="${m.name} 또 갈래">${m.name}</button>`).join('')}<span class="sp"></span><a class="again ic" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(s.name||placeName(s))},${llOf(t,s)[0]},${llOf(t,s)[1]}">길찾기</a><button class="again ic" data-move="${s.id}">핀 고치기</button>${String(t.id).startsWith('u')?`<button class="again ic" data-rename="${s.id}">이름 바꾸기</button>`:''}</div>
-          <input class="mine" data-rev="${s.id}:mine" value="${esc((r.mine||{}).t||'')}" placeholder="이곳에 남기고 싶은 말">
+          <div class="acts"><span class="agl">또 갈래</span>${MEMBERS.map(m=>`<button class="again ${ag.includes(m.id)?'on':''}" data-again="${s.id}:${m.id}" aria-label="${m.name} 또 갈래">${m.name}</button>`).join('')}</div><details class="more3"><summary aria-label="더 보기">⋯</summary><div class="acts"><a class="again ic" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(s.name||placeName(s))},${llOf(t,s)[0]},${llOf(t,s)[1]}">길찾기</a><button class="again ic" data-move="${s.id}">핀 고치기</button>${String(t.id).startsWith('u')?`<button class="again ic" data-rename="${s.id}">이름 바꾸기</button>`:''}</div>
+          <input class="mine" data-rev="${s.id}:mine" value="${esc((r.mine||{}).t||'')}" placeholder="이곳에 남기고 싶은 말"></details>
          </div></article>`});
       h+=`</div>`}
     h+=`</div>`;
@@ -666,6 +738,9 @@ function bindTab(){
   const ta=$('#tabbody [data-extra]');if(ta)ta.onchange=()=>{n.extra.memo=ta.value;saveNote(t.id)};
   const mo=$('#tabbody [data-more]');if(mo)mo.onclick=()=>{const st=mo.closest('.story');st.classList.toggle('fold');mo.textContent=st.classList.contains('fold')?'이야기 펼치기':'접기'};
   $$('#tabbody [data-go]').forEach(e=>e.onclick=()=>{curTab='days';$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='days'));renderTab(e.dataset.go);const s=allStops(t).find(x=>x.id===e.dataset.go);s&&map.flyTo(llOf(t,s),12.5,{duration:.9})});
+  const ap=$('#tabbody [data-allph]');if(ap)ap.onclick=()=>{t._allph=1;renderTab()};
+  $$('#tabbody [data-fmo]').forEach(w=>w.onclick=e=>{if(e.target.closest('[data-star]'))return;const fm=w.closest('.fm');fm.classList.toggle('open');const i=$('input',fm);if(fm.classList.contains('open'))i.focus()});
+  $$('#tabbody .fam.pills input').forEach(i=>i.addEventListener('change',()=>{const p=i.previousElementSibling;p.textContent=i.value.trim();p.classList.toggle('has',!!i.value.trim())}));
   const rp=$('#tabbody [data-replay]');if(rp)rp.onclick=()=>replay(t);
   const ft=$('#tabbody [data-fit]');if(ft)ft.onclick=()=>map.flyToBounds(L.latLngBounds(allStops(t).map(s=>llOf(t,s))),{padding:[60,60],duration:1});
 }

@@ -10,6 +10,7 @@
   python3 core/workroom/beat.py <계정 id> wait  "막힌 까닭" [--push]
   --sid <세션 짧은 글자 8자>  같은 계정의 동시 세션(분신 A1·A2)마다 따로 live/<id>-<sid>.json에 씀(12/19 — 없으면 옛 live/<id>.json 하나)
   --model <모델 이름>         화면 사람 칸에 '오퍼스/페이블 B'처럼 보이게
+  --by <시킨 동료>            남의 일을 대신 적을 때(지휘 메일·일감을 보낸 쪽이 받는 쪽 이름으로 start) — 넘김 선이 그려짐(12/20)
 
 계정 id: lead(대장 듀엣 A) ca(클로드 A) bd(듀엣 B) cb(클로드 B) astra gem muse pickle grok dot vooy
 쓰는 곳: 허브 core/workroom/live/<id>.json(공개 저장소 — 할 일 한 줄만, 키·비밀번호·보유 종목·비중은 쓰지 않는다).
@@ -34,6 +35,7 @@ def main():
     ap.add_argument('who'); ap.add_argument('phase', choices=sorted(STATE)); ap.add_argument('text')
     for k in ('project', 'kind', 'ask', 'repo', 'files', 'result', 'model'):
         ap.add_argument('--' + k)
+    ap.add_argument('--by', default='', help='이 일을 시킨(넘긴) 동료 — 화면에 넘김 선·"← 누구"로 보임(12/20)')
     ap.add_argument('--sid', default='')
     ap.add_argument('--hub', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
     ap.add_argument('--push', action='store_true')
@@ -61,6 +63,10 @@ def main():
     for k in ('project', 'kind', 'ask', 'repo', 'result', 'model'):
         if getattr(a, k):
             rec[k] = getattr(a, k)[:1200]
+    if a.by:
+        rec['asker'] = a.by.strip()[:40]
+    elif a.phase == 'doing' and old.get('asker'):
+        rec['asker'] = old['asker']
     if a.files:
         rec['files'] = [f.strip()[:80] for f in a.files.split(',') if f.strip()][:6]
     os.makedirs(os.path.dirname(p), exist_ok=True)

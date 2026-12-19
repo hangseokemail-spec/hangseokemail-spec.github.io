@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T06:46:44+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 추억 영상 대본 — 제미나이 채팅으로 보냄, 08:00 받기",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "51zw57",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
