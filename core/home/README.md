@@ -34,3 +34,9 @@
 - **새로 넣을 때**: 작업표에 `home_first: true` → 리눅스 전용 경로·명령이 없는지 보고 → 켜지는 창에 표시를 한 장 올려 확인. 빼려면 그 줄을 지운다.
 - **시험**: `python3 core/home/test_runjobs.py`(진짜 runner.py와 맞물림, 통과 12).
 - 작업실 한 줄: 5분에 한 번 `who: home`으로 보낸다 — 작업실 쪽이 이 이름을 받기 전까지는 조용히 버려진다(판단에는 안 씀).
+
+## 4단계 — 두 번째 PC(2순위, 12/20 05:2x 석스님 "다른 pc 1순위, 이거 2순위, 3순위는 기존대로 서버")
+- 순서: ① `config.json` `primary`(집 PC `home-desktop-knu9eat`) → ② 그 밖의 PC(22초 뒤, 안 잡힌 새 일감·12분 넘게 밀린 일감) → ③ 서버(예전 그대로 55초 뒤). 선점이 하나뿐이라 둘이 같은 일감을 하지 않는다.
+- 2순위 PC는 `config.json` `second` 값을 덮어씀 — GPT·제미나이 일감만 동시 3건, 무거운 계산·서버 대용은 끔(쓰는 중인 PC가 느려지지 않게). 그 회사 CLI가 안 깔려 있으면 그 일감은 잡지 않음(`tasks.py` `able`).
+- 설치: PowerShell에 `irm https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/home/setup/setup.ps1 | iex` — 깃허브·ChatGPT 로그인 두 번만 사람 손. 파일은 사용자 폴더 `seoks-hq\`, 시작프로그램 `SeoksHomeWorker.vbs`. 멈추기 `seoks-hq\stop.txt`, 지우기는 그 둘을 지움. 윈도우에서 실제 설치는 아직 안 해 봄(12/20 05:35).
+- 진단은 `core/ops/home_worker_2.json`.
