@@ -1,0 +1,14 @@
+{
+ "id": "20261219-council-ports-2026w52-muse",
+ "to": "muse",
+ "title": "추천 포트 협의체 2026-W52 — 뮤즈 센티·현장",
+ "model": null,
+ "route": "muse",
+ "note": null,
+ "kind": "council",
+ "started": "2026-12-20T00:59:46+09:00",
+ "finished": "2026-12-20T00:59:46+09:00",
+ "error": "뮤즈 우편함으로 넘김(일감 m-20261219-council-ports-2026w52-muse) — 결과는 core/agents/muse/out",
+ "tries": 2,
+ "muse": "m-20261219-council-ports-2026w52-muse"
+}
