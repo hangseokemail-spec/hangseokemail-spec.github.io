@@ -3,7 +3,8 @@
  "heavy": true,
  "tasks": true,
  "runner": true,
- "poll_s": 30,
+ "poll_s": 20,
+ "tasks_max": 5,
  "heavy_skip": [
   "selftest"
  ],

@@ -151,7 +151,7 @@ print(json.dumps({'status': 'SUCCESS', 'response': json.dumps({'len': len(p), 't
     o = sh(sys.executable, '-c', code_srv, cwd=srv, env=dict(env, RUNNER_JOB='agent-tasks'))
     last = o[o.rindex('남음'):]
     s = json.loads(last.split('잠')[1])
-    ok(len(s) == 1 and 30 < s[0] <= 50 and 't5-새것.gpt' in last and 't4-실패.gpt' in last, '새 일감 50초까지 기다림·만료 선점은 서버가: ' + o)
+    ok(len(s) == 1 and 30 < s[0] <= 55 and 't5-새것.gpt' in last and 't4-실패.gpt' in last, '새 일감 50초까지 기다림·만료 선점은 서버가: ' + o)
     shutil.rmtree(T, ignore_errors=True)
     print('통과', N)
 

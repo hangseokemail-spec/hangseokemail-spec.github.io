@@ -1059,9 +1059,9 @@ def _run_one(who, fn, req, tmo):
 
 
 # ───────────── 집 PC 먼저(core/home/README.md 2단계, 12/19 석스님) ─────────────
-HOME_PICK_S = 35   # 집 일꾼은 req 커밋 뒤 이 안에서만 잡는다
+HOME_PICK_S = 40   # 집 일꾼은 req 커밋 뒤 이 안에서만 잡는다
 HOME_LATE_S = 600  # 이만큼 지나도 결과가 없으면 서버가 밀린 것 — 집이 목록 뒤에서부터 비운다(서버는 앞에서부터)
-HOME_WAIT_S = 50   # 서버는 req 커밋 뒤 이때까지 집 선점을 기다린다(실행 한 번에 한 번)
+HOME_WAIT_S = 55   # 서버는 req 커밋 뒤 이때까지 집 선점을 기다린다(실행 한 번에 한 번)
 HOME_DIR = os.path.join(ROOT, 'core', 'home')
 
 
@@ -1131,8 +1131,8 @@ def home_took(req, who):
 
 
 def home_wait(items):
-    """서버 짝: 집이 맡을 수 있는 새 일감이면 커밋 뒤 50초까지 한 번 기다렸다가 원격을 다시 받아, 집이 잡은(또는 이미 끝낸) 쪽을 뺀다.
-    집 PC가 꺼져 있으면 선점이 없으니 50초 늦게 예전처럼. 아침 발행 일감만 있으면 기다리지 않는다."""
+    """서버 짝: 집이 맡을 수 있는 새 일감이면 커밋 뒤 55초까지 한 번 기다렸다가 원격을 다시 받아, 집이 잡은(또는 이미 끝낸) 쪽을 뺀다.
+    집 PC가 꺼져 있으면 선점이 없으니 55초 늦게 예전처럼. 아침 발행 일감만 있으면 기다리지 않는다."""
     if not os.environ.get('RUNNER_JOB') or not home_on() or not any(home_ok(r, w) for r, w in items):
         return items
     first = {(r['id'], w) for r, w in items}
