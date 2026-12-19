@@ -8,6 +8,9 @@ board.json `agents.b-duet.routine`(계정 B 듀엣 루틴 「지휘 편지 확�
   · 401·403·404·400이면 다시 부르지 않고 허브 core/signal/hq/inbox/ 에 실패 편지(편지 이름·내용 없이 — 공개 허브라서).
   · outbox/<id>.md 가 이미 있거나 상태가 새편지가 아니면 부르지 않는다.
 편지 내용은 출력·기록하지 않는다(경로·상태만). 토큰 값도 마찬가지.
+  · 12/20 보고길 덧붙임(ai-link): 루틴 번호·토큰이 없거나 4xx(12/12부터 401)면 3시간 정기를 기다리지 않고
+    허브 core/b/inbox/ 에 '대신 줍기' 일감 한 장(편지 이름·내용 없이 장 수만) → 같은 signal-watch가 다음 차례에
+    B 즉시 루틴(SIG_TOKEN_b, 살아 있음)을 깨운다. B 즉시는 장부를 붙여 새편지를 b-duet 규칙대로 처리. 상태 줄(가져감)로 겹침을 막는다.
 """
 import datetime as dt, glob, json, os, re
 
@@ -66,11 +69,30 @@ def _book(state):
     return os.path.join(state, 'command_fired.json')
 
 
-def todo(ledger, state):
-    """idle용: 부를 편지가 있고 토큰·루틴이 있으면 True."""
-    rid, tname = _cfg(ledger) if ledger else ('', '')
-    if not rid or not _token(tname):
+def _handoff(hub, now, n, why, say):
+    """b-duet 루틴을 못 깨울 때 B 즉시 일감으로 넘김(공개 허브 — 편지 이름·내용 없이 장 수·까닭만)."""
+    if not hub:
         return False
+    p = os.path.join(hub, 'core', 'b', 'inbox', f'{now:%Y%m%d-%H%M}-b듀엣편지-대신줍기.md')
+    if os.path.exists(p):
+        return True
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w', encoding='utf-8').write(
+        '# b-duet 지휘 편지 대신 줍기(서버 signal-watch 자동)\n'
+        '- 보낸 곳: 서버 signal-watch(command_watch.py)\n- 할 때: 바로\n- 급함: 즉시\n'
+        '- 실행: B만(비공개 장부 seoks-ledger를 add_repo로 붙일 수 있는 즉시 회차)\n- 모델: work\n- 상한: 계정 B 사용량 약 3% 안\n'
+        '- 결과 둘 곳: 장부 command/b-duet/outbox/<id>.md(b-duet 규칙 그대로) · 허브엔 장 수·상태만\n'
+        f'- 할 일: 장부 command/b-duet/inbox/ 에 상태 \'새편지\' 편지 {n}장이 있는데 b-duet 루틴 「지휘 편지 확인」을 못 깨움({why}). '
+        '장부를 붙여 command/README.md·NOTICES.md 계정 B 듀엣 절대로 아직 \'새편지\'인 것만(이미 가져감·끝남이면 건너뜀) 상태를 \'가져감\'으로 바꾸고 처리, '
+        '결과를 outbox/<id>.md에. 작업실 한 줄은 curl이 403이면 `python3 core/workroom/beat.py cb start|done|wait "<할 일만>" --project "지휘 편지 확인" --push`.\n'
+        '- 지킬 것: 편지 이름·내용·종목·가족 내용을 허브(결과 편지 포함)에 쓰지 않음. 키·토큰 어디에도 안 씀.\n- 예약 만들기: 없음\n')
+    say(f'지휘 우편함: b-duet 못 깨움({why}) — B 즉시 일감으로 넘김 {n}장')
+    return True
+
+
+def todo(ledger, state):
+    """idle용: 아직 부르지도 넘기지도 않은 새편지가 있으면 True(토큰이 없어도 B 즉시로 넘기므로)."""
+    rid, tname = _cfg(ledger) if ledger else ('', '')
     seen = _jload(_book(state), {}) or {}
     return any(lid not in seen for _, lid in candidates(ledger))
 
@@ -89,11 +111,16 @@ def run(ledger, state, hub, now, fire, dry=False, say=print):
     new = [(fp, lid) for fp, lid in cands if lid not in seen]
     if not new:
         return
-    if not rid:
-        say(f'지휘 우편함: b-duet 새편지 {len(new)}장 — board.json 루틴 번호 없음, 부르지 않음')
-        return
-    if not tok:
-        say(f'지휘 우편함: b-duet 새편지 {len(new)}장 — {tname} 없음, 루틴 정기(3시간)가 가져감')
+    ids = [lid for _, lid in new]
+    at = now.isoformat(timespec='seconds')
+    if not rid or not tok:
+        why = 'board.json 루틴 번호 없음' if not rid else f'{tname} 없음'
+        if not dry and _handoff(hub, now, len(ids), why, say):
+            for lid in ids:
+                seen[lid] = {'at': at, 'result': 'handoff', 'why': why}
+            _save(bp, state, seen)
+        else:
+            say(f'지휘 우편함: b-duet 새편지 {len(new)}장 — {why}, 루틴 정기(3시간)가 가져감')
         return
     fired = [dt.datetime.fromisoformat(v['at']) for v in seen.values() if v.get('result') == 'fired' and v.get('at')]
     today = sum(1 for t in fired if t.date() == now.date())
@@ -104,7 +131,6 @@ def run(ledger, state, hub, now, fire, dry=False, say=print):
     if last and (now - last).total_seconds() < GAP_MIN * 60:
         say(f'지휘 우편함: {GAP_MIN}분 안에 이미 깨움 — 다음 차례에')
         return
-    ids = [lid for _, lid in new]
     text = ('[지휘 편지] seoks-ledger command/b-duet/inbox/ 에 상태 "새편지" 편지 %d장: %s\n'
             '지휘 규칙(command/README.md·NOTICES.md 계정 B 듀엣 절)대로 새편지만 가져가 처리하고 결과를 command/b-duet/outbox/<id>.md에 쓰세요.'
             % (len(ids), ', '.join('command/b-duet/inbox/%s.md' % i for i in ids)))[:4000]
@@ -114,16 +140,17 @@ def run(ledger, state, hub, now, fire, dry=False, say=print):
     code, d, _ = fire(rid, tok, text)
     if code in (500, 502, 503, 504, 0, 429):
         code, d, _ = fire(rid, tok, text)
-    at = now.isoformat(timespec='seconds')
     if 200 <= code < 300:
         for lid in ids:
             seen[lid] = {'at': at, 'result': 'fired', 'session': d.get('claude_code_session_url', '')}
         say(f'지휘 우편함: b-duet 루틴 깨움({len(ids)}장, 코드 {code})')
     elif code in (400, 401, 403, 404):
+        handed = _handoff(hub, now, len(ids), f'토큰 거절 코드 {code}', say)
         for lid in ids:
-            seen[lid] = {'at': at, 'result': 'failed', 'code': code}
-        say(f'지휘 우편함: b-duet 루틴 깨우기 실패 코드 {code} — 다시 부르지 않음, hq 편지')
-        if hub:
+            seen[lid] = {'at': at, 'result': 'handoff' if handed else 'failed', 'code': code}
+        say(f'지휘 우편함: b-duet 루틴 깨우기 실패 코드 {code} — 다시 부르지 않음, hq 편지(하루 한 번)')
+        today_fail = glob.glob(os.path.join(hub or '', 'core', 'signal', 'hq', 'inbox', f'{now:%Y%m%d}-*-지휘우편함-깨우기실패.md'))
+        if hub and not today_fail:
             p = os.path.join(hub, 'core', 'signal', 'hq', 'inbox', f'{now:%Y%m%d-%H%M}-지휘우편함-깨우기실패.md')
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, 'w', encoding='utf-8').write(
@@ -135,6 +162,10 @@ def run(ledger, state, hub, now, fire, dry=False, say=print):
     else:
         say(f'지휘 우편함: b-duet 루틴 깨우기 일시 실패 코드 {code} — 다음 차례에 다시')
         return
+    _save(bp, state, seen)
+
+
+def _save(bp, state, seen):
     os.makedirs(state, exist_ok=True)
     tmp = bp + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:

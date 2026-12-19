@@ -31,6 +31,8 @@ MAX_FIRE_PER_DAY = 15
 GAP_MIN = 3
 MAX_FIRE_TRY = 3
 MAX_TEXT = 3000
+HEART_H = 6          # 새 글이 없어도 이 시간마다 상태 장부를 새로 씀(살아 있음 표시)
+ERR_RETRY_MIN = 30   # 읽기 오류가 이어지면 이 간격으로 다시 기록
 BOT_HEADS = re.compile(r'^(받음 · |연합 작전 중계|\[(막힘|끝남)[^\]]*\] 연합 작전 중계)')   # 우리 봇이 올리는 글 머리(남의 글 수에서 뺌)
 SHEET_ID = '13Hq0vwWtvsoqsFElVA7ZoOoLzJBCp65gxJd7wpnpCOQ'
 SHEET_URL = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit'
@@ -293,15 +295,27 @@ def cmd_idle(a):
     st = load(os.path.join(a.state, 'union_listen.json'))
     if st.get('pending') and st.get('tries', 0) < MAX_FIRE_TRY:
         return 1
+    # 12/20 보고길 덧붙임(ai-link): 12/13 자리 잡은 뒤 새 글이 없으면 상태 장부가 한 번도 안 바뀌어 '끊김'과 '조용함'을 가를 수 없었다.
+    #   → HEART_H시간마다 한 번은 본 작업을 돌려 listen_status.json의 at·checked_at을 새로 쓴다(새 글이 없어도).
+    #   → 읽기 오류가 err_at 뒤 ERR_RETRY_MIN분 넘게 이어지면 다시 본 작업을 돌려 실패를 상태 장부에 남긴다(예전엔 err_at이 있으면 영영 건너뜀).
+    last = st.get('last_run') or st.get('started_at') or ''
+    try:
+        stale = (not last) or (now() - dt.datetime.fromisoformat(last)).total_seconds() > HEART_H * 3600
+    except ValueError:
+        stale = True
     try:
         _, msgs = get_new(a, st)
     except Exception as e:  # noqa: BLE001
         print('보기 실패 — 본 작업에서 기록:', relay().mask(str(e))[:160])
-        return 0 if st.get('err_at') else 1
+        try:
+            old = (now() - dt.datetime.fromisoformat(st['err_at'])).total_seconds() > ERR_RETRY_MIN * 60
+        except (KeyError, ValueError):
+            old = True
+        return 1 if (old or stale) else 0
     if not st.get('last_id'):
         return 1                      # 처음 한 번은 자리 잡기
     take, others = judge(msgs, st)
-    return 1 if (take or others) else 0
+    return 1 if (take or others or stale) else 0
 
 
 def cmd_run(a):
@@ -313,6 +327,7 @@ def cmd_run(a):
         st.pop('err_at', None)
     except Exception as e:  # noqa: BLE001
         st['err_at'] = status['at']
+        st['last_run'] = status['at']
         status['result'] = '방 읽기 실패: ' + relay().mask(str(e))[:200]
         save(sp, st)
         return finish(a, st, status)
@@ -351,6 +366,7 @@ def cmd_run(a):
     status['pending'] = len(st.get('pending', []))
     status['result'] = 'ok' if how in ('fired', 'none', 'gap', 'deferred', 'dry') else how
     st['last_run'] = status['at']
+    status['checked_at'] = status['at']
     if new_rels:
         st['taken_total'] = st.get('taken_total', 0) + len(new_rels)
         st['last_taken_at'] = status['at']

@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T08:29:34+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 보고길 덧붙임 끝 — B 듀엣 대신 깨우기·텔레그램 듣기 살아 있음 표시",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "01AmPJk9",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
