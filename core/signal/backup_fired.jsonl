@@ -135,3 +135,7 @@
 {"rel": "core/signal/hq/inbox/20261220-0740-b-결과.md", "at": "2026-12-20T07:47:35+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0742-b-결과.md", "at": "2026-12-20T07:47:35+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0752-b-결과.md", "at": "2026-12-20T07:56:53+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0652-b-결과.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0753-b-결과-자체발행.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0756-b-결과.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0757-b-결과.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
