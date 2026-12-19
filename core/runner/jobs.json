@@ -775,15 +775,24 @@
     "(cd chart/tools && python weekly.py code \"$RUNNER_CACHE/chart_px\")"
    ],
    "timeout_min": 60,
-   "commit": {
-    "paths": [
-     "chart/data",
-     "chart/db/grades.json",
-     "chart/db/reviews",
-     "chart/db/log"
-    ],
-    "message": "Picker: 주간 검토(코드만, AI 없음) {utc}"
-   },
+   "commit": [
+    {
+     "paths": [
+      "chart/data/h"
+     ],
+     "message": "Picker: 주봉·월봉 긴 기록(data/h) 주간 갱신 {utc}",
+     "theirs": true
+    },
+    {
+     "paths": [
+      "chart/data",
+      "chart/db/grades.json",
+      "chart/db/reviews",
+      "chart/db/log"
+     ],
+     "message": "Picker: 주간 검토(코드만, AI 없음) {utc}"
+    }
+   ],
    "not_during": [
     [
      "04:20",
@@ -8607,13 +8616,15 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 8,
    "cron": [
+    "25 7 * * 2-6",
+    "45 7 * * 2-6",
     "5 8 * * 2-6",
     "12 8 * * 2-6"
    ],
    "late_ok_min": 5,
    "cmd": [
     "python3 core/data/t40_ret.py || echo \"TOP40 수익률 못 만듦 — 화면은 hilo만(core/data/t40_ret.py)\"",
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
+    "SEOKS_DATA=\"$RUNNER_TMP/seoks/data\" LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
    ],
    "timeout_min": 5,
    "commit": {
@@ -8628,11 +8639,15 @@
    "where_why": "숫자 끼우기 검사가 서버 시세 풀을 읽음",
    "mem_mb": 90,
    "mem_src": "추정(풀 일봉 수십 종목)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀 · 12/9 08:13 편지대로 brief-lock과 같게 seoks-ledger 체크아웃·LEDGER_DIR(카드를 못 읽어 숫자 빠짐 52건 거짓 오류 나던 것)",
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): lock.py --pre(B checks.run — 숫자·틀·금지어·편협·노출 ±10%p·예측) → core/brief/check/<판>-<HHMM>.json. 예약 ②③이 08:18까지 '고칠 것'을 고침. 발행 없는 날은 today.py로 건너뜀 · 12/9 08:13 편지대로 brief-lock과 같게 seoks-ledger 체크아웃·LEDGER_DIR(카드를 못 읽어 숫자 빠짐 52건 거짓 오류 나던 것) · 12/19 O-hq-편지묶음-1219 ①: 07:25·07:45 회차를 더함(예측 기저율·풀 검사를 클라우드는 못 해 08:12에야 걸리던 것 — 편지 20261210-0815, 의미 쓰기가 07:45 전후에 읽고 고침), 풍향계 seoks 체크아웃·SEOKS_DATA(figure_check가 signal 줄의 묵은 seoks@main을 읽어 위험 바늘·시장 체력이 하루 전 값으로 '기준일 ≠ 판' 나던 것 — 편지 20261211-0817)",
    "checkouts": [
     {
      "repo": "seoks-ledger",
      "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
     }
    ]
   },
@@ -8683,10 +8698,14 @@
     {
      "repo": "seoks-ledger",
      "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "seoks",
+     "link": "{tmp}/seoks"
     }
    ],
    "cmd": [
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock"
+    "SEOKS_DATA=\"$RUNNER_TMP/seoks/data\" LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock"
    ],
    "retry": {
     "times": 73,
@@ -15817,6 +15836,8 @@
     "toss-us-close",
     "kis-us-close",
     "prices-daily",
+    "macro-us",
+    "macro-cmdty",
     "stance-check",
     "stance-decide",
     "stance-apply",
@@ -15831,7 +15852,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게)"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825)"
   },
   "oom_retry": 1,
   "repos": {

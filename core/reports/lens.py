@@ -221,6 +221,13 @@ def write_alt(ledger, hub, cards, hist, why):
     used = {k for k, v in used_load(hub).items() if v.get('date') != TODAY}   # 한 번 낸 리포트는 다시 안 냄(오늘 다시 돌 때 오늘 것은 그대로)
     items = alt_items(cards, shown | deep | used)
     if not items:
+        # 12/19 O-hq-편지묶음-1219 ①(편지 20261217-0825): 낼 카드가 없는 날은 묶음을 그대로 두되(화면 bdOld '지난 묶음 다시 보기')
+        # '오늘 확인함' 표시를 남긴다 — 사전 점검 lens_check가 이 표시를 보고 실패 대신 경고로(매일 [B] 거짓 실패 막기)
+        bp = os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json')
+        B = jload(bp, None)
+        if isinstance(B, dict) and B.get('date') != TODAY:
+            B['checked'], B['checked_why'] = TODAY, f'{why} — 낼 새 카드 없음(지난 {B.get("date")} 묶음 그대로)'
+            jsave(bp, B)
         print('대체 칸: 낼 카드 없음'); return False
     jsave(os.path.join(hub, 'core', 'brief', 'lens', 'bundle.json'),
           {'_설명': 'Lens 오늘의 묶음 — 묶을 게 없는 날은 산업 리포트 1~3편(core/reports/lens.py write_alt, 카드의 우리 말·확인 숫자만)', 'date': TODAY,

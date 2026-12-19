@@ -645,7 +645,9 @@ def lens_check(ed=None, root=None):
         out.append(('lens', f"Lens 날짜 {L.get('date')} ≠ 오늘 판 {ed} — 서버 report-lens(lens.py) 로그 점검, 급하면 kick/report-lens.txt"))
     try:   # 12/12 석스님 '오늘의 묶음 왜 업데이트 안 되지' — 묶음(또는 산업 리포트 대체 칸)도 오늘 날짜여야
         B = json.load(open(os.path.join(root, 'core', 'brief', 'lens', 'bundle.json'), encoding='utf-8'))
-        if B.get('date') != ed:
+        if B.get('date') != ed and B.get('checked') == ed:   # 12/19: 낼 새 카드 없음을 lens.py가 오늘 확인함 → 실패 아님(경고 따로)
+            pass
+        elif B.get('date') != ed:
             out.append(('lens.bundle', f"Lens 오늘의 묶음 날짜 {B.get('date')} ≠ 오늘 판 {ed} — lens.py write_bundle/write_alt 점검, kick/report-lens.txt"))
     except (OSError, ValueError):
         out.append(('lens.bundle', 'Lens 묶음(core/brief/lens/bundle.json)을 못 읽음'))
