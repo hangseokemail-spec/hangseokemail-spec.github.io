@@ -1,0 +1,86 @@
+{
+ "id": "20261219-b-speed-bt",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261219-b-speed-bt",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-19T12:51:20+09:00",
+ "finished": "2026-12-19T12:54:34+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "전반적으로 신호일 종가 판단·다음 장 종가 체결(lag 1) 구조는 일관되나, 미상장 종목의 NaN 처리 오류로 인한 폭 지표·기저율 왜곡, 초기 표본 1~2개 구간에서의 rstd 0 나누기, 분할 경계(ISPL) 20일 미래창 누출, 장기 보유 구간의 짧은 부트스트랩 블록이 결과를 크게 왜곡할 수 있습니다.",
+  "items": [
+   {
+    "where": "core/council/2026-12-19-speed/bt/flow_detect.py · detect()의 adv 계산",
+    "issue": "R[t] > 0 비교 시 미상장 구간의 NaN이 False(0.0)로 평가되어 np.nanmean 분모에 미상장 종목까지 포함됩니다. 최근 상장 종목이 섞인 테마(전력·원전, 네트워크칩, 고변동 성장 등)의 2021~2023년 구간에서 adv >= 0.75(c_폭뒤집힘)는 거의 발동하지 못하고 adv <= 0.25(c-_폭무너짐)는 과다 발동합니다.",
+    "suggest": "R[t]가 NaN인 날은 NaN으로 유지하도록 np.nanmean(np.array([np.where(np.isnan(R[t]), np.nan, R[t] > 0) for t in MEM[k]], float), axis=0)으로 바꿉니다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/flow_lib.py · rstd() (및 res_earn_week.py SDV, res_warn.py '하루 −2배변동')",
+    "issue": "rstd(a, n)가 창 전체가 NaN인 경우만 제외하고 유효 표본 개수를 확인하지 않아, 상장 직후 유효 수익률이 1개만 있는 날에 np.nanstd가 0.0을 반환합니다. 이로 인해 res_earn_week.py의 ab[t][x]/SDV[t][x]에서 0 나누기(±inf)가 발생하고, res_warn.py의 '하루 −2배변동'은 상장 2일차에 음수 수익률이면 무조건 발동합니다.",
+    "suggest": "rstd(a, n)에서 창 내 비-NaN 개수가 최소 기준(예: max(10, n // 2) 또는 n) 미만이면 np.nan을 반환하도록 수정하고, SDV[t][x] 나눗셈 전 0 초과 여부를 확인합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/res_earn_week.py · ② 실적 뒤 표류(EST 생성 및 earnings_cal.json 파싱)",
+    "issue": "과거 실적 발표일을 '91.31일 주기 ±8거래일 중 |ab/SDV|가 가장 큰 날(>=2)'로 역추정해 곧바로 변동 크기별 표류를 측정하므로, 조용한 실적 분기는 누락되고 실적과 무관한 거시·개별 뉴스 급등락이 표본에 섞이는 선택 편향이 큽니다. 또한 earnings_cal.json 필터가 컬럼명 대신 위치 인덱스 r[5]에 의존합니다.",
+    "suggest": "백테스트 신뢰를 위해 변동 크기 기반 역추정 표본과 실제 공시일 표본을 분리하거나 과거 실적 캘린더 원본을 확보해 검증하고, r[5] 대신 C['cols'].index(...)로 컬럼을 찾습니다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/res_warn.py · selected() 및 OUT의 '고르기' 구간 (flow_detect.py table(), res_warn.py 대형주 '고르기' 포함)",
+    "issue": "고르기/밖 경계인 ISPL(2025-01-02) 직전 최대 20거래일에 대해 fmin(a)(및 fwd(..., h))가 2025년 1월 가격을 참조합니다. 특히 selected()는 이 구간이 포함된 y[F0:ISPL]로 상위 5신호('고른5점수')를 고르므로 2025년 초 정보가 표본 밖 평가('밖')에 미세하게 누출됩니다.",
+    "suggest": "고르기 구간(F0..ISPL)의 fmin·fwd 평가와 selected() 학습 슬라이스 상한을 ISPL - n - 1(또는 ISPL - h - 1)로 잘라 2025년 데이터가 학습·선택에 들어가지 않게 합니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/res_warn.py · 대형주 섹션(y, base, hit, st)",
+    "issue": "1) y = fmin(a) <= -.10에서 미상장 기간의 NaN이 False(0)가 되어 base.append(np.nanmean(y[i0:e]))가 미상장 기간까지 분모에 넣어 기저율을 과소추정합니다. 2) v5·v20은 i+1 종가 진입(fwd)인데 hit는 신호일 i 종가 기준 y[i]를 써서 진입 전 하루 하락까지 적중에 포함됩니다. 3) st가 sma 첫 유효일(이전 날 x가 NaN→False)에도 교차 신호로 잡힙니다.",
+    "suggest": "y를 np.where(np.isnan(f_arr), np.nan, f_arr <= -.10)으로 만들고, 적중 여부는 진입일(i+1) 기준 향후 20일 최저가로 판정하며, st 계산 시 직전 일 지표가 NaN이 아님을 함께 조건으로 겁니다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/flow_lib.py · boot()의 block=5 고정",
+    "issue": "h=10, h=20(flow_detect.py, flow_call.py, res_warn.py v20, res_earn_week.py 20일)처럼 수익률 측정 창이 10~21거래일씩 겹치는 표본에서도 block=5(5거래일)로 재표집해, 겹치는 구간 간 양의 자기상관을 충분히 묶지 못하고 90% 신뢰구간이 지나치게 좁아질 수 있습니다.",
+    "suggest": "boot() 호출 시 보유 기간에 맞춰 block=max(5, h) 또는 block=h+1을 전달하도록 인자를 넘깁니다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/res_earn_week.py · port(), 국면비중 및 flow_call.py · sim()",
+    "issue": "1) 같은 파일 내에서도 port()·rot는 편도 비용 0.001을, 국면비중은 0.0005를 써서 전략 간 비교 기준이 다릅니다. 2) port() 첫 진입(cur == []) 시 현금→주식 매수인데도 to[i] = 2 * ch와 2 * ch * 0.001로 왕복 비용을 뗍니다. 3) port()·sim()이 일일 수익률 평균(nanmean)으로 매일 무비용 리밸런싱을 가정하고, sim()은 보유 중 비중 p['w']를 p['v']에 따라 변화시키지 않아 장기 보유 시 손익·청산 비용이 실제 보유 평가액과 어긋납니다.",
+    "suggest": "전 파일의 편도 거래비용 상수를 하나로 통일하고, port() 첫 진입(not cur) 시에는 편도(ch) 비용만 부과하며, 월간·격주 주기나 sim()에서는 드리프트된 비중(또는 복리 누적)을 반영해 리밸런싱·청산 회전율을 계산합니다.",
+    "severity": "mid",
+    "confidence": 90
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/flow_detect.py, flow_call.py, res_warn.py, res_earn_week.py, flow_lib.py · 파일 입출력 open() 인코딩",
+    "issue": "json.dump(..., open(..., 'w'), ensure_ascii=False) 및 json.load(open(...))에 encoding='utf-8'이 빠져 있어, Windows 기본 로케일(cp949/cp1252)에서 한글 키와 유니코드 마이너스('−', U+2212) 저장 시 UnicodeEncodeError로 실패하거나 비-UTF-8 JSON이 생성됩니다.",
+    "suggest": "모든 open(...) 호출에 encoding='utf-8'을 명시합니다(with open(..., encoding='utf-8') as f: 권장).",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/flow_call.py · sim() 내 '테마통째' 종목 필터",
+    "issue": "t = [x for x in t if not np.isnan(P[x][i])]가 신호일(i-1)이 아닌 체결일(i) 가격의 존재 여부로 종목을 거르므로, 정확히 체결일 i에 신규 상장한 종목이 신호일에는 없었음에도 '테마통째' 바스켓에 편입됩니다.",
+    "suggest": "arr()가 상장 이후 결측을 직전가로 채우므로, 체결일 P[x][i] 대신 신호일 기준 P[x][i-1]이 NaN이 아닌 종목만 선택하도록 바꿉니다.",
+    "severity": "low",
+    "confidence": 90
+   }
+  ]
+ }
+}
