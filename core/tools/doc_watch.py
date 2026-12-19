@@ -111,6 +111,29 @@ def untested(pys):
     return out[:6]
 
 
+def salvage(text):
+    """끊긴 답에서 다 닫힌 항목({…})만 목록별로 건진다. 건질 것이 없으면 빈 dict."""
+    out, dec = {}, json.JSONDecoder()
+    for key in ('conflicts', 'tidy', 'tests'):
+        m = re.search(r'"%s"\s*:\s*\[' % key, text or '')
+        if not m:
+            continue
+        i, items = m.end(), []
+        while True:
+            while i < len(text) and text[i] in ' \r\n\t,':
+                i += 1
+            if i >= len(text) or text[i] != '{':
+                break
+            try:
+                obj, i = dec.raw_decode(text, i)
+            except ValueError:
+                break
+            items.append(obj)
+        if items:
+            out[key] = items
+    return out
+
+
 def done_today():
     return os.path.exists(os.path.join(OUT, now().strftime('%Y-%m-%d') + '.json'))
 
@@ -138,6 +161,8 @@ def render(day, docs, res, miss, cost):
             else:
                 L.append(f"- `{it.get('file')}` — {it.get('what')} → **{it.get('fix')}**")
         L.append('')
+    if res.get('partial'):
+        L.append('답이 두 번 끊겨 다 닫힌 항목만 실음.')
     L.append(f"비용: 호출 {cost.get('calls')} · ${cost.get('usd', 0):.3f}")
     return '\n'.join(L) + '\n'
 
@@ -164,12 +189,16 @@ def cmd_run(a):
         res = CA.parse_json(raw) or {}
     except ValueError:
         short = SYS + '\n이번에는 tests를 빈 목록으로 두고, 각 목록 3개 이하·한 줄씩 짧게.'
-        raw = CA.call(m, '지침·공지 점검(짧게)', 'work', [short], [user], max_tokens=6000, tries=2, bucket='misc')
-        res = CA.parse_json(raw) or {}
+        raw2 = CA.call(m, '지침·공지 점검(짧게)', 'work', [short], [user], max_tokens=6000, tries=2, bucket='misc')
+        try:
+            res = CA.parse_json(raw2) or {}
+        except ValueError:   # 두 번 다 끊겨도 실패로 끝내지 않고 닫힌 항목만 살린다(12/19 B — 더 묻지 않음)
+            res = salvage(raw2) or salvage(raw)
+            res['partial'] = True
     cost = {'calls': len(m.calls), 'usd': m.usd}
     os.makedirs(OUT, exist_ok=True)
     json.dump({'date': day, 'made_at': now().isoformat(timespec='minutes'), 'docs': docs, 'missing_paths': miss,
-               'untested': [x['file'] for x in nt], **{k: res.get(k) or [] for k in ('conflicts', 'tidy', 'tests')}, 'cost': cost},
+               'untested': [x['file'] for x in nt], 'partial': bool(res.get('partial')), **{k: res.get(k) or [] for k in ('conflicts', 'tidy', 'tests')}, 'cost': cost},
               open(os.path.join(OUT, day + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(os.path.join(OUT, day + '.md'), 'w', encoding='utf-8').write(render(day, docs, res, miss, cost))
     print(f"지침 점검 {day}: 문서 {len(docs)} · 충돌 {len(res.get('conflicts') or [])} · 정리 {len(res.get('tidy') or [])} · 테스트 {len(res.get('tests') or [])} · ${m.usd:.3f}")

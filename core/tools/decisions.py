@@ -11,6 +11,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -18,7 +19,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DIR = os.path.join(ROOT, "core", "decisions")
 KST = dt.timezone(dt.timedelta(hours=9))
 APPS = {"hq", "paper", "seokonomy", "seoks", "picker", "top100", "etf", "stock", "guru13f",
-        "editorial", "model_book", "my_book"}
+        "editorial", "model_book", "my_book",
+        "brief"}  # 12/19 — 석스 브리프(12/8 창간) 정정 줄을 받아 줌
 KINDS = {"review", "advice", "decision", "grade", "correction", "pointer"}
 TYPES = {"weight", "factor_add", "factor_add_trial", "factor_drop", "model_swap", "rule_change", "keep",
          "editorial", "model_book", "my_book",
@@ -71,6 +73,10 @@ def normalize(rows):
             continue
         if not r.get("date") and isinstance(r.get("at"), str) and len(r["at"]) >= 10:
             r["date"] = r["at"][:10]
+        if not r.get("date"):   # date를 빠뜨린 줄은 id 속 날짜로(12/19 D-hq-2026-12-19-c뇌비상해제)
+            m = re.search(r"(\d{4}-\d{2}-\d{2})", str(r.get("id") or ""))
+            if m:
+                r["date"] = m.group(1)
         if r.get("kind") == "correction":
             if not r.get("ref"):
                 if r.get("of"):
@@ -150,11 +156,17 @@ def problems_of(r, ids):
     if k == "grade":
         if r.get("verdict") not in VERDICTS:
             p.append(f"verdict '{r.get('verdict')}'는 맞음·틀림·판단불가 중 하나")
-    if k in {"grade", "correction"} and r.get("ref") not in ids:
+    if k in {"grade", "correction"} and r.get("ref") not in ids and not (k == "correction" and state_ref(r.get("ref"))):
         p.append(f"ref '{r.get('ref')}' 없는 기록")
     if k == "advice" and r.get("review") not in ids:
         p.append(f"review '{r.get('review')}' 없는 합동 검토")
     return p
+
+
+def state_ref(ref):
+    """정정이 결정 줄이 아니라 운용 상태 파일을 가리키는 경우 — '<이름> <날짜>'이고 core/thesis/<이름>.json이 있으면 인정(12/19 brain_fallback)."""
+    m = re.fullmatch(r"([a-z0-9_]+) \d{4}-\d{2}-\d{2}", str(ref or ""))
+    return bool(m and os.path.exists(os.path.join(ROOT, "core", "thesis", m.group(1) + ".json")))
 
 
 def git_show(ref, path):
