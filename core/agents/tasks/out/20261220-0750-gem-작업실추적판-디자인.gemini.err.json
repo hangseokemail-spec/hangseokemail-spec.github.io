@@ -1,0 +1,15 @@
+{
+ "id": "20261220-0750-gem-작업실추적판-디자인",
+ "to": "gemini",
+ "title": "작업실 지시 흐름 판 — 디자인 판정",
+ "model": null,
+ "route": null,
+ "note": null,
+ "kind": "design",
+ "started": "2026-12-20T07:56:40+09:00",
+ "finished": "2026-12-20T07:57:45+09:00",
+ "error": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 31m29s. / API로 넘기지 않음(api_fallback false)",
+ "tries": 2,
+ "handoff": "넘김: gemini→gpt 까닭 한도",
+ "handoff_req": "20261220-0750-gem-작업실추적판-디자인-to-gpt"
+}

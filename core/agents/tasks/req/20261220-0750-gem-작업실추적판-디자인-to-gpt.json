@@ -1,0 +1,25 @@
+{
+ "id": "20261220-0750-gem-작업실추적판-디자인-to-gpt",
+ "rules": "review",
+ "kind": "design",
+ "want": "md",
+ "timeout_min": 20,
+ "title": "작업실 지시 흐름 판 — 디자인 판정 (넘김 gemini→gpt)",
+ "from": "오퍼스 B(B 실행기)",
+ "oid": "20261220-0712-작업실-지시실행결과-추적판",
+ "made": "2026-12-20T07:50+09:00",
+ "chat_fallback": false,
+ "files": [
+  "workroom/flow.js",
+  "workroom/flow.css"
+ ],
+ "prompt": "석스님(사용자, 아이패드 프로 가로로 봄)의 'AI 연합 작업실' 화면에 오늘 더한 '지시 흐름' 판을 디자인 판정해 줘. 목적: 지시 → 실행 → 결과가 이어졌는지, 빠진 줄이 어디인지 2초 안에 보이게. 오른쪽 작은 판(약 300px 폭)과 누르면 열리는 크게 보기(1180×820) 두 화면이다.\n원칙(바꾸지 않음): 한국어, 모든 글 양쪽 정렬, 말줄임표 금지, 빨강은 '빠진 자리'에만, 지금 화면(가운데 집 그림·왼쪽 방 카드)을 해치지 않음, 아이패드 가로 한 장.\n흐름 한 줄: 제목 / 시킨 곳 → 맡은 동료(얼굴·이름·상태) → 결과(✓ 시각). 빨간 점선 칸 셋: 실행 없음(30분) · 시한 넘김 · 결과 없음.\n붙인 파일은 화면 코드(flow.js·flow.css). 그림을 열 수 있으면 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/b/results/20261220/workroom-flow/{ipad.jpg,ipad-dlg.jpg,phone-dlg.jpg} (못 열면 못 열었다고 쓰고 코드로만 판정).\n답(md 30줄 안): ① 점수 10점 만점 세 칸(빠진 줄이 바로 보이나·읽기 쉬움·화면과 어울림) ② 고칠 점 최대 5개 — 어디를, 어떤 값으로(px·색 코드) ③ 버그로 보이는 것.",
+ "to": "gpt",
+ "handoff_of": "20261220-0750-gem-작업실추적판-디자인",
+ "handoff_from": "gemini",
+ "handoff_tried": [
+  "gemini",
+  "gpt:gpt-6.3-astra"
+ ],
+ "handoff_why": "한도"
+}

@@ -37,3 +37,4 @@
 {"at": "2026-12-20T07:42+09:00", "id": "20261220-0715-dot-작업실인테리어", "who": "dot", "minutes": 21, "verdict": "부분", "score": 4, "note": "사진을 직접 열어 이름표 오독 셋을 좌표까지 짚음 — 2건 채택·3건 버림"}
 {"at": "2026-12-20T07:42+09:00", "id": "t-20261220-gem-작업실인테리어-검토", "who": "gemini", "minutes": null, "verdict": "못 받음", "note": "채팅 통로 28분 무응답"}
 {"at": "2026-12-20T07:58+09:00", "id": "20261220-0750-gpt-작업실추적판-디자인", "who": "gpt", "minutes": 1, "verdict": "채택", "score": 5, "note": "코드만 보고 버그 넷(빠진 줄 밀림·셋째 동료 숨음 등)을 정확히 찾음, 그림은 못 엶"}
+{"at": "2026-12-20T07:57+09:00", "id": "20261220-0750-gem-작업실추적판-디자인", "who": "gemini", "minutes": null, "verdict": "안 옴", "note": "넘김: gemini→gpt 까닭 한도 — agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 31m"}
