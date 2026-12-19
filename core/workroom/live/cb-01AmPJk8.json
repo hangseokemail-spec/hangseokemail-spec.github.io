@@ -1,12 +1,11 @@
 {
  "state": "rest",
- "at": "2026-12-19T20:22:16+09:00",
+ "at": "2026-12-19T22:23:21+09:00",
  "ttl_h": 0.5,
- "task": "끝냄 — 작업실 점검 ② 화면 로직 6개 고침(wr v41)",
+ "task": "끝냄 — 작업실 집 house-1 명세 구현·검수 끝(원화 받기는 정기 회차)",
  "kind": "rest",
  "who": "cb",
  "sid": "01AmPJk8",
  "step": "done",
- "project": "B 실행기",
- "model": "claude-opus-5-5"
+ "project": "B 실행기"
 }

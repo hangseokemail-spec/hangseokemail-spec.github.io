@@ -1,0 +1,13 @@
+$ node verify.mjs
+{
+  errors: 0,
+  rooms: 9,
+  seats: 55,
+  sitting: 38,
+  windows: 16,
+  doors: 11,
+  connected: 15325,
+  free: 15450,
+  directedPairs: 2970
+}
+exit=0
