@@ -1,0 +1,6352 @@
+{
+"about": "지표 풀 마지막 한 줄(서버 core-fresh가 냄 — core/fresh/series_latest.py). 클라우드 세션은 ledger 대신 이 파일을 읽는다. 여기에도 없으면 \"클라우드에서 못 읽음(원천 확인 요청)\"으로 쓴다.",
+"made": "2026-12-19T14:26:52+09:00",
+"summary": "지표 1042개 · 없음 10개 · 읽기 오류 0개 · 시세 0개",
+"series": {
+"cboe:vix1d": {
+"date": "2026-12-17",
+"value": 23.12,
+"known_at": "2026-12-18T07:00:00+09:00",
+"rev": 0
+},
+"customs:854232:ALL": {
+"date": "2026-11-01",
+"value": 40307322034.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:ALL:kg": {
+"date": "2026-11-01",
+"value": 415431.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:CN": {
+"date": "2026-11-01",
+"value": 19927440965.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:CN:kg": {
+"date": "2026-11-01",
+"value": 134781.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:HK": {
+"date": "2026-11-01",
+"value": 3742234457.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:HK:kg": {
+"date": "2026-11-01",
+"value": 95224.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:JP": {
+"date": "2026-11-01",
+"value": 161045386.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:JP:kg": {
+"date": "2026-11-01",
+"value": 1461.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:SG": {
+"date": "2026-11-01",
+"value": 459811373.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:SG:kg": {
+"date": "2026-11-01",
+"value": 3827.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:TW": {
+"date": "2026-11-01",
+"value": 6135697926.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:TW:kg": {
+"date": "2026-11-01",
+"value": 28090.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:US": {
+"date": "2026-11-01",
+"value": 648117071.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:US:kg": {
+"date": "2026-11-01",
+"value": 4717.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:VN": {
+"date": "2026-11-01",
+"value": 3187489089.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:854232:VN:kg": {
+"date": "2026-11-01",
+"value": 52860.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:ALL": {
+"date": "2026-11-01",
+"value": 45768872006.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:ALL:kg": {
+"date": "2026-11-01",
+"value": 1757827.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:CN": {
+"date": "2026-11-01",
+"value": 21420494429.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:CN:kg": {
+"date": "2026-11-01",
+"value": 428192.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:HK": {
+"date": "2026-11-01",
+"value": 4012422226.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:HK:kg": {
+"date": "2026-11-01",
+"value": 178301.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:JP": {
+"date": "2026-11-01",
+"value": 195791725.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:JP:kg": {
+"date": "2026-11-01",
+"value": 15047.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:SG": {
+"date": "2026-11-01",
+"value": 815150118.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:SG:kg": {
+"date": "2026-11-01",
+"value": 157899.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:TW": {
+"date": "2026-11-01",
+"value": 6976192300.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:TW:kg": {
+"date": "2026-11-01",
+"value": 210045.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:US": {
+"date": "2026-11-01",
+"value": 724449583.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:US:kg": {
+"date": "2026-11-01",
+"value": 29261.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:VN": {
+"date": "2026-11-01",
+"value": 4862833386.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:8542:VN:kg": {
+"date": "2026-11-01",
+"value": 202698.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:exp_hs8542": {
+"date": "2026-11-01",
+"value": 45768872006.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"customs:exp_hs854232": {
+"date": "2026-11-01",
+"value": 40307322034.0,
+"known_at": "2026-12-11T18:29:20+09:00",
+"rev": 0
+},
+"fred:BAMLC0A0CM": {
+"date": "2026-12-17",
+"value": 0.99,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:BAMLH0A0HYM2": {
+"date": "2026-12-17",
+"value": 3.71,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:CPIAUCSL": {
+"date": "2026-11-01",
+"value": 337.196,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"fred:DFF": {
+"date": "2026-12-17",
+"value": 4.14,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:DGS10": {
+"date": "2026-12-18",
+"value": 4.98,
+"known_at": "2026-12-19T08:18:38+09:00",
+"rev": 0
+},
+"fred:DGS2": {
+"date": "2026-12-18",
+"value": 4.81,
+"known_at": "2026-12-19T08:18:38+09:00",
+"rev": 0
+},
+"fred:DTWEXBGS": {
+"date": "2026-12-11",
+"value": 125.1602,
+"known_at": "2026-12-14",
+"rev": 0
+},
+"fred:EFFR": {
+"date": "2026-12-17",
+"value": 4.14,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:GACDFSA066MSFRBPHI": {
+"date": "2026-12-01",
+"value": 2.3,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"fred:ICSA": {
+"date": "2026-12-12",
+"value": 181000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"fred:M2SL": {
+"date": "2026-10-01",
+"value": 23532.8,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"fred:NFCI": {
+"date": "2026-12-11",
+"value": -0.433,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"fred:RRPONTSYD": {
+"date": "2026-12-18",
+"value": 0.468,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:RSAFS": {
+"date": "2026-11-01",
+"value": 748738.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"fred:T10Y2Y": {
+"date": "2026-12-18",
+"value": 0.17,
+"known_at": "2026-12-19T08:18:39+09:00",
+"rev": 0
+},
+"fred:T10Y3M": {
+"date": "2026-12-18",
+"value": 0.56,
+"known_at": "2026-12-19T08:18:39+09:00",
+"rev": 0
+},
+"fred:TOTBKCR": {
+"date": "2026-12-09",
+"value": 20259.868,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:UNRATE": {
+"date": "2026-11-01",
+"value": 4.0,
+"known_at": "2026-12-05",
+"rev": 0
+},
+"fred:VIXCLS": {
+"date": "2026-12-17",
+"value": 20.38,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:VXVCLS": {
+"date": "2026-12-17",
+"value": 22.01,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"fred:WALCL": {
+"date": "2026-12-16",
+"value": 6749679.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"fred:WTREGEN": {
+"date": "2026-12-16",
+"value": 849676.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"fred:ppi_semi": {
+"date": "2026-11-01",
+"value": 29.868,
+"known_at": "2026-12-20T09:00:00+09:00",
+"rev": 0
+},
+"fred:ramp_ai": {
+"date": "2026-11-01",
+"value": 57.7617538453,
+"known_at": "2027-01-01T09:00:00+09:00",
+"rev": 0
+},
+"sec:8k_105": {
+"date": "2026-12-08",
+"value": 1.0,
+"known_at": "2026-12-09T09:00:00+09:00",
+"rev": 0
+},
+"sec:AAPL.capex": {
+"date": "2026-09-26",
+"value": 2242000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AAPL.cogs": {
+"date": "2026-09-26",
+"value": 59657000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AAPL.eps_dil": {
+"date": "2026-06-27",
+"value": 2.02,
+"known_at": "2026-07-30",
+"rev": 0
+},
+"sec:AAPL.gross": {
+"date": "2026-09-26",
+"value": 54820000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:AAPL.inventory": {
+"date": "2026-09-26",
+"value": 14541000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AAPL.netinc": {
+"date": "2026-09-26",
+"value": 30711000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:AAPL.opcf": {
+"date": "2026-09-26",
+"value": 28101000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AAPL.opinc": {
+"date": "2026-09-26",
+"value": 35631000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:AAPL.revenue": {
+"date": "2026-09-26",
+"value": 114477000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AAPL.shares_dil": {
+"date": "2026-06-27",
+"value": 14714676000.0,
+"known_at": "2026-07-31",
+"rev": 0
+},
+"sec:ABBV.capex": {
+"date": "2026-09-30",
+"value": 301000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ABBV.cogs": {
+"date": "2026-09-30",
+"value": 4285000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ABBV.eps_dil": {
+"date": "2026-09-30",
+"value": 2.37,
+"known_at": "2026-10-05",
+"rev": 0
+},
+"sec:ABBV.gross": {
+"date": "2025-12-31",
+"value": 12066000000.0,
+"known_at": "2026-01-07",
+"rev": 0
+},
+"sec:ABBV.inventory": {
+"date": "2026-09-30",
+"value": 5305000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ABBV.netinc": {
+"date": "2026-09-30",
+"value": 4205000000.0,
+"known_at": "2026-10-05",
+"rev": 0
+},
+"sec:ABBV.opcf": {
+"date": "2026-09-30",
+"value": 7606000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ABBV.opinc": {
+"date": "2026-09-30",
+"value": 6267000000.0,
+"known_at": "2026-10-05",
+"rev": 0
+},
+"sec:ABBV.revenue": {
+"date": "2026-09-30",
+"value": 17404000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ABBV.shares_dil": {
+"date": "2026-09-30",
+"value": 1772000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ABT.capex": {
+"date": "2026-09-30",
+"value": 513000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ABT.cogs": {
+"date": "2026-09-30",
+"value": 5628000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ABT.eps_dil": {
+"date": "2026-09-30",
+"value": 0.53,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:ABT.gross": {
+"date": "2019-12-31",
+"value": 4397000000.0,
+"known_at": "2020-01-22",
+"rev": 0
+},
+"sec:ABT.inventory": {
+"date": "2026-09-30",
+"value": 7337000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ABT.netinc": {
+"date": "2026-09-30",
+"value": 900000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:ABT.opcf": {
+"date": "2026-09-30",
+"value": 1737000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ABT.opinc": {
+"date": "2026-09-30",
+"value": 1358000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:ABT.revenue": {
+"date": "2026-09-30",
+"value": 13013000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ABT.shares_dil": {
+"date": "2026-09-30",
+"value": 1737906000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ACN.capex": {
+"date": "2026-11-30",
+"value": 238895000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.cogs": {
+"date": "2026-11-30",
+"value": 12996916000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.eps_dil": {
+"date": "2026-11-30",
+"value": 4.06,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.netinc": {
+"date": "2026-11-30",
+"value": 2439118000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.opcf": {
+"date": "2026-11-30",
+"value": 1021722000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.opinc": {
+"date": "2026-11-30",
+"value": 3337548000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.revenue": {
+"date": "2026-11-30",
+"value": 19436395000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.rpo": {
+"date": "2026-11-30",
+"value": 38000000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ACN.shares_dil": {
+"date": "2026-11-30",
+"value": 601556782.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:ADI.capex": {
+"date": "2026-10-31",
+"value": 340233000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.cogs": {
+"date": "2026-10-31",
+"value": 1340700000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.eps_dil": {
+"date": "2026-08-01",
+"value": 2.74,
+"known_at": "2026-08-19",
+"rev": 0
+},
+"sec:ADI.gross": {
+"date": "2026-10-31",
+"value": 3032720000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.inventory": {
+"date": "2026-10-31",
+"value": 2083908000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.netinc": {
+"date": "2026-10-31",
+"value": 1650159000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.opcf": {
+"date": "2026-10-31",
+"value": 2341030000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.opinc": {
+"date": "2026-10-31",
+"value": 1868514000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.revenue": {
+"date": "2026-10-31",
+"value": 4373420000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:ADI.shares_dil": {
+"date": "2026-08-01",
+"value": 488837000.0,
+"known_at": "2026-08-19",
+"rev": 0
+},
+"sec:AKAM.capex": {
+"date": "2026-09-30",
+"value": 514903000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:AKAM.cogs": {
+"date": "2026-09-30",
+"value": 504690000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:AKAM.eps_dil": {
+"date": "2026-09-30",
+"value": 0.77,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:AKAM.netinc": {
+"date": "2026-09-30",
+"value": 117104000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:AKAM.opcf": {
+"date": "2026-09-30",
+"value": 433037000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:AKAM.opinc": {
+"date": "2026-09-30",
+"value": 108721000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:AKAM.revenue": {
+"date": "2026-09-30",
+"value": 1121961000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:AKAM.rpo": {
+"date": "2026-09-30",
+"value": 19900000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:AKAM.shares_dil": {
+"date": "2026-09-30",
+"value": 151166000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:AMAT.capex": {
+"date": "2026-10-25",
+"value": 684000000.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"sec:AMAT.cogs": {
+"date": "2026-10-25",
+"value": 5158000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:AMAT.eps_dil": {
+"date": "2026-07-26",
+"value": 3.17,
+"known_at": "2026-08-13",
+"rev": 0
+},
+"sec:AMAT.gross": {
+"date": "2026-10-25",
+"value": 5251000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:AMAT.inventory": {
+"date": "2026-10-25",
+"value": 6889000000.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"sec:AMAT.netinc": {
+"date": "2026-10-25",
+"value": 2718000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:AMAT.opcf": {
+"date": "2026-10-25",
+"value": 3300000000.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"sec:AMAT.opinc": {
+"date": "2026-10-25",
+"value": 3658000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:AMAT.revenue": {
+"date": "2026-10-25",
+"value": 10409000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:AMAT.rpo": {
+"date": "2026-10-25",
+"value": 1200000000.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"sec:AMAT.shares_dil": {
+"date": "2026-07-26",
+"value": 800000000.0,
+"known_at": "2026-08-20",
+"rev": 0
+},
+"sec:AMD.capex": {
+"date": "2026-09-26",
+"value": 648000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMD.cogs": {
+"date": "2026-09-26",
+"value": 6167000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMD.eps_dil": {
+"date": "2026-09-26",
+"value": 1.46,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMD.gross": {
+"date": "2026-09-26",
+"value": 7210000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMD.inventory": {
+"date": "2026-09-26",
+"value": 11463000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMD.netinc": {
+"date": "2026-09-26",
+"value": 2428000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMD.opcf": {
+"date": "2026-09-26",
+"value": 1202000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMD.opinc": {
+"date": "2026-09-26",
+"value": 2832000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMD.revenue": {
+"date": "2026-09-26",
+"value": 13377000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMD.rpo": {
+"date": "2026-09-26",
+"value": 246000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMD.shares_dil": {
+"date": "2026-09-26",
+"value": 1661000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMGN.capex": {
+"date": "2026-09-30",
+"value": 587000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMGN.cogs": {
+"date": "2026-09-30",
+"value": 2788000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMGN.eps_dil": {
+"date": "2026-09-30",
+"value": 7.08,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMGN.gross": {
+"date": "2020-12-31",
+"value": 4737000000.0,
+"known_at": "2021-02-02",
+"rev": 0
+},
+"sec:AMGN.inventory": {
+"date": "2026-09-30",
+"value": 6389000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMGN.netinc": {
+"date": "2026-09-30",
+"value": 3864000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMGN.opcf": {
+"date": "2026-09-30",
+"value": 4241000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMGN.opinc": {
+"date": "2026-09-30",
+"value": 3710000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:AMGN.revenue": {
+"date": "2026-09-30",
+"value": 10365000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMGN.shares_dil": {
+"date": "2026-09-30",
+"value": 546000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:AMZN.capex": {
+"date": "2026-09-30",
+"value": 77259000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:AMZN.cogs": {
+"date": "2026-09-30",
+"value": 94573000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:AMZN.eps_dil": {
+"date": "2026-09-30",
+"value": 1.89,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:AMZN.gross": {
+"date": "2009-12-31",
+"value": 1977000000.0,
+"known_at": "2010-01-29",
+"rev": 0
+},
+"sec:AMZN.inventory": {
+"date": "2026-09-30",
+"value": 42632000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:AMZN.netinc": {
+"date": "2026-09-30",
+"value": 20685000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:AMZN.opcf": {
+"date": "2026-09-30",
+"value": 42422000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:AMZN.opinc": {
+"date": "2026-09-30",
+"value": 28076000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:AMZN.revenue": {
+"date": "2026-09-30",
+"value": 201944000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:AMZN.rpo": {
+"date": "2020-06-30",
+"value": 41000000000.0,
+"known_at": "2020-07-31",
+"rev": 0
+},
+"sec:AMZN.shares_dil": {
+"date": "2026-09-30",
+"value": 10929000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:ANET.capex": {
+"date": "2026-09-30",
+"value": 100700000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ANET.cogs": {
+"date": "2026-09-30",
+"value": 1331900000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ANET.eps_dil": {
+"date": "2026-09-30",
+"value": 1.22,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ANET.gross": {
+"date": "2026-09-30",
+"value": 2325700000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ANET.inventory": {
+"date": "2026-09-30",
+"value": 3209800000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ANET.netinc": {
+"date": "2026-09-30",
+"value": 1560400000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ANET.opcf": {
+"date": "2026-09-30",
+"value": 1200900000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ANET.opinc": {
+"date": "2026-09-30",
+"value": 1642400000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ANET.revenue": {
+"date": "2026-09-30",
+"value": 3657600000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:ANET.rpo": {
+"date": "2022-12-31",
+"value": 1300000000.0,
+"known_at": "2023-02-14",
+"rev": 0
+},
+"sec:ANET.shares_dil": {
+"date": "2026-09-30",
+"value": 1278200000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:APH.capex": {
+"date": "2026-09-30",
+"value": 457200000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:APH.cogs": {
+"date": "2026-09-30",
+"value": 6213500000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:APH.eps_dil": {
+"date": "2026-09-30",
+"value": 0.79,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:APH.gross": {
+"date": "2026-09-30",
+"value": 4016200000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:APH.inventory": {
+"date": "2026-09-30",
+"value": 5264500000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:APH.netinc": {
+"date": "2026-09-30",
+"value": 2054700000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:APH.opcf": {
+"date": "2026-09-30",
+"value": 2078500000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:APH.opinc": {
+"date": "2026-09-30",
+"value": 3020800000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:APH.revenue": {
+"date": "2026-09-30",
+"value": 10229700000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:APH.shares_dil": {
+"date": "2026-09-30",
+"value": 2582900000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:AVGO.capex": {
+"date": "2026-11-01",
+"value": 945000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:AVGO.cogs": {
+"date": "2026-11-01",
+"value": 11457000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:AVGO.eps_dil": {
+"date": "2026-08-02",
+"value": 2.68,
+"known_at": "2026-09-02",
+"rev": 0
+},
+"sec:AVGO.gross": {
+"date": "2026-11-01",
+"value": 23985000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:AVGO.inventory": {
+"date": "2026-11-01",
+"value": 5733000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:AVGO.netinc": {
+"date": "2026-11-01",
+"value": 15719000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:AVGO.opcf": {
+"date": "2026-11-01",
+"value": 14289000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:AVGO.opinc": {
+"date": "2026-11-01",
+"value": 19436000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:AVGO.revenue": {
+"date": "2026-11-01",
+"value": 35442000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:AVGO.rpo": {
+"date": "2026-11-01",
+"value": 186000000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:AVGO.shares_dil": {
+"date": "2026-08-02",
+"value": 4887000000.0,
+"known_at": "2026-09-10",
+"rev": 0
+},
+"sec:AXP.capex": {
+"date": "2026-09-30",
+"value": 947000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:AXP.eps_dil": {
+"date": "2026-09-30",
+"value": 5.42,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:AXP.netinc": {
+"date": "2026-09-30",
+"value": 3649000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:AXP.opcf": {
+"date": "2026-09-30",
+"value": 5384000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:AXP.opinc": {
+"date": "2010-09-30",
+"value": 1640000000.0,
+"known_at": "2010-11-03",
+"rev": 0
+},
+"sec:AXP.revenue": {
+"date": "2026-09-30",
+"value": 11232000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:AXP.shares_dil": {
+"date": "2026-09-30",
+"value": 674000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:BAC.eps_dil": {
+"date": "2026-09-30",
+"value": 0.91,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:BAC.netinc": {
+"date": "2026-09-30",
+"value": 6541000000.0,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:BAC.opcf": {
+"date": "2026-09-30",
+"value": -6499000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:BAC.revenue": {
+"date": "2026-09-30",
+"value": 29958000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:BAC.shares_dil": {
+"date": "2026-09-30",
+"value": 7222200000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:BLK.capex": {
+"date": "2026-09-30",
+"value": 101000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:BLK.eps_dil": {
+"date": "2026-09-30",
+"value": 10.57,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:BLK.netinc": {
+"date": "2026-09-30",
+"value": 1920000000.0,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:BLK.opcf": {
+"date": "2026-09-30",
+"value": 2706000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:BLK.opinc": {
+"date": "2026-09-30",
+"value": 2328000000.0,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:BLK.revenue": {
+"date": "2026-09-30",
+"value": 7752000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:BLK.shares_dil": {
+"date": "2026-09-30",
+"value": 164500000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:BRK-B.capex": {
+"date": "2026-09-30",
+"value": 5506000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:BRK-B.inventory": {
+"date": "2026-09-30",
+"value": 35098000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:BRK-B.netinc": {
+"date": "2026-09-30",
+"value": 22186000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:BRK-B.opcf": {
+"date": "2026-09-30",
+"value": 12261000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:BRK-B.opinc": {
+"date": "2013-03-31",
+"value": 5885000000.0,
+"known_at": "2013-05-03",
+"rev": 0
+},
+"sec:BRK-B.revenue": {
+"date": "2026-09-30",
+"value": 105647000000.0,
+"known_at": "2026-11-09",
+"rev": 1
+},
+"sec:C.capex": {
+"date": "2025-12-31",
+"value": 1631000000.0,
+"known_at": "2026-02-20",
+"rev": 0
+},
+"sec:C.cogs": {
+"date": "2020-12-31",
+"value": 303000000.0,
+"known_at": "2021-02-26",
+"rev": 1
+},
+"sec:C.eps_dil": {
+"date": "2025-09-30",
+"value": 1.86,
+"known_at": "2025-11-06",
+"rev": 0
+},
+"sec:C.netinc": {
+"date": "2025-12-31",
+"value": 2149000000.0,
+"known_at": "2026-01-14",
+"rev": 0
+},
+"sec:C.opcf": {
+"date": "2025-12-31",
+"value": 26555000000.0,
+"known_at": "2026-02-20",
+"rev": 0
+},
+"sec:C.revenue": {
+"date": "2025-12-31",
+"value": 19871000000.0,
+"known_at": "2026-02-20",
+"rev": 0
+},
+"sec:C.shares_dil": {
+"date": "2025-09-30",
+"value": 1862600000.0,
+"known_at": "2025-11-06",
+"rev": 0
+},
+"sec:CAT.capex": {
+"date": "2026-09-30",
+"value": 697000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CAT.cogs": {
+"date": "2026-09-30",
+"value": 13332000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CAT.eps_dil": {
+"date": "2026-09-30",
+"value": 7.13,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:CAT.gross": {
+"date": "2020-12-31",
+"value": 2786000000.0,
+"known_at": "2021-01-29",
+"rev": 0
+},
+"sec:CAT.inventory": {
+"date": "2026-09-30",
+"value": 22214000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CAT.netinc": {
+"date": "2026-09-30",
+"value": 3287000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:CAT.opcf": {
+"date": "2026-09-30",
+"value": 4352000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CAT.opinc": {
+"date": "2026-09-30",
+"value": 4214000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:CAT.revenue": {
+"date": "2026-09-30",
+"value": 20682000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CAT.rpo": {
+"date": "2026-09-30",
+"value": 49400000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CAT.shares_dil": {
+"date": "2026-09-30",
+"value": 460900000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:CDNS.capex": {
+"date": "2026-09-30",
+"value": 61806000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:CDNS.cogs": {
+"date": "2012-12-29",
+"value": 13069000.0,
+"known_at": "2013-02-21",
+"rev": 0
+},
+"sec:CDNS.eps_dil": {
+"date": "2026-09-30",
+"value": 1.05,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:CDNS.inventory": {
+"date": "2026-09-30",
+"value": 448824000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:CDNS.netinc": {
+"date": "2026-09-30",
+"value": 289747000.0,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:CDNS.opcf": {
+"date": "2026-09-30",
+"value": 423725000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:CDNS.opinc": {
+"date": "2026-09-30",
+"value": 428716000.0,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:CDNS.revenue": {
+"date": "2026-09-30",
+"value": 1633311000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:CDNS.rpo": {
+"date": "2026-09-30",
+"value": 8200000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:CDNS.shares_dil": {
+"date": "2026-09-30",
+"value": 275278000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:CEG.capex": {
+"date": "2026-06-30",
+"value": 1246000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.eps_dil": {
+"date": "2026-06-30",
+"value": 1.42,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.inventory": {
+"date": "2026-06-30",
+"value": 3368000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.netinc": {
+"date": "2026-06-30",
+"value": 508000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.opcf": {
+"date": "2026-06-30",
+"value": 1128000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.opinc": {
+"date": "2026-06-30",
+"value": 580000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.revenue": {
+"date": "2026-06-30",
+"value": 7504000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.rpo": {
+"date": "2026-06-30",
+"value": 11855000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:CEG.shares_dil": {
+"date": "2026-06-30",
+"value": 360000000.0,
+"known_at": "2026-08-06",
+"rev": 0
+},
+"sec:COP.capex": {
+"date": "2021-12-31",
+"value": 1557000000.0,
+"known_at": "2022-02-17",
+"rev": 0
+},
+"sec:COP.cogs": {
+"date": "2026-09-30",
+"value": 7423000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:COP.eps_dil": {
+"date": "2026-09-30",
+"value": 3.34,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:COP.inventory": {
+"date": "2026-09-30",
+"value": 1977000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:COP.netinc": {
+"date": "2026-09-30",
+"value": 3989000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:COP.opcf": {
+"date": "2026-09-30",
+"value": 7195000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:COP.revenue": {
+"date": "2026-09-30",
+"value": 19435000000.0,
+"known_at": "2026-11-05",
+"rev": 1
+},
+"sec:COP.rpo": {
+"date": "2020-03-31",
+"value": 80000000.0,
+"known_at": "2020-05-05",
+"rev": 0
+},
+"sec:COP.shares_dil": {
+"date": "2026-09-30",
+"value": 1195864000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:COST.capex": {
+"date": "2026-11-22",
+"value": 2180000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:COST.cogs": {
+"date": "2026-11-22",
+"value": 66002000000.0,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"sec:COST.eps_dil": {
+"date": "2026-11-22",
+"value": 5.66,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"sec:COST.gross": {
+"date": "2019-09-01",
+"value": 5138000000.0,
+"known_at": "2019-10-03",
+"rev": 0
+},
+"sec:COST.inventory": {
+"date": "2026-11-22",
+"value": 22735000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:COST.netinc": {
+"date": "2026-11-22",
+"value": 2514000000.0,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"sec:COST.opcf": {
+"date": "2026-11-22",
+"value": 5426000000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:COST.opinc": {
+"date": "2026-11-22",
+"value": 2920000000.0,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"sec:COST.revenue": {
+"date": "2026-11-22",
+"value": 75767000000.0,
+"known_at": "2026-12-10",
+"rev": 0
+},
+"sec:COST.shares_dil": {
+"date": "2026-11-22",
+"value": 444176000.0,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"sec:CRM.capex": {
+"date": "2026-10-31",
+"value": 168000000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:CRM.cogs": {
+"date": "2026-10-31",
+"value": 2581000000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:CRM.eps_dil": {
+"date": "2026-10-31",
+"value": 2.47,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:CRM.gross": {
+"date": "2026-10-31",
+"value": 9049000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:CRM.netinc": {
+"date": "2026-10-31",
+"value": 2034000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:CRM.opcf": {
+"date": "2026-10-31",
+"value": 1634000000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:CRM.opinc": {
+"date": "2026-10-31",
+"value": 2657000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:CRM.revenue": {
+"date": "2026-10-31",
+"value": 11630000000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:CRM.rpo": {
+"date": "2026-10-31",
+"value": 65300000000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:CRM.shares_dil": {
+"date": "2026-10-31",
+"value": 823000000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:CRWD.capex": {
+"date": "2026-10-31",
+"value": 162756000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.cogs": {
+"date": "2026-10-31",
+"value": 381265000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.eps_dil": {
+"date": "2026-10-31",
+"value": 0.02,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.gross": {
+"date": "2026-10-31",
+"value": 1202154000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.netinc": {
+"date": "2026-10-31",
+"value": 24433000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.opcf": {
+"date": "2026-10-31",
+"value": 665176000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.opinc": {
+"date": "2026-10-31",
+"value": -756000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.revenue": {
+"date": "2026-10-31",
+"value": 1583419000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.rpo": {
+"date": "2026-10-31",
+"value": 11700000000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CRWD.shares_dil": {
+"date": "2026-10-31",
+"value": 1052189000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:CSCO.capex": {
+"date": "2026-10-24",
+"value": 502000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CSCO.cogs": {
+"date": "2026-10-24",
+"value": 6729000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CSCO.eps_dil": {
+"date": "2026-10-24",
+"value": 1.14,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:CSCO.gross": {
+"date": "2026-10-24",
+"value": 11788000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:CSCO.inventory": {
+"date": "2026-10-24",
+"value": 6384000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CSCO.netinc": {
+"date": "2026-10-24",
+"value": 4552000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:CSCO.opcf": {
+"date": "2026-10-24",
+"value": 4357000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CSCO.opinc": {
+"date": "2026-10-24",
+"value": 5598000000.0,
+"known_at": "2026-11-12",
+"rev": 0
+},
+"sec:CSCO.revenue": {
+"date": "2026-10-24",
+"value": 18517000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CSCO.rpo": {
+"date": "2026-10-24",
+"value": 46169000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CSCO.shares_dil": {
+"date": "2026-10-24",
+"value": 3978000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:CVX.capex": {
+"date": "2026-09-30",
+"value": 4011000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:CVX.cogs": {
+"date": "2026-09-30",
+"value": 36534000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:CVX.eps_dil": {
+"date": "2026-09-30",
+"value": 5.06,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:CVX.inventory": {
+"date": "2026-09-30",
+"value": 11393000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:CVX.netinc": {
+"date": "2026-09-30",
+"value": 10048000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:CVX.opcf": {
+"date": "2026-09-30",
+"value": 16014000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:CVX.revenue": {
+"date": "2026-09-30",
+"value": 67798000000.0,
+"known_at": "2026-11-05",
+"rev": 1
+},
+"sec:CVX.shares_dil": {
+"date": "2026-09-30",
+"value": 1962905000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:DE.capex": {
+"date": "2026-11-01",
+"value": 428000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:DE.cogs": {
+"date": "2018-07-29",
+"value": 7152700000.0,
+"known_at": "2018-08-30",
+"rev": 0
+},
+"sec:DE.eps_dil": {
+"date": "2026-08-02",
+"value": 5.1,
+"known_at": "2026-08-20",
+"rev": 0
+},
+"sec:DE.gross": {
+"date": "2020-11-01",
+"value": 2189000000.0,
+"known_at": "2020-11-25",
+"rev": 0
+},
+"sec:DE.inventory": {
+"date": "2026-11-01",
+"value": 7566000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:DE.netinc": {
+"date": "2026-11-01",
+"value": 1051000000.0,
+"known_at": "2026-11-25",
+"rev": 0
+},
+"sec:DE.opcf": {
+"date": "2026-11-01",
+"value": 2728000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:DE.opinc": {
+"date": "2023-10-29",
+"value": 3026000000.0,
+"known_at": "2023-11-22",
+"rev": 0
+},
+"sec:DE.revenue": {
+"date": "2026-11-01",
+"value": 12115000000.0,
+"known_at": "2026-11-25",
+"rev": 0
+},
+"sec:DE.rpo": {
+"date": "2026-11-01",
+"value": 1920000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:DE.shares_dil": {
+"date": "2026-08-02",
+"value": 270700000.0,
+"known_at": "2026-08-27",
+"rev": 0
+},
+"sec:DELL.capex": {
+"date": "2026-10-30",
+"value": 985000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DELL.cogs": {
+"date": "2026-10-30",
+"value": 43378000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DELL.eps_dil": {
+"date": "2026-10-30",
+"value": 8.82,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:DELL.gross": {
+"date": "2026-10-30",
+"value": 11559000000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:DELL.inventory": {
+"date": "2026-10-30",
+"value": 29444000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DELL.netinc": {
+"date": "2026-10-30",
+"value": 5673000000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:DELL.opcf": {
+"date": "2026-10-30",
+"value": 4459000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DELL.opinc": {
+"date": "2026-10-30",
+"value": 7442000000.0,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"sec:DELL.revenue": {
+"date": "2026-10-30",
+"value": 54937000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DELL.rpo": {
+"date": "2026-10-30",
+"value": 174000000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DELL.shares_dil": {
+"date": "2026-10-30",
+"value": 643000000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:DHR.capex": {
+"date": "2026-09-25",
+"value": 255000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.cogs": {
+"date": "2026-09-25",
+"value": 2717000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.eps_dil": {
+"date": "2026-09-25",
+"value": 1.75,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.gross": {
+"date": "2026-09-25",
+"value": 3837000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.inventory": {
+"date": "2026-09-25",
+"value": 3134000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.netinc": {
+"date": "2026-09-25",
+"value": 1235000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.opcf": {
+"date": "2026-09-25",
+"value": 1886000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.opinc": {
+"date": "2026-09-25",
+"value": 1245000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.revenue": {
+"date": "2026-09-25",
+"value": 6554000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.rpo": {
+"date": "2026-09-25",
+"value": 7400000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DHR.shares_dil": {
+"date": "2026-09-25",
+"value": 706800000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:DIS.capex": {
+"date": "2026-10-03",
+"value": 1918000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.eps_dil": {
+"date": "2026-06-27",
+"value": 1.51,
+"known_at": "2026-08-05",
+"rev": 0
+},
+"sec:DIS.inventory": {
+"date": "2026-10-03",
+"value": 2190000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.netinc": {
+"date": "2026-10-03",
+"value": 2855000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.opcf": {
+"date": "2026-10-03",
+"value": 6755000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.opinc": {
+"date": "2026-10-03",
+"value": 4970000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.revenue": {
+"date": "2026-10-03",
+"value": 25947000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.rpo": {
+"date": "2026-10-03",
+"value": 18000000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:DIS.shares_dil": {
+"date": "2026-06-27",
+"value": 1743000000.0,
+"known_at": "2026-08-05",
+"rev": 0
+},
+"sec:ETN.capex": {
+"date": "2026-09-30",
+"value": 275000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.cogs": {
+"date": "2026-09-30",
+"value": 5842000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.eps_dil": {
+"date": "2026-09-30",
+"value": 2.77,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.inventory": {
+"date": "2026-09-30",
+"value": 5941000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.netinc": {
+"date": "2026-09-30",
+"value": 1079000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.opcf": {
+"date": "2026-09-30",
+"value": 1309000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.opinc": {
+"date": "2013-12-31",
+"value": 767000000.0,
+"known_at": "2014-02-26",
+"rev": 0
+},
+"sec:ETN.revenue": {
+"date": "2026-09-30",
+"value": 8947000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:ETN.rpo": {
+"date": "2024-03-31",
+"value": 15000000000.0,
+"known_at": "2024-04-30",
+"rev": 0
+},
+"sec:ETN.shares_dil": {
+"date": "2026-09-30",
+"value": 389600000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:FTNT.capex": {
+"date": "2026-09-30",
+"value": 33700000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:FTNT.cogs": {
+"date": "2026-09-30",
+"value": 437500000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:FTNT.eps_dil": {
+"date": "2026-09-30",
+"value": 0.86,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:FTNT.gross": {
+"date": "2026-09-30",
+"value": 1640900000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:FTNT.inventory": {
+"date": "2026-09-30",
+"value": 591200000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:FTNT.netinc": {
+"date": "2026-09-30",
+"value": 635500000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:FTNT.opcf": {
+"date": "2026-09-30",
+"value": 946000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:FTNT.opinc": {
+"date": "2026-09-30",
+"value": 704300000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:FTNT.revenue": {
+"date": "2026-09-30",
+"value": 2078400000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:FTNT.rpo": {
+"date": "2026-09-30",
+"value": 7980000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:FTNT.shares_dil": {
+"date": "2026-09-30",
+"value": 742600000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GE.capex": {
+"date": "2026-09-30",
+"value": 336000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.cogs": {
+"date": "2024-12-31",
+"value": 6761000000.0,
+"known_at": "2025-02-03",
+"rev": 0
+},
+"sec:GE.eps_dil": {
+"date": "2026-09-30",
+"value": 2.2,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.gross": {
+"date": "2016-12-31",
+"value": 7027000000.0,
+"known_at": "2017-02-24",
+"rev": 0
+},
+"sec:GE.inventory": {
+"date": "2026-09-30",
+"value": 12743000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.netinc": {
+"date": "2026-09-30",
+"value": 2288000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.opcf": {
+"date": "2026-09-30",
+"value": 2152000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.opinc": {
+"date": "2014-06-30",
+"value": 5869000000.0,
+"known_at": "2014-07-31",
+"rev": 0
+},
+"sec:GE.revenue": {
+"date": "2026-09-30",
+"value": 14118000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.rpo": {
+"date": "2026-09-30",
+"value": 212084000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GE.shares_dil": {
+"date": "2026-09-30",
+"value": 1041000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:GEN.capex": {
+"date": "2026-10-02",
+"value": 3000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GEN.cogs": {
+"date": "2026-10-02",
+"value": 330000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GEN.eps_dil": {
+"date": "2026-10-02",
+"value": 0.48,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEN.gross": {
+"date": "2026-10-02",
+"value": 1039000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEN.inventory": {
+"date": "2015-01-02",
+"value": 12000000.0,
+"known_at": "2015-02-09",
+"rev": 0
+},
+"sec:GEN.netinc": {
+"date": "2026-10-02",
+"value": 287000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEN.opcf": {
+"date": "2026-10-02",
+"value": 326000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GEN.opinc": {
+"date": "2026-10-02",
+"value": 507000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEN.revenue": {
+"date": "2026-10-02",
+"value": 1369000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GEN.rpo": {
+"date": "2026-10-02",
+"value": 1274000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GEN.shares_dil": {
+"date": "2026-10-02",
+"value": 603000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GEV.capex": {
+"date": "2026-09-30",
+"value": 647000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.cogs": {
+"date": "2026-09-30",
+"value": 9536000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.eps_dil": {
+"date": "2026-09-30",
+"value": 4.81,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.gross": {
+"date": "2026-09-30",
+"value": 3107000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.inventory": {
+"date": "2026-09-30",
+"value": 13045000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.netinc": {
+"date": "2026-09-30",
+"value": 1289000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.opcf": {
+"date": "2026-09-30",
+"value": 6057000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.opinc": {
+"date": "2026-09-30",
+"value": 1394000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.revenue": {
+"date": "2026-09-30",
+"value": 12642000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.rpo": {
+"date": "2026-09-30",
+"value": 196721000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GEV.shares_dil": {
+"date": "2026-09-30",
+"value": 268000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GILD.capex": {
+"date": "2026-09-30",
+"value": 237000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GILD.cogs": {
+"date": "2026-09-30",
+"value": 1571000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GILD.eps_dil": {
+"date": "2026-09-30",
+"value": 1.94,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GILD.gross": {
+"date": "2020-12-31",
+"value": 5930000000.0,
+"known_at": "2021-01-11",
+"rev": 0
+},
+"sec:GILD.inventory": {
+"date": "2026-09-30",
+"value": 1896000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GILD.netinc": {
+"date": "2026-09-30",
+"value": 2429000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GILD.opcf": {
+"date": "2026-09-30",
+"value": 5035000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GILD.opinc": {
+"date": "2026-09-30",
+"value": 3462000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GILD.revenue": {
+"date": "2026-09-30",
+"value": 8300000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GILD.shares_dil": {
+"date": "2026-09-30",
+"value": 1251000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:GOOGL.capex": {
+"date": "2026-09-30",
+"value": 51355000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GOOGL.cogs": {
+"date": "2026-09-30",
+"value": 51419000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GOOGL.eps_dil": {
+"date": "2026-09-30",
+"value": 2.12,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GOOGL.inventory": {
+"date": "2026-09-30",
+"value": 13308000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GOOGL.netinc": {
+"date": "2026-09-30",
+"value": 26170000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GOOGL.opcf": {
+"date": "2026-09-30",
+"value": 42290000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GOOGL.opinc": {
+"date": "2026-09-30",
+"value": 40576000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:GOOGL.revenue": {
+"date": "2026-09-30",
+"value": 127577000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GOOGL.rpo": {
+"date": "2026-09-30",
+"value": 567700000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GOOGL.shares_dil": {
+"date": "2026-09-30",
+"value": 12368000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:GS.capex": {
+"date": "2026-09-30",
+"value": 525000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:GS.eps_dil": {
+"date": "2026-09-30",
+"value": 17.01,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:GS.netinc": {
+"date": "2026-09-30",
+"value": 5122000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:GS.opcf": {
+"date": "2026-09-30",
+"value": 4181000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:GS.shares_dil": {
+"date": "2026-09-30",
+"value": 301100000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:HD.capex": {
+"date": "2026-11-01",
+"value": 955000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:HD.cogs": {
+"date": "2026-11-01",
+"value": 29178000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:HD.eps_dil": {
+"date": "2026-11-01",
+"value": 3.72,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:HD.gross": {
+"date": "2026-11-01",
+"value": 14220000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:HD.inventory": {
+"date": "2026-11-01",
+"value": 27603000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:HD.netinc": {
+"date": "2026-11-01",
+"value": 3713000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:HD.opcf": {
+"date": "2026-11-01",
+"value": 4074000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:HD.opinc": {
+"date": "2026-11-01",
+"value": 5479000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:HD.revenue": {
+"date": "2026-11-01",
+"value": 43398000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:HD.rpo": {
+"date": "2026-11-01",
+"value": 1000000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:HD.shares_dil": {
+"date": "2026-11-01",
+"value": 997000000.0,
+"known_at": "2026-11-20",
+"rev": 0
+},
+"sec:IBM.capex": {
+"date": "2026-09-30",
+"value": 332000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:IBM.cogs": {
+"date": "2026-09-30",
+"value": 7389000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:IBM.eps_dil": {
+"date": "2026-09-30",
+"value": 2.3,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:IBM.gross": {
+"date": "2026-09-30",
+"value": 9714000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:IBM.inventory": {
+"date": "2026-09-30",
+"value": 1945000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:IBM.netinc": {
+"date": "2026-09-30",
+"value": 2190000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:IBM.opcf": {
+"date": "2026-09-30",
+"value": 4025000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:IBM.revenue": {
+"date": "2026-09-30",
+"value": 17103000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:IBM.rpo": {
+"date": "2026-09-30",
+"value": 69000000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:IBM.shares_dil": {
+"date": "2026-09-30",
+"value": 953523487.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:INTC.capex": {
+"date": "2026-09-26",
+"value": 4024000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:INTC.cogs": {
+"date": "2026-09-26",
+"value": 9417000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:INTC.eps_dil": {
+"date": "2026-09-26",
+"value": 0.6,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:INTC.gross": {
+"date": "2026-09-26",
+"value": 7096000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:INTC.inventory": {
+"date": "2026-09-26",
+"value": 13068000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:INTC.netinc": {
+"date": "2026-09-26",
+"value": 3520000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:INTC.opcf": {
+"date": "2026-09-26",
+"value": 5082000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:INTC.opinc": {
+"date": "2026-09-26",
+"value": 2522000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:INTC.revenue": {
+"date": "2026-09-26",
+"value": 16513000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:INTC.rpo": {
+"date": "2019-12-28",
+"value": 1800000000.0,
+"known_at": "2020-01-24",
+"rev": 0
+},
+"sec:INTC.shares_dil": {
+"date": "2026-09-26",
+"value": 5307000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:JNJ.capex": {
+"date": "2026-09-27",
+"value": 1362000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:JNJ.cogs": {
+"date": "2026-09-27",
+"value": 8097000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:JNJ.eps_dil": {
+"date": "2026-09-27",
+"value": 0.09,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:JNJ.gross": {
+"date": "2026-09-27",
+"value": 17302000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:JNJ.inventory": {
+"date": "2026-09-27",
+"value": 15377000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:JNJ.netinc": {
+"date": "2026-09-27",
+"value": 210000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:JNJ.opcf": {
+"date": "2026-09-27",
+"value": 7720000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:JNJ.opinc": {
+"date": "2015-03-29",
+"value": 5827000000.0,
+"known_at": "2015-05-01",
+"rev": 0
+},
+"sec:JNJ.revenue": {
+"date": "2026-09-27",
+"value": 25399000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:JNJ.shares_dil": {
+"date": "2026-09-27",
+"value": 2448600000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:JPM.eps_dil": {
+"date": "2026-09-30",
+"value": 5.57,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:JPM.netinc": {
+"date": "2026-09-30",
+"value": 14936000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:JPM.opcf": {
+"date": "2026-09-30",
+"value": 33161000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:JPM.revenue": {
+"date": "2014-12-31",
+"value": 22512000000.0,
+"known_at": "2015-02-24",
+"rev": 0
+},
+"sec:JPM.shares_dil": {
+"date": "2026-09-30",
+"value": 2683000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:KLAC.capex": {
+"date": "2026-09-30",
+"value": 194756000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:KLAC.cogs": {
+"date": "2026-09-30",
+"value": 1577791000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:KLAC.eps_dil": {
+"date": "2026-09-30",
+"value": 1.18,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KLAC.gross": {
+"date": "2021-06-30",
+"value": 1153230000.0,
+"known_at": "2021-07-29",
+"rev": 0
+},
+"sec:KLAC.inventory": {
+"date": "2026-09-30",
+"value": 4090426000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:KLAC.netinc": {
+"date": "2026-09-30",
+"value": 1548588000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KLAC.opcf": {
+"date": "2026-09-30",
+"value": 1530939000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:KLAC.opinc": {
+"date": "2015-03-31",
+"value": 194986000.0,
+"known_at": "2015-04-24",
+"rev": 0
+},
+"sec:KLAC.revenue": {
+"date": "2026-09-30",
+"value": 4136015000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:KLAC.rpo": {
+"date": "2025-06-30",
+"value": 7860000000.0,
+"known_at": "2025-08-08",
+"rev": 0
+},
+"sec:KLAC.shares_dil": {
+"date": "2026-09-30",
+"value": 1311064000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:KO.capex": {
+"date": "2026-10-02",
+"value": 379000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KO.cogs": {
+"date": "2026-10-02",
+"value": 4930000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KO.eps_dil": {
+"date": "2026-10-02",
+"value": 0.93,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:KO.gross": {
+"date": "2026-10-02",
+"value": 8450000000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:KO.inventory": {
+"date": "2026-10-02",
+"value": 4410000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KO.netinc": {
+"date": "2026-10-02",
+"value": 4056000000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:KO.opcf": {
+"date": "2026-10-02",
+"value": 4928000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KO.opinc": {
+"date": "2026-10-02",
+"value": 4465000000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:KO.revenue": {
+"date": "2026-10-02",
+"value": 13380000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:KO.shares_dil": {
+"date": "2026-10-02",
+"value": 4314000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:LIN.capex": {
+"date": "2026-09-30",
+"value": 1392000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.eps_dil": {
+"date": "2026-09-30",
+"value": 3.66,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.inventory": {
+"date": "2026-09-30",
+"value": 2129000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.netinc": {
+"date": "2026-09-30",
+"value": 1740000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.opcf": {
+"date": "2026-09-30",
+"value": 3169000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.opinc": {
+"date": "2026-09-30",
+"value": 2150000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.revenue": {
+"date": "2026-09-30",
+"value": 9404000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.rpo": {
+"date": "2026-09-30",
+"value": 66000000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LIN.shares_dil": {
+"date": "2026-09-30",
+"value": 462512000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.capex": {
+"date": "2022-09-30",
+"value": 617200000.0,
+"known_at": "2022-11-01",
+"rev": 0
+},
+"sec:LLY.cogs": {
+"date": "2026-09-30",
+"value": 3933000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.eps_dil": {
+"date": "2026-09-30",
+"value": 7.22,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.inventory": {
+"date": "2026-09-30",
+"value": 18194000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.netinc": {
+"date": "2026-09-30",
+"value": 6451000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.opcf": {
+"date": "2026-09-30",
+"value": 11397000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.revenue": {
+"date": "2026-09-30",
+"value": 24397000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LLY.shares_dil": {
+"date": "2026-09-30",
+"value": 893400000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:LRCX.capex": {
+"date": "2026-09-27",
+"value": 257697000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:LRCX.cogs": {
+"date": "2025-06-29",
+"value": 2581684000.0,
+"known_at": "2025-08-11",
+"rev": 0
+},
+"sec:LRCX.eps_dil": {
+"date": "2026-09-27",
+"value": 2.19,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:LRCX.gross": {
+"date": "2026-09-27",
+"value": 4298853000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:LRCX.inventory": {
+"date": "2026-09-27",
+"value": 4550544000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:LRCX.netinc": {
+"date": "2026-09-27",
+"value": 2753138000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:LRCX.opcf": {
+"date": "2026-09-27",
+"value": 3497652000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:LRCX.opinc": {
+"date": "2026-09-27",
+"value": 3283727000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:LRCX.revenue": {
+"date": "2026-09-27",
+"value": 8219418000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:LRCX.rpo": {
+"date": "2026-09-27",
+"value": 2661231000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:LRCX.shares_dil": {
+"date": "2026-09-27",
+"value": 1255768000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:MA.capex": {
+"date": "2026-09-30",
+"value": 222000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MA.eps_dil": {
+"date": "2026-09-30",
+"value": 5.28,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MA.netinc": {
+"date": "2026-09-30",
+"value": 4628000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MA.opcf": {
+"date": "2026-09-30",
+"value": 5087000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MA.opinc": {
+"date": "2026-09-30",
+"value": 5862000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MA.revenue": {
+"date": "2026-09-30",
+"value": 9807000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MA.rpo": {
+"date": "2020-12-31",
+"value": 1300000000.0,
+"known_at": "2021-02-12",
+"rev": 0
+},
+"sec:MA.shares_dil": {
+"date": "2026-09-30",
+"value": 876000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MCD.capex": {
+"date": "2026-09-30",
+"value": 884000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:MCD.cogs": {
+"date": "2026-09-30",
+"value": 687000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:MCD.eps_dil": {
+"date": "2026-09-30",
+"value": 3.51,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MCD.inventory": {
+"date": "2026-09-30",
+"value": 59000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:MCD.netinc": {
+"date": "2026-09-30",
+"value": 2486000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MCD.opcf": {
+"date": "2026-09-30",
+"value": 3031000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:MCD.opinc": {
+"date": "2026-09-30",
+"value": 3595000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MCD.revenue": {
+"date": "2026-09-30",
+"value": 7157000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:MCD.shares_dil": {
+"date": "2026-09-30",
+"value": 708.3,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:MCHP.capex": {
+"date": "2026-09-30",
+"value": 23100000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.cogs": {
+"date": "2026-09-30",
+"value": 553500000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.eps_dil": {
+"date": "2026-09-30",
+"value": 0.68,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.gross": {
+"date": "2026-09-30",
+"value": 1068000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.inventory": {
+"date": "2026-09-30",
+"value": 1117300000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.netinc": {
+"date": "2026-09-30",
+"value": 373600000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.opcf": {
+"date": "2026-09-30",
+"value": 419200000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.opinc": {
+"date": "2026-09-30",
+"value": 464500000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.revenue": {
+"date": "2026-09-30",
+"value": 1621500000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MCHP.shares_dil": {
+"date": "2026-09-30",
+"value": 550600000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:META.capex": {
+"date": "2026-09-30",
+"value": 33942000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:META.cogs": {
+"date": "2026-09-30",
+"value": 13369000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:META.eps_dil": {
+"date": "2026-09-30",
+"value": 3.83,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:META.netinc": {
+"date": "2026-09-30",
+"value": 9860000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:META.opcf": {
+"date": "2026-09-30",
+"value": 32785000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:META.opinc": {
+"date": "2026-09-30",
+"value": 12988000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:META.revenue": {
+"date": "2026-09-30",
+"value": 64601000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:META.shares_dil": {
+"date": "2026-09-30",
+"value": 2573000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:MRK.capex": {
+"date": "2026-09-30",
+"value": 1040000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MRK.cogs": {
+"date": "2026-09-30",
+"value": 4892000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MRK.eps_dil": {
+"date": "2026-09-30",
+"value": 2.04,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MRK.inventory": {
+"date": "2026-09-30",
+"value": 6164000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MRK.netinc": {
+"date": "2026-09-30",
+"value": 5065000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:MRK.opcf": {
+"date": "2026-09-30",
+"value": 6558000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MRK.revenue": {
+"date": "2026-09-30",
+"value": 18085000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MRK.shares_dil": {
+"date": "2026-09-30",
+"value": 2478000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:MRVL.capex": {
+"date": "2026-10-31",
+"value": 181500000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:MRVL.cogs": {
+"date": "2026-10-31",
+"value": 1487900000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:MRVL.eps_dil": {
+"date": "2026-10-31",
+"value": 0.75,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:MRVL.gross": {
+"date": "2026-10-31",
+"value": 1667300000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:MRVL.inventory": {
+"date": "2026-10-31",
+"value": 1640700000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:MRVL.netinc": {
+"date": "2026-10-31",
+"value": 693100000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:MRVL.opcf": {
+"date": "2026-10-31",
+"value": 775500000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:MRVL.opinc": {
+"date": "2026-10-31",
+"value": 643900000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:MRVL.revenue": {
+"date": "2026-10-31",
+"value": 3155200000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:MRVL.shares_dil": {
+"date": "2026-10-31",
+"value": 922300000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:MS.eps_dil": {
+"date": "2026-09-30",
+"value": 3.03,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:MS.netinc": {
+"date": "2026-09-30",
+"value": 4751000000.0,
+"known_at": "2026-10-14",
+"rev": 0
+},
+"sec:MS.opcf": {
+"date": "2026-09-30",
+"value": -46024000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MS.revenue": {
+"date": "2018-03-31",
+"value": 5910000000.0,
+"known_at": "2018-05-04",
+"rev": 0
+},
+"sec:MS.shares_dil": {
+"date": "2026-09-30",
+"value": 1566000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:MSFT.capex": {
+"date": "2026-09-30",
+"value": 39367000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.cogs": {
+"date": "2026-09-30",
+"value": 29720000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.eps_dil": {
+"date": "2026-09-30",
+"value": 4.92,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.gross": {
+"date": "2026-09-30",
+"value": 62559000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.inventory": {
+"date": "2026-09-30",
+"value": 1835000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.netinc": {
+"date": "2026-09-30",
+"value": 36629000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.opcf": {
+"date": "2026-09-30",
+"value": 58000000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.opinc": {
+"date": "2026-09-30",
+"value": 45915000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.revenue": {
+"date": "2026-09-30",
+"value": 92279000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.rpo": {
+"date": "2026-09-30",
+"value": 683000000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MSFT.shares_dil": {
+"date": "2026-09-30",
+"value": 7446000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:MU.capex": {
+"date": "2026-12-03",
+"value": 13210000000.0,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"sec:MU.cogs": {
+"date": "2026-12-03",
+"value": 8448000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:MU.eps_dil": {
+"date": "2026-12-03",
+"value": 41.19,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:MU.gross": {
+"date": "2026-12-03",
+"value": 55165000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:MU.inventory": {
+"date": "2026-12-03",
+"value": 10993000000.0,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"sec:MU.netinc": {
+"date": "2026-12-03",
+"value": 47211000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:MU.opcf": {
+"date": "2026-12-03",
+"value": 48248000000.0,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"sec:MU.opinc": {
+"date": "2026-12-03",
+"value": 52763000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:MU.revenue": {
+"date": "2026-12-03",
+"value": 63613000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:MU.rpo": {
+"date": "2026-12-03",
+"value": 172000000000.0,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"sec:MU.shares_dil": {
+"date": "2026-12-03",
+"value": 1146000000.0,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"sec:NEE.eps_dil": {
+"date": "2026-03-31",
+"value": 1.04,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NEE.inventory": {
+"date": "2026-03-31",
+"value": 2577000000.0,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NEE.netinc": {
+"date": "2026-03-31",
+"value": 1688000000.0,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NEE.opcf": {
+"date": "2026-03-31",
+"value": 2614000000.0,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NEE.opinc": {
+"date": "2026-03-31",
+"value": 2208000000.0,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NEE.revenue": {
+"date": "2026-03-31",
+"value": 6100000000.0,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NEE.shares_dil": {
+"date": "2026-03-31",
+"value": 2092400000.0,
+"known_at": "2026-04-23",
+"rev": 0
+},
+"sec:NET.capex": {
+"date": "2026-09-30",
+"value": 121809000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.cogs": {
+"date": "2026-09-30",
+"value": 225279000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.eps_dil": {
+"date": "2026-09-30",
+"value": -0.1,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.gross": {
+"date": "2026-09-30",
+"value": 557234000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.netinc": {
+"date": "2026-09-30",
+"value": -34065000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.opcf": {
+"date": "2026-09-30",
+"value": 215365000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.opinc": {
+"date": "2026-09-30",
+"value": -67926000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.revenue": {
+"date": "2026-09-30",
+"value": 782513000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.rpo": {
+"date": "2026-09-30",
+"value": 2876800000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NET.shares_dil": {
+"date": "2026-09-30",
+"value": 357126000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:NFLX.capex": {
+"date": "2026-09-30",
+"value": 278766000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:NFLX.cogs": {
+"date": "2026-09-30",
+"value": 6079016000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:NFLX.eps_dil": {
+"date": "2026-09-30",
+"value": 0.87,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:NFLX.gross": {
+"date": "2020-12-31",
+"value": 2479282000.0,
+"known_at": "2021-01-28",
+"rev": 0
+},
+"sec:NFLX.netinc": {
+"date": "2026-09-30",
+"value": 3663927000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:NFLX.opcf": {
+"date": "2026-09-30",
+"value": 3162279000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:NFLX.opinc": {
+"date": "2026-09-30",
+"value": 4458600000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:NFLX.revenue": {
+"date": "2026-09-30",
+"value": 12874176000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:NFLX.shares_dil": {
+"date": "2026-09-30",
+"value": 4195127000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:NOW.capex": {
+"date": "2026-09-30",
+"value": 91000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.cogs": {
+"date": "2026-09-30",
+"value": 1211000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.eps_dil": {
+"date": "2026-09-30",
+"value": 0.27,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.gross": {
+"date": "2026-09-30",
+"value": 2895000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.netinc": {
+"date": "2026-09-30",
+"value": 277000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.opcf": {
+"date": "2026-09-30",
+"value": 839000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.opinc": {
+"date": "2026-09-30",
+"value": 385000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.revenue": {
+"date": "2026-09-30",
+"value": 4106000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.rpo": {
+"date": "2026-09-30",
+"value": 29700000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NOW.shares_dil": {
+"date": "2026-09-30",
+"value": 1043011000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:NVDA.capex": {
+"date": "2026-10-25",
+"value": 4422000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:NVDA.cogs": {
+"date": "2026-10-25",
+"value": 29168000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:NVDA.eps_dil": {
+"date": "2026-10-25",
+"value": 2.7,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:NVDA.gross": {
+"date": "2026-10-25",
+"value": 86676000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:NVDA.inventory": {
+"date": "2026-10-25",
+"value": 39724000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:NVDA.netinc": {
+"date": "2026-10-25",
+"value": 65287000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:NVDA.opcf": {
+"date": "2026-10-25",
+"value": 48254000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:NVDA.opinc": {
+"date": "2026-10-25",
+"value": 77520000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:NVDA.revenue": {
+"date": "2026-10-25",
+"value": 115844000000.0,
+"known_at": "2026-11-17",
+"rev": 0
+},
+"sec:NVDA.rpo": {
+"date": "2026-10-25",
+"value": 3900000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:NVDA.shares_dil": {
+"date": "2026-10-25",
+"value": 24186000000.0,
+"known_at": "2026-12-09",
+"rev": 0
+},
+"sec:OKTA.capex": {
+"date": "2026-10-31",
+"value": 1000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:OKTA.cogs": {
+"date": "2026-10-31",
+"value": 167000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:OKTA.eps_dil": {
+"date": "2026-10-31",
+"value": 0.67,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:OKTA.gross": {
+"date": "2026-10-31",
+"value": 667000000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:OKTA.netinc": {
+"date": "2026-10-31",
+"value": 121000000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:OKTA.opcf": {
+"date": "2026-10-31",
+"value": 230000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:OKTA.opinc": {
+"date": "2026-10-31",
+"value": 103000000.0,
+"known_at": "2026-12-01",
+"rev": 0
+},
+"sec:OKTA.revenue": {
+"date": "2026-10-31",
+"value": 834000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:OKTA.rpo": {
+"date": "2026-10-31",
+"value": 5019000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:OKTA.shares_dil": {
+"date": "2026-10-31",
+"value": 181184000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:ON.capex": {
+"date": "2026-10-02",
+"value": 27800000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.cogs": {
+"date": "2026-10-02",
+"value": 1009300000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.eps_dil": {
+"date": "2026-10-02",
+"value": 0.79,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.gross": {
+"date": "2026-10-02",
+"value": 713000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.inventory": {
+"date": "2026-10-02",
+"value": 2069700000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.netinc": {
+"date": "2026-10-02",
+"value": 314400000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.opcf": {
+"date": "2026-10-02",
+"value": 516400000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.opinc": {
+"date": "2026-10-02",
+"value": 378300000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.revenue": {
+"date": "2026-10-02",
+"value": 1722300000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.rpo": {
+"date": "2026-10-02",
+"value": 5500000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ON.shares_dil": {
+"date": "2026-10-02",
+"value": 397300000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ORCL.capex": {
+"date": "2026-11-30",
+"value": 30825000000.0,
+"known_at": "2026-12-15",
+"rev": 0
+},
+"sec:ORCL.cogs": {
+"date": "2011-05-31",
+"value": 510000000.0,
+"known_at": "2011-06-28",
+"rev": 0
+},
+"sec:ORCL.eps_dil": {
+"date": "2026-11-30",
+"value": 1.58,
+"known_at": "2026-12-14",
+"rev": 0
+},
+"sec:ORCL.gross": {
+"date": "2018-08-31",
+"value": 5458000000.0,
+"known_at": "2018-09-17",
+"rev": 0
+},
+"sec:ORCL.inventory": {
+"date": "2025-05-31",
+"value": 303000000.0,
+"known_at": "2025-06-18",
+"rev": 0
+},
+"sec:ORCL.netinc": {
+"date": "2026-11-30",
+"value": 4877000000.0,
+"known_at": "2026-12-14",
+"rev": 0
+},
+"sec:ORCL.opcf": {
+"date": "2026-11-30",
+"value": 6407000000.0,
+"known_at": "2026-12-15",
+"rev": 0
+},
+"sec:ORCL.opinc": {
+"date": "2026-11-30",
+"value": 7430000000.0,
+"known_at": "2026-12-14",
+"rev": 0
+},
+"sec:ORCL.revenue": {
+"date": "2026-11-30",
+"value": 22089000000.0,
+"known_at": "2026-12-14",
+"rev": 0
+},
+"sec:ORCL.rpo": {
+"date": "2026-11-30",
+"value": 638000000000.0,
+"known_at": "2026-12-15",
+"rev": 0
+},
+"sec:ORCL.shares_dil": {
+"date": "2026-11-30",
+"value": 3092000000.0,
+"known_at": "2026-12-15",
+"rev": 0
+},
+"sec:PANW.capex": {
+"date": "2026-10-31",
+"value": 87000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:PANW.cogs": {
+"date": "2026-10-31",
+"value": 1103000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:PANW.eps_dil": {
+"date": "2026-10-31",
+"value": 0.57,
+"known_at": "2026-11-18",
+"rev": 0
+},
+"sec:PANW.gross": {
+"date": "2026-10-31",
+"value": 2342000000.0,
+"known_at": "2026-11-18",
+"rev": 0
+},
+"sec:PANW.inventory": {
+"date": "2026-07-31",
+"value": 117000000.0,
+"known_at": "2026-09-10",
+"rev": 0
+},
+"sec:PANW.netinc": {
+"date": "2026-10-31",
+"value": 482000000.0,
+"known_at": "2026-11-18",
+"rev": 0
+},
+"sec:PANW.opcf": {
+"date": "2026-10-31",
+"value": 1929000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:PANW.opinc": {
+"date": "2026-10-31",
+"value": 96000000.0,
+"known_at": "2026-11-18",
+"rev": 0
+},
+"sec:PANW.revenue": {
+"date": "2026-10-31",
+"value": 3445000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:PANW.rpo": {
+"date": "2026-10-31",
+"value": 21000000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:PANW.shares_dil": {
+"date": "2026-10-31",
+"value": 838000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:PEP.capex": {
+"date": "2026-09-05",
+"value": 916000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.cogs": {
+"date": "2026-09-05",
+"value": 11520000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.eps_dil": {
+"date": "2026-09-05",
+"value": 2.23,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.gross": {
+"date": "2026-09-05",
+"value": 13754000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.inventory": {
+"date": "2026-09-05",
+"value": 6434000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.netinc": {
+"date": "2026-09-05",
+"value": 3048000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.opcf": {
+"date": "2026-09-05",
+"value": 5585000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.opinc": {
+"date": "2026-09-05",
+"value": 4260000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.revenue": {
+"date": "2026-09-05",
+"value": 25274000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PEP.shares_dil": {
+"date": "2026-09-05",
+"value": 1367000000.0,
+"known_at": "2026-10-08",
+"rev": 0
+},
+"sec:PFE.capex": {
+"date": "2026-09-27",
+"value": 573000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.cogs": {
+"date": "2026-09-27",
+"value": 4028000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.eps_dil": {
+"date": "2026-09-27",
+"value": 0.56,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.inventory": {
+"date": "2026-09-27",
+"value": 10022000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.netinc": {
+"date": "2026-09-27",
+"value": 3242000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.opcf": {
+"date": "2026-09-27",
+"value": 5375000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.revenue": {
+"date": "2026-09-27",
+"value": 16583000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PFE.rpo": {
+"date": "2023-10-01",
+"value": 9000000000.0,
+"known_at": "2023-11-08",
+"rev": 0
+},
+"sec:PFE.shares_dil": {
+"date": "2026-09-27",
+"value": 5751000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PG.capex": {
+"date": "2026-09-30",
+"value": 1366000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.cogs": {
+"date": "2026-09-30",
+"value": 11678000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.eps_dil": {
+"date": "2026-09-30",
+"value": 1.97,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.inventory": {
+"date": "2026-09-30",
+"value": 8485000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.netinc": {
+"date": "2026-09-30",
+"value": 4658000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.opcf": {
+"date": "2026-09-30",
+"value": 5767000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.opinc": {
+"date": "2026-09-30",
+"value": 5937000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.revenue": {
+"date": "2026-09-30",
+"value": 23276000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PG.shares_dil": {
+"date": "2026-09-30",
+"value": 2407200000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:PLTR.capex": {
+"date": "2026-09-30",
+"value": 8014000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PLTR.cogs": {
+"date": "2026-09-30",
+"value": 383286000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PLTR.eps_dil": {
+"date": "2026-09-30",
+"value": 0.44,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:PLTR.gross": {
+"date": "2026-09-30",
+"value": 1930125000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:PLTR.netinc": {
+"date": "2026-09-30",
+"value": 1134441000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:PLTR.opcf": {
+"date": "2026-09-30",
+"value": 1204570000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PLTR.opinc": {
+"date": "2026-09-30",
+"value": 1084845000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:PLTR.revenue": {
+"date": "2026-09-30",
+"value": 2313411000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PLTR.rpo": {
+"date": "2026-09-30",
+"value": 4900000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PLTR.shares_dil": {
+"date": "2026-09-30",
+"value": 2573926000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:PM.capex": {
+"date": "2026-09-30",
+"value": 382000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:PM.cogs": {
+"date": "2026-09-30",
+"value": 3584000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:PM.eps_dil": {
+"date": "2026-09-30",
+"value": 2.12,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:PM.gross": {
+"date": "2026-09-30",
+"value": 7854000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:PM.inventory": {
+"date": "2026-09-30",
+"value": 10326000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:PM.netinc": {
+"date": "2026-09-30",
+"value": 3305000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:PM.opcf": {
+"date": "2026-09-30",
+"value": 5352000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:PM.opinc": {
+"date": "2026-09-30",
+"value": 4866000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:PM.revenue": {
+"date": "2026-09-30",
+"value": 11438000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:PM.shares_dil": {
+"date": "2026-09-30",
+"value": 1560000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:QCOM.capex": {
+"date": "2026-09-27",
+"value": 916000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.cogs": {
+"date": "2026-09-27",
+"value": 5084000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.eps_dil": {
+"date": "2026-06-28",
+"value": 1.87,
+"known_at": "2026-07-29",
+"rev": 0
+},
+"sec:QCOM.inventory": {
+"date": "2026-09-27",
+"value": 8640000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.netinc": {
+"date": "2026-09-27",
+"value": 1251000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.opcf": {
+"date": "2026-09-27",
+"value": 2740000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.opinc": {
+"date": "2026-09-27",
+"value": 1356000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.revenue": {
+"date": "2026-09-27",
+"value": 10322000000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:QCOM.rpo": {
+"date": "2022-12-25",
+"value": 577000000.0,
+"known_at": "2023-02-02",
+"rev": 0
+},
+"sec:QCOM.shares_dil": {
+"date": "2026-06-28",
+"value": 1069000000.0,
+"known_at": "2026-07-29",
+"rev": 0
+},
+"sec:QLYS.capex": {
+"date": "2026-09-30",
+"value": 1815000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.cogs": {
+"date": "2026-09-30",
+"value": 31362000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.eps_dil": {
+"date": "2026-09-30",
+"value": 1.62,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.gross": {
+"date": "2026-09-30",
+"value": 156687000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.netinc": {
+"date": "2026-09-30",
+"value": 57174000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.opcf": {
+"date": "2026-09-30",
+"value": 101776000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.opinc": {
+"date": "2026-09-30",
+"value": 66290000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.revenue": {
+"date": "2026-09-30",
+"value": 188049000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.rpo": {
+"date": "2026-09-30",
+"value": 480757000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:QLYS.shares_dil": {
+"date": "2026-09-30",
+"value": 35321000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:RBRK.capex": {
+"date": "2026-10-31",
+"value": 10732000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RBRK.cogs": {
+"date": "2026-10-31",
+"value": 97437000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RBRK.eps_dil": {
+"date": "2026-10-31",
+"value": -0.23,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:RBRK.gross": {
+"date": "2026-10-31",
+"value": 364077000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:RBRK.inventory": {
+"date": "2026-10-31",
+"value": 8004000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RBRK.netinc": {
+"date": "2026-10-31",
+"value": -48674000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:RBRK.opcf": {
+"date": "2026-10-31",
+"value": 112288000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RBRK.opinc": {
+"date": "2026-10-31",
+"value": -58409000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:RBRK.revenue": {
+"date": "2026-10-31",
+"value": 461514000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RBRK.rpo": {
+"date": "2026-10-31",
+"value": 2700000000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RBRK.shares_dil": {
+"date": "2026-10-31",
+"value": 207789000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:RTX.capex": {
+"date": "2026-09-30",
+"value": 749000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.cogs": {
+"date": "2018-03-31",
+"value": 8016000000.0,
+"known_at": "2018-04-27",
+"rev": 0
+},
+"sec:RTX.eps_dil": {
+"date": "2026-09-30",
+"value": 1.89,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.gross": {
+"date": "2020-12-31",
+"value": 2153000000.0,
+"known_at": "2021-01-26",
+"rev": 0
+},
+"sec:RTX.inventory": {
+"date": "2026-09-30",
+"value": 14953000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.netinc": {
+"date": "2026-09-30",
+"value": 2708000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.opcf": {
+"date": "2026-09-30",
+"value": 2868000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.opinc": {
+"date": "2026-09-30",
+"value": 3337000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.revenue": {
+"date": "2026-09-30",
+"value": 24965000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.rpo": {
+"date": "2026-09-30",
+"value": 340000000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:RTX.shares_dil": {
+"date": "2026-09-30",
+"value": 1368100000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:S.capex": {
+"date": "2026-10-31",
+"value": 334000.0,
+"known_at": "2026-12-04",
+"rev": 0
+},
+"sec:S.cogs": {
+"date": "2026-10-31",
+"value": 86070000.0,
+"known_at": "2026-12-04",
+"rev": 0
+},
+"sec:S.eps_dil": {
+"date": "2026-10-31",
+"value": -0.12,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:S.gross": {
+"date": "2026-10-31",
+"value": 228606000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:S.netinc": {
+"date": "2026-10-31",
+"value": -40753000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:S.opcf": {
+"date": "2026-10-31",
+"value": 33308000.0,
+"known_at": "2026-12-04",
+"rev": 0
+},
+"sec:S.opinc": {
+"date": "2026-10-31",
+"value": -41259000.0,
+"known_at": "2026-12-03",
+"rev": 0
+},
+"sec:S.revenue": {
+"date": "2026-10-31",
+"value": 314676000.0,
+"known_at": "2026-12-04",
+"rev": 0
+},
+"sec:S.rpo": {
+"date": "2026-10-31",
+"value": 2200000000.0,
+"known_at": "2026-12-04",
+"rev": 0
+},
+"sec:S.shares_dil": {
+"date": "2026-10-31",
+"value": 345756353.0,
+"known_at": "2026-12-04",
+"rev": 0
+},
+"sec:SCHW.capex": {
+"date": "2026-09-30",
+"value": 314000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SCHW.eps_dil": {
+"date": "2026-09-30",
+"value": 1.62,
+"known_at": "2026-10-15",
+"rev": 0
+},
+"sec:SCHW.netinc": {
+"date": "2026-09-30",
+"value": 2811000000.0,
+"known_at": "2026-10-15",
+"rev": 0
+},
+"sec:SCHW.opcf": {
+"date": "2026-09-30",
+"value": 1614000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SCHW.revenue": {
+"date": "2026-09-30",
+"value": 7171000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SCHW.shares_dil": {
+"date": "2026-09-30",
+"value": 1733000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SHOP.capex": {
+"date": "2026-09-30",
+"value": 2000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.cogs": {
+"date": "2026-09-30",
+"value": 1961000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.eps_dil": {
+"date": "2026-09-30",
+"value": 0.36,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.gross": {
+"date": "2026-09-30",
+"value": 1781000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.inventory": {
+"date": "2025-12-31",
+"value": 21000000.0,
+"known_at": "2026-02-11",
+"rev": 0
+},
+"sec:SHOP.netinc": {
+"date": "2026-09-30",
+"value": 462000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.opcf": {
+"date": "2026-09-30",
+"value": 818000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.opinc": {
+"date": "2026-09-30",
+"value": 568000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.revenue": {
+"date": "2026-09-30",
+"value": 3742000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SHOP.shares_dil": {
+"date": "2026-09-30",
+"value": 1290726742.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:SMCI.capex": {
+"date": "2026-09-30",
+"value": 41588000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SMCI.cogs": {
+"date": "2026-09-30",
+"value": 17404789000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SMCI.eps_dil": {
+"date": "2026-09-30",
+"value": 1.75,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SMCI.gross": {
+"date": "2026-09-30",
+"value": 2541043000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SMCI.inventory": {
+"date": "2026-09-30",
+"value": 15053640000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SMCI.netinc": {
+"date": "2026-09-30",
+"value": 1266848000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SMCI.opcf": {
+"date": "2026-09-30",
+"value": -434021000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SMCI.opinc": {
+"date": "2026-09-30",
+"value": 2064493000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SMCI.revenue": {
+"date": "2026-09-30",
+"value": 19945832000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SMCI.rpo": {
+"date": "2026-09-30",
+"value": 5665700000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SMCI.shares_dil": {
+"date": "2026-09-30",
+"value": 749351000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:SNPS.capex": {
+"date": "2026-10-31",
+"value": 101616000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:SNPS.cogs": {
+"date": "2026-10-31",
+"value": 668967000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:SNPS.eps_dil": {
+"date": "2026-07-31",
+"value": 2.84,
+"known_at": "2026-08-26",
+"rev": 0
+},
+"sec:SNPS.gross": {
+"date": "2026-10-31",
+"value": 1943386000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:SNPS.inventory": {
+"date": "2026-10-31",
+"value": 573265000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:SNPS.netinc": {
+"date": "2026-10-31",
+"value": 161820000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:SNPS.opcf": {
+"date": "2026-10-31",
+"value": 995001000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:SNPS.opinc": {
+"date": "2026-10-31",
+"value": 346312000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:SNPS.revenue": {
+"date": "2026-10-31",
+"value": 2612353000.0,
+"known_at": "2026-12-08",
+"rev": 0
+},
+"sec:SNPS.rpo": {
+"date": "2026-10-31",
+"value": 14000000000.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"sec:SNPS.shares_dil": {
+"date": "2026-07-31",
+"value": 192319000.0,
+"known_at": "2026-08-26",
+"rev": 0
+},
+"sec:SPCX.capex": {
+"date": "2026-09-30",
+"value": 19593000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:SPCX.cogs": {
+"date": "2026-09-30",
+"value": 5478000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:SPCX.eps_dil": {
+"date": "2026-09-30",
+"value": 0.35,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SPCX.inventory": {
+"date": "2026-09-30",
+"value": 2891000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:SPCX.netinc": {
+"date": "2026-09-30",
+"value": 4404000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SPCX.opcf": {
+"date": "2026-09-30",
+"value": 9631000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:SPCX.opinc": {
+"date": "2026-09-30",
+"value": 2791000000.0,
+"known_at": "2026-10-20",
+"rev": 0
+},
+"sec:SPCX.revenue": {
+"date": "2026-09-30",
+"value": 14575000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:SPCX.rpo": {
+"date": "2026-09-30",
+"value": 62959000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:SPCX.shares_dil": {
+"date": "2026-09-30",
+"value": 12475000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:T.capex": {
+"date": "2026-09-30",
+"value": 5061000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.cogs": {
+"date": "2023-09-30",
+"value": 160000000.0,
+"known_at": "2023-10-31",
+"rev": 0
+},
+"sec:T.eps_dil": {
+"date": "2026-09-30",
+"value": 0.12,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.inventory": {
+"date": "2026-09-30",
+"value": 2893000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.netinc": {
+"date": "2026-09-30",
+"value": 855000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.opcf": {
+"date": "2025-12-31",
+"value": 11320000000.0,
+"known_at": "2026-02-09",
+"rev": 0
+},
+"sec:T.opinc": {
+"date": "2026-09-30",
+"value": 4095000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.revenue": {
+"date": "2026-09-30",
+"value": 32322000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.rpo": {
+"date": "2026-09-30",
+"value": 42922000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:T.shares_dil": {
+"date": "2026-09-30",
+"value": 6844000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TENB.capex": {
+"date": "2026-09-30",
+"value": 3504000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:TENB.cogs": {
+"date": "2026-09-30",
+"value": 61332000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:TENB.eps_dil": {
+"date": "2026-09-30",
+"value": 0.1,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TENB.gross": {
+"date": "2026-09-30",
+"value": 215055000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TENB.netinc": {
+"date": "2026-09-30",
+"value": 11299000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TENB.opcf": {
+"date": "2026-09-30",
+"value": 72516000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:TENB.opinc": {
+"date": "2026-09-30",
+"value": 16709000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TENB.revenue": {
+"date": "2026-09-30",
+"value": 276387000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:TENB.rpo": {
+"date": "2026-09-30",
+"value": 1063044000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:TENB.shares_dil": {
+"date": "2026-09-30",
+"value": 115970000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:TMO.capex": {
+"date": "2026-09-26",
+"value": 437000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:TMO.cogs": {
+"date": "2018-03-31",
+"value": 2325000000.0,
+"known_at": "2018-05-04",
+"rev": 0
+},
+"sec:TMO.eps_dil": {
+"date": "2026-09-26",
+"value": 4.64,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TMO.gross": {
+"date": "2019-12-31",
+"value": 3035000000.0,
+"known_at": "2020-01-30",
+"rev": 0
+},
+"sec:TMO.inventory": {
+"date": "2026-09-26",
+"value": 5643000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:TMO.netinc": {
+"date": "2026-09-26",
+"value": 1727000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TMO.opcf": {
+"date": "2026-09-26",
+"value": 2550000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:TMO.opinc": {
+"date": "2026-09-26",
+"value": 2263000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TMO.revenue": {
+"date": "2026-09-26",
+"value": 12137000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:TMO.rpo": {
+"date": "2026-09-26",
+"value": 29870000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:TMO.shares_dil": {
+"date": "2026-09-26",
+"value": 371000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:TMUS.capex": {
+"date": "2026-09-30",
+"value": 2270000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.cogs": {
+"date": "2018-06-30",
+"value": 2772000000.0,
+"known_at": "2018-08-01",
+"rev": 0
+},
+"sec:TMUS.eps_dil": {
+"date": "2026-09-30",
+"value": 3.22,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.inventory": {
+"date": "2026-09-30",
+"value": 3085000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.netinc": {
+"date": "2026-09-30",
+"value": 3455000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.opcf": {
+"date": "2026-09-30",
+"value": 7341000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.opinc": {
+"date": "2026-09-30",
+"value": 5661000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.revenue": {
+"date": "2026-09-30",
+"value": 23584000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TMUS.rpo": {
+"date": "2018-09-30",
+"value": 272000000.0,
+"known_at": "2018-10-30",
+"rev": 0
+},
+"sec:TMUS.shares_dil": {
+"date": "2026-09-30",
+"value": 1071630434.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:TSLA.capex": {
+"date": "2026-09-30",
+"value": 4732000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TSLA.cogs": {
+"date": "2026-09-30",
+"value": 22552000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TSLA.eps_dil": {
+"date": "2026-09-30",
+"value": 0.22,
+"known_at": "2026-10-02",
+"rev": 0
+},
+"sec:TSLA.gross": {
+"date": "2026-09-30",
+"value": 5494000000.0,
+"known_at": "2026-10-02",
+"rev": 0
+},
+"sec:TSLA.inventory": {
+"date": "2026-09-30",
+"value": 14092000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TSLA.netinc": {
+"date": "2026-09-30",
+"value": 787000000.0,
+"known_at": "2026-10-02",
+"rev": 0
+},
+"sec:TSLA.opcf": {
+"date": "2026-09-30",
+"value": 6263000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TSLA.opinc": {
+"date": "2026-09-30",
+"value": 718000000.0,
+"known_at": "2026-10-02",
+"rev": 0
+},
+"sec:TSLA.revenue": {
+"date": "2026-09-30",
+"value": 28046000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TSLA.rpo": {
+"date": "2026-09-30",
+"value": 10730000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TSLA.shares_dil": {
+"date": "2026-09-30",
+"value": 3541000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:TXN.capex": {
+"date": "2026-09-30",
+"value": 463000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:TXN.cogs": {
+"date": "2026-09-30",
+"value": 2168000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:TXN.eps_dil": {
+"date": "2026-09-30",
+"value": 2.62,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TXN.gross": {
+"date": "2026-09-30",
+"value": 3887000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TXN.inventory": {
+"date": "2026-09-30",
+"value": 4672000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:TXN.netinc": {
+"date": "2026-09-30",
+"value": 2411000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TXN.opcf": {
+"date": "2026-09-30",
+"value": 3419000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:TXN.opinc": {
+"date": "2026-09-30",
+"value": 2874000000.0,
+"known_at": "2026-10-21",
+"rev": 0
+},
+"sec:TXN.revenue": {
+"date": "2026-09-30",
+"value": 6055000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:TXN.shares_dil": {
+"date": "2026-09-30",
+"value": 921000000.0,
+"known_at": "2026-10-23",
+"rev": 0
+},
+"sec:UNH.capex": {
+"date": "2026-09-30",
+"value": 859000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:UNH.cogs": {
+"date": "2026-09-30",
+"value": 13707000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:UNH.eps_dil": {
+"date": "2026-09-30",
+"value": 4.56,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:UNH.inventory": {
+"date": "2025-12-31",
+"value": 3300000000.0,
+"known_at": "2026-03-02",
+"rev": 0
+},
+"sec:UNH.netinc": {
+"date": "2026-09-30",
+"value": 4300000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:UNH.opcf": {
+"date": "2026-09-30",
+"value": 5123000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:UNH.opinc": {
+"date": "2026-09-30",
+"value": 6563000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:UNH.revenue": {
+"date": "2026-09-30",
+"value": 112694000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:UNH.rpo": {
+"date": "2026-09-30",
+"value": 10200000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:UNH.shares_dil": {
+"date": "2026-09-30",
+"value": 902000000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:UNP.capex": {
+"date": "2026-09-30",
+"value": 1024000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:UNP.eps_dil": {
+"date": "2026-09-30",
+"value": 3.49,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:UNP.netinc": {
+"date": "2026-09-30",
+"value": 2076000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:UNP.opcf": {
+"date": "2026-09-30",
+"value": 2786000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:UNP.opinc": {
+"date": "2026-09-30",
+"value": 2943000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:UNP.revenue": {
+"date": "2026-09-30",
+"value": 7197000000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:UNP.rpo": {
+"date": "2025-12-31",
+"value": 157000000.0,
+"known_at": "2026-02-06",
+"rev": 0
+},
+"sec:UNP.shares_dil": {
+"date": "2026-09-30",
+"value": 594500000.0,
+"known_at": "2026-10-22",
+"rev": 0
+},
+"sec:V.capex": {
+"date": "2026-09-30",
+"value": 493000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:V.netinc": {
+"date": "2026-09-30",
+"value": 6002000000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:V.opcf": {
+"date": "2026-09-30",
+"value": 7386000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:V.opinc": {
+"date": "2026-09-30",
+"value": 7262000000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:V.revenue": {
+"date": "2026-09-30",
+"value": 12139000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:V.rpo": {
+"date": "2026-09-30",
+"value": 5600000000.0,
+"known_at": "2026-11-05",
+"rev": 0
+},
+"sec:VRNS.capex": {
+"date": "2026-09-30",
+"value": 1554000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:VRNS.cogs": {
+"date": "2026-09-30",
+"value": 46890000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:VRNS.eps_dil": {
+"date": "2026-09-30",
+"value": -0.36,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:VRNS.gross": {
+"date": "2026-09-30",
+"value": 142571000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:VRNS.netinc": {
+"date": "2026-09-30",
+"value": -41648000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:VRNS.opcf": {
+"date": "2026-09-30",
+"value": 28173000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:VRNS.opinc": {
+"date": "2026-09-30",
+"value": -47714000.0,
+"known_at": "2026-11-03",
+"rev": 0
+},
+"sec:VRNS.revenue": {
+"date": "2026-09-30",
+"value": 189461000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:VRNS.rpo": {
+"date": "2026-09-30",
+"value": 1127629000.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:VRNS.shares_dil": {
+"date": "2026-09-30",
+"value": 114998580.0,
+"known_at": "2026-11-04",
+"rev": 0
+},
+"sec:VRT.capex": {
+"date": "2026-09-30",
+"value": 139100000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.cogs": {
+"date": "2026-09-30",
+"value": 2669400000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.eps_dil": {
+"date": "2026-09-30",
+"value": 1.95,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.inventory": {
+"date": "2026-09-30",
+"value": 3288400000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.netinc": {
+"date": "2026-09-30",
+"value": 764500000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.opcf": {
+"date": "2026-09-30",
+"value": 794000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.opinc": {
+"date": "2026-09-30",
+"value": 983800000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.revenue": {
+"date": "2026-09-30",
+"value": 4312800000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VRT.shares_dil": {
+"date": "2026-09-30",
+"value": 392682064.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:VST.capex": {
+"date": "2026-09-30",
+"value": 747000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:VST.eps_dil": {
+"date": "2026-09-30",
+"value": 3.23,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:VST.inventory": {
+"date": "2025-09-30",
+"value": 970000000.0,
+"known_at": "2025-11-07",
+"rev": 0
+},
+"sec:VST.netinc": {
+"date": "2026-09-30",
+"value": 1092000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:VST.opcf": {
+"date": "2026-09-30",
+"value": 2108000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:VST.opinc": {
+"date": "2026-09-30",
+"value": 1706000000.0,
+"known_at": "2026-11-06",
+"rev": 0
+},
+"sec:VST.revenue": {
+"date": "2026-09-30",
+"value": 6347000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:VST.rpo": {
+"date": "2026-09-30",
+"value": 7847000000.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:VST.shares_dil": {
+"date": "2026-09-30",
+"value": 337852657.0,
+"known_at": "2026-11-09",
+"rev": 0
+},
+"sec:VZ.capex": {
+"date": "2019-09-30",
+"value": 4365000000.0,
+"known_at": "2019-10-30",
+"rev": 0
+},
+"sec:VZ.cogs": {
+"date": "2018-03-31",
+"value": 5309000000.0,
+"known_at": "2018-05-01",
+"rev": 0
+},
+"sec:VZ.eps_dil": {
+"date": "2026-09-30",
+"value": 1.25,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:VZ.inventory": {
+"date": "2026-09-30",
+"value": 2775000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:VZ.netinc": {
+"date": "2026-09-30",
+"value": 5320000000.0,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:VZ.opcf": {
+"date": "2026-09-30",
+"value": 11517000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:VZ.opinc": {
+"date": "2026-09-30",
+"value": 8650000000.0,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:VZ.revenue": {
+"date": "2026-09-30",
+"value": 34313000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:VZ.shares_dil": {
+"date": "2026-09-30",
+"value": 4161000000.0,
+"known_at": "2026-10-29",
+"rev": 0
+},
+"sec:WELL.cogs": {
+"date": "2026-09-30",
+"value": 2246026000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:WELL.eps_dil": {
+"date": "2026-09-30",
+"value": 0.54,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:WELL.netinc": {
+"date": "2026-09-30",
+"value": 396587000.0,
+"known_at": "2026-10-26",
+"rev": 0
+},
+"sec:WELL.opcf": {
+"date": "2026-09-30",
+"value": 1003049000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:WELL.revenue": {
+"date": "2026-09-30",
+"value": 3715777000.0,
+"known_at": "2026-10-27",
+"rev": 1
+},
+"sec:WELL.shares_dil": {
+"date": "2026-09-30",
+"value": 754903000.0,
+"known_at": "2026-10-27",
+"rev": 0
+},
+"sec:WFC.eps_dil": {
+"date": "2026-09-30",
+"value": 1.87,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:WFC.netinc": {
+"date": "2026-09-30",
+"value": 5703000000.0,
+"known_at": "2026-10-13",
+"rev": 0
+},
+"sec:WFC.opcf": {
+"date": "2026-09-30",
+"value": 8867000000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:WFC.revenue": {
+"date": "2020-09-30",
+"value": 18862000000.0,
+"known_at": "2020-11-02",
+"rev": 0
+},
+"sec:WFC.shares_dil": {
+"date": "2026-09-30",
+"value": 3051500000.0,
+"known_at": "2026-10-28",
+"rev": 0
+},
+"sec:WMB.capex": {
+"date": "2026-06-30",
+"value": 1834000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.cogs": {
+"date": "2013-09-30",
+"value": 710000000.0,
+"known_at": "2013-10-31",
+"rev": 0
+},
+"sec:WMB.eps_dil": {
+"date": "2026-06-30",
+"value": 0.68,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.inventory": {
+"date": "2026-06-30",
+"value": 335000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.netinc": {
+"date": "2026-06-30",
+"value": 827000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.opcf": {
+"date": "2026-06-30",
+"value": 1376000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.opinc": {
+"date": "2026-06-30",
+"value": 1182000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.revenue": {
+"date": "2026-06-30",
+"value": 3053000000.0,
+"known_at": "2026-08-03",
+"rev": 1
+},
+"sec:WMB.rpo": {
+"date": "2026-06-30",
+"value": 30735000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMB.shares_dil": {
+"date": "2026-06-30",
+"value": 1225000000.0,
+"known_at": "2026-08-03",
+"rev": 0
+},
+"sec:WMT.capex": {
+"date": "2026-10-31",
+"value": 8440000000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:WMT.cogs": {
+"date": "2026-10-31",
+"value": 141003000000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:WMT.eps_dil": {
+"date": "2026-10-31",
+"value": 0.62,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:WMT.inventory": {
+"date": "2026-10-31",
+"value": 70630000000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:WMT.netinc": {
+"date": "2026-10-31",
+"value": 5095000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:WMT.opcf": {
+"date": "2026-10-31",
+"value": 9726000000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:WMT.opinc": {
+"date": "2026-10-31",
+"value": 7770000000.0,
+"known_at": "2026-11-19",
+"rev": 0
+},
+"sec:WMT.revenue": {
+"date": "2026-10-31",
+"value": 188835000000.0,
+"known_at": "2026-11-30",
+"rev": 1
+},
+"sec:WMT.shares_dil": {
+"date": "2026-10-31",
+"value": 7952000000.0,
+"known_at": "2026-11-30",
+"rev": 0
+},
+"sec:XOM.capex": {
+"date": "2026-09-30",
+"value": 7178000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:XOM.eps_dil": {
+"date": "2026-09-30",
+"value": 3.72,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:XOM.netinc": {
+"date": "2026-09-30",
+"value": 16022000000.0,
+"known_at": "2026-10-30",
+"rev": 0
+},
+"sec:XOM.opcf": {
+"date": "2026-09-30",
+"value": 25650000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:XOM.revenue": {
+"date": "2026-09-30",
+"value": 113164000000.0,
+"known_at": "2026-11-02",
+"rev": 0
+},
+"sec:ZS.capex": {
+"date": "2026-10-31",
+"value": 106885000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:ZS.cogs": {
+"date": "2026-10-31",
+"value": 217592000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:ZS.eps_dil": {
+"date": "2026-10-31",
+"value": -0.17,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:ZS.gross": {
+"date": "2026-10-31",
+"value": 731734000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:ZS.netinc": {
+"date": "2026-10-31",
+"value": -27435000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:ZS.opcf": {
+"date": "2026-10-31",
+"value": 541043000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:ZS.opinc": {
+"date": "2026-10-31",
+"value": -33242000.0,
+"known_at": "2026-11-23",
+"rev": 0
+},
+"sec:ZS.revenue": {
+"date": "2026-10-31",
+"value": 949326000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:ZS.rpo": {
+"date": "2026-10-31",
+"value": 7287100000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"sec:ZS.shares_dil": {
+"date": "2026-10-31",
+"value": 163121000.0,
+"known_at": "2026-12-02",
+"rev": 0
+},
+"twse:rev_2303": {
+"date": "2026-11-01",
+"value": 24949570.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2308": {
+"date": "2026-11-01",
+"value": 71958955.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2317": {
+"date": "2026-11-01",
+"value": 1260797140.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2330": {
+"date": "2026-11-01",
+"value": 561906541.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2344": {
+"date": "2026-11-01",
+"value": 30520196.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2345": {
+"date": "2026-11-01",
+"value": 46598799.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2379": {
+"date": "2026-11-01",
+"value": 13780816.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2382": {
+"date": "2026-11-01",
+"value": 370243708.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2408": {
+"date": "2026-11-01",
+"value": 47328491.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2454": {
+"date": "2026-11-01",
+"value": 71505078.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_2467": {
+"date": "2026-11-01",
+"value": 1147832000.0,
+"known_at": "2026-12-10T09:00:00+09:00",
+"rev": 0
+},
+"twse:rev_3017": {
+"date": "2026-11-01",
+"value": 24130820.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_3034": {
+"date": "2026-11-01",
+"value": 9631803.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_3231": {
+"date": "2026-11-01",
+"value": 560866508.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_3443": {
+"date": "2026-11-01",
+"value": 8601174.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_3661": {
+"date": "2026-11-01",
+"value": 10544618.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_3711": {
+"date": "2026-11-01",
+"value": 95029729.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_5274": {
+"date": "2026-11-01",
+"value": 2106515.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_5347": {
+"date": "2026-11-01",
+"value": 5302020.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_6223": {
+"date": "2026-11-01",
+"value": 2313103.0,
+"known_at": "2026-12-11",
+"rev": 1
+},
+"twse:rev_6488": {
+"date": "2026-11-01",
+"value": 5035382.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_6510": {
+"date": "2026-11-01",
+"value": 801204000.0,
+"known_at": "2026-12-10T09:00:00+09:00",
+"rev": 0
+},
+"twse:rev_6669": {
+"date": "2026-11-01",
+"value": 171565687.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_8299": {
+"date": "2026-11-01",
+"value": 30215566.0,
+"known_at": "2026-12-11",
+"rev": 0
+},
+"twse:rev_watch_sum": {
+"date": "2026-11-01",
+"value": 3344770429.0,
+"known_at": "2026-12-12",
+"rev": 0
+},
+"twse:rev_watch_yoy": {
+"date": "2026-11-01",
+"value": 66.06,
+"known_at": "2026-12-12",
+"rev": 0
+}
+},
+"wind": {
+"us10y": {
+"id": "fred:DGS10",
+"date": "2026-12-18",
+"value": 4.98,
+"known_at": "2026-12-19T08:18:38+09:00",
+"rev": 0
+},
+"hy": {
+"id": "fred:BAMLH0A0HYM2",
+"date": "2026-12-17",
+"value": 3.71,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"effr": {
+"id": "fred:EFFR",
+"date": "2026-12-17",
+"value": 4.14,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"nfci": {
+"id": "fred:NFCI",
+"date": "2026-12-11",
+"value": -0.433,
+"known_at": "2026-12-16",
+"rev": 0
+},
+"bank": {
+"id": "fred:TOTBKCR",
+"date": "2026-12-09",
+"value": 20259.868,
+"known_at": "2026-12-18",
+"rev": 0
+},
+"m2": {
+"id": "fred:M2SL",
+"date": "2026-10-01",
+"value": 23532.8,
+"known_at": "2026-11-24",
+"rev": 0
+},
+"fed": {
+"id": "fred:WALCL",
+"date": "2026-12-16",
+"value": 6749679.0,
+"known_at": "2026-12-17",
+"rev": 0
+},
+"nl": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+},
+"fg": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+},
+"pc": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+},
+"vixts": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+},
+"lq_hy": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+},
+"aaii": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+},
+"margin": {
+"id": null,
+"missing": "장부 밖(현황판 직접 수집)"
+}
+},
+"prices": {},
+"missing": [
+"sec:ARM.capex",
+"sec:ARM.opcf",
+"sec:ARM.revenue",
+"sec:ARM.rpo",
+"sec:BABA.opcf",
+"sec:BABA.revenue",
+"sec:TM.capex",
+"sec:TM.inventory",
+"sec:TM.opcf",
+"sec:TM.revenue"
+],
+"errors": {}
+}
