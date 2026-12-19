@@ -32,6 +32,8 @@ UNIVERSE = os.path.join(HUB, 'core', 'radar', 'universe.json')
 UA = os.environ.get('SEC_UA') or 'SeoksResearch filings-pull hangseokemail-spec@users.noreply.github.com'
 KST = dt.timezone(dt.timedelta(hours=9))
 FORMS = ('10-Q', '10-K', '20-F', '6-K', 'NT 10-Q', 'NT 10-K', '10-Q/A', '10-K/A')
+# 12/19 O-top100-1219갱신(석스님 '앤트로픽 S-1·상장 서류'): ANT는 상장 서류(S-1·증보·최종 설명서)도 받는다 — 다른 회사는 그대로
+EXTRA_FORMS = {'ANT': ('S-1', 'S-1/A', '424B4', '424B1', '424B3', '8-A12B')}
 SLEEP = 0.15   # SEC 초당 10회 한도 안
 
 
@@ -91,8 +93,8 @@ def sec_sym(t):
 ITEMS_8K = ('2.02', '1.01', '2.03', '2.05', '5.02')
 
 
-def wanted(form, items):
-    return (form == '8-K' and any(i in (items or '') for i in ITEMS_8K)) or form in FORMS
+def wanted(form, items, tk=None):
+    return (form == '8-K' and any(i in (items or '') for i in ITEMS_8K)) or form in FORMS or form in EXTRA_FORMS.get(tk, ())
 
 
 def pull_one(tk, cik, out, since, have, cap):
@@ -105,7 +107,7 @@ def pull_one(tk, cik, out, since, have, cap):
     for form, filed, accn, items, prim in rows:
         if filed < since:
             break
-        if not wanted(form, items) or accn in have:
+        if not wanted(form, items, tk) or accn in have:
             continue
         if len(new) >= cap:
             break
@@ -193,6 +195,7 @@ def run(out, since, only=None, cap_total=300, cap_one=6):
 
 
 def selftest():
+    assert wanted('S-1', '', 'ANT') and not wanted('S-1', '', 'AAPL')
     assert wanted('8-K', '2.02,9.01') and wanted('8-K', '5.02') and not wanted('8-K', '8.01,9.01') and wanted('10-Q', '')
     assert sec_sym('BRK.B') == 'BRK-B'
     t = to_text(b'<p>Revenue <b>$35.4</b> billion</p><table><tr><td>A</td><td>1</td></tr></table>')

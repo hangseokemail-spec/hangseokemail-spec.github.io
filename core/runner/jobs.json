@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-19 18:55 KST",
+ "updated": "2026-12-19 18:27 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -16062,7 +16062,8 @@
    "repo": "seoks-ledger",
    "priority": 7,
    "cmd": [
-    "python3 \"$RUNNER_HUB/core/tools/filings_pull.py\" --out filings --since 2026-09-01 --only PSTG,MUFG,NBIS,ADBE,CEG --max 80"
+    "python3 \"$RUNNER_HUB/core/tools/filings_pull.py\" --out filings --since 2026-09-01 --only PSTG,MUFG,NBIS,ADBE,CEG --max 80",
+    "python3 \"$RUNNER_HUB/core/tools/filings_pull.py\" --out filings --since 2026-01-01 --only ANT --max 40"
    ],
    "env_opt": [
     "SEC_UA"
@@ -16074,7 +16075,7 @@
     ],
     "message": "실적 자료 창고 {kst_date} {kst_hm} — PSTG·MUFG 등 새 공시(서버 filings-pull-1219)"
    },
-   "note": "석스님 12/10 10:46 '실적 자료는 다운 받아서 바로 저장소에 넣어 — b가 안되니 a가 안되니 하지 말고'. 레이더 명부 SEC 공시(8-K 2.02+EX-99·10-Q·10-K·20-F·6-K) 원문 텍스트를 seoks-ledger filings/에. 새 접수번호만. 미국 실적 발표 몰리는 KST 05~09시·20~24시는 20분마다",
+   "note": "석스님 12/10 10:46 '실적 자료는 다운 받아서 바로 저장소에 넣어 — b가 안되니 a가 안되니 하지 말고'. 레이더 명부 SEC 공시(8-K 2.02+EX-99·10-Q·10-K·20-F·6-K) 원문 텍스트를 seoks-ledger filings/에. 새 접수번호만. 미국 실적 발표 몰리는 KST 05~09시·20~24시는 20분마다 / 12/19 18:25 A 실행기: 둘째 줄 = 앤트로픽(ANT) 상장 서류 S-1·증보·최종 설명서(EXTRA_FORMS) — 올해 1월부터",
    "where": "server",
    "where_why": "sec.gov는 서버에서만 열림(B·클라우드 세션은 막힘)",
    "mem_mb": 60,
@@ -16088,6 +16089,40 @@
     }
    ],
    "once": "2026-12-19T18:50",
+   "once_until": "2026-12-19T23:50"
+  },
+  {
+   "name": "dart-pull-1219",
+   "lane": "signal",
+   "repo": "seoks-ledger",
+   "priority": 7,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/tools/dart_pull.py\" --out filings --since 2026-09-01"
+   ],
+   "env": [
+    "DART_API_KEY"
+   ],
+   "timeout_min": 15,
+   "commit": {
+    "paths": [
+     "filings"
+    ],
+    "message": "실적 자료 창고 {kst_date} {kst_hm} — 삼성전자 DART 공시(서버 dart-pull-1219)"
+   },
+   "note": "12/19 O-top100-1219갱신(석스님 '삼성은 DART로'). 삼성전자(005930.KS) 정기보고서 + 영업(잠정)실적 공정공시 원문을 seoks-ledger filings/005930.KS/에. 새 접수번호만. 한 번짜리 — 카드 만들기는 다음 radar 흐름이.",
+   "where": "server",
+   "where_why": "OpenDART 키(서버 비밀값)",
+   "mem_mb": 60,
+   "mem_src": "추정",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/dart-pull-1219.txt"
+     ]
+    }
+   ],
+   "once": "2026-12-19T18:40",
    "once_until": "2026-12-19T23:50"
   }
  ],
