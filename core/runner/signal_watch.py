@@ -208,8 +208,8 @@ def token_val(app, rt):
     """(이름, 값) — 비밀값 이름은 대소문자가 갈릴 수 있어(SIG_TOKEN_hq / SIG_TOKEN_HQ) 둘 다 찾아본다(O-hq-17)."""
     n = token_name(app, rt)
     for c in (n, n.upper(), n[:10] + n[10:].lower() if n.startswith('SIG_TOKEN_') else n):
-        if os.environ.get(c):
-            return c, os.environ[c]
+        if (os.environ.get(c) or '').strip():
+            return c, os.environ[c].strip()
     return n, None
 
 

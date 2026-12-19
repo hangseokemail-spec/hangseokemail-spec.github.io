@@ -76,12 +76,13 @@ def main(hub=HUB, now=None, fire=W.fire):
             continue
         text = W.batch_text(rels, 'Actions 예비 신호선(서버 신호선이 깨우지 않음)') if app == 'hq' else \
             W.fire_text(rels[0], W.parse(hub, rels[0]), rt) + ''.join(f'\n- 이어서: {r}' for r in rels[1:]) + '\n(서버 신호선이 깨우지 않아 Actions 예비 신호선이 대신 깨움)'
-        code, d, _ = fire(rt['routine_id'], tok, text)
+        code, d, _ = fire(rt['routine_id'], tok.strip(), text)     # 비밀값 끝 줄바꿈이 머리글을 깨뜨리지 않게
         ok = code in (200, 201)
+        why = '' if ok else str(((d or {}).get('error') or {}).get('type', ''))[:40]      # 오류 종류 이름만(본문·토큰 없음)
         with open(led, 'a', encoding='utf-8') as fh:
             for r in rels:
-                fh.write(json.dumps({'rel': r, 'at': now.isoformat(timespec='seconds'), 'app': app, 'status': 'fired' if ok else 'failed', 'http': code}, ensure_ascii=False) + '\n')
-        print(app, f'{len(rels)}장 → {"깨움" if ok else "실패"} HTTP {code}')
+                fh.write(json.dumps({'rel': r, 'at': now.isoformat(timespec='seconds'), 'app': app, 'status': 'fired' if ok else 'failed', 'http': code, **({'why': why} if why else {})}, ensure_ascii=False) + '\n')
+        print(app, f'{len(rels)}장 → {"깨움" if ok else "실패"} HTTP {code} {why}')
         n += ok
     return n
 
