@@ -347,17 +347,25 @@ def main():
                       'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})
 
     # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
-    for f in glob.glob(os.path.join(hub, 'core', 'workroom', 'live', '*.json')):
-        mid = os.path.basename(f)[:-5]
+    #    12/19 세션별 분신: live/<id>-<sid>.json(beat.py --sid) — 같은 계정 동시 세션마다 한 줄, 대표 말고는 also로
+    livew = {}
+    for f in sorted(glob.glob(os.path.join(hub, 'core', 'workroom', 'live', '*.json'))):
+        base = os.path.basename(f)[:-5]
+        mid, _, fsid = base.partition('-')
         d = load(f) or {}
+        mid = d.get('who') or mid
         t = parse_t(d.get('at'))
         if not t or NOW - t > timedelta(hours=float(d.get('ttl_h') or 2)):
             continue
         rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result') if d.get(k)}
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
-        rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + mid, '_t': t})
+        rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + base, '_t': t})
+        if d.get('sid') or fsid:
+            rec['sid'] = str(d.get('sid') or fsid)[-8:]
         busy(mid, rec)
+        if rec.get('state') in ('work', 'meet', 'wait'):
+            livew.setdefault(mid, []).append(rec)
         if rec.get('project') and rec.get('task'):
             p = projects.setdefault(rec['project'], {'name': rec['project'], 'steps': []})
             p['steps'].append({'t': rec['task'], 's': 'doing' if rec.get('state') in ('work', 'meet') else 'done', 'who': mid,
@@ -365,6 +373,13 @@ def main():
         for s in d.get('steps') or []:   # 프로젝트 남은 일 목록을 통째로 주는 구성원(대장)
             p = projects.setdefault(s.get('project') or rec.get('project') or '그 밖의 일', {'name': s.get('project') or rec.get('project'), 'steps': []})
             p['steps'].append({'t': s.get('t', ''), 's': s.get('s', 'todo'), 'who': s.get('who', mid)})
+
+    for mid, ws in livew.items():
+        m = members.get(mid)
+        al = [{'state': w.get('state'), 'kind': w.get('kind', 'code'), 'task': w.get('task', ''), 'project': w.get('project'), 'since': w.get('since'),
+               'model': w.get('model', ''), 'sid': w.get('sid', '')} for w in ws if m and w is not m]
+        if m and al:
+            m['also'] = ((m.get('also') or []) + al)[-5:]
 
     # 6) 새 계정 연결 신청
     join = []

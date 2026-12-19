@@ -197,6 +197,8 @@ def overlay(L, st):
         beats.append(b)
     # 허브 core/workroom/live/<id>.json — 각 세션이 beat.py로 남긴 한 줄(서버 허브는 1분마다 당김)
     for f in glob.glob(os.path.join(_HUB, 'core', 'workroom', 'live', '*.json')):
+        if '-' in os.path.basename(f):   # live/<id>-<sid>.json(세션별 분신)는 _beats_into가 beat 줄처럼 읽음
+            continue
         b = _load(f, None) or {}
         b.setdefault('who', os.path.basename(f)[:-5])
         b['phase'], b['src'] = 'live', '직접 남긴 한 줄'
@@ -548,14 +550,39 @@ def _commit_beats(nowt):
     return rows
 
 
+def _hub_live_beats():
+    """허브 core/workroom/live/<id>-<sid>.json(beat.py --sid --push — 12/19 클라우드 세션은 curl이 프록시 403이라 허브 길)을
+    서버 beat API 줄과 같은 모양으로. 같은 sid는 파일 하나라 한 줄로 갈음되고, 사람 칸은 sid마다 분신(A1·A2)."""
+    out = []
+    for f in glob.glob(os.path.join(_HUB, 'core', 'workroom', 'live', '*-*.json')):
+        d = _load(f, None) or {}
+        who, sid = os.path.basename(f)[:-5].split('-', 1)
+        who = d.get('who') or who
+        st = d.get('state') or 'work'
+        step = d.get('step') or {'rest': 'done', 'wait': 'wait'}.get(st, 'doing')
+        task = re.sub(r'^끝냄 — ', '', str(d.get('task') or d.get('doing') or ''))[:140]
+        if not task or who not in BEAT_IDS:
+            continue
+        kind = str(d.get('kind') or '')
+        if kind not in BEAT_KIND:
+            kind = next((k for pat, k in BEAT_GUESS if re.search(pat, task + ' ' + str(d.get('project') or ''), re.I)), 'code')
+        rec = {'phase': 'beat', 'who': who, 'step': step, 'state': 'meet' if kind == 'meet' and st == 'work' else st, 'kind': kind,
+               'task': task, 'project': str(d.get('project') or '')[:40], 'result': str(d.get('result') or '')[:300],
+               'at': d.get('at'), 'ttl_h': d.get('ttl_h') or (0.5 if step == 'done' else 2), 'auto': False, 'sid': (d.get('sid') or sid)[-8:],
+               'src': '허브 한 줄(live/' + os.path.basename(f) + ')'}
+        if d.get('model'):
+            rec['model'] = _model(d['model'])
+        out.append(rec)
+    return out
+
+
 def _beats_into(L, st, nowt):
     """beats/beat-*.json을 화면 상태에 얹는다: 사람별 가장 새 줄 + 프로젝트 탭·일감 칸 + 대화 줄."""
     mem, ev = st['members'], st['events']
     plist = st.setdefault('projects', [])
     pid = {p.get('name'): p for p in plist}
     latest, done_recent = {}, {}
-    for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json')):
-        b = _load(f, None) or {}
+    for b in [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats():
         t = _ts(b.get('at'))
         if not t or b.get('who') not in BEAT_IDS:
             continue
@@ -596,8 +623,7 @@ def _beats_into(L, st, nowt):
             latest.setdefault(r['who'], []).append(r)
     today = datetime.now(KST).strftime('%Y-%m-%d')
     cnt = {}
-    for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json')):   # 오늘 한 일 수(세션·일감 줄 수) — 12/19 석스님 "얼마나"
-        b = _load(f, None) or {}
+    for b in [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats():   # 오늘 한 일 수(세션·일감 줄 수) — 12/19 석스님 "얼마나"
         if (b.get('at') or '').startswith(today) and b.get('who') in BEAT_IDS:
             c = cnt.setdefault(b['who'], {'n': 0, 'done': 0})
             c['n'] += 1

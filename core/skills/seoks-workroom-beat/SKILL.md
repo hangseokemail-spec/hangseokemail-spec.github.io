@@ -33,9 +33,10 @@ lead(대장 듀엣 A) · ca(클로드 A) · bd(듀엣 B) · cb(클로드 B) · a
      -d '{"who":"ca","phase":"start","project":"프로젝트 이름","text":"할 일 한 줄","kind":"code","model":"claude-opus-5-5","sid":"세션8자"}'
    ```
    phase: start · doing · done · wait. `{"ok": true}`면 끝. **셸이 없는 채팅 세션(수노·드라이브 MCP 등)**은 웹 열기로 같은 일: `https://seoks.app/api/workroom/beat?who=ca&phase=start&project=<프로젝트>&text=<할 일>&model=<모델 id>&sid=<세션8자>`. project는 지금 claude.ai 프로젝트 이름 그대로. 끝나면 꼭 done(그래야 캐릭터가 바로 휴게실로 감). 네트워크가 seoks.app을 막으면 아래 1번.
+   **curl이 403(claude.ai 클라우드 세션 — 프록시 허용 목록에 seoks.app 없음)이나 연결 거부면 허브 길**: `python3 core/workroom/beat.py <id> <phase> "할 일 한 줄" --project P --model <모델 id> --sid <세션 끝 8자> --push` — sid를 주면 `live/<id>-<sid>.json`에 써서 같은 계정 동시 세션이 서로 덮어쓰지 않고 분신(A1·A2)으로 잡힌다(12/19).
 1. **허브 클론이 있으면**(hangseokemail-spec/hangseokemail-spec.github.io):
    ```
-   python3 core/workroom/beat.py <id> start "할 일 한 줄" --project "프로젝트 이름" --kind code --push
+   python3 core/workroom/beat.py <id> start "할 일 한 줄" --project "프로젝트 이름" --kind code --model <모델 id> --sid <세션 끝 8자> --push
    python3 core/workroom/beat.py <id> doing "지금 하는 단계" --push
    python3 core/workroom/beat.py <id> done "끝낸 일 한 줄" --result "결과 한 줄" --push
    python3 core/workroom/beat.py <id> wait "막힌 까닭" --push
