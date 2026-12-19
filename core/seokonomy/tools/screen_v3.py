@@ -50,7 +50,7 @@ async def run(base, tabs, issue):
                 for m in set(BAD.findall(body)):
                     probs.append(f'{size} {t} 화면: {m!r}')
                 if size == '가로':
-                    cut = await pg.evaluate("""()=>[...document.querySelectorAll('article.v3w:not(.tall) .v3-card')].filter(c=>{const m=c.querySelector(':scope>.v3-more');return m&&m.getBoundingClientRect().bottom>c.getBoundingClientRect().bottom-4}).map(c=>(c.querySelector('h2')||c).innerText.slice(0,20))""")
+                    cut = await pg.evaluate("""()=>[...document.querySelectorAll('article.v3w:not(.tall) .v3-card')].filter(c=>c.offsetParent!==null).filter(c=>{const m=c.querySelector(':scope>.v3-more');return m&&m.getBoundingClientRect().bottom>c.getBoundingClientRect().bottom-4}).map(c=>(c.querySelector('h2')||c).innerText.slice(0,20))""")
                     probs += [f'{size} {t} 단추 잘림: {x}' for x in cut]
                 n = await pg.locator('[data-ov]').count()
                 for i in range(n):

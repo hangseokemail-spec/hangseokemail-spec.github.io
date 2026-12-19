@@ -369,7 +369,7 @@ def earnings_part(sat):
             for ln in (x.get('left') or []) + [c.get('text') for c in x.get('changed') or [] if isinstance(c, dict)]:
                 if ln:
                     facts.append({'date': cd, 'ind': ind, 'src': 'earnings', 'text': ln, 'ref': f"어닝콜 {x.get('ko')} {cd}"})
-        elif cd >= lo:
+        elif lo <= cd < min(days):   # 12/19: 그 주 앞 20일만 — 지난 주를 다시 만들 때 그 뒤 발표(미래 값)가 섞이지 않게
             recent.append(card)
     return {'new': new, 'recent_20d': recent,
             'note': 'recent_20d는 발표일이 그 주 밖 — 이번 주 새 사건으로 쓰지 않는다(발표일·측정 기간을 따로 적음)'}, facts

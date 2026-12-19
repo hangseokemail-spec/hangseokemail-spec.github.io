@@ -73,6 +73,7 @@ WEEK = 5          # 한 주 = 5거래일
 LOOKBACK_W = 8    # 강 연속 주수는 8주 전까지 되짚음
 MIN_EST = 3       # 실적 판정 최소 표본
 FY = '+1y'        # 같은 회계연도 — 다음 회계연도 추정
+EST_MAX_AGE = 3   # yf_est.json 기준일이 판 기준일보다 이 날 수를 넘게 묵으면 멈춤(12/19)
 CAND = ('잠재 후보', '초기 주도')
 ORDER = {'잠재 후보': 1, '초기 주도': 2, '확립된 주도': 3, '경계 후보': 4, '가격만': 5, '해당 없음': 6}
 PRICE_ONLY_SUB = {'강해짐': 1, '강 지속': 2, '약': 3}
@@ -209,6 +210,17 @@ class Inputs:
         # 판 기준일(SPY 마지막 날)에서 5일 안에 받은 행만 — 수집이 오래 멈춰도 낡은 값이 판정에 안 들어가게(12/13 두 번째 시각)
         fresh2, self.est2_stale = _yf.fresh_rows(e2.get('data', {}) or {}, ref or dt.date.today().isoformat())
         self.est = dict(fresh2, **(e.get('data', {}) or {}))
+        # 12/19 B 편지 3: yf_est.json 기준일이 판 기준일보다 사흘 넘게 묵으면 업종 점검을 멈춘다(낡은 추정으로 판정하지 않음)
+        self.est_age = None
+        try:
+            self.est_age = (dt.date.fromisoformat(ref or dt.date.today().isoformat()) -
+                            dt.date.fromisoformat(str(e.get('at'))[:10])).days
+        except (TypeError, ValueError):
+            pass
+        if (getattr(a, 'lag', 0) == 0 and not getattr(a, 'allow_stale_est', False)
+                and (self.est_age is None or self.est_age > EST_MAX_AGE)):
+            sys.exit(f"EPS 추정(yf_est.json) 기준일 {e.get('at')} — 판 기준일 {ref}보다 {self.est_age}일 묵음(>{EST_MAX_AGE}일). "
+                     "수집(yf-est 작업)을 먼저 돌리거나, 알고 쓸 때만 --allow-stale-est")
         self._rec('EPS 추정(yf_est)', a.est, e.get('at'), len(e.get('data', {}) or {}))
         if a.est2:
             self._rec('EPS 추정(yf_est S&P 500 나머지)', a.est2, e2.get('at'), len(e2.get('data', {}) or {}),
@@ -270,6 +282,16 @@ class Inputs:
     def name(self, t):
         pf = self.pro.get(t) or {}
         return pf.get('name_ko') or pf.get('name') or (self.univ.get(t) or {}).get('name') or t
+
+    def est_chg(self, t):
+        """+1y EPS 추정값 30일 변화율(current ÷ 30daysAgo − 1) — 없거나 0이면 None"""
+        r = ((self.est.get(t) or {}).get('eps_trend') or {}).get(FY) or {}
+        c, p = r.get('current'), r.get('30daysAgo')
+        try:
+            c, p = float(c), float(p)
+        except (TypeError, ValueError):
+            return None
+        return (c / p - 1) if p else None
 
     def earn_dir(self, t):
         """(방향 +1/0/−1, 상향, 하향) — 추정 없으면 None"""
@@ -388,8 +410,13 @@ def evaluate(I, lag, min_dv, min_mcap):
             ev = '악화'
         else:
             ev = '보합'
+        # 12/19 B 편지 4: SPEC 3-5 탈락 — 추정을 올린 곳은 많은데(순상향>0) 추정값 변화(+1y current÷30일 전 −1)의 가운데값이 0 이하
+        vchg = [x for x in (I.est_chg(t) for t in have) if x is not None]
+        vmed = med(vchg)
+        val_drop = ev == '개선' and vmed is not None and vmed <= 0
         r['earn'] = dict(fy=FY, n_est=n_est, up=up, down=dn, flat=n_est - up - dn, net_ratio=r2(ratio),
-                         verdict=ev, by_co=[[t, v[1], v[2]] for t, v in sorted(have.items())])
+                         verdict=ev, by_co=[[t, v[1], v[2]] for t, v in sorted(have.items())],
+                         val_chg_med=r2(None if vmed is None else vmed * 100), val_n=len(vchg), val_drop=val_drop)
 
         # 보조(설명만)
         dvr = []
@@ -426,6 +453,8 @@ def evaluate(I, lag, min_dv, min_mcap):
         elif ev == '모름':
             state = '가격만'
             sub_s = ('강해짐' if streak <= 4 else '강 지속') if strong else '약'
+        elif val_drop:
+            state, sub_s = '해당 없음', '추정 올린 곳은 많으나 값 변화 가운데값 0 이하'
         elif ev == '개선':
             state, sub_s = ('확립된 주도' if streak >= 5 else '초기 주도') if strong else '잠재 후보', None
         elif ev == '악화':
@@ -441,6 +470,8 @@ def evaluate(I, lag, min_dv, min_mcap):
             etxt = f"실적 모름(+1y 추정 있는 곳 {n_est}곳 < {MIN_EST})"
         else:
             etxt = f"실적 {ev}(순상향 {ratio:+.2f} — {n_est}곳 중 상향 {up}·하향 {dn})"
+            if val_drop:
+                etxt += f" · 추정값 변화 가운데값 {fmt(vmed * 100, 2, '%')}({len(vchg)}곳) — 탈락"
         why = f'{ptxt} · {etxt}'
         if lead_top:
             why += ' · 대장 업종 판 상위(이미 대장)'
@@ -645,6 +676,7 @@ def main():
     ap.add_argument('--out-dir', default=P('core', 'seokonomy', 'next'))
     ap.add_argument('--dry', action='store_true', help='파일 안 씀')
     ap.add_argument('--top', type=int, default=6)
+    ap.add_argument('--allow-stale-est', action='store_true', help=f'yf_est.json이 {EST_MAX_AGE}일 넘게 묵어도 돌림(기본은 멈춤)')
     a = ap.parse_args()
     if a.f13 is None:
         a.f13 = os.path.join(a.ledger, 'snap', 'guru13f', 'data', 'stats.json')

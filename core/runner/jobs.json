@@ -1012,13 +1012,15 @@
     "python3 core/fresh/check.py",
     "python3 core/fresh/punctuality.py --days 7",
     "python3 \"$RUNNER_HUB/core/runner/checks.py\" fresh-retry",
-    "python3 \"$RUNNER_HUB/core/runner/checks.py\" fresh-changed"
+    "python3 \"$RUNNER_HUB/core/runner/checks.py\" fresh-changed",
+    "python3 core/fresh/series_latest.py || true"
    ],
    "timeout_min": 10,
    "commit": {
     "paths": [
      "core/fresh/status.json",
-     "core/fresh/punctuality.jsonl"
+     "core/fresh/punctuality.jsonl",
+     "core/fresh/series_latest.json"
     ],
     "message": "신선도 점검(서버)",
     "message_cmd": "python3 -c \"import json;print('신선도: '+json.load(open('core/fresh/status.json'))['summary'])\""

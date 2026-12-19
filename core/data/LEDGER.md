@@ -15,6 +15,7 @@
 - 출처 등급 A 인뎁스·증권사 장문 / B 일반 리포트 / C 기사 / D SNS — 고정(12/2 덧붙임: 한경 유료 기사는 A + `metrics.tier: hankyung_paid`(무게 1.4, A 바로 아래), 이웃 블로그 6곳은 C + `neighbor_blog`(1.2) — 무게표 원본 `core/reports/WEIGHTS.md` 1절).
 - 공통 종목 키 `core/data/symbols.json`(`python3 core/data/ledger.py symbols`): 시총 100위 + 모델 ETF(12/2 162개). axis(ai·semi·cyber)는 4번 논리 카드, cik는 3번 feed-sec이 채운다.
 - 서버 밖(클라우드 대화)에서는 `core/data/store/`(깃 제외)에 쌓인다 — 시험용.
+- **지표 읽기 다리(12/19)**: 클라우드 세션의 `ledger.get_series()`는 늘 빈 값이다('풀에 없음'이 아니라 '여기서 못 읽음'). 서버 core-fresh가 돌 때마다 `core/fresh/series_latest.py`가 지표마다 마지막 한 줄(date·value·known_at·rev)·현황판 열쇠 대응(`wind`)·VIX·SPX 마지막 종가를 허브 `core/fresh/series_latest.json`에 낸다(공개 원천만, 하루 한 번은 갱신). 클라우드는 이 파일을 읽고, 여기에도 없으면 "클라우드에서 못 읽음(원천 확인 요청)"으로 쓴다.
 - 점검: `python3 core/data/ledger.py selftest`·`status`.
 - 채우는 쪽(3번): `feed-sec`·`feed-macro`·`feed-industry`·`feed-reports`·`feed-blogs`.
 

@@ -1339,15 +1339,23 @@ def fail_letter(lane, job, js, res):
         drop_locks(rl)
 
 
-def wr_beat(name, phase, t0, t1=None, note=None):
+def job_model(job):
+    """작업실 보고용 모델 이름(12/19 석스님 "오퍼스 a, 페이블 b 이런 형태로"): jobs.json 작업의 model 칸, 없으면 'api'."""
+    m = (job or {}).get('model')
+    return str(m).strip()[:60] if m else 'api'
+
+
+def wr_beat(name, phase, t0, t1=None, note=None, model=None):
     """AI 작업실 실시간(12/18 석스님 "언제나 실시간으로"): 작업 시작·끝을 자료 폴더 workroom/now/<작업>.json에 바로 남김.
-    작업실 화면이 잠금 뒤 /api/workroom/state로 몇 초마다 읽는다. 실패해도 실행기에는 아무 영향 없음."""
+    작업실 화면이 잠금 뒤 /api/workroom/state로 몇 초마다 읽는다. 실패해도 실행기에는 아무 영향 없음.
+    model 칸(12/19): 작업마다 모델 이름(job_model) — 작업실이 '오퍼스 A1·페이블 B'처럼 분신을 세우는 데 씀."""
     try:
         d = os.environ.get('WORKROOM_NOW') or root('state', 'radar-data', 'workroom', 'now')
         if not os.path.isdir(os.path.dirname(d)):
             return
         os.makedirs(d, exist_ok=True)
-        rec = {'job': name, 'phase': phase, 'start': t0.isoformat(timespec='seconds')}
+        rec = {'job': name, 'phase': phase, 'start': t0.isoformat(timespec='seconds'),
+               'model': model or 'api'}
         if t1:
             rec['end'] = t1.isoformat(timespec='seconds')
         if note:
@@ -1367,7 +1375,7 @@ def rec_start(st, job, slot):
     js = st['jobs'].setdefault(name, {})
     t0 = now_kst()
     js['last_start'] = t0.isoformat()
-    wr_beat(name, 'run', t0)
+    wr_beat(name, 'run', t0, model=job_model(job))
     if slot:
         js['last_slot'] = slot.isoformat()
     js.pop('pending', None)
@@ -1454,7 +1462,7 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         jdump(st, state_path(lane))
     finally:
         sl.release()
-    wr_beat(name, res['status'], t0, now_kst(), res.get('note'))
+    wr_beat(name, res['status'], t0, now_kst(), res.get('note'), model=job_model(job))
     say(f'끝 {name} {res["status"]} {rec["sec"]}초 {res.get("note", "")} {res.get("mem") or ""}')
     return res
 
