@@ -483,3 +483,4 @@
 {"kind": "agent", "date": "2026-12-19", "at": "12:51:11", "app": "hq", "task": "주문서 실행기 12/19 12:22", "role": "일꾼", "model": "Opus", "tokens": 376787, "tools": 152, "ms": 892737, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-19", "at": "12:51:11", "app": "hq", "task": "주문서 실행기 12/19 12:22", "role": "일꾼", "model": "Opus", "tokens": 302254, "tools": 122, "ms": 630020, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-19", "at": "21:30:05", "app": "hq", "task": "주문서실행기-1219-2121", "start": "21:22", "end": "21:35", "edition": "자동", "late_min": null, "missing": null, "note": null}
+{"kind": "run", "date": "2026-12-20", "at": "05:13:35", "app": "seokonomy", "task": "주간-2차", "start": "05:08", "end": "05:13", "edition": null, "late_min": null, "missing": 0, "note": "채점 페이블 82(안티그래비티 안 옴) · 반론 답 없음→마무리 직접 판정 3건 일부 맞음 · 윤문 없음 · 화면 걸림 0 · 장부 넣음"}
