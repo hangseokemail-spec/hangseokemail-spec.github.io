@@ -119,7 +119,7 @@
 - 가판대로 가는 길은 브리프 메뉴(떠 있는 단추 없음).
 
 ### 3-2. 석코노미 — 일요일 주간지
-- **발행**: 일 07:00(서버 `seokonomy-lock` 일 06:50·`seokonomy-release` 06:57). 판 키·경로는 그 주 토요일(`core/seokonomy/hold/<토>/`·`issues/<토>.json`·`issues/index.json`). 제작은 **계정 B**(토 08:35 1차), 계정 A ⑥이 일 05:00~06:30 반론·윤문 반영. 주간 묶음은 서버 `seokonomy-week`·`seokonomy-pool`.
+- **발행**: 일 07:00 — **제작한 쪽(계정 A ⑥ 통과 직후)이 스스로 잠금·공개**(12/20 석스님 "각 앱이 자체적으로", hq.md 공통 규칙). 서버 `seokonomy-lock` 일 06:50·`seokonomy-release` 06:57은 예비. 판 키·경로는 그 주 토요일(`core/seokonomy/hold/<토>/`·`issues/<토>.json`·`issues/index.json`). 제작은 **계정 B**(토 08:35 1차), 계정 A ⑥이 일 05:00~06:30 반론·윤문 반영. 주간 묶음은 서버 `seokonomy-week`·`seokonomy-pool`.
 - **탭 다섯**: 한 주 · 깊이 · 겹쳐 읽기 · 세 산업 · 길목.
 - **규칙 원본은 `core/seokonomy/SPEC.md` 한 장** — 다른 문서(EDITOR.md·PLAN.md·RUN-weekly.md·prompts/)는 이것을 가리킨다.
 - **발행 전 검사**: 관문 `gate_v3`·문장 사전 `style_v3`·화면 `screen_v3`(`core/seokonomy/tools/`) + 품질 채점 두 자리(페이블 + 안티그래비티).
