@@ -1,0 +1,151 @@
+{
+ "id": "20261220-gpt-algo-reco",
+ "to": "gpt",
+ "title": "추천 알고리즘 점검 — 아스트라 코드석",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "started": "2026-12-20T07:59:29+09:00",
+ "finished": "2026-12-20T08:01:51+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "코드석(아스트라)",
+  "summary": "과거 안건에 최신 자료가 섞이는 문제와 성장 기업 선별 누락, 마감 이후 의견 수용을 우선 수정해야 한다.\n동결 중 수정 가능한 버그 12건을 확인했다. score.py는 추천 종목 점수가 아닌 원칙 준수 채점 코드다.\ncore/wealth/ports_track.py는 본문에 없어 열지 못했다. 체결가·NAV·백테스트 내부·배당·분할 처리는 미검증이다.",
+  "findings": [
+   {
+    "id": "F1",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "139~163, 306~318, 431~445 (Pool.__init__, fund_of, dossier)",
+    "problem": "과거 주차를 재현할 때 시세는 해당 금요일로 제한하지만 EPS 추정치, 기업 정보, P9 판단 자료, 추적 성적은 최신 파일을 읽는다. 이후 공개된 정보가 과거 후보 점수와 회의 판단에 들어갈 수 있다. --upto도 판단 파일에만 적용된다.",
+    "evidence": "self.Y, self.yat = BR._yf(hub)\ntrack = B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'track.json'), {}) or {}",
+    "fix": "회의 자료 기준 시각을 하나로 정해 Pool, BR.Ctx, track, 시장 자료에 전달한다. 각 자료는 해당 시각까지 실제로 확보한 스냅샷만 사용하고 없으면 재현 불가로 표시한다. 실적 발표일과 자료 입수 시각도 구분한다.",
+    "test": "과거 주차 안건을 만든 뒤 그 이후 EPS 추정치·실적·P9·추적 성적만 변경해 재실행한다. 과거 안건과 후보 순위가 동일해야 한다."
+   },
+   {
+    "id": "F2",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "153~155, 343~353 (Pool.__init__, cands_of)",
+    "problem": "과거 후보 모집단을 현재 기업 목록과 현재 시가총액으로 구성한다. 과거에 존재했지만 현재 목록에서 사라진 기업은 복원할 수 없고 이후 성장한 기업이 과거 상위권에 들어갈 수 있어 생존 편향과 미래값 누출이 발생한다.",
+    "evidence": "self.prof = {r[0]: dict(zip(cols, r)) for r in up.get('rows') or [] if r}\nkey=lambda r: -(r.get('mcap') or 0))[:150]",
+    "fix": "기준일 당시 상장 상태·시가총액·공개된 실적을 가진 기업 목록을 보존하고 해당 목록으로 후보를 계산한다. 당시 목록이 없는 기간은 생존 편향을 제거한 검증으로 표시하지 않는다.",
+    "test": "과거 상위권이었다가 이후 상장폐지된 가상 기업과 기준일 이후 신규 상장한 기업을 넣는다. 과거 후보 모집단에는 전자만 포함돼야 한다."
+   },
+   {
+    "id": "F3",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "109~125, 432~438 (ports_of, dossier)",
+    "problem": "과거 시점에 적합한 판단 파일이 없으면 날짜를 검사하지 않고 최신 picks.json을 사용한다. 판단 시각이 없는 파일도 빈 문자열 비교로 통과한다. --week만 지정하면 판단 시점 제한 자체가 없다.",
+    "evidence": "if upto and str(x.get('at') or '')[:16] > upto:\nj, src = pub.get('j') or {}, 'hub:core/wealth/ports/picks.json'",
+    "fix": "과거 주차에는 회의 기준 시각을 자동 적용한다. 장부와 공개 대체 자료 모두 at을 시간대가 있는 datetime으로 변환해 기준 시각 이하인지 확인한다. 시각 누락이나 적합한 자료 부재 시 계산을 중단한다.",
+    "test": "기준일 이전 장부가 없고 이후 공개 자료만 있는 경우, at이 없는 경우, 동일 시각이 서로 다른 시간대로 표기된 경우를 각각 검사한다."
+   },
+   {
+    "id": "F4",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "344~373 (cands_of)",
+    "problem": "흑자·성장 기업만 대상으로 한다는 조건 중 성장 여부를 필수 조건으로 검사하지 않는다. 매출 역성장이나 성장률 결측은 성장 점수만 0점이 되고 다른 항목으로 상위 후보가 될 수 있다. 내년 EPS 성장률이 음수여도 PEG 점수만 잃는다.",
+    "evidence": "rows = sorted((r for r in P.prof.values() if not r.get('etf') and (r.get('income') or 0) > 0 and r.get('country') == 'USA'),\nparts['growth'] = round(max(0.0, min(1.0, (r.get('sales_yoy') or 0) / 40)) * 15, 1)",
+    "fix": "기존에 확정된 성장 기업 판정식을 점수 계산 전 필수 조건으로 적용한다. 판정에 필요한 값이 없으면 미확인으로 분리한다. 제공된 코드에는 성장 기업의 정확한 정의가 없으므로 새로운 성장률 문턱은 임의로 추가하지 않는다.",
+    "test": "다른 항목이 만점인 가상 기업을 만들고 성장 조건 충족·미충족·결측을 각각 입력한다. 충족한 기업만 적격 후보에 남아야 한다."
+   },
+   {
+    "id": "F5",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "621~648 (plan_changes)",
+    "problem": "결정 자료에서 네 포트의 완전성·중복·합계·편입 및 제외 목록의 일치 여부를 검사하지 않는다. 유효한 weights가 없으면 기존 구성에서 제외 대상만 제거하고 신규 편입은 반영하지 않은 채 백테스트와 반영 계획을 만든다. 잘못된 포트명이나 stance도 조용히 건너뛴다.",
+    "evidence": "if k not in cur or st not in STANCE:\n    continue",
+    "fix": "계획 생성 전에 네 포트가 정확히 한 번씩 있는지 확인한다. 변경안은 모든 숫자의 유한성, 양수 여부, 합계 100, 편입·제외 목록과 최종 구성의 일치 여부를 검증한다. 실패하면 대체 구성을 만들지 말고 반영과 알림을 중단한다.",
+    "test": "포트 누락·중복, 빈 weights, 숫자 문자열, NaN, 합계 오류, 편입 대상 누락을 각각 넣는다. 모두 plan.json 작성과 알림 전에 거절돼야 한다."
+   },
+   {
+    "id": "F6",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "555~583, 733~750 (collect, tick)",
+    "problem": "마감 시각은 decide 실행을 시작하는 조건으로만 사용된다. collect는 응답이 언제 접수됐는지 확인하지 않는다. 서버 실행이 늦어지면 마감 이후 들어온 의견까지 참석으로 처리된다. 기존 seat 파일도 요청 ID와 대조하지 않는다.",
+    "evidence": "if not os.path.exists(os.path.join(d, 'agenda.json')) and t >= dt.datetime.fromisoformat(a['deadline']):\nif j and j.get('ports'):",
+    "fix": "응답 수신 시 서버가 요청 ID와 접수 시각을 기록한다. collect에서 현재 요청 ID가 일치하고 접수 시각이 마감 이하인 응답만 인정한다. 이전 seat 기록에도 같은 검사를 적용한다.",
+    "test": "11시 마감에 10시 59분, 11시 정각, 11시 1분 접수 응답을 넣고 11시 20분에 tick을 실행한다. 마감 이후 응답과 이전 요청 응답은 제외돼야 한다."
+   },
+   {
+    "id": "F7",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "402~420, 433~449, 506~525, 759~765 (triggers_of, dossier, ask, queue)",
+    "problem": "토요일 07시 20분 안건 생성 후 11시 전까지 들어온 방아쇠는 그 주 queue에 기록되지만 이미 만든 안건에는 들어가지 않는다. 다음 주에는 해당 주 ask.json이 있어 이월도 막힌다. 별도 요청 파일을 읽는 경로 역시 날짜만 비교해 토요일 11시 이후 경계를 정확히 처리하지 못한다.",
+    "evidence": "if os.path.exists(os.path.join(d, 'ask.json')):\n    break",
+    "fix": "방아쇠마다 고유 ID와 실제 안건 반영 시각을 기록한다. decide 직전에 마감까지 접수된 미반영 항목을 병합하고 이후 항목은 다음 회의로 이월한다. 요청 파일도 KST 기준 시각으로 귀속 주를 계산한다.",
+    "test": "토요일 07시 19분, 07시 21분, 10시 59분, 11시 정각, 11시 1분에 각각 방아쇠를 넣는다. 모든 항목이 정해진 회차에 정확히 한 번 반영돼야 한다."
+   },
+   {
+    "id": "F8",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "166~176, 196~207, 768~783 (wk_ret, beta, shock_checks)",
+    "problem": "주간 수익률·베타·급락 검사에서 직전 가격이 0인지 검사하지 않는다. 0이면 예외로 계산이 중단되고 비정상 숫자는 계산에 전파될 수 있다. 급락 검사는 마지막 두 관측일이 연속 거래일인지도 확인하지 않아 여러 거래일의 변화를 하루 변동으로 판정할 수 있다.",
+    "evidence": "return round((s[inwk[-1]] / s[before[-1]] - 1) * 100, 1)\nif len(ks) >= 2 and (s[ks[-1]] / s[ks[-2]] - 1) * 100 <= -15:",
+    "fix": "공통 가격 검증 함수에서 유한한 양수인지 확인한다. 주간 수익률과 하루 급락은 기준 거래일 달력과 관측일을 대조한다. 가격이 없거나 잘못됐으면 사유를 남기고 해당 지표를 미산출 처리한다.",
+    "test": "직전 가격 0·None·NaN·음수와 중간 거래일 누락 자료를 넣는다. 예외나 허위 급락 경보가 없어야 하며 정상적인 휴장 전후는 계산돼야 한다."
+   },
+   {
+    "id": "F9",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/wealth/ports_council.py",
+    "line": "315~326 (perf_of)",
+    "problem": "숫자가 아닌 구성값을 조용히 제외하고 남은 항목끼리 다시 정규화한다. 합이 0이면 분모를 1로 바꿔 전부 0인 입력에서도 주간 성적이 0%로 나올 수 있다. 현재 구성으로 지난주 전체를 계산하므로 주중 변경이나 미체결 상태가 있을 때 실제 주간 성적과도 달라질 수 있다.",
+    "evidence": "s = sum(h['weight'] for h in hs) or 1\nrs = [(h['weight'] / s, P.wk_ret(h['ticker'])) for h in hs]",
+    "fix": "입력 건수와 모든 숫자의 유효성 및 합계를 확인하고 오류 시 성적을 비운다. 실제 주간 성적은 체결 이력이 반영된 주초·주말 NAV로 계산한다. 현재 구성으로 계산한 가상 성적은 별도 항목으로 구분한다.",
+    "test": "전부 0인 경우, 한 항목 누락, 주중 변경, 다음 종가 체결 대기 사례를 넣는다. 불완전한 입력은 미산출되고 실제 성적은 기준 NAV 변화와 일치해야 한다."
+   },
+   {
+    "id": "F10",
+    "kind": "bug",
+    "severity": "mid",
+    "file": "core/wealth/ports_council.py",
+    "line": "177~185, 209~215, 354~374, 480~487 (est, ma_pos, cands_of, compact)",
+    "problem": "EPS 추정치가 정확히 0이면 결측으로 처리해 양수에서 0으로 떨어진 −100% 변화를 잃는다. 이동평균 자료가 50일 이상 200일 미만이면 계산 가능한 50일선까지 비운다. 추세·매출 결측은 0점으로 처리하면서 missing에 기록하지 않고, compact는 실제 변화율 0도 삭제한다.",
+    "evidence": "return round((float(cur) / float(old) - 1) * 100, 1) if cur and old and float(old) > 0 else None\nif len(ks) < 200: return None, None",
+    "fix": "숫자 0과 None을 분리하고 분모만 양수인지 검사한다. 50일선과 200일선을 각 기간별로 계산한다. 결측 항목을 missing에 기록하고 compact에서 유효한 0을 유지한다. 기존 점수 배점은 유지한다.",
+    "test": "EPS가 2에서 0으로 바뀌면 −100%가 나와야 한다. 가격 49·50·199·200개에서 각 이동평균의 산출 여부를 확인하고 실제 0과 결측이 전달 자료에서 구별되는지 검사한다."
+   },
+   {
+    "id": "F11",
+    "kind": "bug",
+    "severity": "mid",
+    "file": "core/wealth/score.py",
+    "line": "94~103, 177~199 (check_post, load_weights)",
+    "problem": "입력 검사는 퍼센트 합계가 1 이상이면 허용하지만 다시 읽을 때 합계가 1.5 이하이면 비율 단위로 간주해 100배 한다. 동일한 자료가 저장 전후 서로 다른 숫자로 해석된다. 합계가 크게 부족한 입력도 정상 채점될 수 있다.",
+    "evidence": "if tot > 100.5 or tot < 1:\nmul = 100.0 if tot <= 1.5 else 1.0",
+    "fix": "정규 저장 형식의 단위를 퍼센트로 명시하고 다시 읽을 때 단위를 추정하지 않는다. 과거 비율 형식은 명시적 형식 구분을 거쳐 변환한다. 완전한 입력이 필요한 경로는 기존 합계 허용 오차를 양방향으로 적용한다.",
+    "test": "합계 1, 1.2, 1.5, 50, 100인 합성 자료를 POST부터 저장·재로딩까지 통과시킨다. 허용된 자료는 숫자가 그대로 유지되고 불완전한 자료는 정상 채점되지 않아야 한다."
+   },
+   {
+    "id": "F12",
+    "kind": "bug",
+    "severity": "mid",
+    "file": "core/wealth/score.py",
+    "line": "202~217, 240~263, 445~479 (Classifier, score_scope, book_weights, build_feed)",
+    "problem": "분류 자료 로딩 실패를 예외 기록 없이 넘기고 기본 분류로 채점한다. 일부 시세가 없어도 unpriced 건수만 기록하고 정상적인 준수 여부를 계산한다. 한 묶음만 채점됐고 다른 묶음이 입력 대기여도 경고가 없으면 전체 정상이라는 제목을 생성할 수 있다.",
+    "evidence": "except Exception:\n    pass",
+    "fix": "분류 자료 로딩 상태와 미평가 건수를 채점 가능 여부에 반영한다. 필요한 자료가 빠진 경우 결과를 검증 불완전으로 표시한다. 전체 정상 제목은 모든 대상의 채점 완료와 경고 부재를 함께 확인한 뒤 생성한다.",
+    "test": "분류 파일 손상, 일부 시세 누락, 한 묶음만 입력된 경우를 각각 재현한다. 전체 정상 제목이 생성되지 않고 누락 원인과 미평가 건수가 표시돼야 한다."
+   }
+  ]
+ }
+}
