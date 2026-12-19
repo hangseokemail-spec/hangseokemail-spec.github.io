@@ -439,6 +439,8 @@ def _commit_beats(nowt):
             continue
         seen.add(sid)
         subj = f[1].strip()
+        if re.search(r'잡을 일감 없음|^선점', subj):   # 실행기가 쉬는 회차·선점 표시는 일로 보지 않음(아래 B 실행기 칸에서 따로)
+            continue
         who = 'cb' if re.match(r'^B[ :]', subj) else 'ca'
         proj = re.sub(r'^B\s+', '', subj.split(':', 1)[0].strip())[:40] if ':' in subj[:40] else '커밋'
         t = datetime.fromtimestamp(int(f[0]), KST)
@@ -446,6 +448,37 @@ def _commit_beats(nowt):
         rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid, 'model': _model(' '.join(mm.groups())) if mm else '',
                      'at': t.isoformat(timespec='seconds'), 'ttl_h': 25 / 60, 'auto': True, 'src': '커밋으로 본 일',
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
+    # 12/19 석스님 "클로드 B 지금 열일하는데 왜 거실" — 계정 B 실행기는 Claude-Session 꼬리 없이 커밋한다.
+    # '선점: b-<일감> (B 실행기…' = 그 일감을 잡음(90분 안, '선점 풀기'가 오면 끝), 'B 실행기: <일>' = 진행(25분). '회차: 잡을 일감 없음'은 쉼.
+    try:
+        out2 = subprocess.run(['git', '-C', _HUB, 'log', '--since=90.minutes', '-n', '120', '--format=%ct%x1f%s'],
+                              capture_output=True, text=True, timeout=5).stdout
+    except Exception:  # noqa: BLE001
+        out2 = ''
+    released, brow = set(), None
+    for line in out2.splitlines():   # 새것부터
+        f = line.split('\x1f')
+        if len(f) < 2:
+            continue
+        subj, t = f[1].strip(), datetime.fromtimestamp(int(f[0]), KST)
+        m = re.match(r'^선점 풀기:\s*(b-[\w가-힣-]+)', subj)
+        if m:
+            released.add(m.group(1))
+            continue
+        if brow:
+            continue
+        age = (datetime.now(KST) - t).total_seconds() / 60
+        m = re.match(r'^선점:\s*(b-[\w가-힣-]+)\s*\(B 실행기', subj)
+        if m and m.group(1) not in released:
+            job = re.sub(r'^b-\d{8}-\d{4}-', '', m.group(1)).replace('-', ' ')
+            brow = {'task': job + ' (B 실행기가 잡은 일감)', 'project': job[:40], 't': t, 'ttl': 90}
+        elif re.match(r'^B 실행기:', subj) and age <= 25:
+            txt = subj.split(':', 1)[1].strip()
+            brow = {'task': txt[:80], 'project': txt.split('—')[0].strip()[:40] or 'B 실행기', 't': t, 'ttl': 25}
+    if brow and not any(r['who'] == 'cb' for r in rows):
+        rows.append({'who': 'cb', 'step': 'doing', 'state': 'work', 'task': brow['task'], 'project': brow['project'], 'sid': 'brunner', 'model': '',
+                     'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋으로 본 일',
+                     'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, brow['task'], re.I)), 'code')})
     _cm_cache.update(t=time.time(), rows=rows)
     return rows
 
