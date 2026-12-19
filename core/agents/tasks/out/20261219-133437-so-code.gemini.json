@@ -1,0 +1,79 @@
+{
+ "id": "20261219-133437-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261219-133437-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-19T13:35:01+09:00",
+ "finished": "2026-12-19T13:43:02+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "공개 트리거판(trig_board)에서 덜기 가격이 사기(받기) 가격보다 높게 역전되거나 이미 깨진 스윙저점을 참조해 덜기선이 null이 되는 결함이 있고, 백테스트·실수표(trig_lib·trig_mistakes)에서는 시계열 결측(None)의 False 처리, 신규 상장 종목 워밍업 누락, 돌파/받기 조건 미분리로 통계가 왜곡되어 있습니다. 아울러 diff 길이 제한으로 trig_test.json 뒤에 위치한 trig_test.py와 shadow.py 본문은 잘려 검토에서 제외되었으니 동일 패턴(IPO 워밍업·NaN·인코딩) 점검을 권합니다.",
+  "items": [
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_mistakes.py:43-44, 67-68, 75 (및 trig_mistakes.json:72-85, 198-249, 265-300)",
+    "issue": "conds()에서 BR[d]·HY[d]·VX[d]가 None(원천 시계열 시작 전 결측 구간)일 때도 키를 생략하지 않고 False로 기록합니다. 그 결과 2021~22년 약세장 결측치 수만 건이 모두 '시장 폭 ≥50%'·'VIX <25' 정상 장세 대조군(거짓)에 편입되어, 2021~24 전체 36,043건 중 'VIX 높음(25↑)' 참 건수가 91건(0.2%)으로 축소되고 '시장 폭 좁음(<50%)' 차단 규칙의 2021~24 참/거짓 성과(+0.62% vs +0.44%)가 최근 1년(-1.84% vs +1.05%)과 반대로 뒤집혔습니다. 또한 overlap(43~44줄)도 (BR[d] or 0), (HY[d] or -9)로 결측을 0점 처리하며, 2023~24 중앙값 문턱(71.04, 1.926)이 2025~26 전체 17,981건 중 '점수 3'을 0건(n=0)으로 만들어 표본 밖에서 상위 구간이 사문화되었습니다.",
+    "suggest": "73~74줄 VOL 처리와 동일하게 'if BR[d] is not None: c[...] = BR[d] < 50'(HY·VX도 동일)으로 고쳐 관측값이 있는 날짜만 참/거짓 모수에 포함시키세요. overlap 집계(40~46줄)에서도 BR[d] is None 또는 HY[d] is None인 행은 제외하고, 2025~26에 n=0이 된 문턱값이 원천 시계열 단위·집계 변화 때문인지 확인이 필요합니다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_board.py:34-38 (및 trig_board.json 내 AVGO·HPE·PWR·CEG·MSFT 행)",
+    "issue": "'사기(받기)' 후보({20일 고점−1.5ATR, 스윙저점, 50일선})와 '덜기' 후보({스윙저점−1ATR, 200일선})를 독립적으로 고르다 보니, 200일선이 받기 후보보다 위에 있는 종목(AVGO 받기 363.53 < 덜기 367.51, HPE 44.50 < 44.63, PWR 632.02 < 642.14, CEG 258.57 < 272.43, MSFT 446.13 < 447.95 등 52개 중 5개)에서 축소/손절선인 '덜기'가 매수 대기선인 '사기(받기)'보다 높게 출력됩니다. 가격 하락 시 덜기선이 먼저 이탈된 뒤 받기선에서 매수하게 되어, 진입 즉시 덜기 조건(종가 < 200일선)에 걸리는 자기모순이 발생합니다.",
+    "suggest": "below 후보를 고를 때 'v > trim_v'(덜기선보다 위에 있는 지지선만 받기 허용) 조건을 걸어 역전 시 사기(받기)를 None 처리하거나, 200일선을 받기 후보에도 포함하고 신규 받기 진입분에 대한 손절선(예: buy_v - atr)을 보유분 덜기선과 분리해 표기하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_board.py:29-32, 37 및 trig_lib.py:19-26 (및 trig_board.json 내 AAPL·CRM·ADBE·NOW 행)",
+    "issue": "스윙저점 역방향 탐색이 현재가(px 또는 a[i])보다 낮은지 확인하지 않고 가장 최근 7봉 국소 저점 하나만 찾으면 즉시 break/return합니다. 계단식 하락으로 직전 반등 저점이 이미 종가 위로 깨진 경우(sw >= px), 60일 내에 아직 유효한 더 낮은 스윙저점이 있어도 무시됩니다. 실제로 trig_board.json에서 AAPL(종가 337.76, 덜기 336.95, ATR 2.0% → 채택된 sw≈343.71 > 종가)은 이미 이탈된 저점 기준으로 -0.2% 덜기선이 잡혔고, CRM·ADBE·NOW는 sw - atr >= px가 되어 하락 추세인데도 '덜기'가 null로 비어 있습니다.",
+    "suggest": "받기 지지선용 스윙저점은 'L[j] < px'(trig_lib.py는 'a[j] < a[i]')이고 슬라이스에 NaN이 없는 가장 최근 국소 저점을 찾도록 조건을 추가하세요. 아울러 trig_board.py의 덜기선은 유효 스윙저점−1ATR과 200일선이 모두 종가 이상일 때 'recent_low - atr' 또는 'px - k*atr' 폴백을 두어 null이 되지 않게 막는 편이 안전합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_lib.py:32-36, 48 및 trig_mom.py:9-14",
+    "issue": "events_close()의 range(max(idx_i0, 210), N - 1)가 종목별 상장 이후 거래일 수가 아니라 전역 달력 인덱스(DATES)만 210일 건너뜁니다. 2021년 이후 상장·분사한 종목(ARM·GEV·SNDK 등)은 상장 첫날부터 i >= 210이므로 np.nanmax가 앞의 NaN을 무시하고 1일치 종가를 20일·50일 최고가로 삼아 상장 2일차부터 돌파 신호를 냅니다. 이 때문에 ① 상장 후 20일 이내 발생 이벤트 7건은 a[i-20]이 NaN이라 trig_mom.py의 4개 구간에서 모두 빠져 조용히 누락되었고(2025~26 표본 수: trig_mistakes 17,981건 vs trig_mom 합계 17,974건), ② 상장 후 200일 미만 구간의 s200=NaN이 up200=False가 되어 trig_mistakes.py:60에서 모두 '추세 반대(200일선 아래 매수)'로 오분류됩니다.",
+    "suggest": "events_close() 시작 인덱스를 종목별 첫 유효 가격 인덱스 기준 'valid = np.flatnonzero(~np.isnan(a)); i0 = max(idx_i0, int(valid[0]) + 200)'으로 잡고(유효 길이 200 미만이면 빈 리스트 반환), levels_close()에서도 구간 내 유효 표본 수가 윈도우 크기보다 적으면 np.nan을 반환하게 하세요.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_mistakes.py:69-70 (및 trig_mistakes.json:122-129, 226-233, 320-338)",
+    "issue": "71줄 '거래량 없는 돌파'에는 r['k'].startswith('돌파') 조건이 있으나, 70줄 '과열 뒤 돌파(진입 전 20일 +20%↑)'와 69줄 '급하게 빠진 뒤 받음(진입 전 5일 −8%↓)'에는 트리거 종류 필터가 빠져 8종 전체에 적용되었습니다. trig_mom.json과 대조하면 2021~24 '과열 뒤 돌파' 2,422건 중 실제 돌파형은 730건뿐이고 1,692건(70%)이 받기형이며, 2025~26의 2,033건 중에서도 1,403건(69%)이 받기형입니다.",
+    "suggest": "70줄은 'if r[\"k\"].startswith(\"돌파\"):' 안에서만, 69줄은 'if not r[\"k\"].startswith(\"돌파\"):' 안에서만 c에 기록하도록 분리하세요(전 트리거 공통 모멘텀 효과를 보려는 의도라면 항목명에서 '돌파'·'받음'을 빼 의미 혼동을 없애야 합니다).",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_board.py:2, 45 vs trig_lib.py:35, 54",
+    "issue": "trig_board.json은 그림자 장부·백테스트와 같은 규칙이라고 안내하지만, 당일 종가가 20일 최고 종가인 날(px == h20)의 돌파 트리거 처리가 서로 다릅니다. trig_lib.py:54는 'x <= l and y > l'(x == l 포함)이라 다음 날 추가 상승 시 돌파20이 체결되지만, trig_board.py:45는 'h20 > px'일 때만 값을 내보내 trig_board.json 52종목 중 22종목(42%)의 사기(돌파)가 null로 숨겨집니다.",
+    "suggest": "신고가 마감 다음 날의 연속 돌파도 진입 대상으로 삼는다면 trig_board.py:45의 조건을 'h20 >= px'(단, 'h20 초과 마감 시'로 안내)로 맞추고, 저항선 아래에 있다가 처음 돌파하는 날만 인정한다면 trig_lib.py:54를 'x < l and y > l'로 바꿔 백테스트와 트리거판 규칙을 일치시키세요.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_lib.py:64, 77-84",
+    "issue": "① summarize()가 'is not None'만 걸러내므로 outcome()이 돌려주는 np.nan(테마 미소속 종목의 xt나 결측 가격)이 배열 v에 남습니다. NaN이 섞이면 n이 부풀고 '(v > 0).mean()'에서 NaN이 실패(False)로 분모에 잡혀 hit%가 낮아지며 boot()에도 NaN이 넘어갑니다. ② 테마 지수 TI[theme]가 해당 종목 자신을 포함한 동일가중 평균이라, 2종목 테마(네트워크칩·파운드리)에서는 테마 초과수익 xt가 실제 동료 대비 차이의 50%로, 4종목 테마에서는 75%로 축소되어 '테마 대비 차이 없음' 쪽으로 편향됩니다.",
+    "suggest": "summarize()에서 'valid = [(r[\"e\"], float(r[f\"{key}{h}\"])) for r in rows if r.get(f\"{key}{h}\") is not None and not np.isnan(r[f\"{key}{h}\"])]'로 NaN을 먼저 제거하세요. 테마 대비 초과수익도 테마 내 유효 종목 수 K >= 2일 때 자기 자신을 제외한 평균 '(K * th - r) / (K - 1)' 대비로 계산하는 것을 권합니다.",
+    "severity": "mid",
+    "confidence": 93
+   },
+   {
+    "where": "core/council/2026-12-19-speed/bt/trig_board.py:28, 40-42, 48, 50 및 trig_mistakes.py:9, 12, 34-36, 114 및 trig_mom.py:8, 23",
+    "issue": "① trig_board.py:42의 'np.cov(ri, rm)[0, 1] / np.var(rm)'는 분자(ddof=1)와 분모(ddof=0) 자유도가 달라 베타60이 일괄 60/59(+1.7%) 과대계산되며, 48줄 크기(1÷베타)도 beta=0.01일 때 1.5였다가 beta<=0이면 1.0으로 불연속 점프합니다. ② trig_board.py:28은 np.nanmean 대신 np.mean을 써 결측 1개만 있어도 s200=NaN → '200일선 위': False로 조용히 바뀌고, 40줄 sd[d]는 SPY에 없는 날짜가 있으면 KeyError가 납니다. ③ trig_mistakes.py:36은 c['v']에 JSON null이 있으면 np.nanmean에서 TypeError가 나며, 세 파일 모두 open()에 encoding='utf-8'과 with 블록이 빠져 Windows 등 비 UTF-8 기본 로케일에서 한글·특수기호(−, ÷, σ) 입출력이 깨질 수 있습니다.",
+    "suggest": "① 'cov = np.cov(ri, rm); beta = float(cov[0, 1] / cov[1, 1])'로 고치고 beta<=0일 때의 크기 상한 규칙을 일관되게 맞추세요. ② trig_board.py:28을 np.nanmean으로 바꾸고 'd in sd' 공통 거래일만 추출하세요. ③ trig_mistakes.py:36의 c['v']를 np.array(c['v'], float)로 변환한 뒤 평균 내고, 모든 파일 입출력을 'with open(..., encoding=\"utf-8\")'로 통일하세요.",
+    "severity": "mid",
+    "confidence": 92
+   }
+  ]
+ }
+}
