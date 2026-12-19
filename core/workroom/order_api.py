@@ -290,6 +290,7 @@ BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'sch
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|(?:password|passwd|비밀번호)\s*[:=]\s*\S+)', re.I)
 BEAT_GUESS = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'),
               (r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
+              (r'조사|검색|찾아|찾기|찾는|찾고|서치|search|리서치|research|자료 ?수집|출처|리포트|보고서|논문|읽기|읽어|읽는|읽고|훑어|report|\bread(ing)?\b', 'research'),
               (r'학교|수업|평가|출제|시험지|생기부|세특|업무분장|교무|과학부|학생|담임|공문|연수|변호사|법률|법적|규정', 'school'),
               (r'회의|협의|논의|상의|council|meet', 'meet'), (r'그림|이미지|표지|캐릭터|디자인|일러스트|image|cover|art', 'art'),
               (r'조사|검색|찾아|리서치|research|자료 ?수집|출처', 'research'), (r'정리|목록|장부|데이터|수치|숫자|표 |시트|archive|data', 'archive'),
@@ -361,7 +362,7 @@ def beat_check(L):
 
 
 # 화면 wr.js KROOM과 같은 표 — 일 종류 → 방 이름(바꾸면 둘 다)
-KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '편집실', 'school': '편집실', 'art': '그림방',
+KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '개발실', 'school': '개발실', 'art': '그림방',
               'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'broadcast': '방송실', 'deliver': '창구'}
 
 
@@ -375,6 +376,8 @@ def room_check(L):
     lounge = ('rest', 'wait', 'sleep', 'off')
 
     def room(x):
+        if x.get('state') == 'wait':
+            return '대기실'
         if x.get('state') in lounge or not x.get('state'):
             return '휴게실'
         if x.get('state') == 'meet':

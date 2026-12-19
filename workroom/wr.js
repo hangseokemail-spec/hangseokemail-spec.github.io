@@ -21,18 +21,18 @@ const ROOMS = [
   { id: 'research', name: '리서치실', r: 0, c: 2, side: 'R', seats: [[.55, .4], [.3, .55], [.72, .72], [.45, .75]] },
   { id: 'dev', name: '개발실', r: 1, c: 0, side: 'L', seats: [[.2, .36], [.55, .36], [.2, .72], [.62, .78], [.42, .55]] },
   { id: 'lounge', name: '휴게실', r: 1, c: 1, side: 'L', seats: [[.42, .5], [.66, .5], [.18, .5], [.86, .5], [.3, .72], [.54, .72], [.78, .72], [.3, .3], [.54, .3], [.78, .3], [.14, .9], [.42, .92], [.68, .92], [.9, .9]] },   // 12/18 GPT 지적: 겹치지 않게 지그재그
-  { id: 'write', name: '편집실', r: 1, c: 2, side: 'R', seats: [[.28, .45], [.74, .58], [.5, .66], [.5, .35]] },
+  { id: 'waitroom', name: '대기실', r: 1, c: 2, side: 'R', seats: [[.28, .45], [.74, .58], [.5, .66], [.5, .35], [.3, .75], [.72, .3]] },   // 12/19 석스님 "편집실을 대기실로 — 답 기다리는 애들은 거기"
   { id: 'art', name: '그림방', r: 2, c: 0, side: 'L', seats: [[.3, .38], [.56, .58], [.38, .78], [.7, .35]] },
-  { id: 'broadcast', name: '방송실', r: 2, c: 1, side: 'R', seats: [[.35, .45], [.65, .45], [.3, .72], [.68, .74]] },   // 12/18 석스님 "전체 공지는 거기서" — 모든 계정에 전달·공지(교무실 자리, 학교 일은 편집실)
+  { id: 'broadcast', name: '방송실', r: 2, c: 1, side: 'R', seats: [[.35, .45], [.65, .45], [.3, .72], [.68, .74]] },   // 12/18 석스님 "전체 공지는 거기서" — 모든 계정에 전달·공지(교무실 자리)
   { id: 'media', name: '음악·영상실', r: 2, c: 2, side: 'R', seats: [[.32, .45], [.66, .42], [.5, .7], [.25, .76]] },   // 노래(수노)·영상
 
 ];
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
-const KROOM = { code: 'dev', research: 'research', write: 'write', art: 'art', archive: 'research', meet: 'meet', deliver: 'desk', lead: 'lead', school: 'write', media: 'media', broadcast: 'broadcast' };
+const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'desk', lead: 'lead', school: 'dev', media: 'media', broadcast: 'broadcast' };
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', broadcast: '방송·공지' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
-const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'write', 'art', 'broadcast', 'media'];
+const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'waitroom', 'art', 'broadcast', 'media'];
 const MCOL = ['#e8775a', '#d9a035', '#7a6ee0', '#3a9bd1', '#4fae7b', '#5b7bd9', '#c85fa0', '#2fa59a', '#8a7c70', '#b5644a', '#6a9a3a', '#d65a5a', '#9a6ad6', '#3a8a9b'];
 const mcol = id => { const i = roster.findIndex(m => m.id === id); return id === 'me' ? '#f2c14e' : MCOL[(i < 0 ? 0 : i) % MCOL.length]; };
 
@@ -216,6 +216,7 @@ function roomOf(c, st) {
   if (s === 'off') return null;
   if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
   if (s === 'meet') return 'meet';
+  if (s === 'wait') return 'waitroom';   // 12/19 석스님 — 답 기다림은 대기실
   if (s === 'deliver') return 'lounge';   // 12/19 석스님 '입구·창구 빼고' — 배달(끝낸 뒤)은 휴게실로
   if (c.m.leader) return 'lead';   // 12/18 석스님 "대장 … 쉬는중인데 대장실에 없음" — 대장은 대장실에서 대기
   return 'lounge';   // 쉬는 중·답 기다림·자는 중 — 활동 안 할 때는 휴게실
