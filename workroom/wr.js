@@ -557,6 +557,15 @@ function blockRows(all, steps) {
   }
   return rows;
 }
+/* 쉬는 동료 → 맡길 만한 일(서버 idle_suggest.py가 짝지음, 점수 없음). 화면은 보기만 — 맡기는 건 클로드 A·코디네이터 */
+let idleOpen = '';
+function renderIdle() {
+  const el = $('#idle'); if (!el) return;
+  const rows = (data?.idle || []).filter(r => r.items?.length && (!chars[r.who] || ['rest', 'sleep'].includes(chars[r.who].st.state))).slice(0, 3);
+  el.hidden = demo || !rows.length;
+  el.innerHTML = rows.length ? '<div class="ih">쉬는 동료 → 맡길 만한 일</div>' + rows.map(r => { const it = r.items[0], k = r.who + '|' + it.t; return `<div class="ir${idleOpen === k ? ' open' : ''}" data-k="${esc(k)}" title="${esc(it.why)}"><b>${esc(NM(r.who))} 쉼 →</b><span>${esc(it.t)}${r.items.length > 1 ? ` 외 ${r.items.length - 1}` : ''}</span><small>${esc(it.src)} · ${esc(it.why)}</small></div>`; }).join('') : '';
+}
+$('#idle')?.addEventListener('click', e => { const t = e.target.closest('.ir'); if (!t) return; idleOpen = idleOpen === t.dataset.k ? '' : t.dataset.k; renderIdle(); });
 const BAND_K = 'seoks-workroom-band-hide-v1';
 const bandKey = r => `${r.who}|${r.why}|${r.task}`.slice(0, 160);
 function bandHidden() { try { const o = JSON.parse(localStorage.getItem(BAND_K) || '{}'), now = Date.now(); for (const k in o) if (now - o[k] > 864e5) delete o[k]; return o; } catch (e) { return {}; } }
@@ -599,6 +608,7 @@ function renderSide() {
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+  renderIdle();
   $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
 }
 $('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = REAL().filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => nmOf(c)).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });

@@ -10,6 +10,7 @@
   core/workroom/live/<id>.json               (선택) 각 구성원이 직접 남기는 한 줄 {state, kind, task, project, at, repo?, files?[], why?, model?, use?{pct,label}}
                                              — 대장·클로드·피클·Dot·Vooy는 이 파일이 생기면 그때부터 '실제'로 보인다
   core/workroom/join/*.json                  새 계정 연결 신청(화면 '새 계정 연결' 단추가 만든 것)
+  (idle_suggest.py)                          쉬는 동료 → 맡길 만한 일 — state.idle과 core/workroom/idle_suggest.json(12/19)
 쓰는 곳: --out (기본 core/workroom/state.json). 바뀐 것이 없으면 쓰지 않는다(종료 코드 3).
 """
 import argparse, glob, json, os, re, subprocess, sys
@@ -454,7 +455,23 @@ def main():
     blocked = sorted(({'who': mid, 'task': m.get('task', ''), 'why': m.get('why') or ('석스님 손' if ME_PAT.search(str(m.get('waiting_on', ''))) else '답 기다림'),
                        'waiting_on': m.get('waiting_on', ''), 'since': m.get('since', '')} for mid, m in members.items() if m.get('state') == 'wait'),
                      key=lambda b: b['since'] or '')
-    state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()), 'blocked': blocked,
+    # 8) 쉬는 동료 → 맡길 만한 일(12/19 석스님 20:28 "놀고 있는 동료들 … 적극적으로 활용") — 보기만, 배분은 A·코디네이터
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import idle_suggest
+        idle = idle_suggest.suggest(hub, members, NOW)
+    except Exception as e:   # 추천이 깨져도 상태 파일은 그대로 나가게
+        idle = {'v': 1, 'rows': [], 'error': str(e)[:120]}
+    # 서버(--detail)는 자료 폴더 workroom/idle_suggest.json(잠금 뒤 /api/workroom/state의 idle과 같은 것), 손으로 돌리면 허브 core/workroom/idle_suggest.json
+    for ip in sorted({os.path.join(os.path.dirname(os.path.abspath(out)), 'idle_suggest.json')} | (set() if a.detail else {os.path.join(hub, 'core', 'workroom', 'idle_suggest.json')})):
+        ib = json.dumps(idle, ensure_ascii=False, indent=1, sort_keys=True)
+        io = load(ip, {}) or {}
+        io.pop('updated', None)
+        if json.dumps(io, ensure_ascii=False, indent=1, sort_keys=True) != ib:
+            with open(ip, 'w', encoding='utf-8') as f:
+                json.dump({**idle, 'updated': NOW.isoformat(timespec='seconds')}, f, ensure_ascii=False, indent=1, sort_keys=True)
+                f.write('\n')
+    state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()), 'blocked': blocked, 'idle': idle.get('rows', []),
              'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
              'projects': plist, 'members': members, 'events': events[:30], 'join': join, 'pipe': pipe}
     body = json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True)
