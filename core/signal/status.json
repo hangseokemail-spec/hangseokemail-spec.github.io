@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T00:25:17+09:00",
+ "updated": "2026-12-20T00:29:49+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261219-2045-b-작업실점검-2차.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-19T20:26:02+09:00"
-  },
   "core/b/inbox/20261219-2025-작업실-우편함-리서치분류.md": {
    "app": "b",
    "status": "fired",
@@ -499,6 +494,11 @@
    "status": "fired",
    "at": "2026-12-20T00:25:17+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvB9kSA2jECcneTRnu"
+  },
+  "core/signal/hq/inbox/20261220-0035-회신-감시-성적표.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T00:29:49+09:00"
   }
  }
 }
