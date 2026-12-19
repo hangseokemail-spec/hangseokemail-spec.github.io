@@ -73,7 +73,7 @@ def pipe(data):
 
 
 def closed(data):
-    return {os.path.basename(p) for p in glob.glob(os.path.join(data, 'workroom-beats', 'beat-*-stall*.json'))}
+    return {os.path.basename(p): str((load(p, {}) or {}).get('at') or '') for p in glob.glob(os.path.join(data, 'workroom-beats', 'beat-*-stall*.json'))}
 
 
 def close_name(b):
@@ -87,7 +87,7 @@ def stuck_beats(data, hub):
         txt = ' '.join(str(b.get(k) or '') for k in ('task', 'why', 'result', 'doing'))
         if b.get('state') == 'wait' and 10 < mins(b.get('at')) < 12 * 60 and PUSH_PAT.search(txt) and '석스님' not in txt:
             b.setdefault('who', os.path.basename(p).split('.')[0].split('-')[0])
-            if not (b.get('sid') and close_name(b) in done):
+            if not (b.get('sid') and done.get(close_name(b), '') >= str(b.get('at'))):   # 닫은 뒤 다시 막힌 줄은 새로 봄
                 out.append((p, b))
     return out
 
@@ -256,7 +256,7 @@ def selftest():
     run(a)
     ok += [os.path.exists(D + '/workroom-beats/beat-cb-stallbbbb2222.json'), len(glob.glob(H + '/core/signal/hq/inbox/*.md')) == 1]
     w(sp, {'pipe': {'down': True, 'last_out': None}})
-    ok.append(plan(a, {})[1] == ['kick'])
+    ok.append(plan(a, {'push': load(S + '/workroom_stall.json')['push']})[1] == ['kick'])
     now = real
     print('통과 %d' % len(ok) if all(ok) else ('틀림', ok))
     return 0 if all(ok) else 1
