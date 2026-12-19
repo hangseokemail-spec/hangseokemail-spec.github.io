@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T15:07:15+09:00",
+ "updated": "2026-12-19T15:12:53+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261218-2025-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T20:37:14+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNuJjNGDwa5iGnbTMMg"
-  },
   "core/b/inbox/20261218-2050-자산축-숫자-공개코드에서-빼기.md": {
    "app": "b",
    "status": "deferred",
@@ -437,6 +431,12 @@
    "status": "fired",
    "at": "2026-12-19T15:07:15+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk4ZbL8pH6pUz8NYA82"
+  },
+  "core/signal/hq/inbox/20261219-1515-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T15:12:53+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNss7Eun4Cwb7ygL4jT"
   }
  }
 }
