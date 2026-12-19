@@ -35,7 +35,7 @@ const ROOMS = [
 ];
 // 12/19 석스님 "책상이 있으면 책상에 앉아야지 — 캐릭터가 도구들과 어우러지게": 자리 = 방 그림 속 의자·소파·이젤 앞(발끝 좌표)
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
-const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'desk', lead: 'lead', school: 'dev', media: 'media', broadcast: 'broadcast' };
+const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'lead', school: 'dev', media: 'media', broadcast: 'broadcast' };
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', broadcast: '방송·공지' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
@@ -75,11 +75,9 @@ function buildMap() {
   }
   // 앞 가림 층: 캐릭터보다 카메라 쪽(남쪽)에 있는 가구를 그림에서 그대로 오려 위에 덮음 — 책상 뒤에 앉으면 다리가 책상에 가려짐
   for (const [x0, y0, x1, y1, zz] of FRONT) { const f = el('div', 'front', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', backgroundPosition: `${-x0}px ${-y0}px`, zIndex: zz || y1 }); f.style.setProperty('--fx', -x0 + 'px'); f.style.setProperty('--fy', -y0 + 'px'); map.append(f); }
-  map.append(el('div', 'gate'));
-  const sh = el('div', 'shelf'); sh.id = 'shelf'; sh.dataset.textfit = 'off'; map.append(sh);   // GPT '성과물 진열장' — 오늘 끝낸 일이 상자로 쌓임
-  sh.addEventListener('click', e => { e.stopPropagation(); const L = todayDone(); toast(L.length ? `오늘 끝낸 일 ${L.length}건: ` + L.slice(0, 5).map(x => `${chars[x.who]?.m.name || x.who} — ${x.text.replace(/^끝냄\s*—\s*/, '')}`).join(' · ') : '오늘 끝낸 일은 아직 없습니다'); });
+  // 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 입구·창구 띠와 '오늘 끝' 진열장은 만들지 않음(점검 ② ⑤)
   const mb = el('div', 'mbox', null, '<span>📮</span><b></b>'); mb.id = 'mbox'; mb.hidden = true; mb.dataset.textfit = 'off'; map.append(mb);
-  mb.addEventListener('click', e => { e.stopPropagation(); const L = REAL().filter(needsMe); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${c.m.name} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
+  mb.addEventListener('click', e => { e.stopPropagation(); const L = REAL().filter(needsMe); toast(L.length ? '석스님 손 필요: ' + L.map(c => `${nmOf(c)} — ${c.st.waiting_on || c.st.task}`).join(' · ') : '석스님 손이 필요한 일은 없습니다'); });
 }
 // 방을 누르면 그 방 문을 열고 들여다보듯 가까이(다시 누르면 그 방 자세히), 빈 곳·✕는 전체로
 let zoomed = null;
@@ -316,9 +314,11 @@ function roomOf(c, st) {
     || (st.state === 'work' && Object.values(chars).some(o => o !== c && o.dest?.room === 'lead' && o.st.state === 'work'));   // 이미 누가 대장실에서 결정 중이면 회의실로
   return many ? 'meet' : r;
 }
+const GATHER = /결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인/;
 function roomOf0(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
+  if (s === 'work' && GATHER.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 동료 결과 모으기(줍기·취합)는 여럿 일 — 회의실(12/19 점검 ② ④)
   if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
   if (s === 'meet') return 'meet';
   if (s === 'wait') return 'waitroom';   // 12/19 석스님 — 답 기다림은 대기실
@@ -326,7 +326,7 @@ function roomOf0(c, st) {
   if (c.m.leader) return 'lead';   // 12/18 석스님 "대장 … 쉬는중인데 대장실에 없음" — 대장은 대장실에서 대기
   return 'lounge';   // 쉬는 중·답 기다림·자는 중 — 활동 안 할 때는 휴게실
 }
-/* 일감이 방으로 날아들고(서류), 끝난 결과는 입구 창구로(상자) — 12/18 석스님 "방에 뭔가가 들어오고 … 시각 효과" */
+/* 일감이 방으로 날아들고(서류), 끝나면 그 방에서 반짝 — 12/18 석스님 "방에 뭔가가 들어오고 … 시각 효과". 12/19 "오늘 끝·입구 창구는 뺌" — 결과 상자를 창구로 보내지 않음 */
 function fx(c, prev, st, room) {
   const startW = st.state === 'work' && (prev.state !== 'work' || prev.task !== st.task);
   const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
@@ -337,7 +337,7 @@ function fx(c, prev, st, room) {
     c.carry = 'papers';
   }
   if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
-  if (doneW && c.room && RM[c.room]) { fly('box', ...roomMid(c.room), GATE.x, GATE.y - 10); c.carry = st.state === 'deliver' ? 'carry' : null; }
+  if (doneW) c.carry = null;
 }
 /* 일 넘김 선(깃허브 agent-flow·hermes 아이디어): 누가 시킨 일이면 시킨 동료 자리에서 받는 방까지 빛 점선이 3초 흐른다 */
 const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse']];
@@ -414,11 +414,16 @@ const REAL = () => Object.values(chars).filter(c => !c.m.clone);
 /* 12/19 석스님 "오퍼스 A, 페이블 B … 동시에 여럿이면 오퍼스 A1, A2" — 계정 A·B 클로드는 모델+계정(+번호)으로 부름 */
 const ACC = { ca: 'A', cb: 'B' };
 const nmOf = c => c.el?.querySelector('.tag')?.textContent || c.m.name;
+/* 띠·카드·대화·방 모니터 어디서나 같은 이름표 — 계정 A·B 클로드는 늘 모델+계정(오퍼스 A·페이블 B), 그 밖은 명부 이름 */
+const NM = id => { const c = chars[id]; if (!c) return id || '?'; return ACC[c.m.base || c.m.id] ? (c.m.clone ? nmOf(c) : labelOf(c.m, c.st?.model, 1, 1)) : c.m.name; };
 const MK = { opus: '오퍼스', fable: '페이블', sonnet: '소넷', haiku: '하이쿠' };
 const modelKo = v => { const f = String(v || '').toLowerCase().match(/opus|fable|sonnet|haiku/); return f ? MK[f[0]] : ''; };
+/* 12/19 작업실 점검 ② ① 모델을 모르는 줄: 이 기기가 마지막으로 본 그 계정 모델 → 명부 기본 모델(roster model) → '클로드'(거의 안 나옴) */
+const LMK = 'wr-lastmodel-v1', LM = (() => { try { return JSON.parse(localStorage.getItem(LMK) || '{}'); } catch (e) { return {}; } })();
+function noteModel(id, model) { const k = modelKo(model); if (!k || LM[id] === k) return; LM[id] = k; try { localStorage.setItem(LMK, JSON.stringify(LM)); } catch (e) { /* 기억 못 해도 화면은 돎 */ } }
 function labelOf(m, model, i, n) {
   const base = m.base || m.id;
-  if (ACC[base]) return (modelKo(model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
+  if (ACC[base]) return (modelKo(model) || LM[base] || modelKo(chars[base]?.m.model || m.model) || '클로드') + ' ' + ACC[base] + (n > 1 ? i : '');
   return (chars[base]?.m.name || m.name) + (n > 1 ? ' ' + i : '');
 }
 function syncClones(instant) {
@@ -521,8 +526,8 @@ function renderCards() {
 /* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
 function blockRows(all, steps) {
   const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
-  const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: c.m.name, me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
-  for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: chars[x.who]?.m.name || x.who || '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
+  const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
+  for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
   // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
   const pr = rows.filter(r => r.why === '통로 멈춤');
   if (pr.length) {
@@ -562,7 +567,7 @@ function renderSide() {
   const longW = Math.max(0, ...all.map(c => waitMin(c.st)));
   const band = blockRows(all, steps);
   $('#nums').innerHTML = [
-    ['w', cnt(c => ['work', 'deliver'].includes(c.st.state)), '일 중'],
+    ['w', Object.values(chars).filter(c => c.st.state === 'work' && !c.dying).length, '일하는 자리'],   // 12/19 점검 ② ⑥: 지도에서 일하는 캐릭터 수(분신 포함) — 오른쪽 '진행 일감'(프로젝트 단계 수)과 다른 것
     ['m', cnt(c => c.st.state === 'meet'), '회의 중'],
     ['r', cnt(c => ['rest', 'sleep'].includes(c.st.state)), '휴게실'],
     ['x', band.length, band.length && band.every(r => r.who === 'pipe') ? '통로 대기' : longW > 0 ? `막힘 ${longW < 60 ? Math.round(longW) + '분' : Math.floor(longW / 60) + '시간'}` : '막힘·대기'],
@@ -571,23 +576,21 @@ function renderSide() {
   const colOf = x => x.s === 'done' ? 3 : (x.s === 'doing' || x.s === 'stuck') ? 2 : x.who ? 1 : 0;
   const K = [[], [], [], []]; steps.forEach(x => K[colOf(x)].push(x));
   K[3].reverse();
-  const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(chars[x.who].m.name)}</i>` : ''}</div>`;
-  const kc = i => `<div class="kc"><h4>${['접수', '배정', '진행', '끝'][i]}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`;
+  const kt = x => `<div class="kt${x.s === 'stuck' ? ' stuck' : ''}"><p>${esc(x.t)}</p><small>${esc(x.pj)}</small>${x.who && chars[x.who] ? `<i style="background:${mcol(x.who)}">${esc(NM(x.who))}</i>` : ''}</div>`;
+  const kc = i => `<div class="kc"><h4>${['접수 일감', '배정 일감', '진행 일감', '끝난 일감'][i]}<span>${K[i].length}</span></h4>${K[i].slice(0, 6).map(kt).join('')}</div>`;
   const ME = all.filter(needsMe).sort((a, b) => waitMin(b.st) - waitMin(a.st));
   const meBox = `<div class="kme${ME.length ? ' on' : ''}"><h4>${ME.length ? `석스님 손 필요 <span>${ME.length}</span>` : '석스님 손 필요한 일 없음'}</h4>${ME.slice(0, 3).map(c => `<p>${av(c.m)}<b>${esc(nmOf(c))}</b> ${esc(c.st.waiting_on || c.st.task || '')}<s>${dur(c.st.since || c.st.last)}</s></p>`).join('')}</div>`;
   const slim = !K[0].length && !K[1].length;   // GPT: 접수·배정이 0이면 접어서 자리를 비움
   $('#kan').className = 'kan' + (slim ? ' slim' : '');
   $('#kan').innerHTML = meBox + (slim ? '<div class="kslim">접수 0 · 배정 0 — 새로 들어온 일 없음</div>' : kc(0) + kc(1)) + kc(2) + kc(3);
-  const TD = todayDone(), shf = $('#shelf');
-  if (shf) shf.innerHTML = `<i>${Array.from({ length: Math.min(TD.length, 12) }, (_, i) => `<u style="background:${mcol(TD[i].who)}"></u>`).join('')}</i><span>오늘 끝 ${TD.length}</span>`;
   const mbx = $('#mbox'); if (mbx) { mbx.hidden = !ME.length; mbx.querySelector('b').textContent = ME.length || ''; }
   fitKan();
   const ev = mergedEvents().slice(0, 30), off = all.filter(c => (c.st.state || 'off') === 'off');
   $('#tcnt').innerHTML = `${ev.length}줄${off.length ? ` · <a href="#" id="offl">연결 전 ${off.length}명</a>` : ''}`;
   const hm = iso => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
-  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(chars[e.who]?.m.name || e.who)}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
+  $('#talk').innerHTML = ev.length ? ev.map(e => `<div class="tr${e.who === 'me' ? ' me' : e.who === 'lead' ? ' lead' : ''}"><s>${hm(e.at)}</s><span class="dt" style="background:${mcol(e.who)}"></span><span><b>${e.who === 'me' ? '석스님' : esc(NM(e.who))}</b>${esc(e.text)}</span></div>`).join('') : '<div class="rempty">아직 대화가 없습니다</div>';
 }
-$('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = REAL().filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => c.m.name).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });
+$('#tcnt').addEventListener('click', e => { if (e.target.id !== 'offl') return; e.preventDefault(); const off = REAL().filter(c => (c.st.state || 'off') === 'off'); toast('연결 전: ' + off.map(c => nmOf(c)).join(' · ') + ' — 기록 통로가 생기면 입구로 들어옵니다'); });
 for (const col of ['#colL']) {
   const e = $(col);
   e.addEventListener('click', ev => {
@@ -628,7 +631,7 @@ function renderMon() {
   const P = data?.projects || [];
   $('#mlist').innerHTML = occ.length ? occ.map(c => {
     const st = c.st, s = st.state || 'off', pj = P.find(p => p.name === st.project);
-    const steps = pj ? pj.steps.slice(-7).map(x => `<span class="${x.s}">${esc(x.t)}${x.who && chars[x.who] ? ' — ' + esc(chars[x.who].m.name) : ''}</span>`).join('') : '';
+    const steps = pj ? pj.steps.slice(-7).map(x => `<span class="${x.s}">${esc(x.t)}${x.who && chars[x.who] ? ' — ' + esc(NM(x.who)) : ''}</span>`).join('') : '';
     return `<div class="mrow${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="border-left:5px solid ${mcol(c.m.id)}">
       <div class="mh">${av(c.m)}<div><div class="nm">${esc(c.el.querySelector('.tag').textContent || c.m.name)}</div><div class="ac">${esc(c.m.acct)} · ${esc(c.m.tier)} 등급</div></div><span class="stc ${sc(c.st)}">${sn(c.st)}</span></div>
       <div class="tk">${esc(st.task || (s === 'sleep' ? '쉬면서 다음 일을 기다립니다' : '지금 맡은 일이 없습니다'))}</div>
@@ -653,7 +656,7 @@ function renderMon() {
   }).join('') : '<div class="mempty">이 방에는 지금 아무도 없습니다. 일이 들어오면 맞는 동료가 이 방으로 걸어옵니다.</div>';
   const ids = new Set(occ.map(c => c.m.id));
   const ev = mergedEvents().filter(e => ids.has(e.who)).slice(0, 8);
-  $('#mlog').innerHTML = '<h3>이 방 최근 활동</h3>' + (ev.length ? ev.map(e => `<div class="lg"><s>${ago(e.at)}</s><b>${esc(chars[e.who]?.m.name || e.who)}</b>${esc(e.text)}</div>`).join('') : '<div class="lg">아직 기록이 없습니다.</div>');
+  $('#mlog').innerHTML = '<h3>이 방 최근 활동</h3>' + (ev.length ? ev.map(e => `<div class="lg"><s>${ago(e.at)}</s><b>${esc(NM(e.who))}</b>${esc(e.text)}</div>`).join('') : '<div class="lg">아직 기록이 없습니다.</div>');
   if (sel) document.querySelector(`.mrow[data-id="${sel}"]`)?.scrollIntoView({ block: 'nearest' });
 }
 function closeMon() { $('#mon').hidden = true; monRoom = null; sel = null; Object.values(chars).forEach(c => c.el.classList.remove('sel')); }
@@ -728,7 +731,7 @@ function fillTo() {
   $('#cpj').innerHTML = `<option value="">새 일</option>` + projNames().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
   if ([...$('#cpj').options].some(o => o.value === pj)) $('#cpj').value = pj;
   const cand = REAL().filter(c => c.m.id === 'lead' || (c.st.state || 'off') !== 'off' || ['ca', 'bd', 'cb'].includes(c.m.id));
-  $('#cto').innerHTML = cand.map(c => `<option value="${c.m.id}">대장 ${esc(c.m.name)}</option>`).join('');
+  $('#cto').innerHTML = cand.map(c => `<option value="${c.m.id}">대장 ${esc(NM(c.m.id))}</option>`).join('');
   const want = ($('#cpj').value && leadMap[$('#cpj').value]) || curL || 'lead';
   $('#cto').value = [...$('#cto').options].some(o => o.value === want) ? want : 'lead';
 }
@@ -837,6 +840,7 @@ function applyData(d, instant) {
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
   seenEv = new Set(evs.map(key));
   for (const j of d.join || []) addMember(j, false);
+  for (const id in ACC) { const M = d.members?.[id]; noteModel(id, M?.model); for (const a of M?.also || []) noteModel(id, a.model); }
   for (const id in chars) if (!chars[id].m.clone) apply(id, d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
   syncClones(instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
@@ -903,7 +907,7 @@ function demoStep(quiet) {
     if (s) s.s = 'done';
     log(id, '끝냄 — ' + st.task);
     if (st.use) st.use.pct = Math.min(99, st.use.pct + 4);
-    keep(id, Math.random() < .3 ? { state: 'deliver', kind: 'deliver', task: '결과를 창구로 가져가는 중', project: st.project, since: now, src: '시연' } : { state: 'rest', task: '방금 끝냄 — ' + st.task, project: st.project, since: now, src: '시연' });
+    keep(id, Math.random() < .3 ? { state: 'rest', task: '방금 끝냄 — ' + st.task, project: st.project, since: now, src: '시연' } : { state: 'rest', task: '방금 끝냄 — ' + st.task, project: st.project, since: now, src: '시연' });
   } else if (st.state === 'deliver') {
     keep(id, { state: 'rest', task: '배달 끝', since: now, src: '시연' });
   } else {
@@ -978,12 +982,33 @@ $('#joinf').addEventListener('submit', e => {
 
 /* ---------- 시계·돌리기 ---------- */
 function clock() { $('#clock').textContent = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()); }
-let last = performance.now(), cardT = 0, moving = false;
+let last = performance.now(), cardT = 0, tagT = 0, moving = false;
+/* 12/19 작업실 점검 ② ②: 거실 소파처럼 붙어 앉으면 이름표가 겹쳐 '아스트라 ᄏ로' 네온'처럼 읽힘 — 보이는 이름표끼리 겹치면 위아래로 비켜 놓음(충돌 검사) */
+function untangleTags() {
+  const T = [];
+  for (const c of Object.values(chars)) {
+    if (c.el.hidden) continue;
+    const t = c.el.querySelector('.tag');
+    if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
+    const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0;
+    T.push({ t, k, x0: r.left, x1: r.right, y0: r.top - ty * k, y1: r.bottom - ty * k });
+  }
+  T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+  const put = [], hit = (a, d) => put.some(b => a.x0 < b.x1 - 1 && a.x1 > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
+  for (const a of T) {
+    const h = a.y1 - a.y0 + 1;
+    const d = [0, h, -h, 2 * h, -2 * h, 3 * h].find(v => !hit(a, v)) ?? 0;
+    put.push({ x0: a.x0, x1: a.x1, y0: a.y0 + d, y1: a.y1 + d });
+    const v = Math.round(d / a.k) + 'px';
+    if (a.t.style.getPropertyValue('--ty') !== v) a.t.style.setProperty('--ty', v);
+  }
+}
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); if (c.dying && c.el.hidden) { c.el.remove(); delete chars[id]; } }
-  cardT += dt;
+  cardT += dt; tagT += dt;
+  if (tagT > .3) { tagT = 0; untangleTags(); }
   if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
   moving = mv;
   requestAnimationFrame(loop);
@@ -1030,16 +1055,16 @@ gate();
 /* ---------- 아래 상태 줄: 지금 대장 · 계정별 일 · 원주 날씨와 빛 ---------- */
 function renderBar() {
   const all = REAL(), L = all.find(c => c.m.leader);
-  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(L.m.name)}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
+  $('#blead').innerHTML = L ? `${av(L.m)}<b>${esc(NM(L.m.id))}</b><i class="${COL[L.st.state || 'off']}">${SNAME[L.st.state || 'off']}</i>` : '정하지 않음';
   const W = all.filter(c => c.st.state === 'work' && c.st.kind), F = W.filter(isFit);
   const SP = all.filter(hasSpare);
-  $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(c.m.name)).join('·')}` : '');
-  $('#bfit').title = W.length ? W.map(c => `${c.m.name}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
+  $('#bfit').innerHTML = (W.length ? `<b>✦ 주특기 맞춤</b> ${F.length}/${W.length}` : '') + (SP.length ? `${W.length ? ' · ' : ''}<b class="sp">⚡ 여유 연산</b> ${SP.map(c => esc(nmOf(c))).join('·')}` : '');
+  $('#bfit').title = W.length ? W.map(c => `${nmOf(c)}: ${KNAME[c.st.kind] || c.st.kind}${isFit(c) ? ' ✦' : ' (주특기 ' + (c.m.goodT || '모름') + ')'}`).join('\n') : '';
   const T = [['A', '계정 A'], ['B', '계정 B'], ['구독', '구독 AI'], ['바깥', '바깥 동료']];
   $('#bteams').innerHTML = T.map(([k, n]) => {
     const g = all.filter(c => c.m.team === k); if (!g.length) return '';
     const w = g.filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length, x = g.filter(c => c.st.state === 'wait' && !pipeW(c.st)).length, pw = g.filter(c => pipeW(c.st)).length;
-    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(c.m.name)} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
+    return `<span class="bt"><b>${n}</b> ${g.map(c => `<span class="bdot ${COL[c.st.state || 'off']}" title="${esc(nmOf(c))} — ${SNAME[c.st.state || 'off']}"></span>`).join('')} 일 ${w}${x ? ` · 막힘 ${x}` : ''}${pw ? ` · 통로 대기 ${pw}` : ''}</span>`;
   }).join('');
 }
 // 원주(37.34, 127.92) 날씨·해 뜨고 지는 시각 → 지도 빛(밤엔 일하는 방만 불이 켜짐), 비·눈 내림

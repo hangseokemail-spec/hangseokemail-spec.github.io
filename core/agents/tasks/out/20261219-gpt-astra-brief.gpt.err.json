@@ -1,0 +1,11 @@
+{
+ "id": "20261219-gpt-astra-brief",
+ "to": "gpt",
+ "title": "브리프 최종 검토 — 로직·판단·해석 2026-12-19",
+ "job": "brief_final",
+ "kind": "final",
+ "error": "시한 넘김 — 받은 뒤 690분 동안 결과 없음(시한 12분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-19T20:15:36+09:00"
+}

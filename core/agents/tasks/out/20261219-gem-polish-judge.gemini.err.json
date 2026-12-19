@@ -1,0 +1,11 @@
+{
+ "id": "20261219-gem-polish-judge",
+ "to": "gemini",
+ "title": "석스 브리프 윤문 검토 20261219-gem-polish-judge",
+ "job": null,
+ "kind": null,
+ "error": "시한 넘김 — 받은 뒤 690분 동안 결과 없음(시한 12분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-19T20:15:36+09:00"
+}

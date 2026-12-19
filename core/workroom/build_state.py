@@ -30,6 +30,7 @@ PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼�
     (r'13f|guru|구루', '구루들의 생각'), (r'wealth|자산|포트|port', '자산관리사'), (r'rival|council|협의체|brain', '협의체'),
 ]
 KIND = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'), (r'노래|음악|작곡|수노|suno|영상|쇼츠|music|video', 'media'), (r'학교|수업|평가|출제|생기부|세특|교무|학생|공문|법률', 'school'),
+        (r'결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인', 'meet'),   # 12/19 동료 결과 모으기는 회의실(작업실 점검 ② ④)
         (r'조사|research|source|수집|gaps|빈칸|chain|customs|events|검색|search|찾|리포트|report|보고서|논문|읽|\bread(ing)?\b', 'research'),
         (r'code|코드|rv-|review|검토', 'code'),
         (r'polish|윤문|글|write|잡지|summary|요약|번역|qa|풀이', 'write'), (r'그림|image|cover|표지', 'art'),
@@ -217,6 +218,7 @@ def main():
                 if t and not (t.hour == 0 and t.minute == 0) and t > last_out and NOW - t > timedelta(minutes=int(r.get('timeout_min') or 30) + STUCK_GRACE_MIN):
                     pipe['down'] = True
     waits = {}
+    stucks = {}   # 멈춤 의심 일감 — 경고 띠와 캐릭터가 어긋나지 않게 마지막에 한 번 더 맞춤(12/19 작업실 점검 ② ⑵)
 
     def one_task(f, r, rid, mid):
         title = (r.get('title') or rid).strip()
@@ -250,9 +252,11 @@ def main():
             elif t_req and not stale and NOW - t_req > timedelta(minutes=tmo + STUCK_GRACE_MIN):   # 오르카 stuck_timeout — 시한+10분(12/18 협의체, 옛 ×3)
                 p['steps'][-1]['s'] = 'stuck'
                 over = int((NOW - t_req).total_seconds() // 60) - tmo
-                busy(mid, {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'why': '멈춤 의심',
-                           'waiting_on': f'시한 {tmo}분을 {over}분 넘김', 'since': t_req.isoformat(timespec='minutes'),
-                           'src': '일감 통로 — 받은 뒤 답이 늦음', 'rid': rid, '_t': t_req})
+                srec = {'state': 'wait', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'why': '멈춤 의심',
+                        'waiting_on': f'시한 {tmo}분을 {over}분 넘김', 'since': t_req.isoformat(timespec='minutes'),
+                        'src': '일감 통로 — 받은 뒤 답이 늦음', 'rid': rid, '_t': t_req}
+                stucks.setdefault(mid, []).append(srec)
+                busy(mid, srec)
             else:
                 rec = {'state': 'work', 'kind': kind_of(rid + title), 'task': title, 'project': pname, 'src': '일감 통로 req/' + rid, 'rid': rid, '_t': t_req or NOW,
                        'model': str(r.get('model') or ('gpt' if mid == 'astra' else 'gemini'))[:40]}   # 12/19 석스님 "무엇을 어떻게" — 어떤 모델로
@@ -296,6 +300,18 @@ def main():
                   for w in ws if w is not m and w.get('task') != m.get('task')]
             if al:
                 m['also'] = al[:5]
+
+    # 12/19 작업실 점검 ② ⑵: 멈춤 의심(경고 띠 빨강)이 있는 AI가 뒤에 온 '쉬는 중·방금 끝냄' 기록에 덮여 거실에 앉아 있던 것 —
+    # 일하는 중이 아니면 그 AI는 대기실(wait·멈춤 의심)로, 다른 일을 하는 중이면 멈춘 일감을 also(대기실 분신)로 붙인다.
+    for mid, ss in stucks.items():
+        m = members.get(mid)
+        if m and m.get('state') in ('work', 'meet'):
+            m.setdefault('also', [])
+            for x in ss:
+                if not any(a.get('task') == x['task'] for a in m['also']):
+                    m['also'].append({k: x[k] for k in ('state', 'kind', 'task', 'project', 'since', 'why', 'waiting_on') if k in x})
+        elif not (m and m.get('state') == 'wait'):
+            members[mid] = dict(ss[-1], **({'also': [{k: x[k] for k in ('state', 'kind', 'task', 'project', 'since', 'why') if k in x} for x in ss[:-1]][-5:]} if len(ss) > 1 else {}))
 
     # 2) 제미나이 채팅 통로
     gs = load(os.path.join(hub, 'core', 'agents', 'gemchat', 'state.json'), {}) or {}

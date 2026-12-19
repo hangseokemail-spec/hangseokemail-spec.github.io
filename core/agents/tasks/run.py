@@ -1236,11 +1236,69 @@ def home_wait(items):
     return out
 
 
+OVERDUE_GRACE_MIN = 10   # 작업실 '멈춤 의심'과 같은 기준(시한+10분, build_state STUCK_GRACE_MIN)
+
+
+def close_overdue():
+    """12/19 작업실 점검 ② — 시한(timeout_min)+10분이 지나도 결과·실패 기록이 없는 일감을 err.json(까닭: 시한 넘김)으로 닫는다.
+    네온 주간 한도 바닥 때 out에도 err에도 없이 몇 시간 '멈춤 의심'으로 남던 것. 집 PC가 살아 있는 선점으로 돌리는 중이면 두고,
+    아침 발행 창에는 닫지 않으며(그 창에 미뤄진 일감은 08:45부터 다시 셈), not_before가 있으면 그 뒤부터 센다. 닫은 것은 다시 안 돈다(tries=MAX_TRY)."""
+    closed = []
+    t = now()
+    for p in sorted(glob.glob(os.path.join(REQ, '*.json'))):
+        try:
+            req = json.load(open(p, encoding='utf-8'))
+        except Exception:
+            continue
+        rid = req.get('id') or os.path.splitext(os.path.basename(p))[0]
+        req['id'] = rid
+        if morning_hold(req):
+            continue
+        got = None
+        try:
+            got = parse_time(req['made']) if req.get('made') else None
+        except Exception:
+            got = None
+        if got is None:
+            age = req_age(rid)
+            if age >= 1e9:   # 받은 시각을 모르면 닫지 않음
+                continue
+            got = t - dt.timedelta(seconds=age)
+        try:
+            if req.get('not_before'):
+                got = max(got, parse_time(req['not_before']))
+        except Exception:
+            pass
+        if got.weekday() in (1, 2, 3, 4, 5) and 4 * 60 + 40 <= got.hour * 60 + got.minute < 8 * 60 + 45 and not req.get('morning'):
+            got = got.replace(hour=8, minute=45, second=0, microsecond=0)   # 아침 창에 받은 일감은 창이 끝난 뒤부터
+        tmo = int(req.get('timeout_min') or 20)
+        if t - got < dt.timedelta(minutes=tmo + OVERDUE_GRACE_MIN):
+            continue
+        to = req.get('to', 'both')
+        for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
+            if who not in ('gpt', 'gemini', 'claude', 'api', 'grok'):
+                continue
+            if os.path.exists(out_path(rid, who, req.get('want', 'json'))) or os.path.exists(err_path(rid, who)) or home_claimed(req, who):
+                continue
+            over = int((t - got).total_seconds() // 60)
+            json.dump({'id': rid, 'to': who, 'title': req.get('title'), 'job': req.get('job'), 'kind': req.get('kind'),
+                       'error': f'시한 넘김 — 받은 뒤 {over}분 동안 결과 없음(시한 {tmo}분+{OVERDUE_GRACE_MIN}분)', 'why': 'timeout',
+                       'tries': MAX_TRY, 'finished': t.isoformat(timespec='seconds')},
+                      open(err_path(rid, who), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            closed.append(f'{rid}.{who}')
+    if closed:
+        print('시한 넘김으로 닫음:', ', '.join(closed))
+        push_now(f'일감 통로: 시한 넘김 {len(closed)}건 닫음 {t.strftime("%m/%d %H:%M")}')
+    return closed
+
+
 def main():
     if '--council' in sys.argv:  # 자산관리사 협의체 제미나이 자리 — 비공개 장부 wealth/council-req → council-out(12/10, council.py)
         import council
         return council.main(sys.argv)
     os.makedirs(OUT, exist_ok=True)
+    if '--check' not in sys.argv:
+        close_overdue()   # 12/19 작업실 점검 ② ⑴
     items = [(r, w) for r, w in todo() if not home_claimed(r, w)]
     if '--check' in sys.argv:  # 실행기 skip_if: 할 일이 없으면(집 PC가 돌리는 중인 것 빼고) 0(건너뜀), 있으면 1
         sys.exit(1 if items else 0)

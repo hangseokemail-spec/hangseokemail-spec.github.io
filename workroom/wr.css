@@ -60,7 +60,7 @@ button,input,select{font:inherit;color:inherit}
 /* 지도 위 캐릭터 */
 .ch{position:absolute;left:0;top:0;width:68px;height:68px;will-change:transform;cursor:pointer}
 .ch .sp{position:absolute;inset:0;background-repeat:no-repeat;background-size:816px 68px}
-.ch .tag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font-size:12.5px;font-weight:800;white-space:nowrap;padding:0 6px;border-radius:7px;background:#fffdf8ee;box-shadow:0 1px 3px #0002;border-bottom:3px solid #c9c0b4}
+.ch .tag{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%) translateY(var(--ty,0px));font-size:12.5px;font-weight:800;white-space:nowrap;padding:0 6px;border-radius:7px;background:#fffdf8ee;box-shadow:0 1px 3px #0002;border-bottom:3px solid #c9c0b4}
 .ch .zz{position:absolute;right:-4px;top:-6px;font-size:14px;font-weight:800;color:#7c8aa6;display:none}
 .ch.k-sleep .zz{display:block}
 .ch.k-work .tag{border-color:var(--work)}.ch.k-meet .tag{border-color:var(--meet)}.ch.k-rest .tag{border-color:var(--ok)}.ch.k-wait .tag{border-color:var(--wait)}.ch.k-deliver .tag{border-color:#3a9bd1}.ch.k-sleep .tag{border-color:var(--sleep)}
@@ -403,7 +403,7 @@ button,input,select{font:inherit;color:inherit}
 .tile.alarm{box-shadow:inset 0 0 0 3px #f08a8a;background:#e0505522!important}
 .ch{width:44px;height:44px}
 .ch .sp{background-size:528px 44px}
-.ch .tag{bottom:-10px;font-size:11px;transform:translateX(-50%) scale(var(--zs,1));transform-origin:50% 0;display:none}
+.ch .tag{bottom:-10px;font-size:11px;transform:translateX(-50%) scale(var(--zs,1)) translateY(var(--ty,0px));transform-origin:50% 0;display:none}
 .ch.k-work .tag,.ch.k-meet .tag,.ch.k-wait .tag,.ch.k-deliver .tag,.ch.sel .tag,.ch:hover .tag,.map.zoom .ch .tag{display:block}
 .ch .bub{bottom:48px;transform:translateX(-50%) scale(var(--zs,1));transform-origin:50% 100%}
 .ch .hand{top:-12px;font-size:15px}
@@ -427,10 +427,10 @@ button,input,select{font:inherit;color:inherit}
 .ch .tag{background:#fffdf8f5;color:#3b3128}
 .tile.lit{mix-blend-mode:normal;background:radial-gradient(ellipse at 50% 60%,#ffe9a838,transparent 70%)!important}
 /* 12/19 석스님 "캐릭터 위에 누군지 표시" — 이름표는 늘 보임(머리 위) */
-.ch .tag{display:block!important;bottom:auto;top:-15px;transform:translateX(-50%) scale(var(--zs,1));transform-origin:50% 100%;font-size:10.5px;line-height:1.35;padding:0 5px;border-bottom-width:2px}
+.ch .tag{display:block!important;bottom:auto;top:-15px;transform:translateX(-50%) scale(var(--zs,1)) translateY(var(--ty,0px));transform-origin:50% 100%;font-size:10.5px;line-height:1.35;padding:0 5px;border-bottom-width:2px}
 .ch .hand{top:-30px}
 .ch .bub{bottom:62px}
-.ch .tag{top:6px;transform:translate(-50%,-100%) scale(var(--zs,1))}
+.ch .tag{top:6px;transform:translate(-50%,-100%) scale(var(--zs,1)) translateY(var(--ty,0px))}
 .map>.front{position:absolute;pointer-events:none;background-image:url(img/apt/whole.webp);background-size:1152px 864px;background-repeat:no-repeat}
 /* 지금 목표 줄(12/19 석스님) — 끝나면 ✓ 반짝이고 접혀 사라짐 */
 .goals{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;flex-wrap:nowrap}

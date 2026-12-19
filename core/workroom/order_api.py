@@ -291,6 +291,8 @@ BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
 BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media', 'broadcast'}
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|(?:password|passwd|비밀번호)\s*[:=]\s*\S+)', re.I)
 BEAT_GUESS = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'),
+              # 12/19 석스님 "대장실은 혼자 결정할 때만, 여럿이면 회의실" — 동료 결과 모으기(줍기·취합·종합)는 회의실(작업실 점검 ② ④)
+              (r'결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인', 'meet'),
               (r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
               (r'조사|검색|찾아|찾기|찾는|찾고|서치|search|리서치|research|자료 ?수집|출처|리포트|보고서|논문|읽기|읽어|읽는|읽고|훑어|report|\bread(ing)?\b', 'research'),
               (r'학교|수업|평가|출제|시험지|생기부|세특|업무분장|교무|과학부|학생|담임|공문|연수|변호사|법률|법적|규정', 'school'),
@@ -390,7 +392,7 @@ def beat_check(L):
 
 # 화면 wr.js KROOM과 같은 표 — 일 종류 → 방 이름(바꾸면 둘 다)
 KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '개발실', 'school': '개발실', 'art': '그림방',
-              'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'broadcast': '방송실', 'deliver': '창구'}
+              'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'broadcast': '방송실', 'deliver': '거실'}
 
 
 def room_check(L):
@@ -662,10 +664,8 @@ def _beats_into(L, st, nowt):
             continue
         for k in ('ask', 'asker', 'doing'):
             m.pop(k, None)
-        st_now = b['state']
-        if b.get('step') == 'done' and (nowt - _ts(b['at'])).total_seconds() < 90:
-            st_now = 'deliver'   # 끝내면 결과를 창구에 내려놓고(90초) 곧장 휴게실로
-        m.update({'state': st_now, 'kind': 'deliver' if st_now == 'deliver' else _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
+        st_now = b['state']   # 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 끝내면 창구(90초) 없이 바로 거실(작업실 점검 ② ⑤)
+        m.update({'state': st_now, 'kind': _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
