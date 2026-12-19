@@ -504,7 +504,7 @@ function paperNew(owner, st) {
   if (st === 'bag') paperAt(p, ...PHAND(courier)); else paperAt(p, ...toS(...HE.m.routes.courier[0]));
   return p;
 }
-function paperAt(p, x, y) { p.x = x; p.y = y; p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+function paperAt(p, x, y) { p.x = x; p.y = y; p.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; }   // transform이 아니라 translate — 손에 들 때 기울이기(rotate)가 자리를 돌려 버리지 않게
 function paperDesk() { return PAPERS.filter(p => p.st === 'desk'); }
 function paperTarget(p) {
   if (p.st === 'bag') return courier && !courier.el.hidden ? [...PHAND(courier), 4000] : null;
