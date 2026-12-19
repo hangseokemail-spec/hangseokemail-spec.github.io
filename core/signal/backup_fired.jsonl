@@ -83,3 +83,6 @@
 {"rel": "core/signal/hq/inbox/20261219-2116-b-결과.md", "at": "2026-12-19T21:24:16+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2125-b-결과.md", "at": "2026-12-19T21:31:06+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2134-b-결과.md", "at": "2026-12-19T21:40:20+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2044-b-결과.md", "at": "2026-12-19T21:49:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2044-b-디자인시스템v1.md", "at": "2026-12-19T21:49:25+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261219-2048-작업실-전원주택-마당-빛조명.md", "at": "2026-12-19T21:49:25+09:00", "app": "b", "status": "fired", "http": 200}
