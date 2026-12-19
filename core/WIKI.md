@@ -72,7 +72,7 @@
 | 판단·글 | 계정 A·B의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
 | 시계·계산 | 아마존 서버 3.34.169.45 — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎(켜진 작업 약 290개, 토큰 0). 2GB 모드 — 메모리 늘 약 1.4GB(게임 시간 묶음 끔, 게임·Caddy·Nova는 oom -500 보호). 디스크는 지금 쓰는 것만·나머지 드라이브, 목표 60% 아래, disk-watch 매시 | `core/runner/README.md`, `jobs.json`, `core/storage/README.md` |
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). Actions 실행기·raw 주소는 됨, **Pages 배포만 실패** — 화면은 seoks.app(Cloudflare)으로만 | `core/storage/README.md` |
-| 화면 | Cloudflare **seoks.app** — 서버 `deploy-site`(정시 칸 + 푸시 감시)가 여러 저장소 main을 모아 올림. 지난 주소는 `MOVED`가 넘김(/desk/·/news/·/seoks/·/chart/ → /brief/, /news/seokonomy/ → /seokonomy/, /shelf/ → /radar/). 배포는 wrangler 힙 768MB·실패 드러내기, 묶음에서 허브 안쪽 기록·.py 뺌(`HUB_INTERNAL`) | `core/tools/deploy_cf.py` |
+| 화면 | Cloudflare **seoks.app** — 서버 `deploy-site`(정시 칸 + 푸시 감시)가 여러 저장소 main을 모아 올림. **배포 3중 길(12/20 석스님)**: 1순위 GitHub Actions `deploy-site.yml`(푸시·`repository_dispatch: deploy-site`·10분 살피기, 비밀값은 저장소 Secrets) → 2순위 AWS 서버 `deploy-site`(10분마다 `core/tools/deploy_standby.py due --tier server --grace 25`, seoks.app/deploy-stamp.json 커밋과 25분 넘게 다르면 배포, 옛 감시는 `deploy-kick`이 Actions를 깨움) → 3순위 집 PC(45분 넘게 안 나가면, 좁은 Pages 토큰 있을 때만). 꼬리표 `by`: actions·server·home. 급한 발행은 `python3 core/tools/deploy_standby.py kick`. 새 자동 작업은 작업표에 1·2·3순위와 넘김 시간을 같이 적는다. 지난 주소는 `MOVED`가 넘김(/desk/·/news/·/seoks/·/chart/ → /brief/, /news/seokonomy/ → /seokonomy/, /shelf/ → /radar/). 배포는 wrangler 힙 768MB·실패 드러내기, 묶음에서 허브 안쪽 기록·.py 뺌(`HUB_INTERNAL`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장). 30일 지난 허브 안쪽 기록은 `hub-archive`(일 03:40)가 드라이브 `AI/원장 보관/허브/`로 | storage README 6절 |
 - 계정 B 관리판 `core/b/README.md` — B는 개별 앱(게임 등) 작업실 + 보조 연산(0-2절).
 
@@ -235,7 +235,7 @@
 
 ## 11. 지금 알려진 구멍 (고치면 지운다)
 - 13F 화면 코드 없음(O-guru13f-1, 2/18 전).
-- 깃허브 Pages 배포만 실패 → 화면은 seoks.app(Cloudflare)으로만. 서버 일을 Actions로 옮기지는 않음(서버가 본진).
+- 깃허브 Pages 배포만 실패 → 화면은 seoks.app(Cloudflare)으로만. 배포는 12/20부터 Actions 1순위(위 화면 줄), 그 밖의 서버 일은 Actions로 옮기지 않음(서버가 본진).
 - b-duet 바로 깨우기 토큰(`SIG_TOKEN_bduet`)이 그 루틴에서 안 받아짐(401) — 토큰 재확인 필요, 그때까지 3시간 정기.
 - 리포트 수집 장부에 쪽수 칸 없음(feed-reports가 세지 않음).
 - 리포트함에 삼성·미래에셋·NH·한국투자·메리츠 해외 리포트가 거의 없음 — 받는 길 넓히기 필요.

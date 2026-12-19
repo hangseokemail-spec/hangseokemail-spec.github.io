@@ -111,3 +111,5 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - **파일은 필요한 곳만 읽는다.** `hub.js`·`index.html`은 크니 `grep -n`으로 자리를 찾고 그 근처만 읽는다.
 - **모델**: 주소를 받아 등록하는 일처럼 절차가 정해진 일은 Sonnet으로도 충분하다. 표지 디자인을 새로 짜거나 배치를 크게 바꾸는 일은 Opus.
 - 실제 주소 확인은 반영될 때까지 1분 간격으로 몇 번만 다시 본다(긴 반복 금지).
+
+- **배포 3중 길(2026-12-20 석스님)**: 올리면 1순위 GitHub Actions `deploy-site.yml`이 배포하고, 막히면 2순위 AWS 서버 → 3순위 집 PC가 이어받는다. 급하면 `python3 core/tools/deploy_standby.py kick`. 자세한 것은 `core/WIKI.md` 화면 줄.
