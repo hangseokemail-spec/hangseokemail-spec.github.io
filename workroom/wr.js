@@ -25,7 +25,7 @@ const FRONT = [];   // 앞 가림 층(그림 조각) — 빛 효과와 어긋나
 const ROOMS = [
   { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [388, 462], inn: [[352, 318], [356, 410]], at: 'LD', seats: [[284, 262, 'F', 'chair', 0, 253], [222, 312, 'S', '', 1], [346, 312, 'S', '', -1]] },
   { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'P', 'chair'], [522, 249, 'PR', 'chair'], [452, 282, 'P', 'chair'], [522, 284, 'PR', 'chair'], [452, 316, 'P', 'chair'], [522, 316, 'PR', 'chair'], [487, 233, 'F', 'chair'], [487, 314, 'B', 'chair', 0, undefined, [0, 0]]] },
-  { id: 'broadcast', name: '방송실', box: [580, 112, 780, 300], door: [757, 298], inn: [[752, 252]], at: 'RT', seats: [[687, 248, 'B', 'chair'], [615, 258, 'S'], [728, 252, 'S']] },
+  { id: 'post', name: '우편함', box: [580, 112, 780, 300], door: [757, 298], inn: [[752, 252]], at: 'RT', seats: [[687, 248, 'B', 'chair'], [615, 258, 'S'], [728, 252, 'S']] },
   { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [780, 400], inn: [[840, 312], [840, 398]], at: 'RM', seats: [[848, 275, 'P', 'chair'], [934, 275, 'PR', 'chair'], [848, 298, 'P', 'chair'], [934, 298, 'PR', 'chair'], [897, 312, 'B', 'chair', 0, undefined, [0, 0]]] },
   { id: 'dev', name: '개발실', box: [130, 322, 382, 500], door: [388, 462], inn: [[352, 480]], at: 'LD', seats: [[207, 481, 'B', 'chair'], [308, 481, 'B', 'chair'], [340, 452, 'S'], [160, 452, 'S']] },
   { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[560, 557, 'FR', 'sofa'], [594, 557, 'FR', 'sofa'], [527, 557, 'FR', 'sofa'], [622, 557, 'FR', 'sofa'], [524, 592, 'FR', 'sofa'], [524, 618, 'FR', 'sofa'], [655, 420, 'P', 'chair'], [722, 420, 'PR', 'chair'], [655, 442, 'P', 'chair'], [722, 442, 'PR', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [686, 606, 'S'], [704, 628, 'S']] },
@@ -35,11 +35,11 @@ const ROOMS = [
 ];
 // 12/19 석스님 "책상이 있으면 책상에 앉아야지 — 캐릭터가 도구들과 어우러지게": 자리 = 방 그림 속 의자·소파·이젤 앞(발끝 좌표)
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
-const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'lead', school: 'dev', media: 'media', broadcast: 'broadcast' };
-const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', broadcast: '방송·공지' };
+const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'lead', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
+const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', post: '편지·전달', broadcast: '편지·전달' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
-const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'waitroom', 'art', 'broadcast', 'media'];
+const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'waitroom', 'art', 'post', 'media'];
 const MCOL = ['#e8775a', '#d9a035', '#7a6ee0', '#3a9bd1', '#4fae7b', '#5b7bd9', '#c85fa0', '#2fa59a', '#8a7c70', '#b5644a', '#6a9a3a', '#d65a5a', '#9a6ad6', '#3a8a9b'];
 const mcol = id => { const i = roster.findIndex(m => m.id === id); return id === 'me' ? '#f2c14e' : MCOL[(i < 0 ? 0 : i) % MCOL.length]; };
 
@@ -141,7 +141,7 @@ function poseOf(c, st) {   // 일의 종류·상태 → 동작
   if (s !== 'work') return 'idle';
   if (REVIEW.test(t)) return 'check';
   if (st.kind === 'media') return /영상|쇼츠|촬영|뮤비|video|film/i.test(t) ? 'film' : 'sing';
-  if (st.kind === 'broadcast') return 'teach';
+  if (st.kind === 'post' || st.kind === 'broadcast') return 'carry';   // 우편함: 편지 나르기
   if (st.kind === 'school') return /채점|평가|시험|출제|생기부|세특|성적/.test(t) ? 'grade' : 'teach';
   return { art: 'draw', research: 'read', archive: 'read', meet: 'talk', lead: 'talk', deliver: 'carry' }[st.kind] || 'type';
 }
@@ -1112,7 +1112,7 @@ function paintSky() {
 }
 // 12/19 석스님 "동서남북 공간처럼, 원주 해 뜨고 지는 데 따라 창가 빛·그림자가 방마다 다르게" — 지도 위쪽이 북, 오른쪽이 동
 
-const WIN = { lead: ['N', 'W'], meet: ['N'], broadcast: ['N'], research: ['N', 'E'], dev: ['W'], lounge: ['S'], waitroom: ['E'], art: ['W', 'S'], media: ['E', 'S'] };
+const WIN = { lead: ['N', 'W'], meet: ['N'], post: ['N'], research: ['N', 'E'], dev: ['W'], lounge: ['S'], waitroom: ['E'], art: ['W', 'S'], media: ['E', 'S'] };
 function sunAt(d) {   // NOAA 간이식: 원주 37.34N 127.92E의 해 방위각(북에서 시계 방향)·고도(도)
   const rad = Math.PI / 180, lat = 37.34 * rad, lon = 127.92;
   const jd = d.getTime() / 864e5 + 2440587.5, n = jd - 2451545;

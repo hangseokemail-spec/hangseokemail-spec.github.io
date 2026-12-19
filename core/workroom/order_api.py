@@ -288,13 +288,17 @@ def overlay(L, st):
 
 BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy'}
 BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
-BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media', 'broadcast'}
+BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media', 'post'}
+BEAT_ALIAS = {'broadcast': 'post'}   # 옛 보고의 방송실 → 우편함
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|(?:password|passwd|비밀번호)\s*[:=]\s*\S+)', re.I)
-BEAT_GUESS = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce', 'broadcast'),
+# 12/19 석스님 "방송실은 갈 일이 없어 보이는데, 우편함으로" — 편지·신호·일감 넘김·인계·공지·답장은 우편함(post, 옛 broadcast)
+BEAT_POST = r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce|편지|우편|우체국|수신기|신호 ?(줄|편지|통로|수신)|core/signal|일감 ?(넘|전달|줍|올리|보내)|넘겨|전달|인계|답장|회신|받은 ?편지|\bmail\b|letter|\binbox'
+BEAT_GUESS = [(BEAT_POST, 'post'),
               # 12/19 석스님 "대장실은 혼자 결정할 때만, 여럿이면 회의실" — 동료 결과 모으기(줍기·취합·종합)는 회의실(작업실 점검 ② ④)
               (r'결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인', 'meet'),
               (r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
-              (r'조사|검색|찾아|찾기|찾는|찾고|서치|search|리서치|research|자료 ?수집|출처|리포트|보고서|논문|읽기|읽어|읽는|읽고|훑어|report|\bread(ing)?\b', 'research'),
+              # 12/19 리서치실이 잘 안 쓰임 — 점검·확인·비교·대조·진단·원인·로그·실측 같은 '알아보기' 낱말이 없어 개발실(code 기본값)로 빠졌다
+              (r'조사|검색|찾아|찾기|찾는|찾고|서치|search|리서치|research|자료 ?수집|수집|출처|리포트|보고서|논문|읽기|읽어|읽는|읽고|훑어|report|\bread(ing)?\b|점검|확인|비교|대조|진단|원인|살펴|알아보|조회|검증|실측|측정|감사|로그|\blogs?\b|audit|verify|check|inspect|diagnos', 'research'),
               (r'학교|수업|평가|출제|시험지|생기부|세특|업무분장|교무|과학부|학생|담임|공문|연수|변호사|법률|법적|규정', 'school'),
               (r'회의|협의|논의|상의|council|meet', 'meet'), (r'그림|이미지|표지|캐릭터|디자인|일러스트|image|cover|art', 'art'),
               (r'조사|검색|찾아|리서치|research|자료 ?수집|출처', 'research'), (r'정리|목록|장부|데이터|수치|숫자|표 |시트|archive|data', 'archive'),
@@ -304,8 +308,10 @@ _hits = {}
 
 
 def _bk(x):
-    """예전에 다른 방으로 적힌 줄도 전체 전달·공지 글이면 방송실로(12/18 석스님)."""
-    return 'broadcast' if re.search(BEAT_GUESS[0][0], (x.get('task') or '') + ' ' + (x.get('project') or ''), re.I) else x.get('kind')
+    """예전에 다른 방으로 적힌 줄도 편지·전달·공지 글이면 우편함으로(12/18 방송실 → 12/19 우편함). 옛 'broadcast'는 'post'."""
+    if re.search(BEAT_POST, (x.get('task') or '') + ' ' + (x.get('project') or ''), re.I):
+        return 'post'
+    return BEAT_ALIAS.get(x.get('kind'), x.get('kind'))
 
 
 MODEL_KEYS = ('opus', 'fable', 'sonnet', 'haiku', 'gpt', 'codex', 'gemini', 'grok', 'suno', 'muse')
@@ -344,7 +350,7 @@ def beat(L, body, ip=''):
         raise Reject('text(할 일 한 줄)가 비었음')
     if any(BEAT_BAD.search(x) for x in (text, proj, res)):
         raise Reject('키·비밀번호로 보이는 글은 받지 않음')
-    kind = str(body.get('kind') or '').strip().lower()
+    kind = BEAT_ALIAS.get(str(body.get('kind') or '').strip().lower(), str(body.get('kind') or '').strip().lower())
     if kind not in BEAT_KIND:   # 종류를 안 주면 할 일 글로 방을 고른다(12/18 석스님 "조사실·회의실·자료실로 실제로 가나?")
         kind = next((k for pat, k in BEAT_GUESS if re.search(pat, text + ' ' + proj, re.I)), 'code')
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[:12]
@@ -392,7 +398,7 @@ def beat_check(L):
 
 # 화면 wr.js KROOM과 같은 표 — 일 종류 → 방 이름(바꾸면 둘 다)
 KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '개발실', 'school': '개발실', 'art': '그림방',
-              'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'broadcast': '방송실', 'deliver': '거실'}
+              'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'post': '우편함', 'broadcast': '우편함', 'deliver': '거실'}
 
 
 def room_check(L):
@@ -565,7 +571,7 @@ def _hub_live_beats():
         task = re.sub(r'^끝냄 — ', '', str(d.get('task') or d.get('doing') or ''))[:140]
         if not task or who not in BEAT_IDS:
             continue
-        kind = str(d.get('kind') or '')
+        kind = BEAT_ALIAS.get(str(d.get('kind') or ''), str(d.get('kind') or ''))
         if kind not in BEAT_KIND:
             kind = next((k for pat, k in BEAT_GUESS if re.search(pat, task + ' ' + str(d.get('project') or ''), re.I)), 'code')
         rec = {'phase': 'beat', 'who': who, 'step': step, 'state': 'meet' if kind == 'meet' and st == 'work' else st, 'kind': kind,
