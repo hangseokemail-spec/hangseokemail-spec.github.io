@@ -18,8 +18,8 @@ const SEC = +(process.argv[2] || 100), BASE = process.env.BASE || 'http://localh
   await p.route(/open-meteo/, r => r.abort()); await p.route(/^https:\/\/cdn\.jsdelivr/, r => r.abort());
   await p.goto(BASE + '/workroom/?T=2026-12-20T21:00&wx=clear'); await p.waitForFunction(() => window.WRT && Object.keys(WRT.chars).length > 8);
   await p.evaluate(() => {
-    const R = window.RES = { ticks: 0, float: 0, wall: 0, shut: 0, jump: 0, two: 0, north: 0, courOut: 0, empty: 0, lampBad: 0, doors: {}, seats: {}, people: 0, stuck: [], ex: [], vanish: 0 };
-    const { HE } = WRT, prev = new Map(), still = new Map(), sh = new Map(), lampT = {}; const seatsF = HE.m.seats.map(s => [...s.foot, ...s.approach, s.id]);
+    const R = window.RES = { ticks: 0, float: 0, wall: 0, shut: 0, jump: 0, two: 0, north: 0, courOut: 0, empty: 0, lampBad: 0, doors: {}, seats: {}, people: 0, stuck: [], ex: [], vanish: 0, pJump: 0, pOther: 0, pMax: 0, pDesk: 0, pFiled: 0, pTaken: 0 };
+    const { HE } = WRT, pp = new Map(), prev = new Map(), still = new Map(), sh = new Map(), lampT = {}; const seatsF = HE.m.seats.map(s => [...s.foot, ...s.approach, s.id]);
     const note = (k, c, x) => { R[k]++; if (R.ex.length < 14) R.ex.push([k, c.m.name + (c.m.clone ? '(분신)' : ''), x]); };
     const tick = () => { R.ticks++;
       const L = Object.values(WRT.chars); if (WRT.courier) L.push(WRT.courier); R.people = Math.max(R.people, L.filter(c => !c.el.hidden).length);
@@ -38,11 +38,17 @@ const SEC = +(process.argv[2] || 100), BASE = process.env.BASE || 'http://localh
           else if (d > .1 && !nearSeat) { const N = Math.ceil(d / 2); for (let i = 1; i < N; i++) { const x = q.f[0] + (f[0] - q.f[0]) * i / N, y = q.f[1] + (f[1] - q.f[1]) * i / N; if (!HE.raw[HE.key(x, y)]) { note('wall', c, [x, y].map(Math.round)); break; } } }
           const s = c.path.length && d < .05 ? (still.get(c) || 0) + 1 : 0; still.set(c, s); if (s === 900) R.stuck.push([c.m.name, f.map(Math.round), c.path[0].door || '']); }
         prev.set(c, { f, bye: c.el.classList.contains('bye') }); }
+      for (const q of WRT.PAPERS) { const o = pp.get(q); R.pMax = Math.max(R.pMax, WRT.PAPERS.length);   // 종이: 순간 이동(한 프레임 24px 넘게) · 주인 아닌 손/멀리서 집기
+        if (o && o.st !== 'queue' && q.st !== 'queue' && Math.hypot(q.x - o.x, q.y - o.y) > 24) { R.pJump++; if (R.ex.length < 14) R.ex.push(['pJump', q.owner.m.name, [o.x, o.y, q.x, q.y].map(Math.round)]); }
+        if (o && o.st === 'desk' && q.st === 'hand') { R.pTaken++; const h = q.owner; if (h.el.hidden || Math.hypot(h.x - q.x, h.y - q.y) > 110) { R.pOther++; if (R.ex.length < 14) R.ex.push(['pOther', h.m.name, Math.round(Math.hypot(h.x - q.x, h.y - q.y))]); } }
+        if (q.st === 'hand' && Math.hypot(q.owner.x - q.x, q.owner.y - 22 - q.y) > 60 && o && o.st === 'hand' && Math.hypot(q.owner.x - o.x, q.owner.y - 22 - o.y) <= 60) R.pOther++;   // 손에 든 종이가 주인에게서 떨어짐
+        pp.set(q, { x: q.x, y: q.y, st: q.st }); }
+      R.pDesk = Math.max(R.pDesk, WRT.PAPERS.filter(q => q.st === 'desk').length); R.pFiled = Object.values(WRT.FILED).reduce((a, b) => a + b, 0);
       for (const d in cross) if (cross[d].length > 1) note('two', cross[d][0], d);
       for (const r of Object.keys(HE.m.rooms)) { const on = WRT.occ[r] > 0, v = WRT.LAMP[r] || 0, want = r === 'lounge' ? (on ? .45 : .18) : on ? .55 : 0; lampT[r] = Math.abs(v - want) < .01 ? 0 : (lampT[r] || 0) + 1; if (lampT[r] === 60) R.lampBad++; }
       for (const k of HE.DK) { const o = HE.doors[k], busy = (WRT.occ[o.d.owner] || 0) || ((k === 'post' || k === 'D3') && WRT.occ.post) || o.queue.length || o.holder || cross[k]; const t = busy || o.open === 0 ? 0 : (sh.get(k) || 0) + 1; sh.set(k, t); if (t === 90) R.empty++; }
       requestAnimationFrame(tick); };
-    requestAnimationFrame(tick); setInterval(() => WRT.courierBring(), 21000);
+    requestAnimationFrame(tick);
   });
   await p.waitForTimeout(SEC * 1000);
   const R = await p.evaluate(() => ({ ...RES, seats: Object.keys(RES.seats).length, doors: Object.keys(RES.doors).join(' '), holders: WRT.HE.DK.filter(k => WRT.HE.doors[k].holder && !WRT.HE.doors[k].holder.path.length).length }));
