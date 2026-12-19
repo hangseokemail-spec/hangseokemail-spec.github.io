@@ -170,7 +170,7 @@
 | Vooy 카드 보내기·받기 | 매일 17:41 / 18:43 | trig_014EVVUEU3zrzFWQRwvbWdMY / trig_01KotVEhCDoMrmxFRT23pYCQ |
 | TipRanks 주간 수집 | 토 13:43 | trig_01E2iyzSCz9UwAfJZWV6RouV |
 | 자료 창구 주간 점검 | 토 21:37(빈도 올림 상태면 수 21:37도) | trig_01LcdmcVHzfJPheHL6kGfiyN — `core/data/WEEKLY_CHECK.md` |
-| 토큰 조사 | 일 06:53 | trig_01DLG6kQfD6Fubz24s6dkt2e |
+| 토큰 조사 | 일 06:53 | trig_012qMBJe8ytMbbjhu2kf19Qh (12/20 저장소 4곳 붙여 새로 — 옛 trig_01DLG6kQfD6Fubz24s6dkt2e 끔) |
 | 성장 정리·융합 브리핑 | 일 16:31 → 17:00 텔레그램 | trig_017QzYeBV8NMm7gnj3nTGCNt |
 | 석스님 컴퓨터에 묶인 예약 | RISE ETF 보유 받기 월~토 19:10(12/19 아침 08:10 회차 뺌 — 평일 아침엔 PC 꺼짐, DESKTOP-KNU9EAT, 원장 `snap/etf/home/`) · X·한경 수집 매일 18:13(못 모으면 19:13·20:13) · 서울대 SMIC 리서치 받기(크롬) 월 17:41 | trig_01M2F7JjDThKQVxtnMsXrkd3 · trig_0172JgRmASqkompJht4PDJWV · trig_01T4UhB9thC3E1MAqGQzmCwA |
 | 서버 코드 작업(토큰 0) | model-watch 09:13 · peer-model-watch 09:23 · role-trial 22:20 · peer-ideas 금 18:00 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분 · dg-key-retry 14:05 · union-relay·union-listen 2분마다 · src-ledger 매일 09:20·일 07:20 | `core/runner/jobs.json` |
