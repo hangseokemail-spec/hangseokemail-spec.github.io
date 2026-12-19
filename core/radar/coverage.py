@@ -46,7 +46,7 @@ GM_COST_YF = {'MCD'}
 KNOWN = {
     ('META', 'revenue'): ('2026-09-30', 64601.0, 63504.0, 'Yahoo 매출이 자기 원가+매출총이익(64,601)과도 안 맞음 — 원문 Revenue 64,601'),
     ('V', 'revenue'): ('2026-09-30', 12139.0, 15615.0, 'Yahoo는 고객 인센티브 차감 전 총매출 — 원문 Net revenue'),
-    ('V', 'op_margin'): ('2026-09-30', 59.8, 49.5, '원문 Operating income 7,262 ÷ Net revenue 12,139'),
+    ('V', 'op_margin'): ('2026-09-30', 59.8, 63.7, '원문 Operating income 7,262 ÷ Net revenue 12,139 — Yahoo 값은 12/19에 49.5→63.7로 또 바뀜(Yahoo가 일정치 않음), 우리는 원문 줄 그대로'),
     ('MS', 'revenue'): ('2026-09-30', 20338.0, 18871.0, '원문 Net revenues(이자비용 차감 후)'),
     ('AMGN', 'revenue'): ('2026-09-30', 10365.0, 9883.0, 'Yahoo는 제품 매출만 — 원문 Total revenues(기타 매출 포함)'),
     ('AMGN', 'gm'): ('2026-09-30', 73.1, 76.7, 'Yahoo는 제품 매출을 분모로 — 원문 총매출−Cost of sales'),
@@ -57,7 +57,7 @@ KNOWN = {
     ('ISRG', 'op_margin'): ('2026-09-30', 19.4, 34.2, 'Yahoo는 반독점 소송 합의금 제외 — 원문 Income from operations(GAAP)'),
     ('SHOP', 'op_margin'): ('2026-09-30', 15.2, 18.4, "Yahoo는 'Transaction and loan losses' 제외 — 원문 Income from operations"),
     ('VST', 'revenue'): ('2026-09-30', 6347.0, 5992.0, '원문 Operating revenues — Yahoo는 다른 정의'),
-    ('VST', 'op_margin'): ('2026-09-30', 26.9, 33.0, 'Yahoo는 자산 손상 제외 — 원문 Operating income(GAAP)'),
+    ('VST', 'op_margin'): ('2026-09-30', 26.9, 31.1, 'Yahoo는 자산 손상 등 제외(12/19 33.0→31.1로 바뀜) — 원문 Operating income 1,706 ÷ Operating revenues 6,347(GAAP, 10-Q 대조)'),
     ('SYK', 'op_margin'): ('2026-09-30', 15.9, 20.4, 'Yahoo는 영업권 등 손상 제외 — 원문 Operating income(GAAP)'),
     ('CEG', 'op_margin'): ('2026-06-30', 7.7, -0.6, '원문 Operating income(GAAP) — Yahoo 그 분기 값이 원문과 다름'),
     ('UNP', 'revenue'): ('2026-09-30', 7197.0, 6813.0, 'Yahoo는 화물 매출만 — 원문 Total operating revenues'),
