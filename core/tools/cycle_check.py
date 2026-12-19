@@ -83,6 +83,10 @@ def c_slots(H, out):
         gap(out, 'slots:error', f'slot_audit 실행 실패 {type(e).__name__}', 'slot_audit.py 고침')
         return
     m = re.search(r'기록 (\d\d-\d\d \d\d:\d\d) KST', txt)
+    ck = ts((jload(os.path.join(H, 'core/ops/runner_status.json')) or {}).get('checked_at'))
+    if not ck or dt.datetime.now(KST) - ck > dt.timedelta(hours=4):
+        gap(out, 'slots:status-stale', f'core/ops/runner_status.json checked_at {ck:%m-%d %H:%M}' if ck else 'runner_status.json checked_at 없음',
+            'runner-log·상태 사본이 4시간 넘게 안 올라옴 — 그 뒤 칸 놓침은 못 봄. 사본 올리는 작업 고침')
     for line in txt.splitlines():
         c = [x.strip() for x in line.strip('|').split('|')]
         if len(c) >= 6 and c[2].isdigit() and c[0] not in ('작업', '(없음)'):

@@ -1,41 +1,39 @@
-# 금융 순환 점검 12-20 07:09 KST — 빈 곳 37
+# 금융 순환 점검 12-20 08:38 KST — 빈 곳 35
 
 - 기준: 포트 칸 12-19 08:05 · 실행 기록 12-20 00:34 · 협의체 2026-W51
 
-- **core/wealth/ports/track.json made 12-16 08:10** → wealth-ports-track 12-19 08:05 칸 뒤 실행 없음 — 서버에서 한 번 돌리고 due() 칸 놓침 원인 고침
-- **core/wealth/ports/picks.json made 12-16 08:10** → wealth-ports-track 12-19 08:05 칸 뒤 실행 없음 — 서버에서 한 번 돌리고 due() 칸 놓침 원인 고침
-- **wealth/beta.json 늦음 (48 · 30)** → 만드는 작업 wealth-beta(매일 07:35) 다시 돌림
-- **core/wealth/ports/picks.json 늦음 (95 · 80)** → 만드는 작업 wealth-ports-track(화~토 — 브리프 Model Port) 다시 돌림
-- **core/wealth/ports/track.json 늦음 (95 · 80)** → 만드는 작업 wealth-ports-track(화~토 — 추천 포트 운용 기록) 다시 돌림
-- **top100-earn-watch 놓침 6·실패 0 (마지막 12-19 22:05)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-port-evidence 놓침 5·실패 0 (마지막 12-19 10:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **fresh-ready 놓침 4·실패 0 (마지막 12-19 06:25)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **brief-clean-x 놓침 4·실패 0 (마지막 12-19 04:46 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **brief-fringe-src 놓침 4·실패 0 (마지막 12-19 06:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **brief-precheck 놓침 4·실패 0 (마지막 12-19 07:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **radar-flow-check 놓침 4·실패 0 (마지막 12-19 21:10 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **stance-watch 놓침 4·실패 0 (마지막 12-19 09:40 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-fresh 놓침 3·실패 0 (마지막 12-19 09:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-ports-track 놓침 3·실패 0 (마지막 12-19 12:05)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **flow-check 놓침 2·실패 0 (마지막 12-19 09:47)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **core-fresh 놓침 2·실패 0 (마지막 12-19 06:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **top100-px 놓침 2·실패 0 (마지막 12-19 10:15)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **radar-watch 놓침 2·실패 0 (마지막 12-19 07:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **fresh-propagate 놓침 2·실패 0 (마지막 12-19 09:30)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-ports-watch 놓침 2·실패 0 (마지막 12-18 08:40)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **seoks-flow-sync 놓침 1·실패 0 (마지막 12-19 18:40)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **flow-late 놓침 1·실패 0 (마지막 12-18 19:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **gaps-fill-top100 놓침 1·실패 0 (마지막 12-19 09:15)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **top100-fund 놓침 1·실패 0 (마지막 12-19 09:05)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **seokonomy-week 놓침 1·실패 0 (마지막 12-18 18:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **seokonomy-pool 놓침 1·실패 0 (마지막 12-19 07:00 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **seokonomy-agents 놓침 1·실패 0 (마지막 12-19 06:50)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-turn 놓침 1·실패 0 (마지막 12-19 07:55)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-perf 놓침 1·실패 0 (마지막 12-19 06:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **wealth-beta 놓침 1·실패 0 (마지막 12-19 07:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **radar-api-card 놓침 1·실패 0 (마지막 12-19 10:10)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **radar-mu-shadow 놓침 0·실패 1 (마지막 12-18 10:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **seokonomy-pack-sat 놓침 1·실패 0 (마지막 12-19 07:50 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **radar-numbers 놓침 1·실패 0 (마지막 12-19 11:40 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **top100-rank 놓침 1·실패 0 (마지막 12-19 09:20 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
-- **주간 포트 협의체 2026-W51 ask.json 없음** → 2026-W51를 임시 협의체로 열기(마감 요청+3시간), 주는 칸 토요일로 잡게 ask 고침
+- **wealth/beta.json 늦음 (49 · 30)** → 만드는 작업 wealth-beta(매일 07:35) 다시 돌림 · 연속 2회
+- **core/ops/runner_status.json checked_at 12-20 00:34** → runner-log·상태 사본이 4시간 넘게 안 올라옴 — 그 뒤 칸 놓침은 못 봄. 사본 올리는 작업 고침
+- **top100-earn-watch 놓침 6·실패 0 (마지막 12-19 22:05)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **research-hub 놓침 5·실패 0 (마지막 12-19 11:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭
+- **wealth-port-evidence 놓침 5·실패 0 (마지막 12-19 10:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **fresh-ready 놓침 4·실패 0 (마지막 12-19 06:25)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **brief-clean-x 놓침 4·실패 0 (마지막 12-19 04:46 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **brief-fringe-src 놓침 4·실패 0 (마지막 12-19 06:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **brief-precheck 놓침 4·실패 0 (마지막 12-19 07:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **radar-flow-check 놓침 4·실패 0 (마지막 12-19 21:10 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **stance-watch 놓침 4·실패 0 (마지막 12-19 09:40 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **wealth-fresh 놓침 3·실패 0 (마지막 12-19 09:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **wealth-ports-track 놓침 3·실패 0 (마지막 12-19 12:05)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **flow-check 놓침 2·실패 0 (마지막 12-19 09:47)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **core-fresh 놓침 2·실패 0 (마지막 12-19 06:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **top100-px 놓침 2·실패 0 (마지막 12-19 10:15)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **radar-watch 놓침 2·실패 0 (마지막 12-19 07:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **fresh-propagate 놓침 2·실패 0 (마지막 12-19 09:30)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **wealth-ports-watch 놓침 2·실패 0 (마지막 12-18 08:40)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **seoks-flow-sync 놓침 1·실패 0 (마지막 12-19 18:40)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **flow-late 놓침 1·실패 0 (마지막 12-18 19:20)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **gaps-fill-top100 놓침 1·실패 0 (마지막 12-19 09:15)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **top100-fund 놓침 1·실패 0 (마지막 12-19 09:05)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **seokonomy-week 놓침 1·실패 0 (마지막 12-18 18:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **seokonomy-pool 놓침 1·실패 0 (마지막 12-19 07:00 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **seokonomy-agents 놓침 1·실패 0 (마지막 12-19 06:50)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **wealth-turn 놓침 1·실패 0 (마지막 12-19 07:55)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **wealth-perf 놓침 1·실패 0 (마지막 12-19 06:45)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **wealth-beta 놓침 1·실패 0 (마지막 12-19 07:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **radar-api-card 놓침 1·실패 0 (마지막 12-19 10:10)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **radar-mu-shadow 놓침 0·실패 1 (마지막 12-18 10:35)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **seokonomy-pack-sat 놓침 1·실패 0 (마지막 12-19 07:50 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **radar-numbers 놓침 1·실패 0 (마지막 12-19 11:40 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **top100-rank 놓침 1·실패 0 (마지막 12-19 09:20 · 기록에 한 번도 없음)** → 실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭 · 연속 2회
+- **주간 포트 협의체 2026-W51 ask.json 없음** → 2026-W51를 임시 협의체로 열기(마감 요청+3시간), 주는 칸 토요일로 잡게 ask 고침 · 연속 2회
