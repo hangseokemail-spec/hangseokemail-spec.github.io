@@ -681,6 +681,9 @@ def odds(hub):
 
     # 하한·두 곳 차이·기록
     hist = old.get('hist') or {}
+    # 12/19 O-hq-편지묶음-1219 ③(편지 20261216-0723): 'fomc_next'처럼 같은 id 아래 질문(회의·가장 유력한 답)이 바뀌면
+    # 지난 값과 비교하지 않는다 — 12월 회의 98.5% → 1월 회의 66.5%를 '한 주 새 20%p 내림'으로 읽던 착시. 날짜별 질문 열쇠는 hist_q.
+    hist_q = old.get('hist_q') or {}
     today = t0.date().isoformat()
     keep, dropped = [], []
     for q in Q:
@@ -691,17 +694,25 @@ def odds(hub):
         q['main'] = 'Kalshi' if main is q.get('kalshi') else 'Polymarket'
         q['now'] = main.get('now')
         h = hist.setdefault(q['id'], {})
+        hq = hist_q.setdefault(q['id'], {})
+        qkey = q.get('q') or ''
         if q['now'] is not None:
             h[today] = round(q['now'], 4)
+            hq[today] = qkey
         for k in sorted(h)[:-60]:
             h.pop(k, None)
-        dts = sorted(h)
+        for k in [k for k in hq if k not in h]:
+            hq.pop(k, None)
+        dts = [d for d in sorted(h) if hq.get(d, qkey) == qkey]   # 열쇠 없는 옛 줄은 같은 질문으로 봄
         def ago(days):
             lim = (t0.date() - dt.timedelta(days=days)).isoformat()
             c = [d for d in dts if d <= lim]
             return h[c[-1]] if c else None
         q['1d'] = main.get('1d') if main.get('1d') is not None else ago(1)
         q['1w'] = main.get('1w') if main.get('1w') is not None else ago(7)
+        if q['kind'] == '연준' and hq and any(v != qkey for d, v in hq.items() if d >= (t0.date() - dt.timedelta(days=7)).isoformat()):
+            # 이 한 주 안에 회의·유력 답이 바뀜 — 코멘트가 '한 주 새 몇 %p'를 쓰지 않게 표시(1w는 같은 질문 값만)
+            q['q_changed'] = True
         for k in ('now', '1d', '1w'):
             if q.get(k) is not None:
                 q[k] = round(q[k], 4)
@@ -719,7 +730,7 @@ def odds(hub):
     out = {'about': '사건 확률판 — 시장이 매기는 확률(Kalshi·Polymarket 공개 읽기 API, 거래·지갑·계정 없음). 24시간 거래대금 2만 달러 미만 질문은 뺌. '
                     '연준·물가·고용·경기는 Kalshi가 주, 지정학·유가는 Polymarket이 주. 둘 다 있으면 나란히. 점수에 안 씀(12/3 시험: 침체 확률·인하 기대 5일 변화는 앞날 관계 0 근처)',
            'updated': t0.strftime('%Y-%m-%d %H:%M KST'), 'floor_24h_usd': FLOOR_24H, 'questions': keep, 'dropped_low_volume': dropped,
-           'big_moves': [q['id'] for q in keep if q.get('big_move')], 'errors': errs, 'hist': hist}
+           'big_moves': [q['id'] for q in keep if q.get('big_move')], 'errors': errs, 'hist': hist, 'hist_q': hist_q}
     jsave(p, out)
     return {'n': len(keep), 'dropped': len(dropped), 'errors': errs}
 
