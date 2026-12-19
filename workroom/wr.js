@@ -39,6 +39,7 @@ const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', arc
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', post: '편지·전달', broadcast: '편지·전달' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
+const LAMP = { on: false };   // 방 전등: 해 고도 0° 아래(밤)에만 — paintSun이 1분마다 정함
 const ORDER_L = ['lead', 'meet', 'research', 'dev', 'lounge', 'waitroom', 'art', 'post', 'media'];
 const MCOL = ['#e8775a', '#d9a035', '#7a6ee0', '#3a9bd1', '#4fae7b', '#5b7bd9', '#c85fa0', '#2fa59a', '#8a7c70', '#b5644a', '#6a9a3a', '#d65a5a', '#9a6ad6', '#3a8a9b'];
 const mcol = id => { const i = roster.findIndex(m => m.id === id); return id === 'me' ? '#f2c14e' : MCOL[(i < 0 ? 0 : i) % MCOL.length]; };
@@ -531,7 +532,8 @@ function fitCards() {
 function renderCards() {
   $('#colL').innerHTML = ORDER_L.map(card).join('');
   fitCards();
-  for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', inRoom(r.id).some(c => ['work', 'meet'].includes(c.st.state))); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
+  // 12/19 석스님 20:47 "방에 들어가면 방 불이 켜지고.. 거실엔 은은한 조명.. 밤에만.. 낮에는 빛이 들어오니까" — 해가 진 뒤에만 누가 있으면 그 방 불(마지막이 나가면 꺼짐), 거실(.cozy)은 밤 내내 은은하게
+  for (const r of ROOMS) { const n = inRoom(r.id).length; r.tl.querySelector('em').textContent = n ? n + '명' : ''; r.el.classList.toggle('hot', tab !== 'all' && inRoom(r.id).some(c => !dimmed(c))); r.el.classList.toggle('dimr', tab !== 'all' && !r.el.classList.contains('hot')); r.el.classList.toggle('lit', LAMP.on && n > 0); r.el.classList.toggle('cozy', LAMP.on && r.id === 'lounge'); r.el.classList.toggle('alarm', inRoom(r.id).some(c => waitLv(c.st) === 3)); }
   renderSide();
 }
 /* 막힘 띠(12/18 협의체 — 오르카 stuck 감지): 답 기다림 캐릭터 + 사람이 wait 아닌 막힘 일감. 숫자 카드 '막힘·대기'도 이 줄 수에서만 센다 */
@@ -1141,25 +1143,32 @@ function sunAt(d) {   // NOAA 간이식: 원주 37.34N 127.92E의 해 방위각(
   const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(ha));
   return { az: ((az / rad) + 360) % 360, el: el / rad };
 }
-// 12/19 석스님 "낮에는 햇빛.. 저녁에는 달빛.. 색이 조금 달라져야" — 달 위치·위상(suncalc 간이식, 원주 37.34N 127.92E)
+// 12/19 석스님 "달이 뜨고 달빛에 의해 빛이 움직이고" — 달 위치·위상(Meeus 47장 줄인 식: 경도 32항·위도 20항·거리, 원주 37.34N 127.92E). 한국천문연구원 월출·월몰과 ±2분(검증 core/b/results/20261220/workroom-house/moon-table.txt)
+const MLR = [[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884]];
+const MB = [[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794]];
 function moonAt(d) {
-  const rad = Math.PI / 180, lat = 37.34 * rad, lw = -127.92 * rad, e = 23.4397 * rad;
-  const n = d.getTime() / 864e5 + 2440587.5 - 2451545;
-  const L = (218.316 + 13.176396 * n) * rad, M = (134.963 + 13.064993 * n) * rad, F = (93.272 + 13.22935 * n) * rad;
-  const lon = L + 6.289 * rad * Math.sin(M), b = 5.128 * rad * Math.sin(F), dist = 385001 - 20905 * Math.cos(M);
-  const ra = Math.atan2(Math.sin(lon) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(lon));
-  const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(lon));
-  const H = (280.16 + 360.9856235 * n) * rad - lw - ra;
+  const rad = Math.PI / 180, lat = 37.34 * rad, lon = 127.92, n = d.getTime() / 864e5 + 2440587.5 - 2451545, T = (n + 69 / 86400) / 36525;   // T는 지구 시(ΔT 69초)
+  const Lp = 218.3164477 + 481267.88123421 * T, D = (297.8501921 + 445267.1114034 * T) * rad, Ms = (357.5291092 + 35999.0502909 * T) * rad;
+  const Mm = (134.9633964 + 477198.8675055 * T) * rad, F = (93.272095 + 483202.0175233 * T) * rad, E = 1 - 0.002516 * T;
+  const A1 = (119.75 + 131.849 * T) * rad, A2 = (53.09 + 479264.29 * T) * rad, A3 = (313.45 + 481266.484 * T) * rad, L = Lp * rad;
+  let sl = 3958 * Math.sin(A1) + 1962 * Math.sin(L - F) + 318 * Math.sin(A2), sr = 0;
+  let sb = -2235 * Math.sin(L) + 382 * Math.sin(A3) + 175 * Math.sin(A1 - F) + 175 * Math.sin(A1 + F) + 127 * Math.sin(L - Mm) - 115 * Math.sin(L + Mm);
+  for (const [a, b, c, f, kl, kr] of MLR) { const x = a * D + b * Ms + c * Mm + f * F, e = Math.abs(b) === 1 ? E : b ? E * E : 1; sl += kl * e * Math.sin(x); sr += kr * e * Math.cos(x); }
+  for (const [a, b, c, f, k] of MB) { const e = Math.abs(b) === 1 ? E : b ? E * E : 1; sb += k * e * Math.sin(a * D + b * Ms + c * Mm + f * F); }
+  const lam = (Lp + sl / 1e6) * rad, bet = sb / 1e6 * rad, dist = 385000.56 + sr / 1000, ep = (23.439291 - 0.0130042 * T) * rad;
+  const ra = Math.atan2(Math.sin(lam) * Math.cos(ep) - Math.tan(bet) * Math.sin(ep), Math.cos(lam));
+  const dec = Math.asin(Math.sin(bet) * Math.cos(ep) + Math.cos(bet) * Math.sin(ep) * Math.sin(lam));
+  const Tu = n / 36525, H = (280.46061837 + 360.98564736629 * n + 0.000387933 * Tu * Tu + lon) * rad - ra;
   let el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
-  el -= 0.95 * rad * Math.cos(el);   // 시차(지구 반지름만큼 달이 낮아 보임)
+  el -= Math.asin(6378.14 / dist) * Math.cos(el);   // 시차(지구 반지름만큼 달이 낮아 보임)
   const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) / rad + 180;   // 북에서 시계 방향
   // 위상: 해와 달 사이 각 → 밝은 비율 f, 삭 0 → 보름 .5 → 다음 삭 1
-  const Ms = (357.5291 + 0.98560028 * n) * rad, ls = Ms + (1.9148 * Math.sin(Ms) + 0.02 * Math.sin(2 * Ms) + 0.0003 * Math.sin(3 * Ms)) * rad + 102.9372 * rad + Math.PI;
-  const sra = Math.atan2(Math.sin(ls) * Math.cos(e), Math.cos(ls)), sdec = Math.asin(Math.sin(e) * Math.sin(ls)), sd = 149598000;
+  const Mo = (357.5291 + 0.98560028 * n) * rad, ls = Mo + (1.9148 * Math.sin(Mo) + 0.02 * Math.sin(2 * Mo) + 0.0003 * Math.sin(3 * Mo)) * rad + 102.9372 * rad + Math.PI;
+  const e0 = 23.4397 * rad, sra = Math.atan2(Math.sin(ls) * Math.cos(e0), Math.cos(ls)), sdec = Math.asin(Math.sin(e0) * Math.sin(ls)), sd = 149598000;
   const phi = Math.acos(Math.sin(sdec) * Math.sin(dec) + Math.cos(sdec) * Math.cos(dec) * Math.cos(sra - ra));
   const inc = Math.atan2(sd * Math.sin(phi), dist - sd * Math.cos(phi));
   const ang = Math.atan2(Math.cos(sdec) * Math.sin(sra - ra), Math.sin(sdec) * Math.cos(dec) - Math.cos(sdec) * Math.sin(dec) * Math.cos(sra - ra));
-  return { az: (az + 360) % 360, el: el / rad, f: (1 + Math.cos(inc)) / 2, p: 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI };
+  return { az: (az + 360) % 360, el: el / rad, f: (1 + Math.cos(inc)) / 2, p: 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI, dist };
 }
 // 아스트라 빛 설계(core/agents/tasks/out/20261219-gpt-작업실-달빛.gpt.md) — [색, 불투명도]: ov 덮개(multiply) · win 창빛 · pool 바닥 웅덩이 · sh 그림자 · land 바깥 땅 덮개
 const LIGHT = {
@@ -1214,6 +1223,7 @@ function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 
 function paintSun(now, wx) {
   const sun = sunAt(now), { az, el: ev } = sun, m = $('#map'), B = $('#mapbox'); if (!m) return;
   const mo = moonAt(now);
+  LAMP.on = ev < 0 || /[?&]lamp=1/.test(location.search);
   const cloud = wx === 'rain' || wx === 'snow' ? 0.25 : wx === 'cloud' ? 0.5 : 1;
   // 달빛 세기 M(아스트라 식): 고도·남쪽에 있는 정도·위상, 해가 지고 난 뒤에만, 구름이면 약하게
   const M = ev < 0 ? Math.pow(Math.max(0, Math.sin(mo.el * Math.PI / 180)), 0.7) * Math.max(0, Math.cos((mo.az - 180) * Math.PI / 180) * 0.6 + 0.4) * Math.pow((1 - Math.cos(2 * Math.PI * mo.p)) / 2, 1.5) * cloud * SM(-2, -8, ev) : 0;

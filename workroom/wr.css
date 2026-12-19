@@ -489,3 +489,6 @@ button,input,select{font:inherit;color:inherit}
 .scene .sk,.scene .land,.scene .gnd,.scene .stars,.scene .cl,.scene .glow{transition:background 3s,opacity 3s,top .7s cubic-bezier(.3,.7,.2,1),height .7s cubic-bezier(.3,.7,.2,1),left 3s}
 .map>.wpane{position:absolute;z-index:1;pointer-events:none;mix-blend-mode:multiply;opacity:.7;border-radius:2px;transition:background 3s,box-shadow 2s}
 .ch::after{background:radial-gradient(color-mix(in srgb,var(--shc,#000) 70%,#000) 0%,transparent 70%)}
+/* 12/19 석스님 20:47 밤 조명 — 전등(.lit)은 해가 진 뒤 사람이 있는 방만, 거실(.cozy)은 밤 내내 은은하게. 낮엔 전등 없이 햇빛만 */
+.tile.cozy:not(.lit){mix-blend-mode:screen;background:radial-gradient(ellipse at 52% 62%,#ffcf8a3a,#ffc26e14 55%,transparent 78%)!important}
+.mapbox.ph-night .tile.lit,.mapbox.ph-dusk .tile.lit{mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 58%,#ffd98acc,#ffcf6e44 55%,transparent 82%)!important}
