@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T03:06:43+09:00",
+ "updated": "2026-12-20T04:53:19+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-2032-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T20:33:05+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNv4XPGVXjQSp6dYFU2"
-  },
   "core/b/inbox/20261219-2040-작업실-우편함그림-받기.md": {
    "app": "b",
    "status": "next-regular",
@@ -502,6 +496,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T03:06:43+09:00"
+  },
+  "core/b/inbox/20261220-0455-작업실-인테리어-하늘해달-편지종이.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-20T04:53:19+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4fndjVD9fgKofedFW"
   }
  }
 }
