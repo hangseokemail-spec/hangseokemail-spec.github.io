@@ -1,0 +1,11 @@
+{
+ "id": "20261219-gpt-사진첩디자인v2",
+ "to": "gpt",
+ "title": "가족 사진첩 디자인 협의체 v2 — 아스트라 석",
+ "job": "design_council",
+ "kind": "council",
+ "error": "시한 넘김 — 받은 뒤 118분 동안 결과 없음(시한 100분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T00:59:10+09:00"
+}

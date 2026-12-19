@@ -1,0 +1,11 @@
+{
+ "id": "20261213-grok-trial-code",
+ "to": "grok",
+ "title": "그록 CLI 시험 ㉮ 코드 검토",
+ "job": null,
+ "kind": null,
+ "error": "시한 넘김 — 받은 뒤 9709분 동안 결과 없음(시한 10분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T00:59:10+09:00"
+}

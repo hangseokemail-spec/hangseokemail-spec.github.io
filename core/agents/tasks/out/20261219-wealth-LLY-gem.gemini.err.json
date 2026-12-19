@@ -1,0 +1,11 @@
+{
+ "id": "20261219-wealth-LLY-gem",
+ "to": "gemini",
+ "title": "LLY 파운다요 EU 승인 뒤 판단",
+ "job": "council_seats",
+ "kind": "council",
+ "error": "시한 넘김 — 받은 뒤 317분 동안 결과 없음(시한 40분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T00:59:10+09:00"
+}

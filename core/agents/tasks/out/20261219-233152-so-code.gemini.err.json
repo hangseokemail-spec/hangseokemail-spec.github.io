@@ -1,0 +1,11 @@
+{
+ "id": "20261219-233152-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261219-233152-so-code",
+ "job": "code_review",
+ "kind": "code",
+ "error": "시한 넘김 — 받은 뒤 88분 동안 결과 없음(시한 15분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T00:59:10+09:00"
+}
