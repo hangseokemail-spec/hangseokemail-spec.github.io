@@ -169,7 +169,9 @@ function create(m, opt) {
   function doorDrop(agent) { for (const k of DK) { const D = doors[k]; if (D.holder !== agent) D.queue = D.queue.filter(q => q.a !== agent); } }   // 목적지 바뀜: 안 쓴 예약만 풂
 
   // ---- 해·달·조명 ----
-  const W = root.WONJU || (typeof require === 'function' ? require('./sky.js') : null);
+  const W0 = root.WONJU || (typeof require === 'function' ? require('./sky.js') : null);
+  // 그림 위쪽이 향하는 실제 방위(opt.top: 0 북, 180 남) — 해·달 방위각을 그림 기준으로 돌려 씀(창빛·그림자가 함께 맞음)
+  const turn = opt.top || 0, W = !turn ? W0 : { ...W0, sky(ms) { const s = W0.sky(ms), t = b => ({ ...b, az: (b.az - turn + 360) % 360 }); return { sun: t(s.sun), moon: t(s.moon) }; } };
   const kstDay = ms => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
   function night(ms) {   // 일몰 ~ 다음 일출 직전(출몰 계산 시각)
     const day = kstDay(ms), ev = W.eventsCached(day), sec = (ms - Date.parse(day + 'T00:00:00+09:00')) / 1000;

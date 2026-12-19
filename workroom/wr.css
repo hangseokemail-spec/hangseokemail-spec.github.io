@@ -497,7 +497,7 @@ button,input,select{font:inherit;color:inherit}
 .scene .land::after,.scene .gnd::after{content:"";position:absolute;inset:0;background:var(--landC,transparent);opacity:var(--landA,0);mix-blend-mode:multiply;transition:background 3s,opacity 3s}
 .scene .land::after,.scene.snowy .land::before{-webkit-mask:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x;mask:url(img/house1/mountains.webp) 50% 0/auto 135px repeat-x}
 .scene.snowy .land::before,.scene.snowy .gnd::before{content:"";position:absolute;inset:0;background:#f2f6fa;opacity:.6}
-/* 12/20 해·달 궤도 — 집 둘레를 실제 방위대로(위 북·오른쪽 동·아래 남·왼쪽 서). 방을 확대하면 숨김 */
+/* 12/20 해·달 궤도 — 남쪽 하늘에 실제 방위·고도대로(왼쪽 동·가운데 남·오른쪽 서). 방을 확대하면 숨김 */
 .orbit{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px;transition:opacity .5s}
 .map.zoom~.orbit{opacity:0}
 .orbit>*{position:absolute}
@@ -524,3 +524,16 @@ button,input,select{font:inherit;color:inherit}
 .orbit .moon .ml{fill:#f6f3e6}
 .orbit .moon .mc{fill:#8f95a6;opacity:.28}
 .orbit .mhalo{width:340px;height:340px;background:radial-gradient(circle,#bcd2ff77 0,#9dbbff2e 32%,transparent 66%);mix-blend-mode:screen}
+.orbit .sun{width:30px;height:30px;background:radial-gradient(circle,#fff 0 42%,#fff8dc 62%,#ffe9a8cc 78%,transparent);box-shadow:0 0 14px 8px #fff3c8dd,0 0 60px 26px #ffe59a77,0 0 130px 60px #ffdc8a33}
+.orbit .sun.low{width:34px;height:34px;background:radial-gradient(circle,#fff6dc 0 34%,#ffd27e 62%,#ff9d45 88%,transparent);box-shadow:0 0 16px 8px #ffb25acc,0 0 70px 30px #ff8a3c77,0 0 150px 70px #ff6a2a33}
+.orbit .halo{width:620px;height:620px;background:radial-gradient(circle,#fff6d099 0,#ffe9a833 24%,transparent 62%);mix-blend-mode:screen}
+.orbit .halo.low{background:radial-gradient(circle,#ffc27acc 0,#ff944d44 26%,transparent 64%)}
+.orbit .moon{width:38px;height:38px;filter:drop-shadow(0 0 7px #dfe9ffaa)}
+.orbit .moon .md{opacity:.13;fill:none}
+.orbit .moon .mg{filter:brightness(1.25) contrast(1.05)}
+.orbit .arc .sp{stroke:#fff;stroke-width:1.2;opacity:.45}
+.orbit .arc .mp{opacity:.35}
+.orbit .ticks .tk,.orbit .ticks .tk.b{background:#fff;opacity:.75}
+.orbit .ticks .rs b{left:50%;right:auto;top:auto;bottom:8px;transform:translateX(-50%)}
+.orbit .ticks .rs.w b{left:50%}
+.orbit .ticks .dir{background:none;width:auto;font-size:11px;opacity:.9}
