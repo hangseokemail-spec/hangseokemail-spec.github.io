@@ -14,6 +14,7 @@
       막힘·끝남은 바로, 나머지(지시·질문·공지·출석 등)는 30분마다 묶어서. 보낸 줄은 state에 표시해 다시 안 보냄.
       키·비밀번호·계좌·보유 종목으로 보이는 내용은 가린다.
 
+작업실 지시 흐름·배포 결과도 같은 방으로: union_watch.py(12/20).
 시트 읽기: rclone 원격(seoks-drive:) 토큰으로 ① Sheets API → ② 드라이브 xlsx 내보내기(표준 라이브러리로 풂). 값은 출력하지 않는다.
 """
 import argparse, csv, datetime as dt, hashlib, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile
@@ -412,11 +413,44 @@ def wr_beats(sd, rows):
         pass
 
 
+# ── 작업실 지시 흐름·배포 결과(union_watch.py, 12/20 석스님 "이번 수정에 맞춰") ──
+def _watch():
+    sys.path.insert(0, HERE)
+    import union_watch as W   # noqa: E402
+    return W
+
+
+def watch_look(a, st):
+    """(W, 바로 글, 묶음 글, 표시, 오류) — 어느 하나가 안 돼도 장부 중계는 그대로."""
+    errs = []
+    try:
+        W = _watch()
+        hub = os.environ.get('RUNNER_HUB') or os.path.abspath(os.path.join(HERE, '..', '..'))
+        flows, stamp, letters = W.look(hub, os.path.join(a.state, 'radar-data'), errs)
+        if not st.get('w', {}).get('primed'):
+            return W, None, [], None, errs, (flows, stamp, letters)
+        u, b, m = W.plan(st.get('w', {}), flows, stamp, letters)
+        return W, u, b, m, errs, None
+    except Exception as e:  # noqa: BLE001
+        return None, [], [], None, errs + [f'작업실 보기: {type(e).__name__}'], None
+
+
+def batch_due(st):
+    last = st.get('last_batch_at')
+    try:
+        return not last or (now() - dt.datetime.fromisoformat(last)).total_seconds() >= BATCH_MIN * 60
+    except ValueError:
+        return True
+
+
 def cmd_idle(a):
     st = load_state(a.state)
     if not st.get('chat_id'):
         print('중계 방 번호 없음(find 먼저)')
         return 0
+    W, wu, wb, _, _, pr = watch_look(a, st)
+    if W and (pr is not None or wu or ((wb or st.get('w', {}).get('pend')) and batch_due(st))):
+        return 1
     try:
         _, rows = read_rows()
     except Exception as e:  # noqa: BLE001
@@ -440,12 +474,43 @@ def cmd_run(a):
     if not st.get('chat_id'):
         status['result'] = '중계 방 번호 없음 — union-relay-find 먼저'
         return finish_run(a, st, status, 1)
+    W, wu, wb, wm, werr, pr = watch_look(a, st)
+    wsent, werrs = 0, list(werr)
+    if W and pr is not None:          # 처음 켬: 지금 것은 본 것으로, 요약 한 줄
+        w = st.setdefault('w', {})
+        line = W.prime(w, *pr)
+        res = send(st['chat_id'], line, st)
+        if res.get('ok'):
+            wsent += 1
+        else:
+            st['w'] = {}
+            werrs.append(mask(res.get('description', '')))
+    elif W and wm is not None:
+        ok_u = True
+        for t in wu:
+            res = send(st['chat_id'], clean(t), st)
+            if res.get('ok'):
+                wsent += 1
+            else:
+                werrs.append(mask(res.get('description', '')))
+                ok_u = False
+                break
+        if ok_u:   # 바로 글을 다 보냈을 때만 '본 것'으로(실패면 다음 차례에 다시) — 묶음 글은 pend에 쌓아 30분 묶음 때
+            w = W.apply(st.setdefault('w', {}), wm)
+            w['pend'] = (w.get('pend', []) + [x for x in wb if x not in w.get('pend', [])])[-60:]
+    wpend = list((st.get('w') or {}).get('pend', []))
     try:
         how, raw = read_rows()
         st.pop('read_err', None)
     except Exception as e:  # noqa: BLE001
         st['read_err'] = status['at']
         status['result'] = '시트 읽기 실패: ' + mask(str(e))
+        if wpend and batch_due(st):
+            if all(send(st['chat_id'], m, st).get('ok') for m in chunks(f'작업실·배포 · {now():%m/%d %H:%M} 묶음 {len(wpend)}건', [clean(x) for x in wpend])):
+                st['last_batch_at'] = status['at']
+                st['w']['pend'] = []
+                wsent += len(wpend)
+        status['watch'] = {'sent': wsent, 'errs': werrs[:5]}
         save_state(a.state, st)
         return finish_run(a, st, status, 1)
     rows = parse(raw)
@@ -461,10 +526,11 @@ def cmd_run(a):
             sent.add(r['key']); n += 1
         else:
             errs.append(mask(res.get('description', '')))
-    if batch:
-        parts = [fmt_row(r) for r in batch]
+    wbatch = [clean(x) for x in wpend] if (wpend and (batch or batch_due(st))) else []   # 장부 묶음이 나가는 때면 작업실 묶음도 같이
+    if batch or wbatch:
+        parts = [fmt_row(r) for r in batch] + wbatch
         ok = True
-        for msg in chunks(f'연합 작전 중계 · {now():%m/%d %H:%M} 묶음 {len(batch)}건', parts):
+        for msg in chunks(f'연합 작전 중계 · {now():%m/%d %H:%M} 묶음 {len(parts)}건', parts):
             res = send(st['chat_id'], msg, st)
             if not res.get('ok'):
                 ok = False
@@ -473,7 +539,11 @@ def cmd_run(a):
         if ok:
             sent |= {r['key'] for r in batch}; n += len(batch)
             st['last_batch_at'] = status['at']
+            if wbatch:
+                wsent += len(wbatch)
+                st['w']['pend'] = []
     st['sent'] = sorted(sent)[-5000:] if len(sent) > 5000 else sorted(sent)
+    status['watch'] = {'sent': wsent, 'errs': werrs[:5], 'primed': (st.get('w') or {}).get('primed')}
     status.update({'read': how, 'rows': len(rows), 'sent_now': n, 'waiting_batch': waiting - (len(batch) if batch and not errs else 0),
                    'result': 'ok' if not errs else '보내기 실패: ' + ' | '.join(errs)[:300]})
     if n:

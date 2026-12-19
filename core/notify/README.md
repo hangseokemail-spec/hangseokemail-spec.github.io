@@ -25,3 +25,9 @@
 - 깨우기 상한은 이 작업만 하루 15번·3분 간격(사이 글은 묶음), 화~토 04:20~08:45는 지시서만 올리고 08:45 뒤 깨움. 3번 실패면 멈춤(지시서는 장부에 남음 → 주문서 실행기 정기가 줍는다).
 - `union_relay.py`는 링크 칸이 `텔레그램 #`인 줄을 방에 다시 올리지 않는다(메아리 막기). 12/13 09:19 장부가 `AI/연합 모임`(폴더 id 1QpaHWZP…)으로 옮겨져 xlsx 읽기 폴더도 바꿈.
 - 상태: 장부 `command/union/listen_status.json`(첫 실행은 '자리 잡음' — 그 뒤 글부터 넘김), 서버 `state/union_listen.json`.
+
+### 연합 작전 중계 — 작업실·배포도 같은 방으로 (12/20, `union_watch.py`)
+석스님 12/20 08:13 "이번 수정에 맞춰". union-relay가 2분마다 장부와 함께 본다(모델 호출 0).
+- 바로: 작업실 지시 흐름(`core/workroom/track.py`, 서버 자료 폴더 radar-data까지)의 **새 빨간 표시** — 지시했는데 30분 넘게 시작 없음·시한 넘김·끝났다는데 결과물 없음·못 함(5건 넘게 한꺼번이면 한 줄로 묶음) / **서버·집 PC가 Actions 대신 배포**(seoks.app/deploy-stamp.json `by`) / 허브 hq 편지 중 **배포 늦음·멈춤**(제목 한 줄).
+- 30분 묶음: 빨간 표시 **풀림**, **석스님 지시·관리실 일이 결과와 함께 끝남**, **Actions 배포 끝**.
+- 처음 켤 때는 지금 것을 본 것으로 적고 요약 한 줄만. 보낸 표시는 서버 `state/union_relay.json`의 `w` 칸, 상태는 seoks-ledger `command/union/relay_status.json`의 `watch` 칸. 시험 `python3 core/notify/union_watch.py selftest`.
