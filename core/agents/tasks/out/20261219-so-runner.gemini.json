@@ -1,0 +1,65 @@
+{
+ "id": "20261219-so-runner",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261219-so-runner",
+ "model": "agy:gemini-4-hydrogen-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gemini:hydrogen",
+ "started": "2026-12-19T12:46:21+09:00",
+ "finished": "2026-12-19T12:49:02+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "상태 잠금 시간 제한, 배포 전용 사본, 아침 heavy 차단, 배포 감시 방향은 정확하지만, 경계 조건(light_if의 or 조건·잠금 밖 light_pass.json 기록, eval_order 회전 누락, Exception 시 watch 지문 미복원, 상태 잠금 안의 pull_control)에서 실제 장애나 감시 유실이 날 구멍이 남아 있다.",
+  "items": [
+   {
+    "where": "core/runner/runner.py light_pass() (490-504행), tick() (1626-1637행)",
+    "issue": "light_if 조건이 `last_eval > 20분 or last_ok > 60분`으로 묶여 있어, watch 변경이 없어 1시간 이상 조용했던 뒤 첫 변경이 오면 큰 자리가 비어 있어도 작은 자리에서 deploy-site(200MB+)가 실행되고, 큰 자리가 5분짜리 heavy 작업을 이미 돌리는 중에도 겹쳐 시작한다. 또한 tick()에서 state 잠금을 푼 뒤에 light_pass.json을 쓰므로, 그 사이 틈에 큰 자리가 passing()을 빈 값으로 보고 무거운 작업을 동시에 시작할 수 있다.",
+    "suggest": "light_pass에서 큰 자리가 실제로 바쁜지(예: Lock('server') 점유 또는 last_eval 경과)를 확인하도록 조건을 바꾸고(최소한 큰 자리가 놀 때는 양보하지 않게 `or` 대신 큰 자리 점유 시에만 last_ok/last_eval 적용), tick()에서는 pick을 고른 직후 state 잠금을 해제하기 전에 light_pass.json을 기록하도록 순서를 당긴다.",
+    "severity": "high",
+    "confidence": 90
+   },
+   {
+    "where": "core/runner/runner.py eval_order() (1487-1494행), tick() (1550-1575행)",
+    "issue": "1) eval_order는 `start in rest`일 때만 회전하므로, EVAL_SOFT(120초)가 first(아침 순서 목록·deploy-site) 구간에서 넘기면 다음 tick에서도 계속 first[0]부터 다시 평가해 rest 작업이 굶을 수 있다. 2) tick()의 `except TickTimeout`만 `js`를 `snap`으로 되돌리고 `except Exception`은 되돌리지 않아, watch가 2개 이상인 작업에서 1번째 watch 지문이 `js['watch']`에 반영된 뒤 2번째에서 git 오류 등이 나면 작업은 안 돌고 1번째 변경 지문만 저장되어 변화가 영구 유실된다.",
+    "suggest": "1) `start in first`인 경우에도 `first`를 회전시키거나 `first` 내에서는 끊지 않도록(또는 `first + rest` 전체 리스트에서 `start` 기준으로 회전) 처리한다. 2) `except Exception as e:` 블록에서도 `js.clear(); js.update(snap)`를 수행하도록 복원 로직을 공통화한다.",
+    "severity": "high",
+    "confidence": 92
+   },
+   {
+    "where": "core/runner/runner.py remote_heads() (614-632행), watch_check() (689-692행), fast_once() (730-747행)",
+    "issue": "1) remote_heads()가 pull_control()의 50초 stamp 생략이나 control 잠금 실패 여부를 확인하지 않고 `control_head()`를 최신 원격 HEAD로 간주해 HUB_REPO@main의 `ls-remote`를 건너뛴다. 2) 반대로 watch_check()가 `control_at(head)`로 들어가면 상태 잠금(`Lock('state')`)을 쥔 채 `pull_control(force=True)`(control 잠금 최대 90초 + git fetch 120초 + sync_requirements)를 호출하고, fast_once() 역시 `Lock('state', wait=20)` 안에서 `heads={}`로 watch_check의 네트워크 `ls-remote`·`ensure_repo`를 돈다. 3) `tree_sig(root('hub'), ...)`가 `Lock('control')` 없이 실행되어 다른 자리의 `pull_control()`(`git fetch`/`reset --hard`)과 충돌할 수 있다.",
+    "suggest": "remote_heads()에서 HUB_REPO@main도 병렬 `ls-remote`로 조회하고, `control_head() != head`면 상태 잠금을 잡기 전에 `pull_control(force=True)`를 끝낸다. fast_once()도 상태 잠금 밖에서 `remote_heads`를 먼저 조회하고, `root('hub')`의 `tree_sig`는 `Lock('control')` 안에서 읽거나 `control` 갱신과 겹치지 않게 막는다.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/runner/runner.py run_job() (1176행), rec_finish() (1375-1394행)",
+    "issue": "1) rec_finish()에서 `defer_to`가 `js['pending']`(21:00)을 먼저 설정한 뒤 `retry_plan(..., res, ...)`를 부르므로, `retry` 설정이 있는 heavy 작업이면 `res['ok'] is False` 때문에 `retry_plan`이 `pending`을 덮어쓰거나 `gave_up=True`로 실패 편지를 보낼 수 있다(`nb <= t1`일 때 다음 날 보정도 없음). 2) run_job()에서 `cut and rc == 124`만 보고 `defer_to`를 달기 때문에, `timeout_min < cut[0]`인 heavy 작업이 정상 시간 초과로 실패해도 아침 창이면 실패가 깎이고 밤으로 미뤄진다. 3) rec_finish()의 `time_limit(180, '실패 편지 쓰기')`가 상태 잠금을 쥔 채 최대 180초를 잡아 tick(90초)·fast_once(20초) 잠금 대기보다 길고, 초과 시 편지를 그냥 포기한다.",
+    "suggest": "1) `res.get('defer_to')`면 `retry_plan`의 재시도·포기 처리를 타지 않게 분기하고, `if nb <= t1: nb += dt.timedelta(days=1)`을 추가한다. 2) `run_job()`에서 `cut and rc == 124 and job.get('timeout_min', 30) > cut[0]`일 때만 `defer_to`를 붙인다. 3) `fail_letter`/`fail_reply`는 `jdump(st, ...)`와 `sl.release()` 이후로 빼거나 상태 잠금 안의 한도를 60초 이하로 줄인다.",
+    "severity": "high",
+    "confidence": 88
+   },
+   {
+    "where": "core/runner/runner.py watch_check() (697행), ensure_repo() (579-593행), drop_stale_locks() (570-576행)",
+    "issue": "1) tick()의 차례 보기 `time_limit`은 감시 1개 기준 55초(`fast_once` 60초)인데 안쪽 `ensure_repo(..., timeout=120)`(미복제 시 `clone` 1800초)가 더 길어, 허브 외 감시 저장소의 clone/fetch가 55초를 넘기면 매 tick마다 끊겨 영구히 갱신되지 못한다. 2) `drop_stale_locks()`에 `refs/remotes/origin/<branch>.lock`, `refs/heads/<branch>.lock`, `FETCH_HEAD.lock`이 빠져 있어 `git fetch` 중 SIGALRM으로 끊기면 후속 실행이 계속 막힐 수 있다. 3) `own_clone` 최초 복사 시 `base` 저장소 잠금 없이 `copytree`를 돌려 `base`의 진행 중인 `git fetch`/`gc`나 `sparse-checkout` 설정이 섞일 수 있다.",
+    "suggest": "1) `ensure_repo`에 전달하는 timeout을 남은 `time_limit`보다 작게 맞추거나, 초기 복제·큰 저장소 fetch는 상태 잠금 밖(또는 `run_job`)으로 미룬다. 2) `drop_stale_locks`에서 `.git/refs/**/*.lock` 및 `FETCH_HEAD.lock`도 정리한다. 3) `own_clone` 복사 시 `base` 잠금을 짧게 확인하거나 `sparse-checkout` 관련 파일(`info/sparse-checkout`) 제외·검증을 넣는다.",
+    "severity": "mid",
+    "confidence": 82
+   },
+   {
+    "where": "core/runner/jobs.json deploy-watch (3513-3536행), core/tools/deploy_watch.py main() (82-88행)",
+    "issue": "1) `deploy-watch`는 `repo`가 허브(`hangseokemail-spec.github.io`)인데 `own_clone`이 없어, 정작 긴 작업이 허브 저장소 잠금을 쥐고 배포가 멈추는 상황에서도 잠금을 못 잡아 경보 자체가 돌지 못한다. 2) `deploy_watch.py`가 편지 파일을 쓴 직후 `runner.py`의 `commit`·`push` 성공 여부를 확인하지 않고 `told`를 기록하므로, 푸시에 실패해 다음 `ensure_repo`에서 `git clean -qfd`로 편지가 지워져도 6시간(`AGAIN_H`) 동안 경보가 억제된다.",
+    "suggest": "1) `deploy-watch` 작업에 `\"own_clone\": \"watch\"`를 추가해 허브 잠금과 분리한다. 2) `deploy_watch.py`는 편지 작성만 하고 `told` 기록은 커밋·푸시 성공 뒤 남기거나, `inbox`에 미처리 경보 편지가 실제로 올라갔는지 확인한 뒤 갱신하도록 분리한다.",
+    "severity": "mid",
+    "confidence": 87
+   }
+  ]
+ }
+}
