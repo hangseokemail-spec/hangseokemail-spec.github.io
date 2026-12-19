@@ -15144,7 +15144,7 @@
    "env": [
     "TELEGRAM_BOT_TOKEN"
    ],
-   "env_opt": null,
+   "env_opt": [],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/workroom/assign.py\" run --data /srv/seoks/state/radar-data --hub \"$RUNNER_HUB\" --state \"$RUNNER_ROOT/state\" --ledger ."
    ],

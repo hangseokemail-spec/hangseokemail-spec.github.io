@@ -357,6 +357,10 @@ def load_jobs():
     d = jload(p)
     if not d:
         sys.exit(f'작업표를 못 읽음: {p}')
+    for j in d['jobs']:   # 빈값(null) 칸 하나가 매분 차례와 runner-log를 통째로 끊은 일(12/19 workroom-assign env_opt) 막기 — 없는 칸과 같게
+        for k in ('env', 'env_opt', 'env_map'):
+            if k in j and j[k] is None:
+                del j[k]
     jobs = {j['name']: j for j in d['jobs']}
     SERVER.clear()
     SERVER.update(d.get('server') or {})
