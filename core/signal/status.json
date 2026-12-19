@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T02:33:24+09:00",
+ "updated": "2026-12-20T03:06:43+09:00",
  "letters": {
-  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T20:33:05+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6J3VjaDbkHUt5oeqb"
-  },
   "core/signal/hq/inbox/20261219-2032-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -503,6 +497,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T02:33:24+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0304-역할시험-gemini_gemini-helium-high.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T03:06:43+09:00"
   }
  }
 }
