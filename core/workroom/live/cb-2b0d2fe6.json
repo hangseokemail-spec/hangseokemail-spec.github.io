@@ -1,11 +1,12 @@
 {
- "state": "work",
- "at": "2026-12-19T20:46:25+09:00",
- "ttl_h": 2,
- "task": "작업실 1층 주택·우편실 북쪽 문·떠 있음 검사·다채로운 동작",
+ "state": "rest",
+ "at": "2026-12-19T21:00:47+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 작업실 북쪽 문·배달원·떠 있음 0 올림, 동작 시트 7장 자르기는 API로",
+ "kind": "rest",
  "who": "cb",
  "sid": "2b0d2fe6",
- "step": "start",
+ "step": "done",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
