@@ -16124,6 +16124,84 @@
    ],
    "once": "2026-12-19T18:40",
    "once_until": "2026-12-19T23:50"
+  },
+  {
+   "name": "radar-numbers-1219",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "env_opt": [
+    "SEC_UA"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/radar/numbers_refresh.py\" --ledger . --extra NBIS,PSTG,ADBE,CEG"
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "radar/v2/numbers.json"
+    ],
+    "message": "실적 레이더 숫자 장부 새로 {kst_date} {kst_hm}(서버 radar-numbers — SEC companyfacts, 토큰 0)"
+   },
+   "where": "server",
+   "where_why": "sec.gov는 서버에서만 열림",
+   "mem_mb": 120,
+   "need_1201": "아니오",
+   "note": "12/19 O-top100-1219갱신 ③(석스님 16:30 — 12/7 것이던 numbers.json을 서버가 다시 만든다). 명부 전 종목 SEC 분기 숫자를 다시 받아 합침(받은 회사만 덮음). 토 11:40 + kick 파일을 고치면 바로. / 12/19 19:30 A 실행기: 깨우기 파일이 안 먹어 한 번짜리로 따로 만듦(O-top100-1219갱신)",
+   "once": "2026-12-19T19:40",
+   "once_until": "2026-12-19T23:50"
+  },
+  {
+   "name": "radar-rebuild-1219",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    },
+    {
+     "repo": "top100",
+     "link": "{tmp}/t100"
+    }
+   ],
+   "cmd": [
+    "python3 core/radar/rebuild.py --hub . --ledger \"$RUNNER_TMP/ledger\" --site \"$RUNNER_TMP/t100\""
+   ],
+   "timeout_min": 10,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "radar/v2",
+      "radar/v3"
+     ],
+     "message": "실적 레이더 정식 빌드(비공개 radar.json) {kst_date} {kst_hm}(서버 radar-rebuild)"
+    },
+    {
+     "paths": [
+      "radar/index.html",
+      "radar/updates.json",
+      "radar/handoff.json",
+      "radar/crosscheck.json",
+      "core/signal/hq/inbox",
+      "radar/coverage.json",
+      "radar/v3"
+     ],
+     "message": "실적 레이더 새 어닝콜 반영·새로 들어온 분석·어닝콜 묶음 {kst_date} {kst_hm}(서버 radar-rebuild)"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 카드(seoks-ledger radar/cards_api·calls_ko)를 읽어 공개판만 허브에 — 키 없음, AI 0",
+   "mem_mb": 150,
+   "mem_src": "추정(JSON 1~2MB 몇 개)",
+   "need_1201": "아니오",
+   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움 / 12/19 19:30 A 실행기: 깨우기 파일이 ",
+   "once": "2026-12-19T19:45",
+   "once_until": "2026-12-19T23:50"
   }
  ],
  "server": {
