@@ -1,0 +1,13 @@
+{
+ "id": "20261219-gpt-작업실-길목표검토",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "work",
+ "kind": "code",
+ "job": "code_review",
+ "want": "md",
+ "timeout_min": 30,
+ "title": "AI 작업실 v35·v36 — 길찾기·목표 표시·세션 줄 정리 코드 검토",
+ "made": "2026-12-19T15:48+09:00",
+ "prompt": "석스님 'AI 작업실'(seoks.app/workroom, 모든 AI가 하는 일을 보는 화면) 코드 검토를 부탁드려요. 도구 없이 답만 주시면 됩니다.\n\n## 할 일\n아래 세 변경에서 실제로 깨질 곳과 더 단순한 방법을 짚어 주세요.\n1. 길찾기(v35): 캐릭터가 벽을 뚫지 않고 복도·문으로만 걷게 마디 그래프(NODES·EDGES)와 문 좌표, 거실 소파는 sofaWay로 돌아감. 분신(동시 세션)은 본체 방 문에서 출발. 위아래로 걸으면 앞·뒷모습 걷기 칸(-d 아틀라스), 옆이면 옆 걷기(-w).\n2. 목표 표시(v36): workroom/goals.json의 goals[].match(정규식 낱말)로 각 캐릭터 일(project·task)을 목표에 맞추고, 이름표 앞에 같은 도형·색(::before content:attr(data-gm)). pri가 작은 목표부터 맞춤.\n3. 서버 세션 줄 정리(v36): 같은 세션 id 끝 8자리의 다른 프로젝트 줄 파일을 지움(첫 보고 '세션 1234' → 끝 보고 저장소 이름이라 시작 줄이 안 닫혀 분신이 6명으로 보였음). 자동 고리 hook.py는 한 세션 한 프로젝트 이름.\n\n## 쓸 자료(원문 그대로 읽어 주세요)\n- https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/workroom/wr.js (NODES·EDGES·route·sofaWay·tickChar·draw·goalOf·paintGoalMarks)\n- https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/workroom/goals.json\n- https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/workroom/order_api.py (def beat)\n- https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/workroom/hook.py\n- 실제 걸은 자취 그림: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/agents/tasks/att/20261219-작업실-v35-길.png\n\n## 지킬 원칙\n- 아이패드 12.9 가로 한 화면, 글은 한국어. 숫자·사실은 원문에서만.\n- 일반론 대신 이 코드에서 깨지는 경우(빈 값·정규식 오류·같은 세션 두 계정·밤 시간)만.\n\n## 결과 모양\n마크다운: ① 버그(파일·함수·고칠 코드 몇 줄) ② 목표 맞추기 정규식이 잘못 잡을 예(일 이름 예시와 함께) ③ 길찾기를 더 확실하게 할 방법 하나(예: 벽 마스크 그림으로 자동 검사, 깃허브에 있는 가벼운 길찾기 라이브러리 이름과 주소). 각 항목 3줄 안.\n\n## 마감\n30분 안. 늦으면 기다리지 않고 다음 동료에게 넘깁니다."
+}

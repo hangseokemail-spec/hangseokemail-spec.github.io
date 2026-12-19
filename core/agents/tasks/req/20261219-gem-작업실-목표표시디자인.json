@@ -1,0 +1,13 @@
+{
+ "id": "20261219-gem-작업실-목표표시디자인",
+ "to": "gemini",
+ "rules": "work",
+ "kind": "design",
+ "job": "review",
+ "want": "md",
+ "timeout_min": 20,
+ "title": "AI 작업실 v36 — 목표 도형·색 표시 디자인 검토",
+ "made": "2026-12-19T15:48+09:00",
+ "prompt": "석스님 'AI 작업실' 화면 디자인 검토를 부탁드려요.\n\n## 할 일\n맨 윗줄 '지금 목표' 칩마다 다른 도형·색(● 작업실 완성 초록, ■ 앨범·추억 영상 주황, ▲ 여행 지도 파랑, ◆ 서버 가볍게 보라, ⬢ 투자 자료 청록, ★ 동료 일 나눔 빨강)을 붙이고, 캐릭터 이름표 앞에 그 캐릭터가 하는 일의 목표 도형을 같은 색으로 띄웠어요. 석스님 요청: '클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나 알 수 있게'. 아이패드 12.9 가로(1366×1024)에서 한눈에 구분되는지, 색맹·작은 크기·빛(밤 어둠) 층 위에서도 읽히는지 봐 주세요.\n\n## 쓸 자료\n- 화면 캡처: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/agents/tasks/att/20261219-작업실-v36.png (이것만 보고, 예전 캡처는 보지 마세요)\n- CSS: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/workroom/wr.css 맨 끝 '목표 표시' 칸, 목표 원본 https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/workroom/goals.json\n\n## 지킬 원칙\n- 한국식 색(상승 빨강), 글자는 빛 영향 없음, 화면 글 양쪽 정렬. 장식보다 구분.\n\n## 결과 모양\n마크다운 5줄 안: 바꿀 색값(16진수)·도형·크기(px)·테두리를 구체적으로, 왜 그런지 한 줄씩.\n\n## 마감\n20분 안.",
+ "model": "neon"
+}

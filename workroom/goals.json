@@ -3,7 +3,7 @@
  "goals": [
   {
    "id": "workroom-apt",
-   "text": "AI 작업실 완성",
+   "text": "작업실 완성",
    "note": "모든 AI가 하는 일을 한눈에 — 아파트 한 층 화면",
    "mark": "●",
    "color": "#2f9b5a",
@@ -12,7 +12,7 @@
   },
   {
    "id": "album",
-   "text": "성장 앨범·추억 영상",
+   "text": "앨범·추억 영상",
    "note": "사진 정리와 추억 영상 2판",
    "mark": "■",
    "color": "#e07b2a",
@@ -34,12 +34,12 @@
    "note": "무거운 계산은 집 PC로",
    "mark": "◆",
    "color": "#8a55c9",
-   "match": "서버|실행기|runner|배포|deploy|CPU|집 ?PC|home-desktop|tick",
+   "match": "서버|runner|배포|deploy|CPU|집 ?PC|home-desktop|tick",
    "pri": 5
   },
   {
    "id": "invest",
-   "text": "투자 읽기 자료",
+   "text": "투자 자료",
    "note": "브리프·글로벌 리서치·실적 레이더·석코노미",
    "mark": "⬢",
    "color": "#1a9e9e",
@@ -48,7 +48,7 @@
   },
   {
    "id": "team-use",
-   "text": "모든 동료 일 나눔",
+   "text": "동료 일 나눔",
    "note": "그록·뮤즈·Dot·피클·클로드 B 적극 활용",
    "mark": "★",
    "color": "#d64545",
