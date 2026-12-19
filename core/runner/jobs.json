@@ -6898,7 +6898,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
@@ -8555,7 +8555,9 @@
    "mem_mb": 300,
    "mem_src": "추정(xcheck와 같은 Codex CLI + Gemini API 동시)",
    "note": "선생님 2026-12-07 20:17 \"gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게\" — 일반 일감 통로(규칙 core/agents/tasks/README.md). req/<id>.json 푸시를 보고 돌아 out/<id>.<gpt|gemini>.<json|md>를 한 건 끝날 때마다 바로 올림. once 12/8 06:25 = not_before 걸린 일감 줍기, cron 12/7 22:10~23:40 = 22:30 main 합치기 뒤 감시 첫 서명이 '기록만'이라 이미 있는 일감을 줍는 몫(할 일 없으면 skip_if로 건너뜀). 예비 길 core/runner/kick/agent-tasks.txt · 12/9 아침 창 규칙: run.py가 화~토 05:30~08:45에는 발행용(윤문·브리프·수치) 일감만 돌리고 나머지는 미룸 — 08:50·09:05 cron이 미룬 것을 줍는다(skip_if로 할 일 없으면 건너뜀)",
-   "once_until": "2026-12-12T11:41"
+   "once_until": "2026-12-12T11:41",
+   "starve_min": 30,
+   "starve_why": "12/20 석스님 \"병목 고치고 다시 안 생기게\" — 배포가 큰 자리를 잡아 12/19 11:08 뒤 한 번도 못 돌고 집 PC가 꺼진 밤에 아스트라·제미나이 일감 9장이 멈춤. 30분 넘게 못 돌면 한 번 먼저."
   },
   {
    "name": "brief-clean",
@@ -13288,7 +13290,8 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "starve_min": 120, "late_ok_min": 15,
+   "starve_min": 120,
+   "late_ok_min": 15,
    "skip_if": "python3 core/tools/api_exec.py letters --dry | grep -q '편지 없음'",
    "env": [
     "ANTHROPIC_API_KEY_B"
@@ -13311,7 +13314,8 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "starve_min": 120, "late_ok_min": 20,
+   "starve_min": 45,
+   "late_ok_min": 20,
    "skip_if": "python3 core/tools/api_exec.py pick --dry | grep -q '일감 없음'",
    "env": [
     "ANTHROPIC_API_KEY_B"
