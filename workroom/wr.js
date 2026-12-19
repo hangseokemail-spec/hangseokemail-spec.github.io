@@ -44,7 +44,9 @@ const MCOL = ['#e8775a', '#d9a035', '#7a6ee0', '#3a9bd1', '#4fae7b', '#5b7bd9', 
 const mcol = id => { const i = roster.findIndex(m => m.id === id); return id === 'me' ? '#f2c14e' : MCOL[(i < 0 ? 0 : i) % MCOL.length]; };
 
 /* ---------- 상태 ---------- */
-let roster = [], spares = [], chars = {}, sel = null, tab = 'all', data = null, demo = false, demoT = null, lastReal = null, monRoom = null;
+let roster = [], spares = [], chars = {}, sel = null, tab = 'all', data = null, demo = false, demoT = null, lastReal = null, monRoom = null, autoDemo = false, pollSeq = 0;
+/* 12/19 점검 ④(아스트라 ⑫·석스님 '모니터링 전용') — 명령·대장 바꾸기·시키기·받아쓰기 모두 막고 api()도 쓰기 차단(새 계정 연결 단추는 그대로) */
+const MONITOR_ONLY = true;
 const seatUse = {};
 const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 function el(tag, cls, css, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; return e; }
@@ -319,6 +321,8 @@ function roomOf0(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
   if (s === 'work' && GATHER.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 동료 결과 모으기(줍기·취합)는 여럿 일 — 회의실(12/19 점검 ② ④)
+  if (s === 'work' && /협의체/.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 12/19 점검 ④: 일하는 중이라도 협의체는 회의실
+  if (s === 'work' && /찾기|리포트 ?읽|조사/.test(st.task || '')) return 'research';   // 찾기·리포트 읽기·조사는 리서치실
   if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
   if (s === 'meet') return 'meet';
   if (s === 'wait') return 'waitroom';   // 12/19 석스님 — 답 기다림은 대기실
@@ -363,8 +367,6 @@ function fly(kind, x0, y0, x1, y1) {
 /* 12/18 아이디어 모음(깃허브 officepals·cubicle·pixtuoid + GPT·네온·그록 협의):
    ① 석스님 손이 필요한 막힘만 오래될수록 크게 — 5분 안 ✋, 20분 안 💧, 그 뒤 💢(방도 붉게 숨 쉼), 보통 답 기다림은 ⏳
    ② 주특기 맞춤 — 그 동료가 잘하는 종류의 일을 하면 이름표에 ✦ (석스님 "각 계정이 잘하는 걸 활용하는 게 포인트") */
-const kday = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
-const todayDone = () => (data?.events || []).filter(e => /^끝냄|끝남/.test(e.text || '') && kday(new Date(e.at)) === kday(new Date()));
 const pipeW = st => st.state === 'wait' && st.why === '통로 멈춤';   // 서버 일감 통로 멈춤 — AI 잘못 아님, 경고 색 안 씀(12/19)
 const sn = st => pipeW(st) ? '통로 대기' : SNAME[st.state || 'off'];
 const sc = st => pipeW(st) ? 'c-rest' : COL[st.state || 'off'];
@@ -399,12 +401,18 @@ function apply(id, st, instant) {
   c.el.className = 'ch k-' + (st.state || 'off') + (c.m.clone ? ' clone' : '') + (sel === id ? ' sel' : '') + (dimmed(c) ? ' dim' : '') + (isFit(c) ? ' fit' : '') + (wl ? ' w' + wl : '');
   c.hand.textContent = handOf(st);
   if (needsMe(c)) c.el.classList.add('me'); if (hasSpare(c)) c.el.classList.add('spare');
+  if (prev && c.dest && c.dest.room === room && c.pending) {   // 12/19 점검 ④: A로 가다 B로 바뀌었다가 다시 A — 남은 B(pending)를 버리고 A 자리를 다시 잡음
+    c.pending = null;
+    if (c.seat && c.seat !== c.dest.k) delete seatUse[c.seat];
+    if (c.dest.k && (!seatUse[c.dest.k] || seatUse[c.dest.k] === id)) { seatUse[c.dest.k] = id; c.seat = c.dest.k; } else if (c.dest.k) { go(c, { ...c.dest }); }
+    c.spot = spot;
+  }
   if (prev && c.dest && c.dest.room === room && (c.spot || null) === spot) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; return; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);
   const s = seatIn(room === 'desk' ? 'lounge' : room, id, spot); c.seat = s.k; c.spot = spot;
-  const d = { room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
+  const d = { k: s.k, room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
   if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.pull = d.pull || null; c.el.hidden = false; draw(c); return; }
   go(c, d);
 }
@@ -429,10 +437,12 @@ function labelOf(m, model, i, n) {
 function syncClones(instant) {
   const want = {};
   for (const c of REAL()) {
-    if (!['work', 'meet', 'wait'].includes(c.st.state)) continue;
-    (c.st.also || []).slice(0, 6).forEach(a => {
-      if (a.why === '통로 멈춤') return;   // 통로가 멈춰 줄 선 일은 분신 없이 한 명이 '외 n건'으로(12/19)
-      const cid = c.m.id + '~' + (a.project || a.task || '').slice(0, 24);
+    c.more = 0;
+    if ((c.st.state || 'off') === 'off') continue;   // 12/19 점검 ④: 본체가 쉬어도 살아 있는 동시 일은 따로 봄(각 줄 fresh로 만료)
+    const L = (c.st.also || []).filter(a => a.why !== '통로 멈춤' && !['rest', 'sleep', 'off', 'done'].includes(a.state));   // 통로 멈춤은 '외 n건'으로, 끝난·쉬는 줄은 일로 되살리지 않음
+    c.more = Math.max(0, L.length - 6);   // 6건 넘는 동시 일은 분신 대신 카드에 '그 밖에 동시 N건'
+    L.slice(0, 6).forEach(a => {
+      const cid = c.m.id + '~' + (a.sid || JSON.stringify([a.project || '', a.task || '', a.since || '']));   // 세션 id 우선 — 같은 프로젝트·같은 앞글자 일이 서로 덮지 않게
       const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
       if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
       want[cid] = { c, st };
@@ -477,8 +487,8 @@ function stLine(c, rich) {
 }
 const RANK = { work: 0, meet: 1, deliver: 2, wait: 3, rest: 4, sleep: 5 };
 function line(c, task, project, kind, since) {
-  const s = c.st.state || 'off', k = c.m.clone ? '<em class="cl">동시</em>' : '';
-  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(nmOf(c))}</b><i class="${sc(c.st)}">${sn(c.st)}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}</span></div>`;
+  const s = c.st.state || 'off', k = c.m.clone ? '<em class="cl">동시</em>' : '', more = c.more ? ` <u>· 그 밖에 동시 ${c.more}건</u>` : '';
+  return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(nmOf(c))}</b><i class="${sc(c.st)}">${sn(c.st)}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}${more}</span></div>`;
 }
 function card(id) {
   const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
@@ -531,7 +541,7 @@ function blockRows(all, steps) {
   // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
   const pr = rows.filter(r => r.why === '통로 멈춤');
   if (pr.length) {
-    const lo = data?.pipe?.last_out, hm = lo ? lo.slice(5, 10).replace('-', '/') + ' ' + lo.slice(11, 16) : '';
+    const lo = data?.pipe?.last_out, lod = lo ? new Date(lo) : null, hm = lod && !isNaN(lod) ? new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(lod) : '';   // 12/19 점검 ④: UTC 문자열도 서울 시각으로
     const n = data?.pipe?.waiting || pr.length;
     rows.splice(0, rows.length, ...rows.filter(r => r.why !== '통로 멈춤'), { who: 'pipe', name: pr.map(r => r.name).join('·'), me: false, why: '일감 통로 멈춤', task: 'AI 잘못 아님 — 서버 쪽 멈춤', note: `받은 일 ${n}건 대기${hm ? ' · ' + hm + ' 뒤로 결과 없음' : ''} · 살아나면 바로 돎`, t: pr.map(r => r.t).sort()[0] });
   }
@@ -651,7 +661,7 @@ function renderMon() {
       </dl>
       ${detail(st)}
       ${steps ? `<div class="stp">${steps}</div>` : ''}
-      <div class="mbtn2"><button type="button" class="ask" data-id="${c.m.id}">이 동료에게 시키기</button></div>
+      ${MONITOR_ONLY ? '' : `<div class="mbtn2"><button type="button" class="ask" data-id="${c.m.id}">이 동료에게 시키기</button></div>`}
     </div>`;
   }).join('') : '<div class="mempty">이 방에는 지금 아무도 없습니다. 일이 들어오면 맞는 동료가 이 방으로 걸어옵니다.</div>';
   const ids = new Set(occ.map(c => c.m.id));
@@ -663,7 +673,7 @@ function closeMon() { $('#mon').hidden = true; monRoom = null; sel = null; Objec
 $('#monx').addEventListener('click', closeMon);
 $('#mon').addEventListener('click', e => {
   if (e.target.id === 'mon') return closeMon();
-  const a = e.target.closest('.ask'); if (a) { closeMon(); $('#cto').value = a.dataset.id; $('#ctext').focus(); return; }
+  const a = !MONITOR_ONLY && e.target.closest('.ask'); if (a) { closeMon(); $('#cto').value = a.dataset.id; $('#ctext').focus(); return; }
   const r = e.target.closest('.mrow,.mv'); if (r) { sel = r.dataset.id; renderMon(); }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) closeMon(); });
@@ -700,7 +710,7 @@ function renderTabs() {
   const now = Date.now(), G = (GOALS || []).filter(g => !g.done || !seen[g.id] || now - seen[g.id] < 9000);
   h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => `<span class="goal${g.done ? ' done' : ''}" data-g="${esc(g.id)}" title="${esc(g.note || '')}"><i style="color:${esc(g.done ? '#2f9b78' : g.color || 'var(--work)')}">${g.done ? '✓' : esc(g.mark || '●')}</i>${esc(g.text)}${g.done ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">진행 중인 큰 목표 없음</span>'}</div>`;
   for (const g of G) if (g.done && !seen[g.id]) { seen[g.id] = now; setTimeout(renderTabs, 9200); }   // 끝난 목표는 이 기기에서 처음 본 뒤 9초 동안 반짝이고 접혀 사라짐
-  localStorage.setItem(GSEEN, JSON.stringify(seen));
+  try { localStorage.setItem(GSEEN, JSON.stringify(seen)); } catch (e) { /* 저장 막힘 — 화면은 계속 */ }
   $('#tabs').innerHTML = h;
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
@@ -716,7 +726,7 @@ function renderSrc() {
 // 이 기기에는 내 명령 기록·못 보낸 명령(서버 길이 잠깐 안 될 때 자동 다시 보냄)·대장 표만 둔다. 공개 저장소에는 쓰지 않는다.
 const OK = 'wr-orders-v1', OB = 'wr-outbox-v1', LK = 'wr-leads-v1';
 const jget = k => { try { return JSON.parse(localStorage.getItem(k) || (k === LK ? '{}' : '[]')); } catch (e) { return k === LK ? {} : []; } };
-const jset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 막힘 */ } };
 const orders = () => jget(OK);
 let srvOrders = null;          // 서버가 아는 명령(상태 포함)
 let leadMap = jget(LK);        // 프로젝트 이름 → 대장 id
@@ -741,6 +751,7 @@ function renderLast() {
   $('#clast').innerHTML = o ? `<b>${esc(o.state || '접수')}</b> ${ago(o.at)} · ${esc(o.text)}` : '';
 }
 async function api(path, body) {
+  if (MONITOR_ONLY && body) throw new Error('보기 전용');   // 쓰기(POST)는 보내지 않음
   const r = await fetch('/api/workroom/' + path, body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin', cache: 'no-store' });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.error || r.status);
@@ -754,7 +765,6 @@ async function pullOrders() {
   } catch (e) { /* 서버 길이 아직이면 기기 기록으로 */ }
   await flushOut(); renderLast(); renderSide();
 }
-const MONITOR_ONLY = true;
 async function flushOut() {
   const q = jget(OB); if (!q.length || LOCAL || demo || MONITOR_ONLY) return;   // 12/18 모니터링 전용 — 기기에 남은 옛 명령을 보내지 않음
   const left = [];
@@ -764,6 +774,7 @@ async function flushOut() {
 }
 $('#cpj').addEventListener('change', () => { const pj = $('#cpj').value; if (pj && leadMap[pj]) $('#cto').value = leadMap[pj]; });
 $('#cto').addEventListener('change', async () => {
+  if (MONITOR_ONLY) return;
   const pj = $('#cpj').value, lead = $('#cto').value; if (!pj) return;
   leadMap[pj] = lead; jset(LK, leadMap); renderTabs();
   toast(`${pj} 대장을 ${chars[lead]?.m.name}(으)로 정했어요`);
@@ -771,6 +782,7 @@ $('#cto').addEventListener('change', async () => {
 });
 $('#cmd').addEventListener('submit', async e => {
   e.preventDefault();
+  if (MONITOR_ONLY) { toast('보기 전용 화면이라 명령을 보내지 않아요'); return; }
   const text = $('#ctext').value.trim(); if (!text) return;
   const project = $('#cpj').value, lead = $('#cto').value;
   const body = { text, project, lead, names: { [lead]: chars[lead]?.m.name || '' }, remember: !!project, at: new Date().toISOString() };
@@ -795,7 +807,7 @@ $('#cmd').addEventListener('submit', async e => {
 });
 // 받아쓰기(아이패드 사파리·크롬) — 글로 바뀐 것을 보고 보냄
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SR) {
+if (SR && !MONITOR_ONLY) {
   const b = el('button', 'mic', null, '말로'); b.type = 'button'; b.setAttribute('aria-label', '말로 적기');
   $('#csend').before(b);
   let rec = null;
@@ -847,11 +859,14 @@ function applyData(d, instant) {
   renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
 }
 async function poll(first) {
-  if (demo) return;
+  if (demo && !autoDemo) return;   // 12/19 점검 ④: 손으로 켠 시연만 조회를 쉼 — 자동 시연(첫 조회 실패) 중에도 실제 자료를 계속 찾음
+  const seq = ++pollSeq;
   const d = await loadState();
+  if (seq !== pollSeq) return;   // 늦게 온 옛 응답이 새 상태를 덮지 않게(8초 주기·화면 복귀 조회 겹침)
+  if (d && autoDemo) { autoDemo = false; demo = false; clearInterval(demoT); $('#demo').setAttribute('aria-pressed', false); toast('실제 상태가 들어와 시연을 껐어요'); }
   if (d) { lastReal = d; applyData(d, first); }
   else if (lastReal) applyData(lastReal, false);   // 상태 길이 끊겨도 무소식 만료는 계속 계산
-  else if (first) setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다');
+  else if (first) { setDemo(true, '실제 상태 파일을 아직 못 읽어 시연으로 보여 줍니다'); autoDemo = true; }
   renderSrc();
 }
 
@@ -924,7 +939,7 @@ function demoStep(quiet) {
   }
 }
 function setDemo(on, why) {
-  demo = on; $('#demo').setAttribute('aria-pressed', on);
+  demo = on; autoDemo = false; $('#demo').setAttribute('aria-pressed', on);
   clearInterval(demoT);
   if (on) { demoInit(); applyData(demoState(), false); demoT = setInterval(() => { demoStep(); applyData(demoState(), false); }, 3800); if (why) toast(why); }
   else if (lastReal) applyData(lastReal, false); else poll(false);
@@ -969,7 +984,7 @@ $('#joinf').addEventListener('submit', e => {
   const name = $('#jname').value.trim(); if (!name) return;
   const sp = nextSprite(), id = 'n' + Date.now().toString(36);
   const j = { id, name, acct: $('#jtype').value + ' 구독', sprite: sp.sprite, hue: sp.hue, tier: '시간', wake: $('#jwake').value, room: $('#jroom').value, at: new Date().toISOString() };
-  const L = savedJoins(); L.push(j); localStorage.setItem(LS, JSON.stringify(L));
+  const L = savedJoins(); L.push(j); try { localStorage.setItem(LS, JSON.stringify(L)); } catch (e) { /* 이 기기만 */ }
   $('#modal').hidden = true;
   addMember(j, true); renderCards(); fillTo();
   toast(`새 동료 ${name} 도착 — 입구에서 인사하고 휴게실로 갑니다`);
@@ -1076,14 +1091,18 @@ async function loadSky() {
     const j = await r.json();
     Object.assign(SKY, { code: j.current?.weather_code, temp: j.current?.temperature_2m, rise: j.daily?.sunrise?.[0], set: j.daily?.sunset?.[0], at: Date.now() });
   } catch (e) { /* 못 받으면 시각만으로 */ }
+  if (Date.now() - SKY.at > 3600000) Object.assign(SKY, { code: null, temp: null, rise: null, set: null });   // 12/19 점검 ④: 1시간 넘게 묵은 날씨는 비움
   paintSky();
 }
 function paintSky() {
-  const now = new Date(), kst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
-  const hm = d => d.getHours() * 60 + d.getMinutes();
-  const t = hm(kst), m = kst.getMonth();
-  const rise = SKY.rise ? hm(new Date(SKY.rise)) : [460, 445, 410, 370, 335, 315, 320, 345, 370, 395, 425, 450][m];
-  const set = SKY.set ? hm(new Date(SKY.set)) : [1050, 1080, 1105, 1130, 1155, 1175, 1175, 1150, 1110, 1070, 1035, 1025][m];
+  // 12/19 점검 ④: 서울 시각은 UTC+9 산술로(기기 지역 설정에 기대지 않음), 일출·일몰은 'YYYY-MM-DDTHH:MM'(서울) 글자에서 바로 읽음
+  const now = new Date(), k = new Date(now.getTime() + 9 * 3600e3);
+  const t = k.getUTCHours() * 60 + k.getUTCMinutes(), m = k.getUTCMonth(), today = k.toISOString().slice(0, 10);
+  if (SKY.at && Date.now() - SKY.at > 3600000) Object.assign(SKY, { code: null, temp: null });
+  if (SKY.rise && SKY.rise.slice(0, 10) !== today) { SKY.rise = SKY.set = null; if (Date.now() - (paintSky.re || 0) > 300000) { paintSky.re = Date.now(); loadSky(); } }   // 날짜가 바뀌면 일출·일몰 다시 받기
+  const hm = s => +s.slice(11, 13) * 60 + +s.slice(14, 16);
+  const rise = SKY.rise ? hm(SKY.rise) : [460, 445, 410, 370, 335, 315, 320, 345, 370, 395, 425, 450][m];
+  const set = SKY.set ? hm(SKY.set) : [1050, 1080, 1105, 1130, 1155, 1175, 1175, 1150, 1110, 1070, 1035, 1025][m];
   const ph = t < rise - 30 || t > set + 45 ? 'night' : t < rise + 50 ? 'dawn' : t > set - 50 ? 'dusk' : 'day';
   const w = WXN(SKY.code), wx = /비|뇌우/.test(w) ? 'rain' : /눈/.test(w) ? 'snow' : /흐림|안개/.test(w) ? 'cloud' : '';
   const b = $('#mapbox'); b.className = 'mapbox ph-' + ph + (wx ? ' wx-' + wx : '');
@@ -1119,7 +1138,7 @@ function paintSun(now, wx) {
   m.style.setProperty('--shy', (dy * len * 0.5).toFixed(1) + 'px');
   m.style.setProperty('--sha', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg');
   m.style.setProperty('--shw', (24 + len).toFixed(0) + 'px');
-  m.style.setProperty('--sho', (0.15 + I * 0.25).toFixed(2));
+  m.style.setProperty('--sho', ev > 0 ? (0.15 + I * 0.25).toFixed(2) : '0');   // 12/19 점검 ④: 해가 지면 그림자 0
   // 남쪽 발코니 유리문으로 든 햇빛이 거실 바닥에 길게 눕는다: 해가 낮을수록 길고, 동쪽 해면 왼쪽으로·서쪽 해면 오른쪽으로 기운다
   let p = $('#sunpool'); if (!p) { p = el('div', 'sunpool'); p.id = 'sunpool'; m.append(p); }
   const south = Math.cos((az - 180) * Math.PI / 180);   // 해가 남쪽에 있을수록 1
