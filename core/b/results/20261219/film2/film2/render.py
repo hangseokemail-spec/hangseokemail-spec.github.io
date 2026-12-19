@@ -101,7 +101,12 @@ def photo_frames(sc, w, h, n, rng_seed=0):
         fg = im0.convert('RGB').resize((int(fw * zmax * 1.1), int(fh * zmax * 1.1)), Image.LANCZOS)
         ims = [fg]
         boxes = [((w - fw) // 2, 0, fw, fh)]
+    static = kb['z0'] == kb['z1'] and kb['c0'] == kb['c1']
+    still_fr = None
     for f in range(n):
+        if static and still_fr is not None:
+            yield still_fr.copy()
+            continue
         p = f / max(1, n - 1)
         e = _ease(p)
         z = kb['z0'] + (kb['z1'] - kb['z0']) * e
@@ -116,6 +121,8 @@ def photo_frames(sc, w, h, n, rng_seed=0):
             dz = 1 + (z - 1) * (1 - 0.3 * j)
             dx = (cx - .5) * (1 if j % 2 == 0 else -1) + .5
             fr.paste(_kb_frame(im, bw, bh, max(1.0, dz), dx, cy), (x, y))
+        if static:
+            still_fr = fr
         yield fr
 
 
@@ -301,16 +308,55 @@ def mix_audio(plan, music_wav, out_wav, g, with_orig=True):
     gain = np.full(int(total * R) + 2, 10 ** (S['music_db'] / 20), np.float32)
     gain[:int(off * R)] = 0.0
     lanes = []
+    # 장면마다 음악 감쇠 목표(dB). 말이 시작되기 down_ms 전부터 내리고, 끝난 뒤 hold_ms 기다렸다 up_ms 동안 올림(아스트라 2.2~2.3절).
+    base_db = S['music_db']
+    tgt = np.full(len(gain), base_db, np.float32)
+    up_ms = np.zeros(len(gain), np.float32)
+    FLOOR = -60.0
     for sc in plan['scenes']:
         snd = sc.get('sound') or {}
-        a, b = int(sc['t0'] * R), int(sc['t1'] * R)
-        if sc['kind'] == 'video' and with_orig and snd.get('mode') not in (None, 'music'):
-            if snd['mode'] == 'voice':
-                md = snd.get('music_db')
-                gain[a:b] = 0.0 if md is None else 10 ** (md / 20)
-            lanes.append((sc['t0'], sc['t1'], snd['mode']))
-    k = max(1, int(S['duck_fade_ms'] / 1000 * R))
-    gain_s = np.convolve(np.pad(gain, k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
+        if sc['kind'] != 'video' or not with_orig or snd.get('mode') in (None, 'music') or 'music_db' not in snd and snd.get('mode') != 'voice':
+            continue
+        md = snd.get('music_db', S.get('voice_music_db'))
+        lvl = FLOOR if md is None else base_db + md
+        dn = snd.get('down_ms', S['duck_fade_ms']) / 1000
+        hold = snd.get('hold_ms', 0) / 1000
+        a = max(0, int((sc['t0'] - dn) * R)); b = min(len(tgt), int((sc['t1'] + hold) * R))
+        tgt[a:b] = np.minimum(tgt[a:b], lvl)
+        up_ms[a:b] = np.maximum(up_ms[a:b], snd.get('up_ms', S['duck_fade_ms']))
+        lanes.append((sc['t0'], sc['t1'], snd['mode']))
+    # 다음 말까지 keep_low_gap_s 안이면 낮은 채로(문장 사이마다 음악을 올리지 않음)
+    gap = int(S.get('keep_low_gap_s', 0) * R)
+    if gap:
+        low = tgt < base_db - 0.5
+        i = 0
+        while i < len(tgt):
+            if low[i]:
+                j = i
+                while j < len(tgt) and low[j]:
+                    j += 1
+                k = j
+                while k < len(tgt) and not low[k] and k - j <= gap:
+                    k += 1
+                if k < len(tgt) and low[k] and k - j <= gap:
+                    tgt[j:k] = np.maximum(tgt[j - 1], tgt[k]); up_ms[j:k] = up_ms[j - 1]
+                i = j if j > i else i + 1
+            else:
+                i += 1
+    # 비대칭 이동: 내릴 때 빠르게(앞당겨 놓은 down 구간 안에서), 올릴 때 up_ms 동안
+    cur, out = base_db, np.empty(len(tgt), np.float32)
+    last_up = float(S['duck_fade_ms'])
+    span = base_db - FLOOR
+    for i in range(len(tgt)):
+        t_ = tgt[i]
+        if up_ms[i] > 0:
+            last_up = float(up_ms[i])
+        if t_ < cur:
+            cur = max(t_, cur - span / max(1.0, 0.2 * R))
+        elif t_ > cur:
+            cur = min(t_, cur + span / max(1.0, last_up / 1000 * R))
+        out[i] = cur
+    gain_s = np.where(out <= FLOOR + 0.5, 0.0, 10 ** (out / 20)).astype(np.float32)
     if off > 0:   # 콜드 오픈 뒤 음악 들어올 때
         fi = int(g['cold_open']['music_in_fade_s'] * R)
         s0 = int(off * R)

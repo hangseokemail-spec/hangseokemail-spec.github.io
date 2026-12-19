@@ -1,0 +1,106 @@
+{
+ "_note": "이야기 틀(stories)과 주간 테마 다섯(themes). 2026-12-19 2판 — 아스트라 3절(테마별 구성)·0.2절(같은 테마도 매주 다르게)·제미나이 6절(편마다 새 곡·한 문장 컨셉)을 반영. 막(act)의 share는 곡 길이 비율, want는 재료 고르기 가산점. time=시간 축 위치(0 오래된 것 ~ 1 최근, null=상관없음), hour=시간대, sound=영상 구간 소리, motion=still|mid|busy, kind=photo|video, who=both|one|family, music=normal|low|off(목소리에 자리), energy=곡 요청문 강약.",
+ "version": "2026-12-19-astra1",
+ "themes": {
+  "time": {
+   "name": "시간", "title": "어느새 이렇게 오래",
+   "concept": "매일 보던 얼굴이었는데, 지난 시간을 한꺼번에 보니 참 많이 달라졌다.",
+   "variants": ["그때도 지금도 우리는 같은 자리에서 웃고 있었다.", "같은 계절이 해마다 돌아와 우리 곁에 쌓였다.", "몇 해를 건너뛰어도 웃는 얼굴은 그대로였다."],
+   "stories": ["then_now", "same_play_years", "firsts"],
+   "looks": ["warm_film", "cinema", "quiet_diary"],
+   "copies": ["그때는 매일 보던 얼굴인데", "같은 계절이 또 왔다", "벌써 몇 해가 지났다"],
+   "ending": "그때도 우리는 이렇게 웃었다.",
+   "music_brief": {"mood": "아련하고 따뜻함", "bpm": [70, 92], "instruments": "느린 피아노로 시작해 현악기·어쿠스틱 기타가 더해짐", "vocal": "없음(연주곡) 또는 아주 작은 허밍", "shape": "조용히 시작 → 중반 빌드업 → 마지막은 악기를 줄여 여운"}
+  },
+  "growth": {
+   "name": "성장", "title": "손을 놓고 걷기까지",
+   "concept": "처음에는 손을 잡아 줘야 했던 아이가 어느새 앞장서 걷는다.",
+   "variants": ["작던 손과 목소리가 이렇게 컸다.", "혼자 해낸 첫 순간들이 모여 지금이 됐다.", "둘이 함께 크는 동안 우리도 같이 컸다."],
+   "stories": ["firsts", "then_now", "same_play_years"],
+   "looks": ["cinema", "warm_film", "documentary"],
+   "copies": ["처음엔 손을 꼭 잡고 걸었다", "혼자서도 해냈다", "어느새 이만큼"],
+   "ending": "이제는 우리가 뒤따라 걷는다.",
+   "music_brief": {"mood": "뭉클하고 밝음", "bpm": [80, 104], "instruments": "오르골·작은 악기 하나에서 시작해 리듬과 화음·스트링이 풍성해짐", "vocal": "없음(연주곡)", "shape": "작게 시작 → 점점 커짐 → 후렴에서 가장 풍성 → 짧은 여운"}
+  },
+  "place": {
+   "name": "장소", "title": "다시 그곳에 가면",
+   "concept": "평범한 장소도 우리 가족이 그곳에서 함께 보낸 시간 때문에 특별해졌다.",
+   "variants": ["그 공간에 다시 서 있는 듯한 공기를 남긴다.", "같은 자리에 다른 해의 우리가 겹쳐 선다.", "가는 길의 설렘과 도착한 날의 소리를 다시 듣는다."],
+   "stories": ["wait_arrive", "same_play_years", "then_now"],
+   "looks": ["documentary", "cinema", "warm_film"],
+   "copies": ["이곳에 오면 늘 같은 사진을 찍었다", "다시 그곳에", "그날의 바람"],
+   "ending": "그곳에 우리 시간이 남아 있다.",
+   "music_brief": {"mood": "공간감·설렘", "bpm": [84, 110], "instruments": "공간감 있는 기타·피아노·잔잔한 리듬, 여백 많은 앰비언트·인디 포크", "vocal": "없음(연주곡)", "shape": "현장음이 먼저 → 가는 길에서 리듬 → 도착에서 열림 → 끝은 음악을 내리고 실제 소리"}
+  },
+  "joy": {
+   "name": "기쁨", "title": "누가 먼저 웃었더라",
+   "concept": "한 사람이 웃기 시작하면 어느새 온 가족이 따라 웃게 된다.",
+   "variants": ["뛰어놀던 그 계절의 속도를 다시 느껴 본다.", "아이들이 웃던 소리를 오래 기억하고 싶다.", "별일 아닌 일에도 우리는 참 많이 웃었다."],
+   "stories": ["laughter_spreads", "funny_moments", "day_arc"],
+   "looks": ["pop_energy", "documentary", "warm_film"],
+   "copies": ["누가 먼저 웃었더라", "웃음을 참아 보려고 했는데", "결국 다 같이 웃었다"],
+   "ending": "뭐가 그렇게 웃겼을까.",
+   "music_brief": {"mood": "경쾌하고 장난스러움", "bpm": [108, 128], "instruments": "경쾌한 어쿠스틱 팝, 가벼운 드럼과 베이스, 손뼉", "vocal": "없음(연주곡) — 아이 웃음이 보컬 자리", "shape": "가볍게 시작 → 악기가 늘어남 → 후렴에서 가장 신남 → 악기가 빠지고 웃음이 남음"}
+  },
+  "daily": {
+   "name": "일상", "title": "별일 없는 날",
+   "concept": "나중에 가장 그리워질 순간이 어쩌면 이런 평범한 하루일지도 모른다.",
+   "variants": ["별것 없던 하루가 가장 소중했다.", "아침부터 밤까지, 우리 집의 소리를 모았다.", "기대와는 조금 달랐지만 그래서 더 우리다웠다."],
+   "stories": ["day_arc", "one_second_day", "funny_moments"],
+   "looks": ["quiet_diary", "documentary", "warm_film"],
+   "copies": ["별일 없는 날이 참 좋았다", "이 목소리를 오래 기억하고 싶다", "집으로 돌아오는 길"],
+   "ending": "오늘도 이렇게 하루가 갔다.",
+   "music_brief": {"mood": "포근하고 담담함", "bpm": [76, 98], "instruments": "드럼이 약하고 여백이 많은 연주곡, 로파이·재즈 기타", "vocal": "없음(연주곡)", "shape": "생활 소리 위로 조용히 → 낮에 조금 밝아짐 → 저녁엔 다시 작게"}
+  }
+ },
+ "stories": {
+  "day_arc": {"name": "하루의 기승전결", "themes": ["daily", "joy"],
+   "acts": [
+    {"id": "a1", "name": "평범한 아침", "role": "발단", "share": 0.22, "want": {"hour": [6, 11], "motion": "still", "music": "normal"}, "energy": 0.35},
+    {"id": "a2", "name": "일이 벌어짐", "role": "전개", "share": 0.33, "want": {"hour": [11, 17], "motion": "busy", "kind": "video"}, "energy": 0.6},
+    {"id": "a3", "name": "가장 크게 웃은 순간", "role": "절정", "share": 0.27, "want": {"sound": ["voice", "loud"], "who": "both"}, "energy": 0.9},
+    {"id": "a4", "name": "그날 밤", "role": "여운", "share": 0.18, "want": {"hour": [17, 24], "motion": "still", "music": "low"}, "energy": 0.3}]},
+  "firsts": {"name": "'처음 ~한 날' 모음", "themes": ["growth", "time", "place"],
+   "acts": [
+    {"id": "a1", "name": "처음엔 서툴렀다", "role": "발단", "share": 0.25, "want": {"time": 0.1, "who": "one"}, "energy": 0.35},
+    {"id": "a2", "name": "다시 해 보기", "role": "전개", "share": 0.3, "want": {"time": 0.45, "kind": "video", "motion": "mid"}, "energy": 0.55},
+    {"id": "a3", "name": "해냈다", "role": "절정", "share": 0.27, "want": {"time": 0.8, "sound": ["voice", "loud"], "motion": "busy"}, "energy": 0.9},
+    {"id": "a4", "name": "다음에 또", "role": "여운", "share": 0.18, "want": {"time": 1.0, "who": "both", "music": "low"}, "energy": 0.35}]},
+  "same_play_years": {"name": "같은 놀이 여러 해", "themes": ["time", "growth", "place"],
+   "acts": [
+    {"id": "a1", "name": "올해의 우리", "role": "발단", "share": 0.2, "want": {"time": 1.0, "kind": "video"}, "energy": 0.4},
+    {"id": "a2", "name": "거슬러 올라가기", "role": "전개", "share": 0.35, "want": {"time": 0.15}, "energy": 0.55},
+    {"id": "a3", "name": "해마다 같은 놀이", "role": "절정", "share": 0.27, "want": {"time": 0.55, "motion": "busy", "sound": ["voice", "loud"]}, "energy": 0.85},
+    {"id": "a4", "name": "다시 지금", "role": "여운", "share": 0.18, "want": {"time": 0.95, "who": "family", "music": "low"}, "energy": 0.3}]},
+  "wait_arrive": {"name": "기다림 → 도착", "themes": ["place", "joy"],
+   "acts": [
+    {"id": "a1", "name": "떠나기 전", "role": "발단", "share": 0.2, "want": {"hour": [6, 12], "motion": "still"}, "energy": 0.35},
+    {"id": "a2", "name": "가는 길", "role": "전개", "share": 0.28, "want": {"motion": "mid", "kind": "video"}, "energy": 0.55},
+    {"id": "a3", "name": "도착", "role": "절정", "share": 0.32, "want": {"sound": ["loud", "voice"], "motion": "busy", "who": "both"}, "energy": 0.95},
+    {"id": "a4", "name": "그곳의 소리", "role": "여운", "share": 0.2, "want": {"sound": ["ambient", "quiet"], "music": "low"}, "energy": 0.3}]},
+  "funny_moments": {"name": "엉뚱한 순간 모음(기대와 현실)", "themes": ["joy", "daily"],
+   "acts": [
+    {"id": "a1", "name": "단정한 사진", "role": "발단", "share": 0.22, "want": {"kind": "photo", "motion": "still"}, "energy": 0.4},
+    {"id": "a2", "name": "우당탕 현실", "role": "전개", "share": 0.3, "want": {"kind": "video", "motion": "busy", "sound": ["loud", "voice"]}, "energy": 0.7},
+    {"id": "a3", "name": "웃음이 번짐", "role": "절정", "share": 0.3, "want": {"sound": ["voice"], "who": "both"}, "energy": 0.95},
+    {"id": "a4", "name": "뭐가 그렇게 웃겼을까", "role": "여운", "share": 0.18, "want": {"kind": "photo", "who": "family", "music": "low"}, "energy": 0.3}]},
+  "then_now": {"name": "그때와 지금", "themes": ["time", "growth"],
+   "acts": [
+    {"id": "a1", "name": "지금의 얼굴", "role": "발단", "share": 0.2, "want": {"time": 1.0}, "energy": 0.4},
+    {"id": "a2", "name": "그때", "role": "전개", "share": 0.33, "want": {"time": 0.0}, "energy": 0.5},
+    {"id": "a3", "name": "나란히", "role": "절정", "share": 0.29, "want": {"time": 0.5, "who": "both", "sound": ["voice"]}, "energy": 0.85},
+    {"id": "a4", "name": "다시 지금으로", "role": "여운", "share": 0.18, "want": {"time": 0.95, "music": "low"}, "energy": 0.3}]},
+  "laughter_spreads": {"name": "웃음이 번진다", "themes": ["joy"],
+   "acts": [
+    {"id": "a1", "name": "웃기 직전", "role": "발단", "share": 0.22, "want": {"who": "one", "motion": "mid"}, "energy": 0.45},
+    {"id": "a2", "name": "옆 사람에게 번짐", "role": "전개", "share": 0.3, "want": {"sound": ["voice"], "kind": "video"}, "energy": 0.65},
+    {"id": "a3", "name": "온 가족이 웃음", "role": "절정", "share": 0.3, "want": {"who": "family", "sound": ["voice", "loud"], "motion": "busy"}, "energy": 1.0},
+    {"id": "a4", "name": "조용해진 얼굴", "role": "여운", "share": 0.18, "want": {"kind": "photo", "motion": "still", "music": "low"}, "energy": 0.3}]},
+  "one_second_day": {"name": "1초씩 모은 하루", "themes": ["daily"],
+   "acts": [
+    {"id": "a1", "name": "집 안의 소리", "role": "발단", "share": 0.2, "want": {"sound": ["ambient", "voice"], "kind": "video", "hour": [6, 12]}, "energy": 0.3},
+    {"id": "a2", "name": "밖에서", "role": "전개", "share": 0.3, "want": {"hour": [11, 17], "motion": "busy"}, "energy": 0.6},
+    {"id": "a3", "name": "짧게 모은 하루", "role": "절정", "share": 0.3, "want": {"montage": true}, "energy": 0.8},
+    {"id": "a4", "name": "불을 끄기 전", "role": "여운", "share": 0.2, "want": {"hour": [18, 24], "sound": ["voice", "quiet"], "music": "low"}, "energy": 0.25}]}
+ }
+}

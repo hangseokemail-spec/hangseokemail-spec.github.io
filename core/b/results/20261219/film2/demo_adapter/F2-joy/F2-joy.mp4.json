@@ -1,0 +1,521 @@
+{
+ "kind": "w",
+ "title": "누가 먼저 웃었더라",
+ "made": "2026-12-19T22:19:14+09:00",
+ "engine": "film2",
+ "mode": "photo_mix",
+ "theme": "joy",
+ "concept": "한 사람이 웃기 시작하면 어느새 온 가족이 따라 웃게 된다.",
+ "story": {
+  "id": "laughter_spreads",
+  "name": "웃음이 번진다",
+  "acts": [
+   {
+    "id": "a1",
+    "name": "웃기 직전",
+    "role": "발단",
+    "t0": 7.0,
+    "t1": 38.44,
+    "scenes": 11
+   },
+   {
+    "id": "a2",
+    "name": "옆 사람에게 번짐",
+    "role": "전개",
+    "t0": 38.44,
+    "t1": 81.72,
+    "scenes": 9
+   },
+   {
+    "id": "a3",
+    "name": "온 가족이 웃음",
+    "role": "절정",
+    "t0": 81.72,
+    "t1": 124.99,
+    "scenes": 8
+   },
+   {
+    "id": "a4",
+    "name": "조용해진 얼굴",
+    "role": "여운",
+    "t0": 124.99,
+    "t1": 153.9,
+    "scenes": 3
+   }
+  ]
+ },
+ "duration": 150.7,
+ "music_brief": {
+  "mood": "경쾌하고 장난스러움",
+  "bpm": [
+   108,
+   128
+  ],
+  "instruments": "경쾌한 어쿠스틱 팝, 가벼운 드럼과 베이스, 손뼉",
+  "vocal": "없음(연주곡) — 아이 웃음이 보컬 자리",
+  "shape": "가볍게 시작 → 악기가 늘어남 → 후렴에서 가장 신남 → 악기가 빠지고 웃음이 남음",
+  "acts": [
+   {
+    "name": "웃기 직전",
+    "role": "발단",
+    "energy": 0.45,
+    "t0": 0.0,
+    "t1": 31.44
+   },
+   {
+    "name": "옆 사람에게 번짐",
+    "role": "전개",
+    "energy": 0.65,
+    "t0": 31.44,
+    "t1": 74.722
+   },
+   {
+    "name": "온 가족이 웃음",
+    "role": "절정",
+    "energy": 1.0,
+    "t0": 74.722,
+    "t1": 117.992
+   },
+   {
+    "name": "조용해진 얼굴",
+    "role": "여운",
+    "energy": 0.3,
+    "t0": 117.992,
+    "t1": 146.9
+   }
+  ],
+  "length_s": [
+   146,
+   166
+  ],
+  "prompt": "기쁨 — 한 사람이 웃기 시작하면 어느새 온 가족이 따라 웃게 된다. 경쾌하고 장난스러움, 108~128 BPM, 경쾌한 어쿠스틱 팝, 가벼운 드럼과 베이스, 손뼉, 보컬: 없음(연주곡) — 아이 웃음이 보컬 자리. 흐름: 웃기 직전(중) → 옆 사람에게 번짐(중) → 온 가족이 웃음(강) → 조용해진 얼굴(약). 아이 목소리가 들어갈 자리를 비워 두는 여백 있는 편곡, 매번 새 곡."
+ },
+ "scenes": [
+  {
+   "id": "v09",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 0.0,
+   "t1": 7.0,
+   "act": "cold",
+   "seg": [
+    15.5,
+    22.5
+   ]
+  },
+  {
+   "id": "p35",
+   "cap": "누가 먼저 웃었더라",
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 7.0,
+   "t1": 10.9,
+   "act": "a1"
+  },
+  {
+   "id": "p34",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 7.0,
+   "t1": 10.9,
+   "act": "a1"
+  },
+  {
+   "id": "x00",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 10.9,
+   "t1": 15.3333,
+   "act": "a1",
+   "seg": [
+    0.0,
+    4.43
+   ]
+  },
+  {
+   "id": "x07",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 15.3333,
+   "t1": 22.2,
+   "act": "a1",
+   "seg": [
+    1.07,
+    7.93
+   ]
+  },
+  {
+   "id": "p01",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 22.2,
+   "t1": 24.6667,
+   "act": "a1"
+  },
+  {
+   "id": "p11",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 22.2,
+   "t1": 24.6667,
+   "act": "a1"
+  },
+  {
+   "id": "x11",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 24.6667,
+   "t1": 34.0,
+   "act": "a1",
+   "seg": [
+    6.15,
+    15.48
+   ]
+  },
+  {
+   "id": "p00",
+   "cap": null,
+   "kind": "photo",
+   "layout": "full",
+   "t0": 34.0,
+   "t1": 35.0,
+   "act": "a1"
+  },
+  {
+   "id": "p30",
+   "cap": null,
+   "kind": "photo",
+   "layout": "full",
+   "t0": 35.0,
+   "t1": 35.9667,
+   "act": "a1"
+  },
+  {
+   "id": "p25",
+   "cap": null,
+   "kind": "photo",
+   "layout": "full",
+   "t0": 35.9667,
+   "t1": 37.4667,
+   "act": "a1"
+  },
+  {
+   "id": "p21",
+   "cap": null,
+   "kind": "photo",
+   "layout": "blur",
+   "t0": 37.4667,
+   "t1": 38.9333,
+   "act": "a1"
+  },
+  {
+   "id": "p39",
+   "cap": null,
+   "kind": "photo",
+   "layout": "full",
+   "t0": 38.9333,
+   "t1": 39.9,
+   "act": "a1"
+  },
+  {
+   "id": "p27",
+   "cap": null,
+   "kind": "photo",
+   "layout": "full",
+   "t0": 39.9,
+   "t1": 42.3667,
+   "act": "a1"
+  },
+  {
+   "id": "v02",
+   "cap": "웃음을 참아 보려고 했는데",
+   "kind": "video",
+   "layout": "blur",
+   "t0": 42.3667,
+   "t1": 45.8333,
+   "act": "a2",
+   "seg": [
+    16.53,
+    20.0
+   ]
+  },
+  {
+   "id": "x06",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 45.8333,
+   "t1": 49.2667,
+   "act": "a2",
+   "seg": [
+    11.57,
+    15.0
+   ]
+  },
+  {
+   "id": "p37",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 49.2667,
+   "t1": 52.2,
+   "act": "a2"
+  },
+  {
+   "id": "p29",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 49.2667,
+   "t1": 52.2,
+   "act": "a2"
+  },
+  {
+   "id": "v00",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 52.2,
+   "t1": 55.6667,
+   "act": "a2",
+   "seg": [
+    0.0,
+    3.47
+   ]
+  },
+  {
+   "id": "x03",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 55.6667,
+   "t1": 65.0,
+   "act": "a2",
+   "seg": [
+    10.15,
+    19.48
+   ]
+  },
+  {
+   "id": "p26",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 65.0,
+   "t1": 67.9667,
+   "act": "a2"
+  },
+  {
+   "id": "p06",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 65.0,
+   "t1": 67.9667,
+   "act": "a2"
+  },
+  {
+   "id": "x04",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 67.9667,
+   "t1": 71.4,
+   "act": "a2",
+   "seg": [
+    1.15,
+    4.58
+   ]
+  },
+  {
+   "id": "x08",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 71.4,
+   "t1": 77.8,
+   "act": "a2",
+   "seg": [
+    2.15,
+    8.55
+   ]
+  },
+  {
+   "id": "x10",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 77.8,
+   "t1": 82.2,
+   "act": "a2",
+   "seg": [
+    0.0,
+    4.4
+   ]
+  },
+  {
+   "id": "p22",
+   "cap": "결국 다 같이 웃었다",
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 82.2,
+   "t1": 85.6667,
+   "act": "a3"
+  },
+  {
+   "id": "p15",
+   "cap": null,
+   "kind": "photo",
+   "layout": "split2",
+   "t0": 82.2,
+   "t1": 85.6667,
+   "act": "a3"
+  },
+  {
+   "id": "v04",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 85.6667,
+   "t1": 95.0,
+   "act": "a3",
+   "seg": [
+    0.0,
+    9.33
+   ]
+  },
+  {
+   "id": "v06",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 95.0,
+   "t1": 101.4,
+   "act": "a3",
+   "seg": [
+    8.15,
+    14.55
+   ]
+  },
+  {
+   "id": "v08",
+   "cap": null,
+   "kind": "video",
+   "layout": "split2",
+   "t0": 101.4,
+   "t1": 105.3333,
+   "act": "a3",
+   "seg": [
+    2.03,
+    5.97
+   ]
+  },
+  {
+   "id": "v05",
+   "cap": null,
+   "kind": "video",
+   "layout": "split2",
+   "t0": 101.4,
+   "t1": 105.3333,
+   "act": "a3",
+   "seg": [
+    0.0,
+    3.93
+   ]
+  },
+  {
+   "id": "x09",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 105.3333,
+   "t1": 112.2,
+   "act": "a3",
+   "seg": [
+    1.07,
+    7.93
+   ]
+  },
+  {
+   "id": "x01",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 112.2,
+   "t1": 117.1333,
+   "act": "a3",
+   "seg": [
+    9.03,
+    13.97
+   ]
+  },
+  {
+   "id": "v07",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 117.1333,
+   "t1": 122.0333,
+   "act": "a3",
+   "seg": [
+    0.05,
+    4.95
+   ]
+  },
+  {
+   "id": "x02",
+   "cap": null,
+   "kind": "video",
+   "layout": "blur",
+   "t0": 122.0333,
+   "t1": 128.9333,
+   "act": "a3",
+   "seg": [
+    2.05,
+    8.95
+   ]
+  },
+  {
+   "id": "v03",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 128.9333,
+   "t1": 135.8,
+   "act": "a4",
+   "seg": [
+    2.57,
+    9.43
+   ]
+  },
+  {
+   "id": "v01",
+   "cap": null,
+   "kind": "video",
+   "layout": "full",
+   "t0": 135.8,
+   "t1": 142.7,
+   "act": "a4",
+   "seg": [
+    0.55,
+    7.45
+   ]
+  },
+  {
+   "id": "p01",
+   "cap": "뭐가 그렇게 웃겼을까.",
+   "kind": "photo",
+   "layout": "blur",
+   "t0": 142.7,
+   "t1": 150.7,
+   "act": "a4"
+  }
+ ]
+}

@@ -1,46 +1,358 @@
 {
- "_note": "편집 문법(숫자). 아스트라 답(core/agents/tasks/out/20261219-astra-album-film2-rules.gpt.md)이 오면 이 파일만 바꿔 끼운다. 길이 단위: bar=마디, beat=박, s=초.",
- "version": "2026-12-19-base",
+ "_note": "편집 문법(숫자). 2026-12-19 2판: 아스트라 답(core/agents/tasks/out/20261219-astra-album-film2-rules.gpt.md 1~2·5~6절)과 제미나이 조사(…-gem-album-film2-trends.gemini.md)를 반영. 숫자는 모두 [추정·설계 초깃값] — 실제 가족 원본으로 다시 맞춘다. 길이 단위: bar=마디, beat=박, s=초.",
+ "version": "2026-12-19-astra1",
  "min_scenes": 24,
  "min_seconds": 90,
- "photo_video_ratio": [0.6, 0.4],
- "cold_open": {"use": true, "min_s": 3.0, "max_s": 7.0, "prefer_sound": ["voice", "loud", "ambient"], "music_in_fade_s": 0.4},
+ "photo_video_ratio": [
+  0.4,
+  0.6
+ ],
+ "ratio_by_theme": {
+  "time": 0.55,
+  "growth": 0.5,
+  "place": 0.45,
+  "joy": 0.3,
+  "daily": 0.35,
+  "default": 0.4
+ },
+ "ratio_tolerance": 0.1,
+ "ratio_by_screen_time": true,
+ "run_limits_s": {
+  "photo_only": 15,
+  "video_only": 30
+ },
+ "cold_open": {
+  "use": true,
+  "min_s": 3.0,
+  "max_s": 7.0,
+  "prefer_sound": [
+   "voice",
+   "loud",
+   "ambient"
+  ],
+  "music_in_fade_s": 0.4
+ },
  "lengths": {
-  "photo_bars": {"intro": [1.5, 2], "verse": [1, 2], "chorus": [0.5, 1], "bridge": [1.5, 2], "outro": [2, 3]},
-  "video_s": [2.0, 6.0],
-  "video_voice_max_s": 8.0,
-  "montage": {"min_shots": 4, "max_shots": 8, "beats_per_shot": [1, 2], "sections": ["chorus"], "chance": 0.55},
+  "photo_bars": {
+   "intro": [
+    1.5,
+    2
+   ],
+   "verse": [
+    1,
+    2
+   ],
+   "chorus": [
+    1,
+    1.5
+   ],
+   "bridge": [
+    1.5,
+    2
+   ],
+   "outro": [
+    2,
+    3
+   ]
+  },
+  "photo_s_by_tempo": [
+   [
+    0,
+    80,
+    4.0,
+    7.0
+   ],
+   [
+    80,
+    110,
+    3.0,
+    5.0
+   ],
+   [
+    110,
+    140,
+    2.0,
+    4.0
+   ],
+   [
+    140,
+    999,
+    1.5,
+    3.0
+   ]
+  ],
+  "photo_group_min_s": 3.0,
+  "photo_max_s": 8.0,
+  "video_s": [
+   3.0,
+   7.0
+  ],
+  "video_voice_max_s": 10.0,
+  "voice_pad_s": [
+   0.35,
+   0.65
+  ],
+  "sub1s_max": 6,
+  "sub1s_run": 3,
+  "montage": {
+   "min_shots": 4,
+   "max_shots": 6,
+   "beats_per_shot": [
+    2,
+    3
+   ],
+   "sections": [
+    "chorus"
+   ],
+   "chance": 0.45,
+   "cool": 8,
+   "max_per_film": 2
+  },
   "first_scene_bars": 2,
   "last_scene_bars": 3
  },
  "transitions": {
-  "weights": {"cut": 0.62, "match": 0.08, "flash": 0.07, "zoom": 0.08, "ramp": 0.06, "burn": 0.04, "dissolve": 0.05},
-  "section_bias": {"chorus": {"cut": 1.2, "zoom": 1.6, "flash": 1.4, "dissolve": 0.3},
-                   "bridge": {"dissolve": 2.0, "burn": 1.6, "cut": 0.8},
-                   "intro": {"dissolve": 1.8, "flash": 0.3},
-                   "outro": {"dissolve": 2.0, "burn": 1.5, "zoom": 0.2}},
-  "max_run": {"cut": 4, "default": 1},
+  "weights": {
+   "cut": 0.76,
+   "match": 0.09,
+   "dissolve": 0.05,
+   "zoom": 0.035,
+   "ramp": 0.03,
+   "flash": 0.015,
+   "burn": 0.02
+  },
+  "section_bias": {
+   "chorus": {
+    "cut": 1.1,
+    "zoom": 1.5,
+    "flash": 1.5,
+    "dissolve": 0.3
+   },
+   "bridge": {
+    "dissolve": 2.0,
+    "burn": 1.6,
+    "cut": 0.9
+   },
+   "intro": {
+    "dissolve": 1.6,
+    "flash": 0.3
+   },
+   "outro": {
+    "dissolve": 2.0,
+    "burn": 1.5,
+    "zoom": 0.2
+   }
+  },
+  "max_run": {
+   "cut": 5,
+   "default": 1
+  },
   "no_three_in_row": true,
-  "durations_s": {"match": 0.13, "flash": 0.18, "zoom": 0.25, "burn": 0.45, "dissolve": 0.5, "ramp": 0.0}
+  "durations_s": {
+   "match": 0.0,
+   "flash": 0.12,
+   "zoom": 0.22,
+   "burn": 0.35,
+   "dissolve": 0.5,
+   "ramp": 0.0
+  },
+  "caps_per_150s": {
+   "match": 7,
+   "dissolve": 4,
+   "flash": 1,
+   "burn": 1,
+   "zoom": 2,
+   "ramp": 2
+  },
+  "flashy": [
+   "flash",
+   "burn",
+   "zoom",
+   "ramp"
+  ],
+  "flashy_max_per_150s": 4,
+  "flashy_min_gap_s": 18,
+  "same_effect_min_gap_s": 35,
+  "no_flashy_in_voice": true
  },
  "layouts": {
-  "portrait_photo": {"split2": 0.45, "split3": 0.2, "blur": 0.35},
-  "portrait_video": {"split2": 0.3, "blur": 0.7},
-  "landscape_photo": {"full": 1.0}
+  "portrait_photo": {
+   "split2": 0.45,
+   "split3": 0.2,
+   "blur": 0.35
+  },
+  "portrait_video": {
+   "split2": 0.3,
+   "blur": 0.7
+  },
+  "landscape_photo": {
+   "full": 1.0
+  },
+  "split3_max_per_film": 2
  },
  "repetition": {
   "window": 5,
-  "w_kind": 1.0, "w_layout": 0.8, "w_transition": 1.2, "w_length": 0.9, "w_motion": 0.5,
+  "w_kind": 1.0,
+  "w_layout": 0.8,
+  "w_transition": 1.2,
+  "w_length": 0.9,
+  "w_motion": 0.5,
   "length_same_tol": 0.12,
-  "max_penalty_accept": 3.2
+  "max_penalty_accept": 3.2,
+  "same_length_run_max": 3,
+  "same_layout_run_max": 2,
+  "same_event_run_max": 3,
+  "event_gap_min": 30,
+  "same_face_run_max": 3,
+  "run_penalty": 2.0,
+  "video_item_max_uses": 1,
+  "long_video_s": 60,
+  "long_video_max_uses": 2,
+  "video_only_item_max_uses": 3
  },
- "kenburns": {"zoom": [1.04, 1.16], "pan": 0.06, "punch_zoom": 1.14},
+ "kenburns": {
+  "motion_weights": {
+   "still": 0.35,
+   "zin": 0.2,
+   "zout": 0.1,
+   "pan_l": 0.04,
+   "pan_r": 0.04,
+   "rise": 0.03
+  },
+  "zin": [
+   1.0,
+   1.06
+  ],
+  "zout": [
+   1.07,
+   1.0
+  ],
+  "pan": [
+   0.03,
+   0.06
+  ],
+  "pan_zoom": 1.08,
+  "group_still_boost": 2.0,
+  "same_move_run_max": 2,
+  "punch_zoom": 1.12,
+  "zoom": [
+   1.04,
+   1.16
+  ]
+ },
  "sound": {
-  "voice_music_db": -18, "voice_music_off_ratio": 0.6, "voice_orig_db": 0,
-  "ambient_orig_db": -20, "loud_orig_db": -14, "quiet_orig_db": -30,
-  "duck_fade_ms": 400, "music_db": -3, "end_fade_s": 4.0, "lufs": -16, "true_peak": -1.5
+  "_note": "duck: 분석 구간 소리 → 음악 감쇠(dB, null=끔)·원음(dB)·내리기/복귀 대기/올리기(ms). 아스트라 2.2절 표.",
+  "duck": {
+   "voice_main": {
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "voice_short": {
+    "music_db": -18,
+    "orig_db": 0,
+    "down_ms": 120,
+    "hold_ms": 450,
+    "up_ms": 900
+   },
+   "laugh": {
+    "music_db": -13,
+    "orig_db": -2,
+    "down_ms": 150,
+    "hold_ms": 350,
+    "up_ms": 700
+   },
+   "loud": {
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "ambient": {
+    "music_db": -5,
+    "orig_db": -16,
+    "down_ms": 200,
+    "hold_ms": 200,
+    "up_ms": 500
+   },
+   "quiet": {
+    "music_db": 0,
+    "orig_db": -30,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   }
+  },
+  "voice_music_off_ratio": 0.6,
+  "video_only_voice_off_ratio": 0.35,
+  "video_only_music_db": -6,
+  "keep_low_gap_s": 0.8,
+  "voice_music_db": -18,
+  "voice_orig_db": 0,
+  "ambient_orig_db": -16,
+  "loud_orig_db": -8,
+  "quiet_orig_db": -30,
+  "duck_fade_ms": 400,
+  "music_db": -3,
+  "end_fade_s": 4.0,
+  "lufs": -16,
+  "true_peak": -1.5,
+  "music_off_max_share": 0.35,
+  "video_only_music_off_max_share": 0.6
  },
- "captions": {"chapter_every_sections": 1, "max_chars": 18, "hold_s": 2.4},
- "short": {"min_s": 20, "max_s": 40, "last_scene_bars": 1.5, "photo_bars": [0.5, 1], "video_s": [1.2, 3.0], "caption_scale": 1.6, "min_scenes": 10,
-           "transitions": {"cut": 0.7, "zoom": 0.12, "flash": 0.1, "match": 0.08}}
+ "captions": {
+  "chapter_every_sections": 1,
+  "max_chars": 22,
+  "hold_s": 3.0,
+  "title_s": [
+   2.0,
+   3.5
+  ],
+  "copy_per_150s": [
+   3,
+   5
+  ],
+  "date_style": "year_season"
+ },
+ "history": {
+  "recent_films": 8,
+  "exclude_assets_films": 4,
+  "song_reuse": false,
+  "song_reuse_fallback": true,
+  "avoid_same_open_and_end": true
+ },
+ "short": {
+  "min_s": 20,
+  "max_s": 40,
+  "target_s": 30,
+  "last_scene_bars": 1.5,
+  "photo_bars": [
+   1,
+   2
+  ],
+  "video_s": [
+   2.0,
+   6.0
+  ],
+  "caption_scale": 1.6,
+  "min_scenes": 8,
+  "caption_max": 2,
+  "flashy_max": 1,
+  "transitions": {
+   "cut": 0.82,
+   "match": 0.1,
+   "zoom": 0.05,
+   "flash": 0.03
+  }
+ },
+ "short_json": {
+  "min_photos": 24,
+  "photo_s": [
+   2.5,
+   4.5
+  ]
+ }
 }

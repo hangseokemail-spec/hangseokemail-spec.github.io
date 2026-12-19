@@ -1,0 +1,216 @@
+{
+ "kind": "short",
+ "ok": true,
+ "title": "어느새 이렇게 오래",
+ "theme": "time",
+ "concept": "매일 보던 얼굴이었는데, 지난 시간을 한꺼번에 보니 참 많이 달라졌다.",
+ "story": {
+  "id": "then_now",
+  "name": "그때와 지금",
+  "acts": [
+   {
+    "id": "a1",
+    "name": "지금의 얼굴",
+    "role": "발단"
+   },
+   {
+    "id": "a2",
+    "name": "그때",
+    "role": "전개"
+   },
+   {
+    "id": "a3",
+    "name": "나란히",
+    "role": "절정"
+   },
+   {
+    "id": "a4",
+    "name": "다시 지금으로",
+    "role": "여운"
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "p34",
+   "cap": "어느새 이렇게 오래",
+   "act": "a1",
+   "dur": 3.6
+  },
+  {
+   "id": "p22",
+   "cap": null,
+   "act": "a1",
+   "dur": 3.6
+  },
+  {
+   "id": "p29",
+   "cap": null,
+   "act": "a1",
+   "dur": 3.6
+  },
+  {
+   "id": "p11",
+   "cap": null,
+   "act": "a1",
+   "dur": 3.6
+  },
+  {
+   "id": "p35",
+   "cap": null,
+   "act": "a1",
+   "dur": 3.6
+  },
+  {
+   "id": "p23",
+   "cap": null,
+   "act": "a1",
+   "dur": 4.5
+  },
+  {
+   "id": "p00",
+   "cap": "그때는 매일 보던 얼굴인데",
+   "act": "a2",
+   "dur": 3.6
+  },
+  {
+   "id": "p12",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.12
+  },
+  {
+   "id": "p06",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.6
+  },
+  {
+   "id": "p30",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.6
+  },
+  {
+   "id": "p18",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.34
+  },
+  {
+   "id": "p37",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.6
+  },
+  {
+   "id": "p01",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.6
+  },
+  {
+   "id": "p25",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.6
+  },
+  {
+   "id": "p13",
+   "cap": null,
+   "act": "a2",
+   "dur": 3.22
+  },
+  {
+   "id": "p07",
+   "cap": null,
+   "act": "a2",
+   "dur": 4.5
+  },
+  {
+   "id": "p14",
+   "cap": "같은 계절이 또 왔다",
+   "act": "a3",
+   "dur": 3.17
+  },
+  {
+   "id": "p38",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.29
+  },
+  {
+   "id": "p02",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.13
+  },
+  {
+   "id": "p26",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.6
+  },
+  {
+   "id": "p21",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.6
+  },
+  {
+   "id": "p15",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.6
+  },
+  {
+   "id": "p39",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.6
+  },
+  {
+   "id": "p03",
+   "cap": null,
+   "act": "a3",
+   "dur": 3.13
+  },
+  {
+   "id": "p27",
+   "cap": null,
+   "act": "a3",
+   "dur": 4.5
+  },
+  {
+   "id": "p19",
+   "cap": null,
+   "act": "a4",
+   "dur": 3.12
+  },
+  {
+   "id": "p28",
+   "cap": null,
+   "act": "a4",
+   "dur": 3.13
+  },
+  {
+   "id": "p16",
+   "cap": null,
+   "act": "a4",
+   "dur": 3.19
+  },
+  {
+   "id": "p04",
+   "cap": null,
+   "act": "a4",
+   "dur": 3.14
+  },
+  {
+   "id": "p10",
+   "cap": "그때도 우리는 이렇게 웃었다.",
+   "act": "a4",
+   "dur": 4.5
+  }
+ ],
+ "made": "2026-12-19T22:23:52+09:00"
+}

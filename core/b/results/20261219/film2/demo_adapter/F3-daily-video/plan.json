@@ -1,0 +1,1160 @@
+{
+ "concept": "나중에 가장 그리워질 순간이 어쩌면 이런 평범한 하루일지도 모른다.",
+ "story": {
+  "id": "day_arc",
+  "name": "하루의 기승전결",
+  "acts": [
+   {
+    "id": "a1",
+    "name": "평범한 아침",
+    "role": "발단",
+    "t0": 7.0,
+    "t1": 46.2,
+    "scenes": 6
+   },
+   {
+    "id": "a2",
+    "name": "일이 벌어짐",
+    "role": "전개",
+    "t0": 46.2,
+    "t1": 106.2,
+    "scenes": 9
+   },
+   {
+    "id": "a3",
+    "name": "가장 크게 웃은 순간",
+    "role": "절정",
+    "t0": 106.2,
+    "t1": 154.66,
+    "scenes": 7
+   },
+   {
+    "id": "a4",
+    "name": "그날 밤",
+    "role": "여운",
+    "t0": 154.66,
+    "t1": 186.52,
+    "scenes": 1
+   }
+  ]
+ },
+ "film": "F3-daily-video",
+ "mode": "video_only",
+ "theme": "daily",
+ "theme_name": "일상",
+ "look": "documentary",
+ "title": "별일 없는 날",
+ "grade": "eq=saturation=0.95:contrast=1.08",
+ "font": "sans",
+ "letterbox": false,
+ "grammar": "2026-12-19-astra1",
+ "stories": "2026-12-19-astra1",
+ "seed": 11,
+ "short": false,
+ "music_brief": {
+  "mood": "포근하고 담담함",
+  "bpm": [
+   76,
+   98
+  ],
+  "instruments": "드럼이 약하고 여백이 많은 연주곡, 로파이·재즈 기타",
+  "vocal": "없음(연주곡)",
+  "shape": "생활 소리 위로 조용히 → 낮에 조금 밝아짐 → 저녁엔 다시 작게",
+  "acts": [
+   {
+    "name": "평범한 아침",
+    "role": "발단",
+    "energy": 0.35,
+    "t0": 0.0,
+    "t1": 39.195
+   },
+   {
+    "name": "일이 벌어짐",
+    "role": "전개",
+    "energy": 0.6,
+    "t0": 39.195,
+    "t1": 99.196
+   },
+   {
+    "name": "가장 크게 웃은 순간",
+    "role": "절정",
+    "energy": 0.9,
+    "t0": 99.196,
+    "t1": 147.656
+   },
+   {
+    "name": "그날 밤",
+    "role": "여운",
+    "energy": 0.3,
+    "t0": 147.656,
+    "t1": 179.522
+   }
+  ],
+  "length_s": [
+   179,
+   199
+  ],
+  "prompt": "일상 — 나중에 가장 그리워질 순간이 어쩌면 이런 평범한 하루일지도 모른다. 포근하고 담담함, 76~98 BPM, 드럼이 약하고 여백이 많은 연주곡, 로파이·재즈 기타, 보컬: 없음(연주곡). 흐름: 평범한 아침(약) → 일이 벌어짐(중) → 가장 크게 웃은 순간(강) → 그날 밤(약). 아이 목소리가 들어갈 자리를 비워 두는 여백 있는 편곡, 매번 새 곡."
+ },
+ "song": {
+  "name": "song_a.mp3",
+  "id": "01fda3a90bd1",
+  "reused": false,
+  "sequence": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "start_section": 0,
+  "start_s": 0.0
+ },
+ "music_offset": 7.0,
+ "duration": 162.733,
+ "scope": "given",
+ "ok": true,
+ "reason": null,
+ "opening": "voice",
+ "ending": "video/voice",
+ "stats": {
+  "scenes": 24,
+  "photo_share": 0.0,
+  "photo_time_share": 0.0,
+  "target_photo_time_share": 0.0,
+  "layouts": {
+   "video/blur": 12,
+   "video/split2": 2,
+   "video/full": 10
+  },
+  "transitions": {
+   "cut": 16,
+   "flash": 1,
+   "dissolve": 2,
+   "zoom": 1,
+   "match": 3,
+   "ramp": 1
+  },
+  "cut_share": 0.67,
+  "flashy": 3,
+  "sub1s": 0,
+  "still_photos": 0,
+  "captions": 4,
+  "music_off_s": 110.3,
+  "rep_mean": 3.114,
+  "rep_max": 5.717,
+  "max_same_transition_run": 5
+ },
+ "scenes": [
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x00.mp4"
+   ],
+   "ids": [
+    "x00"
+   ],
+   "ss": [
+    3.5
+   ],
+   "hdr": false,
+   "t0": 0.0,
+   "t1": 7.0,
+   "dur": 7.0,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": true,
+   "caption": null,
+   "act": "cold",
+   "i": 0
+  },
+  {
+   "kind": "video",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x02.mp4",
+    "/tmp/f2/album/film/media/F3-daily-video/v02.mp4"
+   ],
+   "ids": [
+    "x02",
+    "v02"
+   ],
+   "ss": [
+    3.2,
+    0.0
+   ],
+   "hdr": false,
+   "t0": 7.0,
+   "t1": 11.6,
+   "dur": 4.6,
+   "section": "intro",
+   "transition": {
+    "type": "flash",
+    "d": 0.12
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "still",
+   "sound": {
+    "mode": "quiet",
+    "key": "quiet",
+    "music_db": -6,
+    "orig_db": -12,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": "별일 없는 날",
+   "rep": 0.6,
+   "act": "a1",
+   "i": 1
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x01.mp4"
+   ],
+   "ids": [
+    "x01"
+   ],
+   "ss": [
+    0.55
+   ],
+   "hdr": false,
+   "t0": 11.6,
+   "t1": 18.5,
+   "dur": 6.9,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.696,
+   "act": "a1",
+   "i": 2
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x06.mp4"
+   ],
+   "ids": [
+    "x06"
+   ],
+   "ss": [
+    3.65
+   ],
+   "hdr": false,
+   "t0": 18.5,
+   "t1": 27.7333,
+   "dur": 9.2333,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.866,
+   "act": "a1",
+   "i": 3
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v02.mp4"
+   ],
+   "ids": [
+    "v02"
+   ],
+   "ss": [
+    16.533
+   ],
+   "hdr": false,
+   "t0": 27.7333,
+   "t1": 31.2,
+   "dur": 3.4667,
+   "section": "verse",
+   "transition": {
+    "type": "dissolve",
+    "d": 0.5
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.814,
+   "act": "a1",
+   "i": 4
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v03.mp4"
+   ],
+   "ids": [
+    "v03"
+   ],
+   "ss": [
+    2.533
+   ],
+   "hdr": false,
+   "t0": 31.2,
+   "t1": 38.1333,
+   "dur": 6.9333,
+   "section": "verse",
+   "transition": {
+    "type": "zoom",
+    "d": 0.22
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": true,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "ambient",
+    "key": "ambient",
+    "music_db": -6,
+    "orig_db": -12,
+    "down_ms": 200,
+    "hold_ms": 200,
+    "up_ms": 500
+   },
+   "seg_sound": "ambient",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.345,
+   "act": "a1",
+   "i": 5
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v02.mp4"
+   ],
+   "ids": [
+    "v02"
+   ],
+   "ss": [
+    8.65
+   ],
+   "hdr": false,
+   "t0": 38.1333,
+   "t1": 47.3667,
+   "dur": 9.2333,
+   "section": "verse",
+   "transition": {
+    "type": "match",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.582,
+   "act": "a1",
+   "i": 6
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x08.mp4"
+   ],
+   "ids": [
+    "x08"
+   ],
+   "ss": [
+    2.15
+   ],
+   "hdr": false,
+   "t0": 47.3667,
+   "t1": 53.7,
+   "dur": 6.3333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": "이 목소리를 오래 기억하고 싶다",
+   "rep": 3.458,
+   "act": "a2",
+   "i": 7
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x06.mp4"
+   ],
+   "ids": [
+    "x06"
+   ],
+   "ss": [
+    11.533
+   ],
+   "hdr": false,
+   "t0": 53.7,
+   "t1": 57.1667,
+   "dur": 3.4667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.471,
+   "act": "a2",
+   "i": 8
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x08.mp4"
+   ],
+   "ids": [
+    "x08"
+   ],
+   "ss": [
+    7.65
+   ],
+   "hdr": false,
+   "t0": 57.1667,
+   "t1": 66.4,
+   "dur": 9.2333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.428,
+   "act": "a2",
+   "i": 9
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x09.mp4"
+   ],
+   "ids": [
+    "x09"
+   ],
+   "ss": [
+    1.05
+   ],
+   "hdr": false,
+   "t0": 66.4,
+   "t1": 73.3,
+   "dur": 6.9,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 4.085,
+   "act": "a2",
+   "i": 10
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x10.mp4"
+   ],
+   "ids": [
+    "x10"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 73.3,
+   "t1": 77.3333,
+   "dur": 4.0333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 5.717,
+   "act": "a2",
+   "i": 11
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v04.mp4"
+   ],
+   "ids": [
+    "v04"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 77.3333,
+   "t1": 86.6,
+   "dur": 9.2667,
+   "section": "chorus",
+   "transition": {
+    "type": "match",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.742,
+   "act": "a2",
+   "i": 12
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x00.mp4"
+   ],
+   "ids": [
+    "x00"
+   ],
+   "ss": [
+    11.65
+   ],
+   "hdr": false,
+   "t0": 86.6,
+   "t1": 92.9333,
+   "dur": 6.3333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.3,
+   "act": "a2",
+   "i": 13
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v06.mp4"
+   ],
+   "ids": [
+    "v06"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 92.9333,
+   "t1": 102.1667,
+   "dur": 9.2333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.815,
+   "act": "a2",
+   "i": 14
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v08.mp4"
+   ],
+   "ids": [
+    "v08"
+   ],
+   "ss": [
+    0.533
+   ],
+   "hdr": false,
+   "t0": 102.1667,
+   "t1": 109.1,
+   "dur": 6.9333,
+   "section": "verse",
+   "transition": {
+    "type": "ramp",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": {
+    "slow_from": 0.6,
+    "factor": 0.5
+   },
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "music"
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.752,
+   "act": "a2",
+   "i": 15
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x05.mp4"
+   ],
+   "ids": [
+    "x05"
+   ],
+   "ss": [
+    2.7
+   ],
+   "hdr": false,
+   "t0": 109.1,
+   "t1": 113.7,
+   "dur": 4.6,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": "집으로 돌아오는 길",
+   "rep": 3.518,
+   "act": "a3",
+   "i": 16
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x01.mp4"
+   ],
+   "ids": [
+    "x01"
+   ],
+   "ss": [
+    9.2
+   ],
+   "hdr": false,
+   "t0": 113.7,
+   "t1": 118.3,
+   "dur": 4.6,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.396,
+   "act": "a3",
+   "i": 17
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v00.mp4"
+   ],
+   "ids": [
+    "v00"
+   ],
+   "ss": [
+    2.65
+   ],
+   "hdr": false,
+   "t0": 118.3,
+   "t1": 127.5333,
+   "dur": 9.2333,
+   "section": "bridge",
+   "transition": {
+    "type": "match",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.776,
+   "act": "a3",
+   "i": 18
+  },
+  {
+   "kind": "video",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x05.mp4",
+    "/tmp/f2/album/film/media/F3-daily-video/v07.mp4"
+   ],
+   "ids": [
+    "x05",
+    "v07"
+   ],
+   "ss": [
+    9.967,
+    0.0
+   ],
+   "hdr": false,
+   "t0": 127.5333,
+   "t1": 131.6,
+   "dur": 4.0667,
+   "section": "bridge",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.402,
+   "act": "a3",
+   "i": 19
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v06.mp4"
+   ],
+   "ids": [
+    "v06"
+   ],
+   "ss": [
+    8.15
+   ],
+   "hdr": false,
+   "t0": 131.6,
+   "t1": 137.9333,
+   "dur": 6.3333,
+   "section": "bridge",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.652,
+   "act": "a3",
+   "i": 20
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x04.mp4"
+   ],
+   "ids": [
+    "x04"
+   ],
+   "ss": [
+    2.767
+   ],
+   "hdr": false,
+   "t0": 137.9333,
+   "t1": 147.1667,
+   "dur": 9.2333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.381,
+   "act": "a3",
+   "i": 21
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/v01.mp4"
+   ],
+   "ids": [
+    "v01"
+   ],
+   "ss": [
+    0.55
+   ],
+   "hdr": false,
+   "t0": 147.1667,
+   "t1": 154.0667,
+   "dur": 6.9,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "quiet",
+    "key": "quiet",
+    "music_db": -6,
+    "orig_db": -12,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.287,
+   "act": "a3",
+   "i": 22
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F3-daily-video/x00.mp4"
+   ],
+   "ids": [
+    "x00"
+   ],
+   "ss": [
+    3.15
+   ],
+   "hdr": false,
+   "t0": 154.0667,
+   "t1": 162.7333,
+   "dur": 8.6667,
+   "section": "outro",
+   "transition": {
+    "type": "dissolve",
+    "d": 0.5
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": "오늘도 이렇게 하루가 갔다.",
+   "act": "a4",
+   "rep": 3.645,
+   "i": 23
+  }
+ ],
+ "target_tries": [
+  {
+   "target": 165.0,
+   "scenes": 23,
+   "duration": 154.067,
+   "ok": false
+  },
+  {
+   "target": 186.5,
+   "scenes": 24,
+   "duration": 162.733,
+   "ok": true
+  }
+ ],
+ "material": {
+  "scope": "given",
+  "tried": [],
+  "excluded_recent": 0
+ }
+}

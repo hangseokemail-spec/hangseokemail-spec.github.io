@@ -1,0 +1,82 @@
+{
+ "started": "2026-12-19T22:16:05+09:00",
+ "phases": {
+  "gather_s": 0.0,
+  "prepare_s": 0.0,
+  "plan_s": 1.6,
+  "extract_used_s": 1.6,
+  "render_s": 185.8
+ },
+ "index": {
+  "kept": 50,
+  "dropped": {
+   "skip": 3,
+   "family": 2,
+   "score": 7,
+   "bad": 0
+  },
+  "photos": 29,
+  "videos": 21
+ },
+ "album_hook": "album-code 없음(기본 고르기)",
+ "pool": {
+  "why": "함께 나온 사진 + 영상",
+  "photos": 16,
+  "videos": 21
+ },
+ "extracted": {
+  "files": 37,
+  "mb": 225.4
+ },
+ "ok": true,
+ "out": "/tmp/f2/album/www/films/w/F2-joy.mp4",
+ "scenes_json": "/tmp/f2/album/www/films/w/F2-joy.mp4.json",
+ "film": "F2-joy",
+ "mode": "photo_mix",
+ "theme": "joy",
+ "story": "laughter_spreads",
+ "look": "pop_energy",
+ "concept": "한 사람이 웃기 시작하면 어느새 온 가족이 따라 웃게 된다.",
+ "duration": 150.7,
+ "stats": {
+  "scenes": 32,
+  "photo_share": 0.38,
+  "photo_time_share": 0.21,
+  "target_photo_time_share": 0.3,
+  "layouts": {
+   "video/blur": 10,
+   "photo/split2": 5,
+   "video/full": 9,
+   "photo/full": 5,
+   "photo/blur": 2,
+   "video/split2": 1
+  },
+  "transitions": {
+   "cut": 26,
+   "flash": 1,
+   "match": 2,
+   "zoom": 1,
+   "dissolve": 2
+  },
+  "cut_share": 0.81,
+  "flashy": 2,
+  "sub1s": 2,
+  "still_photos": 3,
+  "captions": 4,
+  "music_off_s": 59.6,
+  "rep_mean": 1.916,
+  "rep_max": 4.311,
+  "max_same_transition_run": 5
+ },
+ "contact": "/tmp/f2/album/film/F2-joy/contact.png",
+ "sound": "/tmp/f2/album/film/F2-joy/sound.png",
+ "peak_rss_mb_self": 274.8,
+ "peak_rss_mb_child_max": 336.0,
+ "night": {
+  "measured_clips": 22,
+  "cost_s_per_clip_s": 0.056,
+  "clips_per_night_at_avg_30s": 10694,
+  "clips_per_night_at_avg_60s": 5347
+ },
+ "wall_s": 189.1
+}

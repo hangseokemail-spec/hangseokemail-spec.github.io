@@ -1,0 +1,1494 @@
+{
+ "concept": "한 사람이 웃기 시작하면 어느새 온 가족이 따라 웃게 된다.",
+ "story": {
+  "id": "laughter_spreads",
+  "name": "웃음이 번진다",
+  "acts": [
+   {
+    "id": "a1",
+    "name": "웃기 직전",
+    "role": "발단",
+    "t0": 7.0,
+    "t1": 38.44,
+    "scenes": 11
+   },
+   {
+    "id": "a2",
+    "name": "옆 사람에게 번짐",
+    "role": "전개",
+    "t0": 38.44,
+    "t1": 81.72,
+    "scenes": 9
+   },
+   {
+    "id": "a3",
+    "name": "온 가족이 웃음",
+    "role": "절정",
+    "t0": 81.72,
+    "t1": 124.99,
+    "scenes": 8
+   },
+   {
+    "id": "a4",
+    "name": "조용해진 얼굴",
+    "role": "여운",
+    "t0": 124.99,
+    "t1": 153.9,
+    "scenes": 3
+   }
+  ]
+ },
+ "film": "F2-joy",
+ "mode": "photo_mix",
+ "theme": "joy",
+ "theme_name": "기쁨",
+ "look": "pop_energy",
+ "title": "누가 먼저 웃었더라",
+ "grade": "eq=saturation=1.22:contrast=1.06:brightness=0.01",
+ "font": "sans",
+ "letterbox": false,
+ "grammar": "2026-12-19-astra1",
+ "stories": "2026-12-19-astra1",
+ "seed": 7,
+ "short": false,
+ "music_brief": {
+  "mood": "경쾌하고 장난스러움",
+  "bpm": [
+   108,
+   128
+  ],
+  "instruments": "경쾌한 어쿠스틱 팝, 가벼운 드럼과 베이스, 손뼉",
+  "vocal": "없음(연주곡) — 아이 웃음이 보컬 자리",
+  "shape": "가볍게 시작 → 악기가 늘어남 → 후렴에서 가장 신남 → 악기가 빠지고 웃음이 남음",
+  "acts": [
+   {
+    "name": "웃기 직전",
+    "role": "발단",
+    "energy": 0.45,
+    "t0": 0.0,
+    "t1": 31.44
+   },
+   {
+    "name": "옆 사람에게 번짐",
+    "role": "전개",
+    "energy": 0.65,
+    "t0": 31.44,
+    "t1": 74.722
+   },
+   {
+    "name": "온 가족이 웃음",
+    "role": "절정",
+    "energy": 1.0,
+    "t0": 74.722,
+    "t1": 117.992
+   },
+   {
+    "name": "조용해진 얼굴",
+    "role": "여운",
+    "energy": 0.3,
+    "t0": 117.992,
+    "t1": 146.9
+   }
+  ],
+  "length_s": [
+   146,
+   166
+  ],
+  "prompt": "기쁨 — 한 사람이 웃기 시작하면 어느새 온 가족이 따라 웃게 된다. 경쾌하고 장난스러움, 108~128 BPM, 경쾌한 어쿠스틱 팝, 가벼운 드럼과 베이스, 손뼉, 보컬: 없음(연주곡) — 아이 웃음이 보컬 자리. 흐름: 웃기 직전(중) → 옆 사람에게 번짐(중) → 온 가족이 웃음(강) → 조용해진 얼굴(약). 아이 목소리가 들어갈 자리를 비워 두는 여백 있는 편곡, 매번 새 곡."
+ },
+ "song": {
+  "name": "song_b.mp3",
+  "id": "d4501abc28d6",
+  "reused": false,
+  "sequence": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   1,
+   2,
+   3,
+   4,
+   2
+  ],
+  "start_section": 0,
+  "start_s": 0.0
+ },
+ "music_offset": 7.0,
+ "duration": 150.7,
+ "scope": "given",
+ "ok": true,
+ "reason": null,
+ "opening": "voice",
+ "ending": "photo/zout",
+ "stats": {
+  "scenes": 32,
+  "photo_share": 0.38,
+  "photo_time_share": 0.21,
+  "target_photo_time_share": 0.3,
+  "layouts": {
+   "video/blur": 10,
+   "photo/split2": 5,
+   "video/full": 9,
+   "photo/full": 5,
+   "photo/blur": 2,
+   "video/split2": 1
+  },
+  "transitions": {
+   "cut": 26,
+   "flash": 1,
+   "match": 2,
+   "zoom": 1,
+   "dissolve": 2
+  },
+  "cut_share": 0.81,
+  "flashy": 2,
+  "sub1s": 2,
+  "still_photos": 3,
+  "captions": 4,
+  "music_off_s": 59.6,
+  "rep_mean": 1.916,
+  "rep_max": 4.311,
+  "max_same_transition_run": 5
+ },
+ "scenes": [
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v09.mp4"
+   ],
+   "ids": [
+    "v09"
+   ],
+   "ss": [
+    15.5
+   ],
+   "hdr": false,
+   "t0": 0.0,
+   "t1": 7.0,
+   "dur": 7.0,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": true,
+   "caption": null,
+   "act": "cold",
+   "i": 0
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p35.jpg",
+    "/tmp/f2/album/film/media/F2-joy/p34.jpg"
+   ],
+   "ids": [
+    "p35",
+    "p34"
+   ],
+   "t0": 7.0,
+   "t1": 10.9,
+   "dur": 3.9,
+   "section": "intro",
+   "transition": {
+    "type": "flash",
+    "d": 0.12
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.513,
+     0.499
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "누가 먼저 웃었더라",
+   "rep": 0.0,
+   "act": "a1",
+   "i": 1
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x00.mp4"
+   ],
+   "ids": [
+    "x00"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 10.9,
+   "t1": 15.3333,
+   "dur": 4.4333,
+   "section": "intro",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_short",
+    "music_db": -18,
+    "orig_db": 0,
+    "down_ms": 120,
+    "hold_ms": 450,
+    "up_ms": 900
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.046,
+   "act": "a1",
+   "i": 2
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x07.mp4"
+   ],
+   "ids": [
+    "x07"
+   ],
+   "ss": [
+    1.067
+   ],
+   "hdr": false,
+   "t0": 15.3333,
+   "t1": 22.2,
+   "dur": 6.8667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "quiet",
+    "key": "quiet",
+    "music_db": 0,
+    "orig_db": -30,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.653,
+   "act": "a1",
+   "i": 3
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p01.jpg",
+    "/tmp/f2/album/film/media/F2-joy/p11.jpg"
+   ],
+   "ids": [
+    "p01",
+    "p11"
+   ],
+   "t0": 22.2,
+   "t1": 24.6667,
+   "dur": 2.4667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.0,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "still",
+   "move": "still",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 0.756,
+   "act": "a1",
+   "i": 4
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x11.mp4"
+   ],
+   "ids": [
+    "x11"
+   ],
+   "ss": [
+    6.15
+   ],
+   "hdr": false,
+   "t0": 24.6667,
+   "t1": 34.0,
+   "dur": 9.3333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.99,
+   "act": "a1",
+   "i": 5
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p00.jpg"
+   ],
+   "ids": [
+    "p00"
+   ],
+   "t0": 34.0,
+   "t1": 35.0,
+   "dur": 1.0,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.04,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": false,
+   "act": "a1",
+   "rep": 1.146,
+   "i": 6
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p30.jpg"
+   ],
+   "ids": [
+    "p30"
+   ],
+   "t0": 35.0,
+   "t1": 35.9667,
+   "dur": 0.9667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.04,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "act": "a1",
+   "rep": 0.0,
+   "i": 7
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p25.jpg"
+   ],
+   "ids": [
+    "p25"
+   ],
+   "t0": 35.9667,
+   "t1": 37.4667,
+   "dur": 1.5,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.04,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "act": "a1",
+   "rep": 0.0,
+   "i": 8
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p21.jpg"
+   ],
+   "ids": [
+    "p21"
+   ],
+   "t0": 37.4667,
+   "t1": 38.9333,
+   "dur": 1.4667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.04,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "act": "a1",
+   "rep": 0.0,
+   "i": 9
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p39.jpg"
+   ],
+   "ids": [
+    "p39"
+   ],
+   "t0": 38.9333,
+   "t1": 39.9,
+   "dur": 0.9667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.04,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "act": "a1",
+   "rep": 0.0,
+   "i": 10
+  },
+  {
+   "kind": "photo",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p27.jpg"
+   ],
+   "ids": [
+    "p27"
+   ],
+   "t0": 39.9,
+   "t1": 42.3667,
+   "dur": 2.4667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.04,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "montage": true,
+   "montage_inner": true,
+   "act": "a1",
+   "rep": 0.0,
+   "i": 11
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v02.mp4"
+   ],
+   "ids": [
+    "v02"
+   ],
+   "ss": [
+    16.533
+   ],
+   "hdr": false,
+   "t0": 42.3667,
+   "t1": 45.8333,
+   "dur": 3.4667,
+   "section": "chorus",
+   "transition": {
+    "type": "match",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": "웃음을 참아 보려고 했는데",
+   "rep": 0.336,
+   "act": "a2",
+   "i": 12
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x06.mp4"
+   ],
+   "ids": [
+    "x06"
+   ],
+   "ss": [
+    11.567
+   ],
+   "hdr": false,
+   "t0": 45.8333,
+   "t1": 49.2667,
+   "dur": 3.4333,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.884,
+   "act": "a2",
+   "i": 13
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p37.jpg",
+    "/tmp/f2/album/film/media/F2-joy/p29.jpg"
+   ],
+   "ids": [
+    "p37",
+    "p29"
+   ],
+   "t0": 49.2667,
+   "t1": 52.2,
+   "dur": 2.9333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.0,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "still",
+   "move": "still",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 0.99,
+   "act": "a2",
+   "i": 14
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v00.mp4"
+   ],
+   "ids": [
+    "v00"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 52.2,
+   "t1": 55.6667,
+   "dur": 3.4667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.616,
+   "act": "a2",
+   "i": 15
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x03.mp4"
+   ],
+   "ids": [
+    "x03"
+   ],
+   "ss": [
+    10.15
+   ],
+   "hdr": false,
+   "t0": 55.6667,
+   "t1": 65.0,
+   "dur": 9.3333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.647,
+   "act": "a2",
+   "i": 16
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p26.jpg",
+    "/tmp/f2/album/film/media/F2-joy/p06.jpg"
+   ],
+   "ids": [
+    "p26",
+    "p06"
+   ],
+   "t0": 65.0,
+   "t1": 67.9667,
+   "dur": 2.9667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.0,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "still",
+   "move": "still",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": null,
+   "rep": 1.134,
+   "act": "a2",
+   "i": 17
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x04.mp4"
+   ],
+   "ids": [
+    "x04"
+   ],
+   "ss": [
+    1.15
+   ],
+   "hdr": false,
+   "t0": 67.9667,
+   "t1": 71.4,
+   "dur": 3.4333,
+   "section": "chorus",
+   "transition": {
+    "type": "match",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.397,
+   "act": "a2",
+   "i": 18
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x08.mp4"
+   ],
+   "ids": [
+    "x08"
+   ],
+   "ss": [
+    2.15
+   ],
+   "hdr": false,
+   "t0": 71.4,
+   "t1": 77.8,
+   "dur": 6.4,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.791,
+   "act": "a2",
+   "i": 19
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x10.mp4"
+   ],
+   "ids": [
+    "x10"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 77.8,
+   "t1": 82.2,
+   "dur": 4.4,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.656,
+   "act": "a2",
+   "i": 20
+  },
+  {
+   "kind": "photo",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p22.jpg",
+    "/tmp/f2/album/film/media/F2-joy/p15.jpg"
+   ],
+   "ids": [
+    "p22",
+    "p15"
+   ],
+   "t0": 82.2,
+   "t1": 85.6667,
+   "dur": 3.4667,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "kb": {
+    "z0": 1.0,
+    "z1": 1.06,
+    "c0": [
+     0.5,
+     0.5
+    ],
+    "c1": [
+     0.519,
+     0.481
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zin",
+   "move": "zin",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "결국 다 같이 웃었다",
+   "rep": 0.972,
+   "act": "a3",
+   "i": 21
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v04.mp4"
+   ],
+   "ids": [
+    "v04"
+   ],
+   "ss": [
+    0.0
+   ],
+   "hdr": false,
+   "t0": 85.6667,
+   "t1": 95.0,
+   "dur": 9.3333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_main",
+    "music_db": null,
+    "orig_db": 0,
+    "down_ms": 240,
+    "hold_ms": 600,
+    "up_ms": 1200
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 1.607,
+   "act": "a3",
+   "i": 22
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v06.mp4"
+   ],
+   "ids": [
+    "v06"
+   ],
+   "ss": [
+    8.15
+   ],
+   "hdr": false,
+   "t0": 95.0,
+   "t1": 101.4,
+   "dur": 6.4,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "voice",
+    "key": "voice_short",
+    "music_db": -18,
+    "orig_db": 0,
+    "down_ms": 120,
+    "hold_ms": 450,
+    "up_ms": 900
+   },
+   "seg_sound": "voice",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.675,
+   "act": "a3",
+   "i": 23
+  },
+  {
+   "kind": "video",
+   "layout": "split2",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v08.mp4",
+    "/tmp/f2/album/film/media/F2-joy/v05.mov"
+   ],
+   "ids": [
+    "v08",
+    "v05"
+   ],
+   "ss": [
+    2.033,
+    0.0
+   ],
+   "hdr": false,
+   "t0": 101.4,
+   "t1": 105.3333,
+   "dur": 3.9333,
+   "section": "chorus",
+   "transition": {
+    "type": "zoom",
+    "d": 0.22
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": true,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.441,
+   "act": "a3",
+   "i": 24
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x09.mp4"
+   ],
+   "ids": [
+    "x09"
+   ],
+   "ss": [
+    1.067
+   ],
+   "hdr": false,
+   "t0": 105.3333,
+   "t1": 112.2,
+   "dur": 6.8667,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.017,
+   "act": "a3",
+   "i": 25
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x01.mp4"
+   ],
+   "ids": [
+    "x01"
+   ],
+   "ss": [
+    9.033
+   ],
+   "hdr": false,
+   "t0": 112.2,
+   "t1": 117.1333,
+   "dur": 4.9333,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "loud",
+    "key": "loud",
+    "music_db": -10,
+    "orig_db": -8,
+    "down_ms": 250,
+    "hold_ms": 400,
+    "up_ms": 800
+   },
+   "seg_sound": "loud",
+   "cold_open": false,
+   "caption": null,
+   "rep": 2.886,
+   "act": "a3",
+   "i": 26
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v07.mp4"
+   ],
+   "ids": [
+    "v07"
+   ],
+   "ss": [
+    0.05
+   ],
+   "hdr": false,
+   "t0": 117.1333,
+   "t1": 122.0333,
+   "dur": 4.9,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "quiet",
+    "key": "quiet",
+    "music_db": 0,
+    "orig_db": -30,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.147,
+   "act": "a3",
+   "i": 27
+  },
+  {
+   "kind": "video",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/x02.mp4"
+   ],
+   "ids": [
+    "x02"
+   ],
+   "ss": [
+    2.05
+   ],
+   "hdr": false,
+   "t0": 122.0333,
+   "t1": 128.9333,
+   "dur": 6.9,
+   "section": "verse",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "still",
+   "sound": {
+    "mode": "quiet",
+    "key": "quiet",
+    "music_db": 0,
+    "orig_db": -30,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.174,
+   "act": "a3",
+   "i": 28
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v03.mp4"
+   ],
+   "ids": [
+    "v03"
+   ],
+   "ss": [
+    2.567
+   ],
+   "hdr": false,
+   "t0": 128.9333,
+   "t1": 135.8,
+   "dur": 6.8667,
+   "section": "chorus",
+   "transition": {
+    "type": "dissolve",
+    "d": 0.5
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "mid",
+   "sound": {
+    "mode": "ambient",
+    "key": "ambient",
+    "music_db": -5,
+    "orig_db": -16,
+    "down_ms": 200,
+    "hold_ms": 200,
+    "up_ms": 500
+   },
+   "seg_sound": "ambient",
+   "cold_open": false,
+   "caption": null,
+   "rep": 3.829,
+   "act": "a4",
+   "i": 29
+  },
+  {
+   "kind": "video",
+   "layout": "full",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/v01.mp4"
+   ],
+   "ids": [
+    "v01"
+   ],
+   "ss": [
+    0.55
+   ],
+   "hdr": false,
+   "t0": 135.8,
+   "t1": 142.7,
+   "dur": 6.9,
+   "section": "chorus",
+   "transition": {
+    "type": "cut",
+    "d": 0.0
+   },
+   "speed": 1.0,
+   "ramp": null,
+   "punch": false,
+   "motion_cls": "busy",
+   "sound": {
+    "mode": "quiet",
+    "key": "quiet",
+    "music_db": 0,
+    "orig_db": -30,
+    "down_ms": 200,
+    "hold_ms": 0,
+    "up_ms": 500
+   },
+   "seg_sound": "quiet",
+   "cold_open": false,
+   "caption": null,
+   "rep": 4.311,
+   "act": "a4",
+   "i": 30
+  },
+  {
+   "kind": "photo",
+   "layout": "blur",
+   "src": [
+    "/tmp/f2/album/film/media/F2-joy/p01.jpg"
+   ],
+   "ids": [
+    "p01"
+   ],
+   "t0": 142.7,
+   "t1": 150.7,
+   "dur": 8.0,
+   "section": "outro",
+   "transition": {
+    "type": "dissolve",
+    "d": 0.5
+   },
+   "kb": {
+    "z0": 1.07,
+    "z1": 1.0,
+    "c0": [
+     0.509,
+     0.47
+    ],
+    "c1": [
+     0.5,
+     0.5
+    ]
+   },
+   "punch": false,
+   "motion_cls": "zout",
+   "move": "zout",
+   "sound": {
+    "mode": "music"
+   },
+   "caption": "뭐가 그렇게 웃겼을까.",
+   "act": "a4",
+   "rep": 1.62,
+   "i": 31
+  }
+ ],
+ "target_tries": [
+  {
+   "target": 153.9,
+   "scenes": 32,
+   "duration": 150.7,
+   "ok": true
+  }
+ ],
+ "material": {
+  "scope": "given",
+  "tried": [],
+  "excluded_recent": 0
+ }
+}

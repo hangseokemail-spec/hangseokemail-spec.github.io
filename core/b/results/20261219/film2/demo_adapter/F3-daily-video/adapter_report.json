@@ -1,0 +1,80 @@
+{
+ "started": "2026-12-19T22:27:37+09:00",
+ "phases": {
+  "gather_s": 0.0,
+  "prepare_s": 0.0,
+  "plan_s": 5.7,
+  "extract_used_s": 0.9,
+  "render_s": 204.3
+ },
+ "index": {
+  "kept": 51,
+  "dropped": {
+   "skip": 2,
+   "family": 2,
+   "score": 7,
+   "bad": 0
+  },
+  "photos": 29,
+  "videos": 22
+ },
+ "album_hook": "album-code 없음(기본 고르기)",
+ "pool": {
+  "why": "집 근처·위치 없는 평범한 날",
+  "photos": 24,
+  "videos": 17
+ },
+ "extracted": {
+  "files": 17,
+  "mb": 137.9
+ },
+ "ok": true,
+ "out": "/tmp/f2/album/www/films/w/F3-daily-video.mp4",
+ "scenes_json": "/tmp/f2/album/www/films/w/F3-daily-video.mp4.json",
+ "film": "F3-daily-video",
+ "mode": "video_only",
+ "theme": "daily",
+ "story": "day_arc",
+ "look": "documentary",
+ "concept": "나중에 가장 그리워질 순간이 어쩌면 이런 평범한 하루일지도 모른다.",
+ "duration": 162.733,
+ "stats": {
+  "scenes": 24,
+  "photo_share": 0.0,
+  "photo_time_share": 0.0,
+  "target_photo_time_share": 0.0,
+  "layouts": {
+   "video/blur": 12,
+   "video/split2": 2,
+   "video/full": 10
+  },
+  "transitions": {
+   "cut": 16,
+   "flash": 1,
+   "dissolve": 2,
+   "zoom": 1,
+   "match": 3,
+   "ramp": 1
+  },
+  "cut_share": 0.67,
+  "flashy": 3,
+  "sub1s": 0,
+  "still_photos": 0,
+  "captions": 4,
+  "music_off_s": 110.3,
+  "rep_mean": 3.114,
+  "rep_max": 5.717,
+  "max_same_transition_run": 5
+ },
+ "contact": "/tmp/f2/album/film/F3-daily-video/contact.png",
+ "sound": "/tmp/f2/album/film/F3-daily-video/sound.png",
+ "peak_rss_mb_self": 555.1,
+ "peak_rss_mb_child_max": 555.1,
+ "night": {
+  "measured_clips": 22,
+  "cost_s_per_clip_s": 0.056,
+  "clips_per_night_at_avg_30s": 10694,
+  "clips_per_night_at_avg_60s": 5347
+ },
+ "wall_s": 211.0
+}
