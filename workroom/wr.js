@@ -1211,22 +1211,27 @@ function clock() { $('#clock').textContent = new Intl.DateTimeFormat('ko-KR', { 
 let last = performance.now(), cardT = 0, tagT = 0, moving = false;
 /* 12/19 작업실 점검 ② ②: 거실 소파처럼 붙어 앉으면 이름표가 겹쳐 '아스트라 ᄏ로' 네온'처럼 읽힘 — 보이는 이름표끼리 겹치면 위아래로 비켜 놓음(충돌 검사) */
 function untangleTags() {
-  const T = [];
+  const T = [], R = ROOMS.map(r => r.el?.getBoundingClientRect()).filter(b => b && b.width);
   for (const c of Object.values(chars)) {
     if (c.el.hidden) continue;
     const t = c.el.querySelector('.tag');
     if (!t || !t.offsetWidth) continue;   // display:none(쉬는 중 이름표 숨김)은 빼고
-    const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0;
-    T.push({ t, k, x0: r.left, x1: r.right, y0: r.top - ty * k, y1: r.bottom - ty * k });
+    const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, ty = parseFloat(t.style.getPropertyValue('--ty')) || 0, tx = parseFloat(t.dataset.tx) || 0, b = c.el.getBoundingClientRect();
+    const fx = r.left - tx * k + r.width / 2, fy = b.bottom - b.height * .12;   // 발 자리 → 지금 선 방
+    T.push({ t, k, x0: r.left - tx * k, x1: r.right - tx * k, y0: r.top - ty * k, y1: r.bottom - ty * k, room: R.find(q => fx > q.left && fx < q.right && fy > q.top && fy < q.bottom) });
   }
   T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
-  const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })), hit = (a, d) => put.some(b => a.x0 < b.x1 - 1 && a.x1 > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
+  const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
+  // 12/20 dot 검토: 음악·영상실 뮤즈 이름표가 위 대기실에 걸려 그 방 사람처럼 보임 → 이름표는 선 방 안에서만 비켜 남(옆 → 아래 순서), 자리가 없을 때만 예전처럼 위로
+  const inR = (a, d, e) => !a.room || (a.y0 + d > a.room.top - 2 && a.x0 + e > a.room.left - 4 && a.x1 + e < a.room.right + 4);
   for (const a of T) {
-    const h = a.y1 - a.y0 + 1;
-    const d = [0, -h, -2 * h, h, -3 * h, 2 * h].find(v => !hit(a, v)) ?? 0;
-    put.push({ x0: a.x0, x1: a.x1, y0: a.y0 + d, y1: a.y1 + d });
-    const v = Math.round(d / a.k) + 'px';
+    const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
+    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h].flatMap(d => (d > 0 ? [-hw, hw] : [0, -w * .35, w * .35, -w * .7, w * .7]).map(e => [d, e])).sort((p, q) => cost(p) - cost(q));
+    const [d, e] = C.find(v => inR(a, ...v) && !hit(a, ...v)) || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || [0, 0];
+    put.push({ x0: a.x0 + e, x1: a.x1 + e, y0: a.y0 + d, y1: a.y1 + d });
+    const v = Math.round(d / a.k) + 'px', u = Math.round(e / a.k);
     if (a.t.style.getPropertyValue('--ty') !== v) a.t.style.setProperty('--ty', v);
+    if ((+a.t.dataset.tx || 0) !== u) { a.t.dataset.tx = u; a.t.style.translate = u ? u + 'px 0' : ''; }
   }
 }
 function loop(now) {
