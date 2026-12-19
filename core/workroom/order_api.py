@@ -7,7 +7,8 @@
   GET  /api/workroom/orders                         최근 명령 12개(상태: 접수 → 대장에게 전달 → 대장 깨움) + 프로젝트별 대장
   POST /api/workroom/lead {project, lead}           프로젝트 대장 정하기(자료 폴더 workroom/leads.json)
   GET  /api/workroom/state                          실행기 workroom-state가 만든 작업실 상태(자료 폴더 workroom/state.json)
-  POST /api/workroom/beat {who, phase, text, project?, kind?}  ★ 잠금 없음 — 어느 계정·세션이든 일 한 줄(12/18 석스님 "모든 계정의 모든 프로젝트가 다 보고")
+  POST /api/workroom/beat {who, phase, text, project?, kind?, by?, oid?}  ★ 잠금 없음 — 어느 계정·세션이든 일 한 줄(12/18 석스님 "모든 계정의 모든 프로젝트가 다 보고")
+       phase "order" = 석스님 지시를 받은 쪽이 남기는 지시 한 줄(캐릭터는 안 움직이고 '지시 흐름'에만, oid 없으면 만들어 돌려줌) · oid = 지시 번호(12/20, track.py)
        이름표(명부 id)·글자 수·키 모양 거르기·IP당 시간 60번. 자료 폴더 workroom/beats/beat-*.json에만, 화면엔 잠금 뒤에서만 보임.
 
 이 모듈은 자료 폴더(/srv/seoks/state/radar-data)에만 쓴다. 비공개 장부로 옮기고 대장을 깨우는 일은
@@ -20,6 +21,14 @@ import json
 import os
 import re
 import secrets
+
+try:   # 지시 흐름(지시 → 실행 → 결과, 12/20 track.py). 깨져도 나머지 화면은 그대로
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location('workroom_track', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'track.py'))
+    track = _ilu.module_from_spec(_sp)
+    _sp.loader.exec_module(track)
+except Exception:  # noqa: BLE001
+    track = None
 
 KST = dt.timezone(dt.timedelta(hours=9))
 ID_RE = re.compile(r'^[a-z][a-z0-9_]{0,23}$')
@@ -283,6 +292,7 @@ def overlay(L, st):
     st['base_updated'] = st.get('updated')
     st['updated'] = nowt.isoformat(timespec='seconds')
     st['live'] = True
+    st['flows'] = flows(L)
     return st
 
 
@@ -341,8 +351,8 @@ def beat(L, body, ip=''):
     ph = str(body.get('phase') or '').strip().lower()
     if who not in BEAT_IDS:
         raise Reject('모르는 이름표: ' + ' '.join(sorted(BEAT_IDS)) + ' 중 하나')
-    if ph not in BEAT_PH:
-        raise Reject('phase는 start·doing·done·wait')
+    if ph not in BEAT_PH and ph != 'order':
+        raise Reject('phase는 start·doing·done·wait·order')
     text = _clean(body.get('text'), 140)
     proj = _clean(body.get('project'), 40)
     res = _clean(body.get('result'), 300)
@@ -355,10 +365,18 @@ def beat(L, body, ip=''):
     if kind not in BEAT_KIND:   # 종류를 안 주면 할 일 글로 방을 고른다(12/18 석스님 "조사실·회의실·자료실로 실제로 가나?")
         kind = next((k for pat, k in BEAT_GUESS if re.search(pat, text + ' ' + proj, re.I)), 'code')
     sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[:12]
+    oid = track.clean_oid(body.get('oid')) if track else ''   # 12/20 지시 번호 — 지시·실행·결과를 한 흐름으로
+    if ph == 'order':
+        oid = oid or f'{now:%Y%m%d-%H%M%S}-{secrets.token_hex(2)}'
     model = _model(body.get('model'))
     auto = str(body.get('auto') or '').strip().lower() in ('1', 'true', 'yes')   # GET의 '0'·'false'는 아님
     slug = re.sub(r'[^0-9a-z가-힣]+', '-', proj.lower()).strip('-')[:24] or ('s-' + sid if sid else re.sub(r'[^0-9a-z가-힣]+', '-', text.lower()).strip('-')[:24]) or 'etc'
     d = _bdir(L)
+    if oid and track:
+        track.note(d, {k: v for k, v in {'oid': oid, 'who': who, 'step': ph, 'task': text, 'project': proj, 'result': res, 'asker': by, 'sid': sid[-8:],
+                                         'at': now.isoformat(timespec='seconds'), 'ttl_h': 2}.items() if v})
+    if ph == 'order':
+        return {'ok': True, 'who': who, 'oid': oid, 'project': proj or None, 'at': now.isoformat(timespec='seconds')}
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
     for f in names[:-80]:   # 오래된 것 정리
         try:
@@ -371,6 +389,8 @@ def beat(L, body, ip=''):
            'ttl_h': (0.5 if auto else 2) if ph != 'done' else 0.5, 'auto': auto, 'sid': sid}
     if by:
         rec['asker'] = by
+    if oid:
+        rec['oid'] = oid
     goal = re.sub(r'\s+', ' ', str(body.get('goal') or '')).strip()[:40]   # 목표 id나 새 목표 이름 — 윗줄·이름표 도형이 이걸로 맞춰짐(12/20)
     if goal:
         rec['goal'] = goal
@@ -387,7 +407,7 @@ def beat(L, body, ip=''):
                 except OSError:
                     pass
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
-    return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at']}
+    return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at'], **({'oid': oid} if oid else {})}
 
 
 def beat_check(L):
@@ -586,12 +606,30 @@ def _hub_live_beats():
                'src': '허브 한 줄(live/' + os.path.basename(f) + ')'}
         if d.get('asker'):
             rec['asker'] = str(d['asker'])[:40]
+        if d.get('oid'):
+            rec['oid'] = str(d['oid'])[:40]
         if d.get('goal'):
             rec['goal'] = str(d['goal'])[:40]
         if d.get('model'):
             rec['model'] = _model(d['model'])
         out.append(rec)
     return out
+
+
+_flow = {'t': 0, 'v': None}
+
+
+def flows(L):
+    """지시 흐름 — 15초 캐시(화면은 8초마다 물음). 잠금 뒤에서만 나간다(석스님 명령 글이 들어 있음)."""
+    import time
+    if track and (time.time() - _flow['t'] > 15 or _flow['v'] is None):
+        _flow['t'] = time.time()
+        try:
+            beats = [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats()
+            _flow['v'] = track.build(_HUB, L, beats)
+        except Exception as e:  # noqa: BLE001
+            _flow['v'] = {'rows': [], 'n': {}, 'error': type(e).__name__}
+    return _flow['v'] or {'rows': [], 'n': {}}
 
 
 def _beats_into(L, st, nowt):

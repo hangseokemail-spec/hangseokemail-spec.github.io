@@ -13,3 +13,9 @@
 - `idle_suggest.py` — 쉬는(rest·sleep, 깨우는 길 있는) 동료 × 남은 일(B 일감함 대기·일감 통로 결과 없는 req·전략실 안 읽은 편지·안 끝난 목표) × 주특기(명부 good + 사용 노트 표). 그록은 05~10시만, 네온은 동시 2건 미만·구독 길만, 뮤즈는 '급하지 않은 일만'. 순서 코드, 점수는 밖으로 안 냄.
 - build_state가 2분마다 같이 지어 `state.idle`(화면 오른쪽 숫자 칸 아래 초록 칸, 3줄·누르면 이유)과 `idle_suggest.json`(서버: 자료 폴더 `workroom/`, 손으로 돌리면 허브 `core/workroom/`)에 둔다. 클로드 A는 GET `/api/workroom/state`의 `idle`이나 `python3 core/workroom/build_state.py --out /tmp/st.json --ok-same`(허브에 idle_suggest.json)로 읽고 배분한다 — 화면은 보기만.
 - 공개 칸에는 일감 제목·동료 이름만. 자산관리·계좌·가족 낱말이 든 제목은 아예 뺀다(`PRIVATE`). 사용 노트 주특기 표가 바뀌면 `SPECIAL`도 같이 고친다.
+
+## 지시 흐름 — 지시 → 실행 → 결과 (12/20 석스님 06:58 "지시하는 모든 라인과 실제로 행해지는 모든 라인")
+- `track.py`(표준 라이브러리, 모델 0) — 석스님 명령(orders)·지시 번호(oid) 달린 한 줄·일감 통로 req/out·B 일감함과 선점·제미나이 채팅·뮤즈를 번호로 묶어 `state.flows {rows, n}`을 만든다. `order_api.flows()`가 15초 캐시로 얹고 **잠금 뒤 `/api/workroom/state`로만** 나간다.
+- 빨강 셋: `norun` 지시 뒤 30분 실행 없음 · `late` 시한(req timeout_min·beat 2시간·B 선점 끝·채팅 2시간)+10분 넘김 · `nores` 끝났는데 결과 없음/못 함. 석스님 지시와 B 일감은 48시간, 동료 한 건은 6시간 뒤 '못 끝냄'(회색)으로 닫음. 지시 번호 없는 줄은 보이기만.
+- 화면 `workroom/flow.js`·`flow.css`(오른쪽 판 + 크게 보기). wr.js `renderSide`가 부른다.
+- 보기 `python3 core/workroom/track.py`, 시험 `python3 core/workroom/track.py selftest`. 자료 폴더 장부 `workroom-beats/flow-<날짜>.jsonl`, 허브 장부 `flow/<날짜>.jsonl`(merge=union).

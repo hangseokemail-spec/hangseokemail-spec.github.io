@@ -13,6 +13,9 @@
   --goal <목표>              목표 id나 새 목표 이름 — 윗줄 목표와 이름표 도형이 이걸로 같아짐(12/20)
   --by <시킨 동료>            남의 일을 대신 적을 때(지휘 메일·일감을 보낸 쪽이 받는 쪽 이름으로 start) — 넘김 선이 그려짐(12/20)
 
+  --oid <지시 번호>           듀엣 과제 id·스레드 id·작업실 명령 id·B 일감 파일 이름·req id — 넘길 때 받는 쪽도 같은 번호(12/20 '지시 흐름')
+  python3 core/workroom/beat.py <계정 id> order "지시 요지" --oid <번호> --push   석스님 지시를 받은 쪽이 맨 먼저 한 줄(공개 허브라 제목 수준만)
+
 계정 id: lead(대장 듀엣 A) ca(클로드 A) bd(듀엣 B) cb(클로드 B) astra gem muse pickle grok dot vooy
 쓰는 곳: 허브 core/workroom/live/<id>.json(공개 저장소 — 할 일 한 줄만, 키·비밀번호·보유 종목·비중은 쓰지 않는다).
 서버가 1분마다 허브를 당기고 작업실 화면이 8초마다 읽는다. --push면 커밋·푸시까지(허브 클론 안에서).
@@ -31,14 +34,28 @@ STATE = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
 BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|password|비밀번호\s*[:=])', re.I)
 
 
+def push(a, sid, paths):
+    h = os.path.abspath(a.hub)
+    g = lambda *x: subprocess.run(['git', *x], cwd=h, capture_output=True, text=True)
+    g('add', *paths)
+    g('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com',
+      'commit', '-q', '-m', f'작업실 한 줄: {a.who}{"-" + sid if sid else ""} {a.phase}', '--', *paths)
+    for _ in range(4):
+        if g('pull', '-q', '--rebase', 'origin', 'main').returncode == 0 and g('push', '-q', 'origin', 'HEAD:main').returncode == 0:
+            print('올림')
+            return
+    print('올리기 실패 — 다음에 다시', file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('who'); ap.add_argument('phase', choices=sorted(STATE)); ap.add_argument('text')
+    ap.add_argument('who'); ap.add_argument('phase', choices=sorted(STATE) + ['order']); ap.add_argument('text')
     for k in ('project', 'kind', 'ask', 'repo', 'files', 'result', 'model'):
         ap.add_argument('--' + k)
     ap.add_argument('--by', default='', help='이 일을 시킨(넘긴) 동료 — 화면에 넘김 선·"← 누구"로 보임(12/20)')
     ap.add_argument('--goal', default='', help='이 일의 목표 — goals.json id 또는 새 목표 이름(없던 이름이면 새 도형이 저절로). 비우면 할 일 글·프로젝트로 맞춤(12/20)')
     ap.add_argument('--sid', default='')
+    ap.add_argument('--oid', default='', help='지시 번호 — 지시·실행·결과를 한 흐름으로 묶음(12/20)')
     ap.add_argument('--hub', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
     ap.add_argument('--push', action='store_true')
     a = ap.parse_args()
@@ -47,6 +64,23 @@ def main():
     if any(BAD.search(x or '') for x in (a.text, a.ask, a.result)):
         sys.exit('키·비밀번호로 보이는 글은 남기지 않음')
     sid = re.sub(r'[^0-9A-Za-z_]', '', a.sid or '')[-8:]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import track
+    oid, fp, now = track.clean_oid(a.oid), '', dt.datetime.now(KST)
+    if a.phase == 'order' and not oid:
+        oid = f'{now:%Y%m%d-%H%M%S}-{os.urandom(2).hex()}'
+    if oid:   # 지시 흐름 장부(하루 한 장, merge=union) — 공개 허브라 제목 수준만
+        fp = os.path.join(os.path.abspath(a.hub), 'core', 'workroom', 'flow', f'{now:%Y%m%d}.jsonl')
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        row = {'oid': oid, 'who': {'lead': 'ca'}.get(a.who, a.who), 'step': a.phase, 'task': a.text[:140], 'project': (a.project or '')[:40],
+               'result': (a.result or '')[:200], 'asker': a.by.strip()[:40], 'sid': sid, 'at': now.isoformat(timespec='seconds')}
+        with open(fp, 'a', encoding='utf-8') as f:
+            f.write(json.dumps({k: v for k, v in row.items() if v}, ensure_ascii=False) + '\n')
+        print('지시 번호', oid)
+    if a.phase == 'order':
+        if a.push:
+            push(a, sid, [fp])
+        return
     p = os.path.join(os.path.abspath(a.hub), 'core', 'workroom', 'live', a.who + ('-' + sid if sid else '') + '.json')
     try:
         old = json.load(open(p, encoding='utf-8'))
@@ -71,22 +105,15 @@ def main():
         rec['asker'] = a.by.strip()[:40]
     elif a.phase == 'doing' and old.get('asker'):
         rec['asker'] = old['asker']
+    if oid or (a.phase == 'doing' and old.get('oid')):
+        rec['oid'] = oid or old['oid']
     if a.files:
         rec['files'] = [f.strip()[:80] for f in a.files.split(',') if f.strip()][:6]
     os.makedirs(os.path.dirname(p), exist_ok=True)
     json.dump(rec, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('남김', os.path.relpath(p, a.hub), rec['state'], rec.get('task') or rec.get('doing'))
     if a.push:
-        h = os.path.abspath(a.hub)
-        g = lambda *x: subprocess.run(['git', *x], cwd=h, capture_output=True, text=True)
-        g('add', p)
-        g('-c', 'user.name=hangseokemail-spec', '-c', 'user.email=hangseokemail-spec@users.noreply.github.com',
-          'commit', '-q', '-m', f'작업실 한 줄: {a.who}{"-" + sid if sid else ""} {a.phase}')
-        for _ in range(4):
-            if g('pull', '-q', '--rebase', 'origin', 'main').returncode == 0 and g('push', '-q', 'origin', 'HEAD:main').returncode == 0:
-                print('올림'); break
-        else:
-            print('올리기 실패 — 다음에 다시', file=sys.stderr)
+        push(a, sid, [p] + ([fp] if fp else []))
 
 
 if __name__ == '__main__':

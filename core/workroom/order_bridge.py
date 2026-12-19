@@ -15,7 +15,7 @@
   ⑤ 명령 기록을 workroom/orders/done/으로 옮기며 상태(전달·깨움·08:45 뒤)를 적음 → 화면 GET /api/workroom/orders가 보여 줌.
 명령 글은 비공개 장부·수신기·석스님 텔레그램 방에만. 공개 허브·커밋 메시지·출력에는 쓰지 않는다(id·건수만).
 """
-import argparse, datetime as dt, glob, json, os, subprocess, sys, time
+import argparse, datetime as dt, glob, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -166,9 +166,46 @@ def ack(a, orders, how):
         return 'err ' + type(e).__name__
 
 
+def open_orders(a):
+    """대장에게 전한 지 48시간 안이고 아직 '처리'를 못 본 명령 — [(파일, 기록)]."""
+    out = []
+    for f in sorted(glob.glob(os.path.join(odir(a, 'done'), '*.json')))[-40:]:
+        o = load(f, None)
+        if o and o.get('ledger') and not o.get('done_at'):
+            try:
+                if (now() - dt.datetime.fromisoformat(o['at'])).total_seconds() < 48 * 3600:
+                    out.append((f, o))
+            except (KeyError, ValueError):
+                pass
+    return out
+
+
+def close_orders(a):
+    """장부 지시서에 '처리:' 줄이 붙었거나 done/으로 옮겨졌으면 명령 기록에 끝난 때·한 줄을 적음 → 작업실 '지시 흐름'의 결과(12/20)."""
+    n = 0
+    for f, o in open_orders(a):
+        base = os.path.basename(o['ledger'])
+        for q in (os.path.join(a.ledger, 'dispatch', 'hq', 'done', base), os.path.join(a.ledger, o['ledger'])):
+            if not os.path.exists(q):
+                continue
+            m = re.search(r'^(?:-\s*)?처리:\s*(.+)$', open(q, encoding='utf-8').read().split('## 석스님 명령')[0], re.M)   # 할 일 칸의 `- 처리:` 설명은 줄 머리가 아니라 안 걸림
+            if m or '/done/' in q:
+                o.update({'done_at': now().isoformat(timespec='seconds'), 'done': (m.group(1) if m else '지시서 끝남')[:200], 'state': '끝'})
+                save(f, o)
+                n += 1
+            break
+    return n
+
+
 def cmd_idle(a):
     st = load(os.path.join(a.state, 'workroom_order.json'), {})
     if st.get('pending') and st.get('tries', 0) < MAX_TRY:
+        return 1
+    try:   # 10분마다 한 번은 전한 명령이 끝났는지 장부를 봄
+        old = (now() - dt.datetime.fromisoformat(st['last_run'])).total_seconds() > 600
+    except (KeyError, ValueError):
+        old = True
+    if old and open_orders(a):
         return 1
     return 1 if glob.glob(os.path.join(odir(a, 'in'), '*.json')) else 0
 
@@ -208,6 +245,7 @@ def cmd_run(a):
         if not a.dry:
             save(os.path.join(odir(a, 'done'), os.path.basename(f)), o)
             os.remove(f)
+    closed = 0 if a.dry else close_orders(a)
     # 앞서 미뤄 둔 명령이 이번에 깨워졌으면 done 기록도 고침
     if how == 'fired' and not orders:
         for f in sorted(glob.glob(os.path.join(odir(a, 'done'), '*.json')))[-20:]:
@@ -217,7 +255,7 @@ def cmd_run(a):
                 save(f, o)
     st['last_run'] = now().isoformat(timespec='seconds')
     save(sp, st)
-    status = {'at': st['last_run'], 'job': 'workroom-order', 'taken': len(orders), 'pushed': pushed, 'fire': how,
+    status = {'at': st['last_run'], 'job': 'workroom-order', 'taken': len(orders), 'closed': closed, 'pushed': pushed, 'fire': how,
               'ack': ackr, 'pending': len(st.get('pending', []))}
     if a.out:
         save(os.path.join(a.ledger, a.out), status)

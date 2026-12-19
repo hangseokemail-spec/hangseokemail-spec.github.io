@@ -1,0 +1,75 @@
+/* 작업실 '지시 흐름'(flow.js) — 색은 wr.css 변수를 따름. 빨강은 '빠진 자리'에만 */
+.kan.hasflow{grid-template-rows:auto minmax(0,.7fr) minmax(0,1.3fr)}
+.kan.hasflow.slim{grid-template-rows:auto minmax(0,1fr)}
+.main .side:has(.hasflow){grid-template-rows:auto auto minmax(0,1.5fr) minmax(0,1fr)}
+.main .side:has(.hasflow):has(.idle[hidden]){grid-template-rows:auto minmax(0,1.5fr) minmax(0,1fr)}
+.flow{grid-column:1/-1;background:var(--card);border-radius:16px;box-shadow:0 4px 14px #6b4f3a12;padding:8px 10px 6px;display:flex;flex-direction:column;min-height:0;--bad:#b93a32}
+.flow h4{display:flex;align-items:center;gap:4px;margin-bottom:2px;white-space:nowrap}
+.flow h4 b{font-size:14px;font-weight:900;margin-right:auto}
+.flow h4 button{border:0;background:#f5ecdf;color:#6f6156;font:inherit;font-size:11.5px;font-weight:700;border-radius:9px;padding:5px 7px;position:relative;font-variant-numeric:tabular-nums;cursor:pointer}
+.flow h4 button::after{content:"";position:absolute;inset:-9px -2px}
+.flow h4 button.bad{background:#fbe3df;color:#b93a32}
+.flist{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.fl{padding:7px 0 7px 9px;border-top:1px solid var(--line);position:relative;cursor:pointer;flex:none}
+.fl:first-child{border-top:0}
+.fl::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--work)}
+.fl.bad::before{background:#c8473a}.fl.fin::before{background:#b9dcc8}
+.fl p{font-size:12.5px;line-height:1.35;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.fl.fin p{font-weight:600;color:#6f6156}
+.fc{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:3px;font-size:11.5px;line-height:1.3;color:#6f6156}
+.fa{font-style:normal;color:#b7a794;flex:none}
+.fs{font-weight:700;white-space:nowrap}.fs.me{color:#8a5a00;background:#fff0c9;border-radius:6px;padding:0 5px}
+.fr{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.fr b{font-weight:700;color:var(--ink)}
+.fr em:empty{display:none}
+.fr em{font-style:normal;font-weight:700;color:#97620d}.fr.x em,.fr.l em,.fr.f em{color:#b93a32}.fr.q em,.fr.h em{color:#7c6f63}
+.fr .fav{width:18px;height:18px;flex:none;background-repeat:no-repeat;background-size:216px 18px;background-position:-108px 0}
+.fr .fav.no{border-radius:50%;background:#d9ccba}
+.fmiss{border:1.5px dashed #c8473a;color:#b93a32;background:#fff4f1;border-radius:7px;padding:0 6px;font-weight:800;white-space:nowrap}
+.fok{color:#2c7d54;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fwait,.fn{color:#7c6f63;white-space:nowrap}
+.fdot{width:9px;height:9px;border-radius:50%;border:1.5px solid #cbbba6;display:inline-block}
+/* 크게 보기 */
+.fcard{width:min(1180px,95vw);height:min(820px,92vh);grid-template-rows:auto auto minmax(0,1fr)}
+.fbar{display:flex;gap:8px}
+.fbar button{min-height:44px;padding:0 18px;border-radius:13px;border:1.5px solid var(--line);background:#fffaf3;font:inherit;font-size:15px;font-weight:700;color:#6f6156;cursor:pointer}
+.fbar b{font-variant-numeric:tabular-nums;margin-left:3px}
+.fbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fbar button.flag[aria-pressed=true]{background:#b93a32;border-color:#b93a32}
+.fbody{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;min-height:0}
+.ftab{overflow:auto;min-height:0;overscroll-behavior:contain;padding-right:4px}
+.fth,.frow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) 112px;gap:12px;align-items:center}
+.fth{position:sticky;top:0;z-index:1;background:var(--card);font-size:12.5px;font-weight:700;color:#7c6f63;padding:4px 12px 6px;border-bottom:1px solid var(--line)}
+.frow{width:100%;min-height:56px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;padding:9px 12px;cursor:pointer;border-radius:0}
+.frow[aria-pressed=true]{background:#f7eddd;border-radius:12px}
+.frow .c1 b{display:block;font-size:14px;line-height:1.4;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.frow .c1 small{font-size:12px;color:#7c6f63;font-variant-numeric:tabular-nums}
+.frow .c2{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px}
+.frow .c3{font-size:13px}
+.frow .fr .fav{width:24px;height:24px;background-size:288px 24px;background-position:-144px 0}
+.frow .c2 .fmiss,.frow .c2 .fwait,.frow .c3 .fwait{white-space:normal}
+.fdet{overflow:auto;min-height:0;background:#fffaf3;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.fdet h3{font-size:17px;line-height:1.4;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.fmeta,.fid{font-size:12.5px;line-height:1.5;color:#7c6f63;margin-top:4px;overflow-wrap:anywhere}
+.fwhy{font-size:14px;line-height:1.55;font-weight:700;color:#b93a32;margin-top:10px}
+.fres{margin-top:12px;font-size:13.5px;line-height:1.55;background:#eef7f1;border-radius:12px;padding:9px 12px;overflow-wrap:anywhere}
+.fres code{display:block;font-size:12px;color:#4d6a59;margin-top:3px;overflow-wrap:anywhere}
+.ftl{list-style:none;margin:14px 0 0;padding:0}
+.ftl li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:6px;font-size:13.5px;line-height:1.5;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.ftl time{color:#7c6f63;font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+.ftl .me{color:#6f4a00}
+.fgrp{margin:12px 0 0;padding-left:18px;font-size:13px;line-height:1.6}
+.fid{margin-top:14px}
+.fempty{font-size:14px;line-height:1.6;color:#7c6f63;padding:18px 12px}
+.flow :focus-visible,#flowdlg :focus-visible{outline:2.5px solid #7a6ee0;outline-offset:1px}
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  .main .side:has(.hasflow){grid-template-rows:auto auto 430px 320px}
+  .main .side:has(.hasflow):has(.idle[hidden]){grid-template-rows:auto 430px 320px}
+  .flow h4 button{min-height:36px;padding:0 9px}
+}
+@media (max-width:900px){
+  .fcard{width:100vw;height:100dvh;border-radius:0;padding:12px}
+  .fbody{grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);overflow:hidden}
+  .fbar button{flex:1;padding:0 6px}
+  .fth{display:none}.frow{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.frow .c2{grid-row:2;grid-column:1}.frow .c3{grid-row:1/3;grid-column:2}
+}

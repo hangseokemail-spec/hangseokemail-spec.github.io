@@ -4,3 +4,5 @@ core/agents/tasks/out/_eval.jsonl merge=union
 core/signal/backup_fired.jsonl merge=union
 # 성적 장부 — 여러 서버 작업·세션이 끝에 덧붙임(12/19 총동원·넘김)
 core/agents/agent_eval.jsonl merge=union
+# 작업실 지시 흐름 — 여러 세션이 하루 한 장 끝에 덧붙임(12/20)
+core/workroom/flow/*.jsonl merge=union

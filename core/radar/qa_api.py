@@ -1341,7 +1341,8 @@ def main():
     me = os.path.abspath(__file__)
     # 12/12: 자산관리사 물어보기(core/wealth/ask_api.py)를 고쳐도 다시 켜지게 — 둘 다 지켜봄
     mine = [me, os.path.join(os.path.dirname(os.path.dirname(me)), 'wealth', 'ask_api.py'),
-            os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py')]   # 12/18 AI 작업실 길도
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'order_api.py'),   # 12/18 AI 작업실 길도
+            os.path.join(os.path.dirname(os.path.dirname(me)), 'workroom', 'track.py')]   # 12/20 지시 흐름
     try:
         m0 = [os.path.getmtime(f) if os.path.exists(f) else 0 for f in mine]
         def watch():
