@@ -110,3 +110,4 @@
 {"rel": "core/signal/hq/inbox/20261219-2353-b-결과.md", "at": "2026-12-20T00:12:09+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0205-작업실-house1-원화-맞추기.md", "at": "2026-12-20T03:09:22+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0549-b-결과.md", "at": "2026-12-20T05:54:13+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0600-b-결과.md", "at": "2026-12-20T06:04:56+09:00", "app": "hq", "status": "fired", "http": 200}
