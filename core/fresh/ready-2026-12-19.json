@@ -3,7 +3,7 @@
  "us_date": "2026-12-18",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-19 05:09 KST",
+ "made": "2026-12-19 14:55 KST",
  "items": [
   {
    "id": "tg",
@@ -53,9 +53,9 @@
    "id": "close",
    "app": "미국 마감 숫자(nd-close)",
    "need_by": "06:12",
-   "status": "wait",
+   "status": "late",
    "detail": "S&P 기준일 2026-12-18 · 미국 마감 06:00",
-   "at": "04:58",
+   "at": "06:22",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -75,9 +75,9 @@
    "id": "wind",
    "app": "증시 풍향계 숫자판",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "date 2026-12-17",
-   "at": null,
+   "status": "ok",
+   "detail": "date 2026-12-18",
+   "at": "06:07",
    "retry": null,
    "sev": "high",
    "used_by": "paper,bridge"
@@ -86,9 +86,9 @@
    "id": "wind_fg",
    "app": "CNN 공포·탐욕(06:25 굳힘 — 없으면 전날 값·날짜 표기)",
    "need_by": "06:25",
-   "status": "wait",
-   "detail": "fg 2026-12-17 · 그날 값 없음 → 전날 값(날짜 표기)으로 굳힘(규칙대로, 수정판 없음)",
-   "at": null,
+   "status": "ok",
+   "detail": "fg 2026-12-18",
+   "at": "06:16",
    "retry": null,
    "sev": "low",
    "used_by": "paper,bridge",
@@ -99,9 +99,9 @@
    "id": "picker",
    "app": "Picker TOP10 종가 판정",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "asof 2026-12-17",
-   "at": "06:54",
+   "status": "late",
+   "detail": "asof 2026-12-18",
+   "at": "14:23",
    "retry": "chart-daily",
    "sev": "high",
    "used_by": "bridge"
@@ -110,20 +110,31 @@
    "id": "picker_all",
    "app": "Picker 전 종목 기술적 분석(S&P 500 + 상위 100)",
    "need_by": "06:45",
-   "status": "wait",
-   "detail": "종목 572개 기준일 2026-12-17 · 장중 판 570개(2026-12-18)",
-   "at": null,
+   "status": "late",
+   "detail": "종목 572개 기준일 2026-12-18 · 장중 판 570개(2026-12-18)",
+   "at": "14:23",
    "retry": "chart-daily",
    "sev": "mid",
    "used_by": "picker 화면"
   },
   {
+   "id": "fresh:stock",
+   "app": "Seok's Stock 시세",
+   "need_by": "06:55",
+   "status": "missing",
+   "detail": "late · 있어야 할 날 2026-12-18 · 실제 2026-12-17 1거래일 늦음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": ""
+  },
+  {
    "id": "pool",
    "app": "공동 시세 풀 일봉",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "asof 2026-12-17(기대 2026-12-18) · 묵음 5 · 실패 3 · 장중 마지막 12-19 04:24",
-   "at": "07:42",
+   "status": "late",
+   "detail": "asof 2026-12-18 · 묵음 6 · 실패 3 · 장중 마지막 12-19 05:19",
+   "at": "08:36",
    "retry": "prices-daily",
    "sev": "mid",
    "used_by": "picker·stock·top100·bridge·paper·wind(전환 뒤)",
@@ -138,14 +149,15 @@
    "at": null,
    "retry": "stock-data",
    "sev": "mid",
-   "used_by": "stock"
+   "used_by": "stock",
+   "retried": "14:55"
   },
   {
    "id": "px:top100",
    "app": "TOP100 가격 날짜",
    "need_by": "07:05",
-   "status": "bad",
-   "detail": "expected 2026-12-17(기대 2026-12-18) · 늦음 0",
+   "status": "ok",
+   "detail": "expected 2026-12-18(기대 2026-12-18) · 늦음 0",
    "at": null,
    "retry": "top100-daily",
    "sev": "mid",
@@ -166,19 +178,20 @@
    "id": "grok_x",
    "app": "그록 X 반응(브리프 시장 반응 후보)",
    "need_by": "06:45",
-   "status": "wait",
+   "status": "missing",
    "detail": "확인 파일 없음 — grok-x-pull이 안 돌았거나 실패",
    "at": null,
    "retry": "grok-x-pull",
    "sev": "low",
-   "used_by": "brief"
+   "used_by": "brief",
+   "retried": "14:55"
   },
   {
    "id": "research",
    "app": "하루 1장 글로벌 리서치(research.seoks.app)",
    "need_by": "06:30",
-   "status": "wait",
-   "detail": "오늘 장 없음 — 예약 「하루 1장 글로벌 리서치」 확인",
+   "status": "ok",
+   "detail": "오늘 장 있음",
    "at": null,
    "retry": null,
    "sev": "mid",
@@ -189,7 +202,7 @@
    "app": "실적 레이더 어닝콜 묶음(브리프 earn 재료)",
    "need_by": "07:00",
    "status": "ok",
-   "detail": "5시간 전 · 20곳",
+   "detail": "0시간 전 · 18곳",
    "at": null,
    "retry": "radar-rebuild",
    "sev": "low",
@@ -210,12 +223,70 @@
    "id": "seokonomy_pack",
    "app": "석코노미 재료 묶음(pack)",
    "need_by": "08:30",
-   "status": "wait",
-   "detail": "만든 때 12-18 23:21 · 빠진 재료 1칸",
+   "status": "bad",
+   "detail": "만든 때 12-18 23:21 · 빠진 재료 1칸 · pool(토 07:00) 앞 묶음",
    "at": null,
    "retry": "seokonomy-pack",
    "sev": "mid",
-   "used_by": "seokonomy"
+   "used_by": "seokonomy",
+   "retried": "14:55"
+  },
+  {
+   "id": "content:wind:spx",
+   "app": "증시 풍향계 · S&P 500",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 7,301.33 · 기대 2026-12-18",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:vix",
+   "app": "증시 풍향계 · VIX",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 17.39 · 기대 2026-12-18",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:us10y",
+   "app": "증시 풍향계 · 미 10년물",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 4.98 · 기대 2026-12-18",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:kospi",
+   "app": "증시 풍향계 · 코스피",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 5,150.48 · 기대 2026-12-18",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": "wind"
+  },
+  {
+   "id": "content:wind:fg",
+   "app": "증시 풍향계 · CNN 공포·탐욕",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "발행 2026-12-18 · 기대 2026-12-18",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "wind",
+   "no_rev": true,
+   "table_only": true
   }
  ],
  "runs": [
@@ -223,8 +294,17 @@
    "at": "05:09",
    "mode": "retry",
    "summary": "bad 2 · late 1 · ok 5 · skip 2 · wait 9"
+  },
+  {
+   "at": "14:55",
+   "mode": "retry",
+   "summary": "bad 2 · late 5 · missing 2 · ok 14 · skip 2"
   }
  ],
- "retried": [],
- "summary": "bad 2 · late 1 · ok 5 · skip 2 · wait 9"
+ "retried": [
+  "grok-x-pull",
+  "seokonomy-pack",
+  "stock-data"
+ ],
+ "summary": "bad 2 · late 5 · missing 2 · ok 14 · skip 2"
 }
