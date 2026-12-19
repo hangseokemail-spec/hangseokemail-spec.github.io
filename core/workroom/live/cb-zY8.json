@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T02:03:27+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 수신기 판정 처리 — 작업실 원화 맞추기는 정기 회차로 넘김",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "zY8",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
