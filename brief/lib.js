@@ -182,11 +182,11 @@ function numText(n) {
 // 글 한 덩이 → HTML. 숫자 토큰은 <b class="n">로, 키가 없으면 '–'(점검 도구가 data-miss를 센다). **굵게**만 받는다.
 function fillNums(s, nums) {
   nums = nums || {};
-  return esc(s).replace(/\[숫자 빠짐\]/g, '⟦빠짐⟧').replace(/\{\{\s*([^}\s]+)\s*\}\}|⟦[^⟧]*⟧/g, (all, k) => {
-    const n = k ? nums[k] : null, t = numText(n);
-    if (!t) { console.warn('숫자 키 없음', all); return `<b class="n miss" data-miss="${esc(k || all)}">–</b>`; }
+  return esc(s).replace(/\[숫자 빠짐\]/g, '⟦빠짐⟧').replace(/(?:\{\{\s*([^}\s]+)\s*\}\}|⟦[^⟧]*⟧)(엔|원|달러|%|배|bp)?/g, (full, k, unit = '') => {
+    const all = unit ? full.slice(0, -unit.length) : full, n = k ? nums[k] : null, t = numText(n);
+    if (!t) { console.warn('숫자 키 없음', all); return `<b class="n miss" data-miss="${esc(k || all)}">–</b>${unit}`; }
     const tip = [n.asof || n.date ? `기준 ${sdate(n.asof || n.date)}` : '', n.src ? `출처 ${n.src}` : ''].filter(Boolean).join(' · ');
-    return `<b class="n num ${t.c}${n.stale ? ' stale' : ''}" title="${esc(tip + (n.stale ? ' · 지난 값' : ''))}" tabindex="0">${esc(t.t)}</b>`;
+    return `<b class="n num ${t.c}${n.stale ? ' stale' : ''}" title="${esc(tip + (n.stale ? ' · 지난 값' : ''))}" tabindex="0">${esc(t.t)}</b>${String(t.t).endsWith(unit) ? '' : unit}`;   // 값에 이미 붙은 단위를 글이 또 적은 것('161.78엔엔')은 하나만
   }).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 // 숫자 하나 꺼내기(노출 칸처럼 계산에 쓸 때): 숫자 그대로 · '{{nN}}' → nums.nN.v · 못 읽으면 null
