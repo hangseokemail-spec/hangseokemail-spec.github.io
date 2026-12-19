@@ -138,7 +138,7 @@ def home_of(pts):
     return (c[0] * 0.05, c[1] * 0.05)
 
 
-def plan(index):
+def plan(index, per_stop=PER_STOP):
     """색인 → 여행 목록(사진 키 포함)."""
     pts = [dict(v, k=k) for k, v in index.items() if v.get('lat') and v.get('ts')]
     home = home_of(pts)
@@ -171,7 +171,7 @@ def plan(index):
             js = []
             for k, s in enumerate(stops):
                 ps = s['pts']
-                m = min(PER_STOP, len(ps))
+                m = min(per_stop, len(ps))
                 pick = [ps[i] for i in sorted({round(j * (len(ps) - 1) / max(1, m - 1)) for j in range(m)})]
                 want += [p['k'] for p in pick]
                 la = sum(p['lat'] for p in ps) / len(ps); lo = sum(p['lng'] for p in ps) / len(ps)
@@ -193,6 +193,20 @@ def plan(index):
 # 내면 여행 지도는 그것만 읽고, 테이크아웃 압축·사진함은 더 읽지 않는다. 사진은 앨범 화면(album.seoks.app/#trip=<id>)에서 본다.
 ALBUM_TRIPS = os.environ.get('TRAVEL_ALBUM_TRIPS', '/srv/album/share/trips.json')
 ALBUM_URL = 'https://album.seoks.app/#trip='
+ALBUM_PER_STOP = 6      # 장소마다 앨범 미리보기 최대 장 수(12/19 — /at/<id>.webp로 복사 없이 보여 줌)
+_PID = re.compile(r'[A-Za-z0-9_\-]{1,80}')
+
+
+def _at(ids, n=ALBUM_PER_STOP):
+    """앨범 사진 번호 → 여행 서버가 복사 없이 보내 주는 미리보기 주소(/at/<id>.webp). 이상한 번호는 뺀다."""
+    out = []
+    for x in ids if isinstance(ids, list) else []:
+        x = str(x.get('id') if isinstance(x, dict) else x)
+        if _PID.fullmatch(x) and '/at/' + x + '.webp' not in out:
+            out.append('/at/' + x + '.webp')
+        if len(out) >= n:
+            break
+    return out
 
 
 def _f(v):
@@ -263,20 +277,29 @@ def album_trips(path=ALBUM_TRIPS):
                     continue
                 xp = x.get('photos') or x.get('photo_ids') or []
                 stops.append({'id': f'b{n}_{k}', 'name': str(x.get('name') or x.get('place') or '').strip(), 'kind': '',
-                              'll': ll, 'time': str(x.get('time') or '')[:5], 'ph': [],
+                              'll': ll, 'time': str(x.get('time') or '')[:5], 'ph': _at(xp),
                               'n': int(x.get('count') or (len(xp) if isinstance(xp, list) else 0) or 0)})
             if stops:
                 days.append({'n': len(days) + 1, 'date': date, 'title': '', 'stops': stops})
         if not days:     # 날짜별 자리가 없으면 첫날 한 곳(대표 좌표)만
             days = [{'n': 1, 'date': start, 'title': '', 'stops': [{'id': 'b1_0', 'name': place, 'kind': '', 'll': anchor,
-                                                                     'time': '', 'ph': [], 'n': count}]}]
+                                                                     'time': '', 'ph': _at(phs), 'n': count}]}]
+        sts = [x for d in days for x in d['stops']]
+        empty = [x for x in sts if not x['ph']]
+        if phs and empty:   # 사진 번호가 없는 장소는 여행 사진(아직 안 쓴 것)을 앞에서부터 나눠 담음
+            used = {p for x in sts for p in x['ph']}
+            rest = [p for p in _at(phs, 10 ** 6) if p not in used]
+            per = max(1, min(ALBUM_PER_STOP, len(rest) // len(empty)))
+            for i, x in enumerate(empty):
+                x['ph'] = rest[i * per:(i + 1) * per]
+        cover = next((x['ph'][0] for x in sts if x['ph']), '')
         for d in days:
             d['w'] = '월화수목금토일'[dt.date.fromisoformat(d['date']).weekday()]
         aid = re.sub(r'[^0-9A-Za-z_-]', '', str(t['id']))[:40] or start.replace('-', '')
         out.append({'id': 'alb' + aid, 'auto': True, 'album': ALBUM_URL + urllib.parse.quote(str(t['id']), safe='') + f'&from={start}&to={end}',
                     'place': place, 'start': start, 'end': end,
                     'nights': (dt.date.fromisoformat(end) - dt.date.fromisoformat(start)).days,
-                    'anchor': anchor, 'count': count, 'days': days})
+                    'anchor': anchor, 'count': count, 'days': days, **({'cover': cover} if cover else {})})
     return out
 
 
@@ -334,7 +357,7 @@ def build_from_album(out, dry, st):
     except OSError as e:
         st['album_index'] = 'unreadable:' + e.__class__.__name__; return
     st['album_index'] = 'ok'; st['album_index_geo'] = len(index)
-    trips, home = plan(index)
+    trips, home = plan(index, ALBUM_PER_STOP)
     res = []
     for t in trips:
         days, allph = [], []

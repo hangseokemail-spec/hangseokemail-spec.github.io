@@ -193,7 +193,8 @@ body.sheet #map{right:var(--panel)} body.sheet #tools{right:calc(var(--panel) + 
 /* 추억 엽서 */
 #memo{position:fixed;left:20px;bottom:36px;z-index:800;width:300px;background:var(--paper2);padding:10px 10px 12px;box-shadow:var(--shadow);transform:rotate(-2deg) translateY(30px);opacity:0;transition:all .6s var(--ease);pointer-events:none}
 #memo.on{transform:rotate(-2deg);opacity:1;pointer-events:auto}
-#memo img{width:100%;height:170px;object-fit:cover;display:block}
+#memo img{width:100%;height:170px;object-fit:cover;display:block;transition:opacity .45s}
+@media (prefers-reduced-motion:reduce){#memo img{transition:none}}
 #memo small{display:block;margin-top:8px;font:400 22px/1 var(--pen);color:var(--wish)}
 #memo p{margin:4px 2px 8px;font:400 14px/1.6 var(--serif);color:var(--ink2)}
 #memo .acts{display:flex;justify-content:space-between}
@@ -1517,16 +1518,34 @@ async function connect(){
   }catch{}
 }
 
+/* 12/19 B: 못 읽는 사진(앨범 미리보기 404 등)은 깨진 칸 대신 숨김 — 표지는 기본 그라데이션으로 */
+document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;
+  if(i.closest('.hero')){i.parentElement.style.background='linear-gradient(135deg,#274C3E,#2F6F8F)';i.remove()}else if(i.closest('.wall,.ph'))i.style.display='none'},true);
 /* ───────── 오늘 꺼내 보는 추억 ───────── */
+/* 12/19 B(석스님 "왼쪽 아래 사진도 계속 달라지게"): 열 때마다 다른 사진, 20초마다 다음 사진 — 모든 여행 사진(씨앗 /photos/ + 앨범 /at/),
+   같은 여행 연달아 안 나옴, 못 읽는 사진은 건너뜀(깨진 칸 없음), 패널·시트가 열렸거나 창이 숨으면 멈춤, '닫기'를 누르면 이번엔 그만 */
+const MEMO_MS=20000,memoBad=new Set();let memoT=0,memoOff=false,memoLast=null,memoN=0;
+function memoPool(){return allTrips().flatMap(t=>allStops(t).flatMap(s=>(s.ph||[]).map(f=>({t,s,src:f.includes('/')?f:P(f)})))).filter(x=>!memoBad.has(x.src))}
+function memoNext(){
+  clearTimeout(memoT);if(memoOff)return;const m=$('#memo'),B=document.body.classList;
+  if(B.contains('open')||B.contains('sheet')||document.hidden||getComputedStyle(m).display==='none'){memoT=setTimeout(memoNext,MEMO_MS);return}
+  const pool=memoPool();if(!pool.length){m.classList.remove('on');return}
+  const c=pool.filter(x=>x.t.id!==memoLast),pick=(c.length?c:pool)[Math.floor(Math.random()*(c.length||pool.length))];
+  const im=new Image(),n=++memoN;
+  im.onerror=()=>{if(n!==memoN)return;memoBad.add(pick.src);memoNext()};
+  im.onload=()=>{if(n!==memoN)return;const el=$('img',m),fade=m.classList.contains('on')&&!reduceMo();
+    const put=()=>{el.src=pick.src;el.className='lk';memoLast=pick.t.id;
+      const ago=new Date().getFullYear()-+pick.t.start.slice(0,4),rv=String(pick.s.rv||'').split('.')[0];
+      $('p',m).textContent=`${ago>0?ago+'년 전 ':''}${pick.t.title} ${pick.s.day}일차${pick.s.name&&pick.s.name!=='이름 찾는 중'?', '+pick.s.name:''}.${rv?' '+rv+'.':''}`;
+      $('[data-go]',m).onclick=()=>{m.classList.remove('on');openTrip(pick.t.id,'days',pick.s.id)};
+      el.style.opacity='';m.classList.add('on');memoT=setTimeout(memoNext,MEMO_MS)};
+    if(fade){el.style.opacity='0';setTimeout(put,450)}else put()};
+  im.src=pick.src;
+}
 function memo(){
-  const pool=allTrips().flatMap(t=>allStops(t).filter(s=>s.ph&&s.ph.length&&s.rv).map(s=>({t,s})));if(!pool.length)return;
-  const d=new Date();const pick=pool[(d.getFullYear()*400+d.getMonth()*31+d.getDate())%pool.length];
-  const m=$('#memo');$('img',m).src=pick.s.ph[0].includes('/')?pick.s.ph[0]:P(pick.s.ph[0]);$('img',m).className='lk';
-  const ago=d.getFullYear()-+pick.t.start.slice(0,4);
-  $('p',m).textContent=`${ago>0?ago+'년 전 ':''}${pick.t.title} ${pick.s.day}일차, ${pick.s.name}. ${pick.s.rv.split('.')[0]}.`;
-  $('[data-go]',m).onclick=()=>{m.classList.remove('on');openTrip(pick.t.id,'days',pick.s.id)};
-  $('[data-close]',m).onclick=()=>m.classList.remove('on');
-  setTimeout(()=>m.classList.add('on'),2600);
+  const m=$('#memo');$('[data-close]',m).onclick=()=>{memoOff=true;clearTimeout(memoT);m.classList.remove('on')};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!memoOff&&!$('#memo').classList.contains('on'))memoNext()});
+  memoT=setTimeout(memoNext,2600);
 }
 
 
