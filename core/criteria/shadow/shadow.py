@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""그림자 트리거 장부 — 유니버스 전체에 매일 가격 트리거를 미리 걸고(사전 등록), 닿으면 5·10·20일 뒤 자동 채점 (첫 판 2026-12-19).
+
+석스님 12/19 13:21 "나는 이걸 하면 할수록 점점 더 나아지는가? 아니면 … 가위바위보 게임을 하고 있는가?" — 실제 콜은 한 달에 몇 번뿐이라
+증명에 수년이 걸리니, 같은 규칙의 그림자 콜을 하루 수백 개 걸어 몇 주 안에 실력·운을 가를 표본을 만든다. 공개 허브 — 보유·비중·계좌 없음.
+
+    python3 core/criteria/shadow/shadow.py arm [--date YYYY-MM-DD]   # 그날 종가로 내일 걸 트리거를 등록 → ledger/<날짜>.jsonl
+    python3 core/criteria/shadow/shadow.py score                     # 닿은 것 체결·5/10/20일 채점 → scores.jsonl, curve.json
+    python3 core/criteria/shadow/shadow.py retro [--since 2025-12-17] # 지난 기간 소급(실력 곡선) → retro.json
+
+규칙(사전 등록 — 결과를 본 뒤 바꾸지 않는다. 바꾸면 RULES_V를 올리고 새 판으로 센다)
+- 트리거(사는 쪽, 그날 종가까지로 계산 → 다음 거래일 종가가 닿으면 그 종가 체결): 스윙저점(앞뒤 3일보다 낮은 가장 가까운 종가) ·
+  20일 최고 종가 − 1/1.5/2 ATR(|종가 변화| 14일 평균 × 1.25) · 50일선 · 200일선(위에서 내려와 닿음) · 20·50일 최고 종가 돌파.
+  같은 종목·같은 트리거는 닿은 뒤 10거래일 쉼.
+- 예상 확률 p = '10거래일 뒤 SPY보다 나음'일 확률. 칸(트리거 × 종목 200일선 위/아래 × 시장 200일선 위 비율 ≥60/미만)마다
+  그때까지 채점된 사건의 맞은 비율을 기준률 쪽으로 줄임: p = (맞음 + 50·기준률) / (건수 + 50). 매달 첫 거래일에 다시 셈(학습형).
+- 채점: 브라이어 점수 (p − y)², y = 10일 시장 대비 > 0. 견줄 것: 기준률(전체 맞은 비율만 쓰는 예측)·동전(0.5). 실력 = 1 − 브라이어/기준률 브라이어(BSS).
+- 할 일(그림자): 닿으면 1단위 ÷ 종목 60일 베타를 산 것으로 본다. 틀리면 나올 숫자: 20일 안 더 빠진 깊이(같은 칸 중앙값)를 함께 적음.
+"""
+import argparse
+import datetime as dt
+import glob
+import json
+import math
+import os
+import sys
+
+import warnings
+
+import numpy as np
+
+warnings.filterwarnings('ignore', category=RuntimeWarning)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+PX = os.path.join(HUB, 'stock', 'data', 'px')
+RULES_V = 1
+KINDS = ['스윙저점', 'ATR1', 'ATR1.5', 'ATR2', '50일선', '200일선', '돌파20', '돌파50']
+COOL, H = 10, (5, 10, 20)
+SHRINK = 50
+
+
+def load_px(t):
+    f = os.path.join(PX, f'{t}.json')
+    if not os.path.exists(f):
+        return None
+    d = json.load(open(f))
+    s = str(d['d0'])
+    x = dt.date(int(s[:4]), int(s[4:6]), int(s[6:]))
+    ds = [x]
+    for k in d['dd']:
+        ds.append(ds[-1] + dt.timedelta(days=k))
+    return dict(zip(ds, d['c']))
+
+
+def universe():
+    u = json.load(open(os.path.join(HERE, 'universe.json'), encoding='utf-8'))
+    return u['tickers']
+
+
+class Data:
+    def __init__(self, start=dt.date(2019, 1, 2)):
+        spy = load_px('SPY')
+        self.dates = sorted(d for d in spy if d >= start)
+        self.N = len(self.dates)
+        idx = {d: i for i, d in enumerate(self.dates)}
+        self.px = {}
+        for t in universe() + ['SPY']:
+            m = load_px(t)
+            if not m:
+                continue
+            a = np.full(self.N, np.nan)
+            for d, v in m.items():
+                i = idx.get(d)
+                if i is not None and v:
+                    a[i] = v
+            ok = np.where(~np.isnan(a))[0]
+            if len(ok) < 260:
+                continue
+            for i in range(ok[0] + 1, self.N):
+                if np.isnan(a[i]):
+                    a[i] = a[i - 1]
+            self.px[t] = a
+        self.spy = self.px.pop('SPY')
+        b = json.load(open(os.path.join(HUB, 'core', 'series', 'us_breadth.json')))['data']
+        bk = sorted(b)
+        self.breadth = np.full(self.N, np.nan)
+        j, cur = 0, np.nan
+        for i, d in enumerate(self.dates):
+            while j < len(bk) and dt.date.fromisoformat(bk[j]) <= d:
+                cur = (b[bk[j]].get('spx') or {}).get('a200', np.nan); j += 1
+            self.breadth[i] = cur
+
+
+def sma(a, n):
+    c = np.cumsum(np.r_[0, np.nan_to_num(a)])
+    out = np.full(len(a), np.nan)
+    out[n - 1:] = (c[n:] - c[:-n]) / n
+    return out
+
+
+def rmax(a, n):
+    out = np.full(len(a), np.nan)
+    for i in range(n - 1, len(a)):
+        out[i] = np.nanmax(a[i - n + 1:i + 1])
+    return out
+
+
+def levels(a):
+    d = np.abs(np.diff(a, prepend=np.nan))
+    at = sma(np.nan_to_num(d), 14) * 1.25
+    h20, h50 = rmax(a, 20), rmax(a, 50)
+    sw = np.full(len(a), np.nan)
+    for i in range(70, len(a)):
+        for j in range(i - 3, i - 60, -1):
+            seg = a[j - 3:j + 4]
+            if a[j] == seg.min():
+                sw[i] = a[j]; break
+    return {'스윙저점': ('down', sw), 'ATR1': ('down', h20 - at), 'ATR1.5': ('down', h20 - 1.5 * at), 'ATR2': ('down', h20 - 2 * at),
+            '50일선': ('down', sma(a, 50)), '200일선': ('down', sma(a, 200)), '돌파20': ('up', h20), '돌파50': ('up', h50)}
+
+
+def beta60(a, spy, i):
+    r = np.diff(a[i - 60:i + 1]) / a[i - 60:i]
+    m = np.diff(spy[i - 60:i + 1]) / spy[i - 60:i]
+    v = np.var(m)
+    return float(np.cov(r, m)[0, 1] / v) if v > 0 else 1.0
+
+
+def cell(k, up200, br):
+    return f"{k}|{'위' if up200 else '아래'}|{'폭넓음' if (br or 0) >= 60 else '폭좁음'}"
+
+
+def events(D):
+    """모든 사건(소급·채점 공용): 트리거가 i에 걸리고 i+1에 닿음"""
+    out = []
+    for t, a in D.px.items():
+        L = levels(a)
+        s200 = sma(a, 200)
+        for k, (side, lv) in L.items():
+            last = -999
+            for i in range(210, D.N - 1):
+                x, y, l = a[i], a[i + 1], lv[i]
+                if np.isnan(l) or i + 1 - last < COOL:
+                    continue
+                hit = (side == 'down' and x > l >= y) or (side == 'up' and x <= l < y)
+                if not hit:
+                    continue
+                e = i + 1
+                ev = {'sym': t, 'kind': k, 'level': round(float(l), 4), 'i': i, 'date': D.dates[i].isoformat(),
+                      'cell': cell(k, a[i] > s200[i], D.breadth[i]), 'fill': round(float(y), 4)}
+                for h in H:
+                    if e + h < D.N:
+                        ev[f'xs{h}'] = float(a[e + h] / y - 1 - (D.spy[e + h] / D.spy[e] - 1))
+                if e + 20 < D.N:
+                    ev['mae20'] = float(np.nanmin(a[e:e + 21]) / y - 1)
+                out.append(ev); last = e
+    out.sort(key=lambda r: (r['i'], r['sym'], r['kind']))
+    return out
+
+
+class Model:
+    """칸별 맞은 비율(기준률 쪽으로 줄임). fit(지난 사건) → p(칸)"""
+    def __init__(self, hist):
+        ys = [r['xs10'] > 0 for r in hist if 'xs10' in r]
+        self.base = float(np.mean(ys)) if ys else 0.5
+        self.c = {}
+        for r in hist:
+            if 'xs10' in r:
+                n, h = self.c.get(r['cell'], (0, 0))
+                self.c[r['cell']] = (n + 1, h + (r['xs10'] > 0))
+
+    def p(self, c):
+        n, h = self.c.get(c, (0, 0))
+        return (h + SHRINK * self.base) / (n + SHRINK)
+
+
+def retro(D, since, train_from='2021-01-01'):
+    ev = events(D)
+    ev = [r for r in ev if r['date'] >= train_from]
+    test = [r for r in ev if r['date'] >= since and 'xs10' in r]
+    fixed = Model([r for r in ev if r['date'] < '2025-01-01'])
+    months = sorted({r['date'][:7] for r in test})
+    rows, per = [], []
+    for m in months:
+        # 학습형: 그 달 첫날 전까지 10일 채점이 끝난(체결 뒤 11거래일 지난) 사건만으로 다시 셈 — 미래 값 안 씀
+        cutoff_i = min(r['i'] for r in test if r['date'][:7] == m) - 11
+        learn = Model([r for r in ev if r['i'] <= cutoff_i])
+        for r in (x for x in test if x['date'][:7] == m):
+            y = 1.0 if r['xs10'] > 0 else 0.0
+            pl, pf, pb = learn.p(r['cell']), fixed.p(r['cell']), learn.base
+            per.append({'m': m, 'i': r['i'], 'y': y, 'pl': pl, 'pf': pf, 'pb': pb, 'kind': r['kind'], 'cell': r['cell'],
+                        'xs10': r['xs10'], 'xs20': r.get('xs20'), 'mae20': r.get('mae20'), 'sym': r['sym'], 'date': r['date']})
+    for m in months:
+        c = [x for x in per if x['m'] == m]
+        y = np.array([x['y'] for x in c])
+        b = {k: float(np.mean((np.array([x[k] for x in c]) - y) ** 2)) for k in ('pl', 'pf', 'pb')}
+        b['coin'] = float(np.mean((0.5 - y) ** 2))
+        rows.append({'월': m, '건수': len(c), '맞은 비율%': round(float(y.mean()) * 100, 1),
+                     '브라이어 학습형': round(b['pl'], 4), '브라이어 고정형': round(b['pf'], 4), '브라이어 기준률': round(b['pb'], 4),
+                     '브라이어 동전': round(b['coin'], 4), 'BSS 학습형%': round((1 - b['pl'] / b['pb']) * 100, 2),
+                     '높은 칸(p≥0.55) 10일 시장 대비%': round(float(np.mean([x['xs10'] for x in c if x['pl'] >= .55])) * 100, 2) if any(x['pl'] >= .55 for x in c) else None,
+                     '낮은 칸(p<0.5) 10일 시장 대비%': round(float(np.mean([x['xs10'] for x in c if x['pl'] < .5])) * 100, 2) if any(x['pl'] < .5 for x in c) else None})
+    # 보정: 예상 확률 칸별 실제 맞은 비율
+    cal = []
+    for lo, hi in ((0, .46), (.46, .49), (.49, .52), (.52, .55), (.55, 1)):
+        c = [x for x in per if lo <= x['pl'] < hi]
+        if c:
+            cal.append({'예상': f'{lo:.2f}~{hi:.2f}', '건수': len(c), '예상 평균%': round(float(np.mean([x['pl'] for x in c])) * 100, 1),
+                        '실제%': round(float(np.mean([x['y'] for x in c])) * 100, 1)})
+    # 운·실력 문턱: 사건마다 (기준률 브라이어 − 학습형 브라이어)의 날짜 묶음(5거래일) 부트스트랩
+    d = np.array([(x['pb'] - x['y']) ** 2 - (x['pl'] - x['y']) ** 2 for x in per])
+    g = np.array([x['i'] // 5 for x in per])
+    u, inv = np.unique(g, return_inverse=True)
+    s, cnt = np.bincount(inv, d), np.bincount(inv)
+    rng = np.random.default_rng(1219)
+    k = rng.integers(0, len(u), (3000, len(u)))
+    bm = s[k].sum(1) / cnt[k].sum(1)
+    mean = float(d.mean())
+    sd_block = float(np.std(s / np.maximum(cnt, 1)) * math.sqrt(np.mean(cnt)))   # 묶음 안 상관을 반영한 사건당 표준편차
+    deff = float(np.var(bm) * len(d) / max(np.var(d), 1e-12))                     # 설계 효과(같은 주 사건끼리 닮음)
+    need = lambda delta: int(math.ceil((2 * math.sqrt(np.var(d)) / delta) ** 2 * deff)) if delta > 0 else None
+    hit = np.array([x['y'] for x in per])
+    # 맞은 비율의 설계 효과: 같은 달(21거래일) 사건끼리 시장·테마를 같이 타므로 달 묶음으로 잰다
+    g2 = np.array([x['i'] // 21 for x in per])
+    u2, inv2 = np.unique(g2, return_inverse=True)
+    s2, c2 = np.bincount(inv2, hit), np.bincount(inv2)
+    k2 = rng.integers(0, len(u2), (3000, len(u2)))
+    deff_hit = float(np.var(s2[k2].sum(1) / c2[k2].sum(1)) * len(hit) / max(np.var(hit), 1e-12))
+    thr = {'사건 수': len(per), '묶음(5거래일) 수': int(len(u)), '설계 효과(같은 주 사건이 닮은 정도)': round(deff, 1),
+           '브라이어 개선(기준률−학습형) 평균': round(mean, 5), '90% 구간': [round(float(np.percentile(bm, 5)), 5), round(float(np.percentile(bm, 95)), 5)],
+           '운이 아니려면(브라이어 개선 0.002를 2σ로 가르는 데 필요한 사건 수)': need(0.002),
+           '맞은 비율 설계 효과(달 묶음)': round(deff_hit, 1),
+           '운이 아니려면(맞은 비율 +3%p를 2σ로, 달 묶음 설계 효과 반영)': int(math.ceil((2 * 0.5 / 0.03) ** 2 * deff_hit)),
+           '운이 아니려면(맞은 비율 +5%p를 2σ로)': int(math.ceil((2 * 0.5 / 0.05) ** 2 * deff_hit)),
+           '실제 맞은 비율%': round(float(hit.mean()) * 100, 1)}
+    return {'since': since, 'rules_v': RULES_V, 'months': rows, 'calibration': cal, 'threshold': thr}, per
+
+
+def arm(D, day=None):
+    """그날 종가로 다음 거래일에 걸 트리거 등록(사전 등록) — ledger/<날짜>.jsonl"""
+    i = D.N - 1 if not day else max(j for j, d in enumerate(D.dates) if d <= dt.date.fromisoformat(day))
+    hist = [r for r in events(D) if r['i'] + 11 <= i]
+    mdl = Model(hist)
+    mae = {}
+    for r in hist:
+        if 'mae20' in r:
+            mae.setdefault(r['cell'], []).append(r['mae20'])
+    out = []
+    for t, a in D.px.items():
+        L = levels(a)
+        s200 = sma(a, 200)
+        b = beta60(a, D.spy, i)
+        for k, (side, lv) in L.items():
+            l = lv[i]
+            if np.isnan(l) or (side == 'down' and not a[i] > l) or (side == 'up' and not a[i] <= l):
+                continue
+            c = cell(k, a[i] > s200[i], D.breadth[i])
+            out.append({'v': RULES_V, 'date': D.dates[i].isoformat(), 'sym': t, 'kind': k, 'side': '내려와 닿음' if side == 'down' else '위로 넘음',
+                        'level': round(float(l), 2), 'dist%': round(float(l / a[i] - 1) * 100, 2), 'cell': c, 'p10': round(mdl.p(c), 3),
+                        'action': f'닿으면 1단위 ÷ 베타 {b:.2f} = {1 / max(b, 0.3):.2f}단위(그림자)',
+                        'if_wrong': f"20일 안 더 빠진 깊이 중앙값 {np.median(mae.get(c, [np.nan])) * 100:.1f}%"})
+    os.makedirs(os.path.join(HERE, 'ledger'), exist_ok=True)
+    p = os.path.join(HERE, 'ledger', f"{D.dates[i].isoformat()}.jsonl")
+    with open(p, 'w', encoding='utf-8') as f:
+        for r in out:
+            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    return p, len(out)
+
+
+def score(D):
+    """등록부를 실제 다음 날 종가에 대 보고 닿은 것만 5/10/20일 채점 → scores.jsonl(덮어씀)·curve.json"""
+    idx = {d.isoformat(): j for j, d in enumerate(D.dates)}
+    res = []
+    for f in sorted(glob.glob(os.path.join(HERE, 'ledger', '*.jsonl'))):
+        for ln in open(f, encoding='utf-8'):
+            r = json.loads(ln)
+            i = idx.get(r['date'])
+            a = D.px.get(r['sym'])
+            if i is None or a is None or i + 1 >= D.N:
+                continue
+            y = a[i + 1]
+            hit = (r['side'] == '내려와 닿음' and y <= r['level']) or (r['side'] == '위로 넘음' and y > r['level'])
+            if not hit:
+                continue
+            e = i + 1
+            s = dict(r, fill=round(float(y), 4))
+            for h in H:
+                if e + h < D.N:
+                    s[f'xs{h}'] = round(float(a[e + h] / y - 1 - (D.spy[e + h] / D.spy[e] - 1)), 5)
+            if 'xs10' in s:
+                s['brier10'] = round((r['p10'] - (s['xs10'] > 0)) ** 2, 5)
+            res.append(s)
+    with open(os.path.join(HERE, 'scores.jsonl'), 'w', encoding='utf-8') as f:
+        for s in res:
+            f.write(json.dumps(s, ensure_ascii=False) + '\n')
+    done = [s for s in res if 'brier10' in s]
+    by = {}
+    for s in done:
+        by.setdefault(s['date'][:7], []).append(s)
+    curve = {'rules_v': RULES_V, 'made': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
+             'months': [{'월': m, '건수': len(c), '브라이어': round(float(np.mean([x['brier10'] for x in c])), 4),
+                         '맞은 비율%': round(float(np.mean([x['xs10'] > 0 for x in c])) * 100, 1)} for m, c in sorted(by.items())],
+             'touched': len(res), 'scored10': len(done)}
+    json.dump(curve, open(os.path.join(HERE, 'curve.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return curve
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['arm', 'score', 'retro'])
+    ap.add_argument('--date')
+    ap.add_argument('--since', default='2025-12-17')
+    ap.add_argument('--dump', help='retro 사건별 파일 경로(깃 밖에)')
+    a = ap.parse_args()
+    D = Data()
+    if a.cmd == 'arm':
+        p, n = arm(D, a.date)
+        print(f'등록 {n}개 → {os.path.relpath(p, HUB)}')
+    elif a.cmd == 'score':
+        c = score(D)
+        print(f"닿음 {c['touched']} · 10일 채점 {c['scored10']}")
+    else:
+        r, per = retro(D, a.since)
+        json.dump(r, open(os.path.join(HERE, 'retro.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        if a.dump:   # 사건별(5MB 안팎) — 깃에 올리지 않음
+            json.dump(per, open(a.dump, 'w', encoding='utf-8'), ensure_ascii=False)
+        print(json.dumps(r['threshold'], ensure_ascii=False))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
