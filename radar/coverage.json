@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T01:57+09:00",
+ "at": "2026-12-20T02:32+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -185,8 +185,8 @@
    "filled": [],
    "na": [],
    "src": "SEC XBRL",
-   "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "yf": false,
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "MRK": {
    "missing": [],
@@ -312,7 +312,7 @@
     "op_margin"
    ],
    "src": "TOP100 표(최근 분기·참고)",
-   "yf": true,
+   "yf": false,
    "reason": ""
   },
   "TMO": {
@@ -454,7 +454,7 @@
     "op_margin"
    ],
    "src": "TOP100 표(최근 분기·참고)",
-   "yf": true,
+   "yf": false,
    "reason": ""
   },
   "MCD": {
@@ -600,8 +600,8 @@
    "filled": [],
    "na": [],
    "src": "SEC XBRL",
-   "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "yf": false,
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "SAN": {
    "missing": [
@@ -617,7 +617,7 @@
    ],
    "src": "보도자료(6-K 2026-10-28)",
    "yf": false,
-   "reason": "달러가 아닌 회사(EUR) — 금액·EPS는 보도자료 몫"
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "SONY": {
    "missing": [
@@ -667,8 +667,8 @@
    "filled": [],
    "na": [],
    "src": "SEC XBRL",
-   "yf": true,
-   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
+   "yf": false,
+   "reason": "그 분기가 Yahoo에 아직 없음(콜 직후 — 보도자료 숫자 radar-press 몫)"
   },
   "CRM": {
    "ok": true
@@ -705,15 +705,16 @@
    "ok": true
   },
   "NBIS": {
-   "missing": [],
-   "filled": [
-    "capex",
+   "missing": [
     "eps"
+   ],
+   "filled": [
+    "capex"
    ],
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
    "yf": true,
-   "reason": ""
+   "reason": "두 출처 모두 그 칸 없음 — 회사 고유 태그(보도자료·10-Q 본문 확인 몫)"
   },
   "SMCI": {
    "ok": true
@@ -882,7 +883,7 @@
    "t": "V",
    "k": "op_margin",
    "ours": 59.8,
-   "yahoo": 63.7,
+   "yahoo": 49.5,
    "src": "SEC XBRL",
    "end": "2026-09-30"
   },
@@ -944,9 +945,17 @@
   },
   {
    "t": "TTE",
+   "k": "revenue",
+   "ours": 61859.0,
+   "yahoo": 66819.0,
+   "src": "보도자료(6-K 2026-10-29)",
+   "end": "2026-09-30"
+  },
+  {
+   "t": "TTE",
    "k": "gm",
    "ours": 16.73,
-   "yahoo": 36.3,
+   "yahoo": 33.6,
    "src": "보도자료(6-K 2026-10-29)",
    "end": "2026-09-30"
   },
@@ -954,7 +963,7 @@
    "t": "TTE",
    "k": "op_margin",
    "ours": 16.73,
-   "yahoo": 22.0,
+   "yahoo": 20.4,
    "src": "보도자료(6-K 2026-10-29)",
    "end": "2026-09-30"
   },
@@ -978,7 +987,7 @@
    "t": "VST",
    "k": "op_margin",
    "ours": 26.9,
-   "yahoo": 31.1,
+   "yahoo": 33.0,
    "src": "SEC XBRL(코드 카드)",
    "end": "2026-09-30"
   },
@@ -1033,12 +1042,60 @@
  ],
  "known": [
   {
+   "t": "META",
+   "k": "revenue",
+   "ours": 64601.0,
+   "yahoo": 63504.0,
+   "end": "2026-09-30",
+   "why": "Yahoo 매출이 자기 원가+매출총이익(64,601)과도 안 맞음 — 원문 Revenue 64,601"
+  },
+  {
+   "t": "BRK-A",
+   "k": "revenue",
+   "ours": 105647.0,
+   "yahoo": 117593.0,
+   "end": "2026-09-30",
+   "why": "원문 Total revenues 105,647 — Yahoo는 그 아래 'Investment gains' 11,946까지 더함(재빌드 뒤 값)"
+  },
+  {
+   "t": "V",
+   "k": "revenue",
+   "ours": 12139.0,
+   "yahoo": 15615.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 고객 인센티브 차감 전 총매출 — 원문 Net revenue"
+  },
+  {
+   "t": "MS",
+   "k": "revenue",
+   "ours": 20338.0,
+   "yahoo": 18871.0,
+   "end": "2026-09-30",
+   "why": "원문 Net revenues(이자비용 차감 후)"
+  },
+  {
    "t": "CAT",
    "k": "gm",
    "ours": 35.5,
    "yahoo": 33.7,
    "end": "2026-09-30",
    "why": "Yahoo 원가에 금융상품 이자비용 포함 — 원문 Cost of goods sold"
+  },
+  {
+   "t": "AMGN",
+   "k": "revenue",
+   "ours": 10365.0,
+   "yahoo": 9883.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 제품 매출만 — 원문 Total revenues(기타 매출 포함)"
+  },
+  {
+   "t": "AMGN",
+   "k": "gm",
+   "ours": 73.1,
+   "yahoo": 76.7,
+   "end": "2026-09-30",
+   "why": "Yahoo는 제품 매출을 분모로 — 원문 총매출−Cost of sales"
   },
   {
    "t": "LIN",
@@ -1055,6 +1112,14 @@
    "yahoo": 15.7,
    "end": "2026-10-03",
    "why": "손익계산서에 영업이익 줄 없음 — 우리 값은 부문 영업이익 합계(회사 대표 지표), Yahoo는 매출−비용(구조조정 전)"
+  },
+  {
+   "t": "MCD",
+   "k": "revenue",
+   "ours": 7157.0,
+   "yahoo": 6967.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 'Other revenues' 제외 — 원문 Total revenues"
   },
   {
    "t": "TMUS",
@@ -1081,6 +1146,14 @@
    "why": "원문 유형자산 취득 — Yahoo는 무형자산 취득 포함"
   },
   {
+   "t": "UNP",
+   "k": "revenue",
+   "ours": 7197.0,
+   "yahoo": 6813.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 화물 매출만 — 원문 Total operating revenues"
+  },
+  {
    "t": "T",
    "k": "op_margin",
    "ours": 12.7,
@@ -1097,12 +1170,36 @@
    "why": "Yahoo는 반독점 소송 합의금 제외 — 원문 Income from operations(GAAP)"
   },
   {
+   "t": "BX",
+   "k": "revenue",
+   "ours": 3062.9,
+   "yahoo": 2857.8,
+   "end": "2026-09-30",
+   "why": "원문 GAAP Total Revenues — Yahoo는 다른 정의"
+  },
+  {
    "t": "CRWV",
    "k": "gm",
    "ours": 67.7,
    "yahoo": 12.4,
    "end": "2026-09-30",
    "why": "Yahoo 원가에 'Technology and infrastructure'(서버 감가상각) 포함 — 원문 Cost of revenue 줄"
+  },
+  {
+   "t": "VST",
+   "k": "revenue",
+   "ours": 6347.0,
+   "yahoo": 5992.0,
+   "end": "2026-09-30",
+   "why": "원문 Operating revenues — Yahoo는 다른 정의"
+  },
+  {
+   "t": "CI",
+   "k": "revenue",
+   "ours": 73683.0,
+   "yahoo": 68867.0,
+   "end": "2026-09-30",
+   "why": "원문 Total revenues(약국·보험료·수수료·투자수익)"
   },
   {
    "t": "SYK",
@@ -1114,12 +1211,12 @@
   }
  ],
  "counts": {
-  "filled": 72,
-  "missing": 19,
+  "filled": 71,
+  "missing": 20,
   "na": 112,
-  "diff": 15,
+  "diff": 16,
   "sanity": 5,
-  "checked": 119,
-  "known": 10
+  "checked": 100,
+  "known": 21
  }
 }
