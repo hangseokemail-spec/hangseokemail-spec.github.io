@@ -652,6 +652,23 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) 
 
 /* ---------- 탭 ---------- */
 let GOALS = null; const GSEEN = 'wr-goal-seen-v1';
+// 12/19 석스님 "목표마다 도형·색을 다르게 — 클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나": 일 이름·프로젝트로 목표를 맞춰 이름표 앞에 같은 표시
+function goalOf(st) {
+  if (!GOALS || !['work', 'meet', 'wait', 'deliver'].includes(st?.state)) return null;
+  const s = [st.project, st.task, st.why].filter(Boolean).join(' ');
+  for (const g of [...GOALS].filter(g => !g.done && g.match).sort((a, b) => (a.pri || 9) - (b.pri || 9))) { try { if (new RegExp(g.match, 'i').test(s)) return g; } catch (e) { /* 잘못된 낱말 */ } }
+  return null;
+}
+function paintGoalMarks() {
+  for (const c of Object.values(chars)) {
+    const t = c.el.querySelector('.tag'), g = goalOf(c.st);
+    const m = g ? g.mark || '●' : '';
+    if ((t.dataset.gm || '') !== m) { if (m) t.dataset.gm = m; else delete t.dataset.gm; }
+    if (g) t.style.setProperty('--gc', g.color || '#2f9b5a');
+    t.title = g ? '목표: ' + g.text : '';
+  }
+}
+setInterval(paintGoalMarks, 1500);
 async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; renderTabs(); } } catch (e) { /* 다음에 */ } }
 function renderTabs() {
   const P = data?.projects || [];
@@ -663,7 +680,7 @@ function renderTabs() {
   // 12/19 석스님 "맨 윗줄 그밖의 일 같은 버튼 없애고, 내 계정 전체의 목표를 써 줘 — 마무리되면 사라지는 모습" — 목표 원본 workroom/goals.json
   const seen = (() => { try { return JSON.parse(localStorage.getItem(GSEEN) || '{}'); } catch (e) { return {}; } })();
   const now = Date.now(), G = (GOALS || []).filter(g => !g.done || !seen[g.id] || now - seen[g.id] < 9000);
-  h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => `<span class="goal${g.done ? ' done' : ''}" data-g="${esc(g.id)}" title="${esc(g.note || '')}"><i>${g.done ? '✓' : '●'}</i>${esc(g.text)}${g.done ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">진행 중인 큰 목표 없음</span>'}</div>`;
+  h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => `<span class="goal${g.done ? ' done' : ''}" data-g="${esc(g.id)}" title="${esc(g.note || '')}"><i style="color:${esc(g.done ? '#2f9b78' : g.color || 'var(--work)')}">${g.done ? '✓' : esc(g.mark || '●')}</i>${esc(g.text)}${g.done ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">진행 중인 큰 목표 없음</span>'}</div>`;
   for (const g of G) if (g.done && !seen[g.id]) { seen[g.id] = now; setTimeout(renderTabs, 9200); }   // 끝난 목표는 이 기기에서 처음 본 뒤 9초 동안 반짝이고 접혀 사라짐
   localStorage.setItem(GSEEN, JSON.stringify(seen));
   $('#tabs').innerHTML = h;

@@ -451,3 +451,7 @@ button,input,select{font:inherit;color:inherit}
 .mapbox.ph-night .map>.front::before{background:#1c24406b}
 .mapbox.ph-dusk .map>.front::before{background-image:linear-gradient(115deg,#ff9a5a30,#4a3a7038)}
 .mapbox.ph-dawn .map>.front::before{background-image:linear-gradient(295deg,#ffc39a28,#7a90c022)}
+
+/* 12/19 석스님 — 목표 표시(도형·색): 맨 윗줄 목표 칩과 이름표 앞에 같은 도형 */
+.goal i{font-size:12px!important;line-height:1}
+.ch .tag[data-gm]::before{content:attr(data-gm);color:var(--gc,#2f9b5a);margin-right:3px;font-size:1.05em;text-shadow:0 0 1px #fff}

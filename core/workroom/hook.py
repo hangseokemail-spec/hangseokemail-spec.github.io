@@ -112,6 +112,10 @@ def main():
         s = {}
     who = os.environ.get('WORKROOM_WHO', 'ca')
     proj = _project(cwd, sid)
+    if proj.startswith('세션 ') and s.get('proj'):   # 한 세션은 한 프로젝트 이름으로(처음엔 폴더가 없다가 나중에 저장소가 생겨도 줄이 둘로 갈리지 않게)
+        proj = s['proj']
+    elif not proj.startswith('세션 '):
+        s['proj'] = proj
     now = time.time()
     body = None
     if ev == 'UserPromptSubmit':

@@ -362,6 +362,14 @@ def beat(L, body, ip=''):
         rec['model'] = model
     if sid:   # 12/19 석스님 "클로드 A1, A2처럼" — 같은 프로젝트라도 세션마다 따로 한 줄(분신)
         slug = (slug[:16] + '-' + sid[-8:]).strip('-')
+        # 12/19 석스님 캡처 '클로드 A1~A6': 첫 보고는 '세션 1234', 끝 보고는 저장소 이름으로 와서 시작 줄이 안 닫히고 분신으로 남았다.
+        # 같은 세션(sid)의 다른 프로젝트 줄은 이 줄로 갈음한다.
+        for f in glob.glob(os.path.join(d, 'beat-%s-*-%s.json' % (who, sid[-8:]))):
+            if os.path.basename(f) != 'beat-%s-%s.json' % (who, slug):
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at']}
 
