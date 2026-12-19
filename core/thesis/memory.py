@@ -319,7 +319,10 @@ def decay(today=None, write=True):
 
 # ── 장기 강도 ──
 def load_long():
-    d = L.load_json(P['long'], {})
+    d = L.load_json(P['long'], None)
+    if d is None and os.path.exists(P['long']):   # 깨진 파일을 빈 기억으로 보고 덮어쓰면 고리 강도·에피소드가 조용히 지워짐(12/20 B 점검 2차) — 멈춰서 알린다
+        raise RuntimeError(f"장기 기억 파일이 깨짐 — {os.path.relpath(P['long'], HUB)}(덮어쓰지 않음, 손으로 되살리거나 git에서 꺼냄)")
+    d = d if isinstance(d, dict) else {}
     d.setdefault('lines', {})
     return d
 
@@ -487,11 +490,8 @@ def scan(today=None, write=True):
         except ValueError as e:
             st = f'건너뜀: {e}'
         res.append((st, key_of(a, b, src not in ('comove', 'explore', 'replay')), src))
-    if write:
+    if write:   # 사건 기록(log)은 add()가 이미 한 줄씩 남김 — 여기서 또 적으면 강화·새 흔적이 두 번씩 쌓임(12/20 B 점검 2차)
         _wjl(P['short'], buf)
-        for st, k, src in res:
-            if not st.startswith(('같은 날', '건너뜀', '오늘 상한')):
-                log(st, day=today, key=k, src=src)
     return res
 
 
@@ -1872,6 +1872,16 @@ def selftest():
         assert scan_outside('2026-07-02') == [('px:LD', 'px:SMH', 'external', {'lag': '4주', 'note': 'x'})]
         assert L.load_json(P['monthly'], {})['outside']['2026-07']['unmatched']
         assert full_replay('2026-07-01')['tested'] >= 1
+        # 12/20 B 점검 2차: 깨진 장기 기억 파일은 빈 기억으로 덮지 않고 멈춤(없는 파일은 빈 기억)
+        good = open(P['long'], encoding='utf-8').read()
+        open(P['long'], 'w', encoding='utf-8').write(good[:-3])
+        try:
+            decay('2026-07-03')
+            raise AssertionError('깨진 long.json을 덮어씀')
+        except RuntimeError:
+            pass
+        assert open(P['long'], encoding='utf-8').read() == good[:-3]
+        open(P['long'], 'w', encoding='utf-8').write(good)
         print('memory.py selftest 통과')
     finally:
         P = old

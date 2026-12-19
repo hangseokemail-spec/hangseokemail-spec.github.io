@@ -443,6 +443,8 @@ def put_index(pick, groups, cands, fixes, need_off=0, n_max=N_MAX):
             s = pick[i]
             if s.get('ask') or s.get('quiet') or s.get('quiet_loose') or s.get('index_change') or '조용한 선행' in (s.get('why') or ''):
                 continue
+            if last_of_group(pick, i, new):   # 필수 구성(관심 업종 축·매크로)의 마지막 한 건은 밀어내지 않음 — 구제·지정 꼭지와 같게(12/20 B 점검 2차)
+                continue
             trial = pick[:i] + [new] + pick[i + 1:]
             if sum(1 for x in trial if x['off_axis']) < need_off or (was_sec and need_off and not rules.sector_check(trial)[0]):
                 continue
@@ -1370,6 +1372,12 @@ def _selftest():
     pk = slate(base + [dict(card(96, 55, ['ai']), syms=['PRM'], claim='페리미터 실적')], '2026-12-12', need_off=3)
     assert any(x['card'] == 'cl:96' and (x.get('index_change') or {}).get('index') == 'S&P SmallCap 600' for x in pk['items'])   # 티커로 맞춤
     assert not slate(base, '2026-12-17', need_off=3)['index_watch']   # 36시간 지나면 없음
+    # 12/20 B 점검 2차: 12자리가 찬 판에서 지수 자리가 필수 구성(보안)의 마지막 한 건을 밀어내지 않음
+    _ED[0] = '2026-12-16'
+    fl = [_slot(dict(card(200 + i, 80 - i, ['ai'] if i == 0 else []), syms=[f'ZQ{i}']), '대장 업종') for i in range(11)]
+    fl.append(_slot(dict(card(299, 41, ['cyber']), syms=['ZQC']), '관심 업종 cyber'))
+    put_index(fl, [{'index': 'S&P 500', 'tier': 'major', 'kinds': ['add'], 'tickers': ['ZZZZ'], 'n': 1, 'rep': {'title': '편입'}, 'aliases': []}], [], [], 0)
+    assert len(fl) == 12 and any('cyber' in x['axis'] for x in fl) and any(x.get('index_change') for x in fl), [(x['card'], x['why']) for x in fl]
     os.remove(INDEX_FILE)
     INDEX_FILE = keep_ix
     ASKS = keep_asks

@@ -443,8 +443,9 @@ def selftest():
     assert isinstance(hits, list)
     ind = indicator()
     assert ind['status'] == '그림자' and ind['dir'] in ('오름', '내림', '보합'), ind
-    global REQ_DIR
+    global REQ_DIR, GEM_OUT
     keep, REQ_DIR = REQ_DIR, os.path.join(tmp, 'req')
+    keep_g, GEM_OUT = GEM_OUT, os.path.join(tmp, 'out', os.path.basename(GEM_OUT))   # 실제 out/에 결과가 생겨도 시험이 흔들리지 않게(12/20 B 점검 2차)
     try:
         assert contract_req(dt.date(2026, 12, 3)) is None                     # 5일 전엔 안 씀
         p1 = contract_req(dt.date(2026, 12, 9))
@@ -453,7 +454,7 @@ def selftest():
         assert contract_req(dt.date(2027, 2, 5)).endswith('20270201-gem-server-dram-contract.json')
         assert '2026-11' in open(os.path.join(REQ_DIR, '20270201-gem-server-dram-contract.json'), encoding='utf-8').read()
     finally:
-        REQ_DIR = keep
+        REQ_DIR, GEM_OUT = keep, keep_g
     print('selftest ok', m, ind['dir'])
 
 
