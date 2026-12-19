@@ -50,3 +50,4 @@
 {"rel": "core/signal/hq/inbox/20261219-1335-b-결과.md", "at": "2026-12-19T13:51:12+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1336-b-결과.md", "at": "2026-12-19T13:51:12+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1337-b-결과.md", "at": "2026-12-19T13:51:12+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261219-1405-대협의체-낙폭목표-다시채점.md", "at": "2026-12-19T14:09:24+09:00", "app": "b", "status": "fired", "http": 200}
