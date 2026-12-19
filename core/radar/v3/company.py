@@ -19,6 +19,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 
 
+ASKER_FIX = {'Vivek Aryeh': 'Vivek Arya', 'Stacy Rascoe': 'Stacy Rasgon', 'Stacey Ruskin': 'Stacy Rasgon', 'Richard Fosser': 'Richard Vosser'}
+
+
+def asker_name(a):
+    """질문자 이름 — 녹취 받아쓰기 오타(같은 사람이 다른 분기에 맞는 철자로 나오는 것만)를 고치고, 'Speaker N'은 '애널리스트'로(12/19 레이더 12/17 원천 5)."""
+    a = (a or '').strip()
+    if a in ASKER_FIX:
+        return ASKER_FIX[a]
+    if re.fullmatch(r'Speaker \d+', a):
+        return '애널리스트'
+    return a
+
+
+def numbers_path(led):
+    """SEC 분기 숫자 장부 — 서버 radar-numbers가 매주·그때그때 다시 만드는 radar/v2/numbers.json(133곳)을 먼저, 없으면 옛 radar/data/numbers.json.
+    (12/19: 새 화면이 옛 data 쪽 9곳·12/4 것을 읽어 서버가 새로 만든 숫자가 화면에 안 닿던 구멍)"""
+    p = os.path.join(led, 'radar', 'v2', 'numbers.json')
+    return p if os.path.exists(p) else os.path.join(led, 'radar', 'data', 'numbers.json')
+
+
 def load_R(path):
     s = open(path, encoding='utf-8').read()
     if s.lstrip().startswith('{'):
@@ -151,7 +171,7 @@ def build(t, a):
     K = json.load(open(os.path.join(HERE, 'kpi.json'), encoding='utf-8'))
     kdef = K['companies'].get(t, {})
     led = a.ledger
-    xb = json.load(open(os.path.join(led, 'radar', 'data', 'numbers.json'), encoding='utf-8')).get(t, {})
+    xb = json.load(open(numbers_path(led), encoding='utf-8')).get(t, {})
     xq = xb.get('quarters') or []
     # 8-K(이번 분기)
     k8f = sorted(glob.glob(os.path.join(led, 'filings', t, f"{C['call_date']}-8-K-*", '*ex99*.txt')))
@@ -331,7 +351,7 @@ def build(t, a):
     for q in C.get('qs') or []:
         tp = topic_of.get(q['n'])
         a_ = ans.get(q['n'], {})
-        qs.append({'n': q['n'], 'topic': tp['t'] if tp else '기타', 'tone': tp['tone'] if tp else '', 'who': f"{q.get('asker')} · {q.get('firm')}",
+        qs.append({'n': q['n'], 'topic': tp['t'] if tp else '기타', 'tone': tp['tone'] if tp else '', 'who': f"{asker_name(q.get('asker'))} · {q.get('firm')}",
                    'q': q.get('q_ko'), 'a': a_.get('a_ko'), 'quote': a_.get('quote'), 'turn': a_.get('turn'), 'link': a_.get('link'),
                    'dodged': bool(a_.get('dodged')) or any(d['n'] == q['n'] for d in deep.get('dodged', []))})
     known = set()

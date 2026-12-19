@@ -273,6 +273,24 @@ def YFB():
     if 'by' not in _YFB:
         p = os.path.join(HUB, 'core', 'radar', 'yf_fin.json')
         _YFB['by'] = (json.load(open(p, encoding='utf-8')).get('by') or {}) if os.path.exists(p) else {}
+        # 앤트로픽: 상장 설명서(424B4) 분기 표로 Yahoo에 없는 분기를 채움(12/19 레이더 빈곳 ④ — 10-Q 전까지)
+        pa = os.path.join(HUB, 'core', 'radar', 'ant_s1.json')
+        if os.path.exists(pa):
+            try:
+                A = json.load(open(pa, encoding='utf-8'))
+                y = _YFB['by'].setdefault(A.get('ticker') or 'ANT', {'ccy': A.get('ccy') or 'USD', 'q': []})
+                have = {x.get('end'): x for x in y.setdefault('q', [])}
+                for x in A.get('q') or []:
+                    r, o = x['revenue_m'] * 1e6, x['op_income_m'] * 1e6
+                    z = have.get(x['end'])
+                    if z is None:
+                        y['q'].append({'end': x['end'], 'revenue': r, 'op_income': o})
+                    else:
+                        z.setdefault('revenue', r)
+                        if z.get('op_income') is None:
+                            z['op_income'] = o
+            except Exception:
+                pass
     return _YFB['by']
 
 
@@ -283,7 +301,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     ccy = n.get('rev_ccy') or 'USD'
     U = '억 달러' if ccy == 'USD' else ('억 원' if ccy == 'KRW' else f'억({ccy})')
     if XALL is None:
-        XALL = json.load(open(os.path.join(led, 'radar', 'data', 'numbers.json'), encoding='utf-8'))
+        XALL = json.load(open(old.numbers_path(led), encoding='utf-8'))
     xq = [q for q in ((XALL.get(t) or {}).get('quarters') or []) if q.get('end')]
     xmap = {q['end']: q for q in xq}
     cs = load_cards(led, t)
@@ -609,7 +627,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             e['q'] += ' ' + (q.get('q_ko') or '')
             continue
         tp = tmap.get(q['n']) or q.get('topic') or '그 밖'
-        qs[q['n']] = {'n': q['n'], 'topic': tp, 'tone': tone.get(tp, ''), 'who': ' · '.join(x for x in (q.get('asker'), q.get('firm')) if x),
+        qs[q['n']] = {'n': q['n'], 'topic': tp, 'tone': tone.get(tp, ''), 'who': ' · '.join(x for x in (old.asker_name(q.get('asker')), q.get('firm')) if x),
                       'q': q.get('q_ko') or '', 'dodged': q['n'] in dodge, 'why': (dodge.get(q['n']) or {}).get('why')}
     qs = list(qs.values())
     # ── 선: 이어진 회사 ──
@@ -1021,7 +1039,7 @@ def main():
     chains = json.load(open(os.path.join(HUB, 'core', 'radar', 'chains.json'), encoding='utf-8'))
     web = json.load(open(os.path.join(HERE, 'web.json'), encoding='utf-8'))
     K = json.load(open(os.path.join(HERE, 'kpi.json'), encoding='utf-8'))
-    XALL = json.load(open(os.path.join(a.ledger, 'radar', 'data', 'numbers.json'), encoding='utf-8'))
+    XALL = json.load(open(old.numbers_path(a.ledger), encoding='utf-8'))
     EA = load_est(HUB)
     KR = (json.load(open(os.path.join(HUB, 'core', 'radar', 'kr_fin.json'), encoding='utf-8')).get('by') or {}) if os.path.exists(os.path.join(HUB, 'core', 'radar', 'kr_fin.json')) else {}
     YF = (json.load(open(os.path.join(HUB, 'core', 'radar', 'yf_fin.json'), encoding='utf-8')).get('by') or {}) if os.path.exists(os.path.join(HUB, 'core', 'radar', 'yf_fin.json')) else {}

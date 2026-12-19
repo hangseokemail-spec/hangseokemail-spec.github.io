@@ -5,7 +5,7 @@
 지금은 10도 못 얻는 느낌" — 12/8 한 번에 만든 54콜 뒤로 새 콜(API 카드 38곳: AVGO·COST·ADI·DELL·CRWD…)은 녹취를 문답으로 나누지도,
 한국어 풀이를 만들지도 않아 회사 화면에 '질문 0개'로 떴다(계획표 ko_plan.json을 사람이 채워야 돌던 구조).
 
-  plan     : API 카드가 있는 최신 콜마다 calls_ko/<키>.json이 없으면 → qa_split.py로 calls_in/<키>.json(준비 발언 + 문답 덩어리) → ko_plan.json gemini 줄에 키를 더함
+  plan     : API 카드가 있는 최신 콜마다(창 밖 콜도 풀이가 아직 없으면 포함 — 12/19) calls_ko/<키>.json이 없으면 → qa_split.py로 calls_in/<키>.json(준비 발언 + 문답 덩어리) → ko_plan.json gemini 줄에 키를 더함
   finalize : 초안(qa·card)이 다 생긴 키 → qa_check.py --keys --write(인용·숫자·덮음 검사 뒤 calls_ko/<키>.json) → 질문 목록(items) 초안을 qa 초안에서 만들어 qa_check --items --write
   --check  : 할 일(plan·초안·finalize)이 없으면 0, 있으면 1(실행기 skip_if)
 
@@ -31,8 +31,10 @@ def api_latest(L, days):
     for p in glob.glob(os.path.join(L, 'radar', 'cards_api', '????-??-??-*.json')):
         c = jl(p) or {}
         tk, cd, fq = c.get('ticker'), c.get('call_date') or '', c.get('fiscal_q') or ''
-        if not tk or not fq or cd < cut or not (c.get('check') or {}).get('ok', True):
+        if not tk or not fq or not cd or not (c.get('check') or {}).get('ok', True):
             continue
+        if cd < cut and glob.glob(os.path.join(L, 'radar', 'calls_ko', f'{tk}-FY*.json')):
+            continue  # 창 밖 콜은 풀이가 이미 있을 때만 건너뜀 — 반기 발표 회사(MUFG 5/19 등)가 120일 창에 걸려 영영 풀이가 안 생기던 구멍(12/19)
         if tk not in best or cd > best[tk]['call_date']:
             best[tk] = {'call_date': cd, 'fq': fq, 'key': f'{tk}-{fq}'}
     return best

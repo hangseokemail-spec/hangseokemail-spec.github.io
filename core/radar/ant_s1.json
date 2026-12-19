@@ -1,0 +1,50 @@
+{
+ "about": "앤트로픽(ANT) 분기 숫자 — 상장 설명서(424B4, 2026-11-19) 'Quarterly Results of Operations' 표에서 그대로(단위 백만 달러). 12/19 레이더 빈곳 ④: 상장 뒤 첫 분기 숫자는 S-1/A(11/10)·424B4 설명서에 실려 있고 10-Q는 아직 없음. v3/gen.py YFB()가 yf_fin에 없는 분기만 채움.",
+ "ticker": "ANT",
+ "ccy": "USD",
+ "unit": "million",
+ "source": {
+  "form": "424B4",
+  "filed": "2026-11-19",
+  "accession": "0001628280-26-074944",
+  "ledger": "seoks-ledger filings/ANT/2026-11-19-424B4-0001628280-26-074944/anthropicpbc-424b4.txt",
+  "table": "Quarterly Consolidated Statements of Operations(unaudited)"
+ },
+ "q": [
+  {
+   "end": "2025-03-31",
+   "revenue_m": 376,
+   "op_income_m": -935
+  },
+  {
+   "end": "2025-06-30",
+   "revenue_m": 787,
+   "op_income_m": -1200
+  },
+  {
+   "end": "2025-09-30",
+   "revenue_m": 1382,
+   "op_income_m": -3089
+  },
+  {
+   "end": "2025-12-31",
+   "revenue_m": 2040,
+   "op_income_m": -2836
+  },
+  {
+   "end": "2026-03-31",
+   "revenue_m": 4731,
+   "op_income_m": -1667
+  },
+  {
+   "end": "2026-06-30",
+   "revenue_m": 11555,
+   "op_income_m": 974
+  },
+  {
+   "end": "2026-09-30",
+   "revenue_m": 16956,
+   "op_income_m": -567
+  }
+ ]
+}
