@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:08:23+09:00",
+ "updated": "2026-12-19T16:12:16+09:00",
  "letters": {
-  "core/signal/work-auto/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "work-auto",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
   "core/signal/work-auto/inbox/20261219-0715-hq-등록-답.md": {
    "app": "work-auto",
    "status": "next-regular",
@@ -282,13 +277,6 @@
    "at": "2026-12-19T16:05:31+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNuCw7nWoKEpJkT46JD"
   },
-  "core/signal/hq/inbox/20261219-1612-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T16:05:31+09:00",
-   "not_before": "2026-12-19T16:10:31+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/assistant/inbox/20261219-1615-hq-공지-일나누기.md": {
    "app": "assistant",
    "status": "next-regular",
@@ -418,6 +406,17 @@
    "app": "workroom",
    "status": "next-regular",
    "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/hq/inbox/20261219-1612-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T16:12:16+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNszWUKfsYHVJqvjr93"
+  },
+  "core/signal/hq/inbox/20261219-1610-새모델-gemini-gemini-helium-high.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T16:12:16+09:00"
   }
  }
 }
