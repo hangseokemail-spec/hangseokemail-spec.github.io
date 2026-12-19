@@ -20,7 +20,7 @@
     if (/^b-?duet/.test(b)) return A.NM('bd');
     if (/^서버/.test(b)) return '서버';
     const q = b.match(/[「'"]([^」'"]{2,16})[」'"]/); if (q) return q[1].replace(/-/g, ' ');
-    return b.replace(/\(.*$/, '').split(/\s*[—·]\s*/)[0].trim().slice(0, 16);
+    return b.replace(/\(.*$/, '').split(/\s*[—·]\s*/)[0].trim();
   }
   const runName = r => r.name || A.NM(r.who);
   const CLS = { work: 'w', wait: 'x', hold: 'h', done: 'd', fail: 'f', quiet: 'q' }, WORD = { work: '일하는 중', wait: '막힘', hold: '시각 기다림', done: '끝', fail: '못 함', quiet: '소식 끊김' };
@@ -30,31 +30,33 @@
     if (!R.length) return o.flag?.k === 'norun' ? `<span class="fmiss">실행 없음 ${since(o.flag.since)}째</span>` : `<span class="fwait">${A.esc(o.note || '아직 안 잡음')}</span>`;
     const last = {}; R.forEach(r => { last[(r.name || r.who) + r.state + (r.late ? 'L' : '')] = r; });   // 같은 동료·같은 상태는 한 칩
     const U = Object.values(last), show = full ? U : U.slice(-2);
-    return (U.length > show.length ? `<span class="fn">외 ${U.length - show.length}</span>` : '') + show.map(r => `<span class="fr ${r.late ? 'l' : CLS[r.state] || 'w'}">${face(r)}<b>${A.esc(runName(r))}</b><em>${r.late ? `시한 넘김 ${since(o.flag?.since || r.at)}째` : r.state === 'done' ? '' : WORD[r.state] || ''}</em></span>`).join('<i class="fa">›</i>');
+    return (U.length > show.length ? `<span class="fn">외 ${U.length - show.length}</span>` : '') + show.map(r => `<span class="fr ${r.late ? 'l' : CLS[r.state] || 'w'}">${face(r)}<b>${A.esc(runName(r))}</b><em${r.late ? ' class="fmiss"' : ''}>${r.late ? `시한 넘김 ${since(o.flag?.since || r.at)}째` : r.state === 'done' ? '' : WORD[r.state] || ''}</em></span>`).join('<i class="fa">›</i>');
   }
   function resHtml(o) {
-    if (o.flag?.k === 'nores') return `<span class="fmiss">${o.flag.text === '못 함' ? '못 함' : '결과 없음'} ${since(o.flag.since)}째</span>`;
+    if (o.flag?.k === 'nores') return `<span class="fmiss">결과 없음 ${since(o.flag.since)}째</span>`;
     if (o.result && o.state === 'done') return `<span class="fok">✓ ${when(o.result.at)}</span>`;
     if (o.closed) return `<span class="fwait">못 끝냄</span>`;
     if (o.state === 'done') return `<span class="fwait">끝 · 결과 안 적음</span>`;
     return '<span class="fdot" aria-label="아직"></span>';
   }
-  const chain = o => `<span class="fs${byName(o) === '석스님' ? ' me' : ''}">${A.esc(byName(o))}</span><i class="fa">→</i>${runsHtml(o)}<i class="fa">→</i>${resHtml(o)}`;
+  const chain = o => `${o.by ? `<span class="fg"><span class="fs${byName(o) === '석스님' ? ' me' : ''}">${A.esc(byName(o))}</span></span>` : ''}<span class="fg">${o.by ? '<i class="fa">→</i>' : ''}${runsHtml(o)}</span><span class="fg"><i class="fa">→</i>${resHtml(o)}</span>`;   // 화살표는 뒤 칸과 한 묶음 — 혼자 줄 끝에 안 떨어짐
   const pick = k => F.rows.filter(o => k === 'flag' ? o.flag : k === 'work' ? !o.flag && o.state !== 'done' : k === 'done' ? isDone(o) : true);
 
   function side(api) {
     A = api; F = api.data?.flows || { rows: [], n: {} };
     if (!F.rows?.length) return '';
     const bad = pick('flag'), go = pick('work'), fin = pick('done');
-    const order = [...bad.slice(0, 3), ...go.slice(0, 3), ...fin.slice(0, 3), ...bad.slice(3), ...go.slice(3)];
+    const order = [...bad, ...go, ...fin];   // 빠진 줄이 늘 맨 앞(아스트라 12/20 — 넷째부터 하는 중에 밀려 안 보이던 것)
     const n = { flag: F.n?.flag ?? bad.length, work: F.n?.work ?? go.length, done: F.n?.done ?? fin.length };
     return `<div class="flow" id="flow"><h4><b>지시 흐름</b><button type="button" data-f="flag" class="${n.flag ? 'bad' : ''}">빠진 줄 ${n.flag}</button><button type="button" data-f="work">하는 중 ${n.work}</button><button type="button" data-f="done">끝 ${n.done}</button></h4>
-      <div class="flist">${order.slice(0, 9).map(o => `<div class="fl${o.flag ? ' bad' : isDone(o) ? ' fin' : ''}" data-id="${A.esc(o.id)}" role="button" tabindex="0"><p>${A.esc(short(o.title))}</p><div class="fc">${chain(o)}</div></div>`).join('')}</div></div>`;
+      <div class="flist">${order.slice(0, 12).map(o => `<div class="fl${o.flag ? ' bad' : isDone(o) ? ' fin' : ''}" data-id="${A.esc(o.id)}" role="button" tabindex="0"><p data-textfit="off">${A.esc(short(o.title))}</p><div class="fc">${chain(o)}</div></div>`).join('')}</div><button type="button" class="fall" data-f="">모두 보기</button></div>`;
   }
   function fit() {   // 다 못 들어가는 줄은 통째로 빼고 '모두 보기'로
     const L = $('#flow .flist'); if (!L) return;
     const rows = [...L.children];
     while (L.scrollHeight > L.clientHeight + 1 && rows.length > 1) rows.pop().remove();
+    L.style.overflowY = L.scrollHeight > L.clientHeight + 1 ? 'auto' : '';   // 한 줄이 판보다 높으면 자르지 않고 밀어 봄
+    const all = (F.n?.flag ?? 0) + (F.n?.work ?? 0) + (F.n?.done ?? 0), b = $('#flow .fall'); if (b) b.textContent = `모두 보기 (${all}건 가운데 ${rows.length}건 보임)`;
     if (!$('#flowdlg').hidden) renderDlg();
   }
 
@@ -75,7 +77,7 @@
     if (!rows.some(o => o.id === sel)) sel = rows[0]?.id || null;
     $('#fbar').innerHTML = [['flag', '빠진 줄'], ['work', '하는 중'], ['done', '끝']].map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filt}" class="${k}">${t} <b>${N[k]}</b></button>`).join('');
     const T = $('#ftab'), y = T.scrollTop;
-    T.innerHTML = `<div class="fth" data-textfit="off"><span>지시</span><span>실행</span><span>결과</span></div>` + (rows.map(o => `<button type="button" class="frow${o.flag ? ' bad' : ''}" data-id="${A.esc(o.id)}" aria-pressed="${o.id === sel}"><span class="c1"><b>${A.esc(short(o.title))}</b><small><span class="fs${byName(o) === '석스님' ? ' me' : ''}">${A.esc(byName(o))}</span> ${when(o.at)}</small></span><span class="c2">${runsHtml(o)}</span><span class="c3">${resHtml(o)}</span></button>`).join('')
+    T.innerHTML = `<div class="fth" data-textfit="off"><span>지시</span><span>실행</span><span>결과</span></div>` + (rows.map(o => `<button type="button" class="frow${o.flag ? ' bad' : ''}" data-id="${A.esc(o.id)}" aria-pressed="${o.id === sel}"><span class="c1"><b data-textfit="off">${A.esc(short(o.title))}</b><small><span class="fs${byName(o) === '석스님' ? ' me' : ''}">${A.esc(byName(o))}</span> ${when(o.at)}</small></span><span class="c2">${runsHtml(o, true)}</span><span class="c3">${resHtml(o)}</span></button>`).join('')
       || `<p class="fempty">${filt === 'flag' ? '빠진 줄이 없습니다. 지시마다 실행과 결과가 이어져 있습니다.' : filt === 'work' ? '지금 하는 중인 지시가 없습니다.' : '하루 안에 끝난 지시가 없습니다.'}</p>`)
       + (filt === 'done' && N.done > rows.length ? `<p class="fempty">하루 안에 끝난 ${N.done}건 가운데 새것 ${rows.length}건입니다.</p>` : '');
     T.scrollTop = y;
@@ -97,6 +99,6 @@
     if (e.key === 'Tab') { const b = [...dlg.querySelectorAll('button')], i = b.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === b.length - 1) { e.preventDefault(); b[e.shiftKey ? b.length - 1 : 0].focus(); } }
   });
   const hit = r => { const o = F.rows.find(o => o.id === r.dataset.id); if (o) open(o.flag ? 'flag' : isDone(o) ? 'done' : 'work', o.id); };
-  document.addEventListener('click', e => { const b = e.target.closest('#flow [data-f]'), r = e.target.closest('#flow .fl'); if (b) open(b.dataset.f); else if (r) hit(r); });
+  document.addEventListener('click', e => { const b = e.target.closest('#flow [data-f]'), r = e.target.closest('#flow .fl'); if (b) open(b.dataset.f || null); else if (r) hit(r); });
   window.WRFlow = { side, fit, open };
 })();

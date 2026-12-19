@@ -13,17 +13,20 @@
 .fl{padding:7px 0 7px 9px;border-top:1px solid var(--line);position:relative;cursor:pointer;flex:none}
 .fl:first-child{border-top:0}
 .fl::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--work)}
-.fl.bad::before{background:#c8473a}.fl.fin::before{background:#b9dcc8}
-.fl p{font-size:12.5px;line-height:1.35;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.fl.bad::before{background:#6f6156}.fl.fin::before{background:#b9dcc8}
+.fl p{font-size:13.5px;line-height:1.35;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.fg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 5px;min-width:0}
+.fall{border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:12px;font-weight:700;color:#6f6156;padding:7px 0 3px;cursor:pointer;text-align:center;position:relative}
+.fall::after{content:"";position:absolute;inset:-8px 0}
 .fl.fin p{font-weight:600;color:#6f6156}
-.fc{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:3px;font-size:11.5px;line-height:1.3;color:#6f6156}
+.fc{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:3px;font-size:12.5px;line-height:1.3;color:#6f6156}
 .fa{font-style:normal;color:#b7a794;flex:none}
-.fs{font-weight:700;white-space:nowrap}.fs.me{color:#8a5a00;background:#fff0c9;border-radius:6px;padding:0 5px}
+.fs{font-weight:700;overflow-wrap:anywhere}.fs.me{color:#8a5a00;background:#fff0c9;border-radius:6px;padding:0 5px}
 .fr{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .fr b{font-weight:700;color:var(--ink)}
 .fr em:empty{display:none}
-.fr em{font-style:normal;font-weight:700;color:#97620d}.fr.x em,.fr.l em,.fr.f em{color:#b93a32}.fr.q em,.fr.h em{color:#7c6f63}
-.fr .fav{width:18px;height:18px;flex:none;background-repeat:no-repeat;background-size:216px 18px;background-position:-108px 0}
+.fr em{font-style:normal;font-weight:700;color:#97620d}.fr em.fmiss{color:#b93a32;font-weight:800}.fr.q em,.fr.h em{color:#7c6f63}
+.fr .fav{width:20px;height:20px;flex:none;background-repeat:no-repeat;background-size:240px 20px;background-position:-120px 0}
 .fr .fav.no{border-radius:50%;background:#d9ccba}
 .fmiss{border:1.5px dashed #c8473a;color:#b93a32;background:#fff4f1;border-radius:7px;padding:0 6px;font-weight:800;white-space:nowrap}
 .fok{color:#2c7d54;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -35,14 +38,13 @@
 .fbar button{min-height:44px;padding:0 18px;border-radius:13px;border:1.5px solid var(--line);background:#fffaf3;font:inherit;font-size:15px;font-weight:700;color:#6f6156;cursor:pointer}
 .fbar b{font-variant-numeric:tabular-nums;margin-left:3px}
 .fbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.fbar button.flag[aria-pressed=true]{background:#b93a32;border-color:#b93a32}
 .fbody{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;min-height:0}
 .ftab{overflow:auto;min-height:0;overscroll-behavior:contain;padding-right:4px}
-.fth,.frow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) 112px;gap:12px;align-items:center}
+.fth,.frow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.25fr) 144px;gap:12px;align-items:center}
 .fth{position:sticky;top:0;z-index:1;background:var(--card);font-size:12.5px;font-weight:700;color:#7c6f63;padding:4px 12px 6px;border-bottom:1px solid var(--line)}
 .frow{width:100%;min-height:56px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;padding:9px 12px;cursor:pointer;border-radius:0}
 .frow[aria-pressed=true]{background:#f7eddd;border-radius:12px}
-.frow .c1 b{display:block;font-size:14px;line-height:1.4;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.frow .c1 b{display:block;text-wrap:balance;font-size:14px;line-height:1.4;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
 .frow .c1 small{font-size:12px;color:#7c6f63;font-variant-numeric:tabular-nums}
 .frow .c2{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px}
 .frow .c3{font-size:13px}

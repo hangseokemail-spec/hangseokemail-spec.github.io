@@ -453,7 +453,7 @@ def group(rows):
 PRIV = re.compile(r'보유|비중|계좌|잔고|평단|매수가|손익')
 
 
-def build(hub=HUB, L=None, beats=(), now=None, cap=60):
+def build(hub=HUB, L=None, beats=(), now=None, cap=90):
     """흐름 목록(빨강 → 하는 중 → 끝, 저마다 새것부터). 잠금 뒤 서버에서만 L·beats를 준다."""
     now = now or dt.datetime.now(KST)
     F = Flows(now)
@@ -491,7 +491,7 @@ def build(hub=HUB, L=None, beats=(), now=None, cap=60):
         cnt['flag' if o.get('flag') else 'done' if o['state'] == 'done' else 'work'] += 1
         out.append(o)
     out.sort(key=lambda o: o['last'], reverse=True)
-    out.sort(key=lambda o: 0 if o.get('flag') and o.get('by') == '석스님' else 1 if o.get('flag') else 3 if o['state'] == 'done' else 4 if o.get('loose') and o['state'] != 'work' else 2)
+    out.sort(key=lambda o: 0 if o.get('flag') and o.get('by') == '석스님' else 1 if o.get('flag') else 4 if o['state'] == 'done' else 3 if o.get('loose') and o['state'] != 'work' else 2)
     out = group(out)
     cnt['flag'] = sum(1 for o in out if o.get('flag'))
     nd, rows = 0, []
