@@ -1,32 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T00:10:08+09:00",
+ "updated": "2026-12-20T00:13:01+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261219-2030-hq-접수.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-19T20:22:55+09:00"
-  },
-  "core/signal/hq/inbox/20261219-2025-workroom-점검후속-편지미처리-뮤즈우편함.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T20:26:02+09:00",
-   "not_before": "2026-12-19T20:31:02+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261219-2040-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-19T20:26:02+09:00",
-   "not_before": "2026-12-19T20:31:02+09:00",
-   "note": "5분 간격"
-  },
-  "core/signal/hq/inbox/20261219-2022-earnings-레이더-빈곳채우기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T20:26:02+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNun9PghWqQiRpNFN78"
-  },
   "core/signal/hq/inbox/20261219-2026-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -507,6 +482,29 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T00:10:08+09:00"
+  },
+  "core/signal/hq/inbox/20261220-0015-hq-travel듀엣깨우기-처리.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T00:13:01+09:00"
+  },
+  "core/signal/travel/inbox/20261220-0015-hq-답-듀엣깨우기.md": {
+   "app": "travel",
+   "status": "handled",
+   "at": "2026-12-20T00:13:01+09:00"
+  },
+  "core/b/inbox/20261220-0012-travel-사진확인.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-20T00:13:01+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8fHz4Ej8jrW3oSRnt"
+  },
+  "core/b/inbox/20261220-0013-travel-핀화면-다시디자인.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T00:13:01+09:00",
+   "not_before": "2026-12-20T00:15:01+09:00",
+   "note": "2분 간격"
   }
  }
 }
