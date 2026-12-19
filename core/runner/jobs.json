@@ -10674,7 +10674,8 @@
    ],
    "cron": [
     "5 11 * * *",
-    "55 23 * * *"
+    "55 23 * * *",
+    "15 7 * * 6"
    ],
    "after": [
     "radar-api-card:changed",
@@ -10729,7 +10730,7 @@
    "mem_mb": 150,
    "mem_src": "추정(JSON 1~2MB 몇 개)",
    "need_1201": "아니오",
-   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움"
+   "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움 · 12/20 석스님 결정 C: 토 07:15 한 번 더(석코노미 집필 08:35 전 최신화 — 토 07:50 seokonomy-pack이 이 결과로 묶음을 다시 만듦)"
   },
   {
    "name": "radar-flow-check",
@@ -15454,7 +15455,8 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 6,
    "cron": [
-    "0 23 * * 5"
+    "0 23 * * 5",
+    "50 7 * * 6"
    ],
    "late_ok_min": 60,
    "after": [
@@ -15490,7 +15492,43 @@
    "where_why": "비공개 seoks-ledger(글로벌 리서치 목록·소화 카드·어닝콜 풀이)를 --ledger로 읽어 비공개 몫을 원장에만 씀",
    "mem_mb": 80,
    "mem_src": "추정(표준 라이브러리, 일간지 5판 + 리포트 목록 한 주 + Lens 7판)",
-   "note": "석코노미 v3(12/13 협의체 final.md 10절): week_pack.py — 금 23:00 재료 묶음(토큰 0) → 공개 core/seokonomy/week/<토>-pack.json(일간지 핫이슈 무리·Lens 바뀐 줄과 근거 카드·리포트 조회 상위·업종별·의견 갈림 짝·어닝콜 새 카드·숫자 표·만기 확인 거리·지난 호 물음·글로벌 리서치 주간정리 이름·묶일 후보 8) + 비공개 seoks-ledger seokonomy/pack/<토>.json. 토 07:00 seokonomy-pool 성공 뒤 after로 한 번 더(week_pool·next_scan 칸 채움). 토 08:35 편집장·깊이석은 이 묶음과 PLAN v3 절만 읽고 시작. 손 실행 core/runner/kick/seokonomy-pack.txt"
+   "note": "석코노미 v3(12/13 협의체 final.md 10절): week_pack.py — 금 23:00 재료 묶음(토큰 0) → 공개 core/seokonomy/week/<토>-pack.json(일간지 핫이슈 무리·Lens 바뀐 줄과 근거 카드·리포트 조회 상위·업종별·의견 갈림 짝·어닝콜 새 카드·숫자 표·만기 확인 거리·지난 호 물음·글로벌 리서치 주간정리 이름·묶일 후보 8) + 비공개 seoks-ledger seokonomy/pack/<토>.json. 토 07:00 seokonomy-pool 성공 뒤 after로 한 번 더(week_pool·next_scan 칸 채움). 토 08:35 편집장·깊이석은 이 묶음과 PLAN v3 절만 읽고 시작. 손 실행 core/runner/kick/seokonomy-pack.txt · 12/20 석스님 결정 C: 토 07:50 한 번 더(토 07:15 radar-rebuild 뒤 — 어닝콜 숫자를 집필 전 최신으로). 집필 뒤 바뀐 숫자는 일 04:50 seokonomy-earn-drift가 알림"
+  },
+  {
+   "name": "seokonomy-earn-drift",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "50 4 * * 0"
+   ],
+   "late_ok_min": 60,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/seokonomy-earn-drift.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/seokonomy/tools/earn_drift.py --hub ."
+   ],
+   "timeout_min": 2,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/seokonomy/check",
+     "core/signal/hq/inbox"
+    ],
+    "message": "seokonomy-earn-drift: 석코노미 어닝콜 숫자 변경 검사 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "공개 파일만 읽음 — 키 없음, AI 0",
+   "mem_mb": 40,
+   "mem_src": "추정(JSON 몇 개)",
+   "note": "12/20 석스님 결정 C(석코노미 묶음 시점 — 집필 전 갱신 + 변경 검사): 묶음(토 07:50) 뒤 실적 레이더가 고친 어닝콜 숫자·문장을 찾아 core/seokonomy/check/earn-<토>.json에 적고, 달라진 곳이 있으면 hq 편지. 기사는 고치지 않음 — 일 05:00 계정 A ⑥ 2차 차례가 이 파일을 읽고 기사에 나온 숫자만 맞춤(core/brief/RUN-weekly.md 3절 3번)."
   },
   {
    "name": "seokonomy-judge",

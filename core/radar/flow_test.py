@@ -246,6 +246,21 @@ class Reaction(unittest.TestCase):
         self.assertEqual(build._et(U(2026, 12, 17, 21, 30)).hour, 16)
 
 
+class EarnDrift(unittest.TestCase):   # 12/20 결정 C — 집필 뒤 바뀐 어닝콜 숫자를 찾음(기사는 고치지 않음)
+    def test_drift(self):
+        sys.path.insert(0, os.path.join(HERE, '..', 'seokonomy', 'tools'))
+        import earn_drift
+        pack = {'earnings': {'new': [{'t': 'MU', 'ko': '마이크론', 'call_date': '2026-12-17', 'numbers': {'revenue': 63600.0, 'rev_yoy': 379.0}, 'verdict': '옛 문장'}],
+                             'recent_20d': [{'t': 'RY', 'call_date': '2026-12-03', 'verdict': '같음'}]}}
+        ho = {'items': [{'t': 'MU', 'call_date': '2026-12-17', 'numbers': {'revenue': 63613.0, 'rev_yoy': 379.0}, 'verdict': {'line': '새 문장'}},
+                        {'t': 'RY', 'call_date': '2026-12-03', 'numbers': {}, 'verdict': {'line': '같음'}}]}
+        r = earn_drift.drift(pack, ho, '마이크론 매출은 … CRY')
+        self.assertEqual([x['t'] for x in r], ['MU']); self.assertTrue(r[0]['in_article'])
+        self.assertEqual({d['k'] for d in r[0]['diffs']}, {'revenue', 'line'})
+        self.assertFalse(earn_drift.drift(pack, ho, 'CRY')[0]['in_article'])   # 다른 낱말 속 글자는 안 셈
+        self.assertEqual(earn_drift.last_saturday(__import__('datetime').date(2026, 12, 20)).isoformat(), '2026-12-19')
+
+
 class Flow(unittest.TestCase):
     def test_flow_check_catches_regressions(self):
         hub = tempfile.mkdtemp()

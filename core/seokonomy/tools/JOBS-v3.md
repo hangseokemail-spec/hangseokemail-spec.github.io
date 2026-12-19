@@ -5,6 +5,8 @@ cron은 KST 5칸(jobs.json `about` 그대로).
 
 ## 1. seokonomy-pack — 금 23:00 재료 묶음 (+ 토 07:10 다시)
 
+> **12/20 석스님 결정 C(묶음 시점)**: 토 07:15 `radar-rebuild` 한 회차를 더 두고 토 07:50 `seokonomy-pack`을 한 번 더 돌린다 — 집필(토 08:35) 전에 어닝콜 숫자를 최신으로. 집필 뒤 레이더가 고친 숫자는 일 04:50 `seokonomy-earn-drift`(`earn_drift.py`)가 `check/earn-<토>.json`과 hq 편지로 알리기만 하고, 일 05:00 ⑥이 기사에 나온 숫자만 맞춘다(RUN-weekly 3절 3-1). 토 밤·일 새벽에 묶음을 다시 만들지는 않는다(윤문 끝난 글이 흔들리지 않게).
+
 - 금 23:00: 그 주 일간지 5판·Lens·리포트 목록·어닝콜·숫자 표(금 18:35 `seokonomy-week` pre가 만든 `<토>-tables.json`)·지난 호 만기 확인 거리를 묶는다.
 - 토 07:00대: `seokonomy-pool`(토 07:00 — `week_pool.py`·`next_scan.py`)이 성공하면 `after`로 바로 이어 한 번 더 돌려 `tables.week_pool`·`tables.next_scan` 칸을 채운다(금요일 판에서는 `missing`). 같은 파일을 덮는다 — 토 08:35 편집장은 늘 토요일 아침 판을 읽는다.
 - 금요일 밤에 돌면 판 키는 다음 날(토)이다(`week_pack.py`의 `saturday_of` — 금 → 그 주 토, 일 → 어제 토). 실행기 환경은 `TZ=UTC`지만 week_pack은 날짜를 KST로 직접 잰다.

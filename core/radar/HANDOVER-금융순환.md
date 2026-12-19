@@ -8,7 +8,8 @@
 - 마지막으로 한 일: P0(분기 오결합 · 숫자 확정 뒤 판정 · 숫자 있는 약속만 · 공개 판정 차단 · 장 전 발표 주가 반응)과 2차 보강(발표 시각 출처, 새 분석 줄 문장, 낮 코드 카드 덧대기, 일치 점검). 재발 시험 `core/radar/flow_test.py` 25개, 고리 점검 `core/radar/flow_check.py` + 서버 작업 `radar-flow-check`.
 - 확인: 원장 사본 전체 재빌드에서 일치 점검 모두 맞음, 넘김 묶음 17곳 = 레이더 자료, 낮 덧대기 뒤 달라진 회사 0.
 - 바뀐 결과: 판정 태그 7곳(V·MA·PM·BLK·QCOM·DE·COP — 숫자 없는 '약속보다 잘함' 근거가 빠짐), 주가 반응 날짜 18곳(장 전 발표).
-- 하다 만 일: 석스님 결정 대기 두 가지 — B 브리프 첫 화면 실적 한 줄(추천: 링크만), C 석코노미 묶음 시점(추천: 집필 전 갱신 + 변경 검사).
+- 석스님 결정(12/20 06:45) 반영: B 브리프 Front는 '최근 7일 어닝콜 N건 ›' 링크만(`brief/desk.js` earnCards, front.earn 폐기). C 석코노미는 토 07:15 radar-rebuild → 07:50 seokonomy-pack(집필 전 갱신) + 일 04:50 `seokonomy-earn-drift`(집필 뒤 바뀐 숫자 알림, ⑥이 기사 숫자만 맞춤).
+- 하다 만 일: 없음(아래 알려진 문제가 후속)
 
 ## 알려진 문제(이번에 안 고침)
 - 발표 시각을 모르는 회사는 장 마감 뒤로 가정(`reaction.session` 없음). TD·RY는 장 전 발표일 가능성 — SEC 8-K 접수 시각을 받는 것이 근본 해법.
@@ -20,7 +21,7 @@
 ## 이어받는 법
 1. 허브를 붙이고 CLAUDE.md → 이 파일 → `core/radar/rules.py`·`flow_check.py` 머리말 순서로 읽는다.
 2. 검증: 원장 `radar/`·`digest/` 사본과 허브 worktree에서 `python3 core/radar/rebuild.py --hub <사본> --ledger <원장 사본> --site <top100>` → `python3 core/radar/flow_check.py --hub <사본> --site <top100>` → `python3 core/radar/code_cards.py --patch-public <사본>/radar/index.html --hub <사본>`.
-3. 바로 다음 할 일: B·C 결정대로 고치고, `core/ops/radar_flow.json`이 '이어짐'인지 본다.
+3. 바로 다음 할 일: 첫 토요일(12/26) 07:15·07:50 회차와 일 04:50 `core/seokonomy/check/earn-<토>.json`이 돌았는지, `core/ops/radar_flow.json`이 '이어짐'인지 본다.
 
 ## 자원
 - 서버 작업: radar-rebuild, radar-flow-check, radar-code-cards(`core/runner/jobs.json`). 키 없음.

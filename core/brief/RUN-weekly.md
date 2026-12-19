@@ -59,6 +59,7 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 1. 대기판이 없으면(1차 실패) 재료로 한 주(짧은 칼럼)와 길목만 — 얇은 호로 06:30까지.
 2. **채점 합치기**: `python3 core/seokonomy/tools/judge_v3.py read --sat <토> || true` → `python3 core/seokonomy/tools/judge_v3.py combine --sat <토>`. revise면 items로 한 번 고쳐 쓰고 관문 → 페이블만 다시 → `combine --sat <토> --round 2`. 그래도 아래면 얇은 호.
 3. **바깥 결과 읽기**(있는 것만, 기다리지 않음): 드라이브 「뮤즈결과_…」·Dot 반론(연합 모임 폴더·지휘 우편함 `[결과:muse]`·`[결과:dot]`), 참고 일감 `core/agents/tasks/out/<토8>-gem-sk-*`. 반영은 `prompts/chief.md` ② 그대로(고치기만).
+3-1. **어닝콜 숫자 변경 확인**(12/20 석스님 결정 C): `core/seokonomy/check/earn-<토>.json`(서버 일 04:50 seokonomy-earn-drift)이 `drift`면, `in_article: true`인 회사만 기사 속 그 회사 숫자·문장을 `now` 값으로 맞춘다(새 내용을 보태지 않음 — 숫자만). 파일이 없거나 `ok`면 건너뜀.
 4. **장부 넣기**(관문 통과 뒤): `principles.json`·`map.json`·`questions.jsonl`(`chief.json` `ledger_updates.applied: true`).
 5. 5절 검사 차례 전부 → **06:30까지 마지막 푸시** — 같은 커밋에 통과본 지문 `W/passed.json` = `{"sha256", "at", "by": "A ⑥"}`. 06:30이 넘으면 고친 데까지 푸시하고 끝(06:40 뒤에는 푸시하지 않는다). 06:30 뒤 늦은 수정은 대기판을 덮지 말고 `W/late.json`(후보)로만.
 6. 결과 편지에 '몇 시 끝 · 채점 두 자리 점수 · 반론 고리별 판정 · 윤문 받음/버림' 한 줄. 8절 기록(작업 이름 `주간-2차`). 2차 claim은 풀지 않는다(만료까지 둔다).
