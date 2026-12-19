@@ -74,6 +74,16 @@ def saturday_for(t):
     return sat
 
 
+def meeting_for(L, t):
+    """안건·요청(dossier·ask)이 맡을 토요일. 늦게 돌아도 정해진 토요일로 — 12/19 07:20 칸이 14:39에 돌아 W51이 비고 W52로 넘어간 일(12/20 순환 점검 2).
+    토요일 11:00 뒤~일요일인데 그 토요일 회의를 아직 안 물었으면 그 주(마감은 물은 뒤 3시간), 이미 물었으면 None(다음 주 것은 다음 토요일 07:20에)."""
+    d, sat = t.date(), saturday_for(t)
+    this = d - dt.timedelta(days=d.weekday() - 5) if d.weekday() >= 5 else None
+    if this is None or this == sat:   # 평일(손으로) · 토요일 11:00 전
+        return sat
+    return None if os.path.exists(os.path.join(cdir(L, week_key(this)), 'ask.json')) else this
+
+
 def week_key(sat):
     y, w, _ = sat.isocalendar()
     return f'{y}-W{w:02d}'
@@ -370,6 +380,11 @@ def triggers_of(L, key, sat):
         if lo < str(r.get('at') or '')[:10] <= sat.isoformat() and not r.get('queued'):
             for h in r.get('hits') or []:
                 q.append({'at': r.get('at'), 'port': h.get('port'), 'trig': h.get('trig') or [], 'from': 'req/' + os.path.basename(f)})
+    for back in (1, 2):   # 회의가 안 열리고 지나간 주의 방아쇠는 이번 주가 이어받음(12/20)
+        d = cdir(L, week_key(sat - dt.timedelta(days=7 * back)))
+        if os.path.exists(os.path.join(d, 'ask.json')):
+            break
+        q = B.read_jsonl(os.path.join(d, 'queue.jsonl')) + q
     by = {}
     for r in q:
         by.setdefault(r.get('port'), []).extend({'at': r.get('at'), **c} for c in r.get('trig') or [])
@@ -380,7 +395,10 @@ def triggers_of(L, key, sat):
 
 def dossier(L, hub, key=None, t=None, dry=False, upto=None):
     t = t or B.now()
-    sat = sat_of_key(key.split('-adhoc')[0]) if key else saturday_for(t)
+    sat = sat_of_key(key.split('-adhoc')[0]) if key else meeting_for(L, t)
+    if sat is None:
+        print('이번 주 협의체는 이미 물었음 — 안건 묶음 건너뜀')
+        return None
     key = key or week_key(sat)
     ports, src, jat = ports_of(L, hub, upto)
     if not ports:
@@ -496,9 +514,14 @@ def ask(L, hub, key=None, t=None, dry=False, adhoc=None):
         key = f'{week_key(saturday_for(t))}-adhoc-{t:%m%d%H%M}'
         deadline = t + dt.timedelta(hours=ADHOC_H)
     else:
-        sat = sat_of_key(key) if key else saturday_for(t)
+        sat = sat_of_key(key) if key else meeting_for(L, t)
+        if sat is None:
+            print('이번 주 협의체는 이미 물었음 — 요청 건너뜀')
+            return None
         key = key or week_key(sat)
         deadline = dt.datetime.combine(sat, dt.time(*DEADLINE_HM), tzinfo=B.KST)
+        if deadline <= t:   # 늦게 돎 — 자리마다 답할 시간은 그대로 3시간
+            deadline = t + dt.timedelta(hours=ADHOC_H)
     dp = os.path.join(cdir(L, key), 'dossier.json')
     d = B.load(dp) if not adhoc else None
     if not d:
@@ -507,6 +530,14 @@ def ask(L, hub, key=None, t=None, dry=False, adhoc=None):
             return None
         d = r[0]
     stem = key.replace('-', '').lower()
+    old = B.load(os.path.join(cdir(L, key), 'ask.json'), {}) or {}
+    if old.get('at') and not adhoc:   # 며칠 전에 미리 물어 둔 주를 다시 물을 땐 새 번호 — 옛 안건으로 받은 답을 쓰지 않게
+        try:
+            o = dt.datetime.fromisoformat(str(old['at']))
+            if t - (o if o.tzinfo else o.replace(tzinfo=B.KST)) > dt.timedelta(hours=24):
+                stem += f'-{t:%m%d}'
+        except ValueError:
+            pass
     ids = {'muse': f'{t:%Y%m%d}-council-ports-{stem}-muse', 'gemini': f'ports-{stem}-gem', 'gpt': f'ports-{stem}-gpt'}
     reqs = {
         'muse': {'id': ids['muse'], 'to': 'muse', 'kind': 'council', 'rules': 'work', 'want': 'json',
@@ -791,6 +822,14 @@ def selftest():
     assert saturday_for(dt.datetime(2026, 12, 12, 11, 30, tzinfo=B.KST)).isoformat() == '2026-12-19'
     assert saturday_for(dt.datetime(2026, 12, 16, 2, 0, tzinfo=B.KST)).isoformat() == '2026-12-19'
     assert sat_of_key('2026-W50').isoformat() == '2026-12-12'
+    import tempfile
+    L, K = tempfile.mkdtemp(), lambda *a: dt.datetime(2026, 12, *a, tzinfo=B.KST)
+    assert week_key(meeting_for(L, K(19, 14, 39))) == '2026-W51', '토 14시 실행 = 그 주'
+    assert week_key(meeting_for(L, K(20, 8, 0))) == '2026-W51' and week_key(meeting_for(L, K(26, 7, 20))) == '2026-W52' and week_key(meeting_for(L, K(16, 2, 0))) == '2026-W51'
+    B.append_jsonl(os.path.join(cdir(L, '2026-W51'), 'queue.jsonl'), {'at': '2026-12-16', 'port': '공격', 'trig': [{'code': 'P2'}]})
+    assert len(triggers_of(L, '2026-W52', sat_of_key('2026-W52'))['공격']) == 1, '안 열린 주의 방아쇠를 이어받음'
+    B.write(os.path.join(cdir(L, '2026-W51'), 'ask.json'), {'at': '2026-12-19T14:39+09:00'}, mode=0o644)
+    assert meeting_for(L, K(19, 15, 0)) is None and not triggers_of(L, '2026-W52', sat_of_key('2026-W52'))
     ag = agenda({'ports': [{'port': '방어', 'fund': [{'t': 'A', 'p9': 0}], 'triggers': []},
                            {'port': '공격', 'fund': [{'t': 'B', 'p9': 2}], 'triggers': [{'code': 'P9'}]}]})
     assert ag[0]['port'] == '공격' and ag[0]['head'] == '교체 검토'
