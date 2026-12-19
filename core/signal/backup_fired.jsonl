@@ -93,3 +93,6 @@
 {"rel": "core/signal/hq/inbox/20261219-2224-b-결과.md", "at": "2026-12-19T22:32:41+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-2236-b-결과.md", "at": "2026-12-19T22:46:31+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261219-2240-작업실점검-동료답-마무리.md", "at": "2026-12-19T22:46:31+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-2031-workroom-쉬는동료활용-B로넘김.md", "at": "2026-12-19T22:51:27+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261219-2243-여행지도-앨범여행-화면시험.md", "at": "2026-12-19T22:51:27+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261219-2245-여행지도-사진안보임-고치기.md", "at": "2026-12-19T22:51:27+09:00", "app": "b", "status": "fired", "http": 200}
