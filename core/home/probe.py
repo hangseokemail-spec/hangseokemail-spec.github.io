@@ -70,7 +70,34 @@ def t_cli():
         run('agy prompt.md', [ag, '-p', cli.AGY_READ, '--output-format', 'json', '--print-timeout', '90s'], cwd=w2, timeout=110, show=600)
 
 
-TESTS = {'cli': t_cli}
+def t_env():
+    """launch.py가 허브를 맞추는 법(얕은 사본인지), agy 긴 지시문 스트림 입력, agy 설정 칸 이름."""
+    import cli
+    hub = os.path.dirname(os.path.dirname(HERE))
+    for a in (['rev-parse', '--is-shallow-repository'], ['log', '-3', '--format=%h %ct %s'], ['log', '-1', '--format=%h %ct', '--', 'core/home/README.md'],
+              ['rev-list', '--count', 'HEAD'], ['config', '--get', 'core.autocrlf'], ['config', '--get', 'core.quotepath']):
+        run('git ' + ' '.join(a), ['git', *a], cwd=hub)
+    lp = os.path.join(os.path.dirname(hub), 'launch.py')
+    say('launch.py\n' + open(lp, encoding='utf-8').read()[:7000] if os.path.exists(lp) else 'launch.py 없음')
+    ag = cli.agy_exe()
+    for f in ('~/.gemini/antigravity-cli/settings.json', '~/.gemini/settings.json'):
+        fp = os.path.expanduser(f)
+        if os.path.exists(fp):
+            try:
+                j = json.load(open(fp, encoding='utf-8'))
+                say(f, '칸:', sorted(j), '| 권한 칸:', json.dumps(j.get('permissions'), ensure_ascii=False)[:300])
+            except ValueError:
+                say(f, '못 읽음')
+    run('agy mcp', [ag, 'mcp', 'list'], timeout=40)
+    long_ko = '아래 글은 채우기용이다. ' + '가나다라마바사 "따옴표" %PATH% & | ^ ' * 1500
+    q = long_ko + '\n\n위 글은 무시하고, 마지막 답으로 JSON 하나만 출력: {"ok": true, "word": "한글확인"}'
+    msg = json.dumps({'type': 'user', 'message': {'role': 'user', 'content': q}}, ensure_ascii=False) + '\n'
+    run('agy 스트림 입력', [ag, '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--print-timeout', '90s', '--sandbox'], data=msg,
+        cwd=tempfile.mkdtemp(), timeout=110, show=900)
+    run('agy 바로(2만 자)', [ag, '-p', q[-20000:], '--output-format', 'json', '--print-timeout', '90s', '--sandbox', '--model', 'gemini-4-neon-low'], cwd=tempfile.mkdtemp(), timeout=110)
+
+
+TESTS = {'cli': t_cli, 'env': t_env}
 
 if __name__ == '__main__':
     rid = re.sub(r'[^\w.-]', '-', os.environ.get('HEAVY_ID') or 'local')
