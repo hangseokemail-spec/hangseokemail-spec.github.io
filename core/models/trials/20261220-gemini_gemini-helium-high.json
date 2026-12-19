@@ -1,0 +1,454 @@
+{
+ "id": "20261220-gemini_gemini-helium-high",
+ "incomplete": false,
+ "at": "2026-12-20T03:04+09:00",
+ "candidate": "gemini:gemini-helium-high",
+ "contestants": [
+  "gemini:gemini-helium-high",
+  "claude:judge",
+  "gpt:codex",
+  "claude:work",
+  "gemini:gemini-4-hydrogen-high",
+  "gpt:gpt-6.3-astra",
+  "gemini:gemini-4-carbon-high"
+ ],
+ "subjects": [
+  "judgment",
+  "korean",
+  "longread",
+  "code",
+  "web",
+  "rebuttal"
+ ],
+ "graders": [
+  "gpt:codex",
+  "claude:top"
+ ],
+ "table": {
+  "judgment": {
+   "gemini:gemini-helium-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h51m52s."
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 23,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 3.0
+     },
+     "outcome": 1.0
+    },
+    "score": 3.8
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 114,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 4.0
+     },
+     "outcome": 1.0
+    },
+    "score": 4.2
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 18,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 2.0
+     },
+     "outcome": 1.0
+    },
+    "score": 3.4
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h51m40s."
+   },
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 66,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0,
+      "gpt:codex": 5.0
+     },
+     "outcome": 1.0
+    },
+    "score": 4.2
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h51m23s."
+   }
+  },
+  "korean": {
+   "gemini:gemini-helium-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h51m8s."
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 25,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 3.0
+     },
+     "aitell": []
+    },
+    "score": 3.5
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 65,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0,
+      "gpt:codex": 4.0
+     },
+     "aitell": []
+    },
+    "score": 3.5
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 22,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 4.0
+     },
+     "aitell": []
+    },
+    "score": 4.0
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m56s."
+   },
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 62,
+    "detail": {
+     "graders": {
+      "claude:top": 3.0,
+      "gpt:codex": 5.0
+     },
+     "aitell": []
+    },
+    "score": 4.0
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m46s."
+   }
+  },
+  "longread": {
+   "gemini:gemini-helium-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m40s."
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 10,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 82,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 9,
+    "score": 4.89,
+    "detail": {
+     "right": 36,
+     "total": 37,
+     "miss": [
+      "hike_prob_pct"
+     ]
+    }
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m28s."
+   },
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 54,
+    "score": 5.0,
+    "detail": {
+     "right": 37,
+     "total": 37,
+     "miss": []
+    }
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m23s."
+   }
+  },
+  "code": {
+   "gemini:gemini-helium-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m17s."
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 20,
+    "score": 5.0,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-timeout",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 3
+    }
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 91,
+    "score": 5.0,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-timeout",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 2
+    }
+   },
+   "claude:work": {
+    "status": "ok",
+    "model": "claude-sonnet-5-5",
+    "sec": 17,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 1
+    }
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m13s."
+   },
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 124,
+    "score": 4.56,
+    "detail": {
+     "found": [
+      "d1-utc",
+      "d1-window",
+      "d1-mutable",
+      "d1-order",
+      "d2-keyprint",
+      "d2-swallow",
+      "d2-price",
+      "d2-overwrite"
+     ],
+     "total": 9,
+     "false_pos": 1
+    }
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h50m0s."
+   }
+  },
+  "web": {
+   "gemini:gemini-helium-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h49m54s."
+   },
+   "claude:judge": {
+    "status": "skip",
+    "why": "웹 도구 없음(API 클로드) — 해당 없음"
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 124,
+    "score": 5.0,
+    "detail": {
+     "w1": 1.0,
+     "w2": 1.0,
+     "w3": 1.0
+    }
+   },
+   "claude:work": {
+    "status": "skip",
+    "why": "웹 도구 없음(API 클로드) — 해당 없음"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h49m47s."
+   },
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 244,
+    "score": 5.0,
+    "detail": {
+     "w1": 1.0,
+     "w2": 1.0,
+     "w3": 1.0
+    }
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h49m41s."
+   }
+  },
+  "rebuttal": {
+   "gemini:gemini-helium-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h49m28s."
+   },
+   "claude:judge": {
+    "status": "ok",
+    "model": "claude-opus-5-5",
+    "sec": 36,
+    "detail": {
+     "graders": {
+      "claude:top": 5.0,
+      "gpt:codex": 3.0
+     }
+    },
+    "score": 4.0
+   },
+   "gpt:codex": {
+    "status": "ok",
+    "model": "codex",
+    "sec": 292,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 4.0
+     }
+    },
+    "score": 4.0
+   },
+   "claude:work": {
+    "status": "error",
+    "why": "ValueError: JSON이 끝나지 않음(답이 끊겼을 수 있음)"
+   },
+   "gemini:gemini-4-hydrogen-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h49m23s."
+   },
+   "gpt:gpt-6.3-astra": {
+    "status": "ok",
+    "model": "codex:gpt-6.3-astra",
+    "sec": 150,
+    "detail": {
+     "graders": {
+      "claude:top": 4.0,
+      "gpt:codex": 5.0
+     }
+    },
+    "score": 4.5
+   },
+   "gemini:gemini-4-carbon-high": {
+    "status": "error",
+    "why": "agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 5h49m18s."
+   }
+  }
+ },
+ "winners": {
+  "judgment": "gpt:codex 4.2",
+  "korean": "claude:work 4.0",
+  "longread": "claude:judge 5.0",
+  "code": "claude:judge 5.0",
+  "web": "gpt:codex 5.0",
+  "rebuttal": "gpt:gpt-6.3-astra 4.5"
+ },
+ "changes": [
+  {
+   "at": "2026-12-20T03:04+09:00",
+   "by": "role_trial",
+   "job": "korean_final",
+   "subject": "korean",
+   "from": "claude_api:judge",
+   "to": "claude_api:work",
+   "why": "역할 시험 20261220-gemini_gemini-helium-high 한국어 글: claude:work 4.0 vs 지금 3.5",
+   "trial": "core/models/trials/20261220-gemini_gemini-helium-high.json"
+  },
+  {
+   "at": "2026-12-20T03:04+09:00",
+   "by": "role_trial",
+   "job": "rebuttal",
+   "subject": "rebuttal",
+   "from": "claude_api:judge",
+   "to": "gpt:gpt-6.3-astra",
+   "why": "역할 시험 20261220-gemini_gemini-helium-high 반론: gpt:gpt-6.3-astra 4.5 vs 지금 4.0",
+   "trial": "core/models/trials/20261220-gemini_gemini-helium-high.json"
+  }
+ ],
+ "applied": true,
+ "notes": {},
+ "usd": 0.9,
+ "gem_stop": "",
+ "gem_weekly_left_start": 0.0,
+ "fake": false,
+ "margin": 0.5,
+ "grader_note": "클로드 채점자는 top을 청했으나 예산판 규칙(top은 API로 안 씀)으로 judge 등급이 채점",
+ "attempt": 1
+}

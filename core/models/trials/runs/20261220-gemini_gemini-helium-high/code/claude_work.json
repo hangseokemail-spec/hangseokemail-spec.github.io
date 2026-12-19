@@ -1,0 +1,59 @@
+{
+ "data": {
+  "items": [
+   {
+    "file": "diff1",
+    "line": 7,
+    "issue": "kst_today()가 이름과 달리 utcnow()로 UTC 날짜를 돌려준다. KST 00:00~09:00에는 UTC 날짜가 하루 전이라 daily 작업의 '오늘 성공' 판정이 틀어진다. 그 결과 이미 성공한 작업이 다시 돌거나 날짜 경계에서 건너뛰는 일이 생긴다. KST 상수도 쓰이지 않는다.",
+    "fix": "dt.datetime.now(KST).date().isoformat()을 쓴다. last_ok도 KST 기준 날짜로 저장하는지 맞춘다."
+   },
+   {
+    "file": "diff1",
+    "line": 16,
+    "issue": "자정을 넘는 창(예: 22:00~02:00)의 조건이 `s <= t and t < e`다. s>e이면 이 조건은 항상 거짓이라 창이 전혀 작동하지 않는다. not_during 창이 있어도 작업이 건너뛰어지지 않는다.",
+    "fix": "`return s <= t or t < e`로 바꾼다."
+   },
+   {
+    "file": "diff1",
+    "line": 19,
+    "issue": "done=[]는 가변 기본 인자라 호출 간에 공유된다. docstring은 호출마다 새로 시작한다고 하지만, 한 번 고른 작업 이름이 계속 쌓여 다음 호출에서 그 작업이 영영 선택되지 않는다.",
+    "fix": "`done=None`으로 두고 함수 안에서 `if done is None: done = []`로 초기화한다. 또는 `done = set()`을 지역 변수로 쓴다."
+   },
+   {
+    "file": "diff1",
+    "line": 32,
+    "issue": "priority 큰 수가 먼저라고 했는데 sorted가 기본 오름차순이라 작은 수가 먼저 나온다. 우선순위가 반대로 실행된다.",
+    "fix": "`sorted(out, key=lambda j: j.get('priority', 0), reverse=True)`로 바꾼다."
+   },
+   {
+    "file": "diff2",
+    "line": 12,
+    "issue": "API 키를 print로 그대로 출력한다. 로그나 콘솔에 비밀키가 유출된다.",
+    "fix": "키를 출력하지 않는다. 필요하면 모델명만 로그에 남기고, 키가 없으면(None) 명확한 오류를 올린다."
+   },
+   {
+    "file": "diff2",
+    "line": 19,
+    "issue": "모든 예외를 삼키고 빈 문자열을 돌려준다. docstring은 실패하면 까닭을 알리고 예외를 올린다고 했는데 어긋난다. 호출자는 인증 오류, 네트워크 오류, 한도 초과를 구분하지 못하고 빈 답을 정상 응답으로 처리한다.",
+    "fix": "except에서 까닭(HTTP 상태, 본문)을 기록하고 예외를 다시 올린다(raise). 또는 의미 있는 예외로 감싸서 올린다."
+   },
+   {
+    "file": "diff2",
+    "line": 21,
+    "issue": "가격이 백만 토큰당 달러인데 1000으로 나눠서 비용이 1000배 부풀려진다. 장부의 usd 값이 틀린다.",
+    "fix": "`/ 1_000_000`으로 나눈다."
+   },
+   {
+    "file": "diff2",
+    "line": 22,
+    "issue": "장부를 'w' 모드로 열어서 호출할 때마다 기존 기록이 지워진다. 장부는 줄을 더하기만 해야 하는데 마지막 한 줄만 남는다.",
+    "fix": "open(LEDGER, 'a', encoding='utf-8')로 연다. 필요하면 디렉터리 존재도 확인한다."
+   }
+  ]
+ },
+ "model": "claude-sonnet-5-5",
+ "sec": 17,
+ "usd": 0.0253,
+ "cid": "claude:work",
+ "at": "2026-12-20T02:39:33+09:00"
+}

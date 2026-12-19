@@ -1,5 +1,7 @@
 {
  "model": "gemini:gemini-helium-high",
  "found": "2026-12-19T16:10+09:00",
- "by": "peer-model-watch"
+ "by": "peer-model-watch",
+ "done": "2026-12-20T03:04+09:00",
+ "result": "core/models/trials/20261220-gemini_gemini-helium-high.json"
 }

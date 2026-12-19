@@ -1,6 +1,6 @@
 {
  "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
- "updated": "2026-12-19 15:55",
+ "updated": "2026-12-20 03:04 role_trial",
  "switch_rule": {
   "min_samples": 6,
   "adopt_gap_pp": 15,
@@ -34,8 +34,8 @@
   },
   "korean_final": {
    "what": "한국어 최종 글(레이더 3줄·결정판 문장)",
-   "primary": "claude_api:judge",
-   "alt": "gpt"
+   "primary": "claude_api:work",
+   "alt": "claude_api:judge"
   },
   "code_review": {
    "what": "코드 검토(오류·비효율·보안)",
@@ -53,9 +53,10 @@
   },
   "rebuttal": {
    "what": "반론·반대 근거·맞수 판단",
-   "primary": "claude_api:judge",
-   "alt": "gpt:gpt-6.3-astra",
-   "note": "12/14 20:21 석코노미 반론석·종목 표결 셋째 자리 = 아스트라(제미나이 아님)"
+   "primary": "gpt:gpt-6.3-astra",
+   "alt": "claude_api:judge",
+   "note": "12/14 20:21 석코노미 반론석·종목 표결 셋째 자리 = 아스트라(제미나이 아님)",
+   "until_gpt": "2099-12-31"
   },
   "polish": {
    "what": "윤문(표현 다듬기)·문장 검수 — 석코노미·브리프 초고",
@@ -275,6 +276,26 @@
    "at": "2026-12-19 15:55",
    "by": "전략실",
    "what": "석스님 주특기 반영 — 코드·기획·영상 = 아스트라, 그림 = GPT·나노 바나나 3, 윤문 순서에 dot, 리서치 alt 그록, sns=뮤즈, 로그인 수집=피클, 심부름=Vooy"
+  },
+  {
+   "at": "2026-12-20T03:04+09:00",
+   "by": "role_trial",
+   "job": "korean_final",
+   "subject": "korean",
+   "from": "claude_api:judge",
+   "to": "claude_api:work",
+   "why": "역할 시험 20261220-gemini_gemini-helium-high 한국어 글: claude:work 4.0 vs 지금 3.5",
+   "trial": "core/models/trials/20261220-gemini_gemini-helium-high.json"
+  },
+  {
+   "at": "2026-12-20T03:04+09:00",
+   "by": "role_trial",
+   "job": "rebuttal",
+   "subject": "rebuttal",
+   "from": "claude_api:judge",
+   "to": "gpt:gpt-6.3-astra",
+   "why": "역할 시험 20261220-gemini_gemini-helium-high 반론: gpt:gpt-6.3-astra 4.5 vs 지금 4.0",
+   "trial": "core/models/trials/20261220-gemini_gemini-helium-high.json"
   }
  ],
  "new_model_rule": "새 모델이 나오면 맨 먼저 금융 판단 체계 구조 점검(core/criteria/CHARTER.md 6절 — 12/19 석스님 '새로운 모델이 나오면 제일 먼저 확인할 게 바로 이 시스템의 구조'), 그다음 새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B).",
