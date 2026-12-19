@@ -420,6 +420,37 @@ def room_check(L):
 
 
 _cm_cache = {'t': 0, 'rows': []}
+_gh_cache = {'t': 0, 'v': None}
+_BJOBS, _BDONE, _BLAST = {}, set(), {}
+
+
+def _gh_commits(nowt):
+    """허브 최근 90분 커밋(새것부터)을 깃허브 공개 API로 — [(시각 초, 제목, 본문)]. 2분 캐시(비로그인 한도 시간 60번 안), 실패하면 None(로컬 git으로)."""
+    import time
+    import urllib.request
+    if time.time() - _gh_cache['t'] < 120:
+        return _gh_cache['v']
+    _gh_cache['t'] = time.time()
+    since = (nowt - dt.timedelta(minutes=90)).astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        req = urllib.request.Request('https://api.github.com/repos/hangseokemail-spec/hangseokemail-spec.github.io/commits?per_page=100&since=' + since,
+                                     headers={'User-Agent': 'seoks-workroom', 'Accept': 'application/vnd.github+json'})
+        tok = os.environ.get('GITHUB_TOKEN', '')
+        if tok:
+            req.add_header('Authorization', 'Bearer ' + tok)
+        data = json.loads(urllib.request.urlopen(req, timeout=4).read().decode())
+        v = []
+        for c in data:
+            msg = (c.get('commit') or {}).get('message') or ''
+            t = _ts(((c.get('commit') or {}).get('committer') or {}).get('date'))
+            if t:
+                su, _, bo = msg.partition('\n')
+                v.append((int(t.timestamp()), su.strip(), bo.strip()))
+        v.sort(key=lambda x: -x[0])
+        _gh_cache['v'] = v
+    except Exception:  # noqa: BLE001
+        _gh_cache['v'] = None
+    return _gh_cache['v']
 
 
 def _commit_beats(nowt):
@@ -431,11 +462,15 @@ def _commit_beats(nowt):
     if time.time() - _cm_cache['t'] < 60:
         return _cm_cache['rows']
     rows = []
-    try:
-        out = subprocess.run(['git', '-C', _HUB, 'log', '--since=25.minutes', '-n', '80', '--format=%ct%x1f%s%x1f%b%x1e'],
-                             capture_output=True, text=True, timeout=5).stdout
-    except Exception:  # noqa: BLE001
-        out = ''
+    gh = _gh_commits(nowt)   # 12/19 석스님 "클로드 B도 일하는데 왜 못 잡지" — 서버 허브 사본이 늦게 당겨지면(배포 밀림) 커밋이 안 보였다 → 깃허브에서 바로 읽음
+    if gh is not None:
+        out = ''.join('%d\x1f%s\x1f%s\x1e' % (ct, su, bo) for ct, su, bo in gh if nowt.timestamp() - ct <= 25 * 60)
+    else:
+        try:
+            out = subprocess.run(['git', '-c', 'safe.directory=*', '-C', _HUB, 'log', '--since=25.minutes', '-n', '80', '--format=%ct%x1f%s%x1f%b%x1e'],
+                                 capture_output=True, text=True, timeout=5).stdout
+        except Exception:  # noqa: BLE001
+            out = ''
     seen = set()
     for rec in out.split('\x1e'):
         f = rec.strip('\n').split('\x1f')
@@ -458,31 +493,53 @@ def _commit_beats(nowt):
                      'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, subj, re.I)), 'code')})
     # 12/19 석스님 "클로드 B 지금 열일하는데 왜 거실" — 계정 B 실행기는 Claude-Session 꼬리 없이 커밋한다.
     # '선점: b-<일감> (B 실행기…' = 그 일감을 잡음(90분 안, '선점 풀기'가 오면 끝), 'B 실행기: <일>' = 진행(25분). '회차: 잡을 일감 없음'은 쉼.
-    try:
-        out2 = subprocess.run(['git', '-C', _HUB, 'log', '--since=90.minutes', '-n', '120', '--format=%ct%x1f%s'],
-                              capture_output=True, text=True, timeout=5).stdout
-    except Exception:  # noqa: BLE001
-        out2 = ''
-    released, brow = set(), None
-    for line in out2.splitlines():   # 새것부터
+    if gh is not None:
+        out2 = '\n'.join('%d\x1f%s' % (ct, su) for ct, su, bo in gh)
+    else:
+        try:
+            out2 = subprocess.run(['git', '-c', 'safe.directory=*', '-C', _HUB, 'log', '--since=90.minutes', '-n', '120', '--format=%ct%x1f%s'],
+                                  capture_output=True, text=True, timeout=5).stdout
+        except Exception:  # noqa: BLE001
+            out2 = ''
+    # 12/19 석스님 "클로드 B도 일하는데 왜 못 잡지" — B의 긴 일감(추억 영상 엔진 등)은 두세 시간 커밋 없이 돈다.
+    # 본 '선점'은 모듈 장부(_BJOBS)에 남겨 4시간까지 일 중으로 보고, '선점 풀기'·'끝난 장부: b_inbox <시각>'이 오면 끝.
+    brow = None
+    for line in reversed(out2.splitlines()):   # 옛것부터 장부에 반영
         f = line.split('\x1f')
         if len(f) < 2:
             continue
         subj, t = f[1].strip(), datetime.fromtimestamp(int(f[0]), KST)
         m = re.match(r'^선점 풀기:\s*(b-[\w가-힣-]+)', subj)
         if m:
-            released.add(m.group(1))
+            _BJOBS.setdefault(m.group(1), {'t': t})['done'] = True
             continue
-        if brow:
+        m = re.match(r'^끝난 장부:\s*b_inbox\s+(\d{8}-\d{4})', subj)
+        if m:
+            for k, v in _BJOBS.items():
+                if k.startswith('b-' + m.group(1)):
+                    v['done'] = True
+            _BDONE.add(m.group(1))
             continue
-        age = (datetime.now(KST) - t).total_seconds() / 60
         m = re.match(r'^선점:\s*(b-[\w가-힣-]+)\s*\(B 실행기', subj)
-        if m and m.group(1) not in released:
-            job = re.sub(r'^b-\d{8}-\d{4}-', '', m.group(1)).replace('-', ' ')
-            brow = {'task': job + ' (B 실행기가 잡은 일감)', 'project': job[:40], 't': t, 'ttl': 90}
-        elif re.match(r'^B 실행기:', subj) and age <= 25:
-            txt = subj.split(':', 1)[1].strip()
-            brow = {'task': txt[:80], 'project': txt.split('—')[0].strip()[:40] or 'B 실행기', 't': t, 'ttl': 25}
+        if m:
+            v = _BJOBS.setdefault(m.group(1), {'t': t})
+            v['t'] = max(v['t'], t)
+            if m.group(1)[2:15] in _BDONE and v.get('done'):
+                pass
+            continue
+        if re.match(r'^B 실행기:', subj):
+            _BLAST.update(t=t, subj=subj)
+    nowk = datetime.now(KST)
+    for k in [k for k, v in _BJOBS.items() if (nowk - v['t']).total_seconds() > 6 * 3600]:
+        _BJOBS.pop(k, None)
+    live = sorted(((v['t'], k) for k, v in _BJOBS.items() if not v.get('done') and (nowk - v['t']).total_seconds() <= 4 * 3600), reverse=True)
+    if live:
+        t, k = live[0]
+        job = re.sub(r'^b-\d{8}-\d{4}-', '', k).replace('-', ' ')
+        brow = {'task': job + ' (B 실행기가 잡은 일감)' + (' 외 %d건' % (len(live) - 1) if len(live) > 1 else ''), 'project': job[:40], 't': t, 'ttl': 240}
+    elif _BLAST.get('t') and (nowk - _BLAST['t']).total_seconds() <= 25 * 60:
+        txt = _BLAST['subj'].split(':', 1)[1].strip()
+        brow = {'task': txt[:80], 'project': txt.split('—')[0].strip()[:40] or 'B 실행기', 't': _BLAST['t'], 'ttl': 25}
     if brow and not any(r['who'] == 'cb' for r in rows):
         rows.append({'who': 'cb', 'step': 'doing', 'state': 'work', 'task': brow['task'], 'project': brow['project'], 'sid': 'brunner', 'model': '',
                      'at': brow['t'].isoformat(timespec='seconds'), 'ttl_h': brow['ttl'] / 60, 'auto': True, 'src': '계정 B 실행기 커밋으로 본 일',

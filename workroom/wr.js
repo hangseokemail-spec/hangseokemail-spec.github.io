@@ -672,7 +672,7 @@ function goalOf(st) {
   if (!GOALS || !['work', 'meet', 'wait', 'deliver'].includes(st?.state)) return null;
   const s = [st.project, st.task, st.why].filter(Boolean).join(' ');
   for (const g of [...GOALS].filter(g => !g.done && g.match).sort((a, b) => (a.pri || 9) - (b.pri || 9))) { try { if (new RegExp(g.match, 'i').test(s)) return g; } catch (e) { /* 잘못된 낱말 */ } }
-  return null;
+  return { id: 'none', text: '목표 밖 일', mark: '○', color: '#9a8f84' };   // 어느 목표에도 안 맞으면 회색 ○ — 목표에 이을 낱말을 goals.json match에 더함
 }
 function paintGoalMarks() {
   for (const c of Object.values(chars)) {
