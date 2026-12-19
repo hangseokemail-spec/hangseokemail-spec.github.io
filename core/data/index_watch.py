@@ -38,6 +38,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 OUT_REL = os.path.join('core', 'data', 'index_changes.json')
 VER = 1
 KEEP_H = 96          # 최근 4일 발표만
+SEEN_DAYS = 60       # 같은 지수·같은 회사 쌍을 이만큼 기억 — 재게시 기사를 새 발표로 세지 않음(12/19 ②, 편지 20261217-0815)
 MAX_ITEMS = 60
 UA = 'Mozilla/5.0 (compatible; seoks-index-watch/1.0)'
 
@@ -84,11 +85,13 @@ K_REBAL = re.compile(r'reconstitut|rebalanc|reshuffl|annual (?:reset|review|upda
 K_WEIGHT = re.compile(r'special rebalance|re-?weight|weighting|capping|share change|float adjust|weight (?:cap|change)', re.I)
 K_ADD = re.compile(r'\bset to join\b|\bto join\b|\bjoins?\b|\bjoining\b|\bwill join\b|\badded to\b|\badds?\b|\bto enter\b|\benters?\b|'
                    r'\binclusion\b|\bto replace\b|\breplaces?\b|\bwins?\b.*\bentry\b|\bmove (?:up )?(?:from|to)\b|\bto move\b|\bsecures?\b.*\bseat\b', re.I)
-K_DEL = re.compile(r'\bremoved?\b|\bto leave\b|\bleaves?\b|\bremoves\b|\bdrop(?:ped|s)?\b|\bexits?\b|\bdeleted?\b|\bdeletion\b|\bto be replaced\b|\bkicked\b|\bgets the boot\b|\bout of\b', re.I)
+K_DEL = re.compile(r'\bremoved?\b|\bto leave\b|\bleaves?\b|\bremoves\b|\bdropped\b|\bdrops? (?:out|from|off)\b|\bto drop\b|\bexits?\b|\bdeleted?\b|\bdeletion\b|\bto be replaced\b|\bkicked\b|\bgets the boot\b|\bout of\b', re.I)
 # 시황·차트·선물 기사 — 지수 이름이 있어도 버림
 NOISE = re.compile(r'charts?, data and news|stock market today|futures overview|\bfutures\b|closing bell|options\b|'
                    r'real returns|price vs\.|in focus|heading into|mixed at close|interactive stock chart|\bETF\b.*\bflows?\b|'
-                   r'\bwhale\b|unrealized|\bshort\b', re.I)
+                   r'\bwhale\b|unrealized|\bshort\b|'
+                   # 12/19 O-hq-편지묶음-1219 ②(편지 20261217-0815): 'Dow Jones: Nvidia Leads 786-Point Drop …' 같은 시황 기사를 편출로 잡던 것
+                   r'\b\d[\d,.]*[- ]points?\b|\bpoint (?:drop|gain|rally|loss)\b|\bweighs? on\b|\bsell-?off\b|\brall(?:y|ies)\b|\bslides?\b|\bslumps?\b|\btumbles?\b', re.I)
 TICK_RE = re.compile(r'\(\s*(?:NASDAQ|Nasdaq|NasdaqGS|NasdaqGM|NasdaqCM|Nasdaq\s?GS|Nasdaq\s?GM|Nasdaq\s?CM|NYSE|NYSE\s?American|NYSE\s?Arca|NYSEAmerican)'
                      r'\s*:\s*([A-Z][A-Z0-9]{0,5}(?:[.\-][A-Z])?)\s*\)')
 
@@ -327,6 +330,43 @@ def mentions(group, text):
     return any(_key(a) in k for a in group.get('aliases') or []) and bool(CHANGE_WORDS.search(t))
 
 
+SIG_STOP = {'the', 'and', 'for', 'set', 'join', 'joins', 'joining', 'replace', 'replaces', 'index', 'indices', 'indexes', 'inc', 'corp',
+            'corporation', 'company', 'holdings', 'group', 'industries', 'technologies', 'will', 'into', 'from', 'with', 'move', 'moves',
+            'others', 'other', 'removed', 'added', 'stock', 'shares', 'announces', 'change', 'changes', 'midcap', 'smallcap', 'dow',
+            'jones', 'nasdaq', 'russell', 'average', 'industrial', 'enter', 'leave', 'out', 'stocks'}
+
+
+def sig_of(x):
+    """같은 발표인지 볼 열쇠 — 지수 이름을 뺀 제목의 회사 낱말(대문자로 시작, 3자 이상) + 티커."""
+    t = x.get('title') or ''
+    for _, _, rx, _ in INDEX_RE:
+        t = rx.sub(' ', t)
+    w = {m.lower() for m in re.findall(r"\b[A-Z][A-Za-z&'.-]{2,}", t)} - SIG_STOP
+    return sorted(w | {'$' + k for k in (x.get('tickers') or [])})
+
+
+def mark_reruns(items, prev_seen, now):
+    """지난 SEEN_DAYS 안에 같은 지수·같은 회사(낱말 2개 이상 또는 티커 1개 이상 겹침)를 이미 본 항목은 재게시 —
+    pub을 처음 본 시각으로 되돌리고 rerun_of를 단다(판 36시간 창 밖으로). → (items, 새 seen 목록)"""
+    cut = (now - dt.timedelta(days=SEEN_DAYS)).isoformat(timespec='minutes')
+    seen = [e for e in (prev_seen or []) if (e.get('pub') or '') >= cut]
+    for x in sorted(items, key=lambda y: y.get('pub') or ''):
+        sg = set(sig_of(x))
+        hit = None
+        for e in seen:
+            if e.get('id') == x['id'] or e.get('index') != x['index']:
+                continue
+            same = sg & set(e.get('sig') or [])
+            if (len(same) >= 2 or any(k.startswith('$') for k in same)) and (e.get('pub') or '') < (x.get('pub') or ''):
+                hit = e
+                break
+        if hit and (dt.datetime.fromisoformat(x['pub']) - dt.datetime.fromisoformat(hit['pub'])).total_seconds() > 36 * 3600:
+            x.update(rerun_of=hit['id'], pub_seen=x['pub'], pub=hit['pub'])
+        elif not any(e.get('id') == x['id'] for e in seen):
+            seen.append({'id': x['id'], 'index': x['index'], 'sig': sorted(sg), 'pub': x.get('pub')})
+    return items, seen[-600:]
+
+
 def run(hub):
     raws, status = [], {}
     for q in QUERIES:
@@ -353,10 +393,11 @@ def run(hub):
         print('지수 변경: 원천 모두 실패', json.dumps(status, ensure_ascii=False))
         return 1
     items = collect(raws, now)
+    items, seen = mark_reruns(items, (jload(p, {}) or {}).get('seen'), now)
     doc = {'v': VER, 'made': now.isoformat(timespec='minutes'),
            '_설명': '지수 편입·편출·정기 변경 발표(최근 4일) — core/data/index_watch.py(서버 index-watch). 브리프는 그 판 기준 36시간 안 발표를 '
                     '핫이슈에 반드시 싣는다(RUN-front 맨 위 상자·checks.py index_check). tickers는 (Nasdaq: X)·(NYSE: X) 꼴만.',
-           'items': items,
+           'items': items, 'seen': seen,
            'status': {'at': now.isoformat(timespec='minutes'), 'ok': True, 'raw': len(raws), 'calls': dict(CALLS), 'src': status}}
     save(p, doc)
     print(f'지수 변경 {len(items)}건(원 {len(raws)}건, 원천 {ok_src}/{len(status)})')
@@ -432,6 +473,14 @@ def selftest():
     assert all(x['pub'].endswith('+09:00') for x in items)
     assert kind_of('CoreWeave removed from NASDAQ 100') == '편출' and kind_of('Mosaic to leave S&P 500') == '편출' and kind_of('Acme added to Dow, replaces Intel') == '편입'
     assert kind_of('Nvidia to join Dow; Intel dropped') == '편입·편출' and kind_of('Nasdaq-100 special rebalance') == '비중 조정'
+    assert classify({'title': 'Dow Jones: Nvidia Leads 786-Point Drop as Hot Core PPI Weighs on Stocks'}) is None   # 12/19 ② 시황 기사
+    assert classify({'title': 'Dow falls 500 points as Intel drops'}) is None and kind_of('Intel to be dropped from the Dow') == '편출'
+    h0 = {'id': 'ix:a', 'index': 'S&P MidCap 400', 'title': 'James Hardie Industries Set to Join S&P MidCap 400; Roku to leave', 'pub': '2026-11-06T09:00+09:00', 'tickers': []}
+    h1 = {'id': 'ix:b', 'index': 'S&P MidCap 400', 'title': 'James Hardie Industries to replace Roku in S&P MidCap 400 index', 'pub': '2026-12-16T21:00+09:00', 'tickers': []}
+    h2 = {'id': 'ix:c', 'index': 'S&P MidCap 400', 'title': 'Acme Widgets Set to Join S&P MidCap 400', 'pub': '2026-12-16T22:00+09:00', 'tickers': []}
+    _, sn = mark_reruns([dict(h0)], [], dt.datetime(2026, 11, 7, tzinfo=KST))
+    got, sn2 = mark_reruns([dict(h1), dict(h2)], sn, dt.datetime(2026, 12, 17, tzinfo=KST))
+    assert got[0]['rerun_of'] == 'ix:a' and got[0]['pub'] == h0['pub'] and 'rerun_of' not in got[1] and len(sn2) == 2, (got, sn2)
     assert indexes_of('S&P Dow Jones Indices announces changes') == [] and indexes_of('Nvidia to join the Dow')[0][0] == 'Dow Jones Industrial Average'
     # 판 기준 36시간 묶음: 12/12 판(기준 12/12 08:30) → 12/10 20:30~12/12 08:30 발표만, 지수별, major 먼저, 보도자료가 대표
     gs = for_edition('2026-12-12', doc={'items': items})
