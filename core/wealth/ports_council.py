@@ -364,7 +364,7 @@ def cands_of(P, port, top=5):
             miss.append('추정')
         parts['est'] = round(max(0.0, min(1.0, ((e30 or 0) + 5) / 15)) * 30, 1) if e30 is not None else 0
         g = r.get('eps_next_y')
-        peg = (r.get('fpe') / g) if r.get('fpe') and g and g > 0 else None
+        peg = (r['fpe'] / g) if (r.get('fpe') or 0) > 0 and g and g > 0 else None   # 12/20 점검 2차: 선행 PER 음수(앞으로 적자)가 PEG 만점(25)을 받던 것 막음
         parts['peg'] = round(max(0.0, min(1.0, (3 - peg) / 2)) * 25, 1) if peg is not None else 0
         if peg is None:
             miss.append('PEG')

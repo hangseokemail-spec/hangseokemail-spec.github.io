@@ -75,6 +75,15 @@ def quarter_first(days):
     return out
 
 
+def _px_at(px, t, d):
+    """d 날 종가, 없으면 그 앞 마지막 종가(미래값은 쓰지 않음). 아예 없으면 None."""
+    s = px.get(t) or {}
+    if s.get(d):
+        return s[d]
+    ks = [k for k in s if k < d and s[k]]
+    return s[max(ks)] if ks else None
+
+
 def simulate(evs, px, days, reb=None):
     """[(날짜, nav)] — 첫 체결일 종가 = 100. reb(list)를 주면 비중 되돌림을 {d, drift, why}로 담는다."""
     if not evs:
@@ -86,15 +95,15 @@ def simulate(evs, px, days, reb=None):
     prev = None
     for d in [x for x in days if x >= start]:
         if prev is not None and hold:
-            v = 0.0
+            nh = {}
             for t, (amt, p0) in hold.items():
                 p1 = px.get(t, {}).get(d)
-                v += amt * (p1 / p0) if (p1 and p0) else amt
-            hold = {t: (amt * ((px.get(t, {}).get(d) or p0) / p0), px.get(t, {}).get(d) or p0) for t, (amt, p0) in hold.items()}
-            nav = v
+                nh[t] = (amt * p1 / p0, p1) if (p1 and p0) else (amt, p1 or p0)   # 시세 빈 날은 제자리, 기준값이 없던 종목은 첫 시세를 기준으로
+            hold = nh
+            nav = sum(a for a, _ in nh.values())
         if k < len(evs) and evs[k][0] == d:   # 이 날 종가에 갈아탐
-            hold = {t: (nav * w, px.get(t, {}).get(d)) for t, w in evs[k][1].items()}
-            hold = {t: (a, p0 if p0 else 1.0) for t, (a, p0) in hold.items()}
+            # 12/20 점검 2차: 체결일 시세가 빈 종목의 기준값을 1.0으로 두면 다음 날 그 종목 값이 '시세 배'로 뛰었다(시험: 2550) — 그 앞 마지막 종가(없으면 None, 첫 시세가 기준)
+            hold = {t: (nav * w, _px_at(px, t, d)) for t, w in evs[k][1].items()}
             k += 1
         elif d in qf and hold and k:   # 분기 첫 거래일 — 목표 비중 ±5%p 벗어나면 되돌림
             tgt = evs[k - 1][1]
@@ -102,7 +111,7 @@ def simulate(evs, px, days, reb=None):
             drift = {t: hold.get(t, (0, 0))[0] / tot - w for t, w in tgt.items()}
             far = {t: x for t, x in drift.items() if abs(x) > REBAL_BAND}
             if far:
-                hold = {t: (tot * w, hold.get(t, (0, px.get(t, {}).get(d) or 1.0))[1]) for t, w in tgt.items()}
+                hold = {t: (tot * w, hold.get(t, (0, _px_at(px, t, d)))[1]) for t, w in tgt.items()}
                 if reb is not None:
                     top = sorted(far.items(), key=lambda x: -abs(x[1]))[:3]
                     reb.append({'d': d, 'drift': {t: round(x * 100, 1) for t, x in far.items()},
@@ -237,6 +246,10 @@ def selftest():
     reb = []
     simulate([('2026-12-30', {'AAA': .5, 'BBB': .5}, 'x')], {'AAA': dict(zip(d2, [10, 10.5, 10.5, 10])), 'BBB': dict(zip(d2, [10] * 4))}, d2, reb)
     assert reb == [], reb   # 띠 안이면 그대로
+    # 12/20 점검 2차: 체결일 시세 빈 종목 — 그 앞 종가 기준(전: 2550으로 튐)
+    d3 = ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14']
+    r3 = simulate([('2026-12-10', {'AAA': .5, 'BBB': .5}, 'x')], {'AAA': {'2026-12-09': 50, '2026-12-11': 50, '2026-12-14': 55}, 'BBB': dict(zip(d3, [20] * 4))}, d3)
+    assert [round(v, 2) for _, v in r3] == [100.0, 100.0, 105.0], r3
     selftest_bt()
     print('selftest ok')
 
@@ -252,6 +265,9 @@ def selftest_bt():
     assert r['3y']['mdd'] < 0 and r['1y']['cagr'] > 0 and abs(r['beta'] - 1) < 0.01, (r, bad)
     r2, bad2 = backtest_calc({'ZZZ': 100}, '/nonexistent', cal, {})
     assert not r2 and 'ZZZ' in bad2['3y'], (r2, bad2)   # 시세 없으면 계산 안 함(원래 값 유지)
+    c3 = cal[:600]   # 12/20 점검 2차: 756일 못 미치는 달력 — 베타 안 냄(전: 음수 첨자로 엉뚱한 값·IndexError)
+    r3, bad3 = backtest_calc({'A': 100}, '/nonexistent', c3, {'A': (I['A'][:600], c3[-1]), 'SPY': (I['A'][:600], c3[-1])})
+    assert 'beta' not in r3 and 'beta' in bad3, (r3, bad3)
     hub = os.path.abspath(os.path.join(HERE, '..', '..'))
     pp = os.path.join(hub, 'core', 'wealth', 'ports', 'picks.json')
     if not (os.path.exists(pp) and os.path.exists(os.path.join(hub, 'stock', 'data', 'px', 'SPY.json'))):
@@ -386,7 +402,7 @@ def backtest_calc(W, hub, cal, cache, want_beta=True):
     else:
         bad['2022_mdd'] = '2022 자료 없음'
     if want_beta:
-        i0 = n - 756   # 기존 backtest.beta 와 같은 3년 일간 회귀(12/12 확인: 12/10 기준 1.92·0.64 재현). 화면 베타(252일)는 port.js 가 따로 계산
+        i0 = n - 756 if n >= 756 else None   # 12/20 점검 2차: 달력이 756일보다 짧으면 음수 첨자가 뒤에서 세어 엉뚱한 창(또는 IndexError) — 베타 안 냄. 기존 backtest.beta 와 같은 3년 일간 회귀(12/12 확인: 12/10 기준 1.92·0.64 재현). 화면 베타(252일)는 port.js 가 따로 계산
         sp = _bt_idx(hub, 'SPY', cal, cache)
         if ok_at(i0) and sp:
             P = _bt_port(Wk, I, cal, i0, n)

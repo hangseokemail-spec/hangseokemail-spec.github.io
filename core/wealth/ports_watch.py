@@ -66,17 +66,23 @@ def port_nav(hub, mp, start):
     s = sum(w.values()) or 1
     S = {t: series(hub, t) for t in w}
     days = sorted(set(d for t in S for d in S[t] if d >= start))
-    out = []
+    out, last = [], {}
     for d in days:
         v = 0.0
         for t, x in w.items():
             ser = S[t]
             if start in ser and d in ser:
-                v += x / s * ser[d] / ser[start]
-            else:
-                v += x / s   # 시세 없으면 그 몫은 제자리(현금)
+                last[t] = ser[d] / ser[start]
+            # 12/20 점검 2차: 그날 시세가 빈 종목(묵은 px 파일 등)은 마지막 값 그대로 — 전에는 체결가(1.0)로 되돌아가 가짜 낙폭(시험 -11.5%)
+            v += x / s * last.get(t, 1.0)   # 체결일 시세부터 없으면 그 몫은 제자리(현금)
         out.append((d, v))
     return out
+
+
+def start_of(at, us_days):
+    """체결일 = perf.trade_day(판단 시각 뒤 처음 끝나는 미국 종가 — ports_track 운용 기록과 같은 규칙). 아직 안 끝났으면 None.
+    12/20 점검 2차: 전에는 '판단 KST 날짜 − 1일 이후 첫 거래일'이라 낮·저녁 판단은 판단 전에 이미 끝난 종가(하루~한 주 앞)를 체결일로 잡았다."""
+    return PF.trade_day(at, us_days) if at else None
 
 
 def dd_now(vals):
@@ -157,8 +163,8 @@ def run(L, hub, dry=False, weekly=False, t=None):
     hits = []
     for mp in mps:
         kind = mp['direction']
-        fill = str(mp.get('fill_at') or j.get('at') or '')[:10]
-        start = next((d for d in sorted(series(hub, 'SPY')) if d >= (dt.date.fromisoformat(fill) - dt.timedelta(days=1)).isoformat()), None) if fill else None
+        fill = str(mp.get('fill_at') or j.get('at') or '')
+        start = start_of(fill, sorted(series(hub, 'SPY')))
         trig = []
         if start:
             nav = port_nav(hub, mp, start)

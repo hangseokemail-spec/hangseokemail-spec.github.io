@@ -156,8 +156,28 @@ def t_council():
     shutil.rmtree(hub); shutil.rmtree(L)
 
 
+def t_nav_start():
+    """12/20 점검 2차: 묵은 시세 날 가짜 낙폭 없음 · 체결일 = trade_day(판단 시각 뒤 첫 미국 종가) · 선행 PER 음수는 PEG 점수 0."""
+    S = {'AAA': {'2026-12-10': 10, '2026-12-11': 13, '2026-12-14': 13}, 'BBB': {'2026-12-10': 10, '2026-12-11': 13, '2026-12-14': 13, '2026-12-15': 13}}
+    keep, PW.series = PW.series, (lambda hub, t: S.get(t, {}))
+    try:
+        nav = PW.port_nav('x', {'holdings': [{'ticker': 'AAA', 'weight': 50}, {'ticker': 'BBB', 'weight': 50}]}, '2026-12-10')
+    finally:
+        PW.series = keep
+    ok(round(PW.dd_now(nav), 1) == 0.0, '묵은 시세 날 가짜 낙폭 없음(전 -11.5%)')
+    days = ['2026-12-10', '2026-12-11', '2026-12-15', '2026-12-16', '2026-12-18', '2026-12-21']
+    ok(PW.start_of('2026-12-11T05:00+09:00', days) == '2026-12-10' and PW.start_of('2026-12-16T10:00+09:00', days) == '2026-12-16'
+       and PW.start_of('2026-12-19T19:40+09:00', days) == '2026-12-21', '체결일 = 판단 뒤 첫 미국 종가(전 12/15·12/18)')
+    import types
+    import ports_council as PC
+    P = types.SimpleNamespace(prof={'X1': {'t': 'X1', 'income': 5, 'country': 'USA', 'mcap': 10, 'fpe': -20, 'eps_next_y': 10, 'sales_yoy': 10}},
+                              px=lambda t: {'d': 1}, est=lambda t, w: 0.0, ma_pos=lambda t: (False, False), beta=lambda t: 1.0)
+    c = PC.cands_of(P, {'port': '올라운드', 'holdings': []})
+    ok(c and c[0]['parts']['peg'] == 0 and c[0]['peg'] is None, '선행 PER 음수 PEG 0점(전 25점)')
+
+
 if __name__ == '__main__':
-    for f in (t_fill, t_p9_two, t_p9_one, t_p9_none, t_guide, t_rebal, t_council):
+    for f in (t_fill, t_p9_two, t_p9_one, t_p9_none, t_guide, t_rebal, t_council, t_nav_start):
         f()
     print('실패', len(FAIL)) if FAIL else print('시험 모두 통과')
     sys.exit(1 if FAIL else 0)
