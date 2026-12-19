@@ -101,3 +101,4 @@
 {"t": "2026-12-19 12:38", "order": "O-hq-편지묶음-1219", "by": "A 실행기(일꾼1)", "result": "항목 6 고침: coverage.py 콜 직후 매출 성장률 = 우리 매출÷Yahoo 1년 전 분기(MU rev_yoy 하루 넘게 빈칸), code_cards.py가 5일 넘게 묵은 줄을 하루 15곳씩 다시 받음(12/12 태그 규칙 고친 뒤에도 AXP 매출 11,232·IBM·CAT 설비투자가 옛 값으로 Yahoo 차이). MU 회사 기준 GM은 이미 고쳐짐(e73d8483f, 27.1Q 87.0%). 남음: 장부 radar/v2/numbers.json(12/7 받음 — MA 설비투자 222) 다시 만들기, BSX 설비투자·ASML·SONY·TTE 마진 정의 차이 판정, 보도자료 단계 서버 카드기 실패(MU 12/18 06:40)는 서버 로그 확인 필요", "commit": "8ef26bf87", "app": "radar"}
 {"t": "2026-12-19 12:51", "order": "O-picker-주도주준비도", "by": "A 실행기", "result": "코드 완료 — fab.py·맥박 줄·FTD, 반영 대기", "commit": "1cd8696f7", "app": "picker"}
 {"t": "2026-12-19 13:07", "order": "묵은편지14장", "by": "신호 수신기", "result": "묵은 편지 14장 닫음 — 스킬 seoks-schedule-attach·COMPUTE_NOTICE·WIKI 반영, 후속 B 일감 1건, 판단 몫은 회신 20261219-1320", "app": "hq"}
+{"t": "2026-12-19 14:57", "order": "신호-묵은편지8", "by": "신호 수신기", "result": "묵은 hq 편지 8장 읽고 done/으로(결과·보고, 서버·선생님 몫은 알림)"}
