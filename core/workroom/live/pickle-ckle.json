@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-19T22:48:05+09:00",
+ "ttl_h": 2,
+ "task": "[지휘:pickle] 20261219-2250-pickle-지휘큐 check.sh 놓침 막기",
+ "who": "pickle",
+ "sid": "ckle",
+ "step": "start",
+ "project": "AI 작업실",
+ "kind": "code"
+}
