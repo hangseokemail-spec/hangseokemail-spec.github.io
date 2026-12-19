@@ -281,7 +281,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     n = C.get('numbers') or {}
     kdef = K['companies'].get(t, {})
     ccy = n.get('rev_ccy') or 'USD'
-    U = '억 달러' if ccy == 'USD' else f'억({ccy})'
+    U = '억 달러' if ccy == 'USD' else ('억 원' if ccy == 'KRW' else f'억({ccy})')
     if XALL is None:
         XALL = json.load(open(os.path.join(led, 'radar', 'data', 'numbers.json'), encoding='utf-8'))
     xq = [q for q in ((XALL.get(t) or {}).get('quarters') or []) if q.get('end')]
@@ -953,6 +953,31 @@ def r2(v):
     return None if v is None else round(v, 2)
 
 
+def kr_company(k, C0):
+    """kr_fin.json 한 회사(core/radar/kr_fin.py — DART·네이버, 원 단위) → 레이더 회사 칸(history·numbers는 백만 원, 비율은 %)."""
+    q = sorted([x for x in ((k or {}).get('q') or []) if x.get('end') and x.get('revenue')], key=lambda x: x['end'])
+    if len(q) < 4:
+        return None
+    by = {x['end'][:7]: x for x in q}
+    hist = []
+    for x in q:
+        r = x['revenue']
+        p = by.get(f"{int(x['end'][:4]) - 1}{x['end'][4:7]}")
+        hist.append({'end': x['end'], 'revenue': round(r / 1e6, 1), 'yoy': round((r / p['revenue'] - 1) * 100, 1) if p and p.get('revenue') else None,
+                     'gm': round(x['gross_profit'] / r * 100, 1) if x.get('gross_profit') is not None else None,
+                     'om': round(x['op_income'] / r * 100, 1) if x.get('op_income') is not None else None,
+                     'eps': x.get('eps_diluted')})
+    last, lq = hist[-1], q[-1]
+    y, m = int(last['end'][:4]), int(last['end'][5:7])
+    fq = f'FY{y}Q{(m + 2) // 3}'
+    src = {'dart': 'DART 정기보고서(연결)', 'naver': '네이버 증권 분기 재무(DART 대신)'}.get(k.get('src'), 'DART')
+    n = {'revenue': last['revenue'], 'rev_ccy': 'KRW', 'rev_yoy': last['yoy'], 'gm': last['gm'], 'op_margin': last['om'],
+         'eps': last['eps'], 'eps_gaap': last['eps'], 'eps_ccy': '원', 'capex': abs(lq['capex']) / 1e6 if lq.get('capex') is not None else None,
+         'src': src, 'period_end': last['end']}
+    return dict(C0, status='reported', fq=fq, period=f'{y}년 {(m + 2) // 3}분기', period_end=last['end'], call_date=lq.get('filed'),
+                history=hist, numbers=n)
+
+
 def yf_ref(y):
     """Yahoo 재무(core/radar/yf_fin.json) 한 회사 → 오래된 순 분기 [{end, rev(억, 통화 그대로), yoy, gm, om}] — 대기 페이지 참고용."""
     q = sorted([x for x in ((y or {}).get('q') or []) if x.get('end') and x.get('revenue')], key=lambda x: x['end'])
@@ -963,7 +988,9 @@ def yf_ref(y):
     for x in q:
         r = x['revenue']
         p = by.get(f"{int(x['end'][:4]) - 1}{x['end'][4:7]}")
-        out.append({'end': x['end'], 'rev': round(r / 1e8, 1), 'ccy': (y or {}).get('ccy') or 'USD',
+        ccy_ = (y or {}).get('ccy') or 'USD'
+        out.append({'end': x['end'], 'rev': round(r / (1e12 if ccy_ == 'KRW' else 1e8), 1), 'ccy': ccy_,
+                    'unit': {'USD': '억 달러', 'KRW': '조 원', 'TWD': '억 대만달러', 'JPY': '억 엔', 'EUR': '억 유로'}.get(ccy_, '억 ' + ccy_),
                     'yoy': round((r / p['revenue'] - 1) * 100, 1) if p and p.get('revenue') else None,
                     'gm': round(x['gross_profit'] / r * 100, 1) if x.get('gross_profit') is not None else None,
                     'om': round(x['op_income'] / r * 100, 1) if x.get('op_income') is not None else None})
@@ -996,6 +1023,7 @@ def main():
     K = json.load(open(os.path.join(HERE, 'kpi.json'), encoding='utf-8'))
     XALL = json.load(open(os.path.join(a.ledger, 'radar', 'data', 'numbers.json'), encoding='utf-8'))
     EA = load_est(HUB)
+    KR = (json.load(open(os.path.join(HUB, 'core', 'radar', 'kr_fin.json'), encoding='utf-8')).get('by') or {}) if os.path.exists(os.path.join(HUB, 'core', 'radar', 'kr_fin.json')) else {}
     YF = (json.load(open(os.path.join(HUB, 'core', 'radar', 'yf_fin.json'), encoding='utf-8')).get('by') or {}) if os.path.exists(os.path.join(HUB, 'core', 'radar', 'yf_fin.json')) else {}
     T = [t for t, c in R['companies'].items() if c.get('status') == 'reported' and c.get('fq') and (c.get('call_date') or '') >= a.since]
     PEND = [t for t, c in R['companies'].items() if not (c.get('status') == 'reported' and c.get('fq'))] if not a.since else []   # 12/17 석스님 "아직 실적 안난 것들도 형태를 다 통일"
@@ -1009,7 +1037,15 @@ def main():
     bad, DS = {}, {}
     for t in sorted(T):
         try:
-            if t in PEND:   # 분기 숫자가 아직 없는 회사 — 같은 틀(선·면·업종)에 '숫자 대기'로, 숫자가 들어오면 다음 재빌드에서 자동으로 보통 페이지
+            KC_ = kr_company(KR.get(t), R['companies'][t]) if t in PEND else None
+            if KC_:   # 12/19 석스님 "우리나라 기업은 다 거기 있음" — DART(1순위)·네이버(대신) 분기 숫자가 있으면 보통 회사 페이지로
+                R2 = dict(R, companies=dict(R['companies'], **{t: KC_}))
+                D = build(t, R2, a.ledger, chains, web, K, XALL, {})
+                D['next'] = preview(D, NX.get(t), None, today)
+                D['src_note'] = KC_['numbers']['src']
+                if D['next'].get('date') and not D['next'].get('guess'):
+                    D['next_date'] = D['next']['date']
+            elif t in PEND:   # 분기 숫자가 아직 없는 회사 — 같은 틀(선·면·업종)에 '숫자 대기'로, 숫자가 들어오면 다음 재빌드에서 자동으로 보통 페이지
                 R2 = dict(R, companies=dict(R['companies'], **{t: dict(R['companies'][t], fq=fq_shift('FY2026Q1', 0))}))
                 D = build(t, R2, a.ledger, chains, web, K, XALL, {})
                 C_ = R['companies'][t]
@@ -1019,9 +1055,12 @@ def main():
                 yq = yf_ref(YF.get(t))   # 12/19 석스님 "부족한 거 다 채워" — 1순위 원천(SEC·보도자료)이 없을 때 두 번째 출처(Yahoo 재무) 분기 손익을 참고로
                 if yq:
                     D['pending']['yq'] = yq
+                    D['U'] = yq[-1]['unit']
                     last = yq[-1]
                     if C_.get('status') == 'none' and last['end'] >= '2026-06-30':   # 상장 뒤 분기가 이미 있으면 '비상장 시절' 문구는 틀림
                         D['pending']['why'] = f"상장 뒤 분기({last['end'][:7]}까지) 숫자가 1순위 원천(SEC·보도자료)에 아직 없어, 두 번째 출처(Yahoo 재무) 숫자를 참고로 보여 줍니다"
+                    elif last['ccy'] != 'USD':
+                        D['pending']['why'] = f"1순위 원천({'DART 분기보고서' if t.endswith('.KS') else '거래소 공시'})이 아직 연결 전이라, 두 번째 출처(Yahoo 재무) 분기 숫자({last['end'][:7]}까지)를 참고로 보여 줍니다"
                     rf = D['pending'].get('ref') or {}
                     if rf.get('gm') is not None and last.get('gm') is not None and abs(rf['gm'] - last['gm']) > 10:
                         D['pending']['gap'] = f"총이익률이 출처마다 다름(TOP100 {rf['gm']:.1f}% · Yahoo {last['gm']:.1f}%) — 회사 보도자료로 확정 전까지 매출만 믿을 만함"
