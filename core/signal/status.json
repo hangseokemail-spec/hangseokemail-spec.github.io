@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:00:55+09:00",
+ "updated": "2026-12-19T20:08:42+09:00",
  "letters": {
-  "core/signal/bridge/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "bridge",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
-  "core/signal/brief-chart/inbox/20261219-1555-hq-공지-협업노트.md": {
-   "app": "brief-chart",
-   "status": "next-regular",
-   "at": "2026-12-19T15:48:24+09:00"
-  },
   "core/signal/brief/inbox/20261219-1555-hq-공지-협업노트.md": {
    "app": "brief",
    "status": "next-regular",
@@ -442,6 +432,19 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-19T19:40:26+09:00"
+  },
+  "core/b/inbox/20261219-2010-작업실점검-보고길.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T20:08:42+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5eSZKu9VptFmLiVz7"
+  },
+  "core/b/inbox/20261219-2011-작업실점검-화면로직.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:08:42+09:00",
+   "not_before": "2026-12-19T20:10:42+09:00",
+   "note": "2분 간격"
   }
  }
 }
