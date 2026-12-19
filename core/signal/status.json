@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T05:22:36+09:00",
+ "updated": "2026-12-20T05:26:25+09:00",
  "letters": {
-  "core/b/inbox/20261219-2032-seoksapp-허용목록-확인.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T20:39:49+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261219-2040-야후추정치-수집-고침.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T20:39:49+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
   "core/signal/hq/inbox/20261219-2047-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -499,6 +487,18 @@
    "status": "fired",
    "at": "2026-12-20T05:22:36+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNvC1aecA6XEhbwGPjL"
+  },
+  "core/signal/workroom/inbox/20261220-0530-b-해달제안.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-20T05:26:25+09:00"
+  },
+  "core/b/inbox/20261220-0850-작업실-house3-배포-그림.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T05:26:25+09:00",
+   "not_before": "2026-12-20T08:50:00+09:00",
+   "note": "일감 '할 때'"
   }
  }
 }
