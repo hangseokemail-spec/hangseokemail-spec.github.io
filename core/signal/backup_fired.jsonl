@@ -148,3 +148,5 @@
 {"rel": "core/signal/hq/inbox/20261220-0730-ai-link-배포-3중길-표준.md", "at": "2026-12-20T08:39:13+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0832-b-결과.md", "at": "2026-12-20T08:39:13+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0840-b-결과.md", "at": "2026-12-20T08:44:04+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0740-b-결과.md", "at": "2026-12-20T08:58:43+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0742-b-결과.md", "at": "2026-12-20T08:58:43+09:00", "app": "hq", "status": "fired", "http": 200}
