@@ -475,7 +475,7 @@ button,input,select{font:inherit;color:inherit}
 /* 12/19 걷기 도면 — 문턱(또는 본체 곁)에 닿은 뒤에만 스르륵 사라짐 */
 .ch.bye{opacity:0;transition:opacity .5s ease}
 /* 12/20 1층 전원주택 house-1 — 빛은 캔버스 세 장(wr.js paintShade·paintOv·paintPool): 마당 그림자 → 밤 덮개(전등 켠 방은 걷음) → 창빛 웅덩이. 가장자리는 투명해져 바깥 들에 녹아듦 */
-.map>.ground{position:absolute;left:0;top:64.8px;width:1152px;height:734.4px;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:url(img/house1/whole.webp) 0 0/100% 100% no-repeat;
+.map>.ground{position:absolute;left:0;top:64.8px;width:1152px;height:734.4px;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:url(img/house1/whole.webp?v=2) 0 0/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent),linear-gradient(180deg,transparent,#000 22px calc(100% - 22px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent),linear-gradient(180deg,transparent,#000 22px calc(100% - 22px),transparent);mask-composite:intersect}
 .ground>.lay{position:absolute;left:0;top:-64.8px;width:1152px;height:864px;pointer-events:none}
 .ground>.ov{mix-blend-mode:multiply}

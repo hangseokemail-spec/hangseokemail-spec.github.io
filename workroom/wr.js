@@ -653,7 +653,7 @@ function card(id) {
   const MAXR = 3, more = rows.length - MAXR;
   const faces = idle.length ? `<div class="faces">${idle.slice(0, 9).map(c => av(c.m, 'fav')).join('')}<span>${id === 'lounge' ? '쉬는 중' : '대기'} ${idle.length}명</span></div>` : '';
   return `<div style="flex-grow:${rows.length ? (0.7 + 0.35 * Math.min(rows.length, MAXR)).toFixed(2) : .55}" class="rc${rows.length ? '' : ' calm'}${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
-    <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
+    <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp?v=2)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
     ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2" data-n="${more}">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
 }
 function fitKan() {
@@ -793,11 +793,11 @@ function detail(st) {
 function renderMon() {
   if (!monRoom) return;
   const r = RM[monRoom], occ = inRoom(monRoom);
-  $('#monpic').style.backgroundImage = `url(img/top/${r.id}.webp)`;
+  $('#monpic').style.backgroundImage = `url(img/top/${r.id}.webp?v=2)`;
   $('#monh').textContent = r.name;
   const w = occ.filter(c => c.st.state === 'work').length;
   $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 중 있음' : ''}` : '지금 비어 있습니다';
-  $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp)`;
+  $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp?v=2)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
     const p = poseOf(c, c.st);
     return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${sheetUrl(c.m, sheetOf(p))});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(nmOf(c))}</span></div>`;
