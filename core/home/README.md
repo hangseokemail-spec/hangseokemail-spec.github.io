@@ -24,9 +24,13 @@
 - **서버 짝**(`run.py` `home_wait`·`home_took`): 새 일감이면 커밋 뒤 55초까지 한 번 기다렸다가 원격을 다시 받고, 한 건 시작 직전마다 원격에 집 선점·결과가 있으면 건너뜀. 아침 일감이 섞인 실행은 기다리지 않음. 둘이 같은 파일을 올려도 먼저 것이 남고, 장부 `_eval.jsonl`은 합쳐짐(`.gitattributes` union).
 - **시험**: `python3 core/home/test_tasks.py`(가짜 허브·가짜 CLI, 통과 20). 윈도우에서 직접 보려면 `core/heavy/req/`에 `{"name":"home_probe","args":"cli"}` 한 장 → 30초~1분 뒤 `core/home/probe_out/<id>.txt`(정해 둔 시험만, 새 시험은 `probe.py`에 함수로 더함 — 공개 저장소라 키·메일·계정 줄은 지우고 씀).
 
-## 3단계 — 서버 작업 일부를 집 PC에서 먼저 (석스님 12/19 10:28 "이 컴이 켜져 있으면 서버 대용으로", 설계 전략실 · 구현 B 일감 `core/b/inbox/20261219-1035-집PC일꾼-3단계-서버대용.md`)
-- **켜져 있는 때**(`config.json` `on_hours`): 평일 17:30~20:30, 주말 07:00~21:00(대략). 이 창 밖이면 서버는 집을 기다리지 않는다 — 지금과 똑같이 돈다.
-- **같은 길**(1·2단계와 같은 '집 먼저, 서버 예비'): 서버 실행기 작업표(`core/runner/jobs.json`)에 `home_first: true`인 작업은, 창 안이면 차례가 와도 바로 돌지 않고 허브에 깨우기 표시(`core/home/run/<작업>-<시각>.json`)를 푸시한 뒤 90초 기다린다. 집 일꾼이 `claim.py take runner-<작업>-<시각> --by home-<기기>`로 잡아 돌리면 서버는 건너뛰고, 안 잡히면(꺼짐·실패) 서버가 그대로 돈다. 집이 돌다 실패하면 `home_failed`를 적어 서버가 다시.
-- **집으로 보낼 작업(메모리·시간 큰 것)**: chart-daily(294~671MB·2분+), deploy-site(wrangler 700MB — 12/19 서버 메모리 바닥의 한 원인), 그 밖 heavy 표시 작업 중 비밀값이 집에 있는 것. 아침 발행 창(화~토 04:20~08:45)의 정시 작업은 집이 꺼져 있으므로 서버 그대로.
-- **주말 낮이 가장 큰 몫**: 서버는 13~21시 게임 시간에 heavy를 미루는데, 집은 주말 07~21시 켜져 있어 그 시간을 그대로 받는다.
-- **비밀값**: 집에서 돌 작업이 쓰는 키는 PC `C:\Users\user\seoks-hq\secrets.env`(허브에 없음, 석스님이 한 번 넣음 — 이름 목록만 이 문서에). 키가 없는 작업은 집이 잡지 않는다(`skip-secret`).
+## 3단계 — 서버 작업 일부를 집 PC에서 먼저 (켜짐 — 12/19 12:38 B, `config.json` `runner: true`. 석스님 12/19 10:28 "이 컴이 켜져 있으면 서버 대용으로")
+- **켜져 있는 때**(`config.json` `on_hours`): 평일 17:30~20:30, 주말 07:00~21:00(대략). 이 창 밖이면 서버는 집에 묻지 않고 바로 돈다.
+- **지금 대상**(`core/runner/jobs.json` `home_first: true`): `chart-daily`·`radar-yf`. 고르는 기준 — 비밀값이 없고, 서버에만 쌓인 캐시·자료 폴더(`/srv/…`, `$RUNNER_ROOT`)에 기대지 않는 무거운 작업만(예: `analyst-score`는 서버 이력 캐시로 채점하므로 뺌).
+- **배포(`deploy-site`)는 집에서 하지 않는다** — 12/19 11:15 전략실 공지(Cloudflare 열쇠를 집 PC에 두지 않음). `runjobs.py` `NEVER`로 막아 둠.
+- **서버 쪽**(`runner.py` `home_ask`·`home_check`): 차례가 오면 허브에 표시 `core/home/run/<작업>-<YYYYMMDDHHMM>.json`을 올리고 **잠금도 자리도 쥐지 않은 채** 다음 작업으로. 1분마다 다시 봐서 ① `done`이면 그 결과를 자기 기록으로(뒤잇기 작업도 그대로 이어짐) ② 집 선점이 살아 있으면 기다림 ③ 100초 안에 안 잡았거나·`home_failed`·선점 만료면 서버가 그대로 돈다.
+- **집 쪽**(`runjobs.py`): 표시(10분 안)를 `claim.py take runner-<작업>-<시각>`으로 잡아 한 번에 하나, 뒤에서. 서버와 같은 차례(사본 최신 → `skip_if` → cmd → 커밋·푸시)와 같은 환경 이름(`RUNNER_*`, 집은 `RUNNER_WHERE=home`). 사본은 `seoks-hq/src/`, 캐시는 `seoks-hq/cache`, 기록은 `seoks-hq/runner/<작업>.log`. 패키지는 `core/home/requirements.txt`(바뀌면 저절로 다시 깖).
+- **비밀값**: PC `seoks-hq/secrets.env`(허브에 없음)에서 그 작업 `env` 이름만 넘긴다. 이름이 빠져 있으면 잡지 않음(`skip-secret`). 지금 대상은 비밀값이 필요 없어 파일이 없어도 된다.
+- **새로 넣을 때**: 작업표에 `home_first: true` → 리눅스 전용 경로·명령이 없는지 보고 → 켜지는 창에 표시를 한 장 올려 확인. 빼려면 그 줄을 지운다.
+- **시험**: `python3 core/home/test_runjobs.py`(진짜 runner.py와 맞물림, 통과 12).
+- 작업실 한 줄: 5분에 한 번 `who: home`으로 보낸다 — 작업실 쪽이 이 이름을 받기 전까지는 조용히 버려진다(판단에는 안 씀).

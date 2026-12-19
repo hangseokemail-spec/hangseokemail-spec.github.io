@@ -185,7 +185,7 @@
 - **마감 먼저**: 늦게 온 정보로 고치면 그날 '수정판 HH:MM' 표기.
 - 미국 휴장 다음 날은 브리프·풍향계 쉼(`core/calendar.json`, projects.json `usMarketClosed`).
 - 서버 heavy는 13~21시 시작 안 함.
-- **집 PC 일꾼(12/19)**: 석스님 집 윈도우 PC가 켜져 있으면 `core/heavy/` 무거운 계산을 먼저 집는다(Actions는 90초 기다렸다 집이 안 잡은 것만) — `core/home/README.md`, 설정 `core/home/config.json`, 상태 `core/ops/home_worker.json`. 2단계(12/19 켜짐): GPT·제미나이 일감(`core/agents/tasks/`)도 새것·10분 넘게 밀린 것은 집이 먼저 하고 서버는 50초 기다렸다 나머지만 — 아침 발행 일감은 늘 서버.
+- **집 PC 일꾼(12/19)**: 석스님 집 윈도우 PC가 켜져 있으면 `core/heavy/` 무거운 계산을 먼저 집는다(Actions는 90초 기다렸다 집이 안 잡은 것만) — `core/home/README.md`, 설정 `core/home/config.json`, 상태 `core/ops/home_worker.json`. 2단계(12/19 켜짐): GPT·제미나이 일감(`core/agents/tasks/`)도 새것·10분 넘게 밀린 것은 집이 먼저 하고 서버는 50초 기다렸다 나머지만 — 아침 발행 일감은 늘 서버. 3단계(12/19 켜짐): 켜지는 창(평일 17:30~20:30·주말 07~21시)에는 서버 작업 chart-daily·radar-yf도 집이 먼저 — 배포는 늘 서버.
 
 ## 7. 가중치·판단 바꾸기 (모든 앱 공통) — 원본 `core/decisions/APP_DECIDE.md`
 1. 자기 앱 **변경 주에만**: 풍향계 = 주간은 점검·그림자만, 월 ±0.05 / Picker = 월간 2일.
