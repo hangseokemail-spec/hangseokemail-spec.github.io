@@ -9440,6 +9440,42 @@
    "note": "O-hq-실적레이더 v2(12/8 radar-data): 시총 100위 밖 레이더 8개사 중 녹취가 없는 칸(CRDO·SNOW 최근 콜, MRVL·NTAP·MDB·CRDO·SNOW 직전 콜)만 Equibles로 메움 — Alpha Vantage 안 씀(ALPHAVANTAGE_KEY 안 넘김), 드라이브 안 씀. 같은 수집기(core/earnings/collect.py, 고치지 않음)를 --tickers로만 부름. 다시 하려면 kick 파일을 고침"
   },
   {
+   "name": "earnings-collect-radar24",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/earnings/collect.py\" --ledger . --tickers AMKR,BKNG,BSX,CI,COHR,CRWV,CVS,ELV,ETN,FN,INTU,KKR,LITE,MDT,NOW,PGR,PSTG,SMCI,STX,SYK,UBER,VRT,VST,WDC --back 1 --state \"$RUNNER_ROOT/state/earnings\" --no-drive"
+   ],
+   "timeout_min": 30,
+   "nice": 15,
+   "env_opt": [
+    "EQUIBLES_KEY",
+    "SEC_UA"
+   ],
+   "commit": {
+    "paths": [
+     "digest/calls"
+    ],
+    "message": "실적 레이더 TOP100 밖 24곳 녹취 메우기 {kst_date} {kst_hm}(서버 Equibles)",
+    "always": true
+   },
+   "where": "server",
+   "where_why": "EQUIBLES_KEY가 서버에만",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/earnings-collect-radar24.txt"
+     ]
+    }
+   ],
+   "note": "12/19 earnings 편지 ①(석스님 20:06 \"부족한거 다 채우고 있어?\"): 레이더에만 있고 TOP100 밖인 24곳(BRK-A 제외)의 최근 콜+직전 콜 녹취를 Equibles로 메움(Alpha Vantage·드라이브 안 씀). 같은 수집기를 --tickers로만 부름. 끝나면 radar-api-card가 after로 이어받음. 다시 하려면 kick 파일을 고침"
+  },
+  {
    "name": "radar-qa-api-test",
    "lane": "signal",
    "priority": 6,

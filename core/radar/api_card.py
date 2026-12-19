@@ -64,6 +64,7 @@ SYS_EXTRACT = """너는 실적 발표 '사실 장부' 추출기다. 아래 원�
 - 사실(facts)은 12개 이하. 하나에 한 가지 사실. 종류 kind: num(이번 분기에 이미 나온 숫자) | said(경영진의 말·판단) | guide(앞으로의 숫자·전망).
 - ko: 한국어 한 문장, 한다체, 원문에 없는 숫자를 만들지 않는다. 회사 이름은 한국어로.
 - quote: 원문에 글자 그대로 있는 영어 구절 3~14단어(15단어 미만). 고치거나 줄임표로 잇지 않는다. loc: 그 구절이 있는 [위치].
+- 아래 '지난 카드'에 '지표 이름(metric)' 목록이 있으면, 같은 지표가 이번 원문에 나올 때 반드시 그 이름 그대로 metric에 쓴다(이름을 바꾸지 않는다). 이번에 안 나온 지표는 억지로 만들지 않는다.
 - 숫자 사실이면 metric(revenue|gross_margin|op_margin|eps|opex|capex|fcf|segment:<이름>|기타 영어 짧게), value(숫자), unit(USD_B|USD_M|%|USD|개월|배 등), period(FY2026Q4처럼).
 - guide 사실에 범위가 있으면 value 대신 lo·hi.
 - changed(3개 이하): 지난 분기와 달라졌다고 원문이 직접 말하거나, 아래 '지난 카드'와 비교해 달라진 것. kind up|dn|new|gone|risk, text 한국어 한 문장, fact 사실 id.
@@ -477,6 +478,13 @@ def prev_brief(prev):
         lines.append(f"- 지난 전망 {g.get('item')}: {g.get('value')}")
     for f in list(fs.values())[:8]:
         lines.append(f"- {f.get('kind')}: {f.get('ko')}")
+    ms = []
+    for f in fs.values():
+        m = f.get('metric')
+        if m and m not in ms:
+            ms.append(m)
+    if ms:
+        lines.append('- 지난 카드 지표 이름(metric): ' + ', '.join(ms))
     return '\n'.join(lines)
 
 
