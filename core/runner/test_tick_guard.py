@@ -90,11 +90,13 @@ def main():
     push(R.HUB_REPO, 'site/a.txt', '3')
     tick('light')
     ok(ran('deploy-site') == 2, '큰 자리가 멀쩡하면 작은 자리는 배포를 안 함')
-    big = R.Lock('server')
     sp = os.path.join(root, 'state', 'sched.json')
     sc = json.load(open(sp))
-    sc['last_eval'] = (R.now_kst() - dt.timedelta(minutes=25)).isoformat()
+    sc['last_tick'] = (R.now_kst() - dt.timedelta(minutes=25)).isoformat()
     json.dump(sc, open(sp, 'w'))
+    tick('light')
+    ok(ran('deploy-site') == 2, '큰 자리가 비어 있으면 오래됐어도 큰 자리 몫')
+    big = R.Lock('server')
     free, R.mem_free_mb = R.mem_free_mb, lambda: 0
     tick('light')
     ok(ran('deploy-site') == 2, '메모리가 모자라면 기다림')
@@ -124,6 +126,11 @@ def main():
     ok(0 in hit('index.html') and 0 in hit('brief/app.js') and 0 in hit('core/tools/deploy_cf.py') and 0 in hit('core/wealth/ports/track.json') and 0 in hit('radar/v3/index.html'), '화면·배포 도구는 바로')
     ok(hit('core/data/prices/x.json') == [1] and hit('stock/data/kr/a.json') == [1] and hit('radar/briefs.json') == [1], '자료는 30분 칸')
     ok(not any(hit(p) for p in ('core/claims/x.json', 'core/signal/hq/inbox/a.md', 'core/b/inbox/a.md', 'core/agents/tasks/out/a.md', 'chart/data/live.json', 'core/home/x.txt')), '안쪽 폴더는 배포를 안 부름')
+
+    # 다른 자리가 더 새로 적은 감시 기록을 옛 원격 값으로 되돌리지 않음
+    js = {'watch': {f'{R.HUB_REPO}@main:**': {'head': 'new', 'sig': 'new', 't': time.time()}}}
+    w2 = {'name': 'w2', 'watch': [{'paths': ['**']}]}
+    ok(R.watch_check('main', w2, js, {'_t': time.time() - 30, f'{R.HUB_REPO}@main': 'old'}) == [] and js['watch'][f'{R.HUB_REPO}@main:**']['head'] == 'new', '옛 원격 값으로 되돌리지 않음')
 
     # ③ 멈춘 작업 하나가 상태 잠금을 붙들지 않음
     reset = lambda *ns: R.jdump({'init': '2026-01-01', 'jobs': {n: {'last_slot': '2026-01-01', 'watch': {'k': 1}} for n in ns}}, os.path.join(root, 'state', 'state-main.json'))
@@ -171,10 +178,31 @@ def main():
     t = tick()
     p = json.load(open(os.path.join(root, 'state', 'state-main.json')))['jobs']['chart-x']
     ok(t < 30 and p['pending']['not_before'].startswith('2026-12-19T21:00') and not p['fail_streak'], '아침 heavy는 끊고 21:00로 미룸(실패로 안 셈)')
+    table(J('chart-y', heavy=True, mem_mb=300, cron=['* * * * *'], cmd=['exit 124']))
+    reset('chart-y')
+    tick()
+    y = json.load(open(os.path.join(root, 'state', 'state-main.json')))['jobs']['chart-y']
+    ok('pending' not in y and y['fail_streak'] == 1, '스스로 124로 끝난 실패는 미루지 않음')
     R.SERVER.update(server)
     at = lambda s: dt.datetime.fromisoformat(s + '+09:00')
     ok(R.heavy_cut({'heavy': True}, at('2026-12-19T10:30')) is None and R.heavy_cut({}, at('2026-12-19T05:00')) is None, '창 밖·가벼운 작업은 그대로')
     R.A.now = None
+
+    # git이 띄운 아래 프로세스까지 끊김
+    fb = os.path.join(T, 'fakebin')
+    os.makedirs(fb)
+    open(os.path.join(fb, 'git'), 'w').write(f'#!/bin/sh\nsh -c "sleep 4; touch {T}/leaked" &\nsleep 30\n')
+    os.chmod(os.path.join(fb, 'git'), 0o755)
+    old, os.environ['PATH'] = os.environ['PATH'], fb + ':' + os.environ['PATH']
+    try:
+        with R.time_limit(1, '시험'):
+            R.git(['fetch'], cwd=T)
+        ok(False, '끊겨야 함')
+    except R.TickTimeout:
+        pass
+    os.environ['PATH'] = old
+    time.sleep(5)
+    ok(not os.path.exists(os.path.join(T, 'leaked')), '시간 한도로 끊을 때 git 아래 프로세스도 끝남')
 
     # ⑦ 끊긴 git이 남긴 잠금 파일
     d = R.ensure_repo('main', R.HUB_REPO)

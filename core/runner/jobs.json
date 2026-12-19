@@ -3602,7 +3602,14 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
-   "note": "12/19 전략실 일감(B): seoks.app 브리프·석코노미 공개판이 허브보다 30분 넘게 늦으면 hq 편지 급함 즉시(토큰 0)"
+   "note": "12/19 전략실 일감(B): seoks.app 브리프·석코노미 공개판이 허브보다 30분 넘게 늦으면 hq 편지 급함 즉시(토큰 0)",
+   "skip_if": "python3 core/tools/deploy_watch.py due --state \"$RUNNER_ROOT/state\" --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_if_pre": true,
+   "log_skip": false,
+   "own_clone": "watch"
   },
   {
    "name": "signal-watch",
