@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T06:46:42+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 작업실 인테리어 동료 의견 — 못 받음, 정기 회차로 넘김",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "9dx6j9",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
