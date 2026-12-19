@@ -1,0 +1,451 @@
+{
+ "errors": [],
+ "sim": {
+  "frames": 12677,
+  "floating": 0,
+  "wall": 0,
+  "doorShut": 0,
+  "teleport": 0,
+  "northPerson": 0,
+  "courierOut": 0,
+  "staleOpen": 0,
+  "crossings": 0,
+  "seatsReached": 58,
+  "doorsUsed": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "D7",
+   "D8",
+   "bal",
+   "gate",
+   "post"
+  ],
+  "ex": [],
+  "simSeconds": 633.85,
+  "agents": 21,
+  "roster": [
+   "ca",
+   "bd",
+   "cb",
+   "astra",
+   "gem",
+   "muse",
+   "pickle",
+   "grok",
+   "dot",
+   "vooy"
+  ],
+  "drawn": [
+   "ca",
+   "bd",
+   "cb",
+   "astra",
+   "gem",
+   "muse",
+   "pickle",
+   "grok",
+   "dot",
+   "vooy",
+   "extra0",
+   "extra1",
+   "extra2",
+   "extra3",
+   "extra4",
+   "extra5",
+   "extra6",
+   "extra7",
+   "extra8",
+   "extra9",
+   "courier"
+  ]
+ },
+ "missing": [],
+ "shots": {
+  "time-0720": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 0,
+   "poolKind": null,
+   "poolRooms": [],
+   "lamps": {
+    "lead": 0.55,
+    "meet": 0.55,
+    "post": 0.55,
+    "research": 0.55,
+    "dev": 0.55,
+    "art": 0.55,
+    "lounge": 0.45,
+    "waitroom": 0.55,
+    "media": 0.55
+   },
+   "floating": 0,
+   "info": "해 116.6°/-4.0° · 달 341.6°/-35.1° 밝은 면 77.3% · 밤 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "time-1230": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "time-1500": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2232,
+   "poolKind": "sun",
+   "poolRooms": [
+    "lead",
+    "dev",
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 217.3°/19.2° · 달 78.5°/13.9° 밝은 면 80.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "time-1705": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 0,
+   "poolKind": "sun",
+   "poolRooms": [],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 239.4°/0.6° · 달 96.0°/38.1° 밝은 면 81.0% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "time-2100": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 512,
+   "poolKind": "moon",
+   "poolRooms": [
+    "lead",
+    "dev",
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0.55,
+    "meet": 0.55,
+    "post": 0.55,
+    "research": 0.55,
+    "dev": 0.55,
+    "art": 0.55,
+    "lounge": 0.45,
+    "waitroom": 0.55,
+    "media": 0.55
+   },
+   "floating": 0,
+   "info": "해 272.4°/-44.1° · 달 186.0°/71.5° 밝은 면 82.4% · 밤 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-lead": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-meet": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-post": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-research": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D4 D5 D6 D7 D8"
+  },
+  "room-dev": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-art": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-lounge": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D2 D3 D4 D5 D7 post"
+  },
+  "room-waitroom": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "room-media": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D7 D8 post"
+  },
+  "overlay-grid": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 2345,
+   "poolKind": "sun",
+   "poolRooms": [
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0,
+    "meet": 0,
+    "post": 0,
+    "research": 0,
+    "dev": 0,
+    "art": 0,
+    "lounge": 0,
+    "waitroom": 0,
+    "media": 0
+   },
+   "floating": 0,
+   "info": "해 181.1°/29.2° · 달 56.8°/-13.0° 밝은 면 79.2% · 낮 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  },
+  "night-full": {
+   "labelOverlap": 0,
+   "lightSpill": 0,
+   "poolCells": 512,
+   "poolKind": "moon",
+   "poolRooms": [
+    "lead",
+    "dev",
+    "art",
+    "lounge",
+    "media"
+   ],
+   "lamps": {
+    "lead": 0.55,
+    "meet": 0.55,
+    "post": 0.55,
+    "research": 0.55,
+    "dev": 0.55,
+    "art": 0.55,
+    "lounge": 0.45,
+    "waitroom": 0.55,
+    "media": 0.55
+   },
+   "floating": 0,
+   "info": "해 272.4°/-44.1° · 달 186.0°/71.5° 밝은 면 82.4% · 밤 · 열린 문 D1 D2 D3 D4 D5 D6 D7 D8 post"
+  }
+ }
+}
