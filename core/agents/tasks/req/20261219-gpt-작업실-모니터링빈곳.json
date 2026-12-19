@@ -1,0 +1,14 @@
+{
+ "id": "20261219-gpt-작업실-모니터링빈곳",
+ "to": "gpt",
+ "rules": "work",
+ "kind": "code",
+ "job": "review",
+ "want": "md",
+ "timeout_min": 25,
+ "title": "AI 작업실 — 모든 AI 모니터링 빈 곳 찾기(크로스체크)",
+ "use": "석스님 12/19 \"혼자 부족하면 다른 친구들 불러 크로스체크\" — 작업실 스레드가 받아 반영",
+ "made": "2026-12-19T11:02+09:00",
+ "prompt": "석스님은 'AI 작업실'(seoks.app/workroom, 비밀번호 뒤, 아이패드 가로 한 화면)을 '내가 쓰는 모든 AI가 무슨 일을, 얼마나, 어떻게 하는지 한눈에 보는 모니터링 도구'로 쓰려 한다. 석스님 말(그대로): \"각 ai가 무슨 일을 얼마나 어떻게 하는지가 전체가 보고 싶은거야.. 비는 곳이 있으면 다 채워\" / \"협의체 구성하면 회의실에 가 있어야\" / \"오퍼스 A, 페이블 B … 동시에 여럿이면 오퍼스 A1, A2\".\n\n## 지금 구조(코드는 허브 저장소 hangseokemail-spec.github.io)\n- 화면 workroom/wr.js·wr.css·roster.json. 3×3 방: 대장실·회의실·리서치실 / 개발실·휴게실·대기실 / 그림방·방송실·음악·영상실. 상태 work→일 종류(kind)별 방, meet→회의실, wait→대기실(보통 ⏳, 석스님 손이 필요한 막힘만 💢), rest·sleep→휴게실. 8초마다 GET /api/workroom/state.\n- 상태 원천 셋: ① core/workroom/build_state.py(2분, 공개 허브 기록: core/agents/tasks/req·out 일감 통로 = GPT·제미나이·그록, 뮤즈 메일, live/<id>.json) ② core/workroom/order_api.py beat(잠금 없는 POST/GET seoks.app/api/workroom/beat {who,phase,project,text,sid,model}, 세션마다 한 줄 → 같은 계정 여러 세션은 분신) ③ 커밋 차선책(_commit_beats: Claude-Session 꼬리 달린 최근 25분 허브 커밋).\n- 보고 고리 core/workroom/hook.py(Claude Code hooks: UserPromptSubmit·PostToolUse 5분·Stop) — 계정 A Default 환경 설정 스크립트에만 설치, 계정 B는 전략실에 부탁해 둠. claude.ai 채팅·셸 없는 세션은 GET 주소로 손 보고(스킬 seoks-workroom-beat).\n- 이름표: ca(계정 A 클로드), cb(계정 B), bd(B 듀엣), astra(GPT), gem(네온=제미나이), grok, muse, pickle, dot, vooy.\n- 알려진 빈 곳: 계정 B 세션 고리 미설치, claude.ai 웹 채팅·프로젝트 대화는 스스로 보고해야 함, 서버 실행기(예약 작업 jobs.json — brief-lock 등)는 작업실에 안 나옴, 예약된 클로드 원격 트리거(scheduled tasks)는 프롬프트에 보고 줄이 있어야 함, 일의 양은 '오늘 보고 줄 수·끝낸 일 수'만, 사용량(연산)은 일부 계정만.\n\n## 해 줄 것\n석스님 목표 기준으로 '아직 안 보이는 AI 움직임'과 '무엇·얼마나·어떻게' 중 빈 칸을 빠짐없이 찾아라. 각 빈 칸마다: (1) 무엇이 안 보이는지 (2) 왜(어떤 길이 없어서) (3) 가장 싸고 확실한 고치는 법 — 어느 파일에 무엇을, 토큰 없이 코드로 되는지 (4) 석스님 손이 꼭 필요한지(로그인·설정). 우선순위 높은 것부터 10개 안. 추측이면 추측이라고 써라. 한국어로, 마크다운.",
+ "model": "gpt-6.3-astra"
+}
