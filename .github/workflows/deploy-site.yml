@@ -1,0 +1,161 @@
+name: seoks.app 배포(Cloudflare Pages)
+# 2026-12-20 석스님 결정 "깃허브 Actions로" — 서버 deploy-site(한 번 13~23분, 서버 큰 자리 독점 → GPT·제미나이 일감 통로 멈춤)를
+# GitHub Actions로 옮긴다. 하는 일은 서버와 같다: core/tools/deploy_cf.py 로 허브 + 다른 저장소 10곳을 한 폴더로 모아 Pages 프로젝트 seoks 에 올림.
+# 비밀값은 저장소 Secrets에만: CLOUDFLARE_API_TOKEN · CLOUDFLARE_ACCOUNT_ID(서버 gh-secret-put이 옮김) · SRC_TOKEN(다른 저장소 읽기).
+# 언제 도나:
+#  - 허브 main 푸시(화면·코드가 바뀐 것만 — 사이트에 안 올라가는 폴더는 paths-ignore, 서버 deploy-site watch exclude와 같음) → 바로
+#  - repository_dispatch(deploy-site) — 다른 저장소 발행·정시 창에서 서버/앱이 한 줄 curl로 부름(토큰 있는 쪽) → 바로
+#  - 10분마다 살피기: seoks.app/deploy-stamp.json 의 저장소별 커밋과 지금 커밋이 다르면 배포(자료만 바뀐 푸시·다른 저장소 변화 담당)
+#  - 손으로(workflow_dispatch)
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "chart/data/**"
+      - "chart/db/**"
+      - "stock/data/**"
+      - "core/data/**"
+      - "core/series/**"
+      - "core/etf/**"
+      - "core/thesis/**"
+      - "core/reports/**"
+      - "core/radar/api/**"
+      - "radar/*.json"
+      - "core/ops/**"
+      - "core/orders/**"
+      - "core/fresh/**"
+      - "core/decisions/**"
+      - "core/kick/**"
+      - "core/runner/**"
+      - "core/model/**"
+      - "core/signal/**"
+      - "core/agents/**"
+      - "core/b/**"
+      - "core/a/**"
+      - "core/claims/**"
+      - "core/council/**"
+      - "core/heavy/**"
+      - "core/home/**"
+      - "core/projects/**"
+      - "core/skills/**"
+      - "core/fusion/**"
+      - "core/notify/**"
+      - "core/mp/**"
+      - "core/storage/**"
+      - "core/factors/**"
+      - "core/dispatch/**"
+      - "core/hk/**"
+      - "core/egzion/**"
+      - "core/grok/**"
+      - "core/*.md"
+      - "**/CLAUDE.md"
+      - "**/README.md"
+      - ".github/workflows/core-*.yml"
+  repository_dispatch:
+    types: [deploy-site]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "바뀐 것이 없어도 배포"
+        required: false
+        default: "yes"
+permissions:
+  contents: write
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SRC_TOKEN: ${{ secrets.SRC_TOKEN }}
+      HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - name: 비밀값 확인(이름만)
+        run: |
+          [ "$HAS_CF" = "true" ] || { echo "::warning::CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID 비밀값이 아직 없음 — 배포 건너뜀(서버 gh-secret-put 대기)"; echo "SKIP=1" >> "$GITHUB_ENV"; }
+          [ -n "$SRC_TOKEN" ] || echo "::warning::SRC_TOKEN 없음 — 비공개 원천 저장소는 못 받음"
+      - name: 바뀐 것 살피기
+        if: env.SKIP != '1'
+        id: diff
+        run: |
+          set -u
+          tok="${SRC_TOKEN:-${{ github.token }}}"
+          cur='{'
+          for spec in "hangseokemail-spec.github.io:main" news:HEAD seoks:HEAD top100:HEAD top100:data guru13f:HEAD nova:HEAD bioinfo-manual:HEAD ai-manual:HEAD gyeol:HEAD omok:HEAD "hangseokemail-spec.github.io:stock-kr"; do
+            r="${spec%%:*}"; b="${spec##*:}"
+            ref="refs/heads/$b"; [ "$b" = HEAD ] && ref=HEAD
+            sha=$(git ls-remote "https://x-access-token:${tok}@github.com/hangseokemail-spec/${r}.git" "$ref" 2>/dev/null | head -1 | cut -c1-12)
+            cur="${cur}\"${r}@${b}\":\"${sha:-?}\","
+          done
+          cur="${cur%,}}"
+          echo "$cur" > "$RUNNER_TEMP/cur.json"
+          old=$(curl -sf -H 'Cache-Control: no-cache' "https://seoks.app/deploy-stamp.json?t=$(date +%s)" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin).get("src",{}),sort_keys=True))' 2>/dev/null || echo none)
+          now=$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])),sort_keys=True))' "$RUNNER_TEMP/cur.json")
+          echo "지금: $now"; echo "배포된 것: $old"
+          if [ "${{ github.event_name }}" = schedule ] && [ "$now" = "$old" ]; then echo "바뀐 것 없음 — 건너뜀"; echo "SKIP=1" >> "$GITHUB_ENV"; fi
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+        with:
+          fetch-depth: 1
+          path: hub
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: '20'
+      - name: 원천 저장소 받기
+        if: env.SKIP != '1'
+        run: |
+          tok="${SRC_TOKEN:-${{ github.token }}}"
+          mkdir -p src
+          bad=""
+          get() { git clone -q --depth 1 ${3:+-b "$3"} "https://x-access-token:${tok}@github.com/hangseokemail-spec/$1.git" "src/$2" || bad="$bad $2"; }
+          get news news; get seoks seoks; get top100 top100; get top100 top100-data data; get guru13f guru13f; get nova nova
+          get bioinfo-manual bioinfo-manual; get ai-manual ai-manual; get gyeol gyeol; get omok omok
+          get hangseokemail-spec.github.io stock-kr stock-kr
+          # 하나라도 못 받으면 올리지 않는다 — 빠진 채 올리면 seoks.app에서 그 앱 주소가 통째로 사라짐
+          [ -z "$bad" ] || { echo "::error::원천 저장소 못 받음:$bad — 배포 안 함(SRC_TOKEN 확인)"; exit 1; }
+          npm i -g -s wrangler@4 >/dev/null 2>&1 || true
+          wrangler --version
+      - name: 모아서 올리기
+        if: env.SKIP != '1'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          # 이 기기 기억 비밀(KEEP_SECRET)은 서버가 이미 Pages에 넣었다 — Actions가 새로 만들어 덮으면 모든 기기가 다시 묻게 되므로 '넣음' 표시를 미리 둔다.
+          export SEOKS_ROOT="$RUNNER_TEMP/seoks"; mkdir -p "$SEOKS_ROOT/state"; echo ok > "$SEOKS_ROOT/state/keep_secret.put"
+          python3 - "$RUNNER_TEMP/cur.json" hub/deploy-stamp.json "${{ github.run_id }}" <<'PY'
+          import json, sys, datetime as dt
+          cur = json.load(open(sys.argv[1]))
+          kst = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='seconds')
+          json.dump({'at': kst, 'by': 'actions', 'run': sys.argv[3], 'src': cur}, open(sys.argv[2], 'w'), ensure_ascii=False)
+          PY
+          printf 'CLOUDFLARE_API_TOKEN=%s\nCLOUDFLARE_ACCOUNT_ID=%s\n' "$CLOUDFLARE_API_TOKEN" "$CLOUDFLARE_ACCOUNT_ID" > "$RUNNER_TEMP/cf.env"; chmod 600 "$RUNNER_TEMP/cf.env"
+          cd hub
+          python3 core/tools/deploy_cf.py --hub . --src ../src --env "$RUNNER_TEMP/cf.env" | tee "$RUNNER_TEMP/deploy.txt"
+          rm -f "$RUNNER_TEMP/cf.env"
+          grep -q "빠진 저장소 없음" "$RUNNER_TEMP/deploy.txt" || { echo "::error::빠진 저장소가 있음"; exit 1; }
+      - name: 실제 주소 확인
+        if: env.SKIP != '1'
+        run: |
+          sleep 15
+          for p in / /brief/ /seokonomy/ /radar/ /stock/ /workroom/ /news/ /seoks/ /chart/; do
+            c=$(curl -sL -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 (seoks deploy-site actions)" "https://seoks.app$p")
+            [ "$c" = 200 ] || { echo "::error::주소 $p → $c"; exit 1; }
+          done
+          s=$(curl -sf "https://seoks.app/deploy-stamp.json?t=$(date +%s)" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("run"))' || true)
+          echo "배포 확인 200 · 꼬리표 run=$s"
+      - name: 배포 뒤 편지 올리기(레이더 API 경보 등)
+        if: always() && env.SKIP != '1'
+        run: |
+          cd hub
+          git config user.name "hangseokemail-spec"; git config user.email "hangseokemail-spec@users.noreply.github.com"
+          git add core/signal/hq/inbox 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "배포 뒤 확인 편지 $(TZ=Asia/Seoul date '+%F %H:%M')(Actions deploy-site)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

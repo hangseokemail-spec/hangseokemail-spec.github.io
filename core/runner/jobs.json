@@ -14128,8 +14128,8 @@
    "name": "gh-secret-put",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "once": "2026-12-10T03:36",
-   "once_until": "2026-12-10T04:15",
+   "once": "2026-12-20T07:30",
+   "once_until": "2026-12-20T23:00",
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -14139,12 +14139,14 @@
     }
    ],
    "cmd": [
-    "python3 core/tools/gh_secret_put.py SIG_TOKEN_b"
+    "python3 core/tools/gh_secret_put.py CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SRC_TOKEN"
    ],
    "timeout_min": 8,
    "env_opt": [
     "GITHUB_TOKEN",
-    "SIG_TOKEN_b"
+    "CLOUDFLARE_API_TOKEN",
+    "CLOUDFLARE_ACCOUNT_ID",
+    "SRC_TOKEN"
    ],
    "commit": {
     "paths": [
@@ -14157,7 +14159,7 @@
    "where_why": "값은 서버 비밀값에만 있음 — 사람이 토큰을 다시 찾지 않게",
    "mem_mb": 60,
    "mem_src": "추정",
-   "note": "석스님 12/10 03:27 \"되면 진행해\" — 계정 B 깨우는 토큰을 Actions 예비 신호선용으로. 값은 출력하지 않고 결과 코드만."
+   "note": "석스님 12/10 03:27 \"되면 진행해\" — 계정 B 깨우는 토큰을 Actions 예비 신호선용으로. 값은 출력하지 않고 결과 코드만. · 12/20 석스님 카드 선택 \"서버가 옮겨 넣기\"(배포 Actions 이전): Cloudflare 두 값·원천 읽기 토큰을 Actions 비밀값으로(.github/workflows/deploy-site.yml). 서버에 값이 없으면 그 칸만 '서버에 값 없음'."
   },
   {
    "name": "brief-revise-1210",
