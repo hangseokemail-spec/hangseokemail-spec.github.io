@@ -1,0 +1,49 @@
+# 공개 문 예비 — 서버가 죽어 있어도 전략실 승인(core/publish/req → ok)과 내리기(core/publish/down)가 돌게.
+# 12/20 08:09 석스님 "공개전에 전략실에 보고 필수.. 내리라는 판단도 전략실의 몫". 본 몫은 서버 hq-approver·publish-down(1~2분), 여기는 3분 뒤 남은 것만.
+# ok·stop·down은 전략실만 쓴다(core/publish/README.md).
+name: publish-gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/publish/req/*.json"
+      - "core/publish/down/*.json"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "모의 승인 — '<앱> <판>' (예: brief 2026-12-19). 비우면 보통 차례"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: publish-gate
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 서버 차례 기다림(3분)
+        if: github.event_name == 'push'
+        run: sleep 180
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: 승인 · 내리기
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY_B: ${{ secrets.ANTHROPIC_API_KEY_B }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          git config user.name "hangseokemail-spec"
+          git config user.email "hangseokemail-spec@users.noreply.github.com"
+          if [ -n "$DRY" ]; then
+            python3 core/publish/approver.py dry $DRY --out core/publish/dry.jsonl || true
+            git add core/publish/dry.jsonl core/ops/ask/ledger && git commit -qm "승인기 모의 $DRY(깃허브 publish-gate)" && git pull -q --rebase && git push -q
+            exit 0
+          fi
+          rc=0
+          python3 core/publish/approver.py run --by "깃허브 publish-gate" --push || rc=1
+          python3 core/tools/publish.py down --by "깃허브 publish-gate" --push || rc=1
+          exit $rc

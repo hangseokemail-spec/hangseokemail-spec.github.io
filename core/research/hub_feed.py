@@ -51,6 +51,14 @@ def main():
     if old == out:
         print(f"research-hub: 그대로 {day}")
         return 0
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    sys.path.insert(0, os.path.join(root, "core", "publish"))
+    import gate  # 전략실 멈춤(core/publish/stop/research.json) — 12/20 석스님
+
+    halt, why = gate.stopped(root, "research", day)
+    if halt:
+        print(f"research-hub: {why} — 새 장 신호를 내보내지 않음")
+        return 0
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     tmp = a.out + ".part"
     with open(tmp, "w", encoding="utf-8") as f:

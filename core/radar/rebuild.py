@@ -151,6 +151,15 @@ def main():
             print(f'(시험) 새로 들어온 것 {len(added)}건:', ', '.join(f"{e['t']}:{e['kind']}" for e in added[:40]))
             return 0
 
+        # 3-0. 전략실 멈춤(core/publish/stop/radar.json) — 12/20 08:09 석스님. 멈추면 공개 화면은 지난 판 그대로
+        sys.path.insert(0, os.path.join(H, 'core', 'publish'))
+        import gate
+        yes, why = gate.stopped(H, 'radar')
+        if yes:
+            print(why, '— 공개 화면을 바꾸지 않음')
+            gate.log(H, 'radar', '', '멈춤(전략실)', why)
+            return 0
+
         # 3-1. 공개로 나가는 자료에서 판정을 지운다(12/15 0단계) — 여기서 한 번 지운 같은 자료로 화면·새로 들어온 분석·넘김 묶음·검증대를 모두 만든다.
         #      12/20 P0: 전에는 render.py 안에서 화면용 사본만 지워, handoff.json에 판정 태그·반응 해석 17곳, crosscheck.json에 157곳이 그대로 공개됐다.
         #      지우기가 실패하거나 지운 뒤에도 남으면 아무것도 올리지 않고 멈춘다(지난 공개판 그대로).

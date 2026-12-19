@@ -34,6 +34,9 @@ jobs:
       - name: 공개 늦음 예비(core/tools/publish.py watch — 공개 시각 +10분에 안 나간 판)
         if: github.event_name != 'push'   # 20분마다 도는 차례에만
         continue-on-error: true
+        env:   # 서버가 죽은 날 공개 보고를 승인기(core/publish/approver.py)가 여기서 봄
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY_B: ${{ secrets.ANTHROPIC_API_KEY_B }}
         run: |
           git config user.name "hangseokemail-spec"
           git config user.email "hangseokemail-spec@users.noreply.github.com"

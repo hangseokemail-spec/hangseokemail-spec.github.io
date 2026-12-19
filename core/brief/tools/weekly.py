@@ -25,6 +25,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 KST = dt.timezone(dt.timedelta(hours=9))
 HARD = ('대기판 없음', '잠금 기준')   # '잠금 기준' = v3이 아닌 원고 · gate_v3 실패
+ON_TIME = dt.time(6, 57)   # 일요일 이 시각 전에는 허락이 있어도 안 냄(07:00 발행)
 BANNED_RE = re.compile(r'(매수|매도)\s?(권유|추천|하라|하세요|할 때|해야)|(사|팔)(라|세요)[.!\s]|비중\s?(확대|축소|을 늘|을 줄|조절)|목표가\s?[\$\d⟦{]|손절|물타기|몰빵')
 BLIND_RE = re.compile(r'보유\s?(종목|비중|현황)|우리\s?(보유|포트|계좌)|내\s?(계좌|포트|보유)|계좌')   # gate_v3 ②가 이 둘을 그대로 씀
 
@@ -148,7 +149,9 @@ def issue_no(sat):
     for x in idx.get('issues') or []:
         if x.get('date') == sat:
             return x.get('issue')
-    return len([x for x in idx.get('issues') or [] if x.get('date', '') < sat]) + 1
+    import glob   # 전략실이 내린 호도 번호는 차지함
+    low = glob.glob(os.path.join(ROOT, 'core', 'seokonomy', 'down', '20*.json'))
+    return len([x for x in idx.get('issues') or [] if x.get('date', '') < sat]) + len([p for p in low if os.path.basename(p)[:10] < sat]) + 1
 
 
 def file_sha(rel):
@@ -258,6 +261,38 @@ def switch_card():
     return False
 
 
+def put_index(sat, doc, now):
+    """issues/index.json에 이 호를 넣거나(doc) 뺀다(None)."""
+    ip = os.path.join(ROOT, 'core', 'seokonomy', 'issues', 'index.json')
+    rows = [x for x in (jload(ip, {}) or {}).get('issues') or [] if x.get('date') != sat]
+    if doc:
+        rows.append({'issue': doc.get('issue'), 'date': sat, 'headline': headline_of(doc), 'summary': (doc.get('summary') or '').strip(),
+                     'reading': reading_of(doc), 'range': doc.get('range') or '', 'pub': str(doc.get('published_at') or now.isoformat())[:10], 'v': int(doc['v'])})
+    rows.sort(key=lambda x: x.get('date') or '', reverse=True)
+    jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'issues': rows})
+
+
+def cmd_move(A, up):
+    """unpublish / republish — 전략실 내리기(core/publish/down/seokonomy-<토>.json)대로 목록에서 빼고 호 파일을 core/seokonomy/down/으로(되올리기는 거꾸로).
+    core/tools/publish.py down이 부른다. 표시가 없으면(되올리기는 있으면) 아무것도 안 함."""
+    sat = arg(A, '--date')
+    sys.path.insert(0, os.path.join(os.path.abspath(os.path.join(HERE, '..', '..', '..')), 'core', 'publish'))
+    import gate
+    if not sat or gate.downed(ROOT, 'seokonomy', sat)[0] == up:
+        print('전략실 내리기 표시와 맞지 않음 — 아무것도 안 함')
+        return 1
+    a, b = (os.path.join(ROOT, 'core', 'seokonomy', d, f'{sat}.json') for d in (('down', 'issues') if up else ('issues', 'down')))
+    doc = jload(a)
+    if not isinstance(doc, dict):
+        print(f'옮길 호가 없음({os.path.relpath(a, ROOT)})')
+        return 1
+    os.makedirs(os.path.dirname(b), exist_ok=True)
+    os.replace(a, b)
+    put_index(sat, doc if up else None, dt.datetime.now(KST))
+    print(f'석코노미 {sat} ' + ('되올림' if up else '내림 — 목록에서 빼고 core/seokonomy/down/으로'))
+    return 0
+
+
 def cmd_release(A):
     sat, reh, wr, asof, now = judge(A)
     if reh:
@@ -282,7 +317,13 @@ def cmd_release(A):
     yes, why = gate.allowed(ROOT, 'seokonomy', sat, (lk.get('checks') or {}).get('hold_sha'))
     print(why)
     if not yes:
-        return 3
+        halt = gate.stopped(ROOT, 'seokonomy', sat)[0] or gate.downed(ROOT, 'seokonomy', sat)[0]
+        if halt:
+            gate.log(ROOT, 'seokonomy', sat, '멈춤(전략실)', why)
+        return 0 if halt else 3
+    if now.date() == dt.date.fromisoformat(sat) + dt.timedelta(days=1) and now.time() < ON_TIME and '--force' not in A:
+        print(f'정시 전({now:%H:%M}) — {ON_TIME:%H:%M}부터 공개')
+        return 0
     doc = dict(lk, state='published', published_at=now.isoformat(timespec='minutes'))
     try:  # 12/9 수치 자동화 4 — 공개 직전 화면 숫자 ↔ 공동 풀 대조. 어긋나면 멈춤 + hq 편지(급함: 즉시). --allow면 그 칸만 '확인 중'으로 공개
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
@@ -301,13 +342,8 @@ def cmd_release(A):
         print(f'숫자 대조 건너뜀: {type(e).__name__}: {str(e)[:160]}')
     doc.setdefault('range', doc.get('range') or '')
     jsave(out, doc)
-    ip = os.path.join(ROOT, 'core', 'seokonomy', 'issues', 'index.json')
-    idx = jload(ip, {}) or {}
-    rows = [x for x in idx.get('issues') or [] if x.get('date') != sat]
-    rows.append({'issue': doc.get('issue'), 'date': sat, 'headline': headline_of(doc), 'summary': (doc.get('summary') or '').strip(),
-                 'reading': reading_of(doc), 'range': doc.get('range') or '', 'pub': now.date().isoformat(), 'v': int(doc['v'])})
-    rows.sort(key=lambda x: x.get('date') or '', reverse=True)
-    jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'issues': rows})
+    put_index(sat, doc, now)
+    gate.log(ROOT, 'seokonomy', sat, '공개')
     sw = switch_card()
     print(f'공개 · core/seokonomy/issues/{sat}.json · 제{doc.get("issue")}호' + (' · 가판대 카드 index 어댑터로' if sw else ''))
     return 0
@@ -319,6 +355,8 @@ def main(A=None):
         return selftest()
     if A and A[0] == 'release':
         return cmd_release(A[1:])
+    if A and A[0] in ('unpublish', 'republish'):
+        return cmd_move(A[1:], A[0] == 'republish')
     if '--pre' in A:
         return cmd_pre(A)
     if '--lock' in A:
@@ -337,6 +375,8 @@ def selftest():
     tmp = tempfile.mkdtemp()
     try:
         shutil.copy(os.path.join(old, 'projects.json'), os.path.join(tmp, 'projects.json'))
+        import types   # 숫자 대조는 자기 시험이 따로 있음 — 실제 점검 장부·편지함을 건드리지 않게 '맞음'으로 둠
+        sys.modules['numcheck'] = types.SimpleNamespace(check_doc=lambda d, a: {'ok': True, 'total': 0, 'count': {}}, write_day=lambda *a: None)
         ROOT = tmp
         d = jload(os.path.join(old, 'core', 'seokonomy', 'issues', '2026-12-12.json'))
         assert is_v3(d), '견본이 v3이 아님'
@@ -352,13 +392,30 @@ def selftest():
         jsave(os.path.join(tmp, 'core', 'publish', 'gate.json'), {'on': ['seokonomy']})
         assert cmd_release(rel) == 3, '허락이 없으면 막음'
         okp = os.path.join(tmp, 'core', 'publish', 'ok', 'seokonomy-2026-12-12.json')
-        jsave(okp, {'ok': False, 'note': '고칠 것'})
+        jsave(okp, {'ok': True, 'by': '관문', 'sha': lk['checks']['hold_sha']})
+        assert cmd_release(rel) == 3, '앱이 쓴 ok면 막음'
+        jsave(okp, {'ok': False, 'by': '전략실 승인기', 'note': '고칠 것'})
         assert cmd_release(rel) == 3, 'ok:false면 막음'
-        jsave(okp, {'ok': True, 'sha': 'x' * 64})
+        jsave(okp, {'ok': True, 'by': '전략실 승인기', 'sha': 'x' * 64})
         assert cmd_release(rel) == 3, '허락 뒤 바뀐 판이면 막음'
         assert not os.path.exists(os.path.join(tmp, 'core', 'seokonomy', 'issues', '2026-12-12.json'))
-        jsave(okp, {'ok': True, 'sha': lk['checks']['hold_sha']})
-        assert cmd_release(rel) == 0
+        jsave(okp, {'ok': True, 'by': '전략실 승인기', 'sha': lk['checks']['hold_sha']})
+        isp = os.path.join(tmp, 'core', 'seokonomy', 'issues', '2026-12-12.json')
+        stp, dnp = (os.path.join(tmp, 'core', 'publish', x, n) for x, n in (('stop', 'seokonomy.json'), ('down', 'seokonomy-2026-12-12.json')))
+        jsave(stp, {'stop': True, 'why': '시험'})
+        assert cmd_release(rel) == 0 and not os.path.exists(isp), '멈춤이면 허락이 있어도 안 나감'
+        os.remove(stp)
+        assert cmd_release(['--date', '2026-12-12', '--now', '2026-12-13T06:30']) == 0 and not os.path.exists(isp), '정시 전에는 안 나감'
+        assert cmd_release(rel) == 0 and os.path.exists(isp)
+        ixp = os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json')
+        was = jload(ixp)['issues']
+        assert cmd_move(['--date', '2026-12-12'], False) == 1, '전략실 표시가 없으면 안 내림'
+        jsave(dnp, {'down': True, 'why': '시험'})
+        assert cmd_move(['--date', '2026-12-12'], False) == 0 and not os.path.exists(isp) and jload(ixp)['issues'] == [], '내리면 목록·파일에서 빠짐'
+        assert cmd_release(rel) == 0 and not os.path.exists(isp), '내린 판은 다시 안 나감'
+        assert issue_no('2026-12-19') == 2, '내린 호도 번호는 차지'
+        os.remove(dnp)
+        assert cmd_move(['--date', '2026-12-12'], True) == 0 and os.path.exists(isp) and jload(ixp)['issues'] == was, '표시를 풀면 그대로 되올림'
         ix = jload(os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json'))
         assert (ix['issues'][0]['headline'], ix['issues'][0]['v']) == (d['title'], 3)
         # v3이 아닌 원고는 검사·잠금 모두 막힌다
@@ -378,6 +435,7 @@ def selftest():
         assert cmd_lock(['--lock', '--date', '2027-01-09', '--now', '2027-01-10T06:50']) == 1   # 대기판 없음
     finally:
         ROOT = old
+        sys.modules.pop('numcheck', None)
         shutil.rmtree(tmp, ignore_errors=True)
     print('weekly selftest 통과')
     return 0

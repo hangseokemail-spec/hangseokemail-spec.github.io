@@ -52,7 +52,8 @@ CLOSED = ['bios', 'question', 'curious']
 # 석스 브리프(2026-12-07 C 서버, 계약 1절 '비공개 취급'): 대기판·초안·잠근 판·검사·시험 산출·장부는 seoks.app에 싣지 않는다.
 # 공개는 core/brief/editions/**·hub.json·vault/(암호문)·series_map.json, 석코노미는 core/seokonomy/issues/**만.
 NOT_SERVED = ['core/brief/hold', 'core/brief/draft', 'core/brief/locked', 'core/brief/check', 'core/brief/rehearsal',
-              'core/brief/sample', 'core/brief/deviation.jsonl', 'core/brief/switch.json', 'core/seokonomy/hold']
+              'core/brief/sample', 'core/brief/deviation.jsonl', 'core/brief/switch.json', 'core/seokonomy/hold',
+              'core/brief/down', 'core/seokonomy/down', 'core/seokonomy/locked']   # 전략실이 내린 판(core/publish/down)·허락 전 판
 REDIRECTS = ''.join(f'/{n} / 302\n/{n}/* / 302\n' for n in CLOSED)
 
 # 옮긴 앱(2026-12-08 석스 브리프 창간 — S1 6-2): 옛 주소의 index.html만 묶음 안에서 넘김 쪽(JS location.replace + noscript)으로 덮는다.

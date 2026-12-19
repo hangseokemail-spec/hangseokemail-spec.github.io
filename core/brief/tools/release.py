@@ -13,6 +13,7 @@
 
     python3 core/brief/tools/release.py              # 오늘(KST) 판
     python3 core/brief/tools/release.py 2026-12-08   # 날짜 지정
+    python3 core/brief/tools/release.py --unpublish <판> | --republish <판>   # 전략실 내리기(core/publish/down/) — core/tools/publish.py down이 부름
     --out 폴더 · --now 2026-12-08T08:27 · --ledger seoks-ledger 폴더   (시험·서버)
 """
 import base64
@@ -73,6 +74,88 @@ def write_index_hub(doc, out, now, revised=None):
     hub = {'key': f'{ed}|제{no}호', 'date': ed, 'label': f'제{no}호', 'title': title_of(doc), 'summary': summary_of(doc), 'link': '/brief/',
            'publishedAt': dt.datetime.fromisoformat(pub).astimezone(dt.timezone.utc).isoformat(timespec='seconds')}
     jsave(os.path.join(bd, 'hub.json'), hub)
+
+
+def _gate():
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'publish'))
+    import gate
+    return gate
+
+
+def move(ed, up, out=ROOT, now=None):
+    """전략실 내리기: editions/<판>.json ↔ core/brief/down/<판>.json, 목록·가판대 카드도 맞춤. 표시와 맞지 않으면 아무것도 안 함."""
+    now = now or dt.datetime.now(KST)
+    if _gate().downed(out, 'brief', ed)[0] == up:
+        print('전략실 내리기 표시와 맞지 않음 — 아무것도 안 함')
+        return 1
+    bd = os.path.join(out, 'core', 'brief')
+    a, b = (os.path.join(bd, d, f'{ed}.json') for d in (('down', 'editions') if up else ('editions', 'down')))
+    doc = jload(a)
+    if not isinstance(doc, dict):
+        print(f'옮길 판이 없음({os.path.relpath(a, out)})')
+        return 1
+    if up:
+        rev = doc.pop('down_revised', None)
+        jsave(b, doc)
+        os.remove(a)
+        write_index_hub(doc, out, now, revised=rev)
+    else:
+        ip = os.path.join(bd, 'editions', 'index.json')
+        rows = [x for x in (jload(ip, {}) or {}).get('editions', []) if isinstance(x, dict)]
+        rev = next((x.get('revised') for x in rows if x.get('edition') == ed), None)
+        jsave(b, dict(doc, down_revised=rev) if rev else doc)   # 되올릴 때 목록의 '고침' 표시를 잃지 않게
+        os.remove(a)
+        rows = [x for x in rows if x.get('edition') != ed]
+        jsave(ip, {'updated': now.isoformat(timespec='minutes'), 'editions': rows})
+        prev = jload(os.path.join(bd, 'editions', f"{rows[0]['edition']}.json")) if rows else None
+        if prev:
+            write_index_hub(prev, out, now)   # 가판대 카드는 남은 최신 판으로
+    print(f'석스 브리프 {ed} ' + ('되올림' if up else '내림 — 목록에서 빼고 core/brief/down/으로'))
+    return 0
+
+
+def selftest():
+    import tempfile
+    global today_info, numcheck_gate
+    out = tempfile.mkdtemp()
+    nc, numcheck_gate = numcheck_gate, lambda *a: ''   # 시험이 실제 점검 장부·편지함을 건드리지 않게
+    old, today_info = today_info, lambda now, ed: {'date': ed or now.date().isoformat(), 'publish': True, 'rehearsal': False}
+    try:
+        p = lambda *x: os.path.join(out, 'core', *x)   # noqa: E731
+        G = _gate()
+        for d in (('publish', 'ok'), ('publish', 'stop'), ('publish', 'down'), ('notify', 'out')):
+            os.makedirs(p(*d))
+        jsave(p('publish', 'gate.json'), {'on': ['brief']})
+        doc = lambda ed, t: {'edition': ed, 'asof': ed, 'front': {'summary': '요약', 'meaning': {'line': t}, 'hot': [1]}, 'brief': {'regime': 'x'}, 'checks': {'ok': True}}   # noqa: E731
+        A, B = '2026-12-19', '2026-12-22'
+        for ed, t in ((A, '앞 판'), (B, '오늘 판')):
+            jsave(p('brief', 'locked', f'{ed}.json'), doc(ed, t))
+        at = lambda ed, h, m: dt.datetime.fromisoformat(f'{ed}T{h:02d}:{m:02d}').replace(tzinfo=KST)   # noqa: E731
+        go = lambda ed, h=8, m=27: (release(ed, out, at(ed, h, m)), os.path.exists(p('brief', 'editions', f'{ed}.json')))   # noqa: E731
+        okw = lambda ed, **k: jsave(p('publish', 'ok', f'brief-{ed}.json'), dict({'ok': True, 'by': '전략실 승인기', 'sha': G.sha_of(out, 'brief', ed)}, **k))   # noqa: E731
+        T = [go(A) == (1, False), len(os.listdir(p('notify', 'out'))) == 1]          # 허락이 없으면 08:27에도 안 나가고 텔레그램 한 줄
+        okw(A, by='관문')
+        T.append(go(A) == (1, False))                                                # 앱이 쓴 허락은 무시
+        okw(A, ok=False)
+        T.append(go(A) == (1, False))                                                # 보류
+        okw(A)
+        jsave(p('publish', 'stop', 'brief.json'), {'stop': True})
+        T.append(go(A) == (0, False))                                                # 멈춤
+        os.remove(p('publish', 'stop', 'brief.json'))
+        T += [go(A, 8, 21) == (0, False), go(A) == (0, True)]                        # 정시 전엔 기다리고, 허락이면 나감
+        okw(B)
+        T += [go(B) == (0, True), jload(p('brief', 'hub.json'))['key'] == f'{B}|제2호']
+        was = jload(p('brief', 'editions', 'index.json'))['editions']
+        T.append(move(B, False, out) == 1)                                           # 표시가 없으면 안 내림
+        jsave(p('publish', 'down', f'brief-{B}.json'), {'down': True})
+        T += [move(B, False, out) == 0, not os.path.exists(p('brief', 'editions', f'{B}.json')), jload(p('brief', 'hub.json'))['key'] == f'{A}|제1호',
+              [x['edition'] for x in jload(p('brief', 'editions', 'index.json'))['editions']] == [A], go(B) == (0, False)]
+        os.remove(p('publish', 'down', f'brief-{B}.json'))
+        T += [move(B, True, out) == 0, jload(p('brief', 'editions', 'index.json'))['editions'] == was, jload(p('brief', 'hub.json'))['key'] == f'{B}|제2호']
+    finally:
+        today_info, numcheck_gate = old, nc
+    print(f'release 시험 통과 {len(T)}' if all(T) else ('틀림', [i for i, x in enumerate(T) if not x]))
+    return 0 if all(T) else 1
 
 
 def vault(ed, out, ledger):
@@ -156,22 +239,25 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
         print(f'마감 잠금 판 — {"·".join(miss)} 빠진 채 공개(석스님 12/7 20:15 결정)')
     idx = jload(os.path.join(bd, 'editions', 'index.json'), {}) or {}
     have = [x.get('edition') for x in idx.get('editions', []) if isinstance(x, dict) and (x.get('edition') or '') < ed]
+    have += [f for f in (os.listdir(os.path.join(bd, 'down')) if os.path.isdir(os.path.join(bd, 'down')) else []) if f.startswith('20') and f[:10] < ed]   # 내린 판도 번호는 차지
     doc = dict(lk)
     doc['no'] = lk.get('no') or len(have) + 1
     doc['state'] = 'published'
     pub = max(now, dt.datetime.combine(now.date(), PUBLISH_AT, tzinfo=KST)) if now.date().isoformat() == ed else now
     doc['published_at'] = pub.isoformat(timespec='minutes')  # 정시면 08:30, 늦으면 실제 시각
     doc['late'] = now.date().isoformat() == ed and now.time() > PUBLISH_AT
-    if not reh:   # 12/20 석스님 — 전략실 허락 문(지금 브리프는 꺼져 있음, core/publish/gate.json off_why)
-        try:
-            sys.path.insert(0, os.path.join(ROOT, 'core', 'publish'))
-            import gate
-            yes, why = gate.allowed(ROOT, 'brief', ed)
-        except Exception as e:  # noqa: BLE001 — 문 코드가 깨져 아침 판을 막지 않게(켜진 뒤에는 gate.json이 판정)
-            yes, why = True, f'허락 문 못 읽음({type(e).__name__})'
+    real = not reh and (os.path.abspath(out) == ROOT or os.path.exists(os.path.join(out, 'core', 'publish', 'gate.json')))   # 사본 폴더(--out) 시험은 문을 안 봄
+    if real:   # 12/20 석스님 — 전략실 허락이 없으면 안 냄(예비 허락 없음). 허락이 늦게 오면 서버가 ok 파일을 보고 다시 부름
+        gate = _gate()
+        yes, why = gate.allowed(out, 'brief', ed)
         if not yes:
+            halt = gate.stopped(out, 'brief', ed)[0] or gate.downed(out, 'brief', ed)[0]
             print(why + ' — 공개하지 않음')
-            return 1
+            if halt:
+                gate.log(out, 'brief', ed, '멈춤(전략실)', why)
+            else:
+                gate.tell(out, f'공개못함-brief-{ed}', f'석스 브리프 {ed} — 전략실 허락이 없어 {now:%H:%M}에 공개하지 않음. {why[:160]}')
+            return 0 if halt else 1
     nc = numcheck_gate(doc, lp, reh)
     if nc:
         print(nc)
@@ -187,6 +273,8 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
         (doc.get('brief') or {}).pop('locked_seat', None)  # 열쇠 전엔 칸 자체를 넣지 않음(계약 4절)
     jsave(ep, doc)
     write_index_hub(doc, out, now)
+    if real:
+        gate.log(out, 'brief', ed, '공개')
     print(f"공개 · {ed} 제{doc['no']}호 · editions·index·hub.json{' · vault' if vt else ''} {now:%H:%M}"
           + (' · 늦음(late)' if doc['late'] else '') + (' · 판단 빠짐(규칙값)' if (doc.get('brief') or {}).get('by') == '규칙값' else ''))
     # 12/9 14:20 석스님 18번: Lens는 오늘 판과 겹치지 않는 논리 3개만(lens_pick.py — 실패해도 공개는 그대로)
@@ -203,6 +291,10 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if a[:1] == ['selftest']:
+        sys.exit(selftest())
+    if a[:1] in (['--unpublish'], ['--republish']) and len(a) > 1:
+        sys.exit(move(a[1], a[0] == '--republish'))
     now = dt.datetime.fromisoformat(_arg(a, '--now')).replace(tzinfo=KST) if _arg(a, '--now') else dt.datetime.now(KST)
     pos = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--out', '--now', '--ledger'))]
     out = os.path.abspath(_arg(a, '--out')) if _arg(a, '--out') else ROOT

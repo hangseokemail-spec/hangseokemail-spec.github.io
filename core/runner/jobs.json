@@ -9001,29 +9001,56 @@
     }
    ],
    "env_opt": [
-    "BRIEF_LOCK_PASS"
+    "BRIEF_LOCK_PASS",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
+    "python3 core/tools/publish.py ask brief || true",
+    "python3 core/publish/approver.py run --only brief --by \"서버 brief-release\" || true",
     "python3 core/brief/tools/release.py --ledger \"$RUNNER_TMP/ledger\""
    ],
-   "timeout_min": 5,
-   "commit": {
-    "paths": [
-     "core/brief/editions",
-     "core/brief/hub.json",
-     "core/brief/lens",
-     "core/brief/vault",
-     "core/brief/rehearsal",
-     "core/ops/numcheck",
-     "core/signal/hq/inbox"
-    ],
-    "message": "석스 브리프 {kst_date} 공개(서버 brief-release — 잠근 판을 공개 칸으로)",
-    "theirs": true
-   },
+   "timeout_min": 9,
+   "commit": [
+    {
+     "paths": [
+      "core/brief/editions",
+      "core/brief/hub.json",
+      "core/brief/lens",
+      "core/brief/vault",
+      "core/brief/rehearsal",
+      "core/ops/numcheck",
+      "core/signal/hq/inbox"
+     ],
+     "message": "석스 브리프 {kst_date} 공개(서버 brief-release — 잠근 판을 공개 칸으로)",
+     "theirs": true
+    },
+    {
+     "paths": [
+      "core/publish/req",
+      "core/publish/ok",
+      "core/publish/log.jsonl",
+      "core/notify/out",
+      "core/ops/ask/ledger",
+      "core/signal/hq/inbox"
+     ],
+     "theirs": true,
+     "always": true,
+     "message": "석스 브리프 {kst_date} 공개 보고·전략실 승인 {kst_hm}(서버 brief-release)"
+    }
+   ],
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 + 암호화)",
-   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용)"
+   "note": "석스 브리프(2026-12-07 C 서버, core/brief/CONTRACT.md 5·10절, RUNBOOK 판정 2·3·10·11·15·16): release.py — locked/<판>.json → editions/<판>.json(no·published_at·late)·editions/index.json·hub.json(가판대 hub 어댑터) → deploy-site 정시 창 08:25~08:35(bypass 감시). 08:27 전엔 안 냄, 잠근 판이 늦으면 잠기는 즉시(late:true). 보유 암호문 vault는 BRIEF_LOCK_PASS와 seoks-ledger brief/lock/<판>.json이 둘 다 있을 때만 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용) · 12/20 08:09 석스님 \"전략실 허락 없이 올리는건 안됨\": 08:20 잠금 직후 이 작업이 바로 깨어 보고(publish.py ask) → 전략실 승인기(approver.py, Claude API work 하루 5센트 안팎) → 08:27에 공개. 허락이 없으면 공개하지 않고 텔레그램 한 줄(예비 허락 없음), 전략실 채팅이 나중에 core/publish/ok를 쓰면 watch로 바로 냄. 12/22 판부터",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/publish/ok/brief-*.json"
+     ]
+    }
+   ]
   },
   {
    "name": "brief-late-audit",
@@ -9174,7 +9201,8 @@
     }
    ],
    "cmd": [
-    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock --weekly"
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock --weekly",
+    "python3 core/tools/publish.py ask seokonomy || true"
    ],
    "retry": {
     "times": 10,
@@ -9186,7 +9214,9 @@
     "paths": [
      "core/seokonomy/locked",
      "core/seokonomy/check",
-     "core/brief/rehearsal"
+     "core/brief/rehearsal",
+     "core/publish/req",
+     "core/publish/log.jsonl"
     ],
     "message": "seokonomy-lock: 석코노미 잠금 {kst_date} {kst_hm}(서버)",
     "theirs": true
@@ -9195,7 +9225,7 @@
    "where_why": "숫자 끼우기가 서버 시세 풀·지표 장부를 읽음",
    "mem_mb": 80,
    "mem_src": "추정(brief-lock과 같음)",
-   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 1·10절): lock.py --lock --weekly(= weekly.py) — core/seokonomy/hold/<토>/seokonomy.json → numfill → core/seokonomy/locked/<토>.json. 늦으면 쓴 데까지(대기판이 있으면 그대로 잠금). 막는 것은 대기판 없음·summary·금지어뿐, 막히면 3분마다 07:25까지 다시. 12/12 석스님 \"석코노미는 일요일 오전 7시에\" — 토 09:50 → 일 06:50(판 키는 그 주 토요일 그대로)"
+   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 1·10절): lock.py --lock --weekly(= weekly.py) — core/seokonomy/hold/<토>/seokonomy.json → numfill → core/seokonomy/locked/<토>.json. 늦으면 쓴 데까지(대기판이 있으면 그대로 잠금). 막는 것은 대기판 없음·summary·금지어뿐, 막히면 3분마다 07:25까지 다시. 12/12 석스님 \"석코노미는 일요일 오전 7시에\" — 토 09:50 → 일 06:50(판 키는 그 주 토요일 그대로) · 12/20: 만든 세션이 보고를 못 남긴 주에도 잠금 뒤 전략실에 보고(req)를 남김 — 글자 맞춤은 서버가 안 재서(메모리) 승인기가 보류로 전략실에 넘김"
   },
   {
    "name": "seokonomy-release",
@@ -9213,21 +9243,144 @@
     "python3 core/brief/tools/weekly.py release"
    ],
    "timeout_min": 3,
-   "commit": {
-    "paths": [
-     "core/seokonomy/issues",
-     "core/fusion/outcomes.jsonl",
-     "projects.json",
-     "core/ops/numcheck",
-     "core/signal/hq/inbox"
-    ],
-    "message": "석코노미 {kst_date} 공개(서버 seokonomy-release — 잠근 판을 공개 칸으로)",
-    "theirs": true
-   },
+   "commit": [
+    {
+     "paths": [
+      "core/seokonomy/issues",
+      "core/fusion/outcomes.jsonl",
+      "projects.json",
+      "core/ops/numcheck",
+      "core/signal/hq/inbox"
+     ],
+     "message": "석코노미 {kst_date} 공개(서버 seokonomy-release — 잠근 판을 공개 칸으로)",
+     "theirs": true
+    },
+    {
+     "paths": [
+      "core/publish/log.jsonl",
+      "core/signal/hq/inbox",
+      "core/ops/numcheck"
+     ],
+     "message": "석코노미 공개 문 기록 {kst_date} {kst_hm}(서버 seokonomy-release)",
+     "theirs": true,
+     "always": true
+    }
+   ],
    "where": "server",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리)",
-   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 11절): weekly.py release — locked/<토>.json → issues/<토>.json + issues/index.json(issue·date·headline·summary·reading·range — 가판대 index 어댑터 칸) + next.preds outcomes 등록. 첫 호 공개 커밋에서 projects.json 석코노미 카드를 static → index 어댑터로(S1 6-1). 배포 창 토 09:55~10:05 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용)"
+   "note": "석코노미 공정 일감 4(12/8 B 실행기, 계약 11절): weekly.py release — locked/<토>.json → issues/<토>.json + issues/index.json(issue·date·headline·summary·reading·range — 가판대 index 어댑터 칸) + next.preds outcomes 등록. 첫 호 공개 커밋에서 projects.json 석코노미 카드를 static → index 어댑터로(S1 6-1). 배포 창 토 09:55~10:05 · 12/9 수치 자동화 4(B): 공개 직전 core/tools/numcheck.py 대조 — 어긋난·출처 없는 칸은 브리프 그 칸만 '확인 중', 석코노미는 공개 멈춤(--allow면 그 칸만 확인 중) + hq 편지(급함: 즉시), 결과 core/ops/numcheck/<날짜>.json (release.py·weekly.py 고리는 패치 core/b/results/20261210/patches/numcheck-발행대조.patch — 아침 창 뒤 적용) · 12/20 석스님: 전략실 허락(core/publish/ok/seokonomy-<토>.json)이 올라오면 watch로 바로 냄(일요일 06:57 전에는 안 냄), 멈춤·내림이면 안 냄",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/publish/ok/seokonomy-*.json"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hq-approver",
+   "lane": "quick",
+   "skip_if_pre": true,
+   "priority": 8,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "*/10 * * * *"
+   ],
+   "late_ok_min": 8,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/publish/req/*.json"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/publish/approver.py\" idle",
+   "skip_on": [
+    "cron",
+    "queue"
+   ],
+   "log_skip": false,
+   "env_opt": [
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
+   ],
+   "cmd": [
+    "python3 core/publish/approver.py run --by \"서버 hq-approver\""
+   ],
+   "timeout_min": 9,
+   "nice": 5,
+   "commit": {
+    "paths": [
+     "core/publish/ok",
+     "core/publish/log.jsonl",
+     "core/notify/out",
+     "core/ops/ask/ledger",
+     "core/signal/hq/inbox"
+    ],
+    "theirs": true,
+    "always": true,
+    "message": "전략실 승인기 {kst_date} {kst_hm}(서버 hq-approver)"
+   },
+   "where": "server",
+   "where_why": "시세 풀(숫자 대조)과 API 키가 서버에",
+   "mem_mb": 60,
+   "mem_src": "추정(JSON + HTTP 한 번)",
+   "need_1201": "아니오",
+   "note": "12/20 08:09 석스님 \"공개전에 전략실에 보고 필수.. 전략실 허락 없이 올리는건 안됨\" — 앱이 올린 core/publish/req를 1~2분 안에 보고 코드 관문을 다시 돌린 뒤 Claude API(work)로 허락·보류를 core/publish/ok에. 보류·답 못 받음은 hq 편지(급함: 즉시)+텔레그램 한 줄. 서버가 죽으면 깃허브 publish-gate.yml이 3분 뒤 대신. 시험 core/publish/approver.py selftest"
+  },
+  {
+   "name": "publish-down",
+   "lane": "quick",
+   "skip_if_pre": true,
+   "priority": 8,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "3-53/10 * * * *"
+   ],
+   "late_ok_min": 8,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/publish/down/*.json"
+     ]
+    }
+   ],
+   "skip_if": "python3 \"$RUNNER_HUB/core/tools/publish.py\" down --check",
+   "skip_on": [
+    "cron",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/tools/publish.py down --by \"서버 publish-down\""
+   ],
+   "timeout_min": 4,
+   "nice": 5,
+   "commit": {
+    "paths": [
+     "core/seokonomy/issues",
+     "core/seokonomy/down",
+     "core/brief/editions",
+     "core/brief/down",
+     "core/brief/hub.json",
+     "core/publish/log.jsonl",
+     "core/notify/out",
+     "core/signal/hq/inbox",
+     "core/runner/kick/deploy-site.txt"
+    ],
+    "message": "전략실 내리기 맞춤 {kst_date} {kst_hm}(서버 publish-down)",
+    "theirs": true,
+    "always": true
+   },
+   "where": "server",
+   "mem_mb": 20,
+   "mem_src": "추정(JSON 이동)",
+   "need_1201": "아니오",
+   "note": "12/20 08:09 석스님 \"허락해서 올렸더라도 내리라는 판단도 전략실의 몫\" — core/publish/down/<앱>-<판>.json이 생기면 그 판을 목록·가판대 카드·파일에서 빼고 배포, 지우거나 down:false면 되올림. 서버가 죽으면 깃허브 publish-gate.yml·예비 신호선(20분)이 대신"
   },
   {
    "name": "hk-big-once",
@@ -10745,7 +10898,8 @@
       "radar/crosscheck.json",
       "core/signal/hq/inbox",
       "radar/coverage.json",
-      "radar/v3"
+      "radar/v3",
+      "core/publish/log.jsonl"
      ],
      "message": "실적 레이더 새 어닝콜 반영·새로 들어온 분석·어닝콜 묶음 {kst_date} {kst_hm}(서버 radar-rebuild)"
     }
