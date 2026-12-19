@@ -721,7 +721,7 @@ def push_now(msg):
     with GIT_LOCK:
         g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
         br = (g('symbolic-ref', '--short', 'HEAD').stdout or '').strip() or 'main'
-        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req')
+        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req', 'core/agents/agent_eval.jsonl')
         new = [f for f in POLISH_NEW if os.path.exists(f)]  # 윤문 대체 길이 이번 실행에 만든 일감 파일만(폴더째 담지 않음 — 12/12 두 번째 시각)
         if new:
             g('add', '--', *new)
@@ -869,8 +869,86 @@ def lane(who, jobs):
         except Exception:
             own_end(req, who, False)
             raise
+        if res.get('error'):
+            hand = handoff_next(req, who, res)
+            if hand:
+                msg += ' · ' + hand
+        elif req.get('handoff_of'):
+            ev_row(who, req['id'], None, round((now() - t_start).total_seconds() / 60, 1),
+                   f"넘겨받아 끝냄({req.get('handoff_from')}→{who}) — 채택·부분·버림은 쓰는 쪽이 채움")
         print(msg)
         push_now(f'일감 통로: {msg} {now().strftime("%m/%d %H:%M")}')
+
+
+# ───────────── 총동원·넘김(12/19 전략실 — routing.json handoff_rule, core/agents/handoff.py) ─────────────
+# 한 쪽이 한도·로그인·안전 점검 거절이거나 두 번 실패하면 사슬 다음 줄로 같은 일감을 한 번 다시 낸다(req/<원래id>-to-<다음>.json).
+# 사람에게 묻지 않고, AI끼리 되묻지 않는다. 결과(err) 파일에 '넘김: A→B 까닭' 한 줄. req "handoff": false 면 넘기지 않음(모델 시험 등).
+RUNNABLE = {'gpt': 'gpt', 'gemini': 'gemini', 'muse': 'muse', 'grok': 'grok', 'claude_api': 'api', 'api': 'api'}
+WHO_CHAIN = {'api': 'claude_api', 'claude': 'claude_api'}
+
+
+def _H():
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'agents'))
+    import handoff as H
+    return H
+
+
+def ev_row(who, rid, verdict, minutes, note):
+    try:
+        _H().eval_row(who, rid, verdict, minutes, note)
+    except Exception:
+        pass
+
+
+def handoff_next(req, who, res):
+    """넘길 까닭이 있으면 다음 줄 일감을 쓰고 '넘김: …' 글을 돌려준다. 없으면 None."""
+    if res.get('chat') or req.get('trial') or req.get('handoff') is False or req.get('fallback') is False:
+        return None   # 이미 다른 통로(채팅·뮤즈·윤문 대체)로 넘겼거나 시험 일감
+    if req.get('job') and req.get('key') not in (None, ''):
+        return None   # 중복 막기 일감은 배치표(route_req) alt가 맡음
+    try:
+        H = _H()
+    except Exception as e:
+        print('handoff.py 못 부름:', type(e).__name__)
+        return None
+    ep = err_path(req['id'], who)
+    try:
+        tries = json.load(open(ep, encoding='utf-8')).get('tries', 0)
+    except (OSError, ValueError):
+        tries = 0
+    why = H.hard_why(res.get('error')) or ('두 번 실패' if tries >= MAX_TRY else None)
+    if not why:
+        return None
+    tried = list(req.get('handoff_tried') or []) + [WHO_CHAIN.get(who, who)]
+    nxt = H.next_agent(WHO_CHAIN.get(who, who), tried=tried, runnable=set(RUNNABLE))
+    if not nxt:
+        ev_row(who, req['id'], '안 옴', None, f'{why} — 사슬에 남은 줄 없음: {res["error"][:120]}')
+        return None
+    base, _, tier = nxt.partition(':')
+    to = RUNNABLE[base]
+    orig = req.get('handoff_of') or req['id']
+    nid = f"{orig}-to-{to}"
+    p = os.path.join(REQ, nid + '.json')
+    if not os.path.exists(p):
+        n = {k: v for k, v in req.items() if k not in ('to', 'model', 'effort', 'slot', 'seat', 'target', 'route_why', 'api_tier')}
+        n.update(id=nid, to=to, handoff_of=orig, handoff_from=who, handoff_tried=tried + [nxt], handoff_why=why,
+                 title=(req.get('title') or orig)[:70] + f' (넘김 {who}→{to})')
+        if to == 'api':
+            n['api_tier'] = tier or 'work'
+        tmp = p + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(n, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, p)
+        POLISH_NEW.append(p)
+    line = f'넘김: {who}→{to} 까닭 {why}'
+    try:
+        e = json.load(open(ep, encoding='utf-8'))
+        e.update(tries=MAX_TRY, handoff=line, handoff_req=nid)
+        json.dump(e, open(ep, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    except (OSError, ValueError):
+        pass
+    ev_row(who, req['id'], '안 옴', None, f'{line} — {res["error"][:120]}')
+    return line
 
 
 def agy_gpt_model():

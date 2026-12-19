@@ -190,6 +190,18 @@ def letter(day, fname, why):
     return p
 
 
+def ev(fname, verdict, note):
+    """성적 장부 한 줄(12/19 총동원 4번 — 피클 기록 0줄이라 자리 나누기가 눈멀어 있었음). 실패해도 수집은 계속."""
+    try:
+        import importlib.util as iu
+        spec = iu.spec_from_file_location('handoff', os.path.join(HUB, 'core', 'agents', 'handoff.py'))
+        H = iu.module_from_spec(spec)
+        spec.loader.exec_module(H)
+        H.eval_row('pickle', 'hk-' + fname.replace('.json', ''), verdict, None, note)
+    except Exception as e:  # noqa: BLE001
+        print('성적 장부 못 씀:', type(e).__name__)
+
+
 def run(nd, day=None):
     """날짜를 안 주면 오늘 + 어제(news-data에 그날 폴더가 있을 때) — 늦게 올라왔거나 앞선 실행이 남기지 못한 파일을 다시 본다."""
     if day:
@@ -221,10 +233,12 @@ def run_day(nd, day):
             if ok:
                 added, total = merge(nd, day, doc, n, hm, drop)
                 print(f'{n}: 합침 — 새로 {added}건, 그날 한경 {total}건')
+                ev(n, '채택', f'한경 수집 검사 통과 — 새로 {added}건, 그날 {total}건')
             else:
                 bad += 1
                 mark_seen(nd, day, n, why)
                 print(f'{n}: 검사 탈락 → hq 편지 {letter(day, n, why)}')
+                ev(n, '버림', '한경 수집 검사 탈락 — ' + '; '.join(why)[:200])
                 for w in why:
                     print('  -', w)
     return 3 if bad else 0

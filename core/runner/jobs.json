@@ -3909,6 +3909,12 @@
    "name": "agent-post-sync",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
    "cron": [
     "*/2 * * * *"
    ],
@@ -3927,19 +3933,29 @@
    ],
    "log_skip": false,
    "cmd": [
-    "python3 core/agents/muse/sync.py run"
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/agents/muse/sync.py run"
    ],
    "timeout_min": 4,
    "nice": 15,
-   "commit": {
-    "paths": [
-     "core/agents/muse/out",
-     "core/agents/muse/state.json",
-     "core/signal/hq/inbox",
-     "core/agents/agent_eval.jsonl"
-    ],
-    "message": "뮤즈 우편함 sync {kst_date} {kst_hm}(서버)"
-   },
+   "commit": [
+    {
+     "paths": [
+      "core/agents/muse/out",
+      "core/agents/muse/state.json",
+      "core/signal/hq/inbox",
+      "core/agents/agent_eval.jsonl",
+      "core/agents/tasks/req"
+     ],
+     "message": "뮤즈 우편함 sync {kst_date} {kst_hm}(서버)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "command"
+     ],
+     "message": "뮤즈 보류 대신 — 비공개 넘김 일감 {kst_date} {kst_hm}(서버 agent-post-sync)"
+    }
+   ],
    "where": "server",
    "where_why": "비공개 agent-post를 서버 git 자격(GITHUB_TOKEN 범위)으로 받음 — 토큰은 코드에 안 씀",
    "mem_mb": 30,
@@ -3956,7 +3972,13 @@
    "cron": [
     "40 5 * * *",
     "10 6 * * *",
-    "40 6 * * *"
+    "40 6 * * *",
+    "0 7 * * *",
+    "22 7 * * *",
+    "45 7 * * *",
+    "15 8 * * *",
+    "0 9 * * *",
+    "2 10 * * *"
    ],
    "late_ok_min": 20,
    "skip_if": "python3 core/agents/grokchat/pull_x.py --check",
@@ -3974,7 +3996,9 @@
    "commit": {
     "paths": [
      "core/agents/grokchat/x",
-     "core/agents/agent_eval.jsonl"
+     "core/agents/agent_eval.jsonl",
+     "core/agents/tasks/req",
+     "core/agents/muse/req"
     ],
     "message": "그록 밤사이 X 수집 받기·확인 {kst_date} {kst_hm}(서버)"
    },
@@ -3983,7 +4007,7 @@
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리·rclone)",
    "need_1201": "아니오",
-   "note": "O-hq-그록활용 ①⑤(석스님 12/12 20:57 \"조사쪽은 굉장히 강할 수 있으니 적극 활용\" — B 실행기 12/12): 그록 예약(05:20)이 드라이브 '에이전트 일감'에 둔 [그록X] <날짜> → core/agents/grokchat/x/<날짜>.md·.json. 게시물 주소 무작위 2개를 X 공개 oEmbed로 열어 계정이 맞는지 확인 — 틀리면 use:false(그날 재료 안 씀). agent_eval(who grok) 한 줄. 06:40에도 없으면 '안 옴'. 브리프 RUN-front·석코노미 RUN-weekly·출근 대화가 읽음"
+   "note": "O-hq-그록활용 ①⑤(석스님 12/12 20:57 \"조사쪽은 굉장히 강할 수 있으니 적극 활용\" — B 실행기 12/12): 그록 예약(05:20)이 드라이브 '에이전트 일감'에 둔 [그록X] <날짜> → core/agents/grokchat/x/<날짜>.md·.json. 게시물 주소 무작위 2개를 X 공개 oEmbed로 열어 계정이 맞는지 확인 — 틀리면 use:false(그날 재료 안 씀). agent_eval(who grok) 한 줄. 06:40에도 없으면 '안 옴' + 넘김(12/19 전략실 총동원 — 같은 질문을 GPT 일감 grok-x-<날짜>-gpt, 07:20까지 없으면 뮤즈 m-grok-x-<날짜>, 10:00 닫음; 07:00~10:02 회차는 넘긴 답 받기용, skip_if가 없으면 건너뜀). 브리프 RUN-front·석코노미 RUN-weekly·출근 대화가 읽음"
   },
   {
    "name": "grok-main-pull",
@@ -8511,7 +8535,10 @@
     {
      "paths": [
       "core/agents/tasks/out",
-      "core/ops/done"
+      "core/ops/done",
+      "core/agents/tasks/req",
+      "core/agents/muse/req",
+      "core/agents/agent_eval.jsonl"
      ],
      "message": "일감 통로 {kst_date} {kst_hm}(서버 GPT·Gemini)"
     },
@@ -11399,25 +11426,47 @@
    "name": "gemini-report",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
    "cron": [
     "50 15 * * 0"
    ],
    "late_ok_min": 30,
    "cmd": [
-    "python3 core/agents/gemini_eval.py report --days 7"
+    "python3 core/agents/gemini_eval.py report --days 7",
+    "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/agents/agent_week.py report --days 7 || echo '에이전트 주간 성적 못 씀 — 다음 주에'"
    ],
-   "timeout_min": 2,
+   "timeout_min": 3,
    "nice": 15,
-   "commit": {
-    "paths": [
-     "core/agents/gemini_report.md"
-    ],
-    "message": "제미나이 효과 주간 보고 {kst_date}(서버)"
-   },
+   "commit": [
+    {
+     "paths": [
+      "core/agents/gemini_report.md",
+      "core/agents/agent_week.md",
+      "core/agents/agent_week_state.json",
+      "core/agents/routing.json",
+      "core/agents/grokchat/board.md",
+      "core/agents/muse/req",
+      "core/agents/muse/state.json"
+     ],
+     "message": "제미나이 효과·에이전트 성적 주간 보고 {kst_date}(서버)"
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "command"
+     ],
+     "message": "에이전트 주간 피드백(비공개 지휘) {kst_date}(서버 gemini-report)"
+    }
+   ],
    "mem_mb": 20,
    "mem_src": "추정",
    "need_1201": "아니오",
-   "note": "석스님 12/8 16:54 \"제미나이의 효과를 잘 기록해줘 … 쓰임이 괜찮으면 구독량을 늘리려고\": 일요일 15:50 효과 주간 보고(통로별 건수·시간·토큰·채택률) → 16:31 일요일 브리핑이 읽음"
+   "note": "석스님 12/8 16:54 \"제미나이의 효과를 잘 기록해줘 … 쓰임이 괜찮으면 구독량을 늘리려고\": 일요일 15:50 효과 주간 보고(통로별 건수·시간·토큰·채택률) → 16:31 일요일 브리핑이 읽음 · 12/19 총동원 4번: agent_week.py가 에이전트별 성적 한 줄(agent_week.md)·부족한 점 피드백 편지(뮤즈 muse/req·그록 board.md·피클/Dot/Vooy 장부 command/<이름>/feedback + 지휘 메일 대기)·두 주 연속 같은 부족이면 routing 자리 바꿈"
   },
   {
    "name": "gemini-sheet-sync",
@@ -15514,7 +15563,8 @@
     },
     {
      "paths": [
-      "core/signal/hq/inbox"
+      "core/signal/hq/inbox",
+      "core/agents/agent_eval.jsonl"
      ],
      "message": "한경 피클 수집 이상 편지 {kst_date} {kst_hm}(서버 hk-pickle-pull)",
      "always": true

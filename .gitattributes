@@ -2,3 +2,5 @@
 core/agents/tasks/out/_eval.jsonl merge=union
 # 예비 신호선 장부 — 여러 곳에서 덧붙임
 core/signal/backup_fired.jsonl merge=union
+# 성적 장부 — 여러 서버 작업·세션이 끝에 덧붙임(12/19 총동원·넘김)
+core/agents/agent_eval.jsonl merge=union
