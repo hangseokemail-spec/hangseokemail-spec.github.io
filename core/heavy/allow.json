@@ -167,6 +167,12 @@
    ],
    "timeout_min": 20,
    "note": "2026-12-19 석스님 — BofA 글로벌 폭 규칙 재현(사전 등록 core/factors/breadth_rule/prereg.md)"
+  },
+  "ping": {
+   "cmd": "python3 -c \"import os,platform,sys;print('일꾼', platform.system(), os.cpu_count(), 'CPU', sys.version.split()[0])\"",
+   "paths": [],
+   "timeout_min": 5,
+   "note": "2026-12-19 집 PC 일꾼·Actions 길 확인용(운영체제 상관없이 돎)"
   }
  }
 }
