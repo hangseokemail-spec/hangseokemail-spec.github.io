@@ -18,9 +18,9 @@ let VIEW = VIEW0;
 const NODES = { LT: [398, 338], LB: [404, 525], LC: [610, 498], RB: [778, 532], RM: [786, 470], RT: [786, 316] };
 const EDGES = [['LT', 'LB'], ['LB', 'LC'], ['LC', 'RB'], ['RB', 'RM'], ['RM', 'RT']];
 const GATE = { x: 1000, y: 428 };   // 현관(대기실 옆)
-const FRONT = [[236, 251, 333, 303]];   // 앞 가림 층: 대장실 책상
+const FRONT = [];   // 앞 가림 층(그림 조각) — 빛 효과와 어긋나 지금은 쓰지 않고, 자리마다 '책상 윗면 선' 아래를 잘라 냄(seat[5])
 const ROOMS = [
-  { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [372, 322], at: 'LT', seats: [[284, 262, 'F', 'chair'], [215, 300, 'S'], [335, 300, 'S']] },
+  { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [372, 322], at: 'LT', seats: [[284, 262, 'F', 'chair', 0, 253], [222, 312, 'S', '', 1], [346, 312, 'S', '', -1]] },
   { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'FR', 'chair'], [522, 249, 'F', 'chair'], [452, 282, 'FR', 'chair'], [522, 284, 'F', 'chair'], [452, 316, 'FR', 'chair'], [522, 316, 'F', 'chair'], [487, 233, 'F', 'chair'], [487, 330, 'B', 'chair']] },
   { id: 'broadcast', name: '방송실', box: [580, 112, 780, 300], door: [757, 298], at: 'RT', seats: [[687, 248, 'B', 'chair'], [615, 258, 'S'], [722, 286, 'S']] },
   { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [830, 334], at: 'RT', seats: [[848, 275, 'FR', 'chair'], [934, 275, 'F', 'chair'], [848, 298, 'FR', 'chair'], [934, 298, 'F', 'chair'], [897, 318, 'B', 'chair']] },
@@ -71,7 +71,7 @@ function buildMap() {
     r.el = d; map.append(d);
   }
   // 앞 가림 층: 캐릭터보다 카메라 쪽(남쪽)에 있는 가구를 그림에서 그대로 오려 위에 덮음 — 책상 뒤에 앉으면 다리가 책상에 가려짐
-  for (const [x0, y0, x1, y1] of FRONT) { const f = el('div', 'front', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', backgroundPosition: `${-x0}px ${-y0}px`, zIndex: y1 }); map.append(f); }
+  for (const [x0, y0, x1, y1, zz] of FRONT) { const f = el('div', 'front', { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px', backgroundPosition: `${-x0}px ${-y0}px`, zIndex: zz || y1 }); f.style.setProperty('--fx', -x0 + 'px'); f.style.setProperty('--fy', -y0 + 'px'); map.append(f); }
   map.append(el('div', 'gate'));
   const sh = el('div', 'shelf'); sh.id = 'shelf'; sh.dataset.textfit = 'off'; map.append(sh);   // GPT '성과물 진열장' — 오늘 끝낸 일이 상자로 쌓임
   sh.addEventListener('click', e => { e.stopPropagation(); const L = todayDone(); toast(L.length ? `오늘 끝낸 일 ${L.length}건: ` + L.slice(0, 5).map(x => `${chars[x.who]?.m.name || x.who} — ${x.text.replace(/^끝냄\s*—\s*/, '')}`).join(' · ') : '오늘 끝낸 일은 아직 없습니다'); });
@@ -172,6 +172,8 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
   const breathe = c.sitT > 0 ? 0 : (k === 0 || k === 1) ? -Math.abs(Math.sin(c.t * 9)) * 0.8 : Math.sin(c.t * 1.6) * 0.6;
   c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
+  const cut = c.sitT > 0 ? 0 : c.dest?.cut;   // 책상 뒤에 앉으면 책상 윗면 선 아래 몸은 책상에 가려짐
+  c.sp.style.clipPath = cut ? `inset(0 0 ${Math.max(0, c.y - cut)}px 0)` : '';
   c.sp.style.filter = c.m.hue ? `hue-rotate(${c.m.hue}deg)` : '';
   const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
   c.el.style.transform = `translate(${c.x + P[0] * slide - SZ / 2}px,${c.y + P[1] * slide - SZ + breathe}px)`;
@@ -180,7 +182,7 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
 const seated = c => !c.path.length && c.face && c.face !== 'S' && c.room && c.seat && ISIT.has(c.m.sprite) && c.pose !== 'carry';
 function draw(c) {
   if (seated(c) || c.sitT > 0 && c.face) return drawSit(c);
-  c.el.classList.remove('seat');
+  c.el.classList.remove('seat'); if (c.sp.style.clipPath) c.sp.style.clipPath = '';
   const pose = c.fun || c.pose, sh = sheetOf(pose);
   const fr = FRW[pose] || FR3[pose] || FR2[pose] || FR[pose] || FR.idle;
   let k = fr[0];
@@ -269,7 +271,7 @@ function go(c, d) {
 }
 function seatIn(room, id, want) {
   const r = RM[room];
-  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4] });
+  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4], cut: r.seats[i][5] });
   if (want) {   // 일에 맞는 자리(피아노·편집 책상·카메라 앞·마이크)가 비어 있으면 그 자리로 옮김
     const i = r.seats.findIndex(x => x[3] === want);
     if (i >= 0 && (!seatUse[room + ':' + i] || seatUse[room + ':' + i] === id)) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
@@ -284,7 +286,8 @@ const roomMid = id => { const b = RM[id].box; return [(b[0] + b[2]) / 2, (b[1] +
 function roomOf(c, st) {
   const r = roomOf0(c, st);
   if (r !== 'lead') return r;
-  const many = c.m.clone || (st.also || []).some(a => a.why !== '통로 멈춤' && a.state !== 'rest');
+  const many = c.m.clone || (st.also || []).some(a => a.why !== '통로 멈춤' && a.state !== 'rest')
+    || (st.state === 'work' && Object.values(chars).some(o => o !== c && o.dest?.room === 'lead' && o.st.state === 'work'));   // 이미 누가 대장실에서 결정 중이면 회의실로
   return many ? 'meet' : r;
 }
 function roomOf0(c, st) {
@@ -375,7 +378,7 @@ function apply(id, st, instant) {
   if (!room) { if (instant) { c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);
   const s = seatIn(room === 'desk' ? 'lounge' : room, id, spot); c.seat = s.k; c.spot = spot;
-  const d = { room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
+  const d = { room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
   if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.el.hidden = false; draw(c); return; }
   go(c, d);
 }

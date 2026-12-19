@@ -445,3 +445,9 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){.goal.done{animation:none;opacity:.5}}
 .goal{white-space:normal;word-break:keep-all;flex:1 1 0;max-width:none;line-height:1.25;font-size:11.5px;padding:4px 10px;overflow:visible}
 .goal{white-space:nowrap;flex:0 1 auto;font-size:12.5px;padding:6px 12px}
+/* 앞 가림 조각도 지도와 같은 빛·어둠을 받게(조각만 밝아 보이지 않게) */
+.map>.front::before,.map>.front::after{content:"";position:absolute;inset:0;pointer-events:none;background-size:1152px 864px;background-position:var(--fx) var(--fy)}
+.map>.front::after{opacity:var(--sunI,0);mix-blend-mode:soft-light;background-image:linear-gradient(var(--sunA,0deg),var(--sunC,#fff0c0) 0%,transparent 55%,#2a3466 100%)}
+.mapbox.ph-night .map>.front::before{background:#1c24406b}
+.mapbox.ph-dusk .map>.front::before{background-image:linear-gradient(115deg,#ff9a5a30,#4a3a7038)}
+.mapbox.ph-dawn .map>.front::before{background-image:linear-gradient(295deg,#ffc39a28,#7a90c022)}
