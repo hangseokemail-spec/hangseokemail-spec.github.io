@@ -1,0 +1,64 @@
+{
+ "id": "20261220-075110-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261220-075110-so-code",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "gpt:gpt-6.3-astra",
+ "seat": "gpt",
+ "started": "2026-12-20T07:55:02+09:00",
+ "finished": "2026-12-20T07:55:37+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "빈 요지 카드가 준비 완료로 처리되고, 재시도에도 실패한 실적 요지가 다시 조용히 누락될 수 있습니다. 늦은 결정의 자동 복구 경로에도 지난 회차 알림을 막는 처리가 필요합니다.",
+  "items": [
+   {
+    "where": "core/stance/stance.py 247~258행 radar_cards, 293행 earn_big, 472~474행 fund_of, 789행 radar_ready",
+    "issue": "briefs에 lines가 비거나 공백뿐인 카드가 있어도 got에 들어가 정상 handoff 카드가 배제됩니다. 이후 have와 full도 티커 존재만 검사하므로 요지가 0줄인데 대기가 해제됩니다. handoff의 changed에 빈 객체만 있는 경우도 같습니다.",
+    "suggest": "유효한 문자열 요지가 한 줄 이상인 카드만 got과 반환 목록에 넣고, handoff_card 변환 후에도 같은 검사를 적용하세요. 빈 briefs와 정상 handoff가 함께 있는 경우, 둘 다 빈 경우를 시험에 추가하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/radar/monthly.py 193~202행 do_briefs",
+    "issue": "재시도 여부를 keep_sourced 적용 전에 판단합니다. 첫 답이 3줄 이상이어도 근거 없는 숫자를 제거한 뒤 3줄 미만이면 재시도하지 않습니다. 두 번째 답도 실패하면 기존 건너뛰기 경로로 들어가 작업이 성공으로 끝나는 문제가 남습니다.",
+    "suggest": "파싱·문자열 검증·keep_sourced를 한 함수로 묶어 두 답에 동일하게 적용하고, 검증을 통과한 줄이 3개 미만이면 한 번 재시도하세요. 최종 실패 티커를 모아 정상 결과 저장 후 실행기에 부분 실패나 경보를 전달하세요.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/radar/monthly.py 190~200행 do_briefs",
+    "issue": "limit은 성공 건수 made만 제한합니다. 응답이 계속 잘리거나 잘못되면 실패 건마다 2000토큰 호출을 두 번 하면서도 한도에 도달하지 않아 후보 전체를 호출할 수 있습니다. 기존 장애가 재현되면 비용과 실행 시간이 더 늘어납니다.",
+    "suggest": "성공 건수와 별도로 실제 ask 호출 횟수 또는 누적 토큰 예산을 제한하고, 재시도도 같은 예산에서 차감하세요. 한도 초과로 미룬 건수와 최종 실패 건수를 구분해 기록하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/stance/stance.py 1006~1014행 tick, 954행 card",
+    "issue": "지난 회차의 카드·푸시 차단은 이번에 수동으로 수정한 open/2026-12-18.json에만 적용됩니다. 다음에 서버가 장시간 멈춰 stance-apply가 지난 회차 결정을 대신 만들면 no_card가 자동으로 설정되지 않아 뒤늦은 알림이 나갈 수 있습니다.",
+    "suggest": "회차별 발송 유효 시한을 정하고 자동 복구 시 그 시한을 넘겼으면 결정 일감을 만들기 전에 no_card를 open에 저장하세요. 마감 직후 복구와 다음 날 복구를 각각 tick(only='apply')부터 시험하세요.",
+    "severity": "mid",
+    "confidence": 92
+   },
+   {
+    "where": "core/stance/stance.py 788~790행 radar_ready",
+    "issue": "radar_cards(hub, op['day'])에 종료일이 없어 과거 회차를 복구할 때 이후 날짜의 같은 티커 카드로도 준비 완료가 됩니다. earn_big은 발표일 다음 날까지만 조회하므로 두 함수의 판단이 달라질 수 있습니다.",
+    "suggest": "earn_big과 동일하게 발표일 다음 날을 종료일로 전달하고, 가능하면 대기 대상에 발표일도 저장해 해당 회차의 콜만 일치시키세요. 이후 회차 카드만 있는 경우 대기가 유지되는지 시험하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/radar/monthly.py 196~199행 do_briefs",
+    "issue": "lines가 배열 대신 문자열이면 글자별로 순회해 한 문장을 여러 줄로 오인합니다. 배열에 숫자나 객체가 섞이면 첫 검사에서는 str(l)로 통과하지만 다음 l.strip()에서 예외가 발생해 전체 작업이 중단될 수 있습니다.",
+    "suggest": "응답이 사전이고 lines가 리스트인지 먼저 확인한 뒤 문자열 원소만 strip해서 사용하세요. 잘못된 자료형은 재시도 대상으로 처리하고 문자열 단독·숫자 혼합 응답을 시험하세요.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
