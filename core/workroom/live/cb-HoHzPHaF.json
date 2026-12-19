@@ -1,12 +1,11 @@
 {
- "state": "rest",
- "at": "2026-12-19T23:50:16+09:00",
- "ttl_h": 0.5,
- "task": "끝냄 — 작업실 새 집(마당·해달빛·밤 조명) 본화면에 올림",
- "kind": "rest",
+ "state": "work",
+ "at": "2026-12-20T05:04:36+09:00",
+ "ttl_h": 2,
+ "task": "밀린 일감 4건 한꺼번에 — 캐릭터 동작 그림·여행 지도 확인",
  "who": "cb",
  "sid": "HoHzPHaF",
- "step": "done",
+ "step": "start",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
