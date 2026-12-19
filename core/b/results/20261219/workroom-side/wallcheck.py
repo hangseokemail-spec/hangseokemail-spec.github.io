@@ -6,7 +6,7 @@ workroom/wr.js의 NODES·EDGES·ROOMS(door·at·seats)·PULL·sofaWay를 읽어 
 벽 칸을 지나는 구간과 좌표를 출력한다.
 
 쓰는 법:  python3 core/b/results/20261219/workroom-side/wallcheck.py [--png 겹친그림.png] [--all]
-끝 코드: 0 = 벽 뚫는 길 없음, 1 = 있음.
+끝 코드: 0 = 진짜 벽 뚫는 길 없음(가구 위만 남음), 1 = 있음. v38(12/19): 방 '안쪽 점'(inn)·자리별 의자 빼기(seat[6])·가구 칸(FURN) 읽음.
 """
 import argparse, json, math, re, sys
 from pathlib import Path
@@ -18,6 +18,9 @@ IMG = ROOT / 'workroom/img/apt/whole.webp'
 MW, MH = 1152, 864
 MIN_RUN = 3        # 벽 칸이 이만큼(지도 px) 이어져야 '뚫음'
 SEAT_SKIP = 6      # 자리·문 끝점 둘레는 가구·문틀이라 건너뜀
+# 가구 칸(벽 색과 비슷한 민트 소파·의자): 걸린 칸이 이 상자 안이면 '가구'로 따로 셈(끝 코드에 안 넣음) — v38
+FURN = {'거실 소파·깔개': [480, 505, 650, 640], '회의실 의자·탁자': [430, 215, 560, 320]}
+furn_of = lambda x, y: next((k for k, (x0, y0, x1, y1) in FURN.items() if x0 <= x <= x1 and y0 <= y <= y1), None)
 
 
 def js_obj(name):
@@ -39,8 +42,9 @@ def rooms():
         name = re.search(r"name: '([^']+)'", line).group(1)
         door = re.search(r"door: (\[[^\]]+\]|null)", line).group(1)
         at = re.search(r"at: '(\w+)'", line).group(1)
-        seats = re.search(r"seats: (\[.+\])\s*}$", line).group(1).replace("'", '"')
-        out.append({'id': rid, 'name': name, 'door': json.loads(door), 'at': at, 'seats': json.loads(seats)})
+        seats = re.search(r"seats: (\[.+\])\s*}$", line).group(1).replace("'", '"').replace('undefined', 'null')
+        inn = re.search(r"inn: (\[\[[^a-z]+?\]\]),", line)
+        out.append({'id': rid, 'name': name, 'door': json.loads(door), 'inn': json.loads(inn.group(1)) if inn else [], 'at': at, 'seats': json.loads(seats)})
     return out
 
 
@@ -51,10 +55,10 @@ GATE = js_obj('GATE')
 ROOMS = rooms()
 RM = {r['id']: r for r in ROOMS}
 # 소파 규칙(wr.js와 같게 — 바뀌면 여기도)
-m = re.search(r'const SOFA = \(x, y\) => y > (\d+) && x < (\d+);', JS); SY, SX = int(m.group(1)), int(m.group(2))
+m = re.search(r'const SOFA = \(x, y\) => y > (\d+);', JS); SY = int(m.group(1))
 m = re.search(r'const sofaWay = \(x, y\) => \[\[x, (\d+)\], \[(\d+), (\d+)\], \[(\d+), (\d+)\]\];', JS)
 SW = [int(v) for v in m.groups()]
-SOFA = lambda x, y: y > SY and x < SX
+SOFA = lambda x, y: y > SY
 sofa_way = lambda x, y: [[x, SW[0]], [SW[1], SW[2]], [SW[3], SW[4]]]
 
 
@@ -75,8 +79,8 @@ def node_path(a, b):
 
 
 def exit_pts(rid):
-    d = RM[rid]['door']
-    return [d] if d else []
+    r = RM[rid]   # wr.js exitPts(): 나갈 때 [inn…, door]
+    return (r['inn'] + [r['door']]) if r['door'] else []
 
 
 def route(from_room, cx, cy, to_room, sx, sy):   # wr.js route()와 같은 규칙
@@ -90,7 +94,7 @@ def route(from_room, cx, cy, to_room, sx, sy):   # wr.js route()와 같은 규�
     end = RM[to_room]['at'] if to_room else 'RM'
     pts += [NODES[n] for n in node_path(start, end)]
     if to_room:
-        pts += exit_pts(to_room)
+        pts += list(reversed(exit_pts(to_room)))   # 들어갈 땐 거꾸로
         if to_room == 'lounge' and SOFA(sx, sy): pts += list(reversed(sofa_way(sx, sy)))
         pts.append([sx, sy])
     else:
@@ -136,17 +140,19 @@ def walk(mask, pts, skip_ends):
                     hits.append({'seg': i, 'from': pts[i], 'to': pts[i + 1], 'at': first})
             else:
                 run, first = 0, None
-    # 한 구간에 여러 번 걸려도 한 줄
+    # 한 구간에 여러 번 걸려도 한 줄 — 가구 아닌 칸(진짜 벽)이 하나라도 있으면 그 칸을 대표로
     uniq = {}
     for h in hits:
-        uniq.setdefault(h['seg'], h)
+        h['furn'] = furn_of(*h['at'])
+        if h['seg'] not in uniq or (uniq[h['seg']]['furn'] and not h['furn']):
+            uniq[h['seg']] = h
     return list(uniq.values())
 
 
 def seats_of(rid):
     r = RM[rid]
     for i, s in enumerate(r['seats']):
-        yield i, s[0], s[1], (s[2] if len(s) > 2 else 'S')
+        yield i, s[0], s[1], (s[2] if len(s) > 2 else 'S'), (s[6] if len(s) > 6 else None)
 
 
 def main():
@@ -158,31 +164,34 @@ def main():
     bad, total, segs = [], 0, {}
     starts = [(None, GATE['x'], GATE['y'], 'S', '현관')]
     for r in ROOMS:
-        for i, x, y, f in seats_of(r['id']):
-            P = PULL.get(f, [0, 0]) if f != 'S' else [0, 0]
+        for i, x, y, f, sp in seats_of(r['id']):
+            P = (sp or PULL.get(f, [0, 0])) if f != 'S' else [0, 0]
             starts.append((r['id'], x + P[0], y + P[1], f, f"{r['name']} 자리{i}"))
     for fr, cx, cy, _, fname in starts:
-        targets = [(None, GATE['x'], GATE['y'], 'S', '현관')] + [(r['id'], x, y, f, f"{r['name']} 자리{i}") for r in ROOMS for i, x, y, f in seats_of(r['id'])]
-        for to, sx, sy, f, tname in targets:
+        targets = [(None, GATE['x'], GATE['y'], 'S', '현관', None)] + [(r['id'], x, y, f, f"{r['name']} 자리{i}", sp) for r in ROOMS for i, x, y, f, sp in seats_of(r['id'])]
+        for to, sx, sy, f, tname, sp in targets:
             if to and to == fr:   # 같은 방 안: go()의 규칙
-                P = PULL.get(f) if f != 'S' else None
+                P = (sp or PULL.get(f)) if f != 'S' else None
                 pts = [[cx, cy]] + ([[sx + P[0], sy + P[1]], [sx, sy]] if P else [[sx, sy]])
                 if to == 'lounge' and SOFA(cx, cy) != SOFA(sx, sy):
                     pts[1:1] = sofa_way(cx, cy) if SOFA(cx, cy) else list(reversed(sofa_way(sx, sy)))
             else:
                 pts = [[cx, cy]] + route(fr, cx, cy, to, sx, sy)
-                P = PULL.get(f) if (to and f != 'S') else None
+                P = (sp or PULL.get(f)) if (to and f != 'S') else None
                 if P: pts.insert(len(pts) - 1, [sx + P[0], sy + P[1]])
             total += 1
             skip = ends + [pts[0], pts[-1]] + ([pts[-2]] if len(pts) > 1 else [])
             for h in walk(mask, pts, skip):
                 key = (tuple(h['from']), tuple(h['to']))
-                segs.setdefault(key, {'at': h['at'], 'n': 0, 'eg': f'{fname} → {tname}'})
+                segs.setdefault(key, {'at': h['at'], 'n': 0, 'eg': f'{fname} → {tname}', 'furn': h['furn']})
                 segs[key]['n'] += 1
                 bad.append((fname, tname, h))
-    print(f'길 {total}개 검사 — 벽 뚫는 길 {len({(b[0], b[1]) for b in bad})}개, 문제 구간 {len(segs)}곳')
-    for (p, q), v in sorted(segs.items(), key=lambda kv: -kv[1]['n']):
-        print(f'  구간 {list(p)} → {list(q)}  벽 첫 칸 {list(v["at"])}  이 구간을 쓰는 길 {v["n"]}개 (예: {v["eg"]})')
+    wall = {k: v for k, v in segs.items() if not v['furn']}
+    furn = {k: v for k, v in segs.items() if v['furn']}
+    print(f'길 {total}개 검사 — 진짜 벽 뚫는 구간 {len(wall)}곳 · 가구 위 구간 {len(furn)}곳(참고)')
+    for title, grp in (('진짜 벽', wall), ('가구', furn)):
+        for (p, q), v in sorted(grp.items(), key=lambda kv: -kv[1]['n']):
+            print(f'  [{title}{"·" + v["furn"] if v["furn"] else ""}] 구간 {list(p)} → {list(q)}  첫 칸 {list(v["at"])}  쓰는 길 {v["n"]}개 (예: {v["eg"]})')
     if a.all:
         for fname, tname, h in bad:
             print(f'    {fname} → {tname}: {h["from"]}→{h["to"]} 벽 {h["at"]}')
@@ -196,10 +205,11 @@ def main():
         for r in ROOMS:
             if r['door']: d.line([tuple(r['door']), tuple(NODES[r['at']])], fill=(0, 200, 120, 255), width=2)
         for (p, q), v in segs.items():
+            if v['furn']: d.line([p, q], fill=(255, 170, 0, 200), width=2); continue   # 주황 = 가구 위
             d.line([p, q], fill=(255, 0, 0, 255), width=3); x, y = v['at']; d.ellipse([x - 5, y - 5, x + 5, y + 5], outline=(255, 0, 0, 255), width=2)
         out = Image.alpha_composite(out.convert('RGBA'), ov); out.convert('RGB').save(a.png)
         print('겹친 그림:', a.png)
-    sys.exit(1 if segs else 0)
+    sys.exit(1 if wall else 0)
 
 
 if __name__ == '__main__':
