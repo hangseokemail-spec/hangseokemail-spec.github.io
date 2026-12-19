@@ -18,7 +18,7 @@
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.6.0'
+NAME, VERSION = 'seoks-travel', '2.6.1'
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
 LODGING = 'https://apis.data.go.kr/1741000/lodgings'   # 행정안전부_문화_숙박업 조회서비스(공공데이터포털 15155124), 같은 DATA_GO_KR_KEY
@@ -537,10 +537,20 @@ def rpc(msg):
     return {'jsonrpc': '2.0', 'id': mid, 'error': {'code': -32601, 'message': 'method not found'}}
 
 
+def _photo_status():
+    """사진 타이머 상태(photo_inbox.py status.json) — 숫자·낱말만."""
+    try:
+        with open(os.path.join(CFG.get('inbox') or '', 'status.json')) as f:
+            d = json.load(f)
+        return {k: d[k] for k in ('mode', 'album_index', 'album_index_geo', 'album_trips', 'built', 'written', 'share_write', 'trips', 'build_error', 'at') if k in d}
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
          'agoda_key': agoda_ready(), 'kakao_js_key': bool(key('KAKAO_JS_KEY')),
-         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'app_seed': len(_seed()), 'auto_trips': len(_auto_trips(_seed())), 'app_gate': _gate() is not None,
+         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'app_seed': len(_seed()), 'auto_trips': len(_auto_trips(_seed())), 'photos': _photo_status(), 'app_gate': _gate() is not None,
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),

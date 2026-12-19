@@ -273,7 +273,7 @@ def album_trips(path=ALBUM_TRIPS):
         for d in days:
             d['w'] = '월화수목금토일'[dt.date.fromisoformat(d['date']).weekday()]
         aid = re.sub(r'[^0-9A-Za-z_-]', '', str(t['id']))[:40] or start.replace('-', '')
-        out.append({'id': 'alb' + aid, 'auto': True, 'album': ALBUM_URL + urllib.parse.quote(str(t['id']), safe=''),
+        out.append({'id': 'alb' + aid, 'auto': True, 'album': ALBUM_URL + urllib.parse.quote(str(t['id']), safe='') + f'&from={start}&to={end}',
                     'place': place, 'start': start, 'end': end,
                     'nights': (dt.date.fromisoformat(end) - dt.date.fromisoformat(start)).days,
                     'anchor': anchor, 'count': count, 'days': days})
@@ -294,6 +294,81 @@ def album_mode(out, dry, trips):
             json.dump({'at': int(time.time()), 'src': 'album', 'trips': trips, 'photos': sum(t['count'] for t in trips)}, f, ensure_ascii=False)
         os.replace(os.path.join(out, 'auto_trips.json.tmp'), os.path.join(out, 'auto_trips.json'))
     log(f'앨범 여행 묶음 {len(trips)}개를 읽음(테이크아웃·사진함은 앨범 몫이라 건너뜀)')
+
+
+# ── trips.json 첫 판을 여행 지도가 대신 만든다(12/19 12:37 전략실 답 ①) ──
+# 앨범 색인(/srv/album/out/index.jsonl — 줄마다 {id, t(초), lat, lng, …})을 읽기만 해서, 같은 규칙(집에서 30km 밖, 같은 날 5장 이상)으로
+# 여행 묶음을 골라 약속한 모양으로 쓴다. 앨범이 자기 판(by가 travel-map이 아닌 것)을 내면 손대지 않는다. 사진 파일은 건드리지 않는다.
+ALBUM_INDEX = os.environ.get('TRAVEL_ALBUM_INDEX', '/srv/album/out/index.jsonl')
+MINE = 'travel-map'
+
+
+def build_from_album(out, dry, st):
+    if os.path.exists(ALBUM_TRIPS):
+        try:
+            with open(ALBUM_TRIPS, encoding='utf-8') as f:
+                by = (json.load(f) or {}).get('by')
+        except (OSError, ValueError, AttributeError):
+            by = None
+        if by != MINE:
+            st['album_trips'] = 'album_own'      # 앨범이 낸 판 — 여행 지도는 손을 뗀다
+            return
+    if not os.path.exists(ALBUM_INDEX):
+        st['album_index'] = 'missing'; return
+    try:
+        m = os.path.getmtime(ALBUM_INDEX)
+        index = {}
+        with open(ALBUM_INDEX, encoding='utf-8') as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                t, ll = r.get('t'), _ll(r)
+                if not r.get('id') or not t or not ll or (ll[0] == 0 and ll[1] == 0):
+                    continue
+                t = float(t)
+                if t > 1e11:            # 밀리초로 적힌 경우
+                    t /= 1000
+                index[str(r['id'])] = {'ts': t, 'lat': ll[0], 'lng': ll[1]}
+    except OSError as e:
+        st['album_index'] = 'unreadable:' + e.__class__.__name__; return
+    st['album_index'] = 'ok'; st['album_index_geo'] = len(index)
+    trips, home = plan(index)
+    res = []
+    for t in trips:
+        days, allph = [], []
+        for d in t['days']:
+            stops = [{'lat': s['ll'][0], 'lng': s['ll'][1], 'time': s.get('time', ''), 'photos': s['ph'], 'count': s.get('n', 0)} for s in d['stops']]
+            allph += [k for s in d['stops'] for k in s['ph']]
+            days.append({'date': d['date'], 'stops': stops})
+        res.append({'id': t['id'], 'start': t['start'], 'end': t['end'], 'lat': t['anchor'][0], 'lng': t['anchor'][1],
+                    'place': '', 'count': t['count'], 'photos': allph[:300], 'days': days})
+    body = {'by': MINE, 'at': int(time.time()), 'index_mtime': int(m), 'rule': '집에서 30km 밖, 같은 날 5장 이상, 이틀 안에 이어진 날은 한 여행',
+            'trips': res}
+    st['built'] = len(res)
+    if dry or not res:      # 묶음이 하나도 없으면 쓰지 않는다(빈 판으로 바뀌어 지도가 비지 않게)
+        return
+    for path in (ALBUM_TRIPS, os.path.join(out, 'trips_from_album.json')):
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path + '.tmp', 'w', encoding='utf-8') as f:
+                json.dump(body, f, ensure_ascii=False)
+            os.replace(path + '.tmp', path)
+            st['written'] = 'share' if path == ALBUM_TRIPS else 'local'
+            return
+        except OSError as e:
+            st['share_write'] = 'fail:' + e.__class__.__name__
+
+
+def write_status(out, st):
+    """여행 서버 /health에 실리는 상태 — 숫자·낱말만(장소·날짜·사진 번호 없음)."""
+    try:
+        with open(os.path.join(out, 'status.json.tmp'), 'w') as f:
+            json.dump(dict(st, at=int(time.time())), f)
+        os.replace(os.path.join(out, 'status.json.tmp'), os.path.join(out, 'status.json'))
+    except OSError:
+        pass
 
 
 # ── 사진 줄이기 ──
@@ -367,9 +442,20 @@ def main():
     out = a[a.index('--out') + 1] if '--out' in a else '/var/lib/seoks-travel-inbox'
     dry = '--dry' in a
     os.makedirs(os.path.join(out, 'photos'), exist_ok=True)
+    st = {}
+    try:
+        build_from_album(out, dry, st)
+    except Exception as e:          # 대신 만들기가 깨져도 지금 방식은 계속 돈다
+        st['build_error'] = e.__class__.__name__
     at = album_trips()
+    if at is None:
+        at = album_trips(os.path.join(out, 'trips_from_album.json'))
     if at is not None:
+        st.update(mode='album', trips=len(at))
+        write_status(out, st)
         album_mode(out, dry, at); return
+    st['mode'] = 'takeout'
+    write_status(out, st)
     for x in os.listdir(out):   # 지난번에 끊겨 남은 압축 임시 폴더(한 번에 하나만 돌므로 안전)
         if x.startswith('.zip-'):
             shutil.rmtree(os.path.join(out, x), ignore_errors=True)
