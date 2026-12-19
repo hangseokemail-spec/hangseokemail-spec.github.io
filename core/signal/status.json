@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T15:50:04+09:00",
+ "updated": "2026-12-19T15:50:25+09:00",
  "letters": {
   "core/signal/earnings/inbox/20261219-0700-hq-작업실보고-공지.md": {
    "app": "earnings",
@@ -424,9 +424,9 @@
   "core/b/inbox/20261219-1555-작업실-옆모습앉기-길검사.md": {
    "app": "b",
    "status": "deferred",
-   "at": "2026-12-19T15:50:04+09:00",
-   "not_before": "2026-12-19T15:50:24+09:00",
-   "note": "2분 간격"
+   "at": "2026-12-19T15:50:25+09:00",
+   "not_before": "2026-12-19T15:51:24+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
