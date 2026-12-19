@@ -647,7 +647,7 @@ function syncClones(instant) {
     c.more = Math.max(0, L.length - 6);   // 6건 넘는 동시 일은 분신 대신 카드에 '그 밖에 동시 N건'
     L.slice(0, 6).forEach(a => {
       const cid = c.m.id + '~' + (a.sid || JSON.stringify([a.project || '', a.task || '', a.since || '']));   // 세션 id 우선 — 같은 프로젝트·같은 앞글자 일이 서로 덮지 않게
-      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
+      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', goal: a.goal || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
       if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
       want[cid] = { c, st };
     });
@@ -899,48 +899,27 @@ $('#mon').addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#mon').hidden) closeMon(); });
 
 /* ---------- 탭 ---------- */
-let GOALS = null;
-// 12/19 석스님 "목표마다 도형·색을 다르게 — 클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나": 일 이름·프로젝트로 목표를 맞춰 이름표 앞에 같은 표시
-function goalOf(st) {
-  if (!GOALS || !['work', 'meet', 'wait', 'deliver'].includes(st?.state)) return null;
-  const s = [st.project, st.task, st.why].filter(Boolean).join(' ');
-  for (const g of [...GOALS].filter(g => !g.done && g.match).sort((a, b) => (a.pri || 9) - (b.pri || 9))) { try { if (new RegExp(g.match, 'i').test(s)) return g; } catch (e) { /* 잘못된 낱말 */ } }
-  return { id: 'none', text: '목표 밖 일', mark: '○', color: '#9a8f84' };   // 어느 목표에도 안 맞으면 회색 ○ — 목표에 이을 낱말을 goals.json match에 더함
-}
-/* 목표마다 지금 하는 일 수 n과 마지막으로 끝난 때. 하는 중 = 움직이는 친구 + 프로젝트 칸의 진행 줄(6시간 안에 시작한 것만 — 묵은 줄은 안 셈) */
-function goalLive() {
-  const o = {}, now = Date.now(), put = (g, t) => { if (g && g.id !== 'none') { const v = o[g.id] || (o[g.id] = { n: 0, t: '' }); v.n++; v.t = v.t || t || ''; } }, seen = new Set();
-  for (const c of Object.values(chars)) { const g = goalOf(c.st); if (g && c.st.task) { seen.add(c.st.task); put(g, c.st.task); } }
-  const fin = [];
-  for (const p of data?.projects || []) for (const x of p.steps || []) { const at = Date.parse(x.at), g = goalOf({ state: 'work', project: p.name, task: x.t }); if (!g || g.id === 'none' || !(now - at < 6 * 3600e3)) continue; if (x.s === 'done') fin.push([g.id, at]); else if (!seen.has(x.t)) put(g, x.t); }
-  for (const [id, at] of fin) if (!o[id] && now - at < 10 * 60000) o[id] = { n: 0, t: '' };
-  for (const id in GLAST) if (!o[id] && now - GLAST[id] < 10 * 60000) o[id] = { n: 0, t: '' };   // 방금까지 하던 목표도 10분은 ✓로
-  for (const id in o) if (o[id].n) GLAST[id] = now;
-  return o;
-}
-const GLAST = {};
-function paintGoalMarks() {
-  for (const c of Object.values(chars)) {
-    const t = c.el.querySelector('.tag'), g = goalOf(c.st);
-    const m = g ? g.mark || '●' : '';
+let GOALS = null, BOARD = { chips: [], of: {} }; const GMEM = {};
+// 12/19 석스님 "목표마다 도형·색을 다르게 — 클로드 A2 옆에 녹색 동그라미가 있으면 아~ 쟤는 이걸 하는구나" · 12/20 "새 목표의 도형과 실제 일하는 애의 도형이 동일하게 … 헛돌지 않게"
+// → 윗줄과 이름표가 같은 목표판(goals.js board()) 하나를 함께 그린다. 여기서 도형을 따로 고르지 않는다
+function syncGoals(force) {
+  const src = data?.goals?.length ? data.goals : GOALS; if (!src) return;   // 서버 상태에 실려 온 목표가 먼저(배포를 안 기다림), 없으면 goals.json
+  const W = [], S = st => ({ state: st.state, project: st.project, task: st.task, why: st.why, goal: st.goal });
+  for (const [id, c] of Object.entries(chars)) if (!c.dying) W.push({ key: id, ...S(c.st || {}) });
+  for (const p of data?.projects || []) for (const x of p.steps || []) if (x.s !== 'todo') W.push({ state: 'work', project: p.name, task: x.t, goal: x.goal, at: Date.parse(x.at), done: x.s === 'done' });
+  BOARD = GOALBOOK.board(src, W, GMEM);
+  for (const [id, c] of Object.entries(chars)) { if (c.dying) continue;
+    const t = c.el.querySelector('.tag'), g = BOARD.of[id], m = g ? g.mark : '';
     if ((t.dataset.gm || '') !== m) { if (m) t.dataset.gm = m; else delete t.dataset.gm; }
-    if (g) t.style.setProperty('--gc', g.color || '#2f9b5a');
-    t.title = g ? '목표: ' + g.text : '';
-  }
+    if (g && t.dataset.gi !== g.id + g.color) { t.style.setProperty('--gc', g.color); t.dataset.gi = g.id + g.color; } else if (!g) delete t.dataset.gi;
+    t.title = g ? '목표: ' + g.text : ''; }
+  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.map(g => `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(g.text + (g.fin ? ' — 방금 끝남, 곧 사라집니다' : ` — 지금 ${g.n}건 하는 중: ${g.t}`))}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(g.text)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
+  if (force || h !== syncGoals.h) { syncGoals.h = h; $('#tabs').innerHTML = h; }
 }
-setInterval(paintGoalMarks, 1500); setInterval(() => { if (GOALS) renderTabs(); }, 30000);
-async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; renderTabs(); } } catch (e) { /* 다음에 */ } }
+setInterval(syncGoals, 1500);
+async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; syncGoals(); } } catch (e) { /* 다음에 */ } }
 function renderTabs() {
-  const P = data?.projects || [];
-  const active = P.filter(p => p.doing > 0).length;
-  const busy = REAL().filter(c => ['work', 'meet', 'deliver'].includes(c.st.state)).length;
-  const left = P.reduce((a, p) => a + (p.total - p.done), 0);
-  tab = 'all';
-  let h = '';   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
-  // 12/19 석스님 "내 계정 전체의 목표를 써 줘 — 마무리되면 사라지는 모습" · 12/20 "리셋되는 거 맞는지, 다 한 게 남아 있는지" — 손으로 끝을 적지 않아도 실제 일로 저절로: 하는 중이면 보이고, 끝나면 ✓로 바뀌어 10분 뒤 사라지고, 새 일이 시작되면 다시 나타남
-  const LV = goalLive(), G = (GOALS || []).filter(g => !g.done && LV[g.id]);
-  h += `<div class="goals"><span class="gh">지금 목표</span>${G.map(g => { const v = LV[g.id], fin = !v.n; return `<span class="goal${fin ? ' fin' : ''}" data-g="${esc(g.id)}" title="${esc(fin ? '방금 끝남 — 곧 사라집니다' : `지금 ${v.n}건 하는 중 — ${v.t}`)}"><i style="color:${esc(fin ? '#2f9b78' : g.color || 'var(--work)')}">${fin ? '✓' : esc(g.mark || '●')}</i>${esc(g.text)}${fin ? '<s>마무리</s>' : ''}</span>`; }).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
-  $('#tabs').innerHTML = h;
+  tab = 'all'; syncGoals(true);   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tab = b.dataset.t; { const pn = tabName() || ''; $('#cpj').value = pn; if (pn && leadMap[pn]) $('#cto').value = leadMap[pn]; } for (const id in chars) apply(id, chars[id].st, false); renderTabs(); renderCards(); });
 function renderSrc() {
@@ -1262,7 +1241,7 @@ function loop(now) {
 async function start() {
   $('#app').hidden = false;
   await loadHouse(); buildMap(); courierInit();
-  if (LOCAL) window.WRT = { sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; } };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
+  if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; } };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }
   for (const j of savedJoins()) addMember(j, false);
   fit(); paintSky(); new ResizeObserver(fit).observe($('#mapbox'));

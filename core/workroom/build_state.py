@@ -374,7 +374,7 @@ def main():
         t = parse_t(d.get('at'))
         if not t or NOW - t > timedelta(hours=float(d.get('ttl_h') or 2)):
             continue
-        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'asker', 'doing', 'result') if d.get(k)}
+        rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'asker', 'doing', 'result', 'goal') if d.get(k)}
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + base, '_t': t})
@@ -388,7 +388,7 @@ def main():
             quiet = NOW - t > timedelta(minutes=30)   # 12/19 점검 ③ — 30분 무소식이면 프로젝트 칸에서 '끝(무소식)'
             p['steps'].append({'t': ('끝(무소식) — ' if quiet and rec.get('state') in ('work', 'meet') else '') + rec['task'],
                                's': 'doing' if rec.get('state') in ('work', 'meet') and not quiet else 'done', 'who': mid,
-                               'at': t.isoformat(timespec='minutes')})
+                               'at': t.isoformat(timespec='minutes'), **({'goal': rec['goal']} if rec.get('goal') else {})})
         for s in d.get('steps') or []:   # 프로젝트 남은 일 목록을 통째로 주는 구성원(대장)
             p = projects.setdefault(s.get('project') or rec.get('project') or '그 밖의 일', {'name': s.get('project') or rec.get('project'), 'steps': []})
             p['steps'].append({'t': s.get('t', ''), 's': s.get('s', 'todo'), 'who': s.get('who', mid)})
@@ -396,7 +396,7 @@ def main():
     for mid, ws in livew.items():
         m = members.get(mid)
         al = [{'state': w.get('state'), 'kind': w.get('kind', 'code'), 'task': w.get('task', ''), 'project': w.get('project'), 'since': w.get('since'),
-               'model': w.get('model', ''), 'sid': w.get('sid', '')} for w in ws if m and w is not m]
+               'model': w.get('model', ''), 'sid': w.get('sid', ''), 'goal': w.get('goal', '')} for w in ws if m and w is not m]
         if m and al:
             m['also'] = ((m.get('also') or []) + al)[-5:]
 
@@ -473,6 +473,7 @@ def main():
                 f.write('\n')
     state = {'v': 1, 'source': 'real', 'connected': sorted(members.keys()), 'blocked': blocked, 'idle': idle.get('rows', []),
              'about': '공개 허브 기록에서 순서 코드가 만든 상태. 비공개 장부 내용은 넣지 않는다.',
+             'goals': [g for g in (load(os.path.join(hub, 'workroom', 'goals.json'), {}) or {}).get('goals') or [] if not g.get('done')],   # 새 목표가 배포를 안 기다리고 바로 화면에
              'projects': plist, 'members': members, 'events': events[:30], 'join': join, 'pipe': pipe}
     body = json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True)
     old = load(out, {}) or {}

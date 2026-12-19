@@ -10,6 +10,7 @@
   python3 core/workroom/beat.py <계정 id> wait  "막힌 까닭" [--push]
   --sid <세션 짧은 글자 8자>  같은 계정의 동시 세션(분신 A1·A2)마다 따로 live/<id>-<sid>.json에 씀(12/19 — 없으면 옛 live/<id>.json 하나)
   --model <모델 이름>         화면 사람 칸에 '오퍼스/페이블 B'처럼 보이게
+  --goal <목표>              목표 id나 새 목표 이름 — 윗줄 목표와 이름표 도형이 이걸로 같아짐(12/20)
   --by <시킨 동료>            남의 일을 대신 적을 때(지휘 메일·일감을 보낸 쪽이 받는 쪽 이름으로 start) — 넘김 선이 그려짐(12/20)
 
 계정 id: lead(대장 듀엣 A) ca(클로드 A) bd(듀엣 B) cb(클로드 B) astra gem muse pickle grok dot vooy
@@ -36,6 +37,7 @@ def main():
     for k in ('project', 'kind', 'ask', 'repo', 'files', 'result', 'model'):
         ap.add_argument('--' + k)
     ap.add_argument('--by', default='', help='이 일을 시킨(넘긴) 동료 — 화면에 넘김 선·"← 누구"로 보임(12/20)')
+    ap.add_argument('--goal', default='', help='이 일의 목표 — goals.json id 또는 새 목표 이름(없던 이름이면 새 도형이 저절로). 비우면 할 일 글·프로젝트로 맞춤(12/20)')
     ap.add_argument('--sid', default='')
     ap.add_argument('--hub', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
     ap.add_argument('--push', action='store_true')
@@ -63,6 +65,8 @@ def main():
     for k in ('project', 'kind', 'ask', 'repo', 'result', 'model'):
         if getattr(a, k):
             rec[k] = getattr(a, k)[:1200]
+    if a.goal or (a.phase == 'doing' and old.get('goal')):
+        rec['goal'] = (a.goal.strip() or old.get('goal'))[:40]
     if a.by:
         rec['asker'] = a.by.strip()[:40]
     elif a.phase == 'doing' and old.get('asker'):

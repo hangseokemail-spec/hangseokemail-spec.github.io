@@ -251,7 +251,7 @@ def overlay(L, st):
         if not fresh:
             continue
         if b['phase'] == 'live':
-            for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result'):
+            for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'doing', 'result', 'goal'):
                 if b.get(k):
                     m[k] = b[k]
             m.update({'since': t.isoformat(timespec='seconds'), 'src': '직접 남긴 한 줄(live/' + who + ')'})
@@ -371,6 +371,9 @@ def beat(L, body, ip=''):
            'ttl_h': (0.5 if auto else 2) if ph != 'done' else 0.5, 'auto': auto, 'sid': sid}
     if by:
         rec['asker'] = by
+    goal = re.sub(r'\s+', ' ', str(body.get('goal') or '')).strip()[:40]   # 목표 id나 새 목표 이름 — 윗줄·이름표 도형이 이걸로 맞춰짐(12/20)
+    if goal:
+        rec['goal'] = goal
     if model:
         rec['model'] = model
     if sid:   # 12/19 석스님 "클로드 A1, A2처럼" — 같은 프로젝트라도 세션마다 따로 한 줄(분신)
@@ -583,6 +586,8 @@ def _hub_live_beats():
                'src': '허브 한 줄(live/' + os.path.basename(f) + ')'}
         if d.get('asker'):
             rec['asker'] = str(d['asker'])[:40]
+        if d.get('goal'):
+            rec['goal'] = str(d['goal'])[:40]
         if d.get('model'):
             rec['model'] = _model(d['model'])
         out.append(rec)
@@ -619,7 +624,7 @@ def _beats_into(L, st, nowt):
             tk = b.get('task', '')
             if s != 'done' and age > (3600 if s == 'stuck' else 1800):
                 s, tk = 'done', '끝(무소식) — ' + tk
-            p['steps'] = (p.get('steps') or [])[-11:] + [{'t': tk, 's': s, 'who': b['who'], 'at': b['at']}]
+            p['steps'] = (p.get('steps') or [])[-11:] + [{'t': tk, 's': s, 'who': b['who'], 'at': b['at'], **({'goal': b['goal']} if b.get('goal') else {})}]
             p['total'] = p.get('total', 0) + 1
             p['done'] = p.get('done', 0) + (s == 'done')
             p['doing'] = p.get('doing', 0) + (s != 'done')
@@ -670,12 +675,14 @@ def _beats_into(L, st, nowt):
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: (x['state'] in ('work', 'meet'), x['at']))   # 대표는 일·회의 먼저, 막힘은 분신으로
         b = act[-1] if act else max(bs, key=lambda x: x['at'])
         also = [{'project': x.get('project') or '', 'task': x['task'], 'kind': _bk(x), 'since': x['at'], 'last': x['at'], 'state': x['state'],
-                 'model': x.get('model') or '', 'sid': x.get('sid') or ''} for x in reversed(act[:-1])]
+                 'model': x.get('model') or '', 'sid': x.get('sid') or '', 'goal': x.get('goal') or ''} for x in reversed(act[:-1])]
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
-        for k in ('ask', 'asker', 'doing'):
+        for k in ('ask', 'asker', 'doing', 'goal'):
             m.pop(k, None)
+        if b.get('goal'):
+            m['goal'] = b['goal']
         st_now = b['state']   # 12/19 석스님 "오늘 끝·입구 창구는 뺌" — 끝내면 창구(90초) 없이 바로 거실(작업실 점검 ② ⑤)
         m.update({'state': st_now, 'kind': _bk(b), 'task': ('방금 끝냄 — ' if b['state'] == 'rest' else '') + b['task'],
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
