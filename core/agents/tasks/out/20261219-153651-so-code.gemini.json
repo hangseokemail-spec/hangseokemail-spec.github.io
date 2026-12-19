@@ -1,0 +1,93 @@
+{
+ "id": "20261219-153651-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261219-153651-so-code",
+ "model": "agy:gemini-4-carbon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini:carbon",
+ "started": "2026-12-19T15:37:19+09:00",
+ "finished": "2026-12-19T15:46:21+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "그록X·뮤즈·일감 통로·주간 성적을 하나의 자동 넘김·평가 체계로 묶은 방향과 공개/비공개 분리 의도는 좋으나, 여러 통로가 맞물리는 경계(지메일 깨움 대기 중 조기 타임아웃, 러너 skip_if 환경변수 누락, 사슬 중복 넘김·이중 감점, 판정어 불일치)에 실제로 깨질 버그들이 있다. 특히 뮤즈 주간 피드백 파일이 다시 대리 수행·감점 루프를 타는 문제와 정규식 치환 크래시는 첫 주간 실행 전에 바로잡는 편이 안전하다.",
+  "items": [
+   {
+    "where": "core/agents/muse/sync.py 145·161·202~216줄 (sub_due, substitute)",
+    "issue": "비공개 넘김(path='private')은 state.json의 cmd_wake에 지휘 메일 대기 항목을 넣은 시각(s['at'])부터 곧바로 30분(wait_min) 타임아웃을 잰다. 지메일 연결 세션이 30분 안에 돌지 않아 [지휘:pickle] 메일이 발송조차 안 된 상태(cmd_wake에 그대로 남아 있음)여도 30분 뒤 피클을 '안 옴'으로 감점하고 dot을 cmd_wake에 추가하며, 또 30분 뒤엔 dot마저 '안 옴' 기록 후 s['done']=True로 닫는다. 이후 지메일 세션이 돌면 피클·Dot 양쪽에 뒤늦게 메일이 동시에 발송되고, 답(.out.md)이 올라와도 161줄 if s.get('done'): continue 때문에 영구히 거두지 못한다.",
+    "suggest": "st['cmd_wake']에 (s['to'], i) 항목이 남아 있는 동안은 아직 깨움 메일이 안 간 상태이므로 에이전트 귀책 타임아웃을 재지 말고(cmd_wake에서 소거된 뒤 처음 관측한 woken_at부터 wait_min을 재거나, 장기 미발송은 '보류'로 분리), 다음 주자로 넘기거나 닫을 때 이전 주자의 미발송 cmd_wake 항목을 제거하라. 또한 사슬 끝 무응답으로 done=True가 된 뒤라도 s.get('by')가 비어 있는 상태에서 .out.md가 뒤늦게 도착하면 수거하도록 조건을 완화하라.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/jobs.json 3920~3937줄 (agent-post-sync) · core/agents/muse/sync.py 102·229·237줄 (sub_ready, check)",
+    "issue": "jobs.json의 agent-post-sync에서 cmd에만 LEDGER_DIR=\"$RUNNER_TMP/ledger\"를 지정하고 skip_if(sync.py check)에는 LEDGER_DIR이 없다(러너가 skip_if 전에 checkouts를 마운트하지 않으면 경로 자체가 없다). 그 결과 check()가 부르는 sub_ready()의 비공개 분기(if ... and LEDGER and os.path.exists(...))가 항상 False가 되어, 피클/Dot이 몇 분 만에 .out.md를 올려도 post=='missing' 상태에서는 30분(sub_due)이 찰 때까지 작업이 계속 skip되고 응답 시간(minutes)도 항상 30분 이상으로 왜곡 기록된다.",
+    "suggest": "러너가 skip_if 단계에서도 checkouts를 쓸 수 있다면 skip_if 명령에 LEDGER_DIR=\"$RUNNER_TMP/ledger\"를 함께 넣고, 그렇지 않다면 st['sub']에 미완료(not s.get('done')) private 항목이 있을 때는 check()가 마지막 확인 시각 기준 4~6분마다 1을 반환해 run()이 장부를 열어 수거하게 하라.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/agents/agent_week.py 98~104줄 (send_feedback) · core/agents/muse/sync.py 136·163~177·241줄 (sub_due, substitute, check)",
+    "issue": "① agent_week.py가 뮤즈 주간 피드백을 일감 폴더인 core/agents/muse/req/m-feedback-<주>.md에 쓰는데, sync.py는 REQ의 모든 .md를 일감으로 본다. 지금처럼 우편함이 missing이거나 뮤즈가 피드백 편지에 결과 파일을 안 남기면 30분(또는 30시간) 뒤 sync.py가 피드백 편지를 제미나이/피클에게 대리 수행(m-feedback-<주>-sub.json)으로 넘기고 뮤즈에게 또 '안 옴' 성적을 기록해 다음 주 강등을 유발하는 자기증폭 루프가 생긴다. ② substitute()에서 대체 완료(done=True)나 묵음(path='stale')으로 끝난 일감이 st['sent']·st['got']에 반영되지 않아 나중에 agent-post가 연결(post=='ok')되면 이미 끝난 과거 일감들이 뮤즈에게 한꺼번에 재발송되며, 대체 완료 시 hq/inbox 알림(공개 일감은 muse/out 복사 또는 알림)도 남지 않는다.",
+    "suggest": "① sync.py에서 i.startswith('m-feedback-')인 파일은 substitute()·sub_due() 및 '안 옴'/막힘 편지 대상에서 제외하라. ② st['sub'].get(i, {}).get('done')이 True인 항목은 post=='ok' 발송 대상과 check() 241줄 미발송 검사에서도 건너뛰고, 대체 결과를 거둘 때 hq/inbox에 완료 알림 편지(비공개는 장부 경로만, 공개는 결과 경로 또는 muse/out 반영)를 남기라.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/agents/handoff.py 20줄 (VERDICTS) · core/agents/agent_week.py 76~83·160~162줄 (score, report)",
+    "issue": "handoff.py의 VERDICTS와 기존 pull_x.py/신규 코드는 '확인 통과', '쓰지 않음', '보류', '넘김'을 agent_eval.jsonl에 기록하지만, agent_week.py는 '판정 전'만 빼고 모두 judged 분모에 넣으면서 부족 판정은 '안 옴'·'버림'만 검사하고 보고서에도 5가지(채택·부분·버림·안 옴·판정 전)만 출력한다. 이 때문에 그록 기본 경로의 '쓰지 않음'(주소 검증 탈락)이 '버림' 비율에 전혀 잡히지 않고 '확인 통과'는 채택 0건으로 보이며, 반대로 우리 쪽 rclone 읽기 실패로 적은 '보류'(pull_x.py 232줄)가 judged 표본 수를 부풀려 실제 '안 옴' 1건 + '보류' 1건만으로 표본 2건 문턱을 넘겨 부족(50%>=30%) 판정이 난다.",
+    "suggest": "agent_week.py score()에서 verdict를 집계할 때 '확인 통과'는 '채택'으로, '쓰지 않음'은 '버림'으로 매핑하고, 에이전트 귀책이나 품질 판정이 아닌 '보류'·'넘김'은 '판정 전'과 함께 judged 분모에서 제외하며 agent_week.md 출력 줄에도 건수가 누락되지 않게 표시하라.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/agents/handoff.py 50~56줄 (next_agent) · core/agents/tasks/run.py 724·783~788·886·922~923줄 (push_now, handoff_next)",
+    "issue": "① run.py가 넘김 파일을 만들 때 handoff_tried=tried + [nxt]로 'claude_api:work'처럼 등급(:tier)이 붙은 문자열을 저장하는데, handoff.py next_agent()는 seen = set(tried) | {who}를 기본 이름으로 정규화하지 않고 c in seen or base in seen만 본다. 사슬 뒤에 'claude_api'나 다른 등급이 있으면 base('claude_api')가 seen에 없어 같은 에이전트가 재선택되고, run.py에서는 nid('<원래id>-to-api.json')가 이미 존재해 새 파일을 만들지 못한 채 사슬이 끊긴다. ② RUNNABLE에 'grok'과 'muse'가 들어 있으나 run.py push_now()는 grokchat/board.md나 muse/req를 git add하지 않으며, 특히 muse 우편함이 missing일 때 to='muse'로 넘기면 막힌 통로로 일감이 들어간다.",
+    "suggest": "① next_agent()에서 seen = {x.split(':')[0] for x in (*tried, who)} | set(tried) | {who}로 기본 이름을 함께 등록하고, run.py 786줄에서는 아직 실행 전인 [nxt]를 미리 넣지 말고 handoff_tried=tried만 저장하라. ② run.py의 lane()이 직접 실행·푸시하지 않는 에이전트('grok', 그리고 muse/state.json의 post!='ok'일 때 'muse')는 RUNNABLE에서 제외하라.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/agents/grokchat/pull_x.py 140~233줄 (give_gpt, handoff_got, run_handoff, run)",
+    "issue": "그록X 넘김에 4가지 경계 버그가 있다. ① 이중 넘김·이중 감점: give_gpt()가 handoff:false나 handoff_tried:['grok'] 없이 요청을 내므로 GPT가 한도·인증 오류를 내면 run.py가 즉시 다른 주자로 넘기며 GPT '안 옴' 1줄을 쓰고, 07:20에 결과가 아직 없으면 pull_x.py가 뮤즈로 또 넘기며 GPT '안 옴'을 한 줄 더 적어 사건 1번에 GPT '안 옴' 2건(주간 부족 판정 요건 즉시 충족)과 중복 실행이 발생한다. ② 뮤즈 우편함 missing 단절: 07:20에 만든 muse/req/m-grok-x-<날짜>.md를 30분 뒤 muse/sync.py가 tasks/req/m-grok-x-<날짜>-sub.json으로 넘기면 결과는 TASK_OUT/m-grok-x-<날짜>-sub.*.md에 생기는데, handoff_got()은 MUSE_OUT만 보므로 결과를 못 거두고 10:02에 닫으며 뮤즈 '안 옴'을 중복 기록한다(또한 run.py가 gpt→gemini로 넘긴 답을 거둘 때도 who!='gpt'라 t0가 muse_at=None이 되어 소요 분이 누락된다). ③ 10:00 마감 역전: run()에 hm()>=CLOSE_AT 검사가 없고 run_handoff()도 MUSE_AT(07:20) 분기가 CLOSE_AT(10:00) 분기보다 앞에 있어, 서버 지연으로 09:00 이후 첫 실행된 날에는 마지막 크론인 10:02에 닫는 대신 마감 지난 뮤즈/GPT 일감을 새로 내고 final이 영구 미종료된다. ④ GPT 답이 X 주소 미확인으로 verify()에서 use=False가 되면 07:00에 즉시 final=True로 닫혀 07:20 뮤즈 대체 기회가 사라지며, v에 'why'가 없을 때 기존 06:40 'why' 문구가 json에 남는다.",
+    "suggest": "① pull_x.py가 시간대별 사슬을 직접 관리하도록 give_gpt()에 'handoff': False(또는 run.py 넘김을 쓸 거면 'handoff_tried': ['grok']를 넣고 pull_x의 중복 감점 방지)를 지정하라. ② muse/state.json이 post=='missing'이면 07:20에 뮤즈 대신 바로 gemini 일감을 내거나 handoff_got()에서 TASK_OUT/m-grok-x-<날짜>-sub*.md도 탐색하고, t0는 who=='muse'일 때만 muse_at, 나머지는 gpt_at을 쓰라. ③ hm()>=CLOSE_AT 검사를 run()과 run_handoff()(got 확인 직후) 맨 앞에 두고, 마감 감점은 실제 마지막 발주 대상('muse' if h.get('muse') else 'gpt')에게만 남기라. ④ got의 verify 결과가 use=False이고 아직 다음 주자/마감 전이면 final=True로 닫지 말고 다음 주자로 넘기며, 채택 시 j.pop('why', None)으로 이전 실패 사유를 지우라.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/agents/agent_week.py 105~127줄 (send_feedback)",
+    "issue": "① 그록 피드백을 board.md에 넣을 때 re.sub(r'(?m)^## 피드백', block + '## 피드백', b, count=1)의 치환 문자열(repl)에 agent_eval.jsonl의 note 원문이 들어간다. 파이썬 re.sub는 치환 문자열의 백슬래시(\\s, \\d, \\u 등 경로·정규식·오류 조각)를 이스케이프로 해석하므로 note에 해당 문자가 있으면 re.error: bad escape로 스크립트가 죽는다. 또한 줄 맨 앞이 아닌 본문 중간에만 '## 피드백'이 있으면 '## 피드백' in b는 참이지만 ^## 피드백 매칭은 0건이라 피드백이 조용히 빠진다. ② 피클·Dot·Vooy 분기(114~127줄)는 뮤즈·그록과 달리 해당 주 파일 존재 검사가 없어 같은 주에 두 번 실행되면 state.json cmd_wake에 지휘 메일이 중복 적재된다.",
+    "suggest": "① re.sub의 두 번째 인자를 lambda m: block + m.group(0)으로 바꾸고 분기 조건도 re.search(r'(?m)^## 피드백', b)로 일치시키라. ② 피클·Dot·Vooy도 os.path.exists(os.path.join(d, week + '.json'))이거나 cmd_wake에 같은 (who, f'feedback-{week}')가 이미 있으면 건너뛰게 하라.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/agents/agent_week.py 130~172줄 (demote, report)",
+    "issue": "① demote()의 j['primary'], j['alt'] = nxt, j.get('primary')는 2주 연속 부진해 강등된 에이전트를 예비 주자(alt) 자리에 앉히면서 기존 정상 alt를 덮어쓴다. ② grok-x-pull처럼 routing.json의 primary를 읽지 않고 고정 실행되는 작업은 강등 뒤에도 매주 grok '안 옴'이 쌓여 3주 차부터 매주 demote()가 다시 돌고 demoted[who]['jobs']가 빈 배열([])로 덮어써져 원래 어떤 작업에서 강등됐는지 이력이 지워진다. ③ 그 주 기록이 0건인 에이전트(who not in sc)는 hist에 주간 기록이 추가되지 않아 중간에 빈 주가 끼어도 hist[-1]·hist[-2]가 '2주 연속'으로 오판되며, 같은 주 재실행 시 hist[-1]['weak']가 최신 값으로 갱신되지 않는다.",
+    "suggest": "① report()에서 NAMES 중 기록 0건인 에이전트도 {'week': week, 'weak': None}을 hist에 남기고, hist[-1]['week'] == week일 때는 hist[-1]['weak'] = s['weak']로 갱신하라. ② demote()에서 기존 alt가 nxt와 같을 때만 사슬의 그다음 후보(없으면 기존 alt 유지)로 두고 부진한 옛 primary를 alt로 넣지 말며, moved가 비어 있고 이미 hr.get('demoted', {}).get(who)가 있으면 기존 jobs 기록을 덮어쓰지 말라.",
+    "severity": "mid",
+    "confidence": 93
+   },
+   {
+    "where": "core/agents/handoff.py 22~27·62~87줄 (PRIVATE_WORDS, hard_why, is_private, eval_row)",
+    "issue": "① PRIVATE_WORDS에 단독 '비중'·'장부'가 들어 있고 '- 비공개: 아니오' 명시 예외가 없어, 'HBM 매출 비중' 같은 일반 산업 조사 일감도 비공개로 판정되어 공개 대리 주자(제미나이) 대신 비공개 지메일 지휘(피클)로 빠질 수 있다. ② HARD 부분 문자열 매칭에서 '401'·'403'·'429'·'auth'가 바이트 수(1429bytes)·PID·포트·'author' 등에 걸리면 일시 오류도 1회 실패 만에 재시도 없이 '한도'/'로그인'으로 오판해 넘긴다. ③ 공개 저장소(.github.io)에 커밋되는 agent_eval.jsonl의 note에 인증 실패 오류 원문(res['error'][:120])이 그대로 들어가고 주간 보고·board.md로 재복사되므로, 상위에서 마스킹되지 않은 CLI/HTTP 오류에 토큰·키 조각이 섞이면 노출될 위험이 있다.",
+    "suggest": "① is_private()에서 r'^-\\s*비공개\\s*[:：]\\s*(아니오|no|false)'가 있으면 False를 먼저 반환하고, 단독 '비중'·'장부'는 '보유 비중'·'계좌 비중'·'비공개 장부' 등 복합어로 좁히라. ② 숫자 상태코드('401','403','429')와 'auth'는 정규식 단어 경계(\\b(?:401|403|429|auth)\\b)로 검사하라. ③ eval_row()에서 note를 쓰기 전 Bearer\\s+\\S+, sk-[A-Za-z0-9_-]+, AIza\\S+, gh[pousr]_\\S+ 같은 비밀값 패턴을 '[REDACTED]'로 마스킹하라.",
+    "severity": "mid",
+    "confidence": 88
+   },
+   {
+    "where": "core/agents/grokchat/pull_x.py 51~69줄 (find_doc) · core/agents/agent_week.py 57줄 (rows) · core/runner/jobs.json 15563~15570줄 (hk-pickle-pull)",
+    "issue": "① pull_x.py find_doc()이 rclone(t=120)을 최대 3회 + 20초 대기 2회로 호출하면 최악 400초(6분 40초)가 걸려 러너 grok-x-pull 작업의 timeout_min에 먼저 강제 종료되면 06:40 GPT 넘김까지 도달하지 못한다. ② agent_week.py rows()는 agent_eval.jsonl이 아직 없을 때 FileNotFoundError로 죽는다. ③ jobs.json hk-pickle-pull은 정상 통과('채택')로 agent_eval.jsonl만 바뀐 날에도 always:true 커밋 블록의 '한경 피클 수집 이상 편지'라는 메시지로 커밋되어 정상 수집이 이상 발생처럼 보인다.",
+    "suggest": "① find_doc()의 lsjson 호출은 rclone(['lsjson', ...], t=35) 정도로 줄여 3회 재시도 합계가 작업 제한 시간 안에 들어오게 하라. ② rows() 시작부에 if not os.path.exists(EVAL): return []을 추가하라. ③ hk-pickle-pull의 정상 수집 커밋 paths에도 core/agents/agent_eval.jsonl을 넣거나 두 번째 블록 커밋 메시지를 '한경 피클 수집 성적·이상 편지'로 조정하라.",
+    "severity": "low",
+    "confidence": 82
+   }
+  ]
+ }
+}
