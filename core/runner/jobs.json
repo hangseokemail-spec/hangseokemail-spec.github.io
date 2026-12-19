@@ -409,7 +409,9 @@
      "us_equity",
      "vix"
     ]
-   }
+   },
+   "home_first": true,
+   "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md"
   },
   {
    "name": "chart-sectors",
@@ -14857,7 +14859,9 @@
    "where": "server",
    "mem_mb": 260,
    "mem_src": "추정(yfinance·판다스)",
-   "note": "석스님 12/12 16:01 '오라클 매출총이익률 같은 기본지표가 안 들어가 있음 … 나눠서 크로스 체크 … 코드로 자동화해서 누락이 생기지 않도록' — 레이더 회사 Yahoo 분기 손익·설비투자(공개 숫자, 키 없음) → coverage.py가 SEC·보도자료 빈칸을 메우고(출처 표시) 두 출처를 맞대 차이를 radar/coverage.json으로. 하루 두 번(07:15·19:45)."
+   "note": "석스님 12/12 16:01 '오라클 매출총이익률 같은 기본지표가 안 들어가 있음 … 나눠서 크로스 체크 … 코드로 자동화해서 누락이 생기지 않도록' — 레이더 회사 Yahoo 분기 손익·설비투자(공개 숫자, 키 없음) → coverage.py가 SEC·보도자료 빈칸을 메우고(출처 표시) 두 출처를 맞대 차이를 radar/coverage.json으로. 하루 두 번(07:15·19:45).",
+   "home_first": true,
+   "home_why": "12/19 석스님 \"이 컴이 켜져 있으면 서버 대용으로\"(B 3단계): 켜지는 창이면 집 PC가 먼저, 안 잡거나 실패하면 서버 — core/home/README.md"
   },
   {
    "name": "union-relay-find",

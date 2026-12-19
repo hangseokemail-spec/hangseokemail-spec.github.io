@@ -1,0 +1,12 @@
+# 집 PC venv에 까는 패키지 — home_first 작업이 쓰는 것만(서버 목록은 core/runner/requirements.txt)
+pandas
+numpy
+scipy
+scikit-learn
+lightgbm
+TA-Lib
+ta
+pandas-ta-classic
+requests
+yfinance>=0.2.50
+tzdata

@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""집 PC 3단계 — 서버 작업표(core/runner/jobs.json)의 home_first 작업을 집에서 먼저(core/home/README.md).
+
+start(cfg, st, me): worker.py가 바퀴마다 — 서버가 올린 표시 core/home/run/<작업>-<시각>.json(10분 안) 중 하나를 claim.py로 잡아 뒤에서 돌린다(한 번에 하나).
+run <일감 파일>   : 서버 runner.py run_job과 같은 차례 — 사본 최신으로 → skip_if → cmd → 커밋·푸시 → 표시 파일에 done·where. 안 되면 home_failed(서버가 다음 바퀴에 돈다).
+작업 사본은 seoks-hq/src/<저장소>@<갈래>, 캐시는 seoks-hq/cache, 비밀값은 seoks-hq/secrets.env(그 작업 env에 적힌 이름만 넘김 — 없으면 안 잡음).
+배포(deploy-site)는 여기 넣지 않는다 — 열쇠를 집 PC에 두지 않기로 함(12/19 11:15 전략실 공지)."""
+import datetime as dt, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import tasks as T  # noqa: E402 — push_files·jload·jdump·자리
+
+HUB, BASE, KST, NOWIN = T.HUB, T.BASE, T.KST, T.NOWIN
+WORK = os.path.join(BASE, 'runner')
+OWNER, HUB_REPO = 'hangseokemail-spec', 'hangseokemail-spec.github.io'
+AUTHOR = {'news-data': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com'), 'news': ('seoks-paper-bot', 'seoks-paper-bot@users.noreply.github.com')}
+NEVER = {'deploy-site'}
+FRESH_MIN = 10
+
+
+def now():
+    return dt.datetime.now(KST)
+
+
+def jobs():
+    return {j['name']: j for j in (T.jload(os.path.join(HUB, 'core', 'runner', 'jobs.json')) or {}).get('jobs', [])}
+
+
+def secrets(job):
+    """(그 작업 env에 적힌 값, 빠진 이름)."""
+    have = {}
+    try:
+        for line in open(os.path.join(BASE, 'secrets.env'), encoding='utf-8-sig'):
+            m = re.match(r'\s*(?:export\s+)?([A-Z][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$', line)
+            if m:
+                have[m[1]] = m[2].strip('"\'')
+    except OSError:
+        pass
+    want = list(job.get('env') or [])
+    return {k: have[k] for k in want + list(job.get('env_opt') or []) if have.get(k)}, [k for k in want if not have.get(k)]
+
+
+def start(cfg, st, me=T.ME):
+    a = T.jload(os.path.join(WORK, 'active.json'), {})
+    if a and time.time() - a.get('t', 0) < a.get('ttl_s', 3600):
+        st['runner'] = f"{a.get('key')} 도는 중"
+        return
+    J, st['runner'] = jobs(), '할 일 없음'
+    for p in sorted(glob.glob(os.path.join(HUB, 'core', 'home', 'run', '*.json'))):
+        mk = T.jload(p, {})
+        job = J.get(mk.get('job'))
+        try:
+            age = (now() - dt.datetime.fromisoformat(mk['at'])).total_seconds() / 60
+        except (KeyError, ValueError):
+            continue
+        if mk.get('done') or mk.get('home_failed') or not -2 < age < FRESH_MIN:
+            continue
+        if not job or not job.get('home_first') or job['name'] in NEVER or not re.fullmatch(re.escape(job['name']) + r'-\d{12}', os.path.basename(p)[:-5]):
+            continue
+        miss = secrets(job)[1]
+        if miss:
+            st['runner'] = f"skip-secret {job['name']}: {', '.join(miss)}"
+            continue
+        key, ttl = 'runner-' + os.path.basename(p)[:-5], int(job.get('timeout_min', 30)) + 15
+        r = subprocess.run([T.PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(ttl)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,
+                           env=dict(os.environ, PYTHONUTF8='1'))
+        if r.returncode:
+            continue
+        T.jdump({'key': key, 't': time.time(), 'ttl_s': ttl * 60}, os.path.join(WORK, 'active.json'))
+        jp = os.path.join(WORK, 'job.json')
+        T.jdump({'job': job, 'mark': mk, 'key': key, 'me': me, 'path': 'core/home/run/' + os.path.basename(p)}, jp)
+        subprocess.Popen([T.PY, os.path.abspath(__file__), 'run', jp], cwd=BASE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         close_fds=True, env=dict(os.environ, PYTHONUTF8='1'), **({'creationflags': NOWIN | 0x200} if os.name == 'nt' else {'start_new_session': True}))
+        st['runner'] = f'{key} 새로 잡음'
+        return
+
+
+# ───────────── 뒤에서 도는 몫 ─────────────
+def fwd(p):
+    return os.path.abspath(p).replace('\\', '/')      # 'C:/…' — Git Bash와 윈도우 파이썬이 둘 다 읽는 꼴
+
+
+def url(repo):
+    """허브 사본의 원격 주소에서 저장소 이름만 바꿈(집에 있는 깃 로그인을 그대로 씀)."""
+    u = T.g(HUB, 'remote', 'get-url', 'origin')[1].decode().strip()
+    return u if repo == HUB_REPO else re.sub(re.escape(HUB_REPO) + r'(\.git)?$', repo + '.git', u)
+
+
+def git(d, *a, timeout=1200):
+    rc, o, e = T.g(d, *a, timeout=timeout, env={'GIT_TERMINAL_PROMPT': '0'})
+    if rc:
+        raise RuntimeError(f'git {a[0]}: {T.tail(e)}')
+    return o.decode('utf-8', 'replace').strip()
+
+
+def repo(name, branch='main'):
+    d = os.path.join(BASE, 'src', f'{name}@{branch}')
+    if not os.path.isdir(os.path.join(d, '.git')):
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(os.path.dirname(d), exist_ok=True)
+        # input: 윈도우에서 만든 파일도 줄 끝을 LF로 올림
+        git(BASE, 'clone', '-q', '-c', 'core.autocrlf=input', '-c', 'core.longpaths=true', '--depth', '1', '-b', branch, url(name), d)
+        return d
+    for n in ('index.lock', 'shallow.lock', 'HEAD.lock'):
+        if os.path.exists(os.path.join(d, '.git', n)):
+            os.remove(os.path.join(d, '.git', n))
+    T.g(d, 'rebase', '--abort')
+    git(d, 'fetch', '-q', '--depth', '50', 'origin', branch)
+    git(d, 'reset', '-q', '--hard', 'FETCH_HEAD')
+    git(d, 'clean', '-qfd')
+    return d
+
+
+def link(src, dst):
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if os.name == 'nt':     # 관리자 권한이 필요 없는 폴더 연결
+        subprocess.run(['cmd', '/c', 'mklink', '/J', dst, src], capture_output=True, check=True, creationflags=NOWIN)
+    else:
+        os.symlink(src, dst)
+
+
+def pips():
+    """작업이 쓰는 패키지(core/home/requirements.txt) — 목록이 바뀌었을 때만."""
+    req = os.path.join(HERE, 'requirements.txt')
+    h, mark = hashlib.sha1(open(req, 'rb').read().replace(b'\r', b'')).hexdigest(), os.path.join(BASE, 'requirements.sha')
+    if os.path.exists(mark) and open(mark).read().strip() == h:
+        return
+    r = subprocess.run([T.PY, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-r', req], capture_output=True, timeout=1200, creationflags=NOWIN)
+    if r.returncode:
+        raise RuntimeError('패키지 설치 실패: ' + T.tail(r.stderr.decode('utf-8', 'replace')))
+    open(mark, 'w').write(h)
+
+
+def bash(script, cwd, env, timeout, log):
+    import worker
+    exe = worker.bash_path()
+    if not exe:
+        raise RuntimeError('Git Bash 없음')
+    p = subprocess.Popen([exe, '-c', script], cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, creationflags=NOWIN)
+    try:
+        return p.wait(timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == 'nt':
+            subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True, creationflags=NOWIN)
+        p.kill()
+        return 124
+
+
+def fill(t, ctx):
+    return re.sub(r'\{([a-z_]+)\}', lambda m: str(ctx.get(m[1], m[0])), t)
+
+
+def commit(d, spec, job, ctx, branch):
+    for p in spec.get('paths', ['.']):
+        T.g(d, 'add', '-A', '--', p)
+    if T.g(d, 'diff', '--cached', '--quiet')[0] == 0:
+        return False
+    n, e = job.get('author') or AUTHOR.get(os.path.basename(d).split('@')[0], (OWNER, f'{OWNER}@users.noreply.github.com'))
+    git(d, '-c', f'user.name={n}', '-c', f'user.email={e}', 'commit', '-q', '-m', fill(spec.get('message', '서버 작업 {name} {kst_date} {kst_hm}'), ctx) + '\n\n(집 PC core/home — 서버 작업표 그대로)')
+    why = ''
+    for i in range(5):
+        rc, _, why = T.g(d, '-c', f'user.name={n}', '-c', f'user.email={e}', 'pull', '-q', '--rebase', '--autostash', *(['-X', 'theirs'] if spec.get('theirs') else []), 'origin', branch)
+        if rc == 0:
+            rc, _, why = T.g(d, 'push', '-q', 'origin', f'HEAD:{branch}')
+            if rc == 0:
+                return True
+        else:
+            T.g(d, 'rebase', '--abort')
+        time.sleep(3 * (i + 1))
+    raise RuntimeError('올리기 실패: ' + T.tail(why))
+
+
+def do(job, mk, log):
+    """(상태 ok|skip, 올렸나)."""
+    import worker
+    pips()
+    t0, tmp = now(), tempfile.mkdtemp(prefix='seoks-run-')
+    utc = dt.datetime.now(dt.timezone.utc)
+    ctx = {'name': job['name'], 'kst_date': f'{t0:%Y-%m-%d}', 'kst_hm': f'{t0:%H:%M}', 'utc': f'{utc:%Y-%m-%dT%H:%MZ}', 'utc_date': f'{utc:%Y-%m-%d}', 'slot': mk.get('slot', ''), 'tmp': tmp}
+    links = {}
+    try:
+        branch = job.get('branch', 'main')
+        d = repo(job.get('repo', HUB_REPO), branch)
+        for c in job.get('checkouts', []):
+            cd, dst = repo(c['repo'], c.get('branch', 'main')), fill(c['link'], ctx)
+            link(cd, dst if os.path.isabs(dst) else os.path.join(d, dst))
+            links[c['link']] = (cd, c.get('branch', 'main'))
+        os.makedirs(os.path.join(BASE, 'cache'), exist_ok=True)
+        os.makedirs(os.path.join(WORK, 'root'), exist_ok=True)
+        keep = {k: v for k, v in worker.shim_env().items() if not re.search(r'KEY|TOKEN|SECRET|PASS|CRED', k, re.I)}
+        hub = d if job.get('repo', HUB_REPO) == HUB_REPO else repo(HUB_REPO)
+        env = dict(keep, **secrets(job)[0], LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC', CI='true', PYTHONUNBUFFERED='1', GIT_TERMINAL_PROMPT='0', RUNNER_HUB=fwd(hub),
+                   RUNNER_ROOT=fwd(os.path.join(WORK, 'root')), RUNNER_TMP=fwd(tmp), RUNNER_CACHE=fwd(os.path.join(BASE, 'cache')), RUNNER_WHY=mk.get('why', ''), RUNNER_SLOT=mk.get('slot', ''),
+                   RUNNER_DOW=str(t0.isoweekday()), RUNNER_CHANGED=' '.join(mk.get('changed') or []), RUNNER_LANE=job.get('lane', 'main'), RUNNER_JOB=job['name'], RUNNER_WHERE='home',
+                   **{k: str(v) for k, v in (job.get('vars') or {}).items()})
+        env.pop('TZ') if os.name == 'nt' else None      # 윈도우 파이썬은 TZ=UTC를 다르게 읽음 — 작업 코드는 모두 시간대를 적어 씀
+        cwd = os.path.join(d, job.get('cwd', ''))
+        if job.get('skip_if') and mk.get('why') in job.get('skip_on', ['cron', 'after', 'queue', 'once']) and bash(job['skip_if'], cwd, env, 90, log) == 0:
+            return 'skip', False
+        rc = bash('set -eo pipefail\n' + '\n'.join(job['cmd']) + '\n', cwd, env, int(job.get('timeout_min', 30)) * 60, log)
+        pushed = False
+        for spec in ([job['commit']] if isinstance(job.get('commit'), dict) else job.get('commit') or []):
+            if rc and not spec.get('always'):
+                continue
+            target, br = links[spec['checkout']] if spec.get('checkout') else (d, branch)
+            pushed = commit(target, spec, job, ctx, spec.get('branch', br)) or pushed
+        if rc:
+            raise RuntimeError(f'끝 코드 {rc}' + ('(시간 초과)' if rc == 124 else ''))
+        return 'ok', pushed
+    finally:
+        for k in links:      # 폴더 연결만 지움(안쪽은 그대로)
+            p = fill(k, ctx)
+            p = p if os.path.isabs(p) else os.path.join(d, p)
+            (os.rmdir if os.name == 'nt' else os.remove)(p) if os.path.lexists(p) else None
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_one(jp):
+    w = T.jload(jp)
+    job, mk, t0 = w['job'], dict(w['mark']), now()
+    lp = os.path.join(WORK, f"{job['name']}.log")
+    try:
+        try:
+            with open(lp, 'wb') as log:
+                status, pushed = do(job, mk, log)
+            mk.update(done=now().isoformat(timespec='seconds'), status=status, pushed=pushed)
+            msg = f"집 PC 작업: {job['name']} {'건너뜀(이미 됨)' if status == 'skip' else '끝'}"
+        except Exception as e:  # noqa: BLE001
+            tail = [l for l in open(lp, encoding='utf-8', errors='replace').read().splitlines() if l.strip()] if os.path.exists(lp) else []
+            mk['home_failed'] = f'{type(e).__name__}: {T.tail(str(e))}' + (' | ' + T.tail('\n'.join(tail), 3) if tail else '')
+            msg = f"집 PC 작업: {job['name']} 안 됨 → 서버로"
+        mk.update(where=w['me'], start=t0.isoformat(timespec='seconds'), sec=round((now() - t0).total_seconds()))
+        old = [f'core/home/run/{f}' for f in os.listdir(os.path.join(HUB, 'core', 'home', 'run')) if re.search(r'-(\d{8})\d{4}\.json$', f)
+               and re.search(r'-(\d{8})\d{4}\.json$', f)[1] < f'{t0 - dt.timedelta(days=3):%Y%m%d}']
+        ok = T.push_files({w['path']: json.dumps(mk, ensure_ascii=False, indent=1).encode()}, f'{msg} {now():%m/%d %H:%M}', drop=[f"core/claims/{w['key']}.json", *old])
+        with open(os.path.join(WORK, 'log.txt'), 'a', encoding='utf-8') as f:
+            f.write(f"{now():%m-%d %H:%M:%S} {msg} {mk['sec']}초 · 올리기 {ok} {mk.get('home_failed', '')}\n")
+    finally:
+        for p in (os.path.join(WORK, 'active.json'), jp):
+            if os.path.exists(p):
+                os.remove(p)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['run']:
+        run_one(sys.argv[2])

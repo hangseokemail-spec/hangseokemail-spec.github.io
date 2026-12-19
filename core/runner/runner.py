@@ -1494,6 +1494,56 @@ def runnable(j):
     return j.get('enabled', True) and j.get('cmd') and j.get('where', 'server') != 'cloud'
 
 
+# ───────────── 집 PC 먼저(작업표 home_first — core/home/README.md 3단계, 12/19 석스님 "이 컴이 켜져 있으면 서버 대용으로") ─────────────
+HOME_ASK_S = 100   # 깨우기 표시를 올린 뒤 집 선점을 기다리는 시간 — 이 사이 잠금도 자리도 쥐지 않는다
+
+
+def home_window(now):
+    """집 PC가 켜져 있을 만한 때인가(core/home/config.json runner·on_hours)."""
+    cfg = jload(root('hub', 'core', 'home', 'config.json')) or {}
+    if cfg.get('runner') is not True:
+        return False
+    return any(in_window(now, a, b) for a, b in (cfg.get('on_hours') or {}).get('weekend' if now.weekday() >= 5 else 'weekday', []))
+
+
+def home_key(name, stamp):
+    return f'runner-{name}-{stamp}'
+
+
+def home_ask(name, stamp, r):
+    """깨우기 표시 core/home/run/<작업>-<시각>.json 을 허브에 푸시(작업 폴더·저장소 잠금을 안 씀)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'core', 'home'))
+    import tasks as HT
+    body = {'job': name, 'why': r[0], 'slot': r[1].strftime('%H:%M') if r[1] else '', 'changed': r[2], 'at': now_kst().isoformat(timespec='seconds')}
+    return HT.push_files({f'core/home/run/{name}-{stamp}.json': json.dumps(body, ensure_ascii=False, indent=1).encode()}, f'집 PC 먼저: {name} {stamp}(서버)',
+                         url=repo_url(HUB_REPO), repo=root('repos', 'home-push.git'), tries=3)
+
+
+def home_check(job, js, now):
+    """집에 물어본 작업의 지금 — 'wait'(집이 도는 중·답 기다림) · 'done'(집에서 끝남, 기록 옮김) · 'back'(서버가 한다)."""
+    hr, name = js['home_run'], job['name']
+    mk = jload(root('hub', 'core', 'home', 'run', f"{name}-{hr['stamp']}.json")) or {}
+    if mk.get('done'):
+        js.pop('home_run')
+        js['last_end'], js['last_status'] = mk['done'], mk.get('status', 'ok')
+        js['last_ok'], js['last_ok_date'], js['last_ok_why'], js['fail_streak'] = mk['done'], hr['asked'][:10], hr['why'], 0
+        if mk.get('pushed'):
+            js['last_pushed'] = mk['done']
+        write_log({'job': name, 'lane': lane_of(job), 'why': hr['why'], 'slot': (hr.get('slot') or '')[11:16] or None, 'start': mk.get('start', hr['asked']), 'end': mk['done'],
+                   'sec': mk.get('sec'), 'status': mk.get('status', 'ok'), 'pushed': bool(mk.get('pushed')), 'seat': mk.get('where', 'home')})
+        return 'done'
+    c = jload(root('hub', 'core', 'claims', home_key(name, hr['stamp']) + '.json')) or {}
+    try:
+        held = str(c.get('by', '')).startswith('home') and dt.datetime.fromisoformat(c['until']) > now
+    except (KeyError, ValueError):
+        held = False
+    if not mk.get('home_failed') and (held or now < dt.datetime.fromisoformat(hr['asked']) + dt.timedelta(seconds=HOME_ASK_S)):
+        return 'wait'
+    js.pop('home_run')
+    js['pending'] = {'why': hr['why'], 'changed': hr.get('changed', []), 'at': now.isoformat(), 'home_tried': True, **({'slot': hr['slot']} if hr.get('slot') else {})}
+    return 'back'
+
+
 EVAL_SOFT = 120   # 한 번에 차례 보기(상태 잠금을 쥔 채)를 이만큼만 — 넘으면 남은 작업은 다음 차례에
 EVAL_HARD = 45    # 작업 하나의 차례 보기(감시 git 등) 한도 — 감시 하나마다 10초 더
 
@@ -1559,7 +1609,7 @@ def tick(lane):
                                 queue(n)
                                 say(f'깨우기 파일로 줄 세움: {n}')
                             kicks[n] = h
-                cands = []
+                cands, asks = [], []
                 since = dt.datetime.fromisoformat(sched[ev_key]) if sched.get(ev_key) else None
                 t_soft, names, full = time.time() + EVAL_SOFT, eval_order(jobs, sched.get('eval_next_light' if light else 'eval_next')), True
                 busy_light = None if light else passing()
@@ -1575,6 +1625,8 @@ def tick(lane):
                         say(f'차례 보기 {EVAL_SOFT}초 넘음 — {name}부터는 다음에')
                         break
                     js = sts[ln]['jobs'].setdefault(j['name'], {'init': now.isoformat(), 'last_slot': now.isoformat()})
+                    if js.get('home_run') and home_check(j, js, now) == 'wait':
+                        continue
                     snap = copy.deepcopy(js)
                     try:
                         with time_limit(EVAL_HARD + 10 * len(j.get('watch', [])), f'{name} 차례 보기'):
@@ -1616,6 +1668,20 @@ def tick(lane):
                         if first:
                             say(f'{"게임 시간" if game_time(now) else "막는 시간"} — {j["name"]}은 {hu:%H:%M} 뒤로 미룸')
                         continue
+                    if j.get('home_first') and not (js.get('pending') or {}).get('home_tried') and home_window(now):
+                        stamp = now.strftime('%Y%m%d%H%M')
+                        js['home_run'] = {'stamp': stamp, 'why': r[0], 'slot': r[1].isoformat() if r[1] else None, 'changed': r[2], 'asked': now.isoformat()}
+                        js['last_start'] = now.isoformat()
+                        js.pop('pending', None)
+                        if r[1]:
+                            js['last_slot'] = r[1].isoformat()
+                        if r[0] == 'queue':
+                            try:
+                                os.remove(root('state', 'queue', j['name']))
+                            except OSError:
+                                pass
+                        asks.append((j['name'], stamp, r))
+                        continue
                     cands.append((morning_rank(now, j['name']), 0 if r[0] != 'cron' else 1, -j.get('priority', 0),
                                   r[1].isoformat() if r[1] else '', j['name'], r))
                 if full:
@@ -1636,6 +1702,12 @@ def tick(lane):
                 jdump(sched, root('state', 'sched.json'))
             finally:
                 sl.release()
+            for a in asks:   # 잠금을 놓은 뒤에 — 못 올려도 HOME_ASK_S 뒤 서버가 그대로 돈다
+                try:
+                    with time_limit(90, '집 PC 깨우기'):
+                        say(f'집 PC 먼저: {a[0]} — 표시 올림 {home_ask(*a)}')
+                except (Exception, TickTimeout) as e:
+                    say('집 PC 깨우기 실패(서버가 돎)', a[0], mask(str(e)))
             if not pick:
                 break
             ln, job, why, slot, changed, lk, t0 = pick
@@ -1700,7 +1772,7 @@ def cmd_dry():
         print(f"  {lane:12s} {j['name']:24s} 다음 {nx:32s} {' '.join(trig):28s}"
               f"{' 지금 차례' if now_due else ''}{' 빠진 비밀값: ' + ','.join(miss) if miss else ''}"
               f"{' 마지막 ' + st.get('last_status', '') if st.get('last_status') else ''}"
-              f"{' 무거움' if j.get('heavy') else ''}{' 작은자리' if is_light(j) else ''}{' 예상 ' + str(j['mem_mb']) + 'MB' if j.get('mem_mb') else ''}{' 메모리 ' + str(st['mem']) if st.get('mem') else ''}"
+              f"{(' 집 먼저(' + ('지금 창 안 — 100초 기다림' if home_window(now) else '창 밖 — 바로') + ')') if j.get('home_first') else ''}{' 무거움' if j.get('heavy') else ''}{' 작은자리' if is_light(j) else ''}{' 예상 ' + str(j['mem_mb']) + 'MB' if j.get('mem_mb') else ''}{' 메모리 ' + str(st['mem']) if st.get('mem') else ''}"
               f"{' 미룸→' + st['pending']['not_before'][11:16] if (st.get('pending') or {}).get('not_before') else ''}")
 
 

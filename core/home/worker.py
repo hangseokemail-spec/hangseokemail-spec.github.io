@@ -8,7 +8,7 @@ seoks-hq/launch.py(허브 밖, 고정)가 30초마다 허브를 최신으로 맞
   2) GPT·제미나이 일감(core/agents/tasks/req): core/home/tasks.py — 선점하고 뒤에서 돌림(2단계, config.json tasks).
   3) 진단: seoks-hq/diag.json(로컬), 하루 한 번 허브 core/ops/home_worker.json(사양·도구 버전만 — 값·비밀 없음).
 상태는 seoks-hq/status.json. 설정 core/home/config.json."""
-import ctypes, datetime as dt, glob, json, os, platform, shutil, socket, subprocess, sys
+import ctypes, datetime as dt, glob, json, os, platform, shutil, socket, subprocess, sys, time, urllib.request
 
 KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -165,6 +165,20 @@ def heavy(cfg, st):
         return   # 한 바퀴에 한 건 — 다음 바퀴에 허브를 새로 받고 이어 감
 
 
+def beat(st):
+    """작업실 화면에 '집 PC 켜짐' — 5분에 한 번만, 실패해도 그만(서버는 이 값을 판단에 쓰지 않음)."""
+    p = os.path.join(BASE, 'beat.stamp')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 300:
+        return
+    open(p, 'w').close()
+    busy = [x for x in (st.get('tasks', ''), st.get('runner', '')) if x and '없음' not in x and '도는 중 0' not in x]
+    try:
+        body = json.dumps({'who': 'home', 'phase': 'doing', 'project': '집 PC 일꾼', 'text': '일하는 중' if busy else '대기'}).encode()
+        urllib.request.urlopen(urllib.request.Request('https://seoks.app/api/workroom/beat', body, {'content-type': 'application/json'}), timeout=8).read()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def save(st):
     st['at'] = now().isoformat(timespec='seconds')
     json.dump(st, open(os.path.join(BASE, 'status.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -184,6 +198,13 @@ def main():
                 tasks.start(cfg, st, ME)
             except Exception as e:  # noqa: BLE001
                 st['tasks'] = f'{type(e).__name__}: {str(e)[:300]}'
+        if cfg.get('runner'):    # 3단계 — 서버 작업 중 home_first(뒤에서 돌림)
+            try:
+                import runjobs
+                runjobs.start(cfg, st, ME)
+            except Exception as e:  # noqa: BLE001
+                st['runner'] = f'{type(e).__name__}: {str(e)[:300]}'
+        beat(st)
         if cfg.get('heavy'):
             heavy(cfg, st)
         st.setdefault('heavy', '할 일 없음' if cfg.get('heavy') else '꺼짐')
