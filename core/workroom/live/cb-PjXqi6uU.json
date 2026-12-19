@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T07:39:41+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — AI 연결 B 상설 — 지침·예약 지시문 준비, 첫 점검 배포 정상",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "PjXqi6uU",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
