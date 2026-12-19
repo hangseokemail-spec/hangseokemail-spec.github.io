@@ -159,6 +159,33 @@ def file_sha(rel):
         return None
 
 
+def fill_toks(doc, asof):
+    """12/20 07:51 석스님 "이미 있는거에서 가져와야지" — nums 칸에 tok(⟦⟧ 안 글: 풀 계열·card:·radar:)이 있으면 잠금 때 numfill이 값을 채운다.
+    사람이 적은 v·d는 tok 값으로 덮고(라벨은 둠), 못 채우면 tok_err를 달아 관문(gate_v3 ③숫자)이 막는다. → (채움 수, 못 채움 수)"""
+    nums = doc.get('nums') if isinstance(doc.get('nums'), dict) else {}
+    if not any(isinstance(x, dict) and x.get('tok') for x in nums.values()):
+        return 0, 0
+    sys.path.insert(0, HERE)
+    import numfill as NF
+    ok = bad = 0
+    live = NF.pool_here()
+    for k, x in nums.items():
+        if not (isinstance(x, dict) and x.get('tok')):
+            continue
+        tok = str(x['tok']).strip('⟦⟧').strip()
+        if not live and not tok.startswith('radar:'):
+            continue   # 풀 계열은 풀이 있는 서버에서만 다시 잼(클라우드 시험·리허설은 적힌 값 그대로)
+        n, err = NF.resolve(tok, asof)
+        if err:
+            x['tok_err'] = err
+            bad += 1
+            continue
+        x.pop('tok_err', None)
+        x.update({kk: n.get(kk) for kk in ('v', 'unit', 'asof', 'src', 'd') if n.get(kk) is not None})
+        ok += 1
+    return ok, bad
+
+
 def cmd_lock(A):
     sat, reh, wr, asof, now = judge(A)
     locked = os.path.join(ROOT, wr, 'locked.json') if reh else os.path.join(ROOT, 'core', 'seokonomy', 'locked', f'{sat}.json')
@@ -183,6 +210,12 @@ def cmd_lock(A):
     if isinstance(doc['issue'], str):
         m = re.search(r'\d+', doc['issue'])
         doc['issue'] = int(m.group(0)) if m else issue_no(sat)
+    try:
+        nt = fill_toks(doc, doc['asof'])
+        if nt != (0, 0):
+            print(f'숫자 토큰 채움 {nt[0]} · 못 채움 {nt[1]}')
+    except Exception as e:  # noqa: BLE001 — 못 채우면 tok_err 없이 넘어가니 관문이 손 숫자로 셈
+        print(f'숫자 토큰 채우기 못 돎 {type(e).__name__}: {e}'[:200])
     res = check(doc, 'lock', doc['asof'])
     hard = [e for e in res['errors'] if e.startswith(HARD)]
     res['ok'] = not hard

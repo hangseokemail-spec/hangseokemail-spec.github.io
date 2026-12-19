@@ -324,8 +324,19 @@ def check_numbers(doc, r):
             r.add('note', '③숫자', f"{x.get('tok')} {x.get('path')}", f"numlink 경고 {x.get('rule')}: {x.get('why')}"[:240])
     except Exception as e:  # noqa: BLE001 — 검사가 못 돌면 막는다
         r.add('fail', '③숫자', 'numlink_check', f'못 돎 {type(e).__name__}: {e}'[:200])
+    # 손 숫자(12/20 07:51 석스님): 쓰인 칸 가운데 tok(풀·card:·radar:)이 없는 것 — 지금은 경고, token_rule.json strict_from 판부터 실패
+    terr = sorted(k for k in used if k in nums and isinstance(nums[k], dict) and nums[k].get('tok_err'))
+    for k in terr:
+        r.add('fail', '③숫자', k, f"토큰을 못 채움: {nums[k].get('tok')} — {nums[k]['tok_err']}"[:240])
+    hand = sorted(k for k in used if k in nums and not (isinstance(nums[k], dict) and nums[k].get('tok')))
+    if hand:
+        rule = jload(os.path.join(ROOT, 'core', 'seokonomy', 'token_rule.json'), {}) or {}
+        sf, day = rule.get('strict_from'), str(doc.get('date') or '')[:10]
+        lvl = 'fail' if sf and day and day >= sf else 'warn'
+        r.add(lvl, '③숫자', 'nums', f"손 숫자(tok 없음) {len(hand)}/{len(used)}칸: {', '.join(hand[:8])} — 풀·카드 토큰으로, 없으면 먼저 공동 풀에"
+              + ('' if lvl == 'fail' else ' (경고 — token_rule.json strict_from부터 실패)'))
     r.stats['numbers'] = {'places': sum(used.values()), 'keys': len(used), 'nums': len(nums), 'undefined': len(undefined),
-                          'numlink_fail': nf, 'numlink_warn': nw}
+                          'numlink_fail': nf, 'numlink_warn': nw, 'hand': len(hand), 'tok_err': len(terr)}
 
 
 # ④ keep

@@ -5,6 +5,9 @@ AI는 숫자를 치지 않는다. 글에는 토큰만 쓴다:
     ⟦series|measure|fmt⟧     예 ⟦spx|d1|pct1⟧ · ⟦px:MU|last|usd⟧ · ⟦us10y|d1|bp⟧ · ⟦json:us_vol#move|last|num1⟧
     ⟦card:<event_id>#N⟧ · ⟦card:<event_id>|nN|fmt⟧ · ⟦card:<event_id>|target_chg_pct|pct1⟧
                              소화 카드 nums의 N번째(1부터, 원문 숫자 그대로) 또는 report{} 칸
+    ⟦radar:<티커>|<칸>|fmt⟧ · ⟦radar:<티커>@<콜 날짜>|<칸>|fmt⟧
+                             실적 레이더 넘김 묶음(radar/handoff.json) 숫자 — 칸 revenue(백만 달러)·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess
+                             (12/20 석스님 "이미 있는거에서 가져와야지" — 실적 숫자는 레이더 값을 부름, 손으로 다시 적지 않음)
     (⟦model:…⟧ 계열은 2026-12-08 석스님 '모델 셋 폐지'로 없앰 — 만나면 '모델 셋 폐지(12/8)'로 거절)
 08:20 잠금 때 fill()이 토큰을 {{n1}}·{{n2}}…로 바꾸고 doc['nums']['n1'] = {v, unit, asof, src, d(표시 문자열), fmt, tok, stale}를 채운다.
 화면은 {{nN}} 자리에 nums.nN.d(없으면 v+unit)를 넣는다. 못 찾은 토큰은 '[숫자 빠짐]'으로 바꾸고 errors에 남긴다(지어내지 않음).
@@ -365,6 +368,58 @@ def resolve_card(body, idx):
     return {'v': v, 'unit': u, 'asof': d, 'src': src, 'label': what, 'd': text, 'fmt': fmt or None}, None
 
 
+# ── 실적 레이더 숫자(radar/handoff.json) ──
+RADAR_PATH = os.path.join(HUB, 'radar', 'handoff.json')
+RADAR_NUM = {'revenue': ('numbers', '백만 달러'), 'rev_yoy': ('numbers', '%'), 'rev_yoy_prev': ('numbers', '%'), 'gm': ('numbers', '%'),
+             'op_margin': ('numbers', '%'), 'eps': ('numbers', '달러'), 'd1': ('reaction', '%'), 'd5': ('reaction', '%'), 'd1_excess': ('reaction', '%')}
+_RADAR = {}
+
+
+def radar_items(path=None):
+    path = path or RADAR_PATH
+    if path not in _RADAR:
+        try:
+            _RADAR[path] = (json.load(open(path, encoding='utf-8')) or {}).get('items') or []
+        except (OSError, ValueError):
+            _RADAR[path] = []
+    return _RADAR[path]
+
+
+def _radar_pick(head, path=None):
+    t, _, day = head.partition('@')
+    its = [x for x in radar_items(path) if x.get('t') == t.strip().upper() and (not day or x.get('call_date') == day.strip())]
+    return max(its, key=lambda x: x.get('call_date') or '') if its else None
+
+
+def resolve_radar(body, asof=None, path=None):
+    """radar:<티커>[@콜 날짜]|<칸>|fmt → num. 콜 날짜가 asof 뒤면 거절(미래 값 안 새게)."""
+    parts = [x.strip() for x in body[len('radar:'):].split('|')]
+    if len(parts) < 2 or not parts[0] or parts[1] not in RADAR_NUM:
+        return None, f"레이더 토큰 모양 ⟦radar:<티커>|<칸>|fmt⟧ — 칸은 {'·'.join(RADAR_NUM)}"
+    head, field, fmt = parts[0], parts[1], (parts[2] if len(parts) > 2 else 'num1')
+    if fmt not in FMTS or fmt == 'date':
+        return None, f'모르는 fmt {fmt}'
+    it = _radar_pick(head, path)
+    if not it:
+        return None, f'레이더 카드 없음 {head}'
+    if asof and str(it.get('call_date') or '') > asof:
+        return None, f"레이더 카드 {head} 콜 날짜 {it.get('call_date')}가 기준일 {asof} 뒤"
+    box, unit = RADAR_NUM[field]
+    v = (it.get(box) or {}).get(field)
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return None, f'레이더 값 {head}.{field} 비었음'
+    d = (it.get('numbers') or {}).get('period_end') if box == 'numbers' else it.get('call_date')
+    if fmt in ('pct1', 'pct2'):
+        nd = 1 if fmt == 'pct1' else 2
+        text, shown, unit = f'{"+" if v > 0 else ""}{v:.{nd}f}%', round(v, nd), '%'
+    else:
+        nd = {'num0': 0, 'num1': 1, 'num2': 2, 'usd': 2, 'krw': 1, 'bp': 0}.get(fmt, 1)
+        shown = round(v, nd)
+        text = f'{v:,.{nd}f}' + ('%' if unit == '%' else '')
+    return {'v': shown, 'unit': unit, 'asof': d, 'src': f"실적 레이더 {it.get('ko') or it.get('t')} {it.get('period') or ''}".strip(),
+            'label': f"{it.get('t')} {field}", 'd': text, 'fmt': fmt, 'call_date': it.get('call_date')}, None
+
+
 # ── 토큰 하나 ──
 def resolve(tok_body, asof, idx=None):
     """→ (num 또는 None, err)"""
@@ -373,6 +428,8 @@ def resolve(tok_body, asof, idx=None):
         return None, '빈 토큰'
     if body.startswith('card:'):
         return resolve_card(body, idx or {})
+    if body.startswith('radar:'):
+        return resolve_radar(body, asof)
     if body.startswith('model:'):
         return None, MODEL_GONE
     parts = [p.strip() for p in body.split('|')]
@@ -458,6 +515,8 @@ def lint_token(body):
         head = parts[0]
         ok = ('#' in head and len(parts) == 1) or (len(parts) >= 2 and parts[1].strip())
         return None if ok and head.strip('#') else '카드 토큰 모양 ⟦card:<id>#N⟧ 또는 ⟦card:<id>|nN|fmt⟧'
+    if body.startswith('radar:'):
+        return resolve_radar(body)[1]   # 허브 파일이라 클라우드에서도 실제로 풀어 봄
     parts = [x.strip() for x in body.split('|')]
     if body.startswith('model:'):
         return MODEL_GONE
@@ -529,7 +588,7 @@ def attach_moves(nums, asof):
         if not isinstance(n, dict) or n.get('mv'):
             continue
         parts = [p.strip() for p in str(n.get('tok') or '').split('|')]
-        if len(parts) < 2 or parts[0].startswith(('card:', 'model:')) or parts[1] not in MEASURES or parts[1] in ('date', 'pctile1y'):
+        if len(parts) < 2 or parts[0].startswith(('card:', 'model:', 'radar:')) or parts[1] not in MEASURES or parts[1] in ('date', 'pctile1y'):
             continue
         try:
             spec = spec_of(parts[0])
@@ -770,6 +829,15 @@ def selftest():
     assert bare_numbers('S&P 500이 6,870선, VIX 25, 200일선과 10년물, HBM3E 12단, GPT-5, 3nm, 13F, Q3, 1H26') == ['6,870', '25']
     assert bare_numbers('나스닥100과 러셀2000, 12월 4일, 2026년 3분기, 9시, 3번째, "Project 2025", 삼성전자(005930)') == []
     assert bare_numbers('금리가 0.25%p 내렸고 3만 명이 늘었다, 4.5') == ['0.25%p', '3만', '4.5']
+    rp = os.path.join(tmp, 'handoff.json')
+    json.dump({'items': [{'t': 'MU', 'ko': '마이크론', 'call_date': '2026-12-17', 'period': 'FY2027 1분기',
+                          'numbers': {'revenue': 63613.0, 'rev_yoy': 366.3, 'gm': 86.7, 'period_end': '2026-12-03'}, 'reaction': {'d1': -6.2}}]}, open(rp, 'w'))
+    rn, re_ = resolve_radar('radar:MU|rev_yoy|pct1', '2026-12-19', rp)
+    assert not re_ and rn['d'] == '+366.3%' and rn['asof'] == '2026-12-03' and '마이크론' in rn['src'], (rn, re_)
+    assert resolve_radar('radar:MU|revenue|num0', '2026-12-19', rp)[0]['d'] == '63,613'
+    assert resolve_radar('radar:MU|d1|pct1', '2026-12-19', rp)[0]['asof'] == '2026-12-17'
+    assert '뒤' in resolve_radar('radar:MU|gm|pct1', '2026-12-10', rp)[1]          # 미래 값 거절
+    assert resolve_radar('radar:MU|bogus|pct1', None, rp)[1] and resolve_radar('radar:ZZ|gm|pct1', None, rp)[1]
     print('numfill selftest 통과 —', tmp)
 
 

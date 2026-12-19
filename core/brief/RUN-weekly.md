@@ -32,6 +32,8 @@ python3 core/tools/claim.py take seokonomy-make-<토> --by "<예약 이름>" --t
 | **특집(석스님 지정)** | 허브 `core/seokonomy/week/<토>-ask.json`(전략실이 석스님 지시로 미리 쓴 `ask` 탭 — SPEC 3-8) | 없으면 건너뜀. 있으면 정규 탭과 **따로** 붙이고(2절 5번), 정규 탭 주제는 평소대로 고르되 특집과 같은 주제는 고르지 않는다(12/18 석스님, FEEDBACK 21번) |
 | 장부 | `core/seokonomy/questions.jsonl`·`principles.json`·`map.json`·`score/ledger.jsonl`·`select.json` | — |
 
+**숫자 토큰(12/20 07:51 석스님 "이미 있는거에서 가져와야지")**: `nums` 칸마다 `tok`을 단다 — 매크로·시세는 풀 계열(`spx|d5|pct1`·`fred:…`), 실적 숫자는 실적 레이더 `radar:<티커>|<칸>|fmt`(칸 revenue·rev_yoy·rev_yoy_prev·gm·op_margin·eps·d1·d5·d1_excess, 수준 값은 num1), 리포트·소화 카드는 `card:<id>|nN`. 잠금 때 `weekly.py` fill_toks가 numfill로 값을 채운다(사람이 적은 v·d는 덮음). 풀·카드에 없는 숫자는 원고에 손으로 적지 말고 먼저 공동 풀에 넣는 수집 일감으로(전략실 `core/signal/hq/inbox/`). `tok` 없는 칸은 관문 gate_v3 ③숫자가 '손 숫자'로 세고 `core/seokonomy/token_rule.json` strict_from 판부터 막는다.
+
 원문은 깊이석만 확인한다(실적 설명회 녹취·분기 보고서·공시, 3~5회). 원장·유료·글로벌 리서치는 숫자와 우리 말 요지만, 출처는 회사·날짜만.
 
 ## 2. 1차 차례 (토 08:35 → 11:00, 계정 B ④)
