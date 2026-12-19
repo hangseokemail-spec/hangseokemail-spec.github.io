@@ -63,8 +63,9 @@ def start(cfg, st, me=ME):
     items = [(run.req_age(r['id']), r, w) for r, w in run.todo() if run.home_ok(r, w)]
     fresh = [x for x in items if x[0] <= run.HOME_PICK_S]
     late = [x for x in reversed(items) if x[0] >= run.HOME_LATE_S]     # 서버는 앞에서부터 하므로 뒤에서부터
-    for _, req, who in fresh + late:
-        if len(act) >= int(cfg.get('tasks_max', MAX_RUN)):
+    cap = int(cfg.get('tasks_max', MAX_RUN))
+    for age, req, who in fresh + late:
+        if len(act) >= (cap if age <= run.HOME_PICK_S else max(1, cap - 1)):   # 밀린 것은 한 자리 남김 — 새 일감이 35초 안에 잡히게
             break
         rid, key = req['id'], run.home_key(req['id'], who)
         if key in act or run.home_claimed(req, who):

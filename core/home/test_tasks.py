@@ -122,7 +122,7 @@ print(json.dumps({'status': 'SUCCESS', 'response': json.dumps({'len': len(p), 't
             "t1=R.jfrom(open('core/agents/tasks/req/t1-집시험.json',encoding='utf-8').read()); print(R.home_took(r,'gpt'), R.home_took(t1,'gemini'))")
     ok(sh(sys.executable, '-c', code, cwd=srv, env=dict(env, RUNNER_JOB='agent-tasks')).split() == ['False', 'True'], '이미 끝낸 것은 서버가 안 함')
     o = sh(sys.executable, '-c', "import sys; sys.path.insert(0,'core/home'); import tasks; tasks.jdump({}, tasks.os.path.join(tasks.WORK,'cool.json')); st={}; tasks.start({}, st, 'home-test'); print(st)", cwd=hub, env=dict(env, FAKE_S='2'))
-    ok('t0-오래된것.gpt' in o, '밀린 것 비움: ' + o)
+    ok('t0-오래된것.gpt' in o and '도는 중 1' in o, '밀린 것 비움: ' + o)
     ok(sh(sys.executable, '-c', code, cwd=srv, env=dict(env, RUNNER_JOB='agent-tasks')).split()[0] == 'True', '집이 잡은 것은 서버가 안 함')
     code = ("import sys, time; sys.path.insert(0,'core/agents/tasks'); import run as R; time.sleep(6); r={'id':'t0-오래된것','want':'json'};"
             "R.write_result(r,'gpt',{'data':{'srv':1},'model':'s'},R.now()); R.write_result({'id':'srv-만','want':'json'},'gpt',{'data':1,'model':'s'},R.now()); R.push_now('서버 결과')")
