@@ -1,0 +1,72 @@
+{
+ "id": "20261219-132232-so-code",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261219-132232-so-code",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "both:gpt+gemini",
+ "seat": "gpt",
+ "started": "2026-12-19T13:22:52+09:00",
+ "finished": "2026-12-19T13:23:17+09:00",
+ "where": "home-desktop-knu9eat",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "지표 내보내기의 실패 은폐와 EPS 변화율의 음수 처리에서 실제 오판 가능성이 있다. 공개 원천 허용 범위와 과거 판정의 시점 일치도 확인이 필요하다.",
+  "items": [
+   {
+    "where": "core/fresh/series_latest.py build()의 last_row 예외 처리 및 core/runner/jobs.json core-fresh",
+    "issue": "CSV 읽기 오류를 모두 결측으로 처리하고 새 파일을 발행한다. 권한 문제나 장부 손상으로 전 지표를 읽지 못해도 기존 정상 파일이 빈 결과로 덮이고 made는 오늘로 갱신된다. 명령 끝의 || true는 내보내기 자체의 실패까지 작업 성공으로 처리한다.",
+    "suggest": "정상 결측과 읽기 예외를 구분해 오류 지표 ID와 예외 종류를 기록한다. 전부 실패하거나 유효 지표가 0개이면 기존 파일을 유지하고 실패를 별도로 알린다. core-fresh를 계속 실행해야 한다면 || true 대신 실패 경고를 남기는 처리로 바꾼다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/seokonomy/tools/next_scan.py Inputs.est_chg()",
+    "issue": "30일 전 EPS가 음수이면 변화 방향이 뒤집힌다. -2에서 -1로 개선되면 -50%로 계산돼 탈락하고, -1에서 -2로 악화되면 +100%로 통과할 수 있다.",
+    "suggest": "개선 방향을 측정하려면 (c-p)/abs(p)를 사용하거나 음수 기준값은 별도 판정한다. 적자 축소·확대·흑자 전환 사례를 회귀 시험에 추가한다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/fresh/series_latest.py build()의 PUBLIC_SRC 검사",
+    "issue": "공개 원천만 내보낸다는 설명과 달리 yf_est:와 treasury:는 ledger.PUBLIC_SRC에 없어도 통과한다. 중앙 허용 목록에서 원천을 제외해도 이 경로로는 계속 커밋될 수 있다.",
+    "suggest": "허용 여부를 ledger.PUBLIC_SRC 한 곳에서 관리한다. 두 원천의 공개가 승인된 경우 중앙 목록에 반영하고 여기의 별도 예외는 제거한다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/fresh/series_latest.py last_row() 및 main()의 json.dump",
+    "issue": "float('NaN')과 float('Infinity')는 예외 없이 변환된다. 기본 json.dump는 이를 비표준 JSON 토큰으로 기록하므로 지표 하나의 이상값 때문에 엄격한 JSON 파서에서 파일 전체를 읽지 못할 수 있다.",
+    "suggest": "지표 값과 종가에 math.isfinite 검사를 적용하고 비유한 값은 결측으로 기록한다. json.dump에 allow_nan=False를 지정해 발행 전에 검출한다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/seokonomy/tools/next_scan.py evaluate()의 vchg·vmed·val_drop",
+    "issue": "실적 방향에는 MIN_EST=3을 적용하지만 새 탈락 조건에는 유효 변화율 표본 수 제한이 없다. 상향·하향 자료가 여러 회사에 있어도 eps_trend가 한 곳에만 있으면 그 회사 하나의 변화율로 업종 전체가 탈락한다.",
+    "suggest": "len(vchg)가 최소 표본 수에 미달하면 탈락 판정을 보류하고 표본 부족을 표시한다. 유효 표본 0·1·2·3개 사례를 시험한다.",
+    "severity": "mid",
+    "confidence": 94
+   },
+   {
+    "where": "core/seokonomy/tools/next_scan.py Inputs.__init__()의 est_age 검사 및 evaluate()의 est_chg 사용",
+    "issue": "--lag 사용 시 신선도 검사를 생략하면서 새 탈락 판정에는 현재 self.est의 current와 30daysAgo를 그대로 쓴다. 과거 판을 재현할 때 당시 알 수 없던 추정값이 결과에 반영될 수 있다.",
+    "suggest": "과거 기준일 이하의 추정 스냅샷을 선택하고, 해당 스냅샷이 없으면 변화율 판정을 보류한다. 동일한 과거 판이 최신 추정 파일 교체 후에도 같은 결과를 내는지 시험한다.",
+    "severity": "mid",
+    "confidence": 85
+   },
+   {
+    "where": "core/fresh/series_latest.py build()의 series 폴더 검사",
+    "issue": "서버 여부를 CSV 파일 하나의 존재로 판단한다. LEDGER.md에 명시된 클라우드 시험용 저장소에 CSV가 하나라도 있으면 서버 밖에서도 시험 데이터로 기존 허브 파일을 덮어쓸 수 있다.",
+    "suggest": "실제 발행 시 서버 자료 경로가 명시적으로 설정됐는지 확인하고 기본 시험용 저장소에서는 쓰기를 차단한다. 시험은 임시 출력 경로나 --check로 분리한다.",
+    "severity": "mid",
+    "confidence": 96
+   }
+  ]
+ }
+}
