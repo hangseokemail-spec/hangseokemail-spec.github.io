@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T23:12:19+09:00",
+ "updated": "2026-12-19T23:13:58+09:00",
  "letters": {
-  "core/b/inbox/20261219-2014-작업실점검-묵은줄.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T20:15:12+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk66o5JmUWytvA5YVw7"
-  },
-  "core/b/inbox/20261219-2025-작업실점검-아스트라반영.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T20:19:03+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6KssNxLxEKc5UaWsu"
-  },
   "core/signal/hq/inbox/20261219-2021-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -499,6 +487,20 @@
    "app": "b",
    "status": "deferred",
    "at": "2026-12-19T23:12:19+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 24"
+  },
+  "core/signal/hq/inbox/20261219-2311-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T23:13:58+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/b/inbox/20261219-2315-ANT-나스닥100편입-락업효과.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:13:58+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 24"
   }
