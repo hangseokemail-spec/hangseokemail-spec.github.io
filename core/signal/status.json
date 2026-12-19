@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:31:15+09:00",
+ "updated": "2026-12-19T16:33:43+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261219-1030-hq-배포-복구.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
   "core/signal/workroom/inbox/20261219-1315-hq-회신-집PC-BEAT_IDS.md": {
    "app": "workroom",
    "status": "next-regular",
@@ -424,6 +419,12 @@
    "status": "fired",
    "at": "2026-12-19T16:27:44+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7nCvdA7xMzY5RfuAE"
+  },
+  "core/b/inbox/20261219-1645-TOP100-레이더-전부갱신.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T16:33:43+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7iGo1Evmb7HMESKTb"
   }
  }
 }
