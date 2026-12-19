@@ -179,10 +179,11 @@ def _base(tk, e, home, ko):
             'sector_ko': None, 'next_date': None, 'group': e.get('group'), 'status': 'pending', **({'also': e['also']} if e.get('also') else {})}
 
 
-def apply(out, hub=None, cc=None, add_missing=True):
+def apply(out, hub=None, cc=None, add_missing=True, ledger=None):
     """radar.json(비공개·공개 어느 쪽이든)에서 어닝콜 카드가 없는 회사를 코드 카드로. 바꾼 회사 수를 돌려준다."""
     import v2_build as V
-    from build import load_px, reaction
+    from build import load_px, reaction, session_of
+    from rules import QWIN
     hub = hub or HUB
     cc = cc if cc is not None else (jl(OUT, {}) or {})
     by = cc.get('by') or {}
@@ -215,10 +216,20 @@ def apply(out, hub=None, cc=None, add_missing=True):
             co['pending_why'] = f"SEC 숫자 표의 마지막 분기가 {q['end']}에 멈춰 있다 — 최신 분기는 어닝콜 카드로 채운다"
             continue
         cd = x.get('release')
-        late = cd if cd and (D.date.fromisoformat(cd) - D.date.fromisoformat(q['end'])).days > 100 else None
-        if not cd or not (0 <= (D.date.fromisoformat(cd) - D.date.fromisoformat(q['end'])).days <= 100):
+        # 그 8-K가 이 분기 것인가: 분기 말 뒤 QWIN일 안이고, 이 분기 10-Q/10-K 접수일(+3일)보다 늦지 않아야 한다
+        # (12/20 P0 분기 오결합 — 100일 창만 보면 다음 분기 실적 8-K가 옛 분기 숫자·주가 반응에 붙을 수 있었음)
+        gap = (D.date.fromisoformat(cd) - D.date.fromisoformat(q['end'])).days if cd else None
+        after_filed = bool(cd and q.get('filed') and (D.date.fromisoformat(cd) - D.date.fromisoformat(q['filed'])).days > 3)
+        same_q = gap is not None and 0 <= gap <= QWIN and not after_filed
+        late = cd if cd and not same_q and gap is not None and gap > 0 else None
+        if not same_q:
             cd = q.get('filed')  # 실적 8-K가 그 분기와 안 맞으면 10-Q/10-K 접수일
         if not cd or cd > asof:
+            continue
+        if not ledger and co.get('card') == 'code' and co.get('period_end') == q['end'] and co.get('call_date') == cd:
+            # 장부 없이 도는 길(서버 radar-code-cards의 patch_public)에서 같은 분기·같은 발표일 카드는 그대로 둔다.
+            # 12/20: 여기서 SEC 숫자만으로 다시 만들면 정식 빌드가 채운 보도자료 EPS·Yahoo 메움·원문 대조 값이 매일 낮에 지워졌다(23곳) — 새 분기 카드만 만들고 나머지는 radar-rebuild 몫
+            n_code += 1
             continue
         nums = {tk: {'quarters': qs}}
         n = V.numbers_from(tk, cd, nums, None, None)
@@ -234,13 +245,17 @@ def apply(out, hub=None, cc=None, add_missing=True):
             v['note'] += f' · {late[5:7].lstrip("0")}/{late[8:].lstrip("0")} 발표한 분기 숫자는 SEC 표에 아직 없다(10-Q 반영 전이거나 태그가 다름)'
         rx = None
         try:
-            rx = reaction(hub, tk, cd, spy)
+            prx = co.get('reaction') or {}
+            if not same_q:   # 접수일로 대신 잡은 날은 발표 시각을 알 수 없음
+                ses, ses_src = None, None
+            elif not ledger and co.get('call_date') == cd and prx.get('session'):
+                ses, ses_src = prx['session'], prx.get('session_src')   # 장부 없이 도는 길(patch_public)은 지난 빌드가 정한 발표 시각을 그대로 — 반응 값이 회차마다 뒤집히지 않게
+            else:
+                ses, ses_src = session_of(hub, ledger, tk, cd)
+            rx = reaction(hub, tk, cd, spy, ses)
         except Exception:
-            rx = None
-        rr = None
-        if rx:
-            rr = {'d1': rx.get('d1'), 'd1_excess': rx.get('d1_excess'), 'd5': rx.get('d5'), 'since': rx.get('last_chg'),
-                  'since_date': rx.get('last_date'), 'd5_partial': rx.get('d5_partial'), 'read': V.reaction_read(v['tag'], rx.get('d1'))}
+            rx, ses, ses_src = None, None, None
+        rr = V.reaction_view(rx, ses, ses_src, V.reaction_read(v['tag'], (rx or {}).get('d1')))
         sig = V.signal_of(n, {}, co.get('node'))
         fy, fp = q.get('fy'), q.get('fp')
         fq = f'FY{fy}Q{fp}' if fy and fp else ''

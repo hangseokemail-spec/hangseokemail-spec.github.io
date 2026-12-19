@@ -384,6 +384,27 @@ def apply(out, hub, ledger, reaction_read=None):
     return k
 
 
+def beats(out, hub):
+    """시장 예상 대비(beat)만 최종 숫자로 다시 — coverage.apply(원문 대조·빈칸 메움)가 매출·EPS를 바꾼 뒤 v2_build.close_out이 부른다(12/20 P0 계산 순서).
+    판정에는 손대지 않는다(판정은 v2_build.finalize가 beat_verdict로 다시 낸다)."""
+    import os, sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import consensus as CN
+    cons = _jl(os.path.join(hub, 'core', 'radar', 'consensus.json'), {}) or {}
+    press = (_jl(os.path.join(hub, 'core', 'radar', 'press_numbers.json'), {}) or {}).get('by') or {}
+    k = 0
+    for tk, co in (out.get('companies') or {}).items():
+        if co.get('status') != 'reported' or not co.get('call_date'):
+            continue
+        fq = co.get('fq') or ''
+        b = beat_of(co, CN.pick(cons, tk, co['call_date'], fq=fq), (press.get(tk) or {}).get(fq))
+        co.pop('beat', None)
+        if b:
+            co['beat'] = b
+            k += 1
+    return k
+
+
 def press_numbers(co, press):
     """보도자료 숫자(press_eps.py)로 숫자 칸 보강: GAAP·조정 EPS 둘 다 + 정의 꼬리표, 외국 회사는 콜 분기 매출."""
     if not press:

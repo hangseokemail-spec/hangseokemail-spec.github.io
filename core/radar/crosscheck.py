@@ -43,7 +43,8 @@ def brief(co, today=None):
     v = co.get('verdict') or {}
     nd, est = est_next(co, today or D.date.today().isoformat())
     return {k: x for k, x in {'t': co.get('ticker'), 'ko': co.get('ko'), 'node': co.get('node'), 'card': co.get('card') or ('call' if co.get('status') == 'reported' else None),
-                              'label': v.get('label'), 'line': v.get('line'), 'call_date': co.get('call_date'), 'fq': co.get('fq'),
+                              'line': v.get('line'),   # 판정 태그(label)는 싣지 않는다 — 12/15 0단계 결정(12/20 P0: 공개 crosscheck.json에 157곳 남아 있었음)
+ 'call_date': co.get('call_date'), 'fq': co.get('fq'),
                               'next_date': nd, 'next_est': est or None, 'rank': co.get('mcap_rank')}.items() if x is not None}
 
 
@@ -229,7 +230,7 @@ def build(R, chains, days=21, at=None, hub=None):
                            and b['next_date'] <= (at.date() + D.timedelta(days=60)).isoformat()})
         items.append({'t': t, 'ko': co.get('ko'), 'rank': co.get('mcap_rank'), 'call_date': co['call_date'], 'fq': co.get('fq'),
                       'chain': ch, 'node': nd, 'node_name': order.get(f'{ch}/{nd}', (0, 0, nd))[2] if ch else None,
-                      'verdict': {k: (co.get('verdict') or {}).get(k) for k in ('label', 'line')},
+                      'verdict': {'label': None, 'line': (co.get('verdict') or {}).get('line')},   # 판정 태그는 공개 파일에 싣지 않음(칸 이름만 남김)
                       'claims': claims[:6], 'supply_chain': sup,
                       'up': {'name': '고객 쪽(사는 쪽)' if sup else '체인 위 층', 'cos': cust},
                       'down': {'name': '공급 쪽(대는 쪽)' if sup else '체인 아래 층', 'cos': supp},

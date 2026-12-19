@@ -94,3 +94,5 @@ h2.sec small .tk-t{vertical-align:1px;margin:0 2px}
 .fr-ev:focus-visible,.fr-go:focus-visible{outline:2.5px solid var(--brass)}
 .fr-go{display:inline-block;margin:6px 0 0}
 .fr-back{background:#fbf3d9;transition:background .6s;border-radius:6px}
+
+.fr-hot.fr-earn{margin-left:12px} /* 12/20 Front 실적 링크 한 줄 */

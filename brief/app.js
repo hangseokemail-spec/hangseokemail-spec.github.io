@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'lens', 'flow', 'chart', 'port'];  // 12/12 14:18·14:50 석스님 단순화: 탭마다 한 쪽, 핫이슈·실적·ETF 탭 독립(계획서 core/council/2026-12-12-brief-simplify/final.md)  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=37').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=38').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 function validDay(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
@@ -157,6 +157,9 @@ async function showFront(date, active) {
   const fork = M.fork, BB = await boards();
   if (!active()) return;
   D.cur = dayOf(edDate(e)); archFill(D.cur);
+  // 12/20 석스님 B 결정: Front에는 실적 내용을 쓰지 않고 '최근 7일 어닝콜 N건 ›' 링크 한 줄만(실적 탭과 같은 기준·같은 함수, 0건이면 숨김)
+  let earnN = 0; try { earnN = BB && BB.earnN ? await BB.earnN(date ? String(D.cur).slice(0, 10) : '') : 0; } catch (err) { earnN = 0; }
+  if (!active()) return;
   // 12/11 외부 검수(GPT): 표지에 '1/15까지'라고 쓰고 '다음 판에 채점'이라 적었다 — 채점은 만기(check.by)에만, 다음 판은 중간 점검
   const fpred = fork && fork.pid ? [].concat(F.preds || [], (e.brief || {}).preds || []).find(p => p && p.id === fork.pid) : null;
   const fby = fork && (fork.by || (fpred && fpred.check && fpred.check.by));
@@ -175,7 +178,7 @@ async function showFront(date, active) {
     <div class="fr-cal">${cal ? BB.cal(F.cal_look || {}, {compact: true}) : '<p class="note">이번 주 일정을 읽지 못했습니다.</p>'}</div>
     <section class="fr-tp" aria-label="총평">
       <div class="fr-tl">
-        <p class="bf-kick">총평 · 오늘의 의미 <a class="fr-hot" href="#hot${date ? '/' + esc(D.cur) : ''}">핫이슈 ›</a></p>
+        <p class="bf-kick">총평 · 오늘의 의미 <a class="fr-hot" href="#hot${date ? '/' + esc(D.cur) : ''}">핫이슈 ›</a>${earnN ? `<a class="fr-hot fr-earn" href="#earn${date ? '/' + esc(D.cur) : ''}">최근 7일 어닝콜 ${earnN}건 ›</a>` : ''}</p>
         <h1 class="head">${tt ? fillNums(tt, N) : '<span class="miss-t">빠짐</span>'}</h1>
         ${sub ? `<p class="fr-sub" data-g>${fillNums(sub, N)}</p>` : ''}
         ${forkHtml}

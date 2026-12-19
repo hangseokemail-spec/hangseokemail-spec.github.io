@@ -574,12 +574,25 @@ function earnCal10(rows, ix, ref, K) {
       <div class="evs">${L.map(x => `<a class="ev ${x.done ? 'done' : ''} ${x.big ? 'big' : ''}" href="${K.r(x.sym) || '/radar/v3/#f1'}" title="${esc(K.n(x.sym))}${HOUR_KR2[x.h] ? ' · 한국 ' + HOUR_KR2[x.h] : ''}${x.done ? ' · 발표 끝' : ''} · 실적 레이더"><b>${esc(x.sym)}</b><small>${esc(K.n(x.sym) !== x.sym ? K.n(x.sym) : '')}</small>${HOUR_KR[x.h] ? `<em>${HOUR_KR[x.h]}</em>` : ''}</a>`).join('') || '<p class="no">큰 회사 발표 없음</p>'}</div></div>`; };
   return `<div class="ea-cg">${days.map(cell).join('')}</div>`;
 }
+// ② 그날 분석 — 최근 7일 안 어닝콜만(미국 콜 날짜 기준). 레이더 핵심 줄(briefs) 우선, 없으면 어닝콜 묶음(handoff)의 남길 점·바뀐 점.
+// 실적 탭 카드와 Front '최근 7일 어닝콜 N건' 링크가 같은 함수를 쓴다(12/20 석스님 B 결정 — Front에는 링크 한 줄만, 숫자가 두 곳에서 달라지지 않게).
+// 판정 라벨은 12/15 결정으로 묶음에 없다(늘 빈칸). 주가 반응은 해석 문장(read)이 없어도 다음 날 등락이 있으면 싣는다(12/20 — read를 뺀 뒤 반응 줄이 통째로 사라졌음).
+function earnCards(bf, ho, lo, ref) {
+  const M = new Map();
+  ((ho || {}).items || []).forEach(x => { const cd = String(x.call_date || ''); if (!(cd > lo && cd <= ref)) return; const v = x.verdict || {};
+    M.set(x.t + '|' + cd, {t: x.t, ko: x.ko, cd, period: x.period, tag: v.label || '', line: v.line || '', lines: (x.left || []).concat((x.changed || []).map(c => c.text)).filter(Boolean), re: x.reaction && (x.reaction.read || fin(x.reaction.d1)) ? x.reaction : null}); });
+  ((bf || {}).items || []).forEach(x => { const cd = String(x.call_date || ''); if (!(x.lines || []).length || !(cd > lo && cd <= ref)) return;
+    const k = x.ticker + '|' + cd, o = M.get(k) || {t: x.ticker, ko: x.ko, cd, period: x.period, tag: '', line: '', lines: []}; o.lines = x.lines; M.set(k, o); });
+  return [...M.values()].filter(o => o.lines.length || o.line).sort((a, b) => b.cd.localeCompare(a.cd));
+}
 let EX = null;
+const exLoad = async () => EX || (EX = await Promise.all(['../radar/briefs.json', '../radar/handoff.json', '../radar/updates.json', '/top100/data/reports.json', '../radar/v3/pages.json'].map(u => get(u).catch(() => null))));
+// Front 링크용: 그 판(지난 호면 판 날짜, 오늘 판이면 오늘)까지 최근 7일 어닝콜 카드 수 — 실적 탭과 같은 기준
+B.earnN = async ref => { ref = ref || ymd(kst(new Date())); const [bf, ho] = await exLoad(); const lo = ymd(new Date(new Date(ref + 'T12:00:00Z').getTime() - 7 * 864e5)); return earnCards(bf, ho, lo, ref).length; };
 B.earnPage = async (el, e) => {
   if (e && typeof archFill === 'function' && typeof edDate === 'function') { D.cur = edDate(e); archFill(D.cur); }
   const cutNow = B.cut;
-  if (!EX) { el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<p class="note">불러오는 중입니다.</p>`;
-    EX = await Promise.all(['../radar/briefs.json', '../radar/handoff.json', '../radar/updates.json', '/top100/data/reports.json', '../radar/v3/pages.json'].map(u => get(u).catch(() => null))); }
+  if (!EX) { el.innerHTML = `${e && typeof head === 'function' ? head(e) : ''}<p class="note">불러오는 중입니다.</p>`; await exLoad(); }
   B.cut = cutNow;
   const [bf, ho, up, rp, v3] = EX, d = B.d || {}, ec = d.ec, ix = ec ? Object.fromEntries(ec.cols.map((c, i) => [c, i])) : {}, N = (e && e.nums) || {};
   const today = ymd(kst(new Date())), ref = B.cut ? String((e && (e.edition || e.date)) || B.cut).slice(0, 10) : today;
@@ -593,18 +606,12 @@ B.earnPage = async (el, e) => {
   const surpOf = (t, cd) => { const r = big.find(r => r[ix.symbol] === t && r[ix.epsActual] != null && Math.abs(new Date(r[ix.date]) - new Date(cd)) <= 4 * 864e5); if (!r) return null;
     const ag = (ix.surp_agree != null && r[ix.surp_agree]) || [null, null];
     return {r, eps: surpCell(surp(r[ix.epsActual], r[ix.epsEstimate]), ix.eps_surp2 != null ? r[ix.eps_surp2] : null, ag[0]), rev: surpCell(surp(r[ix.revenueActual], r[ix.revenueEstimate]), ix.rev_surp2 != null ? r[ix.rev_surp2] : null, ag[1])}; };
-  // ② 그날 분석 — 최근 7일 안 어닝콜만(미국 콜 날짜 기준). 레이더 핵심 줄(briefs) 우선, 없으면 어닝콜 묶음(handoff)의 남길 점·바뀐 점
-  const M = new Map();
-  ((ho || {}).items || []).forEach(x => { const cd = String(x.call_date || ''); if (!(cd > lo && cd <= ref)) return; const v = x.verdict || {};
-    M.set(x.t + '|' + cd, {t: x.t, ko: x.ko, cd, period: x.period, tag: v.label || '', line: v.line || '', lines: (x.left || []).concat((x.changed || []).map(c => c.text)).filter(Boolean), re: x.reaction && x.reaction.read ? x.reaction : null}); });
-  ((bf || {}).items || []).forEach(x => { const cd = String(x.call_date || ''); if (!(x.lines || []).length || !(cd > lo && cd <= ref)) return;
-    const k = x.ticker + '|' + cd, o = M.get(k) || {t: x.ticker, ko: x.ko, cd, period: x.period, tag: '', line: '', lines: []}; o.lines = x.lines; o.tag = o.tag || x.tag || ''; M.set(k, o); });
-  const cards = [...M.values()].filter(o => o.lines.length || o.line).sort((a, b) => b.cd.localeCompare(a.cd));
+  const cards = earnCards(bf, ho, lo, ref);
   const card = o => { const s = surpOf(o.t, o.cd);
     return `<article class="ea-c"><header><a href="${K.r(o.t) || '/radar/v3/#f4'}"><b>${esc(o.ko || K.n(o.t))}</b></a><small>${esc(o.t)} · ${esc(o.period || '')} · 미국 ${esc(sdate(o.cd))}</small>${o.tag ? `<span class="tag">${esc(o.tag)}</span>` : ''}</header>
       ${s ? `<p class="sp num">예상 대비 EPS ${s.eps} · 매출 ${s.rev}</p>` : ''}${o.line ? `<p class="ln" data-g>${esc(o.line)}</p>` : ''}
       <ul>${o.lines.slice(0, 3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>
-      ${o.lines.length > 3 || o.re ? `<details class="dk-why"><summary>더 보기</summary><div>${o.lines.length > 3 ? `<ul>${o.lines.slice(3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>` : ''}${o.re ? `<p class="lk">발표 뒤 주가 반응 · ${esc(o.re.read)}${fin(o.re.d1) ? ` (다음 날 ${pct(o.re.d1, 1)})` : ''}</p>` : ''}</div></details>` : ''}
+      ${o.lines.length > 3 || o.re ? `<details class="dk-why"><summary>더 보기</summary><div>${o.lines.length > 3 ? `<ul>${o.lines.slice(3).map(l => `<li data-g>${esc(l)}</li>`).join('')}</ul>` : ''}${o.re ? `<p class="lk">발표 뒤 주가 반응 · ${o.re.read ? esc(o.re.read) + (fin(o.re.d1) ? ` (다음 날 ${pct(o.re.d1, 1)})` : '') : `다음 날 ${pct(o.re.d1, 1)}${o.re.session ? '' : ' (발표 시각 몰라 장 마감 뒤로 셈)'}`}</p>` : ''}</div></details>` : ''}
       <p class="lks"><a href="${K.c(o.t)}">어닝콜 풀이 ›</a>${K.t(o.t) ? ` <a href="${K.t(o.t)}">TOP100 기업 분석 ›</a>` : ''}</p></article>`; };
   // ③ 들어온 실적 — 한국 시각 도착일 기준 최근 7일(분석 카드에 있는 회사는 카드에)
   const got = big.filter(r => { const a = arriveKR(r[ix.date], r[ix.hour]); return r[ix.epsActual] != null && a > lo && a <= ref; })

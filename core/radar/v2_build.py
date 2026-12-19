@@ -14,7 +14,8 @@ import argparse, datetime as D, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from build import load_px, reaction  # 1차 시험판과 같은 주가 반응 계산
+from build import load_px, reaction, session_of  # 1차 시험판과 같은 주가 반응 계산
+from rules import QWIN, svd_kind  # 분기 맞댐 창·약속 대비 실적 근거 종류(여러 파일이 같이 씀)
 
 KO = {  # chains.json names에 없는 회사(시총 100위 + 8개사)
     'BRK-A': '버크셔 해서웨이', 'SPCX': '스페이스X', 'SKHY': 'SK하이닉스', 'GOOGL': '알파벳(구글)', 'LLY': '일라이릴리',
@@ -74,14 +75,14 @@ def fmt_pct(v, plus=True):
 
 
 def sec_quarter(nums, tk, call_date):
-    """콜 날짜 바로 앞(100일 안)에 끝난 SEC 분기 — 없으면 None(아직 10-Q/10-K 안 나옴)."""
+    """콜 날짜 바로 앞(QWIN일 안)에 끝난 SEC 분기 — 없으면 None(아직 10-Q/10-K 안 나옴). 100일이던 창은 직전 분기가 잡힐 수 있어 줄임(rules.py)."""
     qs = (nums.get(tk) or {}).get('quarters') or []
     if not qs or not call_date:
         return None, qs
     cd = D.date.fromisoformat(call_date)
     for i in range(len(qs) - 1, -1, -1):
         e = D.date.fromisoformat(qs[i]['end'])
-        if 0 <= (cd - e).days <= 100:
+        if 0 <= (cd - e).days <= QWIN:
             return i, qs
     return None, qs
 
@@ -217,6 +218,15 @@ def verdict_of(n, tone, warns, changed):
     return {'tag': tag, 'label': label, 'line': line, 'why': [x[0] for x in good + bad], 'note': (tone or {}).get('note')}
 
 
+def reaction_view(rx, session, session_src, read):
+    """build.reaction 결과 → 회사 카드 reaction 칸. session(bmo·dmh·amc·None)·base_date(기준 종가 날짜)를 같이 실어 d1이 어느 날 종가 대비인지 알 수 있게."""
+    if not rx:
+        return None
+    return {'d1': rx.get('d1'), 'd1_excess': rx.get('d1_excess'), 'd5': rx.get('d5'), 'since': rx.get('last_chg'),
+            'since_date': rx.get('last_date'), 'd5_partial': rx.get('d5_partial'), 'd1_date': rx.get('d1_date'),
+            'base_date': rx.get('base_date'), 'session': session, 'session_src': session_src, 'read': read}
+
+
 def reaction_read(tag, d1):
     if d1 is None:
         return None
@@ -287,7 +297,8 @@ def api_view(card):
         'left': [dict({'q': x.get('q'), 'eff': x.get('eff'), 'text': x.get('text')}, **q(x)) for x in card.get('left') or []][:3],
         'changed': [dict({'kind': kd.get(x.get('kind'), x.get('kind')), 'text': x.get('text')}, **q(x)) for x in card.get('changed') or []][:3],
         'guide': [dict({'item': x.get('item'), 'value': x.get('value'), 'vs_prev': x.get('vs_prev')}, **q(x)) for x in card.get('guide') or []][:6],
-        'said_vs_done': [dict({k: x.get(k) for k in ('item', 'guided', 'actual', 'unit', 'diff', 'diff_unit', 'verdict', 'src')}, **q(x)) for x in card.get('said_vs_done') or []],
+        # kind: 'num' = 코드가 숫자로 맞댄 줄, 'said' = 경영진 말뿐(숫자 대조 없음) — 판정(api_verdict)·넘김 묶음(events.handoff)은 num만 쓴다(rules.svd_kind)
+        'said_vs_done': [dict({k: x.get(k) for k in ('item', 'guided', 'actual', 'unit', 'diff', 'diff_unit', 'verdict', 'src')}, kind=svd_kind(x), **q(x)) for x in card.get('said_vs_done') or []],
         'bneck': {k: ({kk: v.get(kk) for kk in ('value', 'unit', 'vs_prev', 'ko', 'fact')} if v else None) for k, v in (card.get('bneck') or {}).items()},
     }
 
@@ -343,15 +354,18 @@ def api_verdict(v, co):
     good, bad = [], []
     up = sum(1 for g in co.get('guide') or [] if g.get('vs_prev') == '올림')
     dn = sum(1 for g in co.get('guide') or [] if g.get('vs_prev') == '내림')
-    beat = sum(1 for x in co.get('said_vs_done') or [] if x.get('verdict') == 'beat')
-    miss = sum(1 for x in co.get('said_vs_done') or [] if x.get('verdict') == 'miss')
+    # 12/20 P0 근거 없는 '넘김': 약속·실제 숫자를 코드가 맞댄 줄(kind num)만 센다 — 경영진이 "넘겼다"고 말한 것뿐인 줄은 판정 근거가 아니다
+    svd = [x for x in co.get('said_vs_done') or [] if svd_kind(x) == 'num']
+    beat = sum(1 for x in svd if x.get('verdict') == 'beat')
+    miss = sum(1 for x in svd if x.get('verdict') == 'miss')
     why = list(v.get('why') or [])
     # 12/12 B 감사 '개수 세기' — 무엇을 얼마로 올렸고 무엇을 넘겼는지 이름과 값으로
     def gname(want):
         g = next((g for g in co.get('guide') or [] if g.get('vs_prev') == want), None)
-        return f"{g.get('item')} {g.get('value')}".strip() if g else ''
+        # 절대 기간 꼬리표(advanced.abs_item)가 이미 연도가 적힌 항목에 덧붙은 것은 문장에서 뺀다('2026년 FY2026 연간 …' → '2026년 연간 …')
+        return re.sub(r'(20\d\d년) FY\d{4} (연간|통년)', r'\1 \2', f"{g.get('item')} {g.get('value')}".strip()) if g else ''
     def sname(want):
-        x = next((x for x in co.get('said_vs_done') or [] if x.get('verdict') == want and x.get('item')), None)
+        x = next((x for x in svd if x.get('verdict') == want and x.get('item')), None)
         return x.get('item') if x else ''
     if up and not any(w.startswith('전망 올림') for w in why):
         good.append((f'전망 올림 {up}', f"전망을 올림({gname('올림')}{f' 외 {up - 1}개' if up > 1 else ''})"))
@@ -416,6 +430,8 @@ def make_public(out):
     """공개판(석스님 12/8 08:49·15:19·21:35): 문답 답 풀이만 잠금. 질문 요지(qs)·준비 발언 요지(인용 뺌)·콜 한 줄은 누구나."""
     pub = json.loads(json.dumps(out))
     for co in pub['companies'].values():
+        for k in [k for k in co if k.startswith('_')]:   # 빌드 안에서만 쓰는 칸(_tone 등)
+            co.pop(k)
         if co.get('prepared') is not None:
             co['prepared_n'] = len(co['prepared'])
             co['prepared'] = [{k: x.get(k) for k in ('topic', 'by', 'ko') if x.get(k)} for x in co['prepared'] if x.get('ko')]
@@ -448,7 +464,21 @@ def add_notable(out, hub):
         co['notable'] = {'lines': x['lines'][:3], 'form': x.get('form'), 'filed': x.get('filed')}
 
 
-def refresh(path, L, outd, hub=None):
+def close_out(out, hub, chains):
+    """숫자 단계가 다 끝난 뒤: 시장 예상 대비(beat)를 최종 숫자로 다시 → 판정 마무리(finalize) → 일치 점검. signals를 돌려준다."""
+    try:
+        import advanced
+        advanced.beats(out, hub)
+    except Exception as e:  # noqa: BLE001
+        print('시장 예상 대비 다시 계산 건너뜀:', e)
+    signals = finalize(out, hub, chains)
+    bad = consistency(out)
+    out['consistency'] = {'ok': not bad, 'bad': bad[:40]}
+    print('일치 점검:', '모두 맞음' if not bad else f'{len(bad)}건 어긋남 — ' + ' / '.join(bad[:8]))
+    return signals
+
+
+def refresh(path, L, outd, hub=None, cov_out=None):
     """radar.json(비공개판)의 보고된 회사마다 calls_ko·calls_in·items로 qs·call_line을 다시 붙이고 radar.json·radar.public.json을 쓴다."""
     out = jl(path)
     for tk, co in out['companies'].items():
@@ -465,7 +495,7 @@ def refresh(path, L, outd, hub=None):
     add_notable(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
     try:  # 코드 카드(code_cards.py)
         import code_cards
-        code_cards.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
+        code_cards.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')), ledger=L)
     except Exception as e:
         print('코드 카드 건너뜀:', e)
     try:  # 10-Q 정독 칸(tenq_cards.py, 12/10)
@@ -478,16 +508,159 @@ def refresh(path, L, outd, hub=None):
         advanced.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')), L, reaction_read)
     except Exception as e:
         print('고급 칸 건너뜀:', e)
+    hub0 = hub or os.path.normpath(os.path.join(HERE, '..', '..'))
     try:  # 기본 지표 빈칸 메우기·두 출처 맞대기·상식 검사(coverage.py, 12/12 16:01 석스님 '오라클 매출총이익률 … 누락이 생기지 않도록')
         import coverage
-        coverage.apply(out, hub or os.path.normpath(os.path.join(HERE, '..', '..')))
+        coverage.apply(out, hub0, cov_out)
     except Exception as e:
         print('기본 지표 점검 건너뜀:', e)
+    signals = close_out(out, hub0, jl(os.path.join(hub0, 'core', 'radar', 'chains.json'), {}) or {})
     os.makedirs(outd, exist_ok=True)
     json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(make_public(out), open(os.path.join(outd, 'radar.public.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump({'asof': out.get('asof'), 'by': signals}, open(os.path.join(outd, 'signals.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     rep = [c for c in out['companies'].values() if c.get('status') == 'reported']
     print(f"보고 {len(rep)}곳 · 질문 {sum(len(c.get('qs') or []) for c in rep)}줄 · 목록(items) {sum(1 for c in rep if c.get('qs_src') == 'items')}곳")
+
+
+def node_names(chains):
+    names = {}
+    for ch in (chains or {}).get('chains', []):
+        for st in ch.get('steps', []):
+            for nd in st.get('nodes', []):
+                names[f"{ch['id']}/{nd['id']}"] = nd.get('short') or nd.get('name')
+    return names
+
+
+def _mods():
+    try:
+        import advanced
+    except Exception:  # noqa: BLE001
+        advanced = None
+    try:
+        import tenq_cards
+    except (Exception, SystemExit):  # noqa: BLE001
+        tenq_cards = None
+    return advanced, tenq_cards
+
+
+def judge_one(tk, co, advanced=None, tenq_cards=None):
+    """회사 하나의 (판정, 경고, 신호)를 지금 숫자로 — finalize와 일치 점검(consistency)이 같은 함수를 쓴다. 경영진 말투를 모르면(_tone 없음) None."""
+    n = co.get('numbers') or {}
+    code = co.get('card') == 'code'
+    tone = {} if code else co.get('_tone')
+    if tone is None:
+        return None
+    warns = warnings_from(n)
+    v = verdict_of(n, tone, warns, co.get('changed'))
+    if code:
+        v['note'] = (co.get('verdict') or {}).get('note')
+    if co.get('api_card'):
+        v = api_verdict(v, co)
+    tv = None
+    if tenq_cards and co.get('tenq'):
+        try:
+            tv = tenq_cards.verdict_patch(tk, co)
+        except (Exception, SystemExit):  # noqa: BLE001
+            tv = None
+    if tv:   # 10-Q 정독 카드가 판정 문장·근거를 갈아 끼움(태그는 그대로) — tenq_cards.apply와 같은 내용
+        v = dict(v, **tv)
+    b = co.get('beat')
+    if advanced and b:   # 시장 예상 대비 — 늘 새 판정에서 시작(line_base가 묵지 않게). 발표 뒤에 받은 예상치는 쓰지 않는다(12/15 0단계 5번 — 공개판에서 beat는 지워지는데 문장에는 남았음, SNOW)
+        import stage0
+        if not stage0._late(b, co.get('call_date')):
+            v = advanced.beat_verdict(v, b)
+    return v, warns, signal_of(n, tone, co.get('node'))
+
+
+def finalize(out, hub, chains=None):
+    """판정 마무리 — 숫자가 다 확정된 뒤 한 번(2026-12-20 P0 '숫자 확정 뒤 판정 계산').
+
+    전에는 판정·신호·경고·마디 온도·시즌 문장을 먼저 계산하고, 그 뒤에 어닝콜 카드 숫자(facts_numbers)·코드 카드·보도자료(advanced.press_numbers)·
+    Yahoo 메움과 원문 대조(coverage)가 숫자를 바꿨다 → 판정 문장의 '매출 +N%'가 최종 숫자와 다르고(TSM +41%/+51%), 지워진 이익률이 근거에 남고(COP·CVX),
+    신호가 비어 마디 온도에서 빠졌다(ADBE·NBIS). 여기서 최종 숫자로 경고 → 판정 → (어닝콜 카드) 전망·약속 → (10-Q 정독) 문장 → (시장 예상 대비) → 신호 →
+    주가 반응 해석 → 마디 온도·개수·시즌 문장을 다시 계산한다. 무게·문턱은 그대로(verdict_of·signal_of·warnings_from 함수 그대로) — 순서만 바로잡음.
+    회사마다 경영진 말투(tone)는 main이 고른 것을 co['_tone']에 남겨 둔 것을 쓴다(코드 카드는 빈 tone). _tone이 없는 옛 radar.json 회사는 판정을 건드리지 않는다.
+    돌려주는 값: signals.json에 쓸 {티커: 신호}. 몇 번을 다시 불러도 같은 결과(시험 core/radar/flow_test.py)."""
+    advanced, tenq_cards = _mods()
+    comp = out.get('companies') or {}
+    signals = {}
+    for tk, co in comp.items():
+        if co.get('status') != 'reported':
+            signals[tk] = {'signal': None, 'name': co.get('ko')}
+            continue
+        j = judge_one(tk, co, advanced, tenq_cards)
+        if j:
+            co['verdict'], co['warnings'], co['signal'] = j
+        rx = co.get('reaction')
+        if isinstance(rx, dict):
+            rx['read'] = reaction_read((co.get('verdict') or {}).get('tag'), rx.get('d1')) if rx.get('d1') is not None else None
+        sg = dict(co.get('signal') or {'signal': None})
+        sg.update(q=co.get('fq'), date=co.get('call_date'), name=co.get('ko'))
+        signals[tk] = sg
+    # 마디 온도(코드 카드 포함) — 식·문턱은 전과 같음
+    node_temp = {}
+    for co in comp.values():
+        if co.get('status') == 'reported' and co.get('chain') and co.get('signal'):
+            node_temp.setdefault(f"{co['chain']}/{co['node']}", []).append(co['signal']['score'])
+    nt = {}
+    for k, ss in node_temp.items():
+        mean = sum(ss) / len(ss)
+        ph = '가속' if mean > 0.33 else ('둔화' if mean < -0.33 else '유지')
+        acc, hold, slow = sum(1 for x in ss if x > 0), sum(1 for x in ss if x == 0), sum(1 for x in ss if x < 0)
+        nt[k] = {'score': round(50 + 25 * mean), 'phase': ph, 'n': len(ss), 'line': f'{len(ss)}곳 중 가속 {acc}·유지 {hold}·둔화 {slow}'}
+    out['node_temp'] = nt
+    rep = [c for c in comp.values() if c.get('status') == 'reported']
+    tag = lambda c: (c.get('verdict') or {}).get('tag')
+    out['counts'] = {'companies': len(comp), 'reported': len(rep), 'code': sum(1 for c in rep if c.get('card') == 'code'),
+                     'good': sum(1 for c in rep if tag(c) == 'good'), 'bad': sum(1 for c in rep if tag(c) == 'bad'),
+                     'pending': sum(1 for c in comp.values() if c.get('status') == 'pending'),
+                     'upcoming': sum(1 for c in comp.values() if c.get('status') == 'upcoming'),
+                     'none': sum(1 for c in comp.values() if c.get('status') == 'none')}
+    raise_n = sum(1 for c in rep if '전망 올림' in ((c.get('verdict') or {}).get('why') or []))   # 세는 법은 전과 같음
+    down_after = sum(1 for c in rep if (c.get('reaction') or {}).get('d1') is not None and c['reaction']['d1'] < 0)
+    hot = sorted(((v['score'], k) for k, v in nt.items() if v['n'] >= 2), reverse=True)
+    names = node_names(chains)
+    hot_line = (f" — {josa(names.get(hot[0][1], hot[0][1]), '이', '가')} 가장 뜨겁고 {josa(names.get(hot[-1][1], hot[-1][1]), '이', '가')} 가장 식었다"
+                if len(hot) > 1 else '')
+    out['season_line'] = '' if not rep else f'{len(rep)}곳 중 {raise_n}곳이 전망을 올렸지만 {down_after}곳은 발표 뒤 첫 거래일 주가가 내렸다{hot_line}'
+    return signals
+
+
+def consistency(out):
+    """판정·신호가 최종 숫자와 맞는지(재발 점검). 어긋난 곳 목록 — 비어야 정상. finalize 뒤에는 늘 비어야 한다.
+    회사마다 판정을 지금 숫자로 다시 내(judge_one) 태그·문장·근거·경고·신호를 통째로 맞대고, 문장 속 '매출 ±N%'도 최종 성장률과 따로 맞댄다."""
+    advanced, tenq_cards = _mods()
+    bad = []
+    comp = out.get('companies') or {}
+    for tk, co in comp.items():
+        if co.get('status') != 'reported':
+            continue
+        n = co.get('numbers') or {}
+        v = co.get('verdict') or {}
+        j = judge_one(tk, co, advanced, tenq_cards)
+        if j:
+            v2, w2, s2 = j
+            for name, a, b in (('판정 태그', v.get('tag'), v2.get('tag')), ('판정 문장', v.get('line'), v2.get('line')), ('판정 근거', v.get('why'), v2.get('why')),
+                               ('경고', co.get('warnings') or [], w2), ('신호', co.get('signal'), s2)):
+                if a != b:
+                    bad.append(f'{tk}: {name}이(가) 최종 숫자로 다시 낸 값과 다름')
+        m = re.match(r'매출 ([+−][\d.]+%)', v.get('line') or '')
+        if m and not co.get('tenq') and n.get('rev_yoy') is not None and m.group(1) != fmt_pct(n['rev_yoy']):
+            bad.append(f"{tk}: 문장의 매출 {m.group(1)} ≠ 숫자 칸 {fmt_pct(n['rev_yoy'])}")
+        if any(str(w).startswith(('약속보다 잘함', '약속 못 미침')) for w in v.get('why') or []) and not any(svd_kind(x) == 'num' for x in co.get('said_vs_done') or []):
+            bad.append(f'{tk}: 숫자 대조 없는 약속 근거가 판정에 남음')
+        rx = co.get('reaction') or {}
+        if rx.get('d1') is not None and rx.get('read') not in (None, reaction_read(v.get('tag'), rx['d1'])):
+            bad.append(f'{tk}: 주가 반응 해석이 판정과 다름')
+    rep = [c for c in comp.values() if c.get('status') == 'reported']
+    c = out.get('counts') or {}
+    if c.get('reported') is not None and c.get('reported') != len(rep):
+        bad.append(f"개수: counts.reported {c.get('reported')} ≠ 실제 {len(rep)}")
+    for k in ('good', 'bad'):
+        if k in c and c[k] != sum(1 for x in rep if (x.get('verdict') or {}).get('tag') == k):
+            bad.append(f'개수: counts.{k}이(가) 실제 태그 수와 다름')
+    return bad
 
 
 def near(d1, d2, days=3):
@@ -504,11 +677,12 @@ def main():
     ap.add_argument('--work', help='작업 폴더(top100.json·numbers.json) — --from-radar면 없어도 됨')
     ap.add_argument('--out', required=True)
     ap.add_argument('--asof', default=D.date.today().isoformat())
+    ap.add_argument('--cov-out', help='기본 지표 점검 결과(coverage.json)를 쓸 자리 — 안 주면 <hub>/radar/coverage.json. 시험(--dry)은 임시 자리를 준다')
     ap.add_argument('--from-radar', help='이미 만든 radar.json에 질문 목록(qs)만 다시 붙이고 공개판을 새로(작업 폴더 없이)')
     a = ap.parse_args()
     W, L, H = a.work, a.ledger, a.hub
     if a.from_radar:
-        return refresh(a.from_radar, L, a.out, H)
+        return refresh(a.from_radar, L, a.out, H, a.cov_out)
     t100 = jl(os.path.join(W, 'top100.json'), {}).get('rows', [])
     nums = jl(os.path.join(W, 'numbers.json'), {})
     fresh_quarters(nums, H)
@@ -597,11 +771,9 @@ def main():
         if not changed:
             changed = [{'kind': 'new', 'text': x.get('text'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('claims') or [])[:3]]
         v = verdict_of(n, tone, warns, changed)
-        rx = reaction(H, tk, c['call_date'], spy) if c.get('call_date') else None
-        rr = None
-        if rx:
-            rr = {'d1': rx.get('d1'), 'd1_excess': rx.get('d1_excess'), 'd5': rx.get('d5'), 'since': rx.get('last_chg'),
-                  'since_date': rx.get('last_date'), 'd5_partial': rx.get('d5_partial'), 'read': reaction_read(v['tag'], rx.get('d1'))}
+        ses, ses_src = session_of(H, L, tk, c['call_date']) if c.get('call_date') else (None, None)
+        rx = reaction(H, tk, c['call_date'], spy, ses) if c.get('call_date') else None
+        rr = reaction_view(rx, ses, ses_src, reaction_read(v['tag'], (rx or {}).get('d1')))
         sig = signal_of(n, tone, node)
         fq = c.get('fq') or ''
         m = re.match(r'FY(\d{4})Q(\d)', fq)
@@ -630,6 +802,7 @@ def main():
             'watch': (c.get('watch') or [])[:3], 'risk_new': tone.get('risk_new') or [],
             'links': links_for(tk, old.get('edges'), ko), 'signal': sig, 'history': history_from(tk, nums),
             'prepared': [{'topic': x.get('topic'), 'by': x.get('by'), 'ko': x.get('ko'), 'quote': x.get('quote'), 'loc': x.get('loc')} for x in (c.get('prepared') or [])],
+            '_tone': {k: tone.get(k) for k in ('guide_dir', 'supply', 'say', 'note')},   # finalize가 최종 숫자로 판정을 다시 낼 때 쓰는 경영진 말투(공개판에서는 뺌)
             'qa': qa, 'qs': qs, 'qs_src': qs_src, 'call_line': tone.get('say') or tone.get('note'), 'qa_call': f"{tk}-{fq}", 'qa_pre': pre, 'qa_note': ('발표 뒤 애널리스트 콜(준비 발언 없음)' if 'post' in (c.get('src') or '') or tk == 'MU' else None),
         })
         ac = apis.get(tk)
@@ -647,56 +820,16 @@ def main():
         sg.update(q=fq, date=c.get('call_date'), name=name_ko)
         signals[tk] = sg
 
-    # 마디 온도
-    node_temp = {}
-    for tk, co in companies.items():
-        if co.get('status') != 'reported' or not co.get('chain') or not co.get('signal'):
-            continue
-        k = f"{co['chain']}/{co['node']}"
-        node_temp.setdefault(k, []).append(co['signal']['score'])
-    nt = {}
-    for k, ss in node_temp.items():
-        mean = sum(ss) / len(ss)
-        ph = '가속' if mean > 0.33 else ('둔화' if mean < -0.33 else '유지')
-        acc, hold, slow = sum(1 for s in ss if s > 0), sum(1 for s in ss if s == 0), sum(1 for s in ss if s < 0)
-        nt[k] = {'score': round(50 + 25 * mean), 'phase': ph, 'n': len(ss),
-                 'line': f'{len(ss)}곳 중 가속 {acc}·유지 {hold}·둔화 {slow}'}
-    # 시작 화면 한 문장
-    rep = [c for c in companies.values() if c.get('status') == 'reported']
-    raise_n = sum(1 for c in rep if guide_dir_of(c['numbers'], {}) == 'raise' or 'raise' == ((c.get('signal') or {}).get('state') and None))
-    raise_n = sum(1 for c in rep if '전망 올림' in c['verdict']['why'])
-    down_after = sum(1 for c in rep if (c.get('reaction') or {}).get('d1') is not None and c['reaction']['d1'] < 0)
-    good = sum(1 for c in rep if c['verdict']['tag'] == 'good')
-    bad = sum(1 for c in rep if c['verdict']['tag'] == 'bad')
-    hot = sorted(((v['score'], k) for k, v in nt.items() if v['n'] >= 2), reverse=True)
-    names = {}
-    for ch in chains.get('chains', []):
-        for st in ch.get('steps', []):
-            for nd in st.get('nodes', []):
-                names[f"{ch['id']}/{nd['id']}"] = nd.get('short') or nd.get('name')
-    hot_line = ''
-    if hot:
-        hot_line = f" — {josa(names.get(hot[0][1], hot[0][1]), '이', '가')} 가장 뜨겁고 {josa(names.get(hot[-1][1], hot[-1][1]), '이', '가')} 가장 식었다" if len(hot) > 1 else ''
-    season = '' if not rep else f'{len(rep)}곳 중 {raise_n}곳이 전망을 올렸지만 {down_after}곳은 발표 다음 날 주가가 내렸다{hot_line}'
     mk = old.get('market') or {}
     market = {'state': mk.get('state'), 'line': (f"나스닥 고점 대비 −{abs(mk['qqq_dd']):.1f}% · VIX {mk.get('vix')}" if mk.get('qqq_dd') is not None else None),
               'asof': mk.get('asof')}
     out = {'asof': a.asof, 'built_at': D.datetime.now(D.timezone(D.timedelta(hours=9))).isoformat(timespec='minutes'),
-           'market': market, 'season_line': season, 'chains': 'chains.json', 'node_temp': nt,
-           'counts': {'companies': len(companies), 'reported': len(rep), 'good': good, 'bad': bad,
-                      'pending': sum(1 for c in companies.values() if c['status'] == 'pending'),
-                      'upcoming': sum(1 for c in companies.values() if c['status'] == 'upcoming'),
-                      'none': sum(1 for c in companies.values() if c['status'] == 'none')},
+           'market': market, 'season_line': '', 'chains': 'chains.json', 'node_temp': {}, 'counts': {},   # 마디 온도·개수·시즌 문장은 숫자 확정 뒤 finalize가 채움
            'companies': companies}
     add_notable(out, H)
     try:  # 어닝콜 카드가 없는 회사는 SEC 숫자 코드 카드로(code_cards.py, 12/9 석스님 "실적 레이더부터 최신으로")
         import code_cards
-        if code_cards.apply(out, H):
-            for tk, co in out['companies'].items():
-                if co.get('card') == 'code':
-                    sg = dict(co.get('signal') or {'signal': None})
-                    sg.update(q=co.get('fq'), date=co.get('call_date'), name=co.get('ko'))
-                    signals[tk] = sg
+        code_cards.apply(out, H, ledger=L)
     except Exception as e:
         print('코드 카드 건너뜀:', e)
     try:  # 10-Q 정독 칸(tenq_cards.py, 12/10)
@@ -711,9 +844,12 @@ def main():
         print('고급 칸 건너뜀:', e)
     try:  # 기본 지표 빈칸 메우기·두 출처 맞대기·상식 검사(coverage.py, 12/12)
         import coverage
-        coverage.apply(out, H)
+        coverage.apply(out, H, a.cov_out)
     except Exception as e:
         print('기본 지표 점검 건너뜀:', e)
+    signals = close_out(out, H, chains)   # 숫자 확정 뒤 판정·신호·마디 온도·시즌 문장(12/20 P0)
+    rep = [c for c in out['companies'].values() if c.get('status') == 'reported']
+    season = out.get('season_line') or ''
     os.makedirs(a.out, exist_ok=True)
     json.dump(out, open(os.path.join(a.out, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     pub = make_public(out)

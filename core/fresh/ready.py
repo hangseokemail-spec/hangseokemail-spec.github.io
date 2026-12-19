@@ -327,6 +327,14 @@ def _feed_core():
     item('radar_handoff', '실적 레이더 어닝콜 묶음(브리프 earn 재료)', '07:00',
          'missing' if age is None else ('ok' if age <= 72 else 'bad'),
          f"{age:.0f}시간 전 · {h.get('n')}곳" if age is not None else 'handoff.json 없음', None, 'radar-rebuild', sev='low', used_by='brief,seokonomy')
+    # ⑤ 레이더 → 받는 곳 고리(core/radar/flow_check.py, 서버 radar-flow-check — 12/20 석스님 '고리가 매끄럽게 … 같은 오류 또 발생하지 않도록')
+    fl = raw(ROOT_REPO, 'core/ops/radar_flow.json') or {}
+    fbad = [c['name'] for c in fl.get('checks') or [] if c.get('state') == 'bad']
+    fweak = [c['name'] for c in fl.get('checks') or [] if c.get('state') == 'warn']
+    item('radar_flow', '실적 레이더 → 브리프·석코노미·TOP100 고리', '07:10',
+         'missing' if not fl else ('bad' if fbad else 'ok'),
+         ('점검 기록 없음' if not fl else (f"끊김 {len(fbad)}: {', '.join(fbad)[:120]}" if fbad else '모두 이어짐') + (f" · 약함 {len(fweak)}" if fweak else '')),
+         None, 'radar-flow-check', sev='mid', used_by='brief,seokonomy,top100')
 
 
 def seokonomy_item():
