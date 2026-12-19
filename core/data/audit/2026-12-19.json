@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-19",
+ "at": "2026-12-19T21:38+09:00",
+ "flow_at": "2026-12-18T22:24+09:00",
+ "n": 16,
+ "issues": [
+  {
+   "src": "x",
+   "kind": "소화누락",
+   "why": "최근 2일 116건 모았는데 카드 0 — am 소화",
+   "repeat": true
+  },
+  {
+   "src": "reports",
+   "kind": "소화누락",
+   "why": "최근 2일 11건 모았는데 카드 0 — 서버 report-card(하루 1~3편 — report-pick --n 3, 20쪽↑·미국) → pm 소화가 옮겨 적음",
+   "repeat": true
+  },
+  {
+   "src": "kind:form4",
+   "kind": "흐름표밖",
+   "why": "장부 사건 210건(7일) — core/data/flow.json에 쓰는 곳과 함께 한 줄",
+   "repeat": true
+  },
+  {
+   "src": "kind:8k",
+   "kind": "흐름표밖",
+   "why": "장부 사건 13건(7일) — core/data/flow.json에 쓰는 곳과 함께 한 줄",
+   "repeat": true
+  },
+  {
+   "src": "numbers",
+   "kind": "미사용",
+   "why": "모으는데 지면에 안 쓰는 숫자 20개: ecos:m2, fred:BAMLC0A0CM, fred:CPIAUCSL, fred:DTWEXBGS, fred:GACDFSA066MSFRBPHI, fred:ICSA, fred:RSAFS, fred:UNRATE, fred:VXVCLS, fred:ppi_semi",
+   "repeat": true
+  },
+  {
+   "src": "fresh:wind_series",
+   "kind": "늦음·빠짐",
+   "why": "현황판 지표 기대 지표별 허용 지연 안 실제 14개 지표 bank 2026-12-02(17일)",
+   "repeat": false
+  },
+  {
+   "src": "fresh:stock",
+   "kind": "늦음·빠짐",
+   "why": "Seok's Stock 시세 기대 2026-12-18 실제 2026-12-17 1거래일 늦음",
+   "repeat": true
+  },
+  {
+   "src": "runner_status",
+   "kind": "상태판 멈춤",
+   "why": "core/ops/runner_status.json 마지막 2026-12-16T21:49:49+09:00 — 서버 상태 올리기 확인",
+   "repeat": true
+  },
+  {
+   "src": "job:card-sync",
+   "kind": "연달아 실패",
+   "why": "371번 연속 · 마지막 성공 2026-12-13T15:45",
+   "repeat": false
+  },
+  {
+   "src": "job:chart-weekly",
+   "kind": "연달아 실패",
+   "why": "2번 연속 · 마지막 성공 없음",
+   "repeat": true
+  },
+  {
+   "src": "job:etf-krx-probe",
+   "kind": "연달아 실패",
+   "why": "2번 연속 · 마지막 성공 없음",
+   "repeat": true
+  },
+  {
+   "src": "job:shadow-hk",
+   "kind": "연달아 실패",
+   "why": "13번 연속 · 마지막 성공 없음",
+   "repeat": true
+  },
+  {
+   "src": "job:radar-qa-deep",
+   "kind": "서버 작업 막힘",
+   "why": "회신 2026-12-13-0125-hq-서버-radar-qa-deep.md — 처리 표시 없음",
+   "repeat": false
+  },
+  {
+   "src": "job:workroom-state",
+   "kind": "서버 작업 막힘",
+   "why": "회신 2026-12-18-1905-hq-서버-workroom-state.md — 처리 표시 없음",
+   "repeat": false
+  },
+  {
+   "src": "inbox:20261219-2126-radar-rebuild-기본지표.md",
+   "kind": "실패 편지 미처리",
+   "why": "# 실적 레이더 다시 그리기 — 기본지표",
+   "repeat": false
+  },
+  {
+   "src": "inbox:20261219-2116-b-결과.md",
+   "kind": "실패 편지 미처리",
+   "why": "# B 결과 — 밀린 화면·그림 일감 네 건, '이 기기 1년 기억'이 꺼져 있던 것 켬",
+   "repeat": false
+  }
+ ],
+ "freq": "주 2회(토·수)"
+}

@@ -198,7 +198,7 @@ def run(dry=False):
             why = '등록·업데이트 편지에 가판대 카드 칸이 없습니다(2026-12-05 선생님 결정 — 발행·업데이트 때마다 요약 필수).'
             src = f.relative_to(ROOT)
             if not dry:
-                letter(app, '카드요약-요청', ASK.format(folder=app, why=why, src=src))
+                letter(app, '카드요약-요청', ASK.format(folder=app, why=why, src=src, URG='{URG}'))
             st['done'][fname] = '되물음(카드 칸 없음)'
             st['asked']['app:' + app] = now().strftime('%Y-%m-%d %H:%M')
             log.append(f'{fname}: 카드 칸 없음 → {app}에 되물음')
@@ -213,7 +213,7 @@ def run(dry=False):
         bad = problems(got)
         if bad:
             if not dry:
-                letter(app, '카드문구-고쳐주세요', ASK.format(folder=app, why='카드 문구가 규칙에 맞지 않습니다: ' + ', '.join(bad) + '.', src=f.relative_to(ROOT)))
+                letter(app, '카드문구-고쳐주세요', ASK.format(folder=app, why='카드 문구가 규칙에 맞지 않습니다: ' + ', '.join(bad) + '.', src=f.relative_to(ROOT), URG='{URG}'))
             st['done'][fname] = '되물음(규칙 위반: ' + ', '.join(bad) + ')'
             log.append(f'{fname}: 규칙 위반 {bad} → 되물음')
             continue
