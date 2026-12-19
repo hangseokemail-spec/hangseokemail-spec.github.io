@@ -112,3 +112,5 @@
 {"rel": "core/signal/hq/inbox/20261220-0549-b-결과.md", "at": "2026-12-20T05:54:13+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0600-b-결과.md", "at": "2026-12-20T06:04:56+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0520-b-결과-TOP100-레이더빈칸.md", "at": "2026-12-20T06:30:58+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0537-b-결과.md", "at": "2026-12-20T06:35:41+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0628-작업실-인테리어-동료의견-반영.md", "at": "2026-12-20T06:35:41+09:00", "app": "b", "status": "fired", "http": 200}
