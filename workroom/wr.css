@@ -518,3 +518,4 @@ button,input,select{font:inherit;color:inherit}
 .mapbox.wx-fog .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(#d5dbe288,#dfe4e9ee calc(var(--hz)*.8),#dfe4e9aa calc(var(--hz) + 60px),#dfe4e966);opacity:var(--fogA,1)}
 .ground>.lay.pool{mix-blend-mode:color-dodge}
 .ground>.lay.beam{mix-blend-mode:screen}
+.mapbox:not(.ph-night) .ch:not(.litch) .sp{filter:brightness(var(--chB,1))}
