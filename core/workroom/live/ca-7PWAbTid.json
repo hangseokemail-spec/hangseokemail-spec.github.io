@@ -1,0 +1,12 @@
+{
+ "state": "work",
+ "at": "2026-12-20T06:53:46+09:00",
+ "ttl_h": 2,
+ "task": "작업실·모든 AI 보고 길 점검",
+ "who": "ca",
+ "sid": "7PWAbTid",
+ "step": "start",
+ "project": "연합-에이전트-모임",
+ "kind": "research",
+ "model": "claude-opus-5-5"
+}
