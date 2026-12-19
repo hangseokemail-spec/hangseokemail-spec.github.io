@@ -24,7 +24,7 @@ const GATE = { x: 1000, y: 428 };   // 현관(대기실 옆)
 const FRONT = [];   // 앞 가림 층(그림 조각) — 빛 효과와 어긋나 지금은 쓰지 않고, 자리마다 '책상 윗면 선' 아래를 잘라 냄(seat[5])
 const ROOMS = [
   { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [388, 462], inn: [[352, 318], [356, 410]], at: 'LD', seats: [[284, 262, 'F', 'chair', 0, 253], [222, 312, 'S', '', 1], [346, 312, 'S', '', -1]], floor: [[178, 258, 214, 288], [342, 256, 384, 316]] },
-  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'P', 'chair'], [522, 249, 'PR', 'chair'], [452, 282, 'P', 'chair'], [522, 284, 'PR', 'chair'], [452, 316, 'P', 'chair'], [522, 316, 'PR', 'chair'], [487, 233, 'F', 'chair'], [487, 314, 'B', 'chair', 0, undefined, [0, 0]]], floor: [[412, 248, 438, 316], [542, 252, 568, 316]] },
+  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'P', 'chair'], [522, 249, 'PR', 'chair'], [452, 282, 'P', 'chair'], [522, 284, 'PR', 'chair'], [452, 316, 'P', 'chair'], [522, 316, 'PR', 'chair'], [487, 228, 'F', 'chair', 0, 224], [487, 314, 'B', 'chair', 0, undefined, [0, 0]]], floor: [[412, 248, 438, 316], [542, 252, 568, 316]] },
   { id: 'post', name: '우편함', box: [580, 112, 780, 300], door: [757, 298], inn: [[752, 252]], at: 'RT', seats: [[687, 248, 'B', 'chair'], [646, 260, 'S', '', 1], [732, 260, 'S', '', -1]], floor: [[628, 256, 668, 264], [708, 256, 770, 264]] },
   { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [780, 400], inn: [[840, 312], [840, 398]], at: 'RM', seats: [[848, 275, 'P', 'chair'], [934, 275, 'PR', 'chair'], [848, 298, 'P', 'chair'], [934, 298, 'PR', 'chair'], [897, 312, 'B', 'chair', 0, undefined, [0, 0]]], floor: [[806, 284, 844, 318], [920, 304, 946, 318]] },
   { id: 'dev', name: '개발실', box: [130, 322, 382, 500], door: [388, 462], inn: [[352, 480]], at: 'LD', seats: [[207, 481, 'B', 'chair'], [308, 481, 'B', 'chair'], [360, 486, 'S'], [150, 488, 'S']], floor: [[140, 478, 374, 496]] },
@@ -35,6 +35,10 @@ const ROOMS = [
 ];
 // 12/19 석스님 "책상이 있으면 책상에 앉아야지 — 캐릭터가 도구들과 어우러지게": 자리 = 방 그림 속 의자·소파·이젤 앞(발끝 좌표)
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
+/* 12/19 석스님 "도면을 잘 그려서 정해진 길로, 문도 열렸다 닫히고, 기물 위를 통과하지 말고 … 갑자기 사라지지 말고": walkmap.json(바닥·막힌 기물·문 안밖 점) → walk.js 격자 A*.
+   길은 목적지가 바뀔 때만 찾는다. 도면을 못 읽으면 예전 마디 길(NODES·EDGES)로 돈다. */
+let WG = null, WDOOR = { gate: { in: [992, 444], out: [1012, 444] } };
+async function loadWalk() { try { const r = await fetch('walkmap.json?v=2', { cache: 'no-store' }); if (r.ok && window.WALK) { const m = await r.json(); WG = WALK.build(m, MW, MH); WDOOR = m.doors || WDOOR; } } catch (e) { /* 마디 길로 */ } }
 const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'lead', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', post: '편지·전달', broadcast: '편지·전달' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
@@ -259,6 +263,18 @@ function exitPts(room) { const r = RM[room]; return r?.door ? [...(r.inn || []),
 // 거실 소파는 등받이를 넘지 않게 소파 앞(탁자 사이) → 오른쪽 끝 → 소파 뒤 길로
 const SOFA = (x, y) => y > 545;   // 12/19 소파 아래쪽(오른쪽 서 있는 자리 포함)은 모두 소파 오른쪽 끝을 돌아서
 const sofaWay = (x, y) => [[x, 581], [668, 581], [668, 524]];
+function walkRoute(c, d, hid) {   // 격자 길: 지금 자리(앉아 있으면 의자 뺀 자리) → 목적 자리(의자 뺀 자리 → 의자)
+  const sitP = seated(c) ? (c.pull || PULL[c.face] || [0, 0]) : [0, 0];
+  let s = [c.x + sitP[0], c.y + sitP[1]];
+  const pts = [];
+  if (hid) { c.x = WDOOR.gate.out[0]; c.y = WDOOR.gate.out[1]; s = WDOOR.gate.in; pts.push(WDOOR.gate.in); }   // 현관 문턱 밖에서 나타나 걸어 들어옴
+  if (d.room) {
+    const P = d.face && d.face !== 'S' ? (d.pull || PULL[d.face]) : null, ap = P ? [d.x + P[0], d.y + P[1]] : [d.x, d.y];
+    pts.push(...WALK.path(WG, s, ap)); if (P) pts.push([d.x, d.y]);
+  } else if (d.merge) pts.push(...WALK.path(WG, s, [d.x, d.y]));   // 분신: 본체 곁으로 걸어가 합쳐짐
+  else pts.push(...WALK.path(WG, s, WDOOR.gate.in), WDOOR.gate.out);   // 현관 문턱까지 걸어 나감
+  return pts;
+}
 function route(c, toRoom, sx, sy) {
   const from = c.room && RM[c.room] ? RM[c.room] : null;
   const pts = [];
@@ -302,11 +318,15 @@ function tickChar(c, dt) {
 function arrive(c) {
   const d = c.dest; c.run = false; c.carry = null;
   if (!d) return;
-  if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } c.el.hidden = true; return; }
+  if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } bye(c); return; }
   c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face; c.pull = d.pull || null;
   if (d.pickup && !c.pending) { c.holdT = 1.6; c.after = d.after; c.pose = 'papers'; return; }   // 분류대에서 편지 받기
   if (seated(c)) { c.sitT = 0.45; c.standing = false; }   // 의자를 빼고 앉음
   if (c.pending) { const p = c.pending; c.pending = null; go(c, p); }
+}
+function bye(c) {   // 문턱(또는 본체 곁)에 닿은 뒤에만 스르륵 사라짐 — 벽·문 한가운데서 지우지 않음
+  const k = c.byeK = (c.byeK || 0) + 1; c.el.classList.add('bye');
+  setTimeout(() => { if (c.byeK !== k) return; c.el.hidden = true; c.el.classList.remove('bye'); }, 520);
 }
 function go(c, d) {
   if (c.holdT > 0) { c.holdT = 0; c.after = null; }   // 편지 받던 중 상태가 바뀌면 바로 새 길로
@@ -314,6 +334,8 @@ function go(c, d) {
   if (seated(c) && !(d.room === c.room && d.x === c.dest?.x && d.y === c.dest?.y)) { c.standing = true; c.sitT = 0.35; }   // 일어나서 의자를 밀고 나감
   c.dest = d;
   const P = d.face && d.face !== 'S' ? (d.pull || PULL[d.face]) : null;   // 자리마다 따로 정한 의자 빼기(seat[6]) 먼저
+  c.byeK = (c.byeK || 0) + 1; c.el.classList.remove('bye');
+  if (WG && !(!d.room && !c.room && c.el.hidden)) { const wasHidden = c.el.hidden; c.el.hidden = false; c.path = walkRoute(c, d, wasHidden); if (wasHidden) draw(c); c.run = !!d.run && c.room !== d.room; c.room = null; if (!c.standing) c.face = null; return; }
   if (d.room && c.room === d.room) { c.path = P ? [[d.x + P[0], d.y + P[1]], [d.x, d.y]] : [[d.x, d.y]]; if (d.room === 'lounge' && SOFA(c.x, c.y) !== SOFA(d.x, d.y)) c.path.unshift(...(SOFA(c.x, c.y) ? sofaWay(c.x, c.y) : sofaWay(d.x, d.y).reverse())); c.run = false; if (!c.standing) c.face = null; return; }
   if (!d.room && !c.room && c.el.hidden) return;
   c.el.hidden = false;
@@ -563,8 +585,13 @@ function syncClones(instant) {
     const k = chars[id];
     if (!k.m.clone || want[id] || k.dying) continue;
     k.dying = true;
-    if (instant) { if (k.seat) delete seatUse[k.seat]; k.el.remove(); delete chars[id]; }
-    else apply(id, { state: 'off' }, false);
+    if (instant) { if (k.seat) delete seatUse[k.seat]; k.el.remove(); delete chars[id]; continue; }
+    // 12/19 석스님 "b3가 문을 통과해서 사라졌어 … 이런 액션 없애고": 그 자리·문에서 지우지 않고 본체 곁까지 걸어가 합쳐짐(본체가 안 보이면 현관 문턱으로 나감)
+    const base = chars[k.m.base];
+    if (k.seat) { delete seatUse[k.seat]; k.seat = null; }
+    k.st = { state: 'off' }; k.el.className = 'ch k-off clone';
+    if (WG && base && !base.el.hidden) { const P = seated(base) ? (base.pull || PULL[base.face] || [0, 0]) : [0, 0]; go(k, { room: null, merge: true, x: base.x + P[0] + 14, y: base.y + P[1] + 4 }); }
+    else go(k, { room: null, x: GATE.x, y: GATE.y });
   }
 }
 const dimmed = c => tab !== 'all' && (c.st.project || '') !== tabName();
@@ -1137,7 +1164,7 @@ function loop(now) {
 
 async function start() {
   $('#app').hidden = false;
-  buildMap(); courierInit();
+  buildMap(); await loadWalk(); courierInit();
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }
   for (const j of savedJoins()) addMember(j, false);
   fit(); new ResizeObserver(fit).observe($('#mapbox'));
