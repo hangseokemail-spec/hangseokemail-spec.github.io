@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-20 08:40 KST",
+ "updated": "2026-12-20 08:29 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -16769,6 +16769,33 @@
    "once": "2026-12-19T22:30",
    "once_until": "2026-12-19T23:50",
    "note": "12/19 earnings 편지(20:58) ② — 지표 이름 유지 지시(api_card.py cf304166) 뒤로, 이번 분기 지표가 빠진 카드 17곳만 다시 뽑기(한 번, 카드당 약 $0.03 → 약 $0.5, 석스님 12/19 20:35 \"그냥 하면 됨\"). radar-api-card-1219와 같은 틀"
+  },
+  {
+   "name": "union-relay-diag",
+   "lane": "signal",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "once": "2026-12-20T08:29",
+   "once_until": "2026-12-20T09:29",
+   "env": [
+    "TELEGRAM_BOT_TOKEN"
+   ],
+   "cmd": [
+    "mkdir -p command/union && { echo \"at $(date '+%F %H:%M')\"; ls -la \"$RUNNER_ROOT/state/radar-data\" 2>&1 | head -5; timeout 120 python3 \"$RUNNER_HUB/core/notify/union_relay.py\" idle --state \"$RUNNER_ROOT/state\" 2>&1 | tail -15; echo \"idle rc=${PIPESTATUS[0]}\"; timeout 150 python3 \"$RUNNER_HUB/core/notify/union_relay.py\" run --state \"$RUNNER_ROOT/state\" --out command/union/relay_status.json 2>&1 | tail -25; echo \"run rc=${PIPESTATUS[0]}\"; } 2>&1 | sed -E 's/[0-9]{6,}:[A-Za-z0-9_-]{20,}/[가림]/g' > command/union/relay_diag.txt; true"
+   ],
+   "timeout_min": 6,
+   "commit": {
+    "paths": [
+     "command/union"
+    ],
+    "always": true,
+    "message": "연합 작전 중계 점검 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "봇 토큰·드라이브 연결이 서버에만",
+   "mem_mb": 80,
+   "mem_src": "union-relay와 같음",
+   "note": "2026-12-20 작업실·배포 중계를 더한 뒤 서버 기록이 안 올라옴 — idle·run 출력을 남김(한 번만, 끝나면 지움)"
   }
  ],
  "server": {
