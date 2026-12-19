@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T15:38:02+09:00",
+ "updated": "2026-12-19T15:47:22+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261218-2055-travel-성장앨범과-합치기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T21:11:11+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNsweLNsxk6psFXizb1"
-  },
   "core/signal/b/inbox/20261218-2109-hq-회신.md": {
    "app": "b",
    "status": "next-regular",
@@ -435,6 +429,11 @@
    "status": "fired",
    "at": "2026-12-19T15:38:02+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNwcewNd1TpSEbhFCL8"
+  },
+  "core/b/inbox/20261219-1550-공지-AI동료노트.md": {
+   "app": "b",
+   "status": "handled",
+   "at": "2026-12-19T15:47:22+09:00"
   }
  }
 }
