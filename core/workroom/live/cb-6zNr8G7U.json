@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-19T23:07:22+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 여행 지도 2.6.2(사진·추억 사진·지도 더미) 끝, 사진첩 디자인은 B 듀엣에 넘김",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "6zNr8G7U",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
