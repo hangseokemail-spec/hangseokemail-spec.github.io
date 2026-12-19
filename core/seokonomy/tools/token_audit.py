@@ -17,7 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-POOL_SRC = ('야후', '일봉 시세', '시세로', '종가', 'FRED', '업종 점검', '야후 증권사 추정', '석스 브리프')   # 풀 계열에서 계산한 칸
+POOL_SRC = ('야후', '일봉 시세', '시세', '종가', '등락률', 'FRED', '업종 점검', '야후 증권사 추정', '석스 브리프')   # 풀 계열에서 계산한 칸
 KO_ALIAS = {'자빌': 'JBL', '오라클': 'ORCL', '마이크론': 'MU', '엔비디아': 'NVDA', '레나': 'LEN', '구글': 'GOOGL', '메타': 'META',
             '애브비': 'ABBV', '리제네론': 'REGN', '암젠': 'AMGN', '모더나': 'MRNA', 'KKR': 'KKR', '아폴로': 'APO', '블랙록': 'BLK',
             '마이크로소프트': 'MSFT', '아마존': 'AMZN', '코스트코': 'COST', '브로드컴': 'AVGO', '어도비': 'ADBE'}
@@ -96,7 +96,7 @@ def main():
     for k, c in (doc.get('nums') or {}).items():
         g, how = classify(c, rad, press)
         cnt[g] = cnt.get(g, 0) + 1
-        rows.append({'id': k, 'group': g, 'how': how, 'v': c.get('v'), 'unit': c.get('unit'), 'src': c.get('src'), 'label': c.get('label')})
+        rows.append({'id': k, 'group': g, 'how': how, 'v': c.get('v'), 'unit': c.get('unit'), 'asof': c.get('asof'), 'src': c.get('src'), 'label': c.get('label')})
     if a.verify:
         sys.path.insert(0, os.path.join(HUB, 'core', 'brief', 'tools'))
         import numfill as N

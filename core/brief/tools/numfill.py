@@ -376,30 +376,44 @@ _RADAR = {}
 
 
 def radar_items(path=None):
+    """→ (items, err). 정상으로 읽은 목록만 기억(읽기·형식 오류는 토큰 오류로 — 두 번째 시각 12/20)."""
     path = path or RADAR_PATH
-    if path not in _RADAR:
-        try:
-            _RADAR[path] = (json.load(open(path, encoding='utf-8')) or {}).get('items') or []
-        except (OSError, ValueError):
-            _RADAR[path] = []
-    return _RADAR[path]
+    if path in _RADAR:
+        return _RADAR[path], None
+    try:
+        doc = json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError) as e:
+        return [], f'레이더 묶음 못 읽음 {os.path.basename(path)} {type(e).__name__}'
+    its = doc.get('items') if isinstance(doc, dict) else None
+    if not isinstance(its, list):
+        return [], f'레이더 묶음 모양이 틀림 {os.path.basename(path)}'
+    _RADAR[path] = [x for x in its if isinstance(x, dict)]
+    return _RADAR[path], None
 
 
-def _radar_pick(head, path=None):
+def _radar_pick(head, asof=None, path=None):
+    """콜 날짜를 주면 그 날짜만, 안 주면 기준일(asof) 이하 콜 가운데 가장 최근."""
     t, _, day = head.partition('@')
-    its = [x for x in radar_items(path) if x.get('t') == t.strip().upper() and (not day or x.get('call_date') == day.strip())]
-    return max(its, key=lambda x: x.get('call_date') or '') if its else None
+    its, err = radar_items(path)
+    if err:
+        return None, err
+    its = [x for x in its if x.get('t') == t.strip().upper() and (not day or x.get('call_date') == day.strip())]
+    if not day and asof:
+        its = [x for x in its if str(x.get('call_date') or '') <= asof] or its
+    return (max(its, key=lambda x: x.get('call_date') or '') if its else None), None
 
 
 def resolve_radar(body, asof=None, path=None):
     """radar:<티커>[@콜 날짜]|<칸>|fmt → num. 콜 날짜가 asof 뒤면 거절(미래 값 안 새게)."""
     parts = [x.strip() for x in body[len('radar:'):].split('|')]
-    if len(parts) < 2 or not parts[0] or parts[1] not in RADAR_NUM:
+    if len(parts) not in (2, 3) or not parts[0] or parts[1] not in RADAR_NUM:
         return None, f"레이더 토큰 모양 ⟦radar:<티커>|<칸>|fmt⟧ — 칸은 {'·'.join(RADAR_NUM)}"
     head, field, fmt = parts[0], parts[1], (parts[2] if len(parts) > 2 else 'num1')
     if fmt not in FMTS or fmt == 'date':
         return None, f'모르는 fmt {fmt}'
-    it = _radar_pick(head, path)
+    it, err = _radar_pick(head, asof, path)
+    if err:
+        return None, err
     if not it:
         return None, f'레이더 카드 없음 {head}'
     if asof and str(it.get('call_date') or '') > asof:
@@ -838,6 +852,11 @@ def selftest():
     assert resolve_radar('radar:MU|d1|pct1', '2026-12-19', rp)[0]['asof'] == '2026-12-17'
     assert '뒤' in resolve_radar('radar:MU|gm|pct1', '2026-12-10', rp)[1]          # 미래 값 거절
     assert resolve_radar('radar:MU|bogus|pct1', None, rp)[1] and resolve_radar('radar:ZZ|gm|pct1', None, rp)[1]
+    assert resolve_radar('radar:MU|gm|pct1|x', None, rp)[1]                         # 칸 넷 이상 거절
+    json.dump({'items': [{'t': 'MU', 'call_date': '2026-09-30', 'numbers': {'gm': 50.0}},
+                         {'t': 'MU', 'call_date': '2026-12-17', 'numbers': {'gm': 86.7}}]}, open(rp + '2', 'w'))
+    assert resolve_radar('radar:MU|gm|num1', '2026-12-01', rp + '2')[0]['v'] == 50.0   # 기준일 이하 가장 최근 콜
+    assert '못 읽음' in resolve_radar('radar:MU|gm|num1', None, rp + 'none')[1]
     print('numfill selftest 통과 —', tmp)
 
 
