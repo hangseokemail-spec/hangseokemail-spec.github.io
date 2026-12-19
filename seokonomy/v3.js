@@ -7,7 +7,8 @@
 window.SKV3 = (() => {
   const T = s => s == null ? '' : String(s);
   const F = (s, N) => fillNums(T(s).replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, g) => `\u0001${g.replace(/\s+/g, '')}\u0002`), N)
-    .replace(/\u0001([\d,]+)\u0002/g, (m, g) => g.split(',').map(n => `<a class="v3-ref sup" data-ref="${n}" href="#">${n}</a>`).join(''));   // [1]·[2,3] → 원문 번호 링크(숫자 채우기 뒤 — 풍선 글 속 [1]은 그대로)
+    .replace(/\u0001([\d,]+)\u0002/g, (m, g) => g.split(',').map(n => `<a class="v3-ref sup" data-ref="${n}" href="#">${n}</a>`).join(''))
+    .replace(/class="n num /g, (m, i, all) => /^[^>]*>[^<]*~[^<]* [^<]*</.test(all.slice(i)) ? 'class="n rng num ' : m);   // 띄어쓰기 있는 범위 숫자(900억~950억 달러) 표시 · [1]·[2,3] → 원문 번호 링크(숫자 채우기 뒤 — 풍선 글 속 [1]은 그대로)
   const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
   const P = (v, N, cls) => arr(v).flatMap(s => T(s).split(/\n\s*\n/)).filter(s => s.trim()).map(s => `<p${cls ? ` class="${cls}"` : ''}>${F(s, N)}</p>`).join('');
   const H = (s, N) => s ? `<h2 class="v3-h">${F(s, N)}</h2>` : '';
