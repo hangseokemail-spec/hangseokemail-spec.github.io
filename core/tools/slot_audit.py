@@ -7,6 +7,11 @@
 
   python3 core/tools/slot_audit.py [--days 7] [--grep wealth,radar,top100,brief,seokonomy,stance,thesis,earn] [--md 경로]
 기록 사본이 늦으면(runner_status.json checked_at 뒤) 그 뒤 칸은 '기록 전'으로 셈하지 않는다.
+
+한 번 작업(once) 놓침(12/20 알고리즘 점검 1차 ② — 12/19 brain-fallback-off-1219가 창 09:00~13:00 안에 한 번도 안 돎):
+once_until(없으면 once+24시간)이 기록 사본 시각보다 앞인데 once 뒤 실행 기록이 0이면 '놓침'. --grep과 상관없이 모든 켜진 once 작업.
+  --once-letter 를 주면 새로 놓친 것만 hq 편지 한 장(core/signal/hq/inbox/<YYYYMMDD-HHMM>-once-놓침.md),
+  이미 알린 것은 core/ops/once_missed.json에 적어 두고 되풀이하지 않는다(once 값을 바꾸면 새 작업으로 봄).
 """
 import argparse, datetime as dt, json, os, sys
 
@@ -55,6 +60,52 @@ def slots(job, a, b):
     return out
 
 
+def once_misses(jobs, runs, upto, days):
+    """켜진 once 작업 가운데 창이 기록 사본 시각 전에 끝났는데 once 뒤 실행이 0인 것 [(이름, once, until)]."""
+    out = []
+    def p(x):
+        t = dt.datetime.fromisoformat(x)
+        return t if t.tzinfo else t.replace(tzinfo=KST)
+    for j in jobs:
+        if not j.get('once') or j.get('enabled', True) is False or j.get('where') == 'cloud' or not j.get('cmd'):
+            continue
+        try:
+            t1 = p(j['once'])
+            tu = p(j['once_until']) if j.get('once_until') else t1 + dt.timedelta(hours=24)
+        except (TypeError, ValueError):
+            continue
+        if tu > upto or tu < upto - dt.timedelta(days=days):
+            continue
+        if not any(x[0] >= t1 - dt.timedelta(minutes=5) for x in runs.get(j['name'], [])):
+            out.append((j['name'], j['once'], j.get('once_until') or '(+24시간)'))
+    return out
+
+
+def once_letter(hub, miss, upto):
+    """새로 놓친 once만 hq 편지 — 알린 것은 core/ops/once_missed.json."""
+    sp = os.path.join(hub, 'core/ops/once_missed.json')
+    try:
+        seen = json.load(open(sp, encoding='utf-8'))
+    except (OSError, ValueError):
+        seen = {}
+    new = [m for m in miss if seen.get(m[0]) != m[1]]
+    if not new:
+        return None
+    now = dt.datetime.now(KST)
+    f = os.path.join(hub, 'core/signal/hq/inbox', f'{now:%Y%m%d-%H%M}-once-놓침.md')
+    lines = [f'# 한 번 작업 놓침 {len(new)}건 — 창이 끝났는데 실행 기록 0 (slot_audit, 기록 {upto:%m-%d %H:%M} KST까지)',
+             '- 보낸 곳: 서버 slot_audit(토큰 0) · 받는 곳: hq · 급함: 다음 정기 · 종류: 감시', '',
+             '| 작업 | once | once_until |', '|---|---|---|']
+    lines += [f'| {n} | {a} | {b} |' for n, a, b in new]
+    lines += ['', '- 할 일 대안: 아직 필요한 일이면 once·once_until을 앞으로 옮겨 다시 한 번(once 값이 바뀌면 다시 돎), 필요 없으면 enabled:false.',
+              '- 원인 보기: 그 시간대 core/ops/runner_log.jsonl 시간당 실행 수(자리 막힘) · 서버 state(once_done)·차례 보기 끊김(eval_next).']
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    open(f, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    seen.update({m[0]: m[1] for m in new})
+    json.dump(seen, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return f
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--days', type=int, default=7)
@@ -62,6 +113,7 @@ def main():
     ap.add_argument('--md')
     ap.add_argument('--max-per-day', type=float, default=8, help='하루 칸이 이보다 많은 작업(분 단위 감시)은 묶어 도는 게 정상이라 뺌')
     ap.add_argument('--hub', default=HUB)
+    ap.add_argument('--once-letter', action='store_true', help='새로 놓친 한 번 작업(once)이 있으면 hq 편지 한 장')
     A = ap.parse_args()
     J = json.load(open(os.path.join(A.hub, 'core/runner/jobs.json')))
     jobs = J['jobs'] if isinstance(J, dict) else J
@@ -115,6 +167,13 @@ def main():
         out.append(f'| {n} | {k} | {len(m)} | {len(f)} | {last} | {note} |')
     if not rows:
         out.append('| (없음) | | | | | |')
+    om = once_misses(jobs, runs, upto, A.days)
+    out += ['', f'## 한 번 작업(once) 놓침 — 창이 끝났는데 실행 기록 0', '', '| 작업 | once | once_until |', '|---|---|---|']
+    out += [f'| {n} | {a} | {b} |' for n, a, b in om] or ['| (없음) | | |']
+    if A.once_letter and om:
+        lf = once_letter(A.hub, om, upto)
+        if lf:
+            out += ['', f'hq 편지: {os.path.relpath(lf, A.hub)}']
     txt = '\n'.join(out) + '\n'
     if A.md:
         open(A.md, 'w', encoding='utf-8').write(txt)
