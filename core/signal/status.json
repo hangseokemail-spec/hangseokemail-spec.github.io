@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:47:08+09:00",
+ "updated": "2026-12-19T20:48:44+09:00",
  "letters": {
-  "core/signal/inquiry/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "inquiry",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
-  "core/signal/nova/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
   "core/signal/paper/inbox/20261219-1615-hq-공지-일나누기.md": {
    "app": "paper",
    "status": "next-regular",
@@ -474,6 +464,19 @@
    "app": "workroom",
    "status": "next-regular",
    "at": "2026-12-19T20:47:08+09:00"
+  },
+  "core/signal/hq/inbox/20261219-2048-earnings-레이더-서버작업3건.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T20:48:44+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/b/inbox/20261219-2048-작업실-전원주택-마당-빛조명.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T20:48:44+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk4qPbaXexuxhBwkYeo"
   }
  }
 }
