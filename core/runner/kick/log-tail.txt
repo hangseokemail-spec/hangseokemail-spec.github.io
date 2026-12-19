@@ -1,4 +1,1 @@
-깨움 2026-12-19 09:00 workroom — deploy-site가 06시부터 배포 안 함(workroom v22 미반영), 로그 보기
-깨움 2026-12-19 22:57 B 실행기 — 석스님 '내가 할일 다 해봐': api-exec·hq-letter-api가 17:42 뒤 조용한 까닭 보기
-깨움 23:22 B — starve_min 반영 확인
-깨움 12-20 06:59 클로드 A — workroom-state·agent-tasks·api-exec 로그 보기(보고 길 점검)
+2026-12-19 22:47:39
