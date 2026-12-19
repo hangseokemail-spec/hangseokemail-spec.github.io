@@ -1,0 +1,11 @@
+{
+ "id": "20261220-gpt-연결지도-교차",
+ "to": "gpt",
+ "title": "AI 연결 지도 교차 점검 — 아스트라",
+ "job": "design_council",
+ "kind": "council",
+ "error": "시한 넘김 — 받은 뒤 51분 동안 결과 없음(시한 25분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T07:43:09+09:00"
+}

@@ -1,0 +1,11 @@
+{
+ "id": "20261220-astra-album-script-joy",
+ "to": "gpt",
+ "title": "가족 추억 영상 편집 대본 — 기쁨 편(세 팀 비교)",
+ "job": null,
+ "kind": "code",
+ "error": "시한 넘김 — 받은 뒤 148분 동안 결과 없음(시한 40분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T07:43:09+09:00"
+}

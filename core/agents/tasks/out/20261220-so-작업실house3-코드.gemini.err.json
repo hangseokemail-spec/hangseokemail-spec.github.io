@@ -1,0 +1,11 @@
+{
+ "id": "20261220-so-작업실house3-코드",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261220-so-작업실house3-코드",
+ "job": "code_review",
+ "kind": "code",
+ "error": "시한 넘김 — 받은 뒤 136분 동안 결과 없음(시한 15분+10분)",
+ "why": "timeout",
+ "tries": 2,
+ "finished": "2026-12-20T07:43:09+09:00"
+}
