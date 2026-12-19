@@ -1,0 +1,53 @@
+---
+name: "seoks-workroom-beat"
+description: "석스님의 어느 계정·프로젝트·대화·예약이든 일을 시작할 때 맨 먼저, 끝낼 때, 막혔을 때 AI 작업실(seoks.app/workroom) 화면에 한 줄을 남길 때 사용 — 예약 지시문을 쓸 때도."
+---
+
+# AI 작업실 한 줄
+
+석스님 결정(2026-12-18): "언제나 실시간으로, 각 계정의 연산력으로 뭘 하고 있는지 보는 게 포인트." 12/19 06:42 석스님: "너가 관리하는 모든 곳에 … 시각적으로 전체를 모니터링" · "이 계정 전체도.. 앞으로 동일하게 모니터링 할 수 있게". 그래서 석스님 일을 하는 **모든 대화·예약·실행**은 일을 시작할 때(첫 도구 호출로), 큰 단계가 바뀔 때, 끝날 때, 막혔을 때 한 줄씩 남긴다. 묻지 않고 조용히 남기며, 보고에 따로 적지 않는다.
+
+## 모델 이름은 꼭 넣는다 (12/19 석스님)
+- 석스님: "오퍼스 A, 페이블 B … 동시에 여럿이면 오퍼스 A1, A2" · "모르면 직접 커밋해서 밝혀 — 시키면 다 하는 AI들인데 뭐가 안 돼요 할 이유가 없다".
+- 모든 줄(start·doing·done·wait)에 `"model":"<지금 내 모델 id>"`와 `"sid":"<이 세션을 가리키는 짧은 글자 8자>"`를 넣는다. 모델 id는 스스로 안다(시스템 안내의 model ID, 예 claude-opus-5-5·claude-fable-5-2·claude-sonnet-5-5). 화면은 이걸로 '오퍼스 A1·페이블 B'처럼 부르고, 같은 프로젝트라도 세션마다 따로 분신을 세운다.
+- sid는 한 세션 안에서 늘 같게 쓴다(세션 주소 끝 8자 등). 자동 고리만 깔린 세션도 첫 손 보고 한 번에 model을 넣으면 서버가 그 세션 줄에 붙인다.
+- 허브에 커밋하는 세션은 커밋 꼬리 Co-Authored-By의 모델 이름으로도 잡힌다 — 꼬리를 지우지 않는다.
+- 모르는 칸이 있으면 '모름'으로 비우지 말고 스스로 알아내 적는다. 이 규칙을 예약 지시문의 작업실 한 줄에도 그대로 넣는다.
+
+## 계정 id
+lead(대장 듀엣 A) · ca(클로드 A) · bd(듀엣 B) · cb(클로드 B) · astra(GPT) · gem(제미나이) · muse · pickle · grok · dot · vooy
+- 지금 대화가 어느 계정인지 모르면 계정 A의 Claude Code는 ca, 계정 B는 cb로 쓴다.
+
+## 자동 고리 — 깔렸는지 먼저 본다
+- `test -f ~/.claude/workroom-hook.py && echo 고리있음` — 있으면 요청 시작·5분마다·끝이 저절로 간다(core/workroom/hook.py). 이때도 프로젝트 이름은 한 번 적는다: `echo "프로젝트 이름" > /tmp/workroom-project`. 손 보고와 같은 프로젝트면 서버가 한 줄로 합친다.
+- **없으면(12/19 계정 A 채팅에서 확인 — 아직 안 깔림) 아래 손 보고가 필수다.** 깔리는 길은 claude.ai 클라우드 환경 설정 스크립트 두 줄 + 환경 변수 WORKROOM_WHO(A=ca, B=cb)(core/workroom/hook_setup.sh 맨 위) — 석스님 손이 한 번 필요하니, 전략실 대화가 아니면 직접 부탁하지 말고 hq에 알린다.
+
+## 예약(스케줄)도 같다
+- 예약 지시문을 새로 쓰거나 고칠 때는 맨 앞에 넣는다: "시작하면 맨 먼저 작업실에 start 한 줄(project=<이 예약이 속한 프로젝트>, text=<예약 이름>), 끝나면 done 한 줄(결과 한 줄), 막히면 wait — curl 한 번, 실패해도 일은 계속."
+- 서버 실행기 작업·GPT·제미나이·그록·뮤즈 일감은 실행기(runner wr_beat)와 연합 장부 relay가 이미 자동으로 올린다 — 따로 넣지 않는다.
+
+## 남기는 길 (되는 것 하나)
+0. **가장 먼저 — curl 한 번(비밀값 없음, 허브 없어도 됨)**:
+   ```
+   curl -s -X POST https://seoks.app/api/workroom/beat -H 'content-type: application/json' \
+     -d '{"who":"ca","phase":"start","project":"프로젝트 이름","text":"할 일 한 줄","kind":"code","model":"claude-opus-5-5","sid":"세션8자"}'
+   ```
+   phase: start · doing · done · wait. `{"ok": true}`면 끝. **셸이 없는 채팅 세션(수노·드라이브 MCP 등)**은 웹 열기로 같은 일: `https://seoks.app/api/workroom/beat?who=ca&phase=start&project=<프로젝트>&text=<할 일>&model=<모델 id>&sid=<세션8자>`. project는 지금 claude.ai 프로젝트 이름 그대로. 끝나면 꼭 done(그래야 캐릭터가 바로 휴게실로 감). 네트워크가 seoks.app을 막으면 아래 1번.
+1. **허브 클론이 있으면**(hangseokemail-spec/hangseokemail-spec.github.io):
+   ```
+   python3 core/workroom/beat.py <id> start "할 일 한 줄" --project "프로젝트 이름" --kind code --push
+   python3 core/workroom/beat.py <id> doing "지금 하는 단계" --push
+   python3 core/workroom/beat.py <id> done "끝낸 일 한 줄" --result "결과 한 줄" --push
+   python3 core/workroom/beat.py <id> wait "막힌 까닭" --push
+   ```
+   kind: code(개발실) · research(찾기·검색·리포트 읽기, 리서치실) · write · school(개발실 책상) · art(그림방) · archive(리서치실) · meet(협의체·회의, 회의실) · media(노래·영상) · broadcast(모든 계정 전달·공지, 방송실). 답을 기다리면 phase wait — 대기실(보통 ⏳, 석스님 손이 필요하면 글에 '석스님'을 넣어 💢). 비우면 할 일 글로 서버가 방을 고른다. beat.py에도 --model.
+2. **허브가 없으면**: 연합 모임 장부(구글 시트) '대화' 탭에 한 줄. 보낸이 칸은 이름표 그대로(A 듀엣·B 듀엣·클로드 A·클로드 B·피클·Dot·Vooy), 종류 칸은 시작·진행·끝남·막힘 중 하나. 서버가 2분마다 읽어 화면에 얹는다.
+
+## 지킬 것
+- 허브는 공개 저장소다. 할 일 한 줄만 쓰고, 키·비밀번호·계좌·보유 종목·비중은 어디에도 쓰지 않는다.
+- 모든 계정·모든 프로젝트가 남긴다(12/18 석스님 "모든 계정의 모든 프로젝트가 다 보고"). 소식이 끊기면 화면이 일 30분·답 기다림 60분 뒤 휴게실로 돌린다.
+- 한 작업에 시작·끝 두 줄이면 충분하다. 단계 줄은 10분 넘게 걸리는 일에만 남긴다. **끝 줄(done)을 빠뜨리지 않는다** — 빠지면 30분 동안 '일하는 중'으로 잘못 보인다.
+- curl이 실패하거나 시간이 걸려도 하던 일을 멈추지 않는다(한 번만 시도).
+- 한국어로만 쓴다.
+
+원본: 허브 core/skills/seoks-workroom-beat/SKILL.md(작업실 프로젝트·전략실이 고침). 다른 계정에는 이 폴더를 그 계정 스킬로 올린다.
