@@ -1,6 +1,6 @@
 {
  "about": "일 → 회사·모델 배치표. 전략실이 통제하고, 서버 routing-review(주 1회 — 일요일 사용량 보고 직전)가 성적으로 바꿈 제안·자동 교체한다(석스님 12/9 05:25 \"주기적으로 그 일을 그 회사 그 모델이 잘하는지도 체크해서 아니다 싶으면 바로 더 잘하는 회사로 교체해\"). 읽는 곳: core/agents/tasks/run.py · core/tools/second_opinion.py · core/tools/claude_api.py · 협의체 구성.",
- "updated": "2026-12-14 21:25",
+ "updated": "2026-12-19 15:30",
  "switch_rule": {
   "min_samples": 6,
   "adopt_gap_pp": 15,
@@ -135,6 +135,13 @@
    "alt": "gemini:carbon",
    "note": "12/18 석스님 '뮤즈랑 다른 에이전트들 다 불러서 최근 트렌드 파악'. 무료·구독 몫만",
    "added": "2026-12-18 20:40 전략실"
+  },
+  "x_collect": {
+   "what": "밤사이 X 업계 반응 수집([그록X] 05:20)",
+   "primary": "grok",
+   "alt": "gpt",
+   "added": "2026-12-19 15:30 전략실",
+   "note": "그록 12/13~12/19 6회 '안 옴' — 06:40까지 없으면 같은 질문을 GPT 웹 조사(x.com 게시물 주소 필수)로 넘김, 그다음 뮤즈"
   }
  },
  "log": [
@@ -201,7 +208,54 @@
    "to": "claude_api:judge",
    "why": "역할 시험 20261213-gpt_gpt-6.3-astra 반론: claude:judge 5.0 vs 지금 4.0",
    "trial": "core/models/trials/20261213-gpt_gpt-6.3-astra.json"
+  },
+  {
+   "at": "2026-12-19 15:30",
+   "by": "전략실",
+   "what": "총동원·넘김 원칙 — handoff_rule·x_collect 추가(석스님 12/19 15:21~15:23)"
   }
  ],
- "new_model_rule": "새 모델이 나오면 맨 먼저 금융 판단 체계 구조 점검(core/criteria/CHARTER.md 6절 — 12/19 석스님 '새로운 모델이 나오면 제일 먼저 확인할 게 바로 이 시스템의 구조'), 그다음 새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B)."
+ "new_model_rule": "새 모델이 나오면 맨 먼저 금융 판단 체계 구조 점검(core/criteria/CHARTER.md 6절 — 12/19 석스님 '새로운 모델이 나오면 제일 먼저 확인할 게 바로 이 시스템의 구조'), 그다음 새 모델(클로드·제미나이·GPT 어느 회사든)이 나오면 core/models/trials/roles-battery.md 6과목을 먼저 돌려 과목별 승자를 그 일 primary로 즉시 바꾼다 — 클로드 자리도 고정 아님(12/9 05:27 석스님). 자동: 알아채기(model-watch·peer-model-watch) → core/models/trials/queue → 서버 role-trial(core/tools/role_trial.py)이 시험·반영·hq 편지(12/9 B).",
+ "handoff_rule": {
+  "added": "2026-12-19 15:30 전략실",
+  "what": "총동원·넘김 원칙(hq.md 공통 규칙 첫 줄) — 막히면 멈추지 않고 다음 줄로 일 자체를 넘김",
+  "claude_blocked": "클로드 자신의 안전·안정성 검사로 못 하는 영역 → 그 job의 alt(없으면 아래 agent_chain)로 일 자체를 넘기고 클로드는 손 뗌. 남을 해치거나 속이는 일만 예외",
+  "agent_chain": {
+   "muse": [
+    "pickle",
+    "dot",
+    "gemini",
+    "gpt"
+   ],
+   "grok": [
+    "gpt",
+    "muse",
+    "pickle"
+   ],
+   "vooy": [
+    "pickle",
+    "dot",
+    "muse"
+   ],
+   "dot": [
+    "pickle",
+    "muse"
+   ],
+   "pickle": [
+    "muse",
+    "dot",
+    "gpt"
+   ],
+   "gemini": [
+    "gpt",
+    "claude_api:work"
+   ],
+   "gpt": [
+    "gemini",
+    "claude_api:work"
+   ]
+  },
+  "wait_min": 30,
+  "private_rule": "비공개 일감(가족·건강·법률·보유)은 공개 허브 req로 보내지 않고 seoks-ledger command/<이름>/ 통로로만"
+ }
 }
