@@ -1,6 +1,6 @@
 {
  "about": "결정판 성적표(O-hq-점선면 5) — 유효 30건·13주 전은 참고. rule은 표시만, 내림·끔은 전략실 판정. murphy: rel 작을수록 자신감이 맞음·res 클수록 맞은 것과 틀린 것을 가름(0이면 몰림)·unc는 문제 자체의 어려움",
- "updated": "2026-12-17",
+ "updated": "2026-12-20",
  "all": {
   "n": 23,
   "n_eff": 19,
@@ -1024,12 +1024,12 @@
   }
  },
  "status": {
-  "total": 25,
+  "total": 28,
   "count": {
    "채점 완료": 24,
    "발표 대기": 0,
    "발표 지연": 0,
-   "자료 오류": 0,
+   "자료 오류": 3,
    "판정 불가": 1
   },
   "open": [
@@ -1037,26 +1037,28 @@
     "id": "P-paper-2026-12-04-1",
     "by": "2026-12-04",
     "state": "판정 불가",
-    "why": "11월 비농업 취업자 수(FRED PAYEMS)가 공동 풀·등록부에 없음 — 12/4 발표 당시 값도 보존 안 됨"
+    "why": "11월 비농업 취업자 수(FRED PAYEMS)가 공동 풀·등록부에 없음 — 12/4 발표 당시 값도 보존 안 됨 · fred:DGS10 풀에 없음"
+   },
+   {
+    "id": "P-brief-2026-12-10-1",
+    "by": "2026-12-17",
+    "state": "자료 오류",
+    "why": "px:RSP 풀에 없음"
+   },
+   {
+    "id": "P-brief-2026-12-10-11",
+    "by": "2026-12-18",
+    "state": "자료 오류",
+    "why": "fred:DGS2 풀에 없음"
+   },
+   {
+    "id": "P-brief-2026-12-10-12",
+    "by": "2026-12-18",
+    "state": "자료 오류",
+    "why": "px:NVDA 풀에 없음"
    }
   ],
   "about": "기한 지난 예측 전부 — 채점 완료·발표 대기(값 안 나옴)·발표 지연(기한+3일↑)·자료 오류(풀에 없음·깨짐)·판정 불가(조건 빠짐, 사람 채점)"
  },
- "last_ok": "2026-12-17T23:43+09:00",
- "frames": {
-  "frames": 6,
-  "checks": 0,
-  "rejected_horizon": 0,
-  "scenarios_scored": 0,
-  "undecidable": 0,
-  "brier_binary": null,
-  "brier_multi": null,
-  "gap_or_overlap": 0,
-  "rule_blank": 0,
-  "참고": true,
-  "revisions_scored": 0,
-  "invalid_rev": 0,
-  "mismatch": 0,
-  "about": "판단 장부 시나리오 rule 채점(비공개 장부의 숫자만, 정식 표본 = 최초 발행 예측). rule_blank = 아직 식이 없는 시나리오 수(채점 불가) · revisions_scored = 같은 기간 개정본(변화 분석용) · invalid_rev = 등록 검사에 걸려 보관 안 한 rev"
- }
+ "last_ok": "2026-12-20T00:26+09:00"
 }
