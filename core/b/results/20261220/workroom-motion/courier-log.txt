@@ -2,16 +2,16 @@
 1.2s 문 닫힘 배달원 숨음
 1.7999999999999998s 문 닫힘 배달원 숨음
 2.4s 문 닫힘 배달원 숨음
-3s 문 닫힘 배달원 숨음
-3.5999999999999996s 문 열림 배달원 translate(581px, 194px)
-4.2s 문 열림 배달원 translate(604.984px, 209.652px)
+3s 문 열림 배달원 translate(581px, 194px)
+3.5999999999999996s 문 열림 배달원 translate(583.879px, 205.354px)
+4.2s 문 열림 배달원 translate(623.21px, 211.432px)
 4.8s 문 열림 배달원 translate(630px, 214px)
 5.3999999999999995s 문 열림 배달원 translate(630px, 214px)
 6s 문 열림 배달원 translate(630px, 214px)
-6.6s 문 열림 배달원 translate(630px, 212.284px)
-7.199999999999999s 문 열림 배달원 translate(624.243px, 211.923px)
-7.8s 문 열림 배달원 translate(589.701px, 206.397px)
-8.4s 문 열림 배달원 숨음
-9s 문 닫힘 배달원 숨음
-9.6s 문 열림 배달원 translate(581px, 194px)
+6.6s 문 열림 배달원 translate(630px, 214px)
+7.199999999999999s 문 열림 배달원 translate(603.144px, 210.596px)
+7.8s 문 열림 배달원 translate(581px, 193.408px)
+8.4s 문 닫힘 배달원 숨음
+9s 문 열림 배달원 translate(581px, 194px)
+9.6s 문 열림 배달원 translate(581px, 204.55px)
 오류 0 
