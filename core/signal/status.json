@@ -1,20 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T15:12:53+09:00",
+ "updated": "2026-12-19T15:14:41+09:00",
  "letters": {
-  "core/b/inbox/20261218-2050-자산축-숫자-공개코드에서-빼기.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-18T20:39:32+09:00",
-   "not_before": "2026-12-18T20:40:14+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261218-2015-사진영상-박자맞춤-빠른렌더-부품.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-18T20:42:52+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk642dw3zYmz8yfn1b4"
-  },
   "core/b/inbox/20261218-2016-사진영상-새편-우리가-늘-하던-것들.md": {
    "app": "b",
    "status": "deferred",
@@ -437,6 +424,16 @@
    "status": "fired",
    "at": "2026-12-19T15:12:53+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNss7Eun4Cwb7ygL4jT"
+  },
+  "core/signal/b/inbox/20261219-1514-hq-회신-서버차례.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-19T15:14:41+09:00"
+  },
+  "core/signal/hq/inbox/20261219-1514-수신기-요약.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T15:14:41+09:00"
   }
  }
 }
