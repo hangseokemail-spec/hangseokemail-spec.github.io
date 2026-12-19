@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T22:27+09:00",
+ "at": "2026-12-20T00:58+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -708,9 +708,7 @@
    "missing": [],
    "filled": [
     "capex",
-    "eps",
-    "gm",
-    "op_margin"
+    "eps"
    ],
    "na": [],
    "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
@@ -774,14 +772,11 @@
    "missing": [],
    "filled": [
     "capex",
-    "eps",
     "gm",
-    "op_margin",
-    "rev_yoy",
-    "revenue"
+    "rev_yoy"
    ],
    "na": [],
-   "src": "",
+   "src": "보도자료(8-K 2026-11-09)",
    "yf": true,
    "reason": ""
   },
@@ -809,8 +804,6 @@
    "missing": [],
    "filled": [
     "capex",
-    "eps",
-    "gm",
     "op_margin"
    ],
    "na": [],
@@ -1121,7 +1114,7 @@
   }
  ],
  "counts": {
-  "filled": 79,
+  "filled": 72,
   "missing": 19,
   "na": 112,
   "diff": 15,
