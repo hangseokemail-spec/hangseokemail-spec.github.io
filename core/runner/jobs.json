@@ -10750,7 +10750,8 @@
    "after": [
     "radar-rebuild:changed",
     "radar-briefs:changed",
-    "seokonomy-pack:changed"
+    "seokonomy-pack:changed",
+    "seokonomy-pack-sat:changed"
    ],
    "watch": [
     {
@@ -15455,8 +15456,7 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 6,
    "cron": [
-    "0 23 * * 5",
-    "50 7 * * 6"
+    "0 23 * * 5"
    ],
    "late_ok_min": 60,
    "after": [
@@ -15492,7 +15492,56 @@
    "where_why": "비공개 seoks-ledger(글로벌 리서치 목록·소화 카드·어닝콜 풀이)를 --ledger로 읽어 비공개 몫을 원장에만 씀",
    "mem_mb": 80,
    "mem_src": "추정(표준 라이브러리, 일간지 5판 + 리포트 목록 한 주 + Lens 7판)",
-   "note": "석코노미 v3(12/13 협의체 final.md 10절): week_pack.py — 금 23:00 재료 묶음(토큰 0) → 공개 core/seokonomy/week/<토>-pack.json(일간지 핫이슈 무리·Lens 바뀐 줄과 근거 카드·리포트 조회 상위·업종별·의견 갈림 짝·어닝콜 새 카드·숫자 표·만기 확인 거리·지난 호 물음·글로벌 리서치 주간정리 이름·묶일 후보 8) + 비공개 seoks-ledger seokonomy/pack/<토>.json. 토 07:00 seokonomy-pool 성공 뒤 after로 한 번 더(week_pool·next_scan 칸 채움). 토 08:35 편집장·깊이석은 이 묶음과 PLAN v3 절만 읽고 시작. 손 실행 core/runner/kick/seokonomy-pack.txt · 12/20 석스님 결정 C: 토 07:50 한 번 더(토 07:15 radar-rebuild 뒤 — 어닝콜 숫자를 집필 전 최신으로). 집필 뒤 바뀐 숫자는 일 04:50 seokonomy-earn-drift가 알림"
+   "note": "석코노미 v3(12/13 협의체 final.md 10절): week_pack.py — 금 23:00 재료 묶음(토큰 0) → 공개 core/seokonomy/week/<토>-pack.json(일간지 핫이슈 무리·Lens 바뀐 줄과 근거 카드·리포트 조회 상위·업종별·의견 갈림 짝·어닝콜 새 카드·숫자 표·만기 확인 거리·지난 호 물음·글로벌 리서치 주간정리 이름·묶일 후보 8) + 비공개 seoks-ledger seokonomy/pack/<토>.json. 토 07:00 seokonomy-pool 성공 뒤 after로 한 번 더(week_pool·next_scan 칸 채움). 토 08:35 편집장·깊이석은 이 묶음과 PLAN v3 절만 읽고 시작. 손 실행 core/runner/kick/seokonomy-pack.txt · 12/20 석스님 결정 C: 토 07:50 집필 전 회차는 signal 자리의 seokonomy-pack-sat이 맡음(paper 자리는 토 아침에 칸을 놓친 기록 — 계정 A 점검 12/20 3번)"
+  },
+  {
+   "name": "seokonomy-pack-sat",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "priority": 7,
+   "cron": [
+    "50 7 * * 6"
+   ],
+   "late_ok_min": 40,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/seokonomy/tools/week_pack.py --ledger \"$RUNNER_TMP/ledger\" --quiet"
+   ],
+   "timeout_min": 4,
+   "commit": [
+    {
+     "paths": [
+      "core/seokonomy/week"
+     ],
+     "message": "seokonomy-pack-sat: 석코노미 재료 묶음 {kst_date} {kst_hm}(서버)",
+     "theirs": true
+    },
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "seokonomy/pack"
+     ],
+     "message": "seokonomy-pack-sat: 석코노미 재료 묶음 비공개 몫 {kst_date} {kst_hm}(서버)"
+    }
+   ],
+   "where": "server",
+   "where_why": "비공개 seoks-ledger(글로벌 리서치 목록·소화 카드·어닝콜 풀이)를 --ledger로 읽어 비공개 몫을 원장에만 씀",
+   "mem_mb": 80,
+   "mem_src": "추정(표준 라이브러리, 일간지 5판 + 리포트 목록 한 주 + Lens 7판)",
+   "note": "12/20 석스님 결정 C(석코노미 묶음 — 집필 전 갱신): 토 07:15 radar-rebuild 뒤 07:50에 같은 week_pack.py로 <토>-pack.json을 다시 만듦(집필 08:35 전). signal 자리에 둔 까닭: paper 자리는 토 아침 칸을 놓친 기록(seokonomy-pool 실행 0건 — 계정 A 점검 12/20). late_ok 40분 — 08:30 넘으면 돌지 않음(집필 중 묶음이 바뀌지 않게). 집필 뒤 바뀐 숫자는 일 04:50 seokonomy-earn-drift.",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/seokonomy-pack-sat.txt"
+     ]
+    }
+   ]
   },
   {
    "name": "seokonomy-earn-drift",

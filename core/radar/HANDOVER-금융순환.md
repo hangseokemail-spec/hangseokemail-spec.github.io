@@ -8,7 +8,7 @@
 - 마지막으로 한 일: P0(분기 오결합 · 숫자 확정 뒤 판정 · 숫자 있는 약속만 · 공개 판정 차단 · 장 전 발표 주가 반응)과 2차 보강(발표 시각 출처, 새 분석 줄 문장, 낮 코드 카드 덧대기, 일치 점검). 재발 시험 `core/radar/flow_test.py` 25개, 고리 점검 `core/radar/flow_check.py` + 서버 작업 `radar-flow-check`.
 - 확인: 원장 사본 전체 재빌드에서 일치 점검 모두 맞음, 넘김 묶음 17곳 = 레이더 자료, 낮 덧대기 뒤 달라진 회사 0.
 - 바뀐 결과: 판정 태그 7곳(V·MA·PM·BLK·QCOM·DE·COP — 숫자 없는 '약속보다 잘함' 근거가 빠짐), 주가 반응 날짜 18곳(장 전 발표).
-- 석스님 결정(12/20 06:45) 반영: B 브리프 Front는 '최근 7일 어닝콜 N건 ›' 링크만(`brief/desk.js` earnCards, front.earn 폐기). C 석코노미는 토 07:15 radar-rebuild → 07:50 seokonomy-pack(집필 전 갱신) + 일 04:50 `seokonomy-earn-drift`(집필 뒤 바뀐 숫자 알림, ⑥이 기사 숫자만 맞춤).
+- 석스님 결정(12/20 06:45) 반영: B 브리프 Front는 '최근 7일 어닝콜 N건 ›' 링크만(`brief/desk.js` earnCards, front.earn 폐기). C 석코노미는 토 07:15 radar-rebuild → 07:50 seokonomy-pack-sat(집필 전 갱신, signal 자리) + 일 04:50 `seokonomy-earn-drift`(집필 뒤 바뀐 숫자 알림, ⑥이 기사 숫자만 맞춤).
 - 하다 만 일: 없음(아래 알려진 문제가 후속)
 
 ## 알려진 문제(이번에 안 고침)

@@ -226,7 +226,7 @@ def check(hub, site=None, now=None):
         add('seokonomy', f"석코노미 묶음({pk.get('sat')}) = 넘김 묶음", 'ok' if not sb else ('warn' if (stale or closed) else 'bad'),
             f'그 주 새 카드 {len(new)}곳 중 다름 {len(sb)}곳' + (' — ' + ', '.join(sb[:6]) if sb else '')
             + (' · 묶음이 레이더 갱신보다 먼저 만들어짐' if sb and stale else ''),
-            '토 07:15 radar-rebuild → 07:50 seokonomy-pack 회차가 돌았는지 본다(12/20 결정 C). 집필 뒤 바뀐 숫자는 core/seokonomy/check/earn-<토>.json(일 04:50)')
+            '토 07:15 radar-rebuild → 07:50 seokonomy-pack-sat 회차가 돌았는지 본다(12/20 결정 C). 집필 뒤 바뀐 숫자는 core/seokonomy/check/earn-<토>.json(일 04:50)')
 
     # briefs
     bf = jl(os.path.join(hub, 'radar', 'briefs.json'), {}) or {}
