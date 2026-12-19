@@ -1,150 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T15:47:22+09:00",
+ "updated": "2026-12-19T15:48:24+09:00",
  "letters": {
-  "core/signal/b/inbox/20261218-2109-hq-회신.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-18T21:11:11+09:00"
-  },
-  "core/signal/hq/inbox/20261218-2108-workroom-변경-아이디어협의.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-18T21:11:11+09:00"
-  },
-  "core/signal/hq/inbox/20261218-2056-travel-성장앨범-합치기-취소.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T21:18:37+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtrH9wk2ixKF9W1dnn"
-  },
-  "core/signal/hq/inbox/20261218-2058-travel-사진자료-교통정리.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T21:39:18+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNw4LW4X5A2GRuUTfLJ"
-  },
-  "core/signal/hq/inbox/20261218-2117-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-18T21:39:18+09:00",
-   "not_before": "2026-12-18T21:44:18+09:00",
-   "note": "5분 간격"
-  },
-  "core/b/inbox/20261218-지표탐사-시험.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-18T21:39:18+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk68J71qemq1tjLKK8z"
-  },
-  "core/signal/hq/inbox/20261218-2105-workroom-보고빈틈막기-계정B고리-강점배분.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T21:46:16+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwXZ7TECnggAPyZQvy"
-  },
-  "core/signal/hq/inbox/20261218-2145-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T22:05:12+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvkfNVr9PrqXwnVq3o"
-  },
-  "core/signal/hq/inbox/20261218-2150-gyeol-AI키-공용키로.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T22:26:11+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwVnCaAnxz94RjXBor"
-  },
-  "core/signal/hq/inbox/20261218-2224-flow-데이터흐름-끊김.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-18T22:26:11+09:00"
-  },
-  "core/signal/hq/inbox/20261218-2201-workroom-모니터링보고-연구활용-질문.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-18T22:35:44+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNurVaEAQrbtGVcLTUk"
-  },
-  "core/signal/hq/inbox/20261218-2318-api-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-18T23:20:05+09:00"
-  },
-  "core/b/inbox/20261218-2334-수신기판정-20261218-2145.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-18T23:35:41+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7Rh9onR7oMvEpcYEk"
-  },
-  "core/signal/hq/inbox/20261218-2338-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-18T23:38:35+09:00",
-   "not_before": "2026-12-19T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/signal/hq/inbox/20261219-0015-gemchat-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T00:19:51+09:00"
-  },
-  "core/signal/hq/inbox/20261219-0333-감시-성적표.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T03:37:13+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNusoDWZjJszASZ2Yym"
-  },
-  "core/signal/hq/inbox/20261219-0345-수신기-성적표-회신.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T03:42:57+09:00"
-  },
-  "core/signal/assistant/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "assistant",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/assistant/inbox/20261219-0715-hq-등록-답.md": {
-   "app": "assistant",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/b-general/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "b-general",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/b/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/bioinfo/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "bioinfo",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/bridge/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "bridge",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/brief-chart/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "brief-chart",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/brief/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "brief",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/cover-studio/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "cover-studio",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
   "core/signal/diagram/inbox/20261219-0700-hq-작업실보고-공지.md": {
    "app": "diagram",
    "status": "next-regular",
@@ -434,6 +291,137 @@
    "app": "b",
    "status": "handled",
    "at": "2026-12-19T15:47:22+09:00"
+  },
+  "core/signal/assistant/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "assistant",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/b/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/bioinfo/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "bioinfo",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/bios/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "bios",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/bridge/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "bridge",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/brief-chart/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "brief-chart",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/brief/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "brief",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/cover-studio/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "cover-studio",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/diagram/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "diagram",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/duet/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "duet",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/earnings/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "earnings",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/guru13f/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "guru13f",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/inquiry/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "inquiry",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/nova/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "nova",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/paper/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/picker/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/seokonomy/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "seokonomy",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/seoks/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/stock/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/terminal/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "terminal",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/top100/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/travel/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/videdit/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "videdit",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/work-auto/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "work-auto",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/signal/workroom/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T15:48:24+09:00"
+  },
+  "core/b/inbox/20261219-1555-hq-공지-협업노트.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T15:48:24+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6ZMkJQ3CUQZLqh3cM"
   }
  }
 }
