@@ -1,0 +1,59 @@
+{
+ "ed": "2026-12-19",
+ "at": "2026-12-19T15:24+09:00",
+ "slot": "07:40",
+ "by": "index-watch(서버)",
+ "ref": "2026-12-19T08:30+09:00",
+ "lo": "2026-12-17T20:30+09:00",
+ "prev_lock": "2026-12-18",
+ "bad_pub": [],
+ "prev_lock_at": "2026-12-18T08:27+09:00",
+ "seen": 22,
+ "now": 20,
+ "new": [
+  {
+   "index": "Nasdaq-100",
+   "tier": "major",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:3b8fdef3c596",
+    "ix:9b860238f557"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "Anthropic (ANT.US) is set to join the Nasdaq-100! JPMorgan estimates it will attract $18.7 billion in passive inflows.",
+    "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQUTdzajVCUlZvT3llQllYLXBOdjZFN1J0czBfNXZvaDdqdVNHYkg3cWFMVzdka0NhZ1VKVWhSU0xnQWw5Rk1WNk52RXVxc3RJYWJfUHlEaWJkTXVaWnJ2UDRjcVFRZDFVeHlyOEIzWEZyTUp5V3FoR05YaXVyS1JSendzVUk5NkdPRVJ2RzdEZk5iTEJWQTlwNUtqbktNQXc?oc=5",
+    "src": "Moomoo",
+    "pub": "2026-12-19T00:06+09:00",
+    "kind": "편입"
+   },
+   "covered": true
+  },
+  {
+   "index": "S&P 500",
+   "tier": "major",
+   "kinds": [
+    "편출"
+   ],
+   "ids": [
+    "ix:987d12d78d07"
+   ],
+   "tickers": [
+    "ARE"
+   ],
+   "rep": {
+    "title": "Why Alexandria Real Estate Equities (NYSE:ARE) Is on Watch as the Company Exits the S&P 500 on Monday",
+    "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOUlR5dE9zdFRkb1VaUzN2WndYbHhuajNnOHVPT0Q5dDljZzdxYllBaWNXMzZTWWtscUlSb1ZUYzNVVWx4X2FYQk9UVDVTb2FfM1dTd0ZaUTBRWjVpbVptWHo5S2kyZVU3el9jV2VxQ0dXLTVMb20zVVdyOWlUemlQMDNyTUhEZlh1ZEk5NkNoTFVaa3l0TzR3aTZTd3BrOHBWdXlxOE1TNE45NXFzcEFfTmFDbFY3ZzNkSXo4N25XdG04TXE5bDlsM2tlcGJyVEk?oc=5",
+    "src": "kalkine.com",
+    "pub": "2026-12-19T00:15+09:00",
+    "kind": "편출"
+   },
+   "covered": true
+  }
+ ],
+ "todo": 0,
+ "_설명": "05:40 slate 뒤 새로 들어온 지수 발표 — covered=false만 편집 진행이 배정(RUN-front 2절). 서버 index-watch가 06:20·07:40에 코드로 씀",
+ "after_lock": true
+}
