@@ -20,6 +20,8 @@
   · 공개 요약 core/signal/status.json 은 편지 상태가 바뀔 때만 고친다(토큰·본문 없음).
   · 겹침 막기(O-hq-18): 한 번에 한 감시만 돈다(state/locks/signal-watch-self.lock — 실행기 job 잠금과 별도, 손으로 돌려도 막힘).
     부른 편지는 부른 즉시 장부에 적는다(도중에 죽어도 두 번 부르지 않음). 편지에 '- 처리:' 줄이 있으면 부르지 않는다(handled).
+  · 묵은 편지(12/19 석스님 "이런건 빨리 처리하자"): hq 편지가 '즉시'인데 30분, '다음 정기'인데 정기 회차(12:17·21:17)가 90분 지나도록 '처리:' 줄이 없으면
+    한 번에 묶어 수신기를 다시 깨운다(overdue·fire_batch, 편지마다 2번까지·60분 간격) + 작업실에 '밀린 편지 N장' 한 줄. 장부 state/signal_overdue.json.
 키 값은 출력·기록하지 않는다(토큰은 환경 변수로만 받고 마지막 4자도 안 찍음).
 """
 import argparse, datetime as dt, fcntl, glob, json, os, re, sys, time, urllib.error, urllib.request
@@ -88,6 +90,7 @@ def parse(hub, rel):
         # 계정 B 일감: 급함 칸과 상관없이 깨운다(정기 7번을 기다리지 않게). '할 때'가 앞날이면 그때까지 미룸.
         f['_app'] = 'b'
         f['_urgent'] = True
+        f['_api'] = bool(re.search(r'^\s*[-*]\s*실행\s*:\s*API', txt, re.M))   # 서버 API 실행기 몫 — B를 헛깨우지 않음(12/19)
         m = re.search(r'(\d{4}-\d{2}-\d{2})(?:\s*\([^)]*\))?\s+(\d{1,2}:\d{2})', f.get('할 때', ''))
         if m:
             try:
@@ -240,6 +243,113 @@ def fire_text(rel, f, rt):
     return '\n'.join(lines)[:60000]
 
 
+# ───────── 묵은 편지 다시 깨우기 (12/19) ─────────
+REGULAR = ((12, 17), (21, 17))     # 주문서 실행기 정기 회차(README 2절)
+LATE_MIN, SLOT_MIN, AGAIN_MIN, MAX_WAKE, OLD_H, BATCH = 30, 90, 60, 2, 48, 15
+
+
+def claimed(hub, key, now):
+    """그 작업키의 살아 있는 선점(core/claims)이 있나."""
+    c = jload(os.path.join(hub, 'core', 'claims', re.sub(r'(?i)\.md$', '', re.sub(r'[\\/:*?"<>|\s]+', '-', key))[:120] + '.json'), {}) or {}
+    try:
+        return dt.datetime.fromisoformat(c['until']) > now
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
+def missed_regular(ts, now):
+    """편지가 온 뒤 정기 회차가 지나고 SLOT_MIN분이 더 됐나."""
+    for d in range(0, 3):
+        for h, m in REGULAR:
+            slot = (ts + dt.timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0)
+            if slot > ts:
+                return now >= slot + dt.timedelta(minutes=SLOT_MIN)
+    return False
+
+
+def overdue(hub, now, wakes, late_min=LATE_MIN, apps=None):
+    """수신기가 맡는 편지함(hq, apps를 주면 깨울 길이 있는 앱의 즉시 편지도)에서 묵은 편지 [경로 …](오래된 순). wakes = {경로: {'n': 깨운 횟수, 'at': 마지막}} — 처음 깨움도 여기 넣어 준다."""
+    out = []
+    for rel in letters(hub):
+        rel = rel.replace(os.sep, '/')
+        ts, box = stamp_of(rel), rel.split('/')[2]
+        rt = (apps or {}).get(box) or {}
+        if not rel.startswith('core/signal/') or not (box == 'hq' or (rt.get('routine_id') and not rt.get('via'))) or ts is None or not dt.timedelta(0) <= now - ts < dt.timedelta(hours=OLD_H):
+            continue
+        try:
+            f = parse(hub, rel)
+        except (OSError, UnicodeDecodeError):
+            continue
+        w = wakes.get(rel) or {}
+        if f['_handled'] or w.get('n', 0) >= MAX_WAKE or claimed(hub, 'signal-' + os.path.basename(rel), now):
+            continue
+        if w.get('at') and now - dt.datetime.fromisoformat(w['at']) < dt.timedelta(minutes=AGAIN_MIN if w.get('n', 0) > 1 else late_min):
+            continue
+        urgent = f['_urgent'] and not ('회신' in f['_title'] and '선생님' not in f.get('급함', ''))
+        if (now - ts >= dt.timedelta(minutes=late_min)) if urgent else box == 'hq' and missed_regular(ts, now):
+            out.append(rel)
+    return out
+
+
+def batch_text(rels, why='서버 신호선'):
+    return (f'[신호 편지] 묵은 편지 {len(rels)}장 — 받는 곳은 편지마다 폴더 이름(hq면 주문서 실행기 몫) · {why}이 다시 깨움\n'
+            '아래 편지가 제때 처리되지 않았습니다. 위에서부터 한 장씩, 편지마다 선점(claim.py take signal-<편지 파일 이름>)을 먼저 걸고'
+            '(1이면 건너뜀) 처리한 뒤 `처리:` 줄을 더해 done/으로 옮기세요. 결과만 알리는 편지는 읽고 닫기만 합니다.\n'
+            + '\n'.join('- ' + r for r in rels) + '\n규칙: 허브 core/signal/README.md 3·6절.')[:60000]
+
+
+def beat(text, phase):
+    """작업실 화면 한 줄(공개 길 — 장 수만). 실패해도 그만."""
+    try:
+        body = json.dumps({'who': 'ca', 'phase': phase, 'project': '전략실 편지함', 'text': text}, ensure_ascii=False).encode()
+        urllib.request.urlopen(urllib.request.Request('https://seoks.app/api/workroom/beat', body, {'content-type': 'application/json'}), timeout=8).read()
+    except Exception:
+        pass
+
+
+def wake_overdue(hub, state, seen, rows, apps, defaults, now, dry):
+    """묵은 편지를 묶어 한 번 깨운다. 깨웠으면 True. 간격·하루 상한·발행 창은 보통 편지와 같이 지킨다."""
+    op = os.path.join(state, 'signal_overdue.json')
+    W = jload(op, {}) or {}
+    wakes = dict(W.get('wakes', {}))
+    for rel, v in seen.items():      # 보통 길로 이미 한 번 깨운 편지
+        if v.get('status') == 'fired' and rel not in wakes:
+            wakes[rel] = {'n': 1, 'at': v['at']}
+    late = overdue(hub, now, wakes, apps=apps)
+    if not late:
+        if W.get('told') and not overdue(hub, now, {}, apps=apps):
+            beat('묵은 편지 모두 처리됨', 'done')
+            jdump(dict(W, told=None), op)
+        return False
+    rt = apps.get('hq') or {}
+    rid, (tname, tval) = rt.get('routine_id'), token_val('hq', rt)
+    mine = [r for r in rows if r.get('result') == 'fired' and r.get('routine') == rid]
+    last = max((dt.datetime.fromisoformat(r['at']) for r in mine), default=None)
+    today = sum(1 for r in mine if r['at'][:10] == now.date().isoformat())
+    if hold_end(rt, defaults, now) or not rid or (last and now - last < dt.timedelta(minutes=int(defaults.get('receiver_gap_min', 3)))) \
+            or today >= int(defaults.get('receiver_max_per_day', 20)):
+        return False
+    late = late[:BATCH]
+    say(f'묵은 편지 {len(late)}장 — 묶어서 다시 깨움')
+    if dry or not tval:
+        say(f'  → {"--dry" if dry else "토큰 없음(" + tname + ")"}: 부르지 않음\n' + batch_text(late))
+        return False
+    code, d, _ = fire(rid, tval, batch_text(late))
+    ok = code == 200
+    for rel in late:
+        wakes[rel] = {'n': (wakes.get(rel) or {}).get('n', 0) + (1 if ok else 0), 'at': now.isoformat(timespec='seconds')}
+        if ok:
+            seen[rel] = dict(seen.get(rel) or {'app': 'hq'}, status='fired', again=now.isoformat(timespec='seconds'), at=(seen.get(rel) or {}).get('at') or now.isoformat(timespec='seconds'))
+    rec = {'at': now.isoformat(timespec='seconds'), 'app': 'hq', 'letter': f'묵은 편지 {len(late)}장', 'result': 'fired' if ok else 'failed', 'code': code,
+           'routine': rid, 'session': (d or {}).get('claude_code_session_id')}
+    append_fired(os.path.join(state, 'signal_fired.jsonl'), rec)
+    rows.append(rec)
+    jdump({'wakes': {k: v for k, v in wakes.items() if os.path.exists(os.path.join(hub, k))}, 'told': now.isoformat(timespec='seconds')}, op)
+    beat(f'처리 안 된 편지 {len(late)}장이 묵어 수신기를 다시 깨움', 'wait')
+    say(f'  → HTTP {code}')
+    return ok
+
+
 def fail_letter(hub, now, rel, f, why, tname=''):
     d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox')
     os.makedirs(d, exist_ok=True)
@@ -328,6 +438,9 @@ def _run(dry, hub, state):
         if f.get('_handled'):
             rec['status'] = 'handled'
             say("  → '처리:' 줄이 있음 — 이미 처리된 편지라 부르지 않음")
+        elif f.get('_api'):
+            rec.update(status='next-regular', note="'실행: API' — 서버 API 실행기 몫")
+            say("  → '실행: API' 일감 — B를 깨우지 않음")
         elif rel.replace(os.sep, '/') in backup_fired(hub):
             # 12/10 Actions 예비 신호선(core/signal/backup.py)이 서버 대신 이미 깨움 — 두 번 깨우지 않음
             rec['status'] = 'fired'
@@ -440,6 +553,8 @@ def _run(dry, hub, state):
                     jdump(seen, sp)  # 부른 즉시 장부에(O-hq-18 — 도중에 죽어도 두 번 부르지 않음)
         seen[rel] = rec
         changed = True
+    if not first and wake_overdue(hub, state, seen, rows, apps, defaults, now, dry):
+        changed = True
     if changed or first:
         jdump(seen, sp)
         write_status(hub, seen, now)
@@ -449,9 +564,9 @@ def _run(dry, hub, state):
 def write_status(hub, seen, now):
     """공개 요약(토큰·본문 없음). 상태가 그대로면 파일을 다시 쓰지 않아 커밋이 생기지 않는다."""
     p = os.path.join(hub, 'core', 'signal', 'status.json')
-    recent = {k: {x: v.get(x) for x in ('app', 'status', 'at', 'not_before', 'note', 'url') if v.get(x)}
-              for k, v in sorted(seen.items()) if v.get('status') != 'old'}
-    recent = dict(list(recent.items())[-40:])
+    recent = {k: {x: v.get(x) for x in ('app', 'status', 'at', 'again', 'not_before', 'note', 'url') if v.get(x)}
+              for k, v in sorted(seen.items(), key=lambda x: x[1].get('at', '')) if v.get('status') != 'old'}   # 최근 것부터 자르게 시각순(이름순이면 hq 편지가 늘 잘려 나갔음, 12/19)
+    recent = dict(list(recent.items())[-80:])
     old = jload(p, {})
     if old.get('letters') == recent:
         return
@@ -471,6 +586,12 @@ def idle():
     now = now_kst()
     tok = lambda app: bool(token_val(app, apps.get(app, {}))[1])
     if any(todo(seen, rel, now, tok) for rel in letters(hub)):
+        sys.exit(1)
+    W = dict((jload(os.path.join(state, 'signal_overdue.json'), {}) or {}).get('wakes', {}))
+    for rel, v in seen.items():
+        if v.get('status') == 'fired' and rel not in W:
+            W[rel] = {'n': 1, 'at': v['at']}
+    if overdue(hub, now, W, apps=apps) and not hold_end(apps.get('hq') or {}, R.get('defaults', {}), now):
         sys.exit(1)
     try:
         import a_handoff

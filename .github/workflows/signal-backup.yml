@@ -6,6 +6,9 @@ on:
     paths:
       - "core/signal/*/inbox/*.md"
       - "core/b/inbox/*.md"
+  schedule:
+    - cron: "7,27,47 * * * *"   # 서버가 통째로 멈춘 날·발행 창 뒤에도 줍게(12/19 — travel 편지가 4시간 묵음)
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency:
@@ -16,29 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: 서버 차례 기다림(4분 — 편지가 올라온 때만)
+        if: github.event_name == 'push'
+        run: sleep 240
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
-      - name: 올라온 편지
-        id: f
-        run: |
-          B="${{ github.event.before }}"
-          git cat-file -e "$B" 2>/dev/null || B=HEAD~1
-          git diff --name-only --diff-filter=A "$B" HEAD -- 'core/signal/*/inbox/*.md' 'core/b/inbox/*.md' > /tmp/letters.txt || true
-          echo "n=$(wc -l < /tmp/letters.txt)" >> "$GITHUB_OUTPUT"
-      - name: 서버 차례 기다림(4분)
-        if: steps.f.outputs.n != '0'
-        run: sleep 240
-      - name: 최신 허브 받고 판정
-        if: steps.f.outputs.n != '0'
+          ref: main
+          fetch-depth: 1
+      - name: 편지함 전체 판정(core/signal/backup.py)
         env:
           SIG_TOKEN_hq: ${{ secrets.SIG_TOKEN_hq }}
           SIG_TOKEN_b: ${{ secrets.SIG_TOKEN_b }}
-        run: |
-          git fetch -q --depth=1 origin main && git reset -q --hard origin/main
-          python3 core/signal/backup.py $(cat /tmp/letters.txt)
+        run: python3 core/signal/backup.py
       - name: 장부 올리기
-        if: steps.f.outputs.n != '0'
         run: |
           [ -f core/signal/backup_fired.jsonl ] || exit 0
           git config user.name "hangseokemail-spec"
