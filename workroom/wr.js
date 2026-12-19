@@ -653,7 +653,7 @@ function card(id) {
   const MAXR = 3, more = rows.length - MAXR;
   const faces = idle.length ? `<div class="faces">${idle.slice(0, 9).map(c => av(c.m, 'fav')).join('')}<span>${id === 'lounge' ? '쉬는 중' : '대기'} ${idle.length}명</span></div>` : '';
   return `<div style="flex-grow:${rows.length ? (0.7 + 0.35 * Math.min(rows.length, MAXR)).toFixed(2) : .55}" class="rc${rows.length ? '' : ' calm'}${hot ? ' hot' : ''}${tab !== 'all' && !hot ? ' dimr' : ''}" data-room="${id}" role="button" tabindex="0">
-    <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp?v=2)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
+    <div class="rh"><span class="rpic" style="background-image:url(img/top/${id}.webp?v=3)"></span><span class="rn">${r.name}</span><span class="rcnt">${occ.length ? occ.length + '명' : ''}</span><span class="rmore">›</span></div>
     ${rows.slice(0, MAXR).join('')}${more > 0 ? `<div class="rmore2" data-n="${more}">그 밖에 ${more}가지 일 ›</div>` : ''}${faces}${!rows.length && !faces ? `<div class="rempty">${id === 'lounge' ? '쉬는 동료 없음' : '비어 있음'}</div>` : ''}</div>`;
 }
 function fitKan() {
@@ -793,11 +793,11 @@ function detail(st) {
 function renderMon() {
   if (!monRoom) return;
   const r = RM[monRoom], occ = inRoom(monRoom);
-  $('#monpic').style.backgroundImage = `url(img/top/${r.id}.webp?v=2)`;
+  $('#monpic').style.backgroundImage = `url(img/top/${r.id}.webp?v=3)`;
   $('#monh').textContent = r.name;
   const w = occ.filter(c => c.st.state === 'work').length;
   $('#monsub').textContent = occ.length ? `${occ.length}명 · 일하는 ${w}명${occ.some(c => c.path.length) ? ' · 오는 중 있음' : ''}` : '지금 비어 있습니다';
-  $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp?v=2)`;
+  $('#mstage').style.backgroundImage = `url(img/room/${r.id}.webp?v=3)`;
   $('#mstage').innerHTML = occ.map((c, i) => {
     const p = poseOf(c, c.st);
     return `<div class="mv ${p}${sel === c.m.id ? ' on' : ''}" data-id="${c.m.id}" style="left:${(i + 1) / (occ.length + 1) * 100}%;background-image:url(${sheetUrl(c.m, sheetOf(p))});${hueCss(c.m)}animation-delay:-${(i * .37) % 1}s"><span class="mtag">${esc(nmOf(c))}</span></div>`;
@@ -1429,10 +1429,10 @@ function paintScene(sun, mo, M, wx, Lt) {
   s.style.setProperty('--lights', SM(2, -6, sun.el).toFixed(2));   // 먼 아파트 창에 불
   // 바깥 땅 색: 낮 색에 land 덮개(아스트라 multiply 값)를 직접 곱함 — 하늘·해·달은 덮지 않게
   const [lc, la] = Lt.land, T = HX(lc), MUL = h => '#' + HX(h).map((v, i) => Math.round(v * (1 - la + la * T[i] / 255)).toString(16).padStart(2, '0')).join('');
-  const sn = wx === 'snow', C = { m1: '#8fa2a8', m2: '#62805c', m3: sn ? '#e6eaee' : '#adb679', ap: '#d8d8d2' };
+  const sn = wx === 'snow', C = { m1: '#8fa2a8', m2: '#62805c', m3: sn ? '#e6eaee' : '#767f3f', ap: '#d8d8d2' };
   for (const k in C) s.querySelectorAll('.land .' + k).forEach(e => e.style.fill = MUL(C[k]));
-  const G = sn ? ['#e6eaee', '#dde2e6', '#d4dadf'] : ['#adb679', '#a9b76f', '#a0b067'];
-  s.querySelector('.gnd').style.background = `repeating-linear-gradient(172deg,#ffffff06 0 26px,#00000006 26px 52px),linear-gradient(180deg,${MUL(G[0])},${MUL(G[1])} 30%,${MUL(G[2])})`;
+  const G = sn ? ['#e6eaee', '#dde2e6', '#d4dadf'] : ['#747d3e', '#6e763b', '#656c36'];
+  s.querySelector('.gnd').style.background = `linear-gradient(180deg,${MUL(G[0])},${MUL(G[1])} 30%,${MUL(G[2])})`;
   // 북쪽 창 네 곳에 그 하늘이 비침 — 밤에 전등이 켜진 방이면 따뜻한 빛이 조금
   if (!HE) return;
   for (const q of HE.m.windows) { if (q.side !== 'N') continue;

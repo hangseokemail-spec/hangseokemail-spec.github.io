@@ -107,14 +107,19 @@ def diag():
          'gemini': ver('gemini'), 'grok': ver('grok'), 'claude': ver('claude'), 'wsl': bool(shutil.which('wsl')),
          'codex_login': os.path.exists(os.path.expanduser('~/.codex/auth.json')), 'date': now().date().isoformat()}
     json.dump(d, open(os.path.join(BASE, 'diag.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    hp = os.path.join(HUB, 'core', 'ops', 'home_worker.json')
+    try:
+        first = json.load(open(os.path.join(HUB, 'core', 'home', 'config.json'), encoding='utf-8')).get('primary') in (None, ME)
+    except Exception:  # noqa: BLE001
+        first = True
+    rel = 'core/ops/home_worker.json' if first else 'core/ops/home_worker_2.json'
+    hp = os.path.join(HUB, *rel.split('/'))
     try:
         old = json.load(open(hp, encoding='utf-8'))
     except Exception:  # noqa: BLE001
         old = {}
     if old.get('date') != d['date'] or {k: v for k, v in old.items() if k != 'date'} != {k: v for k, v in d.items() if k != 'date'}:
         json.dump(d, open(hp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        push(f'집 PC 일꾼 진단 {d["date"]} ({ME})', ['core/ops/home_worker.json'])
+        push(f'집 PC 일꾼 진단 {d["date"]} ({ME})', [rel])
     return d
 
 
@@ -186,7 +191,10 @@ def save(st):
 
 def main():
     cfg = json.load(open(os.path.join(HUB, 'core', 'home', 'config.json'), encoding='utf-8'))
-    st = {'device': ME}
+    st = {'device': ME, 'rank': 1}
+    if cfg.get('primary') and ME != cfg['primary']:     # 2순위 PC — 1순위가 안 잡은 것만 조금 늦게(config.json second)
+        cfg = {**cfg, **cfg.get('second', {})}
+        st['rank'] = 2
     for f in (sys.stdout, sys.stderr):     # 파이프 기본 인코딩(cp949)에 없는 글자에서 멈추지 않게
         if hasattr(f, 'reconfigure'):
             f.reconfigure(encoding='utf-8', errors='replace')

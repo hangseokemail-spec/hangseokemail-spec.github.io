@@ -55,22 +55,30 @@ def active():
     return n
 
 
+def able(who):
+    """이 PC에 그 회사 CLI가 깔려 있나 — 없으면 잡지 않고 다음 순위로(2순위 PC는 하나만 깔려 있을 수 있음)."""
+    import cli
+    return bool(cli.codex_exe() if who == 'gpt' else cli.agy_exe())
+
+
 def start(cfg, st, me=ME):
     run = R()
     act = active()
     cool = jload(os.path.join(WORK, 'cool.json'), {})
     got = []
     items = [(run.req_age(r['id']), r, w) for r, w in run.todo() if run.home_ok(r, w)]
-    fresh = [x for x in items if x[0] <= run.HOME_PICK_S]
-    late = [x for x in reversed(items) if x[0] >= run.HOME_LATE_S]     # 서버는 앞에서부터 하므로 뒤에서부터
+    lag = float(cfg.get('wait_s') or 0)     # 2순위 PC는 1순위가 잡을 틈을 준 뒤(서버는 HOME_WAIT_S 55초까지 기다림)
+    pick = run.HOME_PICK_S + (8 if lag else 0)
+    fresh = [x for x in items if lag <= x[0] <= pick]
+    late = [x for x in reversed(items) if x[0] >= run.HOME_LATE_S + 6 * lag]     # 서버는 앞에서부터 하므로 뒤에서부터
     cap = int(cfg.get('tasks_max', MAX_RUN))
     for age, req, who in fresh + late:
-        if len(act) >= (cap if age <= run.HOME_PICK_S else max(1, cap - 1)):   # 밀린 것은 한 자리 남김 — 새 일감이 35초 안에 잡히게
+        if len(act) >= (cap if age <= pick else max(1, cap - 1)):   # 밀린 것은 한 자리 남김 — 새 일감이 35초 안에 잡히게
             break
         rid, key = req['id'], run.home_key(req['id'], who)
         if key in act or run.home_claimed(req, who):
             continue
-        if time.time() < cool.get(who, 0) or (who == 'gemini' and run.agy_gem_low()):
+        if not able(who) or time.time() < cool.get(who, 0) or (who == 'gemini' and run.agy_gem_low()):
             continue
         ttl = int(req.get('timeout_min', 20)) + 12
         r = subprocess.run([PY, 'core/tools/claim.py', 'take', key, '--by', me, '--ttl', str(ttl)], cwd=HUB, capture_output=True, timeout=180, creationflags=NOWIN,

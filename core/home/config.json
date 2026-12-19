@@ -1,5 +1,14 @@
 {
  "about": "집 PC 일꾼 설정(core/home/README.md). 고치면 1분 안에 집 PC가 따른다(켜져 있을 때).",
+ "primary": "home-desktop-knu9eat",
+ "second": {
+  "about": "석스님 12/20 05:2x \"다른 pc 1순위, 이거 2순위, 3순위는 기존대로 서버\" — primary가 아닌 PC에 덮어쓰는 값. 가벼운 GPT·제미나이 일감만, 1순위가 안 잡은 것을 wait_s초 뒤에.",
+  "tasks": true,
+  "heavy": false,
+  "runner": false,
+  "tasks_max": 3,
+  "wait_s": 22
+ },
  "heavy": true,
  "tasks": true,
  "runner": true,
