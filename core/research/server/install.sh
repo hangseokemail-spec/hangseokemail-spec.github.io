@@ -8,11 +8,10 @@
 #      from the private ledger seoks-ledger research/www
 #   2. asks the owner to type a password (hidden). Only a bcrypt hash is kept, in /etc/caddy/research.caddy (root:caddy 640)
 #   3. Caddyfile: backup -> one line "import /etc/caddy/research.caddy" -> validate -> reload (443 only, disable_http_challenge)
-#   4. checks: https 302 to /login without the cookie, services alive
-# 2026-12-14 'remember this device': login page + signed cookie for 1 year (service research-auth, 127.0.0.1:8840,
-#   core/research/server/auth.py copied to /opt/research-auth). Caddy forward_auth asks it; the password itself is
-#   checked by an internal Caddy block on 127.0.0.1:8841 with the same bcrypt hash. Changing the password (--password)
-#   changes the signing key, so every remembered device has to log in again. Logout: https://research.seoks.app/logout
+#   4. shared login core/server/auth/install.sh (checks: 401 login page without the cookie, services alive)
+# 2026-12-19 'remember this device 1 year': step 4 runs the shared installer core/server/auth/install.sh
+#   (service seoks-auth, 127.0.0.1:8840) which turns this basic_auth into a login page + 1-year cookie.
+#   The hash stays in a '# seoks-auth-was:' comment, so re-running this script keeps the password.
 # Output is English only (the Lightsail web terminal cannot show Korean).
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
@@ -21,8 +20,6 @@ USERNAME=seoks
 WWW=/srv/seoks/www/research
 SITE=/etc/caddy/research.caddy
 CF=/etc/caddy/Caddyfile
-PEPPER=/etc/caddy/research-auth.pepper
-APORT=8840; PWPORT=8841   # port ledger: core/runner/ports.md
 ONLY_PW=0; [ "${1:-}" = "--password" ] && ONLY_PW=1
 say(){ echo "== $*"; }
 
@@ -61,34 +58,6 @@ else
   HASH=$(grep -o '\$2[aby]\$[^ ]*' "$SITE" | head -n1); echo "keeping the existing password"
 fi
 
-# login service (re-run safe)
-if [ ! -s "$PEPPER" ]; then (umask 077; T=$(mktemp "$PEPPER.XXXXXX"); head -c 32 /dev/urandom | base64 > "$T"; chown root:caddy "$T"; chmod 640 "$T"; mv -f "$T" "$PEPPER"); fi
-chown root:caddy "$PEPPER"; chmod 640 "$PEPPER"
-install -d -o root -g root -m 755 /opt/research-auth
-install -o root -g root -m 644 /srv/seoks/hub/core/research/server/auth.py /opt/research-auth/auth.py
-cat > /etc/systemd/system/research-auth.service <<EOS
-[Unit]
-Description=research.seoks.app login (remember device 1 year)
-After=network.target
-[Service]
-User=nobody
-Group=caddy
-Environment=RS_PORT=$APORT RS_PWCHECK=http://127.0.0.1:$PWPORT/ RS_USER=$USERNAME
-ExecStart=/usr/bin/python3 -I /opt/research-auth/auth.py
-Restart=always
-MemoryMax=60M
-NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
-PrivateTmp=yes
-[Install]
-WantedBy=multi-user.target
-EOS
-systemctl daemon-reload
-systemctl enable research-auth >/dev/null 2>&1
-systemctl restart research-auth
-sleep 1; systemctl is-active --quiet research-auth || { echo "research-auth did not start - see: journalctl -u research-auth -n 20"; exit 1; }
-
 # basic_auth (Caddy 2.8+) or basicauth (older)
 V=$(caddy version | grep -o 'v2\.[0-9]*' | head -n1 | cut -d. -f2); [ -n "$V" ] || V=0
 if [ "$V" -ge 8 ]; then BA=basic_auth; else BA=basicauth; fi
@@ -109,25 +78,13 @@ $HOST {
 		X-Content-Type-Options "nosniff"
 		-Server
 	}
-	@auth path /login /logout
-	handle @auth {
-		reverse_proxy 127.0.0.1:$APORT
-	}
 	handle {
-		forward_auth 127.0.0.1:$APORT {
-			uri /check
+		$BA {
+			$USERNAME $HASH
 		}
 		root * $WWW
 		file_server
 	}
-}
-# internal password check for research-auth (same bcrypt hash, localhost only)
-http://127.0.0.1:$PWPORT {
-	bind 127.0.0.1
-	$BA {
-		$USERNAME $HASH
-	}
-	respond 204
 }
 EOC
 
@@ -149,20 +106,5 @@ else
 fi
 rm -f /tmp/Caddyfile.research.new /tmp/Caddyfile.research.check
 
-say "4/4 checks (waits up to 60s for the certificate)"
-for i in 1 2 3 4 5 6; do
-  sleep 10
-  C=$(curl -s -o /dev/null -w '%{http_code} ssl=%{ssl_verify_result}' "https://$HOST/" || true)
-  echo "https://$HOST/ without cookie: $C (want 302 ssl=0)"
-  case "$C" in 302*ssl=0) break;; esac
-done
-printf 'login page: %s (want 200)\n' "$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/login")"
-A=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$APORT/healthz"); echo "auth service: $A (want 204)"
-[ "$A" = 204 ] || { echo "FAIL: auth service cannot read the hash/pepper"; exit 1; }
-P=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PWPORT/"); echo "password check without password: $P (want 401)"
-[ "$P" = 401 ] || { echo "FAIL: internal password check block"; exit 1; }
-for s in caddy research-auth gugutop nova-ask; do printf '%s: ' $s; systemctl is-active $s || true; done
-for u in https://gugutop.seoks.app/ https://blockpang.seoks.app/; do
-  printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code} ssl=%{ssl_verify_result}' "$u")" "$u"
-done
-echo "done. Open https://$HOST/ on the iPad - type the password once, this device is remembered for 1 year"
+say "4/4 remember this device for 1 year (shared login for every password site)"
+bash /srv/seoks/hub/core/server/auth/install.sh
