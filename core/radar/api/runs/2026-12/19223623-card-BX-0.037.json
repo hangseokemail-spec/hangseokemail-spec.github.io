@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-19T22:36:23+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-10-22-BX",
+ "usd": 0.0371,
+ "sec": 124.4,
+ "tokens_in": 3402,
+ "tokens_out": 1295,
+ "tokens": {
+  "in": 2778,
+  "out": 1295,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "BX 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 2778,
+   "out": 1295,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0371
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-19T22:48:43+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-11-04-NVO",
+ "usd": 0.0307,
+ "sec": 88.6,
+ "tokens_in": 3237,
+ "tokens_out": 1005,
+ "tokens": {
+  "in": 2613,
+  "out": 1005,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "NVO 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 2613,
+   "out": 1005,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.0307
+  }
+ ]
+}
