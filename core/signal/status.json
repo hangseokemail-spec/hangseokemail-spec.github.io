@@ -1,118 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T22:26:46+09:00",
+ "updated": "2026-12-19T23:03:18+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-1642-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T16:53:17+09:00",
-   "again": "2026-12-19T17:51:42+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1648-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T16:53:17+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/b/inbox/20261219-1725-hq-회신-대협의체속도.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T17:24:50+09:00"
-  },
-  "core/b/inbox/20261219-1743-수신기판정-1556-1720.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T17:44:11+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8XwiWQm97ByVRSDYq"
-  },
-  "core/signal/hq/inbox/20261219-1747-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T17:46:06+09:00",
-   "again": "2026-12-19T18:18:29+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNuBZmZf16S44uF7tJd"
-  },
-  "core/b/inbox/20261219-1750-공지-작업실보고-모든B세션.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T17:51:42+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6SpLjsFszxzuEt7VW"
-  },
-  "core/signal/hq/inbox/20261219-1756-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T18:01:20+09:00",
-   "again": "2026-12-19T19:05:45+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNskW7BEwiAUtKS5prF"
-  },
-  "core/b/inbox/20261219-1815-전략실-인계-남은일전부.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T18:18:29+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5XmURLLBrzdUyE4xE"
-  },
-  "core/signal/hq/inbox/20261219-1818-fresh-propagate.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T18:19:56+09:00"
-  },
-  "core/signal/hq/inbox/20261219-1852-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T18:27:10+09:00",
-   "again": "2026-12-19T19:30:22+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvM4o4AefgHedoMegJ"
-  },
-  "core/b/inbox/20261219-1845-form4-8k-쓰는곳-붙이기.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T18:27:10+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/b/inbox/20261219-1846-주도주준비도-1280넘침.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T18:27:10+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/b/inbox/20261219-1848-아침판-시각-확인.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T18:27:10+09:00",
-   "not_before": "2026-12-22T08:50:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/b/inbox/20261219-1925-기준판-다이얼50-현금대신-교체.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T19:18:51+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9NNXB18KrMC8WiYQd"
-  },
-  "core/signal/hq/inbox/20261219-1923-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T19:25:55+09:00",
-   "again": "2026-12-19T20:00:55+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNvHUWAETqV2MqLMVgB"
-  },
-  "core/signal/hq/inbox/20261219-1928-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T19:40:26+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1935-radar-rebuild-기본지표.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-19T19:40:26+09:00"
-  },
-  "core/b/inbox/20261219-2010-작업실점검-보고길.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-19T20:08:42+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5eSZKu9VptFmLiVz7"
-  },
   "core/b/inbox/20261219-2011-작업실점검-화면로직.md": {
    "app": "b",
    "status": "fired",
@@ -319,15 +208,17 @@
   },
   "core/signal/hq/inbox/20261219-2044-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-19T20:45:27+09:00",
+   "again": "2026-12-19T23:03:18+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 30"
   },
   "core/signal/hq/inbox/20261219-2044-b-디자인시스템v1.md": {
    "app": "hq",
-   "status": "deferred",
+   "status": "fired",
    "at": "2026-12-19T20:45:27+09:00",
+   "again": "2026-12-19T23:03:18+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 30"
   },
@@ -490,6 +381,122 @@
    "at": "2026-12-19T22:26:46+09:00",
    "not_before": "2026-12-20T00:05:00+09:00",
    "note": "하루 상한 30"
+  },
+  "core/signal/duet/inbox/20261219-2246-travel-사진확인.md": {
+   "app": "duet",
+   "status": "no-route",
+   "at": "2026-12-19T23:03:18+09:00"
+  },
+  "core/signal/duet/inbox/20261219-2249-travel-핀화면-다시디자인.md": {
+   "app": "duet",
+   "status": "no-route",
+   "at": "2026-12-19T23:03:18+09:00"
+  },
+  "core/signal/hq/inbox/20261219-2242-travel-trips첫판-완료-권한.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-19T23:03:18+09:00"
+  },
+  "core/signal/hq/inbox/20261219-2255-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T23:03:18+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261219-2258-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/signal/workroom/inbox/20261219-2255-b-작업실점검-3차.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T23:03:18+09:00"
+  },
+  "core/b/inbox/20261219-2245-여행지도-사진안보임-고치기.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T23:03:18+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261219-2300-사진첩디자인-협의체-취합.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 24"
+  },
+  "core/b/inbox/20261219-2305-사진첩디자인-v2-조사·고급시안.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 24"
+  },
+  "core/b/inbox/20261221-2240-해석실-night-20261221.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-21T22:40:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261222-0930-해석실-deep-20261222.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-22T09:30:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261222-2240-해석실-night-20261222.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-22T22:40:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-0930-해석실-deep-20261223.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-23T09:30:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-2130-해석실-claim-20261223.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-23T21:30:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-2240-해석실-night-20261223.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-23T22:40:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-2240-해석실-night-20261224.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-24T22:40:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261225-2130-해석실-miss-20261225.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-25T21:30:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261225-2240-해석실-night-20261225.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T23:03:18+09:00",
+   "not_before": "2026-12-25T22:40:00+09:00",
+   "note": "일감 '할 때'"
   }
  }
 }
