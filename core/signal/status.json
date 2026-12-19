@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T20:28:28+09:00",
+ "updated": "2026-12-19T20:29:16+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-1556-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T15:59:12+09:00",
-   "again": "2026-12-19T16:31:15+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwoW3pyhQPiJ3cX73k"
-  },
   "core/b/inbox/20261219-0841-대협의체-속도-의장.md": {
    "app": "b",
    "status": "fired",
@@ -433,27 +426,6 @@
    "not_before": "2026-12-19T22:40:00+09:00",
    "note": "일감 '할 때'"
   },
-  "core/b/inbox/20261219-2025-작업실-햇빛달빛.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:28:28+09:00",
-   "not_before": "2026-12-19T20:29:02+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261219-2030-hq편지미처리-뮤즈우편함.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:28:28+09:00",
-   "not_before": "2026-12-19T20:29:02+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-19T20:28:28+09:00",
-   "not_before": "2026-12-19T20:29:02+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/signal/hq/inbox/20261219-2026-b-결과-작업실점검.md": {
    "app": "hq",
    "status": "deferred",
@@ -465,6 +437,31 @@
    "app": "workroom",
    "status": "next-regular",
    "at": "2026-12-19T20:28:28+09:00"
+  },
+  "core/b/inbox/20261219-2025-작업실-햇빛달빛.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-19T20:29:16+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6xyoPG1upSkRQurr9"
+  },
+  "core/b/inbox/20261219-2030-hq편지미처리-뮤즈우편함.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:29:16+09:00",
+   "not_before": "2026-12-19T20:31:16+09:00",
+   "note": "2분 간격"
+  },
+  "core/b/inbox/20261219-2026-작업실-걷기도면-문-배달원.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-19T20:29:16+09:00",
+   "not_before": "2026-12-19T20:31:16+09:00",
+   "note": "2분 간격"
+  },
+  "core/signal/earnings/inbox/20261219-2045-hq-레이더빈곳-답.md": {
+   "app": "earnings",
+   "status": "next-regular",
+   "at": "2026-12-19T20:29:16+09:00"
   }
  }
 }
