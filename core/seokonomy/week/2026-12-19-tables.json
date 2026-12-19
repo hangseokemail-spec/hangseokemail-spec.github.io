@@ -3,7 +3,7 @@
  "sat": "2026-12-19",
  "mode": "main",
  "asof": "2026-12-18",
- "made": "2026-12-19T08:45+09:00",
+ "made": "2026-12-19T14:35+09:00",
  "range": "12/13~12/19",
  "numbers": {
   "series": [
@@ -176,17 +176,17 @@
     "from": 0.655,
     "to": 0.82,
     "p_from": {
-     "hold": 0.325,
-     "cut50+": 0.007,
      "hike25": 0.655,
+     "hold": 0.325,
      "cut25": 0.007,
+     "cut50+": 0.007,
      "hike50+": 0.018
     },
     "p_to": {
-     "hold": 0.17,
-     "cut50+": 0.006,
      "hike25": 0.82,
+     "hold": 0.17,
      "cut25": 0.005,
+     "cut50+": 0.006,
      "hike50+": 0.012
     }
    },
@@ -229,34 +229,34 @@
     "from": 0.948,
     "to": 0.97,
     "p_from": {
-     "above -0.1%": 0.672,
-     "above +0.8%": 0.003,
-     "above +0.5%": 0.007,
      "above +0.1%": 0.075,
-     "above +0.7%": 0.005,
-     "above +0.9%": 0.003,
-     "above +0.3%": 0.013,
-     "above +0.2%": 0.03,
      "above +0.0%": 0.35,
-     "above -0.3%": 0.948,
+     "above +0.2%": 0.03,
+     "above +0.6%": 0.005,
+     "above +0.9%": 0.003,
      "above -0.2%": 0.887,
+     "above +0.7%": 0.005,
      "above +0.4%": 0.007,
-     "above +0.6%": 0.005
+     "above +0.8%": 0.003,
+     "above -0.1%": 0.672,
+     "above -0.3%": 0.948,
+     "above +0.3%": 0.013,
+     "above +0.5%": 0.007
     },
     "p_to": {
-     "above -0.1%": 0.473,
-     "above +0.8%": 0.003,
-     "above +0.5%": 0.007,
      "above +0.1%": 0.057,
-     "above +0.7%": 0.003,
-     "above +0.9%": 0.003,
-     "above +0.3%": 0.013,
-     "above +0.2%": 0.03,
      "above +0.0%": 0.123,
-     "above -0.3%": 0.97,
+     "above +0.2%": 0.03,
+     "above +0.6%": 0.007,
+     "above +0.9%": 0.003,
      "above -0.2%": 0.878,
+     "above +0.7%": 0.003,
      "above +0.4%": 0.007,
-     "above +0.6%": 0.007
+     "above +0.8%": 0.003,
+     "above -0.1%": 0.473,
+     "above -0.3%": 0.97,
+     "above +0.3%": 0.013,
+     "above +0.5%": 0.007
     }
    },
    {
@@ -268,64 +268,133 @@
     "from": 0.996,
     "to": 0.883,
     "p_from": {
-     "above +3.3%": 0.709,
-     "above +4.0%": 0.031,
-     "above +4.2%": 0.015,
-     "above +3.9%": 0.038,
      "above +5.0%": 0.003,
-     "above +3.2%": 0.956,
-     "above +3.7%": 0.054,
-     "above +3.0%": 0.497,
-     "above +4.7%": 0.003,
-     "above +3.8%": 0.046,
-     "above +3.1%": 0.996,
-     "above +3.4%": 0.376,
-     "above +3.5%": 0.139,
-     "above +4.4%": 0.007,
      "above +4.8%": 0.003,
-     "above +4.5%": 0.007,
+     "above +3.8%": 0.046,
+     "above +3.3%": 0.709,
+     "above +3.0%": 0.497,
+     "above +4.2%": 0.015,
+     "above +3.1%": 0.996,
+     "above +4.4%": 0.007,
      "above +3.6%": 0.064,
+     "above +3.7%": 0.054,
+     "above +3.2%": 0.956,
+     "above +3.9%": 0.038,
      "above +4.6%": 0.003,
      "above +4.1%": 0.023,
+     "above +3.4%": 0.376,
+     "above +4.3%": 0.007,
      "above +4.9%": 0.003,
-     "above +4.3%": 0.007
+     "above +4.5%": 0.007,
+     "above +4.0%": 0.031,
+     "above +4.7%": 0.003,
+     "above +3.5%": 0.139
     },
     "p_to": {
-     "above +3.3%": 0.438,
-     "above +4.0%": 0.013,
-     "above +4.2%": 0.011,
-     "above +3.9%": 0.014,
      "above +5.0%": 0.003,
-     "above +3.2%": 0.806,
-     "above +3.7%": 0.017,
-     "above +3.0%": 0.497,
-     "above +4.7%": 0.003,
-     "above +3.8%": 0.016,
-     "above +3.1%": 0.883,
-     "above +3.4%": 0.096,
-     "above +3.5%": 0.043,
-     "above +4.4%": 0.007,
      "above +4.8%": 0.003,
-     "above +4.5%": 0.003,
+     "above +3.8%": 0.016,
+     "above +3.3%": 0.438,
+     "above +3.0%": 0.497,
+     "above +4.2%": 0.011,
+     "above +3.1%": 0.883,
+     "above +4.4%": 0.007,
      "above +3.6%": 0.03,
+     "above +3.7%": 0.017,
+     "above +3.2%": 0.806,
+     "above +3.9%": 0.014,
      "above +4.6%": 0.007,
      "above +4.1%": 0.012,
+     "above +3.4%": 0.096,
+     "above +4.3%": 0.007,
      "above +4.9%": 0.003,
-     "above +4.3%": 0.007
+     "above +4.5%": 0.003,
+     "above +4.0%": 0.013,
+     "above +4.7%": 0.003,
+     "above +3.5%": 0.043
     }
    }
   ]
  },
  "report_tally": {
-  "n": 0,
-  "brokers": 0,
-  "by_cls": {},
-  "by_grade": {},
-  "sectors": [],
+  "n": 4,
+  "brokers": 4,
+  "by_cls": {
+   "매크로": 2,
+   "전략": 1,
+   "산업": 1
+  },
+  "by_grade": {
+   "A": 3,
+   "B": 1
+  },
+  "sectors": [
+   {
+    "sector": "에너지",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "거시",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "거시경제",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   },
+   {
+    "sector": "자본시장",
+    "n": 1,
+    "up": 0,
+    "keep": 0,
+    "down": 0
+   }
+  ],
   "target_up": 0,
   "target_down": 0,
   "target_net": 0,
-  "vs_prev": null
+  "vs_prev": {
+   "n_prev": 48,
+   "target_net_prev": 0,
+   "sectors": [
+    {
+     "sector": "에너지",
+     "n": 1,
+     "n_prev": 0,
+     "net": 0,
+     "net_prev": 0
+    },
+    {
+     "sector": "거시",
+     "n": 1,
+     "n_prev": 0,
+     "net": 0,
+     "net_prev": 0
+    },
+    {
+     "sector": "거시경제",
+     "n": 1,
+     "n_prev": 0,
+     "net": 0,
+     "net_prev": 0
+    },
+    {
+     "sector": "자본시장",
+     "n": 1,
+     "n_prev": 0,
+     "net": 0,
+     "net_prev": 0
+    }
+   ]
+  }
  },
  "delta": {
   "prev": "2026-12-12",
@@ -334,7 +403,9 @@
   "premises_prev": [],
   "calls_prev": [],
   "cands_prev": [],
-  "threads_new": [],
+  "threads_new": [
+   "new:비미국 분산"
+  ],
   "threads_gone": []
  },
  "ifthen_fired": [
@@ -395,8 +466,8 @@
    "op": "<=",
    "value": 4850,
    "by": "2026-12-24",
-   "now": null,
-   "fired": null
+   "now": 5150.48,
+   "fired": false
   },
   {
    "ed": "2026-12-16",
@@ -435,8 +506,8 @@
    "op": "<=",
    "value": 4700,
    "by": "2026-12-24",
-   "now": null,
-   "fired": null
+   "now": 5150.48,
+   "fired": false
   },
   {
    "ed": "2026-12-16",
@@ -495,8 +566,8 @@
    "op": "<=",
    "value": 4700,
    "by": "2026-12-24",
-   "now": null,
-   "fired": null
+   "now": 5150.48,
+   "fired": false
   },
   {
    "ed": "2026-12-17",
@@ -555,8 +626,8 @@
    "op": "<=",
    "value": 4950,
    "by": "2026-12-24",
-   "now": null,
-   "fired": null
+   "now": 5150.48,
+   "fired": false
   },
   {
    "ed": "2026-12-18",
@@ -642,16 +713,33 @@
  "wrong_preds": 0,
  "f13": false,
  "rank_shadow": {
-  "cards": 0,
-  "scored": 0,
-  "same_top10": 0,
+  "cards": 228,
+  "scored": 227,
+  "same_top10": 2,
   "applied": false
  },
  "lineage": {
-  "n_cards": 0,
+  "n_cards": 4,
   "dup_merged": 0,
-  "facts": 0,
-  "opinions": 0,
-  "by_ind": {}
+  "facts": 4,
+  "opinions": 4,
+  "by_ind": {
+   "거시": {
+    "facts": 1,
+    "opinions": 1
+   },
+   "거시경제": {
+    "facts": 1,
+    "opinions": 1
+   },
+   "에너지": {
+    "facts": 1,
+    "opinions": 1
+   },
+   "자본시장": {
+    "facts": 1,
+    "opinions": 1
+   }
+  }
  }
 }

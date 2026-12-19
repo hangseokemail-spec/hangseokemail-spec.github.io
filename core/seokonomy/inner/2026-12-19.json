@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "sat": "2026-12-19",
+ "made": "2026-12-19T14:35+09:00",
+ "note": "지면에 안 나감 — 뇌 로직 동결(12/15~1/15) 동안 그림자. 글 칸(eye·rule_cands.text·threads.react)은 B 1차가 채움",
+ "threads": [
+  {
+   "title": "금리·유동성",
+   "id": "rates-liquidity",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 69,
+   "n7_prev": 75,
+   "react": []
+  },
+  {
+   "title": "빅테크 AI 설비투자",
+   "id": "ai-capex",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 52,
+   "n7_prev": 68,
+   "react": []
+  },
+  {
+   "title": "메모리 사이클",
+   "id": "memory-cycle",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 49,
+   "n7_prev": 29,
+   "react": []
+  },
+  {
+   "title": "AI 수익화",
+   "id": "ai-monetization",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 39,
+   "n7_prev": 39,
+   "react": []
+  },
+  {
+   "title": "섹터 순환",
+   "id": "sector-rotation",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 38,
+   "n7_prev": 32,
+   "react": []
+  },
+  {
+   "title": "칩 수출 통제·대중 정책",
+   "id": "export-control",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 28,
+   "n7_prev": 31,
+   "react": []
+  },
+  {
+   "title": "보안 플랫폼 통합",
+   "id": "security-platform",
+   "status": "hot",
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 24,
+   "n7_prev": 30,
+   "react": []
+  },
+  {
+   "title": "파운드리·후공정 병목",
+   "id": "foundry-packaging",
+   "status": null,
+   "path": [
+    "2026-12-14",
+    "2026-12-19"
+   ],
+   "n7": 10,
+   "n7_prev": 12,
+   "react": []
+  }
+ ],
+ "eye": {
+  "right": [],
+  "wrong": [],
+  "why": null
+ },
+ "rule_cands": [],
+ "shadow": {
+  "applied": false,
+  "top10_diff": 8,
+  "moved_in": 8
+ }
+}
