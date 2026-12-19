@@ -10385,6 +10385,14 @@
   },
   {
    "name": "wealth-beta",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/wealth-beta.txt"
+     ]
+    }
+   ],
    "lane": "quick",
    "priority": 6,
    "repo": "seoks-ledger",
@@ -14499,6 +14507,14 @@
   },
   {
    "name": "wealth-ports-track",
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/wealth-ports-track.txt"
+     ]
+    }
+   ],
    "lane": "quick",
    "priority": 5,
    "repo": "hangseokemail-spec.github.io",
