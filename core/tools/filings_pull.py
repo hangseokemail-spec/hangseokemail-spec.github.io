@@ -33,6 +33,7 @@ UA = os.environ.get('SEC_UA') or 'SeoksResearch filings-pull hangseokemail-spec@
 KST = dt.timezone(dt.timedelta(hours=9))
 FORMS = ('10-Q', '10-K', '20-F', '6-K', 'NT 10-Q', 'NT 10-K', '10-Q/A', '10-K/A')
 # 12/19 O-top100-1219갱신(석스님 '앤트로픽 S-1·상장 서류'): ANT는 상장 서류(S-1·증보·최종 설명서)도 받는다 — 다른 회사는 그대로
+CIK_FIX = {'PSTG': 1474432}   # 퓨어스토리지 — SEC에서 사명 Everpure·티커 P로 바뀜(12/19 확인, 레이더 명부·chains.json은 PSTG 그대로)
 EXTRA_FORMS = {'ANT': ('S-1', 'S-1/A', '424B4', '424B1', '424B3', '8-A12B')}
 SLEEP = 0.15   # SEC 초당 10회 한도 안
 
@@ -70,6 +71,13 @@ def tickers():
 
 
 def cik_map(cache):
+    m = _cik_map(cache)
+    for k, v in CIK_FIX.items():      # SEC 목록에서 티커·이름이 바뀐 곳(레이더 명부 티커 그대로 받기)
+        m.setdefault(k, str(v).zfill(10))
+    return m
+
+
+def _cik_map(cache):
     """SEC company_tickers.json → {티커: CIK(10자리)} — 하루 한 번만 받음(cache 파일)."""
     try:
         st = os.stat(cache)
