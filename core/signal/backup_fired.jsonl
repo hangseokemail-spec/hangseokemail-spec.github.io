@@ -139,3 +139,5 @@
 {"rel": "core/signal/hq/inbox/20261220-0753-b-결과-자체발행.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0756-b-결과.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0757-b-결과.md", "at": "2026-12-20T08:01:40+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0713-ca-예약-보고길-부탁.md", "at": "2026-12-20T08:11:07+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0803-b-결과.md", "at": "2026-12-20T08:11:07+09:00", "app": "hq", "status": "fired", "http": 200}
