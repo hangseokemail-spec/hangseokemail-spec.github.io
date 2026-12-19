@@ -39,8 +39,9 @@ def strip(R):
             v['label'] = None
             n['tag'] += 1
         rx = co.get('reaction')
-        if isinstance(rx, dict) and rx.pop('read', None):
-            n['read'] += 1
+        if isinstance(rx, dict) and 'read' in rx:
+            if rx.pop('read'):
+                n['read'] += 1
         tq = co.get('tenq')
         if isinstance(tq, dict) and any(w in str(tq.get('keep') or '') for w in ('판정', '좋아짐', '나빠짐', '섞임')):
             tq.pop('keep')  # 10-Q 판정 유지·변경 사유 문장 — 판정 자체가 없어졌으므로
@@ -61,6 +62,30 @@ def strip(R):
             n['node_small'] += 1
     R['stage0'] = '2026-12-15'
     return n
+
+
+def leaks(R):
+    """strip 뒤에도 남은 판정 칸(회사 판정 태그·라벨, 주가 반응 해석, 개수형 시즌 한 줄, 좋아짐·나빠짐 개수) — 비어야 정상.
+    공개로 나가는 자료(화면 R·handoff·crosscheck)를 쓰기 직전에 부른다. items(묶음) 모양도 본다."""
+    out = []
+    cos = R.get('companies') if isinstance(R.get('companies'), (dict, list)) else R.get('items') or []
+    for co in (cos.values() if isinstance(cos, dict) else cos):
+        if not isinstance(co, dict):
+            continue
+        t = co.get('ticker') or co.get('t') or '?'
+        v = co.get('verdict')
+        if isinstance(v, dict) and (v.get('tag') or v.get('label')):
+            out.append(f'{t}:판정 태그')
+        if isinstance(co.get('reaction'), dict) and co['reaction'].get('read'):
+            out.append(f'{t}:반응 해석')
+        if co.get('label') in ('좋아짐', '나빠짐', '섞임'):
+            out.append(f'{t}:판정 라벨')
+    if R.get('season_line'):
+        out.append('시즌 한 줄')
+    c = R.get('counts')
+    if isinstance(c, dict) and ('good' in c or 'bad' in c):
+        out.append('좋아짐·나빠짐 개수')
+    return out
 
 
 if __name__ == '__main__':  # 시험: python3 core/radar/stage0.py radar/index.html  (읽기만, 고치지 않음)

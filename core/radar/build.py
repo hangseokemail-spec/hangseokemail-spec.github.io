@@ -135,14 +135,71 @@ def load_px(hub, tk):
     return [], None
 
 
-def reaction(hub, tk, call_date, bench):
+_CAL_HOUR = {}
+
+
+def session_of(hub, ledger, tk, call_date):
+    """발표가 장 전(bmo)·장중(dmh)·장 마감 뒤(amc) 중 언제였나 — 모르면 None(12/20 P0 주가 반응: 모두 장 마감 뒤로 가정해 장 전 발표 회사의 반응 날짜가 하루 밀렸음).
+    ① 일정표(core/data/earnings_cal*.json)의 hour — 같은 회사·같은 날 줄만
+    ② 콜 시각(seoks-ledger digest/calls/<발표일>-<티커>.json eq_meta.callDate, 미국 동부 시각으로):
+       발표일 당일 16시 전 콜 → 장 전 발표(bmo), 당일 16시 뒤 콜·다음 날 콜 → 장 마감 뒤(amc). 자정(시각 없음)·날짜가 동떨어진 값은 버림
+    두 출처가 서로 다르면 None. 돌려주는 값: (session, 출처) 또는 (None, None)."""
+    if hub not in _CAL_HOUR:
+        m = {}
+        for name in ('earnings_cal.json', 'earnings_cal_ahead.json'):
+            try:
+                with open(os.path.join(hub, 'core', 'data', name), encoding='utf-8') as fh:
+                    c = json.load(fh)
+                ix = {k: i for i, k in enumerate(c.get('cols') or [])}
+                for r in c.get('rows') or []:
+                    h = str(r[ix['hour']] or '').strip().lower()
+                    if h in ('bmo', 'amc', 'dmh'):
+                        m[(r[ix['symbol']], str(r[ix['date']])[:10])] = h
+            except (OSError, ValueError, KeyError, IndexError, TypeError):
+                pass
+        _CAL_HOUR[hub] = m
+    a = _CAL_HOUR[hub].get((tk, str(call_date)[:10]))
+    b = None
+    if ledger:
+        try:
+            from zoneinfo import ZoneInfo
+            with open(os.path.join(ledger, 'digest', 'calls', f'{str(call_date)[:10]}-{tk}.json'), encoding='utf-8') as fh:
+                d = json.load(fh)
+            raw = str(((d.get('eq_meta') or {}).get('callDate')) or '')
+            t = D.datetime.fromisoformat(raw.replace('Z', '+00:00')) if raw else None
+            if t and t.tzinfo and not (t.hour == 0 and t.minute == 0):
+                et = t.astimezone(ZoneInfo('America/New_York'))
+                gap = (et.date() - D.date.fromisoformat(str(call_date)[:10])).days
+                if gap == 0:
+                    b = 'amc' if et.hour >= 16 else 'bmo'
+                elif 1 <= gap <= 4:
+                    b = 'amc'
+        except (OSError, ValueError, KeyError, TypeError, ImportError):
+            b = None
+    if a and b and (a == 'amc') != (b == 'amc'):
+        return None, None
+    if a:
+        return a, '일정표'
+    if b:
+        return b, '콜 시각'
+    return None, None
+
+
+def reaction(hub, tk, call_date, bench, session=None):
+    """발표 뒤 주가 반응. 기준 종가: 장 마감 뒤 발표(amc)·시각 모름 → 발표일 종가, 장 전·장중 발표(bmo·dmh) → 전 거래일 종가(발표일 종가가 첫 반응).
+    d1 = 기준 뒤 첫 거래일, d5 = 다섯째 거래일(아직 안 왔으면 마지막 종가 + d5_partial). session·base_date를 같이 돌려준다."""
     px, src = load_px(hub, tk)
     if not px:
         return None
     cd = D.date.fromisoformat(call_date)
-    idx0 = max(i for i, (d, _) in enumerate(px) if d <= cd)  # 장 마감 뒤 발표 → 발표일 종가가 기준
+    before = [i for i, (d, _) in enumerate(px) if d <= cd]
+    if not before:   # 주가 자료가 발표일보다 뒤에서 시작 — 기준을 잡을 수 없음
+        return None
+    idx0 = max(before)
+    if session in ('bmo', 'dmh') and px[idx0][0] == cd and idx0 > 0:
+        idx0 -= 1   # 장 전·장중 발표: 발표일 종가에 이미 반응이 들어 있으므로 전 거래일 종가가 기준
     b = dict(bench)
-    out = {'src': src, 'base_date': str(px[idx0][0]), 'base': px[idx0][1]}
+    out = {'src': src, 'base_date': str(px[idx0][0]), 'base': px[idx0][1], 'session': session}
     for n, key in ((1, 'd1'), (5, 'd5')):
         j = idx0 + n
         partial = False

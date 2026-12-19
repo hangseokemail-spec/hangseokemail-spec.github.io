@@ -25,6 +25,7 @@ import argparse, datetime as D, json, os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import events  # noqa: E402
+import stage0  # noqa: E402
 
 KST = D.timezone(D.timedelta(hours=9))
 
@@ -124,7 +125,12 @@ def main():
                 shutil.copy(p, os.path.join(work, 'top100.json'))
                 break
         outd = os.path.join(work, 'out') if a.dry else os.path.join(L, 'radar', 'v2')
-        print(run(os.path.join(HERE, 'v2_build.py'), '--hub', H, '--ledger', L, '--work', work, '--out', outd).splitlines()[0])
+        build_args = [os.path.join(HERE, 'v2_build.py'), '--hub', H, '--ledger', L, '--work', work, '--out', outd]
+        if a.dry:   # 시험은 공개 파일(radar/coverage.json)도 건드리지 않는다(12/20 A4)
+            build_args += ['--cov-out', os.path.join(work, 'coverage.json')]
+        bo = run(*build_args)
+        print(bo.splitlines()[0])
+        print(next((ln for ln in bo.splitlines() if ln.startswith('일치 점검:')), '일치 점검: 출력 없음'))
         new = json.load(open(os.path.join(outd, 'radar.public.json'), encoding='utf-8'))
 
         # 3. 지키기
@@ -145,6 +151,15 @@ def main():
             print(f'(시험) 새로 들어온 것 {len(added)}건:', ', '.join(f"{e['t']}:{e['kind']}" for e in added[:40]))
             return 0
 
+        # 3-1. 공개로 나가는 자료에서 판정을 지운다(12/15 0단계) — 여기서 한 번 지운 같은 자료로 화면·새로 들어온 분석·넘김 묶음·검증대를 모두 만든다.
+        #      12/20 P0: 전에는 render.py 안에서 화면용 사본만 지워, handoff.json에 판정 태그·반응 해석 17곳, crosscheck.json에 157곳이 그대로 공개됐다.
+        #      지우기가 실패하거나 지운 뒤에도 남으면 아무것도 올리지 않고 멈춘다(지난 공개판 그대로).
+        stage0.strip(new)
+        left = stage0.leaks(new)
+        if left:
+            letter(H, '멈춤-판정남음', f"판정을 지운 뒤에도 공개 자료에 판정이 남아 올리지 않았다.\n- 남은 곳: {', '.join(left[:20])}\n- 할 일: core/radar/stage0.py strip·leaks가 새로 생긴 판정 칸을 아는지 본다.")
+            return 0
+
         # 4. 공개 화면
         new['rebuilt_at'] = D.datetime.now(KST).isoformat(timespec='minutes')
         if old.get('code_built_at'):
@@ -159,6 +174,9 @@ def main():
         # 5. 새로 들어온 분석 · 넘김 묶음
         added = events.log_updates(old, new, os.path.join(H, 'radar', 'updates.json'))
         n = events.handoff(new, os.path.join(H, 'radar', 'handoff.json'))
+        hleft = stage0.leaks(json.load(open(os.path.join(H, 'radar', 'handoff.json'), encoding='utf-8')))
+        if hleft:   # 넘김 묶음에 판정이 남으면 받는 곳(브리프·석코노미)으로 퍼지기 전에 알린다
+            letter(H, '묶음-판정남음', f"radar/handoff.json에 판정 칸이 남았다: {', '.join(hleft[:20])}\n- 할 일: core/radar/events.py handoff가 verdict.tag·label·reaction.read를 싣지 않는지 본다.")
         try:  # 석코노미 '어닝콜 검증대' 재료(12/11 20:52 석스님)
             import crosscheck
             cc = crosscheck.build(new, json.load(open(os.path.join(H, 'core', 'radar', 'chains.json'), encoding='utf-8')))

@@ -555,6 +555,7 @@ function go(t) { sug.classList.remove('on'); qi.value = ''; qi.blur(); location.
 /* ---------- 판정 보조 ---------- */
 function verdictOf(c) {
   if (c.verdict && c.verdict.tag) return c.verdict;
+  if (R.stage0) return Object.assign({tag: null, line: '', good: [], bad: []}, c.verdict || {});  /* 12/20: 판정을 뺀 자료(stage0)에서는 화면이 다시 계산하지 않는다 */
   const n = c.numbers || {}, g = [], b = [];
   if (n.guide_dir === 'raise') g.push('전망 올림'); if (n.guide_dir === 'cut') b.push('전망 내림');
   const acc = (n.rev_yoy ?? 0) - (n.rev_yoy_prev ?? 0); if (acc > 2) g.push('성장 빨라짐'); if (acc < -2) b.push('성장 느려짐');
@@ -562,7 +563,7 @@ function verdictOf(c) {
   return {tag: g.length && !b.length ? 'good' : b.length && !g.length ? 'bad' : 'mixed', line: '', good: g, bad: b};
 }
 function readLine(c) {
-  const r = c.reaction || {}, n = c.numbers || {}; if (r.d1 == null) return '';
+  const r = c.reaction || {}, n = c.numbers || {}; if (r.d1 == null || R.stage0) return '';  /* 12/20: 반응 해석 문구도 다시 만들지 않는다 */
   const beat = n.guide_dir === 'raise' || (n.beat_vs_guide ?? 0) > 0;
   if (beat && r.d1 < -1) return `<b>좋은 숫자에도 주가는 내렸다</b> — 기대가 이미 높았다는 뜻.${r.since != null && r.since < r.d1 - 3 ? ' 그 뒤로도 더 빠졌다(' + pct(r.since) + ').' : ''}`;
   if (beat && r.d1 > 1) return `<b>좋은 숫자에 주가도 올랐다</b> — 시장이 인정했다.`;

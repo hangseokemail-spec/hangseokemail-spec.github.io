@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""실적 레이더 P0 고침(2026-12-20) 재발 시험 — 표준 라이브러리만, 임시 폴더만 씀(공개 파일·원장을 건드리지 않음).
+
+  python3 core/radar/flow_test.py
+
+다섯 가지가 다시 깨지면 여기서 먼저 걸린다:
+  1 분기 오결합      2 숫자 확정 뒤 판정      3 근거 없는 '넘김'      4 공개 판정 차단      5 주가 반응(장 전 발표)
+"""
+import copy, json, os, sys, tempfile, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build, coverage, crosscheck, events, flow_check, stage0, v2_build as V  # noqa: E402
+from rules import QWIN, svd_kind  # noqa: E402
+
+
+def co_call(**kw):
+    n = {'revenue': 100.0, 'rev_yoy': 20.0, 'rev_yoy_prev': 10.0, 'gm': 50.0, 'gm_chg_bp': 0, 'src': 'SEC XBRL', 'period_end': '2026-09-30'}
+    c = {'ticker': 'AAA', 'ko': '가나다', 'status': 'reported', 'fq': 'FY2026Q3', 'call_date': '2026-10-28', 'chain': 'ai_infra', 'node': 'memory',
+         'numbers': n, '_tone': {}, 'changed': [], 'guide': [], 'said_vs_done': [], 'reaction': {'d1': 3.0}}
+    c.update(kw)
+    return c
+
+
+class Quarter(unittest.TestCase):
+    def test_window(self):
+        self.assertLessEqual(QWIN, 80)
+
+    def test_prev_quarter_not_matched(self):   # ADBE: 12/09 콜, 야후에는 8/31 분기까지만 → 비움
+        yf = {'q': [{'end': '2026-08-31', 'revenue': 1}, {'end': '2026-05-31', 'revenue': 1}]}
+        self.assertIsNone(coverage.yf_quarter(yf, None, '2026-12-09'))
+        yf['q'].insert(0, {'end': '2026-11-27', 'revenue': 2})
+        self.assertEqual(coverage.yf_quarter(yf, None, '2026-12-09')['end'], '2026-11-27')
+
+    def test_period_end_wins(self):
+        yf = {'q': [{'end': '2026-11-30', 'revenue': 2}, {'end': '2026-08-31', 'revenue': 1}]}
+        self.assertEqual(coverage.yf_quarter(yf, '2026-08-28', '2026-12-09')['end'], '2026-08-31')
+
+    def test_sec_quarter(self):
+        nums = {'X': {'quarters': [{'end': '2026-05-31'}, {'end': '2026-08-30'}]}}
+        self.assertEqual(V.sec_quarter(nums, 'X', '2026-09-25')[0], 1)
+        self.assertIsNone(V.sec_quarter(nums, 'X', '2026-12-10')[0])   # 102일 앞 분기는 이번 콜의 분기가 아님
+
+    def test_coverage_writes_only_where_told(self):
+        hub = tempfile.mkdtemp()
+        os.makedirs(os.path.join(hub, 'core', 'radar')); os.makedirs(os.path.join(hub, 'radar'))
+        out = {'companies': {'AAA': co_call()}}
+        cov = os.path.join(tempfile.mkdtemp(), 'c.json')
+        coverage.apply(out, hub, cov)
+        self.assertTrue(os.path.exists(cov))
+        self.assertFalse(os.path.exists(os.path.join(hub, 'radar', 'coverage.json')))
+
+
+class Order(unittest.TestCase):
+    def test_finalize_uses_final_numbers(self):
+        c = co_call()
+        c['verdict'] = V.verdict_of(c['numbers'], {}, [], [])           # 옛 순서: 판정 먼저
+        c['signal'] = V.signal_of(c['numbers'], {}, 'memory')
+        c['warnings'] = []
+        c['numbers'].update(rev_yoy=5.0, inv_yoy=40.0)                   # 그 뒤 숫자가 바뀜(성장 둔화 + 재고 경고)
+        out = {'companies': {'AAA': c}}
+        self.assertTrue(V.consistency(out))                              # 어긋남을 잡아야 함
+        sig = V.finalize(out, HERE + '/../..')
+        self.assertEqual(V.consistency(out), [])
+        self.assertIn('성장 느려짐', ' '.join(c['verdict']['why']))
+        self.assertTrue(c['warnings'])
+        self.assertEqual(c['signal']['state'], 'slow')
+        self.assertEqual(sig['AAA']['q'], 'FY2026Q3')
+        self.assertEqual(out['counts']['reported'], 1)
+        self.assertEqual(c['reaction']['read'], V.reaction_read(c['verdict']['tag'], 3.0))
+
+    def test_finalize_idempotent(self):
+        out = {'companies': {'AAA': co_call(), 'BBB': co_call(ticker='BBB', card='code', verdict={'note': 'AI 0'})}}
+        V.finalize(out, HERE + '/../..')
+        a = json.dumps(out, ensure_ascii=False, sort_keys=True)
+        V.finalize(out, HERE + '/../..')
+        self.assertEqual(a, json.dumps(out, ensure_ascii=False, sort_keys=True))
+        self.assertEqual(out['companies']['BBB']['verdict']['note'], 'AI 0')
+
+    def test_legacy_without_tone_untouched(self):
+        c = co_call(verdict={'tag': 'good', 'label': '좋아짐', 'line': '옛 문장', 'why': []})
+        c.pop('_tone')
+        V.finalize({'companies': {'AAA': c}}, HERE + '/../..')
+        self.assertEqual(c['verdict']['line'], '옛 문장')
+
+    def test_public_has_no_private_keys(self):
+        pub = V.make_public({'companies': {'AAA': co_call()}})
+        self.assertNotIn('_tone', pub['companies']['AAA'])
+
+
+class Promise(unittest.TestCase):
+    said = {'item': '3분기 매출', 'verdict': 'beat', 'src': 'model'}
+    num = {'item': '3분기 매출', 'guided': '19', 'actual': 22, 'verdict': 'beat', 'src': 'code'}
+
+    def test_kind(self):
+        self.assertEqual(svd_kind(self.said), 'said')
+        self.assertEqual(svd_kind(self.num), 'num')
+        self.assertEqual(svd_kind(dict(self.num, actual=0)), 'num')       # 0은 정상값
+        self.assertEqual(svd_kind(dict(self.num, guided='')), 'said')
+        self.assertEqual(svd_kind(dict(self.num, src='model')), 'said')
+
+    def test_verdict_ignores_said(self):
+        v0 = {'tag': 'mixed', 'label': '섞임', 'line': '매출 +5%, 뚜렷하게 달라진 신호 없음', 'why': []}
+        v = V.api_verdict(dict(v0), {'said_vs_done': [self.said], 'guide': [], 'changed': []})
+        self.assertNotIn('넘김', v['line']); self.assertFalse(any('약속' in w for w in v['why']))
+        v = V.api_verdict(dict(v0), {'said_vs_done': [self.num], 'guide': [], 'changed': []})
+        self.assertIn('지난 전망을 넘김', v['line']); self.assertEqual(v['tag'], 'good')
+
+    def test_handoff_only_num(self):
+        c = co_call(said_vs_done=[self.said, self.num], verdict={'tag': 'good', 'label': '좋아짐', 'line': 'x', 'why': []})
+        p = os.path.join(tempfile.mkdtemp(), 'h.json')
+        events.handoff({'companies': {'AAA': c}}, p, days=99999)
+        rows = json.load(open(p))['items'][0]['said_vs_done']
+        self.assertEqual(len(rows), 1); self.assertEqual(rows[0]['actual'], 22)
+
+
+class Leak(unittest.TestCase):
+    def R(self):
+        c = co_call(verdict={'tag': 'good', 'label': '좋아짐', 'line': '전망을 올림', 'why': ['전망 올림']}, reaction={'d1': 2.0, 'd5': 2.0, 'd5_partial': True, 'read': '좋게 받음'})
+        return {'companies': {'AAA': c}, 'season_line': '1곳 중 …', 'counts': {'good': 1, 'bad': 0, 'reported': 1}}
+
+    def test_strip_and_leaks(self):
+        R = self.R()
+        self.assertTrue(stage0.leaks(R))
+        stage0.strip(R)
+        self.assertEqual(stage0.leaks(R), [])
+
+    def test_handoff_never_carries_verdict(self):   # 지우지 않은 자료가 들어와도 공개 묶음에는 판정이 없어야 함
+        p = os.path.join(tempfile.mkdtemp(), 'h.json')
+        events.handoff(self.R(), p, days=99999)
+        h = json.load(open(p))
+        self.assertEqual(stage0.leaks(h), []); self.assertEqual(flow_check._labels(h['items']), [])
+        rx = h['items'][0]['reaction']
+        self.assertNotIn('read', rx); self.assertNotIn('d5', rx); self.assertTrue(rx['d5_partial'])   # 덜 찬 5일 값은 싣지 않음
+        self.assertEqual(h['items'][0]['verdict']['line'], '전망을 올림')
+
+    def test_crosscheck_brief_no_label(self):
+        b = crosscheck.brief(self.R()['companies']['AAA'], '2026-12-20')
+        self.assertNotIn('label', b)
+
+    def test_render_fails_closed(self):
+        src = open(os.path.join(HERE, 'v2', 'render.py'), encoding='utf-8').read()
+        self.assertIn('stage0.leaks(data)', src); self.assertIn('raise SystemExit', src)
+        self.assertNotIn("print('stage0 실패", src)
+        rb = open(os.path.join(HERE, 'rebuild.py'), encoding='utf-8').read()
+        self.assertLess(rb.index('stage0.strip(new)'), rb.index('events.handoff(new'))
+        self.assertLess(rb.index('stage0.strip(new)'), rb.index("'v2', 'render.py'"))
+
+
+class Reaction(unittest.TestCase):
+    def hub(self):
+        hub = tempfile.mkdtemp()
+        os.makedirs(os.path.join(hub, 'chart', 'data', 't'))
+        days = ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-09', '2026-11-10', '2026-11-11']
+        json.dump({'chart': {'t': days, 'c': [100, 100, 88, 90, 91, 92, 93, 94]}}, open(os.path.join(hub, 'chart', 'data', 't', 'CVS.json'), 'w'))
+        return hub
+
+    def test_bmo_uses_prev_close(self):
+        hub = self.hub()
+        amc = build.reaction(hub, 'CVS', '2026-11-04', {})
+        bmo = build.reaction(hub, 'CVS', '2026-11-04', {}, 'bmo')
+        self.assertEqual(amc['base_date'], '2026-11-04'); self.assertEqual(amc['d1'], 2.3)
+        self.assertEqual(bmo['base_date'], '2026-11-03'); self.assertEqual(bmo['d1'], -12.0); self.assertEqual(bmo['d1_date'], '2026-11-04')
+        self.assertEqual(bmo['session'], 'bmo')
+
+    def test_holiday_and_edges(self):
+        hub = self.hub()
+        r = build.reaction(hub, 'CVS', '2026-11-08', {}, 'bmo')          # 주말 발표 — 발표일 봉이 없으면 직전 종가 그대로
+        self.assertEqual(r['base_date'], '2026-11-06')
+        self.assertIsNone(build.reaction(hub, 'CVS', '2026-10-01', {}))   # 주가 자료 시작 전
+        last = build.reaction(hub, 'CVS', '2026-11-10', {})
+        self.assertTrue(last['d5_partial']); self.assertEqual(last['d1'], last['d5'])
+
+    def test_session_of(self):
+        hub, led = tempfile.mkdtemp(), tempfile.mkdtemp()
+        os.makedirs(os.path.join(hub, 'core', 'data')); os.makedirs(os.path.join(led, 'digest', 'calls'))
+        json.dump({'cols': ['date', 'symbol', 'hour'], 'rows': [['2026-12-17', 'MU', 'amc'], ['2026-12-18', 'XX', 'bmo']]}, open(os.path.join(hub, 'core', 'data', 'earnings_cal.json'), 'w'))
+        def dg(tk, d, call):
+            json.dump({'eq_meta': {'callDate': call}}, open(os.path.join(led, 'digest', 'calls', f'{d}-{tk}.json'), 'w'))
+        dg('CVS', '2026-11-04', '2026-11-04T13:00:00+00:00')   # 08:00 ET 당일 → 장 전 발표
+        dg('CB', '2026-10-20', '2026-10-21T12:30:00+00:00')    # 다음 날 아침 콜 → 발표는 전날 장 마감 뒤
+        dg('NOW', '2026-10-28', '2026-10-28T21:00:00+00:00')   # 17:00 ET → 장 마감 뒤
+        dg('ETN', '2026-11-03', '2026-11-03T00:00:00+00:00')   # 시각 없음
+        dg('PGR', '2026-10-14', '2026-11-03T14:30:00+00:00')   # 동떨어진 날짜
+        dg('XX', '2026-12-18', '2026-12-18T22:00:00+00:00')    # 일정표(bmo)와 콜 시각(amc)이 다름 → 모름
+        S = lambda t, d: build.session_of(hub, led, t, d)[0]
+        self.assertEqual([S('MU', '2026-12-17'), S('CVS', '2026-11-04'), S('CB', '2026-10-20'), S('NOW', '2026-10-28')], ['amc', 'bmo', 'amc', 'amc'])
+        self.assertEqual([S('ETN', '2026-11-03'), S('PGR', '2026-10-14'), S('XX', '2026-12-18'), S('ZZ', '2026-12-18')], [None, None, None, None])
+
+
+class Flow(unittest.TestCase):
+    def test_flow_check_catches_regressions(self):
+        hub = tempfile.mkdtemp()
+        os.makedirs(os.path.join(hub, 'radar'))
+        c = co_call(verdict={'tag': None, 'label': None, 'line': '매출 +20%', 'why': []}, reaction={'d1': 1.0, 'session': 'bmo', 'base_date': '2026-10-27'})
+        R = {'companies': {'AAA': c}, 'rebuilt_at': '2026-12-20T10:00+09:00', 'consistency': {'ok': True, 'bad': []}, 'stage0': '2026-12-15'}
+        def write(R):
+            open(os.path.join(hub, 'radar', 'index.html'), 'w', encoding='utf-8').write('<script>const R = ' + json.dumps(R, ensure_ascii=False) + ';</script>')
+            events.handoff(R, os.path.join(hub, 'radar', 'handoff.json'), days=99999)
+        write(R)
+        st = lambda: {r['key']: r['state'] for r in flow_check.check(hub)['checks']}
+        self.assertEqual({v for k, v in st().items() if k != 'briefs'}, {'ok'})
+        bad = copy.deepcopy(R); bad['companies']['AAA']['verdict']['label'] = '좋아짐'; write(bad)
+        self.assertEqual(st()['leak'], 'bad')
+        bad = copy.deepcopy(R); bad['companies']['AAA']['numbers']['period_end'] = '2026-06-30'; write(bad)
+        self.assertEqual(st()['quarter'], 'bad')
+        bad = copy.deepcopy(R); bad['companies']['AAA']['reaction']['base_date'] = '2026-10-28'; write(bad)
+        self.assertEqual(st()['reaction'], 'bad')
+        bad = copy.deepcopy(R); bad['companies']['AAA']['verdict']['why'] = ['약속보다 잘함 1']; write(bad)
+        self.assertEqual(st()['promise'], 'bad')
+        bad = copy.deepcopy(R); bad['consistency'] = {'ok': False, 'bad': ['AAA: 신호가 최종 숫자와 다름']}; write(bad)
+        self.assertEqual(st()['order'], 'bad')
+        write(R)
+        h = json.load(open(os.path.join(hub, 'radar', 'handoff.json'))); h['items'][0]['numbers']['revenue'] = 1.0
+        json.dump(h, open(os.path.join(hub, 'radar', 'handoff.json'), 'w'))
+        self.assertEqual(st()['handoff'], 'bad')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=1)

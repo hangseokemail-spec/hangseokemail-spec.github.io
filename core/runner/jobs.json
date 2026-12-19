@@ -10732,6 +10732,54 @@
    "note": "석스님 12/11 20:33·20:35 \"어닝콜 들어오면 뒤의 내용들 자연스럽게 다 업데이트 … top100도 자연스럽게 … 일간지 쪽에도\" — core/radar/rebuild.py: v2_build(어닝콜 카드·코드 카드·10-Q 정독·공시 숫자) → 지키기(발표함이 3곳 넘게 줄거나 어닝콜 카드가 빠지면 올리지 않고 hq 편지) → radar/index.html 다시 그림 → radar/updates.json(첫 화면 '새로 들어온 분석' 달력)·radar/handoff.json(브리프 Front earn·TOP100·석코노미가 읽는 어닝콜 묶음, 인용 없음). 12/8 09:37 뒤 정식 빌드가 없어 카드 143장이 화면에 못 올라가던 구멍을 막음. TOP100은 top100-fund가 radar/index.html watch로 따라옴. 다시 돌리려면 kick 파일을 고침 · 12/11 20:52 석스님(석코노미 어닝콜 검증대): radar/crosscheck.json도 — core/radar/crosscheck.py(콜에서 한 말마다 체인 위·아래·같은 마디·10-K 거래선 회사의 판정·다음 발표일, AI 0) · 12/12 석스님 \"발표 뒤 주가는 왜 표기 안되지??\": 일봉(chart-daily 06:35·07:45)이 바뀌면 다시 그려 발표 다음 날 주가를 바로 채움"
   },
   {
+   "name": "radar-flow-check",
+   "lane": "signal",
+   "priority": 7,
+   "repo": "hangseokemail-spec.github.io",
+   "checkouts": [
+    {
+     "repo": "top100",
+     "link": "{tmp}/t100"
+    }
+   ],
+   "cron": [
+    "10 7 * * *",
+    "10 21 * * *"
+   ],
+   "after": [
+    "radar-rebuild:changed",
+    "radar-briefs:changed",
+    "seokonomy-pack:changed"
+   ],
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/radar-flow-check.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/radar/flow_test.py",
+    "python3 core/radar/flow_check.py --hub . --site \"$RUNNER_TMP/t100\""
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/ops/radar_flow.json",
+     "core/signal/hq/inbox"
+    ],
+    "message": "실적 레이더 고리 점검 {kst_date} {kst_hm}(서버 radar-flow-check)",
+    "theirs": true
+   },
+   "where": "server",
+   "where_why": "공개 파일만 읽음 — 키 없음, AI 0",
+   "mem_mb": 60,
+   "mem_src": "추정(JSON·index.html 몇 MB)",
+   "note": "석스님 12/20 \"이 고리가 아주 매끄럽게 유기적으로 연결되어야 … 동일한 오류 또 발생하지 않도록 꼼꼼하게 체크\" — 금융 순환 P0 고침의 재발 점검. ① core/radar/flow_test.py(다섯 가지 고침 시험 20개 — 분기 오결합·숫자 확정 뒤 판정·근거 없는 넘김·공개 판정 차단·주가 반응, 실패하면 이 작업이 실패로 뜸) ② core/radar/flow_check.py: 공개 파일(radar/index.html·handoff·crosscheck·briefs, TOP100 radar_link, 석코노미 묶음)이 같은 숫자·문장인지와 판정이 새지 않는지를 값으로 점검(토큰 0), 새로 끊긴 고리만 hq 편지. 결과 core/ops/radar_flow.json(준비표 radar_flow가 읽음). radar-rebuild·radar-briefs·seokonomy-pack이 바뀐 뒤 바로 + 07:10·21:10"
+  },
+  {
    "name": "radar-api-card-test",
    "lane": "signal",
    "priority": 6,
@@ -13288,7 +13336,8 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "starve_min": 120, "late_ok_min": 15,
+   "starve_min": 120,
+   "late_ok_min": 15,
    "skip_if": "python3 core/tools/api_exec.py letters --dry | grep -q '편지 없음'",
    "env": [
     "ANTHROPIC_API_KEY_B"
@@ -13311,7 +13360,8 @@
    "cron": [
     "*/10 * * * *"
    ],
-   "starve_min": 120, "late_ok_min": 20,
+   "starve_min": 120,
+   "late_ok_min": 20,
    "skip_if": "python3 core/tools/api_exec.py pick --dry | grep -q '일감 없음'",
    "env": [
     "ANTHROPIC_API_KEY_B"

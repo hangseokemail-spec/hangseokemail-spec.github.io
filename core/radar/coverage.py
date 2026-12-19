@@ -16,6 +16,8 @@ v2_build 끝(advanced.apply 뒤)에 apply(out, hub)를 한 번 부른다. 하는
 import datetime as D, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from rules import QWIN  # noqa: E402 — 분기 말을 모를 때 콜 날짜로 같은 분기를 고르는 창(일)
 CORE = ('revenue', 'rev_yoy', 'gm', 'op_margin', 'eps', 'capex')   # 빠지면 안 되는 기본 지표
 NAMES = {'revenue': '매출', 'rev_yoy': '매출 성장률', 'gm': '매출총이익률', 'op_margin': '영업이익률', 'eps': 'EPS', 'capex': '설비투자'}
 # 회계상 그 칸이 없는 업종(분기 손익에 매출원가·영업이익 줄이 없음) — 화면 '해당 없음'
@@ -126,14 +128,15 @@ def _d(s):
 
 
 def yf_quarter(yf, period_end, call_date):
-    """Yahoo 분기 중 레이더 분기와 같은 것 — 분기 말이 ±10일, 분기 말이 없으면 콜 날짜 앞 100일 안 가장 새 분기."""
+    """Yahoo 분기 중 레이더 분기와 같은 것 — 분기 말이 ±10일, 분기 말이 없으면 콜 날짜 앞 QWIN일 안 가장 새 분기(없으면 None — 모르면 비움).
+    12/20 P0 분기 오결합: 100일 창이면 직전 분기가 잡혔다(ADBE 12/09 콜 − 08/31 = 100일 → 3분기 영업이익률·설비투자가 4분기 칸에)."""
     qs = (yf or {}).get('q') or []
     pe, cd = _d(period_end), _d(call_date)
     if pe:
         best = [q for q in qs if _d(q['end']) and abs((_d(q['end']) - pe).days) <= 10]
         return best[0] if best else None
     if cd:
-        best = [q for q in qs if _d(q['end']) and 0 <= (cd - _d(q['end'])).days <= 100]
+        best = [q for q in qs if _d(q['end']) and 0 <= (cd - _d(q['end'])).days <= QWIN]
         return max(best, key=lambda q: q['end']) if best else None
     return None
 
@@ -179,7 +182,8 @@ def known_ok(tk, key, end, a, b):
     return close(a, ko) and (ky is None or close(b, ky))
 
 
-def apply(out, hub):
+def apply(out, hub, cov_path=None):
+    """cov_path: 점검 결과를 쓸 자리(기본 <hub>/radar/coverage.json). 시험·--dry는 임시 자리를 줘서 공개 파일을 건드리지 않는다(12/20 A4)."""
     yfb = (_jl(os.path.join(hub, 'core', 'radar', 'yf_fin.json'), {}) or {}).get('by') or {}
     global VER
     VER = (_jl(os.path.join(hub, 'core', 'radar', 'verified_numbers.json'), {}) or {}).get('by') or {}
@@ -233,7 +237,7 @@ def apply(out, hub):
         vf = (VER.get(tk) or {})
         vpe, ppe = _d(vf.get('period_end')), _d(n.get('period_end') or n.get('period_end_yf'))
         cd0 = _d(co.get('call_date'))
-        same = vf and ((ppe and vpe and abs((ppe - vpe).days) <= 10) or (not ppe and vpe and cd0 and 0 <= (cd0 - vpe).days <= 100))
+        same = vf and ((ppe and vpe and abs((ppe - vpe).days) <= 10) or (not ppe and vpe and cd0 and 0 <= (cd0 - vpe).days <= QWIN))
         if same:
             usd_v = vf.get('ccy') == 'USD'
             cand = {'gm': vf.get('gm'), 'op_margin': vf.get('op_margin'), 'eps': vf.get('eps'),
@@ -303,7 +307,7 @@ def apply(out, hub):
                                 'reason': reason(tk, co, n, yf, q, miss)} if (miss or fill) else {'ok': True}
     rep['counts'] = k
     out['coverage'] = {'at': rep['at'], **k}
-    p = os.path.join(hub, 'radar', 'coverage.json')
+    p = cov_path or os.path.join(hub, 'radar', 'coverage.json')
     try:
         json.dump(rep, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         os.replace(p + '.tmp', p)
@@ -330,7 +334,8 @@ def check_file(hub):
     sys.path.insert(0, HERE)
     import events
     R = events.read_R(os.path.join(hub, 'radar', 'index.html'))
-    rep = apply(R, hub)
+    import tempfile
+    rep = apply(R, hub, os.path.join(tempfile.mkdtemp(prefix='cov_check_'), 'coverage.json'))   # 점검만 — 공개 coverage.json은 쓰지 않음
     for tk, c in sorted(rep['companies'].items()):
         if c.get('missing'):
             print(f"  {tk:6} 빈칸 {','.join(NAMES[m] for m in c['missing'])} — {c['reason']}")

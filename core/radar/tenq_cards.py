@@ -135,6 +135,23 @@ def lint(c):
     return bad
 
 
+def _verdict(c, n):
+    return {'line': fill(c['verdict']['line'], n['num']), 'why': list(c['verdict']['why']),
+            'note': f"10-Q({n['filed'][5:].replace('-', '/')}) 정독 반영"}
+
+
+def verdict_patch(tk, co):
+    """이 회사·이 분기의 10-Q 정독 카드가 갈아 끼우는 판정 칸(line·why·note) — 없으면 None.
+    v2_build.finalize가 숫자 확정 뒤 판정을 다시 낼 때 apply와 같은 내용을 다시 입히려고 쓴다(12/20 P0)."""
+    if not co or co.get('status') != 'reported' or not co.get('fq'):
+        return None
+    key = f"{tk}-{co['fq']}"
+    if not os.path.exists(os.path.join(DIR, key + '.card.json')):
+        return None
+    c, n, _ = build(key)
+    return _verdict(c, n)
+
+
 def apply(out, hub=None):
     k = 0
     for p in sorted(glob.glob(os.path.join(DIR, '*.card.json'))):
@@ -147,9 +164,7 @@ def apply(out, hub=None):
             continue
         c, n, card = build(key)
         co['tenq'] = card
-        v = co.setdefault('verdict', {})
-        v['line'], v['why'] = fill(c['verdict']['line'], n['num']), c['verdict']['why']
-        v['note'] = f"10-Q({n['filed'][5:].replace('-', '/')}) 정독 반영"
+        co.setdefault('verdict', {}).update(_verdict(c, n))
         P = c.get('patch') or {}
         def sub(xs, fld, fixes):
             for x in xs or []:

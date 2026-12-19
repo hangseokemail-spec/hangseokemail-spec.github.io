@@ -359,7 +359,7 @@ def earnings_part(sat):
     for x in items:
         cd = str(x.get('call_date') or '')[:10]
         card = {'t': x.get('t'), 'ko': x.get('ko'), 'call_date': cd, 'period': x.get('period'), 'node': x.get('node'),
-                'verdict': (x.get('verdict') or {}).get('line'), 'tag': (x.get('verdict') or {}).get('tag')}
+                'verdict': (x.get('verdict') or {}).get('line'), 'tag': None}   # 판정 태그는 싣지 않는다(12/15 결정 — 12/20까지 good·mixed가 묶음에 실렸음), 칸 이름만 남김
         if cd in days:
             card.update({'left': x.get('left'), 'changed': x.get('changed'), 'guide': x.get('guide'), 'warnings': x.get('warnings'),
                          'bneck': x.get('bneck'), 'numbers': x.get('numbers'), 'reaction': x.get('reaction'),
