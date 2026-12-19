@@ -1,0 +1,99 @@
+{
+ "id": "20261220-074452-so-code",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261220-074452-so-code",
+ "model": "codex:gpt-6.3-astra",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": "모델 carbon 실패(rc=1) → 다음: he 'carbon' model is not supported when using Codex with a ChatGPT account. ERROR: The 'carbon' model is not supported when using Codex with a ChatGPT account. ",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-20T07:54:04+09:00",
+ "finished": "2026-12-20T07:55:27+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "가장 큰 위험은 다른 일의 보고를 근거로 작업을 완료 처리하거나, 실제 보고가 늦게 도착했을 때 영구히 놓치는 점입니다. API 대체 실행의 중복 방지와 공개 저장소로의 정보 유출 방지도 보완이 필요합니다.",
+  "items": [
+   {
+    "where": "core/workroom/stall.py · got_by_drive()",
+    "issue": "프로젝트명과 작업명에서 뽑은 단어가 파일명에 두 번 일치하면 완료 처리합니다. 중복 단어도 별도로 세므로 프로젝트와 작업에 같은 단어가 있으면 한 단어만 일치해도 통과합니다. 작성자 확인도 없고 작업 중단 30분 전 보고까지 인정해 다른 작업의 보고로 잘못 닫을 수 있습니다.",
+    "suggest": "보고에 지시 ID 또는 세션 ID를 포함하고 작성자·ID·접수 시각이 일치할 때만 자동 완료합니다. 식별자가 없는 기존 보고는 전략실에 확인 후보로만 알립니다. 다른 작성자의 동명 보고와 중복 단어 사례를 시험에 추가합니다.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/workroom/stall.py · plan()의 seen 필터 및 run()의 st['push'] 기록",
+    "issue": "보고가 없어 편지만 보낸 경우에도 처리 완료로 기록합니다. 이후 드라이브에 보고가 도착해도 같은 대기 줄은 다시 검사하지 않아 계속 wait로 남습니다.",
+    "suggest": "편지 발송 여부와 보고 확인 여부를 분리합니다. 편지를 보낸 줄도 12시간 동안 보고를 재검사하되, 추가 편지는 보내지 않습니다. 편지를 보낸 다음 회차에 보고가 도착하는 시험을 추가합니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/workroom/stall.py · letter() 및 run()의 결과-못올림 호출",
+    "issue": "같은 분에 여러 작업이 막히면 편지 파일명이 모두 같고 'w'로 열어 마지막 편지만 남습니다. 장부에는 모든 작업을 처리했다고 기록하므로 사라진 편지는 재발송되지 않습니다.",
+    "suggest": "파일명에 key_of(b)의 짧은 해시를 붙이거나 해당 회차의 미접수 작업을 한 편지에 모읍니다. 미접수 작업 두 건이 동시에 발생하는 시험에서 두 건 모두 전달되는지 확인합니다.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/workroom/stall.py · run()의 save(p, b), core/runner/jobs.json · workroom-stall.commit.paths",
+    "issue": "stuck_beats()는 허브의 core/workroom/live/*.json도 수정 대상으로 가져오지만 커밋 경로에 해당 폴더가 없습니다. 실행기가 지정 경로만 커밋하면 완료 변경은 저장소에 반영되지 않고 서버 장부에는 처리됐다고 남습니다.",
+    "suggest": "허브 줄을 수정하려면 해당 변경 파일을 커밋 대상에 포함하고 반영 실패 시 재시도할 수 있게 합니다. 또는 원본을 유지하고 서버의 별도 완료 장부를 build_state.py에서 합치는 방식으로 통일합니다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/workroom/stall.py · run()의 b.update() 및 save(p, b)",
+    "issue": "plan()에서 읽은 대기 상태를 그대로 덮어씁니다. 그 사이 기존 세션이 새 작업을 시작하거나 결과를 갱신하면 최신 상태와 결과가 과거 정보로 대체됩니다.",
+    "suggest": "쓰기 직전에 원본을 다시 읽어 state가 wait이고 key_of()와 원본 버전이 동일한지 확인합니다. 기존 상태 작성기와 같은 잠금을 사용하거나 별도 완료 장부를 둬 동시 쓰기를 피합니다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/workroom/stall.py · letter() 및 run()의 편지 본문, core/runner/jobs.json · commit.paths",
+    "issue": "서버 자료 폴더에서 읽은 project와 who를 공개 허브 편지에 그대로 씁니다. PRIV 검사는 waiting()에만 있어 개인적인 프로젝트명이나 비밀값이 포함된 상태 줄도 공개 커밋될 수 있습니다. 편지에 비공개 표시도 없습니다.",
+    "suggest": "공개 편지에는 허용된 동료 식별자와 불투명한 작업 ID만 넣습니다. 원문이 필요하면 서버 비공개 우편함으로 보내고 비공개 표시를 붙입니다. 공개 저장소에 쓰기 전에 민감한 원문이 제외되는지 시험합니다.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/workroom/stall.py · waiting() 및 run()의 API 인계, core/agents/tasks/run.py · todo()",
+    "issue": "기존 선점 기록을 한 번 조회한 뒤 요청 파일에 sub를 기록하는 사이 다른 실행기가 같은 일을 선점할 수 있습니다. 이미 todo()를 통과한 실행기도 멈추지 않습니다. API 쪽의 결과 파일 존재 확인만으로는 동시에 시작한 중복 실행을 막지 못합니다.",
+    "suggest": "기존 agent-task-run 선점 절차를 API 인계에도 적용하고 선점에 성공한 요청만 넘깁니다. 원래 실행기와 API 실행기 모두 실제 실행 직전에 선점 소유자와 결과 유무를 다시 확인하게 합니다.",
+    "severity": "high",
+    "confidence": 95
+   },
+   {
+    "where": "core/workroom/stall.py · run()의 hand 분기",
+    "issue": "대체할 일감이 한 건도 없어도 st['hand']를 현재 시각으로 갱신합니다. 이후 선점이 풀리거나 not_before가 지난 일감이 생겨도 최대 3시간 동안 인계가 차단됩니다.",
+    "suggest": "W가 비어 있으면 hand를 갱신하지 않습니다. 실제 인계 파일과 요청 변경이 성공한 뒤에만 3시간 제한을 시작합니다.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/workroom/stall.py · plan()의 kick_for 비교 및 mins()",
+    "issue": "pipe.down이 참이고 last_out이 없으면 최초 실행에서 kick_for와 last_out이 모두 None으로 일치합니다. mins(None)도 1e9를 반환해 깨우기와 API 인계가 동시에 선택되며 30분 대기 규칙을 건너뜁니다.",
+    "suggest": "유효한 kick0가 기록돼 있을 때만 hand를 허용합니다. last_out이 없는 최초 장애도 별도 상태로 식별해 kick0를 기록하고 30분을 기다리도록 시험합니다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/workroom/stall.py · waiting()의 PEER·PRIV 검사 및 API 지시문 생성",
+    "issue": "대체 금지 여부를 id·title·kind·job·rules만으로 판단합니다. 실제 prompt에만 교차 검토 요구나 민감한 내용이 있는 요청은 그대로 API 실행기로 넘어갑니다. 또한 want와 무관하게 모든 결과를 .claude.md로 지정해 JSON 등 다른 형식의 요청도 완료로 오인할 수 있습니다.",
+    "suggest": "대체 실행을 허용한 요청 유형을 명시적으로 관리하고 최소한 want가 md인 요청만 현재 경로로 넘깁니다. prompt와 첨부 파일의 공개 가능 여부도 확인하고, 독립 검토나 비공개 요청은 제외합니다.",
+    "severity": "high",
+    "confidence": 94
+   },
+   {
+    "where": "core/workroom/stall.py · load(), waiting(), got_by_drive()",
+    "issue": "장부 읽기 오류는 빈 값으로 숨겨져 선점이 없거나 보고가 없다고 잘못 판단합니다. 반대로 파일명에 20260230처럼 숫자 형식만 맞는 잘못된 날짜가 있으면 strptime()의 ValueError가 전체 회차를 중단합니다.",
+    "suggest": "파일 없음과 JSON 손상·권한 오류를 구분합니다. 선점 또는 보고 장부를 읽지 못하면 해당 자동 처리를 보류하고 오류를 기록합니다. 날짜 변환은 파일별로 예외를 처리해 잘못된 항목만 제외합니다.",
+    "severity": "mid",
+    "confidence": 99
+   }
+  ]
+ }
+}
