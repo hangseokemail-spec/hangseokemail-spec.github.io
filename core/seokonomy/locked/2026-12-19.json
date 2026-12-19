@@ -4283,7 +4283,7 @@
   "hard": [],
   "soft": [],
   "warns": [],
-  "at": "2026-12-20T07:49+09:00",
+  "at": "2026-12-20T07:46+09:00",
   "src": "core/seokonomy/hold/2026-12-19/seokonomy.json",
   "mode": "regular",
   "numbers": {
@@ -4308,5 +4308,5 @@
    "study"
   ]
  },
- "locked_at": "2026-12-20T07:49+09:00"
+ "locked_at": "2026-12-20T07:46+09:00"
 }

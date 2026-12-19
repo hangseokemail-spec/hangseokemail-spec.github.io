@@ -151,6 +151,10 @@ def check_doc(doc, app='brief', asof=None, cards=None):
         r = {'k': k, 'tok': n.get('tok'), 'label': n.get('label'), 'shown': n.get('v'), 'asof_shown': n.get('asof'), 'src': n.get('src')}
         if n.get('hold'):
             r.update(verdict='확인 중', why=n.get('why'))
+        elif app == 'seokonomy' and n.get('src') and n.get('asof') and not n.get('tok') and int(str(doc.get('v') or 1)) >= 3:
+            # 12/20 석스님 승인: 석코노미 v3 원고 숫자는 출처 글+기준일을 원고에 달고 잠금 전 gate_v3 숫자 연결(numlink)로 검사한다.
+            # 풀 토큰이 없다고 '출처 없음'으로 막지 않고 '원고 출처'로 표시만 한다(제2호 274칸 전부가 여기서 멈춘 일).
+            r.update(verdict='원고 출처', why='v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사')
         elif not n.get('src') or not n.get('tok'):
             r.update(verdict='출처 없음', why='src·tok 꼬리표 없음 — 코드가 풀에서 꽂지 않은 숫자')
         elif n['tok'].startswith('card:') and not idx:

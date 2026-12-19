@@ -1,0 +1,3449 @@
+{
+ "_설명": "core/tools/numcheck.py — 발행 전·뒤 화면 숫자 ↔ 공동 풀 대조. rows는 어긋남·출처 없음·풀에 없음·확인 중만.",
+ "date": "2026-12-20",
+ "runs": {
+  "seokonomy:2026-12-19.json": {
+   "app": "seokonomy",
+   "asof": "2026-12-18",
+   "at": "2026-12-20T07:50+09:00",
+   "total": 274,
+   "count": {
+    "원고 출처": 274
+   },
+   "bad": 0,
+   "bare": 90,
+   "bare_hard": 0,
+   "ok": true,
+   "rows": [
+    {
+     "k": "wk_n1",
+     "tok": null,
+     "label": "레나 신규 주문 감소율, 한 해 전보다",
+     "shown": 20,
+     "asof_shown": "2026-11-30",
+     "src": "레나 「2026 회계연도 4분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n2",
+     "tok": null,
+     "label": "하이일드 스프레드",
+     "shown": 3.91,
+     "asof_shown": "2026-12-15",
+     "src": "FRED — ICE BofA 미국 하이일드 스프레드",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n3",
+     "tok": null,
+     "label": "하이일드 스프레드",
+     "shown": 3.71,
+     "asof_shown": "2026-12-17",
+     "src": "FRED — ICE BofA 미국 하이일드 스프레드",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n4",
+     "tok": null,
+     "label": "1월 추가 금리 인상 확률",
+     "shown": 65.5,
+     "asof_shown": "2026-12-11",
+     "src": "예측시장 집계",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n5",
+     "tok": null,
+     "label": "1월 추가 금리 인상 확률",
+     "shown": 82,
+     "asof_shown": "2026-12-18",
+     "src": "예측시장 집계",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n6",
+     "tok": null,
+     "label": "마이크론 데이터센터 SSD 매출 증가율, 직전 분기보다",
+     "shown": 30,
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 실적 설명회(12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n7",
+     "tok": null,
+     "label": "마이크론 D램 판매 단가 상승률, 직전 분기보다",
+     "shown": 10,
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 실적 설명회(12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n8",
+     "tok": null,
+     "label": "오라클 2027 회계연도 설비투자 계획",
+     "shown": 900,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n9",
+     "tok": null,
+     "label": "S&P 500 한 주 수익률",
+     "shown": 3.33,
+     "asof_shown": "2026-12-18",
+     "src": "야후 시세로 석코노미 계산 — 12/11 종가에서 12/18 종가까지",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n10",
+     "tok": null,
+     "label": "RSP 한 주 수익률",
+     "shown": 1.48,
+     "asof_shown": "2026-12-18",
+     "src": "야후 시세로 석코노미 계산 — 12/11 종가에서 12/18 종가까지",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n11",
+     "tok": null,
+     "label": "필라델피아 반도체 지수 한 주 수익률",
+     "shown": 11.2,
+     "asof_shown": "2026-12-18",
+     "src": "야후 시세로 석코노미 계산 — 12/11 종가에서 12/18 종가까지",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n12",
+     "tok": null,
+     "label": "미 10년물 금리 한 주 변화",
+     "shown": 0.1,
+     "asof_shown": "2026-12-18",
+     "src": "야후 시세",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n13",
+     "tok": null,
+     "label": "미 10년물 금리",
+     "shown": 4.98,
+     "asof_shown": "2026-12-18",
+     "src": "야후 시세",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n14",
+     "tok": null,
+     "label": "하이일드 스프레드 한 주 변화",
+     "shown": -0.05,
+     "asof_shown": "2026-12-17",
+     "src": "FRED — ICE BofA 미국 하이일드 스프레드",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n15",
+     "tok": null,
+     "label": "마이크론이 손님에게 미리 받아 둔 돈",
+     "shown": 129.1,
+     "asof_shown": "2026-09-03",
+     "src": "마이크론 「2027 회계연도 1분기 보고서」(12/18 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n16",
+     "tok": null,
+     "label": "마이크론이 손님에게 미리 받아 둔 돈",
+     "shown": 266.9,
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 「2027 회계연도 1분기 보고서」(12/18 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n17",
+     "tok": null,
+     "label": "엔비디아 받을 돈",
+     "shown": 384.7,
+     "asof_shown": "2026-01-25",
+     "src": "엔비디아 「2027 회계연도 3분기 보고서」(12/9 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n18",
+     "tok": null,
+     "label": "엔비디아 받을 돈",
+     "shown": 810.3,
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 「2027 회계연도 3분기 보고서」(12/9 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n19",
+     "tok": null,
+     "label": "엔비디아 받을 돈 날수",
+     "shown": 51,
+     "asof_shown": "2026-01-25",
+     "src": "석코노미 계산 — 받을 돈 ÷ 분기 매출 × 91일, 원자료 엔비디아 분기·연간 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n20",
+     "tok": null,
+     "label": "엔비디아 받을 돈 날수",
+     "shown": 64,
+     "asof_shown": "2026-10-25",
+     "src": "석코노미 계산 — 받을 돈 ÷ 분기 매출 × 91일, 원자료 엔비디아 분기·연간 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n21",
+     "tok": null,
+     "label": "오라클이 뒤로 미룬 초기 지출",
+     "shown": 1100,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n22",
+     "tok": null,
+     "label": "오라클 고객 선급금 계약",
+     "shown": 400,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n23",
+     "tok": null,
+     "label": "오라클 고객이 직접 사 오는 장비",
+     "shown": 450,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n24",
+     "tok": null,
+     "label": "오라클 공급사 금융",
+     "shown": 250,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n25",
+     "tok": null,
+     "label": "오라클이 돌려줄 선급금",
+     "shown": 133,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 1년 안에 돌려줄 65억 + 그 뒤 68억 달러, 원자료 오라클 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n26",
+     "tok": null,
+     "label": "레나 판촉비, 매출 대비",
+     "shown": 12,
+     "asof_shown": "2026-08-31",
+     "src": "레나 실적 설명회(12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n27",
+     "tok": null,
+     "label": "레나 판촉비, 매출 대비",
+     "shown": 12.8,
+     "asof_shown": "2026-11-30",
+     "src": "레나 실적 설명회(12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n28",
+     "tok": null,
+     "label": "레나 매출총이익률",
+     "shown": 17,
+     "asof_shown": "2025-11-30",
+     "src": "레나 「2026 회계연도 4분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n29",
+     "tok": null,
+     "label": "레나 매출총이익률",
+     "shown": 12.2,
+     "asof_shown": "2026-11-30",
+     "src": "레나 「2026 회계연도 4분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n30",
+     "tok": null,
+     "label": "집 보유 비용, 가구 중위소득 대비",
+     "shown": 44,
+     "asof_shown": "2026-11-30",
+     "src": "레나 실적 설명회(12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n31",
+     "tok": null,
+     "label": "엔비디아 분기 매출 증가율, 한 해 전보다",
+     "shown": 103,
+     "asof_shown": "2026-10-25",
+     "src": "엔비디아 「2027 회계연도 3분기 보고서」(12/9 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "wk_n32",
+     "tok": null,
+     "label": "하이일드 스프레드 비교 기준",
+     "shown": 3.85,
+     "asof_shown": "2026-12-11",
+     "src": "FRED — ICE BofA 미국 하이일드 스프레드",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n1",
+     "tok": null,
+     "label": "자빌 받을 돈·계약자산·재고 합",
+     "shown": 208.4,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n2",
+     "tok": null,
+     "label": "자빌 매입채무",
+     "shown": 199.9,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n3",
+     "tok": null,
+     "label": "자빌 2027 회계연도 매출 전망",
+     "shown": 504,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n4",
+     "tok": null,
+     "label": "재고가 열흘 더 머물 때 묶이는 돈",
+     "shown": 13,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n5",
+     "tok": null,
+     "label": "자빌 분기 매출",
+     "shown": 125.5,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n6",
+     "tok": null,
+     "label": "자빌 분기 매출 증가율, 한 해 전보다",
+     "shown": 51,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n7",
+     "tok": null,
+     "label": "자빌 조정 영업이익률",
+     "shown": 5.9,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n8",
+     "tok": null,
+     "label": "자빌 지능형 인프라 부문 매출",
+     "shown": 76,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n9",
+     "tok": null,
+     "label": "자빌 지능형 인프라 부문 몫, 전체 매출 대비",
+     "shown": 61,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n10",
+     "tok": null,
+     "label": "자빌 2027 회계연도 AI 매출 전망",
+     "shown": 276,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n11",
+     "tok": null,
+     "label": "자빌 받을 돈·계약자산·재고 석 달 증가액",
+     "shown": 56.2,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n12",
+     "tok": null,
+     "label": "자빌 매입채무 석 달 증가액",
+     "shown": 55.4,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n13",
+     "tok": null,
+     "label": "자빌 차입금",
+     "shown": 33.8,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n14",
+     "tok": null,
+     "label": "자빌 매출채권",
+     "shown": 65.1,
+     "asof_shown": "2026-08-31",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n15",
+     "tok": null,
+     "label": "자빌 매출채권",
+     "shown": 93.6,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n16",
+     "tok": null,
+     "label": "자빌 매출채권 석 달 변화",
+     "shown": 43.7,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n17",
+     "tok": null,
+     "label": "자빌 계약자산",
+     "shown": 13,
+     "asof_shown": "2026-08-31",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n18",
+     "tok": null,
+     "label": "자빌 계약자산",
+     "shown": 15,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n19",
+     "tok": null,
+     "label": "자빌 계약자산 석 달 변화",
+     "shown": 15.6,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n20",
+     "tok": null,
+     "label": "자빌 재고",
+     "shown": 74.1,
+     "asof_shown": "2026-08-31",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n21",
+     "tok": null,
+     "label": "자빌 재고",
+     "shown": 99.8,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n22",
+     "tok": null,
+     "label": "자빌 재고 석 달 변화",
+     "shown": 34.7,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n23",
+     "tok": null,
+     "label": "자빌 매입채무",
+     "shown": 144.4,
+     "asof_shown": "2026-08-31",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n24",
+     "tok": null,
+     "label": "자빌 매입채무 석 달 변화",
+     "shown": 38.4,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n25",
+     "tok": null,
+     "label": "자빌 자기자본",
+     "shown": 16.2,
+     "asof_shown": "2026-08-31",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n26",
+     "tok": null,
+     "label": "자빌 자기자본",
+     "shown": 12.9,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n27",
+     "tok": null,
+     "label": "자빌 자기자본 석 달 변화",
+     "shown": -20.2,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n28",
+     "tok": null,
+     "label": "자빌 매입채무 ÷ 받을 돈·계약자산·재고",
+     "shown": 96,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n29",
+     "tok": null,
+     "label": "자빌 분기 영업현금",
+     "shown": 6.09,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n30",
+     "tok": null,
+     "label": "자빌 분기 순이익",
+     "shown": 4.05,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n31",
+     "tok": null,
+     "label": "자빌 분기 자사주 매입액",
+     "shown": 6.99,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n32",
+     "tok": null,
+     "label": "자빌 고객 재고 예치금",
+     "shown": 27,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n33",
+     "tok": null,
+     "label": "자빌 재고일수",
+     "shown": 90,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n34",
+     "tok": null,
+     "label": "자빌 재고일수, 손님 예치금을 뺀 값",
+     "shown": 69,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n35",
+     "tok": null,
+     "label": "자빌 자기자본+차입금−현금",
+     "shown": 33,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n36",
+     "tok": null,
+     "label": "자빌 매출 전망 ÷ 넣은 돈",
+     "shown": 15,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n37",
+     "tok": null,
+     "label": "자빌 순설비투자, 매출 대비",
+     "shown": 1.4,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n38",
+     "tok": null,
+     "label": "자빌 매입채무 날수",
+     "shown": 138,
+     "asof_shown": "2026-08-31",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n39",
+     "tok": null,
+     "label": "자빌 매입채무 날수",
+     "shown": 159,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n40",
+     "tok": null,
+     "label": "자빌 하루 매출원가",
+     "shown": 1.26,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n41",
+     "tok": null,
+     "label": "자빌 2027 회계연도 잉여현금 전망",
+     "shown": 18,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n42",
+     "tok": null,
+     "label": "자빌 매출총이익률",
+     "shown": 8.6,
+     "asof_shown": "2026-11-30",
+     "src": "석코노미 계산 — 원자료 자빌 실적 발표(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n43",
+     "tok": null,
+     "label": "자빌 재고일수, 손님 예치금을 뺀 값",
+     "shown": 64,
+     "asof_shown": "2026-08-31",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n44",
+     "tok": null,
+     "label": "자빌 재고일수 목표",
+     "shown": 55,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 실적 설명회(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n45",
+     "tok": null,
+     "label": "자빌 다음 분기 매출 전망",
+     "shown": 115,
+     "asof_shown": "2026-11-30",
+     "src": "자빌 「2027 회계연도 1분기 실적 발표」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "dp_n46",
+     "tok": null,
+     "label": "자빌 내년 주당순이익 추정, 한 주 변화",
+     "shown": 25.1,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n1",
+     "tok": null,
+     "label": "네 회사 분기 현금 설비투자",
+     "shown": 2019,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 마이크로소프트·구글·아마존·메타 7~9월 분기 보고서의 현금 설비투자·감가상각·영업현금 합",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n2",
+     "tok": null,
+     "label": "네 회사 분기 감가상각",
+     "shown": 414,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 마이크로소프트·구글·아마존·메타 7~9월 분기 보고서의 현금 설비투자·감가상각·영업현금 합",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n3",
+     "tok": null,
+     "label": "2027년 S&P 500 이익 증가율 전망, 골드만삭스",
+     "shown": 11,
+     "asof_shown": "2026-12-02",
+     "src": "골드만삭스 자산운용 「2027 투자 전망」(12/2)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n4",
+     "tok": null,
+     "label": "2027년 S&P 500 이익 증가율 전망, KKR",
+     "shown": 15,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n5",
+     "tok": null,
+     "label": "2027년 S&P 500 이익 증가율 전망, 아메리프라이즈",
+     "shown": 16,
+     "asof_shown": "2026-12-07",
+     "src": "아메리프라이즈 「2027 전망」(12/7)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n6",
+     "tok": null,
+     "label": "2027년 S&P 500 이익 증가율, 증권사 예상 평균",
+     "shown": 20,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n7",
+     "tok": null,
+     "label": "2027년 S&P 500 주당순이익 전망, KKR",
+     "shown": 406,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n8",
+     "tok": null,
+     "label": "2027년 S&P 500 주당순이익 전망, 아메리프라이즈",
+     "shown": 425,
+     "asof_shown": "2026-12-07",
+     "src": "아메리프라이즈 「2027 전망」(12/7)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n9",
+     "tok": null,
+     "label": "2027년 S&P 500 주당순이익, 증권사 예상 평균",
+     "shown": 428,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n10",
+     "tok": null,
+     "label": "2026년 S&P 500 이익 증가율 전망, 골드만삭스",
+     "shown": 36,
+     "asof_shown": "2026-12-02",
+     "src": "골드만삭스 자산운용 「2027 투자 전망」(12/2)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n11",
+     "tok": null,
+     "label": "2027년 S&P 500 주당순이익, 골드만 증가율로 셈한 값",
+     "shown": 415,
+     "asof_shown": "2026-12-10",
+     "src": "석코노미 계산 — 2025년 주당 275달러에 각 사 증가율을 곱함",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n12",
+     "tok": null,
+     "label": "네 회사 설비투자 증가율, 한 해 전보다",
+     "shown": 107.6,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 마이크로소프트·구글·아마존·메타 7~9월 분기 보고서의 현금 설비투자·감가상각·영업현금 합",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n13",
+     "tok": null,
+     "label": "네 회사 감가상각 증가율, 한 해 전보다",
+     "shown": 45.8,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 마이크로소프트·구글·아마존·메타 7~9월 분기 보고서의 현금 설비투자·감가상각·영업현금 합",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n14",
+     "tok": null,
+     "label": "2027년 이익 증가분 가운데 AI 인프라와 대형 클라우드 몫",
+     "shown": 75,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n15",
+     "tok": null,
+     "label": "감가상각 정상화가 깎는 한 해 이익 증가율",
+     "shown": 3,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n16",
+     "tok": null,
+     "label": "다섯 회사 설비투자, 2025년",
+     "shown": 4120,
+     "asof_shown": "2026-12-07",
+     "src": "아메리프라이즈 「2027 전망」(12/7)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n17",
+     "tok": null,
+     "label": "다섯 회사 설비투자, 2026년",
+     "shown": 8000,
+     "asof_shown": "2026-12-07",
+     "src": "아메리프라이즈 「2027 전망」(12/7)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n18",
+     "tok": null,
+     "label": "네 회사 투자가 제자리일 때 해마다 늘어나는 감가상각 추정",
+     "shown": 940,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 7~9월 설비투자를 한 해로 늘린 8,076억 달러를 서버 60%(6년)·건물 40%(25년)로 나눔",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n19",
+     "tok": null,
+     "label": "구글·메타의 아직 켜지 않은 시설",
+     "shown": 2348,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 원자료 구글·메타 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n20",
+     "tok": null,
+     "label": "구글·메타의 아직 켜지 않은 시설 증가율, 12월 말보다",
+     "shown": 82,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 원자료 구글·메타 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n21",
+     "tok": null,
+     "label": "구글의 아직 켜지 않은 시설",
+     "shown": 785.9,
+     "asof_shown": "2025-12-31",
+     "src": "구글·메타 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n22",
+     "tok": null,
+     "label": "구글의 아직 켜지 않은 시설",
+     "shown": 1452.7,
+     "asof_shown": "2026-09-30",
+     "src": "구글·메타 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n23",
+     "tok": null,
+     "label": "메타의 건설 중 자산",
+     "shown": 505.2,
+     "asof_shown": "2025-12-31",
+     "src": "구글·메타 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n24",
+     "tok": null,
+     "label": "메타의 건설 중 자산",
+     "shown": 895,
+     "asof_shown": "2026-09-30",
+     "src": "구글·메타 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n25",
+     "tok": null,
+     "label": "구글이 쓰고 있는 시설 증가율, 12월 말보다",
+     "shown": 28,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 원자료 구글·메타 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n26",
+     "tok": null,
+     "label": "가동 인허가를 모두 확인한 건설 중 데이터센터",
+     "shown": 6,
+     "asof_shown": "2026-12-16",
+     "src": "핌코 「AI의 다음 병목」(12/16, 국내 번역 12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n27",
+     "tok": null,
+     "label": "가동 인허가가 끝나지 않았거나 확인되지 않은 건설 중 데이터센터",
+     "shown": 25,
+     "asof_shown": "2026-12-16",
+     "src": "핌코 「AI의 다음 병목」(12/16, 국내 번역 12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n28",
+     "tok": null,
+     "label": "구글 기술 인프라 가운데 서버와 네트워크 장비 몫",
+     "shown": 60,
+     "asof_shown": "2026-09-30",
+     "src": "구글·메타 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n29",
+     "tok": null,
+     "label": "구글·메타의 켜지 않은 시설이 켜질 때 한 해 감가상각 추정",
+     "shown": 270,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 원자료 구글·메타 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n30",
+     "tok": null,
+     "label": "켜지 않은 시설의 감가상각 추정 ÷ 두 회사 지금 한 해 감가상각",
+     "shown": 45,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 원자료 구글·메타 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n31",
+     "tok": null,
+     "label": "데이터센터 투자비 가운데 IT 장비 몫",
+     "shown": 70,
+     "asof_shown": "2026-12-16",
+     "src": "핌코 「AI의 다음 병목」(12/16, 국내 번역 12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n32",
+     "tok": null,
+     "label": "데이터센터 평생 값 감소율, 공사 1년 반 지연",
+     "shown": 8.9,
+     "asof_shown": "2026-11-20",
+     "src": "아폴로 「2027 거시 전망」(12/3)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n33",
+     "tok": null,
+     "label": "데이터센터 평생 값 감소율, 전기 요금 두 배",
+     "shown": 4.5,
+     "asof_shown": "2026-11-20",
+     "src": "아폴로 「2027 거시 전망」(12/3)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n34",
+     "tok": null,
+     "label": "2030년에 필요한 최종 사용자 AI 매출, 한 해",
+     "shown": 20000,
+     "asof_shown": "2026-12-02",
+     "src": "골드만삭스 자산운용 「2027 투자 전망」(12/2)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n35",
+     "tok": null,
+     "label": "기술 업종 영업현금 전망, 2028년",
+     "shown": 24000,
+     "asof_shown": "2026-11-20",
+     "src": "아폴로 「2027 거시 전망」(12/3)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n36",
+     "tok": null,
+     "label": "AI 모델·앱 회사의 평균 영업손실, 매출 100달러당",
+     "shown": 83,
+     "asof_shown": "2026-11-20",
+     "src": "아폴로 「2027 거시 전망」(12/3)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n37",
+     "tok": null,
+     "label": "네 회사 설비투자 ÷ 영업현금",
+     "shown": 115,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 마이크로소프트·구글·아마존·메타 7~9월 분기 보고서의 현금 설비투자·감가상각·영업현금 합",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n38",
+     "tok": null,
+     "label": "반도체 업종 매출총이익률 전망, 2027년",
+     "shown": 70,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n39",
+     "tok": null,
+     "label": "반도체 업종 매출총이익률, 역사 평균",
+     "shown": 55,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n40",
+     "tok": null,
+     "label": "2028년 S&P 500 이익 증가율 전망, KKR",
+     "shown": 9,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n41",
+     "tok": null,
+     "label": "2028년 S&P 500 이익 증가율, 증권사 예상 평균",
+     "shown": 15,
+     "asof_shown": "2026-11-23",
+     "src": "KKR 「2027 전망」(12/10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n42",
+     "tok": null,
+     "label": "세계 AI 투자 전망, 2026년(달러)",
+     "shown": 11000,
+     "asof_shown": "2026-12-02",
+     "src": "골드만삭스 자산운용 「2027 투자 전망」(12/2)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n43",
+     "tok": null,
+     "label": "세계 AI 투자 전망, 2027년",
+     "shown": 18000,
+     "asof_shown": "2026-12-02",
+     "src": "골드만삭스 자산운용 「2027 투자 전망」(12/2)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n44",
+     "tok": null,
+     "label": "다섯 회사 설비투자 전망, 2027년",
+     "shown": 10000,
+     "asof_shown": "2026-12-07",
+     "src": "아메리프라이즈 「2027 전망」(12/7)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n45",
+     "tok": null,
+     "label": "대형 클라우드 2025~2030년 투자 계획",
+     "shown": 60000,
+     "asof_shown": "2026-12-01",
+     "src": "블랙록 「2027 글로벌 전망」(12/1)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "rp_n46",
+     "tok": null,
+     "label": "구글 클라우드 남은 계약",
+     "shown": 5608,
+     "asof_shown": "2026-09-30",
+     "src": "구글 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n1",
+     "tok": null,
+     "label": "오라클 11월 발행 채권 이자율, 2037년 만기",
+     "shown": 8,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 보고서」(12/15 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n2",
+     "tok": null,
+     "label": "반도체 ETF 한 주 수익률",
+     "shown": 10.2,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n3",
+     "tok": null,
+     "label": "보안 ETF 한 주 수익률",
+     "shown": 9.7,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n4",
+     "tok": null,
+     "label": "반도체 ETF와 보안 ETF가 같이 움직인 정도, 13주",
+     "shown": 0.65,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n5",
+     "tok": null,
+     "label": "반도체 ETF와 보안 ETF가 같이 움직인 정도, 13주",
+     "shown": 0.61,
+     "asof_shown": "2026-12-11",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n6",
+     "tok": null,
+     "label": "반도체 ETF와 보안 ETF가 같이 움직인 정도, 52주",
+     "shown": 0.4,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n7",
+     "tok": null,
+     "label": "마이크로소프트·구글·아마존·메타 한 주 수익률 평균",
+     "shown": 4.1,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n8",
+     "tok": null,
+     "label": "코어위브 한 주 수익률",
+     "shown": 36.2,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n9",
+     "tok": null,
+     "label": "오라클 한 주 수익률",
+     "shown": 24,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n10",
+     "tok": null,
+     "label": "필라델피아 반도체 지수 하루 상승률",
+     "shown": 8.6,
+     "asof_shown": "2026-12-17",
+     "src": "석스 브리프 12/18 판",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n11",
+     "tok": null,
+     "label": "오라클 11월 발행 채권 이자율, 2029년 만기",
+     "shown": 7,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 보고서」(12/15 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n12",
+     "tok": null,
+     "label": "오라클 11월 발행 채권 이자율, 2046년 만기",
+     "shown": 8.65,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 보고서」(12/15 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n13",
+     "tok": null,
+     "label": "네 회사 설비투자 ÷ 영업현금, 지난 호에 적은 값",
+     "shown": 118.7,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 제1호(12/12)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n14",
+     "tok": null,
+     "label": "네 회사 설비투자 ÷ 영업현금, 다시 센 값",
+     "shown": 115.1,
+     "asof_shown": "2026-09-30",
+     "src": "석코노미 계산 — 설비투자 2,019억 ÷ 영업현금 1,754.9억 달러, 네 회사 7~9월 분기 보고서",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n15",
+     "tok": null,
+     "label": "오라클 클라우드 인프라 매출 증가율, 한 해 전보다",
+     "shown": 146,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n16",
+     "tok": null,
+     "label": "오라클 남은 계약",
+     "shown": 6380,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n17",
+     "tok": null,
+     "label": "오라클 분기 잉여현금 부족액",
+     "shown": 244,
+     "asof_shown": "2026-11-30",
+     "src": "오라클 「2027 회계연도 2분기 실적 발표」(12/14)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n18",
+     "tok": null,
+     "label": "마이크론 매출총이익률",
+     "shown": 87,
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 실적 설명회(12/17)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n19",
+     "tok": null,
+     "label": "DDR5 현물 웃돈",
+     "shown": 19,
+     "asof_shown": "2026-11-18",
+     "src": "석스 브리프 12/19 판 — 키움증권 메모리 시세",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n20",
+     "tok": null,
+     "label": "DDR5 현물 웃돈",
+     "shown": 3,
+     "asof_shown": "2026-12-18",
+     "src": "석스 브리프 12/19 판 — 키움증권 메모리 시세",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n21",
+     "tok": null,
+     "label": "마이크론 남은 계약, 최저값 기준",
+     "shown": 1720,
+     "asof_shown": "2026-12-03",
+     "src": "마이크론 「2027 회계연도 1분기 보고서」(12/18 제출)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n22",
+     "tok": null,
+     "label": "샌디스크 한 주 수익률",
+     "shown": 7.9,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n23",
+     "tok": null,
+     "label": "브로드컴 한 주 수익률",
+     "shown": 11.5,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n24",
+     "tok": null,
+     "label": "델 한 주 수익률",
+     "shown": 17.8,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "pt_n25",
+     "tok": null,
+     "label": "슈퍼마이크로 한 주 수익률",
+     "shown": 20.8,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 주간 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n1",
+     "tok": null,
+     "label": "시스코 내년 이익 추정, 한 달 변화",
+     "shown": 0.7,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n2",
+     "tok": null,
+     "label": "통신장비 넉 주 시장 대비 수익",
+     "shown": 22.6,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n3",
+     "tok": null,
+     "label": "컴퓨터·저장장치 넉 주 시장 대비 수익",
+     "shown": 9.7,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n4",
+     "tok": null,
+     "label": "통신장비 넉 주 시장 대비 수익, F5 뺌",
+     "shown": 17.7,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n5",
+     "tok": null,
+     "label": "컴퓨터·저장장치 넉 주 시장 대비 수익, 에버퓨어 뺌",
+     "shown": 7.7,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n6",
+     "tok": null,
+     "label": "통신장비 넉 주 시장 대비 수익",
+     "shown": 4.6,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n7",
+     "tok": null,
+     "label": "컴퓨터·저장장치 넉 주 시장 대비 수익",
+     "shown": -2.3,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n8",
+     "tok": null,
+     "label": "통신장비와 반도체 ETF가 같이 움직인 정도",
+     "shown": 0.89,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — 최근 60거래일 하루 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n9",
+     "tok": null,
+     "label": "컴퓨터·저장장치와 반도체 ETF가 같이 움직인 정도",
+     "shown": 0.92,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — 최근 60거래일 하루 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n10",
+     "tok": null,
+     "label": "S&P 500 넉 주 수익률",
+     "shown": 1.6,
+     "asof_shown": "2026-12-18",
+     "src": "야후 시세로 석코노미 계산 — 12/11 종가에서 12/18 종가까지",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n11",
+     "tok": null,
+     "label": "시스코 넉 주 수익률",
+     "shown": 38.3,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n12",
+     "tok": null,
+     "label": "F5 내년 이익 추정, 한 달 변화",
+     "shown": -3.3,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n13",
+     "tok": null,
+     "label": "F5 넉 주 시장 대비 수익",
+     "shown": 41.1,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n14",
+     "tok": null,
+     "label": "시스코 넉 주 시장 대비 수익",
+     "shown": 36.7,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n15",
+     "tok": null,
+     "label": "루멘텀 넉 주 시장 대비 수익",
+     "shown": 27.6,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n16",
+     "tok": null,
+     "label": "루멘텀 내년 이익 추정, 한 달 변화",
+     "shown": 0.1,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n17",
+     "tok": null,
+     "label": "아리스타 넉 주 시장 대비 수익",
+     "shown": 17.7,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n18",
+     "tok": null,
+     "label": "아리스타 내년 이익 추정, 한 달 변화",
+     "shown": 0.5,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n19",
+     "tok": null,
+     "label": "시에나 넉 주 시장 대비 수익",
+     "shown": 10.1,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n20",
+     "tok": null,
+     "label": "시에나 내년 이익 추정, 한 달 변화",
+     "shown": 0.9,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n21",
+     "tok": null,
+     "label": "모토로라 넉 주 시장 대비 수익",
+     "shown": 5.6,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n22",
+     "tok": null,
+     "label": "슈퍼마이크로 내년 이익 추정, 한 달 변화",
+     "shown": 24.3,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n23",
+     "tok": null,
+     "label": "슈퍼마이크로 넉 주 시장 대비 수익",
+     "shown": 7.7,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n24",
+     "tok": null,
+     "label": "델 넉 주 시장 대비 수익",
+     "shown": 11.7,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n25",
+     "tok": null,
+     "label": "델 내년 이익 추정, 한 달 변화",
+     "shown": 7.4,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n26",
+     "tok": null,
+     "label": "넷앱 넉 주 시장 대비 수익",
+     "shown": 14.8,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n27",
+     "tok": null,
+     "label": "넷앱 내년 이익 추정, 한 달 변화",
+     "shown": 13,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n28",
+     "tok": null,
+     "label": "HPE 넉 주 시장 대비 수익",
+     "shown": 5,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n29",
+     "tok": null,
+     "label": "HPE 내년 이익 추정, 한 달 변화",
+     "shown": 9.1,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n30",
+     "tok": null,
+     "label": "웨스턴디지털 넉 주 시장 대비 수익",
+     "shown": 21.5,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n31",
+     "tok": null,
+     "label": "웨스턴디지털 내년 이익 추정, 한 달 변화",
+     "shown": -1.8,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n32",
+     "tok": null,
+     "label": "씨게이트 넉 주 시장 대비 수익",
+     "shown": 16.1,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n33",
+     "tok": null,
+     "label": "씨게이트 내년 이익 추정, 한 달 변화",
+     "shown": -1.8,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n34",
+     "tok": null,
+     "label": "샌디스크 넉 주 시장 대비 수익",
+     "shown": -3.8,
+     "asof_shown": "2026-12-18",
+     "src": "일봉 시세로 석코노미 계산 — 넉 주 수익에서 S&P 500 수익을 뺌",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n35",
+     "tok": null,
+     "label": "샌디스크 내년 이익 추정, 한 달 변화",
+     "shown": -2.3,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n36",
+     "tok": null,
+     "label": "셰브런 내년 이익 추정, 한 달 변화",
+     "shown": -1.7,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n37",
+     "tok": null,
+     "label": "엑슨모빌 내년 이익 추정, 한 달 변화",
+     "shown": -2.7,
+     "asof_shown": "2026-12-19",
+     "src": "야후 증권사 추정 모음으로 석코노미 계산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n38",
+     "tok": null,
+     "label": "제약 넉 주 시장 대비 수익",
+     "shown": -3,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n39",
+     "tok": null,
+     "label": "주택 건설 넉 주 시장 대비 수익",
+     "shown": -11.6,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n40",
+     "tok": null,
+     "label": "지방 은행 넉 주 시장 대비 수익",
+     "shown": -11.3,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n41",
+     "tok": null,
+     "label": "생명·건강보험 넉 주 시장 대비 수익",
+     "shown": -11.1,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n42",
+     "tok": null,
+     "label": "자동차 소매 넉 주 시장 대비 수익",
+     "shown": -8.5,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n43",
+     "tok": null,
+     "label": "통신탑 리츠 넉 주 시장 대비 수익",
+     "shown": 9.3,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n44",
+     "tok": null,
+     "label": "통신탑 리츠와 반도체 ETF가 같이 움직인 정도",
+     "shown": -0.16,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — 최근 60거래일 하루 수익률 상관",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "nx_n45",
+     "tok": null,
+     "label": "전자 제조 서비스 넉 주 시장 대비 수익",
+     "shown": 18.1,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익의 가운데값",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n501",
+     "tok": null,
+     "label": "네트워크 보안 두 곳 평균 등락률",
+     "shown": 18.3,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 포티넷·팔로알토 12/2→12/17 종가 등락률 평균(야후 시세)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n502",
+     "tok": null,
+     "label": "엔드포인트·로그인 보안 두 곳 평균 등락률",
+     "shown": 1,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 크라우드스트라이크·옥타 12/2→12/17 종가 등락률 평균(야후 시세)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n503",
+     "tok": null,
+     "label": "보안 대형주 다섯 곳 12/3 하루 평균",
+     "shown": 12.5,
+     "asof_shown": "2026-12-03",
+     "src": "석코노미 계산 — 다섯 곳(NET·PANW·CRWD·FTNT·OKTA) 12/3 하루 등락률 평균",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n504",
+     "tok": null,
+     "label": "포티넷 등락률",
+     "shown": 21.4,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 포티넷 12/2→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n505",
+     "tok": null,
+     "label": "팔로알토 등락률",
+     "shown": 15.2,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 팔로알토 12/2→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n506",
+     "tok": null,
+     "label": "크라우드스트라이크 등락률",
+     "shown": 0.8,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 크라우드스트라이크 12/2→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n507",
+     "tok": null,
+     "label": "옥타 등락률",
+     "shown": 1.2,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 옥타 12/2→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n508",
+     "tok": null,
+     "label": "클라우드플레어 등락률",
+     "shown": 10.9,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 클라우드플레어 12/2→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n509",
+     "tok": null,
+     "label": "실스큐 고점 대비",
+     "shown": -27.6,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 실스큐 12/15 고점 종가→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n510",
+     "tok": null,
+     "label": "실스큐 등락률",
+     "shown": -3.7,
+     "asof_shown": "2026-12-17",
+     "src": "석코노미 계산 — 실스큐 12/2→12/17 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n511",
+     "tok": null,
+     "label": "클라우드플레어 고점 뒤 낙폭",
+     "shown": -19.4,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 계산 — 클라우드플레어 12/4 종가→12/11 종가",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n512",
+     "tok": null,
+     "label": "보안주 10종 12/3 평균",
+     "shown": 11.6,
+     "asof_shown": "2026-12-03",
+     "src": "키움증권 「AI가 바꾼 암호의 기대수명」(12/8)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n513",
+     "tok": null,
+     "label": "양자 관련주 7종 12/3 평균",
+     "shown": 18.3,
+     "asof_shown": "2026-12-03",
+     "src": "키움증권 「AI가 바꾼 암호의 기대수명」(12/8)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n514",
+     "tok": null,
+     "label": "비트코인 12/3 하루",
+     "shown": -10.4,
+     "asof_shown": "2026-12-03",
+     "src": "키움증권 「AI가 바꾼 암호의 기대수명」(12/8)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n515",
+     "tok": null,
+     "label": "비트코인 저점(12/5 미국 동부 07시)",
+     "shown": 41254,
+     "asof_shown": "2026-12-05",
+     "src": "키움증권 「AI가 바꾼 암호의 기대수명」(12/8)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n516",
+     "tok": null,
+     "label": "발표 전 3주 비트코인 하락폭",
+     "shown": 25,
+     "asof_shown": "2026-12-02",
+     "src": "키움증권 「AI가 바꾼 암호의 기대수명」(12/8)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n517",
+     "tok": null,
+     "label": "연방 우선 시스템 전환 비용(2025~2035, 2024년 가격)",
+     "shown": 71,
+     "asof_shown": "2026-12-08",
+     "src": "백악관 국가사이버국장실 추산(키움·신한 인용)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n518",
+     "tok": null,
+     "label": "한 해 평균",
+     "shown": 6.5,
+     "asof_shown": "2026-12-08",
+     "src": "석코노미 계산 — 71억 달러 ÷ 11년(키움 계산과 같음)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n519",
+     "tok": null,
+     "label": "2027.3.15부터 새 인증서 최대 유효기간",
+     "shown": 100,
+     "asof_shown": "2027-03-15",
+     "src": "CA/B 포럼 규칙(키움 12/8 인용)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n520",
+     "tok": null,
+     "label": "2029.3.15부터 새 인증서 최대 유효기간",
+     "shown": 47,
+     "asof_shown": "2029-03-15",
+     "src": "CA/B 포럼 규칙(키움 12/8 인용)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n521",
+     "tok": null,
+     "label": "한 해 인증서 교체 횟수",
+     "shown": 7.8,
+     "asof_shown": "2029-03-15",
+     "src": "석코노미 계산 — 365 ÷ 47",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n522",
+     "tok": null,
+     "label": "3/15 뒤 남는 P-256 인증서 중 한 클라우드 계열 몫",
+     "shown": 98.5,
+     "asof_shown": "2026-12-05",
+     "src": "키움증권(ctlogs.dev 집계 인용)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n523",
+     "tok": null,
+     "label": "Y2K 연방 지출",
+     "shown": 83,
+     "asof_shown": "2026-12-07",
+     "src": "스티펠 「양자내성암호 도입과 골든돔」(12/7) — 미 상원 Y2K 최종 보고서 인용",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n524",
+     "tok": null,
+     "label": "Y2K 비용 추정이 완료 전까지 불어난 배수",
+     "shown": 4,
+     "asof_shown": "2026-12-07",
+     "src": "스티펠 「양자내성암호 도입과 골든돔」(12/7)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n525",
+     "tok": null,
+     "label": "전환 준비를 점검한 연방기관 수",
+     "shown": 24,
+     "asof_shown": "2026-12-07",
+     "src": "미 회계감사원 보고서(스티펠 12/7 인용)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n526",
+     "tok": null,
+     "label": "공개키가 드러난 비트코인 몫",
+     "shown": 34,
+     "asof_shown": "2026-12-16",
+     "src": "신한투자증권 「보안 패러다임 시프트」(12/16) — BIP-361 인용",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n527",
+     "tok": null,
+     "label": "공개키 노출·열쇠 분실 추정 몫",
+     "shown": 8.6,
+     "asof_shown": "2026-12-09",
+     "src": "유진투자증권 「양자보다 앞선 공포 비트코인」(12/9) — ARK 추정",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n528",
+     "tok": null,
+     "label": "미국 차량 평균 차령",
+     "shown": 12.8,
+     "asof_shown": "2026-12-16",
+     "src": "신한투자증권 「보안 패러다임 시프트」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n529",
+     "tok": null,
+     "label": "비트코인 현물 ETF 한 주 순유출",
+     "shown": 18,
+     "asof_shown": "2026-12-16",
+     "src": "신한투자증권 「보안 패러다임 시프트」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n530",
+     "tok": null,
+     "label": "운영 중인 전환 계획을 가진 EU 은행 몫",
+     "shown": 8,
+     "asof_shown": "2026-12-16",
+     "src": "신한투자증권 「보안 패러다임 시프트」(12/16) — EBA 조사 인용",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n531",
+     "tok": null,
+     "label": "조사한 EU 은행 수",
+     "shown": 85,
+     "asof_shown": "2026-12-16",
+     "src": "신한투자증권 「보안 패러다임 시프트」(12/16) — EBA 조사 인용",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n532",
+     "tok": null,
+     "label": "네트워크 최대 처리 시 공급량 80% 이전 시간",
+     "shown": 4,
+     "asof_shown": "2026-12-09",
+     "src": "유진투자증권(12/9) — 갤럭시 리서치 추산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n533",
+     "tok": null,
+     "label": "과거 이동 행태 적용 시 80% 이전 시간",
+     "shown": 9,
+     "asof_shown": "2026-12-09",
+     "src": "유진투자증권(12/9) — 프로젝트 일레븐 추산",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n534",
+     "tok": null,
+     "label": "팰컨 가디언·프리즈마 AIRS 연간 반복 매출",
+     "shown": 1,
+     "asof_shown": "2026-12-16",
+     "src": "스티펠 「2027년 전망: 사이버보안」(12/16)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "sp_n535",
+     "tok": null,
+     "label": "지스케일러 인수 규모(전액 주식)",
+     "shown": 439,
+     "asof_shown": "2026-11-24",
+     "src": "크라우드스트라이크 발표(11/24)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n1",
+     "tok": null,
+     "label": "바이오 8곳 넉 주 S&P 500 대비 초과 수익 가운데값",
+     "shown": 7.15,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 「업종 점검 표 — 20거래일 S&P 500 대비」(2026-12-11 종가)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n2",
+     "tok": null,
+     "label": "바이오 8곳 가운데 넉 주 동안 S&P 500을 앞선 회사 몫",
+     "shown": 100,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 「업종 점검 표 — 20거래일 S&P 500 대비」(2026-12-11 종가)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n3",
+     "tok": null,
+     "label": "업종 점검 표의 바이오 회사 수",
+     "shown": 8,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 「업종 점검 표 — 20거래일 S&P 500 대비」(2026-12-11 종가)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n4",
+     "tok": null,
+     "label": "바이오 8곳 가운데 내년 이익 추정이 있는 회사 수(3곳 모두 상향)",
+     "shown": 3,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 「업종 점검 표 — 내년 주당순이익 추정 30일 변화」(2026-12-11)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n6",
+     "tok": null,
+     "label": "암젠 내년 주당순이익 추정 30일 상향 건수",
+     "shown": 25,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 「업종 점검 표 — 내년 주당순이익 추정 30일 변화」(2026-12-11)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n7",
+     "tok": null,
+     "label": "암젠 내년 주당순이익 추정 30일 하향 건수",
+     "shown": 4,
+     "asof_shown": "2026-12-11",
+     "src": "석코노미 「업종 점검 표 — 내년 주당순이익 추정 30일 변화」(2026-12-11)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n8",
+     "tok": null,
+     "label": "휴미라 2022년 세계 매출",
+     "shown": 212.37,
+     "asof_shown": "2022-12-31",
+     "src": "애브비 「2022년 4분기·연간 실적 발표」(2023-02-09)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n9",
+     "tok": null,
+     "label": "애브비 2022년 전체 매출",
+     "shown": 580.54,
+     "asof_shown": "2022-12-31",
+     "src": "애브비 「2022년 4분기·연간 실적 발표」(2023-02-09)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n10",
+     "tok": null,
+     "label": "휴미라가 애브비 2022년 매출에서 차지한 몫",
+     "shown": 36.6,
+     "asof_shown": "2022-12-31",
+     "src": "석코노미 계산 — 휴미라 2022년 매출 ÷ 애브비 2022년 전체 매출(애브비 2022년 실적 발표, 2023-02-09)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n11",
+     "tok": null,
+     "label": "휴미라 2025년 세계 매출",
+     "shown": 45.4,
+     "asof_shown": "2025-12-31",
+     "src": "애브비 「2025년 4분기·연간 실적 발표」(2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n12",
+     "tok": null,
+     "label": "휴미라 2025년 세계 매출 한 해 전보다 감소율",
+     "shown": 49.5,
+     "asof_shown": "2025-12-31",
+     "src": "애브비 「2025년 4분기·연간 실적 발표」(2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n13",
+     "tok": null,
+     "label": "휴미라 매출 2022→2025 감소율",
+     "shown": 78.6,
+     "asof_shown": "2025-12-31",
+     "src": "석코노미 계산 — 1 − 휴미라 2025년 매출 ÷ 2022년 매출(애브비 실적 발표 2023-02-09·2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n14",
+     "tok": null,
+     "label": "스카이리치 2025년 세계 매출",
+     "shown": 175.62,
+     "asof_shown": "2025-12-31",
+     "src": "애브비 「2025년 4분기·연간 실적 발표」(2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n15",
+     "tok": null,
+     "label": "린보크 2025년 세계 매출",
+     "shown": 83.04,
+     "asof_shown": "2025-12-31",
+     "src": "애브비 「2025년 4분기·연간 실적 발표」(2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n16",
+     "tok": null,
+     "label": "스카이리치·린보크 2025년 매출 합",
+     "shown": 258.66,
+     "asof_shown": "2025-12-31",
+     "src": "석코노미 계산 — 스카이리치 + 린보크 2025년 세계 매출(애브비 실적 발표, 2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n17",
+     "tok": null,
+     "label": "애브비 2025년 전체 매출",
+     "shown": 611.6,
+     "asof_shown": "2025-12-31",
+     "src": "애브비 「2025년 4분기·연간 실적 발표」(2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n18",
+     "tok": null,
+     "label": "애브비 2025년 전체 매출 한 해 전보다 증가율",
+     "shown": 8.6,
+     "asof_shown": "2025-12-31",
+     "src": "애브비 「2025년 4분기·연간 실적 발표」(2026-02-04)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n19",
+     "tok": null,
+     "label": "암젠 2025년 제품 판매 물량 증가율",
+     "shown": 13,
+     "asof_shown": "2025-12-31",
+     "src": "암젠 「2025년 4분기·연간 실적 발표」(2026-02-03)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n20",
+     "tok": null,
+     "label": "암젠 2025년 순판매가 하락률",
+     "shown": 3,
+     "asof_shown": "2025-12-31",
+     "src": "암젠 「2025년 4분기·연간 실적 발표」(2026-02-03)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n21",
+     "tok": null,
+     "label": "암젠 2025년 제품 매출 증가율",
+     "shown": 10,
+     "asof_shown": "2025-12-31",
+     "src": "암젠 「2025년 4분기·연간 실적 발표」(2026-02-03)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n22",
+     "tok": null,
+     "label": "첫 협상 약 10개 — 2023년 메디케어 순지출에 협상가를 적용했을 때 줄어드는 몫",
+     "shown": 22,
+     "asof_shown": "2023-12-31",
+     "src": "미국 메디케어·메디케이드 서비스센터 「첫 협상 약 10개 협상가 발표」(2024-08-15)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n23",
+     "tok": null,
+     "label": "첫 협상 약 10개 — 2023년 메디케어 순지출에 협상가를 적용했을 때 줄어드는 액수",
+     "shown": 60,
+     "asof_shown": "2023-12-31",
+     "src": "미국 메디케어·메디케이드 서비스센터 「첫 협상 약 10개 협상가 발표」(2024-08-15)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n24",
+     "tok": null,
+     "label": "메디케어 첫 약값 협상 대상 약 수",
+     "shown": 10,
+     "asof_shown": "2026-01-01",
+     "src": "미국 메디케어·메디케이드 서비스센터 「첫 협상 약 10개 협상가 발표」(2024-08-15)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n25",
+     "tok": null,
+     "label": "사람 시험 첫 단계에 들어간 후보가 허가까지 가는 확률(2006~2015년)",
+     "shown": 9.6,
+     "asof_shown": "2015-12-31",
+     "src": "미국 바이오협회(BIO) 「임상 개발 성공률 2006~2015」(2016-05-25)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n26",
+     "tok": null,
+     "label": "모더나 2022년 전체 매출",
+     "shown": 192.63,
+     "asof_shown": "2022-12-31",
+     "src": "모더나 「2022년 4분기·연간 실적 발표」(2023-02-23)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n27",
+     "tok": null,
+     "label": "모더나 2025년 전체 매출",
+     "shown": 19.44,
+     "asof_shown": "2025-12-31",
+     "src": "모더나 「2025년 4분기·연간 실적 발표」(2026-02-13)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n28",
+     "tok": null,
+     "label": "모더나 2025년 순손실",
+     "shown": 28.22,
+     "asof_shown": "2025-12-31",
+     "src": "모더나 「2025년 4분기·연간 실적 발표」(2026-02-13)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n30",
+     "tok": null,
+     "label": "길리어드 2025년 매출에서 HIV 약이 차지한 몫",
+     "shown": 70.5,
+     "asof_shown": "2025-12-31",
+     "src": "석코노미 계산 — HIV 약 매출 ÷ 전체 매출(길리어드 2025년 실적 발표, 2026-02-10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n31",
+     "tok": null,
+     "label": "버텍스 2025년 매출에서 낭포성 섬유증 약 두 개가 차지한 몫",
+     "shown": 92.9,
+     "asof_shown": "2025-12-31",
+     "src": "석코노미 계산 — 트리카프타·알리프트렉 매출 ÷ 전체 매출(버텍스 2025년 실적 발표, 2026-02-12)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n32",
+     "tok": null,
+     "label": "버텍스 2025년 연구개발비가 매출에서 차지한 몫",
+     "shown": 32.6,
+     "asof_shown": "2025-12-31",
+     "src": "석코노미 계산 — 연구개발비 ÷ 전체 매출(버텍스 2025년 실적 발표, 2026-02-12)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n33",
+     "tok": null,
+     "label": "아일리아(옛 제형) 2025년 미국 매출 한 해 전보다 감소율",
+     "shown": 42,
+     "asof_shown": "2025-12-31",
+     "src": "리제네론 「2025년 4분기·연간 실적 발표」(2026-01-30)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n34",
+     "tok": null,
+     "label": "아일리아 HD 2025년 미국 매출 한 해 전보다 증가율",
+     "shown": 36,
+     "asof_shown": "2025-12-31",
+     "src": "리제네론 「2025년 4분기·연간 실적 발표」(2026-01-30)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n35",
+     "tok": null,
+     "label": "듀피젠트 2025년 세계 매출(사노피 집계)",
+     "shown": 178,
+     "asof_shown": "2025-12-31",
+     "src": "리제네론 「2025년 4분기·연간 실적 발표」(2026-01-30)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n36",
+     "tok": null,
+     "label": "듀피젠트 2025년 세계 매출 한 해 전보다 증가율",
+     "shown": 26,
+     "asof_shown": "2025-12-31",
+     "src": "리제네론 「2025년 4분기·연간 실적 발표」(2026-01-30)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n37",
+     "tok": null,
+     "label": "리제네론 2025년 전체 매출 한 해 전보다 증가율",
+     "shown": 1,
+     "asof_shown": "2025-12-31",
+     "src": "리제네론 「2025년 4분기·연간 실적 발표」(2026-01-30)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n38",
+     "tok": null,
+     "label": "길리어드 2025년 HIV 약 매출",
+     "shown": 207.52,
+     "asof_shown": "2025-12-31",
+     "src": "길리어드 「2025년 4분기·연간 실적 발표」(2026-02-10)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n40",
+     "tok": null,
+     "label": "애브비 시가총액",
+     "shown": 5055.6,
+     "asof_shown": "2026-11-19",
+     "src": "Finviz 「공개 종목 쪽 시가총액」(2026-11-19 수집)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n41",
+     "tok": null,
+     "label": "암젠 시가총액",
+     "shown": 2401.1,
+     "asof_shown": "2026-11-19",
+     "src": "Finviz 「공개 종목 쪽 시가총액」(2026-11-19 수집)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n42",
+     "tok": null,
+     "label": "길리어드 시가총액",
+     "shown": 2095.9,
+     "asof_shown": "2026-11-19",
+     "src": "Finviz 「공개 종목 쪽 시가총액」(2026-11-19 수집)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n43",
+     "tok": null,
+     "label": "버텍스 시가총액",
+     "shown": 1360.1,
+     "asof_shown": "2026-11-19",
+     "src": "Finviz 「공개 종목 쪽 시가총액」(2026-11-19 수집)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n44",
+     "tok": null,
+     "label": "리제네론 시가총액",
+     "shown": 978,
+     "asof_shown": "2026-11-19",
+     "src": "Finviz 「공개 종목 쪽 시가총액」(2026-11-19 수집)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n45",
+     "tok": null,
+     "label": "바이오젠 시가총액",
+     "shown": 371.6,
+     "asof_shown": "2026-11-19",
+     "src": "Finviz 「공개 종목 쪽 시가총액」(2026-11-19 수집)",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n901",
+     "tok": null,
+     "label": "바이오 넉 주 시장 대비 수익 가운데값",
+     "shown": 3.5,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n902",
+     "tok": null,
+     "label": "바이오에서 시장을 앞선 회사 몫",
+     "shown": 50,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    },
+    {
+     "k": "st_n903",
+     "tok": null,
+     "label": "바이오 넉 주 시장 대비 수익 가운데값, 바이오젠 뺌",
+     "shown": -0.3,
+     "asof_shown": "2026-12-18",
+     "src": "석코노미 업종 점검 — S&P 500 대비 넉 주 수익",
+     "verdict": "원고 출처",
+     "why": "v3 원고 출처 글·기준일 — gate_v3 numlink로 잠금 전 검사"
+    }
+   ],
+   "bare_rows": [
+    {
+     "path": "tabs[0].blocks[4].text",
+     "nums": [
+      "2028"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[12].rows[0].when",
+     "nums": [
+      "27"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[12].rows[2].when",
+     "nums": [
+      "02",
+      "03"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[12].rows[4].when",
+     "nums": [
+      "2027",
+      "01"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[0].blocks[12].rows[7].when",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].title",
+     "nums": [
+      "6%",
+      "500억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].dek",
+     "nums": [
+      "100달러",
+      "6달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[0].text",
+     "nums": [
+      "50%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[6].text",
+     "nums": [
+      "27억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[6].short",
+     "nums": [
+      "8억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[9].short",
+     "nums": [
+      "504억",
+      "6달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[13].rows[3][1]",
+     "nums": [
+      "80%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[14].text",
+     "nums": [
+      "55억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[18].text",
+     "nums": [
+      "9%",
+      "129억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[1].blocks[19].text",
+     "nums": [
+      "10억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[1].text",
+     "nums": [
+      "11%",
+      "22달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[5].text",
+     "nums": [
+      "15%",
+      "20%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[6].text",
+     "nums": [
+      "1조"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[10].text",
+     "nums": [
+      "10"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[11].text",
+     "nums": [
+      "2,348억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[12].short",
+     "nums": [
+      "1만"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[13].text",
+     "nums": [
+      "1달러",
+      "1달러",
+      "1달러",
+      "20",
+      "20",
+      "11"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[14].text",
+     "nums": [
+      "10"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[16].teaser",
+     "nums": [
+      "15%",
+      "10"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[17].text",
+     "nums": [
+      "1조",
+      "2,000억",
+      "11"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[18].text",
+     "nums": [
+      "100달러",
+      "11"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[22].rows[0][1]",
+     "nums": [
+      "406달러",
+      "5%p"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[22].rows[4][1]",
+     "nums": [
+      "2조"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[22].rows[5][1]",
+     "nums": [
+      "8.9%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[22].rows[7][1]",
+     "nums": [
+      "+107.6%",
+      "+45.8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[26].text",
+     "nums": [
+      "28%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[28].items[0]",
+     "nums": [
+      "2027",
+      "2027",
+      "2027",
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[28].items[1]",
+     "nums": [
+      "2027",
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].blocks[28].items[4]",
+     "nums": [
+      "275달러",
+      "36%",
+      "11%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].refs[0].title",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].refs[1].title",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].refs[2].title",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].refs[7].title",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].refs[8].title",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[2].refs[10].title",
+     "nums": [
+      "2027"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].dek",
+     "nums": [
+      "10%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].lead",
+     "nums": [
+      "3%p"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[4].text",
+     "nums": [
+      "10%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[7].rows[0][0]",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[8].short",
+     "nums": [
+      "100억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[8].teaser",
+     "nums": [
+      "5%",
+      "8%",
+      "8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[9].text",
+     "nums": [
+      "8.00%",
+      "3%p",
+      "8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[11].text",
+     "nums": [
+      "8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[12].rows[0][1]",
+     "nums": [
+      "100%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[12].rows[0][2]",
+     "nums": [
+      "100%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[12].rows[1][1]",
+     "nums": [
+      "8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[12].rows[1][2]",
+     "nums": [
+      "7%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[14].text",
+     "nums": [
+      "87%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[20].teaser",
+     "nums": [
+      "27억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[21].rows[1][0]",
+     "nums": [
+      "3.85%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[3].blocks[21].rows[1][2]",
+     "nums": [
+      "3.71%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[2].rows[4][0]",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[3].short",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[4].text[0]",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[4].text[1]",
+     "nums": [
+      "0.89"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[5].rows[0][3]",
+     "nums": [
+      "−3.3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[5].rows[1][3]",
+     "nums": [
+      "+0.7%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[5].rows[5][3]",
+     "nums": [
+      "0.0%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[6].text",
+     "nums": [
+      "20%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[11].rows[3][2]",
+     "nums": [
+      "+7.7%p"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[11].rows[3][3]",
+     "nums": [
+      "+24.3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[12].text",
+     "nums": [
+      "24%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[13].text",
+     "nums": [
+      "2%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[15].rows[0].if",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[15].rows[2].if",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[4].blocks[15].rows[3].when",
+     "nums": [
+      "2027",
+      "01"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[5].blocks[2].short",
+     "nums": [
+      "2030"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[5].blocks[11].text",
+     "nums": [
+      "71억"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[5].blocks[11].short",
+     "nums": [
+      "2025"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[5].blocks[21].items[0].text",
+     "nums": [
+      "2030"
+     ],
+     "hard": false
+    },
+    {
+     "path": "tabs[6].blocks[19].items[11]",
+     "nums": [
+      "12"
+     ],
+     "hard": false
+    },
+    {
+     "path": "gloss.메디케어",
+     "nums": [
+      "65"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[1]",
+     "nums": [
+      "133억",
+      "8.65%",
+      "7.00"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[2]",
+     "nums": [
+      "208.4억",
+      "199.9억",
+      "27억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[3]",
+     "nums": [
+      "20%",
+      "11%",
+      "22달러",
+      "11"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[4]",
+     "nums": [
+      "+107.6%",
+      "+45.8%",
+      "2,348억 달러",
+      "+82%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.new[5]",
+     "nums": [
+      "1%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.pick.frame",
+     "nums": [
+      "100"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[1].what",
+     "nums": [
+      "45.8%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ledger[2].what",
+     "nums": [
+      "3%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ask.new[0]",
+     "nums": [
+      "+18.3%",
+      "+1.0%"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ask.new[1]",
+     "nums": [
+      "2030",
+      "31"
+     ],
+     "hard": false
+    },
+    {
+     "path": "keep.ask.new[2]",
+     "nums": [
+      "4배",
+      "71억 달러"
+     ],
+     "hard": false
+    },
+    {
+     "path": "refs_enc.kdf",
+     "nums": [
+      "200000"
+     ],
+     "hard": false
+    },
+    {
+     "path": "refs_enc.ct",
+     "nums": [
+      "2pt",
+      "08",
+      "52",
+      "33"
+     ],
+     "hard": false
+    }
+   ],
+   "file": "core/seokonomy/locked/2026-12-19.json"
+  }
+ },
+ "summary": {
+  "seokonomy:2026-12-19.json": {
+   "total": 274,
+   "bad": 0,
+   "bare_hard": 0,
+   "ok": true,
+   "at": "2026-12-20T07:50+09:00"
+  }
+ }
+}

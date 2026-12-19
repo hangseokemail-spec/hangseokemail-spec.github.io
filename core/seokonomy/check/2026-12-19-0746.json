@@ -1,0 +1,38 @@
+{
+ "ok": true,
+ "errors": [],
+ "warns": [],
+ "gate_v3": {
+  "fails": 0,
+  "warns": 0
+ },
+ "stats": {
+  "mode": "regular",
+  "numbers": {
+   "places": 290,
+   "keys": 270,
+   "nums": 274,
+   "undefined": 0,
+   "numlink_fail": 0,
+   "numlink_warn": 21
+  },
+  "keep": {
+   "checks": 3,
+   "new": 6
+  },
+  "parts": [
+   "week",
+   "depth",
+   "cross",
+   "core",
+   "next",
+   "ask",
+   "study"
+  ]
+ },
+ "src": "core/seokonomy/hold/2026-12-19/seokonomy.json",
+ "at": "2026-12-20T07:46+09:00",
+ "date": "2026-12-19",
+ "mode": "lock",
+ "rehearsal": false
+}
