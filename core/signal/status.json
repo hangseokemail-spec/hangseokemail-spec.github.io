@@ -1,146 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:05:31+09:00",
+ "updated": "2026-12-19T16:08:23+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261219-0812-brief-front-윤문아스트라-결과없음.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-0815-brief-의장-점검.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-0820-wealth-변경-판단체계.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-0850-wealth-변경-기준헌장.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1038-top100-실적예약-회신.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1335-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1336-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1337-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261219-1417-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-19T14:21:05+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNuwjrACMxbxyEPMgyr"
-  },
-  "core/signal/inquiry/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "inquiry",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/nova/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/nova/inbox/20261219-0715-hq-편지처리-답.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/paper/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/picker/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/seokonomy/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "seokonomy",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/seokonomy/inbox/20261219-0715-hq-후보카드-답.md": {
-   "app": "seokonomy",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/seoks/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/seoks/inbox/20261219-1316-hq-회신-서버멈춤풀림.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/stock/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "stock",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/stock/inbox/20261219-1330-b-기기1년기억.md": {
-   "app": "stock",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/terminal/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "terminal",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/travel/inbox/20261219-0620-hq-사진원본-교통정리-답.md": {
-   "app": "travel",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/travel/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "travel",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/travel/inbox/20261219-0715-hq-등록-답.md": {
-   "app": "travel",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/travel/inbox/20261219-1237-hq-답-앨범기다리는동안.md": {
-   "app": "travel",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/signal/videdit/inbox/20261219-0700-hq-작업실보고-공지.md": {
-   "app": "videdit",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
   "core/signal/work-auto/inbox/20261219-0700-hq-작업실보고-공지.md": {
    "app": "work-auto",
    "status": "next-regular",
@@ -427,6 +288,136 @@
    "at": "2026-12-19T16:05:31+09:00",
    "not_before": "2026-12-19T16:10:31+09:00",
    "note": "5분 간격"
+  },
+  "core/signal/assistant/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "assistant",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/b/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/bioinfo/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "bioinfo",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/bios/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "bios",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/bridge/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "bridge",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/brief-chart/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "brief-chart",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/brief/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "brief",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/cover-studio/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "cover-studio",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/diagram/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "diagram",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/duet/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "duet",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/earnings/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "earnings",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/guru13f/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "guru13f",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/inquiry/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "inquiry",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/nova/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "nova",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/paper/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/picker/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/seokonomy/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "seokonomy",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/seoks/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/stock/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/terminal/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "terminal",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/top100/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/travel/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/videdit/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "videdit",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/work-auto/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "work-auto",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/workroom/inbox/20261219-1615-hq-공지-일나누기.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
+  },
+  "core/signal/workroom/inbox/20261219-1615-hq-회신-오늘지시정리.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-19T16:08:23+09:00"
   }
  }
 }
