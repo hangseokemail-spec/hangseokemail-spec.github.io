@@ -1,0 +1,13 @@
+{
+ "state": "rest",
+ "at": "2026-12-19T20:19:55+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 작업실 전체 점검 — 1차 찾기·일감 4장·동료 7곳 호출 끝, 남은 일 계정 B로 인계",
+ "kind": "meet",
+ "who": "ca",
+ "sid": "LC8siTRC",
+ "step": "done",
+ "project": "Claude",
+ "result": "B 인계 20261219-2022",
+ "model": "claude-opus-5-5"
+}
