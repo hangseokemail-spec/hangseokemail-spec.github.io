@@ -1,0 +1,151 @@
+{
+ "id": "20261220-gpt-algo-select",
+ "to": "gpt",
+ "title": "기사 셀렉션 알고리즘 점검 — 아스트라 코드석",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "council",
+ "started": "2026-12-20T08:02:01+09:00",
+ "finished": "2026-12-20T08:03:49+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "seat": "코드석(아스트라)",
+  "summary": "붙인 brief_select.py 사본을 정적으로 검토했다. 지수 변경 표시 덮어쓰기, 마감 이후 자료 유입, 필수 구성 누락과 그림자 비교 오염을 우선 수정해야 한다.\n동결 중 수정할 bug 10건과 설계 검토 1건, 1/13 판정 안건 1건이다.\nimp_weights·importance·rules·index_diff·checks 원본은 제공되지 않아 내부 동작과 실제 실행 결과는 확인하지 못했다.",
+  "findings": [
+   {
+    "id": "F1",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "400~435, _ix_hits·put_index",
+    "problem": "지수 두 개가 같은 카드에 맞으면 두 번째 지수가 첫 번째 index_change를 덮어쓴다. 이미 지수 자리가 된 카드도 have 검색 대상이다. 티커 하나만 겹쳐도 일치하므로 서로 다른 지수에 같은 기업이 등장하면 발생할 수 있다. index_watch와 index_ids에는 두 발표가 모두 남지만 실제 자리에는 하나만 남는다.",
+    "evidence": "have = next((s for s in pick if s.get('card') and _ix_hits(g, s)), None)\nhave['index_change'] = info",
+    "fix": "have 검색에서 이미 다른 index_change가 있는 자리를 제외한다. 모든 삽입이 끝나면 요청된 지수별로 서로 다른 자리가 정확히 하나씩 있는지 대조하고, 미배정 지수를 명시적인 실패 항목으로 남긴다.",
+    "test": "같은 티커를 포함하는 major·minor 지수 변경 두 건과 해당 티커 카드 한 장을 넣는다. 7자리와 12자리에서 각각 두 지수가 서로 다른 자리에 남고 기존 표시가 덮이지 않는지 확인한다."
+   },
+   {
+    "id": "F2",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "190~205, 505~565, 895~905, 1300~1370, recent_cards·_slate·street·main",
+    "problem": "72시간을 실제 시각으로 자르지 않는다. recent_cards는 판 당일을 포함해 4개 날짜의 am·pm 파일을 전부 읽는다. 과거 판을 재실행하면 당일 저녁 카드까지 아침판의 구제·지수 후보에 들어갈 수 있다. street도 날짜 하한만 검사하고 미래 상한이 없으며 날짜가 없으면 판 날짜를 부여한다.",
+    "evidence": "for i in range(0, hours // 24 + 1):\nreps = [c for c in reps if str((c.get('report') or {}).get('date') or c.get('made_at') or date)[:10] >= lo[:10]]",
+    "fix": "판별 기준 시각을 KST 시간대가 있는 datetime으로 한 번 확정하고, 각 카드의 실제 이용 가능 시각을 확인해 cut-72시간 이상 cut 이하만 통과시킨다. 파일 날짜와 am·pm 출처를 보존하고 시각을 확정할 수 없는 카드는 별도 기록한다. street에도 같은 경계를 적용한다.",
+    "test": "12/19 06:00 KST 기준으로 12/16 05:59·06:00, 12/19 06:00·06:01·18:20, 다음 날 자료와 시각 누락 자료를 넣는다. 경계 안의 카드만 남고 과거 판 재실행 결과가 이후 파일 추가에 영향을 받지 않는지 확인한다."
+   },
+   {
+    "id": "F3",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "75~110, lead_groups·lead_of_card",
+    "problem": "대장 업종을 판 날짜와 무관하게 현재 차트 자료 또는 latest.json에서 읽고 전역 캐시 한 칸에 저장한다. 과거 판에 당시 알 수 없었던 업종 구성이 적용될 수 있고, 한 프로세스에서 날짜를 바꿔도 첫 계산 결과가 재사용된다. 두 입력이 모두 실패하면 빈 업종 목록으로 조용히 진행한다.",
+    "evidence": "if 'g' in _LEAD_CACHE:\n    return _LEAD_CACHE['g']",
+    "fix": "lead_groups에 판 날짜와 마감 시각을 전달하고 당시 이용 가능했던 자료만 선택한다. 캐시 키에 기준일과 입력 버전을 포함한다. latest.json도 기준 시각을 검증하고, 자료 부재와 정상적인 빈 결과를 구분해 slate에 남긴다.",
+    "test": "서로 다른 대장 업종을 가진 두 날짜를 같은 프로세스에서 순방향·역방향으로 실행한다. 각 날짜 결과가 독립 실행과 같아야 한다. 미래 날짜의 latest.json과 차트 읽기 실패도 시험한다."
+   },
+   {
+    "id": "F4",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "380~403, index_groups",
+    "problem": "index_diff.groups가 실패하면 예외 이유를 버리고 _ix().for_edition으로 전환한다. 주석상 적용일 이후의 직전 성공 잠금 이후 미처리 범위를 유지한다는 보장이 없다. 두 호출이 모두 실패하면 정상적인 발표 0건과 똑같은 빈 목록을 반환해 필수 지수 변경 누락을 발견하기 어렵다.",
+    "evidence": "except Exception:  # noqa: BLE001\n    return []",
+    "fix": "정상 0건, 대체 조회 성공, 조회 실패를 구분한다. 적용일 이후 대체 조회가 미처리 범위를 복원하지 못하면 불완전 상태와 예외 원인을 기록하고 지수 확인을 통과 처리하지 않는다. 다른 기사 선정은 계속할 수 있다.",
+    "test": "36시간보다 오래됐지만 직전 잠금 이후 미처리인 발표를 준비한다. index_diff 예외와 두 조회 동시 실패를 각각 주입해 정상 0건으로 기록되지 않는지 확인한다."
+   },
+   {
+    "id": "F5",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "110~150, 235~260, 475~495, lead_pick·required_groups·_slate",
+    "problem": "필수 구성 검사가 적격 후보 전체를 기준으로 하지 않고 실제로 만든 자리의 why만 읽는다. AI·보안 복수 축 카드가 AI 자리로 먼저 선택되고 다른 보안 카드가 없으면 required에 cyber가 빠진다. 이후 지면에서 보안 축이 사라져도 required 기반 검사가 이를 검출하지 못한다. 매크로를 겸하는 축 카드에도 같은 문제가 있다.",
+    "evidence": "if w.startswith('관심 업종 '):\n    out.append(w.split()[-1])",
+    "fix": "기존 적격 문턱을 그대로 사용해 uniq에서 요구되는 축과 매크로 집합을 먼저 계산한다. 다중 축 카드의 실제 충족 여부는 groups_of로 판정한다. 선정 직후와 모든 교체 이후, 최종 지면에서 같은 요구 집합을 검증한다.",
+    "test": "AI·보안 겸용 카드 한 장과 AI 단독 카드 여러 장을 넣는다. required에 ai·cyber가 모두 있어야 한다. 겸용 카드를 지면에서 제거하거나 AI만 남긴 경우 필수 구성 검사 실패를 확인한다. 매크로 겸용 카드도 반복한다."
+   },
+   {
+    "id": "F6",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "460~490, 555~590, 690~715, _slate·shadows·freeze",
+    "problem": "실제 선정은 지정 카드를 빼기 전에 I 중앙값을 계산하지만 그림자는 지정 카드를 이미 뺀 cards로 다시 계산한다. 지정 카드가 중앙값을 바꾸면 동일한 일반 후보의 결측 I 보정값이 지면과 그림자에서 달라진다. slate는 _MODE만 복원하므로 마지막 그림자 계산의 _FILL이 남아 freeze에서 다시 계산한 후보 점수도 실제 선정 점수와 달라질 수 있다.",
+    "evidence": "_FILL[0] = imp_weights.fill_of(cards)\nsh = None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads)",
+    "fix": "실제 선정과 그림자에 사용할 기준 후보와 중앙값을 한 번 확정해 공통 전달한다. _ED·_MODE·_FILL을 모두 try/finally로 복원하거나 계산 문맥을 인자로 전달한다. freeze는 실제 선정에 사용한 문맥과 점수를 저장한다.",
+    "test": "지정 카드의 I가 중앙값을 크게 바꾸는 입력과 I 누락 일반 카드를 준비한다. 실제 선정과 new 그림자의 지정·지수 반영 전 점수, freeze의 해당 후보 점수가 모두 일치하는지 검사한다."
+   },
+   {
+    "id": "F7",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "465~490, 550~565, 700~720, _slate·shadows",
+    "problem": "중복 event_id의 대표 카드를 모드별 점수 정렬 뒤에 결정한다. 동일 사건의 두 사본에서 옛 점수와 I의 우열이 반대라면 old와 new가 서로 다른 내용·축·점수의 사본을 사용한다. 대표 사본의 score가 60을 넘는지도 달라질 수 있어 선정 건수까지 달라진다. 그림자 차이를 점수식 효과로만 해석할 수 없다.",
+    "evidence": "for c in sorted(pool, key=lambda c: (-_rank(c), -(c.get('conf') or 0))):\n    if c['event_id'] in seen:",
+    "fix": "모드별 순위 계산 전에 동일 사건 사본을 공통 기준으로 확정한다. 마감 전 확인된 동일 버전을 사용하고, 충돌하는 사본은 차이와 선택 근거를 기록한다. old·blend·new·실제 선정에 같은 대표 카드 목록을 전달한다.",
+    "test": "동일 ID에 score 90·I 10인 사본과 score 50·I 95인 사본을 넣는다. 입력 순서를 뒤집어도 모든 갈래의 대표 사본, 후보 수, 점수 60 이상 건수가 같은지 확인한다."
+   },
+   {
+    "id": "F8",
+    "kind": "bug",
+    "severity": "high",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "750~820, 1280~1340, wait_imp·imp_status·main",
+    "problem": "wait_imp는 과거 판이거나 .git이 없는 환경에서 imp_fresh가 이미 실패했어도 imp.json 파일이 존재하면 True를 반환한다. imp_status는 이 값을 입력 지문 일치로 간주한다. 따라서 오래된 파일에 실측 I가 한 장만 있어도 절반 미만 조건을 우회해 정상 적용으로 기록될 수 있다.",
+    "evidence": "return os.path.exists(importance.day_path(date, root))\nmatch = bool(fresh) or (bool(root) and imp_fresh(root, date))",
+    "fix": "기다리지 않는 경로에서도 파일 존재 여부와 신선도를 구분한다. imp_fresh가 실패한 상태라면 fresh=False를 반환하고, imp_status에는 실제로 검사한 입력 지문 일치 결과만 전달한다.",
+    "test": "과거 판과 .git 없는 폴더에 am_sha가 다른 imp.json을 두고 후보 10장 중 1장만 실측한 상태로 실행한다. input_match와 ok가 모두 False여야 한다. 지문이 일치하는 대조군도 확인한다."
+   },
+   {
+    "id": "F9",
+    "kind": "bug",
+    "severity": "mid",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "180~200, 490~550, 835~875, _load·_slate·check",
+    "problem": "am.json 누락·깨진 JSON·정상적인 빈 카드 목록이 모두 빈 입력으로 합쳐진다. 대장 모드에서는 창문 메모 7자리만으로 건수 조건을 채우며 required도 비어 있다. 지정 꼭지가 없는 경우 이 파일의 check는 실제 기사 0건인 slate를 통과시킬 수 있다.",
+    "evidence": "except (OSError, ValueError):\n    return default",
+    "fix": "주 입력 파일의 읽기 실패와 정상적인 빈 입력을 구분해 input_status에 남긴다. 읽기 실패는 명시적인 검사 실패로 처리한다. 정상 빈 입력에서는 기존 메모 보충 규칙을 유지하되 실제 카드 수와 메모 수를 분리해 편집자가 확인할 수 있게 한다.",
+    "test": "파일 없음, 잘못된 JSON, cards가 빈 정상 JSON, 카드 4장인 정상 JSON을 각각 실행한다. 앞 두 경우는 입력 오류로 검출되고 뒤 두 경우는 실제 카드 수와 메모 수가 정확해야 한다."
+   },
+   {
+    "id": "F10",
+    "kind": "bug",
+    "severity": "mid",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "495~520, _slate의 72시간 창문 보충",
+    "problem": "72시간 창문 후보는 기존 선정 카드만 제외하고 후보끼리 중복을 제거하지 않는다. have는 반복 중 갱신되지 않으며 event_id가 없는 카드도 통과할 수 있다. 동일 사건의 am·pm 사본이 여러 자리를 차지하거나 실제 카드가 없는 자리가 축 밖 건수에 포함된다. 이 경로는 기존 축 밖 최소치가 적용되는 판에서 발생한다.",
+    "evidence": "have = {s['card'] for s in pick}\nwins = [c for c in (recent or []) if c.get('event_id') not in have and _off(c) and _window_of(c)]",
+    "fix": "유효한 event_id를 필수로 검사하고 공통 중복 제거를 거친 후보만 순회한다. 삽입 성공 즉시 have에 ID를 추가하며 이미 사용한 ID는 건너뛴다.",
+    "test": "축 밖 최소 3건이 필요한 판에 같은 event_id의 서로 다른 am·pm 사본 두 장과 ID 없는 창문 카드를 넣는다. 같은 사건은 한 자리만 차지하고 부족분은 기존 창문 메모 규칙으로 채워지는지 확인한다."
+   },
+   {
+    "id": "F11",
+    "kind": "design",
+    "severity": "mid",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "470~480, 540~550, 655~675, 700~720, _slate·rescue·shadows",
+    "problem": "초기 순위는 rank_score와 conf를 사용하지만 최종 정렬은 rank_score만 사용한다. 동점이면 lead_pick의 AI→반도체→보안 삽입 순서나 기존 입력 순서가 남는다. 구제도 I 동점이면 후보 입력 순서가 남으며, 날짜를 고정한 무작위 그림자 역시 최초 uniq 순서에 영향을 받는다. 동일 자료를 다른 순서로 읽을 때 재현성이 보장되지 않는다.",
+    "evidence": "for c in sorted(pool, key=lambda c: (-_rank(c), -(c.get('conf') or 0))):\npool = sorted([c for c in cands if c.get('event_id') not in have and _quiet(c)], key=lambda c: -c['imp']['I'])",
+    "fix": "일반 순위·구제·무작위 비교별 동점 계약을 문서화한다. 기존 우선순위를 유지하면서 완전 동점의 마지막 키로 event_id를 사용하는 방안을 검토한다. 무작위 그림자는 ID 기준으로 정규화한 목록을 섞는다. 선정 순서를 바꾸는 부분은 1/13 판정 후 적용한다.",
+    "test": "rank_score·conf·I가 같은 카드와 rank_score만 같고 conf가 다른 카드를 준비한다. 입력을 여러 순서로 섞어 일반 순위, 구제 대상, 날짜 고정 무작위 그림자의 재현성을 비교한다."
+   },
+   {
+    "id": "F12",
+    "kind": "tuning",
+    "severity": "mid",
+    "file": "core/brief/tools/brief_select.py",
+    "line": "45~55, 110~145, 475~490, lead_pick·_slate",
+    "problem": "AI·반도체·보안 및 매크로 필수 자리도 원점수 40 이상이어야 한다. 전체 건수 역시 원점수 60 이상인 카드 수로 결정된다. 따라서 I가 높아도 원점수 39인 유일한 보안 기사는 필수 대상으로 잡히지 않는다. 선점 구제가 별도로 존재하지만 L·P 조건이나 교체 가능 자리 때문에 항상 보완되지는 않는다. 현재 구현은 명시된 문턱을 따르므로 동결 중 버그 수정 대상으로 보지 않는다.",
+    "evidence": "c = next((c for c in uniq if ax in (c.get('axis') or []) and (c.get('score') or 0) >= OFF_SCORE and c['event_id'] not in used), None)\nN_HOT = max(N_MIN, min(N_MAX, sum(1 for c in uniq if (c.get('score') or 0) >= HOT_SCORE)))",
+    "fix": "1/13 판정 안건으로 원점수 40 미만의 유일한 필수 축 후보와 원점수 60 미만의 고I 후보가 얼마나 누락됐는지 집계한다. 기존 문턱 유지안과 중요도 기반 예외안을 같은 동결 후보로 비교한 뒤 결정한다. 동결 중 문턱은 유지한다.",
+    "test": "원점수 39·40 및 59·60 경계에 동일한 높은 I를 가진 카드를 배치한다. 필수 축 충족률, 상위 3건 선점 비율, 구제 성공률, 전체 건수 변화를 각각 비교한다."
+   }
+  ]
+ }
+}
