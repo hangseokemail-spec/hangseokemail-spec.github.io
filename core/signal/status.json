@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T21:01:11+09:00",
+ "updated": "2026-12-19T21:04:51+09:00",
  "letters": {
-  "core/signal/terminal/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "terminal",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
-  "core/signal/top100/inbox/20261219-1615-hq-공지-일나누기.md": {
-   "app": "top100",
-   "status": "next-regular",
-   "at": "2026-12-19T16:08:23+09:00"
-  },
   "core/signal/travel/inbox/20261219-1615-hq-공지-일나누기.md": {
    "app": "travel",
    "status": "next-regular",
@@ -483,6 +473,19 @@
    "at": "2026-12-19T21:01:11+09:00",
    "not_before": "2026-12-20T10:00:00+09:00",
    "note": "일감 '할 때'"
+  },
+  "core/signal/hq/inbox/20261219-2125-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-19T21:04:51+09:00",
+   "not_before": "2026-12-20T00:05:00+09:00",
+   "note": "하루 상한 30"
+  },
+  "core/b/inbox/20261219-2110-작업실-배달부그림-받기.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-19T21:04:51+09:00",
+   "note": "'실행: API' — 서버 API 실행기 몫"
   }
  }
 }
