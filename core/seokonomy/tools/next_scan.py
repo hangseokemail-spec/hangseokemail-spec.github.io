@@ -284,14 +284,14 @@ class Inputs:
         return pf.get('name_ko') or pf.get('name') or (self.univ.get(t) or {}).get('name') or t
 
     def est_chg(self, t):
-        """+1y EPS 추정값 30일 변화율(current ÷ 30daysAgo − 1) — 없거나 0이면 None"""
+        """+1y EPS 추정값 30일 변화율((current − 30daysAgo) ÷ |30daysAgo|) — 없거나 0이면 None"""
         r = ((self.est.get(t) or {}).get('eps_trend') or {}).get(FY) or {}
         c, p = r.get('current'), r.get('30daysAgo')
         try:
             c, p = float(c), float(p)
         except (TypeError, ValueError):
             return None
-        return (c / p - 1) if p else None
+        return ((c - p) / abs(p)) if p else None   # 30일 전이 적자(음수)여도 '나아짐 = +'가 되게(두 번째 시각)
 
     def earn_dir(self, t):
         """(방향 +1/0/−1, 상향, 하향) — 추정 없으면 None"""
@@ -413,7 +413,7 @@ def evaluate(I, lag, min_dv, min_mcap):
         # 12/19 B 편지 4: SPEC 3-5 탈락 — 추정을 올린 곳은 많은데(순상향>0) 추정값 변화(+1y current÷30일 전 −1)의 가운데값이 0 이하
         vchg = [x for x in (I.est_chg(t) for t in have) if x is not None]
         vmed = med(vchg)
-        val_drop = ev == '개선' and vmed is not None and vmed <= 0
+        val_drop = ev == '개선' and len(vchg) >= MIN_EST and vmed is not None and vmed <= 0   # 표본 3곳 미만이면 보류
         r['earn'] = dict(fy=FY, n_est=n_est, up=up, down=dn, flat=n_est - up - dn, net_ratio=r2(ratio),
                          verdict=ev, by_co=[[t, v[1], v[2]] for t, v in sorted(have.items())],
                          val_chg_med=r2(None if vmed is None else vmed * 100), val_n=len(vchg), val_drop=val_drop)

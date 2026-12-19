@@ -14,6 +14,7 @@ ledger.get_series()는 늘 빈 값이다 → '풀에 없음'이 아니라 '여�
 """
 import datetime as dt
 import json
+import math
 import os
 import sys
 
@@ -49,6 +50,8 @@ def last_row(sid):
     r = best[1]
     try:
         v = float(r['value'])
+        if not math.isfinite(v):
+            return None   # NaN·Infinity는 결측으로(엄격한 JSON 파서가 못 읽게 되지 않게)
     except (TypeError, ValueError):
         v = r.get('value')
     return {'date': r.get('date'), 'value': v, 'known_at': r.get('known_at'), 'rev': best[0][1]}
@@ -63,7 +66,7 @@ def last_px():
         for ext in ('.csv', '.csv.gz'):
             p = os.path.join(d, prices.fname(sym) + ext)
             if os.path.exists(p):
-                bars = [b for b in prices.read_bars(p) if b.get('close') is not None]
+                bars = [b for b in prices.read_bars(p) if b.get('close') is not None and math.isfinite(b['close'])]
                 if bars:
                     out[name] = {'sym': sym, 'date': bars[-1]['date'], 'close': bars[-1]['close']}
                 break
@@ -71,35 +74,42 @@ def last_px():
 
 
 def build():
+    # 서버 장부 경로가 환경으로 정해졌을 때만 — 기본 시험용 store(core/data/store)로는 허브 파일을 덮지 않음
+    if not (os.environ.get('SEOKS_DATA_DIR') or os.environ.get('RUNNER_ROOT')):
+        return None, 'SEOKS_DATA_DIR·RUNNER_ROOT 없음 — 서버 밖이라 쓰지 않음'
     sdir = os.path.join(ledger.root(), 'series')
     if not os.path.isdir(sdir) or not any(f.endswith('.csv') for f in os.listdir(sdir)):
         return None, f'장부 series 폴더 없음·비었음({sdir}) — 서버 밖이라 쓰지 않음'
     ids = [s['id'] for s in json.load(open(REG, encoding='utf-8'))['series']]
     ids += [v for v in WIND.values() if v and v not in ids]
-    series, missing = {}, []
+    series, missing, errors = {}, [], {}
     for sid in ids:
-        if sid.partition(':')[0] not in ledger.PUBLIC_SRC and not sid.startswith(('yf_est:', 'treasury:')):
-            continue  # 공개 허용 원천만 허브로
+        if sid.partition(':')[0] not in ledger.PUBLIC_SRC:
+            continue  # 공개 허용 원천(ledger.PUBLIC_SRC 한 곳)만 허브로
         try:
             r = last_row(sid)
-        except Exception:
-            r = None
+        except Exception as e:  # noqa: BLE001 — 읽기 오류는 결측과 따로 적음
+            errors[sid] = type(e).__name__
+            continue
         if r:
             series[sid] = r
         else:
             missing.append(sid)
     wind = {k: ({'id': v, **series[v]} if v and v in series else {'id': v, 'missing': True if v else '장부 밖(현황판 직접 수집)'})
             for k, v in WIND.items()}
-    return {'series': series, 'wind': wind, 'prices': last_px(), 'missing': sorted(missing)}, None
+    if not series:
+        return None, f'읽은 지표 0개(읽기 오류 {len(errors)}개) — 앞 파일을 그대로 둠'
+    return {'series': series, 'wind': wind, 'prices': last_px(), 'missing': sorted(missing), 'errors': errors}, None
 
 
 def main():
     body, why = build()
     if body is None:
-        print('series_latest: ' + why)
+        print('series_latest: ' + why, file=sys.stderr if '0개' in why else sys.stdout)
         return 0
     now = dt.datetime.now(KST)
-    summ = f"지표 {len(body['series'])}개 · 없음 {len(body['missing'])}개 · 시세 {len(body['prices'])}개"
+    summ = (f"지표 {len(body['series'])}개 · 없음 {len(body['missing'])}개 · 읽기 오류 {len(body['errors'])}개 · "
+            f"시세 {len(body['prices'])}개")
     if '--check' in sys.argv:
         print('series_latest(점검): ' + summ)
         return 0
@@ -116,7 +126,7 @@ def main():
            'made': now.isoformat(timespec='seconds'), 'summary': summ, **body}
     tmp = OUT + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(doc, f, ensure_ascii=False, indent=0, sort_keys=False)
+        json.dump(doc, f, ensure_ascii=False, indent=0, sort_keys=False, allow_nan=False)
         f.write('\n')
     os.replace(tmp, OUT)
     print('series_latest: 씀 — ' + summ)
