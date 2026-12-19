@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-19T20:20:14+09:00",
+ "ttl_h": 2,
+ "task": "작업실 점검 ④ 아스트라 검토 반영 — 일감 ② 끝나길 기다리며 준비",
+ "who": "cb",
+ "sid": "1svbfp00",
+ "step": "start",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
