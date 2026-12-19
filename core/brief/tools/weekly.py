@@ -151,6 +151,14 @@ def issue_no(sat):
     return len([x for x in idx.get('issues') or [] if x.get('date', '') < sat]) + 1
 
 
+def file_sha(rel):
+    import hashlib
+    try:
+        return hashlib.sha256(open(os.path.join(ROOT, rel), 'rb').read()).hexdigest()
+    except OSError:
+        return None
+
+
 def cmd_lock(A):
     sat, reh, wr, asof, now = judge(A)
     locked = os.path.join(ROOT, wr, 'locked.json') if reh else os.path.join(ROOT, 'core', 'seokonomy', 'locked', f'{sat}.json')
@@ -179,7 +187,7 @@ def cmd_lock(A):
     hard = [e for e in res['errors'] if e.startswith(HARD)]
     res['ok'] = not hard
     doc['checks'] = {'ok': res['ok'], 'hard': hard, 'soft': [e for e in res['errors'] if e not in hard], 'warns': res['warns'][:60],
-                     'at': now.isoformat(timespec='minutes'), 'src': where, **(res.get('stats') or {})}
+                     'at': now.isoformat(timespec='minutes'), 'src': where, 'hold_sha': file_sha(where), **(res.get('stats') or {})}
     res['src'] = where
     save_check(res, sat, reh, wr, now, 'lock')
     report(res, f'석코노미 잠금 {sat}{" (시험)" if reh else ""}')
@@ -236,6 +244,12 @@ def cmd_release(A):
     if not (lk.get('checks') or {}).get('ok', True) and '--allow' not in A:
         print('잠근 판 checks.ok가 false — 공개하지 않음')
         return 1
+    sys.path.insert(0, os.path.join(os.path.abspath(os.path.join(HERE, '..', '..', '..')), 'core', 'publish'))   # 12/20 석스님 — 전략실 허락이 있어야 공개
+    import gate
+    yes, why = gate.allowed(ROOT, 'seokonomy', sat, (lk.get('checks') or {}).get('hold_sha'))
+    print(why)
+    if not yes:
+        return 3
     doc = dict(lk, state='published', published_at=now.isoformat(timespec='minutes'))
     try:  # 12/9 수치 자동화 4 — 공개 직전 화면 숫자 ↔ 공동 풀 대조. 어긋나면 멈춤 + hq 편지(급함: 즉시). --allow면 그 칸만 '확인 중'으로 공개
         sys.path.insert(0, os.path.join(ROOT, 'core', 'tools'))
@@ -300,7 +314,18 @@ def selftest():
         assert cmd_lock(['--lock', '--date', '2026-12-12', '--now', '2026-12-13T06:50']) == 0
         lk = jload(os.path.join(tmp, 'core', 'seokonomy', 'locked', '2026-12-12.json'))
         assert lk['v'] == 3 and lk['state'] == 'locked' and lk['checks']['ok'] and lk['nums'] == d['nums']
-        assert cmd_release(['--date', '2026-12-12', '--now', '2026-12-13T06:57']) == 0
+        rel = ['--date', '2026-12-12', '--now', '2026-12-13T06:57']
+        assert cmd_release(rel) == 3, '문 설정이 없으면 막음'
+        jsave(os.path.join(tmp, 'core', 'publish', 'gate.json'), {'on': ['seokonomy']})
+        assert cmd_release(rel) == 3, '허락이 없으면 막음'
+        okp = os.path.join(tmp, 'core', 'publish', 'ok', 'seokonomy-2026-12-12.json')
+        jsave(okp, {'ok': False, 'note': '고칠 것'})
+        assert cmd_release(rel) == 3, 'ok:false면 막음'
+        jsave(okp, {'ok': True, 'sha': 'x' * 64})
+        assert cmd_release(rel) == 3, '허락 뒤 바뀐 판이면 막음'
+        assert not os.path.exists(os.path.join(tmp, 'core', 'seokonomy', 'issues', '2026-12-12.json'))
+        jsave(okp, {'ok': True, 'sha': lk['checks']['hold_sha']})
+        assert cmd_release(rel) == 0
         ix = jload(os.path.join(tmp, 'core', 'seokonomy', 'issues', 'index.json'))
         assert (ix['issues'][0]['headline'], ix['issues'][0]['v']) == (d['title'], 3)
         # v3이 아닌 원고는 검사·잠금 모두 막힌다

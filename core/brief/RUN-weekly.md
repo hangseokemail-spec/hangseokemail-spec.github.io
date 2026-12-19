@@ -62,6 +62,7 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 3-1. **어닝콜 숫자 변경 확인**(12/20 석스님 결정 C): `core/seokonomy/check/earn-<토>.json`(서버 일 04:50 seokonomy-earn-drift)이 `drift`면, `in_article: true`인 회사만 기사 속 그 회사 숫자·문장을 `now` 값으로 맞춘다(새 내용을 보태지 않음 — 숫자만). 파일이 없거나 `ok`면 건너뜀.
 4. **장부 넣기**(관문 통과 뒤): `principles.json`·`map.json`·`questions.jsonl`(`chief.json` `ledger_updates.applied: true`).
 5. 5절 검사 차례 전부 → **06:30까지 마지막 푸시** — 같은 커밋에 통과본 지문 `W/passed.json` = `{"sha256", "at", "by": "A ⑥"}`. 06:30이 넘으면 고친 데까지 푸시하고 끝(06:40 뒤에는 푸시하지 않는다). 06:30 뒤 늦은 수정은 대기판을 덮지 말고 `W/late.json`(후보)로만.
+5-1. **공개 요청(12/20 석스님 "전략실 허락 받고")**: 마지막 푸시 바로 뒤 `python3 core/tools/publish.py ask seokonomy --push` — 잠그고 전략실에 요청 편지(검사 결과·지문)를 보낸다. 공개 30분 전(06:27)까지. 요청한 뒤 대기판을 고치면 지문이 달라져 허락이 풀리니, 고쳤으면 `locked/<토>.json`을 지우고 다시 요청한다.
 6. 결과 편지에 '몇 시 끝 · 채점 두 자리 점수 · 반론 고리별 판정 · 윤문 받음/버림' 한 줄. 8절 기록(작업 이름 `주간-2차`). 2차 claim은 풀지 않는다(만료까지 둔다).
 
 ## 4. 점검 (일 06:31, 계정 A ⑤)
@@ -71,7 +72,7 @@ python3 core/tools/claim.py take seokonomy-final-<토> --by "<예약 이름>" --
 - 대기판이 없으면 잠그지 않는다(휴간 — 서버 알림 몫).
 
 - **끝에서 스스로 발행한다(12/20 석스님 "각 앱이 자체적으로 올리도록 해")**: 위 확인이 다 끝나면 06:45쯤
-  `python3 core/tools/publish.py run seokonomy --wait 30 --push` — 잠금 → 06:57까지 기다림 → 공개 → 커밋·푸시 → 배포 깨우기를 한 번에. 끝 코드 0이면 나간 것, 1이면 찍힌 까닭을 고쳐 한 번 더(검사를 건너뛰는 `--allow`·`--force`는 붙이지 않는다), 그래도 막히면 hq 편지 즉시. 결과 편지에 '공개 몇 시' 한 줄.
+  `python3 core/tools/publish.py run seokonomy --wait 35 --push` — 전략실 허락(`core/publish/ok/seokonomy-<토>.json`)과 06:57을 기다렸다가 공개 → 커밋·푸시 → 배포 깨우기를 한 번에. 끝 코드 0이면 나간 것, 5면 허락이 아직(편지를 다시 쓰지 말고 10분 뒤 한 번 더), 1이면 찍힌 까닭을 고쳐 한 번 더(검사를 건너뛰는 `--allow`·`--force`는 붙이지 않는다), 그래도 막히면 hq 편지 즉시. 결과 편지에 '공개 몇 시' 한 줄.
 
 서버 06:50 `seokonomy-lock`·06:57 `seokonomy-release`는 예비다(이미 나갔으면 건너뜀). 07:10이 지나도 안 나가 있으면 깃허브 예비 신호선의 `publish.py watch`가 대신 낸다. 07:05 `seokonomy-eval`은 그대로.
 

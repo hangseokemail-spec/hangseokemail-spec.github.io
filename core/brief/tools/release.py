@@ -162,6 +162,16 @@ def release(ed=None, out=ROOT, now=None, ledger=None, force=False):
     pub = max(now, dt.datetime.combine(now.date(), PUBLISH_AT, tzinfo=KST)) if now.date().isoformat() == ed else now
     doc['published_at'] = pub.isoformat(timespec='minutes')  # 정시면 08:30, 늦으면 실제 시각
     doc['late'] = now.date().isoformat() == ed and now.time() > PUBLISH_AT
+    if not reh:   # 12/20 석스님 — 전략실 허락 문(지금 브리프는 꺼져 있음, core/publish/gate.json off_why)
+        try:
+            sys.path.insert(0, os.path.join(ROOT, 'core', 'publish'))
+            import gate
+            yes, why = gate.allowed(ROOT, 'brief', ed)
+        except Exception as e:  # noqa: BLE001 — 문 코드가 깨져 아침 판을 막지 않게(켜진 뒤에는 gate.json이 판정)
+            yes, why = True, f'허락 문 못 읽음({type(e).__name__})'
+        if not yes:
+            print(why + ' — 공개하지 않음')
+            return 1
     nc = numcheck_gate(doc, lp, reh)
     if nc:
         print(nc)
