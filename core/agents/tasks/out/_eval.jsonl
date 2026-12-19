@@ -692,3 +692,4 @@
 {"at": "2026-12-20T08:03:49+09:00", "id": "20261220-gpt-algo-select", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 108, "tokens": null, "kind": "council", "title": "기사 셀렉션 알고리즘 점검 — 아스트라 코드석"}
 {"at": "2026-12-20T08:20:35+09:00", "id": "20261220-0758-gpt-작업실추적판-디자인2", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 53, "tokens": null, "kind": "design", "title": "작업실 지시 흐름 판 — 디자인 판정 2"}
 {"at": "2026-12-20T08:21:34+09:00", "id": "20261220-080408-so-code", "who": "gpt", "route": null, "model": "codex:gpt-6.2-sol", "sec": 41, "tokens": null, "kind": "code", "title": "두 번째 시각(code) 20261220-080408-so-code", "job": "code_review", "slot": "primary", "seat": "gpt", "usd": null}
+{"at": "2026-12-20T08:37:33+09:00", "id": "20261220-compute-강점-gpt", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 82, "tokens": null, "kind": "plan", "title": "연산 분배 표 — 아스트라(GPT 6.3) 자기 강점 평가(교차)"}
