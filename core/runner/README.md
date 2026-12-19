@@ -8,6 +8,7 @@
 서버: Lightsail **2GB RAM · 2 vCPU**, 게임(:80)·Caddy(:443)·Nova(:8787) 상주(11/29 06:41 재시작 뒤 셋 다 200). 아이들 게임 시간 **13:00~21:00(주말 포함)**, 21시 뒤로는 게임 없음.
 - **자리 둘**: 큰 자리(잠금 `server`, 타이머 `seoks-runner@all`) — 무거운 작업을 포함해 한 번에 하나. 작은 자리(잠금 `light`, 타이머 `seoks-runner@light`) — 예상 최대 메모리 `mem_mb`가 `server.light_mb`(100MB) 아래이고 heavy가 아닌 작업만, 큰 자리와 동시에 하나까지(`light_slots` 0이면 끔). `mem_mb`가 없으면 작은 자리에서 안 돈다.
 - **겹침 막기**: 같은 저장소 폴더는 한 작업만(저장소 잠금 `repo-<저장소>@<갈래>` — 감시 확인·실패 회신도 지킴), 같은 작업은 한 번에 하나(작업 잠금). 상태 파일은 상태 잠금(`state`) 안에서만 읽고 쓰고, 작업이 끝나면 다시 읽어 그 작업 칸만 고친다. 다른 작업이 자리를 쓰는 동안 지나간 시각은 끝난 뒤 한 번 줍는다(최대 12시간, 자리마다 `last_eval`·`last_eval_light`).
+- **멈춤 막기(12/19 — tick이 상태 잠금을 쥔 채 멈춰 배포가 4시간 선 뒤)**: 원격 확인은 잠금 밖에서 한꺼번에, 작업 하나의 차례 보기는 45초(감시 하나마다 +10초), 전체는 120초를 넘으면 놓고 다음 차례에 이어서. 상태 잠금은 90초만 기다림. 허브 감시는 조종 사본(root/hub)으로 봐서 저장소 잠금이 필요 없음. 아침 창(`server.heavy_guard`)에 시작한 heavy는 30분 넘으면 끊고 21:00 뒤로. 배포가 30분 넘게 밀리면 `deploy-watch`가 hq에 급한 편지. 시험 `python3 core/runner/test_tick_guard.py`. 실행 기록의 `cpu_s`가 작업별 CPU 초(서버 CPU 크레딧을 무엇이 쓰나).
 - **무거운 작업 시각 분산**: `mem_mb` ≥ `server.heavy_mb`(200)인 시각표 작업은 같은 10분 칸에 둘 이상 두지 않는다. 점검 `python3 core/runner/memgrid.py`(겹침 수), 표 `--table`. 11/29에 06:37 배포 → 06:47, TOP100 06:40 → 06:52, Picker 예비 07:30 → 07:45로 옮겨 겹침 6 → 0(발행 사슬 06:30 풍향계·07:00 Paper·07:30 SEOKONOMY·08:30 Bridge와 텔레그램 03:40·유튜브 04:31·레딧 05:30은 그대로 — 그 뒤 배포는 감시 배포가 바로 함).
 - **아침 순서**(06:00~08:45, `server.morning.order`): 풍향계(keys-work) → Picker(chart-daily·flags) → Paper 수집(nd-close·gemini-tasks·collect·research…) → Bridge → 배포. 목록에 없는 작업은 그 뒤. 두 자리 모두 이 순서로 고른다.
 - **시간대 한도**(`server.mem`, root 도우미 `seoks-memmode`가 1분마다 `seoks.slice`에 건다 — 두 자리 합계): 21:00~13:00 MemoryHigh 1250M / MemoryMax **1400M**, **13:00~21:00(게임 시간) 620M / 700M**. `heavy: true` 작업은 게임 시간에 시작하지 않고 21시 뒤로 미룬다. `not_during`(예 04:20~08:45) 창에는 그 작업을 시작하지 않는다.
@@ -69,6 +70,10 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `timeout_min` | 시간 한도(넘으면 묶음째 끔) |
 | `commit` | `{paths, message, always, theirs, checkout, post, message_cmd}` — 바뀐 것만 커밋·올림. message 안 `{kst_date} {kst_hm} {utc} {utc_date} {out:이름|기본}` |
 | `min_gap_min` `max_per_day` | 감시·뒤 잇기로 도는 횟수 조절(배포: 5분 간격·하루 30번 + 정시 6번 — 12/1 10→30) |
+| watch 칸의 `gap_min` | 그 감시만 바뀌었을 때의 간격(분). 배포: 화면·코드 5분, 자료만 바뀐 것 30분(12/19). 여러 칸이 밀렸으면 가장 짧은 것 |
+| `own_clone` | 그 작업만 쓰는 저장소 사본을 따로 둠(값은 이름) — 긴 작업이 저장소 잠금을 쥐어도 안 기다림(배포, 12/19) |
+| `light_if` | 큰 작업을 작은 자리에서도: `{big_busy_min, stale_min, free_mb}` — 큰 자리가 그만큼 막혔거나 마지막 성공이 그만큼 지났고 남은 메모리가 그 이상일 때. 도는 동안 큰 자리는 `heavy_mb` 이상 작업을 새로 시작 안 함 |
+| `skip_if_pre` | `skip_if`를 저장소 맞추기 전에 봄(허브 조종 사본에서, 비밀값 없이) — 자주 도는 작업의 git 호출을 아낌 |
 | watch 칸의 `bypass_cap: true` | 그 감시가 바꾼 것이면 정시 창 밖이어도 `min_gap_min`·`max_per_day` 없이 바로 돈다(배포: news 전체·허브 `desk/**`·`core/bridge/editions/**` — 수정판·발행 푸시, 12/1 O-hq-12월1일판단). 한도로 밀린 감시 몫은 다음 감시 변화와 합쳐 둔다 |
 | `fast_watch` | 정시 창 빠른 감시 `[{repo, days, from, to, every_s, offset_s}]` — 그 창(KST)에는 tick 사이에도 `every_s`(30초)마다 `:05`·`:35`에 그 저장소 머리를 보고, 바뀌면 `min_gap_min`·`max_per_day` 없이 곧바로 돈다(두 자리 중 먼저 깬 쪽 하나 — 잠금 `fast`, 기록 `why: fast`·`seat: fast-big/light`). 배포: 화~토 06:25~06:35 seoks · 06:55~07:05 news · 08:25~08:35 허브, 토 07:25~07:35 news(O-hq-액션서버 11/29) |
 | `author` | 커밋 신원(없으면 저장소 기본 — news-data·news는 seoks-paper-bot, 나머지 hangseokemail-spec) |
