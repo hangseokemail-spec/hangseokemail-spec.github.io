@@ -217,12 +217,40 @@ def earn_rows(hub, day):
     return out
 
 
+def handoff_card(it):
+    """handoff.json 한 항목 → briefs.json 카드 모양(lines 5줄 안). 출처 '레이더 묶음'."""
+    ar = {'up': '↑', 'down': '↓'}
+    L = [x for x in (it.get('left') or [])[:2] if x]
+    ch = [f"{ar.get(c.get('kind'), '·')}{c.get('text')}" for c in (it.get('changed') or [])[:3] if c.get('text')]
+    if ch:
+        L.append('바뀐 것: ' + ' '.join(ch))
+    g = [f"{x.get('item')} {x.get('value')}" + (f"({x['vs_prev']})" if x.get('vs_prev') else '') for x in (it.get('guide') or [])[:3]]
+    if g:
+        L.append('다음 안내: ' + '; '.join(g))
+    sv = [f"{x.get('item')} {x.get('verdict')}" for x in (it.get('said_vs_done') or [])[:2] if x.get('verdict')]
+    tail = (['약속 대비 ' + ', '.join(sv)] if sv else []) + (['경고 ' + '; '.join((it.get('warnings') or [])[:1])] if it.get('warnings') else [])
+    if tail:
+        L.append(' · '.join(tail))
+    v = it.get('verdict') or {}
+    return {'key': f"{it.get('t')}|{it.get('call_date')}", 'ticker': it.get('t'), 'ko': it.get('ko'), 'call_date': it.get('call_date'),
+            'period': it.get('period'), 'node': '/'.join(x for x in (it.get('chain'), it.get('node')) if x) or None,
+            'lines': L[:5], 'tag': v.get('label'), 'src': '레이더 묶음', 'made_at': it.get('made_at')}
+
+
 def radar_cards(hub, since, until=None):
     """실적 레이더 공개 화면 자료 — 어닝콜 요지(briefs.json)·새로 들어온 분석(updates.json). until = 그 날 다음 날까지(장 뒤 발표 콜은 KST로 하루 뒤)."""
     b = load(os.path.join(hub, 'radar', 'briefs.json'), {}) or {}
     u = load(os.path.join(hub, 'radar', 'updates.json'), {}) or {}
     hi = until or '9999'
     cards = [x for x in (b.get('items') or []) if since <= str(x.get('call_date') or '') <= hi]
+    # briefs.json에 아직 없는 콜은 레이더 넘김 묶음(handoff.json)으로 채움 — 요지가 늦어도 대세 재료가 숫자 한 줄만 받지 않게(12/20 깊이 점검)
+    got = {(x.get('ticker'), str(x.get('call_date') or '')) for x in cards}
+    h = load(os.path.join(hub, 'radar', 'handoff.json'), {}) or {}
+    for it in (h.get('items') or []) if isinstance(h, dict) else []:
+        k = (it.get('t'), str(it.get('call_date') or ''))
+        if k[0] and since <= k[1] <= hi and k not in got and (it.get('left') or it.get('changed') or it.get('guide')):
+            got.add(k)
+            cards.append(handoff_card(it))
     ev, seen = [], set()
     for x in u.get('events') or []:
         k = (x.get('t'), x.get('kind'), x.get('line'))
@@ -262,7 +290,7 @@ def earn_big(hub, P, day, t):
     if not rows and not late:
         return [], []
     cards, ev = radar_cards(hub, day.isoformat(), (day + dt.timedelta(days=1)).isoformat())
-    have = {x.get('ticker') for x in cards} | {x.get('t') for x in ev}
+    have = {x.get('ticker') for x in cards}   # 콜 요지 카드(briefs·handoff)만 — 숫자·판정 한 줄 이벤트는 '있음'으로 치지 않음
     cl = closes(P, sorted({x['symbol'] for x in rows + late}), (day - dt.timedelta(days=12)).isoformat())
     big, wait = [], []
     for x in rows + late:
@@ -402,7 +430,7 @@ def fund_of(hub, P, day):
         evs = [e for e in ev if e.get('t') == tk]
         peers = sorted({p for _, _, ps in node_of.get(tk, []) for p in ps if p != tk})[:6]
         rep.append({'t': tk, 'ko': x.get('ko'), 'call_date': x.get('call_date'), 'period': x.get('period'), 'node': x.get('node'),
-                    'tag': x.get('tag'), '요지': x.get('lines') or [],
+                    'tag': x.get('tag'), '요지': x.get('lines') or [], '출처': x.get('src') or '레이더 요지',
                     '공시 주목': [e.get('line') for e in evs if e.get('kind') == 'watch'][:3],
                     '숫자 카드': [e.get('line') for e in evs if e.get('kind') == 'num'][:3], 'peers': peers})
     for e in ev:
@@ -440,7 +468,10 @@ def fund_of(hub, P, day):
         r['반응일'] = q.isoformat() if ok_ else q or '모름(발표 시각 없음)'
         r['발표 반응'] = _day_move(c.get(r['t']), q) if ok_ else None
         r['체인 반응'] = {p: _day_move(c.get(p), q) for p in r['peers']} if ok_ else {}
-    wait = [x['symbol'] for x in earn_rows(hub, day) if x['symbol'] not in seen]
+    # 레이더 대기 = 그날 발표했는데 콜 요지 카드(briefs·handoff 둘 다)가 없는 회사 — 숫자 카드만 있으면 대기(12/17 MU가 '없음'으로 나온 빈 곳)
+    full = {x.get('ticker') for x in cards}
+    wait = sorted({x['symbol'] for x in earn_rows(hub, day)} | {r['t'] for r in rep if r.get('t') and not r.get('요지')})
+    wait = [w for w in wait if w not in full]
     # 이익 수정 폭(그 주) — yf_est 요약이 있으면
     rev = None
     y = load(os.path.join(hub, 'core', 'data', 'yf_est.json'), {}) or {}
@@ -613,7 +644,7 @@ def dossier_md(D):
     L.append('\n## 펀더 — 실적 레이더')
     if isinstance(f, dict):
         for r in f.get('reported') or []:
-            L.append(f"### {r.get('t')} {r.get('ko') or ''} ({r.get('call_date')}) 발표 반응 "
+            L.append(f"### {r.get('t')} {r.get('ko') or ''} ({r.get('call_date')}{' · ' + r['출처'] if r.get('출처') == '레이더 묶음' else ''}) 발표 반응 "
                      + (f"{r['발표 반응']:+.2f}% ({r.get('반응일')})" if r.get('발표 반응') is not None else f"없음({r.get('반응일') or '-'})"))
             for x in (r.get('요지') or [])[:5]:
                 L.append(f'- {x}')
@@ -755,7 +786,7 @@ def radar_ready(hub, op):
     if not need:
         return True, []
     cards, ev = radar_cards(hub, op['day'])
-    have = {x.get('ticker') for x in cards} | {x.get('t') for x in ev if x.get('kind') == 'call'}
+    have = {x.get('ticker') for x in cards}   # briefs 또는 handoff 카드(12/20 — 판정 한 줄 'call' 이벤트만으로는 기다림을 끝내지 않음)
     miss = [s for s in need if s not in have]
     return not miss, miss
 
@@ -920,6 +951,8 @@ def card(hub, L, day, t=None, dry=False, force=False):
     cur = load(sdir(hub, 'log', f'{day}.json')) or {}
     if not cur:
         return None
+    if op.get('no_card') and not force:   # 늦게 정한 지난 판(12/20 — 12/18 회차): 카드·푸시 안 보냄
+        return None
     sent = load(os.path.join(L, 'wealth', 'stance', day, 'card.json'), {}) or {}
     todo = load(os.path.join(L, 'wealth', 'stance', day, 'todo.json'))
     late = stamp(t) >= stamp(_when(op.get('applied_at') or cur.get('at'), t) + dt.timedelta(minutes=CARD_WAIT_MIN))
@@ -970,11 +1003,34 @@ def tick(hub, L=None, t=None, dry=False, only=None):
             if not load(sdir(hub, 'dossier', f'{d}.json')):
                 dossier(hub, d, t, L=L)
             op = ask(hub, d, t) or op
-        if only in (None, 'decide') and op.get('ids') and not op.get('task'):
-            decide(hub, d, t, dry=dry)
+        due = bool(op.get('decide_at')) and stamp(t) >= str(op.get('decide_at'))
+        # stance-decide가 창 안에 못 돌면(12/19 08:40~ 서버 멈춤으로 12/18 회차 빠짐) 창이 더 긴 stance-apply가 대신 결정 일감을 냄
+        if op.get('ids') and not op.get('task') and (only in (None, 'decide') or (only == 'apply' and due)):
+            op = decide(hub, d, t, dry=dry) or op
         if only in (None, 'apply') and os.path.exists(sdir(hub, 'log', f'{d}.json')):
             apply(hub, L, d, t, dry=dry)
+        if not dry and only in (None, 'decide', 'apply'):
+            late_mail(hub, d, op, t)
     return 'wait' if waiting else None
+
+
+LATE_H = 3   # 결정 마감 + 3시간에 log가 없으면 hq 편지(12/20 깊이 점검 — 12/18 대세가 기록 없이 빠졌던 것)
+
+
+def late_mail(hub, d, op, t):
+    """decide_at + LATE_H시간이 지났는데 core/stance/log/<d>.json이 없으면 hq에 한 번(같은 제목은 task_file이 다시 안 씀)."""
+    da = op.get('decide_at')
+    if not da or os.path.exists(sdir(hub, 'log', f'{d}.json')):
+        return None
+    if t < _when(da, t) + dt.timedelta(hours=LATE_H):
+        return None
+    sys.path.insert(0, os.path.join(hub, 'core', 'wealth'))
+    import wbase as B  # noqa
+    body = (f"# 대세 결정 기록 빠짐 {d}\n- 보낸 곳: 서버 stance(자동) · 받는 곳: hq · 급함: 다음 정기 · 종류: 경보\n"
+            f"- 무엇: 대세 협의체 {d} 마감 {da}에서 {LATE_H}시간이 지났는데 `core/stance/log/{d}.json`이 없음 — 그날 대세가 채점에서 빠짐.\n"
+            f"- 결정 일감: {op.get('task') or '안 만들어짐(stance-decide가 창 안에 못 돎)'}\n"
+            f"- 대안: 일감이 있으면 B가 처리했는지 보고, 없으면 `python3 core/stance/stance.py decide --day {d} --now` 한 번(지난 판이면 open/{d}.json에 no_card 표시 — 카드 안 보냄).\n\n## 막힌 것\n없음\n")
+    return B.task_file(hub, 'hq', f'대세 결정 기록 빠짐 {d}', body, t)
 
 
 # ───────────────────────── watch — '열 조건인데 안 열림' 감시(12/18 시각고침 5)

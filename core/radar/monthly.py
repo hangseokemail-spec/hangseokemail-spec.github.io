@@ -190,8 +190,12 @@ def do_briefs(R, keep=12, limit=8):
             continue
         if made >= limit:
             continue
-        txt = ask(tier('work'), SYS_BRIEF, json.dumps(card_digest(c), ensure_ascii=False), 900)
-        j = jfrom(txt)
+        # 12/20 깊이 점검: 900토큰이면 답이 잘려(12/18 07:47~12/19 19:41 17회 모두 out=900) JSON을 못 읽고 MU를 36시간 건너뜀 → 2000 + 못 읽으면 짧게 한 번 더
+        dig = json.dumps(card_digest(c), ensure_ascii=False)
+        j = jfrom(ask(tier('work'), SYS_BRIEF, dig, 2000))
+        if len([l for l in (j.get('lines') or []) if l and str(l).strip()]) < 3:
+            print(f'  {c["ticker"]}: 첫 답을 못 읽음 — 짧게 다시')
+            j = jfrom(ask(tier('work'), SYS_BRIEF + ' 설명 없이 JSON 한 덩어리만, 줄마다 70자 안으로.', dig, 2000))
         lines = [l.strip() for l in (j.get('lines') or []) if l and l.strip()][:5]
         lines, cut = keep_sourced(lines, card_digest(c))  # 12/9 수치 자동화 — 입력 카드에 없는 숫자를 쓴 줄은 뺀다(지어낸 숫자 0)
         for l, b in cut:

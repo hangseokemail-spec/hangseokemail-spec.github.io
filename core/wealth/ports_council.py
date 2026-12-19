@@ -161,6 +161,9 @@ class Pool:
         self.prof = {r[0]: dict(zip(cols, r)) for r in up.get('rows') or [] if r}
         self.chains = B.load(os.path.join(hub, 'core', 'radar', 'chains.json'), {}) or {}
         self.axes = B.load(os.path.join(hub, 'core', 'thesis', 'axes.json'), {}) or {}
+        # 레이더 넘김 묶음(radar/handoff.json) — 가이던스·콜 요지·약속 대비가 ① 펀더까지 가게(12/20 깊이 점검).
+        # 창: 콜 날짜가 그 주 us_window 안 또는 그 앞 7일 안(늦게 나온 카드 포함).
+        self.radar = radar_index(B.load(os.path.join(hub, 'radar', 'handoff.json'), {}) or {}, self.w0, self.w1)
 
     def px(self, t):
         if t not in self._px:
@@ -269,6 +272,45 @@ def say_link(P, x, why):
     return {'t': x, 'why': why, 'earn': e, 'wk': w, 'est7': e7, 'line': f"{x}({why}): " + ', '.join(bits)}
 
 
+def radar_index(h, w0, w1, days=7):
+    """handoff.json items → {티커: 레이더 칸}. 창 안 콜만(w0−days ≤ 콜 날짜 ≤ w1 — 그 주 안 또는 그 앞 7일, 늦게 나온 카드 포함)."""
+    try:
+        lo = (dt.date.fromisoformat(w0) - dt.timedelta(days=days)).isoformat()
+    except (TypeError, ValueError):
+        lo = w0
+    out = {}
+    for it in (h.get('items') or []) if isinstance(h, dict) else []:
+        t, d = it.get('t'), it.get('call_date') or ''
+        if not t or not (lo <= d <= w1):
+            continue
+        if t in out and out[t]['date'] >= d:
+            continue
+        sv = it.get('said_vs_done') or []
+        tally = {}
+        for x in sv:
+            v = x.get('verdict') or '?'
+            tally[v] = tally.get(v, 0) + 1
+        out[t] = {'date': d, 'line': ((it.get('verdict') or {}).get('line') or '').strip(),
+                  'guide': [f"{g.get('item')} {g.get('value')}" + (f"({g['vs_prev']})" if g.get('vs_prev') else '')
+                            for g in (it.get('guide') or [])[:3]],
+                  'changed': [f"{'↑' if c.get('kind') == 'up' else '↓' if c.get('kind') == 'down' else '·'}{c.get('text')}"
+                              for c in (it.get('changed') or [])[:3]],
+                  'warnings': list(it.get('warnings') or [])[:2],
+                  'said_vs_done': ' · '.join(f"{k} {n}" for k, n in sorted(tally.items())) if tally else '',
+                  'url': f"/radar/v3/c/{t}.html"}
+    return out
+
+
+def radar_md(r, has_earn):
+    """① 펀더 줄 아래 두 줄 이내. 카드가 없는데 그 주 실적이 있으면 '레이더 대기'."""
+    if not r:
+        return ['  - 레이더 대기(콜 카드 아직 없음)'] if has_earn else []
+    a = f"  - 레이더 {r['date'][5:]}: {r['line'] or '판정 줄 없음'}" + (f" · 약속 대비 {r['said_vs_done']}" if r['said_vs_done'] else '') \
+        + (f" · 경고 {'; '.join(r['warnings'])}" if r['warnings'] else '')
+    b = ' / '.join(([('안내 ' + '; '.join(r['guide']))] if r['guide'] else []) + ([('바뀐 것 ' + '; '.join(r['changed']))] if r['changed'] else []))
+    return [a] + ([f"    {b} ({r['url']})"] if b else [])
+
+
 def fmt(v, u='%'):
     return '–' if v is None else f'{v:+.1f}{u}'
 
@@ -279,7 +321,7 @@ def fund_of(P, h):
     res = BR.evaluate(rule, t, P.C)
     k = sum(1 for x in res if x['hit'])
     return {'t': t, 'earn': P.earn_line(t), 'est7': P.est(t, 7), 'est30': P.est(t, 30), 'est60': P.est(t, 60),
-            'wk': P.wk_ret(t), 'p9': k, 'p9_line': BR.say(res) if k else ''}
+            'wk': P.wk_ret(t), 'p9': k, 'p9_line': BR.say(res) if k else '', 'radar': (getattr(P, 'radar', None) or {}).get(t)}
 
 
 def perf_of(P, port, track):
@@ -441,6 +483,7 @@ def port_md(p):
         L.append(f"- {f['t']}: 주간 {fmt(f['wk'])} · 내년 EPS 추정 7일 {fmt(f['est7'])}·30일 {fmt(f['est30'])}·60일 {fmt(f['est60'])}"
                  + (f" · 실적 {e['date'][5:]} EPS {fmt(e['eps_surp'])}·매출 {fmt(e['rev_surp'])}" if e else '')
                  + (f" · **P9 {f['p9']}개**: {f['p9_line']}" if f['p9'] else ''))
+        L += radar_md(f.get('radar'), bool(e))
     L.append('\n### ② 점선면 — 이어진 기업의 그 주 반응')
     for x in p['links']:
         L.append(f"- {x['t']}")
@@ -835,6 +878,13 @@ def selftest():
     assert ag[0]['port'] == '공격' and ag[0]['head'] == '교체 검토'
     assert _parse('앞말 {"ports": [{"port": "공격"}]} 뒷말')['ports'][0]['port'] == '공격'
     assert is_adhoc([{'code': 'P1'}]) and not is_adhoc([{'code': 'P9', 'why': 'x: 교체 우선'}])
+    ri = radar_index({'items': [{'t': 'MU', 'call_date': '2026-12-17', 'verdict': {'line': '섞임'},
+                                  'guide': [{'item': '매출', 'value': '680억', 'vs_prev': '처음'}],
+                                  'changed': [{'kind': 'up', 'text': '약정 80%'}], 'warnings': ['채권'],
+                                  'said_vs_done': [{'verdict': 'beat'}, {'verdict': 'beat'}]},
+                                 {'t': 'OLD', 'call_date': '2026-11-01'}]}, '2026-12-22', '2026-12-26')
+    assert set(ri) == {'MU'} and ri['MU']['said_vs_done'] == 'beat 2' and len(radar_md(ri['MU'], True)) == 2
+    assert radar_md(None, True) == ['  - 레이더 대기(콜 카드 아직 없음)'] and radar_md(None, False) == []
     print('selftest ok')
     return 0
 

@@ -95,3 +95,34 @@ big = {'펀더': {'reported': [{'t': str(i), 'call_date': f'2026-12-{i:02d}', '�
 m = json.loads(S.material(big))
 assert m['매크로']['끝칸'] and m['펀더']['reported'][0]['t'] == '17' and m['펀더']['뺀 카드 수(글자 한도)'] > 0     # 잘린 JSON 없이
 print('대세 시험 통과')
+
+
+# briefs 없음·handoff 있음 → 레이더 묶음 카드로 채움(12/20 깊이 점검), 둘 다 없으면 카드 없음
+with tempfile.TemporaryDirectory() as h:
+    put(h, 'radar/briefs.json', {'items': [{'ticker': 'ORCL', 'call_date': '2026-12-14', 'lines': ['a']}]})
+    put(h, 'radar/handoff.json', {'items': [
+        {'t': 'MU', 'ko': '마이크론', 'call_date': '2026-12-17', 'left': ['HBM 완판'], 'verdict': {'label': '섞임'},
+         'changed': [{'kind': 'up', 'text': '약정 80%'}], 'guide': [{'item': '매출', 'value': '680억', 'vs_prev': '처음'}],
+         'said_vs_done': [{'item': '매출', 'verdict': 'beat'}], 'warnings': ['채권 빨리 늚']},
+        {'t': 'ORCL', 'call_date': '2026-12-14', 'left': ['겹침 — briefs가 먼저']},
+        {'t': 'X', 'call_date': '2026-12-17'}]})
+    cs, _ = S.radar_cards(h, '2026-12-10', '2026-12-18')
+    by = {c['ticker']: c for c in cs}
+    assert set(by) == {'ORCL', 'MU'} and by['ORCL']['lines'] == ['a'], by
+    assert by['MU']['src'] == '레이더 묶음' and by['MU']['lines'][0] == 'HBM 완판' and len(by['MU']['lines']) <= 5
+    assert any('680억' in x for x in by['MU']['lines']) and any('약정 80%' in x for x in by['MU']['lines'])
+print('test_stance ok(레이더 묶음)')
+
+# 결정 마감 + 3시간에 log가 없으면 hq 편지 한 번(12/20 — 12/18 회차 빠짐), 카드는 no_card면 안 냄
+with tempfile.TemporaryDirectory() as h:
+    op = {'decide_at': '2026-12-19T09:06+09:00', 'ids': {'gpt': 'x'}}
+    early = dt.datetime(2026, 12, 19, 11, 0, tzinfo=S.KST)
+    late = dt.datetime(2026, 12, 19, 12, 10, tzinfo=S.KST)
+    assert S.late_mail(h, '2026-12-18', op, early) is None
+    p = S.late_mail(h, '2026-12-18', op, late)
+    assert p and '/core/signal/hq/inbox/' in p and S.late_mail(h, '2026-12-18', op, late) is None   # 두 번 안 씀
+    put(h, 'core/stance/log/2026-12-17.json', good)
+    assert S.late_mail(h, '2026-12-17', op, late) is None
+    put(h, 'core/stance/open/2026-12-17.json', {**op, 'no_card': '지난 판'})
+    assert S.card(h, h, '2026-12-17', late) is None
+print('test_stance ok(늦은 결정 편지)')

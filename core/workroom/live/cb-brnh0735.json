@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T07:50:55+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 금융 연계 깊이 — 레이더 내용이 포트·대세까지, 원인 두 건 고침",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "brnh0735",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}

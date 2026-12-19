@@ -34,5 +34,12 @@
   "gpt": "core/agents/tasks/out/20261218-stance-gpt.gpt.json",
   "gemini": "core/agents/tasks/out/20261218-stance-gemini.gemini.json",
   "muse": "core/agents/muse/out/m-20261218-stance-muse.md"
- }
+ },
+ "task": "core/b/inbox/20261220-0749-대세-협의체-결정-2026-12-18.md",
+ "decided_ask_at": "2026-12-20T07:49+09:00",
+ "seats_came": [
+  "아스트라",
+  "네온"
+ ],
+ "no_card": "12/20 늦은 결정(서버 멈춤으로 12/19 창 놓침) — 지난 판이라 대세 카드·푸시 안 보냄"
 }
