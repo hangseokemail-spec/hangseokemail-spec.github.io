@@ -11,7 +11,8 @@ const LOCAL = /^(localhost|127\.|0\.0\.0\.0|$)|\.test$/.test(location.hostname) 
 
 /* ---------- 지도: 아파트 한 층(12/19 석스님 "거실에서 쉬다가 일이 생기면 문 열고 방으로") ----------
    좌표 = 한 장 그림 img/apt/whole(1152×864) 위 픽셀. 북쪽이 위. 자리 [x, y, 바라보는 쪽, 종류]
-   바라보는 쪽: B 뒤(왼쪽 위를 봄) · BR 뒤(오른쪽 위) · F 앞(왼쪽 아래) · FR 앞(오른쪽 아래) · S 서서 */
+   바라보는 쪽: B 뒤(왼쪽 위를 봄) · BR 뒤(오른쪽 위) · F 앞(왼쪽 아래) · FR 앞(오른쪽 아래) · P 옆(오른쪽을 봄) · PR 옆(왼쪽을 봄) · S 서서
+   12/19 석스님 "탁자 옆에 있는데 몸 반쪽이 안 나오니까 이상함 — 옆으로 돌아서 옆모습": 탁자 왼쪽 줄 P, 오른쪽 줄 PR(-d 아틀라스 8~11) */
 const MW = 1152, MH = 864, IMG_W = 1152;
 const VIEW0 = { x: 52, y: 96, w: 1046, h: 700 };   // 건물만 보이게 자른 첫 화면
 let VIEW = VIEW0;
@@ -23,11 +24,11 @@ const GATE = { x: 1000, y: 428 };   // 현관(대기실 옆)
 const FRONT = [];   // 앞 가림 층(그림 조각) — 빛 효과와 어긋나 지금은 쓰지 않고, 자리마다 '책상 윗면 선' 아래를 잘라 냄(seat[5])
 const ROOMS = [
   { id: 'lead', name: '대장실', box: [155, 112, 390, 320], door: [372, 322], at: 'LT', seats: [[284, 262, 'F', 'chair', 0, 253], [222, 312, 'S', '', 1], [346, 312, 'S', '', -1]] },
-  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'FR', 'chair'], [522, 249, 'F', 'chair'], [452, 282, 'FR', 'chair'], [522, 284, 'F', 'chair'], [452, 316, 'FR', 'chair'], [522, 316, 'F', 'chair'], [487, 233, 'F', 'chair'], [487, 330, 'B', 'chair']] },
+  { id: 'meet', name: '회의실', box: [400, 112, 575, 320], door: [420, 324], at: 'LT', seats: [[452, 247, 'P', 'chair'], [522, 249, 'PR', 'chair'], [452, 282, 'P', 'chair'], [522, 284, 'PR', 'chair'], [452, 316, 'P', 'chair'], [522, 316, 'PR', 'chair'], [487, 233, 'F', 'chair'], [487, 330, 'B', 'chair']] },
   { id: 'broadcast', name: '방송실', box: [580, 112, 780, 300], door: [757, 298], at: 'RT', seats: [[687, 248, 'B', 'chair'], [615, 258, 'S'], [722, 286, 'S']] },
-  { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [830, 334], at: 'RT', seats: [[848, 275, 'FR', 'chair'], [934, 275, 'F', 'chair'], [848, 298, 'FR', 'chair'], [934, 298, 'F', 'chair'], [897, 318, 'B', 'chair']] },
+  { id: 'research', name: '리서치실', box: [790, 112, 962, 330], door: [830, 334], at: 'RT', seats: [[848, 275, 'P', 'chair'], [934, 275, 'PR', 'chair'], [848, 298, 'P', 'chair'], [934, 298, 'PR', 'chair'], [897, 318, 'B', 'chair']] },
   { id: 'dev', name: '개발실', box: [130, 322, 382, 500], door: [384, 346], at: 'LT', seats: [[207, 490, 'B', 'chair'], [308, 490, 'B', 'chair'], [340, 452, 'S'], [160, 452, 'S']] },
-  { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[560, 557, 'FR', 'sofa'], [594, 557, 'FR', 'sofa'], [527, 557, 'FR', 'sofa'], [622, 557, 'FR', 'sofa'], [524, 592, 'FR', 'sofa'], [524, 618, 'FR', 'sofa'], [655, 420, 'FR', 'chair'], [722, 420, 'F', 'chair'], [655, 442, 'FR', 'chair'], [722, 442, 'F', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [612, 655, 'S'], [665, 668, 'S']] },
+  { id: 'lounge', name: '거실', box: [420, 322, 776, 700], door: null, at: 'LC', seats: [[560, 557, 'FR', 'sofa'], [594, 557, 'FR', 'sofa'], [527, 557, 'FR', 'sofa'], [622, 557, 'FR', 'sofa'], [524, 592, 'FR', 'sofa'], [524, 618, 'FR', 'sofa'], [655, 420, 'P', 'chair'], [722, 420, 'PR', 'chair'], [655, 442, 'P', 'chair'], [722, 442, 'PR', 'chair'], [690, 464, 'B', 'chair'], [482, 476, 'B', 'stool'], [520, 476, 'B', 'stool'], [560, 476, 'B', 'stool'], [612, 655, 'S'], [665, 668, 'S']] },
   { id: 'waitroom', name: '대기실', box: [796, 332, 1002, 496], door: [794, 470], at: 'RM', seats: [[886, 417, 'F', 'sofa'], [906, 417, 'F', 'sofa'], [926, 417, 'F', 'sofa'], [860, 440, 'S'], [880, 464, 'S'], [935, 467, 'S']] },
   { id: 'art', name: '그림방', box: [110, 502, 386, 700], door: [386, 572], at: 'LB', seats: [[207, 604, 'B', 'stool'], [180, 650, 'B', 'stool'], [300, 602, 'S'], [262, 657, 'S']] },
   { id: 'media', name: '음악·영상실', box: [790, 502, 1050, 700], door: [790, 550], at: 'RB', seats: [[905, 598, 'B', 'piano'], [975, 642, 'BR', 'edit'], [902, 652, 'S', 'cam', -1], [856, 600, 'S', 'mic', 1], [935, 678, 'S'], [870, 682, 'S']] },
@@ -120,8 +121,9 @@ const sheetOf = p => FRW[p] ? 4 : FR3[p] ? 3 : FR2[p] ? 2 : 1;
 const ISIT = new Set(['claude_a', 'duet_b', 'claude_b', 'astra', 'gemini', 'muse', 'pickle', 'grok', 'dot', 'vooy']);
 const SIT_B = { type: [0, 1], talk: [2, 3], idle: [4], think: [4], read: [4], check: [5], draw: [5], grade: [5], sing: [2, 3], film: [4], teach: [2, 3], joy: [2, 3], sleep: [4] };
 const SIT_F = { talk: [8, 9], teach: [8, 9], joy: [8, 9], sing: [8, 9], idle: [11], cocoa: [11], think: [10], check: [10], read: [10], type: [8, 10], draw: [10], grade: [10], film: [10], sleep: [10] };
+const SIT_P = { type: [8], talk: [9, 10], teach: [9, 10], joy: [9, 10], sing: [9, 10], idle: [10], cocoa: [10], think: [10], read: [10], sleep: [10], check: [11], draw: [11], grade: [11], film: [10] };   // -d 8 타자 9 말하기 10 가만히 11 쓰기(오른쪽 보기)
 const SIT_FPS = { type: 3, talk: 2.5, teach: 2.5, sing: 2.5, joy: 3, type_f: 1 };
-const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4] };   // 의자를 빼는 쪽(탁자 반대쪽)으로 한 걸음
+const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4], P: [-13, 0], PR: [13, 0] };   // 의자를 빼는 쪽(탁자 반대쪽)으로 한 걸음
 // 12/19 석스님 "발이 움직여야지 — 부족한 그림은 힉스필드로": 여섯째 아틀라스 img/ch/<캐릭터>-d.webp
 // 0~3 앞으로 걸어옴(아래로) 4~7 뒤로 걸어감(위로) 8~11 옆모습 앉기(타자·말·가만·쓰기, 오른쪽 보기)
 const DWALK = new Set();   // -d 아틀라스가 실제로 있는 캐릭터(받아 보고 채움)
@@ -158,9 +160,20 @@ function makeChar(m) {
 }
 function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞는 뒷모습·앞모습, R이면 뒤집기
   c.el.classList.add('seat');
-  const f = c.face, back = f[0] === 'B', fl = f.length > 1 && f.endsWith('R');
+  const f = c.face, side = f[0] === 'P' && DWALK.has(c.m.sprite), back = f[0] === 'B';
+  // 옆자리: -d가 있으면 옆모습(P 그대로·PR 뒤집기), 없으면 예전처럼 앞모습(P→FR 뒤집기, PR→F)
+  const fl = f[0] === 'P' ? (side ? f === 'PR' : f === 'P') : f.length > 1 && f.endsWith('R');
   let k;
-  if (c.sitT > 0) k = back ? 6 : 7;
+  if (side) {
+    const pose = c.pose;
+    let fr = SIT_P[pose] || [10];
+    if (c.sitT > 0) fr = [10];
+    else if (pose === 'type' || pose === 'check' || pose === 'draw' || pose === 'grade' || pose === 'read') {
+      const cyc = (c.t + (c.m.id.charCodeAt(0) % 7) * 1.7) % 14;
+      fr = cyc < 7 ? [8] : cyc < 9 ? [10] : cyc < 11 ? [11] : cyc < 12 ? [9] : [8];
+    } else if (pose === 'idle' && c.fun === 'talk') fr = [9, 10];
+    k = fr.length > 1 ? fr[Math.floor(c.t * 2.5) % fr.length] : fr[0];
+  } else if (c.sitT > 0) k = back ? 6 : 7;
   else {
     const pose = c.pose;
     let fr = (back ? SIT_B : SIT_F)[pose] || (back ? [4] : [10]), fps = SIT_FPS[pose] || 2;
@@ -174,9 +187,10 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
     k = fr.length > 1 ? fr[Math.floor(c.t * fps) % fr.length] : fr[0];
     if (!back && pose === 'idle' && c.fun === 'talk') k = 8 + (Math.floor(c.t * 2.5) % 2);   // 소파 옆 친구와 수다
   }
-  if (c.sheet !== 5) { c.sheet = 5; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, 5)})`; }
+  const sh = side ? 6 : 5;
+  if (c.sheet !== sh) { c.sheet = sh; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, sh)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
-  const breathe = c.sitT > 0 ? 0 : (k === 0 || k === 1) ? -Math.abs(Math.sin(c.t * 9)) * 0.8 : Math.sin(c.t * 1.6) * 0.6;
+  const breathe = c.sitT > 0 ? 0 : (side ? k === 8 : k === 0 || k === 1) ? -Math.abs(Math.sin(c.t * 9)) * 0.8 : Math.sin(c.t * 1.6) * 0.6;
   c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
   const cut = c.sitT > 0 ? 0 : c.dest?.cut;   // 책상 뒤에 앉으면 책상 윗면 선 아래 몸은 책상에 가려짐
   c.sp.style.clipPath = cut ? `inset(0 0 ${Math.max(0, c.y - cut)}px 0)` : '';
