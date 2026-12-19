@@ -89,7 +89,7 @@ def due(a):
             alive = False
         if not alive:
             grace = 0
-    if same(cur, st, HUB_GAP_MIN if tier != 'server' or alive else 8):   # 1순위가 죽어 있으면 화면 푸시도 서버 몫이라 30분을 기다리지 않음
+    if same(cur, st, HUB_GAP_MIN if tier != 'server' or alive else 25):   # 1순위가 죽어 있어도 허브 변화는 25분에 한 번 — 8분으로 두니 CPU 바닥인 서버에서 배포가 작은 자리를 계속 쥐어 다른 작업이 1시간 섬(12/20 08:26)
         try:
             os.remove(sf)
         except OSError:
