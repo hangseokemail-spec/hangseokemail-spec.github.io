@@ -77,6 +77,18 @@ def due(a):
     if '--cur-out' in a:
         json.dump(cur, open(a[a.index('--cur-out') + 1], 'w'))
     now = dt.datetime.now(KST)
+    # 12/20 07:55 B: Actions에 Cloudflare 비밀값이 아직 없어 '성공'으로 끝나면서 한 번도 안 내보냄 — 1순위가 실제로 내보낸 꼬리표를 볼 때까지는 서버가 기다리지 않는다
+    okf = os.path.join(sdir, 'deploy_actions_ok.json')
+    if st.get('by') == 'actions':
+        json.dump({'at': st.get('at')}, open(okf, 'w'))
+    if tier == 'server':
+        try:
+            t_ok = dt.datetime.fromisoformat(json.load(open(okf))['at'])
+            alive = (now - t_ok).total_seconds() < 24 * 3600
+        except Exception:
+            alive = False
+        if not alive:
+            grace = 0
     if same(cur, st):
         try:
             os.remove(sf)
