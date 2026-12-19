@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-19T16:33:43+09:00",
+ "updated": "2026-12-19T16:40:44+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261219-1315-hq-회신-집PC-BEAT_IDS.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00"
-  },
-  "core/b/inbox/20261219-0650-wealth-모아보기-판단-묶음.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-19T14:21:05+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
   "core/signal/hq/inbox/20261219-1421-wealth-이평선-점검-2026-12-19-pm.md": {
    "app": "hq",
    "status": "next-regular",
@@ -425,6 +414,18 @@
    "status": "fired",
    "at": "2026-12-19T16:33:43+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7iGo1Evmb7HMESKTb"
+  },
+  "core/signal/hq/inbox/20261219-1720-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-19T16:40:44+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtAidsoTuKrey12gcK"
+  },
+  "core/b/inbox/20261219-1715-TOP100-레이더-서버몫-넘김.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-19T16:40:44+09:00",
+   "note": "'실행: API' — 서버 API 실행기 몫"
   }
  }
 }
