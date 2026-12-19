@@ -1,8 +1,8 @@
 {
  "v": 1,
- "built": "2026-12-19T15:52+09:00",
+ "built": "2026-12-19T19:35+09:00",
  "days": 30,
- "n": 18,
+ "n": 19,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
  "items": [
   {
@@ -13,7 +13,7 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 17,
+   "rank": 14,
    "verdict": {
     "tag": "good",
     "label": "좋아짐",
@@ -210,7 +210,7 @@
    "period": "FY2027 1분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 25,
+   "rank": 27,
    "verdict": {
     "tag": "mixed",
     "label": "섞임",
@@ -288,7 +288,7 @@
    "period": "FY2026 4분기",
    "chain": "ai_infra",
    "node": "chip",
-   "rank": 10,
+   "rank": 8,
    "verdict": {
     "tag": "good",
     "label": "좋아짐",
@@ -383,6 +383,103 @@
    "url": "https://seoks.app/radar/v3/c/AVGO.html"
   },
   {
+   "t": "ADBE",
+   "ko": "어도비",
+   "call_date": "2026-12-09",
+   "fq": "FY2026Q4",
+   "period": "FY2026 4분기",
+   "chain": "ai_use",
+   "node": "apps",
+   "rank": null,
+   "verdict": {
+    "tag": "bad",
+    "label": "나빠짐",
+    "line": "매출이 시장 예상보다 −1.4% · 상위 유입 경로 변화와 전환율 약화로 개인 신규 고객 확보가 둔화됐다.",
+    "why": [
+     "매출 예상 하회(−1.4%)"
+    ]
+   },
+   "left": [
+    "AI 우선 제품 매출이 세 배 넘게 늘어 업무 앱에서 AI 기능 수요가 실제 매출로 빠르게 커지고 있다. 다만 아직 전체 매출에서 차지하는 몫은 작다.",
+    "AI를 붙여도 가격을 올리지 못한다는 뜻이어서, 업무 앱 마디가 늘어나는 AI 원가를 고객에게 넘길 힘이 약하다는 위험 신호다."
+   ],
+   "changed": [
+    {
+     "kind": "down",
+     "text": "상위 유입 경로 변화와 전환율 약화로 개인 신규 고객 확보가 둔화됐다."
+    },
+    {
+     "kind": "risk",
+     "text": "기업 고객의 소프트웨어 지출 심사가 강화되면서 기업 계약 확장 규모가 제약을 받고 있다."
+    },
+    {
+     "kind": "risk",
+     "text": "AI 추론과 클라우드 지출이 늘면서 2027회계연도 매출총이익률이 약 1%포인트 하락할 위험이 있다."
+    }
+   ],
+   "guide": [
+    {
+     "item": "FY2027 1분기 매출",
+     "value": "73억~73억 5,000만 달러",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "FY2027 연간 매출",
+     "value": "279억~281억 달러",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "FY2027 비GAAP 주당순이익",
+     "value": "28~28.20달러",
+     "vs_prev": "처음"
+    },
+    {
+     "item": "FY2027 기말 ARR 성장률",
+     "value": "약 3%",
+     "vs_prev": "처음"
+    }
+   ],
+   "said_vs_done": [
+    {
+     "item": "4분기 전사 매출 및 주당순이익",
+     "guided": null,
+     "actual": null,
+     "unit": null,
+     "verdict": "beat"
+    },
+    {
+     "item": "2026회계연도 기말 ARR 성장률",
+     "guided": null,
+     "actual": null,
+     "unit": null,
+     "verdict": "miss"
+    }
+   ],
+   "bneck": {
+    "volume": "2026회계연도 AI 우선 제품 매출은 4억 5,000만 달러를 넘었고 전년보다 200% 넘게 늘었다.",
+    "price": "어도비는 2027회계연도 전망에 전반적인 가격 인상 효과를 넣지 않았다."
+   },
+   "warnings": [],
+   "numbers": {
+    "revenue": 6870.0,
+    "rev_yoy": 11.0,
+    "gm": 88.7,
+    "op_margin": 34.8,
+    "eps": 4.62
+   },
+   "reaction": {
+    "d1": -2.0,
+    "d1_excess": 1.0,
+    "d5": -3.3,
+    "read": "실망"
+   },
+   "tenq": null,
+   "next_date": null,
+   "api": true,
+   "made_at": "2026-12-19T18:56:11+09:00",
+   "url": "https://seoks.app/radar/v3/c/ADBE.html"
+  },
+  {
    "t": "RY",
    "ko": "로열은행",
    "call_date": "2026-12-03",
@@ -390,7 +487,7 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 49,
+   "rank": 56,
    "verdict": {
     "tag": "good",
     "label": "좋아짐",
@@ -482,7 +579,7 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 69,
+   "rank": 85,
    "verdict": {
     "tag": "good",
     "label": "좋아짐",
@@ -1240,7 +1337,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_infra",
    "node": "server",
-   "rank": 64,
+   "rank": 62,
    "verdict": {
     "tag": "mixed",
     "label": "섞임",
@@ -1327,7 +1424,7 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 79,
+   "rank": 83,
    "verdict": {
     "tag": "mixed",
     "label": "섞임",
@@ -1428,7 +1525,7 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 63,
+   "rank": 47,
    "verdict": {
     "tag": "good",
     "label": "좋아짐",
@@ -1526,7 +1623,7 @@
    "period": "FY2027 3분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 14,
+   "rank": 15,
    "verdict": {
     "tag": "mixed",
     "label": "섞임",
@@ -1626,7 +1723,7 @@
    "period": "FY2027 2분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 62,
+   "rank": 68,
    "verdict": {
     "tag": "mixed",
     "label": "섞임",

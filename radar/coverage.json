@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T15:52+09:00",
+ "at": "2026-12-19T19:35+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -755,6 +755,19 @@
   "CRWV": {
    "ok": true
   },
+  "NBIS": {
+   "missing": [],
+   "filled": [
+    "capex",
+    "eps",
+    "gm",
+    "op_margin"
+   ],
+   "na": [],
+   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "yf": true,
+   "reason": ""
+  },
   "SMCI": {
    "ok": true
   },
@@ -811,10 +824,15 @@
   "CEG": {
    "missing": [],
    "filled": [
-    "gm"
+    "capex",
+    "eps",
+    "gm",
+    "op_margin",
+    "rev_yoy",
+    "revenue"
    ],
    "na": [],
-   "src": "SEC XBRL(코드 카드)",
+   "src": "",
    "yf": true,
    "reason": ""
   },
@@ -839,7 +857,17 @@
    "reason": ""
   },
   "ADBE": {
-   "ok": true
+   "missing": [],
+   "filled": [
+    "capex",
+    "eps",
+    "gm",
+    "op_margin"
+   ],
+   "na": [],
+   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "yf": true,
+   "reason": ""
   },
   "BKNG": {
    "ok": true
@@ -1013,14 +1041,6 @@
    "end": "2026-09-30"
   },
   {
-   "t": "SHOP",
-   "k": "op_margin",
-   "ours": 13.6,
-   "yahoo": 17.6,
-   "src": "SEC XBRL",
-   "end": "2026-06-30"
-  },
-  {
    "t": "SONY",
    "k": "gm",
    "ours": 32.97,
@@ -1043,6 +1063,14 @@
    "yahoo": 31.1,
    "src": "SEC XBRL(코드 카드)",
    "end": "2026-09-30"
+  },
+  {
+   "t": "ADBE",
+   "k": "revenue",
+   "ours": 6870.0,
+   "yahoo": 6760.0,
+   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
+   "end": "2026-08-31"
   },
   {
    "t": "BSX",
@@ -1070,6 +1098,12 @@
    "t": "BHP",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
+   ]
+  },
+  {
+   "t": "NBIS",
+   "why": [
+    "매출 성장률 571.0% 이상치"
    ]
   }
  ],
@@ -1107,6 +1141,22 @@
    "why": "원문 유형자산 취득(자본화 이자 포함) — Yahoo는 주파수 면허 구입 포함"
   },
   {
+   "t": "SHOP",
+   "k": "op_margin",
+   "ours": 15.2,
+   "yahoo": 18.4,
+   "end": "2026-09-30",
+   "why": "Yahoo는 'Transaction and loan losses' 제외 — 원문 Income from operations"
+  },
+  {
+   "t": "SHOP",
+   "k": "capex",
+   "ours": 2.0,
+   "yahoo": 101.0,
+   "end": "2026-09-30",
+   "why": "원문 유형자산 취득 — Yahoo는 무형자산 취득 포함"
+  },
+  {
    "t": "T",
    "k": "op_margin",
    "ours": 12.7,
@@ -1131,14 +1181,6 @@
    "why": "Yahoo 원가에 'Technology and infrastructure'(서버 감가상각) 포함 — 원문 Cost of revenue 줄"
   },
   {
-   "t": "CEG",
-   "k": "op_margin",
-   "ours": 7.7,
-   "yahoo": -0.6,
-   "end": "2026-06-30",
-   "why": "원문 Operating income(GAAP) — Yahoo 그 분기 값이 원문과 다름"
-  },
-  {
    "t": "SYK",
    "k": "op_margin",
    "ours": 15.9,
@@ -1148,12 +1190,12 @@
   }
  ],
  "counts": {
-  "filled": 75,
+  "filled": 88,
   "missing": 23,
   "na": 112,
   "diff": 18,
-  "sanity": 3,
-  "checked": 117,
-  "known": 9
+  "sanity": 4,
+  "checked": 118,
+  "known": 10
  }
 }
