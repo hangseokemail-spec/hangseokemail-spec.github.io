@@ -1,278 +1,206 @@
-/* 석스 디자인 공용 토큰 v0.1 — 후보(아직 어떤 화면에도 붙이지 않음)
-   출처: 디자인 협의체 아스트라 석 12/18 22:07 (core/agents/tasks/out/20261218-gpt-디자인검토-astra.gpt.md 4절).
-   적용: 일요일 안건(core/orders/sunday.md) — 첫 대상 브리프 1면. 등락색은 기존 화면에 검증된 값이 있으면 그 값이 우선.
-   쓰는 법: 최상위 요소에 data-product(news|home|sim|game)·data-theme. 모든 글은 textfit.js data-all 그대로. */
+/* 석스 디자인 공용 토큰 v1 — 2026-12-19. 원본 = 디자인 시스템 아티팩트 「석스 디자인 시스템 v1」(https://claude.ai/artifact/SFb5AxznY322KgMb4T3vCM)의 tokens.json.
+   v0.1(협의체 후보)과 달리 지금 돌아가는 화면 값에서 뽑음: home = 가판대 index.html, news = brief/brief.css. science·game은 v0.1 후보값, dark는 v1 제안.
+   쓰는 법: 최상위 요소에 data-product(home|news|science|game) · 어두운 화면은 data-theme="dark". 모든 글은 textfit.js data-all 그대로.
+   글자색은 bg·surface 위 4.5:1 이상(다섯 갈래 계산). soft·accent·ok·wait는 장식 전용 — 작은 글자는 soft-text·accent-text. */
 
 :root {
-  /* 글꼴 */
-  --font-sans: "Pretendard Variable", Pretendard,
-    -apple-system, BlinkMacSystemFont,
-    "Apple SD Gothic Neo", sans-serif;
-
-  --font-cover: 44px;
-  --font-title: 32px;
-  --font-section: 24px;
-  --font-card: 19px;
-  --font-body: 16px;
-  --font-control: 15px;
-  --font-caption: 13px;
-  --font-min: 12px;
-
-  --weight-normal: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
-
-  --leading-cover: 1.15;
-  --leading-title: 1.22;
-  --leading-section: 1.30;
-  --leading-card: 1.35;
-  --leading-body: 1.65;
-  --leading-control: 1.45;
-  --leading-caption: 1.50;
-
-  /* textfit 적용 전 기본값 */
-  --tracking-title: -0.02em;
-  --tracking-body: 0em;
-  --numeric-style: tabular-nums;
-
-  /* 간격 */
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #fafafc;
+  --track: #e3e3e8;
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --mute: #6e6e73;
+  --soft: #86868b;
+  --soft-text: #707075;
+  --hair: #e8e8ed;
+  --line: #d2d2d7;
+  --primary: #0071e3;
+  --on-primary: #ffffff;
+  --link: #0066cc;
+  --accent: #e8a33d;
+  --accent-text: #9a5b00;
+  --new: #bf4800;
+  --up: #c62f2f;
+  --down: #2456c8;
+  --ok: #34c759;
+  --wait: #ff9f0a;
+  --late: #d70015;
+  --danger: #c4361d;
+  --focus: #0071e3;
+  --hero-1: #d9822b;
+  --hero-2: #e0503d;
+  --hero-3: #9b4fe8;
+  --hero-4: #2f7fe8;
+  --paper: #f4efe4;
+  --paper-ink: #17140f;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-didone: "Playfair Display", Georgia, serif;
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --card-pad: 20px;
+  --gutter: 22px;
   --space-6: 24px;
+  --grid-row: 30px;
   --space-8: 32px;
-  --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
-
-  /* 화면 배치 */
-  --page-max: 1280px;
-  --article-max: 720px;
-  --page-gutter: 40px;
-  --grid-gap: 24px;
-  --card-padding: 24px;
-  --control-panel-width: 320px;
-
-  /* 터치 */
-  --touch-min: 44px;
-  --touch-primary: 48px;
-  --touch-child: 64px;
-  --touch-gap: 8px;
-  --touch-child-gap: 16px;
-
-  /* 모서리 */
-  --radius-label: 6px;
+  --radius-mini: 6px;
+  --radius-cover: 12px;
   --radius-control: 12px;
-  --radius-card: 18px;
-  --radius-feature: 24px;
+  --radius-chip: 18px;
+  --radius-set: 22px;
+  --radius-card: 26px;
   --radius-pill: 9999px;
-
-  /* 공통 밝은 화면 */
-  --color-bg: #F5F5F7;
-  --color-surface: #FFFFFF;
-  --color-text: #1D1D1F;
-  --color-muted: #55565C;
-  --color-primary: #005BBB;
-  --color-on-primary: #FFFFFF;
-  --color-accent: #005BBB;
-
-  --color-line: #D9DBE1;
-  --color-control-line: #747780;
-  --color-focus: #005BBB;
-  --color-warning: #92400E;
-  --color-error: #B42332;
-
-  /* 한국식 등락색 */
-  --color-up: #B42332;
-  --color-down: #1756B3;
-  --color-flat: #55565C;
-
-  /* 선과 그림자 */
-  --line-thin: 1px;
-  --line-emphasis: 2px;
-  --focus-width: 3px;
-  --focus-offset: 3px;
-
-  --shadow-card:
-    0 1px 2px rgb(15 23 42 / 4%),
-    0 4px 12px rgb(15 23 42 / 5%);
-
-  --shadow-floating:
-    0 8px 24px rgb(15 23 42 / 12%),
-    0 2px 6px rgb(15 23 42 / 6%);
-
-  /* 움직임 */
+  --page-max: 1080px;
+  --board-max: 1320px;
+  --card-w: 236px;
+  --card-min: 200px;
+  --card-min-narrow: 176px;
+  --nav-h: 52px;
+  --touch-min: 44px;
+  --touch-child: 64px;
+  --bp-phone: 600px;
+  --bp-tablet: 1024px;
+  --bp-low: 820px;
+  --bp-wide: 1440px;
+  --shadow-card: 0 2px 14px rgba(0,0,0,.04);
+  --shadow-card-hover: 0 22px 44px rgba(0,0,0,.12);
+  --shadow-cover: 0 14px 26px -12px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.08);
+  --shadow-pill: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-tab: 0 1px 4px rgba(0,0,0,.12);
+  --shadow-unread: 0 2px 8px rgba(0,113,227,.45);
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --ease-play: cubic-bezier(.34,1.4,.64,1);
   --motion-press: 160ms;
   --motion-change: 240ms;
   --motion-scene: 360ms;
   --motion-play: 400ms;
-  --motion-fade: 100ms;
-
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-play: cubic-bezier(.34, 1.4, .64, 1);
-
-  --press-scale: .98;
-  --lift-distance: -3px;
+  --motion-card: 450ms;
 }
 
-/* 투자 신문 */
 [data-product="news"] {
-  --color-bg: #F7F5EF;
-  --color-surface: #FAF8F4;
-  --color-text: #18181B;
-  --color-muted: #57534E;
-  --color-primary: #174C40;
-  --color-accent: #B45309;
-  --color-focus: #174C40;
-  --color-line: #D9D5CA;
-
-  --font-body: 17px;
-  --font-key-number: 48px;
-  --radius-card: 8px;
+  --bg: #edf1f2;
+  --surface: #ffffff;
+  --surface-2: #f8fafa;
+  --track: #dfe6e8;
+  --ink: #14232e;
+  --ink-2: #2c3d48;
+  --mute: #5b6b75;
+  --soft: #7a8992;
+  --soft-text: #5f6e78;
+  --hair: #dde4e7;
+  --line: #cbd5d9;
+  --primary: #1f6f6a;
+  --on-primary: #ffffff;
+  --link: #1f6f6a;
+  --accent: #9c7a2b;
+  --accent-text: #7d6128;
+  --new: #b0521a;
+  --up: #c62f2f;
+  --down: #2456c8;
+  --ok: #2f9e57;
+  --wait: #d98a12;
+  --late: #b42332;
+  --danger: #b42332;
+  --focus: #9c7a2b;
+  --paper: #f4efe4;
+  --paper-ink: #17140f;
   --shadow-card: none;
-  --masthead-rule: 3px;
+  --shadow-card-hover: 0 8px 24px rgba(20,35,46,.10);
 }
 
-/* 옛 가판대 홈 */
-[data-product="home"] {
-  --color-bg: #F5F5F7;
-  --color-text: #1D1D1F;
-  --color-primary: #005BBB;
-  --color-accent: #005BBB;
-
-  --cover-width: 216px;
-  --cover-ratio: 3 / 4;
-  --cover-spine: 5px;
-  --cover-padding: 16px;
-  --shelf-gap: 24px;
-  --radius-cover: 4px;
-}
-
-/* 교육 시뮬레이터 */
 [data-product="science"] {
-  --color-bg: #F1F7F7;
-  --color-surface: #FFFFFF;
-  --color-text: #0F172A;
-  --color-muted: #475569;
-  --color-primary: #006D70;
-  --color-accent: #2563EB;
-  --color-warning: #92400E;
-  --color-focus: #006D70;
-
-  --color-variable-a: #006D70;
-  --color-variable-b: #2563EB;
-  --plot-line: 2px;
-  --annotation-line: 1.5px;
-  --slider-thumb: 24px;
-  --radius-card: 12px;
-  --grid-gap: 16px;
-  --card-padding: 16px;
+  --bg: #f1f7f7;
+  --surface: #ffffff;
+  --surface-2: #f8fbfb;
+  --track: #e2eeee;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --mute: #475569;
+  --soft: #94a3b8;
+  --soft-text: #5b6b7d;
+  --hair: #dbe7e7;
+  --line: #cbd5e1;
+  --primary: #006d70;
+  --on-primary: #ffffff;
+  --link: #006d70;
+  --accent: #2563eb;
+  --accent-text: #2563eb;
+  --new: #c2410c;
+  --up: #c62f2f;
+  --down: #2456c8;
+  --ok: #2f9e57;
+  --wait: #d98a12;
+  --late: #b42332;
+  --danger: #b42332;
+  --focus: #006d70;
 }
 
-/* 아이들 게임 */
 [data-product="game"] {
-  --color-bg: #FDF6EC;
-  --color-surface: #FFFCF7;
-  --color-text: #2E2A27;
-  --color-muted: #66564D;
-  --color-primary: #E07A5F;
-  --color-on-primary: #2E2A27;
-  --color-accent: #236556;
-  --color-focus: #236556;
-
-  --color-sage-fill: #3D8B7A;
-  --color-decoration: #E9B44C;
-
-  --font-body: 18px;
-  --font-control: 22px;
-  --touch-primary: 64px;
-  --touch-gap: 16px;
-  --radius-card: 24px;
-  --radius-control: 20px;
-  --press-scale: .96;
+  --bg: #fdf6ec;
+  --surface: #fffcf7;
+  --surface-2: #fbf1e2;
+  --track: #f3e6d3;
+  --ink: #2e2a27;
+  --ink-2: #4a403a;
+  --mute: #66564d;
+  --soft: #9c8b80;
+  --soft-text: #6f5f55;
+  --hair: #f0e2cf;
+  --line: #e4d3bd;
+  --primary: #e07a5f;
+  --on-primary: #2e2a27;
+  --link: #236556;
+  --accent: #e9b44c;
+  --accent-text: #7a5a12;
+  --new: #b5482c;
+  --up: #c62f2f;
+  --down: #2456c8;
+  --ok: #3d8b7a;
+  --wait: #e9b44c;
+  --late: #b42332;
+  --danger: #b42332;
+  --focus: #236556;
+  --touch-min: 64px;
 }
 
-/* 공용 어두운 화면 초기값 */
 [data-theme="dark"] {
-  --color-bg: #0B0C10;
-  --color-surface: #181A20;
-  --color-text: #F5F5F7;
-  --color-muted: #B8BEC9;
-  --color-primary: #9CCAFF;
-  --color-on-primary: #0B0C10;
-  --color-accent: #9CCAFF;
-  --color-focus: #9CCAFF;
-  --color-line: #343842;
-  --color-control-line: #8992A3;
-
-  --color-up: #FF8585;
-  --color-down: #82B5FF;
-  --color-flat: #B8BEC9;
-  --color-warning: #FFC66D;
-  --color-error: #FF8585;
-
+  --bg: #111113;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --track: #2c2c2e;
+  --ink: #f5f5f7;
+  --ink-2: #d5d5da;
+  --mute: #a1a1a6;
+  --soft: #8e8e93;
+  --soft-text: #a1a1a6;
+  --hair: #38383a;
+  --line: #48484a;
+  --primary: #2997ff;
+  --on-primary: #1c1c1e;
+  --link: #64aaff;
+  --accent: #f3be78;
+  --accent-text: #f3be78;
+  --new: #ff9f6b;
+  --up: #ff8585;
+  --down: #82b5ff;
+  --ok: #30d158;
+  --wait: #ffd60a;
+  --late: #ff6961;
+  --danger: #ff8585;
+  --focus: #64aaff;
+  --hero-1: #f0a25a;
+  --hero-2: #ff7a66;
+  --hero-3: #b98cff;
+  --hero-4: #64aaff;
   --shadow-card: none;
-  --shadow-floating: none;
+  --shadow-card-hover: none;
 }
 
-/* 작품별 어두운 화면 주색 */
-[data-product="news"][data-theme="dark"] {
-  --color-primary: #91D5BC;
-  --color-accent: #F3BE78;
-}
-
-[data-product="science"][data-theme="dark"] {
-  --color-primary: #78DAD4;
-  --color-variable-a: #78DAD4;
-  --color-variable-b: #92B8FF;
-}
-
-[data-product="game"][data-theme="dark"] {
-  --color-primary: #F29A80;
-  --color-accent: #94D8B9;
-}
-
-/* 좁은 화면 */
-@media (max-width: 1024px) {
-  :root {
-    --page-gutter: 24px;
-    --grid-gap: 16px;
-    --card-padding: 16px;
-  }
-}
-
-@media (max-width: 600px) {
-  :root {
-    --page-gutter: 16px;
-    --font-cover: 34px;
-    --font-title: 29px;
-    --font-section: 22px;
-    --font-card: 18px;
-    --grid-gap: 16px;
-  }
-
-  [data-product="home"] {
-    --cover-width: 100%;
-    --shelf-gap: 16px;
-  }
-
-  [data-product="science"] {
-    --control-panel-width: 100%;
-  }
-}
-
-/* 동작 줄이기 */
 @media (prefers-reduced-motion: reduce) {
-  :root,
-  [data-product] {
-    --motion-press: 0ms;
-    --motion-change: 0ms;
-    --motion-scene: 0ms;
-    --motion-play: 0ms;
-    --motion-fade: 100ms;
-    --press-scale: 1;
-    --lift-distance: 0px;
-  }
+  :root, [data-product] { --motion-press: 0ms; --motion-change: 0ms; --motion-scene: 0ms; --motion-play: 0ms; --motion-card: 0ms; }
 }
