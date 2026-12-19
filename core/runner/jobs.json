@@ -16771,7 +16771,7 @@
    "note": "12/19 earnings 편지(20:58) ② — 지표 이름 유지 지시(api_card.py cf304166) 뒤로, 이번 분기 지표가 빠진 카드 17곳만 다시 뽑기(한 번, 카드당 약 $0.03 → 약 $0.5, 석스님 12/19 20:35 \"그냥 하면 됨\"). radar-api-card-1219와 같은 틀"
   },
   {
-   "name": "union-relay-diag",
+   "name": "union-relay-diag2",
    "lane": "signal",
    "priority": 4,
    "repo": "seoks-ledger",
