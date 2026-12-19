@@ -6932,7 +6932,7 @@
    "cmd": [
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/tools/fusion_score.py --machine"
    ],
-   "timeout_min": 5,
+   "timeout_min": 12,
    "commit": {
     "paths": [
      "core/fusion/outcomes.jsonl",

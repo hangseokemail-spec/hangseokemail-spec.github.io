@@ -724,6 +724,8 @@ def due(lane, job, js, heads, now, since=None):
     if job.get('cron'):
         if job.get('daily'):
             start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            if 'late_ok_min' in job:  # 12/19 O-hq-편지묶음-1219 7: 밤 늦은 시각(23:40 fusion-score)이 자정을 넘겨 밀리면 줍지 못하던 구멍 — 적어 둔 한도만큼은 어제 시각도 줍는다
+                start = min(start, now - dt.timedelta(minutes=job['late_ok_min']))
         else:
             start = now - dt.timedelta(minutes=job.get('late_ok_min', 90))
             if since:  # 다른 작업이 서버를 쓰는 동안 지나간 시각도 한 번 줍는다(최대 12시간)
@@ -1180,6 +1182,8 @@ def rec_finish(lane, job, why, slot, changed, res, t0):
         st = read_state(lane) or {'init': t0.isoformat(), 'jobs': {}}
         js = st['jobs'].setdefault(name, {})
         day = t0.date().isoformat()
+        if job.get('daily') and slot and slot.date() < t0.date():
+            day = slot.date().isoformat()  # 어제 시각을 자정 넘어 주운 회차는 어제 몫 — 오늘 정시를 '이미 성공'으로 건너뛰지 않게
         t1 = now_kst()
         if why == 'once' or (job.get('once') and why == 'manual'):
             js['once_done'] = job['once']  # 성공·실패·비밀값 없음 모두 한 번으로 침(결과는 기록에)
@@ -1463,7 +1467,10 @@ def cmd_dry():
             trig.append('뒤:' + '/'.join(j['after']))
         if j.get('fast_watch'):
             trig.append('정시창' + ('(지금)' if fast_active(j, now) else ''))
-        s = last_slot(j, now.replace(hour=0, minute=0) if j.get('daily') else now - dt.timedelta(minutes=j.get('late_ok_min', 90)), now)
+        d0 = now.replace(hour=0, minute=0)
+        if j.get('daily') and 'late_ok_min' in j:
+            d0 = min(d0, now - dt.timedelta(minutes=j['late_ok_min']))
+        s = last_slot(j, d0 if j.get('daily') else now - dt.timedelta(minutes=j.get('late_ok_min', 90)), now)
         now_due = s and st and s.isoformat() > st.get('last_slot', '') and not (j.get('daily') and st.get('last_ok_date') == now.date().isoformat())
         if j.get('once'):
             o1, ou = once_times(j)
