@@ -6,9 +6,12 @@
  "kind": "research",
  "job": "design_council",
  "want": "markdown",
- "timeout_min": 120,
+ "timeout_min": 5,
  "effort": "high",
  "title": "가족 사진첩 디자인 협의체 — Neon 석(다른 미감·트렌드 근거)",
- "files": ["core/design/album/20261219-council-brief.md", "core/design/trends/2026-12.md"],
- "prompt": "허브 core/design/album/20261219-council-brief.md 안건을 읽고, Neon 석으로서 '각 자리에 묻는 것' 1~5에 마크다운으로 답하라. 다른 미감의 눈으로: 2025~2026 사진·추억 앱(애플 사진 추억, 구글 포토, Day One, 편집형 사진집 사이트, Awwwards 사진 포트폴리오)에서 무엇이 감성을 만드는지 웹 근거(주소)와 함께. 색 값·글꼴 이름·간격·움직임 ms까지 구체적으로. 세 시안 외에 더 나은 네 번째 방향이 있으면 하나 더 제시. 마감 2026-12-20 01:15 KST. 개인 정보·키 금지."
+ "files": [
+  "core/design/album/20261219-council-brief.md",
+  "core/design/trends/2026-12.md"
+ ],
+ "prompt": "취소됨: v2(같은 이름+v2)로 대체. 아무것도 하지 말고 '대체됨' 한 줄만 답하라."
 }

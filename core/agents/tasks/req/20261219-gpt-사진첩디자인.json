@@ -6,8 +6,11 @@
  "kind": "council",
  "job": "design_council",
  "want": "markdown",
- "timeout_min": 120,
+ "timeout_min": 5,
  "title": "가족 사진첩 디자인 협의체 — 아스트라 석(판단·쓰기 편함·접근성·반론)",
- "files": ["core/design/album/20261219-council-brief.md", "core/design/trends/2026-12.md"],
- "prompt": "허브 core/design/album/20261219-council-brief.md 안건을 읽고, 아스트라 석으로서 '각 자리에 묻는 것' 1~5에 마크다운으로 답하라. 특히 쓰기 편함(아이패드 가로 한 화면, 엄지 자리, 44px), 접근성(대비 4.5:1, 줄이기 설정), 정보 위계, 큐레이터 픽을 전면에 두는 화면 구조를 구체적으로. 의장 추천에 대한 반론 필수. 마감 2026-12-20 01:15 KST. 개인 정보·키 금지."
+ "files": [
+  "core/design/album/20261219-council-brief.md",
+  "core/design/trends/2026-12.md"
+ ],
+ "prompt": "취소됨: v2(같은 이름+v2)로 대체. 아무것도 하지 말고 '대체됨' 한 줄만 답하라."
 }
