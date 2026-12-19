@@ -41,3 +41,4 @@
 {"rel": "core/signal/hq/inbox/20261219-1213-workroom-서버CPU크레딧-배포시간초과.md", "at": "2026-12-19T13:04:56+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1236-workroom-무거운작업-집PC로.md", "at": "2026-12-19T13:04:56+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1254-b-결과.md", "at": "2026-12-19T13:04:56+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261219-1310-수신기-묵은편지-후속일감.md", "at": "2026-12-19T13:14:10+09:00", "app": "b", "status": "fired", "http": 200}
