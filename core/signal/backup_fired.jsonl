@@ -63,3 +63,4 @@
 {"rel": "core/signal/hq/inbox/20261219-1522-아침점검.md", "at": "2026-12-19T15:26:06+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261219-0841-대협의체-속도-의장.md", "at": "2026-12-19T16:02:03+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261219-1614-b-결과.md", "at": "2026-12-19T16:18:05+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261219-1642-b-결과.md", "at": "2026-12-19T16:47:36+09:00", "app": "hq", "status": "fired", "http": 200}
