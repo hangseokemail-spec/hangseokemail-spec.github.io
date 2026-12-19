@@ -1371,9 +1371,23 @@ function buildScene() {
   const s = el('div', 'scene'); s.id = 'scene'; s.setAttribute('aria-hidden', 'true');
   // 원주 느낌 풍경(실제 장소·사람 없음, 실사 그림 두 장): 먼 산 img/house1/mountains.webp(하늘은 투명) · 잔디 lawn.webp
   s.innerHTML = `<div class="sk"></div><div class="glow"></div><div class="stars"></div><div class="cl"></div>
-  <div class="orb sun"></div><svg class="orb moon" viewBox="-12 -12 24 24"><circle r="10" class="md"/><path class="ml"/></svg>
-  <div class="land"></div><svg class="arc" preserveAspectRatio="none"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="gnd"></div>`;
+  <div class="land"></div><div class="gnd"></div>`;
   b.prepend(s);
+  // 12/20 석스님 "아래쪽이 남쪽, 위쪽이 북쪽, 오른쪽이 동쪽 … 해도 시간별로 움직이고" — 해·달은 집 둘레를 실제 방위각 그대로 돈다(집 한가운데서 본 방향 = 방위각, 그림자는 정확히 반대쪽)
+  const o = el('div', 'orbit'); o.id = 'orbit'; o.setAttribute('aria-hidden', 'true');
+  o.innerHTML = `<svg class="arc"><path class="mp"/><path class="sp"/></svg><div class="ticks"></div><div class="halo"></div><div class="orb sun"></div><div class="mhalo"></div><svg class="orb moon" viewBox="-12 -12 24 24"><circle r="10" class="md"/><path class="ml"/><g class="mc"><circle cx="-3" cy="-3" r="2.4"/><circle cx="3.4" cy="1" r="1.7"/><circle cx="-1.5" cy="4.4" r="1.5"/><circle cx="2" cy="-5.2" r="1.1"/></g></svg>`;
+  b.append(o);
+}
+/* 방위각·고도 → 화면 자리. 집 중심에서 방위각 방향으로 뻗은 선 위: 고도 0°면 화면 가장자리, 높이 뜰수록 집 쪽으로(집 위로는 올라오지 않음) */
+function orbitPos(B) {
+  const w = B.clientWidth, h = B.clientHeight, k = Math.min(w / VIEW0.w, h / VIEW0.h), cx = (w - VIEW0.w * k) / 2 + (576 - VIEW0.x) * k, cy = (h - VIEW0.h * k) / 2 + (432 - VIEW0.y) * k;
+  const sq = (dx, dy, a, b) => Math.pow(Math.pow(Math.abs(dx) / a, 4) + Math.pow(Math.abs(dy) / b, 4), -0.25);
+  return (az, e) => {
+    const r = az * Math.PI / 180, dx = Math.sin(r), dy = -Math.cos(r), south = dy > 0;
+    const near = sq(dx, dy, 448 * k + 24, (south ? 313 : 271) * k + 20), far = Math.max(near, sq(dx, dy, w / 2 - 24, (south ? h - cy : cy) - 30));
+    const t = near + (far - near) * Math.exp(-Math.max(0, e) / 28);
+    return [cx + dx * t, cy + dy * t];
+  };
 }
 function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 2πp|·r) — 차는 달은 오른쪽이 밝음
   const r = 10, k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, wax = p < 0.5;
@@ -1389,7 +1403,7 @@ function paintShade(sun, mo, wx) {   // 집 외벽·나무 높이를 해(밤엔 
   const ms = LIT.ms, isN = HE.night(ms), b = sun.el > 0 ? sun : isN && mo.el > 0 ? mo : null, m = HE.m, HS = [128, Yp(168, m.wallHeight), 1024, 673];
   if (wx === 'snow') { g.fillStyle = 'rgba(244,248,252,.62)'; g.fillRect(0, 0, MW, MH); g.clearRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); }   // 눈 오는 날 마당은 하얗게
   if (!b) return;
-  const k = wx === 'rain' || wx === 'snow' ? .25 : wx === 'cloud' ? .5 : 1, A = (b === sun ? .34 : .30 * mo.f) * k * SM(0, 5, b.el); if (A < .004) return;
+  const k = wx === 'rain' || wx === 'snow' ? .25 : wx === 'cloud' ? .5 : 1, A = (b === sun ? .46 : .42 * mo.f) * k * SM(0, 5, b.el); if (A < .004) return;
   const v = HE.shadowVec(b), cap = ([x, y], h) => { let a = v[0] * h, c = v[1] * h; const n = Math.hypot(a, c); if (n > 1200) { a *= 1200 / n; c *= 1200 / n; } return [x + a, y + c]; };
   const t = document.createElement('canvas'); t.width = MW; t.height = MH; const q = t.getContext('2d'); q.fillStyle = q.strokeStyle = rgba(LIT.Lt.sh[0], 1);
   const H = [[128, 168], [1024, 168], [1024, 696], [128, 696]], C = H.map(p => cap(p, m.wallHeight));
@@ -1453,28 +1467,26 @@ function paintSun(now, wx) {
 /* 12/20 house3 — 오늘 해길(일출~일몰, 시각 눈금)과 달길(지금 떠 있는 동안)을 하늘 띠에 옅은 점선으로. 해·달 공은 그 위를 실제 방위·고도대로 간다.
    눈금: 매시 점, 9·12·15시 숫자, 양 끝 해 뜸·해 짐 시각. 날·하늘 높이·폭이 바뀔 때만 다시 그림(10분 간격 표본 ≈ 60점). */
 let ARC = '';
-function paintArc(s, X, Y, H, ms, cl) {
-  const W = s.clientWidth || 1, kst = new Date(ms + 9 * 3600e3), day = kst.toISOString().slice(0, 10), hr = Math.floor(ms / 1800e3), key = [day, H, W, hr].join('|');
-  const sv = s.querySelector('.arc'), tk = s.querySelector('.ticks'); if (!sv) return;
-  sv.style.opacity = tk.style.opacity = (1 - cl * 0.7).toFixed(2);
+function paintArc(o, P, W, H, ms, cl) {   // 오늘 해길(매시 점·9·12·15시·해 뜸/해 짐) + 지금 떠 있는 달길 + 동서남북
+  const day = new Date(ms + 9 * 3600e3).toISOString().slice(0, 10), key = [day, H, W, Math.floor(ms / 1800e3)].join('|'), sv = o.querySelector('.arc'), tk = o.querySelector('.ticks');
+  sv.style.opacity = tk.style.opacity = (1 - cl * 0.5).toFixed(2);
   if (ARC === key) return; ARC = key;
-  const P = (az, el) => [X(az) * W / 100, Y(el)], base = Date.parse(day + 'T00:00:00+09:00'), ev = WONJU.eventsCached(day);
+  const base = Date.parse(day + 'T00:00:00+09:00'), ev = WONJU.eventsCached(day), px = ([x, y]) => `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`;
   sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', W); sv.setAttribute('height', H);
   const line = pts => pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
   const sp = []; let html = '';
   if (ev[0] != null && ev[1] != null) {
-    for (let t = ev[0]; t <= ev[1] + 1; t += 600) { const { sun } = WONJU.sky(base + Math.min(t, ev[1]) * 1000); sp.push(P(sun.az, Math.max(0, sun.el))); }
-    for (let h = Math.ceil(ev[0] / 3600); h * 3600 < ev[1]; h++) { const { sun } = WONJU.sky(base + h * 3600e3), [x, y] = P(sun.az, sun.el), big = h % 3 === 0;
-      html += `<i class="tk${big ? ' b' : ''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${big ? `<b>${h}시</b>` : ''}</i>`; }
+    for (let t = ev[0]; t <= ev[1] + 599; t += 600) { const { sun } = WONJU.sky(base + Math.min(t, ev[1]) * 1000); sp.push(P(sun.az, Math.max(0, sun.el))); }
+    for (let h = Math.ceil(ev[0] / 3600); h * 3600 < ev[1]; h++) { const { sun } = WONJU.sky(base + h * 3600e3), big = h % 3 === 0; html += `<i class="tk${big ? ' b' : ''}" style="${px(P(sun.az, sun.el))}">${big ? `<b>${h}시</b>` : ''}</i>`; }
     const hm = sec => String(Math.floor(sec / 3600)).padStart(2, '0') + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0');
-    const [rx, ry] = sp[0], [sx, sy] = sp.at(-1);
-    html += `<i class="rs" style="left:${rx.toFixed(1)}px;top:${ry.toFixed(1)}px"><b>해 뜸 ${hm(ev[0])}</b></i><i class="rs w" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px"><b>해 짐 ${hm(ev[1])}</b></i>`;
+    html += `<i class="rs" style="${px(sp[0])}"><b>해 뜸 ${hm(ev[0])}</b></i><i class="rs w" style="${px(sp.at(-1))}"><b>해 짐 ${hm(ev[1])}</b></i>`;
   }
   const mp = []; for (let t = ms - 12 * 3600e3; t <= ms + 12 * 3600e3; t += 900e3) { const { moon } = WONJU.sky(t); mp.push(moon.el > 0 ? P(moon.az, moon.el) : null); }
   let seg = [], best = [], mid = 48; for (let i = 0; i <= mp.length; i++) { const q = mp[i]; if (q) seg.push([q, i]); else { if (seg.length && seg[0][1] <= mid + 8 && seg.at(-1)[1] >= mid - 8 && seg.length > best.length) best = seg; seg = []; } }   // 지금(±2시간) 떠 있는 동안의 달길
   sv.querySelector('.sp').setAttribute('d', sp.length > 1 ? line(sp) : '');
   sv.querySelector('.mp').setAttribute('d', best.length > 1 ? line(best.map(b => b[0])) : '');
-  html += [[90, '동'], [135, '남동'], [180, '남'], [225, '남서'], [270, '서']].map(([a, n]) => `<i class="dir" style="left:${(X(a) * W / 100).toFixed(1)}px;top:${(Y(0) + 16).toFixed(1)}px">${n}</i>`).join('');
+  const c = P(0, 0), e = P(90, 0), so = P(180, 0), we = P(270, 0);
+  html += [['북', c[0], Math.max(16, c[1] + 4)], ['동', W - 15, e[1]], ['남', so[0], so[1] + 14], ['서', 15, we[1]]].map(([n, x, y]) => `<i class="dir" style="${px([x, y])}">${n}</i>`).join('');
   tk.innerHTML = html;
 }
 // 바깥 풍경: 하늘(해 고도), 해·달(실제 방위·고도 — 화면 오른쪽 동, 가운데 남, 왼쪽 서), 별, 구름·비·눈, 창 칸에 비치는 하늘
@@ -1487,14 +1499,14 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
   s.style.setProperty('--skT', top); s.style.setProperty('--skH', hor);
   const X = a => 50 + Math.max(-1.15, Math.min(1.15, (180 - a) / 100)) * 42;   // 방위 → 화면 가로 %(남 180° 가운데)
   const H = Math.max(0, parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0);
-  // 12/20 house3 해·달 (가)안: 0°를 먼 산 능선 평균(지평선 44px 위)에 맞춤 — 전엔 땅에 맞춰 겨울 해(낮 최고 29°)가 산 뒤에 반쯤 숨었음
-  const Y = e => (H - 44) - (e >= 0 ? 1 - Math.exp(-e / 22) : e / 22) * Math.max(10, H - 44 - 14);   // 낮은 고도는 넓게, 높은 달은 위로 갈수록 좁게(꺾임 없이)
-  paintArc(s, X, Y, H, ms, cl);
-  const so = s.querySelector('.sun'), mn = s.querySelector('.moon');
-  so.style.left = X(sun.az) + '%'; so.style.top = Y(sun.el) + 'px'; so.style.opacity = sun.el > -2 ? (1 - cl * 0.85).toFixed(2) : '0';
-  so.style.background = sun.el < 8 ? 'radial-gradient(circle,#fff4d6 0 38%,#ffb35c 40%,#ff8a3d00 72%)' : 'radial-gradient(circle,#fffbe8 0 38%,#ffe38a 40%,#ffd56a00 72%)';
-  mn.style.left = X(mo.az) + '%'; mn.style.top = Y(mo.el) + 'px';
-  mn.style.opacity = mo.el > -1 ? ((sun.el > 0 ? 0.55 : 1) * (1 - cl * 0.8)).toFixed(2) : '0';
+  const o = $('#orbit'), P = orbitPos(B), so = o.querySelector('.sun'), mn = o.querySelector('.moon'), ha = o.querySelector('.halo'), mh = o.querySelector('.mhalo');
+  paintArc(o, P, B.clientWidth, B.clientHeight, ms, cl);
+  const at = (e, [x, y], op) => { e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; e.style.opacity = op.toFixed(2); };
+  const ps = P(sun.az, sun.el), pm = P(mo.az, mo.el), low = sun.el < 8;
+  at(so, ps, SM(-1.2, 0.4, sun.el) * (1 - cl * 0.75)); so.classList.toggle('low', low);
+  at(ha, ps, SM(-3, 3, sun.el) * (1 - cl) * (low ? 0.95 : 0.8)); ha.classList.toggle('low', low);   // 해 둘레 햇살 — 그 쪽 마당이 밝아짐
+  at(mn, pm, SM(-0.8, 0.5, mo.el) * (sun.el > 0 ? 0.5 : 1) * (1 - cl * 0.8));
+  at(mh, pm, SM(-0.8, 3, mo.el) * (sun.el > -4 ? 0 : 0.75) * mo.f * (1 - cl));
   mn.querySelector('.ml').setAttribute('d', moonPath(mo.p, mo.f));
   const g = s.querySelector('.glow');   // 해가 지평선 가까이 있을 때 그쪽 하늘이 달아오름
   g.style.left = X(sun.az) + '%'; g.style.opacity = (SM(-14, -4, sun.el) * SM(14, 2, sun.el) * (1 - cl * 0.7)).toFixed(2);
