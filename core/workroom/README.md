@@ -19,3 +19,4 @@
 - 빨강 셋: `norun` 지시 뒤 30분 실행 없음 · `late` 시한(req timeout_min·beat 2시간·B 선점 끝·채팅 2시간)+10분 넘김 · `nores` 끝났는데 결과 없음/못 함. 석스님 지시와 B 일감은 48시간, 동료 한 건은 6시간 뒤 '못 끝냄'(회색)으로 닫음. 지시 번호 없는 줄은 보이기만.
 - 화면 `workroom/flow.js`·`flow.css`(오른쪽 판 + 크게 보기). wr.js `renderSide`가 부른다.
 - 보기 `python3 core/workroom/track.py`, 시험 `python3 core/workroom/track.py selftest`. 자료 폴더 장부 `workroom-beats/flow-<날짜>.jsonl`, 허브 장부 `flow/<날짜>.jsonl`(merge=union).
+- **멈춤 스스로 풀기** `stall.py`(서버 `workroom-stall`, 10분마다, 모델 0): 일감 통로 60분 무결과 → 깨우기 파일, 30분 뒤에도 그대로면 일감 셋까지 API 실행기로(`req.sub`가 있는 동안 run.py·집 PC가 건너뜀 — 겹침 막기. 협의체·검토·교차·비교는 다른 회사 눈이 목적이라 안 넘김) · '결과 못 올림' 줄은 드라이브 지시함 [보고] 문서가 확인되면 끝으로, 없으면 전략실 편지. 시험 `stall.py selftest`.

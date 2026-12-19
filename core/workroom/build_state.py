@@ -223,7 +223,7 @@ def main():
 
     def one_task(f, r, rid, mid):
         title = (r.get('title') or rid).strip()
-        done_f = outs.get((rid, {'astra': 'gpt', 'gem': 'gemini'}[mid]))
+        done_f = outs.get((rid, {'astra': 'gpt', 'gem': 'gemini'}[mid])) or (outs.get((rid, 'claude')) if r.get('sub') else None)   # 통로 멈춤 때 클로드가 대신 낸 답(stall.py)
         t_req = t_of(f, r, rid)
         t_done = None
         if done_f:

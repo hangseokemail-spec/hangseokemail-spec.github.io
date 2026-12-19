@@ -784,6 +784,14 @@ def todo():
                     continue
             except ValueError:
                 print(req['id'], 'not_before 형식 틀림 — 그냥 돌림')
+        sub = req.get('sub') if isinstance(req.get('sub'), dict) else None   # 12/20 workroom-stall: 통로가 멈춘 동안 API 실행기에 넘긴 일감 — 시한까지, 또는 클로드 답이 왔으면 건너뜀
+        if sub:
+            try:
+                if glob.glob(os.path.join(OUT, glob.escape(req['id']) + '.claude.*')) or now() < parse_time(sub.get('until') or ''):
+                    print(req['id'], '통로 멈춤 때 API 실행기로 넘김 — 건너뜀')
+                    continue
+            except ValueError:
+                pass
         to = req.get('to', 'both')
         for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
             if who not in ('gpt', 'gemini', 'claude', 'api', 'grok', 'muse'):

@@ -15291,6 +15291,44 @@
    "skip_if_pre": true
   },
   {
+   "name": "workroom-stall",
+   "lane": "quick",
+   "skip_if_pre": true,
+   "priority": 5,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "4,14,24,34,44,54 * * * *"
+   ],
+   "late_ok_min": 8,
+   "skip_if": "python3 \"$RUNNER_HUB/core/workroom/stall.py\" idle --data /srv/seoks/state/radar-data --state \"$RUNNER_ROOT/state\" --hub \"$RUNNER_HUB\"",
+   "skip_on": [
+    "cron",
+    "after",
+    "queue"
+   ],
+   "log_skip": false,
+   "cmd": [
+    "python3 core/workroom/stall.py run --data /srv/seoks/state/radar-data --state \"$RUNNER_ROOT/state\" --hub ."
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "core/runner/kick/agent-tasks.txt",
+     "core/agents/tasks/req",
+     "core/b/inbox",
+     "core/signal/hq/inbox"
+    ],
+    "message": "작업실 멈춤 스스로 풀기 {kst_date} {kst_hm}(서버 workroom-stall)"
+   },
+   "where": "server",
+   "where_why": "작업실 상태·한 줄 보고·지시함 장부가 서버에만",
+   "mem_mb": 25,
+   "mem_src": "추정(JSON 읽기)",
+   "need_1201": "아니오",
+   "note": "2026-12-20 06:57 석스님 \"이런일 생기지 않게\" — ① 일감 통로가 60분 넘게 결과를 못 내면 깨우기 파일, 30분 뒤에도 그대로면 기다리는 일감 셋까지 API 실행기로(다른 회사 눈이 목적인 협의체·검토·교차, 아침 발행용은 넘기지 않음, 3시간에 한 번, 비용은 agent_exec 예산 안) ② '결과를 못 올림'으로 막힌 줄은 드라이브 지시함에 [보고]가 왔으면 끝으로, 없으면 전략실 편지 한 장. 모델 0. 시험 core/workroom/stall.py selftest"
+  },
+  {
    "name": "workroom-state",
    "lane": "quick",
    "priority": 6,
