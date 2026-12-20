@@ -30,7 +30,10 @@ PROJ = [  # 제목·id 낱말 → 프로젝트(탭) 이름. 위에서부터 먼�
     (r'브리프|brief|풍향|wind|turnpts', '석스 브리프'), (r'nova|노바', 'Nova'), (r'점선면', '점선면 개편'),
     (r'13f|guru|구루', '구루들의 생각'), (r'wealth|자산|포트|port', '자산관리사'), (r'rival|council|협의체|brain', '협의체'),
 ]
-KIND = [(r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce|편지|우편|우체국|수신기|신호 ?(줄|편지|통로|수신)|core/signal|일감 ?(넘|전달|줍|올리|보내)|넘겨|전달|인계|답장|회신|받은 ?편지|\bmail\b|letter|\binbox', 'post'),   # 12/19 방송실 → 우편함 (r'노래|음악|작곡|수노|suno|영상|쇼츠|music|video', 'media'), (r'학교|수업|평가|출제|생기부|세특|교무|학생|공문|법률', 'school'),
+MEDIA = r'노래|음악|음원|작곡|작사|가사|수노|suno|멜로디|bgm|배경 ?음악|효과음|영상|쇼츠|뮤비|비디오|렌더|render|ffmpeg|자막|편집본|촬영|film|video|music|movie'
+# 12/20 석스님 "영상을 만들면 음악·영상실로 가야 하는데 아무도 안 가" — media·school 줄이 앞줄 주석 안에 들어가 꺼져 있었다. 영상·음악 낱말을 맨 앞에서 본다
+KIND = [(MEDIA, 'media'), (r'학교|수업|평가|출제|생기부|세특|교무|학생|공문|법률', 'school'),
+        (r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce|편지|우편|우체국|수신기|신호 ?(줄|편지|통로|수신)|core/signal|일감 ?(넘|전달|줍|올리|보내)|넘겨|전달|인계|답장|회신|받은 ?편지|\bmail\b|letter|\binbox', 'post'),   # 12/19 방송실 → 우편함 (r'노래|음악|작곡|수노|suno|영상|쇼츠|music|video', 'media'), (r'학교|수업|평가|출제|생기부|세특|교무|학생|공문|법률', 'school'),
         (r'결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인', 'meet'),   # 12/19 동료 결과 모으기는 회의실(작업실 점검 ② ④)
         (r'조사|research|source|수집|gaps|빈칸|chain|customs|events|검색|search|찾|리포트|report|보고서|논문|읽|\bread(ing)?\b|점검|확인|비교|대조|진단|원인|살펴|알아보|조회|검증|실측|측정|감사|로그|\blogs?\b|audit|verify|check|inspect|diagnos', 'research'),   # 12/19 점검·확인류도 리서치실
         (r'code|코드|rv-|review|검토', 'code'),
@@ -42,7 +45,25 @@ def proj_of(s):
     for pat, name in PROJ:
         if re.search(pat, s, re.I):
             return name
-    return '그 밖의 일'
+    return None   # 12/20 석스님 "그밖의 일 이런식으로 쓰지마 .. 정확하게 뭐하는지" — 묶음 이름을 만들지 않음(화면이 할 일 글로 목표를 짓는다)
+
+
+def muse_title(hub, rid):
+    """뮤즈에게 보낸 일 번호(m-…) → 일감 파일의 '제목'(없으면 맨 윗줄) — 번호만 띄우면 무슨 일인지 모름(12/20 석스님)"""
+    try:
+        with open(os.path.join(hub, 'core', 'agents', 'muse', 'req', rid + '.md'), encoding='utf-8') as f:
+            head = f.read(2000).splitlines()
+        for ln in head:
+            m = re.match(r'-\s*제목\s*:\s*(.+)', ln)
+            if m:
+                h = next((x[2:].split(' — ')[0].strip() for x in head if x.startswith('# ')), '')
+                return (h + ' — ' if h and h not in m.group(1) else '') + m.group(1).strip()
+        for ln in head:
+            if ln.startswith('# '):
+                return ln[2:].strip()
+    except OSError:
+        pass
+    return '일 내용 없음(뮤즈 일감 ' + rid + ' 파일 없음)'
 
 
 def kind_of(s):
@@ -234,7 +255,7 @@ def main():
         if not latest or latest < since:
             return
         pname = proj_of(rid + ' ' + title)
-        p = projects.setdefault(pname, {'name': pname, 'steps': []})
+        p = projects.setdefault(pname or '동료 AI에게 맡긴 일감', {'name': pname or '동료 AI에게 맡긴 일감', 'steps': []})
         p['steps'].append({'t': ('못 함(실패) — ' if failed else '') + title, 's': 'done' if done_f else 'doing',   # 실패도 끝 칸(남은 일에 안 셈 — 아스트라 검토)
                            'who': mid, 'at': (latest or NOW).isoformat(timespec='minutes')})
         if not done_f:
@@ -359,8 +380,9 @@ def main():
         if NOW - mt > timedelta(hours=STUCK_DROP_H):   # 오래 묵은 무소식은 경고에서 내림
             pend = []
     if pend:
+        mtask = muse_title(hub, pend[-1])
         busy('muse', {'state': 'wait' if late else 'work', **({'why': '무소식', 'waiting_on': f'보낸 뒤 {SLOW_CHANNEL_H}시간 넘게 답 없음'} if late else {}),
-                      'kind': 'write', 'task': pend[-1], 'project': proj_of(pend[-1]),
+                      'kind': 'write', 'task': mtask + (' 외 %d건' % (len(pend) - 1) if len(pend) > 1 else ''), 'project': proj_of(pend[-1] + ' ' + mtask),
                       'since': mt.isoformat(timespec='minutes'), 'src': '뮤즈 통로 — 보낸 일', '_t': mt})
 
     # 5) 각자 남기는 한 줄(선택) — core/workroom/live/<id>.json
@@ -377,6 +399,8 @@ def main():
         rec = {k: d.get(k) for k in ('state', 'kind', 'task', 'project', 'repo', 'files', 'why', 'model', 'use', 'ask', 'asker', 'doing', 'result', 'goal') if d.get(k)}
         if isinstance(rec.get('files'), list):
             rec['files'] = [str(x)[:80] for x in rec['files'][:6]]
+        if not rec.get('task'):   # 12/20 석스님 "정확하게 뭐하는지 써" — 'doing'만 온 줄(beat.py doing을 start 없이)은 그 글이 할 일, 둘 다 없으면 비었다고 드러냄
+            rec['task'] = str(rec.get('doing') or '').strip()[:200] or '일 내용 없음 — 보고 줄에 할 일이 비어 옴'
         rec.update({'since': t.isoformat(timespec='minutes'), 'src': '직접 남긴 한 줄 live/' + base, '_t': t})
         if d.get('sid') or fsid:
             rec['sid'] = str(d.get('sid') or fsid)[-8:]
@@ -390,7 +414,8 @@ def main():
                                's': 'doing' if rec.get('state') in ('work', 'meet') and not quiet else 'done', 'who': mid,
                                'at': t.isoformat(timespec='minutes'), **({'goal': rec['goal']} if rec.get('goal') else {})})
         for s in d.get('steps') or []:   # 프로젝트 남은 일 목록을 통째로 주는 구성원(대장)
-            p = projects.setdefault(s.get('project') or rec.get('project') or '그 밖의 일', {'name': s.get('project') or rec.get('project'), 'steps': []})
+            pn = s.get('project') or rec.get('project') or (s.get('t') or '일 내용 없음')[:24]
+            p = projects.setdefault(pn, {'name': pn, 'steps': []})
             p['steps'].append({'t': s.get('t', ''), 's': s.get('s', 'todo'), 'who': s.get('who', mid)})
 
     for mid, ws in livew.items():

@@ -329,7 +329,9 @@ BEAT_ALIAS = {'broadcast': 'post'}   # 옛 보고의 방송실 → 우편함
 BEAT_BAD = re.compile(r'(sk-[A-Za-z0-9_-]{8,}|github_pat_\w+|ghp_\w+|AKIA[0-9A-Z]{12,}|(?:password|passwd|비밀번호)\s*[:=]\s*\S+)', re.I)
 # 12/19 석스님 "방송실은 갈 일이 없어 보이는데, 우편함으로" — 편지·신호·일감 넘김·인계·공지·답장은 우편함(post, 옛 broadcast)
 BEAT_POST = r'전체 ?계정|모든 ?계정|전 ?계정|전체 ?공지|공지|공통 ?(규칙|원칙)|전체 ?(전달|알림)|모두에게|방송|브로드캐스트|broadcast|announce|편지|우편|우체국|수신기|신호 ?(줄|편지|통로|수신)|core/signal|일감 ?(넘|전달|줍|올리|보내)|넘겨|전달|인계|답장|회신|받은 ?편지|\bmail\b|letter|\binbox'
-BEAT_GUESS = [(BEAT_POST, 'post'),
+BEAT_MEDIA = r'노래|음악|음원|작곡|작사|가사|수노|suno|곡 |멜로디|bgm|배경 ?음악|효과음|영상|쇼츠|뮤비|비디오|렌더|render|ffmpeg|자막|편집본|촬영|film|video|music|movie'
+# 12/20 석스님 "영상을 만들면 음악·영상실로 가야 하는데 아무도 안 가" — 영상·음악 일은 편지·회의 낱말보다 먼저 본다
+BEAT_GUESS = [(BEAT_MEDIA, 'media'), (BEAT_POST, 'post'),
               # 12/19 석스님 "대장실은 혼자 결정할 때만, 여럿이면 회의실" — 동료 결과 모으기(줍기·취합·종합)는 회의실(작업실 점검 ② ④)
               (r'결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|수합|동료 ?결과|결과 ?종합|교차 ?확인', 'meet'),
               (r'노래|음악|작곡|작사|수노|suno|곡 |멜로디|bgm|효과음|영상|쇼츠|뮤비|비디오|video|music', 'media'),
@@ -574,7 +576,7 @@ def _limit_fix(rows, nowt):
 def _commit_beats(nowt):
     """차선책: 세션이 보고를 못 해도 허브에 커밋을 올리면 '일하는 중'으로 본다(12/18 석스님 "누락되지 않도록").
     Claude-Session 꼬리가 달린 최근 25분 커밋만. 제목이 'B '로 시작하면 계정 B(cb), 아니면 계정 A(ca).
-    프로젝트는 제목 ':' 앞 낱말(없으면 '커밋'). 1분 캐시."""
+    프로젝트는 제목 ':' 앞 낱말(없으면 비움 — 화면이 커밋 제목으로 목표를 지음). 1분 캐시."""
     import subprocess
     import time
     if time.time() - _cm_cache['t'] < 60:
@@ -604,7 +606,7 @@ def _commit_beats(nowt):
         if re.search(r'잡을 일감 없음|^선점', subj):   # 실행기가 쉬는 회차·선점 표시는 일로 보지 않음(아래 B 실행기 칸에서 따로)
             continue
         who = _acct(full, subj)
-        proj = re.sub(r'^B\s+', '', subj.split(':', 1)[0].strip())[:40] if ':' in subj[:40] else '커밋'
+        proj = re.sub(r'^B\s+', '', subj.split(':', 1)[0].strip())[:40] if ':' in subj[:40] else ''
         t = datetime.fromtimestamp(int(f[0]), KST)
         mm = re.search(r'Co-Authored-By:\s*Claude\s+(\w+)\s+([\d.]+)', f[2])
         rows.append({'who': who, 'step': 'doing', 'state': 'work', 'task': subj[:80], 'project': proj, 'sid': sid, 'model': _model(' '.join(mm.groups())) if mm else '',

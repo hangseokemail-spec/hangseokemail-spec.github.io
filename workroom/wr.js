@@ -163,6 +163,7 @@ function sitExtra(c, side) {   // 지금 끼울 딴짓 그림 번호(-s), 없으
 const sheetUrl = (m, n) => n === 8 ? `img/ch/${m.sprite}-s.webp` : n === 7 ? `img/ch/${m.sprite}-m.webp` : n === 6 ? `img/ch/${m.sprite}-d.webp` : n === 5 ? `img/ch/${m.sprite}-i.webp` : n === 4 ? `img/ch/${m.sprite}-w.webp` : n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
 const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
+const MEDIA_RE = /노래|음악|음원|작곡|작사|가사|수노|suno|멜로디|bgm|배경 ?음악|효과음|영상|쇼츠|뮤비|비디오|렌더|render|ffmpeg|자막|촬영|\bfilm\b|video|music|movie/i;
 const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
 function poseOf(c, st) {   // 일의 종류·상태 → 동작
   const s = st.state || 'off', t = String(st.task || '');
@@ -173,6 +174,7 @@ function poseOf(c, st) {   // 일의 종류·상태 → 동작
   if (s === 'rest') return /^방금 끝냄|^끝냄/.test(t) && (!st.since || Date.now() - new Date(st.since) < 15 * 60000) ? 'joy' : 'idle';
   if (s !== 'work') return 'idle';
   if (REVIEW.test(t)) return 'check';
+  if (st.kind !== 'media' && MEDIA_RE.test(t + ' ' + (st.project || ''))) return /노래|음악|음원|작곡|작사|가사|수노|suno|멜로디|bgm|효과음|music/i.test(t) ? 'sing' : 'film';
   if (st.kind === 'media') return /영상|쇼츠|촬영|뮤비|video|film/i.test(t) ? 'film' : 'sing';
   if (st.kind === 'post' || st.kind === 'broadcast') return /전달|넘김|배달|보냄|보내/.test(t) ? 'papers' : 'check';   // 우편실: 분류대에서 편지 가려 읽기(12/19 — 상자 나르기는 배달원)
   if (st.kind === 'school') return /채점|평가|시험|출제|생기부|세특|성적/.test(t) ? 'grade' : 'teach';
@@ -462,6 +464,8 @@ const GATHER = /결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|�
 function roomOf0(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
+  // 12/20 석스님 "영상을 만들면 음악·영상실로 가야 하는데 아무도 안 가" — 보고 종류가 코드·조사로 와도 영상·음악 일이면 음악·영상실
+  if (s === 'work' && MEDIA_RE.test((st.task || '') + ' ' + (st.project || ''))) return 'media';
   if (s === 'work' && GATHER.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 동료 결과 모으기(줍기·취합)는 여럿 일 — 회의실(12/19 점검 ② ④)
   if (s === 'work' && /협의체/.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 12/19 점검 ④: 일하는 중이라도 협의체는 회의실
   if (s === 'work' && /찾기|리포트 ?읽|조사/.test(st.task || '')) return 'research';   // 찾기·리포트 읽기·조사는 리서치실
@@ -952,7 +956,7 @@ let GOALS = null, BOARD = { chips: [], of: {} }; const GMEM = {};
 // → 윗줄과 이름표가 같은 목표판(goals.js board()) 하나를 함께 그린다. 여기서 도형을 따로 고르지 않는다
 function syncGoals(force) {
   const src = data?.goals?.length ? data.goals : GOALS; if (!src || !window.GOALBOOK) return;   // 서버 상태에 실려 온 목표가 먼저(배포를 안 기다림), 없으면 goals.json
-  const W = [], S = st => ({ state: st.state, project: st.project, task: st.task, why: st.why, goal: st.goal });
+  const W = [], S = st => ({ state: st.state, project: st.project, task: st.task, why: st.why, goal: st.goal, src: st.src });
   for (const [id, c] of Object.entries(chars)) if (!c.dying) W.push({ key: id, ...S(c.st || {}) });
   for (const p of data?.projects || []) for (const x of p.steps || []) if (x.s !== 'todo') W.push({ state: 'work', project: p.name, task: x.t, goal: x.goal, at: Date.parse(x.at), done: x.s === 'done' });
   BOARD = GOALBOOK.board(src, W, GMEM);

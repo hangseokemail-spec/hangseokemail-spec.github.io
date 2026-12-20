@@ -90,6 +90,7 @@ def main():
     if a.phase == 'doing':
         rec.update({k: old[k] for k in ('task', 'project', 'kind', 'ask', 'repo', 'files') if old.get(k)})
         rec['doing'] = a.text[:600]
+        rec.setdefault('task', a.text[:200])   # start 없이 doing만 보내도 화면에 할 일이 비지 않게(12/20 '그 밖의 일' 지적)
     else:
         rec['task'] = ('끝냄 — ' if a.phase == 'done' else '') + a.text[:200]
         if a.phase == 'done':
