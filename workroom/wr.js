@@ -663,7 +663,7 @@ function syncClones(instant) {
   for (const c of REAL()) {
     c.more = 0;
     if ((c.st.state || 'off') === 'off' && !c.st.away) continue;   // 12/20: 쉬다 빠진 본체(away)의 동시 일은 분신으로 그대로   // 12/19 점검 ④: 본체가 쉬어도 살아 있는 동시 일은 따로 봄(각 줄 fresh로 만료)
-    const L = (c.st.also || []).filter(a => a.why !== '통로 멈춤' && !['rest', 'sleep', 'off', 'done'].includes(a.state));   // 통로 멈춤은 '외 n건'으로, 끝난·쉬는 줄은 일로 되살리지 않음
+    const L = liveList(c.st);   // 12/20 아스트라: 소식 끊긴 줄을 먼저 거른 뒤 6개로 자름 · 시작 순 고정   // 통로 멈춤은 '외 n건'으로, 끝난·쉬는 줄은 일로 되살리지 않음
     c.more = Math.max(0, L.length - 6);   // 6건 넘는 동시 일은 분신 대신 카드에 '그 밖에 동시 N건'
     L.slice(0, 6).forEach(a => {
       const cid = c.m.id + '~' + (a.sid || JSON.stringify([a.project || '', a.task || '', a.since || '']));   // 세션 id 우선 — 같은 프로젝트·같은 앞글자 일이 서로 덮지 않게
@@ -1092,7 +1092,10 @@ function fresh(st) {
 /* 12/20 석스님 "네온2·3이 일하고 있으면 네온이 앉아 있는걸로 나오면 이상하잖아 … 그 회사 상품은 대기실에서 사라지게":
    본체 줄이 쉼·끝인데 같은 계정의 동시 일(also)이 살아 있으면 본체는 쉬는 자리에서 빠지고(away) 분신만 남는다(아래 awayIdle). */
 const IDLE = ['rest', 'sleep', 'done'];
-const liveAlso = a => a && a.why !== '통로 멈춤' && !['rest', 'sleep', 'off', 'done'].includes(a.state);
+const asSt = a => ({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, sid: a.sid || '', project: a.project || '', goal: a.goal || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '' });
+const liveAlso = a => a && a.why !== '통로 멈춤' && !['rest', 'sleep', 'off', 'done'].includes(a.state) && fresh(asSt(a)).state !== 'rest';   // 12/20 아스트라: 소식 끊긴 동시 일은 '일함'으로 세지 않음
+const liveList = st => (st.also || []).filter(liveAlso).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')) || String(a.sid || '').localeCompare(String(b.sid || '')));   // 시작 순 — 들어오는 순서가 바뀌어도 번호가 안 바뀜
+const limSleep = st => st.state === 'sleep' && !!st.limit;   // 한도 잠(일감 시한 limit 분과 헷갈리지 않게 잠일 때만)
 /* 12/20 석스님 "듀엣 같은 경우도 클로드 b잖아 … 오퍼스 b가 열일하고 있으면 대기실에서 빠져야지":
    같은 계정·같은 회사(명부 pool — B 듀엣=클로드 B)에서 누구든(본체·분신) 일하면, 그 묶음의 쉬는 캐릭터는 자리에서 빠져 안 보인다.
    한도 잠(limit)은 그대로 수면실. */
@@ -1102,19 +1105,20 @@ function awayIdle(S) {
   const busy = new Set();
   for (const id in S) {
     const st = S[id]; if (!st) continue;
-    if (BUSY.includes(st.state) || (st.also || []).some(liveAlso)) busy.add(POOLOF(id));
+    if (BUSY.includes(st.state) || liveList(st).length) busy.add(POOLOF(id));
   }
   for (const id in S) {
     const st = S[id];
-    if (!st || !IDLE.includes(st.state) || st.limit || !busy.has(POOLOF(id))) continue;
-    const who = Object.keys(S).filter(o => o !== id && POOLOF(o) === POOLOF(id) && (BUSY.includes(S[o].state) || (S[o].also || []).some(liveAlso))).map(o => chars[o]?.m.name).filter(Boolean);
+    if (!st || !(IDLE.includes(st.state) || (st.state === 'off' && liveList(st).length)) || limSleep(st) || !busy.has(POOLOF(id))) continue;   // 본체가 off여도 동시 일이 살아 있으면 분신은 그림
+    const who = Object.keys(S).filter(o => o !== id && POOLOF(o) === POOLOF(id) && (BUSY.includes(S[o].state) || liveList(S[o]).length)).map(o => chars[o]?.m.name).filter(Boolean);
     S[id] = { ...st, state: 'off', away: true, task: '같은 계정' + (who.length ? '(' + who.join('·') + ')' : '') + '이 다른 방에서 일하는 중 — 쉬는 자리에서 빠짐', src: (st.src ? st.src + ' · ' : '') + '같은 계정 묶음 규칙' };
   }
 }
 function applyData(d, instant) {
   if (d.members?.lead) {   // 대장 듀엣 = 클로드 A(같은 계정) — 옛 상태 파일도 한 캐릭터로
     const L = d.members.lead, C = d.members.ca; delete d.members.lead;
-    if (!C || (!['work', 'meet'].includes(C.state) && ['work', 'meet'].includes(L.state))) d.members.ca = L;
+    if (!C || (!['work', 'meet'].includes(C.state) && ['work', 'meet'].includes(L.state))) d.members.ca = { ...L, also: [...(L.also || []), ...(C?.also || [])] };
+    else if (L.also?.length) C.also = [...(C.also || []), ...L.also];   // 12/20 아스트라: 버리는 쪽 동시 일도 남김
   }
   for (const e of d.events || []) if (e.who === 'lead') e.who = 'ca';
   unbreak(d);
@@ -1229,7 +1233,7 @@ function nextSprite() {
 }
 function addMember(j, arrive) {
   if (chars[j.id]) return chars[j.id];
-  const m = { id: j.id, name: j.name, acct: j.acct || '새 계정', sprite: j.sprite || 'new_mint', hue: j.hue || 0, tier: j.tier || '시간', home: j.room || 'research', wake: j.wake || '' };
+  const m = { id: j.id, name: j.name, acct: j.acct || '새 계정', sprite: j.sprite || 'new_mint', hue: j.hue || 0, tier: j.tier || '시간', home: j.room || 'research', wake: j.wake || '', pool: j.pool || '' };
   roster.push(m);
   const c = makeChar(m);
   if (arrive) {

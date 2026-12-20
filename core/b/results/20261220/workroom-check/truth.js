@@ -11,7 +11,7 @@ const OK = { dev: ['type', 'think', 'check', 'read', 'talk', 'teach', 'grade'], 
   for (const [who, r] of Object.entries(bc)) {
     const room = RK[r.room] || 'lounge', st = r.state === 'work' || r.state === 'meet' ? r.state : r.state;
     mem[who] = { state: st, kind: KIND[room] || 'rest', task: (r.project || '일') + ' 진행', project: r.project || '', since: now, last: now, sid: who + 'main' };
-    const liveA = (r.also || []).filter(a => !['rest', 'sleep', 'off', 'done'].includes(a.state));
+    const liveA = (r.also || []).map((a, i) => ({ ...a, sid: who + 's' + i })).filter(a => !['rest', 'sleep', 'off', 'done'].includes(a.state)).sort((x, y) => x.sid.localeCompare(y.sid));   // 화면과 같은 순서(시작 시각 같으면 세션 id 순)
     if (['work', 'meet', 'wait', 'sleep'].includes(st)) expect.push({ who, room, main: true });
     if (r.also) { mem[who].also = r.also.map((a, i) => ({ sid: who + 's' + i, state: a.state, kind: KIND[RK[a.room]] || 'code', task: (a.project || '일') + ' ' + i, project: a.project || '', since: now, last: now }));
       liveA.slice(0, 6).forEach(a => expect.push({ who, room: RK[a.room] || 'dev', clone: true })); }

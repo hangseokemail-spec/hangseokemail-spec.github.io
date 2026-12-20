@@ -11,7 +11,8 @@ for (const id of ['northPath', 'eastPath', 'deck']) for (const r of G.footprints
 assert(G.PLANTS.every(p => p.kind === 'bed'), '나무·떨기나무가 남아 있음');
 assert(Object.values(G.CROPS).every(c => c.fcs && c.fcs.length >= 3), '꽃마다 여러 색');
 const on = d => G.at(d).map(({ p, s }) => [p.id, s]);
-const want = { '2026-12-20': ['kale'], '2027-01-20': ['kale'], '2027-04-18': ['pansy', 'tulip'], '2027-04-05': ['daffodil'], '2027-07-25': ['petunia', 'zinnia', 'marigold'], '2027-09-25': ['cosmos'], '2027-10-15': ['mum', 'chrys'] };
+const want = { '2026-12-20': ['kale'], '2027-01-10': ['kale'], '2027-04-25': ['pansy', 'tulip'], '2027-04-15': ['daffodil'], '2027-07-25': ['petunia', 'zinnia', 'marigold'], '2027-09-25': ['cosmos'], '2027-10-15': ['mum'] };
+assert(on('2027-02-15').every(([, s]) => s.fl < .02), '원주 2월 한겨울엔 노지 꽃 없음(네온 검토)');
 for (const [d, ids] of Object.entries(want)) { const L = on(d), shown = new Set(L.filter(([, s]) => s.fl > .5).map(([id]) => id));
   for (const id of ids) assert(shown.has(id), d + ' ' + id + ' 안 핌');
 }
