@@ -15866,12 +15866,12 @@
    "name": "seokonomy-judge",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
-   "priority": 5,
+   "priority": 8,
    "cron": [
     "5 11 * * 6",
     "30 15 * * 6"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 240,
    "cmd": [
     "S=$(TZ=Asia/Seoul date +%F); if [ \"${RUNNER_SLOT%%:*}\" -lt 13 ]; then python3 core/seokonomy/tools/judge_v3.py ask core/seokonomy/hold/$S/seokonomy.json --sat $S; else python3 core/seokonomy/tools/judge_v3.py read --sat $S || true; fi"
    ],
@@ -15887,7 +15887,8 @@
    "where": "server",
    "mem_mb": 40,
    "mem_src": "추정(표준 라이브러리 — gate_v3 한 번 + 지시문 만들기)",
-   "note": "석코노미 v3 채점 안티그래비티 자리(12/13 15:06 석스님 '채점은 페이블, 안티그래비티가 같이 하자.. 안 되면 제미나이'): 토 11:05 judge_v3.py ask(to gemini — agy 먼저, 안 되면 제미나이 API) · 15:30 read → check/judge-agy-<토>.json. 페이블 자리는 토 1차 세션 하위 에이전트, 합치기는 judge_v3.py combine(둘 다 80↑ pass)."
+   "note": "석코노미 v3 채점 안티그래비티 자리(12/13 15:06 석스님 '채점은 페이블, 안티그래비티가 같이 하자.. 안 되면 제미나이'): 토 11:05 judge_v3.py ask(to gemini — agy 먼저, 안 되면 제미나이 API) · 15:30 read → check/judge-agy-<토>.json. 페이블 자리는 토 1차 세션 하위 에이전트, 합치기는 judge_v3.py combine(둘 다 80↑ pass).",
+   "fix_1220": "2026-12-20 API 실행기(a-takeover 서버확인 4): 12/19 11:05 ask 칸이 기록 없이 사라짐(그날 이 작업은 15:30 read 한 번만 — 자리 다툼에 late_ok_min 60을 넘김) → 일감이 안 만들어져 15:30 '판정 결과 아직 없음', 05:09 합치기는 페이블 한 자리(82 pass)만. 일감 기록 에러 아님. late_ok_min 240(15:30 read 전엔 줍게)·우선 8"
   },
   {
    "name": "src-ledger",
