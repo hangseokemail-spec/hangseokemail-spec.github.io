@@ -1,0 +1,19 @@
+{
+ "id": "20261220-gpt-실행기정시칸",
+ "to": [
+  "gpt",
+  "gemini"
+ ],
+ "rules": "review",
+ "kind": "code",
+ "job": "code_review",
+ "want": "json",
+ "timeout_min": 30,
+ "title": "실행기 정시 칸 사라짐 고침 검토 — 신선도 대행",
+ "use": "클로드 결과물 검토 — 최종 판단은 클로드",
+ "files": [
+  "core/runner/runner.py",
+  "core/runner/jobs.json"
+ ],
+ "prompt": "서버 실행기 core/runner/runner.py에서 cron 정시 칸이 기록 없이 사라지는 문제를 고친 변경을 검토하라. 관찰: 하루 한 번 작업 wealth-beta(07:35)·wealth-ports-track(08:05 화~토)·wealth-turn(07:55 화~토)의 칸이 12/17~20 여러 번 실행 기록(실패 포함)에 아예 없음. 같은 시간 다른 작업은 돌았음. 내 판단: tick()의 cands 정렬 키 둘째 열이 cron=1·감시/뒤잇기/줄세움=0이라 자리를 다른 작업이 계속 잡으면 밀리고, due()는 late_ok_min(기본 90분, turn은 20분) 창 안에서만 last_slot()을 찾으니 창이 지나면 칸이 사라진다. wealth-beta는 mem_mb 100이라 작은 자리(light_mb 100 미만)에도 못 들어감. 고침(jobs.json만, 39b8e70): wealth-beta late_ok_min 720·starve_min 1500·mem_mb 90 / wealth-turn late_ok_min 720·starve_min 1500·mem_mb 90(실측 rss 33~40MB) / wealth-ports-track late_ok_min 600·starve_min 1500 / seokonomy-pool late_ok_min 600. 볼 것: ① 원인 판단이 맞나, 다른 원인(due()의 pending이 not_before·gap·max_per_day로 cron 검사 전에 return None 하는 길, after 뒤잇기, kick 해시 등)이 더 그럴듯하면 근거 줄과 함께 ② 이 고침의 부작용(같은 칸 두 번, 밤늦게 도는 것, 작은 자리 메모리) ③ 실행기 코드에서 칸이 사라질 때 기록 한 줄(missed)을 남기는 가장 작은 고침. 첨부 파일을 읽고 판단. 출력 JSON: {\"summary\":\"한두 문장\",\"items\":[{\"where\":\"파일·줄\",\"issue\":\"\",\"suggest\":\"\",\"severity\":\"high|mid|low\",\"confidence\":0-100}]}"
+}
