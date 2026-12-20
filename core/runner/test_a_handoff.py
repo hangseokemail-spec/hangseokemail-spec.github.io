@@ -32,6 +32,7 @@ assert H.plan(d, t('2026-12-14T08:00')) == []; ok += 1
 # 3) 12/14 08:16 표시(until 20:00) → 새벽 세 몫 모두, '할 때: 바로'
 d = hub('2026-12-14T20:00+09:00')
 names = H.run(d, t('2026-12-14T08:16'), say=lambda *a: None)
+assert '20261214-0803-A한도-duet-check.md' in names; names = [n for n in names if 'duet-check' not in n]  # 12/20 듀엣 점검 몫은 따로
 assert names == ['20261214-0435-A한도-grok.md', '20261214-0450-A한도-digest.md', '20261214-0547-A한도-research.md'], names; ok += 1
 txt = open(os.path.join(d, 'core', 'b', 'inbox', names[2]), encoding='utf-8').read()
 assert '- 할 때: 바로' in txt and '20261214.html' in txt and '- 급함: 즉시' in txt; ok += 1
@@ -51,9 +52,12 @@ assert '- 할 때: 바로' in txt; ok += 1
 d = hub('2026-12-15T20:00+09:00')
 lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
 json.dump({'until': '2026-12-15 20:00 KST', 'since': '2026-12-15T05:00+09:00'}, open(lp, 'w'))
-assert [n for n, _, _ in H.plan(d, t('2026-12-15T15:00'))] == ['20261215-0547-A한도-research.md', '20261215-0540-A한도-brief-front.md',
+assert set(n for n, _, _ in H.plan(d, t('2026-12-15T15:00')) if 'duet-check' not in n) == {'20261215-0547-A한도-research.md', '20261215-0540-A한도-brief-front.md',
     '20261215-0657-A한도-brief-judge.md', '20261215-0805-A한도-brief-fix.md', '20261215-1217-A한도-order-exec.md',
-    '20261215-0937-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md'], H.plan(d, t('2026-12-15T15:00')); ok += 1
+    '20261215-0937-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md',
+    # 12/20 더한 몫(화요일 05:00 뒤 ~ 15:00)
+    '20261215-0556-A한도-hyunhwang-comment.md', '20261215-0713-A한도-picker-sector.md', '20261215-0747-A한도-freshness.md',
+    '20261215-1023-A한도-radar-all.md', '20261215-1023-A한도-newmodel.md'}, H.plan(d, t('2026-12-15T15:00')); ok += 1
 # 5-2) Z 꼴·못 읽는 until 경고
 assert H.parse_t('2026-12-15T05:00Z').astimezone(KST).hour == 14; ok += 1
 json.dump({'until': '내일 저녁'}, open(lp, 'w'))
@@ -72,5 +76,41 @@ assert H.plan(d, t('2026-12-14T08:16')) == []; ok += 1  # 12/14는 월(0) — da
 # 8) 월요일(12/14)엔 브리프 몫(화~토) 없음, 여러 시각 몫은 시각마다 한 장(12/14 A인계 ④-1)
 d = hub('2026-12-15T20:00+09:00')
 ns = [n for n, _, _ in H.plan(d, t('2026-12-14T22:00'))]
-assert not any('brief' in n for n in ns) and '20261214-1843-A한도-vooy-take.md' in ns and '20261214-2043-A한도-vooy-take.md' in ns and '20261214-2117-A한도-order-exec.md' in ns, ns; ok += 1
+# 12/20: 카드 받기(vooy-take)는 A 예약이 화~토만 돌아 월요일엔 안 넘김, 저녁 소화 18:50·레이더 22:53은 넘김
+assert not any('brief' in n or 'vooy-take' in n for n in ns) and '20261214-2117-A한도-order-exec.md' in ns and '20261214-1850-A한도-digest.md' in ns, ns; ok += 1
+d = hub('2026-12-16T20:00+09:00')
+ns = [n for n, _, _ in H.plan(d, t('2026-12-15T23:00'))]
+assert '20261215-1843-A한도-vooy-take.md' in ns and '20261215-2043-A한도-vooy-take.md' in ns and '20261215-2253-A한도-radar-top50.md' in ns, ns; ok += 1
+# 9) 자동 표시(12/20) — 맥박 파일이 없으면 안 함
+d = hub('')
+pp = os.path.join(d, 'core', 'a', 'pulse.json')
+assert H.auto_check(d, t('2026-12-19T10:00')) is None; ok += 1
+# 토 10:00, 맥박 09:30 → 안 함 / 맥박 07:30 → 켬(until 월 20:00, since 07:30)
+json.dump({'at': '2026-12-19T09:30+09:00'}, open(pp, 'w'))
+assert H.auto_check(d, t('2026-12-19T10:00')) is None; ok += 1
+json.dump({'at': '2026-12-19T07:30+09:00'}, open(pp, 'w'))
+r = H.auto_check(d, t('2026-12-19T10:00'))
+assert r and r[0] == 'set' and r[1] == t('2026-12-21T20:00') and r[2] == t('2026-12-19T07:30'), r; ok += 1
+# 창 밖(목요일)은 맥박이 오래돼도 안 함
+assert H.auto_check(d, t('2026-12-17T10:00')) is None; ok += 1
+# 창이 막 열린 토 00:30 — 지난주 맥박(월 19:00)으로 바로 켜지지 않음, 02:20엔 켬(창 시작 기준 130분)
+json.dump({'at': '2026-12-14T19:00+09:00'}, open(pp, 'w'))
+assert H.auto_check(d, t('2026-12-19T00:30')) is None; ok += 1
+r = H.auto_check(d, t('2026-12-19T02:20'))
+assert r and r[0] == 'set' and r[2] == t('2026-12-19T00:00'), r; ok += 1
+# run이 표시를 쓰고 같은 회차에 지난 몫을 넘김(since 뒤만)
+w = H.run(d, t('2026-12-19T08:00'), say=lambda *a: None)
+lim = json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json'), encoding='utf-8'))
+assert lim['set_by'] == 'auto' and lim['until'].startswith('2026-12-21T20:00') and '20261219-0435-A한도-grok.md' in w and '20261219-0737-A한도-crit-weekly-1.md' in w and not any('seokonomy' in n for n in w), (lim, w); ok += 1
+# 맥박이 다시 오면 자동 표시만 지움, 손 표시는 그대로
+json.dump({'at': '2026-12-19T09:00+09:00'}, open(pp, 'w'))
+r = H.auto_check(d, t('2026-12-19T09:05'))
+assert r and r[0] == 'clear', r; ok += 1
+H.auto(d, t('2026-12-19T09:05'), say=lambda *a: None)
+assert H.limit_until(d, t('2026-12-19T09:06')) is None; ok += 1
+H.write_limit(d, t('2026-12-21T20:00'), None, '손', '전략실', t('2026-12-19T09:10'))
+json.dump({'at': '2026-12-19T09:30+09:00'}, open(pp, 'w'))
+assert H.auto_check(d, t('2026-12-19T09:40')) is None and H.limit_until(d, t('2026-12-19T09:40')); ok += 1
+# 월 20:00 지나면 저절로 꺼짐(A 복귀)
+assert H.limit_until(d, t('2026-12-21T20:01')) is None and H.plan(d, t('2026-12-21T21:00')) == []; ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

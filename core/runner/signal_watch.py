@@ -595,7 +595,7 @@ def idle():
         sys.exit(1)
     try:
         import a_handoff
-        if a_handoff.plan(hub, now):
+        if a_handoff.plan(hub, now) or a_handoff.auto_check(hub, now):  # 12/20 자동 표시(A 맥박 끊김·다시 옴)도 깨움
             sys.exit(1)
     except SystemExit:
         raise

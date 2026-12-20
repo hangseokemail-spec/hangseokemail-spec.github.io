@@ -1,5 +1,5 @@
 {
-  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능.",
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검).",
   "jobs": [
     {
       "id": "grok",
@@ -15,12 +15,24 @@
     {
       "id": "digest",
       "name": "석스 브리프 ① 소화(am)",
-      "at": "04:50",
+      "at": [
+        "04:50",
+        "18:50"
+      ],
       "model": "judge",
       "result": "core/brief/RUN-digest.md가 정한 자리 + 요약 core/b/results/<날짜>/A한도-digest.md",
       "todo": [
         "먼저 `python3 core/brief/tools/today.py --slot digest` — none이면 '할 일 없음'으로 닫는다.",
-        "am이면 `claim.py take brief-digest-<date>-am`(<date>는 RUN-digest.md·today.py가 쓰는 꼴 그대로)을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다."
+        "am이면 `claim.py take brief-digest-<date>-am`(<date>는 RUN-digest.md·today.py가 쓰는 꼴 그대로)을 먼저 걸고 core/brief/RUN-digest.md 1절 그대로. 마감(05:38)이 지났으면 그래도 하고 결과 편지에 늦음을 적는다.",
+        "18:50 저녁 회차면 slot pm으로 같은 절차(RUN-digest.md). 원본 지시문 사본은 seoks-ledger command/a-routines/digest.md."
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
       ]
     },
     {
@@ -110,6 +122,13 @@
       "result": "리서치카드 시트 + 요약 core/b/results/<날짜>/A한도-vooy-take-<시각>.md",
       "todo": [
         "계정 A 예약 「Vooy 리포트 카드 받기」(trig_01KotVEhCDoMrmxFRT23pYCQ) 지시와 같게 — Vooy 결과를 숫자 검증 뒤 리서치카드 시트로. 이미 받았으면 건너뜀(20:43은 18:43에 못 받은 몫만)."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
       ]
     },
     {
@@ -140,6 +159,354 @@
       "todo": [
         "계정 A 예약 「지휘 결과 줍기」(trig_01AkR98HZjKHNBAFb11G7rmz)와 같게 — seoks-ledger(add_repo push)의 `command/tools/pickup.py`로 지메일 [지휘:<이름>] 답을 outbox/로. 4시간마다 한 번이라 그 사이 몫을 한꺼번에.",
         "지메일 연결이 없으면 '연결 없음'으로 닫는다. 내용은 허브로 옮기지 않는다."
+      ]
+    },
+    {
+      "id": "crit-weekly-1",
+      "name": "금융 기준 주간 회의 ① 재료·의견",
+      "at": "07:37",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-crit-weekly-1.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/crit-weekly-1.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        5
+      ]
+    },
+    {
+      "id": "tipranks-weekly",
+      "name": "TipRanks 주간 수집",
+      "at": "13:43",
+      "model": "judge",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-tipranks-weekly.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/tipranks-weekly.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        5
+      ]
+    },
+    {
+      "id": "data-window",
+      "name": "자료 창구 주간 점검",
+      "at": "21:37",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-data-window.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/data-window.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        2,
+        5
+      ]
+    },
+    {
+      "id": "seokonomy-6",
+      "name": "석코노미 ⑥ 일요 반론 반영·다듬기",
+      "at": "05:00",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-seokonomy-6.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/seokonomy-6.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "seokonomy-5",
+      "name": "석코노미 ⑤ 일요 점검·잠금 칸",
+      "at": "06:31",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-seokonomy-5.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/seokonomy-5.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "token-usage",
+      "name": "토큰 사용 조사(주간)",
+      "at": "06:53",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-token-usage.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/token-usage.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "crit-weekly-2",
+      "name": "금융 기준 주간 회의 ② 결정·새 기준판",
+      "at": "08:43",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-crit-weekly-2.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/crit-weekly-2.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "hyunhwang-weights",
+      "name": "현황판 가중치 점검",
+      "at": "10:47",
+      "model": "judge",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-hyunhwang-weights.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/hyunhwang-weights.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "picker-weekly",
+      "name": "Picker 주간 검토",
+      "at": "13:43",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-picker-weekly.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/picker-weekly.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "sunday-growth",
+      "name": "일요일 성장 정리·융합 브리핑",
+      "at": "16:31",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-sunday-growth.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/sunday-growth.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        6
+      ]
+    },
+    {
+      "id": "gmail-daily",
+      "name": "지메일 매일 정리",
+      "at": "21:41",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-gmail-daily.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/gmail-daily.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ]
+    },
+    {
+      "id": "radar-all",
+      "name": "실적 레이더·TOP100 보고서(전 기업)",
+      "at": "10:23",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-radar-all.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/radar-all.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "radar-top50",
+      "name": "실적 레이더·TOP100 보고서(상위 50)",
+      "at": "22:53",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-radar-top50.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/radar-top50.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "picker-sector",
+      "name": "Picker 섹터 흐름 — 왜 움직였나",
+      "at": "07:13",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-picker-sector.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/picker-sector.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "hyunhwang-comment",
+      "name": "현황판 아침 코멘트",
+      "at": "05:56",
+      "model": "judge",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-hyunhwang-comment.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/hyunhwang-comment.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "freshness",
+      "name": "신선도 알림·액션 밀기",
+      "at": "07:47",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-freshness.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/freshness.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "newmodel",
+      "name": "새 모델 — 금융 판단 체계 구조 점검",
+      "at": "10:23",
+      "model": "judge",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-newmodel.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/newmodel.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ]
+    },
+    {
+      "id": "global-link",
+      "name": "글로벌 리서치 → 석코노미·브리프 연결",
+      "at": "19:43",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-global-link.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/global-link.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        3
+      ]
+    },
+    {
+      "id": "nova-plan",
+      "name": "Nova 기획 회의·만화 의뢰",
+      "at": "19:37",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-nova-plan.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/nova-plan.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        3
+      ]
+    },
+    {
+      "id": "nova-make",
+      "name": "Nova 제작·발행 준비",
+      "at": "13:47",
+      "model": "top",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-nova-make.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/nova-make.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        4
+      ]
+    },
+    {
+      "id": "nova-finish",
+      "name": "Nova 발행 마무리",
+      "at": "21:41",
+      "model": "work",
+      "result": "원본 지시문이 정한 자리 + 요약 core/b/results/<날짜>/A한도-nova-finish.md",
+      "todo": [
+        "원본 A 예약이 이미 해냈는지 먼저 본다 — 원본 지시문이 정한 결과 자리에 오늘(<날짜-iso>) 몫이 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/nova-finish.md 의 지시문을 그대로 따른다. 작업실 한 줄 who는 cb, 지시문의 '계정 A'는 '계정 B(A 대행)'로 읽는다.",
+        "A 예약을 고치거나 끄라는 단계(update_trigger·send_later 등), 석스님 PC·계정 A 아티팩트가 필요한 단계는 하지 않고 결과에 '전략실 몫: <무엇>'으로 적는다. 드라이브·지메일·시트 연결이 없으면 그 단계만 '연결 없음'으로 닫고 hq 편지."
+      ],
+      "days": [
+        4
+      ]
+    },
+    {
+      "id": "duet-check",
+      "name": "듀엣 A 살아 있는지 보고, 멈췄으면 듀엣 B로 넘기기",
+      "at": [
+        "08:03",
+        "14:03",
+        "20:03"
+      ],
+      "model": "work",
+      "result": "seoks-ledger command/b-duet/inbox/ 편지(넘길 때만) + 요약 core/b/results/<날짜>/A한도-duet-check-<시각>.md",
+      "todo": [
+        "허브 core/a/duet_pulse.json의 at을 본다. 7시간 안이면 '듀엣 A 살아 있음 — 넘김 없음'으로 닫는다(파일이 없어도 닫음).",
+        "7시간 넘게 오래됐으면 듀엣 A도 멈춘 것이다. seoks-ledger(add_repo push)를 붙여 command/a-routines/DUET.md(듀엣 A 몫 목록)와 가장 최근 command/a-routines/WEEK-*.md(이번 주 인계표)를 읽고, command/b-duet/inbox/<날짜>-<시각>-b-duet-A한도-듀엣몫.md 편지를 command/TEMPLATE.md 틀(받는 곳 b-duet·종류 지시·급함 즉시·상태 새편지)로 쓴다. 할 일 = 인계표의 '열린 일'과 DUET.md 몫을 월 20:00까지 듀엣 B가 맡기, 마감 3시간 안 첫 보고. 같은 날 이미 보냈으면 다시 쓰지 않는다.",
+        "편지에 보유 종목·비중·키는 쓰지 않는다."
       ]
     }
   ]
