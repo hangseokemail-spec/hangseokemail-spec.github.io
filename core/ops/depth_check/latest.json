@@ -1,34 +1,27 @@
 {
  "v": 1,
- "at": "2026-12-20T22:22+09:00",
+ "at": "2026-12-21T00:48+09:00",
  "gaps": [
   {
    "key": "lag:MU",
    "area": "depth",
    "what": "MU 레이더 요지(radar/briefs.json)가 콜 다음 날 09시보다 36시간 늦게 나옴 — 그 사이 대세 재료는 숫자만 받음",
    "fix": "대세 재료(core/stance/stance.py radar_cards)가 briefs.json이 없을 때 handoff.json left·changed를 대신 쓰게",
-   "runs": 8
+   "runs": 9
   },
   {
    "key": "stance:MU",
    "area": "depth",
    "what": "MU 대세 재료 2026-12-17에 숫자 줄만 있고 콜 내용 0줄 — 판단이 수치만 보고 남",
    "fix": "stance.py radar_cards: briefs.json에 없으면 handoff.json left·changed·guide로 채우고, 둘 다 없으면 radar_wait에 넣어 기다리게",
-   "runs": 8
-  },
-  {
-   "key": "lag:COST",
-   "area": "depth",
-   "what": "COST 레이더 요지(radar/briefs.json)가 콜 다음 날 09시보다 60시간 늦게 나옴 — 그 사이 대세 재료는 숫자만 받음",
-   "fix": "대세 재료(core/stance/stance.py radar_cards)가 briefs.json이 없을 때 handoff.json left·changed를 대신 쓰게",
-   "runs": 8
+   "runs": 9
   },
   {
    "key": "stack:council-shift:2026-W52",
    "area": "store",
    "what": "포트 협의체 2026-W52 안건이 12-19 14:39에 만들어졌는데 볼 주가 2026-12-21~2026-12-25(아직 안 온 주) — 늦게 돈 회차가 다음 주로 밀려 그 주 실적·주가가 비었음",
    "fix": "ports_council.saturday_for: 토 11:00 뒤 회차는 다음 주가 아니라 그 주(지난 월~금)로 묶고 마감만 미루게",
-   "runs": 8
+   "runs": 9
   }
  ],
  "rows": [
@@ -112,48 +105,6 @@
    "stance": {
     "day": "2026-12-17",
     "content_lines": 5
-   },
-   "council": {
-    "week": "2026-W50",
-    "in_port": false
-   }
-  },
-  {
-   "t": "COST",
-   "call": "2026-12-10",
-   "fq": "FY2027Q1",
-   "kw": [
-    "동일점포매출",
-    "요인이었으나",
-    "단단해졌다",
-    "언급되었다",
-    "인플레이션",
-    "내려왔다",
-    "마이너스",
-    "빨라졌다",
-    "이어졌다",
-    "이자수익",
-    "잔여기간",
-    "특별배당",
-    "갱신율",
-    "분기째",
-    "소비자"
-   ],
-   "record": true,
-   "brief_lag_h": 60.2,
-   "brief": {
-    "named": false,
-    "hit": 0.07,
-    "day": "2026-12-11"
-   },
-   "seokonomy": {
-    "named": true,
-    "hit": 0.2,
-    "src": "core/seokonomy/issues/2026-12-12.json"
-   },
-   "stance": {
-    "day": "2026-12-17",
-    "content_lines": 4
    },
    "council": {
     "week": "2026-W50",
