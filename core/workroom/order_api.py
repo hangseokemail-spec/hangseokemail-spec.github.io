@@ -256,7 +256,10 @@ def overlay(L, st):
             ev.append({'at': t.isoformat(timespec='minutes'), 'who': who, 'text': (kind + ' — ' if kind else '') + text[:140]})
         if m.get('live'):
             continue
-        fresh = age < (float(b.get('ttl_h') or 2) * 3600 if b['phase'] == 'live' else 20 * 60)
+        k2 = kind.replace(' ', '')
+        busy = b['phase'] == 'say' and any(x in k2 for x in ('시작', '진행', '작업', '받음', '배정'))
+        # 12/20 석스님 "일을 받았고 작업을 하고 있으면 … 다 잡혀야": 시작·받음 줄은 끝남이 올 때까지 3시간 '작업 중'(그 전 20분이면 사라졌음)
+        fresh = age < (float(b.get('ttl_h') or 2) * 3600 if b['phase'] == 'live' else 3 * 3600 if busy else 20 * 60)
         if not fresh:
             continue
         if b['phase'] == 'live':
@@ -265,14 +268,16 @@ def overlay(L, st):
                     m[k] = b[k]
             m.update({'since': t.isoformat(timespec='seconds'), 'src': '직접 남긴 한 줄(live/' + who + ')'})
             continue
-        k2 = kind.replace(' ', '')
-        st2 = 'rest' if any(x in k2 for x in ('끝', '완료', '종료', '마침', 'done')) else 'wait' if any(x in k2 for x in ('막힘', '오류', '실패', '에러')) else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정')) else 'meet'
+        st2 = 'rest' if any(x in k2 for x in ('끝', '완료', '종료', '마침', 'done')) else 'wait' if any(x in k2 for x in ('막힘', '오류', '실패', '에러')) else 'work' if any(x in k2 for x in ('시작', '진행', '작업', '보고', '배정', '받음')) else 'meet'
         if m.get('state') == 'work' and st2 == 'meet':
             continue
         m.update({'state': st2, 'kind': 'rest' if st2 == 'rest' else 'meet' if st2 == 'meet' else next((k for pat, k in BEAT_GUESS if re.search(pat, text, re.I)), m.get('kind') if m.get('state') == 'work' else 'code'),
                   'task': (('방금 끝냄 — ' if st2 == 'rest' else '') + text.splitlines()[0])[:140] if text else kind,
                   'doing': text, 'since': t.isoformat(timespec='seconds'),
                   'src': '연합 장부 대화 탭 — ' + (kind or '말') + (' → ' + b['to'] if b.get('to') else '')})
+        if st2 == 'work' and age > 30 * 60:   # '마지막 보고 N분 넘은 작업 중 AI' 경고(12/20)
+            m['stale'] = int(age // 60)
+            m['task'] = f'보고 {int(age // 60)}분 없음 — ' + str(m.get('task') or '')[:120]
         for k in ('ask', 'asker', 'result'):
             m.pop(k, None)
     _beats_into(L, st, nowt)

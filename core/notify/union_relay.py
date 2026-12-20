@@ -357,9 +357,9 @@ def finish_find(a, rep, code):
 # ── AI 작업실 실시간(12/18 석스님 "언제나 실시간으로 … 각 계정의 연산력으로 뭘 하는지") ──────────
 # 대화 탭에 계정마다 마지막으로 쓴 줄을 자료 폴더 workroom/now/say-<계정>.json에 둔다. 작업실 화면(잠금 뒤)이 몇 초마다 읽는다.
 WR_WHO = {'a듀엣': 'lead', '듀엣a': 'lead', '대장': 'lead', '대장듀엣': 'lead', 'b듀엣': 'bd', '듀엣b': 'bd',
-          '클로드a': 'ca', 'claudea': 'ca', '클로드b': 'cb', 'claudeb': 'cb', '피클': 'pickle', 'pickle': 'pickle',
+          '클로드a': 'ca', 'claudea': 'ca', '클로드b': 'cb', 'claudeb': 'cb', '계정b': 'cb', 'b계정': 'cb', '계정a': 'ca', '피클': 'pickle', 'pickle': 'pickle',
           'dot': 'dot', '닷': 'dot', 'vooy': 'vooy', '부이': 'vooy', '뮤즈': 'muse', 'muse': 'muse',
-          '그록': 'grok', '그록봇': 'grok', 'grok': 'grok', '아스트라': 'astra', 'gpt': 'astra', '네온': 'gem', '제미나이': 'gem', 'gemini': 'gem'}
+          '그록': 'grok', '그록봇': 'grok', 'grok': 'grok', 'grokbot': 'grok', '그록bot': 'grok', '아스트라': 'astra', 'gpt': 'astra', '네온': 'gem', '제미나이': 'gem', 'gemini': 'gem'}
 
 
 def _wr_at(s):
@@ -386,6 +386,15 @@ def wr_beats(sd, rows):
             who = WR_WHO.get(re.sub(r'\s+', '', (r.get('frm') or '')).lower())
             if who:
                 last[who] = r
+            # 12/20 석스님 "일을 받았고 작업을 하고 있으면 작업실 모니터링에 다 잡혀야" — 지시·배정 줄은 받는 AI를 '받음(작업 중)'으로.
+            # 받은 AI가 스스로 줄을 안 남겨도 보낸 쪽 줄로 상태가 바뀐다. 받는 AI가 그 뒤에 쓴 줄이 있으면 그 줄이 이김(줄 순서).
+            k2 = (r.get('kind') or '').replace(' ', '')
+            if any(x in k2 for x in ('지시', '배정', '요청')):
+                for t in re.split(r'[,·/]', r.get('to') or ''):
+                    tw = WR_WHO.get(re.sub(r'\s+', '', t).lower())
+                    if tw and tw != who:
+                        last[tw] = dict(r, kind='받음', key=r['key'] + '-to-' + tw,
+                                        text='받음(' + (r.get('frm') or '') + ') — ' + (r.get('text') or ''))
         ad = os.path.join(os.path.dirname(d), 'assign_in')   # 종류 '배정' 줄 → 배정 다리(core/workroom/assign.py)가 동료에게 보냄
         for r in rows:
             if '배정' in (r.get('kind') or '') and '배정' in (r.get('text') or ''):
@@ -404,7 +413,13 @@ def wr_beats(sd, rows):
             if old.get('key') == r['key']:
                 continue
             at = _wr_at(r.get('at')) or now()
-            rec = {'who': who, 'phase': 'say', 'key': r['key'], 'at': at.isoformat(timespec='seconds'), 'kind': r.get('kind', ''),
+            # 12/20 그록봇 줄(시각 칸 08:47, 실제로 쓴 때 09:04)이 쓰이자마자 '오래된 줄'로 숨던 것 — 처음 본 때가 5분 넘게 늦으면 본 때를 씀
+            row_at = at
+            if (now() - at).total_seconds() > 6 * 3600 and r.get('kind') == '받음':
+                continue   # 옛 지시 줄로 지금 '작업 중'을 만들지 않음
+            if (now() - at).total_seconds() > 300:
+                at = now()
+            rec = {'who': who, 'phase': 'say', 'key': r['key'], 'at': at.isoformat(timespec='seconds'), 'row_at': row_at.isoformat(timespec='seconds'), 'kind': r.get('kind', ''),
                    'op': r.get('op', ''), 'to': r.get('to', ''), 'text': clean(r.get('text', ''))[:1500]}
             json.dump(rec, open(p + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False)
             os.chmod(p + '.tmp', 0o664)
