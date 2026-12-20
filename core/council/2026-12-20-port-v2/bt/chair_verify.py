@@ -41,7 +41,8 @@ def mom(a, n): o = np.full(N, np.nan); o[n:] = a[n:] / a[:-n] - 1; return o
 TR = {t: S[t][2] for t in ALL}; A200 = {t: sma(TR[t], 200) for t in ALL}
 M = {n: {t: mom(TR[t], n) for t in ALL} for n in (63, 126, 252)}
 FRI = [i == N - 1 or DATES[i + 1].isocalendar()[:2] != DATES[i].isocalendar()[:2] for i in range(N)]   # 그 주 마지막 거래일(보통 금요일)
-def run(K=4, hold_rank=8, F=10, axis=('SMH', 'QQQ'), axw=.6, drift=False, cost=COST, start='2006-06-01', fri=False):
+def run(K=4, hold_rank=8, F=10, axis=('SMH', 'QQQ'), axw=.6, drift=False, cost=COST, start='2006-06-01', fri=False, split=None):
+    split = split or {t: 1 / len(axis) for t in axis}
     i0 = next(i for i, d in enumerate(DATES) if d >= dt.date.fromisoformat(start))
     tgt = {'BIL': 1.0}; held = []; W = {}; rets = np.zeros(N); n_chg = np.zeros(N); cur = dict(tgt); pend = None
     hist = []
@@ -76,11 +77,11 @@ def run(K=4, hold_rank=8, F=10, axis=('SMH', 'QQQ'), axw=.6, drift=False, cost=C
             if t in up and t not in keep: keep.append(t)
         k = len(set(keep) ^ set(held)) // 1
         k = max(len([t for t in keep if t not in held]), len([t for t in held if t not in keep]))
-        axs = sum(axw / len(axis) * ax[t] for t in axis)
+        axs = sum(axw * split[t] * ax[t] for t in axis)
         slot = (1 - axs) / K
         new = {}
         for t in axis:
-            if ax[t]: new[t] = axw / len(axis) * ax[t]
+            if ax[t]: new[t] = axw * split[t] * ax[t]
         for t in keep: new[t] = new.get(t, 0) + slot
         if len(keep) < K: new['BIL'] = new.get('BIL', 0) + slot * (K - len(keep))
         k += sum(1 for t in axis if round(ax[t] * 2) != round(W.get(t, -1) * 2))
