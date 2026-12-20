@@ -295,6 +295,15 @@ def overlay(L, st):
     for e in ev:
         if e.get('who') == 'lead':
             e['who'] = 'ca'
+    lim = _a_limit(nowt)
+    if lim:   # 12/20 A 한도 중 — 클로드 A는 일할 수 없으니 늘 쉬는 중(분신 없음), 일은 계정 B가 대행
+        ca = mem.setdefault('ca', {})
+        for k in ('also', 'live', 'stale', 'hold_min', 'ask', 'asker', 'doing', 'result', 'goal', 'project', 'repo', 'files', 'why'):
+            ca.pop(k, None)
+        ca.update({'state': 'rest', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),
+                   'task': '사용량 한도로 쉬는 중 — %s까지, 그동안 계정 B가 대행' % lim[1].strftime('%m/%d %H:%M'),
+                   'since': lim[0].isoformat(timespec='seconds') if lim[0] else nowt.isoformat(timespec='seconds'),
+                   'src': '허브 core/a/LIMIT.json'})
     for mid, m in mem.items():
         m.pop('_say_at', None)
         if not m.get('last') and m.get('since'):
@@ -512,6 +521,49 @@ def _gh_commits(nowt):
     return _gh_cache['v']
 
 
+# 12/20 석스님 "작업실 이게 맞아?" — 계정 B 세션 커밋(제목이 'B '로 시작 안 함)이 모두 '오퍼스 A1~A4'로 잡혀
+# 한도로 멈춘 계정 A가 일하는 것처럼 보였다. 세션 주소 앞자리가 계정마다 다르다(12/17~20 허브 커밋 121건 실측:
+# 01VsSC… = 계정 A 전략실·신호 수신기, 01AmPJ… = 계정 B 프로젝트·실행기). 앞자리로 먼저 가르고, 모르는 앞자리만 옛 제목 규칙.
+SESSION_ACCT = {'01VsSC': 'ca', '01AmPJ': 'cb'}
+
+
+def _acct(full_sid, subj):
+    for pre, who in SESSION_ACCT.items():
+        if full_sid.startswith(pre):
+            return who
+    return 'cb' if re.match(r'^B[ :]', subj) else 'ca'
+
+
+def _a_limit(nowt):
+    """허브 core/a/LIMIT.json — until(KST)이 지금 뒤면 계정 A 한도 중. (since, until) 또는 None."""
+    try:
+        d = json.load(open(os.path.join(_HUB, 'core', 'a', 'LIMIT.json'), encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return None
+    u, s = _ts(d.get('until')), _ts(d.get('since') or d.get('set_at'))
+    if not u or nowt >= u or (s and nowt < s):
+        return None
+    return (s, u)
+
+
+def _limit_fix(rows, nowt):
+    """A 한도 중: 한도 뒤 시각의 ca·lead 줄은 계정 B가 A 이름표로 보낸 것으로 보고 cb로, 한도 앞에 시작해 끝을 못 남긴 A 줄은 닫는다."""
+    lim = _a_limit(nowt)
+    if not lim:
+        return rows
+    since = lim[0]
+    out = []
+    for b in rows:
+        if b.get('who') in ('ca', 'lead'):
+            t = _ts(b.get('at'))
+            if since and t and t >= since:
+                b = dict(b, who='cb')
+            elif b.get('state') != 'rest':
+                b = dict(b, state='rest', step='done', task='한도로 멈춤 — ' + str(b.get('task') or '')[:100])
+        out.append(b)
+    return out
+
+
 def _commit_beats(nowt):
     """차선책: 세션이 보고를 못 해도 허브에 커밋을 올리면 '일하는 중'으로 본다(12/18 석스님 "누락되지 않도록").
     Claude-Session 꼬리가 달린 최근 25분 커밋만. 제목이 'B '로 시작하면 계정 B(cb), 아니면 계정 A(ca).
@@ -536,14 +588,15 @@ def _commit_beats(nowt):
         if len(f) < 3 or 'Claude-Session:' not in f[2]:
             continue
         sid = re.search(r'session_(\w+)', f[2])
-        sid = sid.group(1)[-8:] if sid else ''
+        full = sid.group(1) if sid else ''
+        sid = full[-8:]
         if sid in seen:   # 세션마다 가장 새 커밋 하나
             continue
         seen.add(sid)
         subj = f[1].strip()
         if re.search(r'잡을 일감 없음|^선점', subj):   # 실행기가 쉬는 회차·선점 표시는 일로 보지 않음(아래 B 실행기 칸에서 따로)
             continue
-        who = 'cb' if re.match(r'^B[ :]', subj) else 'ca'
+        who = _acct(full, subj)
         proj = re.sub(r'^B\s+', '', subj.split(':', 1)[0].strip())[:40] if ':' in subj[:40] else '커밋'
         t = datetime.fromtimestamp(int(f[0]), KST)
         mm = re.search(r'Co-Authored-By:\s*Claude\s+(\w+)\s+([\d.]+)', f[2])
@@ -773,7 +826,7 @@ def _all_beats(L):
     # B 실행기가 스스로 남긴 줄(같은 'B 실행기' 칸, 일감함 줄보다 늦게)이 있으면 그 줄이 이긴다 — 같은 일로 분신 둘이 서지 않게
     cbt = [_ts(x.get('at')) for x in own if x.get('who') == 'cb' and x.get('project') == 'B 실행기' and _ts(x.get('at'))]
     bx = [x for x in _b_inbox_beats() if not (x['task'].startswith('작업 중') and any(t >= _ts(x['at']) for t in cbt))]
-    return own + bx
+    return _limit_fix(own + bx, datetime.now(KST))
 
 
 _flow = {'t': 0, 'v': None}
@@ -830,7 +883,7 @@ def _beats_into(L, st, nowt):
             latest.setdefault(b['who'], []).append(b)
         elif age < 25 * 60:
             done_recent.setdefault(b['who'], []).append(b)
-    for r in _commit_beats(nowt):   # 차선책: 보고 없이 커밋만 올린 세션 — 같은 계정에 보고 줄이 하나라도 있으면 보고가 먼저
+    for r in _limit_fix(_commit_beats(nowt), nowt):   # 차선책: 보고 없이 커밋만 올린 세션 — 같은 계정에 보고 줄이 하나라도 있으면 보고가 먼저
         mine = latest.get(r['who'], []) + done_recent.get(r['who'], [])
         rt = _ts(r['at'])
 

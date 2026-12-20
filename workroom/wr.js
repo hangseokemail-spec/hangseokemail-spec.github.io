@@ -669,6 +669,7 @@ function syncClones(instant) {
       k = makeChar({ ...c.m, id: cid, clone: true, base: c.m.id, leader: false });
       if (!instant) { const P = seated(c) ? (c.pull || PULL[c.face] || [0, 0]) : [0, 0]; k.x = c.x + P[0]; k.y = c.y + P[1]; k.room = c.room; }   // 본체 자리에서 갈라져 나감(본체 방 문으로 나가야 벽을 안 뚫음)   // 본체 자리에서 갈라져 나감
     }
+    if (k.dying) { const tg = k.el.querySelector('.tag'); if (tg) tg.style.display = ''; }
     k.dying = false;
     apply(cid, st, instant);
   }
@@ -683,6 +684,7 @@ function syncClones(instant) {
     const k = chars[id];
     if (!k.m.clone || want[id] || k.dying) continue;
     k.dying = true;
+    { const tg = k.el.querySelector('.tag'); if (tg) tg.style.display = 'none'; }   // 12/20 석스님 캡처 '오퍼스 B2·B4가 두 번씩': 합치러 걸어가는 분신이 옛 번호를 단 채 새 분신과 겹쳤다 — 떠나는 분신은 이름표 숨김
     if (instant) { if (k.seat) delete seatUse[k.seat]; doorClear(k); k.el.remove(); delete chars[id]; continue; }
     // 12/19 석스님 "b3가 문을 통과해서 사라졌어 … 이런 액션 없애고": 그 자리·문에서 지우지 않고 본체 곁까지 걸어가 합쳐짐(본체가 안 보이면 현관 문턱으로 나감)
     const base = chars[k.m.base];
