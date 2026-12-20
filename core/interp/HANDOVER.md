@@ -6,3 +6,9 @@
 - 뇌 기억: 동결 중 interp 출처 없음. 1/17 '계속'이면 a-takeover 답(core/signal/brief-chart/inbox/20261220-1100) 조건대로.
 - CLI: 네온 `agy --model gemini-4-neon-high -p`, 아스트라 `codex exec -m gpt-6.3-astra`(석스님 PC Remote Control, 파일 못 읽음 — 내용 붙여 넣기).
 - 드라이브: AI/석코노미/interp/ (id 10leHxeJhJuBXjo53MQXsMQ6GVyVgmp7f).
+
+## 12/20 17:00 — 해석의 기억(뇌 로직 기억 쪽) 공급원 점검 (brief-chart 스레드)
+- 한 것: 흔적이 장기로 0이던 까닭 = 공급원 끊김(시세 풀이 universe에서 빠짐·탐색 흔적 재측정 없음·놀람 창 3관측·pending_why 채우는 길 없음). 고침 + 출처 문턱 2→1(한 갈래 p≤0.05). 커밋 b4e7d2a, 기록 core/thesis/MEMORY.md 7절, 결정 장부 D-hq-2026-12-20-c기억공급원.
+- 확인할 것: 12/21 아침 core/thesis/memory/trials.jsonl(첫 시험 9줄 예상, 전부 탈락 예상)·diag.json·log.jsonl에 explore·miss 출처가 생겼나. memory-replay가 15분·90MB 안에 끝났나(core/ops/runner_log.jsonl).
+- 기다리는 답: a-takeover(카드 lead·탐사 후보 series·초장기 문) → core/signal/brief-chart/inbox/.
+- 깨우기 전용 memory-diag 작업은 12/20 두 번 깨웠으나 안 돎(원인 미확인) — 밤 재생 안의 diag로 대신.

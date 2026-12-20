@@ -13778,9 +13778,9 @@
    ],
    "late_ok_min": 120,
    "nice": 15,
-   "mem_mb": 60,
-   "mem_src": "추정(표준 라이브러리 · 판 셋 계열 20개 안팎 쌍 순위상관 + 통과 후보 시험)",
-   "timeout_min": 8,
+   "mem_mb": 90,
+   "mem_src": "추정(12/20: 시세 풀까지 풀 전체 1,500계열을 하나씩 읽고 바로 놓음 — 로컬 시험 1,400계열 놓침 역탐색)",
+   "timeout_min": 15,
    "cmd": [
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/thesis/memory.py nightly"
    ],
@@ -13811,7 +13811,7 @@
    "cron": [],
    "late_ok_min": 60,
    "nice": 15,
-   "mem_mb": 300,
+   "mem_mb": 90,
    "mem_src": "추정(풀 계열 600개를 한 번씩 읽어 셈)",
    "timeout_min": 25,
    "cmd": [
