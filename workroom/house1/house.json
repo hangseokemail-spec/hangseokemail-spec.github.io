@@ -1759,7 +1759,9 @@
       ],
       "face": "P",
       "kind": "의자",
-      "look": "동"
+      "look": "동",
+      "lift": -7,
+      "sitY": 250
     },
     {
       "id": "meet2",
@@ -1774,7 +1776,9 @@
       ],
       "face": "PR",
       "kind": "의자",
-      "look": "서"
+      "look": "서",
+      "lift": -7,
+      "sitY": 250
     },
     {
       "id": "meet3",
@@ -1789,7 +1793,9 @@
       ],
       "face": "P",
       "kind": "의자",
-      "look": "동"
+      "look": "동",
+      "lift": -8,
+      "sitY": 273
     },
     {
       "id": "meet4",
@@ -1804,7 +1810,9 @@
       ],
       "face": "PR",
       "kind": "의자",
-      "look": "서"
+      "look": "서",
+      "lift": -8,
+      "sitY": 273
     },
     {
       "id": "meet5",
@@ -1819,7 +1827,9 @@
       ],
       "face": "P",
       "kind": "의자",
-      "look": "동"
+      "look": "동",
+      "lift": -8,
+      "sitY": 296
     },
     {
       "id": "meet6",
@@ -1834,7 +1844,9 @@
       ],
       "face": "PR",
       "kind": "의자",
-      "look": "서"
+      "look": "서",
+      "lift": -8,
+      "sitY": 296
     },
     {
       "id": "meet7",
@@ -1849,7 +1861,9 @@
       ],
       "face": "F",
       "kind": "의자",
-      "look": "남"
+      "look": "남",
+      "lift": 1,
+      "sitY": 237
     },
     {
       "id": "meet8",
@@ -1864,7 +1878,9 @@
       ],
       "face": "B",
       "kind": "의자",
-      "look": "북"
+      "look": "북",
+      "lift": -6,
+      "sitY": 312
     },
     {
       "id": "post1",
@@ -1879,7 +1895,9 @@
       ],
       "face": "F",
       "kind": "분류 의자",
-      "look": "남"
+      "look": "남",
+      "lift": 1,
+      "sitY": 237
     },
     {
       "id": "post2",
@@ -1924,7 +1942,9 @@
       ],
       "face": "P",
       "kind": "의자",
-      "look": "동"
+      "look": "동",
+      "lift": -8,
+      "sitY": 256
     },
     {
       "id": "research2",
@@ -1939,7 +1959,9 @@
       ],
       "face": "PR",
       "kind": "의자",
-      "look": "서"
+      "look": "서",
+      "lift": -8,
+      "sitY": 256
     },
     {
       "id": "research3",
@@ -1954,7 +1976,9 @@
       ],
       "face": "P",
       "kind": "의자",
-      "look": "동"
+      "look": "동",
+      "lift": -7,
+      "sitY": 280
     },
     {
       "id": "research4",
@@ -1969,7 +1993,9 @@
       ],
       "face": "PR",
       "kind": "의자",
-      "look": "서"
+      "look": "서",
+      "lift": -7,
+      "sitY": 280
     },
     {
       "id": "research5",
@@ -1984,37 +2010,43 @@
       ],
       "face": "B",
       "kind": "의자",
-      "look": "북"
+      "look": "북",
+      "lift": -5,
+      "sitY": 306
     },
     {
       "id": "dev1",
       "room": "dev",
       "foot": [
-        202,
+        206,
         470
       ],
       "approach": [
-        202,
+        206,
         490
       ],
       "face": "B",
       "kind": "의자",
-      "look": "북"
+      "look": "북",
+      "lift": -8,
+      "sitY": 456
     },
     {
       "id": "dev2",
       "room": "dev",
       "foot": [
-        274,
+        272,
         470
       ],
       "approach": [
-        274,
+        272,
         490
       ],
       "face": "B",
       "kind": "의자",
-      "look": "북"
+      "look": "북",
+      "lift": -8,
+      "sitY": 456
     },
     {
       "id": "dev3",
@@ -2059,7 +2091,9 @@
       ],
       "face": "PR",
       "kind": "스툴",
-      "look": "서"
+      "look": "서",
+      "lift": -7,
+      "sitY": 552
     },
     {
       "id": "art2",
@@ -2074,7 +2108,9 @@
       ],
       "face": "PR",
       "kind": "스툴",
-      "look": "서"
+      "look": "서",
+      "lift": -8,
+      "sitY": 599
     },
     {
       "id": "art3",
@@ -2119,7 +2155,9 @@
       ],
       "face": "FR",
       "kind": "소파",
-      "look": "남동"
+      "look": "남동",
+      "lift": 0,
+      "sitY": 536
     },
     {
       "id": "lounge2",
@@ -2134,7 +2172,9 @@
       ],
       "face": "FR",
       "kind": "소파",
-      "look": "남동"
+      "look": "남동",
+      "lift": 0,
+      "sitY": 536
     },
     {
       "id": "lounge3",
@@ -2149,7 +2189,9 @@
       ],
       "face": "FR",
       "kind": "소파",
-      "look": "남동"
+      "look": "남동",
+      "lift": -1,
+      "sitY": 535
     },
     {
       "id": "lounge4",
@@ -2164,13 +2206,15 @@
       ],
       "face": "FR",
       "kind": "소파",
-      "look": "남동"
+      "look": "남동",
+      "lift": -1,
+      "sitY": 535
     },
     {
       "id": "lounge5",
       "room": "lounge",
       "foot": [
-        490,
+        506,
         594
       ],
       "approach": [
@@ -2179,13 +2223,15 @@
       ],
       "face": "P",
       "kind": "소파",
-      "look": "동"
+      "look": "동",
+      "lift": -13,
+      "sitY": 557
     },
     {
       "id": "lounge6",
       "room": "lounge",
       "foot": [
-        490,
+        506,
         626
       ],
       "approach": [
@@ -2194,7 +2240,9 @@
       ],
       "face": "P",
       "kind": "소파",
-      "look": "동"
+      "look": "동",
+      "lift": -22,
+      "sitY": 575
     },
     {
       "id": "lounge7",
@@ -2209,7 +2257,9 @@
       ],
       "face": "P",
       "kind": "식탁 의자",
-      "look": "동"
+      "look": "동",
+      "lift": -7,
+      "sitY": 423
     },
     {
       "id": "lounge8",
@@ -2224,7 +2274,9 @@
       ],
       "face": "PR",
       "kind": "식탁 의자",
-      "look": "서"
+      "look": "서",
+      "lift": -7,
+      "sitY": 423
     },
     {
       "id": "lounge9",
@@ -2239,7 +2291,9 @@
       ],
       "face": "P",
       "kind": "식탁 의자",
-      "look": "동"
+      "look": "동",
+      "lift": -8,
+      "sitY": 446
     },
     {
       "id": "lounge10",
@@ -2254,7 +2308,9 @@
       ],
       "face": "PR",
       "kind": "식탁 의자",
-      "look": "서"
+      "look": "서",
+      "lift": -8,
+      "sitY": 446
     },
     {
       "id": "lounge11",
@@ -2269,7 +2325,9 @@
       ],
       "face": "B",
       "kind": "식탁 의자",
-      "look": "북"
+      "look": "북",
+      "lift": -6,
+      "sitY": 472
     },
     {
       "id": "lounge12",
@@ -2284,7 +2342,9 @@
       ],
       "face": "B",
       "kind": "스툴",
-      "look": "북"
+      "look": "북",
+      "lift": -14,
+      "sitY": 467
     },
     {
       "id": "lounge13",
@@ -2299,7 +2359,9 @@
       ],
       "face": "B",
       "kind": "스툴",
-      "look": "북"
+      "look": "북",
+      "lift": -14,
+      "sitY": 467
     },
     {
       "id": "lounge14",
@@ -2314,7 +2376,9 @@
       ],
       "face": "B",
       "kind": "스툴",
-      "look": "북"
+      "look": "북",
+      "lift": -14,
+      "sitY": 467
     },
     {
       "id": "lounge15",
@@ -2359,7 +2423,9 @@
       ],
       "face": "F",
       "kind": "벤치",
-      "look": "남"
+      "look": "남",
+      "lift": -10,
+      "sitY": 413
     },
     {
       "id": "waitroom2",
@@ -2374,7 +2440,9 @@
       ],
       "face": "F",
       "kind": "벤치",
-      "look": "남"
+      "look": "남",
+      "lift": -10,
+      "sitY": 413
     },
     {
       "id": "waitroom3",
@@ -2389,7 +2457,9 @@
       ],
       "face": "F",
       "kind": "벤치",
-      "look": "남"
+      "look": "남",
+      "lift": -10,
+      "sitY": 413
     },
     {
       "id": "waitroom4",
@@ -2449,22 +2519,26 @@
       ],
       "face": "B",
       "kind": "피아노",
-      "look": "북"
+      "look": "북",
+      "lift": 3,
+      "sitY": 562
     },
     {
       "id": "media2",
       "room": "media",
       "foot": [
-        962,
+        966,
         626
       ],
       "approach": [
-        942,
+        946,
         626
       ],
       "face": "P",
       "kind": "편집",
-      "look": "동"
+      "look": "동",
+      "lift": 8,
+      "sitY": 605
     },
     {
       "id": "media3",
