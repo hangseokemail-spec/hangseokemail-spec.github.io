@@ -10,3 +10,9 @@
 
 ## 이어서
 덧붙임 일감 `core/b/inbox/20261220-0800-추억영상-대본-받기-이어서.md`(08:00 이후)가 out을 보고 검사·저장.
+
+## 일상 편 — 제미나이 CLI로 다시 받음(12/20 12:11, a-takeover)
+- `…daily-3.gemini.md`는 머리말 모델 codex:gpt-6.1-sol(GPT 대리 답) → 제미나이 몫으로 쓰지 않음(참고용으로만 남김).
+- 석스님 PC(DESKTOP-KNU9EAT) Remote Control에서 `cli_now.py ask --to gemini --id 20261220-gem-album-script-daily-4`(agy, 기본 모델 — agy가 모델 이름을 돌려주지 않아 'agy'까지만 기록), 166초, 되물음 없음. codex 호출 없음.
+- 원문은 JSON 울타리가 없어 울타리만 씌워 `core/agents/tasks/out/20261220-gem-album-script-daily-4.gemini.md`로 기록, 검사 통과(48장면·135.9초) → `script-daily.json`.
+- 렌더 전 확인: 64·105번은 원음(audio original)을 전제로 음악을 비움 — 소리 있는지 볼 것.

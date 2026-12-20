@@ -1,0 +1,403 @@
+{
+ "theme": "daily",
+ "title": "오늘도 별일 없음",
+ "concept": "18년의 아침·낮·저녁·밤을 단 하루의 시간표로 엮어, 별일 없이 지나간 평범한 날들이 사실은 우리 삶의 전부였음을 들려주는 홈필름.",
+ "story": [
+  {
+   "act": "1막: 아침의 소리",
+   "role": "잠 덜 깬 집 안의 원음으로 문을 열고, 여러 해의 아침 빛을 교차해 평범한 하루를 깨운다."
+  },
+  {
+   "act": "2막: 별일 없는 낮",
+   "role": "빠른 리듬의 컷과 삐친 표정, 갑작스러운 웃음을 엮어 꾸밈없는 오후의 생동감을 담는다."
+  },
+  {
+   "act": "3막: 불 켜진 저녁",
+   "role": "음악을 낮추고 집 안의 말소리를 꺼내어, 함께 떠들던 저녁의 온기를 깊게 쌓는다."
+  },
+  {
+   "act": "4막: 고요한 밤",
+   "role": "속도를 늦추고 디졸브로 숨을 고르며, 하루를 버텨 낸 어른들의 얼굴과 조용한 밤을 비춘다."
+  },
+  {
+   "act": "5막: 다시, 내일",
+   "role": "세월을 건너뛴 웃음들을 매치컷으로 이어 붙여, 아무 일 없던 오늘이 계속되길 바라는 여운으로 닫는다."
+  }
+ ],
+ "shots": [
+  {
+   "n": 50,
+   "sec": 4.5,
+   "act": "1막: 아침의 소리",
+   "caption": "아침이면 들리던 소리",
+   "transition": "cut",
+   "clip": {
+    "from": 6.0,
+    "to": 10.5
+   },
+   "audio": "original"
+  },
+  {
+   "n": 2,
+   "sec": 2.8,
+   "act": "1막: 아침의 소리",
+   "caption": "오늘도 별일 없음",
+   "transition": "flash"
+  },
+  {
+   "n": 27,
+   "sec": 1.4,
+   "act": "1막: 아침의 소리",
+   "transition": "cut"
+  },
+  {
+   "n": 10,
+   "sec": 1.4,
+   "act": "1막: 아침의 소리",
+   "transition": "cut"
+  },
+  {
+   "n": 57,
+   "sec": 2.8,
+   "act": "1막: 아침의 소리",
+   "transition": "match",
+   "clip": {
+    "from": 0.0,
+    "to": 2.8
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 99,
+   "sec": 1.2,
+   "act": "1막: 아침의 소리",
+   "caption": "잠 덜 깬 얼굴들",
+   "transition": "cut"
+  },
+  {
+   "n": 97,
+   "sec": 1.5,
+   "act": "1막: 아침의 소리",
+   "transition": "cut"
+  },
+  {
+   "n": 37,
+   "sec": 5.0,
+   "act": "1막: 아침의 소리",
+   "transition": "dissolve",
+   "clip": {
+    "from": 8.0,
+    "to": 13.0
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 63,
+   "sec": 2.4,
+   "act": "1막: 아침의 소리",
+   "caption": "같은 빛, 커진 우리",
+   "transition": "zoom"
+  },
+  {
+   "n": 5,
+   "sec": 4.0,
+   "act": "2막: 별일 없는 낮",
+   "caption": "아무 계획 없는 낮",
+   "transition": "speed_ramp",
+   "clip": {
+    "from": 1.0,
+    "to": 5.0
+   },
+   "audio": "music"
+  },
+  {
+   "n": 1,
+   "sec": 1.2,
+   "act": "2막: 별일 없는 낮",
+   "transition": "cut"
+  },
+  {
+   "n": 26,
+   "sec": 1.2,
+   "act": "2막: 별일 없는 낮",
+   "transition": "match"
+  },
+  {
+   "n": 31,
+   "sec": 1.4,
+   "act": "2막: 별일 없는 낮",
+   "transition": "whip"
+  },
+  {
+   "n": 44,
+   "sec": 5.5,
+   "act": "2막: 별일 없는 낮",
+   "transition": "cut",
+   "clip": {
+    "from": 3.0,
+    "to": 8.5
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 72,
+   "sec": 1.0,
+   "act": "2막: 별일 없는 낮",
+   "transition": "cut"
+  },
+  {
+   "n": 70,
+   "sec": 1.0,
+   "act": "2막: 별일 없는 낮",
+   "transition": "whip"
+  },
+  {
+   "n": 56,
+   "sec": 1.1,
+   "act": "2막: 별일 없는 낮",
+   "caption": "가끔은 삐치기도",
+   "transition": "cut"
+  },
+  {
+   "n": 86,
+   "sec": 1.1,
+   "act": "2막: 별일 없는 낮",
+   "transition": "cut"
+  },
+  {
+   "n": 93,
+   "sec": 1.3,
+   "act": "2막: 별일 없는 낮",
+   "caption": "금세 풀려 웃고",
+   "transition": "flash"
+  },
+  {
+   "n": 39,
+   "sec": 5.5,
+   "act": "2막: 별일 없는 낮",
+   "transition": "speed_ramp",
+   "clip": {
+    "from": 12.0,
+    "to": 17.5
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 94,
+   "sec": 2.0,
+   "act": "2막: 별일 없는 낮",
+   "transition": "cut"
+  },
+  {
+   "n": 95,
+   "sec": 1.6,
+   "act": "2막: 별일 없는 낮",
+   "transition": "match"
+  },
+  {
+   "n": 91,
+   "sec": 2.0,
+   "act": "2막: 별일 없는 낮",
+   "transition": "cut"
+  },
+  {
+   "n": 102,
+   "sec": 1.8,
+   "act": "2막: 별일 없는 낮",
+   "transition": "zoom"
+  },
+  {
+   "n": 3,
+   "sec": 3.0,
+   "act": "3막: 불 켜진 저녁",
+   "caption": "집에 불 켜지는 저녁",
+   "transition": "dissolve"
+  },
+  {
+   "n": 32,
+   "sec": 2.6,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "match"
+  },
+  {
+   "n": 38,
+   "sec": 6.0,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "cut",
+   "clip": {
+    "from": 10.0,
+    "to": 16.0
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 43,
+   "sec": 2.5,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "zoom"
+  },
+  {
+   "n": 59,
+   "sec": 2.5,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "cut",
+   "clip": {
+    "from": 0.0,
+    "to": 2.5
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 80,
+   "sec": 2.8,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "match"
+  },
+  {
+   "n": 64,
+   "sec": 7.5,
+   "act": "3막: 불 켜진 저녁",
+   "caption": "네 목소리가 집이었다",
+   "transition": "dissolve",
+   "clip": {
+    "from": 22.0,
+    "to": 29.5
+   },
+   "audio": "original"
+  },
+  {
+   "n": 85,
+   "sec": 2.2,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "cut"
+  },
+  {
+   "n": 100,
+   "sec": 2.4,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "cut"
+  },
+  {
+   "n": 49,
+   "sec": 6.0,
+   "act": "3막: 불 켜진 저녁",
+   "transition": "dissolve",
+   "clip": {
+    "from": 18.0,
+    "to": 24.0
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 105,
+   "sec": 3.5,
+   "act": "3막: 불 켜진 저녁",
+   "caption": "훌쩍 커 버린 목소리",
+   "transition": "match",
+   "clip": {
+    "from": 0.0,
+    "to": 3.5
+   },
+   "audio": "original"
+  },
+  {
+   "n": 14,
+   "sec": 3.0,
+   "act": "4막: 고요한 밤",
+   "caption": "모두 잠든 뒤의 숨",
+   "transition": "dissolve"
+  },
+  {
+   "n": 34,
+   "sec": 4.0,
+   "act": "4막: 고요한 밤",
+   "transition": "dissolve",
+   "clip": {
+    "from": 0.0,
+    "to": 4.0
+   },
+   "audio": "music"
+  },
+  {
+   "n": 68,
+   "sec": 2.8,
+   "act": "4막: 고요한 밤",
+   "transition": "zoom"
+  },
+  {
+   "n": 30,
+   "sec": 3.2,
+   "act": "4막: 고요한 밤",
+   "transition": "dissolve"
+  },
+  {
+   "n": 65,
+   "sec": 6.0,
+   "act": "4막: 고요한 밤",
+   "transition": "dissolve",
+   "clip": {
+    "from": 30.0,
+    "to": 36.0
+   },
+   "audio": "duck"
+  },
+  {
+   "n": 41,
+   "sec": 2.4,
+   "act": "5막: 다시, 내일",
+   "caption": "다시 열리는 아침",
+   "transition": "flash"
+  },
+  {
+   "n": 45,
+   "sec": 1.8,
+   "act": "5막: 다시, 내일",
+   "transition": "cut"
+  },
+  {
+   "n": 98,
+   "sec": 1.6,
+   "act": "5막: 다시, 내일",
+   "transition": "match"
+  },
+  {
+   "n": 104,
+   "sec": 1.8,
+   "act": "5막: 다시, 내일",
+   "transition": "match"
+  },
+  {
+   "n": 101,
+   "sec": 3.0,
+   "act": "5막: 다시, 내일",
+   "caption": "별일 없어서, 좋았다",
+   "transition": "zoom"
+  },
+  {
+   "n": 106,
+   "sec": 2.4,
+   "act": "5막: 다시, 내일",
+   "transition": "zoom"
+  },
+  {
+   "n": 15,
+   "sec": 3.4,
+   "act": "5막: 다시, 내일",
+   "transition": "dissolve"
+  },
+  {
+   "n": 103,
+   "sec": 4.8,
+   "act": "5막: 다시, 내일",
+   "caption": "내일도, 아무 일 없이",
+   "transition": "dissolve"
+  }
+ ],
+ "music": {
+  "mood": "따뜻한 어쿠스틱 로파이 인디포크, 펠트 피아노와 손가락 튕김이 어우러진 잔잔한 그루브",
+  "bpm": 94,
+  "vocal": "duet",
+  "lyric_theme": "거창한 약속 대신 매일의 밥상과 창문 빛, 별일 없이 지나간 하루가 가장 큰 선물이라는 고백",
+  "arc": "1막: 무반주 집 안 원음 뒤 피아노와 어쿠스틱 기타만 담백하게 진입(약) → 2막: 브러시 드럼과 핑거스냅이 붙으며 경쾌한 미드템포(중강) → 3막: 따뜻한 보컬이 번지다 핵심 저녁 영상 두 곳에서 반주를 멈추고 원음으로 숨 고름(중→무음→중강) → 4막: 드럼을 빼고 피아노·첼로만 남겨 고요히 가라앉힘(약) → 5막: 남녀 듀엣 합창으로 벅차게 차올랐다 어쿠스틱 기타 여운으로 페이드아웃(강→약)"
+ }
+}
