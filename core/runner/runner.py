@@ -1622,7 +1622,8 @@ def starved(job, js, now):
 def cron_aged(job, slot, now):
     """정시 칸이 오래 밀렸나(12/20 a-takeover 금융 연계 점검): cron 칸은 감시·뒤잇기·줄세움(0)보다 늘 뒤(1)라, 자리가 계속 차 있으면
     late_ok_min이 지나 그날 칸이 기록 없이 사라졌다(12/17~19 ports-track·beta·turn·top100-earn-watch·research-hub 등 2일 37곳).
-    server.cron_age_boost.frac(기본 0.5) × late_ok_min(없으면 90)분 넘게 밀린 칸은 굶은 작업(starve)과 같은 맨 앞 차례로 — 사라지기 전에 한 번은 돈다.
+    server.cron_age_boost.frac(기본 0.5) × late_ok_min(없으면 90)분 넘게 밀린 칸은 감시·줄세움과 같은 차례(0)로 올려 우선(priority)으로 겨룬다 — 사라지기 전에 한 번은 돈다.
+    (처음엔 starve와 같은 −1이었으나, 밀린 정시 칸 무더기가 깨우기(kick)·감시를 통째로 막을 수 있어 0으로 — 12/20 10:35)
     아침 발행 순서(morning_rank)는 그대로 앞. server.cron_age_boost가 없거나 off면 예전대로."""
     cb = SERVER.get('cron_age_boost') or {}
     if not slot or not cb or cb.get('off'):
@@ -1772,7 +1773,7 @@ def tick(lane):
                                 pass
                         asks.append((j['name'], stamp, r))
                         continue
-                    cands.append((morning_rank(now, j['name']), -1 if starved(j, js, now) or (r[0] == 'cron' and cron_aged(j, r[1], now)) else 0 if r[0] != 'cron' else 1, -j.get('priority', 0),
+                    cands.append((morning_rank(now, j['name']), -1 if starved(j, js, now) else 0 if r[0] != 'cron' or cron_aged(j, r[1], now) else 1, -j.get('priority', 0),
                                   r[1].isoformat() if r[1] else '', j['name'], r))
                 if not light:
                     sched['last_tick'] = now.isoformat()     # 큰 자리가 살아서 차례를 본 때(light_pass가 봄)

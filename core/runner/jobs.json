@@ -17051,7 +17051,7 @@
    "frac": 0.5,
    "min_min": 10,
    "max_min": 240,
-   "about": "12/20 a-takeover 금융 연계 점검: 정시 칸이 late_ok_min의 절반(10~240분) 넘게 밀리면 starve와 같은 맨 앞 차례(runner.py cron_aged) — 12/17~19 2일 37곳 놓침(cron은 감시·뒤잇기 뒤라 자리가 늘 차면 칸이 사라짐). 끄려면 off: true"
+   "about": "12/20 a-takeover 금융 연계 점검: 정시 칸이 late_ok_min의 절반(10~240분) 넘게 밀리면 감시·줄세움과 같은 차례(0, 그다음 priority)(runner.py cron_aged) — 12/17~19 2일 37곳 놓침(cron은 감시·뒤잇기 뒤라 자리가 늘 차면 칸이 사라짐). 끄려면 off: true"
   }
  }
 }
