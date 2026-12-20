@@ -120,7 +120,25 @@
   "SMCI-FY2027Q1",
   "WDC-FY2027Q1",
   "AMKR-FY2026Q3",
-  "STX-FY2027Q1"
+  "STX-FY2027Q1",
+  "COHR-FY2027Q1",
+  "ETN-FY2026Q3",
+  "CVS-FY2026Q3",
+  "ELV-FY2026Q3",
+  "INTU-FY2027Q1",
+  "VST-FY2026Q3",
+  "SYK-FY2026Q3",
+  "FN-FY2027Q1",
+  "CI-FY2026Q3",
+  "VRT-FY2026Q3",
+  "UBER-FY2026Q3",
+  "NOW-FY2026Q3",
+  "BKNG-FY2026Q3",
+  "MDT-FY2027Q2",
+  "BSX-FY2026Q3",
+  "CRWV-FY2026Q3",
+  "PGR-FY2026Q3",
+  "LITE-FY2026Q4"
  ],
  "gpt": [
   "AMAT-FY2026Q4",
@@ -604,6 +622,11 @@
    "v": 2,
    "who": "gemini",
    "note": "n=2: 원문에 없는 숫자: 1.5%\nn=4: 원문에 없는 숫자: 15만 , 7,000, 15만 , 8,000\nn=5: 원문에 없는 숫자: 5만 , 8,000, 8bp\nn=7: 원문에 없는 숫자: 26만 "
+  },
+  "COHR-FY2027Q1.qa": {
+   "v": 2,
+   "who": "gemini",
+   "note": "n=9: 원문에 없는 숫자: 1만 , 5,000, 1만 , 5,000\nn=10: 원문에 없는 숫자: 100%"
   }
  }
 }
