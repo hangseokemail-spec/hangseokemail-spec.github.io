@@ -1060,8 +1060,14 @@ def week(P, since, until, write=True):
                      'sd_impact': round(statistics.pstdev(imp_v), 2) if len(imp_v) > 1 else None,   # 파급력 환산 표준편차(위험 ②)
                      'sd_I': round(statistics.pstdev(i_v), 2) if len(i_v) > 1 else None,
                      'hot_n': len(hot_of(ed)) if ed else None})
-    bad = [r for r in rows if r['apply_ok'] is False or not r['proof']]
-    trips = sorted({t for r in rows for t in r['trips']})
+    for r in rows:   # 비상 전환으로 옛 순서였던 판은 '적용 실패'가 아니라 '비상 판'(이미 되돌린 판)
+        r['fallback_day'] = r['apply_ok'] is False and (r['apply_why'] or '').startswith('적용일 아님')
+    bad = [r for r in rows if (r['apply_ok'] is False and not r['fallback_day']) or not r['proof']]
+    trips = {t for r in rows for t in r['trips']}
+    fb = _load(P.fallback, {}) or {}   # 하루 지표 파일은 다음 계산 때 덮여 걸림이 지워질 수 있어 전환 기록도 읽는다
+    if since <= str(fb.get('since') or '')[:10] <= until:
+        trips |= {str(w).split()[0] for w in fb.get('why') or [] if str(w).strip()}
+    trips = sorted(trips)
     viol = sum(r['freeze_violations'] for r in rows)
     wk = [x for x in recs.values() if since <= str(x.get('ed') or '')[:10] <= until and not x.get('shadow_only')]
     counter = sum(1 for x in wk if x.get('selected') and x.get('quiet') and (x.get('t_crowd_before') or (isinstance(x.get('z_eve'), (int, float)) and abs(x['z_eve']) >= 2)))
@@ -1074,7 +1080,8 @@ def week(P, since, until, write=True):
         verdict_ = '계속'
     last = _load(os.path.join(P.out, f'{until}.json'), {}) or {}
     out = {'since': since, 'until': until, 'made': P.now.isoformat(timespec='minutes'), 'editions': len(rows), 'verdict': verdict_,
-           'apply_fail_or_unproven': len(bad), 'trips': trips, 'freeze_violations': viol, 'counterexamples_quiet_known': counter,
+           'apply_fail_or_unproven': len(bad), 'fallback_days': sum(1 for r in rows if r['fallback_day']),
+           'fallback': {k: fb.get(k) for k in ('since', 'until', 'why', 'off_why')} if since <= str(fb.get('since') or '')[:10] <= until else None, 'trips': trips, 'freeze_violations': viol, 'counterexamples_quiet_known': counter,
            'y5_ripe_rows': y5_ripe, 'y5_suspect': y5_ripe > 0,
            'M1_provisional': (last.get('brief') or {}).get('M1'), 'M9': (last.get('brief') or {}).get('M9'), 'days': rows,
            '_설명': '뇌 로직 동결 첫 주 점검(숫자만 — 카드·종목 없음). 판정 규칙은 사전등록 7절. 첫 주엔 y5가 익은 판이 0이 정상(12/15 판 y5는 12/22 밤). M1은 15자리 안팎이라 참고만, 무게·문턱은 바꾸지 않는다.'}
@@ -1087,7 +1094,7 @@ def week_letter(P, w, inboxes):
     """첫 주 점검 요약 편지(hq·듀엣) — 숫자만."""
     body = (f'# 뇌 로직 동결 첫 주 점검 — {w["since"]}~{w["until"]} {w["editions"]}판: {w["verdict"]}\n'
             '- 보낸 곳: server(brain-week1)\n- 받는 곳: hq·duet\n- 급함: 다음 정기\n- 종류: 결과\n'
-            f'- 적용 실패·입증 불가 판 {w["apply_fail_or_unproven"]} · 걸린 비상 조건 {w["trips"] or "없음"} · 동결 판 검사 위반 {w["freeze_violations"]}건\n'
+            f'- 적용 실패·입증 불가 판 {w["apply_fail_or_unproven"]} · 비상 판(옛 순서) {w.get("fallback_days", 0)} · 걸린 비상 조건 {w["trips"] or "없음"} · 동결 판 검사 위반 {w["freeze_violations"]}건\n'
             f'- 반례(1~3위 조용한 선행인데 선정 전 이미 확산·반응) {w["counterexamples_quiet_known"]}건 · y5 익은 줄 {w["y5_ripe_rows"]}(0이 정상)\n'
             f'- 자세히: core/thesis/brain_metrics/week-{w["until"]}.json · 판정 규칙: core/factors/scout/20261215-동결-사전등록.md 7절\n'
             '## 다음\n- 계속이면 그대로 1/15까지. 되돌림이면 brain_fallback.json on(옛 순서)·원인 정리. 버그만이면 원인 고치고 같은 입력·경계 시험 재통과 뒤 계속.\n')
