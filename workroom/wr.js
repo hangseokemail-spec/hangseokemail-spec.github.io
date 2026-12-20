@@ -33,7 +33,7 @@ async function loadHouse() {
     try { const r = await fetch('house1/house.json?v=1'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
-  HE = HOUSE1.create(m, { top: TOP });
+  HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
   const SPOT = { media1: 'piano', media2: 'edit', media3: 'cam', media4: 'mic' };
   for (const r of ROOMS) {
     const [x0, y0, x1, y1] = m.rooms[r.id].rect;
@@ -1455,9 +1455,28 @@ let SNOW = null, LIT = null, POOL = new Set(), balOpen = 0;
 const CV = {};
 function layer(id) { if (CV[id]) return CV[id]; const c = el('canvas', 'lay ' + id); c.width = MW; c.height = MH; let G = $('#ground'); if (!G) { G = el('div', 'ground'); G.id = 'ground'; map.prepend(G); } G.append(c); return (CV[id] = c.getContext('2d')); }
 const rgba = (h, a) => `rgba(${HX(h).join(',')},${(+a).toFixed(3)})`;
+/* 12/20 석스님 "마당에도 그 계절에 피는 꽃들이 정원으로 … 계절의 변화도 이걸로 알 수 있게" — house1/garden.js(원주 평년 날짜표)가 날짜로 정한 모습을 마당에 그림.
+   지도 바로 위·캐릭터 아래 한 장(키 큰 나무가 먼 산 앞으로 솟아도 잘리지 않게 .ground 밖). 밤 덮개(ov)·집 그림자(shade)는 식물 모양 안에만 똑같이 입힘 — 밤에 꽃이 빛나지 않게 */
+let GST = null, GKEY = '', GPIC = null;
+function gardenState(ms) { if (!window.GARDEN) return null; const k = GARDEN.kstDoy(ms) + '|' + (NOWX.white > .02 ? NOWX.white.toFixed(2) : 0); if (k !== GKEY) { GKEY = k; GST = GARDEN.at(ms, NOWX.white); GPIC = null; } return GST; }
+function paintGarden() {
+  if (!window.GARDEN || !GST || !LIT) return;
+  let c = $('#garden'); if (!c) { c = el('canvas', 'lay garden'); c.id = 'garden'; c.width = MW; c.height = MH; Object.assign(c.style, { position: 'absolute', left: 0, top: 0, width: MW + 'px', height: MH + 'px', zIndex: 1, pointerEvents: 'none' }); map.append(c); }
+  if (!GPIC) { GPIC = document.createElement('canvas'); GPIC.width = MW; GPIC.height = MH; GARDEN.paint(GPIC.getContext('2d'), GST, Yp, { white: NOWX.white }); map.dataset.garden = GARDEN.line(GST); }   // 날·눈이 바뀔 때만 다시 그림
+  const g = c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, MW, MH); g.drawImage(GPIC, 0, 0);
+  if (CV.shade) { g.globalCompositeOperation = 'source-atop'; g.drawImage(CV.shade.canvas, 0, 0); }   // 집·나무 그림자가 꽃밭 위에도
+  const [oc, oa] = LIT.Lt.ov || ['#000000', 0];
+  if (oa > .005) { g.globalCompositeOperation = 'multiply'; g.fillStyle = rgba(oc, oa); g.fillRect(0, 0, MW, MH); g.globalCompositeOperation = 'destination-in'; g.drawImage(GPIC, 0, 0); }
+  g.globalCompositeOperation = 'source-over';
+}
+function paintLawn() {   // 마당 잔디: 겨울엔 누런 들잔디, 봄에 다시 초록(garden.js lawn) — 집 안은 비움
+  const g = layer('lawn'); g.clearRect(0, 0, MW, MH); if (!window.GARDEN || !LIT) return;
+  const [c, a] = GARDEN.lawn(LIT.ms), k = a * (1 - Math.min(1, NOWX.white * 1.5)); if (k < .01) return;
+  g.fillStyle = rgba(c, k); g.fillRect(0, 0, MW, MH); g.clearRect(128, Yp(168, HE.m.wallHeight), 1024 - 128, 673 - Yp(168, HE.m.wallHeight)); g.clearRect(388, Yp(696, 20), 376, Yp(780) - Yp(696, 20));   // 집·발코니는 그대로
+}
 function paintShade(sun, mo, wx) {   // 집 외벽·나무 높이를 해(밤엔 달) 방위·고도로 눕힌 그림자 — 마당에만. 길이 = 높이/tan(고도)
   const g = layer('shade'); g.clearRect(0, 0, MW, MH);
-  const ms = LIT.ms, isN = HE.night(ms), b = sun.el > 0 ? sun : isN && mo.el > 0 ? mo : null, m = HE.m, HS = [128, Yp(168, m.wallHeight), 1024, 673];
+  const ms = LIT.ms; gardenState(ms); const TR = HE.m.trees.concat(GST ? GARDEN.casters(GST) : []), isN = HE.night(ms), b = sun.el > 0 ? sun : isN && mo.el > 0 ? mo : null, m = HE.m, HS = [128, Yp(168, m.wallHeight), 1024, 673];
   if (NOWX.white > .02) { if (!SNOW) { SNOW = new Image(); SNOW.onload = () => paintSky(); SNOW.src = 'img/house1/whole-snow.webp'; }   // 눈 덮인 마당 실사(집 안은 투명) — 쌓인 만큼 진하게, 눈 올 때만 받음
     if (SNOW.complete && SNOW.naturalWidth) { g.globalAlpha = Math.min(1, .25 + NOWX.white * 1.1); g.drawImage(SNOW, 0, 64.8, 1152, 734.4); g.globalAlpha = 1; } }
   else if (wx === 'rain') { g.fillStyle = `rgba(26,36,46,${(.14 + .16 * NOWX.pow).toFixed(2)})`; g.fillRect(0, 0, MW, MH); g.clearRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); }   // 비 오면 젖은 색
@@ -1468,10 +1487,10 @@ function paintShade(sun, mo, wx) {   // 집 외벽·나무 높이를 해(밤엔 
   const H = [[128, 168], [1024, 168], [1024, 696], [128, 696]], C = H.map(p => cap(p, m.wallHeight));
   const poly = P => { q.beginPath(); P.forEach(([x, y], i) => i ? q.lineTo(x, Yp(y)) : q.moveTo(x, Yp(y))); q.closePath(); q.fill(); };
   poly(C); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; poly([H[i], H[j], C[j], C[i]]); }   // 윗변 네 귀퉁이와 벽 네 면을 눕힘
-  for (const [x, y, h, r] of m.trees) { const a = cap([x, y], h - r); for (let i = 0; i < 26; i++) { const w = i * 2.4, d = r * .95 * Math.sqrt((i + .5) / 26), z = r * (.2 + .13 * ((i * 7) % 5) / 4); q.beginPath(); q.ellipse(a[0] + Math.cos(w) * d, Yp(a[1]) + Math.sin(w) * d * .85, z, z * .85, 0, 0, 7); q.fill(); } q.lineWidth = 7; q.beginPath(); q.moveTo(x, Yp(y)); q.lineTo(a[0], Yp(a[1])); q.stroke(); }
+  for (const [x, y, h, r] of TR) { const a = cap([x, y], h - r); for (let i = 0; i < 26; i++) { const w = i * 2.4, d = r * .95 * Math.sqrt((i + .5) / 26), z = r * (.2 + .13 * ((i * 7) % 5) / 4); q.beginPath(); q.ellipse(a[0] + Math.cos(w) * d, Yp(a[1]) + Math.sin(w) * d * .85, z, z * .85, 0, 0, 7); q.fill(); } q.lineWidth = 7; q.beginPath(); q.moveTo(x, Yp(y)); q.lineTo(a[0], Yp(a[1])); q.stroke(); }
   q.globalCompositeOperation = 'destination-out'; q.fillRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]);
-  for (const [x, y, h, r] of m.trees) { q.beginPath(); q.arc(x, Yp(y, h - r), r + 2, 0, 7); q.fill(); }
-  if (b === sun) { const w = document.createElement('canvas'); w.width = MW; w.height = MH; const e = w.getContext('2d'); e.fillStyle = MIXC('#6a5f48', '#6e4f30', 1 - SM(4, 22, b.el)); e.fillRect(0, 0, MW, MH); e.globalCompositeOperation = 'destination-out'; e.drawImage(t, 0, 0); e.fillRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); for (const [x, y, h, r] of m.trees) { e.beginPath(); e.arc(x, Yp(y, h - r), r + 2, 0, 7); e.fill(); } LIT.yard = [w, .55 * k * k * A / .5 * (1 - NOWX.white)]; }   // 볕이 드는 마당은 조금 더 환하게(pool 층에서 color-dodge)
+  for (const [x, y, h, r] of TR) { q.beginPath(); q.arc(x, Yp(y, h - r), r + 2, 0, 7); q.fill(); }
+  if (b === sun) { const w = document.createElement('canvas'); w.width = MW; w.height = MH; const e = w.getContext('2d'); e.fillStyle = MIXC('#6a5f48', '#6e4f30', 1 - SM(4, 22, b.el)); e.fillRect(0, 0, MW, MH); e.globalCompositeOperation = 'destination-out'; e.drawImage(t, 0, 0); e.fillRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); for (const [x, y, h, r] of TR) { e.beginPath(); e.arc(x, Yp(y, h - r), r + 2, 0, 7); e.fill(); } LIT.yard = [w, .55 * k * k * A / .5 * (1 - NOWX.white)]; }   // 볕이 드는 마당은 조금 더 환하게(pool 층에서 color-dodge)
   g.globalAlpha = A; g.filter = 'blur(1.6px)'; g.drawImage(t, 0, 0); g.filter = 'none'; g.globalAlpha = 1;
 }
 /* 12/20 석스님 "그에 따라 그림자의 위치, 해 들어오는 방향 같은 것들이 달라져야 해": 햇살 기둥(창 → 방 안) + 바닥·가구 윗면의 햇빛 자국. 색은 color-dodge라 바닥 결이 살아 있는 채로 밝아짐 */
@@ -1538,7 +1557,7 @@ function paintSun(now, wx) {
   m.style.setProperty('--sha', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg');
   m.style.setProperty('--shw', (18 + len).toFixed(0) + 'px');
   m.style.setProperty('--sho', src.el <= 0 ? '0' : nightL ? (0.10 + 0.22 * M).toFixed(2) : (0.55 * overRidge(sun) * cloud).toFixed(2));
-  if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear', gain: overRidge(nightL || ev <= 0 ? mo : sun) * DL.D, dl: DL }; for (const k of ['shade', 'ov', 'pool', 'beam']) layer(k); paintShade(onMap(sun), onMap(mo), wx); paintPool(); }
+  if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear', gain: overRidge(nightL || ev <= 0 ? mo : sun) * DL.D, dl: DL }; for (const k of ['lawn', 'shade', 'ov', 'pool', 'beam']) layer(k); paintLawn(); paintShade(onMap(sun), onMap(mo), wx); paintPool(); paintGarden(); }
   paintScene(sun, mo, M, wx, Lt, now.getTime());
   B.title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}° · 달 — 방위 ${mo.az.toFixed(0)}°, 높이 ${mo.el.toFixed(0)}°, 밝은 쪽 ${Math.round(mo.f * 100)}%`;
   return mo;

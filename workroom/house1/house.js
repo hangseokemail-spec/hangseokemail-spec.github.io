@@ -26,6 +26,7 @@ function create(m, opt) {
     const raw = new Uint8Array(N), g = new Uint8Array(N);
     for (const [, ...b] of m.floor) fill(raw, b, 1);
     for (const b of blocks) if (b.id !== skip) fill(raw, b.rect, 0);
+    for (const r of (opt && opt.garden) || []) fill(raw, r, 0);   // 정원 칸(화단·나무 밑동) = 막힘 — 꽃밭을 밟거나 나무를 지나가지 않게
     for (let y = rr; y < GH - rr; y++) for (let x = rr; x < GW - rr; x++) {
       const i = y * GW + x; if (!raw[i]) continue;
       let ok = 1;
