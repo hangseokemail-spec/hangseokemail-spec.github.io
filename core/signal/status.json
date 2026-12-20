@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T20:05:39+09:00",
+ "updated": "2026-12-20T20:08:14+09:00",
  "letters": {
-  "core/b/inbox/20270115-2240-해석실-night-20270115.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T10:33:43+09:00",
-   "not_before": "2027-01-15T22:40:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20261220-1023-A한도-newmodel.md": {
    "app": "b",
    "status": "deferred",
@@ -470,6 +463,13 @@
    "status": "fired",
    "at": "2026-12-20T20:05:39+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk88CTyBfnMevX78e6A"
+  },
+  "core/signal/hq/inbox/20261220-2008-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-20T20:08:14+09:00",
+   "not_before": "2026-12-20T20:08:39+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
