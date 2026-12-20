@@ -1,0 +1,71 @@
+{
+ "id": "20261220-a-takeover-cycle",
+ "to": "gpt",
+ "title": "두 번째 시각(code) 20261220-a-takeover-cycle",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "slot": "primary",
+ "target": "gpt:gpt-6.3-astra",
+ "seat": "gpt",
+ "started": "2026-12-20T10:54:14+09:00",
+ "finished": "2026-12-20T10:54:59+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "정시 작업의 우선순위 개선에는 짧은 허용 시간과 동순위 경쟁에서 여전히 누락될 여지가 있다. cycle_watch.py는 본문이 잘려 연속 판정·중복 발행·실패 처리는 검증하지 못했다.",
+  "items": [
+   {
+    "where": "core/runner/runner.py:1631~1633 cron_aged, core/runner/test_cron_age.py:12~13",
+    "issue": "late_ok_min이 4분이면 승격 기준은 10분이라 허용 시간이 끝나기 전에 승격될 수 없다. 시험은 이미 11분 지난 칸을 직접 넘겨 통과하므로 실제 누락을 잡지 못한다.",
+    "suggest": "짧은 허용 시간에도 승격하려면 기준을 min(현재 기준, late_ok_min × frac)로 제한하고, 4분 허용 작업이 2~3분 지연됐을 때 실제 후보에 남아 승격되는 통합 시험을 추가한다. 의도적으로 제외할 작업은 별도 설정으로 명시한다.",
+    "severity": "high",
+    "confidence": 96
+   },
+   {
+    "where": "core/runner/runner.py:1775~1776 cands.append",
+    "issue": "승격된 작업끼리도 priority가 만료 시각보다 먼저 비교된다. 허용 시간이 거의 끝난 저우선 작업이 새로 승격된 고우선 작업에 계속 밀릴 수 있다. 같은 priority에서도 예정 시각만 비교하므로 허용 시간이 다른 작업의 만료 순서가 뒤집힌다.",
+    "suggest": "morning_rank를 유지하고 승격된 cron끼리는 slot + timedelta(minutes=late_ok_min)으로 계산한 만료 시각을 priority보다 먼저 비교한다. starved 작업과의 경쟁 규칙도 명시하고 빈자리 하나에 두 작업이 경쟁하는 시험을 추가한다.",
+    "severity": "mid",
+    "confidence": 95
+   },
+   {
+    "where": "core/runner/jobs.json:16854~16888 cycle-watch",
+    "issue": "runner-log가 끝난 뒤 점검한다는 설명과 달리 변경분에서는 11분의 시각 차이만 확인된다. runner-log가 밀리거나 실패하면 이전 사본을 다시 읽어 같은 누락을 두 번 연속으로 판단할 가능성이 있다. runner-log 자체의 우선순위 변경도 제공된 diff에는 없다.",
+    "suggest": "runner-log의 성공 시각이나 사본 생성 식별자를 확인하고 직전 점검과 동일한 사본이면 연속 횟수를 올리지 않는다. 사본 지연은 별도 경고로 기록하고 runner-log 우선순위 설정이 실제 반영됐는지 확인한다.",
+    "severity": "high",
+    "confidence": 82
+   },
+   {
+    "where": "core/runner/jobs.json:16860~16872 cycle-watch cron·cmd",
+    "issue": "매일 11:43에 하던 깊이 점검을 옮겼다는 설명과 달리 모든 3시간 회차에 --depth가 붙고 11:43 회차는 없다. 내부 시간 제한이 없다면 깊이 점검이 하루 1회에서 8회로 늘어난다.",
+    "suggest": "cycle_watch.py 내부에 날짜별 실행 제한이 있는지 확인한다. 없다면 깊이 점검을 별도 일일 작업으로 분리하거나 지정한 KST 회차에서만 --depth를 실행하고 성공 날짜를 저장한다.",
+    "severity": "mid",
+    "confidence": 80
+   },
+   {
+    "where": "core/runner/test_cron_age.py:7~19",
+    "issue": "모듈을 가져오는 즉시 R.SERVER.clear()로 실행기 설정을 지우고 마지막에는 off=True를 남긴다. 같은 프로세스에서 다른 시험을 수집하면 설정이 오염돼 시험 순서에 따라 결과가 달라질 수 있다.",
+    "suggest": "시험 함수 안에서 unittest.mock.patch.object(R, 'SERVER', 임시설정)을 사용해 종료 시 원래 설정을 복원한다. 독립 실행용 출력은 __main__ 아래에 둔다.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/b/results/20261220/workroom-check/fix.patch 내 order_api.py:_a_limit·_limit_fix",
+    "issue": "until만 있고 since와 set_at이 모두 없으면 한도는 활성화되지만 ca·lead의 모든 활동 보고가 rest로 바뀐다. 한도 중 B가 A 이름으로 보낸 새 보고도 사라지고 overlay의 since는 조회할 때마다 현재 시각으로 갱신된다.",
+    "suggest": "한도 등록 시 시작 시각을 필수 저장한다. 기존 데이터에 시작 시각이 없으면 최초 관측 시각을 한도 종료 시각별로 보존하고, 시각이 불명확한 보고는 일괄 완료 처리하지 않는다.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/b/results/20261220/workroom-check/fix.patch 내 wr.js:syncClones의 cid 생성",
+    "issue": "sid가 없는 분신은 여전히 원본 task와 since로 식별한다. '보고 N분 없음' 숫자만 달라져도 기존 분신이 퇴장하고 새 분신이 생겨 jobKey로 막으려던 반복 동작이 재발할 수 있다.",
+    "suggest": "sid가 없을 때도 cid에 jobKey(a)를 쓰고, 동시 작업 구분에는 갱신되지 않는 최초 시작 시각이나 고정 작업 ID를 사용한다.",
+    "severity": "mid",
+    "confidence": 95
+   }
+  ]
+ }
+}
