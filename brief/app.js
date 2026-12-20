@@ -381,7 +381,7 @@ async function showEarn(date, active) {
   BB.earnPage(el, e); BB.bind(el); gloss(el);
 }
 async function showEtfTab(active) {
-  await need('models.js?v=8');
+  await need('models.js?v=9');
   if (!active()) return;
   if (window.BRIEF_MODELS) return window.BRIEF_MODELS.etf();
   $('#v-etf').innerHTML = failBox('Active ETF 화면을 불러오지 못했습니다.');
