@@ -79,7 +79,7 @@ systemd 타이머 seoks-runner@all.timer(큰 자리)·seoks-runner@light.timer(�
 | `author` | 커밋 신원(없으면 저장소 기본 — news-data·news는 seoks-paper-bot, 나머지 hangseokemail-spec) |
 | `enabled` `note` `need_1201` `tested` | 꺼 둠 · 메모 · 12/1 아침에 꼭 필요한가 · 잰 시간 |
 | `wake_dir` | 깨우기 표시 폴더(실행기 뿌리 기준, 예 `state/picker/wake`) — 다른 서비스가 파일을 두면 그 작업을 줄 세움(마지막 시작보다 새 표시만). 작업이 집으면서 지운다(O-picker-받는곳 11/29) |
-| `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업 |
+| `once` `once_until` | 일회성: 그 시각(KST) 뒤 한 번만(성공·실패·비밀값 없음 모두 한 번), once_until 지나면 안 돎. once 값을 바꾸면 다시 한 번 — O-hq-13 시험 작업  **꼭 돌아야 하는 한 번 작업은 once를 쓰지 않는다**(12/20 석스님 결정 — 12/19 brain-fallback-off-1219·12/20 brain-week1이 실행 기록 없이 놓침): `cron`에 여러 시각(예 그날 09:10·12:10·15:10·18:10) + `skip_if`='[ "$(TZ=Asia/Seoul date +%F)" != "그날" ] \|\| test -s <결과 파일>'(날짜 창 밖이거나 결과가 이미 있으면 0=건너뜀) + `late_ok_min`. 시험·관찰처럼 놓쳐도 되는 것만 once |
 | `nice` | 그 작업만 더 양보(0~19, 서비스 기본 Nice=15보다 낮게는 못 내림) |
 | `log_skip` | `false`면 skip_if로 건너뛴 실행을 실행 기록(runner_log)에 남기지 않음 — 자주 도는 감시용(signal-watch, O-hq-16) |
 | `retry` | `{times, every_min, until}` — 실패하면 every_min분 뒤 다시(최대 times번, until "HH:MM" KST 그날까지). 끝까지 안 되면 `core/orders/replies/` 회신 대신 `core/signal/hq/inbox/<시각>-서버-<작업>-재시도끝.md` 편지 한 장(다음 정기). 재시도 중엔 연달아 실패로 세지 않음(O-hq-군살빼기 12/3 — 키·원천 재시험을 클로드 회신 대신 서버가) |

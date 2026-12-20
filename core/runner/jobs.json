@@ -14025,8 +14025,6 @@
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
    "priority": 6,
-   "once": "2026-12-20T09:10",
-   "once_until": "2026-12-20T20:00",
    "nice": 15,
    "mem_mb": 80,
    "mem_src": "추정(brain-metrics daily와 같은 읽기 5판)",
@@ -14049,7 +14047,15 @@
     "message": "뇌 로직 동결 첫 주 점검 12/15~12/19(서버 brain-week1 — 숫자만)"
    },
    "where_why": "비공개 장부(그림자 셋·채점 줄)와 판·slate 원본 대조 — 코드만(토큰 0)",
-   "note": "석스님 12/13 \"15일부터 한주를 해보자 … 주말에 한번 살펴보자\" + Astra 최종 검토(12/13): 동결 첫 주 5판(12/15~12/19)을 손대지 않고 돌린 뒤 12/20(일) 점검. 판정 규칙은 core/factors/scout/20261215-동결-사전등록.md 7절(되돌림·버그만 고치고 계속·계속). 결과 core/thesis/brain_metrics/week-2026-12-19.json + hq·듀엣 편지. 무게·문턱은 이 결과로 바꾸지 않는다."
+   "note": "석스님 12/13 \"15일부터 한주를 해보자 … 주말에 한번 살펴보자\" + Astra 최종 검토(12/13): 동결 첫 주 5판(12/15~12/19)을 손대지 않고 돌린 뒤 12/20(일) 점검. 판정 규칙은 core/factors/scout/20261215-동결-사전등록.md 7절(되돌림·버그만 고치고 계속·계속). 결과 core/thesis/brain_metrics/week-2026-12-19.json + hq·듀엣 편지. 무게·문턱은 이 결과로 바꾸지 않는다. · 12/20 석스님 \"그냥 1번으로 해\": 한 번 작업(once)이 놓쳐(이 잡 09:10·brain-fallback-off-1219) 꼭 돌아야 하는 한 번 작업은 cron 여러 시각 + skip_if(날짜 창 밖이거나 결과 파일이 있으면 건너뜀)로 바꿈 — 결과는 10:02 계정 B가 같은 코드로 만들어 두어 이제 건너뜀.",
+   "cron": [
+    "10 9 * * 0",
+    "10 12 * * 0",
+    "10 15 * * 0",
+    "10 18 * * 0"
+   ],
+   "late_ok_min": 150,
+   "skip_if": "[ \"$(TZ=Asia/Seoul date +%F)\" != \"2026-12-20\" ] || test -s core/thesis/brain_metrics/week-2026-12-19.json"
   },
   {
    "name": "brain-c1check",
