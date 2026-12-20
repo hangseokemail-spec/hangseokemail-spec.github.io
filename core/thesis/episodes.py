@@ -12,7 +12,7 @@
 
 원본 칸: id·date(세상이 처음 안 날, 미국)·type·domain·what·mechanism·early_signs·who_prepared·losers·etfs·lesson·tags·src.
 원본 글은 조사원(Opus)이 사후에 쓴 것이라 taint=1(뒤늦은 앎이 섞임) — 인출·학습 재료로만, 채점 증거로 쓰지 않는다.
-결과(outcomes)는 코드가 시세로 계산: 사건 전날 종가 기준 1·5·20·40거래일 뒤 SPY 대비 초과수익, 사건 전 20일 이미 움직인 정도(pre20).
+결과(outcomes)는 코드가 시세로 계산: 사건 전날 종가 기준 1·5·20·20거래일(한 달) 뒤 SPY 대비 초과수익, 사건 전 20일 이미 움직인 정도(pre20).
 """
 import argparse, datetime as dt, glob, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,7 +88,7 @@ def _toks(s):
     return {w for w in re.findall(r'[가-힣A-Za-z0-9]{2,}', (s or '').lower())}
 
 
-def recall(text, tags=(), asof=None, k=3, ev=None, oc=None, hz='h40'):
+def recall(text, tags=(), asof=None, k=3, ev=None, oc=None, hz='h20'):
     ev = ev if ev is not None else load_src()
     oc = oc if oc is not None else json.load(open(os.path.join(D, 'outcomes.json'), encoding='utf-8'))['rows']
     asof = asof or dt.date.today().isoformat()
@@ -109,7 +109,7 @@ def recall(text, tags=(), asof=None, k=3, ev=None, oc=None, hz='h40'):
     return res[:k]
 
 
-def _fmt(o, hz='h40'):
+def _fmt(o, hz='h20'):
     """결과를 사건 ETF 기준으로 먼저(대비 기업 수익률은 사후에 고른 승자라 착시 — Fable 2차). 사건 전 20일(pre20)을 나란히."""
     pc = lambda v: None if v is None else round(v * 100, 1)
     return {'etf': {t: {'pre20': pc(v.get('pre20')), 'after': pc(v.get(hz))} for t, v in o['etf'].items()},
@@ -129,9 +129,9 @@ def cmd_recall(a):
         rows.append({'id': e['id'], 'date': e['date'], 'type': e['type'], 'sim': round(j, 3), 'what': e.get('what', '')[:200],
                      'hindsight_mechanism': e.get('mechanism', '')[:200], 'hindsight_lesson': e.get('lesson'),
                      'false_alarm': '거짓 경보' in e.get('type', ''),
-                     'after_40d_vs_SPY_pctp': _fmt(o),
+                     'after_1m_vs_SPY_pctp': _fmt(o),
                      'prepared': [{'t': w.get('t'), 'why': (w.get('why') or '')[:120]} for w in e.get('who_prepared') or [] if isinstance(w, dict)],
-                     'note': '숫자 = SPY 대비 %p. after = 사건 전날 종가 → 40거래일 뒤, pre20 = 사건 전 20일 이미 움직인 정도. hindsight_*·prepared는 사후에 적은 기록(참고, 근거로 쓰지 말 것) — 그날 공개된 행동만 근거로 삼을 것.'})
+                     'note': '숫자 = SPY 대비 %p. after = 사건 전날 종가 → 20거래일(한 달) 뒤, pre20 = 사건 전 20일 이미 움직인 정도. hindsight_*·prepared는 사후에 적은 기록(참고, 근거로 쓰지 말 것) — 그날 공개된 행동만 근거로 삼을 것.'})
         print(json.dumps(rows[-1], ensure_ascii=False))
     if a.log:
         with open(os.path.join(D, 'recall_log.jsonl'), 'a', encoding='utf-8') as f:
@@ -143,14 +143,14 @@ def cmd_index(a):
     ev = load_src()
     oc = json.load(open(os.path.join(D, 'outcomes.json'), encoding='utf-8'))['rows']
     L = ['# 사건 기억 창고 — 한 줄 목록 (자동, episodes.py index)', '',
-         '숫자는 사건 전날 종가 기준 40거래일 뒤 SPY 대비(%p). 대비 = 먼저 준비한 기업(사후 기록 — 참고). 원본 episodes/src/, 결과 outcomes.json.', '',
+         '숫자는 사건 전날 종가 기준 20거래일(한 달) 뒤 SPY 대비(%p). 대비 = 먼저 준비한 기업(사후 기록 — 참고). 원본 episodes/src/, 결과 outcomes.json.', '',
          '| 날짜 | 유형 | 무슨 일 | 대비 기업(40일 뒤) | 교훈(조건→결과) |', '|---|---|---|---|---|']
     for e in ev:
         o = oc.get(e['id'], {})
         pr = []
         for w in (e.get('who_prepared') or [])[:3]:
             t = w.get('t') if isinstance(w, dict) else w
-            v = ((o.get('prep') or {}).get(t) or {}).get('h40')
+            v = ((o.get('prep') or {}).get(t) or {}).get('h20')
             pr.append(f"{t}({v*100:+.0f})" if v is not None else str(t))
         L.append(f"| {e['date']} | {e['type']} | {e['what'][:70]} | {' '.join(pr)} | {(e.get('lesson') or '')[:80]} |")
     open(os.path.join(D, 'INDEX.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')

@@ -663,11 +663,20 @@ def _round_days():
 def _promote_ok(today):
     """동결(2026-12-12~) 중엔 새 고리를 공식으로 올리지 않는다 — 회차 판정일에만(final.md 5절 '그림자로만', 10절 월간 회차)."""
     start, rounds = _round_days()
-    return today < start or today in rounds
+    return today < start or today in rounds or not _in_freeze(today)
+
+
+def _freeze_end():
+    try:
+        import brain_rounds as BR
+        return BR.FREEZE_END
+    except Exception:
+        return '2026-12-21'
 
 
 def _in_freeze(today):
-    return today >= _round_days()[0]
+    """동결 기간(시작~끝, 둘 다 포함). 12/20 석스님 지시로 끝 = 2026-12-21(D-hq-2026-12-20-동결해제) — 12/22부터 매일 승격·감쇠 판정 정상."""
+    return _round_days()[0] <= today <= _freeze_end()
 
 
 def _month_cap(doc, today, write=True):
@@ -1823,7 +1832,7 @@ def selftest():
         rp = replay('2026-01-23')
         assert rp['promoted'] == ['L-m-1'] and 'state' not in json.load(open(L.LINES))['lines'][-1], rp
         # 동결 중엔 회차 판정일에만 올림
-        assert not _promote_ok('2026-12-20') and _promote_ok('2027-01-13') and _promote_ok('2026-12-01')
+        assert not _promote_ok('2026-12-20') and _promote_ok('2026-12-22') and _promote_ok('2027-01-13') and _promote_ok('2026-12-01') and not _in_freeze('2026-12-22')
         # 재공고화: 채점에서 반대
         json.dump({'lines': {'L-m-1': {'scored_week': '2026-W05', 'recent': [0]}}}, open(L.STATUS, 'w'))
         rp = replay('2026-01-26')

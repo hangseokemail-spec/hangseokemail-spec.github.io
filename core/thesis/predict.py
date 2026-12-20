@@ -5,7 +5,7 @@
 찾고 그 기업에 투자하고 싶어" · "앗.. 위험한데.. 앗.. 지금 사야하는데.. 같은 초감각도 결국 오감 위에 경험과 장기기억이 합쳐져서".
 규칙: core/thesis/PREDICT.md. 화면 없음(장부만). 보유·비중과 무관.
 
-  python3 core/thesis/predict.py add --ed 2026-12-22 --cond "<무엇이 관측됐나/되면>" --target SMH --dir + --hz 40 --p 0.6 \
+  python3 core/thesis/predict.py add --ed 2026-12-22 --cond "<무엇이 관측됐나/되면>" --target SMH --dir + --hz 20 --p 0.6 \
         --why "<기전 한 줄>" [--prep "VRT:수주잔고 2배(10/22 실적)" --prep "ETN:…"] [--sense 실물 --sense 기업] [--ep E-…] \
         --by "브리프 편집장" --model claude-opus-5-5
   ※ 기존 판 예측(front.preds P-brief-…, core/fusion 채점)은 시장·사건 예측. 이 장부는 '변화 → 먼저 대비한 기업 바구니'만(겹치지 않게).
@@ -51,8 +51,8 @@ def cmd_add(a):
         sys.exit('dir은 + 또는 -')
     if not (0.5 <= a.p <= 0.95):
         sys.exit('p는 0.5~0.95(방향 확률)')
-    if a.hz not in (20, 40):
-        sys.exit('hz는 20 또는 40(거래일)')
+    if a.hz != 20:
+        sys.exit('hz는 20(거래일 = 한 달) — 석스님 12/20 "40거래일 너무 길고 1달에 한 번"')
     for s in a.sense or []:
         if s not in SYS:
             sys.exit(f'감각 계통은 {SYS} 중')
@@ -140,7 +140,7 @@ if __name__ == '__main__':
     q = sp.add_parser('add')
     for k in ('ed', 'cond', 'target', 'dir', 'why', 'by', 'model'):
         q.add_argument('--' + k, required=k not in ('model',))
-    q.add_argument('--hz', type=int, default=40); q.add_argument('--p', type=float, required=True)
+    q.add_argument('--hz', type=int, default=20); q.add_argument('--p', type=float, required=True)
     q.add_argument('--prep', action='append'); q.add_argument('--sense', action='append'); q.add_argument('--ep', action='append')
     q.add_argument('--cache'); q.add_argument('--link', help='같은 판 기존 예측 id(P-brief-…)')
     s = sp.add_parser('score'); s.add_argument('--cache')

@@ -303,9 +303,9 @@ def selftest():
     assert len(plan('2027-06-30')) == 6
     ok = [{'metric': 'M1', 'what': 'K 문턱', 'before': 0.7, 'after': 0.65, 'why': 'M1 문턱 못 넘음'}]
     assert check_fixes(ok) == [] and check_fixes(ok * 4) and check_fixes([{'metric': 'M10'}])
-    assert FREEZE_START == '2026-12-15' and FREEZE_END == '2027-01-15'
+    assert FREEZE_START == '2026-12-15' and FREEZE_END == '2026-12-21'   # 12/20 석스님 동결 해제
     r1, r2 = round_info(1), round_info(2)
-    assert r1['first_day'] == '2026-12-15' and r1['start_incl'] and r1['freeze_end'] == '2027-01-15'   # 첫 회차는 동결 첫날 포함(Astra 검토 ③)
+    assert r1['first_day'] == '2026-12-15' and r1['start_incl'] and r1['freeze_end'] == '2026-12-21'   # 첫 회차는 동결 첫날 포함(Astra 검토 ③)
     assert r2['first_day'] == '2027-01-14' and not r2['start_incl']
     td = tempfile.mkdtemp()
     for d, v in (('2026-12-15', {'new': 0.1, 'old': 0.5, 'pass': True}), ('2027-01-03', {'new': 0.2, 'old': 0.4, 'pass': True}), ('2026-12-01', 9)):
