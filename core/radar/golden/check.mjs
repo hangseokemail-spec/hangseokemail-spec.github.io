@@ -14,14 +14,16 @@ const tol = G.tol;
 const r1 = v => Math.round(v * 10) / 10;
 
 function pageParts(file) {
-  const s = fs.readFileSync(file, 'utf8');
+  const s = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');   // 파이썬 쪽과 같은 줄바꿈(윈도우 CRLF 사본 — 12/20 CLI 검토)
   const m = s.match(/const D=(\{.*?\});\n/s);
   if (!m) return null;
-  const D = JSON.parse(m[1]);
+  let D;
+  try { D = JSON.parse(m[1]); } catch (e) { return null; }
+  if (!D || typeof D !== 'object' || Array.isArray(D)) return null;
   // 화면 스크립트의 f0·pct 정의 한 문장을 그대로 꺼냄(없으면 이 엔진은 그 회사 kt를 못 봄 → 결과에 표시)
   const f = s.match(/const f0=v=>.*?pct=v=>[^;]*;/s);
   let fmt = null;
-  if (f) fmt = new Function(f[0] + ' return {f0, pct};')();
+  if (f) { try { fmt = new Function(f[0] + ' return {f0, pct};')(); } catch (e) { fmt = null; } }
   return { D, fmt };
 }
 
@@ -41,25 +43,27 @@ function checks(D, H, fmt) {
   }
   Q.forEach((q, i) => {
     if (i >= 4 && q.yoy != null && q.rev != null && Q[i - 4].rev) {
-      const a = q.rev, b = Q[i - 4].rev, w = r1((a / b - 1) * 100);
+      const a = q.rev, b = Q[i - 4].rev, raw = (a / b - 1) * 100, w = r1(raw);   // 판정은 반올림 전 값으로
       const lim = Math.max(0.15, 100 * ((Math.abs(a) + 0.05) / Math.max(Math.abs(b) - 0.05, 1e-9) - Math.abs(a) / Math.abs(b))) + 0.1;
       const lim2 = lim + ((q.yfq || Q[i - 4].yfq) ? 1.0 : 0);   // 한쪽이 Yahoo로 채운 분기
-      add('yoy', q.fq, Math.abs(q.yoy - w) <= lim2, q.yoy, w);
+      if (Math.abs(b) - 0.05 > 0) add('yoy', q.fq, Math.abs(q.yoy - raw) <= lim2, q.yoy, w);
     }
     if (q.fcf != null && q.ocf != null && q.capex != null) {
-      const w = r1(q.ocf - q.capex);
-      add('fcf', q.fq, Math.abs(q.fcf - w) <= tol.fcf, q.fcf, w);
+      const raw = q.ocf - q.capex;
+      add('fcf', q.fq, Math.abs(q.fcf - raw) <= tol.fcf, q.fcf, r1(raw));
     }
   });
-  const iso = v => /^\d{4}-\d\d-\d\d$/.test(String(v || ''));
+  // 실제 달력 날짜만(2025-02-29는 아님 — 파이썬 day()와 같게)
+  const iso = v => { const s = String(v == null ? '' : v); if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s)) return false; const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
   const days = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+  for (const q of Q) if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(String(q.end == null ? '' : q.end)) && !iso(q.end)) add('seq', `baddate:${q.fq}`, false, q.end, '실제 날짜');
   const ends = Q.filter(q => iso(q.end)).map(q => [q.fq, q.end]);
   for (let i = 1; i < ends.length; i++) { const g = days(ends[i - 1][1], ends[i][1]); add('seq', ends[i][0], g >= 75 && g <= 115, g, '75~115일'); }
   const cd = String(D.call_date || '');
-  if (ends.length && iso(cd) && Q.slice(-1).some(q => !/^\d{4}-/.test(String(q.end || '')))) {
-    const lag = days(ends[ends.length - 1][1], cd); add('seq', 'last-closed', lag <= 200, lag, '콜 날짜 200일 안');
+  if (ends.length && iso(cd) && Q.length && !iso(Q[Q.length - 1].end)) {
+    const lag = days(ends[ends.length - 1][1], cd); add('seq', 'last-closed', lag >= 0 && lag <= 200, lag, '콜 날짜 0~200일 안');
   }
-  const kt = (D.kt || [''])[0] || '';
+  const kt = String((D.kt || [''])[0] || '');
   const last = Q.length ? Q[Q.length - 1] : null;
   if (last && last.rev != null && kt.startsWith('매출 ')) {
     if (!fmt) add('kt', last.fq, false, kt.slice(0, 40), '화면 스크립트에서 f0·pct를 못 찾음');
@@ -75,11 +79,11 @@ function checks(D, H, fmt) {
   }
   for (const k of D.kpi || []) {
     if (k.id === 'g' && k.ser && k.ser.length >= 2) {
-      const m = (k.sub || '').match(/\(([+\-−]?\d+(?:\.\d+)?)%\)/);
+      const m = String(k.sub || '').match(/\(([+\-−]?[0-9]+(?:\.[0-9]+)?)%\)/);
       const cur = k.ser[k.ser.length - 2][1], nxt = k.ser[k.ser.length - 1][1];
-      if (m && cur) {
-        const w = r1((nxt / cur - 1) * 100), got = parseFloat(m[1].replace('−', '-'));
-        add('guide', k.ser[k.ser.length - 1][0], Math.abs(got - w) <= tol.guide_pp, got, w);
+      if (m && cur && nxt != null) {
+        const raw = (nxt / cur - 1) * 100, got = parseFloat(m[1].replace('−', '-'));
+        add('guide', k.ser[k.ser.length - 1][0], Math.abs(got - raw) <= tol.guide_pp, got, r1(raw));
       }
     }
   }
@@ -88,12 +92,22 @@ function checks(D, H, fmt) {
 
 const hand = {};
 try {
-  for (const it of JSON.parse(fs.readFileSync(path.join(hub, 'radar', 'handoff.json'), 'utf8')).items || []) hand[it.t] = it;
+  const h = JSON.parse(fs.readFileSync(path.join(hub, 'radar', 'handoff.json'), 'utf8'));
+  for (const it of (h && !Array.isArray(h) && typeof h === 'object' ? h.items : null) || []) if (it && typeof it === 'object') hand[it.t] = it;
 } catch (e) { /* 묶음이 없으면 handoff 규칙만 빠짐 — 파이썬 쪽과 같게 */ }
 const dir = path.join(hub, 'radar', 'v3', 'c');
-const res = [];
-for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.html')).sort()) {
-  const p = pageParts(path.join(dir, f));
-  if (p) res.push(...checks(p.D, hand[p.D.t], p.fmt));
+const res = [], seen = new Set();
+const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(x => x.endsWith('.html') && !x.startsWith('.')).sort() : [];
+for (const f of files) {
+  let p = null;
+  try { p = pageParts(path.join(dir, f)); } catch (e) { p = null; }
+  if (!p) { res.push({ t: f, rule: 'page', key: 'D', ok: false, got: '화면 자료(const D)를 못 읽음', want: 'D' }); continue; }
+  seen.add(p.D.t);
+  try { res.push(...checks(p.D, hand[p.D.t], p.fmt)); }   // 한 회사에서 멈추면 그 회사만
+  catch (e) { res.push({ t: p.D.t, rule: 'engine', key: 'crash', ok: false, got: String(e).slice(0, 90), want: '검사가 끝까지' }); }
 }
+// 정답표 회사 화면이 없거나 화면이 하나도 없으면 틀림(파이썬 coverage()와 같게)
+if (!files.length) res.push({ t: '-', rule: 'page', key: 'none', ok: false, got: 0, want: '화면 1개 이상' });
+for (const t of [...new Set([...(G.anchors || []).map(a => a.t), ...(G.defs || []).map(d => d.t)])].sort())
+  if (!seen.has(t)) res.push({ t, rule: 'page', key: 'missing', ok: false, got: null, want: `radar/v3/c/${t}.html` });
 process.stdout.write(JSON.stringify(res) + '\n');

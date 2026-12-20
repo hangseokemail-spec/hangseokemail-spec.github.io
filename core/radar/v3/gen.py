@@ -77,21 +77,21 @@ REL = {'customer': 'customer', 'supplier': 'supplier', 'partner': 'partner', 'co
 
 def _fixed1(v):
     """자바스크립트 toFixed(1)과 같게 — 화면(f0)과 빌드 글자가 한 글자도 안 어긋나게(12/20 정답표 두 엔진 검사 core/radar/golden)."""
-    if v < 0:
-        r = _fixed1(-v)
-        return r if r == '0.0' else '-' + r
-    n = math.floor(v * 10)
-    lo, hi = n / 10, (n + 1) / 10
-    return f'{(hi if abs(hi - v) <= abs(v - lo) else lo):.1f}'
+    # 부동소수의 정확한 십진값으로(1.45→'1.4'), 음수가 0으로 가도 '-0.0' — 12/20 CLI 검토(아스트라·네온), golden/check.py js_fixed1과 같은 식
+    from decimal import Decimal, ROUND_HALF_UP
+    r = str(Decimal(abs(v)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+    return '-' + r if v < 0 else r
 
 
 def fm(v):
     """화면 스크립트 f0와 같은 규칙: 100 아래 소수가 있으면 한 자리, 아니면 .5 올림 정수(쉼표). 전엔 83.0·1,056(짝수 맞춤)으로 화면과 달랐다."""
     if v is None:
         return ''
-    if abs(v) < 100 and math.floor(v + 0.5) != v:
+    i = math.floor(v)
+    n = i + 1 if v - i >= 0.5 else i   # Math.round(floor(v+0.5)는 0.49999999999999994에서 1)
+    if abs(v) < 100 and n != v:
         return _fixed1(v)
-    return f'{math.floor(v + 0.5):,}'
+    return f'{n:,}'
 
 
 def r1(v):

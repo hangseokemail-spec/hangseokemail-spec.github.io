@@ -120,7 +120,7 @@ table{border-collapse:collapse;width:100%}
 <script>
 const D=/*__D__*/{};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const f0=v=>v==null?'':Math.abs(v)<100&&Math.round(v)!==+v?(+v).toFixed(1):Math.round(v).toLocaleString(),f1=v=>v==null?'':(+v).toFixed(1),pct=v=>v==null?'':(v>0?'+':'')+(+v).toFixed(1)+'%';
+const f0=v=>v==null?'':Math.abs(v)<100&&Math.round(v)!==+v?(+v).toFixed(1):Math.round(v).toLocaleString('en-US'),f1=v=>v==null?'':(+v).toFixed(1),pct=v=>v==null?'':(v>0?'+':'')+(+v).toFixed(1)+'%';
 const U=D.U||'억 달러',Q=D.Q||[],POP={},API='/api';
 const chipD=(d,u)=>{if(d==null)return'';const c=Math.abs(d)<(u==='%p'?0.15:0.5)?'eq':d>0?'up':'dn';return `<span class="chip ${c}">${d>0?'+':''}${(+d).toFixed(1)}${u||'%'}</span>`};
 const PH={'가속':'#15803d','유지':'#b45309','둔화':'#c2410c'},ST={accel:['가속','#15803d'],hold:['유지','#b45309'],slow:['둔화','#c2410c']};

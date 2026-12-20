@@ -124,10 +124,11 @@ def golden_gaps(hub, dry=False):
         return [{'key': 'radargold:fail', 'what': f'정답표 검사가 못 돎 — {str(e)[:120]}', 'fix': 'python3 core/radar/golden/check.py run --hub . 를 손으로'}]
     if r.returncode == 0:
         return []
-    if r.returncode == 2 or 'Traceback' in (r.stderr or ''):
-        return [{'key': 'radargold:engine', 'what': '정답표 두 엔진(파이썬·자바스크립트) 결과가 다르거나 한쪽이 실패 — ' + ((r.stdout or '') + (r.stderr or ''))[:200].replace('\n', ' '),
-                 'fix': 'core/ops/radar_golden.json engine_diff·js_err 확인 — 화면 f0·pct와 빌드(v3/gen.py fm)가 갈라졌는지, 서버에 node가 있는지'}]
     out = []
+    if r.returncode == 2 or 'Traceback' in (r.stderr or ''):   # 엔진 문제는 따로 한 줄 — 파이썬이 찾은 규칙별 틀림은 아래에서 같이(12/20 CLI 검토: 전엔 가려짐)
+        head = ((r.stdout or '').strip().splitlines() or [''])[0] or (r.stderr or '')[-200:]
+        out.append({'key': 'radargold:engine', 'what': '정답표 두 엔진(파이썬·자바스크립트) 결과가 다르거나 한쪽이 실패 — ' + head[:200].replace('\n', ' '),
+                    'fix': 'core/ops/radar_golden.json engine_diff·js_err 확인 — 화면 f0·pct와 빌드(v3/gen.py fm)가 갈라졌는지, 서버에 node가 있는지'})
     for line in (r.stdout or '').splitlines()[1:]:
         m = re.match(r'\s+(\w+): (\d+) — (.*)', line)
         if m:

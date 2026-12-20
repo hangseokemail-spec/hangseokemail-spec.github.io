@@ -11,32 +11,30 @@
   python3 core/radar/golden/check.py selftest
 끝 코드: 0 모두 맞음 · 1 틀린 곳 있음 · 2 엔진끼리 다름·엔진 실패. 토큰 0, 표준 라이브러리만. 공개 파일만 읽는다.
 """
-import argparse, datetime as dt, glob, json, math, os, re, subprocess, sys
+import argparse, collections, datetime as dt, glob, json, math, os, re, subprocess, sys
+from decimal import Decimal, ROUND_HALF_UP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
 def page_data(path):
-    s = open(path, encoding='utf-8').read()
+    s = open(path, encoding='utf-8', newline='').read().replace('\r\n', '\n')   # 두 엔진 같은 줄바꿈(윈도우 CRLF 사본 — 12/20 CLI 검토)
     m = re.search(r'const D=(\{.*?\});\n', s, re.S)
     return json.loads(m.group(1)) if m else None
 
 
 def js_round(v):
-    """자바스크립트 Math.round — .5는 위로."""
-    return math.floor(v + 0.5)
+    """자바스크립트 Math.round — .5는 위로. floor(v+0.5)는 0.49999999999999994에서 1이 됨(12/20 CLI 검토) → 정수부·나머지로."""
+    i = math.floor(v)
+    return i + 1 if v - i >= 0.5 else i
 
 
 def js_fixed1(v):
-    """Number.prototype.toFixed(1) — 크기로 반올림하고 같으면 큰 쪽(파이썬 round의 짝수 맞춤과 다름), 부호는 따로."""
-    if v < 0:
-        r = js_fixed1(-v)
-        return r if r == '0.0' else '-' + r
-    n = math.floor(v * 10)
-    lo, hi = n / 10, (n + 1) / 10
-    pick = hi if abs(hi - v) <= abs(v - lo) else lo
-    return f'{pick:.1f}'
+    """Number.prototype.toFixed(1)과 같게."""
+    # 부동소수의 정확한 십진값으로 반올림(1.45는 실제로 1.4499…라 JS도 '1.4'), 음수가 0으로 가도 '-0.0'(JS와 같게) — 12/20 CLI 검토(아스트라·네온)
+    r = str(Decimal(abs(v)).quantize(Decimal('0.1'), rounding=ROUND_HALF_UP))
+    return '-' + r if v < 0 else r
 
 
 def f0(v):
@@ -51,6 +49,20 @@ def pct(v):
     if v is None:
         return ''
     return ('+' if v > 0 else '') + js_fixed1(v) + '%'
+
+
+ISO = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}\Z')
+
+
+def day(s):
+    """YYYY-MM-DD(ASCII, 실제 달력 날짜)만 — 아니면 None(2025-02-29 같은 값에서 엔진이 멈추지 않게)."""
+    s = str(s or '')
+    if not ISO.match(s):
+        return None
+    try:
+        return dt.date.fromisoformat(s)
+    except ValueError:
+        return None
 
 
 def checks(G, D, H):
@@ -74,25 +86,30 @@ def checks(G, D, H):
     for i, q in enumerate(Q):
         if i >= 4 and q.get('yoy') is not None and q.get('rev') is not None and Q[i - 4].get('rev'):
             a, b = q['rev'], Q[i - 4]['rev']
-            w = round((a / b - 1) * 100, 1)
+            raw = (a / b - 1) * 100   # 판정은 반올림 전 값으로(두 엔진 반올림 차이로 판정이 갈리지 않게), want는 보여 주기용
+            w = round(raw, 1)
             # 화면 매출은 소수 한 자리 반올림 — 그 반올림이 만들 수 있는 최대 흔들림 + 0.1%p(두 엔진 같은 식)
             lim = max(0.15, 100 * ((abs(a) + 0.05) / max(abs(b) - 0.05, 1e-9) - abs(a) / abs(b))) + 0.1
             if q.get('yfq') or Q[i - 4].get('yfq'):
                 lim += 1.0   # 한쪽이 두 번째 출처(Yahoo)로 채운 분기 — 매출 정의가 조금 다를 수 있음
-            add('yoy', q.get('fq'), abs(q['yoy'] - w) <= lim, q['yoy'], w)
+            if abs(b) - 0.05 > 0:   # 분모가 반올림 폭 안이면 검증 불가 — 건너뜀
+                add('yoy', q.get('fq'), abs(q['yoy'] - raw) <= lim, q['yoy'], w)
         if None not in (q.get('fcf'), q.get('ocf'), q.get('capex')):
-            w = round(q['ocf'] - q['capex'], 1)
-            add('fcf', q.get('fq'), abs(q['fcf'] - w) <= tol['fcf'], q['fcf'], w)
+            raw = q['ocf'] - q['capex']
+            add('fcf', q.get('fq'), abs(q['fcf'] - raw) <= tol['fcf'], q['fcf'], round(raw, 1))
     # seq — 분기 줄이 빈 칸 없이 이어지나(끝 날짜 사이 75~115일 — 코스트코·펩시 4분기는 16주(112일)), 마지막 확정 분기가 콜 날짜 200일 안인가(12/20 C·NEE: 2~3분기 묵은 줄 뒤에 이번 분기를 붙여 그래프·성장률이 어긋남)
-    ends = [(q.get('fq'), q.get('end')) for q in Q if re.match(r'\d{4}-\d\d-\d\d$', str(q.get('end') or ''))]
+    for q in Q:   # 날짜 모양인데 없는 날짜(2025-02-30)면 그 분기 seq 틀림 — 엔진이 멈추지 않게
+        if re.match(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', str(q.get('end') or '')) and day(q.get('end')) is None:
+            add('seq', f"baddate:{q.get('fq')}", False, q.get('end'), '실제 날짜')
+    ends = [(q.get('fq'), day(q.get('end'))) for q in Q if day(q.get('end'))]
     for (fa, ea), (fb, eb) in zip(ends, ends[1:]):
-        gap = (dt.date.fromisoformat(eb) - dt.date.fromisoformat(ea)).days
+        gap = (eb - ea).days
         add('seq', fb, 75 <= gap <= 115, gap, '75~115일')
-    cd = str(D.get('call_date') or '')
-    if ends and re.match(r'\d{4}-\d\d-\d\d$', cd) and any(not re.match(r'\d{4}-', str(q.get('end') or '')) for q in Q[-1:]):
-        lag = (dt.date.fromisoformat(cd) - dt.date.fromisoformat(ends[-1][1])).days
-        add('seq', 'last-closed', lag <= 200, lag, '콜 날짜 200일 안')
-    kt = (D.get('kt') or [''])[0]
+    cdd = day(D.get('call_date'))
+    if ends and cdd and Q and day(Q[-1].get('end')) is None:
+        lag = (cdd - ends[-1][1]).days
+        add('seq', 'last-closed', 0 <= lag <= 200, lag, '콜 날짜 0~200일 안')
+    kt = str((D.get('kt') or [''])[0] or '')
     last = Q[-1] if Q else None
     if last and last.get('rev') is not None and kt.startswith('매출 '):
         w = f"매출 {f0(last['rev'])}{U}, 1년 전보다 {pct(last.get('yoy'))}" if last.get('yoy') is not None else f"매출 {f0(last['rev'])}{U}"
@@ -105,12 +122,12 @@ def checks(G, D, H):
             add('handoff', 'rev_yoy', abs(n['rev_yoy'] - last['yoy']) <= 0.051, last['yoy'], n['rev_yoy'])
     for k in D.get('kpi') or []:
         if k.get('id') == 'g' and k.get('ser') and len(k['ser']) >= 2:
-            m = re.search(r'\(([+-−]?\d+(?:\.\d+)?)%\)', k.get('sub') or '')
+            m = re.search(r'\(([+\-−]?[0-9]+(?:\.[0-9]+)?)%\)', str(k.get('sub') or ''))   # 12/20 CLI 검토: [+-−]가 문자 범위가 돼 '(↑10%)'에서 멈췄음
             cur, nxt = k['ser'][-2][1], k['ser'][-1][1]
-            if m and cur:
-                w = round((nxt / cur - 1) * 100, 1)
+            if m and cur and nxt is not None:
+                raw = (nxt / cur - 1) * 100
                 got = float(m.group(1).replace('−', '-'))
-                add('guide', k['ser'][-1][0], abs(got - w) <= tol['guide_pp'], got, w)
+                add('guide', k['ser'][-1][0], abs(got - raw) <= tol['guide_pp'], got, round(raw, 1))
     return out
 
 
@@ -118,16 +135,41 @@ def engine_py(hub):
     G = json.load(open(os.path.join(HERE, 'golden.json'), encoding='utf-8'))
     hand = {}
     try:
-        for it in json.load(open(os.path.join(hub, 'radar', 'handoff.json'), encoding='utf-8')).get('items') or []:
-            hand[it.get('t')] = it
+        h = json.load(open(os.path.join(hub, 'radar', 'handoff.json'), encoding='utf-8'))
+        for it in (h.get('items') if isinstance(h, dict) else None) or []:
+            if isinstance(it, dict):
+                hand[it.get('t')] = it
     except (OSError, ValueError):
         pass
-    res = []
-    for p in sorted(glob.glob(os.path.join(hub, 'radar', 'v3', 'c', '*.html'))):
-        D = page_data(p)
-        if D:
+    res, seen = [], set()
+    files = sorted(f for f in glob.glob(os.path.join(hub, 'radar', 'v3', 'c', '*.html')) if not os.path.basename(f).startswith('.'))
+    for p in files:
+        name = os.path.basename(p)
+        try:
+            D = page_data(p)
+        except (OSError, ValueError) as e:
+            D = None
+        if not isinstance(D, dict):
+            res.append({'t': name, 'rule': 'page', 'key': 'D', 'ok': False, 'got': '화면 자료(const D)를 못 읽음', 'want': 'D'})
+            continue
+        seen.add(D.get('t'))
+        try:   # 한 회사에서 멈추면 그 회사만 틀림으로(나머지는 계속)
             res += checks(G, D, hand.get(D.get('t')))
+        except Exception as e:
+            res.append({'t': D.get('t'), 'rule': 'engine', 'key': 'crash', 'ok': False, 'got': f'{type(e).__name__}: {str(e)[:80]}', 'want': '검사가 끝까지'})
+    res += coverage(G, seen, len(files))
     return res
+
+
+def coverage(G, seen, nfiles):
+    """정답표에 있는 회사 화면이 없거나 화면이 하나도 없으면 틀림 — 조용히 0건 통과 막기(12/20 CLI 검토)."""
+    out = []
+    if nfiles == 0:
+        out.append({'t': '-', 'rule': 'page', 'key': 'none', 'ok': False, 'got': 0, 'want': '화면 1개 이상'})
+    for t in sorted({a['t'] for a in G.get('anchors', [])} | {d['t'] for d in G.get('defs', [])}):
+        if t not in seen:
+            out.append({'t': t, 'rule': 'page', 'key': 'missing', 'ok': False, 'got': None, 'want': f'radar/v3/c/{t}.html'})
+    return out
 
 
 def key(r):
@@ -136,7 +178,12 @@ def key(r):
 
 def compare(a, b):
     """두 엔진 결과가 같은 판정인지 — 다른 줄 목록."""
-    A, B = {key(r): r['ok'] for r in a}, {key(r): r['ok'] for r in b}
+    A, B = collections.defaultdict(list), collections.defaultdict(list)   # 같은 키가 여러 번이면 판정 목록째 비교(덮어써 숨기지 않게)
+    for r in a:
+        A[key(r)].append(r['ok'])
+    for r in b:
+        B[key(r)].append(r['ok'])
+    A, B = {k: sorted(v) for k, v in A.items()}, {k: sorted(v) for k, v in B.items()}
     return sorted([{'k': list(k), 'py': A.get(k), 'js': B.get(k)} for k in set(A) | set(B) if A.get(k) != B.get(k)], key=lambda x: x['k'])
 
 
@@ -145,11 +192,14 @@ def cmd_run(A):
     py = engine_py(hub)
     js, err = None, None
     try:
-        r = subprocess.run(['node', os.path.join(HERE, 'check.mjs'), hub], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(['node', os.path.join(HERE, 'check.mjs'), hub], capture_output=True, text=True, timeout=A.node_timeout)
         js = json.loads(r.stdout) if r.returncode == 0 else None
-        err = None if js is not None else (r.stderr or '')[-300:]
+        if js is None:   # 오류 글 없이 죽어도(137 등) 실패로(12/20 CLI 검토 — 전엔 err=''라 정상으로 넘어감)
+            err = f'node 끝 코드 {r.returncode}: ' + ((r.stderr or '').strip()[-280:] or '(오류 글 없음)')
     except (OSError, ValueError, subprocess.TimeoutExpired) as e:
-        err = str(e)[:300]
+        err = (str(e) or type(e).__name__)[:300]
+    if js is None and not err:
+        err = '자바스크립트 엔진 결과 없음'
     diff = compare(py, js) if js is not None else None
     bad = [r for r in py if not r['ok']]
     out = {'v': 1, 'at': dt.datetime.now(KST).isoformat(timespec='minutes'),
@@ -173,6 +223,8 @@ def cmd_run(A):
 
 
 def selftest():
+    assert js_fixed1(1.45) == '1.4' and js_fixed1(-0.04) == '-0.0' and js_fixed1(4.05) == '4.0' and js_round(0.49999999999999994) == 0 and js_round(-2.5) == -2
+    assert day('2025-02-29') is None and day('2024-02-29') and day('2025-1-01') is None
     assert js_fixed1(0.25) == '0.3' and js_fixed1(366.25) == '366.3' and js_fixed1(2.45) == '2.5' and f0(636.1) == '636' and f0(63.61) == '63.6' and js_fixed1(-2.45) == '-2.5' and f0(1056.5) == '1,057' and f0(83.0) == '83' and f0(1144.7) == '1,145' and f0(50) == '50'
     assert pct(-6.2) == '-6.2%' and pct(3.0) == '+3.0%'
     G = json.load(open(os.path.join(HERE, 'golden.json'), encoding='utf-8'))
@@ -183,7 +235,14 @@ def selftest():
     assert r[('anchor', 'FY2025Q2')] and r[('fcf', 'FY2025Q2')] and r[('yoy', 'q5')] and r[('kt', 'q5')] and r[('guide', 'b')], r
     assert r[('handoff', 'revenue')] and not r[('anchor', 'FY2025Q3')]
     assert compare([{'t': 'a', 'rule': 'x', 'key': 1, 'ok': True}], [{'t': 'a', 'rule': 'x', 'key': 1, 'ok': False}])
-    print('통과 4')
+    assert compare([{'t': 'a', 'rule': 'x', 'key': 1, 'ok': True}] * 2, [{'t': 'a', 'rule': 'x', 'key': 1, 'ok': True}, {'t': 'a', 'rule': 'x', 'key': 1, 'ok': False}])
+    # 엔진이 멈추던 값들(12/20 CLI 검토) — 이제 그 회사 줄만 틀림/건너뜀
+    D2 = dict(D, kt=[None], call_date='2025-01-01', Q=D['Q'][:4] + [dict(D['Q'][4], end='2025-02-29')],
+              kpi=[{'id': 'g', 'ser': [['a', 80.0], ['b', None]], 'sub': '(↑10.0%)'}, {'id': 'g', 'ser': [['a', 80.0], ['c', 85.0]], 'sub': '(+6.3%)'}])
+    r2 = {(x['rule'], x['key']): x['ok'] for x in checks(G, D2, None)}
+    assert r2[('seq', 'baddate:q5')] is False and r2[('guide', 'c')] and ('guide', 'b') not in r2, r2
+    assert coverage(G, set(), 0)[0]['key'] == 'none' and any(x['t'] == 'MU' for x in coverage(G, set(), 3))
+    print('통과 8')
     return 0
 
 
@@ -192,6 +251,7 @@ if __name__ == '__main__':
     ap.add_argument('cmd', choices=['run', 'py', 'selftest'])
     ap.add_argument('--hub', default='.')
     ap.add_argument('--out')
+    ap.add_argument('--node-timeout', type=int, default=60)   # 바깥(cycle_watch 120초)보다 짧게
     A = ap.parse_args()
     if A.cmd == 'selftest':
         sys.exit(selftest())
