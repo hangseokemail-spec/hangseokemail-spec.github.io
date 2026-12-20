@@ -4,6 +4,7 @@
   python3 core/wealth/test_book.py      # 모두 통과하면 '통과 N'
 ① 캡처(replace) → 거울·작업 줄 → 지문 바뀜 → 판단 요청(10분 미룸) → 일감 파일 ② 체결 문자(delta) 평균단가 이동평균·전량 매도 지움
 ③ 9종목째 경고 ④ 장부 옮기기(sync)·바뀐 기록·판단 읽기 ⑤ 하루 한 장(종가·배당) ⑥ 레이더 API를 띄워 쿠키 없이 401·쿠키로 GET/POST
+⑦ 돈 계산 오차 — 소수 주식 1만 번 사고팔기가 Decimal 정답과 똑같은지
 """
 import datetime as dt, hashlib, hmac, json, os, re, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
@@ -262,6 +263,40 @@ def t_qa(tmp):
     ok(len(acts) == 1 and acts[0]['choice'] == 'done' and B.read_book(D)['actions'][0]['trigger'] == 't20261210-x', '장부 wealth/actions.jsonl + 거울 다시 만들어도 남음')
 
 
+def t_money_exact():
+    """⑦ 돈 계산 오차 — 소수 주식 사고팔기 1만 번을 Decimal 정답(수량 6자리·평균단가 4자리)과 견줌.
+    12/20 석스님 "1,2번만 넣자" — OpenTick(MIT, github.com/RitOnchain/opentick)의 '돈은 정수 단위로' 생각을 검사로 들임.
+    지금 장부는 저장할 때마다 수량 6자리·평균단가 4자리로 맞춰 오차가 쌓이지 않으므로, 그 약속이 깨지면 여기서 잡는다."""
+    import random
+    from decimal import Decimal as Dc, ROUND_HALF_EVEN
+    rnd = random.Random(7)
+    worst_q = worst_a = Dc(0)
+    for _ in range(200):
+        h, eq, ea = {'accounts': {}}, Dc(0), None
+        for _ in range(50):
+            side = 'buy' if eq == 0 or rnd.random() < 0.6 else 'sell'
+            q, p = Dc(str(round(rnd.uniform(0.001, 5), 3))), Dc(str(round(rnd.uniform(10, 900), 2)))
+            if side == 'sell':
+                q = min(q, eq)
+            if q == 0:
+                continue
+            B.apply_op(h, {'account': 'a1', 'kind': 'delta', 'source': 't', 'trades': [
+                {'side': side, 'ticker': 'AAA', 'name': 'A', 'qty': float(q), 'price': float(p), 'cur': 'USD'}]}, '2026-12-20T00:00:00')
+            if side == 'buy':
+                ea = p if ea is None or eq == 0 else (ea * eq + p * q) / (eq + q)
+                eq += q
+            else:
+                eq -= q
+            eq = eq.quantize(Dc('0.000001'))
+            ea = ea.quantize(Dc('0.0001'), ROUND_HALF_EVEN) if ea is not None and eq > 0 else None
+            rows = h['accounts']['a1']['holdings']
+            worst_q = max(worst_q, abs((Dc(str(rows[0]['qty'])) if rows else Dc(0)) - eq))
+            if rows and ea is not None:
+                worst_a = max(worst_a, abs(Dc(str(rows[0]['avg'])) - ea))
+    ok(worst_q == 0, f'소수 주식 1만 번 뒤 수량 오차 0 (지금 {worst_q})')
+    ok(worst_a == 0, f'평균단가 오차 0 (지금 {worst_a})')
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         t_import(tmp)
@@ -270,6 +305,7 @@ def main():
         L = t_sync(tmp, D)
         t_daily(tmp, L)
         t_http(tmp)
+    t_money_exact()
     print(f'통과 {N}')
 
 
