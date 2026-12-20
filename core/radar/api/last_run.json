@@ -1,88 +1,75 @@
 {
- "at": "2026-12-19T23:01:04+09:00",
- "mode": "only",
+ "at": "2026-12-20T12:42:13+09:00",
+ "mode": "auto",
  "cards": [
   {
-   "key": "2026-11-24-ADI",
+   "key": "2026-10-22-WDC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0348,
-   "sec": 165.9
+   "usd": 0.0288,
+   "sec": 148.8
   },
   {
-   "key": "2026-11-19-BABA",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": false,
-   "errors": [
-    "같은 숫자 45% 3회"
-   ],
-   "usd": 0.0407,
-   "sec": 137.5
-  },
-  {
-   "key": "2026-10-22-BX",
+   "key": "2026-10-27-STX",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0371,
-   "sec": 124.4
+   "usd": 0.0324,
+   "sec": 151.8
   },
   {
-   "key": "2026-11-24-DELL",
+   "key": "2026-10-26-AMKR",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0328,
-   "sec": 107.5
+   "usd": 0.0345,
+   "sec": 123.0
   },
   {
-   "key": "2026-10-20-GE",
+   "key": "2026-11-03-SMCI",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0331,
-   "sec": 115.0
+   "usd": 0.0225,
+   "sec": 131.8
   },
   {
-   "key": "2026-10-28-GEV",
+   "key": "2026-07-28-STX",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.036,
-   "sec": 103.7
+   "usd": 0.0262,
+   "sec": 104.9
   },
   {
-   "key": "2026-10-29-INTC",
+   "key": "2026-07-27-AMKR",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.024,
-   "sec": 92.1
+   "usd": 0.0339,
+   "sec": 136.0
   },
   {
-   "key": "2026-10-20-ISRG",
+   "key": "2026-08-05-WDC",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
@@ -90,115 +77,27 @@
    "check_ok": true,
    "errors": [],
    "usd": 0.0342,
-   "sec": 99.3
+   "sec": 114.4
   },
   {
-   "key": "2026-10-13-JPM",
+   "key": "2026-08-11-SMCI",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0231,
-   "sec": 93.3
-  },
-  {
-   "key": "2026-11-04-NVO",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0307,
-   "sec": 88.6
-  },
-  {
-   "key": "2026-12-14-ORCL",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0327,
-   "sec": 97.1
-  },
-  {
-   "key": "2026-12-03-RY",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0278,
-   "sec": 106.0
-  },
-  {
-   "key": "2026-11-18-TJX",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0284,
-   "sec": 140.3
-  },
-  {
-   "key": "2026-10-21-TXN",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0277,
-   "sec": 86.3
-  },
-  {
-   "key": "2026-10-22-UNP",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0312,
-   "sec": 76.2
-  },
-  {
-   "key": "2026-10-26-VZ",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1491,
-   "sec": 73.7
-  },
-  {
-   "key": "2026-11-19-WMT",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.1327,
-   "sec": 65.1
+   "usd": 0.0326,
+   "sec": 115.0
   }
  ],
  "stop": "",
- "day_usd": 1.117,
- "month_usd": 14.528,
+ "day_usd": 0.245,
+ "month_usd": 14.773,
  "summary": {
-  "cards": 17,
+  "cards": 8,
   "quote_pass": 1.0,
-  "usd_per_card": 0.044,
-  "sec_per_card": 104.2
+  "usd_per_card": 0.031,
+  "sec_per_card": 128.2
  }
 }
