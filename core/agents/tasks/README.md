@@ -16,6 +16,7 @@
    - **커밋 안 함**: agy는 사본 폴더에서만 돌고 저장소에 쓰거나 커밋·푸시하지 않는다(프롬프트 끝에 규칙이 붙음, 비밀 이름 환경 변수도 빼고 실행). 결과 `out/<id>.claude.{json,md}`만 실행기가 올리고, **적용은 결과를 받은 A·B가** 한다.
    - **격리 수준**: OS 격리는 아니다 — 같은 사용자로 돌고, 막는 것은 머리 없는 실행의 권한 자동 거부(12/9 서버 실측: 터미널 명령 거부)·저장소 밖 사본 폴더·규칙 문구·비밀 이름 환경 변수 빼기. `--dangerously-skip-permissions`는 붙이지 않는다. 터미널 명령이 거부돼 실패하면 '도구 쓰지 말라'는 문구로 한 번 더 시킨다.
    - **안 될 때**: Claude 쪽이 실패하면 `out/_agy_help.txt`에 `agy --help`·`agy models`를 남기고 같은 일을 제미나이로 넘긴다(결과 `route`에 'D줄 대신', `note`에 까닭). 넘기지 않으려면 `"fallback": false`(실패로 남아 다음 실행에서 한 번 더).
+8. **(12/20부터 협의체 자리도 CLI로)** 아래 req 틀 대신 `python3 core/agents/cli_now.py ask --to gpt --kind council --job council_seats --id <id>-gpt --title "… 반론석" --prompt-file seat.md`(제미나이 자리는 `--to gemini --gmodel neon`)를 의장 세션이나 석스님 PC에서 — 결과는 같은 out/<id>.<쪽>.json. 두 번째 의견은 `second_opinion.py ask`가 이미 CLI로 바로 돈다(CLI 없는 세션은 끝 코드 2 — 석스님 PC Remote Control에서 같은 명령).
 8. **협의체 자리 — GPT·제미나이는 동료(12/9 05:17 석스님 "협의체 구성에도 한 자리씩은 넣어주고.. 잘하면 2~3자리")**: 협의체(위원회·판정단·설계 검토) 하나마다 클로드 자리 외에 **GPT 1자리 이상·제미나이 1자리 이상**. 자리 수는 배치표 `core/agents/routing.json` `council_seats`와 채택률(`core/agents/second_opinion.jsonl`의 who별 채택·부분 비율, `gemini_eval.py report`)로 — 최근 4주 채택률이 높은 쪽은 2~3자리(같은 회사 안에서는 서로 다른 모델·관점). GPT 자리는 12/20까지(그 뒤 제미나이 다른 모델이 이어받음 — `until_gpt`). 자리마다 `req/` 한 장(같은 id에 `to` 둘이면 같은 질문 두 자리, 관점을 달리하려면 id를 나눔). 받는 태도·기록은 두 번째 시각과 같다 — 기본 받아들이고 버릴 때만 까닭 한 줄, 자리별 판정은 `second_opinion.py decide --id <id> --who gpt|gemini`.
    - 틀(한 협의체에 세 자리 — 클로드 의장은 세션):
      ```

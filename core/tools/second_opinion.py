@@ -40,6 +40,7 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 REQ = os.path.join(ROOT, 'core', 'agents', 'tasks', 'req')
+CLI_DIR = os.path.join(ROOT, 'core', 'agents', 'tasks', 'cli')   # 12/20 CLI 바로 부르기 기록(cli_now.py)
 OUT = os.path.join(ROOT, 'core', 'agents', 'tasks', 'out')
 LOG = os.path.join(ROOT, 'core', 'agents', 'second_opinion.jsonl')
 ROUTING = os.path.join(ROOT, 'core', 'agents', 'routing.json')
@@ -248,19 +249,24 @@ def cmd_ask():
            'prompt': COMMON + GUIDE[kind] + (f'\n\n[클로드가 한 일 한 줄] {note}' if note else '') + '\n\n' + body,
            'due': arg('--until'), 'made': now().isoformat(timespec='minutes')}
     if gmodel:
-        req['model'] = gmodel   # 제미나이 자리 모델(예 carbon) — run.py gemini_model이 agy 이름으로
+        req['gmodel'] = gmodel  # 제미나이 자리 모델(예 carbon) — cli_now가 agy 모델로
     req = {k: v for k, v in req.items() if v is not None}
-    os.makedirs(REQ, exist_ok=True)
-    p = os.path.join(REQ, f'{rid}.json')
-    if os.path.exists(p):
+    # 12/20 10:54 석스님 "gpt, 제미나이는 무조건 cli로 불러" — 서버 일감 통로(tasks/req)로 보내지 않고 이 컴퓨터 CLI로 바로
+    if os.path.exists(os.path.join(REQ, f'{rid}.json')) or os.path.exists(os.path.join(CLI_DIR, f'{rid}.json')):
         print(f'이미 있는 일감 {rid} — 새 --id로'); return 1
-    with open(p + '.tmp', 'w', encoding='utf-8') as f:
-        json.dump(req, f, ensure_ascii=False, indent=1)
-    os.replace(p + '.tmp', p)
-    print(f'일감 {os.path.relpath(p, ROOT)} · {len(body)}자 · 동료 {"+".join(who)}(job {job or "-"} · {req.get("slot")}{" " + target if target else ""})')
-    if '--push' in A:
-        return push_req(p, rid)
-    print('커밋·푸시하면 서버가 1~2분 안에 돌림')
+    sys.path.insert(0, os.path.join(ROOT, 'core', 'agents'))
+    import cli_now
+    h = cli_now.have()
+    run_who = [w for w in who if w in h and h[w]]
+    miss = [w for w in who if w not in run_who and w != 'claude']
+    print(f'CLI로 바로 · {len(body)}자 · 동료 {"+".join(who)}(job {job or "-"} · {req.get("slot")}{" " + target if target else ""})')
+    if not run_who:
+        print(cli_now.NO_CLI.format(miss='·'.join({'gpt': 'codex', 'gemini': 'agy'}.get(w, w) for w in miss), args='core/tools/second_opinion.py ' + ' '.join(A)))
+        return 2
+    for w, m in cli_now.run(req, run_who, push='--push' in A).items():
+        print(f'  {w}: {m}')
+    if miss:
+        print('  CLI 없어 못 부른 쪽: ' + '+'.join(miss) + ' — 석스님 PC에서 다시(서버로 보내지 않음)')
     return 0
 
 
@@ -270,7 +276,7 @@ def res_path(rid, who='gemini'):
 
 def asked(rid):
     """그 일감이 보낸 동료 목록(옛 일감은 'to'가 'gemini' 글자)."""
-    to = (jload(os.path.join(REQ, f'{rid}.json'), {}) or {}).get('to') or 'gemini'
+    to = (jload(os.path.join(CLI_DIR, f'{rid}.json'), None) or jload(os.path.join(REQ, f'{rid}.json'), {}) or {}).get('to') or 'gemini'
     return list(PEERS) if to == 'both' else ([to] if isinstance(to, str) else list(dict.fromkeys(to)))
 
 
@@ -349,7 +355,7 @@ def cmd_decide():
     targets = [who] if who else got
     if not targets:
         print('결과가 온 동료가 없음 — 판정할 것 없음'); return 1
-    req = jload(os.path.join(REQ, f'{rid}.json'), {}) or {}
+    req = jload(os.path.join(CLI_DIR, f'{rid}.json'), None) or jload(os.path.join(REQ, f'{rid}.json'), {}) or {}
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     ev = os.path.join(ROOT, 'core', 'agents', 'gemini_eval.py')
     for w in targets:
