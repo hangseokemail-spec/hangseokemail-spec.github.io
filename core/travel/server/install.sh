@@ -2,6 +2,8 @@
 # Seoks travel MCP server installer (2026-12-18, project "travel review app"). Run as root on gugutop-aws:
 #   sudo bash /srv/seoks/hub/core/travel/server/install.sh            (install / re-run safely)
 #   sudo bash /srv/seoks/hub/core/travel/server/install.sh --no-caddy (skip the Caddy step)
+#   sudo bash /srv/seoks/hub/core/travel/server/install.sh --public   (2026-12-20 plan-only public app: no password door,
+#       no family records or photos served, photo inbox timer off; AI / saved courses still need the owner key)
 # What it does (nothing else is touched):
 #   1. system user seoks-travel (nologin)
 #   2. /usr/local/sbin/seoks-travel-key: root copies ONLY the DATA_GO_KR_KEY, KAKAO_REST_KEY and (optional, 12/18)
@@ -18,7 +20,12 @@
 # Output is English only (the Lightsail web terminal cannot show Korean).
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
-NO_CADDY=0; [ "${1:-}" = "--no-caddy" ] && NO_CADDY=1
+NO_CADDY=0; PUBLIC=0
+for A_ in "$@"; do case "$A_" in --no-caddy) NO_CADDY=1 ;; --public) PUBLIC=1 ;; esac; done
+# keep public mode once set (re-running without --public does not lock the app again; remove the file to go back)
+[ "$PUBLIC" = 1 ] && { mkdir -p /etc/seoks; touch /etc/seoks/travel-public; }
+[ -f /etc/seoks/travel-public ] && PUBLIC=1
+PUBFLAG=""; [ "$PUBLIC" = 1 ] && PUBFLAG="--public"
 HUB=/srv/seoks/hub
 APP=$HUB/core/travel/mcp_server.py
 HOST=travel.seoks.app
@@ -165,7 +172,7 @@ RuntimeDirectoryMode=0750
 RuntimeDirectoryPreserve=yes
 StateDirectory=seoks-travel
 ExecStartPre=+/usr/local/sbin/seoks-travel-key
-ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private --inbox /var/lib/seoks-travel-inbox --courses /var/lib/seoks-travel-courses
+ExecStart=/usr/bin/python3 -I $APP serve --host 127.0.0.1 --port $PORT --key-dir /run/seoks-travel --state /var/lib/seoks-travel --private /var/lib/seoks-travel/private --inbox /var/lib/seoks-travel-inbox --courses /var/lib/seoks-travel-courses $PUBFLAG
 Restart=always
 RestartSec=3
 # restart every 6h so hub code updates are picked up
@@ -223,7 +230,11 @@ WantedBy=timers.target
 UEOF
 systemctl daemon-reload
 systemctl enable --now seoks-travel-sync.timer >/dev/null
-[ "${PHOTOS_OK:-0}" = 1 ] && systemctl enable --now seoks-travel-photos.timer >/dev/null && systemctl start --no-block seoks-travel-photos.service && echo "photo inbox: first run started (journalctl -u seoks-travel-photos)"
+if [ "$PUBLIC" = 1 ]; then
+  systemctl disable --now seoks-travel-photos.timer >/dev/null 2>&1 || true; echo "public mode: photo inbox timer off (family trips live in the album now)"
+else
+  [ "${PHOTOS_OK:-0}" = 1 ] && systemctl enable --now seoks-travel-photos.timer >/dev/null && systemctl start --no-block seoks-travel-photos.service && echo "photo inbox: first run started (journalctl -u seoks-travel-photos)"
+fi
 [ "${PHOTOS_OK:-0}" = 1 ] && systemctl enable --now seoks-travel-courses.timer >/dev/null && echo "course queue <-> Drive: timer on (2 min)"
 systemctl enable --now seoks-travel-key.path >/dev/null
 systemctl enable seoks-travel-mcp >/dev/null
@@ -288,5 +299,5 @@ say "tool probe (ok or reason; key values are never shown)"
 curl -sS "http://127.0.0.1:$PORT/health?probe=1"; echo
 say "services"
 systemctl is-active caddy gugutop seoks-travel-mcp || true
-echo "done. family app: https://$HOST/   connector URL: https://$HOST/mcp"
+echo "done. app: https://$HOST/ ($([ "$PUBLIC" = 1 ] && echo public plan-only || echo password door))   connector URL: https://$HOST/mcp"
 echo "if KAKAO_REST_KEY is EMPTY: sudo seoks-secret KAKAO_REST_KEY   (then: curl -s 'http://127.0.0.1:$PORT/health?probe=1')"

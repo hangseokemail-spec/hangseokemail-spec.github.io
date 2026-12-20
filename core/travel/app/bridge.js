@@ -1,5 +1,6 @@
 /* 옛 앱의 claude.use('sample'|'mcp'|'assets'|'db'|'user')를 이 서버 길(/api/*)로 잇는 다리(2026-12-18 여행-후기-앱).
-   로그인한 기기(쿠키)만 쓸 수 있다. 가족 자료는 서버 금고 폴더에만 있고, 이 파일에는 아무 자료도 없다. */
+   12/20 「여행 계획 세우기」 공개판: 로그인하지 않은 기기는 장소 찾기·길찾기 도구(mcp)만 서버로, 가고 싶은 곳·코스는
+   이 기기 브라우저(localStorage)에만 남긴다. 서버 Claude(sample)·사진 올리기(assets)·함께 쓰는 기록(서버 store)은 주인 열쇠로 연 기기만. */
 (function(){
   const J=async(url,o)=>{const r=await fetch(url,Object.assign({credentials:'same-origin'},o||{}));let j=null;try{j=await r.json()}catch{}
     if(!r.ok){const e=new Error((j&&j.message)||('HTTP '+r.status));e.code=(j&&j.error)||('http_'+r.status);e.status=r.status;throw e}return j};
@@ -38,7 +39,24 @@
   const db={collection};
   const user={id:async()=>'family'};
 
+  /* 열쇠 없는 기기: 이 브라우저에만 저장(서버로 보내지 않음) */
+  const LK='seoks-travel-plan-v1';
+  const lget=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch{return {}}};
+  const lput=d=>{try{localStorage.setItem(LK,JSON.stringify(d))}catch{}};
+  const subs=new Set();
+  const emit=()=>{const d=lget();const snap={metadata:{fromCache:false},docs:Object.entries(d).map(([id,v])=>({id,data:()=>v}))};subs.forEach(cb=>{try{cb(snap)}catch{}})};
+  function lcollection(){return {
+    doc(id){return {
+      set:async v=>{if(/^(crq_|trip_|note_)/.test(id))return;const d=lget();d[id]=v;lput(d);emit()},   // 요청 대기열·기록은 열쇠 없이는 안 만듦
+      delete:async()=>{const d=lget();delete d[id];lput(d);emit()},
+      get:async()=>{const v=lget()[id];return v?{exists:true,data:()=>v}:{exists:false,data:()=>null}}}},
+    onSnapshot(cb){subs.add(cb);setTimeout(emit,0);return ()=>subs.delete(cb)}}}
+  const ldb={collection:lcollection};
+  const luser={id:async()=>'me'};
+
   window.claude={use:async name=>{
-    if(!(window.__TRAVEL__||{}).authed)return null;
-    return {sample,mcp,assets,db,user}[name]||null}};
+    const T=window.__TRAVEL__||{};
+    if(T.authed)return {sample,mcp,assets:T.public?null:assets,db,user}[name]||null;
+    if(T.public)return {mcp,db:ldb,user:luser}[name]||null;
+    return null}};
 })();

@@ -13,12 +13,16 @@
 - 가족 여행 지도 앱(2.0, 12/18 석스님 "카카오맵으로 바꾸고 싶으니까 그렇게 가자"): https://<호스트>/ 에 앱. 비밀번호(옛 앱과 같은
   것 — 섞은 값만 비공개 장부 travel/gate.json)로 열고 이 기기를 1년 기억(서명 쿠키). 가족 자료·사진은 --private 폴더(비공개 장부
   travel/ 사본, 공개 저장소에 없음), 새 기록·올린 사진은 --state/app 에. 코스 추천은 공용 Claude API 키(ANTHROPIC_API_KEY, _B).
+- 「여행 계획 세우기」 공개판(3.0, 12/20 석스님 "여행 지도는 새로운 코스 짜기 연습용으로 … 개인정보 다 빠지면 공개로 돌려"): `--public`이면
+  비밀번호 문 없이 누구나 열고, 가족 기록(seed·사진으로 찾은 여행)은 아예 내보내지 않으며 사진 길(/photos/ /video/ /tk/ /at/ /up/ /api/photo)은 닫는다
+  (기록은 성장 앨범 '장소'로 옮김). 장소 찾기·길찾기 도구(/api/tool/*)만 열쇠 없이, IP마다 분당 20번. 서버 Claude(/api/ai)·함께 쓰는 기록(/api/store)·
+  코스 후보(/api/cand)는 주인 열쇠(같은 비밀번호)로 연 기기만.
 표준 라이브러리만 쓴다. 실행: python3 -I mcp_server.py serve --port 8850 --key-dir /run/seoks-travel --state /var/lib/seoks-travel
 """
 import base64, hashlib, hmac, json, mimetypes, os, re, secrets, sys, time, threading, urllib.parse, urllib.request, urllib.error, datetime as dt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
-NAME, VERSION = 'seoks-travel', '2.6.2'
+NAME, VERSION = 'seoks-travel', '3.0.0'
 ALBUM_THUMBS = os.environ.get('TRAVEL_ALBUM_THUMBS', '/srv/album/out/thumbs')   # 앨범 미리보기(읽기만, /at/<id>.webp)
 PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 TOUR = 'https://apis.data.go.kr/B551011/KorService2/'
@@ -551,7 +555,7 @@ def _photo_status():
 def health(probe=False):
     h = {'ok': True, 'name': NAME, 'version': VERSION, 'tour_key': bool(key('DATA_GO_KR_KEY')), 'kakao_key': bool(key('KAKAO_REST_KEY')),
          'agoda_key': agoda_ready(), 'kakao_js_key': bool(key('KAKAO_JS_KEY')),
-         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'app_seed': len(_seed()), 'auto_trips': len(_auto_trips(_seed())), 'photos': _photo_status(), 'album_thumbs': os.access(ALBUM_THUMBS, os.R_OK | os.X_OK), 'app_gate': _gate() is not None,
+         'ai_key': bool(_ai_keys()), 'ai_keys': len(_ai_keys()), 'public': bool(CFG.get('public')), 'app_seed': 0 if CFG.get('public') else len(_seed()), 'auto_trips': 0 if CFG.get('public') else len(_auto_trips(_seed())), 'photos': _photo_status(), 'album_thumbs': os.access(ALBUM_THUMBS, os.R_OK | os.X_OK), 'app_gate': _gate() is not None,
          'today': dict(_count.get('n') or {})}
     if probe:   # 각 도구를 한 번씩 — 결과는 됨/안 됨과 짧은 까닭만(키 값은 나오지 않음)
         tests = [('tour', tool_tour_search, {'keyword': '성산일출봉', 'rows': 1}),
@@ -940,6 +944,35 @@ def _safe_join(root, rel):
     return p if p.startswith(os.path.realpath(root) + os.sep) else None
 
 
+def _home():
+    """주인 출발지 {name, lat, lng} — 비공개 장부 travel/home.json 사본. 로그인한 기기에만 넣는다(없으면 앱이 서울)."""
+    try:
+        with open(os.path.join(CFG.get('private') or '', 'home.json'), encoding='utf-8') as f:
+            o = json.load(f)
+        return {'name': str(o.get('name') or '')[:20], 'lat': round(float(o['lat']), 4), 'lng': round(float(o['lng']), 4)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+_anon = {}
+
+
+def _anon_ok(ip, cap=20):
+    """열쇠 없는 기기의 도구 부름 — IP마다 분당 cap번."""
+    now = time.time()
+    with _lock:
+        lst = [t for t in _anon.get(ip, []) if now - t < 60]
+        if len(lst) >= cap:
+            _anon[ip] = lst
+            return False
+        lst.append(now)
+        _anon[ip] = lst
+        if len(_anon) > 5000:
+            for k in [k for k, v in _anon.items() if not v or now - v[-1] > 60]:
+                _anon.pop(k, None)
+        return True
+
+
 def app_page(handler):
     ok = _authed(handler)
     try:
@@ -947,10 +980,15 @@ def app_page(handler):
             html = f.read()
     except OSError:
         return handler._send(404, {'error': 'app missing'})
-    data = {'authed': ok, 'noGate': _gate() is None}
-    if ok:
+    pub = bool(CFG.get('public'))
+    data = {'authed': ok, 'noGate': _gate() is None, 'public': pub}
+    if ok and not pub:
         seed = _seed()
         data['seed'] = seed + _auto_trips(seed)
+    if ok:
+        h_ = _home()
+        if h_:
+            data['home'] = h_
     js = re.sub(r'[^0-9A-Za-z]', '', key('KAKAO_JS_KEY'))
     inj = '<script>window.__TRAVEL__=' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + ';</script>\n'
     html = html.replace('__KAKAO_JS_KEY__', js).replace('__V__', VERSION).replace('<body>', '<body>\n' + inj, 1)
@@ -982,6 +1020,8 @@ def app_get(handler, path):
         handler.end_headers(); return True
     for pre, root in (('/photos/', 'photos'), ('/video/', 'video'), ('/up/', None), ('/tk/', 'tk'), ('/at/', 'album')):
         if path.startswith(pre):
+            if CFG.get('public'):   # 공개판: 가족 사진은 이 서버에서 내보내지 않는다(성장 앨범으로 옮김)
+                handler._send(404, {'error': 'not found'}); return True
             if not _authed(handler):
                 handler._send(401, {'error': 'login'}); return True
             if root == 'album':   # 12/19 B: 앨범 미리보기를 복사 없이 읽어 보내기만(사진은 앨범 한 곳 — 전략실 결정)
@@ -1060,8 +1100,8 @@ ROUTINE_ON = True
 _fired = {}
 _tries = {}
 # 예약 작업의 지침 칸이 짧아도 되게, 깨울 때 할 일을 통째로 함께 보낸다(12/18 석스님이 API로 깨우는 예약 작업을 새로 만듦)
-ROUTINE_HOWTO = """[여행 코스 요청 <id>] 석스님 「우리 가족 여행 지도」(travel.seoks.app)의 코스 요청 하나를 처리한다. 한국어로만 생각하고 쓰고, 묻지 말고 끝까지 한다.
-1. 아래 [요청 JSON]의 prompt 칸(가족이 다녀온 여행 기록·조건·규칙·출력 형식·숙소)을 그대로 따른다. angles 칸의 다섯 성격마다 코스 한 개씩, 모두 다섯 개를 짜고 다섯 코스끼리 장소가 겹치지 않게 한다. 장소가 지금 영업하는지·운영 시간은 웹 검색으로 확인하고, 확실하지 않은 곳은 넣지 않는다. 좌표는 소수 4자리. 하루에 3~4곳(마지막 날은 2~3곳)을 넣어 하루가 비지 않게 한다. 출발지(집)는 요청에 따로 없으면 강원도 원주로 본다. 운전은 한 번에 최대 2시간이다 — 출발지에서 2시간이 넘는 곳이면 2시간 안쪽에 놀거나 밥 먹을 곳을 넣어 쉬었다 가게 하고(가는 날·오는 날 모두), stops에 그 곳도 넣는다. 숙소는 평점을 반드시 반영한다 — 네이버 지도·구글·아고다·야놀자 중 리뷰가 가장 많은 곳의 평점(5점 만점)과 리뷰 수를 웹에서 확인해 rating·rating_n·rating_src에 적고, 4.0 아래·리뷰 30건 미만은 고르지 않는다(못 찾은 평점은 지어내지 말고 다른 곳으로). 하루 운전 합계는 4시간을 절대 넘지 않는다(kakao_route로 확인, 넘으면 장소를 빼거나 일정을 나눈다). 장소마다 관광공사 tour_search로 사진 주소(image)를 찾아 img 칸에, 숙소도 image 칸에 넣는다(https로, 못 찾으면 빈칸). Seoks MCP 연결(관광공사 tour_*, 카카오 kakao_place·kakao_route, 행안부 lodging_status)이 있으면 장소 좌표·이동 시간·숙소 확인에 쓴다.
+ROUTINE_HOWTO = """[여행 코스 요청 <id>] 석스님 「여행 계획 세우기」(travel.seoks.app)의 코스 요청 하나를 처리한다. 한국어로만 생각하고 쓰고, 묻지 말고 끝까지 한다.
+1. 아래 [요청 JSON]의 prompt 칸(조건·규칙·출력 형식·숙소)을 그대로 따른다. angles 칸의 다섯 성격마다 코스 한 개씩, 모두 다섯 개를 짜고 다섯 코스끼리 장소가 겹치지 않게 한다. 장소가 지금 영업하는지·운영 시간은 웹 검색으로 확인하고, 확실하지 않은 곳은 넣지 않는다. 좌표는 소수 4자리. 하루에 3~4곳(마지막 날은 2~3곳)을 넣어 하루가 비지 않게 한다. 출발지(집)는 요청 cond.from(좌표 cond.from_lat·from_lng)으로 본다. 운전은 한 번에 최대 2시간이다 — 출발지에서 2시간이 넘는 곳이면 2시간 안쪽에 놀거나 밥 먹을 곳을 넣어 쉬었다 가게 하고(가는 날·오는 날 모두), stops에 그 곳도 넣는다. 숙소는 평점을 반드시 반영한다 — 네이버 지도·구글·아고다·야놀자 중 리뷰가 가장 많은 곳의 평점(5점 만점)과 리뷰 수를 웹에서 확인해 rating·rating_n·rating_src에 적고, 4.0 아래·리뷰 30건 미만은 고르지 않는다(못 찾은 평점은 지어내지 말고 다른 곳으로). 하루 운전 합계는 4시간을 절대 넘지 않는다(kakao_route로 확인, 넘으면 장소를 빼거나 일정을 나눈다). 장소마다 관광공사 tour_search로 사진 주소(image)를 찾아 img 칸에, 숙소도 image 칸에 넣는다(https로, 못 찾으면 빈칸). Seoks MCP 연결(관광공사 tour_*, 카카오 kakao_place·kakao_route, 행안부 lodging_status)이 있으면 장소 좌표·이동 시간·숙소 확인에 쓴다.
 2. 결과는 JSON 하나: {"id":"<id>","region":"<요청 region>","nights":<요청 nights>,"courses":[{"title":"","area":"","why":"","days":[{"day":1,"stops":[{"name":"","lat":0,"lng":0,"note":"","drive_min":0,"img":""}]}],"tip":"","stay":"","stays":[{"night":1,"name":"","tour_id":null,"kind":"","addr":"","room":"","why":"","check":"","price":"","rating":0,"rating_n":0,"rating_src":"","lat":0,"lng":0,"url":"","image":""}]}, … 5개]}. JSON이 올바른지 스스로 확인한다.
 3. 구글 드라이브 연결로 폴더 「AI/여행 지도/코스 결과」를 search_files로 찾고(없으면 「AI」 폴더 아래에 「여행 지도」, 그 아래 「코스 결과」 폴더를 create_file로 만든다), create_file로 그 폴더(parentId)에 제목 res_<id>.json, contentMimeType application/json, disableConversionToGoogleType true, textContent에 그 JSON을 올린다. 같은 이름이 이미 있으면 다시 만들지 않는다. 드라이브 연결이 없으면 "드라이브 연결 없음"이라고만 남기고 끝낸다.
 4. 가족 기록·사진·이름은 결과 파일 말고 다른 곳(깃허브, 메일, 다른 폴더)에 쓰지 않는다. 드라이브 파일은 지우지 않는다. 키·비밀번호는 어디에도 쓰지 않는다. 끝나면 요청 id와 코스 제목만 한 줄로 남긴다."""
@@ -1260,7 +1300,14 @@ def app_write(handler, method, path):
         handler.end_headers(); handler.wfile.write(b); return True
     if not (path.startswith('/api/store/') or path.startswith('/api/tool/') or path in ('/api/ai', '/api/photo')):
         return False
-    if not _authed(handler):
+    if CFG.get('public') and path == '/api/photo':
+        handler._send(404, {'error': 'not found'}); return True
+    if CFG.get('public') and path.startswith('/api/tool/') and not _authed(handler):
+        if method != 'POST':
+            handler._send(405, {'error': 'method'}); return True
+        if not _anon_ok(_ip(handler)):
+            handler._send(429, {'error': 'rate_limited', 'message': '잠시 뒤 다시 해 주세요'}); return True
+    elif not _authed(handler):
         handler._send(401, {'error': 'login', 'message': '다시 로그인해 주세요'}); return True
     if path.startswith('/api/store/'):
         k = urllib.parse.unquote(path[len('/api/store/'):])
@@ -1418,6 +1465,7 @@ def main():
     CFG['private'] = get('--private', '/var/lib/seoks-travel/private')
     CFG['inbox'] = get('--inbox', '/var/lib/seoks-travel-inbox')
     CFG['courses'] = get('--courses', '/var/lib/seoks-travel-courses')
+    CFG['public'] = '--public' in a or os.environ.get('TRAVEL_PUBLIC') == '1'
     if CFG['state']:
         os.makedirs(CFG['state'], exist_ok=True)
     _load_count()

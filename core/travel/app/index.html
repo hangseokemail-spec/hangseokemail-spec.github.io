@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:search" content="우리 가족 여행 지도 — 다녀온 곳 핀과 포스트잇, 사진·후기, 가고 싶은 곳, 코스 추천">
-<title>우리 가족 여행 지도</title>
+<title>여행 계획 세우기</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -528,7 +528,7 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 <div id="gate" role="dialog" aria-modal="true" aria-label="비밀번호">
   <form id="gform" autocomplete="off" novalidate>
     <div class="gtape"></div>
-    <h2>우리 가족 여행 지도</h2>
+    <h2>여행 계획 세우기</h2>
     <p id="gmsg">여는 중입니다</p>
     <input id="gp0" type="password" autocomplete="current-password" placeholder="지금 비밀번호" hidden>
     <input id="gp1" type="password" autocomplete="current-password" placeholder="비밀번호" hidden>
@@ -540,27 +540,23 @@ body.open #memo,body.sheet #memo{opacity:0;pointer-events:none}
 <div id="map" aria-label="여행 지도"></div>
 
 <header id="brand">
-  <h1>우리 가족 여행 지도</h1>
-  <p id="brandsub">다녀온 곳은 노란 쪽지, 가고 싶은 곳은 붉은 쪽지</p>
-  <p class="acct"><a href="#" onclick="tvChangePw();return false">비밀번호 바꾸기</a> · <a href="/logout">이 기기에서 나가기</a></p>
+  <h1>여행 계획 세우기</h1>
+  <p id="brandsub">가 보고 싶은 곳을 꽂고, 코스를 짜 봅니다</p>
+  <p class="acct" id="acct"></p>
 </header>
 
 <nav id="tools">
-  <button class="tb" data-act="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="lbl">다녀온 여행</span><span class="sl">다녀온 곳</span></button>
   <button class="tb" data-act="wish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="lbl">가고 싶은 곳</span><span class="sl">갈 곳</span></button>
   <button class="tb" data-act="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.6 5.6L20 10l-4 4 1 6-5-3-5 3 1-6-4-4 5.4-1.4z"/></svg><span class="lbl">가고 싶은 코스</span><span class="sl">갈 코스</span></button>
-  <button class="tb" data-act="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">우리 여행 기록</span><span class="sl">기록</span></button>
-  <button class="tb" data-act="lock" id="lockbtn" title="길게 누르면 풀림"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="lbl" id="locklbl">사진·돈 가리기</span><span class="sl">가리기</span></button>
 </nav>
 
 <aside id="panel" aria-label="여행 카드"><button class="x" aria-label="닫기">×</button><div id="pscroll" class="paperbg"></div></aside>
 <aside id="sheet"><div class="shh"><h2 id="shtitle"></h2><button class="x2" aria-label="닫기">×</button></div><div id="sbody"></div></aside>
 
-<div id="memo"><img alt=""><small>오늘 꺼내 보는 추억</small><p></p><div class="acts"><button data-go>그날로 가기</button><button data-close>닫기</button></div></div>
 <div id="lb"><img alt=""><p></p></div>
 <div class="hint" id="hint"></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
-<div id="foot">v2.0.0 · 2026.12.18 · 지도: 카카오맵</div>
+<div id="foot">v3.0.0 · 2026.12.20 · 지도: 카카오맵</div>
 
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&appkey=__KAKAO_JS_KEY__"></script>
 <script src="/app/kmap.js?v=__V__"></script>
@@ -573,7 +569,9 @@ const MEMBERS=[{id:'dad',name:'아빠'},{id:'mom',name:'엄마'},{id:'kid1',name
 const CATS=[['stay','숙소','#274C3E'],['food','식사','#C85A3F'],['move','교통','#2F6F8F'],['ticket','입장료','#D9A21B'],['play','체험','#8A5FA8'],['etc','기타','#8C8577']];
 const DAYC=['#C85A3F','#2F6F8F','#3E7D5A','#8A5FA8','#B07A2A','#2B6B6B'];
 const P=f=>'photos/'+f;
-const SEED=(window.__TRAVEL__&&window.__TRAVEL__.seed)||[];
+const SEED=[];   /* 12/20 석스님 결정: 다녀온 여행 기록·후기·사진은 성장 앨범 '장소'로 옮겼다. 이 앱은 코스 짜기(계획)만 */
+/* 출발지: 로그인한 주인 기기는 서버가 비공개 home.json에서 넣어 주고, 누구나 열 때는 서울 */
+const HOME=Object.assign({name:'서울',lat:37.5663,lng:126.9779},(window.__TRAVEL__&&window.__TRAVEL__.home)||{});
 const CITIES=[];   /* 카카오맵에 지명이 있어 따로 안 씀 */
 
 /* ───────── 상태 ───────── */
@@ -865,7 +863,7 @@ function recCond(){
   const adults=+v('#rad')||2,kids=+(v('#rkd')||2),ages=v('#ra');
   const purpose=$$('#rpu .chip.on').map(b=>b.dataset.pu).join(', ')||'가족 여행';
   const who=`어른 ${adults}명${kids?`, 아이 ${kids}명(${ages||'나이 미입력, 초등학생과 유치원생으로 본다'})`:', 아이 없음'}`;
-  return{nights:+v('#rn')||2,when:v('#rm')||'상관없음',region:v('#rr')||'어디든(국내 우선)',from:v('#rf')||'원주',adults,kids,ages,purpose,who,
+  return{nights:+v('#rn')||2,when:v('#rm')||'상관없음',region:v('#rr')||'어디든(국내 우선)',from:v('#rf')||HOME.name,adults,kids,ages,purpose,who,
     wants:$$('#rp .chip.on').map(b=>b.dataset.rp).join(', ')||'특별히 없음',extra:v('#rx')||'없음'};
 }
 function sheetRec(){
@@ -873,14 +871,14 @@ function sheetRec(){
   const nowYear=new Date().getFullYear();
   /* 12/18 석스님: 코스는 '코스 추천' 대화에서 짜고, 고른 것만 여기(가고 싶은 여행지 후보)에 넣는다. 다녀오면 '다녀왔어요'로 다녀온 여행(빨간 압정)으로 옮긴다.
      앱에서 새로 짜는 요청 칸은 다른 함수가 읽으므로 지우지 않고 숨겨 둔다(#rform). */
-  $('#sbody').innerHTML=`<p class="note">언젠가 가 보고 싶은 여행 코스를 모아 둡니다. 코스는 Claude와 '코스 추천' 대화에서 짜고, 마음에 든 것만 여기로 들어옵니다. 다녀오면 코스 아래 '다녀왔어요'를 눌러 다녀온 여행으로 옮기세요.</p>
+  $('#sbody').innerHTML=`<p class="note">언젠가 가 보고 싶은 여행 코스를 모아 둡니다. 코스는 Claude와 '코스 추천' 대화에서 짜고, 마음에 든 것만 여기로 들어옵니다. 다녀온 코스는 '다녀왔어요'로 목록에서 뺍니다.</p>
    <div id="rform" hidden>   <div class="row2"><div class="field"><label>몇 박</label><select id="rn">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}박 ${i+1}일</option>`).join('')}</select></div>
    <div class="field"><label>언제</label><select id="rm">${['상관없음','봄','여름','가을','겨울',...Array.from({length:12},(_,i)=>(i+1)+'월')].map(x=>`<option>${x}</option>`).join('')}</select></div></div>
    <div class="field"><label>여행 목적</label><div class="chips" id="rpu">${PURPOSES.map(x=>`<button class="chip${x==='가족 여행'?' on':''}" data-pu="${x}">${x}</button>`).join('')}</div></div>
    <div class="row2"><div class="field"><label>어른</label><select id="rad">${[1,2,3,4,5,6].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}명</option>`).join('')}</select></div>
    <div class="field"><label>아이</label><select id="rkd">${[0,1,2,3,4].map(i=>`<option value="${i}" ${i===2?'selected':''}>${i}명</option>`).join('')}</select></div></div>
    <div class="field"><label>가고 싶은 지역</label><input id="rr" placeholder="예: 경상도, 남해, 제주 동쪽, 일본 규슈"></div>
-   <div class="row2"><div class="field"><label>출발지</label><input id="rf" value="원주"></div><div class="field"><label>아이 나이</label><input id="ra" placeholder="예: 초등학생 둘"></div></div>
+   <div class="row2"><div class="field"><label>출발지</label><input id="rf" value="${esc(HOME.name)}"></div><div class="field"><label>아이 나이</label><input id="ra" placeholder="예: 초등학생 둘"></div></div>
    <div class="field"><label>꼭 넣고 싶은 것</label><div class="chips" id="rp">${['아이 체험','공연','동물','바다','실내','맛집','수영장','걷기 적게','회 먹기'].map(x=>`<button class="chip" data-rp="${x}">${x}</button>`).join('')}</div></div>
    <div class="field"><label>더 바라는 것</label><textarea id="rx" placeholder="예: 한 번 이동은 40분 안, 숙소는 한 곳에서 2박"></textarea></div>
    </div>
@@ -906,7 +904,7 @@ function saveSet(){const x=S.curSet;if(!x||x.cand)return;x.courses=lastCourses;p
 function drawSaved(){const box=$('#rsaved');if(!box)return;const v=$('#rr')?$('#rr').value:'';
   const hit=savedFor(v),rest=(S.courseSets||[]).filter(x=>!hit.includes(x)).slice(0,20);
   const wait=[].map(q=>`<li>${esc(q.region)} ${q.nights}박 · ${new Date(q.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 요청 — 준비 중(한 시간 안)</li>`).join('');
-  if(!hit.length&&!rest.length&&!wait){box.innerHTML='<p class="note">아직 모아 둔 코스가 없어요. \'코스 추천\' 대화에서 마음에 든 코스를 넣어 달라고 하면 여기에 생깁니다.</p>';return}
+  if(!hit.length&&!rest.length&&!wait){box.innerHTML=(window.__TRAVEL__||{}).authed?'<p class="note">아직 모아 둔 코스가 없어요. \'코스 추천\' 대화에서 마음에 든 코스를 넣어 달라고 하면 여기에 생깁니다.</p>':'<p class="note">이 기기에는 아직 모아 둔 코스가 없어요. 먼저 \'가고 싶은 곳\'에 장소를 꽂아 보세요. 꽂은 곳은 이 기기에만 남습니다.</p>';return}
   box.innerHTML=(wait?`<div class="field"><label>Claude가 짜는 중</label><ul class="note">${wait}</ul></div>`:'')+(hit.length||rest.length?`<div class="field"><label>모아 둔 코스</label><div class="chips"></div></div>`:'');
   if(!hit.length&&!rest.length)return;
   const ch=$('.chips',box);
@@ -938,7 +936,7 @@ async function recommend(now,skipSaved){
 - 더 바라는 것: ${extra||'없음'}
 
 [이 가족이 다녀온 여행]
-${contextForClaude()}
+${contextForClaude()||'(따로 없음)'}
 
 [규칙]
 - 실제로 있는 장소만, 정확한 이름으로. 확실하지 않은 곳은 넣지 마라.
@@ -1017,7 +1015,7 @@ const CCOL=['#E4572E','#1F7A8C','#3A9D5D','#7B4FC9','#D98E04'];
 let selC=0,carT=null;const ENR=new WeakMap();
 const reduceMo=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 여행 처음부터 끝까지 이어지는 장소 번호(12/18 석스님 — 날마다 1부터 다시 세지 않고 겹치지 않게). 밤 숙소 카드로 대신 보이는 '숙소' 장소는 번호 없음 */
-/* 원주(집)에서 출발해 실제로 들르는 순서대로 1, 2, 3… — 그날 장소들 다음에 그날 밤 숙소. 집은 번호 없음, 같은 숙소에 이어 묵으면 처음 번호 그대로 */
+/* 출발지(집)에서 출발해 실제로 들르는 순서대로 1, 2, 3… — 그날 장소들 다음에 그날 밤 숙소. 집은 번호 없음, 같은 숙소에 이어 묵으면 처음 번호 그대로 */
 function seqOf(c){const m=new Map(),byName=new Map();let n=0;const N=nightsOf(c);
   for(const dy of c.days||[]){for(const s of dy.stops||[]){if(s.kind==='home')continue;if(s.kind==='stay'&&dy.day<=N&&stayFor(c,dy.day))continue;m.set(s,++n)}
     const st=dy.day<=N?stayFor(c,dy.day):null;if(st&&!m.has(st)){const k=String(st.name||'');if(byName.has(k))m.set(st,byName.get(k));else{m.set(st,++n);byName.set(k,n)}}}
@@ -1078,7 +1076,7 @@ function renderCourse(c,i){
     $('.acts',v).prepend(b)}
   if(S.curSet&&!S.curSet.cand){const b=document.createElement('button');b.className='btn';b.textContent='다녀왔어요';$('.acts',v).prepend(b);
     b.onclick=()=>{if($('.went',v))return;const w=document.createElement('div');w.className='went field';
-      w.innerHTML=`<label>언제 다녀왔나요(첫날)</label><div class="chips"><input type="date"> <button class="btn">다녀온 여행으로 옮기기</button> <button class="btn ghost">그만두기</button></div>`;
+      w.innerHTML=`<label>언제 다녀왔나요(첫날)</label><div class="chips"><input type="date"> <button class="btn">목록에서 빼기</button> <button class="btn ghost">그만두기</button></div>`;
       const inp=$('input',w),ok=$$('button',w)[0];const t0=new Date();inp.value=`${t0.getFullYear()}-${String(t0.getMonth()+1).padStart(2,'0')}-${String(t0.getDate()).padStart(2,'0')}`;
       $$('button',w)[1].onclick=()=>{w.outerHTML=''};ok.onclick=()=>courseWent(c,i,inp.value);$('.acts',v).after(w)}}
   if(c.stays&&c.stays.some(x=>!x.auto))drawStays(c,v);
@@ -1089,28 +1087,16 @@ function swapAlt(o,keys){if(!o._orig){o._orig={};keys.forEach(k=>o._orig[k]=o[k]
   const pool=[o._orig,...(o.alts||[])];o._ai=((o._ai||0)+1)%pool.length;const x=pool[o._ai];keys.forEach(k=>{o[k]=x[k]!=null?x[k]:(k==='lat'||k==='lng'?o[k]:'')})}
 async function reroute(c,firstDays,done){
   for(const dy of c.days||[]){delete dy.drive_total;delete dy.max_leg}
-  for(const d of firstDays){const dy=(c.days||[]).find(x=>x.day===d);const s0=dy&&dy.stops&&dy.stops[0];const cd=c.cond||(S.curSet&&S.curSet.cond)||{};const pv=d===1?{lat:+cd.from_lat||37.3422,lng:+cd.from_lng||127.9202}:stayFor(c,d-1);   /* 첫날은 집(따로 없으면 원주 집)에서 */
+  for(const d of firstDays){const dy=(c.days||[]).find(x=>x.day===d);const s0=dy&&dy.stops&&dy.stops[0];const cd=c.cond||(S.curSet&&S.curSet.cond)||{};const pv=d===1?{lat:+cd.from_lat||HOME.lat,lng:+cd.from_lng||HOME.lng}:stayFor(c,d-1);   /* 첫날은 집(따로 없으면 출발지 집)에서 */
     if(!s0||!pv||!okPt(s0)||!okPt(pv)||s0.kind==='home')continue;
     try{const r=await tcall('kakao_route',{origin:{lat:+pv.lat,lng:+pv.lng},destination:{lat:+s0.lat,lng:+s0.lng}});if(r&&r.minutes)s0.drive_min=r.minutes}catch(e){}}
   c.road=null;c.stayLeg=null;ENR.delete(c);done&&done();enrich(c,done)}
 /* 다녀온 코스 → 다녀온 여행(빨간 압정). 장소·날짜·숙소를 옮기고 가고 싶은 코스에서는 뺀다. 사진·후기는 여행 화면에서 더한다 */
-function courseWent(c,i,ymd0){
-  const d0=new Date((ymd0||'')+'T00:00:00');if(isNaN(d0))return toast('날짜를 골라 주세요');
-  const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const id='u'+Date.now().toString(36),N=nightsOf(c);
-  const days=(c.days||[]).map((dy,k)=>{const stops=(dy.stops||[]).filter(s=>okPt(s)&&s.kind!=='home').map((s,j)=>({id:`${id}_${k+1}_${j}`,name:s.name,kind:s.kind==='food'?'맛집':s.kind==='stay'?'숙소':'놀거리',ll:[+s.lat,+s.lng],ph:[],rv:s.note||''}));
-    const st=k+1<=N?stayFor(c,k+1):null;if(st&&okPt(st)&&!stops.some(x=>x.name===st.name))stops.push({id:`${id}_${k+1}_s`,name:st.name,kind:'숙소',ll:[+st.lat,+st.lng],ph:[],rv:''});
-    return {n:k+1,date:ymd(new Date(+d0+k*864e5)),w:'',title:dy.title||'',stops}}).filter(d=>d.stops.length);
-  const all=days.flatMap(d=>d.stops);if(!all.length)return toast('지도에 놓을 장소가 없습니다');
-  const anc=all.reduce((a,s)=>[a[0]+s.ll[0]/all.length,a[1]+s.ll[1]/all.length],[0,0]);
-  const title=c.title||((S.curSet&&S.curSet.region)||'')+' 여행';
-  const t={id,title,tag:`${d0.getFullYear()}.${d0.getMonth()+1} ${title}`.slice(0,24),start:ymd(d0),end:ymd(new Date(+d0+Math.max(0,days.length-1)*864e5)),nights:N,region:c.area||(S.curSet&&S.curSet.region)||'',country:'',season:'',
-    cover:(stopsOf(c).find(s=>s.img)||{}).img||undefined,anchor:anc,intro:`가고 싶은 코스 「${c.title||''}」로 다녀온 여행입니다. 사진과 후기는 날짜별 화면에서 더해 주세요.`,days,lessons:[],kidTop:[]};
-  S.userTrips.push(t);saveTrip(t);
+function courseWent(c){   /* 12/20: 다녀온 여행 기록은 성장 앨범이 맡는다 — 여기서는 목록에서만 뺀다 */
   const x=S.curSet;if(x){lastCourses=(lastCourses||[]).filter(o=>o!==c);
     if(!lastCourses.length){S.courseSets=(S.courseSets||[]).filter(o=>o!==x);if(S.db&&S.uid)S.db.collection('data/users/'+S.uid).doc('crs_'+x.id)['delete']().catch(()=>{});S.curSet=null}
     else saveSet()}
-  closeSheet(true);drawTrips();drawPlaces();zoomRules();openTrip(t.id,'days');toast('다녀온 여행으로 옮겼어요');
+  closeSheet(true);toast('다녀온 코스를 목록에서 뺐어요');
 }
 /* 하루씩 한 줄: 사진 카드 → 길(움직이는 차, 걸리는 시간) → 사진 카드 … → 오늘 밤 숙소 */
 function renderFlow(c,i){
@@ -1128,7 +1114,7 @@ function renderFlow(c,i){
       else h+=`<div class="fc stayc wait"><div class="ph" style="${bgOf('','#274C3E')}"><b class="moon">오늘 밤</b></div><div class="fb"><h5>숙소 고르는 중</h5><p>${esc(c.stay||'관광공사 등록 숙박에서 찾습니다')}</p></div></div>`;
       n++}
     h+=`</div>`;
-    {const legs=[];let prev=dy.day===1?(((c.cond||(S.curSet&&S.curSet.cond)||{}).from)||'원주 집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');   /* 출발지를 따로 말하지 않으면 원주(석스님 12/18) */
+    {const legs=[];let prev=dy.day===1?(((c.cond||(S.curSet&&S.curSet.cond)||{}).from)||HOME.name+' 집'):((stayFor(c,dy.day-1)||{}).name||'전날 숙소');   /* 출발지를 따로 말하지 않으면 출발지(로그인 기기는 home.json, 아니면 서울) */
       ss.forEach((s,k)=>{const m=k?(+s.leg_min||+s.drive_min||0):(+s.drive_min||0);if(m>0&&!(k===0&&s.kind==='home'))legs.push({m,a:prev,b:s.name});prev=s.name});
       const sl=(c.stayLeg||{})[dy.day],stn=(stayFor(c,dy.day)||{}).name;if(dy.day<=N&&sl&&sl.min&&stn)legs.push({m:+sl.min,a:prev,b:stn});
       const tot=+dy.drive_total||legs.reduce((a,x)=>a+x.m,0),mx=+dy.max_leg||Math.max(0,...legs.map(x=>x.m));
@@ -1184,8 +1170,8 @@ function enrich(c,tick){
           const b=(r&&r.items||[]).filter(x=>x&&x.image).sort((p,q)=>(p.dist_m||0)-(q.dist_m||0))[0];
           if(b){s.img=imgU(b.image);s.imgFrom=b.name||'주변'}}catch(e){if(S.mcpOff||S.tourOff)break}
         dirty=true;up()}}
-    {const s0=((c.days||[])[0]||{}).stops&&c.days[0].stops[0];if(s0&&okPt(s0)&&s0.kind!=='home'&&!(+s0.drive_min)&&!s0.homeTried&&!S.routeOff){s0.homeTried=1;   /* 첫날 '집 → 첫 장소' 시간(집은 따로 없으면 원주) */
-      const cd=c.cond||(S.curSet&&S.curSet.cond)||{};try{const r=await tcall('kakao_route',{origin:{lat:+cd.from_lat||37.3422,lng:+cd.from_lng||127.9202},destination:{lat:+s0.lat,lng:+s0.lng}});if(r&&r.minutes){s0.drive_min=r.minutes;dirty=true;up()}}catch(e){}}}
+    {const s0=((c.days||[])[0]||{}).stops&&c.days[0].stops[0];if(s0&&okPt(s0)&&s0.kind!=='home'&&!(+s0.drive_min)&&!s0.homeTried&&!S.routeOff){s0.homeTried=1;   /* 첫날 '집 → 첫 장소' 시간(집은 따로 없으면 출발지) */
+      const cd=c.cond||(S.curSet&&S.curSet.cond)||{};try{const r=await tcall('kakao_route',{origin:{lat:+cd.from_lat||HOME.lat,lng:+cd.from_lng||HOME.lng},destination:{lat:+s0.lat,lng:+s0.lng}});if(r&&r.minutes){s0.drive_min=r.minutes;dirty=true;up()}}catch(e){}}}
     if(!c.road&&!S.routeOff){c.road={};
       for(const dy of c.days||[]){const pts=(dy.stops||[]).filter(okPt);if(pts.length<2)continue;const path=[];
         for(let a=0;a<pts.length-1;a+=6){const seg=pts.slice(a,a+7);
@@ -1478,7 +1464,7 @@ async function makePlan(c,stops,d,btn){
 - 문장은 짧고 담백하게.
 
 JSON만 출력해라. 형식:
-{"days":[{"day":1,"items":[{"t":"09:00","end":"10:30","kind":"이동|체험|관광|식사|쉼|숙소","name":"장소 또는 '원주 → 통영'","lat":0,"lng":0,"drive_min":0,"note":"한 줄(운영 시간, 아이 팁)","url":""}]}],"warn":["가기 전에 꼭 확인할 것 한 줄씩"]}`;
+{"days":[{"day":1,"items":[{"t":"09:00","end":"10:30","kind":"이동|체험|관광|식사|쉼|숙소","name":"장소 또는 '출발지 → 통영'","lat":0,"lng":0,"drive_min":0,"note":"한 줄(운영 시간, 아이 팁)","url":""}]}],"warn":["가기 전에 꼭 확인할 것 한 줄씩"]}`;
   btn.disabled=true;const old=btn.textContent;btn.textContent='시간표 짜는 중';
   box.innerHTML=stepsHtml([{t:'운영 시간·식당을 웹으로 확인하며 시간표 짜기',st:'now'},{t:'카카오 길찾기로 이동 시간 맞추기',st:''}]);
   try{
@@ -1628,10 +1614,8 @@ function dist(a,b){const R=6371,dl=(b[0]-a[0])*Math.PI/180,dn=(b[1]-a[1])*Math.P
 async function shrink(f){const bmp=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=bmp.width*k;c.height=bmp.height*k;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.84))}
 
 /* ───────── 가리기 ───────── */
-function applyLock(){document.body.classList.toggle('locked',!!S.prefs.locked);$('#locklbl').textContent=S.prefs.locked?'가림 켜짐':'사진·돈 가리기';$('#lockbtn').classList.toggle('on',!!S.prefs.locked)}
+function applyLock(){document.body.classList.remove('locked')}   /* 12/20: 사진이 없어 가리기 단추를 뺌 */
 let holdT=null;
-$('#lockbtn').addEventListener('pointerdown',()=>{if(!S.prefs.locked)return;holdT=setTimeout(()=>{S.prefs.locked=false;applyLock();savePrefs();toast('사진이 다시 보입니다');holdT='done'},1200)});
-['pointerup','pointerleave'].forEach(ev=>$('#lockbtn').addEventListener(ev,()=>{if(holdT&&holdT!=='done')clearTimeout(holdT)}));
 
 $$('#tools .tb').forEach(b=>{b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)});
 $$('#tools .tb').forEach(b=>b.addEventListener('click',()=>{
@@ -1658,7 +1642,7 @@ async function connect(){
       if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
       const w=[],u=[],cs=[],rq=[];
       for(const d of snap.docs){const id=d.id,v=d.data();let o;try{o=JSON.parse(v.json)}catch{continue}
-        if(id.startsWith('note_'))S.notes[id.slice(5)]=o;else if(id.startsWith('wish_'))w.push(o);else if(id.startsWith('trip_'))u.push(o);else if(id.startsWith('crs_'))cs.push(o);else if(id.startsWith('crq_'))rq.push(o);else if(id==='prefs')S.prefs=o}
+        if(id.startsWith('note_'))S.notes[id.slice(5)]=o;else if(id.startsWith('wish_'))w.push(o);else if(id.startsWith('crs_'))cs.push(o);else if(id.startsWith('crq_'))rq.push(o);else if(id==='prefs')S.prefs=o}
       S.wishes=w.sort((a,b)=>a.at-b.at);S.userTrips=u;S.courseSets=cs.sort((a,b)=>b.at-a.at);S.courseReqs=rq.filter(q=>!cs.some(x=>x.id===q.id));if(sheetKind==='rec')drawSaved();applyLock();drawTrips();drawPlaces();drawWishes();zoomRules();
       if(sheetKind==='wish')sheetWish();
     },()=>{});
@@ -1712,12 +1696,13 @@ function gMode(m,msg,err){
 function gOpen(){$('#gate').classList.add('off');window.TextFit&&TextFit.run&&TextFit.run()}
 function gLoad(){
   const T=window.__TRAVEL__||{};
-  if(T.authed)return gOpen();
+  if(T.authed||T.public)return gOpen();
   if(T.noGate)return gMode('set','처음 여는 날이에요. 이 앱을 열 때 쓸 비밀번호를 정해 주세요. 네 자리 이상이면 됩니다.');
   gMode('enter','비밀번호를 넣어 주세요. 한 번 열면 이 기기는 1년 동안 기억합니다.');
 }
+window.tvKey=()=>{$('#gate').classList.remove('off');gMode('enter','코스 받기·저장한 코스는 주인 열쇠로 엽니다. 둘러보기·가고 싶은 곳 꽂기는 열쇠 없이 이 기기에 남습니다.');$('#gchg').hidden=false};
 window.tvChangePw=()=>{$('#gate').classList.remove('off');gMode('change','지금 비밀번호와 새 비밀번호를 넣어 주세요.')};
-$('#gchg').addEventListener('click',()=>{if((window.__TRAVEL__||{}).authed)gOpen();else gLoad()});
+$('#gchg').addEventListener('click',()=>{const T=window.__TRAVEL__||{};if(T.authed||T.public)gOpen();else gLoad()});
 $('#gform').addEventListener('submit',async e=>{
   e.preventDefault();const m=GATE.mode,a=$('#gp0').value,b=$('#gp1').value,c=$('#gp2').value;
   if(m==='wait')return;
@@ -1738,8 +1723,7 @@ gLoad();
 /* ───────── 시작 ───────── */
 drawTrips();drawPlaces();zoomRules();applyLock();
 setTimeout(()=>map.flyTo([35.9,127.9],6.5,{duration:2.2}),500);
-memo();
-$('#brandsub').textContent=`다녀온 여행 ${SEED.length}번 · 빨간 압정을 눌러 보세요`;
+{const T=window.__TRAVEL__||{},a=$('#acct');if(a)a.innerHTML=T.authed&&!T.public?'<a href="#" onclick="tvChangePw();return false">비밀번호 바꾸기</a> · <a href="/logout">이 기기에서 나가기</a>':T.authed?'<a href="/logout">이 기기에서 나가기</a>':'<a href="#" onclick="tvKey();return false">코스 받기 열쇠</a>'}
 connect();
 /* 코스 후보 미리보기(코스 추천 대화가 드라이브 「코스 후보」에 올린 cand_<id>.json): travel.seoks.app/preview/<id> → /#cand=<id>. 저장하지 않고 보여만 주며, 코스마다 '이 코스 앱에 넣기' */
 async function openCand(){const m=location.hash.match(/^#cand=([A-Za-z0-9_\-]{1,60})$/);if(!m||!(window.__TRAVEL__||{}).authed)return;
