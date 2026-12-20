@@ -1,40 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T12:21:48+09:00",
+ "updated": "2026-12-20T12:45:39+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-0815-ai-link-연산분배-원칙.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-20T10:33:43+09:00",
-   "again": "2026-12-20T11:21:07+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261220-0840-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-20T10:33:43+09:00",
-   "again": "2026-12-20T11:21:07+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261220-0926-api-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-20T10:33:43+09:00",
-   "again": "2026-12-20T11:21:07+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261220-0944-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-20T10:33:43+09:00",
-   "again": "2026-12-20T11:21:07+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261220-1005-a-takeover-오늘한일-보고.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T10:33:43+09:00"
-  },
   "core/signal/hq/inbox/20261220-1018-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -499,6 +466,34 @@
    "status": "fired",
    "at": "2026-12-20T12:21:48+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7Mwg1nLkK6xdQ4kjb"
+  },
+  "core/signal/a-takeover/inbox/20261220-1240-hq-답-오전보고-의견.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-20T12:45:39+09:00"
+  },
+  "core/signal/hq/inbox/20261220-1243-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T12:45:39+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5FXAEwCwUPwyWP8EH"
+  },
+  "core/signal/hq/inbox/20261220-1250-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-20T12:45:39+09:00",
+   "not_before": "2026-12-20T12:50:39+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/travel/inbox/20261220-1245-hq-비공개우편-확인.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-20T12:45:39+09:00"
+  },
+  "core/signal/workroom/inbox/20261220-1243-b-계절정원-2.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-20T12:45:39+09:00"
   }
  }
 }
