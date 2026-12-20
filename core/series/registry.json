@@ -26,6 +26,414 @@
    "note": "미국 민간 데이터센터 건설 지출 — 빠른 편입 2026-12-15 그림자 ai.c30dc (core/factors/scout/20261215-결과-서버.md)"
   },
   {
+   "id": "cfm:ddr4_16gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR4 16Gb 3200"
+  },
+  {
+   "id": "cfm:ddr4_16gb_ett",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR4 16Gb eTT"
+  },
+  {
+   "id": "cfm:ddr4_4gb_ett",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR4 4Gb eTT"
+  },
+  {
+   "id": "cfm:ddr4_8gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR4 8Gb 3200"
+  },
+  {
+   "id": "cfm:ddr4_8gb_ett",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR4 8Gb eTT"
+  },
+  {
+   "id": "cfm:ddr4_sodimm_16gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 노트북 모듈(OEM) — DDR4 SODIMM 16GB 3200"
+  },
+  {
+   "id": "cfm:ddr4_sodimm_8gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 노트북 모듈(OEM) — DDR4 SODIMM 8GB 3200"
+  },
+  {
+   "id": "cfm:ddr4_udimm_16gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR4 UDIMM 16GB 3200"
+  },
+  {
+   "id": "cfm:ddr4_udimm_32gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR4 UDIMM 32GB 3200"
+  },
+  {
+   "id": "cfm:ddr4_udimm_8gb_3200",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR4 UDIMM 8GB 3200"
+  },
+  {
+   "id": "cfm:ddr5_16gb_ett",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR5 16Gb eTT"
+  },
+  {
+   "id": "cfm:ddr5_16gb_major",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR5 16Gb Major"
+  },
+  {
+   "id": "cfm:ddr5_24gb_major",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 DRAM 칩 현물 — DDR5 24Gb Major"
+  },
+  {
+   "id": "cfm:ddr5_sodimm_16gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 노트북 모듈(OEM) — DDR5 SODIMM 16GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_sodimm_24gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 노트북 모듈(OEM) — DDR5 SODIMM 24GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_sodimm_32gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 노트북 모듈(OEM) — DDR5 SODIMM 32GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_sodimm_8gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 노트북 모듈(OEM) — DDR5 SODIMM 8GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_udimm_16gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR5 UDIMM 16GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_udimm_16gb_6000",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR5 UDIMM 16GB 6000"
+  },
+  {
+   "id": "cfm:ddr5_udimm_32gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR5 UDIMM 32GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_udimm_32gb_6000",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR5 UDIMM 32GB 6000"
+  },
+  {
+   "id": "cfm:ddr5_udimm_8gb_5600",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR5 UDIMM 8GB 5600"
+  },
+  {
+   "id": "cfm:ddr5_udimm_8gb_6000",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 메모리 모듈(채널) — DDR5 UDIMM 8GB 6000"
+  },
+  {
+   "id": "cfm:dram_index",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "지수",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 지수 — CFM DRAM 지수"
+  },
+  {
+   "id": "cfm:nand_index",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "지수",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 지수 — CFM NAND 지수"
+  },
+  {
+   "id": "cfm:ssd_pcie_3_0_1tb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(PCIe 3.0) 1TB"
+  },
+  {
+   "id": "cfm:ssd_pcie_3_0_256gb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(PCIe 3.0) 256GB"
+  },
+  {
+   "id": "cfm:ssd_pcie_3_0_512gb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(PCIe 3.0) 512GB"
+  },
+  {
+   "id": "cfm:ssd_pcie_4_0_1tb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(PCIe 4.0) 1TB"
+  },
+  {
+   "id": "cfm:ssd_pcie_4_0_2tb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(PCIe 4.0) 2TB"
+  },
+  {
+   "id": "cfm:ssd_pcie_4_0_512gb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(PCIe 4.0) 512GB"
+  },
+  {
+   "id": "cfm:ssd_sata_3_120gb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(SATA 3) 120GB"
+  },
+  {
+   "id": "cfm:ssd_sata_3_240gb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(SATA 3) 240GB"
+  },
+  {
+   "id": "cfm:ssd_sata_3_480gb",
+   "stage": "관찰",
+   "src": "cfm",
+   "unit": "달러",
+   "freq": "주(화 11:00 베이징)",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-15~(과거 없음)",
+   "note": "CFM 闪存市场 SSD(채널) — SSD(SATA 3) 480GB"
+  },
+  {
    "id": "comtrade:us_imp_aiserver",
    "stage": "관찰",
    "src": "comtrade",
@@ -1213,6 +1621,162 @@
    ],
    "history": "3년 백필(12/9)",
    "note": "코스피 200 변동성지수(한국판 VIX) — 공공데이터포털 금융위원회(공공누리 4유형 — 출처표시·상업적 이용 금지·변경 금지). Wind 한국 심리·브리프 Front 한국 칸 재료(백분위만 공개)"
+  },
+  {
+   "id": "mem_cn:cxmt_disc_16g",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "%",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "CXMT(长鑫) 할인폭 — 金百达 刃灯条16G DDR5 6000Hz 长鑫 vs 海力士 (하이닉스−CXMT)/하이닉스"
+  },
+  {
+   "id": "mem_cn:cxmt_disc_24g",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "%",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "CXMT(长鑫) 할인폭 — 金百达 星刃无灯24G DDR5 6000Hz 长鑫 vs 海力士 (하이닉스−CXMT)/하이닉스"
+  },
+  {
+   "id": "mem_cn:ddr4_16g_idx",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "지수(첫날=100)",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-11-21~(첫날 30일 메움)",
+   "note": "중국 도매 채널 참고가(위안·세전) DDR4 16GB 한 장 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json"
+  },
+  {
+   "id": "mem_cn:ddr5_16g_idx",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "지수(첫날=100)",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-11-21~(첫날 30일 메움)",
+   "note": "중국 도매 채널 참고가(위안·세전) DDR5 16GB 한 장 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json"
+  },
+  {
+   "id": "mem_cn:ddr5_32g_idx",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "지수(첫날=100)",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-11-21~(첫날 30일 메움)",
+   "note": "중국 도매 채널 참고가(위안·세전) DDR5 32GB 한 장 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json"
+  },
+  {
+   "id": "mem_cn:ram_down",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "줄",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "중국 도매 채널 ram 전날보다 down 줄 수"
+  },
+  {
+   "id": "mem_cn:ram_flat",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "줄",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "중국 도매 채널 ram 전날보다 flat 줄 수"
+  },
+  {
+   "id": "mem_cn:ram_up",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "줄",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "중국 도매 채널 ram 전날보다 up 줄 수"
+  },
+  {
+   "id": "mem_cn:ssd_1t_idx",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "지수(첫날=100)",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-11-21~(첫날 30일 메움)",
+   "note": "중국 도매 채널 참고가(위안·세전) NVMe SSD 1TB 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json"
+  },
+  {
+   "id": "mem_cn:ssd_2t_idx",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "지수(첫날=100)",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-11-21~(첫날 30일 메움)",
+   "note": "중국 도매 채널 참고가(위안·세전) NVMe SSD 2TB 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json"
+  },
+  {
+   "id": "mem_cn:ssd_down",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "줄",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "중국 도매 채널 ssd 전날보다 down 줄 수"
+  },
+  {
+   "id": "mem_cn:ssd_flat",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "줄",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "중국 도매 채널 ssd 전날보다 flat 줄 수"
+  },
+  {
+   "id": "mem_cn:ssd_up",
+   "stage": "관찰",
+   "src": "diannaobaojia",
+   "unit": "줄",
+   "freq": "일",
+   "axis": [
+    "semi"
+   ],
+   "history": "2026-12-20~",
+   "note": "중국 도매 채널 ssd 전날보다 up 줄 수"
   },
   {
    "id": "moea:eo_ict_elec",
