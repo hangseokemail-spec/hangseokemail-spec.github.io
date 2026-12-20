@@ -9,7 +9,7 @@
 <title>AI 연합 작업실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="wr.css?v=67">
+<link rel="stylesheet" href="wr.css?v=68">
 <link rel="stylesheet" href="flow.css?v=5">
 </head>
 <body>
@@ -75,6 +75,16 @@
   </div>
 </div>
 
+<!-- 12/21 승인실: 서류판 든 캐릭터를 누르면 질문과 보기 -->
+<div id="askm" class="mon" hidden>
+  <div class="mcard2 askc" role="dialog" aria-modal="true" aria-labelledby="askh">
+    <div class="mhead"><div id="askpic" class="monpic"></div><div class="mht"><h2 id="askh">승인실</h2><p id="asksub" class="msub"></p></div><button type="button" id="askx" class="mx">닫기</button></div>
+    <div class="askb"><p id="askq" class="askq"></p><p id="askwhy" class="askwhy"></p><div id="askops" class="askops"></div>
+      <input id="asknote" class="asknote" maxlength="300" placeholder="한 줄 덧붙이기(없어도 됨) — 보기에 없으면 여기만 적고 보내기">
+      <div class="askfoot"><button type="button" id="asksend" class="asksend" hidden>적은 말만 보내기</button><span id="askmsg" class="askmsg"></span></div></div>
+  </div>
+</div>
+
 <!-- 새 계정 연결 -->
 <div id="modal" class="modal" hidden>
   <form id="joinf" class="mcard">
@@ -111,7 +121,7 @@
 <script src="house1/house.js?v=6" defer></script>
 <script src="goals.js?v=3" defer></script>
 <script src="flow.js?v=5" defer></script>
-<script src="wr.js?v=89" defer></script>
+<script src="wr.js?v=90" defer></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip=".map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
 </body>

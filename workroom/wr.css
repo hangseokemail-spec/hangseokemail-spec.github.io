@@ -458,7 +458,7 @@ button,input,select{font:inherit;color:inherit}
 /* 12/19 걷기 도면 — 문턱(또는 본체 곁)에 닿은 뒤에만 스르륵 사라짐 */
 .ch.bye{opacity:0;transition:opacity .5s ease}
 /* 12/20 1층 전원주택 house-1 — 빛은 캔버스 세 장(wr.js paintShade·paintOv·paintPool): 마당 그림자 → 밤 덮개(전등 켠 방은 걷음) → 창빛 웅덩이. 가장자리는 투명해져 바깥 들에 녹아듦 */
-.map>.ground{position:absolute;left:0;top:64.8px;width:1152px;height:734.4px;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:url(img/house1/whole.webp?v=5) 0 0/100% 100% no-repeat;
+.map>.ground{position:absolute;left:0;top:64.8px;width:1152px;height:734.4px;z-index:0;isolation:isolate;overflow:hidden;pointer-events:none;background:url(img/house1/whole.webp?v=6) 0 0/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent),linear-gradient(180deg,transparent,#000 22px calc(100% - 22px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 16px calc(100% - 16px),transparent),linear-gradient(180deg,transparent,#000 22px calc(100% - 22px),transparent);mask-composite:intersect}
 .ground>.lay{position:absolute;left:0;top:-64.8px;width:1152px;height:864px;pointer-events:none}
 .ground>.ov{mix-blend-mode:multiply}
@@ -530,3 +530,22 @@ button,input,select{font:inherit;color:inherit}
 .gpop b{display:block;font-size:12px;color:var(--acc);margin-bottom:3px}
 .gpop[hidden]{display:none}
 .goal{cursor:pointer}
+
+/* 12/21 승인실 — 서류판 질문 */
+.askc{max-width:560px;width:calc(100vw - 32px);height:auto;max-height:90vh;overflow:auto;grid-template-rows:auto auto}
+#askpic{display:none}
+.askb{padding:4px 18px 18px;display:flex;flex-direction:column;gap:10px}
+.askq{font-size:18px;font-weight:700;line-height:1.5;margin:0}
+.askwhy{font-size:13.5px;color:#6b5d52;line-height:1.55;margin:0;white-space:pre-wrap}
+.askwhy:empty{display:none}
+.askops{display:flex;flex-direction:column;gap:8px}
+.askop{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid #e3d6c8;background:#fffaf4;font:inherit;font-size:15px;line-height:1.45;cursor:pointer;color:#3a2f28}
+.askop b{flex:0 0 auto;font-weight:800;color:#b5644a}
+.askop.rec{border-color:#4fae7b;background:#f1faf4}
+.askop .rt{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:700;color:#fff;background:#4fae7b;border-radius:99px;padding:2px 8px}
+.askop:hover{filter:brightness(.97)}.askop:disabled{opacity:.5;cursor:default}
+.asknote{font:inherit;font-size:14px;padding:10px 12px;border:1.5px solid #e3d6c8;border-radius:10px;background:#fff}
+.askfoot{display:flex;gap:10px;align-items:center}
+.asksend{font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;border:0;background:#3a2f28;color:#fff;cursor:pointer}
+.askmsg{font-size:13px;color:#b5644a}
+.ch.asking .tag::before{content:'📋 '}

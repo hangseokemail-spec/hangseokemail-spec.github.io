@@ -473,8 +473,8 @@ def beat_check(L):
 
 
 # 화면 wr.js KROOM과 같은 표 — 일 종류 → 방 이름(바꾸면 둘 다)
-KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '개발실', 'school': '개발실', 'art': '그림방',
-              'meet': '회의실', 'lead': '회의실', 'media': '음악·영상실', 'post': '우편함', 'broadcast': '우편함', 'deliver': '거실'}
+KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '개발실', 'school': '개발실', 'art': '창작실',
+              'meet': '회의실', 'lead': '회의실', 'media': '창작실', 'ask': '승인실', 'post': '우편함', 'broadcast': '우편함', 'deliver': '거실'}
 
 
 def room_check(L):
@@ -985,13 +985,131 @@ def _beats_into(L, st, nowt):
             m['result'] = b['result']
 
 
+
+# ---- 승인실(12/21 석스님 "너가 나한테 묻는걸 알려주는 곳 … A.00(추천), B.00 … 서류판을 들고 승인실로 오면 클릭하면 내용 보이고 선택하면 반영") ----
+# 묻기: 잠금 없이 POST /api/workroom/ask (세션은 쿠키가 없음) — 이름표·글자 수·키 모양·IP당 횟수를 거름. 질문 글은 잠금 뒤 화면에만 나감.
+# 답 확인: 잠금 없이 GET /api/workroom/ask?id=<번호>(번호는 추측 못 하는 무작위) — 고른 보기만 돌려줌.
+# 고르기: 잠금 뒤 POST /api/workroom/answer — 고른 답은 명령 길(orders/in → 지시서·신호 수신기)로도 보내 물은 세션이 끝났어도 반영되게.
+ASK_ID = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$')
+
+
+def _adir(L):
+    d = os.path.join(L, 'workroom-asks')
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def ask(L, body, ip=''):
+    now = datetime.now(KST)
+    k = (ip or '-', 'ask' + now.strftime('%Y%m%d%H'))
+    _hits[k] = _hits.get(k, 0) + 1
+    if _hits[k] > 60:
+        raise Reject('한 시간에 너무 많이 물음')
+    who = str(body.get('who') or '').strip().lower()
+    who = {'lead': 'ca', 'a': 'ca', 'b': 'cb', 'claude': 'ca'}.get(who, who)
+    if who not in BEAT_IDS:
+        raise Reject('모르는 이름표: ' + ' '.join(sorted(BEAT_IDS)) + ' 중 하나')
+    q = _clean(body.get('q') or body.get('question') or body.get('text'), 300)
+    if not q:
+        raise Reject('q(물을 말)가 비었음')
+    raw = body.get('options') or body.get('choices') or []
+    if isinstance(raw, str):
+        raw = [x for x in re.split(r'\s*\|\s*', raw) if x.strip()]
+    opts = []
+    for i, o in enumerate(raw[:4]):
+        t = _clean(o.get('t') or o.get('text') if isinstance(o, dict) else o, 140)
+        if not t:
+            continue
+        rec = bool(o.get('rec')) if isinstance(o, dict) else False
+        if t.endswith('(추천)') or t.startswith('★'):
+            rec, t = True, t.replace('(추천)', '').lstrip('★').strip()
+        opts.append({'k': chr(65 + len(opts)), 't': t, 'rec': rec})
+    if len(opts) < 2:
+        raise Reject('options(보기)는 2~4개')
+    if not any(o['rec'] for o in opts):
+        opts[0]['rec'] = True   # 추천이 없으면 첫 보기(세션이 추천을 먼저 쓰는 약속)
+    proj, why, thread = _clean(body.get('project'), 40), _clean(body.get('why'), 300), _clean(body.get('thread') or body.get('reply_to'), 120)
+    if any(BEAT_BAD.search(x) for x in [q, why, proj, thread] + [o['t'] for o in opts]):
+        raise Reject('키·비밀번호로 보이는 글은 받지 않음')
+    sid = re.sub(r'[^0-9A-Za-z_-]', '', str(body.get('sid') or ''))[-8:]
+    aid = f'{now:%Y%m%d-%H%M%S}-{secrets.token_hex(3)}'
+    rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why,
+           'options': opts, 'thread': thread, 'model': _model(body.get('model')), 'state': 'open'}
+    _save(os.path.join(_adir(L), aid + '.json'), rec)
+    return {'ok': True, 'id': aid, 'check': '/api/workroom/ask?id=' + aid}
+
+
+def ask_get(L, aid):
+    if not ASK_ID.match(aid or ''):
+        raise Reject('번호가 틀림')
+    r = _load(os.path.join(_adir(L), aid + '.json'), None)
+    if not r:
+        raise Reject('없는 번호')
+    out = {'ok': True, 'id': aid, 'state': r.get('state')}
+    if r.get('state') == 'answered':
+        out.update({'choice': r.get('choice'), 'text': r.get('choice_text'), 'note': r.get('note', ''), 'answered_at': r.get('answered_at')})
+    return out
+
+
+def asks_list(L, hours=24):
+    now = datetime.now(KST)
+    out = []
+    for f in sorted(glob.glob(os.path.join(_adir(L), '*.json')))[-80:]:
+        r = _load(f, None)
+        t = _ts((r or {}).get('at'))
+        if not r or not t:
+            continue
+        if r.get('state') == 'open' and (now - t).total_seconds() > 3 * 86400:
+            r['state'] = 'stale'   # 사흘 넘게 답이 없으면 내림(파일은 남김)
+            _save(f, r)
+        if r.get('state') == 'open' or (now - t).total_seconds() < hours * 3600:
+            out.append(r)
+    return out
+
+
+def answer(L, body):
+    aid = str(body.get('id') or '')
+    if not ASK_ID.match(aid):
+        raise Reject('번호가 틀림')
+    f = os.path.join(_adir(L), aid + '.json')
+    r = _load(f, None)
+    if not r:
+        raise Reject('없는 번호')
+    if r.get('state') == 'answered':
+        return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r.get('choice'), 'again': True}
+    ch = str(body.get('choice') or '').strip().upper()[:1]
+    o = next((x for x in r.get('options') or [] if x['k'] == ch), None)
+    note = _clean(body.get('note'), 300)
+    if not o and not note:
+        raise Reject('보기를 고르거나 한 줄 적어 주세요')
+    now = datetime.now(KST)
+    r.update({'state': 'answered', 'choice': o['k'] if o else '', 'choice_text': o['t'] if o else '', 'note': note,
+              'answered_at': now.isoformat(timespec='seconds')})
+    _save(f, r)
+    try:   # 물은 세션이 끝났어도 반영되게 명령 길로도 — 지시서는 비공개 장부, 공개 허브에는 안 씀
+        pick = (o['k'] + '. ' + o['t']) if o else '직접 적음'
+        post(L, {'text': f"[승인실 답 {aid}] {r.get('who')}{('(세션 ' + r['sid'] + ')') if r.get('sid') else ''}가 물은 「{r['q']}」 → 석스님 선택: {pick}"
+                         + (f" / 메모: {note}" if note else '') + (f" / 물은 곳: {r['thread']}" if r.get('thread') else '') + ' — 물은 곳에 이 답대로 반영할 것',
+                 'project': r.get('project') or '', 'lead': 'lead'})
+    except Reject:
+        pass
+    return {'ok': True, 'id': aid, 'state': 'answered', 'choice': r['choice']}
+
+
 def handle(L, method, path, raw):
     """qa_api에서 부르는 한 길. (code, obj)"""
     p = path.rstrip('/')
     if method == 'GET' and p.endswith('/workroom/orders'):
         return 200, listing(L)
     if method == 'GET' and p.endswith('/workroom/state'):   # 실행기 workroom-state가 2분마다 만든 상태(잠금 뒤에서만)
-        return 200, overlay(L, _state(L))
+        st = overlay(L, _state(L))
+        try:
+            st['asks'] = asks_list(L)   # 승인실 서류(질문 글은 잠금 뒤에서만)
+        except Exception:  # noqa: BLE001
+            st['asks'] = []
+        return 200, st
+    if method == 'GET' and p.endswith('/workroom/asks'):
+        return 200, {'ok': True, 'asks': asks_list(L)}
     if method == 'POST':
         try:
             body = json.loads(raw or '{}') or {}
@@ -1002,6 +1120,8 @@ def handle(L, method, path, raw):
                 return 200, post(L, body)
             if p.endswith('/workroom/lead'):
                 return 200, set_lead(L, body)
+            if p.endswith('/workroom/answer'):
+                return 200, answer(L, body)
         except Reject as e:
             return 400, {'ok': False, 'error': str(e)}
     return 404, {'ok': False, 'error': '없는 길'}

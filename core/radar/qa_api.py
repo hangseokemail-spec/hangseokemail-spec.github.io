@@ -888,6 +888,19 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(400, {'ok': False, 'error': str(e)})
                 except Exception as e:  # noqa: BLE001
                     return self._send(400, {'ok': False, 'error': f'받지 못함({type(e).__name__})'})
+            if WORKROOM is not None and hasattr(WORKROOM, 'ask') and path.split('?')[0].rstrip('/').endswith('/workroom/ask'):
+                # 12/21 승인실 — 잠금 없이 묻기(POST)·답 확인(GET ?id=). 질문 글은 잠금 뒤 상태에만 나감
+                try:
+                    if method == 'POST':
+                        n = min(int(self.headers.get('Content-Length') or 0), 4000)
+                        body = json.loads(self.rfile.read(n).decode('utf-8', 'replace') or '{}') or {}
+                        return self._send(200, WORKROOM.ask(store.L, body, self.headers.get('X-Radar-Client-IP') or self.client_address[0]))
+                    q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                    return self._send(200, WORKROOM.ask_get(store.L, (q.get('id') or [''])[0]))
+                except WORKROOM.Reject as e:
+                    return self._send(400, {'ok': False, 'error': str(e)})
+                except Exception as e:  # noqa: BLE001
+                    return self._send(400, {'ok': False, 'error': f'받지 못함({type(e).__name__})'})
             if gate is None or not self._authed():
                 return self._send(401, {'ok': False, 'error': '이 기기는 아직 잠금이 안 풀렸어요'})
             if WORKROOM is None:

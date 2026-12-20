@@ -22,7 +22,7 @@ let VIEW = VIEW0;
 const TOP = 180;
 const Yp = (y, z) => 432 + 0.85 * (y - 432) - Math.sqrt(1 - 0.85 * 0.85) * (z || 0);
 const GATE = { x: 1002, y: Yp(362) };   // 현관 안쪽(새 계정이 나타나는 자리)
-const ROOMS = [['lead', '수면실'], ['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '그림방'], ['media', '음악·영상실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
+const ROOMS = [['lead', '수면실'], ['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '승인실'], ['media', '창작실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
 let HE = null, BLK = [];   // 집 엔진 · 앞을 가리는 가구(화면 상자)
 const toS = (x, y) => [x, Yp(y)], toF = (x, y) => HE.unproj(x, y);
@@ -30,11 +30,11 @@ const DECK = [[658, 734], [620, 724], [540, 722]];   // 거실 자리가 다 차
 async function loadHouse() {
   let m = null;
   for (let i = 0; !m; i++) {   // 도면 없이는 걷지 않는다(명세: 직선 점프 금지) — 받을 때까지 다시
-    try { const r = await fetch('house1/house.json?v=5'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
+    try { const r = await fetch('house1/house.json?v=6'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
   HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
-  const SPOT = { media1: 'piano', media2: 'edit', media3: 'cam', media4: 'mic' };
+  const SPOT = { media1: 'piano', media2: 'edit', media3: 'cam', media4: 'mic', media6: 'easel' };   // 12/21 창작실 이젤
   for (const r of ROOMS) {
     const [x0, y0, x1, y1] = m.rooms[r.id].rect;
     r.north = y0 === 176; r.box = [x0, Yp(y0, r.north ? m.wallHeight : 0), x1, Yp(y1)];
@@ -44,8 +44,8 @@ async function loadHouse() {
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
   BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
 }
-const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'meet', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
-const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', post: '편지·전달', broadcast: '편지·전달' };
+const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'media', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'meet', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
+const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', ask: '석스님께 물음', post: '편지·전달', broadcast: '편지·전달' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
 const LAMP = {}; let OCC = {};   // 방마다 지금 전등 밝기(0~1) · 실제 선 자리로 센 재실(문·전등이 씀)
@@ -168,6 +168,7 @@ const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
 function poseOf(c, st) {   // 일의 종류·상태 → 동작
   const s = st.state || 'off', t = String(st.task || '');
   if (s === 'sleep') return 'sleep';
+  if (st.kind === 'ask') return 'papers';   // 승인실: 서류판 들고 석스님 기다림
   if (s === 'wait') return 'think';
   if (s === 'meet') return 'talk';
   if (s === 'deliver') return 'carry';
@@ -201,7 +202,7 @@ function makeChar(m) {
   sp.style.backgroundImage = `url(${spriteUrl(m)})`; if (m.hue) sp.style.filter = `hue-rotate(${m.hue}deg)`;
   d.append(bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
   const c = { m, el: d, sp, bub, hand, say: 0, x: GATE.x, y: GATE.y, dir: 1, pose: 'idle', t: Math.random() * 3, path: [], room: null, seat: null, blink: 2 + Math.random() * 4, st: { state: 'off' }, dest: null };
-  d.addEventListener('click', e => { e.stopPropagation(); if (c.room) openMon(c.room, m.id); });
+  d.addEventListener('click', e => { e.stopPropagation(); if (c.st.askq && c.room === 'art' && !c.path.length) return openAsk(c.st.askq); if (c.room) openMon(c.room, m.id); });   // 승인실에 선 서류판 캐릭터는 누르면 바로 질문
   chars[m.id] = c; return c;
 }
 function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞는 뒷모습·앞모습, R이면 뒤집기
@@ -422,8 +423,9 @@ function seatIn(room, id, want) {
   const r = RM[room];
   const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4], cut: r.seats[i][5], pull: r.seats[i][6], lift: r.seats[i][7], sid: r.seats[i][8] });
   if (want) {   // 일에 맞는 자리(피아노·편집 책상·카메라 앞·마이크)가 비어 있으면 그 자리로 옮김
-    const i = r.seats.findIndex(x => x[3] === want);
-    if (i >= 0 && (!seatUse[room + ':' + i] || seatUse[room + ':' + i] === id)) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
+    const ok = i => r.seats[i][3] === want && (!seatUse[room + ':' + i] || seatUse[room + ':' + i] === id);
+    const i = r.seats.findIndex((x, j) => ok(j) && seatUse[room + ':' + j] === id) >= 0 ? r.seats.findIndex((x, j) => ok(j) && seatUse[room + ':' + j] === id) : r.seats.findIndex((x, j) => ok(j));   // 같은 종류 자리가 여럿이면(승인실 선 자리) 빈 곳 아무 데나
+    if (i >= 0) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
   }
   for (let i = 0; i < r.seats.length; i++) if (seatUse[room + ':' + i] === id) return pos(i);
   for (let i = 0; i < r.seats.length; i++) if (!seatUse[room + ':' + i]) { seatUse[room + ':' + i] = id; return pos(i); }
@@ -464,6 +466,7 @@ const GATHER = /결과 ?(줍|모으|모음|모아|취합|수합)|줍기|취합|�
 function roomOf0(c, st) {
   const s = st.state || 'off';
   if (s === 'off') return null;
+  if (st.kind === 'ask') return 'art';   // 12/21 승인실(옛 그림방 자리) — 석스님께 물을 서류를 들고 옴
   // 12/20 석스님 "영상을 만들면 음악·영상실로 가야 하는데 아무도 안 가" — 보고 종류가 코드·조사로 와도 영상·음악 일이면 음악·영상실
   if (s === 'work' && MEDIA_RE.test((st.task || '') + ' ' + (st.project || ''))) return 'media';
   if (s === 'work' && GATHER.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 동료 결과 모으기(줍기·취합)는 여럿 일 — 회의실(12/19 점검 ② ④)
@@ -629,12 +632,14 @@ const needsMe = c => c.st.state === 'wait' && ME_RE.test(`${c.st.waiting_on || '
 const hasSpare = c => ['rest', 'sleep'].includes(c.st.state) && c.st.use?.pct != null && c.st.use.pct < 60;
 // 12/19 석스님 "음악이면 피아노 치는 모습, 영상이면 컴퓨터 앞 편집이나 카메라 앞" — 음악·영상실 안 자리와 동작
 function mediaSpot(st) {
+  if (st.kind === 'ask') return '서기';   // 승인실은 선 자리에서 서류판을 들고
+  if (st.state === 'work' && st.kind === 'art') return 'easel';   // 12/21 석스님 "음악·영상·미술을 묶어서" — 그림 일은 창작실 이젤 앞
   if (st.state !== 'work' || st.kind !== 'media') return null;
   const t = String(st.task || '');
   if (/영상|쇼츠|뮤비|비디오|video|film|촬영|카메라|편집|렌더/i.test(t)) return /촬영|카메라|출연|녹화|찍/.test(t) ? 'cam' : 'edit';
   return /보컬|노래 부르|가창|녹음|마이크/.test(t) ? 'mic' : 'piano';
 }
-const SPOT_POSE = { piano: 'type', edit: 'type', cam: 'talk', mic: 'sing' };
+const SPOT_POSE = { piano: 'type', edit: 'type', cam: 'talk', mic: 'sing', easel: 'draw', 서기: 'papers' };
 function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
@@ -694,6 +699,12 @@ function syncClones(instant) {
       if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
       want[cid] = { c, st };
     });
+  }
+  // 12/21 승인실: 열린 질문 하나 = 서류판 든 분신 하나(본체는 하던 일 그대로)
+  for (const a of data?.asks || []) {
+    if (a.state !== 'open' || ANSWERED.has(a.id)) continue;
+    const c = chars[a.who]; if (!c || c.m.clone) continue;
+    want[c.m.id + '~ask~' + a.id] = { c, st: { state: 'wait', kind: 'ask', task: '석스님께 물음: ' + a.q, project: a.project || '', since: a.at, last: a.at, sid: a.sid || '', model: a.model || '', why: '승인실 — 석스님 답 기다림', askq: a, src: '승인실 질문 ' + a.id } };
   }
   for (const cid in want) {
     const { c, st } = want[cid];
@@ -1289,6 +1300,40 @@ function burst(x, y, n = 26) {
     b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 40}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => b.remove();
   }
 }
+/* 12/21 승인실 — 서류판 든 캐릭터를 누르면 질문·보기(추천 표시), 고르면 서버에 답(물은 세션은 ?id로 받고, 명령 길로도 감) */
+const ANSWERED = new Set();
+let ASKNOW = null;
+function openAsk(a) {
+  ASKNOW = a; const c = chars[a.who];
+  $('#asksub').textContent = `${c ? NM(a.who) : a.who}${a.project ? ' · ' + a.project : ''} · ${ago(a.at)}`;
+  $('#askq').textContent = a.q; $('#askwhy').textContent = a.why || '';
+  $('#askops').innerHTML = (a.options || []).map(o => `<button type="button" class="askop${o.rec ? ' rec' : ''}" data-k="${esc(o.k)}"><b>${esc(o.k)}.</b><span>${esc(o.t)}</span>${o.rec ? '<i class="rt">추천</i>' : ''}</button>`).join('');
+  $('#asknote').value = ''; $('#askmsg').textContent = ''; $('#asksend').hidden = true;
+  $('#askm').hidden = false;
+}
+async function sendAsk(k) {
+  const a = ASKNOW; if (!a) return;
+  const note = $('#asknote').value.trim();
+  if (!k && !note) return;
+  document.querySelectorAll('#askops .askop').forEach(b => b.disabled = true); $('#askmsg').textContent = '보내는 중…';
+  try {
+    if (LOCAL || demo) { /* 시험 화면: 서버 없이 닫기만 */ } else {   // 보기 전용 화면에서 허락된 단 하나의 쓰기(석스님 12/21 "거기서 선택하면 반영") — api()의 쓰기 막음과 따로
+      const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: a.id, choice: k || '', note }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    }
+    ANSWERED.add(a.id); $('#askm').hidden = true; ASKNOW = null;
+    const o = (a.options || []).find(x => x.k === k);
+    toast(o ? `${k}. ${o.t} — 골랐어요. ${NM(a.who)}에게 전했어요` : '적은 말을 전했어요');
+    if (data) syncClones(false); renderCards();
+  } catch (e) { $('#askmsg').textContent = '못 보냄: ' + e.message + ' — 다시 눌러 주세요'; document.querySelectorAll('#askops .askop').forEach(b => b.disabled = false); }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  $('#askx')?.addEventListener('click', () => { $('#askm').hidden = true; });
+  $('#askm')?.addEventListener('click', e => { if (e.target.id === 'askm') $('#askm').hidden = true; });
+  $('#askops')?.addEventListener('click', e => { const b = e.target.closest('.askop'); if (b) sendAsk(b.dataset.k); });
+  $('#asknote')?.addEventListener('input', () => { $('#asksend').hidden = !$('#asknote').value.trim(); });
+  $('#asksend')?.addEventListener('click', () => sendAsk(''));
+});
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => e.classList.remove('on'), 3600); }
 const LS = 'wr-joins-v1';
 const savedJoins = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
@@ -1583,7 +1628,7 @@ function paintLawn() {   // 마당 잔디: 겨울엔 누런 들잔디, 봄에 �
 }
 /* 12/20 석스님 "꽃이 너무 구려.. 정말 진짜 꽃을 모델로 해서 실물같이" · "실제 마당 정원에 심는 꽃들 화초 들을 기준으로 사진 같은 실사" · "겨울에도 꽃피는 애들 … 군데군데 … 눈 오면 그 위에 눈이 덮힌 모습"
    → 코드로 그리던 네모 화단(garden.js)을 빼고, 같은 화단 자리에 철마다 다른 실사 마당 그림(img/house1/season/<철>.webp, 집 안은 그대로)을 날짜(KST)로 바꿔 깐다. 눈은 같은 화단에 눈이 덮인 whole-snow.webp를 쌓인 만큼 겹침(paintShade) */
-const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 1;
+const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 2;
 const seasonOf = ms => { const d = new Date(ms + 9 * 3600e3).toISOString().slice(5, 10); let k = 'winter'; for (const [s, from] of SEASONS) if (d >= from) k = s; return k; };
 let SEAK = '';
 function paintSeason(ms) { const k = seasonOf(ms); if (k === SEAK) return; SEAK = k; const u = `img/house1/season/${k}.webp?v=${SEAV}`, im = new Image();

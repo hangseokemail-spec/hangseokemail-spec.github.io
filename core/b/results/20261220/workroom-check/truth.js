@@ -2,7 +2,7 @@
    쓰기(저장소 맨 위): python3 -m http.server 8765 & curl -s https://seoks.app/api/workroom/beat-check > /tmp/bc.json && node core/b/results/20261220/workroom-check/truth.js /tmp/bc.json 40000
    ① 일하는 계정·동시 세션이 빠짐없이 캐릭터로 ② 그 방에 ③ 하는 일에 어울리는 동작 ④ 이름표 목표 표식 = 윗줄 목표 ⑤ 끝난 목표 없음 ⑥ 도형 겹침 없음 */
 const { chromium } = require('playwright'), fs = require('fs');
-const RK = { '개발실': 'dev', '리서치실': 'research', '그림방': 'art', '회의실': 'meet', '음악·영상실': 'media', '우편함': 'post', '대기실': 'waitroom', '휴게실': 'lounge', '수면실': 'lead', '거실': 'lounge' };
+const RK = { '개발실': 'dev', '리서치실': 'research', '승인실': 'art', '그림방': 'media', '회의실': 'meet', '창작실': 'media', '음악·영상실': 'media', '우편함': 'post', '대기실': 'waitroom', '휴게실': 'lounge', '수면실': 'lead', '거실': 'lounge' };
 const KIND = { dev: 'code', research: 'research', art: 'art', meet: 'meet', media: 'media', post: 'post' };
 const OK = { dev: ['type', 'think', 'check', 'read', 'talk', 'teach', 'grade'], research: ['read', 'check', 'think', 'type'], art: ['draw', 'think', 'check'], meet: ['talk', 'check', 'teach'],
   media: ['sing', 'film', 'type', 'talk', 'piano', 'edit'], post: ['check', 'papers', 'sort'], waitroom: ['think'], lounge: ['idle', 'joy'], lead: ['sleep'] };
