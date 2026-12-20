@@ -3638,8 +3638,9 @@
   },
   {
    "name": "signal-watch",
-   "lane": "signal",
-   "priority": 5,
+   "lane": "quick",
+   "priority": 10,
+   "starve_min": 10,
    "repo": "hangseokemail-spec.github.io",
    "watch": [
     {
@@ -3694,7 +3695,7 @@
     ],
     "message": "신호줄: 편지 상태 {kst_date} {kst_hm}(서버 signal-watch)"
    },
-   "note": "O-hq-16 신호줄: core/signal/<앱>/inbox/ 새 편지를 1분 안에 보고(허브 머리 커밋 감시) '즉시'면 그 앱 예약을 API 트리거로 깨움(SIG_TOKEN_<앱>, 없으면 부를 주소·본문만 로그). 미룬 편지는 10분마다(할 일 없으면 기록 없이 건너뜀). 장부 state/signal_seen.json·signal_fired.jsonl. core/signal/README.md · 12/12 지휘 우편함: seoks-ledger command/b-duet/inbox/ '상태: 새편지'면 board.json agents.b-duet.routine(계정 B 듀엣 「지휘 편지 확인」)을 SIG_TOKEN_bduet로 깨움(command_watch.py, 장부 state/command_fired.json, 편지 하나 한 번·10분 간격·하루 12번). 토큰 없으면 건너뜀. · 12/14 수신기 판정 1(B 편지 1341): core/a/LIMIT.json(계정 A 한도 표시) until 전이면 그날 A 몫(core/a/HANDOFF.json — 그록 받기·평가·브리프 ① 소화·하루 1장 글로벌 리서치)을 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md로 하루 한 장 쓰고 같은 회차가 B를 깨움(a_handoff.py, 커밋 경로 core/b/inbox 더함). A 예약은 안 고침.",
+   "note": "12/20 10:1x 통신선 점검: 07:09 뒤 3시간 동안 안 올라와 예비 신호선(Actions)이 대신 깨움 — signal 줄 저장소를 긴 작업이 쥐고 우선순위 5라 밀림 → quick 줄·우선 10·starve_min 10(A 몫 넘김 a_handoff도 이 작업이 씀). · O-hq-16 신호줄: core/signal/<앱>/inbox/ 새 편지를 1분 안에 보고(허브 머리 커밋 감시) '즉시'면 그 앱 예약을 API 트리거로 깨움(SIG_TOKEN_<앱>, 없으면 부를 주소·본문만 로그). 미룬 편지는 10분마다(할 일 없으면 기록 없이 건너뜀). 장부 state/signal_seen.json·signal_fired.jsonl. core/signal/README.md · 12/12 지휘 우편함: seoks-ledger command/b-duet/inbox/ '상태: 새편지'면 board.json agents.b-duet.routine(계정 B 듀엣 「지휘 편지 확인」)을 SIG_TOKEN_bduet로 깨움(command_watch.py, 장부 state/command_fired.json, 편지 하나 한 번·10분 간격·하루 12번). 토큰 없으면 건너뜀. · 12/14 수신기 판정 1(B 편지 1341): core/a/LIMIT.json(계정 A 한도 표시) until 전이면 그날 A 몫(core/a/HANDOFF.json — 그록 받기·평가·브리프 ① 소화·하루 1장 글로벌 리서치)을 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md로 하루 한 장 쓰고 같은 회차가 B를 깨움(a_handoff.py, 커밋 경로 core/b/inbox 더함). A 예약은 안 고침.",
    "need_1201": "-",
    "where": "server",
    "where_why": "서버 장부로 중복 막기·토큰은 서버 비밀값",
@@ -3711,6 +3712,7 @@
    "name": "mailbox-bridge",
    "lane": "signal",
    "priority": 5,
+   "starve_min": 20,
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {
@@ -6921,7 +6923,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
