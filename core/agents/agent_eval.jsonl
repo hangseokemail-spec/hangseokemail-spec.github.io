@@ -41,3 +41,5 @@
 {"at": "2026-12-20T08:10+09:00", "id": "20261220-0750-dot-작업실추적판", "who": "dot", "minutes": 20, "verdict": "채택", "score": 5, "note": "사진을 비교해 건수 어긋남·끊긴 자리 안 갈림을 찾음, 제안 대부분 반영"}
 {"at": "2026-12-20T08:10+09:00", "id": "20261220-074452-so-code", "who": "gpt", "minutes": 1, "verdict": "채택", "score": 5, "note": "멈춤 풀기 코드 11건 중 10건 채택 — 잘못 닫기·편지 덮임·공개 노출"}
 {"at": "2026-12-20T08:18+09:00", "id": "20261220-0758-gem-작업실추적판-디자인2", "who": "gemini", "minutes": null, "verdict": "안 옴", "note": "넘김: gemini→gpt 까닭 한도 — agy rc=3 quota: error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 10m"}
+{"at": "2026-12-20T23:48+09:00", "id": "hk-hk_20261220_1743", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 16건, 그날 16건"}
+{"at": "2026-12-20T23:48+09:00", "id": "hk-hk_20261220_2224", "who": "pickle", "minutes": null, "verdict": "채택", "note": "한경 수집 검사 통과 — 새로 10건, 그날 26건"}
