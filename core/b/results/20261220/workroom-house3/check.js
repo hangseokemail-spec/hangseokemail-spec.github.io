@@ -18,7 +18,7 @@ const SEC = +(process.argv[2] || 100), BASE = process.env.BASE || 'http://localh
   await p.route(/open-meteo/, r => r.abort()); await p.route(/^https:\/\/cdn\.jsdelivr/, r => r.abort());
   await p.goto(BASE + '/workroom/?T=2026-12-20T21:00&wx=clear'); await p.waitForFunction(() => window.WRT && Object.keys(WRT.chars).length > 8);
   await p.evaluate(() => {
-    const R = window.RES = { ticks: 0, float: 0, wall: 0, shut: 0, jump: 0, two: 0, north: 0, courOut: 0, empty: 0, lampBad: 0, doors: {}, seats: {}, people: 0, stuck: [], ex: [], vanish: 0, pJump: 0, pOther: 0, pMax: 0, pDesk: 0, pFiled: 0, pTaken: 0, hline: 0, call: 0, ring: 0, callBad: 0 };
+    const R = window.RES = { ticks: 0, float: 0, wall: 0, shut: 0, jump: 0, two: 0, north: 0, courOut: 0, empty: 0, lampBad: 0, doors: {}, seats: {}, people: 0, stuck: [], ex: [], vanish: 0, pJump: 0, pOther: 0, pMax: 0, pDesk: 0, pFiled: 0, pTaken: 0, hline: 0, call: 0, ring: 0, callBad: 0, pHand: 0, pSize: 0 };
     const { HE } = WRT, pp = new Map(), prev = new Map(), still = new Map(), sh = new Map(), lampT = {}; const seatsF = HE.m.seats.map(s => [...s.foot, ...s.approach, s.id]);
     const note = (k, c, x) => { R[k]++; if (R.ex.length < 14) R.ex.push([k, c.m.name + (c.m.clone ? '(분신)' : ''), x]); };
     const tick = () => { R.ticks++;
@@ -47,6 +47,9 @@ const SEC = +(process.argv[2] || 100), BASE = process.env.BASE || 'http://localh
       for (const d in cross) if (cross[d].length > 1) note('two', cross[d][0], d);
       for (const r of Object.keys(HE.m.rooms)) { const on = WRT.occ[r] > 0, v = WRT.LAMP[r] || 0, want = r === 'lounge' ? (on ? .45 : .18) : on ? .55 : 0; lampT[r] = Math.abs(v - want) < .01 ? 0 : (lampT[r] || 0) + 1; if (lampT[r] === 60) R.lampBad++; }
       for (const k of HE.DK) { const o = HE.doors[k], busy = (WRT.occ[o.d.owner] || 0) || ((k === 'post' || k === 'D3') && WRT.occ.post) || o.queue.length || o.holder || cross[k]; const t = busy || o.open === 0 ? 0 : (sh.get(k) || 0) + 1; sh.set(k, t); if (t === 90) R.empty++; }
+      for (const q of WRT.PAPERS) { if (q.st !== 'hand' && q.st !== 'bag') continue; const o = q.st === 'bag' ? WRT.courier : q.owner; if (!o || o.el.hidden) continue;   // 12/20 편지-손 거리 4px · 크기 비율(캐릭터 44px의 1/7~1/4)
+        const hx = o.x + (o.dir < 0 ? -9 : 9), hy = o.y - 14, d = Math.hypot(q.x - hx, q.y - hy); q.hd = d > 4 ? (q.hd || 0) + 1 : 0; if (q.hd === 20) { R.pHand++; if (R.ex.length < 14) R.ex.push(['pHand', o.m.name, Math.round(d)]); } }
+      for (const q of WRT.PAPERS) { const w = q.el.offsetWidth; if (w && !q.fold && (w < 44 / 7 || w > 44 / 4)) { if (!q.sz) { q.sz = 1; R.pSize++; } } }
       R.hline = Math.max(R.hline, document.querySelectorAll('.hline').length);   // 12/20 빛 점선 0이어야
       for (const e of document.querySelectorAll('.ph')) { if (e.dataset.seen) continue; e.dataset.seen = 1; const k = e.classList.contains('call') ? 'call' : 'ring'; R[k]++; if (k === 'call' && !e.parentElement.matches('.ch') ) R.callBad++; }
       for (const c of Object.values(WRT.chars)) if (c.el.querySelector('.ph.call') && !c.m.leader) R.callBad++;   // 전화는 대장만

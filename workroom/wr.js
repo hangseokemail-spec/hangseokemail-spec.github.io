@@ -140,6 +140,7 @@ const ISIT = new Set(['courier', 'claude_a', 'duet_b', 'claude_b', 'astra', 'gem
 const SIT_B = { type: [0, 1], talk: [2, 3], idle: [4], think: [4], read: [4], check: [5], draw: [5], grade: [5], sing: [2, 3], film: [4], teach: [2, 3], joy: [2, 3], sleep: [4] };
 const SIT_F = { talk: [8, 9], teach: [8, 9], joy: [8, 9], sing: [8, 9], idle: [11], cocoa: [11], think: [10], check: [10], read: [10], type: [8, 10], draw: [10], grade: [10], film: [10], sleep: [10] };
 const SIT_P = { type: [8], talk: [9, 10], teach: [9, 10], joy: [9, 10], sing: [9, 10], idle: [10], cocoa: [10], think: [10], read: [10], sleep: [10], check: [11], draw: [11], grade: [11], film: [10] };   // -d 8 타자 9 말하기 10 가만히 11 쓰기(오른쪽 보기)
+const SEAT_LIFT = { P: -6, PR: -6 };   // 자리 방향별 앉은 그림 높이 맞춤(지도 px) — 원화에서 잰 앉는 면(리서치·회의실 옆 의자: 자리 점보다 5~7px 위)
 const SIT_FPS = { type: 3, talk: 2.5, teach: 2.5, sing: 2.5, joy: 3, type_f: 1 };
 const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4], P: [-13, 0], PR: [13, 0] };   // 의자를 빼는 쪽(탁자 반대쪽)으로 한 걸음
 // 12/19 석스님 "발이 움직여야지 — 부족한 그림은 힉스필드로": 여섯째 아틀라스 img/ch/<캐릭터>-d.webp
@@ -222,7 +223,8 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
   c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
   c.sp.style.filter = c.m.hue ? `hue-rotate(${c.m.hue}deg)` : '';
   const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = c.pull || PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
-  c.el.style.transform = `translate(${c.x + P[0] * slide - SZ / 2}px,${c.y + P[1] * slide - SZ + breathe}px)`;
+  const lift = (SEAT_LIFT[f] || 0) * (1 - slide);   // 12/20 석스님 "둥둥 떠 있어" — 그림 속 의자 앉는 면에 엉덩이가 닿게(자리 점은 의자 앞 끝이라 앉은 그림을 조금 올려 앉는 면 가운데로)
+  c.el.style.transform = `translate(${c.x + P[0] * slide - SZ / 2}px,${c.y + P[1] * slide - SZ + breathe + lift}px)`;
   c.el.style.zIndex = Math.round(c.y);
   hide(c, c.x + P[0] * slide, c.y + P[1] * slide, breathe, fl);
 }
@@ -247,6 +249,8 @@ function hide(c, x, y, bob, flip) {
     v = `path('${v}')`;
   }
   if (c.clip !== v) { c.clip = v; c.sp.style.clipPath = v; }
+  const low = H.some(h => h[1] < SZ - 3 && h[3] > SZ - 3) ? 0 : 1;   // 발이 앞 가구에 가리면 접지 그림자도 감춤(그림자가 가구 위에 뜨지 않게)
+  if (c.shd !== low) { c.shd = low; c.el.style.setProperty('--shd', low); }
 }
 const seated = c => !c.path.length && c.face && c.face !== 'S' && c.room && ISIT.has(c.m.sprite) && c.pose !== 'carry';
 function draw(c) {
@@ -507,7 +511,7 @@ function courierBring(owner) {   // 편지 한 통 배달(이미 오는 중이�
    queue(배달 차례 기다림·안 보임) → bag(배달원 손) → desk(우편실 분류 책상 위, 쌓인 장 수 = 아직 안 가져간 편지 수) → hand(받을 친구 손 — 주인만 집음)
    → work(그 친구 책상 위) → file(일이 끝나면 접혀 서랍으로). 종이는 늘 목표 자리로 초속 260px 안에서 미끄러져 감(순간 이동 없음). */
 const PAPERS = []; let paperN = 0;
-const PHAND = c => [c.x + (c.dir < 0 ? -10 : 10), c.y - 22];
+const PHAND = c => [c.x + (c.dir < 0 ? -9 : 9), c.y - 14];   // 12/20 석스님 "편지는 손에 들고" — 아틀라스에서 잰 앞손(걷기 옆모습·종이 든 칸: 몸 가운데서 9px 앞, 발에서 14px 위)
 function paperNew(owner, st) {
   const p = { n: ++paperN, owner, st, x: 0, y: 0, el: el('i', 'paper' + (st === 'queue' ? ' q' : '')) };
   p.el.innerHTML = '<b></b>'; map.append(p.el); PAPERS.push(p);
