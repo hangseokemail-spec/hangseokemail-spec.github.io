@@ -1,21 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T21:31:36+09:00",
+ "updated": "2026-12-20T21:40:19+09:00",
  "letters": {
-  "core/b/inbox/20261227-1000-해석실-eval-20261227.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T11:09:51+09:00",
-   "not_before": "2026-12-27T10:00:00+09:00",
-   "note": "일감 '할 때'"
-  },
-  "core/b/inbox/20270103-1000-해석실-eval-20270103.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T11:09:51+09:00",
-   "not_before": "2027-01-03T10:00:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20270110-1000-해석실-eval-20270110.md": {
    "app": "b",
    "status": "deferred",
@@ -469,6 +455,17 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T21:31:36+09:00"
+  },
+  "core/signal/workroom/inbox/20261220-2150-a-takeover-작업실-인수인계.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-20T21:40:19+09:00"
+  },
+  "core/b/inbox/20261220-2137-A한도-command-pickup.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-20T21:40:19+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6NKiNBsnmYb1Yhita"
   }
  }
 }
