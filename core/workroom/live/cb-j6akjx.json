@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T14:41:27+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — A한도 듀엣 몫 1437 회차 — 순환 점검 대신 돌림",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "j6akjx",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
