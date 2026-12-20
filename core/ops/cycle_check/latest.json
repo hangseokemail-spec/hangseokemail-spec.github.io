@@ -1,183 +1,201 @@
 {
- "at": "2026-12-21T00:48+09:00",
+ "at": "2026-12-21T04:50+09:00",
  "ports_slot": "12-19 08:05",
- "runner_log_upto": "12-20 23:24",
+ "runner_log_upto": "12-21 04:48",
  "council_week": "2026-W51",
- "n": 29,
+ "n": 32,
  "gaps": [
-  {
-   "key": "slot:top100-quotes",
-   "what": "top100-quotes 놓침 4·실패 0 (마지막 12-19 06:02)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 1
-  },
   {
    "key": "slot:research-hub",
    "what": "research-hub 놓침 4·실패 0 (마지막 12-20 08:50)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 10
+   "runs": 11
   },
   {
    "key": "slot:top100-earn-watch",
    "what": "top100-earn-watch 놓침 3·실패 0 (마지막 12-19 12:50)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:wealth-port-evidence",
    "what": "wealth-port-evidence 놓침 3·실패 0 (마지막 12-19 10:35)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:flow-check",
    "what": "flow-check 놓침 2·실패 0 (마지막 12-20 09:47)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:core-fresh",
    "what": "core-fresh 놓침 2·실패 0 (마지막 12-20 08:40)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:fresh-ready",
    "what": "fresh-ready 놓침 2·실패 0 (마지막 12-19 06:25)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:fresh-ready-feed",
    "what": "fresh-ready-feed 놓침 2·실패 0 (마지막 12-20 06:50 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 9
+   "runs": 10
   },
   {
    "key": "slot:top100-px",
    "what": "top100-px 놓침 2·실패 0 (마지막 12-19 10:15)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
+  },
+  {
+   "key": "slot:top100-quotes",
+   "what": "top100-quotes 놓침 2·실패 0 (마지막 12-19 06:02)",
+   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
+   "runs": 2
   },
   {
    "key": "slot:brief-fringe-src",
    "what": "brief-fringe-src 놓침 2·실패 0 (마지막 12-19 06:45)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:brief-precheck",
    "what": "brief-precheck 놓침 2·실패 0 (마지막 12-19 07:45)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:wealth-fresh",
    "what": "wealth-fresh 놓침 2·실패 0 (마지막 12-20 09:20)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:radar-api-card",
    "what": "radar-api-card 놓침 2·실패 0 (마지막 12-20 10:10)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:radar-watch",
    "what": "radar-watch 놓침 2·실패 0 (마지막 12-19 07:20)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:fresh-propagate",
    "what": "fresh-propagate 놓침 2·실패 0 (마지막 12-19 09:30)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:stance-watch",
    "what": "stance-watch 놓침 2·실패 0 (마지막 12-19 09:40 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:seoks-flow-sync",
    "what": "seoks-flow-sync 놓침 1·실패 0 (마지막 12-19 18:40)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
+  },
+  {
+   "key": "slot:flow-late",
+   "what": "flow-late 놓침 1·실패 0 (마지막 12-20 23:20)",
+   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
+   "runs": 1
   },
   {
    "key": "slot:gaps-fill-top100",
    "what": "gaps-fill-top100 놓침 1·실패 0 (마지막 12-19 09:15)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:top100-fund",
    "what": "top100-fund 놓침 1·실패 0 (마지막 12-19 09:05)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:seokonomy-pool",
    "what": "seokonomy-pool 놓침 1·실패 0 (마지막 12-19 07:00 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:seokonomy-agents",
    "what": "seokonomy-agents 놓침 1·실패 0 (마지막 12-19 06:50)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:wealth-turn",
    "what": "wealth-turn 놓침 1·실패 0 (마지막 12-19 07:55)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:wealth-perf",
    "what": "wealth-perf 놓침 1·실패 0 (마지막 12-19 06:45)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:wealth-beta",
    "what": "wealth-beta 놓침 1·실패 0 (마지막 12-19 07:35 · 하루 한 번)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 5
+   "runs": 6
+  },
+  {
+   "key": "slot:report-lens",
+   "what": "report-lens 놓침 0·실패 1 (마지막 12-21 00:10)",
+   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
+   "runs": 1
   },
   {
    "key": "slot:wealth-ports-track",
    "what": "wealth-ports-track 놓침 1·실패 0 (마지막 12-19 08:05)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:seokonomy-pack-sat",
    "what": "seokonomy-pack-sat 놓침 1·실패 0 (마지막 12-19 07:50 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 11
+   "runs": 12
   },
   {
    "key": "slot:seokonomy-earn-drift",
    "what": "seokonomy-earn-drift 놓침 1·실패 0 (마지막 12-20 04:50 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 9
+   "runs": 10
   },
   {
    "key": "slot:seokonomy-refs",
    "what": "seokonomy-refs 놓침 1·실패 0 (마지막 12-20 06:44 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 9
+   "runs": 10
   },
   {
    "key": "council:2026-W51",
    "what": "2026-W51 ask at 12-20 10:20·마감 12-20",
    "fix": "토 11시 전 열림·그 토요일 마감이어야 함 — saturday_for() 칸 기준으로",
-   "runs": 11
+   "runs": 12
+  },
+  {
+   "key": "radar:lens",
+   "what": "core/brief/lens/latest.json date 2026-12-20",
+   "fix": "report-lens(00:10) 다시 돌림",
+   "runs": 1
   }
  ]
 }

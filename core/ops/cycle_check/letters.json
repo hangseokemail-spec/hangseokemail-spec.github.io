@@ -1,29 +1,14 @@
 {
  "keys": {
-  "2026-12-20": [
-   "b:20261220-1040-a-takeover-금융순환-서버몫.md",
+  "2026-12-21": [
    "council:2026-W51",
-   "lag:COST",
    "lag:MU",
-   "radar:flow",
-   "radargold:kt",
-   "radargold:rdef",
-   "radargold:seq",
-   "radargold:yoy",
-   "slot:core-fresh",
-   "slot:flow-check",
-   "slot:radar-api-card",
-   "slot:radar-briefs",
-   "slot:radar-consensus",
-   "slot:radar-watch",
-   "slot:research-hub",
-   "slot:wealth-fresh",
    "stack:council-shift:2026-W52",
    "stance:MU"
   ]
  },
  "n": {
-  "2026-12-20": 2
+  "2026-12-21": 1
  },
  "last": {
   "slot:research-hub": "2026-12-20T13:30+09:00",
@@ -34,13 +19,13 @@
   "slot:radar-api-card": "2026-12-20T13:30+09:00",
   "slot:radar-briefs": "2026-12-20T13:30+09:00",
   "slot:radar-consensus": "2026-12-20T13:30+09:00",
-  "council:2026-W51": "2026-12-20T13:30+09:00",
+  "council:2026-W51": "2026-12-21T04:51+09:00",
   "radar:flow": "2026-12-20T13:30+09:00",
   "b:20261220-1040-a-takeover-금융순환-서버몫.md": "2026-12-20T13:30+09:00",
-  "lag:MU": "2026-12-20T13:30+09:00",
-  "stance:MU": "2026-12-20T13:30+09:00",
+  "lag:MU": "2026-12-21T04:51+09:00",
+  "stance:MU": "2026-12-21T04:51+09:00",
   "lag:COST": "2026-12-20T13:30+09:00",
-  "stack:council-shift:2026-W52": "2026-12-20T13:30+09:00",
+  "stack:council-shift:2026-W52": "2026-12-21T04:51+09:00",
   "radargold:kt": "2026-12-20T13:33+09:00",
   "radargold:yoy": "2026-12-20T13:33+09:00",
   "radargold:seq": "2026-12-20T13:33+09:00",
