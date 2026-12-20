@@ -245,6 +245,8 @@
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) |
 |---|---|---|---|---|
 | Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — `core/a/LIMIT.json` 한도 중(매주 토~월 20:00)에만 a-takeover가 한시 대행, 그 뒤 A 복귀 | 허브 외 다수 | — |
+| 실적 레이더 정보 순환 고치기 (radarflow) | B(프로젝트 「실적 레이더 정보 순환 고치기」) | 금융 순환 P0 고침 — 분기 맞댐·판정 확정 뒤 한 번·공개 판정 차단, 서버 radar-flow-check(07:10·21:10) → `core/ops/radar_flow.json` · 인수 카드 `core/radar/HANDOVER-금융순환.md` | 허브 `core/radar/` | `core/signal/hq/inbox/`로 보고 |
+| 금융 데이터 신선도 관리실 (fresh) | A(프로젝트 「석스 금융 데이터 신선도 관리실」) | 금융 앱 자료가 제때 갱신되는지 장부 25줄(기존 점검은 읽기만, 감시자 감시) — 12/21 20:00까지 a-takeover가 점검 대행 | 읽기만 / A 09:20·13:20·18:20·22:20 | `core/signal/fresh/inbox/` |
 | 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). **A 한도 중에만 한시 전략실 대행(이번 주 12/21 20:00까지, 매주 같은 방식) — 그 뒤엔 계정 A가 다시 맡음** — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
 | 연합 작전 중계 (union) | A·B 공용(duet 채널 「연합-에이전트-모임」) | 연합 모임 장부 ↔ 텔레그램 방(4절) | 허브 `core/notify/union_relay.py` / 서버 union-relay·union-listen | `core/signal/duet/inbox/` |
 | 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리) | 매일 아침 글로벌 리서치 한 장(석스님 전용) | 비공개 seoks-ledger `research/` / trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 |
