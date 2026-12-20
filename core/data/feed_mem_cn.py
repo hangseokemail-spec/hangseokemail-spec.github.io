@@ -113,6 +113,7 @@ def chip_pairs(items):
 
 def _chg(px, ids, d0, d1):
     rs = [px[i][d1] / px[i][d0] for i in ids if px.get(i, {}).get(d0) and px.get(i, {}).get(d1)]
+    rs = [r for r in rs if 0.6 <= r <= 1.67]   # 원천 오타 막기(12/14 SNV3 1T 665→6360 같은 줄은 뺌)
     return (round((sum(rs) / len(rs) - 1) * 100, 2), len(rs)) if rs else (None, 0)
 
 
@@ -201,8 +202,15 @@ def run(errs):
     board, hist, n = {}, {}, 0
     for b, (name, _) in BASKETS.items():
         ids = members[b]
-        idx = chain_index(px, ids, [d for d in dates if d <= day])
+        # 바구니 품목 절반 넘게 값이 있는 날만(30일 기록보다 앞선 드문 날은 한두 품목뿐이라 그림이 튐)
+        ok_d = [d for d in dates if d <= day and sum(1 for i in ids if px.get(i, {}).get(d)) * 2 > len(ids)]
+        idx = chain_index(px, ids, ok_d)
         hist[b] = idx[-60:]
+        # 값 계열(위안) — 사슬 지수를 오늘 바구니 중앙값에 맞춰 바꾼 것(브리프 Desk 칸 숫자·그림)
+        med = sorted(px[i][day] for i in ids if px.get(i, {}).get(day))
+        if med and idx and idx[-1][1]:
+            m0 = med[len(med) // 2]
+            hist[b + '_px'] = [[d, round(v / idx[-1][1] * m0)] for d, v in idx[-60:]]
         row = {'name': name, 'n': len(ids)}
         for k in (1, 7, 14):
             d0 = _back(dates, day, k)
@@ -224,6 +232,9 @@ def run(errs):
             d0 = _back(dates, day, k)
             c0, h0 = px.get(p['cxmt_id'], {}).get(d0), px.get(p['hynix_id'], {}).get(d0)
             p[f'disc{k}'] = round((h0 - c0) / h0 * 100, 2) if (c0 and h0) else None
+    for p in pairs:   # CXMT 할인폭 날짜별(두 품목 값이 모두 있는 날)
+        c, h = px.get(p['cxmt_id'], {}), px.get(p['hynix_id'], {})
+        hist[f"cxmt_{p['cap']}g"] = [[d, round((h[d] - c[d]) / h[d] * 100, 2)] for d in dates if d <= day and c.get(d) and h.get(d)][-60:]
     breadth = {}
     for cat in ('ram', 'ssd'):
         L = [x for x in items if x['cat'] == cat]
@@ -235,7 +246,7 @@ def run(errs):
             n += ledger.put_series(f'mem_cn:{cat}_{k}', [{'date': day, 'value': b[k], 'known_at': kn}])
             ledger.register(f'mem_cn:{cat}_{k}', src='diannaobaojia', unit='줄', freq='일', axis=['semi'], history='2026-12-20~',
                             note=f'중국 도매 채널 {cat} 전날보다 {k} 줄 수')
-    movers = sorted([x for x in items if x.get('pct')], key=lambda x: x['pct'])
+    movers = sorted([x for x in items if x.get('pct') and abs(x['pct']) < 60], key=lambda x: x['pct'])
     pick = lambda L: [{'cat': x['cat'], 'name': x['name'], 'price': x['price'], 'prev': x['prev'], 'pct': x['pct']} for x in L]  # noqa: E731
     cday, crows, cn = cfm(errs)
     out = {'about': '중국 메모리 도매(채널) 시세 — 电脑报价网(diannaobaojia.com) 채널 참고가(위안·세전·소매가 아님, 하루 한 번) + CFM 闪存市场 주간 채널가(달러). '

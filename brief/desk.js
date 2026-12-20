@@ -26,6 +26,11 @@ const SER = {
   sec:   {src: 'p', col: '005930', label: '삼성전자',      dp: 0, kind: 'pct', unit: '원'},
   skh:   {src: 'p', col: '000660', label: 'SK하이닉스',    dp: 0, kind: 'pct', unit: '원'},
   // 12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘" — DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균(서버 feed-industry가 core/series/mem_spot.json으로 냄)
+  // 12/20 석스님 "이 메모리 ssd 가격 카드를 넣어줘 … 메모리들끼리 붙여놔" — 중국 도매 채널 참고가(电脑报价网, 위안·세전) core/series/mem_cn.json(서버 feed-industry → feed_mem_cn)
+  cnd5:  {src: 'n', col: 'ddr5_16g_px', label: '中 도매 DDR5 16GB', dp: 0, kind: 'pct', pre: '¥', src_note: '중국 도매 채널 참고가(电脑报价网, 위안·세전·소매가 아님) · DDR5 16GB 한 장 같은 품목 바구니 같은 비중 · 값은 오늘 바구니 중앙값'},
+  cnd4:  {src: 'n', col: 'ddr4_16g_px', label: '中 도매 DDR4 16GB', dp: 0, kind: 'pct', pre: '¥', src_note: '중국 도매 채널 참고가(电脑报价网, 위안·세전·소매가 아님) · DDR4 16GB 한 장 같은 품목 바구니 같은 비중 · 값은 오늘 바구니 중앙값'},
+  cnssd: {src: 'n', col: 'ssd_1t_px', label: '中 도매 SSD 1TB', dp: 0, kind: 'pct', pre: '¥', src_note: '중국 도매 채널 참고가(电脑报价网, 위안·세전·소매가 아님) · NVMe SSD 1TB 같은 품목 바구니 같은 비중 · 값은 오늘 바구니 중앙값'},
+  cxmt:  {src: 'n', col: 'cxmt_16g', label: 'CXMT 할인폭(16GB)', dp: 2, kind: 'pt', unit: '%', src_note: '金百达 刃 DDR5 6000 16GB 같은 제품의 长鑫(CXMT) 칩판이 SK하이닉스 칩판보다 싼 정도 · 중국 도매 채널 참고가(电脑报价网)'},
   mem:   {src: 'm', col: 'ddr5', label: '메모리 현물(DDR5)', dp: 2, kind: 'pct', pre: '$', src_note: 'DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균 · 대만 장 기준일 · 12/1까지는 TrendForce 계열을 리포트 그림에서 읽은 값(±0.2달러)'},
 };
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
@@ -72,7 +77,8 @@ B.load = () => P = P || Promise.all([
   get('../core/data/earnings_season.json').catch(() => null),   // 12/12 석스님 "이번 분기 실적 누적" — 서버 fh-earnings가 넉 달 쌓음
   // 12/15 석스님 — 메모리 현물가(Desk 칸). mem_spot.json이 비었으면 feed-industry 상태 줄(core/data/feeds/status.json)의 같은 값
   get('../core/series/mem_spot.json').catch(() => null).then(m => m && m.hist && (m.hist.ddr5 || []).length ? m : get('../core/data/feeds/status.json').then(t => ((t || {})['feed-industry'] || {}).mem_spot || m).catch(() => m)),
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es, ms]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, ms, p: {}}));
+  get('../core/series/mem_cn.json').catch(() => null),   // 12/20 중국 메모리 도매(채널) 시세
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es, ms, mc]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, ms, mc, p: {}}));
 // 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — 12/12 2차 수정(석스님): 삼성전자·SK하이닉스 칸을 지표판에서 빼서 원/달러만 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
 B.loadKR = () => Promise.all(['FX_USDKRW'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;
   const f = await get(`../stock/data/px/${k}.json`).catch(() => null), a = pxSeries(f); if (a && a.length) P0[k] = a; }));
@@ -95,6 +101,7 @@ function ser0(k) {
   if (def.src === 'x' && d.sx) return d.sx;
   if (def.src === 'p' && d.p && d.p[def.col]) return d.p[def.col];
   if (def.src === 'm' && d.ms && d.ms.hist) return (d.ms.hist[def.col] || []).filter(p => fin(p[1]));
+  if (def.src === 'n' && d.mc && d.mc.hist) return (d.mc.hist[def.col] || []).filter(p => fin(p[1]));
   return [];
 }
 B.ser = ser;
@@ -464,8 +471,9 @@ B.soxMini = () => { const a = serL('sox'), def = SER.sox; if (!a.length) return 
    사건 확률·오른 종목/내린 종목·'미국 증시 현황' 풍향계 판은 화면에서 뺐다(자료 수집은 그대로 — 여기서 읽지만 않음). 같은 숫자는 한 번만. */
 // 12/12 15:54 2차 수정(석스님 5): 삼성전자·SK하이닉스·나스닥 종합을 빼고 '더 보기' 없이 4×4
 // 12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘 … 비슷한 분류군끼리 모아줘" — 줄마다 한 무리, 줄 앞에 세로 이름표
-const DK_ROWS = [['미국 주식', ['spx', 'ndx', 'dji', 'vix']], ['반도체·한국', ['sox', 'mem', 'kospi', 'usdkrw']],
-  ['금리·달러·금', ['us10y', 'hy', 'dxy', 'gold']], ['에너지·금속', ['wti', 'natgas', 'silver', 'copper']]];
+// 12/20 석스님 "메모리 ssd 가격 카드를 넣어줘 … 아이패드 기준 1페이지를 벗어나지 않게 … 메모리들끼리 붙여놔" — 4줄 그대로 5열(20칸), 둘째 줄을 메모리 한 무리로
+const DK_ROWS = [['미국 주식', ['spx', 'ndx', 'dji', 'vix', 'sox']], ['메모리', ['mem', 'cnd5', 'cnd4', 'cnssd', 'cxmt']],
+  ['금리·달러·한국', ['us10y', 'hy', 'dxy', 'usdkrw', 'kospi']], ['에너지·금속', ['wti', 'natgas', 'gold', 'silver', 'copper']]];
 const DK_GRID = DK_ROWS.flatMap(r => r[1]);
 const DK_PICK0 = ['us10y', 'spx', 'kospi'];
 B.RD = {};

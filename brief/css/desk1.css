@@ -20,18 +20,18 @@
 /* ---------- Desk: 왼쪽 2/3 지표판·숫자 읽기 / 오른쪽 1/3 시장 체력·섹터 강도 ---------- */
 .dk1{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .dk1-l,.dk1-r{min-width:0;display:flex;flex-direction:column;gap:10px}
-.dk-g{display:grid;grid-template-columns:18px repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.dk-g{display:grid;grid-template-columns:18px repeat(5,minmax(0,1fr));gap:7px;position:relative}  /* 12/20 4→5열(메모리 줄) */
 /* 12/15 무리 이름표 — 줄 앞 세로 글(높이를 늘리지 않으려고 세로로) */
 .dk-gl{margin:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#e6ebee}
 .dk-gl span{writing-mode:vertical-rl;font-size:11.5px;font-weight:800;color:var(--ink2);letter-spacing:.12em;white-space:nowrap;line-height:1}
-.dk-t{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:8px 12px 6px;text-align:left;font:inherit;color:inherit;min-width:0;position:relative}
+.dk-t{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:7px 9px 5px;text-align:left;font:inherit;color:inherit;min-width:0;position:relative}
 .dk-t.clk{cursor:pointer}.dk-t.clk:hover{border-color:var(--ink2)}
-.dk-t .n{margin:0;font-size:13px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:6px;line-height:1.35;white-space:nowrap}
+.dk-t .n{margin:0;font-size:12px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:6px;line-height:1.35;white-space:nowrap}
 .dk-t .rdm{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--brass)}
-.dk-t .v{margin:1px 0 0;font-size:clamp(17px,1.55vw,21px);font-weight:900;letter-spacing:-.02em;line-height:1.25;white-space:nowrap}
-.dk-t .v em{font-style:normal;font-size:13.5px;font-weight:800;margin-left:7px;letter-spacing:0}
-.dk-t .tsp{display:block;width:100%;height:36px;margin:4px 0 2px}
-.dk-t .p{margin:0;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:6px;white-space:nowrap;line-height:1.4}
+.dk-t .v{margin:1px 0 0;font-size:clamp(15px,1.3vw,19px);font-weight:900;letter-spacing:-.02em;line-height:1.25;white-space:nowrap}
+.dk-t .v em{font-style:normal;font-size:12px;font-weight:800;margin-left:5px;letter-spacing:0}
+.dk-t .tsp{display:block;width:100%;height:30px;margin:3px 0 2px}
+.dk-t .p{margin:0;font-size:11px;color:var(--mute);display:flex;justify-content:space-between;gap:6px;white-space:nowrap;line-height:1.4}
 .dk-t.emp{background:transparent;cursor:default}
 .dk-more{border-style:dashed;background:var(--panel);cursor:pointer}
 .dk-more .n{color:var(--ink)}.dk-more .n::after{content:" ›";color:var(--brass)}
