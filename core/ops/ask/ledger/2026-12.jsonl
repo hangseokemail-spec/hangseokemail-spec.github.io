@@ -1017,3 +1017,4 @@
 {"at": "2026-12-20T13:27:57+09:00", "app": "publish", "job": "approve", "label": "공개 승인", "model": "claude-sonnet-5-5", "key": "B", "bucket": "misc", "batch": false, "in": 49762, "out": 1500, "cw": 0, "cr": 697, "usd": 0.114594}
 {"at": "2026-12-20T13:28:01+09:00", "app": "publish", "job": "approve", "label": "공개 승인", "model": "claude-sonnet-5-5", "key": "B", "bucket": "misc", "batch": false, "in": 49793, "out": 310, "cw": 0, "cr": 697, "usd": 0.102756}
 {"at": "2026-12-20T13:28:07+09:00", "app": "publish", "job": "approve", "label": "공개 승인", "model": "claude-sonnet-5-5", "key": "B", "bucket": "misc", "batch": false, "in": 49784, "out": 501, "cw": 0, "cr": 697, "usd": 0.104648}
+{"at": "2026-12-20T14:13+09:00", "app": "api-exec", "job": "20261220-1040-a-takeover-금융순환-서버몫", "label": "일감", "model": "claude-sonnet-5-5", "key": "B", "batch": false, "usd": 0.3329, "turns": 16, "ok": true, "why": "올라온 지 60분 넘도록 B가 안 잡음", "min": 1.2, "bucket": "agent_exec"}
