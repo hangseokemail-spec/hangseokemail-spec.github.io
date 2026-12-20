@@ -322,7 +322,7 @@ def overlay(L, st):
     return st
 
 
-BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy'}
+BEAT_IDS = {'lead', 'ca', 'bd', 'cb', 'astra', 'gem', 'muse', 'pickle', 'grok', 'dot', 'vooy', 'bird'}
 BEAT_PH = {'start': 'work', 'doing': 'work', 'done': 'rest', 'wait': 'wait'}
 BEAT_KIND = {'code', 'research', 'write', 'art', 'archive', 'meet', 'lead', 'school', 'media', 'post'}
 BEAT_ALIAS = {'broadcast': 'post'}   # 옛 보고의 방송실 → 우편함
@@ -713,7 +713,7 @@ def _hub_live_beats():
 
 
 _LEDGER = os.environ.get('SEOKS_LEDGER_DIR', '/srv/seoks/repos/all/seoks-ledger@main')
-_LEDGER_WHO = {'dot': 'dot', 'muse': 'muse', 'pickle': 'pickle', 'vooy': 'vooy', 'b-duet': 'bd', 'grok': 'grok', 'grokbot': 'grok'}   # 12/20 그록봇 지휘 편지도
+_LEDGER_WHO = {'dot': 'dot', 'muse': 'muse', 'pickle': 'pickle', 'vooy': 'vooy', 'b-duet': 'bd', 'grok': 'grok', 'grokbot': 'grok', 'bird': 'bird', '버드': 'bird'}   # 12/20 그록봇 지휘 편지도
 _lg_cache = {'t': 0, 'v': []}
 
 

@@ -293,6 +293,13 @@ function draw(c) {
   let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' || pose === 'dance' ? -Math.abs(Math.sin(c.t * 7)) * 7
     : pose === 'walk' ? -Math.abs(Math.sin(c.t * Math.PI * 2.5)) * 3 : pose === 'run' ? -Math.abs(Math.sin(c.t * Math.PI * 3)) * 6
     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
+  if (c.m.sprite === 'bird' && c.pose !== 'sleep') {   // 12/21 버드(네이버 AI 에이전트) — 젤리 날개라 늘 떠서 살랑, 몸이 말랑하게 숨 쉼
+    const t = c.t, hop = pose === 'walk' || pose === 'run';
+    bob = (hop ? bob * .5 : 0) - 14 + Math.sin(t * 1.8) * 6;
+    c.hov = bob;
+    const sq = 1 + Math.sin(t * 3.6) * 0.05, tilt = Math.sin(t * 1.1) * 5 + (hop ? (pose === 'run' ? -8 : -4) : 0);
+    c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + `rotate(${tilt.toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
+  }
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') {   // 12/19 석스님 "dot는 별로 움직임이 없는데" — 로봇은 떠서 둥실·빙글·고개 갸웃
     const t = c.t, hop = pose === 'walk' || pose === 'run';
     bob = (hop ? bob : 0) - 10 + Math.sin(t * 2.2) * 7 + Math.sin(t * 5.3) * 1.5;   // 늘 바닥에서 떠 있고 크게 오르내림
@@ -498,7 +505,7 @@ function fx(c, prev, st, room) {
   if (doneW) { c.carry = null; for (const p of PAPERS) if (p.owner === c && p.st === 'work') paperFile(p); }
 }
 /* 일 넘김 = 대장 전화(12/20 — 옛 빛 점선 handLine은 뺌). 누가 시킨 일인지 asker로 찾고, 대장(roster leader)이 시켰을 때만 전화 */
-const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse'], [/피클|pickle/i, 'pickle'], [/\bdot\b|닷/i, 'dot'], [/vooy|부이/i, 'vooy']];
+const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse'], [/피클|pickle/i, 'pickle'], [/\bdot\b|닷/i, 'dot'], [/vooy|부이/i, 'vooy'], [/버드|\bbird\b/i, 'bird']];
 function giver(c, st) {
   const a = String(st.asker || st.from || ''); if (!a) return null;
   const hit = GIVER.find(([re, id]) => re.test(a) && id !== c.m.id && chars[id] && !chars[id].el.hidden);
