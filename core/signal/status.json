@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T15:22:13+09:00",
+ "updated": "2026-12-20T15:29:23+09:00",
  "letters": {
   "core/b/inbox/20270105-0930-해석실-deep-20270105.md": {
    "app": "b",
@@ -157,8 +157,9 @@
   },
   "core/signal/hq/inbox/20261220-1105-a-takeover-알고리즘-결과-덧붙임.md": {
    "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T11:09:51+09:00"
+   "status": "fired",
+   "at": "2026-12-20T11:09:51+09:00",
+   "again": "2026-12-20T15:29:23+09:00"
   },
   "core/signal/workroom/inbox/20261220-1055-b-떠있음3.md": {
    "app": "workroom",
