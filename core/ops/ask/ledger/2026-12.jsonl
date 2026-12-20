@@ -1037,3 +1037,5 @@
 {"at": "2026-12-20T23:06:23+09:00", "app": "radar", "job": "api-card", "label": "ELV 병목 판정", "model": "claude-opus-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1648, "out": 1152, "cw": 0, "cr": 624, "usd": 0.029757}
 {"at": "2026-12-20T23:08:31+09:00", "app": "radar", "job": "api-card", "label": "CVS 병목 판정", "model": "claude-opus-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1368, "out": 766, "cw": 0, "cr": 624, "usd": 0.020917}
 {"at": "2026-12-20T23:10:13+09:00", "app": "radar", "job": "api-card", "label": "CI 병목 판정", "model": "claude-opus-5-5", "key": "B", "bucket": "earnings", "batch": false, "in": 1527, "out": 814, "cw": 0, "cr": 624, "usd": 0.022513}
+{"at": "2026-12-20T23:20:35+09:00", "app": "radar", "job": "press-eps", "label": "보도자료 숫자", "model": "claude-sonnet-5-5", "key": "B", "bucket": "report_card", "batch": false, "in": 3496, "out": 548, "cw": 829, "cr": 0, "usd": 0.014545}
+{"at": "2026-12-20T23:20:43+09:00", "app": "radar", "job": "press-eps", "label": "보도자료 숫자", "model": "claude-sonnet-5-5", "key": "B", "bucket": "report_card", "batch": false, "in": 4817, "out": 723, "cw": 0, "cr": 829, "usd": 0.016947}
