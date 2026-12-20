@@ -45,6 +45,7 @@
 - **전략실 판단 몫(동결 D-hq-2026-12-09-4)**: 이 후보를 `memory.py add`의 새 흔적 출처('interp')로 넣을지, 넣는다면 강도 첫값·하루 상한 몫을 어떻게 할지. 해석판은 지금처럼 점수·선정에 들어가지 않는다.
 
 ## 4. 지킬 것
+- **모두 기록, 드라이브에도(12/20 석스님 "뭐든건 기록으로 남겨야 평가가 되고 수정 보완이 가능한듯")**: 회차가 끝날 때마다 ① 본문 사본을 드라이브 `AI/석코노미/interp/<칸>/<D>.md`(폴더 id: night `11QDDJQVdTY75_70K11vYksklq2vKIaox` · week `1IRdlEawaKZPpCSUOrnmb8pXHduLgARR5` · claim `1Yx89T1FxQIaTIXb6G7pYfzzgg8GMKDlm` · miss `1xjvX-L6VhvOe7T3HAWiIkZqjkCxyfNvI` · deep `13Neb5FazAf0yBMpglvDc3frfMyI3dbUZ` · month `1gRuDxoWhQNCl1isbk8I1kgBzfakEXL4W`) ② `python3 core/interp/tools/interp.py export --out /tmp/l.md` → 드라이브 `장부/<D>.md`(id `1W9jkEzJw1k6pRb2N7IngmaZH7vToXW-d`, 같은 날 두 번이면 `<D>-2.md`). 끊김·만남·판정(소급 포함)·줄기·합계가 다 들어간다. 드라이브가 안 되면 결과 편지에 '드라이브 사본 못 함' 한 줄 — 다음 회차가 빠진 날 것까지 올린다. 평가 기록(`core/interp/eval/`)도 같은 `장부/`에 사본.
 - **새 수집·새 원천 호출 0.** 이미 모은 점만 잇는다(조사 중복 금지 — hq 공통 규칙).
 - **뇌 로직 동결(D-hq-2026-12-09-4) 그대로**: 선정 무게·문턱·순서를 바꾸지 않는다. 해석판은 읽을 재료일 뿐 점수에 들어가지 않는다.
 - **공개 허브에는 id·제목 한 줄·확인일·판정만.** 본문은 seoks-ledger `interp/`. seoks-ledger를 못 붙인 회차는 본문을 드라이브 `AI/석코노미/interp/<칸>/<D>.md`에 두고, 그것도 안 되면 허브 `core/interp/<칸>/<D>.md`에 쓰되 리포트 원문 문장·목표가·보유·비중·계좌 0.
