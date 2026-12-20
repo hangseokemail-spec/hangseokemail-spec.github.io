@@ -1,0 +1,588 @@
+#!/usr/bin/env python3
+"""기준판 판정 엔진 — current.json을 읽어 매일 한 번 계산 → core/criteria/state.json (2026-12-20 B 실행기, 첫 기준판 2026-12-council).
+
+    python3 core/criteria/engine/judge.py                 # 허브 stock/data/px 마지막 종가로 계산 → state.json (바뀐 날만 notify/out 주문표)
+    python3 core/criteria/engine/judge.py --asof 2026-12-18 --no-notify --out /tmp/s.json   # 그날까지 자료만으로(미래값 없이)
+    python3 core/criteria/engine/judge.py --print         # 쓰지 않고 요약만
+
+공개 허브다 — 자산·테마 수준만. 보유·수량·계좌는 쓰지 않는다(계좌별 주문은 비공개 seoks-ledger 쪽 스크립트가 state.json을 읽어 만든다).
+실행 명세(current.json execution_spec — 바꾸면 RULES_V를 올린다):
+- 출구: t 종가 <= t−10 종가 × 0.97 → t+1 종가 그 자산 몫 전부(100%) 덜기 → 갈아탈 곳 a4.
+- 다시 들기: t 종가 > max(t−20 … t−1 종가) → t+1 종가 다시 들기. SMH는 200일선 아래면 반 몫(50%) — 다시 200일선 위면 그날 한 번에 전부.
+- 갈아탈 곳 a4: 방어주 바구니(XLP·XLU·XLV 같은 몫, 바구니에도 같은 출구) — 바구니가 출구 상태이거나 SPY < 200일선이면 초단기채(SHY).
+- 우선순위: 1 안전층 출구 · 2 새 위험 차단(1단 경계·달력 멈춤) · 3 안전층 다시 들기 · 4 전술 진입(반등·돌파). 같은 자산·같은 재원에서 부딪치면 위가 이기고,
+  2는 4(그리고 달력 멈춤이 걸린 그 종목의 3)를 막는다. 같은 입력이면 같은 주문(결정적).
+- 크기 규칙(석스님 12/20 09:36): 모든 주문은 전부(100%) 또는 절반(50%) 한 번에. 나눠 사기·나눠 팔기 없음.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+PX = os.path.join(HUB, 'stock', 'data', 'px')
+CUR = os.path.join(HUB, 'core', 'criteria', 'current.json')
+STATE = os.path.join(HUB, 'core', 'criteria', 'state.json')
+NOTIFY = os.path.join(HUB, 'core', 'notify', 'out')
+RULES_V = 1
+KST = dt.timezone(dt.timedelta(hours=9))
+
+ASSETS = ['QQQ', 'SMH']
+DEF_BASKET = ['XLP', 'XLU', 'XLV']
+SECT = ['XLK', 'XLE', 'XLF', 'XLI', 'XLB', 'XLY', 'XLP', 'XLU', 'XLV', 'XLRE', 'XLC']
+BOND = 'SHY'
+CORE = 0.2          # current.json safety_exit.dial.chosen.core_always_hold
+DIAL = 0.5          # semis_share 50
+# 테마 19묶음 — core/council/2026-12-19-speed/bt/flow_lib.py THEMES 그대로(주간 회의가 바꾸면 여기도)
+THEMES = {
+    '메모리·저장': 'MU SNDK WDC STX', '반도체 장비': 'AMAT LRCX KLAC ASML', 'AI 연산칩': 'NVDA AMD ARM QCOM', '네트워크칩': 'AVGO MRVL CRDO ALAB RMBS',
+    '아날로그칩': 'TXN ADI NXPI ON', '파운드리': 'TSM INTC', '광·네트워크장비': 'ANET LITE COHR CIEN GLW APH CSCO', 'AI 서버·냉각': 'DELL HPE SMCI VRT FIX',
+    '전력·원전': 'ETN PWR CEG VST NRG BE GEV OKLO SMR CCJ', '소프트웨어': 'ORCL IBM CRM ADBE NOW INTU PLTR DDOG SNOW MDB SHOP APP SNPS CDNS',
+    '사이버보안': 'CRWD PANW FTNT ZS NET OKTA', '대형 플랫폼': 'AAPL MSFT GOOGL AMZN META NFLX',
+    '헬스케어': 'LLY UNH JNJ ABBV MRK PFE TMO ABT DHR ISRG AMGN GILD NVO VRTX REGN BMY MDT',
+    '방어주': 'WMT COST KO PEP PG PM MO MCD NEE SO DUK T VZ', '금리 민감': 'O AMT PLD EQIX DLR HD', '금융': 'JPM BAC WFC C GS MS SCHW AXP BX BLK',
+    '방산·항공': 'BA LMT RTX NOC GD GE', '에너지': 'XOM CVX COP SLB OXY EOG LNG WMB KMI OKE', '고변동 성장': 'COIN HOOD SOFI MSTR RKLB ASTS IONQ TSLA'}
+THEMES = {k: v.split() for k, v in THEMES.items()}
+# 고변동 신규주(current.json high_vol_new_listing, core/council/2026-12-19-ant/b-result.md 4절) — 공개 숫자만(층·해제일)
+HIGHVOL = {
+    'ANT': {'layers': {'1층 생존선': 83.0, '2층 추세선': 113.0, '3층 과열 되돌림': 137.5},
+            'unlock': ['2027-01-05', '2027-01-19', '2027-02-02']},
+}
+NAN = float('nan')
+
+
+def isnan(x):
+    return x is None or (isinstance(x, float) and math.isnan(x))
+
+
+# ---------------------------------------------------------------- 자료
+def load_px(t, px=PX):
+    f = os.path.join(px, f'{t}.json')
+    if not os.path.exists(f):
+        return None
+    d = json.load(open(f))
+    s = str(d['d0'])
+    x = dt.date(int(s[:4]), int(s[4:6]), int(s[6:]))
+    ds = [x]
+    for k in d['dd']:
+        ds.append(ds[-1] + dt.timedelta(days=k))
+    return dict(zip(ds, d['c']))
+
+
+def align(m, dates):
+    """SPY 거래일 달력에 맞춤. 앞쪽 없음은 NaN, 중간 빈 날은 앞 값(휴장 아닌 결측), 마지막 날이 없으면 NaN으로 둔다(결측 = 그날 판정 보류)."""
+    out = [NAN] * len(dates)
+    if not m:
+        return out
+    last = None
+    for i, d in enumerate(dates):
+        v = m.get(d)
+        if v is not None and v > 0:
+            out[i] = float(v)
+            last = float(v)
+        elif last is not None and i < len(dates) - 1:
+            out[i] = last
+    return out
+
+
+# ---------------------------------------------------------------- 순수 함수(시험 대상)
+def sma(c, n, t):
+    if t < n - 1:
+        return NAN
+    w = c[t - n + 1:t + 1]
+    if any(isnan(x) for x in w):
+        return NAN
+    return sum(w) / n
+
+
+def exit_hit(c, t, cut=0.97, n=10):
+    """t 종가 <= t−n 종가 × cut. 자료 모자람·결측이면 None(판정 보류)."""
+    if t < n or isnan(c[t]) or isnan(c[t - n]):
+        return None
+    return c[t] <= c[t - n] * cut
+
+
+def reenter_hit(c, t, n=20):
+    """t 종가 > max(t−n … t−1 종가). 결측이면 None."""
+    if t < n or isnan(c[t]):
+        return None
+    w = [x for x in c[t - n:t] if not isnan(x)]
+    if len(w) < n:
+        return None
+    return c[t] > max(w)
+
+
+def run_exit(c, upto, cut=0.97, n_exit=10, n_re=20):
+    """자산 하나의 출구 상태를 처음부터 upto까지 돌림 → (상태 목록 'hold'|'out', 마지막 신호 칸).
+    처음은 'hold'. 'hold'에서 출구, 'out'에서 다시 들기만 본다(둘은 같은 날 함께 참일 수 없다: t 종가 > 20일 최고 ≥ t−10 종가). 결측 날은 어제 상태 유지."""
+    st = []
+    cur = 'hold'
+    last = None
+    for t in range(upto + 1):
+        if cur == 'hold':
+            h = exit_hit(c, t, cut, n_exit)
+            if h:
+                cur = 'out'
+                last = (t, 'exit')
+        else:
+            h = reenter_hit(c, t, n_re)
+            if h:
+                cur = 'hold'
+                last = (t, 'reenter')
+        st.append(cur)
+    return st, last
+
+
+def ratio_chg(a, b, t, n=10):
+    if t < n or any(isnan(x) for x in (a[t], a[t - n], b[t], b[t - n])):
+        return NAN
+    return (a[t] / b[t]) / (a[t - n] / b[t - n]) - 1
+
+
+def def_rot(xlp, xlu, spy, t, n=10):
+    """방어주 이동: mean(XLP, XLU)/SPY 10일 변화(두 종목을 t−n에 1로 맞춘 평균)."""
+    if t < n or any(isnan(x) for x in (xlp[t], xlp[t - n], xlu[t], xlu[t - n], spy[t], spy[t - n])):
+        return NAN
+    m = (xlp[t] / xlp[t - n] + xlu[t] / xlu[t - n]) / 2
+    return m / (spy[t] / spy[t - n]) - 1
+
+
+def chg(c, t, n):
+    if t < n or isnan(c[t]) or isnan(c[t - n]):
+        return NAN
+    return c[t] / c[t - n] - 1
+
+
+def stage_score(sig):
+    """QQQ 3단 점수 — 다섯 신호 중 켜진 수(결측은 꺼짐으로 셈)."""
+    return sum(1 for v in sig.values() if v is True)
+
+
+def run_stage(scores, release=1, hold=3, th=2):
+    """1단 경계: 점수 ≥ th면 켜짐, 점수 ≤ release가 hold일 이어지면 풂. → 마지막 날 켜짐 여부."""
+    on = False
+    calm = 0
+    for s in scores:
+        if s >= th:
+            on = True
+            calm = 0
+        elif on:
+            calm = calm + 1 if s <= release else 0
+            if calm >= hold:
+                on = False
+                calm = 0
+    return on
+
+
+def theme_index(members, t_end):
+    """테마 지수 = 종목 하루 수익 평균의 누적(빠진 종목은 그날 빼고). → (지수, 하루 수익)."""
+    n = t_end + 1
+    idx = [NAN] * n
+    r = [NAN] * n
+    lvl = 1.0
+    started = False
+    for t in range(n):
+        rs = []
+        for c in members:
+            if t > 0 and not isnan(c[t]) and not isnan(c[t - 1]):
+                rs.append(c[t] / c[t - 1] - 1)
+        if rs:
+            started = True
+            rr = sum(rs) / len(rs)
+            lvl *= 1 + rr
+            r[t] = rr
+        if started or any(not isnan(c[t]) for c in members):
+            idx[t] = lvl
+    return idx, r
+
+
+def std(xs):
+    xs = [x for x in xs if not isnan(x)]
+    if len(xs) < 2:
+        return NAN
+    m = sum(xs) / len(xs)
+    return (sum((x - m) ** 2 for x in xs) / len(xs)) ** .5
+
+
+def rebound_fire(idx, r, t, dd=-0.10, up=1.5):
+    """급락 뒤 반등(flow_detect.detect a_급락뒤반등 그대로): 최근 5일 안 (지수/20일 최고 −1) ≤ −10% 이고,
+    하루 상승 r/σ60 ≥ 1.5 또는 이틀 상승/(σ60·√2) ≥ 1.5. σ60 = 60일 하루 수익 표준편차."""
+    if t < 60:
+        return None
+    draws = []
+    for j in range(t - 4, t + 1):
+        w = [x for x in idx[max(0, j - 19):j + 1] if not isnan(x)]
+        if not w or isnan(idx[j]):
+            return None
+        draws.append(idx[j] / max(w) - 1)
+    if min(draws) > dd:
+        return False
+    sd = std(r[t - 59:t + 1])
+    if isnan(sd) or sd <= 0 or isnan(r[t]):
+        return None
+    z1 = r[t] / sd
+    z2 = (idx[t] / idx[t - 2] - 1) / (sd * 2 ** .5) if not isnan(idx[t - 2]) else NAN
+    return z1 >= up or (not isnan(z2) and z2 >= up)
+
+
+def breakout_fire(idx, t):
+    """저항 돌파(B형): 200일선 위 · 60일 최고의 95~100% · 5일 +6%."""
+    if t < 200:
+        return None
+    s = sma(idx, 200, t)
+    w = [x for x in idx[t - 59:t + 1] if not isnan(x)]
+    if isnan(s) or isnan(idx[t]) or not w or isnan(idx[t - 5]):
+        return None
+    return idx[t] > s and idx[t] >= 0.95 * max(w) and idx[t] / idx[t - 5] - 1 >= 0.06
+
+
+def rvol(c, t, n=20):
+    """SPY n일 실현 변동성(연율 %)."""
+    rs = [c[j] / c[j - 1] - 1 for j in range(t - n + 1, t + 1) if j > 0 and not isnan(c[j]) and not isnan(c[j - 1])]
+    s = std(rs)
+    return NAN if isnan(s) else s * 252 ** .5 * 100
+
+
+def trading_days(start, n, closed, direction=1):
+    """start에서 n거래일 앞/뒤 날짜(주말·usMarketClosed 뺌). n=0이면 start(거래일이 아니면 다음 거래일)."""
+    d = start
+    while d.weekday() >= 5 or d.isoformat() in closed:
+        d += dt.timedelta(days=direction)
+    k = 0
+    while k < n:
+        d += dt.timedelta(days=direction)
+        if d.weekday() < 5 and d.isoformat() not in closed:
+            k += 1
+    return d
+
+
+def freeze_window(unlock, closed, before=3, after=2):
+    u = dt.date.fromisoformat(unlock) if isinstance(unlock, str) else unlock
+    return trading_days(u, before, closed, -1), trading_days(u, after, closed, 1)
+
+
+def in_freeze(day, unlocks, closed):
+    for u in unlocks:
+        a, b = freeze_window(u, closed)
+        if a <= day <= b:
+            return u
+    return None
+
+
+def highvol_state(c, dates, t, cfg, closed):
+    """고변동 신규주: 출구 = 10일 −11% 종가(자료 10일 미만이면 첫 종가 대비) 또는 2층 아래 종가 · 생존선 아래면 끝 · 달력 멈춤 · 해제 뒤 다시 들기."""
+    if isnan(c[t]):
+        return {'결측': True}
+    lay = cfg['layers']
+    first = next((j for j in range(t + 1) if not isnan(c[j])), t)
+    base = c[t - 10] if t - 10 >= first else c[first]
+    nb = c[t - 9] if t - 9 >= first else c[first]
+    o = {'종가': round(c[t], 2), '덜기선_10일−11%': round(base * 0.89, 2), '다음 장 덜기선': round(nb * 0.89, 2),
+         '다음 장 2층선': lay['2층 추세선'], '층': lay}
+    o['출구'] = bool(c[t] <= base * 0.89 or c[t] < lay['2층 추세선'])
+    o['끝'] = bool(c[t] < lay['1층 생존선'])
+    day = dates[t]
+    nxt = trading_days(day + dt.timedelta(days=1), 0, closed)
+    fz = in_freeze(nxt, cfg['unlock'], closed)
+    o['다음 장 달력 멈춤'] = fz
+    # 다시 들기: 가장 최근 지난 해제일 뒤 2거래일 종가 > 해제 전 3거래일 최저
+    past = [u for u in cfg['unlock'] if dt.date.fromisoformat(u) <= day]
+    o['다시 들기'] = False
+    if past:
+        u = dt.date.fromisoformat(past[-1])
+        ui = next((j for j, d in enumerate(dates) if d >= u), None)
+        if ui is not None and ui >= 3 and t >= ui + 1:
+            pre = [x for x in c[ui - 3:ui] if not isnan(x)]
+            post = c[ui + 1:ui + 3] if ui + 2 <= t else []
+            if pre and len(post) == 2 and all(not isnan(x) and x > min(pre) for x in post):
+                o['다시 들기'] = True
+    return o
+
+
+# ---------------------------------------------------------------- 주문 고르기
+def choose_orders(cands, blocks):
+    """cands: [{prio, asset, act, size, fund}] · blocks: {'stage1': bool, 'freeze': set(자산)}
+    → (주문 목록, 미룬 목록). 같은 자산은 가장 높은 우선순위 하나만. 2(차단)는 4를 막고, 달력 멈춤 자산의 3·4를 막는다.
+    4의 재원(QQQ·SPY 몫)이 같은 날 1(출구)에 걸린 자산이면 4는 미룸. 크기는 1.0 또는 0.5만."""
+    out, held = [], []
+    by = {}
+    for c in sorted(cands, key=lambda x: (x['prio'], x['asset'], x['act'])):
+        if c.get('size') not in (1.0, 0.5):
+            raise ValueError(f"크기 규칙 위반(전부·절반만): {c}")
+        if c['asset'] in by:
+            held.append(dict(c, why=f"같은 자산에 우선순위 {by[c['asset']]['prio']} 주문"))
+            continue
+        if c['prio'] >= 4 and blocks.get('stage1'):
+            held.append(dict(c, why='1단 경계 — 새 매수 멈춤'))
+            continue
+        if c['prio'] >= 3 and c['asset'] in blocks.get('freeze', set()):
+            held.append(dict(c, why='달력 멈춤'))
+            continue
+        if c['prio'] >= 4 and any(o['prio'] == 1 and o['asset'] in (c.get('fund') or []) for o in out):
+            held.append(dict(c, why='재원 자산이 같은 날 출구'))
+            continue
+        by[c['asset']] = c
+        out.append(c)
+    out.sort(key=lambda x: (x['prio'], x['asset']))
+    return out, held
+
+
+def model_weights(st):
+    """모델 몫(보유 아님): 코어 20%는 늘 SMH·QQQ 반반, 나머지 80%는 출구판(SMH 50·QQQ 50, SMH 200일선 아래 반 몫) — 빠진 몫은 a4로."""
+    book = 1 - CORE
+    wS = book * DIAL * (0 if st['SMH']['상태'] == 'out' else (0.5 if st['SMH']['200일선 아래'] else 1))
+    wQ = book * (1 - DIAL) * (0 if st['QQQ']['상태'] == 'out' else 1)
+    free = book - wS - wQ
+    w = {'SMH': CORE * DIAL + wS, 'QQQ': CORE * (1 - DIAL) + wQ}
+    if st['_a4'] == 'defensive':
+        for e in DEF_BASKET:
+            w[e] = free / 3
+    else:
+        w[BOND] = free
+    return {k: round(v, 4) for k, v in w.items() if v > 1e-9}
+
+
+# ---------------------------------------------------------------- 하루 계산
+def judge(asof=None, px=PX, cur_path=CUR):
+    cur = json.load(open(cur_path, encoding='utf-8'))
+    closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+    spy_m = load_px('SPY', px)
+    dates = sorted(d for d in spy_m if d >= dt.date(2015, 1, 2))
+    if asof:
+        a = dt.date.fromisoformat(asof)
+        dates = [d for d in dates if d <= a]
+    t = len(dates) - 1
+    C = {}
+    need = set(ASSETS + DEF_BASKET + SECT + [BOND, 'SPY', 'IEF', 'IDX_VIX'] + list(HIGHVOL)) | {x for v in THEMES.values() for x in v}
+    for k in sorted(need):
+        C[k] = align(load_px(k, px), dates)
+    spy = C['SPY']
+    missing = sorted(k for k in ASSETS + DEF_BASKET + [BOND, 'IEF', 'IDX_VIX'] if isnan(C[k][t]))
+
+    st = {}
+    for k in ASSETS:
+        c = C[k]
+        seq, last = run_exit(c, t)
+        s200 = sma(c, 200, t)
+        st[k] = {
+            '종가': round(c[t], 2) if not isnan(c[t]) else None,
+            '상태': seq[-1], '어제 상태': seq[-2] if len(seq) > 1 else seq[-1],
+            '오늘 출구 닿음': exit_hit(c, t), '오늘 다시 들기 닿음': reenter_hit(c, t),
+            '마지막 신호': {'날': str(dates[last[0]]), '종류': '출구' if last[1] == 'exit' else '다시 들기'} if last else None,
+            '200일선': round(s200, 2) if not isnan(s200) else None,
+            '200일선 아래': bool(not isnan(s200) and not isnan(c[t]) and c[t] < s200),
+            '어제 200일선 아래': bool(t >= 1 and not isnan(sma(c, 200, t - 1)) and c[t - 1] < sma(c, 200, t - 1)),
+            '다음 장 덜기선': round(c[t - 9] * 0.97, 2) if t >= 9 and not isnan(c[t - 9]) else None,
+            '다음 장 다시 들 값': round(max(x for x in c[t - 19:t + 1] if not isnan(x)), 2) if t >= 19 else None,
+        }
+        st[k]['결측'] = isnan(c[t])
+    # 방어주 바구니(같은 몫 지수) 자기 출구
+    dI, _ = theme_index([C[e] for e in DEF_BASKET], t)
+    dseq, dlast = run_exit(dI, t)
+    s200spy = sma(spy, 200, t)
+    spy_below = bool(not isnan(s200spy) and spy[t] < s200spy)
+    a4 = 'bond' if (dseq[-1] == 'out' or spy_below) else 'defensive'
+    st['_a4'] = a4
+    # 국면
+    s200_20 = sma(spy, 200, t - 20) if t >= 220 else NAN
+    slope_neg = bool(not isnan(s200_20) and not isnan(s200spy) and s200spy < s200_20)
+    br_ok = [C[e][t] > sma(C[e], 200, t) for e in SECT if not isnan(sma(C[e], 200, t)) and not isnan(C[e][t])]
+    breadth = sum(br_ok) / len(br_ok) if br_ok else NAN
+    B2 = bool(spy_below and slope_neg and not isnan(breadth) and breadth < 0.4)
+    d200 = sma(dI, 200, t)
+    vix = C['IDX_VIX'][t]
+    C1 = bool(B2 and not isnan(d200) and dI[t] < d200 and not isnan(vix) and vix >= 30)
+    # 두 경보·3단 점수
+    def sigs(j):
+        q = C['QQQ']
+        s50 = sma(q, 50, j)
+        smh_rs = ratio_chg(C['SMH'], spy, j)
+        dr = def_rot(C['XLP'], C['XLU'], spy, j)
+        ief = chg(C['IEF'], j, 10)
+        v = C['IDX_VIX'][j]
+        return {
+            'IEF 10일 −1.5%↓': None if isnan(ief) else ief <= -0.015,
+            'QQQ 50일선 +7%↑': None if isnan(s50) or isnan(q[j]) else q[j] / s50 - 1 >= 0.07,
+            '방어주 10일 +2%↑': None if isnan(dr) else dr >= 0.02,
+            'SMH÷SPY 10일 −4%↓': None if isnan(smh_rs) else smh_rs <= -0.04,
+            'VIX 20 위': None if isnan(v) else v > 20,
+        }, smh_rs, dr
+    S, smh_rs, dr = sigs(t)
+    alarms = {'반도체 상대강도 붕괴': S['SMH÷SPY 10일 −4%↓'] is True, '방어주 이동': S['방어주 10일 +2%↑'] is True}
+    n_al = sum(alarms.values())
+    p_end = cur['trend_end_prob']['p_by_alarms'][str(min(2, n_al))]
+    scores = [stage_score(sigs(j)[0]) for j in range(max(0, t - 30), t + 1)]
+    # 시장 폭(테마 종목 50일선 위 비율)
+    ab = [C[x][t] > sma(C[x], 50, t) for v in THEMES.values() for x in v if not isnan(C[x][t]) and not isnan(sma(C[x], 50, t))]
+    br50 = sum(ab) / len(ab) * 100 if ab else NAN
+    stage1_q = run_stage(scores)
+    stage1 = bool(stage1_q or n_al >= 1 or (not isnan(br50) and br50 < 45))
+    both_out = st['QQQ']['상태'] == 'out' and st['SMH']['상태'] == 'out'
+    q = C['QQQ']
+    h20q = max(x for x in q[t - 19:t + 1] if not isnan(x)) if t >= 19 else NAN
+    capitulation = bool(not isnan(h20q) and q[t] <= h20q * 0.89 and not isnan(vix) and vix > 35)
+    lock = bool(both_out and scores[-1] >= 4)
+    # 테마 감지기
+    vol25 = rvol(spy, t) > 25
+    themes = []
+    for k, mem in THEMES.items():
+        cs = [C[x] for x in mem if any(not isnan(v) for v in C[x])]
+        if len(cs) < 2:
+            continue
+        idx, r = theme_index(cs, t)
+        rb = rebound_fire(idx, r, t) and not any(rebound_fire(idx, r, j) for j in range(t - 4, t))   # 처음 울린 날만 콜(앞 4일 안에 울렸으면 '이미 울림')
+        rb_recent = any(rebound_fire(idx, r, j) for j in range(t - 4, t + 1))
+        bo = breakout_fire(idx, t)
+        bo_prev = breakout_fire(idx, t - 1)
+        w20 = [x for x in idx[t - 19:t + 1] if not isnan(x)]
+        themes.append({'테마': k, '반등 울림(오늘)': bool(rb), '반등 울림(5일 안)': bool(rb_recent), '돌파(오늘)': bool(bo), '돌파 이틀 확인': bool(bo and bo_prev),
+                       'd5': round((idx[t] / idx[t - 5] - 1) * 100, 1), 'd20': round((idx[t] / idx[t - 20] - 1) * 100, 1),
+                       '20일 고점 대비': round((idx[t] / max(w20) - 1) * 100, 1), '10일': round((idx[t] / idx[t - 10] - 1) * 100, 1)})
+    # 고변동 신규주
+    hv = {}
+    freeze = set()
+    for k, cfg in HIGHVOL.items():
+        o = highvol_state(C[k], dates, t, cfg, closed)
+        hv[k] = o
+        if o.get('다음 장 달력 멈춤'):
+            freeze.add(k)
+    # 주문 후보
+    cands = []
+    for k in ASSETS:
+        a = st[k]
+        if a['결측']:
+            continue
+        if a['어제 상태'] == 'hold' and a['상태'] == 'out':
+            cands.append({'prio': 1, 'asset': k, 'act': '덜기', 'size': 1.0, 'to': '초단기채(SHY)' if a4 == 'bond' else '방어주 바구니(XLP·XLU·XLV)',
+                          'why': f"종가 {a['종가']} ≤ 10거래일 전 종가×0.97"})
+        elif a['어제 상태'] == 'out' and a['상태'] == 'hold':
+            size = 0.5 if (k == 'SMH' and a['200일선 아래']) else 1.0
+            cands.append({'prio': 3, 'asset': k, 'act': '다시 들기', 'size': size, 'why': f"종가 {a['종가']} > 20일 최고 종가" + (' · 200일선 아래 반 몫' if size == 0.5 else '')})
+        elif k == 'SMH' and a['상태'] == 'hold' and a['어제 200일선 아래'] != a['200일선 아래']:
+            if a['200일선 아래']:
+                cands.append({'prio': 1, 'asset': k, 'act': '절반 덜기', 'size': 0.5, 'to': '초단기채(SHY)' if a4 == 'bond' else '방어주 바구니(XLP·XLU·XLV)', 'why': '200일선 아래로 — 반 몫 문'})
+            else:
+                cands.append({'prio': 3, 'asset': k, 'act': '나머지 절반 다시 들기', 'size': 0.5, 'why': '200일선 위로 — 한 번에 전부 몫'})
+    for k, o in hv.items():
+        if o.get('결측'):
+            continue
+        if o.get('끝'):
+            cands.append({'prio': 1, 'asset': k, 'act': '남은 몫 전부 덜기', 'size': 1.0, 'why': '생존선 아래 종가'})
+        elif o.get('출구'):
+            cands.append({'prio': 1, 'asset': k, 'act': '절반 덜기', 'size': 0.5, 'why': '10일 −11% 또는 2층 아래 종가(크기 규칙 — 절반 한 번에)'})
+        elif o.get('다시 들기'):
+            cands.append({'prio': 3, 'asset': k, 'act': '덜어 둔 몫 절반 다시 들기', 'size': 0.5, 'why': '해제일 뒤 2거래일 종가 > 해제 전 3일 최저'})
+    for th in themes:
+        if th['반등 울림(오늘)']:
+            cands.append({'prio': 4, 'asset': f"테마:{th['테마']}", 'act': '반등 콜(시장 ETF 몫의 10%)', 'size': 1.0, 'fund': ['QQQ', 'SPY'],
+                          'why': '급락 뒤 반등 — 후보 상위 3, 크기 = 단위 ÷ 60일 β, 10거래일 뒤 되돌림·+8% 절반·테마 10일 −3% 전부'})
+        need2 = vol25
+        if th['돌파(오늘)'] and (not need2 or th['돌파 이틀 확인']):
+            cands.append({'prio': 4, 'asset': f"테마:{th['테마']}", 'act': '돌파 진입(1/β, 전술 합계 ≤10%)', 'size': 1.0, 'fund': ['QQQ', 'SPY'],
+                          'why': '200일선 위·60일 최고 95%↑·5일 +6%' + (' · 변동성 25↑ 이틀 확인' if need2 else '')})
+    # 전술 합계 ≤10%(tactical_caps) — 전술 진입은 하루 하나: 20일 고점 대비 가장 깊은 테마, 같으면 이름 순
+    tac = sorted([c for c in cands if c['prio'] == 4], key=lambda c: (next(x['20일 고점 대비'] for x in themes if f"테마:{x['테마']}" == c['asset']), c['asset'], c['act']))
+    extra = [dict(c, why='전술 합계 ≤10% — 하루 하나만') for c in tac[1:]]
+    cands = [c for c in cands if c['prio'] != 4] + tac[:1]
+    orders, held = choose_orders(cands, {'stage1': stage1, 'freeze': freeze})
+    held += extra
+    if capitulation:   # 투매 잠금: QQQ 20일 고점 −11%↓ · VIX 35↑ → 더 팔지 않음
+        held += [dict(o, why='투매 잠금 — 더 팔지 않음') for o in orders if o['prio'] == 1 and o['asset'] in ASSETS]
+        orders = [o for o in orders if not (o['prio'] == 1 and o['asset'] in ASSETS)]
+    w = model_weights(st)
+    mood = 'lock' if lock else 'trim' if any(st[k]['상태'] == 'out' for k in ASSETS) else 'wait' if stage1 else 'go'
+    out = {
+        'v': RULES_V, 'criteria': cur.get('version'), 'asof': str(dates[t]),
+        '체결일': str(trading_days(dates[t] + dt.timedelta(days=1), 0, closed)),
+        'note': '공개 허브 — 자산·테마 수준 모델 판정. 보유·수량·계좌 없음. 종목·테마는 후보 표시일 뿐 권유 아님. 과거 시험 숫자는 보장 아님.',
+        '결측': missing,
+        '안전층': {k: {kk: vv for kk, vv in st[k].items() if kk not in ('어제 200일선 아래',)} for k in ASSETS},
+        '갈아탈 곳': {'안': 'a4', '지금': '초단기채(SHY)' if a4 == 'bond' else '방어주 바구니(XLP·XLU·XLV)', '방어주 바구니 상태': dseq[-1],
+                   'SPY 200일선 아래': spy_below, 'SPY': round(spy[t], 2), 'SPY 200일선': round(s200spy, 2) if not isnan(s200spy) else None},
+        '국면': {'B2 대세 하락': B2, 'C1 위기': C1, '업종 200일선 위 비율': None if isnan(breadth) else round(breadth, 2), 'SPY 200일선 기울기 음': slope_neg,
+               'VIX': None if isnan(vix) else round(vix, 2), '단기채 상한': 0.3 if C1 else 0.2 if B2 else 0.0},
+        '두 경보': {'반도체 상대강도 붕괴': alarms['반도체 상대강도 붕괴'], 'SMH÷SPY 10일%': None if isnan(smh_rs) else round(smh_rs * 100, 2),
+                  '방어주 이동': alarms['방어주 이동'], '방어주÷SPY 10일%': None if isnan(dr) else round(dr * 100, 2),
+                  'p(추세 끝)': p_end, 'p 쓰임': '알림·설명만(300건 전까지 크기·거부권에 안 씀)'},
+        'QQQ 3단': {'신호': S, '점수': scores[-1], '1단 경계(3단 점수)': stage1_q, '시장 폭(50일선 위 %)': None if isnan(br50) else round(br50, 1),
+                   '1단 경계(전체)': stage1, '3단 잠금': lock, '투매 잠금': capitulation},
+        'mood': mood,
+        '테마': sorted(themes, key=lambda x: (not x['반등 울림(오늘)'], not x['돌파(오늘)'], -x['d5'])),
+        '고변동 신규주': hv,
+        '모델 몫': {'w': w, '뜻': '다이얼 50·코어 20%·a4 모델이 가리키는 몫(오늘 판정대로 다음 장 종가에 체결한 뒤). 보유 아님'},
+        '주문': orders, '미룸': held,
+    }
+    sig = json.dumps({'a': {k: (st[k]['상태'], st[k]['200일선 아래']) for k in ASSETS}, 'a4': a4, 'o': [(o['prio'], o['asset'], o['act']) for o in orders],
+                      's1': stage1, 'lock': lock, 'hv': {k: (o.get('출구'), o.get('다음 장 달력 멈춤')) for k, o in hv.items()}, 'B2': B2, 'C1': C1}, ensure_ascii=False, sort_keys=True)
+    out['sig'] = hashlib.sha1(sig.encode()).hexdigest()[:12]
+    return out
+
+
+# ---------------------------------------------------------------- 주문표
+def order_sheet(s):
+    L = [f"[기준판 주문표] {s['asof']} 종가 기준 → {s.get('체결일', '다음 장')} 종가 체결 (조건 주문은 전날 밤)"]
+    if not s['주문']:
+        L.append('주문 없음 — 상태만 바뀜')
+    for o in s['주문']:
+        sz = '전부' if o['size'] == 1.0 else '절반'
+        to = f" → {o['to']}" if o.get('to') else ''
+        L.append(f"{o['prio']}. [{o['act']}] {o['asset']} {sz}{to} | {o['why']}")
+    for o in s['미룸']:
+        L.append(f"(미룸) {o['asset']} {o['act']} — {o['why']}")
+    for k in ASSETS:
+        a = s['안전층'][k]
+        L.append(f"{k} {'들고 있음' if a['상태'] == 'hold' else '덜어 둠'} · 덜기선 {a['다음 장 덜기선']} · 다시 들 값 {a['다음 장 다시 들 값']}" + (' · 200일선 아래(반 몫)' if k == 'SMH' and a['200일선 아래'] else ''))
+    g = s['갈아탈 곳']
+    L.append(f"갈아탈 곳 a4: {g['지금']} · 1단 경계 {'켜짐' if s['QQQ 3단']['1단 경계(전체)'] else '꺼짐'} · 두 경보 {sum(1 for k in ('반도체 상대강도 붕괴', '방어주 이동') if s['두 경보'][k])}개 · p(끝) {int(s['두 경보']['p(추세 끝)'] * 100)}%(알림만)")
+    for k, o in s['고변동 신규주'].items():
+        if o.get('다음 장 달력 멈춤'):
+            L.append(f"{k} 달력 멈춤(해제 {o['다음 장 달력 멈춤']}) — 새 매수 없음")
+    L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
+    return '\n'.join(L)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--asof')
+    ap.add_argument('--out', default=STATE)
+    ap.add_argument('--no-notify', action='store_true')
+    ap.add_argument('--print', action='store_true')
+    a = ap.parse_args()
+    s = judge(a.asof)
+    now = dt.datetime.now(KST)
+    s['made'] = now.strftime('%Y-%m-%dT%H:%M+09:00')
+    if a.print:
+        print(json.dumps({k: s[k] for k in ('asof', '주문', '미룸', 'mood', '갈아탈 곳', '모델 몫', 'sig')}, ensure_ascii=False, indent=1))
+        return 0
+    prev = None
+    if os.path.exists(a.out):
+        try:
+            prev = json.load(open(a.out, encoding='utf-8'))
+        except Exception:
+            prev = None
+    changed = prev is None or prev.get('sig') != s['sig'] or prev.get('asof') != s['asof'] and bool(s['주문'])
+    same_day = prev is not None and prev.get('asof') == s['asof'] and prev.get('sig') == s['sig']
+    if same_day:
+        s['made'] = prev.get('made', s['made'])   # 같은 날 같은 판이면 파일을 건드리지 않음(커밋 없음)
+        print('같은 판 — 그대로', s['asof'], s['sig'])
+        return 0
+    s['바뀜'] = bool(changed)
+    hist = (prev or {}).get('최근', [])
+    hist = ([{'asof': prev['asof'], 'sig': prev['sig'], '주문': [f"{o['asset']} {o['act']}" for o in prev.get('주문', [])]}] if prev else []) + hist
+    s['최근'] = hist[:20]
+    json.dump(s, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
+    if changed and not a.no_notify and a.out == STATE:
+        os.makedirs(NOTIFY, exist_ok=True)
+        f = os.path.join(NOTIFY, f"{now.strftime('%Y%m%d-%H%M')}-기준판-주문표.md")
+        open(f, 'w', encoding='utf-8').write(order_sheet(s) + '\n')
+        print('주문표', f)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

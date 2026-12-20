@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""판정 엔진 경계 사례 시험 — 동시 충족·등호·결측·휴장·중복 발동 (execution_spec '서버 판정 코드에 30개 경계 사례 시험 필수').
+
+    python3 core/criteria/engine/test_judge.py      # 전부 통과면 끝 코드 0
+"""
+import datetime as dt
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import judge as J  # noqa: E402
+
+NAN = float('nan')
+CASES = []
+
+
+def case(fn):
+    CASES.append(fn)
+    return fn
+
+
+def flat(n, v=100.0):
+    return [float(v)] * n
+
+
+# ---- 출구(t 종가 <= t−10 × 0.97)
+@case
+def c01_exit_equal_boundary():
+    c = flat(11); c[10] = 97.0
+    assert J.exit_hit(c, 10) is True, '등호(정확히 −3%)는 출구'
+
+
+@case
+def c02_exit_just_above():
+    c = flat(11); c[10] = 97.01
+    assert J.exit_hit(c, 10) is False
+
+
+@case
+def c03_exit_short_history():
+    c = flat(9)
+    assert J.exit_hit(c, 8) is None, '10일 자료 없으면 보류'
+
+
+@case
+def c04_exit_missing_today():
+    c = flat(11); c[10] = NAN
+    assert J.exit_hit(c, 10) is None
+
+
+@case
+def c05_exit_missing_t10():
+    c = flat(11); c[0] = NAN
+    assert J.exit_hit(c, 10) is None
+
+
+# ---- 다시 들기(t 종가 > max(t−20 … t−1))
+@case
+def c06_reenter_equal_is_not():
+    c = flat(21); c[20] = 100.0
+    assert J.reenter_hit(c, 20) is False, '같으면 돌파 아님(엄격히 큼)'
+
+
+@case
+def c07_reenter_above():
+    c = flat(21); c[20] = 100.01
+    assert J.reenter_hit(c, 20) is True
+
+
+@case
+def c08_reenter_window_excludes_today_and_t21():
+    c = flat(22); c[0] = 200.0; c[21] = 100.5   # t−21은 창 밖
+    assert J.reenter_hit(c, 21) is True
+
+
+@case
+def c09_reenter_missing_in_window():
+    c = flat(21); c[5] = NAN; c[20] = 101
+    assert J.reenter_hit(c, 20) is None
+
+
+# ---- 상태 기계
+@case
+def c10_exit_then_reenter_sequence():
+    c = flat(40); c[10] = 96.0
+    for i in range(11, 31): c[i] = 96.0
+    c[31] = 100.5   # 20일 최고(100 — 0~10일 쪽은 창 밖) 위
+    for i in range(32, 40): c[i] = 100.5
+    st, last = J.run_exit(c, 39)
+    assert st[9] == 'hold' and st[10] == 'out' and st[30] == 'out' and st[31] == 'hold', st
+    assert last == (31, 'reenter')
+
+
+@case
+def c11_exit_and_reenter_mutually_exclusive():
+    # t 종가가 20일 최고보다 크면 t−10 종가보다도 크므로 출구가 같은 날 참일 수 없다
+    import random
+    rnd = random.Random(7)
+    for _ in range(300):
+        c = [100 * (1 + rnd.uniform(-.05, .05)) for _ in range(25)]
+        e, r = J.exit_hit(c, 24), J.reenter_hit(c, 24)
+        assert not (e and r)
+
+
+@case
+def c12_no_double_exit_while_out():
+    c = flat(30); c[10] = 96.0
+    for i in range(11, 30): c[i] = 90.0 - i * 0.1   # 계속 빠짐 — 출구 신호가 다시 나도 상태는 out 하나
+    st, last = J.run_exit(c, 29)
+    assert st.count('out') == 20 and last == (10, 'exit'), (st, last)
+
+
+@case
+def c13_missing_day_keeps_state():
+    c = flat(15); c[10] = 96.0; c[12] = NAN
+    st, _ = J.run_exit(c, 14)
+    assert st[12] == 'out'
+
+
+@case
+def c14_reenter_needs_out_state():
+    c = flat(25); c[24] = 110
+    st, last = J.run_exit(c, 24)
+    assert st[-1] == 'hold' and last is None
+
+
+# ---- 이동평균·경보
+@case
+def c15_sma_missing_returns_nan():
+    c = flat(200); c[50] = NAN
+    assert J.isnan(J.sma(c, 200, 199))
+
+
+@case
+def c16_semis_rs_boundary():
+    smh = flat(11); spy = flat(11); smh[10] = 96.0
+    assert abs(J.ratio_chg(smh, spy, 10) - (-0.04)) < 1e-12
+
+
+@case
+def c17_def_rot_boundary():
+    xlp = flat(11); xlu = flat(11); spy = flat(11); xlp[10] = 102.0; xlu[10] = 102.0
+    assert abs(J.def_rot(xlp, xlu, spy, 10) - 0.02) < 1e-12
+
+
+@case
+def c18_stage_score_counts_true_only():
+    assert J.stage_score({'a': True, 'b': None, 'c': False, 'd': True}) == 2
+
+
+@case
+def c19_stage_release_needs_3_calm_days():
+    assert J.run_stage([2, 1, 1]) is True
+    assert J.run_stage([2, 1, 1, 1]) is False
+    assert J.run_stage([2, 1, 2, 1, 1]) is True, '중간에 다시 2면 세기 처음부터'
+
+
+@case
+def c20_stage_threshold_equal():
+    assert J.run_stage([0, 0, 2]) is True and J.run_stage([1, 1, 1]) is False
+
+
+# ---- 주문 고르기(우선순위·크기 규칙)
+@case
+def c21_priority_same_asset():
+    o, h = J.choose_orders([{'prio': 3, 'asset': 'SMH', 'act': '다시 들기', 'size': 1.0}, {'prio': 1, 'asset': 'SMH', 'act': '덜기', 'size': 1.0}], {})
+    assert [x['act'] for x in o] == ['덜기'] and len(h) == 1
+
+
+@case
+def c22_stage1_blocks_tactical_not_safety():
+    cands = [{'prio': 4, 'asset': '테마:x', 'act': '반등', 'size': 1.0, 'fund': ['QQQ']}, {'prio': 3, 'asset': 'QQQ', 'act': '다시 들기', 'size': 1.0}]
+    o, h = J.choose_orders(cands, {'stage1': True})
+    assert [x['asset'] for x in o] == ['QQQ'] and h[0]['why'].startswith('1단')
+
+
+@case
+def c23_freeze_blocks_reentry_of_that_asset():
+    o, h = J.choose_orders([{'prio': 3, 'asset': 'ANT', 'act': '다시 들기', 'size': 0.5}, {'prio': 3, 'asset': 'QQQ', 'act': '다시 들기', 'size': 1.0}], {'freeze': {'ANT'}})
+    assert [x['asset'] for x in o] == ['QQQ'] and h[0]['why'] == '달력 멈춤'
+
+
+@case
+def c24_freeze_does_not_block_exit():
+    o, _ = J.choose_orders([{'prio': 1, 'asset': 'ANT', 'act': '절반 덜기', 'size': 0.5}], {'freeze': {'ANT'}})
+    assert len(o) == 1
+
+
+@case
+def c25_funding_asset_exits_same_day():
+    cands = [{'prio': 1, 'asset': 'QQQ', 'act': '덜기', 'size': 1.0}, {'prio': 4, 'asset': '테마:x', 'act': '반등', 'size': 1.0, 'fund': ['QQQ', 'SPY']}]
+    o, h = J.choose_orders(cands, {})
+    assert [x['asset'] for x in o] == ['QQQ'] and h[0]['why'].startswith('재원')
+
+
+@case
+def c26_sizing_rule_rejects_thirds():
+    try:
+        J.choose_orders([{'prio': 4, 'asset': 'X', 'act': '1/3', 'size': 1 / 3}], {})
+    except ValueError:
+        return
+    raise AssertionError('1/3 크기를 받아들임')
+
+
+@case
+def c27_deterministic_order():
+    a = [{'prio': 3, 'asset': 'SMH', 'act': '다시 들기', 'size': 0.5}, {'prio': 3, 'asset': 'QQQ', 'act': '다시 들기', 'size': 1.0}]
+    o1, _ = J.choose_orders(a, {}); o2, _ = J.choose_orders(list(reversed(a)), {})
+    assert o1 == o2 and [x['asset'] for x in o1] == ['QQQ', 'SMH']
+
+
+# ---- 휴장·달력 멈춤
+@case
+def c28_freeze_window_skips_holiday_and_weekend():
+    closed = {'2027-01-01'}
+    a, b = J.freeze_window('2027-01-05', closed)   # 화요일. −3거래일: 1/4(월)·12/31(목)·12/30(수) — 1/1 휴장·주말 뺌
+    assert a == dt.date(2026, 12, 30) and b == dt.date(2027, 1, 7), (a, b)
+
+
+@case
+def c29_freeze_unlock_on_weekend_rolls_forward():
+    a, b = J.freeze_window(dt.date(2027, 1, 2), set())   # 토요일 → 다음 거래일 1/4 기준
+    assert a == dt.date(2026, 12, 29) and b == dt.date(2027, 1, 6), (a, b)
+
+
+@case
+def c30_in_freeze_edges():
+    closed = {'2027-01-01'}
+    assert J.in_freeze(dt.date(2026, 12, 30), ['2027-01-05'], closed) == '2027-01-05'
+    assert J.in_freeze(dt.date(2026, 12, 29), ['2027-01-05'], closed) is None
+    assert J.in_freeze(dt.date(2027, 1, 8), ['2027-01-05'], closed) is None
+
+
+# ---- 고변동 신규주·감지기·모델 몫·실제 자료
+@case
+def c31_highvol_exit_boundary_and_layer():
+    dates = [dt.date(2026, 11, 19) + dt.timedelta(days=i) for i in range(12)]
+    cfg = {'layers': {'1층 생존선': 83.0, '2층 추세선': 113.0, '3층 과열 되돌림': 137.5}, 'unlock': ['2027-01-05']}
+    c = [150.0] * 12; c[11] = 150.0 * 0.89
+    o = J.highvol_state(c, dates, 11, cfg, set())
+    assert o['출구'] is True and o['끝'] is False
+    c[11] = 112.9
+    assert J.highvol_state(c, dates, 11, cfg, set())['출구'] is True
+    c[11] = 82.0
+    assert J.highvol_state(c, dates, 11, cfg, set())['끝'] is True
+
+
+@case
+def c32_rebound_needs_drawdown():
+    idx = [100.0 * (1.001 ** i) for i in range(80)]; r = [NAN] + [idx[i] / idx[i - 1] - 1 for i in range(1, 80)]
+    assert J.rebound_fire(idx, r, 79) is False
+
+
+@case
+def c33_model_weights_sum_one():
+    for qs in ('hold', 'out'):
+        for ss in ('hold', 'out'):
+            for b in (True, False):
+                for a4 in ('bond', 'defensive'):
+                    w = J.model_weights({'QQQ': {'상태': qs}, 'SMH': {'상태': ss, '200일선 아래': b}, '_a4': a4})
+                    assert abs(sum(w.values()) - 1) < 1e-3, w
+
+
+@case
+def c34_real_data_deterministic_and_known_day():
+    s1 = J.judge('2026-12-18'); s2 = J.judge('2026-12-18')
+    assert s1['sig'] == s2['sig'] and s1['주문'] == s2['주문']
+    acts = [(o['asset'], o['act'], o['size']) for o in s1['주문']]
+    assert ('QQQ', '다시 들기', 1.0) in acts and ('SMH', '다시 들기', 0.5) in acts, acts   # final.md 3절 '남은 일은 다시 들기(SMH 반 몫)'
+    s0 = J.judge('2026-12-17')
+    assert s0['안전층']['QQQ']['상태'] == 'out' and s0['안전층']['SMH']['상태'] == 'out'
+
+
+def main():
+    bad = 0
+    for f in CASES:
+        try:
+            f()
+            print('통과', f.__name__)
+        except Exception as e:  # noqa: BLE001
+            bad += 1
+            print('실패', f.__name__, repr(e))
+    print(f'{len(CASES) - bad}/{len(CASES)} 통과')
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
