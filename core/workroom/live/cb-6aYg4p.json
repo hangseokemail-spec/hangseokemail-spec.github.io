@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-20T14:26:31+09:00",
+ "ttl_h": 2,
+ "task": "추천 포트 협의체 2026-W51 반영",
+ "who": "cb",
+ "sid": "6aYg4p",
+ "step": "start",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
