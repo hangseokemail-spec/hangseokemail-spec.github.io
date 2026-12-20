@@ -30,7 +30,7 @@ const DECK = [[658, 734], [620, 724], [540, 722]];   // 거실 자리가 다 차
 async function loadHouse() {
   let m = null;
   for (let i = 0; !m; i++) {   // 도면 없이는 걷지 않는다(명세: 직선 점프 금지) — 받을 때까지 다시
-    try { const r = await fetch('house1/house.json?v=2'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
+    try { const r = await fetch('house1/house.json?v=3'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
   HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
@@ -662,7 +662,7 @@ function syncClones(instant) {
   const want = {};
   for (const c of REAL()) {
     c.more = 0;
-    if ((c.st.state || 'off') === 'off') continue;   // 12/19 점검 ④: 본체가 쉬어도 살아 있는 동시 일은 따로 봄(각 줄 fresh로 만료)
+    if ((c.st.state || 'off') === 'off' && !c.st.away) continue;   // 12/20: 쉬다 빠진 본체(away)의 동시 일은 분신으로 그대로   // 12/19 점검 ④: 본체가 쉬어도 살아 있는 동시 일은 따로 봄(각 줄 fresh로 만료)
     const L = (c.st.also || []).filter(a => a.why !== '통로 멈춤' && !['rest', 'sleep', 'off', 'done'].includes(a.state));   // 통로 멈춤은 '외 n건'으로, 끝난·쉬는 줄은 일로 되살리지 않음
     c.more = Math.max(0, L.length - 6);   // 6건 넘는 동시 일은 분신 대신 카드에 '그 밖에 동시 N건'
     L.slice(0, 6).forEach(a => {
@@ -685,10 +685,12 @@ function syncClones(instant) {
   }
   // 이름표: 본체가 1번, 분신이 2번부터(한 명뿐이면 번호 없음)
   for (const c of REAL()) {
-    const cl = Object.keys(want).filter(id => want[id].c === c), n = 1 + cl.length;
-    const tag = c.el.querySelector('.tag'), nm = ['work', 'meet', 'wait'].includes(c.st.state) || ACC[c.m.id] ? labelOf(c.m, c.st.model, 1, n) : c.m.name;
+    // 12/20 석스님 "1번이 빠지면 자연스럽게 2,3,4,5가 1,2,3,4로": 번호는 일하는 것만 1번부터 빈틈없이 — 본체가 빠져 있으면 분신이 1번부터
+    const cl = Object.keys(want).filter(id => want[id].c === c), on = !c.st.away && ['work', 'meet', 'wait', 'deliver'].includes(c.st.state), n = (on ? 1 : 0) + cl.length;
+    const tag = c.el.querySelector('.tag'), nm = on || ACC[c.m.id] ? labelOf(c.m, c.st.model, 1, on ? n : 1) : c.m.name;
     if (tag.textContent !== nm) tag.textContent = nm;
-    cl.forEach((id, j) => { const t = chars[id].el.querySelector('.tag'), x = labelOf(chars[id].m, want[id].st.model, j + 2, n); if (t.textContent !== x) t.textContent = x; });
+    tag.style.display = c.st.away ? 'none' : '';   // 쉬다 빠지며 걸어 나가는 본체는 이름표를 숨김 — 번호가 겹치거나 빈틈처럼 보이지 않게
+    cl.forEach((id, j) => { const t = chars[id].el.querySelector('.tag'), x = labelOf(chars[id].m, want[id].st.model, j + (on ? 2 : 1), n); if (t.textContent !== x) t.textContent = x; });
   }
   for (const id of Object.keys(chars)) {
     const k = chars[id];
@@ -722,7 +724,7 @@ function line(c, task, project, kind, since) {
   return `<div class="ro${dimmed(c) ? ' dim' : ''}">${av(c.m)}<span class="ot"><b>${esc(nmOf(c))}</b><i class="${sc(c.st)}">${sn(c.st)}</i>${k}<span class="tk">${esc(task || SNAME[s])}</span>${project || since ? ` <u>${project ? esc(project) : ''}${since && (s === 'work' || s === 'meet') ? (project ? ' · ' : '') + dur(since) : ''}</u>` : ''}${more}</span></div>`;
 }
 function card(id) {
-  const r = RM[id], occ = inRoom(id).sort((a, b) => (RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9));
+  const r = RM[id], occ = inRoom(id).sort((a, b) => ((RANK[a.st.state] ?? 9) - (RANK[b.st.state] ?? 9)) || nmOf(a).localeCompare(nmOf(b), 'ko', { numeric: true }));   // 같은 계정은 번호 순
   const hot = tab !== 'all' && occ.some(c => !dimmed(c));
   const busy = occ.filter(c => ['work', 'meet', 'deliver', 'wait'].includes(c.st.state) || c.m.leader);
   const idle = occ.filter(c => !busy.includes(c));
@@ -1087,6 +1089,28 @@ function fresh(st) {
   const min = (Date.now() - new Date(t)) / 60000;
   return min > lim ? { ...st, state: 'rest', kind: 'rest', live: false, task: '소식 끊김 — 휴게실로 (' + (st.task || '') + ')', since: t } : st;
 }
+/* 12/20 석스님 "네온2·3이 일하고 있으면 네온이 앉아 있는걸로 나오면 이상하잖아 … 그 회사 상품은 대기실에서 사라지게":
+   본체 줄이 쉼·끝인데 같은 계정의 동시 일(also)이 살아 있으면 본체는 쉬는 자리에서 빠지고(away) 분신만 남는다(아래 awayIdle). */
+const IDLE = ['rest', 'sleep', 'done'];
+const liveAlso = a => a && a.why !== '통로 멈춤' && !['rest', 'sleep', 'off', 'done'].includes(a.state);
+/* 12/20 석스님 "듀엣 같은 경우도 클로드 b잖아 … 오퍼스 b가 열일하고 있으면 대기실에서 빠져야지":
+   같은 계정·같은 회사(명부 pool — B 듀엣=클로드 B)에서 누구든(본체·분신) 일하면, 그 묶음의 쉬는 캐릭터는 자리에서 빠져 안 보인다.
+   한도 잠(limit)은 그대로 수면실. */
+const POOLOF = id => chars[id]?.m.pool || id;
+const BUSY = ['work', 'meet', 'wait', 'deliver'];
+function awayIdle(S) {
+  const busy = new Set();
+  for (const id in S) {
+    const st = S[id]; if (!st) continue;
+    if (BUSY.includes(st.state) || (st.also || []).some(liveAlso)) busy.add(POOLOF(id));
+  }
+  for (const id in S) {
+    const st = S[id];
+    if (!st || !IDLE.includes(st.state) || st.limit || !busy.has(POOLOF(id))) continue;
+    const who = Object.keys(S).filter(o => o !== id && POOLOF(o) === POOLOF(id) && (BUSY.includes(S[o].state) || (S[o].also || []).some(liveAlso))).map(o => chars[o]?.m.name).filter(Boolean);
+    S[id] = { ...st, state: 'off', away: true, task: '같은 계정' + (who.length ? '(' + who.join('·') + ')' : '') + '이 다른 방에서 일하는 중 — 쉬는 자리에서 빠짐', src: (st.src ? st.src + ' · ' : '') + '같은 계정 묶음 규칙' };
+  }
+}
 function applyData(d, instant) {
   if (d.members?.lead) {   // 대장 듀엣 = 클로드 A(같은 계정) — 옛 상태 파일도 한 캐릭터로
     const L = d.members.lead, C = d.members.ca; delete d.members.lead;
@@ -1100,7 +1124,10 @@ function applyData(d, instant) {
   seenEv = new Set(evs.map(key));
   for (const j of d.join || []) addMember(j, false);
   for (const id in ACC) { const M = d.members?.[id]; noteModel(id, M?.model); for (const a of M?.also || []) noteModel(id, a.model); }
-  for (const id in chars) if (!chars[id].m.clone) apply(id, d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' }), instant);
+  const S = {};
+  for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' });
+  awayIdle(S);
+  for (const id in S) apply(id, S[id], instant);
   syncClones(instant);
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
   renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();

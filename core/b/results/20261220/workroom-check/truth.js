@@ -11,9 +11,10 @@ const OK = { dev: ['type', 'think', 'check', 'read', 'talk', 'teach', 'grade'], 
   for (const [who, r] of Object.entries(bc)) {
     const room = RK[r.room] || 'lounge', st = r.state === 'work' || r.state === 'meet' ? r.state : r.state;
     mem[who] = { state: st, kind: KIND[room] || 'rest', task: (r.project || '일') + ' 진행', project: r.project || '', since: now, last: now, sid: who + 'main' };
+    const liveA = (r.also || []).filter(a => !['rest', 'sleep', 'off', 'done'].includes(a.state));
     if (['work', 'meet', 'wait', 'sleep'].includes(st)) expect.push({ who, room, main: true });
     if (r.also) { mem[who].also = r.also.map((a, i) => ({ sid: who + 's' + i, state: a.state, kind: KIND[RK[a.room]] || 'code', task: (a.project || '일') + ' ' + i, project: a.project || '', since: now, last: now }));
-      r.also.slice(0, 6).forEach(a => { if (!['rest', 'sleep', 'off', 'done'].includes(a.state)) expect.push({ who, room: RK[a.room] || 'dev', clone: true }); }); }
+      liveA.slice(0, 6).forEach(a => expect.push({ who, room: RK[a.room] || 'dev', clone: true })); }
   }
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 1024 } }), errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.route(/open-meteo|api\.met\.no/, r => r.abort());
@@ -40,6 +41,12 @@ const OK = { dev: ['type', 'think', 'check', 'read', 'talk', 'teach', 'grade'], 
       if (!m) { out.noMark.push(id); continue; } if (!barSet.has(m)) out.markNotInBar.push(id + ' ' + m); owners[m] = 1; }
     for (const m of barM) if (!owners[m]) out.barNoOwner.push(m);
     out.tags = vis.map(([id, c]) => c.el.querySelector('.tag').style.display === 'none' ? null : c.el.querySelector('.tag').textContent).filter(Boolean);
+    // ⑧ 12/20 석스님 "같은 회사 상품이 어딘가에서 일하고 있다면 그 회사 상품은 대기실에서 사라지게": 쉬는 자리에 보이는 캐릭터의 계정 묶음에 일하는 캐릭터가 있으면 안 됨
+    const pool = c => c.m.pool || c.m.base || c.m.id, busyP = new Set(vis.filter(([, c]) => ['work', 'meet', 'wait', 'deliver'].includes(c.st.state)).map(([, c]) => pool(c)));
+    out.idleBusy = vis.filter(([, c]) => ['rest', 'done'].includes(c.st.state) && busyP.has(pool(c))).map(([id]) => id);
+    // ⑨ 번호는 일하는 것만 1번부터 빈틈없이(같은 이름 묶음마다 1..n)
+    const grp = {}; for (const [, c] of vis) { if (!['work', 'meet', 'wait', 'deliver'].includes(c.st.state)) continue; const t = c.el.querySelector('.tag'); if (t.style.display === 'none') continue; const m = t.textContent.match(/^(.*?)\s?(\d+)$/); const k = m ? m[1] : t.textContent; (grp[k] = grp[k] || []).push(m ? +m[2] : 0); }
+    out.numGap = Object.entries(grp).filter(([, a]) => { a.sort((x, y) => x - y); return a.length > 1 ? a.some((x, i) => x !== i + 1) : a[0] > 1; }).map(([k, a]) => k + ':' + a.join(','));
     const tg = out.tags; out.dupTag = tg.filter((t, i) => tg.indexOf(t) !== i);
     out.bar = bar.map(g => g.dataset.m + ' ' + g.textContent);
     return out;

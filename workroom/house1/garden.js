@@ -24,84 +24,61 @@ function curve(K, d) {
   const t = bd === ad ? 0 : (d - ad) / (bd - ad), e = t * t * (3 - 2 * t);
   return typeof a[1] === 'string' ? mixc(a[1], b[1], e) : a[1] + (b[1] - a[1]) * e;
 }
-const G = '#5f8a3e', GL = '#8fb257', GY = '#9cb85a';   // 한여름 잎 · 새잎 연두 · 늦여름
+const G = '#5f8a3e', GL = '#8fb257';   // 한여름 잎 · 새잎 연두 · 늦여름
 
 /* 12/20 아스트라 점검 ② 받음: 키 큰 나무(소나무·왕벚·백목련·감)를 담장 쪽(남, y≈40)으로 물리고 화단과 x를 엇갈려 둠 — 남향 화단(작약·감국·장미)에 나무 그림자가 안 드리우게. 그늘에 강한 진달래만 왕벚 아래 */
 /* 식물(원주에서 마당에 실제로 키우는 것만 — 배롱나무·남천은 원주 겨울(평년 최저 −20℃ 안팎)에 얼어 죽기 쉬워 무궁화·낙상홍으로 바꿈, garden-table.md 1절)
    kind: tree 낙엽 큰키나무 · pine 늘푸른 바늘잎 · shrub 떨기나무 · bed 화단(사각) — h 높이, r 수관 반지름(바닥 단위 32 = 1m) */
-const PLANTS = [
-  { id: 'pine', ko: '소나무', sci: 'Pinus densiflora', kind: 'pine', at: [132, 40], h: 150, r: 32,
-    leaf: [['1-1', 1]], lc: [['1-15', '#3f5d36'], ['5-20', '#4f7140'], ['9-1', '#4a6b3c'], ['12-1', '#3f5d36']],
-    fl: [['5-1', 0], ['5-15', .5], ['5-30', 0]], fc: '#d8c25a' },   // 5월 송화(노란 수꽃 이삭)
-  { id: 'cherry', ko: '왕벚나무', sci: 'Prunus × yedoensis', kind: 'tree', at: [322, 40], h: 150, r: 46,
-    leaf: [['4-14', 0], ['4-22', .45], ['5-10', 1], ['10-20', .95], ['11-8', .1], ['11-14', 0]],
-    lc: [['4-14', '#a6b86a'], ['5-15', G], ['9-20', '#6a8a42'], ['10-12', '#d08a3a'], ['10-28', '#b8452a']],
-    fl: [['3-30', 0], ['4-5', .12], ['4-9', .55], ['4-12', 1], ['4-17', .75], ['4-22', 0]], fc: [['4-5', '#f4c6d2'], ['4-12', '#fbe6ec'], ['4-20', '#f6dfe4']],
-    fr: [['5-15', 0], ['5-30', .6], ['6-12', .7], ['6-25', 0]], frc: [['5-20', '#8fae4a'], ['6-2', '#c03a3a'], ['6-14', '#3a1420']],   // 버찌: 초록 → 빨강 → 검붉음
-    gnd: [['4-14', 0], ['4-19', .7], ['4-26', 0], ['11-1', 0], ['11-10', .5], ['11-25', 0]], gc: [['4-20', '#f7e2e8'], ['10-30', '#b8562e']] },
-  { id: 'sansuyu', ko: '산수유', sci: 'Cornus officinalis', kind: 'tree', at: [514, 44], h: 96, r: 30,
-    leaf: [['4-12', 0], ['4-25', .5], ['5-10', 1], ['10-25', .9], ['11-10', 0]], lc: [['4-15', GL], ['5-20', G], ['9-25', G], ['10-5', '#7a7a3a'], ['10-25', '#a84a2e']],
-    fl: [['3-18', 0], ['3-24', .3], ['3-31', 1], ['4-10', .7], ['4-20', 0]], fc: '#f2c81e',   // 잎보다 먼저, 노란 우산 모양 꽃송이
-    fr: [['6-1', 0], ['6-20', .7], ['9-1', .85], ['10-20', 1], ['1-31', .85], ['3-10', .5], ['3-25', 0]], frc: [['6-10', '#9cb85a'], ['9-10', '#c9a040'], ['10-10', '#c81e1e'], ['12-20', '#a8141c'], ['3-10', '#7a1a1e']] },   // 길쭉한 빨간 열매, 겨울 내내 달림
-  { id: 'maesil', ko: '매실나무', sci: 'Prunus mume', kind: 'tree', at: [548, 84], h: 84, r: 24,
-    leaf: [['4-12', 0], ['4-28', .6], ['5-12', 1], ['10-25', .85], ['11-8', 0]], lc: [['4-15', GL], ['5-20', G], ['9-25', G], ['10-10', '#9a9a40'], ['10-30', '#b88a2e']],
-    fl: [['3-22', 0], ['3-28', .4], ['4-3', 1], ['4-10', .6], ['4-17', 0]], fc: [['3-25', '#ffffff'], ['4-5', '#fbf3f4']],   // 흰 매화, 잎보다 먼저
-    fr: [['4-28', 0], ['5-20', .6], ['6-20', 1], ['6-26', 0]], frc: [['5-1', '#a8c25a'], ['6-15', '#c6c84a']] },   // 6월 매실 따기 → 없음
-  { id: 'magnolia', ko: '백목련', sci: 'Magnolia denudata', kind: 'tree', at: [700, 42], h: 132, r: 36,
-    leaf: [['4-18', 0], ['4-30', .5], ['5-15', 1], ['10-25', .9], ['11-12', 0]], lc: [['4-20', GL], ['5-20', '#5a8540'], ['9-30', '#5a8540'], ['10-15', '#a08a48'], ['11-1', '#8a6a3a']],
-    fl: [['3-31', 0], ['4-5', .3], ['4-10', 1], ['4-15', .6], ['4-21', 0]], fc: '#fbf7ee',   // 잎보다 먼저 큰 흰 꽃(꽃잎 6~9장)
-    gnd: [['4-12', 0], ['4-17', .5], ['4-24', 0]], gc: '#efe3cf' },
-  { id: 'kaki', ko: '감나무', sci: 'Diospyros kaki', kind: 'tree', at: [986, 44], h: 136, r: 38,
-    leaf: [['4-28', 0], ['5-12', .6], ['5-28', 1], ['10-15', .95], ['11-3', .15], ['11-10', 0]], lc: [['5-1', '#b6cc6a'], ['6-10', '#4f7a34'], ['9-20', '#4f7a34'], ['10-5', '#7a7a34'], ['10-25', '#c8582a']],
-    fl: [['5-25', 0], ['6-1', .35], ['6-10', 0]], fc: '#efe6b0',   // 잎 사이 작은 연노랑 꽃
-    fr: [['6-12', 0], ['7-10', .7], ['10-1', .9], ['10-28', 1], ['11-10', .3], ['12-25', .12], ['2-10', 0]], frc: [['6-20', '#8aa848'], ['9-15', '#b8a63a'], ['10-10', '#e8862a'], ['11-5', '#e26a1c'], ['12-20', '#b8461c']] },   // 납작 둥근 주황, 까치밥 몇 알
-  { id: 'maple', ko: '단풍나무', sci: 'Acer palmatum', kind: 'tree', at: [318, 806], h: 96, r: 30,
-    leaf: [['4-15', 0], ['4-28', .6], ['5-12', 1], ['10-30', .95], ['11-12', .2], ['11-18', 0]], lc: [['4-20', '#b8603a'], ['5-15', '#6a9040'], ['9-25', '#6a8a3a'], ['10-10', '#c87a2a'], ['10-28', '#c4281e'], ['11-10', '#8a2a1e']],
-    gnd: [['10-28', 0], ['11-12', .55], ['11-28', 0]], gc: '#b8301e' },
-  { id: 'ginkgo', ko: '은행나무(수나무)', sci: 'Ginkgo biloba', kind: 'tree', at: [964, 804], h: 160, r: 30,
-    leaf: [['4-18', 0], ['5-1', .6], ['5-15', 1], ['11-3', .95], ['11-12', .1], ['11-16', 0]], lc: [['4-25', '#a8c45a'], ['5-20', '#5f8a3e'], ['9-30', '#5f8a3e'], ['10-12', '#8aa040'], ['10-25', '#e8c22a'], ['11-5', '#f2c418']],
-    gnd: [['11-4', 0], ['11-12', .9], ['11-26', 0]], gc: '#f0c020' },   // 은행 냄새 없게 수나무(열매 없음)
-  { id: 'mogwa', ko: '모과나무', sci: 'Pseudocydonia sinensis', kind: 'tree', at: [832, 812], h: 104, r: 28,
-    leaf: [['4-15', 0], ['4-28', .7], ['5-12', 1], ['10-28', .85], ['11-15', 0]], lc: [['4-20', GL], ['5-20', G], ['9-30', G], ['10-10', '#a8a040'], ['10-30', '#c8862e']],
-    fl: [['4-25', 0], ['5-2', .6], ['5-8', .7], ['5-15', 0]], fc: '#f0a0b0',   // 잎이 난 뒤 분홍 꽃 한 송이씩
-    fr: [['5-25', 0], ['6-25', .8], ['9-20', .9], ['10-20', 1], ['11-12', 0]], frc: [['6-1', '#8ab04a'], ['9-15', '#b8c040'], ['10-15', '#ecd23a']] },   // 울퉁불퉁 큰 노란 열매
-  { id: 'hibiscus', ko: '무궁화', sci: 'Hibiscus syriacus', kind: 'shrub', at: [884, 766], h: 70, r: 20,
-    leaf: [['5-5', 0], ['5-25', .7], ['6-10', 1], ['10-22', .9], ['11-8', 0]], lc: [['5-10', GL], ['6-10', G], ['9-30', G], ['10-10', '#a8a040'], ['10-30', '#c8a03a']],
-    fl: [['7-5', 0], ['7-15', .7], ['8-10', 1], ['9-10', .7], ['9-30', 0]], fc: '#d88ab8' },   // 분홍 꽃잎 다섯, 가운데 붉은 단심
-  { id: 'hydrangea', ko: '수국', sci: 'Hydrangea macrophylla', kind: 'shrub', at: [146, 762], h: 44, r: 20, mulch: [['11-15', 0], ['11-25', 1], ['3-25', 1], ['4-10', 0]],
-    leaf: [['4-25', 0], ['5-15', .7], ['6-1', 1], ['10-20', .7], ['11-5', 0]], lc: [['5-1', GL], ['6-1', G], ['9-25', G], ['10-15', '#8a8a3a']],
-    fl: [['6-15', 0], ['6-28', .6], ['7-10', 1], ['8-5', .8], ['8-30', .5], ['10-25', .3], ['11-10', 0]], fc: [['6-20', '#a8c8e8'], ['7-10', '#7a9ae0'], ['8-20', '#a8a0c8'], ['9-25', '#b8b08a'], ['10-20', '#a08a6a']] },   // 공 모양 송이, 늦여름 빛바램 → 마른 꽃, 겨울엔 짚 덮개
-  { id: 'hydrangea2', ko: '수국', sci: 'Hydrangea macrophylla', kind: 'shrub', at: [172, 794], h: 40, r: 18, same: 'hydrangea' },
-  { id: 'nak', ko: '낙상홍', sci: 'Ilex serrata', kind: 'shrub', at: [1008, 96], h: 54, r: 16,
-    leaf: [['4-25', 0], ['5-15', 1], ['10-25', .8], ['11-5', 0]], lc: [['5-1', GL], ['6-1', G], ['9-30', G], ['10-15', '#9a8a3a']],
-    fl: [['6-1', 0], ['6-8', .3], ['6-18', 0]], fc: '#e8c8d8',
-    fr: [['6-20', 0], ['7-20', .6], ['9-20', .8], ['10-15', 1], ['2-20', .7], ['3-20', 0]], frc: [['7-1', '#8ab04a'], ['9-1', '#a8b048'], ['9-30', '#d8281e'], ['2-1', '#b81c1c']] },   // 잎 지고도 겨울 내내 빨간 알
-  { id: 'forsythia', ko: '개나리', sci: 'Forsythia koreana', kind: 'shrub', row: [[660, 28], [706, 30], [752, 28], [798, 30], [844, 28]], h: 44, r: 20,
-    leaf: [['4-10', 0], ['4-22', .6], ['5-5', 1], ['10-25', .85], ['11-15', 0]], lc: [['4-15', '#a8c45a'], ['5-20', G], ['9-30', G], ['10-15', '#7a6a3a'], ['11-1', '#6a3a3a']],
-    fl: [['3-28', 0], ['4-2', .5], ['4-8', 1], ['4-15', .6], ['4-24', 0]], fc: '#f6d01a' },   // 잎보다 먼저, 네 갈래 노란 꽃
-  { id: 'azalea', ko: '진달래', sci: 'Rhododendron mucronulatum', kind: 'shrub', row: [[290, 98], [322, 104], [354, 98]], h: 36, r: 16,
-    leaf: [['4-15', 0], ['4-28', .6], ['5-10', 1], ['10-25', .9], ['11-10', 0]], lc: [['4-20', GL], ['5-20', G], ['9-25', G], ['10-12', '#b8603a'], ['10-28', '#a03a2a']],
-    fl: [['3-30', 0], ['4-4', .5], ['4-10', 1], ['4-16', .6], ['4-24', 0]], fc: '#e070b8' },   // 잎보다 먼저 연분홍 자주
-  { id: 'peony', ko: '작약', sci: 'Paeonia lactiflora', kind: 'bed', rect: [160, 80, 262, 106],
-    leaf: [['4-12', 0], ['4-25', .4], ['5-15', 1], ['9-30', .9], ['10-25', .3], ['11-5', 0]], lc: [['4-15', '#a8402e'], ['5-10', '#5a8040'], ['9-20', '#6a7a3a'], ['10-20', '#8a5a2e']],
-    fl: [['5-18', 0], ['5-24', .3], ['5-30', 1], ['6-6', .7], ['6-14', 0]], fc: [['5-22', '#d83a6a'], ['6-1', '#f08aa8']] },   // 붉은 새순 → 겹꽃 분홍
-  { id: 'rose', ko: '장미', sci: 'Rosa hybrida', kind: 'bed', rect: [742, 82, 836, 106],
-    leaf: [['4-12', 0], ['4-28', .6], ['5-15', 1], ['10-30', .8], ['11-20', 0]], lc: [['4-18', '#8a5a3a'], ['5-15', '#4f7a3a'], ['9-30', '#4f7a3a'], ['10-30', '#6a6a3a']],
-    fl: [['5-18', 0], ['5-26', .4], ['6-5', 1], ['6-25', .5], ['7-20', .2], ['8-25', .2], ['9-20', .6], ['10-15', .5], ['11-5', 0]], fc: [['5-25', '#c8203a'], ['10-1', '#d8304a']] },   // 5월 말~6월 한창, 가을 다시
-  { id: 'cosmos', ko: '코스모스', sci: 'Cosmos bipinnatus', kind: 'bed', rect: [170, 46, 258, 64], tall: 1,
+/* 12/20 11:00 석스님 "정원에 나무는 없애자.. 나무 좀 이상하다.. 그냥 꽃으로 … 계절에 맞는 꽃으로.. 다양한 색의 꽃으로" — 나무·떨기나무를 모두 빼고 꽃 화단만.
+   공원 계절 화단처럼 화단마다 철 따라 갈아 심음(rot): 겨울 꽃양배추 → 봄 팬지·튤립·수선화 → 여름 페튜니아·백일홍·메리골드 → 가을 국화·코스모스·감국. 그날 가장 한창인 것 하나가 그 화단을 채움. 한 화단에 여러 색(fcs) */
+const CROPS = {
+  kale: { id: 'kale', ko: '꽃양배추', sci: 'Brassica oleracea var. acephala', kind: 'bed', shape: 'kale',
+    leaf: [['9-25', 0], ['10-10', .8], ['3-20', .8], ['4-10', 0]], lc: '#5f8078', fl: [['10-25', 0], ['11-15', 1], ['3-5', 1], ['3-30', 0]], fcs: ['#a8387e', '#e88ab8', '#f4efe2', '#7a3a9a'] },
+  cosmos: { id: 'cosmos', ko: '코스모스', sci: 'Cosmos bipinnatus', kind: 'bed', tall: 1,
     leaf: [['5-5', 0], ['6-1', .4], ['7-15', 1], ['10-12', .9], ['10-20', .3], ['10-30', 0]], lc: [['5-10', '#9ab85a'], ['7-1', '#6a9a3e'], ['10-8', '#6a9a3e'], ['10-18', '#7a6a3a'], ['10-28', '#8a6a4a']],
-    fl: [['8-22', 0], ['9-5', .6], ['9-25', 1], ['10-10', .7], ['10-18', 0]], fc: [['8-25', '#f0a0c8'], ['9-20', '#e0609a']] },   // 첫서리(평년 10/13 무렵) 뒤 시듦 → 걷어 냄
-  { id: 'chrys', ko: '감국·구절초', sci: 'Chrysanthemum indicum · C. zawadskii', kind: 'bed', rect: [384, 84, 484, 106],
-    leaf: [['4-15', 0], ['5-10', .6], ['6-10', 1], ['11-5', .8], ['11-20', .2], ['11-30', 0]], lc: [['4-20', GL], ['6-10', '#5a7a3a'], ['10-25', '#5a7a3a'], ['11-10', '#6a5a3a']],
-    fl: [['9-20', 0], ['10-1', .5], ['10-15', 1], ['10-30', .9], ['11-12', .3], ['11-20', 0]], fc: [['9-25', '#fbf6ee'], ['10-12', '#f8f0dc'], ['10-20', '#f2c62a']] },   // 구절초 흰 꽃 → 감국 노란 꽃
+    fl: [['8-22', 0], ['9-5', .6], ['9-25', 1], ['10-10', .7], ['10-18', 0]], fcs: ['#f0a0c8', '#e0609a', '#faf4f6', '#b8306a'] },   // 첫서리(평년 10/13 무렵) 뒤 시듦,
+  tulip: { id: 'tulip', ko: '튤립', sci: 'Tulipa gesneriana', kind: 'bed', shape: 'tulip',
+    leaf: [['3-25', 0], ['4-10', .7], ['5-10', .8], ['5-30', 0]], lc: '#6a9a5a', fl: [['4-8', 0], ['4-18', 1], ['4-30', .8], ['5-8', 0]], fcs: ['#d8283a', '#f2c62a', '#f07aa0', '#f8f4ec', '#e8702a'] },
+  chrys: { id: 'chrys', ko: '감국·구절초', sci: 'Chrysanthemum indicum · C. zawadskii', kind: 'bed', rect: [384, 84, 484, 106],
+    leaf: [['8-20', 0], ['9-5', .7], ['9-20', 1], ['11-5', .8], ['11-20', .2], ['11-30', 0]], lc: [['8-25', GL], ['6-10', '#5a7a3a'], ['10-25', '#5a7a3a'], ['11-10', '#6a5a3a']],
+    fl: [['9-20', 0], ['10-1', .5], ['10-15', 1], ['10-30', .9], ['11-12', .3], ['11-20', 0]], fcs: ['#fbf6ee', '#f2c62a', '#f8f0dc'] },   // 구절초 흰 꽃 · 감국 노란 꽃,
+  daffodil: { id: 'daffodil', ko: '수선화', sci: 'Narcissus', kind: 'bed', rect: [394, 46, 484, 72],
+    leaf: [['3-10', 0], ['3-25', .7], ['5-10', .6], ['5-30', 0]], lc: '#6a9a5a', fl: [['3-28', 0], ['4-5', 1], ['4-20', .6], ['4-28', 0]], fcs: ['#f6d21e', '#fbf1c8', '#f2e08a'] },
+  pansy: { id: 'pansy', ko: '팬지', sci: 'Viola × wittrockiana', kind: 'bed', rect: [496, 50, 578, 104],
+    leaf: [['3-15', 0], ['3-25', .8], ['6-10', .7], ['6-25', 0]], lc: '#4f7a3a', fl: [['3-20', 0], ['4-5', 1], ['5-30', .8], ['6-15', 0]], fcs: ['#5a3a9a', '#f2c62a', '#f4f0e6', '#e8803a', '#9a4aa8'] },
+  zinnia: { id: 'zinnia', ko: '백일홍', sci: 'Zinnia elegans', kind: 'bed', rect: [750, 46, 836, 72],
+    leaf: [['5-20', 0], ['6-10', .7], ['10-5', .8], ['10-25', 0]], lc: '#5a8a3a', fl: [['6-10', 0], ['6-30', 1], ['9-30', .8], ['10-15', 0]], fcs: ['#e8502a', '#d8283a', '#f07aa0', '#f2b81a', '#f4f0e6'] },
+  petunia: { id: 'petunia', ko: '페튜니아', sci: 'Petunia × atkinsiana', kind: 'bed', rect: [848, 50, 950, 104],
+    leaf: [['5-5', 0], ['5-20', .8], ['10-10', .8], ['10-25', 0]], lc: '#5a8a3a', fl: [['5-8', 0], ['5-22', 1], ['9-25', .8], ['10-15', 0]], fcs: ['#c8287a', '#7a3aa8', '#f4f0f4', '#e86aa8'] },
+  marigold: { id: 'marigold', ko: '메리골드', sci: 'Tagetes erecta', kind: 'bed', shape: 'ball',
+    leaf: [['5-15', 0], ['6-1', .7], ['10-15', .8], ['10-30', 0]], lc: '#4f7a3a', fl: [['6-1', 0], ['6-20', 1], ['10-10', .9], ['10-25', 0]], fcs: ['#f29a1a', '#f2c62a', '#c8581a'] },
+  mum: { id: 'mum', ko: '국화', sci: 'Chrysanthemum morifolium', kind: 'bed', rect: [790, 784, 900, 830],
+    leaf: [['8-20', 0], ['9-5', .7], ['11-10', .8], ['11-30', 0]], lc: '#4f6a3a', fl: [['9-25', 0], ['10-15', 1], ['11-10', .7], ['11-25', 0]], fcs: ['#f2c62a', '#d8484a', '#f4f0e6', '#c86aa8', '#e8803a'] },
+};
+const BEDS = [   // 바닥 좌표 사각 — 위 = 남향 띠(담장 앞), 아래 = 북쪽 띠(데크 양옆). 이웃 화단은 서로 다른 갈이
+  ['b1', [40, 50, 150, 104], ['kale', 'pansy', 'petunia', 'mum']],
+  ['b2', [164, 50, 266, 104], ['kale', 'tulip', 'pansy', 'zinnia', 'cosmos']],
+  ['b3', [280, 50, 380, 104], ['kale', 'daffodil', 'pansy', 'marigold', 'chrys']],
+  ['b4', [394, 50, 494, 104], ['kale', 'pansy', 'petunia', 'mum']],
+  ['b5', [506, 50, 578, 104], ['kale', 'tulip', 'pansy', 'zinnia', 'cosmos']],
+  ['b6', [642, 50, 736, 104], ['kale', 'daffodil', 'pansy', 'marigold', 'mum']],
+  ['b7', [748, 50, 840, 104], ['kale', 'pansy', 'zinnia', 'chrys']],
+  ['b8', [852, 50, 952, 104], ['kale', 'tulip', 'pansy', 'petunia', 'cosmos']],
+  ['b9', [964, 50, 1060, 104], ['kale', 'daffodil', 'pansy', 'marigold', 'mum']],
+  ['b10', [1072, 50, 1140, 104], ['kale', 'pansy', 'zinnia', 'chrys']],
+  ['b11', [120, 784, 240, 830], ['kale', 'tulip', 'pansy', 'petunia', 'mum']],
+  ['b12', [256, 784, 370, 830], ['kale', 'pansy', 'marigold', 'chrys']],
+  ['b13', [790, 784, 900, 830], ['kale', 'daffodil', 'pansy', 'zinnia', 'mum']],
+  ['b14', [916, 784, 1030, 830], ['kale', 'tulip', 'pansy', 'petunia', 'cosmos']],
 ];
-for (const p of PLANTS) if (p.same) { const s = PLANTS.find(q => q.id === p.same); for (const k of ['leaf', 'lc', 'fl', 'fc', 'fr', 'frc', 'gnd', 'gc', 'mulch']) if (s[k] && !p[k]) p[k] = s[k]; }
+const PLANTS = BEDS.map(([id, rect, rot]) => ({ id, ko: rot.map(c => CROPS[c].ko).join('→'), kind: 'bed', rect, rot }));
 const val = (K, d, def) => K == null ? def : typeof K === 'string' ? K : curve(K, d);
 
 /* 그날 모습: 잎 0~1·잎색·꽃 0~1·꽃색·열매·열매색·땅(떨어진 것)·덮개, 그리고 이름(싹·봉오리·만개·지는 중·열매·단풍·낙엽·빈 화단·눈 덮임) */
 function stageOf(p, s, s3, white) {
   if (white > .3 && (p.kind !== 'bed' || s.leaf < .2)) return '눈 덮임';
   if (p.kind === 'pine') return s.fl > .1 ? '송화' : '늘푸름';
+  if (p.shape === 'kale' && s.fl > .1) return '잎 물듦';
   if (s.fl > .75) return '만개';
   if (s.fl > .08) return s3.fl > s.fl ? (s.fl < .35 ? '봉오리' : '개화') : '지는 중';
   if (s.fr > .1) return s.leaf < .2 ? '열매(잎 진 뒤)' : '열매';
@@ -112,9 +89,11 @@ function stageOf(p, s, s3, white) {
 }
 function at(v, white) {
   const d = kstDoy(v), w = white || 0;
-  return PLANTS.map(p => {
-    const S = dd => ({ leaf: val(p.leaf, dd, 0), lc: val(p.lc, dd, G), fl: val(p.fl, dd, 0), fc: val(p.fc, dd, '#ffffff'), fr: val(p.fr, dd, 0), frc: val(p.frc, dd, '#c81e1e'), gnd: val(p.gnd, dd, 0), gc: val(p.gc, dd, '#b8562e'), mulch: val(p.mulch, dd, 0) });
-    const s = S(d), s3 = S((d + 3) % 365); s.stage = stageOf(p, s, s3, w); return { p, s };
+  const S = (c, dd) => ({ leaf: val(c.leaf, dd, 0), lc: val(c.lc, dd, G), fl: val(c.fl, dd, 0), fc: val(c.fc, dd, '#ffffff'), fr: 0, frc: '#c81e1e', gnd: 0, gc: '#b8562e', mulch: 0 });
+  return PLANTS.map(b => {
+    let best = null, bs = -1;
+    b.rot.forEach((id, i) => { const c = CROPS[id], x = S(c, d), sc = x.leaf * .4 + x.fl - i * .05; if (sc > bs) { bs = sc; best = c; } });   // 그날 가장 한창인 갈이(같으면 앞에 적힌 것 — 팬지는 봄 내내 받쳐 주는 밑꽃)
+    const p = { ...best, bed: b.id, kind: 'bed', rect: b.rect }, s = S(best, d), s3 = S(best, (d + 3) % 365); s.stage = stageOf(p, s, s3, w); return { p, s };
   });
 }
 /* 걷기 도면에 막을 사각(바닥 좌표) — 수관이 아니라 밑동·화단 땅만(사람은 마당에 안 나가지만 혹시 길이 바뀌어도 꽃밭을 밟지 않게) */
@@ -137,8 +116,14 @@ function casters(st) {
 const rng = seed => { let s = 0; for (const c of seed) s = (s * 31 + c.charCodeAt(0)) >>> 0; s = s || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const rgba = (h, a) => { const [r, g, b] = HX(h); return `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a)).toFixed(3)})`; };
 /* 꽃 한 송이 모양(지도 위 크기 2~6px): 꽃잎 수·생김새를 식물마다 */
-function flower(g, id, x, y, R, c, rot) {
-  const petals = { cherry: 5, maesil: 5, magnolia: 6, forsythia: 4, azalea: 5, hibiscus: 5, mogwa: 5, rose: 0, peony: 0, cosmos: 8, chrys: 14, nak: 4, kaki: 4, sansuyu: 0, hydrangea: 0, hydrangea2: 0, pine: 0 }[id] ?? 5;
+function flower(g, id, x, y, R, c, rot, shape) {
+  if (shape === 'kale') {   // 꽃양배추: 바깥 청록 주름잎 고리 + 가운데 물든 잎(장미꼴)
+    for (let i = 0; i < 8; i++) { const a = rot + i * .785; g.fillStyle = '#5f8078'; g.beginPath(); g.arc(x + Math.cos(a) * R * .8, y + Math.sin(a) * R * .62, R * .42, 0, 7); g.fill(); }
+    g.fillStyle = c; g.beginPath(); g.ellipse(x, y, R * .72, R * .58, 0, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = .6; g.beginPath(); g.arc(x, y, R * .38, rot, rot + 4.4); g.stroke(); return; }
+  if (shape === 'tulip') { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, R * .62, R * .9, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x - .3, y - R * .8, .6, R * 1.2); return; }   // 컵 모양 한 송이
+  if (shape === 'ball') { g.fillStyle = c; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = 'rgba(120,40,0,.22)'; for (let i = 0; i < 5; i++) { const a = rot + i * 1.26; g.beginPath(); g.arc(x + Math.cos(a) * R * .5, y + Math.sin(a) * R * .5, R * .22, 0, 7); g.fill(); } return; }   // 공처럼 꽉 찬 겹꽃
+  const petals = { rose: 0, peony: 0, cosmos: 8, chrys: 14, mum: 14, daffodil: 6, zinnia: 12, pansy: 5, pansy2: 5, petunia: 5 }[id] ?? 5;
   g.fillStyle = c;
   if (id === 'sansuyu') { for (let i = 0; i < 7; i++) { const a = rot + i * .9; g.beginPath(); g.arc(x + Math.cos(a) * R * .7, y + Math.sin(a) * R * .55, R * .32, 0, 7); g.fill(); } return; }   // 작은 꽃 20~30송이가 우산처럼
   if (/hydrangea/.test(id)) { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = R * Math.sqrt((i + .5) / 9); g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r * .85, R * .36, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(x - R * .3, y - R * .3, R * .4, 0, 7); g.fill(); return; }   // 공 모양 송이
@@ -147,8 +132,8 @@ function flower(g, id, x, y, R, c, rot) {
   const n = petals;
   for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; g.beginPath(); g.ellipse(x + Math.cos(a) * R * .55, y + Math.sin(a) * R * .55, R * (n > 8 ? .42 : .5), R * (n > 8 ? .16 : .34), a, 0, 7); g.fill(); }
   if (id === 'cherry') { g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < n; i++) { const a = rot + i * 2 * Math.PI / n; g.beginPath(); g.arc(x + Math.cos(a) * R * .95, y + Math.sin(a) * R * .95, R * .12, 0, 7); g.fill(); } }   // 끝이 갈라진 꽃잎(끝 밝은 틈)
-  g.fillStyle = id === 'hibiscus' ? '#a01a4a' : id === 'chrys' || id === 'cosmos' ? '#e8b81a' : id === 'magnolia' ? '#d8c89a' : '#f0d070';
-  g.beginPath(); g.arc(x, y, R * (id === 'hibiscus' ? .3 : .2), 0, 7); g.fill();
+  g.fillStyle = id === 'daffodil' ? '#e8902a' : /pansy/.test(id) ? '#2a1a3a' : id === 'petunia' ? 'rgba(255,255,255,.7)' : /chrys|mum|cosmos|zinnia/.test(id) ? '#e8b81a' : '#f0d070';
+  g.beginPath(); g.arc(x, y, R * (id === 'daffodil' ? .34 : .2), 0, 7); g.fill();
 }
 function fruit(g, id, x, y, R, c) {
   g.fillStyle = c;
@@ -167,7 +152,7 @@ function paint(g, st, Yp, opt) {
   for (const [, { p, s }, at] of items) if (s.gnd > .02 && at) { const R = rng(p.id + 'g'); g.fillStyle = rgba(s.gc, .85);
     for (let i = 0, n = Math.round(160 * s.gnd); i < n; i++) { const a = R() * 7, r = p.r * 1.25 * Math.sqrt(R()); g.beginPath(); g.ellipse(at[0] + Math.cos(a) * r, Yp(at[1] + Math.sin(a) * r * .9), 1.4, .9, a, 0, 7); g.fill(); } }
   for (const [, { p, s }, at] of items) {
-    const R = rng(p.id + (at ? at.join() : ''));
+    const R = rng(p.id + (p.bed || '') + (at ? at.join() : ''));
     if (p.kind === 'bed') { bed(g, p, s, R, Yp, white); continue; }
     const [x, y] = at, base = Yp(y, 0), cy = Yp(y, p.h - p.r), r = p.r;
     // 밑동 그늘(작은 접지 그림자) — 붕 뜬 것처럼 보이지 않게
@@ -222,6 +207,7 @@ function bed(g, p, s, R, Yp, white) {
   g.fillStyle = 'rgba(40,28,18,.25)'; for (let i = 0; i < 60; i++) { g.beginPath(); g.arc(x0 + R() * (x1 - x0), Y0 + R() * (Y1 - Y0), .8, 0, 7); g.fill(); }
   if (s.leaf < .25) { g.fillStyle = rgba('#a88a5a', .5 * (1 - s.leaf * 4)); for (let i = 0; i < 70; i++) { g.fillRect(x0 + 2 + R() * (x1 - x0 - 4), Y0 + 2 + R() * (Y1 - Y0 - 4), 2.4, .8); } }   // 겨울 화단 = 빈 흙과 덮개
   g.strokeStyle = '#b8ad98'; g.lineWidth = 2.2; g.setLineDash([5, 2.5]); g.beginPath(); g.roundRect ? g.roundRect(x0, Y0, x1 - x0, Y1 - Y0, 6) : g.rect(x0, Y0, x1 - x0, Y1 - Y0); g.stroke(); g.setLineDash([]);
+  if (white > .02) { g.fillStyle = rgba('#ffffff', Math.min(.92, .2 + white)); g.beginPath(); g.roundRect ? g.roundRect(x0 + 1, Y0 + 1, x1 - x0 - 2, Y1 - Y0 - 2, 6) : g.rect(x0, Y0, x1 - x0, Y1 - Y0); g.fill(); }   // 눈은 흙 위에 — 겨울 꽃양배추는 눈 위로 보임
   // 포기: 줄 맞춰 심은 포기마다 잎덩이 → 꽃
   const step = p.tall ? 9 : 13, rows = Math.max(1, Math.floor((y1 - y0) / step));
   for (let j = 0; j < rows; j++) for (let xx = x0 + 7 + (j % 2) * step / 2; xx < x1 - 5; xx += step) {
@@ -229,19 +215,19 @@ function bed(g, p, s, R, Yp, white) {
     if (s.leaf > .03) { g.strokeStyle = rgba(s.lc, .9); g.lineWidth = p.tall ? .7 : 1;
       for (let k = 0; k < (p.tall ? 3 : 5); k++) { g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + (R() - .5) * 7, ty + R() * 3); g.stroke(); }
       g.fillStyle = rgba(s.lc, s.leaf * .85); g.beginPath(); g.ellipse(bx, (by + ty) / 2 + 1, p.tall ? 3 : 5.2, p.tall ? 4 : 3.4, 0, 0, 7); g.fill(); }
-    if (s.fl > .04 && R() < .3 + .7 * s.fl) flower(g, p.id, bx + (R() - .5) * 3, ty, { rose: 2.4, peony: 3.6, cosmos: 2.6, chrys: 2 }[p.id] || 2, s.fc, R() * 7);
+    const fc = p.fcs ? mixc(p.fcs[Math.floor(R() * p.fcs.length) % p.fcs.length], '#6a8a5a', 1 - Math.min(1, s.fl * 1.4) ) : s.fc;   // 한 화단에 여러 색 — 피기 전·질 때는 잎색 쪽으로
+    if (s.fl > .04 && R() < .3 + .7 * s.fl) flower(g, p.id, bx + (R() - .5) * 3, ty, { rose: 2.4, peony: 3.6, cosmos: 2.6, chrys: 2, mum: 2.6, tulip: 2.6, daffodil: 2.6, pansy: 2.4, pansy2: 2.4, petunia: 2.6, zinnia: 2.8, marigold: 2.8 }[p.id] || (p.shape === 'kale' ? 5.6 : 2), fc, R() * 7, p.shape);
   }
-  if (white > .02) { g.fillStyle = rgba('#ffffff', Math.min(.92, .2 + white)); g.beginPath(); g.roundRect ? g.roundRect(x0 + 1, Y0 + 1, x1 - x0 - 2, Y1 - Y0 - 2, 6) : g.rect(x0, Y0, x1 - x0, Y1 - Y0); g.fill(); }
 }
 /* 오늘 마당 한 줄(화면 아래 글·검수용): 지금 보이는 것 */
 function line(st) {
   if (st.some(({ s }) => s.stage === '눈 덮임')) { const fr = st.filter(({ p, s }) => s.fr > .1).map(({ p }) => p.ko); return '눈 덮인 마당' + (fr.length ? ' — ' + [...new Set(fr)].join('·') + ' 열매' : ''); }
-  const show = st.filter(({ s }) => /만개|개화|봉오리|열매|단풍/.test(s.stage)).map(({ p, s }) => `${p.ko} ${s.stage}`);
-  return [...new Set(show)].slice(0, 5).join(' · ') || '꽃 없는 계절 — 빈 화단과 늘푸른 소나무';
+  const show = st.filter(({ s }) => /만개|개화|봉오리|열매|물듦/.test(s.stage)).map(({ p, s }) => `${p.ko} ${s.stage}`);
+  return [...new Set(show)].slice(0, 5).join(' · ') || '꽃 없는 계절 — 빈 화단';
 }
 /* 잔디(들잔디 Zoysia japonica): 원주에선 늦가을에 누렇게 잠들고 4월 말~5월 초에 다시 푸르러짐 → 마당 바탕에 덧입힐 마른 잔디색과 진하기 */
 const LAWN = [['1-1', .42], ['4-18', .42], ['5-12', 0], ['10-8', 0], ['10-28', .25], ['11-15', .42]];
 const lawn = v => ['#b59a64', curve(LAWN, kstDoy(v))];
-const API = { PLANTS, at, lawn, footprints, casters, paint, line, kstDoy, curve };
+const API = { PLANTS, CROPS, at, lawn, footprints, casters, paint, line, kstDoy, curve };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GARDEN = API;
 })(typeof window !== 'undefined' ? window : this);
