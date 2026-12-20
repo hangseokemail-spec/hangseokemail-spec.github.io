@@ -16947,6 +16947,38 @@
    "own_clone": "watch",
    "starve_min": 240,
    "starve_why": "12/20 13시 첫 칸 놓침: 허브 공용 사본 잠금(api-exec 32분)·장부 잠금(작은 자리 장부 작업)과 겹쳐 세 잠금을 한 번에 못 잡음 → 감시용 사본(watch, 짧은 작업만 씀)으로 옮기고 240분(주기 180분보다 길게 — 제미나이 CLI 검토 12/20: 90이면 정상 칸마다 맨 앞이 돼 signal-watch 등을 앞지름) 굶으면 맨 앞"
+  },
+  {
+   "name": "album-ps-1220",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "16,21,26,31,36,41,46,51,56 17 * * *"
+   ],
+   "late_ok_min": 4,
+   "cmd": [
+    "mkdir -p core/b/results/20261220; o=core/b/results/20261220/album-ps.txt; { echo \"== $(TZ=Asia/Seoul date \"+%F %T\")\"; ps -eo pid,ppid,etimes,user,args --sort=start_time | grep -E \"album-ops|pull.sh|curl|rclone|make_site|trips_notes|videos.py|film2|ffmpeg\" | grep -v grep | cut -c1-140 | sed -E \"s/[A-Za-z0-9_-]{28,}/‹가림›/g\"; systemctl list-units --no-legend \"album-*\" 2>/dev/null | cut -c1-100; } >> $o; tail -n 30 $o"
+   ],
+   "commit": {
+    "paths": [
+     "core/b/results/20261220/album-ps.txt"
+    ],
+    "message": "앨범 작업 줄 프로세스 보기 {kst_hm}(서버 album-ps, 읽기만)"
+   },
+   "timeout_min": 1,
+   "nice": 15,
+   "where": "server",
+   "where_why": "앨범 빠른 줄이 16:49부터 결과를 안 내 — 어떤 프로세스가 멈췄는지 보기만(끊지 않음)",
+   "mem_mb": 10,
+   "mem_src": "추정(ps)",
+   "need_1201": "아니오",
+   "note": "12/20 a-takeover 대행, 오늘 하루·읽기 전용",
+   "skip_if": "[ \"$(TZ=Asia/Seoul date +%F)\" != \"2026-12-20\" ]",
+   "skip_on": [
+    "cron"
+   ],
+   "skip_if_pre": true,
+   "log_skip": false
   }
  ],
  "server": {
