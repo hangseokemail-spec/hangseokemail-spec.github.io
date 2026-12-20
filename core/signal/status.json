@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T12:45:39+09:00",
+ "updated": "2026-12-20T12:53:39+09:00",
  "letters": {
   "core/signal/hq/inbox/20261220-1018-b-결과.md": {
    "app": "hq",
@@ -478,13 +478,6 @@
    "at": "2026-12-20T12:45:39+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5FXAEwCwUPwyWP8EH"
   },
-  "core/signal/hq/inbox/20261220-1250-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T12:45:39+09:00",
-   "not_before": "2026-12-20T12:50:39+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/travel/inbox/20261220-1245-hq-비공개우편-확인.md": {
    "app": "travel",
    "status": "next-regular",
@@ -494,6 +487,12 @@
    "app": "workroom",
    "status": "next-regular",
    "at": "2026-12-20T12:45:39+09:00"
+  },
+  "core/signal/hq/inbox/20261220-1250-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T12:53:39+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7Pa9yZAK94qyEHwrB"
   }
  }
 }
