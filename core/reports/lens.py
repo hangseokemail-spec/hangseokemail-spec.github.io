@@ -255,12 +255,12 @@ def write_bundle(ledger, hub, force=False):
     cards = {k: v for k, v in cards.items() if k not in U}   # 12/12 12:45 석스님: 한 번 낸 리포트는 묶음에도 다시 안 씀
     if not cards or not (set(cards) - set(used)):
         write_alt(ledger, hub, cards, hist, '새 카드로 묶을 것 없음'); return
-    sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
     import claude_api as CA
     if not C.budget_ok(1.5):
         write_alt(ledger, hub, cards, hist, '묶음 API 몫 상한'); return
     t0 = time.time()
-    m = CA.Meter('report-lens-bundle', TODAY)
+    m = CA.Meter('reports', 'report-lens-bundle', TODAY)
     payload = {'today': TODAY, 'used_cards': used, 'cards': [bundle_cards(c) for c in sorted(cards.values(), key=lambda c: c['id'], reverse=True)]}
     raw = CA.call(m, 'Lens 묶음', C.tier(os.environ.get('LENS_TIER', 'top')), [SYS_BUNDLE],
                   [json.dumps(payload, ensure_ascii=False), '오늘 묶음 JSON 하나.'], max_tokens=24000, think_budget=8000)
@@ -502,11 +502,11 @@ def main():
     t0 = time.time()
     gem, gem_how = gemini_view(payload)
     print(f'제미나이 의견: {gem_how}')
-    sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
     import claude_api as CA
     if not C.budget_ok(1.5):
         print('리포트 API 몫 상한 — 오늘 장부는 쉼(대안: 내일 몫으로 이어서, 카드는 그대로 쌓임)'); return
-    m = CA.Meter('report-lens', TODAY)
+    m = CA.Meter('reports', 'report-lens', TODAY)
     blocks = [json.dumps(payload, ensure_ascii=False), '제미나이 의견(다른 시각):\n' + json.dumps(gem, ensure_ascii=False) if gem else '제미나이 의견: 없음(오늘은 혼자 판단)',
               '위 장부와 카드로 오늘 논리 장부 JSON 하나.']
     # 12/8 20:00 첫 실행: 답이 길이 한도에서 끊겨 JSON이 깨짐 → 한도를 넉넉히, 끊기면 한 번 '짧게'로 다시

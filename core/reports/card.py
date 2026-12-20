@@ -157,9 +157,9 @@ def tier(t):
 
 
 def claude_read(meta, txt, t='judge', first=None):
-    sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+    sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
     import claude_api as CA
-    m = CA.Meter('report-card', meta['id'])
+    m = CA.Meter('reports', 'report-card', meta['id'])
     src = f"[리포트] {meta.get('broker')} · {meta.get('title')} · {meta.get('date')} · {meta.get('pages')}쪽\n\n{paged(clip(txt))}"
     t0 = time.time()
     ask = ['위 리포트로 리포트 카드 JSON 하나.']

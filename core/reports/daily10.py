@@ -242,11 +242,11 @@ JSON 하나만 답한다:
 def screen(c, head):
     """4판 1차 선별 — 앞 3쪽(약 7천 자)만 work 등급에 보여 국내용·깊이를 가른다. 실패하면 코드 규칙으로(국내 말이 미국 말의 절반 넘으면 국내)."""
     try:
-        sys.path.insert(0, os.path.join(HUB, 'chart', 'tools'))
+        sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
         import claude_api as CA
         r = jload(os.path.join(HUB, 'core', 'models', 'roles.json'), {})
         model = ((r.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-5'
-        m = CA.Meter('report-screen', c.get('key'))
+        m = CA.Meter('reports', 'report-screen', str(c.get('key')))
         body, has_toc = toc_text(c['path']) if c.get('path') and os.path.exists(c['path']) else ((head or '')[:3800], False)
         src = f"[제목] {c.get('title')}\n[증권사] {c.get('broker')} · {c.get('cat')} · 전체 {c.get('pages')}쪽\n\n{body}"
         raw = CA.call(m, 'screen', model, [SYS_SCREEN], [src, 'JSON 하나.'], max_tokens=3000, think_budget=1024)
