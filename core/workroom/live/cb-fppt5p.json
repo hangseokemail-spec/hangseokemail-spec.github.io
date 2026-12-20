@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-20T09:39:50+09:00",
+ "ttl_h": 2,
+ "task": "작업실 마당 계절 정원(꽃·나무) 시작",
+ "who": "cb",
+ "sid": "fppt5p",
+ "step": "start",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
