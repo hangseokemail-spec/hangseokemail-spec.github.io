@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T08:16:26+09:00",
+ "updated": "2026-12-21T08:21:57+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-1207-api-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T12:09:22+09:00"
-  },
-  "core/signal/hq/inbox/20261220-1221-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-20T12:15:20+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk79MdvtnF1RcgLsauQ"
-  },
   "core/signal/workroom/inbox/20261220-1220-b-떠있음4.md": {
    "app": "workroom",
    "status": "next-regular",
@@ -464,6 +453,17 @@
    "status": "fired",
    "at": "2026-12-21T08:16:26+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7fzP8fw6H7PyZB5eH"
+  },
+  "core/signal/a-takeover/inbox/20261221-0821-알고리즘-주간-수리.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-21T08:21:57+09:00"
+  },
+  "core/signal/hq/inbox/20261221-0819-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-21T08:21:57+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9DJpGAWtYahQo2uxo"
   }
  }
 }
