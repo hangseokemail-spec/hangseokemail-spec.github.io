@@ -185,6 +185,7 @@ def mem_public(errs):
     return sum(len(v) for v in hist.values())
 
 
+MEMCN = {}   # 12/20 feed_mem_cn.run() 결과(날짜·줄 수·DDR5 16GB 7일·CXMT 할인폭) — 상태 줄에 실음
 MEM_LAST = {}   # 12/15 — 서버 커밋이 mem_spot.json을 못 싣는 동안 상태 줄(status.json, 늘 올라감)에도 같은 값을 실어 Desk가 읽게 함
 
 
@@ -397,6 +398,11 @@ def main():
         errs += scout_fast2.run()
     except Exception as e:  # noqa: BLE001
         errs.append(f'scout_fast2: {e}'[:120])
+    try:  # 12/20 석스님 — 중국 메모리 도매(채널) 시세 + CFM 주간 채널가(코드만, 토큰 0). 공개 core/series/mem_cn.json
+        import feed_mem_cn
+        MEMCN.update(feed_mem_cn.run(errs) or {})
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'mem_cn: {e}'[:120])
     try:
         va = vast(errs)
     except Exception as e:  # noqa: BLE001 — Vast.ai가 막혀도 다른 칸은 그대로
@@ -405,7 +411,7 @@ def main():
     cu, cu_state = customs(errs)
     cn, cn_state = customs_nation(errs)
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, mem_cn=MEMCN or None, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 

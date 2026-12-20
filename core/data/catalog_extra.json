@@ -537,6 +537,23 @@
    ],
    "note": "12/11 B→API 일감. 주 1회(일 23:40). 기업·업종·나라 실제 노출과 겹침(계좌 탭 '속까지' 막대·사기 전 점검 겹침 줄). 국내 사이트는 호출 사이 3초(삼성 Cloudflare 429). '어림'은 kind=대용 — 화면에 어림이라 밝힘. 상위 25종목만 주는 미국 ETF는 covered(%)로 표 밖 몫을 '그 밖'으로",
    "since": "2026-12-11"
+  },
+  {
+   "id": "bundle:mem-cn",
+   "name": "중국 메모리 도매(채널) 시세 — DDR5·DDR4·SSD 바구니 1·7·14일 변화, CXMT(长鑫) vs 하이닉스 할인폭, 오르내림 폭, CFM 주간 채널가·칩 현물·NAND/DRAM 지수",
+   "cat": "반도체",
+   "source": "电脑报价网 diannaobaojia.com(공개 구조화 창구 yunzhuanmi.com/bj/api.php) · CFM 闪存市场 chinaflashmarket.com",
+   "keys": [],
+   "jobs": [
+    "feed-industry"
+   ],
+   "where": "서버 장부 raw/mem_cn/<날짜>.json(원본)·prices.json · series mem_cn:<ddr5_16g|ddr5_32g|ddr4_16g|ssd_1t|ssd_2t>_idx · mem_cn:cxmt_disc_<16|24>g · mem_cn:<ram|ssd>_<up|down|flat> · cfm:<품목>(주간) · 공개 core/series/mem_cn.json",
+   "read": "core/series/mem_cn.json · core/data/ledger.py get_series(['mem_cn:ddr5_16g_idx','mem_cn:cxmt_disc_16g'])",
+   "status": "그림자",
+   "apps": [],
+   "hub": "core/series/mem_cn.json",
+   "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
+   "since": "2026-12-20"
   }
  ]
 }
