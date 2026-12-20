@@ -1,0 +1,18 @@
+{
+ "id": "20261220-1025-gpt-작업실-고침검토",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "review",
+ "kind": "code",
+ "want": "md",
+ "title": "작업실 고침 코드 검토(계정 구분·반복 동작·편지 놓기)",
+ "files": [
+  "core/b/results/20261220/workroom-check/fix.patch",
+  "core/workroom/order_api.py"
+ ],
+ "prompt": "석스님의 AI 연합 작업실(seoks.app/workroom) 화면·서버를 오늘 고친 diff(fix.patch)를 검토해 줘. 고친 뜻: ① 서버 order_api.py _commit_beats가 커밋 제목이 'B '로 시작하지 않으면 모두 계정 A(ca)로 쳐서, 한도로 멈춘 계정 A가 '오퍼스 A1~A4'로 일하는 것처럼 보였음 → 커밋 Claude-Session 주소 앞자리(01VsSC=A, 01AmPJ=B)로 계정 구분, core/a/LIMIT.json 한도 중에는 ca를 늘 쉬는 중으로(_limit_fix·overlay 끝). ② 화면 wr.js: 같은 세션인데 일 글만 바뀌어도 새 일로 쳐서 우편함 들르기를 몇 분마다 반복 → jobKey(sid 우선). ③ 합치러 가는 분신 이름표 숨김(같은 번호 둘). ④ 깨진 글자(U+FFFD) 지우기 unbreak·_clean. ⑤ 끝난 목표 칩 숨김. ⑥ 배달원 편지를 분류대 서쪽 끝에 한 묶음으로, 받는 친구는 묶음에 가까운 자리부터, 책상에서 끌어올 때 천천히. 찾을 것: 버그·놓친 경우(예: 세션 앞자리 규칙이 틀릴 수 있는 경우, 한도 since 없음, 분신 되살아남, 이름표 깜빡임), 이상한 동작이 되풀이될 다른 자리. 결과: 마크다운, 문제마다 '파일:줄 — 무엇이 — 고칠 한 줄'로 12줄 안. 맞으면 '문제 없음'.",
+ "made": "2026-12-20T10:28+09:00",
+ "from": "오퍼스 B(계정 A 업무 이어받기 — 작업실 스레드)",
+ "timeout_min": 40,
+ "chat_fallback": false
+}
