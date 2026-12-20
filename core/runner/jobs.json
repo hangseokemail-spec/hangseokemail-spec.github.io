@@ -332,7 +332,7 @@
     "47 9 * * *",
     "47 21 * * *"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 180,
    "cmd": [
     "python3 core/data/flow.py run --nd \"$RUNNER_TMP/nd\" --ledger \"$RUNNER_TMP/ld\""
    ],
@@ -986,6 +986,7 @@
   },
   {
    "name": "core-fresh",
+   "late_ok_min": 180,
    "workflow": "core-fresh.yml",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
@@ -9821,7 +9822,7 @@
     "50 8 * * *",
     "20 11 * * *"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 120,
    "watch": [
     {
      "repo": "seoks-ledger",
@@ -10107,6 +10108,7 @@
   },
   {
    "name": "wealth-fresh",
+   "late_ok_min": 180,
    "lane": "quick",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
@@ -11133,6 +11135,7 @@
   },
   {
    "name": "radar-watch",
+   "late_ok_min": 180,
    "lane": "signal",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
@@ -12892,6 +12895,7 @@
   },
   {
    "name": "radar-consensus",
+   "late_ok_min": 180,
    "lane": "signal",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
