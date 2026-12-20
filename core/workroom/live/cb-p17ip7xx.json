@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T11:25:06+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — A 대행: 묵은 hq 편지 5장 처리",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "p17ip7xx",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
