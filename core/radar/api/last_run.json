@@ -1,103 +1,48 @@
 {
- "at": "2026-12-21T02:15:59+09:00",
+ "at": "2026-12-21T03:33:04+09:00",
  "mode": "auto",
  "cards": [
   {
-   "key": "2026-07-30-SYK",
+   "key": "2026-08-25-INTU",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0271,
-   "sec": 145.2
+   "usd": 0.0238,
+   "sec": 137.3
   },
   {
-   "key": "2026-11-04-UBER",
+   "key": "2026-11-09-KKR",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0237,
-   "sec": 115.0
+   "usd": 0.0309,
+   "sec": 121.2
   },
   {
-   "key": "2026-09-01-MDT",
+   "key": "2026-07-30-KKR",
    "facts": 12,
    "quotes_ok": 12,
    "retried": 0,
    "emptied": 0,
    "check_ok": true,
    "errors": [],
-   "usd": 0.0332,
-   "sec": 155.0
-  },
-  {
-   "key": "2026-08-04-BKNG",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0288,
-   "sec": 128.7
-  },
-  {
-   "key": "2026-08-05-UBER",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.032,
-   "sec": 109.3
-  },
-  {
-   "key": "2026-10-28-NOW",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0234,
-   "sec": 119.9
-  },
-  {
-   "key": "2026-11-19-INTU",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.0223,
-   "sec": 108.1
-  },
-  {
-   "key": "2026-07-22-NOW",
-   "facts": 12,
-   "quotes_ok": 12,
-   "retried": 0,
-   "emptied": 0,
-   "check_ok": true,
-   "errors": [],
-   "usd": 0.025,
-   "sec": 123.5
+   "usd": 0.0263,
+   "sec": 119.5
   }
  ],
  "stop": "",
- "day_usd": 0.399,
- "month_usd": 15.638,
+ "day_usd": 0.48,
+ "month_usd": 15.719,
  "summary": {
-  "cards": 8,
+  "cards": 3,
   "quote_pass": 1.0,
   "usd_per_card": 0.027,
-  "sec_per_card": 125.6
+  "sec_per_card": 126.0
  }
 }
