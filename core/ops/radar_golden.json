@@ -1,101 +1,16 @@
 {
  "v": 1,
- "at": "2026-12-20T13:33+09:00",
+ "at": "2026-12-20T15:52+09:00",
  "about": "core/radar/golden — 실적 레이더 화면 숫자를 정답표로 두 엔진(파이썬·자바스크립트)이 검사",
- "n": 2245,
- "bad": [
-  {
-   "t": "AVGO",
-   "rule": "kt",
-   "key": "FY2026Q4",
-   "ok": false,
-   "got": "매출 354억 달러, 1년 전보다 +97%. 회사 전",
-   "want": "매출 354억 달러, 1년 전보다 +96.7%"
-  },
-  {
-   "t": "C",
-   "rule": "yoy",
-   "key": "FY2026Q3",
-   "ok": false,
-   "got": 7.9,
-   "want": 10.2
-  },
-  {
-   "t": "C",
-   "rule": "seq",
-   "key": "last-closed",
-   "ok": false,
-   "got": 286,
-   "want": "콜 날짜 0~200일 안"
-  },
-  {
-   "t": "NEE",
-   "rule": "rdef",
-   "key": "FY2026Q3",
-   "ok": false,
-   "got": [
-    "",
-    15.8
-   ],
-   "want": [
-    "총매출",
-    1.6
-   ]
-  },
-  {
-   "t": "NEE",
-   "rule": "yoy",
-   "key": "FY2026Q3",
-   "ok": false,
-   "got": 15.8,
-   "want": 26.4
-  },
-  {
-   "t": "NEE",
-   "rule": "seq",
-   "key": "last-closed",
-   "ok": false,
-   "got": 204,
-   "want": "콜 날짜 0~200일 안"
-  },
-  {
-   "t": "SPCX",
-   "rule": "seq",
-   "key": "FY2026Q2",
-   "ok": false,
-   "got": 273,
-   "want": "75~115일"
-  },
-  {
-   "t": "TTE",
-   "rule": "rdef",
-   "key": "FY2026Q3",
-   "ok": false,
-   "got": [
-    "",
-    41.1
-   ],
-   "want": [
-    "Revenues from sales",
-    41.1
-   ]
-  },
-  {
-   "t": "XOM",
-   "rule": "seq",
-   "key": "FY2026Q2",
-   "ok": false,
-   "got": 273,
-   "want": "75~115일"
-  }
- ],
- "n_bad": 9,
+ "n": 2268,
+ "bad": [],
+ "n_bad": 0,
  "engines": {
-  "py": 2245,
-  "js": 2245,
+  "py": 2268,
+  "js": 2268,
   "js_err": null
  },
  "engine_diff": [],
  "n_engine_diff": 0,
- "state": "warn"
+ "state": "ok"
 }
