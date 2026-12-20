@@ -160,3 +160,4 @@
 {"rel": "core/signal/hq/inbox/20261220-0815-ai-link-연산분배-원칙.md", "at": "2026-12-20T09:24:23+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0717-장부-시험가지-지우기.md", "at": "2026-12-20T09:24:23+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-0920-작업실-대장-쉴때-거실로.md", "at": "2026-12-20T09:24:23+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0921-b-연결-결과.md", "at": "2026-12-20T09:29:29+09:00", "app": "hq", "status": "fired", "http": 200}
