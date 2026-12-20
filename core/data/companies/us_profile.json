@@ -1,5 +1,5 @@
 {"_설명":"미국 상장사 기본 정보 표(공동 데이터 풀) — 읽기 core/data/companies.py get()·name_ko(). 시총·매출·순이익 = 백만 달러, 비율 = %. 받은 날(asof)마다 다름 — 최신 실적 판정용 아님.",
-"updated":"2026-12-08T21:35+09:00",
+"updated":"2026-12-20T14:04+09:00",
 "src":"Finviz 공개 종목 쪽(구루 13F 수집기 guru13f pipeline/map_prices.py companies, 키 없음) + 한글 이름 guru13f data/names_ko.json",
 "asof_range":["2026-11-19","2026-12-08"],
 "n":1871,
