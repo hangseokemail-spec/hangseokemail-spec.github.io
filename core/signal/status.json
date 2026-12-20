@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T12:00:17+09:00",
+ "updated": "2026-12-20T12:03:21+09:00",
  "letters": {
   "core/signal/b/inbox/20261220-0758-hq-회신-금융순환프로젝트.md": {
    "app": "b",
@@ -475,20 +475,6 @@
    "at": "2026-12-20T11:46:12+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8LthUjFzGyrxWnrRv"
   },
-  "core/b/inbox/20261220-1010-작업실-정원-실사그림-배포확인.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T12:00:17+09:00",
-   "not_before": "2026-12-20T12:03:17+09:00",
-   "note": "수신기 3분 간격"
-  },
-  "core/b/inbox/20261220-1100-작업실-떠있음4-검수답-반영.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T12:00:17+09:00",
-   "not_before": "2026-12-20T12:03:17+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/signal/hq/inbox/20261220-1138-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -501,6 +487,19 @@
    "at": "2026-12-20T12:00:17+09:00",
    "not_before": "2026-12-20T12:05:17+09:00",
    "note": "5분 간격"
+  },
+  "core/b/inbox/20261220-1010-작업실-정원-실사그림-배포확인.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-20T12:03:21+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5T7vUh3Pvzf1HrX96"
+  },
+  "core/b/inbox/20261220-1100-작업실-떠있음4-검수답-반영.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T12:03:21+09:00",
+   "not_before": "2026-12-20T12:05:21+09:00",
+   "note": "2분 간격"
   }
  }
 }
