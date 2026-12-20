@@ -42,7 +42,7 @@
 | 주말 점검 사슬(M-…-W) | 토 주말 정리(깊은 잠) — 같은 날 석코노미 준비가 읽음 |
 | 월판 면 후보 | 판(면) 새로 세우기 후보 — 면 장부 자리가 정함 |
 - **지금 하는 것(동결 안 건드림)**: `interp.py traces`가 서로 다른 3밤 이상 이어지고 한 번 이상 굵어진 줄기를 흔적 후보 모양(JSON 줄)으로 **보여 주기만** 한다. 주말 점검·월판이 이것을 읽어 '기억 쪽에도 같은 흔적이 있나'(`core/thesis/memory/short.jsonl`·`long.json`)를 한 줄 비교한다. 기억 장부에는 쓰지 않는다.
-- **전략실 판단 몫(동결 D-hq-2026-12-09-4)**: 이 후보를 `memory.py add`의 새 흔적 출처('interp')로 넣을지, 넣는다면 강도 첫값·하루 상한 몫을 어떻게 할지. 해석판은 지금처럼 점수·선정에 들어가지 않는다.
+- **a-takeover 답(12/20 11:00, 결정 `D-hq-2026-12-20-해석실기억`)**: ① 동결 중(~1/15)엔 `memory.py add`에 'interp' 출처를 넣지 않는다 — traces는 출력만. 1/13 뇌 로직 판정 안건, 1/17 해석실 판정이 '계속'이면: 줄기가 풀 계열 두 개(앞 → 뒤)를 댈 때만 `memory.py add --a <앞> --b <뒤> --from interp --note <줄기 id>`, 강도 첫값 1·편도체 가중 없음·하루 상한 7 안 1자리, **밤 재생 '독립 출처 2곳'에 interp을 세지 않음**(같은 카드 이중 셈 막기, 다른 날 반복엔 셈), 4주 동안 밤 재생 통과 0이면 끔. 쌍을 못 대는 이야기 줄기는 토 주말 정리 읽기 재료로만. ② 주말 사슬·월 면 후보를 토 주말 정리 Depth 단락·판 후보의 **읽기 재료**로 붙이는 것은 동결에 걸리지 않음 — 읽었으면 `interp.py use`. 면은 석코노미 인뎁스 자리가 세움.
 
 ## 4. 지킬 것
 - **모두 기록, 드라이브에도(12/20 석스님 "뭐든건 기록으로 남겨야 평가가 되고 수정 보완이 가능한듯")**: 회차가 끝날 때마다 ① 본문 사본을 드라이브 `AI/석코노미/interp/<칸>/<D>.md`(폴더 id: night `11QDDJQVdTY75_70K11vYksklq2vKIaox` · week `1IRdlEawaKZPpCSUOrnmb8pXHduLgARR5` · claim `1Yx89T1FxQIaTIXb6G7pYfzzgg8GMKDlm` · miss `1xjvX-L6VhvOe7T3HAWiIkZqjkCxyfNvI` · deep `13Neb5FazAf0yBMpglvDc3frfMyI3dbUZ` · month `1gRuDxoWhQNCl1isbk8I1kgBzfakEXL4W`) ② `python3 core/interp/tools/interp.py export --out /tmp/l.md` → 드라이브 `장부/<D>.md`(id `1W9jkEzJw1k6pRb2N7IngmaZH7vToXW-d`, 같은 날 두 번이면 `<D>-2.md`). 끊김·만남·판정(소급 포함)·줄기·합계가 다 들어간다. 드라이브가 안 되면 결과 편지에 '드라이브 사본 못 함' 한 줄 — 다음 회차가 빠진 날 것까지 올린다. 평가 기록(`core/interp/eval/`)도 같은 `장부/`에 사본.

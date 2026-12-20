@@ -4,6 +4,7 @@
 
   freeze              기준선(시험 전 판·예측·놓침)을 지금 값으로 고정 → core/interp/eval/baseline.json (이미 있으면 안 덮음)
   report [--end D]    시험 기간을 같은 식으로 세어 기준선과 나란히 → core/interp/eval/report-<D>.json + 표 출력
+  agree --date D            심사 넷(석스님·fable·astra·neon) 답 eval/picks-D.json 을 답 key와 맞춰 시험 쪽 고른 수·서로 일치·카파
   blind [--n 6] [--seed N]   1/17 블라인드 짝(이전 판 총평 vs 시험 판 총평, 이름 가림) → eval/blind-<D>.md, 답은 eval/blind-<D>.key.json
 공개 허브에는 숫자·판 날짜만. 보유·비중·계좌 0.
 """
@@ -133,6 +134,7 @@ def main(a):
     sp.add_parser('freeze')
     r = sp.add_parser('report'); r.add_argument('--end')
     bl = sp.add_parser('blind'); bl.add_argument('--n', type=int, default=6); bl.add_argument('--seed', type=int, default=20270117)
+    ag = sp.add_parser('agree'); ag.add_argument('--date', required=True)
     x = ap.parse_args(a)
     os.makedirs(EV, exist_ok=True)
     bp = os.path.join(EV, 'baseline.json')
@@ -168,6 +170,38 @@ def main(a):
         if bad:
             print(f'  ⚠ 기준선 판이 고정 뒤 바뀜: {bad}')
         print(f'  씀: {rp}')
+    elif x.cmd == 'agree':
+        key = json.load(open(os.path.join(EV, f'blind-{x.date}.key.json'), encoding='utf-8'))
+        picks = json.load(open(os.path.join(EV, f'picks-{x.date}.json'), encoding='utf-8'))
+        side = {}   # 심사자 → 짝 → '시험'|'이전'
+        for who, ans in picks.items():
+            side[who] = {}
+            for pair, v in ans.items():
+                pk = v['pick'] if isinstance(v, dict) else v
+                if pair in key and pk in key[pair]:
+                    side[who][pair] = key[pair][pk].split()[0]
+        pairs = sorted(key)
+        res = {'trial_wins': {w: sum(1 for p_ in pairs if side[w].get(p_) == '시험') for w in side},
+               'dated': {w: sum(1 for v in picks[w].values() if isinstance(v, dict) and v.get('dated')) for w in picks}}
+        def kappa(a_, b_):
+            ps = [p_ for p_ in pairs if p_ in side[a_] and p_ in side[b_]]
+            if not ps:
+                return None, 0
+            po = sum(1 for p_ in ps if side[a_][p_] == side[b_][p_]) / len(ps)
+            pa = sum(1 for p_ in ps if side[a_][p_] == '시험') / len(ps)
+            pb = sum(1 for p_ in ps if side[b_][p_] == '시험') / len(ps)
+            pe = pa * pb + (1 - pa) * (1 - pb)
+            return (round((po - pe) / (1 - pe), 2) if pe < 1 else None), sum(1 for p_ in ps if side[a_][p_] == side[b_][p_])
+        ws = list(side)
+        res['pairwise'] = {f'{a_}~{b_}': dict(zip(('kappa', 'same'), kappa(a_, b_))) for i, a_ in enumerate(ws) for b_ in ws[i + 1:]}
+        res['all_same'] = sum(1 for p_ in pairs if len({side[w].get(p_) for w in ws}) == 1)
+        boss = '석스님' if '석스님' in side else None
+        if boss:
+            n = res['trial_wins'][boss]
+            res['verdict'] = '차이 있음' if n >= 5 else '약한 차이' if n == 4 else '차이 없음'
+            res['split_pairs'] = [p_ for p_ in pairs if sum(1 for w in ws if w != boss and side[w].get(p_) != side[boss].get(p_)) >= 2]
+        json.dump({'date': x.date, 'side': side, **res}, open(os.path.join(EV, f'agree-{x.date}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print(json.dumps(res, ensure_ascii=False, indent=1))
     else:
         end = dt.datetime.now(KST).strftime('%Y-%m-%d')
         rnd = random.Random(x.seed)
