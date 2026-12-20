@@ -110,8 +110,9 @@
 | 계정 B 게임(구구탑·블록팡·칠교·팔도·명화 탐정·몽글시티·헌터 필드·비트 팡팡) | *.seoks.app | 각 앱(서버는 앱 몫) | — |
 - 발행 끝: Seok's Paper·Seok's Bridge(자리는 석스 브리프), 바이오스·Seok's Question, ETF 트래커 화면.
 
-### 3-1. 석스 브리프 화면 — 탭 10개·탭마다 한 쪽
-- Front(이번 주 볼 것 → 총평 `front.meaning.why`, 10% 넘게 줄이지 않음) · 핫이슈(격자 8 + 9~12위 목록, 누르면 짧은 상세, 번호를 누르면 원래 긴 글·출처) · Brief(`w1.js` — 증시 풍향계·심리·유동성·맥박·산업 풍향계·신호|소음) · Desk(지표 16칸·시장 체력·섹터 강도) · 실적(다가오는 발표 → 그날 분석 → 들어온 실적 → 시즌 서프라이즈|미스 → 레이더·TOP100) · Active ETF · Lens · Flow · Chart · Model Port(공개 `core/wealth/ports/picks.json` 먼저, 없으면 `/api/wealth/pick`). 계획서 `core/council/2026-12-12-brief-simplify/final.md`.
+### 3-1. 석스 브리프 화면 — 탭 9개·탭마다 한 쪽
+- **12/20 새 화면 본판(12/22 판부터)**: Brief = 계기판 4개 한 줄(풍향계·유동성·심리·맥박) + 총평 띠 + 산업 풍향계 + 신호|소음, Desk = 지표 모음(시세 5줄·메모리 줄·섹터 강도 정렬·옛 Flow 목록·경보), **Flow 탭 없앰(#flow → Desk)**. 기준 화면 아이패드 12.9 가로 1366×1024 넘침 0·꽉 차게(석스님 "잘 기억해둬"). 출처 a-takeover 편지 20261220-2015·2100.
+- Front(이번 주 볼 것 → 총평 `front.meaning.why`, 10% 넘게 줄이지 않음) · 핫이슈(격자 8 + 9~12위 목록, 누르면 짧은 상세, 번호를 누르면 원래 긴 글·출처) · Brief(`w1.js` — 증시 풍향계·심리·유동성·맥박·산업 풍향계·신호|소음) · Desk(지표 16칸·시장 체력·섹터 강도) · 실적(다가오는 발표 → 그날 분석 → 들어온 실적 → 시즌 서프라이즈|미스 → 레이더·TOP100) · Active ETF · Lens · Chart · Model Port(공개 `core/wealth/ports/picks.json` 먼저, 없으면 `/api/wealth/pick`). 계획서 `core/council/2026-12-12-brief-simplify/final.md`.
 - **12/15(화) 판부터 원고 새 형식**(겉봉 `"layout": 2`, 칸 이름은 더하기만, CONTRACT 3-1절): 오늘의 논쟁·사건 확률 풀이는 쓰지 않음. 검사 `checks.py layout2_check`(12/19까지 경고, 12/20 판부터 '고칠 것').
 - **Front 옆칸 = 대장 업종(12/15 판부터)**: 숫자·순위·대장주 4곳 행동 낱말은 코드 `core/brief/tools/lead_sector.py` → `core/brief/lead/<판>.json` → 잠글 때 `snap.lead`. 글은 편집장 `meaning.lead{text,talk}`(RUN-judge 1-1절). 관심 업종이 상위 25% 밖 20거래일 연속이면 `review:true` → 일요일 안건. 1위 업종 성적 `--score`(20거래일 뒤 S&P 대비).
 - **핫이슈 구성(12/15 판부터)**: AI·반도체·보안은 뉴스가 있으면 1건씩, 나머지는 대장 업종(1위+뒤쫓는 2곳) 카드, 7건 미만일 때만 다른 카드로 채움, 순서는 중요도 — `brief_select.lead_pick`.
