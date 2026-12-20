@@ -47,6 +47,7 @@
 
 ### 0-2. 연산 배분 — 누가 무엇을
 - **고르게·기획은 클로드(12/20 석스님, 맨 위)**: ① 일은 그 일을 가장 잘하는 AI에게, 한쪽에 몰지 않고 고르게(주간 기준을 넘으면 다음 순위로 자동 넘김) ② 기획·계획 대장은 클로드 — 석스님이 일마다 다른 AI를 기획으로 세우면 그게 먼저 ③ 작업실이 AI별 연산·배정과 일마다 '목표 대비 결과'를 보여 주고 어긋나면 표시·알림. 정본 `core/compute/README.md`(표·규칙)·`strengths.json`·고르기 `pick.py`·어긋남 `watch.py`.
+- **기록해야 평가된다(12/20 석스님 "뭐든건 기록으로 남겨야 평가가 되고 수정 보완이 가능한듯")**: 새로 만드는 루프는 처음부터 기록 자리(드라이브 사본 포함)와 평가 방법을 같이 둔다. 중요한 평가는 석스님만 보지 않고 Fable·아스트라·네온이 따로 판정해 서로 비교한다(예: 해석실 1/17 블라인드, `core/interp/EVAL.md`).
 - **자리**: 계정 A = 본진(판단·종합·대화·A 예약) · 계정 B = 보조 연산 1(코드·검수·큰 조사·게임·석코노미 제작) · 제미나이 = 보조 연산 2(웹 조사·수집·1차 정리) · 서버 API = 반복틀 · 서버 코드 = 기계적인 일. 스킬 seoks-compute · 계기판 `core/tools/compute.py` · 설정 `core/agents/usage.json` · 소모표 `core/agents/CAPACITY.md`.
 - **연산·API 공지판**: 모든 세션은 `core/agents/COMPUTE_NOTICE.md`를 먼저. API 예산·칸별 상한·등급은 `core/agents/api_budget.json` 한 파일(전략실 통제).
 - **A·B 나눠 쓰기**: 큰 작업은 시작 전에 A·B 사용량을 어림해 나눈다. 대화가 꼭 해야 하는 몫만 A 채팅, 떼어 낼 수 있는 코드·검수·조사는 `core/b/inbox/` 일감(상한 % 적기)으로 B에. 주말 몫(석코노미·일요 정리·탐사)이 남도록 주중 큰 작업은 한 계정이 주간 사용량의 절반을 넘기지 않게.
@@ -277,6 +278,6 @@
 | 성장 앨범 (album) | A(프로젝트 「아이들의 성장 앨범」) | 내용 비공개 — 가족 사진 앨범, 비밀번호 잠금 https://album.seoks.app/ (가판대 사람 탭 잠긴 카드). 가족 사진은 공개 저장소·공개 링크 금지. 사진 원본·색인은 앨범 한 곳(공용 원본 = 구글 테이크아웃 2개월 정기 + 드라이브 `AI/여행 사진함`), 여행 지도는 앨범 `trips.json` 목록만 읽음(12/19 석스님) | 서버 `/srv/album`(앱 몫) · 저장소 없음 | 비공개 — seoks-ledger `mail/album/out/` |
 | 나를 위한 에이전트 (assistant) | 모름(프로젝트 「나를 위한 에이전트」) | 개인 비서 — 업무(학교 계획서·보고서·조사)·성장(금융·생물교육·교양) 에이전트, 가족 쪽은 내용 비공개 — 12/9 등록 | 저장소·예약 없음 | `core/signal/assistant/inbox/` |
 | 업무 자동화 (work-auto) | B(프로젝트 「업무 자동화」) | 강원 교직원 AI 비서 gwork-helper 0.2 베타 — 이름만 말하면 업무분장 공문 검색·업무 기록부·오늘 브리핑·작년 이맘때 준비. 학교 PC를 켜 두고 밖에서 원격 처리(12/15 석스님). school-work와 이어짐 — 12/15 등록 | 저장소·예약 없음(석스님 PC 바탕화면 '업무 자동화' 폴더) | `core/signal/work-auto/inbox/` |
-| AI 작업실 (workroom) | A(프로젝트 「워크 스페이스 구축」) | 구독 AI(클로드 A·B·듀엣·아스트라·제미나이·뮤즈·피클·그록·Dot·Vooy)가 일 나누는 모습을 비추는 작업실 /workroom/(잠김) — 명령 창구는 텔레그램 「연합 작전 중계」 하나, 모든 계정·프로젝트가 시작·끝 한 줄(`/api/workroom/beat`, 스킬 seoks-workroom-beat) — 12/18 등록 | 허브 `workroom/`·`core/workroom/` / 서버 workroom-state·workroom-order·workroom-assign | `core/signal/workroom/inbox/` |
+| AI 작업실 (workroom) | A(프로젝트 「워크 스페이스 구축」) | 구독 AI(클로드 A·B·듀엣·아스트라·제미나이·뮤즈·피클·그록·Dot·Vooy)가 일 나누는 모습을 비추는 작업실 /workroom/(잠김) — 명령 창구는 텔레그램 「연합 작전 중계」 하나, 모든 계정·프로젝트가 시작·끝 한 줄(`/api/workroom/beat`, 스킬 seoks-workroom-beat) — 한도 걸린 계정은 수면실 침대에서 자고, 대장 결정은 회의실(12/20 석스님) — 12/18 등록 | 허브 `workroom/`·`core/workroom/` / 서버 workroom-state·workroom-order·workroom-assign | `core/signal/workroom/inbox/` |
 | 여행 지도 (travel) | A(프로젝트 「여행-후기-앱」) | 내용 비공개 — 가족 여행 기록·추천 https://travel.seoks.app/(앱 안 비밀번호, 카카오맵·관광공사·숙박업 조회). 가족 자료는 seoks-ledger `travel/`만 — 12/17 등록 | 허브 `core/travel/`(서버 8850, seoks-travel-sync) | `core/signal/travel/inbox/` · 비공개 seoks-ledger `mail/travel/out/` |
 - 새 줄은 등록 편지를 받은 전략실·실행기·수신기가 넣는다. '받는 길'은 그 프로젝트가 읽을 수 있는 곳: 깃허브가 붙으면 `core/signal/<이름>/inbox/`, 비공개면 seoks-ledger `mail/<이름>/out/`, 깃허브가 없으면 드라이브 `AI/Seoks App/회신함/<이름>/`. 새 프로젝트는 전략실 대화에서 먼저 `준비` 줄로 들어오고 첫 대화의 등록 편지로 독립한다(hq.md 20).
