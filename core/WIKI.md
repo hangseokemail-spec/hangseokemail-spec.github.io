@@ -16,7 +16,7 @@
 
 | 누가 | 언제 | 무엇을 |
 |---|---|---|
-| **지휘 본부(전략실) 채팅** — 주인(계정 A 한도 중엔 계정 B 「계정 A 업무 이어받기」가 대행) | 구조·연락 길·예약·저장소를 바꾼 그 자리 | 같은 커밋에서 그 줄 |
+| **지휘 본부(전략실) 채팅** — 주인(계정 A 한도 중에만 계정 B 「계정 A 업무 이어받기」가 한시 대행, 월 20:00 뒤 A 복귀) | 구조·연락 길·예약·저장소를 바꾼 그 자리 | 같은 커밋에서 그 줄 |
 | 주문서 실행기·신호 수신기 | 주문·편지를 처리하다 구조가 바뀌었을 때 | 같은 커밋에서 그 줄 |
 | **다른 프로젝트·다른 계정** | 처음 열었을 때, 하는 일·저장소·예약이 바뀌었을 때 | 직접 고치지 않고 스킬 「전략실 연락」으로 등록·변경 편지 → 전략실이 12절 명부와 해당 줄에 반영 |
 | 주문서 실행기 **일요일 21:17 정기** | 매주 | `routes.json`·`handover.json`·`core/projects/`·`jobs.json`·`list_triggers`와 대조해 어긋난 줄을 고치고, 12절 명부에서 2주 넘게 소식 없는 프로젝트에 '잠잠' 표시 |
@@ -244,8 +244,8 @@
 ## 12. 프로젝트 명부 — 이 계정·다른 계정 모두 (등록은 스킬 「전략실 연락」)
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) |
 |---|---|---|---|---|
-| Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — `core/a/LIMIT.json` 한도 중에는 a-takeover가 대행 | 허브 외 다수 | — |
-| 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). A 한도 중 전략실 대행 — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
+| Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — `core/a/LIMIT.json` 한도 중(매주 토~월 20:00)에만 a-takeover가 한시 대행, 그 뒤 A 복귀 | 허브 외 다수 | — |
+| 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). **A 한도 중에만 한시 전략실 대행(이번 주 12/21 20:00까지, 매주 같은 방식) — 그 뒤엔 계정 A가 다시 맡음** — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
 | 연합 작전 중계 (union) | A·B 공용(duet 채널 「연합-에이전트-모임」) | 연합 모임 장부 ↔ 텔레그램 방(4절) | 허브 `core/notify/union_relay.py` / 서버 union-relay·union-listen | `core/signal/duet/inbox/` |
 | 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리) | 매일 아침 글로벌 리서치 한 장(석스님 전용) | 비공개 seoks-ledger `research/` / trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 |
 | Seok's Paper 편집국 (paper) | A | 예비 창구(X 수집 갈래) | news-data·news | `core/signal/paper/inbox/` |
