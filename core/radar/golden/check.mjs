@@ -38,7 +38,8 @@ function checks(D, H, fmt) {
     if (i >= 4 && q.yoy != null && q.rev != null && Q[i - 4].rev) {
       const a = q.rev, b = Q[i - 4].rev, w = r1((a / b - 1) * 100);
       const lim = Math.max(0.15, 100 * ((Math.abs(a) + 0.05) / Math.max(Math.abs(b) - 0.05, 1e-9) - Math.abs(a) / Math.abs(b))) + 0.1;
-      add('yoy', q.fq, Math.abs(q.yoy - w) <= lim, q.yoy, w);
+      const lim2 = lim + ((q.yfq || Q[i - 4].yfq) ? 1.0 : 0);   // 한쪽이 Yahoo로 채운 분기
+      add('yoy', q.fq, Math.abs(q.yoy - w) <= lim2, q.yoy, w);
     }
     if (q.fcf != null && q.ocf != null && q.capex != null) {
       const w = r1(q.ocf - q.capex);

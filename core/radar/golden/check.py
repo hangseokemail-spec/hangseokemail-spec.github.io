@@ -72,6 +72,8 @@ def checks(G, D, H):
             w = round((a / b - 1) * 100, 1)
             # 화면 매출은 소수 한 자리 반올림 — 그 반올림이 만들 수 있는 최대 흔들림 + 0.1%p(두 엔진 같은 식)
             lim = max(0.15, 100 * ((abs(a) + 0.05) / max(abs(b) - 0.05, 1e-9) - abs(a) / abs(b))) + 0.1
+            if q.get('yfq') or Q[i - 4].get('yfq'):
+                lim += 1.0   # 한쪽이 두 번째 출처(Yahoo)로 채운 분기 — 매출 정의가 조금 다를 수 있음
             add('yoy', q.get('fq'), abs(q['yoy'] - w) <= lim, q['yoy'], w)
         if None not in (q.get('fcf'), q.get('ocf'), q.get('capex')):
             w = round(q['ocf'] - q['capex'], 1)

@@ -283,6 +283,46 @@ NO_CALL = {'BRK-A': '버크셔 해서웨이는 분기 실적 콜(어닝콜)을 �
 _YFB = {}
 
 
+def yf_fill(t, hist, pe, rv, ccy, call_date=None):
+    """SEC 분기 줄(history)이 묵었거나 가운데가 빈 회사는 두 번째 출처(Yahoo 재무 yf_fin.json)로 그 분기만 채운다(달러 회사만).
+    12/20 정답표 두 엔진 검사(core/radar/golden seq): C는 SEC companyfacts에 2026년 분기가 하나도 없고(2025-12 뒤), NEE·XOM은 2026-03 뒤가 없어
+    묵은 줄 끝에 '(이번 분기)'만 붙어 그래프·1년 전 성장률이 어긋났다. SEC 줄이 있는 분기는 그대로(1순위), 채운 줄은 yf=True.
+    Yahoo 마지막 분기가 콜 날짜 120일 안이면 그 분기를 이번 분기로 보고 끝 날짜(pe)만 받아 보도자료 숫자를 쓴다(정의가 달라도 두 번 넣지 않음).
+    Yahoo도 콜 200일보다 묵었으면 꼬리는 채우지 않는다(가운데 빈 줄을 새로 만들지 않게)."""
+    if ccy != 'USD':
+        return hist, pe
+    yb = YFB().get(t) or {}
+    if (yb.get('ccy') or 'USD') != 'USD':
+        return hist, pe
+    iso = lambda v: bool(re.match(r'\d{4}-\d\d-\d\d$', str(v or '')))
+    have = [h['end'] for h in hist if iso(h.get('end'))]
+    near = lambda e: any(abs((dt.date.fromisoformat(e) - dt.date.fromisoformat(h)).days) <= 35 for h in have)   # 16주 분기(코스트코·펩시)는 Yahoo 끝 날짜가 3주쯤 다름
+    yq = sorted([y for y in (yb.get('q') or []) if iso(y.get('end')) and y.get('revenue')], key=lambda y: y['end'])
+    if not yq:
+        return hist, pe
+    first = have[0] if have else None
+    add = [y for y in yq if (first is None or y['end'] > first) and not near(y['end']) and (not pe or not iso(pe) or y['end'] < pe)]
+    if not add:
+        return hist, pe
+    M = 1e6   # Yahoo는 원 단위(달러), SEC 줄(history)·보도자료(rv)는 백만 달러
+    cd = dt.date.fromisoformat(call_date) if iso(call_date) else None
+    if cd and add[-1]['end'] > (have[-1] if have else '') and not (pe and iso(pe)) and (cd - dt.date.fromisoformat(add[-1]['end'])).days > 200:
+        return hist, pe            # Yahoo도 묵었으면 채우지 않음(가운데 빈 줄을 또 만들지 않게 — HSBC)
+    last_y = add[-1]['end'] if add else None
+    is_cur = last_y and last_y > (have[-1] if have else '') and (
+        (cd is not None and 0 <= (cd - dt.date.fromisoformat(last_y)).days <= 120) or
+        (cd is None and rv and abs(rv / (add[-1]['revenue'] / M) - 1) < 0.05))
+    if rv and not pe and is_cur:
+        pe = add.pop()['end']     # 이번 분기 = 콜 120일 안의 Yahoo 마지막 분기(끝 날짜만), 숫자는 보도자료 — 정의가 달라도 같은 분기를 두 번 넣지 않음(TTE)
+    rows = []
+    for y in add:
+        r = y['revenue']
+        gm = y['gross_profit'] / r * 100 if y.get('gross_profit') is not None else None
+        om = y['op_income'] / r * 100 if y.get('op_income') is not None else None
+        rows.append({'end': y['end'], 'revenue': r / M, 'yoy': None, 'gm': gm, 'om': om, 'eps': None, 'yf': True})
+    return sorted(hist + rows, key=lambda h: h['end'] if iso(h.get('end')) else '9999'), pe
+
+
 def YFB():
     """core/radar/yf_fin.json 'by' — 한 번만 읽음."""
     if 'by' not in _YFB:
@@ -324,6 +364,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     hist = [h for h in (C.get('history') or []) if h.get('end')]
     pe = C.get('period_end')
     rv = n.get('revenue')
+    hist, pe = yf_fill(t, hist, pe, rv, ccy, C.get('call_date'))
     last = hist[-1] if hist else None
     if pe:
         missing = not last or last['end'] < pe
@@ -348,7 +389,8 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         q = {'fq': fq, 'lab': fq_lab(fq), 'end': h['end'], 'rev': nn(h.get('revenue'), 100), 'yoy': r1(h.get('yoy')),
              'gm': r1(h.get('gm')), 'om': r1(h.get('om')), 'eps': h.get('eps'),
              'ocf': nn(x.get('op_cash')), 'capex': nn(x.get('capex')), 'inv': nn(x.get('inventory')), 'ar': nn(x.get('receivables')),
-             'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd')), 'yfc': bool(x.get('_yf'))}
+             'rpo': nn(x.get('rpo')) if x.get('rpo') else None, 'ni': nn(x.get('net_income')), 'rnd': nn(x.get('rnd')), 'yfc': bool(x.get('_yf')),
+             'yfq': bool(h.get('yf'))}
         Q.append(q)
     byfq = {q['fq']: q for q in Q}
     for q in Q:   # 1년 전 성장률이 비면 같은 분기 1년 전(이름으로 찾음)에서
@@ -528,7 +570,7 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             lq = next(q for q in Q if q['lab'] == ser[-1][0])
             pq = ago(lq)
             kp.append({'id': key, 'name': nm, 'en': en, 'v': f"{fm(ser[-1][1])}", 'u': U, 'ser': ser[-6:],
-                       'sub': f"{ser[-1][0]} 기준" + (f" · 1년 전 {fm(pq[key])}" if pq and pq.get(key) is not None else ''), 'src': 'SEC XBRL' + (' · 빈 분기는 Yahoo 재무' if key == 'capex' and any(q.get('yfc') for q in Q) else '')})
+                       'sub': f"{ser[-1][0]} 기준" + (f" · 1년 전 {fm(pq[key])}" if pq and pq.get(key) is not None else ''), 'src': 'SEC XBRL' + (' · 빈 분기는 Yahoo 재무' if (key == 'capex' and any(q.get('yfc') for q in Q)) or any(q.get('yfq') for q in Q) else '')})
     for k_ in late:
         if len(kp) < 4:
             kp.append(k_)
