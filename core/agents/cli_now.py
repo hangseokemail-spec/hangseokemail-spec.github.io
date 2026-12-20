@@ -78,7 +78,10 @@ def run(req, who, push=False):
             res = {'error': f'{type(e).__name__}: {str(e)[:200]}'}
         res['where'] = 'cli-now'
         res['route'] = res.get('route') or 'cli'
-        msgs[w] = R.write_result(req, w, res, t0)
+        try:
+            msgs[w] = R.write_result(req, w, res, t0)
+        except Exception as e:  # noqa: BLE001 — 기록 중 넘어져도 그쪽을 결과에서 빠뜨리지 않음
+            msgs[w] = f'기록 실패 {type(e).__name__}: {str(e)[:120]}'
 
     th = [threading.Thread(target=one, args=(w,)) for w in who]
     for t in th:
@@ -149,7 +152,7 @@ def main():
     req = {k: v for k, v in req.items() if v is not None}
     t = time.time()
     msgs = run(req, who, push='--push' in sys.argv)
-    bad = [w for w in msgs if msgs[w] == 'no-cli' or os.path.exists(os.path.join(OUT, f'{rid}.{w}.err.json'))]
+    bad = [w for w in who if w not in msgs or msgs[w] == 'no-cli' or str(msgs[w]).startswith('기록 실패') or os.path.exists(os.path.join(OUT, f'{rid}.{w}.err.json'))]
     for w, m in msgs.items():
         print(f'{w}: {m}' + (' (실패 — .err.json)' if w in bad else ''))
     if miss:
