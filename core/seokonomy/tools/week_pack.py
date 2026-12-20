@@ -625,6 +625,27 @@ def cards_part(sat):
         return {'missing': f'카드 읽기 실패 {type(e).__name__}: {str(e)[:100]}'}
 
 
+def memcn_part(sat):
+    """중국 메모리 도매(채널) 시세 — 반도체 한 줄 재료(12/20 중국 메모리 도매가 스레드 → 연계 점검 판단).
+    쓰는 법: 바구니 7·14일 변화가 ±3% 넘거나 CXMT 할인폭이 한 주에 2%p 넘게 움직였을 때만 '반도체' 한 줄 — 그 밖엔 '조용함'으로 넘김.
+    위안·세전·채널 참고가(소매가 아님)라 DRAMeXchange 현물(mem_spot)·실적 레이더 메모리 회사 콜과 함께 볼 때만 뜻이 있다."""
+    m = jload(P('core', 'series', 'mem_cn.json'))
+    if not m:
+        return {'missing': 'core/series/mem_cn.json 없음'}
+    if str(m.get('date') or '') < (sat - dt.timedelta(days=3)).isoformat():
+        return {'missing': f"mem_cn.json 날짜 {m.get('date')} — 이 주 끝보다 3일 넘게 묵음"}
+    board = {k: {x: v.get(x) for x in ('name', 'chg7', 'chg14', 'median', 'n')} for k, v in (m.get('board') or {}).items()}
+    cx = [c for c in (m.get('cxmt') or []) if c.get('disc') is not None]
+    disc = round(sum(c['disc'] for c in cx) / len(cx), 1) if cx else None
+    disc7 = round(sum(c.get('disc7') or 0 for c in cx) / len(cx), 1) if cx else None
+    big = [k for k, v in board.items() if max(abs(v.get('chg7') or 0), abs(v.get('chg14') or 0)) >= 3]
+    cfm = m.get('cfm') or {}
+    return {'date': m.get('date'), 'board': board, 'cxmt_disc_avg': disc, 'cxmt_disc_chg7_avg': disc7, 'breadth': m.get('breadth'),
+            'cfm_date': cfm.get('date'), 'cfm_n': len(cfm.get('rows') or {}),
+            'use': ('반도체 한 줄 후보: ' + ', '.join(board[k]['name'] for k in big)) if big or (disc7 is not None and abs(disc7) >= 2) else '조용함 — 반도체 줄에 쓰지 않음',
+            'rule': '출처는 "电脑报价网 채널 참고가(위안·세전)"·"CFM 闪存市场"만, 소매가·공식 계약가로 쓰지 않음. 숫자는 {{키}} 자리표, 미국 메모리 회사(MU·SNDK·WDC) 콜·DRAMeXchange 현물과 방향이 같을 때 한 문장으로'}
+
+
 def build(sat, ledger=None, now=None):
     now = now or dt.datetime.now(KST)
     days = week_days(sat)
@@ -643,7 +664,7 @@ def build(sat, ledger=None, now=None):
         ('brief', br), ('lens', lens_part(sat)), ('reports', reports_part(sat)), ('earnings', ea),
         ('tables', tb), ('due', due_part(sat, issues, series)), ('questions', questions_part(issues)),
         ('global', global_part(sat)), ('research', research_part(sat)), ('brain', brain_part(sat)),
-        ('cards', cards_part(sat)),
+        ('cards', cards_part(sat)), ('mem_cn', memcn_part(sat)),
     ])
     priv = None
     if ledger:
