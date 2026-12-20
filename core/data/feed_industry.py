@@ -185,6 +185,60 @@ def mem_public(errs):
     return sum(len(v) for v in hist.values())
 
 
+LEAD_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'series', 'mem_lead.json')
+
+
+def _f(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def mem_lead(errs):
+    """12/20 석스님(카드 B '한 줄 더 늘리기') — 브리프 Desk '메모리 선행' 줄이 읽는 공개 파일. 서버 장부 값을 옮기고 전년비만 계산(코드만, 토큰 0).
+    kr_semi = 한국 반도체 수출 전년비(관세청 10일 잠정 — 그달 가장 늦은 구간 M>20>10, 작년 같은 구간과 비교) · kr_mem = 한국 메모리 수출(HS 854232, 월, 억달러)
+    nanya = 난야 월매출 전년비 · cfm_dram·cfm_nand = CFM 闪存市场 지수(주간)."""
+    import json as _json
+    ids = [f'customs10:semi:{p}' for p in ('10', '20', 'M')] + ['customs:exp_hs854232', 'twse:rev_2408', 'twse:ly_2408', 'cfm:dram_index', 'cfm:nand_index']
+    try:
+        g = ledger.get_series(ids)
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'mem_lead: {e}'[:120])
+        return 0
+    m = {sid: {r['date'][:10]: _f(r['value']) for r in g.get(sid, []) if _f(r['value'])} for sid in ids}
+    hist, spans = {}, {}
+    sp = {p: {d[:7]: v for d, v in m[f'customs10:semi:{p}'].items()} for p in ('10', '20', 'M')}
+    semi = []
+    for ym in sorted(set(sp['10']) | set(sp['20']) | set(sp['M'])):
+        ly = f'{int(ym[:4]) - 1}{ym[4:]}'
+        for p in ('M', '20', '10'):
+            if ym in sp[p] and ly in sp[p]:
+                semi.append([ym + '-01', round((sp[p][ym] / sp[p][ly] - 1) * 100, 1)])
+                spans[ym] = p
+                break
+    hist['kr_semi'] = semi[-120:]
+    hist['kr_mem'] = [[d, round(v / 1e8, 2)] for d, v in sorted(m['customs:exp_hs854232'].items())][-60:]
+    rv, ly = m['twse:rev_2408'], m['twse:ly_2408']
+    hist['nanya'] = [[d, round((rv[d] / ly[d] - 1) * 100, 1)] for d in sorted(rv) if ly.get(d)][-60:]
+    hist['cfm_dram'] = sorted([d, v] for d, v in m['cfm:dram_index'].items())[-200:]
+    hist['cfm_nand'] = sorted([d, v] for d, v in m['cfm:nand_index'].items())[-200:]
+    last = semi[-1][0][:7] if semi else None
+    out = {'about': '메모리 선행 지표 — 브리프 Desk 넷째 줄(12/20 석스님). 서버 장부 값 그대로, 전년비만 계산 — core/data/feed_industry.py mem_lead',
+           'src': {'kr_semi': '관세청 수출 주요품목 10일 단위 잠정치(공공데이터포털)', 'kr_mem': '관세청 품목별 수출(HS 854232)', 'nanya': 'TWSE 월매출(2408)',
+                   'cfm_dram': 'CFM 闪存市场 DRAM 지수', 'cfm_nand': 'CFM 闪存市场 NAND 지수'},
+           'kr_semi_span': {'month': last, 'span': spans.get(last)} if last else None,
+           'updated': feed.now().strftime('%Y-%m-%d %H:%M KST'), 'hist': hist}
+    if not any(hist.values()):
+        errs.append('mem_lead: 장부에 선행 지표 값 없음')
+        return 0
+    tmp = LEAD_OUT + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        _json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, LEAD_OUT)
+    return sum(len(v) for v in hist.values())
+
+
 MEMCN = {}   # 12/20 feed_mem_cn.run() 결과(날짜·줄 수·DDR5 16GB 7일·CXMT 할인폭) — 상태 줄에 실음
 MEM_LAST = {}   # 12/15 — 서버 커밋이 mem_spot.json을 못 싣는 동안 상태 줄(status.json, 늘 올라감)에도 같은 값을 실어 Desk가 읽게 함
 
@@ -375,6 +429,7 @@ def main():
     if sys.argv[1:2] == ['mem']:
         e = []
         n = mem_public(e)
+        print(f'mem_lead.json {mem_lead(e)}점')
         print(f'mem_spot.json {n}점', e or '')
         return 0 if n else 1
     errs = []
@@ -410,8 +465,13 @@ def main():
         errs.append(f'vast: {e}'[:120])
     cu, cu_state = customs(errs)
     cn, cn_state = customs_nation(errs)
+    try:
+        ml = mem_lead(errs)
+    except Exception as e:  # noqa: BLE001
+        ml = 0
+        errs.append(f'mem_lead: {e}'[:120])
     ok = not any(e.startswith('taiwan') for e in errs)
-    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, mem_cn=MEMCN or None, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
+    feed.report('feed-industry', ok, taiwan_rows_added=tw, dram_rows_added=dr, mem_public_points=mp, mem_spot=MEM_LAST or None, mem_cn=MEMCN or None, mem_lead_points=ml, customs_rows_added=cu, customs=cu_state, customs_nation_rows_added=cn, customs_nation=cn_state, vast_rows_added=va,
                 errors=len(errs), error_sample=errs[:5])
     return 0 if ok else 1
 

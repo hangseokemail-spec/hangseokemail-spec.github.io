@@ -229,7 +229,8 @@
      "core/series/registry.json",
      "core/agents/tasks/req",
      "core/series/mem_spot.json",
-     "core/series/mem_cn.json"
+     "core/series/mem_cn.json",
+      "core/series/mem_lead.json"
     ],
     "message": "feed-industry: 새 원천 수집 {kst_date} {kst_hm}(서버)",
     "theirs": true,
@@ -3487,7 +3488,8 @@
       "core/brief/hub.json",
       "core/seokonomy/issues/**",
       "core/series/mem_spot.json",
-      "core/series/mem_cn.json"
+      "core/series/mem_cn.json",
+      "core/series/mem_lead.json"
      ],
      "bypass_cap": true,
      "why": "석스 브리프·석코노미 공개·수정판 — 정시 창 밖이어도 한도 없이 즉시(12/7 RUNBOOK 판정 16). core/brief의 대기판·초안·잠근 판·검사는 첫 감시에서 빼 하루 한도를 지킴"

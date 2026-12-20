@@ -1,6 +1,6 @@
 {
  "_설명": "자료 지도(코드용) — core/tools/catalog.py가 원본에서 자동으로 만든다. 손으로 고치지 않는다(원본을 고치고 다시 돌림). 사람용은 core/data/CATALOG.md",
- "updated": "2026-12-20T19:26+09:00",
+ "updated": "2026-12-20T20:07+09:00",
  "counts": {
   "미국 가격": 6,
   "국내 가격": 4,
@@ -9,20 +9,22 @@
   "심리·포지션": 19,
   "원자재": 2,
   "사건 확률": 4,
-  "실적·기업": 37,
+  "실적·기업": 39,
   "뉴스·리포트": 8,
   "문화·콘텐츠": 7
  },
  "by_status": {
   "공식": 27,
-  "그림자": 100,
+  "그림자": 104,
   "표시 전용": 12,
   "쉼": 0,
   "막힘": 3
  },
- "total": 142,
+ "total": 146,
  "new_today": [
-  "bundle:mem-cn"
+  "bundle:mem-cn",
+  "bundle:mem-lead",
+  "bundle:sent-mix"
  ],
  "blocked": [
   {
@@ -524,9 +526,9 @@
    ],
    "hub": "core/etf/board.json",
    "since": "2026-11-30",
-   "freq": "평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50",
+   "freq": "평일 18:30·18:50·20:10·20:45·21:40 / 화~토 03:30·03:50·07:45·08:00",
    "last": "2026-12-19 04:03",
-   "max_age_h": 65.7,
+   "max_age_h": 61.5,
    "fresh": "ok",
    "first_seen": "2026-11-30"
   },
@@ -798,7 +800,7 @@
    "note": "12/9 B 일감. 가장 빠른 반도체 실물 숫자(매월 11·21·다음 달 1일). 새 구간이면 소화 카드(thr memory-cycle, 등급 A → 브리프 핫이슈 후보) · 논리 카드 semi kr_exp10(그림자, kr_exp 첫 줄) · 석코노미 Depth 반도체 숫자표. 월 확정치 Itemtrade(customs:exp_hs8542)는 확인용",
    "since": "2026-12-09",
    "freq": "1,2,11,12,21,22일 11:20·15:20",
-   "max_age_h": 199.1,
+   "max_age_h": 199.8,
    "fresh": "?",
    "first_seen": "2026-12-09"
   },
@@ -3319,7 +3321,7 @@
    "source": "cboe",
    "read": "core/data/ledger.py get_series(['cboe:vix1d'])",
    "note": "단계 관찰 · 예 cboe:vix1d",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3334,7 +3336,22 @@
    "source": "census",
    "read": "core/data/ledger.py get_series(['census:c30_datacenter'])",
    "note": "단계 관찰 · 예 census:c30_datacenter",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "실적·기업",
+   "where": "서버 /srv/seoks/data/series/cfm_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:cfm",
+   "name": "cfm — 34계열",
+   "source": "cfm",
+   "read": "core/data/ledger.py get_series(['cfm:ddr4_16gb_3200'])",
+   "note": "단계 관찰 · 예 cfm:ddr4_16gb_3200",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3349,7 +3366,7 @@
    "source": "comtrade",
    "read": "core/data/ledger.py get_series(['comtrade:us_imp_aiserver'])",
    "note": "단계 관찰 · 예 comtrade:us_imp_aiserver",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3378,7 +3395,7 @@
    "source": "customs",
    "read": "core/data/ledger.py get_series(['customs10:<품목>:<구간>'])",
    "note": "단계 관찰 · 예 customs10:<품목>:<구간>",
-   "last": "2026-12-19 19:46",
+   "last": "2026-12-20 19:37",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3401,7 +3418,22 @@
    "source": "datagokr",
    "read": "core/data/ledger.py get_series(['krx_deriv:k200_pc_vol'])",
    "note": "단계 관찰 · 예 krx_deriv:k200_pc_vol",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
+   "fresh": "ok",
+   "first_seen": "2026-12-02"
+  },
+  {
+   "cat": "실적·기업",
+   "where": "서버 /srv/seoks/data/series/diannaobaojia_<이름>.csv(장부) · 등록 core/series/registry.json",
+   "hub": "core/data/feeds/status.json",
+   "status": "그림자",
+   "since": "2026-12-02",
+   "id": "series:diannaobaojia",
+   "name": "diannaobaojia — 13계열",
+   "source": "diannaobaojia",
+   "read": "core/data/ledger.py get_series(['mem_cn:cxmt_disc_16g'])",
+   "note": "단계 관찰 · 예 mem_cn:cxmt_disc_16g",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3427,7 +3459,7 @@
    "source": "dramexchange",
    "read": "core/data/ledger.py get_series(['dram:128gb_tlc'])",
    "note": "단계 관찰 · 예 dram:128gb_tlc",
-   "last": "2026-12-19 19:46",
+   "last": "2026-12-20 19:37",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3443,7 +3475,7 @@
    "source": "eia930",
    "read": "core/data/ledger.py get_series(['eia930:dom_night'])",
    "note": "단계 관찰 · 예 eia930:dom_night",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3458,7 +3490,7 @@
    "source": "first-epss",
    "read": "core/data/ledger.py get_series(['epss:hi_count'])",
    "note": "단계 관찰 · 예 epss:hi_count",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3473,7 +3505,7 @@
    "source": "hood",
    "read": "core/data/ledger.py get_series(['hood:margin_book'])",
    "note": "단계 관찰 · 예 hood:margin_book",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3488,7 +3520,7 @@
    "source": "indeed-hiring-lab",
    "read": "core/data/ledger.py get_series(['indeed:ai_share_us'])",
    "note": "단계 관찰 · 예 indeed:ai_share_us",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3510,7 +3542,7 @@
    "source": "kalshi·polymarket",
    "read": "core/data/ledger.py get_series(['odds:macro'])",
    "note": "단계 관찰 · 예 odds:macro",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3525,7 +3557,7 @@
    "source": "moea",
    "read": "core/data/ledger.py get_series(['moea:eo_ict_elec'])",
    "note": "단계 관찰 · 예 moea:eo_ict_elec",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3540,7 +3572,7 @@
    "source": "seaj",
    "read": "core/data/ledger.py get_series(['seaj:semi_billings_3mma'])",
    "note": "단계 관찰 · 예 seaj:semi_billings_3mma",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3585,7 +3617,7 @@
    "source": "sec-edgar-fts",
    "read": "core/data/ledger.py get_series(['sec:8k_105'])",
    "note": "단계 관찰 · 예 sec:8k_105",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3607,7 +3639,7 @@
    "source": "squeezemetrics",
    "read": "core/data/ledger.py get_series(['sqz:dix'])",
    "note": "단계 관찰 · 예 sqz:dix",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3629,7 +3661,7 @@
    "source": "treasury",
    "read": "core/data/ledger.py get_series(['treasury:tga_daily'])",
    "note": "단계 관찰 · 예 treasury:tga_daily",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3651,7 +3683,7 @@
    "source": "trendforce",
    "read": "core/data/ledger.py get_series(['dram:server_rdimm_contract'])",
    "note": "단계 관찰 · 예 dram:server_rdimm_contract",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3677,7 +3709,7 @@
    "source": "twse",
    "read": "core/data/ledger.py get_series(['twse:rev_2303'])",
    "note": "단계 관찰 · 예 twse:rev_2303",
-   "last": "2026-12-19 19:46",
+   "last": "2026-12-20 19:37",
    "max_age_h": 27.0,
    "fresh": "ok",
    "first_seen": "2026-12-02"
@@ -3693,7 +3725,7 @@
    "source": "vast.ai",
    "read": "core/data/ledger.py get_series(['vast:dph_a100_sxm4'])",
    "note": "단계 관찰 · 예 vast:dph_a100_sxm4",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3720,7 +3752,7 @@
    "source": "yahoo(공동 시세 풀)",
    "read": "core/data/ledger.py get_series(['yahoo:vix_term'])",
    "note": "단계 관찰 · 예 yahoo:vix_term",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -3742,7 +3774,7 @@
    "source": "yf_est",
    "read": "core/data/ledger.py get_series(['yf_est:<티커>:base1y'])",
    "note": "단계 관찰 · 예 yf_est:<티커>:base1y",
-   "last": "2026-12-20 19:09",
+   "last": "2026-12-20 19:37",
    "fresh": "ok",
    "first_seen": "2026-12-02"
   },
@@ -4387,8 +4419,43 @@
    "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
    "since": "2026-12-20",
    "freq": "매일 19:40 / 평일 23:10",
-   "last": "2026-12-20 19:25",
+   "last": "2026-12-20 19:39",
    "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-20"
+  },
+  {
+   "cat": "반도체",
+   "jobs": [
+    "feed-industry"
+   ],
+   "status": "그림자",
+   "hub": "core/series/mem_cn.json",
+   "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
+   "since": "2026-12-20",
+   "id": "bundle:mem-lead",
+   "name": "메모리 선행 지표 — 韓 반도체 수출 전년비(10일 잠정)·韓 메모리 수출(월, HS 854232)·난야 월매출 전년비·CFM DRAM·NAND 지수",
+   "source": "관세청(공공데이터포털)·TWSE·CFM 闪存市场 — 서버 장부 값 옮김",
+   "where": "공개 core/series/mem_lead.json(feed_industry.mem_lead) · 장부 customs10:semi:*·customs:exp_hs854232·twse:rev_2408·twse:ly_2408·cfm:dram_index·cfm:nand_index",
+   "read": "core/series/mem_lead.json hist.<kr_semi|kr_mem|nanya|cfm_dram|cfm_nand>",
+   "freq": "매일 19:40 / 평일 23:10",
+   "last": "2026-12-20 19:39",
+   "max_age_h": 27.0,
+   "fresh": "ok",
+   "first_seen": "2026-12-20"
+  },
+  {
+   "cat": "심리",
+   "status": "그림자",
+   "hub": "core/series/mem_cn.json",
+   "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
+   "since": "2026-12-20",
+   "id": "bundle:sent-mix",
+   "name": "심리 계기판 기준값 — 공포탐욕·AAII 3년 평균·표준편차와 섞기 백테스트 결과",
+   "source": "CNN 공포탐욕·AAII 설문(공개 사본)·Yahoo ^GSPC — 손 계산",
+   "where": "core/series/sent_mix.json · 계산 core/council/2026-12-20-sentiment-mix/bt.py",
+   "read": "core/series/sent_mix.json z·bt",
+   "last": "2026-12-20 19:39",
    "fresh": "ok",
    "first_seen": "2026-12-20"
   }

@@ -328,3 +328,56 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   .w1-lq{padding:13px 14px 14px}.w1-lq .w1-tv{margin:7px 0 9px}.w1-tv>b{font-size:26px}.w1-te{font-size:12.5px}
   .w1f-sum{padding:10px 16px 11px}.w1-st{font-size:15px;line-height:1.7}.w1-sp{font-size:13px}
 }
+
+/* ===== 12/20 석스님 — 계기판 네 칸 한 줄(풍향계·유동성·심리·맥박), 산업 풍향계 아래 칩, 신호·소음·총평 ===== */
+.w1-four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.w1-four.w1-3g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.w1-gc{display:flex;flex-direction:column;padding:6px 12px 8px}
+.w1-gc .w1-h{margin-bottom:0}
+.w1-gc .w1-h h2{font-size:17px}
+.w1-gd{max-width:178px;width:100%;margin:0 auto}
+.w1-gd svg{display:block;width:100%;height:auto}
+.w1-gdw{max-width:190px}
+.w1-gv{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 1px}
+.w1-gv>b{font-size:30px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.w1-gv small{color:var(--mute);font-size:12px}
+.w1-gv .w1-zn{font-size:13px;padding:2px 10px}
+.w1-ga{margin:2px 0 0;font-size:13px;line-height:1.4;text-align:center!important;text-align-last:center!important;color:var(--ink)}
+.w1-gm{margin:1px 0 0;font-size:12px;line-height:1.4;text-align:center!important;text-align-last:center!important;color:var(--ink2)}
+.w1-gs{margin:2px 0 0;font-size:12.5px;line-height:1.4;text-align:center!important;text-align-last:center!important;color:var(--ink2)}
+.w1-am{font-style:normal;color:#c9971f;margin-right:3px}.w1-gs small{color:var(--mute);font-size:11px}
+.w1-gb{margin:4px 0 0;padding:3px 8px;border-radius:8px;background:#f1f4f5;font-size:12px;line-height:1.4;text-align:center!important;text-align-last:center!important}
+.w1-gb>b{font-size:13px}.w1-gb span{display:block;color:var(--ink2)}
+.w1-gb.lo{background:#e6eefc;color:#1d3f8f}.w1-gb.lo1{background:#eef3fb;color:#2b4a86}.w1-gb.hi{background:#fde8e4;color:#9b2c1c}
+.w1-gl{display:flex;align-items:center;justify-content:center;gap:5px;margin:3px 0 0;font-size:12px;line-height:1.35;text-align:center!important}
+.w1-gl>i{flex:0 0 10px;height:10px;border-radius:50%;background:#94a3b8}.w1-gl.lo>i{background:#1f8a5b}.w1-gl.hi>i{background:#d9a21c}.w1-gl.xx>i{background:#c2401c}
+.w1-gl small{color:var(--mute)}.w1-gl em{font-style:normal;font-weight:800}.w1-gl.hi em{color:#946200}.w1-gl.xx em{color:#b3261e}
+.w1-gh{margin:3px 0 0;font-size:12px;line-height:1.35;text-align:center!important}
+.w1-gh>b{font-family:var(--serif);font-weight:900;font-size:14px;color:#1f6f6a;margin:0 3px}.w1-gh.mid>b{color:#4b5961}
+.w1-gh .w1-dots{margin-top:3px}
+.w1-isub{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 18px;border-top:1px solid var(--hair);padding-top:5px;align-items:start}
+.w1-isub .w1-nhw{border-top:0;padding-top:0}
+.w1-isub .w1-sec{border-top:0;padding-top:0}.w1-isub .w1-sec .w1-cap{display:none}.w1-isub .w1-row{margin-bottom:2px}
+.w1-vd{display:flex;gap:10px;align-items:baseline;margin:0;background:#fbf7ec;border-left:3px solid var(--brass);border-radius:6px;padding:4px 12px;font-size:13.5px;line-height:1.5}
+.w1-vd>b{flex:0 0 auto;font-weight:900;color:var(--brass)}.w1-vd>span{flex:1 1 auto}
+.w1-pov{margin:0 0 10px}
+.w1-snote{margin:0 0 12px;padding:8px 12px;background:#fbf7ec;border-left:3px solid var(--brass);border-radius:6px}
+.w1-snote p{margin:0 0 6px;font-size:14px;line-height:1.6}
+@media (max-width:1099px){.w1-four{grid-template-columns:repeat(2,minmax(0,1fr))}.w1-isub{grid-template-columns:1fr}}
+@media (min-width:1100px) and (max-height:900px){
+  #v-brief .w1-gc{padding-block:3px 5px}
+  #v-brief .w1-gd{max-width:142px}#v-brief .w1-gdw{max-width:154px}
+  #v-brief .w1-gv>b{font-size:26px}
+  #v-brief .w1-foot li button{font-size:13px;line-height:1.4}
+  #v-brief .w1-vd{font-size:13px;padding-block:2px}
+}
+/* ★기준 화면 = 아이패드 프로 12.9형 가로 1366×1024(석스님 12/20) — 계기판을 키워 아래 빈 곳 없이 */
+@media (min-width:1100px) and (min-height:901px){
+  #v-brief .w1-gd{max-width:200px}#v-brief .w1-gdw{max-width:214px}
+  #v-brief .w1-gv>b{font-size:34px}
+  #v-brief .w1-ga{font-size:14px}#v-brief .w1-gm,#v-brief .w1-gs,#v-brief .w1-gl,#v-brief .w1-gh{font-size:13px}
+  #v-brief .w1-gb{font-size:13px}
+  #v-brief .w1-vd{font-size:14.5px;padding-block:6px}
+  #v-brief .w1-ind li{font-size:14px;line-height:1.6}
+  #v-brief .w1-foot li button{font-size:14.5px;line-height:1.45}
+}

@@ -554,6 +554,38 @@
    "hub": "core/series/mem_cn.json",
    "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
    "since": "2026-12-20"
+  },
+  {
+   "cat": "반도체",
+   "keys": [],
+   "jobs": [
+    "feed-industry"
+   ],
+   "status": "그림자",
+   "apps": [],
+   "hub": "core/series/mem_cn.json",
+   "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
+   "since": "2026-12-20",
+   "id": "bundle:mem-lead",
+   "name": "메모리 선행 지표 — 韓 반도체 수출 전년비(10일 잠정)·韓 메모리 수출(월, HS 854232)·난야 월매출 전년비·CFM DRAM·NAND 지수",
+   "source": "관세청(공공데이터포털)·TWSE·CFM 闪存市场 — 서버 장부 값 옮김",
+   "where": "공개 core/series/mem_lead.json(feed_industry.mem_lead) · 장부 customs10:semi:*·customs:exp_hs854232·twse:rev_2408·twse:ly_2408·cfm:dram_index·cfm:nand_index",
+   "read": "core/series/mem_lead.json hist.<kr_semi|kr_mem|nanya|cfm_dram|cfm_nand>"
+  },
+  {
+   "cat": "심리",
+   "keys": [],
+   "status": "그림자",
+   "apps": [],
+   "hub": "core/series/mem_cn.json",
+   "note": "12/20 석스님 'China Memory Price Tracker' 캡처 — 같은 원천. 도매 채널 참고가(위안·세전·소매가 아님), 원천은 하루 한 번(베이징 11시 무렵, 한국 12시대), CFM은 화 11:00 베이징 주간. feed-industry(19:40·평일 23:10) 안에서 feed_mem_cn.run(). 첫날 30일 기록 메움(2026-11-21~). 쓸 곳 후보: 브리프 반도체 축·석코노미 Depth·가중치 semi 재료(그림자)",
+   "since": "2026-12-20",
+   "id": "bundle:sent-mix",
+   "name": "심리 계기판 기준값 — 공포탐욕·AAII 3년 평균·표준편차와 섞기 백테스트 결과",
+   "source": "CNN 공포탐욕·AAII 설문(공개 사본)·Yahoo ^GSPC — 손 계산",
+   "jobs": [],
+   "where": "core/series/sent_mix.json · 계산 core/council/2026-12-20-sentiment-mix/bt.py",
+   "read": "core/series/sent_mix.json z·bt"
   }
  ]
 }

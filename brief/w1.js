@@ -190,7 +190,7 @@
     const cur = Q.pts[Q.pts.length - 1], nm = quadName(cur);
     return `${quadSvg(Q.pts, false)}
       <p class="w1-qn"><b class="w1-qz q${['위험', '과열 주의', '바닥 탐색', '기회'].indexOf(nm)}">${esc(nm)}</b> ${esc(QZ[nm])}</p>
-      <p class="w1-cap">점 하나 = 한 주(주 마지막 거래일) · 최근 ${fmt(Q.pts.length, 0)}주 궤적 · 진할수록 최근 · 점이 모인 범위를 확대 · 숫자는 <a href="#flow">Flow</a></p>`;
+      <p class="w1-cap">점 하나 = 한 주(주 마지막 거래일) · 최근 ${fmt(Q.pts.length, 0)}주 궤적 · 진할수록 최근 · 점이 모인 범위를 확대 · 숫자는 <a href="#desk">Desk</a></p>`;
   }
   function quadOv(BB, cm) {
     const Q = quadPts(BB); if (!Q) return;
@@ -285,6 +285,114 @@
       <p class="w1-cap">리더 비율 = 추세 틀 8조건을 모두 통과한 종목 비율 · 50·200일선 모두 위 = 종가가 두 평균선 위에 함께 있는 종목 비율(Desk의 '200일선 위 비율'과 다른 숫자). 실적은 공시일 기준, 실적 자료가 없는 종목은 실적 칸을 가운데(50)로 둡니다. 근거 core/factors/fab/결과.md.</p>`;
   }
 
+
+  /* ---------- 12/20 석스님 "심리 유동성 사분면 이걸 직관적으로 바꾸자.. 한줄에. 증시 풍향계, 유동성, 심리, 맥박 4개의 계기판" ----------
+     유동성 = series.json lq(1~5, 앱 유동성 바늘과 같은 값) · 심리 = 공포탐욕(tc_fg, 0~100) 큰 바늘 + AAII 강세−약세(tc_aaii) 작은 표식.
+     섞지 않고 각각 — 백테스트(core/council/2026-12-20-sentiment-mix, 2012~2026 주 773개): 표본 밖에서 공포탐욕 하나가 섞은 것보다 나았고,
+     둘 다 3년 평균보다 1표준편차 아래('둘 다 공포')일 때 4주·13주 성적이 가장 좋았다(흔들림도 큼). 기준값은 core/series/sent_mix.json. */
+  const sentMix = () => once('smix', () => get('../core/series/sent_mix.json').catch(() => null));
+  const atI = BB => { const S = (BB.d || {}).s; if (!S || !(S.dates || []).length) return null; const ds = S.dates, lat = (BB.d || {}).lat || {};
+    const i = idxOf(ds, CUT || lat.date || ds[ds.length - 1]); return i < 0 ? null : {S, ds, C: S.cols || {}, i}; };
+  const lastN = (a, i, n) => { const o = []; for (let k = i; k >= 0 && o.length < n; k--) if (a[k] != null && !isNaN(a[k])) o.push(a[k]); return o; };
+  const LQ_ACT = {'경색': '돈줄이 막혔다 — 지키기 먼저', '긴축': '돈이 조이는 쪽 — 늘리기는 천천히', '중립': '돈 흐름은 보통', '우호': '돈이 도는 쪽 — 계획대로', '풍부': '돈이 넘친다 — 과열만 조심'};
+  function liqCol(BB) {
+    const X = atI(BB); if (!X) return '<p class="w1-miss">유동성 자료를 읽지 못했습니다.</p>';
+    const {C, i} = X, v = (C.lq || [])[i], v0 = (C.lq || [])[i - 5], lab = labLQ(v); if (v == null) return '<p class="w1-miss">이 판 기준일의 유동성 값이 없습니다.</p>';
+    const segs = LQ_Z.map((z, k) => ({to: (k + 1) / 5, color: LQV[k][0], label: z, ink: LQV[k][1]}));
+    const mv = v0 == null ? '' : `1주 전 ${n2(v0, 1)} → <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${n2(Math.abs(v - v0), 1)}</b>`;
+    return `<div class="w1-gd">${dial(segs, (v - 1) / 4, true)}</div>
+      <p class="w1-gv"><b class="num" style="color:${LQI[LQ_Z.indexOf(lab)]}">${n2(v, 1)}</b>${pillS(LQV, LQ_Z.indexOf(lab) + 1, lab)}<small>/ 5</small></p>
+      <p class="w1-ga">${esc(LQ_ACT[lab] || '')}</p><p class="w1-gm">${mv}${mv ? ' · ' : ''}6지표 3개월 변화</p>`;
+  }
+  const FG_Z = [[25, '극공포'], [45, '공포'], [55, '중립'], [75, '탐욕'], [101, '극탐욕']];
+  const fgLab = v => (FG_Z.find(z => v < z[0]) || FG_Z[4])[1];
+  const PHI = z => 1 / (1 + Math.exp(-1.702 * z));   // 표준정규 누적(근사) — z를 0~100 위치로
+  function sentState(BB, SM) {
+    const X = atI(BB); if (!X || !SM || !SM.z) return null; const {C, i, ds} = X, Z = SM.z;
+    const f5 = lastN(C.tc_fg || [], i, 5), a = lastN(C.tc_aaii || [], i, 1)[0];
+    if (!f5.length) return null;
+    const fg = f5[0], fgm = f5.reduce((p, q) => p + q, 0) / f5.length, zf = (fgm - Z.fg_mu) / Z.fg_sd, za = a == null ? null : (a - Z.aa_mu) / Z.aa_sd;
+    const lo = zf < -1 && za != null && za < -1, hi = zf > 1 && za != null && za > 1;
+    const st = lo ? ['둘 다 공포', 'lo', 'both_fear'] : hi ? ['둘 다 탐욕', 'hi', 'both_greed'] : zf < -1 ? ['공포탐욕만 공포', 'lo1', 'fg_only_fear'] : za != null && za < -1 ? ['AAII만 공포', 'lo1', 'aaii_only_fear'] : ['쏠림 없음 — 둘 다 보통', 'mid', 'all'];
+    return {fg, fgm, a, zf, za, st, d: ds[i], ob: lastN(C.obs_aaii || [], i, 1)[0]};
+  }
+  function sentSvg(fg, pa) {
+    const cx = 120, cy = 118, R = 98, r = 62, P = (f, rr) => { const t = Math.PI * (1 - f); return [cx + rr * Math.cos(t), cy - rr * Math.sin(t)]; };
+    const cols = ['#1d4ed8', '#0ea5e9', '#cfd8e3', '#f97316', '#dc2626'], ink = ['#fff', '#06141f', '#14232e', '#1a0d02', '#fff'];
+    let s = '', from = 0;
+    FG_Z.forEach((z, k) => { const to = Math.min(100, z[0]) / 100, [x0, y0] = P(from, R), [x1, y1] = P(to, R), [x2, y2] = P(to, r), [x3, y3] = P(from, r);
+      s += `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${cols[k]}" stroke="#fff" stroke-width="2"/>`;
+      if (to - from > .12) { const [tx, ty] = P((from + to) / 2, (R + r) / 2); s += `<text x="${tx}" y="${ty + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${ink[k]}">${z[1]}</text>`; }
+      from = to; });
+    // AAII = 반원 바깥 테두리의 금색 ◆(12/20 아스트라·네온 같은 의견) · 왼쪽 끝 옅은 점선 = 3년 평균 −1표준편차 아래(공포 극단 띠)
+    { const lo = PHI(-1), [p0x, p0y] = P(0, R + 9), [p1x, p1y] = P(lo, R + 9); s += `<path d="M${p0x} ${p0y}A${R + 9} ${R + 9} 0 0 1 ${p1x.toFixed(1)} ${p1y.toFixed(1)}" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="3 3" opacity=".45"/>`; }
+    if (pa != null) { const [mx, my] = P(pa / 100, R + 10); s += `<path d="M${mx.toFixed(1)} ${(my - 7).toFixed(1)}L${(mx + 6).toFixed(1)} ${my.toFixed(1)}L${mx.toFixed(1)} ${(my + 7).toFixed(1)}L${(mx - 6).toFixed(1)} ${my.toFixed(1)}Z" fill="#c9971f" stroke="#fff" stroke-width="1.2"/>`; }
+    const ang = (Math.min(1, Math.max(0, fg / 100)) - .5) * 180;
+    s += `<g style="transform-origin:${cx}px ${cy}px;transform:rotate(${ang}deg)"><path d="M${cx - 6} ${cy}L${cx} ${cy - r + 4}L${cx + 6} ${cy}Z" fill="#14232e"/></g><circle cx="${cx}" cy="${cy}" r="10" fill="#14232e"/><circle cx="${cx}" cy="${cy}" r="4" fill="#9c7a2b"/>`;
+    return `<svg viewBox="0 -18 240 152" aria-hidden="true">${s}</svg>`;
+  }
+  const BTL = (SM, k) => { const x = (((SM || {}).bt || {}).states || {})[k], a = (((SM || {}).bt || {}).states || {}).all; return x && a ? `과거 같은 자리 ${fmt(x.n, 0)}주 · 4주 뒤 평균 <b class="num ${cls(x.f4)}">${sgn(x.f4, 1, '%')}</b>(평소 ${sgn(a.f4, 1, '%')}) · 한 달 안 −5% 하락 ${fmt(x.dd5, 0)}%(평소 ${fmt(a.dd5, 0)}%)` : ''; };
+  function sentCol(BB, SM) {
+    const T = sentState(BB, SM); if (!T) return '<p class="w1-miss">심리 자료를 읽지 못했습니다.</p>';
+    const pa = T.za == null ? null : Math.round(PHI(T.za) * 100), lb = fgLab(T.fg), k = FG_Z.findIndex(z => z[1] === lb);
+    const pos = z => z == null ? '' : z < -1 ? '3년 중 낮은 쪽 끝' : z < -.4 ? '3년 평균보다 낮음' : z <= .4 ? '3년 평균쯤' : z <= 1 ? '3년 평균보다 높음' : '3년 중 높은 쪽 끝';
+    return `<div class="w1-gd">${sentSvg(T.fg, pa)}</div>
+      <p class="w1-gv"><b class="num" style="color:${TCI[k]}">${fmt(T.fg, 0)}</b><span class="w1-pill" style="background:${TCV[k][0]};color:${TCV[k][1]}">${lb}</span><small>공포탐욕</small></p>
+      <p class="w1-gs"><i class="w1-am" aria-hidden="true">◆</i>AAII 강세−약세 <b class="num">${T.a == null ? '—' : sgn(T.a, 1, '%p')}</b> · ${esc(pos(T.za))}${T.ob ? ` <small>주간 ${esc(short(T.ob))}</small>` : ''}</p>
+      <p class="w1-gb ${T.st[1]}"><b>${esc(T.st[0])}</b>${T.st[1] === 'lo' ? '<span>반등 성적은 좋았지만 급락 위험도 2배</span>' : T.st[1] === 'hi' ? '<span>석 달 성적이 평소보다 약했다</span>' : ''}</p>`;
+  }
+  /* 맥박 — 계기판 줄 칸(위험 바늘 + 경고등·시장 체력 한 줄씩). 전체(켜진 신호·주도주 준비·대장주 칩·시장 폭)는 '자세히' */
+  function pulseMini(BB) {
+    const d = BB.d || {}, t = BB.snapTurn || (CUT ? null : (d.mt || {}).turn), S = d.ts;
+    if (!t) return CUT ? '<p class="w1-miss">이 판에는 그날 맥박 값이 저장돼 있지 않습니다.</p>' : '<p class="w1-miss">맥박 자료를 읽지 못했습니다.</p>';
+    const band = t.top_band || '', st = S && S.top && S.top[band], base = S && S.all, k = RISK_SEGS.findIndex(g => g.label === band);
+    let lamp = '';
+    if (st && base) { const r = st.dd5 / base.dd5, lv = r < .9 ? ['평소보다 낮음', 'lo'] : r <= 1.2 ? ['평소 수준', 'mid'] : r <= 1.8 ? ['평소의 1.5배', 'hi'] : ['평소의 2배 넘음', 'xx'];
+      lamp = `<p class="w1-gl ${lv[1]}"><i></i>낙폭 경고등 <b class="num">${fmt(st.dd5, 0)}%</b> <small>평소 ${fmt(base.dd5, 0)}%</small> · <em>${lv[0]}</em></p>`; }
+    const L = t.leaders || [], held = L.filter(x => !x.below50).length, n = L.length;
+    const hw = !n ? '' : `<p class="w1-gh ${held / n >= .75 ? 'ok' : 'mid'}">시장 체력 <b>${held / n >= .75 ? '버틴다' : held / n >= .5 ? '갈렸다' : '무너진다'}</b> <span class="num">${held}/${n}</span><span class="w1-dots" aria-hidden="true">${L.map(x => `<i class="${x.below50 ? 'dn' : 'up'}"></i>`).join('')}</span></p>`;
+    return `<div class="w1-gd">${dial(RISK_SEGS, Math.max(0, Math.min(1, (t.top_score || 0) / 100)), true)}</div>
+      <p class="w1-gv"><b class="num" style="color:${k >= 3 ? '#b4532a' : '#14232e'}">${fmt(t.top_score, 0)}</b><span class="w1-pill" style="background:${(RISK_SEGS[k] || {}).color || '#e2e8ec'};color:${(RISK_SEGS[k] || {}).ink || '#14232e'}">${esc(band)}</span><small>위험 바늘</small></p>
+      <p class="w1-ga">${esc(RISK_LINE[band] || '')}</p>${lamp}${hw}`;
+  }
+  function windMini(BB) {
+    const W = (BB.d || {}).w; if (!W || !(W.dates || []).length) return '<p class="w1-miss">풍향계 자료를 읽지 못했습니다.</p>';
+    const k = windK(W); if (k < 0) return '<p class="w1-miss">이 판 기준일의 풍향계 값이 없습니다.</p>'; const v = W.w[k], v0 = k >= 5 ? W.w[k - 5] : null, p3 = (W.pct3y || [])[k];
+    const zs = (W.zones || []).slice().sort((a, b) => a.from - b.from); let z = zs[0] || {}; zs.forEach(x => { if (v >= x.from) z = x; });
+    const st = (((W.stats || {}).spx || {})['60'] || {})[z.name];
+    const mv = v0 == null || v == null ? '' : `1주 전 ${n2(v0, 1)} → <b class="${v > v0 ? 'up' : v < v0 ? 'down' : ''}">${v > v0 ? '▲' : v < v0 ? '▼' : '–'} ${n2(Math.abs(v - v0), 1)}</b>`;
+    return `<div class="w1-gd w1-gdw">${gauge(v, zs)}</div>
+      <p class="w1-gv"><b class="num" style="color:${esc(z.color)};filter:brightness(.75) saturate(1.2)">${v == null ? '—' : n2(v, 1)}</b><span class="w1-zn" style="background:${esc(z.color)}">${esc(zw(z.name))}</span><small>/ 100</small></p>
+      <p class="w1-ga">지금은 <b>${esc(z.act || '')}</b>${POS3Y(p3) ? ' · ' + esc(POS3Y(p3)) : ''}</p><p class="w1-gm">${mv}</p>
+      ${st ? `<p class="w1-gm">이 구간 ${fmt(st.n, 0)}일 뒤 석 달 S&amp;P 평균 <b class="num ${cls(st.mean)}">${sgn(st.mean, 1, '%')}</b> · 오른 비율 ${fmt(st.win, 0)}%</p>` : ''}`;
+  }
+  /* 총평 — 계기판 넷 + 산업 풍향계를 모은 규칙 문장(1~2줄, AI 아님). 위험 바늘 > 심리 극단 > 유동성 > 풍향계 순으로 무게 */
+  function verdict(BB, SM, b, M) {
+    const W = (BB.d || {}).w, k = W ? windK(W) : -1, v = k >= 0 ? W.w[k] : null;
+    const zs = W ? (W.zones || []).slice().sort((a, c) => a.from - c.from) : []; let z = zs[0] || {}; zs.forEach(x => { if (v >= x.from) z = x; });
+    const X = atI(BB), lq = X ? (X.C.lq || [])[X.i] : null, lql = labLQ(lq), T = sentState(BB, SM);
+    const t = BB.snapTurn || (CUT ? null : ((BB.d || {}).mt || {}).turn), band = t ? t.top_band : '';
+    const ko = x => (x && M && M.IND_KO && M.IND_KO[x]) || x || '';
+    const top = b && (b.ind_top || []).length ? b.ind_top.slice(0, 2).map(x => ko(x.name)).join('·') : '';
+    const parts = [v != null ? `바람 ${zw(z.name)}(${n2(v, 0)})` : '', lql ? `돈 흐름 ${lql}` : '', T ? `심리 ${fgLab(T.fg)}${T.st[1] === 'lo' || T.st[1] === 'hi' ? '·' + T.st[0] : ''}` : '', band ? `맥박 ${band}` : ''].filter(Boolean);
+    const risk = ['위험', '심각'].includes(band), fear = T && T.st[1] === 'lo', greed = T && T.st[1] === 'hi';
+    const act = risk ? '꺾일 신호가 많다. 새로 사기보다 가진 것을 지키는 쪽.'
+      : fear ? '겁이 한쪽으로 몰린 자리다. 과거엔 이런 때 나눠 산 쪽이 나았지만 흔들림이 커서 한 번에 싣지 않는다.'
+      : greed ? '모두가 낙관하는 자리다. 추격 매수는 줄이고 계획한 비중을 넘지 않는다.'
+      : ['경색', '긴축'].includes(lql) ? (band === '경계' ? '돈이 조이고 꺾일 신호도 늘었다. 늘리기는 천천히, 지지선에서만.' : '돈이 조이는 쪽이라 비중 늘리기는 천천히.')
+      : band === '경계' ? '꺾일 신호가 늘고 있다. 가진 것은 지키고 새로 사는 것은 조심.'
+      : '쏠린 신호가 없다. 정해 둔 계획대로.';
+    return `${parts.map(esc).join(' · ')}${top ? ` · 돈은 ${esc(top)}로` : ''}. ${act}`;
+  }
+
+  function sentNote(SM) {
+    const B0 = (SM || {}).bt; if (!B0) return '';
+    const o4 = B0.ic4_oos || {}, S = B0.states || {}, r = (k, nm) => S[k] ? `<tr><th>${nm}</th><td class="num">${fmt(S[k].n, 0)}주</td><td class="num ${cls(S[k].f4)}">${sgn(S[k].f4, 2, '%')}</td><td class="num ${cls(S[k].f13)}">${sgn(S[k].f13, 2, '%')}</td><td class="num">${fmt(S[k].dd5, 0)}%</td></tr>` : '';
+    return `<div class="w1-snote"><p data-g><b>왜 섞지 않고 각각 보나</b> — 2012~2026년 주 ${fmt(B0.weeks, 0)}개로 시험했다. 2020년 이후(표본 밖) 4주 뒤 S&amp;P 500 예측력(IC, 음수일수록 '공포면 오른다'가 맞음)은 공포탐욕만 ${n2(o4.fg, 2)}, 섞기 최적 비율 ${n2(o4.mix_train, 2)}, 반반 ${n2(o4.mix50, 2)}, AAII만 ${n2(o4.aaii, 2)}. 비율을 맞춰 섞으면 학습 구간에선 좋아 보이지만 표본 밖에서 떨어져(과적합) 공포탐욕을 큰 바늘, AAII를 작은 표식(금색 ▲ = AAII의 3년 위치)으로 따로 둔다. 예측력은 약해(통계 확신 t ≈ −1) 판단 보조로만 쓴다.</p>
+      <table class="bf-tbl w1-ftb" data-textfit="off"><thead><tr><th>자리(3년 평균 ±1표준편차 밖)</th><th>주</th><th>4주 뒤</th><th>13주 뒤</th><th>한 달 안 −5%</th></tr></thead><tbody>${r('both_fear', '둘 다 공포')}${r('fg_only_fear', '공포탐욕만 공포')}${r('aaii_only_fear', 'AAII만 공포')}${r('both_greed', '둘 다 탐욕')}${r('all', '전체 평균')}</tbody></table>
+      <p class="w1-cap">S&amp;P 500 수익률 · 다음 거래일 종가부터 · 자료 CNN 공포탐욕·AAII 주간 설문·Yahoo ^GSPC · 계산 core/council/2026-12-20-sentiment-mix</p></div>`;
+  }
+
   /* ---------- Brief 한 쪽 ---------- */
   async function brief(el, date, sub) {
     const h0 = location.hash, gone = () => location.hash !== h0;   // 받는 사이 다른 판·탭으로 가면 그리지도, 공용 상태(BB.cut·CUT)를 바꾸지도 않음(12/12 GPT안 app-review-2 high를 w1에도)
@@ -297,7 +405,7 @@
     BB.snapTurn = past && e.snap && e.snap.turn ? e.snap.turn : null;
     const hidePulse = past && !BB.snapTurn;
     const lat = BB.d.lat || {};
-    const [PB, b, M] = await Promise.all([past ? pastBand(e) : '', boardNear(lat), meta().catch(() => null), zoneWords()]);
+    const [PB, b, M, SM] = await Promise.all([past ? pastBand(e) : '', boardNear(lat), meta().catch(() => null), sentMix(), zoneWords()]);
     // 신고가 칩(12/12 GPT안 past-gaps-2, B 판정): 그날 현황판(board)에 있으면 그대로, 지난 호인데 현황판에 없으면 서버가 매일 남긴 core/data/newhigh/<기준일>.json(t40_ret.py newhigh), 그것도 없으면 숨김
     const nh = b && (b.sectors || []).length ? b : CUT ? await newHighOf(CUT) : null;
     if (gone()) return true;
@@ -309,12 +417,14 @@
     el.classList.add('op');
     el.innerHTML = `${head(e)}${PB}<div class="w1b${past ? ' w1-pst' : ''}">
       <section class="w1-reg" aria-label="지금 국면"><p class="w1-k">지금 국면</p><div><h1 data-textfit="off">${esc(R.name || '판단 빠짐')}</h1>${R.why || R.line ? `<p data-g>${fillNums(R.why || R.line, N)}</p>` : ''}</div></section>
-      <div class="w1-three${hidePulse ? ' w1-two' : ''}">
-        <section class="w1-col" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><small>${(((BB.d || {}).w || {}).dates || []).length ? `${esc(short(BB.d.w.dates[Math.max(0, windK(BB.d.w))]))} 마감` : '바람이 얼마나 센가'}</small><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header><div class="w1-wind">${windCol(BB)}</div></section>
-        <section class="w1-col w1-qcol" aria-label="심리 · 유동성 사분면"><header class="w1-h"><h2>심리 · 유동성</h2><small>사분면</small><button type="button" class="w1-more" data-more="quad">자세히 ›</button></header>${quadCol(BB)}</section>
-        ${hidePulse ? '' : `<section class="w1-col" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><small>위험 · 대장주의 힘 · ${BB.snapTurn ? '판 잠글 때 값' : esc(short(((BB.d || {}).mt || {}).asof || ((((BB.d || {}).mt || {}).turn) || {}).asof || '')) + ' 마감'}</small><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseCol(BB)}</section>`}
+      <div class="w1-four${hidePulse ? ' w1-3g' : ''}">
+        <section class="w1-col w1-gc" aria-label="증시 풍향계"><header class="w1-h"><h2>증시 풍향계</h2><button type="button" class="w1-more" data-more="wind">자세히 ›</button></header>${windMini(BB)}</section>
+        <section class="w1-col w1-gc" aria-label="유동성"><header class="w1-h"><h2>유동성</h2><button type="button" class="w1-more" data-more="lq">자세히 ›</button></header>${liqCol(BB)}</section>
+        <section class="w1-col w1-gc" aria-label="심리"><header class="w1-h"><h2>심리</h2><button type="button" class="w1-more" data-more="tc">자세히 ›</button></header>${sentCol(BB, SM)}</section>
+        ${hidePulse ? '' : `<section class="w1-col w1-gc" aria-label="맥박"><header class="w1-h"><h2>맥박</h2><button type="button" class="w1-more" data-more="pulse">자세히 ›</button></header>${pulseMini(BB)}</section>`}
       </div>
-      <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}${nhChips(nh)}</section>
+      <p class="w1-vd"><b>총평</b><span data-g>${verdict(BB, SM, b, M)}</span></p>
+      <section class="w1-col w1-icol" aria-label="산업 풍향계"><header class="w1-h"><h2>산업 풍향계</h2><small>바람이 어디로 부나${b && b.date ? ` · 약 145개 세부 산업 · 시가총액 가중 · ${esc(short(b.date))} 마감` : ''}</small><button type="button" class="w1-more" data-more="ind">자세히 ›</button></header>${indCol(b, M)}<div class="w1-isub">${nhChips(nh)}<div class="w1-wind">${secChips(BB)}</div></div></section>
       <div class="w1-foot">
         <section class="w1-sg"><p class="w1-lab">신호 <small>눈여겨볼 것 · 누르면 까닭</small></p>${sig.length ? `<ol>${sig.map((x, i) => `<li><button type="button" data-sig="s${i}"><span class="num">${i + 1}</span>${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
         <section class="w1-ns"><p class="w1-lab">소음 <small>흘려도 될 것 · 누르면 까닭</small></p>${noi.length ? `<ol>${noi.map((x, i) => `<li><button type="button" data-sig="n${i}">${ttl(x)}</button></li>`).join('')}</ol>` : '<p class="w1-miss">오늘 판에 없음</p>'}</section>
@@ -329,15 +439,18 @@
     const more = k => {
       if (k === 'wind') windOv('증시 풍향계 — 전체 화면', 'wind', 'brief');
       else if (k === 'ind') windOv('산업 풍향계 — 전체 표·강세주·약세주·신고가', 'ind', 'brief-ind');
-      else if (k === 'pulse') openOv('맥박 — 낙폭 경고등 · 시장 체력', CUT && !BB.snapTurn ? '<p class="w1-miss">이 판에는 그날 맥박 값이 저장돼 있지 않습니다.</p>' : `${PB && !BB.snapTurn ? PB : ''}${BB.pulse()}${BB.leaders()}`, c => BB.bind(c));
-      else if (k === 'quad') { const h0 = location.hash; cmNear(CUT || (BB.d.lat || {}).date || '').catch(() => null).then(cm => { if (location.hash === h0) quadOv(BB, cm); }); }   // 코멘트를 받는 사이 다른 판·탭으로 가면 열지 않음(12/12 GPT안 wind-past-2 중 이 줄만)
+      else if (k === 'pulse') { const go = () => openOv('맥박 — 위험 바늘 · 낙폭 경고등 · 시장 체력', CUT && !BB.snapTurn ? '<p class="w1-miss">이 판에는 그날 맥박 값이 저장돼 있지 않습니다.</p>' : `${PB && !BB.snapTurn ? PB : ''}<div class="w1-pov">${pulseCol(BB)}</div>${BB.healthBox ? BB.healthBox() : ''}${BB.pulse()}${BB.leaders()}`, c => { BB.bind(c); c.querySelectorAll('[data-fab]').forEach(btn => btn.onclick = () => { const t = BB.snapTurn || (CUT ? null : ((BB.d || {}).mt || {}).turn); if (t && t.fab) openOv('주도주 준비 — 매수 조건 갖춘 종목 · 석스 Fab', fabOv(t.fab)); }); });
+        (BB.loadKR ? BB.loadKR() : Promise.resolve()).catch(() => null).then(() => { if (location.hash === h0) go(); }); }
+      else if (k === 'tc' || k === 'lq') openOv(k === 'tc' ? '심리 — 공포탐욕 · AAII · 10지표' : '유동성 — 6지표 · 보조판', `${k === 'tc' ? sentNote(SM) : ''}<div class="w1-slot"></div>`, c => flow(c.querySelector('.w1-slot'), date).then(() => { CUT = past && e.asof ? String(e.asof).slice(0, 10) : ''; }));
+      else if (k === 'quad') {   // 12/20 계기판 줄로 바꾼 뒤에도 옛 단추·주소용으로 남김
+ const h0 = location.hash; cmNear(CUT || (BB.d.lat || {}).date || '').catch(() => null).then(cm => { if (location.hash === h0) quadOv(BB, cm); }); }   // 코멘트를 받는 사이 다른 판·탭으로 가면 열지 않음(12/12 GPT안 wind-past-2 중 이 줄만)
       else if (k === 'ifthen') openOv('조건판 — 무엇이 바뀌면 생각을 고치나', BB.ifthen(B.ifthen, N, e.asof), c => { BB.bind(c); mvBind(c, N, e.asof); });
     };
     el.querySelectorAll('[data-more]').forEach(btn => btn.onclick = () => more(btn.dataset.more));
     el.querySelectorAll('[data-nh]').forEach(btn => btn.onclick = () => nhOv(nh, btn.dataset.nh));
     el.querySelectorAll('[data-fab]').forEach(btn => btn.onclick = () => { const t = BB.snapTurn || (CUT ? null : ((BB.d || {}).mt || {}).turn); if (t && t.fab) openOv('주도주 준비 — 매수 조건 갖춘 종목 · 석스 Fab', fabOv(t.fab)); });
     const sb = el.querySelector('.w1-wind');
-    const bindPer = () => sb.querySelectorAll('[data-per]').forEach(btn => btn.onclick = () => { BB.secPer = btn.dataset.per; sb.innerHTML = windCol(BB); bindPer(); });
+    const bindPer = () => sb.querySelectorAll('[data-per]').forEach(btn => btn.onclick = () => { BB.secPer = btn.dataset.per; sb.innerHTML = secChips(BB); bindPer(); });
     if (sb) bindPer();
     if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
     if (sub === 'wind' || sub === 'ind' || sub === 'pulse') more(sub);
@@ -572,5 +685,27 @@
     return true;
   }
 
-  window.BRIEF_W1 = {brief, flow};
+  /* ---------- Desk 오른쪽 — 심리 지표·유동성 6지표 빽빽한 목록(12/20 석스님 "데스크와 플로우 지표들을 모아서 … flow 탭은 없애줘")
+     값·점수는 Flow 한 쪽과 같은 칸(series.json s_tc_*·s_lq2_*), 줄을 누르면 같은 흐름 차트 겹창. 경고·입력 점검 한 줄도 그대로. ---------- */
+  async function deskFlow(el, cut) {
+    const BB = await boards(); if (!BB || !BB.d || !BB.d.s || !el) return false;
+    const M = await meta().catch(() => null); if (!M || !M.lq2) return false;
+    CUT = cut || '';
+    const S = BB.d.s, ds = S.dates || [], C = S.cols || {}, lat = BB.d.lat || {};
+    const i = idxOf(ds, CUT || lat.date || ds[ds.length - 1]); if (i < 0) return false;
+    const F = await factors(), L = tcList(M, F), warns = ['hy', 'vix', 'margin'].map(k => WARN[k](C, i)).filter(Boolean);
+    const arr = (a, b) => a == null || b == null || a === b ? '' : a > b ? `<span class="up">▲${n2(a - b, Number.isInteger(a - b) ? 0 : 1)}</span>` : `<span class="down">▼${n2(b - a, Number.isInteger(b - a) ? 0 : 1)}</span>`;
+    const tc = L.map(m => { const s = (C['s_tc_' + m.key] || [])[i], s0 = (C['s_tc_' + m.key] || [])[i - 5], v = (C['tc_' + m.key] || [])[i], lb = s ? M.TC_LABELS[s] : null;
+      return `<li data-ch="tc:${esc(m.key)}" role="button" tabindex="0" title="${esc(m.name)} · 누르면 흐름 차트"><span class="n">${esc(m.short || m.name)}</span><b class="num">${v == null ? '—' : (SIGNED.has(m.key) ? sgn(v, m.dec) : n2(v, m.dec)) + esc(m.unit || '')}</b>${s ? (s === 3 ? `<span class="w1-pill nd">3 ${m.key === 'hy' ? HYW[lb] || lb : lb}</span>` : pillS(TCV, s, `${s} ${m.key === 'hy' ? HYW[lb] || lb : lb}`)) : '<span class="w1-pill nd">없음</span>'}<i>${arr(s, s0)}</i></li>`; }).join('');
+    const lq = (M.lq2 || []).map(m => { const s = (C['s_lq2_' + m.key] || [])[i], s0 = (C['s_lq2_' + m.key] || [])[i - 5], v = (C['lq2_' + m.key] || [])[i], r = s == null ? null : Math.min(5, Math.max(1, Math.round(s)));
+      return `<li data-ch="lq2:${esc(m.key)}" role="button" tabindex="0" title="${esc(m.name)} · ${esc(m.easy || '')} · 누르면 흐름 차트"><span class="n">${esc(({credit: '신용 스프레드', fci: '금융여건', dollar: '달러', pol2y: '2년물 금리', netliq: '순유동성', y10: '10년물 금리'})[m.key] || String(m.short || m.name).replace(/ ?3개월 변화$/, ''))}</span><b class="num">${v == null ? '—' : sgn(v, m.dec) + esc(m.unit)}</b>${r ? (r === 3 ? `<span class="w1-pill nd">${n2(s, 1)} ${M.LQ_LABELS[r]}</span>` : pillS(LQV, r, `${n2(s, 1)} ${M.LQ_LABELS[r]}`)) : '<span class="w1-pill nd">없음</span>'}<i>${arr(s == null ? null : +s.toFixed(1), s0 == null ? null : +s0.toFixed(1))}</i></li>`; }).join('');
+    el.innerHTML = `<section class="dk-fl" aria-label="심리 지표"><h2 class="dk-h">심리 ${fmt(L.length, 0)}지표 <small>1 공포 ~ 5 광기 · 화살표 = 1주 전보다 · ${esc(short(ds[i]))}</small></h2><ul class="dk-fll">${tc}</ul></section>
+      <section class="dk-fl" aria-label="유동성 지표"><h2 class="dk-h">유동성 6지표 <small>3개월 변화 · 점수 5 = 돈이 풀리는 쪽</small></h2><ul class="dk-fll">${lq}</ul></section>
+      ${warns.length ? `<p class="w1-warn dk-flw">${warns.map(w => `<span>⚠ ${esc(w)}</span>`).join('')}</p>` : ''}${health(C, ds, i, L, M, lat).replace('class="w1-hl', 'class="w1-hl dk-flh')}`;
+    const openCh = key => { const sp = chartSpec(key, C, ds, i, M, F, L); seriesOv(Object.assign({ds, i, ix: {spx: C.spx, ndx: C.ndx}}, sp)); };
+    el.querySelectorAll('[data-ch]').forEach(x => { x.onclick = ev => { ev.stopPropagation(); openCh(x.dataset.ch); }; x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openCh(x.dataset.ch); } }; });
+    return true;
+  }
+
+  window.BRIEF_W1 = {brief, flow, deskFlow};
 })();
