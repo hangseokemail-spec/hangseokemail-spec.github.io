@@ -27,23 +27,30 @@ STATE = os.path.join(HUB, 'core', 'criteria', 'state.json')
 FLAG = os.path.join(HERE, 'news_flag.json')
 SEMI = {'메모리·저장', '반도체 장비', 'AI 연산칩', '네트워크칩', '아날로그칩', '파운드리'}
 BIGTECH = {'대형 플랫폼', '소프트웨어', 'AI 연산칩'}
-EVENT_RX = re.compile(r'실적|가이던스|어닝|earnings|금리|FOMC|연준|관세|수출\s?통제|규제|정책|CPI|고용|지수 편입|락업')
-REVISION_RX = re.compile(r'추정치|컨센서스|목표가|상향|하향|revision|EPS 전망')
-OFF_RX = re.compile(r'여행|요리|연예|스포츠|패션|건강 상식|생활')
+# 12/20 협의체(아스트라 반론·Neon 자료, 집 PC CLI) 반영: 대소문자 무시, 정책·고용은 수식어와 묶음, 상향·하향은 재무 낱말 뒤에만,
+# 영문 실 이름(export-control 등)도 이벤트로, '생활' 단독은 '생활물가'를 깎아 뺌.
+EVENT_RX = re.compile(r'실적|가이던스|어닝|earnings|금리|FOMC|연준|Fed|파월|관세|tariff|수출\s?통제|export[- ]?control|제재|sanction|법안|행정명령|보조금|'
+                      r'(?:통화|재정|관세|무역|산업|정부|연준)\s?정책|규제|CPI|PCE|PPI|GDP|PMI|ISM|비농업|실업률|고용\s?(?:지표|보고서|통계)|'
+                      r'지수\s?편입|락업|설비\s?투자|capex|수주|무역\s?휴전', re.I)
+REVISION_RX = re.compile(r'컨센서스|목표\s?(?:주)?가|투자의견|upgrade|downgrade|price\s?target|estimate|revision|EPS\s?전망|'
+                         r'(?:실적|이익|매출|EPS|추정치|전망)\s?.{0,6}(?:상향|하향)', re.I)
+OFF_RX = re.compile(r'여행|요리|레시피|맛집|연예|드라마|스포츠|패션|건강\s?상식|생활\s?(?:팁|정보)|운세|반려동물|lifestyle|entertainment', re.I)
+OFF_CLS = {'생활', '문화', '연예', '스포츠', '여행', 'lifestyle', 'culture', 'entertainment'}
 _C = {}
 
 
 def _load():
     if _C:
         return _C
+    bad = []   # 12/20 협의체: 입력이 깨지면 조용히 일부만 살리지 말고 가점 전체를 끄고 까닭을 남김
     try:
         cur = json.load(open(CUR, encoding='utf-8'))
-    except Exception:
-        cur = {}
+    except Exception as e:  # noqa: BLE001
+        cur, _ = {}, bad.append(f'current.json {type(e).__name__}')
     try:
         st = json.load(open(STATE, encoding='utf-8'))
-    except Exception:
-        st = {}
+    except Exception as e:  # noqa: BLE001
+        st, _ = {}, bad.append(f'state.json {type(e).__name__}')
     try:
         flag = json.load(open(FLAG, encoding='utf-8'))
     except Exception:
@@ -73,12 +80,14 @@ def _load():
         c, lo, hi = a.get('종가'), a.get('다음 장 덜기선'), a.get('다음 장 다시 들 값')
         if not c:
             continue
-        if (a.get('상태') == 'hold' and lo and c / lo - 1 <= 0.02) or (a.get('상태') == 'out' and hi and hi / c - 1 <= 0.02):
+        # 12/20 협의체: 근접은 선 앞 0~2%만(이미 넘은 것은 근접이 아님)
+        if (a.get('상태') == 'hold' and lo and 0 <= c / lo - 1 <= 0.02) or (a.get('상태') == 'out' and hi and 0 <= hi / c - 1 <= 0.02):
             near_assets.add(k)
     for k in near_assets:
-        for name in (SEMI if k == 'SMH' else BIGTECH):
+        # 12/20 협의체: SPY 근접을 대형 기술로 번지게 하지 않음(SMH→반도체, QQQ→대형 기술만)
+        for name in {'SMH': SEMI, 'QQQ': BIGTECH}.get(k, set()):
             near_theme |= set(J.THEMES.get(name, []))
-    _C.update(w=w, hot=hot, cand=cand | {'QQQ', 'SMH', 'SPY'}, near=near_assets | near_theme | warm, flag=flag)
+    _C.update(w=w, hot=hot, cand=cand | {'QQQ', 'SMH', 'SPY'}, near=near_assets | near_theme | warm, flag=flag, bad=bad)
     return _C
 
 
@@ -92,6 +101,9 @@ def bonus(card):
     if card.get('lead'):
         syms.add(card['lead'])
     text = ' '.join(str(card.get(k) or '') for k in ('title', 'claim')) + ' ' + ' '.join(card.get('thr') or [])
+    cls = {str(x) for x in ([card.get('cls')] if isinstance(card.get('cls'), str) else (card.get('cls') or []))}
+    if not syms and (cls & OFF_CLS or OFF_RX.search(text)) and not EVENT_RX.search(text):
+        return -10, '돈과 무관한 읽을거리'
     if syms & C['hot']:
         return w[0], '켜진 감지기 테마'
     if syms & C['cand']:
@@ -102,8 +114,6 @@ def bonus(card):
         return w[3], '실적·정책 이벤트'
     if REVISION_RX.search(text):
         return w[4], '이익 추정 수정'
-    if OFF_RX.search(text) and not syms:
-        return -10, '돈과 무관한 읽을거리'
     return w[5], ''
 
 
@@ -111,15 +121,23 @@ def rank_bonus(card):
     """brief_select._rank가 더할 값. 깃발이 꺼져 있으면 0."""
     C = _load()
     f = C['flag']
-    if not f.get('on'):
+    if not f.get('on') or C.get('bad'):
         return 0.0
     b, _ = bonus(card)
     return b * float(f.get('scale', 0.5))
 
 
+def shadow(card):
+    """깃발과 상관없이 매긴 가점(그림자 기록용) — (점수, 까닭) 또는 입력이 깨졌으면 (None, 까닭)."""
+    C = _load()
+    if C.get('bad'):
+        return None, '입력 깨짐: ' + ', '.join(C['bad'])
+    return bonus(card)
+
+
 def selftest():
     _C.clear()
-    _C.update(w=[30, 25, 20, 15, 10, 0], hot={'NVDA'}, cand={'QQQ', 'SMH', 'SPY', 'DELL'}, near={'AMAT'}, flag={'on': True, 'scale': 0.5})
+    _C.update(w=[30, 25, 20, 15, 10, 0], hot={'NVDA'}, cand={'QQQ', 'SMH', 'SPY', 'DELL'}, near={'AMAT'}, flag={'on': True, 'scale': 0.5}, bad=[])
     assert bonus({'syms': ['NVDA', 'DELL']})[0] == 30
     assert bonus({'syms': ['DELL']})[0] == 25
     assert bonus({'syms': ['AMAT']})[0] == 20
@@ -127,6 +145,13 @@ def selftest():
     assert bonus({'syms': ['XYZ'], 'title': '목표가 상향'})[0] == 10
     assert bonus({'title': '주말 여행 추천'})[0] == -10
     assert bonus({'syms': ['XYZ'], 'title': '그냥 소식'})[0] == 0
+    assert bonus({'title': '생활물가 3% 올라'})[0] == 0          # '생활' 단독 감점 없음
+    assert bonus({'title': '해상도 상향 패치'})[0] == 0           # 상향 단독은 수정 아님
+    assert bonus({'title': 'Export-control 강화', 'thr': ['export-control']})[0] == 15
+    assert bonus({'title': '주말 맛집', 'cls': '생활'})[0] == -10
+    _C['bad'] = ['state.json x']
+    assert rank_bonus({'syms': ['NVDA']}) == 0 and shadow({'syms': ['NVDA']})[0] is None
+    _C['bad'] = []
     assert rank_bonus({'syms': ['NVDA']}) == 15
     _C['flag'] = {'on': False}
     assert rank_bonus({'syms': ['NVDA']}) == 0

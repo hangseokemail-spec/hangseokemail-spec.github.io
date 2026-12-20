@@ -1,1 +1,1 @@
-{"on": true, "scale": 0.5, "why": "12/20 B 실행기 — 기준판 news_weights 가점(최대 +15). 끄려면 on을 false로", "by": "일감 20261220-0945 ④"}
+{"on": false, "scale": 0.5, "why": "12/20 a-takeover — 협의체(아스트라 판정 off·Neon) 반영: 그림자 비교가 오늘 state.json을 써서 미래 정보가 섞여 효과 증거가 안 됨. 순위에는 안 더하고 slate 칸 crit에 판마다 기록(그림자). state.json·current.json은 커밋 이력이 있으니 그날 판본으로 10판 이상 다시 비교한 뒤 켬", "by": "a-takeover 12/20 11:00", "prev": {"on": true, "scale": 0.5}}

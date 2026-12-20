@@ -247,7 +247,7 @@ def _slot(c, why):
             'research': (c.get('conf') if isinstance(c.get('conf'), (int, float)) else 60) < 80, 'desk': _desk(c), 'why': why,
             'syms': c.get('syms') or [], 'members': c.get('members') or [], 'lead': rules.lead_of(c), 'sector': rules.sector_of(c),
             'impact': rules.impact(c), 'rank_score': _rank(c), 'I': imp_weights.imp_of(c), 'quiet': _quiet(c), 'quiet_loose': _quiet(c, False),
-            'cls': c.get('cls')}
+            'cls': c.get('cls'), 'crit': _crit_shadow(c)}
 
 
 def groups_of(s):
@@ -298,6 +298,16 @@ def _crit_bonus(c):
         return news_bonus.rank_bonus(c)
     except Exception:
         return 0.0
+
+
+def _crit_shadow(c):
+    """기준판 가점 그림자 기록(깃발과 상관없이 [점수, 까닭]) — 12/20 협의체: 끊겨도 모르던 것을 판마다 남김."""
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'criteria', 'engine'))
+        import news_bonus
+        return list(news_bonus.shadow(c))
+    except Exception as e:  # noqa: BLE001
+        return [None, f'불러오기 실패 {type(e).__name__}']
 
 
 def _rank(c):
