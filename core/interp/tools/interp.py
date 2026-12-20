@@ -10,6 +10,7 @@
   link ID ID --date YYYY-MM-DD --why "한 줄"   (주말) 두 줄기가 만난다 — 같은 원인·같은 숫자에 닿음
   month [--month YYYY-MM]   (월) 면 장부 id·실·만남으로 줄기를 묶어 '면 후보'를 보인다 — 면은 FRAMES.md 자리가 세움
   traces [--min 3]          뇌 기억(core/thesis/MEMORY.md) 쪽에 넘길 만한 줄기 — 출력만, 기억 장부에 쓰지 않음(동결)
+  export [--out 파일]       장부 전체를 한 장(md)으로 — 드라이브 AI/석코노미/interp/장부/<날짜>.md 에 회차마다 올림
   week [--end YYYY-MM-DD]   지난 7일 칸별 건수·읽힘·채택률 + 줄기
   all                       시험 시작부터 합계(1달 판정용)
 공개 허브에 남는 것은 id·제목 한 줄·판정뿐 — 본문은 seoks-ledger interp/. 보유·비중·계좌를 넣지 않는다.
@@ -221,6 +222,8 @@ def main(a):
     mo.add_argument('--month')
     tr = sp.add_parser('traces')
     tr.add_argument('--min', type=int, default=3)
+    ex = sp.add_parser('export')
+    ex.add_argument('--out')
     cs = sp.add_parser('chains')
     cs.add_argument('--since', default='0000')
     u = sp.add_parser('use')
@@ -303,6 +306,27 @@ def main(a):
                              ensure_ascii=False))
             n += 1
         print(f'# 후보 {n}개 (서로 다른 {x.min}밤 이상·굵어짐 1번 이상·끊기지 않음)')
+    elif x.cmd == 'export':
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            print(f'# 해석실 장부 — {now()} KST (id·제목·확인일·판정만, 본문은 칸별 폴더)\n')
+            print('## 선 전부'); print('| id | 칸 | 날짜 | 이어받음 | 상태 | 실 | 면 | 확신 | 확인일 | 제목 |'); print('|---|---|---|---|---|---|---|---|---|---|')
+            for r in rows:
+                print(f"| {r['id']} | {r['kind']} | {r['date']} | {r.get('from') or ''} | {r.get('state') or '새'} | {r.get('thread') or ''} | {r.get('frame') or ''} | {r.get('conf') or ''} | {r.get('check') or ''} | {r['title']} |")
+            print('\n## 읽는 쪽 판정(소급 포함)'); print('| id | 판정 | 어디 | 누가 | 까닭 | 때 |'); print('|---|---|---|---|---|---|')
+            for u in uses:
+                print(f"| {u['id']} | {u['verdict']} | {u['where']} | {u.get('by','')} | {u.get('why','')} | {u['at']} |")
+            print('\n## 끊김'); [print(f"- {c['date']} {c['id']} — {c['why']}") for c in cuts] or print('- 없음')
+            print('\n## 만남'); [print(f"- {l['date']} {l['a']} ↔ {l['b']} — {l['why']}") for l in load(LINK)] or print('- 없음')
+            print('\n## 줄기'); print('```'); show_chains(rows, uses, cuts); print('```')
+            print('\n## 합계'); print('```'); show(stats(rows, uses, START, '9999'), f'해석실 시험 합계 {START} ~'); print('```')
+        t = buf.getvalue()
+        if x.out:
+            open(x.out, 'w', encoding='utf-8').write(t)
+            print(f'씀: {x.out}')
+        else:
+            print(t)
     elif x.cmd == 'chains':
         show_chains(rows, uses, cuts, x.since)
     elif x.cmd == 'use':
