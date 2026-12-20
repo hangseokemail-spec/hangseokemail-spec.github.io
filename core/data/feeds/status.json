@@ -172,20 +172,20 @@
   "weight": 1.2
  },
  "feed-industry": {
-  "at": "2026-12-20T19:37:53+09:00",
+  "at": "2026-12-20T20:10:22+09:00",
   "customs": "ok",
   "customs_nation": "주말 건너뜀",
   "customs_nation_rows_added": 0,
   "customs_rows_added": 0,
   "dram_rows_added": 0,
   "error_sample": [
-   "scout ppisemi: HTTP Error 403: Forbidden",
+   "scout rampai: HTTP Error 403: Forbidden",
    "scout domn: HTTP Error 403: Forbidden",
    "scout erco: HTTPError 403"
   ],
   "errors": 3,
   "fail_streak": 0,
-  "last_ok": "2026-12-20T19:37:53+09:00",
+  "last_ok": "2026-12-20T20:10:22+09:00",
   "mem_cn": {
    "cfm_date": "2026-12-15",
    "cxmt": [
@@ -200,10 +200,11 @@
    ],
    "date": "2026-12-20",
    "ddr5_16g_7d": -1.74,
-   "filled": 115,
+   "filled": 0,
    "items": 265,
-   "rows_added": 322
+   "rows_added": 56
   },
+  "mem_lead_points": 148,
   "mem_public_points": 800,
   "mem_spot": {
    "board": {
@@ -3426,7 +3427,7 @@
   },
   "ok": true,
   "taiwan_rows_added": 0,
-  "vast_rows_added": 8
+  "vast_rows_added": 6
  },
  "feed-macro": {
   "at": "2026-12-20T19:03:01+09:00",
