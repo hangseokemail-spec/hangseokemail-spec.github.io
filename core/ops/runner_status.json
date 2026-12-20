@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-20T10:38:53+09:00",
+ "checked_at": "2026-12-20T12:22:31+09:00",
  "secrets_present": {
   "ALPACA_API_KEY_ID": true,
   "ALPACA_API_SECRET": true,
@@ -27,7 +27,6 @@
   "GEMINI_RESEARCH_KEY": false,
   "GH_TOKEN": true,
   "GITHUB_TOKEN": true,
-  "HK_COOKIE": false,
   "KIS_APP_KEY": true,
   "KIS_APP_SECRET": true,
   "KIWOOM_APP_KEY": true,
@@ -74,7 +73,6 @@
   "GDRIVE_RCLONE_TOKEN",
   "GEMINI_API_KEY",
   "GEMINI_RESEARCH_KEY",
-  "HK_COOKIE",
   "ROIC_KEY",
   "SIG_TOKEN_B",
   "SIG_TOKEN_BIOS",
@@ -142,13 +140,13 @@
   },
   "radar-sync": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T09:27:37.048654+09:00",
-   "last_end": "2026-12-20T09:27:37.048654+09:00",
+   "last_ok": "2026-12-20T11:51:58.223593+09:00",
+   "last_end": "2026-12-20T11:51:58.223593+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 19,
-    "cpu_s": 0.5,
-    "cg_mb": 91
+    "rss_mb": 22,
+    "cpu_s": 0.3,
+    "cg_mb": 46
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -157,13 +155,13 @@
   },
   "wealth-score": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T09:25:20.884205+09:00",
-   "last_end": "2026-12-20T09:25:20.884205+09:00",
+   "last_ok": "2026-12-20T11:52:00.141940+09:00",
+   "last_end": "2026-12-20T11:52:00.141940+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 24,
-    "cpu_s": 2.6,
-    "cg_mb": 59
+    "rss_mb": 25,
+    "cpu_s": 0.2,
+    "cg_mb": 58
    },
    "mem_peak": {
     "rss_mb": 28,
@@ -217,13 +215,13 @@
   },
   "wealth-push": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T08:53:41.837397+09:00",
-   "last_end": "2026-12-20T08:53:41.837397+09:00",
+   "last_ok": "2026-12-20T11:53:02.212546+09:00",
+   "last_end": "2026-12-20T11:53:02.212546+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 23,
-    "cpu_s": 0.5,
-    "cg_mb": 26
+    "cpu_s": 0.3,
+    "cg_mb": 59
    },
    "mem_peak": {
     "rss_mb": 29,
@@ -262,13 +260,13 @@
   },
   "wealth-book": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T09:42:08.316051+09:00",
-   "last_end": "2026-12-20T09:42:08.316051+09:00",
+   "last_ok": "2026-12-20T11:58:33.925231+09:00",
+   "last_end": "2026-12-20T11:58:33.925231+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 25,
-    "cpu_s": 1.3,
-    "cg_mb": 81
+    "cpu_s": 1.2,
+    "cg_mb": 129
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -277,13 +275,13 @@
   },
   "wealth-judge-req": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T10:07:11.594458+09:00",
-   "last_end": "2026-12-20T10:07:11.594458+09:00",
+   "last_ok": "2026-12-20T12:22:00.474836+09:00",
+   "last_end": "2026-12-20T12:22:00.474836+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 22,
+    "rss_mb": 21,
     "cpu_s": 0.5,
-    "cg_mb": 225
+    "cg_mb": 24
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -508,13 +506,13 @@
   },
   "wealth-port-sync": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T08:49:06.315207+09:00",
-   "last_end": "2026-12-20T08:49:06.315207+09:00",
+   "last_ok": "2026-12-20T11:52:55.850440+09:00",
+   "last_end": "2026-12-20T11:52:55.850440+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 25,
-    "cpu_s": 1.7,
-    "cg_mb": 118
+    "rss_mb": 24,
+    "cpu_s": 0.2,
+    "cg_mb": 57
    },
    "mem_peak": {
     "rss_mb": 27,
@@ -625,20 +623,20 @@
   },
   "workroom-order": {
    "last_status": "skip",
-   "last_ok": "2026-12-20T04:33:05.395188+09:00",
-   "last_end": "2026-12-20T04:33:05.395188+09:00",
+   "last_ok": "2026-12-20T11:59:49.433626+09:00",
+   "last_end": "2026-12-20T11:59:49.433626+09:00",
    "fail_streak": 0
   },
   "stance-watch": {},
   "workroom-state": {
-   "last_status": "fail",
-   "last_ok": "2026-12-18T17:13:30.638205+09:00",
-   "last_end": "2026-12-20T05:50:51.594260+09:00",
-   "fail_streak": 424,
+   "last_status": "ok",
+   "last_ok": "2026-12-20T12:19:49.012424+09:00",
+   "last_end": "2026-12-20T12:19:49.012424+09:00",
+   "fail_streak": 0,
    "mem": {
-    "rss_mb": 23,
-    "cpu_s": 0.0,
-    "cg_mb": 103
+    "rss_mb": 25,
+    "cpu_s": 3.2,
+    "cg_mb": 54
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -647,8 +645,8 @@
   },
   "workroom-assign": {
    "last_status": "skip",
-   "last_ok": "2026-12-20T04:33:04.839330+09:00",
-   "last_end": "2026-12-20T04:33:04.839330+09:00",
+   "last_ok": "2026-12-20T11:59:44.313717+09:00",
+   "last_end": "2026-12-20T11:59:44.313717+09:00",
    "fail_streak": 0
   },
   "brain-fallback-off-1219": {},
@@ -1097,13 +1095,13 @@
   },
   "api-exec": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T10:31:26.324309+09:00",
-   "last_end": "2026-12-20T10:31:26.324309+09:00",
+   "last_ok": "2026-12-20T12:07:14.000130+09:00",
+   "last_end": "2026-12-20T12:07:14.000130+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 306,
-    "cpu_s": 155.4,
-    "cg_mb": 380
+    "rss_mb": 294,
+    "cpu_s": 396.6,
+    "cg_mb": 591
    },
    "mem_peak": {
     "rss_mb": 483,
@@ -1317,13 +1315,13 @@
   "seokonomy-pool": {},
   "union-listen": {
    "last_status": "skip",
-   "last_ok": "2026-12-20T09:32:46.473259+09:00",
-   "last_end": "2026-12-20T09:32:46.473259+09:00",
+   "last_ok": "2026-12-20T11:58:58.712426+09:00",
+   "last_end": "2026-12-20T11:58:58.712426+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 60,
-    "cpu_s": 3.4,
-    "cg_mb": 136
+    "cpu_s": 3.1,
+    "cg_mb": 101
    },
    "mem_peak": {
     "rss_mb": 62,
@@ -1452,9 +1450,9 @@
    }
   },
   "deploy-site": {
-   "last_status": "ok",
-   "last_ok": "2026-12-20T10:03:44.395096+09:00",
-   "last_end": "2026-12-20T10:03:44.395096+09:00",
+   "last_status": "skip",
+   "last_ok": "2026-12-20T11:51:37.608294+09:00",
+   "last_end": "2026-12-20T11:51:37.608294+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 320,
@@ -1468,13 +1466,13 @@
   },
   "runner-log": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T00:35:16.187873+09:00",
-   "last_end": "2026-12-20T00:35:16.187873+09:00",
+   "last_ok": "2026-12-20T10:40:50.232426+09:00",
+   "last_end": "2026-12-20T10:40:50.232426+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 29,
-    "cpu_s": 0.2,
-    "cg_mb": 87
+    "rss_mb": 33,
+    "cpu_s": 1.0,
+    "cg_mb": 66
    },
    "mem_peak": {
     "rss_mb": 33,
@@ -1511,13 +1509,13 @@
   },
   "mailbox-bridge": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T10:38:42.724633+09:00",
-   "last_end": "2026-12-20T10:38:42.724633+09:00",
+   "last_ok": "2026-12-20T12:07:17.754188+09:00",
+   "last_end": "2026-12-20T12:07:17.754188+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 33,
-    "cpu_s": 0.5,
-    "cg_mb": 240
+    "cpu_s": 0.2,
+    "cg_mb": 43
    },
    "mem_peak": {
     "rss_mb": 34,
@@ -1526,15 +1524,16 @@
   },
   "toss-master": {
    "last_status": "ok",
-   "last_ok": "2026-12-19T05:23:26.376781+09:00",
-   "last_end": "2026-12-19T05:23:26.376781+09:00",
+   "last_ok": "2026-12-20T10:43:40.798964+09:00",
+   "last_end": "2026-12-20T10:43:40.798964+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 27,
-    "cg_mb": 50
+    "rss_mb": 33,
+    "cpu_s": 2.9,
+    "cg_mb": 104
    },
    "mem_peak": {
-    "rss_mb": 30,
+    "rss_mb": 33,
     "cg_mb": 125
    }
   },
@@ -1768,13 +1767,13 @@
   },
   "log-tail": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T10:13:48.486570+09:00",
-   "last_end": "2026-12-20T10:13:48.486570+09:00",
+   "last_ok": "2026-12-20T11:16:59.833215+09:00",
+   "last_end": "2026-12-20T11:16:59.833215+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 33,
-    "cpu_s": 1.4,
-    "cg_mb": 248
+    "rss_mb": 34,
+    "cpu_s": 2.3,
+    "cg_mb": 78
    },
    "mem_peak": {
     "rss_mb": 34,
@@ -1872,13 +1871,13 @@
   },
   "report-sync": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T10:22:57.432891+09:00",
-   "last_end": "2026-12-20T10:22:57.432891+09:00",
+   "last_ok": "2026-12-20T11:50:18.561419+09:00",
+   "last_end": "2026-12-20T11:50:18.561419+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 48,
-    "cpu_s": 5.0,
-    "cg_mb": 66
+    "cpu_s": 5.5,
+    "cg_mb": 140
    },
    "mem_peak": {
     "rss_mb": 50,
@@ -3116,16 +3115,17 @@
   },
   "gaps-fill-13f": {
    "last_status": "ok",
-   "last_ok": "2026-12-13T10:56:29.308521+09:00",
-   "last_end": "2026-12-13T10:56:29.308521+09:00",
+   "last_ok": "2026-12-20T11:54:03.274032+09:00",
+   "last_end": "2026-12-20T11:54:03.274032+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 34,
-    "cg_mb": 30
+    "rss_mb": 35,
+    "cpu_s": 4.1,
+    "cg_mb": 110
    },
    "mem_peak": {
     "rss_mb": 43,
-    "cg_mb": 30
+    "cg_mb": 110
    }
   },
   "gaps-fill-hub": {
@@ -4039,14 +4039,14 @@
    }
   },
   "union-relay": {
-   "last_status": "ok",
-   "last_ok": "2026-12-20T08:54:40.397332+09:00",
-   "last_end": "2026-12-20T08:54:40.397332+09:00",
+   "last_status": "skip",
+   "last_ok": "2026-12-20T11:59:24.884093+09:00",
+   "last_end": "2026-12-20T11:59:24.884093+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 47,
-    "cpu_s": 4.3,
-    "cg_mb": 52
+    "rss_mb": 46,
+    "cpu_s": 3.2,
+    "cg_mb": 96
    },
    "mem_peak": {
     "rss_mb": 47,
@@ -4203,8 +4203,8 @@
   "egzion-res": {},
   "deploy-watch": {
    "last_status": "skip",
-   "last_ok": "2026-12-20T04:32:47.600140+09:00",
-   "last_end": "2026-12-20T04:32:47.600140+09:00",
+   "last_ok": "2026-12-20T12:00:02.876950+09:00",
+   "last_end": "2026-12-20T12:00:02.876950+09:00",
    "fail_streak": 0
   },
   "radar-api-card-1219": {
@@ -4317,13 +4317,13 @@
   "sec-boards": {},
   "deploy-kick": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T10:31:36.005250+09:00",
-   "last_end": "2026-12-20T10:31:36.005250+09:00",
+   "last_ok": "2026-12-20T12:11:10.244132+09:00",
+   "last_end": "2026-12-20T12:11:10.244132+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 21,
-    "cpu_s": 0.6,
-    "cg_mb": 66
+    "rss_mb": 24,
+    "cpu_s": 0.8,
+    "cg_mb": 50
    },
    "mem_peak": {
     "rss_mb": 25,
@@ -4397,14 +4397,14 @@
    }
   },
   "agent-tasks": {
-   "last_status": "ok",
-   "last_ok": "2026-12-20T09:50:34.392392+09:00",
-   "last_end": "2026-12-20T09:50:34.392392+09:00",
+   "last_status": "skip",
+   "last_ok": "2026-12-20T12:15:04.561532+09:00",
+   "last_end": "2026-12-20T12:15:04.561532+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 198,
-    "cpu_s": 241.2,
-    "cg_mb": 454
+    "rss_mb": 314,
+    "cpu_s": 457.4,
+    "cg_mb": 744
    },
    "mem_peak": {
     "rss_mb": 317,
@@ -4514,13 +4514,13 @@
   },
   "hq-letter-api": {
    "last_status": "ok",
-   "last_ok": "2026-12-20T09:37:17.679029+09:00",
-   "last_end": "2026-12-20T09:37:17.679029+09:00",
+   "last_ok": "2026-12-20T12:11:01.851686+09:00",
+   "last_end": "2026-12-20T12:11:01.851686+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 233,
-    "cpu_s": 80.5,
-    "cg_mb": 501
+    "rss_mb": 68,
+    "cpu_s": 12.2,
+    "cg_mb": 246
    },
    "mem_peak": {
     "rss_mb": 314,
