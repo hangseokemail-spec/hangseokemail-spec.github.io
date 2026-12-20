@@ -1,0 +1,80 @@
+{
+ "v": 2,
+ "at": "2026-12-20T12:51+09:00",
+ "radar_built": "2026-12-20T12:49+09:00",
+ "handoff_built": "2026-12-20T12:49+09:00",
+ "state": "warn",
+ "about": "core/radar/flow_check.py — 실적 레이더 → 브리프·석코노미·TOP100 고리와 12/20 P0 고침 다섯 가지 재발 점검(토큰 0)",
+ "checks": [
+  {
+   "key": "fresh",
+   "name": "넘김 묶음이 새로 만들어지고 있음",
+   "state": "ok",
+   "detail": "0시간 전 · 17곳",
+   "fix": "radar-rebuild가 도는지(core/ops 실행 기록), 멈춤 편지가 hq 받은함에 있는지 본다"
+  },
+  {
+   "key": "leak",
+   "name": "공개 파일에 판정이 새지 않음(12/15 결정)",
+   "state": "ok",
+   "detail": "0곳",
+   "fix": "core/radar/rebuild.py 3-1(stage0.strip)·events.handoff·crosscheck.brief가 판정 칸을 싣지 않는지 본다"
+  },
+  {
+   "key": "order",
+   "name": "판정·신호가 최종 숫자로 계산됨",
+   "state": "ok",
+   "detail": "모두 맞음",
+   "fix": "core/radar/v2_build.py close_out — 숫자를 바꾸는 단계가 finalize 뒤로 새로 생기지 않았는지 본다"
+  },
+  {
+   "key": "quarter",
+   "name": "숫자가 콜과 같은 분기 것임",
+   "state": "ok",
+   "detail": "0곳",
+   "fix": "core/radar/rules.py QWIN·coverage.yf_quarter·v2_build.sec_quarter·code_cards 8-K 맞댐을 본다"
+  },
+  {
+   "key": "promise",
+   "name": "근거 없는 '넘김'이 판정·묶음·새 분석 줄에 없음",
+   "state": "ok",
+   "detail": "0곳",
+   "fix": "v2_build.api_verdict·events.handoff가 rules.svd_kind == num 줄만 쓰는지 본다"
+  },
+  {
+   "key": "reaction",
+   "name": "주가 반응이 발표 시각에 맞는 날로 계산됨",
+   "state": "ok",
+   "detail": "발표 시각을 아는 곳 45/126(모르는 곳은 장 마감 뒤로 가정) · 최근 묶음 중 모르는 곳: RY, TD",
+   "fix": "core/radar/build.py session_of·reaction, events.handoff의 d5_partial 처리를 본다"
+  },
+  {
+   "key": "handoff",
+   "name": "넘김 묶음 = 레이더 자료(분기·숫자·문장)",
+   "state": "ok",
+   "detail": "17곳 중 다름 0곳",
+   "fix": "radar/index.html과 radar/handoff.json이 같은 rebuild 회차에서 나왔는지(둘 중 하나만 커밋됐는지) 본다"
+  },
+  {
+   "key": "top100",
+   "name": "TOP100 레이더 연결 = 레이더 자료",
+   "state": "warn",
+   "detail": "다름 3곳 — CVX(매출), SKHY(성장률), XOM(매출) · TOP100 파일이 레이더보다 먼저 만들어짐(곧 따라옴)",
+   "fix": "TOP100 top100-fund(radar_link.py)가 radar/index.html 바뀐 뒤 돌았는지 본다"
+  },
+  {
+   "key": "seokonomy",
+   "name": "석코노미 묶음(2026-12-19) = 넘김 묶음",
+   "state": "warn",
+   "detail": "그 주 새 카드 2곳 중 다름 2곳 — MU(revenue·rev_yoy·문장), ORCL(revenue·문장) · 묶음이 레이더 갱신보다 먼저 만들어짐",
+   "fix": "토 07:15 radar-rebuild → 07:50 seokonomy-pack-sat 회차가 돌았는지 본다(12/20 결정 C). 집필 뒤 바뀐 숫자는 core/seokonomy/check/earn-<토>.json(일 04:50)"
+  },
+  {
+   "key": "briefs",
+   "name": "브리프 실적 탭 요지(최근 7일 콜)",
+   "state": "ok",
+   "detail": "최근 7일 2곳 중 요지 없음 0곳",
+   "fix": "radar-briefs(monthly.py --briefs)가 radar/index.html 바뀐 뒤 돌았는지 본다"
+  }
+ ]
+}
