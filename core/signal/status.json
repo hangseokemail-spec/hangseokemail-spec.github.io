@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T23:57:43+09:00",
+ "updated": "2026-12-21T00:05:13+09:00",
  "letters": {
   "core/signal/hq/inbox/20261220-1115-brief-chart-해석실-최종-기록원칙-평가.md": {
    "app": "hq",
@@ -461,10 +461,9 @@
   },
   "core/signal/hq/inbox/20261220-2353-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T23:57:43+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
+   "status": "fired",
+   "at": "2026-12-21T00:05:13+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk5nWUaaYb8qYwtBXKr"
   }
  }
 }
