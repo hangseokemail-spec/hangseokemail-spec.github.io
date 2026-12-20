@@ -128,6 +128,20 @@
     const asof = T.asof || (R[0] && R[0].to);
     return `<span class="po-bm" data-textfit="off">${asof ? `${esc(sdate(asof))} 종가 기준` : ''}${R.length === 1 ? ` · 누적은 ${esc(sdate(R[0].from))}부터` : ''} · 같은 기간 <span class="nw">SPY ${one('SPY')}</span> · <span class="nw">QQQ ${one('QQQ')}</span></span>`;
   }
+  /* 12/20 석스님 "공격, 방어 옆에 1일, 1주..수익률 빼자.. 수익률 버튼만 있으면 될듯" — 카드 이름 옆 수익률 줄(retChips)과 머리 SPY·QQQ 줄(benchLine)은
+     화면에서 빼고, 같은 숫자(1일·1주·1달·누적 + SPY·QQQ보다 %p, 두 지수 자체 수익률)를 [수익률] 겹창 맨 위 표로 옮김 */
+  function recentTable(T, P) {
+    if (!T || !T.ports) return '';
+    const names = [...new Set(P.map(portName))].filter(n => rets(T, n).length);
+    if (!names.length) return '';
+    const R0 = rets(T, names[0]), labs = R0.map(o => o.lab), asof = T.asof || (R0[0] && R0[0].to);
+    const pc = v => v == null || !isFinite(v) ? '–' : `<b class="${cls(v)}">${sg(v, 2)}</b>`;
+    const pp = (v, k) => v == null || !isFinite(v) ? '' : `<small>${k} <b class="${cls(v)}">${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 1)}%p</b></small>`;
+    const rowP = n => { const R = rets(T, n); return `<tr><td><b style="color:${PCOL[n] || 'inherit'}">${esc(n)}</b></td>${labs.map(l => { const o = R.find(x => x.lab === l); return o ? `<td>${pc(o.v)}<br>${pp(o.v - (o.spy ?? NaN), 'SPY')}<br>${pp(o.v - (o.qqq ?? NaN), 'QQQ')}</td>` : '<td>–</td>'; }).join('')}</tr>`; };
+    const rowB = k => `<tr><td><b style="color:${PCOL[k] || 'inherit'}">${k}</b></td>${R0.map(o => `<td>${pc(k === 'SPY' ? o.spy : o.qqq)}</td>`).join('')}</tr>`;
+    return `<p class="lab" data-textfit="off">최근 수익률 <small>${asof ? `${esc(sdate(asof))} 종가 기준` : ''}${labs.includes('누적') && R0.length ? ` · 누적은 ${esc(sdate(R0[R0.length - 1].from))}부터` : ''} · 1주=5거래일 · 작은 글씨는 SPY·QQQ보다 앞섬(+)·뒤짐(−)</small></p>
+      <div class="po-scroll"><table class="board num po-tt po-rtt"><thead><tr><th></th>${labs.map(l => `<th>${l}</th>`).join('')}</tr></thead><tbody>${names.map(rowP).join('')}${rowB('SPY')}${rowB('QQQ')}</tbody></table></div>`;
+  }
   /* 시트 — 카드 높이를 바꾸지 않게 화면 위에 띄워 연다(O2 3절). 닫기 단추·바깥 누르기·Esc */
   const sheet = (id, kind, title, body) => `<div class="po-sheet" id="${id}-${kind}" hidden role="dialog" aria-label="${esc(title)}"><div class="po-sbox"><header><b>${esc(title)}</b><button type="button" class="po-x" aria-label="닫기">닫기 ✕</button></header><div class="po-sbody">${body}</div></div></div>`;
 
@@ -301,7 +315,7 @@
     const nineBody = `<p class="lab">근거 9칸 <small>좋음 · 보통 · 나쁨 — 칸을 누르면 아래 그 줄로</small></p>${nine(p.ev, id)}${empty ? '<p class="note">근거 9칸은 판단 담당이 채우는 중(새 판).</p>' : watch ? `<p class="note">근거 숫자 ${filled}/9칸 — 3칸 넘게 비어 '추천' 대신 '관찰'.</p>` : ''}
       <p class="lab po-lab2">근거 순서대로 읽기</p>${evList(p.ev, id)}${ed && j.editor && j.editor.method ? `<p class="note">고른 방법: ${esc(j.editor.method)}</p>` : ''}`;
     return `<article class="po-card${watch ? ' watch' : ''}">
-      <header><span class="rk">${i + 1}</span><h3 data-textfit="off">${pur ? `<button type="button" class="po-pb" aria-expanded="false" aria-controls="${id}-pur">${esc(p.title || '')} <span>목적 ›</span></button>` : esc(p.title || '')}</h3>${retChips(TRACK, p)}<span class="bf-chip ${watch ? 'po-w' : 'po-ok'}">${watch ? '관찰' : '추천'}</span></header>
+      <header><span class="rk">${i + 1}</span><h3 data-textfit="off">${pur ? `<button type="button" class="po-pb" aria-expanded="false" aria-controls="${id}-pur">${esc(p.title || '')} <span>목적 ›</span></button>` : esc(p.title || '')}</h3><span class="bf-chip ${watch ? 'po-w' : 'po-ok'}">${watch ? '관찰' : '추천'}</span></header>
       ${pur ? `<p class="po-pur" id="${id}-pur" hidden data-g><b>목적</b>${esc(pur)}</p>` : ''}
       ${thesis ? `<p class="po-th" data-g>${esc(thesis)}</p>` : ''}
       ${p.note ? `<p class="note" data-g>${esc(txt(p.note))}</p>` : ''}
@@ -382,9 +396,9 @@
     if (!j) { el.innerHTML = '<div class="empty">아직 모아보기 판단이 없습니다. 판단이 나오면 추천 포트가 여기에 뜹니다.</div>'; return; }
     const P = picksOf(j), M = arr(j.model_ports);
     /* 12/12 16:56 3차 7번: 카드 아래 운용 기록(그래프·표·바뀐 기록)과 3년 비교 줄은 머리 [수익률] 단추의 겹창으로 옮김 — 카드 4장이 한 화면에 */
-    const tr = trackHtml(TRACK), trBody = `${tr || '<p class="note">운용 기록을 받는 중입니다(서버가 매일 아침 core/wealth/ports/track.json을 씀).</p>'}${P.length ? `<p class="lab po-lab2">과거 성적 비교 <small>포트 넷 · SPY · QQQ${j.benchmarks && j.benchmarks.RSP ? ' · RSP' : ''}</small></p>${btTable('all', P, j.benchmarks)}` : ''}`;   // 12/12 18:49: 옛 '과거 3년 비교' 한 줄 → 카드 [과거 성적 표]와 같은 열의 표
+    const tr = trackHtml(TRACK), trBody = `${recentTable(TRACK, P)}${tr || '<p class="note">운용 기록을 받는 중입니다(서버가 매일 아침 core/wealth/ports/track.json을 씀).</p>'}${P.length ? `<p class="lab po-lab2">과거 성적 비교 <small>포트 넷 · SPY · QQQ${j.benchmarks && j.benchmarks.RSP ? ' · RSP' : ''}</small></p>${btTable('all', P, j.benchmarks)}` : ''}`;   // 12/12 18:49: 옛 '과거 3년 비교' 한 줄 → 카드 [과거 성적 표]와 같은 열의 표
     const openId = (el.querySelector('.po-sheet:not([hidden])') || {}).id || '';
-    el.innerHTML = `${P.length ? `<div class="po-hrow"><h2 class="sec po-h" data-textfit="off">추천 포트 ${P.length} <button type="button" class="po-rbtn" data-sheet="po-track" title="운용 기록 — 그래프·표·바뀐 기록">수익률 <span>›</span></button> <small>${j.at ? when(j.at) : ''}${fresh ? '' : ' <span class="po-old">· 저장된 판 — 새 판 받는 중</span>'}</small></h2>${benchLine(TRACK, P)}</div><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : `<p class="note">이번 판단엔 추천이 없습니다. <button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button></p>`}
+    el.innerHTML = `${P.length ? `<div class="po-hrow"><h2 class="sec po-h" data-textfit="off">추천 포트 ${P.length} <button type="button" class="po-rbtn" data-sheet="po-track" title="운용 기록 — 그래프·표·바뀐 기록">수익률 <span>›</span></button> <small>${j.at ? when(j.at) : ''}${fresh ? '' : ' <span class="po-old">· 저장된 판 — 새 판 받는 중</span>'}</small></h2></div><div class="po-cards">${P.map((p, i) => card(p, i, j, perf)).join('')}</div>` : `<p class="note">이번 판단엔 추천이 없습니다. <button type="button" class="po-rbtn" data-sheet="po-track">수익률 <span>›</span></button></p>`}
       ${sheet('po', 'track', '추천 포트 운용 기록', trBody)}
       ${M.length && !arr(j.picks).length ? oldTable(M, perf) : ''}
       `;   // 12/12 18:49 석스님: 맨 아래 '투자 권유가 아니라…' 문구는 뺌

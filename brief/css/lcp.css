@@ -257,7 +257,8 @@
 .po-bm .nw{white-space:nowrap}
 .po-bm b.up{color:var(--up)}.po-bm b.down{color:var(--down)}
 /* 카드 이름 옆 최근 수익률(포트 값 + SPY·QQQ보다 앞섬·뒤짐 %p) */
-.po-card>header{grid-template-columns:auto auto minmax(0,1fr) auto!important;align-items:center}
+.po-card>header{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center}
+.po-rtt td{line-height:1.35;vertical-align:top}.po-rtt td,.po-rtt th{padding-left:6px;padding-right:6px}@media (max-width:480px){.po-rtt td>b{font-size:14px}}.po-rtt td small{font-size:11px;color:var(--mute);font-weight:600}.po-rtt b.up{color:var(--up)}.po-rtt b.down{color:var(--down)}
 .po-rt{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:flex-end;min-width:0;text-align:right!important}
 .po-r{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
 .po-r em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--mute)}
