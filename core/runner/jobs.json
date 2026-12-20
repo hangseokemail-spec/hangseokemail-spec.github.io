@@ -15566,7 +15566,8 @@
    "need_1201": "아니오",
    "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것) · 12/20 보고길 점검(API 실행기): 12/18 17:13부터 424번 연달아 실패 — set -e 아래 chgrp -R이 서버 API가 만든 orders/done(다른 사용자 소유)에서 실패해 python까지 못 감. 권한 맞추기 셋에 || true",
    "starve_min": 10,
-   "starve_why": "12/20 API 실행기(a-takeover 서버확인 1): 09:11 || true 수정 뒤 명령은 손으로 돌려 rc=0이지만, 05:50 뒤 한 번도 안 돎 — cron·우선 6이라 작은 자리 차례에서 감시·줄세움·높은 우선 작업에 늘 밀림(*/2라 cron_age_boost도 안 받음). 10분 넘게 못 돌면 한 번 먼저(4초짜리)"
+   "starve_why": "12/20 API 실행기(a-takeover 서버확인 1): 09:11 || true 수정 뒤 명령은 손으로 돌려 rc=0이지만, 05:50 뒤 한 번도 안 돎 — cron·우선 6이라 작은 자리 차례에서 감시·줄세움·높은 우선 작업에 늘 밀림(*/2라 cron_age_boost도 안 받음). 10분 넘게 못 돌면 한 번 먼저(4초짜리) · 11:55 다시 봄: starve 뒤에도 안 돎 — 진짜 까닭은 허브 사본 잠금(repo-허브@main)을 api-exec·agent-tasks(10~60분)와 같이 쓴 것. 명령은 사본을 안 쓰고 $RUNNER_HUB만 읽으므로 own_clone watch(signal-watch·deploy-watch와 같은 짧은 사본 잠금, 디스크 더 안 듦)",
+   "own_clone": "watch"
   },
   {
    "name": "codex-pick-test",
