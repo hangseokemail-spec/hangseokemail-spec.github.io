@@ -28,3 +28,10 @@
 - **'그림 기준 접지' 검사(check.js `sitBad`·`sitN`)**: 앉은 친구 그림 맨 아래 Y(transform Y + 44)와 house.json seats `sitY`(그 자리 앉는 면 가운데 화면 Y) 차이가 3px 넘으면 자리마다 한 번 셈. `sitY` 표가 아직 없어 `sitN` 0 — 검수 답의 표로 채우면 그때부터 셈.
 - **검수**: 다른 회차 v82 합친 뒤 check.js 60초 float·wall·shut·jump·vanish·pJump·pOther·pHand·pSize·hline·sitBad 모두 0, 오류 0, 자리 20곳. (합치기 전 v78 위 한 번은 pHand 2 — Dot 4px 경계, v82 합친 뒤 0.)
 - x 어긋남 고침(foot·approach 옮김)은 없음 → house3 check.js 100초는 다음 일감에서 옮길 때.
+
+## 4차 (12/20 12:03~12:20 B 실행기(즉시)) — 일감 20261220-1100
+- **검수 답**: 아스트라 `20261220-gpt-작업실-떠있음-사진검수`는 시한 넘김(err). 제미나이 `20261220-gem-작업실-떠있음-사진검수2`의 자리 55곳 표(앉는 면 Y·추가 px)를 받음 — 계산해 보니 자리 점 화면 Y + (방향별 SEAT_LIFT + 추가 px)와 앉는 면 Y 차이가 모두 ±0.5px 안이라 표가 서로 맞음.
+- **반영(house.json `?v=4`, wr.js v85)**: 앉는 자리 37곳에 `lift`(= SEAT_LIFT + 추가 px, 화면 px)·`sitY`(앉는 면 Y). 서는 자리(S)·수면실 침대는 그대로. x 옮김 — dev1 202→206·dev2 274→272(approach 같이), lounge5·lounge6 490→506(왼쪽 등쿠션 → 좌판, approach 510 그대로), media2 962→966.
+- **검수**: house3 check.js 60초·100초 — float·wall·shut·jump·vanish·pJump·pOther·pHand·pSize·hline·sitBad 0, 오류 0, sitN 9671(100초).
+- **실화면(seoks.app v85)**: `before-after/after2-room-<15|21>-<방>.jpg` 18장, 3차(v78)와 나란히 `before-after/나란히4-<15|21>-<방>.jpg` 18장(왼쪽 3차·오른쪽 4차). 리서치·거실 소파 모두 앉는 면 쪽으로 붙음.
+- **버림(다음 일감)**: 등받이·팔걸이·화분 잎을 캐릭터 앞으로(가림 순서), 그림 안 엉덩이 접점·좌판 접지 그림자(`#30251F` 0.35) — 자리 숫자가 아니라 가림·그림 몫.
