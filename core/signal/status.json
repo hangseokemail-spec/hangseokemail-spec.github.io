@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T06:48:58+09:00",
+ "updated": "2026-12-21T07:41:46+09:00",
  "letters": {
-  "core/b/inbox/20261220-1010-작업실-정원-실사그림-배포확인.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T12:03:21+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5T7vUh3Pvzf1HrX96"
-  },
   "core/b/inbox/20261220-1100-작업실-떠있음4-검수답-반영.md": {
    "app": "b",
    "status": "deferred",
@@ -465,6 +459,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-21T06:48:58+09:00"
+  },
+  "core/b/inbox/20261221-0735-a-takeover-금융순환-남은빈곳.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-21T07:41:46+09:00",
+   "note": "'실행: API' — 서버 API 실행기 몫"
   }
  }
 }
