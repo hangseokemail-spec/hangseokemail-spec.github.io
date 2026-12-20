@@ -226,6 +226,7 @@
       "source": {
         "type": "index",
         "index": "/core/seokonomy/issues/index.json",
+        "publishAt": "pub",
         "list": "issues",
         "label": "제{issue}호",
         "title": "{headline}",
