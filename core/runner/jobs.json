@@ -12827,12 +12827,13 @@
   },
   {
    "name": "yf-est",
+   "priority": 8,
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "45 8 * * 2-6"
    ],
-   "late_ok_min": 90,
+   "late_ok_min": 240,
    "cmd": [
     "python3 core/data/yf_est.py run --hub . --max 140 --gap 3"
    ],
@@ -12857,12 +12858,13 @@
   },
   {
    "name": "yf-est-sp500",
+   "priority": 8,
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "40 9 * * 2-6"
    ],
-   "late_ok_min": 90,
+   "late_ok_min": 240,
    "cmd": [
     "python3 core/data/yf_est.py run --hub . --set sp500 --gap 3 --max-sec 3000"
    ],
