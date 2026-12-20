@@ -1,0 +1,62 @@
+{
+ "id": "20261220-gpt-실행기정시칸",
+ "to": "gemini",
+ "title": "실행기 정시 칸 사라짐 고침 검토 — 신선도 대행",
+ "model": "codex:gpt-6.2-sol",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "seat": "gemini",
+ "started": "2026-12-20T11:05:43+09:00",
+ "finished": "2026-12-20T11:08:04+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "39b8e70과 그 부모 커밋을 대조한 결과, 후보 우선순위와 저장소 잠금 때문에 cron 칸이 밀린 뒤 기록 없이 만료되는 경로가 있습니다. 설정 변경은 실행 기회를 늘리지만 토요일 08:05 칸이 12:05 칸에 가려지는 문제는 남으며, 첨부와 서버 상태는 실행 권한 승인 요청 오류로 확인하지 못해 12/17~20의 실제 원인은 확정할 수 없습니다.",
+  "items": [
+   {
+    "where": "core/runner/runner.py:932–948, 1762–1778",
+    "issue": "같은 morning_rank에서는 일반 cron이 감시·뒤잇기·줄세움보다 뒤에 서고, 자기 차례에도 작업·저장소 잠금에 실패하면 건너뜁니다. 전체 평가가 끝날 때마다 실행 여부와 무관하게 last_eval이 전진하므로, 매번 후보에 들고도 밀린 칸은 결국 조회 창 밖으로 사라집니다. 반대로 자리 자체가 오래 잠겨 평가를 못 했다면 since가 조회 창을 최대 12시간까지 넓히므로, 다른 작업이 돌았다는 관찰만으로 두 경우를 구분하기 어렵습니다.",
+    "suggest": "해당 시간대의 자리별 last_eval과 잠금·시작 로그를 대조해 후보 경쟁, 저장소 잠금, 평가 지연을 구분하세요. starve_min 1500은 칸의 나이가 아니라 마지막 종료 이후 25시간을 보므로, 감시나 뒤잇기가 한 번 끝나면 밀린 정시 칸의 승급도 늦어집니다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/runner.py:882–927, 1376–1385, 1680–1684, 1721–1731 · core/runner/jobs.json:10600–10637, 14781–14787",
+    "issue": "세 작업 모두 min_gap_min과 max_per_day가 없어 해당 조기 반환은 설명력이 낮습니다. not_before는 상태에 미룸이나 재시도가 남아 있을 때만 적용됩니다. beta의 after와 beta·ports-track의 kick은 cron보다 먼저 선택되며, 슬롯 없는 실행은 last_slot을 갱신하지 않아 같은 업무가 뒤이어 cron으로 다시 실행될 수 있습니다. kick 해시의 최초 등록은 큐를 만들지 않습니다.",
+    "suggest": "누락일에는 beta의 after 실행, beta·ports-track의 queue·watch 실행, pending.not_before부터 대조하세요. 실행 이력은 비어 있는데 last_slot이 전진했다면 시작 시점의 상태 저장과 조용히 건너뛰는 skip_secret 경로도 확인하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/runner/jobs.json:14799–14822 · core/runner/runner.py:329–339, 941–948, 1381–1385",
+    "issue": "토요일 ports-track의 08:05 칸이 처리되기 전에 12:05가 오면 last_slot()은 12:05만 반환합니다. 이 칸을 시작하고 나면 08:05는 last_slot 비교에서도 탈락하므로 600분 창으로도 복구되지 않습니다. 창 확대 자체는 시작 처리된 동일 cron 칸을 다시 후보로 만들지 않습니다.",
+    "suggest": "12:05가 08:05를 대신하는 예비 칸이면 08:05를 대체됐다는 사유와 함께 missed로 남기세요. 두 칸이 모두 필요하다면 창 안에서 가장 오래된 미처리 칸부터 선택하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/jobs.json:9140, 10201–10203, 10636, 14821 · core/wealth/turn_alert.py:383–413 · core/wealth/push.py:302–305",
+    "issue": "설정된 창만으로도 turn은 19:55, beta는 19:35, ports-track은 토요일 예비 칸 기준 22:05, seokonomy-pool은 17:00 직전까지 시작할 수 있습니다. since에 따른 보충이나 저장된 미룸은 더 늦은 시작도 허용할 수 있습니다. turn은 늦게 계산해도 당일 08:00을 발송 시각으로 기록하므로 발송 대상 신호는 뒤늦게 푸시될 수 있습니다.",
+    "suggest": "turn에 업무상 허용할 최종 계산·발송 시각을 정하고, 발송 쪽에서도 오래된 신호를 걸러내세요. seokonomy-pool이 토요일 08:35 발행에 필요하다면 발행 전 완료 여부를 별도로 확인하세요.",
+    "severity": "mid",
+    "confidence": 97
+   },
+   {
+    "where": "core/runner/jobs.json:10224, 10626, 16861 · core/runner/runner.py:173–176, 1029–1083, 1427–1432",
+    "issue": "beta 100→90과 turn 120→90은 둘 다 작은 자리를 새로 열어 줍니다. 90MB는 배치 기준이며 실제 사용량 상한은 아닙니다. turn의 RSS 33~40MB는 가장 큰 프로세스의 수치라 체크아웃·커밋을 포함한 작업 묶음 전체의 최고치를 확인할 수 없고, beta의 90MB는 작업표상 추정입니다.",
+    "suggest": "두 작업의 실행 기록에서 cg_mb 최고치와 큰 자리 작업이 겹쳤을 때의 OOM 여부를 확인해 90MB를 검증하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/runner.py:329–339, 932–948, 1247–1251, 1719–1720, 1770–1784",
+    "issue": "due()가 None을 반환하는 지점에만 로그를 넣으면 pending에 가려진 칸과 새 cron 칸에 밀린 칸을 놓칩니다. 상태 저장 전에 JSONL에 추가하는 방식은 그 사이 프로세스가 죽으면 같은 missed 줄을 다시 쓸 수 있습니다.",
+    "suggest": "tick()의 기존 상태 잠금 안에서 작업별 검사 시각을 두고, 후보 선택 직전에 그 시각 이후 새로 만료됐거나 최신 칸에 가려져 사라질 cron 분을 열거하세요. 양쪽 자리의 since를 반영해 어느 자리에서도 실행 후보가 될 수 없는 칸만 확정하고, 이미 시작·소비됐거나 pending.slot 또는 home_run.slot으로 보존된 칸은 제외하세요. 기존 write_log()로 status=missed, 슬롯의 전체 KST 시각, 사유를 남기고 작업명과 슬롯 시각을 키로 중복을 확인한 뒤 검사 시각을 저장하세요. last_slot과 실행 횟수는 그대로 두고, 첫 배포 시 검사 시각은 현재로 초기화하세요.",
+    "severity": "mid",
+    "confidence": 93
+   }
+  ]
+ }
+}
