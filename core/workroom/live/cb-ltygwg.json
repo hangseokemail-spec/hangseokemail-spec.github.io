@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-20T17:44:36+09:00",
+ "ttl_h": 2,
+ "task": "A한도 대행 17:37 — 지휘 결과 줍기·듀엣 몫",
+ "who": "cb",
+ "sid": "ltygwg",
+ "step": "start",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
