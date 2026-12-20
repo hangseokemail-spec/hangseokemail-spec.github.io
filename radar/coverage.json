@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T02:32+09:00",
+ "at": "2026-12-20T12:49+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -527,7 +527,9 @@
     "capex",
     "eps"
    ],
-   "na": [],
+   "na": [
+    "gm"
+   ],
    "src": "보도자료(6-K 2026-10-29)",
    "yf": true,
    "reason": ""
@@ -802,15 +804,7 @@
    "reason": ""
   },
   "ADBE": {
-   "missing": [],
-   "filled": [
-    "capex",
-    "op_margin"
-   ],
-   "na": [],
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "yf": true,
-   "reason": ""
+   "ok": true
   },
   "BKNG": {
    "ok": true
@@ -878,149 +872,8 @@
    "ok": true
   }
  },
- "diffs": [
-  {
-   "t": "V",
-   "k": "op_margin",
-   "ours": 59.8,
-   "yahoo": 49.5,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "JNJ",
-   "k": "capex",
-   "ours": 1362.0,
-   "yahoo": 2357.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-27"
-  },
-  {
-   "t": "XOM",
-   "k": "revenue",
-   "ours": 113164.0,
-   "yahoo": 110503.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "ASML",
-   "k": "gm",
-   "ours": 54.33,
-   "yahoo": 57.4,
-   "src": "보도자료(6-K 2026-10-14)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "ASML",
-   "k": "op_margin",
-   "ours": 38.53,
-   "yahoo": 44.4,
-   "src": "보도자료(6-K 2026-10-14)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "CVX",
-   "k": "revenue",
-   "ours": 67798.0,
-   "yahoo": 65237.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "IBM",
-   "k": "capex",
-   "ours": 332.0,
-   "yahoo": 486.0,
-   "src": "SEC XBRL",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "BABA",
-   "k": "op_margin",
-   "ours": 6.15,
-   "yahoo": 10.7,
-   "src": "보도자료(6-K 2026-11-19)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "TTE",
-   "k": "revenue",
-   "ours": 61859.0,
-   "yahoo": 66819.0,
-   "src": "보도자료(6-K 2026-10-29)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "TTE",
-   "k": "gm",
-   "ours": 16.73,
-   "yahoo": 33.6,
-   "src": "보도자료(6-K 2026-10-29)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "TTE",
-   "k": "op_margin",
-   "ours": 16.73,
-   "yahoo": 20.4,
-   "src": "보도자료(6-K 2026-10-29)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "SONY",
-   "k": "gm",
-   "ours": 32.97,
-   "yahoo": 37.0,
-   "src": "보도자료(6-K 2026-11-05)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "SONY",
-   "k": "op_margin",
-   "ours": 14.34,
-   "yahoo": 18.8,
-   "src": "보도자료(6-K 2026-11-05)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "VST",
-   "k": "op_margin",
-   "ours": 26.9,
-   "yahoo": 33.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  },
-  {
-   "t": "ADBE",
-   "k": "revenue",
-   "ours": 6870.0,
-   "yahoo": 6760.0,
-   "src": "회사 발표 숫자(어닝콜·보도자료, 10-Q 전)",
-   "end": "2026-08-31"
-  },
-  {
-   "t": "BSX",
-   "k": "capex",
-   "ours": 180.0,
-   "yahoo": 251.0,
-   "src": "SEC XBRL(코드 카드)",
-   "end": "2026-09-30"
-  }
- ],
+ "diffs": [],
  "sanity": [
-  {
-   "t": "SKHY",
-   "why": [
-    "매출 성장률 317.29% 이상치"
-   ]
-  },
-  {
-   "t": "MU",
-   "why": [
-    "매출 성장률 366.3% 이상치"
-   ]
-  },
   {
    "t": "MUFG",
    "why": [
@@ -1031,12 +884,6 @@
    "t": "BHP",
    "why": [
     "숫자 칸이 TOP100 참고값(콜 분기 숫자 아님)"
-   ]
-  },
-  {
-   "t": "NBIS",
-   "why": [
-    "매출 성장률 571.0% 이상치"
    ]
   }
  ],
@@ -1064,6 +911,22 @@
    "yahoo": 15615.0,
    "end": "2026-09-30",
    "why": "Yahoo는 고객 인센티브 차감 전 총매출 — 원문 Net revenue"
+  },
+  {
+   "t": "V",
+   "k": "op_margin",
+   "ours": 59.8,
+   "yahoo": 49.5,
+   "end": "2026-09-30",
+   "why": "원문 Operating income 7,262 ÷ Net revenue 12,139 — Yahoo 값은 12/19에 49.5→63.7로 또 바뀜(Yahoo가 일정치 않음), 우리는 원문 줄 그대로"
+  },
+  {
+   "t": "JNJ",
+   "k": "capex",
+   "ours": 1362.0,
+   "yahoo": 2357.0,
+   "end": "2026-09-27",
+   "why": "원문 유형자산 취득 — Yahoo는 인수한 연구개발 자산·마일스톤 995 포함(12/20 대조)"
   },
   {
    "t": "MS",
@@ -1106,6 +969,14 @@
    "why": "Yahoo는 구조조정 비용 일부 제외 — 원문 Operating profit(GAAP)"
   },
   {
+   "t": "IBM",
+   "k": "capex",
+   "ours": 332.0,
+   "yahoo": 486.0,
+   "end": "2026-09-30",
+   "why": "원문 유형자산 지급 — Yahoo는 소프트웨어 투자 154 포함(12/20 대조)"
+  },
+  {
    "t": "DIS",
    "k": "op_margin",
    "ours": 19.2,
@@ -1120,6 +991,14 @@
    "yahoo": 6967.0,
    "end": "2026-09-30",
    "why": "Yahoo는 'Other revenues' 제외 — 원문 Total revenues"
+  },
+  {
+   "t": "TTE",
+   "k": "revenue",
+   "ours": 61859.0,
+   "yahoo": 66819.0,
+   "end": "2026-09-30",
+   "why": "원문 Revenues from sales(소비세 제외) — Yahoo는 소비세 포함 Sales(12/20 대조)"
   },
   {
    "t": "TMUS",
@@ -1194,12 +1073,28 @@
    "why": "원문 Operating revenues — Yahoo는 다른 정의"
   },
   {
+   "t": "VST",
+   "k": "op_margin",
+   "ours": 26.9,
+   "yahoo": 33.0,
+   "end": "2026-09-30",
+   "why": "Yahoo는 자산 손상 등 제외(12/19 33.0→31.1로 바뀜) — 원문 Operating income 1,706 ÷ Operating revenues 6,347(GAAP, 10-Q 대조)"
+  },
+  {
    "t": "CI",
    "k": "revenue",
    "ours": 73683.0,
    "yahoo": 68867.0,
    "end": "2026-09-30",
    "why": "원문 Total revenues(약국·보험료·수수료·투자수익)"
+  },
+  {
+   "t": "BSX",
+   "k": "capex",
+   "ours": 180.0,
+   "yahoo": 251.0,
+   "end": "2026-09-30",
+   "why": "원문 설비·내부 사용 소프트웨어 구입(9개월 552 − 상반기 372) — Yahoo 251은 재현 안 됨(12/20 대조)"
   },
   {
    "t": "SYK",
@@ -1211,12 +1106,12 @@
   }
  ],
  "counts": {
-  "filled": 71,
+  "filled": 69,
   "missing": 20,
-  "na": 112,
-  "diff": 16,
-  "sanity": 5,
-  "checked": 100,
-  "known": 21
+  "na": 113,
+  "diff": 0,
+  "sanity": 2,
+  "checked": 99,
+  "known": 27
  }
 }

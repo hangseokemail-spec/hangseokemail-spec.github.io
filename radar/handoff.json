@@ -1,6 +1,6 @@
 {
  "v": 1,
- "built": "2026-12-20T02:32+09:00",
+ "built": "2026-12-20T12:49+09:00",
  "days": 30,
  "n": 17,
  "about": "실적 레이더 어닝콜 묶음(core/radar/events.py, 레이더가 새로 그릴 때마다). 인용 원문 없음 — 요지·숫자만. 브리프 Front earn·cal_look, TOP100, 석코노미가 녹취를 다시 열지 않고 이것을 읽는다.",
@@ -13,10 +13,10 @@
    "period": "FY2027 1분기",
    "chain": "ai_infra",
    "node": "memory",
-   "rank": 14,
+   "rank": 16,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
+    "tag": null,
+    "label": null,
     "line": "매출 성장 +379%→+366%로 느려짐, 재고·채권이 매출보다 빨리 늚 · 지난 전망을 넘김(1분기 매출 및 EPS 외 1개)",
     "why": [
      "약속보다 잘함 2",
@@ -105,8 +105,10 @@
    "reaction": {
     "d1": -6.2,
     "d1_excess": -7.7,
-    "d5": -6.2,
-    "read": "엇갈림 속 하락"
+    "d5_partial": true,
+    "base_date": "2026-12-17",
+    "d1_date": "2026-12-18",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -122,15 +124,14 @@
    "period": "FY2027 2분기",
    "chain": "ai_infra",
    "node": "cloud",
-   "rank": 32,
+   "rank": 34,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
-    "line": "매출이 시장 예상보다 +3.6% · 전망을 올림, 매출 성장 +30%→+38%로 빨라짐 · 지난 전망을 넘김(FY2027 2분기 총매출 외 1개)",
+    "tag": null,
+    "label": null,
+    "line": "매출이 시장 예상보다 +3.6% · 전망을 올림, 매출 성장 +30%→+38%로 빨라짐",
     "why": [
      "전망 올림",
      "성장 빨라짐(+30%→+38%)",
-     "약속보다 잘함 2",
      "매출 예상 상회(+3.6%)",
      "EPS 예상 상회(+8.0%)"
     ]
@@ -176,22 +177,7 @@
      "vs_prev": "올림"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "FY2027 2분기 총매출",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "FY2027 2분기 비GAAP 주당순이익",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "capex": "데이터센터 배치 관련 지출을 앞당기면서 2분기 설비투자는 직전 분기 280억 달러보다 늘어난 310억 달러를 기록했다.",
     "price": "마이크로소프트가 반환한 GPU 클러스터는 기존 계약보다 12% 높은 가격에 재판매됐지만, 프리미엄 폭은 지난 분기 20%보다 줄었다.",
@@ -209,8 +195,10 @@
    "reaction": {
     "d1": 9.9,
     "d1_excess": 11.1,
-    "d5": 22.2,
-    "read": "좋게 받음"
+    "d5_partial": true,
+    "base_date": "2026-12-14",
+    "d1_date": "2026-12-15",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -226,10 +214,10 @@
    "period": "FY2027 1분기",
    "chain": "consumer",
    "node": "retail",
-   "rank": 27,
+   "rank": 29,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
+    "tag": null,
+    "label": null,
     "line": "매출이 시장 예상보다 +1.0% · 매출 +13% · 휘발유 가격과 환율 영향을 제외한 동일점포매출 증가율이 지난 분기 6.7%에서 1분기 7.7%로 상승했다.",
     "why": [
      "매출 예상 상회(+1.0%)"
@@ -292,7 +280,9 @@
     "d1": -1.6,
     "d1_excess": -1.9,
     "d5": -4.4,
-    "read": "기대 이미 반영"
+    "base_date": "2026-12-10",
+    "d1_date": "2026-12-11",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -308,10 +298,10 @@
    "period": "FY2026 4분기",
    "chain": "ai_infra",
    "node": "chip",
-   "rank": 8,
+   "rank": 9,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
+    "tag": null,
+    "label": null,
     "line": "전망을 올림, 매출 성장 +86%→+97%로 빨라짐. 그러나 이익률 1.4%p 깎임, 재고·채권이 매출보다 빨리 늚 · 지난 전망을 넘김(4분기 연결 매출)",
     "why": [
      "전망 올림",
@@ -402,7 +392,9 @@
     "d1": 2.0,
     "d1_excess": 4.9,
     "d5": 14.0,
-    "read": "엇갈림 속 상승"
+    "base_date": "2026-12-09",
+    "d1_date": "2026-12-10",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -420,9 +412,9 @@
    "node": "apps",
    "rank": null,
    "verdict": {
-    "tag": "bad",
-    "label": "나빠짐",
-    "line": "매출이 시장 예상보다 −1.4% · 상위 유입 경로 변화와 전환율 약화로 개인 신규 고객 확보가 둔화됐다.",
+    "tag": null,
+    "label": null,
+    "line": "매출이 시장 예상보다 −1.4% · 매출 +11% · 상위 유입 경로 변화와 전환율 약화로 개인 신규 고객 확보가 둔화됐다.",
     "why": [
      "매출 예상 하회(−1.4%)"
     ]
@@ -467,39 +459,26 @@
      "vs_prev": "처음"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "4분기 전사 매출 및 주당순이익",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "2026회계연도 기말 ARR 성장률",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "miss"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "2026회계연도 AI 우선 제품 매출은 4억 5,000만 달러를 넘었고 전년보다 200% 넘게 늘었다.",
     "price": "어도비는 2027회계연도 전망에 전반적인 가격 인상 효과를 넣지 않았다."
    },
    "warnings": [],
    "numbers": {
-    "revenue": 6870.0,
+    "revenue": 6866.0,
     "rev_yoy": 11.0,
     "gm": 88.2,
-    "op_margin": 34.8,
+    "op_margin": 35.2,
     "eps": 4.8
    },
    "reaction": {
     "d1": -2.0,
     "d1_excess": 1.0,
     "d5": -3.3,
-    "read": "실망"
+    "base_date": "2026-12-09",
+    "d1_date": "2026-12-10",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -515,14 +494,13 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 56,
+   "rank": 58,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
-    "line": "매출 +4.3% · 전망을 올림 · 지난 전망을 넘김(중기 조정 자기자본이익률 목표)",
+    "tag": null,
+    "label": null,
+    "line": "매출 +4.3% · 전망을 올림",
     "why": [
-     "전망 올림",
-     "약속보다 잘함 1"
+     "전망 올림"
     ]
    },
    "left": [
@@ -561,22 +539,7 @@
      "vs_prev": "올림"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "2026회계연도 부실여신 대손충당금률",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "in"
-    },
-    {
-     "item": "중기 조정 자기자본이익률 목표",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "기업금융 대출은 일부 개발사 고객의 상업용 부동산 대출 상환에 일부 상쇄되며 전 분기보다 1% 늘었고, 지난 분기 1.2%보다 증가 폭이 줄었다.",
     "price": "트레이딩을 제외한 전행 순이자마진은 전 분기보다 2bp 올라, 지난 분기 4bp 하락에서 상승으로 돌아섰다."
@@ -591,7 +554,9 @@
     "d1": 1.1,
     "d1_excess": 2.6,
     "d5": -3.4,
-    "read": "담담"
+    "base_date": "2026-12-03",
+    "d1_date": "2026-12-04",
+    "session": null
    },
    "tenq": null,
    "next_date": null,
@@ -607,14 +572,13 @@
    "period": "FY2026 4분기",
    "chain": "finance",
    "node": "bank",
-   "rank": 85,
+   "rank": 87,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
-    "line": "매출 −1.8% · 전망을 올림 · 지난 전망을 넘김(FY2026 자기자본이익률(ROE) 목표(13%) 대비 실적)",
+    "tag": null,
+    "label": null,
+    "line": "매출 −1.8% · 전망을 올림",
     "why": [
-     "전망 올림",
-     "약속보다 잘함 1"
+     "전망 올림"
     ]
    },
    "left": [
@@ -662,22 +626,7 @@
      "vs_prev": "유지"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "FY2026 자기자본이익률(ROE) 목표(13%) 대비 실적",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "FY2026 대손충당금 적립률(PCL) 가이던스 대비 실적",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "in"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "미국 소기업·지역사회 은행 대출 부문에서 경기 불확실성으로 대출 수요가 둔화했다.",
     "capex": "2028년 말까지 미국 지점 100개를 새로 열 계획을 예정대로 진행하고 있다.",
@@ -693,7 +642,9 @@
     "d1": 0.1,
     "d1_excess": 1.6,
     "d5": -1.6,
-    "read": "담담"
+    "base_date": "2026-12-03",
+    "d1_date": "2026-12-04",
+    "session": null
    },
    "tenq": null,
    "next_date": null,
@@ -711,8 +662,8 @@
    "node": "apps",
    "rank": 96,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
+    "tag": null,
+    "label": null,
     "line": "전망을 올림, 매출 성장 +11%→+13%로 빨라짐, 이익률 1.1%p 오름",
     "why": [
      "전망 올림",
@@ -777,7 +728,9 @@
     "d1": -4.9,
     "d1_excess": -5.0,
     "d5": -9.1,
-    "read": "기대 이미 반영"
+    "base_date": "2026-12-02",
+    "d1_date": "2026-12-03",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -795,14 +748,13 @@
    "node": "data",
    "rank": null,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
-    "line": "매출이 시장 예상보다 +2.9% · 전망을 올림, 매출 성장 +35%→+43%로 빨라짐. 그러나 이익률 1.1%p 깎임",
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림, 매출 성장 +35%→+43%로 빨라짐. 그러나 이익률 1.1%p 깎임",
     "why": [
      "전망 올림",
      "성장 빨라짐(+35%→+43%)",
-     "이익률 내림(−1.1%p)",
-     "매출 예상 상회(+2.9%)"
+     "이익률 내림(−1.1%p)"
     ]
    },
    "left": [
@@ -873,7 +825,9 @@
     "d1": -5.1,
     "d1_excess": -5.1,
     "d5": -2.2,
-    "read": "엇갈림 속 하락"
+    "base_date": "2026-12-02",
+    "d1_date": "2026-12-03",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -891,12 +845,11 @@
    "node": "data",
    "rank": null,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
-    "line": "전망을 올림. 그러나 매출 성장 +30%→+24%로 느려짐, 이익률 1.3%p 깎임 · 지난 전망을 넘김(아틀라스 매출 성장률 외 2개)",
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림. 그러나 매출 성장 +30%→+24%로 느려짐, 이익률 1.3%p 깎임",
     "why": [
      "전망 올림",
-     "약속보다 잘함 3",
      "성장 느려짐(+30%→+24%)",
      "이익률 내림(−1.3%p)"
     ]
@@ -937,29 +890,7 @@
      "vs_prev": "올림"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "아틀라스 매출 성장률",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "EA 및 기타 매출 성장률",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "비GAAP 영업이익률",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "사용량에 비례해 과금되는 아틀라스 매출이 전년 대비 29% 늘어 데이터베이스 사용량이 빠르게 커지고 있음을 보여준다."
    },
@@ -977,7 +908,9 @@
     "d1": -19.4,
     "d1_excess": -19.4,
     "d5": -20.1,
-    "read": "엇갈림 속 하락"
+    "base_date": "2026-12-01",
+    "d1_date": "2026-12-02",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -995,13 +928,12 @@
    "node": "network",
    "rank": null,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
-    "line": "전망을 올림, 매출 성장 +36%→+52%로 빨라짐 · 지난 전망을 넘김(3분기 비GAAP 주당순이익(매출 포함) vs 가이던스 중간값)",
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림, 매출 성장 +36%→+52%로 빨라짐",
     "why": [
      "전망 올림",
-     "성장 빨라짐(+36%→+52%)",
-     "약속보다 잘함 1"
+     "성장 빨라짐(+36%→+52%)"
     ]
    },
    "left": [
@@ -1040,15 +972,7 @@
      "vs_prev": "올림"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "3분기 비GAAP 주당순이익(매출 포함) vs 가이던스 중간값",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "3분기 매출이 전년보다 52%, 전 분기보다 15% 늘어 물량 증가세가 매출로 확인된다."
    },
@@ -1066,7 +990,9 @@
     "d1": 0.2,
     "d1_excess": 0.2,
     "d5": -4.5,
-    "read": "담담"
+    "base_date": "2026-12-01",
+    "d1_date": "2026-12-02",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -1084,12 +1010,11 @@
    "node": "network",
    "rank": null,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
-    "line": "전망을 올림. 그러나 매출 성장 +115%→+102%로 느려짐, 이익률 0.6%p 깎임 · 지난 전망을 넘김(2분기 매출)",
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림. 그러나 매출 성장 +115%→+102%로 느려짐, 이익률 0.6%p 깎임",
     "why": [
      "전망 올림",
-     "약속보다 잘함 1",
      "성장 느려짐(+115%→+102%)",
      "이익률 내림(−0.6%p)",
      "재고·채권 경고"
@@ -1137,22 +1062,7 @@
      "vs_prev": null
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "2분기 매출",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "2분기 비GAAP 매출총이익률",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "in"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "2분기 매출이 5억 4,020만 달러로 전 분기보다 13% 늘어 연결 제품 출하가 커졌다."
    },
@@ -1172,7 +1082,9 @@
     "d1": -3.4,
     "d1_excess": -3.4,
     "d5": -22.4,
-    "read": "엇갈림 속 하락"
+    "base_date": "2026-12-01",
+    "d1_date": "2026-12-02",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -1190,13 +1102,12 @@
    "node": "storage",
    "rank": null,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
-    "line": "전망을 올림, 매출 성장 +30%→+35%로 빨라짐. 그러나 이익률 4.1%p 깎임, 재고·채권이 매출보다 빨리 늚 · 지난 전망을 넘김(2분기 매출(전망 상단 대비))",
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림, 매출 성장 +30%→+35%로 빨라짐. 그러나 이익률 4.1%p 깎임, 재고·채권이 매출보다 빨리 늚",
     "why": [
      "전망 올림",
      "성장 빨라짐(+30%→+35%)",
-     "약속보다 잘함 1",
      "이익률 내림(−4.1%p)",
      "재고·채권 경고"
     ]
@@ -1233,15 +1144,7 @@
      "vs_prev": "올림"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "2분기 매출(전망 상단 대비)",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "출하 물량을 직접 밝히지는 않았고, 2분기 제품 매출이 13억 1천만 달러로 전년보다 66% 늘었다."
    },
@@ -1261,7 +1164,9 @@
     "d1": -6.8,
     "d1_excess": -6.8,
     "d5": -1.9,
-    "read": "엇갈림 속 하락"
+    "base_date": "2026-12-01",
+    "d1_date": "2026-12-02",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -1277,13 +1182,12 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "machine",
-   "rank": 88,
+   "rank": 90,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
-    "line": "매출 성장 +4.9%→−2.3%로 느려짐 · 지난 전망을 넘김(건설·임업 연간 매출)",
+    "tag": null,
+    "label": null,
+    "line": "매출 성장 +4.9%→−2.3%로 느려짐",
     "why": [
-     "약속보다 잘함 1",
      "성장 느려짐(+4.9%→−2.3%)"
     ]
    },
@@ -1327,15 +1231,7 @@
      "vs_prev": "처음"
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "건설·임업 연간 매출",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "4분기 생산·정밀농업 부문 순매출은 15% 줄어든 40억 달러로, 대형 농기계 출하가 위축됐다.",
     "lta": "북미 농기계 조기 주문 프로그램의 선주문은 두 자릿수 비율로 늘고 있다."
@@ -1349,10 +1245,12 @@
     "period_end": "2026-11-01"
    },
    "reaction": {
-    "d1": 2.1,
-    "d1_excess": 0.4,
-    "d5": 3.9,
-    "read": "엇갈림 속 상승"
+    "d1": 4.4,
+    "d1_excess": 4.7,
+    "d5": 5.2,
+    "base_date": "2026-11-24",
+    "d1_date": "2026-11-25",
+    "session": "bmo"
    },
    "tenq": null,
    "next_date": null,
@@ -1368,10 +1266,10 @@
    "period": "FY2027 3분기",
    "chain": "ai_infra",
    "node": "server",
-   "rank": 62,
+   "rank": 64,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
+    "tag": null,
+    "label": null,
     "line": "전망을 올림, 매출 성장 +58%→+103%로 빨라짐. 그러나 재고·채권이 매출보다 빨리 늚 · 지난 전망을 넘김(3분기 매출 외 1개)",
     "why": [
      "전망 올림",
@@ -1462,7 +1360,9 @@
     "d1": 0.6,
     "d1_excess": 0.9,
     "d5": 21.0,
-    "read": "담담"
+    "base_date": "2026-11-24",
+    "d1_date": "2026-11-25",
+    "session": "amc"
    },
    "tenq": null,
    "next_date": null,
@@ -1478,11 +1378,11 @@
    "period": "FY2026 4분기",
    "chain": "economy",
    "node": "parts",
-   "rank": 83,
+   "rank": 85,
    "verdict": {
-    "tag": "mixed",
-    "label": "섞임",
-    "line": "매출 성장 +40%→+42%로 빨라짐, 이익률 2.0%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 전망을 올림(1분기 매출 44억 달러(±1억 5,000만 달러)), 전망을 내림(1분기 영업이익률 50.5%(±100bp) 외 1개)",
+    "tag": null,
+    "label": null,
+    "line": "매출 성장 +40%→+42%로 빨라짐, 이익률 2.0%p 오름. 그러나 재고·채권이 매출보다 빨리 늚 · 전망을 올림(FY2027 1분기 매출 44억 달러(±1억 5,000만 달러)), 전망을 내림(FY2027 1분기 영업이익률 50.5%(±100bp) 외 1개)",
     "why": [
      "성장 빨라짐(+40%→+42%)",
      "이익률 오름(+2.0%p)",
@@ -1558,10 +1458,12 @@
     "period_end": "2026-10-31"
    },
    "reaction": {
-    "d1": 6.4,
-    "d1_excess": 6.7,
-    "d5": 12.4,
-    "read": "엇갈림 속 상승"
+    "d1": -17.4,
+    "d1_excess": -16.9,
+    "d5": -2.5,
+    "base_date": "2026-11-23",
+    "d1_date": "2026-11-24",
+    "session": "bmo"
    },
    "tenq": null,
    "next_date": null,
@@ -1577,16 +1479,15 @@
    "period": "FY2027 3분기",
    "chain": "ai_use",
    "node": "data",
-   "rank": 47,
+   "rank": 49,
    "verdict": {
-    "tag": "good",
-    "label": "좋아짐",
-    "line": "전망을 올림, 매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름 · 지난 전망을 넘김(3분기 순신규 ARR 외 1개)",
+    "tag": null,
+    "label": null,
+    "line": "전망을 올림, 매출 성장 +26%→+28%로 빨라짐, 이익률 1.3%p 오름",
     "why": [
      "전망 올림",
      "성장 빨라짐(+26%→+28%)",
-     "이익률 오름(+1.3%p)",
-     "약속보다 잘함 2"
+     "이익률 오름(+1.3%p)"
     ]
    },
    "left": [
@@ -1625,22 +1526,7 @@
      "vs_prev": null
     }
    ],
-   "said_vs_done": [
-    {
-     "item": "3분기 순신규 ARR",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    },
-    {
-     "item": "3분기 비GAAP 영업이익",
-     "guided": null,
-     "actual": null,
-     "unit": null,
-     "verdict": "beat"
-    }
-   ],
+   "said_vs_done": [],
    "bneck": {
     "volume": "3분기 매출은 15억 8,000만 달러로 전년 대비 28% 늘었다.",
     "lta": "팔콘 플렉스 구독 모델을 도입한 계정의 기말 ARR이 27억 9,000만 달러를 넘었다."
@@ -1656,10 +1542,12 @@
     "period_end": "2026-10-31"
    },
    "reaction": {
-    "d1": 0.9,
-    "d1_excess": 1.4,
-    "d5": 11.5,
-    "read": "담담"
+    "d1": -8.9,
+    "d1_excess": -13.6,
+    "d5": 2.5,
+    "base_date": "2026-11-20",
+    "d1_date": "2026-11-23",
+    "session": "bmo"
    },
    "tenq": null,
    "next_date": null,
