@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-21T02:13:55+09:00",
+ "app": "radar",
+ "service": "claude_api",
+ "job": "api-card",
+ "target": "2026-07-22-NOW",
+ "usd": 0.025,
+ "sec": 123.5,
+ "tokens_in": 2009,
+ "tokens_out": 965,
+ "tokens": {
+  "in": 1385,
+  "out": 965,
+  "cache_write": 0,
+  "cache_read": 624
+ },
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "calls": [
+  {
+   "label": "NOW 병목 판정",
+   "model": "claude-opus-5-5",
+   "in": 1385,
+   "out": 965,
+   "cache_write": 0,
+   "cache_read": 624,
+   "usd": 0.025
+  }
+ ]
+}
