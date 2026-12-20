@@ -14,6 +14,7 @@
 - 하루 몫이 남으면: 그날 A 몫 판단(자산관리사·결정·위키)을 A가 바로 끝낸다. 남은 몫은 다음 날로 넘어가지만 누적 상한은 그대로.
 - 하루 몫이 다 차면(또는 누적 상한에 닿으면): 전략실이 `core/a/LIMIT.json`의 `until`을 **다음 20:00**으로 채운다 → 서버 signal-watch(`core/runner/a_handoff.py`)가 그 사이 A 예약 몫(`core/a/HANDOFF.json`)을 B 일감으로 넘긴다. 새로 생기는 판단도 B(top)·서버 API 협의체로. A는 석스님 대화만.
 - **자동 표시(12/20 석스님 "매주 토,일, 월 … 제한에 걸리면 자연스럽게 이어받고 넘겨.. 이건 매주")**: 토 00:00~월 20:00 창에서 A 맥박(`core/a/pulse.json`, 계정 A 맥박 예약이 한 시간마다)이 130분 넘게 끊기면 서버가 LIMIT.json을 until 월 20:00·set_by auto로 채운다(`core/a/WATCH.json`). 맥박이 다시 오면 저절로 지우고, 월 20:00이 지나면 저절로 꺼져 A가 다시 맡는다. 듀엣 A 점검이 A 예약 실패(USAGE_LIMIT_REACHED)를 먼저 보면 `python3 core/runner/a_handoff.py set --until 2026-12-21T20:00+09:00 --since <실패 시각> --by "듀엣 A 점검"`. 넘김표 `core/a/HANDOFF.json`은 켜진 A 예약 47개와 맞춤(31몫), 새로 더한 몫의 할 일은 비공개 장부 `command/a-routines/<KEY>.md`.
+- **매주 정해진 넘김(12/20 석스님 "매주 이맘 때 a일 넘겨 받아야 할것 같은데")**: 맥박과 상관없이 일 09:45~월 20:00에는 LIMIT.json이 저절로 켜지고 꺼진다(`core/a/WATCH.json`의 `weekly`, 첫 자동 회차 12/27). 일 09:45보다 먼저 막히면 위 `set` 명령으로 손으로 켠다. 그 주만 끄기: `python3 core/runner/a_handoff.py clear`, 미리 건너뛰기: WATCH.json `weekly_skip`에 그 일요일 날짜. 서버가 15분 안에 못 쓰면 예비 신호선(`core/signal/backup.py handoff`)이 대신 쓴다.
 - A 사용량 숫자는 석스님이 보실 때 알려 주시는 값이 정본. 그 사이는 A 예약 실패 사유 `USAGE_LIMIT_REACHED`가 보이면 바로 한도로 본다.
 
 ## A가 이번 주 직접 하는 것 (하루 몫 안에서만)
