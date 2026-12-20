@@ -11,18 +11,45 @@
   (보낸 곳 a-takeover · 실행: API — 서버 기록이 필요한 몫이 대부분). 하루 최대 3장. 기억: core/ops/cycle_check/letters.json.
 - 공개 저장소: 작업 이름·파일 이름·시각만 — 종목·비중·계좌·키는 쓰지 않는다(두 점검 도구가 이미 그렇게 씀).
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys
+import argparse, datetime as dt, json, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KST = dt.timezone(dt.timedelta(hours=9))
 MAX_LETTERS = 3
 
 
-def jload(p, d=None):
+class Broken(Exception):
+    pass
+
+
+def jload(p, d=None, strict=False):
+    """없는 파일만 기본값. strict면 깨진 JSON·권한 오류는 Broken(상태 파일 — 조용히 초기화하면 중복 일감이 남)."""
     try:
         return json.load(open(p, encoding='utf-8'))
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return d
+    except (OSError, ValueError) as e:
+        if strict:
+            raise Broken(f'{p}: {e}')
+        return d
+
+
+def wjson(p, o):
+    """같은 폴더 임시 파일 → os.replace(반쯤 쓴 상태 파일이 남지 않게)."""
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    t = p + '.tmp'
+    with open(t, 'w', encoding='utf-8') as f:
+        json.dump(o, f, ensure_ascii=False, indent=1)
+    os.replace(t, p)
+
+
+def ts(v):
+    """ISO 시각 → KST aware. 'Z'·시간대 없음(=KST) 받음, 못 읽으면 None."""
+    try:
+        t = dt.datetime.fromisoformat(str(v).strip().replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return None
+    return t if t.tzinfo else t.replace(tzinfo=KST)
 
 
 def last_miss(g, now):
@@ -31,22 +58,41 @@ def last_miss(g, now):
     if not m:
         return None
     mo, d, h, mi = map(int, m.groups())
-    t = dt.datetime(now.year - (1 if mo > now.month else 0), mo, d, h, mi, tzinfo=KST)
-    return t
+    best = None
+    for y in (now.year - 1, now.year, now.year + 1):   # 연말·연초 경계 — now에 가장 가까운 해
+        try:
+            t = dt.datetime(y, mo, d, h, mi, tzinfo=KST)
+        except ValueError:
+            continue
+        if best is None or abs((now - t).total_seconds()) < abs((now - best).total_seconds()):
+            best = t
+    return best
 
 
 def pick(gaps, sent, today, now=None):
     """runs ≥ 2이고 오늘 일감에 아직 안 적은 빈 곳. 정시 칸 놓침은 마지막 놓친 칸이 6시간 안일 때만(고친 뒤 남은 옛 놓침은 뺌)."""
     now = now or dt.datetime.now(KST)
     done = set((sent.get('keys') or {}).get(today, []))
-    out = []
+    cool = sent.get('last') or {}
+    out, seen = [], set()
     for g in gaps:
-        if g.get('runs', 1) < 2 or g.get('key') in done:
+        k = g.get('key')
+        if not isinstance(k, str) or not k or k in seen or k in done:
             continue
-        if str(g.get('key', '')).startswith('slot:'):
+        try:
+            runs = int(g.get('runs') or 0)
+        except (TypeError, ValueError):
+            runs = 0
+        if runs < 2:
+            continue
+        lt = ts(cool.get(k))
+        if lt and now - lt < dt.timedelta(hours=12):   # 자정 넘어 같은 빈 곳을 또 쓰지 않게(12시간)
+            continue
+        if k.startswith('slot:'):
             t = last_miss(g, now)
-            if t and now - t > dt.timedelta(hours=6):
+            if t is None or not (dt.timedelta(0) <= now - t <= dt.timedelta(hours=6)):
                 continue
+        seen.add(k)
         out.append(g)
     return out
 
@@ -67,70 +113,108 @@ def letter(now, rows, src):
     return f'{hm}-a-takeover-금융순환-남은빈곳.md', '\n'.join(L) + '\n'
 
 
-def radar_gaps(hub, now):
+def radar_gaps(hub, now, dry=False):
     """실적 레이더 → 브리프·석코노미·TOP100 고리(core/ops/radar_flow.json, 서버 radar-flow-check)의 끊김(bad)과, 그 점검이 36시간 넘게 안 돈 것.
     연속 횟수는 지난 cycle_check 결과의 radarflow:* 줄을 이어 셈."""
     rf = jload(os.path.join(hub, 'core/ops/radar_flow.json'))
-    prev = {g.get('key'): g.get('runs', 1) for g in ((jload(os.path.join(hub, 'core/ops/cycle_check/radar_gaps.json'), {}) or {}).get('gaps') or [])}
+    rp = os.path.join(hub, 'core/ops/cycle_check/radar_gaps.json')
+    old = jload(rp, {}) or {}
+    prev = {g.get('key'): g.get('runs', 1) for g in (old.get('gaps') or [])}
+    same_rf = bool(rf) and rf.get('at') and rf.get('at') == old.get('rf_at')   # 같은 점검 결과를 두 번 읽은 것 — 끊김 연속 횟수는 그대로
     out = []
     if not rf:
         out.append({'key': 'radarflow:none', 'what': 'core/ops/radar_flow.json 없음 — 레이더 고리 점검(radar-flow-check)이 서버에서 한 번도 안 돎',
                     'fix': 'radar-flow-check 실행 기록·state 확인, 깨우기 core/runner/kick/radar-flow-check.txt'})
     else:
-        try:
-            age = (now - dt.datetime.fromisoformat(rf.get('at'))).total_seconds() / 3600
-        except (TypeError, ValueError):
-            age = 999
-        if age > 36:
+        at = ts(rf.get('at'))
+        age = (now - at).total_seconds() / 3600 if at else None
+        if at is None:
+            out.append({'key': 'radarflow:badtime', 'what': f"core/ops/radar_flow.json at 칸을 못 읽음({str(rf.get('at'))[:30]})", 'fix': 'core/radar/flow_check.py가 시간대 붙은 ISO 시각을 쓰는지'})
+        elif age > 36:
             out.append({'key': 'radarflow:stale', 'what': f'레이더 고리 점검 결과가 {age:.0f}시간 묵음', 'fix': 'radar-flow-check(07:10·21:10·레이더 갱신 뒤) 실행 기록 확인'})
         for c in rf.get('checks') or []:
             if c.get('state') == 'bad':
                 out.append({'key': f"radarflow:{c.get('key')}", 'what': f"레이더 고리 끊김 — {c.get('name')}: {str(c.get('detail') or '')[:160]}", 'fix': c.get('fix') or 'core/radar/flow_check.py 설명대로'})
     for g in out:
-        g['runs'] = prev.get(g['key'], 0) + 1
-    try:
-        json.dump({'at': now.isoformat(timespec='minutes'), 'gaps': out}, open(os.path.join(hub, 'core/ops/cycle_check/radar_gaps.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    except OSError:
-        pass
+        k = g['key']
+        stay = same_rf and k not in ('radarflow:none', 'radarflow:stale', 'radarflow:badtime')
+        g['runs'] = max(1, prev.get(k, 0)) if stay else prev.get(k, 0) + 1
+    if not dry:
+        wjson(rp, {'at': now.isoformat(timespec='minutes'), 'rf_at': (rf or {}).get('at'), 'gaps': out})
     return out
 
 
 def run(A):
+    if not A.ledger:
+        print('--ledger가 없음')
+        return 2
     hub = os.path.abspath(A.hub)
-    now = dt.datetime.now(KST)
-    cj, cm = 'core/ops/cycle_check/latest.json', 'core/ops/cycle_check/latest.md'
-    cmds = [[sys.executable, os.path.join(HERE, 'cycle_check.py'), '--ledger', A.ledger, '--hub', hub, '--json', cj, '--md', cm]]
-    src = [cm]
+    tmp = tempfile.mkdtemp(prefix='cyclewatch-') if A.dry else None
+
+    def out_path(rel):
+        """dry면 지난 결과를 임시 폴더에 복사해 거기에 씀 — 실제 연속 횟수를 건드리지 않음."""
+        if not tmp:
+            return rel
+        q = os.path.join(tmp, os.path.basename(os.path.dirname(rel)) + '-' + os.path.basename(rel))
+        if os.path.exists(os.path.join(hub, rel)):
+            shutil.copy(os.path.join(hub, rel), q)
+        return q
+
+    checks = [('cycle_check.py', 'core/ops/cycle_check/latest.json', 'core/ops/cycle_check/latest.md')]
     if A.depth:
-        dj, dm = 'core/ops/depth_check/latest.json', 'core/ops/depth_check/latest.md'
-        cmds.append([sys.executable, os.path.join(HERE, 'depth_check.py'), '--ledger', A.ledger, '--hub', hub, '--json', dj, '--md', dm])
-        src.append(dm)
-    gaps = []
-    for c in cmds:
-        r = subprocess.run(c, cwd=hub, capture_output=True, text=True, timeout=900)
-        if r.returncode not in (0, 1):
-            print('점검 실패', os.path.basename(c[1]), (r.stderr or '')[-400:])
-            continue
-        out = jload(os.path.join(hub, c[c.index('--json') + 1]), {}) or {}
-        gaps += out.get('gaps') or []
-    gaps += radar_gaps(hub, now)
+        checks.append(('depth_check.py', 'core/ops/depth_check/latest.json', 'core/ops/depth_check/latest.md'))
+    gaps, src, failed = [], [], []
+    t_end = time.time() + 480   # 서버 제한 10분 안에 레이더·일감까지 끝나게
+    for script, rj, rm in checks:
+        jp, mp = out_path(rj), out_path(rm)
+        before = os.path.getmtime(os.path.join(hub, jp)) if os.path.exists(os.path.join(hub, jp)) else None
+        left = int(t_end - time.time())
+        try:
+            if left < 30:
+                raise subprocess.TimeoutExpired(script, 0)
+            r = subprocess.run([sys.executable, os.path.join(HERE, script), '--ledger', A.ledger, '--hub', hub, '--json', jp, '--md', mp],
+                               cwd=hub, capture_output=True, text=True, timeout=min(240, left))
+            fresh = os.path.exists(os.path.join(hub, jp)) and os.path.getmtime(os.path.join(hub, jp)) != before
+            if r.returncode not in (0, 1) or not fresh or 'Traceback' in (r.stderr or ''):
+                raise RuntimeError(f'끝 코드 {r.returncode}' + ('' if fresh else ' · 새 결과 없음') + ' · ' + (r.stderr or '')[-200:].replace('\n', ' '))
+            out = jload(os.path.join(hub, jp), None, strict=True)
+            if not isinstance(out, dict) or not isinstance(out.get('gaps'), list):
+                raise RuntimeError('결과 모양이 다름(gaps 목록 없음)')
+            gaps += out['gaps']
+            src.append(rm)
+        except (subprocess.TimeoutExpired, RuntimeError, Broken, OSError) as e:
+            print('점검 실패', script, str(e)[:300])
+            failed.append(script)
+            gaps.append({'key': f'watchfail:{script}', 'runs': 2, 'what': f'점검 도구 {script}가 실패 — {str(e)[:160]}',
+                         'fix': f'python3 core/tools/{script} --ledger <장부> --hub . 를 손으로 돌려 오류 확인'})
+    now = dt.datetime.now(KST)    # 점검이 끝난 뒤 시각(자정·연말 경계)
+    gaps += radar_gaps(hub, now, dry=A.dry)
+    src.append('core/ops/radar_flow.json')
     sp = os.path.join(hub, 'core/ops/cycle_check/letters.json')
-    sent = jload(sp, {}) or {}
+    try:
+        sent = jload(sp, {}, strict=True) or {}
+    except Broken as e:
+        print('일감 기록을 못 읽어 새 일감 보류', e)
+        return 1
     today = now.date().isoformat()
     rows = pick(gaps, sent, today, now)
     n_today = (sent.get('n') or {}).get(today, 0)
-    print(f'빈 곳 {len(gaps)} · 연속 2회 넘은 새 것 {len(rows)} · 오늘 일감 {n_today}장')
+    print(f'빈 곳 {len(gaps)} · 연속 2회 넘은 새 것 {len(rows)} · 오늘 일감 {n_today}장' + (f' · 점검 실패 {failed}' if failed else ''))
+    if tmp:
+        shutil.rmtree(tmp, ignore_errors=True)
     if not rows or n_today >= MAX_LETTERS or A.dry:
-        return 0
+        return 1 if failed else 0
     name, body = letter(now, rows, src)
+    last = {k: v for k, v in (sent.get('last') or {}).items() if (ts(v) and now - ts(v) < dt.timedelta(days=2))}
+    last.update({g['key']: now.isoformat(timespec='minutes') for g in rows})
+    new = {'keys': {today: sorted(set((sent.get('keys') or {}).get(today, []) + [g['key'] for g in rows]))},
+           'n': {today: n_today + 1}, 'last': last}
+    wjson(sp, new)    # 기록 먼저 — 일감만 남고 기록이 빠지지 않게
     p = os.path.join(hub, 'core/b/inbox', name)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w', encoding='utf-8').write(body)
-    sent = {'keys': {today: sorted(set((sent.get('keys') or {}).get(today, []) + [g['key'] for g in rows]))},
-            'n': {today: n_today + 1}}
-    json.dump(sent, open(sp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('일감', name)
-    return 0
+    return 1 if failed else 0
 
 
 def selftest():
@@ -143,7 +227,15 @@ def selftest():
     assert [x['key'] for x in pick(old, {}, '2026-12-20', t0)] == ['slot:y']
     n, body = letter(dt.datetime(2026, 12, 20, 13, 0, tzinfo=KST), r, ['core/ops/cycle_check/latest.md'])
     assert n.startswith('20261220-1300-a-takeover') and '실행: API' in body and '1. **B**' in body
-    print('통과 4')
+    # 잘못된 키·runs·중복·미래 시각·쿨다운
+    bad = [{'key': None, 'runs': 3}, {'key': 'd', 'runs': None}, {'key': 'e', 'runs': '2'}, {'key': 'e', 'runs': 2},
+           {'key': 'slot:f', 'runs': 2, 'what': 'f (마지막 12-20 14:00)'}, {'key': 'slot:g', 'runs': 2, 'what': 'g (마지막 02-30 10:00)'}]
+    assert [x['key'] for x in pick(bad, {}, '2026-12-20', t0)] == ['e']
+    assert pick([{'key': 'e', 'runs': 2}], {'last': {'e': '2026-12-20T02:00+09:00'}}, '2026-12-20', t0) == []
+    ny = dt.datetime(2027, 1, 1, 0, 30, tzinfo=KST)
+    assert last_miss({'what': '(마지막 12-31 23:55)'}, ny).year == 2026
+    assert ts('2026-12-20T10:00') and ts('2026-12-20T01:00Z').hour == 1 and ts('x') is None
+    print('통과 8')
 
 
 if __name__ == '__main__':

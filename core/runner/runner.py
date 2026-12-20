@@ -1624,13 +1624,26 @@ def cron_aged(job, slot, now):
     late_ok_min이 지나 그날 칸이 기록 없이 사라졌다(12/17~19 ports-track·beta·turn·top100-earn-watch·research-hub 등 2일 37곳).
     server.cron_age_boost.frac(기본 0.5) × late_ok_min(없으면 90)분 넘게 밀린 칸은 감시·줄세움과 같은 차례(0)로 올려 우선(priority)으로 겨룬다 — 사라지기 전에 한 번은 돈다.
     (처음엔 starve와 같은 −1이었으나, 밀린 정시 칸 무더기가 깨우기(kick)·감시를 통째로 막을 수 있어 0으로 — 12/20 10:35)
-    아침 발행 순서(morning_rank)는 그대로 앞. server.cron_age_boost가 없거나 off면 예전대로."""
-    cb = SERVER.get('cron_age_boost') or {}
-    if not slot or not cb or cb.get('off'):
+    아침 발행 순서(morning_rank)는 그대로 앞. server.cron_age_boost가 없거나 off면 예전대로.
+    late_ok_min이 10분 이하인 잦은 작업(*/2 등)은 다음 칸이 곧 오므로 일부러 올리지 않는다(바닥 min_min).
+    잘못된 값(null·문자열·시간대 없는 시각)은 False — tick 전체가 끊기지 않게(12/20 아스트라·네온 CLI 검토 ①)."""
+    try:
+        cb = SERVER.get('cron_age_boost') or {}
+        if not slot or not cb or cb.get('off'):
+            return False
+        v = job.get('late_ok_min')
+        base = 90.0 if v is None else float(v)
+        if slot.tzinfo is None:
+            slot = slot.replace(tzinfo=KST)
+        lim = base * float(cb.get('frac', 0.5))
+        lim = max(float(cb.get('min_min', 10)), min(lim, float(cb.get('max_min', 240))))
+        return (now - slot).total_seconds() >= lim * 60
+    except (TypeError, ValueError, AttributeError) as e:
+        try:
+            say('cron_aged 건너뜀', job.get('name'), str(e)[:120])
+        except Exception:  # noqa: BLE001 — 기록 실패로 tick을 끊지 않음
+            pass
         return False
-    lim = job.get('late_ok_min', 90) * float(cb.get('frac', 0.5))
-    lim = max(float(cb.get('min_min', 10)), min(lim, float(cb.get('max_min', 240))))
-    return (now - slot).total_seconds() >= lim * 60
 
 
 def eval_order(jobs, start):
@@ -1692,10 +1705,12 @@ def tick(lane):
                         n = f[:-4] if f.endswith('.txt') else None
                         if n in jobs:
                             h = hashlib.sha1(open(os.path.join(kd, f), 'rb').read()).hexdigest()
-                            if n in kicks and kicks[n] != h:
+                            # 12/20 CLI 검토: 처음 생긴 깨우기 파일도 한 번 깨움 — 기준값(kicks_ready)을 한 번 적은 뒤부터만(서버 처음 설 때 옛 파일이 줄줄이 돌지 않게)
+                            if (n in kicks and kicks[n] != h) or (sched.get('kicks_ready') and n not in kicks):
                                 queue(n)
                                 say(f'깨우기 파일로 줄 세움: {n}')
                             kicks[n] = h
+                    sched['kicks_ready'] = True
                 cands, asks = [], []
                 since = dt.datetime.fromisoformat(sched[ev_key]) if sched.get(ev_key) else None
                 t_soft, names, full = time.time() + EVAL_SOFT, eval_order(jobs, sched.get('eval_next_light' if light else 'eval_next')), True
