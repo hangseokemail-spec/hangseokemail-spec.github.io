@@ -110,7 +110,9 @@ def c_council(L, now, out):
             gap(out, f'council:{wk}', f'주간 포트 협의체 {wk} ask.json 없음', f'{wk}를 임시 협의체로 열기(마감 요청+3시간), 주는 칸 토요일로 잡게 ask 고침')
         return wk
     at, dl = ts(a.get('at')), ts(a.get('deadline'))
-    if not at or at >= sat11 or not dl or dl.date() != d:
+    # 늦게 돈 회차(meeting_for 설계): 토 11시 뒤~일요일에 열려도 마감을 물은 뒤 3시간으로 미룬 것이면 정상(12/21 순환 점검 1)
+    late_ok = bool(at and dl and sat11 <= at < sat11 + dt.timedelta(hours=37) and dt.timedelta(0) < dl - at <= dt.timedelta(hours=3, minutes=5))
+    if not at or not dl or (not late_ok and (at >= sat11 or dl.date() != d)):
         gap(out, f'council:{wk}', f'{wk} ask at {at:%m-%d %H:%M}·마감 {dl:%m-%d}' if at and dl else f'{wk} ask 시각 칸 없음',
             '토 11시 전 열림·그 토요일 마감이어야 함 — saturday_for() 칸 기준으로')
     return wk

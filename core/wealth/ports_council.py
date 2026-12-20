@@ -583,6 +583,13 @@ def ask(L, hub, key=None, t=None, dry=False, adhoc=None):
             deadline = t + dt.timedelta(hours=ADHOC_H)
     dp = os.path.join(cdir(L, key), 'dossier.json')
     d = B.load(dp) if not adhoc else None
+    try:   # 볼 주가 아직 안 온 때(12/19 14:39 W52처럼) 일찍 만든 안건은 쓰지 않고 다시 묶음 — 그 주 실적·주가가 비지 않게(12/21 순환 점검 4)
+        w = (d or {}).get('us_window') or []
+        mk = dt.datetime.fromisoformat(str(d.get('made'))) if d else None
+        if d and len(w) == 2 and mk and w[0] > str(mk.date()):
+            d = None
+    except (ValueError, TypeError):
+        pass
     if not d:
         r = dossier(L, hub, key, t, dry=dry)
         if not r:
