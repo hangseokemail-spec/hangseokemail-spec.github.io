@@ -17010,6 +17010,12 @@
     "locked_days_back": 1,
     "about": "12/13 W50(일감 20261213-1040): 석코노미 일 06:50 잠금·06:57 공개 앞에 긴 작업이 허브 저장소를 붙들어 12/13 잠금이 18분 밀림 — brief_window와 같은 규칙을 일 06:50 기준으로(예상 시간이 06:50 전에 못 끝날 작업은 07:00까지 안 시작, 07:00에 그 주 판 core/seokonomy/locked/<토>.json이 없으면 07:25까지 3분씩 더). runner.py _window_hold"
    }
-  ]
+  ],
+  "cron_age_boost": {
+   "frac": 0.5,
+   "min_min": 10,
+   "max_min": 240,
+   "about": "12/20 a-takeover 금융 연계 점검: 정시 칸이 late_ok_min의 절반(10~240분) 넘게 밀리면 starve와 같은 맨 앞 차례(runner.py cron_aged) — 12/17~19 2일 37곳 놓침(cron은 감시·뒤잇기 뒤라 자리가 늘 차면 칸이 사라짐). 끄려면 off: true"
+  }
  }
 }
