@@ -499,7 +499,7 @@ function dkTile(k) {
   const fq = def.freq, bk = fq === 'M' ? (def.kind === 'pt' ? 3 : 12) : fq === 'W' ? 13 : 63;
   const c3 = a.length > bk ? chgOf(a, def, bk) : a.length > 1 ? chgOf(a, def, a.length - 1) : null;
   const p3 = a.length > bk ? (fq === 'M' ? (def.kind === 'pt' ? '석 달 전보다' : '전년비') : '3개월') : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
-  const tag = fq === 'M' ? `${+String(a[a.length - 1][0]).slice(5, 7)}월 · 월간` : fq === 'W' ? `주간 ${sdate(String(a[a.length - 1][0]).slice(0, 10))}` : '';
+  const tag = fq === 'M' ? `${+String(a[a.length - 1][0]).slice(5, 7)}월분` : fq === 'W' ? `주간 ${sdate(String(a[a.length - 1][0]).slice(0, 10))}` : '';
   return `<div class="dk-t${rd ? ' rd' : ''}" role="listitem" data-ch="${k}"${rd ? ' data-rd' : ''} title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 ${rd ? '한 줄 풀이와 ' : ''}큰 차트">
     <p class="n">${esc(k === 'sox' && a.etf ? '반도체(SOXX)' : def.label)}${rd ? '<i class="rdm" aria-label="풀이 있음"></i>' : ''}</p>
     <p class="v num">${nf(lastOf(k, a), def)}<em class="${cls(c)}">${chgTxt(c, def) || '–'}</em></p>
