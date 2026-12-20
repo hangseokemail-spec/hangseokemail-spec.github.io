@@ -3,5 +3,5 @@
 {"id":"E-20260916-fed-hike","up":["JPM","SCHW","BRK-B"],"down":["TLT","ITB"],"why":"인상 사이클이 다시 시작되고 10년물이 5%를 넘으면 예대마진과 현금 수익이 늘어 대형은행·현금 부자 기업이 나아지고, 장기채와 주택건설주는 듀레이션 손실로 맞는다"}
 {"id":"E-20261021-ai-capex-doubt","up":["GOOGL","COST","UNH"],"down":["CRWV","NBIS"],"why":"AI 투자 수익 의문이 퍼지면 자체 칩과 현금흐름을 가진 빅테크나 방어주로 돈이 옮겨 가고, 빚을 내 GPU를 임대하는 네오클라우드는 자금 조달·인허가 위험을 가장 크게 받는다"}
 {"id":"E-20261103-midterm-datacenter-backlash","up":["FSLR","BE","XLV"],"down":["CRWV","APLD"],"why":"민주당 의회는 재생에너지·의료 쪽에 우호적이고, 지역 반대는 전력망을 덜 쓰는 현장 발전 수요를 키우는 반면 새 부지가 필요한 데이터센터 개발·임대 업체에는 직접 타격이다"}
-{"id":"E-20261108-nvidia-huang-ouster","up":["AMD","AVGO","GOOGL"],"down":["NVDA","SMCI"],"why":"CEO 스파이 의혹은 지배구조·수출통제 위험을 키워 고객이 대체 공급처(AMD·맞춤형 ASIC·TPU)로 분산할 명분이 되고, 엔비디아와 그에 매인 서버 업체는 할인받는다"}
+{"id":"E-20261108-nvidia-huang-ouster","up":["AMD","AVGO","GOOGL"],"down":["NVDA","SMCI"],"why":"CEO [가림] 보도은 지배구조·수출통제 위험을 키워 고객이 대체 공급처(AMD·맞춤형 ASIC·TPU)로 분산할 명분이 되고, 엔비디아와 그에 매인 서버 업체는 할인받는다"}
 {"id":"E-20261118-anthropic-ipo","up":["AMZN","GOOGL","AVGO"],"down":["ADBE","CRM"],"why":"상단을 넘긴 공모가는 지분을 가진 아마존·구글의 평가이익과 학습용 칩(트레이니엄·TPU·브로드컴) 수요를 확인해 주고, AI 에이전트에 대체될 것으로 보이는 SaaS는 비교 대상이 되어 할인받는다"}
