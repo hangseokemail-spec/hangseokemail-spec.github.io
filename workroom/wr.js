@@ -1229,12 +1229,14 @@ function untangleTags() {
   const inR = (a, d, e) => !a.room || (a.y0 + d > a.room.top - 2 && a.x0 + e > a.room.left - 4 && a.x1 + e < a.room.right + 4);
   for (const a of T) {
     const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
-    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h].flatMap(d => (d > 0 ? [-hw, hw] : [0, -w * .35, w * .35, -w * .7, w * .7]).map(e => [d, e])).sort((p, q) => cost(p) - cost(q));
-    const [d, e] = C.find(v => inR(a, ...v) && !hit(a, ...v)) || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || [0, 0];
+    // 12/20 B: 폰·아이패드 거실에 7명 앉으면 후보가 모자라 [0,0]으로 포개졌음 → 후보를 위아래 세 줄·옆 다섯 칸으로 넓히고, 그래도 없으면 덜 겹치는 자리
+    const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).sort((p, q) => cost(p) - cost(q));
+    const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)), 0);
+    const [d, e] = C.find(v => inR(a, ...v) && !hit(a, ...v)) || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
     put.push({ x0: a.x0 + e, x1: a.x1 + e, y0: a.y0 + d, y1: a.y1 + d });
     const v = Math.round(d / a.k) + 'px', u = Math.round(e / a.k);
     if (a.t.style.getPropertyValue('--ty') !== v) a.t.style.setProperty('--ty', v);
-    if ((+a.t.dataset.tx || 0) !== u) { a.t.dataset.tx = u; a.t.style.translate = u ? u + 'px 0' : ''; }
+    if ((+a.t.dataset.tx || 0) !== u) { a.t.dataset.tx = u; a.t.style.setProperty('--tx', u + 'px'); }   // 12/20 B: 옆 비킴도 scale(--zs) 뒤에 — 예전 translate 속성은 지도 축소(s)만큼 줄어 폰에서 옆으로 덜 비켜 포개졌음
   }
 }
 function loop(now) {
