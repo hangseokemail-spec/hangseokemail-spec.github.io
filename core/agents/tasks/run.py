@@ -721,7 +721,8 @@ def push_now(msg):
     with GIT_LOCK:
         g = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, timeout=120)
         br = (g('symbolic-ref', '--short', 'HEAD').stdout or '').strip() or 'main'
-        g('add', '-A', 'core/agents/tasks/out', 'core/agents/gemchat/req', 'core/agents/agent_eval.jsonl')
+        # 없는 길이 하나라도 섞이면 git add 전체가 실패해 아무것도 안 올라감(12/20 test_tasks '겹쳐도 서버 결과' 실패 원인) — 있는 길만
+        g('add', '-A', '--', *[q for q in ('core/agents/tasks/out', 'core/agents/gemchat/req', 'core/agents/agent_eval.jsonl') if os.path.exists(os.path.join(ROOT, q))])
         new = [f for f in POLISH_NEW if os.path.exists(f)]  # 윤문 대체 길이 이번 실행에 만든 일감 파일만(폴더째 담지 않음 — 12/12 두 번째 시각)
         if new:
             g('add', '--', *new)
