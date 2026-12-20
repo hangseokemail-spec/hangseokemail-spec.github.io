@@ -2,3 +2,5 @@ __pycache__/
 core/data/store/
 core/heavy/.paths
 priv/
+
+core/interp/eval/*.key.json

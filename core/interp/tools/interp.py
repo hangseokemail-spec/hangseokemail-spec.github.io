@@ -163,7 +163,7 @@ def month_view(rows, uses, cuts, links, ym):
 
 
 def stats(rows, uses, since, until):
-    got = [r for r in rows if since <= r['date'] <= until]
+    got = [r for r in rows if since <= r['date'] <= until and not r.get('hold')]   # 대조일은 읽힐 수 없으니 채택률에서 뺀다
     last = {}
     for u in uses:
         last[u['id']] = u          # 같은 id를 여러 번 판정하면 마지막 것
@@ -205,6 +205,7 @@ def main(a):
     n.add_argument('--conf', type=int)
     n.add_argument('--from', dest='frm', help='이어받은 앞선 id(어제 이전 선)')
     n.add_argument('--state', choices=STATES[1:], help='앞선과 견준 상태 — --from이 있으면 꼭')
+    n.add_argument('--hold', action='store_true', help='대조일(EVAL.md 2-2) — 브리프에 주지 않은 밤')
     n.add_argument('--frame', help='받치거나 흔드는 면 장부 id(F-…, core/thesis/FRAMES.md) — 아는 때만')
     n.add_argument('--thread', help='실 장부 id(core/data/threads.json 또는 seoks-ledger digest/threads)')
     o = sp.add_parser('open')
@@ -244,6 +245,8 @@ def main(a):
             return 0
         row = {'id': x.id, 'kind': x.kind, 'date': x.date, 'title': clean(x.title),
                'check': x.check, 'conf': x.conf, 'at': now()}
+        if x.hold:
+            row['hold'] = True
         th = x.thread
         if x.frm:
             if x.frm not in by_id:
