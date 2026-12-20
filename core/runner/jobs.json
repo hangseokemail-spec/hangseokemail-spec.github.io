@@ -792,7 +792,8 @@
       "chart/db/reviews",
       "chart/db/log"
      ],
-     "message": "Picker: 주간 검토(코드만, AI 없음) {utc}"
+     "message": "Picker: 주간 검토(코드만, AI 없음) {utc}",
+     "theirs": true
     }
    ],
    "not_during": [
@@ -804,7 +805,9 @@
    "where": "server",
    "mem_mb": 300,
    "mem_src": "chart-daily와 같은 분석(잼 RSS 294MB)",
-   "note": "2026-12-02 O-picker-사요폐지 새 판 0단계 남은 일 ① — chart-api-weekly(판정자 A·B·C, AI) 대신 코드만 하는 주간(시세·전 종목 분석·채점·보고서 db/reviews/week-<기준일>.md, 토큰 0). A 실행기 18시 추가"
+   "note": "2026-12-02 O-picker-사요폐지 새 판 0단계 남은 일 ① — chart-api-weekly(판정자 A·B·C, AI) 대신 코드만 하는 주간(시세·전 종목 분석·채점·보고서 db/reviews/week-<기준일>.md, 토큰 0). A 실행기 18시 추가",
+   "late_ok_min": 600,
+   "fix_1220": "2026-12-20 API 실행기(a-takeover 서버확인 2): 끄지 않음 — 계산은 12/5·12/12 모두 끝까지 성공하고 올리기만 5번 부딪혀 실패(chart-daily 등과 chart/data 겹침). 둘째 커밋에도 theirs(첫째와 같게), 12/19 10:43 칸이 자리 다툼으로 기록 없이 사라져 late_ok_min 600(그날 안에는 줍게)"
   },
   {
    "name": "chart-xsig-monthly",
@@ -5546,7 +5549,9 @@
     "always": true
    },
    "note": "O-hq-증권상품시세(12/3 선생님 05:04 \"공공데이터포털에서 증권상품시세정보 api 받았어\"): 금융위원회_증권상품시세정보(data.go.kr 15094806) 시험 — core/kick/etf-krx-probe.txt를 고치면 돎. ETF(_V2→옛 이름)·ETN·ELW 오퍼레이션, 필드·건수·기준일 → core/ops/probe_datagokr_etf.json",
-   "need_1201": "아니오"
+   "need_1201": "아니오",
+   "enabled": false,
+   "off_note": "2026-12-20 API 실행기(a-takeover 서버확인 2): 깨우기 파일로만 도는 한 번짜리 시험 — 12/8 실패 2번 뒤 12/12 22:08 core/ops/probe_datagokr_etf.json에 성공(ok, 1196건)이 이미 적혀 할 일 끝남. 끔(지우지 않음), 다시 시험하려면 enabled를 지우고 깨우기 파일을 고침"
   },
   {
    "lane": "prices",
@@ -14350,7 +14355,9 @@
     "always": true
    },
    "note": "X·한경 서버 수집 그림자 1단계(B 일감 20261209-1925, 석스님 12/9 19:18). 한경 프리미엄9 목록(공개)·RSS 후보를 21:40·03:20에 모아 서버 자료 폴더 shadow/hankyung/에만 — news-data에는 안 씀(집 길 hk_passes를 흔들지 않게). HK_COOKIE(비밀값)가 들어오면 기사 8건의 로그인·요약 칸만 셈(본문 저장 안 함). 설계 core/b/results/20261210/X한경-서버수집-설계.md",
-   "tested": "12/9 selftest(가짜 목록·기사 HTML) — 실제 한경은 작업공간 망에서 막혀 첫 서버 회차로 확인"
+   "tested": "12/9 selftest(가짜 목록·기사 HTML) — 실제 한경은 작업공간 망에서 막혀 첫 서버 회차로 확인",
+   "enabled": false,
+   "off_note": "2026-12-20 API 실행기(a-takeover 서버확인 2): 19번 연달아 실패 — HK_COOKIE(비밀값) 없음 + 한경 목록 HTTP 403, 지면 영향 0. 21:40·03:20 두 회차 끔(지우지 않음). HK_COOKIE가 들어오면 enabled를 지우고 다시 켬"
   },
   {
    "name": "gh-secret-put",
@@ -15557,7 +15564,9 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 읽기)",
    "need_1201": "아니오",
-   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것) · 12/20 보고길 점검(API 실행기): 12/18 17:13부터 424번 연달아 실패 — set -e 아래 chgrp -R이 서버 API가 만든 orders/done(다른 사용자 소유)에서 실패해 python까지 못 감. 권한 맞추기 셋에 || true"
+   "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것) · 12/20 보고길 점검(API 실행기): 12/18 17:13부터 424번 연달아 실패 — set -e 아래 chgrp -R이 서버 API가 만든 orders/done(다른 사용자 소유)에서 실패해 python까지 못 감. 권한 맞추기 셋에 || true",
+   "starve_min": 10,
+   "starve_why": "12/20 API 실행기(a-takeover 서버확인 1): 09:11 || true 수정 뒤 명령은 손으로 돌려 rc=0이지만, 05:50 뒤 한 번도 안 돎 — cron·우선 6이라 작은 자리 차례에서 감시·줄세움·높은 우선 작업에 늘 밀림(*/2라 cron_age_boost도 안 받음). 10분 넘게 못 돌면 한 번 먼저(4초짜리)"
   },
   {
    "name": "codex-pick-test",
