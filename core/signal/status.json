@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T19:48:41+09:00",
+ "updated": "2026-12-20T20:05:39+09:00",
  "letters": {
-  "core/b/inbox/20270115-2130-해석실-miss-20270115.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T10:33:43+09:00",
-   "not_before": "2027-01-15T21:30:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20270115-2240-해석실-night-20270115.md": {
    "app": "b",
    "status": "deferred",
@@ -471,6 +464,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T19:48:41+09:00"
+  },
+  "core/b/inbox/20261220-2003-A한도-duet-check.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-20T20:05:39+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk88CTyBfnMevX78e6A"
   }
  }
 }
