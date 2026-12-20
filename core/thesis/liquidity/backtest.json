@@ -1,0 +1,26 @@
+{
+ "from": "2024-04-30",
+ "to": "2026-11-19",
+ "days": 643,
+ "independent_months": 32,
+ "corr_L_vs_next_dL": -0.565,
+ "corr_L_vs_SPY_1m": 0.101,
+ "brier_code_baseline": 0.2282,
+ "brier_momentum": 0.2785,
+ "brier_coin": 0.25,
+ "spy_1m_by_regime_pct": {
+  "조임": {
+   "n": 111,
+   "mean": 1.87
+  },
+  "중립": {
+   "n": 479,
+   "mean": 0.88
+  },
+  "풀림": {
+   "n": 53,
+   "mean": 1.37
+  }
+ },
+ "note": "겹치는 20일 창 — 독립 표본은 independent_months 정도. 참고만, 판정 기준 아님."
+}
