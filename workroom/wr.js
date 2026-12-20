@@ -39,7 +39,7 @@ async function loadHouse() {
     const [x0, y0, x1, y1] = m.rooms[r.id].rect;
     r.north = y0 === 176; r.box = [x0, Yp(y0, r.north ? m.wallHeight : 0), x1, Yp(y1)];
     r.seats = m.seats.filter(q => q.room === r.id).map(q => { const [fx, fy] = toS(...q.foot), [ax, ay] = toS(...q.approach);
-      return [fx, fy, q.face, SPOT[q.id] || q.kind, q.face !== 'S' ? undefined : /서/.test(q.look) ? -1 : /동/.test(q.look) ? 1 : undefined, undefined, q.face === 'S' ? undefined : [ax - fx, ay - fy]]; });
+      return [fx, fy, q.face, SPOT[q.id] || q.kind, q.face !== 'S' ? undefined : /서/.test(q.look) ? -1 : /동/.test(q.look) ? 1 : undefined, undefined, q.face === 'S' ? undefined : [ax - fx, ay - fy], q.lift, q.id]; });   // 7 = 자리별 높이 맞춤(house.json lift, 12/20 떠 있음 3) · 8 = 자리 id
   }
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
   BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
@@ -223,7 +223,7 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
   c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
   c.sp.style.filter = c.m.hue ? `hue-rotate(${c.m.hue}deg)` : '';
   const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = c.pull || PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
-  const lift = (SEAT_LIFT[f] || 0) * (1 - slide);   // 12/20 석스님 "둥둥 떠 있어" — 그림 속 의자 앉는 면에 엉덩이가 닿게(자리 점은 의자 앞 끝이라 앉은 그림을 조금 올려 앉는 면 가운데로)
+  const lift = (typeof c.lift === 'number' ? c.lift : SEAT_LIFT[f] || 0) * (1 - slide);   // 자리별 lift(house.json)가 있으면 그것, 없으면 방향별   // 12/20 석스님 "둥둥 떠 있어" — 그림 속 의자 앉는 면에 엉덩이가 닿게(자리 점은 의자 앞 끝이라 앉은 그림을 조금 올려 앉는 면 가운데로)
   c.el.style.transform = `translate(${c.x + P[0] * slide - SZ / 2}px,${c.y + P[1] * slide - SZ + breathe + lift}px)`;
   c.el.style.zIndex = Math.round(c.y);
   hide(c, c.x + P[0] * slide, c.y + P[1] * slide, breathe, fl);
@@ -374,7 +374,7 @@ function arrive(c) {
   const d = c.dest; c.run = false; c.carry = null;
   if (!d) return;
   if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } bye(c); return; }
-  c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face; c.pull = d.pull || null;
+  c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.sid = d.sid;
   if (d.pickup && !c.pending) { c.after = d.after; const p = myPaper(c); if (p && p.st !== 'desk') { c.mailT = 75; c.pose = 'idle'; return; } c.holdT = 1.6; c.pose = 'papers'; return; }   // 분류 책상에서 내 종이 편지 받기
   if (d.room && !c.pending) paperPutDown(c);
   if (seated(c)) { c.sitT = 0.45; c.standing = false; }   // 의자를 빼고 앉음
@@ -399,7 +399,7 @@ function go(c, d) {
 }
 function seatIn(room, id, want) {
   const r = RM[room];
-  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4], cut: r.seats[i][5], pull: r.seats[i][6] });
+  const pos = i => ({ k: room + ':' + i, x: r.seats[i][0], y: r.seats[i][1], face: r.seats[i][2] || 'S', kind: r.seats[i][3] || '', dir: r.seats[i][4], cut: r.seats[i][5], pull: r.seats[i][6], lift: r.seats[i][7], sid: r.seats[i][8] });
   if (want) {   // 일에 맞는 자리(피아노·편집 책상·카메라 앞·마이크)가 비어 있으면 그 자리로 옮김
     const i = r.seats.findIndex(x => x[3] === want);
     if (i >= 0 && (!seatUse[room + ':' + i] || seatUse[room + ':' + i] === id)) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
@@ -635,8 +635,8 @@ function apply(id, st, instant) {
   if (!room) { if (instant) { c.path = []; c.el.hidden = true; c.room = null; c.dest = { room: null }; } else go(c, { room: null, x: GATE.x, y: GATE.y }); return; }
   if (!instant && prev) fx(c, prev, st, room);
   const s = seatIn(room === 'desk' ? 'lounge' : room, id, spot); c.seat = s.k; c.spot = spot;
-  const d = { k: s.k, room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
-  if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.pull = d.pull || null; c.el.hidden = false; draw(c); return; }
+  const d = { k: s.k, room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, lift: s.lift, sid: s.sid, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
+  if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.sid = d.sid; c.el.hidden = false; draw(c); return; }
   if (c.viaPost) { c.viaPost = false; viaPost(c, d); return; }
   go(c, d);
 }
