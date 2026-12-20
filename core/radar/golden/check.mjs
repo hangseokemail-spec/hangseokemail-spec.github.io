@@ -34,6 +34,11 @@ function checks(D, H, fmt) {
     const q = by[a.fq];
     add('anchor', a.fq, q && q.rev != null && Math.abs(q.rev - a.rev) < 0.051, q ? q.rev : null, a.rev);
   }
+  for (const d of G.defs || []) {   // 매출 정의를 정한 회사(12/20 NEE·TTE)
+    if (d.t !== t) continue;
+    const q = by[d.fq], sn = String(D.src_note || '');
+    add('rdef', d.fq, sn.includes(d.has) && q && q.yoy != null && Math.abs(q.yoy - d.yoy) < 0.051, [sn.slice(0, 30), q ? q.yoy : null], [d.has, d.yoy]);
+  }
   Q.forEach((q, i) => {
     if (i >= 4 && q.yoy != null && q.rev != null && Q[i - 4].rev) {
       const a = q.rev, b = Q[i - 4].rev, w = r1((a / b - 1) * 100);

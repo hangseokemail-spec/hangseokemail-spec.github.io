@@ -66,6 +66,11 @@ def checks(G, D, H):
         if a['t'] == t:
             q = by.get(a['fq'])
             add('anchor', a['fq'], q is not None and q.get('rev') is not None and abs(q['rev'] - a['rev']) < 0.051, q and q.get('rev'), a['rev'])
+    for d in G.get('defs', []):   # 매출 정의를 정한 회사(12/20 NEE·TTE) — 화면에 그 정의 한 줄, 성장률은 그 정의로
+        if d['t'] == t:
+            q = by.get(d['fq'])
+            add('rdef', d['fq'], d['has'] in str(D.get('src_note') or '') and q is not None and q.get('yoy') is not None and abs(q['yoy'] - d['yoy']) < 0.051,
+                [str(D.get('src_note') or '')[:30], q and q.get('yoy')], [d['has'], d['yoy']])
     for i, q in enumerate(Q):
         if i >= 4 and q.get('yoy') is not None and q.get('rev') is not None and Q[i - 4].get('rev'):
             a, b = q['rev'], Q[i - 4]['rev']

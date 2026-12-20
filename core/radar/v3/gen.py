@@ -281,9 +281,10 @@ def ko_of(R, t):
 
 NO_CALL = {'BRK-A': '버크셔 해서웨이는 분기 실적 콜(어닝콜)을 열지 않는 회사입니다 — 회사 생각은 해마다 2월 주주 서한과 5월 주주총회 문답에서 나옵니다.'}
 _YFB = {}
+_RDEF = {}   # 회사별 매출 정의 한 줄(화면 머리 '숫자 …'에) — 12/20 정답표 NEE·TTE
 
 
-def yf_fill(t, hist, pe, rv, ccy, call_date=None):
+def yf_fill(t, hist, pe, rv, ccy, call_date=None, rev_label=None, yf_def=False):
     """SEC 분기 줄(history)이 묵었거나 가운데가 빈 회사는 두 번째 출처(Yahoo 재무 yf_fin.json)로 그 분기만 채운다(달러 회사만).
     12/20 정답표 두 엔진 검사(core/radar/golden seq): C는 SEC companyfacts에 2026년 분기가 하나도 없고(2025-12 뒤), NEE·XOM은 2026-03 뒤가 없어
     묵은 줄 끝에 '(이번 분기)'만 붙어 그래프·1년 전 성장률이 어긋났다. SEC 줄이 있는 분기는 그대로(1순위), 채운 줄은 yf=True.
@@ -306,6 +307,28 @@ def yf_fill(t, hist, pe, rv, ccy, call_date=None):
         return hist, pe
     M = 1e6   # Yahoo는 원 단위(달러), SEC 줄(history)·보도자료(rv)는 백만 달러
     cd = dt.date.fromisoformat(call_date) if iso(call_date) else None
+    # 매출 정의 맞대기(12/20 정답표): 이번 분기 우리 매출(rv)과 Yahoo 같은 분기가 3% 넘게 다르면 정의가 다른 것(TTE — 보도자료 'Revenues from sales'는
+    # 소비세를 뺀 값, Yahoo 'Total revenue'는 소비세 포함) → Yahoo 분기를 섞지 않는다(1년 전 성장률이 정의 차이만큼 틀어짐).
+    # 이번 분기 매출을 Yahoo로 메운 회사(NEE — 총 영업수익)는 반대로 Yahoo 정의를 기준으로, SEC 부분 태그 줄을 Yahoo 값으로 바꾸고 성장률은 다시 셈.
+    ycur = None
+    if rv:
+        ref = pe if iso(pe) else (yq[-1]['end'] if cd and 0 <= (cd - dt.date.fromisoformat(yq[-1]['end'])).days <= 120 else None)
+        ycur = next((y for y in yq if ref and abs((dt.date.fromisoformat(y['end']) - dt.date.fromisoformat(ref)).days) <= 7), None)
+    if ycur and abs(rv / (ycur['revenue'] / M) - 1) > 0.03:
+        _RDEF[t] = f"매출 = 회사 발표 정의{('(' + rev_label + ')') if rev_label else ''} — Yahoo 분기 매출은 정의가 달라(차이 {abs(rv / (ycur['revenue'] / M) - 1) * 100:.0f}%) 그래프·성장률에 섞지 않음"
+        return hist, pe
+    if yf_def and ycur:
+        _RDEF[t] = '매출 = 총매출(Yahoo 재무 Total revenue, 이번 분기도 같은 출처) — 지난 분기·1년 전 성장률도 같은 정의로 셈'
+        byend = lambda e: next((y for y in yq if abs((dt.date.fromisoformat(y['end']) - dt.date.fromisoformat(e)).days) <= 7), None)
+        for h in hist:
+            y = byend(h['end']) if iso(h.get('end')) else None
+            if y and h.get('revenue') and abs(h['revenue'] / (y['revenue'] / M) - 1) > 0.03:
+                h.update(revenue=y['revenue'] / M, yoy=None, yf=True)
+        if any(x.get('yf') for x in hist):   # 바뀐 줄이 하나라도 있으면 SEC 줄은 정의가 다른 것(부분 태그) — Yahoo보다 앞선 줄은 맞대 볼 수 없어 빼고, 성장률은 같은 정의로 다시 셈
+            hist[:] = [h for h in hist if not iso(h.get('end')) or h['end'] >= yq[0]['end'] or abs((dt.date.fromisoformat(h['end']) - dt.date.fromisoformat(yq[0]['end'])).days) <= 7]
+            for h in hist:
+                h['yoy'] = None
+            have = [h['end'] for h in hist if iso(h.get('end'))]
     if cd and add[-1]['end'] > (have[-1] if have else '') and not (pe and iso(pe)) and (cd - dt.date.fromisoformat(add[-1]['end'])).days > 200:
         return hist, pe            # Yahoo도 묵었으면 채우지 않음(가운데 빈 줄을 또 만들지 않게 — HSBC)
     last_y = add[-1]['end'] if add else None
@@ -364,7 +387,8 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
     hist = [h for h in (C.get('history') or []) if h.get('end')]
     pe = C.get('period_end')
     rv = n.get('revenue')
-    hist, pe = yf_fill(t, hist, pe, rv, ccy, C.get('call_date'))
+    hist, pe = yf_fill(t, hist, pe, rv, ccy, C.get('call_date'), n.get('rev_label'), (n.get('fill') or {}).get('revenue') == 'Yahoo 재무')
+    yf_def = t in _RDEF and (n.get('fill') or {}).get('revenue') == 'Yahoo 재무'
     last = hist[-1] if hist else None
     if pe:
         missing = not last or last['end'] < pe
@@ -374,6 +398,10 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         missing = not hist
     if rv and missing and (ccy == 'USD' or not hist):
         yoy = n.get('rev_yoy')
+        if yf_def:   # Yahoo 정의로 맞춘 회사는 1년 전 같은 정의 분기로 다시 셈(TOP100 표 성장률은 다른 기준 — NEE +15.8%) — 반올림 전 값으로(coverage.py 넘김 값과 같게)
+            ya = next((h for h in hist if pe and re.match(r'\d{4}-\d\d-\d\d$', str(h.get('end') or '')) and re.match(r'\d{4}-\d\d-\d\d$', pe)
+                       and 350 <= (dt.date.fromisoformat(pe) - dt.date.fromisoformat(h['end'])).days <= 380 and h.get('revenue')), None)
+            yoy = round(100 * (rv / ya['revenue'] - 1), 1) if ya else None
         hist.append({'end': pe or '(이번 분기)', 'revenue': rv, 'yoy': yoy, 'gm': n.get('gm'), 'om': n.get('op_margin'),
                      'eps': n.get('eps_gaap') if n.get('eps_gaap') is not None else n.get('eps'), 'cur': True})
     hist = hist[-9:]
@@ -1145,6 +1173,8 @@ def main():
             else:
                 est_c = pick_est(EA.get(t), R['companies'][t].get('call_date'))
                 D = build(t, R, a.ledger, chains, web, K, XALL, {t: est_c})
+                if _RDEF.get(t) and not D.get('src_note'):
+                    D['src_note'] = _RDEF[t]
                 D['next'] = preview(D, NX.get(t), est_c, today)
                 if D['next'].get('date') and not D['next'].get('guess'):
                     D['next_date'] = D['next']['date']

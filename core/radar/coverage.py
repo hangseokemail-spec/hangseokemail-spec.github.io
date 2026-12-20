@@ -224,6 +224,14 @@ def apply(out, hub, cov_path=None):
             if have is None and ym.get(key) is not None:
                 n[key] = ym[key]
                 fill[key] = 'Yahoo 재무'
+        # 12/20 정답표(NEE): 매출을 Yahoo로 메웠는데 성장률은 TOP100 표(다른 기준·다른 분기, NEE +15.8%)면 같은 정의 Yahoo 1년 전 분기로 다시 셈
+        if (fill.get('revenue') == 'Yahoo 재무' and str(n.get('src') or '').startswith('TOP100') and 'rev_yoy' not in na
+                and 'rev_yoy' not in prev_fill and q and (yf or {}).get('ccy') == 'USD' and n.get('revenue')):
+            qe = _d(q.get('end'))
+            ya = [x for x in ((yf or {}).get('q') or []) if qe and _d(x.get('end')) and 350 <= (qe - _d(x['end'])).days <= 380 and x.get('revenue')]
+            if ya:
+                n['rev_yoy'] = round(100 * (n['revenue'] / (ya[0]['revenue'] / 1e6) - 1), 1)
+                fill['rev_yoy'] = 'Yahoo 재무(같은 정의 1년 전 분기)'
         # 12/19 O-hq-편지묶음-1219 ⑥(radar-rebuild 12/18 07:33·09:57): 콜 직후엔 그 분기가 Yahoo에 없어 매출 성장률이 하루 넘게 비었다(MU) —
         # 우리 매출(보도자료·SEC, 달러)과 Yahoo의 1년 전 같은 분기 매출로 계산해 메움(Yahoo 그 분기가 들어오면 위 'Yahoo 재무'가 먼저)
         if ('rev_yoy' not in na and 'rev_yoy' not in prev_fill and 'rev_yoy' not in fill and n.get('rev_yoy') is None
