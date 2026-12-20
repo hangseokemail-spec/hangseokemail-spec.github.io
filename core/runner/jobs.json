@@ -4163,7 +4163,10 @@
       "core/runner/kick/runner-log.txt"
      ]
     }
-   ]
+   ],
+   "priority": 9,
+   "starve_min": 120,
+   "starve_why": "12/20 a-takeover 금융 연계 점검: 09:25 깨우기(watch)·00:37~09:37 매시 칸이 하나도 안 돎 — 우선 없음(0)이라 신호 줄 모든 작업 뒤, 자리가 늘 차 있어 차례가 안 옴. 우선 9 + 2시간 넘게 안 돌면 맨 앞(starve_min)"
   },
   {
    "name": "runner-log-1209n",
@@ -6923,7 +6926,7 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "cmd": [
-    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req --out core/ops/logtail.txt"
+    "python3 core/runner/logtail.py --root \"$RUNNER_ROOT\" --jobs signal-watch,mailbox-bridge,workroom-state,workroom-assign,stance-check,stance-decide,stance-apply,prices-daily,codex-login-b,agent-tasks,brief-precheck,brief-lock,brief-switch,brief-release,earnings-collect,earnings-collect-radar8,radar-qa-api-test,deploy-site,api-exec,hq-letter-api,runner-log,wealth-port-sync,wealth-judge-req,wealth-ports-track,wealth-beta,wealth-turn,top100-earn-watch,research-hub,seokonomy-pool,stance-watch,brief-clean-x,radar-flow-check,criteria-judge,fresh-ready-feed,radar-qa-deep,report-lens --out core/ops/logtail.txt"
    ],
    "timeout_min": 3,
    "commit": {
