@@ -311,12 +311,21 @@
   #v-desk .dk-t{padding:8px 10px 6px}
   #v-desk .dk-t .n{font-size:13px}
   #v-desk .dk-t .v{font-size:21px}#v-desk .dk-t .v em{font-size:13px}
-  #v-desk .dk-t .tsp{height:50px;margin:5px 0 3px}
+  #v-desk .dk-t .tsp{height:42px;margin:4px 0 3px}
   #v-desk .dk-t .p{font-size:12px}
   #v-desk .dk-reads{padding:8px 16px 6px}
-  #v-desk .dk-rl{font-size:15px;line-height:1.6;padding:6px 0}
+  #v-desk .dk-rl{font-size:14.5px;line-height:1.5;padding:4px 0}
   #v-desk .dk-st{font-size:14px}#v-desk .dk-st td{padding:4px 2px}#v-desk .dk-st thead th{font-size:12.5px}
   #v-desk .dk-fll li{font-size:13.5px;padding:4px 3px}#v-desk .dk-fll b{font-size:13.5px}#v-desk .dk-fll .w1-pill{font-size:12px}
   #v-desk .dk-fl .dk-h{font-size:19px}
   #v-desk .dk-flw{font-size:12.5px!important}#v-desk .dk-flh{font-size:12px!important}
 }
+
+/* 12/20 본판 확인: 판마다 '오늘 숫자 읽기' 글 길이가 달라 12.9형에서 44px 넘침 → Desk 판 높이를 화면에 묶고, 숫자 읽기 칸이 남는 높이만 쓰며 넘치면 그 칸 안에서만 굴림 */
+@media (min-width:1100px){
+  #v-desk .dk1{height:calc(var(--pageh) - 67px);min-height:0}
+  #v-desk .dk1-l{min-height:0;display:flex;flex-direction:column}
+  #v-desk .dk1-l .dk-reads{flex:1 1 0;min-height:0;overflow:auto}
+  #v-desk .dk1-r{min-height:0;overflow:auto}
+}
+@media (min-width:1100px) and (max-height:900px){ #v-desk .dk1{height:calc(var(--pageh) - 67px)} }
