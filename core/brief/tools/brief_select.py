@@ -290,12 +290,22 @@ def _quiet(c, strict=True):
     return x['L'] >= QUIET_L and x['P'] >= QUIET_P and (x['I'] >= QUIET_I or not strict)
 
 
+def _crit_bonus(c):
+    """기준판 news_weights 가점(12/20 B — core/criteria/engine/news_bonus.py, 켜고 끄기 news_flag.json). 실패해도 고르기를 막지 않음."""
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'criteria', 'engine'))
+        import news_bonus
+        return news_bonus.rank_bonus(c)
+    except Exception:
+        return 0.0
+
+
 def _rank(c):
     """순위 점수 = score + 파급력(시총·업종 범위·지수 영향, 0~30) — 12/9 14:20 ② '순서는 파급력 순'.
     적용일 뒤에는 브리프 무게로 섞음: 0.5·min(130, score+파급력)/1.3 + 0.5·I(12/11 검수 8) (core/thesis/imp_weights.json 'brief' — 12/9 16:52 석스님).
     I가 없는 카드는 그날 계산된 I 중앙값(_FILL, 없으면 50)으로 섞는다 — 옛 점수(최대 130) 그대로 두면 I 있는 카드(최대 100)를
     밀어내던 것(12/10 검수 1). 적용일 전·old 모드는 옛 순서 그대로."""
-    old = (c.get('score') or 0) + rules.impact(c)
+    old = (c.get('score') or 0) + rules.impact(c) + _crit_bonus(c)
     if _MODE[0] == 'old':
         return old
     sh = _MODE[0] in ('new', 'blend')
