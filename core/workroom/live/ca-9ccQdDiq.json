@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T09:19:51+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — A 한도 자동 넘김 체계(맥박·넘김표 31몫) 올림",
+ "kind": "rest",
+ "who": "ca",
+ "sid": "9ccQdDiq",
+ "step": "done",
+ "project": "일-이어받기",
+ "model": "claude-opus-5-5"
+}
