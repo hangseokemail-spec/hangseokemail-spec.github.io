@@ -112,6 +112,18 @@
    "id": "m-20261218-숙소추천",
    "subject": "[지휘:dot] m-20261218-숙소추천",
    "file": "command/dot/substitute/m-20261218-숙소추천.json"
+  },
+  {
+   "to": "dot",
+   "id": "feedback-2026-W51",
+   "subject": "[지휘:dot] 주간 피드백 2026-W51",
+   "file": "command/dot/feedback/2026-W51.json"
+  },
+  {
+   "to": "pickle",
+   "id": "feedback-2026-W51",
+   "subject": "[지휘:pickle] 주간 피드백 2026-W51",
+   "file": "command/pickle/feedback/2026-W51.json"
   }
  ],
  "post_head": "e099b8c3d7e238b3600f2bca733a4fbde9b8416f"
