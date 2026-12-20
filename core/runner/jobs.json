@@ -16850,6 +16850,42 @@
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
    "note": "12/20 B 실행기 일감 20261220-0945 ② — criteria-judge가 state.json을 올린 날만 이어 돎. 원칙 적용 계좌(accounts.json rule)만, 덜기 = 같은 티커 전부·절반(내림), 다시 들기 = 직전 덜기 수량 × 크기(기록 없으면 빈칸). 텔레그램은 보내지 않음(공개 주문표는 criteria-judge가 자산 수준으로)"
+  },
+  {
+   "name": "cycle-watch",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "48 0,3,6,9,12,15,18,21 * * *"
+   ],
+   "late_ok_min": 120,
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cmd": [
+    "python3 core/tools/cycle_watch.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --depth"
+   ],
+   "timeout_min": 10,
+   "nice": 10,
+   "where": "server",
+   "where_why": "점검이 비공개 장부(협의체·베타 시각)를 읽음 — 공개엔 작업·파일 이름·시각만",
+   "mem_mb": 80,
+   "mem_src": "추정(JSON 읽기)",
+   "est_min": 2,
+   "est_src": "클라우드 실측 cycle_check+depth_check 약 40초",
+   "commit": {
+    "paths": [
+     "core/ops/cycle_check",
+     "core/ops/depth_check",
+     "core/b/inbox"
+    ],
+    "message": "금융 순환 점검 {kst_date} {kst_hm}(서버 cycle-watch)"
+   },
+   "note": "12/20 a-takeover 「석스 금융 앱 정보 연계 점검」: 계정 A 순환 관리실 예약(3시간 점검·11:43 깊이)을 서버로 — runner-log(:37) 사본 뒤 :48에 cycle_check+depth_check, 두 번 연속 안 고쳐진 빈 곳만 core/b/inbox 일감 한 장(하루 최대 3장, 정시 칸 놓침은 마지막 놓침 6시간 안만). 석스님 12/20 10:18 \"실적 레이더부터 시작하는 실적 결과가 모든 금융앱에 잘 들어갈 수 있도록\""
   }
  ],
  "server": {
