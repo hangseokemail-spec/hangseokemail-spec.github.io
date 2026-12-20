@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""feed-mem-cn — 중국 메모리 도매(채널) 시세 (12/20 석스님 "이런 자료 꾸준히 수집해서 … 해봐").
+
+원천 둘(키 없음, 공개):
+1) 电脑报价网 diannaobaojia.com — 중국 도매 채널 참고가(위안, 세전, 소매가 아님), 하루 한 번(베이징 11시 무렵) 갱신.
+   사이트가 llms.txt로 안내한 구조화 접근 https://www.yunzhuanmi.com/bj/api.php 를 쓴다(전 사이트 긁기 금지 — 하루 2번 목록 + 첫날 한 번만 품목 기록).
+   내용: 메모리(ram) 99줄·SSD(ssd) 166줄 — 金百达 刃 16G DDR5 6000 长鑫(CXMT) vs 海力士M 처럼 칩 표기가 있어 CXMT 할인폭을 잴 수 있다.
+2) CFM 闪存市场 chinaflashmarket.com — 주간(화 11:00 베이징) 채널 모듈·SSD·칩 현물 달러가와 NAND·DRAM 지수.
+
+만드는 것:
+- 서버 장부: 날마다 받은 원본 그대로 <장부>/raw/mem_cn/<날짜>.json, 품목별 값 표 prices.json(첫날 30일 기록 메움)
+- series mem_cn:<바구니>_idx(같은 품목 바구니 같은 비중 사슬 지수, 첫날=100) · mem_cn:cxmt_disc_<용량>(%) · mem_cn:<ram|ssd>_<up|down|flat>
+  · cfm:<품목>(달러, 주간) · cfm:dram_index·cfm:nand_index
+- 공개 core/series/mem_cn.json — 바구니 1·7·14일 변화, CXMT 할인폭, 오르내림 폭, 큰 움직임, CFM 주간표(공개 시세라 그대로 — 보유·비중 없음)
+
+    python3 core/data/feed_mem_cn.py          # 받기 + 공개 파일
+    python3 core/data/feed_mem_cn.py selftest
+"""
+import datetime as dt
+import html
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import feed  # noqa: E402
+import ledger  # noqa: E402
+
+API = 'https://www.yunzhuanmi.com/bj/api.php'
+CFM = 'https://www.chinaflashmarket.com/price/'
+CFM_PAGES = {'ddrchannel': '메모리 모듈(채널)', 'ssdchannel': 'SSD(채널)', 'ddr': 'DRAM 칩 현물', 'ddroem': '노트북 모듈(OEM)'}
+OUT = os.path.join(HERE, '..', 'series', 'mem_cn.json')
+
+KIT_RE = re.compile(r'[*×xX]\s*[2-4]\s*\)|\(\s*\d+G\s*[*×xX]|套')
+CHIP_RE = re.compile(r'(国产)?长鑫|CXMT|海力士\s*[MA]?|SK\s*hynix', re.I)
+
+
+def _cap(spec, name):
+    m = re.search(r'/\s*(\d+)\s*G\b', spec or '') or re.search(r'(\d+)\s*G(?:B)?\b', name or '')
+    return int(m.group(1)) if m else None
+
+
+def _ssd_cap(spec, name):
+    s = f'{name} {spec}'
+    m = re.search(r'(?<![\d.])([124])\s*T(?:B)?\b', s, re.I)
+    if m:
+        return int(m.group(1)) * 1000
+    m = re.search(r'(?<!\d)(\d{3,4})\s*G(?:B)?\b', s, re.I)
+    return int(m.group(1)) if m else None
+
+
+def _ram_gen(spec, name):
+    s = f'{spec} {name}'.upper()
+    return 'DDR5' if 'DDR5' in s else 'DDR4' if 'DDR4' in s else 'DDR3' if 'DDR3' in s else None
+
+
+BASKETS = {   # id: (이름, 품목 고르기)
+    'ddr5_16g': ('DDR5 16GB 한 장', lambda x: x['cat'] == 'ram' and _ram_gen(x['spec'], x['name']) == 'DDR5' and _cap(x['spec'], x['name']) == 16 and not KIT_RE.search(x['name'])),
+    'ddr5_32g': ('DDR5 32GB 한 장', lambda x: x['cat'] == 'ram' and _ram_gen(x['spec'], x['name']) == 'DDR5' and _cap(x['spec'], x['name']) == 32 and not KIT_RE.search(x['name'])),
+    'ddr4_16g': ('DDR4 16GB 한 장', lambda x: x['cat'] == 'ram' and _ram_gen(x['spec'], x['name']) == 'DDR4' and _cap(x['spec'], x['name']) == 16 and not KIT_RE.search(x['name'])),
+    'ssd_1t': ('NVMe SSD 1TB', lambda x: x['cat'] == 'ssd' and 'SATA' not in (x['name'] + x['spec']).upper() and _ssd_cap(x['spec'], x['name']) == 1000),
+    'ssd_2t': ('NVMe SSD 2TB', lambda x: x['cat'] == 'ssd' and 'SATA' not in (x['name'] + x['spec']).upper() and _ssd_cap(x['spec'], x['name']) == 2000),
+}
+
+
+def _store():
+    p = os.path.join(ledger.root(), 'raw', 'mem_cn')
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+def fetch_lists():
+    out, day, upd = [], None, None
+    for cat in ('ram', 'ssd'):
+        d = feed.get(f'{API}?action=list&cat={cat}&size=200&page=1')
+        if not d.get('ok'):
+            raise RuntimeError(f'{cat} ok=false')
+        data = d['data']
+        day = data.get('date') or day
+        out += data['list']
+    try:
+        upd = (feed.get(f'{API}?action=meta').get('data') or {}).get('updated_at')
+    except Exception:  # noqa: BLE001
+        pass
+    return day, upd, out
+
+
+def chip_pairs(items):
+    """같은 상표·같은 줄·같은 용량·같은 속도에서 长鑫(CXMT) vs 海力士 값 차이 — 할인폭 % = (하이닉스−CXMT)/하이닉스."""
+    groups = {}
+    for x in items:
+        if x['cat'] != 'ram' or not x.get('price'):
+            continue
+        m = CHIP_RE.search(x['name'])
+        if not m:
+            continue
+        key = x['name'][:m.start()].strip(' /')
+        kind = 'cxmt' if ('长鑫' in m.group(0) or 'CXMT' in m.group(0).upper()) else 'hynix'
+        if '长鑫' in x['name'] and '海力士' in x['name']:
+            continue   # '海力士/长鑫' 섞어 파는 줄은 뺌
+        groups.setdefault(key, {}).setdefault(kind, []).append(x)
+    pairs = []
+    for key, g in sorted(groups.items()):
+        if 'cxmt' in g and 'hynix' in g:
+            c = min(g['cxmt'], key=lambda r: r['price'])
+            h = min(g['hynix'], key=lambda r: r['price'])
+            pairs.append({'key': key, 'cap': _cap(c['spec'], c['name']), 'cxmt': c['price'], 'hynix': h['price'],
+                          'cxmt_id': c['id'], 'hynix_id': h['id'], 'disc': round((h['price'] - c['price']) / h['price'] * 100, 2)})
+    return pairs
+
+
+def _chg(px, ids, d0, d1):
+    rs = [px[i][d1] / px[i][d0] for i in ids if px.get(i, {}).get(d0) and px.get(i, {}).get(d1)]
+    return (round((sum(rs) / len(rs) - 1) * 100, 2), len(rs)) if rs else (None, 0)
+
+
+def chain_index(px, ids, dates):
+    lv, out = 100.0, []
+    for a, b in zip(dates, dates[1:]):
+        c, n = _chg(px, ids, a, b)
+        if n:
+            lv *= 1 + c / 100
+        out.append([b, round(lv, 3)])
+    return [[dates[0], 100.0]] + out if dates else []
+
+
+def _back(dates, day, n):
+    t = dt.date.fromisoformat(day) - dt.timedelta(days=n)
+    old = [d for d in dates if d <= t.isoformat()]
+    return old[-1] if old else None
+
+
+def cfm(errs):
+    rows, day = {}, None
+    for page, label in CFM_PAGES.items():
+        try:
+            h = feed.get(CFM + page, raw=True).decode('utf-8', 'ignore')
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'cfm {page}: {e}'[:120])
+            continue
+        s = re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S)
+        s = html.unescape(re.sub(r'<[^>]+>', '|', s))
+        s = re.sub(r'\s+', ' ', s)
+        s = re.sub(r'(\| ?)+', '|', s)
+        m = re.search(r'(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}', s)
+        if m:
+            day = m.group(1)
+        for name, p, chg, pct, prev, hi, lo in re.findall(
+                r'\|([A-Za-z0-9][^|$]{3,40}?) ?\|\$\|([\d.]+)\|(-?[\d.]+)\|(-?[\d.]+)%\|\$([\d.]+)\|\$([\d.]+)\|\$([\d.]+)', s):
+            slug = re.sub(r'[^0-9a-z]+', '_', name.lower()).strip('_')
+            rows[slug] = {'name': name.strip(), 'group': label, 'price': float(p), 'pct': float(pct), 'prev': float(prev),
+                          'hi': float(hi), 'lo': float(lo)}
+        # 화면 오른쪽 '价格指数 NAND DRAM' 아래 지수 두 줄(NAND 먼저) — 모든 쪽에 같은 값
+        for kind, (v, pct, d) in zip(('nand', 'dram'), re.findall(r'当前指数: \|(\d+)\|(-?[\d.]+)%\|(\d{4}-\d{2}-\d{2})', s)):
+            rows[f'{kind}_index'] = {'name': f'CFM {kind.upper()} 지수', 'group': '지수', 'price': float(v), 'pct': float(pct), 'date': d}
+    n = 0
+    if day and rows:
+        kn = feed.now().isoformat(timespec='seconds')
+        for slug, r in rows.items():
+            sid = f'cfm:{slug}'
+            n += ledger.put_series(sid, [{'date': r.get('date') or day, 'value': r['price'], 'known_at': kn}])
+            ledger.register(sid, src='cfm', unit='지수' if slug.endswith('_index') else '달러', freq='주(화 11:00 베이징)', axis=['semi'],
+                            history='2026-12-15~(과거 없음)', note=f"CFM 闪存市场 {r['group']} — {r['name']}")
+    return day, rows, n
+
+
+def run(errs):
+    try:
+        day, upd, items = fetch_lists()
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'mem_cn list: {e}'[:120])
+        return {}
+    st = _store()
+    json.dump({'date': day, 'updated_at': upd, 'got_at': feed.now().isoformat(timespec='seconds'), 'list': items},
+              open(os.path.join(st, f'{day}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    pp = os.path.join(st, 'prices.json')
+    try:
+        px = json.load(open(pp, encoding='utf-8'))
+    except (OSError, ValueError):
+        px = {}
+    members = {b: [x['id'] for x in items if f(x)] for b, (_, f) in BASKETS.items()}
+    pairs = chip_pairs(items)
+    want = set(i for v in members.values() for i in v) | {p[k] for p in pairs for k in ('cxmt_id', 'hynix_id')}
+    filled = 0
+    for i in sorted(want - set(px)):       # 처음 보는 품목만 한 번 — 최근 30 보고일 기록
+        try:
+            h = (feed.get(f'{API}?action=item&id={i}').get('data') or {}).get('history') or []
+            px[i] = {r['d']: r['p'] for r in h if r.get('p')}
+            filled += 1
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'mem_cn item {i}: {e}'[:120])
+    for x in items:
+        if x.get('price'):
+            px.setdefault(x['id'], {})[day] = x['price']
+    json.dump(px, open(pp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+    dates = sorted({d for v in px.values() for d in v})
+    kn = feed.now().isoformat(timespec='seconds')
+    board, hist, n = {}, {}, 0
+    for b, (name, _) in BASKETS.items():
+        ids = members[b]
+        idx = chain_index(px, ids, [d for d in dates if d <= day])
+        hist[b] = idx[-60:]
+        row = {'name': name, 'n': len(ids)}
+        for k in (1, 7, 14):
+            d0 = _back(dates, day, k)
+            c, m = _chg(px, ids, d0, day) if d0 else (None, 0)
+            row[f'chg{k}'], row[f'n{k}'], row[f'from{k}'] = c, m, d0
+        prices = sorted(px[i][day] for i in ids if px.get(i, {}).get(day))
+        row['median'] = prices[len(prices) // 2] if prices else None
+        board[b] = row
+        sid = f'mem_cn:{b}_idx'
+        n += ledger.put_series(sid, [{'date': d, 'value': v, 'known_at': kn} for d, v in idx])
+        ledger.register(sid, src='diannaobaojia', unit='지수(첫날=100)', freq='일', axis=['semi'], history='2026-11-21~(첫날 30일 메움)',
+                        note=f'중국 도매 채널 참고가(위안·세전) {name} 바구니 같은 비중 사슬 지수 — 공개 core/series/mem_cn.json')
+    for p in pairs:
+        sid = f"mem_cn:cxmt_disc_{p['cap']}g"
+        n += ledger.put_series(sid, [{'date': day, 'value': p['disc'], 'known_at': kn}])
+        ledger.register(sid, src='diannaobaojia', unit='%', freq='일', axis=['semi'], history='2026-12-20~',
+                        note=f"CXMT(长鑫) 할인폭 — {p['key']} 长鑫 vs 海力士 (하이닉스−CXMT)/하이닉스")
+        for k in (7,):
+            d0 = _back(dates, day, k)
+            c0, h0 = px.get(p['cxmt_id'], {}).get(d0), px.get(p['hynix_id'], {}).get(d0)
+            p[f'disc{k}'] = round((h0 - c0) / h0 * 100, 2) if (c0 and h0) else None
+    breadth = {}
+    for cat in ('ram', 'ssd'):
+        L = [x for x in items if x['cat'] == cat]
+        cmp_ = [x for x in L if x.get('pct') is not None and x.get('price')]
+        b = {'n': len(L), 'cmp': len(cmp_), 'up': sum(x['pct'] > 0 for x in cmp_), 'down': sum(x['pct'] < 0 for x in cmp_),
+             'flat': sum(x['pct'] == 0 for x in cmp_), 'out': sum(bool(x.get('ask')) for x in L)}
+        breadth[cat] = b
+        for k in ('up', 'down', 'flat'):
+            n += ledger.put_series(f'mem_cn:{cat}_{k}', [{'date': day, 'value': b[k], 'known_at': kn}])
+            ledger.register(f'mem_cn:{cat}_{k}', src='diannaobaojia', unit='줄', freq='일', axis=['semi'], history='2026-12-20~',
+                            note=f'중국 도매 채널 {cat} 전날보다 {k} 줄 수')
+    movers = sorted([x for x in items if x.get('pct')], key=lambda x: x['pct'])
+    pick = lambda L: [{'cat': x['cat'], 'name': x['name'], 'price': x['price'], 'prev': x['prev'], 'pct': x['pct']} for x in L]  # noqa: E731
+    cday, crows, cn = cfm(errs)
+    out = {'about': '중국 메모리 도매(채널) 시세 — 电脑报价网(diannaobaojia.com) 채널 참고가(위안·세전·소매가 아님, 하루 한 번) + CFM 闪存市场 주간 채널가(달러). '
+                    '바구니는 같은 품목 같은 비중. core/data/feed_mem_cn.py (12/20 석스님)',
+           'src': {'daily': 'diannaobaojia.com (渠道参考价, 未税, 非最终售价)', 'weekly': 'chinaflashmarket.com (CFM)'},
+           'date': day, 'src_updated': upd, 'updated': feed.now().strftime('%Y-%m-%d %H:%M KST'),
+           'board': board, 'cxmt': pairs, 'breadth': breadth,
+           'movers': {'down': pick(movers[:5]), 'up': pick(movers[::-1][:5])},
+           'cfm': {'date': cday, 'rows': crows}, 'hist': hist}
+    tmp = OUT + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, OUT)
+    return {'date': day, 'items': len(items), 'filled': filled, 'rows_added': n + cn, 'cfm_date': cday,
+            'ddr5_16g_7d': board['ddr5_16g']['chg7'], 'cxmt': [(p['cap'], p['disc']) for p in pairs]}
+
+
+def selftest():
+    a = {'cat': 'ram', 'name': '金百达 刃灯条16G DDR5 6000Hz 国产长鑫/C36(黑)', 'spec': 'DDR5 6000 / CL36 / 16G', 'price': 1540, 'id': 'a'}
+    b = {'cat': 'ram', 'name': '金百达 刃灯条16G DDR5 6000Hz 海力士M/C36(黑/白)', 'spec': 'DDR5 6000 / CL36 / 16G', 'price': 1640, 'id': 'b'}
+    k = {'cat': 'ram', 'name': '冰刃 32G(16G*2)6000 C28灯条 黑', 'spec': 'DDR5 6000 / 32G', 'price': 3705, 'id': 'k'}
+    p = chip_pairs([a, b, k])
+    assert len(p) == 1 and p[0]['disc'] == 6.1 and p[0]['cap'] == 16, p
+    assert BASKETS['ddr5_16g'][1](a) and not BASKETS['ddr5_32g'][1](k)
+    assert _ssd_cap('', '金士顿SNV3 1T 联保') == 1000 and _ssd_cap('512GB / NVMe', 'x') == 512
+    px = {'a': {'d1': 100, 'd2': 110}, 'b': {'d1': 100, 'd2': 90}}
+    assert _chg(px, ['a', 'b'], 'd1', 'd2') == (0.0, 2)
+    print('feed_mem_cn selftest 통과')
+    return 0
+
+
+def main():
+    if sys.argv[1:2] == ['selftest']:
+        return selftest()
+    errs = []
+    r = run(errs)
+    print(json.dumps(r, ensure_ascii=False), errs or '')
+    return 0 if r else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
