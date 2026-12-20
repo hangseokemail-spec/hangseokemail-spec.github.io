@@ -47,7 +47,7 @@ def b_todo(hub, now, seen):
         f = W.parse(hub, rel)
         w = seen.get(rel) or {}
         due = max(ts, f.get('_not_before') or ts)      # 앞날로 잡아 둔 일감은 그때부터 센다
-        if f['_handled'] or due > now or now - due > dt.timedelta(hours=W.OLD_H) or f.get('_api'):
+        if f['_handled'] or due > now or now - due > dt.timedelta(hours=W.OLD_H) or f.get('_api') or f.get('_fwd'):
             continue
         if W.claimed(hub, 'b-' + os.path.basename(rel), now) or w.get('n', 0) >= W.MAX_WAKE or (w.get('at') and now - dt.datetime.fromisoformat(w['at']) < dt.timedelta(minutes=W.AGAIN_MIN)):
             continue

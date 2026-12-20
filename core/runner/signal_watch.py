@@ -91,6 +91,12 @@ def parse(hub, rel):
         f['_app'] = 'b'
         f['_urgent'] = True
         f['_api'] = bool(re.search(r'^\s*[-*]\s*실행\s*:\s*API', txt, re.M))   # 서버 API 실행기 몫 — B를 헛깨우지 않음(12/19)
+        try:   # 계정 A가 보낸 일감은 「계정 A 업무 이어받기」로 넘김(core/b/a_forward.py, 12/20 10:03 석스님) — B를 깨우지 않음
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'b'))
+            import a_forward
+            f['_fwd'] = a_forward.from_a(os.path.basename(rel), txt)
+        except Exception:  # noqa: BLE001
+            f['_fwd'] = False
         m = re.search(r'(\d{4}-\d{2}-\d{2})(?:\s*\([^)]*\))?\s+(\d{1,2}:\d{2})', f.get('할 때', ''))
         if m:
             try:
@@ -459,6 +465,9 @@ def _run(dry, hub, state):
         if f.get('_handled'):
             rec['status'] = 'handled'
             say("  → '처리:' 줄이 있음 — 이미 처리된 편지라 부르지 않음")
+        elif f.get('_fwd'):
+            rec.update(status='next-regular', note='A 일감 — 「계정 A 업무 이어받기」로 넘김')
+            say('  → 계정 A 일감 — a-takeover로 넘어감, B를 깨우지 않음')
         elif f.get('_api'):
             rec.update(status='next-regular', note="'실행: API' — 서버 API 실행기 몫")
             say("  → '실행: API' 일감 — B를 깨우지 않음")

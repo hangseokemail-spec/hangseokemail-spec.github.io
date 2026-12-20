@@ -1,0 +1,24 @@
+# 계정 A가 B 편지함에 올린 일감을 「계정 A 업무 이어받기」(core/signal/a-takeover/inbox)로 바로 넘김
+# 12/20 10:03 석스님 "a쪽에서 넘어온 일 다 계정 a 업무 이어받기 프로젝트로 넘겨.. 앞으로도 계속". 코드 core/b/a_forward.py
+name: a-forward
+on:
+  push:
+    branches: [main]
+    paths:
+      - "core/b/inbox/*.md"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: a-forward
+  cancel-in-progress: false
+jobs:
+  forward:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - run: python3 core/b/a_forward.py run --push
