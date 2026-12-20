@@ -209,6 +209,8 @@
 .ae1-ovt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--rule)}
 .ae1-ovt button{min-height:34px;padding:4px 12px;border:1.5px solid var(--ink);background:var(--card);border-radius:8px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .ae1-ovt button[aria-pressed=true]{background:var(--ink);color:#f3f6f7}
+.ae1-ovt .bk{margin-left:auto;border-color:var(--brass);color:var(--ink)}  /* 12/20 뒤로 */
+.ae1-ovt .bk+.x{margin-left:0}
 .ae1-ovt .x{margin-left:auto;border:0;font-size:26px;line-height:1;color:var(--mute);padding:0 6px}
 .ae1-ovb{overflow:auto;overscroll-behavior:contain;padding:0 18px 18px}
 .ae1-ovb h2.sec{margin-top:14px}

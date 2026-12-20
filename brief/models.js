@@ -327,9 +327,12 @@ async function showEtf(day) {
   D.curEd = day || latestEd;  // 브리프 머리줄 지난 호는 브리프 판 목록이라 여기선 고르지 않음
   AE_NAV = past ? null : await loadNAV();  // 지난 호에는 그날 NAV가 없어 안 보임
   let ov = '';   // 지금 열린 겹창: house · etf · win · flow · new · note
+  // 12/20 석스님 "상품을 보고 나면 뒤로 가기 버튼이 있으면 좋겠어" — 겹창 안에서 옮겨 다닌 자리(겹창·ETF·운용사·스크롤)를 쌓아 두고 '‹ 뒤로'로 하나씩 돌아감
+  const back = [];
+  const keep = () => { const bx = el.querySelector('.ae1-ovb'); if (ov) back.push({ov, etf: AE_ST.etf, house: AE_ST.house, top: bx ? bx.scrollTop : 0}); if (back.length > 30) back.shift(); };
   const ovHtml = () => {
     const e = b.etfs.find(x => x.code === AE_ST.etf) || b.etfs[0]; AE_ST.etf = e && e.code;
-    const tabs = `<div class="ae1-ovt">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '늘고 준 것 전체'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}<button class="x" aria-label="닫기">×</button></div>`;
+    const tabs = `<div class="ae1-ovt">${[['house', '운용사별'], ['etf', 'ETF별'], ['win', '시장을 이긴 상품'], ['flow', '늘고 준 것 전체'], ...((b.newcomers || []).length ? [['new', '새 ETF']] : []), ['note', '자료 설명']].map(([k, n]) => `<button data-ov="${k}" aria-pressed="${k === ov}">${n}</button>`).join('')}${back.length ? '<button class="bk" aria-label="뒤로 — 좀 전에 보던 것">‹ 뒤로</button>' : ''}<button class="x" aria-label="닫기">×</button></div>`;
     const body = ov === 'house' ? `<h2 class="sec">운용사·브랜드별</h2><p class="ae-asof">보유 ${aeHoldDay(b)} 기준</p>${aeHouse(b)}`
       : ov === 'etf' ? `<h2 class="sec">ETF별 <small>목록에서 누르면 바뀐다</small></h2><label class="ae-lab">ETF 고르기 <select id="ae-pick">${b.etfs.map(x => `<option value="${esc(x.code)}" ${x.code === AE_ST.etf ? 'selected' : ''}>${x.new ? '[NEW] ' : ''}${esc(x.name)}</option>`).join('')}</select></label>${e ? aeEtfCard(e, b) : ''}`
       : ov === 'win' ? `<h2 class="sec">시장을 이긴 상품만 <small>무엇을 들고 있나</small></h2><p class="ae-asof">수익률 ${aePriceDay(b)} 종가까지 · 보유 ${aeHoldDay(b)}</p><div class="ae-seg" data-k="bench">${Object.entries(b.bench).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.bench}">${esc(v.name)} 기준</button>`).join('')}</div><div class="ae-seg" data-k="per">${Object.entries(AE_P).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === AE_ST.per}">${v}</button>`).join('')}</div>${aeWin(b)}`
@@ -338,7 +341,7 @@ async function showEtf(day) {
       : `<h2 class="sec">자료 설명</h2><p class="note">${esc(aeNote(b.note))}</p><p class="note">늘고 준 것: 공시된 보유 수량이 2% 넘게 바뀐 것만 셌다(비중은 주가 따라 변해서). 보유량은 실제 매매뿐 아니라 ETF 설정·환매(자금 유출입)나 주식분할로도 바뀌므로 '샀다·팔았다'로 단정하지 않는다. 같은 종목이 양쪽에 함께 나오면 어떤 ETF는 늘리고 다른 ETF는 줄였다는 뜻이다.</p><p class="note">NAV와 장 가격: 괴리율 = (그날 종가 ÷ NAV − 1) — +는 NAV보다 비싸게, −는 싸게 거래됐다는 뜻(키움증권 REST). 투자 권유가 아니다.</p>`;
     return `<div class="ae1-bx" role="dialog" aria-modal="true">${tabs}<div class="ae1-ovb">${body}</div></div>`;
   };
-  const openOv = k => { ov = k; draw(); };
+  const openOv = k => { if (k !== ov || ov === 'etf') keep(); ov = k; D.aeOvTop = 0; draw(); };
   const draw = () => {
     el.innerHTML = `<div class="ae1">
       <div class="ae1-hd"><h1 class="ae-h1">액티브 ETF ${b.n_etfs}개가 담고 있는 미국 주식</h1>
@@ -356,11 +359,12 @@ async function showEtf(day) {
       ${ov ? `<div class="ae1-ov">${ovHtml()}</div>` : ''}</div>`;
     el.querySelectorAll('.ae-seg').forEach(s => s.onclick = ev => { const x = ev.target.closest('button'); if (!x) return; AE_ST[s.dataset.k] = x.dataset.v; draw(); });
     el.querySelectorAll('[data-ov]').forEach(x => x.onclick = ev => { ev.stopPropagation(); openOv(x.dataset.ov); });
-    el.querySelectorAll('.ae-hs button').forEach(x => x.onclick = () => { AE_ST.house = x.dataset.h; draw(); });
+    el.querySelectorAll('.ae-hs button').forEach(x => x.onclick = () => { keep(); AE_ST.house = x.dataset.h; draw(); });
     el.querySelectorAll('.ae1-lk,.ae-nw.in,.ae-row').forEach(x => x.onclick = () => { AE_ST.etf = x.dataset.c; openOv('etf'); });
-    const pk = $('#ae-pick'); if (pk) pk.onchange = () => { AE_ST.etf = pk.value; draw(); };
+    const pk = $('#ae-pick'); if (pk) pk.onchange = () => { keep(); AE_ST.etf = pk.value; D.aeOvTop = 0; draw(); };
+    const bk = el.querySelector('.ae1-ovt .bk'); if (bk) bk.onclick = ev => { ev.stopPropagation(); const s = back.pop(); if (!s) return; ov = s.ov; AE_ST.etf = s.etf; AE_ST.house = s.house; D.aeOvTop = s.top; D.aeOvK = s.ov; draw(); };
     const o = el.querySelector('.ae1-ov');
-    if (o) { o.onclick = ev => { if (ev.target === o || ev.target.closest('.ae1-ovt .x')) { ov = ''; draw(); } };
+    if (o) { o.onclick = ev => { if (ev.target === o || ev.target.closest('.ae1-ovt .x')) { ov = ''; back.length = 0; draw(); } };
       const bx = o.querySelector('.ae1-ovb'); if (bx && D.aeOvTop != null && D.aeOvK === ov) bx.scrollTop = D.aeOvTop;
       if (bx) bx.onscroll = () => { D.aeOvTop = bx.scrollTop; D.aeOvK = ov; }; }
     if (typeof gloss === 'function') gloss(el);
