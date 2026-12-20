@@ -1,0 +1,143 @@
+{
+ "date": "2026-12-19",
+ "issue": 2,
+ "title": "잘 팔릴 때일수록 돈을 누가 먼저 내는지를 봐야 한다",
+ "gate": {
+  "ok": true,
+  "fails": 0,
+  "warns": 1,
+  "warn_rules": {
+   "③숫자": 1
+  }
+ },
+ "tabs": {
+  "week": {
+   "name": "한 주",
+   "p": 2307,
+   "est_share": 0.12,
+   "refs": 7,
+   "cite_share": 0.36,
+   "top_src": "마이크론",
+   "top_src_share": 0.29,
+   "fresh_share": 1.0,
+   "watch_rows": 9,
+   "daily_overlap": 0.0
+  },
+  "depth": {
+   "name": "깊이",
+   "p": 3069,
+   "est_share": 0.07,
+   "refs": 1,
+   "cite_share": 0.17,
+   "top_src": "자빌",
+   "top_src_share": 1.0,
+   "fresh_share": 1.0,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "cross": {
+   "name": "겹쳐 읽기",
+   "p": 4643,
+   "est_share": 0.13,
+   "refs": 11,
+   "cite_share": 0.6,
+   "top_src": "골드만삭스 자산운용",
+   "top_src_share": 0.09,
+   "fresh_share": 0.36,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "core": {
+   "name": "세 산업",
+   "p": 2512,
+   "est_share": 0.06,
+   "refs": 4,
+   "cite_share": 0.29,
+   "top_src": "석스 브리프",
+   "top_src_share": 0.5,
+   "fresh_share": 1.0,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "next": {
+   "name": "길목",
+   "p": 1514,
+   "est_share": 0.2,
+   "refs": 0,
+   "cite_share": 0.0,
+   "top_src": null,
+   "top_src_share": null,
+   "fresh_share": null,
+   "watch_rows": 6,
+   "daily_overlap": 0.0
+  },
+  "ask": {
+   "name": "특집",
+   "p": 4258,
+   "est_share": 0.12,
+   "refs": 8,
+   "cite_share": 0.7,
+   "top_src": "석스 브리프",
+   "top_src_share": 0.38,
+   "fresh_share": 1.0,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  },
+  "study": {
+   "name": "공부",
+   "p": 2649,
+   "est_share": 0.05,
+   "refs": 9,
+   "cite_share": 0.55,
+   "top_src": "모더나",
+   "top_src_share": 0.22,
+   "fresh_share": 0.0,
+   "watch_rows": 0,
+   "daily_overlap": 0.0
+  }
+ },
+ "flags": [
+  "depth: 원문 번호 달린 문단 17% — 근거가 얇다",
+  "cross: 그 주 원문 36% — 묵은 자료가 많다",
+  "core: 원문 번호 달린 문단 29% — 근거가 얇다",
+  "next: 원문 번호 달린 문단 0% — 근거가 얇다",
+  "study: 그 주 원문 0% — 묵은 자료가 많다"
+ ],
+ "numbers": {
+  "places": 290,
+  "keys_used": 273,
+  "no_src": 0
+ },
+ "sources": {
+  "refs": 40,
+  "distinct": 29,
+  "top": [
+   [
+    "석스 브리프",
+    5
+   ],
+   [
+    "마이크론",
+    3
+   ],
+   [
+    "오라클",
+    3
+   ]
+  ]
+ },
+ "judges": {
+  "judge-2026-12-19.json": {
+   "verdict": "pass"
+  },
+  "judge-fable-2026-12-19.json": {
+   "score": 82,
+   "verdict": "pass"
+  }
+ },
+ "reactions": {},
+ "gate_warns_sample": [
+  "③숫자 nums: 손 숫자(tok 없음) 270/270칸: dp_n1, dp_n10, dp_n11, dp_n12, dp_n13, dp_n14, dp_n15, dp_n16 — 풀·카드 토큰으로, 없으면 먼저 공동 풀에 (경고 — token_rule.json strict_from부터 실패)"
+ ],
+ "measured_at": "2026-12-20T10:01"
+}
