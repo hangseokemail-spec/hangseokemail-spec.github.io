@@ -6,7 +6,7 @@
   python3 core/tools/cycle_watch.py run   --ledger <seoks-ledger> [--hub .] [--depth] [--dry]
   python3 core/tools/cycle_watch.py selftest
 
-- 결과: core/ops/cycle_check/latest.{md,json} · (--depth) core/ops/depth_check/latest.{md,json} — runs(연속 횟수)는 두 도구가 센다.
+- 결과: core/ops/cycle_check/latest.{md,json} · 레이더 고리(core/ops/radar_flow.json의 끊김) radar_gaps.json · (--depth) core/ops/depth_check/latest.{md,json} — runs(연속 횟수)는 두 도구가 센다.
 - 일감: runs ≥ 2인 빈 곳 중 오늘 아직 일감에 안 적은 것만 core/b/inbox/<YYYYMMDD-HHMM>-a-takeover-금융순환-남은빈곳.md 한 장
   (보낸 곳 a-takeover · 실행: API — 서버 기록이 필요한 몫이 대부분). 하루 최대 3장. 기억: core/ops/cycle_check/letters.json.
 - 공개 저장소: 작업 이름·파일 이름·시각만 — 종목·비중·계좌·키는 쓰지 않는다(두 점검 도구가 이미 그렇게 씀).
@@ -67,6 +67,34 @@ def letter(now, rows, src):
     return f'{hm}-a-takeover-금융순환-남은빈곳.md', '\n'.join(L) + '\n'
 
 
+def radar_gaps(hub, now):
+    """실적 레이더 → 브리프·석코노미·TOP100 고리(core/ops/radar_flow.json, 서버 radar-flow-check)의 끊김(bad)과, 그 점검이 36시간 넘게 안 돈 것.
+    연속 횟수는 지난 cycle_check 결과의 radarflow:* 줄을 이어 셈."""
+    rf = jload(os.path.join(hub, 'core/ops/radar_flow.json'))
+    prev = {g.get('key'): g.get('runs', 1) for g in ((jload(os.path.join(hub, 'core/ops/cycle_check/radar_gaps.json'), {}) or {}).get('gaps') or [])}
+    out = []
+    if not rf:
+        out.append({'key': 'radarflow:none', 'what': 'core/ops/radar_flow.json 없음 — 레이더 고리 점검(radar-flow-check)이 서버에서 한 번도 안 돎',
+                    'fix': 'radar-flow-check 실행 기록·state 확인, 깨우기 core/runner/kick/radar-flow-check.txt'})
+    else:
+        try:
+            age = (now - dt.datetime.fromisoformat(rf.get('at'))).total_seconds() / 3600
+        except (TypeError, ValueError):
+            age = 999
+        if age > 36:
+            out.append({'key': 'radarflow:stale', 'what': f'레이더 고리 점검 결과가 {age:.0f}시간 묵음', 'fix': 'radar-flow-check(07:10·21:10·레이더 갱신 뒤) 실행 기록 확인'})
+        for c in rf.get('checks') or []:
+            if c.get('state') == 'bad':
+                out.append({'key': f"radarflow:{c.get('key')}", 'what': f"레이더 고리 끊김 — {c.get('name')}: {str(c.get('detail') or '')[:160]}", 'fix': c.get('fix') or 'core/radar/flow_check.py 설명대로'})
+    for g in out:
+        g['runs'] = prev.get(g['key'], 0) + 1
+    try:
+        json.dump({'at': now.isoformat(timespec='minutes'), 'gaps': out}, open(os.path.join(hub, 'core/ops/cycle_check/radar_gaps.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    except OSError:
+        pass
+    return out
+
+
 def run(A):
     hub = os.path.abspath(A.hub)
     now = dt.datetime.now(KST)
@@ -85,6 +113,7 @@ def run(A):
             continue
         out = jload(os.path.join(hub, c[c.index('--json') + 1]), {}) or {}
         gaps += out.get('gaps') or []
+    gaps += radar_gaps(hub, now)
     sp = os.path.join(hub, 'core/ops/cycle_check/letters.json')
     sent = jload(sp, {}) or {}
     today = now.date().isoformat()
