@@ -7,6 +7,7 @@
 결과 모양은 통로와 똑같이 core/agents/tasks/out/<id>.<gpt|gemini>.json(.md) — 그래서 second_opinion.py wait·show·decide,
 협의체 의장 코드가 그대로 읽는다. 보낸 일의 기록은 core/agents/tasks/cli/<id>.json(서버는 이 폴더를 보지 않음).
 
+  끝 코드(ask): 0 = 모두 옴 · 2 = 이 세션에 CLI 없음 · 3 = 한쪽이라도 실패(.err.json)
   python3 core/agents/cli_now.py check                                  # 이 컴퓨터에 codex·agy가 있나(0=둘 다, 1=하나, 2=없음)
   python3 core/agents/cli_now.py ask --to gpt,gemini --id <id> --prompt-file p.md [--want json|md] [--model m]
                                      [--gmodel neon] [--timeout 15] [--title 글] [--job 이름] [--kind council] [--push]
@@ -50,7 +51,7 @@ def run(req, who, push=False):
     os.makedirs(CLI_DIR, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
     rec = dict(req, to=list(who), via='cli', made=req.get('made') or now().isoformat(timespec='minutes'))
-    with open(os.path.join(CLI_DIR, f'{req["id"]}.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(CLI_DIR, f'{req["id"]}.json'), 'w', encoding='utf-8', errors='replace') as f:
         json.dump(rec, f, ensure_ascii=False, indent=1)
     R.OUT = OUT
     msgs = {}
@@ -88,6 +89,9 @@ def run(req, who, push=False):
 
 def _push(rid, who):
     rel = [os.path.relpath(os.path.join(CLI_DIR, f'{rid}.json'), HUB)]
+    ev = os.path.join(OUT, '_eval.jsonl')
+    if os.path.exists(ev):
+        rel.append(os.path.relpath(ev, HUB))   # 평가 기록도 같이
     for w in who:
         for ext in ('json', 'md', 'err.json'):
             p = os.path.join(OUT, f'{rid}.{w}.{ext}')
@@ -124,7 +128,7 @@ def main():
     who = [w for w in (arg('--to') or 'gpt,gemini').replace(' ', '').split(',') if w in WHO]
     rid = arg('--id') or f'{now():%Y%m%d-%H%M%S}-cli'
     pf = arg('--prompt-file')
-    prompt = open(pf, encoding='utf-8').read() if pf else sys.stdin.read()
+    prompt = open(pf, encoding='utf-8').read() if pf else sys.stdin.buffer.read().decode('utf-8', 'replace')   # 윈도우 기본 인코딩으로 읽지 않게(12/20 PC 시험)
     if not prompt.strip() or not who:
         print('지시문(--prompt-file 또는 표준 입력)과 --to gpt|gemini 필요')
         return 1
@@ -142,12 +146,13 @@ def main():
     req = {k: v for k, v in req.items() if v is not None}
     t = time.time()
     msgs = run(req, who, push='--push' in sys.argv)
+    bad = [w for w in msgs if msgs[w] == 'no-cli' or os.path.exists(os.path.join(OUT, f'{rid}.{w}.err.json'))]
     for w, m in msgs.items():
-        print(f'{w}: {m}')
+        print(f'{w}: {m}' + (' (실패 — .err.json)' if w in bad else ''))
     if miss:
         print(NO_CLI.format(miss='·'.join({'gpt': 'codex', 'gemini': 'agy'}[w] for w in miss), args='core/agents/cli_now.py ' + ' '.join(sys.argv[1:])))
     print(f'{time.time() - t:.0f}초')
-    return 0
+    return 3 if bad else 0   # 3 = 한쪽이라도 실패
 
 
 if __name__ == '__main__':
