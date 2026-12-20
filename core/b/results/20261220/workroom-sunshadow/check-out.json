@@ -1,0 +1,91 @@
+{
+ "rows": [
+  {
+   "az": 123,
+   "el": 3,
+   "sunX": 31,
+   "W": 754,
+   "toSun": -139,
+   "shadow": 29,
+   "lightIn": 29,
+   "off": 12,
+   "T": "08:00",
+   "ok": true
+  },
+  {
+   "az": 141,
+   "el": 18,
+   "sunX": 116,
+   "W": 754,
+   "toSun": -131,
+   "shadow": 46,
+   "lightIn": 46,
+   "off": 2.5,
+   "T": "09:44",
+   "ok": true
+  },
+  {
+   "az": 145,
+   "el": 20,
+   "sunX": 139,
+   "W": 754,
+   "toSun": -129,
+   "shadow": 51,
+   "lightIn": 51,
+   "off": 1,
+   "T": "10:00",
+   "ok": true
+  },
+  {
+   "az": 173,
+   "el": 29,
+   "sunX": 335,
+   "W": 754,
+   "toSun": -98,
+   "shadow": 82,
+   "lightIn": 82,
+   "off": 0.3,
+   "T": "12:00",
+   "ok": true
+  },
+  {
+   "az": 204,
+   "el": 25,
+   "sunX": 532,
+   "W": 754,
+   "toSun": -63,
+   "shadow": 118,
+   "lightIn": 118,
+   "off": 0.3,
+   "T": "14:00",
+   "ok": true
+  },
+  {
+   "az": 229,
+   "el": 11,
+   "sunX": 695,
+   "W": 754,
+   "toSun": -43,
+   "shadow": 144,
+   "lightIn": 144,
+   "off": 6.8,
+   "T": "16:00",
+   "ok": true
+  },
+  {
+   "az": 238,
+   "el": 2,
+   "sunX": 724,
+   "W": 754,
+   "toSun": -41,
+   "shadow": 152,
+   "lightIn": 152,
+   "off": 12.8,
+   "T": "16:55",
+   "ok": true
+  }
+ ],
+ "sunShadowBad": 0,
+ "sunXnotMonotone": 0,
+ "err": 0
+}

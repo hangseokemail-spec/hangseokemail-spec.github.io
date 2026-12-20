@@ -1424,9 +1424,19 @@ function buildScene() {
 /* 실제 방위각·고도 → 하늘 자리. 가운데 = 남(180°), 왼쪽 동·오른쪽 서. 고도 0° = 먼 산 능선, 위로 갈수록 높은 고도(낮은 고도를 조금 넓게) */
 const FOV = 136;   // 하늘 가로 = 방위 44°(비로봉 너머)~316°
 const horizon = B => (parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0) - 6;   // 앙각 0°
+/* 12/20 석스님 "지금 빛이면 태양이 좀 더 왼쪽에 있을 때 생겼어야" — 옛 식은 방위 272°를 하늘 폭에 고르게 펴서(1°=폭/272) 해가 가운데로 몰렸고,
+   마당 그림자·창빛(바닥 방향 그대로)과 각이 어긋남(09:44 방위 145°: 그림자는 화면에서 39° 기울었는데 해는 집에서 본 각 17° 자리).
+   이제 해 x = 집 한가운데에서 그 방위로 바닥에 그은 선이 지평선과 만나는 곳(투영 그대로: 옆 거리 = 높이차·tan(방위−180°)/0.85),
+   해 뜰 녘·질 녘 먼 방위는 하늘 양끝 안으로 부드럽게 접음 — 남쪽 ±40° 안에서는 그림자 반대 방향과 5° 안. */
+function skyX(W, y0, az) {
+  const cx = FIT.x + 576 * FIT.s, D = Math.max(40, FIT.y + 432 * FIT.s - y0), E = Math.max(60, Math.min(cx, W - cx) - 16);
+  const t = Math.max(-89.5, Math.min(89.5, az - 180)) * Math.PI / 180;
+  const u = D * Math.tan(t) / 0.85 / E;
+  return cx + E * u / Math.pow(1 + u ** 4, .25);   // 가운데는 거의 그대로, 끝에서만 접힘(tanh보다 무릎이 늦음)
+}
 function skyPos(B) {
   const W = B.clientWidth, y0 = horizon(B), top = 26;
-  return (az, e) => [W * (0.5 + Math.max(-150, Math.min(150, az - 180)) / (2 * FOV)), y0 - (e >= 0 ? Math.pow(e / 78, 0.62) : e / 30) * (y0 - top)];
+  return (az, e) => [skyX(W, y0, az), y0 - (e >= 0 ? Math.pow(e / 78, 0.62) : e / 30) * (y0 - top)];
 }
 const PHASE = (p, f) => f < .02 ? '그믐(삭)' : f > .985 ? '보름달' : p < .5 ? (f < .42 ? '초승달' : f <= .58 ? '상현달' : '차오르는 달') : (f < .42 ? '그믐달' : f <= .58 ? '하현달' : '기우는 달');
 function moonPath(p, f) {   // 밝은 쪽 반원 + 경계 타원(반지름 |cos 2πp|·r) — 차는 달은 오른쪽이 밝음
@@ -1570,7 +1580,6 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
   const dim = SM(-10, 8, sun.el);   // 흐린 하늘의 회색도 밤엔 어둡게
   if (cl) { top = MIXC(top, MIXC('#2a3040', MIXC('#555f6d', '#98a2b1', br), dim), cl); hor = MIXC(hor, MIXC('#353b4c', MIXC('#7b8592', '#c3cad3', br), dim), cl); }
   s.style.setProperty('--skT', top); s.style.setProperty('--skH', hor);
-  const X = a => 50 + Math.max(-1.3, Math.min(1.3, (a - 180) / FOV)) * 50;   // 방위 → 화면 가로 %(가운데 남, 왼쪽 동, 오른쪽 서)
   const H = Math.max(0, parseFloat(getComputedStyle(B).getPropertyValue('--hz')) || 0);
   const o = $('#orbit'), P = skyPos(B), so = o.querySelector('.sun'), mn = o.querySelector('.moon'), ha = o.querySelector('.halo'), mh = o.querySelector('.mhalo');
   const at = (e, [x, y], op) => { e.style.left = x.toFixed(1) + 'px'; e.style.top = y.toFixed(1) + 'px'; e.style.opacity = op.toFixed(2); };
@@ -1582,7 +1591,7 @@ function paintScene(sun, mo, M, wx, Lt, ms) {
   mn.querySelectorAll('.ml').forEach(e => e.setAttribute('d', moonPath(mo.p, mo.f)));   // 오늘 날짜의 실제 위상(초승·상현·보름·하현·그믐)
   mn.style.rotate = ((mo.az - 180) * 0.45).toFixed(1) + 'deg';   // 뜰 때 왼쪽으로, 질 때 오른쪽으로 기움
   const g = s.querySelector('.glow');   // 해가 지평선 가까이 있을 때 그쪽 하늘이 달아오름
-  g.style.left = X(sun.az) + '%'; g.style.opacity = (SM(-14, -4, sun.el) * SM(14, 2, sun.el) * (1 - cl * 0.7)).toFixed(2);
+  g.style.left = (P(sun.az, 0)[0] / Math.max(1, B.clientWidth) * 100).toFixed(2) + '%'; g.style.opacity = (SM(-14, -4, sun.el) * SM(14, 2, sun.el) * (1 - cl * 0.7)).toFixed(2);
   g.style.setProperty('--gc', sun.az < 180 ? '#ffc6a0' : '#ff9a5c');
   s.querySelector('.stars').style.opacity = (SM(-4, -12, sun.el) * (1 - cl) * (1 - 0.5 * M)).toFixed(2);
   const cv = NOWX.cover, [c1, c2] = s.querySelectorAll('.cl');   // 구름 양 = 실제 운량. 흐린 날은 두 겹, 빗구름은 어둡게, 밤엔 달빛만큼만
