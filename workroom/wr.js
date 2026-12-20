@@ -146,7 +146,21 @@ const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4], P: [-13, 0],
 // 12/19 석스님 "발이 움직여야지 — 부족한 그림은 힉스필드로": 여섯째 아틀라스 img/ch/<캐릭터>-d.webp
 // 0~3 앞으로 걸어옴(아래로) 4~7 뒤로 걸어감(위로) 8~11 옆모습 앉기(타자·말·가만·쓰기, 오른쪽 보기)
 const DWALK = new Set();   // -d 아틀라스가 실제로 있는 캐릭터(받아 보고 채움)
-const sheetUrl = (m, n) => n === 7 ? `img/ch/${m.sprite}-m.webp` : n === 6 ? `img/ch/${m.sprite}-d.webp` : n === 5 ? `img/ch/${m.sprite}-i.webp` : n === 4 ? `img/ch/${m.sprite}-w.webp` : n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
+// 12/20 석스님 "앉아서 일하는 장면도 조금 다양하게" — 여덟째 아틀라스 img/ch/<캐릭터>-s.webp(앉은 채 딴짓·생각, 힉스필드)
+// 0~5 옆모습(오른쪽 보기): 커피 · 책 · 기지개 · 턱 괴기 · 전화 · 웃으며 손뼉 / 6~11 뒷모습: 커피 · 기지개 · 머리 긁기 · 전화 · 뒤로 기대 깍지 · 무릎 위 수첩
+const SSET = new Set();   // -s 아틀라스가 실제로 있는 캐릭터
+const SIT_X = { P: { work: [0, 3, 2, 4], read: [1, 0, 3], talk: [5, 4], idle: [0, 3, 2], think: [3, 0] }, B: { work: [6, 8, 10, 7, 11], read: [11, 6, 10], talk: [9], idle: [6, 10, 7], think: [10, 8] } };
+function sitExtra(c, side) {   // 지금 끼울 딴짓 그림 번호(-s), 없으면 -1 — 사람마다 때를 달리하고 같은 그림이 이어지지 않게 돌아가며
+  if (!SSET.has(c.m.sprite) || c.sitT > 0) return -1;
+  const p = c.pose, g = /^(type|check|draw|grade)$/.test(p) ? 'work' : p === 'read' ? 'read' : /^(talk|teach|joy|sing)$/.test(p) ? 'talk' : p === 'think' ? 'think' : p === 'idle' && !c.fun ? 'idle' : '';
+  if (!g) return -1;
+  const L = SIT_X[side ? 'P' : 'B'][g], id = c.m.id, T = c.t + (id.charCodeAt(0) % 7) * 1.7 + id.length * 3.1, cyc = T % 28, n = Math.floor(T / 28);
+  if (g === 'work' || g === 'read') return cyc >= 15 && cyc < 18.5 ? L[(2 * n) % L.length] : cyc >= 22 && cyc < 25 ? L[(2 * n + 1) % L.length] : -1;
+  if (g === 'talk') return cyc >= 20 && cyc < 23 ? L[n % L.length] : -1;
+  if (g === 'think') return cyc < 12 ? L[n % L.length] : -1;
+  return cyc >= 10 && cyc < 16 ? L[n % L.length] : -1;
+}
+const sheetUrl = (m, n) => n === 8 ? `img/ch/${m.sprite}-s.webp` : n === 7 ? `img/ch/${m.sprite}-m.webp` : n === 6 ? `img/ch/${m.sprite}-d.webp` : n === 5 ? `img/ch/${m.sprite}-i.webp` : n === 4 ? `img/ch/${m.sprite}-w.webp` : n === 3 ? `img/ch/${m.sprite}-c.webp` : n === 2 ? `img/ch/${m.sprite}-b.webp` : `img/ch/${m.sprite}.webp`;
 const spriteUrl = m => `img/ch/${m.sprite}.webp`;
 const sprite2Url = m => `img/ch/${m.sprite}-b.webp`;
 const REVIEW = /검수|검토|점검|확인|리뷰|review|시각|판정/i;
@@ -180,6 +194,7 @@ function makeChar(m) {
   const d = el('div', 'ch'), sp = el('div', 'sp'), tag = el('div', 'tag', null, esc(m.name)), zz = el('div', 'zz', null, 'z'), bub = el('div', 'bub'), hand = el('div', 'hand'); bub.dataset.textfit = 'off'; hand.dataset.textfit = 'off';
   for (const n of (ISIT.has(m.sprite) ? [2, 3, 4, 5] : [2, 3, 4])) new Image().src = sheetUrl(m, n);
   if (!MSET.has(m.sprite)) { const im = new Image(); im.onload = () => MSET.add(m.sprite); im.src = sheetUrl(m, 7); }
+  if (ISIT.has(m.sprite) && m.sprite !== 'courier' && !SSET.has(m.sprite)) { const im = new Image(); im.onload = () => SSET.add(m.sprite); im.src = sheetUrl(m, 8); }
   if (ISIT.has(m.sprite) && !DWALK.has(m.sprite)) { const im = new Image(); im.onload = () => DWALK.add(m.sprite); im.src = sheetUrl(m, 6); }   // 동작 바꿀 때 깜빡이지 않게 미리 받음
   sp.style.backgroundImage = `url(${spriteUrl(m)})`; if (m.hue) sp.style.filter = `hue-rotate(${m.hue}deg)`;
   d.append(bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
@@ -216,10 +231,12 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
     k = fr.length > 1 ? fr[Math.floor(c.t * fps) % fr.length] : fr[0];
     if (!back && pose === 'idle' && c.fun === 'talk') k = 8 + (Math.floor(c.t * 2.5) % 2);   // 소파 옆 친구와 수다
   }
-  const sh = side ? 6 : 5;
+  const x = back || side ? sitExtra(c, side) : -1;
+  if (x >= 0) k = x;
+  const sh = x >= 0 ? 8 : side ? 6 : 5;
   if (c.sheet !== sh) { c.sheet = sh; c.sp.style.backgroundImage = `url(${sheetUrl(c.m, sh)})`; }
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
-  const breathe = c.sitT > 0 ? 0 : (side ? k === 8 : k === 0 || k === 1) ? -Math.abs(Math.sin(c.t * 9)) * 0.8 : Math.sin(c.t * 1.6) * 0.6;
+  const breathe = c.sitT > 0 ? 0 : x < 0 && (side ? k === 8 : k === 0 || k === 1) ? -Math.abs(Math.sin(c.t * 9)) * 0.8 : Math.sin(c.t * 1.6) * 0.6;
   c.sp.style.transform = (fl ? 'scaleX(-1)' : '');
   c.sp.style.filter = c.m.hue ? `hue-rotate(${c.m.hue}deg)` : '';
   const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = c.pull || PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
@@ -1336,7 +1353,7 @@ function loop(now) {
 async function start() {
   $('#app').hidden = false;
   await loadHouse(); buildMap(); courierInit();
-  if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; } };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
+  if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; }, SSET, sitExtra };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }
   for (const j of savedJoins()) addMember(j, false);
   fit(); paintSky(); new ResizeObserver(fit).observe($('#mapbox'));
