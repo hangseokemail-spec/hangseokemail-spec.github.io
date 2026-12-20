@@ -9137,7 +9137,7 @@
    "cron": [
     "0 7 * * 6"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 600,
    "checkouts": [
     {
      "repo": "seoks-ledger",
@@ -9159,7 +9159,8 @@
    "where": "server",
    "mem_mb": 120,
    "mem_src": "추정(표준 라이브러리 + 시세 풀 읽기)",
-   "note": "석코노미 v2.1(12/13 석스님 'Astra 적극 반영' — final.md 맨 위 v2.1 절): 토 07:00 week_pool(주간 합산·깊이 후보) + next_scan 2판(상태 넷·지표 셋·13F 점수 제외·재현 기록 next/<토>.json·log.jsonl). 토 08:35 ④가 next/<토>.json cards만 카드로 씀. B 대화 세션이 넣음(석스님 '직접 만들어서 올려', 전략실 휴업 중)"
+   "note": "석코노미 v2.1(12/13 석스님 'Astra 적극 반영' — final.md 맨 위 v2.1 절): 토 07:00 week_pool(주간 합산·깊이 후보) + next_scan 2판(상태 넷·지표 셋·13F 점수 제외·재현 기록 next/<토>.json·log.jsonl). 토 08:35 ④가 next/<토>.json cards만 카드로 씀. B 대화 세션이 넣음(석스님 '직접 만들어서 올려', 전략실 휴업 중)",
+   "slot_fix_1220": "12/20 a-takeover 신선도 대행: 정시 칸이 자리 다툼(감시·뒤잇기·줄세움이 cron보다 앞 차례)에 밀려 late_ok_min(기본 90분) 창을 넘기면 그날 칸이 조용히 사라짐(12/19·20 beta 07:35, ports-track 12/17~19 08:05, turn 12/17·19 07:55). 창을 넓히고(그날 안에는 늦어도 줍게) starve_min으로 하루 넘게 안 돈 작업은 같은 차례에서 먼저"
   },
   {
    "name": "seokonomy-agents",
@@ -10197,7 +10198,7 @@
    "cron": [
     "55 7 * * 2-6"
    ],
-   "late_ok_min": 20,
+   "late_ok_min": 720,
    "cmd": [
     "python3 core/wealth/turn_alert.py run --ledger \"$RUNNER_TMP/ledger\" --hub . --send-at 08:00"
    ],
@@ -10220,12 +10221,14 @@
     }
    ],
    "where_why": "공동 시세 풀(/srv/seoks/data/prices)·비공개 장부 보유를 읽음",
-   "mem_mb": 120,
+   "mem_mb": 90,
    "mem_src": "추정(보유 종목·축 ETF 일봉 2년)",
    "note": "자산관리사 2판 ②(석스님 12/10 13:14 \"겁내지 말고 사세요.. 너무 취하지 말고 파세요\"): JUDGE.md 6절 — 바닥 공포(중 팔지 마세요)/돌아섬(강 사세요)·꼭지 중(더 사지 마세요)/강(넘은 몫만 지수 ETF로, 2027-01-10까지 그림자)·내 종목 가격만(추가 매수 멈춤+부검 3문)/P+F2(강+표결 일감). 상한 강 하루 1·주 3, 같은 대상 10거래일, 종목 월 4. 화~토 07:55 계산 → 장부 wealth/alerts.jsonl(send_at 08:00) → wealth-push가 보냄. 울림 기록 wealth/turn/log.jsonl. 공개 일감엔 보유 없이",
    "where": "server",
    "need_1201": "아니오",
-   "nice": 10
+   "nice": 10,
+   "starve_min": 1500,
+   "slot_fix_1220": "12/20 a-takeover 신선도 대행: 정시 칸이 자리 다툼(감시·뒤잇기·줄세움이 cron보다 앞 차례)에 밀려 late_ok_min(기본 90분) 창을 넘기면 그날 칸이 조용히 사라짐(12/19·20 beta 07:35, ports-track 12/17~19 08:05, turn 12/17·19 07:55). 창을 넓히고(그날 안에는 늦어도 줍게) starve_min으로 하루 넘게 안 돈 작업은 같은 차례에서 먼저"
   },
   {
    "name": "wealth-push",
@@ -10620,7 +10623,7 @@
     "message": "자산관리사 베타 {kst_date}(서버 wealth-beta)"
    },
    "where_why": "공동 시세 풀·비공개 장부 보유",
-   "mem_mb": 100,
+   "mem_mb": 90,
    "mem_src": "추정(종목 수십 개 일봉 1년)",
    "note": "자산관리사 베타(JUDGE.md 10절 — 공격은 고베타, 수비는 저베타): 보유 + 후보(축 감시 목록·주요 ETF) 1년·6개월 일간 베타, QQQ·SPY 대비, 국내 상장은 원화 기준(지수×KRW=X) → wealth/beta.json",
    "where": "server",
@@ -10629,7 +10632,10 @@
    "after": [
     "wealth-port-sync:changed"
    ],
-   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 베타)"
+   "port_link": "12/14 포트 연동 — 원본이 바뀌면 wealth-port-sync 뒤 바로(보유 베타)",
+   "late_ok_min": 720,
+   "starve_min": 1500,
+   "slot_fix_1220": "12/20 a-takeover 신선도 대행: 정시 칸이 자리 다툼(감시·뒤잇기·줄세움이 cron보다 앞 차례)에 밀려 late_ok_min(기본 90분) 창을 넘기면 그날 칸이 조용히 사라짐(12/19·20 beta 07:35, ports-track 12/17~19 08:05, turn 12/17·19 07:55). 창을 넓히고(그날 안에는 늦어도 줍게) starve_min으로 하루 넘게 안 돈 작업은 같은 차례에서 먼저"
   },
   {
    "name": "wealth-ma-levels",
@@ -14811,7 +14817,10 @@
    "mem_mb": 50,
    "mem_src": "추정(일봉 30개)",
    "need_1201": "아니오",
-   "note": "12/11 20:38 석스님 \"매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자\" — core/wealth/ports_track.py: 넷 + QQQ·SPY nav·누적·낙폭·최대 낙폭·변동성·베타·샤프·QQQ 대비·오른 날·교체 → 공개 core/wealth/ports/track.json(모델 포트라 공개, 브리프 Port 탭 '운용 기록' 그래프). 화~토 08:05(시세 풀·perf 뒤)·토 12:05 예비 · 12/12 15:55 석스님 \"모델 포트 비공개 아니니까\" — 같은 실행이 공개 추천 포트 명세 core/wealth/ports/picks.json도 씀(계좌 견줌 칸 뺌, 브리프 Port 탭 잠금 없이)"
+   "note": "12/11 20:38 석스님 \"매일매일 수익률, mdd 등 … 기록해놓고 그래프를 그리자\" — core/wealth/ports_track.py: 넷 + QQQ·SPY nav·누적·낙폭·최대 낙폭·변동성·베타·샤프·QQQ 대비·오른 날·교체 → 공개 core/wealth/ports/track.json(모델 포트라 공개, 브리프 Port 탭 '운용 기록' 그래프). 화~토 08:05(시세 풀·perf 뒤)·토 12:05 예비 · 12/12 15:55 석스님 \"모델 포트 비공개 아니니까\" — 같은 실행이 공개 추천 포트 명세 core/wealth/ports/picks.json도 씀(계좌 견줌 칸 뺌, 브리프 Port 탭 잠금 없이)",
+   "late_ok_min": 600,
+   "starve_min": 1500,
+   "slot_fix_1220": "12/20 a-takeover 신선도 대행: 정시 칸이 자리 다툼(감시·뒤잇기·줄세움이 cron보다 앞 차례)에 밀려 late_ok_min(기본 90분) 창을 넘기면 그날 칸이 조용히 사라짐(12/19·20 beta 07:35, ports-track 12/17~19 08:05, turn 12/17·19 07:55). 창을 넓히고(그날 안에는 늦어도 줍게) starve_min으로 하루 넘게 안 돈 작업은 같은 차례에서 먼저"
   },
   {
    "name": "wealth-ports-picks-1212",
