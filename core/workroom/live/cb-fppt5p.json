@@ -1,12 +1,11 @@
 {
- "state": "rest",
- "at": "2026-12-20T09:56:46+09:00",
- "ttl_h": 0.5,
- "task": "끝냄 — 작업실 마당 계절 정원 — 코드·배치·검수 0 main 반영(실사 그림은 정기 회차)",
- "kind": "rest",
+ "state": "work",
+ "at": "2026-12-20T09:56:59+09:00",
+ "ttl_h": 2,
+ "task": "수신기 판정 0935 — 집 PC 일감 시험 실패 원인 보기",
  "who": "cb",
  "sid": "fppt5p",
- "step": "done",
+ "step": "start",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
