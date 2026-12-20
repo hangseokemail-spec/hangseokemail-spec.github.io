@@ -57,6 +57,10 @@ def _load():
             hot |= set(J.THEMES.get(th['테마'], []))
     cand = set()
     for x in cur.get('watchlist', []):
+        # 12/20 a-takeover 검수: '조용'(감지기 0) 테마의 후보까지 넣으면 후보가 56종목 — 거의 모든 대형주가 25점이라
+        # 가점이 종목 없는 정책·거시 카드만 밀어냈다(12/18 미중 휴전 연장 → 백신 카드). 감지기가 켜졌거나 돌파 대기인 테마만 '대기'.
+        if not x.get('detectors_on') and '돌파' not in str(x.get('scene') or ''):
+            continue
         for k in ('rebound_top', 'breakout_top', 'trim_first'):
             cand |= {c['ticker'] for c in x.get(k, [])}
     near_assets = set()
