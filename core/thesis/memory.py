@@ -1908,6 +1908,112 @@ def selftest():
         L._RC.clear()
 
 
+def diag(today=None, write=True, back=10):
+    """공급원 점검(12/20 brain-chart 스레드 — '흔적이 장기로 안 오름'): 공급원마다 몇 개가 들어올 수 있었나만 센다.
+    버퍼·장부는 건드리지 않음(add 안 부름, fast_test write=False). 값·보유 없음 → memory/diag.json"""
+    today = today or today_s()
+    out = {'asof': today, 'at': now_kst().strftime('%Y-%m-%d %H:%M')}
+    try:
+        import ledger
+        out['ledger_root'] = ledger.root()
+    except Exception as e:
+        out['ledger_root'] = f'오류 {e}'[:120]
+    uni = universe()
+    src_n = {}
+    for n in uni:
+        src_n[n.split(':')[0]] = src_n.get(n.split(':')[0], 0) + 1
+    daily = [n for n in uni if len(_daily(n, today)) >= 120]
+    out['universe'] = {'n': len(uni), 'by_src': src_n, 'daily120': len(daily), 'daily_sample': daily[:15]}
+    gr = groups()
+    out['groups'] = {f: {'n': len(v), 'daily': [x for x in v if _daily(x, today)], 'no_daily': [x for x in v if not _daily(x, today)]}
+                     for f, v in gr.items()}
+    # ① 같이 움직임·놀람 — 지난 back일을 다시 훑어 보면(기록 없이) 출처별 몇 개
+    d0 = dt.date.fromisoformat(today)
+    per = {}
+    for i in range(back):
+        d = (d0 - dt.timedelta(days=i)).isoformat()
+        try:
+            f = scan_comove(d)
+        except Exception as e:
+            per[d] = f'오류 {e}'[:80]
+            continue
+        c = {}
+        for a, b, src, kw in f:
+            c[src] = c.get(src, 0) + 1
+        per[d] = c
+    out['scan_comove_by_day'] = per
+    # 놀람 최대 |z|(판 계열, 최근 3관측) — 문턱 2.0에 얼마나 닿나
+    zmax = {}
+    for n in sorted({x for v in gr.values() for x in v}):
+        r = _daily(n, today)
+        if not r:
+            continue
+        xs = _chg_series(r, n)
+        zs = [abs(_z([v for _, v in xs[max(0, k - 252):k]], xs[k][1]) or 0) for k in range(max(1, len(xs) - 10), len(xs))]
+        zmax[n] = round(max(zs), 2) if zs else None
+    out['surprise_zmax_10obs'] = zmax
+    # ② 카드
+    try:
+        sys.path.insert(0, os.path.join(HUB, 'core', 'data'))
+        import digest
+        lo = (d0 - dt.timedelta(days=7)).isoformat()
+        cards = digest.get_cards(since=lo, until=today + 'T23:59:59+09:00')
+        out['cards'] = {'n7d': len(cards), 'with_lead': sum(1 for c in cards if isinstance(c.get('lead'), dict)),
+                        'hits_from_to': sum(1 for c in cards for h in c.get('hits') or [] if isinstance(h, dict) and h.get('from') and h.get('to')),
+                        'scan_cards': len(scan_cards(today))}
+    except Exception as e:
+        out['cards'] = f'오류 {e}'[:120]
+    # ③ 탐사 후보
+    out['scout'] = {'scan_scout': len(scan_scout(today, days=30))}
+    # ④ 탐색 몫
+    try:
+        ex = scan_explore(today)
+        out['explore'] = {'found': len(ex), 'pairs': [(a, b) for a, b, *_ in ex]}
+    except Exception as e:
+        out['explore'] = f'오류 {e}'[:120]
+    # ⑤ 놓침 역탐색 — 놓친 큰 움직임마다 앞서 움직인 후보 수(universe 일 자료 중)
+    mm = []
+    for m in _jl(P['misses']):
+        if m.get('kind') or m.get('covered') or m.get('target') == 'hold':
+            continue
+        day, tg = m['day'], m['target']
+        n_ok = n_hit = 0
+        for name in uni:
+            if name == tg:
+                continue
+            rr = _daily(name, day)
+            if len(rr) < 120:
+                continue
+            n_ok += 1
+            c20 = _chg_n(rr, name, 20)
+            for bk in range(MISS_BACK[0], MISS_BACK[1] + 1, 5):
+                j = len(c20) - 1 - bk
+                if j < 60:
+                    break
+                zb = _z([v for _, v in c20[max(0, j - 252):j]], c20[j][1])
+                if zb is not None and abs(zb) >= BIG_Z:
+                    n_hit += 1
+                    break
+        mm.append({'day': day, 'target': tg, 'leaders_logged': len(m.get('leaders') or []), 'daily_series': n_ok, 'would_lead': n_hit})
+    out['miss_backsearch'] = mm
+    # 밤 재생 — 버퍼 흔적마다 문턱과 '시험했다면' 결과(기록 안 함)
+    tl = []
+    for t in load_short():
+        s, dd, sc = _need(t)
+        row = {'key': t['key'], 's': t['s'], 'need_s': round(s, 2), 'days': len({d for d, _ in t['hits']}), 'need_days': dd,
+               'srcs': sorted({x for _, x in t['hits']}), 'need_src': sc, 'ready': ready(t)}
+        try:
+            v, why, dirn, lag, sign, combos = fast_test(t['a'], t['b'], today, write=False)
+            row.update(would=v, p=(combos or {}).get('p') if isinstance(combos, dict) else None, why=str(why)[:140])
+        except Exception as e:
+            row['would'] = f'오류 {e}'[:80]
+        tl.append(row)
+    out['buffer_if_tested'] = tl
+    if write:
+        _wj(os.path.join(MEM, 'diag.json'), out)
+    return out
+
+
 def show():
     sh = load_short()
     c = counts()
@@ -1919,7 +2025,7 @@ def show():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['add', 'scan', 'decay', 'replay', 'nightly', 'journal', 'show', 'selftest', 'init', 'misses', 'pinned',
-                                       'scorecard', 'monthly', 'full-replay', 'outside'])
+                                       'scorecard', 'monthly', 'full-replay', 'outside', 'diag'])
     ap.add_argument('--today')
     ap.add_argument('--a')
     ap.add_argument('--b')
@@ -1942,7 +2048,7 @@ def main():
         print(st, json.dumps(tr, ensure_ascii=False) if tr else '')
         return
     fn = {'scan': scan, 'decay': decay, 'replay': replay, 'nightly': nightly, 'journal': journal, 'misses': misses,
-          'pinned': pinned_check, 'scorecard': scorecard, 'monthly': monthly, 'full-replay': full_replay, 'outside': outside_ask}[x.cmd]
+          'pinned': pinned_check, 'scorecard': scorecard, 'monthly': monthly, 'full-replay': full_replay, 'outside': outside_ask, 'diag': diag}[x.cmd]
     r = fn(x.today)
     print(json.dumps(r if not isinstance(r, tuple) else {'keep': len(r[0]), 'gone': len(r[1])}, ensure_ascii=False, default=str)[:3000])
 
