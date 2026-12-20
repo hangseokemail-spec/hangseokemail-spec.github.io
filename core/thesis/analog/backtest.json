@@ -1,0 +1,63 @@
+{
+ "ver": "analog-2026-12-20.1",
+ "prereg": "core/thesis/ANALOG.md",
+ "step": 5,
+ "hold": {
+  "days": 41,
+  "sector_preds": 861,
+  "brier_analog": 0.29106967595818817,
+  "brier_base": 0.2664239767711963,
+  "bss": -0.0925055600688578,
+  "spots_days": 41,
+  "spots_rel40_mean": 0.01590224853232347,
+  "spots_hit": 0.6341463414634146,
+  "mom_days": 41,
+  "mom_rel40_mean": 0.03861827011482441,
+  "mom_hit": 0.5365853658536586
+ },
+ "build_2024_25": {
+  "days": 101,
+  "sector_preds": 2121,
+  "brier_analog": 0.28815993352192365,
+  "brier_base": 0.27593711881188115,
+  "bss": -0.04429565243947975,
+  "spots_days": 101,
+  "spots_rel40_mean": 0.005731222254930123,
+  "spots_hit": 0.5643564356435643,
+  "mom_days": 101,
+  "mom_rel40_mean": 0.04013124864218663,
+  "mom_hit": 0.6336633663366337
+ },
+ "sens_H182": {
+  "days": 41,
+  "sector_preds": 861,
+  "brier_analog": 0.3232741475029036,
+  "brier_base": 0.27533858536585365,
+  "bss": -0.17409678368673265,
+  "spots_days": 41,
+  "spots_rel40_mean": 0.01902657802919944,
+  "spots_hit": 0.6097560975609756,
+  "mom_days": 41,
+  "mom_rel40_mean": 0.03861827011482441,
+  "mom_hit": 0.5365853658536586
+ },
+ "sens_H548": {
+  "days": 41,
+  "sector_preds": 861,
+  "brier_analog": 0.28459723344947735,
+  "brier_base": 0.264321887340302,
+  "bss": -0.07670702684969788,
+  "spots_days": 41,
+  "spots_rel40_mean": 0.004860958971207321,
+  "spots_hit": 0.4878048780487805,
+  "mom_days": 41,
+  "mom_rel40_mean": 0.03861827011482441,
+  "mom_hit": 0.5365853658536586
+ },
+ "hold_range": [
+  "2026-01-02",
+  "2026-10-22"
+ ],
+ "made": "2026-12-20 17:51 KST",
+ "pass": false
+}
