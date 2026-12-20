@@ -41,7 +41,7 @@ def mom(a, n): o = np.full(N, np.nan); o[n:] = a[n:] / a[:-n] - 1; return o
 TR = {t: S[t][2] for t in ALL}; A200 = {t: sma(TR[t], 200) for t in ALL}
 M = {n: {t: mom(TR[t], n) for t in ALL} for n in (63, 126, 252)}
 FRI = [i == N - 1 or DATES[i + 1].isocalendar()[:2] != DATES[i].isocalendar()[:2] for i in range(N)]   # 그 주 마지막 거래일(보통 금요일)
-def run(K=4, hold_rank=8, F=10, axis=('SMH', 'QQQ'), axw=.6, drift=False, cost=COST, start='2006-06-01', fri=False, split=None):
+def run(K=4, hold_rank=8, F=10, axis=('SMH', 'QQQ'), axw=.6, drift=False, cost=COST, start='2006-06-01', fri=False, split=None, only_change=False):
     split = split or {t: 1 / len(axis) for t in axis}
     i0 = next(i for i, d in enumerate(DATES) if d >= dt.date.fromisoformat(start))
     tgt = {'BIL': 1.0}; held = []; W = {}; rets = np.zeros(N); n_chg = np.zeros(N); cur = dict(tgt); pend = None
@@ -86,7 +86,7 @@ def run(K=4, hold_rank=8, F=10, axis=('SMH', 'QQQ'), axw=.6, drift=False, cost=C
         if len(keep) < K: new['BIL'] = new.get('BIL', 0) + slot * (K - len(keep))
         k += sum(1 for t in axis if round(ax[t] * 2) != round(W.get(t, -1) * 2))
         W = dict(ax); held = keep
-        if drift or any(abs(new.get(t, 0) - tgt.get(t, 0)) > 1e-9 for t in set(new) | set(tgt)):
+        if (drift and not only_change) or any(abs(new.get(t, 0) - tgt.get(t, 0)) > 1e-9 for t in set(new) | set(tgt)):
             pend = (new, k); tgt = new
         hist.append((DATES[i].isoformat(), {t: round(w, 3) for t, w in new.items()}))
     return rets, n_chg, hist
