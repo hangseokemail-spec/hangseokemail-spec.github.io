@@ -13811,9 +13811,9 @@
    "cron": [],
    "late_ok_min": 60,
    "nice": 15,
-   "mem_mb": 60,
-   "mem_src": "추정(표준 라이브러리 · 판 셋 계열 20개 안팎 쌍 순위상관 + 통과 후보 시험)",
-   "timeout_min": 10,
+   "mem_mb": 300,
+   "mem_src": "추정(풀 계열 600개를 한 번씩 읽어 셈)",
+   "timeout_min": 25,
    "cmd": [
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/thesis/memory.py diag"
    ],
@@ -13821,7 +13821,8 @@
     "paths": [
      "core/thesis/memory/diag.json"
     ],
-    "message": "해석의 기억 공급원 점검 {kst_date}(서버)"
+    "message": "해석의 기억 공급원 점검 {kst_date}(서버)",
+    "always": true
    },
    "where_why": "공동 풀·소화 카드(서버 장부)를 읽어 공급원별 들어올 수 있던 수만 셈 — 코드만(토큰 0), 버퍼·장부는 안 건드림",
    "note": "12/20 석스님 '뇌 기억 흔적이 장기로 안 오르는 원인 점검'(brief-chart 스레드). 깨우기 전용(core/runner/kick/memory-diag.txt). memory.py diag → core/thesis/memory/diag.json(출처별 수·문턱·시험했다면 결과, 값·보유 없음).",

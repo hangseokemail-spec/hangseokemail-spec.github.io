@@ -1914,6 +1914,20 @@ def diag(today=None, write=True, back=10):
     today = today or today_s()
     out = {'asof': today, 'at': now_kst().strftime('%Y-%m-%d %H:%M')}
     try:
+        _diag_body(today, out, back)
+    except BaseException:
+        import traceback
+        out['error'] = traceback.format_exc()[-1500:]
+    out['done'] = now_kst().strftime('%H:%M:%S')
+    if write:
+        _wj(os.path.join(MEM, 'diag.json'), out)
+    return out
+
+
+def _diag_body(today, out, back):
+    def save():
+        _wj(os.path.join(MEM, 'diag.json'), out)
+    try:
         import ledger
         out['ledger_root'] = ledger.root()
     except Exception as e:
@@ -1924,6 +1938,7 @@ def diag(today=None, write=True, back=10):
         src_n[n.split(':')[0]] = src_n.get(n.split(':')[0], 0) + 1
     daily = [n for n in uni if len(_daily(n, today)) >= 120]
     out['universe'] = {'n': len(uni), 'by_src': src_n, 'daily120': len(daily), 'daily_sample': daily[:15]}
+    save()
     gr = groups()
     out['groups'] = {f: {'n': len(v), 'daily': [x for x in v if _daily(x, today)], 'no_daily': [x for x in v if not _daily(x, today)]}
                      for f, v in gr.items()}
@@ -1942,6 +1957,7 @@ def diag(today=None, write=True, back=10):
             c[src] = c.get(src, 0) + 1
         per[d] = c
     out['scan_comove_by_day'] = per
+    save()
     # 놀람 최대 |z|(판 계열, 최근 3관측) — 문턱 2.0에 얼마나 닿나
     zmax = {}
     for n in sorted({x for v in gr.values() for x in v}):
@@ -1996,6 +2012,7 @@ def diag(today=None, write=True, back=10):
                     break
         mm.append({'day': day, 'target': tg, 'leaders_logged': len(m.get('leaders') or []), 'daily_series': n_ok, 'would_lead': n_hit})
     out['miss_backsearch'] = mm
+    save()
     # 밤 재생 — 버퍼 흔적마다 문턱과 '시험했다면' 결과(기록 안 함)
     tl = []
     for t in load_short():
@@ -2009,9 +2026,6 @@ def diag(today=None, write=True, back=10):
             row['would'] = f'오류 {e}'[:80]
         tl.append(row)
     out['buffer_if_tested'] = tl
-    if write:
-        _wj(os.path.join(MEM, 'diag.json'), out)
-    return out
 
 
 def show():
