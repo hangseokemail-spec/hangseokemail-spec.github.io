@@ -58,6 +58,7 @@ let roster = [], spares = [], chars = {}, sel = null, tab = 'all', data = null, 
 /* 12/19 점검 ④(아스트라 ⑫·석스님 '모니터링 전용') — 명령·대장 바꾸기·시키기·받아쓰기 모두 막고 api()도 쓰기 차단(새 계정 연결 단추는 그대로) */
 const MONITOR_ONLY = true;
 const seatUse = {};
+const ANSWERED = new Set();   // 승인실에서 이 기기가 이미 고른 질문(서버 다음 상태가 올 때까지 서류판 분신을 다시 세우지 않음)
 const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 function el(tag, cls, css, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; return e; }
 function ago(iso) {
@@ -701,8 +702,8 @@ function syncClones(instant) {
     });
   }
   // 12/21 승인실: 열린 질문 하나 = 서류판 든 분신 하나(본체는 하던 일 그대로)
-  for (const a of data?.asks || []) {
-    if (a.state !== 'open' || ANSWERED.has(a.id)) continue;
+  for (const a of Array.isArray(data?.asks) ? data.asks : []) {
+    if (!a || a.state !== 'open' || ANSWERED.has(a.id) || !a.who) continue;
     const c = chars[a.who]; if (!c || c.m.clone) continue;
     want[c.m.id + '~ask~' + a.id] = { c, st: { state: 'wait', kind: 'ask', task: '석스님께 물음: ' + a.q, project: a.project || '', since: a.at, last: a.at, sid: a.sid || '', model: a.model || '', why: '승인실 — 석스님 답 기다림', askq: a, src: '승인실 질문 ' + a.id } };
   }
@@ -1180,8 +1181,8 @@ function applyData(d, instant) {
   const S = {};
   for (const id in chars) if (!chars[id].m.clone) S[id] = d.members?.[id] ? fresh(d.members[id]) : (chars[id].m.wake ? { state: 'rest', task: '대기 — 부르면 바로 옵니다', src: '깨우는 길: ' + chars[id].m.wake } : { state: 'off' });
   awayIdle(S);
-  for (const id in S) apply(id, S[id], instant);
-  syncClones(instant);
+  for (const id in S) { try { apply(id, S[id], instant); } catch (e) { wrErr(e, id); } }   // 12/21 한 캐릭터 오류가 화면 전체를 멈추지 않게
+  try { syncClones(instant); } catch (e) { wrErr(e, '분신'); }
   if (tab !== 'all' && !(d.projects || []).some(p => p.id === tab)) tab = 'all';
   renderTabs(); renderCards(); renderSrc(); fillTo(); renderBar(); if (monRoom) renderMon();
 }
@@ -1301,7 +1302,6 @@ function burst(x, y, n = 26) {
   }
 }
 /* 12/21 승인실 — 서류판 든 캐릭터를 누르면 질문·보기(추천 표시), 고르면 서버에 답(물은 세션은 ?id로 받고, 명령 길로도 감) */
-const ANSWERED = new Set();
 let ASKNOW = null;
 function openAsk(a) {
   ASKNOW = a; const c = chars[a.who];
@@ -1334,6 +1334,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#asknote')?.addEventListener('input', () => { $('#asksend').hidden = !$('#asknote').value.trim(); });
   $('#asksend')?.addEventListener('click', () => sendAsk(''));
 });
+function wrErr(e, where) { console.error('작업실 오류', where, e); if ((wrErr.n = (wrErr.n || 0) + 1) <= 2) toast('화면 오류(' + where + '): ' + (e && e.message || e)); }
+addEventListener('error', e => wrErr(e.error || e.message, '화면'));
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => e.classList.remove('on'), 3600); }
 const LS = 'wr-joins-v1';
 const savedJoins = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { return []; } };
@@ -1390,7 +1392,7 @@ function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
   envTick(dt); courierTick(dt); fxTick(dt);
-  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
+  for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; try { tickChar(c, dt); } catch (e) { wrErr(e, id); } if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
   paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); }
