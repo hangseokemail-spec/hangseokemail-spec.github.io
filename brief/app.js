@@ -7,7 +7,7 @@ const VAULT_DIR = '../core/brief/vault/';
 const AX = {ai: 'AI', semi: '반도체', cyber: '보안'};
 const WIN = {macro: '거시', policy: '정책', geo: '지정학', energy: '에너지', consumer: '소비', bio: '바이오', china: '중국', eujp: '유럽·일본'};
 const VIEWS = ['front', 'hot', 'brief', 'desk', 'earn', 'etf', 'lens', 'flow', 'chart', 'port'];  // 12/12 14:18·14:50 석스님 단순화: 탭마다 한 쪽, 핫이슈·실적·ETF 탭 독립(계획서 core/council/2026-12-12-brief-simplify/final.md)  // 12/11 17:42 석스님: 자산관리사 추천 포트를 Port 탭으로(잠김 — 장부 API)  // 12/9 석스님 25번: Desk를 Brief 옆으로  // 12/8 19:05 석스님 "멋진 말로 탭하나" — Lens(리포트로 세상을 보는 눈)  // 12/8 구성 개편: Models 탭 → Desk, 12:43 석스님 A안: Wind 탭을 풀어 Brief(풍향계)·Flow(심리·유동성)·Desk(미국 증시 현황)·Chart(산업 풍향계)로
-const boards = () => need('desk.js?v=40').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
+const boards = () => need('desk.js?v=39').then(() => window.BRIEF_BOARDS ? window.BRIEF_BOARDS.load().then(() => window.BRIEF_BOARDS) : null).catch(() => null);
 function validDay(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s + 'T00:00:00Z');
@@ -234,7 +234,7 @@ async function showBrief(date, sub, active) {
   const asof = dayOf(e.asof);
   if (date && !validDay(asof)) { el.innerHTML = failBox('이 판에는 미국 종가 기준일이 없습니다.'); return; }
   try {
-    await need('w1.js?v=11');
+    await need('w1.js?v=10');
     if (!active()) return;
       if (window.BRIEF_W1 && window.BRIEF_W1.brief) { const done = await window.BRIEF_W1.brief(el, date, sub); if (done !== false) return; }
   } catch (err) { console.warn('[브리프] w1 brief', err); }
@@ -265,7 +265,7 @@ async function showBrief(date, sub, active) {
     <h2 class="sec">판단 장부 <small>지난 예측이 맞았나</small></h2>
     ${Y ? `<div class="bf-score">${typeof Y === 'string' ? `<p>${fillNums(Y, N)}</p>` : `${Y.n && Y.hit != null ? `<b class="num">${fmt(Y.hit, 0)} / ${fmt(Y.n, 0)}</b>` : ''}<p>${fillNums(Y.text || '', N)}</p>`}</div>` : `<p class="note">첫 채점은 12/11 마감 예측부터 나온다. 20건이 쌓이기 전에는 비율 대신 건수만 싣는다.</p>`}
     <div id="bf-lock"></div></div>
-    <p class="note bf-foot">${['규칙값', '코드판'].includes(B.by) ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}<b>Brief</b>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표는 <a href="#desk">Desk</a>, 종목은 <a href="#chart">Chart</a>.</p>`;
+    <p class="note bf-foot">${['규칙값', '코드판'].includes(B.by) ? '오늘은 판단이 빠져 숫자 칸만 실었다. ' : B.fallback || B.by === '편집장 대체' ? '오늘 판단은 편집장이 대신 정리했다. ' : ''}<b>Brief</b>는 지금 시장이 어디에 있고 무엇이 바뀌면 생각을 고칠지. 오늘 일어난 일과 그 뜻은 <a href="#front">Front</a>, 심리·유동성 지표는 <a href="#flow">Flow</a>, 종목은 <a href="#chart">Chart</a>.</p>`;
   gloss(el); if (BB) { BB.bind(el); BB.secBind(el); }
   el.querySelectorAll('[data-bs]').forEach(b => b.onclick = () => { if (!date) history.replaceState(null, '', '#brief/' + b.dataset.bs); briefSub(el, b.dataset.bs); });
   briefSub(el, sub || bsub);
@@ -328,7 +328,7 @@ window.windIn = windIn;
 async function showFlow(date, active) {
   const el = $('#v-flow');
   // 12/12 단순화: 심리·유동성 한 쪽(w1.js). 실패하면 옛 화면.
-  try { await need('w1.js?v=11'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
+  try { await need('w1.js?v=10'); if (!active()) return; if (window.BRIEF_W1 && window.BRIEF_W1.flow) { const done = await window.BRIEF_W1.flow(el, date); if (done !== false) return; } } catch (err) { console.warn('[브리프] w1 flow', err); }
   if (!active()) return;
   if (date) { el.innerHTML = failBox('이 판의 심리·유동성 화면을 불러오지 못했습니다.'); return; }
   if (!el.querySelector('#slot-flow')) {
@@ -412,7 +412,7 @@ async function route() {
   pop.classList.remove('on');
   const [v0, a] = location.hash.replace(/^#/, '').split('/');
   // 옛 주소: #models·#model → Desk, #wind → Brief, #desk/etf → ETF 탭, #desk/sector → 실적 탭(12/12 단순화)
-  const v = ['model', 'models', 'flow'].includes(v0) ? 'desk' : v0 === 'wind' ? 'brief' : v0 === 'desk' && a === 'etf' ? 'etf' : v0 === 'desk' && a === 'sector' ? 'earn' : v0;
+  const v = ['model', 'models'].includes(v0) ? 'desk' : v0 === 'wind' ? 'brief' : v0 === 'desk' && a === 'etf' ? 'etf' : v0 === 'desk' && a === 'sector' ? 'earn' : v0;
   const view = VIEWS.includes(v) ? v : 'front';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.v === view));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
