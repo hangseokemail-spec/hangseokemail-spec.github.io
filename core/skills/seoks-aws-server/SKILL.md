@@ -3,6 +3,8 @@ name: "seoks-aws-server"
 description: "석스님 AWS 서버(Lightsail 이름 Ubuntu-2gb, 옛 gugutop-aws, 3.34.169.45)에 앱을 올리거나 https 주소 추가·Caddy·토큰·배포·서버 점검을 할 때 사용. 'AWS에 올려줘', '서버에 배포', 'Caddy 주소 추가', 'seoks.app 주소 붙여줘' 요청."
 ---
 
+- **배포 3중 길(12/20 석스님)**: 1순위 GitHub Actions `.github/workflows/deploy-site.yml`(허브 main 푸시 즉시·10분 살피기) → 2순위 서버 `deploy-site`(25분 넘게 안 나가면, `core/tools/deploy_standby.py`) → 3순위 집 PC(45분). 급하면 `python3 core/tools/deploy_standby.py kick` 한 줄. 새 자동 작업은 1·2·3순위와 넘김 시간을 작업표에 같이 적는다.
+
 # 석스 AWS 서버 올리기·운영 지침
 
 이 계정의 어느 채팅방이든 이 지침만 보고 바로 서버 작업을 할 수 있게 정리한 문서예요. 답과 보고는 한글로, 석스님께는 "선생님"이라고 불러요.

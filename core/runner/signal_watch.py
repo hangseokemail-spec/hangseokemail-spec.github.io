@@ -213,6 +213,23 @@ def token_val(app, rt):
     return n, None
 
 
+def hq_route(hub, apps, now):
+    """hq 편지를 받을 루틴. 계정 A 한도 표시(core/a/LIMIT.json) 중이면 A 신호 수신기 대신 계정 B 실행기(즉시)로 —
+    12/20 석스님 "계정 a가 했던 일도 여기서(계정 B 「계정 A 업무 이어받기」) 해야해.. 제한 걸리기 직전이라".
+    A 수신기는 한도에 걸리면 깨워도 일을 못 하므로 편지가 묵는다. B 루틴 id가 없거나 한도 표시가 꺼졌으면 원래 길."""
+    rt = apps.get('hq') or {}
+    b = apps.get('b') or {}
+    try:
+        import a_handoff
+        on = a_handoff.limit_until(hub, now)
+    except Exception:  # noqa: BLE001
+        on = None
+    if on and b.get('routine_id'):
+        return dict(rt, routine_id=b['routine_id'], token_secret=b.get('token_secret') or 'SIG_TOKEN_b',
+                    name='B 실행기(A 한도 대행)', a_limit=True)
+    return rt
+
+
 # ───────── 부르기 ─────────
 def fire(rid, token, text, timeout=30):
     body = json.dumps({'text': text}, ensure_ascii=False).encode('utf-8')
@@ -240,6 +257,9 @@ def fire_text(rel, f, rt):
              f'할 일(요약): {f.get("할 일", "-")[:300]}',
              f'마감: {f.get("마감", "-")} · 회신: {f.get("회신 받을 곳", "core/signal/hq/inbox/")}',
              '이 편지 파일만 읽고 그 일만 한 뒤, 회신을 회신 받을 곳에 쓰고 끝내세요(허브 core/signal/README.md).']
+    if rt.get('a_limit'):
+        lines.append('[A 한도 대행] 계정 A 한도 중이라 A 신호 수신기 대신 계정 B가 받았다 — core/b/CHANNEL.md 「A 한도 중 hq 편지」 절대로 '
+                     '수신기처럼 처리(claim signal-<파일 이름>, 처리: 줄, inbox/done/으로 git mv). A 예약 고치기는 하지 않고 회신에 "계정 A 몫"으로.')
     return '\n'.join(lines)[:60000]
 
 
@@ -321,7 +341,7 @@ def wake_overdue(hub, state, seen, rows, apps, defaults, now, dry):
             beat('묵은 편지 모두 처리됨', 'done')
             jdump(dict(W, told=None), op)
         return False
-    rt = apps.get('hq') or {}
+    rt = hq_route(hub, apps, now)
     rid, (tname, tval) = rt.get('routine_id'), token_val('hq', rt)
     mine = [r for r in rows if r.get('result') == 'fired' and r.get('routine') == rid]
     last = max((dt.datetime.fromisoformat(r['at']) for r in mine), default=None)
@@ -334,7 +354,8 @@ def wake_overdue(hub, state, seen, rows, apps, defaults, now, dry):
     if dry or not tval:
         say(f'  → {"--dry" if dry else "토큰 없음(" + tname + ")"}: 부르지 않음\n' + batch_text(late))
         return False
-    code, d, _ = fire(rid, tval, batch_text(late))
+    txt = batch_text(late) + ('\n[A 한도 대행] 계정 B가 받음 — core/b/CHANNEL.md 「A 한도 중 hq 편지」 절대로.' if rt.get('a_limit') else '')
+    code, d, _ = fire(rid, tval, txt)
     ok = code == 200
     for rel in late:
         wakes[rel] = {'n': (wakes.get(rel) or {}).get('n', 0) + (1 if ok else 0), 'at': now.isoformat(timespec='seconds')}
@@ -464,7 +485,7 @@ def _run(dry, hub, state):
             rec['status'] = 'next-regular'
             say('  → 즉시가 아님: 부르지 않고 그 앱 다음 정기 실행이 읽음')
         else:
-            rt = apps.get(app)
+            rt = hq_route(hub, apps, now) if app == 'hq' else apps.get(app)
             rid = (rt or {}).get('routine_id')
             if not rid and app == 'b':
                 # B 루틴은 석스님이 만들면 id가 채워진다 — 그 전 일감도 나중에 부를 수 있게 끝냄 처리하지 않고 미룸

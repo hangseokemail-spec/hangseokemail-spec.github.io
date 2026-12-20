@@ -505,8 +505,27 @@
       "result": "seoks-ledger command/b-duet/inbox/ 편지(넘길 때만) + 요약 core/b/results/<날짜>/A한도-duet-check-<시각>.md",
       "todo": [
         "허브 core/a/duet_pulse.json의 at을 본다. 7시간 안이면 '듀엣 A 살아 있음 — 넘김 없음'으로 닫는다(파일이 없어도 닫음).",
-        "7시간 넘게 오래됐으면 듀엣 A도 멈춘 것이다. seoks-ledger(add_repo push)를 붙여 command/a-routines/DUET.md(듀엣 A 몫 목록)와 가장 최근 command/a-routines/WEEK-*.md(이번 주 인계표)를 읽고, command/b-duet/inbox/<날짜>-<시각>-b-duet-A한도-듀엣몫.md 편지를 command/TEMPLATE.md 틀(받는 곳 b-duet·종류 지시·급함 즉시·상태 새편지)로 쓴다. 할 일 = 인계표의 '열린 일'과 DUET.md 몫을 월 20:00까지 듀엣 B가 맡기, 마감 3시간 안 첫 보고. 같은 날 이미 보냈으면 다시 쓰지 않는다.",
+        "7시간 넘게 오래됐으면 듀엣 A도 멈춘 것이다. 12/20부터 b-duet 몫은 계정 B 프로젝트 「계정 A 업무 이어받기」로 넘어갔으므로 b-duet 편지는 쓰지 않는다 — 같은 날 'A한도-duet-share' 일감이 듀엣 A 몫을 처리한다. 결과에 '듀엣 A 멈춤 — duet-share가 맡음' 한 줄.",
         "편지에 보유 종목·비중·키는 쓰지 않는다."
+      ]
+    },
+    {
+      "id": "duet-share",
+      "name": "듀엣 A 몫 대행(3시간 회차) — 듀엣 A가 멈췄을 때만",
+      "at": [
+        "08:37",
+        "11:37",
+        "14:37",
+        "17:37",
+        "20:37",
+        "23:37"
+      ],
+      "model": "work",
+      "result": "seoks-ledger command/b-duet/outbox/20261220-0947-b-duet-A한도-듀엣몫.md 에 회차 한 줄 + 요약 core/b/results/<날짜>/A한도-duet-share-<시각>.md",
+      "todo": [
+        "허브 core/a/duet_pulse.json의 at을 본다. 6시간 안이면 '듀엣 A 살아 있음 — 지켜보기만'으로 닫는다. 파일이 없으면 seoks-ledger command/b-duet/outbox/·허브 커밋 기록에서 듀엣 A의 최근 6시간 흔적(커밋·결과 파일)을 보고, 있으면 같은 말로 닫는다.",
+        "멈췄으면 seoks-ledger(add_repo push)를 붙여 command/a-routines/DUET.md 9줄 중 지난 회차 뒤에 원래 돌았어야 할 몫만 한 번에 처리한다(결과는 원래 자리). 석스님께 알려야 할 것(막힘·석스님 손)만 허브 core/signal/hq/inbox/ 즉시 편지로. 지메일은 지우지 않는다.",
+        "seoks-ledger command/b-duet/outbox/20261220-0947-b-duet-A한도-듀엣몫.md 에 '<시각> 듀엣 A <살아 있음|멈춤> · 처리한 몫 · 막힌 것과 대안' 한 줄을 더한다. 월 20:00이 지나면 하지 않는다."
       ]
     }
   ]

@@ -16,7 +16,7 @@
 
 | 누가 | 언제 | 무엇을 |
 |---|---|---|
-| **지휘 본부(전략실) 채팅** — 주인 | 구조·연락 길·예약·저장소를 바꾼 그 자리 | 같은 커밋에서 그 줄 |
+| **지휘 본부(전략실) 채팅** — 주인(계정 A 한도 중엔 계정 B 「계정 A 업무 이어받기」가 대행) | 구조·연락 길·예약·저장소를 바꾼 그 자리 | 같은 커밋에서 그 줄 |
 | 주문서 실행기·신호 수신기 | 주문·편지를 처리하다 구조가 바뀌었을 때 | 같은 커밋에서 그 줄 |
 | **다른 프로젝트·다른 계정** | 처음 열었을 때, 하는 일·저장소·예약이 바뀌었을 때 | 직접 고치지 않고 스킬 「전략실 연락」으로 등록·변경 편지 → 전략실이 12절 명부와 해당 줄에 반영 |
 | 주문서 실행기 **일요일 21:17 정기** | 매주 | `routes.json`·`handover.json`·`core/projects/`·`jobs.json`·`list_triggers`와 대조해 어긋난 줄을 고치고, 12절 명부에서 2주 넘게 소식 없는 프로젝트에 '잠잠' 표시 |
@@ -72,7 +72,7 @@
 | 판단·글 | 계정 A·B의 claude.ai **예약**(정해진 일)과 **프로젝트 대화**(선생님과 이야기) | REMODEL.md 2절 |
 | 시계·계산 | 아마존 서버 3.34.169.45 — `core/runner/`가 1분마다 허브 `jobs.json`을 읽고 스스로 돎(켜진 작업 약 290개, 토큰 0). 2GB 모드 — 메모리 늘 약 1.4GB(게임 시간 묶음 끔, 게임·Caddy·Nova는 oom -500 보호). 디스크는 지금 쓰는 것만·나머지 드라이브, 목표 60% 아래, disk-watch 매시 | `core/runner/README.md`, `jobs.json`, `core/storage/README.md` |
 | 창고 | 깃허브 = 코드·작은 자료(최근 90일). Actions 실행기·raw 주소는 됨, **Pages 배포만 실패** — 화면은 seoks.app(Cloudflare)으로만 | `core/storage/README.md` |
-| 화면 | Cloudflare **seoks.app** — 서버 `deploy-site`(정시 칸 + 푸시 감시)가 여러 저장소 main을 모아 올림. 지난 주소는 `MOVED`가 넘김(/desk/·/news/·/seoks/·/chart/ → /brief/, /news/seokonomy/ → /seokonomy/, /shelf/ → /radar/). 배포는 wrangler 힙 768MB·실패 드러내기, 묶음에서 허브 안쪽 기록·.py 뺌(`HUB_INTERNAL`) | `core/tools/deploy_cf.py` |
+| 화면 | Cloudflare **seoks.app** — 배포 3중 길(12/20 석스님): 1순위 GitHub Actions `deploy-site.yml`(푸시 즉시·10분 살피기) → 2순위 서버 `deploy-site`(25분 넘게 안 나가면, `core/tools/deploy_standby.py`) → 3순위 집 PC(45분), 꼬리표 `by` actions·server·home, 급하면 `deploy_standby.py kick`. 새 자동 작업도 1·2·3순위와 넘김 시간을 작업표에 같이 적는다. 여러 저장소 main을 모아 올림. 지난 주소는 `MOVED`가 넘김(/desk/·/news/·/seoks/·/chart/ → /brief/, /news/seokonomy/ → /seokonomy/, /shelf/ → /radar/). 배포는 wrangler 힙 768MB·실패 드러내기, 묶음에서 허브 안쪽 기록·.py 뺌(`HUB_INTERNAL`) | `core/tools/deploy_cf.py` |
 | 영구 보관 | 구글 드라이브 `AI/원장 보관/`(원본), `AI/Seoks App/원장/`(사본), 비공개 `seoks-ledger`(원장). 30일 지난 허브 안쪽 기록은 `hub-archive`(일 03:40)가 드라이브 `AI/원장 보관/허브/`로 | storage README 6절 |
 - 계정 B 관리판 `core/b/README.md` — B는 개별 앱(게임 등) 작업실 + 보조 연산(0-2절).
 
@@ -235,7 +235,7 @@
 
 ## 11. 지금 알려진 구멍 (고치면 지운다)
 - 13F 화면 코드 없음(O-guru13f-1, 2/18 전).
-- 깃허브 Pages 배포만 실패 → 화면은 seoks.app(Cloudflare)으로만. 서버 일을 Actions로 옮기지는 않음(서버가 본진).
+- 깃허브 Pages 배포만 실패 → 화면은 seoks.app(Cloudflare)으로만(배포 1순위는 Actions → Cloudflare, 3절 화면 줄).
 - b-duet 바로 깨우기 토큰(`SIG_TOKEN_bduet`)이 그 루틴에서 안 받아짐(401) — 토큰 재확인 필요, 그때까지 3시간 정기.
 - 리포트 수집 장부에 쪽수 칸 없음(feed-reports가 세지 않음).
 - 리포트함에 삼성·미래에셋·NH·한국투자·메리츠 해외 리포트가 거의 없음 — 받는 길 넓히기 필요.
@@ -244,7 +244,8 @@
 ## 12. 프로젝트 명부 — 이 계정·다른 계정 모두 (등록은 스킬 「전략실 연락」)
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) |
 |---|---|---|---|---|
-| Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 | 허브 외 다수 | — |
+| Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — `core/a/LIMIT.json` 한도 중에는 a-takeover가 대행 | 허브 외 다수 | — |
+| 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). A 한도 중 전략실 대행 — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
 | 연합 작전 중계 (union) | A·B 공용(duet 채널 「연합-에이전트-모임」) | 연합 모임 장부 ↔ 텔레그램 방(4절) | 허브 `core/notify/union_relay.py` / 서버 union-relay·union-listen | `core/signal/duet/inbox/` |
 | 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리) | 매일 아침 글로벌 리서치 한 장(석스님 전용) | 비공개 seoks-ledger `research/` / trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 |
 | Seok's Paper 편집국 (paper) | A | 예비 창구(X 수집 갈래) | news-data·news | `core/signal/paper/inbox/` |

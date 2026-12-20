@@ -51,6 +51,7 @@ description: "석스님이 링크(주소)를 주면 seoks.app 홈페이지(옛 �
 - `git pull --rebase` → 커밋(CLAUDE.md의 커밋 신원) → `git -c push.negotiate=true push origin HEAD:main`.
 
 ## 7. seoks.app 배포 (서버가 한다)
+- **배포 3중 길(12/20 석스님)**: 1순위 GitHub Actions `.github/workflows/deploy-site.yml`(허브 main 푸시 즉시·10분 살피기) → 2순위 서버 `deploy-site`(25분 넘게 안 나가면, `core/tools/deploy_standby.py`) → 3순위 집 PC(45분). 급하면 `python3 core/tools/deploy_standby.py kick` 한 줄. 새 자동 작업은 1·2·3순위와 넘김 시간을 작업표에 같이 적는다.
 - 허브에 푸시하면 서버 작업 `deploy-site`(`core/runner/jobs.json`)가 변경을 알아채 보통 몇 분 안에 배포한다(배포 사이 5분 간격, 하루 상한 있음). 5분이 지나도 안 보이면 `core/runner/kick/deploy-site.txt` 내용을 지금 시각 한 줄로 바꿔 푸시한다(`core/runner/kick/README.md`).
 - 작업 공간에서 `core/tools/deploy_cf.py`를 직접 돌리는 것은 서버가 멈췄을 때만 쓰는 비상 길이다. 그 파일의 `SUBSITES`·`EXTRA`에 적힌 저장소를 모두 받아 `--dry`로 '빠진 저장소 없음'을 확인한 뒤에만 올린다(하나라도 빠진 채 올리면 그 주소가 사라진다). 열쇠(seoks-ledger `secrets/cloudflare.env`)는 어디에도 출력·커밋하지 않는다.
 - 확인: `https://seoks.app/projects.json`에 새 id, `hub.js?v=새꼬리표`에 새 SVG, 그 탭 화면(`https://seoks.app/<탭주소>/`) 한 장. 반영될 때까지 1분 간격으로 몇 번만 다시 본다.
