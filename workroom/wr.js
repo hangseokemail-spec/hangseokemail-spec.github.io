@@ -944,10 +944,25 @@ function syncGoals(force) {
     t.title = g ? '목표: ' + g.text : ''; }
   // 12/20 석스님 "마무리된 건 사라지고 지금 하고 있는 일이 목표로 … 각자 목표 표식": 윗줄에는 지금 화면에서 그 표식을 단 친구가 있는 목표만(끝난 것·프로젝트 칸에만 남은 것은 뺌)
   const liveG = new Set(Object.entries(BOARD.of).filter(([id, g]) => g && chars[id] && !chars[id].el.hidden).map(([, g]) => g.id));
-  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.filter(g => !g.fin && liveG.has(g.id)).map(g => `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(g.text + (g.fin ? ' — 방금 끝남, 곧 사라집니다' : ` — 지금 ${g.n}건 하는 중: ${g.t}`))}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(g.text)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
+  // 12/20 석스님 "동료일 나눔 이거 이상해.. 동료의 무슨일인지를 알아야지": show:"who" 목표는 뭉뚱그린 이름 대신 '누가: 무슨 일'을 칩에 바로 적는다
+  const short = t => { t = String(t || '').replace(/^\[[^\]]*\]\s*/, '').replace(/\s+/g, ' ').trim(); return t.length > 18 ? t.slice(0, 17) + '…' : t; };
+  const whoOf = g => Object.entries(BOARD.of).filter(([id, x]) => x && x.id === g.id && chars[id] && !chars[id].el.hidden).map(([id]) => ({ nm: chars[id].el.querySelector('.tag').textContent.replace(/^[^가-힣A-Za-z0-9]+/, ''), t: short(chars[id].st?.task) }));
+  const one = x => x.t ? `${x.nm}: ${x.t}` : x.nm;
+  const label = g => { const src0 = (src || []).find(x => x.id === g.id), w = whoOf(g);
+    if (!src0 || src0.show !== 'who') return { b: g.text, tip: g.text + ' — ' + (w.length ? w.map(one).join(' / ') : `지금 ${g.n}건 하는 중: ${g.t}`) };
+    if (!w.length) return { b: g.text, tip: g.text };
+    return { b: one(w[0]) + (w.length > 1 ? ` 외 ${w.length - 1}` : ''), tip: (src0.tip || g.text) + ' — ' + w.map(one).join(' / ') }; };
+  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.filter(g => !g.fin && liveG.has(g.id)).map(g => { const L = label(g); return `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(L.tip)}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(L.b)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`; }).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
   if (force || h !== syncGoals.h) { syncGoals.h = h; $('#tabs').innerHTML = h; }
 }
 setInterval(syncGoals, 1500);
+// 목표 칸을 누르면(아이패드는 마우스 올림이 없음) 그 목표를 누가 무슨 일로 하는지 칸 아래에 펼쳐 보임
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.goal'); let P = $('#gpop');
+  if (!c) { if (P) P.hidden = true; return; }
+  if (!P) { P = el('div', 'gpop'); P.id = 'gpop'; document.body.append(P); }
+  const [head, rest = ''] = (c.title || '').split(' — '), r = c.getBoundingClientRect();
+  P.innerHTML = `<b>${esc(head)}</b>` + rest.split(' / ').filter(Boolean).map(x => `<div>${esc(x)}</div>`).join('');
+  Object.assign(P.style, { left: Math.min(innerWidth - 330, r.left) + 'px', top: r.bottom + 6 + 'px' }); P.hidden = false; }, true);
 async function loadGoals() { try { const r = await fetch('goals.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { GOALS = (await r.json()).goals || []; syncGoals(); } } catch (e) { /* 다음에 */ } }
 function renderTabs() {
   tab = 'all'; syncGoals(true);   // 12/19 석스님 — 맨 윗줄은 '지금 목표'만(동시 진행·일하는 수는 오른쪽 숫자 카드에 있음)
@@ -1543,10 +1558,17 @@ function paintLawn() {   // 마당 잔디: 겨울엔 누런 들잔디, 봄에 �
   const [c, a] = GARDEN.lawn(LIT.ms), k = a * (1 - Math.min(1, NOWX.white * 1.5)); if (k < .01) return;
   g.fillStyle = rgba(c, k); g.fillRect(0, 0, MW, MH); g.clearRect(128, Yp(168, HE.m.wallHeight), 1024 - 128, 673 - Yp(168, HE.m.wallHeight)); g.clearRect(388, Yp(696, 20), 376, Yp(780) - Yp(696, 20));   // 집·발코니는 그대로
 }
+/* 12/20 석스님 "꽃이 너무 구려.. 정말 진짜 꽃을 모델로 해서 실물같이" · "실제 마당 정원에 심는 꽃들 화초 들을 기준으로 사진 같은 실사" · "겨울에도 꽃피는 애들 … 군데군데 … 눈 오면 그 위에 눈이 덮힌 모습"
+   → 코드로 그리던 네모 화단(garden.js)을 빼고, 같은 화단 자리에 철마다 다른 실사 마당 그림(img/house1/season/<철>.webp, 집 안은 그대로)을 날짜(KST)로 바꿔 깐다. 눈은 같은 화단에 눈이 덮인 whole-snow.webp를 쌓인 만큼 겹침(paintShade) */
+const SEASONS = [['late', '02-01'], ['spring', '03-26'], ['early', '05-11'], ['summer', '06-26'], ['autumn', '09-16'], ['winter', '11-21']], SEAV = 1;
+const seasonOf = ms => { const d = new Date(ms + 9 * 3600e3).toISOString().slice(5, 10); let k = 'winter'; for (const [s, from] of SEASONS) if (d >= from) k = s; return k; };
+let SEAK = '';
+function paintSeason(ms) { const k = seasonOf(ms); if (k === SEAK) return; SEAK = k; const u = `img/house1/season/${k}.webp?v=${SEAV}`, im = new Image();
+  im.onload = () => { if (SEAK !== k) return; const G = $('#ground'); if (G) G.style.backgroundImage = `url(${u})`; map.dataset.season = k; }; im.src = u; }   // 다 받은 뒤 바꿔 깜빡임 없음, 못 받으면 whole.webp 그대로
 function paintShade(sun, mo, wx) {   // 집 외벽·나무 높이를 해(밤엔 달) 방위·고도로 눕힌 그림자 — 마당에만. 길이 = 높이/tan(고도)
   const g = layer('shade'); g.clearRect(0, 0, MW, MH);
   const ms = LIT.ms; gardenState(ms); const TR = HE.m.trees.concat(GST ? GARDEN.casters(GST) : []), isN = HE.night(ms), b = sun.el > 0 ? sun : isN && mo.el > 0 ? mo : null, m = HE.m, HS = [128, Yp(168, m.wallHeight), 1024, 673];
-  if (NOWX.white > .02) { if (!SNOW) { SNOW = new Image(); SNOW.onload = () => paintSky(); SNOW.src = 'img/house1/whole-snow.webp'; }   // 눈 덮인 마당 실사(집 안은 투명) — 쌓인 만큼 진하게, 눈 올 때만 받음
+  if (NOWX.white > .02) { if (!SNOW) { SNOW = new Image(); SNOW.onload = () => paintSky(); SNOW.src = 'img/house1/whole-snow.webp?v=2'; }   // 눈 덮인 마당 실사(집 안은 투명) — 쌓인 만큼 진하게, 눈 올 때만 받음
     if (SNOW.complete && SNOW.naturalWidth) { g.globalAlpha = Math.min(1, .25 + NOWX.white * 1.1); g.drawImage(SNOW, 0, 64.8, 1152, 734.4); g.globalAlpha = 1; } }
   else if (wx === 'rain') { g.fillStyle = `rgba(26,36,46,${(.14 + .16 * NOWX.pow).toFixed(2)})`; g.fillRect(0, 0, MW, MH); g.clearRect(HS[0], HS[1], HS[2] - HS[0], HS[3] - HS[1]); }   // 비 오면 젖은 색
   if (!b) return;
@@ -1626,7 +1648,7 @@ function paintSun(now, wx) {
   m.style.setProperty('--sha', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(0) + 'deg');
   m.style.setProperty('--shw', (18 + len).toFixed(0) + 'px');
   m.style.setProperty('--sho', src.el <= 0 ? '0' : nightL ? (0.10 + 0.22 * M).toFixed(2) : (0.55 * overRidge(sun) * cloud).toFixed(2));
-  if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear', gain: overRidge(nightL || ev <= 0 ? mo : sun) * DL.D, dl: DL }; for (const k of ['lawn', 'shade', 'ov', 'pool', 'beam']) layer(k); paintLawn(); paintShade(onMap(sun), onMap(mo), wx); paintPool(); paintGarden(); }
+  if (HE) { LIT = { Lt, ms: now.getTime(), wx: wx || 'clear', gain: overRidge(nightL || ev <= 0 ? mo : sun) * DL.D, dl: DL }; for (const k of ['lawn', 'shade', 'ov', 'pool', 'beam']) layer(k); paintLawn(); paintShade(onMap(sun), onMap(mo), wx); paintPool(); paintGarden(); paintSeason(LIT.ms); }
   paintScene(sun, mo, M, wx, Lt, now.getTime());
   B.title = `원주 해 — 방위 ${az.toFixed(0)}°, 높이 ${ev.toFixed(0)}° · 달 — 방위 ${mo.az.toFixed(0)}°, 높이 ${mo.el.toFixed(0)}°, 밝은 쪽 ${Math.round(mo.f * 100)}%`;
   return mo;

@@ -524,3 +524,9 @@ button,input,select{font:inherit;color:inherit}
 .mapbox:not(.ph-night) .ch:not(.litch) .sp{filter:brightness(var(--chB,1))}
 .goal.fin{border-color:#9fd8b8;background:#eefaf2;opacity:.85}
 .goals .goal{min-width:30px;flex:0 1 auto;overflow:hidden}.goals .goal i{flex:none}.goals .goal b{font-weight:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goals .goal s{flex:none}   /* 목표가 많아도 도형은 늘 보이고 글만 줄어듦 */
+
+/* 12/20 목표 칸 눌러 펼침 — 누가 무슨 일 */
+.gpop{position:fixed;z-index:60;max-width:320px;background:#fffaf3;border:1.5px solid var(--line);border-radius:12px;box-shadow:0 6px 18px rgba(60,40,20,.18);padding:8px 12px;font-size:12.5px;line-height:1.45;word-break:keep-all}
+.gpop b{display:block;font-size:12px;color:var(--acc);margin-bottom:3px}
+.gpop[hidden]{display:none}
+.goal{cursor:pointer}
