@@ -377,10 +377,14 @@ def beat(L, body, ip=''):
                                          'at': now.isoformat(timespec='seconds'), 'ttl_h': 2}.items() if v})
     if ph == 'order':
         return {'ok': True, 'who': who, 'oid': oid, 'project': proj or None, 'at': now.isoformat(timespec='seconds')}
+    # 오래된 것 정리 — 12/20 보고길 점검: 예전엔 최근 80개만 남겨 신호 수신기 세션(세션마다 파일 하나)이 몰리면
+    # 하루치 예약 보고가 13시간 만에 밀려 지워졌다(24시간 화면·오늘 수·감사가 비던 원인). 26시간 안은 남기고 400개 넘을 때만 자른다.
     names = sorted(glob.glob(os.path.join(d, 'beat-*.json')), key=os.path.getmtime)
-    for f in names[:-80]:   # 오래된 것 정리
+    cut = now.timestamp() - 26 * 3600
+    for i, f in enumerate(names):
         try:
-            os.remove(f)
+            if os.path.getmtime(f) < cut or i < len(names) - 400:
+                os.remove(f)
         except OSError:
             pass
     state = 'meet' if kind == 'meet' and ph in ('start', 'doing') else BEAT_PH[ph]   # 회의는 회의 상태로
@@ -407,6 +411,13 @@ def beat(L, body, ip=''):
                 except OSError:
                     pass
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
+    try:   # 12/20 보고길 점검: 덮어쓰지 않는 하루 기록(감사용 — 누가 언제 무엇을 보냈나), 7일 남김
+        with open(os.path.join(d, 'log-%s.jsonl' % now.strftime('%Y%m%d')), 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps({k: rec.get(k) for k in ('at', 'who', 'step', 'project', 'task', 'sid', 'model', 'asker')}, ensure_ascii=False) + '\n')
+        for f in sorted(glob.glob(os.path.join(d, 'log-*.jsonl')))[:-7]:
+            os.remove(f)
+    except OSError:
+        pass
     return {'ok': True, 'who': who, 'project': proj or None, 'at': rec['at'], **({'oid': oid} if oid else {})}
 
 
