@@ -217,11 +217,14 @@ class Pool:
 
     def beta(self, t, n=252):
         s, m = self.px(t), self.px('SPY')
-        ks = [k for k in sorted(s) if k in m and k <= self.w1 and price(s[k]) and price(m[k])][-(n + 1):]
+        ks = [k for k in sorted(s) if k in m and k <= self.w1][-(n + 1):]
         if len(ks) < 60:
             return None
-        rp = [s[ks[i]] / s[ks[i - 1]] - 1 for i in range(1, len(ks))]
-        rm = [m[ks[i]] / m[ks[i - 1]] - 1 for i in range(1, len(ks))]
+        two = [(a, b) for a, b in zip(ks, ks[1:]) if all(price(x[k]) for x in (s, m) for k in (a, b))]   # 잘못된 가격의 앞뒤 날을 붙여 이틀 수익률로 만들지 않음
+        if len(two) < 59:
+            return None
+        rp = [s[b] / s[a] - 1 for a, b in two]
+        rm = [m[b] / m[a] - 1 for a, b in two]
         mp, mm = sum(rp) / len(rp), sum(rm) / len(rm)
         vr = sum((b - mm) ** 2 for b in rm)
         return round(sum((a - mp) * (b - mm) for a, b in zip(rp, rm)) / vr, 2) if vr else None
@@ -663,9 +666,10 @@ def collect(L, hub, key):
         src, rid = (a.get('paths') or {}).get(who) or '', (a.get('ids') or {}).get(who) or ''
         if os.path.exists(p):
             o = B.load(p, {}) or {}
-            if not src or o.get('src') == src:
+            still = any(c and os.path.exists(os.path.join(hub if src.startswith('core/') else L, c)) for c in (src, src.replace('.json', '.md')))
+            if not src or o.get('src') == src and not still:   # 원본이 남아 있으면 늘 원본으로 다시 판정, 다시 물어 번호가 바뀌었으면 앞 의견은 안 씀
                 got[who] = o
-                continue   # 다시 물어 번호가 바뀌었으면 앞 요청의 의견은 쓰지 않고 새로 모음
+                continue
         base = hub if src.startswith('core/') else L
         raw = None
         for cand in (src, src.replace('.json', '.md')):
@@ -678,7 +682,7 @@ def collect(L, hub, key):
         for box in ('result', 'data'):   # 일감 통로는 result, 협의체 통로(council.py)는 data 안에 답을 담음 — data를 안 열어 제미나이·아스트라가 늘 '불참'이 되던 것 고침(12/20)
             if isinstance(j, dict) and box in j and not j.get('ports'):
                 j = _parse(j[box]) or j
-        rec = {'who': who, 'name': name, 'role': role, **({'arrived': at.isoformat(timespec='minutes')} if at else {})}
+        rec = {'who': who, 'name': name, 'role': role, 'arrived': at.isoformat(timespec='minutes') if at else ('시각 모름' if raw else None)}
         if other:
             rec.update(state='불참', why='다른 요청의 결과', src=src)
         elif j and j.get('ports') and at and end and at > end:
@@ -741,16 +745,18 @@ def decision_errors(dec, cur):
     """결정 파일의 어긋난 곳 — 하나라도 있으면 반영·알림·공개를 모두 멈춘다(대체 구성을 만들지 않음). cur {포트: ports_of 칸}."""
     bad, rows = [], dec.get('ports') if isinstance(dec, dict) else None
     rows = [x for x in rows if isinstance(x, dict)] if isinstance(rows, list) else []
-    names = [x.get('port') for x in rows]
+    names = [x.get('port') if isinstance(x.get('port'), str) else None for x in rows]
     for k in PORTS:
         if names.count(k) != 1:
             bad.append(f'{k} 포트 결정이 {names.count(k)}번')
-    bad += [f'모르는 포트 이름 {k}' for k in names if k not in PORTS]
+    odd = [i + 1 for i, k in enumerate(names) if k not in PORTS]
+    if odd:   # 원문은 쓰지 않음 — 공개 허브 편지에 종목·비중이 섞여 나가지 않게
+        bad.append('모르는 포트 이름 — 결정 ' + '·'.join(map(str, odd)) + '번째 칸')
     for x in rows:
         k, st = x.get('port'), x.get('stance')
-        if k not in PORTS:
+        if not isinstance(k, str) or k not in PORTS:
             continue
-        if st not in STANCE:
+        if not isinstance(st, str) or st not in STANCE:
             bad.append(f'{k}: 결정 값이 유지·비중·교체가 아님')
             continue
         if st == '유지':
@@ -769,12 +775,20 @@ def decision_errors(dec, cur):
         if abs(sum(w.values()) - 100) > 0.5:
             bad.append(f'{k}: 비중 합이 100이 아님')
         before = {h['ticker'] for h in cur[k]['holdings'] if num(h.get('weight'))}
-        out, inn = ({o.get('ticker') for o in x.get(f) or [] if isinstance(o, dict)} for f in ('out', 'in'))
+        lists = [x.get(f) or [] for f in ('out', 'in')]
+        if not all(isinstance(v, list) and all(isinstance(o, dict) and isinstance(o.get('ticker'), str) and o['ticker'] for o in v) for v in lists):
+            bad.append(f'{k}: 넣고 빼는 목록의 모양이 다름')
+            continue
+        out, inn = ({o['ticker'] for o in v} for v in lists)
         if out != before - after:
             bad.append(f'{k}: 빼는 목록과 새 비중이 어긋남')
         if inn != after - before:
             bad.append(f'{k}: 넣는 목록과 새 비중이 어긋남')
     return bad
+
+
+def dec_sha(dec):
+    return hashlib.sha256(json.dumps(dec, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def hold_letter(hub, key, bad, t):
@@ -852,6 +866,7 @@ def apply(L, hub, key, t=None, dry=False, dec=None):
             "- 지킬 것: 이 일감·결과 편지에 티커·비중을 쓰지 않는다. 정본 core/wealth/JUDGE.md 14·15·16절.\n")
     if dry:
         return {'plan': plan, 'task': body}
+    plan['dec_sha'] = dec_sha(dec)
     B.write(os.path.join(d, 'plan.json'), plan, mode=0o644)
     try:   # 12/18 05:08 석스님 — 새 기업·ETF 추천은 텔레그램에 본문 그대로(무엇을·왜·비중·빼는 것·깨지는 조건)
         import tg_forms as TF
@@ -914,7 +929,12 @@ def tick(L, hub, t=None, dry=False):
             did.append(('apply', key))
         if os.path.exists(os.path.join(d, 'decision.json')) and any(os.path.exists(os.path.join(d, f)) for f in ('plan.json', 'applied.json')) and not dry:   # 어긋난 결정은 공개 줄도 안 냄
             pub = B.load(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json'), {}) or {}
-            if not any(w.get('week') == key for w in pub.get('weeks') or []):
+            want = (B.load(os.path.join(d, 'plan.json'), {}) or {}).get('dec_sha')   # 검사를 지난 그 결정만 공개
+            if any(w.get('week') == key for w in pub.get('weeks') or []):
+                pass
+            elif want and want != dec_sha(B.load(os.path.join(d, 'decision.json'), {})):
+                hold_letter(hub, key, ['반영 계획을 만든 뒤 결정 파일이 바뀜 — 공개 줄을 내지 않음(계획 파일을 지우면 새 결정으로 다시 함)'], t)
+            else:
                 publish(L, hub, key, t)
                 did.append(('publish', key))
     print('협의체 tick:', ', '.join(f'{a} {k}' for a, k in did) or '할 일 없음')
@@ -1033,8 +1053,11 @@ def selftest_guards():
         return decision_errors(d, cur)
     w = lambda v: (lambda p: p[3].update(weights=v))   # noqa: E731
     for f in (lambda p: p.pop(0), lambda p: p.append(dict(p[0])), lambda p: p[0].update(port='없는포트'), lambda p: p[0].update(stance='보류'), w({}), w({'AA': '55', 'CC': 45}),
-              w({'AA': float('nan'), 'CC': 45}), w({'AA': -5, 'CC': 105}), w({'AA': 55, 'CC': 30}), w({'AA': 100}), lambda p: p[3].update(out=[]), lambda p: p[3].update({'in': []})):
+              w({'AA': float('nan'), 'CC': 45}), w({'AA': -5, 'CC': 105}), w({'AA': 55, 'CC': 30}), w({'AA': 100}), lambda p: p[3].update(out=3), lambda p: p[3].update(out=[{'ticker': ['BB']}]), lambda p: p[3].update(stance=['교체']), lambda p: p[0].update(port={'x': 1}), lambda p: p[3].update(out=[]), lambda p: p[3].update({'in': []})):
         assert bad(f), '어긋난 결정을 잡음'
+    leak = copy.deepcopy(ok)
+    leak['ports'][0]['port'] = {'ZZSECRET': 12.3}
+    assert 'ZZSECRET' not in ' '.join(decision_errors(leak, cur)), '편지에 원문이 안 섞임'
     assert decision_errors({}, cur) and decision_errors({'ports': None}, cur)
     wj(hub, 'core/wealth/ports/picks.json', {'j': {'model_ports': [{'direction': k, 'holdings': cur[k]['holdings']} for k in PORTS]}})
     T = dt.datetime(2026, 12, 19, 12, 0, tzinfo=B.KST)
@@ -1045,6 +1068,12 @@ def selftest_guards():
     hq, d = os.path.join(hub, 'core', 'signal', 'hq', 'inbox'), os.path.join(L, 'wealth', 'ports', 'council', K)
     assert len(os.listdir(hq)) == 1 and not os.path.exists(os.path.join(d, 'plan.json')) and not os.path.exists(os.path.join(L, 'wealth', 'alerts.jsonl')) \
         and not os.path.exists(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json')) and not os.path.isdir(os.path.join(hub, 'core', 'b', 'inbox')), '어긋나면 편지 한 장뿐'
+    wj(L, f'wealth/ports/council/{K}/plan.json', {'dec_sha': dec_sha(ok)})
+    tick(L, hub, T)
+    assert len(os.listdir(hq)) == 2 and not os.path.exists(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json')), '계획 뒤 바뀐 결정은 공개 안 함'
+    wj(L, f'wealth/ports/council/{K}/decision.json', ok)
+    tick(L, hub, T)
+    assert os.path.exists(os.path.join(hub, 'core', 'wealth', 'ports', 'council.json'))
     # F8·F10 — 0·NaN 가격, 빠진 거래일, 0이 된 추정치
     P = Pool.__new__(Pool)
     P.w0, P.w1, P.Y = '2026-12-14', '2026-12-18', {'AA': {'eps_trend': {'+1y': {'current': 0, '30daysAgo': 2}}}, 'BB': {'eps_trend': {'+1y': {'current': 1, '30daysAgo': 0}}}}

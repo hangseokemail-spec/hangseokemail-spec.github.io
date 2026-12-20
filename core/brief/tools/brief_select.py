@@ -188,16 +188,20 @@ def _load(p, default=None):
         return default
 
 
-def input_state(p):
-    """소화 카드 파일 상태 → {path, state: ok|empty|missing|broken, cards}. 없음·깨짐을 '카드 0장'과 가름(12/20 점검 F9)."""
-    name, d = os.path.basename(p), None
-    if not os.path.exists(p):
-        return {'path': name, 'state': 'missing', 'cards': 0}
-    d = _load(p)
-    if not (isinstance(d, list) or isinstance(d, dict) and isinstance(d.get('cards'), list)):
-        return {'path': name, 'state': 'broken', 'cards': 0}
-    n = len(_cards(d))
-    return {'path': name, 'state': 'ok' if n else 'empty', 'cards': n}
+def read_input(p):
+    """소화 카드 파일을 한 번만 읽어 (카드 목록, {path, state: ok|empty|missing|broken, cards}) — 없음·깨짐을 '카드 0장'과 가름(12/20 점검 F9)."""
+    st, cs = 'broken', []
+    try:
+        with open(p, encoding='utf-8') as f:
+            d = json.load(f)
+        if isinstance(d, list) or isinstance(d, dict) and isinstance(d.get('cards'), list):
+            cs = _cards(d)
+            st = 'ok' if cs else 'empty'
+    except FileNotFoundError:
+        st = 'missing'
+    except (OSError, ValueError):
+        pass
+    return cs, {'path': os.path.basename(p), 'state': st, 'cards': len(cs)}
 
 
 def day_cards(root, date, kinds=('am',)):
@@ -478,9 +482,6 @@ def _new_on(date):
     return _MODE[0] == 'new' or (_MODE[0] == 'auto' and imp_weights.applies('brief', date))
 
 
-_FILL_OF = {}   # 판 날짜 → 그 판 선정에 쓴 I 중앙값 — 얼림(freeze)이 같은 점수를 적게
-
-
 def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='auto', _inner=False, _fill=None):
     """→ {ed, items[7~12], min_off, off_n, fixes[], week_windows, shadow}
     mode: auto(날짜대로 — 12/15 판부터 새 순서) · old · blend · new. 그림자는 같은 구성 제약으로 old·blend·new를 각각 한 번 더 뽑아 비교."""
@@ -495,8 +496,6 @@ def slate(cards, date, need_off=None, recent=None, ledger_threads=None, mode='au
 def _slate(cards, date, need_off, recent, ledger_threads, _inner, _fill=None):
     _ED[0] = date
     _FILL[0] = imp_weights.fill_of(cards) if _fill is None else _fill   # 그날(오늘 소화 카드) 계산된 I 중앙값 — 검수 1. 그림자는 지면과 같은 값(_fill)
-    if not _inner:
-        _FILL_OF[date] = _FILL[0]
     need_off = min_off(date) if need_off is None else need_off
     ask_cards, asks = load_asks(date)
     if asks:   # 소화 장부로도 들어온 지정 카드는 일반 후보에서 뺀다 — 그림자(옛·새 순서)에 섞이지 않고, 늘 asks 파일의 최신 카드로 한 번만
@@ -613,7 +612,8 @@ def _slate(cards, date, need_off, recent, ledger_threads, _inner, _fill=None):
     sh = None if _inner else shadows(cards, uniq, pick, date, need_off, recent, ledger_threads)
     if sh is not None:
         sh['asks'] = [a['card'] for a in asks]   # 지정 꼭지 — 지표 M1~M4 'new'에서 뺌(12/11 검수 5)
-    return {'ed': date, 'asks': [a['card'] for a in asks],
+    return {'ed': date, 'rank_ctx': {'mode': _MODE[0], 'fill': _FILL[0]},   # 순위 점수를 낸 문맥 — 얼림(freeze)이 같은 값을 적게
+            'asks': [a['card'] for a in asks],
             'index_watch': [{k: g[k] for k in ('index', 'tier', 'kinds', 'n', 'tickers', 'rep')} for g in ixg],   # 그 판 범위(36시간 ∪ 직전 잠금 이후 미처리) 지수 변경 — 반드시 싣기
             'index_ids': sorted({i for g in ixg for i in (g.get('ids') or []) if i}),   # 선정 때 본 발표 식별자 — 06:20·07:40 뒤 index_diff.py diff가 차집합(결정 8번)
             'index_ids_at': dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes'),
@@ -647,12 +647,12 @@ def freeze(date, cards, recent, out, root=None, rehearsal=False, inputs=(), vaul
     보유·비중은 FREEZE_KEYS 화이트리스트로 아예 고르지 않는다. → 쓴 경로 또는 None(적용일 전)."""
     if not edrules.get('slate_freeze', date, False):
         return None
-    keep = _ED[0], _FILL[0]
-    _ED[0], _FILL[0] = date, _FILL_OF.get(date, _FILL[0])   # 선정 때와 같은 문맥으로 점수를 적음
+    keep, cx = (_ED[0], _FILL[0], _MODE[0]), out.get('rank_ctx') or {}
+    _ED[0], _FILL[0], _MODE[0] = date, cx.get('fill', _FILL[0]), cx.get('mode') or _MODE[0]   # 선정 때와 같은 문맥으로 점수를 적음
     try:
         return _freeze(date, cards, recent, out, root, rehearsal, inputs, vault)
     finally:
-        _ED[0], _FILL[0] = keep
+        _ED[0], _FILL[0], _MODE[0] = keep
 
 
 def _freeze(date, cards, recent, out, root, rehearsal, inputs, vault):
@@ -1449,14 +1449,19 @@ def _selftest():
     fz = json.load(open(freeze(D, cs, [], sh, vault=tempfile.mkdtemp())))
     got = {x['card']: x['rank_score'] for x in sh['items'] if x.get('card')}
     assert all(got[x['event_id']] == x['rank_score'] for x in fz['cands'] if x['event_id'] in got and x['event_id'] not in ('cl:600', 'cl:603'))
+    for md in ('old', 'blend', 'new'):   # 다른 모드로 뽑은 판도 그 모드 점수로 얼림, 사이에 같은 날 다른 판을 뽑아도
+        o_ = slate(cs, D, mode=md)
+        slate(cs[:5], D)
+        fz = {x['event_id']: x['rank_score'] for x in json.load(open(freeze(D, cs, [], o_, vault=tempfile.mkdtemp())))['cands']}
+        assert all(fz[x['card']] == x['rank_score'] for x in o_['items'] if x.get('card') in fz and x['card'] not in ('cl:600', 'cl:603')), md
     os.remove(os.path.join(ASKS, f'{D}.json'))
     # F9 — 파일 없음·깨짐·정상 빈 목록·정상
     for body, st, good in ((None, 'missing', False), ('{"cards": [', 'broken', False), ('{"x": 1}', 'broken', False), ('{"cards": []}', 'empty', True), (json.dumps({'cards': [card(1, 50, ['ai'])]}), 'ok', True)):
         fp = os.path.join(ASKS, 'am.json')
         if body is not None:
             open(fp, 'w').write(body)
-        x = input_state(fp)
-        doc = slate(_cards(_load(fp)), D)
+        got_c, x = read_input(fp)
+        doc = slate(got_c, D)
         doc['input_status'] = {'files': [x]}
         assert x['state'] == st and check(doc, None, D)[0] is good, (st, check(doc, None, D))
         if body is not None:
@@ -1511,8 +1516,9 @@ def main():
             fresh = wait_imp(root, a.date)   # 카드·장부를 읽기 전에 — 기다리며 당긴 새 am.json을 읽는다. 결과는 imp_status에 남김(Astra 검토 ⑤)
         ins = []
         for pth in a.cards or [_reh if _rh else os.path.join(root, 'digest', 'day', a.date, 'am.json')]:
-            cards += _cards(_load(pth))
-            ins.append(input_state(pth))
+            cs, ist = read_input(pth)
+            cards += cs
+            ins.append(ist)
         led = _load(os.path.join(root, 'digest', 'threads', 'ledger.json'), {})
         recent = [c for c in recent_cards(root, a.date) if c not in cards]
         if not _rh:
