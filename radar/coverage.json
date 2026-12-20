@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T03:08+09:00",
+ "at": "2026-12-21T03:38+09:00",
  "companies": {
   "AAPL": {
    "ok": true
@@ -826,7 +826,7 @@
     "inv_yoy",
     "op_margin"
    ],
-   "src": "SEC XBRL(코드 카드)",
+   "src": "SEC XBRL",
    "yf": true,
    "reason": ""
   },
