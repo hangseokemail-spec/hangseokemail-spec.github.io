@@ -187,3 +187,4 @@
 {"rel": "core/b/inbox/20261220-1737-A한도-duet-share.md", "at": "2026-12-20T17:43:30+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-1741-A한도-vooy-send.md", "at": "2026-12-20T17:48:22+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-2117-A한도-order-exec.md", "at": "2026-12-20T21:23:03+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-2141-A한도-gmail-daily.md", "at": "2026-12-20T21:45:56+09:00", "app": "b", "status": "fired", "http": 200}
