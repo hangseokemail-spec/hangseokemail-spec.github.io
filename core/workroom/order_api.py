@@ -438,6 +438,17 @@ def beat(L, body, ip=''):
                     os.remove(f)
                 except OSError:
                     pass
+    else:   # 12/20 음악 스레드 보고가 같은 프로젝트 이름의 다른 스레드 보고에 덮임 — sid가 없으면 일 종류(방)마다 따로 한 줄
+        base = slug[:16].strip('-')
+        slug = (base + '-k' + (kind if kind in ('media', 'art', 'school', 'research', 'meet', 'post', 'write', 'archive') else 'code')).strip('-')
+        if ph == 'done' and not os.path.exists(os.path.join(d, 'beat-%s-%s.json' % (who, slug))):   # 끝 줄의 종류 짐작이 시작 줄과 다르면 그 프로젝트의 열린 줄 중 가장 새 것을 닫음
+            op = []
+            for f in glob.glob(os.path.join(d, 'beat-%s-%s-k*.json' % (who, base))):
+                if (_load(f, None) or {}).get('step') != 'done':
+                    op.append(f)
+            if op:
+                slug = os.path.basename(max(op, key=os.path.getmtime))[len('beat-%s-' % who):-5]
+    rec['slot'] = slug   # 화면에서 같은 프로젝트라도 이 칸끼리는 한 줄로 합치지 않음(_beats_into)
     _save(os.path.join(d, 'beat-%s-%s.json' % (who, slug)), rec)
     try:   # 12/20 보고길 점검: 덮어쓰지 않는 하루 기록(감사용 — 누가 언제 무엇을 보냈나), 7일 남김
         with open(os.path.join(d, 'log-%s.jsonl' % now.strftime('%Y%m%d')), 'a', encoding='utf-8') as fh:
@@ -933,8 +944,8 @@ def _beats_into(L, st, nowt):
                     k = max(ks, key=lambda k: one[k]['at'])
                     if x['at'] > one[k]['at']:
                         one[k] = dict(x, sid=one[k]['sid'], model=x.get('model') or one[k].get('model'))
-                else:
-                    one[pj or ('s-' + x['task'])] = x
+                else:   # 12/20 같은 프로젝트 이름의 다른 스레드 보고가 서로 덮지 않게 — 보고 칸(slot: 프로젝트+일 종류)마다 한 줄
+                    one[(pj + '#' + x['slot']) if x.get('slot') else (pj or ('s-' + x['task']))] = x
         bs = list(one.values())
         # 한 계정이 여러 프로젝트를 동시에(12/18 여행·성장 앨범): 일하는 줄이 하나라도 있으면 그것을, 끝난 줄은 그다음
         act = sorted([x for x in bs if x['state'] != 'rest'], key=lambda x: (x['state'] in ('work', 'meet'), x['at']))   # 대표는 일·회의 먼저, 막힘은 분신으로
