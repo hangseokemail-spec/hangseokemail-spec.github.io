@@ -1050,7 +1050,18 @@ def universe(limit=1500):
         sym = os.path.basename(f)[:-4].replace('_', '^').replace('~', '=')
         if sym and not sym.startswith('.'):
             out.append(f'px:{sym}')
-    return out[:limit]
+    # 12/20 밤(아스트라·네온 점검): 지표를 먼저 담고 [:limit]로 자르면 krx 1,393개가 px를 통째로 밀어냄(diag px 0).
+    # 출처별로 돌아가며 한 개씩 담아(라운드 로빈) 작은 출처는 전부, 큰 출처(krx·px)는 남은 자리를 나눠 갖게 한다.
+    by = {}
+    for n in out:
+        by.setdefault(n.split(':', 1)[0], []).append(n)
+    fair, i = [], 0
+    while len(fair) < limit and any(i < len(v) for v in by.values()):
+        for k in sorted(by):
+            if i < len(by[k]) and len(fair) < limit:
+                fair.append(by[k][i])
+        i += 1
+    return fair
 
 
 def _comove_sign(a, b, today):
