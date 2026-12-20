@@ -124,8 +124,12 @@ def run(a):
         nb = len(ci.get('qa') or [])
         m = CA.Meter('radar', 'qa-deep', target=key)
         txt = CA.call(m, '문답 주제·피한 답', 'judge', [SYS], [(bundle(ci), False), f'콜 {key} · 문답 덩어리 {nb}개(번호 1~{nb}). JSON 하나만.'],
-                      max_tokens=1500, bucket='earnings')
-        deep = check(CA.parse_json(txt) if txt else None, nb)
+                      max_tokens=3000, bucket='earnings')
+        try:
+            deep = check(CA.parse_json(txt) if txt else None, nb)
+        except ValueError as e:  # 답이 끊겨도 그 콜만 건너뛰고 나머지를 이어 감(12/20 연속 실패 6 고침)
+            print(key, '답이 끊김 — 건너뜀:', e)
+            continue
         if not deep:
             print(key, '답을 못 씀(형식·번호 검사)')
             continue

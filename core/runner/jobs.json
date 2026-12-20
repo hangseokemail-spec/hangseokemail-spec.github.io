@@ -1071,6 +1071,7 @@
    "name": "fresh-ready-feed",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
+   "late_ok_min": 180,
    "cron": [
     "12 6 * * 0,1",
     "50 6 * * 0,1"
@@ -14704,6 +14705,7 @@
      "message": "추천 포트 근거 9칸 채움(서버 wealth-port-evidence) {kst_date} {kst_hm}"
     }
    ],
+   "late_ok_min": 240,
    "cron": [
     "30 7 * * 2-6",
     "50 8 * * 2-6",
@@ -16265,6 +16267,7 @@
    "mem_src": "추정(지수 4개 일봉·JSON)",
    "need_1201": "아니오",
    "name": "stance-watch",
+   "late_ok_min": 120,
    "cron": [
     "25 8 * * 2-6",
     "40 9 * * 2-6"
