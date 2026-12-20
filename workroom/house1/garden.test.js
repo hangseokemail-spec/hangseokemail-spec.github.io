@@ -7,14 +7,15 @@ assert.strictEqual(bad, 0, '정원 칸이 걷기 도면에 열려 있음');
 // 길(배달원 북쪽 길·현관 동쪽 길·발코니)과 겹치지 않음
 const fl = id => m.floor.find(f => f[0] === id).slice(1), hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 for (const id of ['northPath', 'eastPath', 'deck']) for (const r of G.footprints()) assert(!hit(r, fl(id)), id + ' 겹침 ' + r);
-// 계절: 꽃 없는 겨울엔 꽃 0, 봄 벚꽃·가을 단풍·겨울 열매
-const at = d => Object.fromEntries(G.at(d).map(({ p, s }) => [p.id, s]));
-for (const d of ['2026-12-20', '2027-01-20', '2027-02-10']) for (const [id, s] of Object.entries(at(d))) assert(s.fl < .02, d + ' ' + id + ' 꽃이 핌');
-assert(at('2027-04-12').cherry.fl > .9 && at('2027-04-12').cherry.leaf < .2, '벚꽃은 잎보다 먼저 4/12 만개');
-assert(at('2027-10-28').maple.stage === '단풍');
-assert(at('2027-01-20').sansuyu.fr > .5 && at('2027-01-20').nak.fr > .5, '산수유·낙상홍 겨울 열매');
-assert(at('2027-06-28').maesil.fr === 0, '매실은 6월 말 따고 없음');
-assert(at('2027-05-30').peony.stage === '만개' && at('2027-07-12').hydrangea.stage === '만개');
+// 계절(12/20 11:00 석스님 "나무는 없애자 … 계절에 맞는 꽃으로.. 다양한 색의 꽃으로"): 나무 0, 화단마다 철 따라 갈아 심어 늘 그 철 꽃
+assert(G.PLANTS.every(p => p.kind === 'bed'), '나무·떨기나무가 남아 있음');
+assert(Object.values(G.CROPS).every(c => c.fcs && c.fcs.length >= 3), '꽃마다 여러 색');
+const on = d => G.at(d).map(({ p, s }) => [p.id, s]);
+const want = { '2026-12-20': ['kale'], '2027-01-20': ['kale'], '2027-04-18': ['pansy', 'tulip'], '2027-04-05': ['daffodil'], '2027-07-25': ['petunia', 'zinnia', 'marigold'], '2027-09-25': ['cosmos'], '2027-10-15': ['mum', 'chrys'] };
+for (const [d, ids] of Object.entries(want)) { const L = on(d), shown = new Set(L.filter(([, s]) => s.fl > .5).map(([id]) => id));
+  for (const id of ids) assert(shown.has(id), d + ' ' + id + ' 안 핌');
+}
+for (let m = 1; m <= 12; m++) { const d = '2027-' + String(m).padStart(2, '0') + '-15', n = on(d).filter(([, s]) => s.fl > .3).length; console.log(d, '꽃 핀 화단', n + '/' + G.PLANTS.length, [...new Set(on(d).map(([id]) => G.CROPS[id].ko))].join('·')); }
 // 같은 날 같은 모습(해마다)
 assert.deepStrictEqual(G.at('2026-04-10'), G.at('2027-04-10'));
 console.log('정원 점검 통과 — 정원 칸', G.footprints().length, '· 걷기 도면 열림 0 · 길 겹침 0');
