@@ -8,7 +8,9 @@
 import chair_verify as c, numpy as np, json, datetime as dt, sys
 N = c.N; S = c.S; TR = c.TR; A200 = c.A200; M = c.M; DATES = c.DATES; FRI = c.FRI
 def ok(t, i): return not (np.isnan(M[252][t][i]) or np.isnan(A200[t][i]) or np.isnan(M[63][t][i]) or np.isnan(M[126][t][i]))
-def run(K=3, hold_rank=6, axw=.8, cost=.0005, start='2006-06-01', axis=('SMH', 'QQQ'), reset=None):
+def run(K=3, hold_rank=6, axw=.8, cost=.0005, start='2006-06-01', axis=('SMH', 'QQQ'), reset=None, fill=False, nosub=False):
+    # fill: 네온 ③ — 축이 다시 오를 때 그 축 실제 몫이 규칙 몫보다 10%p 넘게 작으면 가장 큰 축 밖 자리 절반을 떼어 보충
+    # nosub: 아스트라 2×2 — 대체 자리 없이 축에서 판 돈을 지금 가장 작은 회전 자리에 더함
     # reset: None(맞추기 없음) | 'q'(분기 첫 점검일) | 'm'(달 첫 점검일) — 모든 자리를 규칙 몫으로 한 번에 맞춤(권고 1로 셈)
     i0 = next(i for i, d in enumerate(DATES) if d >= dt.date.fromisoformat(start))
     slots = None; state = {}; rets = np.zeros(N); n = np.zeros(N); pend = None; eq = 1.0; log = []
@@ -75,9 +77,18 @@ def run(K=3, hold_rank=6, axw=.8, cost=.0005, start='2006-06-01', axis=('SMH', '
             o, nw = state[t], ax[t]
             if nw < o:
                 frac = 1. if nw == 0 else .5
-                if slots[t]['v'] > 1e-12: ops.append(('move', t, frac, f'x{t}', slots[f'x{t}']['a'] or take()))
+                if slots[t]['v'] > 1e-12:
+                    if nosub:
+                        small = min((k for k in slots if k.startswith('r') and slots[k]['a']), key=lambda k: slots[k]['v'])
+                        ops.append(('move', t, frac, small, slots[small]['a']))
+                    else: ops.append(('move', t, frac, f'x{t}', slots[f'x{t}']['a'] or take()))
             elif nw > o:
                 sub = f'x{t}'
+                if fill and slots[sub]['v'] > 1e-12:   # 대체 자리를 쓰는 경우에만(비었으면 아래 '가장 큰 자리 절반'이 이미 보충함 — 같은 자리 두 번 덜기 금지)
+                    tot = sum(s['v'] for s in slots.values()); proj = slots[t]['v'] + slots[sub]['v'] * (1. if nw == 1 else .5)
+                    if proj / tot < axw / len(axis) * nw - .10:
+                        big = max((k for k in slots if k not in axis and k != sub and slots[k]['v'] > 1e-12), key=lambda k: slots[k]['v'], default=None)
+                        if big: ops.append(('move', big, .5, t, t))
                 if slots[sub]['v'] > 1e-12:
                     frac = 1. if nw == 1 else .5
                     ops.append(('move', sub, frac, t, t))
