@@ -1,0 +1,15 @@
+{
+ "id": "test-clinow-fail2-20261220",
+ "to": [
+  "gpt",
+  "gemini"
+ ],
+ "rules": "review",
+ "want": "json",
+ "timeout_min": 15,
+ "title": "CLI 바로 부르기 test-clinow-fail2-20261220",
+ "prompt": "시험: 한 줄로 ok 라고 답해.\n",
+ "gmodel": "no-such-model-xyz",
+ "via": "cli",
+ "made": "2026-12-20T11:06+09:00"
+}
