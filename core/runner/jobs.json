@@ -16813,6 +16813,32 @@
    "where": "server",
    "where_why": "허브 stock/data/px 종가만(원천 호출 0) — 06:05 칸은 자료가 아직 전날이면 같은 판이라 아무것도 안 씀, stock-data(06:40)가 시세를 올리면 바로 이어 돎",
    "note": "12/20 B 실행기 — 기준판 첫 판 앱 반영 ①②③(일감 20261220-0945). judge.py가 current.json 실행 명세대로 판정 → core/criteria/state.json, 판이 바뀐 날만 core/notify/out/<시각>-기준판-주문표.md(notify-relay가 텔레그램). 경계 사례 시험이 실패하면 판정하지 않음(첫 명령). 06:55 칸은 예비(daily 아님 — 같은 판이면 파일 안 바뀜). 서머타임(3월 둘째 일요일~11월 첫 일요일)에도 stock-data 뒤에 이어 돌아 따로 시각을 바꾸지 않음"
+  },
+  {
+   "name": "criteria-ledger",
+   "lane": "quick",
+   "priority": 5,
+   "repo": "seoks-ledger",
+   "after": [
+    "criteria-judge:changed"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/criteria/engine/ledger_orders.py\" --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "wealth/db/criteria_orders"
+    ],
+    "message": "기준판 계좌별 주문 {kst_date}(서버 criteria-ledger)"
+   },
+   "where": "server",
+   "where_why": "비공개 장부 보유 × 허브 state.json — 계좌·수량은 장부에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리)",
+   "need_1201": "아니오",
+   "note": "12/20 B 실행기 일감 20261220-0945 ② — criteria-judge가 state.json을 올린 날만 이어 돎. 원칙 적용 계좌(accounts.json rule)만, 덜기 = 같은 티커 전부·절반(내림), 다시 들기 = 직전 덜기 수량 × 크기(기록 없으면 빈칸). 텔레그램은 보내지 않음(공개 주문표는 criteria-judge가 자산 수준으로)"
   }
  ],
  "server": {
