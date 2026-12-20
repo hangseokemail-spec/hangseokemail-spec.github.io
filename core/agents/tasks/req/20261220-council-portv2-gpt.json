@@ -1,0 +1,19 @@
+{
+ "id": "20261220-council-portv2-gpt",
+ "to": "gpt",
+ "model": "gpt-6.3-astra",
+ "rules": "work",
+ "kind": "council",
+ "job": "council_seats",
+ "want": "json",
+ "timeout_min": 25,
+ "title": "포트 설계 v2 협의체 — 반론석(아스트라)",
+ "files": [
+  "core/council/2026-12-20-port-v2/seats/seat1.md",
+  "core/council/2026-12-20-port-v2/seats/seat2.md",
+  "core/council/2026-12-20-port-v2/bt/seat1_lib.py",
+  "core/council/2026-12-20-port-v2/bt/seat1_hybrid.py",
+  "core/council/2026-12-20-port-v2/bt/seat1_engine.py"
+ ],
+ "prompt": "포트 설계 v2 협의체의 반론석 몫이다. 석스님 조건: 보유 최대 9개(보통 8 이하, ETF 포함), 최대 낙폭 −30%(대세 하락장 −40%), CAGR 최소 12%·목표 15%, 특정 자산 몇 % 제한 없음, 바꿀 때는 한 종목 전부 또는 절반만(나눠 여러 번 안 함), 큰 추세를 최대한 먹고 현금은 싫어함(대세 하락 단기채 20%·위기 30%), 병목 투자·AI 인프라→AI 활용 이동, 수치 정확성 우선. 붙인 파일 seat1.md(ETF 회전안, 추천 '축60·회전4')·seat2.md(개별주 혼합안)와 seat1 백테스트 코드를 열어 읽어라. 못 열면 못 열었다고만 써라. 매수·매도 권유 금지, 보유 종목 언급 금지. 할 일: ① seat1 추천안(축60·회전4)에 대한 가장 강한 반대 근거 5개(각각 맞을 조건·확인할 시험 하나) ② seat1 코드에서 미래값 새기·생존 편향·배당 처리·체결 시점·비용 계산 오류가 있는지 줄 단위로 ③ seat2 숫자(5년 52%)를 믿으면 안 되는 이유와 그래도 쓸 만한 부분 ④ 조건을 더 잘 맞출 수 있는 수정안 3개(검증 가능한 규칙으로). JSON {\"seat\":\"반론\",\"points\":[{\"claim\",\"why\",\"if_true\",\"test\",\"confidence\"}],\"code_issues\":[{\"where\",\"issue\",\"severity\"}],\"seat2\":\"\",\"fixes\":[{\"rule\",\"expect\"}]}"
+}
