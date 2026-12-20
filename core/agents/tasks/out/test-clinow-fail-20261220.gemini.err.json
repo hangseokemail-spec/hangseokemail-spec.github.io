@@ -1,0 +1,13 @@
+{
+ "id": "test-clinow-fail-20261220",
+ "to": "gemini",
+ "title": "CLI 바로 부르기 test-clinow-fail-20261220",
+ "model": null,
+ "route": "cli",
+ "note": null,
+ "started": "2026-12-20T11:06:25+09:00",
+ "finished": "2026-12-20T11:06:25+09:00",
+ "where": "cli-now",
+ "error": "제미나이 모델 이름 'no-such-model-xyz'을 모름 — 기본 모델로 몰래 돌리지 않음(이름 확인: run.py gemini_model)",
+ "tries": 1
+}
