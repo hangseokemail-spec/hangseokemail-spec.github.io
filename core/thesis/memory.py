@@ -59,7 +59,9 @@ TAU_LONG = 182.0        # 장기 τ = 26주
 DAY_NEW_MAX = 7         # 하루 새 흔적 상한
 BUF_MAX = 30            # 버퍼 상한
 FORGET_BELOW = 0.2      # 단기 강도가 이 아래면 잊음(보관함으로)
-REPLAY_S, REPLAY_DAYS, REPLAY_SRC = 3.0, 3, 2   # 밤 재생 문턱
+REPLAY_S, REPLAY_DAYS, REPLAY_SRC = 3.0, 3, 1   # 밤 재생 문턱 — 출처 2→1(12/20 석스님 직접 지시 '너가 보면서 기준치를 조정해', 동결 예외 final.md 127~131)
+# 출처 한 갈래(통계만)로 시험에 간 흔적은 그림자 문턱 대신 공식 문턱(gate.P_FORMAL 0.05)을 넘어야 통과 — 느슨해진 만큼 거짓 고리를 막음(12/20)
+SINGLE_SRC_FORMAL = True
 SCHEMA_CUT = 0.75       # 살아 있는 판과 같은 쪽이면 강도 문턱 ×0.75 (Tse 2007)
 LONG_START_HAND = 5.0   # 사람이 쓴 고리(LINES.md)의 첫 장기 강도
 LONG_HIT = 1.0          # 맞으면 +
@@ -416,7 +418,7 @@ def scan_comove(today):
             xs = ch[a]
             if len(xs) < 60:
                 continue
-            for k in range(max(1, len(xs) - 3), len(xs)):   # 최근 3일 안 놀람만
+            for k in range(max(1, len(xs) - 1 - FOLLOW_DAYS), len(xs)):   # 최근 놀람 — 3관측 뒤따름까지 볼 수 있게 4관측(12/20: 옛 '최근 3'은 셋째 날 뒤따름을 못 봄)
                 d0, v0 = xs[k]
                 z0 = _z([v for _, v in xs[max(0, k - 252):k]], v0)
                 if z0 is None or abs(z0) < Z_SURPRISE:
@@ -780,6 +782,9 @@ def replay(today=None, write=True):
             tr['test'] = '이미 고리'
             continue
         v, why, dirn, lag, sign, combos = fast_test(tr['a'], tr['b'], today, write=write)
+        if (v == '통과' and SINGLE_SRC_FORMAL and len({x for _, x in tr.get('hits') or []}) < 2
+                and not (isinstance(combos, dict) and combos.get('formal_p_ok'))):
+            v, why = '탈락', why + ' · 출처 한 갈래는 공식 문턱(p≤0.05)까지(12/20)'
         if tr.get('directed') and dirn and dirn != (tr['a'], tr['b']) and v == '통과':
             why += ' (흔적과 반대 방향이 앞섬)'
         tr['tested_on'] = today
@@ -1009,7 +1014,17 @@ def pinned_check(today=None, write=True):
 _UNI = None   # 시험용 바꿔 끼우기
 
 
-def universe(limit=600):
+def _drop_rc(name):
+    """읽은 계열을 기억에서 놓음(lines._RC + numfill._CACHE) — 풀 전체를 훑는 곳(놓침 역탐색·점검)만."""
+    n = L.ALIAS.get(name, name)
+    L._RC.pop(n, None)
+    nf = sys.modules.get('numfill')
+    if nf is not None:
+        for k in [k for k in getattr(nf, '_CACHE', {}) if k and k[0] == n]:
+            nf._CACHE.pop(k, None)
+
+
+def universe(limit=1500):
     if _UNI is not None:
         return list(_UNI)
     try:
@@ -1024,6 +1039,17 @@ def universe(limit=600):
         src, _, name = base.partition('_')
         if name:
             out.append(f'{src}:{name}')
+    # 12/20: 시세 풀(prices.pool_dir()/bars)도 '풀 전체' — 옛 판은 지표 장부(series)만 봐서 px 계열이 하나도 없었음(탐색 몫·놓침 역탐색이 비던 까닭)
+    try:
+        import prices
+        pd_ = prices.pool_dir()
+        bars = sorted(glob.glob(os.path.join(pd_, 'bars', '*.csv'))) if pd_ else []
+    except Exception:
+        bars = []
+    for f in bars:
+        sym = os.path.basename(f)[:-4].replace('_', '^').replace('~', '=')
+        if sym and not sym.startswith('.'):
+            out.append(f'px:{sym}')
     return out[:limit]
 
 
@@ -1051,9 +1077,17 @@ def scan_explore(today, tries=30):
     if len(uni) < 4:
         return []
     inside = {x for v in groups().values() for x in v}
-    seen = {t['key'] for t in load_short()} | set(_archived())
+    buf = load_short()
+    seen = {t['key'] for t in buf} | set(_archived())
     rnd = random.Random(f'explore-{today}')
     out = []
+    # 12/20: 이미 버퍼에 든 탐색 몫 흔적은 날마다 다시 잼 — 옛 판은 본 쌍을 다시 안 뽑아 하루짜리로 늘 잊힘(강화 길 없음)
+    for t in buf:
+        if t.get('explore'):
+            sg = _comove_sign(t['a'], t['b'], today)
+            if sg:
+                out.append((t['a'], t['b'], 'explore', {'sign': sg, 'note': '판 밖 무작위 쌍(탐색 몫) 다시 잼'}))
+    new = 0
     for _ in range(tries):
         a, b = rnd.sample(uni, 2)
         if (a in inside and b in inside) or key_of(a, b, False) in seen:
@@ -1061,7 +1095,8 @@ def scan_explore(today, tries=30):
         sg = _comove_sign(a, b, today)
         if sg:
             out.append((a, b, 'explore', {'sign': sg, 'note': '판 밖 무작위 쌍(탐색 몫)'}))
-            if len(out) >= EXPLORE_MAX:
+            new += 1
+            if new >= EXPLORE_MAX:
                 break
     return out
 
@@ -1282,11 +1317,14 @@ def misses(today=None, write=True, lookback=3):
                     row['kind'] = kind
                 if kind == 'fast' and not by_any:
                     uni = uni if uni is not None else universe()
+                    keep_rc = set(BIG_TARGETS) | {x for v in groups().values() for x in v}
                     cands = []
                     for name in uni:
                         if name == tg:
                             continue
                         rr = _daily(name, day)
+                        if name not in keep_rc:
+                            _drop_rc(name)   # 12/20 풀 전체(1,500)를 다 붙들지 않게 — 작은 자리(100MB) 안
                         if len(rr) < 120:
                             continue
                         c20 = _chg_n(rr, name, 20)
@@ -1682,6 +1720,10 @@ def nightly(today=None):
     decay(today)
     rp = replay(today)
     scorecard(today)
+    try:                                   # 12/20 공급원 점검표(memory/diag.json) — 실패해도 밤 재생은 그대로
+        diag(today, back=3)
+    except Exception:
+        pass
     return {'scan': len([s for s in sc if not s[0].startswith(('같은 날', '건너뜀', '오늘 상한'))]), 'replay': rp, 'big_moves': len(ms),
             'miss_to_seokonomy': mr, 'counts': counts()}
 
@@ -1936,7 +1978,11 @@ def _diag_body(today, out, back):
     src_n = {}
     for n in uni:
         src_n[n.split(':')[0]] = src_n.get(n.split(':')[0], 0) + 1
-    daily = [n for n in uni if len(_daily(n, today)) >= 120]
+    daily = []
+    for n in uni:
+        if len(_daily(n, today)) >= 120:
+            daily.append(n)
+        _drop_rc(n)
     out['universe'] = {'n': len(uni), 'by_src': src_n, 'daily120': len(daily), 'daily_sample': daily[:15]}
     save()
     gr = groups()
@@ -1998,6 +2044,7 @@ def _diag_body(today, out, back):
             if name == tg:
                 continue
             rr = _daily(name, day)
+            _drop_rc(name)
             if len(rr) < 120:
                 continue
             n_ok += 1
