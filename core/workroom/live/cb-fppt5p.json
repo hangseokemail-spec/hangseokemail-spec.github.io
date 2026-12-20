@@ -1,11 +1,12 @@
 {
- "state": "work",
- "at": "2026-12-20T09:56:59+09:00",
- "ttl_h": 2,
- "task": "수신기 판정 0935 — 집 PC 일감 시험 실패 원인 보기",
+ "state": "rest",
+ "at": "2026-12-20T10:08:23+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — B 즉시: 계절 정원·해 위치 고침·수신기 판정 끝, 남은 몫 a-takeover",
+ "kind": "rest",
  "who": "cb",
  "sid": "fppt5p",
- "step": "start",
+ "step": "done",
  "project": "B 실행기",
  "model": "claude-opus-5-5"
 }
