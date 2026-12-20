@@ -1,0 +1,45 @@
+{
+ "v": 1,
+ "about": "실적 레이더 정답표 — 두 엔진(파이썬 check.py · 브라우저와 같은 자바스크립트 check.mjs)이 같은 정답·같은 규칙으로 검사한다. 석스님 12/20 12:40 \"1,2번만 넣자\" — 기법 출처: OpenTick(https://github.com/RitOnchain/opentick, MIT, © RitOnchain)의 'web/engine.test.mjs가 서버(Rattle) 시험과 같은 숫자로 브라우저 엔진을 검사' 방식. 코드는 가져오지 않고 방식만 빌림.",
+ "tol": {
+  "yoy_pp_why": "성장률 허용 차이는 고정값이 아니라 '화면 매출 소수 한 자리 반올림이 만들 수 있는 최대 흔들림 + 0.1%p'(두 엔진 같은 식) — 작은 회사일수록 넓음",
+  "fcf": 0.15,
+  "rev_handoff": 0.11,
+  "guide_pp": 0.15
+ },
+ "anchors": [
+  {
+   "t": "MU",
+   "fq": "FY2025Q2",
+   "rev": 80.5,
+   "src": "Micron 10-Q FY2025 Q2(2025-02-27 마감) 매출 80.53억 달러"
+  },
+  {
+   "t": "MU",
+   "fq": "FY2025Q3",
+   "rev": 93.0,
+   "src": "Micron 10-Q FY2025 Q3(2025-05-29 마감) 매출 93.01억 달러"
+  },
+  {
+   "t": "MU",
+   "fq": "FY2025Q4",
+   "rev": 113.2,
+   "src": "Micron 10-K FY2025(2025-08-28 마감) 4분기 매출 113.15억 달러"
+  },
+  {
+   "t": "MU",
+   "fq": "FY2026Q1",
+   "rev": 136.4,
+   "src": "Micron 10-Q FY2026 Q1(2025-11-27 마감) 매출 136.43억 달러"
+  }
+ ],
+ "rules": [
+  "anchor — 정답표의 고정값(사람이 공시로 확인한 분기 매출) = 화면 D.Q",
+  "yoy — D.Q[i].yoy = (rev[i] ÷ 4분기 전 rev − 1)×100, 차이 tol.yoy_pp 안",
+  "fcf — D.Q[i].fcf = ocf − capex, 차이 tol.fcf 안",
+  "kt — 한눈에 첫 줄 '매출 {f0(rev)}{U}, 1년 전보다 {pct(yoy)}'가 화면 자바스크립트 f0·pct로 그린 글자와 같음",
+  "handoff — radar/handoff.json numbers.revenue(백만 달러)÷100·rev_yoy = 화면 마지막 분기(같은 fq, 달러 회사만)",
+  "guide — kpi '매출과 다음 분기 전망' sub의 (+x%) = 전망 ÷ 이번 분기 − 1",
+  "seq — 분기 줄 끝 날짜가 75~115일 간격(16주 분기 포함)으로 이어지고, '(이번 분기)' 앞 마지막 확정 분기가 콜 날짜 200일 안(묵은 줄에 이번 분기만 붙은 것 잡기)"
+ ]
+}

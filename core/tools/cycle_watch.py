@@ -113,6 +113,29 @@ def letter(now, rows, src):
     return f'{hm}-a-takeover-금융순환-남은빈곳.md', '\n'.join(L) + '\n'
 
 
+def golden_gaps(hub, dry=False):
+    """실적 레이더 정답표 두 엔진 검사(core/radar/golden/check.py run — 파이썬·자바스크립트가 같은 정답표로, 석스님 12/20 "1,2번만 넣자").
+    엔진끼리 다르거나 한 엔진이 못 돌면 그것부터, 아니면 규칙별 틀린 곳 묶음 한 줄씩. 결과 core/ops/radar_golden.json."""
+    out_rel = None if dry else 'core/ops/radar_golden.json'
+    cmd = [sys.executable, os.path.join(HERE, '..', 'radar', 'golden', 'check.py'), 'run', '--hub', hub] + (['--out', out_rel] if out_rel else [])
+    try:
+        r = subprocess.run(cmd, cwd=hub, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return [{'key': 'radargold:fail', 'what': f'정답표 검사가 못 돎 — {str(e)[:120]}', 'fix': 'python3 core/radar/golden/check.py run --hub . 를 손으로'}]
+    if r.returncode == 0:
+        return []
+    if r.returncode == 2 or 'Traceback' in (r.stderr or ''):
+        return [{'key': 'radargold:engine', 'what': '정답표 두 엔진(파이썬·자바스크립트) 결과가 다르거나 한쪽이 실패 — ' + ((r.stdout or '') + (r.stderr or ''))[:200].replace('\n', ' '),
+                 'fix': 'core/ops/radar_golden.json engine_diff·js_err 확인 — 화면 f0·pct와 빌드(v3/gen.py fm)가 갈라졌는지, 서버에 node가 있는지'}]
+    out = []
+    for line in (r.stdout or '').splitlines()[1:]:
+        m = re.match(r'\s+(\w+): (\d+) — (.*)', line)
+        if m:
+            out.append({'key': f'radargold:{m.group(1)}', 'what': f'레이더 화면 숫자 정답표 틀림 — {m.group(1)} {m.group(2)}곳: {m.group(3)[:140]}',
+                        'fix': f'core/radar/golden/golden.json 규칙 {m.group(1)} — anchor면 원천 숫자, yoy·seq면 분기 줄(v3/gen.py Q), kt면 v3/gen.py fm, handoff면 events.py 묶음'})
+    return out
+
+
 def radar_gaps(hub, now, dry=False):
     """실적 레이더 → 브리프·석코노미·TOP100 고리(core/ops/radar_flow.json, 서버 radar-flow-check)의 끊김(bad)과, 그 점검이 36시간 넘게 안 돈 것.
     연속 횟수는 지난 cycle_check 결과의 radarflow:* 줄을 이어 셈."""
@@ -135,9 +158,10 @@ def radar_gaps(hub, now, dry=False):
         for c in rf.get('checks') or []:
             if c.get('state') == 'bad':
                 out.append({'key': f"radarflow:{c.get('key')}", 'what': f"레이더 고리 끊김 — {c.get('name')}: {str(c.get('detail') or '')[:160]}", 'fix': c.get('fix') or 'core/radar/flow_check.py 설명대로'})
+    out += golden_gaps(hub, dry)
     for g in out:
         k = g['key']
-        stay = same_rf and k not in ('radarflow:none', 'radarflow:stale', 'radarflow:badtime')
+        stay = same_rf and k.startswith('radarflow:') and k not in ('radarflow:none', 'radarflow:stale', 'radarflow:badtime')
         g['runs'] = max(1, prev.get(k, 0)) if stay else prev.get(k, 0) + 1
     if not dry:
         wjson(rp, {'at': now.isoformat(timespec='minutes'), 'rf_at': (rf or {}).get('at'), 'gaps': out})

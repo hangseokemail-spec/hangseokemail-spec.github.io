@@ -16894,11 +16894,12 @@
     "paths": [
      "core/ops/cycle_check",
      "core/ops/depth_check",
-     "core/b/inbox"
+     "core/b/inbox",
+     "core/ops/radar_golden.json"
     ],
     "message": "금융 순환 점검 {kst_date} {kst_hm}(서버 cycle-watch)"
    },
-   "note": "12/20 a-takeover 「석스 금융 앱 정보 연계 점검」: 계정 A 순환 관리실 예약(3시간 점검·11:43 깊이)을 서버로 — runner-log(:37) 사본 뒤 :48에 cycle_check+depth_check, 두 번 연속 안 고쳐진 빈 곳만 core/b/inbox 일감 한 장(하루 최대 3장, 정시 칸 놓침은 마지막 놓침 6시간 안만). 석스님 12/20 10:18 \"실적 레이더부터 시작하는 실적 결과가 모든 금융앱에 잘 들어갈 수 있도록\""
+   "note": "12/20 a-takeover 「석스 금융 앱 정보 연계 점검」: 계정 A 순환 관리실 예약(3시간 점검·11:43 깊이)을 서버로 — runner-log(:37) 사본 뒤 :48에 cycle_check+depth_check, 두 번 연속 안 고쳐진 빈 곳만 core/b/inbox 일감 한 장(하루 최대 3장, 정시 칸 놓침은 마지막 놓침 6시간 안만). 석스님 12/20 10:18 \"실적 레이더부터 시작하는 실적 결과가 모든 금융앱에 잘 들어갈 수 있도록\" · 12/20 12:40 석스님 \"1,2번만 넣자\": 실적 레이더 정답표 두 엔진 검사(core/radar/golden, 기법 출처 OpenTick MIT)도 함께 — node 필요"
   }
  ],
  "server": {

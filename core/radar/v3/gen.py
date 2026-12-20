@@ -11,7 +11,7 @@
     python3 core/radar/v3/gen.py --ledger ../seoks-ledger --out radar/v3            # 11/15 이후 발표 회사 전부 + 첫 화면
     python3 core/radar/v3/gen.py --ledger ../seoks-ledger --out /tmp/v3 --only NVDA AVGO
 """
-import argparse, glob, json, os, re, sys, datetime as dt
+import argparse, glob, json, math, os, re, sys, datetime as dt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -75,8 +75,23 @@ SKIP_MET = {'revenue', 'eps', 'rollbacks', 'nim_ex_trading_qoq', 'segment:cloud_
 REL = {'customer': 'customer', 'supplier': 'supplier', 'partner': 'partner', 'competitor': 'rival', 'rival': 'rival'}
 
 
+def _fixed1(v):
+    """자바스크립트 toFixed(1)과 같게 — 화면(f0)과 빌드 글자가 한 글자도 안 어긋나게(12/20 정답표 두 엔진 검사 core/radar/golden)."""
+    if v < 0:
+        r = _fixed1(-v)
+        return r if r == '0.0' else '-' + r
+    n = math.floor(v * 10)
+    lo, hi = n / 10, (n + 1) / 10
+    return f'{(hi if abs(hi - v) <= abs(v - lo) else lo):.1f}'
+
+
 def fm(v):
-    return '' if v is None else (f'{v:,.1f}' if abs(v) < 100 else f'{v:,.0f}')
+    """화면 스크립트 f0와 같은 규칙: 100 아래 소수가 있으면 한 자리, 아니면 .5 올림 정수(쉼표). 전엔 83.0·1,056(짝수 맞춤)으로 화면과 달랐다."""
+    if v is None:
+        return ''
+    if abs(v) < 100 and math.floor(v + 0.5) != v:
+        return _fixed1(v)
+    return f'{math.floor(v + 0.5):,}'
 
 
 def r1(v):
