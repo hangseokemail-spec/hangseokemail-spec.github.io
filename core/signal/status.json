@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T13:43:12+09:00",
+ "updated": "2026-12-20T13:44:13+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261220-0742-b-인테리어의견.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-20T10:33:43+09:00"
-  },
   "core/signal/workroom/inbox/20261220-0934-b-대장쉼.md": {
    "app": "workroom",
    "status": "next-regular",
@@ -493,6 +488,13 @@
    "status": "fired",
    "at": "2026-12-20T13:43:12+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5pnQ6JkzieqiZtbpx"
+  },
+  "core/b/inbox/20261220-1343-A한도-picker-weekly.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-20T13:44:13+09:00",
+   "not_before": "2026-12-20T13:45:12+09:00",
+   "note": "2분 간격"
   }
  }
 }
