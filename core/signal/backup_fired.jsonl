@@ -168,3 +168,7 @@
 {"rel": "core/b/inbox/20261220-0935-수신기판정-0549-0600-0652.md", "at": "2026-12-20T09:39:11+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0832-b-결과.md", "at": "2026-12-20T09:44:06+09:00", "app": "hq", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261220-0936-b-결과.md", "at": "2026-12-20T09:44:06+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0840-b-결과.md", "at": "2026-12-20T09:48:49+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-0944-b-결과.md", "at": "2026-12-20T09:48:49+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0942-작업실-일넘김선-대장전화로.md", "at": "2026-12-20T09:48:49+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-0944-작업실-떠있음-실화면검수-아스트라.md", "at": "2026-12-20T09:48:49+09:00", "app": "b", "status": "fired", "http": 200}
