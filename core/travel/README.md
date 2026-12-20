@@ -1,4 +1,4 @@
-# 여행 지도 MCP 서버 (core/travel)
+# 여행 계획 세우기 서버 (core/travel — 옛 「여행 지도」)
 
 「우리 가족 여행 지도」(비공개 claude.ai 아티팩트, 프로젝트 「여행-후기-앱」)가 숙소 찾기·시간표 짜기에서 부르는 읽기 전용 도구 다섯 개(+ 아고다 키가 들어오면 여섯째 agoda_rates).
 2026-12-18 석스님 "둘 다 붙이자"(관광공사 API + 카카오 키).
@@ -23,10 +23,11 @@
 
 - 카카오맵 큰 화면(12/18): `https://travel.seoks.app/map#<핀>` — 앱의 '카카오맵으로 크게 보기' 단추가 연다. 핀(이름·좌표)은 주소 # 뒤에만 실려 서버로 오지 않는다. 카카오 JavaScript 키는 금고 `KAKAO_JS_KEY`(`sudo seoks-secret KAKAO_JS_KEY` 뒤 설치 스크립트 한 번 더). 카카오 콘솔 앱 「석스 여행」 JavaScript SDK 도메인에 `https://travel.seoks.app` 등록됨(12/18).
 
-## 앱 — 카카오맵 가족 여행 지도 (2026-12-18 v2.0, 석스님 "4번까지 주욱 가자")
-- 주소 `https://travel.seoks.app/` — 옛 아티팩트와 같은 비밀번호로 열고(로그인 기기 1년 기억, 서명 쿠키 `tv_auth` — 비밀번호를 바꾸면 모든 기기가 다시 로그인), 바탕 지도는 카카오맵. 같은 서버(포트 8850)의 `mcp_server.py`가 함께 맡는다.
-- 화면: `app/index.html`은 옛 아티팩트 화면을 `server/build_app.py`로 바꾼 것(가족 기록 SEED를 빼고, Leaflet 대신 `app/kmap.js` — 카카오맵 위에 Leaflet과 같은 부름을 흉내 — , 아티팩트 기능은 `app/bridge.js`가 서버 길로 잇는다). **이 폴더에는 가족 사진·기록·이름을 두지 않는다**(공개 저장소).
-- 가족 자료: 비공개 장부 `seoks-ledger/travel/`(기록 `seed.json`, 사진 `photos/`, 비밀번호 섞은 값 `gate.json`) → 서버 `seoks-travel-sync`가 30분마다 `/var/lib/seoks-travel/private`로 복사. 앱에서 새로 쓴 기록(`store.json`, 날마다 백업 14개)·올린 사진(`up/`)은 `/var/lib/seoks-travel/app`. 사진·기록 길은 모두 로그인해야 열린다.
-- 사진으로 찾은 여행(2.1, 12/18 석스님 "아이폰으로 한다면 2주에 한번 하자"): 아이폰 단축어가 2주마다 지난 2주 사진을 JPEG(위치·시각 유지)로 드라이브 `AI/여행 사진함`에 올리고, 지난 사진은 구글 테이크아웃(구글 포토 .zip, 드라이브 `Takeout/`)으로 한 번. 서버 `seoks-travel-photos` 타이머(6시간, 사용자 seoks·rclone)가 `server/photo_inbox.py`로 사진 머리·.json의 시각·위치만 색인 → 집(가장 많은 날 찍은 칸)에서 30km 넘게 떨어진 곳에서 같은 날 5장 이상이면 여행 날, 이틀 안·200km 안이면 한 여행 → 장소마다 3장·여행마다 30장만 1600px로 줄여 `/var/lib/seoks-travel-inbox/photos`(앱 `/tk/`, 로그인). 서버는 `auto_trips.json`을 씨앗에 붙이되 이미 적어 둔 여행과 날짜가 겹치면 빼고, 장소 이름은 카카오(관광명소·문화시설·숙소 → 동 이름)로 붙여 `app/auto_names.json`에 기억. 드라이브 파일은 지우지 않는다. HEIC는 libheif로 바꾼다.
-- 서버 길: `POST /api/login`·`/api/passwd`, `GET /logout`, `GET·PUT·DELETE /api/store[/키]`, `POST /api/photo`(JPEG·PNG 8MB), `POST /api/tool/<도구>`(위 표 도구), `POST /api/ai`(코스·숙소 추천 — 공용 `ANTHROPIC_API_KEY`·`_B`, 모델 claude-opus-5-5, 웹 검색, 하루 200번 상한). 비밀번호 8번 틀리면 5분 쉼.
-- 영상(제주 영상)은 옮기지 못해 영상 칸은 숨김 — 옛 아티팩트에 남아 있다.
+## 앱 — 「여행 계획 세우기」(3.0, 2026-12-20 석스님 "여행 지도는 새로운 코스 짜기 연습용으로 … 그 기능만 남기고 다 옮겨", "개인정보 다 빠지면 그거 공개로 돌려")
+- 주소 `https://travel.seoks.app/` — 남은 기능: 가고 싶은 곳 꽂기, 가고 싶은 코스(코스 화면·숙소·시간표·길찾기), 카카오맵 큰 화면, 장소 찾기 도구. 같은 서버(포트 8850)의 `mcp_server.py`가 함께 맡는다.
+- **옮긴 것**: 다녀온 여행·후기·별점·식구 한 줄·또 갈래·사진·통계·오늘의 추억·사진으로 찾은 여행은 성장 앨범 '장소'의 '여행 이야기'로 옮겼다(비공개 원장 `album/trips_notes.py`, 앨범 ops 일 `trip_notes`). 이 앱은 기록을 받지도 보이지도 않는다(`SEED=[]`, `trip_` 기록 안 읽음, '다녀왔어요'는 목록에서만 뺌).
+- **공개판**(`install.sh --public` → 서비스에 `--public`, 표시 파일 `/etc/seoks/travel-public`): 비밀번호 문 없이 누구나 연다. 가족 기록·사진 길(/photos/ /video/ /tk/ /at/ /up/ /api/photo)은 닫힘. 열쇠 없는 기기는 장소 찾기·길찾기 도구(/api/tool/*, IP마다 분당 20번)만 서버로, 가고 싶은 곳·코스는 그 브라우저(localStorage `seoks-travel-plan-v1`)에만. 서버 Claude(/api/ai)·함께 쓰는 기록(/api/store)·코스 후보(/api/cand)는 '코스 받기 열쇠'(옛 비밀번호, 서명 쿠키 `tv_auth` 1년)로 연 기기만. 출발지 기본은 서울, 열쇠로 연 기기는 비공개 장부 `travel/home.json`(서버 사본)에서.
+- 화면: `app/index.html`(옛 아티팩트를 옮긴 틀, Leaflet 대신 `app/kmap.js`, 아티팩트 기능은 `app/bridge.js`). **이 폴더에는 가족 사진·기록·이름·집 위치를 두지 않는다**(공개 저장소). 옮길 때 쓴 `server/build_app.py`는 12/20 지웠다.
+- 비공개 자료: 장부 `seoks-ledger/travel/`(옮기기 전 기록 `seed.json`·`photos/` — 앨범으로 옮긴 원본, `gate.json` 비밀번호 섞은 값, `home.json` 출발지) → 서버 `seoks-travel-sync`가 30분마다 `/var/lib/seoks-travel/private`로. 열쇠로 쓴 기록(`store.json`)은 `/var/lib/seoks-travel/app`.
+- 사진함(`server/photo_inbox.py` 사진 모드, 타이머 `seoks-travel-photos`)은 공개판에서 끈다. 코스 대기열(`--courses`, 타이머 `seoks-travel-courses`)은 그대로.
+- 서버 길: `POST /api/login`·`/api/passwd`, `GET /logout`, `GET·PUT·DELETE /api/store[/키]`, `POST /api/tool/<도구>`, `POST /api/ai`(코스·숙소 추천 — 공용 `ANTHROPIC_API_KEY`·`_B`, 모델 claude-opus-5-5, 웹 검색, 하루 200번 상한). 비밀번호 8번 틀리면 5분 쉼.
