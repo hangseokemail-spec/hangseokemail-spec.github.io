@@ -1,7 +1,7 @@
 {
  "about": "AI 연합 작업실 구성원 명부(공개해도 되는 것만 — 이름·캐릭터·빠르기·깨우는 길). 새 계정은 화면 '새 계정 연결' 단추가 core/workroom/join/에 신청 파일을 만든다.",
  "members": [
-  {"id": "ca", "good": ["lead", "write", "meet"], "goodT": "판단·쪼개기·종합·한국어 최종 글", "name": "클로드 A", "model": "opus", "acct": "계정 A · 클로드(대장 — A 듀엣과 같은 계정)", "sprite": "claude_a", "tier": "분", "home": "lead", "wake": "이 프로젝트 채팅에서 석스님이 직접 · 전략실 예약·주문서 실행기 · 텔레그램 「연합 작전 중계」 방", "team": "A", "leader": true},
+  {"id": "ca", "good": ["lead", "write", "meet"], "goodT": "판단·쪼개기·종합·한국어 최종 글", "name": "클로드 A", "model": "opus", "acct": "계정 A · 클로드(대장 — A 듀엣과 같은 계정)", "sprite": "claude_a", "tier": "분", "home": "meet", "wake": "이 프로젝트 채팅에서 석스님이 직접 · 전략실 예약·주문서 실행기 · 텔레그램 「연합 작전 중계」 방", "team": "A", "leader": true},
   {"id": "bd", "good": ["write", "code"], "goodT": "긴 글·정리·검토 짝꿍", "name": "B 듀엣", "acct": "B 듀엣 · 클로드 구독", "sprite": "duet_b", "tier": "분", "home": "write", "wake": "B 실행기 일감 파일", "team": "B"},
   {"id": "cb", "good": ["code", "art", "media"], "goodT": "코드·시험·그림 손질(보조 연산)", "name": "클로드 B", "model": "opus", "acct": "클로드 울트라 B · 보조", "sprite": "claude_b", "tier": "분", "home": "dev", "wake": "B 실행기 일감 파일", "team": "B"},
   {"id": "astra", "good": ["code", "research"], "goodT": "다른 계열 추론·코드 검토·반론", "name": "아스트라", "acct": "GPT 구독 · Codex 실행기", "sprite": "astra", "tier": "십분", "home": "research", "wake": "일감 통로 tasks/req (to gpt)", "team": "구독"},

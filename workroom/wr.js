@@ -22,7 +22,7 @@ let VIEW = VIEW0;
 const TOP = 180;
 const Yp = (y, z) => 432 + 0.85 * (y - 432) - Math.sqrt(1 - 0.85 * 0.85) * (z || 0);
 const GATE = { x: 1002, y: Yp(362) };   // 현관 안쪽(새 계정이 나타나는 자리)
-const ROOMS = [['lead', '대장실'], ['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '그림방'], ['media', '음악·영상실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
+const ROOMS = [['lead', '수면실'], ['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '그림방'], ['media', '음악·영상실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
 let HE = null, BLK = [];   // 집 엔진 · 앞을 가리는 가구(화면 상자)
 const toS = (x, y) => [x, Yp(y)], toF = (x, y) => HE.unproj(x, y);
@@ -30,7 +30,7 @@ const DECK = [[658, 734], [620, 724], [540, 722]];   // 거실 자리가 다 차
 async function loadHouse() {
   let m = null;
   for (let i = 0; !m; i++) {   // 도면 없이는 걷지 않는다(명세: 직선 점프 금지) — 받을 때까지 다시
-    try { const r = await fetch('house1/house.json?v=1'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
+    try { const r = await fetch('house1/house.json?v=2'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
   HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
@@ -44,7 +44,7 @@ async function loadHouse() {
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
   BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
 }
-const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'lead', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
+const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'art', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'meet', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
 const KNAME = { code: '코드', research: '조사', write: '글', art: '그림', archive: '자료', meet: '회의', deliver: '배달', lead: '나누기', school: '학교', media: '음악·영상', post: '편지·전달', broadcast: '편지·전달' };
 const SNAME = { sleep: '자는 중', work: '일하는 중', meet: '회의 중', rest: '쉬는 중', wait: '답 기다림', deliver: '배달 중', off: '연결 전' };
 const COL = { sleep: 'c-sleep', work: 'c-work', meet: 'c-meet', rest: 'c-rest', wait: 'c-wait', deliver: 'c-deliver', off: 'c-off' };
@@ -349,7 +349,7 @@ function tickChar(c, dt) {
   if (c.callT > 0) { c.callT -= dt; c.pose = 'talk'; draw(c); return; }   // 대장 통화 중 — 그 자리에서(걷던 길은 통화 뒤 이어감)
   if (c.ringT > 0) { c.ringT -= dt; draw(c); return; }   // 전화 받는 중 — 울림이 끝나면 일어나 정해진 길로
   if (c.mailT > 0) { c.mailT -= dt; c.pose = 'idle'; const p = myPaper(c); if (!p || p.st === 'desk' || c.mailT <= 0) { c.mailT = 0; c.holdT = 1.6; } draw(c); return; }   // 배달원이 분류 책상에 놓기 전에는 받지 않음(내 종이가 아직 오는 중이면 기다림)
-  if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT < 1.1) { const p = myPaper(c); if (p && p.st === 'desk') p.st = 'hand'; } if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }   // 책상 위 종이 중 내 것만 집음
+  if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT < 1.1) { const p = myPaper(c); if (p && p.st === 'desk') { p.st = 'hand'; } } if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }   // 책상 위 종이 중 내 것만 집음
   if (c.sitT > 0) { c.sitT -= dt; if (c.standing && c.sitT <= 0) { const P = c.pull || PULL[c.face] || [0, 0]; c.pull = null; c.x += P[0]; c.y += P[1]; c.standing = false; c.face = null; } draw(c); return; }   // 앉는 중·일어나는 중
   if (c.retryT > 0) { if ((c.retryT -= dt) <= 0) { const n = c.pending || c.dest; c.pending = null; go(c, n); } draw(c); return; }   // 길을 못 찾으면 그 자리에서 기다렸다 다시(직선으로 뛰지 않음)
   if (!c.path.length && c.room && c.pose !== 'idle' && WORK_MIX[c.pose] && !seated(c) && c.st.state === 'work') {   // 일하는 중 짝 동작 섞기
@@ -429,9 +429,11 @@ function queueSlots(room) {   // 그래도 꽉 차면 문 밖 복도에 한 줄(
 }
 const roomMid = id => { const b = RM[id].box; return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
 // 12/19 석스님 "여러 명일 거면 회의실로, 대장실은 혼자 뭔가 결정할 때만" — 대장실 일인데 분신이 있거나(동시 세션) 분신 자신이면 회의실
+/* 12/20 10:19 석스님 "대장실 대신 수면실 … 계정 한도 채워지면 수면실 들어가서 자는 걸로 … 대장이 뭔가 정할 일이 있다면 회의실에서" —
+   방 id 'lead'는 그대로 두고(도면·카드·그림 이름만 수면실) 자는 중(sleep)만 들어감. 대장의 결정 일(kind lead)은 회의실 */
 function roomOf(c, st) {
   const r = roomOf0(c, st);
-  if (r !== 'lead') return r;
+  if (r !== 'lead' || (st.state || '') === 'sleep') return r;
   const many = c.m.clone || (st.also || []).some(a => a.why !== '통로 멈춤' && a.state !== 'rest')
     || (st.state === 'work' && Object.values(chars).some(o => o !== c && o.dest?.room === 'lead' && o.st.state === 'work'));   // 이미 누가 대장실에서 결정 중이면 회의실로
   return many ? 'meet' : r;
@@ -443,7 +445,8 @@ function roomOf0(c, st) {
   if (s === 'work' && GATHER.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 동료 결과 모으기(줍기·취합)는 여럿 일 — 회의실(12/19 점검 ② ④)
   if (s === 'work' && /협의체/.test((st.task || '') + ' ' + (st.project || ''))) return 'meet';   // 12/19 점검 ④: 일하는 중이라도 협의체는 회의실
   if (s === 'work' && /찾기|리포트 ?읽|조사/.test(st.task || '')) return 'research';   // 찾기·리포트 읽기·조사는 리서치실
-  if (s === 'work') return st.kind === 'lead' ? 'lead' : (KROOM[st.kind] || c.m.home || 'dev');
+  if (s === 'work') return st.kind === 'lead' ? 'meet' : (KROOM[st.kind] || (c.m.home === 'lead' ? 'meet' : c.m.home) || 'dev');
+  if (s === 'sleep') return 'lead';   // 수면실 — 사용량 한도로 자는 계정(서버가 state sleep으로 줌)
   if (s === 'meet') return 'meet';
   if (s === 'wait') return 'waitroom';   // 12/19 석스님 — 답 기다림은 대기실
   if (s === 'deliver') return 'lounge';   // 12/19 석스님 '입구·창구 빼고' — 배달(끝낸 뒤)은 휴게실로
@@ -525,7 +528,7 @@ function paperAt(p, x, y) { p.x = x; p.y = y; p.el.style.translate = `${x.toFixe
 function paperDesk() { return PAPERS.filter(p => p.st === 'desk'); }
 function paperTarget(p) {
   if (p.st === 'bag') return courier && !courier.el.hidden ? [...PHAND(courier), 4000] : null;
-  if (p.st === 'desk') { const i = paperDesk().indexOf(p), [x, y] = toS(670 + (i % 5) * 16, 238); return [x, y - 13 - Math.floor(i / 5) * 3, Math.round(Yp(250)) + 1]; }   // 분류 책상 위, 다섯 장마다 한 겹 위로
+  if (p.st === 'desk') { const i = paperDesk().indexOf(p), [x, y] = toS(665 + (i % 2) * 1.5, 238); return [x, y - 13 - i * 1.2, Math.round(Yp(250)) + 1]; }   // 12/20 석스님 "공중에 뿌리고 있어": 배달원이 선 책상 서쪽 끝에 한 묶음으로 내려놓음(장마다 1px씩 쌓임, 옛: 64px 너비에 다섯 칸으로 흩뿌림)
   if (p.st === 'hand') { const c = p.owner; return [...PHAND(c), Math.round(c.y) + 1]; }
   if (p.st === 'work' || p.st === 'file') { const c = p.owner, P = p.pull || [0, -11], L = Math.hypot(...P) || 1; return [p.sx - P[0] / L * 15, p.sy - P[1] / L * 15 - 13 + (p.st === 'file' ? 7 : 0), Math.round(p.sy - P[1] / L * 15) + 8]; }
   return null;
@@ -544,7 +547,7 @@ function paperTick(dt) {
     if (p.st === 'work' && (o.room !== p.room || o.path.length)) paperFile(p);
     if (p.st === 'gone') { p.el.classList.add('out'); if ((p.gt = (p.gt || 0) + dt) > .5) { p.el.remove(); PAPERS.splice(i, 1); } continue; }
     const T = paperTarget(p); if (!T) continue;
-    const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = 260 * dt;
+    const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = (p.st === 'desk' ? 110 : 260) * dt;   // 손에서 책상 묶음으로 놓을 때는 천천히(배달원 손 바로 앞이라 짧게 내려놓음)
     if (d > .2) paperAt(p, ...(d <= v ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));
     p.el.style.zIndex = T[2]; p.el.classList.toggle('held', p.st === 'hand' || p.st === 'bag');
     if (p.st === 'file' && d < .5 && !p.fold) { p.fold = 1; p.el.classList.add('fold'); setTimeout(() => { p.el.remove(); const k = PAPERS.indexOf(p); if (k >= 0) PAPERS.splice(k, 1); FILED[p.room] = (FILED[p.room] || 0) + 1; }, 700); }
@@ -574,7 +577,10 @@ function courierTick(dt) {
 const myPaper = c => PAPERS.find(p => p.owner === c && (p.st === 'queue' || p.st === 'bag' || p.st === 'desk'));
 function viaPost(c, d) {
   if (!d.room || (d.room === 'post' && !myPaper(c))) { go(c, d); return; }
-  const [x, y] = toS(...HE.m.pickup[pickN++ % HE.m.pickup.length]);
+  // 12/20: 편지 묶음(분류대 서쪽 끝)에 가장 가까운 빈 자리부터 — 먼 자리에서 종이가 책상 위를 멀리 날아오지 않게
+  const busy = HE.m.pickup.map(q => Object.values(chars).filter(o => o !== c && o.dest?.pickup && Math.abs(o.dest.x - toS(...q)[0]) < 1).length);
+  const k = busy.indexOf(Math.min(...busy)); pickN++;
+  const [x, y] = toS(...HE.m.pickup[k < 0 ? 0 : k]);
   go(c, { room: 'post', x, y, face: 'S', pose: 'idle', pickup: true, after: d, dir: -1 });
   if (c.pending && c.pending.pickup) c.pending.after = d;
 }

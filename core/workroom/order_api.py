@@ -305,8 +305,8 @@ def overlay(L, st):
         ca = mem.setdefault('ca', {})
         for k in ('also', 'live', 'stale', 'hold_min', 'ask', 'asker', 'doing', 'result', 'goal', 'project', 'repo', 'files', 'why'):
             ca.pop(k, None)
-        ca.update({'state': 'rest', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),
-                   'task': '사용량 한도로 쉬는 중 — %s까지, 그동안 계정 B가 대행' % lim[1].strftime('%m/%d %H:%M'),
+        ca.update({'state': 'sleep', 'kind': 'rest', 'limit': lim[1].isoformat(timespec='minutes'),   # 12/20 10:19 석스님 "한도 채워지면 수면실 들어가서 자는 걸로"
+                   'task': '사용량 한도로 자는 중 — %s에 깸, 그동안 계정 B가 대행' % lim[1].strftime('%m/%d %H:%M'),
                    'since': lim[0].isoformat(timespec='seconds') if lim[0] else nowt.isoformat(timespec='seconds'),
                    'src': '허브 core/a/LIMIT.json'})
     for mid, m in mem.items():
@@ -461,7 +461,7 @@ def beat_check(L):
 
 # 화면 wr.js KROOM과 같은 표 — 일 종류 → 방 이름(바꾸면 둘 다)
 KROOM_NAME = {'code': '개발실', 'research': '리서치실', 'archive': '리서치실', 'write': '개발실', 'school': '개발실', 'art': '그림방',
-              'meet': '회의실', 'lead': '대장실', 'media': '음악·영상실', 'post': '우편함', 'broadcast': '우편함', 'deliver': '거실'}
+              'meet': '회의실', 'lead': '회의실', 'media': '음악·영상실', 'post': '우편함', 'broadcast': '우편함', 'deliver': '거실'}
 
 
 def room_check(L):
@@ -471,9 +471,11 @@ def room_check(L):
         st = overlay(L, _state(L))
     except Exception as e:  # noqa: BLE001
         return {'error': type(e).__name__}
-    lounge = ('rest', 'wait', 'sleep', 'off')
+    lounge = ('rest', 'wait', 'off')
 
     def room(x):
+        if x.get('state') == 'sleep':
+            return '수면실'
         if x.get('state') == 'wait':
             return '대기실'
         if x.get('state') in lounge or not x.get('state'):
