@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T14:42:33+09:00",
+ "updated": "2026-12-20T14:52:15+09:00",
  "letters": {
-  "core/b/inbox/20270101-2130-해석실-miss-20270101.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T10:33:43+09:00",
-   "not_before": "2027-01-01T21:30:00+09:00",
-   "note": "일감 '할 때'"
-  },
   "core/b/inbox/20270101-2240-해석실-night-20270101.md": {
    "app": "b",
    "status": "deferred",
@@ -491,6 +484,11 @@
    "status": "fired",
    "at": "2026-12-20T14:42:33+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8H8Ud3zmXZQKCH9fz"
+  },
+  "core/signal/hq/inbox/20261220-1451-gemchat-결과.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T14:52:15+09:00"
   }
  }
 }
