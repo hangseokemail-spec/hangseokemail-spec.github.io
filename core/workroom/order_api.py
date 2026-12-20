@@ -68,6 +68,11 @@ def _save(p, obj):
 
 def _clean(s, n):
     s = re.sub(r'[\x00-\x08\x0b-\x1f\x7f]', '', str(s or '')).strip()
+    if '\ufffd' in s:   # 12/20 깨진 한글(윈도 셸 인코딩)이 목표 칸에 '����'로 뜸 — 깨진 글자는 지우고, 반 넘게 깨졌으면 비움
+        k = s.count('\ufffd')
+        s = re.sub(r'\s{2,}', ' ', s.replace('\ufffd', '')).strip()
+        if k * 2 > len(s) + k:
+            s = ''
     return s[:n]
 
 
@@ -826,7 +831,12 @@ def _all_beats(L):
     # B 실행기가 스스로 남긴 줄(같은 'B 실행기' 칸, 일감함 줄보다 늦게)이 있으면 그 줄이 이긴다 — 같은 일로 분신 둘이 서지 않게
     cbt = [_ts(x.get('at')) for x in own if x.get('who') == 'cb' and x.get('project') == 'B 실행기' and _ts(x.get('at'))]
     bx = [x for x in _b_inbox_beats() if not (x['task'].startswith('작업 중') and any(t >= _ts(x['at']) for t in cbt))]
-    return _limit_fix(own + bx, datetime.now(KST))
+    rows = own + bx
+    for x in rows:   # 이미 깨진 채 저장된 줄도 화면에 '����'로 나가지 않게
+        for k in ('project', 'task', 'result'):
+            if '\ufffd' in str(x.get(k) or ''):
+                x[k] = _clean(x[k], 300)
+    return _limit_fix(rows, datetime.now(KST))
 
 
 _flow = {'t': 0, 'v': None}

@@ -451,8 +451,11 @@ function roomOf0(c, st) {
   return 'lounge';   // 쉬는 중·답 기다림·자는 중 — 활동 안 할 때는 휴게실
 }
 /* 일감이 방으로 날아들고(서류), 끝나면 그 방에서 반짝 — 12/18 석스님 "방에 뭔가가 들어오고 … 시각 효과". 12/19 "오늘 끝·입구 창구는 뺌" — 결과 상자를 창구로 보내지 않음 */
+/* 12/20 석스님 "이상한 동작 반복 금지": 같은 세션의 일 글만 바뀌어도(커밋 제목·'보고 N분 없음' 숫자) 새 일로 쳐서
+   배달원·우편함 들르기가 몇 분마다 되풀이됐다(캡처 우편함 11명). 새 일 = 세션(sid)이 바뀌거나, sid가 없으면 프로젝트·일 글(숫자 머리 뺌)이 바뀔 때만 */
+const jobKey = st => st.sid ? 's:' + st.sid : (st.project || '') + '|' + String(st.task || '').replace(/^(보고 \d+분 없음|방금 끝냄) — /, '');
 function fx(c, prev, st, room) {
-  const startW = st.state === 'work' && (prev.state !== 'work' || prev.task !== st.task);
+  const startW = st.state === 'work' && (prev.state !== 'work' || jobKey(prev) !== jobKey(st));
   const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
   if (startW && RM[room]) {
     const g = giver(c, st), [x1, y1] = roomMid(room);
@@ -618,7 +621,7 @@ function apply(id, st, instant) {
     if (c.dest.k && (!seatUse[c.dest.k] || seatUse[c.dest.k] === id)) { seatUse[c.dest.k] = id; c.seat = c.dest.k; } else if (c.dest.k) { go(c, { ...c.dest }); }
     c.spot = spot;
   }
-  if (prev && c.dest && c.dest.room === room && (c.spot || null) === spot) { if (!instant && st.state === 'work' && prev.task !== st.task) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; if (c.viaPost) { c.viaPost = false; if (!c.path.length) viaPost(c, { ...c.dest }); } return; }
+  if (prev && c.dest && c.dest.room === room && (c.spot || null) === spot) { if (!instant && st.state === 'work' && jobKey(prev) !== jobKey(st)) fx(c, prev, st, room); c.dest.pose = pose; if (!c.path.length) c.pose = pose; if (c.viaPost) { c.viaPost = false; if (!c.path.length) viaPost(c, { ...c.dest }); } return; }
   if (prev && !instant && c.dest?.pickup && c.dest.after?.room === room && !c.pending && (c.spot || null) === spot) { c.dest.after.pose = pose; return; }   // 편지 받으러 들른 중 — 갈 방이 그대로면 길을 다시 잡지 않음
   if (instant) { doorClear(c); c.pending = null; c.sitT = c.holdT = c.mailT = c.retryT = 0; c.standing = false; }
   if (c.seat && (!room || !c.seat.startsWith(room + ':'))) { delete seatUse[c.seat]; c.seat = null; }
@@ -657,7 +660,7 @@ function syncClones(instant) {
     c.more = Math.max(0, L.length - 6);   // 6건 넘는 동시 일은 분신 대신 카드에 '그 밖에 동시 N건'
     L.slice(0, 6).forEach(a => {
       const cid = c.m.id + '~' + (a.sid || JSON.stringify([a.project || '', a.task || '', a.since || '']));   // 세션 id 우선 — 같은 프로젝트·같은 앞글자 일이 서로 덮지 않게
-      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, project: a.project || '', goal: a.goal || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
+      const st = fresh({ state: a.state === 'wait' ? 'wait' : a.state === 'meet' ? 'meet' : 'work', kind: a.kind || 'code', task: a.task, sid: a.sid || '', project: a.project || '', goal: a.goal || '', since: a.since, last: a.last || a.since, model: a.model || '', why: a.why || '', src: c.m.name + '의 동시 진행 일' + (a.sid ? ' (세션 ' + a.sid.slice(-4) + ')' : '') });
       if (st.state === 'rest') return;   // 소식 끊긴 동시 일은 분신 없이
       want[cid] = { c, st };
     });
@@ -930,7 +933,7 @@ function syncGoals(force) {
     if ((t.dataset.gm || '') !== m) { if (m) t.dataset.gm = m; else delete t.dataset.gm; }
     if (g && t.dataset.gi !== g.id + g.color) { t.style.setProperty('--gc', g.color); t.dataset.gi = g.id + g.color; } else if (!g) delete t.dataset.gi;
     t.title = g ? '목표: ' + g.text : ''; }
-  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.map(g => `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(g.text + (g.fin ? ' — 방금 끝남, 곧 사라집니다' : ` — 지금 ${g.n}건 하는 중: ${g.t}`))}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(g.text)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
+  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.filter(g => !g.fin).map(g => `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(g.text + (g.fin ? ' — 방금 끝남, 곧 사라집니다' : ` — 지금 ${g.n}건 하는 중: ${g.t}`))}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(g.text)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
   if (force || h !== syncGoals.h) { syncGoals.h = h; $('#tabs').innerHTML = h; }
 }
 setInterval(syncGoals, 1500);
@@ -1057,6 +1060,14 @@ let seenEv = null;
 /* 끝났거나 소식이 끊긴 친구는 곧장 휴게실로(12/18 석스님 "끝나고 거기 남으면 안 됨").
    마지막 소식에서 일 30분(실행기가 지금 돌린다고 한 일은 4시간)·회의 30분·배달 10분·답 기다림 60분이 지나면 쉬는 중. */
 const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
+/* 12/20 석스님 캡처 '✚ ���� A ���� ��…': 글자가 깨져 온 보고 줄(윈도 셸이 한글을 다른 인코딩으로 보냄)이 목표·이름표에 그대로 떴다.
+   깨진 글자(U+FFFD)는 지우고, 깨진 글이 반 넘는 칸은 비운다(프로젝트가 비면 '그 밖의 일'). */
+function unbreak(o) {
+  if (typeof o === 'string') { if (!o.includes('\uFFFD')) return o; const n = (o.match(/\uFFFD/g) || []).length, t = o.replace(/\uFFFD+/g, '').replace(/\s{2,}/g, ' ').trim(); return n * 2 > o.length || t.replace(/[\s\dA-Za-z.,:;()\-—·|/]/g, '').length < 2 ? '' : t; }
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = unbreak(o[i]); return o; }
+  if (o && typeof o === 'object') for (const k in o) o[k] = unbreak(o[k]);
+  return o;
+}
 function fresh(st) {
   // 12/19 점검 ③ 네온: 일감 통로(req/) 일은 서버가 시한(limit)+10분을 넘기면 '멈춤 의심'으로 바꿔 주므로, 화면은 그 시한까지 일로 둔다(옛: 30분 뒤 거실로)
   const lim = st.state === 'work' && /^일감 통로 req\//.test(st.src || '') ? Math.max(STALE.work, (+st.limit || 0) + 15)
@@ -1073,6 +1084,7 @@ function applyData(d, instant) {
     if (!C || (!['work', 'meet'].includes(C.state) && ['work', 'meet'].includes(L.state))) d.members.ca = L;
   }
   for (const e of d.events || []) if (e.who === 'lead') e.who = 'ca';
+  unbreak(d);
   data = d;
   const evs = d.events || [], key = e => e.at + e.who + e.text;
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
