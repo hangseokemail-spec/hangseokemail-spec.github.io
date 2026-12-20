@@ -1,0 +1,71 @@
+{
+ "id": "20261220-gem-rv-a-handoff-auto",
+ "to": "gemini",
+ "title": "두 번째 시각(code) 20261220-gem-rv-a-handoff-auto",
+ "model": "codex:gpt-6.2-sol",
+ "route": "gpt(agy 제미나이 주간 12% 아래 — 채팅 대신 GPT, 12/12 석스님 GPT 유지)",
+ "note": "모델 carbon 실패(rc=1) → 다음: he 'carbon' model is not supported when using Codex with a ChatGPT account. ERROR: The 'carbon' model is not supported when using Codex with a ChatGPT account. ",
+ "kind": "code",
+ "job": "code_review",
+ "slot": "alt",
+ "target": "gemini:carbon",
+ "seat": "gemini",
+ "started": "2026-12-20T09:48:36+09:00",
+ "finished": "2026-12-20T09:49:29+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "자동 한도 표시가 자정을 넘겨 확정되면 전날 밤 몫이 누락됩니다. 손 해제는 다음 회차에 되돌아갈 수 있고, 일감 생성 중 오류가 나면 빈 파일이 남아 재시도를 막습니다.",
+  "items": [
+   {
+    "where": "core/runner/a_handoff.py · plan()의 day = now.date()",
+    "issue": "일요일 22:30에 마지막 맥박이 오고 130분 뒤인 월요일 00:40에 한도가 표시되면, 일요일 23:00 몫은 인계 구간에 들어가도 조회 대상에서 빠집니다.",
+    "suggest": "유효한 since가 있으면 since의 KST 날짜부터 오늘까지 설정된 요일과 시각을 평가하세요. 각 날짜를 파일명에 반영하고 기존 중복 검사와 since ≤ at ≤ now 및 at < until 조건을 적용하세요. since가 비어 있으면 오늘만 조회하는 기존 동작을 유지하세요.",
+    "severity": "high",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/a_handoff.py · run()의 open(p, 'w') 및 body()",
+    "issue": "최종 파일을 먼저 연 뒤 본문을 만듭니다. 예를 들어 todo가 null이면 본문 생성이 실패해 빈 파일이 남고, 다음 회차에는 exists()가 이를 이미 생성한 일감으로 간주합니다. 쓰기 중 프로세스가 종료돼도 불완전한 파일이 같은 방식으로 재시도를 막습니다.",
+    "suggest": "본문 생성과 검증을 끝낸 뒤 임시 파일에 쓰고, 쓰기가 끝난 파일만 최종 이름으로 원자적으로 공개하세요. 실패한 일감은 ID와 시각을 기록하고 같은 회차의 다른 일감 처리를 계속하세요.",
+    "severity": "high",
+    "confidence": 100
+   },
+   {
+    "where": "core/runner/a_handoff.py · main()의 clear 분기 및 auto_check()",
+    "issue": "손으로 clear를 실행해도 감시 창 안에서 맥박이 여전히 만료 상태라면 다음 run이 자동 한도를 다시 표시합니다. 현재 clear는 해제 시각을 지우고, 자동 판정은 손 해제 여부를 읽지 않습니다.",
+    "suggest": "손 해제 시 현재 감시 창의 종료 시각을 자동 표시 억제 기한으로 저장하고 auto_check()에서 확인하세요. 이후 명시적으로 set을 실행하면 억제 상태를 지우세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/a_handoff.py · auto_check(), auto(), write_limit(), plan()의 LIMIT.json 접근",
+    "issue": "자동 판정 후 기록하기 전에 별도 프로세스가 손 표시를 저장하면 자동 해제가 그 손 표시를 덮어쓸 수 있습니다. LIMIT.json을 직접 덮어쓰므로 읽는 쪽이 빈 파일을 볼 수 있고, run과 plan이 한 회차에 여러 번 읽어 서로 다른 until과 since를 사용할 수도 있습니다.",
+    "suggest": "자동 판정과 기록, 수동 set·clear가 같은 잠금을 사용하게 하고 잠금 안에서 수동 표시 여부를 확인하세요. LIMIT.json은 임시 파일을 os.replace()로 교체하고, 인계 계획과 본문 생성에는 한 번 읽은 동일한 상태를 전달하세요.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/runner/a_handoff.py · _load(), plan() 및 watch_conf()",
+    "issue": "HANDOFF.json이 손상되면 빈 일감 목록으로 처리되고, 유효한 JSON이라도 최상위가 null이나 배열이면 .get()에서 중단됩니다. at이 24:00이거나 days가 숫자인 일감도 검증 범위를 벗어나 전체 회차를 중단시킵니다. WATCH.json이 손상되면 기본 감시 창으로 조용히 돌아갑니다.",
+    "suggest": "파일 부재와 읽기·파싱 오류를 구분하고, 설정 경로와 잘못된 필드만 진단에 기록하세요. HANDOFF의 개별 일감은 ID, 시각 범위, 요일 목록, todo와 result 타입을 검증해 정상 일감을 계속 처리하세요. WATCH가 존재하지만 유효하지 않으면 이번 회차의 자동 판정만 건너뛰고 손 표시는 적용하세요.",
+    "severity": "mid",
+    "confidence": 100
+   },
+   {
+    "where": "core/runner/a_handoff.py · main()의 --now·--since, limit()의 since, write_limit()의 시각 직렬화",
+    "issue": "잘못된 --now는 None으로 흘러가 실행 경로에 따라 예외가 나거나 검증 없이 끝납니다. 잘못된 --since는 빈 값으로 저장돼 그날 앞선 몫까지 넘길 수 있습니다. 정상 시각도 분 단위로 잘라 저장하므로 since가 10:00:45라면 이미 앞선 10:00 몫이 인계 대상이 됩니다.",
+    "suggest": "명시된 --now와 --since가 파싱되지 않으면 argparse 오류를 내세요. LIMIT.json에 비어 있지 않은 잘못된 since가 있으면 필드명을 표시하고 해당 인계를 중단하세요. 시각은 초와 소수 초를 보존해 저장하세요.",
+    "severity": "mid",
+    "confidence": 99
+   },
+   {
+    "where": "core/runner/a_handoff.py · fname(), write_limit(), limit()의 경고",
+    "issue": "일감 ID의 경로 구분자와 줄바꿈이 파일 경로와 로그에 그대로 들어갑니다. 또 --why는 LIMIT.json에 그대로 저장되고 잘못된 until의 원문은 경고에 노출됩니다. 운영자가 오류 메시지나 민감한 값을 붙여 넣으면 커밋 대상 파일이나 로그로 복제될 수 있습니다.",
+    "suggest": "일감 ID를 단일 파일명 구성 요소로 검증하고 경로 구분자와 제어 문자를 거부하세요. 자동화 로그에는 잘못된 설정의 경로와 필드명만 남기고, 커밋되는 LIMIT.json의 수동 사유는 정해진 값으로 제한하세요.",
+    "severity": "mid",
+    "confidence": 91
+   }
+  ]
+ }
+}
