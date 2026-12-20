@@ -16979,6 +16979,34 @@
    ],
    "skip_if_pre": true,
    "log_skip": false
+  },
+  {
+   "name": "brain-episodes",
+   "lane": "quick",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "priority": 5,
+   "cron": [
+    "30 10 * * 0"
+   ],
+   "late_ok_min": 240,
+   "nice": 15,
+   "mem_mb": 120,
+   "mem_src": "추정(사건 107건 × 시세 풀 약 300종목 2021~ 일봉, 로컬 3초)",
+   "timeout_min": 10,
+   "cmd": [
+    "python3 core/thesis/episodes.py build && python3 core/thesis/episodes.py index && python3 core/thesis/predict.py score && python3 core/thesis/analog.py today"
+   ],
+   "commit": {
+    "paths": [
+     "core/thesis/episodes",
+     "core/thesis/predict",
+     "core/thesis/analog"
+    ],
+    "message": "뇌 사건 기억 결과·대비 기업 장부 채점·닮은 날 그림자 {kst_date}(서버 brain-episodes)"
+   },
+   "where_why": "공동 시세 풀을 읽음 — 코드만(토큰 0)",
+   "note": "2026-12-20 brief-chart 「나만의 AI 뇌 구조 최종 점검」(석스님 직접 지시): 사건 기억 결과 갱신 → INDEX.md, 대비 기업 장부 만기 채점, 숫자 상태 닮은 날은 불통과라 그림자 장부만. 규칙 core/thesis/EPISODES.md·PREDICT.md·ANALOG.md. 일요일 오전 — 아침 창 밖."
   }
  ],
  "server": {
