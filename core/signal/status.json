@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T11:30:06+09:00",
+ "updated": "2026-12-20T11:35:09+09:00",
  "letters": {
   "core/signal/a-takeover/inbox/20261220-0955-알고리즘-전담-이관.md": {
    "app": "a-takeover",
@@ -471,13 +471,6 @@
    "at": "2026-12-20T11:30:06+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk8pEFuGFEFVb77gkRe"
   },
-  "core/signal/hq/inbox/20261220-1110-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T11:30:06+09:00",
-   "not_before": "2026-12-20T11:35:06+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/a-takeover/inbox/20261220-1130-석코노미-회사숫자-공동풀.md": {
    "app": "a-takeover",
    "status": "next-regular",
@@ -488,18 +481,24 @@
    "status": "next-regular",
    "at": "2026-12-20T11:30:06+09:00"
   },
+  "core/signal/hq/inbox/20261220-1110-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-20T11:35:09+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk68gvhfPH38MpTDFmS"
+  },
   "core/signal/hq/inbox/20261220-1123-b-결과.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-20T11:30:06+09:00",
-   "not_before": "2026-12-20T11:35:06+09:00",
+   "at": "2026-12-20T11:35:09+09:00",
+   "not_before": "2026-12-20T11:40:09+09:00",
    "note": "5분 간격"
   },
   "core/signal/hq/inbox/20261220-1124-b-결과.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-20T11:30:06+09:00",
-   "not_before": "2026-12-20T11:35:06+09:00",
+   "at": "2026-12-20T11:35:09+09:00",
+   "not_before": "2026-12-20T11:40:09+09:00",
    "note": "5분 간격"
   }
  }
