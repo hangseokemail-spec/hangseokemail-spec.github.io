@@ -195,6 +195,32 @@ def _f(v):
         return None
 
 
+FINMIND = 'https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockMonthRevenue&data_id={code}&start_date=2014-01-01'
+
+
+def tw_mem_backfill(errs):
+    """12/20 석스님 "차트가 있어야 지금 수치가 의미를 가지지" — TWSE 공개 창구는 최신 한 달뿐이라 난야(2408)·윈본드(2344) 월매출이
+    두 달 치뿐이었다. FinMind 공개 API(키 없음)에서 2014년~을 한 번 채운다(장부에 36개월 넘게 있으면 건너뜀). 값 단위는 TWSE와 같게 천 대만달러."""
+    n = 0
+    for code in TW_MEM:
+        sid = f'twse:rev_{code}'
+        try:
+            if len(ledger.get_series([sid]).get(sid, [])) > 36:
+                continue
+            rows = feed.get(FINMIND.format(code=code)).get('data') or []
+        except Exception as e:  # noqa: BLE001
+            errs.append(f'finmind {code}: {e}'[:120])
+            continue
+        kn = feed.now().isoformat(timespec='seconds')
+        pts = [{'date': f"{int(r['revenue_year']):04d}-{int(r['revenue_month']):02d}-01", 'value': float(r['revenue']) / 1000, 'known_at': kn}
+               for r in rows if r.get('revenue')]
+        if pts:
+            n += ledger.put_series(sid, pts)
+            ledger.register(sid, src='twse', unit='천 대만달러', freq='월', axis=['semi'], history='2014~(12/20 FinMind로 채움, 그 뒤 TWSE 한 달씩)',
+                            note=f'{TW_MEM[code]} 월매출')
+    return n
+
+
 def mem_lead(errs):
     """12/20 석스님(카드 B '한 줄 더 늘리기') — 브리프 Desk '메모리 선행' 줄이 읽는 공개 파일. 서버 장부 값을 옮기고 전년비만 계산(코드만, 토큰 0).
     kr_semi = 한국 반도체 수출 전년비(관세청 10일 잠정 — 그달 가장 늦은 구간 M>20>10, 작년 같은 구간과 비교) · kr_mem = 한국 메모리 수출(HS 854232, 월, 억달러)
@@ -218,9 +244,11 @@ def mem_lead(errs):
                 spans[ym] = p
                 break
     hist['kr_semi'] = semi[-120:]
-    hist['kr_mem'] = [[d, round(v / 1e8, 2)] for d, v in sorted(m['customs:exp_hs854232'].items())][-60:]
+    hist['kr_mem'] = [[d, round(v / 1e8, 2)] for d, v in sorted(m['customs:exp_hs854232'].items())][-120:]
     rv, ly = m['twse:rev_2408'], m['twse:ly_2408']
-    hist['nanya'] = [[d, round((rv[d] / ly[d] - 1) * 100, 1)] for d in sorted(rv) if ly.get(d)][-60:]
+    # 12/20: 작년 같은 달 값은 원천 去年當月 > 매출 기록 자체(FinMind로 2014~ 채움) 순서
+    ly0 = lambda d: ly.get(d) or rv.get(f'{int(d[:4]) - 1}{d[4:]}')
+    hist['nanya'] = [[d, round((rv[d] / ly0(d) - 1) * 100, 1)] for d in sorted(rv) if ly0(d)][-120:]
     hist['cfm_dram'] = sorted([d, v] for d, v in m['cfm:dram_index'].items())[-200:]
     hist['cfm_nand'] = sorted([d, v] for d, v in m['cfm:nand_index'].items())[-200:]
     last = semi[-1][0][:7] if semi else None
@@ -300,7 +328,13 @@ def customs(errs):
     n = 0
     for hs, desc in HS.items():
         x = ''
-        for start, end in spans:
+        sp = spans
+        try:   # 12/20 석스님 "차트가 있어야" — 장부에 30개월 이하면 2016년부터 1년 구간씩 한 번 채움(그 뒤엔 24개월만)
+            if len(ledger.get_series([f'customs:exp_hs{hs}']).get(f'customs:exp_hs{hs}', [])) <= 30:
+                sp = [(f'{y}{s1.strftime("%m")}', f'{y + 1}{e0.strftime("%m")}') for y in range(2016, s0.year)] + spans
+        except Exception:  # noqa: BLE001
+            pass
+        for start, end in sp:
             url = ('https://apis.data.go.kr/1220000/Itemtrade/getItemtradeList?serviceKey=' + urllib.parse.quote(key, safe='')
                    + f'&strtYymm={start}&endYymm={end}&hsSgn={hs}')
             try:
@@ -325,7 +359,7 @@ def customs(errs):
         rows = [{'date': f'{y[:4]}-{y[5:]}-01', 'value': v, 'known_at': feed.now().isoformat(timespec='seconds')} for y, v in sorted(tot.items())]
         sid = f'customs:exp_hs{hs}'
         n += ledger.put_series(sid, rows)
-        ledger.register(sid, src='customs', unit='달러', freq='월', axis=['semi'], history='최근 24개월부터 쌓음',
+        ledger.register(sid, src='customs', unit='달러', freq='월', axis=['semi'], history='2016~(12/20 한 번 채움), 그 뒤 최근 24개월씩',
                         note=f'한국 {desc} 수출(HS {hs}) — known_at은 받은 시각(발표는 다음 달 중순)')
     return n, 'ok'
 
@@ -465,6 +499,10 @@ def main():
         errs.append(f'vast: {e}'[:120])
     cu, cu_state = customs(errs)
     cn, cn_state = customs_nation(errs)
+    try:
+        tw_mem_backfill(errs)
+    except Exception as e:  # noqa: BLE001
+        errs.append(f'tw_mem_backfill: {e}'[:120])
     try:
         ml = mem_lead(errs)
     except Exception as e:  # noqa: BLE001

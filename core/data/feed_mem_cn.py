@@ -133,6 +133,9 @@ def _back(dates, day, n):
     return old[-1] if old else None
 
 
+CFM_HIST = {}   # 12/20 지수 그림 자료(nand·dram → [[날짜, 값]])
+
+
 def cfm(errs):
     rows, day = {}, None
     for page, label in CFM_PAGES.items():
@@ -156,14 +159,36 @@ def cfm(errs):
         # 화면 오른쪽 '价格指数 NAND DRAM' 아래 지수 두 줄(NAND 먼저) — 모든 쪽에 같은 값
         for kind, (v, pct, d) in zip(('nand', 'dram'), re.findall(r'当前指数: \|(\d+)\|(-?[\d.]+)%\|(\d{4}-\d{2}-\d{2})', s)):
             rows[f'{kind}_index'] = {'name': f'CFM {kind.upper()} 지수', 'group': '지수', 'price': float(v), 'pct': float(pct), 'date': d}
+        # 12/20 석스님 "차트가 있어야" — 지수 그림 안 자료(var data = NAND, var data1 = DRAM, 최근 30주쯤, 날짜는 월-일만) → 해를 거꾸로 붙여 통째로
+        for kind, var in (('nand', 'data'), ('dram', 'data1')):
+            mm = re.search(r'var ' + var + r' = (\[.*?\]);', h, re.S)
+            last = (rows.get(f'{kind}_index') or {}).get('date')
+            if not mm or not last:
+                continue
+            try:
+                pts = json.loads(mm.group(1))
+            except ValueError:
+                continue
+            y, prev, hist = int(last[:4]), last[5:], []
+            for p in reversed(pts):
+                md = str(p.get('date', ''))
+                if not re.fullmatch(r'\d{2}-\d{2}', md) or p.get('index') is None:
+                    continue
+                if md > prev:
+                    y -= 1
+                hist.append([f'{y}-{md}', float(p['index'])])
+                prev = md
+            if hist:
+                CFM_HIST[kind] = sorted(hist)
     n = 0
     if day and rows:
         kn = feed.now().isoformat(timespec='seconds')
         for slug, r in rows.items():
             sid = f'cfm:{slug}'
-            n += ledger.put_series(sid, [{'date': r.get('date') or day, 'value': r['price'], 'known_at': kn}])
+            past = [{'date': d, 'value': v, 'known_at': kn} for d, v in CFM_HIST.get(slug[:-6], []) if slug.endswith('_index') and d < (r.get('date') or day)]
+            n += ledger.put_series(sid, past + [{'date': r.get('date') or day, 'value': r['price'], 'known_at': kn}])
             ledger.register(sid, src='cfm', unit='지수' if slug.endswith('_index') else '달러', freq='주(화 11:00 베이징)', axis=['semi'],
-                            history='2026-12-15~(과거 없음)', note=f"CFM 闪存市场 {r['group']} — {r['name']}")
+                            history='지수는 2026-05~(사이트 그림 자료로 채움), 가격은 2026-12-15~', note=f"CFM 闪存市场 {r['group']} — {r['name']}")
     return day, rows, n
 
 
