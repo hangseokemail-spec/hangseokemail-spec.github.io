@@ -275,6 +275,12 @@ def overlay(L, st):
                   'task': (('방금 끝냄 — ' if st2 == 'rest' else '') + text.splitlines()[0])[:140] if text else kind,
                   'doing': text, 'since': t.isoformat(timespec='seconds'),
                   'src': '연합 장부 대화 탭 — ' + (kind or '말') + (' → ' + b['to'] if b.get('to') else '')})
+        m.pop('stale', None)
+        m.pop('hold_min', None)
+        if st2 == 'work':
+            m['_say_at'] = t.isoformat(timespec='seconds')   # 이 줄보다 먼저 쓴 beat(끝 줄)가 _beats_into에서 '받음'을 덮지 않게(12/20 B)
+            if busy:
+                m['hold_min'] = 180   # 화면 fresh()가 30분 뒤 휴게실로 보내던 것 — 받음·시작 줄은 서버와 같이 3시간(12/20 B)
         if st2 == 'work' and age > 30 * 60:   # '마지막 보고 N분 넘은 작업 중 AI' 경고(12/20)
             m['stale'] = int(age // 60)
             m['task'] = f'보고 {int(age // 60)}분 없음 — ' + str(m.get('task') or '')[:120]
@@ -290,6 +296,7 @@ def overlay(L, st):
         if e.get('who') == 'lead':
             e['who'] = 'ca'
     for mid, m in mem.items():
+        m.pop('_say_at', None)
         if not m.get('last') and m.get('since'):
             m['last'] = m['since']
     ev.sort(key=lambda e: e.get('at', ''), reverse=True)
@@ -633,7 +640,7 @@ def _hub_live_beats():
 
 
 _LEDGER = os.environ.get('SEOKS_LEDGER_DIR', '/srv/seoks/repos/all/seoks-ledger@main')
-_LEDGER_WHO = {'dot': 'dot', 'muse': 'muse', 'pickle': 'pickle', 'vooy': 'vooy', 'b-duet': 'bd'}
+_LEDGER_WHO = {'dot': 'dot', 'muse': 'muse', 'pickle': 'pickle', 'vooy': 'vooy', 'b-duet': 'bd', 'grok': 'grok', 'grokbot': 'grok'}   # 12/20 그록봇 지휘 편지도
 _lg_cache = {'t': 0, 'v': []}
 
 
@@ -683,16 +690,90 @@ def _ledger_mail_beats():
                 out.append({'phase': 'beat', 'who': who, 'step': 'done' if done else 'start', 'state': 'rest' if done else 'work',
                             'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, title, re.I)), 'research'),
                             'task': ('결과 보냄 — ' if done else '지휘 받음 — ') + title, 'project': '에이전트 지휘', 'result': '',
-                            'at': t.isoformat(timespec='seconds'), 'ttl_h': 0.5 if done else 2, 'auto': False,
+                            'at': t.isoformat(timespec='seconds'), 'ttl_h': 0.5 if done else 3, 'auto': False, 'hold': not done,
                             'sid': hashlib.md5(base.encode()).hexdigest()[:8], 'asker': '클로드 A' if who != 'bd' else '전략실',
                             'src': '장부 지휘 편지함(command/' + d + '/' + box + ')'})
     _lg_cache['v'] = out
     return out
 
 
+_bx_cache = {'t': 0, 'v': []}
+
+
+def _b_inbox_beats():
+    """12/20 석스님 "일을 받았고 작업을 하고 있으면 작업실 모니터링에 다 잡혀야": 허브 core/b/inbox에 일감이 생기면 클로드 B(cb)를
+    '받음(작업 중)'으로 — B 실행기가 스스로 줄을 남기기 전에도. 선점(core/claims/b-<이름>.json)이 걸리면 '작업 중(누가)',
+    done/으로 옮겨지면 '끝냄'. 올라온 지 3시간 넘은 안 잡힌 일감(밀린 것)은 작업 중으로 세지 않는다. 제목 줄만 읽음. 2분 캐시."""
+    import hashlib
+    import subprocess
+    import time
+    if time.time() - _bx_cache['t'] < 120:
+        return _bx_cache['v']
+    _bx_cache['t'] = time.time()
+    seen = {}
+    try:
+        r = subprocess.run(['git', '-c', 'safe.directory=*', '-C', _HUB, 'log', '--since=26 hours ago', '--format=@%ct', '--name-only',
+                            '--diff-filter=A', '--', 'core/b/inbox'], capture_output=True, text=True, timeout=8)
+        ct = 0
+        for ln in (r.stdout or '').splitlines():
+            if ln.startswith('@'):
+                ct = int(ln[1:] or 0)
+            elif ln.strip() and ln not in seen:
+                seen[ln] = ct
+    except Exception:  # noqa: BLE001
+        pass
+    nowt, out = datetime.now(KST), []
+    for box in ('', 'done'):
+        for f in glob.glob(os.path.join(_HUB, 'core', 'b', 'inbox', box, '*.md')):
+            name = os.path.basename(f)
+            rel = 'core/b/inbox/' + (box + '/' if box else '') + name
+            try:
+                t = datetime.fromtimestamp(seen.get(rel) or os.path.getmtime(f), KST)
+                head = open(f, encoding='utf-8').read(3000)
+            except OSError:
+                continue
+            age = (nowt - t).total_seconds()
+            done = box == 'done'
+            if age > (1800 if done else 24 * 3600):
+                continue
+            mt = re.search(r'^#\s+(.+)$', head, re.M)
+            title = _clean(mt.group(1) if mt else re.sub(r'^\d{8}-\d{4}-', '', name[:-3]).replace('-', ' '), 60)
+            if not done and re.search(r'^처리:', head, re.M):
+                continue
+            mw = re.search(r'^-\s*할 때:\s*(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})', head, re.M)
+            if mw and not done:
+                try:
+                    if datetime.fromisoformat(mw.group(1) + 'T' + mw.group(2) + ':00+09:00') > nowt:
+                        continue   # 앞날 일감은 아직 받은 게 아님
+                except ValueError:
+                    pass
+            cl = _load(os.path.join(_HUB, 'core', 'claims', 'b-' + name[:-3] + '.json'), None) or {}
+            held = bool(cl.get('by')) and (_ts(cl.get('until')) or nowt) > nowt
+            if not done and not held and age > 3 * 3600:
+                continue   # 밀린 일감 — 작업 중이 아님(쉬는 동료 → 맡길 일 칸이 따로 보여 줌)
+            if BEAT_BAD.search(title):
+                continue
+            api = bool(re.search(r'^-\s*실행:\s*API', head, re.M))
+            by = str(cl.get('by') or '')[:30]
+            task = ('끝냄 — ' if done else ('작업 중(' + by + ') — ') if held else '받음 — ') + title
+            at = t if done or not held else (_ts(cl.get('at')) or t)
+            out.append({'phase': 'beat', 'who': 'cb', 'step': 'done' if done else 'start', 'state': 'rest' if done else 'work',
+                        'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, title, re.I)), 'code'),
+                        'task': task[:140], 'project': 'B 실행기', 'result': '', 'at': at.isoformat(timespec='seconds'),
+                        'ttl_h': 0.5 if done else 3, 'auto': False, 'hold': not done, 'asker': '전략실',
+                        'sid': hashlib.md5(name.encode()).hexdigest()[:8], 'src': 'B 일감함(core/b/inbox' + ('/done' if done else '') + ')',
+                        **({'model': 'API 실행기'} if api else {})})
+    _bx_cache['v'] = out
+    return out
+
+
 def _all_beats(L):
-    """작업실 줄 세 길을 한 목록으로: 서버 beat API 파일 + 허브 live + 장부 지휘 편지함."""
-    return [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats() + _ledger_mail_beats()
+    """작업실 줄 네 길을 한 목록으로: 서버 beat API 파일 + 허브 live + 장부 지휘 편지함 + B 일감함."""
+    own = [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats() + _ledger_mail_beats()
+    # B 실행기가 스스로 남긴 줄(같은 'B 실행기' 칸, 일감함 줄보다 늦게)이 있으면 그 줄이 이긴다 — 같은 일로 분신 둘이 서지 않게
+    cbt = [_ts(x.get('at')) for x in own if x.get('who') == 'cb' and x.get('project') == 'B 실행기' and _ts(x.get('at'))]
+    bx = [x for x in _b_inbox_beats() if not (x['task'].startswith('작업 중') and any(t >= _ts(x['at']) for t in cbt))]
+    return own + bx
 
 
 _flow = {'t': 0, 'v': None}
@@ -796,6 +877,11 @@ def _beats_into(L, st, nowt):
         m = mem.setdefault(who, {'state': 'rest', 'kind': 'rest', 'task': '대기 — 부르면 바로 옵니다'})
         if m.get('live') and m.get('state') == 'work' and b['state'] != 'work':
             continue
+        sa, bt = _ts(m.get('_say_at')), _ts(b.get('at'))
+        if sa and bt and bt < sa and b['state'] != 'work':
+            continue   # 12/20 B: 대화 탭 '받음' 줄이 더 새것 — 그보다 먼저 쓴 끝·막힘 줄로 '쉬는 중'을 만들지 않음
+        for k in ('stale', 'hold_min'):
+            m.pop(k, None)
         for k in ('ask', 'asker', 'doing', 'goal'):
             m.pop(k, None)
         if b.get('goal'):
@@ -805,6 +891,12 @@ def _beats_into(L, st, nowt):
                   'since': b['at'], 'last': b['at'], 'src': '세션이 바로 보낸 한 줄', 'live': b['state'] == 'work'})
         if b.get('project'):
             m['project'] = b['project']
+        if b.get('hold') and b['state'] == 'work':   # 받은 일(지휘 편지·B 일감) — 받은 쪽이 따로 안 남겨도 ttl 동안 '작업 중', 30분 넘게 새 줄 없으면 경고
+            m['hold_min'] = int(float(b.get('ttl_h') or 2) * 60)
+            bage = (nowt - _ts(b['at'])).total_seconds() if _ts(b.get('at')) else 0
+            if bage > 30 * 60:
+                m['stale'] = int(bage // 60)
+                m['task'] = f'보고 {int(bage // 60)}분 없음 — ' + str(m.get('task') or '')[:120]
         m['model'] = b.get('model') or m.get('model') or ''
         m['sid'] = b.get('sid') or ''
         if b.get('asker') and b['state'] != 'rest':

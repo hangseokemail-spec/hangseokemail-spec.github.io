@@ -747,6 +747,8 @@ function renderCards() {
 function blockRows(all, steps) {
   const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 60000); return !t ? '' : m < 60 ? Math.round(m) + '분째' : Math.floor(m / 60) + '시간째'; };
   const rows = all.filter(c => c.st.state === 'wait').map(c => ({ who: c.m.id, name: nmOf(c), me: needsMe(c), why: c.st.why || (needsMe(c) ? '석스님 손' : '답 기다림'), task: c.st.task || '', note: c.st.waiting_on || '', t: c.st.since || c.st.last }));
+  // 12/20 석스님 "일을 받았고 작업을 하고 있으면 다 잡혀야": 받고 30분 넘게 새 보고가 없는 '작업 중' AI도 같은 빨간 띠로(서버 stale = 분)
+  for (const c of all.filter(c => c.st.state === 'work' && +c.st.stale > 0)) rows.push({ who: c.m.id, name: nmOf(c), me: false, why: '보고 끊김', task: String(c.st.task || '').replace(/^보고 \d+분 없음 — /, ''), note: c.st.stale + '분째 새 보고 없음 — 받은 일이라 하는 중으로 둠', t: c.st.since || c.st.last });
   for (const x of steps.filter(x => x.s === 'stuck' && !(x.who && chars[x.who] && chars[x.who].st.state === 'wait'))) rows.push({ who: x.who, name: x.who ? NM(x.who) : '?', me: false, why: '멈춤 의심', task: x.t, note: x.pj, t: x.at });
   // 12/19 석스님 "안 멈췄는데 왜 멈췄다고" — 서버 일감 통로가 통째로 멈춘 것은 AI마다 경고하지 않고 한 줄로(누구 잘못인지 분명히)
   const pr = rows.filter(r => r.why === '통로 멈춤');
@@ -1046,7 +1048,8 @@ const STALE = { work: 30, meet: 30, deliver: 10, wait: 60 };
 function fresh(st) {
   // 12/19 점검 ③ 네온: 일감 통로(req/) 일은 서버가 시한(limit)+10분을 넘기면 '멈춤 의심'으로 바꿔 주므로, 화면은 그 시한까지 일로 둔다(옛: 30분 뒤 거실로)
   const lim = st.state === 'work' && /^일감 통로 req\//.test(st.src || '') ? Math.max(STALE.work, (+st.limit || 0) + 15)
-    : st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240 : STALE[st.state];   // 세션 보고는 자동 고리가 5분마다 살아 있음을 보내므로 30분
+    : st.state === 'work' && st.live && /^실행기/.test(st.src || '') ? 240
+    : st.state === 'work' && +st.hold_min ? Math.max(STALE.work, +st.hold_min) : STALE[st.state];   // 세션 보고는 자동 고리가 5분마다 살아 있음을 보내므로 30분 · 12/20 받은 일(대화 탭 받음·지휘 편지·B 일감)은 서버가 준 hold_min까지 '작업 중'
   const t = st.last || st.since;
   if (!lim || !t || data?.source === 'demo' || (st.state === 'wait' && st.why)) return st;   // 순서 코드가 잡은 막힘(why)은 저절로 휴게실로 보내지 않음(12/18 협의체)
   const min = (Date.now() - new Date(t)) / 60000;
