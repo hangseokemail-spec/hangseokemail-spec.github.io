@@ -1,0 +1,155 @@
+{
+ "date": "2026-12-20",
+ "made_at": "2026-12-20T22:16+09:00",
+ "docs": [
+  "core/NOW.md",
+  "core/brief/RUN-judge.md",
+  "core/travel/README.md",
+  "core/agents/COMPUTE_NOTICE.md",
+  "core/interp/README.md",
+  "core/brief/RUN-weekly.md",
+  "core/runner/README.md",
+  "core/seokonomy/eval/README.md",
+  "core/compute/README.md",
+  "core/notify/README.md",
+  "core/publish/README.md",
+  "workroom/README.md",
+  "core/workroom/README.md",
+  "core/home/README.md",
+  "core/brief/CONTRACT.md",
+  "core/brief/RUN-front.md",
+  "core/ops/ask/README.md"
+ ],
+ "missing_paths": [
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/thesis/episodes/recall_log.jsonl"
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "path": "core/thesis/predict/"
+  },
+  {
+   "file": "core/interp/README.md",
+   "path": "core/interp/cut.jsonl"
+  },
+  {
+   "file": "core/interp/README.md",
+   "path": "tools/interp.py"
+  },
+  {
+   "file": "core/interp/README.md",
+   "path": "tools/week_tasks.py"
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/compute/README.md",
+   "path": "core/ops/codex_usage.json"
+  },
+  {
+   "file": "core/home/README.md",
+   "path": "core/ops/home_worker_2.json"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/balance.json"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/rehearsal/ON"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/today.py"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/tools/digest.py"
+  },
+  {
+   "file": "core/brief/CONTRACT.md",
+   "path": "core/brief/wind_lines.json"
+  }
+ ],
+ "untested": [
+  "core/data/feed_industry.py",
+  "core/data/feed_mem_cn.py",
+  "core/council/2026-12-20-sentiment-mix/bt.py",
+  "core/seokonomy/tools/week_pack.py",
+  "core/tools/cycle_check.py",
+  "core/etf/gem_fill.py"
+ ],
+ "partial": false,
+ "conflicts": [
+  {
+   "file": "core/compute/README.md",
+   "rule": "일감을 pick.py로 고른 뒤 `route`대로 일감 통로(req `to`·`model`)로 보낸다. 집 PC 2순위(core/home/README.md)와 멈춤 풀기(core/workroom/README.md, stall.py)도 GPT·제미나이 일감을 이 통로로 받고 깨운다.",
+   "clash": "core/agents/COMPUTE_NOTICE.md 12/20 절대 규칙 — GPT·제미나이는 무조건 CLI로 부르고 서버 일감 통로(core/agents/tasks/req)로 새로 보내지 않는다.",
+   "fix": "README 「쓰는 법」 2번에 아스트라·제미나이는 route가 아니라 CLI(`codex`·`gemini`)로 직접 부른다고 적고, 집 PC 2순위·stall.py의 GPT·제미나이 req 처리를 CLI 규칙 예외인지 아닌지 한 줄로 못 박는다."
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "rule": "2차 마지막 단계에서 06:45쯤 `publish.py run seokonomy --wait 35 --push`로 스스로 발행하며, 이를 같은 절 아래 문단에서는 '계정 A ⑤'가 한다고 적었다.",
+   "clash": "같은 문서의 2차 담당은 계정 A ⑥(일 05:00~06:30)이고 5-1 절차도 ⑥ 세션 안에 있다.",
+   "fix": "'계정 A ⑤가 `publish.py run seokonomy`로 잠그고'를 '계정 A ⑥이'로 고치거나, ⑤가 맞다면 ⑥과의 인계 시각을 적는다."
+  },
+  {
+   "file": "core/brief/RUN-weekly.md",
+   "rule": "07:10이 지나도 안 나가 있으면 깃허브 예비 신호선의 `publish.py watch`가 대신 낸다.",
+   "clash": "core/publish/README.md — 전략실 허락이 없으면(답을 못 받으면) 공개하지 않으며 예비 허락도 없다.",
+   "fix": "'watch가 대신 낸다' 뒤에 '단, 전략실 ok 허락이 있고 stop이 없을 때만'을 덧붙인다."
+  },
+  {
+   "file": "core/interp/README.md",
+   "rule": "소급분 0호 12건은 1달 판정 채택률에서 따로 세고 지면 기여 0이다.",
+   "clash": "core/brief/RUN-weekly.md — 12/26호에서 소급 part 9건을 다시 읽고 쓰면 `interp.py use … --where seokonomy:2026-12-26`을 남긴다. 그러면 소급분이 지면에 기여하게 된다.",
+   "fix": "소급분 문단에 '12/26호에 다시 쓴 소급 part는 지면 기여로 따로 세되 채택률 분모에서는 뺀다'를 적거나, RUN-weekly 행에 '채택률에 넣지 않음'을 덧붙인다."
+  }
+ ],
+ "tidy": [
+  {
+   "file": "core/brief/CONTRACT.md",
+   "what": "코드가 없는 경로로 찾은 `core/brief/today.py`, `core/brief/tools/digest.py`, `core/brief/balance.json`, `core/brief/wind_lines.json`, `core/brief/rehearsal/ON`. 이 중 today.py는 RUN-judge.md에서 `core/brief/tools/today.py`로 쓰인다.",
+   "fix": "today.py는 `core/brief/tools/today.py`로 바로잡고, 나머지 네 곳은 실제 위치를 확인해 고치거나 없으면 지운다. rehearsal/ON은 '켤 때 만드는 표시 파일'이라고 적는다."
+  },
+  {
+   "file": "core/brief/RUN-judge.md",
+   "what": "새로 넣은 1-4가 분석가 3(judge) 절 앞에, 1-3이 그 뒤에 있어 번호 순서가 거꾸로다. 또 `core/thesis/predict/`·`episodes/recall_log.jsonl`은 아직 없는 경로다.",
+   "fix": "1-3과 1-4를 번호 순서로 바꿔 놓는다. 두 경로에는 '첫 실행 때 만들어짐'을 적거나 `.gitkeep`으로 먼저 만든다."
+  },
+  {
+   "file": "core/ops/ask/README.md",
+   "what": "'칸 없음'(칸을 안 붙인 호출)이 $90.49에서 $98.87로 늘어, 계정 B 합계 $103.40 가운데 대부분을 차지한다. '붙여야 함'이 되풀이되고 있다.",
+   "fix": "칸 없는 호출을 일으키는 코드를 찾아 앱·기능 꼬리표를 붙이고, 못 붙이면 표에서 임시 칸으로 따로 이름을 단다."
+  },
+  {
+   "file": "core/travel/README.md",
+   "what": "공개판 설명에는 코스 후보 길 `/api/cand`가 나오지만, 바로 아래 '서버 길' 목록에는 없다.",
+   "fix": "서버 길 목록에 `/api/cand`(코스 후보, 코스 받기 열쇠로 연 기기만)를 한 줄 더한다."
+  },
+  {
+   "file": "core/compute/README.md",
+   "what": "아직 만들지 않은 경로 `core/ops/codex_usage.json`(다듬기 남은 것)과 core/home/README.md의 `core/ops/home_worker_2.json`(설치 전 진단 파일)이 이미 있는 것처럼 쓰여 있다.",
+   "fix": "두 파일 이름 옆에 '(예정, 12/21 B가 만듦)'·'(설치 뒤 생김)'을 붙여 없는 경로 경보를 없앤다."
+  }
+ ],
+ "tests": [
+  {
+   "file": "core/data/feed_industry.py",
+   "test_file": "core/data/test_feed_industry_median.py",
+   "draft": "import importlib.util\nspec = importlib.util.spec_from_file_location('feed_industry', 'core/data/feed_industry.py')\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\n\nassert m._median([3, 1, 2]) == 2\nassert m._median([5]) == 5\nassert m._median([9, 1, 5, 7, 3]) == 5\nprint('ok')"
+  },
+  {
+   "file": "core/seokonomy/tools/week_pack.py",
+   "test_file": "core/seokonomy/tools/test_week_pack_json.py",
+   "draft": "import importlib.util, os, tempfile\nspec = importlib.util.spec_from_file_location('week_pack', 'core/seokonomy/tools/week_pack.py')\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\n\nwith tempfile.TemporaryDirectory() as d:\n    p = os.path.join(d, 'a.json')\n    assert m.jload(p, 5) == 5\n    m.jsave(p, {'a': 1, 'b': [1, 2]})\n    assert m.jload(p) == {'a': 1, 'b': [1, 2]}\nprint('ok')"
+  }
+ ],
+ "cost": {
+  "calls": 1,
+  "usd": 0.1633
+ }
+}
