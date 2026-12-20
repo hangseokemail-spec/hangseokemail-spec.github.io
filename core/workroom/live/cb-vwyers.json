@@ -1,0 +1,12 @@
+{
+ "state": "rest",
+ "at": "2026-12-20T14:04:38+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — Picker 주간 검토 — 12-18 보고서·채점 따라잡음",
+ "kind": "rest",
+ "who": "cb",
+ "sid": "vwyers",
+ "step": "done",
+ "project": "B 실행기",
+ "model": "claude-opus-5-5"
+}
