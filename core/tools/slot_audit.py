@@ -126,6 +126,10 @@ def main():
             runs.setdefault(r['job'], []).append((dt.datetime.fromisoformat(r['start']), r.get('status')))
         except Exception:
             continue
+    # 12/20 B 연결: 상태 사본(checked_at)이 기록보다 늦게 오르면 기록 마지막 줄 시각까지 본다(0840 일감 대안 ①)
+    last = max((t for v in runs.values() for t, _ in v), default=None)
+    if last and last.tzinfo and last > upto:
+        upto = last
     keys = [k for k in A.grep.split(',') if k]
     a = upto - dt.timedelta(days=A.days)
     rows = []
