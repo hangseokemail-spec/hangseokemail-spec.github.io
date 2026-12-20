@@ -8,6 +8,8 @@
 - **서버 반영·배포는 서버 한 길 그대로**: 집 PC에 서버·Cloudflare 열쇠를 두지 않고, 집 PC에서 배포하지 않는다. 반영 속도는 서버 빠른 감시를 낮 시간으로 넓혀 당긴다(B 일감 20261219-1116).
 - 집 PC가 꺼져도 발행·예약은 영향 없음. 집 PC 쪽 파일을 따로 만들지 말고 모든 것은 허브 `core/home/`에서(30초마다 집 PC에 그대로 적용).
 
+**2026-12-20 석스님 절대 규칙 — GPT·제미나이는 무조건 CLI로**("gpt, 제미나이는 무조건 cli로 불러" · "이거 반드시 기억.. 계정 전체가 기억하게 스킬로 만들어"): 아스트라는 `codex`, 네온은 `gemini`(또는 `agy`) CLI를 지금 세션이나 석스님 PC(Remote Control)에서 직접 부른다. 이 서버 일감 통로(`core/agents/tasks/req`)로 새로 보내지 않는다(한 바퀴 10~17분·시한 넘김 잦음). 스킬 `core/skills/seoks-cli-agents/SKILL.md`.
+
 **2026-12-20 석스님 — A가 떨어지면 B가 끊김 없이(매주 토~월 20:00)**: A 한도 표시(`core/a/LIMIT.json`, 자동은 `WATCH.json`) 중에는 A 몫이 B 일감(`HANDOFF.json`)으로, hq 즉시 편지는 B 실행기(즉시)로 간다. 사람 창구는 계정 B 프로젝트 「계정 A 업무 이어받기」(a-takeover, 받는 길 `core/signal/a-takeover/inbox/`). 월 20:00 뒤 A가 다시 맡는다.
 
 **이번 주(12/14~12/21) A 규칙은 `core/a/WEEK.md`가 이긴다.** (12/14 20:12 석스님 — A 하루 몫, 다 차면 `core/a/LIMIT.json`으로 B에 넘김)

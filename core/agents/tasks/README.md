@@ -1,5 +1,7 @@
 # GPT·제미나이·Claude(D줄) 일감 통로 `core/agents/tasks/`
 
+**2026-12-20 석스님 절대 규칙 — GPT·제미나이는 무조건 CLI로**("gpt, 제미나이는 무조건 cli로 불러" · "이거 반드시 기억.. 계정 전체가 기억하게 스킬로 만들어"): 아스트라는 `codex`, 네온은 `gemini`(또는 `agy`) CLI를 지금 세션이나 석스님 PC(Remote Control)에서 직접 부른다. 이 서버 일감 통로(`core/agents/tasks/req`)로 새로 보내지 않는다(한 바퀴 10~17분·시한 넘김 잦음). 스킬 `core/skills/seoks-cli-agents/SKILL.md`.
+
 선생님(2026-12-07 20:17): "gemini, gpt 다 연산력이 남아. 동시에 시킬 수 있는 것들은 시켜서 빠르게 처리하자." 서버 작업 `agent-tasks`(core/runner/jobs.json, 줄 codex)가 돌린다.
 
 1. **누가 쓰나**: 지휘 본부·각 앱 Claude 세션이 `req/<id>.json` 한 장을 허브에 푸시한다. 쓰기 전에 `python3 core/tools/claim.py take agent-task-<id> --by "<세션>"`으로 선점해 같은 일감을 두 번 내지 않는다. id는 `YYYYMMDD-<gpt|gem|cl>-<짧은 이름>`.
