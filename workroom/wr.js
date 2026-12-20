@@ -30,7 +30,7 @@ const DECK = [[658, 734], [620, 724], [540, 722]];   // 거실 자리가 다 차
 async function loadHouse() {
   let m = null;
   for (let i = 0; !m; i++) {   // 도면 없이는 걷지 않는다(명세: 직선 점프 금지) — 받을 때까지 다시
-    try { const r = await fetch('house1/house.json?v=4'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
+    try { const r = await fetch('house1/house.json?v=5'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
   HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
@@ -39,7 +39,7 @@ async function loadHouse() {
     const [x0, y0, x1, y1] = m.rooms[r.id].rect;
     r.north = y0 === 176; r.box = [x0, Yp(y0, r.north ? m.wallHeight : 0), x1, Yp(y1)];
     r.seats = m.seats.filter(q => q.room === r.id).map(q => { const [fx, fy] = toS(...q.foot), [ax, ay] = toS(...q.approach);
-      return [fx, fy, q.face, SPOT[q.id] || q.kind, q.face !== 'S' ? undefined : /서/.test(q.look) ? -1 : /동/.test(q.look) ? 1 : undefined, undefined, q.face === 'S' ? undefined : [ax - fx, ay - fy], q.lift, q.id]; });   // 7 = 자리별 높이 맞춤(house.json lift, 12/20 떠 있음 3) · 8 = 자리 id
+      return [fx, fy, q.face, SPOT[q.id] || q.kind, q.face !== 'S' ? undefined : /서/.test(q.look) ? -1 : /동/.test(q.look) ? 1 : undefined, q.cut, q.face === 'S' ? undefined : [ax - fx, ay - fy], q.lift, q.id]; });   // 7 = 자리별 높이 맞춤(house.json lift, 12/20 떠 있음 3) · 8 = 자리 id
   }
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
   BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
@@ -232,6 +232,8 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
    앞에 있는 가구 = 발보다 남쪽 변이 더 아래인 것. 자기 의자(발이 그 안)는 뺀다. 이름표·말풍선은 가리지 않음 */
 function hide(c, x, y, bob, flip) {
   const L = x - SZ / 2, T = y - SZ + bob, H = [];
+  // 12/20 석스님 "의자 위에 둥둥 … 침대 위에도 떠 있고 … 딱 앉아 있게": 자리에 닿아 있을 때 그 자리의 등받이·이불 높이(house.json cut)만큼 아래를 비워 바닥 그림의 등받이·이불이 몸 앞에 오게
+  if (c.cut && !c.path.length && c.room && (seated(c) || c.pose === 'sleep') && !(c.sitT > 0)) H.push([-10, SZ - c.cut, SZ + 10, SZ + 20]);
   for (const b of BLK) {
     if (b.y1 <= y + 1 || b.x1 <= L + 6 || b.x0 >= L + SZ - 6 || b.y0 >= T + SZ) continue;
     if (b.chair && Math.abs(x - (b.x0 + b.x1) / 2) < 21 && Math.abs(y - (b.y1 - 6.8)) < 18 && (c.face && c.face !== 'S' || c.dest?.face !== 'S')) continue;
@@ -374,7 +376,7 @@ function arrive(c) {
   const d = c.dest; c.run = false; c.carry = null;
   if (!d) return;
   if (!d.room) { c.room = null; if (c.pending) { const p = c.pending; c.pending = null; go(c, p); return; } bye(c); return; }
-  c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.sid = d.sid;
+  c.room = d.room; c.pose = d.pose; c.dir = d.dir || 1; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.cut = d.cut || 0; c.sid = d.sid;
   if (d.pickup && !c.pending) { c.after = d.after; const p = myPaper(c); if (p && p.st !== 'desk') { c.mailT = 75; c.pose = 'idle'; return; } c.holdT = 1.6; c.pose = 'papers'; return; }   // 분류 책상에서 내 종이 편지 받기
   if (d.room && !c.pending) paperPutDown(c);
   if (seated(c)) { c.sitT = 0.45; c.standing = false; }   // 의자를 빼고 앉음
@@ -636,7 +638,7 @@ function apply(id, st, instant) {
   if (!instant && prev) fx(c, prev, st, room);
   const s = seatIn(room === 'desk' ? 'lounge' : room, id, spot); c.seat = s.k; c.spot = spot;
   const d = { k: s.k, room: room === 'desk' ? 'lounge' : room, x: s.x, y: s.y, face: s.face, cut: s.cut, pull: s.pull, lift: s.lift, sid: s.sid, pose, run: st.state === 'meet' || st.state === 'deliver', dir: s.dir || (s.x > (RM[room]?.box ? (RM[room].box[0] + RM[room].box[2]) / 2 : 0) ? -1 : 1) };
-  if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.sid = d.sid; c.el.hidden = false; draw(c); return; }
+  if (instant) { c.path = []; c.dest = d; c.room = d.room; c.x = d.x; c.y = d.y; c.pose = pose; c.dir = d.dir; c.face = d.face; c.pull = d.pull || null; c.lift = d.lift; c.cut = d.cut || 0; c.sid = d.sid; c.el.hidden = false; draw(c); return; }
   if (c.viaPost) { c.viaPost = false; viaPost(c, d); return; }
   go(c, d);
 }
