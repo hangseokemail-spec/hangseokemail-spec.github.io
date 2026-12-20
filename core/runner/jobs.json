@@ -17007,6 +17007,27 @@
    },
    "where_why": "공동 시세 풀을 읽음 — 코드만(토큰 0)",
    "note": "2026-12-20 brief-chart 「나만의 AI 뇌 구조 최종 점검」(석스님 직접 지시): 사건 기억 결과 갱신 → INDEX.md, 대비 기업 장부 만기 채점, 숫자 상태 닮은 날은 불통과라 그림자 장부만. 규칙 core/thesis/EPISODES.md·PREDICT.md·ANALOG.md. 일요일 오전 — 아침 창 밖."
+  },
+  {
+   "name": "album-ops-diag",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "cmd": [
+    "{ echo \"# $(TZ=Asia/Seoul date '+%F %T') KST\"; systemctl status album-ops.service album-ops.timer --no-pager -n 12 2>&1 | head -40; echo '== ps'; ps -eo pid,etime,stat,args | grep -E 'album|rclone|film|ffmpeg|flock|systemctl' | grep -v grep | cut -c1-150; echo '== heavy'; systemctl list-units 'album-heavy-*' --no-pager --all 2>&1 | head -12; echo '== ops dir'; ls -lt /srv/album/ops 2>&1 | head -12; tail -5 /srv/album/ops/errors.log 2>&1; } | sed -E 's/[A-Za-z0-9_-]{28,}/‹가림›/g; s/(github_pat_|ghp_)[A-Za-z0-9_]+/‹가림›/g' > core/ops/album_ops_diag.txt"
+   ],
+   "timeout_min": 2,
+   "commit": {
+    "paths": [
+     "core/ops/album_ops_diag.txt"
+    ],
+    "message": "앨범 서버 일감 실행기 상태 {kst_hm}(서버)"
+   },
+   "note": "12/20 a-takeover: 깨우기 core/runner/kick/album-ops-diag.txt로만 — album-ops가 18:20부터 새 요청을 안 받아 상태만 읽음(읽기 전용, 긴 글자열 가림)",
+   "where": "server",
+   "where_why": "서버 상태",
+   "mem_mb": 10,
+   "mem_src": "추정",
+   "priority": 10
   }
  ],
  "server": {
