@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T11:35:09+09:00",
+ "updated": "2026-12-20T11:40:37+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261220-0955-알고리즘-전담-이관.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-20T10:33:43+09:00"
-  },
   "core/signal/a-takeover/inbox/20261220-1000-금융순환-점검-이관.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -489,16 +484,22 @@
   },
   "core/signal/hq/inbox/20261220-1123-b-결과.md": {
    "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T11:35:09+09:00",
-   "not_before": "2026-12-20T11:40:09+09:00",
-   "note": "5분 간격"
+   "status": "fired",
+   "at": "2026-12-20T11:40:37+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8jQJ1A62fLLQADjun"
   },
   "core/signal/hq/inbox/20261220-1124-b-결과.md": {
    "app": "hq",
    "status": "deferred",
-   "at": "2026-12-20T11:35:09+09:00",
-   "not_before": "2026-12-20T11:40:09+09:00",
+   "at": "2026-12-20T11:40:37+09:00",
+   "not_before": "2026-12-20T11:45:37+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261220-1138-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-20T11:40:37+09:00",
+   "not_before": "2026-12-20T11:45:37+09:00",
    "note": "5분 간격"
   }
  }
