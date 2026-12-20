@@ -185,3 +185,4 @@
 {"rel": "core/b/inbox/20261220-1343-A한도-picker-weekly.md", "at": "2026-12-20T13:51:08+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-1737-A한도-command-pickup.md", "at": "2026-12-20T17:43:30+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-1737-A한도-duet-share.md", "at": "2026-12-20T17:43:30+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261220-1741-A한도-vooy-send.md", "at": "2026-12-20T17:48:22+09:00", "app": "b", "status": "fired", "http": 200}
