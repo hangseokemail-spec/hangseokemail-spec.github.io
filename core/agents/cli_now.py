@@ -68,7 +68,10 @@ def run(req, who, push=False):
                 r.pop('model', None)
                 if req.get('gmodel'):
                     r['model'] = req['gmodel']
-            res = {'gpt': tasks.gpt, 'gemini': tasks.gemini}[w](R, r, tmo)
+            if w == 'gemini' and req.get('gmodel') and (not R.gemini_model(r) or ((R.gem_cfg().get('names') or []) and R.gemini_model(r) not in R.gem_cfg()['names'])):
+                res = {'error': f'제미나이 모델 이름 {req["gmodel"]!r}을 모름 — 기본 모델로 몰래 돌리지 않음(이름 확인: run.py gemini_model)'}
+            else:
+                res = {'gpt': tasks.gpt, 'gemini': tasks.gemini}[w](R, r, tmo)
         except subprocess.TimeoutExpired:
             res = {'error': f'{tmo}초 넘음'}
         except Exception as e:  # noqa: BLE001
