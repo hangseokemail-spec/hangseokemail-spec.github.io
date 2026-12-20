@@ -127,11 +127,11 @@ def cmd_recall(a):
     rows = []
     for s, j, e, o in got + fa:
         rows.append({'id': e['id'], 'date': e['date'], 'type': e['type'], 'sim': round(j, 3), 'what': e.get('what', '')[:200],
-                     'mechanism': e.get('mechanism', '')[:200], 'lesson': e.get('lesson'),
+                     'hindsight_mechanism': e.get('mechanism', '')[:200], 'hindsight_lesson': e.get('lesson'),
                      'false_alarm': '거짓 경보' in e.get('type', ''),
                      'after_40d_vs_SPY_pctp': _fmt(o),
                      'prepared': [{'t': w.get('t'), 'why': (w.get('why') or '')[:120]} for w in e.get('who_prepared') or [] if isinstance(w, dict)],
-                     'note': '숫자 = SPY 대비 %p. after = 사건 전날 종가 → 40거래일 뒤, pre20 = 사건 전 20일 이미 움직인 정도. prepared는 사후에 적은 기록(참고) — 그날 공개된 행동만 근거로 삼을 것.'})
+                     'note': '숫자 = SPY 대비 %p. after = 사건 전날 종가 → 40거래일 뒤, pre20 = 사건 전 20일 이미 움직인 정도. hindsight_*·prepared는 사후에 적은 기록(참고, 근거로 쓰지 말 것) — 그날 공개된 행동만 근거로 삼을 것.'})
         print(json.dumps(rows[-1], ensure_ascii=False))
     if a.log:
         with open(os.path.join(D, 'recall_log.jsonl'), 'a', encoding='utf-8') as f:

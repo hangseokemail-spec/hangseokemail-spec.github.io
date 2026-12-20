@@ -111,7 +111,8 @@ def cmd_score(a):
         pv = [v for v in (rel(p['t']) for p in r.get('prep') or []) if v is not None]
         sgn = 1 if r['dir'] == '+' else -1
         out.append({'id': r['id'], 'state': '채점', 'rel': round(y, 4), 'hit': hit, 'brier': round((r['p'] - hit) ** 2, 4),
-                    'prep_rel': round(sum(pv) / len(pv) * sgn, 4) if pv else None, 'sixth': r.get('sixth'), 'model': r.get('model')})
+                    'prep_rel': round(sum(pv) / len(pv) * sgn, 4) if pv else None,
+                    'pick_edge': round((sum(pv) / len(pv) - y) * sgn, 4) if pv else None, 'sixth': r.get('sixth'), 'model': r.get('model')})
         done += 1
     sc = [x for x in out if x['state'] == '채점']
     def summ(v):
@@ -121,10 +122,12 @@ def cmd_score(a):
                 'brier_coin': 0.25}
     res = {'asof': cal[-1], 'all': summ(sc), 'sixth': summ([x for x in sc if x.get('sixth')]),
            'rest': summ([x for x in sc if not x.get('sixth')]), 'open': len(out) - done, 'rows': out,
-           'note': '30건 전엔 참고. 판정 규칙 PREDICT.md 4절.'}
+           'pick': (lambda v: {'n': len(v), 'mean_edge': round(sum(v) / len(v), 4), 'pos': round(sum(x > 0 for x in v) / len(v), 3)} if v else None)(
+               [x['pick_edge'] for x in sc if x.get('pick_edge') is not None]),
+           'note': '30건 전엔 참고. 세상 변화 = hit·brier(대상 ETF 방향), 기업 고르기 = pick(바구니 − 대상 ETF), 육감 꼬리표는 그림자 비교만. 판정 규칙 PREDICT.md 4절.'}
     os.makedirs(D, exist_ok=True)
     json.dump(res, open(os.path.join(D, 'score.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(json.dumps({k: res[k] for k in ('asof', 'all', 'sixth', 'rest', 'open')}, ensure_ascii=False))
+    print(json.dumps({k: res[k] for k in ('asof', 'all', 'pick', 'sixth', 'rest', 'open')}, ensure_ascii=False))
 
 
 def cmd_list(a):
