@@ -3129,10 +3129,11 @@
     "30 18 * * 1-5",
     "10 20 * * 1-5",
     "40 21 * * 1-5",
-    "30 3 * * 2-6"
+    "30 3 * * 2-6",
+    "45 7 * * 2-6"
    ],
    "cmd": [
-    "case \"$RUNNER_SLOT\" in 03:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
+    "case \"$RUNNER_SLOT\" in 03:*|07:*|21:*) M=--if-late ;; *) M= ;; esac; python3 et/pipeline/us_changes.py --ledger . --calendar \"$RUNNER_HUB/core/calendar.json\" $M"
    ],
    "timeout_min": 40,
    "nice": 10,
@@ -6225,7 +6226,8 @@
    "cron": [
     "50 18 * * 1-5",
     "45 20 * * 1-5",
-    "50 3 * * 2-6"
+    "50 3 * * 2-6",
+    "0 8 * * 2-6"
    ],
    "late_ok_min": 120,
    "env_opt": [
@@ -16457,6 +16459,31 @@
    "mem_mb": 25,
    "mem_src": "추정",
    "note": "12/19 전략실 — rise 편지 12/15·12/18 ×2(석스님 12/15 \"저장소 없어서 못했다는 말좀 안하면 안되\"): RISE 예약(석스님 컴퓨터)이 원장에 못 쓰면 드라이브 AI/원장 보관/ETF-RISE-중계/에 jsonl로 올림 → 이 작업이 원장 snap/etf/home/RISE-<날짜>.json으로. 예약이 08:10·19:10에 돌고 늦게 끝나는 날(12/18 11:58)도 있어 09:40·13:05·20:35(20:10 us_changes 뒤 한 번 더). 12/20 석스님 \"빠진 4개 채울 방법\" — 12/18 19:10 파일이 드라이브엔 19:11에 왔는데 중계가 다음 날 10:28이라 그날 판(49/53)에 못 들어감 → 평일 19:50 한 번 더(20:10 판 앞). 드라이브 파일은 지우지 않음."
+  },
+  {
+   "name": "etf-gem-fill",
+   "lane": "signal",
+   "priority": 6,
+   "repo": "seoks-ledger",
+   "cron": [
+    "35 7 * * 2-6"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/etf/gem_fill.py\" --ledger . --hub \"$RUNNER_HUB\""
+   ],
+   "timeout_min": 3,
+   "nice": 15,
+   "commit": {
+    "paths": [
+     "snap/etf/home"
+    ],
+    "message": "ETF 빈칸 제미나이 채움 {kst_date} {kst_hm}(서버 etf-gem-fill)"
+   },
+   "where": "server",
+   "where_why": "원장 쓰기 — 허브 gemchat out 파일만 읽음(네트워크 없음)",
+   "mem_mb": 15,
+   "mem_src": "추정(표준 라이브러리)",
+   "note": "12/20 석스님 19:44 \"너가 꾸준히 못받고 문제가 있다면 제미나이보고 일정한 시간 즉 브리프 쓰기 전에 받아서 … 같이 제공하라고 알려.. 이빠진 것처럼 계속 비워두지 말고\": 06:20 gemchat-daily-late가 daily/ETF빈칸.md(RISE 0176E0·495940, HANARO 461340·0219Z0)로 일감 → 제미나이 매시간 작업 → gemchat-pull → 07:35 이 줍기가 원장 snap/etf/home/<집>-<기준일>.json(컴퓨터 원천이 있으면 안 덮음) → 07:45 etf-us-changes(--if-late) → 08:00 etf-board → 브리프 08:30 판."
   },
   {
    "name": "radar-numbers",
