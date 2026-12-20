@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-20T11:17:08+09:00",
+ "updated": "2026-12-20T11:18:52+09:00",
  "letters": {
-  "core/b/inbox/20261220-0750-travel-핀패널v2-덧붙임.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-20T07:09:26+09:00",
-   "not_before": "2026-12-20T07:11:26+09:00",
-   "note": "2분 간격"
-  },
   "core/b/inbox/20261220-0800-추억영상-대본-받기-이어서.md": {
    "app": "b",
    "status": "deferred",
@@ -497,6 +490,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-20T11:17:08+09:00"
+  },
+  "core/signal/hq/inbox/20261220-1117-a-takeover-포트설계v2-AB확정.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-20T11:18:52+09:00"
   }
  }
 }
