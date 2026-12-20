@@ -9396,7 +9396,7 @@
    "lane": "quick",
    "priority": 6,
    "repo": "hangseokemail-spec.github.io",
-   "once": "2026-12-20T08:26",
+   "once": "2026-12-20T11:16",
    "once_until": "2026-12-20T14:00",
    "env_opt": [
     "ANTHROPIC_API_KEY",
