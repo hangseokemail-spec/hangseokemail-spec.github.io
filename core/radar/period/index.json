@@ -1,7 +1,7 @@
 {
- "built": "2026-12-20T03:17+09:00",
+ "built": "2026-12-20T13:59+09:00",
  "src": "SEC(submissions·companyfacts dei)",
- "n": 92,
+ "n": 91,
  "about": "core/radar/period.py — 회사별 지금 분기 단일 원천(석스님 12/10 결정 ①). 꼬리표 = label + (announced), 깊이 = depth",
  "companies": {
   "AAPL": {
@@ -816,19 +816,6 @@
     "콜"
    ],
    "filed": "10-Q 2026-10-08",
-   "fy_src": "dei"
-  },
-  "PFE": {
-   "label": "2026 3Q",
-   "fy": 2026,
-   "fq": 3,
-   "end": "2026-09-27",
-   "announced": "2026-11-03",
-   "depth": [
-    "1차",
-    "콜"
-   ],
-   "filed": "10-Q 2026-11-03",
    "fy_src": "dei"
   },
   "PG": {
