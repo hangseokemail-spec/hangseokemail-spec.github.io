@@ -18,6 +18,11 @@ core/a/pulse.json 의 at 이 stale_min(기본 130분 = 한 시간마다 두 번 
 until = 창 끝(월 20:00), since = 마지막 맥박, set_by = auto 로 채운다. 맥박이 다시 오면(set_at 뒤) 자동 표시만 스스로 지운다
 (손 표시는 건드리지 않음). pulse.json 이 아예 없으면(맥박 예약 전) 자동 판단은 하지 않는다. 월 20:00 이 지나면 until 이 지나 저절로 꺼진다.
 
+매주 정해진 넘김(12/20 10:02 석스님 "매주 이맘 때 a일 넘겨 받아야 할것 같은데 일할 세팅을 정확하게 해놔"): WATCH.json `weekly`
+({"from": [6, "09:45"], "to": [0, "20:00"]} = 일 09:45 ~ 월 20:00)이 있으면 그 창이 열릴 때 맥박과 상관없이 한 번 LIMIT.json을
+켠다(set_by = weekly, since = 창 시작). 맥박 파일이 없어도 된다. 창마다 한 번만(`weekly_on`에 창 시작을 적음) — 손으로 clear 하면
+그 주엔 다시 켜지지 않는다. 쉬는 주는 WATCH.json `weekly_skip`에 그 일요일 날짜("2026-12-27")를 넣는다.
+
 규칙:
   · until 이 비었거나 지났으면 아무것도 안 함.
   · 오늘(KST) 그 job 시각이 지났고(at ≤ 지금) until 보다 앞이며 days 에 오늘이 들면 대상 — 아직 안 온 몫은 그 시각이 되어야 쓴다
@@ -140,7 +145,7 @@ def body(job, at, now, lim):
             f'- 하지 않을 것: A 예약 고치거나 끄지 않음. 키·토큰·보유 종목·비중 쓰지 않음. 비공개 결과는 장부·드라이브에만.\n')
 
 
-WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130}
+WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130, 'weekly': None, 'weekly_skip': None}
 
 
 def watch_conf(hub):
@@ -172,6 +177,21 @@ def window(conf, now):
     return (start, end) if start <= now < end else None
 
 
+def weekly_check(conf, lim, now):
+    """매주 정해진 넘김 창 안이고 이번 창에 아직 안 켰으면 ('set', 끝, 시작, 까닭, 'weekly')."""
+    if not conf.get('weekly'):
+        return None
+    win = window({'window': conf['weekly']}, now)
+    if not win:
+        return None
+    start, end = win
+    if start.date().isoformat() in (conf.get('weekly_skip') or []) or lim.get('weekly_on') == start.isoformat(timespec='minutes'):
+        return None
+    if (parse_t(lim.get('set_at')) or start - dt.timedelta(days=1)) >= start:   # 이 창 안에서 손·자동으로 이미 만진 표시(끔 포함)는 그대로
+        return None
+    return ('set', end, start, f'매주 정해진 넘김({start:%m/%d %H:%M} ~ {end:%m/%d %H:%M}) — 석스님 12/20 "매주 이맘 때 a일 넘겨 받아야"', 'weekly')
+
+
 def pulse_at(hub, conf):
     p = os.path.join(hub, conf['pulse'])
     if not os.path.exists(p):
@@ -194,6 +214,9 @@ def auto_check(hub, now):
         if lim.get('set_by') == 'auto' and pat and parse_t(lim.get('set_at')) and pat > parse_t(lim.get('set_at')):
             return ('clear', f'A 맥박이 다시 옴({pat.astimezone(KST):%m/%d %H:%M}) — 자동 표시 끔')
         return None
+    wk = weekly_check(conf, lim, now)
+    if wk:
+        return wk
     if not has:
         return None
     win = window(conf, now)
@@ -216,7 +239,9 @@ def write_limit(hub, until, since, why, by, now):
         d = {}
     d.update({'until': until.astimezone(KST).isoformat(timespec='minutes') if until else '',
               'since': since.astimezone(KST).isoformat(timespec='minutes') if since else '',
-              'set_by': by, 'set_at': now.astimezone(KST).isoformat(timespec='minutes') if until else '', 'why': why})
+              'set_by': by, 'set_at': now.astimezone(KST).isoformat(timespec='minutes'), 'why': why})   # 끌 때도 시각을 남김 — 그 주 정해진 넘김이 다시 켜지 않게
+    if by == 'weekly':
+        d['weekly_on'] = d['since']
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, indent=2)
@@ -230,7 +255,7 @@ def auto(hub, now, dry=False, say=print):
     if r[0] == 'set':
         say('A한도 자동 표시:', r[3])
         if not dry:
-            write_limit(hub, r[1], r[2], r[3], 'auto', now)
+            write_limit(hub, r[1], r[2], r[3], r[4] if len(r) > 4 else 'auto', now)
     else:
         say('A한도 자동 해제:', r[1])
         if not dry:

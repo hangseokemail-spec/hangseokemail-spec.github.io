@@ -1,6 +1,9 @@
 {
   "about": "계정 A 자동 넘김 감시(12/20 석스님 \"매주 토,일, 월 이정도면 계정 a의 연산이 거의 다 소모되는 시점 … 제한에 걸리면 자연스럽게 이어받고 넘겨.. 이건 매주\"). 서버 signal-watch(a_handoff.py auto)가 10분마다 본다: 창(from~to, 요일 0=월…6=일) 안에서 A 맥박 예약이 쓰는 pulse 파일의 at이 stale_min분 넘게 오래되면 core/a/LIMIT.json을 until=창 끝(월 20:00)·set_by=auto로 채워 A 몫(HANDOFF.json)을 B로 넘긴다. 맥박이 다시 오면 자동 표시만 지운다. pulse 파일이 없으면(맥박 예약 전) 자동 판단은 꺼져 있다. 듀엣 A 점검이 A 예약 실패(USAGE_LIMIT_REACHED)를 보면 a_handoff.py set으로 더 빨리 켠다.",
   "window": {"from": [5, "00:00"], "to": [0, "20:00"]},
+  "weekly": {"from": [6, "09:45"], "to": [0, "20:00"]},
+  "weekly_about": "매주 정해진 넘김(12/20 10:02 석스님 \"매주 이맘 때 a일 넘겨 받아야 할것 같은데\"): 일 09:45 ~ 월 20:00은 A 맥박이 없어도 저절로 켜짐(LIMIT set_by weekly). 그 주만 끄기: python3 core/runner/a_handoff.py clear. 미리 건너뛰기: weekly_skip에 그 일요일 날짜. 더 일찍 막히면: a_handoff.py set --until <월 20:00> --since <막힌 시각>.",
+  "weekly_skip": [],
   "pulse": "core/a/pulse.json",
   "stale_min": 130,
   "duet_pulse": "core/a/duet_pulse.json",

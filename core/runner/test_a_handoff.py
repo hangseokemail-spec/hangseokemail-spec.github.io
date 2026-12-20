@@ -32,14 +32,14 @@ assert H.plan(d, t('2026-12-14T08:00')) == []; ok += 1
 # 3) 12/14 08:16 표시(until 20:00) → 새벽 세 몫 모두, '할 때: 바로'
 d = hub('2026-12-14T20:00+09:00')
 names = H.run(d, t('2026-12-14T08:16'), say=lambda *a: None)
-assert '20261214-0803-A한도-duet-check.md' in names; names = [n for n in names if 'duet-check' not in n]  # 12/20 듀엣 점검 몫은 따로
+assert '20261214-0803-A한도-duet-check.md' in names; names = [n for n in names if 'duet-' not in n]  # 12/20 듀엣 점검·대행 몫은 따로
 assert names == ['20261214-0435-A한도-grok.md', '20261214-0450-A한도-digest.md', '20261214-0547-A한도-research.md'], names; ok += 1
 txt = open(os.path.join(d, 'core', 'b', 'inbox', names[2]), encoding='utf-8').read()
 assert '- 할 때: 바로' in txt and '20261214.html' in txt and '- 급함: 즉시' in txt; ok += 1
 # 4) 다시 돌려도 새로 안 씀, done으로 옮겨도 안 씀
 assert H.plan(d, t('2026-12-14T08:30')) == []; ok += 1
 os.rename(os.path.join(d, 'core', 'b', 'inbox', names[0]), os.path.join(d, 'core', 'b', 'inbox', 'done', names[0]))
-assert H.plan(d, t('2026-12-14T09:00')) == []; ok += 1
+assert [n for n, _, _ in H.plan(d, t('2026-12-14T09:00')) if 'duet-' not in n] == []; ok += 1
 # 5) 전날 밤 표시(until 다음날 05:00) → 00:10엔 아무것도(미리 안 씀), 04:40엔 04:35만, 04:55엔 04:50 더
 d = hub('2026-12-15T05:00Z')   # Z 꼴도 읽음(= 14:00 KST)
 d = hub('2026-12-15T05:00+09:00')
@@ -52,7 +52,7 @@ assert '- 할 때: 바로' in txt; ok += 1
 d = hub('2026-12-15T20:00+09:00')
 lp = os.path.join(d, 'core', 'a', 'LIMIT.json')
 json.dump({'until': '2026-12-15 20:00 KST', 'since': '2026-12-15T05:00+09:00'}, open(lp, 'w'))
-assert set(n for n, _, _ in H.plan(d, t('2026-12-15T15:00')) if 'duet-check' not in n) == {'20261215-0547-A한도-research.md', '20261215-0540-A한도-brief-front.md',
+assert set(n for n, _, _ in H.plan(d, t('2026-12-15T15:00')) if 'duet-' not in n) == {'20261215-0547-A한도-research.md', '20261215-0540-A한도-brief-front.md',
     '20261215-0657-A한도-brief-judge.md', '20261215-0805-A한도-brief-fix.md', '20261215-1217-A한도-order-exec.md',
     '20261215-0937-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md',
     # 12/20 더한 몫(화요일 05:00 뒤 ~ 15:00)
@@ -113,4 +113,33 @@ json.dump({'at': '2026-12-19T09:30+09:00'}, open(pp, 'w'))
 assert H.auto_check(d, t('2026-12-19T09:40')) is None and H.limit_until(d, t('2026-12-19T09:40')); ok += 1
 # 월 20:00 지나면 저절로 꺼짐(A 복귀)
 assert H.limit_until(d, t('2026-12-21T20:01')) is None and H.plan(d, t('2026-12-21T21:00')) == []; ok += 1
+# 10) 매주 정해진 넘김(12/20) — 맥박 파일이 없어도 일 09:45에 켜지고 월 20:00에 꺼짐
+WK = {'weekly': {'from': [6, '09:45'], 'to': [0, '20:00']}}
+q = lambda *a: None
+def whub(w=WK, until=''):
+    d = hub(until)
+    json.dump(w, open(os.path.join(d, 'core', 'a', 'WATCH.json'), 'w'))
+    return d
+lj = lambda d: json.load(open(os.path.join(d, 'core', 'a', 'LIMIT.json'), encoding='utf-8'))
+d = whub()
+for x in ('2026-12-26T12:00', '2026-12-27T09:44', '2026-12-28T20:00', '2026-12-30T10:00'):   # 창 밖
+    assert H.auto_check(d, t(x)) is None, x
+ok += 1
+w = H.run(d, t('2026-12-27T09:50'), say=q)
+assert lj(d)['set_by'] == 'weekly' and lj(d)['until'].startswith('2026-12-28T20:00') and lj(d)['since'].startswith('2026-12-27T09:45') and w == [], (lj(d), w); ok += 1
+w = H.run(d, t('2026-12-27T12:20'), say=q)      # 09:45 전 몫은 안 넘기고 뒤 몫만
+assert '20261227-1217-A한도-order-exec.md' in w and not any('seokonomy' in n or 'digest' in n for n in w), w; ok += 1
+assert H.limit_until(d, t('2026-12-28T20:01')) is None and H.auto_check(d, t('2026-12-28T20:01')) is None; ok += 1
+H.auto(d, t('2027-01-03T09:50'), say=q)         # 다음 주에도 다시
+assert lj(d)['until'].startswith('2027-01-04T20:00'); ok += 1
+H.write_limit(d, None, None, '손 해제', '손', t('2027-01-03T11:00'))     # 손으로 끄면 그 주엔 안 켜짐, 다음 주엔 켜짐
+assert H.auto_check(d, t('2027-01-03T11:10')) is None and H.auto_check(d, t('2027-01-10T09:50'))[4] == 'weekly'; ok += 1
+d = whub(dict(WK, weekly_skip=['2026-12-27']))  # 쉬는 주
+assert H.auto_check(d, t('2026-12-27T10:00')) is None and H.auto_check(d, t('2027-01-03T10:00')); ok += 1
+d = whub(until='2026-12-28T20:00+09:00')        # 손 표시가 이미 있으면 그대로
+assert H.auto_check(d, t('2026-12-27T10:00')) is None; ok += 1
+d = whub()                                      # 토요일에 A가 먼저 막혀 맥박으로 켜진 표시가 있으면 일요일 창이 덮지 않음
+json.dump({'at': '2026-12-26T07:30+09:00'}, open(os.path.join(d, 'core', 'a', 'pulse.json'), 'w'))
+H.auto(d, t('2026-12-26T10:00'), say=q)
+assert lj(d)['set_by'] == 'auto' and H.auto_check(d, t('2026-12-27T09:50')) is None and lj(d)['since'].startswith('2026-12-26T07:30'); ok += 1
 print(f'a_handoff 시험 {ok}/{ok} 통과')

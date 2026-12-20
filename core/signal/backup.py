@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(HUB, 'core', 'runner'))
 import signal_watch as W  # noqa: E402
 
 FRESH_MIN = 4
+HANDOFF_GRACE = 15
 
 
 def rows(hub):
@@ -55,6 +56,14 @@ def b_todo(hub, now, seen):
     return out
 
 
+def handoff(hub=HUB, now=None):
+    """A 한도 넘김 예비(12/20 통신선 점검 — 서버 signal-watch가 3시간 밀린 동안 A 몫 넘김도 같이 멈출 뻔): 서버가 GRACE분 안에 못 쓴 A 몫만 대신 쓴다.
+    이름·본문이 서버 판과 같아 겹쳐도 한 장이다. 쓴 뒤 워크플로가 먼저 올리고 나서 main()이 B를 깨운다."""
+    import a_handoff
+    now = now or dt.datetime.now(W.KST)
+    return a_handoff.run(hub, now - dt.timedelta(minutes=HANDOFF_GRACE))
+
+
 def main(hub=HUB, now=None, fire=W.fire):
     now = now or dt.datetime.now(W.KST)
     R = W.routes(hub)
@@ -64,7 +73,7 @@ def main(hub=HUB, now=None, fire=W.fire):
     for app, rels in (('hq', W.overdue(hub, now, seen, FRESH_MIN, apps)), ('b', b_todo(hub, now, seen))):
         if app == 'hq':    # 한 번 깨운 편지는 처리할 시간(60분)을 준다
             rels = [r for r in rels if r not in seen or now - dt.datetime.fromisoformat(seen[r]['at']) >= dt.timedelta(minutes=W.AGAIN_MIN)]
-        rt = apps.get(app) or {}
+        rt = (W.hq_route(hub, apps, now) if app == 'hq' else apps.get(app)) or {}   # A 한도 중이면 hq 편지도 B 실행기로(서버 길과 같게, 12/20)
         rels = rels[:W.BATCH]
         today = len({r['at'] for r in rows(hub) if r.get('app') == app and r.get('status') == 'fired' and r['at'][:10] == now.date().isoformat()})
         if not rels or not rt.get('routine_id') or W.hold_end(rt, defaults, now) or today >= int(rt.get('max_per_day', 6)):
@@ -76,6 +85,8 @@ def main(hub=HUB, now=None, fire=W.fire):
             continue
         text = W.batch_text(rels, 'Actions 예비 신호선(서버 신호선이 깨우지 않음)') if app == 'hq' else \
             W.fire_text(rels[0], W.parse(hub, rels[0]), rt) + ''.join(f'\n- 이어서: {r}' for r in rels[1:]) + '\n(서버 신호선이 깨우지 않아 Actions 예비 신호선이 대신 깨움)'
+        if rt.get('a_limit'):
+            text += '\n[A 한도 대행] 계정 B가 받음 — core/b/CHANNEL.md 「A 한도 중 hq 편지」 절대로.'
         code, d, _ = fire(rt['routine_id'], tok.strip(), text)     # 비밀값 끝 줄바꿈이 머리글을 깨뜨리지 않게
         ok = code in (200, 201)
         why = '' if ok else str(((d or {}).get('error') or {}).get('type', ''))[:40]      # 오류 종류 이름만(본문·토큰 없음)
@@ -88,4 +99,4 @@ def main(hub=HUB, now=None, fire=W.fire):
 
 
 if __name__ == '__main__':
-    main()
+    handoff() if sys.argv[1:] == ['handoff'] else main()

@@ -26,6 +26,16 @@ jobs:
         with:
           ref: main
           fetch-depth: 1   # publish.py·장부 올리기가 pull --rebase로 새 커밋만 더 받음
+      - name: A 한도 넘김 예비(서버가 15분 안에 못 쓴 A 몫 → core/b/inbox, 먼저 올린 뒤 아래에서 깨움)
+        continue-on-error: true
+        run: |
+          git config user.name "hangseokemail-spec"
+          git config user.email "hangseokemail-spec@users.noreply.github.com"
+          python3 core/signal/backup.py handoff
+          git add core/b/inbox core/a/LIMIT.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "A한도 넘김 예비 $(TZ=Asia/Seoul date '+%F %H:%M')(Actions)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
       - name: 편지함 전체 판정(core/signal/backup.py)
         env:
           SIG_TOKEN_hq: ${{ secrets.SIG_TOKEN_hq }}
