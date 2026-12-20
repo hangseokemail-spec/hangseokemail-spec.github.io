@@ -20,6 +20,8 @@ HUB = os.path.dirname(os.path.dirname(HERE))
 D = os.path.join(HERE, 'episodes')
 SRC = os.path.join(D, 'src')
 H_DAYS = 365
+MIN_HIT = 2
+MIN_J = 0.04
 HZ = (1, 5, 20, 40)
 sys.path.insert(0, HERE)
 
@@ -97,8 +99,9 @@ def recall(text, tags=(), asof=None, k=3, ev=None, oc=None, hz='h40'):
         if not o or not o['done'].get(hz) or o['done'][hz] >= asof:   # 그날까지 결과가 확정된 것만(시점 가림)
             continue
         bag = _toks(' '.join([e.get('type', ''), e.get('what', ''), e.get('mechanism', ''), ' '.join(e.get('domain') or []), ' '.join(e.get('tags') or [])]))
-        j = len(q & bag) / (len(q | bag) or 1)
-        if j <= 0:
+        hit = q & bag
+        j = len(hit) / (len(q | bag) or 1)
+        if len(hit) < MIN_HIT or j < MIN_J:      # 유사도 문턱(Fable 2차: 낱말 하나 겹침으로 '닮음'이 늘 참이 되지 않게)
             continue
         age = (dt.date.fromisoformat(asof) - dt.date.fromisoformat(e['date'])).days
         res.append((j * 0.5 ** (age / H_DAYS), j, e, o))
@@ -106,11 +109,34 @@ def recall(text, tags=(), asof=None, k=3, ev=None, oc=None, hz='h40'):
     return res[:k]
 
 
+def _fmt(o, hz='h40'):
+    """결과를 사건 ETF 기준으로 먼저(대비 기업 수익률은 사후에 고른 승자라 착시 — Fable 2차). 사건 전 20일(pre20)을 나란히."""
+    pc = lambda v: None if v is None else round(v * 100, 1)
+    return {'etf': {t: {'pre20': pc(v.get('pre20')), 'after': pc(v.get(hz))} for t, v in o['etf'].items()},
+            'prepared_hindsight': {t: {'pre20': pc(v.get('pre20')), 'after': pc(v.get(hz))} for t, v in o['prep'].items()}}
+
+
 def cmd_recall(a):
-    for s, j, e, o in recall(a.text, [t for t in (a.tags or '').split(',') if t], a.asof, a.k):
-        print(json.dumps({'id': e['id'], 'date': e['date'], 'type': e['type'], 'sim': round(j, 3), 'score': round(s, 3),
-                          'lesson': e.get('lesson'), 'prepared': [w.get('t') for w in e.get('who_prepared') or []],
-                          'after': {'etf': o['etf'], 'prep': o['prep']}}, ensure_ascii=False))
+    ev = load_src()
+    oc = json.load(open(os.path.join(D, 'outcomes.json'), encoding='utf-8'))['rows']
+    got = recall(a.text, [t for t in (a.tags or '').split(',') if t], a.asof, a.k, ev, oc)
+    ids = {e['id'] for _, _, e, _ in got}
+    doms = {d for _, _, e, _ in got for d in (e.get('domain') or [])[:1]}
+    fa = [r for r in recall(a.text + ' 거짓경보 거짓 경보', [t for t in (a.tags or '').split(',') if t] + ['거짓경보'], a.asof, 20, ev, oc)
+          if '거짓 경보' in r[2].get('type', '') and r[2]['id'] not in ids and (r[2].get('domain') or [''])[0] in doms][:1]
+    rows = []
+    for s, j, e, o in got + fa:
+        rows.append({'id': e['id'], 'date': e['date'], 'type': e['type'], 'sim': round(j, 3), 'what': e.get('what', '')[:200],
+                     'mechanism': e.get('mechanism', '')[:200], 'lesson': e.get('lesson'),
+                     'false_alarm': '거짓 경보' in e.get('type', ''),
+                     'after_40d_vs_SPY_pctp': _fmt(o),
+                     'prepared': [{'t': w.get('t'), 'why': (w.get('why') or '')[:120]} for w in e.get('who_prepared') or [] if isinstance(w, dict)],
+                     'note': '숫자 = SPY 대비 %p. after = 사건 전날 종가 → 40거래일 뒤, pre20 = 사건 전 20일 이미 움직인 정도. prepared는 사후에 적은 기록(참고) — 그날 공개된 행동만 근거로 삼을 것.'})
+        print(json.dumps(rows[-1], ensure_ascii=False))
+    if a.log:
+        with open(os.path.join(D, 'recall_log.jsonl'), 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'at': dt.datetime.now().isoformat(timespec='minutes'), 'asof': a.asof, 'where': a.log,
+                                'text': a.text[:200], 'ids': [r['id'] for r in rows]}, ensure_ascii=False) + '\n')
 
 
 def cmd_index(a):
@@ -134,7 +160,7 @@ def cmd_index(a):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest='cmd')
     b = sp.add_parser('build'); b.add_argument('--cache')
-    r = sp.add_parser('recall'); r.add_argument('--text', required=True); r.add_argument('--tags'); r.add_argument('--asof'); r.add_argument('--k', type=int, default=3)
+    r = sp.add_parser('recall'); r.add_argument('--text', required=True); r.add_argument('--tags'); r.add_argument('--asof'); r.add_argument('--k', type=int, default=3); r.add_argument('--log', help='꺼낸 곳(예: brief:2026-12-22) — recall_log.jsonl에 기록')
     sp.add_parser('index')
     a = ap.parse_args()
     {'build': cmd_build, 'recall': cmd_recall, 'index': cmd_index}.get(a.cmd, lambda _: ap.print_help())(a)

@@ -12,3 +12,6 @@
 - 확인할 것: 12/21 아침 core/thesis/memory/trials.jsonl(첫 시험 9줄 예상, 전부 탈락 예상)·diag.json·log.jsonl에 explore·miss 출처가 생겼나. memory-replay가 15분·90MB 안에 끝났나(core/ops/runner_log.jsonl).
 - 기다리는 답: a-takeover(카드 lead·탐사 후보 series·초장기 문) → core/signal/brief-chart/inbox/.
 - 깨우기 전용 memory-diag 작업은 12/20 두 번 깨웠으나 안 돎(원인 미확인) — 밤 재생 안의 diag로 대신.
+
+## 2026-12-20 19시 — 평가 해석 보완(EVAL.md는 해시 고정이라 손대지 않음)
+석스님 직접 지시(「나만의 AI 뇌 구조 최종 점검」)로 12/22 판부터 브리프 편집장이 '닮은 과거 사건'(core/thesis/episodes.py recall)을 참고 재료로 읽고 '대비 기업 장부'(core/thesis/predict.py)에 하루 1줄 이하를 쓴다(RUN-judge 1-4절). 잣대·대조일·기준선(b75c73d0)은 그대로. 1/17 판정 때 해석을 나눈다: A묶음(이전 10판 ↔ 시험 판) = '해석실 + 사건 기억' 묶음 효과, 대조일 4밤(사건 기억은 그날도 똑같이 들어감)과 보통 밤의 차이 = 해석실만의 효과. `recall_log.jsonl`로 판마다 무엇을 꺼냈는지 확인할 수 있다.
