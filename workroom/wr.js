@@ -342,6 +342,8 @@ function tickChar(c, dt) {
   c.t += dt; c.blink -= dt; if (c.blink < -0.1) c.blink = 2.5 + Math.random() * 4;
   if (c.say > 0 && (c.say -= dt) <= 0) c.bub.textContent = '';
   if (c.wave > 0) { c.wave -= dt; c.pose = 'wave'; draw(c); return; }
+  if (c.callT > 0) { c.callT -= dt; c.pose = 'talk'; draw(c); return; }   // 대장 통화 중 — 그 자리에서(걷던 길은 통화 뒤 이어감)
+  if (c.ringT > 0) { c.ringT -= dt; draw(c); return; }   // 전화 받는 중 — 울림이 끝나면 일어나 정해진 길로
   if (c.mailT > 0) { c.mailT -= dt; c.pose = 'idle'; const p = myPaper(c); if (!p || p.st === 'desk' || c.mailT <= 0) { c.mailT = 0; c.holdT = 1.6; } draw(c); return; }   // 배달원이 분류 책상에 놓기 전에는 받지 않음(내 종이가 아직 오는 중이면 기다림)
   if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT < 1.1) { const p = myPaper(c); if (p && p.st === 'desk') p.st = 'hand'; } if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }   // 책상 위 종이 중 내 것만 집음
   if (c.sitT > 0) { c.sitT -= dt; if (c.standing && c.sitT <= 0) { const P = c.pull || PULL[c.face] || [0, 0]; c.pull = null; c.x += P[0]; c.y += P[1]; c.standing = false; c.face = null; } draw(c); return; }   // 앉는 중·일어나는 중
@@ -450,26 +452,30 @@ function fx(c, prev, st, room) {
   const doneW = prev.state === 'work' && st.state !== 'work' && st.state !== 'wait';
   if (startW && RM[room]) {
     const g = giver(c, st), [x1, y1] = roomMid(room);
-    if (g) { handLine(g.x, g.y - 30, x1, y1, mcol(g.m.id)); fly('doc', g.x, g.y - 30, x1, y1); }
-    else { courierBring(c); c.viaPost = true; }   // 12/19 — 종이가 문을 뚫고 날아드는 대신 배달원이 우편실 북쪽 문으로
+    if (g?.m.leader) phoneCall(g, c);   // 12/20 09:41 석스님 "이상한 화살표 … 대장만 쓸 수 있는 스킬로 … 대장이 누군가에게 전화하는 느낌" — 선·날아가는 종이 없이 대장이 그 자리에서 전화
+    else { courierBring(c); c.viaPost = true; }   // 대장 아닌 동료끼리·바깥 편지는 배달원이 종이 편지로 우편실 북쪽 문(12/19) — 선 없음
     c.carry = 'papers';
   }
   if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
   if (doneW) { c.carry = null; for (const p of PAPERS) if (p.owner === c && p.st === 'work') paperFile(p); }
 }
-/* 일 넘김 선(깃허브 agent-flow·hermes 아이디어): 누가 시킨 일이면 시킨 동료 자리에서 받는 방까지 빛 점선이 3초 흐른다 */
+/* 일 넘김 = 대장 전화(12/20 — 옛 빛 점선 handLine은 뺌). 누가 시킨 일인지 asker로 찾고, 대장(roster leader)이 시켰을 때만 전화 */
 const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse'], [/피클|pickle/i, 'pickle'], [/\bdot\b|닷/i, 'dot'], [/vooy|부이/i, 'vooy']];
 function giver(c, st) {
   const a = String(st.asker || st.from || ''); if (!a) return null;
   const hit = GIVER.find(([re, id]) => re.test(a) && id !== c.m.id && chars[id] && !chars[id].el.hidden);
   return hit ? chars[hit[1]] : null;
 }
-function handLine(x0, y0, x1, y1, col) {
-  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
-  sv.setAttribute('class', 'hline'); sv.setAttribute('width', MW); sv.setAttribute('height', MH);
-  const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 60;
-  pa.setAttribute('d', `M${x0},${y0} Q${mx},${my} ${x1},${y1}`); pa.setAttribute('stroke', col);
-  sv.append(pa); map.append(sv); setTimeout(() => sv.classList.add('out'), 2600); setTimeout(() => sv.remove(), 3300);
+const CALL_S = 2.4;   // 통화 길이(초) — 대장은 그 자리에 멈춰 전화기를 귀에, 받는 친구는 머리 위 전화가 울린 뒤 일어나 길로 감
+function phoneCall(L, c) {
+  if (L.callT > 0) return;   // 이미 통화 중이면 겹쳐 걸지 않음(받는 친구는 그대로 길로)
+  L.callT = CALL_S; phIcon(L, 'call', CALL_S);
+  c.ringT = CALL_S - .4; phIcon(c, 'ring', CALL_S - .4);
+}
+function phIcon(c, kind, s) {
+  c.el.querySelector('.ph')?.remove();
+  const e = el('div', 'ph ' + kind, null, kind === 'call' ? '📱' : '📞'); e.dataset.textfit = 'off';
+  c.el.append(e); setTimeout(() => e.remove(), s * 1000);
 }
 function fly(kind, x0, y0, x1, y1) {
   const f = el('div', 'fly ' + kind, { left: x0 + 'px', top: y0 + 'px' });
