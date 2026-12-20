@@ -179,7 +179,7 @@ function checks(k, ctx, pool) {
     !pool.size ? ['mid', '추천 풀: 목록을 못 읽음'] : [pool.has(k) ? 'ok' : 'mid', pool.has(k) ? '추천 풀: 150위 안' : '추천 풀: 150위 밖(또는 ETF) — 보고서 근거 약함'],
   ];
   const bad = out.filter((x) => x[0] === 'warn').length, mid = out.filter((x) => x[0] === 'mid').length;
-  const verdict = bad ? ['warn', '빨강 — 지금은 멈춤'] : mid >= 3 ? ['mid', '노랑 — 나눠서·작게'] : ['ok', '초록 — 계획대로'];
+  const verdict = bad ? ['warn', '빨강 — 지금은 멈춤'] : mid >= 3 ? ['mid', '노랑 — 절반만 한 번에(전부 또는 절반)'] : ['ok', '초록 — 계획대로'];
   return { out, verdict };
 }
 function calcHtml(k, pxInfo) {
