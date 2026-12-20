@@ -1,0 +1,55 @@
+{
+ "id": "20261220-gpt-실행기정시칸",
+ "to": "gpt",
+ "title": "실행기 정시 칸 사라짐 고침 검토 — 신선도 대행",
+ "model": "codex:gpt-6.2-sol",
+ "route": null,
+ "note": null,
+ "kind": "code",
+ "job": "code_review",
+ "seat": "gpt",
+ "started": "2026-12-20T11:00:28+09:00",
+ "finished": "2026-12-20T11:01:49+09:00",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "summary": "첨부 코드로 보면 정시 후보가 자리·저장소 잠금 경쟁에서 밀린 뒤 조회 창 밖으로 빠지는 경로가 있습니다. 39b8e70의 설정 변경은 실행 기회를 늘리지만, 실제 작업표와 당시 상태가 없어 12/17~20 누락 원인을 확정할 수 없으며 누락 기록도 추가하지 않습니다.",
+  "items": [
+   {
+    "where": "core/runner/runner.py · tick()의 cands.append(), cands.sort(), job_locks() 및 due()의 cron 분기",
+    "issue": "같은 아침 순위에서 일반 cron은 감시·뒤잇기·줄세움보다 뒤에 섭니다. 후보가 선택되지 않거나 잠금을 못 잡으면 그 칸은 별도로 저장되지 않습니다. 전체 평가가 계속 끝나면 자리별 since도 전진하므로 비daily 칸은 결국 조회 창 밖으로 빠집니다. 첨부 코드의 cron_aged()가 활성화돼 있으면 오래 밀린 칸은 감시와 같은 순위로 올라가지만 아침 순서·priority·잠금의 영향은 계속 받습니다. 반대로 전체 평가 자체가 오래 끊겼다면 비daily는 since 덕분에 최대 12시간까지 과거 칸을 다시 볼 수 있고, daily는 자정 기준이라 기본 90분 설명이 그대로 적용되지 않습니다.",
+    "suggest": "당시 작업표의 daily·cron_age_boost·아침 순서와 자리별 last_eval, 작업·저장소 잠금 점유를 대조하세요. 같은 시간에 다른 작업이 돌았다는 관찰만으로 해당 작업이 후보까지 올라갔는지는 판별하기 어렵습니다.",
+    "severity": "high",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/runner.py · due()의 queue·after·pending 분기, tick()의 kick·missing_env 분기, rec_finish()의 log_skip 조건",
+    "issue": "pending이 있으면 not_before·gap·max_per_day에 걸릴 때뿐 아니라 실행 가능한 pending을 반환할 때도 cron 검사에 닿지 않습니다. 특히 당일 max_per_day에 걸린 pending은 자정까지 남을 수 있어 이 아침 작업들의 10~12시간 연장으로도 해결되지 않습니다. after는 최근 6시간 내 선행 성공 또는 푸시를 소비하며 기존 pending도 덮어쓸 수 있습니다. kick은 기존 파일 해시가 바뀌면 queue를 만들고 첫 해시는 등록만 하므로, 반복 변경이나 남은 queue가 있어야 지속 차단 설명이 됩니다. 별도로 missing_env는 칸을 소비하고 skip_secret 상태만 남기며, log_skip=false인 skip도 JSONL에 나오지 않습니다.",
+    "suggest": "해당 날짜의 pending.why·not_before·runs_day·after_seen·skip_secret과 같은 작업의 다른 이유 실행 기록을 먼저 대조하세요. 정시 칸까지 last_slot이 전진했으면 후보 경쟁 외에 비밀값 누락, daily의 당일 성공 처리, 보류·집 PC 위임, 시작 뒤 종료 기록 유실을 확인하세요. last_slot이 정시 전이면 pending 차단과 자리·잠금 경쟁이 모두 남습니다.",
+    "severity": "high",
+    "confidence": 97
+   },
+   {
+    "where": "core/runner/jobs.json · 39b8e70의 네 작업 설정 / core/runner/runner.py · due(), starved(), cron_aged(), rec_start(), rec_finish()",
+    "issue": "창 연장만으로 동일 정시 칸이 일반 cron으로 두 번 선택되지는 않습니다. 상태 잠금 안에서 rec_start()가 last_slot을 전진시킵니다. 다만 재시도·OOM·보류는 같은 칸으로 다시 시작할 수 있고, watch·after·queue 실행 뒤에도 별도 cron이 돌 수 있습니다. 비daily의 기본 조회 창 기준으로 beta는 19:35, turn은 19:55, ports-track은 18:05 무렵까지 시작 후보가 됩니다. pending에 들어간 칸은 이 창을 넘겨 시작할 수 있습니다. starve_min=1500은 칸이 밀린 시간이 아니라 마지막 종료 또는 초기화부터 25시간이 지나야 발동하고, 아침 순서와 잠금도 그대로 적용됩니다. cron_age_boost가 기본값으로 활성화돼 있다면 20·90분 창의 승격 시점이 각각 10·45분에서 240분으로 늦어집니다.",
+    "suggest": "늦은 실행으로 업무 날짜나 결과가 달라지는 작업은 허용할 마지막 시작 시각을 정하세요. 정시 후보를 일찍 승격하는 목적이라면 조회 창과 승격 기준을 따로 조정하세요. seokonomy-pool은 정시 시각과 daily 설정을 확인해 600분이 자정을 넘기는지 계산하세요.",
+    "severity": "mid",
+    "confidence": 96
+   },
+   {
+    "where": "core/runner/jobs.json · wealth-beta·wealth-turn의 mem_mb / core/runner/runner.py · is_light(), light_pass(), run_script()",
+    "issue": "mem_mb=90이면 heavy가 아니고 light_mb가 90보다 큰 경우 일반 작은 자리 후보가 됩니다. 이 값은 배치 기준이라 실제 메모리를 제한하지 않으며, 일반 작은 자리 경로에는 light_pass()의 여유 메모리 검사도 없습니다. turn의 최대 단일 프로세스 RSS 33~40MB로는 여러 프로세스와 실행기를 포함한 사용량을 판단하기 어렵고, beta의 측정치는 제시되지 않았습니다. 두 자리에서 같은 저장소 잠금을 요구하면 작은 자리 자격을 얻어도 그 잠금은 기다려야 합니다.",
+    "suggest": "beta와 turn의 cg_mb·mem_peak를 큰 자리 작업과 겹치는 시간대에 확인하세요. cg_mb는 스크립트 실행 중 2초 간격 표본이므로 저장소 준비·푸시와 짧은 피크도 함께 확인하세요.",
+    "severity": "mid",
+    "confidence": 98
+   },
+   {
+    "where": "core/runner/runner.py · last_slot(), due()의 cron 조회 시작 계산, tick()의 상태 저장, write_log()",
+    "issue": "due()가 None을 돌려준 뒤에만 검사하면 일찍 반환되는 pending·queue 경로와, 더 최신 칸이 생겨 last_slot()이 오래된 칸을 가린 경우를 놓칩니다. last_slot은 시작 외에도 보류·위임·비밀값 누락·당일 성공 처리에서 바뀌므로 실행 이력으로만 읽으면 오탐이 생깁니다.",
+    "suggest": "가장 작은 패치는 상태 잠금 안에서 해당 작업의 due() 호출 전에 cron 누락을 검사하는 것입니다. daily와 자리별 since를 반영한 유효 조회 시작 경계는 기존 cron 분기와 공유하세요. 작업별 누락 검사 커서를 최초에는 현재 시각으로 두고, 이후 검사 구간의 칸을 시간순으로 훑어 아직 처리되지 않았고 조회 창을 벗어났거나 더 최신 칸에 가려 다시 선택될 수 없는 칸만 write_log()로 남기세요. pending·home_run이 보유한 칸은 결과가 정해질 때까지 보류하고, 두 자리 중 어느 한쪽에서 아직 고를 수 있는 칸도 보류하세요. tick()의 missing_env에서는 칸을 소비하는 즉시 같은 형식으로 사유를 남기세요. 로그에는 job·lane·why=cron·status=missed·날짜가 포함된 slot_at·감지 시각·사유를 넣고, start는 감지 시각으로 채우세요. rec_finish()를 호출하지 않으면 실패 횟수와 재시도 상태에 영향이 없습니다. 로그 추가 뒤 커서 저장 전에 프로세스가 죽을 수 있으므로 재시작까지 한 줄을 보장하려면 job과 slot_at으로 기존 missed 행을 확인한 뒤 추가하세요.",
+    "severity": "mid",
+    "confidence": 94
+   }
+  ]
+ }
+}
