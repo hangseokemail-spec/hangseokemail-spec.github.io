@@ -169,7 +169,7 @@
   },
   "COHR": {
    "url": "/radar/v3/c/COHR.html",
-   "fq": "FY2026Q1",
+   "fq": "FY2027Q1",
    "call_date": "2026-11-04"
   },
   "COP": {
@@ -339,8 +339,8 @@
   },
   "LITE": {
    "url": "/radar/v3/c/LITE.html",
-   "fq": "FY2027Q1",
-   "call_date": "2026-11-02"
+   "fq": "FY2026Q4",
+   "call_date": "2026-08-11"
   },
   "LLY": {
    "url": "/radar/v3/c/LLY.html",
