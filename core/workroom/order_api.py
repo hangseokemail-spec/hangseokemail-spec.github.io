@@ -616,6 +616,69 @@ def _hub_live_beats():
     return out
 
 
+_LEDGER = os.environ.get('SEOKS_LEDGER_DIR', '/srv/seoks/repos/all/seoks-ledger@main')
+_LEDGER_WHO = {'dot': 'dot', 'muse': 'muse', 'pickle': 'pickle', 'vooy': 'vooy', 'b-duet': 'bd'}
+_lg_cache = {'t': 0, 'v': []}
+
+
+def _ledger_mail_beats():
+    """12/20 보고길 점검(API 실행기): 지휘 받은 동료(dot·뮤즈·피클·Vooy·B 듀엣)가 일을 끝내도 작업실엔 '지휘 결과 줍기'(ca)만 뜨고
+    그 동료는 안 뜨던 빈 곳. 서버에 있는 비공개 장부 사본 command/<이름>/inbox·outbox 새 파일을 그 동료의 시작·끝 줄로 바꾼다.
+    파일 이름의 일감 제목만 쓰고 본문은 읽지 않는다(잠금 뒤 화면). 도착 시각은 장부 커밋 시각(없으면 파일 시각). 2분 캐시."""
+    import hashlib
+    import subprocess
+    import time
+    if time.time() - _lg_cache['t'] < 120:
+        return _lg_cache['v']
+    _lg_cache['t'] = time.time()
+    out, seen = [], {}
+    try:
+        r = subprocess.run(['git', '-c', 'safe.directory=*', '-C', _LEDGER, 'log', '--since=26 hours ago', '--format=@%ct', '--name-only',
+                            '--diff-filter=A', '--', 'command'], capture_output=True, text=True, timeout=8)
+        ct = 0
+        for ln in (r.stdout or '').splitlines():
+            if ln.startswith('@'):
+                ct = int(ln[1:] or 0)
+            elif ln.strip() and ln not in seen:
+                seen[ln] = ct   # 새것부터 나오므로 처음 본 것 = 가장 최근 더함
+    except Exception:  # noqa: BLE001
+        pass
+    nowt = datetime.now(KST)
+    for d, who in _LEDGER_WHO.items():
+        for box in ('inbox', 'outbox'):
+            for f in glob.glob(os.path.join(_LEDGER, 'command', d, box, '*.md')):
+                m = re.match(r'^(\d{8})-(\d{4})-[\w-]*?' + re.escape(d) + r'-(.+)\.md$', os.path.basename(f))
+                if not m:
+                    continue
+                rel = 'command/' + d + '/' + box + '/' + os.path.basename(f)
+                try:
+                    t = datetime.fromtimestamp(seen.get(rel) or os.path.getmtime(f), KST)
+                except OSError:
+                    continue
+                if (nowt - t).total_seconds() > 24 * 3600:
+                    continue
+                base = m.group(1) + '-' + m.group(2) + '-' + m.group(3)
+                title = re.sub(r'[-_]+', ' ', m.group(3))[:40]
+                if any(x.search(title) for x in (BEAT_BAD,)):
+                    continue
+                done = box == 'outbox'
+                if not done and os.path.exists(os.path.join(_LEDGER, 'command', d, 'outbox', os.path.basename(f))):
+                    continue   # 결과가 이미 왔으면 시작 줄은 안 씀(끝 줄 하나)
+                out.append({'phase': 'beat', 'who': who, 'step': 'done' if done else 'start', 'state': 'rest' if done else 'work',
+                            'kind': next((k for pat, k in BEAT_GUESS if re.search(pat, title, re.I)), 'research'),
+                            'task': ('결과 보냄 — ' if done else '지휘 받음 — ') + title, 'project': '에이전트 지휘', 'result': '',
+                            'at': t.isoformat(timespec='seconds'), 'ttl_h': 0.5 if done else 2, 'auto': False,
+                            'sid': hashlib.md5(base.encode()).hexdigest()[:8], 'asker': '클로드 A' if who != 'bd' else '전략실',
+                            'src': '장부 지휘 편지함(command/' + d + '/' + box + ')'})
+    _lg_cache['v'] = out
+    return out
+
+
+def _all_beats(L):
+    """작업실 줄 세 길을 한 목록으로: 서버 beat API 파일 + 허브 live + 장부 지휘 편지함."""
+    return [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats() + _ledger_mail_beats()
+
+
 _flow = {'t': 0, 'v': None}
 
 
@@ -638,7 +701,7 @@ def _beats_into(L, st, nowt):
     plist = st.setdefault('projects', [])
     pid = {p.get('name'): p for p in plist}
     latest, done_recent = {}, {}
-    for b in [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats():
+    for b in _all_beats(L):
         t = _ts(b.get('at'))
         if not t or b.get('who') not in BEAT_IDS:
             continue
@@ -685,7 +748,7 @@ def _beats_into(L, st, nowt):
             latest.setdefault(r['who'], []).append(r)
     today = datetime.now(KST).strftime('%Y-%m-%d')
     cnt = {}
-    for b in [_load(f, None) or {} for f in glob.glob(os.path.join(_bdir(L), 'beat-*.json'))] + _hub_live_beats():   # 오늘 한 일 수(세션·일감 줄 수) — 12/19 석스님 "얼마나"
+    for b in _all_beats(L):   # 오늘 한 일 수(세션·일감 줄 수) — 12/19 석스님 "얼마나"
         if (b.get('at') or '').startswith(today) and b.get('who') in BEAT_IDS:
             c = cnt.setdefault(b['who'], {'n': 0, 'done': 0})
             c['n'] += 1
