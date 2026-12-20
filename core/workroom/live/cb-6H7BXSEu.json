@@ -1,0 +1,11 @@
+{
+ "state": "work",
+ "at": "2026-12-20T10:22:58+09:00",
+ "ttl_h": 2,
+ "doing": "금융 연계 점검: 실행기 칸 밀림 고침·W51 협의체 늦게 엶·서버 3시간 점검 cycle-watch 세움",
+ "who": "cb",
+ "sid": "6H7BXSEu",
+ "step": "doing",
+ "project": "계정 A 업무 이어받기",
+ "model": "claude-opus-5-5"
+}
