@@ -31,6 +31,12 @@ const SER = {
   cnd4:  {src: 'n', col: 'ddr4_16g_px', label: '中 도매 DDR4 16GB', dp: 0, kind: 'pct', pre: '¥', src_note: '중국 도매 채널 참고가(电脑报价网, 위안·세전·소매가 아님) · DDR4 16GB 한 장 같은 품목 바구니 같은 비중 · 값은 오늘 바구니 중앙값'},
   cnssd: {src: 'n', col: 'ssd_1t_px', label: '中 도매 SSD 1TB', dp: 0, kind: 'pct', pre: '¥', src_note: '중국 도매 채널 참고가(电脑报价网, 위안·세전·소매가 아님) · NVMe SSD 1TB 같은 품목 바구니 같은 비중 · 값은 오늘 바구니 중앙값'},
   cxmt:  {src: 'n', col: 'cxmt_16g', label: 'CXMT 할인폭(16GB)', dp: 2, kind: 'pt', unit: '%', src_note: '金百达 刃 DDR5 6000 16GB 같은 제품의 长鑫(CXMT) 칩판이 SK하이닉스 칩판보다 싼 정도 · 중국 도매 채널 참고가(电脑报价网)'},
+  // 12/20 석스님(카드 B '한 줄 더 늘리기') — 메모리 선행 지표 줄. 서버 feed-industry mem_lead → core/series/mem_lead.json. freq = 점 하나의 간격(석 달 변화 계산용)
+  ksemi: {src: 'l', col: 'kr_semi', label: '韓 반도체 수출 전년비', dp: 1, kind: 'pt', unit: '%', freq: 'M', src_note: '관세청 수출 주요품목 10일 단위 잠정치 — 그달 가장 늦게 나온 구간(1~10일·1~20일·한 달)을 작년 같은 구간과 비교 · 매월 11·21·다음 달 1일 발표, 메모리 실적보다 먼저 나오는 실물 숫자'},
+  kmem:  {src: 'l', col: 'kr_mem', label: '韓 메모리 수출(월)', dp: 1, kind: 'pct', unit: '억$', freq: 'M', src_note: '관세청 품목별 수출 HS 854232(메모리) · 달마다(다음 달 중순 발표) · 단위 억 달러'},
+  nanya: {src: 'l', col: 'nanya', label: '난야 월매출 전년비', dp: 1, kind: 'pt', unit: '%', freq: 'M', src_note: '대만 난야(2408) 월매출의 작년 같은 달 대비 · TWSE 공시(다음 달 10일 안) · 범용 DRAM 업황을 가장 먼저 보여 주는 회사'},
+  cfmd:  {src: 'l', col: 'cfm_dram', label: 'CFM DRAM 지수', dp: 0, kind: 'pct', freq: 'W', src_note: 'CFM 闪存市场 DRAM 가격 지수 · 주간(화 11:00 베이징) · 중국 채널·현물 흐름'},
+  cfmn:  {src: 'l', col: 'cfm_nand', label: 'CFM NAND 지수', dp: 0, kind: 'pct', freq: 'W', src_note: 'CFM 闪存市场 NAND 가격 지수 · 주간(화 11:00 베이징) · SSD 원가 흐름'},
   mem:   {src: 'm', col: 'ddr5', label: '메모리 현물(DDR5)', dp: 2, kind: 'pct', pre: '$', src_note: 'DRAMeXchange DDR5 16Gb(2Gx8) 4800/5600 현물 평균 · 대만 장 기준일 · 12/1까지는 TrendForce 계열을 리포트 그림에서 읽은 값(±0.2달러)'},
 };
 // 판에 잠긴 값(numfill — 시세 풀 공식값)이 있으면 마지막 값은 그것을 쓴다(풍향계 계열과 소수 둘째 자리가 어긋나는 일이 있어서 — 12/8 VIX 23.33 vs 23.24)
@@ -78,7 +84,8 @@ B.load = () => P = P || Promise.all([
   // 12/15 석스님 — 메모리 현물가(Desk 칸). mem_spot.json이 비었으면 feed-industry 상태 줄(core/data/feeds/status.json)의 같은 값
   get('../core/series/mem_spot.json').catch(() => null).then(m => m && m.hist && (m.hist.ddr5 || []).length ? m : get('../core/data/feeds/status.json').then(t => ((t || {})['feed-industry'] || {}).mem_spot || m).catch(() => m)),
   get('../core/series/mem_cn.json').catch(() => null),   // 12/20 중국 메모리 도매(채널) 시세
-]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es, ms, mc]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, ms, mc, p: {}}));
+  get('../core/series/mem_lead.json').catch(() => null),   // 12/20 메모리 선행 지표 줄
+]).then(([s, lat, c, o, ev, mb, sec, mt, ec, w, sx, ts, cix, es, ms, mc, ml]) => (B.d = {s, lat, c, o, ev, mb, sec, mt, ec, w, sx: pxSeries(sx), ts, cix, es, ms, mc, ml, p: {}}));
 // 한국 칸(Desk 시장 탭)만 쓰는 가격 파일 — 12/12 2차 수정(석스님): 삼성전자·SK하이닉스 칸을 지표판에서 빼서 원/달러만 — Desk를 열 때만 받고, 받은 것만 남긴다(실패하면 다음에 다시 — 두 번째 시각 12/11)
 B.loadKR = () => Promise.all(['FX_USDKRW'].map(async k => { const P0 = (B.d || {}).p; if (!P0 || P0[k]) return;
   const f = await get(`../stock/data/px/${k}.json`).catch(() => null), a = pxSeries(f); if (a && a.length) P0[k] = a; }));
@@ -102,6 +109,7 @@ function ser0(k) {
   if (def.src === 'p' && d.p && d.p[def.col]) return d.p[def.col];
   if (def.src === 'm' && d.ms && d.ms.hist) return (d.ms.hist[def.col] || []).filter(p => fin(p[1]));
   if (def.src === 'n' && d.mc && d.mc.hist) return (d.mc.hist[def.col] || []).filter(p => fin(p[1]));
+  if (def.src === 'l' && d.ml && d.ml.hist) return (d.ml.hist[def.col] || []).filter(p => fin(p[1]));
   return [];
 }
 B.ser = ser;
@@ -472,7 +480,8 @@ B.soxMini = () => { const a = serL('sox'), def = SER.sox; if (!a.length) return 
 // 12/12 15:54 2차 수정(석스님 5): 삼성전자·SK하이닉스·나스닥 종합을 빼고 '더 보기' 없이 4×4
 // 12/15 석스님 "브렌트 빼고 메모리 스팟 가격 넣어줘 … 비슷한 분류군끼리 모아줘" — 줄마다 한 무리, 줄 앞에 세로 이름표
 // 12/20 석스님 "메모리 ssd 가격 카드를 넣어줘 … 아이패드 기준 1페이지를 벗어나지 않게 … 메모리들끼리 붙여놔" — 4줄 그대로 5열(20칸), 둘째 줄을 메모리 한 무리로
-const DK_ROWS = [['미국 주식', ['spx', 'ndx', 'dji', 'vix', 'sox']], ['메모리', ['mem', 'cnd5', 'cnd4', 'cnssd', 'cxmt']],
+// 12/20 석스님 카드 B '한 줄 더 늘리기' — 메모리 바로 아래 '메모리 선행' 줄(반도체·메모리 수출, 난야 월매출, CFM 지수)
+const DK_ROWS = [['미국 주식', ['spx', 'ndx', 'dji', 'vix', 'sox']], ['메모리', ['mem', 'cnd5', 'cnd4', 'cnssd', 'cxmt']], ['메모리 선행', ['ksemi', 'kmem', 'nanya', 'cfmd', 'cfmn']],
   ['금리·달러·한국', ['us10y', 'hy', 'dxy', 'usdkrw', 'kospi']], ['에너지·금속', ['wti', 'natgas', 'gold', 'silver', 'copper']]];
 const DK_GRID = DK_ROWS.flatMap(r => r[1]);
 const DK_PICK0 = ['us10y', 'spx', 'kospi'];
@@ -486,11 +495,15 @@ function dkTile(k) {
   if (!a.length) return `<div class="dk-t emp" role="listitem"><p class="n">${esc(def.label)}</p><p class="v num">–</p><p class="p">자료 없음</p></div>`;
   const c = chgOf(a, def), rd = !!B.RD[k];
   // 석 달이 안 쌓인 계열(메모리 현물 — 12/2부터)은 첫 값부터의 변화를 그 날짜와 함께 적는다
-  const c3 = a.length > 63 ? chgOf(a, def, 63) : a.length > 2 ? chgOf(a, def, a.length - 1) : null, p3 = a.length > 63 ? '3개월' : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
+  // 12/20 아스트라·네온: 달마다·주마다 계열은 하루 변화 대신 전월비·전주비, 아래 줄은 전년비(값 계열)·석 달 전보다(전년비 계열), 날짜 자리는 기준월
+  const fq = def.freq, bk = fq === 'M' ? (def.kind === 'pt' ? 3 : 12) : fq === 'W' ? 13 : 63;
+  const c3 = a.length > bk ? chgOf(a, def, bk) : a.length > 1 ? chgOf(a, def, a.length - 1) : null;
+  const p3 = a.length > bk ? (fq === 'M' ? (def.kind === 'pt' ? '석 달 전보다' : '전년비') : '3개월') : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
+  const tag = fq === 'M' ? `${+String(a[a.length - 1][0]).slice(5, 7)}월 · 월간` : fq === 'W' ? `주간 ${sdate(String(a[a.length - 1][0]).slice(0, 10))}` : '';
   return `<div class="dk-t${rd ? ' rd' : ''}" role="listitem" data-ch="${k}"${rd ? ' data-rd' : ''} title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 ${rd ? '한 줄 풀이와 ' : ''}큰 차트">
     <p class="n">${esc(k === 'sox' && a.etf ? '반도체(SOXX)' : def.label)}${rd ? '<i class="rdm" aria-label="풀이 있음"></i>' : ''}</p>
-    <p class="v num">${nf(lastOf(k, a), def)}<em class="${cls(c)}">${chgTxt(c, def) || '–'}</em></p>
-    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num">${p3} ${c3 == null ? '–' : chgTxt(c3, def)}<span>${esc(sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
+    <p class="v num">${nf(lastOf(k, a), def)}<em class="${cls(c)}">${fq === 'M' ? '전월비 ' : fq === 'W' ? '전주비 ' : ''}${chgTxt(c, def) || '–'}</em></p>
+    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num">${p3} ${c3 == null ? '–' : chgTxt(c3, def)}<span>${esc(tag || sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
 }
 const LEAD_WORD = (k, n) => k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
 function dkHealth(turn, past) {
@@ -532,17 +545,20 @@ function dkLead(e, N) {
     <div class="l2">${lds ? `<span class="ld"><i>대장주</i>${lds}</span>` : '<span></span>'}${why}</div></div>`;
 }
 const DK_SP = [['d1', '1일'], ['w1', '1주'], ['m1', '1달'], ['m6', '6개월']];
+// 12/20 석스님 "섹터 강도 1일, 1주, 1달 이거 클릭하면 오름차순 내림차순" — 머리를 누르면 그 기간 순, 한 번 더 누르면 반대(기기마다 기억하지 않음, 기본 1달 큰 순)
+B.secSort = {k: 'm1', d: -1};
 function dkSec(past, lead) {
   const sec = (B.d || {}).sec; if (!sec || !(sec.list || []).length) return '';
-  const all = sec.list, L = all.filter(x => x.etf !== 'SPY').sort((a, b) => (b.m1 ?? -1e9) - (a.m1 ?? -1e9)), spy = all.find(x => x.etf === 'SPY');
+  const S = B.secSort, big = S.d < 0 ? -1e9 : 1e9;
+  const all = sec.list, L = all.filter(x => x.etf !== 'SPY').sort((a, b) => S.d * ((a[S.k] ?? big) - (b[S.k] ?? big))), spy = all.find(x => x.etf === 'SPY');
   const mx = Object.fromEntries(DK_SP.map(([k]) => [k, Math.max(1e-9, ...all.map(x => Math.abs(x[k] || 0)))]));
   const td = (x, k) => { const v = x[k]; if (v == null) return '<td>–</td>'; const t = Math.min(1, Math.abs(v) / mx[k]), a = (.06 + .62 * t).toFixed(2);
     return `<td class="num${t > .6 ? ' w' : ''}" style="background:${v >= 0 ? `rgba(198,47,47,${a})` : `rgba(36,86,200,${a})`}">${pct(v, 1)}</td>`; };
   // S&P 500 줄의 1일은 왼쪽 지표판 S&P 500 칸과 같은 숫자라 싣지 않는다(같은 숫자 두 번 금지)
   const row = x => `<tr data-sec="${esc(x.etf)}" class="${x.etf === 'SPY' ? 'spy' : ''}"><th>${esc(x.etf === 'SPY' ? 'S&P 500' : x.s)}</th>${DK_SP.map(([k]) => x.etf === 'SPY' && k === 'd1' ? '<td class="ref" title="왼쪽 지표판 S&amp;P 500 칸">←</td>' : td(x, k)).join('')}</tr>`;
   const stale = past && String(sec.asof || '').slice(0, 10) > B.cut;
-  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 줄을 누르면 기간별 막대</small></h2>${lead || ''}
-    <table class="dk-st" data-textfit="off"><colgroup><col class="c0"><col><col><col><col></colgroup><thead><tr><th></th>${DK_SP.map(([k, n]) => `<th${k === 'm1' ? ' class="srt" title="이 기간 순으로 줄을 세움"' : ''}>${n}${k === 'm1' ? ' ▾' : ''}</th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${spy ? row(spy) : ''}</tbody></table></section>`;
+  return `<section class="dk-sec" aria-label="섹터 강도"><h2 class="dk-h">섹터 강도${stale ? ' <span class="dk-now">지금 자료</span>' : ''} <small>11업종 · ${esc(sdate(String(sec.asof || '').slice(0, 10)))} 종가 · 머리를 누르면 정렬 · 줄을 누르면 기간별 막대</small></h2>${lead || ''}
+    <table class="dk-st" data-textfit="off"><colgroup><col class="c0"><col><col><col><col></colgroup><thead><tr><th></th>${DK_SP.map(([k, n]) => `<th class="srt${k === S.k ? ' on' : ''}" aria-sort="${k === S.k ? (S.d < 0 ? 'descending' : 'ascending') : 'none'}"><button type="button" data-ssort="${k}" title="누르면 이 기간 순 · 한 번 더 누르면 반대">${n}<i>${k === S.k ? (S.d < 0 ? '▼' : '▲') : '↕'}</i></button></th>`).join('')}</tr></thead><tbody>${L.map(row).join('')}${spy ? row(spy) : ''}</tbody></table></section>`;
 }
 B.desk = (e, sub) => {
   const N = (e && e.nums) || {}; B.N = N;
@@ -557,11 +573,20 @@ B.desk = (e, sub) => {
       <div class="dk-g" role="list" aria-label="지표판" data-textfit="off">${DK_ROWS.map(([n, ks]) => `<p class="dk-gl" aria-hidden="true"><span>${esc(n)}</span></p>${ks.map(dkTile).join('')}`).join('')}</div>
       ${reads}
     </div>
-    <div class="dk1-r">${dkHealth(turn || (past ? turnNow() : null), past && !(e && e.snap && e.snap.turn))}${dkSec(past, dkLead(e, N))}</div>
+    <div class="dk1-r"><div class="dk-secw">${dkSec(past, dkLead(e, N))}</div><div class="dk-flw0" id="dk-flow"><p class="note">심리·유동성 지표를 불러오는 중입니다.</p></div></div>
   </div>`;
 };
+// 12/20 석스님 "시장 체력을 맥박과 합치고" — 시장 체력 카드(dkHealth)는 Brief 맥박 '자세히'로 옮김(B.healthBox). Flow 탭을 없애고 심리·유동성 지표는 오른쪽 아래 목록(w1.js deskFlow)
+B.healthBox = () => { const t = B.cut ? (B.snapTurn || null) : turnNow(); return dkHealth(t, false); };
 B.deskAfter = (el, e) => {
   if (e && typeof archFill === 'function' && typeof edDate === 'function') { D.cur = edDate(e); archFill(D.cur); }
+  const bindSort = () => el.querySelectorAll('[data-ssort]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const k = b.dataset.ssort, S = B.secSort;
+    B.secSort = {k, d: S.k === k ? -S.d : -1}; const w = el.querySelector('.dk-secw'); if (!w) return; w.innerHTML = dkSec(!!B.cut, dkLead(e, (e && e.nums) || {})); B.bind(w); bindSort(); });
+  bindSort();
+  const slot = el.querySelector('#dk-flow'), cut = B.cut;
+  need('w1.js?v=11').then(() => window.BRIEF_W1 && window.BRIEF_W1.deskFlow ? window.BRIEF_W1.deskFlow(slot, cut) : false)
+    .then(ok => { if (!ok && slot) slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; else if (slot && typeof gloss === 'function') gloss(slot); })
+    .catch(() => { if (slot) slot.innerHTML = '<p class="note">심리·유동성 지표를 읽지 못했습니다.</p>'; });
 };
 
 /* ---------- 실적 탭 한 쪽 (12/12 석스님 "데스크를 나눠서 실적 칸 하나 더. 다가오는 발표 캘린더를 위로. 매일 어닝콜이나 실적 자료 분석된 거 보여주고, 없음 말고(숨김)") ----------
