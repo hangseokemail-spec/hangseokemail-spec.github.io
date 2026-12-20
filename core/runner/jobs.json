@@ -16778,6 +16778,41 @@
    "once": "2026-12-19T22:30",
    "once_until": "2026-12-19T23:50",
    "note": "12/19 earnings 편지(20:58) ② — 지표 이름 유지 지시(api_card.py cf304166) 뒤로, 이번 분기 지표가 빠진 카드 17곳만 다시 뽑기(한 번, 카드당 약 $0.03 → 약 $0.5, 석스님 12/19 20:35 \"그냥 하면 됨\"). radar-api-card-1219와 같은 틀"
+  },
+  {
+   "name": "criteria-judge",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "cron": [
+    "5 6 * * 2-6",
+    "55 6 * * 2-6"
+   ],
+   "after": [
+    "stock-data:changed"
+   ],
+   "cmd": [
+    "python3 core/criteria/engine/test_judge.py > /dev/null",
+    "python3 core/criteria/engine/judge.py",
+    "python3 core/criteria/shadow/shadow.py arm",
+    "python3 core/criteria/shadow/shadow.py score"
+   ],
+   "timeout_min": 8,
+   "priority": 5,
+   "mem_mb": 90,
+   "mem_src": "추정(판정 0.7초·표준 라이브러리 / 그림자 numpy 141종목 10초)",
+   "commit": {
+    "paths": [
+     "core/criteria/state.json",
+     "core/notify/out",
+     "core/criteria/shadow/ledger",
+     "core/criteria/shadow/scores.jsonl",
+     "core/criteria/shadow/curve.json"
+    ],
+    "message": "기준판 판정·그림자 장부 {kst_date} {kst_hm}(서버 criteria-judge)"
+   },
+   "where": "server",
+   "where_why": "허브 stock/data/px 종가만(원천 호출 0) — 06:05 칸은 자료가 아직 전날이면 같은 판이라 아무것도 안 씀, stock-data(06:40)가 시세를 올리면 바로 이어 돎",
+   "note": "12/20 B 실행기 — 기준판 첫 판 앱 반영 ①②③(일감 20261220-0945). judge.py가 current.json 실행 명세대로 판정 → core/criteria/state.json, 판이 바뀐 날만 core/notify/out/<시각>-기준판-주문표.md(notify-relay가 텔레그램). 경계 사례 시험이 실패하면 판정하지 않음(첫 명령). 06:55 칸은 예비(daily 아님 — 같은 판이면 파일 안 바뀜). 서머타임(3월 둘째 일요일~11월 첫 일요일)에도 stock-data 뒤에 이어 돌아 따로 시각을 바꾸지 않음"
   }
  ],
  "server": {

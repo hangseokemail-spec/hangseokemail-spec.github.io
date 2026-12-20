@@ -36,7 +36,7 @@ HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 PX = os.path.join(HUB, 'stock', 'data', 'px')
 RULES_V = 1
 KINDS = ['스윙저점', 'ATR1', 'ATR1.5', 'ATR2', '50일선', '200일선', '돌파20', '돌파50']
-COOL, H = 10, (5, 10, 20)
+COOL, H = 10, (5, 10, 20, 120)   # 120일은 12/20 B 실행기 더함(채점 칸만 — 트리거·p 규칙 그대로라 RULES_V 1 유지)
 SHRINK = 50
 
 
@@ -82,6 +82,13 @@ class Data:
                     a[i] = a[i - 1]
             self.px[t] = a
         self.spy = self.px.pop('SPY')
+        # 자료 시각 넷(GPT 반론석 ⑦): 관측일(obs=종가 날짜) · 공개일(pub=미국 장 마감 16:00 ET를 KST로) · 수집일(got=허브 시세 파일 마지막 수정) · 등록(reg=등록 시각)
+        last = self.dates[-1]
+        self.pub = (dt.datetime.combine(last, dt.time(16, 0)) + dt.timedelta(hours=14)).strftime('%Y-%m-%dT%H:%M+09:00')
+        try:
+            self.got = dt.datetime.fromtimestamp(os.path.getmtime(os.path.join(PX, 'SPY.json')), dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes')
+        except OSError:
+            self.got = None
         b = json.load(open(os.path.join(HUB, 'core', 'series', 'us_breadth.json')))['data']
         bk = sorted(b)
         self.breadth = np.full(self.N, np.nan)
@@ -238,6 +245,9 @@ def retro(D, since, train_from='2021-01-01'):
     return {'since': since, 'rules_v': RULES_V, 'months': rows, 'calibration': cal, 'threshold': thr}, per
 
 
+REG_AT = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec='minutes')
+
+
 def arm(D, day=None):
     """그날 종가로 다음 거래일에 걸 트리거 등록(사전 등록) — ledger/<날짜>.jsonl"""
     i = D.N - 1 if not day else max(j for j, d in enumerate(D.dates) if d <= dt.date.fromisoformat(day))
@@ -257,7 +267,7 @@ def arm(D, day=None):
             if np.isnan(l) or (side == 'down' and not a[i] > l) or (side == 'up' and not a[i] <= l):
                 continue
             c = cell(k, a[i] > s200[i], D.breadth[i])
-            out.append({'v': RULES_V, 'date': D.dates[i].isoformat(), 'sym': t, 'kind': k, 'side': '내려와 닿음' if side == 'down' else '위로 넘음',
+            out.append({'v': RULES_V, 'date': D.dates[i].isoformat(), 'obs': D.dates[i].isoformat(), 'pub': D.pub, 'got': D.got, 'reg': REG_AT, 'sym': t, 'kind': k, 'side': '내려와 닿음' if side == 'down' else '위로 넘음',
                         'level': round(float(l), 2), 'dist%': round(float(l / a[i] - 1) * 100, 2), 'cell': c, 'p10': round(mdl.p(c), 3),
                         'action': f'닿으면 1단위 ÷ 베타 {b:.2f} = {1 / max(b, 0.3):.2f}단위(그림자)',
                         'if_wrong': f"20일 안 더 빠진 깊이 중앙값 {np.median(mae.get(c, [np.nan])) * 100:.1f}%"})
@@ -303,8 +313,67 @@ def score(D):
              'months': [{'월': m, '건수': len(c), '브라이어': round(float(np.mean([x['brier10'] for x in c])), 4),
                          '맞은 비율%': round(float(np.mean([x['xs10'] > 0 for x in c])) * 100, 1)} for m, c in sorted(by.items())],
              'touched': len(res), 'scored10': len(done)}
+    curve['weeks'] = skill_weeks(done)
+    curve['판정'] = verdict(done)
+    curve['120일 채점'] = sum(1 for s in res if 'xs120' in s)
     json.dump(curve, open(os.path.join(HERE, 'curve.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     return curve
+
+
+def _block_ci(vals, groups, n=3000, q=(2.5, 97.5), seed=1219):
+    vals = np.asarray(vals, float); g = np.asarray(groups)
+    if len(vals) < 8:
+        return None
+    u, inv = np.unique(g, return_inverse=True)
+    if len(u) < 3:
+        return None
+    s, c = np.bincount(inv, vals), np.bincount(inv)
+    k = np.random.default_rng(seed).integers(0, len(u), (n, len(u)))
+    m = s[k].sum(1) / c[k].sum(1)
+    return [round(float(np.percentile(m, q[0])), 5), round(float(np.percentile(m, q[1])), 5)]
+
+
+def verdict(done):
+    """판정 유보 규칙(GPT 반론석 ⑥): 브라이어 개선(기준률 − 등록 p)의 95% 구간(5거래일 묶음 부트스트랩)이 0을 품으면 '유보'.
+    기준률 = 그 사건 등록 전까지 맞은 비율 — 여기서는 채점된 사건 전체 비율을 같이 씀(보수적)."""
+    if not done:
+        return {'상태': '유보', '까닭': '채점된 사건 없음', '건수': 0}
+    y = np.array([float(s['xs10'] > 0) for s in done]); p = np.array([s['p10'] for s in done]); base = float(y.mean())
+    d = (base - y) ** 2 - (p - y) ** 2
+    days = sorted({s['date'] for s in done}); di = {x: i for i, x in enumerate(days)}
+    ci = _block_ci(d, [di[s['date']] // 5 for s in done])
+    st = '유보' if ci is None or ci[0] <= 0 <= ci[1] else ('실력' if ci[0] > 0 else '역실력(기준률보다 나쁨)')
+    return {'상태': st, '건수': len(done), '브라이어 개선 평균': round(float(d.mean()), 5), '95% 구간': ci,
+            '규칙': '95% 구간이 0을 품으면 유보 — 결과를 보고 규칙을 바꾸지 않음'}
+
+
+def skill_weeks(done):
+    """주간 실력 곡선: 브라이어·기준률·동전·BSS·보정(예상 칸별 실제)·상승 포착률·무작위 기준 대비."""
+    by = {}
+    for s in done:
+        y, w, _ = dt.date.fromisoformat(s['date']).isocalendar()
+        by.setdefault(f'{y}-W{w:02d}', []).append(s)
+    out = []
+    rng = np.random.default_rng(1220)
+    for wk, c in sorted(by.items()):
+        y = np.array([float(x['xs10'] > 0) for x in c]); p = np.array([x['p10'] for x in c]); xs = np.array([x['xs10'] for x in c])
+        base = float(y.mean())
+        bp, bb, bc = float(np.mean((p - y) ** 2)), float(np.mean((base - y) ** 2)), float(np.mean((0.5 - y) ** 2))
+        cal = []
+        for lo, hi in ((0, .46), (.46, .49), (.49, .52), (.52, .55), (.55, 1)):
+            m = (p >= lo) & (p < hi)
+            if m.any():
+                cal.append({'예상': f'{lo:.2f}~{hi:.2f}', '건수': int(m.sum()), '예상%': round(float(p[m].mean()) * 100, 1), '실제%': round(float(y[m].mean()) * 100, 1)})
+        big = xs >= 0.05   # 상승 포착: 10일 시장 대비 +5%↑ 사건 중 p가 그 주 기준률 이상이던 비율
+        top = p >= np.median(p)
+        sel = float(xs[top].mean()) if top.any() else None
+        rnd = [float(xs[rng.choice(len(xs), int(top.sum()), replace=False)].mean()) for _ in range(500)] if top.any() and len(xs) > 1 else []
+        out.append({'주': wk, '건수': len(c), '브라이어': round(bp, 4), '브라이어 기준률': round(bb, 4), '브라이어 동전': round(bc, 4),
+                    'BSS%': round((1 - bp / bb) * 100, 2) if bb > 0 else None, '보정': cal,
+                    '상승 포착률%': round(float((p[big] >= base).mean()) * 100, 1) if big.any() else None,
+                    'p 위쪽 절반 10일 시장 대비%': round(sel * 100, 2) if sel is not None else None,
+                    '무작위 기준 대비 자리%': round(float(np.mean([sel > r for r in rnd])) * 100, 1) if rnd else None})
+    return out
 
 
 def main():
