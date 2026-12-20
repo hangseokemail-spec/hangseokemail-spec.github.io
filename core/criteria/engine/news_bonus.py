@@ -52,9 +52,14 @@ def _load():
     w = (cur.get('news_weights') or {}).get('weights') or [30, 25, 20, 15, 10, 0]
     hot = set()
     near_theme = set()
+    warm = set()   # 5일 안 울림만(오늘은 아님) — hot_mode 'today'면 30이 아니라 20(발동 근접과 같은 칸)
+    today_only = flag.get('hot_mode') == 'today'   # 12/20 a-takeover 대안 A(그림자) — 기본은 '5d'(옛 그대로)
     for th in st.get('테마', []):
-        if th.get('반등 울림(5일 안)') or th.get('돌파(오늘)'):
-            hot |= set(J.THEMES.get(th['테마'], []))
+        names = set(J.THEMES.get(th['테마'], []))
+        if th.get('반등 울림(오늘)') or th.get('돌파(오늘)'):
+            hot |= names
+        elif th.get('반등 울림(5일 안)'):
+            (warm if today_only else hot).update(names)
     cand = set()
     for x in cur.get('watchlist', []):
         # 12/20 a-takeover 검수: '조용'(감지기 0) 테마의 후보까지 넣으면 후보가 56종목 — 거의 모든 대형주가 25점이라
@@ -73,7 +78,7 @@ def _load():
     for k in near_assets:
         for name in (SEMI if k == 'SMH' else BIGTECH):
             near_theme |= set(J.THEMES.get(name, []))
-    _C.update(w=w, hot=hot, cand=cand | {'QQQ', 'SMH', 'SPY'}, near=near_assets | near_theme, flag=flag)
+    _C.update(w=w, hot=hot, cand=cand | {'QQQ', 'SMH', 'SPY'}, near=near_assets | near_theme | warm, flag=flag)
     return _C
 
 
