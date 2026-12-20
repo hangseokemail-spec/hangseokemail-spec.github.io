@@ -189,3 +189,4 @@
 {"rel": "core/b/inbox/20261220-2117-A한도-order-exec.md", "at": "2026-12-20T21:23:03+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261220-2141-A한도-gmail-daily.md", "at": "2026-12-20T21:45:56+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261221-0547-A한도-research.md", "at": "2026-12-21T05:58:36+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261213-0840-수신기판정-20261213-0806.md", "at": "2026-12-21T07:41:38+09:00", "app": "b", "status": "fired", "http": 200}
