@@ -12,7 +12,8 @@
   "m-20261218-stance-muse": "2026-12-20T01:05:11+09:00",
   "m-20261219-council-ports-2026w52-muse": "2026-12-20T01:05:11+09:00",
   "m-20261220-council-ports-2026w51-muse": "2026-12-20T13:35:53+09:00",
-  "m-20261220-portv2-mood": "2026-12-20T13:35:53+09:00"
+  "m-20261220-portv2-mood": "2026-12-20T13:35:53+09:00",
+  "m-feedback-2026-W51": "2026-12-20T16:08:26+09:00"
  },
  "got": {},
  "stuck": [],
@@ -28,9 +29,10 @@
   "m-20261218-stance-muse",
   "m-20261219-council-ports-2026w52-muse",
   "m-20261220-council-ports-2026w51-muse",
-  "m-20261220-portv2-mood"
+  "m-20261220-portv2-mood",
+  "m-feedback-2026-W51"
  ],
- "checked": "2026-12-20T13:35:52+09:00",
+ "checked": "2026-12-20T16:08:25+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -43,7 +45,8 @@
   "m-20261218-stance-muse": "2026-12-20T01:05:13+09:00",
   "m-20261219-council-ports-2026w52-muse": "2026-12-20T01:05:13+09:00",
   "m-20261220-council-ports-2026w51-muse": "2026-12-20T13:35:54+09:00",
-  "m-20261220-portv2-mood": "2026-12-20T13:35:54+09:00"
+  "m-20261220-portv2-mood": "2026-12-20T13:35:54+09:00",
+  "m-feedback-2026-W51": "2026-12-20T16:08:29+09:00"
  },
  "sub": {
   "20261212-muse-polish-weekly": {
@@ -126,5 +129,5 @@
    "file": "command/pickle/feedback/2026-W51.json"
   }
  ],
- "post_head": "e099b8c3d7e238b3600f2bca733a4fbde9b8416f"
+ "post_head": "ee81ed1db9deeb5cfc104a7a8fcea9e67ceed674"
 }
