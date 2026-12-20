@@ -273,6 +273,7 @@ function draw(c) {
   if (c.m.sprite === 'dot' && c.pose !== 'sleep') {   // 12/19 석스님 "dot는 별로 움직임이 없는데" — 로봇은 떠서 둥실·빙글·고개 갸웃
     const t = c.t, hop = pose === 'walk' || pose === 'run';
     bob = (hop ? bob : 0) - 10 + Math.sin(t * 2.2) * 7 + Math.sin(t * 5.3) * 1.5;   // 늘 바닥에서 떠 있고 크게 오르내림
+    c.hov = bob;
     const spin = Math.sin(t * 0.9) * 9 + (hop ? (pose === 'run' ? 10 : 5) : 0) + (Math.sin(t * 0.37) > 0.93 ? Math.sin(t * 9) * 14 : 0);   // 가끔 고개를 갸웃
     const sq = 1 + Math.sin(t * 4.4) * 0.04;
     c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + `rotate(${spin.toFixed(1)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)})`;
@@ -517,7 +518,7 @@ function courierBring(owner) {   // 편지 한 통 배달(이미 오는 중이�
    queue(배달 차례 기다림·안 보임) → bag(배달원 손) → desk(우편실 분류 책상 위, 쌓인 장 수 = 아직 안 가져간 편지 수) → hand(받을 친구 손 — 주인만 집음)
    → work(그 친구 책상 위) → file(일이 끝나면 접혀 서랍으로). 종이는 늘 목표 자리로 초속 260px 안에서 미끄러져 감(순간 이동 없음). */
 const PAPERS = []; let paperN = 0;
-const PHAND = c => [c.x + (c.dir < 0 ? -9 : 9), c.y - 14];   // 12/20 석스님 "편지는 손에 들고" — 아틀라스에서 잰 앞손(걷기 옆모습·종이 든 칸: 몸 가운데서 9px 앞, 발에서 14px 위)
+const PHAND = c => [c.x + (c.dir < 0 ? -9 : 9), c.y - 14 + (c.hov || 0)];   // 12/20 Dot은 늘 떠서 오르내림(hov) — 종이도 같이 떠야 손에 붙어 보임   // 12/20 석스님 "편지는 손에 들고" — 아틀라스에서 잰 앞손(걷기 옆모습·종이 든 칸: 몸 가운데서 9px 앞, 발에서 14px 위)
 function paperNew(owner, st) {
   const p = { n: ++paperN, owner, st, x: 0, y: 0, el: el('i', 'paper' + (st === 'queue' ? ' q' : '')) };
   p.el.innerHTML = '<b></b>'; map.append(p.el); PAPERS.push(p);
@@ -548,7 +549,7 @@ function paperTick(dt) {
     if (p.st === 'gone') { p.el.classList.add('out'); if ((p.gt = (p.gt || 0) + dt) > .5) { p.el.remove(); PAPERS.splice(i, 1); } continue; }
     const T = paperTarget(p); if (!T) continue;
     const dx = T[0] - p.x, dy = T[1] - p.y, d = Math.hypot(dx, dy), v = (p.st === 'desk' ? 110 : 260) * dt;   // 손에서 책상 묶음으로 놓을 때는 천천히(배달원 손 바로 앞이라 짧게 내려놓음)
-    if (d > .2) paperAt(p, ...(d <= v ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));
+    if (d > .2) paperAt(p, ...(d <= v || ((p.st === 'hand' || p.st === 'bag') && d < 12) ? [T[0], T[1]] : [p.x + dx / d * v, p.y + dy / d * v]));   // 손에 든 종이는 손에 붙어 다님(뛰며 오르내려도 안 처짐)
     p.el.style.zIndex = T[2]; p.el.classList.toggle('held', p.st === 'hand' || p.st === 'bag');
     if (p.st === 'file' && d < .5 && !p.fold) { p.fold = 1; p.el.classList.add('fold'); setTimeout(() => { p.el.remove(); const k = PAPERS.indexOf(p); if (k >= 0) PAPERS.splice(k, 1); FILED[p.room] = (FILED[p.room] || 0) + 1; }, 700); }
   }
@@ -939,7 +940,9 @@ function syncGoals(force) {
     if ((t.dataset.gm || '') !== m) { if (m) t.dataset.gm = m; else delete t.dataset.gm; }
     if (g && t.dataset.gi !== g.id + g.color) { t.style.setProperty('--gc', g.color); t.dataset.gi = g.id + g.color; } else if (!g) delete t.dataset.gi;
     t.title = g ? '목표: ' + g.text : ''; }
-  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.filter(g => !g.fin).map(g => `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(g.text + (g.fin ? ' — 방금 끝남, 곧 사라집니다' : ` — 지금 ${g.n}건 하는 중: ${g.t}`))}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(g.text)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
+  // 12/20 석스님 "마무리된 건 사라지고 지금 하고 있는 일이 목표로 … 각자 목표 표식": 윗줄에는 지금 화면에서 그 표식을 단 친구가 있는 목표만(끝난 것·프로젝트 칸에만 남은 것은 뺌)
+  const liveG = new Set(Object.entries(BOARD.of).filter(([id, g]) => g && chars[id] && !chars[id].el.hidden).map(([, g]) => g.id));
+  const h = `<div class="goals"><span class="gh">지금 목표</span>${BOARD.chips.filter(g => !g.fin && liveG.has(g.id)).map(g => `<span class="goal${g.fin ? ' fin' : ''}" data-g="${esc(g.id)}" data-m="${esc(g.mark)}" title="${esc(g.text + (g.fin ? ' — 방금 끝남, 곧 사라집니다' : ` — 지금 ${g.n}건 하는 중: ${g.t}`))}"><i style="color:${esc(g.fin ? '#2f9b78' : g.color)}">${g.fin ? '✓' : esc(g.mark)}</i><b>${esc(g.text)}</b>${g.fin ? '<s>마무리</s>' : ''}</span>`).join('') || '<span class="gnone">지금 진행 중인 목표 없음</span>'}</div>`;
   if (force || h !== syncGoals.h) { syncGoals.h = h; $('#tabs').innerHTML = h; }
 }
 setInterval(syncGoals, 1500);
@@ -1272,8 +1275,9 @@ function untangleTags() {
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   let mv = false;
-  envTick(dt); courierTick(dt); paperTick(dt); fxTick(dt);
+  envTick(dt); courierTick(dt); fxTick(dt);
   for (const id in chars) { const c = chars[id]; if (c.path.length) mv = true; tickChar(c, dt); if (c.dying && c.el.hidden) { doorClear(c); c.el.remove(); delete chars[id]; } }
+  paperTick(dt);   // 12/20: 사람이 움직인 다음에 종이를 옮김 — 뛰는 친구 손에서 종이가 한 박자 뒤처지던 것
   cardT += dt; tagT += dt;
   if (tagT > .3) { tagT = 0; untangleTags(); }
   if ((moving && !mv) || cardT > 20) { cardT = 0; renderCards(); if (monRoom) renderMon(); }
