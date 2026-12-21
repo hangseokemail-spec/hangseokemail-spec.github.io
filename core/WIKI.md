@@ -64,7 +64,7 @@
 ### 0-3. 그림
 - **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·아스트라(Fable 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도.
 - **캐릭터 시트 먼저**: 주요 캐릭터는 모델시트(턴어라운드 4~5칸)→표정시트(3×3 9칸)를 먼저 확정하고 공용 자료실·앱 `assets/characters/<이름>/`에 두어 참조로 쓴다(계정 A·B 모두). 스킬 seoks-character-sheet.
-- **금융 앱 표지는 「표지 그림실」만**(trig_01HPMRH33iSCMNvE2cXBuH7r — **12/21 조회에서 계정에 없음, 다시 만들지는 석스님 결정 대기**; A 한도 중 안전망은 HANDOFF `cover-studio`): 요청 파일 `core/assets/cover_requests/*.json` → 서버 `cover-watch` → 수신기가 그림실 절차대로. 매일 20:46 안전망. 다른 세션은 금융 표지를 직접 만들지 않는다. 원본 `core/assets/COVER_STUDIO.md`.
+- **금융 앱 표지는 「표지 그림실」만**(trig_01LxQFrgeDomq8bTfkxBvft4 — 12/21 다시 만듦, 매일 05:46·20:46, 옛 trig_01HPMRH3…는 사라짐; A 한도 중 안전망은 HANDOFF `cover-studio`): 요청 파일 `core/assets/cover_requests/*.json` → 서버 `cover-watch` → 수신기가 그림실 절차대로. 매일 20:46 안전망. 다른 세션은 금융 표지를 직접 만들지 않는다. 원본 `core/assets/COVER_STUDIO.md`.
 - **힉스필드는 2027-01-03(KST)까지 크레딧 상한 없이** 마음껏(표지는 여전히 그림실 한 곳, 장부 기록·자료실 등록 그대로). **2027-01-04부터 새 그림은 GPT(이미지)·제미나이(이미지)로** — 이미 만든 그림은 그대로 씀. 그림실·캐릭터 시트·앱 그림 길을 12/27까지 GPT·제미나이로 옮겨 둔다(전략실).
 
 ---
@@ -170,7 +170,7 @@
 | 실적 레이더 MU 첫 가동 | 12/15 06:35 리허설 · 12/18 06:35 MU 당일 카드(각 한 번) | trig_017Nccog6W6hRB2RPCvG742x / trig_0137WckWYutCHC6kAKfLfuNv |
 | 13F 분기 | 2·5·8·11월 18일 10:23 | trig_014qJ6JTPQqwQWAXAqksq4By |
 | Paper 편집국 예약(저녁 점검 18:40 등) | — | handover `paper_*` |
-| 표지 그림실 | 요청 오면 바로 + 매일 20:46 | trig_01HPMRH33iSCMNvE2cXBuH7r |
+| 표지 그림실 | 요청 오면 바로 + 매일 05:46·20:46 | trig_01LxQFrgeDomq8bTfkxBvft4 |
 | 지휘 결과 줍기 | 07~23시 매시 37분 | trig_01AkR98HZjKHNBAFb11G7rmz |
 | Vooy 카드 보내기·받기 | 매일 17:41 / 18:43 | trig_014EVVUEU3zrzFWQRwvbWdMY / trig_01KotVEhCDoMrmxFRT23pYCQ |
 | TipRanks 주간 수집 | 토 13:43 | trig_01E2iyzSCz9UwAfJZWV6RouV |
@@ -245,7 +245,6 @@
 - 리포트 수집 장부에 쪽수 칸 없음(feed-reports가 세지 않음).
 - 리포트함에 삼성·미래에셋·NH·한국투자·메리츠 해외 리포트가 거의 없음 — 받는 길 넓히기 필요.
 - 계정 A 사용량 리셋 시각 확인 필요.
-- 「표지 그림실」 예약(trig_01HPMRH33iSCMNvE2cXBuH7r)이 12/21 계정 조회에 없음 — 그림실 받는 길 core/signal/cover-studio/inbox/에 12/19 공지 3장이 안 읽힌 채 남음. 요청 파일은 수신기 즉시 손(README 6-2)으로만 그려짐. 대안: 같은 지시문(COVER_STUDIO.md 3절)으로 예약을 다시 만듦(석스님 한마디면).
 
 ## 12. 프로젝트 명부 — 이 계정·다른 계정 모두 (등록은 스킬 「전략실 연락」)
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) |

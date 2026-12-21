@@ -32,7 +32,7 @@ assert H.plan(d, t('2026-12-14T08:00')) == []; ok += 1
 # 3) 12/14 08:16 표시(until 20:00) → 새벽 세 몫 모두, '할 때: 바로'
 d = hub('2026-12-14T20:00+09:00')
 names = H.run(d, t('2026-12-14T08:16'), say=lambda *a: None)
-assert '20261214-0803-A한도-duet-check.md' in names; names = [n for n in names if 'duet-' not in n]  # 12/20 듀엣 점검·대행 몫은 따로
+assert '20261214-0803-A한도-duet-check.md' in names; names = [n for n in names if 'duet-' not in n and 'cover-studio' not in n]  # 12/20 듀엣 점검·대행 몫, 12/21 그림실 안전망은 따로
 assert names == ['20261214-0435-A한도-grok.md', '20261214-0450-A한도-digest.md', '20261214-0547-A한도-research.md'], names; ok += 1
 txt = open(os.path.join(d, 'core', 'b', 'inbox', names[2]), encoding='utf-8').read()
 assert '- 할 때: 바로' in txt and '20261214.html' in txt and '- 급함: 즉시' in txt; ok += 1
