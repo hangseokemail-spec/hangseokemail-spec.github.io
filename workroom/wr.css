@@ -472,6 +472,10 @@ button,input,select{font:inherit;color:inherit}
 /* 캐릭터 그림자: 실내는 발밑 접지 그림자만, 창빛이 닿은 칸·마당·발코니(.sunny)에서만 빛 반대쪽으로 눕는다 */
 .ch::after{content:"";position:absolute;left:50%;bottom:-2px;height:7px;width:24px;margin-left:-12px;border-radius:50%;z-index:-1;pointer-events:none;opacity:calc(var(--shd,1) * .55);background:radial-gradient(#2a1c14 0%,transparent 70%)}   /* 12/20 '둥둥' — 접지 그림자 진하게, 발이 앞 가구에 가리면 wr.js hide()가 --shd 0 */
 .ch.sunny::after{width:var(--shw,26px);margin-left:calc(var(--shw,26px) / -2);opacity:calc(var(--shd,1) * max(.2,var(--sho,.3)));transform:translate(var(--shx,0px),var(--shy,0px)) rotate(var(--sha,0deg));background:radial-gradient(color-mix(in srgb,var(--shC,#493C32) 70%,#000) 0%,transparent 72%)}
+/* 12/21 좌판 접지 그림자: 앉은 자리에서는 바닥용 접지 그림자 대신 엉덩이가 닿는 곳에 옅게(창빛 칸의 눕는 그림자는 그대로 함께) */
+.ch .sd{display:none}
+.ch.seat .sd{display:block;position:absolute;left:50%;bottom:-1px;width:24px;height:8px;margin-left:-12px;border-radius:50%;z-index:-1;pointer-events:none;opacity:var(--shd,1);transform:translateX(var(--sdx,0px));background:radial-gradient(closest-side,rgba(48,37,31,.35) 45%,transparent)}
+.ch.seat:not(.sunny)::after{display:none}
 .mapbox.ph-night .ch:not(.litch) .sp{filter:brightness(.74) saturate(.85)}
 .mapbox.fast *{transition:none!important}
 

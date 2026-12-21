@@ -25,12 +25,24 @@ const GATE = { x: 1002, y: Yp(362) };   // 현관 안쪽(새 계정이 나타나
 const ROOMS = [['lead', '수면실'], ['meet', '회의실'], ['post', '우편함'], ['research', '리서치실'], ['dev', '개발실'], ['lounge', '거실'], ['waitroom', '대기실'], ['art', '승인실'], ['media', '창작실']].map(([id, name]) => ({ id, name, box: [0, 0, 1, 1], seats: [] }));
 const RM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
 let HE = null, BLK = [];   // 집 엔진 · 앞을 가리는 가구(화면 상자)
+const FRONT = {};   // 12/21 자리 id → 앉은 친구 앞에 오는 조각(원화 등받이·쿠션 외곽선, house.json front · 지도 화면 px)
+/* 외곽선을 꼭짓점 x마다 세로 기둥으로 나눔 → [x0, x1, 위y(x0), 위y(x1), 아래y(x0), 아래y(x1)] */
+function frontCols(P) {
+  const xs = [...new Set(P.map(p => p[0]))].sort((a, b) => a - b), out = [];
+  for (let i = 0; i < xs.length - 1; i++) {
+    const a = xs[i], b = xs[i + 1], E = [];
+    P.forEach((p, j) => { const q = P[(j + 1) % P.length], lo = Math.min(p[0], q[0]), hi = Math.max(p[0], q[0]); if (lo > a || hi < b || lo === hi) return; const at = x => p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]); E.push([at(a), at(b)]); });
+    E.sort((u, v) => u[0] + u[1] - v[0] - v[1]);
+    for (let k = 0; k + 1 < E.length; k += 2) out.push([a, b, ...E[k], ...E[k + 1]]);
+  }
+  return out;
+}
 const toS = (x, y) => [x, Yp(y)], toF = (x, y) => HE.unproj(x, y);
 const DECK = [[658, 734], [620, 724], [540, 722]];   // 거실 자리가 다 차면 발코니
 async function loadHouse() {
   let m = null;
   for (let i = 0; !m; i++) {   // 도면 없이는 걷지 않는다(명세: 직선 점프 금지) — 받을 때까지 다시
-    try { const r = await fetch('house1/house.json?v=6'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
+    try { const r = await fetch('house1/house.json?v=7'); if (r.ok) m = await r.json(); } catch (e) { /* 다시 */ }
     if (!m) { if (i === 2) toast('집 도면을 다시 받는 중입니다'); await new Promise(f => setTimeout(f, Math.min(8000, 800 * (i + 1)))); }
   }
   HE = HOUSE1.create(m, { top: TOP, garden: window.GARDEN ? GARDEN.footprints() : [] });   // 정원 칸은 걷기 도면에서 막힘
@@ -42,6 +54,7 @@ async function loadHouse() {
       return [fx, fy, q.face, SPOT[q.id] || q.kind, q.face !== 'S' ? undefined : /서/.test(q.look) ? -1 : /동/.test(q.look) ? 1 : undefined, q.cut, q.face === 'S' ? undefined : [ax - fx, ay - fy], q.lift, q.id]; });   // 7 = 자리별 높이 맞춤(house.json lift, 12/20 떠 있음 3) · 8 = 자리 id
   }
   for (const f of DECK) RM.lounge.seats.push([...toS(...f), 'S', 'deck', 1]);
+  for (const q of m.seats) if (q.front) FRONT[q.id] = q.front.flatMap(frontCols);
   BLK = HE.blocks.map(b => ({ x0: b.rect[0], x1: b.rect[2], y0: Yp(b.rect[1], b.h), y1: Yp(b.rect[3]), chair: b.chair, r: b.rect }));
 }
 const KROOM = { code: 'dev', research: 'research', write: 'dev', art: 'media', archive: 'research', meet: 'meet', deliver: 'lounge', lead: 'meet', school: 'dev', media: 'media', post: 'post', broadcast: 'post' };   // 12/19 방송실 → 우편함(옛 보고 broadcast도 우편함)
@@ -202,7 +215,7 @@ function makeChar(m) {
   if (ISIT.has(m.sprite) && m.sprite !== 'courier' && !SSET.has(m.sprite)) { const im = new Image(); im.onload = () => SSET.add(m.sprite); im.src = sheetUrl(m, 8); }
   if (ISIT.has(m.sprite) && !DWALK.has(m.sprite)) { const im = new Image(); im.onload = () => DWALK.add(m.sprite); im.src = sheetUrl(m, 6); }   // 동작 바꿀 때 깜빡이지 않게 미리 받음
   sp.style.backgroundImage = `url(${spriteUrl(m)})`; if (m.hue) sp.style.filter = `hue-rotate(${m.hue}deg)`;
-  d.append(bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
+  d.append(el('div', 'sd'), bub, sp, tag, zz, hand); d.hidden = true; map.append(d);
   const c = { m, el: d, sp, bub, hand, say: 0, x: GATE.x, y: GATE.y, dir: 1, pose: 'idle', t: Math.random() * 3, path: [], room: null, seat: null, blink: 2 + Math.random() * 4, st: { state: 'off' }, dest: null };
   d.addEventListener('click', e => { e.stopPropagation(); if (c.st.askq && c.room === 'art' && !c.path.length) return openAsk(c.st.askq); if (c.room) openMon(c.room, m.id); });   // 승인실에 선 서류판 캐릭터는 누르면 바로 질문
   chars[m.id] = c; return c;
@@ -247,8 +260,9 @@ function drawSit(c) {   // 자리에 앉은 모습: 자리 방향(face)에 맞�
   const slide = c.sitT > 0 ? (c.standing ? 1 - c.sitT / 0.35 : c.sitT / 0.45) : 0, P = c.pull || PULL[f] || [0, 0];   // 의자 뺀 자리 → 의자 위로 스르륵
   const lift = (typeof c.lift === 'number' ? c.lift : SEAT_LIFT[f] || 0) * (1 - slide);   // 자리별 lift(house.json)가 있으면 그것, 없으면 방향별   // 12/20 석스님 "둥둥 떠 있어" — 그림 속 의자 앉는 면에 엉덩이가 닿게(자리 점은 의자 앞 끝이라 앉은 그림을 조금 올려 앉는 면 가운데로)
   c.el.style.transform = `translate(${c.x + P[0] * slide - SZ / 2}px,${c.y + P[1] * slide - SZ + breathe + lift}px)`;
+  const sd = f[0] === 'P' ? (f === 'PR' ? 3 : -3) : 0; if (c.sd !== sd) { c.sd = sd; c.el.style.setProperty('--sdx', sd + 'px'); }   // 좌판 그림자는 엉덩이 쪽(등받이 쪽 3px)
   c.el.style.zIndex = Math.round(c.y);
-  hide(c, c.x + P[0] * slide, c.y + P[1] * slide, breathe, fl);
+  hide(c, c.x + P[0] * slide, c.y + P[1] * slide, breathe + lift, fl);   // 12/21 자리 높이(lift)만큼 그림이 옮겨졌으니 가림도 같은 만큼
 }
 /* 가구 뒤에 서면 그 가구에 가려짐: 바닥 그림이 한 장이라 앞 가구를 따로 얹지 않고, 캐릭터 그림에서 그 가구 상자만큼을 비운다.
    앞에 있는 가구 = 발보다 남쪽 변이 더 아래인 것. 자기 의자(발이 그 안)는 뺀다. 이름표·말풍선은 가리지 않음 */
@@ -261,19 +275,23 @@ function hide(c, x, y, bob, flip) {
     if (b.chair && Math.abs(x - (b.x0 + b.x1) / 2) < 21 && Math.abs(y - (b.y1 - 6.8)) < 18 && (c.face && c.face !== 'S' || c.dest?.face !== 'S')) continue;
     H.push([b.x0 - L, b.y0 - T, b.x1 - L, b.y1 - T]);
   }
+  const low = H.some(h => h[1] < SZ - 3 && h[3] > SZ - 3) || c.face?.[0] === 'B' && FRONT[c.sid] && seated(c) ? 0 : 1;   // 발이 앞 가구에 가리면 접지 그림자도 감춤(그림자가 가구 위에 뜨지 않게)
+  // 12/21 가림 순서: 앉아 있는 동안만 그 자리 등받이·쿠션 모양대로 몸을 비워, 원화의 의자가 몸 앞에 오게(빛·밤 색은 바닥 그림 그대로라 따로 맞출 것이 없음)
+  if (FRONT[c.sid] && seated(c) && !(c.sitT > 0)) for (const f of FRONT[c.sid]) H.push([f[0] - L, f[2] - T, f[1] - L, f[4] - T, f[3] - T, f[5] - T]);
   let v = '';
-  if (H.length) {   // 세로 띠로 나눠 보이는 조각만 이어 붙임(겹친 가구도 맞게)
+  if (H.length) {   // 세로 띠로 나눠 보이는 조각만 이어 붙임(겹친 가구도 맞게) — 띠마다 위·아래 변은 기울 수 있음(h[4]·h[5] = 오른쪽 끝 위·아래)
     const xs = [...new Set([0, SZ, ...H.flatMap(h => [h[0], h[2]]).map(a => Math.min(SZ, Math.max(0, a)))])].sort((a, b) => a - b);
+    const at = (h, x, k) => h.length > 4 ? h[k] + (h[k === 1 ? 4 : 5] - h[k]) * (x - h[0]) / (h[2] - h[0]) : h[k];
     for (let i = 0; i < xs.length - 1; i++) {
-      const a = xs[i], b = xs[i + 1], m = (a + b) / 2, cut = H.filter(h => h[0] <= m && h[2] >= m).sort((p, q) => p[1] - q[1]);
-      let t = -30; const X0 = flip ? SZ - b : a, X1 = flip ? SZ - a : b, put = (u, w) => { if (w > u) v += `M${X0.toFixed(1)} ${u.toFixed(1)}H${X1.toFixed(1)}V${w.toFixed(1)}H${X0.toFixed(1)}Z`; };
-      for (const h of cut) { put(t, h[1]); t = Math.max(t, h[3]); }
-      put(t, SZ + 10);
+      const a = xs[i], b = xs[i + 1], m = (a + b) / 2, cut = H.filter(h => h[0] <= m && h[2] >= m).sort((p, q) => at(p, m, 1) - at(q, m, 1));
+      let ta = -30, tb = -30; const X0 = flip ? SZ - a : a, X1 = flip ? SZ - b : b;
+      const put = (wa, wb) => { if (wa > ta || wb > tb) v += `M${X0.toFixed(1)} ${ta.toFixed(1)}L${X1.toFixed(1)} ${tb.toFixed(1)}V${Math.max(wb, tb).toFixed(1)}L${X0.toFixed(1)} ${Math.max(wa, ta).toFixed(1)}Z`; };
+      for (const h of cut) { put(at(h, a, 1), at(h, b, 1)); ta = Math.max(ta, at(h, a, 3)); tb = Math.max(tb, at(h, b, 3)); }
+      put(SZ + 10, SZ + 10);
     }
     v = `path('${v}')`;
   }
   if (c.clip !== v) { c.clip = v; c.sp.style.clipPath = v; }
-  const low = H.some(h => h[1] < SZ - 3 && h[3] > SZ - 3) ? 0 : 1;   // 발이 앞 가구에 가리면 접지 그림자도 감춤(그림자가 가구 위에 뜨지 않게)
   if (c.shd !== low) { c.shd = low; c.el.style.setProperty('--shd', low); }
 }
 const seated = c => !c.path.length && c.face && c.face !== 'S' && c.room && ISIT.has(c.m.sprite) && c.pose !== 'carry';
