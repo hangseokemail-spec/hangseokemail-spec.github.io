@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T15:32+09:00",
+ "at": "2026-12-21T15:55+09:00",
  "ok": true,
  "path": "1220000/prlstMmUtPrviExpAcrs/getPrlstMmUtPrviExpAcrs",
  "fields": {
@@ -9,7 +9,7 @@
    "01~20",
    "01~30"
   ],
-  "rows": 4,
+  "rows": 5,
   "map": {
    "total": "itemUsdAmt00",
    "semi": "itemUsdAmt01",
@@ -39,14 +39,16 @@
  ],
  "semi": {
   "asof": "2026-12",
-  "span": "10",
-  "period": "1~10일",
-  "semi_yoy": 243.8,
-  "semi_vs_prev_month_same_span": 9.0,
+  "span": "20",
+  "period": "1~20일",
+  "semi_yoy": 237.3,
+  "semi_vs_prev_month_same_span": 2.1,
   "semi_yoy_by_span": {
-   "10": 243.8
+   "10": 243.8,
+   "20": 237.3
   },
-  "semi_share": 48.1
+  "semi_share": 49.8,
+  "new": true
  },
  "calls": 1,
  "errors": [],
