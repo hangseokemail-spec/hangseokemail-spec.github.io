@@ -10,6 +10,7 @@
 import concurrent.futures as cf
 import datetime as dt
 import hmac
+import html
 import json
 import os
 import sys
@@ -27,11 +28,13 @@ import resolve  # noqa: E402
 
 FOLLOW_AT = ('07:20', '16:10')   # 미국 장과 한국 장이 끝나고 자료가 들어온 뒤
 PAIR_TRIES = 5
+API = os.environ.get('PB_TELEGRAM_API', 'https://api.telegram.org')   # 시험할 때만 바꾼다
+FRESH_H = 6   # 이만큼 돌았고 하던 일이 없으면 끝낸다. 서비스가 다시 켜면서 새 코드를 읽는다
 
 
 class Api:
     def __init__(self, token):
-        self.base = f'https://api.telegram.org/bot{token}/'
+        self.base = f'{API}/bot{token}/'
 
     def __call__(self, method, **args):
         req = urllib.request.Request(self.base + method, json.dumps(args).encode(), {'content-type': 'application/json'})
@@ -45,19 +48,30 @@ class Api:
                     time.sleep(body.get('parameters', {}).get('retry_after', 2))
                     continue
                 raise RuntimeError(f'{method}: {e.code} {body.get("description", "")}') from None
+            except OSError as e:   # 망이 잠깐 끊긴 것
+                if i == 2:
+                    raise RuntimeError(f'{method}: {type(e).__name__}') from None
+                time.sleep(3 * (i + 1))
 
 
 class Bot:
     def __init__(self, api, pb, state, code):
         self.api, self.pb, self.code = api, pb, code
         self.path = os.path.join(state, 'telegram.json')
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.pool = cf.ThreadPoolExecutor(1)   # 질문은 차례대로. 서버 메모리가 작다
         try:
             with open(self.path, encoding='utf-8') as f:
                 self.st = json.load(f)
         except FileNotFoundError:
-            self.st = {'owner': None, 'offset': 0, 'tries': 0, 'followed': ''}
+            self.st = {'owner': None, 'offset': 0, 'tries': 0, 'followed': '', 'pending': []}
+        left = self.st.get('pending', [])
+        self.save(pending=[])
+        for q in left:   # 답하다가 꺼졌던 질문. 한 번만 다시 하고, 또 꺼지면 알린다
+            if q['tries'] < 2:
+                self.take(q['id'], q['text'], q['tries'] + 1)
+            else:
+                self.pool.submit(self.send, f'질문 하나를 두 번 답하다가 멈췄습니다. 다시 물어봐 주세요: {html.escape(q["text"][:100])}')
 
     def save(self, **kw):
         with self.lock:
@@ -65,6 +79,21 @@ class Bot:
             with open(self.path + '.tmp', 'w', encoding='utf-8') as f:
                 json.dump(self.st, f)
             os.replace(self.path + '.tmp', self.path)
+
+    def take(self, uid, text, tries=1):
+        """질문을 적어 두고 차례에 넣는다. 답을 보낸 뒤에만 지운다."""
+        with self.lock:
+            if any(q['id'] == uid for q in self.st['pending']):
+                return
+            self.save(pending=self.st['pending'] + [{'id': uid, 'text': text, 'tries': tries}])
+
+        def work():
+            try:
+                self.reply(text)
+            finally:
+                with self.lock:
+                    self.save(pending=[q for q in self.st['pending'] if q['id'] != uid])
+        self.pool.submit(work)
 
     def send(self, text):
         return self.api('sendMessage', chat_id=self.st['owner'], text=text, parse_mode='HTML', link_preview_options={'is_disabled': True})
@@ -89,7 +118,7 @@ class Bot:
             if text.startswith('/'):
                 self.send(render.HELP)
             else:
-                self.pool.submit(self.reply, text)
+                self.take(u['update_id'], text)
 
     def reply(self, text):
         mid, last = None, None
@@ -137,19 +166,20 @@ class Bot:
 
     def step(self, wait=50):
         for u in self.api('getUpdates', offset=self.st['offset'], allowed_updates=['message'], timeout=wait):
-            self.save(offset=u['update_id'] + 1)
             self.on_update(u)
+            self.save(offset=u['update_id'] + 1)
         self.follow()
 
 
 def main():
-    token = os.environ.get('PB_BOT_TOKEN')
+    token = os.environ.pop('PB_BOT_TOKEN', None)   # 세 앱과 모델 명령에 물려주지 않는다
     if not token:
         sys.exit('PB_BOT_TOKEN이 없습니다.')
     state = os.environ.get('PB_STATE') or sys.exit('PB_STATE가 없습니다.')
     cfg = core.load_config()
-    bot = Bot(Api(token), core.PB(cfg, resolve.Universe.load(), core.Journal(state), council.server_ask(cfg)), state, os.environ.get('PB_PAIR_CODE', ''))
-    while True:
+    bot = Bot(Api(token), core.PB(cfg, resolve.Universe.load(), core.Journal(state), council.server_ask(cfg)), state, os.environ.pop('PB_PAIR_CODE', ''))
+    born = time.monotonic()
+    while time.monotonic() - born < FRESH_H * 3600 or bot.st['pending']:
         try:
             bot.step()
         except Exception as e:  # noqa: BLE001 - 망이 잠깐 끊겨도 봇은 살아 있어야 한다

@@ -381,6 +381,27 @@ class Council(unittest.TestCase):
         self.assertNotIn('들고', ''.join(seen))
 
 
+class Spend(unittest.TestCase):
+    def test_own_rows_are_added_to_the_shared_ledger_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            hub, state = os.path.join(d, 'hub'), os.path.join(d, 'state')
+            row = lambda i: json.dumps({'at': f'2026-12-2{i}', 'usd': 1}) + '\n'
+
+            class CA:
+                LEDGER, INBOX = hub, None
+
+                def rows(month=None):
+                    p = os.path.join(CA.LEDGER, 'm.jsonl')
+                    return [json.loads(x) for x in open(p, encoding='utf-8')] if os.path.exists(p) else []
+            for p, text in ((hub, row(1) + row(2)), (os.path.join(state, 'spend'), row(2) + row(3))):
+                os.makedirs(p)
+                with open(os.path.join(p, 'm.jsonl'), 'w', encoding='utf-8') as f:
+                    f.write(text)
+            council.own_ledger(CA, state)
+            self.assertEqual(sum(r['usd'] for r in CA.rows()), 3)
+            self.assertEqual(CA.LEDGER, os.path.join(state, 'spend'))      # 새 줄은 상태 폴더에만
+
+
 class Score(unittest.TestCase):
     """값을 손으로 셈할 수 있는 시세: 시작 시가 100, 종가는 날마다 정해진 비율로 간다."""
 
@@ -611,6 +632,21 @@ class Telegram(unittest.TestCase):
         self.msg(1, '엔비디아 살까')
         self.assertEqual(self.sent()[-1], '답: 엔비디아 살까')
         self.assertIn('deleteMessage', [m for m, _ in self.calls])
+
+    def test_question_survives_restart(self):
+        self.msg(1, 'secret-code')
+        path = self.bot.path
+        for tries, want in ((1, '답: 엔비디아 살까'), (2, '질문 하나를 두 번 답하다가 멈췄습니다')):
+            with open(path, encoding='utf-8') as f:
+                st = json.load(f)
+            st['pending'] = [{'id': 7, 'text': '엔비디아 살까', 'tries': tries}]     # 답하던 중에 꺼진 상태
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(st, f)
+            again = telegram.Bot(self.bot.api, self.bot.pb, self.dir.name, '')
+            again.pool.shutdown()
+            self.assertIn(want, self.sent()[-1])
+            with open(path, encoding='utf-8') as f:
+                self.assertEqual(json.load(f)['pending'], [])
 
     def test_pair_locks(self):
         for i in range(telegram.PAIR_TRIES):

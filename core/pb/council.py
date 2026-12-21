@@ -164,11 +164,31 @@ def hold(subject, signals, d, ask, cfg):
     return {**plain, 'seats': seats, 'errors': errors}
 
 
+def own_ledger(CA, state):
+    """허브 사본은 몇 분마다 새로 덮이므로 쓴 돈은 상태 폴더에 적고, 한도를 셀 때는 허브 장부와 합친다."""
+    shared, mine = CA.LEDGER, os.path.join(state, 'spend')
+    CA.LEDGER, CA.INBOX = mine, os.path.join(state, 'letters')
+    read = CA.rows
+
+    def rows(month=None):
+        out = []
+        for d in (shared, mine):
+            CA.LEDGER = d
+            out += read(month)
+        return list({json.dumps(r, sort_keys=True): r for r in out}.values())   # 허브로 옮겨진 줄은 한 번만
+    CA.rows = rows
+
+
 def server_ask(cfg):
     """서버에서 쓰는 진짜 모델. GPT와 제미나이는 그 자리 CLI로, 의장은 공용 Claude 통로로 부른다."""
     sys.path[:0] = [os.path.join(HUB, 'core', 'tools'), os.path.join(HUB, 'core', 'agents', 'tasks')]
     import claude_api as CA
     import run as cli
+    keys = {v: os.environ.pop(v) for _, v in CA.KEYS if v in os.environ}   # 세 앱과 GPT·제미나이 명령에는 키를 물려주지 않는다
+    if keys:
+        CA._env_keys = lambda: {n: keys[v].strip() for n, v in CA.KEYS if keys.get(v, '').strip()}
+    if os.environ.get('PB_STATE'):
+        own_ledger(CA, os.environ['PB_STATE'])
 
     def ask(who, system, user, timeout):
         m = cfg['models'][who]
