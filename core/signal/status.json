@@ -1,23 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T20:04:45+09:00",
+ "updated": "2026-12-21T20:05:50+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-2125-a-takeover-일하는방식·스레드전환.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T21:27:00+09:00"
-  },
-  "core/b/inbox/20261220-2117-A한도-order-exec.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T21:27:00+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261220-2145-a-takeover-A복귀-인수인계.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T21:29:16+09:00"
-  },
   "core/signal/hq/inbox/20261220-2150-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -463,6 +447,21 @@
    "status": "next-regular",
    "at": "2026-12-21T20:04:45+09:00",
    "note": "A 일감 — 「계정 A 업무 이어받기」로 넘김"
+  },
+  "core/signal/a-takeover/inbox/20261221-2010-ai-link-Dot·B-작업실403.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-21T20:05:50+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261221-2010-알고리즘-점검-4차-기억교차-감시기준가.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-21T20:05:50+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261221-2010-작업실-앉은자리-가림순서.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-21T20:05:50+09:00"
   }
  }
 }
