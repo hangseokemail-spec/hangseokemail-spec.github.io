@@ -87,11 +87,13 @@ def _fit(lines, limit=3900):
 def single(subject, engine, s, r, kinds):
     """한 앱만 물었을 때의 글. 앱이 낸 근거, 반대 근거, 조건, 고유 항목을 모두 싣는다."""
     head = f'<b>{esc(title(subject))}</b> · {policy.NAME[engine]}'
-    if r['state'] == 'missing':
+    if r['state'] == 'missing' and not r.get('shape'):
         return f'{head}\n\n<b>답을 미룹니다</b>\n{esc(r["reason"])}'
     v, c, detail = s['verdict'], s['confidence'], s.get('detail') or {}
     L = [head, '', f'<b>{esc(v["label"])}</b>', esc(v['line']), '']
-    for k in kinds:
+    if r.get('shape'):   # 차트의 모양만 말한다. 사라거나 가져가라는 말로 읽힐 줄은 넣지 않는다
+        L.append(f'⚠️ {esc(s["reason"])}')
+    for k in [] if r.get('shape') else kinds:
         ask = '새로 산다면' if k == 'entry' else '갖고 있다면'
         L.append(f'{DOT[v[k]]} {ask}: {council.WORDS[k][v[k]]}')
     if r['state'] == 'old':
@@ -104,12 +106,14 @@ def single(subject, engine, s, r, kinds):
         lines = [x for x in lines if not (x in seen or seen.add(x))]   # 앱이 자세한 설명에 같은 문장을 또 적어도 한 번만
         if lines:
             L += ['', f'<b>{esc(name)}</b>', *[f'• {esc(x)}' for x in lines]]
-    if c['kind'] == 'backtest':
-        p = f'맞을 확률 {c["p"] * 100:.0f}% (과거 {c["n"]}번으로 잰 값, 아무 때나 했을 때 {c["base_rate"] * 100:.0f}%)'
+    if r.get('shape'):
+        p = []
+    elif c['kind'] == 'backtest':   # 무엇의 비율인지 함께 적는다. 차트 앱의 숫자는 오를 확률이 아니다
+        p = [f'과거 비율 {c["p"] * 100:.0f}% (아무 때나 했을 때 {c["base_rate"] * 100:.0f}%, {c["n"]:,}번)', c['basis']]
     else:   # 재지 않은 숫자를 백분율로 보이면 정확해 보이기만 한다
-        p = '새 기간에서 확인한 적중률은 아직 없습니다.'
+        p = ['새 기간에서 확인한 적중률은 아직 없습니다.']
     t = contract.parse_time(s['data_as_of']).astimezone(KST)
-    L += ['', p, f'자료 {day(t.date())} {t:%H:%M} 기준']
+    L += ['', *map(esc, p), f'자료 {day(t.date())} {t:%H:%M} 기준']
     if detail.get('url'):
         L.append(f'<a href="{esc(detail["url"])}">자세히 보기</a>')
     return _fit(L)

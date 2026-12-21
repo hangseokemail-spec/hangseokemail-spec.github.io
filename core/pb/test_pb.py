@@ -501,7 +501,27 @@ class Estimate(unittest.TestCase):
         s = sig('technical', kind='estimate', n=None, base=None)
         t = render.single(STOCK, 'technical', s, policy.read(s, NOW), ['entry'])
         self.assertIn('적중률은 아직 없습니다', t)
-        self.assertNotIn('맞을 확률', t)
+        self.assertNotIn('과거 비율', t)
+
+
+class KoreanChart(unittest.TestCase):
+    def setUp(self):
+        self.s = sig('technical')
+        self.s['subject'] = {'type': 'stock', 'ticker': '005930.KS', 'name': '삼성전자'}
+        self.s.update(status='partial', critical_missing=False, reason='국내에서는 가려내지 못했습니다.')
+        self.sub = {'type': 'etf', 'ticker': '005930.KS', 'name': '삼성전자'}
+
+    def test_never_moves_the_answer(self):
+        for kind in ('entry', 'holder'):
+            d = policy.decide({'technical': self.s, 'macro': sig('macro')}, kind, NOW, 'etf')
+            self.assertEqual(d['answer'], 'unknown')
+
+    def test_alone_shows_shape_without_advice(self):
+        t = render.single(self.sub, 'technical', self.s, policy.read(self.s, NOW), ['entry', 'holder'])
+        self.assertIn(render.esc(self.s['reason']), t)
+        self.assertIn(render.esc(self.s['evidence'][0]['text']), t)
+        for x in ('새로 산다면:', '갖고 있다면:', '과거 비율'):
+            self.assertNotIn(x, t)
 
 
 class EndToEnd(unittest.TestCase):

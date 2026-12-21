@@ -21,7 +21,7 @@ EVENT_DAYS = 3    # 이 안에 큰 발표가 있으면 표시하고, 회사 발�
 SHORT_DAYS = 10   # 차트의 판정 기간이 이보다 짧으면 오래 볼 회사를 모두 팔 까닭으로는 쓰지 않는다
 
 CHART_BLOCKS = False   # 값이 맞는 회사도 차트가 나쁘면 기다리게 할까. 끄면 막지 않고 위험만 알린다(README '과거로 돌려 본 결과')
-VERSION = 'pb.policy/5'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
+VERSION = 'pb.policy/6'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
 NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
 ORDER = ('fundamental', 'macro', 'technical')
 
@@ -35,6 +35,11 @@ def strength(sig):
     return edge if c['kind'] == 'backtest' else edge / 2
 
 
+def shape_only(sig):
+    """차트 앱이 국내 종목에 대해 낸 결과인가. 국내에서는 2018년 이후 급락을 가려내지 못해, 차트의 모양만 전하고 판단에는 쓰지 않는다."""
+    return sig['engine'] == 'technical' and sig['subject'].get('ticker', '').endswith(('.KS', '.KQ'))
+
+
 def read(sig, now):
     """한 앱의 결과를 판단에 쓸 수 있는 꼴로. state: ok / old(자료가 늦거나 모자람) / missing(답 없음)"""
     if sig is None:
@@ -44,6 +49,8 @@ def read(sig, now):
         return {'state': 'missing', 'reason': '결과 형식이 맞지 않습니다', 'errors': errs}
     if sig['status'] in ('unsupported', 'error'):
         return {'state': 'missing', 'reason': sig['reason'], 'unsupported': sig['status'] == 'unsupported'}
+    if shape_only(sig):
+        return {'state': 'missing', 'shape': True, 'reason': '국내 종목에서는 급락을 가려내지 못해 판단에 쓰지 않습니다'}
     out = {'state': 'ok', 'entry': sig['verdict']['entry'], 'holder': sig['verdict']['holder'],
            'strength': round(strength(sig), 4), 'weak': strength(sig) < WEAK}
     late = [x['name'] for x in sig['inputs'] if x['stale']]
