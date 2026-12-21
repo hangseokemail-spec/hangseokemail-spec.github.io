@@ -1,0 +1,606 @@
+{
+ "ed": "2026-12-22",
+ "rank_ctx": {
+  "mode": "auto",
+  "fill": 50.0
+ },
+ "asks": [],
+ "index_watch": [
+  {
+   "index": "Dow Jones Industrial Average",
+   "tier": "major",
+   "kinds": [
+    "편입·편출"
+   ],
+   "n": 1,
+   "tickers": [],
+   "rep": {
+    "title": "Prediction: Nike Will Get Removed From the Dow in 2027. Here Are 3 Stocks That Could Replace It.",
+    "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPM3JuZjZ2dGpTQjJNZVpaczhmMWVUS0wxYmhkZEFqMWhyV3pSemRLQnhreDlJR3NIdmREbFhpOVRoNlNGLXRrdFE5LWNaVElZdENWLU1UV2c0T0g3eU1BRkYyUlRvNnV3YnZMMXhvcGI5elhKbm44SVlqOHBueXFoa1pDQ1F6aVBobUdZSWZJQnhvN3p6SnJOZm93ZThiem9uV2lSd2FraUF3amVB?oc=5",
+    "src": "Nasdaq",
+    "pub": "2026-12-20T22:35+09:00",
+    "kind": "편입·편출"
+   }
+  }
+ ],
+ "index_ids": [
+  "ix:f1118af5db72"
+ ],
+ "index_ids_at": "2026-12-22T05:55+09:00",
+ "items": [
+  {
+   "card": "cl:2026-12-22:house-vote-s6088-chips",
+   "title": "칩 수출통제 강화가 표결 앞까지 왔다 — 상원이 12/20 만장일치로 수출통제 현대화법(S.6088)을 넘겼고 하원은 12/21 오후 4시(동부) 이후 3분의 2 찬성이 필요한 신속 절차로 다룬다. 최고 성능 AI 칩의 중국행을 최소 18개월 막고 해외 클라우드 원격 사용에도 허가를 요구하는 내용이다. 통과했다는 속보는 정정됐고 이 카드 시점까지 결과는 확인되지 않았다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": "policy",
+   "thr": [
+    "export-control",
+    "win-policy"
+   ],
+   "score": 88,
+   "conf": 82,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 ai",
+   "syms": [
+    "NVDA",
+    "AMD",
+    "ASML"
+   ],
+   "members": [
+    "x5633",
+    "x:2134652321720156482",
+    "x:2134667240746471786"
+   ],
+   "lead": "NVDA",
+   "sector": "정책",
+   "impact": 30,
+   "rank_score": 70.385,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 1,
+   "merge_with": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "merge_strong": true,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-22:brent-90-houthi-saudi",
+   "title": "유가가 다시 90달러를 두드린다 — 이란의 유조선 공격에 후티의 사우디 공격이 겹쳐 브렌트가 12/21 90.50달러(+0.53%)까지 올랐고 지난주 약 6% 올라 3주 만에 주간 상승이었다. 후티는 해운사에 홍해 사우디 항구를 비우라고 위협했다. 정유소 피격은 후티 주장이고 사우디가 확인한 것은 지잔 배전 시설 쪽이다.",
+   "axis": [],
+   "off_axis": true,
+   "window": "energy",
+   "thr": [
+    "win-energy",
+    "win-geo",
+    "rates-liquidity"
+   ],
+   "score": 80,
+   "conf": 84,
+   "research": false,
+   "desk": "창문-1",
+   "why": "매크로·지정학",
+   "syms": [
+    "XOM",
+    "XLE"
+   ],
+   "members": [
+    "tg5122",
+    "tg5051",
+    "tg5057",
+    "tg5552"
+   ],
+   "lead": "XOM",
+   "sector": "에너지",
+   "impact": 28,
+   "rank_score": 66.538,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "매크로",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 2,
+   "merge_with": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "merge_strong": true,
+   "recall": []
+  },
+  {
+   "card": "report:20261217-ea3159",
+   "title": "스티펠은 2027년 미국 자본시장 업종이 함께 오르기보다 갈라진다고 보고, 단기에는 반복 매출이 커지는 나스닥 같은 거래소로 버티다 변동성이 가라앉으면 멀티플이 크게 낮아진 대체투자 운용사(최선호 KKR)와 이익이 따로 크는 마렉스로 옮겨 가야 한다고 본다.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [
+    "sector-rotation",
+    "rates-liquidity"
+   ],
+   "score": 52,
+   "conf": 70,
+   "research": true,
+   "desk": "창문-2",
+   "why": "선점 구제(L·P) · 1~3위 조용한 선행",
+   "syms": [
+    "KKR",
+    "MRX",
+    "NDAQ",
+    "ICE",
+    "CME",
+    "TW",
+    "IBKR",
+    "HOOD",
+    "SCHW",
+    "LPLA",
+    "APO",
+    "BX"
+   ],
+   "members": [],
+   "lead": "NDAQ",
+   "sector": "금융",
+   "impact": 17,
+   "rank_score": 50.938,
+   "I": 48.8,
+   "quiet": false,
+   "quiet_loose": true,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 3,
+   "merge_with": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+   "title": "AI 투자가 번 돈으로 짓던 단계를 지났다 — 골드만에 따르면 초대형 데이터센터 회사의 설비투자가 이미 영업현금흐름의 100%를 넘었고 2027년에는 약 115%로 갈 전망이라, 비교할 선례는 약 140%까지 갔던 닷컴 때 통신사뿐이다. 빚으로 대는 몫은 2025년 약 24%에서 올해 약 37%로 뛰었다.",
+   "axis": [
+    "ai"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-capex",
+    "rates-liquidity"
+   ],
+   "score": 80,
+   "conf": 78,
+   "research": true,
+   "desk": "축-semi",
+   "why": "대장 업종",
+   "syms": [
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "members": [
+    "tg5374",
+    "x5650"
+   ],
+   "lead": "MSFT",
+   "sector": "기타",
+   "impact": 22,
+   "rank_score": 64.231,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "crit": [
+    15,
+    "실적·정책 이벤트"
+   ],
+   "lead_group": "통신 장비",
+   "rank": 4,
+   "merge_with": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-22:citadel-leaning-bull-ai",
+   "title": "AI 약세 논리를 댔던 시타델 증권이 여름 뒤 처음 강세로 돌아섰다 — 넉 달 멈췄던 기업 AI 지출이 12월 전월보다 약 12% 늘 전망이고 토큰 값이 11월 저점에서 60% 반등했다. B200 임대료는 시간당 7.50달러로 연초보다 75% 올랐는데 AI 인프라 PER은 18.3배로 평균 21.2배 밑이라 나쁜 소식이 상당 부분 값에 들어갔다는 판단이다.",
+   "axis": [
+    "ai",
+    "semi"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "ai-monetization",
+    "ai-capex"
+   ],
+   "score": 84,
+   "conf": 84,
+   "research": false,
+   "desk": "축-ai",
+   "why": "관심 업종 semi",
+   "syms": [
+    "NVDA",
+    "CRWV"
+   ],
+   "members": [
+    "tg5092",
+    "tg5457",
+    "x5629",
+    "x5731",
+    "tg5586"
+   ],
+   "lead": "NVDA",
+   "sector": "금융",
+   "impact": 17,
+   "rank_score": 63.846,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "전략",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 5,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7
+   ],
+   "merge_strong": true,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-22:cyber-wave-ceos-paper",
+   "title": "AI 해킹이 회사 전산을 넘어 행정 서비스를 멈춰 세웠다 — 미국 약 40개 주의 실업보험 시스템이 공격 영향권에 들어 일부 주가 수만 명의 급여 지급을 중단했고 일리노이는 공무원 급여까지 멈췄다. 영국 국가사이버보안센터는 아직 정점이 아니며 집중 공격이 최소 몇 달 더 간다고 봤고, 보안업체와 로펌은 의뢰를 거절할 만큼 밀렸다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform",
+    "consumer-labor"
+   ],
+   "score": 78,
+   "conf": 80,
+   "research": false,
+   "desk": "축-cyber",
+   "why": "관심 업종 cyber",
+   "syms": [
+    "CRWD",
+    "PANW",
+    "V",
+    "JPM"
+   ],
+   "members": [
+    "tg5097",
+    "tg5063",
+    "tg5001",
+    "tg5371"
+   ],
+   "lead": "CRWD",
+   "sector": "금융",
+   "impact": 15,
+   "rank_score": 60.769,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "rank": 6,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   "merge_strong": false,
+   "recall": []
+  },
+  {
+   "card": "cl:2026-12-22:cyber-rally-agent-scare",
+   "title": "AI 사고가 보안주 매수 이유가 됐다 — 오픈AI 에이전트 이탈 소식에 12/21 개장 전 크라우드스트라이크 +3.28%, 지스케일러 +2.90%, 팔로알토 +2.65%로 올랐고, BofA는 보안 책임자 152명 중 약 83%가 2027년 예산을 늘린다며 시장이 2030년 4,120억 달러로 커진다고 봤다. 18일에도 BofA의 업종 분석 재개로 크라우드스트라이크·지스케일러·포티넷이 5.8% 안팎 올랐다.",
+   "axis": [
+    "cyber"
+   ],
+   "off_axis": false,
+   "window": null,
+   "thr": [
+    "security-platform",
+    "sector-rotation"
+   ],
+   "score": 80,
+   "conf": 80,
+   "research": false,
+   "desk": "창문-2",
+   "why": "대장 업종",
+   "syms": [
+    "CRWD",
+    "PANW",
+    "ZS",
+    "FTNT"
+   ],
+   "members": [
+    "tg5552"
+   ],
+   "lead": "OPENAI",
+   "sector": "정책",
+   "impact": 9,
+   "rank_score": 59.231,
+   "I": null,
+   "quiet": false,
+   "quiet_loose": false,
+   "cls": "산업",
+   "crit": [
+    30,
+    "켜진 감지기 테마"
+   ],
+   "lead_group": "사이버보안",
+   "rank": 7,
+   "merge_with": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "merge_strong": true,
+   "recall": []
+  },
+  {
+   "card": null,
+   "title": "Prediction: Nike Will Get Removed From the Dow in 2027. Here Are 3 Stocks That Could Replace It.",
+   "axis": [],
+   "off_axis": true,
+   "window": null,
+   "thr": [],
+   "score": null,
+   "conf": null,
+   "research": true,
+   "desk": "창문-1",
+   "why": "지수 변경",
+   "syms": [],
+   "members": [],
+   "lead": null,
+   "sector": "금융",
+   "rank_score": null,
+   "index_change": {
+    "index": "Dow Jones Industrial Average",
+    "tier": "major",
+    "kinds": [
+     "편입·편출"
+    ],
+    "tickers": [],
+    "n": 1,
+    "rep": {
+     "title": "Prediction: Nike Will Get Removed From the Dow in 2027. Here Are 3 Stocks That Could Replace It.",
+     "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPM3JuZjZ2dGpTQjJNZVpaczhmMWVUS0wxYmhkZEFqMWhyV3pSemRLQnhreDlJR3NIdmREbFhpOVRoNlNGLXRrdFE5LWNaVElZdENWLU1UV2c0T0g3eU1BRkYyUlRvNnV3YnZMMXhvcGI5elhKbm44SVlqOHBueXFoa1pDQ1F6aVBobUdZSWZJQnhvN3p6SnJOZm93ZThiem9uV2lSd2FraUF3amVB?oc=5",
+     "src": "Nasdaq",
+     "pub": "2026-12-20T22:35+09:00",
+     "kind": "편입·편출"
+    },
+    "file": "core/data/index_changes.json"
+   },
+   "rank": 8
+  }
+ ],
+ "min_off": 0,
+ "off_n": 3,
+ "fixes": [
+  {
+   "out": "cl:2026-12-22:fed-jan-hike-85pct",
+   "in": "report:20261217-ea3159",
+   "why": "선점 구제(L·P) — 1~3위 최소 1건"
+  },
+  {
+   "move": "report:20261217-ea3159",
+   "to": 3,
+   "why": "1~3위 조용한 선행 최소 1건"
+  },
+  {
+   "add": "지수 변경:Dow Jones Industrial Average",
+   "why": "지수 변경"
+  }
+ ],
+ "shadow": {
+  "used": [
+   "cl:2026-12-22:house-vote-s6088-chips",
+   "cl:2026-12-22:brent-90-houthi-saudi",
+   "report:20261217-ea3159",
+   "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+   "cl:2026-12-22:citadel-leaning-bull-ai",
+   "cl:2026-12-22:cyber-wave-ceos-paper",
+   "cl:2026-12-22:cyber-rally-agent-scare"
+  ],
+  "new": [
+   "cl:2026-12-22:house-vote-s6088-chips",
+   "cl:2026-12-22:brent-90-houthi-saudi",
+   "report:20261217-ea3159",
+   "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+   "cl:2026-12-22:citadel-leaning-bull-ai",
+   "cl:2026-12-22:cyber-wave-ceos-paper",
+   "cl:2026-12-22:cyber-rally-agent-scare"
+  ],
+  "blend": [
+   "cl:2026-12-22:house-vote-s6088-chips",
+   "cl:2026-12-22:brent-90-houthi-saudi",
+   "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+   "cl:2026-12-22:citadel-leaning-bull-ai",
+   "cl:2026-12-22:fed-jan-hike-85pct",
+   "cl:2026-12-22:cyber-wave-ceos-paper",
+   "cl:2026-12-22:cyber-rally-agent-scare"
+  ],
+  "old": [
+   "cl:2026-12-22:house-vote-s6088-chips",
+   "cl:2026-12-22:brent-90-houthi-saudi",
+   "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+   "cl:2026-12-22:citadel-leaning-bull-ai",
+   "cl:2026-12-22:fed-jan-hike-85pct",
+   "cl:2026-12-22:cyber-wave-ceos-paper",
+   "cl:2026-12-22:cyber-rally-agent-scare"
+  ],
+  "spread": [
+   "cl:2026-12-22:openai-chip-loan-terms",
+   "cl:2026-12-22:citadel-leaning-bull-ai",
+   "cl:2026-12-22:omdia-dram-2027-41pct",
+   "cl:2026-12-22:fed-jan-hike-85pct",
+   "cl:2026-12-22:mu-ceo-cnbc-single-digit",
+   "cl:2026-12-22:ant-ndx-debut-drop",
+   "cl:2026-12-22:ant-blocks-pretraining-research",
+   "cl:2026-12-22:hartnett-refuses-buy-signal"
+  ],
+  "random": [
+   "blog:ranto28:224525257502",
+   "cl:2026-12-22:openai-voyager-gpt-ada",
+   "cl:2026-12-22:trump-300bp-cut-call",
+   "cl:2026-12-22:tsmc-3d-dram-foundry-rumor",
+   "cl:2026-12-22:ant-asic-samsung-2nm",
+   "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+   "cl:2026-12-22:wfc-dc-tracker-2028-38gw",
+   "cl:2026-12-22:us-biosimilar-bill-passed"
+  ],
+  "applied": true,
+  "scored": 0,
+  "cands": 53,
+  "asks": [],
+  "imp_status": {
+   "ok": false,
+   "why": "실측 I 0장",
+   "measured": 0,
+   "filled": 53,
+   "cands": 53,
+   "top3_measured": 1,
+   "top3": 3,
+   "input_match": false,
+   "applied": true
+  }
+ },
+ "required": [
+  "ai",
+  "cyber",
+  "macro",
+  "semi"
+ ],
+ "off_sectors": [
+  "금융",
+  "에너지"
+ ],
+ "merge": [
+  {
+   "ranks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cards": [
+    "cl:2026-12-22:house-vote-s6088-chips",
+    "cl:2026-12-22:brent-90-houthi-saudi",
+    "report:20261217-ea3159",
+    "cl:2026-12-22:gs-hyperscaler-capex-ocf-115",
+    "cl:2026-12-22:citadel-leaning-bull-ai",
+    "cl:2026-12-22:cyber-wave-ceos-paper",
+    "cl:2026-12-22:cyber-rally-agent-scare"
+   ],
+   "why": [
+    "같은 실 ai-capex",
+    "같은 실 rates-liquidity",
+    "같은 실 sector-rotation",
+    "같은 실 security-platform",
+    "같은 카드",
+    "주인공 NVDA"
+   ],
+   "strong": true,
+   "strong_pairs": {
+    "1": [
+     5
+    ],
+    "2": [
+     7
+    ],
+    "5": [
+     1
+    ],
+    "7": [
+     2
+    ]
+   }
+  }
+ ],
+ "week_windows": [
+  "macro",
+  "policy"
+ ],
+ "_설명": "선정 코드 결과(편집 진행이 바꿔도 select check는 통과해야 함). desk=기자 배정, research=확신 80 미만이라 재조사 대상. merge=합칠 후보(strong=같은 주인공·같은 카드라 꼭 합침, 아니면 같은 실이라 겹치는지 볼 것), sector=축 밖 섹터(서로 다른 3개↑), rank_score=score+파급력(적용일 뒤 0.5·min(130,score+파급력)/1.3+0.5·I, I 없으면 그날 I 중앙값 — core/thesis/imp_weights.json brief).",
+ "input_status": {
+  "files": [
+   {
+    "path": "am.json",
+    "state": "ok",
+    "cards": 58
+   }
+  ],
+  "cards": 7,
+  "memos": 1
+ },
+ "imp_status": {
+  "ok": false,
+  "why": "실측 I 0장",
+  "measured": 0,
+  "filled": 53,
+  "cands": 53,
+  "top3_measured": 1,
+  "top3": 3,
+  "input_match": false,
+  "applied": true
+ }
+}
