@@ -417,7 +417,7 @@ button,input,select{font:inherit;color:inherit}
 .ch .tag{display:block!important;bottom:auto;top:-15px;transform:translateX(-50%) scale(var(--zs,1)) translate(var(--tx,0px),var(--ty,0px));transform-origin:50% 100%;font-size:10.5px;line-height:1.35;padding:0 5px;border-bottom-width:2px}
 .ch .hand{top:-30px}
 .ch .bub{bottom:62px}
-.ch .tag{top:6px;transform:translate(-50%,-100%) scale(var(--zs,1)) translate(var(--tx,0px),var(--ty,0px))}
+.ch .tag{top:6px;transform:translate(-50%,-100%) translateY(var(--nb,0px)) scale(var(--zs,1)) translate(var(--tx,0px),var(--ty,0px))}
 /* 지금 목표 줄(12/19 석스님) — 끝나면 ✓ 반짝이고 접혀 사라짐 */
 .goals{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden;flex-wrap:nowrap}
 .goals .gh{font-size:11.5px;font-weight:800;color:var(--acc);white-space:nowrap;padding:0 2px}

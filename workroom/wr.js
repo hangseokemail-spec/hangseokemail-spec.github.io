@@ -312,6 +312,7 @@ function draw(c) {
   }
   c.el.style.transform = `translate(${c.x - SZ / 2}px,${c.y - SZ + bob}px)`;
   c.el.style.zIndex = Math.round(c.y);
+  const nb = Math.round(-bob * 2) / 2; if (c.nb !== nb) { c.nb = nb; c.el.style.setProperty('--nb', nb + 'px'); }   // 12/21 석스님 "이름표 막 움직여 정신없어" — 몸이 튀어도 이름표는 제자리
   hide(c, c.x, c.y, bob, flip);
 }
 /* 길: 앉은 자리 → 의자 뺀 자리(접근점) → 문 앞점 → 문 뒷점 → … → 목적 접근점 → 자리. 바닥 좌표로 찾아 화면 좌표 점으로 바꿈(문 점엔 door·side) */
@@ -1463,14 +1464,17 @@ function untangleTags() {
   const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
   // 12/20 dot 검토: 음악·영상실 뮤즈 이름표가 위 대기실에 걸려 그 방 사람처럼 보임 → 이름표는 선 방 안에서만 비켜 남(옆 → 아래 순서), 자리가 없을 때만 예전처럼 위로
   // 12/21 리서치실: 앞 친구 이름표가 뒤 친구 얼굴을 덮어 그 친구가 안 보임 → 다른 친구들 머리(몸 위쪽 55%)도 피할 자리로 넣음
-  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(); if (b.width) put.push({ x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top, y1: b.top + b.height * .55 }); }
+  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(), o = (c.nb || 0) * b.height / SZ; if (b.width) put.push({ x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top + o, y1: b.top + o + b.height * .55 }); }   // 튀는 몸짓을 뺀 제자리 머리
   const inR = (a, d, e) => !a.room || (a.y0 + d > a.room.top - 2 && a.x0 + e > a.room.left - 4 && a.x1 + e < a.room.right + 4);
   for (const a of T) {
     const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
     // 12/20 B: 폰·아이패드 거실에 7명 앉으면 후보가 모자라 [0,0]으로 포개졌음 → 후보를 위아래 세 줄·옆 다섯 칸으로 넓히고, 그래도 없으면 덜 겹치는 자리
     const h = a.y1 - a.y0 + 1, w = a.x1 - a.x0, hw = w / 2 + 13 * a.k, C = [0, -h, h * .7, h * 1.3, -2 * h, h * 2.1, -3 * h].flatMap(d => (d > 0 ? [-hw, hw, -hw - w * .6, hw + w * .6] : [0, -w * .35, w * .35, -w * .7, w * .7, -w * 1.05, w * 1.05]).map(e => [d, e])).sort((p, q) => cost(p) - cost(q));
     const ovl = (d, e) => put.reduce((s, b) => s + Math.max(0, Math.min(a.x1 + e, b.x1) - Math.max(a.x0 + e, b.x0)) * Math.max(0, Math.min(a.y1 + d, b.y1) - Math.max(a.y0 + d, b.y0)), 0);
-    const [d, e] = C.find(v => inR(a, ...v) && !hit(a, ...v)) || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
+    const cur = [(parseFloat(a.t.style.getPropertyValue('--ty')) || 0) * a.k, px * a.k], best = C.find(v => inR(a, ...v) && !hit(a, ...v)), better = best && cost(best) < cost(cur) - 1;
+    a.t._bt = better ? (a.t._bt || 0) + 1 : 0;   // 더 좋은 자리가 2초(0.3초 × 7번) 이어서 비어 있을 때만 옮김
+    const keep = (cur[0] || cur[1]) && inR(a, ...cur) && !hit(a, cur[0], cur[1]) && a.t._bt < 7;   // 지금 자리가 괜찮으면 그대로(이리저리 옮기지 않음)
+    const [d, e] = (keep ? cur : null) || best || [0, -h, -2 * h, h, -3 * h, 2 * h].map(v => [v, 0]).find(v => !hit(a, ...v)) || C.reduce((m, v) => { const o = ovl(...v) + (inR(a, ...v) ? 0 : w * h * .3) + cost(v) * .01; return o < m[1] ? [v, o] : m; }, [[0, 0], Infinity])[0];
     put.push({ x0: a.x0 + e, x1: a.x1 + e, y0: a.y0 + d, y1: a.y1 + d });
     const v = Math.round(d / a.k) + 'px', u = Math.round(e / a.k);
     if (a.t.style.getPropertyValue('--ty') !== v) a.t.style.setProperty('--ty', v);
