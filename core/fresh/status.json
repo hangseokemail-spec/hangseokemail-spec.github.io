@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-19 14:25 KST",
- "ok": false,
+ "checked_at": "2026-12-21 14:41 KST",
+ "ok": true,
  "items": [
   {
    "id": "wind",
@@ -19,8 +19,8 @@
    "retry": null,
    "expected": "지표별 허용 지연 안",
    "actual": "14개 지표",
-   "state": "warn",
-   "msg": "bank 2026-12-02(17일)"
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "picker",
@@ -31,7 +31,7 @@
    "actual": "2026-12-18",
    "state": "ok",
    "msg": "",
-   "made": "12-19 12:44"
+   "made": "12-19 14:23"
   },
   {
    "id": "picker_live",
@@ -49,9 +49,9 @@
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
    "expected": "2026-12-18",
-   "actual": "2026-12-17",
-   "state": "late",
-   "msg": "1거래일 늦음"
+   "actual": "2026-12-18",
+   "state": "ok",
+   "msg": ""
   },
   {
    "id": "top100_daily",
@@ -177,11 +177,9 @@
  "prices": [
   {
    "ticker": "NVDA",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-18",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -189,8 +187,8 @@
      "close": 141.22
     },
     "Stock": {
-     "date": "2026-12-17",
-     "close": 137.77
+     "date": "2026-12-18",
+     "close": 141.22
     },
     "TOP100": {
      "date": "2026-12-18",
@@ -200,11 +198,9 @@
   },
   {
    "ticker": "AAPL",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-18",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -212,8 +208,8 @@
      "close": 337.76
     },
     "Stock": {
-     "date": "2026-12-17",
-     "close": 328.73
+     "date": "2026-12-18",
+     "close": 337.76
     },
     "TOP100": {
      "date": "2026-12-18",
@@ -223,11 +219,9 @@
   },
   {
    "ticker": "MSFT",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-18",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -235,8 +229,8 @@
      "close": 452.15
     },
     "Stock": {
-     "date": "2026-12-17",
-     "close": 439.2
+     "date": "2026-12-18",
+     "close": 452.15
     },
     "TOP100": {
      "date": "2026-12-18",
@@ -246,11 +240,9 @@
   },
   {
    "ticker": "TSM",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-18",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -258,8 +250,8 @@
      "close": 355.06
     },
     "Stock": {
-     "date": "2026-12-17",
-     "close": 357.07
+     "date": "2026-12-18",
+     "close": 355.06
     },
     "TOP100": {
      "date": "2026-12-18",
@@ -269,11 +261,9 @@
   },
   {
    "ticker": "AVGO",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-18",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -281,8 +271,8 @@
      "close": 391.05
     },
     "Stock": {
-     "date": "2026-12-17",
-     "close": 389.05
+     "date": "2026-12-18",
+     "close": 391.05
     },
     "TOP100": {
      "date": "2026-12-18",
@@ -292,11 +282,9 @@
   },
   {
    "ticker": "LLY",
-   "state": "late",
+   "state": "ok",
    "newest": "2026-12-18",
-   "behind": [
-    "Stock"
-   ],
+   "behind": [],
    "spread_pct": 0.0,
    "src": {
     "Picker": {
@@ -304,8 +292,8 @@
      "close": 1315.0
     },
     "Stock": {
-     "date": "2026-12-17",
-     "close": 1325.0
+     "date": "2026-12-18",
+     "close": 1315.0
     },
     "TOP100": {
      "date": "2026-12-18",
@@ -314,9 +302,7 @@
    }
   }
  ],
- "retry": [
-  "stock-data.yml"
- ],
+ "retry": [],
  "content_warn": [],
- "summary": "늦음 1 · 주의 7"
+ "summary": "모두 최신"
 }
