@@ -3,7 +3,9 @@
 세 앱은 같은 질문에 투표하는 것이 아니라 서로 다른 질문에 답한다.
     펀더멘털 = 무엇을  (가질 만한 회사인가)
     매크로   = 시장이  (새 돈을 넣어도 되는 장인가)
-    기술적   = 언제    (지금이 그 자리인가)
+    기술적   = 위험    (지금 사면 크게 빠질 위험이 큰 흐름인가)
+살 까닭은 펀더멘털이 대고, 매크로와 기술적은 막는 일만 한다. 기술적 앱은 2018~2026년 시험에서 급락할 종목을
+거르는 데는 통했지만(60일 안 20% 넘게 빠진 비율 14.2% 대 21.6%) 더 오를 종목을 고르지는 못했다.
 그래서 평균을 내지 않는다. 앞의 문이 닫히면 뒤의 문은 열려 있어도 지나갈 수 없다.
 
 아래 숫자(WEAK, SHRINK_N)는 아직 과거로 시험하지 않은 출발값이다. 세 앱이 --asof를 지원하면 재생해서 정한다.
@@ -17,7 +19,7 @@ SHRINK_N = 30     # 표본이 적을수록 우위를 줄여 잡는 정도
 EVENT_DAYS = 3    # 이 안에 큰 발표가 있으면 표시하고, 회사 발표면 새로 사지 않는다
 SHORT_DAYS = 10   # 차트의 판정 기간이 이보다 짧으면 오래 볼 회사를 모두 팔 까닭으로는 쓰지 않는다
 
-VERSION = 'pb.policy/2'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
+VERSION = 'pb.policy/3'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
 NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
 ORDER = ('fundamental', 'macro', 'technical')
 
@@ -70,14 +72,17 @@ def _entry(r, used):
     if mshut and tshut:
         if m['entry'] == t['entry'] == 'avoid':
             return 'wait', 'macro', f'{good}시장과 주가가 함께 내려가고 있어 둘 다 돌아서기를 기다립니다.'
-        return 'wait', 'macro' if m['entry'] == 'avoid' or t['entry'] == 'wait' else 'technical', f'{good}시장의 방향과 살 자리가 모두 아직 확인되지 않았습니다.'
+        return 'wait', 'macro' if m['entry'] == 'avoid' or t['entry'] == 'wait' else 'technical', f'{good}시장의 방향도 주가 흐름도 아직 안심할 만하지 않습니다.'
     if mshut:
         why = '시장이 내려가는 동안에는 좋은 회사도 함께 빠지기 쉬워 시장을 먼저 봅니다.' if company and m['entry'] == 'avoid' else \
-            '차트는 살 자리라고 하지만 시장이 받쳐 주지 않아 시장 쪽을 따릅니다.'
+            '주가 흐름은 괜찮지만 시장이 받쳐 주지 않아 시장 쪽을 따릅니다.'
         return 'wait', 'macro', why
     if tshut:
-        return 'wait', 'technical', good + ('주가 흐름이 꺾여 있어 돌아서기를 기다립니다.' if t['entry'] == 'avoid' else '언제 살지는 차트가 정합니다. 아직 자리가 아닙니다.')
-    return 'buy', 'technical', '회사, 시장, 자리가 모두 맞습니다.' if company else '시장과 자리가 모두 맞습니다.' if 'macro' in used else '차트가 살 자리입니다.'
+        return 'wait', 'technical', good + ('주가 흐름이 꺾여 있어' if t['entry'] == 'avoid' else '주가 흐름이 아직 갖춰지지 않아') + \
+            ' 기다립니다. 더 싸게 사려는 것이 아니라 크게 빠질 위험을 피하려는 것입니다.'
+    if company:
+        return 'buy', 'fundamental', '살 만한 회사이고, 시장과 주가 흐름에도 막을 까닭이 없습니다.'
+    return 'buy', 'technical', ('시장과 ' if 'macro' in used else '') + '주가 흐름에 막을 까닭이 없습니다. 더 오른다는 뜻은 아닙니다.'
 
 
 def _holder(r, used, short):
@@ -162,7 +167,7 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
         ans, lead, why = _entry(r, used)
         company = [x for x in soon if x['engine'] == 'fundamental']
         if ans == 'buy' and company:
-            ans, lead, why = 'wait', 'fundamental', f'셋 다 사도 된다고 하지만 곧 {company[0]["what"]}이 있어 그 결과를 보고 정합니다.'
+            ans, lead, why = 'wait', 'fundamental', f'지금은 막을 까닭이 없지만 곧 {company[0]["what"]}이 있어 그 결과를 보고 정합니다.'
         basis = used if ans == 'buy' else [lead]
     else:
         short = 'technical' in span and 'fundamental' in span and span['technical'][1] <= SHORT_DAYS < span['fundamental'][0]

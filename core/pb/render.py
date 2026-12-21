@@ -9,6 +9,8 @@ import policy
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
 SAYS = {'entry': {'buy': '사도 됨', 'wait': '기다림', 'avoid': '사지 않음'}, 'holder': {'hold': '유지', 'trim': '일부 줄임', 'sell': '팔기'}}
+# 차트의 buy는 '오를 자리'가 아니라 '크게 빠질 위험이 낮은 편'이라는 뜻이다(README '차트를 읽는 법')
+CHART = {'buy': '급락 위험 낮은 편', 'wait': '흐름을 기다림', 'avoid': '급락 위험 높은 편'}
 LEVEL = {'보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
 
 
@@ -52,7 +54,7 @@ def answer(subject, signals, d, c):
             L.append(f'⚪️ {policy.NAME[k]}  {esc(r["reason"])}')
         else:
             v = s['verdict']
-            L.append(f'{DOT[v[d["kind"]]]} {policy.NAME[k]}  {SAYS[d["kind"]][v[d["kind"]]]} · {esc(v["label"])}' + (' (자료 늦음)' if r['state'] == 'old' else ''))
+            L.append(f'{DOT[v[d["kind"]]]} {policy.NAME[k]}  {(CHART if k == "technical" and d["kind"] == "entry" else SAYS[d["kind"]])[v[d["kind"]]]} · {esc(v["label"])}' + (' (자료 늦음)' if r['state'] == 'old' else ''))
     if d['weak'] and c['pick'] != 'unknown':
         L += ['', f'{"과 ".join(policy.NAME[k] for k in d["weak"])} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
     if c.get('opinion') not in (None, c['pick']):
