@@ -9,6 +9,7 @@
      "gross_profit": 54820000000.0,
      "cost_of_revenue": 59657000000.0,
      "op_income": 35631000000.0,
+     "eps_diluted": 2.1,
      "capex": 2242000000.0
     },
     {
@@ -17,6 +18,7 @@
      "gross_profit": 54770000000.0,
      "cost_of_revenue": 54647000000.0,
      "op_income": 35695000000.0,
+     "eps_diluted": 2.02,
      "capex": 2455000000.0
     },
     {
@@ -25,6 +27,7 @@
      "gross_profit": 54781000000.0,
      "cost_of_revenue": 56403000000.0,
      "op_income": 35885000000.0,
+     "eps_diluted": 2.01,
      "capex": 1971000000.0
     },
     {
@@ -33,6 +36,7 @@
      "gross_profit": 69231000000.0,
      "cost_of_revenue": 74525000000.0,
      "op_income": 50852000000.0,
+     "eps_diluted": 2.84,
      "capex": 2373000000.0
     },
     {
@@ -41,10 +45,11 @@
      "gross_profit": 48341000000.0,
      "cost_of_revenue": 54125000000.0,
      "op_income": 32427000000.0,
+     "eps_diluted": 1.85,
      "capex": 3242000000.0
     }
    ],
-   "at": "2026-12-20T20:33+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ABBV": {
    "ccy": "USD",
@@ -55,6 +60,7 @@
      "gross_profit": 13119000000.0,
      "cost_of_revenue": 4285000000.0,
      "op_income": 6483000000.0,
+     "eps_diluted": 2.37,
      "capex": 301000000.0
     },
     {
@@ -63,6 +69,7 @@
      "gross_profit": 12699000000.0,
      "cost_of_revenue": 4291000000.0,
      "op_income": 6723000000.0,
+     "eps_diluted": 2.03,
      "capex": 322000000.0
     },
     {
@@ -71,6 +78,7 @@
      "gross_profit": 10784000000.0,
      "cost_of_revenue": 4218000000.0,
      "op_income": 4734000000.0,
+     "eps_diluted": 0.39,
      "capex": 265000000.0
     },
     {
@@ -79,6 +87,7 @@
      "gross_profit": 12066000000.0,
      "cost_of_revenue": 4552000000.0,
      "op_income": 5809000000.0,
+     "eps_diluted": 1.02,
      "capex": 329000000.0
     },
     {
@@ -87,10 +96,11 @@
      "gross_profit": 10472000000.0,
      "cost_of_revenue": 5304000000.0,
      "op_income": 4584000000.0,
+     "eps_diluted": 0.1,
      "capex": 381000000.0
     }
    ],
-   "at": "2026-12-20T20:33+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ABT": {
    "ccy": "USD",
@@ -101,7 +111,13 @@
      "gross_profit": 7385000000.0,
      "cost_of_revenue": 5628000000.0,
      "op_income": 1358000000.0,
+     "eps_diluted": 0.53,
      "capex": 513000000.0
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 12593000000.0,
+     "eps_diluted": 0.53
     },
     {
      "end": "2026-03-31",
@@ -109,6 +125,7 @@
      "gross_profit": 6274000000.0,
      "cost_of_revenue": 4890000000.0,
      "op_income": 1345000000.0,
+     "eps_diluted": 0.61,
      "capex": 399000000.0
     },
     {
@@ -117,6 +134,7 @@
      "gross_profit": 6537000000.0,
      "cost_of_revenue": 4922000000.0,
      "op_income": 2251000000.0,
+     "eps_diluted": 1.01,
      "capex": 689000000.0
     },
     {
@@ -125,18 +143,11 @@
      "gross_profit": 6294000000.0,
      "cost_of_revenue": 5075000000.0,
      "op_income": 2057000000.0,
+     "eps_diluted": 0.94,
      "capex": 496000000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 11142000000.0,
-     "gross_profit": 6288000000.0,
-     "cost_of_revenue": 4854000000.0,
-     "op_income": 2052000000.0,
-     "capex": 502000000.0
     }
    ],
-   "at": "2026-12-20T20:33+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ADBE": {
    "ccy": "USD",
@@ -147,6 +158,7 @@
      "gross_profit": 5997000000.0,
      "cost_of_revenue": 763000000.0,
      "op_income": 2354000000.0,
+     "eps_diluted": 4.62,
      "capex": 85000000.0
     },
     {
@@ -155,6 +167,7 @@
      "gross_profit": 5903000000.0,
      "cost_of_revenue": 715000000.0,
      "op_income": 2238000000.0,
+     "eps_diluted": 4.25,
      "capex": 58000000.0
     },
     {
@@ -163,6 +176,7 @@
      "gross_profit": 5734000000.0,
      "cost_of_revenue": 664000000.0,
      "op_income": 2418000000.0,
+     "eps_diluted": 4.6,
      "capex": 37000000.0
     },
     {
@@ -171,6 +185,7 @@
      "gross_profit": 5545000000.0,
      "cost_of_revenue": 649000000.0,
      "op_income": 2261000000.0,
+     "eps_diluted": 4.45,
      "capex": 34000000.0
     },
     {
@@ -179,20 +194,27 @@
      "gross_profit": 5346000000.0,
      "cost_of_revenue": 642000000.0,
      "op_income": 2173000000.0,
+     "eps_diluted": 4.18,
      "capex": 72000000.0
     }
    ],
-   "at": "2026-12-20T20:33+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ADI": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 4373420000.0,
+     "eps_diluted": 3.4
+    },
     {
      "end": "2026-07-31",
      "revenue": 4021899000.0,
      "gross_profit": 2707544000.0,
      "cost_of_revenue": 1314355000.0,
      "op_income": 1588753000.0,
+     "eps_diluted": 2.74,
      "capex": 145662000.0
     },
     {
@@ -201,6 +223,7 @@
      "gross_profit": 2439798000.0,
      "cost_of_revenue": 1183667000.0,
      "op_income": 1379680000.0,
+     "eps_diluted": 2.4,
      "capex": 137702000.0
     },
     {
@@ -209,6 +232,7 @@
      "gross_profit": 2044976000.0,
      "cost_of_revenue": 1115287000.0,
      "op_income": 1045008000.0,
+     "eps_diluted": 1.69,
      "capex": 109313000.0
     },
     {
@@ -217,28 +241,27 @@
      "gross_profit": 1941817000.0,
      "cost_of_revenue": 1134300000.0,
      "op_income": 945211000.0,
+     "eps_diluted": 1.6,
      "capex": 215153000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 2880348000.0,
-     "gross_profit": 1789748000.0,
-     "cost_of_revenue": 1090600000.0,
-     "op_income": 822376000.0,
-     "capex": 79153000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "AMAT": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 10409000000.0,
+     "eps_diluted": 3.4
+    },
     {
      "end": "2026-07-31",
      "revenue": 9115000000.0,
      "gross_profit": 4586000000.0,
      "cost_of_revenue": 4529000000.0,
      "op_income": 3075000000.0,
+     "eps_diluted": 3.17,
      "capex": 707000000.0
     },
     {
@@ -247,6 +270,7 @@
      "gross_profit": 3947000000.0,
      "cost_of_revenue": 3963000000.0,
      "op_income": 2523000000.0,
+     "eps_diluted": 3.51,
      "capex": 635000000.0
     },
     {
@@ -255,6 +279,7 @@
      "gross_profit": 3435000000.0,
      "cost_of_revenue": 3577000000.0,
      "op_income": 2096000000.0,
+     "eps_diluted": 2.54,
      "capex": 646000000.0
     },
     {
@@ -263,18 +288,11 @@
      "gross_profit": 3265000000.0,
      "cost_of_revenue": 3535000000.0,
      "op_income": 1893000000.0,
+     "eps_diluted": 2.38,
      "capex": 785000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 7302000000.0,
-     "gross_profit": 3562000000.0,
-     "cost_of_revenue": 3740000000.0,
-     "op_income": 2233000000.0,
-     "capex": 584000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "AMD": {
    "ccy": "USD",
@@ -285,6 +303,7 @@
      "gross_profit": 7210000000.0,
      "cost_of_revenue": 6167000000.0,
      "op_income": 2832000000.0,
+     "eps_diluted": 1.46,
      "capex": 648000000.0
     },
     {
@@ -293,6 +312,7 @@
      "gross_profit": 6203000000.0,
      "cost_of_revenue": 5333000000.0,
      "op_income": 1990000000.0,
+     "eps_diluted": 1.38,
      "capex": 808000000.0
     },
     {
@@ -301,6 +321,7 @@
      "gross_profit": 5416000000.0,
      "cost_of_revenue": 4837000000.0,
      "op_income": 1476000000.0,
+     "eps_diluted": 0.84,
      "capex": 389000000.0
     },
     {
@@ -309,6 +330,7 @@
      "gross_profit": 5577000000.0,
      "cost_of_revenue": 4693000000.0,
      "op_income": 1752000000.0,
+     "eps_diluted": 0.92,
      "capex": 222000000.0
     },
     {
@@ -317,56 +339,62 @@
      "gross_profit": 4780000000.0,
      "cost_of_revenue": 4466000000.0,
      "op_income": 1270000000.0,
+     "eps_diluted": 0.75,
      "capex": 258000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "AMGN": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 9883000000.0,
+     "revenue": 10365000000.0,
      "gross_profit": 7577000000.0,
      "cost_of_revenue": 2788000000.0,
      "op_income": 3710000000.0,
+     "eps_diluted": 7.08,
      "capex": 587000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 9537000000.0,
+     "revenue": 10054000000.0,
      "gross_profit": 7243000000.0,
      "cost_of_revenue": 2811000000.0,
      "op_income": 3514000000.0,
+     "eps_diluted": 4.37,
      "capex": 513000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 8218000000.0,
+     "revenue": 8618000000.0,
      "gross_profit": 5874000000.0,
      "cost_of_revenue": 2744000000.0,
      "op_income": 2666000000.0,
+     "eps_diluted": 3.34,
      "capex": 712000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 9367000000.0,
+     "revenue": 9866000000.0,
      "gross_profit": 6890000000.0,
      "cost_of_revenue": 2976000000.0,
      "op_income": 2720000000.0,
+     "eps_diluted": 2.45,
      "capex": 642000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 9137000000.0,
+     "revenue": 9557000000.0,
      "gross_profit": 6475000000.0,
      "cost_of_revenue": 3082000000.0,
      "op_income": 2526000000.0,
+     "eps_diluted": 5.93,
      "capex": 436000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "AMKR": {
    "ccy": "USD",
@@ -377,6 +405,7 @@
      "gross_profit": 363529000.0,
      "cost_of_revenue": 1627028000.0,
      "op_income": 224711000.0,
+     "eps_diluted": 0.76,
      "capex": 548381000.0
     },
     {
@@ -385,6 +414,7 @@
      "gross_profit": 318590000.0,
      "cost_of_revenue": 1579375000.0,
      "op_income": 199854000.0,
+     "eps_diluted": 0.7,
      "capex": 463820000.0
     },
     {
@@ -393,6 +423,7 @@
      "gross_profit": 239032000.0,
      "cost_of_revenue": 1445669000.0,
      "op_income": 100287000.0,
+     "eps_diluted": 0.33,
      "capex": 224605000.0
     },
     {
@@ -401,6 +432,7 @@
      "gross_profit": 314629000.0,
      "cost_of_revenue": 1573417000.0,
      "op_income": 184968000.0,
+     "eps_diluted": 0.69,
      "capex": 432083000.0
     },
     {
@@ -409,10 +441,11 @@
      "gross_profit": 284490000.0,
      "cost_of_revenue": 1702478000.0,
      "op_income": 158927000.0,
+     "eps_diluted": 0.51,
      "capex": 246445000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "AMZN": {
    "ccy": "USD",
@@ -423,7 +456,13 @@
      "gross_profit": 107371000000.0,
      "cost_of_revenue": 94573000000.0,
      "op_income": 28076000000.0,
+     "eps_diluted": 1.89,
      "capex": 77259000000.0
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 200606000000.0,
+     "eps_diluted": 5.75
     },
     {
      "end": "2026-03-31",
@@ -431,6 +470,7 @@
      "gross_profit": 94056000000.0,
      "cost_of_revenue": 87463000000.0,
      "op_income": 23852000000.0,
+     "eps_diluted": 2.78,
      "capex": 44203000000.0
     },
     {
@@ -439,6 +479,7 @@
      "gross_profit": 103427000000.0,
      "cost_of_revenue": 109959000000.0,
      "op_income": 24977000000.0,
+     "eps_diluted": 1.95,
      "capex": 39522000000.0
     },
     {
@@ -447,18 +488,11 @@
      "gross_profit": 91499000000.0,
      "cost_of_revenue": 88670000000.0,
      "op_income": 17422000000.0,
+     "eps_diluted": 1.95,
      "capex": 35095000000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 167702000000.0,
-     "gross_profit": 86893000000.0,
-     "cost_of_revenue": 80809000000.0,
-     "op_income": 19171000000.0,
-     "capex": 32183000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ANET": {
    "ccy": "USD",
@@ -469,6 +503,7 @@
      "gross_profit": 2325700000.0,
      "cost_of_revenue": 1331900000.0,
      "op_income": 1642400000.0,
+     "eps_diluted": 1.22,
      "capex": 100700000.0
     },
     {
@@ -477,6 +512,7 @@
      "gross_profit": 1910300000.0,
      "cost_of_revenue": 1125400000.0,
      "op_income": 1378000000.0,
+     "eps_diluted": 0.95,
      "capex": 29700000.0
     },
     {
@@ -485,6 +521,7 @@
      "gross_profit": 1676800000.0,
      "cost_of_revenue": 1032200000.0,
      "op_income": 1157800000.0,
+     "eps_diluted": 0.8,
      "capex": 54500000.0
     },
     {
@@ -493,6 +530,7 @@
      "gross_profit": 1563800000.0,
      "cost_of_revenue": 924000000.0,
      "op_income": 1032900000.0,
+     "eps_diluted": 0.75,
      "capex": 37000000.0
     },
     {
@@ -501,10 +539,11 @@
      "gross_profit": 1490200000.0,
      "cost_of_revenue": 818100000.0,
      "op_income": 978200000.0,
+     "eps_diluted": 0.67,
      "capex": 30100000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ANT": {
    "ccy": "USD",
@@ -515,6 +554,7 @@
      "gross_profit": 14524000000.0,
      "cost_of_revenue": 2432000000.0,
      "op_income": -567000000.0,
+     "eps_diluted": -1.395297,
      "capex": 2398000000.0
     },
     {
@@ -523,6 +563,7 @@
      "gross_profit": 1063000000.0,
      "cost_of_revenue": 977000000.0,
      "op_income": -2836000000.0,
+     "eps_diluted": -0.713872,
      "capex": 23000000.0
     },
     {
@@ -531,10 +572,11 @@
      "gross_profit": 605000000.0,
      "cost_of_revenue": 777000000.0,
      "op_income": -1589000000.0,
+     "eps_diluted": -1.110065,
      "capex": 144000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "APH": {
    "ccy": "USD",
@@ -545,7 +587,13 @@
      "gross_profit": 4016200000.0,
      "cost_of_revenue": 6213500000.0,
      "op_income": 3036300000.0,
+     "eps_diluted": 0.79,
      "capex": 457200000.0
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 8758100000.0,
+     "eps_diluted": 0.685
     },
     {
      "end": "2026-03-31",
@@ -553,6 +601,7 @@
      "gross_profit": 2800200000.0,
      "cost_of_revenue": 4819900000.0,
      "op_income": 1948700000.0,
+     "eps_diluted": 0.36,
      "capex": 291600000.0
     },
     {
@@ -561,6 +610,7 @@
      "gross_profit": 2461100000.0,
      "cost_of_revenue": 3977900000.0,
      "op_income": 1770100000.0,
+     "eps_diluted": 0.465,
      "capex": 253700000.0
     },
     {
@@ -569,18 +619,11 @@
      "gross_profit": 2359300000.0,
      "cost_of_revenue": 3835100000.0,
      "op_income": 1702300000.0,
+     "eps_diluted": 0.49,
      "capex": 257200000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 5650300000.0,
-     "gross_profit": 2053300000.0,
-     "cost_of_revenue": 3597000000.0,
-     "op_income": 1430800000.0,
-     "capex": 297100000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ARM": {
    "ccy": "USD",
@@ -591,6 +634,7 @@
      "gross_profit": 1401000000.0,
      "cost_of_revenue": 42000000.0,
      "op_income": 201000000.0,
+     "eps_diluted": 0.12,
      "capex": 77000000.0
     },
     {
@@ -599,6 +643,7 @@
      "gross_profit": 1253000000.0,
      "cost_of_revenue": 36000000.0,
      "op_income": 98000000.0,
+     "eps_diluted": 0.25,
      "capex": 208000000.0
     },
     {
@@ -607,6 +652,7 @@
      "gross_profit": 1458000000.0,
      "cost_of_revenue": 32000000.0,
      "op_income": 440000000.0,
+     "eps_diluted": 0.29,
      "capex": 90000000.0
     },
     {
@@ -615,6 +661,7 @@
      "gross_profit": 1212000000.0,
      "cost_of_revenue": 30000000.0,
      "op_income": 191000000.0,
+     "eps_diluted": 0.21,
      "capex": 184000000.0
     },
     {
@@ -623,10 +670,11 @@
      "gross_profit": 1106000000.0,
      "cost_of_revenue": 29000000.0,
      "op_income": 163000000.0,
+     "eps_diluted": 0.22,
      "capex": 140000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "ASML": {
    "ccy": "EUR",
@@ -637,6 +685,7 @@
      "gross_profit": 6699800000.0,
      "cost_of_revenue": 4962200000.0,
      "op_income": 5172800000.0,
+     "eps_diluted": 12.93,
      "capex": 447200000.0
     },
     {
@@ -645,6 +694,7 @@
      "gross_profit": 5035400000.0,
      "cost_of_revenue": 4291100000.0,
      "op_income": 3456100000.0,
+     "eps_diluted": 7.58,
      "capex": 386100000.0
     },
     {
@@ -653,6 +703,7 @@
      "gross_profit": 4645000000.0,
      "cost_of_revenue": 4121900000.0,
      "op_income": 3157800000.0,
+     "eps_diluted": 7.15,
      "capex": 422300000.0
     },
     {
@@ -661,6 +712,7 @@
      "gross_profit": 5068600000.0,
      "cost_of_revenue": 4649500000.0,
      "op_income": 3431100000.0,
+     "eps_diluted": 7.34,
      "capex": 470400000.0
     },
     {
@@ -669,20 +721,27 @@
      "gross_profit": 3880300000.0,
      "cost_of_revenue": 3635700000.0,
      "op_income": 2468400000.0,
+     "eps_diluted": 5.48,
      "capex": 315400000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "AVGO": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 35442000000.0,
+     "eps_diluted": 3.22
+    },
     {
      "end": "2026-07-31",
      "revenue": 29591000000.0,
      "gross_profit": 20456000000.0,
      "cost_of_revenue": 9135000000.0,
      "op_income": 16058000000.0,
+     "eps_diluted": 2.68002,
      "capex": 532000000.0
     },
     {
@@ -691,6 +750,7 @@
      "gross_profit": 15415000000.0,
      "cost_of_revenue": 6772000000.0,
      "op_income": 10859000000.0,
+     "eps_diluted": 1.91002,
      "capex": 231000000.0
     },
     {
@@ -699,6 +759,7 @@
      "gross_profit": 13157000000.0,
      "cost_of_revenue": 6154000000.0,
      "op_income": 8666000000.0,
+     "eps_diluted": 1.50003,
      "capex": 250000000.0
     },
     {
@@ -707,18 +768,11 @@
      "gross_profit": 12249000000.0,
      "cost_of_revenue": 5766000000.0,
      "op_income": 7654000000.0,
+     "eps_diluted": 1.73999,
      "capex": 237000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 15952000000.0,
-     "gross_profit": 10703000000.0,
-     "cost_of_revenue": 5249000000.0,
-     "op_income": 6074000000.0,
-     "capex": 142000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "AXP": {
    "ccy": "USD",
@@ -726,30 +780,35 @@
     {
      "end": "2026-09-30",
      "revenue": 20061000000.0,
+     "eps_diluted": 5.42,
      "capex": 948000000.0
     },
     {
      "end": "2026-06-30",
      "revenue": 19637000000.0,
+     "eps_diluted": 4.53,
      "capex": 898000000.0
     },
     {
      "end": "2026-03-31",
      "revenue": 18908000000.0,
+     "eps_diluted": 4.28,
      "capex": 1149000000.0
     },
     {
      "end": "2025-12-31",
      "revenue": 18981000000.0,
+     "eps_diluted": 3.53,
      "capex": 721000000.0
     },
     {
      "end": "2025-09-30",
      "revenue": 18426000000.0,
+     "eps_diluted": 4.14,
      "capex": 655000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "AZN": {
    "ccy": "USD",
@@ -760,6 +819,7 @@
      "gross_profit": 13263000000.0,
      "cost_of_revenue": 2946000000.0,
      "op_income": 4387000000.0,
+     "eps_diluted": 2.0,
      "capex": 1205000000.0
     },
     {
@@ -768,6 +828,7 @@
      "gross_profit": 12861000000.0,
      "cost_of_revenue": 2523000000.0,
      "op_income": 3164000000.0,
+     "eps_diluted": 1.61,
      "capex": 3105000000.0
     },
     {
@@ -776,6 +837,7 @@
      "gross_profit": 12610000000.0,
      "cost_of_revenue": 2678000000.0,
      "op_income": 4246000000.0,
+     "eps_diluted": 1.97,
      "capex": 1538000000.0
     },
     {
@@ -784,6 +846,7 @@
      "gross_profit": 12385000000.0,
      "cost_of_revenue": 3118000000.0,
      "op_income": 2978000000.0,
+     "eps_diluted": 1.49,
      "capex": 1287000000.0
     },
     {
@@ -792,10 +855,11 @@
      "gross_profit": 12390000000.0,
      "cost_of_revenue": 2801000000.0,
      "op_income": 3583000000.0,
+     "eps_diluted": 1.62,
      "capex": 1726000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BABA": {
    "ccy": "CNY",
@@ -805,64 +869,74 @@
      "revenue": 271519000000.0,
      "gross_profit": 103043000000.0,
      "cost_of_revenue": 168476000000.0,
-     "op_income": 29116000000.0
+     "op_income": 29116000000.0,
+     "eps_diluted": 25.92
     },
     {
      "end": "2026-06-30",
      "revenue": 268953000000.0,
      "gross_profit": 102857000000.0,
      "cost_of_revenue": 166096000000.0,
-     "op_income": 19619000000.0
+     "op_income": 19619000000.0,
+     "eps_diluted": 3.68
     },
     {
      "end": "2026-03-31",
-     "revenue": 206953000000.0,
+     "revenue": 243380000000.0,
      "gross_profit": 83988000000.0,
      "cost_of_revenue": 159392000000.0,
-     "op_income": -848000000.0
+     "op_income": -848000000.0,
+     "eps_diluted": 10.4
     },
     {
      "end": "2025-12-31",
      "revenue": 284843000000.0,
      "gross_profit": 115309000000.0,
      "cost_of_revenue": 169534000000.0,
-     "op_income": 20160000000.0
+     "op_income": 20160000000.0,
+     "eps_diluted": 5.92
     },
     {
      "end": "2025-09-30",
      "revenue": 247795000000.0,
      "gross_profit": 97014000000.0,
      "cost_of_revenue": 150781000000.0,
-     "op_income": 5365000000.0
+     "op_income": 5365000000.0,
+     "eps_diluted": 8.72
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BAC": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 29958000000.0
+     "revenue": 29958000000.0,
+     "eps_diluted": 0.91
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 31558000000.0,
+     "eps_diluted": 1.21
     },
     {
      "end": "2026-03-31",
-     "revenue": 30272000000.0
+     "revenue": 30272000000.0,
+     "eps_diluted": 1.11
     },
     {
      "end": "2025-12-31",
-     "revenue": 31180000000.0
+     "revenue": 28367000000.0,
+     "eps_diluted": 0.98
     },
     {
      "end": "2025-09-30",
-     "revenue": 29040000000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 27443000000.0
+     "revenue": 29040000000.0,
+     "eps_diluted": 1.04
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BKNG": {
    "ccy": "USD",
@@ -871,33 +945,39 @@
      "end": "2026-09-30",
      "revenue": 8893000000.0,
      "op_income": 3418000000.0,
+     "eps_diluted": 3.61,
      "capex": 68000000.0
     },
     {
      "end": "2026-06-30",
      "revenue": 7352000000.0,
      "op_income": 2500000000.0,
+     "eps_diluted": 2.53,
      "capex": 76000000.0
     },
     {
      "end": "2026-03-31",
      "revenue": 5532000000.0,
      "op_income": 1271000000.0,
+     "eps_diluted": 1.36,
      "capex": 107000000.0
     },
     {
      "end": "2025-12-31",
+     "revenue": 6349000000.0,
      "op_income": 2030000000.0,
+     "eps_diluted": 1.7628,
      "capex": 73000000.0
     },
     {
      "end": "2025-09-30",
      "revenue": 9008000000.0,
      "op_income": 3940000000.0,
+     "eps_diluted": 3.38,
      "capex": 64000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BLK": {
    "ccy": "USD",
@@ -908,6 +988,7 @@
      "gross_profit": 3899000000.0,
      "cost_of_revenue": 3853000000.0,
      "op_income": 2892000000.0,
+     "eps_diluted": 10.570032,
      "capex": 101000000.0
     },
     {
@@ -916,6 +997,7 @@
      "gross_profit": 3468000000.0,
      "cost_of_revenue": 3616000000.0,
      "op_income": 2472000000.0,
+     "eps_diluted": 12.190002,
      "capex": 109000000.0
     },
     {
@@ -924,6 +1006,7 @@
      "gross_profit": 3216000000.0,
      "cost_of_revenue": 3482000000.0,
      "op_income": 2261000000.0,
+     "eps_diluted": 14.05998,
      "capex": 106000000.0
     },
     {
@@ -932,6 +1015,7 @@
      "gross_profit": 3198000000.0,
      "cost_of_revenue": 3810000000.0,
      "op_income": 2228000000.0,
+     "eps_diluted": 7.16001,
      "capex": 130000000.0
     },
     {
@@ -940,36 +1024,46 @@
      "gross_profit": 2990000000.0,
      "cost_of_revenue": 3519000000.0,
      "op_income": 2045000000.0,
+     "eps_diluted": 8.429982,
      "capex": 78000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BRK-A": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 117593000000.0,
+     "revenue": 105647000000.0,
+     "eps_diluted": 15375.586312,
      "capex": 5506000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 117885000000.0,
+     "revenue": 101808000000.0,
+     "eps_diluted": 17847.556576,
      "capex": 5645000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 92070000000.0,
+     "revenue": 93675000000.0,
+     "eps_diluted": 7026.999986,
      "capex": 4986000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 111442000000.0,
+     "revenue": 94232000000.0,
+     "eps_diluted": 13349.097825,
      "capex": 6202000000.0
+    },
+    {
+     "end": "2025-09-30",
+     "revenue": 94972000000.0,
+     "eps_diluted": 21412.534294
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BSX": {
    "ccy": "USD",
@@ -980,7 +1074,13 @@
      "gross_profit": 3428000000.0,
      "cost_of_revenue": 1710000000.0,
      "op_income": 979000000.0,
+     "eps_diluted": 0.4,
      "capex": 251000000.0
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 5442000000.0,
+     "eps_diluted": 0.61
     },
     {
      "end": "2026-03-31",
@@ -988,6 +1088,7 @@
      "gross_profit": 3613000000.0,
      "cost_of_revenue": 1590000000.0,
      "op_income": 1072000000.0,
+     "eps_diluted": 0.9,
      "capex": 177000000.0
     },
     {
@@ -996,6 +1097,7 @@
      "gross_profit": 3678000000.0,
      "cost_of_revenue": 1608000000.0,
      "op_income": 1041000000.0,
+     "eps_diluted": 0.45,
      "capex": 425000000.0
     },
     {
@@ -1004,72 +1106,83 @@
      "gross_profit": 3542000000.0,
      "cost_of_revenue": 1523000000.0,
      "op_income": 1050000000.0,
+     "eps_diluted": 0.51,
      "capex": 256000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "BX": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 2857832000.0,
+     "revenue": 3062888000.0,
+     "eps_diluted": 0.83,
      "capex": 45972000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 4187932000.0,
+     "revenue": 5043978000.0,
+     "eps_diluted": 1.54,
      "capex": 31963000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 3002779000.0,
+     "revenue": 3617595000.0,
+     "eps_diluted": 0.83,
      "capex": 33409000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 3736455000.0,
+     "revenue": 4360272000.0,
+     "eps_diluted": 1.3,
      "capex": 22350000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 2685881000.0,
+     "revenue": 3088635000.0,
+     "eps_diluted": 0.8,
      "capex": 23929000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "C": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 23839000000.0,
+     "revenue": 23845000000.0,
+     "eps_diluted": 2.85,
      "capex": 1507000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 24765000000.0,
+     "revenue": 24766000000.0,
+     "eps_diluted": 3.15,
      "capex": 1551000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 24663000000.0,
+     "revenue": 24633000000.0,
+     "eps_diluted": 3.06,
      "capex": 1415000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 19670000000.0,
+     "revenue": 19871000000.0,
+     "eps_diluted": 1.19,
      "capex": 1631000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 22095000000.0,
+     "revenue": 22090000000.0,
+     "eps_diluted": 1.86,
      "capex": 1617000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CAT": {
    "ccy": "USD",
@@ -1080,6 +1193,7 @@
      "gross_profit": 6966000000.0,
      "cost_of_revenue": 13716000000.0,
      "op_income": 4214000000.0,
+     "eps_diluted": 7.13,
      "capex": 1064000000.0
     },
     {
@@ -1088,6 +1202,7 @@
      "gross_profit": 7400000000.0,
      "cost_of_revenue": 13143000000.0,
      "op_income": 4295000000.0,
+     "eps_diluted": 7.77,
      "capex": 1111000000.0
     },
     {
@@ -1096,6 +1211,7 @@
      "gross_profit": 5764000000.0,
      "cost_of_revenue": 11651000000.0,
      "op_income": 3085000000.0,
+     "eps_diluted": 5.47,
      "capex": 1051000000.0
     },
     {
@@ -1104,6 +1220,7 @@
      "gross_profit": 5475000000.0,
      "cost_of_revenue": 13658000000.0,
      "op_income": 2660000000.0,
+     "eps_diluted": 5.12,
      "capex": 1342000000.0
     },
     {
@@ -1112,36 +1229,42 @@
      "gross_profit": 5619000000.0,
      "cost_of_revenue": 12019000000.0,
      "op_income": 3052000000.0,
+     "eps_diluted": 4.88,
      "capex": 1071000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CB": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 16331000000.0
+     "revenue": 16195000000.0,
+     "eps_diluted": 7.3
     },
     {
      "end": "2026-06-30",
-     "revenue": 15954000000.0
+     "revenue": 15816000000.0,
+     "eps_diluted": 7.3
     },
     {
      "end": "2026-03-31",
-     "revenue": 14801000000.0
+     "revenue": 14773000000.0,
+     "eps_diluted": 5.88
     },
     {
      "end": "2025-12-31",
-     "revenue": 15340000000.0
+     "revenue": 15065000000.0,
+     "eps_diluted": 8.1
     },
     {
      "end": "2025-09-30",
-     "revenue": 16342000000.0
+     "revenue": 16148000000.0,
+     "eps_diluted": 6.99
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CEG": {
    "ccy": "USD",
@@ -1152,6 +1275,7 @@
      "gross_profit": 3159000000.0,
      "cost_of_revenue": 6391000000.0,
      "op_income": 2464000000.0,
+     "eps_diluted": 5.19,
      "capex": 940000000.0
     },
     {
@@ -1160,6 +1284,7 @@
      "gross_profit": 1228000000.0,
      "cost_of_revenue": 6276000000.0,
      "op_income": -47000000.0,
+     "eps_diluted": 1.42,
      "capex": 1246000000.0
     },
     {
@@ -1168,6 +1293,7 @@
      "gross_profit": 2990000000.0,
      "cost_of_revenue": 8132000000.0,
      "op_income": 2266000000.0,
+     "eps_diluted": 4.49,
      "capex": 1275000000.0
     },
     {
@@ -1176,6 +1302,7 @@
      "gross_profit": 990000000.0,
      "cost_of_revenue": 5084000000.0,
      "op_income": 806000000.0,
+     "eps_diluted": 1.38,
      "capex": 986000000.0
     },
     {
@@ -1184,56 +1311,62 @@
      "gross_profit": 1492000000.0,
      "cost_of_revenue": 5078000000.0,
      "op_income": 1459000000.0,
+     "eps_diluted": 2.97,
      "capex": 390000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CI": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 68867000000.0,
+     "revenue": 73683000000.0,
      "gross_profit": 6310000000.0,
      "cost_of_revenue": 67086000000.0,
      "op_income": 2109000000.0,
+     "eps_diluted": 5.47,
      "capex": 278000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 67031000000.0,
+     "revenue": 71668000000.0,
      "gross_profit": 6263000000.0,
      "cost_of_revenue": 65133000000.0,
      "op_income": 2404000000.0,
+     "eps_diluted": 6.29,
      "capex": 297000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 63849000000.0,
+     "revenue": 68494000000.0,
      "gross_profit": 6268000000.0,
      "cost_of_revenue": 62024000000.0,
      "op_income": 2156000000.0,
+     "eps_diluted": 6.26,
      "capex": 267000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 67624000000.0,
+     "revenue": 72472000000.0,
      "gross_profit": 6078000000.0,
      "cost_of_revenue": 66055000000.0,
      "op_income": 2006000000.0,
+     "eps_diluted": 4.64,
      "capex": 322000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 65135000000.0,
+     "revenue": 69748000000.0,
      "gross_profit": 6143000000.0,
      "cost_of_revenue": 63372000000.0,
      "op_income": 2345000000.0,
+     "eps_diluted": 6.98,
      "capex": 278000000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "COHR": {
    "ccy": "USD",
@@ -1244,6 +1377,7 @@
      "gross_profit": 927765000.0,
      "cost_of_revenue": 1442559000.0,
      "op_income": 386446000.0,
+     "eps_diluted": 1.9,
      "capex": 775547000.0
     },
     {
@@ -1252,6 +1386,7 @@
      "gross_profit": 787075000.0,
      "cost_of_revenue": 1258458000.0,
      "op_income": 304338000.0,
+     "eps_diluted": 1.19,
      "capex": 562855000.0
     },
     {
@@ -1260,6 +1395,7 @@
      "gross_profit": 679945000.0,
      "cost_of_revenue": 1125696000.0,
      "op_income": 226321000.0,
+     "eps_diluted": 0.97,
      "capex": 289684000.0
     },
     {
@@ -1268,6 +1404,7 @@
      "gross_profit": 622820000.0,
      "cost_of_revenue": 1062809000.0,
      "op_income": 198624000.0,
+     "eps_diluted": 0.76,
      "capex": 153598000.0
     },
     {
@@ -1276,10 +1413,11 @@
      "gross_profit": 579200000.0,
      "cost_of_revenue": 1002178000.0,
      "op_income": 172239000.0,
+     "eps_diluted": 1.19,
      "capex": 103946000.0
     }
    ],
-   "at": "2026-12-20T20:34+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "COP": {
    "ccy": "USD",
@@ -1290,6 +1428,7 @@
      "gross_profit": 6567000000.0,
      "cost_of_revenue": 12868000000.0,
      "op_income": 5640000000.0,
+     "eps_diluted": 3.34,
      "capex": 3133000000.0
     },
     {
@@ -1298,6 +1437,7 @@
      "gross_profit": 7035000000.0,
      "cost_of_revenue": 12126000000.0,
      "op_income": 5979000000.0,
+     "eps_diluted": 3.23,
      "capex": 3024000000.0
     },
     {
@@ -1306,6 +1446,7 @@
      "gross_profit": 4296000000.0,
      "cost_of_revenue": 11465000000.0,
      "op_income": 3387000000.0,
+     "eps_diluted": 1.78,
      "capex": 2948000000.0
     },
     {
@@ -1314,6 +1455,7 @@
      "gross_profit": 2577000000.0,
      "cost_of_revenue": 10815000000.0,
      "op_income": 1760000000.0,
+     "eps_diluted": 1.17,
      "capex": 3023000000.0
     },
     {
@@ -1322,14 +1464,20 @@
      "gross_profit": 3625000000.0,
      "cost_of_revenue": 11406000000.0,
      "op_income": 2758000000.0,
+     "eps_diluted": 1.38,
      "capex": 2866000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "COST": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-11-30",
+     "revenue": 75767000000.0,
+     "eps_diluted": 5.66
+    },
     {
      "end": "2026-08-31",
      "revenue": 95723000000.0,
@@ -1344,6 +1492,7 @@
      "gross_profit": 9008000000.0,
      "cost_of_revenue": 61519000000.0,
      "op_income": 2815000000.0,
+     "eps_diluted": 4.93,
      "capex": 1413000000.0
     },
     {
@@ -1352,6 +1501,7 @@
      "gross_profit": 8878000000.0,
      "cost_of_revenue": 60719000000.0,
      "op_income": 2606000000.0,
+     "eps_diluted": 4.58,
      "capex": 1289000000.0
     },
     {
@@ -1360,28 +1510,27 @@
      "gross_profit": 8797000000.0,
      "cost_of_revenue": 58510000000.0,
      "op_income": 2463000000.0,
+     "eps_diluted": 4.5,
      "capex": 1526000000.0
-    },
-    {
-     "end": "2025-08-31",
-     "revenue": 86156000000.0,
-     "gross_profit": 11119000000.0,
-     "cost_of_revenue": 75037000000.0,
-     "op_income": 3341000000.0,
-     "capex": 1966000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CRDO": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 540189000.0,
+     "eps_diluted": 0.8
+    },
     {
      "end": "2026-07-31",
      "revenue": 479003000.0,
      "gross_profit": 309080000.0,
      "cost_of_revenue": 169923000.0,
      "op_income": 120700000.0,
+     "eps_diluted": 0.67,
      "capex": 7282000.0
     },
     {
@@ -1390,6 +1539,7 @@
      "gross_profit": 298067000.0,
      "cost_of_revenue": 138936000.0,
      "op_income": 155845000.0,
+     "eps_diluted": 0.89,
      "capex": 4773000.0
     },
     {
@@ -1398,6 +1548,7 @@
      "gross_profit": 278868000.0,
      "cost_of_revenue": 128144000.0,
      "op_income": 149622000.0,
+     "eps_diluted": 0.82,
      "capex": 26514000.0
     },
     {
@@ -1406,28 +1557,27 @@
      "gross_profit": 181046000.0,
      "cost_of_revenue": 86981000.0,
      "op_income": 78796000.0,
+     "eps_diluted": 0.44,
      "capex": 23188000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 223074000.0,
-     "gross_profit": 150368000.0,
-     "cost_of_revenue": 72706000.0,
-     "op_income": 60742000.0,
-     "capex": 2821000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CRM": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 11630000000.0,
+     "eps_diluted": 2.47
+    },
     {
      "end": "2026-07-31",
      "revenue": 11345000000.0,
      "gross_profit": 8696000000.0,
      "cost_of_revenue": 2649000000.0,
      "op_income": 2425000000.0,
+     "eps_diluted": 4.29,
      "capex": 171000000.0
     },
     {
@@ -1436,6 +1586,7 @@
      "gross_profit": 8563000000.0,
      "cost_of_revenue": 2570000000.0,
      "op_income": 2427000000.0,
+     "eps_diluted": 2.42,
      "capex": 145000000.0
     },
     {
@@ -1444,6 +1595,7 @@
      "gross_profit": 8693000000.0,
      "cost_of_revenue": 2508000000.0,
      "op_income": 2155000000.0,
+     "eps_diluted": 2.07,
      "capex": 141000000.0
     },
     {
@@ -1452,28 +1604,27 @@
      "gross_profit": 8004000000.0,
      "cost_of_revenue": 2255000000.0,
      "op_income": 2448000000.0,
+     "eps_diluted": 2.19,
      "capex": 139000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 10236000000.0,
-     "gross_profit": 7994000000.0,
-     "cost_of_revenue": 2242000000.0,
-     "op_income": 2336000000.0,
-     "capex": 135000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CRWD": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 1583419000.0,
+     "eps_diluted": 0.02
+    },
     {
      "end": "2026-07-31",
      "revenue": 1470897000.0,
      "gross_profit": 1096895000.0,
      "cost_of_revenue": 374002000.0,
      "op_income": -33232000.0,
+     "eps_diluted": 0.01,
      "capex": 153932000.0
     },
     {
@@ -1482,6 +1633,7 @@
      "gross_profit": 1043352000.0,
      "cost_of_revenue": 342277000.0,
      "op_income": -30600000.0,
+     "eps_diluted": 0.0275,
      "capex": 120195000.0
     },
     {
@@ -1490,6 +1642,7 @@
      "gross_profit": 993677000.0,
      "cost_of_revenue": 311698000.0,
      "op_income": 13786000.0,
+     "eps_diluted": 0.0375,
      "capex": 119720000.0
     },
     {
@@ -1498,18 +1651,11 @@
      "gross_profit": 926439000.0,
      "cost_of_revenue": 307805000.0,
      "op_income": -69443000.0,
+     "eps_diluted": -0.03,
      "capex": 100165000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 1168952000.0,
-     "gross_profit": 860401000.0,
-     "cost_of_revenue": 308551000.0,
-     "op_income": -105457000.0,
-     "capex": 47786000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CRWV": {
    "ccy": "USD",
@@ -1520,6 +1666,7 @@
      "gross_profit": 453000000.0,
      "cost_of_revenue": 3208000000.0,
      "op_income": 207000000.0,
+     "eps_diluted": -1.27,
      "capex": 9441000000.0
     },
     {
@@ -1528,6 +1675,7 @@
      "gross_profit": 189000000.0,
      "cost_of_revenue": 2386000000.0,
      "op_income": -49000000.0,
+     "eps_diluted": -1.14,
      "capex": 6422000000.0
     },
     {
@@ -1536,14 +1684,16 @@
      "gross_profit": 89000000.0,
      "cost_of_revenue": 1989000000.0,
      "op_income": -144000000.0,
+     "eps_diluted": -1.4,
      "capex": 7695000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 1571904000.0,
+     "revenue": 1572000000.0,
      "gross_profit": 112583000.0,
      "cost_of_revenue": 1459321000.0,
      "op_income": -89589000.0,
+     "eps_diluted": -0.89,
      "capex": 4059761000.0
     },
     {
@@ -1552,10 +1702,11 @@
      "gross_profit": 249000000.0,
      "cost_of_revenue": 1116000000.0,
      "op_income": 52000000.0,
+     "eps_diluted": -0.22,
      "capex": 2389000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:49+09:00"
   },
   "CSCO": {
    "ccy": "USD",
@@ -1566,6 +1717,7 @@
      "gross_profit": 11788000000.0,
      "cost_of_revenue": 6729000000.0,
      "op_income": 5626000000.0,
+     "eps_diluted": 1.14,
      "capex": 502000000.0
     },
     {
@@ -1574,6 +1726,7 @@
      "gross_profit": 11063000000.0,
      "cost_of_revenue": 6189000000.0,
      "op_income": 4775000000.0,
+     "eps_diluted": 0.97,
      "capex": 390000000.0
     },
     {
@@ -1582,6 +1735,7 @@
      "gross_profit": 10080000000.0,
      "cost_of_revenue": 5761000000.0,
      "op_income": 3959000000.0,
+     "eps_diluted": 0.85,
      "capex": 414000000.0
     },
     {
@@ -1590,6 +1744,7 @@
      "gross_profit": 9972000000.0,
      "cost_of_revenue": 5377000000.0,
      "op_income": 3817000000.0,
+     "eps_diluted": 0.8,
      "capex": 283000000.0
     },
     {
@@ -1598,10 +1753,11 @@
      "gross_profit": 9745000000.0,
      "cost_of_revenue": 5138000000.0,
      "op_income": 3510000000.0,
+     "eps_diluted": 0.72,
      "capex": 323000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "CVS": {
    "ccy": "USD",
@@ -1612,6 +1768,7 @@
      "gross_profit": 14898000000.0,
      "cost_of_revenue": 93501000000.0,
      "op_income": 3566000000.0,
+     "eps_diluted": 1.68,
      "capex": 817000000.0
     },
     {
@@ -1620,6 +1777,7 @@
      "gross_profit": 15749000000.0,
      "cost_of_revenue": 90347000000.0,
      "op_income": 4703000000.0,
+     "eps_diluted": 2.31,
      "capex": 691000000.0
     },
     {
@@ -1628,6 +1786,7 @@
      "gross_profit": 15624000000.0,
      "cost_of_revenue": 84802000000.0,
      "op_income": 4680000000.0,
+     "eps_diluted": 2.3,
      "capex": 849000000.0
     },
     {
@@ -1636,6 +1795,7 @@
      "gross_profit": 13567000000.0,
      "cost_of_revenue": 92126000000.0,
      "op_income": 2112000000.0,
+     "eps_diluted": 2.3,
      "capex": 784000000.0
     },
     {
@@ -1644,10 +1804,11 @@
      "gross_profit": 13806000000.0,
      "cost_of_revenue": 89065000000.0,
      "op_income": 2518000000.0,
+     "eps_diluted": -3.13,
      "capex": 698000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "CVX": {
    "ccy": "USD",
@@ -1658,6 +1819,7 @@
      "gross_profit": 22431000000.0,
      "cost_of_revenue": 42806000000.0,
      "op_income": 11385000000.0,
+     "eps_diluted": 5.06,
      "capex": 4011000000.0
     },
     {
@@ -1666,6 +1828,7 @@
      "gross_profit": 24510000000.0,
      "cost_of_revenue": 42689000000.0,
      "op_income": 14276000000.0,
+     "eps_diluted": 6.11,
      "capex": 4538000000.0
     },
     {
@@ -1674,6 +1837,7 @@
      "gross_profit": 13483000000.0,
      "cost_of_revenue": 34073000000.0,
      "op_income": 3222000000.0,
+     "eps_diluted": 1.11,
      "capex": 4063000000.0
     },
     {
@@ -1682,6 +1846,7 @@
      "gross_profit": 14555000000.0,
      "cost_of_revenue": 31232000000.0,
      "op_income": 4023000000.0,
+     "eps_diluted": 1.39,
      "capex": 5264000000.0
     },
     {
@@ -1690,66 +1855,74 @@
      "gross_profit": 14990000000.0,
      "cost_of_revenue": 33179000000.0,
      "op_income": 4297000000.0,
+     "eps_diluted": 1.82,
      "capex": 4444000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "DE": {
    "ccy": "USD",
    "q": [
     {
+     "end": "2026-10-31",
+     "revenue": 12115000000.0,
+     "eps_diluted": 3.89
+    },
+    {
      "end": "2026-07-31",
-     "revenue": 12352000000.0,
+     "revenue": 12608000000.0,
      "gross_profit": 4413000000.0,
      "cost_of_revenue": 7939000000.0,
      "op_income": 2336000000.0,
+     "eps_diluted": 5.1,
      "capex": 903000000.0
     },
     {
      "end": "2026-04-30",
-     "revenue": 13092000000.0,
+     "revenue": 13369000000.0,
      "gross_profit": 4826000000.0,
      "cost_of_revenue": 8266000000.0,
      "op_income": 2728000000.0,
+     "eps_diluted": 6.55,
      "capex": 1058000000.0
     },
     {
      "end": "2026-01-31",
-     "revenue": 9344000000.0,
+     "revenue": 9611000000.0,
      "gross_profit": 3064000000.0,
      "cost_of_revenue": 6280000000.0,
      "op_income": 1288000000.0,
+     "eps_diluted": 2.42,
      "capex": 688000000.0
     },
     {
      "end": "2025-10-31",
-     "revenue": 12094000000.0,
+     "revenue": 12394000000.0,
      "gross_profit": 3939000000.0,
      "cost_of_revenue": 8155000000.0,
      "op_income": 1895000000.0,
+     "eps_diluted": 3.93,
      "capex": 1367000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 11783000000.0,
-     "gross_profit": 4213000000.0,
-     "cost_of_revenue": 7570000000.0,
-     "op_income": 2159000000.0,
-     "capex": 1052000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "DELL": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 54937000000.0,
+     "eps_diluted": 8.82
+    },
     {
      "end": "2026-07-31",
      "revenue": 46971000000.0,
      "gross_profit": 9830000000.0,
      "cost_of_revenue": 37141000000.0,
      "op_income": 5472000000.0,
+     "eps_diluted": 6.34,
      "capex": 1239000000.0
     },
     {
@@ -1758,6 +1931,7 @@
      "gross_profit": 7782000000.0,
      "cost_of_revenue": 36060000000.0,
      "op_income": 3762000000.0,
+     "eps_diluted": 5.24,
      "capex": 963000000.0
     },
     {
@@ -1766,6 +1940,7 @@
      "gross_profit": 6730000000.0,
      "cost_of_revenue": 26649000000.0,
      "op_income": 3145000000.0,
+     "eps_diluted": 3.37,
      "capex": 721000000.0
     },
     {
@@ -1774,18 +1949,11 @@
      "gross_profit": 5593000000.0,
      "cost_of_revenue": 21412000000.0,
      "op_income": 2168000000.0,
+     "eps_diluted": 2.28,
      "capex": 669000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 29776000000.0,
-     "gross_profit": 5447000000.0,
-     "cost_of_revenue": 24329000000.0,
-     "op_income": 1901000000.0,
-     "capex": 675000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "DHR": {
    "ccy": "USD",
@@ -1796,6 +1964,7 @@
      "gross_profit": 3837000000.0,
      "cost_of_revenue": 2717000000.0,
      "op_income": 1245000000.0,
+     "eps_diluted": 1.75,
      "capex": 255000000.0
     },
     {
@@ -1804,6 +1973,7 @@
      "gross_profit": 3611000000.0,
      "cost_of_revenue": 2654000000.0,
      "op_income": 1127000000.0,
+     "eps_diluted": 1.23,
      "capex": 269000000.0
     },
     {
@@ -1812,6 +1982,7 @@
      "gross_profit": 3591000000.0,
      "cost_of_revenue": 2360000000.0,
      "op_income": 1344000000.0,
+     "eps_diluted": 1.45,
      "capex": 237000000.0
     },
     {
@@ -1820,6 +1991,7 @@
      "gross_profit": 3966000000.0,
      "cost_of_revenue": 2872000000.0,
      "op_income": 1502000000.0,
+     "eps_diluted": 1.68,
      "capex": 371000000.0
     },
     {
@@ -1828,10 +2000,11 @@
      "gross_profit": 3523000000.0,
      "cost_of_revenue": 2530000000.0,
      "op_income": 1154000000.0,
+     "eps_diluted": 1.27,
      "capex": 292000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "DIS": {
    "ccy": "USD",
@@ -1842,6 +2015,7 @@
      "gross_profit": 10193000000.0,
      "cost_of_revenue": 15754000000.0,
      "op_income": 4073000000.0,
+     "eps_diluted": 1.51,
      "capex": 1918000000.0
     },
     {
@@ -1850,6 +2024,7 @@
      "gross_profit": 10142000000.0,
      "cost_of_revenue": 15106000000.0,
      "op_income": 4760000000.0,
+     "eps_diluted": 1.51,
      "capex": 1794000000.0
     },
     {
@@ -1858,6 +2033,7 @@
      "gross_profit": 9267000000.0,
      "cost_of_revenue": 15901000000.0,
      "op_income": 3789000000.0,
+     "eps_diluted": 1.27,
      "capex": 1973000000.0
     },
     {
@@ -1866,6 +2042,7 @@
      "gross_profit": 9312000000.0,
      "cost_of_revenue": 16669000000.0,
      "op_income": 3875000000.0,
+     "eps_diluted": 1.34,
      "capex": 3013000000.0
     },
     {
@@ -1874,10 +2051,11 @@
      "gross_profit": 8446000000.0,
      "cost_of_revenue": 14018000000.0,
      "op_income": 2603000000.0,
+     "eps_diluted": 0.73,
      "capex": 1916000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "ELV": {
    "ccy": "USD",
@@ -1885,30 +2063,35 @@
     {
      "end": "2026-09-30",
      "revenue": 51429000000.0,
+     "eps_diluted": 6.27,
      "capex": 267000000.0
     },
     {
      "end": "2026-06-30",
      "revenue": 50474000000.0,
+     "eps_diluted": 6.71,
      "capex": 287000000.0
     },
     {
      "end": "2026-03-31",
      "revenue": 50181000000.0,
+     "eps_diluted": 8.0,
      "capex": 235000000.0
     },
     {
      "end": "2025-12-31",
      "revenue": 49747000000.0,
+     "eps_diluted": 2.47,
      "capex": 293000000.0
     },
     {
      "end": "2025-09-30",
      "revenue": 50711000000.0,
+     "eps_diluted": 5.32,
      "capex": 360000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "ETN": {
    "ccy": "USD",
@@ -1919,7 +2102,13 @@
      "gross_profit": 3105000000.0,
      "cost_of_revenue": 5842000000.0,
      "op_income": 1589000000.0,
+     "eps_diluted": 2.77,
      "capex": 275000000.0
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 8531000000.0,
+     "eps_diluted": 2.11
     },
     {
      "end": "2026-03-31",
@@ -1927,6 +2116,7 @@
      "gross_profit": 2652000000.0,
      "cost_of_revenue": 4799000000.0,
      "op_income": 1172000000.0,
+     "eps_diluted": 2.22,
      "capex": 193000000.0
     },
     {
@@ -1935,6 +2125,7 @@
      "gross_profit": 2598000000.0,
      "cost_of_revenue": 4457000000.0,
      "op_income": 1386000000.0,
+     "eps_diluted": 2.91,
      "capex": 392000000.0
     },
     {
@@ -1943,18 +2134,11 @@
      "gross_profit": 2675000000.0,
      "cost_of_revenue": 4313000000.0,
      "op_income": 1367000000.0,
+     "eps_diluted": 2.59,
      "capex": 178000000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 7028000000.0,
-     "gross_profit": 2597000000.0,
-     "cost_of_revenue": 4431000000.0,
-     "op_income": 1256000000.0,
-     "capex": 202000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "FN": {
    "ccy": "USD",
@@ -1965,6 +2149,7 @@
      "gross_profit": 173798000.0,
      "cost_of_revenue": 1300661000.0,
      "op_income": 147054000.0,
+     "eps_diluted": 2.86,
      "capex": 158937000.0
     },
     {
@@ -1973,6 +2158,7 @@
      "gross_profit": 158051000.0,
      "cost_of_revenue": 1157737000.0,
      "op_income": 134366000.0,
+     "eps_diluted": 3.83,
      "capex": 92368000.0
     },
     {
@@ -1981,6 +2167,7 @@
      "gross_profit": 144339000.0,
      "cost_of_revenue": 1069954000.0,
      "op_income": 120044000.0,
+     "eps_diluted": 3.45,
      "capex": 64213000.0
     },
     {
@@ -1989,6 +2176,7 @@
      "gross_profit": 137682000.0,
      "cost_of_revenue": 995206000.0,
      "op_income": 114401000.0,
+     "eps_diluted": 3.11,
      "capex": 51668000.0
     },
     {
@@ -1997,10 +2185,11 @@
      "gross_profit": 116439000.0,
      "cost_of_revenue": 861689000.0,
      "op_income": 94193000.0,
+     "eps_diluted": 2.66,
      "capex": 45435000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "GE": {
    "ccy": "USD",
@@ -2011,14 +2200,16 @@
      "gross_profit": 4002000000.0,
      "cost_of_revenue": 10116000000.0,
      "op_income": 2430000000.0,
+     "eps_diluted": 2.2,
      "capex": 336000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 13348000000.0,
+     "revenue": 13349000000.0,
      "gross_profit": 4151000000.0,
      "cost_of_revenue": 9197000000.0,
      "op_income": 2560000000.0,
+     "eps_diluted": 2.26,
      "capex": 335000000.0
     },
     {
@@ -2027,6 +2218,7 @@
      "gross_profit": 3846000000.0,
      "cost_of_revenue": 8546000000.0,
      "op_income": 2322000000.0,
+     "eps_diluted": 1.81,
      "capex": 331000000.0
     },
     {
@@ -2035,6 +2227,7 @@
      "gross_profit": 3804000000.0,
      "cost_of_revenue": 8913000000.0,
      "op_income": 2269000000.0,
+     "eps_diluted": 2.4,
      "capex": 431000000.0
     },
     {
@@ -2043,10 +2236,11 @@
      "gross_profit": 3919000000.0,
      "cost_of_revenue": 8262000000.0,
      "op_income": 2309000000.0,
+     "eps_diluted": 2.02,
      "capex": 307000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "GEV": {
    "ccy": "USD",
@@ -2057,6 +2251,7 @@
      "gross_profit": 3106000000.0,
      "cost_of_revenue": 9536000000.0,
      "op_income": 1394000000.0,
+     "eps_diluted": 4.81,
      "capex": 647000000.0
     },
     {
@@ -2065,14 +2260,16 @@
      "gross_profit": 2361000000.0,
      "cost_of_revenue": 8743000000.0,
      "op_income": 655000000.0,
+     "eps_diluted": 2.47,
      "capex": 386000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 9338000000.0,
+     "revenue": 9339000000.0,
      "gross_profit": 1781000000.0,
      "cost_of_revenue": 7557000000.0,
      "op_income": 179000000.0,
+     "eps_diluted": 17.44,
      "capex": 397000000.0
     },
     {
@@ -2081,6 +2278,7 @@
      "gross_profit": 2322000000.0,
      "cost_of_revenue": 8634000000.0,
      "op_income": 602000000.0,
+     "eps_diluted": 13.39,
      "capex": 671000000.0
     },
     {
@@ -2089,10 +2287,11 @@
      "gross_profit": 1898000000.0,
      "cost_of_revenue": 8071000000.0,
      "op_income": 367000000.0,
+     "eps_diluted": 1.64,
      "capex": 247000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "GILD": {
    "ccy": "USD",
@@ -2103,6 +2302,7 @@
      "gross_profit": 6729000000.0,
      "cost_of_revenue": 1571000000.0,
      "op_income": 3480000000.0,
+     "eps_diluted": 1.94,
      "capex": 237000000.0
     },
     {
@@ -2111,6 +2311,7 @@
      "gross_profit": 6224000000.0,
      "cost_of_revenue": 1579000000.0,
      "op_income": 2539000000.0,
+     "eps_diluted": -8.45,
      "capex": 140000000.0
     },
     {
@@ -2119,14 +2320,16 @@
      "gross_profit": 5515000000.0,
      "cost_of_revenue": 1445000000.0,
      "op_income": 2692000000.0,
+     "eps_diluted": 1.61,
      "capex": 117000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 7924000000.0,
+     "revenue": 7925000000.0,
      "gross_profit": 6300000000.0,
      "cost_of_revenue": 1624000000.0,
      "op_income": 2988000000.0,
+     "eps_diluted": 1.74,
      "capex": 205000000.0
     },
     {
@@ -2135,10 +2338,11 @@
      "gross_profit": 6200000000.0,
      "cost_of_revenue": 1569000000.0,
      "op_income": 3498000000.0,
+     "eps_diluted": 2.43,
      "capex": 147000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "GOOGL": {
    "ccy": "USD",
@@ -2149,6 +2353,7 @@
      "gross_profit": 76158000000.0,
      "cost_of_revenue": 51419000000.0,
      "op_income": 40576000000.0,
+     "eps_diluted": 2.12,
      "capex": 51355000000.0
     },
     {
@@ -2157,6 +2362,7 @@
      "gross_profit": 73853000000.0,
      "cost_of_revenue": 45943000000.0,
      "op_income": 40770000000.0,
+     "eps_diluted": 9.11,
      "capex": 44924000000.0
     },
     {
@@ -2165,6 +2371,7 @@
      "gross_profit": 68625000000.0,
      "cost_of_revenue": 41271000000.0,
      "op_income": 39696000000.0,
+     "eps_diluted": 5.11,
      "capex": 35674000000.0
     },
     {
@@ -2173,6 +2380,7 @@
      "gross_profit": 68062000000.0,
      "cost_of_revenue": 45767000000.0,
      "op_income": 35934000000.0,
+     "eps_diluted": 2.82,
      "capex": 27851000000.0
     },
     {
@@ -2181,10 +2389,11 @@
      "gross_profit": 60977000000.0,
      "cost_of_revenue": 41369000000.0,
      "op_income": 31228000000.0,
+     "eps_diluted": 2.87,
      "capex": 23953000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "GS": {
    "ccy": "USD",
@@ -2192,25 +2401,34 @@
     {
      "end": "2026-09-30",
      "revenue": 18679000000.0,
+     "eps_diluted": 17.01,
      "capex": 525000000.0
+    },
+    {
+     "end": "2026-06-30",
+     "revenue": 20338000000.0,
+     "eps_diluted": 20.97999
     },
     {
      "end": "2026-03-31",
      "revenue": 17227000000.0,
+     "eps_diluted": 17.55,
      "capex": 565000000.0
     },
     {
      "end": "2025-12-31",
      "revenue": 13454000000.0,
+     "eps_diluted": 14.01,
      "capex": 531000000.0
     },
     {
      "end": "2025-09-30",
      "revenue": 15184000000.0,
+     "eps_diluted": 12.24999,
      "capex": 558000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "HD": {
    "ccy": "USD",
@@ -2221,6 +2439,7 @@
      "gross_profit": 14220000000.0,
      "cost_of_revenue": 29178000000.0,
      "op_income": 5479000000.0,
+     "eps_diluted": 3.72,
      "capex": 955000000.0
     },
     {
@@ -2229,6 +2448,7 @@
      "gross_profit": 16115000000.0,
      "cost_of_revenue": 31746000000.0,
      "op_income": 6839000000.0,
+     "eps_diluted": 4.79,
      "capex": 880000000.0
     },
     {
@@ -2237,6 +2457,7 @@
      "gross_profit": 13781000000.0,
      "cost_of_revenue": 27984000000.0,
      "op_income": 4981000000.0,
+     "eps_diluted": 3.3,
      "capex": 844000000.0
     },
     {
@@ -2245,6 +2466,7 @@
      "gross_profit": 12466000000.0,
      "cost_of_revenue": 25732000000.0,
      "op_income": 3849000000.0,
+     "eps_diluted": 2.58,
      "capex": 1058000000.0
     },
     {
@@ -2253,46 +2475,52 @@
      "gross_profit": 13815000000.0,
      "cost_of_revenue": 27537000000.0,
      "op_income": 5353000000.0,
+     "eps_diluted": 3.62,
      "capex": 898000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "HSBC": {
    "ccy": "USD",
    "q": [
     {
+     "end": "2026-06-30",
+     "eps_diluted": 2.25
+    },
+    {
      "end": "2026-03-31",
-     "revenue": 19125000000.0
+     "revenue": 19125000000.0,
+     "eps_diluted": 2.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 17723000000.0
+     "revenue": 17723000000.0,
+     "eps_diluted": 1.35
     },
     {
      "end": "2025-09-30",
-     "revenue": 17900000000.0
+     "revenue": 17900000000.0,
+     "eps_diluted": 1.4
     },
     {
      "end": "2025-06-30",
-     "revenue": 17657000000.0
-    },
-    {
-     "end": "2025-03-31",
-     "revenue": 17740000000.0
+     "revenue": 17657000000.0,
+     "eps_diluted": 1.3
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "IBM": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 17104000000.0,
+     "revenue": 17103000000.0,
      "gross_profit": 9714000000.0,
      "cost_of_revenue": 7389000000.0,
      "op_income": 2895000000.0,
+     "eps_diluted": 2.3,
      "capex": 486000000.0
     },
     {
@@ -2301,6 +2529,7 @@
      "gross_profit": 9907000000.0,
      "cost_of_revenue": 7255000000.0,
      "op_income": 2845000000.0,
+     "eps_diluted": 2.27,
      "capex": 383000000.0
     },
     {
@@ -2309,14 +2538,16 @@
      "gross_profit": 8950000000.0,
      "cost_of_revenue": 6968000000.0,
      "op_income": 2219000000.0,
+     "eps_diluted": 1.28,
      "capex": 391000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 19687000000.0,
+     "revenue": 19686000000.0,
      "gross_profit": 11928000000.0,
      "cost_of_revenue": 7758000000.0,
      "op_income": 4849000000.0,
+     "eps_diluted": 5.88,
      "capex": 553000000.0
     },
     {
@@ -2325,10 +2556,11 @@
      "gross_profit": 9360000000.0,
      "cost_of_revenue": 6970000000.0,
      "op_income": 2792000000.0,
+     "eps_diluted": 1.84,
      "capex": 417000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "INTC": {
    "ccy": "USD",
@@ -2339,6 +2571,7 @@
      "gross_profit": 7096000000.0,
      "cost_of_revenue": 9417000000.0,
      "op_income": 2576000000.0,
+     "eps_diluted": 0.6,
      "capex": 4024000000.0
     },
     {
@@ -2347,6 +2580,7 @@
      "gross_profit": 6509000000.0,
      "cost_of_revenue": 9619000000.0,
      "op_income": 1966000000.0,
+     "eps_diluted": -2.16,
      "capex": 2556000000.0
     },
     {
@@ -2355,6 +2589,7 @@
      "gross_profit": 5347000000.0,
      "cost_of_revenue": 8230000000.0,
      "op_income": 934000000.0,
+     "eps_diluted": -0.73,
      "capex": 3636000000.0
     },
     {
@@ -2363,6 +2598,7 @@
      "gross_profit": 4943000000.0,
      "cost_of_revenue": 8731000000.0,
      "op_income": 550000000.0,
+     "eps_diluted": -0.12,
      "capex": 3488000000.0
     },
     {
@@ -2371,10 +2607,11 @@
      "gross_profit": 5218000000.0,
      "cost_of_revenue": 8435000000.0,
      "op_income": 858000000.0,
+     "eps_diluted": 0.9,
      "capex": 2425000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "INTU": {
    "ccy": "USD",
@@ -2385,6 +2622,7 @@
      "gross_profit": 3304000000.0,
      "cost_of_revenue": 1050000000.0,
      "op_income": 879000000.0,
+     "eps_diluted": 2.59,
      "capex": 75000000.0
     },
     {
@@ -2393,6 +2631,7 @@
      "gross_profit": 3401000000.0,
      "cost_of_revenue": 953000000.0,
      "op_income": 768000000.0,
+     "eps_diluted": 1.34,
      "capex": 73000000.0
     },
     {
@@ -2401,6 +2640,7 @@
      "gross_profit": 7184000000.0,
      "cost_of_revenue": 1374000000.0,
      "op_income": 4020000000.0,
+     "eps_diluted": 11.09,
      "capex": 64000000.0
     },
     {
@@ -2409,6 +2649,7 @@
      "gross_profit": 3608000000.0,
      "cost_of_revenue": 1043000000.0,
      "op_income": 855000000.0,
+     "eps_diluted": 2.48,
      "capex": 46000000.0
     },
     {
@@ -2417,10 +2658,11 @@
      "gross_profit": 3002000000.0,
      "cost_of_revenue": 883000000.0,
      "op_income": 534000000.0,
+     "eps_diluted": 1.59,
      "capex": 38000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "ISRG": {
    "ccy": "USD",
@@ -2431,6 +2673,7 @@
      "gross_profit": 2084300000.0,
      "cost_of_revenue": 964400000.0,
      "op_income": 1042600000.0,
+     "eps_diluted": 1.49,
      "capex": 113100000.0
     },
     {
@@ -2439,6 +2682,7 @@
      "gross_profit": 1960400000.0,
      "cost_of_revenue": 931900000.0,
      "op_income": 971900000.0,
+     "eps_diluted": 2.29,
      "capex": 112600000.0
     },
     {
@@ -2447,6 +2691,7 @@
      "gross_profit": 1830500000.0,
      "cost_of_revenue": 940300000.0,
      "op_income": 855300000.0,
+     "eps_diluted": 2.28,
      "capex": 103300000.0
     },
     {
@@ -2455,6 +2700,7 @@
      "gross_profit": 1904300000.0,
      "cost_of_revenue": 961900000.0,
      "op_income": 864300000.0,
+     "eps_diluted": 2.21,
      "capex": 162500000.0
     },
     {
@@ -2463,10 +2709,11 @@
      "gross_profit": 1662400000.0,
      "cost_of_revenue": 842700000.0,
      "op_income": 759700000.0,
+     "eps_diluted": 1.95,
      "capex": 105400000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "JNJ": {
    "ccy": "USD",
@@ -2477,6 +2724,7 @@
      "gross_profit": 17302000000.0,
      "cost_of_revenue": 8097000000.0,
      "op_income": 6365000000.0,
+     "eps_diluted": 0.09,
      "capex": 2357000000.0
     },
     {
@@ -2485,6 +2733,7 @@
      "gross_profit": 17259000000.0,
      "cost_of_revenue": 8051000000.0,
      "op_income": 7174000000.0,
+     "eps_diluted": 2.27,
      "capex": 1321000000.0
     },
     {
@@ -2493,6 +2742,7 @@
      "gross_profit": 15956000000.0,
      "cost_of_revenue": 8106000000.0,
      "op_income": 6395000000.0,
+     "eps_diluted": 2.14,
      "capex": 1049000000.0
     },
     {
@@ -2501,6 +2751,7 @@
      "gross_profit": 16596000000.0,
      "cost_of_revenue": 7968000000.0,
      "op_income": 5591000000.0,
+     "eps_diluted": 2.09,
      "capex": 1837000000.0
     },
     {
@@ -2509,82 +2760,93 @@
      "gross_profit": 16690000000.0,
      "cost_of_revenue": 7303000000.0,
      "op_income": 7096000000.0,
+     "eps_diluted": 2.12,
      "capex": 1173000000.0
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "JPM": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 50172000000.0
+     "revenue": 50172000000.0,
+     "eps_diluted": 5.57
     },
     {
      "end": "2026-06-30",
-     "revenue": 52852000000.0
+     "revenue": 57347000000.0,
+     "eps_diluted": 7.7
     },
     {
      "end": "2026-03-31",
-     "revenue": 49833000000.0
+     "revenue": 49836000000.0,
+     "eps_diluted": 5.94
     },
     {
      "end": "2025-12-31",
-     "revenue": 45796000000.0
+     "revenue": 45798000000.0,
+     "eps_diluted": 4.63
     },
     {
      "end": "2025-09-30",
-     "revenue": 46430000000.0
+     "revenue": 46427000000.0,
+     "eps_diluted": 5.07
     }
    ],
-   "at": "2026-12-20T20:35+09:00"
+   "at": "2026-12-21T19:50+09:00"
   },
   "KKR": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 4503357000.0,
+     "revenue": 4563679000.0,
      "gross_profit": 1555936000.0,
      "cost_of_revenue": 2947421000.0,
      "op_income": 862758000.0,
+     "eps_diluted": 1.19,
      "capex": 39380000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 5657340000.0,
+     "revenue": 5725891000.0,
      "gross_profit": 1068938000.0,
      "cost_of_revenue": 4588402000.0,
      "op_income": 325714000.0,
+     "eps_diluted": 0.7,
      "capex": 48574000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 4252726000.0,
+     "revenue": 4317983000.0,
      "gross_profit": 1178096000.0,
      "cost_of_revenue": 3074630000.0,
      "op_income": 456472000.0,
+     "eps_diluted": 0.38,
      "capex": 27424000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 5685044000.0,
+     "revenue": 5739306000.0,
      "gross_profit": 1140954000.0,
      "cost_of_revenue": 4544090000.0,
      "op_income": 356903000.0,
+     "eps_diluted": 1.16,
      "capex": 33836000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 5464926000.0,
+     "revenue": 5525975000.0,
      "gross_profit": 1347620000.0,
      "cost_of_revenue": 4117306000.0,
      "op_income": 512719000.0,
+     "eps_diluted": 0.9,
      "capex": 38722000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "KLAC": {
    "ccy": "USD",
@@ -2595,6 +2857,7 @@
      "gross_profit": 2558224000.0,
      "cost_of_revenue": 1577791000.0,
      "op_income": 1861670000.0,
+     "eps_diluted": 1.18,
      "capex": 194756000.0
     },
     {
@@ -2603,6 +2866,7 @@
      "gross_profit": 2244448000.0,
      "cost_of_revenue": 1413108000.0,
      "op_income": 1553948000.0,
+     "eps_diluted": 1.04,
      "capex": 89288000.0
     },
     {
@@ -2611,6 +2875,7 @@
      "gross_profit": 2087406000.0,
      "cost_of_revenue": 1327672000.0,
      "op_income": 1407509000.0,
+     "eps_diluted": 0.912,
      "capex": 85187000.0
     },
     {
@@ -2619,6 +2884,7 @@
      "gross_profit": 2025936000.0,
      "cost_of_revenue": 1271210000.0,
      "op_income": 1362146000.0,
+     "eps_diluted": 0.868,
      "capex": 105576000.0
     },
     {
@@ -2627,10 +2893,11 @@
      "gross_profit": 1966626000.0,
      "cost_of_revenue": 1243070000.0,
      "op_income": 1337177000.0,
+     "eps_diluted": 0.85,
      "capex": 95894000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "KO": {
    "ccy": "USD",
@@ -2641,6 +2908,7 @@
      "gross_profit": 8450000000.0,
      "cost_of_revenue": 4930000000.0,
      "op_income": 4465000000.0,
+     "eps_diluted": 0.93,
      "capex": 379000000.0
     },
     {
@@ -2649,6 +2917,7 @@
      "gross_profit": 8415000000.0,
      "cost_of_revenue": 4965000000.0,
      "op_income": 4695000000.0,
+     "eps_diluted": 1.03,
      "capex": 418000000.0
     },
     {
@@ -2657,6 +2926,7 @@
      "gross_profit": 7852000000.0,
      "cost_of_revenue": 4620000000.0,
      "op_income": 4372000000.0,
+     "eps_diluted": 0.91,
      "capex": 266000000.0
     },
     {
@@ -2665,6 +2935,7 @@
      "gross_profit": 7099000000.0,
      "cost_of_revenue": 4723000000.0,
      "op_income": 2862000000.0,
+     "eps_diluted": 0.53,
      "capex": 882000000.0
     },
     {
@@ -2673,10 +2944,11 @@
      "gross_profit": 7658000000.0,
      "cost_of_revenue": 4797000000.0,
      "op_income": 4012000000.0,
+     "eps_diluted": 0.86,
      "capex": 479000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "LIN": {
    "ccy": "USD",
@@ -2687,6 +2959,7 @@
      "gross_profit": 4442000000.0,
      "cost_of_revenue": 4962000000.0,
      "op_income": 2548000000.0,
+     "eps_diluted": 3.66,
      "capex": 1392000000.0
     },
     {
@@ -2695,6 +2968,7 @@
      "gross_profit": 4428000000.0,
      "cost_of_revenue": 4861000000.0,
      "op_income": 2537000000.0,
+     "eps_diluted": 4.15,
      "capex": 1438000000.0
     },
     {
@@ -2703,6 +2977,7 @@
      "gross_profit": 4258000000.0,
      "cost_of_revenue": 4523000000.0,
      "op_income": 2376000000.0,
+     "eps_diluted": 3.98,
      "capex": 1342000000.0
     },
     {
@@ -2711,6 +2986,7 @@
      "gross_profit": 4217000000.0,
      "cost_of_revenue": 4547000000.0,
      "op_income": 2352000000.0,
+     "eps_diluted": 3.26,
      "capex": 1458000000.0
     },
     {
@@ -2719,10 +2995,11 @@
      "gross_profit": 4236000000.0,
      "cost_of_revenue": 4379000000.0,
      "op_income": 2342000000.0,
+     "eps_diluted": 4.09,
      "capex": 1276000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "LITE": {
    "ccy": "USD",
@@ -2733,6 +3010,7 @@
      "gross_profit": 644000000.0,
      "cost_of_revenue": 618600000.0,
      "op_income": 352900000.0,
+     "eps_diluted": 3.54,
      "capex": 229800000.0
     },
     {
@@ -2741,6 +3019,7 @@
      "gross_profit": 477300000.0,
      "cost_of_revenue": 529000000.0,
      "op_income": 281700000.0,
+     "eps_diluted": -84.65,
      "capex": 166800000.0
     },
     {
@@ -2749,6 +3028,7 @@
      "gross_profit": 357000000.0,
      "cost_of_revenue": 451400000.0,
      "op_income": 175600000.0,
+     "eps_diluted": 1.5,
      "capex": 124700000.0
     },
     {
@@ -2757,6 +3037,7 @@
      "gross_profit": 240100000.0,
      "cost_of_revenue": 425400000.0,
      "op_income": 63900000.0,
+     "eps_diluted": 0.89,
      "capex": 83600000.0
     },
     {
@@ -2765,10 +3046,11 @@
      "gross_profit": 181500000.0,
      "cost_of_revenue": 352300000.0,
      "op_income": 15000000.0,
+     "eps_diluted": 0.05,
      "capex": 76200000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "LLY": {
    "ccy": "USD",
@@ -2779,6 +3061,7 @@
      "gross_profit": 20464000000.0,
      "cost_of_revenue": 3933000000.0,
      "op_income": 13092000000.0,
+     "eps_diluted": 7.22,
      "capex": 7240000000.0
     },
     {
@@ -2787,6 +3070,7 @@
      "gross_profit": 19706000000.0,
      "cost_of_revenue": 3268000000.0,
      "op_income": 12457000000.0,
+     "eps_diluted": 7.94,
      "capex": 6215000000.0
     },
     {
@@ -2795,6 +3079,7 @@
      "gross_profit": 16222000000.0,
      "cost_of_revenue": 3577000000.0,
      "op_income": 9778000000.0,
+     "eps_diluted": 8.26,
      "capex": 2530000000.0
     },
     {
@@ -2803,6 +3088,7 @@
      "gross_profit": 15920300000.0,
      "cost_of_revenue": 3371700000.0,
      "op_income": 8987400000.0,
+     "eps_diluted": 7.39,
      "capex": 2970400000.0
     },
     {
@@ -2811,10 +3097,11 @@
      "gross_profit": 14593000000.0,
      "cost_of_revenue": 3008000000.0,
      "op_income": 8386000000.0,
+     "eps_diluted": 6.21,
      "capex": 2807000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "LRCX": {
    "ccy": "USD",
@@ -2825,6 +3112,7 @@
      "gross_profit": 4298853000.0,
      "cost_of_revenue": 3920565000.0,
      "op_income": 3283727000.0,
+     "eps_diluted": 2.19,
      "capex": 257697000.0
     },
     {
@@ -2833,6 +3121,7 @@
      "gross_profit": 3478740000.0,
      "cost_of_revenue": 3243498000.0,
      "op_income": 2513488000.0,
+     "eps_diluted": 1.81,
      "capex": 188801000.0
     },
     {
@@ -2841,6 +3130,7 @@
      "gross_profit": 2910527000.0,
      "cost_of_revenue": 2930961000.0,
      "op_income": 2047016000.0,
+     "eps_diluted": 1.45,
      "capex": 331604000.0
     },
     {
@@ -2849,6 +3139,7 @@
      "gross_profit": 2651162000.0,
      "cost_of_revenue": 2693629000.0,
      "op_income": 1810203000.0,
+     "eps_diluted": 1.26,
      "capex": 260879000.0
     },
     {
@@ -2857,10 +3148,11 @@
      "gross_profit": 2684879000.0,
      "cost_of_revenue": 2639294000.0,
      "op_income": 1829088000.0,
+     "eps_diluted": 1.24,
      "capex": 185121000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MA": {
    "ccy": "USD",
@@ -2871,6 +3163,7 @@
      "gross_profit": 7779000000.0,
      "cost_of_revenue": 2028000000.0,
      "op_income": 5978000000.0,
+     "eps_diluted": 5.28,
      "capex": 328000000.0
     },
     {
@@ -2879,6 +3172,7 @@
      "gross_profit": 7330000000.0,
      "cost_of_revenue": 1947000000.0,
      "op_income": 5728000000.0,
+     "eps_diluted": 4.97,
      "capex": 478000000.0
     },
     {
@@ -2887,6 +3181,7 @@
      "gross_profit": 6361000000.0,
      "cost_of_revenue": 2037000000.0,
      "op_income": 4965000000.0,
+     "eps_diluted": 4.35,
      "capex": 335000000.0
     },
     {
@@ -2895,6 +3190,7 @@
      "gross_profit": 6988000000.0,
      "cost_of_revenue": 1818000000.0,
      "op_income": 5129000000.0,
+     "eps_diluted": 4.52,
      "capex": 290000000.0
     },
     {
@@ -2903,66 +3199,78 @@
      "gross_profit": 6709000000.0,
      "cost_of_revenue": 1893000000.0,
      "op_income": 5170000000.0,
+     "eps_diluted": 4.34,
      "capex": 359000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MCD": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 6967000000.0,
+     "revenue": 7157000000.0,
      "gross_profit": 4214000000.0,
      "cost_of_revenue": 2942000000.0,
      "op_income": 3455000000.0,
+     "eps_diluted": 3.51,
      "capex": 884000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 6918000000.0,
+     "revenue": 7099000000.0,
      "gross_profit": 4119000000.0,
      "cost_of_revenue": 2981000000.0,
      "op_income": 3302000000.0,
+     "eps_diluted": 3.32,
      "capex": 831000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 6324000000.0,
+     "revenue": 6517000000.0,
      "gross_profit": 3643000000.0,
      "cost_of_revenue": 2874000000.0,
      "op_income": 2884000000.0,
+     "eps_diluted": 2.78,
      "capex": 682000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 6846000000.0,
+     "revenue": 7009000000.0,
      "gross_profit": 4030000000.0,
      "cost_of_revenue": 2978000000.0,
      "op_income": 3157000000.0,
+     "eps_diluted": 3.03,
      "capex": 1059000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 6926000000.0,
+     "revenue": 7078000000.0,
      "gross_profit": 4104000000.0,
      "cost_of_revenue": 2973000000.0,
      "op_income": 3319000000.0,
+     "eps_diluted": 3.18,
      "capex": 1011000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MDB": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 781702000.0,
+     "eps_diluted": 0.74
+    },
     {
      "end": "2026-07-31",
      "revenue": 771773000.0,
      "gross_profit": 569765000.0,
      "cost_of_revenue": 202008000.0,
      "op_income": 28400000.0,
+     "eps_diluted": 0.5,
      "capex": 2472000.0
     },
     {
@@ -2971,6 +3279,7 @@
      "gross_profit": 496175000.0,
      "cost_of_revenue": 191441000.0,
      "op_income": -24804000.0,
+     "eps_diluted": 0.05,
      "capex": 2319000.0
     },
     {
@@ -2979,6 +3288,7 @@
      "gross_profit": 507660000.0,
      "cost_of_revenue": 187412000.0,
      "op_income": 304000.0,
+     "eps_diluted": 0.18,
      "capex": 1134000.0
     },
     {
@@ -2987,28 +3297,27 @@
      "gross_profit": 449132000.0,
      "cost_of_revenue": 179177000.0,
      "op_income": -18424000.0,
+     "eps_diluted": -0.02,
      "capex": 1678000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 591402000.0,
-     "gross_profit": 419974000.0,
-     "cost_of_revenue": 171428000.0,
-     "op_income": -65294000.0,
-     "capex": 537000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MDT": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 9364000000.0,
+     "eps_diluted": 2.2
+    },
     {
      "end": "2026-07-31",
      "revenue": 9756000000.0,
      "gross_profit": 6340000000.0,
      "cost_of_revenue": 3416000000.0,
      "op_income": 1836000000.0,
+     "eps_diluted": 1.14,
      "capex": 503000000.0
     },
     {
@@ -3017,6 +3326,7 @@
      "gross_profit": 6409000000.0,
      "cost_of_revenue": 3398000000.0,
      "op_income": 2013000000.0,
+     "eps_diluted": 0.96,
      "capex": 488000000.0
     },
     {
@@ -3025,6 +3335,7 @@
      "gross_profit": 5756000000.0,
      "cost_of_revenue": 3261000000.0,
      "op_income": 1602000000.0,
+     "eps_diluted": 0.89,
      "capex": 444000000.0
     },
     {
@@ -3033,64 +3344,62 @@
      "gross_profit": 5900000000.0,
      "cost_of_revenue": 3061000000.0,
      "op_income": 1696000000.0,
+     "eps_diluted": 1.07,
      "capex": 468000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 8578000000.0,
-     "gross_profit": 5577000000.0,
-     "cost_of_revenue": 3001000000.0,
-     "op_income": 1516000000.0,
-     "capex": 504000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "META": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 63504000000.0,
+     "revenue": 64601000000.0,
      "gross_profit": 51232000000.0,
      "cost_of_revenue": 13369000000.0,
      "op_income": 12988000000.0,
+     "eps_diluted": 3.830008,
      "capex": 33942000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 59794000000.0,
+     "revenue": 60801000000.0,
      "gross_profit": 49471000000.0,
      "cost_of_revenue": 11330000000.0,
      "op_income": 18775000000.0,
+     "eps_diluted": 6.179992,
      "capex": 30116000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 55426000000.0,
+     "revenue": 56311000000.0,
      "gross_profit": 46093000000.0,
      "cost_of_revenue": 10218000000.0,
      "op_income": 22872000000.0,
+     "eps_diluted": 10.439996,
      "capex": 18997000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 59093000000.0,
+     "revenue": 59893000000.0,
      "gross_profit": 48987000000.0,
      "cost_of_revenue": 10906000000.0,
      "op_income": 24745000000.0,
+     "eps_diluted": 8.880004,
      "capex": 21383000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 50552000000.0,
+     "revenue": 51242000000.0,
      "gross_profit": 42036000000.0,
      "cost_of_revenue": 9206000000.0,
      "op_income": 20535000000.0,
+     "eps_diluted": 1.05,
      "capex": 18829000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MRK": {
    "ccy": "USD",
@@ -3101,6 +3410,7 @@
      "gross_profit": 13193000000.0,
      "cost_of_revenue": 4892000000.0,
      "op_income": 5770000000.0,
+     "eps_diluted": 2.04,
      "capex": 1040000000.0
     },
     {
@@ -3109,6 +3419,7 @@
      "gross_profit": 12212000000.0,
      "cost_of_revenue": 4395000000.0,
      "op_income": -433000000.0,
+     "eps_diluted": -0.54,
      "capex": 893000000.0
     },
     {
@@ -3117,6 +3428,7 @@
      "gross_profit": 12091000000.0,
      "cost_of_revenue": 4195000000.0,
      "op_income": -3201000000.0,
+     "eps_diluted": -1.72,
      "capex": 991000000.0
     },
     {
@@ -3125,6 +3437,7 @@
      "gross_profit": 10849000000.0,
      "cost_of_revenue": 5551000000.0,
      "op_income": 4065000000.0,
+     "eps_diluted": 1.19,
      "capex": 1033000000.0
     },
     {
@@ -3133,20 +3446,27 @@
      "gross_profit": 13421000000.0,
      "cost_of_revenue": 3855000000.0,
      "op_income": 6554000000.0,
+     "eps_diluted": 2.32,
      "capex": 987000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MRVL": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 3155200000.0,
+     "eps_diluted": 0.75
+    },
     {
      "end": "2026-07-31",
      "revenue": 2739300000.0,
      "gross_profit": 1455600000.0,
      "cost_of_revenue": 1283700000.0,
      "op_income": 456900000.0,
+     "eps_diluted": 0.33,
      "capex": 131200000.0
     },
     {
@@ -3155,6 +3475,7 @@
      "gross_profit": 1260800000.0,
      "cost_of_revenue": 1157000000.0,
      "op_income": 350100000.0,
+     "eps_diluted": 0.04,
      "capex": 156200000.0
     },
     {
@@ -3163,6 +3484,7 @@
      "gross_profit": 1147900000.0,
      "cost_of_revenue": 1070800000.0,
      "op_income": 413900000.0,
+     "eps_diluted": 0.46,
      "capex": 115400000.0
     },
     {
@@ -3171,49 +3493,47 @@
      "gross_profit": 1069800000.0,
      "cost_of_revenue": 1004700000.0,
      "op_income": 367400000.0,
+     "eps_diluted": 2.2,
      "capex": 74700000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 2006100000.0,
-     "gross_profit": 1010600000.0,
-     "cost_of_revenue": 995500000.0,
-     "op_income": 298800000.0,
-     "capex": 48600000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MS": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 18871000000.0,
+     "revenue": 20338000000.0,
+     "eps_diluted": 3.03,
      "capex": 945000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 19884000000.0,
+     "revenue": 21348000000.0,
+     "eps_diluted": 3.46,
      "capex": 819000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 19324000000.0,
+     "revenue": 20580000000.0,
+     "eps_diluted": 3.43,
      "capex": 754000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 16762000000.0,
+     "revenue": 17890000000.0,
+     "eps_diluted": 2.68,
      "capex": 709000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 17083000000.0,
+     "revenue": 18224000000.0,
+     "eps_diluted": 2.8,
      "capex": 713000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MSFT": {
    "ccy": "USD",
@@ -3224,6 +3544,7 @@
      "gross_profit": 62559000000.0,
      "cost_of_revenue": 29720000000.0,
      "op_income": 45915000000.0,
+     "eps_diluted": 4.92,
      "capex": 39367000000.0
     },
     {
@@ -3232,6 +3553,7 @@
      "gross_profit": 60482000000.0,
      "cost_of_revenue": 29525000000.0,
      "op_income": 40603000000.0,
+     "eps_diluted": 4.81,
      "capex": 35802000000.0
     },
     {
@@ -3240,6 +3562,7 @@
      "gross_profit": 56058000000.0,
      "cost_of_revenue": 26828000000.0,
      "op_income": 38398000000.0,
+     "eps_diluted": 4.27,
      "capex": 30876000000.0
     },
     {
@@ -3248,6 +3571,7 @@
      "gross_profit": 55295000000.0,
      "cost_of_revenue": 25978000000.0,
      "op_income": 38275000000.0,
+     "eps_diluted": 5.16,
      "capex": 29876000000.0
     },
     {
@@ -3256,20 +3580,27 @@
      "gross_profit": 53630000000.0,
      "cost_of_revenue": 24043000000.0,
      "op_income": 37961000000.0,
+     "eps_diluted": 3.72,
      "capex": 19394000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MU": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-11-30",
+     "revenue": 63613000000.0,
+     "eps_diluted": 41.19
+    },
     {
      "end": "2026-08-31",
      "revenue": 54229000000.0,
      "gross_profit": 47047000000.0,
      "cost_of_revenue": 7182000000.0,
      "op_income": 43751000000.0,
+     "eps_diluted": 32.87,
      "capex": 11110000000.0
     },
     {
@@ -3278,6 +3609,7 @@
      "gross_profit": 35056000000.0,
      "cost_of_revenue": 6400000000.0,
      "op_income": 33318000000.0,
+     "eps_diluted": 24.67,
      "capex": 7826000000.0
     },
     {
@@ -3286,6 +3618,7 @@
      "gross_profit": 17755000000.0,
      "cost_of_revenue": 6105000000.0,
      "op_income": 16135000000.0,
+     "eps_diluted": 12.07,
      "capex": 6387000000.0
     },
     {
@@ -3294,44 +3627,42 @@
      "gross_profit": 7646000000.0,
      "cost_of_revenue": 5997000000.0,
      "op_income": 6136000000.0,
+     "eps_diluted": 4.6,
      "capex": 5389000000.0
-    },
-    {
-     "end": "2025-08-31",
-     "revenue": 11315000000.0,
-     "gross_profit": 5054000000.0,
-     "cost_of_revenue": 6261000000.0,
-     "op_income": 3693000000.0,
-     "capex": 5658000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "MUFG": {
    "ccy": "JPY",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 2302708000000.0
+     "revenue": 2302708000000.0,
+     "eps_diluted": 72.81
     },
     {
      "end": "2026-06-30",
-     "revenue": 2067065000000.0
+     "revenue": 2067065000000.0,
+     "eps_diluted": 71.59
     },
     {
      "end": "2026-03-31",
-     "revenue": 2047250000000.0
+     "revenue": 2047250000000.0,
+     "eps_diluted": 54.02
     },
     {
      "end": "2025-12-31",
-     "revenue": 1899238000000.0
+     "revenue": 1899238000000.0,
+     "eps_diluted": 45.54
     },
     {
      "end": "2025-09-30",
-     "revenue": 1849453000000.0
+     "revenue": 1849453000000.0,
+     "eps_diluted": 65.32
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NBIS": {
    "ccy": "USD",
@@ -3342,6 +3673,7 @@
      "gross_profit": 761100000.0,
      "cost_of_revenue": 219700000.0,
      "op_income": 50400000.0,
+     "eps_diluted": -0.13,
      "capex": 7300400000.0
     },
     {
@@ -3350,6 +3682,7 @@
      "gross_profit": 448700000.0,
      "cost_of_revenue": 133600000.0,
      "op_income": -175900000.0,
+     "eps_diluted": -0.68,
      "capex": 5657400000.0
     },
     {
@@ -3358,6 +3691,7 @@
      "gross_profit": 295200000.0,
      "cost_of_revenue": 103800000.0,
      "op_income": -128000000.0,
+     "eps_diluted": 2.11,
      "capex": 2472900000.0
     },
     {
@@ -3366,6 +3700,7 @@
      "gross_profit": 159200000.0,
      "cost_of_revenue": 68500000.0,
      "op_income": -250000000.0,
+     "eps_diluted": -1.11,
      "capex": 2056000000.0
     },
     {
@@ -3374,10 +3709,11 @@
      "gross_profit": 103200000.0,
      "cost_of_revenue": 42900000.0,
      "op_income": -130200000.0,
+     "eps_diluted": -0.5,
      "capex": 955500000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NEE": {
    "ccy": "USD",
@@ -3388,6 +3724,7 @@
      "gross_profit": 4963000000.0,
      "cost_of_revenue": 3127000000.0,
      "op_income": 2599000000.0,
+     "eps_diluted": 2.28,
      "capex": 2459000000.0
     },
     {
@@ -3396,6 +3733,7 @@
      "gross_profit": 4701000000.0,
      "cost_of_revenue": 2833000000.0,
      "op_income": 2277000000.0,
+     "eps_diluted": 1.5,
      "capex": 2857000000.0
     },
     {
@@ -3404,6 +3742,7 @@
      "gross_profit": 3950000000.0,
      "cost_of_revenue": 2751000000.0,
      "op_income": 1951000000.0,
+     "eps_diluted": 1.04,
      "capex": 3194000000.0
     },
     {
@@ -3412,6 +3751,7 @@
      "gross_profit": 3731000000.0,
      "cost_of_revenue": 2769000000.0,
      "op_income": 1523000000.0,
+     "eps_diluted": 0.73,
      "capex": 2222000000.0
     },
     {
@@ -3420,10 +3760,11 @@
      "gross_profit": 5133000000.0,
      "cost_of_revenue": 2833000000.0,
      "op_income": 2384000000.0,
+     "eps_diluted": 1.18,
      "capex": 2482000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NFLX": {
    "ccy": "USD",
@@ -3434,6 +3775,7 @@
      "gross_profit": 6795160000.0,
      "cost_of_revenue": 6079016000.0,
      "op_income": 4458600000.0,
+     "eps_diluted": 0.87,
      "capex": 278766000.0
     },
     {
@@ -3442,6 +3784,7 @@
      "gross_profit": 6522973000.0,
      "cost_of_revenue": 6036965000.0,
      "op_income": 4192610000.0,
+     "eps_diluted": 0.8,
      "capex": 218644000.0
     },
     {
@@ -3450,6 +3793,7 @@
      "gross_profit": 6361519000.0,
      "cost_of_revenue": 5888238000.0,
      "op_income": 3956997000.0,
+     "eps_diluted": 1.23,
      "capex": 196130000.0
     },
     {
@@ -3458,6 +3802,7 @@
      "gross_profit": 5528141000.0,
      "cost_of_revenue": 6522621000.0,
      "op_income": 2956663000.0,
+     "eps_diluted": 0.56,
      "capex": 239335000.0
     },
     {
@@ -3466,10 +3811,11 @@
      "gross_profit": 5346057000.0,
      "cost_of_revenue": 6164250000.0,
      "op_income": 3248247000.0,
+     "eps_diluted": 0.59,
      "capex": 164719000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NOW": {
    "ccy": "USD",
@@ -3480,6 +3826,7 @@
      "gross_profit": 2895000000.0,
      "cost_of_revenue": 1211000000.0,
      "op_income": 385000000.0,
+     "eps_diluted": 0.27,
      "capex": 91000000.0
     },
     {
@@ -3488,6 +3835,7 @@
      "gross_profit": 2818000000.0,
      "cost_of_revenue": 1169000000.0,
      "op_income": 162000000.0,
+     "eps_diluted": 0.29,
      "capex": 114000000.0
     },
     {
@@ -3496,6 +3844,7 @@
      "gross_profit": 2830000000.0,
      "cost_of_revenue": 940000000.0,
      "op_income": 503000000.0,
+     "eps_diluted": 0.45,
      "capex": 141000000.0
     },
     {
@@ -3504,6 +3853,7 @@
      "gross_profit": 2734000000.0,
      "cost_of_revenue": 834000000.0,
      "op_income": 443000000.0,
+     "eps_diluted": 0.38,
      "capex": 238000000.0
     },
     {
@@ -3512,20 +3862,27 @@
      "gross_profit": 2633000000.0,
      "cost_of_revenue": 774000000.0,
      "op_income": 572000000.0,
+     "eps_diluted": 0.48,
      "capex": 244000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NTAP": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 2300000000.0,
+     "eps_diluted": 2.27
+    },
     {
      "end": "2026-07-31",
      "revenue": 2025000000.0,
      "gross_profit": 1419000000.0,
      "cost_of_revenue": 606000000.0,
      "op_income": 540000000.0,
+     "eps_diluted": 1.88,
      "capex": 102000000.0
     },
     {
@@ -3534,6 +3891,7 @@
      "gross_profit": 1365000000.0,
      "cost_of_revenue": 583000000.0,
      "op_income": 531000000.0,
+     "eps_diluted": 2.03,
      "capex": 50000000.0
     },
     {
@@ -3542,6 +3900,7 @@
      "gross_profit": 1209000000.0,
      "cost_of_revenue": 504000000.0,
      "op_income": 431000000.0,
+     "eps_diluted": 1.67,
      "capex": 46000000.0
     },
     {
@@ -3550,28 +3909,27 @@
      "gross_profit": 1227000000.0,
      "cost_of_revenue": 478000000.0,
      "op_income": 422000000.0,
+     "eps_diluted": 1.51,
      "capex": 49000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 1559000000.0,
-     "gross_profit": 1098000000.0,
-     "cost_of_revenue": 461000000.0,
-     "op_income": 311000000.0,
-     "capex": 53000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NVDA": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 115844000000.0,
+     "eps_diluted": 2.7
+    },
     {
      "end": "2026-07-31",
      "revenue": 96221000000.0,
      "gross_profit": 72142000000.0,
      "cost_of_revenue": 24079000000.0,
      "op_income": 63734000000.0,
+     "eps_diluted": 2.46,
      "capex": 2677000000.0
     },
     {
@@ -3580,6 +3938,7 @@
      "gross_profit": 61157000000.0,
      "cost_of_revenue": 20458000000.0,
      "op_income": 53536000000.0,
+     "eps_diluted": 2.39,
      "capex": 1757000000.0
     },
     {
@@ -3588,6 +3947,7 @@
      "gross_profit": 51093000000.0,
      "cost_of_revenue": 17034000000.0,
      "op_income": 44299000000.0,
+     "eps_diluted": 1.76,
      "capex": 1284000000.0
     },
     {
@@ -3596,18 +3956,11 @@
      "gross_profit": 41849000000.0,
      "cost_of_revenue": 15157000000.0,
      "op_income": 36010000000.0,
+     "eps_diluted": 1.3,
      "capex": 1636000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 46743000000.0,
-     "gross_profit": 33853000000.0,
-     "cost_of_revenue": 12890000000.0,
-     "op_income": 28440000000.0,
-     "capex": 1895000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:51+09:00"
   },
   "NVO": {
    "ccy": "DKK",
@@ -3618,6 +3971,7 @@
      "gross_profit": 60958000000.0,
      "cost_of_revenue": 18237000000.0,
      "op_income": 23011000000.0,
+     "eps_diluted": 3.79,
      "capex": 13679000000.0
     },
     {
@@ -3626,6 +3980,7 @@
      "gross_profit": 61388000000.0,
      "cost_of_revenue": 17100000000.0,
      "op_income": 27061000000.0,
+     "eps_diluted": 4.74,
      "capex": 12801000000.0
     },
     {
@@ -3634,6 +3989,7 @@
      "gross_profit": 83225000000.0,
      "cost_of_revenue": 13598000000.0,
      "op_income": 59618000000.0,
+     "eps_diluted": 10.91,
      "capex": 12039000000.0
     },
     {
@@ -3642,6 +3998,7 @@
      "gross_profit": 63996000000.0,
      "cost_of_revenue": 15148000000.0,
      "op_income": 31736000000.0,
+     "eps_diluted": 6.04,
      "capex": 43837000000.0
     },
     {
@@ -3650,10 +4007,11 @@
      "gross_profit": 57072000000.0,
      "cost_of_revenue": 17904000000.0,
      "op_income": 23682000000.0,
+     "eps_diluted": 4.5,
      "capex": 15415000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "NVS": {
    "ccy": "USD",
@@ -3664,6 +4022,7 @@
      "gross_profit": 11421000000.0,
      "cost_of_revenue": 3608000000.0,
      "op_income": 1843000000.0,
+     "eps_diluted": 0.63,
      "capex": 742000000.0
     },
     {
@@ -3672,6 +4031,7 @@
      "gross_profit": 11241000000.0,
      "cost_of_revenue": 3710000000.0,
      "op_income": 4750000000.0,
+     "eps_diluted": 1.71,
      "capex": 758000000.0
     },
     {
@@ -3680,6 +4040,7 @@
      "gross_profit": 10065000000.0,
      "cost_of_revenue": 3459000000.0,
      "op_income": 4235000000.0,
+     "eps_diluted": 1.65,
      "capex": 807000000.0
     },
     {
@@ -3688,6 +4049,7 @@
      "gross_profit": 10249000000.0,
      "cost_of_revenue": 3611000000.0,
      "op_income": 3616000000.0,
+     "eps_diluted": 1.25,
      "capex": 1017000000.0
     },
     {
@@ -3696,20 +4058,27 @@
      "gross_profit": 10819000000.0,
      "cost_of_revenue": 3539000000.0,
      "op_income": 4501000000.0,
+     "eps_diluted": 2.02,
      "capex": 831000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "ORCL": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-11-30",
+     "revenue": 22089000000.0,
+     "eps_diluted": 1.58
+    },
     {
      "end": "2026-08-31",
      "revenue": 19345000000.0,
      "gross_profit": 11612000000.0,
      "cost_of_revenue": 7733000000.0,
      "op_income": 6822000000.0,
+     "eps_diluted": 1.56,
      "capex": 28499000000.0
     },
     {
@@ -3718,6 +4087,7 @@
      "gross_profit": 12513000000.0,
      "cost_of_revenue": 6671000000.0,
      "op_income": 6955000000.0,
+     "eps_diluted": 1.45,
      "capex": 16493000000.0
     },
     {
@@ -3726,6 +4096,7 @@
      "gross_profit": 11098000000.0,
      "cost_of_revenue": 6092000000.0,
      "op_income": 5637000000.0,
+     "eps_diluted": 1.27,
      "capex": 18635000000.0
     },
     {
@@ -3734,18 +4105,11 @@
      "gross_profit": 10684000000.0,
      "cost_of_revenue": 5374000000.0,
      "op_income": 5158000000.0,
+     "eps_diluted": 2.1,
      "capex": 12033000000.0
-    },
-    {
-     "end": "2025-08-31",
-     "revenue": 14926000000.0,
-     "gross_profit": 10042000000.0,
-     "cost_of_revenue": 4884000000.0,
-     "op_income": 4692000000.0,
-     "capex": 8502000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PANW": {
    "ccy": "USD",
@@ -3756,6 +4120,7 @@
      "gross_profit": 2342000000.0,
      "cost_of_revenue": 1103000000.0,
      "op_income": 96000000.0,
+     "eps_diluted": 0.57,
      "capex": 87000000.0
     },
     {
@@ -3764,6 +4129,7 @@
      "gross_profit": 2304000000.0,
      "cost_of_revenue": 1106000000.0,
      "op_income": 172000000.0,
+     "eps_diluted": -0.35,
      "capex": 103000000.0
     },
     {
@@ -3772,6 +4138,7 @@
      "gross_profit": 2028000000.0,
      "cost_of_revenue": 974000000.0,
      "op_income": -183000000.0,
+     "eps_diluted": -0.22,
      "capex": 83000000.0
     },
     {
@@ -3780,6 +4147,7 @@
      "gross_profit": 1909000000.0,
      "cost_of_revenue": 685000000.0,
      "op_income": 397000000.0,
+     "eps_diluted": 0.61,
      "capex": 170000000.0
     },
     {
@@ -3788,10 +4156,11 @@
      "gross_profit": 1836000000.0,
      "cost_of_revenue": 638000000.0,
      "op_income": 309000000.0,
+     "eps_diluted": 0.47,
      "capex": 84000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PEP": {
    "ccy": "USD",
@@ -3802,6 +4171,7 @@
      "gross_profit": 13754000000.0,
      "cost_of_revenue": 11520000000.0,
      "op_income": 4260000000.0,
+     "eps_diluted": 2.23,
      "capex": 916000000.0
     },
     {
@@ -3810,6 +4180,7 @@
      "gross_profit": 13111000000.0,
      "cost_of_revenue": 11070000000.0,
      "op_income": 4023000000.0,
+     "eps_diluted": 2.18,
      "capex": 819000000.0
     },
     {
@@ -3818,6 +4189,7 @@
      "gross_profit": 10731000000.0,
      "cost_of_revenue": 8712000000.0,
      "op_income": 3213000000.0,
+     "eps_diluted": 1.7,
      "capex": 447000000.0
     },
     {
@@ -3826,6 +4198,7 @@
      "gross_profit": 15620000000.0,
      "cost_of_revenue": 13723000000.0,
      "op_income": 3557000000.0,
+     "eps_diluted": 1.85,
      "capex": 1916000000.0
     },
     {
@@ -3834,10 +4207,11 @@
      "gross_profit": 12824000000.0,
      "cost_of_revenue": 11113000000.0,
      "op_income": 3702000000.0,
+     "eps_diluted": 1.9,
      "capex": 992000000.0
     }
    ],
-   "at": "2026-12-20T20:36+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PFE": {
    "ccy": "USD",
@@ -3856,14 +4230,16 @@
      "gross_profit": 10942000000.0,
      "cost_of_revenue": 4092000000.0,
      "op_income": 3537000000.0,
+     "eps_diluted": -0.04,
      "capex": 533000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 14450000000.0,
+     "revenue": 14451000000.0,
      "gross_profit": 10902000000.0,
      "cost_of_revenue": 3548000000.0,
      "op_income": 4268000000.0,
+     "eps_diluted": 0.47,
      "capex": 436000000.0
     },
     {
@@ -3872,6 +4248,7 @@
      "gross_profit": 12285000000.0,
      "cost_of_revenue": 5272000000.0,
      "op_income": 3687000000.0,
+     "eps_diluted": -0.29,
      "capex": 845000000.0
     },
     {
@@ -3880,10 +4257,11 @@
      "gross_profit": 12482000000.0,
      "cost_of_revenue": 4172000000.0,
      "op_income": 5527000000.0,
+     "eps_diluted": 0.62,
      "capex": 602000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PG": {
    "ccy": "USD",
@@ -3894,6 +4272,7 @@
      "gross_profit": 11598000000.0,
      "cost_of_revenue": 11678000000.0,
      "op_income": 5937000000.0,
+     "eps_diluted": 1.97,
      "capex": 1366000000.0
     },
     {
@@ -3902,6 +4281,7 @@
      "gross_profit": 10284000000.0,
      "cost_of_revenue": 10920000000.0,
      "op_income": 3950000000.0,
+     "eps_diluted": 1.26,
      "capex": 1023000000.0
     },
     {
@@ -3910,6 +4290,7 @@
      "gross_profit": 10513000000.0,
      "cost_of_revenue": 10722000000.0,
      "op_income": 4577000000.0,
+     "eps_diluted": 1.63,
      "capex": 1019000000.0
     },
     {
@@ -3918,6 +4299,7 @@
      "gross_profit": 11374000000.0,
      "cost_of_revenue": 10834000000.0,
      "op_income": 5366000000.0,
+     "eps_diluted": 1.78,
      "capex": 1167000000.0
     },
     {
@@ -3926,41 +4308,47 @@
      "gross_profit": 11499000000.0,
      "cost_of_revenue": 10887000000.0,
      "op_income": 5856000000.0,
+     "eps_diluted": 1.95,
      "capex": 1200000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PGR": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 23182000000.0,
+     "revenue": 23192000000.0,
+     "eps_diluted": 4.37,
      "capex": 116000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 23599000000.0,
+     "revenue": 23609000000.0,
+     "eps_diluted": 5.67,
      "capex": 138000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 22180000000.0,
+     "revenue": 22188000000.0,
+     "eps_diluted": 4.8,
      "capex": 63000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 22738000000.0,
+     "revenue": 22746000000.0,
+     "eps_diluted": 5.02,
      "capex": 121000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 22502000000.0,
+     "revenue": 22512000000.0,
+     "eps_diluted": 4.45,
      "capex": 66000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PLTR": {
    "ccy": "USD",
@@ -3971,6 +4359,7 @@
      "gross_profit": 1930125000.0,
      "cost_of_revenue": 383286000.0,
      "op_income": 1084845000.0,
+     "eps_diluted": 0.439999,
      "capex": 8014000.0
     },
     {
@@ -3979,6 +4368,7 @@
      "gross_profit": 1638594000.0,
      "cost_of_revenue": 296870000.0,
      "op_income": 912004000.0,
+     "eps_diluted": 0.410003,
      "capex": 14554000.0
     },
     {
@@ -3987,6 +4377,7 @@
      "gross_profit": 1416785000.0,
      "cost_of_revenue": 215798000.0,
      "op_income": 753998000.0,
+     "eps_diluted": 0.339993,
      "capex": 7401000.0
     },
     {
@@ -3995,6 +4386,7 @@
      "gross_profit": 1190836000.0,
      "cost_of_revenue": 215966000.0,
      "op_income": 575394000.0,
+     "eps_diluted": 0.240006,
      "capex": 13272000.0
     },
     {
@@ -4003,10 +4395,11 @@
      "gross_profit": 973785000.0,
      "cost_of_revenue": 207307000.0,
      "op_income": 393256000.0,
+     "eps_diluted": 0.179995,
      "capex": 6792000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "PM": {
    "ccy": "USD",
@@ -4017,6 +4410,7 @@
      "gross_profit": 7854000000.0,
      "cost_of_revenue": 3584000000.0,
      "op_income": 4866000000.0,
+     "eps_diluted": 2.12,
      "capex": 382000000.0
     },
     {
@@ -4025,6 +4419,7 @@
      "gross_profit": 7659000000.0,
      "cost_of_revenue": 3533000000.0,
      "op_income": 4530000000.0,
+     "eps_diluted": 1.8,
      "capex": 380000000.0
     },
     {
@@ -4033,14 +4428,16 @@
      "gross_profit": 6905000000.0,
      "cost_of_revenue": 3241000000.0,
      "op_income": 3893000000.0,
+     "eps_diluted": 1.56,
      "capex": 353000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 63573000000.0,
+     "revenue": 10362000000.0,
      "gross_profit": 6802000000.0,
      "cost_of_revenue": 3560000000.0,
      "op_income": 3373000000.0,
+     "eps_diluted": 1.37,
      "capex": 444000000.0
     },
     {
@@ -4049,10 +4446,11 @@
      "gross_profit": 7361000000.0,
      "cost_of_revenue": 3484000000.0,
      "op_income": 4263000000.0,
+     "eps_diluted": 2.23,
      "capex": 365000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "QCOM": {
    "ccy": "USD",
@@ -4063,6 +4461,7 @@
      "gross_profit": 5238000000.0,
      "cost_of_revenue": 5084000000.0,
      "op_income": 1356000000.0,
+     "eps_diluted": 1.17,
      "capex": 916000000.0
     },
     {
@@ -4071,6 +4470,7 @@
      "gross_profit": 5277000000.0,
      "cost_of_revenue": 4670000000.0,
      "op_income": 1626000000.0,
+     "eps_diluted": 1.87,
      "capex": 496000000.0
     },
     {
@@ -4079,6 +4479,7 @@
      "gross_profit": 5699000000.0,
      "cost_of_revenue": 4900000000.0,
      "op_income": 2309000000.0,
+     "eps_diluted": 6.88,
      "capex": 533000000.0
     },
     {
@@ -4087,6 +4488,7 @@
      "gross_profit": 6684000000.0,
      "cost_of_revenue": 5568000000.0,
      "op_income": 3366000000.0,
+     "eps_diluted": 2.78,
      "capex": 549000000.0
     },
     {
@@ -4095,10 +4497,11 @@
      "gross_profit": 6237000000.0,
      "cost_of_revenue": 5034000000.0,
      "op_income": 2957000000.0,
+     "eps_diluted": -2.89,
      "capex": 407000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "RTX": {
    "ccy": "USD",
@@ -4109,6 +4512,7 @@
      "gross_profit": 5805000000.0,
      "cost_of_revenue": 19160000000.0,
      "op_income": 3337000000.0,
+     "eps_diluted": 1.89,
      "capex": 822000000.0
     },
     {
@@ -4117,6 +4521,7 @@
      "gross_profit": 5133000000.0,
      "cost_of_revenue": 19575000000.0,
      "op_income": 2811000000.0,
+     "eps_diluted": 1.57,
      "capex": 727000000.0
     },
     {
@@ -4125,6 +4530,7 @@
      "gross_profit": 4594000000.0,
      "cost_of_revenue": 17482000000.0,
      "op_income": 2555000000.0,
+     "eps_diluted": 1.51,
      "capex": 644000000.0
     },
     {
@@ -4133,6 +4539,7 @@
      "gross_profit": 4717000000.0,
      "cost_of_revenue": 19521000000.0,
      "op_income": 2596000000.0,
+     "eps_diluted": 1.19,
      "capex": 1115000000.0
     },
     {
@@ -4141,67 +4548,76 @@
      "gross_profit": 4580000000.0,
      "cost_of_revenue": 17898000000.0,
      "op_income": 2523000000.0,
+     "eps_diluted": 1.41,
      "capex": 735000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "RY": {
    "ccy": "CAD",
    "q": [
     {
+     "end": "2026-10-31",
+     "revenue": 18245000000.0,
+     "eps_diluted": 4.08
+    },
+    {
      "end": "2026-07-31",
-     "revenue": 18511000000.0,
+     "revenue": 18538000000.0,
+     "eps_diluted": 4.23,
      "capex": 743000000.0
     },
     {
      "end": "2026-04-30",
-     "revenue": 17429000000.0,
+     "revenue": 17453000000.0,
+     "eps_diluted": 3.85,
      "capex": 459000000.0
     },
     {
      "end": "2026-01-31",
-     "revenue": 17923000000.0,
+     "revenue": 17960000000.0,
+     "eps_diluted": 4.03,
      "capex": 597000000.0
     },
     {
      "end": "2025-10-31",
-     "revenue": 17196000000.0,
+     "revenue": 17209000000.0,
+     "eps_diluted": 3.76,
      "capex": 549000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 16960000000.0,
-     "capex": 530000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SAN": {
    "ccy": "EUR",
    "q": [
     {
+     "end": "2026-09-30",
+     "eps_diluted": 0.23
+    },
+    {
      "end": "2026-06-30",
-     "revenue": 15519000000.0
+     "revenue": 15519000000.0,
+     "eps_diluted": 0.23
     },
     {
      "end": "2026-03-31",
-     "revenue": 15444000000.0
+     "revenue": 15444000000.0,
+     "eps_diluted": 0.36
     },
     {
      "end": "2025-12-31",
-     "revenue": 14978000000.0
+     "revenue": 14978000000.0,
+     "eps_diluted": 0.24
     },
     {
      "end": "2025-09-30",
-     "revenue": 14177000000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 14332000000.0
+     "revenue": 14177000000.0,
+     "eps_diluted": 0.22
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SAP": {
    "ccy": "EUR",
@@ -4212,6 +4628,7 @@
      "gross_profit": 7510000000.0,
      "cost_of_revenue": 2761000000.0,
      "op_income": 2927000000.0,
+     "eps_diluted": 1.94,
      "capex": 167000000.0
     },
     {
@@ -4220,6 +4637,7 @@
      "gross_profit": 7228000000.0,
      "cost_of_revenue": 2650000000.0,
      "op_income": 2651000000.0,
+     "eps_diluted": 1.88,
      "capex": 116000000.0
     },
     {
@@ -4228,6 +4646,7 @@
      "gross_profit": 6973000000.0,
      "cost_of_revenue": 2582000000.0,
      "op_income": 2752000000.0,
+     "eps_diluted": 1.65,
      "capex": 238000000.0
     },
     {
@@ -4236,6 +4655,7 @@
      "gross_profit": 6916000000.0,
      "cost_of_revenue": 2768000000.0,
      "op_income": 2343000000.0,
+     "eps_diluted": 1.57,
      "capex": 180000000.0
     },
     {
@@ -4244,10 +4664,11 @@
      "gross_profit": 6671000000.0,
      "cost_of_revenue": 2405000000.0,
      "op_income": 2470000000.0,
+     "eps_diluted": 1.71,
      "capex": 201000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SCHW": {
    "ccy": "USD",
@@ -4255,30 +4676,35 @@
     {
      "end": "2026-09-30",
      "revenue": 7171000000.0,
+     "eps_diluted": 1.62,
      "capex": 314000000.0
     },
     {
      "end": "2026-06-30",
      "revenue": 7072000000.0,
+     "eps_diluted": 1.54,
      "capex": 185000000.0
     },
     {
      "end": "2026-03-31",
      "revenue": 6482000000.0,
+     "eps_diluted": 1.37,
      "capex": 140000000.0
     },
     {
      "end": "2025-12-31",
      "revenue": 6336000000.0,
+     "eps_diluted": 1.33,
      "capex": 158000000.0
     },
     {
      "end": "2025-09-30",
      "revenue": 6135000000.0,
+     "eps_diluted": 1.26,
      "capex": 145000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SHEL": {
    "ccy": "USD",
@@ -4289,6 +4715,7 @@
      "gross_profit": 20851000000.0,
      "cost_of_revenue": 71997000000.0,
      "op_income": 17421000000.0,
+     "eps_diluted": 4.26,
      "capex": 7578000000.0
     },
     {
@@ -4297,6 +4724,7 @@
      "gross_profit": 18475000000.0,
      "cost_of_revenue": 76189000000.0,
      "op_income": 15177000000.0,
+     "eps_diluted": 3.84,
      "capex": 4031000000.0
     },
     {
@@ -4305,6 +4733,7 @@
      "gross_profit": 13434000000.0,
      "cost_of_revenue": 56257000000.0,
      "op_income": 10366000000.0,
+     "eps_diluted": 2.0,
      "capex": 3757000000.0
     },
     {
@@ -4313,6 +4742,7 @@
      "gross_profit": 7280000000.0,
      "cost_of_revenue": 56813000000.0,
      "op_income": 3159000000.0,
+     "eps_diluted": 1.42,
      "capex": 5249000000.0
     },
     {
@@ -4321,10 +4751,11 @@
      "gross_profit": 11576000000.0,
      "cost_of_revenue": 56577000000.0,
      "op_income": 7734000000.0,
+     "eps_diluted": 1.8,
      "capex": 4557000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SHOP": {
    "ccy": "USD",
@@ -4335,6 +4766,7 @@
      "gross_profit": 1781000000.0,
      "cost_of_revenue": 1961000000.0,
      "op_income": 688000000.0,
+     "eps_diluted": 0.36,
      "capex": 101000000.0
     },
     {
@@ -4343,6 +4775,7 @@
      "gross_profit": 1708000000.0,
      "cost_of_revenue": 1875000000.0,
      "op_income": 629000000.0,
+     "eps_diluted": 1.16,
      "capex": 4000000.0
     },
     {
@@ -4351,6 +4784,7 @@
      "gross_profit": 1546000000.0,
      "cost_of_revenue": 1624000000.0,
      "op_income": 498000000.0,
+     "eps_diluted": -0.45,
      "capex": 5000000.0
     },
     {
@@ -4359,6 +4793,7 @@
      "gross_profit": 1693000000.0,
      "cost_of_revenue": 1979000000.0,
      "op_income": 745000000.0,
+     "eps_diluted": 0.57,
      "capex": 10000000.0
     },
     {
@@ -4367,10 +4802,11 @@
      "gross_profit": 1391000000.0,
      "cost_of_revenue": 1453000000.0,
      "op_income": 491000000.0,
+     "eps_diluted": 0.2,
      "capex": 6000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SKHY": {
    "ccy": "KRW",
@@ -4381,6 +4817,7 @@
      "gross_profit": 89652936000000.0,
      "cost_of_revenue": 14962547000000.0,
      "op_income": 83333818000000.0,
+     "eps_diluted": 5445.4,
      "capex": 12965550000000.0
     },
     {
@@ -4389,6 +4826,7 @@
      "gross_profit": 65991356000000.0,
      "cost_of_revenue": 13327390000000.0,
      "op_income": 60542608000000.0,
+     "eps_diluted": 13152.3,
      "capex": 11128650000000.0
     },
     {
@@ -4397,6 +4835,7 @@
      "gross_profit": 41679414000000.0,
      "cost_of_revenue": 10896873000000.0,
      "op_income": 37610283000000.0,
+     "eps_diluted": 5667.0,
      "capex": 7865366000000.0
     },
     {
@@ -4405,6 +4844,7 @@
      "gross_profit": 22576375000000.0,
      "cost_of_revenue": 10250278000000.0,
      "op_income": 19169574000000.0,
+     "eps_diluted": 2152.8,
      "capex": 12245756000000.0
     },
     {
@@ -4413,10 +4853,11 @@
      "gross_profit": 14029100000000.0,
      "cost_of_revenue": 10419829000000.0,
      "op_income": 11383390000000.0,
+     "eps_diluted": 1785.0,
      "capex": 5257411000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SMCI": {
    "ccy": "USD",
@@ -4427,6 +4868,7 @@
      "gross_profit": 2541043000.0,
      "cost_of_revenue": 17404789000.0,
      "op_income": 2064493000.0,
+     "eps_diluted": 1.75,
      "capex": 41588000.0
     },
     {
@@ -4435,6 +4877,7 @@
      "gross_profit": 1942631000.0,
      "cost_of_revenue": 9177146000.0,
      "op_income": 1488064000.0,
+     "eps_diluted": 1.62,
      "capex": 28230000.0
     },
     {
@@ -4443,6 +4886,7 @@
      "gross_profit": 1018680000.0,
      "cost_of_revenue": 9224334000.0,
      "op_income": 625868000.0,
+     "eps_diluted": 0.72,
      "capex": 80278000.0
     },
     {
@@ -4451,6 +4895,7 @@
      "gross_profit": 798567000.0,
      "cost_of_revenue": 11883924000.0,
      "op_income": 474298000.0,
+     "eps_diluted": 0.6,
      "capex": 21221000.0
     },
     {
@@ -4459,20 +4904,27 @@
      "gross_profit": 467373000.0,
      "cost_of_revenue": 4550417000.0,
      "op_income": 182256000.0,
+     "eps_diluted": 0.26,
      "capex": 32270000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SNOW": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 1735375000.0,
+     "eps_diluted": -0.65
+    },
     {
      "end": "2026-07-31",
      "revenue": 1546793000.0,
      "gross_profit": 1036718000.0,
      "cost_of_revenue": 510075000.0,
      "op_income": -262967000.0,
+     "eps_diluted": -0.55,
      "capex": 7554000.0
     },
     {
@@ -4481,6 +4933,7 @@
      "gross_profit": 926451000.0,
      "cost_of_revenue": 464500000.0,
      "op_income": -326154000.0,
+     "eps_diluted": -0.86,
      "capex": 10451000.0
     },
     {
@@ -4489,6 +4942,7 @@
      "gross_profit": 857663000.0,
      "cost_of_revenue": 426331000.0,
      "op_income": -318159000.0,
+     "eps_diluted": -0.9,
      "capex": 17859000.0
     },
     {
@@ -4497,18 +4951,11 @@
      "gross_profit": 822036000.0,
      "cost_of_revenue": 390873000.0,
      "op_income": -329473000.0,
+     "eps_diluted": -0.87,
      "capex": 23905000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 1144969000.0,
-     "gross_profit": 773154000.0,
-     "cost_of_revenue": 371815000.0,
-     "op_income": -340276000.0,
-     "capex": 17976000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SONY": {
    "ccy": "JPY",
@@ -4519,6 +4966,7 @@
      "gross_profit": 1267335000000.0,
      "cost_of_revenue": 2162111000000.0,
      "op_income": 645116000000.0,
+     "eps_diluted": 76.49,
      "capex": 139341000000.0
     },
     {
@@ -4527,6 +4975,7 @@
      "gross_profit": 1041479000000.0,
      "cost_of_revenue": 1796292000000.0,
      "op_income": 474493000000.0,
+     "eps_diluted": 57.82,
      "capex": 137870000000.0
     },
     {
@@ -4535,6 +4984,7 @@
      "gross_profit": 934269000000.0,
      "cost_of_revenue": 2102148000000.0,
      "op_income": 271299000000.0,
+     "eps_diluted": 13.89,
      "capex": 162522000000.0
     },
     {
@@ -4543,6 +4993,7 @@
      "gross_profit": 1056044000000.0,
      "cost_of_revenue": 2657637000000.0,
      "op_income": 510104000000.0,
+     "eps_diluted": -169.03,
      "capex": 75280000000.0
     },
     {
@@ -4551,10 +5002,11 @@
      "gross_profit": 1007534000000.0,
      "cost_of_revenue": 2100373000000.0,
      "op_income": 430621000000.0,
+     "eps_diluted": 60.1,
      "capex": 99785000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:52+09:00"
   },
   "SPCX": {
    "ccy": "USD",
@@ -4565,6 +5017,7 @@
      "gross_profit": 9097000000.0,
      "cost_of_revenue": 5478000000.0,
      "op_income": 2794000000.0,
+     "eps_diluted": 0.35,
      "capex": 19603000000.0
     },
     {
@@ -4573,6 +5026,7 @@
      "gross_profit": 4319000000.0,
      "cost_of_revenue": 3495000000.0,
      "op_income": -141000000.0,
+     "eps_diluted": -0.09,
      "capex": 19238000000.0
     },
     {
@@ -4581,6 +5035,7 @@
      "gross_profit": 2306000000.0,
      "cost_of_revenue": 2388000000.0,
      "op_income": -1954000000.0,
+     "eps_diluted": -0.41,
      "capex": 10114000000.0
     },
     {
@@ -4589,6 +5044,7 @@
      "gross_profit": 2458000000.0,
      "cost_of_revenue": 2502000000.0,
      "op_income": -1349000000.0,
+     "eps_diluted": 0.382488,
      "capex": 6964000000.0
     },
     {
@@ -4597,10 +5053,11 @@
      "gross_profit": 2871000000.0,
      "cost_of_revenue": 2705000000.0,
      "op_income": 5000000.0,
+     "eps_diluted": -0.363198,
      "capex": 6955000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "STX": {
    "ccy": "USD",
@@ -4611,6 +5068,7 @@
      "gross_profit": 2427000000.0,
      "cost_of_revenue": 1806000000.0,
      "op_income": 2068000000.0,
+     "eps_diluted": 7.590012,
      "capex": 211000000.0
     },
     {
@@ -4619,6 +5077,7 @@
      "gross_profit": 1898000000.0,
      "cost_of_revenue": 1731000000.0,
      "op_income": 1563000000.0,
+     "eps_diluted": 5.580276,
      "capex": 187000000.0
     },
     {
@@ -4627,6 +5086,7 @@
      "gross_profit": 1447000000.0,
      "cost_of_revenue": 1665000000.0,
      "op_income": 1110000000.0,
+     "eps_diluted": 3.270172,
      "capex": 161000000.0
     },
     {
@@ -4635,6 +5095,7 @@
      "gross_profit": 1176000000.0,
      "cost_of_revenue": 1649000000.0,
      "op_income": 846000000.0,
+     "eps_diluted": 2.600132,
      "capex": 116000000.0
     },
     {
@@ -4643,10 +5104,11 @@
      "gross_profit": 1037000000.0,
      "cost_of_revenue": 1592000000.0,
      "op_income": 707000000.0,
+     "eps_diluted": 2.430009,
      "capex": 105000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "SYK": {
    "ccy": "USD",
@@ -4657,6 +5119,7 @@
      "gross_profit": 4248000000.0,
      "cost_of_revenue": 2272000000.0,
      "op_income": 1327000000.0,
+     "eps_diluted": 1.96,
      "capex": 237000000.0
     },
     {
@@ -4665,6 +5128,7 @@
      "gross_profit": 4498000000.0,
      "cost_of_revenue": 2091000000.0,
      "op_income": 1660000000.0,
+     "eps_diluted": 3.3,
      "capex": 202000000.0
     },
     {
@@ -4673,6 +5137,7 @@
      "gross_profit": 3810000000.0,
      "cost_of_revenue": 2210000000.0,
      "op_income": 936000000.0,
+     "eps_diluted": 1.93,
      "capex": 166000000.0
     },
     {
@@ -4681,6 +5146,7 @@
      "gross_profit": 4628000000.0,
      "cost_of_revenue": 2543000000.0,
      "op_income": 1811000000.0,
+     "eps_diluted": 2.2,
      "capex": 268000000.0
     },
     {
@@ -4689,10 +5155,11 @@
      "gross_profit": 3852000000.0,
      "cost_of_revenue": 2205000000.0,
      "op_income": 1208000000.0,
+     "eps_diluted": 2.22,
      "capex": 187000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "T": {
    "ccy": "USD",
@@ -4703,6 +5170,7 @@
      "gross_profit": 19880000000.0,
      "cost_of_revenue": 12442000000.0,
      "op_income": 7467000000.0,
+     "eps_diluted": 0.12,
      "capex": 5061000000.0
     },
     {
@@ -4711,6 +5179,7 @@
      "gross_profit": 19511000000.0,
      "cost_of_revenue": 12047000000.0,
      "op_income": 7324000000.0,
+     "eps_diluted": 0.66,
      "capex": 5700000000.0
     },
     {
@@ -4719,6 +5188,7 @@
      "gross_profit": 18940000000.0,
      "cost_of_revenue": 12566000000.0,
      "op_income": 6658000000.0,
+     "eps_diluted": 0.54,
      "capex": 4877000000.0
     },
     {
@@ -4727,6 +5197,7 @@
      "gross_profit": 18648000000.0,
      "cost_of_revenue": 14818000000.0,
      "op_income": 6122000000.0,
+     "eps_diluted": 0.53,
      "capex": 6781000000.0
     },
     {
@@ -4735,51 +5206,62 @@
      "gross_profit": 18890000000.0,
      "cost_of_revenue": 11819000000.0,
      "op_income": 6119000000.0,
+     "eps_diluted": 1.29,
      "capex": 4887000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TD": {
    "ccy": "CAD",
    "q": [
     {
+     "end": "2026-10-31",
+     "revenue": 16743000000.0,
+     "eps_diluted": 2.44
+    },
+    {
      "end": "2026-07-31",
-     "revenue": 16777000000.0,
+     "revenue": 16885000000.0,
+     "eps_diluted": 2.74,
      "capex": 731000000.0
     },
     {
      "end": "2026-04-30",
-     "revenue": 15900000000.0,
+     "revenue": 15797000000.0,
+     "eps_diluted": 2.43,
      "capex": 624000000.0
     },
     {
      "end": "2026-01-31",
-     "revenue": 16501000000.0,
+     "revenue": 16585000000.0,
+     "eps_diluted": 2.34,
      "capex": 531000000.0
     },
     {
      "end": "2025-10-31",
-     "revenue": 15894000000.0,
+     "revenue": 15494000000.0,
+     "eps_diluted": 1.84,
      "capex": 637000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 15482000000.0,
-     "capex": 575000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TJX": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 15952000000.0,
+     "eps_diluted": 1.39
+    },
     {
      "end": "2026-07-31",
      "revenue": 15180000000.0,
      "gross_profit": 5072000000.0,
      "cost_of_revenue": 10108000000.0,
      "op_income": 1987000000.0,
+     "eps_diluted": 1.36,
      "capex": 497000000.0
     },
     {
@@ -4788,6 +5270,7 @@
      "gross_profit": 4480000000.0,
      "cost_of_revenue": 9843000000.0,
      "op_income": 1686000000.0,
+     "eps_diluted": 1.19,
      "capex": 662000000.0
     },
     {
@@ -4796,6 +5279,7 @@
      "gross_profit": 5476000000.0,
      "cost_of_revenue": 12267000000.0,
      "op_income": 2354000000.0,
+     "eps_diluted": 1.58,
      "capex": 468000000.0
     },
     {
@@ -4804,28 +5288,22 @@
      "gross_profit": 4927000000.0,
      "cost_of_revenue": 10190000000.0,
      "op_income": 1888000000.0,
+     "eps_diluted": 1.28,
      "capex": 531000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 14401000000.0,
-     "gross_profit": 4425000000.0,
-     "cost_of_revenue": 9976000000.0,
-     "op_income": 1620000000.0,
-     "capex": 461000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TM": {
    "ccy": "JPY",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 13437063000000.0,
+     "revenue": 13437062000000.0,
      "gross_profit": 2232249000000.0,
      "cost_of_revenue": 11204814000000.0,
      "op_income": 1127651000000.0,
+     "eps_diluted": 652.8,
      "capex": 1229753000000.0
     },
     {
@@ -4834,22 +5312,25 @@
      "gross_profit": 2438247000000.0,
      "cost_of_revenue": 11087153000000.0,
      "op_income": 1063473000000.0,
+     "eps_diluted": 1206.9,
      "capex": 1305532000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 12597347000000.0,
+     "revenue": 12597348000000.0,
      "gross_profit": 1907684000000.0,
      "cost_of_revenue": 10689663000000.0,
      "op_income": 569494000000.0,
+     "eps_diluted": 627.0,
      "capex": 1464191000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 13456852000000.0,
+     "revenue": 13456851000000.0,
      "gross_profit": 2391405000000.0,
      "cost_of_revenue": 11065447000000.0,
      "op_income": 1191030000000.0,
+     "eps_diluted": 964.8,
      "capex": 1314029000000.0
     },
     {
@@ -4858,10 +5339,11 @@
      "gross_profit": 1968838000000.0,
      "cost_of_revenue": 10408589000000.0,
      "op_income": 839551000000.0,
+     "eps_diluted": 715.1,
      "capex": 1272206000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TMO": {
    "ccy": "USD",
@@ -4872,6 +5354,7 @@
      "gross_profit": 5131000000.0,
      "cost_of_revenue": 7006000000.0,
      "op_income": 2462000000.0,
+     "eps_diluted": 4.64,
      "capex": 437000000.0
     },
     {
@@ -4880,6 +5363,7 @@
      "gross_profit": 4882000000.0,
      "cost_of_revenue": 7112000000.0,
      "op_income": 2185000000.0,
+     "eps_diluted": 4.68,
      "capex": 450000000.0
     },
     {
@@ -4888,6 +5372,7 @@
      "gross_profit": 4430000000.0,
      "cost_of_revenue": 6575000000.0,
      "op_income": 1913000000.0,
+     "eps_diluted": 4.43,
      "capex": 376000000.0
     },
     {
@@ -4896,6 +5381,7 @@
      "gross_profit": 5011000000.0,
      "cost_of_revenue": 7204000000.0,
      "op_income": 2303000000.0,
+     "eps_diluted": 5.21,
      "capex": 465000000.0
     },
     {
@@ -4904,56 +5390,62 @@
      "gross_profit": 4583000000.0,
      "cost_of_revenue": 6539000000.0,
      "op_income": 2075000000.0,
+     "eps_diluted": 4.27,
      "capex": 404000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TMUS": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 23304000000.0,
+     "revenue": 23584000000.0,
      "gross_profit": 15133000000.0,
      "cost_of_revenue": 8451000000.0,
      "op_income": 5661000000.0,
+     "eps_diluted": 3.22,
      "capex": 2594000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 22507000000.0,
+     "revenue": 22791000000.0,
      "gross_profit": 14758000000.0,
      "cost_of_revenue": 8033000000.0,
      "op_income": 5490000000.0,
+     "eps_diluted": 2.99,
      "capex": 3187000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 22827000000.0,
+     "revenue": 23107000000.0,
      "gross_profit": 14280000000.0,
      "cost_of_revenue": 8827000000.0,
      "op_income": 4497000000.0,
+     "eps_diluted": 2.27,
      "capex": 2649000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 24066000000.0,
+     "revenue": 24334000000.0,
      "gross_profit": 14062000000.0,
      "cost_of_revenue": 10272000000.0,
      "op_income": 3736000000.0,
+     "eps_diluted": 1.88,
      "capex": 2532000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 21706000000.0,
+     "revenue": 21957000000.0,
      "gross_profit": 14231000000.0,
      "cost_of_revenue": 7726000000.0,
      "op_income": 4808000000.0,
+     "eps_diluted": 2.41,
      "capex": 4229000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TSLA": {
    "ccy": "USD",
@@ -4964,6 +5456,7 @@
      "gross_profit": 5494000000.0,
      "cost_of_revenue": 22552000000.0,
      "op_income": 718000000.0,
+     "eps_diluted": 0.22,
      "capex": 4732000000.0
     },
     {
@@ -4972,6 +5465,7 @@
      "gross_profit": 4751000000.0,
      "cost_of_revenue": 23485000000.0,
      "op_income": 398000000.0,
+     "eps_diluted": 0.32,
      "capex": 5796000000.0
     },
     {
@@ -4980,6 +5474,7 @@
      "gross_profit": 4720000000.0,
      "cost_of_revenue": 17667000000.0,
      "op_income": 941000000.0,
+     "eps_diluted": 0.13,
      "capex": 2493000000.0
     },
     {
@@ -4988,6 +5483,7 @@
      "gross_profit": 5009000000.0,
      "cost_of_revenue": 19892000000.0,
      "op_income": 1571000000.0,
+     "eps_diluted": 0.24,
      "capex": 2393000000.0
     },
     {
@@ -4996,10 +5492,11 @@
      "gross_profit": 5054000000.0,
      "cost_of_revenue": 23041000000.0,
      "op_income": 1862000000.0,
+     "eps_diluted": 0.39,
      "capex": 2248000000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TSM": {
    "ccy": "TWD",
@@ -5010,6 +5507,7 @@
      "gross_profit": 992378650000.0,
      "cost_of_revenue": 501864634000.0,
      "op_income": 876431811000.0,
+     "eps_diluted": 147.15,
      "capex": 448472395000.0
     },
     {
@@ -5018,6 +5516,7 @@
      "gross_profit": 860310695000.0,
      "cost_of_revenue": 410069555000.0,
      "op_income": 766568191000.0,
+     "eps_diluted": 136.25,
      "capex": 508395083000.0
     },
     {
@@ -5026,6 +5525,7 @@
      "gross_profit": 751295421000.0,
      "cost_of_revenue": 382808019000.0,
      "op_income": 658948859000.0,
+     "eps_diluted": 110.4,
      "capex": 351706028000.0
     },
     {
@@ -5034,6 +5534,7 @@
      "gross_profit": 651986857000.0,
      "cost_of_revenue": 394103592000.0,
      "op_income": 564880854000.0,
+     "eps_diluted": 93.6,
      "capex": 361467698000.0
     },
     {
@@ -5042,56 +5543,62 @@
      "gross_profit": 588542829000.0,
      "cost_of_revenue": 401375489000.0,
      "op_income": 500685080000.0,
+     "eps_diluted": 87.2,
      "capex": 288443339000.0
     }
    ],
-   "at": "2026-12-20T20:37+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TTE": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 66819000000.0,
+     "revenue": 61859000000.0,
      "gross_profit": 22474000000.0,
      "cost_of_revenue": 39385000000.0,
      "op_income": 13621000000.0,
+     "eps_diluted": 3.66,
      "capex": 4563000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 61771000000.0,
+     "revenue": 57097000000.0,
      "gross_profit": 15714000000.0,
      "cost_of_revenue": 41383000000.0,
      "op_income": 7581000000.0,
+     "eps_diluted": 2.41,
      "capex": 4232000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 54163000000.0,
+     "revenue": 49516000000.0,
      "gross_profit": 18963000000.0,
      "cost_of_revenue": 30553000000.0,
      "op_income": 10155000000.0,
+     "eps_diluted": 2.64,
      "capex": 4621000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 50624000000.0,
+     "revenue": 45925000000.0,
      "gross_profit": 12168000000.0,
      "cost_of_revenue": 33757000000.0,
      "op_income": 3477000000.0,
+     "eps_diluted": 1.3,
      "capex": 4153000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 48691000000.0,
+     "revenue": 43844000000.0,
      "gross_profit": 13373000000.0,
      "cost_of_revenue": 30471000000.0,
      "op_income": 5718000000.0,
+     "eps_diluted": 1.64,
      "capex": 3812000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "TXN": {
    "ccy": "USD",
@@ -5102,6 +5609,7 @@
      "gross_profit": 3887000000.0,
      "cost_of_revenue": 2168000000.0,
      "op_income": 2881000000.0,
+     "eps_diluted": 2.62,
      "capex": 463000000.0
     },
     {
@@ -5110,6 +5618,7 @@
      "gross_profit": 3352000000.0,
      "cost_of_revenue": 2111000000.0,
      "op_income": 2327000000.0,
+     "eps_diluted": 2.14,
      "capex": 514000000.0
     },
     {
@@ -5118,6 +5627,7 @@
      "gross_profit": 2799000000.0,
      "cost_of_revenue": 2026000000.0,
      "op_income": 1825000000.0,
+     "eps_diluted": 1.68,
      "capex": 676000000.0
     },
     {
@@ -5126,6 +5636,7 @@
      "gross_profit": 2472000000.0,
      "cost_of_revenue": 1951000000.0,
      "op_income": 1505000000.0,
+     "eps_diluted": 1.27,
      "capex": 925000000.0
     },
     {
@@ -5134,10 +5645,11 @@
      "gross_profit": 2723000000.0,
      "cost_of_revenue": 2019000000.0,
      "op_income": 1748000000.0,
+     "eps_diluted": 1.48,
      "capex": 1197000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "UBER": {
    "ccy": "USD",
@@ -5148,6 +5660,7 @@
      "gross_profit": 6417000000.0,
      "cost_of_revenue": 8349000000.0,
      "op_income": 1447000000.0,
+     "eps_diluted": 0.25,
      "capex": 104000000.0
     },
     {
@@ -5156,6 +5669,7 @@
      "gross_profit": 6376000000.0,
      "cost_of_revenue": 7815000000.0,
      "op_income": 1890000000.0,
+     "eps_diluted": 1.17,
      "capex": 70000000.0
     },
     {
@@ -5164,6 +5678,7 @@
      "gross_profit": 5945000000.0,
      "cost_of_revenue": 7258000000.0,
      "op_income": 1923000000.0,
+     "eps_diluted": 0.13,
      "capex": 65000000.0
     },
     {
@@ -5172,6 +5687,7 @@
      "gross_profit": 5685000000.0,
      "cost_of_revenue": 8681000000.0,
      "op_income": 1774000000.0,
+     "eps_diluted": 0.14,
      "capex": 75000000.0
     },
     {
@@ -5180,10 +5696,11 @@
      "gross_profit": 5358000000.0,
      "cost_of_revenue": 8109000000.0,
      "op_income": 1113000000.0,
+     "eps_diluted": 3.11,
      "capex": 98000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "UNH": {
    "ccy": "USD",
@@ -5194,6 +5711,7 @@
      "gross_profit": 22005000000.0,
      "cost_of_revenue": 90689000000.0,
      "op_income": 6563000000.0,
+     "eps_diluted": 4.56,
      "capex": 859000000.0
     },
     {
@@ -5202,6 +5720,7 @@
      "gross_profit": 23299000000.0,
      "cost_of_revenue": 88733000000.0,
      "op_income": 7991000000.0,
+     "eps_diluted": 6.04,
      "capex": 799000000.0
     },
     {
@@ -5210,6 +5729,7 @@
      "gross_profit": 25409000000.0,
      "cost_of_revenue": 86312000000.0,
      "op_income": 8990000000.0,
+     "eps_diluted": 6.9,
      "capex": 763000000.0
     },
     {
@@ -5218,6 +5738,7 @@
      "gross_profit": 18494000000.0,
      "cost_of_revenue": 94721000000.0,
      "op_income": 380000000.0,
+     "eps_diluted": 0.01,
      "capex": 948000000.0
     },
     {
@@ -5226,102 +5747,113 @@
      "gross_profit": 20637000000.0,
      "cost_of_revenue": 92524000000.0,
      "op_income": 4315000000.0,
+     "eps_diluted": 2.59,
      "capex": 890000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "UNP": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 6813000000.0,
+     "revenue": 7197000000.0,
      "gross_profit": 3298000000.0,
      "cost_of_revenue": 3899000000.0,
      "op_income": 2943000000.0,
+     "eps_diluted": 3.49,
      "capex": 1024000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 6518000000.0,
+     "revenue": 6864000000.0,
      "gross_profit": 3125000000.0,
      "cost_of_revenue": 3739000000.0,
      "op_income": 2763000000.0,
+     "eps_diluted": 3.36,
      "capex": 873000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 5893000000.0,
+     "revenue": 6217000000.0,
      "gross_profit": 2822000000.0,
      "cost_of_revenue": 3395000000.0,
      "op_income": 2458000000.0,
+     "eps_diluted": 2.87,
      "capex": 937000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 5759000000.0,
+     "revenue": 6085000000.0,
      "gross_profit": 2745000000.0,
      "cost_of_revenue": 3340000000.0,
      "op_income": 2401000000.0,
+     "eps_diluted": 3.11,
      "capex": 999000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 5927000000.0,
+     "revenue": 6244000000.0,
      "gross_profit": 2901000000.0,
      "cost_of_revenue": 3343000000.0,
      "op_income": 2549000000.0,
+     "eps_diluted": 3.01,
      "capex": 950000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "V": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 15615000000.0,
+     "revenue": 12139000000.0,
      "gross_profit": 9975000000.0,
      "cost_of_revenue": 2164000000.0,
      "op_income": 7736000000.0,
+     "eps_diluted": 3.19,
      "capex": 493000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 14817000000.0,
+     "revenue": 11633000000.0,
      "gross_profit": 8895000000.0,
      "cost_of_revenue": 2738000000.0,
      "op_income": 7130000000.0,
+     "eps_diluted": 2.97,
      "capex": 417000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 14155000000.0,
+     "revenue": 11230000000.0,
      "gross_profit": 9129000000.0,
      "cost_of_revenue": 2101000000.0,
      "op_income": 7563000000.0,
+     "eps_diluted": 3.14,
      "capex": 383000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 13956000000.0,
+     "revenue": 10901000000.0,
      "gross_profit": 8904000000.0,
      "cost_of_revenue": 1997000000.0,
      "op_income": 7445000000.0,
+     "eps_diluted": 3.03,
      "capex": 378000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 13796000000.0,
+     "revenue": 10724000000.0,
      "gross_profit": 8743000000.0,
      "cost_of_revenue": 1981000000.0,
      "op_income": 7051000000.0,
+     "eps_diluted": 2.62,
      "capex": 389000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "VRT": {
    "ccy": "USD",
@@ -5332,6 +5864,7 @@
      "gross_profit": 1643400000.0,
      "cost_of_revenue": 2669400000.0,
      "op_income": 991100000.0,
+     "eps_diluted": 1.95,
      "capex": 141800000.0
     },
     {
@@ -5340,6 +5873,7 @@
      "gross_profit": 1234900000.0,
      "cost_of_revenue": 2039400000.0,
      "op_income": 637900000.0,
+     "eps_diluted": 1.27,
      "capex": 174500000.0
     },
     {
@@ -5348,6 +5882,7 @@
      "gross_profit": 999700000.0,
      "cost_of_revenue": 1649800000.0,
      "op_income": 433600000.0,
+     "eps_diluted": 0.99,
      "capex": 114000000.0
     },
     {
@@ -5356,6 +5891,7 @@
      "gross_profit": 1121400000.0,
      "cost_of_revenue": 1758600000.0,
      "op_income": 606900000.0,
+     "eps_diluted": 1.14,
      "capex": 95000000.0
     },
     {
@@ -5364,56 +5900,62 @@
      "gross_profit": 1010700000.0,
      "cost_of_revenue": 1665100000.0,
      "op_income": 548300000.0,
+     "eps_diluted": 1.02,
      "capex": 46700000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "VST": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 5992000000.0,
+     "revenue": 6347000000.0,
      "gross_profit": 3134000000.0,
      "cost_of_revenue": 3213000000.0,
      "op_income": 1975000000.0,
+     "eps_diluted": 3.23,
      "capex": 747000000.0
     },
     {
      "end": "2026-06-30",
-     "revenue": 4401000000.0,
+     "revenue": 4017000000.0,
      "gross_profit": 1390000000.0,
      "cost_of_revenue": 2627000000.0,
      "op_income": 553000000.0,
+     "eps_diluted": 0.76,
      "capex": 689000000.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 5001000000.0,
+     "revenue": 5640000000.0,
      "gross_profit": 2410000000.0,
      "cost_of_revenue": 3230000000.0,
      "op_income": 1499000000.0,
+     "eps_diluted": 2.87,
      "capex": 883000000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 4957000000.0,
+     "revenue": 4584000000.0,
      "gross_profit": 1552000000.0,
      "cost_of_revenue": 3032000000.0,
      "op_income": 629000000.0,
+     "eps_diluted": 0.54,
      "capex": 836000000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 4778000000.0,
+     "revenue": 4971000000.0,
      "gross_profit": 1946000000.0,
      "cost_of_revenue": 3025000000.0,
      "op_income": 1042000000.0,
+     "eps_diluted": 1.75,
      "capex": 458000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "VZ": {
    "ccy": "USD",
@@ -5424,6 +5966,7 @@
      "gross_profit": 21225000000.0,
      "cost_of_revenue": 13088000000.0,
      "op_income": 8650000000.0,
+     "eps_diluted": 1.25,
      "capex": 6945000000.0
     },
     {
@@ -5432,6 +5975,7 @@
      "gross_profit": 21169000000.0,
      "cost_of_revenue": 13084000000.0,
      "op_income": 7179000000.0,
+     "eps_diluted": 0.92,
      "capex": 5081000000.0
     },
     {
@@ -5440,6 +5984,7 @@
      "gross_profit": 20767000000.0,
      "cost_of_revenue": 13673000000.0,
      "op_income": 8242000000.0,
+     "eps_diluted": 1.2,
      "capex": 4284000000.0
     },
     {
@@ -5448,6 +5993,7 @@
      "gross_profit": 19903000000.0,
      "cost_of_revenue": 16478000000.0,
      "op_income": 5004000000.0,
+     "eps_diluted": 0.55,
      "capex": 4858000000.0
     },
     {
@@ -5456,10 +6002,11 @@
      "gross_profit": 20475000000.0,
      "cost_of_revenue": 13346000000.0,
      "op_income": 8105000000.0,
+     "eps_diluted": 1.17,
      "capex": 4416000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "WDC": {
    "ccy": "USD",
@@ -5470,6 +6017,7 @@
      "gross_profit": 2534000000.0,
      "cost_of_revenue": 1847000000.0,
      "op_income": 2089000000.0,
+     "eps_diluted": 4.63,
      "capex": 227000000.0
     },
     {
@@ -5478,6 +6026,7 @@
      "gross_profit": 2028000000.0,
      "cost_of_revenue": 1719000000.0,
      "op_income": 1606000000.0,
+     "eps_diluted": 10.87,
      "capex": 108000000.0
     },
     {
@@ -5486,6 +6035,7 @@
      "gross_profit": 1676000000.0,
      "cost_of_revenue": 1661000000.0,
      "op_income": 1235000000.0,
+     "eps_diluted": 8.2,
      "capex": 145000000.0
     },
     {
@@ -5494,6 +6044,7 @@
      "gross_profit": 1380000000.0,
      "cost_of_revenue": 1637000000.0,
      "op_income": 963000000.0,
+     "eps_diluted": 4.73,
      "capex": 92000000.0
     },
     {
@@ -5502,92 +6053,105 @@
      "gross_profit": 1227000000.0,
      "cost_of_revenue": 1591000000.0,
      "op_income": 795000000.0,
+     "eps_diluted": 3.07,
      "capex": 73000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "WELL": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 3693033000.0,
+     "revenue": 3715777000.0,
      "gross_profit": 1447007000.0,
      "cost_of_revenue": 2246026000.0,
      "op_income": 672822000.0,
+     "eps_diluted": 0.54,
      "capex": 12724000.0
     },
     {
+     "end": "2026-06-30",
+     "revenue": 3544586000.0,
+     "eps_diluted": 0.61
+    },
+    {
      "end": "2026-03-31",
-     "revenue": 3305702000.0,
+     "revenue": 3351926000.0,
      "gross_profit": 1250282000.0,
      "cost_of_revenue": 2055420000.0,
      "op_income": 558424000.0,
+     "eps_diluted": 1.02,
      "capex": 8449000.0
     },
     {
      "end": "2025-12-31",
-     "revenue": 3134347000.0,
+     "revenue": 3181011000.0,
      "gross_profit": 1200415000.0,
      "cost_of_revenue": 1933932000.0,
      "op_income": -943730000.0,
+     "eps_diluted": 0.14,
      "capex": 7476000.0
     },
     {
      "end": "2025-09-30",
-     "revenue": 2628061000.0,
+     "revenue": 2685692000.0,
      "gross_profit": 1051013000.0,
      "cost_of_revenue": 1577048000.0,
      "op_income": 476989000.0,
+     "eps_diluted": 0.41,
      "capex": 6150000.0
-    },
-    {
-     "end": "2025-06-30",
-     "revenue": 2516141000.0,
-     "gross_profit": 1001430000.0,
-     "cost_of_revenue": 1514711000.0,
-     "op_income": 443332000.0,
-     "capex": 8653000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "WFC": {
    "ccy": "USD",
    "q": [
     {
      "end": "2026-09-30",
-     "revenue": 21870000000.0
+     "revenue": 21870000000.0,
+     "eps_diluted": 1.87
     },
     {
      "end": "2026-06-30",
-     "revenue": 22622000000.0
+     "revenue": 22622000000.0,
+     "eps_diluted": 2.0
     },
     {
      "end": "2026-03-31",
-     "revenue": 21446000000.0
+     "revenue": 21446000000.0,
+     "eps_diluted": 1.6
     },
     {
      "end": "2025-12-31",
-     "revenue": 21292000000.0
+     "revenue": 21292000000.0,
+     "eps_diluted": 1.62
     },
     {
      "end": "2025-09-30",
-     "revenue": 21436000000.0
+     "revenue": 21436000000.0,
+     "eps_diluted": 1.66
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "WMT": {
    "ccy": "USD",
    "q": [
+    {
+     "end": "2026-10-31",
+     "revenue": 188835000000.0,
+     "eps_diluted": 0.62
+    },
     {
      "end": "2026-07-31",
      "revenue": 187937000000.0,
      "gross_profit": 49133000000.0,
      "cost_of_revenue": 138804000000.0,
      "op_income": 9383000000.0,
+     "eps_diluted": 0.8,
      "capex": 7497000000.0
     },
     {
@@ -5596,6 +6160,7 @@
      "gross_profit": 44693000000.0,
      "cost_of_revenue": 133058000000.0,
      "op_income": 7493000000.0,
+     "eps_diluted": 0.67,
      "capex": 6684000000.0
     },
     {
@@ -5604,6 +6169,7 @@
      "gross_profit": 47041000000.0,
      "cost_of_revenue": 143615000000.0,
      "op_income": 8708000000.0,
+     "eps_diluted": 0.53,
      "capex": 8015000000.0
     },
     {
@@ -5612,18 +6178,11 @@
      "gross_profit": 44790000000.0,
      "cost_of_revenue": 134706000000.0,
      "op_income": 6696000000.0,
+     "eps_diluted": 0.77,
      "capex": 7218000000.0
-    },
-    {
-     "end": "2025-07-31",
-     "revenue": 177402000000.0,
-     "gross_profit": 44631000000.0,
-     "cost_of_revenue": 132771000000.0,
-     "op_income": 7286000000.0,
-     "capex": 6423000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:53+09:00"
   },
   "XOM": {
    "ccy": "USD",
@@ -5634,6 +6193,7 @@
      "gross_profit": 26757000000.0,
      "cost_of_revenue": 83746000000.0,
      "op_income": 18738000000.0,
+     "eps_diluted": 3.72,
      "capex": 7178000000.0
     },
     {
@@ -5642,6 +6202,7 @@
      "gross_profit": 25789000000.0,
      "cost_of_revenue": 88740000000.0,
      "op_income": 18195000000.0,
+     "eps_diluted": 3.48,
      "capex": 6527000000.0
     },
     {
@@ -5650,6 +6211,7 @@
      "gross_profit": 13893000000.0,
      "cost_of_revenue": 69268000000.0,
      "op_income": 5347000000.0,
+     "eps_diluted": 1.0,
      "capex": 6470000000.0
     },
     {
@@ -5658,6 +6220,7 @@
      "gross_profit": 15974000000.0,
      "cost_of_revenue": 64065000000.0,
      "op_income": 6003000000.0,
+     "eps_diluted": 1.53,
      "capex": 7450000000.0
     },
     {
@@ -5666,10 +6229,11 @@
      "gross_profit": 18834000000.0,
      "cost_of_revenue": 64497000000.0,
      "op_income": 9178000000.0,
+     "eps_diluted": 1.76,
      "capex": 8727000000.0
     }
    ],
-   "at": "2026-12-20T20:38+09:00"
+   "at": "2026-12-21T19:54+09:00"
   },
   "005930.KS": {
    "ccy": "KRW",
@@ -5680,6 +6244,7 @@
      "gross_profit": 135263852000000.0,
      "cost_of_revenue": 59989357000000.0,
      "op_income": 107440482000000.0,
+     "eps_diluted": 11260.0,
      "capex": 27667364000000.0
     },
     {
@@ -5688,6 +6253,7 @@
      "gross_profit": 119300711000000.0,
      "cost_of_revenue": 52198759000000.0,
      "op_income": 89492412000000.0,
+     "eps_diluted": 10712.0,
      "capex": 14783327000000.0
     },
     {
@@ -5696,6 +6262,7 @@
      "gross_profit": 81913173000000.0,
      "cost_of_revenue": 51960271000000.0,
      "op_income": 57232797000000.0,
+     "eps_diluted": 7056.0,
      "capex": 18176955000000.0
     },
     {
@@ -5704,6 +6271,7 @@
      "gross_profit": 44250975000000.0,
      "cost_of_revenue": 49586396000000.0,
      "op_income": 20073660000000.0,
+     "eps_diluted": 2880.0,
      "capex": 12759490000000.0
     },
     {
@@ -5712,10 +6280,11 @@
      "gross_profit": 33492127000000.0,
      "cost_of_revenue": 52569620000000.0,
      "op_income": 12166062000000.0,
+     "eps_diluted": 1801.0,
      "capex": 12191098000000.0
     }
    ],
-   "at": "2026-12-20T20:33+09:00"
+   "at": "2026-12-21T19:48+09:00"
   },
   "2317.TW": {
    "ccy": "TWD",
@@ -5726,6 +6295,7 @@
      "gross_profit": 181513292000.0,
      "cost_of_revenue": 2834120623000.0,
      "op_income": 115350449000.0,
+     "eps_diluted": 5.46,
      "capex": 81523371000.0
     },
     {
@@ -5734,6 +6304,7 @@
      "gross_profit": 154533321000.0,
      "cost_of_revenue": 2371361112000.0,
      "op_income": 94803032000.0,
+     "eps_diluted": 4.24,
      "capex": 45386263000.0
     },
     {
@@ -5742,6 +6313,7 @@
      "gross_profit": 130980560000.0,
      "cost_of_revenue": 1988552831000.0,
      "op_income": 75648689000.0,
+     "eps_diluted": 3.52,
      "capex": 36074486000.0
     },
     {
@@ -5750,6 +6322,7 @@
      "gross_profit": 153326971000.0,
      "cost_of_revenue": 2453045056000.0,
      "op_income": 85590585000.0,
+     "eps_diluted": 3.21,
      "capex": 61352219000.0
     },
     {
@@ -5758,13 +6331,14 @@
      "gross_profit": 130756642000.0,
      "cost_of_revenue": 1928192485000.0,
      "op_income": 70536196000.0,
+     "eps_diluted": 4.08,
      "capex": 36244607000.0
     }
    ],
-   "at": "2026-12-20T20:33+09:00"
+   "at": "2026-12-21T19:48+09:00"
   }
  },
- "at": "2026-12-20T20:38+09:00",
+ "at": "2026-12-21T19:54+09:00",
  "source": "Yahoo Finance 분기 손익·현금흐름(yfinance) — 두 번째 출처: 빈칸 보충·SEC 맞대기용, 1순위 아님",
  "note": "core/radar/yf_fin.py → coverage.py. 금액은 원 단위(달러가 아니면 ccy), capex는 양수."
 }
