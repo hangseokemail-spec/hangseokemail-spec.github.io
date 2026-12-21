@@ -381,3 +381,33 @@ html.w1-lock,html.w1-lock body{overflow:hidden}
   #v-brief .w1-ind li{font-size:14px;line-height:1.6}
   #v-brief .w1-foot li button{font-size:14.5px;line-height:1.45}
 }
+/* 12/21 금융 스레드 — Brief 한 쪽 자동 맞춤: 그날 글 길이로 넘치면 w1.js fitBrief가 단계(f1→f3)를 붙여 한 장에 넣는다(넓은 화면만, 글은 자르지 않음).
+   기준 화면 1366×1024에서 12/15~19 판이 19~126px 넘쳤던 것 — 계기판 그림·간격부터 줄이고, 글자는 마지막에 조금. */
+@media (min-width:1100px){
+  #v-brief.f1 .w1-gd{max-width:160px}#v-brief.f1 .w1-gdw{max-width:172px}
+  #v-brief.f1 .w1b{gap:5px}#v-brief.f1 .w1-gc{padding-block:3px 5px}
+  #v-brief.f1 .bf-past{margin:4px 0 6px;padding:5px 12px;line-height:1.5}
+  #v-brief.f1 .w1-ind li{line-height:1.35}
+  #v-brief.f2 .w1-gd{max-width:132px}#v-brief.f2 .w1-gdw{max-width:142px}
+  #v-brief.f2 .w1-gv>b{font-size:28px}
+  #v-brief.f2 .w1-reg p{font-size:13.5px;line-height:1.4}
+  #v-brief.f2 .w1-vd{font-size:13.5px;padding-block:3px}
+  #v-brief.f2 .w1-foot li button{font-size:13.5px;line-height:1.38;padding-block:1px}
+  #v-brief.f2 .w1-foot li+li{margin-top:1px}
+  #v-brief.f2 .bf-past{font-size:12.5px}
+  #v-brief.f3 .w1-gd{max-width:112px}#v-brief.f3 .w1-gdw{max-width:120px}
+  #v-brief.f3 .w1-gv>b{font-size:24px}
+  #v-brief.f3 .w1-ind li{font-size:12.5px;line-height:1.28}
+  #v-brief.f3 .w1-foot li button{font-size:13px;line-height:1.32}
+  #v-brief.f3 .w1-gc p,#v-brief.f3 .w1-past{font-size:12.5px;line-height:1.38}
+}
+/* 낮은 넓은 화면(11형 1180×820·노트북 1280×800)만 한 단계 더 */
+@media (min-width:1100px) and (max-height:900px){
+  #v-brief.f4 .w1-gd{max-width:96px}#v-brief.f4 .w1-gdw{max-width:104px}
+  #v-brief.f4 .w1-gv>b{font-size:21px}
+  #v-brief.f4 .w1-reg p{font-size:12.5px;line-height:1.35}
+  #v-brief.f4 .w1-foot li button{font-size:12.5px;line-height:1.28;padding-block:0}
+  #v-brief.f4 .w1-ind li{font-size:12px;line-height:1.22}
+  #v-brief.f4 .w1-vd{font-size:12.5px;padding-block:1px}
+  #v-brief.f4 .bf-past{font-size:12px;line-height:1.4;padding-block:3px}
+}

@@ -455,8 +455,19 @@
     if (B.locked_seat) lockSlot(D.cur, B.locked_seat.vault);
     if (sub === 'wind' || sub === 'ind' || sub === 'pulse') more(sub);
     const F0 = window.__bfFocus; window.__bfFocus = null;   // 12/13 GPT 검토 14번 — Front 내일 갈림길에서 왔으면 조건판의 그 줄을 열어 보임
+    fitBrief(el);
     if (F0 && F0.hash === location.hash && Number.isInteger(F0.ift) && (B.ifthen || [])[F0.ift]) { more('ifthen'); const r = document.querySelectorAll('.w1-oc .bf-ift .row')[F0.ift]; if (r) { r.classList.add('fr-back'); r.scrollIntoView({block: 'center'}); setTimeout(() => r.classList.remove('fr-back'), 2000); } }   // 옛 주소 #brief/wind 등은 그 칸의 전체 화면을 바로 연다
     return true;
+  }
+
+  /* 12/21 금융 스레드 — Brief 한 쪽 자동 맞춤(기준 1366×1024 넘침 0): 넓은 화면에서 쪽이 창보다 길면 f1→f3 단계를 하나씩 붙인다.
+     글꼴·textfit이 늦게 끝나도 맞게 조금 뒤 한 번 더, 창 크기가 바뀌면 다시. */
+  const FIT = ['f1', 'f2', 'f3', 'f4'];
+  function fitBrief(el) {
+    const run = () => { if (!el.isConnected || !el.classList.contains('on')) return; el.classList.remove(...FIT); if (innerWidth < 1100) return;
+      for (const c of FIT) { if (document.documentElement.scrollHeight <= innerHeight + 1) break; el.classList.add(c); } };
+    run(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(run, 60)); setTimeout(run, 900);
+    if (!window.__w1Fit) { window.__w1Fit = true; let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const v = document.getElementById('v-brief'); if (v && v.classList.contains('on') && v.querySelector('.w1b')) fitBrief(v); }, 150); }); }
   }
 
   /* ---------- Flow 한 쪽 — 심리·유동성 ---------- */
