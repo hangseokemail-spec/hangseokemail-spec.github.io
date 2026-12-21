@@ -131,7 +131,9 @@ def ask_judgments(L, data, hub):
             if rq.get('fp_after') == f:
                 asked[aid] = f; dirty = True   # 화면 길이 이 지문으로 이미 물음(12/14 페이블 3)
             continue                            # 다른 지문 요청이면 letters가 가져간 뒤 다음 회차에 다시 봄(제미나이 1·아스트라 2)
-        if any(x.endswith(f'-판단요청-{aid}.md') for x in letters):
+        last_j = max((os.path.basename(z)[:13] for z in glob.glob(os.path.join(L, 'wealth', 'judgments', aid, '*.json'))), default='')
+        # 그 일감 뒤에 판단이 나왔으면 끝난 요청 — 그 뒤 보유가 또 바뀐 것이니 새로 물음(12/22, 전에는 하루 동안 막혀 그 계좌 알림이 모두 '모름')
+        if any(x.endswith(f'-판단요청-{aid}.md') and x[:13] >= last_j for x in letters):
             continue                            # 24시간 안 일감 있음 — 지문을 모르니 asked에 안 적음, 하루 지나도 옛것이면 다시 물음
         book._judge_req(data, aid, jf, f, f'{B.stamp()[5:16]} 포트 연동 — 마지막 판단이 지금 보유보다 옛것')
         asked[aid] = f; dirty = True
@@ -222,6 +224,18 @@ def _selftest():
     assert ask_judgments(d, data, hub) == 1 and os.path.exists(os.path.join(data, 'wealth', 'in', 'judge_req', 't1.json'))
     os.remove(os.path.join(data, 'wealth', 'in', 'judge_req', 't1.json'))   # letters가 가져감
     assert ask_judgments(d, data, hub) == 0                          # 같은 지문은 다시 안 물음
+    t0 = B.now()
+    hh = lambda m: (t0 - __import__('datetime').timedelta(minutes=m)).strftime('%Y%m%d-%H%M')
+    jd = os.path.join(d, 'wealth', 'judgments', 't1')
+    for z in os.listdir(jd):
+        os.remove(os.path.join(jd, z))
+    B.write(os.path.join(jd, hh(60) + '.json'), {'fp': 'old'})
+    done = os.path.join(hub, 'core', 'b', 'inbox', 'done'); os.makedirs(done)
+    for i, (m, want) in enumerate(((30, 0), (120, 1))):              # 판단보다 뒤에 낸 일감이면 기다리고, 판단이 이미 나온 옛 일감이면 새로 물음
+        data = os.path.join(d, f'data{i}'); os.makedirs(data)
+        lp = os.path.join(done, f'{hh(m)}-판단요청-t1.md'); open(lp, 'w').close()
+        assert ask_judgments(d, data, hub) == want, (m, want)
+        os.remove(lp)
     print('port_sync 자체 시험 통과 — 처음 v1 · 그대로 건너뜀 · 바꿈 v2(계좌 1곳) · 되돌림 v3(지문 처음과 같음) · 옛 판단 요청 1번만')
     return d
 
