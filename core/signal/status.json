@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T23:09:33+09:00",
+ "updated": "2026-12-21T23:27:24+09:00",
  "letters": {
-  "core/signal/stock/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "stock",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/terminal/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "terminal",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
   "core/signal/top100/inbox/20261221-2020-a-takeover-새구조-공지.md": {
    "app": "top100",
    "status": "next-regular",
@@ -407,6 +397,17 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-21T23:09:33+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2325-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-21T23:27:24+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtYFSjS2i721bZ6TME"
+  },
+  "core/signal/workroom/inbox/20261221-2325-b-가림.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-21T23:27:24+09:00"
   }
  }
 }
