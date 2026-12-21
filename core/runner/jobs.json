@@ -9309,6 +9309,8 @@
   },
   {
    "name": "hq-approver",
+   "starve_min": 30,
+   "starve_why": "12/21 B 실행기: 12/21 05:48 뒤 7시간 안 돎(10분 칸이라 cron_age_boost를 못 받음) — 30분 넘으면 한 번 먼저, skip_if_pre라 몇 초",
    "lane": "quick",
    "skip_if_pre": true,
    "priority": 8,
@@ -9361,6 +9363,8 @@
   },
   {
    "name": "publish-down",
+   "starve_min": 30,
+   "starve_why": "12/21 B 실행기: 12/21 05:48 뒤 7시간 안 돎(10분 칸이라 cron_age_boost를 못 받음) — 30분 넘으면 한 번 먼저, skip_if_pre라 몇 초",
    "lane": "quick",
    "skip_if_pre": true,
    "priority": 8,
