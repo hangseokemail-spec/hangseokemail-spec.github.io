@@ -500,3 +500,11 @@
 {"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "메모리 투자", "model": "web-fetch", "tokens": 53569, "tools": 3, "ms": 22447, "service": "claude_sub"}
 {"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "트럼프 금리", "model": "web-fetch", "tokens": 26284, "tools": 2, "ms": 12228, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:25", "edition": "정식", "late_min": null, "missing": 1, "note": "오늘 텔레그램 없음(05:25까지) — 12/20·21 원자료+그록 X 3회차+웹 확인으로 대신, 사건 51·변방 5·블로그 2 · 일꾼 합 95.7만 토큰으로 상한 70만 넘음"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "Fable 해석", "model": "fable", "tokens": 201197, "tools": 7, "ms": 111042, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "공포탐욕 감시", "model": "sonnet", "tokens": 138453, "tools": 3, "ms": 6063, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "시장 기사", "model": "web-fetch", "tokens": 73865, "tools": 4, "ms": 41642, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "종목 기사", "model": "web-fetch", "tokens": 77153, "tools": 5, "ms": 80009, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "마감 기사", "model": "web-fetch", "tokens": 43942, "tools": 4, "ms": 19003, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "강세·약세 원인", "model": "web-fetch", "tokens": 66430, "tools": 6, "ms": 20547, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "role": "시스코 실적", "model": "web-fetch", "tokens": 65374, "tools": 5, "ms": 32839, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-22", "at": "06:37:10", "app": "seoks", "task": "아침코멘트", "start": "05:56", "end": "06:37", "edition": "정식", "late_min": null, "missing": 0, "note": "공포탐욕 서버 06:26 도착 뒤 숫자판 06:28·해석 06:30 · Fable 수정 1회 사용량 없음"}
