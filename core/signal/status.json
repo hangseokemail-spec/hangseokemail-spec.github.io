@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T18:12:17+09:00",
+ "updated": "2026-12-21T18:25:09+09:00",
  "letters": {
-  "core/b/inbox/20261220-1741-A한도-vooy-send.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T17:47:58+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8rvjNYJdfVU3Ev3fS"
-  },
   "core/signal/hq/inbox/20261220-1753-b-결과.md": {
    "app": "hq",
    "status": "deferred",
@@ -461,6 +455,12 @@
    "status": "fired",
    "at": "2026-12-21T18:12:17+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7jVyDBtcCQ1qdqVkW"
+  },
+  "core/b/inbox/20261221-1823-wealth-질문-20261221-1823-chat.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-21T18:25:09+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6pLePMrGgoK8ngMff"
   }
  }
 }
