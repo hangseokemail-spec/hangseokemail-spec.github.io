@@ -996,6 +996,13 @@ ASK_ID = re.compile(r'^[0-9]{8}-[0-9]{6}-[0-9a-f]{6}$')
 def _adir(L):
     d = os.path.join(L, 'workroom-asks')
     os.makedirs(d, exist_ok=True)
+    try:   # 12/21 텔레그램 중계(서버 실행기 union-relay, 다른 사용자)가 질문을 읽어 보내도록 그룹 읽기
+        os.chmod(d, 0o2775)
+        for f in glob.glob(os.path.join(d, '*.json')):
+            if os.stat(f).st_mode & 0o044 != 0o044:
+                os.chmod(f, 0o664)
+    except OSError:
+        pass
     return d
 
 

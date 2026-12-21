@@ -467,6 +467,8 @@ ASK_WHO = {'ca': '클로드 A', 'cb': '클로드 B', 'astra': '아스트라', 'g
 def _asks(sd):
     d = os.path.join(sd, 'radar-data', 'workroom-asks')
     out = []
+    if os.path.isdir(d):
+        os.listdir(d)   # 못 읽는 폴더면 PermissionError — 조용히 0건이 되지 않게(본 작업 상태에 남음)
     for f in sorted(glob.glob(os.path.join(d, '*.json')))[-80:]:
         try:
             out.append(json.load(open(f, encoding='utf-8')))
@@ -565,6 +567,11 @@ def cmd_idle(a):
             return 1
     except Exception as e:  # noqa: BLE001
         print('승인실 읽기 실패', mask(str(e)))
+        try:   # 30분에 한 번은 본 작업으로 넘겨 상태(relay_status.json asks.err)에 남김
+            if not st.get('asks_err_at') or (now() - dt.datetime.fromisoformat(st['asks_err_at'])).total_seconds() >= 1800:
+                return 1
+        except ValueError:
+            return 1
     W, wu, wb, _, _, pr = watch_look(a, st)
     if W and (pr is not None or wu or ((wb or st.get('w', {}).get('pend')) and batch_due(st))):
         return 1
@@ -598,7 +605,9 @@ def cmd_run(a):
         status['asks'] = {'sent': an, 'closed': af, 'errs': aerr[:3]}
         save_state(a.state, st)
     except Exception as e:  # noqa: BLE001
-        status['asks'] = {'err': mask(str(e))[:200]}
+        status['asks'] = {'err': mask(str(e))[:200], 'dir': os.path.join(a.state, 'radar-data', 'workroom-asks')}
+        st['asks_err_at'] = status['at'] if 'T' in status['at'] else now().isoformat(timespec='minutes')
+        save_state(a.state, st)
     if W and pr is not None:          # 처음 켬: 지금 것은 본 것으로, 요약 한 줄
         w = st.setdefault('w', {})
         line = W.prime(w, *pr)
