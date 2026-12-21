@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T08:50:07+09:00",
+ "updated": "2026-12-22T08:52:06+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-2120-nova-서아관심-그림.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T21:35:00+09:00"
-  },
   "core/signal/duet/inbox/20261221-2145-hq-작업실점검-깃허브열쇠.md": {
    "app": "duet",
    "status": "next-regular",
@@ -416,6 +411,12 @@
    "status": "fired",
    "at": "2026-12-22T08:50:07+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk78S5A9ggQTfN1dg7r"
+  },
+  "core/signal/hq/inbox/20261222-0851-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T08:52:06+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNwvrp81Jt4Dx5EjDhZ"
   }
  }
 }
