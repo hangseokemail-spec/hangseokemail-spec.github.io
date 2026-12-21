@@ -44,18 +44,8 @@ async function viaServer(body, tries) {
 async function post(body, tries = 3) {
   const srv = await viaServer(body, tries);
   if (srv) return srv;
-  const s = settings();
-  if (!s.apiKey) throw new Error('이 기기는 자산관리사 잠금이 안 풀렸어요 — 비밀번호로 잠금을 풀면 서버가 읽어요');
-  for (let n = 1; ; n++) {
-    let r;
-    try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': s.apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify(body) }); }
-    catch (e) { if (n < tries) { await sleep(2500 * n); continue; } throw new Error('Claude에 닿지 못했어요(인터넷·화면 꺼짐). 다시 눌러 주세요'); }
-    if (r.ok) return r.json();
-    const t = await r.text().catch(() => '');
-    if (r.status === 401) throw new Error('API 키가 맞지 않아요');
-    if ([429, 500, 502, 503, 529].includes(r.status) && n < tries) { await sleep(4000 * n); continue; }
-    throw new Error(`API 오류 ${r.status} (${body.model}) ${t.slice(0, 140)}`);
-  }
+  /* 12/22 석스님 "내가 만든 모든앱의 api키는 서버키 계정 a, 계정 b" — 기기에 남은 옛 키로 직접 부르는 길은 없앰(서버가 A→B로 넘김) */
+  throw new Error('이 기기는 자산관리사 잠금이 안 풀렸어요 — 비밀번호로 잠금을 풀면 서버 키로 불러요');
 }
 export async function callClaude({ model, system, content, maxTokens = 8000 }) {
   const ask = async (mt) => post({ model, max_tokens: mt, system: [{ type: 'text', text: `${system}\n\n답은 다른 말 없이 반드시 answer 도구를 한 번 불러, 위 스키마 칸 그대로 넣는다.`, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content }],

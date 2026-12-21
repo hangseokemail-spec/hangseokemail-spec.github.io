@@ -42,7 +42,7 @@
   const ready = () => !!pkey();
   // 12/17 석스님 "AI 키는 서버 공용 키 하나": seoks.app에서는 서버 길(POST /api/ai/claude)로 묻는다. 기기 키는 서버 길이 안 될 때만(예전에 넣어 둔 것).
   const SERVER = /(^|\.)seoks\.app$/.test(location.hostname);
-  const canAsk = () => SERVER || !!keys().ck;
+  const canAsk = () => SERVER;   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b"
   const askModel = () => { const m = keys().askModel; return (m && m.replace(/^claude-(opus|sonnet)-5-5$/, 'claude-$1-5-6')) || CFG.models.ask || 'claude-sonnet-5-6'; };   // 12/22 석스님: 5.5 몫은 5.6이
 
   /* ── 판정 단추 받는 곳(Picker 서버 — core/runner/picker_api.py가 응답 모양의 정답) ── */
@@ -367,8 +367,9 @@
           if (sr.ok && sj && sj.content) { text = sj.content.map((c) => c.text || '').join(''); Object.assign(usage, sj.usage || {}); out.innerHTML = mdLite(text); done = true; }
           else srvErr = (sj && sj.error) || `서버 ${sr.status}`;
         } catch (e) { if (e.name === 'AbortError') throw e; srvErr = '서버에 닿지 못함'; }
-        if (!done && !keys().ck) throw new Error(srvErr);
+        if (!done) throw new Error(srvErr);   // 12/22 석스님 — 기기 옛 키로 넘기지 않음(서버가 A→B)
       }
+      if (!done) throw new Error('서버 공용 키 길은 seoks.app에서만 열려요');
       if (!done) {
       const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: CH(), signal: ASK.ctrl.signal,
         body: JSON.stringify({ model, max_tokens: 2000, stream: true, system: sys, messages: hist }) });

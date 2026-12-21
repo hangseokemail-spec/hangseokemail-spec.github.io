@@ -5,7 +5,7 @@ import { searchAssets, getUniverse } from './data.js';
 import { defaultBtState, newPortfolio } from './nlp.js';
 
 const SERVER = /(^|\.)seoks\.app$/.test(location.hostname);
-export function hasKey() { return SERVER || !!settings().apiKey; }
+export function hasKey() { return SERVER; }
 
 /** use: 'parse'(문장 해석·캡처 인식) | 'explain'(백테스트 결과 해석) | 'report'(리포트 요약) — 기기 키로 부를 때만 설정의 모델(서버 길은 서버가 정함) */
 export const modelFor = (use) => settings().models?.[use] || settings().model || 'claude-sonnet-5-6';
@@ -25,9 +25,10 @@ async function call({ system, content, maxTokens = 1500, use = 'parse' }) {
     const o = await viaServer(body);
     if (o.j) return (o.j.content || []).map((c) => c.text || '').join('');
     srvErr = o.err;
-    if (!s.apiKey) throw new Error(srvErr);
+    throw new Error(srvErr);   // 12/22 석스님 "모든앱의 api키는 서버키 계정 a, 계정 b" — 기기 옛 키로 넘기지 않음
   }
-  if (!s.apiKey) throw new Error('서버 공용 키 길은 seoks.app에서만 열려요');
+  throw new Error('서버 공용 키 길은 seoks.app에서만 열려요');
+  /* eslint-disable no-unreachable */
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
