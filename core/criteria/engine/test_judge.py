@@ -9,6 +9,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import judge as J  # noqa: E402
+import port_v2 as P  # noqa: E402
+
+VER = os.path.join(J.HUB, 'core', 'criteria', 'versions')
+V1 = os.path.join(VER, '2026-12-council.json')      # 옛 기준판(시험용으로 고정)
+V2 = os.path.join(VER, '2026-12-v2.json')           # 포트 v2 A안(석스님 12/20 11:16)
 
 NAN = float('nan')
 CASES = []
@@ -263,12 +268,55 @@ def c33_model_weights_sum_one():
 
 @case
 def c34_real_data_deterministic_and_known_day():
-    s1 = J.judge('2026-12-18'); s2 = J.judge('2026-12-18')
+    s1 = J.judge('2026-12-18', cur_path=V1); s2 = J.judge('2026-12-18', cur_path=V1)
     assert s1['sig'] == s2['sig'] and s1['주문'] == s2['주문']
     acts = [(o['asset'], o['act'], o['size']) for o in s1['주문']]
     assert ('QQQ', '다시 들기', 1.0) in acts and ('SMH', '다시 들기', 0.5) in acts, acts   # final.md 3절 '남은 일은 다시 들기(SMH 반 몫)'
-    s0 = J.judge('2026-12-17')
+    s0 = J.judge('2026-12-17', cur_path=V1)
     assert s0['안전층']['QQQ']['상태'] == 'out' and s0['안전층']['SMH']['상태'] == 'out'
+
+
+
+# ---- 포트 v2(A안 축80·회전3) — 축 단계·회전 유지/교체·주 마지막 거래일·과거 시험 재현
+@case
+def c35_v2_axis_levels():
+    assert P.axis_level(101, 100, 0.0, 0.05) == 1.0, '200일선 위면 전부(12개월 상관없음)'
+    assert P.axis_level(100, 100, 0.10, 0.05) == 0.5, '200일선과 같으면 위가 아님 → 12개월 > 단기채면 절반'
+    assert P.axis_level(99, 100, 0.05, 0.05) == 0.0, '12개월 = 단기채는 0(등호는 아래 단계)'
+    assert P.axis_level(99, NAN, 0.3, 0.05) == 0.0, '200일선 없으면 0'
+
+
+@case
+def c36_v2_rotation_keep_and_swap():
+    ranked = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
+    up = set(ranked)
+    assert P.pick_rotation(['F', 'C', 'E'], ranked, up, 3, 6) == ['F', 'C', 'E'], '6위 안이면 유지(1·2위가 비어도)'
+    assert P.pick_rotation(['G', 'C', 'E'], ranked, up, 3, 6) == ['C', 'E', 'A'], '7위는 전부 교체 → 1위'
+    assert P.pick_rotation(['C', 'E', 'D'], ranked, up - {'E'}, 3, 6) == ['C', 'D', 'A'], '200일선 아래면 교체'
+    assert P.pick_rotation([], ['A', 'B'], {'A'}, 3, 6) == ['A'], '자격 모자라면 빈자리(BIL)'
+
+
+@case
+def c37_v2_week_last_day_holidays():
+    closed = {'2026-12-25', '2027-01-01'}
+    assert P.is_week_last(dt.date(2026, 12, 18), closed) is True
+    assert P.is_week_last(dt.date(2026, 12, 23), closed) is False
+    assert P.is_week_last(dt.date(2026, 12, 24), closed) is True, '12/25 휴장 → 목요일이 점검일'
+    assert P.is_week_last(dt.date(2026, 12, 31), closed) is True
+
+
+@case
+def c38_v2_reproduces_council_and_orders():
+    s = J.judge('2026-12-18', cur_path=V2)
+    v = s['v2']
+    assert s['v'] == 2 and v['점검일'] is True
+    w = v['모델 몫']['규칙']
+    assert sorted(w) == ['QQQ', 'SMH', 'USMV', 'XLP', 'XLV'] and all(abs(x - 0.2) < 1e-3 for x in w.values()), w   # final.md 3절
+    acts = [(o['kind'], o['asset'], o['act']) for o in s['주문']]
+    assert ('축', 'QQQ', '들기') in acts, acts
+    assert all(o['size'] in (1.0, 0.5) for o in s['주문']), s['주문']
+    s2 = J.judge('2026-12-17', cur_path=V2)
+    assert s2['v2']['점검일'] is False and s2['주문'] == [], '주중엔 주문 없음'
 
 
 def main():

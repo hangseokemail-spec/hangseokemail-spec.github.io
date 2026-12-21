@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""포트 v2 판정 — A안 '축80·회전3'(석스님 12/20 11:16 확정, core/council/2026-12-20-port-v2/final.md 1절).
+
+judge.py가 current.json에 portfolio_v2가 있으면 이 모듈을 부른다(RULES_V 2). 의장 엔진 bt/chair_verify.py run()과
+같은 규칙을 2006-06-01부터 asof까지 그대로 돌려 '모델 판'(보유 아님)을 만든다 — 과거 시험과 실전 판정이 한 코드다.
+
+- 점검: 그 주 마지막 거래일 종가(휴장 달력 projects.json usMarketClosed). 체결은 다음 거래일 종가.
+- 축: SMH 40 · QQQ 40. 총수익 종가 > 총수익 200일선 → 전부, 아니고 12개월 총수익 > BIL 12개월 → 절반, 둘 다 아니면 0.
+- 회전: AI 묶음 밖 ETF 33개, 점수 (3+6+12개월 총수익)/3. 200일선 위 + 점수 순으로 빈자리(3). 순위 6위 안·200일선 위면 유지,
+  벗어나면 그 자리를 다음 순위로 전부 바꿈. 모자라면 BIL.
+- 몫: 회전 한 자리 = (1 − 축 몫) ÷ 3. 권고가 나는 점검일에만 모든 자리를 규칙 몫으로 맞춤(A안). 그 밖의 주는 손대지 않음(몫 흘러감).
+공개 허브 — 자산 수준 모델 판정만. 보유·수량·계좌 없음.
+"""
+import bisect
+import datetime as dt
+import json
+import os
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUB = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+PX = os.path.join(HUB, 'stock', 'data', 'px')
+START = '2006-06-01'
+BEAR_IN, BEAR_OUT = -0.20, -0.10   # final.md 0절 3번 — SPY 총수익 252일 고점 대비
+
+
+def load(t, px=PX):
+    f = os.path.join(px, f'{t}.json')
+    if not os.path.exists(f):
+        return None, {}
+    d = json.load(open(f))
+    s = str(d['d0'])
+    day = dt.date(int(s[:4]), int(s[4:6]), int(s[6:]))
+    ds = [day]
+    for k in d['dd']:
+        ds.append(ds[-1] + dt.timedelta(days=k))
+    dv = {}
+    for a, v in d.get('dv') or []:
+        a = str(a)
+        k = dt.date(int(a[:4]), int(a[4:6]), int(a[6:]))
+        dv[k] = dv.get(k, 0) + v
+    return dict(zip(ds, d['c'])), dv
+
+
+def is_week_last(day, closed):
+    """그 주 마지막 거래일인가 — 다음 거래일(주말·휴장 뺌)이 다른 주(ISO)면 참."""
+    d = day + dt.timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in closed:
+        d += dt.timedelta(days=1)
+    return d.isocalendar()[:2] != day.isocalendar()[:2]
+
+
+def axis_level(tr, a200, m12, bil12):
+    """축 한 자산의 몫 단계: 1.0 전부 · 0.5 절반 · 0.0. 자료 없으면 0(chair_verify와 같음). 등호는 아래 단계."""
+    if np.isnan(a200) or np.isnan(m12) or np.isnan(tr):
+        return 0.0
+    if tr > a200:
+        return 1.0
+    return 0.5 if m12 > bil12 else 0.0
+
+
+def pick_rotation(held, ranked, up, K, keep_rank):
+    """held: 지금 회전 자리(순서 유지) · ranked: 점수 순 티커 · up: 200일선 위 집합 → 새 자리 목록.
+    유지 = 순위 < keep_rank(0부터) 이고 200일선 위. 빈자리는 점수 순으로 200일선 위인 것."""
+    rank = {t: k for k, t in enumerate(ranked)}
+    keep = [t for t in held if t in rank and rank[t] < keep_rank and t in up]
+    for t in ranked:
+        if len(keep) >= K:
+            break
+        if t in up and t not in keep:
+            keep.append(t)
+    return keep
+
+
+class Model:
+    def __init__(self, cfg, asof=None, px=PX, closed=()):
+        pv = cfg
+        self.K = pv['rotation']['slots']['추천']
+        self.keep_rank = pv['rotation']['keep_rank']['추천']
+        self.axis = pv['core']['assets']
+        self.axw = pv['core']['share_total']
+        self.split = {t: 1 / len(self.axis) for t in self.axis}
+        self.rot = pv['rotation']['universe']
+        self.closed = set(closed)
+        spy, _ = load('SPY', px)
+        dates = [d for d in sorted(spy) if d >= dt.date(2005, 1, 3)]
+        if asof:
+            dates = [d for d in dates if d <= dt.date.fromisoformat(asof)]
+        self.D = dates
+        N = self.N = len(dates)
+        ix = {d: i for i, d in enumerate(dates)}
+        self.P, self.R, self.TR, self.missing = {}, {}, {}, []
+        for t in sorted(set(self.rot + self.axis + ['BIL', 'SPY'])):
+            m, dv = load(t, px)
+            p = np.full(N, np.nan)
+            if m:
+                for d, v in m.items():
+                    if d in ix and v:
+                        p[ix[d]] = v
+            if m is None or np.isnan(p[-1]):
+                self.missing.append(t)
+            if np.isnan(p).all():
+                self.P[t] = p
+                self.R[t] = np.zeros(N)
+                self.TR[t] = np.full(N, np.nan)
+                continue
+            first = int(np.argmax(~np.isnan(p)))
+            for i in range(first + 1, N):
+                if np.isnan(p[i]):
+                    p[i] = p[i - 1]
+            div = np.zeros(N)
+            for d, v in dv.items():
+                j = bisect.bisect_left(dates, d)
+                if j < N and d >= dates[0]:
+                    div[j] += v
+            r = np.zeros(N)
+            r[1:] = (p[1:] + div[1:]) / p[:-1] - 1
+            r[np.isnan(r)] = 0
+            tr = np.cumprod(1 + r)
+            tr[np.isnan(p)] = np.nan
+            self.P[t], self.R[t], self.TR[t] = p, r, tr
+        self.A200 = {t: self._sma(self.TR[t], 200) for t in self.TR}
+        self.M = {n: {t: self._mom(self.TR[t], n) for t in self.TR} for n in (63, 126, 252)}
+        self.FRI = [(dates[i + 1].isocalendar()[:2] != dates[i].isocalendar()[:2]) if i < N - 1 else is_week_last(dates[i], self.closed) for i in range(N)]
+
+    def _sma(self, a, n):
+        o = np.full(self.N, np.nan)
+        if len(a) < n:
+            return o
+        c = np.cumsum(np.r_[0, np.nan_to_num(a)])
+        bad = np.cumsum(np.r_[0, np.isnan(a).astype(int)])
+        s = (c[n:] - c[:-n]) / n
+        ok = (bad[n:] - bad[:-n]) == 0
+        o[n - 1:][ok] = s[ok]
+        return o
+
+    def _mom(self, a, n):
+        o = np.full(self.N, np.nan)
+        o[n:] = a[n:] / a[:-n] - 1
+        return o
+
+    def check(self, i, held):
+        """점검일 i 종가까지로 → (축 단계, 순위표, 200일선 위 집합, 새 회전 자리, 새 목표 몫)."""
+        bil12 = self.M[252]['BIL'][i]
+        bil12 = 0.0 if np.isnan(bil12) else bil12
+        ax = {t: axis_level(self.TR[t][i], self.A200[t][i], self.M[252][t][i], bil12) for t in self.axis}
+        elig = []
+        for t in self.rot:
+            m3, m6, m12, a = self.M[63][t][i], self.M[126][t][i], self.M[252][t][i], self.A200[t][i]
+            if np.isnan(m12) or np.isnan(a) or np.isnan(m3) or np.isnan(m6):
+                continue
+            elig.append(((m3 + m6 + m12) / 3, t))
+        elig.sort(reverse=True)
+        ranked = [t for _, t in elig]
+        up = {t for t in ranked if self.TR[t][i] > self.A200[t][i]}
+        keep = pick_rotation(held, ranked, up, self.K, self.keep_rank)
+        axs = sum(self.axw * self.split[t] * ax[t] for t in self.axis)
+        slot = (1 - axs) / self.K
+        new = {}
+        for t in self.axis:
+            if ax[t]:
+                new[t] = self.axw * self.split[t] * ax[t]
+        for t in keep:
+            new[t] = new.get(t, 0) + slot
+        if len(keep) < self.K:
+            new['BIL'] = new.get('BIL', 0) + slot * (self.K - len(keep))
+        return ax, elig, up, keep, new, bil12
+
+    def run(self, cost=0.0005):
+        """chair_verify.run(K, hold_rank, axw=.8, drift=True, fri=True, only_change=True) 그대로 + 권고 기록."""
+        N, D = self.N, self.D
+        i0 = next(i for i, d in enumerate(D) if d >= dt.date.fromisoformat(START))
+        tgt = {'BIL': 1.0}
+        cur = dict(tgt)
+        held, W, pend = [], {}, None
+        rets = np.zeros(N)
+        n_chg = np.zeros(N)
+        self.events = []      # (점검일 i, 바뀜 목록)
+        self.last = None
+        for i in range(i0, N):
+            rr = sum(w * self.R[t][i] for t, w in cur.items())
+            rets[i] = rr
+            if rr > -1:
+                cur = {t: w * (1 + self.R[t][i]) / (1 + rr) for t, w in cur.items()}
+            if pend is not None:
+                new, k = pend
+                turn = sum(abs(new.get(t, 0) - cur.get(t, 0)) for t in set(new) | set(cur))
+                rets[i] -= turn * cost
+                cur = dict(new)
+                n_chg[i] = k
+                pend = None
+            if not self.FRI[i]:
+                continue
+            ax, elig, up, keep, new, bil12 = self.check(i, held)
+            k = max(len([t for t in keep if t not in held]), len([t for t in held if t not in keep]))
+            k += sum(1 for t in self.axis if round(ax[t] * 2) != round(W.get(t, -1) * 2))
+            ch = any(abs(new.get(t, 0) - tgt.get(t, 0)) > 1e-9 for t in set(new) | set(tgt))
+            self.last = dict(i=i, ax=ax, ax_prev=dict(W), elig=elig, up=up, held_prev=list(held), keep=list(keep), new=new,
+                             tgt_prev=dict(tgt), cur_before=dict(cur), changed=ch, bil12=bil12)
+            W = dict(ax)
+            held = keep
+            if ch:
+                pend = (new, k)
+                tgt = new
+                self.events.append((i, k))
+        self.rets, self.n_chg, self.cur, self.tgt, self.held, self.W = rets, n_chg, cur, tgt, held, W
+        return self
+
+    # ------------------------------------------------------------ 상태
+    def bear(self):
+        """대세 하락(사전 정의): SPY 총수익 252일 고점 대비 −20% 다음 날 진입, −10% 안으로 돌아오면 해제."""
+        tr = self.TR['SPY']
+        on = False
+        for i in range(1, self.N):
+            w = tr[max(0, i - 252):i]
+            w = w[~np.isnan(w)]
+            if not len(w) or np.isnan(tr[i - 1]):
+                continue
+            hi = max(w.max(), tr[i - 1])
+            dd = tr[i - 1] / hi - 1      # 어제 종가로 오늘 판정(다음 날부터)
+            if not on and dd <= BEAR_IN:
+                on = True
+            elif on and dd > BEAR_OUT:
+                on = False
+        w = tr[max(0, self.N - 252):]
+        dd_now = float(tr[-1] / np.nanmax(w) - 1)
+        return on, dd_now
+
+    def stats(self):
+        c = np.cumprod(1 + self.rets)
+        dd = float(c[-1] / c.max() - 1)
+        y1 = max(0, self.N - 252)
+        m12 = float(c[-1] / c[y1] - 1)
+        spy12 = float(self.TR['SPY'][-1] / self.TR['SPY'][y1] - 1)
+        n1y = int(self.n_chg[y1:].sum())
+        return dd, m12, spy12, n1y
+
+    def price_line(self, t, i, tr_level):
+        """총수익 값 → 그날 가격 환산(덜기선·다시 들 값 표시용, 배당 차이 ±1%)."""
+        return float(self.P[t][i] / self.TR[t][i] * tr_level)
+
+
+def state(cfg, asof=None, px=PX, closed=()):
+    m = Model(cfg, asof, px, closed).run()
+    i = m.N - 1
+    day = m.D[i]
+    week_last = m.FRI[i]
+    L = m.last   # 마지막 점검(오늘이 점검일이면 오늘)
+    # 오늘 종가 기준 판(점검일이 아니어도 참고로 계산 — 주문은 점검일에만)
+    ax, elig, up, keep, new, bil12 = m.check(i, m.held if not week_last else L['held_prev'])
+    rank = {t: k + 1 for k, (_, t) in enumerate(elig)}
+    score = {t: s for s, t in elig}
+    axis = {}
+    for t in m.axis:
+        tr, a200, m12 = m.TR[t][i], m.A200[t][i], m.M[252][t][i]
+        lvl = m.W.get(t, 0.0)      # 모델 단계 = 마지막 점검 판정(주중엔 바뀌지 않음)
+        lvl_now = ax[t]            # 오늘 종가로 다시 재면(참고)
+        line200 = m.price_line(t, i, a200) if not np.isnan(a200) else None
+        line12 = float(m.P[t][i] / (1 + m12) * (1 + bil12)) if not np.isnan(m12) else None
+        axis[t] = {
+            '종가': round(float(m.P[t][i]), 2), '단계': {1.0: '전부', 0.5: '절반', 0.0: '0'}[lvl], '오늘 종가로 재면': {1.0: '전부', 0.5: '절반', 0.0: '0'}[lvl_now], '몫 규칙': round(m.axw * m.split[t] * lvl, 4),
+            '200일선(가격 환산)': round(line200, 2) if line200 else None, '200일선까지 %': round((tr / a200 - 1) * 100, 1) if not np.isnan(a200) else None,
+            '12개월 총수익 %': round(float(m12) * 100, 1) if not np.isnan(m12) else None, '단기채 12개월 %': round(bil12 * 100, 1),
+            '12개월−단기채 %p': round((float(m12) - bil12) * 100, 1) if not np.isnan(m12) else None,
+            '다시 들 값(200일선)': round(line200, 2) if line200 and lvl < 1 else None,
+            '다시 들 값(절반, 12개월 = 단기채)': round(line12, 2) if lvl == 0 and line12 else None,
+            '덜기선': (round(line200, 2) if lvl == 1.0 else round(line12, 2) if lvl == 0.5 and line12 else None),
+            '덜기선 뜻': '금요일 종가가 200일선 아래면 절반' if lvl == 1.0 else '금요일 종가가 이 값 아래(12개월 ≤ 단기채)면 0' if lvl == 0.5 else '',
+            # news_bonus·옛 화면 호환(안전층 칸): 0이면 'out'
+            '상태': 'out' if lvl == 0 else 'hold', '다음 장 덜기선': round(line200, 2) if lvl == 1.0 and line200 else (round(line12, 2) if lvl == 0.5 and line12 else None),
+            '다음 장 다시 들 값': round(line200, 2) if lvl < 1 and line200 else None, '200일선 아래': bool(not np.isnan(a200) and tr <= a200),
+        }
+    slots = []
+    for n, t in enumerate(m.held, 1):
+        a = m.A200[t][i]
+        slots.append({'자리': n, '자산': t, '규칙 몫': round(m.tgt.get(t, 0), 4), '흘러간 몫': round(m.cur.get(t, 0), 4),
+                      '점수 %': round(score[t] * 100, 1) if t in score else None, '순위': rank.get(t),
+                      '200일선까지 %': round((m.TR[t][i] / a - 1) * 100, 1) if not np.isnan(a) else None,
+                      '200일선(가격 환산)': round(m.price_line(t, i, a), 2) if not np.isnan(a) else None,
+                      '상태': '유지' if (t in keep) else '교체 임박'})
+    wait = [{'자산': t, '점수 %': round(s * 100, 1), '순위': rank[t], '200일선 위': t in up,
+             '까닭': '자리가 차 있음(유지 순위 버팀)' if t in up else '200일선 아래'} for s, t in elig if t not in m.held][:4]
+    orders = []
+    if week_last and L and L['changed']:
+        prev, new_t = L['held_prev'], L['keep']
+        outs = [t for t in prev if t not in new_t]
+        ins = [t for t in new_t if t not in prev]
+        for n, (a_, b_) in enumerate(zip(outs, ins), 1):
+            orders.append({'prio': 1, 'kind': '바꿈', 'asset': a_, 'act': '덜기', 'size': 1.0, 'to': b_,
+                           'why': f"{a_} 순위 {rank.get(a_, '밖')} · 200일선 {'위' if a_ in up else '아래'} → 순위 {m.keep_rank}위 밖이거나 200일선 아래"})
+            orders.append({'prio': 2, 'kind': '바꿈', 'asset': b_, 'act': '들기', 'size': 1.0, 'from': a_,
+                           'why': f"{b_} 순위 {rank.get(b_)} · 200일선 위"})
+        for a_ in outs[len(ins):]:
+            orders.append({'prio': 1, 'kind': '바꿈', 'asset': a_, 'act': '덜기', 'size': 1.0, 'to': 'BIL', 'why': '자격 있는 후보 모자람 → 단기채'})
+        for b_ in ins[len(outs):]:
+            orders.append({'prio': 2, 'kind': '바꿈', 'asset': b_, 'act': '들기', 'size': 1.0, 'from': 'BIL', 'why': f"{b_} 순위 {rank.get(b_)} · 빈자리"})
+        for t in m.axis:
+            a0, a1 = L['ax_prev'].get(t, 0.0), L['ax'][t]
+            if round(a0 * 2) != round(a1 * 2):
+                nm = {1.0: '전부', 0.5: '절반', 0.0: '0'}
+                orders.append({'prio': 1 if a1 < a0 else 2, 'kind': '축', 'asset': t, 'act': '덜기' if a1 < a0 else '들기',
+                               'size': round((a0 - a1) / a0, 2) if a1 < a0 else round(a1 - a0, 2),
+                               'from_level': nm[a0], 'to_level': nm[a1],
+                               'why': {1.0: '총수익 종가 > 200일선', 0.5: '200일선 아래 · 12개월 총수익 > 단기채', 0.0: '200일선 아래 · 12개월 총수익 ≤ 단기채'}[a1]})
+        orders.append({'prio': 3, 'kind': '맞춤', 'asset': '나머지 자리', 'act': '규칙 몫으로 맞춤', 'size': 1.0,
+                       'why': 'A안 — 권고가 나는 금요일에 모든 자리를 규칙 몫으로(한 장 주문표)'})
+    bear_on, spy_dd = m.bear()
+    dd, m12, spy12, n1y = m.stats()
+    trip = {
+        '① 대세 하락 아닌데 −30% 넘음': bool(dd <= -0.30 and not bear_on),
+        '② 12개월이 SPY보다 10%p 넘게 뒤짐': bool(m12 - spy12 < -0.10),
+        '③ 1년 권고 40번 초과': bool(n1y > 40),
+    }
+    return {
+        'asof': str(day), '점검일': bool(week_last), '마지막 점검': str(m.D[L['i']]) if L else None,
+        '결측': m.missing,
+        '축': axis,
+        '회전': slots,
+        '대기 후보': wait,
+        '순위표': [{'순위': k + 1, '자산': t, '점수 %': round(s * 100, 1), '200일선 위': t in up} for k, (s, t) in enumerate(elig[:10])],
+        '모델 몫': {'규칙': {t: round(w, 4) for t, w in m.tgt.items()}, '흘러간': {t: round(w, 4) for t, w in m.cur.items()},
+                  '오늘 종가로 다시 재면': {t: round(w, 4) for t, w in new.items()},
+                  '뜻': '규칙 = 마지막 권고 때 맞춘 몫 · 흘러간 = 그 뒤 값이 움직여 바뀐 몫 · 오늘 종가로 다시 재면 = 지금이 점검일이라면(참고, 주문 아님). 보유 아님'},
+        '국면': {'대세 하락(사전 정의)': bear_on, 'SPY 252일 고점 대비 %': round(spy_dd * 100, 1), '낙폭 한도': '−40%' if bear_on else '−30%'},
+        '틀릴 조건': {**trip, '모델 고점 대비 %': round(dd * 100, 1), '모델 12개월 %': round(m12 * 100, 1), 'SPY 12개월 %': round(spy12 * 100, 1), '1년 권고 수': n1y},
+        '주문': orders,
+        '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()}},
+    }
+
+
+def order_sheet(s):
+    """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄."""
+    v = s['v2']
+    head = f"[포트 v2] {v['asof']} 종가 판정 → {s.get('체결일', '다음 장')} 종가 체결"
+    if not v['주문']:
+        return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%"
+    L = [head]
+    for o in v['주문']:
+        if o['kind'] == '바꿈' and o['act'] == '덜기':
+            L.append(f"[바꿈] {o['asset']} 전부 → {o['to']} | {o['why']}")
+        elif o['kind'] == '축':
+            L.append(f"[축] {o['asset']} {o['from_level']} → {o['to_level']} | {o['why']}")
+    L.append('맞춘 뒤 몫(규칙 값, 매매 권유 아님):')
+    for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0])):
+        L.append(f"  {t} {w * 100:.0f}")
+    trip = [k for k, x in v['틀릴 조건'].items() if x is True]
+    if trip:
+        L.append('틀릴 조건 켜짐: ' + ' · '.join(trip) + ' → 축 70으로 낮추고 다시 잼(주간 회의)')
+    L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
+    return '\n'.join(L)

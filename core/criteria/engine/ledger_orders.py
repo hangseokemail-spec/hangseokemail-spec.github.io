@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""계좌별 주문 — 공개 판정(core/criteria/state.json) × 비공개 보유(seoks-ledger wealth/db/holdings.json) → 비공개 장부에만 씀 (2026-12-20 B 실행기).
+"""계좌별 주문 — ★12/21부터 state.json v 2(포트 v2)면 v2_table: 점검일마다 원칙 계좌의 규칙 몫 대 지금 몫·수량 차이.
+ 공개 판정(core/criteria/state.json) × 비공개 보유(seoks-ledger wealth/db/holdings.json) → 비공개 장부에만 씀 (2026-12-20 B 실행기).
 
     python3 "$RUNNER_HUB/core/criteria/engine/ledger_orders.py" --ledger . --hub "$RUNNER_HUB"     # 서버 작업 criteria-ledger(repo seoks-ledger)
     → <ledger>/wealth/db/criteria_orders/<asof>.json  (공개 허브에는 아무것도 쓰지 않는다 — 종목·수량·계좌가 들어 있으므로)
@@ -23,8 +24,9 @@ def main():
     ap.add_argument('--ledger', default='.')
     ap.add_argument('--hub', default=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')))
     ap.add_argument('--out')
+    ap.add_argument('--state', help='판정 파일(미리보기용 — 기본 허브 core/criteria/state.json)')
     a = ap.parse_args()
-    st = json.load(open(os.path.join(a.hub, 'core', 'criteria', 'state.json'), encoding='utf-8'))
+    st = json.load(open(a.state or os.path.join(a.hub, 'core', 'criteria', 'state.json'), encoding='utf-8'))
     db = os.path.join(a.ledger, 'wealth', 'db')
     hold = json.load(open(os.path.join(db, 'holdings.json'), encoding='utf-8'))
     acc = json.load(open(os.path.join(db, 'accounts.json'), encoding='utf-8'))
@@ -44,6 +46,8 @@ def main():
         for r in json.load(open(f, encoding='utf-8')).get('rows', []):
             if r.get('kind') == '덜기' and r.get('qty'):
                 last_trim[(r['account'], r['ticker'])] = r['qty']
+    if st.get('v') == 2:
+        return v2_table(st, hold, rule, path, a.hub)
     rows = []
     for o in st.get('주문', []):
         tk = o['asset']
@@ -70,6 +74,55 @@ def main():
            '미룸': [f"{x['asset']} {x['act']} — {x['why']}" for x in st.get('미룸', [])]}
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"계좌별 주문 {len(rows)}줄 → {os.path.relpath(path, a.ledger)}")
+    return 0
+
+
+
+def v2_table(st, hold, rule, path, hub):
+    """포트 v2(12/21~): 점검일마다 원칙 적용 계좌의 '규칙 몫 대 지금 몫' 표. 몫 = 계좌 평가액(수량 × 허브 마지막 종가, 달러) 기준.
+    수량 차이는 내림(사기)·올림 없이 정수만. 규칙 밖 종목은 목표 0으로 적되 '석스님 판단' 표시(전환 때 한 번에 정할 일)."""
+    v = st['v2']
+    if not v.get('점검일'):
+        print('점검일 아님 — 쓰지 않음')
+        return 0
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import port_v2 as V
+    w = v['모델 몫']['규칙']
+    px = {}
+
+    def last(t):
+        if t not in px:
+            m, _ = V.load(t, os.path.join(hub, 'stock', 'data', 'px'))
+            px[t] = m[max(m)] if m else None
+        return px[t]
+    tables = []
+    for aid, ac in (hold.get('accounts') or {}).items():
+        if not rule.get(aid, False):
+            continue
+        q = {}
+        for h in ac.get('holdings', []):
+            q[h['ticker']] = q.get(h['ticker'], 0) + float(h.get('qty') or 0)
+        val = {t: n * (last(t) or 0) for t, n in q.items()}
+        cash = sum(float(x) for x in (ac.get('cash') or {}).values()) if isinstance(ac.get('cash'), dict) else float(ac.get('cash') or 0)
+        tot = sum(val.values()) + cash
+        rows = []
+        for t in sorted(set(w) | set(q)):
+            p = last(t)
+            tgt = w.get(t, 0) * tot
+            r = {'ticker': t, '규칙 몫': round(w.get(t, 0), 4), '지금 몫': round(val.get(t, 0) / tot, 4) if tot else None,
+                 '지금 수량': q.get(t, 0), '종가': p}
+            if p:
+                r['목표 수량'] = math.floor(tgt / p)
+                r['차이'] = r['목표 수량'] - int(q.get(t, 0))
+            if t not in w:
+                r['note'] = '규칙 밖 종목 — 석스님 판단(전환 때 한 번에)'
+            rows.append(r)
+        tables.append({'account': aid, '평가액(달러)': round(tot, 2), 'rows': rows})
+    out = {'asof': st['asof'], 'sig': st.get('sig'), 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
+           '체결일': st.get('체결일'), '주문(공개 판정)': [f"{o['kind']} {o['asset']} {o['act']}" for o in st.get('주문', [])],
+           '표': tables, '뜻': '권고가 난 점검일이면 이 표대로 한 번에 맞춤(A안). 권고 없는 주는 참고만 — 손대지 않음'}
+    json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(f"v2 계좌 표 {len(tables)}개 → {os.path.basename(path)}")
     return 0
 
 

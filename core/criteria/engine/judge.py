@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """기준판 판정 엔진 — current.json을 읽어 매일 한 번 계산 → core/criteria/state.json (2026-12-20 B 실행기, 첫 기준판 2026-12-council).
 
+★ 2026-12-21 포트 v2(석스님 12/20 11:16 A안): current.json에 portfolio_v2가 있으면 RULES_V 2 — 주문은 port_v2.py(축80·회전3,
+그 주 마지막 거래일 종가 판정)만 낸다. 아래 v1 계산(안전층 출구·테마 감지기·QQQ 3단·고변동 신규주)은 '참고' 칸으로만 남고 주문을 내지 않는다.
+주문표는 점검일(그 주 마지막 거래일 종가가 들어온 날)에만 — 권고 있는 주는 한 장, 없는 주는 [유지] 한 줄(final.md 4절).
+
     python3 core/criteria/engine/judge.py                 # 허브 stock/data/px 마지막 종가로 계산 → state.json (바뀐 날만 notify/out 주문표)
     python3 core/criteria/engine/judge.py --asof 2026-12-18 --no-notify --out /tmp/s.json   # 그날까지 자료만으로(미래값 없이)
     python3 core/criteria/engine/judge.py --print         # 쓰지 않고 요약만
@@ -519,11 +523,45 @@ def judge(asof=None, px=PX, cur_path=CUR):
     sig = json.dumps({'a': {k: (st[k]['상태'], st[k]['200일선 아래']) for k in ASSETS}, 'a4': a4, 'o': [(o['prio'], o['asset'], o['act']) for o in orders],
                       's1': stage1, 'lock': lock, 'hv': {k: (o.get('출구'), o.get('다음 장 달력 멈춤')) for k, o in hv.items()}, 'B2': B2, 'C1': C1}, ensure_ascii=False, sort_keys=True)
     out['sig'] = hashlib.sha1(sig.encode()).hexdigest()[:12]
+    if cur.get('portfolio_v2'):
+        out = apply_v2(out, cur, asof, px, closed)
     return out
 
 
+def apply_v2(out, cur, asof, px, closed):
+    """v1 판(out)을 '참고'로 내리고 포트 v2 판정으로 주문·안전층·모델 몫을 바꿈."""
+    import port_v2 as V
+    v = V.state(cur['portfolio_v2'], asof, px, closed)
+    ref = {'뜻': '옛 v1 신호 — 포트 v2에서는 알림·설명만(주문 아님). 1단 경계·투매 잠금·테마 감지기·고변동 신규주 그대로 계산',
+           '주문(옛 v1, 안 냄)': out['주문'], '미룸(옛 v1)': out['미룸'], '안전층(옛 v1 10일 −3%)': out['안전층'],
+           '갈아탈 곳(옛 a4)': out['갈아탈 곳'], '모델 몫(옛 v1)': out['모델 몫']}
+    sig = v.pop('_sig')
+    o = dict(out)
+    o['v'] = 2
+    o['안전층'] = {k: {kk: x[kk] for kk in ('종가', '상태', '다음 장 덜기선', '다음 장 다시 들 값', '200일선 아래')} | {'단계': x['단계']} for k, x in v['축'].items()}
+    o['주문'] = v['주문']
+    o['미룸'] = []
+    o['모델 몫'] = v['모델 몫']
+    o['v2'] = v
+    o['참고 v1'] = ref
+    for k in ('갈아탈 곳',):
+        o.pop(k, None)
+    o['mood'] = 'trim' if any(x['단계'] != '전부' for x in v['축'].values()) else ('wait' if out['QQQ 3단']['1단 경계(전체)'] else 'go')
+    o['sig'] = hashlib.sha1(json.dumps({'v2': sig, 'o': [(x['kind'], x['asset'], x['act']) for x in v['주문']], 'chk': v['asof'] if v['점검일'] else None},
+                                       ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+    return o
+
+
 # ---------------------------------------------------------------- 주문표
-def order_sheet(s):
+def order_sheet(s, prev=None):
+    if s.get('v') == 2:
+        import port_v2 as V
+        txt = V.order_sheet(s)
+        if prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
+            w = s['v2']['모델 몫']['규칙']
+            txt = ('[전환] 기준판 v1 → 포트 v2(A안 축80·회전3, 석스님 12/20 확정). 옛 10일 −3% 출구·a4 갈아탈 곳은 끝 — 이번 주문표부터 v2 규칙 몫:\n  '
+                   + ' · '.join(f"{t} {x * 100:.0f}" for t, x in sorted(w.items(), key=lambda y: (-y[1], y[0]))) + '\n' + txt)
+        return txt
     L = [f"[기준판 주문표] {s['asof']} 종가 기준 → {s.get('체결일', '다음 장')} 종가 체결 (조건 주문은 전날 밤)"]
     if not s['주문']:
         L.append('주문 없음 — 상태만 바뀜')
@@ -551,12 +589,15 @@ def main():
     ap.add_argument('--out', default=STATE)
     ap.add_argument('--no-notify', action='store_true')
     ap.add_argument('--print', action='store_true')
+    ap.add_argument('--cur', default=CUR, help='기준판 파일(미리보기용 — 기본 current.json)')
     a = ap.parse_args()
-    s = judge(a.asof)
+    s = judge(a.asof, cur_path=a.cur)
     now = dt.datetime.now(KST)
     s['made'] = now.strftime('%Y-%m-%dT%H:%M+09:00')
     if a.print:
-        print(json.dumps({k: s[k] for k in ('asof', '주문', '미룸', 'mood', '갈아탈 곳', '모델 몫', 'sig')}, ensure_ascii=False, indent=1))
+        print(json.dumps({k: s.get(k) for k in ('asof', '주문', '미룸', 'mood', '갈아탈 곳', '모델 몫', 'sig')}, ensure_ascii=False, indent=1))
+        if s.get('v') == 2:
+            print(order_sheet(s, {'v': 1}))
         return 0
     prev = None
     if os.path.exists(a.out):
@@ -570,6 +611,11 @@ def main():
         s['made'] = prev.get('made', s['made'])   # 같은 날 같은 판이면 파일을 건드리지 않음(커밋 없음)
         print('같은 판 — 그대로', s['asof'], s['sig'])
         return 0
+    if s.get('v') == 2:
+        # v2: 주문표는 점검일(그 주 마지막 거래일 종가)에 한 번 — 권고 있으면 한 장, 없으면 [유지] 한 줄. v1 → v2 첫 판정은 점검일에 전환표.
+        changed = bool(s['v2']['점검일'] and (prev is None or prev.get('asof') != s['asof'] or prev.get('sig') != s['sig']))
+        if not s['v2']['점검일'] and prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
+            s['전환 대기'] = True   # 점검일 전에 v2로 바뀌면 첫 점검일 주문표에 전환표를 붙임
     s['바뀜'] = bool(changed)
     hist = (prev or {}).get('최근', [])
     hist = ([{'asof': prev['asof'], 'sig': prev['sig'], '주문': [f"{o['asset']} {o['act']}" for o in prev.get('주문', [])]}] if prev else []) + hist
@@ -579,7 +625,7 @@ def main():
     if changed and not a.no_notify and a.out == STATE:
         os.makedirs(NOTIFY, exist_ok=True)
         f = os.path.join(NOTIFY, f"{now.strftime('%Y%m%d-%H%M')}-기준판-주문표.md")
-        open(f, 'w', encoding='utf-8').write(order_sheet(s) + '\n')
+        open(f, 'w', encoding='utf-8').write(order_sheet(s, prev) + '\n')
         print('주문표', f)
     return 0
 
