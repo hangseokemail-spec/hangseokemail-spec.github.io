@@ -1,8 +1,8 @@
 {
  "v": 2,
- "at": "2026-12-21T23:47+09:00",
- "radar_built": "2026-12-21T23:37+09:00",
- "handoff_built": "2026-12-21T23:37+09:00",
+ "at": "2026-12-22T00:34+09:00",
+ "radar_built": "2026-12-22T00:28+09:00",
+ "handoff_built": "2026-12-22T00:28+09:00",
  "state": "warn",
  "about": "core/radar/flow_check.py — 실적 레이더 → 브리프·석코노미·TOP100 고리와 12/20 P0 고침 다섯 가지 재발 점검(토큰 0)",
  "checks": [
@@ -73,7 +73,7 @@
    "key": "briefs",
    "name": "브리프 실적 탭 요지(최근 7일 콜)",
    "state": "ok",
-   "detail": "최근 7일 2곳 중 요지 없음 0곳",
+   "detail": "최근 7일 1곳 중 요지 없음 0곳",
    "fix": "radar-briefs(monthly.py --briefs)가 radar/index.html 바뀐 뒤 돌았는지 본다"
   }
  ]
