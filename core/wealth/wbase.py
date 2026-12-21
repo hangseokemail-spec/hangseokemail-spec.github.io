@@ -79,6 +79,8 @@ def _rows_of(v):
 
 def rows_ok(v):
     """계좌 칸을 제대로 읽었나 — 줄이 목록이고, 줄마다 종목·수량이 있고, 빈 목록이면 지문도 비었나. 아니면 '미보유'가 아니라 '모름'(12/22)."""
+    if not isinstance(v, (dict, list)):
+        return False
     if isinstance(v, dict) and not any(isinstance(v.get(k), list) for k in ('rows', 'holdings', 'positions', 'items')):
         return bool(v) and all(isinstance(x, (int, float)) for x in v.values())
     rows = _rows_of(v)
@@ -253,13 +255,33 @@ def hq_action_letter(hub, ids, why, t=None):
     return p
 
 
-def sent_log(L):
+def sent_log(L, t=None):
     """보낸 기록(push_state.json). 파일이 없으면 {}, 있는데 못 읽으면 None — 빈 것으로 치면 이미 보낸 매매 알림이 다시 나간다(12/22 네온)."""
     p = os.path.join(L, 'wealth', 'turn', 'push_state.json')
-    if not os.path.exists(p):
-        return {}
+    if not os.path.exists(p):   # 처음이면 {}, 전에 쌓인 알림이 있는데 기록만 없으면 사라진 것
+        old = ((t or now()) - dt.timedelta(days=1)).isoformat(timespec='minutes')
+        return None if any(a.get('kind') == 'trigger' and str(a.get('at') or '9') < old for a in read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))) else {}
     j = load(p, None)
     return j if isinstance(j, dict) and isinstance(j.get('sent', {}), dict) else None
+
+
+def acks_ok(data):
+    """봤음 파일을 믿을 수 있나 — 있는데 못 읽으면 False(안 본 것으로 치면 이미 보신 매매 알림이 다시 나감)."""
+    p = os.path.join(data, 'wealth', 'push', 'ack.json') if data else ''
+    return not (p and os.path.exists(p)) or isinstance(load(p, None), list)
+
+
+def alarm(hub, name, what, todo, t=None):
+    """알림 길의 고장을 전략실에 하루 한 번."""
+    t = t or now()
+    return task_file(hub, 'hq', f'{name}-{t:%m%d}', f"""# 자산관리사 — {what} ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버(자동) · 받는 곳: hq · 급함: 즉시 · 종류: 경보
+- {what}. 잘못된 매수·매도 알림이 나가지 않게 이번 회차는 쉬었다.
+- 할 일: {todo}
+
+## 막힌 것
+없음
+""", t)
 
 
 def acks(data):

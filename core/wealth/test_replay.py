@@ -184,7 +184,7 @@ def second_review():
         json.dump(d, open(p, 'w'))
     ok('줄이자' in go(*queue(HALF, f), f), '바뀐 것이 없으면 나감')
     for what, fn in (('크기', lambda T: T[0].update(action='acc1 BBB 전부')), ('방향', lambda T: T[0].update(side='buy')), ('계좌', lambda T: T[0].update(account='acc2')),
-                     ('조건', lambda T: T[0]['verify'][0].update(value=284))):
+                     ('조건', lambda T: T[0]['verify'][0].update(value=270))):
         q = queue(HALF, f)
         edit(q[0], fn)
         ok('줄이자' not in go(*q, f), f'적은 뒤 {what}이(가) 바뀌면 옛 문구는 안 나감')
@@ -322,7 +322,7 @@ def third_review():
         json.dump([{'id': i, 'at': t} for i in ids], open(os.path.join(w[1], 'wealth', 'push', 'ack.json'), 'w'))
     f = bbb_at('2026-12-23T07:00')
     # C1·A5 할 일을 고치면 옛 글은 막히고 새 글이 한 번 나감
-    for fn, new in ((lambda T: T[0].update(action='acc1 BBB 두 주만 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 하향일 때'), '두 주만'), (lambda T: T[0].update(say={'hit': 'BBB 두 주만 줄이자'}), '두 주만')):
+    for fn, new in ((lambda T: T[0].update(action='acc1 BBB 두 주만 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 하향일 때'), '두 주만'), (lambda T: T[0].update(action='acc1 BBB 두 주만 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 하향일 때', say={'hit': 'BBB 두 주만 줄이자'}), '두 주만')):
         w = world([HALF], f)
         watch(w, f)
         edit(w, fn)
@@ -446,12 +446,144 @@ def third_review():
     # 할 일을 고쳐 새로 울리면 옛 울림의 '사고팔지 마세요'는 안 감
     w = world([HALF], f)
     watch(w, f)
-    edit(w, lambda T: T[0].update(say={'hit': 'BBB 두 주만 줄이자'}))
+    edit(w, lambda T: T[0].update(action='acc1 BBB 두 주만 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 하향일 때'))
     watch(w, f)
     s1 = push(w, f)
     ok('두 주만' in s1 and '사고팔지' not in s1, '새 할 일과 옛 보류 글이 함께 안 감')
     x = {'id': 'a', 'fired_at': '2026-12-26T10:30+09:00', 'fired_ts': '2026-12-26T10:30:50+09:00'}
     ok(not PU.B.acked(x, {'a': '2026-12-26T10:30:05+09:00'}) and PU.B.acked(x, {'a': '2026-12-26T10:31:00+09:00'}), '같은 분에 누른 지난 봤음은 새 울림을 안 막음')
+
+    # ───── 네 번째(12/22 아스트라) ─────
+    act = lambda s: '두 주만' if '두 주만' in s else '절반' if '절반' in s else ''
+    fid_ = lambda w: TW.load_triggers(w[0])[1][0].get('fire_id')
+    tp = os.path.join('wealth', 'triggers.json')
+    # A4 한 울림에서 앱·텔레그램·B 글의 할 일이 같음 / 서로 다른 크기를 적으면 안 나감
+    for say_, want in (({'hit': 'BBB 바로 줄이자'}, '절반'), ({'past': '이미 지나쳤으면 이번엔 쉬고 다음 판단'}, None), ({'hit': 'BBB 두 주만 줄이자'}, ''), ({'past': '이미 지나쳤으면 전부'}, '')):
+        w = world([{**HALF, 'say': say_}], f, subs=1)
+        watch(w, f) if want is not None else TW.run(w[0], w[2], w[1], t=f['t'], q={'px': {'BBB': 200.0}, 'bars': {}, 'ind': {}, 'eps': {}}, F=f)
+        apps, so, vp = [], PU.send_one, PU.vapid
+        PU.send_one, PU.vapid = lambda s, p, *a, **k: apps.append(p['body']) or 201, lambda d: (None, None)
+        try:
+            push(w, f)
+            tg_ = push(w, f, mins=6)
+        finally:
+            PU.send_one, PU.vapid = so, vp
+        b_ = PU.said(w[0], w[1], w[2], fid_(w), f['t'] + dt.timedelta(minutes=2), PU.live_of(w[0], w[2], f['t'], f)) if fid_(w) else ''
+        if want is None:
+            ok(all('쉬고 다음 판단' in z and '할 일: acc1' not in z for z in (apps[0], b_, tg_)), f'지나친 단계의 말도 세 채널이 같음 {apps} {tg_}')
+        else:
+            ok({act(z) for z in (*apps, tg_, b_) if quiet(z) is False} == ({want} if want else set()), f'채널마다 같은 할 일만({say_})')
+    # A3 발표로 풀리는 매수 — 예정 때가 지났는데 값이 없으면 모름
+    rel_ = {**FIRST, 'release_verify': [{'type': 'released', 'series': 'fred:X', 'period': '2026-11-01', 'due': '2026-12-23T22:30'}]}
+    g = F('2026-12-23T22:00', rel={'fred:X': {'2026-10-01': at('2026-11-25T22:40')}})
+    ok(CC.one(rel_['release_verify'][0], rel_, g)['ok'] is False, '예정 때 전이면 아직')
+    g['t'] = at('2026-12-23T22:45')
+    ok(CC.one(rel_['release_verify'][0], rel_, g)['ok'] is None, '예정 때가 지났는데 값이 없으면 모름')
+    ok(any('due' in b for b in CC.lint({**rel_, 'release_verify': [{'type': 'released', 'series': 'fred:X', 'period': '2026-11-01'}]})) and not any('due' in b for b in CC.lint(rel_)), '풀림의 발표에는 예정 때가 꼭')
+    # A2 발표 둘 중 하나 + 옆의 종가
+    two = {'id': 't', 'made': '2026-12-18T10:00+09:00', 'account': 'acc1', 'target': 'AAA', 'verify': [{'type': 'any', 'of': [{'type': 'released', 'series': 'fred:P', 'period': 'x'}, {'type': 'released', 'series': 'fred:C', 'period': 'x'}]},
+           {'type': 'close', 'ticker': 'AAA', 'op': '>', 'value': 1, 'days': 2}]}
+    g = bbb_at('2026-12-23T22:45', rel={'fred:P': {'x': at('2026-12-23T22:40')}, 'fred:C': {'w': at('2026-11-25T22:40')}})
+    g['bars']['AAA'].append(('2026-12-22', 510.0, None))
+    ok(CC.one(two['verify'][0], two, g)['ok'] is True and CC.one(two['verify'][1], two, g)['ok'] is None, '둘 중 한 발표가 나와도 그 뒤 종가만 셈')
+    # A1·A5 린트
+    rv = HALF['verify']
+    ok(any('며칠 연속' in b for b in CC.lint({**HALF, 'verify': [{**rv[0], 'ticker': 'AAA'}, *rv[1:]]})), '대상 종목 종가가 없으면 다른 종목의 이틀을 안 빌림')
+    ok(any('추정 방향' in b for b in CC.lint({**HALF, 'verify': [rv[0], {**rv[1], 'want': 'up'}, rv[2]]})) and not CC.lint(HALF) and not CC.lint(FIRST), '하향이라고 적고 상향을 재면 막음')
+    ok(any('추정' in b for b in CC.lint({**HALF, 'target': 'AAA·BBB', 'action': 'BBB 종가 2일 연속 285 아래, BBB 하향>상향이면 절반', 'verify': [rv[0], {**rv[1], 'ticker': 'AAA'}, rv[2]]})), '다른 대상의 추정을 안 빌림')
+    # A6
+    ok(not B.rows_ok(None) and not B.rows_ok('x') and B.rows_ok([]), '계좌 값이 비었거나 글이면 모름')
+    w = world([HALF], f)
+    json.dump({'accounts': {'acc1': {'rows': [], 'fp': ''}}}, open(os.path.join(w[0], 'wealth', 'db', 'holdings.json'), 'w'))
+    os.makedirs(os.path.join(w[0], 'wealth', 'judgments', 'acc1'))
+    open(os.path.join(w[0], 'wealth', 'judgments', 'acc1', '20261222.json'), 'w').write('{깨짐')
+    ok(REAL_STALE(w[0]) == {'acc1'}, '빈 계좌라도 마지막 판단을 못 읽으면 새 판단 전')
+    # B1 근거·조건 글만 고침 → 다시 안 울림. 봤음 뒤라도 다른 할 일이면 새로
+    w = world([HALF], f)
+    watch(w, f); push(w, f)
+    i0 = fid_(w)
+    edit(w, lambda T: T[0].update(basis='오타 고침', judgment='새 판단', say={'far': '설명'}))
+    watch(w, f)
+    ok(push(w, f, mins=10).count('자산관리사 (1건)') == 0 and fid_(w) == i0, '근거만 고치면 같은 할 일을 다시 알리지 않음')
+    ack(w, i0)
+    edit(w, lambda T: T[0].update(action='acc1 BBB 두 주만 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 하향일 때'))
+    watch(w, f)
+    ok('두 주만' in push(w, f, mins=12), '봤음 뒤에 할 일이 바뀌면 새로 알림')
+    # C5 안내 재시도 — 그사이 진짜로 울렸으면 '사고팔지 마세요'는 거둠
+    h = copy.deepcopy(f); h['est'] = {}
+    w = world([HALF], h, subs=1)
+    so, vp = PU.send_one, PU.vapid
+    PU.send_one, PU.vapid = lambda *a, **k: 201, lambda d: (None, None)
+    try:
+        watch(w, h); push(w, h, tg=lambda m: '실패')
+        watch(w, f)
+        s1 = push(w, f, mins=2)
+        s2 = push(w, f, mins=8)
+        ok('절반' in s1 and '사고팔지' not in s1 + s2, f'옛 안내가 새 할 일 뒤에 안 감 {s2}')
+        w = world([HALF], h, subs=1)
+        watch(w, h); push(w, h, tg=lambda m: '실패')
+        s2 = push(w, h, mins=6)
+        ok('사고팔지' in s2 and '이미 하셨으면' not in s2, '안내 재시도에는 할 일 꼬리말이 없음')
+        # C4 마감 직후 몇 분은 버리지 않고 기다림
+        w = world([HALF], f, subs=1)
+        watch(w, f); push(w, f, tg=lambda m: '실패')
+        lost = copy.deepcopy(f); lost['est'] = {}
+        ok(push(w, lost, mins=6) == '' and '절반' in push(w, f, mins=12), '잠깐 모르면 조각을 버리지 않고 다시 봄')
+        # B4 첫 기기로 나간 뒤 둘째 기기에서 멈춤
+        w = world([HALF], f, subs=2)
+        watch(w, f)
+        hit_ = []
+
+        def stop(s, *a, **k):
+            hit_.append(s['endpoint'])
+            if len(hit_) == 2:
+                raise KeyboardInterrupt
+            return 201
+        PU.send_one = stop
+        try:
+            push(w, f)
+        except KeyboardInterrupt:
+            pass
+        push(w, f, mins=1)
+        ok(hit_ == ['e0', 'e1'] and '절반' in push(w, f, mins=6), '둘째 기기에서 멈춰도 첫 기기에 다시 안 가고 텔레그램은 감')
+    finally:
+        PU.send_one, PU.vapid = so, vp
+    # A7 두 건 재시도 — 첫 건을 보내는 사이 '봤음'이면 둘째는 안 나감
+    w = world([HALF, {**HALF, 'id': 't20261222-half9', 'target': 'AAA', 'account': 'acc1', 'action': 'acc1 AAA 줄이자', 'cond': {'type': 'price_above', 'value': 1}, 'verify': [{'type': 'close', 'ticker': 'AAA', 'op': '>=', 'value': 1}]}], f)
+    f2 = copy.deepcopy(f); f2['bars']['AAA'].append(('2026-12-22', 505.0, None))
+    TW.run(w[0], w[2], w[1], t=f2['t'], q={'px': {'BBB': 280.0, 'AAA': 505.0}, 'bars': {}, 'ind': {}, 'eps': {}}, F=f2)
+    n0 = push(w, f2)
+    seen = []
+    push(w, f2, mins=6, tg=lambda m: seen.append(m) or ack(w, HALF['id'], 't20261222-half9') or 'ok')
+    ok(n0.count('자산관리사 (1건)') == 2 and len(seen) == 1, f'재시도도 한 건씩 바로 앞에서 다시 확인 {len(seen)}')
+    # B2·B3·C1 파일이 깨짐
+    w = world([HALF], f)
+    watch(w, f); push(w, f)
+    os.remove(os.path.join(w[0], 'wealth', 'turn', 'push_state.json'))
+    ok(push(w, f, mins=60 * 25) == '' and B.sent_log(w[0], f['t'] + dt.timedelta(hours=25)) is None, '보낸 기록이 사라지면 다시 보내지 않음')
+    w = world([HALF], f)
+    open(os.path.join(w[1], 'wealth', 'push', 'ack.json'), 'w').write('[깨짐')
+    watch(w, f)
+    ok(push(w, f) == '' and any('봤음깨짐' in p for _, _, fs in os.walk(w[2]) for p in fs), '봤음을 못 읽으면 쉬고 경보')
+    w = world([HALF], f)
+    lt, seen_ = TW.trig_file_ok, []
+    TW.trig_file_ok = lambda L: (seen_.append(1), len(seen_) == 1)[1]
+    try:
+        watch(w, f)
+    finally:
+        TW.trig_file_ok = lt
+    ok(len(TW.load_triggers(w[0])[1]) == 1 and any('트리거파일깨짐' in p for _, _, fs in os.walk(w[2]) for p in fs), '저장 직전에 못 읽으면 지우지 않고 경보')
+    watch(w, f)
+    ok(push(w, f).count('자산관리사 (1건)') == 1 and push(w, f, mins=1) == '', '그 뒤에도 한 번만 나감')
+    open(os.path.join(w[0], tp), 'w').write('{깨짐')
+    ok(TW.run(w[0], w[2], w[1], t=f['t'], q={}, F=f) == {'fired': [], 'repeat': []} and open(os.path.join(w[0], tp)).read() == '{깨짐', '처음부터 못 읽으면 쉼')
+    # C2 중간 날이 빠짐
+    w = world([HALF], f)
+    gap = copy.deepcopy(f); gap['bars']['BBB'] = [z for z in gap['bars']['BBB'] if z[0] != '2026-12-21']
+    watch(w, gap)
+    gap['t'] = at('2026-12-23T15:00')
+    watch(w, gap)
+    ok(any('트리거자료빔' in p for _, _, fs in os.walk(w[2]) for p in fs), '중간 날이 빠져도 경보')
 
 
 def main():

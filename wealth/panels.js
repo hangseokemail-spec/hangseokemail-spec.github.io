@@ -8,7 +8,7 @@ import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218c';
 import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261220s';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222a';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

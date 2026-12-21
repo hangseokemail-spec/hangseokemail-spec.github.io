@@ -15,7 +15,7 @@
   held / not_held {ticker}                                 그 계좌가 지금 갖고 있나(장부 보유)
   weight    {ticker, op, value}                            그 계좌 안 비중 %(확정 종가 기준)
   any / all {of: [항목…]}                                  겹조건
-  released  {series: 'fred:…', period: YYYY-MM-DD, text}     바로 그 달 수치가 실제로 들어왔나(날짜만 믿지 않음 — 발표가 밀릴 수 있음)
+  released  {series: 'fred:…', period: YYYY-MM-DD, text, due?}  바로 그 달 수치가 실제로 들어왔나(날짜만 믿지 않음 — 발표가 밀릴 수 있음). due = 발표 예정 때(한국 시각) — 지났는데 값이 없으면 '아직'이 아니라 모름. 풀림 조건에 쓸 땐 꼭
   stance    {is: [수비, …]}                                 지금 대세 방향
   human     {text}                                         코드가 못 재는 약속 — 늘 모름(사람이 확인)
 
@@ -454,6 +454,8 @@ def one(v, x, F, floor=None):
                 return out(text, None, '발표 자료를 못 읽음')
             at = got.get(v['period'])   # 바로 그 달 값 — 더 새 달이 있어도 대신하지 않음
             if at is None or at > F['t']:
+                if v.get('due') and F['t'] >= due_ts(v):   # 예정 때가 지났는데 값이 없음 — 발표가 밀렸는지 수집이 늦는지 모름(풀림 조건이면 '아직 안 풀림'으로 읽히던 길)
+                    return out(text, None, '발표 예정 때가 지났는데 값이 안 들어옴', max(got))
                 return out(text, False, f'마지막으로 들어온 달 {max(got)[:7]}', max(got))
             return out(text, True, f'{at.astimezone(B.KST):%m/%d %H:%M} 들어옴', v['period'])
         if ty == 'stance':
@@ -512,10 +514,27 @@ def made_ts(x):
         return None
 
 
+def due_ts(v):
+    """발표 예정 때 — 시각이 없으면 그날 0시."""
+    d = dt.datetime.fromisoformat(str(v['due']))
+    return d.astimezone(B.KST) if d.tzinfo else d.replace(tzinfo=B.KST)
+
+
 def rel_ts(items, F):
-    """꼭 필요한 발표들이 들어온 시각."""
-    got = [((F.get('rel') or {}).get(v.get('series')) or {}).get(v.get('period')) for v in must(items) if v.get('type') == 'released']
-    return [z for z in got if z]
+    """꼭 필요한 발표들이 들어온 시각. '또는'의 갈래가 모두 발표를 기다리면 그 가운데 들어온 것(가장 늦은 것)도."""
+    out = []
+    for v in items if isinstance(items, list) else []:
+        if not isinstance(v, dict):
+            continue
+        if v.get('type') == 'released':
+            out.append(((F.get('rel') or {}).get(v.get('series')) or {}).get(v.get('period')))
+        elif v.get('type') == 'all':
+            out += rel_ts(v.get('of'), F)
+        elif v.get('type') == 'any':
+            sub = v.get('of') if isinstance(v.get('of'), list) else []
+            if sub and all(any(z.get('type') == 'released' for z in leaves([s])) for s in sub):
+                out += [max((z for s in sub for z in rel_ts([s], F)), default=None)]
+    return [z for z in out if z]
 
 
 def start_ts(x, F):
@@ -527,9 +546,18 @@ def start_ts(x, F):
 
 
 def act_sig(x):
-    """할 일의 지문 — 알림을 적은 뒤 장부의 행동·크기·조건이 바뀌었으면 옛 문구를 보내지 않게."""
-    return B.alert_id('act', json.dumps({k: x.get(k) for k in ('account', 'accounts', 'target', 'side', 'action', 'label', 'basis', 'if_not', 'cond', 'cond_role', 'verify', 'release',
-                                                             'release_verify', 'stance_gate', 'until', 'from_pct', 'to_pct', 'legs', 'say', 'judgment', 'confirmed_by', 'level')}, ensure_ascii=False, sort_keys=True), '')
+    """할 일의 지문 — 알림을 적은 뒤 누구의 무엇을 얼마나 하라는 말이 바뀌었으면 옛 문구를 보내지 않고 새로 알리게.
+    조건·근거·판단 이름은 넣지 않는다: 조건은 보내기 직전 장부의 지금 것으로 다시 재고, 근거의 오타를 고쳤다고 같은 할 일이 두 번 가면 안 됨(12/22 아스트라 4차)."""
+    say = x.get('say') if isinstance(x.get('say'), dict) else {}
+    return B.alert_id('act', json.dumps({**{k: x.get(k) for k in ('account', 'accounts', 'target', 'side', 'action', 'label', 'from_pct', 'to_pct', 'legs')}, 'past': say.get('past')}, ensure_ascii=False, sort_keys=True), '')
+
+
+_AMT = re.compile(r'절반|반씩|전부|전량|모두|(?:\d[\d,.]*|한|두|세|네|다섯|여섯) ?주(?![간일])|\d[\d.]*(?= ?%|→)')
+
+
+def amounts(s):
+    """글에 적힌 크기(절반·전부·N주·N%)."""
+    return {{'전량': '전부', '모두': '전부'}.get(z, re.sub(r'[ ,]', '', z)) for z in _AMT.findall(str(s or ''))}
 
 
 def accounts_of(x):
@@ -697,6 +725,11 @@ def lint(x):
             bad.append('rev: want는 up|down')
         if ty == 'released' and not (re.match(r'^[a-z]+:\S+$', str(v.get('series'))) and re.match(r'^\d{4}-\d\d-\d\d$', str(v.get('period')))):
             bad.append('released: series는 fred:이름, period는 YYYY-MM-DD')
+        if ty == 'released' and v.get('due'):
+            try:
+                due_ts(v)
+            except (TypeError, ValueError):
+                bad.append('released: due 날짜가 틀림')
         if ty == 'ind' and v.get('series') not in IND_KO:
             bad.append('ind: 모르는 지표')
         for s in v.get('of') or []:
@@ -719,13 +752,19 @@ def lint(x):
         bad.append('until 날짜가 틀림')
     for v in x.get('release_verify') or []:
         walk(v)
+    if any(v.get('type') == 'released' and not v.get('due') for v in leaves(x.get('release_verify'))):
+        bad.append('풀림 조건의 released에 due(발표 예정 때)가 없음')
+    say = x.get('say') if isinstance(x.get('say'), dict) else {}
+    for k in ('hit', 'past'):   # 단계 말이 할 일과 다른 크기를 말하면 어느 쪽이 맞는지 모름
+        if amounts(say.get(k)) - amounts(x.get('action')):
+            bad.append(f"say.{k}의 크기가 action과 다름")
     if x.get('cond_role') != 'screen':   # '또는' 안에만 든 약속은 약속으로 치지 않음. 갈래마다 다른 약속이면 판단이 cond_role로 밝힘
         L_ = list(must(items))
     if not any(v.get('type') == 'human' for v in must(items)):   # 글에 적은 약속이 구조에 빠지면 막음(12/22 오발동의 원인). human이 있으면 어차피 늘 '모름'
         own = {norm(k) for k in re.split(r'[·,/ ]+', str(x.get('target') or '')) if k}   # 약속은 그 종목 조건에 적혀야 함 — 다른 종목의 이틀을 빌려 쓰지 않게
         px = [v for v in L_ if v.get('type') in ('close', 'ma', 'from_high', 'roll_high') and str(v.get('days') or 1).isdigit()]
         said = {k for part in ('action', 'label') for c in re.split(r'[+,·]| 그리고 ', str(x.get(part) or '')) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
-        mine = [v for v in px if norm(v.get('ticker')) in (said or own)] or px   # 대상이 둘이면 '이틀'이라고 적은 그 종목
+        mine = [v for v in px if norm(v.get('ticker')) in (said or own)]   # 대상이 둘이면 '이틀'이라고 적은 그 종목. 그 종목의 가격 조건이 없으면 다른 종목 것으로 대신하지 않음
         days = min([int(v.get('days') or 1) for v in mine] or [1])
         want = 2 if re.search(r'이틀|연속', text) else 1
         for m in re.finditer(r'(\d+) ?(?:거래)?일 ?(?:연속|유지|안착)', text):
@@ -734,6 +773,14 @@ def lint(x):
             bad.append(f"글에는 '며칠 연속'({want}일)이 있는데 verify의 종가 조건 days가 모자람")
         if re.search(r'상향|하향|추정|EPS', text) and not any(v.get('type') in ('rev', 'eps') and (norm(v.get('ticker')) in own or not own) for v in L_):
             bad.append('글에는 이익 추정 조건이 있는데 verify에 없음')
+        for c in re.split(r'[+,·]| 그리고 ', text):   # '하향>상향'이라고 적고 상향을 재는 것
+            c_ = re.sub(r'\s', '', c)
+            way = 'down' if re.search(r'하향(이|수가)?(>|상향보다많|우세)|순하향', c_) else 'up' if re.search(r'상향(이|수가)?(>|하향보다많|우세)|순상향', c_) else None
+            who = {k for k in own if k in c.upper()} or own
+            if way and not all(any(v.get('type') == 'rev' and v.get('want') == way and norm(v.get('ticker')) == k for v in L_) for k in (who if len(who) == 1 or who != own else set())):
+                bad.append(f"글의 추정 방향({'하향' if way == 'down' else '상향'} 우세)과 verify의 rev가 다름")
+            elif way and len(who) > 1 and any(v.get('type') == 'rev' and v.get('want') != way for v in L_):
+                bad.append('글의 추정 방향과 verify의 rev가 다름')
         if re.search(r'(PCE|FOMC|실적|CPI|고용) ?(발표 )?(뒤|후)', text) and not any(v.get('type') == 'released' for v in L_):
             bad.append("글에는 '발표 뒤'가 있는데 verify에 released(실제 발표 확인)가 없음")
         if re.search(r'\d+/\d+ ?종가에', text) and not any(v.get('since') and v.get('until') for v in L_):

@@ -110,6 +110,9 @@ SYSTEM = """너는 미국 상장사 실적 발표 콜의 문답 하나를 한국
  "quote":"원문 그대로 15단어 미만","quote_loc":"qa#3.2"}"""
 
 
+ACK_LOCK = threading.Lock()
+
+
 def now():
     return dt.datetime.now(KST)
 
@@ -981,10 +984,15 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 return self._send(400, {'ok': False, 'error': 'id가 틀림'})
             p = os.path.join(store.L, 'wealth', 'push', 'ack.json')
             WPUSH.subs_path(store.L)   # 폴더(그룹 seoks-rq) 보장
+            with ACK_LOCK:   # 두 기기가 함께 눌러도 한쪽이 사라지지 않게
+                return self._ack_save(p, rid)
+
+        def _ack_save(self, p, rid):
             try:
-                cur = json.load(open(p, encoding='utf-8'))
-            except Exception:
-                cur = []
+                cur = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
+                assert isinstance(cur, list)
+            except Exception:   # 못 읽었는데 새로 쓰면 지난 봤음이 모두 사라짐
+                return self._send(503, {'ok': False, 'error': '지금은 적지 못했어요 — 잠시 뒤 다시 눌러 주세요'})
             # 같은 트리거를 다시 누르면 누른 때를 새로 — 다음 울림의 '봤음'과 지난 울림의 것을 가름(12/22)
             cur = ([a for a in cur if isinstance(a, dict) and a.get('id') != rid] + [{'id': rid, 'at': now().isoformat(timespec='seconds')}])[-500:]
             WPUSH.B.write(p, cur)

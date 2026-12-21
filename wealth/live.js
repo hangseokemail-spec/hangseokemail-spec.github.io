@@ -106,7 +106,8 @@ export function sayOf(t, m, st, d) {
   if (t.state === '확인 필요') return t.check_why || '선에 닿았지만 약속한 조건을 모두 확인하지 못함 — 아직 사고팔지 마세요';
   if (st == null) [st, d] = stageOf(t, m);
   if (/발동/.test(t.state || '') && st === 'watch') { st = 'hit'; d = 0; }
-  const tpl = (t.say && typeof t.say === 'object' && t.say[st]) || SAY_DEFAULT[st] || '';
+  let tpl = (t.say && typeof t.say === 'object' && t.say[st]) || SAY_DEFAULT[st] || '';
+  if (st === 'hit' && !tpl.includes('{action}')) tpl = SAY_DEFAULT.hit;   // 닿았을 때의 할 일은 action 하나(서버 say_of와 같게)
   const lv = m?.lo != null && m?.hi != null ? `${fmt(m.lo)}~${fmt(m.hi)}` : m?.level != null ? fmt(m.level) : '?';
   const way = m?.dist_pct != null && m.dist_pct > 0 ? '더 올라야' : '더 내려야';
   const V = { d: (d || 0).toFixed(1), lv, now: fmt(m?.now), action: String(t.action || '(할 일 칸 비어 있음)'), way, plan: planOf(t) };

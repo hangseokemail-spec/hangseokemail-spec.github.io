@@ -94,7 +94,10 @@ def stale_judgments(L):
             if f:
                 out[aid] = ('', f)          # 판단이 한 번도 없는 새 계좌(12/14 아스트라 3)
             continue
-        j = B.load(js[-1], {}) or {}
+        j = B.load(js[-1], None)
+        if not isinstance(j, dict):   # 마지막 판단을 못 읽음 — 어느 보유를 본 판단인지 모름(빈 계좌라도)
+            out[aid] = ('', f)
+            continue
         jf = j.get('fp') if isinstance(j, dict) else None
         if jf is None:
             if f:
