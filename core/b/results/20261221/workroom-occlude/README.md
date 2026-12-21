@@ -16,5 +16,10 @@
 ## 검수
 - check.js 60초: float·wall·shut·jump·vanish·pJump·pOther·pHand·pSize·hline·sitBad 모두 0, 오류 0, 자리 18곳(`check-out.json`).
 - 앉는 자리 37곳을 모두 채운 전후: `seats/자리-나란히-<방>.jpg`(왼쪽 전·오른쪽 후).
-- 방 9곳 낮 15시·밤 21시 전후: `shots/나란히-<15|21>-<방>.jpg`(내 컴퓨터 서버로 찍음, 같은 코드).
+- 방 9곳 낮 15시·밤 21시 전후: `shots/나란히-<15|21>-<방>.jpg`(올리기 전 시험 서버). 올린 뒤 실화면은 `shots/live-room-<15|21>-<방>.jpg` 18장(seoks.app v104, 페이지 오류 0, 도면 파일 일치).
 - 도구: `seat-shots.js`(자리 모두 채워 찍기)·`room-shots.js`.
+
+## 두 번째 시각
+코드가 50줄을 넘지만 이 회차에는 codex·gemini CLI가 없고, 서버 일감 통로로 새로 보내지 말라는 12/20 규칙이 있어 받지 않음.
+
+소모: 23:13~23:25, 웹 검색 0, 힉스필드 0, 도구 호출 약 35, API $0
