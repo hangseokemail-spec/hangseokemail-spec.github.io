@@ -564,7 +564,8 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
             a0, r0 = send[0]
             ids = ','.join(sorted(str(a.get('id')) for a, _ in send))
             same = len({json.dumps([AX.tick(a.get('target')), a.get('cause_key') or a.get('cond')], ensure_ascii=False, sort_keys=True) for a, _ in send}) == 1
-            r0 = dict(r0, id=B.alert_id('trigger', f'group:{ax}:{d}:{ids}', today), trigger=','.join(str(a.get('id')) for a, _ in send),
+            r0 = dict(r0, id=B.alert_id('trigger', f'group:{ax}:{d}:{ids}', today + ':' + ','.join(str(a.get('fire_n') or 0) for a, _ in sorted(send, key=lambda z: str(z[0].get('id'))))), trigger=','.join(str(a.get('id')) for a, _ in send),
+                      sigs={str(a.get('id')): CC.act_sig(a) for a, _ in send},
                       title=(f'같은 원인으로 {len(send)}장이 함께 울림 — {a0.get("target")}' if same else f'같은 방향 {len(send)}장이 함께 울림'),
                       push=f'{len(send)}장 · ' + ' / '.join(r.get('push') or '' for _, r in send),
                       tg='\n'.join(r.get('tg') or '' for _, r in send))
@@ -868,12 +869,13 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 if x.get('fire_id') and tid not in ack and str(x.get('fire_id')) not in ack and not x.get('acked'):
                     cooled.append((x, v))   # 진짜로 알렸던 것만 '풀렸음'을 한 번 알림
                 x.update(state='대기', cooled_at=B.stamp(t), cooled_why='; '.join(v['left'])[:300], unfired=x.get('fired_at'))
-                for k in ('fired_at', 'fired_value', 'check_why', 'verified', 'fire_id', 'hold_sig', 'repeated', 'acked'):
+                for k in ('fired_at', 'fired_value', 'check_why', 'verified', 'fire_id', 'hold_sig', 'repeated', 'acked', 'told_hold'):
                     x.pop(k, None)
                 st = '대기'
             elif v['ok'] is None or not OPEN or not x.get('verified'):
                 if st == '발동' and x.get('fire_id') and OPEN and tid not in ack and str(x['fire_id']) not in ack and not x.get('acked'):
                     unsure.append((x, v))
+                    x['told_hold'] = True   # '확인되면 다시 알려 드립니다'라고 했으니 다시 맞으면 새로 알림
                 x['state'] = AG.NEED
                 x['check_why'] = check_why(v)
                 st = AG.NEED
@@ -883,11 +885,13 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x['checked'], x['stage'], x['say_now'] = B.stamp(t), 'watch', x['check_why']
                 if not (v['ok'] is True and OPEN):
                     continue
-                if x.get('fire_id'):   # 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
+                if x.get('fire_id') and not x.get('told_hold'):   # 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
                     x['state'] = st = '발동'
                     x.pop('check_why', None)
                 else:
                     x['state'] = st = '대기'   # 이제 다 확인됨 — 아래에서 정식으로 발동
+                    for k in ('told_hold', 'fire_id', 'repeated', 'acked'):
+                        x.pop(k, None)
         if st in ('대기', GATED, '발동'):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
             g = gate_ok(x, STANCE)
             if g is False:
@@ -915,7 +919,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             if CC.expired(x, F):
                 x.update(state='만료', closed_at=B.stamp(t))
                 continue
-            rel = CC.from_cond(x.get('release'), x.get('target'))   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
+            rel = {'type': 'any', 'of': x['release_verify']} if x.get('release_verify') else CC.from_cond(x.get('release'), x.get('target'))   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
             if rel and CC.one(rel, x, F)['ok'] is True:
                 x.update(state='해제', closed_at=B.stamp(t))
                 continue
@@ -965,12 +969,13 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x.update(state=AG.NEED, stage='watch', check_why=check_why(v))
                 x['say_now'] = x['check_why']
                 rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
-                rec['left'] = v['left']
+                rec['left'] = v.get('safe') or []
                 if x.get('level') != 'low' and not dry:
                     B.queue_alert(L, {**AG.neutral(rec), 'id': B.alert_id('trigger', tid, f'need:{today}')})   # 진짜 울림과 다른 번호
                 need.append(tid)
                 continue
             x['fire_n'] = fire_n
+            rec['sigs'] = {tid: CC.act_sig(x)}
             rec['verified'] = {'at': v['at'], 'rows': x['checks']}
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
@@ -1015,7 +1020,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             if 1 <= n <= REPEAT_DAYS and x.get('repeated', {}).get(today) is None and t.hour >= 9 and x.get('level') != 'low':   # 납입 안내(low)는 다시 알림 없음
                 rid = B.alert_id('trigger', tid, f'again:{today}')
                 rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'trig:{tid}',
-                       'verified': {'at': B.stamp(t), 'rows': x.get('checks') or []},   # 위에서 이번 회차에 다시 확인함
+                       'sigs': {tid: CC.act_sig(x)}, 'verified': {'at': B.stamp(t), 'rows': x.get('checks') or []},   # 위에서 이번 회차에 다시 확인함
                        'trigger': tid, 'name': str(x.get('target') or ''), 'level': x.get('level') or 'strong', 'loud': False,
                        'title': f'다시 알림({n}/{REPEAT_DAYS}) — 걸어 둔 트리거 {x.get("target")}',
                        'push': f'{x.get("fired_at", "")[:10]}에 발동한 트리거를 아직 확인 안 하셨어요 · 할 일: {x.get("action") or ""} · 앱에서 \'봤음\'을 누르면 멈춤',
@@ -1027,7 +1032,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     for note, xs in (('cool', cooled), ('hold', unsure)):   # 이미 알린 할 일이 풀렸거나 모르게 됨 — 아직 안 했으면 하지 않게 한 번
         for x, v in xs:
             rec = AG.neutral({'id': B.alert_id('trigger', str(x.get('id')), f"{note}:{x.get('fire_n')}:{today}"), 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger',
-                              'target': f"trig:{x.get('id')}", 'trigger': x.get('id'), 'name': str(x.get('target') or ''), 'note': note, 'left': v['left'], 'url': f"/wealth/#trigger={x.get('id')}"})
+                              'target': f"trig:{x.get('id')}", 'trigger': x.get('id'), 'name': str(x.get('target') or ''), 'note': note, 'left': v.get('safe') or [], 'url': f"/wealth/#trigger={x.get('id')}"})
             if x.get('level') != 'low' and not dry:
                 B.queue_alert(L, rec)
     if blind and not dry:   # 자료가 비어 아예 못 재는 트리거 — 조용히 두지 않음(공개 편지엔 수만)

@@ -202,7 +202,7 @@ def trading_days_between(a, b):
 def hq_action_letter(hub, ids, why, t=None):
     """공개 B inbox에 `*-wealth-행동알림-*.md`(급함 즉시 → 서버 signal-watch가 B 실행기(즉시) 루틴을 깨움).
     12/11 석스님 — 전략실 수신기가 질문을 못 집어서 질문·행동 알림·판단 요청은 모두 core/b/inbox로(이름은 옛 그대로 둠).
-    본문엔 알림 id만 — 보유·종목·비중 없음. B는 비공개 장부 wealth/alerts.jsonl에서 그 id를 읽어 PushNotification.
+    본문엔 알림 id만 — 보유·종목·비중 없음. B는 비공개 장부 push_state.json에 '확인을 거쳐 실제로 나간 글'(said)이 있을 때만 그대로 PushNotification(12/22).
     `- 실행: B만`(12/14 H9) — API 실행기는 휴대폰 푸시를 못 해 이어받아도 헛걸음(12/13 0c1f26)."""
     t = t or now()
     if not ids:
@@ -222,7 +222,7 @@ def hq_action_letter(hub, ids, why, t=None):
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 1% 안
 - 결과 둘 곳: 처리 줄만(이 일감 파일) — 회신 편지 없음
 - 알림 id: {', '.join(ids)}
-- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 `wealth/alerts.jsonl`에서 위 id 줄을 읽어 제목·할 일을 **PushNotification**으로 석스님 휴대폰에 한 줄(종목 이름까지 — 알림 본문은 비공개 길). 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
+- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 `wealth/turn/push_state.json`의 `sent`에서 위 id를 찾는다. `said`가 있고 `at`이 30분 안이면 그 글을 **한 글자도 바꾸지 말고 PushNotification**으로 석스님 휴대폰에 한 줄(비공개 길). id가 없거나 `said`가 없거나 30분이 지났으면 아무것도 보내지 않고 처리 줄에 '보내지 않음'만 — 서버가 보내기 직전 조건을 다시 확인해 통과한 글만 거기 남는다. `alerts.jsonl`의 글로 대신하지 않는다. 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
 
 ## 막힌 것
 없음

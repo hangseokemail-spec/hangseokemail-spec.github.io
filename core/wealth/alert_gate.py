@@ -29,10 +29,11 @@ def is_open():
         return False
 
 
-FRESH_H = 12             # 확인한 지 이보다 오래된 매수·매도 문구는 보내지 않음(밀린 알림)
+FRESH_H = 36             # 확인한 지 이보다 오래된 매수·매도 문구는 보내지 않음(밀린 알림)
 SAFE = ('system', 'cal', 'port', 'earn')              # 소식 — 사고팔라는 말이 없는 것(있으면 막음)
 COUNCIL = ('judgment', 'qa', 'pick', 'stance')        # 협의체가 낸 판단·답 — 코드가 혼자 낸 신호가 아님
 _ACT = re.compile(r'사세요|파세요|팔아|줄이자|사자|산다|판다|매수하|매도하|더 사|덜어|담는다|담으|옮긴다|할 일\s*:')
+_ANY = re.compile(r'매수|매도|사기|팔기|사지|팔지|담|덜|줄이|늘리|옮기|바꾸')   # 남은 확인에 섞이면 그 줄을 뺌
 _TICK = re.compile(r'^[\^A-Za-z0-9.\-=]{1,12}$')
 
 
@@ -57,10 +58,13 @@ def passed(rec, now=None, live=None):
     except (TypeError, ValueError):
         return False
     ids = ids_of(rec)
+    sigs = rec.get('sigs') or {}
+    if set(sigs) != set(ids):   # 묶음 구성원이 하나라도 빠졌거나 지문이 없는 줄
+        return False
     if not ids or not -0.1 <= age <= FRESH_H:
         return False
     got = live(ids)
-    return all(i in got and got[i]['state'] == '발동' and rec.get('id') in got[i]['fires'] and got[i]['ok'] is True for i in ids)
+    return all(i in got and got[i]['state'] == '발동' and rec.get('id') in got[i]['fires'] and got[i]['ok'] is True and got[i].get('sig') == sigs[i] and not got[i].get('acked') for i in ids)
 
 
 def _name(rec):
@@ -82,7 +86,7 @@ def neutral(rec):
     note = rec.get('note') if rec.get('note') in NOTES else 'need' if rec.get('kind') == 'trigger' else 'market'
     title, say = NOTES[note]
     say = say.format(n=_name(rec))
-    why = [w for w in rec.get('left') or [] if not _ACT.search(str(w))] if note in ('need', 'hold') else []
+    why = [w for w in rec.get('left') or [] if not _ACT.search(str(w)) and not _ANY.search(str(w))] if note in ('need', 'hold') else []
     if why:
         say += ' 남은 확인: ' + '; '.join(map(str, why))[:300]
     out = {k: rec[k] for k in ('id', 'at', 'send_at', 'src', 'kind', 'target', 'trigger', 'name', 'url', 'left') if k in rec}

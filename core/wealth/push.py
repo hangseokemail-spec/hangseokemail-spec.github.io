@@ -242,10 +242,10 @@ def tg_body(a):
     return _scrub(head + (f"\n  {body}" if body and body != head else ''))
 
 
-def tg_text(batch):
+def tg_text(batch, every=False):
     """보낼 묶음 → 한 글(나누기는 tg_chunks). 대세 카드 → 새 추천 → 걸어 둔 선 닿음 → 판단 → 나머지 순."""
     rows = sorted(batch, key=lambda a: TG_ORDER.get(a.get('kind'), 9))
-    parts = [tg_body(a) for a in rows if '다시' not in str(a.get('title') or '') or a.get('tg')]
+    parts = [tg_body(a) for a in rows if every or '다시' not in str(a.get('title') or '') or a.get('tg')]
     parts = [p for p in parts if p.strip()]
     if not parts:
         return ''
@@ -309,14 +309,15 @@ def live_of(L, hub, t, facts=None):
         for x in box['trs']:
             if str(x.get('id')) in ids:
                 TW = box['TW']
-                same = not x.get('hold_sig') or x['hold_sig'] == TW.hold_sig(box['F'], x)
+                same = bool(x.get('hold_sig')) and x['hold_sig'] == TW.hold_sig(box['F'], x)   # 지문이 없으면 계좌를 확인한 적이 없는 것
                 out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), (x.get('repeated') or {}).get(t.date().isoformat())) if v},
-                                     'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked')}
+                                     'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked'),
+                                     'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id')}
         return out
     return live
 
 
-def due(L, t=None, live=None, hub=None):
+def due(L, t=None, live=None, hub=None, ack=()):
     t = t or B.now()
     live = live or live_of(L, hub or B.HUB, t)
     st = B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}
@@ -329,9 +330,17 @@ def due(L, t=None, live=None, hub=None):
             continue
         if str(a.get('at') or '') < (t - __import__('datetime').timedelta(days=2)).isoformat(timespec='minutes'):
             continue   # 이틀 넘게 묵은 것은 보내지 않음(밀린 알림 폭탄 막기)
+        again = '다시 알림' in str(a.get('title') or '')
+        if a.get('kind') == 'trigger' and not a.get('note'):
+            now_ = live(AG.ids_of(a))
+            if a.get('id') in ack or any(i in ack or v.get('acked') or v.get('fire_id') in ack for i, v in now_.items()):
+                continue   # 줄 선 뒤에 '봤음'을 눌렀어도 안 나감
+            first = [sent.get(v.get('fire_id')) for v in now_.values()]
+            if again and (not all(first) or any(str(f.get('at') or '') > (t - __import__('datetime').timedelta(hours=12)).isoformat(timespec='minutes') for f in first)):
+                continue   # 처음 알림이 아직 안 갔거나 방금 갔으면 다시 알림을 겹쳐 보내지 않음
         g = AG.guard(a, t, live)
         if g is not a and a.get('kind') == 'trigger' and not a.get('gate') and not a.get('note'):
-            if '다시 알림' in str(a.get('title') or ''):
+            if again:
                 continue   # 확인 안 된 트리거를 되풀이해 알리지 않음(화면에는 남음)
             got = live(AG.ids_of(a)) if AG.is_open() else {}
             if got and all(v['state'] not in ('발동', AG.NEED) for v in got.values()):
@@ -362,27 +371,29 @@ def send(L, data, dry=False, opener=None, tg=None, t=None, hub=None, live=None):
 
 def _send(L, data, dry, opener, tg, t, hub, live):
     tnow = t or B.now()
+    fresh_live = live is None
     live = live or live_of(L, hub, tnow)
-    batch, st = due(L, tnow, live)
-    stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
     ack = B.acks(data)
+    batch, st = due(L, tnow, live, hub, ack)
+    stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
     if again and not dry:   # 텔레그램 한 번 더 — 적어 둔 글이 아니라 알림 줄로, 보내기 직전에 전부 다시 확인(봤음·계좌 바뀜·조건 풀림이면 안 나감)
         late = (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes')
-        bodies = []
+        keep_, bodies = [], []
         for x in again:
             a = x.get('rec')
-            if not isinstance(a, dict) or x['at'] < late or a.get('id') in ack:
+            if not isinstance(a, dict) or str(x.get('first') or x['at']) < late or a.get('id') in ack:
                 continue
             if a.get('kind') == 'trigger' and not a.get('note'):
-                if not AG.passed(a, tnow, live) or any(i in ack or v.get('acked') for i, v in live(AG.ids_of(a)).items()):
+                if not AG.passed(a, tnow, live) or any(i in ack or v.get('fire_id') in ack for i, v in live(AG.ids_of(a)).items()):
                     continue
             elif not a.get('note') and not AG.passed(a, tnow, live):
                 continue
-            bodies.append(tg_body(a))
-        if bodies:
-            tg_send_all('자산관리사: 행동 알림 다시\n\n' + '\n\n'.join(bodies), tg)
-        st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again]
+            bodies.append((x, tg_body(a)))
+        for x, body in bodies:   # 한 건씩 — 하나가 막혀도 나머지가 겹쳐 나가지 않게
+            if not _good(tg_send_all('자산관리사: 행동 알림 다시\n\n' + body, tg)):
+                keep_.append({**x, 'first': x.get('first') or x['at'], 'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')})
+        st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again] + keep_
         if not batch:
             B.write(stp, st, mode=0o644)
     if not batch:
@@ -410,21 +421,32 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             keep.append(s)
     if not dry and (gone or subs):
         B.write(subs_path(data), keep)
-    tgr = '건너뜀(시험)' if dry else tg_send_all(tg_text(batch), tg)
-    tg_ok = _good(tgr)
-    later = (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')
-    sent, lost = st.setdefault('sent', {}), []
-    for a in batch:
-        app_only = not tg_text([a])   # 다시 알림은 앱 푸시로만 — 텔레그램에 보낼 글이 없는 것은 실패가 아님
-        if app_only and (web.get(a['id']) or not keep):
-            sent[a['id']] = {'at': B.stamp(t), 'web': web.get(a['id'], 0), 'tg': '앱만'}
-            continue
-        if (app_only or not tg_ok) and not web.get(a['id']) and not dry:   # 어디로도 못 나감 — 보낸 것으로 적지 않고 다음 회차에 다시(이틀까지)
-            lost.append(a['id'])
-            continue
-        sent[a['id']] = {'at': B.stamp(t), 'web': web.get(a['id'], 0), 'tg': (tgr or '')[:40]}
-        if a.get('loud') or not tg_ok:   # 강한 알림은 5분 뒤 한 번 더(앱만 가고 텔레그램이 안 갔어도 한 번 더)
-            st.setdefault('tg_again', []).append({'at': later, 'rec': a})
+    if fresh_live and not dry:   # 앱 푸시를 보내는 사이 장부가 바뀌었을 수 있음 — 텔레그램 직전에 새로 읽어 한 번 더
+        live = live_of(L, hub, t or B.now())
+    st.setdefault('sent', {})
+    lost, told = [], []
+    every = not keep   # 앱을 받는 기기가 없으면 다시 알림도 텔레그램으로
+    news = [a for a in batch if a.get('kind') != 'trigger']
+    groups = ([news] if news and len(tg_text(news, every)) <= TG_MAX else [[a] for a in news]) + [[a] for a in batch if a.get('kind') == 'trigger']
+    for grp in groups:   # 할 일은 한 건씩, 소식은 한 통으로 — 일부만 실패해도 나간 것이 다시 나가지 않게
+        text = tg_text(grp, every)
+        valid = all(a.get('note') or a.get('kind') != 'trigger' or AG.passed(a, t or B.now(), live) for a in grp)
+        r = '건너뜀(시험)' if dry else '앱만' if not text else '그사이 조건이 바뀜' if not valid else tg_send_all(text, tg)
+        went = bool(text) and valid and _good(r)
+        told.append(r)
+        for a in grp:
+            if dry:
+                continue
+            if not went and not web.get(a['id']):   # 어디로도 못 나감 — 보낸 것으로 적지 않고 다음 회차에 다시(이틀까지)
+                if valid:
+                    lost.append(a['id'])
+                continue
+            st['sent'][a['id']] = {'at': B.stamp(tnow), 'web': web.get(a['id'], 0), 'tg': str(r)[:40], 'said': f"{a.get('title') or ''} — {a.get('push') or ''}"[:600] if valid else ''}
+            if text and valid and (a.get('loud') or not went):   # 강한 알림은 5분 뒤 한 번 더(앱만 가고 텔레그램이 안 갔어도 한 번 더)
+                st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes'), 'rec': a})
+        if not dry:
+            B.write(stp, st, mode=0o644)
+    sent, tgr = st['sent'], ' · '.join(sorted(set(map(str, told))))
     cut = (tnow - __import__('datetime').timedelta(days=4)).isoformat(timespec='minutes')
     if len(sent) > 400:   # 다시 보낼 수 있는 기간(이틀)이 넉넉히 지난 기록만 정리
         for k in [k for k, v in sent.items() if str(v.get('at')) < cut]:

@@ -28,3 +28,4 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
 TW.run = run
 TW.CC.verify = _verify
 TW.CC.one = lambda v, x, F: {'ok': TW.check(x.get('release'), x.get('target'), Q['q'])[0]}   # 풀림 조건도 선만
+TW.hold_sig = lambda F, x: '시험'   # 가짜 계좌 — 보유가 바뀌지 않은 것으로
