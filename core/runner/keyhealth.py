@@ -211,9 +211,37 @@ def c_youtube(v):
     return by_status(code), None
 
 
+def _anth_err(body):
+    try:
+        e = (json.loads(body) or {}).get('error') or {}
+        return str(e.get('type') or ''), str(e.get('message') or '')
+    except (TypeError, ValueError, AttributeError):
+        return '', ''
+
+
 def c_anthropic(v):
-    code, _, _ = http('https://api.anthropic.com/v1/models?limit=1', {'x-api-key': v, 'anthropic-version': '2023-06-01'})
-    return by_status(code), None
+    """12/21 석스님 "계정 a의 api키가 여전히 거부야?" — 거부 까닭(키 폐기·권한·잔액)을 why에 남긴다(값·메시지 원문은 안 남김)."""
+    h = {'x-api-key': v, 'anthropic-version': '2023-06-01'}
+    code, _, body = http('https://api.anthropic.com/v1/models?limit=1', h)
+    st = by_status(code)
+    if st == 'bad':
+        typ, _ = _anth_err(body)
+        why = {401: '키 무효·폐기(401)', 403: '권한·조직 막힘(403)'}.get(code, f'HTTP {code}')
+        return st, why + (f' {typ}' if typ else '')
+    if st != 'ok':
+        return st, None
+    # 목록 조회는 잔액을 안 봄 — 가장 싼 모델에 1토큰 한 번으로 잔액·사용 한도만 확인(실패해도 '잔액'일 때만 bad)
+    req = json.dumps({'model': 'claude-haiku-5-5', 'max_tokens': 1, 'messages': [{'role': 'user', 'content': '.'}]}).encode()
+    c2, _, b2 = http('https://api.anthropic.com/v1/messages', dict(h, **{'content-type': 'application/json'}), data=req)
+    typ, msg = _anth_err(b2)
+    low = msg.lower()
+    if c2 == 400 and ('credit balance' in low or 'billing' in low):
+        return 'bad', '잔액 부족(400 credit)'
+    if c2 == 400 and 'usage limit' in low:
+        return 'bad', '사용 한도 도달(400 limit)'
+    if c2 in (401, 403):
+        return 'bad', f'보내기 거부({c2}) {typ}'.strip()
+    return 'ok', None
 
 
 def c_tmdb(v):  # 12/3 단골 책방 — 설정 조회 한 번(가장 쌈)
