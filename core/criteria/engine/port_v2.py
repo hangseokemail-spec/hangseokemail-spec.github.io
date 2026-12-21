@@ -447,6 +447,9 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
                 agreed = True
         if agreed and jumps and jumps[-1].startswith(t + ' '):
             jumps.pop()   # 하루 20% 넘게 움직였어도 다른 원천과 같은 날 값이 맞으면 실제 움직임으로 봄
+    dbad, dnote = div_check(cfg, s_v2, asof, px)
+    bad += dbad
+    ok.extend(dnote)
     if miss:
         bad.append(f"{asof} 종가 없는 자산 {len(miss)}개: {' '.join(miss[:8])}")
     else:
@@ -457,6 +460,60 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
         bad.append('다른 원천과 0.5% 넘게 다름: ' + ' · '.join(diff[:5]))
     ok.append(f"다른 원천(토스) 같은 날 대조 {same}개 일치" if same else '다른 원천 대조 자료 없음(허브 종가만)')
     return not bad, ok, bad
+
+
+def div_overdue(t, asof, px=PX, grace=3):
+    """배당락이 이미 지났을 텐데 자료에 없나 — 지난 배당 간격 중앙값으로 다음 배당락을 어림. → (늦음, 어림 날) / 배당 없는 자산은 (False, None)."""
+    _, dv = load(t, px)
+    ks = sorted(d for d in dv if d <= asof)
+    if len(ks) < 3:
+        return False, None
+    gaps = sorted((b - a).days for a, b in zip(ks[-5:], ks[-4:]))
+    nxt = ks[-1] + dt.timedelta(days=gaps[len(gaps) // 2])
+    return asof >= nxt + dt.timedelta(days=grace), nxt
+
+
+def div_check(cfg, s_v2, asof, px=PX, near=2.0):
+    """점검일 배당 반영 확인(네온·자산관리사 스레드 12/22): 판정 경계 가까운 자산(축 200일선·12개월 선 ±2%p, 회전 6·7위 경계 ±2%p,
+    3·4위 들기 경계 ±2%p)의 배당락이 지났을 텐데 자료에 없으면 막음. 경계에서 먼 자산은 적어만 둠."""
+    bad, note = [], []
+    rows = s_v2.get('순위표') or []
+    kr = cfg['rotation']['keep_rank']['추천']
+    K = cfg['rotation']['slots']['추천']
+    sc = {r['자산']: r['점수 %'] for r in rows}
+    cut = []
+    by = {r['순위']: r['점수 %'] for r in rows}
+    for a_, b_ in ((kr, kr + 1), (K, K + 1)):
+        if a_ in by and b_ in by:
+            cut.append((by[a_] + by[b_]) / 2)
+    cand = {}
+    for t, a in (s_v2.get('축') or {}).items():
+        d = [abs(x) for x in (a.get('200일선까지 %'), a.get('12개월−단기채 %p')) if x is not None]
+        cand[t] = bool(d) and min(d) < near
+    for r in (s_v2.get('회전') or []) + [{'자산': x['자산']} for x in rows]:
+        t = r['자산']
+        if t in cand:
+            continue
+        cand[t] = t in sc and any(abs(sc[t] - c) < near for c in cut)
+    try:   # 사람이 '이번엔 배당 없음'을 확인한 자산 {티커: 확인한 점검일}
+        okd = json.load(open(os.path.join(HUB, 'core', 'criteria', 'div_ok.json'), encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        okd = {}
+    late_near, late_far = [], []
+    for t, is_near in sorted(cand.items()):
+        if okd.get(t) == asof.isoformat():
+            continue
+        late, nxt = div_overdue(t, asof, px)
+        if late:
+            (late_near if is_near else late_far).append(f"{t}(배당락 어림 {nxt})")
+    if late_near:
+        bad.append('배당 반영 확인 중 — 판정 경계 가까운 자산의 배당이 아직 자료에 없음: ' + ' · '.join(late_near)
+                   + ' (배당이 정말 없었으면 core/criteria/div_ok.json에 {티커: 점검일}로 적어 풂)')
+    if late_far:
+        note.append('배당 자료 늦음(경계에서 멀어 판정엔 영향 없음): ' + ' · '.join(late_far))
+    if not late_near and not late_far:
+        note.append('경계 자산 배당 반영 확인')
+    return bad, note
 
 
 def hold_sheet(asof, bad, nxt):

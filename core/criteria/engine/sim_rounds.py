@@ -22,9 +22,12 @@ V1 = os.path.join(HUB, 'core', 'criteria', 'versions', '2026-12-council.json')
 cfg = json.load(open(V2, encoding='utf-8'))['portfolio_v2']
 NAMES = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL', 'SPY']))
 DAYS = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24']
+sys.path.insert(0, HERE)
+import port_v2 as P  # noqa: E402
+DIV_1222 = {t for t in NAMES if P.div_overdue(t, dt.date(2026, 12, 24))[0]}
 
 
-def make_px(root, upto, skip=(), mult=None, drift=None):
+def make_px(root, upto, skip=(), mult=None, drift=None, nodiv=False):
     """upto까지 가상 종가: 마지막 실제 종가 × (1 + drift[티커] × n). skip = {(티커, 날)} 빠뜨림, mult = {(티커, 날): 배}."""
     if os.path.exists(root):
         shutil.rmtree(root)
@@ -43,6 +46,8 @@ def make_px(root, upto, skip=(), mult=None, drift=None):
             d['dd'].append((x - last).days)
             d['c'].append(v)
             last = x
+            if day == '2026-12-22' and not nodiv and t in DIV_1222:   # 12월 배당락(지난해와 같은 때) — 자료에 들어온 것으로
+                d.setdefault('dv', []).append([20261222, round(c0 * 0.004, 4)])
         json.dump(d, open(f, 'w'))
 
 
@@ -222,12 +227,19 @@ def main():
         s = json.load(open(out))
         assert len(sheets(nd)) == 1 and s['기준 판']['asof'] == '2026-12-24', s.get('기준 판')
 
-    for n, f in (('지난 점검일 못 보냄 → 확인 중', missed_check), ('같은 날 두 번째 회차', second_run_same_day),
+    def div_missing():
+        b, out, nd = fresh('div', start)
+        make_px(b + '/px', '2026-12-24', nodiv=True)
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
+
+    for n, f in (('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중', missed_check), ('같은 날 두 번째 회차', second_run_same_day),
                  ('기준 판과 어긋남 → 확인 중, 저절로 안 풀림', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음', ledger_tables)):
         check(n, f)
-    print(f'{10 - bad}/10 통과')
+    print(f'{11 - bad}/11 통과')
     return 1 if bad else 0
 
 
