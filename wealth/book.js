@@ -205,7 +205,7 @@ export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판�
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p></section>`;
 }
 export function bindJudgeCard(box, entry, onBacktest, onAck = null) {
-  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await Promise.all([postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }), fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ack }) }).catch(() => null)]); /* 장부 기록 + 트리거 감시의 다시 알림 멈춤(push/ack.json) */ b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
+  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await Promise.all([postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }), fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ack }) }).then((r) => { if (!r.ok) throw new Error('적지 못했어요'); })]); /* 장부 기록 + 트리거 감시의 다시 알림 멈춤(push/ack.json) */ b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
   const alts = arr(entry?.latest?.alternatives);
   $$('[data-alt]', box).forEach((b) => b.onclick = () => { $$('[data-alt]', box).forEach((x) => x.setAttribute('aria-selected', x === b)); $('.altbox', box).innerHTML = altHtml(alts, +b.dataset.alt); bindBt(); });
   const bindBt = () => $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));

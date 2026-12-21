@@ -552,6 +552,11 @@ def act_sig(x):
     return B.alert_id('act', json.dumps({**{k: x.get(k) for k in ('account', 'accounts', 'target', 'side', 'action', 'label', 'from_pct', 'to_pct', 'legs')}, 'past': say.get('past')}, ensure_ascii=False, sort_keys=True), '')
 
 
+def _clauses(s):
+    """글을 약속 조각으로. 'AAA·BBB 이틀 연속'처럼 붙여 쓴 종목은 한 조각에 둠."""
+    return re.split(r'[+,·]| 그리고 ', re.sub(r'(?<=[A-Za-z0-9])[·,/](?=[A-Za-z0-9])', '&', str(s or '')))
+
+
 _AMT = re.compile(r'절반|반씩|전부|전량|모두|(?:\d[\d,.]*|한|두|세|네|다섯|여섯) ?주(?![간일])|\d[\d.]*(?= ?%|→)')
 
 
@@ -643,7 +648,7 @@ def always(x, F, trs, stale_acc):
                 w = str((c or {}).get('what') or '')
                 key = w.lower()
                 if key in IND_KO:
-                    r = one({'type': 'ind', 'series': key, 'op': c.get('op'), 'value': c.get('value')}, x, F)
+                    r = one({'type': 'ind', 'series': key, 'op': c.get('op'), 'value': c.get('value')}, {}, F)   # 무효선은 대세의 것 — 이 트리거의 발표 시각과 무관(하루 이틀 늦는 금리 자료로 멀쩡한 신호가 막히지 않게)
                 else:
                     r = one({'type': 'close', 'ticker': w, 'op': c.get('op'), 'value': c.get('value')}, {}, F)
                 # 닿음 = 대세를 다시 정해야 함 → 모름(행동하지 않음), 안 닿음 = 통과
@@ -763,8 +768,10 @@ def lint(x):
     if not any(v.get('type') == 'human' for v in must(items)):   # 글에 적은 약속이 구조에 빠지면 막음(12/22 오발동의 원인). human이 있으면 어차피 늘 '모름'
         own = {norm(k) for k in re.split(r'[·,/ ]+', str(x.get('target') or '')) if k}   # 약속은 그 종목 조건에 적혀야 함 — 다른 종목의 이틀을 빌려 쓰지 않게
         px = [v for v in L_ if v.get('type') in ('close', 'ma', 'from_high', 'roll_high') and str(v.get('days') or 1).isdigit()]
-        said = {k for part in ('action', 'label') for c in re.split(r'[+,·]| 그리고 ', str(x.get(part) or '')) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
+        said = {k for part in ('action', 'label') for c in _clauses(x.get(part)) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
         mine = [v for v in px if norm(v.get('ticker')) in (said or own)]   # 대상이 둘이면 '이틀'이라고 적은 그 종목. 그 종목의 가격 조건이 없으면 다른 종목 것으로 대신하지 않음
+        if any(not any(norm(v.get('ticker')) == k for v in px) for k in said):
+            bad.append("글에는 '며칠 연속'인 종목이 있는데 그 종목의 종가 조건이 verify에 없음")
         days = min([int(v.get('days') or 1) for v in mine] or [1])
         want = 2 if re.search(r'이틀|연속', text) else 1
         for m in re.finditer(r'(\d+) ?(?:거래)?일 ?(?:연속|유지|안착)', text):
@@ -773,11 +780,12 @@ def lint(x):
             bad.append(f"글에는 '며칠 연속'({want}일)이 있는데 verify의 종가 조건 days가 모자람")
         if re.search(r'상향|하향|추정|EPS', text) and not any(v.get('type') in ('rev', 'eps') and (norm(v.get('ticker')) in own or not own) for v in L_):
             bad.append('글에는 이익 추정 조건이 있는데 verify에 없음')
-        for c in re.split(r'[+,·]| 그리고 ', text):   # '하향>상향'이라고 적고 상향을 재는 것
+        for c in _clauses(text):   # '하향>상향'이라고 적고 상향을 재는 것
             c_ = re.sub(r'\s', '', c)
             way = 'down' if re.search(r'하향(이|수가)?(>|상향보다많|우세)|순하향', c_) else 'up' if re.search(r'상향(이|수가)?(>|하향보다많|우세)|순상향', c_) else None
-            who = {k for k in own if k in c.upper()} or own
-            if way and not all(any(v.get('type') == 'rev' and v.get('want') == way and norm(v.get('ticker')) == k for v in L_) for k in (who if len(who) == 1 or who != own else set())):
+            named = {k for k in own if k in c.upper()}   # 종목을 적었으면 그 종목마다, 안 적었으면 대상 가운데
+            who = named or own
+            if way and not all(any(v.get('type') == 'rev' and v.get('want') == way and norm(v.get('ticker')) == k for v in L_) for k in (who if named or len(who) == 1 else set())):
                 bad.append(f"글의 추정 방향({'하향' if way == 'down' else '상향'} 우세)과 verify의 rev가 다름")
             elif way and len(who) > 1 and any(v.get('type') == 'rev' and v.get('want') != way for v in L_):
                 bad.append('글의 추정 방향과 verify의 rev가 다름')

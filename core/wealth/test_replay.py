@@ -491,6 +491,12 @@ def third_review():
     ok(any('며칠 연속' in b for b in CC.lint({**HALF, 'verify': [{**rv[0], 'ticker': 'AAA'}, *rv[1:]]})), '대상 종목 종가가 없으면 다른 종목의 이틀을 안 빌림')
     ok(any('추정 방향' in b for b in CC.lint({**HALF, 'verify': [rv[0], {**rv[1], 'want': 'up'}, rv[2]]})) and not CC.lint(HALF) and not CC.lint(FIRST), '하향이라고 적고 상향을 재면 막음')
     ok(any('추정' in b for b in CC.lint({**HALF, 'target': 'AAA·BBB', 'action': 'BBB 종가 2일 연속 285 아래, BBB 하향>상향이면 절반', 'verify': [rv[0], {**rv[1], 'ticker': 'AAA'}, rv[2]]})), '다른 대상의 추정을 안 빌림')
+    two_ = {**HALF, 'target': 'AAA·BBB', 'action': 'AAA·BBB 2일 연속 285 아래면 줄이자'}
+    ok(any('모자람' in b for b in CC.lint({**two_, 'verify': [rv[0], {**rv[0], 'ticker': 'AAA', 'days': 1}]})) and any('종가 조건이 verify에 없음' in b for b in CC.lint({**two_, 'verify': rv[:1]}))
+       and not CC.lint({**two_, 'verify': [rv[0], {**rv[0], 'ticker': 'AAA'}]}), '붙여 쓴 두 종목은 둘 다 이틀')
+    # 대세 무효선은 이 트리거의 발표 시각과 무관 — 하루 늦는 금리로 안 막힘
+    g = F('2026-12-24T07:00', rel={'fred:PCEPILFE': {'2026-11-01': at('2026-12-23T22:40')}}); g['ind']['hy'] = g['ind']['dgs10'] = ('2026-12-22', 3.2)
+    ok(all(r['ok'] is True for r in CC.always(FIRST, g, [FIRST], ()) if '무효선' in r['text'] and '^GSPC' not in r['text']), '발표 전날 금리라도 무효선은 잼')
     # A6
     ok(not B.rows_ok(None) and not B.rows_ok('x') and B.rows_ok([]), '계좌 값이 비었거나 글이면 모름')
     w = world([HALF], f)
