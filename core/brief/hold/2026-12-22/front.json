@@ -1322,47 +1322,6 @@
  "preds": [
   {
    "kind": "predict",
-   "id": "P-brief-2026-12-22-11",
-   "ed": "2026-12-22",
-   "area": "brief-front",
-   "seat": "축-ai",
-   "claim": "수출통제 강화의 새 부담이 칩보다 장비에 쏠려, 12/21 종가를 기준으로 1/15까지 어플라이드 머티어리얼즈(AMAT)의 등락률이 반도체 ETF(SMH)보다 낮을 것이다",
-   "axis": "semi",
-   "thread": "export-control",
-   "horizon": "4w",
-   "confidence": 0.54,
-   "check": {
-    "series": "px:AMAT",
-    "op": "<",
-    "value": 0,
-    "by": "2027-01-15",
-    "measure": "rel",
-    "ref": "2026-12-21",
-    "vs": "px:SMH"
-   }
-  },
-  {
-   "kind": "predict",
-   "id": "P-brief-2026-12-22-12",
-   "ed": "2026-12-22",
-   "area": "brief-front",
-   "seat": "창문-1",
-   "claim": "다시 오른 유가가 물가 예상의 하락을 멈추고 1월 인상 전망을 붙잡아, 미 10년물 금리는 1/15에 12/21보다 뚜렷하게 높을 것이다(하루 흔들림보다 큰 폭)",
-   "axis": "macro",
-   "thread": "rates-liquidity",
-   "horizon": "4w",
-   "confidence": 0.56,
-   "check": {
-    "series": "fred:DGS10",
-    "op": ">=",
-    "value": 1.0,
-    "by": "2027-01-15",
-    "measure": "chg",
-    "ref": "2026-12-21"
-   }
-  },
-  {
-   "kind": "predict",
    "id": "P-brief-2026-12-22-1",
    "ed": "2026-12-22",
    "area": "brief-front",
