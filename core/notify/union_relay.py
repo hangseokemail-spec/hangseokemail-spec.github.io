@@ -542,7 +542,7 @@ def asks_tick(sd, st):
     for r in new:
         res = bot('sendMessage', chat_id=st['chat_id'], text=_ask_text(r), reply_markup=_ask_kb(r), disable_web_page_preview='true')
         if res.get('ok'):
-            seen[r['id']] = {'msg': res['result']['message_id'], 'at': r.get('at')}
+            seen[r['id']] = {'msg': res['result']['message_id'], 'at': r.get('at'), 'sent_at': now().isoformat(timespec='seconds')}
             sent += 1
         else:
             errs.append(mask(res.get('description', '')))
@@ -572,6 +572,28 @@ def asks_tick(sd, st):
         for k in sorted(seen)[:-400]:
             seen.pop(k, None)
     return sent, len(fix), errs
+
+
+def asks_board(sd, st):
+    """(12/22 석스님 "승인 받을 것들이 텔레그램에 떠야 하는데 안뜨는데") 최근 3일 승인 질문마다 텔레그램에 나갔는지·걸린 시간 — 비공개 장부 상태에만."""
+    seen = st.get('asks') or {}
+    out = []
+    for r in _asks(sd)[-30:]:
+        try:
+            if (now() - dt.datetime.fromisoformat(r['at'])).total_seconds() > 3 * 86400:
+                continue
+        except (KeyError, ValueError):
+            pass
+        m = seen.get(r.get('id')) or {}
+        lag = None
+        try:
+            lag = round((dt.datetime.fromisoformat(m['sent_at']) - dt.datetime.fromisoformat(r['at'])).total_seconds() / 60, 1)
+        except (KeyError, ValueError, TypeError):
+            pass
+        out.append({'id': r.get('id'), 'at': r.get('at'), 'who': r.get('who'), 'project': r.get('project'), 'state': r.get('state'),
+                    'q': clean(r.get('q') or '')[:60], 'telegram': 'sent' if m.get('msg') else ('primed' if m.get('closed') else 'no'),
+                    'lag_min': lag})
+    return out
 
 
 def batch_due(st):
@@ -628,7 +650,7 @@ def cmd_run(a):
     wsent, werrs = 0, list(werr)
     try:   # 승인실 질문은 시트 읽기와 따로 — 시트가 막혀도 나감
         an, af, aerr = asks_tick(a.state, st)
-        status['asks'] = {'sent': an, 'closed': af, 'errs': aerr[:3]}
+        status['asks'] = {'sent': an, 'closed': af, 'errs': aerr[:3], 'board': asks_board(a.state, st)}
         save_state(a.state, st)
     except Exception as e:  # noqa: BLE001
         status['asks'] = {'err': mask(str(e))[:200], 'dir': os.path.join(a.state, 'radar-data', 'workroom-asks')}
