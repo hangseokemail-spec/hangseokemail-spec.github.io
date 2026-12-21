@@ -345,6 +345,7 @@ def order_sheet(s, transition=False):
     if transition and not v['주문']:
         L = [head, '[전환] 이번 주 규칙 변화는 없음 — 계좌를 아래 규칙 몫으로 한 번에 맞춤(v1에서 옮겨 오는 한 번)', '맞출 몫(규칙 값, 매매 권유 아님):']
         L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
+        L.append('주중 알림과 다르면 이 주문표가 기준입니다(포트 v2는 금요일 종가로만 판정, 주중엔 팔지 않음).')
         L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
         return '\n'.join(L)
     if not v['주문']:
@@ -361,6 +362,7 @@ def order_sheet(s, transition=False):
     trip = [k for k, x in v['틀릴 조건'].items() if x is True]
     if trip:
         L.append('틀릴 조건 켜짐: ' + ' · '.join(trip) + ' → 축 70으로 낮추고 다시 잼(주간 회의)')
+    L.append('주중 알림과 다르면 이 주문표가 기준입니다(포트 v2는 금요일 종가로만 판정, 주중엔 팔지 않음).')
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
 
