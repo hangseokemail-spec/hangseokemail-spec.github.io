@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T01:32:55+09:00",
+ "updated": "2026-12-22T01:59:13+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "a-takeover",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
   "core/signal/art/inbox/20261221-2015-hq-공지-지휘복귀.md": {
    "app": "art",
    "status": "mailbox",
@@ -410,6 +405,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-22T01:32:55+09:00"
+  },
+  "core/signal/gyeol/inbox/20261222-0157-hq-카드요약-요청.md": {
+   "app": "gyeol",
+   "status": "mailbox",
+   "at": "2026-12-22T01:59:13+09:00"
   }
  }
 }
