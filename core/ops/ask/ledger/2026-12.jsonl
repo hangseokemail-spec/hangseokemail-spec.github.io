@@ -1084,3 +1084,4 @@
 {"at": "2026-12-21T16:26:27+09:00", "app": "reports", "job": "report-lens-bundle", "label": "Lens 묶음", "model": "claude-opus-5-5", "key": "B", "bucket": null, "batch": false, "in": 6547, "out": 68, "cw": 1898, "cr": 0, "usd": 0.037038}
 {"at": "2026-12-21T18:40:10+09:00", "app": "reports", "job": "report-lens-bundle", "label": "Lens 묶음", "model": "claude-opus-5-5", "key": "B", "bucket": null, "batch": false, "in": 6547, "out": 34, "cw": 1898, "cr": 0, "usd": 0.036358}
 {"at": "2026-12-21T21:48:26+09:00", "app": "reports", "job": "report-lens-bundle", "label": "Lens 묶음", "model": "claude-opus-5-5", "key": "B", "bucket": null, "batch": false, "in": 6547, "out": 50, "cw": 1898, "cr": 0, "usd": 0.036678}
+{"at": "2026-12-21T22:35:11+09:00", "app": "hq", "job": "doc-watch", "label": "지침·공지 점검", "model": "claude-sonnet-5-5", "key": "B", "bucket": "misc", "batch": false, "in": 8553, "out": 5579, "cw": 514, "cr": 0, "usd": 0.074181, "rjob": "doc_watch", "slot": "fixed"}
