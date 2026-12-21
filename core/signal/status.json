@@ -1,47 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T20:24:50+09:00",
+ "updated": "2026-12-21T20:47:22+09:00",
  "letters": {
-  "core/signal/brief-chart/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "brief-chart",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/brief/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "brief",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/chilgyo/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "chilgyo",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/city-monster/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "city-monster",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/cover-studio/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "cover-studio",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/dangol/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "dangol",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/deskmascot/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "deskmascot",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/diagram/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "diagram",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
   "core/signal/duet/inbox/20261221-2020-a-takeover-새구조-공지.md": {
    "app": "duet",
    "status": "next-regular",
@@ -401,6 +361,46 @@
    "app": "finance",
    "status": "next-regular",
    "at": "2026-12-21T20:24:50+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261221-2040-금융-서버화면점검-마감넘김.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261221-2045-금융-브리프첫판-B백업확인.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2028-top100-실적예약-회신.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2029-소화-주말블로그창·선점키.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2030-fin-자산질문창구.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2045-금융-예약감시-재시도.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2050-금융-계정분담.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:47:22+09:00"
+  },
+  "core/signal/workroom/inbox/20261221-2035-hq-버드-작업실에서뺌.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-21T20:47:22+09:00"
   }
  }
 }
