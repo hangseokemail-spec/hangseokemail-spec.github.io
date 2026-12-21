@@ -1093,7 +1093,7 @@ def _comove_sign(a, b, today):
 def scan_explore(today, tries=30):
     """탐색 몫: 판 밖·한 번도 안 본 계열 쌍을 날짜 씨앗으로 무작위로 골라 같이 움직임 시험 — 걸린 것만(최대 3)."""
     import random
-    uni = universe()
+    uni = [x for x in universe() if x.startswith('px:')] or universe()   # 12/21: 시세에서만 뽑음 — 섞인 풀(px 1/3)에서는 30번 중 둘 다 일 자료인 쌍이 3쌍 남짓이라 늘 0(서버 diag 12/21)
     if len(uni) < 4:
         return []
     inside = {x for v in groups().values() for x in v}
