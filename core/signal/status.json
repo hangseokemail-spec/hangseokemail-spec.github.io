@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T06:14:48+09:00",
+ "updated": "2026-12-22T06:31:17+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-2029-소화-주말블로그창·선점키.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T20:47:22+09:00"
-  },
   "core/signal/hq/inbox/20261221-2030-fin-자산질문창구.md": {
    "app": "hq",
    "status": "next-regular",
@@ -414,6 +409,11 @@
    "at": "2026-12-22T06:14:48+09:00",
    "not_before": "2026-12-22T08:45:00+09:00",
    "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261222-0620-a-takeover-뇌로직-적용실패.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-22T06:31:17+09:00"
   }
  }
 }
