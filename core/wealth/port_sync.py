@@ -100,8 +100,7 @@ def stale_judgments(L):
             continue
         jf = j.get('fp') if isinstance(j, dict) else None
         if jf is None:
-            if f:
-                out[aid] = ('', f)          # 판단에 fp가 없음 — 어느 보유를 본 판단인지 모름
+            out[aid] = ('', f)              # 판단에 fp가 없음 — 어느 보유를 본 판단인지 모름
         elif jf != f:
             out[aid] = (jf, f)              # 전량 매도로 f가 ''이어도 잡음(12/14 제미나이 6)
     return out

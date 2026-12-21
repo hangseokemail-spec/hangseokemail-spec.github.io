@@ -100,10 +100,10 @@ def rows_ok(v):
     return True
 
 
-def holdings(L):
+def holdings(L, j=None):
     """장부 wealth/db/holdings.json → {계좌 id: {티커: {'qty', 'cur', 'name'}}}. 형식이 조금 달라도 받는다
     ({accounts:{id:{rows:[…]}}} · {id:{rows|holdings:[…]}} · {holdings:[{account,ticker,qty}]}). 현금(CASH_*)은 뺀다."""
-    j = load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
+    j = j if j is not None else load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {}
     out = {}
 
     def put(aid, r):
@@ -265,12 +265,6 @@ def sent_log(L, t=None):
     return j if isinstance(j, dict) and isinstance(j.get('sent', {}), dict) else None
 
 
-def acks_ok(data):
-    """봤음 파일을 믿을 수 있나 — 있는데 못 읽으면 False(안 본 것으로 치면 이미 보신 매매 알림이 다시 나감)."""
-    p = os.path.join(data, 'wealth', 'push', 'ack.json') if data else ''
-    return not (p and os.path.exists(p)) or isinstance(load(p, None), list)
-
-
 def alarm(hub, name, what, todo, t=None):
     """알림 길의 고장을 전략실에 하루 한 번."""
     t = t or now()
@@ -285,9 +279,13 @@ def alarm(hub, name, what, todo, t=None):
 
 
 def acks(data):
-    """앱에서 '봤음'을 누른 알림·트리거 {id: 누른 때}(레이더 API가 자료 폴더 wealth/push/ack.json에 씀)."""
-    j = load(os.path.join(data, 'wealth', 'push', 'ack.json'), []) if data else []
-    return {str(a.get('id')): str(a.get('at') or '') for a in (j or []) if isinstance(a, dict)}
+    """앱에서 '봤음'을 누른 알림·트리거 {id: 누른 때}(레이더 API가 자료 폴더 wealth/push/ack.json에 씀).
+    파일이 있는데 못 읽으면 None — 안 본 것으로 치면 이미 보신 매매 알림이 다시 나감. 한 번 읽은 것을 검사하고 그대로 씀."""
+    p = os.path.join(data, 'wealth', 'push', 'ack.json') if data else ''
+    if not p or not os.path.exists(p):
+        return {}
+    j = load(p, None)
+    return {str(a.get('id')): str(a.get('at') or '') for a in j if isinstance(a, dict)} if isinstance(j, list) else None
 
 
 def acked(x, ack):

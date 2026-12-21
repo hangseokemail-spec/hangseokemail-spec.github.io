@@ -470,7 +470,7 @@ def third_review():
             PU.send_one, PU.vapid = so, vp
         b_ = PU.said(w[0], w[1], w[2], fid_(w), f['t'] + dt.timedelta(minutes=2), PU.live_of(w[0], w[2], f['t'], f)) if fid_(w) else ''
         if want is None:
-            ok(all('쉬고 다음 판단' in z and '할 일: acc1' not in z for z in (apps[0], b_, tg_)), f'지나친 단계의 말도 세 채널이 같음 {apps} {tg_}')
+            ok(all('쉬고 다음 판단' in z and quiet(z.replace('할 일: 이미 지나쳤으면', '')) and '비중' not in z for z in (apps[0], b_, tg_)), f'지나친 단계의 말도 세 채널이 같음 {apps} {tg_}')
         else:
             ok({act(z) for z in (*apps, tg_, b_) if quiet(z) is False} == ({want} if want else set()), f'채널마다 같은 할 일만({say_})')
     # A3 발표로 풀리는 매수 — 예정 때가 지났는데 값이 없으면 모름
@@ -508,7 +508,7 @@ def third_review():
     w = world([HALF], f)
     watch(w, f); push(w, f)
     i0 = fid_(w)
-    edit(w, lambda T: T[0].update(basis='오타 고침', judgment='새 판단', say={'far': '설명'}))
+    edit(w, lambda T: T[0].update(basis='오타 고침', label='이름표도 고침', judgment='새 판단', say={'far': '설명'}))
     watch(w, f)
     ok(push(w, f, mins=10).count('자산관리사 (1건)') == 0 and fid_(w) == i0, '근거만 고치면 같은 할 일을 다시 알리지 않음')
     ack(w, i0)
@@ -572,17 +572,66 @@ def third_review():
     watch(w, f)
     ok(push(w, f) == '' and any('봤음깨짐' in p for _, _, fs in os.walk(w[2]) for p in fs), '봤음을 못 읽으면 쉬고 경보')
     w = world([HALF], f)
-    lt, seen_ = TW.trig_file_ok, []
-    TW.trig_file_ok = lambda L: (seen_.append(1), len(seen_) == 1)[1]
+    lt, seen_ = TW.read_triggers, []
+    TW.read_triggers = lambda L: (seen_.append(1), lt(L) if len(seen_) == 1 else None)[1]
     try:
         watch(w, f)
     finally:
-        TW.trig_file_ok = lt
+        TW.read_triggers = lt
     ok(len(TW.load_triggers(w[0])[1]) == 1 and any('트리거파일깨짐' in p for _, _, fs in os.walk(w[2]) for p in fs), '저장 직전에 못 읽으면 지우지 않고 경보')
     watch(w, f)
     ok(push(w, f).count('자산관리사 (1건)') == 1 and push(w, f, mins=1) == '', '그 뒤에도 한 번만 나감')
     open(os.path.join(w[0], tp), 'w').write('{깨짐')
     ok(TW.run(w[0], w[2], w[1], t=f['t'], q={}, F=f) == {'fired': [], 'repeat': []} and open(os.path.join(w[0], tp)).read() == '{깨짐', '처음부터 못 읽으면 쉼')
+    # ───── 다섯 번째(12/22 아스트라) ─────
+    # ③ 상장한 지 얼마 안 돼 시세 묶음에서 빠져도, 조건을 확인한 종가로 지나침을 앎
+    pastx = {**HALF, 'past_pct': 1, 'from_pct': 5, 'to_pct': 2.5, 'say': {'past': '이미 지나쳤으면 이번엔 쉬고 다음 판단'}}
+    w = world([pastx], f)
+    TW.run(w[0], w[2], w[1], t=f['t'], q={'px': {}, 'bars': {}, 'ind': {}, 'eps': {}}, F=f)
+    s1 = push(w, f)
+    ok('쉬고 다음 판단' in s1 and '줄이자' not in s1 and '비중' not in s1 and '이미 지나침' in s1, f'지나침이면 첫 줄에도 줄이자가 없음 {s1[:200]}')
+    ok(TW.fire_stage(pastx, {}, {'bars': {}}) is None and TW.fire_stage(HALF, {}, {'bars': {}})[0] == 'hit', '지나쳤는지 못 재고 따로 적은 말이 있으면 모름')
+    # ⑤ 보유 파일은 한 번만 읽음
+    w = world([HALF], f)
+    json.dump({'accounts': {'acc1': {'rows': [{'ticker': 'BBB', 'qty': 10}]}}}, open(os.path.join(w[0], 'wealth', 'db', 'holdings.json'), 'w'))
+    ld, cnt = B.load, []
+
+    def once(p, d=None):
+        if p.endswith('holdings.json'):
+            cnt.append(1)
+            return d if len(cnt) == 1 else ld(p, d)
+        return ld(p, d)
+    B.load = once
+    try:
+        h_ = CC.facts(w[2], w[0], [], f['t'])['hold']
+    finally:
+        B.load = ld
+    ok(len(cnt) == 1 and 'acc1' not in h_, '첫 읽기가 실패하면 빈 계좌가 아니라 모름')
+    # ① ④ 린트
+    r_ = lambda i: {'type': 'released', 'series': f'fred:{i}', 'period': '2026-11-01', 'due': '2026-12-23T22:30'}
+    ok(any('또는' in b for b in CC.lint({**HALF, 'release_verify': [{'type': 'all', 'of': [{'type': 'any', 'of': [r_('A'), r_('B')]}, rv[0]]}]})) and not CC.lint({**HALF, 'release_verify': [{'type': 'all', 'of': [r_('A'), rv[0]]}, {'type': 'all', 'of': [r_('B'), rv[0]]}]}), '풀림 안의 발표 또는은 막음')
+    ok(CC.lint({**two_, 'action': '줄이자', 'label': 'AAA와 BBB 모두 이틀 연속 285 아래', 'verify': rv[:1]}), '두 종목 모두 이틀인데 한 종목만 재면 막음')
+    ok(CC.lint({**HALF, 'action': 'BBB 줄이자 이틀 연속, 상향<하향', 'verify': [rv[0], {**rv[1], 'want': 'up'}]}) and CC.lint({**HALF, 'action': 'BBB 줄이자, 상향과 하향을 봄', 'verify': rv}), '방향 표기가 달라도 잡고, 못 읽으면 막음')
+    # 풀림은 사는 조건이 기다리는 발표와 무관하게 판단 뒤 종가로
+    g = F('2026-12-24T07:00', rel={'fred:PCEPILFE': {'2026-11-01': at('2026-12-23T22:40')}})
+    g['bars']['AAA'] += [('2026-12-22', 470.0, None), ('2026-12-23', 471.0, None)]
+    row = [r for r in CC.verify({**FIRST, 'made': '2026-12-21T10:00+09:00', 'release_verify': [{'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 474, 'days': 2}]}, g, [])['rows'] if r.get('release')]
+    ok(row and row[0]['ok'] is False, '발표 앞뒤로 걸친 이틀도 풀림으로 셈')
+    # ⑨ 안내 실패 → 할 일 나감 → 계좌 반영 → 옛 안내는 거둠
+    w = world([HALF], h, subs=1)
+    PU.send_one, PU.vapid = lambda *a, **k: 201, lambda d: (None, None)
+    try:
+        watch(w, h); push(w, h, tg=lambda m: '실패')
+        f3 = copy.deepcopy(f); f3['t'] = at('2026-12-23T07:02')
+        watch(w, f3); push(w, f3)
+        f4 = copy.deepcopy(f); f4['hold']['acc1']['BBB']['qty'] = 5.0
+        ok('사고팔지' not in push(w, f4, mins=6), '이미 하신 뒤 옛 안내가 다시 안 감')
+    finally:
+        PU.send_one, PU.vapid = so, vp
+    # ⑩ 금리 지수는 한 시간 먼저 끝남
+    g = F('2026-12-23T06:30'); g['bars']['^TNX'] = [('2026-12-21', 5.0, None), ('2026-12-22', 5.2, None)]; g['bars']['BBB'].append(('2026-12-22', 280.0, None))
+    x = {**HALF, 'made': '2026-12-23T05:30+09:00'}
+    ok(CC.one({'type': 'close', 'ticker': '^TNX', 'op': '>', 'value': 5.1}, x, g)['ok'] is None and CC.one({'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285}, x, g)['ok'] is True, '판단 전에 끝난 금리 종가는 안 셈')
     # C2 중간 날이 빠짐
     w = world([HALF], f)
     gap = copy.deepcopy(f); gap['bars']['BBB'] = [z for z in gap['bars']['BBB'] if z[0] != '2026-12-21']

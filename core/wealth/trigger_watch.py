@@ -205,6 +205,25 @@ def stage_of(x, m):
     return ('near' if abs(d) <= NEAR_PCT else 'far'), abs(d)
 
 
+def rest_at(x, st):
+    """지나친 단계에 판단이 따로 적은 말(쉬어라·다음 장에 등)이 있나 — 그때는 방향·비중을 앞세우지 않고 그 말만."""
+    return st == 'past' and bool((x.get('say') if isinstance(x.get('say'), dict) else {}).get('past'))
+
+
+def fire_stage(x, m, F):
+    """울릴 때의 단계 — 조건을 확인한 바로 그 확정 종가와 지금 값 가운데 더 간 쪽. 지나쳤는지 모르는데 지나친 때의 말이 따로 있으면 None."""
+    k = x.get('target')
+    rows = (F.get('bars') or {}).get(k) or []
+    m2 = measure(x.get('cond'), k, {'px': {k: rows[-1][1]}, 'bars': {k: [{'date': d, 'close': c, 'adjclose': c, 'volume': 1} for d, c, _ in rows]}, 'ind': {}, 'eps': {}}) if rows else {}
+    got = [s for s in (stage_of(x, m), stage_of(x, m2)) if s[0] != 'watch']
+    past = [s for s in got if s[0] == 'past']
+    if past:
+        return past[0]
+    if not got and rest_at(x, 'past') and (x.get('cond') or {}).get('type') in ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high'):
+        return None
+    return next((s for s in got if s[0] == 'hit'), ('hit', 0.0))
+
+
 def do_of(x, st):
     """휴대폰에 적는 할 일은 하나 — 앱·텔레그램·B가 모두 이 글. 지나친 단계에 판단이 따로 적은 말이 있으면 그것, 아니면 action."""
     past = (x.get('say') if isinstance(x.get('say'), dict) else {}).get('past')
@@ -251,10 +270,11 @@ MARGIN_FRESH_DAYS = 70   # 월간 발표(한 달 늦게) — 마지막 달 1일�
 REPEAT_DAYS = 3
 
 
-def trig_file_ok(L):
-    """트리거 파일이 읽히고 목록이 들어 있나 — 못 읽은 것을 '트리거 없음'으로 보지 않게."""
+def read_triggers(L):
+    """→ (문서, 목록) 또는 None(못 읽음) — 한 번 읽은 것을 검사하고 그대로 써서, 읽기 실패가 '트리거 없음'이 되지 않게."""
     j = B.load(os.path.join(L, 'wealth', 'triggers.json'), None)
-    return isinstance(j, list) or isinstance(j, dict) and isinstance(j.get('triggers'), list)
+    trs = j.get('triggers') if isinstance(j, dict) else j
+    return (j, trs) if isinstance(trs, list) else None
 
 
 def load_triggers(L):
@@ -468,16 +488,17 @@ def near_tg(x, m, rec=None):
 
 def fire_tg(x, m, now_s, rec=None):
     """발동 텔레그램(석스님 개인 채팅 — 12/15 "기준선에 오면 연락") — 무엇이 닿았고 지금 무엇을 하나. 장부 alerts.jsonl에만 적힘."""
-    sd = x.get('side')   # 글에서 어림하지 않음 — 장부에 적힌 방향만
-    head = f"{({'buy': '사자', 'sell': '줄이자', 'switch': '바꾸자'}).get(sd, '확인')} — {x.get('target')} {now_s}"
+    rest = rest_at(x, x.get('stage'))
+    sd = x.get('side') if not rest else '지나침'   # 글에서 어림하지 않음 — 장부에 적힌 방향만
+    head = f"{({'buy': '사자', 'sell': '줄이자', 'switch': '바꾸자', '지나침': '이미 지나침'}).get(sd, '확인')} — {x.get('target')} {now_s}"
     lab = x.get('label') or ''
     return (head + (f" · {lab}" if lab else '') + ma_line(x, rec)
             + f"\n  {x.get('say_now') or ''}"
-            + (f"\n  안 하면: {x.get('if_not')}" if x.get('if_not') else '')
+            + (f"\n  안 하면: {x.get('if_not')}" if x.get('if_not') and not rest else '')
             + (f"\n  근거: {str(x.get('basis'))[:160]}" if x.get('basis') else '')
-            + (f"\n  계좌 비중 {x.get('from_pct')}% → {x.get('to_pct')}%" if x.get('from_pct') is not None and x.get('to_pct') is not None else '')
+            + (f"\n  계좌 비중 {x.get('from_pct')}% → {x.get('to_pct')}%" if x.get('from_pct') is not None and x.get('to_pct') is not None and not rest else '')
             + (('\n  확인한 것: ' + ' / '.join(f"{r['text']} — {r['now']}" for r in (x.get('checks') or []) if r.get('now') and r['text'] != '기한 안')) if x.get('checks') else '')
-            + _stance_line(x))
+            + ('' if rest else _stance_line(x)))
 
 
 def _stance_line(x):
@@ -822,20 +843,20 @@ def fresh(hub, t=None):
 def run(L, hub, data, dry=False, t=None, q=None, F=None):
     t = t or B.now()
     today = t.date().isoformat()
-    if not trig_file_ok(L) or not B.acks_ok(data):
-        what = '봤음 파일(ack.json)을 못 읽음' if trig_file_ok(L) else '걸어 둔 트리거 파일(triggers.json)을 못 읽음'
+    got, ack = read_triggers(L), B.acks(data)
+    if got is None or ack is None:
+        what = '봤음 파일(ack.json)을 못 읽음' if got else '걸어 둔 트리거 파일(triggers.json)을 못 읽음'
         print(f'걸어 둔 트리거: {what} — 이번 회차는 쉼', file=sys.stderr)
         if not dry:
-            B.alarm(hub, 'wealth-봤음깨짐' if trig_file_ok(L) else 'wealth-트리거파일깨짐', what, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(트리거는 비공개 장부 git 기록).', t)
+            B.alarm(hub, 'wealth-봤음깨짐' if got else 'wealth-트리거파일깨짐', what, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(트리거는 비공개 장부 git 기록).', t)
         return {'fired': [], 'repeat': []}
-    j, trs = load_triggers(L)
+    j, trs = got
     loaded = json.loads(json.dumps(trs, ensure_ascii=False))   # 읽은 때 사본 — 쓰기 직전 병합용(④-6)
     if not trs:
         print('걸어 둔 트리거: 없음')
         return {'fired': [], 'repeat': []}
     syms = sorted({str(x.get('target')) for x in trs if isinstance(x, dict) and x.get('target') and x.get('target') not in IND} | {'^VIX'})
     q = q if q is not None else quotes(hub, L, syms, t)
-    ack = B.acks(data)
     fired, repeat, loud, near, stale, gated = [], [], [], [], [], []
     need, cooled = [], []   # 12/22 선에 닿았지만 확인 안 됨 · 울린 뒤 조건이 풀림
     OPEN = AG.is_open()
@@ -966,7 +987,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 continue
             rel = [*(x.get('release_verify') or []), *([CC.from_cond(x.get('release'), x.get('target'))] if x.get('release') else [])]
             rel = {'type': 'any', 'of': [z for z in rel if z]} if any(rel) else None   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
-            if rel and CC.one(rel, x, F)['ok'] is True:
+            if rel and CC.one(rel, {**x, 'verify': None}, F)['ok'] is True:
                 x.update(state='해제', closed_at=B.stamp(t))
                 continue
             sd_ = px_stale(x.get('target'), q, t.date())
@@ -1008,9 +1029,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                    'push': T.text(f'{x.get("target")} {now_s} — 미리 걸어 둔 조건에 닿음', x.get('basis') or '',
                                   '', '{do}', x.get('if_not') or '정해 둔 행동을 미루면 그 구간의 기회·방어를 놓친다'),
                    'url': f'/wealth/#trigger={tid}'}
-            st2, d2 = stage_of(x, m)
-            if st2 not in ('hit', 'past'):   # 발동 = 닿음(지표·EPS 조건 포함)
-                st2, d2 = 'hit', 0.0
+            fs = fire_stage(x, m, F)
+            if fs is None and v['ok'] is True:   # 지나친 때의 말이 따로 있는데 지나쳤는지 못 잼
+                v = {**v, 'ok': None, 'late': False, 'left': ['선을 얼마나 지나쳤는지 — 시세가 모자라 못 잼'], 'safe': ['선을 얼마나 지나쳤는지 — 시세가 모자라 못 잼']}
+                blind.append(tid)
+            st2, d2 = fs or ('hit', 0.0)   # 발동 = 닿음(지표·EPS 조건 포함)
             if v['ok'] is not True or not OPEN:   # 확인 안 된 닿음 — 중립 문구로 한 번만, 매수·매도 문구는 held 칸에
                 x.update(state=AG.NEED, stage='watch', check_why=check_why(v))
                 x['say_now'] = x['check_why']
@@ -1029,6 +1052,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
             rec['do'] = do_of(x, st2)
+            if rest_at(x, st2):
+                rec['push'] = T.text(f'{x.get("target")} {now_s} — 걸어 둔 선을 이미 지나침', '', '', '{do}', '')
             rec['push'] = rec['push'].replace('{do}', rec['do'])
             rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
             if x.get('port_stale'):
@@ -1050,8 +1075,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 if m:
                     x['measure'] = m
                     st2, d2 = stage_of(x, m)
-                    if st2 == 'watch':
-                        st2, d2 = 'hit', 0.0
+                    if st2 not in ('back', 'past'):
+                        st2, d2 = fire_stage(x, m, F) or ('past', 0.0)
                     x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
                     x['checked'] = B.stamp(t)
             if set(CC.accounts_of(x)) & STALE_:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
@@ -1123,11 +1148,12 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
 없음
 """, t)
     wrote = False
-    if not dry and not trig_file_ok(L):   # 저장 직전에 못 읽음 — 빈 목록과 합쳐 전부 지우지 않게 이번엔 안 씀(같은 울림은 번호가 같아 다시 쌓이지 않음)
+    now_file = read_triggers(L) if not dry else None
+    if not dry and now_file is None:   # 저장 직전에 못 읽음 — 빈 목록과 합쳐 전부 지우지 않게 이번엔 안 씀(같은 울림은 번호가 같아 다시 쌓이지 않음)
         print('걸어 둔 트리거: 저장 직전에 파일을 못 읽음 — 쓰지 않음', file=sys.stderr)
         B.alarm(hub, 'wealth-트리거파일깨짐', '걸어 둔 트리거 파일(triggers.json)을 못 읽음', '다음 회차에도 같으면 비공개 장부 git 기록에서 마지막 멀쩡한 판으로 되돌린다.', t)
     elif not dry:
-        j2, fresh = load_triggers(L)   # 그 사이 판단 쪽이 바꿨으면 id 기준으로 합침(덮어써 잃지 않게)
+        j2, fresh = now_file   # 그 사이 판단 쪽이 바꿨으면 id 기준으로 합침(덮어써 잃지 않게)
         if _key(fresh) != _key(loaded):
             trs = merge_triggers(loaded, trs, fresh)
             j = j2 if isinstance(j2, dict) else j
