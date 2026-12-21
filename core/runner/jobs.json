@@ -7132,7 +7132,8 @@
      "repo": "seoks-ledger",
      "link": "{tmp}/ledger"
     }
-   ]
+   ],
+   "priority": 8
   },
   {
    "name": "fusion-verify-1211",
@@ -13778,7 +13779,7 @@
    "lane": "quick",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "priority": 5,
+   "priority": 8,
    "cron": [
     "30 23 * * *"
    ],
@@ -13954,7 +13955,7 @@
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "priority": 5,
+   "priority": 8,
    "cron": [
     "45 23 * * *"
    ],
@@ -14046,7 +14047,7 @@
    "lane": "main",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
-   "priority": 5,
+   "priority": 8,
    "cron": [
     "55 23 * * *"
    ],
