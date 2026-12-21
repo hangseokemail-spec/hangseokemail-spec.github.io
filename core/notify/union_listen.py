@@ -226,13 +226,13 @@ def push(ledger, paths, msg):
 
 
 def fire_text(pend, metas):
-    lines = ['[서브 지휘선] seoks-ledger dispatch/hq/ 석스님 텔레그램 말 %d장 — 연합 모임 대장(A 듀엣)으로 바로 처리하세요. '
-             '규칙: 허브 core/dispatch/README.md 4·4-1절 + 지시서의 할 일 칸. 다른 지시서는 건드리지 않습니다.' % len(pend)]
+    lines = ['[서브 지휘선] seoks-ledger dispatch/hq/ 석스님 텔레그램 말 %d장 — 텔레그램 창구 대신 바로 처리하세요. '
+             '규칙: 허브 core/notify/TELEGRAM_HQ.md(답은 seoks-ledger command/union/room_out/) + 지시서의 할 일 칸. 다른 지시서는 건드리지 않습니다.' % len(pend)]
     for rel in pend:
         m = metas.get(rel, {})
         lines.append(f'· seoks-ledger {rel} — 작전 {m.get("op", "로비")} · 받는이 {", ".join(m.get("to") or ["전체"])} · 요지 {m.get("title", "")[:60]}')
-    lines.append('지시서마다: ① 장부 대화 탭에 지시서의 "장부 줄" append ② 받는이 초인종(안내서 8절)·B 듀엣이면 command/b-duet/inbox 편지 '
-                 '③ 대장 몫이면 안내서 4절 ④ "- 처리:" 줄·dispatch/hq/done/으로 git mv·pull --rebase·푸시. 회신 편지는 쓰지 않음.')
+    lines.append('지시서마다: 답을 찾아(직접 또는 나눠 맡김) room_out/에 한 장, 받는이가 연합 멤버로 지정됐으면 장부 대화 탭 append·초인종도, '
+                 '"- 처리:" 줄·dispatch/hq/done/으로 git mv·pull --rebase·푸시. 회신 편지는 쓰지 않음.')
     return '\n'.join(lines)[:60000]
 
 
