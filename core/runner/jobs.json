@@ -1,6 +1,6 @@
 {
  "about": "Seoks 서버 실행기 작업표(core/runner/README.md). 지휘 본부만 고친다. cron은 KST 5칸(분 시 일 월 요일, 요일 0·7=일). 비밀값은 이름만 — 값은 서버 /etc/seoks/secrets.env.",
- "updated": "2026-12-20 08:56 KST",
+ "updated": "2026-12-21 20:40 KST",
  "lanes": [
   "codex",
   "live-chart",
@@ -15617,7 +15617,7 @@
   {
    "name": "workroom-state",
    "lane": "quick",
-   "priority": 6,
+   "priority": 0,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "*/2 * * * *"
@@ -15637,7 +15637,8 @@
    "note": "2026-12-18 AI 작업실(12/18 05:20 편지의 workroom-state를 직접 만듦, 석스님 09:42 \"가능한 애들이 다 휴게실에서 대기\"): 2분마다 core/workroom/build_state.py가 허브 기록(일감 통로·제미나이 채팅·그록봇 판·뮤즈·live/·join/)으로 상태를 만들어 자료 폴더 workroom/state.json에 씀. --detail: 받은 지시 전문·결과 앞부분·석스님 명령까지(12/18 09:4x 석스님 \"다 보이게\") — 잠금 뒤 /api/workroom/state로만 나가고 공개 허브에는 안 씀. 커밋 없음, 토큰 0 · 12/18 17시: 폴더를 그룹 seoks-rq 쓰기로 맞춤(qa_api가 명령·한 줄 보고를 쓸 수 있게 — 실행기가 만든 폴더라 거절되던 것) · 12/20 보고길 점검(API 실행기): 12/18 17:13부터 424번 연달아 실패 — set -e 아래 chgrp -R이 서버 API가 만든 orders/done(다른 사용자 소유)에서 실패해 python까지 못 감. 권한 맞추기 셋에 || true",
    "starve_min": 10,
    "starve_why": "12/20 API 실행기(a-takeover 서버확인 1): 09:11 || true 수정 뒤 명령은 손으로 돌려 rc=0이지만, 05:50 뒤 한 번도 안 돎 — cron·우선 6이라 작은 자리 차례에서 감시·줄세움·높은 우선 작업에 늘 밀림(*/2라 cron_age_boost도 안 받음). 10분 넘게 못 돌면 한 번 먼저(4초짜리) · 11:55 다시 봄: starve 뒤에도 안 돎 — 진짜 까닭은 허브 사본 잠금(repo-허브@main)을 api-exec·agent-tasks(10~60분)와 같이 쓴 것. 명령은 사본을 안 쓰고 $RUNNER_HUB만 읽으므로 own_clone watch(signal-watch·deploy-watch와 같은 짧은 사본 잠금, 디스크 더 안 듦)",
-   "own_clone": "watch"
+   "own_clone": "watch",
+   "priority_why": "12/21 A 신선도(금융 프로젝트): 2분마다(late_ok 4) 우선 6이라 작은 자리에서 늘 '차례 있음' — 우선 0~5 정시 작업 189개가 cron_aged(late_ok×0.5)까지 45~90분씩 밀리거나 칸을 잃었음(12/21 하루 266번·8154초로 실행기 시간 1위). 0으로 내려 다른 정시 칸이 없을 때 돎(late_ok 4라 밀리면 다음 칸)"
   },
   {
    "name": "codex-pick-test",
@@ -15905,7 +15906,7 @@
    "cron": [
     "50 4 * * 0"
    ],
-   "late_ok_min": 60,
+   "late_ok_min": 90,
    "watch": [
     {
      "repo": "hangseokemail-spec.github.io",
@@ -15931,7 +15932,8 @@
    "where_why": "공개 파일만 읽음 — 키 없음, AI 0",
    "mem_mb": 40,
    "mem_src": "추정(JSON 몇 개)",
-   "note": "12/20 석스님 결정 C(석코노미 묶음 시점 — 집필 전 갱신 + 변경 검사): 묶음(토 07:50) 뒤 실적 레이더가 고친 어닝콜 숫자·문장을 찾아 core/seokonomy/check/earn-<토>.json에 적고, 달라진 곳이 있으면 hq 편지. 기사는 고치지 않음 — 일 05:00 계정 A ⑥ 2차 차례가 이 파일을 읽고 기사에 나온 숫자만 맞춤(core/brief/RUN-weekly.md 3절 3번)."
+   "note": "12/20 석스님 결정 C(석코노미 묶음 시점 — 집필 전 갱신 + 변경 검사): 묶음(토 07:50) 뒤 실적 레이더가 고친 어닝콜 숫자·문장을 찾아 core/seokonomy/check/earn-<토>.json에 적고, 달라진 곳이 있으면 hq 편지. 기사는 고치지 않음 — 일 05:00 계정 A ⑥ 2차 차례가 이 파일을 읽고 기사에 나온 숫자만 맞춤(core/brief/RUN-weekly.md 3절 3번).",
+   "late_why": "12/21 A 신선도: 12/20 04:50 칸이 deploy-site(04:52~05:40 큰 자리)에 밀려 사라짐 — 우선 9·late_ok 90(2차 차례 06:30 마감 전)"
   },
   {
    "name": "seokonomy-judge",
@@ -16013,9 +16015,9 @@
    "repo": "hangseokemail-spec.github.io",
    "priority": 9,
    "cron": [
-    "44 6 * * 0"
+    "40 6 * * 0"
    ],
-   "late_ok_min": 5,
+   "late_ok_min": 9,
    "cmd": [
     "python3 core/seokonomy/tools/refs_auto.py --hold --global-rclone && f=$(ls -d core/seokonomy/hold/20*/seokonomy.json | tail -1) && node core/seokonomy/tools/refs_lock.mjs \"$f\""
    ],
@@ -16033,7 +16035,8 @@
    "where_why": "드라이브 '글로벌' 폴더 목록(rclone)으로 해외 리서치 주소를 찾음 — 서버에만",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리 + node, rclone 목록 한 번)",
-   "note": "12/13 석스님 '인용은 코드로 자동화' + '원문 링크는 비번 친 사람만'. 일 06:44(잠금 06:50 직전) hold 원고의 꼬리표 [@증권사 MM/DD] → refs_auto.py(자료 풀·고정 원천·드라이브 글로벌 목록)로 번호·refs → refs_lock.mjs가 공개 열쇠(core/seokonomy/refs_pub.json)로 주소 잠금(비밀번호 필요 없음 — 푸는 건 석스님 기기뿐). 못 찾은 꼬리표는 글에서 지워지고 발행은 막지 않음. 규칙 SPEC.md"
+   "note": "12/13 석스님 '인용은 코드로 자동화' + '원문 링크는 비번 친 사람만'. 일 06:44(잠금 06:50 직전) hold 원고의 꼬리표 [@증권사 MM/DD] → refs_auto.py(자료 풀·고정 원천·드라이브 글로벌 목록)로 번호·refs → refs_lock.mjs가 공개 열쇠(core/seokonomy/refs_pub.json)로 주소 잠금(비밀번호 필요 없음 — 푸는 건 석스님 기기뿐). 못 찾은 꼬리표는 글에서 지워지고 발행은 막지 않음. 규칙 SPEC.md",
+   "late_why": "12/21 A 신선도: 06:44·late_ok 5는 큰 자리가 잠깐만 차도 칸이 사라짐(11/29~ 기록에 한 번도 안 돎 — 12/20은 06:44~07:00 deploy-site). 06:30 마지막 푸시 뒤·06:50 잠금 전 06:40~06:49로 넓히고 아침 순서 목록 맨 앞"
   },
   {
    "name": "seokonomy-eval",
@@ -17168,6 +17171,9 @@
    "from": "06:00",
    "to": "08:45",
    "order": [
+    "seokonomy-refs",
+    "seokonomy-lock",
+    "seokonomy-release",
     "fresh-gate-brief",
     "brief-precheck",
     "brief-lock",
@@ -17197,7 +17203,7 @@
     "bridge-model",
     "deploy-site"
    ],
-   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림"
+   "about": "아침 창에는 이 순서가 먼저: 풍향계 수집(keys-work)·수치 레이어 ①(제미나이 시트 → manual.json) → 시세 풀 → 브리프 Chart(chart-daily) → Paper 수집 → Bridge 모델 → 배포. 12/9 석스님: 풍향계 숫자 수집이 시세 풀 작업 뒤에 밀려 06:26에야 돌았던 것을 고침. 목록에 없는 작업은 그 뒤 · 12/10 B 실행기: 브리프 다섯(fresh-gate-brief·brief-precheck·brief-lock·brief-switch·brief-release)을 맨 앞 — 08:20~08:29 deploy-site 감시가 brief-lock(목록 밖이라 뒤)을 앞질렀음 · 12/18 수신기 판정 ②: stance-decide·stance-apply를 stance-check 바로 뒤로(아침 창 작은 자리에서 */5·매분 작업에 밀리지 않게) · 12/19 O-hq-편지묶음-1219 ①: macro-us·macro-cmdty를 prices-daily 뒤로(목록 밖이라 아침 창에서 늘 밀려 06:05·07:15 회차가 12~13시에야 돌고, 브리프 08:05 검사에 원자재·달러 계열이 하루 묵은 값으로 남던 것 — 편지 20261217-0825·20261218-0825) · 같은 날 ④: agent-tasks(브리프 윤문·아스트라 검토 일감, 큰 자리)를 macro 뒤로 — 목록 밖이라 req 푸시 뒤 18~20분 밀려 편집 진행이 kick으로 두 번 깨우던 것(편지 20261216-0812). run.py가 아침 창엔 발행용 일감만 돌림 · 12/21 A 신선도: 석코노미 셋(seokonomy-refs 06:40·lock 06:50·release 06:57, 일요일만)을 맨 앞 — 12/20 일요일 lock 정시 칸이 목록 밖이라 밀려 08:22 손 줄세움·release 09:55(공개 3시간 늦음)"
   },
   "oom_retry": 1,
   "repos": {

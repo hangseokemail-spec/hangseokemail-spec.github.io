@@ -93,8 +93,19 @@ def c_slots(H, out):
     for line in txt.splitlines():
         c = [x.strip() for x in line.strip('|').split('|')]
         if len(c) >= 6 and c[2].isdigit() and c[0] not in ('작업', '(없음)'):
-            gap(out, f'slot:{c[0]}', f'{c[0]} 놓침 {c[2]}·실패 {c[3]} (마지막 {c[4]}{" · " + c[5] if c[5] else ""})',
-                '실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭')
+            # 12/21 A 신선도: 창이 2일이라 한 번 놓친 칸이 이틀 내내 '연속 N회'로 다시 보임 — 마지막 놓친 칸이 12시간 넘게 지났으면 지난 기록이라고 적는다
+            old = ''
+            try:
+                now = dt.datetime.now(KST)
+                lm = dt.datetime.strptime(f'{now.year}-{c[4]}', '%Y-%m-%d %H:%M').replace(tzinfo=KST)
+                if lm > now + dt.timedelta(days=1):
+                    lm = lm.replace(year=now.year - 1)
+                if now - lm > dt.timedelta(hours=12):
+                    old = ' · 지난 칸(그 뒤 새 놓침 없음 — 창에서 빠질 때까지 남음)'
+            except ValueError:
+                pass
+            gap(out, f'slot:{c[0]}', f'{c[0]} 놓침 {c[2]}·실패 {c[3]} (마지막 {c[4]}{" · " + c[5] if c[5] else ""}){old}',
+                '지난 칸이면 할 일 없음' if old else '실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭')
     return m.group(1) if m else None
 
 
