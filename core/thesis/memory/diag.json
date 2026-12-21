@@ -1,31 +1,33 @@
 {
- "asof": "2026-12-20",
- "at": "2026-12-20 17:02",
+ "asof": "2026-12-21",
+ "at": "2026-12-21 11:13",
+ "light": true,
  "ledger_root": "/srv/seoks/data",
  "universe": {
   "n": 1500,
   "by_src": {
    "cboe": 1,
    "census": 1,
+   "cfm": 34,
    "comtrade": 1,
-   "customs10": 15,
    "customs": 34,
+   "customs10": 15,
    "dram": 24,
    "eia930": 2,
    "epss": 2,
    "fred": 25,
    "hood": 1,
    "indeed": 1,
-   "krx": 1393
+   "krx": 510,
+   "mem": 13,
+   "moea": 1,
+   "nasdaq": 9,
+   "px": 509,
+   "seaj": 1,
+   "sec": 316
   },
-  "daily120": 5,
-  "daily_sample": [
-   "cboe:vix1d",
-   "eia930:dom_night",
-   "eia930:erco_demand",
-   "indeed:ai_share_us",
-   "krx:deriv_k200_pc_vol"
-  ]
+  "daily120": 0,
+  "daily_sample": []
  },
  "groups": {
   "F-mem-cycle": {
@@ -61,35 +63,14 @@
   }
  },
  "scan_comove_by_day": {
+  "2026-12-21": {
+   "comove": 8
+  },
   "2026-12-20": {
    "comove": 8
   },
   "2026-12-19": {
    "comove": 8
-  },
-  "2026-12-18": {
-   "comove": 8
-  },
-  "2026-12-17": {
-   "comove": 11
-  },
-  "2026-12-16": {
-   "comove": 11
-  },
-  "2026-12-15": {
-   "comove": 10
-  },
-  "2026-12-14": {
-   "comove": 11
-  },
-  "2026-12-13": {
-   "comove": 11
-  },
-  "2026-12-12": {
-   "comove": 11
-  },
-  "2026-12-11": {
-   "comove": 11
   }
  },
  "surprise_zmax_10obs": {
@@ -113,26 +94,11 @@
   "found": 0,
   "pairs": []
  },
- "miss_backsearch": [
-  {
-   "day": "2026-12-10",
-   "target": "px:QQQ",
-   "leaders_logged": 0,
-   "daily_series": 5,
-   "would_lead": 2
-  },
-  {
-   "day": "2026-12-08",
-   "target": "px:CIBR",
-   "leaders_logged": 0,
-   "daily_series": 5,
-   "would_lead": 3
-  }
- ],
+ "miss_backsearch": [],
  "buffer_if_tested": [
   {
    "key": "px:MU~px:TSM",
-   "s": 7.0315,
+   "s": 5.7569,
    "need_s": 2.25,
    "days": 7,
    "need_days": 3,
@@ -140,29 +106,23 @@
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.5649,
-   "why": "가족 p=0.565(조합 6개 최대 |ρ|=0.243, 대리 500), px:MU→px:TSM chg 시차 20관측, 절반 일치 · 옛 문 통과"
+   "ready": false
   },
   {
    "key": "px:MU~px:NVDA",
-   "s": 8.532,
+   "s": 8.485,
    "need_s": 2.25,
-   "days": 8,
+   "days": 9,
    "need_days": 3,
    "srcs": [
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.3812,
-   "why": "가족 p=0.381(조합 6개 최대 |ρ|=0.300, 대리 500), px:MU→px:NVDA chg 시차 40관측, 절반 어긋남 · 옛 문 탈락"
+   "ready": false
   },
   {
    "key": "px:MU~px:QQQ",
-   "s": 5.9194,
+   "s": 4.8464,
    "need_s": 2.25,
    "days": 6,
    "need_days": 3,
@@ -170,44 +130,47 @@
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.4032,
-   "why": "가족 p=0.403(조합 6개 최대 |ρ|=0.288, 대리 500), px:MU→px:QQQ chg 시차 40관측, 절반 일치 · 옛 문 통과"
+   "ready": false
   },
   {
    "key": "px:NVDA~px:SMH",
-   "s": 8.532,
+   "s": 8.485,
    "need_s": 2.25,
-   "days": 8,
+   "days": 9,
    "need_days": 3,
    "srcs": [
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.3393,
-   "why": "가족 p=0.339(조합 6개 최대 |ρ|=0.313, 대리 500), px:SMH→px:NVDA chg 시차 40관측, 절반 일치 · 옛 문 통과"
+   "ready": false
   },
   {
    "key": "px:NVDA~px:TSM",
-   "s": 8.532,
+   "s": 8.485,
    "need_s": 2.25,
-   "days": 8,
+   "days": 9,
    "need_days": 3,
    "srcs": [
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.6228,
-   "why": "가족 p=0.623(조합 6개 최대 |ρ|=0.228, 대리 500), px:TSM→px:NVDA chg 시차 20관측, 절반 어긋남 · 옛 문 통과"
+   "ready": false
   },
   {
    "key": "px:QQQ~px:TSM",
-   "s": 8.532,
+   "s": 8.485,
+   "need_s": 2.25,
+   "days": 9,
+   "need_days": 3,
+   "srcs": [
+    "comove"
+   ],
+   "need_src": 1,
+   "ready": false
+  },
+  {
+   "key": "px:SMH~px:TSM",
+   "s": 7.932,
    "need_s": 2.25,
    "days": 8,
    "need_days": 3,
@@ -215,56 +178,32 @@
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.8942,
-   "why": "가족 p=0.894(조합 6개 최대 |ρ|=0.147, 대리 500), px:TSM→px:QQQ chg 시차 40관측, 절반 어긋남 · 옛 문 통과"
-  },
-  {
-   "key": "px:SMH~px:TSM",
-   "s": 7.856,
-   "need_s": 2.25,
-   "days": 7,
-   "need_days": 3,
-   "srcs": [
-    "comove"
-   ],
-   "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.6108,
-   "why": "가족 p=0.611(조합 6개 최대 |ρ|=0.230, 대리 500), px:SMH→px:TSM chg 시차 20관측, 절반 일치 · 옛 문 통과"
+   "ready": false
   },
   {
    "key": "px:NVDA~px:QQQ",
-   "s": 7.856,
+   "s": 7.932,
    "need_s": 2.25,
-   "days": 7,
+   "days": 8,
    "need_days": 3,
    "srcs": [
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.1158,
-   "why": "가족 p=0.116(조합 6개 최대 |ρ|=0.423, 대리 500), px:QQQ→px:NVDA chg 시차 40관측, 절반 일치 · 옛 문 통과"
+   "ready": false
   },
   {
    "key": "px:QQQ~px:SMH",
-   "s": 7.856,
+   "s": 7.932,
    "need_s": 2.25,
-   "days": 7,
+   "days": 8,
    "need_days": 3,
    "srcs": [
     "comove"
    ],
    "need_src": 1,
-   "ready": true,
-   "would": "탈락",
-   "p": 0.7445,
-   "why": "가족 p=0.745(조합 6개 최대 |ρ|=0.193, 대리 500), px:SMH→px:QQQ chg 시차 40관측, 절반 일치 · 옛 문 탈락"
+   "ready": false
   }
  ],
- "done": "17:09:56"
+ "done": "11:14:21"
 }
