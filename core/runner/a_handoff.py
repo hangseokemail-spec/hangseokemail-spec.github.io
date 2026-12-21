@@ -145,7 +145,7 @@ def body(job, at, now, lim):
             f'- 하지 않을 것: A 예약 고치거나 끄지 않음. 키·토큰·보유 종목·비중 쓰지 않음. 비공개 결과는 장부·드라이브에만.\n')
 
 
-WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130, 'weekly': None, 'weekly_skip': None}
+WATCH_DEF = {'window': {'from': [5, '00:00'], 'to': [0, '20:00']}, 'pulse': 'core/a/pulse.json', 'stale_min': 130, 'stale_min_hours': None, 'weekly': None, 'weekly_skip': None}
 
 
 def watch_conf(hub):
@@ -192,6 +192,21 @@ def weekly_check(conf, lim, now):
     return ('set', end, start, f'매주 정해진 넘김({start:%m/%d %H:%M} ~ {end:%m/%d %H:%M}) — 석스님 12/20 "매주 이맘 때 a일 넘겨 받아야"', 'weekly')
 
 
+def stale_for(conf, now):
+    """끊김 기준(분). stale_min_hours = {"from": "04:00", "to": "11:00", "min": 130} 이면 그 시각(KST) 안에서는 더 짧게
+    — 아침 사슬(브리프·금융 점검) 앞에서 맥박을 매시로 촘촘히 두고 한 번 놓치면 바로 넘긴다(12/21 금융 프로젝트, 아스트라·네온 검토)."""
+    base = int(conf.get('stale_min') or 130)
+    h = conf.get('stale_min_hours')
+    if isinstance(h, dict):
+        try:
+            t = now.astimezone(KST).strftime('%H:%M')
+            if str(h['from']) <= t < str(h['to']):
+                return int(h['min'])
+        except Exception:  # noqa: BLE001
+            pass
+    return base
+
+
 def pulse_at(hub, conf):
     p = os.path.join(hub, conf['pulse'])
     if not os.path.exists(p):
@@ -223,7 +238,7 @@ def auto_check(hub, now):
     if not win:
         return None
     start, end = win
-    stale = dt.timedelta(minutes=int(conf.get('stale_min') or 130))
+    stale = dt.timedelta(minutes=stale_for(conf, now))
     ref = max(pat, start) if pat else start   # 창이 막 열렸을 때 지난주 맥박으로 바로 켜지지 않게
     if now - ref < stale:
         return None

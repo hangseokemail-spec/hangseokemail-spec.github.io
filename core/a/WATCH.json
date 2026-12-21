@@ -6,6 +6,7 @@
   "weekly_skip": [],
   "pulse": "core/a/pulse.json",
   "stale_min": 250,
+  "stale_min_hours": {"from": "04:00", "to": "11:00", "min": 130},
   "duet_pulse": "core/a/duet_pulse.json",
   "duet_stale_h": 7
 }
