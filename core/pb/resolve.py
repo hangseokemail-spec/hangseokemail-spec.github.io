@@ -13,6 +13,9 @@ ENTRY = re.compile(r'살까|사도|사야|살지|살만|살 만|사 ?말아|사�
 ONLY = {'macro': re.compile(r'매크로|거시|경기|데드 ?캣|변곡점'),
         'technical': re.compile(r'차트|기술적|타점|이평선|지지선|저항선'),
         'fundamental': re.compile(r'펀더멘[털탈]|실적|어닝|이익률|성장성|밸류|저평가|고평가|PER|PBR', re.I)}
+# 주식시장이 내려도 함께 내리지 않거나 거꾸로 가는 상품. 매크로 앱은 주식시장 이야기라 이들을 막지 않는다.
+OTHER_ASSET = re.compile(r'국고채|국채|채권|회사채|금현물|골드|금 ?선물|달러선물|인버스|treasury|\bbond|\bgold\b|\bsilver\b|inverse|ultrashort|\bbear\b|\bshort\b(?! ?term)', re.I)
+OTHER_TICKERS = {'TLT', 'IEF', 'SHY', 'BIL', 'SGOV', 'AGG', 'BND', 'LQD', 'TMF', 'GLD', 'IAU', 'SLV', 'SH', 'SDS', 'PSQ', 'SQQQ', 'SPXU', 'SPXS', 'SOXS', 'TZA', 'UVXY', 'VXX', 'UUP'}
 MARKET = re.compile(r'시장|장세|미국 ?주식|증시|나스닥|S&P|에스앤피|지수|미장|미국장|주식 ?비중|현금 ?비중', re.I)
 
 
@@ -61,7 +64,10 @@ class Universe:
         self.sorted_names = sorted(self.by_name, key=len, reverse=True)
 
     def subject(self, t):
-        return {'type': 'etf' if t in self.etfs else 'stock', 'ticker': t, 'name': self.tickers.get(t, t)}
+        s = {'type': 'etf' if t in self.etfs else 'stock', 'ticker': t, 'name': self.tickers.get(t, t)}
+        if s['type'] == 'etf' and (t in OTHER_TICKERS or OTHER_ASSET.search(s['name'])) and '혼합' not in s['name']:
+            s['stock_market'] = False
+        return s
 
     def find(self, text):
         """나온 순서대로 티커 목록."""

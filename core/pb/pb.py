@@ -104,11 +104,8 @@ class PB:
             on_progress(render.progress(subject, {**state, 'council': True}))
         out, now = [], self.now()
         for kind in kinds:
-            d = policy.decide(signals, kind, now, subject['type'])
+            d = policy.decide(signals, kind, now, subject['type'], subject.get('stock_market', True))
             c = council.hold(subject, signals, d, self.ask, self.cfg) if self.ask else {**council.fallback(subject, signals, d), 'seats': {}, 'errors': {}}
-            if c['pick'] != d['answer']:   # 협의체가 허락된 다른 답을 골랐으면 바뀌는 조건도 그 답에 맞춘다
-                conds, date, shut = policy.flips(signals, kind, c['pick'], d['lead'], d['used'], now.date())
-                d = {**d, 'conditions': conds, 'shut': shut, 'recheck': date.isoformat() if date else None}
             out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c)})
             self.journal.add({'id': qid, 'at': now.isoformat(timespec='seconds'), 'subject': subject, 'kind': kind, 'pick': c['pick'],
                               'decision': d, 'council': c, 'signals': signals, 'engine_errors': errs})
@@ -144,7 +141,7 @@ class PB:
         for key, w in list(self.journal.waits().items()):
             now = self.now()
             signals, _ = engines.run_all(w['subject'], self.cfg)
-            d = policy.decide(signals, 'entry', now, w['subject']['type'])
+            d = policy.decide(signals, 'entry', now, w['subject']['type'], w['subject'].get('stock_market', True))
             due = now.date().isoformat() >= w['recheck']
             if d['answer'] == 'unknown' or (d['answer'] == 'wait' and not due):
                 continue

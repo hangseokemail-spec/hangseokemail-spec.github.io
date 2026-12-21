@@ -9,7 +9,7 @@ import policy
 KST = dt.timezone(dt.timedelta(hours=9))
 DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
 SAYS = {'entry': {'buy': '사도 됨', 'wait': '기다림', 'avoid': '사지 않음'}, 'holder': {'hold': '유지', 'trim': '일부 줄임', 'sell': '팔기'}}
-LEVEL = {'높음': '확신 높음', '보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
+LEVEL = {'보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
 
 
 def day(d):
@@ -53,6 +53,10 @@ def answer(subject, signals, d, c):
         else:
             v = s['verdict']
             L.append(f'{DOT[v[d["kind"]]]} {policy.NAME[k]}  {SAYS[d["kind"]][v[d["kind"]]]} · {esc(v["label"])}' + (' (자료 늦음)' if r['state'] == 'old' else ''))
+    if d['weak'] and c['pick'] != 'unknown':
+        L += ['', f'{"과 ".join(policy.NAME[k] for k in d["weak"])} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
+    if c.get('opinion') not in (None, c['pick']):
+        L += ['', f'검토한 AI는 다르게 봅니다: {council.WORDS[d["kind"]][c["opinion"]]}']
     if c.get('doubt'):
         L += ['', f'<i>틀릴 수 있는 까닭: {esc(c["doubt"])}</i>']
     seen = [contract.parse_time(signals[k]['data_as_of']) for k in d['used'] if d['engines'][k]['state'] != 'missing']

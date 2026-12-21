@@ -76,7 +76,7 @@ class Contract(unittest.TestCase):
 class Entry(unittest.TestCase):
     def test_all_open(self):
         d = entry(trio())
-        self.assertEqual((d['answer'], d['level'], d['split']), ('buy', '높음', []))
+        self.assertEqual((d['answer'], d['level'], d['split']), ('buy', '보통', []))
 
     def test_not_an_average(self):
         """둘이 사라고 해도 회사가 아니면 사지 않는다."""
@@ -89,7 +89,6 @@ class Entry(unittest.TestCase):
             d = entry(trio(f, m, t))
             self.assertEqual((d['answer'], d['lead']), (want, lead), (f, m, t))
             self.assertTrue(d['split'])
-            self.assertNotEqual(d['level'], '높음')
 
     def test_buy_only_when_every_gate_open(self):
         for combo in itertools.product(contract.ENTRY, repeat=3):
@@ -113,12 +112,13 @@ class Entry(unittest.TestCase):
         d = holder({n: example(n) for n in contract.ENGINES})
         self.assertEqual({c['id'] for c in d['conditions']}, {'t2', 'f1'})
 
-    def test_weak_signal_is_not_a_buy(self):
+    def test_weak_signal_is_said_out_loud(self):
         s = trio()
         s['technical'] = sig('technical', p=.55, base=.54)
         d = entry(s)
-        self.assertEqual((d['answer'], d['level']), ('wait', '낮음'))
-        self.assertIn('buy', d['allowed'])
+        # 문턱 숫자를 아직 시험하지 않아 막지는 않고, 약하다는 사실을 함께 말한다
+        self.assertEqual((d['answer'], d['level'], d['weak']), ('buy', '낮음', ['technical']))
+        self.assertIn('뚜렷이 낫지 않았습니다', render.answer(STOCK, s, d, council.fallback(STOCK, s, d)))
 
     def test_market_only_has_to_permit(self):
         # 오르는 장의 확률이 평소와 비슷해도(실제 매크로 앱: 68% 대 66%) 회사와 차트가 맞으면 산다
@@ -132,7 +132,7 @@ class Entry(unittest.TestCase):
         s = trio()
         s['macro'] = sig('macro', 'wait', p=.49, base=.33, n=30, kind='estimate')
         d = entry(s)
-        self.assertEqual((d['answer'], d['allowed']), ('wait', ['wait']))
+        self.assertEqual((d['answer'], d['engines']['macro']['weak']), ('wait', False))
 
     def test_trim_is_followed(self):
         s = trio('hold', 'trim', 'hold', 'holder')
@@ -149,7 +149,7 @@ class Entry(unittest.TestCase):
                 s = trio()
                 s[n] = sig(n, **how)
                 d = entry(s)
-                self.assertEqual((d['answer'], d['withheld'], d['allowed']), ('unknown', 'buy', ['unknown']))
+                self.assertEqual((d['answer'], d['withheld']), ('unknown', 'buy'))
 
     def test_missing(self):
         for n in contract.ENGINES:
@@ -159,6 +159,36 @@ class Entry(unittest.TestCase):
     def test_etf_without_fundamental(self):
         d = entry({**trio(), 'fundamental': None}, subject_type='etf')
         self.assertEqual((d['answer'], d['level']), ('buy', '보통'))
+
+    def test_partial_blocks_unless_harmless(self):
+        s = trio()
+        s['fundamental'] = sig('fundamental', status='partial', reason='현금흐름표가 빠졌습니다')
+        self.assertEqual((entry(s)['answer'], entry(s)['withheld']), ('unknown', 'buy'))
+        s['fundamental']['critical_missing'] = False
+        self.assertEqual((entry(s)['answer'], entry(s)['level']), ('buy', '낮음'))
+
+    def test_waits_for_earnings(self):
+        s = trio()
+        s['fundamental']['next_checks'] = [{'date': '2030-01-10', 'what': '분기 실적 발표'}]
+        d = entry(s)
+        self.assertEqual((d['answer'], d['recheck']), ('wait', '2030-01-10'))
+        s['fundamental']['next_checks'][0]['date'] = '2030-01-20'
+        self.assertEqual(entry(s)['answer'], 'buy')
+
+    def test_bond_is_not_blocked_by_stock_market(self):
+        d = entry({**trio(m='avoid'), 'fundamental': None}, subject_type='etf', stock_market=False)
+        self.assertEqual((d['answer'], d['used']), ('buy', ['technical']))
+
+    def test_fallback_line_never_contradicts(self):
+        """기다리라면서 첫 줄에 사도 된다는 앱의 문장이 붙지 않는다."""
+        for kind, picks in (('entry', contract.ENTRY), ('holder', contract.HOLDER)):
+            for combo in itertools.product(picks, repeat=3):
+                s = trio(*combo, kind)
+                d = policy.decide(s, kind, NOW)
+                line = council.fallback(STOCK, s, d)['line']
+                for n in contract.ENGINES:
+                    if s[n]['verdict'][kind] != d['answer']:
+                        self.assertNotEqual(line, s[n]['verdict']['line'], (kind, combo))
 
     def test_broken_signal_is_missing(self):
         s = trio()
@@ -176,6 +206,30 @@ class Holder(unittest.TestCase):
         s = trio('sell', 'hold', 'hold', 'holder')
         s['fundamental'] = sig('fundamental', 'wait', 'sell', valid_until='2030-01-08T08:00:00+09:00')
         self.assertEqual(holder(s)['answer'], 'unknown')
+
+    def test_two_weak_sells_do_not_sell(self):
+        s = trio('hold', 'sell', 'sell', 'holder')
+        for n in ('macro', 'technical'):
+            s[n] = sig(n, 'wait', 'sell', p=.49, base=.52, n=100)
+        self.assertEqual(holder(s)['answer'], 'hold')
+        s['technical'] = sig('technical', 'wait', 'sell')
+        self.assertEqual(holder(s)['answer'], 'trim')
+
+    def test_sell_needs_both_fresh(self):
+        for n in ('macro', 'technical'):
+            s = trio('hold', 'sell', 'sell', 'holder')
+            s[n] = sig(n, 'wait', 'sell', valid_until='2030-01-08T08:00:00+09:00')
+            self.assertEqual((holder(s)['answer'], holder(s)['withheld']), ('unknown', 'sell'), n)
+
+    def test_hold_needs_fresh_data(self):
+        s = trio('hold', 'hold', 'hold', 'holder')
+        s['technical'] = sig('technical', 'wait', 'hold', valid_until='2030-01-08T08:00:00+09:00')
+        self.assertEqual(holder(s)['answer'], 'unknown')
+
+    def test_short_swing_does_not_sell_all(self):
+        s = trio('hold', 'sell', 'sell', 'holder')
+        s['fundamental']['horizon_days'], s['technical']['horizon_days'] = [180, 365], [3, 5]
+        self.assertEqual(holder(s)['answer'], 'trim')
 
     def test_missing_fundamental_is_not_hold(self):
         self.assertEqual(holder({**trio('hold', 'hold', 'hold', 'holder'), 'fundamental': None})['answer'], 'unknown')
@@ -198,7 +252,10 @@ class Resolve(unittest.TestCase):
             self.assertEqual(self.tickers(text), want, text)
 
     def test_etf(self):
-        self.assertEqual(self.uni.subject('SCHD')['type'], 'etf')
+        self.assertEqual(self.uni.subject('SCHD'), {**self.uni.subject('SCHD'), 'type': 'etf'})
+        self.assertNotIn('stock_market', self.uni.subject('SCHD'))
+        for t in ('TLT', 'GLD', '114800.KS'):
+            self.assertIs(self.uni.subject(t).get('stock_market'), False, t)
         self.assertEqual(self.uni.subject('NVDA'), {'type': 'stock', 'ticker': 'NVDA', 'name': '엔비디아'})
 
     def test_kinds(self):
@@ -244,10 +301,21 @@ class Council(unittest.TestCase):
         self.assertEqual((r['pick'], len(r['seats'])), ('wait', 2))
         self.assertEqual(r['by'], 'chair_top')   # 세 앱이 갈렸으므로
 
-    def test_cannot_leave_allowed(self):
-        self.assertEqual(self.d['allowed'], ['wait'])
+    def test_other_opinion_is_shown_but_does_not_decide(self):
         r = self.hold(fake('buy'))
-        self.assertEqual((r['pick'], r['by'], r['seats']), ('wait', 'rule', {}))
+        self.assertEqual((r['pick'], r['opinion'], r['by']), ('wait', 'buy', 'chair_top'))
+        self.assertIn('다르게 봅니다: 사세요', render.answer(STOCK, self.s, self.d, r))
+        self.assertEqual(self.hold(fake('hold'))['by'], 'rule')      # 팔까의 답을 살까에 고르면 버린다
+
+    def test_number_tricks(self):
+        data = {'a': [{'text': '주가 150달러, 이익률 20%, 1년 새 -15%', 'value': -15, 'unit': '%'}], 'n': 60, 'confidence': {'p': .62}, 'd': '2030-01-08'}
+        for text, bad in (('이익률이 20%입니다', []), ('150달러까지', []), ('150% 오릅니다', [150.0]), ('60%입니다', [60.0]), ('62%입니다', []),
+                          ('15% 빠졌습니다', []), ('-20%입니다', [-20.0]), ('1월 8일', [])):
+            self.assertEqual(council.foreign_numbers([text], data), bad, text)
+
+    def test_seat_numbers_do_not_leak(self):
+        seat = {'pick': 'wait', 'why': '777달러가 목표입니다.', 'objection': '', 'bad_evidence': []}
+        self.assertEqual(self.hold(fake('wait', line='777달러까지 기다리세요.', astra=seat))['by'], 'rule')
 
     def test_invented_number_is_refused(self):
         r = self.hold(fake('wait', line='목표가 777달러까지 기다리세요.'))
@@ -284,11 +352,11 @@ class Score(unittest.TestCase):
         return out
 
     def row(self, pick='buy', at='2030-01-08T09:00:00+09:00', rule=None, **kw):
-        return {'id': at, 'at': at, 'subject': STOCK, 'kind': 'entry', 'pick': pick, 'decision': {'answer': rule or pick}, 'signals': {}, **kw}
+        return {'id': at, 'at': at, 'subject': STOCK, 'kind': kw.pop('kind', 'entry'), 'decision': {'answer': pick, 'policy': 'p'}, 'council': {'opinion': rule}, 'signals': {}, **kw}
 
     def grade(self, *rows, stock=1, market=0):
         px = {'TEST': self.bars(stock), 'SPY': self.bars(market)}
-        return score.grade(rows, px.get)
+        return score.grade(rows, px.get)[0]
 
     def test_starts_at_next_open(self):
         # 한국 1/8 09:00은 뉴욕 1/7 저녁 → 1/8 정규장 시가부터
@@ -310,16 +378,37 @@ class Score(unittest.TestCase):
         self.assertFalse(self.grade(self.row(), stock=.1, market=1)[0]['hit'])   # 올랐어도 시장보다 못했으면 틀림
 
     def test_index_fund_is_compared_with_zero(self):
-        r = self.row('hold', subject={'type': 'etf', 'ticker': 'SPY', 'name': 'SPY'})
+        r = self.row('hold', kind='holder', subject={'type': 'etf', 'ticker': 'SPY', 'name': 'SPY'})
         self.assertTrue(self.grade(r, market=1)[0]['hit'])
 
-    def test_unknown_and_unfinished_are_not_graded(self):
-        self.assertEqual(self.grade(self.row('unknown')), [])
+    def test_putting_off_counts_as_cash(self):
+        g = self.grade(self.row('unknown'))[0]
+        self.assertEqual((g['hit'], g['did']), (None, 0.0))
+        self.assertLess(g['saved'], 0)      # 오른 장에서 미룬 값은 손해로 남는다
+
+    def test_wait_then_buy(self):
+        a, b = self.row('wait'), self.row('buy', at='2030-01-15T09:00:00+09:00')
+        g = next(g for g in self.grade(a, b) if g['pick'] == 'wait' and g['days'] == 20)
+        self.assertAlmostEqual(g['did'], 125 / 110 - 1, places=4)      # 1/15 시가 110에 사서 같은 끝 값 125까지
+        self.assertAlmostEqual(g['gain'], 125 / 105 - 1, places=4)
+        self.assertEqual(self.grade(a)[0]['did'], 0.0)
+
+    def test_dead_stock_is_reported(self):
+        px = {'TEST': self.bars(-1, n=12), 'SPY': self.bars(0)}
+        g, cut = score.grade([self.row()], px.get)
+        self.assertEqual((g, {c['ticker'] for c in cut}), ([], {'TEST'}))
+        self.assertIn('TEST', score.report(g, cut))
+
+    def test_council_opinion_is_paired(self):
+        t = score.report(self.grade(self.row('wait', rule='buy')))
+        self.assertIn('AI 의견이 달랐던 1번', t)
+
+    def test_unfinished_is_not_graded(self):
         self.assertEqual(self.grade(self.row(at='2031-01-08T09:00:00+09:00')), [])
 
     def test_repeats_count_once(self):
         a, b = self.row(), self.row(at='2030-01-10T09:00:00+09:00')
-        self.assertEqual(len([g for g in self.grade(a, b) if g['who'] == 'sent' and g['days'] == 20]), 1)
+        self.assertEqual(len([g for g in self.grade(a, b) if g['who'] == 'rule' and g['days'] == 20]), 1)
 
     def test_macro_is_judged_on_the_market(self):
         r = self.row('buy', signals={'macro': sig('macro', 'avoid'), 'technical': sig('technical', 'buy')})
@@ -402,8 +491,8 @@ class EndToEnd(unittest.TestCase):
         self.pb.handle('예시전자 사 말아?')
         self.pb.handle('예시전자 차트만 봐줘')
         px = {'TEST': Score.bars(1), 'SPY': Score.bars(0)}
-        who = {g['who'] for g in score.grade(self.rows(), px.get)}
-        self.assertLessEqual({'sent', 'rule', 'macro', 'technical', 'fundamental'}, who)
+        who = {g['who'] for g in score.grade(self.rows(), px.get)[0]}
+        self.assertLessEqual({'rule', 'macro', 'technical', 'fundamental'}, who)
 
     def test_market_question_uses_macro_only(self):
         out = self.pb.handle('지금 시장 들어가도 돼?')

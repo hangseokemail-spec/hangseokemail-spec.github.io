@@ -39,7 +39,7 @@ def run_one(name, cmd, subject, asof=None, timeout=60, cwd=None):
 
 
 def needed(subject):
-    return [n for n in policy.ORDER if n != 'fundamental' or subject['type'] == 'stock']
+    return policy.gates(subject['type'], subject.get('stock_market', True))
 
 
 def run_all(subject, cfg, asof=None, on_done=None, only=None):

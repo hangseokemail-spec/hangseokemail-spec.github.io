@@ -35,6 +35,7 @@ python3 <앱의 진입 파일> signal --ticker NVDA --asof 2025-04-08   # 과거
 | `engine` | `macro` / `technical` / `fundamental` |
 | `engine_version` | 로직이 바뀔 때마다 올린다. 나중에 채점할 때 판을 가른다 |
 | `status` | `ok` / `partial`(일부 자료 빠짐) / `unsupported` / `error`. `ok`가 아니면 `reason` 필수 |
+| `critical_missing` | 선택. `partial`인데 빠진 자료가 이 판정을 바꿀 수 없으면 `false`. 적지 않으면 종합 단계는 사라, 팔라, 가져가라는 답을 미룬다 |
 | `subject` | `{type: market/stock/etf, ticker, name}` |
 | `computed_at` | 계산한 시각. 시간대 포함 ISO |
 | `data_as_of` | 판정을 좌우하는 자료의 마지막 시각. 계산 시각이 아니다 |

@@ -192,6 +192,8 @@ def check(s):
             e.append('detail.url: https 주소')
     if s.get('status') == 'partial' and not _text(s.get('reason')):
         e.append('reason: partial이면 무엇이 빠졌는지 필요함')
+    if 'critical_missing' in s and not isinstance(s['critical_missing'], bool):
+        e.append('critical_missing: true 또는 false')
     return e
 
 

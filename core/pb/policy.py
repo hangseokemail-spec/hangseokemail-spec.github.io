@@ -14,8 +14,10 @@ import contract
 
 WEAK = 0.03       # 아무 때나 했을 때보다 이만큼도 낫지 않으면 '약한 신호'
 SHRINK_N = 30     # 표본이 적을수록 우위를 줄여 잡는 정도
-EVENT_DAYS = 3    # 이 안에 큰 발표가 있으면 표시
+EVENT_DAYS = 3    # 이 안에 큰 발표가 있으면 표시하고, 회사 발표면 새로 사지 않는다
+SHORT_DAYS = 10   # 차트의 판정 기간이 이보다 짧으면 오래 볼 회사를 모두 팔 까닭으로는 쓰지 않는다
 
+VERSION = 'pb.policy/2'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
 NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
 ORDER = ('fundamental', 'macro', 'technical')
 
@@ -30,7 +32,7 @@ def strength(sig):
 
 
 def read(sig, now):
-    """한 앱의 결과를 판단에 쓸 수 있는 꼴로. state: ok / old(자료가 늦음) / missing(답 없음)"""
+    """한 앱의 결과를 판단에 쓸 수 있는 꼴로. state: ok / old(자료가 늦거나 모자람) / missing(답 없음)"""
     if sig is None:
         return {'state': 'missing', 'reason': '답이 오지 않았습니다'}
     errs = contract.check(sig)
@@ -45,59 +47,63 @@ def read(sig, now):
         out.update(state='old', reason='판정의 유효 기간이 지났습니다')
     elif late:
         out.update(state='old', reason='제때 들어오지 않은 자료가 있습니다: ' + ', '.join(late))
+    elif sig['status'] == 'partial':
+        # 빠진 자료가 판정을 바꿀 수 없다고 앱이 밝힌 때만 그대로 쓴다
+        out.update({'gap': sig['reason']} if sig.get('critical_missing') is False else {'state': 'old', 'reason': '빠진 자료가 있습니다: ' + sig['reason']})
     return out
 
 
-def _entry(r, needs_fund):
-    """아직 없는 사람: (답, 따른 앱, 고를 수 있는 답, 까닭)"""
+def _entry(r, used):
+    """아직 없는 사람: (답, 따른 앱, 까닭)"""
     f, m, t = r['fundamental'], r['macro'], r['technical']
-    need = [k for k in ORDER if k != 'fundamental' or needs_fund]
-    if needs_fund and f['state'] != 'missing':
+    company = 'fundamental' in used
+    if company and f['state'] != 'missing':
         if f['entry'] == 'avoid':
-            return 'avoid', 'fundamental', ['avoid'], '가질 만한 회사가 아니라면 시장과 차트가 좋아도 살 이유가 없습니다.'
+            return 'avoid', 'fundamental', '가질 만한 회사가 아니라면 시장과 차트가 좋아도 살 이유가 없습니다.'
         if f['entry'] == 'wait':
-            return 'wait', 'fundamental', ['wait', 'avoid'], '회사를 살 근거가 아직 모자라 차트보다 이것이 먼저입니다.'
-    gone = [k for k in need if r[k]['state'] == 'missing']
+            return 'wait', 'fundamental', '회사를 살 근거가 아직 모자라 차트보다 이것이 먼저입니다.'
+    gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
-        return 'unknown', gone[0], ['unknown'], f'{NAME[gone[0]]} 쪽 답이 없어 사라고 말할 수 없습니다.'
-    if m['entry'] == 'avoid':
-        return 'wait', 'macro', ['wait', 'avoid'], '시장이 내려가는 동안에는 좋은 회사도 함께 빠지기 쉬워 시장을 먼저 봅니다.'
-    if t['entry'] == 'avoid':
-        return 'wait', 'technical', ['wait', 'avoid'], '살 회사는 맞지만 주가 흐름이 꺾여 있어 자리를 기다립니다.'
-    if t['entry'] == 'wait':
-        return 'wait', 'technical', ['wait'], '살 회사는 맞고, 언제 살지는 차트가 정합니다.'
-    if m['entry'] == 'wait':
-        ok = ['wait', 'buy'] if m['weak'] and not t['weak'] else ['wait']
-        return 'wait', 'macro', ok, '차트는 살 자리라고 하지만 시장의 방향이 확인되지 않아 시장 쪽을 따릅니다.'
-    # 시장은 막지만 않으면 된다. 오르는 장이 평소보다 특별히 유리하지 않은 것은 사지 않을 까닭이 아니다.
-    weak = [k for k in need if k != 'macro' and r[k]['weak']]
-    if weak:
-        return 'wait', weak[0], ['wait', 'buy'], f'모두 사도 된다고 하지만 {NAME[weak[0]]}의 근거가 아무 때나 산 것보다 뚜렷이 낫지 않습니다.'
-    return 'buy', 'technical', ['buy', 'wait'], '회사, 시장, 자리가 모두 맞습니다.'
+        return 'unknown', gone[0], f'{NAME[gone[0]]} 쪽 답이 없어 사라고 말할 수 없습니다.'
+    good = '살 회사는 맞지만 ' if company else ''
+    mshut, tshut = 'macro' in used and m['entry'] != 'buy', t['entry'] != 'buy'
+    if mshut and tshut:
+        if m['entry'] == t['entry'] == 'avoid':
+            return 'wait', 'macro', f'{good}시장과 주가가 함께 내려가고 있어 둘 다 돌아서기를 기다립니다.'
+        return 'wait', 'macro' if m['entry'] == 'avoid' or t['entry'] == 'wait' else 'technical', f'{good}시장의 방향과 살 자리가 모두 아직 확인되지 않았습니다.'
+    if mshut:
+        why = '시장이 내려가는 동안에는 좋은 회사도 함께 빠지기 쉬워 시장을 먼저 봅니다.' if company and m['entry'] == 'avoid' else \
+            '차트는 살 자리라고 하지만 시장이 받쳐 주지 않아 시장 쪽을 따릅니다.'
+        return 'wait', 'macro', why
+    if tshut:
+        return 'wait', 'technical', good + ('주가 흐름이 꺾여 있어 돌아서기를 기다립니다.' if t['entry'] == 'avoid' else '언제 살지는 차트가 정합니다. 아직 자리가 아닙니다.')
+    return 'buy', 'technical', '회사, 시장, 자리가 모두 맞습니다.' if company else '시장과 자리가 모두 맞습니다.' if 'macro' in used else '차트가 살 자리입니다.'
 
 
-def _holder(r, needs_fund):
-    """이미 가진 사람"""
+def _holder(r, used, short):
+    """이미 가진 사람: (답, 따른 앱, 까닭, 이 답을 받친 앱). short: 차트의 말이 회사의 말보다 훨씬 짧은 기간의 것인가"""
     f, m, t = r['fundamental'], r['macro'], r['technical']
-    if needs_fund and f['state'] != 'missing' and f['holder'] in ('sell', 'trim'):
-        ok = ['sell', 'trim'] if f['holder'] == 'sell' else ['trim', 'sell', 'hold']
-        return f['holder'], 'fundamental', ok, '가진 이유가 약해졌다면 주가가 버티고 있어도 이것을 먼저 따릅니다.'
-    tout, mout = (x['state'] != 'missing' and x['holder'] in ('sell', 'trim') for x in (t, m))
-    tsell = tout and t['holder'] == 'sell'
-    if tsell and mout:   # 매크로는 시장 이야기만 하므로 '줄일 때'가 낼 수 있는 가장 센 말일 수 있다
-        return 'sell', 'technical', ['sell', 'trim'], '주가 흐름과 시장이 함께 꺾였습니다.'
-    if tout and not t['weak']:
-        ok = ['trim', 'sell', 'hold'] if tsell else ['trim', 'hold']
-        return 'trim', 'technical', ok, '회사는 그대로인데 주가 흐름만 꺾여 모두가 아니라 일부만 줄입니다.'
-    if mout and not m['weak']:
-        return 'trim', 'macro', ['trim', 'hold'], '회사와 주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
-    gone = [k for k in ORDER if r[k]['state'] == 'missing' and (k != 'fundamental' or needs_fund)]
+    if 'fundamental' in used and f['state'] != 'missing' and f['holder'] in ('sell', 'trim'):
+        if f['holder'] == 'sell' and f['weak']:
+            return 'trim', 'fundamental', '가진 이유가 약해졌다는 신호지만 근거가 뚜렷하지 않아 모두가 아니라 일부만 줄입니다.', ['fundamental']
+        return f['holder'], 'fundamental', '가진 이유가 약해졌다면 주가가 버티고 있어도 이것을 먼저 따릅니다.', ['fundamental']
+    # 매크로는 시장 이야기만 하므로 '줄일 때'가 낼 수 있는 가장 센 말일 수 있다
+    out = {k: k in used and r[k]['state'] != 'missing' and r[k]['holder'] in ('sell', 'trim') for k in ('technical', 'macro')}
+    strong = [k for k in out if out[k] and not r[k]['weak']]
+    if len(strong) == 2 and t['holder'] == 'sell' and not short:
+        return 'sell', 'technical', '주가 흐름과 시장이 함께 꺾였습니다.', strong
+    if len(strong) == 2:
+        return 'trim', 'technical', '주가 흐름과 시장이 모두 줄이라고 합니다.', strong
+    if strong:
+        why = '주가 흐름만 꺾여 모두가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
+        return 'trim', strong[0], why, strong
+    gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
-        return 'unknown', gone[0], ['unknown'], f'{NAME[gone[0]]} 쪽 답이 없어 계속 가져가도 된다고 말할 수 없습니다.'
-    if tout or mout:
-        k = 'technical' if tout else 'macro'
-        return 'hold', k, ['hold', 'trim'], f'{NAME[k]} 쪽에서 줄이라는 신호가 나왔지만 근거가 약해 아직 따르지 않습니다.'
-    return 'hold', 'fundamental' if needs_fund else 'technical', ['hold', 'trim'], '팔아야 할 신호가 없습니다.'
+        return 'unknown', gone[0], f'{NAME[gone[0]]} 쪽 답이 없어 계속 가져가도 된다고 말할 수 없습니다.', gone
+    if any(out.values()):
+        k = 'technical' if out['technical'] else 'macro'
+        return 'hold', k, f'{NAME[k]} 쪽에서 줄이라는 신호가 나왔지만 과거에 뚜렷이 맞던 신호가 아니라 아직 따르지 않습니다.', used
+    return 'hold', used[0], '팔아야 할 신호가 없습니다.', used
 
 
 FLIP = {'wait': ('entry_buy', 'recheck'), 'avoid': ('entry_buy', 'recheck'), 'buy': ('entry_avoid', 'holder_sell'),
@@ -139,40 +145,46 @@ def flips(signals, kind, answer, lead, used, today):
     return conds, min(dates) if dates else None, shut
 
 
-def decide(signals, kind, now, subject_type='stock'):
-    """signals: {engine: pb.signal/1 또는 None}, kind: 'entry' | 'holder'"""
-    r = {k: read(signals.get(k), now) for k in ORDER}
-    today = now.date()
-    needs_fund = subject_type == 'stock'
-    ans, lead, ok, why = (_entry if kind == 'entry' else _holder)(r, needs_fund)
-    used = [k for k in ORDER if k != 'fundamental' or needs_fund]
+def gates(subject_type, stock_market=True):
+    """물어볼 앱. 회사가 아니면 펀더멘털을, 주식시장과 따로 움직이는 상품(국채, 금, 인버스)이면 매크로를 뺀다."""
+    return [k for k in ORDER if not (k == 'fundamental' and subject_type != 'stock') and not (k == 'macro' and not stock_market)]
 
-    # 늦은 자료로는 사고팔라고 하지 않는다. 산다는 답은 세 문이 다 열려야 하므로 하나만 늦어도 멈춘다.
-    basis = used if ans == 'buy' else [lead]
-    old = [k for k in basis if r[k]['state'] == 'old']
-    if ans in ('buy', 'sell', 'trim') and old:
-        held, lead = ans, old[0]
-        ans, ok = 'unknown', ['unknown']
-        why = f'{NAME[lead]} 자료가 늦어 지금 행동을 권하지 않습니다. {r[lead]["reason"]}.'
+
+def decide(signals, kind, now, subject_type='stock', stock_market=True):
+    """signals: {engine: pb.signal/1 또는 None}, kind: 'entry' | 'holder'. 답은 이 규칙만 정한다."""
+    r = {k: read(signals.get(k), now) for k in ORDER}
+    today, used = now.date(), gates(subject_type, stock_market)
+    live = [k for k in used if r[k]['state'] != 'missing']
+    span = {k: signals[k]['horizon_days'] for k in live}
+    soon = [{**x, 'engine': k} for k in live for x in signals[k].get('next_checks', [])
+            if 0 <= (contract.parse_date(x['date']) - today).days <= EVENT_DAYS]
+    if kind == 'entry':
+        ans, lead, why = _entry(r, used)
+        company = [x for x in soon if x['engine'] == 'fundamental']
+        if ans == 'buy' and company:
+            ans, lead, why = 'wait', 'fundamental', f'셋 다 사도 된다고 하지만 곧 {company[0]["what"]}이 있어 그 결과를 보고 정합니다.'
+        basis = used if ans == 'buy' else [lead]
     else:
-        held = None
+        short = 'technical' in span and 'fundamental' in span and span['technical'][1] <= SHORT_DAYS < span['fundamental'][0]
+        ans, lead, why, basis = _holder(r, used, short)
+
+    # 늦거나 빠진 자료로는 사라, 팔라, 계속 가져가라고 하지 않는다. 그 답을 받친 앱이 하나라도 늦으면 멈춘다.
+    old = [k for k in basis if r[k]['state'] == 'old']
+    held = ans if ans in ('buy', 'hold', 'trim', 'sell') and old else None
+    if held:
+        ans, lead = 'unknown', old[0]
+        why = f'{NAME[lead]} 자료가 온전하지 않아 지금 행동을 권하지 않습니다. {r[lead]["reason"]}.'
 
     conds, date, shut = flips(signals, kind, held or ans, lead, used, today)
-    if len(shut) > 1 and lead != 'fundamental':
-        why = '살 회사는 맞지만 시장의 방향과 살 자리가 모두 아직 확인되지 않았습니다.' if needs_fund else '시장의 방향과 살 자리가 모두 아직 확인되지 않았습니다.'
-    good = {'entry': 'buy', 'holder': 'hold'}[kind]
-    split = [k for k in used if r[k]['state'] != 'missing' and r[lead].get(kind) and r[k][kind] != r[lead][kind]]
-    lead_ok = r[lead]['state'] == 'ok'
+    split = [k for k in live if r[lead].get(kind) and r[k][kind] != r[lead][kind]]
+    weak = [k for k in used if k != 'macro' and r[k].get('weak')]      # 시장은 막지만 않으면 된다
+    # 세 앱을 합친 답이 과거에 맞았는지 아직 재지 않았으므로 '높음'은 없다
     if ans == 'unknown':
         level = '없음'
-    elif not lead_ok or r[lead]['weak'] or any(r[k]['state'] != 'ok' for k in used):
+    elif weak or any(r[k]['state'] != 'ok' or r[k].get('gap') for k in used):
         level = '낮음'
-    elif split or subject_type == 'etf' or signals[lead]['confidence']['kind'] != 'backtest':
-        level = '보통'
     else:
-        level = '높음'
-    soon = [x for k in used if r[k]['state'] != 'missing' for x in signals[k].get('next_checks', [])
-            if 0 <= (contract.parse_date(x['date']) - today).days <= EVENT_DAYS]
-    return {'kind': kind, 'answer': ans, 'lead': lead, 'allowed': ok, 'why': why, 'conditions': conds, 'shut': shut,
-            'recheck': date.isoformat() if date else None, 'level': level, 'split': split, 'used': used,
-            'withheld': held, 'event_soon': soon, 'engines': r, 'all_good': ans == good and not split}
+        level = '보통'
+    return {'policy': VERSION, 'kind': kind, 'answer': ans, 'lead': lead, 'why': why, 'conditions': conds, 'shut': shut,
+            'recheck': date.isoformat() if date else None, 'level': level, 'weak': weak, 'split': split, 'used': used,
+            'withheld': held, 'event_soon': soon, 'engines': r}
