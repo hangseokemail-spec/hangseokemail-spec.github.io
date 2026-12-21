@@ -1477,10 +1477,22 @@ def cmd_preempt(since, until, root=None):
     if not root:
         print('LEDGER_DIR가 없음 — 서버에서 돌린다', file=sys.stderr)
         return 2
+    # 12/21 고침(brain-preempt 네 번 연속 시간 초과 — 출력 한 줄 없이 끊겨 어디서 멈췄는지 몰랐다):
+    # ① 5분마다 멈춘 자리(스택)를 로그에 ② 날마다 걸린 초를 한 줄 ③ 소급 계산은 PREEMPT_BACKFILL_SEC(기본 600초)까지만 —
+    # 넘으면 남은 날은 이번에 건너뛰고(그날은 채점에서 빠짐) 끝까지 가서 커밋, 다음 회차가 이어서 채움(실패하면 장부가 되돌아가 영영 못 끝내던 고리 끊기)
+    import faulthandler
+    import time
+    if os.environ.get('RUNNER_ROOT'):
+        faulthandler.dump_traceback_later(300, repeat=True, file=sys.stderr)
+    t0 = time.time()
+    budget = float(os.environ.get('PREEMPT_BACKFILL_SEC') or 600)
+    skipped = []
+    print(f'preempt 시작 {since}~{until} 서버맥락={server_ready()}', file=sys.stderr, flush=True)
     cards_by_day, imp_by_day = {}, {}
     d = _ld(since)
     while d.isoformat() <= until:
         day = d.isoformat()
+        t1 = time.time()
         cs, kk = [], {}
         for k in ('am', 'pm'):
             x = _load(os.path.join(root, 'digest', 'day', day, f'{k}.json'))
@@ -1490,9 +1502,14 @@ def cmd_preempt(since, until, root=None):
             cards_by_day[day] = cs
             doc = _load(day_path(day, root), {}) or {}
             imp = doc.get('cards') or {}
+            if (not imp or (doc.get('backfill') and doc.get('cut') != cut_mark(day))) and time.time() - t0 > budget:
+                skipped.append(day)           # 시간 한도 — 다음 회차에
+                d += dt.timedelta(days=1)
+                continue
             if not imp or (doc.get('backfill') and doc.get('cut') != cut_mark(day)):   # 소급(옛 백필은 자르지 않은 맥락이었으니 다시)
                 imp = compute_sel(day, kk['am'], kk['pm'])   # 선정 시각에서 자름(12/9 리허설 3 — 소급 계산이 선정 뒤 마감을 쓰던 버그)
                 merge_day(day, root, imp, backfill=True, cut=cut_mark(day))
+                print(f'  소급 {day}: 카드 {len(cs)}장 {time.time() - t1:.0f}초', file=sys.stderr, flush=True)
             else:   # 일부만 있으면 빠진 카드만 같은 잣대로 메움 — 나머지가 영영 I 없이 남던 것(12/10 검수 7)
                 has = lambda c: (imp.get(card_key(c)) or imp.get(c.get('event_id')) or {}).get('I') is not None
                 ma = [c for c in kk['am'] if isinstance(c, dict) and card_key(c) and not has(c)]
@@ -1504,6 +1521,7 @@ def cmd_preempt(since, until, root=None):
                         merge_day(day, root, add)
             imp_by_day[day] = imp
         d += dt.timedelta(days=1)
+    print(f'preempt 카드 읽기 끝 {time.time() - t0:.0f}초' + (f' · 소급 미룸 {len(skipped)}일 {skipped}' if skipped else ''), file=sys.stderr, flush=True)
     arms_by_day = {}
     d = _ld(since)
     while d.isoformat() <= until:   # 비교 표본(Astra 검토 ①) — 판마다 갈래별 상위 3
@@ -1511,7 +1529,10 @@ def cmd_preempt(since, until, root=None):
         if a:
             arms_by_day[d.isoformat()] = a
         d += dt.timedelta(days=1)
+    print(f'preempt 갈래 읽기 끝 {time.time() - t0:.0f}초', file=sys.stderr, flush=True)
     recs = preempt(server_ctx(until), cards_by_day, imp_by_day, since, until, arms_by_day)
+    print(f'preempt 채점 끝 {time.time() - t0:.0f}초 · 줄 {len(recs)}', file=sys.stderr, flush=True)
+    faulthandler.cancel_dump_traceback_later()
     with open(os.path.join(root, 'digest', PREEMPT_LOG), 'w', encoding='utf-8') as f:
         for r in recs:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
