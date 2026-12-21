@@ -37,7 +37,7 @@ MAX_FIRE_TRY = 3
 MAX_TEXT = 3000
 HEART_H = 6          # 새 글이 없어도 이 시간마다 상태 장부를 새로 씀(살아 있음 표시)
 ERR_RETRY_MIN = 30   # 읽기 오류가 이어지면 이 간격으로 다시 기록
-BOT_HEADS = re.compile(r'^(받음 · |연합 작전 중계|\[(막힘|끝남)[^\]]*\] 연합 작전 중계)')   # 우리 봇이 올리는 글 머리(남의 글 수에서 뺌)
+BOT_HEADS = re.compile(r'^(받음 · |✓ 승인|승인 적용 못 함|답 · |남은 승인|\[승인실\]|연합 작전 중계|\[(막힘|끝남)[^\]]*\] 연합 작전 중계)')   # 우리 봇이 올리는 글 머리(남의 글 수에서 뺌)
 SHEET_ID = '13Hq0vwWtvsoqsFElVA7ZoOoLzJBCp65gxJd7wpnpCOQ'
 SHEET_URL = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/edit'
 GUIDE_URL = 'https://docs.google.com/document/d/14eVoAZuBpjGjH2GApm2CBf-RwtFzxLmyEH-64y5USq4/edit'
@@ -137,6 +137,7 @@ async def fetch(a, st, chat_id, limit=40):
             mine = bool(m.out) and (sender is None or int(sender) == int(me.id))
             out.append({'id': int(m.id), 'date': m.date.astimezone(KST).isoformat(timespec='seconds'),
                         'mine': mine, 'fwd': m.fwd_from is not None, 'via_bot': bool(getattr(m, 'via_bot_id', None)),
+                        'reply_to': getattr(m, 'reply_to_msg_id', None),
                         'text': m.message or '', 'media': m.media is not None, 'post': bool(getattr(m, 'post', False))})
         out.sort(key=lambda x: x['id'])
         return out
@@ -166,6 +167,79 @@ def judge(msgs, st):
         elif not m['mine'] and not BOT_HEADS.match(m['text'] or ''):
             others += 1
     return take, others
+
+
+# ── 승인실 답 바로 적용(12/21 석스님 "텔레그램에서 선택하면 바로 적용되야지..링크를 다시 띄울 이유가 없지") ──
+PICK_TAG = re.compile(r'^\s*([A-Da-d])\b.*승인\s*([0-9a-f]{6})\s*$', re.S)
+PICK_ONE = re.compile(r'^\s*([A-Da-d])\s*[.)]?\s*$')
+
+
+def _ask_dir(a):
+    return os.path.join(a.state, 'radar-data')
+
+
+def _open_asks(a, rs):
+    """방에 올라간 열린 승인 질문 {id: msg_id}."""
+    seen = rs.get('asks') or {}
+    d = os.path.join(_ask_dir(a), 'workroom-asks')
+    out = {}
+    for aid, m in seen.items():
+        if not m.get('msg') or m.get('closed'):
+            continue
+        try:
+            r = json.load(open(os.path.join(d, aid + '.json'), encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if r.get('state') == 'open':
+            out[aid] = m['msg']
+    return out
+
+
+def pick_of(m, a, rs):
+    """석스님 글이 승인 답이면 (질문 번호, 보기), 아니면 None."""
+    t = (m.get('text') or '').strip()
+    if not t or len(t) > 200:
+        return None
+    seen = rs.get('asks') or {}
+    g = PICK_TAG.match(t)
+    if g:
+        ids = [k for k in seen if k.endswith(g.group(2))]
+        return (ids[-1], g.group(1).upper()) if ids else None
+    g = PICK_ONE.match(t)
+    if not g:
+        return None
+    if m.get('reply_to'):
+        ids = [k for k, v in seen.items() if v.get('msg') == m['reply_to']]
+        return (ids[-1], g.group(1).upper()) if ids else None
+    op = _open_asks(a, rs)
+    return (next(iter(op)), g.group(1).upper()) if len(op) == 1 else None
+
+
+def apply_pick(a, aid, k):
+    import importlib.util
+    sp = importlib.util.spec_from_file_location('workroom_order_l', os.path.join(a.hub, 'core', 'workroom', 'order_api.py'))
+    W = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(W)
+    return W.answer(_ask_dir(a), {'id': aid, 'choice': k})
+
+
+def do_picks(a, chat_id, picks):
+    R = relay()
+    done = []
+    for m, (aid, k) in picks:
+        try:
+            r = apply_pick(a, aid, k)
+            if r.get('again'):
+                line = f"✓ 승인 {R.ask_short(aid)} · 이미 {r.get('choice') or '답'}(으)로 정해져 있어 그대로 둡니다"
+            else:
+                line = f"✓ 승인 {R.ask_short(aid)} · {k} 적용 — 물은 친구에게 전했어요"
+            done.append({'id': aid, 'k': k, 'ok': True})
+        except Exception as e:  # noqa: BLE001
+            line = f"승인 적용 못 함({R.ask_short(aid)} {k}): {R.mask(str(e))[:120]} — 다시 눌러 주시면 한 번 더 해 볼게요"
+            done.append({'id': aid, 'k': k, 'ok': False, 'err': R.mask(str(e))[:160]})
+        if not a.dry:
+            R.bot('sendMessage', chat_id=chat_id, text=line, reply_to_message_id=m['id'], disable_web_page_preview='true')
+    return done
 
 
 # ── 지시서·깨우기 ──────────────────────────────────────────────────────
@@ -403,6 +477,12 @@ def cmd_run(a):
     take, others = judge(msgs, st)
     if msgs:
         st['last_id'] = max(st['last_id'], max(m['id'] for m in msgs))
+    rs = load(os.path.join(a.state, 'union_relay.json'))
+    picks = [(m, p) for m in take for p in [pick_of(m, a, rs)] if p]
+    if picks:
+        status['picks'] = do_picks(a, chat_id, picks)
+        pid = {id(m) for m, _ in picks}
+        take = [m for m in take if id(m) not in pid]
     status['others_skipped'] = others
     st['others_total'] = st.get('others_total', 0) + others
     new_rels, metas = [], {}

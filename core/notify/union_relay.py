@@ -459,6 +459,10 @@ def watch_look(a, st):
 # 질문 파일은 qa_api 자료 폴더 radar-data/workroom-asks/<번호>.json(읽기만). 보기 단추는 주소 단추 → seoks.app/workroom/?ask=<번호>&pick=<A~D>
 # (잠금 쿠키가 있는 석스님 기기에서만 답이 들어감, getUpdates·콜백 안 씀 — 서버 봇과 안 부딪힘). 답은 앱이든 텔레그램이든 같은 /api/workroom/answer
 # 한 곳으로 가고 이미 답한 건은 그 답을 돌려주므로 두 번 처리되지 않음. 답이 생기면 텔레그램 글의 단추를 지우고 '고름' 줄로 바꿈.
+# 12/21 석스님 "텔레그램에서 선택하면 바로 적용되야지..링크를 다시 띄울 이유가 없지" → 주소 단추를 버리고 '답 단추'(reply keyboard)로.
+# 누르면 석스님 계정의 글 'A. 보기 · 승인ab12cd'가 방에 올라가고, union-listen(석스님 세션으로 읽음, 2분)이 그 글을 보고
+# order_api.answer()로 바로 적용·'✓ 적용' 한 줄. 이 글에 답장으로 A~D만 써도 되고, 열린 질문이 하나면 A~D 한 글자도 됨.
+# 콜백 단추는 getUpdates가 필요해 서버 봇(seoks-agent)과 부딪히므로 쓰지 않는다.
 ASK_URL = 'https://seoks.app/workroom/'
 ASK_WHO = {'ca': '클로드 A', 'cb': '클로드 B', 'astra': '아스트라', 'gem': '네온', 'grok': '그록', 'muse': '뮤즈', 'pickle': '피클',
            'dot': 'Dot', 'vooy': 'Vooy', 'bd': 'B 듀엣', 'bird': '버드'}
@@ -492,15 +496,20 @@ def _ask_text(r, done=False):
     elif r.get('state') == 'stale':
         lines.append('사흘 넘게 답이 없어 내려감')
     else:
-        lines.append('아래 단추를 누르면 작업실에서 그 답으로 바로 전해져요(앱에서 골라도 같음, 먼저 고른 것 하나만)')
+        lines.append('아래 답 단추를 누르면 바로 적용돼요(2분 안, 앱에서 골라도 같음, 먼저 고른 것 하나만). 이 글에 답장으로 A~D만 써도 돼요.')
     return mask('\n'.join(lines))[:MAX_MSG]
 
 
+def ask_short(aid):
+    return str(aid or '')[-6:]
+
+
 def _ask_kb(r):
-    rows = [[{'text': f"{o['k']}. {o['t'][:28]}" + (' ★' if o.get('rec') else ''), 'url': f"{ASK_URL}?ask={r['id']}&pick={o['k']}"}]
+    """답 단추(reply keyboard) — 누르면 석스님 글로 방에 올라가 union-listen이 바로 적용. 주소·콜백 없음."""
+    rows = [[{'text': f"{o['k']}. {clean(o['t'])[:40]}" + (' ★' if o.get('rec') else '') + f" · 승인{ask_short(r['id'])}"}]
             for o in r.get('options') or []]
-    rows.append([{'text': '작업실 승인실에서 보기', 'url': f"{ASK_URL}?ask={r['id']}"}])
-    return json.dumps({'inline_keyboard': rows}, ensure_ascii=False)
+    return json.dumps({'keyboard': rows, 'one_time_keyboard': True, 'resize_keyboard': True,
+                       'input_field_placeholder': '승인 보기를 누르세요'}, ensure_ascii=False)
 
 
 def asks_todo(sd, st):
@@ -544,6 +553,21 @@ def asks_tick(sd, st):
             m['closed'] = True
         else:
             errs.append(mask(res.get('description', '')))
+    if new:
+        st['kb_for'] = new[-1]['id']
+    elif fix and st.get('kb_for') and (seen.get(st['kb_for']) or {}).get('closed'):
+        # 단추가 걸린 질문이 끝났는데 다른 열린 질문이 남았으면 그 질문 단추를 다시 띄움(답 단추는 방에 하나만 걸림)
+        left = [r for r in _asks(sd) if r.get('state') == 'open' and (seen.get(r.get('id')) or {}).get('msg')
+                and not (seen.get(r['id']) or {}).get('closed')]
+        st['kb_for'] = None
+        if left:
+            r = left[0]
+            res = bot('sendMessage', chat_id=st['chat_id'], text=f"남은 승인 {len(left)}건 — 먼저 이것: " + clean(r.get('q') or '')[:300],
+                      reply_markup=_ask_kb(r), reply_to_message_id=seen[r['id']]['msg'], disable_web_page_preview='true')
+            if res.get('ok'):
+                st['kb_for'] = r['id']
+            else:
+                errs.append(mask(res.get('description', '')))
     if len(seen) > 400:
         for k in sorted(seen)[:-400]:
             seen.pop(k, None)
