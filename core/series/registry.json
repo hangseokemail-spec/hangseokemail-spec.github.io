@@ -1383,6 +1383,14 @@
    "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
   },
   {
+   "id": "fred:PCEPILFE",
+   "stage": "관찰",
+   "src": "fred",
+   "freq": "원천 주기",
+   "note": "근원 PCE 물가",
+   "history": "2015~ (known_at은 지금 판의 realtime_start — 과거 빈티지는 아님)"
+  },
+  {
    "id": "fred:RRPONTSYD",
    "stage": "관찰",
    "src": "fred",

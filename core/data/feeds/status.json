@@ -3432,17 +3432,17 @@
   "vast_rows_added": 8
  },
  "feed-macro": {
-  "at": "2026-12-21T19:03:32+09:00",
+  "at": "2026-12-22T08:20:15+09:00",
   "earnings_dates": 0,
   "eps_snapshots": 0,
   "error_sample": [
-   "nasdaq 2026-12-21: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
+   "nasdaq 2026-12-22: TimeoutError · https://api.nasdaq.com/api/calendar/earnings"
   ],
   "errors": 1,
   "fail_streak": 0,
-  "fred_rows_added": 0,
-  "last_ok": "2026-12-21T19:03:32+09:00",
-  "macro_dates": 15,
+  "fred_rows_added": 156,
+  "last_ok": "2026-12-22T08:20:15+09:00",
+  "macro_dates": 14,
   "nasdaq_failed_days": 11,
   "ok": true
  },
