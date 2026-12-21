@@ -1741,7 +1741,7 @@ def nightly(today=None):
     rp = replay(today)
     scorecard(today)
     try:                                   # 12/20 공급원 점검표(memory/diag.json) — 실패해도 밤 재생은 그대로
-        diag(today, back=3)
+        diag(today, back=3, light=True)   # 12/21: 밤 재생 안에서는 가벼운 판만(12/21 09:07 회차가 15분 시간 초과 — 풀 전체 훑기를 두 번 함)
     except Exception:
         pass
     return {'scan': len([s for s in sc if not s[0].startswith(('같은 날', '건너뜀', '오늘 상한'))]), 'replay': rp, 'big_moves': len(ms),
@@ -1970,13 +1970,13 @@ def selftest():
         L._RC.clear()
 
 
-def diag(today=None, write=True, back=10):
+def diag(today=None, write=True, back=10, light=False):
     """공급원 점검(12/20 brain-chart 스레드 — '흔적이 장기로 안 오름'): 공급원마다 몇 개가 들어올 수 있었나만 센다.
     버퍼·장부는 건드리지 않음(add 안 부름, fast_test write=False). 값·보유 없음 → memory/diag.json"""
     today = today or today_s()
-    out = {'asof': today, 'at': now_kst().strftime('%Y-%m-%d %H:%M')}
+    out = {'asof': today, 'at': now_kst().strftime('%Y-%m-%d %H:%M'), 'light': light}
     try:
-        _diag_body(today, out, back)
+        _diag_body(today, out, back, light)
     except BaseException:
         import traceback
         out['error'] = traceback.format_exc()[-1500:]
@@ -1986,7 +1986,7 @@ def diag(today=None, write=True, back=10):
     return out
 
 
-def _diag_body(today, out, back):
+def _diag_body(today, out, back, light=False):
     def save():
         _wj(os.path.join(MEM, 'diag.json'), out)
     try:
@@ -1999,7 +1999,7 @@ def _diag_body(today, out, back):
     for n in uni:
         src_n[n.split(':')[0]] = src_n.get(n.split(':')[0], 0) + 1
     daily = []
-    for n in uni:
+    for n in ([] if light else uni):
         if len(_daily(n, today)) >= 120:
             daily.append(n)
         _drop_rc(n)
@@ -2055,7 +2055,7 @@ def _diag_body(today, out, back):
         out['explore'] = f'오류 {e}'[:120]
     # ⑤ 놓침 역탐색 — 놓친 큰 움직임마다 앞서 움직인 후보 수(universe 일 자료 중)
     mm = []
-    for m in _jl(P['misses']):
+    for m in ([] if light else _jl(P['misses'])):
         if m.get('kind') or m.get('covered') or m.get('target') == 'hold':
             continue
         day, tg = m['day'], m['target']
@@ -2086,6 +2086,9 @@ def _diag_body(today, out, back):
         s, dd, sc = _need(t)
         row = {'key': t['key'], 's': t['s'], 'need_s': round(s, 2), 'days': len({d for d, _ in t['hits']}), 'need_days': dd,
                'srcs': sorted({x for _, x in t['hits']}), 'need_src': sc, 'ready': ready(t)}
+        if light:
+            tl.append(row)
+            continue
         try:
             v, why, dirn, lag, sign, combos = fast_test(t['a'], t['b'], today, write=False)
             row.update(would=v, p=(combos or {}).get('p') if isinstance(combos, dict) else None, why=str(why)[:140])

@@ -230,7 +230,7 @@
      "core/agents/tasks/req",
      "core/series/mem_spot.json",
      "core/series/mem_cn.json",
-      "core/series/mem_lead.json"
+     "core/series/mem_lead.json"
     ],
     "message": "feed-industry: 새 원천 수집 {kst_date} {kst_hm}(서버)",
     "theirs": true,
@@ -13786,7 +13786,7 @@
    "nice": 15,
    "mem_mb": 90,
    "mem_src": "추정(12/20: 시세 풀까지 풀 전체 1,500계열을 하나씩 읽고 바로 놓음 — 로컬 시험 1,400계열 놓침 역탐색)",
-   "timeout_min": 15,
+   "timeout_min": 30,
    "cmd": [
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/thesis/memory.py nightly"
    ],
