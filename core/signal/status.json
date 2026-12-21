@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T09:48:04+09:00",
+ "updated": "2026-12-21T09:54:15+09:00",
  "letters": {
-  "core/signal/workroom/inbox/20261220-1243-b-계절정원-2.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-20T12:45:39+09:00"
-  },
   "core/signal/hq/inbox/20261220-1250-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -466,6 +461,11 @@
    "status": "fired",
    "at": "2026-12-21T09:48:04+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk5CsvAcQTVMpuym4T8"
+  },
+  "core/signal/a-takeover/inbox/20261221-0950-알고리즘-뇌시간초과.md": {
+   "app": "a-takeover",
+   "status": "no-route",
+   "at": "2026-12-21T09:54:15+09:00"
   }
  }
 }
