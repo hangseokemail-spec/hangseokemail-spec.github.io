@@ -1,23 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T08:08:44+09:00",
+ "updated": "2026-12-22T08:44:33+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261221-2108-hq-서버tick-멈춤막기.md": {
-   "app": "a-takeover",
-   "status": "next-regular",
-   "at": "2026-12-21T21:06:11+09:00"
-  },
-  "core/signal/hq/inbox/20261221-2115-nova-예술개편.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T21:15:42+09:00"
-  },
-  "core/b/inbox/20261221-2110-판단요청-a5.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-21T21:15:42+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
   "core/b/inbox/20261221-2110-판단요청-a7.md": {
    "app": "b",
    "status": "next-regular",
@@ -415,6 +399,24 @@
    "at": "2026-12-22T08:08:44+09:00",
    "not_before": "2026-12-22T08:45:00+09:00",
    "note": "발행 창"
+  },
+  "core/signal/hq/inbox/20261222-0740-지수차집합.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-22T08:44:33+09:00"
+  },
+  "core/signal/hq/inbox/20261222-0842-아침점검.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T08:44:33+09:00",
+   "not_before": "2026-12-22T08:45:00+09:00",
+   "note": "발행 창"
+  },
+  "core/b/inbox/20261222-0838-판단요청-a1.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-22T08:44:33+09:00",
+   "note": "'실행: API' — 서버 API 실행기 몫"
   }
  }
 }
