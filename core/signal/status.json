@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T06:43:58+09:00",
+ "updated": "2026-12-22T07:16:03+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261221-2045-금융-예약감시-재시도.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T20:47:22+09:00"
-  },
   "core/signal/hq/inbox/20261221-2050-금융-계정분담.md": {
    "app": "hq",
    "status": "next-regular",
@@ -414,6 +409,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-22T06:43:58+09:00"
+  },
+  "core/signal/brief/inbox/20261222-0708-judge-1위-수출통제-문안.md": {
+   "app": "brief",
+   "status": "no-route",
+   "at": "2026-12-22T07:16:03+09:00"
   }
  }
 }
