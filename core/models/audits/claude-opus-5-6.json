@@ -1,0 +1,10 @@
+{
+ "model": "claude-opus-5-6",
+ "state": "맡김",
+ "at": "2026-12-22T06:00+09:00",
+ "order": "20261222-0600-오퍼스5.6-전체앱-개선.md",
+ "seats_wanted": ["claude-opus-5-6", "claude-opus-5-6", "claude-opus-5-6", "claude-fable-5-2"],
+ "seats": [],
+ "result": "core/b/results/20261222/오퍼스5.6-개선/",
+ "note": "첫 회차. 절차 core/models/NEW_MODEL_TEAM.md. 게임 제외(석스님)."
+}
