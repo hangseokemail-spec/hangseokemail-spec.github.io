@@ -329,10 +329,20 @@ def state(cfg, asof=None, px=PX, closed=()):
     }
 
 
-def order_sheet(s):
-    """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄."""
+def pct(w):
+    x = w * 100
+    return f"{x:.0f}" if abs(x - round(x)) < 0.05 else f"{x:.1f}"
+
+
+def order_sheet(s, transition=False):
+    """final.md 4절 — 권고 있는 주에만 한 장, 없는 주는 [유지] 한 줄. 전환 주는 권고가 없어도 맞출 몫 표를 냄."""
     v = s['v2']
     head = f"[포트 v2] {v['asof']} 종가 판정 → {s.get('체결일', '다음 장')} 종가 체결"
+    if transition and not v['주문']:
+        L = [head, '[전환] 이번 주 규칙 변화는 없음 — 계좌를 아래 규칙 몫으로 한 번에 맞춤(v1에서 옮겨 오는 한 번)', '맞출 몫(규칙 값, 매매 권유 아님):']
+        L += [f"  {t} {pct(w)}" for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0]))]
+        L.append('계좌별 수량은 비공개 장부 쪽에서(규칙 밖 종목은 석스님 판단). 과거 시험 숫자는 보장 아님.')
+        return '\n'.join(L)
     if not v['주문']:
         return f"{head}\n[유지] 변경 없음 · 모델 고점 대비 낙폭 {v['틀릴 조건']['모델 고점 대비 %']}%"
     L = [head]
@@ -343,9 +353,92 @@ def order_sheet(s):
             L.append(f"[축] {o['asset']} {o['from_level']} → {o['to_level']} | {o['why']}")
     L.append('맞춘 뒤 몫(규칙 값, 매매 권유 아님):')
     for t, w in sorted(v['모델 몫']['규칙'].items(), key=lambda x: (-x[1], x[0])):
-        L.append(f"  {t} {w * 100:.0f}")
+        L.append(f"  {t} {pct(w)}")
     trip = [k for k, x in v['틀릴 조건'].items() if x is True]
     if trip:
         L.append('틀릴 조건 켜짐: ' + ' · '.join(trip) + ' → 축 70으로 낮추고 다시 잼(주간 회의)')
     L.append('계좌별 수량은 비공개 장부 쪽에서. 과거 시험 숫자는 보장 아님.')
     return '\n'.join(L)
+
+
+# ------------------------------------------------------------ 주문표 내보내기 전 확인(12/22 석스님 "이거 실수 나면 절대로 안되")
+ET_CLOSE_OK = (16, 15)    # 미국 동부 16:15 뒤에야 그날 종가를 확정으로 봄(조기 마감일 13:00도 이 시각이면 넉넉히 확정)
+
+
+def et_now(now_utc):
+    """미국 동부 시각(서머타임: 3월 둘째 일요일 2시 ~ 11월 첫 일요일 2시)."""
+    y = now_utc.year
+
+    def nth_sun(m, n):
+        d = dt.date(y, m, 1)
+        d += dt.timedelta(days=(6 - d.weekday()) % 7)
+        return d + dt.timedelta(days=7 * (n - 1))
+    a = dt.datetime.combine(nth_sun(3, 2), dt.time(7), tzinfo=dt.timezone.utc)     # 02:00 EST = 07:00 UTC
+    b = dt.datetime.combine(nth_sun(11, 1), dt.time(6), tzinfo=dt.timezone.utc)    # 02:00 EDT = 06:00 UTC
+    off = -4 if a <= now_utc < b else -5
+    return (now_utc + dt.timedelta(hours=off)).replace(tzinfo=None)
+
+
+def last_confirmed_day(now_utc, closed):
+    """지금 시각에 종가가 확정된 마지막 미국 거래일."""
+    e = et_now(now_utc)
+    d = e.date()
+    if (e.hour, e.minute) < ET_CLOSE_OK:
+        d -= dt.timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in closed:
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def px_last(px=PX):
+    m, _ = load('SPY', px)
+    return max(m) if m else None
+
+
+def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
+    """주문표를 내보내도 되나 → (통과, 확인 목록, 막은 까닭 목록). 모르면 막는다.
+    cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함."""
+    bad, ok = [], []
+    asof = dt.date.fromisoformat(s_v2['asof'])
+    exp = last_confirmed_day(now_utc, closed)
+    last = px_last(px)
+    if last is None or last < exp:
+        bad.append(f"종가 자료 늦음 — 확정된 마지막 거래일 {exp}, 자료는 {last}까지")
+    else:
+        ok.append(f"종가 날짜 {asof}(확정된 마지막 거래일 {exp})")
+    if asof > exp:
+        bad.append(f"{asof} 종가가 아직 확정 전(미국 동부 16:15 전)")
+    names = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL', 'SPY']))
+    miss, jumps, diff, same = [], [], [], 0
+    for t in names:
+        m, _ = load(t, px)
+        if not m or asof not in m or not m[asof]:
+            miss.append(t)
+            continue
+        prev = [d for d in m if d < asof]
+        if prev:
+            p0 = m[max(prev)]
+            if p0 and abs(m[asof] / p0 - 1) > jump:
+                jumps.append(f"{t} {p0}→{m[asof]}")
+        x = (cross or {}).get(t)
+        if x and str(x.get('d')) == asof.isoformat():
+            if abs(float(x['c']) / m[asof] - 1) > tol:
+                diff.append(f"{t} 허브 {m[asof]} · 다른 원천 {x['c']}")
+            else:
+                same += 1
+    if miss:
+        bad.append(f"{asof} 종가 없는 자산 {len(miss)}개: {' '.join(miss[:8])}")
+    else:
+        ok.append(f"자산 {len(names)}개 모두 {asof} 종가 있음")
+    if jumps:
+        bad.append('하루 20% 넘게 움직인 값(자료 오류 의심): ' + ' · '.join(jumps[:5]))
+    if diff:
+        bad.append('다른 원천과 0.5% 넘게 다름: ' + ' · '.join(diff[:5]))
+    ok.append(f"다른 원천(토스) 같은 날 대조 {same}개 일치" if same else '다른 원천 대조 자료 없음(허브 종가만)')
+    return not bad, ok, bad
+
+
+def hold_sheet(asof, bad, nxt):
+    return (f"[포트 v2] {asof} 종가 판정 확인 중 — 아직 사고팔지 마세요\n"
+            + '\n'.join(f"· {b}" for b in bad)
+            + f"\n확인이 끝나면 주문표를 다시 보냅니다(체결 예정 {nxt} 종가).")

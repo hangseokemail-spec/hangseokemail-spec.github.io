@@ -556,11 +556,15 @@ def apply_v2(out, cur, asof, px, closed):
 def order_sheet(s, prev=None):
     if s.get('v') == 2:
         import port_v2 as V
-        txt = V.order_sheet(s)
+        trans = prev is not None and (prev.get('v') != 2 or bool(prev.get('전환 대기')))
+        txt = V.order_sheet(s, trans)
+        chk = (s['v2'].get('확인') or {}).get('확인')
+        if chk:
+            txt += '\n확인: ' + ' · '.join(chk)
         if prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
             w = s['v2']['모델 몫']['규칙']
             txt = ('[전환] 기준판 v1 → 포트 v2(A안 축80·회전3, 석스님 12/20 확정). 옛 10일 −3% 출구·a4 갈아탈 곳은 끝 — 이번 주문표부터 v2 규칙 몫:\n  '
-                   + ' · '.join(f"{t} {x * 100:.0f}" for t, x in sorted(w.items(), key=lambda y: (-y[1], y[0]))) + '\n' + txt)
+                   + ' · '.join(f"{t} {V.pct(x)}" for t, x in sorted(w.items(), key=lambda y: (-y[1], y[0]))) + '\n' + txt)
         return txt
     L = [f"[기준판 주문표] {s['asof']} 종가 기준 → {s.get('체결일', '다음 장')} 종가 체결 (조건 주문은 전날 밤)"]
     if not s['주문']:
@@ -590,9 +594,44 @@ def main():
     ap.add_argument('--no-notify', action='store_true')
     ap.add_argument('--print', action='store_true')
     ap.add_argument('--cur', default=CUR, help='기준판 파일(미리보기용 — 기본 current.json)')
+    ap.add_argument('--now', help='지금 시각(가상 회차 시험용, ISO — 시간대 없으면 KST)')
+    ap.add_argument('--px', default=PX, help='종가 폴더(가상 회차 시험용)')
+    ap.add_argument('--notify-dir', default=None, help='주문표 폴더(가상 회차 시험용)')
     a = ap.parse_args()
-    s = judge(a.asof, cur_path=a.cur)
-    now = dt.datetime.now(KST)
+    now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(KST)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=KST)
+    cur_doc = json.load(open(a.cur, encoding='utf-8'))
+    hold = None
+    if cur_doc.get('portfolio_v2'):
+        import port_v2 as V
+        closed = set(json.load(open(os.path.join(HUB, 'projects.json'), encoding='utf-8')).get('usMarketClosed', []))
+        exp = V.last_confirmed_day(now.astimezone(dt.timezone.utc), closed)
+        last = V.px_last(a.px)
+        asof = a.asof or (min(last, exp).isoformat() if last else None)   # 확정 전 종가(장중·마감 직후)는 판정에 쓰지 않음
+        s = judge(asof, px=a.px, cur_path=a.cur)
+        s2 = judge(asof, px=a.px, cur_path=a.cur)
+        if s2['sig'] != s['sig']:
+            raise SystemExit('같은 입력에 다른 판 — 판정 멈춤')
+        # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
+        if s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp)):
+            cross = {}
+            try:
+                sys.path.insert(0, os.path.join(HUB, 'core', 'toss'))
+                import read as T   # 서버에서만 있음(토스 일봉) — 없으면 빈 dict
+                cross = T.close_map('us_daily', max_age_h=48)
+            except Exception:  # noqa: BLE001
+                cross = {}
+            good, oks, bad = V.verify(cur_doc['portfolio_v2'], s['v2'], now.astimezone(dt.timezone.utc), closed, a.px, cross)
+            s['v2']['확인'] = {'통과': good, '확인': oks, '막음': bad}
+            if not good:
+                hold = {'날': exp.isoformat() if (last is None or last < exp) else s['asof'], '까닭': bad}
+                s['확인 중'] = hold
+                s['v2']['주문 보류'] = s['주문']
+                s['주문'] = []
+                s['sig'] = hashlib.sha1((s['sig'] + '|확인 중|' + json.dumps(hold, ensure_ascii=False)).encode()).hexdigest()[:12]
+    else:
+        s = judge(a.asof, px=a.px, cur_path=a.cur)
     s['made'] = now.strftime('%Y-%m-%dT%H:%M+09:00')
     if a.print:
         print(json.dumps({k: s.get(k) for k in ('asof', '주문', '미룸', 'mood', '갈아탈 곳', '모델 몫', 'sig')}, ensure_ascii=False, indent=1))
@@ -614,6 +653,10 @@ def main():
     if s.get('v') == 2:
         # v2: 주문표는 점검일(그 주 마지막 거래일 종가)에 한 번 — 권고 있으면 한 장, 없으면 [유지] 한 줄. v1 → v2 첫 판정은 점검일에 전환표.
         changed = bool(s['v2']['점검일'] and (prev is None or prev.get('asof') != s['asof'] or prev.get('sig') != s['sig']))
+        if hold:
+            changed = (prev or {}).get('확인 중') != hold   # 같은 까닭이면 '확인 중'을 한 번만
+            if (prev or {}).get('전환 대기') or (prev or {}).get('v') != 2:
+                s['전환 대기'] = True
         if not s['v2']['점검일'] and prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
             s['전환 대기'] = True   # 점검일 전에 v2로 바뀌면 첫 점검일 주문표에 전환표를 붙임
     s['바뀜'] = bool(changed)
@@ -622,10 +665,17 @@ def main():
     s['최근'] = hist[:20]
     json.dump(s, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('판정', s['asof'], '바뀜' if changed else '그대로', '주문', [(o['asset'], o['act']) for o in s['주문']])
-    if changed and not a.no_notify and a.out == STATE:
-        os.makedirs(NOTIFY, exist_ok=True)
-        f = os.path.join(NOTIFY, f"{now.strftime('%Y%m%d-%H%M')}-기준판-주문표.md")
-        open(f, 'w', encoding='utf-8').write(order_sheet(s, prev) + '\n')
+    nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+    if changed and not a.no_notify and nd:
+        os.makedirs(nd, exist_ok=True)
+        f = os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md")
+        if hold:
+            import port_v2 as V
+            hd = dt.date.fromisoformat(hold['날'])
+            txt = V.hold_sheet(hold['날'], hold['까닭'], str(trading_days(hd + dt.timedelta(days=1), 0, closed)))
+        else:
+            txt = order_sheet(s, prev)
+        open(f, 'w', encoding='utf-8').write(txt + '\n')
         print('주문표', f)
     return 0
 

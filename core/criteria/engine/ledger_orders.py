@@ -12,6 +12,7 @@
 - 판정 asof가 바뀌지 않았으면 다시 쓰지 않는다.
 """
 import argparse
+import datetime as dt
 import glob
 import json
 import math
@@ -82,8 +83,8 @@ def v2_table(st, hold, rule, path, hub):
     """포트 v2(12/21~): 점검일마다 원칙 적용 계좌의 '규칙 몫 대 지금 몫' 표. 몫 = 계좌 평가액(수량 × 허브 마지막 종가, 달러) 기준.
     수량 차이는 내림(사기)·올림 없이 정수만. 규칙 밖 종목은 목표 0으로 적되 '석스님 판단' 표시(전환 때 한 번에 정할 일)."""
     v = st['v2']
-    if not v.get('점검일'):
-        print('점검일 아님 — 쓰지 않음')
+    if not v.get('점검일') or st.get('확인 중'):
+        print('점검일 아님 또는 확인 중 — 쓰지 않음')
         return 0
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import port_v2 as V
@@ -117,7 +118,15 @@ def v2_table(st, hold, rule, path, hub):
             if t not in w:
                 r['note'] = '규칙 밖 종목 — 석스님 판단(전환 때 한 번에)'
             rows.append(r)
-        tables.append({'account': aid, '평가액(달러)': round(tot, 2), 'rows': rows})
+        upd = str(ac.get('updated') or '')
+        t = {'account': aid, '평가액(달러)': round(tot, 2), '보유 기준': upd, 'rows': rows}
+        try:
+            age = (dt.date.fromisoformat(st['asof']) - dt.date.fromisoformat(upd[:10])).days
+        except ValueError:
+            age = 999
+        if age > 7:
+            t['보유 확인 필요'] = f'보유 캡처가 {age}일 전({upd[:10]}) — 맞추기 전에 새 캡처로 수량 확인'
+        tables.append(t)
     out = {'asof': st['asof'], 'sig': st.get('sig'), 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
            '체결일': st.get('체결일'), '주문(공개 판정)': [f"{o['kind']} {o['asset']} {o['act']}" for o in st.get('주문', [])],
            '표': tables, '뜻': '권고가 난 점검일이면 이 표대로 한 번에 맞춤(A안). 권고 없는 주는 참고만 — 손대지 않음'}
