@@ -7088,7 +7088,8 @@
    "daily": true,
    "late_ok_min": 240,
    "env_opt": [
-    "ANTHROPIC_API_KEY"
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_API_KEY_B"
    ],
    "cmd": [
     "python3 core/tools/model_watch.py --state \"$RUNNER_ROOT/state\""

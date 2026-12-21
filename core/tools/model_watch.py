@@ -26,12 +26,21 @@ def main():
     ap.add_argument('--state', default=os.environ.get('RUNNER_ROOT', '/srv/seoks') + '/state')
     A = ap.parse_args()
     key = os.environ.get('ANTHROPIC_API_KEY', '').strip()
+    keys = [k for k in (key, os.environ.get('ANTHROPIC_API_KEY_B', '').strip()) if k]
     if not key:
         print('키 없음 — 건너뜀')
         return
-    req = urllib.request.Request('https://api.anthropic.com/v1/models?limit=100',
-                                 headers={'x-api-key': key, 'anthropic-version': '2023-06-01'})
-    data = json.load(urllib.request.urlopen(req, timeout=30)).get('data', [])
+    data, last = None, None
+    for k in keys:   # A 키가 거절(401)되면 B 키로
+        try:
+            req = urllib.request.Request('https://api.anthropic.com/v1/models?limit=100',
+                                         headers={'x-api-key': k, 'anthropic-version': '2023-06-01'})
+            data = json.load(urllib.request.urlopen(req, timeout=30)).get('data', [])
+            break
+        except Exception as e:
+            last = e
+    if data is None:
+        raise last
     ids = [m.get('id', '') for m in data if m.get('id')]
     roles = json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))
     known = set(roles.get('known_models', []))
