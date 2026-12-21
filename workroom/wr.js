@@ -142,7 +142,7 @@ const SIT_B = { type: [0, 1], talk: [2, 3], idle: [4], think: [4], read: [4], ch
 const SIT_F = { talk: [8, 9], teach: [8, 9], joy: [8, 9], sing: [8, 9], idle: [11], cocoa: [11], think: [10], check: [10], read: [10], type: [8, 10], draw: [10], grade: [10], film: [10], sleep: [10] };
 const SIT_P = { type: [8], talk: [9, 10], teach: [9, 10], joy: [9, 10], sing: [9, 10], idle: [10], cocoa: [10], think: [10], read: [10], sleep: [10], check: [11], draw: [11], grade: [11], film: [10] };   // -d 8 타자 9 말하기 10 가만히 11 쓰기(오른쪽 보기)
 const SEAT_LIFT = { P: -6, PR: -6 };   // 자리 방향별 앉은 그림 높이 맞춤(지도 px) — 원화에서 잰 앉는 면(리서치·회의실 옆 의자: 자리 점보다 5~7px 위)
-const SIT_EMO = { dance: 'joy', wave: 'joy', nod: 'think', idle: 'idle' };
+const SIT_EMO = { dance: 'joy', wave: 'joy', nod: 'think', idle: 'idle', stretch: 'joy', point: 'talk', take: 'talk', yawn: 'think', cocoa: 'cocoa' };
 const SIT_FPS = { type: 3, talk: 2.5, teach: 2.5, sing: 2.5, joy: 3, type_f: 1 };
 const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4], P: [-13, 0], PR: [13, 0] };   // 의자를 빼는 쪽(탁자 반대쪽)으로 한 걸음
 // 12/19 석스님 "발이 움직여야지 — 부족한 그림은 힉스필드로": 여섯째 아틀라스 img/ch/<캐릭터>-d.webp
@@ -290,7 +290,7 @@ function draw(c) {
   c.sp.style.backgroundPosition = `${-k * SZ}px 0`;
   const flip = vert ? false : pose === 'dance' ? Math.sin(c.t * 5) < 0 : c.dir < 0 && c.pose !== 'sleep';
   const lean = pose === 'run' ? 6 : pose === 'walk' ? Math.sin(c.t * Math.PI * 2.5) * 2.5 : 0;   // 걸을 때 살짝 흔들, 뛸 때 앞으로 기울임
-  c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + (lean ? `rotate(${lean.toFixed(1)}deg)` : '');
+  c.sp.style.transform = (flip ? 'scaleX(-1) ' : '') + (lean ? `rotate(${lean.toFixed(1)}deg)` : '') + (c.emoT > 0 ? ' ' + emoTf(c) : '');
   let bob = c.pose === 'sleep' ? Math.sin(c.t * 2) : pose === 'joy' || pose === 'dance' ? -Math.abs(Math.sin(c.t * 7)) * 7
     : pose === 'walk' ? -Math.abs(Math.sin(c.t * Math.PI * 2.5)) * 3 : pose === 'run' ? -Math.abs(Math.sin(c.t * Math.PI * 3)) * 6
     : (pose === 'carry' || pose === 'papers') ? -Math.abs(Math.sin(c.t * 9)) * 4 : (pose === 'teach' || pose === 'grade' || pose === 'stretch') ? Math.sin(c.t * 2.4) * 1.5 : 0;
@@ -383,7 +383,8 @@ function tickChar(c, dt) {
   if (c.mailT > 0) { c.mailT -= dt; c.pose = 'idle'; const p = myPaper(c); if (!p || p.st === 'desk' || c.mailT <= 0) { c.mailT = 0; c.holdT = 1.6; } draw(c); return; }   // 배달원이 분류 책상에 놓기 전에는 받지 않음(내 종이가 아직 오는 중이면 기다림)
   if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT < 1.1) { const p = myPaper(c); if (p && p.st === 'desk') { p.st = 'hand'; } } if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }   // 책상 위 종이 중 내 것만 집음
   if (c.emoWait > 0 && !c.path.length && !(c.sitT > 0) && (c.emoWait -= dt) <= 0) emote(c, 'cheer');
-  if (c.emoT > 0) { c.emoT -= dt; const E = EMO[c.emo]; if (!c.path.length && !(c.sitT > 0) && E) { c.pose = E.then && c.emoT < 0.9 ? E.then : E.pose; if (c.emoT <= 0) c.pose = c.dest?.pose || 'idle'; else if (seated(c)) c.pose = SIT_EMO[c.pose] || c.pose; draw(c); return; } }
+  if (c.emoQ && !c.path.length && !(c.sitT > 0)) { const q = c.emoQ; c.emoQ = null; if (performance.now() / 1000 - q.at < 10) emote(c, q.kind, q.force); }   // 걷다 멈추면 미뤄 둔 감정
+  if (c.emoT > 0) { c.emoT -= dt; if (!c.path.length && !(c.sitT > 0) && EMO[c.emo]) { if (c.emoT <= 0) c.pose = c.dest?.pose || 'idle'; else { c.pose = emoPose(c); if (seated(c)) c.pose = SIT_EMO[c.pose] || c.pose; } draw(c); return; } }
   if (c.sitT > 0) { c.sitT -= dt; if (c.standing && c.sitT <= 0) { const P = c.pull || PULL[c.face] || [0, 0]; c.pull = null; c.x += P[0]; c.y += P[1]; c.standing = false; c.face = null; } draw(c); return; }   // 앉는 중·일어나는 중
   if (c.retryT > 0) { if ((c.retryT -= dt) <= 0) { const n = c.pending || c.dest; c.pending = null; go(c, n); } draw(c); return; }   // 길을 못 찾으면 그 자리에서 기다렸다 다시(직선으로 뛰지 않음)
   if (!c.path.length && c.room && c.pose !== 'idle' && WORK_MIX[c.pose] && !seated(c) && c.st.state === 'work') {   // 일하는 중 짝 동작 섞기
@@ -521,28 +522,52 @@ function fx(c, prev, st, room) {
 }
 /* 12/21 석스님 "일처리 잘하면 뿌듯 … 화이팅 … 승인 받으면 좋아하기도, 시무룩 … 살아있는 캐릭터" — 감정 한 토막(2~3초).
    걷는 중엔 머리 위 표정만, 멈춰 있거나 앉아 있으면 동작까지. 한 화면에 동시에 둘까지·한 친구 90초에 한 번(승인 반응은 늘). */
+// 12/21 2판 — 협의체 반영(아스트라 core/agents/tasks/out/20261221-2050-gpt-작업실-감정동작설계.gpt.md · 네온 …-gem-작업실-감정동작디자인.gemini.md):
+// 동작은 차례(seq: [동작, 초]), 몸은 그림(.sp)만 눌렀다 튀거나(hop) 처지게(droop, 발바닥 기준·최대 8px·±10%·±7°), 표정은 테두리 있는 작은 배지(밤에도 보이게).
+// 걷는 중엔 미뤘다가 멈추면(10초 안) 재생, 가까운(44px) 친구와 겹치면 0.7초 늦춤, 동시 둘·한 친구 90초(승인 반응 hi는 늘).
 const EMO = {
-  proud: { pose: 'joy', s: 2.4, ic: '✨', why: '일을 잘 끝냄' },
-  party: { pose: 'dance', s: 2.8, ic: '🎉', why: '연달아 끝냄' },
-  cheer: { pose: 'wave', s: 1.8, ic: '💪', why: '일 시작 — 화이팅' },
-  stuck: { pose: 'think', s: 2.2, ic: '💦', why: '막힘' },
-  phew:  { pose: 'nod', s: 1.8, ic: '😮‍💨', why: '막힘 풀림' },
-  yay:   { pose: 'joy', s: 3.2, ic: '🥰', why: '승인 받음', hi: 1 },
-  sulk:  { pose: 'idle', s: 3.0, ic: '🥺', why: '다른 안으로 결정', hi: 1, then: 'nod' },
+  proud: { seq: [['check', .5], ['joy', 1.3]], ic: '✨', c: '#D97706', fx: 'hop1', why: '일을 잘 끝냄 — 뿌듯' },
+  party: { seq: [['joy', .8], ['dance', 1.2], ['wave', .6]], ic: '🎉', c: '#DB2777', fx: 'hop2', why: '연달아 끝냄 — 신바람', burst: 8 },
+  cheer: { seq: [['stretch', .6], ['point', .8]], ic: '💪', c: '#EA580C', fx: 'pump', why: '일 시작 — 으쌰 화이팅' },
+  stuck: { seq: [['think', 1.8]], ic: '💦', c: '#0284C7', fx: 'tilt', why: '막힘 — 끙끙' },
+  phew:  { seq: [['think', .4], ['stretch', .6], ['nod', .6]], ic: '😮‍💨', c: '#059669', fx: 'hop1', why: '막힘 풀림 — 휴우' },
+  night: { seq: [['yawn', .9], ['cocoa', 1.3]], ic: '☕', c: '#7C3AED', fx: '', why: '늦은 밤 일 — 졸려도 집중' },
+  yay:   { seq: [['take', .4], ['joy', 1.2], ['dance', .7], ['wave', .5]], ic: '💛', c: '#EAB308', fx: 'hop2', why: '승인 받음 — 와아', hi: 1, burst: 10 },
+  sulk:  { seq: [['idle', 1.5], ['think', .5], ['nod', .8]], ic: '🥺', c: '#475569', fx: 'droop', why: '다른 안으로 결정 — 시무룩했다가 받아들임', hi: 1 },
 };
+const emoLen = E => E.seq.reduce((a, x) => a + x[1], 0);
 function emote(c, kind, force) {
   const E = EMO[kind]; if (!E || !c || c.el.hidden || c.m.id === 'courier') return;
   const now = performance.now() / 1000;
+  if (c.path.length || c.sitT > 0) { if (E.hi || !c.emoQ) c.emoQ = { kind, force, at: now }; return; }   // 걷는 중엔 멈춘 뒤에
   if (!E.hi && !force) {
     if (now - (c.emoAt || -999) < 90) return;
     if (Object.values(chars).filter(o => o.emoT > 0).length >= 2) return;
   }
-  c.emo = kind; c.emoT = E.s; c.emoAt = now;
+  if (!c.emoLate && Object.values(chars).some(o => o !== c && o.emoT > 0 && Math.hypot(o.x - c.x, o.y - c.y) < 44)) { c.emoLate = 1; setTimeout(() => { emote(c, kind, true); c.emoLate = 0; }, 700); return; }
+  const L = emoLen(E);
+  c.emo = kind; c.emoT = L; c.emoL = L; c.emoAt = now;
   c.el.querySelector('.emo')?.remove();
-  const e = el('div', 'emo e-' + kind, null, E.ic); e.dataset.textfit = 'off'; e.title = E.why;
+  const e = el('div', 'emo e-' + kind, null, E.ic); e.style.setProperty('--ec', E.c); e.style.setProperty('--el', L + 's'); e.dataset.textfit = 'off'; e.title = E.why;
   c.el.append(e); c.el.classList.add('emo-' + kind);
-  setTimeout(() => { e.remove(); c.el.classList.remove('emo-' + kind); }, E.s * 1000);
-  if (kind === 'yay' || kind === 'party') setTimeout(() => { if (!c.el.hidden) burst(c.x, c.y - SZ * .6, kind === 'yay' ? 10 : 8); }, 250);
+  setTimeout(() => { e.remove(); c.el.classList.remove('emo-' + kind); }, L * 1000);
+  if (E.burst) setTimeout(() => { if (!c.el.hidden) burst(c.x, c.y - SZ * .6, E.burst); }, 350);
+}
+function emoPose(c) {   // 지금 보여 줄 동작(차례 중 어디인지)
+  const E = EMO[c.emo]; let t = c.emoL - c.emoT;
+  for (const [p, d] of E.seq) { if (t < d) return p; t -= d; }
+  return E.seq[E.seq.length - 1][0];
+}
+function emoTf(c) {   // 그림(.sp)에만 거는 몸짓 — 발바닥 기준이라 떠 보이지 않음
+  if (!(c.emoT > 0) || matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
+  const E = EMO[c.emo], u = 1 - c.emoT / c.emoL, T = c.emoL - c.emoT;
+  const hop = (h, n) => { const k = (u * n) % 1; return k < .5 ? -h * Math.sin(k * 2 * Math.PI) : 0; };
+  if (E.fx === 'hop1') { const y = u < .35 ? hop(4, 2.86) : 0; return `translateY(${y.toFixed(1)}px) scale(${(1 + (y ? -.03 : .03 * Math.sin(T * 9))).toFixed(3)},${(1 + (y ? .04 : 0)).toFixed(3)})`; }
+  if (E.fx === 'hop2') { const y = u < .6 ? hop(u < .3 ? 8 : 6, 3.33) : 0; const sq = y === 0 && u < .6 ? .06 : 0; return `translateY(${y.toFixed(1)}px) scale(${(1 + sq).toFixed(3)},${(1 - sq).toFixed(3)})`; }
+  if (E.fx === 'pump') { const y = u < .7 ? hop(5, 2.86) : 0; return `translateY(${y.toFixed(1)}px) rotate(${(Math.sin(T * 14) * 3).toFixed(1)}deg)`; }
+  if (E.fx === 'tilt') return `rotate(${(Math.sin(T * 3.4) * 4).toFixed(1)}deg)`;
+  if (E.fx === 'droop') { const k = u < .15 ? u / .15 : u < .55 ? 1 : Math.max(0, 1 - (u - .55) / .2); return `rotate(${(-7 * k).toFixed(1)}deg) scale(${(1 + .03 * k).toFixed(3)},${(1 - .08 * k).toFixed(3)})`; }
+  return '';
 }
 /* 승인실 답 → 물은 친구 반응: 추천안을 고르면 기쁨, 다른 안이면 잠깐 시무룩했다가 끄덕(받아들임) */
 const EMO_ASK = new Set();
@@ -699,6 +724,7 @@ const SPOT_POSE = { piano: 'type', edit: 'type', cam: 'talk', mic: 'sing', easel
 function apply(id, st, instant) {
   const c = chars[id]; if (!c) return;
   const prev = c.st; c.st = st;
+  if (!instant && prev?.state === 'work' && st.state === 'work' && jobKey(prev) === jobKey(st)) { const h = (new Date().getUTCHours() + 9) % 24; if ((h >= 23 || h < 5) && performance.now() / 1000 - (c.nightAt || -9999) > 2700) { c.nightAt = performance.now() / 1000; emote(c, 'night'); } }   // 원주 23~05시 일하는 친구 — 45분에 한 번 하품·코코아
   const room = roomOf(c, st);
   const spot = mediaSpot(st);
   const pose = spot ? SPOT_POSE[spot] : poseOf(c, st);
