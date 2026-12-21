@@ -93,6 +93,7 @@ curl -s -X POST https://seoks.app/api/workroom/ask -H 'content-type: application
 - 보기에는 "(추천)"을 글로 붙여도 된다. 추천이 없으면 첫 보기가 추천. 사흘 넘게 답이 없으면 내려간다. 키·비밀번호는 넣지 않는다(거절됨).
 - **curl이 403(claude.ai 클라우드 세션·예약 — seoks.app이 프록시에 막힘)이면 장부 길**(12/22 석스님 "승인 받을 것들이 텔레그램에 떠야 … 그게 되야 더 빠르게 내가 승인이 가능함"): seoks-ledger를 붙이고 `python3 <허브>/core/workroom/ask_in.py put --ledger <seoks-ledger> --who ca --q "물을 말" --opt "보기 A (추천)" --opt "보기 B" --why "까닭" --project "P" --thread "물은 곳" --sid <세션 끝 8자> --push`. 서버가 푸시 즉시 승인실·앱 알림·텔레그램(답 단추, 2분 안)에 올린다. 답은 `command/workroom/asks_out/<질문 번호>.json`(번호는 `asks_in/done/<넣은 파일>`의 ask_id).
 - **석스님 결정을 대화(카드·메시지)로 물을 때도 승인실에 같이 올린다** — 석스님이 텔레그램에서 바로 누르려고 한다. 대화에만 쓰면 텔레그램에 안 뜬다.
+- **올리기 전에 이미 정해진 것인지 먼저 맞춰 본다**(프로젝트 대화·메모리·장부의 석스님 답) — 끝난 일을 다시 묻지 않는다(12/22 API 예산·그림실 허락을 다시 올렸다가 거둠).
 - 셸도 장부도 없는 세션만 질문을 대화에만 쓴다.
 - **예약 허락(Allow) 카드가 뜨면 텔레그램에 알림**(12/22 석스님 "그게 되야 더 빠르게 내가 승인이 가능함"): Allow는 claude.ai에서만 눌린다. 예약을 만들거나 고쳐 카드가 뜨면 seoks-ledger `command/union/room_out/<YYYYMMDD-HHMM>-union-허락카드.md`(첫 줄 `방: union`, 둘째 줄 `# 답 · 허락 카드 알림`, 본문 '<예약 이름> — <스레드 이름>')를 푸시한다. 서버가 바로 텔레그램 방으로 보낸다.
 
