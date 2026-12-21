@@ -121,11 +121,12 @@ def main():
     ok((g(k[0]), g(k[1]), g(*k), R.pending_gap(w, {'why': 'cron'})) == (5, 30, 5, 5), '감시 칸마다 간격')
     d = json.load(open(os.path.join(R.HERE, 'jobs.json'), encoding='utf-8'))
     dj = next(j for j in d['jobs'] if j['name'] == 'deploy-site')
-    hit = lambda p: [i for i, x in enumerate(dj['watch']) if x.get('repo') == R.HUB_REPO and x.get('branch', 'main') == 'main'
-                     and any(R.fnmatch.fnmatch(p, y) or p.startswith(y.rstrip('/') + '/') for y in x['paths']) and not any(R.fnmatch.fnmatch(p, y) for y in x.get('exclude', []))]
-    ok(0 in hit('index.html') and 0 in hit('brief/app.js') and 0 in hit('core/tools/deploy_cf.py') and 0 in hit('core/wealth/ports/track.json') and 0 in hit('radar/v3/index.html'), '화면·배포 도구는 바로')
-    ok(hit('core/data/prices/x.json') == [1] and hit('stock/data/kr/a.json') == [1] and hit('radar/briefs.json') == [1], '자료는 30분 칸')
-    ok(not any(hit(p) for p in ('core/claims/x.json', 'core/signal/hq/inbox/a.md', 'core/b/inbox/a.md', 'core/agents/tasks/out/a.md', 'chart/data/live.json', 'core/home/x.txt')), '안쪽 폴더는 배포를 안 부름')
+    if dj.get('watch'):   # 배포가 깨우기(deploy-kick)로 바뀌어 감시 칸이 없으면 건너뜀
+        hit = lambda p: [i for i, x in enumerate(dj['watch']) if x.get('repo') == R.HUB_REPO and x.get('branch', 'main') == 'main'
+                         and any(R.fnmatch.fnmatch(p, y) or p.startswith(y.rstrip('/') + '/') for y in x['paths']) and not any(R.fnmatch.fnmatch(p, y) for y in x.get('exclude', []))]
+        ok(0 in hit('index.html') and 0 in hit('brief/app.js') and 0 in hit('core/tools/deploy_cf.py') and 0 in hit('core/wealth/ports/track.json') and 0 in hit('radar/v3/index.html'), '화면·배포 도구는 바로')
+        ok(hit('core/data/prices/x.json') == [1] and hit('stock/data/kr/a.json') == [1] and hit('radar/briefs.json') == [1], '자료는 30분 칸')
+        ok(not any(hit(p) for p in ('core/claims/x.json', 'core/signal/hq/inbox/a.md', 'core/b/inbox/a.md', 'core/agents/tasks/out/a.md', 'chart/data/live.json', 'core/home/x.txt')), '안쪽 폴더는 배포를 안 부름')
 
     # 다른 자리가 더 새로 적은 감시 기록을 옛 원격 값으로 되돌리지 않음
     js = {'watch': {f'{R.HUB_REPO}@main:**': {'head': 'new', 'sig': 'new', 't': time.time()}}}

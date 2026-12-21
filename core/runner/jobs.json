@@ -1072,6 +1072,8 @@
   },
   {
    "name": "fresh-ready-feed",
+   "priority": 7,
+   "priority_why": "12/21 B 실행기(금융 순환 1125): 우선 0이라 자리 찬 아침마다 뒤로 밀려 12/14 등록 뒤 한 번도 안 돎 — 3초짜리",
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "late_ok_min": 180,
@@ -6990,6 +6992,8 @@
   },
   {
    "name": "top100-earn-watch",
+   "priority": 6,
+   "priority_why": "12/21 B 실행기(금융 순환 1125): 우선 0 + 늦음 한도 90분이라 07:50·09:05 칸이 사라짐 — 6·180분",
    "env_opt": [
     "SEC_UA"
    ],
@@ -7001,7 +7005,7 @@
     "50 7 * * 1-6",
     "50 12 * * 1-6"
    ],
-   "late_ok_min": 90,
+   "late_ok_min": 180,
    "checkouts": [
     {
      "repo": "top100",
@@ -10256,6 +10260,8 @@
   },
   {
    "name": "wealth-push",
+   "starve_min": 30,
+   "starve_why": "12/21 B 실행기: 행동 알림을 실제로 보내는 끝 단계인데 12/21 05:51 뒤 5시간 넘게 안 돎 — 30분 넘으면 한 번 먼저",
    "lane": "quick",
    "priority": 4,
    "repo": "seoks-ledger",
@@ -10490,6 +10496,9 @@
   },
   {
    "name": "wealth-trigger-watch",
+   "own_clone": "watch",
+   "starve_min": 10,
+   "starve_why": "12/21 B 실행기(금융 순환 1125): 매분 칸이라 cron_age_boost를 못 받아(칸이 늘 새것) 12/20 14:32~12/21 11:24 한 번도 안 돎(국내 장중 포함) — 10분 넘게 못 돌면 한 번 먼저, 허브 사본 잠금은 짧은 감시끼리만(signal-watch와 같음)",
    "lane": "quick",
    "priority": 4,
    "repo": "hangseokemail-spec.github.io",

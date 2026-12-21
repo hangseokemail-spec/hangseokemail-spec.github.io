@@ -691,24 +691,36 @@ def control_has(head):
     return git(['cat-file', '-e', head + '^{tree}'], cwd=root('hub'), check=False, timeout=30).returncode == 0
 
 
-def tree_sig(d, paths, exclude=(), rev='HEAD'):
-    """작업 폴더의 rev(기본 HEAD)에서 paths(글롭)에 맞는 파일들의 blob 해시를 묶은 지문."""
+def tree_list(d, rev='HEAD'):
+    """작업 폴더의 rev(기본 HEAD)에 있는 파일 [(경로, blob 해시)] — git ls-tree 한 번."""
     # -z: 한글 등 ASCII 밖 파일 이름이 따옴표·8진수로 바뀌지 않게(그러면 글롭에 안 맞아 감시가 못 봄 — O-hq-16에서 찾음)
     r = git(['ls-tree', '-r', '-z', rev], cwd=d, timeout=120)
-    h = hashlib.sha1()
+    out = []
     for line in r.stdout.split('\0'):
-        if '\t' not in line:
-            continue
-        meta, path = line.split('\t', 1)
-        # 폴더 이름만 쓴 감시(예 'core/notify/out')는 그 아래 파일 전부 — 12/1 notify-relay·xcheck가 이 구멍으로 한 번도 안 돎(O-hq-12월2일준비 ⑩⑪)
-        if any(path == p or fnmatch.fnmatch(path, p) or path.startswith(p.rstrip('/') + '/') for p in paths) and not any(fnmatch.fnmatch(path, x) for x in exclude):
-            h.update((path + meta.split()[2]).encode())
+        if '\t' in line:
+            meta, path = line.split('\t', 1)
+            out.append((path, meta.split()[2]))
+    return out
+
+
+def tree_sig(d, paths, exclude=(), rev='HEAD', files=None):
+    """rev에서 paths(글롭)에 맞는 파일들의 blob 해시를 묶은 지문. files(tree_list 결과)를 주면 git을 다시 부르지 않는다."""
+    h = hashlib.sha1()
+    lit, pre = set(paths), tuple(p.rstrip('/') + '/' for p in paths)
+    glob_ = [re.compile(fnmatch.translate(p)).match for p in paths if any(c in p for c in '*?[')]   # 별표 없는 경로는 정규식을 안 돌림
+    # 폴더 이름만 쓴 감시(예 'core/notify/out')는 그 아래 파일 전부 — 12/1 notify-relay·xcheck가 이 구멍으로 한 번도 안 돎(O-hq-12월2일준비 ⑩⑪)
+    for path, blob in tree_list(d, rev) if files is None else files:
+        if (path in lit or path.startswith(pre) or any(g(path) for g in glob_)) and not any(fnmatch.fnmatch(path, x) for x in exclude):
+            h.update((path + blob).encode())
     return h.hexdigest()[:16]
 
 
 # ───────────────────────── 차례 판단 ─────────────────────────
 def watch_check(lane, job, js, heads):
     """감시하는 저장소·경로가 바뀌었으면 바뀐 경로 목록을, 처음이면 기록만."""
+    # 12/21 B 실행기: 허브 커밋이 바뀔 때마다 감시 120개가 저마다 ls-tree를, 장부·news-data 감시 30여 개가 저마다 fetch·reset을 되풀이해
+    # 차례 보기가 EVAL_SOFT(120초)를 넘고 시간당 처리량이 100~200건 → 30건으로 떨어졌다. 같은 커밋의 파일 목록은 heads 안에 한 번만 두고 나눠 쓴다.
+    trees, bad = heads.setdefault('_trees', {}), heads.setdefault('_bad', set())
     changed = []
     sigs = js.setdefault('watch', {})
     for w in job.get('watch', []):
@@ -727,17 +739,25 @@ def watch_check(lane, job, js, heads):
         if paths == ['**'] and not w.get('exclude'):
             sig = head
         elif hk == f'{HUB_REPO}@main' and not A.no_pull and os.path.isdir(root('hub', '.git')):
-            if not control_has(head):
+            if (hk, head) not in trees and not control_has(head):
                 continue   # 조종 사본이 아직 못 따라옴 — 상태 잠금 안에서는 당기지 않고 다음 차례에
             # 허브는 조종 사본으로 본다 — 작업용 사본의 잠금·fetch·reset이 필요 없어, 긴 작업이 허브를 쥐고 있어도 감시가 산다(12/19)
-            sig = tree_sig(root('hub'), paths, w.get('exclude', []), head)
+            if (hk, head) not in trees:
+                trees[(hk, head)] = tree_list(root('hub'), head)
+            sig = tree_sig(None, paths, w.get('exclude', []), files=trees[(hk, head)])
+        elif (hk, head) in trees:
+            sig = tree_sig(None, paths, w.get('exclude', []), files=trees[(hk, head)])
+        elif (hk, head) in bad:
+            continue   # 이번 차례에 이미 받기 실패·멈춤 — 감시마다 되풀이해 기다리지 않고 다음 차례에
         else:
             rl = take_locks(['repo-' + hk.replace('/', '_')])
             if rl is None:
                 continue  # 다른 자리의 작업이 그 저장소 폴더를 쓰는 중 — 다음 1분에 다시
+            bad.add((hk, head))   # 받기가 끝나면 지움(TickTimeout으로 끊겨도 남게 먼저 적음)
             try:
-                d = ensure_repo(lane, repo, branch, timeout=40)
-                sig = tree_sig(d, paths, w.get('exclude', []))
+                trees[(hk, head)] = tree_list(ensure_repo(lane, repo, branch, timeout=40))
+                bad.discard((hk, head))
+                sig = tree_sig(None, paths, w.get('exclude', []), files=trees[(hk, head)])
             finally:
                 drop_locks(rl)
         if old is None:
@@ -1813,6 +1833,7 @@ def tick(lane):
                 jdump(sched, root('state', 'sched.json'))
             finally:
                 sl.release()
+                heads.pop('_trees', None)   # 작업이 도는 동안 파일 목록을 메모리에 쥐고 있지 않게
             for a in asks:   # 잠금을 놓은 뒤에 — 못 올려도 HOME_ASK_S 뒤 서버가 그대로 돈다
                 try:
                     with time_limit(90, '집 PC 깨우기'):
