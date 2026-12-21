@@ -19,7 +19,7 @@ B. 쌓임 — 최근 WIN일
     석코노미 일요일 공개 · 성적 장부 score/daily.jsonl 'picks' 줄 · 판단 파일 주 1개 이상 · track.json 시리즈 덮어쓰기(이전 결과와 비교)
 
   python3 core/tools/depth_check.py --ledger <seoks-ledger> [--hub .] [--json core/ops/depth_check/latest.json] [--md core/ops/depth_check/latest.md] [--now ISO]
-끝 코드 0 = 빈 곳 없음, 1 = 있음. 공개 저장소 — 계좌·보유·비중은 읽지도 쓰지도 않는다(추천 포트 종목은 공개 picks.json과 같은 범위).
+끝 코드 0 = 빈 곳 없음, 1 = 있음. 고친 뒤에도 지난 기록 때문에 남는 빈 곳은 core/ops/depth_check/ack.json {key: 까닭}에 적으면 따로 보이고 끝 코드에서 빠진다. 공개 저장소 — 계좌·보유·비중은 읽지도 쓰지도 않는다(추천 포트 종목은 공개 picks.json과 같은 범위).
 """
 import argparse, datetime as dt, glob, json, math, os, re, sys
 
@@ -342,9 +342,14 @@ def md_of(res):
     L = [f"# 금융 연계 깊이 점검 {res['at'][5:16].replace('T', ' ')} KST — 빈 곳 {len(res['gaps'])}", '',
          f"- 기준: 최근 {DAYS}일 실적 {len(res['rows'])}건 · 쌓임 {WIN}일 · '숫자만' = 이름은 있고 콜 내용 낱말 {int(HIT_MIN*100)}% 미만", '']
     for area, title in (('depth', '## 깊이(실적 내용이 끝까지 가나)'), ('store', '## 쌓임(나중에 채점할 수 있나)')):
-        g = [x for x in res['gaps'] if x['area'] == area]
+        g = [x for x in res['gaps'] if x['area'] == area and not x.get('ack')]
         L.append(title)
         L += [f"- **{x['what']}**" + (f" (연속 {x['runs']}회)" if x.get('runs', 1) > 1 else '') + f" → {x['fix']}" for x in g] or ['- 빈 곳 없음']
+        L.append('')
+    ak = [x for x in res['gaps'] if x.get('ack')]
+    if ak:
+        L.append('## 알고 있음(고침 끝 — 지난 기록이라 창에서 빠질 때까지 남음, ack.json)')
+        L += [f"- {x['what']} — {x['ack']}" for x in ak]
         L.append('')
     L.append('## 회사별 길(브리프·석코노미 낱말 적중 / 대세 내용 줄 / 협의체)')
     for r in res['rows']:
@@ -373,8 +378,11 @@ def main():
     depth(a.hub, a.ledger, now, out, rows)
     track = stack(a.hub, a.ledger, now, out, prev or {})
     pr = {g['key']: g.get('runs', 1) for g in (prev or {}).get('gaps') or []}
+    ack = jl(os.path.join(a.hub, 'core/ops/depth_check/ack.json'), {}) or {}
     for g in out:
         g['runs'] = pr.get(g['key'], 0) + 1
+        if g['key'] in ack:
+            g['ack'] = ack[g['key']]
     res = {'v': 1, 'at': now.astimezone(KST).isoformat(timespec='minutes'), 'gaps': out, 'rows': rows, 'track': track}
     md = md_of(res)
     for p, s in ((a.json, json.dumps(res, ensure_ascii=False, indent=1)), (a.md, md)):
@@ -382,7 +390,7 @@ def main():
             os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
             open(p, 'w', encoding='utf-8').write(s)
     print(md)
-    sys.exit(1 if out else 0)
+    sys.exit(1 if any(not g.get('ack') for g in out) else 0)
 
 
 if __name__ == '__main__':
