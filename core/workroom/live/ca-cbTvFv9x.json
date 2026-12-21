@@ -1,12 +1,12 @@
 {
- "state": "work",
- "at": "2026-12-22T05:43:06+09:00",
- "ttl_h": 2,
- "task": "오퍼스 5.6 전체 개선 — 계정 B에 맡기기",
+ "state": "rest",
+ "at": "2026-12-22T05:44:22+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 오퍼스 5.6 전체 개선 일감을 계정 B에 넘김",
+ "kind": "rest",
  "who": "ca",
  "sid": "cbTvFv9x",
- "step": "start",
+ "step": "done",
  "project": "통합 전략팀",
- "kind": "write",
  "model": "claude-opus-5-6"
 }
