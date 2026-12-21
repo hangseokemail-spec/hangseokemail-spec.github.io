@@ -200,3 +200,4 @@
 {"rel": "core/b/inbox/20261221-1737-A한도-duet-share.md", "at": "2026-12-21T17:46:31+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261221-1741-A한도-vooy-send.md", "at": "2026-12-21T17:46:31+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261221-1757-b-결과.md", "at": "2026-12-21T18:05:36+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/b/inbox/20261221-1841-wealth-질문-20261221-1841-chat.md", "at": "2026-12-21T18:46:35+09:00", "app": "b", "status": "fired", "http": 200}
