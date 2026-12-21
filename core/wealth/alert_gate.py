@@ -7,7 +7,7 @@
 (원래 문구는 장부 줄의 held 칸에 남김 — 사람이 볼 수 있게).
 
 문은 두 곳: ① trigger_watch.py가 알림 줄을 쓸 때 ② push.py가 보내기 직전 — 트리거를 그 자리에서 다시 재고, 코드가 혼자 낸 바닥·꼭지·종목 신호도
-중립 글로 바꾼다(협의체 판단·답은 그대로). 중립 글은 정해 둔 글로 새로 만든다.
+중립 글로 바꾼다(협의체 판단·답·추천·대세는 문이 닫혀 있는 동안 '새 판단이 나왔어요 — 앱에서 확인'만). 중립 글은 정해 둔 글로 새로 만든다.
 스위치 core/wealth/alert_gate.json {"open": false} — 파일이 없거나 못 읽으면 닫힘. 시험은 환경 변수 WEALTH_GATE_FILE로 다른 파일을 봄.
 """
 import json, os, re, sys
@@ -46,10 +46,11 @@ def passed(rec, now=None, live=None):
     트리거: 문이 열려 있고, 보내는 순간 장부의 바로 그 트리거를 다시 재서(live(ids) → {id: (상태, 울림 번호, 확인 결과)}) 모두 '발동'이고 True일 때만.
     알림 줄에 적힌 verified·nothing·gate 표시는 믿지 않는다(손으로 적을 수 있음 — 아스트라 12/22)."""
     k = rec.get('kind')
-    if k in COUNCIL:
-        return True
+    if k in COUNCIL:   # 문이 닫혀 있는 동안은 협의체 글도 내용 없이 '앱에서 확인'만(12/22 석스님 "이거 실수 나면 절대로 안되")
+        return is_open()
     if k in SAFE:
-        return not _ACT.search(' '.join(str(rec.get(x) or '') for x in ('title', 'push', 'tg')))
+        s = ' '.join(str(rec.get(x) or '') for x in ('title', 'push', 'tg'))
+        return not _ACT.search(s) and (is_open() or not _ANY.search(s))
     if k != 'trigger' or rec.get('note') or rec.get('gate') or not is_open() or live is None:
         return False
     try:
@@ -77,13 +78,16 @@ NOTES = {   # 정해 둔 글만 — 알림 줄의 글을 옮겨 적지 않는다
     'hold': (f'다시 확인하는 중 — {WAIT_WORDS}', '{n}: 앞서 알린 할 일의 조건을 지금은 확인할 수 없습니다. 아직 안 하셨으면 하지 마세요. 확인되면 다시 알려 드립니다.'),
     'cool': ('조건이 풀렸습니다 — 아직 안 하셨으면 하지 마세요', '{n}: 앞서 알린 할 일의 조건이 풀렸습니다. 아직 안 하셨으면 하지 마세요. 이미 하셨으면 되돌리지 말고 다음 판단을 기다리세요.'),
     'clash': ('신호가 서로 엇갈립니다 — 지금은 아무것도 하지 마세요', '같은 원인으로 서로 반대되는 신호가 함께 나와 둘 다 멈췄습니다. 협의체가 한 방향으로 정한 뒤 알려 드립니다. ' + WAIT_WORDS + '.'),
+    'council': ('새 판단이 나왔어요', '앱에서 확인해 주세요.'),
+    'answer': ('답이 왔어요', '앱에서 확인해 주세요.'),
+    'news': ('새 소식이 있어요', '앱에서 확인해 주세요.'),
     'market': (f'시장 신호가 켜졌습니다 — {WAIT_WORDS}', '시장이나 종목의 흐름이 바뀌는 신호가 켜졌습니다. 협의체 판단이 아직 아니니 이것만 보고 움직이지 마세요.'),
 }
 
 
 def neutral(rec):
     """매수·매도 문구를 뺀 새 줄 — 정해 둔 글로만 만든다. 원래 문구는 held에(장부에만)."""
-    note = rec.get('note') if rec.get('note') in NOTES else 'need' if rec.get('kind') == 'trigger' else 'market'
+    note = rec.get('note') if rec.get('note') in NOTES else {'trigger': 'need', 'qa': 'answer', **dict.fromkeys(('judgment', 'pick', 'stance'), 'council'), **dict.fromkeys(SAFE, 'news')}.get(rec.get('kind'), 'market')
     title, say = NOTES[note]
     say = say.format(n=_name(rec))
     why = [w for w in rec.get('left') or [] if not _ACT.search(str(w)) and not _ANY.search(str(w))] if note in ('need', 'hold') else []

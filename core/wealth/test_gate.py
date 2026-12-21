@@ -59,7 +59,12 @@ def main():
     ids = {a.get('id'): a for a in D}
     ok('again' not in ids and 'raw-need' in ids and 'qa1' in ids, '다시 알림은 빠지고 다른 알림은 그대로')
     ok(clean(PU.tg_text([ids['raw-need']])) and clean(json.dumps(PU.payload_of(ids['raw-need']), ensure_ascii=False)) and not ids['raw-need']['loud'], '텔레그램·앱 푸시 본문에 매수·매도 문구 없음')
-    ok(ids['qa1']['push'] == '답이 왔어요', '답 알림은 바뀌지 않음')
+    ok('앱에서 확인' in ids['qa1']['push'], '답은 왔다는 것만')
+    W = ('AAA', '사자', '팔', '줄이', '매수', '매도', '절반', '정리', '담')
+    for k in ('judgment', 'pick', 'stance', 'qa', 'port', 'system', 'cal', 'earn', 'turn', 'stock', 'top', 'bottom', 'near', 'vote', 'pledge', '모르는것', None):
+        g = AG.guard({'id': 'z', 'kind': k, 'name': 'AAA', 'title': 'AAA 절반 매도', 'push': 'AAA 정리하고 BBB 담자', 'tg': 'AAA 줄이자', 'loud': True, 'left': ['AAA 매도']}, T0)
+        s = (PU.tg_text([g], True) + json.dumps(PU.payload_of(g), ensure_ascii=False) + PU.said_of(g)).replace('사고팔지 마세요', '')
+        ok(not any(w in s for w in W) and not g['loud'], f'닫힌 문: {k} 글에 종목·매수·매도 말 없음 ({s})')
     sent = []
     json.dump({'tg_again': [{'at': B.stamp(T0), 'text': '줄이자 AAA'}]}, open(os.path.join(L, 'wealth', 'turn', 'push_state.json') if os.path.isdir(os.path.join(L, 'wealth', 'turn')) else (os.makedirs(os.path.join(L, 'wealth', 'turn')) or os.path.join(L, 'wealth', 'turn', 'push_state.json')), 'w'))
     PU.send(L, tmp, tg=lambda s: sent.append(s) or 'ok', t=T0)
