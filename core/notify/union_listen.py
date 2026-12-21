@@ -382,6 +382,22 @@ def tg_text(pend, metas):
     return '\n'.join(lines)[:60000]
 
 
+def fire_bare(D, rid, tok, timeout=30):
+    req = urllib.request.Request(D.API.format(rid=rid), data=b'{}', method='POST', headers={
+        'Authorization': 'Bearer ' + tok, 'anthropic-version': D.API_VERSION, 'anthropic-beta': D.BETA,
+        'Content-Type': 'application/json', 'User-Agent': 'seoks-union-listen/1'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode('utf-8') or '{}')
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read().decode('utf-8') or '{}')
+        except ValueError:
+            return e.code, {}
+    except Exception as e:  # noqa: BLE001
+        return 0, {'error': type(e).__name__}
+
+
 def fire_tg(a, st, pend, D, t):
     """통합 전략팀 창구 깨우기. 'fired'·'gap'·'capped' 또는 None(길 없음·실패 → 수신기로)."""
     rid, tname = tg_route(a.hub)
@@ -400,10 +416,12 @@ def fire_tg(a, st, pend, D, t):
     code, d = 0, {}
     for wait in (0, 5, 15):
         time.sleep(wait)
-        code, d = D.fire(rid, tok, tg_text(pend, st['metas']))
+        code, d = fire_bare(D, rid, tok)   # 새 스레드로 여는 루틴은 덧붙인 말을 받지 않음(400) — 창구가 처리 줄 없는 텔레그램 지시서를 스스로 찾음
         if code and code < 500:
             break
     st['tg'] = code
+    if not (200 <= code < 300):
+        st['tg_err'] = relay().mask(json.dumps(d, ensure_ascii=False))[:200]
     if 200 <= code < 300:
         st['tg_fired'] = (st.get('tg_fired', []) + [t.isoformat(timespec='seconds')])[-80:]
         st['last_session'] = d.get('claude_code_session_url') or d.get('claude_code_session_id') or ''
@@ -585,7 +603,9 @@ def cmd_run(a):
     how = try_fire(a, st, new_rels, metas)
     status['fire'] = how
     if st.get('tg') is not None:
-        status['tg'] = st['tg']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
+        status['tg'] = st['tg']
+        if st.get('tg_err') and st['tg'] not in (200, 201, 'no-token', 'no-route'):
+            status['tg_err'] = st['tg_err']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
         acks = []
         for key, cid, ttl, tag, ms in groups:
