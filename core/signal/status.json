@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T13:58:35+09:00",
+ "updated": "2026-12-21T14:11:17+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-1440-api-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T14:37:13+09:00"
-  },
   "core/b/inbox/20261220-1437-A한도-duet-share.md": {
    "app": "b",
    "status": "fired",
@@ -462,6 +457,12 @@
    "app": "gyeol",
    "status": "mailbox",
    "at": "2026-12-21T13:58:35+09:00"
+  },
+  "core/b/inbox/20261221-1403-A한도-duet-check.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-21T14:11:17+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7v9R8wY5eGuzQdtaZ"
   }
  }
 }
