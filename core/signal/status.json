@@ -1,6 +1,6 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T19:01:25+09:00",
+ "updated": "2026-12-21T19:03:28+09:00",
  "letters": {
   "core/signal/hq/inbox/20261220-2008-b-결과.md": {
    "app": "hq",
@@ -453,19 +453,18 @@
    "status": "next-regular",
    "at": "2026-12-21T18:59:10+09:00"
   },
-  "core/b/inbox/20261221-1857-wealth-질문-20261221-1857-chat.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-21T18:59:10+09:00",
-   "not_before": "2026-12-21T19:02:10+09:00",
-   "note": "수신기 3분 간격"
-  },
   "core/signal/hq/inbox/20261221-1913-b-결과.md": {
    "app": "hq",
    "status": "deferred",
    "at": "2026-12-21T19:01:25+09:00",
    "not_before": "2026-12-21T19:04:10+09:00",
    "note": "5분 간격"
+  },
+  "core/b/inbox/20261221-1857-wealth-질문-20261221-1857-chat.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-21T19:03:28+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
   }
  }
 }
