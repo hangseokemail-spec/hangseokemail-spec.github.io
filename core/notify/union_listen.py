@@ -102,7 +102,7 @@ async def fetch(a, st, chat_id, limit=40):
     tg_common.SESSION_PATH = os.path.join(a.nd, 'config', 'tg_session.enc')
     from telethon import TelegramClient, utils
     from telethon.sessions import StringSession
-    from telethon.tl.types import InputPeerChannel, InputPeerChat
+    from telethon.tl.types import InputPeerChannel, InputPeerChat, InputPeerUser, User
     api_id, api_hash = tg_common.api_credentials()
     client = TelegramClient(StringSession(tg_common.load_session()), api_id, api_hash)
     await client.connect()
@@ -114,13 +114,18 @@ async def fetch(a, st, chat_id, limit=40):
         pe = st.get('peer') or {}
         if pe.get('kind') == 'channel' and str(pe.get('chat_id')) == str(chat_id):
             peer = InputPeerChannel(int(pe['id']), int(pe['hash']))
+        elif pe.get('kind') == 'user' and str(pe.get('chat_id')) == str(chat_id):
+            peer = InputPeerUser(int(pe['id']), int(pe['hash']))
         elif pe.get('kind') == 'chat' and str(pe.get('chat_id')) == str(chat_id):
             peer = InputPeerChat(int(pe['id']))
         if peer is None:
             async for d in client.iter_dialogs(limit=400):
                 if str(utils.get_peer_id(d.entity)) == str(chat_id):
                     e = d.entity
-                    if getattr(e, 'access_hash', None) is not None:
+                    if isinstance(e, User):   # 봇과의 1:1 대화방(예: 석스 전략실 봇)
+                        st['peer'] = {'chat_id': str(chat_id), 'kind': 'user', 'id': str(e.id), 'hash': str(e.access_hash), 'bot': bool(e.bot)}
+                        peer = InputPeerUser(e.id, e.access_hash)
+                    elif getattr(e, 'access_hash', None) is not None:
                         st['peer'] = {'chat_id': str(chat_id), 'kind': 'channel', 'id': str(e.id), 'hash': str(e.access_hash),
                                       'broadcast': bool(getattr(e, 'broadcast', False))}
                         peer = InputPeerChannel(e.id, e.access_hash)
@@ -579,6 +584,8 @@ def cmd_run(a):
             push(a.ledger, ['dispatch/hq'], f'텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
     how = try_fire(a, st, new_rels, metas)
     status['fire'] = how
+    if st.get('tg') is not None:
+        status['tg'] = st['tg']   # 창구 길: no-token(서버 SIG_TOKEN_tg 없음)·no-route·HTTP 코드
     if groups and not a.dry:
         acks = []
         for key, cid, ttl, tag, ms in groups:
