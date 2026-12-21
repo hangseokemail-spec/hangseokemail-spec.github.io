@@ -6220,6 +6220,10 @@
   {
    "name": "etf-board",
    "lane": "signal",
+   "after": [
+    "etf-us-changes:changed"
+   ],
+   "after_why": "12/21 금융 프로젝트(메모리·ETF 원천 빈칸): 07:45 us_changes(느린 줄, 11분)가 08:00 판보다 늦게 끝나는 날에도 RISE·HANARO 채운 보유가 판에 들어가게 — 원장에 새로 쓴 때만 따라 돎(20초)",
    "repo": "hangseokemail-spec.github.io",
    "checkouts": [
     {

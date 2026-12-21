@@ -11,6 +11,9 @@
 """
 import argparse, datetime as dt, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import home_days   # 12/21: us_changes는 집 파일의 days 칸만 읽음
+
 KST = dt.timezone(dt.timedelta(hours=9))
 CODES = {'0176E0': 'RISE', '495940': 'RISE', '461340': 'HANARO', '0219Z0': 'HANARO'}
 
@@ -55,7 +58,8 @@ def main():
     today = dt.datetime.strptime(a.day, '%Y%m%d').date() if a.day else dt.datetime.now(KST).date()
     src = os.path.join(a.hub, 'core', 'agents', 'gemchat', 'out', f'{today:%Y%m%d}-ETF빈칸.md')
     if not os.path.exists(src):
-        print(json.dumps({'ok': True, 'skip': '제미나이 결과 아직 없음', 'want': os.path.basename(src)}, ensure_ascii=False))
+        fixed = home_days.fix_dir(a.ledger, a.dry)
+        print(json.dumps({'ok': True, 'skip': '제미나이 결과 아직 없음', 'want': os.path.basename(src), 'days_added': fixed}, ensure_ascii=False))
         return 0
     want = prev_kr_day(today, a.hub)
     data = parse(open(src, encoding='utf-8').read())
@@ -92,12 +96,14 @@ def main():
         names = {str(r['isin']).strip(): str(r.get('name') or '').strip() for r in rows}
         rr = [[str(r['isin']).strip(), num(r.get('qty')), num(r.get('weight')), num(r.get('amount'))] for r in rows]
         doc = by_house.setdefault(f, have or {'house': house, 'source': '운용사 홈페이지(제미나이 작업, etf-gem-fill)', 'date': f'{bdd:%Y%m%d}', 'etfs': {}})
-        doc.setdefault('etfs', {})[code] = {'names': names, 'rows': rr, 'via': 'gemini', 'source_url': e.get('source_url') or ''}
+        doc.setdefault('etfs', {})[code] = {'names': names, 'rows': rr, 'days': {f'{bdd:%Y%m%d}': rr}, 'via': 'gemini', 'source_url': e.get('source_url') or ''}
         rep[code] = f'씀 {len(rr)}줄 {bd}'
     if not a.dry:
         for f, doc in by_house.items():
             json.dump(doc, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(json.dumps({'ok': True, 'want': want.isoformat(), 'etfs': rep, 'files': [os.path.basename(f) for f in by_house]}, ensure_ascii=False))
+    # 12/21: 컴퓨터·중계가 쓴 집 파일에도 us_changes가 읽는 days 칸을 붙인다(07:45 us_changes 앞)
+    fixed = home_days.fix_dir(a.ledger, a.dry)
+    print(json.dumps({'ok': True, 'want': want.isoformat(), 'etfs': rep, 'files': [os.path.basename(f) for f in by_house], 'days_added': fixed}, ensure_ascii=False))
     return 0
 
 

@@ -10,6 +10,9 @@ RISE 예약(석스님 컴퓨터, 월~토 08:10·19:10)은 원장에 쓸 길이 �
 """
 import argparse, json, os, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import home_days   # 12/21: us_changes가 읽는 days 칸(rows만 있으면 집 파일을 못 읽음)
+
 FOLDER = 'AI/원장 보관/ETF-RISE-중계'
 
 
@@ -47,6 +50,7 @@ def main():
     wrote = 0
     for dt, (n, d) in sorted(days.items()):
         d = {**d, 'relay': f'드라이브 {FOLDER}/{n}'}
+        home_days.add_days(d, f'RISE-{dt}.json')
         p = os.path.join(out_dir, f'RISE-{dt}.json')
         new = json.dumps(d, ensure_ascii=False, indent=1) + '\n'
         try:
@@ -58,7 +62,8 @@ def main():
         if not a.dry:
             open(p, 'w', encoding='utf-8').write(new)
         wrote += 1
-    print(f'중계 파일 {len(names)}개 · 날짜 {len(days)}일 · 원장에 새로 쓴 것 {wrote}장')
+    fixed = home_days.fix_dir(a.ledger, a.dry)   # 컴퓨터가 원장에 바로 쓴 파일도(20:10 us_changes 앞)
+    print(f'중계 파일 {len(names)}개 · 날짜 {len(days)}일 · 원장에 새로 쓴 것 {wrote}장 · days 칸 붙임 {len(fixed)}장')
 
 
 if __name__ == '__main__':
