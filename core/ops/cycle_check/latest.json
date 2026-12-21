@@ -1,93 +1,69 @@
 {
- "at": "2026-12-21T15:48+09:00",
+ "at": "2026-12-21T19:49+09:00",
  "ports_slot": "12-19 08:05",
- "runner_log_upto": "12-21 15:42",
+ "runner_log_upto": "12-21 19:22",
  "council_week": "2026-W51",
- "n": 14,
+ "n": 10,
  "gaps": [
   {
-   "key": "fresh:wealth/cal.json",
-   "what": "wealth/cal.json 늦음 (32 · 30)",
-   "fix": "만드는 작업 wealth-perf(매일 07:50) 다시 돌림",
-   "runs": 1
-  },
-  {
-   "key": "fresh:wealth/model/summary.json",
-   "what": "wealth/model/summary.json 늦음 (32 · 30)",
-   "fix": "만드는 작업 wealth-perf(매일 07:50) 다시 돌림",
-   "runs": 1
+   "key": "slot:top100-earn-watch",
+   "what": "top100-earn-watch 놓침 2·실패 0 (마지막 12-21 09:05)",
+   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
+   "runs": 17
   },
   {
    "key": "slot:flow-check",
    "what": "flow-check 놓침 1·실패 0 (마지막 12-20 09:47)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 16
+   "runs": 17
   },
   {
-   "key": "slot:seoks-flow-sync",
-   "what": "seoks-flow-sync 놓침 1·실패 0 (마지막 12-19 18:40)",
+   "key": "slot:core-fresh",
+   "what": "core-fresh 놓침 1·실패 0 (마지막 12-20 08:40)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 16
+   "runs": 1
   },
   {
    "key": "slot:flow-late",
    "what": "flow-late 놓침 1·실패 0 (마지막 12-20 23:20)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 5
-  },
-  {
-   "key": "slot:top100-earn-watch",
-   "what": "top100-earn-watch 놓침 1·실패 0 (마지막 12-21 07:50)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 16
-  },
-  {
-   "key": "slot:radar-call-chase",
-   "what": "radar-call-chase 놓침 1·실패 0 (마지막 12-19 15:45 · 기록에 한 번도 없음)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 2
+   "runs": 6
   },
   {
    "key": "slot:research-hub",
    "what": "research-hub 놓침 1·실패 0 (마지막 12-20 08:50)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 15
+   "runs": 16
   },
   {
    "key": "slot:wealth-fresh",
    "what": "wealth-fresh 놓침 1·실패 0 (마지막 12-20 09:20)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 16
-  },
-  {
-   "key": "slot:wealth-perf",
-   "what": "wealth-perf 놓침 1·실패 0 (마지막 12-21 07:50)",
-   "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 3
+   "runs": 17
   },
   {
    "key": "slot:radar-api-card",
    "what": "radar-api-card 놓침 1·실패 0 (마지막 12-20 10:10)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 16
+   "runs": 17
   },
   {
    "key": "slot:report-lens",
    "what": "report-lens 놓침 0·실패 1 (마지막 12-21 00:10)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 5
+   "runs": 6
   },
   {
    "key": "slot:seokonomy-earn-drift",
    "what": "seokonomy-earn-drift 놓침 1·실패 0 (마지막 12-20 04:50 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 14
+   "runs": 15
   },
   {
    "key": "slot:seokonomy-refs",
    "what": "seokonomy-refs 놓침 1·실패 0 (마지막 12-20 06:44 · 기록에 한 번도 없음)",
    "fix": "실행기 state·jobs.json 칸 확인, 끈 것이면 off와 까닭",
-   "runs": 14
+   "runs": 15
   }
  ]
 }
