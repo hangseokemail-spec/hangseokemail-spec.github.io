@@ -16920,9 +16920,7 @@
    ],
    "cmd": [
     "python3 core/criteria/engine/test_judge.py > /dev/null",
-    "python3 core/criteria/engine/judge.py",
-    "python3 core/criteria/shadow/shadow.py arm",
-    "python3 core/criteria/shadow/shadow.py score"
+    "python3 core/criteria/engine/judge.py"
    ],
    "timeout_min": 8,
    "priority": 5,
@@ -16931,16 +16929,41 @@
    "commit": {
     "paths": [
      "core/criteria/state.json",
-     "core/notify/out",
+     "core/notify/out"
+    ],
+    "message": "기준판 판정 {kst_date} {kst_hm}(서버 criteria-judge)"
+   },
+   "where": "server",
+   "where_why": "허브 stock/data/px 종가만(원천 호출 0) — 06:05 칸은 자료가 아직 전날이면 같은 판이라 아무것도 안 씀, stock-data(06:40)가 시세를 올리면 바로 이어 돎",
+   "note": "12/20 B 실행기 — 기준판 첫 판 앱 반영 ①②③(일감 20261220-0945). judge.py가 current.json 실행 명세대로 판정 → core/criteria/state.json, 판이 바뀐 날만 core/notify/out/<시각>-기준판-주문표.md(notify-relay가 텔레그램). 경계 사례 시험이 실패하면 판정하지 않음(첫 명령). 06:55 칸은 예비(daily 아님 — 같은 판이면 파일 안 바뀜). 서머타임(3월 둘째 일요일~11월 첫 일요일)에도 stock-data 뒤에 이어 돌아 따로 시각을 바꾸지 않음 · 12/21 포트 v2(석스님 A안 — 지시문 4): judge.py가 그 주 마지막 거래일 종가에만 주문표. 그림자 채점은 criteria-shadow로 떼어 냄(12/21 18:15 8분 시간 초과 — 판정이 채점에 막히지 않게)"
+  },
+  {
+   "name": "criteria-shadow",
+   "lane": "main",
+   "repo": "hangseokemail-spec.github.io",
+   "after": [
+    "criteria-judge"
+   ],
+   "cmd": [
+    "python3 core/criteria/shadow/shadow.py arm",
+    "python3 core/criteria/shadow/shadow.py score"
+   ],
+   "timeout_min": 15,
+   "priority": 6,
+   "mem_mb": 150,
+   "mem_src": "추정(numpy 141종목)",
+   "commit": {
+    "paths": [
      "core/criteria/shadow/ledger",
      "core/criteria/shadow/scores.jsonl",
      "core/criteria/shadow/curve.json"
     ],
-    "message": "기준판 판정·그림자 장부 {kst_date} {kst_hm}(서버 criteria-judge)"
+    "message": "기준판 그림자 장부 {kst_date} {kst_hm}(서버 criteria-shadow)"
    },
    "where": "server",
-   "where_why": "허브 stock/data/px 종가만(원천 호출 0) — 06:05 칸은 자료가 아직 전날이면 같은 판이라 아무것도 안 씀, stock-data(06:40)가 시세를 올리면 바로 이어 돎",
-   "note": "12/20 B 실행기 — 기준판 첫 판 앱 반영 ①②③(일감 20261220-0945). judge.py가 current.json 실행 명세대로 판정 → core/criteria/state.json, 판이 바뀐 날만 core/notify/out/<시각>-기준판-주문표.md(notify-relay가 텔레그램). 경계 사례 시험이 실패하면 판정하지 않음(첫 명령). 06:55 칸은 예비(daily 아님 — 같은 판이면 파일 안 바뀜). 서머타임(3월 둘째 일요일~11월 첫 일요일)에도 stock-data 뒤에 이어 돌아 따로 시각을 바꾸지 않음"
+   "where_why": "허브 stock/data/px만(원천 호출 0)",
+   "need_1201": "아니오",
+   "note": "12/21 금융 프로젝트(포트 v2 스레드) — criteria-judge에서 떼어 냄. criteria-judge가 돈 뒤 이어 돎(옛과 같은 순서), 시간 초과가 판정을 막지 않게"
   },
   {
    "name": "criteria-ledger",
