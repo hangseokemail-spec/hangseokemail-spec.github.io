@@ -1,38 +1,42 @@
 {
- "made": "2026-12-20T23:33+09:00",
+ "made": "2026-12-22T02:08+09:00",
  "mode": "fill",
  "ok": true,
- "list": "오늘 이미 받음",
- "calls": 0,
- "token": {},
- "minutes": 5.8,
+ "list": "코스피 934 · 코스닥 1839",
+ "calls": 1,
+ "token": {
+  "ok": true,
+  "cached": true,
+  "exp": "2026-12-22T17:22:25+09:00"
+ },
+ "minutes": 5.7,
  "universe": {
-  "live": 2772,
-  "ready": 2772,
+  "live": 2773,
+  "ready": 2773,
   "delisted": 4,
-  "common": 2661,
+  "common": 2662,
   "pref": 111
  },
  "stats": {
   "daily": 0,
   "daily_new": 0,
   "adjusted": 0,
-  "filled": 0,
-  "fill_rows": 0,
-  "pages": 0,
+  "filled": 1,
+  "fill_rows": 1,
+  "pages": 1,
   "fails": 0,
   "skipped_time": 0
  },
  "fails": [],
  "fill_eta": null,
- "rows_per_page": null,
+ "rows_per_page": 1.0,
  "shadow": {
   "today": {
-   "day": "2026-12-20",
-   "n": 841,
-   "match": 517,
-   "rate": 0.6147,
-   "diff_n": 324,
+   "day": "2026-12-22",
+   "n": 846,
+   "match": 519,
+   "rate": 0.6135,
+   "diff_n": 327,
    "top": [
     {
      "k": "377300",
@@ -106,10 +110,10 @@
     }
    ]
   },
-  "days": 18,
-  "rate_7d": 0.5871,
+  "days": 19,
+  "rate_7d": 0.5924,
   "tol_pct": 0.5,
   "mode": "shadow(일치율 부족)"
  },
- "publish": "바뀐 것 없음"
+ "publish": "올림 d6972f7c"
 }
