@@ -1,22 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T20:22:20+09:00",
+ "updated": "2026-12-21T20:24:50+09:00",
  "letters": {
-  "core/signal/bioinfo/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "bioinfo",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/blockpang/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "blockpang",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/bridge/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "bridge",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
   "core/signal/brief-chart/inbox/20261221-2020-a-takeover-새구조-공지.md": {
    "app": "brief-chart",
    "status": "next-regular",
@@ -401,6 +386,21 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-21T20:22:20+09:00"
+  },
+  "core/signal/finance/inbox/20261221-2015-hq-넘김-자산관리사문구.md": {
+   "app": "finance",
+   "status": "next-regular",
+   "at": "2026-12-21T20:24:50+09:00"
+  },
+  "core/signal/finance/inbox/20261221-2025-hq-넘김-재료늦음·레이더·ETF.md": {
+   "app": "finance",
+   "status": "next-regular",
+   "at": "2026-12-21T20:24:50+09:00"
+  },
+  "core/signal/finance/inbox/20261221-2030-hq-넘김-진행중금융주문.md": {
+   "app": "finance",
+   "status": "next-regular",
+   "at": "2026-12-21T20:24:50+09:00"
   }
  }
 }
