@@ -198,7 +198,9 @@ def evaluate(flow, date, nd, ledger_dir, lc):
             if all((got[d] or 0) == 0 for d in days[:need] if d in known):
                 flags.append({'src': src['id'], 'kind': '수집멈춤', 'why': f'최근 {need}일 모음 0 — 수집 작업({c.get("job")}) 확인'})
         recent2 = sum((got.get(d) or 0) for d in days[:2])
-        if src.get('card') and (src.get('expect_cards_per_day') or 0) > 0 and recent2 >= 3 and sum(ncard[d] for d in days[:2]) == 0 and ledger_dir:
+        # 12/21 B 대행: 브리프 소화는 화~토만(일·월 발행 없음) — 최근 2일이 둘 다 일·월이면 카드 0이 정상
+        digest_day = any(dt.date.fromisoformat(d).weekday() in (1, 2, 3, 4, 5) for d in days[:2])
+        if digest_day and src.get('card') and (src.get('expect_cards_per_day') or 0) > 0 and recent2 >= 3 and sum(ncard[d] for d in days[:2]) == 0 and ledger_dir:
             flags.append({'src': src['id'], 'kind': '소화누락', 'why': f'최근 2일 {recent2}건 모았는데 카드 0 — {src["card"].get("where")}'})
         if src.get('card') and sum(ncard.values()) >= 5 and sum(nused.values()) == 0:
             flags.append({'src': src['id'], 'kind': '미사용', 'why': f'7일 카드 {sum(ncard.values())}장 중 지면 0 — 쓰는 곳 {src.get("use")}'})
@@ -290,6 +292,13 @@ def selftest():
     assert ('kind:mystery', '흐름표밖') in kinds, flags
     assert rows[-1].get('off'), rows[-1]
     assert rows[0]['got'][date] == 25 and rows[1]['got'][date] == 5
+    # 일·월(브리프 소화 없음)만 남은 창이면 소화누락 깃발 없음 — 12/21 월 거짓 깃발 4건
+    mon = '2026-12-21'
+    for d in days_back(mon, 3):
+        os.makedirs(os.path.join(nd, 'data', 'raw', d), exist_ok=True)
+        json.dump({'chats': [{'title': '루팡', 'messages': [{}] * 5}]}, open(os.path.join(nd, 'data', 'raw', d, 'telegram.json'), 'w'))
+    _, mflags = evaluate(flow, mon, nd, ld, {})
+    assert not [f for f in mflags if f['kind'] == '소화누락'], mflags
     print('flow selftest 통과 —', sorted(kinds))
     return 0
 
