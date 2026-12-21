@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""시장 국면 판정 엔진 — S&P 500이 지금 추세 상승 / 추세 하락 / 데드캣 반등 / 변곡점 중 어디인가.
+
+표준 라이브러리만 쓴다. 원천을 직접 부르지 않고 공동 데이터 풀만 읽는다.
+  python3 core/regime/engine.py run --hub .            # 풀을 읽어 core/regime/verdict.json 을 쓴다(서버)
+  python3 core/regime/engine.py signal --hub .         # 통합 PB·텔레그램이 부르는 자리(pb.signal/1 JSON 하나)
+  python3 core/regime/engine.py show --hub .           # 한마디와 근거만
+  python3 core/regime/engine.py run --csv <폴더> --out <폴더>   # 시험용: SPX.csv HYG.csv IEF.csv T10Y3M.csv ICSA.csv
+
+판정 순서(README.md 에 풀이)
+  1. 단계: 고점에서 종가 -10% → 하락 국면. 저점에서 +5% → 반등. 옛 고점을 되찾거나(또는 저점 +20%이면서 200일선 위) → 상승 국면.
+  2. 자리: 반등 중이면 '저점까지의 거리'와 '회복선까지의 거리'의 비로 저점이 먼저 깨질 확률을 낸다(배운 숫자 없음).
+  3. 날씨: 경보 4개(200일선·신용·고용·금리차)를 센다. 0~1개면 확률을 낮추고 3개 이상이면 높인다.
+  4. 이름: 35% 이하 바닥, 65% 이상 데드캣, 그 사이는 판단 보류.
+  5. 태도: 이름과 경보 수를 겹쳐 과거 석 달 뒤 실제로 어땠는지로 정한다(stance, 숫자는 validate.py가 track.json에 씀).
+"""
+import argparse, contextlib, csv, datetime as dt, json, math, os, sys
+
+VERSION = '1.2'
+DROP, REC, ARM, DISARM = 0.10, 0.20, 0.05, 0.025
+SHIFT = (-0.4, 0.0, 0.4)          # 경보 0~1개 / 2개 / 3~4개
+CALL_LO, CALL_HI = 0.35, 0.65     # 이 밖에서만 이름을 붙인다
+TOP_LINE = 0.50                   # 상승 국면에서 '고점 경계'로 바꾸는 선
+CRED_PCT, JOBS_PCT = 3.0, 12.0
+KST = dt.timezone(dt.timedelta(hours=9))
+MAX_AGE = {'SPX': 5, 'HYG': 5, 'IEF': 5, 'T10Y3M': 8, 'ICSA': 17}   # 이 날수(달력)를 넘기면 낡은 자료
+
+LABEL = {'up': '추세 상승', 'top': '변곡점 · 꺾일 위험', 'down': '추세 하락', 'deadcat': '데드캣 반등',
+         'bottom': '변곡점 · 바닥', 'hold': '반등 중 · 판단 보류'}
+
+
+# ───────── 계산(순수 함수) ─────────
+def sma(v, n):
+    out, s = [None] * len(v), 0.0
+    for i, x in enumerate(v):
+        s += x
+        if i >= n:
+            s -= v[i - n]
+        if i >= n - 1:
+            out[i] = s / n
+    return out
+
+
+def machine(px, ma, DROP=DROP, REC=REC, ARM=ARM, DISARM=DISARM):
+    """그날까지의 종가만으로 국면을 매긴다. 날마다 (mode, peak, trough, peak_i, trough_i, armed)."""
+    P, Pi, T, Ti, m, a, out = px[0], 0, None, 0, 0, False, []
+    for i, x in enumerate(px):
+        if m == 0:
+            if x >= P:
+                P, Pi = x, i
+            if x <= P * (1 - DROP):
+                m, T, Ti, a = 1, x, i, False
+        else:
+            if x < T:
+                T, Ti, a = x, i, False
+            if x >= T * (1 + ARM):
+                a = True
+            elif x < T * (1 + DISARM):
+                a = False
+            if x >= P or (x >= T * (1 + REC) and ma[i] is not None and x > ma[i]):
+                m, P, Pi, T, a = 0, x, i, None, False
+        out.append((m, P, T, Pi, Ti, a))
+    return out
+
+
+def recovery_line(P, T, ma):
+    """여기를 넘으면 하락 국면이 끝난다: 옛 고점, 또는 저점 +20%와 200일선 중 높은 쪽 — 둘 중 가까운 곳."""
+    return min(P, max(T * (1 + REC), ma)) if ma is not None else P
+
+
+def position_prob(x, P, T, ma):
+    """저점이 회복선보다 먼저 닿을 확률. 방향 없이 오르내리는 값이 두 선 중 어디에 먼저 닿는지의 공식."""
+    up = max(math.log(recovery_line(P, T, ma) / x), 0.002)
+    dn = max(math.log(x / T), 0.0)
+    return min(max(up / (up + dn), 0.02), 0.98)
+
+
+def apply_shift(q, n_alarm):
+    s = 0.0 if n_alarm is None else SHIFT[0] if n_alarm <= 1 else SHIFT[1] if n_alarm == 2 else SHIFT[2]
+    z = math.log(q / (1 - q)) + s
+    return 1 / (1 + math.exp(-z))
+
+
+def top_prob(x, P, vol_day):
+    """상승 국면에서 63거래일 안에 고점 -10% 선에 닿을 확률(반사 원리). 거리와 최근 20일 출렁임만 쓴다."""
+    d = max(math.log(x / (P * (1 - DROP))), 0.0)
+    return 1 - math.erf(d / (vol_day * math.sqrt(63)) / math.sqrt(2)) if vol_day > 0 else 0.0
+
+
+def vol20(px, i):
+    if i < 20:
+        return 0.0
+    r = [math.log(px[k] / px[k - 1]) for k in range(i - 19, i + 1)]
+    m = sum(r) / 20
+    return math.sqrt(sum((v - m) ** 2 for v in r) / 19)
+
+
+def decide(m, armed, p, p_top):
+    if m == 0:
+        return 'top' if p_top >= TOP_LINE else 'up'
+    if not armed:
+        return 'down'
+    return 'deadcat' if p >= CALL_HI else 'bottom' if p <= CALL_LO else 'hold'
+
+
+# ───────── 경보 4개 ─────────
+def upto(s, d):
+    """[(날짜, 값)…]에서 d까지. s는 날짜순."""
+    lo, hi = 0, len(s)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if s[mid][0] <= d:
+            lo = mid + 1
+        else:
+            hi = mid
+    return s[:lo]
+
+
+def ago(d, n):
+    return (dt.date.fromisoformat(d) - dt.timedelta(days=n)).isoformat()
+
+
+def alarms(d, x, ma, data):
+    """그날 알 수 있던 값만. 값이 없거나 낡았으면 on=None(셈에서 뺌)."""
+    A = []
+    A.append(dict(id='trend', name='200일 평균선', on=(x < ma) if ma else None, value=round((x / ma - 1) * 100, 2) if ma else None,
+                  unit='%', line=0, asof=d, bad='아래', ask='지수가 200일 평균선 아래인가'))
+    h, f = upto(data.get('HYG') or [], d)[-90:], dict(upto(data.get('IEF') or [], d)[-90:])
+    r = [(k, v / f[k]) for k, v in h if k in f]
+    ok = len(r) > 63 and r[-1][0] >= ago(d, MAX_AGE['HYG'])
+    v = math.log(r[-1][1] / r[-64][1]) * 100 if ok else None
+    A.append(dict(id='credit', name='회사채 시장', on=(v < -CRED_PCT) if ok else None, value=round(v, 2) if ok else None, unit='%',
+                  line=-CRED_PCT, asof=r[-1][0] if r else None, bad='아래', ask='위험한 회사채가 국채보다 석 달 새 3% 넘게 밀렸나'))
+    # 청구건수는 토요일 끝난 주의 값이 다음 목요일에 나온다 → 6일 뒤부터 안다고 본다
+    c = upto(data.get('ICSA') or [], ago(d, 6))[-60:]
+    ok = len(c) >= 56 and c[-1][0] >= ago(d, MAX_AGE['ICSA'])
+    if ok:
+        w = [q for _, q in c]
+        a4 = [sum(w[k - 3:k + 1]) / 4 for k in range(3, len(w))][-52:]
+        v = math.log(a4[-1] / min(a4)) * 100
+    A.append(dict(id='jobs', name='실업수당 청구', on=(v > JOBS_PCT) if ok else None, value=round(v, 2) if ok else None, unit='%',
+                  line=JOBS_PCT, asof=c[-1][0] if c else None, bad='위', ask='4주 평균이 1년 최저보다 12% 넘게 늘었나',
+                  level=round(a4[-1]) if ok else None))
+    t = upto(data.get('T10Y3M') or [], d)[-1:]
+    ok = bool(t) and t[0][0] >= ago(d, MAX_AGE['T10Y3M'])
+    A.append(dict(id='curve', name='장단기 금리차', on=(t[0][1] < 0) if ok else None, value=round(t[0][1], 2) if ok else None, unit='%p',
+                  line=0, asof=t[0][0] if t else None, bad='아래', ask='10년 금리가 3개월 금리보다 낮은가'))
+    return A
+
+
+def count(A):
+    k = [a['on'] for a in A if a['on'] is not None]
+    return sum(k) if len(k) >= 3 else None      # 셋도 못 읽으면 날씨는 반영하지 않는다
+
+
+def names(raw, modes):
+    """하루짜리 뒤집힘 막기: 같은 국면 안의 이름은 이틀 연속이어야 바꾼다. 하락·국면 전환은 바로."""
+    cur, out = raw[0], [raw[0]]
+    for i in range(1, len(raw)):
+        r = raw[i]
+        if r != cur and (r == 'down' or cur == 'down' or modes[i] != modes[i - 1] or r == raw[i - 1]):
+            cur = r
+        out.append(cur)
+    return out
+
+
+# ───────── 하루 판정 ─────────
+def judge(dates, px, data, i=None, st=None, ma=None):
+    i = len(px) - 1 if i is None else i
+    ma = ma or sma(px, 200)
+    m, P, T, Pi, Ti, a = (st or machine(px, ma))[i]
+    x, d = px[i], dates[i]
+    A = alarms(d, x, ma[i], data)
+    n = count(A)
+    r = dict(date=d, close=x, mode=m, armed=a, peak=P, peak_date=dates[Pi], alarms=A, n_alarm=n, ma200=ma[i], p_pos=None, p_low=None, p_top=None)
+    if m == 1:
+        q = position_prob(x, P, T, ma[i])
+        r.update(trough=T, trough_date=dates[Ti], line=recovery_line(P, T, ma[i]), p_pos=q, p_low=apply_shift(q, n))
+    else:
+        r['p_top'] = top_prob(x, P, vol20(px, i)) if x < P else 0.0      # 새 고점을 찍은 날은 출렁임이 커도 '꺾일 위험'이 아니다
+    r['id'] = r['raw'] = decide(m, a, r['p_low'], r['p_top'])
+    return r
+
+
+def what_if(dates, px, data, span=0.12, step=0.0025):
+    """다음 거래일 종가가 이렇다면 판정이 어떻게 바뀌나 — 화면의 자와 '판정이 바뀌는 가격'에 쓴다."""
+    nd = dates + [(dt.date.fromisoformat(dates[-1]) + dt.timedelta(days=1)).isoformat()]
+    out, n = [], int(round(span / step))
+    for k in range(-n, n + 1):
+        x = px[-1] * (1 + k * step)
+        r = judge(nd, px + [x], data)
+        p = r['p_low'] if r['mode'] else r['p_top']
+        out.append([round(x, 1), r['raw'], round(p, 3), r['n_alarm']])
+    return out
+
+
+def flips(dates, px, data, now_raw, w):
+    """이름이 바뀌는 가장 가까운 위·아래 종가(둘씩). 격자에서 찾고 이분 탐색으로 좁힌다. 국면 안의 이름은 이틀 연속이어야 확정."""
+    nd = dates + [(dt.date.fromisoformat(dates[-1]) + dt.timedelta(days=1)).isoformat()]
+    name = lambda x: judge(nd, px + [x], data)['raw']
+    mid, out = len(w) // 2, []
+    start = w[mid][1]                      # 내일 종가가 오늘과 같을 때의 이름
+    for rng, side in ((range(mid + 1, len(w)), '위'), (range(mid - 1, -1, -1), '아래')):
+        prev, px0, found = start, w[mid][0], 0
+        for k in rng:
+            if w[k][1] != prev:
+                lo, hi = px0, w[k][0]
+                for _ in range(18):
+                    m = (lo + hi) / 2
+                    if name(m) == prev:
+                        lo = m
+                    else:
+                        hi = m
+                new = name(hi)
+                out.append(dict(side=side, price=round(hi, 1), id=new, label=LABEL[new], days=1 if new in ('down', 'up') or prev == 'down' else 2))
+                prev, found = w[k][1], found + 1
+                if found == 2:
+                    break
+            px0 = w[k][0]
+    return out
+
+
+def alternatives(px, ma, x_n_alarm):
+    """우리가 정한 기준(-10%, +5%)을 조금 바꾸면 오늘 이름이 달라지나 — 숨기지 않고 화면에 적는다."""
+    out = []
+    for text, kw in (('하락 기준을 -8%로', dict(DROP=.08)), ('하락 기준을 -12%로', dict(DROP=.12)), ('하락 기준을 -15%로', dict(DROP=.15)),
+                     ('반등 기준을 +3%로', dict(ARM=.03, DISARM=.015)), ('반등 기준을 +7%로', dict(ARM=.07, DISARM=.035))):
+        m, P, T, _, _, a = machine(px, ma, **kw)[-1]
+        x, i = px[-1], len(px) - 1
+        if m:
+            k = decide(1, a, apply_shift(position_prob(x, P, T, ma[-1]), x_n_alarm), None)
+        else:
+            d = max(math.log(x / (P * (1 - kw.get('DROP', DROP)))), 0.0); v = vol20(px, i)
+            k = decide(0, False, None, 1 - math.erf(d / (v * math.sqrt(63)) / math.sqrt(2)) if v > 0 and x < P else 0.0)
+        out.append(dict(text=text, id=k, label=LABEL[k]))
+    return out
+
+
+def stance(k, n_alarm):
+    """(새 돈, 이미 가진 주식). 하락 국면에서 경보 3개 이상일 때만 줄이라고 한다 — 과거 기록에서 뚜렷이 나빴던 유일한 조합."""
+    storm = (n_alarm or 0) >= 3
+    if k in ('down', 'deadcat', 'hold'):
+        return ('avoid', 'trim') if storm else ('avoid' if k == 'down' else 'wait', 'hold')
+    return ('wait' if storm else 'buy', 'hold')
+
+
+def pct(v):
+    return f'{round(v * 100)}%'
+
+
+def confidence(r):
+    if r['mode'] == 0:
+        return '높음' if r['p_top'] < 0.10 else '보통' if r['p_top'] < TOP_LINE else '낮음'
+    g = abs(r['p_low'] - 0.5)
+    return '높음' if g >= 0.30 else '보통' if g >= 0.15 else '낮음'
+
+
+def words(r, day_chg):
+    n, w = r['n_alarm'], ''
+    if n is None:
+        w = '매크로 자료가 모자라 가격만으로 판정했습니다.'
+    elif n <= 1 and (r['id'] == 'down' or day_chg <= -0.05):
+        w = f'매크로 경보는 4개 중 {n}개지만, 매크로 자료는 급락을 늦게 따라옵니다.'
+    elif n <= 1:
+        w = f'매크로 경보는 4개 중 {n}개로 조용합니다.'
+    elif n == 2:
+        w = '매크로 경보가 4개 중 2개 켜져 있습니다.'
+    else:
+        w = f'매크로 경보가 4개 중 {n}개 켜진 위험한 날씨입니다.'
+    if r['mode'] == 0:
+        s = '상승 추세가 이어지고 있습니다.' if r['id'] == 'up' else '상승 추세지만 하락 국면 문턱에 가까워졌습니다. 과거 이런 자리의 44%가 석 달 안에 하락 국면으로 넘어갔습니다.'
+        return f"{s} {w}"
+    a, b = pct(1 - r['p_low']), pct(r['p_low'])
+    if r['id'] == 'down':
+        return f"하락 추세가 진행 중이고 의미 있는 반등은 아직 없습니다. {w}"
+    s = {'hold': f"반등이 진짜인지 아직 가릴 수 없습니다. 바닥일 확률 {a}, 데드캣일 확률 {b}입니다.",
+         'bottom': f"바닥을 지났을 확률이 {a}입니다.",
+         'deadcat': f"반등이 실패하고 저점이 깨질 확률이 {b}입니다."}[r['id']]
+    return f'{s} {w}'
+
+
+def build(dates, px, data, src=None, now=None):
+    now = now or dt.datetime.now(KST)
+    ma = sma(px, 200)
+    st = machine(px, ma)
+    n0 = max(250, len(px) - 60)
+    H = [judge(dates, px, data, i, st, ma) for i in range(n0, len(px))]
+    nm = names([h['raw'] for h in H], [h['mode'] for h in H])
+    r = H[-1]
+    r['id'] = nm[-1]
+    w = what_if(dates, px, data)
+    fl = flips(dates, px, data, r['raw'], w)
+    age = (now.date() - dt.date.fromisoformat(r['date'])).days
+    chg = px[-1] / px[-2] - 1
+    since = next((dates[n0 + k + 1] for k in range(len(nm) - 2, -1, -1) if nm[k] != nm[-1]), dates[n0])
+    stale = [a['name'] for a in r['alarms'] if a['on'] is None] + (['S&P 500 종가'] if age > MAX_AGE['SPX'] else [])
+    out = dict(app='regime', version=VERSION, market='S&P 500', made=now.isoformat(timespec='seconds'), asof=r['date'],
+               verdict=r['id'], label=LABEL[r['id']], since=since, pending=None if r['raw'] == r['id'] else r['raw'],
+               usable=age <= MAX_AGE['SPX'], confidence='낮음' if age > MAX_AGE['SPX'] else confidence(r),
+               lean=None if r['mode'] == 0 else ('bottom' if r['p_low'] < 0.5 else 'deadcat') if r['armed'] else 'down',
+               prob=dict(low_breaks_first=r['p_low'] and round(r['p_low'], 3), position_only=r['p_pos'] and round(r['p_pos'], 3),
+                         enter_down_63d_formula=None if r['p_top'] is None else round(r['p_top'], 3)),
+               one_liner=words(r, chg) if age <= MAX_AGE['SPX'] else f"종가가 {age}일 전 것이라 지금 국면을 말할 수 없습니다. 자료 수집부터 확인해야 합니다.", stale=stale,
+               stance=dict(zip(('entry', 'holder'), stance(r['id'], r['n_alarm']))), alternatives=alternatives(px, ma, r['n_alarm']),
+               price=dict(close=round(r['close'], 2), day=round(chg, 4), peak=round(r['peak'], 2), peak_date=r['peak_date'], ma200=r['ma200'] and round(r['ma200'], 2),
+                          **(dict(trough=round(r['trough'], 2), trough_date=r['trough_date'], recovery_line=round(r['line'], 2),
+                                  rebound=round(r['close'] / r['trough'] - 1, 4),
+                                  retraced=round((r['close'] - r['trough']) / (r['peak'] - r['trough']), 3)) if r['mode'] else {})),
+               alarms=r['alarms'], n_alarm=r['n_alarm'], flips=fl, what_if=w, sources=src or {})
+    return out, st, ma
+
+
+# ───────── 자료 읽기 ─────────
+def clean(rows, positive=True):
+    """유한한 수만, 날짜순, 같은 날은 마지막 것."""
+    d = {}
+    for k, v in rows:
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and (v > 0 or not positive):
+            d[str(k)[:10]] = float(v)
+    return sorted(d.items())
+
+
+def check_bars(rows, n=300):
+    """판정을 멈춰야 하는 자료 오류. 최근 n봉에서 7일 넘는 구멍, 다음 날 되돌린 ±15% 튐(2020-03-12의 -9.5%는 진짜였으니 막지 않는다)."""
+    k = rows[-n:]
+    for a, b in zip(k, k[1:]):
+        if (dt.date.fromisoformat(b[0]) - dt.date.fromisoformat(a[0])).days > 7:
+            return f'{a[0]}~{b[0]} 종가가 비어 있음'
+    for a, b, c in zip(k, k[1:], k[2:]):
+        if abs(b[1] / a[1] - 1) > .15 and abs(c[1] / a[1] - 1) < .03:
+            return f'{b[0]} 종가가 튐({b[1]})'
+    return None
+
+
+def from_pool(hub):
+    sys.path.insert(0, os.path.join(hub, 'core', 'data'))
+    import prices, ledger  # noqa: E402
+    b = prices.get_daily(['^GSPC', 'HYG', 'IEF'], app='regime', allow_fetch=True)
+    adj = lambda s: [(r['date'], r.get('adjclose') or r['close']) for r in b.get(s, []) if r.get('close')]
+    s = ledger.get_series(['fred:T10Y3M', 'fred:ICSA'])
+    num = lambda k: [(r['date'], r['value']) for r in s.get(k, [])]
+    data = dict(HYG=adj('HYG'), IEF=adj('IEF'), T10Y3M=num('fred:T10Y3M'), ICSA=num('fred:ICSA'))
+    spx = [(r['date'], r['close']) for r in b.get('^GSPC', []) if r.get('close')]
+    src = {'SPX': f"공동 시세 풀 ^GSPC({getattr(b.get('^GSPC'), 'src', '없음')})", 'HYG·IEF': '공동 시세 풀 수정종가', 'T10Y3M·ICSA': 'FRED(공동 지표 장부)'}
+    return spx, data, src
+
+
+def from_csv(folder):
+    def rd(n):
+        with open(os.path.join(folder, n + '.csv'), encoding='utf-8') as f:
+            return [(r[0], float(r[1])) for r in list(csv.reader(f))[1:] if r[1] not in ('', '.')]
+    return rd('SPX'), {k: rd(k) for k in ('HYG', 'IEF', 'T10Y3M', 'ICSA')}, {'모두': 'CSV ' + folder}
+
+
+AL_TEXT = {'trend': 'S&P 500이 200일 평균선보다 {v}% {side} 있습니다.', 'credit': '위험한 회사채가 국채보다 석 달 새 {v}% {side}습니다(경보선 3% 하락).',
+           'jobs': '실업수당 청구 4주 평균이 1년 최저보다 {v}% 많습니다(경보선 12%).', 'curve': '10년 금리가 3개월 금리보다 {v}%포인트 {side}습니다.'}
+SIDE = {'trend': ('위에', '아래에'), 'credit': ('더 올랐', '더 떨어졌'), 'jobs': ('', ''), 'curve': ('높', '낮')}
+ACTION = {'buy': '새로 사도 되는 장', 'wait': '새로 사는 것은 기다릴 장', 'avoid': '새로 사지 않을 장'}
+KEEP = {'hold': '가진 주식은 그대로 둘 때', 'trim': '가진 주식은 줄일 때'}
+
+
+def ro(w):
+    """'바닥'으로 / '보류'로"""
+    c = (ord(w[-1]) - 0xAC00) % 28
+    return f"'{w}'" + ('로' if c in (0, 8) else '으로')
+
+
+def al_text(a):
+    if a['id'] == 'jobs' and a['value'] < 0.5:
+        return '실업수당 청구 4주 평균이 1년 최저 수준입니다(경보선 12% 증가).'
+    return AL_TEXT[a['id']].format(v=abs(a['value']) if a['id'] != 'jobs' else a['value'], side=SIDE[a['id']][a['value'] < 0])
+
+
+def signal(out, track, url=None):
+    """통합 PB 공통 형식 pb.signal/1. 판정을 새로 하지 않고 build()의 결과를 옮기기만 한다."""
+    from zoneinfo import ZoneInfo
+    d = dt.date.fromisoformat(out['asof'])
+    close = dt.datetime.combine(d, dt.time(16), ZoneInfo('America/New_York'))
+    nx = d + dt.timedelta(days=1)
+    while nx.weekday() > 4:
+        nx += dt.timedelta(days=1)
+    head = dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'), computed_at=out['made'])
+    if not out['usable']:
+        return dict(head, status='error', reason=out['one_liner'])
+    k, n, p, A = out['verdict'], out['n_alarm'], out['price'], out['alarms']
+    ent, hol = out['stance']['entry'], out['stance']['holder']
+    miss = [a['name'] for a in A if a['on'] is None]
+    # 확신: 정한 기준이 전체 과거를 보고 고른 것이라 표본 밖 적중률이 아니다 → estimate
+    t = track['after'].get(f"{k}|{'3+' if (n or 0) >= 3 else '<3'}") or {}
+    key = 'up63' if ent == 'buy' else 'dip63'
+    thin = t.get('events', 0) < 5
+    base = track['after']['all'][key]
+    conf = dict(p=base if thin else t[key], kind='estimate', n=t.get('events', 0), base_rate=base,
+                basis=('석 달 뒤 지금보다 높을 확률' if ent == 'buy' else '석 달 안에 지금보다 5% 넘게 싸게 살 기회가 올 확률') +
+                      ('. 같은 조합이 드물어 평소 비율을 그대로 씁니다.' if thin else f". 1967년 이후 같은 이름·같은 경보 단계였던 {t['days']}일(서로 다른 하락 국면 {t['events']}번)의 실제 비율. 기준을 정할 때 본 기간이라 표본 밖 성적이 아닙니다."))
+    tr = []
+    for i, f in enumerate(out['flips']):
+        e2, h2 = stance(f['id'], n)
+        eff = 'entry_buy' if e2 == 'buy' != ent else 'entry_avoid' if e2 == 'avoid' != ent else 'holder_trim' if h2 == 'trim' != hol else 'recheck'
+        tr.append(dict(id=f'macro{i + 1}', effect=eff, metric='index:^GSPC', op='>=' if f['side'] == '위' else '<=', value=f['price'], basis='close', days=f['days'],
+                       expires=(d + dt.timedelta(days=14)).isoformat(),
+                       text=f"S&P 500 종가가 {'이틀 연속 ' if f['days'] == 2 else ''}{f['price']:,.0f} {'이상' if f['side'] == '위' else '이하'}이면 {ro(f['label'])} 바뀝니다({ACTION[e2]})."))
+    src = lambda a: '공동 시세 풀' if a['id'] in ('trend', 'credit') else 'FRED'
+    item = lambda a: dict(text=al_text(a), value=a['value'], unit=a['unit'], source=src(a), as_of=a['asof'])
+    P = lambda text, v, u: dict(text=text, value=v, unit=u, source='공동 시세 풀 ^GSPC', as_of=out['asof'])
+    known = [a for a in A if a['on'] is not None]
+    ev, ct = [], []
+    if 'trough' in p:
+        ev.append(P(f"고점 {p['peak']:,.0f}에서 {p['trough']:,.0f}까지 {abs(p['trough'] / p['peak'] - 1):.1%} 빠진 뒤 저점에서 {p['rebound']:.1%} 올라왔습니다.", round(p['rebound'] * 100, 1), '%'))
+        up, dn = p['recovery_line'] / p['close'] - 1, 1 - p['trough'] / p['close']
+        ev.append(P(f"하락 국면이 끝나는 선까지 {up:.1%}, 저점까지 {dn:.1%} 남았습니다.", round(up * 100, 1), '%'))
+        lo = out['prob']['low_breaks_first']
+        if k != 'down':
+            ct.append(P(f"저점이 먼저 깨질 확률도 {lo:.0%}입니다.", round(lo * 100), '%') if ent == 'buy' else
+                      P(f"이미 바닥을 지났을 확률도 {1 - lo:.0%}라, 기다리는 동안 더 올라 버릴 수 있습니다.", round((1 - lo) * 100), '%'))
+        else:
+            ct.append(P('급락의 바닥은 매크로 자료보다 먼저 옵니다. 저점에서 5% 오르기 전까지 이 앱은 바닥을 알아채지 못합니다.', 5, '%'))
+    else:
+        ev.append(P(f"고점 {p['peak']:,.0f}에서 {abs(p['close'] / p['peak'] - 1):.1%} 아래입니다. 하락 국면은 10% 아래부터입니다.", round((p['close'] / p['peak'] - 1) * 100, 1), '%'))
+        ct.append(P(f"과거 {'이런 자리' if k == 'top' else '상승 추세였던 날'}의 {track['top_hit'] if k == 'top' else track['up_hit']:.0%}가 석 달 안에 하락 국면으로 넘어갔습니다.", round((track['top_hit'] if k == 'top' else track['up_hit']) * 100), '%'))
+    against = lambda a: a['on'] == (ent == 'buy')      # 살 장이면 켜진 경보가, 아니면 꺼진 경보가 반대 근거
+    ev += [item(a) for a in known if not against(a)]
+    ct += [item(a) for a in known if against(a)]
+    S = [dict(title='왜 이렇게 봤나', lines=[e['text'] for e in ev[:2]] + ([f"두 거리만으로 저점이 먼저 깨질 확률은 {out['prob']['position_only']:.0%}이고, 매크로 경보 {n}개를 반영하면 {out['prob']['low_breaks_first']:.0%}입니다."] if 'trough' in p and k != 'down' and n is not None else [])),
+         dict(title=f'매크로 경보 {n if n is not None else "?"}/4', lines=[('🔴 ' if a['on'] else '🟢 ') + al_text(a) if a['on'] is not None else f"⚪ {a['name']}: 자료가 없어 뺐습니다." for a in A]),
+         dict(title='판정이 바뀌는 종가', lines=[x['text'] for x in tr]),
+         dict(title='얼마나 믿을 수 있나', lines=track['trust'])]
+    alt = [a for a in out['alternatives'] if a['id'] != k]
+    if alt:
+        S.append(dict(title='기준을 바꾸면', lines=[f"{a['text']} 바꾸면 이름이 {ro(a['label'])} 달라집니다." for a in alt]))
+    det = dict(sections=S, verdict=out)
+    if url:
+        det['url'] = url
+    r = dict(head, status='partial' if miss else 'ok', data_as_of=close.isoformat(), valid_until=dt.datetime.combine(nx, dt.time(18), ZoneInfo('America/New_York')).isoformat(),
+             verdict=dict(entry=ent, holder=hol, label=out['label'], line=f"{out['one_liner']} {ACTION[ent]}이고, {KEEP[hol]}입니다."), confidence=conf, horizon_days=[1, 90],
+             triggers=tr, next_checks=[], evidence=ev[:5], counter=ct[:3],
+             inputs=[dict(name='^GSPC', as_of=out['asof'], stale=False)] + [dict(name={'credit': 'HYG/IEF', 'jobs': 'fred:ICSA', 'curve': 'fred:T10Y3M'}[a['id']], as_of=a['asof'] or out['asof'], stale=a['on'] is None) for a in A if a['id'] != 'trend'], detail=det)
+    if miss:
+        r['reason'] = '빠진 자료: ' + ', '.join(miss)
+    return r
+
+
+def compute(a):
+    spx, data, src = from_csv(a.csv) if a.csv else from_pool(a.hub)
+    spx, data = clean(spx), {k: clean(v, k != 'T10Y3M') for k, v in data.items()}
+    if a.asof:
+        dt.date.fromisoformat(a.asof)
+        spx = [r for r in spx if r[0] <= a.asof]
+    bad = f'S&P 500 일봉이 {len(spx)}개뿐' if len(spx) < 1500 else check_bars(spx)      # 옛 고점·저점을 알려면 6년치는 있어야 한다
+    if bad:
+        raise ValueError(bad)
+    dates, px = [r[0] for r in spx], [r[1] for r in spx]
+    now = dt.datetime.fromisoformat(a.asof + 'T07:00:00+09:00') + dt.timedelta(days=1) if a.asof else None
+    return (*build(dates, px, data, src, now), dates, px, data)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['run', 'show', 'signal']); ap.add_argument('--hub', default='.'); ap.add_argument('--csv'); ap.add_argument('--out'); ap.add_argument('--asof'); ap.add_argument('--ticker')
+    a = ap.parse_args()
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        if a.cmd == 'signal':      # 풀 읽기가 무엇을 찍든 표준 출력에는 JSON 하나만 남긴다
+            with contextlib.redirect_stdout(sys.stderr):
+                out, st, ma, dates, px, data = compute(a)
+        else:
+            out, st, ma, dates, px, data = compute(a)
+    except Exception as e:      # 못 읽으면 앞 판정을 그대로 두고, 부르는 쪽에는 까닭을 준다
+        if a.cmd != 'signal':
+            sys.exit(f'판정하지 않음(앞 판정을 그대로 둠): {type(e).__name__} {e}')
+        print(json.dumps(dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, status='error', subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'),
+                              computed_at=dt.datetime.now(KST).isoformat(timespec='seconds'), reason=f'자료를 읽지 못했습니다: {e}'), ensure_ascii=False))
+        return
+    if a.cmd == 'signal':
+        with open(os.path.join(here, 'track.json'), encoding='utf-8') as f:
+            track = json.load(f)
+        print(json.dumps(signal(out, track, track.get('url')), ensure_ascii=False))
+        return
+    if a.cmd == 'show':
+        print(json.dumps({k: out[k] for k in ('label', 'confidence', 'one_liner', 'prob', 'flips', 'asof', 'made', 'stale')}, ensure_ascii=False, indent=1))
+        return
+    n0 = len(px) - 520
+    H = [judge(dates, px, data, i, st, ma) for i in range(n0 - 10, len(px))]
+    nm = names([h['raw'] for h in H], [h['mode'] for h in H])[10:]
+    out['chart'] = [[dates[i], round(px[i], 1), ma[i] and round(ma[i], 1), nm[i - n0], H[i - n0 + 10]['n_alarm']] for i in range(n0, len(px))]
+    dst = os.path.join(a.out or here, 'verdict.json')
+    with open(dst + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(dst + '.tmp', dst)
+    print(out['asof'], out['label'], out['confidence'], out['one_liner'])
+
+
+if __name__ == '__main__':
+    main()

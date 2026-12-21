@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시장 국면 판정</title>
+<meta name="claude:search" content="S&P 500이 지금 추세 상승, 추세 하락, 데드캣 반등, 변곡점 중 어디인지 한마디로 판정하고 그 계산 과정을 보여 주는 화면. 가격 자를 끌어 내일 종가에 따라 판정이 어떻게 바뀌는지 보고, 매크로 경보 네 개와 1967년부터의 국면 지도, 과거 성적과 틀린 사례를 확인한다. 시장 레짐 대시보드, 매크로 환경 분석.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121110);--ink:light-dark(#171513,#f3efe9);--sub:light-dark(#5d5852,#b3aca3);--rule:light-dark(#dcd7d0,#38342f);--soft:light-dark(#f4f1ec,#1d1b19);
+ --up:light-dark(#d03a2b,#ea5a48);--bottom:light-dark(#f2994a,#f0a055);--hold:light-dark(#a39d94,#8b857c);--deadcat:light-dark(#7fb2e5,#6fa6de);--down:light-dark(#1f4e9e,#3f74cc);--top:light-dark(#b0558f,#cc74ab);
+ --hot:#f2994a;--cold:#7fb2e5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+h1{font-size:clamp(34px,6.4vw,64px);line-height:1.08;letter-spacing:-.035em;margin:0;font-weight:700}
+h2{font-size:clamp(25px,3.4vw,36px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px;font-weight:700}
+h3{font-size:18px;line-height:1.35;margin:0 0 4px;font-weight:700}
+p{margin:0;max-width:66ch;text-wrap:pretty}.sub{color:var(--sub)}.small{font-size:14px;color:var(--sub)}
+b,strong{font-weight:700}
+svg{display:block;width:100%;overflow:visible}svg text{font-family:inherit;fill:var(--ink)}
+#warn{background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);font-weight:600}
+.hd{display:flex;justify-content:space-between;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-bottom:clamp(20px,3vw,36px)}
+.hd b{color:var(--ink)}
+#lead{font-size:clamp(17px,2vw,20px);margin-top:14px}
+#split{display:flex;color:#171513;min-height:clamp(112px,15vw,164px)}
+#split>div{padding:14px max(16px,1.6vw);display:flex;flex-direction:column;justify-content:space-between;transition:flex-basis .25s}
+#split>div:first-child{padding-left:max(5vw,16px)}#split>div:last-child{padding-right:max(5vw,16px);align-items:flex-end;text-align:right}
+#split strong{font-size:clamp(44px,9vw,104px);line-height:.95;letter-spacing:-.05em}
+#split span{font-weight:600;font-size:clamp(14px,1.6vw,17px);line-height:1.35}
+.do{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px;margin-top:26px;border-top:2px solid var(--ink)}
+.do div{padding-top:12px}.do span{display:block;font-size:14px;color:var(--sub)}.do b{font-size:clamp(18px,2.3vw,25px);line-height:1.3;letter-spacing:-.02em}
+#chart{height:clamp(330px,42vw,470px);touch-action:pan-y;margin-top:18px}
+.what{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;background:var(--soft);padding:16px 18px;margin-top:14px}
+#say{font-size:clamp(17px,2vw,20px);line-height:1.45}
+input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--ink);cursor:pointer}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--down);outline-offset:2px}
+.tag{display:inline-block;padding:1px 9px;color:#171513;font-weight:700;white-space:nowrap}
+.tag.down,.tag.up,.tag.top{color:#fff}
+.soft{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px;margin-top:26px}
+.steps>div{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column}
+.steps .big{font-size:clamp(32px,3.7vw,46px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin:6px 0 8px}
+.steps p{font-size:15.5px}.steps .rule{margin-top:auto;padding-top:12px;font-size:14px;color:var(--sub)}
+.dist{display:flex;height:16px;margin:4px 0 4px}.dist i{display:block}.dl{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);gap:8px}
+.al{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:4px 22px;align-items:center;padding:16px 0;border-top:1px solid var(--rule)}
+.al:first-child{border-top:2px solid var(--ink)}
+.al .tr{position:relative;height:30px;background:var(--bg)}.al .tr i{position:absolute;top:0;bottom:0;background:light-dark(#bfd3ee,#24406e)}
+.al .tr u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}.al .tr em{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--ink);border:2px solid var(--bg);transform:translate(-50%,-50%)}
+.al .st{font-weight:700;text-align:right}.al .st.on{color:light-dark(#1f4e9e,#8db8ee)}.al p{grid-column:2/-1;font-size:14.5px;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:26px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:13px}.bar span{font-size:15px}.bar b{font-variant-numeric:tabular-nums}
+.bar div{grid-column:1/-1;height:14px;background:light-dark(#e6e1d9,#33302c);position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--hold)}.bar.me i{background:var(--ink)}.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+#map{height:clamp(260px,32vw,380px);margin-top:16px;cursor:crosshair;touch-action:pan-y}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:12px}.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+#mapsay{min-height:3.2em;margin-top:12px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--rule)}th{font-weight:600;color:var(--sub);font-size:14px;vertical-align:bottom}td:first-child,th:first-child{text-align:left}
+ul{margin:10px 0 0;padding-left:1.15em}li{margin:6px 0;max-width:66ch}
+.miss{border-top:2px solid var(--ink);margin-top:26px}.miss div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--rule)}.miss b{font-variant-numeric:tabular-nums}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}.do{grid-template-columns:minmax(0,1fr)}.do div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule)}.do b{text-align:right}
+.al{grid-template-columns:minmax(0,1fr) auto}.al .tr{grid-column:1/-1;grid-row:2}.al p{grid-column:1/-1}.miss div{grid-template-columns:minmax(0,1fr)}table{font-size:14px}.what{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="warn" role="alert" hidden></div>
+<header class="band" style="padding-bottom:clamp(22px,3vw,34px)"><div class="in">
+ <div class="hd"><b>시장 국면 판정 · 미국 S&amp;P 500</b><span id="when">자료를 읽는 중입니다</span></div>
+ <h1 id="h">판정을 불러오는 중</h1>
+ <p id="lead"></p>
+</div></header>
+<section id="split" aria-label="바닥과 데드캣의 확률"></section>
+<section class="band"><div class="in">
+ <div class="do" id="do" style="margin-top:0"></div>
+ <div style="margin-top:clamp(34px,4vw,54px)">
+  <h2>내일 종가가 얼마면 판정이 바뀌나</h2>
+  <p class="sub">오른쪽 자의 동그라미를 위아래로 끌어 보세요. 이 가격들은 매크로 경보가 지금과 같을 때의 값입니다.</p>
+  <svg id="chart" role="img" aria-label="최근 S&P 500 종가와 내일 종가별 판정"></svg>
+  <div class="what"><div id="say" aria-live="polite"></div><button id="reset">지금 가격으로</button>
+   <input id="price" type="range" aria-label="내일 종가 가정"></div>
+ </div>
+</div></section>
+<section class="band soft"><div class="in">
+ <h2 id="whyh">이 판정이 나온 순서</h2>
+ <p class="sub">네 단계뿐이고, 모두 오늘 숫자로 다시 계산해 볼 수 있습니다.</p>
+ <div class="steps" id="steps"></div>
+</div></section>
+<section class="band soft" style="padding-top:0"><div class="in">
+ <h2 id="alh">매크로 경보</h2>
+ <p class="sub">경보는 바닥 날짜를 맞히지 못합니다. 대신 하락이 얼마나 깊어질 수 있는지를 가릅니다. 파란 구간에 들어가면 켜집니다.</p>
+ <div id="al" style="margin-top:22px"></div>
+ <div style="margin-top:30px"><h3>경보 수에 따라 1년 안에 20% 넘게 더 빠진 날의 비율</h3><div id="storm"></div><p class="small" id="stormn" style="margin-top:12px"></p></div>
+</div></section>
+<section class="band"><div class="in">
+ <h2>1967년부터 같은 규칙으로 매겼다면</h2>
+ <p class="sub">그날까지 알 수 있던 자료만 써서 하루씩 다시 판정했습니다. 그래프를 짚으면 그 주의 판정이 나옵니다.</p>
+ <div class="jump" id="jump"></div>
+ <svg id="map" role="img" tabindex="0" aria-label="1967년 이후 S&P 500과 국면"></svg>
+ <div class="key" id="key"></div>
+ <p id="mapsay" aria-live="polite"></p>
+</div></section>
+<section class="band soft"><div class="in">
+ <h2>얼마나 믿을 수 있나</h2>
+ <p class="sub" id="trust"></p>
+ <div class="two">
+  <div><h3>바닥·데드캣이라고 말한 날, 맞은 비율</h3><p class="small" id="cmpn"></p><div id="cmp"></div></div>
+  <div><h3>말한 확률과 실제로 일어난 비율</h3><p class="small">반등 중이던 날에 "저점이 깨질 확률"로 말한 값이 검은 선, 실제가 막대입니다.</p><div id="cal"></div></div>
+ </div>
+ <div class="miss" id="miss"></div>
+</div></section>
+<section class="band"><div class="in">
+ <h2>그래서 사고파는 데 써도 되나</h2>
+ <p class="sub">국면 이름만 보고 사고팔면 그냥 들고 있는 것보다 덜 벌었습니다(1967년 이후 연 6.1% 대 7.8%, 배당 제외). 뚜렷하게 나빴던 때는 하락 국면이면서 경보가 3개 이상 켜졌을 때뿐이라, 그때만 줄이라고 말합니다.</p>
+ <div style="margin-top:20px"><table><thead><tr><th>그날의 판정</th><th>석 달 뒤<br>올라 있던 비율</th><th>석 달 안에<br>5% 싸진 비율</th><th>석 달 뒤<br>평균</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="small" style="margin-top:10px" id="tbn"></p>
+</div></section>
+<section class="band soft"><div class="in">
+ <h2>한계와 자료</h2>
+ <div class="two" style="margin-top:14px"><div><h3>기준을 바꾸면 이름이 달라집니다</h3><ul id="alt"></ul></div>
+ <div><h3>쓰는 자료</h3><ul id="src"></ul></div></div>
+ <p class="small" style="margin-top:22px">규칙의 문턱은 과거 전체를 보고 정했기 때문에 위 성적은 앞으로보다 좋게 나왔을 수 있습니다. 1982년 이전 금리차와 2007년 이전 회사채 값은 비슷한 다른 자료로 대신했습니다. 수익률에는 배당이 빠져 있습니다.</p>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N={up:'추세 상승',top:'변곡점 · 꺾일 위험',bottom:'변곡점 · 바닥',hold:'판단 보류',deadcat:'데드캣 반등',down:'추세 하락'};
+const H1={up:'추세 상승',top:'추세 상승 끝자락, 꺾일 위험',bottom:'변곡점, 바닥을 지난 쪽',hold:'반등 중, 아직 판단 보류',deadcat:'데드캣 반등',down:'추세 하락'};
+const f0=x=>Math.round(x).toLocaleString('ko-KR'),pc=(x,d=0)=>(x*100).toFixed(d)+'%',kd=s=>{const[y,m,d]=s.split('-');return `${+m}월 ${+d}일`},kyd=s=>s.slice(0,4)+'년 '+kd(s);
+const ro=w=>{const c=(w.charCodeAt(w.length-1)-0xAC00)%28;return w+(c==0||c==8?'로':'으로')};
+const tag=k=>`<span class="tag ${k}" style="background:var(--${k})">${N[k]}</span>`;
+const kindOf=(k,n)=>(n>=3&&['down','deadcat','hold'].includes(k))?'trim':'hold';
+const ENTRY={buy:'사도 되는 장',wait:'기다리기',avoid:'사지 않기'},HOLD={hold:'그대로 두기',trim:'줄이기'};
+async function get(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u+' '+r.status);return r.json()}
+Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
+ const p=v.price,k=v.verdict,n=v.n_alarm,lo=v.prob.low_breaks_first,bear='trough' in p;
+ // ── 맨 위 한마디
+ const age=Math.floor((Date.now()-Date.parse(v.asof+'T21:00:00Z'))/864e5);
+ if(age>4){$('warn').hidden=false;$('warn').textContent=`${age}일 전 자료입니다. 자료 수집이 멈췄을 수 있으니 지금 판정으로 읽지 마세요.`}
+ else if(v.stale.length){$('warn').hidden=false;$('warn').textContent=`빠진 자료: ${v.stale.join(', ')}. 그 항목은 빼고 판정했습니다.`}
+ $('when').textContent=`${kyd(v.asof)} 종가 ${f0(p.close)} 기준`;
+ $('h').textContent=H1[k];
+ const lead={hold:`저점에서 ${pc(p.rebound,1)} 올라왔지만, 바닥이라고도 데드캣이라고도 말할 만큼 한쪽으로 기울지 않았습니다.`,
+  bottom:`저점에서 ${pc(p.rebound,1)} 올라왔고, 저점보다 회복선이 훨씬 가깝습니다.`,deadcat:`저점에서 ${pc(p.rebound,1)} 올라왔지만, 회복선보다 저점이 훨씬 가깝습니다.`,
+  down:`고점에서 ${pc(1-p.close/p.peak,1)} 빠졌고, 의미 있는 반등은 아직 없습니다.`,up:`고점에서 ${pc(1-p.close/p.peak,1)} 아래로, 하락 국면의 문턱인 10%와는 거리가 있습니다.`,
+  top:`고점에서 ${pc(1-p.close/p.peak,1)} 빠져 하락 국면의 문턱에 가깝습니다. 과거 이런 자리의 ${pc(h.top['1967'].hit)}가 석 달 안에 넘어갔습니다.`}[k];
+ const last=h.legs.filter(l=>l.was=='deadcat'&&l.bottom_call).at(-1);
+ const now2=last&&bear&&last.trough>=p.peak_date&&last.bottom_call<=v.asof;$('lead').textContent=lead+(now2?` 이번 하락에서는 ${kd(last.bottom_call)}에도 바닥이라고 봤다가 틀렸습니다.`:'');
+ // ── 확률 띠
+ const seg=(w,c,t,s,ink)=>`<div style="flex:0 0 ${w}%;background:${c};color:${ink||'#171513'}"><span>${t}</span><strong>${s}</strong></div>`;
+ if(bear&&k!='down'){const a=Math.round(lo*100);$('split').innerHTML=seg(Math.min(72,Math.max(28,a)),'var(--cold)','데드캣일 확률',a+'%')+seg(100-Math.min(72,Math.max(28,a)),'var(--hot)','바닥을 지났을 확률',100-a+'%')}
+ else if(k=='down')$('split').innerHTML=`<div style="flex:1;background:#1f4e9e;color:#fff;padding-right:max(5vw,16px);align-items:flex-start;text-align:left"><span>고점에서 지금까지</span><strong>−${pc(1-p.close/p.peak,1)}</strong></div>`;
+ else{const q=k=='top'?h.top['1967'].hit:h.top['1967'].quiet,a=Math.round(q*100);$('split').innerHTML=seg(Math.max(30,a),'var(--cold)','석 달 안에 하락 전환',a+'%')+seg(100-Math.max(30,a),'var(--hot)','상승 추세 유지',100-a+'%')}
+ // ── 행동
+ $('do').innerHTML=[['새로 살 돈',ENTRY[v.stance.entry]],['이미 가진 주식',HOLD[v.stance.holder]],['이 판정의 확신',v.confidence],['매크로 경보',n==null?'자료 부족':`4개 중 ${n}개 켜짐`]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ // ── 가격 지도와 자
+ const C=v.chart,pi=C.findIndex(c=>c[0]==p.peak_date),from=Math.max(0,Math.min(C.length-110,(pi<0?0:pi)-35)),R=C.slice(Math.max(from,C.length-300)),W=v.what_if;
+ const lows=R.map(c=>c[1]),marks=v.flips.map(f=>f.price),y0=Math.min(...lows,...marks,p.close*.94)*.985,y1=Math.max(...lows,...marks,p.close*1.03)*1.012;
+ const Q=W.filter(w=>w[0]>=y0&&w[0]<=y1),near=x=>Q.reduce((a,b)=>Math.abs(b[0]-x)<Math.abs(a[0]-x)?b:a);
+ // 경계 가격은 엔진이 좁혀 둔 값을 쓴다
+ const nameAt=x=>{let c=near(p.close)[1];for(const s of['위','아래']){for(const f of v.flips.filter(f=>f.side==s))if(s=='위'?x>=f.price:x<=f.price)c=f.id}return c};
+ let sim=p.close,Y,X0;
+ const pr=$('price');pr.min=Math.ceil(y0);pr.max=Math.floor(y1);pr.step=1;pr.value=Math.round(sim);
+ function draw(){const s=$('chart'),w=s.clientWidth,ht=s.clientHeight;if(!w)return;const rw=Math.min(190,Math.max(122,w*.2)),L=0,T=10,B=ht-26,gw=w-rw-26;X0=gw;
+  const x=i=>L+i/(R.length-1)*(gw-L);Y=a=>B-(a-y0)/(y1-y0)*(B-T);let o='';
+  // 자
+  const edges=[y0,...marks.filter(m=>m>y0&&m<y1).sort((a,b)=>a-b),y1],rx=w-rw;
+  for(let i=0;i<edges.length-1;i++){const a=edges[i],b=edges[i+1],id=nameAt((a+b)/2),yt=Y(b),hh=Y(a)-yt,dark=['up','down','top'].includes(id);
+   o+=`<rect x="${rx}" y="${yt+1}" width="${rw}" height="${Math.max(2,hh-2)}" style="fill:var(--${id})"/>`;
+   if(hh>19)o+=`<text x="${rx+12}" y="${Math.min(yt+hh/2+5,yt+hh-5)}" font-size="${w<500?13:15}" font-weight="700" style="fill:${dark?'#fff':'#171513'}">${N[id].replace('변곡점 · ','')}</text>`}
+  // 경계선과 가격
+  const labs=marks.filter(m=>m>y0&&m<y1).map(m=>({m,y:Y(m)})).sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<17)labs[i].y=labs[i-1].y+17;
+  for(const l of labs)o+=`<line x1="0" x2="${rx}" y1="${Y(l.m)}" y2="${Y(l.m)}" stroke="var(--rule)" stroke-dasharray="3 4"/><text x="${w-8}" y="${l.y+4}" font-size="13" font-weight="600" text-anchor="end" style="fill:#171513;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round">${f0(l.m)}</text>`;
+  // 200일선, 종가
+  let ml='',pen='M';R.forEach((c,i)=>{if(c[2]>y0&&c[2]<y1){ml+=pen+x(i).toFixed(1)+' '+Y(c[2]).toFixed(1);pen='L'}else pen='M'});
+  o+=`<path d="${ml}" fill="none" stroke="var(--hold)" stroke-width="1.5"/>`;
+  for(let i=1;i<R.length;i++)o+=`<line x1="${x(i-1).toFixed(1)}" y1="${Y(R[i-1][1]).toFixed(1)}" x2="${x(i).toFixed(1)}" y2="${Y(R[i][1]).toFixed(1)}" stroke="var(--${R[i][3]})" stroke-width="3" stroke-linecap="round"/>`;
+  let mi=Math.floor(R.length*.12);while(mi<R.length&&!(R[mi][2]>y0+(y1-y0)*.07&&R[mi][2]<y1))mi++;if(mi<R.length*.8)o+=`<text x="${x(mi)}" y="${Y(R[mi][2])+18}" font-size="13" style="fill:var(--sub)">200일 평균</text>`;
+  const pt=(d,val,up,t)=>{const i=R.findIndex(c=>c[0]==d);if(i<0)return;const xx=Math.min(Math.max(x(i),44),gw-44);o+=`<circle cx="${x(i)}" cy="${Y(val)}" r="4.5" fill="var(--ink)"/><text x="${xx}" y="${Y(val)+(up?-12:22)}" text-anchor="middle" font-size="14" font-weight="600">${t} ${f0(val)}</text>`};
+  pt(p.peak_date,p.peak,1,'고점');if(bear)pt(p.trough_date,p.trough,0,'저점');
+  let pm='',lx=-99;R.forEach((c,i)=>{const m=c[0].slice(0,7);if(m!=pm&&i&&x(i)-lx>(w<500?52:60)&&x(i)<gw-20){o+=`<text x="${x(i)}" y="${ht-4}" font-size="13" style="fill:var(--sub)">${+m.slice(5)}월</text>`;lx=x(i)}pm=m});
+  // 끌개
+  const sy=Y(sim);o+=`<line x1="${gw}" y1="${Y(p.close)}" x2="${rx}" y2="${sy}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 4"/><circle cx="${gw}" cy="${Y(p.close)}" r="5" fill="var(--ink)"/><circle cx="${rx}" cy="${sy}" r="13" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><path d="M${rx-4} ${sy-2.5}l4 -4 4 4M${rx-4} ${sy+2.5}l4 4 4 -4" fill="none" stroke="var(--ink)" stroke-width="2"/><rect id="grab" x="${gw-30}" y="0" width="${w-gw+30}" height="${ht}" fill="transparent" style="cursor:ns-resize;touch-action:none"/>`;
+  s.innerHTML=o}
+ function say(){const same=Math.abs(sim-p.close)<1,id=nameAt(sim),q=near(sim),f=v.flips.filter(f=>f.id==id&&(f.side=='위'?sim>=f.price:sim<=f.price)).at(-1),d=sim/p.close-1;
+  const pb=['hold','bottom','deadcat'].includes(id)?` 바닥 ${100-Math.round(q[2]*100)}%, 데드캣 ${Math.round(q[2]*100)}%.`:'';
+  $('say').innerHTML=`내일 종가가 <b>${f0(sim)}</b>${same?' 그대로라면':`(${d>0?'+':'−'}${Math.abs(d*100).toFixed(1)}%)이라면`} ${tag(id)}.${pb}${id!=near(p.close)[1]?(f&&f.days==2?' 이틀 연속이어야 확정합니다.':' 그날 바로 바뀝니다.'):''}`}
+ const set=a=>{sim=Math.min(+pr.max,Math.max(+pr.min,a));pr.value=Math.round(sim);draw();say()};
+ pr.oninput=()=>set(+pr.value);$('reset').onclick=()=>set(p.close);
+ let drag=0;const mv=e=>{const r=$('chart').getBoundingClientRect(),B=$('chart').clientHeight-26;set(y0+(B-(e.clientY-r.top))/(B-10)*(y1-y0))};
+ $('chart').addEventListener('pointerdown',e=>{if(e.target.id=='grab'){drag=1;$('chart').setPointerCapture(e.pointerId);mv(e)}});$('chart').addEventListener('pointermove',e=>drag&&mv(e));for(const t of['pointerup','pointercancel'])$('chart').addEventListener(t,()=>drag=0);
+ // ── 네 단계
+ const step=(t,b,x,r)=>`<div><h3>${t}</h3><div class="big">${b}</div>${x}<p class="rule">${r}</p></div>`,S=[];
+ S.push(step('얼마나 빠졌나','−'+pc(bear?1-p.trough/p.peak:1-p.close/p.peak,1),`<p>${bear?`고점 ${f0(p.peak)}에서 저점 ${f0(p.trough)}까지 내려 하락 국면입니다.`:`고점 ${f0(p.peak)}에서 10%까지는 빠지지 않아 상승 국면입니다.`}</p>`,'규칙: 고점에서 종가로 10% 빠지면 하락 국면'));
+ if(bear){const a=1-p.trough/p.close,b=p.recovery_line/p.close-1;
+  S.push(step('반등이 있나','+'+pc(p.rebound,1),`<p>${k=='down'?'저점에서 아직 5%를 못 올라왔습니다.':`${kd(p.trough_date)} 저점에서 올라온 폭입니다. 하락 폭의 ${pc(p.retraced)}를 되찾았습니다.`}</p>`,'규칙: 저점에서 5% 넘게 오르면 반등'));
+  S.push(step('어느 쪽이 가까운가',pc(v.prob.position_only),`<div class="dist"><i style="flex:${a*100};background:var(--cold)"></i><i style="flex:0 0 4px;background:var(--ink)"></i><i style="flex:${b*100};background:var(--hot)"></i></div><div class="dl"><span>저점까지 ${pc(a,1)}</span><span>회복선까지 ${pc(b,1)}</span></div><p style="margin-top:8px">두 거리만으로 계산한, 저점이 먼저 깨질 확률입니다.</p>`,'규칙: 회복선까지의 거리 ÷ 두 거리의 합. 회복선은 옛 고점, 또는 저점 +20%와 200일 평균 중 높은 쪽'));
+  S.push(step('매크로는 돕나',pc(lo),`<p>${n==null?'매크로 자료가 모자라 반영하지 않았습니다.':n<=1?`경보가 ${n}개뿐이라 ${pc(v.prob.position_only)}에서 낮췄습니다.`:n==2?'경보가 2개라 그대로 뒀습니다.':`경보가 ${n}개라 ${pc(v.prob.position_only)}에서 높였습니다.`} ${k=='down'?'':`저점이 깨질 확률이 35%보다 ${lo>.35?'높고':'낮아'}${lo>.35?(lo<.65?' 65%보다 낮아 이름을 붙이지 않습니다.':', 65%도 넘어 데드캣이라고 부릅니다.'):' 바닥이라고 부릅니다.'}`}</p>`,'규칙: 35% 이하면 바닥, 65% 이상이면 데드캣, 그 사이는 판단 보류'))}
+ else{S.push(step('문턱까지 남은 거리',pc(1-p.peak*.9/p.close,1),`<p>종가가 ${f0(p.peak*.9)}까지 내려가면 하락 국면으로 바꿉니다.</p>`,'규칙: 하락 국면으로는 하루 만에 바꿉니다'));
+  S.push(step('요즘 출렁임으로 닿을 만한가',pc(v.prob.enter_down_63d_formula),'<p>최근 20일 변동이 석 달 이어질 때 문턱에 닿을 이론값입니다. 실제 비율은 이보다 낮았습니다.</p>','규칙: 50%가 넘으면 꺾일 위험'));
+  S.push(step('매크로는 돕나',n==null?'?':n+'/4',`<p>켜진 경보 수입니다. 상승 국면에서는 이름을 바꾸지 않고, 3개 이상이면 새로 사는 것만 미룹니다.</p>`,'규칙: 네 경보의 기준은 아래에 있습니다'))}
+ $('steps').innerHTML=S.join('');
+ // ── 경보
+ const G={trend:[-12,12],credit:[-10,6],jobs:[0,40],curve:[-2,4]},E={trend:a=>`지수가 200일 평균보다 ${Math.abs(a.value)}% ${a.value<0?'아래':'위'}입니다. 아래로 내려가면 켜집니다.`,credit:a=>`위험한 회사채(HYG)가 국채(IEF)보다 석 달 새 ${Math.abs(a.value)}% ${a.value<0?'더 떨어졌습니다':'더 올랐습니다'}. 3% 넘게 떨어지면 켜집니다.`,jobs:a=>`4주 평균 ${a.level?.toLocaleString()}건으로 1년 최저${a.value<.5?' 수준입니다':`보다 ${a.value}% 많습니다`}. 12% 넘게 늘면 켜집니다.`,curve:a=>`10년 금리가 3개월 금리보다 ${Math.abs(a.value)}%포인트 ${a.value<0?'낮습니다':'높습니다'}. 뒤집히면 켜집니다.`};
+ $('alh').textContent=n==null?'매크로 경보, 자료가 모자랍니다':n==0?'매크로 경보는 모두 꺼져 있습니다':`매크로 경보는 4개 중 ${n}개가 켜져 있습니다`;
+ $('al').innerHTML=v.alarms.map(a=>{const[g0,g1]=G[a.id],q=x=>Math.min(98,Math.max(2,(x-g0)/(g1-g0)*100));
+  return `<div class="al"><h3>${esc(a.name)}</h3><div class="tr">${a.on==null?'':`<i style="${a.bad=='아래'?`left:0;width:${q(a.line)}%`:`left:${q(a.line)}%;right:0`}"></i><u style="left:${q(a.line)}%"></u><em style="left:${q(a.value)}%"></em>`}</div><div class="st ${a.on?'on':''}">${a.on==null?'자료 없음':a.on?'켜짐':'꺼짐'}</div><p>${a.on==null?'최신 값이 없어 셈에서 뺐습니다.':E[a.id](a)}${a.asof?` (${kd(a.asof)} 자료)`:''}</p></div>`}).join('');
+ const bar=(t,x,me,u)=>`<div class="bar ${me?'me':''}"><span>${t}</span><b>${pc(x)}</b><div><i style="width:${x*100}%"></i>${u!=null?`<u style="left:${u*100}%"></u>`:''}</div></div>`;
+ const st=h.storm['1967-2099'];$('storm').innerHTML=st.map((s,i)=>bar(['0~1개','2개','3개 이상'][i]+(n!=null&&(n<=1?0:n==2?1:2)==i?' (지금)':''),s.bear,n!=null&&(n<=1?0:n==2?1:2)==i)).join('');
+ $('stormn').textContent=`1967년 이후 날짜 기준입니다. 날짜는 같은 하락장끼리 겹치므로 따로 세면, 경보가 3개 이상으로 시작한 ${st[2].events}번 중 ${st[2].events_hit}번이 그렇게 됐습니다.`;
+ // ── 지도
+ const c0=C[0][0],M=[...h.weekly.filter(w=>w[0]<c0).map(w=>[w[0],w[1],w[2],w[3]]),...C.filter((c,i)=>i%5==0||i==C.length-1).map(c=>[c[0],c[1],c[3],c[4]])],order=['up','top','hold','bottom','deadcat','down'];
+ let rg=0,V=M,cur=-1;const RG=[['전체',0],['1973~75',['1972-06','1976-01']],['2000~03',['1999-06','2004-01']],['2007~09',['2007-01','2010-06']],['2020',['2019-10','2021-01']],['2022',['2021-09','2023-09']],['최근 2년',[C[0][0],'2999']]];
+ $('jump').innerHTML=RG.map((r,i)=>`<button data-i="${i}" aria-pressed="${!i}">${r[0]}</button>`).join('');
+ $('jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;rg=+b.dataset.i;for(const q of $('jump').children)q.setAttribute('aria-pressed',q==b);const r=RG[rg][1];V=r?(rg==6?C.map(c=>[c[0],c[1],c[3],c[4]]):M.filter(m=>m[0]>=r[0]&&m[0]<r[1])):M;cur=-1;dmap();msay()};
+ let mx;function dmap(){const s=$('map'),w=s.clientWidth,ht=s.clientHeight;if(!w)return;const v0=Math.log(Math.min(...V.map(m=>m[1]))),v1=Math.log(Math.max(...V.map(m=>m[1]))),B=ht-24,T=8,x=i=>i/(V.length-1)*w,y=a=>B-22-(Math.log(a)-v0)/(v1-v0)*(B-T-22);mx=x;let o='';
+  for(let i=0;i<V.length;){let j=i;while(j<V.length&&V[j][2]==V[i][2])j++;const a=x(i),b=x(Math.min(j,V.length-1));let d=`M${a.toFixed(1)} ${B}`;for(let q=i;q<=Math.min(j,V.length-1);q++)d+=`L${x(q).toFixed(1)} ${y(V[q][1]).toFixed(1)}`;o+=`<path d="${d}L${b.toFixed(1)} ${B}Z" style="fill:var(--${V[i][2]})" ${V[i][2]=='up'?'opacity=".88"':''}/>`;i=j}
+  let py='',lx=-99;const span=+V.at(-1)[0].slice(0,4)-+V[0][0].slice(0,4),every=span>30?10:1;V.forEach((m,i)=>{const yy=m[0].slice(0,4);if(yy!=py&&i&&+yy%every==0&&x(i)-lx>52&&x(i)<w-34){o+=`<text x="${x(i)}" y="${ht-3}" font-size="13" style="fill:var(--sub)">${yy}</text><line x1="${x(i)}" x2="${x(i)}" y1="${B}" y2="${B+5}" stroke="var(--sub)"/>`;lx=x(i)}py=yy});
+  if(cur>=0)o+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="0" y2="${B}" stroke="var(--ink)" stroke-width="2"/><circle cx="${x(cur)}" cy="${y(V[cur][1])}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;s.innerHTML=o}
+ function msay(){if(cur<0){const cnt={};V.forEach(m=>cnt[m[2]]=(cnt[m[2]]||0)+1);const dn=order.slice(2).reduce((a,q)=>a+(cnt[q]||0),0);$('mapsay').innerHTML=`이 기간의 ${pc(dn/V.length)}가 하락 국면이었습니다.`;return}
+  const m=V[cur],f=M.find(q=>Date.parse(q[0])>=Date.parse(m[0])+91*864e5);$('mapsay').innerHTML=`${kyd(m[0])}, 종가 ${f0(m[1])}: ${tag(m[2])} 매크로 경보 ${m[3]==null?'자료 부족':m[3]+'개'}. ${f?`석 달 뒤 ${f[1]>m[1]?'+':'−'}${Math.abs((f[1]/m[1]-1)*100).toFixed(1)}%.`:'석 달 뒤는 아직 모릅니다.'}`}
+ const pick=e=>{const r=$('map').getBoundingClientRect();cur=Math.max(0,Math.min(V.length-1,Math.round((e.clientX-r.left)/r.width*(V.length-1))));dmap();msay()};
+ $('map').addEventListener('pointermove',pick);$('map').addEventListener('pointerdown',pick);$('map').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();cur=Math.max(0,Math.min(V.length-1,(cur<0?V.length-1:cur)+d));dmap();msay()}});
+ $('key').innerHTML=order.map(q=>`<span><i style="background:var(--${q})"></i>${N[q]}</span>`).join('');
+ // ── 성적
+ const c=h.compare['1967'],e=h.events['1992'];
+ $('trust').innerHTML=`날짜로 세면 ${pc(c.named.acc)} 맞지만, 반등 하나를 한 번으로 세면 거의 동전 던지기입니다. 1992년 이후 처음 붙인 이름은 ${e.first_call_n}번 중 ${Math.round(e.first_call_acc*e.first_call_n)}번 맞았고, 무조건 데드캣이라고 해도 ${Math.round(e.always_deadcat*e.first_call_n)}번은 맞았습니다. 반등 초기의 이름보다, 확률이 한쪽으로 크게 기운 뒤의 이름을 믿으세요.`;
+ $('cmpn').textContent=`1967년 이후 ${(c.named.bottom.n+c.named.deadcat.n).toLocaleString()}일. 사건 단위로 다시 뽑으면 ${pc(h.named_ci[0])}~${pc(h.named_ci[1])} 사이입니다.`;
+ $('cmp').innerHTML=[['이 앱',c.named.acc,1],['200일 평균 위면 바닥',c.ma200_on_named],['무조건 바닥',c.always_bottom_named],['하락 폭 절반을 되찾으면 바닥',c.half_on_named]].map(a=>bar(...a)).join('');
+ $('cal').innerHTML=h.calib['1967'].map(b=>bar(`${Math.round(b.said*100)}%라고 말한 ${b.n}일`,b.was,0,b.said)).join('');
+ const bad=h.legs.filter(l=>l.was=='deadcat'&&l.bottom_call),b67=h.events['1967'];
+ $('miss').innerHTML=`<h3 style="padding-top:12px">바닥이라고 했다가 틀린 때</h3><p class="small">1967년 이후 바닥이라고 부른 ${b67.bottom_called}번 중 ${b67.bottom_called-b67.bottom_true}번 틀렸습니다. 맞은 때도 저점에서 보통 ${b67.lag}거래일 뒤, ${pc(b67.missed,1)} 오른 다음이었습니다.</p>`+bad.slice(-4).reverse().map(l=>`<div><b>${l.bottom_call.replace(/-/g,'. ')}</b><span>${kd(l.trough)} 저점에서 ${pc(l.missed,1)} 올라 바닥이라고 봤지만, 그 저점이 다시 깨졌습니다.${last==l&&l.trough>=p.peak_date?' 이번 하락에서 나온 오답입니다.':''}</span></div>`).join('');
+ // ── 석 달 뒤
+ const tb=h.table,big=n>=3;$('tb').innerHTML=[['all'],...order.filter(q=>q!='x').flatMap(q=>['<3','3+'].map(z=>[q,z]))].filter(([q,z])=>q=='all'||tb[q+'|'+z]?.days>=100).map(([q,z])=>{const r=q=='all'?tb.all:tb[q+'|'+z],now=q==k&&(z=='3+')==big;return `<tr ${now?'style="background:var(--soft);font-weight:700"':''}><td>${q=='all'?'모든 날 평균':`${N[q]}${['up','top','bottom'].includes(q)?'':z=='3+'?', 경보 3개 이상':', 경보 2개 이하'}`}${now?' (지금)':''}</td><td>${pc(r.up63)}</td><td>${pc(r.dip63)}</td><td>${r.ret63<0?'−':'+'}${pc(Math.abs(r.ret63),1)}</td></tr>`}).join('');
+ $('tbn').textContent='1967년 이후 날짜 기준이며, 100일이 안 되는 조합은 뺐습니다. 경보 3개 이상인 줄은 서로 다른 하락 국면 7~10번에서 나온 값이라 흔들림이 큽니다.';
+ $('alt').innerHTML=v.alternatives.map(a=>`<li>${esc(a.text)} 바꾸면 ${a.id==k?'지금과 같은 이름입니다.':`오늘 이름은 ${tag(a.id)}`}</li>`).join('');
+ $('src').innerHTML=[`S&amp;P 500 종가, 회사채·국채 ETF(HYG·IEF): 공동 시세 풀, ${kd(v.asof)}까지`,...v.alarms.filter(a=>a.id=='jobs'||a.id=='curve').map(a=>`${a.id=='jobs'?'주간 실업수당 청구(FRED ICSA)':'10년-3개월 금리차(FRED T10Y3M)'}: ${a.asof?kd(a.asof)+'까지':'없음'}`),`판정 ${esc(v.version)}판, 이름은 1년에 평균 ${Math.round(h.changes_per_year)}번 바뀌었습니다`].map(s=>`<li>${s}</li>`).join('');
+ const obs=new ResizeObserver(()=>{draw();dmap()});obs.observe($('chart'));obs.observe($('map'));say();msay();
+}).catch(e=>{$('h').textContent='판정을 불러오지 못했습니다';$('lead').textContent='자료 파일을 읽지 못했습니다. 잠시 뒤 새로 고쳐 주세요. ('+e.message+')'});
+}
+</script>
+</body>
+</html>

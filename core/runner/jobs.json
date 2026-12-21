@@ -7833,6 +7833,41 @@
    "where": "server",
    "need_1201": "아니오",
    "nice": 15,
+   "name": "regime-daily",
+   "where_why": "키 없음·표준 라이브러리 · 서버 시세 풀과 지표 장부를 읽음",
+   "mem_mb": 120,
+   "mem_src": "추정(일봉 3종목·지표 2개, 12/22 로컬 1초)",
+   "timeout_min": 5,
+   "cron": [
+    "44 6 * * 2-6",
+    "54 7 * * 2-6",
+    "25 18 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 core/regime/engine.py run --hub . --out regime"
+   ],
+   "commit": {
+    "paths": [
+     "regime/verdict.json"
+    ],
+    "message": "시장 국면 판정 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "매크로 국면 앱(core/regime/README.md, 화면 /regime/). 시세 풀(prices-daily 06:12·07:40)과 FRED(06:05·18:05) 뒤에 한 번씩. 자료가 비거나 튀면 앞 판정을 그대로 두고 실패로 끝남",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "풀 일봉을 읽음 — 07:54 회차가 07:40 풀 뒤"
+   }
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
    "name": "macro-more-short",
    "where_why": "키 없음·표준 라이브러리",
    "mem_mb": 60,
