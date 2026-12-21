@@ -19,6 +19,7 @@ import argparse, base64, json, os, struct, sys, time, urllib.error, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
+import alert_gate as AG  # noqa: E402  12/22 매수·매도 문구는 조건을 다 확인한 것만
 
 SUB = 'https://seoks.app/wealth/'
 HOSTS = ('fcm.googleapis.com', 'web.push.apple.com', 'updates.push.services.mozilla.com', 'push.services.mozilla.com',
@@ -305,7 +306,9 @@ def due(L, t=None):
             continue
         if str(a.get('at') or '') < (t - __import__('datetime').timedelta(days=2)).isoformat(timespec='minutes'):
             continue   # 이틀 넘게 묵은 것은 보내지 않음(밀린 알림 폭탄 막기)
-        out.append(a)
+        if a.get('gate') != AG.NEED and not AG.passed(a) and '다시 알림' in str(a.get('title') or ''):
+            continue   # 확인 안 된 트리거를 되풀이해 알리지 않음(화면에는 남음)
+        out.append(AG.guard(a))
     return out, st
 
 
@@ -313,6 +316,10 @@ def send(L, data, dry=False, opener=None, tg=None, t=None):
     batch, st = due(L, t)
     tnow = t or B.now()
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
+    if again and not AG.is_open():   # 12/22 문이 닫혀 있으면 예약된 '한 번 더'도 보내지 않음(트리거 문구가 섞여 있을 수 있음)
+        st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again]
+        B.write(os.path.join(L, 'wealth', 'turn', 'push_state.json'), st, mode=0o644) if not dry else None
+        again = []
     if again and not dry:   # 강한 행동 알림은 텔레그램을 한 번 더(5분 뒤 — 이 작업은 10분마다라 다음 회차, JUDGE 9절)
         bodies = [x.get('text') for x in again if x.get('text')]
         tg_send_all('자산관리사: 행동 알림 다시\n\n' + '\n\n'.join(bodies) if bodies else '', tg)

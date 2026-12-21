@@ -103,6 +103,7 @@ const fmt = (v) => {
   return Math.abs(x) >= 1000 ? x.toLocaleString('en-US', { maximumFractionDigits: 0 }) : x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 export function sayOf(t, m, st, d) {
+  if (t.state === '확인 필요') return t.check_why || '선에 닿았지만 약속한 조건을 모두 확인하지 못함 — 아직 사고팔지 마세요';
   if (st == null) [st, d] = stageOf(t, m);
   if (/발동/.test(t.state || '') && st === 'watch') { st = 'hit'; d = 0; }
   const tpl = (t.say && typeof t.say === 'object' && t.say[st]) || SAY_DEFAULT[st] || '';

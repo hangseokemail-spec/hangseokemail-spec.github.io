@@ -8,7 +8,7 @@ import { infoOf } from '../stock/js/core/holdings.js';
 import { BOOK, postBook, fmtFull, isNewJ, markSeenJ, maNote } from './book.js?v=20261218c';
 import { pickPerf, portPerf, chkBtn, lookThrough, tickOf as tickK } from './extra.js?v=20261220s';
 import { compareHtml, compareState, bindCompare, itemRet, table as cmpTable } from './compare.js?v=20261216a';
-import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261218c';
+import { live, liveMeasure, stageOf, sayOf, STAGE_KO, liveDoc, hm } from './live.js?v=20261222a';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -532,9 +532,10 @@ export function actTab(sc, { nameOf }) {
   const nm = (t) => (hasT(t.target) ? nameOf(t.target) : t.target || '');
   const hot = T.filter((t) => (isFired(t) || t.state === CLASH) && !/^auto_done|^done|^skip/.test(lastAction(t.id)?.choice || ''));
   const held = T.filter((t) => t.state === '보류');
+  const need = T.filter((t) => t.state === '확인 필요');   /* 12/22 석스님 — 조건을 다 확인하지 못한 것은 할 일로 말하지 않음 */
   const open = T.filter(isOpen);
   const gated = T.filter((t) => t.state === GATED);   /* 12/18 JUDGE 17절 — 대세와 어긋나 쉬는 트리거는 아래 접힌 한 줄로만 */
-  const past = T.filter((t) => !isOpen(t) && !hot.includes(t) && !held.includes(t) && t.state !== '대체됨' && t.state !== GATED);
+  const past = T.filter((t) => !isOpen(t) && !hot.includes(t) && !held.includes(t) && !need.includes(t) && t.state !== '대체됨' && t.state !== GATED);
   const groups = (L) => { const g = new Map(); for (const t of L) { const k = causeKey(t); if (!g.has(k)) g.set(k, []); g.get(k).push(t); } return [...g.values()]; };
   const hotG = groups(hot);
   const withD = open.filter((t) => distOf(t) != null);
@@ -545,6 +546,7 @@ export function actTab(sc, { nameOf }) {
   const tks = Object.keys(byT).sort((a, b) => Math.min(...byT[a].map((t) => Math.abs(distOf(t) ?? 99))) - Math.min(...byT[b].map((t) => Math.abs(distOf(t) ?? 99))));
   return `${hot.length ? `<section class="fireband" role="alert" id="t-clash"><h2>지금 울린 트리거 ${hotG.length}${hotG.length !== hot.length ? ` <span class="cap">(${hot.length}장을 원인별로 묶음)</span>` : ''}</h2>${hotG.map((L) => { const t = L[0], la = lastAction(t.id); return `${causeCard(L, nm, false)}${t.if_not ? `<p class="sub">안 하면: ${esc(t.if_not)}</p>` : ''}
       <p class="cap">${la ? esc(CH[la.choice] || la.choice) : '계좌가 바뀌면 전략실이 자동으로 확인해 채점해요(물어보지 않음 — 다른 종목을 사도 그대로 기록)'}</p>${sideOf(t) === 'buy' && t.state !== CLASH ? `<div class="row">${chkBtn(String(t.target || '').split(':').pop())}</div>` : ''}`; }).join('')}</section>` : ''}
+    ${need.length ? `<section class="card"><h2>조건 확인 필요 — 아직 사고팔지 마세요 <span class="cap">${need.length}</span></h2><p class="sub">걸어 둔 선에는 닿았지만 함께 약속한 조건(종가·이틀 연속·이익 추정·발표 뒤)을 아직 모두 확인하지 못했어요. 확인이 끝나기 전에는 할 일이 아니에요.</p><ul class="list">${need.map((t) => `<li><b>${esc(nm(t))}</b> ${esc(maNote(condTxt(t.cond), t.target))}${t.fired_value ? ` <span class="cap">(닿을 때 ${esc(t.fired_value)})</span>` : ''}</li>`).join('')}</ul></section>` : ''}
     ${held.length ? `<section class="card"><h2>보류 — 지금은 하지 않음 <span class="cap">${held.length}</span></h2>${groups(held).map((L) => causeCard(L, nm, true)).join('')}</section>` : ''}
     <section class="card ladder"><h2>사다리 — 지금 값에서 각 선까지</h2>
       <ul class="rungs">${sells.map((t) => rung(t, 'sell')).join('')}<li class="nowline"><span>지금</span></li>${buys.map((t) => rung(t, 'buy')).join('')}</ul>

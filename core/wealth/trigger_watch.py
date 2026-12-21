@@ -46,6 +46,7 @@ sys.path.insert(0, HERE)
 import wbase as B  # noqa: E402
 import turn_alert as T  # noqa: E402
 import ma_levels as MA  # noqa: E402
+import alert_gate as AG  # noqa: E402  12/22 조건을 다 확인한 것만 '발동'
 import trigger_axis as AX  # noqa: E402  12/18 한 축 한 방향(협의체 K1~K11)
 
 PORT_NOTE = '포트가 바뀌어 새 판단 전 — 이 계좌에 아직 그 종목·현금이 있는지 먼저 확인'
@@ -746,6 +747,7 @@ def run(L, hub, data, dry=False, t=None, q=None):
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
     fired, repeat, loud, near, stale, gated = [], [], [], [], [], []
+    need = []   # 12/22 선에 닿았지만 확인 안 됨
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
@@ -779,6 +781,17 @@ def run(L, hub, data, dry=False, t=None, q=None):
         st = x.get('state') or '대기'
         tid = str(x.get('id') or '')
         if not tid:
+            continue
+        if st == '발동' and not AG.is_open():   # 12/22 문이 닫힌 동안 이미 울린 것도 '확인 필요'로 — 화면이 "지금 할 일"이라고 말하지 않게
+            x.update(state=AG.NEED, check_why=f'선에 닿았지만 약속한 조건을 모두 확인하지 못함 — {AG.WAIT_WORDS}')
+            st = AG.NEED
+        if st == AG.NEED:
+            if x.get('until') and str(x['until']) < today:
+                x.update(state='만료', closed_at=B.stamp(t))
+                continue
+            if not px_stale(x.get('target'), q, t.date()):
+                x['measure'] = measure(x.get('cond'), x.get('target'), q) or x.get('measure')
+            x['checked'], x['stage'], x['say_now'] = B.stamp(t), 'watch', x.get('check_why') or AG.WAIT_WORDS
             continue
         if st in ('대기', GATED, '발동'):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
             g = gate_ok(x, STANCE)
@@ -846,6 +859,14 @@ def run(L, hub, data, dry=False, t=None, q=None):
             st2, d2 = stage_of(x, m)
             if st2 not in ('hit', 'past'):   # 발동 = 닿음(지표·EPS 조건 포함)
                 st2, d2 = 'hit', 0.0
+            if not AG.is_open():   # 확인 안 된 닿음 — 중립 문구로 한 번만, 매수·매도 문구는 held 칸에
+                x.update(state=AG.NEED, stage='watch', check_why=f'선에 닿았지만 약속한 조건을 모두 확인하지 못함 — {AG.WAIT_WORDS}')
+                x['say_now'] = x['check_why']
+                rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
+                if x.get('level') != 'low' and not dry:
+                    B.queue_alert(L, AG.neutral(rec))
+                need.append(tid)
+                continue
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
             rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
             if x.get('port_stale'):
@@ -944,11 +965,11 @@ def run(L, hub, data, dry=False, t=None, q=None):
             B.write(os.path.join(L, 'wealth', 'triggers.json'), j, mode=0o644)
             wrote = True
         write_live_syms(L, hub, trs)
-    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 충돌 {len(clash)} · 보류 재검토 {len(rearm)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)} · 대세 대기 닿음 {len(gated)}(재료 큐만)'
+    print(f'걸어 둔 트리거: {len(trs)}개 · 발동 {len(fired)} · 확인 필요 {len(need)} · 충돌 {len(clash)} · 보류 재검토 {len(rearm)} · 가까워짐 {len(near)}(화면만) · 다시 알림 {len(repeat)} · 시세 묵음 {len(stale)} · 대세 대기 닿음 {len(gated)}(재료 큐만)'
           f" · 장중 값 {len((q or {}).get('live') or ())} · 장부 {'씀' if wrote else '그대로(시세 칸만 바뀜)'}(이름 안 찍음)")
     if not dry:
         mark_seen(t)
-    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote, 'clash': clash, 'rearm': rearm, 'gated': gated}
+    return {'fired': fired, 'repeat': repeat, 'near': near, 'stale': stale, 'wrote': wrote, 'clash': clash, 'rearm': rearm, 'gated': gated, 'need': need}
 
 
 def main():

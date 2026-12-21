@@ -9,6 +9,9 @@ import datetime as dt, hashlib, hmac, json, os, subprocess, sys, tempfile, time,
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUB = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+_G = os.path.join(tempfile.mkdtemp(), 'gate.json')
+open(_G, 'w').write('{"open": true}')
+os.environ['WEALTH_GATE_FILE'] = _G   # 옛 흐름 시험은 열린 문으로 — 닫힌 문은 test_gate.py
 import wbase as B  # noqa: E402
 import turn_alert as T  # noqa: E402
 import triggers as G  # noqa: E402
