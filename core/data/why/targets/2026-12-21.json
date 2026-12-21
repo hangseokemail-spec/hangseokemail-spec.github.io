@@ -1,0 +1,109 @@
+{
+ "date": "2026-12-21",
+ "made": "2026-12-22 06:11",
+ "by": "why_targets.py",
+ "board": "/home/claude/seoks/data/board/2026-12-21.json",
+ "items": [
+  {
+   "t": "CSGP",
+   "chg": 8.77,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Costar Group Inc"
+  },
+  {
+   "t": "GM",
+   "chg": 7.44,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "General Motors Company"
+  },
+  {
+   "t": "HAS",
+   "chg": -6.5,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Hasbro Inc"
+  },
+  {
+   "t": "VST",
+   "chg": 6.46,
+   "why_for": [
+    "S&P500 강세 상위"
+   ],
+   "name": "Vistra Corp"
+  },
+  {
+   "t": "CHTR",
+   "chg": -4.89,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Charter Communications Inc"
+  },
+  {
+   "t": "TGT",
+   "chg": -4.58,
+   "why_for": [
+    "S&P500 약세 상위"
+   ],
+   "name": "Target Corp"
+  },
+  {
+   "t": "ANET",
+   "chg": 1.98,
+   "why_for": [
+    "52주 신고가"
+   ]
+  },
+  {
+   "t": "CSCO",
+   "chg": 0.4,
+   "why_for": [
+    "52주 신고가"
+   ]
+  }
+ ],
+ "sectors": [
+  {
+   "s": "XLC",
+   "chg": 1.08,
+   "chg_1m": 12.13,
+   "why_for": [
+    "1일 상위",
+    "1개월 상위"
+   ]
+  },
+  {
+   "s": "XLE",
+   "chg": 0.82,
+   "chg_1m": -0.57,
+   "why_for": [
+    "1일 상위"
+   ]
+  },
+  {
+   "s": "XLRE",
+   "chg": -0.79,
+   "chg_1m": 2.5,
+   "why_for": [
+    "1일 하위"
+   ]
+  },
+  {
+   "s": "XLP",
+   "chg": -2.08,
+   "chg_1m": -2.86,
+   "why_for": [
+    "1일 하위",
+    "1개월 하위"
+   ]
+  }
+ ],
+ "note": [
+  "신저가 목록 없음 — 현황판 nl_list 없음(O-seoks-신저가목록 전)·공동 시세 풀 없는 곳"
+ ]
+}

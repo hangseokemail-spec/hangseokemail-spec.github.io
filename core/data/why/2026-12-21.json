@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-21",
+ "made": "2026-12-22 06:15",
+ "by": "seoks",
+ "items": [
+  {
+   "t": "GM",
+   "chg": 7.44,
+   "why": "골드만삭스가 2027년 세계 자동차 업계 이익이 20% 늘 것으로 봤고, 12/21이 나스닥100 편입 첫날이라 지수를 따라 사는 자금도 들어왔다.",
+   "src": [
+    "Benzinga|https://www.benzinga.com/trading-ideas/movers/26/12/64357589/gm-stock-jumps-on-goldmans-auto-profit-call-and-nasdaq-100-debut-whats-going-on",
+    "AP|https://ny1.com/nyc/all-boroughs/ap-top-news/2026/12/21/wall-street-rises-toward-a-4th-straight-gain"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  },
+  {
+   "t": "VST",
+   "chg": 6.46,
+   "why": "아마존·엑스에너지와 함께 펜실베이니아 비버밸리 원전 부지에 소형 원전을 짓는 공동개발에 합의했다고 12/21 전해졌다.",
+   "src": [
+    "AP|https://ny1.com/nyc/all-boroughs/ap-top-news/2026/12/21/wall-street-rises-toward-a-4th-straight-gain",
+    "Reuters|https://gvwire.com/2026/12/21/wall-street-eyes-fourth-day-of-gains-as-megacaps-rally-offset-chip-weakness/"
+   ],
+   "kind": "수주",
+   "sure": "확인"
+  },
+  {
+   "t": "TGT",
+   "chg": -4.58,
+   "why": "골드만삭스가 12/10 의견을 매도로 낮춘(목표가 168→138달러) 부담에 1년간 약 67% 오른 뒤 차익 매물이 겹쳤고, 12/21 필수소비재 업종 전체가 약했다.",
+   "src": [
+    "Benzinga|https://www.benzinga.com/trading-ideas/movers/26/12/64354481/why-is-target-stock-falling-monday"
+   ],
+   "kind": "업종",
+   "sure": "확인"
+  }
+ ],
+ "sectors": [
+  {
+   "s": "XLC",
+   "why": "알파벳이 새 AI 모델 '제미나이 헬륨' 평가에 오르고 메타도 올라 12/21 커뮤니케이션 업종이 지수 상승을 이끌었다.",
+   "src": [
+    "Reuters|https://gvwire.com/2026/12/21/wall-street-eyes-fourth-day-of-gains-as-megacaps-rally-offset-chip-weakness/",
+    "Benzinga|https://benzinga.com/markets/equities/26/12/64351916/stock-market-today-anthropic-nasdaq-100-debut-chip-equipment-10-year-yield-5"
+   ]
+  },
+  {
+   "s": "XLP",
+   "why": "10년물 금리가 5%를 다시 넘은 12/21 필수소비재 업종이 금리 부담으로 가장 약했다.",
+   "src": [
+    "Benzinga|https://benzinga.com/markets/equities/26/12/64351916/stock-market-today-anthropic-nasdaq-100-debut-chip-equipment-10-year-yield-5"
+   ]
+  }
+ ],
+ "note": "CSGP·HAS·CHTR는 믿을 만한 원인 기사가 없거나 기사끼리 엇갈려 뺌. CSCO·ANET(신고가)는 12/21 당일 개별 원인 기사를 찾지 못해 뺌. XLE·XLRE는 브리프 Chart 탭 몫."
+}
