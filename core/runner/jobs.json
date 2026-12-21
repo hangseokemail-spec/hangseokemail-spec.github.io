@@ -3121,6 +3121,10 @@
    "name": "etf-us-changes",
    "lane": "slow",
    "repo": "seoks-ledger",
+   "after": [
+    "etf-gem-fill:changed"
+   ],
+   "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
    "checkouts": [
     {
      "repo": "etf-tracker",
@@ -11763,7 +11767,8 @@
    "mem_src": "추정(표준 라이브러리)",
    "need_1201": "아니오",
    "timeout_min": 2,
-   "late_ok_min": 40,
+   "late_ok_min": 150,
+   "late_ok_why": "12/22 금융 프로젝트: 아침 실행기 줄이 1시간 넘게 밀린 날(12/22) 06:20 칸이 40분 한도로 사라져 ETF 빈칸 일감이 안 나감",
    "cron": [
     "20 6 * * 2-6"
    ],
@@ -16552,6 +16557,16 @@
    "cron": [
     "35 7 * * 2-6"
    ],
+   "late_ok_min": 150,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/agents/gemchat/out/*-ETF빈칸.md"
+     ]
+    }
+   ],
+   "watch_why": "12/22 금융 프로젝트: 제미나이 결과가 07:35 뒤에 와도 바로 줍게(줄 밀림 대비)",
    "cmd": [
     "python3 \"$RUNNER_HUB/core/etf/gem_fill.py\" --ledger . --hub \"$RUNNER_HUB\""
    ],
