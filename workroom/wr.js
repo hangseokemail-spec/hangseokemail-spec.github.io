@@ -1418,8 +1418,23 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
+/* 12/21 석스님 "승인 받으러 오는 애들 텔레그램에도 … 거기서 선택하면 너한테 전달" — 텔레그램 「연합 작전 중계」 방 글의 보기 단추는
+   /workroom/?ask=<번호>&pick=<A~D> 주소. 잠금이 풀린 뒤 한 번만 고른 답을 보내고 주소에서 지움. 이미 답한 건은 서버가 그 답을 돌려줌(두 번 처리 없음). */
+async function deepAsk() {
+  const q = new URLSearchParams(location.search), id = q.get('ask'), k = (q.get('pick') || '').toUpperCase().slice(0, 1);
+  if (!id) return;
+  q.delete('ask'); q.delete('pick'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  if (LOCAL || demo || !/^[A-D]$/.test(k)) return;
+  try {
+    const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, choice: k }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+    ANSWERED.add(id);
+    toast(j.again ? `이미 답한 질문이에요 — 그때 고른 ${j.choice || '답'} 그대로 둡니다` : `${k} — 골랐어요. 물은 친구에게 전했어요`);
+  } catch (e) { toast('승인 답을 못 보냈어요: ' + e.message + ' — 승인실에서 다시 골라 주세요'); }
+}
 async function start() {
   $('#app').hidden = false;
+  deepAsk();
   await loadHouse(); buildMap(); courierInit();
   if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; }, SSET, sitExtra };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }

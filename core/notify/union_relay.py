@@ -22,7 +22,7 @@
       첫 줄 '# 제목'은 굵은 머리 대신 '답 · 제목'으로. 3,800자 넘으면 나눠 보냄. 키·비밀번호 꼴은 가림(보유 종목은 비공개 방이라 그대로).
 시트 읽기: rclone 원격(seoks-drive:) 토큰으로 ① Sheets API → ② 드라이브 xlsx 내보내기(표준 라이브러리로 풂). 값은 출력하지 않는다.
 """
-import argparse, csv, datetime as dt, hashlib, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile
+import argparse, csv, glob, datetime as dt, hashlib, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -455,6 +455,97 @@ def watch_look(a, st):
         return None, [], [], None, errs + [f'작업실 보기: {type(e).__name__}'], None
 
 
+# ── 승인실 질문 → 텔레그램(12/21 석스님 "작업실에 승인 받으러 오는 애들 … 텔레그램에도 동일한 메세지 … 거기서 선택하면 너한테 전달") ──
+# 질문 파일은 qa_api 자료 폴더 radar-data/workroom-asks/<번호>.json(읽기만). 보기 단추는 주소 단추 → seoks.app/workroom/?ask=<번호>&pick=<A~D>
+# (잠금 쿠키가 있는 석스님 기기에서만 답이 들어감, getUpdates·콜백 안 씀 — 서버 봇과 안 부딪힘). 답은 앱이든 텔레그램이든 같은 /api/workroom/answer
+# 한 곳으로 가고 이미 답한 건은 그 답을 돌려주므로 두 번 처리되지 않음. 답이 생기면 텔레그램 글의 단추를 지우고 '고름' 줄로 바꿈.
+ASK_URL = 'https://seoks.app/workroom/'
+ASK_WHO = {'ca': '클로드 A', 'cb': '클로드 B', 'astra': '아스트라', 'gem': '네온', 'grok': '그록', 'muse': '뮤즈', 'pickle': '피클',
+           'dot': 'Dot', 'vooy': 'Vooy', 'bd': 'B 듀엣', 'bird': '버드'}
+
+
+def _asks(sd):
+    d = os.path.join(sd, 'radar-data', 'workroom-asks')
+    out = []
+    for f in sorted(glob.glob(os.path.join(d, '*.json')))[-80:]:
+        try:
+            out.append(json.load(open(f, encoding='utf-8')))
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
+def _ask_text(r, done=False):
+    who = ASK_WHO.get(r.get('who'), r.get('who') or '')
+    lines = [f"[승인실] {who}{(' · ' + r['project']) if r.get('project') else ''}", clean(r.get('q') or '')]
+    if r.get('why'):
+        lines.append(clean(r['why']))
+    for o in r.get('options') or []:
+        lines.append(f"{o['k']}. {o['t']}" + (' (추천)' if o.get('rec') else ''))
+    if done:
+        pick = (r.get('choice') or '') + ('. ' + r['choice_text'] if r.get('choice_text') else '')
+        lines.append(f"✓ 석스님 선택: {pick or '직접 적음'}" + (f" / 메모: {clean(r['note'])}" if r.get('note') else '') + ' — 물은 친구에게 전함')
+    elif r.get('state') == 'stale':
+        lines.append('사흘 넘게 답이 없어 내려감')
+    else:
+        lines.append('아래 단추를 누르면 작업실에서 그 답으로 바로 전해져요(앱에서 골라도 같음, 먼저 고른 것 하나만)')
+    return mask('\n'.join(lines))[:MAX_MSG]
+
+
+def _ask_kb(r):
+    rows = [[{'text': f"{o['k']}. {o['t'][:28]}" + (' ★' if o.get('rec') else ''), 'url': f"{ASK_URL}?ask={r['id']}&pick={o['k']}"}]
+            for o in r.get('options') or []]
+    rows.append([{'text': '작업실 승인실에서 보기', 'url': ASK_URL}])
+    return json.dumps({'inline_keyboard': rows}, ensure_ascii=False)
+
+
+def asks_todo(sd, st):
+    """보낼 새 질문, 고칠(답한·내려간) 글."""
+    seen = st.get('asks') or {}
+    new, fix = [], []
+    for r in _asks(sd):
+        aid, s = r.get('id'), r.get('state')
+        if not aid:
+            continue
+        m = seen.get(aid)
+        if not m and s == 'open':
+            try:
+                if (now() - dt.datetime.fromisoformat(r['at'])).total_seconds() > 3 * 86400:
+                    continue
+            except (KeyError, ValueError):
+                pass
+            new.append(r)
+        elif m and m.get('msg') and not m.get('closed') and s in ('answered', 'stale'):
+            fix.append((r, m))
+    return new, fix
+
+
+def asks_tick(sd, st):
+    if not st.get('asks_primed'):   # 처음 켤 때 이미 답한·오래된 질문은 본 것으로(열린 것만 보냄)
+        st['asks'] = {r['id']: {'closed': True} for r in _asks(sd) if r.get('id') and r.get('state') != 'open'}
+        st['asks_primed'] = now().isoformat(timespec='minutes')
+    new, fix = asks_todo(sd, st)
+    seen, sent, errs = st.setdefault('asks', {}), 0, []
+    for r in new:
+        res = bot('sendMessage', chat_id=st['chat_id'], text=_ask_text(r), reply_markup=_ask_kb(r), disable_web_page_preview='true')
+        if res.get('ok'):
+            seen[r['id']] = {'msg': res['result']['message_id'], 'at': r.get('at')}
+            sent += 1
+        else:
+            errs.append(mask(res.get('description', '')))
+    for r, m in fix:
+        res = bot('editMessageText', chat_id=st['chat_id'], message_id=m['msg'], text=_ask_text(r, r.get('state') == 'answered'),
+                  disable_web_page_preview='true')   # reply_markup 없이 고치면 단추가 사라짐
+        if res.get('ok') or 'not modified' in str(res.get('description', '')) or 'not found' in str(res.get('description', '')):
+            m['closed'] = True
+        else:
+            errs.append(mask(res.get('description', '')))
+    if len(seen) > 400:
+        for k in sorted(seen)[:-400]:
+            seen.pop(k, None)
+    return sent, len(fix), errs
+
+
 def batch_due(st):
     last = st.get('last_batch_at')
     try:
@@ -468,6 +559,12 @@ def cmd_idle(a):
     if not st.get('chat_id'):
         print('중계 방 번호 없음(find 먼저)')
         return 0
+    try:
+        an, af = asks_todo(a.state, st)
+        if an or af or not st.get('asks_primed'):
+            return 1
+    except Exception as e:  # noqa: BLE001
+        print('승인실 읽기 실패', mask(str(e)))
     W, wu, wb, _, _, pr = watch_look(a, st)
     if W and (pr is not None or wu or ((wb or st.get('w', {}).get('pend')) and batch_due(st))):
         return 1
@@ -496,6 +593,12 @@ def cmd_run(a):
         return finish_run(a, st, status, 1)
     W, wu, wb, wm, werr, pr = watch_look(a, st)
     wsent, werrs = 0, list(werr)
+    try:   # 승인실 질문은 시트 읽기와 따로 — 시트가 막혀도 나감
+        an, af, aerr = asks_tick(a.state, st)
+        status['asks'] = {'sent': an, 'closed': af, 'errs': aerr[:3]}
+        save_state(a.state, st)
+    except Exception as e:  # noqa: BLE001
+        status['asks'] = {'err': mask(str(e))[:200]}
     if W and pr is not None:          # 처음 켬: 지금 것은 본 것으로, 요약 한 줄
         w = st.setdefault('w', {})
         line = W.prime(w, *pr)
