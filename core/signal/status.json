@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T20:05:50+09:00",
+ "updated": "2026-12-21T20:12:31+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-2150-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T21:29:16+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/signal/seokonomy/inbox/20261220-2140-hq-리포트비중.md": {
    "app": "seokonomy",
    "status": "next-regular",
@@ -462,6 +455,11 @@
    "app": "a-takeover",
    "status": "next-regular",
    "at": "2026-12-21T20:05:50+09:00"
+  },
+  "core/signal/finance/inbox/20261221-2010-hq-새모델점검-고칠안.md": {
+   "app": "finance",
+   "status": "next-regular",
+   "at": "2026-12-21T20:12:31+09:00"
   }
  }
 }
