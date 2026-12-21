@@ -301,6 +301,12 @@ def payload_of(a):
             'url': a.get('url') or '/wealth/#alerts', 'level': a.get('level', 'mid')}
 
 
+def gate_state():
+    """가짜 판단 한 줄을 실제 문에 넣어 본 결과."""
+    z = AG.guard({'id': 'z', 'kind': 'judgment', 'title': '새 판단 AAA', 'push': 'AAA 절반 매도'})
+    return ('열림' if AG.is_open() else '닫힘') + ' · 협의체 글 ' + ('내용까지' if 'AAA' in json.dumps(payload_of(z), ensure_ascii=False) + tg_text([z], True) + said_of(z) else "'앱에서 확인'만")
+
+
 def live_of(L, hub, t, facts=None):
     """보내는 순간 장부의 트리거를 다시 재는 함수 → live(ids) = {id: {state, fires, ok, acked}}. 자료는 처음 부를 때 한 번만 읽는다."""
     box = {}
@@ -544,6 +550,12 @@ def main():
         return
     vapid(a.data)   # 키가 없으면 미리 만들어 둠(화면이 구독할 수 있게)
     send(os.path.abspath(a.ledger), a.data, dry=a.dry, hub=os.path.abspath(a.hub))
+    g = gate_state()
+    print('알림 문:', g)
+    st = B.sent_log(a.ledger)
+    if not a.dry and st and st.get('gate') != g:   # 바뀔 때만 장부에 — 서버가 지금 어느 문으로 보내는지 밖에서 볼 수 있게
+        st['gate'] = g
+        B.write(os.path.join(a.ledger, 'wealth', 'turn', 'push_state.json'), st, mode=0o644)
 
 
 if __name__ == '__main__':
