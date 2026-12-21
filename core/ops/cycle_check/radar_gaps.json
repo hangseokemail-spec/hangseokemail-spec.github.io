@@ -1,12 +1,12 @@
 {
- "at": "2026-12-22T03:49+09:00",
- "rf_at": "2026-12-22T00:53+09:00",
+ "at": "2026-12-22T07:24+09:00",
+ "rf_at": "2026-12-22T05:21+09:00",
  "gaps": [
   {
    "key": "radargold:rdef",
    "what": "레이더 화면 숫자 정답표 틀림 — rdef 1곳: TTE FY2026Q3",
    "fix": "core/radar/golden/golden.json 규칙 rdef — anchor면 원천 숫자, yoy·seq면 분기 줄(v3/gen.py Q), kt면 v3/gen.py fm, handoff면 events.py 묶음",
-   "runs": 3
+   "runs": 4
   }
  ]
 }
