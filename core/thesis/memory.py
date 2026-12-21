@@ -11,6 +11,8 @@
   core/thesis/memory/pending_why.json   밤 재생을 통과해 기전·맞수 한 줄을 기다리는 고리(브리프 의장이 채움)
   core/thesis/memory/log.jsonl          모든 사건(생김·강화·잊음·시험·굳음·고쳐 씀) — 거꾸로 보기용
   core/thesis/memory/retest.jsonl       재공고화로 생긴 '시차·조건 재시험' 일감 줄
+  core/thesis/memory/retest_done.jsonl  재시험 결과(밤 재생이 하루 RETEST_MAX건까지 소비 — 12/21 고침)
+  core/thesis/memory/broken.jsonl       깨진 JSONL 줄 보관(12/21 B-01) · 바꾼 날 장부 core/thesis/CHANGES.md
   core/thesis/memory/journal/<날짜>.json 주간 기억 일지(석코노미 Verdict '이번 주 기억 일지' 세 칸)
   core/thesis/memory/trials.jsonl       빠른 트랙 시도 전부(새 문 gate.py + 옛 문 그림자) — 뇌 로직 7
   core/thesis/memory/trials_month.json  달별 시도·통과 수·통과율(감시만 — 강등 없음, 12/13 결정 3)
@@ -47,7 +49,7 @@ KST = L.KST
 MEM = os.path.join(HERE, 'memory')
 P = {k: os.path.join(MEM, v) for k, v in {
     'short': 'short.jsonl', 'long': 'long.json', 'archive': 'archive.jsonl', 'pending': 'pending_why.json',
-    'log': 'log.jsonl', 'retest': 'retest.jsonl', 'journal': 'journal', 'pinned': 'pinned.json', 'pinned_status': 'pinned_status.json',
+    'log': 'log.jsonl', 'retest': 'retest.jsonl', 'retest_done': 'retest_done.jsonl', 'journal': 'journal', 'pinned': 'pinned.json', 'pinned_status': 'pinned_status.json',
     'misses': 'misses.jsonl', 'scorecard': 'scorecard.json', 'monthly': 'monthly.json',
     'trials': 'trials.jsonl', 'trials_month': 'trials_month.json', 'regime': 'regime.json', 'status_hist': 'status_hist.jsonl',
     'miss_review': 'miss_review.json'}.items()}
@@ -92,25 +94,61 @@ def today_s():
 
 
 def _jl(p):
-    out = []
+    """JSONL 읽기. 깨진 줄은 버리지 않고 memory/broken.jsonl로 옮겨 적는다(12/21 고침 — 제미나이 B-01·점검 2차 P6:
+    조용히 버린 뒤 short.jsonl을 다시 쓰면 그 줄이 영구 유실됐다. 같은 줄은 한 번만 옮김)."""
+    out, bad = [], []
     try:
-        for line in open(p, encoding='utf-8'):
-            line = line.strip()
-            if line:
+        with open(p, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        out.append(json.loads(line))
+                    except ValueError:
+                        bad.append(line)
+    except OSError:
+        pass
+    if bad and os.path.basename(p) != 'broken.jsonl':
+        _keep_broken(p, bad)
+    return out
+
+
+def _keep_broken(p, bad):
+    bp = os.path.join(os.path.dirname(p), 'broken.jsonl')
+    seen = set()
+    try:
+        with open(bp, encoding='utf-8') as f:
+            for line in f:
                 try:
-                    out.append(json.loads(line))
+                    r = json.loads(line)
+                    seen.add((r.get('file'), r.get('raw')))
                 except ValueError:
                     pass
     except OSError:
         pass
-    return out
+    new = [x for x in bad if (os.path.basename(p), x[:2000]) not in seen]
+    if not new:
+        return
+    at = now_kst().strftime('%Y-%m-%d %H:%M')
+    with open(bp, 'a', encoding='utf-8') as f:
+        for x in new:
+            f.write(json.dumps({'at': at, 'file': os.path.basename(p), 'raw': x[:2000]}, ensure_ascii=False) + '\n')
+    print(f'경고: {os.path.basename(p)} 깨진 줄 {len(new)}개 → broken.jsonl로 옮김', file=sys.stderr)
+
+
+def _atomic_write(p, text):
+    """같은 폴더 임시 파일 → fsync → os.replace(12/21 고침 — B-05 비원자적 덮어쓰기). 도중에 죽어도 옛 파일은 그대로."""
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    tmp = f'{p}.tmp{os.getpid()}'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, p)
 
 
 def _wjl(p, rows):
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'w', encoding='utf-8') as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+    _atomic_write(p, ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows))
 
 
 def _ajl(p, row):
@@ -120,8 +158,7 @@ def _ajl(p, row):
 
 
 def _wj(p, obj):
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    json.dump(obj, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    _atomic_write(p, json.dumps(obj, ensure_ascii=False, indent=1))
 
 
 def log(ev, **kw):
@@ -730,33 +767,66 @@ def _p0(spec, lag, want, today, years=2):
 
 
 def _episode_step(ln, st, e, today):
-    """켜짐 since가 새로 보이면 에피소드 열고, since+lag가 지나면 한 번 채점(적중 True/실패 False). 채점 안 했으면 None."""
+    """켜짐 since가 새로 보이면 에피소드 열고, since+lag가 지난 것마다 한 번씩 채점. → [적중 True/실패 False …](채점 없으면 []).
+    12/21 고침(점선면 넘김 버그 ②, 아스트라 지적): 열린 사건을 하나(open)만 두어 만기 전에 다시 켜지면 앞 사건을 덮어썼다 →
+    열린 사건 목록(opens)으로 모두 채점. 옛 칸 open은 읽어서 opens로 옮김. 바꾼 날은 core/thesis/CHANGES.md."""
     ep = e.setdefault('ep', {'hit': 0, 'miss': 0, 'p0s': []})
+    opens = ep.setdefault('opens', [])
+    if ep.get('open'):
+        if ep['open'] not in opens:
+            opens.append(ep['open'])
+        ep['open'] = None
+    done = ep.setdefault('scored_all', [ep['scored']] if ep.get('scored') else [])
     since = st.get('since') if st.get('state') == L.ON else None
-    if since and ep.get('open') != since and ep.get('scored') != since:
-        ep['open'] = since
-    op = ep.get('open')
-    if not op:
-        return None
+    if since and since not in opens and since not in done:
+        opens.append(since)
+    opens.sort()
     lag = min(L.lag_days(ln.get('lag')), L.MAX_LAG_D)
-    end = (dt.date.fromisoformat(op) + dt.timedelta(days=lag)).isoformat()
-    if end > today:
-        return None
     spec = L.TARGET.get(ln['id']) or ('chg', ln.get('to'))
-    try:
-        mv = L.target_move(spec, op, end)
-    except Exception:
-        mv = None
-    ep['open'] = None
-    ep['scored'] = op
-    if mv is None or mv == 0:
-        ep['nodata'] = ep.get('nodata', 0) + 1
-        return None
     want = _want(ln)
-    hit = (mv > 0) == (want > 0)
-    G.episode(e, hit, _p0(spec, lag, want, op), day=today)
-    log('에피소드', day=today, line=ln['id'], hit=hit, lo=e['lo'], beta=e['beta']['verdict'])
-    return hit
+    res = []
+    for op in list(opens):
+        end = (dt.date.fromisoformat(op) + dt.timedelta(days=lag)).isoformat()
+        if end > today:
+            continue
+        try:
+            mv = L.target_move(spec, op, end)
+        except Exception:
+            mv = None
+        opens.remove(op)
+        ep['scored'] = op
+        done.append(op)
+        if mv is None or mv == 0:
+            ep['nodata'] = ep.get('nodata', 0) + 1
+            continue
+        hit = (mv > 0) == (want > 0)
+        G.episode(e, hit, _p0(spec, lag, want, op), day=today)
+        log('에피소드', day=today, line=ln['id'], hit=hit, lo=e['lo'], beta=e['beta']['verdict'], opened=op)
+        res.append(hit)
+    ep['scored_all'] = done[-30:]
+    ep.pop('open', None)
+    return res
+
+
+def _shadow_state(ln, e, today):
+    """그림자 고리의 켜짐 상태(lines.py는 그림자를 채점하지 않음) — 고리 trigger를 그날 값으로 보고 켜진 날(since)을 이어 적는다.
+    12/21 고침(버그 ③ 통계 고리 38%): 통계 쌍 π0 0.03 + 증거 한 번(BF 상한 20)으로는 σ(s) 최대 약 0.38이라 공식 문(σ≥0.5)이 닫혀 있었다.
+    증거는 2년 창이 겹쳐 다시 더할 수 없으니, 그림자 6주 동안 실제로 켜졌다 lag 지나 맞힌 에피소드로만 s를 올린다(문턱·π0는 그대로)."""
+    sh = e.setdefault('shadow_st', {'state': L.OFF, 'since': None})
+    trig = ln.get('trigger')
+    if not trig:
+        return sh
+    try:
+        ok, _ = L.eval_trigger(trig, today)
+    except Exception:
+        ok = None
+    if ok is True:
+        if sh.get('state') != L.ON:
+            sh.update(state=L.ON, since=today)
+    elif ok is False:
+        sh.update(state=L.OFF, since=None)
+    sh['asof'] = today
+    return sh
 
 
 def _late_14d(today):
@@ -780,7 +850,7 @@ def replay(today=None, write=True):
     pend = L.load_json(P['pending'], {}).get('pending') or []
     lg = load_long()
     out = {'tested': [], 'passed': [], 'failed': [], 'promoted': [], 'shadowed': [], 'dropped_pending': [], 'reconsolidated': [],
-           'archived': [], 'episodes': [], 'demoted': []}
+           'archived': [], 'episodes': [], 'demoted': [], 'retested': []}
     existing = {(ln.get('from'), ln.get('to')) for ln in doc.get('lines') or []}
     # 1) 문턱 넘은 흔적 시험
     for tr in buf:
@@ -886,6 +956,8 @@ def replay(today=None, write=True):
                 _ajl(P['retest'], {'at': today, 'line': lid, 'what': f'켜진 뒤 {ln.get("lag")} 지나 반대로 감 — 시차(앞뒤 한 칸)·켜짐 조건을 사전등록하고 다시 시험',
                                    'err': err, 'by': 'memory.py'})
             log('고쳐 씀', day=today, line=lid, err=err)
+    # 3-2) 재시험 소비(12/21 고침 — 버그 ④ retest.jsonl을 읽는 코드가 없어 틀린 고리가 다시 시험되지 않았다)
+    out['retested'] = _retest(doc, today, write)
     # 3-1) 로그오즈 강도·에피소드(켜짐 → lag 지남 1회 = 1건) · Beta 판정 · CUSUM
     errs = []
     for ln in doc.get('lines') or []:
@@ -896,10 +968,18 @@ def replay(today=None, write=True):
             continue
         if 'lo' not in e:
             e.update(_lo_init(ln.get('from'), ln.get('to'), ln.get('sign'), None, doc, hand=ln.get('origin', 'hand') != 'memory'))
-        r = _episode_step(ln, stt.get(ln['id']) or {}, e, today)
-        if r is not None:
+        for r in _episode_step(ln, stt.get(ln['id']) or {}, e, today):
             errs.append(0 if r else 1)
             out['episodes'].append([ln['id'], r])
+    # 3-1') 그림자 고리도 켜짐 → lag 지남 에피소드로 강도를 얻는다(12/21 버그 ③) — 국면 CUSUM(errs)에는 넣지 않음
+    for ln in doc.get('lines') or []:
+        if ln.get('state') != '그림자' or not ln.get('shadow_since') or ln.get('origin') != 'memory':
+            continue
+        e = lg['lines'].get(ln['id'])
+        if e is None or 'lo' not in e:
+            continue
+        for r in _episode_step(ln, _shadow_state(ln, e, today), e, today):
+            out['episodes'].append([ln['id'], r, '그림자'])
     rg = L.load_json(P['regime'], {}) or {}
     G.cusum(rg, errs, today)
     G.regime(rg, today, _late_14d(today))
@@ -932,6 +1012,49 @@ def replay(today=None, write=True):
             doc['updated'] = now_kst().strftime('%Y-%m-%d %H:%M')
             _wj(L.LINES, doc)
     return out
+
+
+RETEST_MAX = 3          # 밤마다 재시험 상한(대리 500 시험이라 무거움)
+RETEST_WAIT_D = 7       # 고쳐 쓴 뒤 일주일은 그대로 둠(같은 자료로 곧바로 다시 보지 않게)
+
+
+def _retest(doc, today, write=True):
+    """retest.jsonl의 안 다룬 줄(at·line)을 하루 RETEST_MAX건까지 새 문(fast_test)으로 다시 본다. 사전등록 범위: 같은 쌍·같은 방향,
+    시차는 원래 칸과 앞뒤 한 칸(1·4·8주 중)만 받아들임. 결과는 retest_done.jsonl. 기억 고리(origin memory)는 통과 시 시차를 고치고
+    '고쳐 쓰기'를 풂, 탈락이면 그대로 둠(장기 강도는 이미 깎였고 0 아래면 4)에서 보관). 사람이 쓴 고리는 결과만 적음(전략실 판단)."""
+    done = {(r.get('at'), r.get('line')) for r in _jl(P['retest_done'])}
+    lines = {ln['id']: ln for ln in doc.get('lines') or []}
+    slots = [5, 20, 40]
+    res = []
+    for it in _jl(P['retest']):
+        if len(res) >= RETEST_MAX:
+            break
+        k = (it.get('at'), it.get('line'))
+        if k in done or not it.get('at') or _days(it['at'], today) < RETEST_WAIT_D:
+            continue
+        ln = lines.get(it.get('line'))
+        row = {'at': it['at'], 'line': it.get('line'), 'done': today}
+        if ln is None:
+            row.update(verdict='고리 없음')
+        else:
+            v, why, dirn, lag, sign, _ = fast_test(ln.get('from'), ln.get('to'), today, kind='retest', write=write)
+            old = min(slots, key=lambda x: abs(x - L.lag_days(ln.get('lag')) * 5 / 7))
+            ok = (v == '통과' and dirn == (ln.get('from'), ln.get('to')) and (sign or '+') == ln.get('sign', '+')
+                  and lag in slots and abs(slots.index(lag) - slots.index(old)) <= 1)
+            row.update(verdict=('통과' if ok else '탈락' if v in ('통과', '탈락') else v), why=(why or '')[:160],
+                       lag=_lag_text(lag) if lag else None, old_lag=ln.get('lag'))
+            if ok and ln.get('origin') == 'memory':
+                ln['lag'] = _lag_text(lag)
+                if ln.get('state') == '고쳐 쓰기':
+                    ln.pop('state', None)
+                ln['retest'] = {'at': today, 'verdict': '통과', 'lag': ln['lag']}
+            elif ln.get('origin') == 'memory':
+                ln['retest'] = {'at': today, 'verdict': row['verdict']}
+        res.append(row)
+        log('재시험', day=today, line=row['line'], verdict=row['verdict'])
+        if write:
+            _ajl(P['retest_done'], row)
+    return res
 
 
 def _pred_err(ln, st, today):
@@ -1139,22 +1262,30 @@ def _chg_n(rows, name, n):
     return out
 
 
-def _covered(target, day):
-    """(고리만, 고리 또는 흔적) — 그날 앞에 켜져 있던 고리·버퍼 흔적이 그 움직임에 닿아 있었나."""
+def _covered(target, day, dirn=None):
+    """(고리만, 고리 또는 흔적) — 그날 앞에 켜져 있던 고리·버퍼 흔적이 그 움직임에 닿아 있었나.
+    12/21 고침(점선면 넘김 버그 ①·제미나이 B-03): ① 고리는 기대 방향(_want)이 실제 움직임(dirn '+'/'-')과 같을 때만 포착
+    ② SPY·보유처럼 축 표가 없던 대상이 '아무 켜진 고리'로 포착되던 것 → TARGET_AXES(SPY = ai·semi·cyber), 없으면 대상 그 자체만
+    ③ 여러 축(SMH = semi·ai)에서 집합 첫 원소 하나만 보던 비결정성 → 축 모두의 대표 계열. 흔적은 방향이 없어 축만 본다."""
     doc = L.load_json(L.LINES, {})
     st = L.load_json(L.STATUS, {}).get('lines') or {}
     fr = doc.get('frames') or {}
-    ax = {'px:SMH': {'semi', 'ai'}, 'px:QQQ': {'ai'}, 'px:CIBR': {'cyber'}, 'kospi': {'kr'}}.get(target)
+    ax = set(TARGET_AXES.get(target) or ())
+    want_dir = 1 if dirn == '+' else -1 if dirn == '-' else 0
     by_line = False
     for ln in doc.get('lines') or []:
         s = st.get(ln['id']) or {}
         if s.get('state') != L.ON or (s.get('since') or '9') > day:
             continue
         fax = set((fr.get(ln.get('frame')) or {}).get('axis') or []) | ({'kr'} if ln.get('frame') == 'F-kr-flow' else set())
-        if ln.get('to') == target or ax is None or (ax & fax):
-            by_line = True
-            break
-    by_trace = any(target in (t['a'], t['b']) or (ax and (set(AXIS_REP.get(next(iter(ax)), [])) & {t['a'], t['b']}))
+        if not (ln.get('to') == target or (ax & fax)):
+            continue
+        if want_dir and _want(ln) != want_dir:
+            continue
+        by_line = True
+        break
+    reps = {x for a in sorted(ax) for x in AXIS_REP.get(a, [])}
+    by_trace = any(target in (t['a'], t['b']) or (reps & {t['a'], t['b']})
                    for t in load_short() if t.get('born', '9') <= day)
     return by_line, by_line or by_trace
 
@@ -1301,7 +1432,10 @@ def misses(today=None, write=True, lookback=3):
     """지수·세 축 ETF(+보유)가 |z|≥2로 움직인 날 → 미리 본 고리·흔적이 없었으면 '놓침' → 앞 1~8주 먼저 움직인 계열을 풀 전체에서 찾아 흔적으로.
     더해(뇌 로직 7, final.md 3-5·3-6): 5일 잔차 |z|≥3(fast5)·느린 사건(slow20·slow60·dd15)도 적고, 사건 전 카드(빠른 28일·느린 13주)로 원인 6종."""
     today = today or today_s()
+    # 12/21 고침(제미나이 B-02): 보유는 'hold'로 가려 적으므로 원 티커로 찾으면 매번 다시 적혔다 → 보유는 (날, 'hold', 종류, 방향)으로 찾음.
+    # 같은 날 같은 방향으로 움직인 보유가 둘이면 하나만 남음(공개 허브에 종목을 쓰지 않는 대가 — 그날 묶음 한 줄)
     done = {(m['day'], m['target'], m.get('kind', 'fast')) for m in _jl(P['misses'])}
+    done |= {(m['day'], 'hold', m.get('kind', 'fast'), m.get('dir')) for m in _jl(P['misses']) if m.get('target') == 'hold'}
     uni = None
     res = []
     hold_set = _hold_syms()
@@ -1330,7 +1464,9 @@ def misses(today=None, write=True, lookback=3):
             for kind, zz in kinds:
                 if (day, tg, kind) in done or (kind == 'fast' and (day, tg, 'fast') in done):
                     continue
-                by_line, by_any = _covered(tg, day)
+                if hold and (day, 'hold', kind, '+' if zz > 0 else '-') in done:
+                    continue
+                by_line, by_any = _covered(tg, day, '+' if zz > 0 else '-')
                 row = {'day': day, 'target': 'hold' if hold else tg, 'dir': '+' if zz > 0 else '-', 'covered_lines': by_line,
                        'covered': by_any, 'leaders': [], 'wrong_forget': False}
                 if kind != 'fast':
@@ -1372,6 +1508,8 @@ def misses(today=None, write=True, lookback=3):
                     if mc.get('on_paper'):
                         row['paper_saw'] = True
                 done.add((day, tg, kind))
+                if hold:
+                    done.add((day, 'hold', kind, row['dir']))
                 res.append(row)
                 if write:
                     _ajl(P['misses'], row)
@@ -1957,6 +2095,50 @@ def selftest():
             pass
         assert open(P['long'], encoding='utf-8').read() == good[:-3]
         open(P['long'], 'w', encoding='utf-8').write(good)
+        # 12/21 점선면 넘김 버그 ② — 만기 전에 다시 켜져도 앞 사건을 덮어쓰지 않고 둘 다 채점
+        lnT = {'id': 'L-t-1', 'from': 'px:BB', 'to': 'px:CC', 'lag': '1주', 'sign': '+', 'trigger': 'chg4w(px:BB) > 1'}
+        eT = G.strength_init('stat')
+        assert _episode_step(lnT, {'state': L.ON, 'since': '2025-06-02'}, eT, '2025-06-04') == []
+        assert _episode_step(lnT, {'state': L.ON, 'since': '2025-06-05'}, eT, '2025-06-06') == []
+        assert eT['ep']['opens'] == ['2025-06-02', '2025-06-05'], eT['ep']
+        rT = _episode_step(lnT, {'state': L.ON, 'since': '2025-06-05'}, eT, '2025-06-20')
+        assert len(rT) == 2 and eT['ep']['hit'] + eT['ep']['miss'] == 2 and eT['ep']['opens'] == [], (rT, eT['ep'])
+        assert _episode_step(lnT, {'state': L.ON, 'since': '2025-06-05'}, eT, '2025-06-27') == []      # 같은 켜짐 두 번 채점 안 함
+        eO = G.strength_init('stat')
+        eO['ep']['open'] = '2025-06-02'                                                                  # 옛 칸 옮김
+        assert len(_episode_step(lnT, {}, eO, '2025-06-20')) == 1 and 'open' not in eO['ep']
+        # 버그 ③ — 그림자 고리 켜짐 상태를 trigger로 이어 적음
+        shT = _shadow_state(lnT, eO, '2025-06-20')
+        assert shT['state'] in (L.ON, L.OFF) and shT['asof'] == '2025-06-20'
+        # 버그 ①·B-03 — 방향 다르면 포착 아님, SPY는 축 표로, 표 없는 대상은 그 대상 고리만
+        keepL, keepS = open(L.LINES, encoding='utf-8').read(), (open(L.STATUS, encoding='utf-8').read() if os.path.exists(L.STATUS) else None)
+        json.dump({'frames': {'F-x': {'name': 'x', 'axis': ['semi']}},
+                   'lines': [{'id': 'L-x-1', 'frame': 'F-x', 'from': 'px:AA', 'to': 'px:SMH', 'lag': '4주', 'sign': '+',
+                              'trigger': 'chg4w(px:AA) > 5'}]}, open(L.LINES, 'w'))
+        json.dump({'lines': {'L-x-1': {'state': L.ON, 'since': '2025-01-01'}}}, open(L.STATUS, 'w'))
+        assert _covered('px:SMH', '2025-02-01', '+')[0] and not _covered('px:SMH', '2025-02-01', '-')[0]
+        assert _covered('px:SPY', '2025-02-01', '+')[0] and not _covered('px:ZZZ', '2025-02-01', '+')[0]
+        assert not _covered('px:SMH', '2024-12-01', '+')[0]                                             # 켜지기 전
+        # 버그 ④ — retest.jsonl을 밤 재생이 소비(일주일 기다림·한 번만)
+        _ajl(P['retest'], {'at': '2025-11-01', 'line': 'L-x-1', 'what': 't'})
+        _ajl(P['retest'], {'at': '2025-12-08', 'line': 'L-x-1', 'what': '너무 이름'})
+        docR = json.load(open(L.LINES))
+        rr = _retest(docR, '2025-12-10')
+        assert [x['at'] for x in rr] == ['2025-11-01'] and rr[0]['verdict'] in ('통과', '탈락', '표본 부족', '자료 없음'), rr
+        assert _retest(docR, '2025-12-11') == [] and len(_retest(docR, '2025-12-16')) == 1
+        assert 'retest' not in docR['lines'][0]                                                         # 사람이 쓴 고리는 결과만
+        open(L.LINES, 'w', encoding='utf-8').write(keepL)
+        if keepS is None:
+            os.remove(L.STATUS)
+        else:
+            open(L.STATUS, 'w', encoding='utf-8').write(keepS)
+        # 12/21 B-01 — 깨진 줄은 broken.jsonl로 옮김(한 번만), B-05 — 원자적 쓰기(임시 파일 안 남음)
+        pj = os.path.join(tmp, 'x.jsonl')
+        open(pj, 'w', encoding='utf-8').write('{"a": 1}\n{깨짐\n{"a": 2}\n')
+        assert _jl(pj) == [{'a': 1}, {'a': 2}] and _jl(pj) == [{'a': 1}, {'a': 2}]
+        assert [r['raw'] for r in _jl(os.path.join(tmp, 'broken.jsonl'))] == ['{깨짐']
+        _wj(os.path.join(tmp, 'y.json'), {'k': 1})
+        assert json.load(open(os.path.join(tmp, 'y.json'))) == {'k': 1} and not [f for f in os.listdir(tmp) if '.tmp' in f]
         print('memory.py selftest 통과')
     finally:
         P = old

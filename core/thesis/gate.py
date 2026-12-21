@@ -281,7 +281,9 @@ def test_pair(ra, rb, diff_a, diff_b, n_surr=N_SURR, seed=20261209, cache=False,
         return {'verdict': '표본 부족', 'why': f'쓸 수 있는 조합 없음(n<{MIN_N})', 'p': None, 'combos': cs,
                 'models': {names[0]: pair.ma.mode, names[1]: pair.mb.mode}}
     top = max(ok, key=lambda c: abs(c['rho']))
-    key = (pair.ma.key(), pair.mb.key(), len(pair.specs)) if cache else None
+    # 12/21 고침(제미나이 B-06): 차이 여부·조합마다 쓸 수 있는 표본 수·대리 수·씨앗까지 키에 — 다른 날짜 틀의 대리 분포가 섞이지 않게
+    key = ((pair.ma.key(), pair.mb.key(), pair.da, pair.db, n_surr, seed,
+            tuple((d, tf, lag, len(mp)) for d, tf, lag, mp in pair.specs)) if cache else None)
     null = null_max(pair, n_surr, seed, key)
     p = family_p(obs, null)
     sg = 1 if top['rho'] > 0 else -1
@@ -605,8 +607,11 @@ def main():
     print(json.dumps(r, ensure_ascii=False))
     if x.out:
         os.makedirs(os.path.dirname(os.path.abspath(x.out)), exist_ok=True)
-        json.dump(dict(r, _설명='M5 — 서로 관계없는 무작위 쌍에 새 빠른 트랙 문(가족 p≤0.10·절반 일치)과 옛 문을 돌린 거짓 통과율. 문턱 0.10(final.md 5절). core/thesis/gate.py m5'),
-                  open(x.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        tmp = x.out + '.tmp'                     # 12/21 B-05: 임시 파일 → 바꿔 끼우기(도중에 죽어도 옛 m5.json 그대로)
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(dict(r, _설명='M5 — 서로 관계없는 무작위 쌍에 새 빠른 트랙 문(가족 p≤0.10·절반 일치)과 옛 문을 돌린 거짓 통과율. 문턱 0.10(final.md 5절). core/thesis/gate.py m5'),
+                      f, ensure_ascii=False, indent=1)
+        os.replace(tmp, x.out)
 
 
 if __name__ == '__main__':
