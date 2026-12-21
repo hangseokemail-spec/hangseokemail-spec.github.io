@@ -472,6 +472,8 @@ def _asks(sd):
     for f in sorted(glob.glob(os.path.join(d, '*.json')))[-80:]:
         try:
             out.append(json.load(open(f, encoding='utf-8')))
+        except PermissionError:
+            raise   # 못 읽는 질문 파일 — 조용히 0건이 되지 않게(상태에 남김)
         except Exception:  # noqa: BLE001
             continue
     return out
