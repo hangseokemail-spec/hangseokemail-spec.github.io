@@ -1485,7 +1485,7 @@ const ub64 = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).repl
 async function bellState() {
   const b = $('#bell'); if (!b) return;
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) { b.setAttribute('aria-pressed', false); return; }
-  try { const r = await navigator.serviceWorker.getRegistration('/workroom/'); const s = r && await r.pushManager.getSubscription(); b.setAttribute('aria-pressed', !!s); b.textContent = s ? '🔔 알림 켜짐' : '🔔 알림'; } catch { /* 그대로 */ }
+  try { const r = await navigator.serviceWorker.getRegistration('/workroom/'); const s = r && await r.pushManager.getSubscription(); b.setAttribute('aria-pressed', !!s); b.textContent = s ? '🔔 알림 켜짐' : '🔕 알림 꺼짐'; b.title = s ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알림'; } catch { /* 그대로 */ }
 }
 async function bellOn() {
   if (LOCAL || demo) return toast('시연 화면에서는 알림을 켜지 않아요');
@@ -1494,9 +1494,10 @@ async function bellOn() {
   try {
     const reg = await navigator.serviceWorker.register('/workroom/sw.js', { scope: '/workroom/' });
     const old = await reg.pushManager.getSubscription();
-    if (old) {   // 켜져 있으면 시험 한 통
-      const r = await fetch('/api/workroom/push/test', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' });
-      const j = await r.json().catch(() => ({})); return toast(j.sent ? '시험 알림을 보냈어요' : '알림이 켜져 있어요(시험 알림은 못 보냄)');
+    if (old) {   // 12/21 석스님 "알림 켜짐 꺼짐" — 켜져 있으면 누를 때 끔(이 기기 구독을 서버에서도 지움)
+      await fetch('/api/workroom/push/unsubscribe', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: old.endpoint }) }).catch(() => {});
+      await old.unsubscribe().catch(() => {});
+      toast('이 기기 알림을 껐어요 — 다시 누르면 켜져요'); return bellState();
     }
     if (await Notification.requestPermission() !== 'granted') return toast('알림 허용이 꺼져 있어요 — 기기 설정에서 켜 주세요');
     await navigator.serviceWorker.ready;
