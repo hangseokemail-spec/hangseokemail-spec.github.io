@@ -224,15 +224,28 @@ def fire_stage(x, m, F):
     return next((s for s in got if s[0] == 'hit'), ('hit', 0.0))
 
 
+RULE_NOTE = '이 계좌는 주간 규칙을 주 마지막 거래일 종가로 따로 판정 — 며칠 뒤 주문표가 이 알림과 다를 수 있음'
+
+
+def rule_accounts(L):
+    """주간 규칙(포트 v2)대로 가는 계좌 이름들."""
+    d = B.load(os.path.join(L, 'wealth', 'db', 'accounts.json'), {})
+    return {str(a.get('id')) for a in (d.get('accounts') if isinstance(d, dict) and isinstance(d.get('accounts'), list) else []) if isinstance(a, dict) and a.get('rule')}
+
+
+def with_rule(rec, x, RULE_):
+    """주간 규칙 계좌의 주중 알림에는 그 사실을 함께 적음(12/22 07:27 석스님 — 주중에도 바로 알림)."""
+    if set(CC.accounts_of(x)) & RULE_:
+        rec['push'] = f"{rec['push']} · {RULE_NOTE}"
+        if rec.get('tg'):
+            rec['tg'] = f"{rec['tg']}\n  {RULE_NOTE}"
+    return rec
+
+
 def do_of(x, st):
-    """휴대폰에 적는 할 일은 하나 — 앱·텔레그램·B가 모두 이 글. 지나친 단계에 판단이 따로 적은 말이 있으면 그것, 아니면 action."""
-    past = (x.get('say') if isinstance(x.get('say'), dict) else {}).get('past')
-    if st == 'past' and past:
-        try:
-            return str(past).format(d='', lv='', now='', action=str(x.get('action') or ''), way='', plan='')
-        except (KeyError, IndexError, ValueError):
-            return str(past)
-    return str(x.get('action') or '')
+    """휴대폰에 적는 할 일은 하나 — 앱·텔레그램·B가 모두 이 글. 지나친 단계에 판단이 따로 적은 말이 있으면 화면의 그 말(숫자까지 채운 say_now), 아니면 action.
+    부르기 전에 say_now를 먼저 채울 것."""
+    return str(x.get('say_now') or '') if rest_at(x, st) else str(x.get('action') or '')
 
 
 def say_of(x, m, st=None, d=None):
@@ -240,7 +253,7 @@ def say_of(x, m, st=None, d=None):
     if st is None:
         st, d = stage_of(x, m)
     tpl = ((x.get('say') or {}) if isinstance(x.get('say'), dict) else {}).get(st) or SAY_DEFAULT.get(st) or ''
-    if st == 'hit' and '{action}' not in tpl:   # 닿았을 때의 할 일은 action 한 가지 — 채널마다 다른 말을 하지 않게(12/22 아스트라 4차)
+    if st == 'hit':   # 닿았을 때의 할 일은 action 한 가지 — '{action} 말고 관망'처럼 앞뒤에 다른 말을 섞지 못하게 늘 기본 말(12/22 네온 5차)
         tpl = SAY_DEFAULT['hit']
     lv = m.get('level') if isinstance(m, dict) else None
     if isinstance(m, dict) and m.get('lo') is not None and m.get('hi') is not None:
@@ -869,6 +882,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
     STALE_ = STALE or set()
+    RULE_ = rule_accounts(L)
 
     def look(x):   # 12/22 — 약속 전부 확인. 문이 닫혀 있으면 다 맞아도 '모름'으로 둔다
         v = look_at(x, F, trs, STALE)
@@ -920,7 +934,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x.pop(k, None)
         if st == '발동' and x.get('fire_sig') and x['fire_sig'] != CC.act_sig(x):   # 지문은 할 일만 — 봤음을 누른 뒤라도 다른 할 일이면 새 말
             x['state'] = st = '대기'   # 울린 뒤 할 일을 고침 — 옛 글은 문에서 막히니 새 글로 다시 울림
-            for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked'):
+            for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'fired_say'):
                 x.pop(k, None)
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
@@ -1051,6 +1065,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x['fire_sig'], x['fired_ts'] = CC.act_sig(x), t.isoformat(timespec='seconds')
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
+            x.pop('fired_say', None)
+            if rest_at(x, st2):   # 처음에 '지나침' 말로 울린 것은 값이 되돌아와도 '하라'로 바뀌지 않음(12/22 네온 5차)
+                x['fired_say'] = x['say_now']
             rec['do'] = do_of(x, st2)
             if rest_at(x, st2):
                 rec['push'] = T.text(f'{x.get("target")} {now_s} — 걸어 둔 선을 이미 지나침', '', '', '{do}', '')
@@ -1060,6 +1077,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 rec['push'] = PORT_NOTE + ' · ' + rec['push']
                 if rec.get('tg'):
                     rec['tg'] = PORT_NOTE + '\n' + rec['tg']
+            with_rule(rec, x, RULE_)
             pend.append((x, rec))   # 12/18 — 같은 축은 아래에서 묶어 한 번(K10)·반대 방향이면 충돌(K1)
         elif st == '보류':   # 12/18 새 상태 — 알림 없음. 다시 볼 조건(rearm)에 닿으면 실행이 아니라 새 판단 일감 한 번
             rc = x.get('rearm')
@@ -1077,7 +1095,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     st2, d2 = stage_of(x, m)
                     if st2 not in ('back', 'past'):
                         st2, d2 = fire_stage(x, m, F) or ('past', 0.0)
-                    x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
+                    x['stage'], x['say_now'] = ('past', x['fired_say']) if x.get('fired_say') else (st2, say_of(x, m, st2, d2))
                     x['checked'] = B.stamp(t)
             if set(CC.accounts_of(x)) & STALE_:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
                 x['port_stale'] = PORT_NOTE
@@ -1093,6 +1111,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x['fired_at'] = B.stamp(t)
                 f0 = t.date()
             n = (t.date() - f0).days
+            if x.get('stage') == 'back':
+                continue   # 지금은 선 밖으로 되돌아옴 — 화면은 '다시 닿을 때'인데 휴대폰만 지금 하라고 하지 않게 이 회차는 쉼
             if 1 <= n <= REPEAT_DAYS and x.get('repeated', {}).get(today) is None and t.hour >= 9 and x.get('level') != 'low':   # 납입 안내(low)는 다시 알림 없음
                 rid = B.alert_id('trigger', tid, f'again:{today}')
                 rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'trig:{tid}',
@@ -1103,7 +1123,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                        'url': f'/wealth/#trigger={tid}'}
                 if x.get('port_stale'):
                     rec['push'] = PORT_NOTE + ' · ' + rec['push']
-                again.append((x, rec))
+                again.append((x, with_rule(rec, x, RULE_)))
     group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry)
     for note, xs in (('cool', cooled), ('hold', unsure)):   # 이미 알린 할 일이 풀렸거나 모르게 됨 — 아직 안 했으면 하지 않게 한 번
         for x, v in xs:

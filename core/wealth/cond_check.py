@@ -524,8 +524,9 @@ def due_ts(v):
     return d.astimezone(B.KST) if d.tzinfo else d.replace(tzinfo=B.KST)
 
 
-def rel_ts(items, F):
-    """꼭 필요한 발표들이 들어온 시각. '또는'의 갈래가 모두 발표를 기다리면 그 가운데 들어온 것(가장 늦은 것)도."""
+def _rel(items, F):
+    """꼭 필요한 발표마다 들어온 시각(안 들어왔으면 None). '또는'의 갈래가 모두 발표를 기다리면 먼저 채워진 갈래의 것 —
+    둘째 발표가 나중에 와도 이미 맞은 종가를 자르지 않게(12/22 네온 5차). 갈래에 발표 말고 다른 조건이 섞이면 어느 갈래로 맞았는지 모르므로 가장 늦은 것(린트가 막음)."""
     out = []
     for v in items if isinstance(items, list) else []:
         if not isinstance(v, dict):
@@ -533,12 +534,19 @@ def rel_ts(items, F):
         if v.get('type') == 'released':
             out.append(((F.get('rel') or {}).get(v.get('series')) or {}).get(v.get('period')))
         elif v.get('type') == 'all':
-            out += rel_ts(v.get('of'), F)
+            out += _rel(v.get('of'), F)
         elif v.get('type') == 'any':
             sub = v.get('of') if isinstance(v.get('of'), list) else []
             if sub and all(any(z.get('type') == 'released' for z in leaves([s])) for s in sub):
-                out += [max((z for s in sub for z in rel_ts([s], F)), default=None)]
-    return [z for z in out if z]
+                got = [_rel([s], F) for s in sub]
+                full = [max(g) for g in got if g and all(g)]
+                pure = all(z.get('type') in ('released', 'all', 'any') for z in leaves(sub))
+                out.append((min(full) if pure else max(z for g in got for z in g if z)) if full else None)
+    return out
+
+
+def rel_ts(items, F):
+    return [z for z in _rel(items, F) if z]
 
 
 def start_ts(x, F):
@@ -765,6 +773,11 @@ def lint(x):
         bad.append('풀림 조건의 released에 due(발표 예정 때)가 없음')
     if any(v.get('type') == 'any' and any(z.get('type') == 'released' for z in leaves(v.get('of'))) for v in leaves(x.get('release_verify'))):
         bad.append('풀림 조건 안의 또는(any)에 발표를 넣을 수 없음 — 발표마다 release_verify 한 줄씩(all로) 적음')
+    for v in leaves(items):
+        if v.get('type') == 'any':
+            ks = {z.get('type') for z in leaves(v.get('of'))} - {'all', 'any'}
+            if 'released' in ks and ks != {'released'} and all(any(z.get('type') == 'released' for z in leaves([s])) for s in v.get('of') or []):
+                bad.append('또는(any)의 갈래에 발표와 다른 조건을 섞음 — 발표끼리만 또는으로 묶고 다른 조건은 밖에 적거나 트리거를 나눔')
     say = x.get('say') if isinstance(x.get('say'), dict) else {}
     for k in ('hit', 'past'):   # 단계 말이 할 일과 다른 크기를 말하면 어느 쪽이 맞는지 모름
         if amounts(say.get(k)) - amounts(x.get('action')):
@@ -797,7 +810,7 @@ def lint(x):
                 bad.append('글의 추정 방향을 읽지 못함 — 하향>상향 또는 상향>하향으로 적음')
             if way and not all(any(v.get('type') == 'rev' and v.get('want') == way and norm(v.get('ticker')) == k for v in L_) for k in (who if named or len(who) == 1 else set())):
                 bad.append(f"글의 추정 방향({'하향' if way == 'down' else '상향'} 우세)과 verify의 rev가 다름")
-            elif way and len(who) > 1 and any(v.get('type') == 'rev' and v.get('want') != way for v in L_):
+            elif way and not named and len(who) > 1 and (any(v.get('type') == 'rev' and v.get('want') != way for v in L_) or not any(v.get('type') == 'rev' and norm(v.get('ticker')) in own for v in L_)):
                 bad.append('글의 추정 방향과 verify의 rev가 다름')
         if re.search(r'(PCE|FOMC|실적|CPI|고용) ?(발표 )?(뒤|후)', text) and not any(v.get('type') == 'released' for v in L_):
             bad.append("글에는 '발표 뒤'가 있는데 verify에 released(실제 발표 확인)가 없음")

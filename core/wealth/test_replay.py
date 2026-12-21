@@ -829,7 +829,56 @@ def main():
     ok(CC.lint({k: v for k, v in HALF.items() if k != 'verify'}), 'verify 없음')
     second_review()
     third_review()
+    fifth_neon()
     print(f'지난 알림 되돌려 보기 시험 {N}개 통과')
+
+
+def fifth_neon():
+    """12/22 네온 다섯 번째 — 되돌아온 값에 '지금 하라', 자리표 빈칸, 또는 발표의 거짓 풀림."""
+    P = {**HALF, 'id': 't-p', 'past_pct': 1, 'say': {'past': '선({lv})보다 {d}% 지남({now}) — 이번엔 쉬고 다음 판단'}}
+
+    def run2(x, live2, close1=281.0):
+        f = F('2026-12-22T06:30'); f['bars']['BBB'][-1] = ('2026-12-21', close1, None)
+        y, s1, L, tmp = play(x, f)
+        ok(y['state'] == '발동' and s1, '첫 울림')
+        g = F('2026-12-23T09:30'); g['bars']['BBB'][-1] = ('2026-12-21', close1, None)
+        g['est']['at'] = '2026-12-23'
+        g['bars']['BBB'].append(('2026-12-22', close1, None)); g['bars']['^GSPC'].append(('2026-12-22', 7250.0, None))
+        y2, s2, *_ = play(x, g, live=live2, L=L, tmp=tmp)
+        return y, s1, y2, s2, L
+    y, s1, y2, s2, L = run2(P, 300.0)
+    said = [json.loads(z) for z in open(os.path.join(L, 'wealth', 'alerts.jsonl'))][0]
+    ok('선(285.00)보다 1.4% 지남(281.00) — 이번엔 쉬고' in said['push'] and said['do'] in said['tg'] and '선()' not in said['push'], f"앱·텔레그램 모두 숫자가 채워진 같은 말 {said['push']}")
+    ok(y2['stage'] == 'past' and '줄이자' not in s2 and '쉬고' in s2, f'지나침으로 울린 것은 되돌아와도 하라고 안 함 {s2}')
+    y, s1, y2, s2, _ = run2(P, 284.0)
+    ok('줄이자' not in s2 and '쉬고' in s2, '작은 반등에도 그 말 그대로')
+    y, s1, y2, s2, _ = run2(HALF, 300.0)
+    ok('줄이자' in s1 and y2['stage'] == 'back' and not s2 and not y2.get('repeated'), '선 밖으로 되돌아온 동안엔 다시 알림을 쉼')
+    y, s1, y2, s2, _ = run2(HALF, 281.0)
+    ok('다시 알림' in s2 and '줄이자' in s2, '선 안이면 다시 알림은 그대로')
+    ok('관망' not in TW.say_of({**HALF, 'say': {'hit': '{action} 말고 오늘은 관망'}}, {}, 'hit', 0.0), '닿았을 때는 늘 기본 말')
+    # 주간 규칙 계좌에는 주문표와 다를 수 있다는 사실 한 줄
+    for rule in (True, False):
+        f = F('2026-12-22T06:30'); f['bars']['BBB'][-1] = ('2026-12-21', 281.0, None)
+        tmp = tempfile.mkdtemp(); L = os.path.join(tmp, 'L'); os.makedirs(os.path.join(L, 'wealth', 'turn'))
+        json.dump({'triggers': [copy.deepcopy(HALF)]}, open(os.path.join(L, 'wealth', 'triggers.json'), 'w')); accounts(L)
+        json.dump({'accounts': [{'id': 'acc1', 'rule': rule}]}, open(os.path.join(L, 'wealth', 'db', 'accounts.json'), 'w'))
+        y, s, *_ = play(HALF, f, L=L, tmp=tmp)
+        a = [json.loads(z) for z in open(os.path.join(L, 'wealth', 'alerts.jsonl'))][0]
+        ok('줄이자' in s and (TW.RULE_NOTE in s) == rule and (TW.RULE_NOTE in a['push']) == rule and TW.RULE_NOTE not in a['do'], '주간 규칙 계좌에만 한 줄')
+    # 또는(발표A, 발표B) — 먼저 온 것 기준
+    r = lambda i: {'type': 'released', 'series': f'fred:{i}', 'period': 'x'}
+    A, C = at('2026-12-21T22:40'), at('2026-12-24T22:40')
+    x = {'made': '2026-12-18T10:00+09:00', 'target': 'AAA', 'verify': [{'type': 'any', 'of': [r('A'), r('C')]}, {'type': 'close', 'ticker': 'AAA', 'op': '>', 'value': 1, 'days': 2}]}
+    g = bbb_at('2026-12-26T07:00', rel={'fred:A': {'x': A}, 'fred:C': {'x': C}, 'fred:D': {}})
+    ok(CC.rel_ts(x['verify'], g) == [A], '둘째 발표가 와도 첫 발표가 기준')
+    ok(CC.rel_ts([{'type': 'all', 'of': [r('A'), r('C')]}], g) == [A, C], '둘 다 필요하면 둘 다')
+    ok(CC.rel_ts([{'type': 'any', 'of': [{'type': 'all', 'of': [r('A'), r('D')]}, r('C')]}], g) == [C], '덜 채워진 갈래의 발표는 안 침')
+    mix = [{'type': 'all', 'of': [r('A'), HALF['verify'][0]]}, r('C')]
+    ok(CC.rel_ts([{'type': 'any', 'of': mix}], g) == [C] and any('섞음' in b for b in CC.lint({**HALF, 'verify': [{'type': 'any', 'of': mix}, *HALF['verify']]})), '섞은 갈래는 늦은 쪽, 린트가 막음')
+    ok(not any('섞음' in b for b in CC.lint({**HALF, 'verify': [{'type': 'any', 'of': [r('A'), r('C')]}, *HALF['verify']]})), '발표끼리의 또는은 통과')
+    two = {**HALF, 'target': 'AAA·BBB', 'action': 'AAA에서 BBB로 줄이자 + 내년 EPS 하향>상향', 'label': '', 'verify': [HALF['verify'][0], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}
+    ok(any('추정 방향' in b for b in CC.lint(two)) and not any('추정 방향' in b for b in CC.lint({**two, 'verify': HALF['verify'][:2]})), '종목 없이 방향만 적어도 rev가 하나는 있어야')
 
 
 if __name__ == '__main__':
