@@ -20,6 +20,8 @@
 - 화면 아래는 명령 줄 대신 상태 줄(지금 대장·계정별 일/막힘·원주 날씨와 시간대). 빛은 Open-Meteo(원주 37.34,127.92) 일출·일몰과 날씨로 밤·새벽·낮·저녁, 비·눈·흐림. 명령은 프로젝트 채팅으로(12/18 석스님 — 작업실은 모니터링 전용).
 - `img/room/<방>.webp` — 옆에서 본 방 그림(방 모니터용), `img/top/<방>.webp` — 위에서 본 방 9장(지도용, Higgsfield nano_banana_3).
 - 상태: `core/workroom/state.json` ← `core/workroom/build_state.py`(순서 코드, 모델 호출 없음). 화면은 raw의 `workroom-state` 갈래 → `main` → `/core/workroom/state.json` 순서로 읽고, 못 읽으면 시연으로 돈다(위 '시연' 표시).
+  **공개 `core/workroom/state.json`은 12/18 09:44에 멈춰 있는 것이 정상**(`frozen` 칸). 진짜 상태는 서버 workroom-state가 2분마다 잠금 뒤 `/api/workroom/state`로만 낸다(`workroom-state` 갈래는 만들지 않음). 점검은 이 파일의 `updated`가 아니라 `core/ops/runner_status.json`의 `workroom-state.last_ok`(10분 안이면 정상)로 본다(12/21).
+- '하는 중' 줄 스스로 닫기(12/21): 서버 workroom-stall이 10분마다 결과가 온 줄은 끝 줄로, 하루 넘게 결과 없는 줄은 오류로 닫는다(`core/workroom/stall.py` ③). 일감 통로는 `run.py close_overdue`가 받은 지 24시간 넘은 일감을 not_before(2099 세워 둠 포함)·집 PC 선점과 상관없이 오류로 닫는다.
 
 ## 구성원이 직접 '지금 하는 일'을 남기는 법(대장·클로드·피클·Dot·Vooy)
 허브 `core/workroom/live/<id>.json`에 한 줄:

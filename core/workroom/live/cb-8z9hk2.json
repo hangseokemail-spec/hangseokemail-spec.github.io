@@ -1,10 +1,12 @@
 {
- "state": "work",
- "at": "2026-12-21T10:31:04+09:00",
- "ttl_h": 2,
- "task": "A한도 넘김 — 새 모델 금융 판단 체계 점검",
+ "state": "rest",
+ "at": "2026-12-21T21:00:00+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — A한도 넘김 — 새 모델 금융 판단 체계 점검",
  "who": "cb",
  "sid": "8z9hk2",
- "step": "start",
- "project": "B 실행기"
+ "project": "B 실행기",
+ "step": "done",
+ "kind": "rest",
+ "result": "B 결과 core/b/results/20261221/A한도-newmodel.md (12/21 작업실 점검 뒤 손으로 닫음)"
 }

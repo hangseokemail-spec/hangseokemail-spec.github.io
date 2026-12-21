@@ -489,5 +489,6 @@
  ],
  "source": "real",
  "updated": "2026-12-18T09:44:36+09:00",
- "v": 1
+ "v": 1,
+ "frozen": "12/18 09:44 손으로 만든 공개 사본 — 갱신되지 않는 것이 정상(공개 커밋을 늘리지 않으려고 서버 workroom-state는 2분마다 잠금 뒤 /api/workroom/state로만 냄). 살아 있는지는 core/ops/runner_status.json workroom-state.last_ok로 본다."
 }

@@ -1246,6 +1246,8 @@ def home_wait(items):
 
 
 OVERDUE_GRACE_MIN = 10   # 작업실 '멈춤 의심'과 같은 기준(시한+10분, build_state STUCK_GRACE_MIN)
+STALE_H = 24             # 12/21 석스님 채택 — 받은 지 하루 넘게 결과 없는 일감은 not_before·집 PC 선점과 상관없이 오류로 닫음
+PARK_DAYS = 30           # not_before가 이만큼 넘게 먼 날(예: 2099 — 석스님 PC CLI로 돌린다는 '세워 둠')이면 미루기로 보지 않음
 
 
 def close_overdue():
@@ -1263,35 +1265,48 @@ def close_overdue():
         req['id'] = rid
         if morning_hold(req):
             continue
-        got = None
+        got, unsure = None, False
         try:
             got = parse_time(req['made']) if req.get('made') else None
         except Exception:
             got = None
         if got is None:
             age = req_age(rid)
-            if age >= 1e9:   # 받은 시각을 모르면 닫지 않음
-                continue
-            got = t - dt.timedelta(seconds=age)
+            if age < 1e9:
+                got = t - dt.timedelta(seconds=age)
+            else:   # 얕은 사본 등으로 커밋 시각을 모르면 id 앞 날짜·시각으로(시각이 없으면 그다음 날 0시 — 늦게 잡아 일찍 닫지 않게)
+                m = re.match(r'(20\d{6})(?:-(\d{4})(?!\d))?', rid)
+                if not m:
+                    continue
+                got = dt.datetime.strptime(m.group(1) + (m.group(2) or '0000'), '%Y%m%d%H%M').replace(tzinfo=t.tzinfo)
+                if not m.group(2):
+                    got += dt.timedelta(days=1)
+                    unsure = True
+        made, parked = got, unsure
         try:
-            if req.get('not_before'):
-                got = max(got, parse_time(req['not_before']))
+            nb = parse_time(req['not_before']) if req.get('not_before') else None
+            if nb and nb - t >= dt.timedelta(days=PARK_DAYS):
+                parked = True   # 세워 둔 일감 — 시한으로는 안 닫고 하루 규칙만
+            elif nb:
+                got = max(got, nb)
         except Exception:
             pass
+        stale = t - made >= dt.timedelta(hours=STALE_H)
         if got.weekday() in (1, 2, 3, 4, 5) and 4 * 60 + 40 <= got.hour * 60 + got.minute < 8 * 60 + 45 and not req.get('morning'):
             got = got.replace(hour=8, minute=45, second=0, microsecond=0)   # 아침 창에 받은 일감은 창이 끝난 뒤부터
         tmo = int(req.get('timeout_min') or 20)
-        if t - got < dt.timedelta(minutes=tmo + OVERDUE_GRACE_MIN):
+        if not stale and (parked or t - got < dt.timedelta(minutes=tmo + OVERDUE_GRACE_MIN)):
             continue
         to = req.get('to', 'both')
         for who in (['gpt', 'gemini'] if to == 'both' else list(dict.fromkeys(to)) if isinstance(to, list) else [to]):
-            if who not in ('gpt', 'gemini', 'claude', 'api', 'grok'):
+            if who not in ('gpt', 'gemini', 'claude', 'api', 'grok', 'muse'):
                 continue
-            if os.path.exists(out_path(rid, who, req.get('want', 'json'))) or os.path.exists(err_path(rid, who)) or home_claimed(req, who):
+            if os.path.exists(out_path(rid, who, req.get('want', 'json'))) or os.path.exists(err_path(rid, who)) or (home_claimed(req, who) and not stale):
                 continue
             over = int((t - got).total_seconds() // 60)
             json.dump({'id': rid, 'to': who, 'title': req.get('title'), 'job': req.get('job'), 'kind': req.get('kind'),
-                       'error': f'시한 넘김 — 받은 뒤 {over}분 동안 결과 없음(시한 {tmo}분+{OVERDUE_GRACE_MIN}분)', 'why': 'timeout',
+                       'error': (f'하루 넘김 — 받은 뒤 {int((t - made).total_seconds() // 3600)}시간 동안 결과 없음(not_before·선점과 상관없이 {STALE_H}시간)' if stale and (parked or req.get('not_before') or home_claimed(req, who))
+                                 else f'시한 넘김 — 받은 뒤 {over}분 동안 결과 없음(시한 {tmo}분+{OVERDUE_GRACE_MIN}분)'), 'why': 'stale' if stale else 'timeout',
                        'tries': MAX_TRY, 'finished': t.isoformat(timespec='seconds')},
                       open(err_path(rid, who), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             closed.append(f'{rid}.{who}')

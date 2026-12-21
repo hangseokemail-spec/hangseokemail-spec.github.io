@@ -1,0 +1,13 @@
+{
+ "id": "20261220-council-portv2-gpt2",
+ "to": "gpt",
+ "title": "포트 설계 v2 협의체 — 반론석(아스트라, 본문 첨부판)",
+ "kind": "council",
+ "job": "council_seats",
+ "route": "cli",
+ "note": "서버 통로가 아니라 석스님 PC CLI로 받음(not_before 2099로 세워 둔 일감). 본문은 core/council/2026-12-20-port-v2/cli/astra.md · 반영 core/council/2026-12-20-port-v2/final.md 6절. 12/21 작업실 점검 뒤 닫음.",
+ "finished": "2026-12-20T11:14:00+09:00",
+ "result": {
+  "see": "core/council/2026-12-20-port-v2/cli/astra.md"
+ }
+}
