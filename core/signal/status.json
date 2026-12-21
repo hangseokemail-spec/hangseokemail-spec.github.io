@@ -1,197 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T05:44:50+09:00",
+ "updated": "2026-12-22T05:47:33+09:00",
  "letters": {
-  "core/signal/blockpang/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "blockpang",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/bridge/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "bridge",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/brief-chart/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "brief-chart",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/brief/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "brief",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/chilgyo/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "chilgyo",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/city-monster/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "city-monster",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/cover-studio/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "cover-studio",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/dangol/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "dangol",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/deskmascot/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "deskmascot",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/diagram/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "diagram",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/duet/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "duet",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/earnings/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "earnings",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/finance/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "finance",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/gugutop/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "gugutop",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/guru13f/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "guru13f",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/gyeol/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "gyeol",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/inquiry/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "inquiry",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/mongle/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "mongle",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/nova/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/omok/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "omok",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/paldo/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "paldo",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/paper/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "paper",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/picker/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "picker",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/seokonomy/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "seokonomy",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/seoks/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "seoks",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/stock/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "stock",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/terminal/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "terminal",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/top100/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "top100",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/travel/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "travel",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/videdit/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "videdit",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/work-auto/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "work-auto",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/workroom/inbox/20261221-2015-hq-공지-지휘복귀.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:53+09:00"
-  },
-  "core/signal/hq/inbox/20261221-2020-금융-ETF집파일-days.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T20:15:32+09:00"
-  },
-  "core/signal/hq/inbox/20261221-2030-금융-포트v2-켬.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T20:22:20+09:00"
-  },
-  "core/signal/finance/inbox/20261221-2015-hq-넘김-자산관리사문구.md": {
-   "app": "finance",
-   "status": "next-regular",
-   "at": "2026-12-21T20:24:50+09:00"
-  },
-  "core/signal/finance/inbox/20261221-2025-hq-넘김-재료늦음·레이더·ETF.md": {
-   "app": "finance",
-   "status": "next-regular",
-   "at": "2026-12-21T20:24:50+09:00"
-  },
-  "core/signal/finance/inbox/20261221-2030-hq-넘김-진행중금융주문.md": {
-   "app": "finance",
-   "status": "next-regular",
-   "at": "2026-12-21T20:24:50+09:00"
-  },
-  "core/signal/a-takeover/inbox/20261221-2040-금융-서버화면점검-마감넘김.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-21T20:47:22+09:00"
-  },
   "core/signal/a-takeover/inbox/20261221-2045-금융-브리프첫판-B백업확인.md": {
    "app": "a-takeover",
    "status": "no-route",
@@ -411,6 +221,196 @@
    "app": "a-takeover",
    "status": "next-regular",
    "at": "2026-12-22T05:44:50+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/art/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "art",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/assistant/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "assistant",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/b-general/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "b-general",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/beat/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "beat",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/bioinfo/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "bioinfo",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/blockpang/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "blockpang",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/bridge/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "bridge",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/brief-chart/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "brief-chart",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/brief/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "brief",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/chilgyo/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "chilgyo",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/city-monster/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "city-monster",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/cover-studio/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "cover-studio",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/dangol/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "dangol",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/deskmascot/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "deskmascot",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/diagram/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "diagram",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/duet/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "duet",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/earnings/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "earnings",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/finance/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "finance",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/fresh/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "fresh",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/gugutop/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "gugutop",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/guru13f/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "guru13f",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/gyeol/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "gyeol",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/inquiry/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "inquiry",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/mongle/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "mongle",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/nova/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "nova",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/omok/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "omok",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/paldo/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "paldo",
+   "status": "mailbox",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/paper/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/picker/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/seokonomy/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "seokonomy",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/seoks/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/stock/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/top100/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/travel/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/videdit/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "videdit",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/work-auto/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "work-auto",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
+  },
+  "core/signal/workroom/inbox/20261222-0555-hq-공지-모델5.6-상시규칙.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-22T05:47:33+09:00"
   }
  }
 }
