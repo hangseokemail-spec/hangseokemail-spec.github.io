@@ -91,7 +91,9 @@ curl -s -X POST https://seoks.app/api/workroom/ask -H 'content-type: application
 - 답 `{"ok":true,"id":"…"}`의 id로 `GET https://seoks.app/api/workroom/ask?id=<id>` — state가 answered가 되면 choice(A~D)·text·note. 기다리는 동안 하던 일은 추천안으로 계속하고, 답이 오면 그대로 맞춘다.
 - 물은 세션이 끝나도 고른 답은 명령 길(지시서)로도 가서 '[승인실 답 id] … 석스님 선택: B. …'로 남는다.
 - 보기에는 "(추천)"을 글로 붙여도 된다. 추천이 없으면 첫 보기가 추천. 사흘 넘게 답이 없으면 내려간다. 키·비밀번호는 넣지 않는다(거절됨).
-- 셸이 없거나 seoks.app이 막힌 세션은 질문을 평소대로 대화에 쓴다(승인실은 덤).
+- **curl이 403(claude.ai 클라우드 세션·예약 — seoks.app이 프록시에 막힘)이면 장부 길**(12/22 석스님 "승인 받을 것들이 텔레그램에 떠야 … 그게 되야 더 빠르게 내가 승인이 가능함"): seoks-ledger를 붙이고 `python3 <허브>/core/workroom/ask_in.py put --ledger <seoks-ledger> --who ca --q "물을 말" --opt "보기 A (추천)" --opt "보기 B" --why "까닭" --project "P" --thread "물은 곳" --sid <세션 끝 8자> --push`. 서버가 푸시 즉시 승인실·앱 알림·텔레그램(답 단추, 2분 안)에 올린다. 답은 `command/workroom/asks_out/<질문 번호>.json`(번호는 `asks_in/done/<넣은 파일>`의 ask_id).
+- **석스님 결정을 대화(카드·메시지)로 물을 때도 승인실에 같이 올린다** — 석스님이 텔레그램에서 바로 누르려고 한다. 대화에만 쓰면 텔레그램에 안 뜬다.
+- 셸도 장부도 없는 세션만 질문을 대화에만 쓴다.
 
 ## 지킬 것
 - 허브는 공개 저장소다. 할 일 한 줄만 쓰고, 키·비밀번호·계좌·보유 종목·비중은 어디에도 쓰지 않는다.

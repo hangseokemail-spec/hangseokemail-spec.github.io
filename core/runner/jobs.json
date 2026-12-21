@@ -15600,6 +15600,42 @@
    "note": "2026-12-18 06:27 석스님 \"거기 글로 치면 바로 연락이 닿아야지\" · \"대장은 프로젝트마다\" — AI 작업실 화면 명령 칸 POST /api/workroom/order(qa_api → core/workroom/order_api.py, 잠금 쿠키)가 자료 폴더 workroom/orders/in/에 둔 명령을 비공개 seoks-ledger dispatch/hq/<시각>-workroom-명령-<id>.md 지시서(받는 이 = 그 프로젝트 대장)로 올리고 신호 수신기를 SIG_TOKEN_hq로 깨움(1분 간격·하루 30번, 발행 보호 창에도 바로 — 석스님 12/18 09:29 결정) + 텔레그램 「연합 작전 중계」 방에 봇 '받음' 한 줄. 명령 글은 공개 허브에 안 씀. 할 일 없으면 skip_if로 건너뜀(토큰 0)"
   },
   {
+   "name": "workroom-ask-in",
+   "lane": "quick",
+   "priority": 4,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/workroom/asks_in/*.json"
+     ]
+    }
+   ],
+   "late_ok_min": 3,
+   "skip_if": "python3 \"$RUNNER_HUB/core/workroom/ask_in.py\" idle --ledger .",
+   "log_skip": false,
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/workroom/ask_in.py\" run --data /srv/seoks/state/radar-data --ledger . --out command/workroom/ask_in_status.json"
+   ],
+   "timeout_min": 2,
+   "nice": 10,
+   "commit": {
+    "paths": [
+     "command/workroom"
+    ],
+    "message": "승인실 질문 받기 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "승인실 자료 폴더(/srv/seoks/state/radar-data, seoks-rq 그룹)가 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(JSON 몇 개)",
+   "note": "2026-12-22 석스님 \"승인 받을 것들이 텔레그램에 떠야 하는데 안뜨는데? 전략실 시각화에도 뜨는지 확실하게 체크\" · \"그게 되야 더 빠르게 내가 승인이 가능함\" — claude.ai 클라우드 세션은 seoks.app이 막혀(프록시 403) 승인실에 질문을 못 올렸다(12/21~22 질문 2건뿐, 둘 다 시험). 세션이 비공개 seoks-ledger command/workroom/asks_in/*.json(core/workroom/ask_in.py put --push)을 올리면 푸시 즉시 order_api.ask()로 승인실에 올림 → 작업실 서류판·앱 알림·텔레그램 답 단추(union-relay 2분). 답이 나면 command/workroom/asks_out/<id>.json으로 돌려줌."
+  },
+  {
    "name": "workroom-assign",
    "lane": "quick",
    "priority": 4,
@@ -17277,6 +17313,8 @@
     "brief-release",
     "key-health",
     "log-tail",
+    "workroom-ask-in",
+    "union-relay",
     "union-listen",
     "union-room-out",
     "research-sync",
