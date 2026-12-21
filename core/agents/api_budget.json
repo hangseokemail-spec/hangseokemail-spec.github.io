@@ -67,6 +67,10 @@
   },
   "agent_exec": {
    "cap": 120,
+   "cap_month": {
+    "2026-12": 160
+   },
+   "cap_month_why": "12/22 05:52 석스님 결정 카드 '12월만 160달러로' — 1월부터는 저절로 120",
    "what": "API 실행기 — 계정 B가 한도에 닿았을 때만 B 일감 이어받기(core/tools/api_exec.py, Claude Code 헤드리스)",
    "tier": "judge",
    "batch": false,

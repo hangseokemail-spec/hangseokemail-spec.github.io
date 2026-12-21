@@ -15,7 +15,7 @@ B 먼저 — 이어받는 조건(셋 중 하나):
   - 한 번에 일감 하나. B와 같은 선점 키라 동시에 잡지 않는다. '- 실행: B만' 일감은 줍지 않는다.
   - 화~토 04:20~08:45에는 줍지 않는다(앱 아침 창). 지우기·키·예약·결제 일은 지시로 막는다.
   - 비용: 출력 json의 total_cost_usd를 core/ops/ask/ledger/<YYYY-MM>.jsonl(app 'api-exec', key 'B')에 적고,
-    예산판 core/agents/api_budget.json buckets_usd.agent_exec.cap(달)을 넘으면 멈춤.
+    예산판 core/agents/api_budget.json buckets_usd.agent_exec.cap(달, 그 달만 다르면 cap_month)을 넘으면 멈춤.
   - 끝나면 결과 편지(core/signal/hq/inbox/…-api-결과.md) — 전략실이 처음 며칠 매번 검토.
   - 키 값은 어디에도 쓰지 않는다. 지시는 한국어로만.
 """
@@ -76,7 +76,9 @@ def month_cost():
 def cap():
     try:
         b = json.load(open(BUDGET, encoding='utf-8'))
-        return float(((b.get('buckets_usd') or {}).get('agent_exec') or {}).get('cap') or 0)
+        k = (b.get('buckets_usd') or {}).get('agent_exec') or {}
+        # cap_month = 그 달에만 쓰는 상한({'2026-12': 160}). 없으면 cap
+        return float((k.get('cap_month') or {}).get(now().strftime('%Y-%m')) or k.get('cap') or 0)
     except Exception:  # noqa: BLE001
         return 0.0
 
