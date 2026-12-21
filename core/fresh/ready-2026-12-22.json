@@ -3,15 +3,15 @@
  "us_date": "2026-12-21",
  "us_close_kst": "06:00",
  "edition": true,
- "made": "2026-12-22 08:06 KST",
+ "made": "2026-12-22 08:42 KST",
  "items": [
   {
    "id": "tg",
    "app": "텔레그램(Paper 재료)",
    "need_by": "04:20",
-   "status": "missing",
+   "status": "late",
    "detail": "",
-   "at": null,
+   "at": "08:14",
    "retry": "nd-telegram",
    "sev": "high",
    "used_by": "paper"
@@ -20,9 +20,9 @@
    "id": "collect",
    "app": "Finviz·시장·실적 수집",
    "need_by": "04:45",
-   "status": "missing",
+   "status": "late",
    "detail": "",
-   "at": null,
+   "at": "08:14",
    "retry": "nd-collect",
    "sev": "high",
    "used_by": "paper"
@@ -55,7 +55,7 @@
    "need_by": "06:12",
    "status": "late",
    "detail": "S&P 기준일 2026-12-21 · 미국 마감 06:00",
-   "at": "07:15",
+   "at": "08:14",
    "retry": "nd-close",
    "sev": "high",
    "used_by": "paper"
@@ -116,6 +116,17 @@
    "retry": "chart-daily",
    "sev": "mid",
    "used_by": "picker 화면"
+  },
+  {
+   "id": "fresh:stock",
+   "app": "Seok's Stock 시세",
+   "need_by": "06:55",
+   "status": "missing",
+   "detail": "late · 있어야 할 날 2026-12-21 · 실제 2026-12-18 1거래일 늦음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": ""
   },
   {
    "id": "pool",
@@ -295,6 +306,17 @@
    "retry": null,
    "sev": "low",
    "used_by": "brief"
+  },
+  {
+   "id": "brief_pub",
+   "app": "석스 브리프 발행",
+   "need_by": "08:30",
+   "status": "ok",
+   "detail": "hub.json 2026-12-22 제11호",
+   "at": null,
+   "retry": null,
+   "sev": "high",
+   "used_by": ""
   }
  ],
  "runs": [
@@ -307,6 +329,11 @@
    "at": "08:06",
    "mode": "audit",
    "summary": "bad 3 · late 2 · missing 4 · ok 15 · skip 2"
+  },
+  {
+   "at": "08:42",
+   "mode": "audit",
+   "summary": "bad 3 · late 4 · missing 3 · ok 16 · skip 2"
   }
  ],
  "retried": [
@@ -316,6 +343,6 @@
   "nd-telegram",
   "stock-data"
  ],
- "summary": "bad 3 · late 2 · missing 4 · ok 15 · skip 2",
- "letter": "core/signal/hq/inbox/20261222-0806-아침점검.md"
+ "summary": "bad 3 · late 4 · missing 3 · ok 16 · skip 2",
+ "letter": "core/signal/hq/inbox/20261222-0842-아침점검.md"
 }
