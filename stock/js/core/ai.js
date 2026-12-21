@@ -8,7 +8,7 @@ const SERVER = /(^|\.)seoks\.app$/.test(location.hostname);
 export function hasKey() { return SERVER || !!settings().apiKey; }
 
 /** use: 'parse'(문장 해석·캡처 인식) | 'explain'(백테스트 결과 해석) | 'report'(리포트 요약) — 기기 키로 부를 때만 설정의 모델(서버 길은 서버가 정함) */
-export const modelFor = (use) => settings().models?.[use] || settings().model || 'claude-sonnet-5-5';
+export const modelFor = (use) => settings().models?.[use] || settings().model || 'claude-sonnet-5-6';
 async function viaServer(body) {
   try {
     const r = await fetch('/api/ai/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ app: 'stock', ...body }) });
@@ -127,7 +127,7 @@ ${EXPLAIN_RULES}`;
 function seoksUsage(app, feature, model, u) {
   try {
     if (location.hostname !== 'seoks.app' || !u) return;
-    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-5': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
+    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-6': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
     const p = P[model] || P['claude-opus-5-6'];
     const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
     const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;

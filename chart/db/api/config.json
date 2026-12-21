@@ -4,13 +4,13 @@
   "sayo_biz": "claude-opus-5-6",
   "sayo_macro": "claude-opus-5-6",
   "sayo_final": "claude-fable-5-2",
-  "sayo_update": "claude-sonnet-5-5",
+  "sayo_update": "claude-sonnet-5-6",
   "sayo_review": "claude-opus-5-6",
   "week_a": "claude-opus-5-6",
   "week_b": "claude-opus-5-6",
   "week_c": "claude-opus-5-6",
   "week_d": "claude-fable-5-2",
-  "ask": "claude-sonnet-5-5"
+  "ask": "claude-sonnet-5-6"
  },
  "thinking": true,
  "cache": true,

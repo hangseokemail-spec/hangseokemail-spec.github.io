@@ -11,7 +11,7 @@
    "for": "협의체·기자·판정 담당·가중치 위원회·하위 일꾼 기본"
   },
   "work": {
-   "model": "claude-sonnet-5-5",
+   "model": "claude-sonnet-5-6",
    "for": "정해진 절차·요약·갱신 담당·질문 답변"
   },
   "fast": {
@@ -23,6 +23,7 @@
   "claude-fable-5-2",
   "claude-opus-5-6",
   "claude-opus-5-5",
+  "claude-sonnet-5-6",
   "claude-sonnet-5-5",
   "claude-haiku-5-5",
   "claude-fable-5-1",
@@ -85,7 +86,8 @@
   }
  ],
  "replaced": {
-  "claude-opus-5-5": "judge"
+  "claude-opus-5-5": "judge",
+  "claude-sonnet-5-5": "work"
  },
  "prices": {
   "claude-opus-5-6": {
@@ -93,6 +95,12 @@
    "out": 20.0,
    "cw": 5.0,
    "cr": 0.2
+  },
+  "claude-sonnet-5-6": {
+   "in": 2.0,
+   "out": 10.0,
+   "cw": 2.5,
+   "cr": 0.1
   }
  }
 }

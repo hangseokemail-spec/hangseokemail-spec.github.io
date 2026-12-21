@@ -57,7 +57,7 @@ def main():
         open(p, 'w', encoding='utf-8').write(
             f'# 새 모델: {i} ({names.get(i, "")})\n\n- 보낸 곳: model-watch(서버)\n- 받는 곳: hq\n- 급함: 즉시\n'
             f'- 역할 시험: 서버 role-trial이 자동으로 6과목 시험 → 과목별 이긴 쪽을 core/agents/routing.json에 반영 → 결과 편지(core/models/README.md 1-1절, 12/9 석스님)\n'
-            f'- 할 일: core/models/README.md 3절 — 공식 발표·가격 확인 → 그림자 견주기 → decisions 기록 → roles.json 등급 교체(비용 1.5배 넘으면 선생님 한 줄 알림 뒤 24시간). top 등급이 바뀌면 4절 스킬 점검도.\n'
+            f'- 할 일: core/models/README.md 3절 — 0절(12/22 석스님 상시 규칙 — 말씀을 기다리지 않음): 공식 발표·가격 확인 → decisions 기록 → roles.json 등급과 옛 모델이 하던 일 전부 바로 교체 → 견주기는 바꾼 뒤 → 코드·스킬·로직 점검(NEW_MODEL_TEAM.md)(비용 1.5배 넘으면 선생님 한 줄 알림 뒤 24시간). top 등급이 바뀌면 4절 스킬 점검도.\n'
             f'- 지금 등급표: ' + ', '.join(f"{k}={v['model']}" for k, v in roles.get('tiers', {}).items()) + '\n')
         enqueue('claude:' + i, 'model-watch')
         seen.add(i)

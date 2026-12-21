@@ -13,7 +13,7 @@ let ROLES = null;
 export async function roles() {
   if (ROLES) return ROLES;
   try { const j = await (await fetch('/core/models/roles.json', { cache: 'no-cache' })).json(); ROLES = { judge: j.tiers.judge.model, top: j.tiers.top.model, work: j.tiers.work.model }; }
-  catch { ROLES = { judge: 'claude-opus-5-6', top: 'claude-fable-5-2', work: 'claude-sonnet-5-5' }; }
+  catch { ROLES = { judge: 'claude-opus-5-6', top: 'claude-fable-5-2', work: 'claude-sonnet-5-6' }; }
   return ROLES;
 }
 // 12/9 석스님 "가족 전체 판단받기도 안되고 … 매매분석 받기도 잘 안되고" — 원인: 긴 한국어 JSON을 글로 받으면 따옴표 하나에 깨짐

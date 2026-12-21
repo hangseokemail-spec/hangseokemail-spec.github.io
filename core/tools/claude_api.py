@@ -47,10 +47,11 @@ PRICES = {
     'claude-fable-5-2': {'in': 10.0, 'out': 50.0, 'cw': 12.5, 'cr': 1.0},
     'claude-opus-5-6': {'in': 4.0, 'out': 20.0, 'cw': 5.0, 'cr': 0.2},
     'claude-opus-5-5': {'in': 4.0, 'out': 20.0, 'cw': 5.0, 'cr': 0.2},
+    'claude-sonnet-5-6': {'in': 2.0, 'out': 10.0, 'cw': 2.5, 'cr': 0.1},
     'claude-sonnet-5-5': {'in': 2.0, 'out': 10.0, 'cw': 2.5, 'cr': 0.1},
     'claude-haiku-5-5': {'in': 0.1, 'out': 0.5, 'cw': 0.125, 'cr': 0.01},
 }
-FALLBACK = {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-6', 'work': 'claude-sonnet-5-5', 'fast': 'claude-haiku-5-5'}
+FALLBACK = {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-6', 'work': 'claude-sonnet-5-6', 'fast': 'claude-haiku-5-5'}
 
 
 BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')

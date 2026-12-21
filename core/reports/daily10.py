@@ -270,7 +270,7 @@ def screen(c, head):
         sys.path.insert(0, os.path.join(HUB, 'core', 'tools'))   # 12/21 B: 공용 claude_api(401·한도면 B 키로 넘김) — chart 사본은 A 키만이라 A 키 거절에 멈췄음
         import claude_api as CA
         r = jload(os.path.join(HUB, 'core', 'models', 'roles.json'), {})
-        model = ((r.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-5'
+        model = ((r.get('tiers') or {}).get('work') or {}).get('model') or 'claude-sonnet-5-6'
         m = CA.Meter('reports', 'report-screen', str(c.get('key')))
         body, has_toc = toc_text(c['path']) if c.get('path') and os.path.exists(c['path']) else ((head or '')[:3800], False)
         src = f"[제목] {c.get('title')}\n[증권사] {c.get('broker')} · {c.get('cat')} · 전체 {c.get('pages')}쪽\n\n{body}"

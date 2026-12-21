@@ -183,7 +183,7 @@
 | 서버 코드 작업(토큰 0) | model-watch 09:13 · peer-model-watch 09:23 · role-trial 22:20 · peer-ideas 금 18:00 · fusion-score 23:40 · ask-usage 23:50 · agents-sync 05:50 · now 매시 10분 · dg-key-retry 14:05 · union-relay·union-listen 2분마다 · src-ledger 매일 09:20·일 07:20 | `core/runner/jobs.json` |
 - 계정 B 예약: 석코노미 제작(토 08:35, 목 21:03 증권가 중간 종합), B 실행기(하루 7번)·B 실행기 즉시(API), 지휘 편지 확인, **해석실 1달 시험(12/19~1/17, `core/interp/README.md`) — 밤 해석판 월~금 22:40·주장 검증대 수 21:30·놓침·주간 묶음 금 21:30·리셋 전 깊이판 화·수 09:30 — id 밤 `trig_01GQn7srgkMMzLVjkk51eDpy` · 깊이 `trig_01MvJY1StDaHkZWS736cQ5Bt` · 주장 `trig_01HyGADgis19RRqBFUhS3gvB` · 놓침 `trig_01WYvZ1XDJtNMv1BVeJS2koU`(12/19 09:39 만듦 — 예약 넷은 저장소 없음, 실제 회차는 B 즉시 일감 `core/interp/tools/week_tasks.py`가 1/16 월판까지 깔아 둠)** — **관리 주인 brief-chart**(계정 B 「석스 브리프 수정 보완」, 석스님 12/20), 해석실 지시·결과·막힘은 `core/signal/brief-chart/inbox/`.
 - 예약은 **만들 때 붙은 저장소만** 쓴다. 새 저장소가 필요하면 다시 만든다. 예약 만들기·고치기·끄기는 지휘 본부만.
-- **예약 모델**: 정해진 절차만 도는 예약(수신기·실행기·표지 그림실·토큰 조사·RISE·13F 분기 등)은 work 등급(claude-sonnet-5-5), 판단·글쓰기·위원회(브리프 ①②③·현황판 코멘트·가중치·TOP100·석코노미·Nova 제작·융합 브리핑·레이더)는 Opus. API로 만든 예약·컴퓨터에 묶인 예약은 원격으로 모델을 못 바꿔 석스님이 앱에서 한 번.
+- **예약 모델**: 정해진 절차만 도는 예약(수신기·실행기·표지 그림실·토큰 조사·RISE·13F 분기 등)은 work 등급(claude-sonnet-5-6), 판단·글쓰기·위원회(브리프 ①②③·현황판 코멘트·가중치·TOP100·석코노미·Nova 제작·융합 브리핑·레이더)는 Opus. API로 만든 예약·컴퓨터에 묶인 예약은 원격으로 모델을 못 바꿔 석스님이 앱에서 한 번.
 - 서울대 SMIC: 크롬 다운로드는 바탕 화면, 예약이 새 PDF를 리포트함 `YYYYMMDD_서울대SMIC_…`·장부 `reports/univ/index.json`으로. 첫 실행 12/14(석스님 몫: 크롬 다운로드 위치를 바탕 화면으로).
 - 이 채팅에서 예약 지시문 고치기·바로 실행이 자동 승인 단계에서 막히면 → 그 예약이 읽는 **절차 문서**를 고치거나 주문을 넣고 정기 실행에 맡긴다.
 
@@ -235,7 +235,8 @@
 - 일꾼 토큰 `runlog.py add`, 주 세션 `runlog.py run`, 외부 API `runlog.py api`. 장부 `core/ops/run_log.jsonl`.
 - Claude API 기록: 서버 `ask-usage`(23:50) → `core/ops/ask/README.md` 표, 하루 $5·한 앱 한 달 $30 경보.
 - 구독: 클로드 울트라 계정 2개. 반복 AI 몫은 서버 `ANTHROPIC_API_KEY`·`ANTHROPIC_API_KEY_B` + Message Batches API — `chart/tools/claude_api.py`가 첫 키가 다하면 둘째 키로, `key-health`가 둘 다 확인.
-- **모델은 등급으로**: `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-6(12/22 석스님 "오퍼스 5.5가 했던 모든일은 5.6이 하자") · work=claude-sonnet-5-5 · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`(클로드)·`peer-model-watch`(제미나이·GPT)가 알아채고 `role-trial`이 6과목 시험 → routing.json 반영, 등급표는 심사·그림자·기록 뒤 교체(`core/models/README.md`). 최상위급 새 모델마다 최고 지능 모임이 전체 앱·스킬을 개선(`core/models/NEW_MODEL_TEAM.md`, 상태 `core/models/audits/`).
+- **새 버전이 나오면 말 없이도 더 나은 지능으로(12/22 05:43 석스님, 상시 규칙)**: 클로드·GPT·제미나이 어느 쪽이든 새 버전이 나오면 석스님이 말하지 않아도 ① 지능의 자리(등급) 기준으로 그 자리를 더 나은 모델로 바꾸고 ② 코드·스킬·로직을 점검하고 ③ 거기서 나온 오류·수정사항은 묻지 않고 바로 적용한다. 모델 이름은 새로 박지 않고 허브 `core/models/roles.json` 등급으로 읽는다. 원본 허브 `core/models/README.md` 0절. 지금 judge = 오퍼스 5.6, work = 소네트 5.6(5.5가 하던 일 전부).
+- **모델은 등급으로**: `core/models/roles.json` — top=claude-fable-5-2 · judge=claude-opus-5-6(12/22 석스님 "오퍼스 5.5가 했던 모든일은 5.6이 하자") · work=claude-sonnet-5-6(12/22 05:45 석스님 "소넷 5.5가 하던일도 5.6으로 전면 교체") · fast=claude-haiku-5-5. 새 모델은 서버 `model-watch`(클로드)·`peer-model-watch`(제미나이·GPT)가 알아채고 `role-trial`이 6과목 시험 → routing.json 반영, 등급표는 새 판이 나오면 바로 교체하고 기록(`core/models/README.md` 0절). 최상위급 새 모델마다 최고 지능 모임이 전체 앱·스킬을 개선(`core/models/NEW_MODEL_TEAM.md`, 상태 `core/models/audits/`).
 
 ## 10. 저장
 - 깃허브 90일 · 서버 7~14일 · 드라이브 영구. 5MB 넘는 파일·PDF·그림은 깃허브에 올리지 않는다. 금융 자료는 드라이브에 남긴다. 어디에 둘지는 스킬 seoks-storage·`core/storage/README.md`.

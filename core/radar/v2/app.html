@@ -996,7 +996,7 @@ function wireStrip() {
 /* ---------- 설정(12/8 15:19 "api를 옵션에서 넣을 수 있게 … 모델도 선택하게" → 12/9 20:46 "어디서든 옵션에 api키 넣으면 되게 하고.. 비번만 맞추면 볼 수 있게")
    키·모델은 서버 금고(서비스만 읽는 폴더, 화면·저장소·기록에 값 없음)에 하나만 둔다 — 어느 기기에서 넣든 모든 기기에 적용.
    설정을 바꾸려면 그 기기의 잠금이 먼저 풀려 있어야 한다(비밀번호). ---------- */
-const MODELS = [['claude-haiku-5-5', '빠름 · Haiku'], ['claude-sonnet-5-5', '기본 · Sonnet'], ['claude-opus-5-6', '깊게 · Opus'], ['claude-fable-5-2', '가장 깊게 · Fable']];
+const MODELS = [['claude-haiku-5-5', '빠름 · Haiku'], ['claude-sonnet-5-6', '기본 · Sonnet'], ['claude-opus-5-6', '깊게 · Opus'], ['claude-fable-5-2', '가장 깊게 · Fable']];
 function openSettings() {
   let m = $('#optm'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'optm';
@@ -1008,7 +1008,7 @@ function openSettings() {
   const show = () => apiGet('/radar/opt').then(({status, j}) => {
     if (status === 401) { pwBox(ob, show); return; }
     if (!j.ok) throw new Error(j.error || '실패');
-    const cur = j.model || 'claude-sonnet-5-5';
+    const cur = j.model || 'claude-sonnet-5-6';
     ob.innerHTML = `<label>질문 풀이 모델<select id="o-model">${MODELS.map(([v, n]) => `<option value="${v}"${cur === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <p class="mu" style="font-size:13px;margin:4px 0 12px">풀이·번역은 서버가 가진 Claude 키로 만듭니다 — 기기마다 키를 넣을 필요 없이 비밀번호만 맞으면 누구나 볼 수 있어요(12/12). 한 번 만든 풀이는 저장해 두고 다시 부르지 않습니다.</p>
       <span class="e" style="display:block;color:#d70015;font-size:13px;min-height:1em"></span>

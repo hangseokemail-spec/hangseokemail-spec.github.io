@@ -1011,7 +1011,7 @@ function openSettings(){
 
 /* ── Claude에게 물어보기 ── */
 const AI_MODELS = [
-  {id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", note: "기본, 빠르고 똑똑해요"},
+  {id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", note: "기본, 빠르고 똑똑해요"},
   {id: "claude-opus-5-6", name: "Claude Opus 5.6", note: "더 깊게 생각해요"},
   {id: "claude-fable-5-2", name: "Claude Fable 5.2", note: "가장 뛰어나요, 사용료가 높아요"},
   {id: "claude-haiku-5-5", name: "Claude Haiku 5.5", note: "가장 빠르고 저렴해요"}
@@ -1029,7 +1029,7 @@ async function viaServer(body){
     return {err: {status: r.status, msg: (j && j.error) || "", server: true}};
   } catch(e){ return {err: {status: 0, msg: "서버에 닿지 못함", server: true}}; }
 }
-const aiModel = () => { const m = store.get(K.aiModel) === 'claude-opus-5-5' ? 'claude-opus-5-6' : store.get(K.aiModel); return AI_MODELS.some(x => x.id === m) ? m : AI_MODELS[0].id; };
+const aiModel = () => { const m = String(store.get(K.aiModel) || '').replace(/^claude-(opus|sonnet)-5-5$/, 'claude-$1-5-6'); return AI_MODELS.some(x => x.id === m) ? m : AI_MODELS[0].id; };
 const aiModelName = () => (AI_MODELS.find(x => x.id === aiModel()) || AI_MODELS[0]).name;
 let chat = store.get(K.aiChat) || [], asking = false;
 const ASK_HINTS = ["이번 주말에 볼 영화 하나만 골라 줘요", "지금 서가에서 뭐부터 읽을까요?", "무빙 같은 작품 더 있어요?", "이번 주말에 한 번에 끝낼 만한 작품은요?", "웹툰 칸 다섯 작품을 비교해 줘요", "최근 별점으로 보면 제 취향이 어떻게 바뀌었나요?"];
@@ -1136,7 +1136,7 @@ function aiErr(status, msg){
 function seoksUsage(app, feature, model, u) {
   try {
     if (location.hostname !== 'seoks.app' || !u) return;
-    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-5': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
+    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-6': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
     const p = P[model] || P['claude-opus-5-6'];
     const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
     const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;

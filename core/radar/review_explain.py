@@ -252,7 +252,7 @@ def load_job(key):
 
 def est_usd(chars_in, out_tokens, model_tier):
     """대략 달러(배치 반값) — 한글 약 1.5자/토큰, 영문 4자/토큰 섞어 2.5자로."""
-    mid = CA.tier(model_tier) if CA else {'judge': 'claude-opus-5-6', 'work': 'claude-sonnet-5-5'}[model_tier]
+    mid = CA.tier(model_tier) if CA else {'judge': 'claude-opus-5-6', 'work': 'claude-sonnet-5-6'}[model_tier]
     P = (CA.PRICES if CA else {}).get(mid) or {'in': 4.0, 'out': 20.0}
     return round((chars_in / 2.5 * P['in'] + out_tokens * P['out']) / 1e6 / 2, 4)
 

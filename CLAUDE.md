@@ -20,6 +20,7 @@ https://hangseokemail-spec.github.io/ 는 석스님(선생님)이 만든 것을 
 - 본문 문단은 공용 `core/ui/textfit.js` 한 줄로 짠다(양쪽 정렬 + 줄마다 글자 사이 고르게, 2026-12-10 석스님 "앞으로 모든글 적용") — 화면 맨 아래 스크립트 줄을 지우지 말 것, 자간·양쪽 정렬을 따로 흉내 내지 않음. 쓰는 법 `core/ui/README.md`. 가판대는 카드 요약(`.sm`)만 글자에서 줄을 바꾸는 `data-chars`로 쓴다. 자산관리사·석코노미·브리프·실적 레이더 화면도 같은 줄.
   - **12/12부터 가판대도 `data-all`**(`textfit.js?v=4 data-all data-chars=".sm" data-skip=".cvwrap,.st"`) — 표지·아래 상태 줄은 빼고, 카드 큰 글(`.hl`)은 4절 원칙(낱말 안 쪼갬·두 줄 고르게)대로 `data-textfit="off"`(hub.js). 카드 이름(`.name`)은 말줄임표 대신 감기. 올리기 전 `python3 core/ui/audit_textfit.py --url / --sizes 세로,가로,폰` 들쭉 0 + `tools/check.py`.
 - **한국어로만** 쓴다 — 보고, 진행 설명, 작업 목록, 커밋 메시지, 하위 에이전트 지시까지.
+- **새 버전이 나오면 말 없이도 더 나은 지능으로(12/22 05:43 석스님, 상시 규칙)**: 클로드·GPT·제미나이 어느 쪽이든 새 버전이 나오면 석스님이 말하지 않아도 ① 지능의 자리(등급) 기준으로 그 자리를 더 나은 모델로 바꾸고 ② 코드·스킬·로직을 점검하고 ③ 거기서 나온 오류·수정사항은 묻지 않고 바로 적용한다. 모델 이름은 새로 박지 않고 허브 `core/models/roles.json` 등급으로 읽는다. 원본 허브 `core/models/README.md` 0절. 지금 judge = 오퍼스 5.6, work = 소네트 5.6(5.5가 하던 일 전부).
 - **올리기 전에 반드시 `git pull --rebase`.** 이 저장소는 stock 시세 갱신(하루 몇 번 자동 커밋), stock·question 작업, 주간지(SEOKONOMY) 채팅이 함께 고친다.
 - 커밋 신원: `git -c user.name="hangseokemail-spec" -c user.email="hangseokemail-spec@users.noreply.github.com" commit …`
 - 공개 저장소다. 키·비밀번호·개인 정보는 어디에도 쓰지 않는다.

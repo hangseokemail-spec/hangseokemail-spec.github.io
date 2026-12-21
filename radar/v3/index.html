@@ -95,14 +95,14 @@ qi.oninput=()=>{const v=qi.value.trim().toLowerCase();if(!v){sg.hidden=true;retu
 qi.onkeydown=e=>{if(e.key==='Enter'&&hits[0])location.href=`c/${hits[0].t}.html`;if(e.key==='Escape'){sg.hidden=true;qi.blur()}};
 qi.onblur=()=>setTimeout(()=>sg.hidden=true,200);
 /* 설정 — 옛 화면 ⚙(질문 풀이 모델). 키는 서버 금고에 하나, 화면엔 값 없음. 바꾸려면 비밀번호 */
-const API='/api',MODELS=[['claude-haiku-5-5','빠름 · Haiku'],['claude-sonnet-5-5','기본 · Sonnet'],['claude-opus-5-6','깊게 · Opus'],['claude-fable-5-2','가장 깊게 · Fable']];
+const API='/api',MODELS=[['claude-haiku-5-5','빠름 · Haiku'],['claude-sonnet-5-6','기본 · Sonnet'],['claude-opus-5-6','깊게 · Opus'],['claude-fable-5-2','가장 깊게 · Fable']];
 async function api(u,body){const r=await fetch(API+u,body?{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'include'});let j={};try{j=await r.json()}catch(e){}return {status:r.status,j}}
 function openSettings(){let m=$('#optm');if(m)m.remove();m=document.createElement('div');m.id='optm';m.innerHTML='<div class="dlg"><h2>설정</h2><div class="ob note">불러오는 중…</div></div>';document.body.appendChild(m);
  const ob=m.querySelector('.ob'),close=()=>m.remove();m.onclick=e=>{if(e.target===m)close()};
  const show=()=>api('/radar/opt').then(({status,j})=>{
   if(status===401){ob.innerHTML='<div>석스님 기기에서 비밀번호를 한 번 넣으면 1년 기억합니다.</div><input type="password" id="o-pw" placeholder="비밀번호" autocomplete="current-password"><div class="bt"><button id="o-x">닫기</button><button class="b1" id="o-l">열기</button></div><div id="o-e" class="neg"></div>';
    ob.querySelector('#o-x').onclick=close;ob.querySelector('#o-l').onclick=()=>api('/radar/login',{pw:$('#o-pw').value}).then(({status})=>{if(status===200)show();else $('#o-e').textContent='비밀번호가 맞지 않아요'}).catch(()=>{$('#o-e').textContent='서버에 닿지 못했어요'});return}
-  if(!j.ok)throw new Error(j.error||'실패');const cur=j.model||'claude-sonnet-5-5';
+  if(!j.ok)throw new Error(j.error||'실패');const cur=j.model||'claude-sonnet-5-6';
   ob.innerHTML=`<label>질문 풀이 모델<select id="o-m">${MODELS.map(([v,n])=>`<option value="${v}"${v===cur?' selected':''}>${n}</option>`).join('')}</select></label><div>풀이·번역은 서버가 가진 Claude 키로 만들고, 한 번 만든 풀이는 저장해 다시 부르지 않습니다.</div><div class="bt" style="margin-top:10px"><button id="o-x">닫기</button><button class="b1" id="o-s">저장</button></div><div id="o-e" class="neg"></div>`;
   ob.querySelector('#o-x').onclick=close;ob.querySelector('#o-s').onclick=()=>api('/radar/opt',{model:$('#o-m').value}).then(({j})=>{if(j.ok)close();else $('#o-e').textContent=j.error||'저장하지 못했어요'}).catch(()=>{$('#o-e').textContent='서버에 닿지 못했어요'})
  }).catch(err=>{ob.innerHTML=`설정을 못 불러왔어요 — ${esc(err.message)}`});show()}

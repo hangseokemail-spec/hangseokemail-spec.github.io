@@ -53,7 +53,7 @@ MERGE_S = 30          # 합치기 상한(초)
 STALE_S = 300         # '생각 중'인데 일꾼이 없고 5분 넘으면 B로 넘김(서비스가 다시 켜진 경우)
 QID_RE = re.compile(r'^\d{8}-\d{6}-[0-9a-f]{4}$')
 SCOPE_RE = re.compile(r'^(all|a\d{1,4})$')
-PRICE = {'claude-fable-5-2': (10.0, 50.0), 'claude-opus-5-6': (4.0, 20.0), 'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-5-5': (0.1, 0.5)}
+PRICE = {'claude-fable-5-2': (10.0, 50.0), 'claude-opus-5-6': (4.0, 20.0), 'claude-opus-5-5': (4.0, 20.0), 'claude-sonnet-5-6': (2.0, 10.0), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-haiku-5-5': (0.1, 0.5)}
 CONCL = ('산다', '일부', '기다린다', '안 산다', '판다', '유지')
 
 # 살까·팔까·비중(판단) — 이 말이 있으면 협의체 2명. 없고 사실 말만 있으면 1명.

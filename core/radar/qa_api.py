@@ -119,7 +119,7 @@ def model_name():
         r = json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))
         return r['tiers']['work']['model']
     except Exception:
-        return 'claude-sonnet-5-5'
+        return 'claude-sonnet-5-6'
 
 
 def jfrom(t):
@@ -1093,7 +1093,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 judge = t['judge']['model']
                 work = t['work']['model']
             except Exception:
-                judge, work = 'claude-opus-5-6', 'claude-sonnet-5-5'
+                judge, work = 'claude-opus-5-6', 'claude-sonnet-5-6'
             if authed:
                 model = body.get('model') if body.get('model') in allowed else judge
             else:
