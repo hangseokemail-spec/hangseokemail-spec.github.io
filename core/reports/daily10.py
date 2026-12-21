@@ -153,9 +153,34 @@ def axis_of(title, head):
     return k if n >= 3 else 'other'
 
 
-def speakers():
+SPK_BONUS = {}   # 이름 → 리포트 고르기 가산(speakers()가 채움)
+
+
+def live(x, now=None):
+    """명부 줄의 from(KST 시각)이 있으면 그때부터 씀 — 12/21 순위표는 12/22 첫 판 뒤부터(평가 기간 바뀐 날 core/thesis/CHANGES.md)."""
+    f = x.get('from')
+    if not f:
+        return True
+    try:
+        return dt.datetime.fromisoformat(f) <= (now or NOW)
+    except ValueError:
+        return False
+
+
+def spk_bonus(x):
+    """12/21 석스님 "약간의 가중치 — 순위 높을수록 조금 더": 순위(rank)가 적힌 사람은 화자 가중에 비례(1.3→1.5·1.2→1.0·1.15→0.75·1.1→0.5),
+    그 밖 명부(옛 1위·구루·후보)는 옛 그대로 +1.5."""
+    if not x.get('rank'):
+        return 1.5
+    return round(1.5 * max(0.0, min(1.0, (float(x.get('weight') or 1.0) - 1) / 0.3)), 2)
+
+
+def speakers(now=None):
     sp = jload(os.path.join(HUB, 'core', 'voices', 'speakers.json'), {}).get('speakers', [])
-    return [x for x in sp if x.get('org') and x.get('name') and x.get('group') in ('kr_best', 'watch', 'global_guru')]
+    out = [x for x in sp if x.get('org') and x.get('name') and x.get('group') in ('kr_best', 'watch', 'global_guru') and live(x, now)]
+    SPK_BONUS.clear()
+    SPK_BONUS.update({x['name']: max(SPK_BONUS.get(x['name'], 0), spk_bonus(x)) for x in out})
+    return out
 
 
 def learned():
@@ -452,7 +477,7 @@ def rank(c, recent=None):
     sc = c.get('screen') or {}
     depth = (sc.get('depth') or 3) - 3                      # 4판: 판정 깊이(1~5)를 질 점수에 — 인뎁스·연간전망이 앞으로
     weekly = 0.8 if re.search(r'Weekly|위클리|주간|Monthly|월간', str(c.get('title') or ''), re.I) else 0.0
-    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 100) / 100 * 2.5 + (1.5 if c.get('speakers') else 0) + rec * 2 + div
+    return (rec, min(c['us'], 80) / 80 * 2 + min(c['pages'], 100) / 100 * 2.5 + max([SPK_BONUS.get(n, 1.5) for n in c.get('speakers') or []] or [0]) + rec * 2 + div
             + depth * 1.2 - weekly + (c.get('learned') or 0), str(c.get('date', '')))
 
 

@@ -59,7 +59,7 @@ def load_voices(ledger):
         sp = json.load(open(os.path.join(HUB, 'core', 'voices', 'speakers.json'), encoding='utf-8'))['speakers']
     except (OSError, ValueError, KeyError):
         sp = []
-    sp = [x for x in sp if x.get('group') in ('kr_best', 'watch') and x.get('org')]
+    sp = [x for x in sp if x.get('group') in ('kr_best', 'watch') and x.get('org') and (not x.get('from') or dt.datetime.fromisoformat(x['from']) <= NOW)]   # 12/21 from 칸
     p = os.path.join(ledger, 'reports', 'keep', 'voices.json')
     try:
         st = json.load(open(p, encoding='utf-8'))

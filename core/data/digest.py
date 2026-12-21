@@ -185,7 +185,9 @@ def _speakers():
     global _SPK
     if _SPK is None:
         try:
-            _SPK = {x['name']: float(x.get('weight') or 1.0) for x in json.load(open(os.path.join(_HUB, 'core', 'voices', 'speakers.json'), encoding='utf-8'))['speakers']}
+            now = dt.datetime.now(dt.timezone(dt.timedelta(hours=9)))
+            _SPK = {x['name']: float(x.get('weight') or 1.0) for x in json.load(open(os.path.join(_HUB, 'core', 'voices', 'speakers.json'), encoding='utf-8'))['speakers']
+                    if not x.get('from') or dt.datetime.fromisoformat(x['from']) <= now}   # 12/21 from 칸 — 그 시각부터 화자 가중
         except (OSError, ValueError, KeyError, TypeError):
             _SPK = {}
     return _SPK
