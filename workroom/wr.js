@@ -436,7 +436,15 @@ function seatIn(room, id, want) {
     if (i >= 0) { for (const k in seatUse) if (seatUse[k] === id) delete seatUse[k]; seatUse[room + ':' + i] = id; return pos(i); }
   }
   for (let i = 0; i < r.seats.length; i++) if (seatUse[room + ':' + i] === id) return pos(i);
-  for (let i = 0; i < r.seats.length; i++) if (!seatUse[room + ':' + i]) { seatUse[room + ':' + i] = id; return pos(i); }
+  // 12/21 리서치실 넷이 나란한 의자 둘씩에 앉아 뒤 친구가 앞 친구·이름표에 가려 안 보임 → 빈 자리 중 이미 앉은 친구와 가장 먼 자리부터(셋까지는 겹치지 않음)
+  if (room !== 'lounge') { const used = [], free = [];
+    for (let i = 0; i < r.seats.length; i++) (seatUse[room + ':' + i] ? used : free).push(i);
+    if (free.length) {
+      const far = i => used.length ? Math.min(...used.map(j => Math.hypot(r.seats[i][0] - r.seats[j][0], r.seats[i][1] - r.seats[j][1]))) : 0;
+      let b = free[0]; for (const i of free) if (far(i) > far(b) + 0.5) b = i;
+      seatUse[room + ':' + b] = id; return pos(b);
+    } }
+  for (let i = 0; i < r.seats.length; i++) if (!seatUse[room + ':' + i]) { seatUse[room + ':' + i] = id; return pos(i); }   // 거실은 예전처럼 순서대로(소파에 모여 앉음)
   // 12/19 석스님 "우편함에 있는 애들이 공중에 둥둥" — 자리가 다 차면 상자 아무 데나(책상·벽 위)가 아니라 그림에서 잰 빈 바닥 칸(floor)에만 섬
   const fs = floorSlots(room);
   for (let i = 0; i < fs.length; i++) if (seatUse[room + ':f' + i] === id) return { k: room + ':f' + i, x: fs[i][0], y: fs[i][1], face: 'S' };
@@ -1382,6 +1390,8 @@ function untangleTags() {
   T.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
   const put = ROOMS.map(r => r.tl?.getBoundingClientRect()).filter(b => b && b.width).map(b => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })), hit = (a, d, e) => put.some(b => a.x0 + e < b.x1 - 1 && a.x1 + e > b.x0 + 1 && a.y0 + d < b.y1 - 1 && a.y1 + d > b.y0 + 1);
   // 12/20 dot 검토: 음악·영상실 뮤즈 이름표가 위 대기실에 걸려 그 방 사람처럼 보임 → 이름표는 선 방 안에서만 비켜 남(옆 → 아래 순서), 자리가 없을 때만 예전처럼 위로
+  // 12/21 리서치실: 앞 친구 이름표가 뒤 친구 얼굴을 덮어 그 친구가 안 보임 → 다른 친구들 머리(몸 위쪽 55%)도 피할 자리로 넣음
+  for (const c of Object.values(chars)) { if (c.el.hidden || c.path.length || !c.dest || c.dest.room === 'lounge') continue; const b = c.el.getBoundingClientRect(); if (b.width) put.push({ x0: b.left + b.width * .15, x1: b.right - b.width * .15, y0: b.top, y1: b.top + b.height * .55 }); }
   const inR = (a, d, e) => !a.room || (a.y0 + d > a.room.top - 2 && a.x0 + e > a.room.left - 4 && a.x1 + e < a.room.right + 4);
   for (const a of T) {
     const px = +a.t.dataset.tx || 0, cost = v => Math.abs(v[0]) + Math.abs(v[1]) * .6 + (v[1] && px && v[1] * px < 0 ? 6 * a.k : 0);   // 좌우로 깜빡이지 않게 지금 쪽을 먼저
