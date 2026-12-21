@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-21",
- "at": "2026-12-21 11:13",
+ "asof": "2026-12-22",
+ "at": "2026-12-22 00:32",
  "light": true,
  "ledger_root": "/srv/seoks/data",
  "universe": {
@@ -63,13 +63,13 @@
   }
  },
  "scan_comove_by_day": {
+  "2026-12-22": {
+   "comove": 8
+  },
   "2026-12-21": {
    "comove": 8
   },
   "2026-12-20": {
-   "comove": 8
-  },
-  "2026-12-19": {
    "comove": 8
   }
  },
@@ -82,8 +82,8 @@
   "px:TSM": 2.37
  },
  "cards": {
-  "n7d": 297,
-  "with_lead": 1,
+  "n7d": 283,
+  "with_lead": 0,
   "hits_from_to": 0,
   "scan_cards": 0
  },
@@ -98,7 +98,7 @@
  "buffer_if_tested": [
   {
    "key": "px:MU~px:TSM",
-   "s": 5.7569,
+   "s": 4.7134,
    "need_s": 2.25,
    "days": 7,
    "need_days": 3,
@@ -110,9 +110,9 @@
   },
   {
    "key": "px:MU~px:NVDA",
-   "s": 8.485,
+   "s": 8.447,
    "need_s": 2.25,
-   "days": 9,
+   "days": 10,
    "need_days": 3,
    "srcs": [
     "comove"
@@ -122,7 +122,7 @@
   },
   {
    "key": "px:MU~px:QQQ",
-   "s": 4.8464,
+   "s": 3.9679,
    "need_s": 2.25,
    "days": 6,
    "need_days": 3,
@@ -134,9 +134,9 @@
   },
   {
    "key": "px:NVDA~px:SMH",
-   "s": 8.485,
+   "s": 8.447,
    "need_s": 2.25,
-   "days": 9,
+   "days": 10,
    "need_days": 3,
    "srcs": [
     "comove"
@@ -146,9 +146,9 @@
   },
   {
    "key": "px:NVDA~px:TSM",
-   "s": 8.485,
+   "s": 8.447,
    "need_s": 2.25,
-   "days": 9,
+   "days": 10,
    "need_days": 3,
    "srcs": [
     "comove"
@@ -158,7 +158,19 @@
   },
   {
    "key": "px:QQQ~px:TSM",
-   "s": 8.485,
+   "s": 8.447,
+   "need_s": 2.25,
+   "days": 10,
+   "need_days": 3,
+   "srcs": [
+    "comove"
+   ],
+   "need_src": 1,
+   "ready": false
+  },
+  {
+   "key": "px:SMH~px:TSM",
+   "s": 7.994,
    "need_s": 2.25,
    "days": 9,
    "need_days": 3,
@@ -169,22 +181,10 @@
    "ready": false
   },
   {
-   "key": "px:SMH~px:TSM",
-   "s": 7.932,
-   "need_s": 2.25,
-   "days": 8,
-   "need_days": 3,
-   "srcs": [
-    "comove"
-   ],
-   "need_src": 1,
-   "ready": false
-  },
-  {
    "key": "px:NVDA~px:QQQ",
-   "s": 7.932,
+   "s": 7.994,
    "need_s": 2.25,
-   "days": 8,
+   "days": 9,
    "need_days": 3,
    "srcs": [
     "comove"
@@ -194,9 +194,9 @@
   },
   {
    "key": "px:QQQ~px:SMH",
-   "s": 7.932,
+   "s": 7.994,
    "need_s": 2.25,
-   "days": 8,
+   "days": 9,
    "need_days": 3,
    "srcs": [
     "comove"
@@ -205,5 +205,5 @@
    "ready": false
   }
  ],
- "done": "11:14:21"
+ "done": "00:33:09"
 }
