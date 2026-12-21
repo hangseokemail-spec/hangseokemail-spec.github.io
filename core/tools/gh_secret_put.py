@@ -3,6 +3,7 @@
 쓰는 법: python3 core/tools/gh_secret_put.py <비밀값 이름>... [--repo hangseokemail-spec/hangseokemail-spec.github.io]
 - 값은 환경 변수(실행기가 env로 넣음)에서 읽고, 저장소 공개 키로 봉인(libsodium sealed box)해 PUT 한다. 값은 어디에도 출력·기록하지 않는다.
 - 결과(이름·HTTP 코드·저장소 비밀값 목록에 그 이름이 보이는지)만 core/ops/gh_secret_put.json 에.
+- 키 건강 검사(core/ops/keyhealth.json)가 bad로 본 키는 옮기지 않는다 — 거부된 키로 Actions의 멀쩡한 값을 덮지 않게(12/21 석스님 "모든 api키를 서버 키로").
 - 필요: GITHUB_TOKEN에 저장소 비밀값 쓰기 권한(클래식 repo 범위 또는 세분 토큰 Secrets: write), PyNaCl(없으면 한 번 설치 시도).
 """
 import base64, datetime as dt, json, os, subprocess, sys, urllib.error, urllib.request
@@ -47,6 +48,15 @@ def nacl():
             return False
 
 
+def bad_keys():
+    """키 건강 검사에서 거부(bad)로 나온 이름들 — 읽지 못하면 빈 집합."""
+    try:
+        d = json.load(open(os.path.join(ROOT, 'core', 'ops', 'keyhealth.json'), encoding='utf-8'))
+        return {k for k, v in (d.get('keys') or {}).items() if (v or {}).get('status') == 'bad'}
+    except Exception:
+        return set()
+
+
 def main(a):
     repo = 'hangseokemail-spec/hangseokemail-spec.github.io'
     if '--repo' in a:
@@ -66,7 +76,11 @@ def main(a):
             res['error'] = f'공개 키 못 받음(HTTP {code}) — 토큰에 비밀값 권한이 없을 수 있음'
         else:
             pk = public.PublicKey(key['key'].encode(), encoding.Base64Encoder())
+            bad = bad_keys()
             for n in names:
+                if n in bad:
+                    res['items'][n] = {'ok': False, 'why': '키 건강 검사 bad — 옮기지 않음(Actions 값 그대로)'}
+                    continue
                 v = os.environ.get(n, '')
                 if not v:
                     res['items'][n] = {'ok': False, 'why': '서버에 값 없음'}
