@@ -21,6 +21,7 @@ import json
 import os
 import re
 import secrets
+import sys
 
 try:   # 지시 흐름(지시 → 실행 → 결과, 12/20 track.py). 깨져도 나머지 화면은 그대로
     import importlib.util as _ilu
@@ -1043,7 +1044,91 @@ def ask(L, body, ip=''):
     rec = {'id': aid, 'at': now.isoformat(timespec='seconds'), 'who': who, 'sid': sid, 'project': proj, 'q': q, 'why': why,
            'options': opts, 'thread': thread, 'model': _model(body.get('model')), 'state': 'open'}
     _save(os.path.join(_adir(L), aid + '.json'), rec)
+    push_ask(L, rec)
     return {'ok': True, 'id': aid, 'check': '/api/workroom/ask?id=' + aid}
+
+
+# ───── 승인실 앱 알림(12/21 석스님 "나한테 해야 할 연락은 이 앱의 알림기능으로도 하고 텔레그램도") ─────
+# 자산관리사 웹 푸시(core/wealth/push.py — VAPID 키·암호화)를 그대로 빌려 씀. 구독은 자료 폴더 workroom-push/subs.json(자산관리사 구독과 따로).
+# 질문이 오면 qa_api 안에서 바로(뒤 실 하나) 구독 기기 모두에 — 누르면 /workroom/?ask=<번호>로 열려 그 질문 서류가 뜸.
+_WP = []
+WHO_KO = {'ca': '클로드 A', 'cb': '클로드 B'}
+
+
+def _wpush():
+    if not _WP:
+        import importlib.util as _u
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'wealth', 'push.py')
+        sp = _u.spec_from_file_location('workroom_push', p)
+        m = _u.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        _WP.append(m)
+    return _WP[0]
+
+
+def _psubs(L):
+    d = os.path.join(L, 'workroom-push')
+    os.makedirs(d, exist_ok=True)
+    try:
+        os.chmod(d, 0o2770)
+    except OSError:
+        pass
+    return os.path.join(d, 'subs.json')
+
+
+def push_sub(L, raw, off=False):
+    W = _wpush()
+    p = _psubs(L)
+    S = _load(p, []) or []
+    if off:
+        ep = str((json.loads(raw or '{}') or {}).get('endpoint') or '')
+        T = [s for s in S if s.get('endpoint') != ep]
+        _save(p, T)
+        return {'ok': True, 'removed': len(S) - len(T)}
+    try:
+        sub = W.check_sub((raw or '').encode('utf-8'))
+    except W.Reject as e:
+        raise Reject(str(e))
+    S = [s for s in S if s.get('endpoint') != sub['endpoint']] + [{**sub, 'at': datetime.now(KST).isoformat(timespec='seconds'), 'fails': 0}]
+    _save(p, S[-20:])
+    return {'ok': True, 'devices': len(S[-20:])}
+
+
+def push_send(L, payload):
+    """구독 기기 모두에 한 통 → 보낸 수. 404·410은 지우고, 5번 이어 실패하면 지움."""
+    W = _wpush()
+    pv, pb = W.vapid(L, make=False)
+    if not (pv and pb):
+        return 0
+    p = _psubs(L)
+    S, keep, n = _load(p, []) or [], [], 0
+    for s in S:
+        c = W.send_one(s, payload, pv, pb, urgency='high', ttl=3 * 86400)
+        if c in (200, 201, 202):
+            n += 1
+            s['fails'] = 0
+        elif c in (404, 410):
+            continue
+        else:
+            s['fails'] = int(s.get('fails') or 0) + 1
+            if s['fails'] >= 5:
+                continue
+        keep.append(s)
+    if keep != S:
+        _save(p, keep)
+    return n
+
+
+def push_ask(L, rec):
+    def go():
+        try:
+            push_send(L, {'title': '승인실 · ' + WHO_KO.get(rec['who'], rec['who']) + (' · ' + rec['project'] if rec.get('project') else ''),
+                          'body': rec['q'] + '\n' + ' / '.join(o['k'] + '. ' + o['t'] + (' (추천)' if o.get('rec') else '') for o in rec['options']),
+                          'url': '/workroom/?ask=' + rec['id'], 'tag': 'ask-' + rec['id']})
+        except Exception as e:  # noqa: BLE001
+            print('[workroom] 승인실 알림 못 보냄', type(e).__name__, file=sys.stderr)
+    import threading
+    threading.Thread(target=go, daemon=True).start()
 
 
 def ask_get(L, aid):
@@ -1115,6 +1200,9 @@ def handle(L, method, path, raw):
         except Exception:  # noqa: BLE001
             st['asks'] = []
         return 200, st
+    if method == 'GET' and p.endswith('/workroom/push/key'):
+        k = _wpush().public_key(L)
+        return (200, {'ok': True, 'key': k}) if k else (503, {'ok': False, 'error': '알림 키가 아직 없음'})
     if method == 'GET' and p.endswith('/workroom/asks'):
         return 200, {'ok': True, 'asks': asks_list(L)}
     if method == 'POST':
@@ -1129,6 +1217,12 @@ def handle(L, method, path, raw):
                 return 200, set_lead(L, body)
             if p.endswith('/workroom/answer'):
                 return 200, answer(L, body)
+            if p.endswith('/workroom/push/subscribe'):
+                return 200, push_sub(L, raw)
+            if p.endswith('/workroom/push/unsubscribe'):
+                return 200, push_sub(L, raw, off=True)
+            if p.endswith('/workroom/push/test'):
+                return 200, {'ok': True, 'sent': push_send(L, {'title': 'AI 연합 작업실', 'body': '알림이 켜졌어요 — 승인실 질문이 오면 여기로도 알려 드려요', 'url': '/workroom/', 'tag': 'wr-test'})}
         except Reject as e:
             return 400, {'ok': False, 'error': str(e)}
     return 404, {'ok': False, 'error': '없는 길'}

@@ -1424,13 +1424,51 @@ async function deepAsk() {
   const q = new URLSearchParams(location.search), id = q.get('ask'), k = (q.get('pick') || '').toUpperCase().slice(0, 1);
   if (!id) return;
   q.delete('ask'); q.delete('pick'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-  if (LOCAL || demo || !/^[A-D]$/.test(k)) return;
+  if (LOCAL || demo) return;
+  if (!/^[A-D]$/.test(k)) { OPENASK = id; return; }
   try {
     const r = await fetch('/api/workroom/answer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, choice: k }) });
     const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
     ANSWERED.add(id);
     toast(j.again ? `이미 답한 질문이에요 — 그때 고른 ${j.choice || '답'} 그대로 둡니다` : `${k} — 골랐어요. 물은 친구에게 전했어요`);
   } catch (e) { toast('승인 답을 못 보냈어요: ' + e.message + ' — 승인실에서 다시 골라 주세요'); }
+}
+/* 12/21 승인실 앱 알림 — 석스님 "나한테 해야 할 연락은 이 앱의 알림기능으로도". 자산관리사와 같은 웹 푸시, 범위 /workroom/ */
+const STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ub64 = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
+async function bellState() {
+  const b = $('#bell'); if (!b) return;
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { b.setAttribute('aria-pressed', false); return; }
+  try { const r = await navigator.serviceWorker.getRegistration('/workroom/'); const s = r && await r.pushManager.getSubscription(); b.setAttribute('aria-pressed', !!s); b.textContent = s ? '🔔 알림 켜짐' : '🔔 알림'; } catch { /* 그대로 */ }
+}
+async function bellOn() {
+  if (LOCAL || demo) return toast('시연 화면에서는 알림을 켜지 않아요');
+  if (!STANDALONE() && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) return toast('아이패드는 사파리 공유 단추 → ‘홈 화면에 추가’로 연 작업실에서 켜 주세요');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return toast('이 브라우저는 웹 알림을 못 받아요 — 홈 화면에 추가한 작업실에서 켜 주세요');
+  try {
+    const reg = await navigator.serviceWorker.register('/workroom/sw.js', { scope: '/workroom/' });
+    const old = await reg.pushManager.getSubscription();
+    if (old) {   // 켜져 있으면 시험 한 통
+      const r = await fetch('/api/workroom/push/test', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const j = await r.json().catch(() => ({})); return toast(j.sent ? '시험 알림을 보냈어요' : '알림이 켜져 있어요(시험 알림은 못 보냄)');
+    }
+    if (await Notification.requestPermission() !== 'granted') return toast('알림 허용이 꺼져 있어요 — 기기 설정에서 켜 주세요');
+    await navigator.serviceWorker.ready;
+    const kr = await fetch('/api/workroom/push/key', { credentials: 'same-origin', cache: 'no-store' }); const key = kr.ok && (await kr.json()).key;
+    if (!key) return toast('알림 서버가 아직 준비 중이에요');
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ub64(key) });
+    const r = await fetch('/api/workroom/push/subscribe', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(sub) });
+    if (!r.ok) throw new Error('서버 ' + r.status);
+    await fetch('/api/workroom/push/test', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' });
+    toast('알림을 켰어요 — 시험 알림 한 통을 보냈어요'); bellState();
+  } catch (e) { toast('알림을 못 켰어요: ' + e.message); }
+}
+$('#bell')?.addEventListener('click', bellOn);
+let OPENASK = '';   // 알림·텔레그램 '보기'로 열면 그 질문 서류를 바로 띄움
+async function openAskById(id) {
+  try { const r = await fetch('/api/workroom/asks', { credentials: 'same-origin', cache: 'no-store' }); const j = await r.json(); const a = (j.asks || []).find(x => x.id === id);
+    if (!a) return; if (a.state === 'open' && !ANSWERED.has(id)) openAsk(a); else toast(`이미 답한 질문이에요${a.choice ? ' — ' + a.choice + ' 골랐어요' : ''}`);
+  } catch { /* 승인실 캐릭터를 눌러 열면 됨 */ }
 }
 async function start() {
   $('#app').hidden = false;
@@ -1446,6 +1484,8 @@ async function start() {
   requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search);
   if (q.has('demo')) setDemo(true); else await poll(true);
+  if (OPENASK) openAskById(OPENASK);
+  bellState();
   setInterval(() => poll(false), POLL);
   pullOrders(); setInterval(pullOrders, 20000);
   addEventListener('visibilitychange', () => { if (!document.hidden) poll(false); });

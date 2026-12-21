@@ -1,0 +1,14 @@
+{
+ "name": "AI 연합 작업실",
+ "short_name": "작업실",
+ "description": "석스님과 AI 동료들의 대화·일을 보는 작업실",
+ "start_url": "/workroom/",
+ "scope": "/workroom/",
+ "display": "standalone",
+ "background_color": "#f4ece0",
+ "theme_color": "#f4ece0",
+ "lang": "ko",
+ "icons": [
+  {"src": "/workroom/img/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+ ]
+}

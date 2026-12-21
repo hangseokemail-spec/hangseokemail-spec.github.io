@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="작업실">
+<link rel="manifest" href="/workroom/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/workroom/img/app-180.png">
 <meta name="theme-color" content="#f4ece0">
 <title>AI 연합 작업실</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -33,6 +36,7 @@
     <div class="topr">
       <span id="src" class="src"></span>
       <span id="clock" class="clock"></span>
+      <button id="bell" class="pill" type="button" aria-pressed="false" title="승인실 질문이 오면 이 기기로 알림">🔔 알림</button>
       <button id="demo" class="pill" type="button" aria-pressed="false">시연</button>
     </div>
   </header>
@@ -121,7 +125,7 @@
 <script src="house1/house.js?v=6" defer></script>
 <script src="goals.js?v=3" defer></script>
 <script src="flow.js?v=5" defer></script>
-<script src="wr.js?v=97" defer></script>
+<script src="wr.js?v=98" defer></script>
 <!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
 <script src="/core/ui/textfit.js?v=4" data-all data-skip=".map,.orbit,.scene,.blockband,.tabs,.top,.rc,.cmd,.mcard label,.toast,.mhead,.mstage,.mrow,.mlog,.side" defer></script>
 </body>

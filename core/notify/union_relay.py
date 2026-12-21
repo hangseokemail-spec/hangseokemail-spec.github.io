@@ -499,7 +499,7 @@ def _ask_text(r, done=False):
 def _ask_kb(r):
     rows = [[{'text': f"{o['k']}. {o['t'][:28]}" + (' ★' if o.get('rec') else ''), 'url': f"{ASK_URL}?ask={r['id']}&pick={o['k']}"}]
             for o in r.get('options') or []]
-    rows.append([{'text': '작업실 승인실에서 보기', 'url': ASK_URL}])
+    rows.append([{'text': '작업실 승인실에서 보기', 'url': f"{ASK_URL}?ask={r['id']}"}])
     return json.dumps({'inline_keyboard': rows}, ensure_ascii=False)
 
 
