@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""타점 — 차트만으로 '지금 사도 되나, 안 되면 언제·얼마에, 언제 파나'에 답한다.
+
+  python3 ta/engine.py signal --ticker NVDA [--asof 2025-04-08]   통합 PB 공통 형식(pb.signal/1) JSON 하나
+  python3 ta/engine.py ask NVDA                                    사람이 읽는 글
+  python3 ta/engine.py build [--out ta/data] [--tickers A,B]       화면용 파일 만들기(매일)
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import data as D      # noqa: E402
+import rules as R     # noqa: E402
+
+KST = dt.timezone(dt.timedelta(hours=9))
+WAIT_DAYS = 20                                      # 다시 볼 기한(거래일)
+STATS = json.load(open(os.path.join(HERE, 'stats.json'), encoding='utf-8'))
+URL = 'https://seoks.app/ta/#'
+
+
+def money(v, cur='$'):
+    if cur == '₩':
+        return f'{v:,.0f}원'
+    return f'${v:,.2f}' if v < 1000 else f'${v:,.0f}'
+
+
+def prob(p):
+    return f'{p * 100:.0f}%'
+
+
+def pct(v, sign=True):
+    s = f'{abs(v) * 100:.1f}%'
+    return ('+' if v > 0 else '−' if v < 0 else '') + s if sign else s
+
+
+def day_ko(s):
+    y, m, d = s.split('-')
+    return f'{int(m)}월 {int(d)}일'
+
+
+def josa(word, a, b):
+    """받침에 맞는 조사. 숫자·영문으로 끝나면 읽는 소리로 고른다."""
+    ch = word.rstrip(')%').strip()[-1:]
+    if '가' <= ch <= '힣':
+        return word + (a if (ord(ch) - 0xAC00) % 28 else b)
+    return word + (a if ch in '013678LMNR' else b)
+
+
+def next_open(day, now=None):
+    """다음에 주문할 수 있는 미국 정규장 시작(한국 시간). 시세가 밀렸으면 이미 지난 장은 건너뛴다."""
+    while True:
+        day = D.next_sessions(day, 1)
+        t = dt.datetime.combine(dt.date.fromisoformat(day), dt.time(9, 30), ZoneInfo('America/New_York')).astimezone(KST)
+        if not now or t > now:
+            return t
+
+
+def analyze(b):
+    """일봉 묶음 → 판정과 모든 숫자. 글은 쓰지 않는다(화면·텔레그램이 함께 쓴다)."""
+    c, i = b['close'], len(b['close']) - 1
+    st = R.states(c)
+    s200, s50, hi = R.sma(c, 200), R.sma(c, 50), R.rolling_max(c, 252)
+    lv = R.next_day_levels(c)
+    k = i
+    while k > R.MIN_BARS and st[k - 1] == st[i]:
+        k -= 1
+    checks = R.trend_checks(c, s200, hi, i)
+    a = dict(state=st[i], since=b['date'][k], since_days=i - k + 1, since_more=k <= R.MIN_BARS - 1, close=c[i], chg=c[i] / c[i - 1] - 1,
+             sma200=s200[i], sma50=s50[i], high252=hi[i], slope200=s200[i] / s200[i - 20] - 1,
+             mom=c[i - 21] / c[i - 252] - 1, checks=checks,
+             floor=lv['trend_floor'], sell=lv['sell'])
+    if st[i] != R.BUY:
+        a['need'] = max(lv['trend_floor'], c[i])               # 이 가격 위를 지켜야 오름세가 갖춰진다
+        a['earliest'] = R.days_to_trend(c, a['need'] * 1.0005)
+    return a
+
+
+def label(a):
+    return {R.BUY: '지금 사도 됩니다', R.WAIT: '기다리세요', R.EDGE: '기다리세요', R.AVOID: '사지 마세요'}[a['state']]
+
+
+def own_label(a):
+    return {R.AVOID: '파세요', R.EDGE: '팔 준비를 하세요'}.get(a['state'], '계속 보유하세요')
+
+
+def lines(a, date, cur):
+    """(없는 사람에게 한 문장, 가진 사람에게 한 문장)"""
+    m = lambda v: money(v, cur)
+    hold = f'종가가 {m(a["sell"])} 아래로 내려가기 전까지 보유하세요.'
+    if a['state'] == R.BUY:
+        return f'오름세가 살아 있습니다. 다음 장이 열릴 때 사고, 종가가 {m(a["sell"])} 아래로 내려가면 파세요.', hold
+    if a['state'] == R.WAIT:
+        return _wait(a, date, m), hold
+    if a['state'] == R.AVOID:
+        return f'오름세가 깨졌습니다. 종가가 {m(a["need"])} 위로 돌아오기 전에는 사지 마세요.', f'파는 선 아래로 마감한 지 {a["since_days"]}일째입니다. 다음 장이 열릴 때 파세요.'
+    return f'200일 평균 아래로 내려왔습니다. 파는 선이 바로 아래라 지금 사면 곧 팔게 되기 쉽습니다. 종가가 {m(a["need"])} 위로 올라올 때까지 기다리세요.', f'파는 선 바로 위입니다. 종가가 {m(a["sell"])} 아래로 내려가면 파세요.'
+
+
+def _wait(a, date, m):
+    k, early = a['earliest'], a['earliest'] and day_ko(D.next_sessions(date, a['earliest']))
+    up = a['need'] > a['close'] * 1.0001
+    if k == 1:
+        return f'종가가 {m(a["need"])} 위로 올라오면 오름세가 갖춰집니다. 그다음 날 사세요.'
+    why = '200일 평균이 아직 오르지 않습니다' if not a['checks'][1] else '1년 흐름이 아직 내림입니다' if not a['checks'][2] else '1년 최고가에서 멀리 내려와 있습니다'
+    if not k:
+        return f'평균선 위로 올라왔지만 {why}. 이 자리를 지켜도 반년 안에는 오름세가 갖춰지지 않습니다.'
+    return f'평균선 위로 올라왔지만 {why}. ' + (f'{m(a["need"])} 위로 올라와 지키면' if up else '지금 가격을 지키면') + f' 가장 이르게 {early}에 살 자리가 됩니다.'
+
+
+def confidence(a):
+    """검증에서 확인된 강점(크게 빠질 자리를 가름)으로만 말한다. 학습에 쓰지 않은 기간의 실측(stats.json)."""
+    s, base = STATS['states'][a['state']], STATS['all']
+    buy = a['state'] == R.BUY
+    p, b = (1 - s['drop20'], 1 - base['drop20']) if buy else (s['drop20'], base['drop20'])
+    return dict(p=round(p, 3), kind='backtest' if STATS['sealed'] and STATS['passed']['drop'] else 'estimate', n=s['n'], base_rate=round(b, 3),
+                basis=f'{STATS["period"]} 미국 {STATS["stocks"]:,}종목, 이 상태에서 60거래일 안에 종가가 20% 넘게 {"빠지지 않은" if buy else "빠진"} 비율. '
+                      f'오를 확률이 아니다. {STATS["bias"]}')
+
+
+def signal(ticker, asof=None, with_bars=False):
+    now = dt.datetime.now(KST).replace(microsecond=0)
+    t = D.norm(ticker)
+    out = dict(schema='pb.signal/1', engine='technical', engine_version=R.VERSION, status='ok',
+               subject=dict(type='stock', ticker=t, name=D.names().get(t, (t,))[0]), computed_at=now.isoformat())
+
+    def no(reason, status='unsupported'):
+        out.update(status=status, reason=reason)
+        return out
+    if not D.valid(t):
+        out['subject']['ticker'] = 'UNKNOWN'
+        return no('종목 기호를 알아볼 수 없습니다. 미국 티커(예: NVDA)나 국내 6자리 번호로 물어보세요.')
+    b = D.bars(t, asof)
+    if not b:
+        return no('이 종목의 시세를 찾지 못했습니다.')
+    if len(b['close']) < R.MIN_BARS:
+        return no(f'상장 뒤 거래일이 {len(b["close"])}일뿐입니다. 1년치({R.MIN_BARS}일)가 쌓여야 판정합니다.')
+    if len(set(b['close'][-60:])) < 10 or R.vol60(b['close']) < 0.003:
+        return no('최근 석 달 동안 가격이 거의 움직이지 않아 차트로 판정하지 않습니다. 단기 채권 ETF이거나 인수 가격에 묶인 종목일 수 있습니다.')
+    a, date = analyze(b), b['date'][-1]
+    cur = '₩' if t.endswith(('.KS', '.KQ')) else '$'
+    m = lambda v: money(v, cur)
+    no_line, own_line = lines(a, date, cur)
+    until = D.next_sessions(date, WAIT_DAYS)
+    st, ev = a['state'], lambda text, value, unit: dict(text=text, value=round(value, 4), unit=unit, source='공동 시세 풀 일봉', as_of=date)
+    trig = []
+
+    def add(id_, effect, op, value, text, expires=None):
+        trig.append(dict(id=id_, effect=effect, metric=f'price:{t}', op=op, value=round(value, 4), basis='close', days=1, expires=expires, text=text))
+    if st == R.BUY:
+        add('floor', 'entry_avoid', '<', a['floor'], f'종가가 {m(a["floor"])} 아래면 새로 사지 않습니다.', D.next_sessions(date, 1))
+    elif a['earliest'] == 1:
+        add('trend', 'entry_buy', '>', a['need'], f'종가가 {m(a["need"])} 위면 오름세가 갖춰집니다. 다음 장이 열릴 때 사세요.', D.next_sessions(date, 1))
+    else:
+        add('trend', 'recheck', '>', a['need'], f'종가가 {m(a["need"])} 위로 올라오면 다시 봅니다.', until)
+    if st != R.AVOID:
+        add('sell', 'holder_sell', '<', a['sell'], f'종가가 {m(a["sell"])} 아래면 파세요.', D.next_sessions(date, 1))
+    checks = []
+    if a.get('earliest'):
+        checks.append(dict(date=D.next_sessions(date, a['earliest']), what='지금 필요한 가격을 지킨다고 할 때 오름세 조건이 모두 갖춰지는 가장 이른 날입니다.'))
+    evid = [ev(f'종가 {josa(m(a["close"]), "이", "가")} 200일 평균보다 {pct(abs(a["close"] / a["sma200"] - 1), False)} {"높습니다" if a["close"] > a["sma200"] else "낮습니다"}.', (a['close'] / a['sma200'] - 1) * 100, '%'),
+            ev(f'200일 평균은 한 달 전보다 {pct(abs(a["slope200"]), False)} {"올랐습니다" if a["slope200"] > 0 else "내렸습니다"}.', a['slope200'] * 100, '%'),
+            ev(f'1년 최고 종가까지 {pct(1 - a["close"] / a["high252"], False)} 남았습니다.' if a['close'] < a['high252'] else '1년 최고 종가를 새로 썼습니다.', (a['close'] / a['high252'] - 1) * 100, '%'),
+            ev(f'한 달 전 가격은 1년 전보다 {pct(abs(a["mom"]), False)} {"높았습니다" if a["mom"] > 0 else "낮았습니다"}.', a['mom'] * 100, '%')]
+    s, base = STATS['states'][st], STATS['all']
+    lose = 1 - s['win60'] if st == R.BUY else s['win60']
+    counter = [dict(text=f'과거 같은 상태에서도 60거래일 뒤 100번 중 {lose * 100:.0f}번은 {"내렸습니다" if st == R.BUY else "올랐습니다"}.', value=round(lose * 100, 1), unit='%', source=f'검증 {STATS["period"]}', as_of=STATS['end'])]
+    if st == R.BUY:
+        counter.append(dict(text=f'같은 상태의 종목도 60거래일 안에 100번 중 {s["drop20"] * 100:.0f}번은 20% 넘게 빠졌습니다. 곧 오른다는 뜻이 아니라 크게 빠질 위험이 낮다는 뜻입니다.', value=round(s['drop20'] * 100, 1), unit='%', source=f'검증 {STATS["period"]}', as_of=STATS['end']))
+    entry = 'buy' if st == R.BUY else 'avoid' if st == R.AVOID else 'wait'
+    out.update(
+        data_as_of=D.prices.us_close_kst(dt.date.fromisoformat(date)).isoformat() if cur == '$' else f'{date}T15:30:00+09:00',
+        valid_until=D.prices.us_close_kst(dt.date.fromisoformat(D.next_sessions(date, 1))).isoformat(),
+        verdict=dict(entry=entry, holder='sell' if st == R.AVOID else 'hold', label=label(a), line=no_line),
+        confidence=confidence(a), horizon_days=[5, 60], triggers=trig, next_checks=checks, evidence=evid, counter=counter,
+        inputs=[dict(name=b['src'], as_of=date, stale=b['stale'])])
+    why = []
+    if b['stale']:
+        why.append(f'시세가 {day_ko(date)} 종가까지만 들어왔습니다.')
+    if cur == '₩':
+        why.append('규칙은 미국 주식으로만 검증했습니다. 국내 종목 판정은 참고로만 보세요.')
+    if why:
+        out.update(status='partial', reason=' '.join(why), **({} if b['stale'] else dict(critical_missing=False)))
+    hist = R.trades(b['date'], b['open'], b['close']) if len(b['close']) > 750 else []
+    now_px = None if asof else D.live(t)
+    if now_px:
+        s2 = analyze({k: (v + [now_px['price']] if k == 'close' else v + ['지금'] if k == 'date' else v) for k, v in b.items() if k in ('close', 'date')})
+        now_px = dict(price=now_px['price'], time=now_px['time'], state=s2['state'], label=label(s2))
+    plan = []
+    if st == R.BUY:
+        at = a['close']
+        plan.append(f'지금 가격 {m(at)}, 파는 선 {m(a["sell"])}: 틀리면 잃는 폭은 약 {pct(1 - a["sell"] / at, False)}입니다.')
+    a['open'] = next_open(date, None if asof else now).isoformat() if cur == '$' else None
+    out['detail'] = dict(
+        url=URL + t, holder_label=own_label(a), holder_line=own_line, numbers={k: (round(v, 6) if isinstance(v, float) else v) for k, v in a.items()}, live=now_px, history=hist[-40:],
+        sections=[dict(title='갖고 있다면: ' + own_label(a), lines=[own_line] + plan),
+                  dict(title='왜 이렇게 봤나', lines=[e['text'] for e in evid]),
+                  dict(title='얼마나 믿을 수 있나', lines=[
+f'{STATS["period"]} 검증에서 이 상태의 종목이 60거래일 안에 20% 넘게 빠진 비율은 {prob(s["drop20"])}, 전체는 {prob(base["drop20"])}였습니다.',
+                      f'60거래일 뒤 오른 비율은 {prob(s["win60"])}, 전체는 {prob(base["win60"])}입니다. {"오를 종목을 맞히는 힘은 작지만 있었습니다" if STATS["passed"]["gain"] else "오를 종목을 맞히는 힘은 확인되지 않았습니다"}.'])])
+    if now_px and now_px['state'] != st:
+        out['detail']['sections'].insert(0, dict(title='장중', lines=[f'지금 {josa(m(now_px["price"]), "으로", "로")} 장을 마치면 판정이 \'{now_px["label"]}\'로 바뀝니다.']))
+    if with_bars:
+        out['_bars'] = b
+    return out
+
+
+def text(o):
+    if 'verdict' not in o:
+        return f'{o["subject"]["ticker"]}: {o["reason"]}'
+    s = o['subject']
+    t = [f'{s["name"]} ({s["ticker"]}) · {o["verdict"]["label"]}', o['verdict']['line']]
+    for x in o['detail']['sections']:
+        t += ['', x['title']] + ['· ' + v for v in x['lines']]
+    if o.get('reason'):
+        t += ['', o['reason']]
+    return '\n'.join(t + ['', f'{day_ko(o["inputs"][0]["as_of"])} 종가 기준'])
+
+
+SHOW = 260
+
+
+def compact(o):
+    """화면 한 종목 파일: 판정 + 최근 봉. 200일선은 화면에서 못 만드는 앞부분이 있어 함께 싣는다."""
+    b = o.pop('_bars')
+    r = lambda x: None if x is None else float(f'{x:.5g}') if x < 10 else round(x, 2)
+    st, s200 = R.states(b['close']), R.sma(b['close'], 200)
+    o['chart'] = dict(t=b['date'][-SHOW:], **{k: [r(v) for v in b[n][-SHOW:]] for k, n in zip('ohlc', ('open', 'high', 'low', 'close'))},
+                      v=[int(v) for v in b['volume'][-SHOW:]], m=[r(v) for v in s200[-SHOW:]],
+                      s=''.join({None: '-', R.BUY: 'B', R.WAIT: 'W', R.EDGE: 'E', R.AVOID: 'A'}[x] for x in st[-SHOW:]))
+    return o
+
+
+def build(out, tickers):
+    os.makedirs(os.path.join(out, 't'), exist_ok=True)
+    D.POOL_ONLY = True
+    idx, bad = [], {}
+    for t in tickers:
+        try:
+            o = signal(t, with_bars=True)
+        except Exception as e:                    # 한 종목 때문에 전체를 멈추지 않되, 숨기지도 않는다
+            bad[t] = f'{type(e).__name__}: {e}'
+            continue
+        if 'verdict' not in o:
+            bad[t] = o['reason']
+            continue
+        o = compact(o)
+        a = o['detail']['numbers']
+        en = D.names().get(o['subject']['ticker'], ('', ''))[1]
+        idx.append([o['subject']['ticker'], o['subject']['name'], en, a['state'], round(a['close'], 2), round(a['chg'] * 100, 2),
+                    round(a['need'], 2) if 'need' in a else None, a.get('earliest'), round(a['sell'], 2), a['since_days'], o['inputs'][0]['as_of']])
+        with open(os.path.join(out, 't', o['subject']['ticker'] + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(o, f, ensure_ascii=False, separators=(',', ':'))
+    if not idx:
+        raise SystemExit('만든 종목이 없습니다: ' + str(list(bad.items())[:3]))
+    asof = max(r[-1] for r in idx)
+    with open(os.path.join(out, 'index.json'), 'w', encoding='utf-8') as f:
+        json.dump(dict(version=R.VERSION, asof=asof, made=dt.datetime.now(KST).isoformat(timespec='minutes'), stats=STATS,
+                       cols=['t', 'name', 'en', 'state', 'close', 'chg', 'need', 'early', 'sell', 'days', 'asof'], rows=idx, failed=bad), f, ensure_ascii=False, separators=(',', ':'))
+    keep_log(asof, idx)
+    print(f'{len(idx)}종목 저장, {len(bad)}종목 제외, 기준일 {asof}', file=sys.stderr)
+
+
+def keep_log(asof, idx):
+    """날마다 낸 판정을 한 줄씩 남긴다. 지난 자료로는 더 시험할 수 없으니, 앞으로의 성적은 이 기록으로만 잰다."""
+    p = os.path.join(HERE, 'log', asof[:4] + '.jsonl')
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    old = [x for x in open(p, encoding='utf-8') if json.loads(x)['d'] != asof] if os.path.exists(p) else []
+    row = dict(d=asof, v=R.VERSION, **{s: [r[0] for r in idx if r[3] == s and r[-1] == asof] for s in (R.BUY, R.WAIT, R.EDGE, R.AVOID)})
+    with open(p, 'w', encoding='utf-8') as f:
+        f.writelines(sorted(old + [json.dumps(row, separators=(',', ':')) + '\n'], key=lambda x: json.loads(x)['d']))
+
+
+def universe():
+    with open(os.path.join(D.HUB, 'chart', 'db', 'universe.json'), encoding='utf-8') as f:
+        return [r['t'] for r in json.load(f)['list']]
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest='cmd', required=True)
+    q = s.add_parser('signal'); q.add_argument('--ticker', required=True); q.add_argument('--asof')
+    q = s.add_parser('ask'); q.add_argument('ticker'); q.add_argument('--asof')
+    q = s.add_parser('build'); q.add_argument('--out', default=os.path.join(HERE, 'data')); q.add_argument('--tickers')
+    x = p.parse_args()
+    if x.cmd == 'signal':
+        try:
+            o = signal(x.ticker, x.asof)
+        except Exception as e:
+            print(repr(e), file=sys.stderr)
+            o = dict(schema='pb.signal/1', engine='technical', engine_version=R.VERSION, status='error', reason='계산하다 오류가 났습니다.',
+                     subject=dict(type='stock', ticker=D.norm(x.ticker) if D.valid(D.norm(x.ticker)) else 'UNKNOWN', name=x.ticker), computed_at=dt.datetime.now(KST).isoformat(timespec='seconds'))
+        print(json.dumps(o, ensure_ascii=False))
+    elif x.cmd == 'ask':
+        print(text(signal(x.ticker, x.asof)))
+    else:
+        build(x.out, x.tickers.split(',') if x.tickers else universe())
