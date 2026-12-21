@@ -104,27 +104,6 @@
   "무역 휴전": "미국과 중국이 관세와 수출 제한을 서로 더 올리지 않기로 한 합의.",
   "SMH": "엔비디아·TSMC 등 큰 반도체 회사를 묶은 ETF."
  },
- "pred": {
-  "kind": "predict",
-  "id": "P-brief-2026-12-22-11",
-  "ed": "2026-12-22",
-  "area": "brief-front",
-  "seat": "축-ai",
-  "claim": "수출통제 강화의 새 부담이 칩보다 장비에 쏠려, 12/21 종가를 기준으로 1/15까지 어플라이드 머티어리얼즈(AMAT)의 등락률이 반도체 ETF(SMH)보다 낮을 것이다",
-  "axis": "semi",
-  "thread": "export-control",
-  "horizon": "4w",
-  "confidence": 0.54,
-  "check": {
-   "series": "px:AMAT",
-   "op": "<",
-   "value": 0,
-   "by": "2027-01-15",
-   "measure": "rel",
-   "ref": "2026-12-21",
-   "vs": "px:SMH"
-  }
- },
  "grid": {
   "title": "칩 수출통제 강화법, 하원도 반대 없이 통과",
   "big": "⟦card:cl:2026-12-22:house-vote-s6088-chips#1⟧",
