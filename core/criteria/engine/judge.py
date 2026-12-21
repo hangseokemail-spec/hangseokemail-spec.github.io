@@ -597,6 +597,7 @@ def main():
     ap.add_argument('--now', help='지금 시각(가상 회차 시험용, ISO — 시간대 없으면 KST)')
     ap.add_argument('--px', default=PX, help='종가 폴더(가상 회차 시험용)')
     ap.add_argument('--notify-dir', default=None, help='주문표 폴더(가상 회차 시험용)')
+    ap.add_argument('--accept-board', action='store_true', help='사람이 확인한 뒤에만: 기준 판을 오늘 다시 돌린 마지막 점검일 판으로 바꿈(어긋남 막힘 풀기)')
     a = ap.parse_args()
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(KST)
     if now.tzinfo is None:
@@ -609,10 +610,46 @@ def main():
         exp = V.last_confirmed_day(now.astimezone(dt.timezone.utc), closed)
         last = V.px_last(a.px)
         asof = a.asof or (min(last, exp).isoformat() if last else None)   # 확정 전 종가(장중·마감 직후)는 판정에 쓰지 않음
-        s = judge(asof, px=a.px, cur_path=a.cur)
-        s2 = judge(asof, px=a.px, cur_path=a.cur)
-        if s2['sig'] != s['sig']:
-            raise SystemExit('같은 입력에 다른 판 — 판정 멈춤')
+        try:
+            prev0 = json.load(open(a.out, encoding='utf-8'))
+        except Exception:  # noqa: BLE001
+            prev0 = {}
+        try:
+            s = judge(asof, px=a.px, cur_path=a.cur)
+            s2 = judge(asof, px=a.px, cur_path=a.cur)
+            if s2['sig'] != s['sig']:
+                raise RuntimeError('같은 입력에 다른 판')
+        except Exception as e:  # noqa: BLE001 — 판정이 깨지면 주문 문구 없이 '확인 중'만(하루 한 번)
+            nd = a.notify_dir or (NOTIFY if a.out == STATE else None)
+            key = f"{exp}|{type(e).__name__}"
+            if nd and not a.no_notify and prev0.get('판정 오류') != key:
+                os.makedirs(nd, exist_ok=True)
+                open(os.path.join(nd, f"{now.astimezone(KST).strftime('%Y%m%d-%H%M')}-기준판-주문표.md"), 'w', encoding='utf-8').write(
+                    V.hold_sheet(str(exp), [f"판정 코드 오류({type(e).__name__}: {str(e)[:120]}) — 사람 확인 필요"], '확인 뒤') + '\n')
+                prev0['판정 오류'] = key
+                json.dump(prev0, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            raise
+        if a.accept_board:
+            boards0 = s['v2'].get('점검일 판') or {}
+            W0 = max((d for d in boards0 if d <= s['asof']), default=None)
+            prev0['기준 판'] = {'asof': W0, '판': boards0.get(W0), '바꾼 때': now.isoformat(), '까닭': '사람 확인(--accept-board)'}
+            prev0.pop('확인 중', None)
+            json.dump(prev0, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            print('기준 판 바꿈', prev0['기준 판'])
+            return 0
+        bad, oks = [], []
+        # 기준 판: 마지막으로 주문표를 보낸 점검일의 판. 매 회차 다시 돌린 그날 판과 같아야 하고, 다르면 사람이 확인할 때까지 막음(저절로 안 풀림).
+        base = prev0.get('기준 판')
+        boards = s['v2'].get('점검일 판') or {}
+        if base:
+            got = boards.get(base['asof'])
+            if got != base['판']:
+                bad.append(f"{base['asof']} 점검일에 알린 판({base['판']})과 오늘 다시 돌린 그날 판({got})이 다름 — 과거 종가·배당 자료가 바뀐 듯, 사람 확인 필요")
+            W = max((d for d in boards if d <= s['asof']), default=None)
+            if W and W > base['asof'] and W != s['asof']:
+                bad.append(f"{W} 점검일 주문표를 보내지 못한 채 지나감 — 사람 확인 필요")
+            if not bad:
+                oks.append(f"기준 판({base['asof']})과 이어짐")
         # 점검일이거나, 확정된 마지막 거래일이 점검일인데 자료가 늦은 경우 → 내보내기 전 확인. 모르면 막는다.
         if s['v2']['점검일'] or (V.is_week_last(exp, closed) and (last is None or last < exp)):
             cross = {}
@@ -622,18 +659,11 @@ def main():
                 cross = T.close_map('us_daily', max_age_h=48)
             except Exception:  # noqa: BLE001
                 cross = {}
-            good, oks, bad = V.verify(cur_doc['portfolio_v2'], s['v2'], now.astimezone(dt.timezone.utc), closed, a.px, cross)
-            try:
-                pv = json.load(open(a.out, encoding='utf-8')).get('v2') or {}
-            except Exception:  # noqa: BLE001
-                pv = {}
-            if pv.get('판') and pv.get('asof') != s['asof'] and pv['판'] != s['v2']['판 앞']:
-                good = False
-                bad.append(f"지난 회차가 알린 판({pv['판']})과 오늘 다시 돌린 판({s['v2']['판 앞']})이 다름 — 과거 종가·배당 자료가 바뀐 듯, 사람 확인 필요")
-            elif pv.get('판'):
-                oks.append('지난 회차 판과 이어짐')
-            s['v2']['확인'] = {'통과': good, '확인': oks, '막음': bad}
-            if not good:
+            good, oks2, bad2 = V.verify(cur_doc['portfolio_v2'], s['v2'], now.astimezone(dt.timezone.utc), closed, a.px, cross)
+            oks, bad = oks2 + oks, bad2 + bad
+        s['v2']['확인'] = {'통과': not bad, '확인': oks, '막음': bad}
+        if True:
+            if bad:
                 hold = {'날': exp.isoformat() if (last is None or last < exp) else s['asof'], '까닭': bad}
                 s['확인 중'] = hold
                 s['v2']['주문 보류'] = s['주문']
@@ -668,6 +698,14 @@ def main():
                 s['전환 대기'] = True
         if not s['v2']['점검일'] and prev is not None and (prev.get('v') != 2 or prev.get('전환 대기')):
             s['전환 대기'] = True   # 점검일 전에 v2로 바뀌면 첫 점검일 주문표에 전환표를 붙임
+    if s.get('v') == 2:
+        base = (prev or {}).get('기준 판')
+        if changed and not hold and s['v2']['점검일']:
+            trans = prev is not None and (prev.get('v') != 2 or bool(prev.get('전환 대기')))
+            s['v2']['맞춤'] = bool(trans or s['주문'])   # 계좌 표가 '이 표대로 맞춤'인지 '참고만'인지 읽는 칸
+            s['기준 판'] = {'asof': s['asof'], '판': s['v2']['판']}
+        elif base:
+            s['기준 판'] = base
     s['바뀜'] = bool(changed)
     hist = (prev or {}).get('최근', [])
     hist = ([{'asof': prev['asof'], 'sig': prev['sig'], '주문': [f"{o['asset']} {o['act']}" for o in prev.get('주문', [])]}] if prev else []) + hist

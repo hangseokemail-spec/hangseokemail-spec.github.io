@@ -177,6 +177,7 @@ class Model:
         rets = np.zeros(N)
         n_chg = np.zeros(N)
         self.events = []      # (점검일 i, 바뀜 목록)
+        self.boards = {}      # 점검일 → 그 점검 뒤 판(회전 자리·축 단계) — 기준 판 대조용
         self.last = None
         for i in range(i0, N):
             rr = sum(w * self.R[t][i] for t, w in cur.items())
@@ -199,6 +200,7 @@ class Model:
             self.last = dict(i=i, ax=ax, ax_prev=dict(W), elig=elig, up=up, held_prev=list(held), keep=list(keep), new=new,
                              tgt_prev=dict(tgt), cur_before=dict(cur), changed=ch, bil12=bil12)
             W = dict(ax)
+            self.boards[self.D[i].isoformat()] = {'held': list(keep), 'ax': {t: ax[t] for t in self.axis}}
             held = keep
             if ch:
                 pend = (new, k)
@@ -330,6 +332,7 @@ def state(cfg, asof=None, px=PX, closed=()):
         '판 앞': {'held': list(L['held_prev']) if (week_last and L) else list(m.held),
                  'ax': {t: (L['ax_prev'] if (week_last and L) else m.W).get(t) for t in m.axis}},
         '판': {'held': list(m.held), 'ax': {t: m.W.get(t) for t in m.axis}},
+        '점검일 판': m.boards,
     }
 
 
@@ -354,6 +357,8 @@ def order_sheet(s, transition=False):
     for o in v['주문']:
         if o['kind'] == '바꿈' and o['act'] == '덜기':
             L.append(f"[바꿈] {o['asset']} 전부 → {o['to']} | {o['why']}")
+        elif o['kind'] == '바꿈' and o['act'] == '들기' and o.get('from') == 'BIL':
+            L.append(f"[바꿈] 빈자리(BIL) → {o['asset']} | {o['why']}")
         elif o['kind'] == '축':
             L.append(f"[축] {o['asset']} {o['from_level']} → {o['to_level']} | {o['why']}")
     L.append('맞춘 뒤 몫(규칙 값, 매매 권유 아님):')
@@ -427,11 +432,21 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
             if p0 and abs(m[asof] / p0 - 1) > jump:
                 jumps.append(f"{t} {p0}→{m[asof]}")
         x = (cross or {}).get(t)
+        agreed = False
         if x and str(x.get('d')) == asof.isoformat():
-            if abs(float(x['c']) / m[asof] - 1) > tol:
+            try:
+                xc = float(x['c'])
+            except (TypeError, ValueError, KeyError):
+                xc = None
+            if xc is None or xc <= 0:
+                diff.append(f"{t} 다른 원천 값이 숫자가 아님")
+            elif abs(xc / m[asof] - 1) > tol:
                 diff.append(f"{t} 허브 {m[asof]} · 다른 원천 {x['c']}")
             else:
                 same += 1
+                agreed = True
+        if agreed and jumps and jumps[-1].startswith(t + ' '):
+            jumps.pop()   # 하루 20% 넘게 움직였어도 다른 원천과 같은 날 값이 맞으면 실제 움직임으로 봄
     if miss:
         bad.append(f"{asof} 종가 없는 자산 {len(miss)}개: {' '.join(miss[:8])}")
     else:

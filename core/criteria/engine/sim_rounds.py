@@ -164,18 +164,70 @@ def main():
         make_px(b + '/px', '2026-12-23')
         run(b + '/px', '2026-12-24T06:55', out, nd)
         s = json.load(open(out))
-        s['v2']['판']['held'] = ['XLE', 'XLP', 'USMV']
+        s['기준 판']['판']['held'] = ['XLE', 'XLP', 'USMV']     # 과거 자료가 바뀌어 다시 돌린 12/18 판이 달라진 것과 같은 장면
         json.dump(s, open(out, 'w'), ensure_ascii=False)
         make_px(b + '/px', '2026-12-24')
         run(b + '/px', '2026-12-25T06:55', out, nd)
         sh = sheets(nd)
-        assert len(sh) == 1 and '확인 중' in sh[0] and '지난 회차가 알린 판' in sh[0], sh
+        assert len(sh) == 1 and '확인 중' in sh[0] and '점검일에 알린 판' in sh[0], sh
+        run(b + '/px', '2026-12-25T07:40', out, nd)
+        run(b + '/px', '2026-12-26T06:55', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 1 and json.load(open(out)).get('확인 중'), '사람이 확인할 때까지 저절로 안 풀림'
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-26T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[-400:]
 
-    for n, f in (('지난 판과 어긋남 → 확인 중', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
+    def missed_check():
+        # 12/24 점검일 자료가 12/28까지 안 오다 한꺼번에 들어오면 → 지나간 점검일 확인 중
+        b, out, nd = fresh('missed', start)
+        make_px(b + '/px', '2026-12-23')
+        run(b + '/px', '2026-12-24T06:55', out, nd)
+        make_px(b + '/px', '2026-12-24')
+        d = json.load(open(b + '/px/SPY.json'))
+        for t in NAMES:   # 12/28 값 덧붙임
+            f = os.path.join(b + '/px', f'{t}.json'); x = json.load(open(f)); x['dd'].append(4); x['c'].append(x['c'][-1]); json.dump(x, open(f, 'w'))
+        run(b + '/px', '2026-12-29T07:00', out, nd)
+        sh = sheets(nd)
+        assert sh and '확인 중' in sh[-1] and '보내지 못한 채 지나감' in sh[-1] and '[바꿈]' not in sh[-1], sh
+
+    def ledger_tables():
+        # 전환 주 계좌 표 = 맞춤, 원화 현금 있는 가짜 계좌 = 표 못 만듦
+        b = '/tmp/simv2/ledger'
+        shutil.rmtree(b, ignore_errors=True)
+        os.makedirs(b + '/wealth/db')
+        json.dump({'accounts': [{'id': 'x1', 'rule': True}, {'id': 'x2', 'rule': True}]}, open(b + '/wealth/db/accounts.json', 'w'))
+        json.dump({'accounts': {'x1': {'updated': '2026-12-22T06:00', 'cash': {'USD': 1000}, 'holdings': [{'ticker': 'XLV', 'qty': 10.5, 'cur': 'USD'}]},
+                                'x2': {'updated': '2026-12-22T06:00', 'cash': {'KRW': 500000}, 'holdings': [{'ticker': 'XLV', 'qty': 10, 'cur': 'USD'}]}}},
+                  open(b + '/wealth/db/holdings.json', 'w'))
+        hub = b + '/hub'
+        os.makedirs(hub + '/stock/data', exist_ok=True)
+        os.symlink('/tmp/simv2/normal/px', hub + '/stock/data/px')
+        if not os.path.exists('/tmp/simv2/normal/state.json'):
+            normal()
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'ledger_orders.py'), '--ledger', b, '--hub', hub, '--state', '/tmp/simv2/normal/state.json'],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[-400:]
+        o = json.load(open(b + '/wealth/db/criteria_orders/2026-12-24.json'))
+        t = {x['account']: x for x in o['표']}
+        assert '맞춤' in o['뜻'] and '참고만' not in o['뜻'], o['뜻']
+        assert 'rows' in t['x1'] and t['x1']['평가액(달러)'] > 1000 and any(r['지금 수량'] == 10.5 for r in t['x1']['rows'])
+        assert '표 못 만듦' in t['x2'] and 'rows' not in t['x2'], t['x2']
+
+    def second_run_same_day():
+        b, out, nd = fresh('second', start)
+        make_px(b + '/px', '2026-12-24')
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        run(b + '/px', '2026-12-25T06:56', out, nd)
+        s = json.load(open(out))
+        assert len(sheets(nd)) == 1 and s['기준 판']['asof'] == '2026-12-24', s.get('기준 판')
+
+    for n, f in (('지난 점검일 못 보냄 → 확인 중', missed_check), ('같은 날 두 번째 회차', second_run_same_day),
+                 ('기준 판과 어긋남 → 확인 중, 저절로 안 풀림', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
-                 ('축 다시 전부로 — 주문 문구·몫 합 1', big_move)):
+                 ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음', ledger_tables)):
         check(n, f)
-    print(f'{7 - bad}/7 통과')
+    print(f'{10 - bad}/10 통과')
     return 1 if bad else 0
 
 
