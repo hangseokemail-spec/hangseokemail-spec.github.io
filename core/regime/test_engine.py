@@ -40,7 +40,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.mode(path((200, 300), (160, 10), (200, 20)))[0], 0)
 
     def test_position(self):
-        self.assertAlmostEqual(E.position_prob(100, 1e9, 100 / 1.2 ** .5, 100 * 1.2 ** .5), .5, 6)   # 두 거리가 같으면 반반
+        self.assertAlmostEqual(E.position_prob(110, 1e9, 100, 110), .5, 6)   # 저점 100, 회복선 120의 한가운데
         self.assertGreater(E.position_prob(101, 200, 100, 150), .9)
         self.assertLess(E.position_prob(118, 200, 100, 110), .15)
 
@@ -53,11 +53,12 @@ class T(unittest.TestCase):
         m = [1] * 5
         self.assertEqual(E.names(['hold', 'bottom', 'hold', 'bottom', 'bottom'], m), ['hold', 'hold', 'hold', 'hold', 'bottom'])
         self.assertEqual(E.names(['hold', 'down', 'down'], m[:3]), ['hold', 'down', 'down'])      # 하락은 바로
+        self.assertEqual(E.names(['bottom', 'hold', 'deadcat'], m[:3])[-1], 'deadcat')      # 이름이 오락가락해도 옛 이름에 갇히지 않는다
 
     def test_alarms(self):
         d = days(1)[0]
         wk = [(E.ago(d, 6 + 7 * k), 200000.0) for k in range(60)][::-1]
-        A = {a['id']: a for a in E.alarms(d, 99, 100, dict(ICSA=wk, T10Y3M=[(d, -.1)]))}
+        A = {a['id']: a for a in E.alarms(d, 99, 100, dict(ICSA=wk, T10Y3M=[(E.ago(d, 1), -.1), (d, 9)]))}
         self.assertTrue(A['trend']['on']); self.assertTrue(A['curve']['on']); self.assertFalse(A['jobs']['on']); self.assertIsNone(A['credit']['on'])
         self.assertEqual(E.count(list(A.values())), 2)
         late = {a['id']: a for a in E.alarms(d, 99, 100, dict(ICSA=wk[:-1] + [(E.ago(d, 5), 9e9)]))}
@@ -79,15 +80,48 @@ class T(unittest.TestCase):
         self.assertIn('비어', E.check_bars(ok[:-20] + ok[-10:]))
 
     def test_short_says_why(self):
-        o = dict(verdict='hold', n_alarm=3, stance=dict(entry='avoid', holder='trim'), prob=dict(low_breaks_first=.5))
+        o = dict(verdict='hold', pending=None, n_alarm=3, stance=dict(entry='avoid', holder='trim'), prob=dict(low_breaks_first=.5))
         self.assertIn('4개 중 3개', E.short(o))
         o['n_alarm'] = 1
         self.assertNotIn('경보', E.short(o))
+        o['pending'] = 'deadcat'
+        self.assertIn("'데드캣 반등'으로 바뀝니다", E.short(o))
 
     def test_storm_only_sells(self):
         for k in E.LABEL:
             for n in (0, 2, 3, None):
                 self.assertEqual(E.stance(k, n)[1] == 'trim', n == 3 and k in ('down', 'deadcat', 'hold'))
+
+    def test_flips_hold_when_fed_back(self):
+        random.seed(5); hit = 0
+        for t in range(12):
+            px = [100.0]
+            for _ in range(700):
+                px.append(px[-1] * (1 + random.gauss(0, .014)))
+            d = days(len(px)); o = E.build(d, px, {}, now=dt.datetime(2026, 12, 22, 7, tzinfo=E.KST))
+            nd = d + ['2026-12-22']
+            for f in o['flips']:
+                hit += 1
+                self.assertEqual(E.judge(nd, px + [f['price']], {})['raw'], f['id'])
+                tail = [f['price']] * f['days']
+                st = E.machine(px + tail, E.sma(px + tail, 200))
+                H = [E.judge(d, px, {}, i)['raw'] for i in range(len(px) - 3, len(px))]
+                self.assertEqual(E.names(H + [f['id']] * f['days'], [s[0] for s in st[-3 - f['days']:]])[-1], f['id'])
+        self.assertGreater(hit, 20)
+
+    def test_what_if_does_not_peek(self):
+        d = days(900); random.seed(9); px = [100.0]
+        for _ in range(899):
+            px.append(px[-1] * (1 + random.gauss(0, .012)))
+        nx = '2026-12-22'; base = dict(T10Y3M=[(k, 1.0) for k in d[:-1]])
+        peek = dict(T10Y3M=base['T10Y3M'] + [(d[-1], -1.0), (nx, -1.0)])
+        now = dt.datetime(2026, 12, 22, 7, tzinfo=E.KST)
+        self.assertEqual(E.build(d, px, base, now=now)['what_if'], E.build(d, px, peek, now=now)['what_if'])
+
+    def test_missing_alarm(self):
+        A = lambda *v: [dict(on=x) for x in v]
+        self.assertFalse(E.missing_matters('hold', A(True, False, False, None)))
+        self.assertTrue(E.missing_matters('hold', A(True, True, False, None)))
 
 
 if __name__ == '__main__':

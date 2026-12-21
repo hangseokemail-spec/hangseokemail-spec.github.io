@@ -1,48 +1,36 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""과거 채점 — engine.py 의 판정을 1929년부터 하루씩 그날 자료만으로 다시 내고, 나중에 실제로 어떻게 됐는지와 맞춘다.
-  python3 validate.py --csv <긴 자료 폴더> --out <폴더>   → validation.json
+"""과거 채점 — engine.py 의 판정을 1929년부터 하루씩 그날 알 수 있던 자료로 다시 내고, 나중에 실제로 어떻게 됐는지와 맞춘다.
+  python3 core/regime/validate.py --csv <긴 자료 폴더> --out <폴더>
+  → history.json(화면의 성적표)·track.json(엔진이 확신에 쓰는 표. 해마다 '그때까지 결과가 나온 것만'으로 만든 판을 따로 둔다)
 정답(미래를 보는 값)은 채점에만 쓴다. 표준 라이브러리만."""
-import argparse, json, math, os, random
+import argparse, json, os, random
 import engine as E
 
 
 def outcomes(st, n):
-    """하락 국면의 날마다: 1=저점이 먼저 깨짐(반등은 데드캣), 0=회복이 먼저(바닥), None=아직 모름."""
-    y, nxt = [None] * n, None
+    """하락 국면의 날마다 (결과, 결과가 정해진 날): 1=저점이 먼저 깨짐(반등은 데드캣), 0=회복이 먼저(바닥), None=아직 모름."""
+    y, nxt = [(None, None)] * n, (None, None)
     for i in range(n - 2, -1, -1):
         if st[i][0] == 0:
-            nxt = None
+            nxt = (None, None)
         elif st[i + 1][0] == 0:
-            nxt = 0
+            nxt = (0, i + 1)
         elif st[i + 1][4] == i + 1:
-            nxt = 1
-        y[i] = nxt if st[i][0] == 1 else None
+            nxt = (1, i + 1)
+        y[i] = nxt if st[i][0] == 1 else (None, None)
     return y
 
 
 def enter_down(st, n, H=63):
-    y = [None] * n
-    nxt = 10 ** 9
+    """상승 국면의 날마다: H거래일 안에 하락 국면으로 넘어갔나."""
+    y, nxt = [None] * n, 10 ** 9
     for i in range(n - 1, -1, -1):
         if st[i][0] == 0:
             y[i] = 1 if nxt - i <= H else (0 if i + H < n else None)
         if i and st[i][0] == 1 and st[i - 1][0] == 0:
             nxt = i
     return y
-
-
-def auc(y, q):
-    s = sorted(zip(q, y)); r = {}; i = 0
-    n1 = sum(y); n0 = len(y) - n1
-    tot = 0.0
-    while i < len(s):
-        j = i
-        while j < len(s) and s[j][0] == s[i][0]:
-            j += 1
-        tot += sum(v for _, v in s[i:j]) * (i + j + 1) / 2
-        i = j
-    return (tot - n1 * (n1 + 1) / 2) / (n1 * n0) if n1 and n0 else None
 
 
 def mean(v):
@@ -57,147 +45,123 @@ def rnd(v, k=3):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--csv', required=True); ap.add_argument('--out', required=True); a = ap.parse_args()
     spx, data, _ = E.from_csv(a.csv)
+    spx, data = E.clean(spx), {k: E.clean(v, k != 'T10Y3M') for k, v in data.items()}
     D, px = [r[0] for r in spx], [r[1] for r in spx]
     n = len(px); ma = E.sma(px, 200); st = E.machine(px, ma)
-    y, yt = outcomes(st, n), enter_down(st, n)
-    R = [E.judge(D, px, data, i, st, ma) if i >= 250 else None for i in range(n)]
-    nm = E.names([R[i]['raw'] for i in range(250, n)], [st[i][0] for i in range(250, n)])
-    for i in range(250, n):
-        R[i]['id'] = nm[i - 250]
+    O, yt = outcomes(st, n), enter_down(st, n)
+    y = [o[0] for o in O]
+    R = [None] * 250 + [E.judge(D, px, data, i, st, ma) for i in range(250, n)]
+    ID = [None] * 250 + E.names([R[i]['raw'] for i in range(250, n)], [st[i][0] for i in range(250, n)])
+    NA = [r and r['n_alarm'] for r in R]
     ep = [0] * n
     for i in range(1, n):
-        ep[i] = ep[i - 1] + (1 if st[i][0] == 1 and st[i - 1][0] == 0 else 0)
-    out = dict(first=D[250], last=D[-1], episodes=ep[-1])
+        ep[i] = ep[i - 1] + (st[i][0] == 1 and st[i - 1][0] == 0)
+    since = lambda lo: next(i for i in range(250, n) if D[i] >= lo)
+    CALL = ('bottom', 'deadcat')
+    right = lambda i: (ID[i] == 'deadcat') == bool(y[i])      # 화면에 실제로 붙었을 이름으로 채점한다
     reb = [i for i in range(250, n) if st[i][0] == 1 and st[i][5] and y[i] is not None]
-    bins = [(0, .2), (.2, .35), (.35, .5), (.5, .65), (.65, .8), (.8, 1.01)]
-    out['calib'] = {}
-    for lab, lo in (('1929', '1929'), ('1967', '1967'), ('1992', '1992')):
-        out['calib'][lab] = [dict(lo=x, hi=min(z, 1), n=len(k), ep=len({ep[i] for i in k}), said=rnd(mean(R[i]['p_low'] for i in k)), was=rnd(mean(y[i] for i in k)))
-                             for x, z in bins for k in [[i for i in reb if D[i] >= lo and x <= R[i]['p_low'] < z]]]
-    # 날 단위 점수와 견줄 방법들
-    def score(k, f):
-        c = [i for i in k if f(i) is not None]
-        return dict(n=len(c), acc=rnd(mean((f(i) > .5) == bool(y[i]) for i in c)))
-    out['compare'] = {}
-    for lo in ('1967', '1992'):
-        k = [i for i in reb if D[i] >= lo]
-        named = [i for i in k if R[i]['id'] in ('bottom', 'deadcat')]
-        Q = [R[i]['p_low'] for i in k]; Y = [y[i] for i in k]
-        half = lambda i: 0.0 if (px[i] - st[i][2]) >= 0.5 * (st[i][1] - st[i][2]) else 1.0
-        out['compare'][lo] = dict(
-            days=len(k), base=rnd(mean(Y)), auc=rnd(auc(Y, Q)), brier=rnd(mean((q - v) ** 2 for q, v in zip(Q, Y)), 4),
-            brier_pos=rnd(mean((R[i]['p_pos'] - y[i]) ** 2 for i in k), 4), brier_base=rnd(mean((mean(Y) - v) ** 2 for v in Y), 4),
-            named=dict(share=rnd(len(named) / len(k)), acc=score(named, lambda i: R[i]['p_low'])['acc'],
-                       bottom=dict(n=len([i for i in named if R[i]['id'] == 'bottom']), acc=rnd(mean(1 - y[i] for i in named if R[i]['id'] == 'bottom'))),
-                       deadcat=dict(n=len([i for i in named if R[i]['id'] == 'deadcat']), acc=rnd(mean(y[i] for i in named if R[i]['id'] == 'deadcat')))),
-            always_bottom=score(k, lambda i: 0.0)['acc'], always_bottom_named=score(named, lambda i: 0.0)['acc'], half_rule=score(k, half)['acc'],
-            ma200_rule=score(k, lambda i: 0.0 if px[i] > ma[i] else 1.0)['acc'],
-            half_on_named=score(named, half)['acc'], ma200_on_named=score(named, lambda i: 0.0 if px[i] > ma[i] else 1.0)['acc'])
-    # 사건 단위: 저점 하나마다 '처음 이름을 붙인 날'이 맞았나
+
+    # 반등 하나(저점 하나)를 한 번으로 센 기록
     legs = {}
     for i in range(250, n):
         if st[i][0] == 1 and st[i][5]:
             legs.setdefault(st[i][4], []).append(i)
     L = []
     for t, k in legs.items():
-        g = [i for i in k if R[i]['id'] in ('bottom', 'deadcat')]
-        fb = next((i for i in k if R[i]['id'] == 'bottom'), None)
-        L.append(dict(trough=D[t], first=D[k[0]], dd=rnd(px[t] / st[t][1] - 1), max_up=rnd(max(px[i] for i in k) / px[t] - 1),
-                      was=None if y[k[0]] is None else ('deadcat' if y[k[0]] else 'bottom'), call=R[g[0]]['id'] if g else None, call_date=D[g[0]] if g else None,
-                      bottom_call=D[fb] if fb else None, lag=(fb - t) if fb else None, missed=rnd(px[fb] / px[t] - 1) if fb else None))
-    out['legs'] = [l for l in L if l['first'] >= '1967']
-    for lo in ('1929', '1967', '1992'):
-        k = [l for l in L if l['first'] >= lo and l['was']]
-        b = [l for l in k if l['bottom_call']]
-        real = [l for l in k if l['was'] == 'bottom']
-        out.setdefault('events', {})[lo] = dict(rallies=len(k), failed=len([l for l in k if l['was'] == 'deadcat']),
-            first_call_n=len([l for l in k if l['call']]), always_deadcat=rnd(mean(l['was'] == 'deadcat' for l in k if l['call'])), first_call_acc=rnd(mean(l['call'] == l['was'] for l in k if l['call'])),
-            bottom_called=len(b), bottom_true=len([l for l in b if l['was'] == 'bottom']), bottoms=len(real),
-            bottoms_caught=len([l for l in real if l['bottom_call']]),
-            lag=sorted(l['lag'] for l in b if l['was'] == 'bottom')[len([l for l in b if l['was'] == 'bottom']) // 2],
-            missed=rnd(sorted(l['missed'] for l in b if l['was'] == 'bottom')[len([l for l in b if l['was'] == 'bottom']) // 2]))
-    # 상승 국면의 고점 경계
-    out['top'] = {}
+        g = next((i for i in k if ID[i] in CALL), None)
+        b = next((i for i in k if ID[i] == 'bottom'), None)
+        L.append(dict(t=t, first=k[0], done=O[k[0]][1], was=None if y[k[0]] is None else CALL[y[k[0]]], g=g, call=g and ID[g], b=b,
+                      lag=b and b - t, missed=b and px[b] / px[t] - 1))
+
+    def rallies(lo, cut=n):
+        k = [l for l in L if D[l['first']] >= lo and l['was'] and l['done'] < cut]
+        c = [l for l in k if l['g']]
+        b = [l for l in k if l['b']]
+        ok = sorted((l for l in b if l['was'] == 'bottom'), key=lambda l: l['lag'])
+        return dict(rallies=len(k), failed=sum(l['was'] == 'deadcat' for l in k), first=len(c), first_right=sum(l['call'] == l['was'] for l in c),
+                    always_deadcat=sum(l['was'] == 'deadcat' for l in c), bottom_called=len(b), bottom_right=len(ok),
+                    lag=ok[len(ok) // 2]['lag'] if ok else None, missed=rnd(sorted(l['missed'] for l in ok)[len(ok) // 2]) if ok else None)
+
+    # 다시 '사도 되는 장'이 된 날의 값 ÷ 지금 값 - 1 : 기다린 보람
+    again, nx = [None] * n, None
+    for i in range(n - 1, 249, -1):
+        if E.stance(ID[i], NA[i])[0] == 'buy':
+            nx = i
+        elif nx and NA[i] is not None:
+            again[i] = (px[nx] / px[i] - 1, nx)
+
+    def cell(k, cut=n):
+        w = [again[i][0] for i in k if again[i] and again[i][1] < cut]
+        return dict(days=len(k), events=len({ep[i] for i in k}), up63=rnd(mean(px[i + 63] > px[i] for i in k), 2), dip63=rnd(mean(min(px[i + 1:i + 64]) < px[i] * .95 for i in k), 2),
+                    ret63=rnd(mean(px[i + 63] / px[i] - 1 for i in k)), wait=rnd(mean(w)), wait_cheaper=rnd(mean(v < 0 for v in w), 2))
+
+    def table(cut=n):
+        k0 = [i for i in range(since('1967'), cut - 63) if NA[i] is not None]
+        t = {'all': cell(k0, cut)}
+        for g in E.LABEL:
+            for lab, big in (('<3', False), ('3+', True)):
+                k = [i for i in k0 if ID[i] == g and (NA[i] >= E.STORM) == big]
+                if k:
+                    t[f'{g}|{lab}'] = cell(k, cut)
+        return t
+
+    def top(lo, cut=n):
+        k = [i for i in range(since(lo), cut - 63) if st[i][0] == 0 and yt[i] is not None]
+        g = [i for i in k if ID[i] == 'top']
+        return dict(base=rnd(mean(yt[i] for i in k)), called=len(g), hit=rnd(mean(yt[i] for i in g)), quiet=rnd(mean(yt[i] for i in k if ID[i] == 'up')))
+
+    day = lambda i: f"{D[i][:4]}년 {int(D[i][5:7])}월 {int(D[i][8:])}일"
+    def vintage(cut):
+        """cut 바로 앞 거래일까지 결과가 나온 것만으로 만든 성적표."""
+        e, tp = rallies('1967', cut), top('1967', cut)
+        bad = [day(l['b']) for l in L if l['b'] and l['was'] == 'deadcat' and l['done'] < cut and D[l['b']] >= '1967'][-3:]
+        return dict(made=D[cut - 1], after=table(cut), top_hit=tp['hit'], up_hit=tp['quiet'], trust=[
+            f"1967년 이후 끝난 반등에서 처음 붙인 이름은 {e['first']}번 중 {e['first_right']}번 맞았습니다. 무조건 데드캣이라고 했으면 {e['always_deadcat']}번입니다.",
+            f"바닥이라고 부른 {e['bottom_called']}번 가운데 {e['bottom_called'] - e['bottom_right']}번은 저점이 다시 깨졌습니다."] + ([f"가장 최근에 틀린 때는 {', '.join(bad)}입니다."] if bad else []))
+
+    out = dict(first=D[250], last=D[-1], rallies={lo: rallies(lo) for lo in ('1929', '1967', '1992')}, top={lo: top(lo) for lo in ('1967', '1992')}, table=table())
+    out['calib'] = {lo: [dict(lo=x, hi=min(z, 1), n=len(k), said=rnd(mean(R[i]['p_low'] for i in k)), was=rnd(mean(y[i] for i in k)))
+                         for x, z in ((0, .2), (.2, .35), (.35, .5), (.5, .65), (.65, .8), (.8, 1.01)) for k in [[i for i in reb if D[i] >= lo and x <= R[i]['p_low'] < z]]] for lo in ('1967', '1992')}
+    # 같은 자리에서 다른 규칙이라면: 날마다가 아니라 반등마다 — 이름을 처음 붙인 그날 다른 규칙은 뭐라고 했나
+    out['compare'] = {}
     for lo in ('1967', '1992'):
-        k = [i for i in range(250, n) if R[i]['p_top'] is not None and yt[i] is not None and D[i] >= lo]
-        g = [i for i in k if R[i]['id'] == 'top']
-        out['top'][lo] = dict(base=rnd(mean(yt[i] for i in k)), called=len(g), hit=rnd(mean(yt[i] for i in g)), quiet=rnd(mean(yt[i] for i in k if R[i]['id'] == 'up')),
-                              bins=[dict(lo=x, hi=min(z, 1), n=len(q), was=rnd(mean(yt[i] for i in q))) for x, z in ((0, .1), (.1, .25), (.25, .5), (.5, 1.01)) for q in [[i for i in k if x <= R[i]['p_top'] < z]]])
-    # 매크로 날씨: 경보 수별로 1년 안에 -20% 이상 더 빠진 비율
-    out['storm'] = {}
-    lowf = [min(px[i + 1:i + 251]) / px[i] - 1 if i + 250 < n else None for i in range(n)]
-    for lo, hi in (('1967', '1992'), ('1992', '2099'), ('1967', '2099')):
-        row = []
-        for q in ((0, 1), (2, 2), (3, 4)):
-            k = [i for i in range(250, n) if lo <= D[i] < hi and lowf[i] is not None and R[i]['n_alarm'] is not None and q[0] <= R[i]['n_alarm'] <= q[1]]
-            c = 1 if k else 0
-            for u, v in zip(k, k[1:]):
-                c += v - u > 125
-            starts = [k[0]] + [v for u, v in zip(k, k[1:]) if v - u > 125] if k else []
-            row.append(dict(alarms=q, days=len(k), events=c, events_hit=sum(lowf[i] <= -.2 for i in starts), bear=rnd(mean(lowf[i] <= -.20 for i in k))))
-        out['storm'][lo + '-' + hi] = row
-    # 지금과 닮은 날
-    r = R[-1]
-    if r['mode'] and r['armed']:
-        k = [i for i in reb if D[i] >= '1967' and abs(R[i]['p_low'] - r['p_low']) <= .06]
-        out['like_now'] = dict(days=len(k), episodes=len({ep[i] for i in k}), low_broke=rnd(mean(y[i] for i in k)))
-    # 이름별 그 뒤 — 매수·매도 신호로 쓸 수 있나(통합 PB용)
-    out['after'] = {}
+        c = [l for l in L if D[l['first']] >= lo and l['was'] and l['g']]
+        rule = lambda f: sum(f(l['g']) == l['was'] for l in c)
+        k = [i for i in reb if D[i] >= lo and ID[i] in CALL]
+        out['compare'][lo] = dict(n=len(c), app=rule(lambda i: ID[i]), ma200=rule(lambda i: 'bottom' if px[i] > ma[i] else 'deadcat'),
+                                  half=rule(lambda i: 'bottom' if px[i] - st[i][2] >= .5 * (st[i][1] - st[i][2]) else 'deadcat'), deadcat=rule(lambda i: 'deadcat'),
+                                  days=len(k), day_acc=rnd(mean(right(i) for i in k)), brier=rnd(mean((R[i]['p_low'] - y[i]) ** 2 for i in reb if D[i] >= lo), 4))
+        random.seed(7)
+        b = sorted(mean(v['call'] == v['was'] for v in random.choices(c, k=len(c))) for _ in range(2000))
+        out['compare'][lo]['ci'] = [rnd(b[50], 2), rnd(b[1949], 2)]
+    # 경보 수별로 1년 안에 -20% 이상 더 빠진 비율: 날마다, 그리고 새로 시작한 때마다(125거래일 넘게 끊긴 뒤)
+    low = [min(px[i + 1:i + 251]) / px[i] - 1 if i + 250 < n else None for i in range(n)]
+    out['storm'] = []
+    for q in ((0, 1), (2, 2), (3, 4)):
+        k = [i for i in range(since('1967'), n) if low[i] is not None and NA[i] is not None and q[0] <= NA[i] <= q[1]]
+        s0 = [v for u, v in zip([-999] + k, k) if v - u > 125]
+        out['storm'].append(dict(alarms=q, days=len(k), bear=rnd(mean(low[i] <= -.2 for i in k)), starts=len(s0), starts_hit=sum(low[i] <= -.2 for i in s0)))
+    # 태도를 그대로 따랐다면(배당·이자 없음, 다음 날 종가, 편도 0.05%)
+    out['sim'] = {}
     for lo in ('1967', '1992'):
-        t = {}
-        for h in (63, 126, 250):
-            allk = [i for i in range(250, n - h) if D[i] >= lo]
-            row = dict(base=dict(up=rnd(mean(px[i + h] > px[i] for i in allk)), ret=rnd(mean(px[i + h] / px[i] - 1 for i in allk))))
-            for g, f in [(x, (lambda i, x=x: R[i]['id'] == x)) for x in E.LABEL] + [('alarm01', lambda i: (R[i]['n_alarm'] or 0) <= 1), ('alarm2', lambda i: R[i]['n_alarm'] == 2), ('alarm34', lambda i: (R[i]['n_alarm'] or 0) >= 3)]:
-                k = [i for i in allk if f(i)]
-                row[g] = dict(n=len(k), ep=len({ep[i] for i in k}), up=rnd(mean(px[i + h] > px[i] for i in k)), ret=rnd(mean(px[i + h] / px[i] - 1 for i in k)))
-            t[h] = row
-        def sim(on):
-            eq = pk = 1.0; dd = 0; prev = 1; sw = 0; days = 0
-            for i in range(251, n):
-                if D[i] < lo:
-                    continue
-                w = 1 if on(i - 1) else 0
-                eq *= (1 + w * (px[i] / px[i - 1] - 1)) * (1 - .0005 * abs(w - prev)); sw += w != prev; prev = w; days += 1
+        i0 = since(lo) + 1
+        def sim(w):
+            eq = pk = pv = 1.0; dd = 0
+            for i in range(i0, n):
+                v = w(E.stance(ID[i - 1], NA[i - 1]))
+                eq *= (1 + v * (px[i] / px[i - 1] - 1)) * (1 - .0005 * abs(v - pv)); pv = v
                 pk = max(pk, eq); dd = min(dd, eq / pk - 1)
-            return dict(cagr=rnd(eq ** (252 / days) - 1), mdd=rnd(dd), switches=sw)
-        t['hold'] = sim(lambda i: True); t['ma200'] = sim(lambda i: px[i] > ma[i]); t['no_down'] = sim(lambda i: R[i]['id'] not in ('down', 'deadcat'))
-        t['alarm<3'] = sim(lambda i: (R[i]['n_alarm'] or 0) < 3); t['alarm<2'] = sim(lambda i: (R[i]['n_alarm'] or 0) < 2)
-        out['after'][lo] = t
-    # 엔진이 태도와 확신에 쓰는 작은 표: 이름 × 경보 3개 이상 여부 → 석 달 뒤 올라 있던 비율, 석 달 안에 5% 싸게 살 수 있던 비율
-    k0 = [i for i in range(250, n - 63) if D[i] >= '1967']
-    cell = lambda k: dict(days=len(k), events=len({ep[i] for i in k}), up63=rnd(mean(px[i + 63] > px[i] for i in k), 2), dip63=rnd(mean(min(px[i + 1:i + 64]) < px[i] * .95 for i in k), 2),
-                          ret63=rnd(mean(px[i + 63] / px[i] - 1 for i in k)))
-    tb = {'all': cell(k0)}
-    for g in E.LABEL:
-        for lab, big in (('<3', False), ('3+', True)):
-            k = [i for i in k0 if R[i]['id'] == g and ((R[i]['n_alarm'] or 0) >= 3) == big]
-            if k:
-                tb[f'{g}|{lab}'] = cell(k)
-    out['table'] = tb
-    ch = [i for i in range(251, n) if D[i] >= '1967' and R[i]['id'] != R[i - 1]['id']]
-    out['changes_per_year'] = rnd(len(ch) / (len([i for i in range(n) if D[i] >= '1967']) / 252), 1)
-    # 표본 흔들림: 하락 국면(사건) 단위로 다시 뽑기
-    random.seed(7); g = {}
-    for i in reb:
-        if D[i] >= '1967' and R[i]['id'] in ('bottom', 'deadcat'):
-            g.setdefault(ep[i], []).append((R[i]['p_low'] > .5) == bool(y[i]))
-    ks = list(g); b = sorted(mean(v for e in (random.choice(ks) for _ in ks) for v in g[e]) for _ in range(1000))
-    out['named_ci'] = [rnd(b[25]), rnd(b[974])]
-    # 지도용 역사(주간)
-    out['weekly'] = [[D[i], round(px[i], 1), R[i]['id'], R[i]['n_alarm']] for i in range(250, n) if D[i] >= '1967' and (i % 5 == 0 or i == n - 1)]
-    with open(os.path.join(a.out, 'history.json'), 'w', encoding='utf-8') as f:      # 화면이 읽는 성적표(지도·보정·비교)
-        json.dump({k: out[k] for k in ('last', 'weekly', 'calib', 'compare', 'events', 'top', 'storm', 'table', 'named_ci', 'legs', 'changes_per_year', 'after')}, f, ensure_ascii=False, separators=(',', ':'))
-    c, e = out['compare']['1967'], out['events']['1992']
-    track = dict(made=D[-1], after=tb, top_hit=out['top']['1967']['hit'], up_hit=out['top']['1967']['quiet'], trust=[
-        f"1967년 이후 반등 중이던 날 가운데 바닥·데드캣이라고 이름 붙인 날의 {int(c['named']['acc'] * 100 + .5)}%가 맞았습니다. 무조건 바닥이라고 했을 때는 {c['always_bottom_named']:.0%}입니다.",
-        f"반등 하나를 한 번으로 세면 훨씬 어렵습니다. 1992년 이후 처음 붙인 이름은 {e['first_call_n']}번 중 {round(e['first_call_acc'] * e['first_call_n'])}번 맞아, 무조건 데드캣이라고 한 것과 비슷했습니다.",
-        '바닥이라고 했다가 저점이 깨진 최근 사례는 ' + ', '.join(f"{l['bottom_call'][:4]}년 {int(l['bottom_call'][5:7])}월 {int(l['bottom_call'][8:])}일" for l in [l for l in out['legs'] if l['was'] == 'deadcat' and l['bottom_call']][-3:]) + '입니다.'])
-    with open(os.path.join(a.out, 'track.json'), 'w', encoding='utf-8') as f:
-        json.dump(track, f, ensure_ascii=False, indent=1)
-    with open(os.path.join(a.out, 'validation.json'), 'w', encoding='utf-8') as f:
-        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print(json.dumps({k: v for k, v in out.items() if k not in ('legs', 'weekly', 'calib', 'storm', 'top')}, ensure_ascii=False, indent=1))
+            return dict(cagr=rnd(eq ** (252 / (n - i0)) - 1, 4), mdd=rnd(dd))
+        out['sim'][lo] = dict(hold=sim(lambda s: 1), trim_half=sim(lambda s: .5 if s[1] == 'trim' else 1), only_buy=sim(lambda s: 1 if s[0] == 'buy' else 0))
+    i0 = since('1967')
+    out['changes_per_year'] = rnd(sum(ID[i] != ID[i - 1] for i in range(i0 + 1, n)) / ((n - i0) / 252), 1)
+    out['wrong'] = [dict(call=D[l['b']], trough=D[l['t']], up=rnd(l['missed'])) for l in L if l['b'] and l['was'] == 'deadcat' and D[l['b']] >= '1967']
+    out['weekly'] = [[D[i], round(px[i], 1), ID[i], NA[i]] for i in range(i0, n) if i % 5 == 0 or i == n - 1]
+    cuts = [i for i in range(since('1980'), n) if D[i][:4] != D[i - 1][:4]] + [n]
+    for name, v in (('history', out), ('track', dict(vintages=[vintage(c) for c in cuts]))):
+        with open(os.path.join(a.out, name + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(v, f, ensure_ascii=False, separators=(',', ':'))
+    print(json.dumps({k: v for k, v in out.items() if k not in ('weekly', 'calib')}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
