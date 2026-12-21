@@ -8,7 +8,7 @@ Q = {}
 
 def _verify(x, F, trs=(), stale=()):
     hit = True if x.get('state') == '발동' else TW.check(x.get('cond'), x.get('target'), Q['q'])[0]
-    return {'ok': hit, 'rows': [{'text': '선', 'ok': hit, 'now': '시험', 'asof': None}], 'at': TW.B.stamp(F['t']), 'left': [] if hit else ['선 — 시험']}
+    return {'ok': hit, 'late': False, 'rows': [{'text': '선', 'ok': hit, 'now': '시험', 'asof': None}], 'at': TW.B.stamp(F['t']), 'left': [] if hit else ['선 — 시험']}
 
 
 def run(L, hub, data, dry=False, t=None, q=None, F=None):
@@ -27,3 +27,4 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
 
 TW.run = run
 TW.CC.verify = _verify
+TW.CC.one = lambda v, x, F: {'ok': TW.check(x.get('release'), x.get('target'), Q['q'])[0]}   # 풀림 조건도 선만

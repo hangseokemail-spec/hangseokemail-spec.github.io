@@ -22,7 +22,7 @@ FRED_SERIES = {  # id: (설명, 축·쓰는 곳)
     'DGS10': '미 10년물 금리', 'DGS2': '미 2년물 금리', 'T10Y2Y': '10년−2년', 'T10Y3M': '10년−3개월',
     'DFF': '연방기금 실효금리', 'BAMLH0A0HYM2': '하이일드 스프레드', 'WALCL': '연준 총자산',
     'RRPONTSYD': '역레포 잔액', 'WTREGEN': '재무부 일반계정(TGA)', 'DTWEXBGS': '달러 지수(광의)',
-    'VIXCLS': 'VIX', 'CPIAUCSL': '소비자물가(CPI)', 'UNRATE': '실업률', 'ICSA': '신규 실업수당 청구',
+    'VIXCLS': 'VIX', 'CPIAUCSL': '소비자물가(CPI)', 'PCEPILFE': '근원 PCE 물가', 'UNRATE': '실업률', 'ICSA': '신규 실업수당 청구',
     # 12/8 O-hq-실적레이더: 실적 레이더 거시 배경(레이더는 새로 모으지 않고 풀에서 읽음)
     'BAMLC0A0CM': '투자등급 회사채 스프레드', 'RSAFS': '소매판매', 'GACDFSA066MSFRBPHI': '필라델피아 연준 제조업 지수(ISM 대용)',
     # 12/8 O-hq-Flow신선도 2: 풍향계 Flow가 FRED를 직접 부르지 않고 풀에서 읽게(seoks data/pool_map.json)

@@ -65,7 +65,12 @@ def px_stale(target, q, today):
     if not d:
         return None if target not in (q.get('px') or {}) else 'unknown'
     try:
-        return d if (today - dt.date.fromisoformat(d)).days > STALE_DAYS else None
+        d0 = dt.date.fromisoformat(d)
+        if (today - d0).days <= STALE_DAYS:
+            return None
+        need = q.get('last_session') or {}   # 연휴로 달력이 벌어진 것은 묵은 게 아님 — 끝난 마지막 거래일의 앞 거래일까지는 정상
+        lim = need.get('kr' if KR_CODE.match(CC.norm(target)) else 'us')
+        return None if lim and d0 >= lim else d
     except ValueError:
         return 'unknown'
 
@@ -77,9 +82,9 @@ def stale_accounts(L):
     try:
         import port_sync as PS
         return set(PS.stale_judgments(L))
-    except Exception as e:   # 판정 못 하면 표시 없이 예전처럼(경보는 port_sync audit·wealth-fresh가 맡음)
+    except Exception as e:   # 판정 못 하면 None = 모름 → 매수·매도로 나가지 않음(12/22)
         print(f'포트 판정 못 함: {type(e).__name__}', file=sys.stderr)
-        return set()
+        return None
 
 KR_CODE = re.compile(r'^\d[0-9A-Z]{5}$')   # 국내 종목 코드(069500·0123A0) — 풀 기호는 .KS/.KQ
 _YMAP = None
@@ -89,6 +94,8 @@ def pool_sym(target, hub=None):
     """트리거 대상 → 공동 시세 풀 기호. 국내 6자리는 Stock 시세 목록(stock/data/universe.json)의 y(069500.KS), 없으면 .KS."""
     global _YMAP
     t = str(target or '').strip().upper()
+    if CC.norm(t) != t and KR_CODE.match(CC.norm(t)):   # KRX:390390·390390.KS → 390390
+        t = CC.norm(t)
     if not KR_CODE.match(t):
         return t
     if _YMAP is None:
@@ -439,8 +446,8 @@ def near_tg(x, m, rec=None):
 
 def fire_tg(x, m, now_s, rec=None):
     """발동 텔레그램(석스님 개인 채팅 — 12/15 "기준선에 오면 연락") — 무엇이 닿았고 지금 무엇을 하나. 장부 alerts.jsonl에만 적힘."""
-    sd = side_of(x)
-    head = f"{'사자' if sd == 'buy' else '줄이자' if sd == 'sell' else '확인'} — {x.get('target')} {now_s}"
+    sd = x.get('side')   # 글에서 어림하지 않음 — 장부에 적힌 방향만
+    head = f"{({'buy': '사자', 'sell': '줄이자', 'switch': '바꾸자'}).get(sd, '확인')} — {x.get('target')} {now_s}"
     lab = x.get('label') or ''
     return (head + (f" · {lab}" if lab else '') + ma_line(x, rec)
             + f"\n  {x.get('say_now') or ''}"
@@ -524,7 +531,7 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
             n_s, n_b = sum(AX.dir_of(a) == -1 for a in allx), sum(AX.dir_of(a) == 1 for a in allx)
             net = (f'가족 축 순변화 {pp:+.1f}%p' if pp is not None else '가족 축 순변화 모름') + (f' + 새 납입 {n_new}장(금액 모름)' if n_new else '')
             rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'clash:{ax}',
-                   'trigger': ','.join(str(a.get('id')) for a in allx), 'level': 'strong', 'loud': True, 'nothing': True,
+                   'trigger': ','.join(str(a.get('id')) for a in allx), 'level': 'strong', 'loud': True, 'note': 'clash',
                    'title': f'같은 축에서 사자·줄이자가 함께 울림 — 협의체로',
                    'push': f'줄이자 {n_s} · 사자 {n_b}가 같은 원인으로 함께 울려 둘 다 멈춤 · {net} · 지금은 아무것도 하지 않음(협의체가 한 방향으로 정함)',
                    'tg': f'충돌 — {ax} 축 줄이자 {n_s} · 사자 {n_b}\n  둘 다 멈춤(협의체 중) · {net}\n  ' + '\n  '.join(f"{'줄이자' if AX.dir_of(a) == -1 else '사자'} {a.get('account') or ','.join(AX.accounts_of(a))} {a.get('target')}" for a in allx),
@@ -563,6 +570,8 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
                       tg='\n'.join(r.get('tg') or '' for _, r in send))
             r0['loud'] = any(r.get('loud') for _, r in send)
             solo.append((a0, r0))
+            for a, _ in send:   # '봤음'을 묶음에 눌러도 낱장이 다음 날 다시 울리지 않게
+                a['fire_id'] = r0['id']
     for x, rec in solo:
         if x.get('level') == 'low':
             continue
@@ -572,19 +581,44 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
                 loud.append(rec['id'])
 
 
-def close_only(q, F, k):
-    """그 대상의 값을 확정 종가로만 바꾼 자료 — 확정 종가가 아직 없으면 값을 비움(판정 안 함)."""
-    if 'bars' not in F or k in IND:
-        return q
-    c, why = CC.closes(F, k)
-    rows = [] if why else [{'date': d, 'close': v, 'adjclose': v} for d, v in c]
-    return {**q, 'px': {**q['px'], k: c[-1][1] if c else None}, 'bars': {**q['bars'], k: rows}}
+def facts_for(hub, L, trs, t):
+    """그 트리거들을 재는 데 필요한 자료 전부."""
+    series = {str(v['series']) for x in trs if isinstance(x, dict) for v in CC.leaves(x.get('verify')) if v.get('type') == 'released' and v.get('series')}
+    return CC.facts(hub, L, CC.needs(trs) | {str(x['target']) for x in trs if isinstance(x, dict) and x.get('target') and x.get('target') not in IND and B.TICK_RE.match(str(x['target']))},
+                    t, pool_sym, series)
+
+
+def look_at(x, F, trs, stale):
+    """한 장 재기 — 이 장에서 무엇이 터져도 다른 장을 멈추지 않고 '모름'으로."""
+    try:
+        return CC.verify(x, F, trs, stale)
+    except Exception as e:  # noqa: BLE001
+        return {'ok': None, 'late': False, 'rows': [{'text': '조건 읽기', 'ok': None, 'now': f'못 읽음({type(e).__name__})', 'asof': None}], 'at': B.stamp(F.get('t')), 'left': ['조건을 읽지 못함']}
 
 
 def hold_sig(F, x):
-    """그 계좌 보유(종목·수량) 지문 — 계좌가 없거나 자료가 없으면 ''."""
-    r = (F.get('hold') or {}).get(str(x.get('account') or ''))
-    return B.alert_id('hold', _key({k: v.get('qty') for k, v in r.items()}), '') if r else ''
+    """이 할 일과 얽힌 종목(대상·확인 조건 속 종목)의 그 계좌 수량 지문. 자료를 못 읽었으면 '' — '바뀜'으로 보지 않는다."""
+    H = F.get('hold') or {}
+    acc = CC.accounts_of(x)
+    if not acc or any(a not in H for a in acc):
+        return ''
+    ks = {CC.norm(x.get('target'))} | {CC.norm(v.get('ticker')) for v in CC.leaves(x.get('verify')) if v.get('ticker')}
+    return B.alert_id('hold', _key([[a, k, v.get('qty')] for a in acc for k, v in sorted(H[a].items()) if CC.norm(k) in ks]), '')
+
+
+def closes_met(x, v):
+    """종가 약속은 다 맞았는데 다른 자료를 몰라 못 울리는 경우 — 장중 값이 되돌아왔어도 '확인 필요'로 드러낸다."""
+    items = x.get('verify') if isinstance(x.get('verify'), list) else []
+    oks = [r['ok'] for i, r in zip(items, v['rows']) if isinstance(i, dict) and i.get('type') in ('close', 'ma', 'from_high', 'roll_high', 'any', 'all')]
+    return bool(items) and all(o is True for o in (oks or [r['ok'] for r in v['rows'][:len(items)]]))
+
+
+def sess_of(x, F):
+    """그 종목 시장의 끝난 마지막 거래일."""
+    try:
+        return CC.session(CC.market_of(x, F), F['t'])[0].isoformat()
+    except ValueError:
+        return F['t'].date().isoformat()
 
 
 def check_why(v):
@@ -617,6 +651,10 @@ def quotes(hub, L, syms, t):
         r = P.get_daily(sorted(set(ps.values())), since=(t.date() - dt.timedelta(days=400)).isoformat(), app='wealth', allow_fetch=False)
         q['bars'] = {s: list(r[ps[s]]) for s in syms if ps[s] in r}
         q['px_date'], q['live'] = {}, set()
+        try:
+            q['last_session'] = {m: CC.prev_session(m, CC.session(m, t)[0]) for m in ('us', 'kr')}
+        except ValueError:
+            pass
         for k, v in q['bars'].items():
             c = T.closes(v)
             if c:
@@ -626,12 +664,12 @@ def quotes(hub, L, syms, t):
         groups = (([p for p in set(ps.values()) if P.market_of(p) == 'us'], uo),
                   ([p for p in set(ps.values()) if P.market_of(p) == 'kr'], ko))
         for part, opened in groups:
-            if not part:
+            if not part or not opened:   # 그 시장이 닫혀 있으면 '지금 값'이 아님
                 continue
             try:
                 lv = P.get_quote(part, max_age_min=5, app='wealth', allow_fetch=opened)
                 for k, v in (lv.items() if hasattr(lv, 'items') else []):
-                    p = v.get('price') if isinstance(v, dict) and not v.get('stale') else None
+                    p = v.get('price') if isinstance(v, dict) and not v.get('stale') and (v.get('age_min') is None or v['age_min'] <= 10) else None   # 한국 장중엔 stale 표시가 미국 기준이라 나이로도 봄
                     if p:
                         for s in syms:
                             if ps[s] == k:
@@ -765,20 +803,22 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     if not trs:
         print('걸어 둔 트리거: 없음')
         return {'fired': [], 'repeat': []}
-    syms = sorted({x.get('target') for x in trs if x.get('target') and x.get('target') not in IND} | {'^VIX'})
+    syms = sorted({str(x.get('target')) for x in trs if isinstance(x, dict) and x.get('target') and x.get('target') not in IND} | {'^VIX'})
     q = q if q is not None else quotes(hub, L, syms, t)
     ack = B.acks(data)
     fired, repeat, loud, near, stale, gated = [], [], [], [], [], []
     need, cooled = [], []   # 12/22 선에 닿았지만 확인 안 됨 · 울린 뒤 조건이 풀림
     OPEN = AG.is_open()
-    F = F if F is not None else CC.facts(hub, L, {x.get('target') for x in trs if isinstance(x, dict) and x.get('release') and x.get('target') not in IND and B.TICK_RE.match(str(x.get('target') or ''))}.union(*[CC.tickers_of(x.get('verify')) for x in trs if isinstance(x, dict)] or [set()]), t, pool_sym)
+    F = F if F is not None else facts_for(hub, L, trs, t)
+    blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
     MAL = MA.load(L)   # 서버 wealth-ma-levels가 매 거래일 종가 뒤 씀 — 없으면 선 줄만 빠짐
     STALE = stale_accounts(L)
+    STALE_ = STALE or set()
 
     def look(x):   # 12/22 — 약속 전부 확인. 문이 닫혀 있으면 다 맞아도 '모름'으로 둔다
-        v = CC.verify(x, F, trs, STALE)
+        v = look_at(x, F, trs, STALE)
         x['checks'] = [{k: r.get(k) for k in ('text', 'ok', 'now', 'asof')} for r in v['rows']]
         return v
     try:   # 글 release → release_note(장부도 이 회차에 고쳐 씀 — judge_lint와 같은 규칙)
@@ -811,23 +851,29 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
         tid = str(x.get('id') or '')
         if not tid:
             continue
-        if st in ('발동', AG.NEED) and x.get('until') and str(x['until']) < today:   # 울린 뒤에도 기한이 지나면 닫음
+        if st in ('발동', AG.NEED) and CC.expired(x, F):   # 울린 뒤에도 기한이 지나면 닫음
             x.update(state='만료', closed_at=B.stamp(t))
             continue
-        if st in ('발동', AG.NEED) and x.get('verified') and x.get('hold_sig') and x['hold_sig'] != hold_sig(F, x):
+        if st in ('발동', AG.NEED) and x.get('verified') and x.get('hold_sig') and hold_sig(F, x) not in ('', x['hold_sig']):
             # 알린 뒤 계좌가 바뀜 = 하셨거나 상황이 달라짐 — 같은 할 일을 두 번 말하지 않게 닫고 새 판단에 맡김(아스트라 12/22 "이미 실행한 권고의 재발급")
             x.update(state='해제', closed_at=B.stamp(t), close_why='알린 뒤 계좌가 바뀜 — 다음 할 일은 새 판단에서')
             continue
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
+            if OPEN and x.get('fire_id') and v['ok'] is None and v.get('late'):   # 새 종가를 기다리는 중 — 울린 기록은 그대로, 다시 알림만 쉼
+                x['checked'], x['recheck'] = B.stamp(t), '새 종가를 기다리는 중'
+                continue
+            x.pop('recheck', None)
             if v['ok'] is False:
-                if st == '발동' and x.get('verified') and tid not in ack and str(x.get('fire_id')) not in ack:
+                if x.get('fire_id') and tid not in ack and str(x.get('fire_id')) not in ack and not x.get('acked'):
                     cooled.append((x, v))   # 진짜로 알렸던 것만 '풀렸음'을 한 번 알림
                 x.update(state='대기', cooled_at=B.stamp(t), cooled_why='; '.join(v['left'])[:300], unfired=x.get('fired_at'))
                 for k in ('fired_at', 'fired_value', 'check_why', 'verified', 'fire_id', 'hold_sig', 'repeated', 'acked'):
                     x.pop(k, None)
                 st = '대기'
             elif v['ok'] is None or not OPEN or not x.get('verified'):
+                if st == '발동' and x.get('fire_id') and OPEN and tid not in ack and str(x['fire_id']) not in ack and not x.get('acked'):
+                    unsure.append((x, v))
                 x['state'] = AG.NEED
                 x['check_why'] = check_why(v)
                 st = AG.NEED
@@ -837,7 +883,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x['checked'], x['stage'], x['say_now'] = B.stamp(t), 'watch', x['check_why']
                 if not (v['ok'] is True and OPEN):
                     continue
-                x['state'] = st = '대기'   # 이제 다 확인됨 — 아래에서 정식으로 발동
+                if x.get('fire_id'):   # 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
+                    x['state'] = st = '발동'
+                    x.pop('check_why', None)
+                else:
+                    x['state'] = st = '대기'   # 이제 다 확인됨 — 아래에서 정식으로 발동
         if st in ('대기', GATED, '발동'):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
             g = gate_ok(x, STANCE)
             if g is False:
@@ -858,15 +908,15 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x['state'] = st = '대기'
                 x.pop('gate_why', None)
         if st == '대기':
-            if str(x.get('account') or '') in STALE:
+            if set(CC.accounts_of(x)) & STALE_:
                 x['port_stale'] = PORT_NOTE
             else:
                 x.pop('port_stale', None)
-            if x.get('until') and str(x['until']) < today:
+            if CC.expired(x, F):
                 x.update(state='만료', closed_at=B.stamp(t))
                 continue
-            rel, _ = check(x.get('release'), x.get('target'), close_only(q, F, x.get('target')))   # 장중에 잠깐 닿은 것으로 손절 선이 사라지지 않게
-            if rel:
+            rel = CC.from_cond(x.get('release'), x.get('target'))   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
+            if rel and CC.one(rel, x, F)['ok'] is True:
                 x.update(state='해제', closed_at=B.stamp(t))
                 continue
             sd_ = px_stale(x.get('target'), q, t.date())
@@ -880,7 +930,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             now_s = ' · '.join(str(r['now']) for r in v['rows'][:len(x.get('verify') or [])] if r.get('now'))[:160]
             line, line_s = check(x.get('cond'), x.get('target'), q)   # 화면용 선 — 알림을 정하지 않음
             now_s = now_s or line_s
-            hit = v['ok'] is True or (v['ok'] is None and (bool(line) or bool(x.get('verify')) and all(r['ok'] is True for r in v['rows'][:len(x['verify'])])))
+            hit = v['ok'] is True or (v['ok'] is None and (bool(line) or closes_met(x, v)))
+            if v['ok'] is None and not v.get('late') and not hit and x.get('verify') and not any(r['ok'] is False for r in v['rows']):
+                blind.append(tid)
             m = measure(x.get('cond'), x.get('target'), q)
             x['measure'] = m
             x['distance'] = m.get('dist_pct') if m.get('kind') == 'price' else None
@@ -897,11 +949,12 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
                     x.pop('near_at', None)
                 continue
+            fire_n = int(x.get('fire_n') or 0) + 1   # 울림 번호 — 풀렸다 다시 맞으면 새 번호라 새 알림(12/22, 전에는 같은 id라 조용히 버려짐)
             x.update(state='발동', fired_at=B.stamp(t), fired_value=now_s)
-            rid = B.alert_id('trigger', tid, f"fire:{CC.session('us', t)[0]}")   # 거래일마다 — 풀렸다 다시 맞으면 새 알림(12/22, 전에는 같은 id라 조용히 버려짐)
+            rid = B.alert_id('trigger', tid, f"fire:{fire_n}:{sess_of(x, F)}")
             lv = x.get('level') or 'strong'
             rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'trig:{tid}',
-                   'trigger': tid, 'level': lv, 'loud': lv == 'strong', 'title': f'걸어 둔 트리거 발동 — {x.get("target")}',
+                   'trigger': tid, 'name': str(x.get('target') or ''), 'level': lv, 'loud': lv == 'strong', 'title': f'걸어 둔 트리거 발동 — {x.get("target")}',
                    'push': T.text(f'{x.get("target")} {now_s} — 미리 걸어 둔 조건에 닿음', x.get('basis') or '',
                                   '', x.get('action') or '', x.get('if_not') or '정해 둔 행동을 미루면 그 구간의 기회·방어를 놓친다'),
                    'url': f'/wealth/#trigger={tid}'}
@@ -914,9 +967,10 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
                 rec['left'] = v['left']
                 if x.get('level') != 'low' and not dry:
-                    B.queue_alert(L, AG.neutral(rec))
+                    B.queue_alert(L, {**AG.neutral(rec), 'id': B.alert_id('trigger', tid, f'need:{today}')})   # 진짜 울림과 다른 번호
                 need.append(tid)
                 continue
+            x['fire_n'] = fire_n
             rec['verified'] = {'at': v['at'], 'rows': x['checks']}
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
@@ -944,7 +998,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                         st2, d2 = 'hit', 0.0
                     x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
                     x['checked'] = B.stamp(t)
-            if str(x.get('account') or '') in STALE:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
+            if set(CC.accounts_of(x)) & STALE_:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
                 x['port_stale'] = PORT_NOTE
             else:
                 x.pop('port_stale', None)
@@ -962,7 +1016,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 rid = B.alert_id('trigger', tid, f'again:{today}')
                 rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'trig:{tid}',
                        'verified': {'at': B.stamp(t), 'rows': x.get('checks') or []},   # 위에서 이번 회차에 다시 확인함
-                       'trigger': tid, 'level': x.get('level') or 'strong', 'loud': False,
+                       'trigger': tid, 'name': str(x.get('target') or ''), 'level': x.get('level') or 'strong', 'loud': False,
                        'title': f'다시 알림({n}/{REPEAT_DAYS}) — 걸어 둔 트리거 {x.get("target")}',
                        'push': f'{x.get("fired_at", "")[:10]}에 발동한 트리거를 아직 확인 안 하셨어요 · 할 일: {x.get("action") or ""} · 앱에서 \'봤음\'을 누르면 멈춤',
                        'url': f'/wealth/#trigger={tid}'}
@@ -970,14 +1024,21 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     rec['push'] = PORT_NOTE + ' · ' + rec['push']
                 again.append((x, rec))
     group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry)
-    for x, v in cooled:   # 12/22 — 이미 알린 할 일의 조건이 풀림: 아직 안 했으면 하지 않게 한 번 알림
-        no = [r for r in v['rows'] if r['ok'] is False]
-        s_ = f"{x.get('target')}: 앞서 알린 할 일의 조건이 풀렸습니다({'; '.join(r['text'] + ' — ' + str(r['now']) for r in no)[:200]}). 아직 안 하셨으면 하지 마세요. 이미 하셨으면 되돌리지 말고 다음 판단을 기다리세요."
-        rec = {'id': B.alert_id('trigger', str(x.get('id')), f'cool:{B.stamp(t)}'), 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger',
-               'target': f"trig:{x.get('id')}", 'trigger': x.get('id'), 'level': 'mid', 'loud': False, 'nothing': True,
-               'title': '조건이 풀렸습니다 — 아직 안 하셨으면 하지 마세요', 'push': s_, 'tg': s_, 'url': f"/wealth/#trigger={x.get('id')}"}
-        if not dry:
-            B.queue_alert(L, rec)
+    for note, xs in (('cool', cooled), ('hold', unsure)):   # 이미 알린 할 일이 풀렸거나 모르게 됨 — 아직 안 했으면 하지 않게 한 번
+        for x, v in xs:
+            rec = AG.neutral({'id': B.alert_id('trigger', str(x.get('id')), f"{note}:{x.get('fire_n')}:{today}"), 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger',
+                              'target': f"trig:{x.get('id')}", 'trigger': x.get('id'), 'name': str(x.get('target') or ''), 'note': note, 'left': v['left'], 'url': f"/wealth/#trigger={x.get('id')}"})
+            if x.get('level') != 'low' and not dry:
+                B.queue_alert(L, rec)
+    if blind and not dry:   # 자료가 비어 아예 못 재는 트리거 — 조용히 두지 않음(공개 편지엔 수만)
+        B.task_file(hub, 'hq', f'wealth-트리거자료빔-{t:%m%d}', f"""# 자산관리사 트리거 — 자료가 비어 못 잰 것 {len(blind)}개 ({t:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버 wealth-trigger-watch(자동) · 받는 곳: hq · 급함: 다음 정기 · 종류: 경보
+- 장부 triggers.json의 checks 칸에 '모름'으로 남은 까닭이 있다(시세 풀·이익 추정·금리 자료·판단 날짜). 하나라도 모르면 매수·매도 알림은 나가지 않는다.
+- 할 일: 자료 쪽이면 그 수집 작업을, 조건 모양이면 판단 쪽(B)이 verify를 고친다.
+
+## 막힌 것
+없음
+""", t)
     for x, rec in again:   # 다시 알림은 묶음·보류·충돌을 정한 뒤 — 이번 회차에 보류로 바뀐 사자를 다시 알리지 않게
         if str(x.get('state') or '') != '발동':
             continue

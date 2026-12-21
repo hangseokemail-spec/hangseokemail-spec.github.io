@@ -459,7 +459,7 @@ import beta as BE  # noqa: E402
 def t_live_stage(tmp, hub):
     """12/15 석스님 '시세 빠르게·기준에 따라 말이 달라지게·미리 알리지 말고 선에 오면' — 단계·말·국내 기호·쓰기 줄이기·fresh."""
     m = {'kind': 'price', 'now': 100.0, 'level': 90.0, 'dist_pct': -10.0}
-    x = {'id': 's1', 'target': 'AAA', 'cond': {'type': 'price_below', 'value': 90}, 'action': 'AAA 5% 담기', 'state': '대기'}
+    x = {'id': 's1', 'target': 'AAA', 'cond': {'type': 'price_below', 'value': 90}, 'action': 'AAA 5% 담기', 'side': 'buy', 'state': '대기'}
     ok(TW_.stage_of(x, m) == ('far', 10.0) and '90.00까지 10.0% 더 내려야 — 지금은 아무것도 안 함. 닿으면: AAA 5% 담기' == TW_.say_of(x, m), f'멀리 → far·기본 말 ({TW_.say_of(x, m)})')
     m2 = dict(m, now=92.0, dist_pct=-2.2)
     ok(TW_.stage_of(x, m2)[0] == 'near', '3% 안 → near')

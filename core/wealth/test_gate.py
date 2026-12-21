@@ -57,8 +57,8 @@ def main():
         B.append_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'), {'at': B.stamp(T0), 'send_at': B.stamp(T0), **rec})
     D, _ = PU.due(L, T0)
     ids = {a.get('id'): a for a in D}
-    ok('again' not in ids and 'raw' in ids and 'qa1' in ids, '다시 알림은 빠지고 다른 알림은 그대로')
-    ok(clean(PU.tg_text([ids['raw']])) and clean(json.dumps(PU.payload_of(ids['raw']), ensure_ascii=False)) and not ids['raw']['loud'], '텔레그램·앱 푸시 본문에 매수·매도 문구 없음')
+    ok('again' not in ids and 'raw-need' in ids and 'qa1' in ids, '다시 알림은 빠지고 다른 알림은 그대로')
+    ok(clean(PU.tg_text([ids['raw-need']])) and clean(json.dumps(PU.payload_of(ids['raw-need']), ensure_ascii=False)) and not ids['raw-need']['loud'], '텔레그램·앱 푸시 본문에 매수·매도 문구 없음')
     ok(ids['qa1']['push'] == '답이 왔어요', '답 알림은 바뀌지 않음')
     sent = []
     json.dump({'tg_again': [{'at': B.stamp(T0), 'text': '줄이자 AAA'}]}, open(os.path.join(L, 'wealth', 'turn', 'push_state.json') if os.path.isdir(os.path.join(L, 'wealth', 'turn')) else (os.makedirs(os.path.join(L, 'wealth', 'turn')) or os.path.join(L, 'wealth', 'turn', 'push_state.json')), 'w'))
