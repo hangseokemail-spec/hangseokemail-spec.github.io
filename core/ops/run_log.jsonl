@@ -488,3 +488,15 @@
 {"kind": "agent", "date": "2026-12-20", "at": "14:07:19", "app": "picker", "task": "weekly", "role": "포트협의체 결정", "model": "fable", "tokens": 130527, "tools": 7, "ms": 80079, "service": "claude_sub"}
 {"kind": "run", "date": "2026-12-21", "at": "18:59:39", "app": "brief", "task": "소화-pm", "start": "18:55", "end": "19:12", "edition": null, "late_min": null, "missing": null, "note": "B 실행기(즉시) A한도 대행 — 블로그 5·지메일 3 카드, 리포트 0(7쪽 1장 폐기)"}
 {"kind": "run", "date": "2026-12-21", "at": "20:28:57", "app": "brief", "task": "소화-pm", "start": "20:26", "end": "20:28", "edition": null, "late_min": null, "missing": 0, "note": "A 예약 — B 대행분(19:12) 확인 뒤 주말 창 밖 이웃 블로그 4편 메움: 카드 3·폐기 1, 일꾼 0"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "1차 분류 1", "model": "haiku", "tokens": 184306, "tools": 4, "ms": 125667, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "1차 분류 2", "model": "haiku", "tokens": 182877, "tools": 4, "ms": 110212, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "1차 분류 3", "model": "haiku", "tokens": 186751, "tools": 4, "ms": 146552, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "미국장 기사", "model": "web-fetch", "tokens": 57408, "tools": 5, "ms": 33044, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "수출통제 표결", "model": "web-fetch", "tokens": 64564, "tools": 5, "ms": 68153, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "오픈AI·보안", "model": "web-fetch", "tokens": 41303, "tools": 4, "ms": 31397, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "비스트라·유가", "model": "web-fetch", "tokens": 73455, "tools": 4, "ms": 34642, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "앤트로픽·알파벳", "model": "web-fetch", "tokens": 57900, "tools": 4, "ms": 30070, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "장비주·금리", "model": "web-fetch", "tokens": 28258, "tools": 3, "ms": 19726, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "메모리 투자", "model": "web-fetch", "tokens": 53569, "tools": 3, "ms": 22447, "service": "claude_sub"}
+{"kind": "agent", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "role": "트럼프 금리", "model": "web-fetch", "tokens": 26284, "tools": 2, "ms": 12228, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-22", "at": "05:25:16", "app": "brief", "task": "소화-am", "start": "04:51", "end": "05:25", "edition": "정식", "late_min": null, "missing": 1, "note": "오늘 텔레그램 없음(05:25까지) — 12/20·21 원자료+그록 X 3회차+웹 확인으로 대신, 사건 51·변방 5·블로그 2 · 일꾼 합 95.7만 토큰으로 상한 70만 넘음"}
