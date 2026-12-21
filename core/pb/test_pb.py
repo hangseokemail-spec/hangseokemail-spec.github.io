@@ -98,7 +98,7 @@ class Entry(unittest.TestCase):
         for combo in itertools.product(contract.ENTRY, repeat=3):
             d = entry(trio(*combo))
             if d['answer'] == 'wait':
-                self.assertGreaterEqual(d['recheck'], NOW.date().isoformat())
+                self.assertGreater(d['recheck'], NOW.date().isoformat())
 
     def test_two_closed_gates_need_both(self):
         s = {n: example(n) for n in contract.ENGINES}                    # 매크로와 기술적이 함께 기다리라고 함

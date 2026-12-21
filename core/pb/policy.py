@@ -176,6 +176,8 @@ def decide(signals, kind, now, subject_type='stock', stock_market=True):
         why = f'{NAME[lead]} 자료가 온전하지 않아 지금 행동을 권하지 않습니다. {r[lead]["reason"]}.'
 
     conds, date, shut = flips(signals, kind, held or ans, lead, used, today)
+    if date:
+        date = max(date, today + dt.timedelta(days=1))      # '오늘까지 기다리세요'는 답이 아니다
     split = [k for k in live if r[lead].get(kind) and r[k][kind] != r[lead][kind]]
     weak = [k for k in used if k != 'macro' and r[k].get('weak')]      # 시장은 막지만 않으면 된다
     # 세 앱을 합친 답이 과거에 맞았는지 아직 재지 않았으므로 '높음'은 없다
