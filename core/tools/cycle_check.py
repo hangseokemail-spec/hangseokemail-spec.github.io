@@ -10,6 +10,7 @@
   5 radar    radar/handoff.json built 36시간 안 · core/brief/lens/latest.json date 오늘(01:30 뒤) · core/data/flow_status.json at 12시간 안
   6 b        core/b/inbox(완료 폴더 밖)의 B 일감 중 마감이 지났는데 결과 파일이 없는 것
   7 feeds    core/series/mem_cn.json(중국 메모리 도매, feed-industry 19:40·평일 23:10) updated 28시간 안·원천 날짜 3일 안·바구니 5칸
+  7b silicon 장부 snap/silicon/series.json(Silicon Data 비공개 쌓기) updated 30시간 안
   8 etf      화~토 08:10 뒤(12/22부터): 원장 snap/etf/home/<집>-<앞 한국 거래일>.json에 빈칸 ETF 4개(RISE 0176E0·495940, HANARO 461340·0219Z0) 줄이 있나
 
   python3 core/tools/cycle_check.py --ledger <seoks-ledger> [--hub .] [--json 경로] [--md 경로] [--now 2026-12-20T08:37+09:00]
@@ -160,6 +161,14 @@ def c_feeds(H, now, out):
         gap(out, 'feeds:mem_cn-board', f'mem_cn 바구니 {len(b)}칸 중 값 있는 칸 부족', 'feed_mem_cn.py 품목 맞추기(같은 품목 같은 비중) 확인')
 
 
+def c_silicon(L, now, out):
+    """Silicon Data 지수 비공개 쌓기(12/21, 서버 silicon-index 10:20·22:20) — 장부 snap/silicon/series.json updated 30시간 안. 값은 안 읽음."""
+    up = ts((jload(os.path.join(L, 'snap/silicon/series.json')) or {}).get('updated'))
+    if not up or now - up > dt.timedelta(hours=30):
+        gap(out, 'feeds:silicon', f'장부 snap/silicon/series.json updated {up:%m-%d %H:%M}' if up else '장부 snap/silicon/series.json 없음',
+            '서버 silicon-index 기록 확인, 깨우기 core/runner/kick/silicon-index.txt — 30일 창이라 30일 넘게 빠지면 메울 수 없음')
+
+
 ETF_FILL = {'RISE': ['0176E0', '495940'], 'HANARO': ['461340', '0219Z0']}
 
 
@@ -204,6 +213,7 @@ def main():
     c_radar(H, now, g)
     c_b(H, now, g)
     c_feeds(H, now, g)
+    c_silicon(L, now, g)
     c_etf(L, H, now, g)
     prev = {x['key']: x.get('runs', 1) for x in ((jload(A.json) or {}).get('gaps') or [])} if A.json else {}
     for x in g:

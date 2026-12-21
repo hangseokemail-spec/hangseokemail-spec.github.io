@@ -17079,6 +17079,52 @@
    "mem_mb": 10,
    "mem_src": "추정",
    "priority": 10
+  },
+  {
+   "name": "silicon-index",
+   "lane": "signal",
+   "priority": 3,
+   "repo": "hangseokemail-spec.github.io",
+   "own_clone": "watch",
+   "checkouts": [
+    {
+     "repo": "seoks-ledger",
+     "link": "{tmp}/ledger"
+    }
+   ],
+   "cron": [
+    "20 10 * * *",
+    "20 22 * * *"
+   ],
+   "late_ok_min": 300,
+   "watch": [
+    {
+     "repo": "hangseokemail-spec.github.io",
+     "paths": [
+      "core/runner/kick/silicon-index.txt"
+     ]
+    }
+   ],
+   "cmd": [
+    "python3 core/data/feed_silicon.py --ledger \"$RUNNER_TMP/ledger\""
+   ],
+   "timeout_min": 3,
+   "nice": 10,
+   "commit": [
+    {
+     "checkout": "{tmp}/ledger",
+     "paths": [
+      "snap/silicon"
+     ],
+     "message": "Silicon Data 지수 {kst_date} {kst_hm}(서버 silicon-index, 개인 보관)"
+    }
+   ],
+   "where": "server",
+   "where_why": "값은 비공개 장부에만(약관상 배포 금지)",
+   "mem_mb": 40,
+   "mem_src": "추정(표준 라이브러리, 페이지 210KB)",
+   "est_min": 1,
+   "note": "12/21 석스님 \"3번은 하자\": Silicon Data 공개 페이지(30일 창)를 하루 한 번 받아 장부 snap/silicon/에 쌓기만 — 지표·브리프·공개 허브에 넣지 않음(약관: 개인·비상업 내려받기만, 배포·DB 저장은 서면 동의 필요). 10:20 본 회차·22:20 예비. 순환 점검 feeds:silicon이 장부 series.json updated 30시간을 봄."
   }
  ],
  "server": {
