@@ -673,7 +673,22 @@ def c5b_words(ed):
     return bool(hits), ('설계 개념어: ' + ', '.join(hits)) if hits else '개념어 없음(비공개 보유 값은 서버 금고라 여기선 못 잼)'
 
 
+def auto_off(P, write=True):
+    """until이 지난 비상 전환을 on:false로 적는다(12/21 주간 수리 1번 — 끄는 한 번 작업 brain-fallback-off-1219가 놓친 일).
+    새 비상 조건·guard armed는 건드리지 않음. → 껐으면 True"""
+    fb = _load(P.fallback, {}) or {}
+    if not fb.get('on') or not imp_weights.expired(fb):
+        return False
+    fb.update(on=False, off_at=P.now.isoformat(timespec='minutes'),
+              off_why=f'자동 해제 — 전략실이 정한 until {fb.get("until")} 지남(brain_metrics.py auto_off, D-hq-2026-12-19-c 범위)')
+    if write:
+        _save(P.fallback, fb)
+    print(f'비상 전환 자동 해제: until {fb.get("until")} 지남', file=sys.stderr)
+    return True
+
+
 def guard(P, date, write=True):
+    auto_off(P, write)
     ed = edition(P, date)
     state = _load(P.guard_state, {}) or {}
     arm = dict(DEFAULT_ARM, **((_load(P.arm) or {}).get('armed') or {}))

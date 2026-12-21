@@ -36,9 +36,27 @@ def fallback_on():
     """비상 전환이 켜져 있나 — 켜지면 새 순서·새 tscore·다시 꺼내기·Beta 쉼을 모두 끄고 옛 것으로(지면은 옛 순서)."""
     try:
         with open(FALLBACK, encoding='utf-8') as f:
-            return bool((json.load(f) or {}).get('on'))
+            fb = json.load(f) or {}
     except (OSError, ValueError):
         return False
+    return bool(fb.get('on')) and not expired(fb)
+
+
+def expired(fb, now=None):
+    """전략실이 정한 해제 시각(until, KST ISO)이 지났나 — 지났으면 on이어도 꺼진 것으로 본다(12/21 주간 수리 1번,
+    D-hq-2026-12-19-c 안에서만: 끄는 한 번 작업이 놓쳐도 지면이 옛 순서에 묶이지 않게). until 없으면 거짓(전략실 손으로만)."""
+    u = (fb or {}).get('until')
+    if not u:
+        return False
+    import datetime as _dt
+    try:
+        t = _dt.datetime.fromisoformat(str(u))
+    except ValueError:
+        return False
+    kst = _dt.timezone(_dt.timedelta(hours=9))
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=kst)
+    return (now or _dt.datetime.now(kst)) >= t
 
 
 REGIME = os.path.join(HERE, 'memory', 'regime.json')   # 국면 깃발(memory.py — CUSUM>4 또는 늦음 2주 5건 초과, 4주)
@@ -164,6 +182,13 @@ def selftest():
         assert blend('seokonomy', 60, 80, shadow=True) == 69.846
         json.dump({'on': False}, open(FALLBACK, 'w', encoding='utf-8'))
         assert applies('brief', '2026-12-15') is True
+        # 12/21 주간 수리 1번: until 지남 → 꺼짐, until 미래·없음 → 그대로
+        json.dump({'on': True, 'until': '2020-01-01T07:05+09:00'}, open(FALLBACK, 'w', encoding='utf-8'))
+        assert fallback_on() is False
+        json.dump({'on': True, 'until': '2999-01-01T07:05+09:00'}, open(FALLBACK, 'w', encoding='utf-8'))
+        assert fallback_on() is True
+        json.dump({'on': True, 'until': None}, open(FALLBACK, 'w', encoding='utf-8'))
+        assert fallback_on() is True
     finally:
         FALLBACK = _fb
     global REGIME
