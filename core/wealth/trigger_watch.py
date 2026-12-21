@@ -815,7 +815,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     need, cooled = [], []   # 12/22 선에 닿았지만 확인 안 됨 · 울린 뒤 조건이 풀림
     OPEN = AG.is_open()
     F = F if F is not None else facts_for(hub, L, trs, t)
-    SENT = (B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}).get('sent') or {}
+    LOG_ = B.sent_log(L)
+    SENT = (LOG_ or {}).get('sent') or {}
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
@@ -865,7 +866,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x.update(state='해제', closed_at=B.stamp(t), close_why='알린 뒤 계좌가 바뀜 — 다음 할 일은 새 판단에서')
             continue
         grp_ = x.get('fire_group') if st == '발동' else None
-        if grp_ and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
+        young = str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=2)).isoformat()[:16]   # 오래된 묶음은 보낸 기록이 정리됐을 뿐
+        if grp_ and LOG_ is not None and young and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
                 {str(y.get('id')) for y in trs if isinstance(y, dict) and y.get('state') == '발동' and y.get('fire_id') == x['fire_id'] and not B.acked(y, ack)} != set(grp_):
             x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀리거나 빠지거나 '봤음'이 눌려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
             for k in ('fire_id', 'fire_group', 'hold_sig', 'repeated', 'acked'):
@@ -937,7 +939,8 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             if CC.expired(x, F):
                 x.update(state='만료', closed_at=B.stamp(t))
                 continue
-            rel = {'type': 'any', 'of': x['release_verify']} if x.get('release_verify') else CC.from_cond(x.get('release'), x.get('target'))   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
+            rel = [*(x.get('release_verify') or []), *([CC.from_cond(x.get('release'), x.get('target'))] if x.get('release') else [])]
+            rel = {'type': 'any', 'of': [z for z in rel if z]} if any(rel) else None   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
             if rel and CC.one(rel, x, F)['ok'] is True:
                 x.update(state='해제', closed_at=B.stamp(t))
                 continue

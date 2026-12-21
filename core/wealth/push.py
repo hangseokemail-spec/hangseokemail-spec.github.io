@@ -328,7 +328,7 @@ def due(L, t=None, live=None, hub=None, ack=None):
     ack = ack or {}
     t = t or B.now()
     live = live or live_of(L, hub or B.HUB, t)
-    st = B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}
+    st = B.sent_log(L) or {}
     sent = st.get('sent') or {}
     out = []
     for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')):
@@ -353,6 +353,8 @@ def due(L, t=None, live=None, hub=None, ack=None):
             got = live(AG.ids_of(a)) if AG.is_open() else {}
             if got and all(v['state'] not in ('발동', AG.NEED) for v in got.values()):
                 continue   # 알림을 적은 뒤 풀리거나 닫힘 — 처음부터 안 나간 말이라 거둠
+            if now_ and all(v['state'] == '발동' and v.get('fire_id') != a.get('id') for v in now_.values()):
+                continue   # 새 울림이 이미 대신함 — '사고팔지 마세요'와 할 일이 함께 가지 않게
             g = {**g, 'id': f"{a['id']}-need"}   # 원래 줄은 남겨 둠 — 나중에 다 확인되면 그때 나감
             if g['id'] in sent:
                 continue
@@ -367,7 +369,7 @@ def said_of(a):
 def said(L, data, hub, i, t=None, live=None):
     """B 실행기가 휴대폰에 한 번 더 띄울 글 — 이미 나간 글이고, 30분 안이고, 지금도 전부 맞을 때만. 아니면 ''."""
     t = t or B.now()
-    st = (B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}).get('sent') or {}
+    st = (B.sent_log(L) or {}).get('sent') or {}
     r = st.get(i) or {}
     a = next((z for z in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')) if z.get('id') == i), None)
     if not r.get('said') or not a or str(r.get('at') or '') < (t - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes'):
@@ -401,6 +403,18 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     fresh_live = live is None
     live = live or live_of(L, hub, tnow)
     ack = B.acks(data)
+    if B.sent_log(L) is None:   # 무엇을 이미 보냈는지 모름 — 매매 글이 두 번 나가지 않게 이번 회차는 쉬고 알림
+        print('자산관리사 알림: 보낸 기록을 못 읽음 — 보내지 않음', file=sys.stderr)
+        if not dry:
+            B.task_file(hub, 'hq', f'wealth-보낸기록깨짐-{tnow:%m%d}', f"""# 자산관리사 — 보낸 기록 파일을 못 읽어 알림을 멈춤 ({tnow:%Y-%m-%d %H:%M})
+- 보낸 곳: 서버 wealth-push(자동) · 받는 곳: hq · 급함: 즉시 · 종류: 경보
+- 비공개 장부 wealth/turn/push_state.json이 깨짐. 이미 보낸 알림을 다시 보내지 않으려고 멈췄다.
+- 할 일: git 기록에서 마지막 멀쩡한 판으로 되돌린다.
+
+## 막힌 것
+없음
+""", tnow)
+        return 0
     batch, st = due(L, tnow, live, hub, ack)
     stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
@@ -422,8 +436,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             if left:
                 keep_.append({**x, 'parts': left, 'first': x.get('first') or x['at'], 'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')})
         st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again] + keep_
-        if not batch:
-            B.write(stp, st, mode=0o644)
+        B.write(stp, st, mode=0o644)   # 뒤에서 멈춰도 다시 안 나가게 곧바로
     if not batch:
         print('자산관리사 알림: 보낼 것 없음' + (' · 텔레그램 다시 1통' if again else ''))
         return 0

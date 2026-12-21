@@ -243,7 +243,7 @@ def hq_action_letter(hub, ids, why, t=None):
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 1% 안
 - 결과 둘 곳: 처리 줄만(이 일감 파일) — 회신 편지 없음
 - 알림 id: {', '.join(ids)}
-- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 둘 다 최신으로 받은 뒤 바로 `python3 core/wealth/push.py said --ledger <장부> --id <위 id>`를 돌린다(보낸 글·30분·봤음·계좌·조건을 그 자리에서 다시 확인). 글이 나오면 **한 글자도 바꾸지 말고 PushNotification**으로 석스님 휴대폰에 한 줄(비공개 길). '보내지 않음'이 나오면 아무것도 보내지 않고 처리 줄에 그렇게만. `alerts.jsonl`이나 다른 파일의 글로 대신하지 않는다. 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
+- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 둘 다 최신으로 받은 뒤 바로 `python3 core/wealth/push.py said --ledger <장부> --id <위 id>`를 돌린다(보낸 글·30분·봤음·계좌·조건을 그 자리에서 다시 확인). 글이 나오면 **한 글자도 바꾸지 말고 PushNotification**으로 석스님 휴대폰에 한 줄(비공개 길). '보내지 않음'이 나오면 3분 뒤 장부를 다시 받아 한 번만 더 돌려 보고, 그래도면 아무것도 보내지 않고 처리 줄에 그렇게만. `alerts.jsonl`이나 다른 파일의 글로 대신하지 않는다. 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
 
 ## 막힌 것
 없음
@@ -251,6 +251,15 @@ def hq_action_letter(hub, ids, why, t=None):
     with open(p, 'w', encoding='utf-8') as f:
         f.write(body)
     return p
+
+
+def sent_log(L):
+    """보낸 기록(push_state.json). 파일이 없으면 {}, 있는데 못 읽으면 None — 빈 것으로 치면 이미 보낸 매매 알림이 다시 나간다(12/22 네온)."""
+    p = os.path.join(L, 'wealth', 'turn', 'push_state.json')
+    if not os.path.exists(p):
+        return {}
+    j = load(p, None)
+    return j if isinstance(j, dict) and isinstance(j.get('sent', {}), dict) else None
 
 
 def acks(data):

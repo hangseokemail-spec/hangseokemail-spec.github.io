@@ -266,7 +266,10 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=()):
                 continue
             for x in got_:
                 if _num(x.get('value')) is not None and x.get('known_at'):
-                    k_ = known(LG, x)
+                    try:
+                        k_ = known(LG, x)
+                    except (TypeError, ValueError):
+                        continue
                     first[str(x['date'])[:10]] = min(k_, first.get(str(x['date'])[:10], k_))
             F['rel'][i] = first
         for k, i in ids.items():
@@ -320,6 +323,13 @@ def _streak(vals, op, lim, days, fmt):
     return ok, ' · '.join(f'{_md(d)} {fmt(v)}' for d, v in vals)
 
 
+def _until(x):
+    try:
+        return dt.date.fromisoformat(str(x.get('until'))[:10]).isoformat()
+    except ValueError:
+        return '9'   # 없거나 틀린 날짜 — 틀린 것은 always()가 모름으로 막음
+
+
 def one(v, x, F, floor=None):
     """항목 하나 → {'text', 'ok', 'now', 'asof'}."""
     ty = v.get('type') if isinstance(v, dict) else None
@@ -332,11 +342,16 @@ def one(v, x, F, floor=None):
 
     def fresh(k, vals):   # 판단·발표 뒤에 나온 종가만
         m = F['market'].get(k, 'us')
-        end = str(x.get('until') or '9')[:10]   # 기한 뒤에 나온 종가도 안 셈(미국·한국이 섞인 조건)
+        end = _until(x)   # 기한 뒤에 나온 종가도 안 셈(미국·한국이 섞인 조건)
         if vals and vals[-1][0] > end:
             return []
         return [z for z in vals if after is None or close_ts(m, dt.date.fromisoformat(z[0])) > after]
-    WAIT = '판단 뒤 첫 종가를 기다림'
+    relf = max((z for z in (*rel_ts(x.get('verify'), F), floor) if z), default=None)
+
+    def wait(text, c):   # 셀 종가가 아직 없음. 기한 뒤 종가만 남았으면 기다려도 안 옴(미국·한국이 섞인 조건)
+        if c[-1][0] > _until(x):
+            return out(text, False, '기한 안에 못 맞춤', c[-1][0])
+        return out(text, None, '판단 뒤 첫 종가를 기다림', c[-1][0])
     try:
         if ty in ('any', 'all'):
             if ty == 'all':   # 이 갈래 안에 발표 조건이 있으면 그 발표 뒤 종가만
@@ -373,7 +388,7 @@ def one(v, x, F, floor=None):
             vals = [(c[i][0], c[i][1] if ty == 'close' else (c[i][1] / (sum(z for _, z in c[i - w + 1:i + 1]) / w) - 1) * 100) for i in idx]
             vals = fresh(k, vals)
             if not vals:
-                return out(text, None, WAIT, c[-1][0])
+                return wait(text, c)
             vals = [z for z in vals if not v.get('since') or z[0] >= v['since']]
             if not vals:
                 return out(text, False, f"{_md(v['since'])}부터 셈 — 아직 시작 전", c[-1][0])
@@ -386,7 +401,7 @@ def one(v, x, F, floor=None):
                 return out(text, None, why)
             vals = fresh(k, [(c[i][0], (c[i][1] / max(z for _, z in c[i - 251:i + 1]) - 1) * 100) for i in range(len(c) - n, len(c))])
             if not vals:
-                return out(text, None, WAIT, c[-1][0])
+                return wait(text, c)
             ok, now = _streak(vals, '<=', -abs(float(v['pct'])), n, lambda z: f'{z:+.1f}%')
             return out(text, ok, now, c[-1][0])
         if ty == 'roll_high':
@@ -398,7 +413,7 @@ def one(v, x, F, floor=None):
             hi = max(z for _, z in c[-w - n:-n])   # n일 연속이면 넘기 시작한 날 전까지의 최고
             vals = fresh(k, c[-n:])
             if not vals:
-                return out(text, None, WAIT, c[-1][0])
+                return wait(text, c)
             ok, now = _streak(vals, '>', hi, n, lambda z: f'{z:g}')
             return out(text, ok, f'{now} (최고 {hi:g})', c[-1][0])
         if ty in ('rev', 'eps'):
@@ -429,6 +444,8 @@ def one(v, x, F, floor=None):
             got = F['ind'].get(s)
             if not got or got[1] is None or not ind_fresh(s, got[0], F['t']):
                 return out(text, None, '자료가 없거나 오래됨', got and got[0])
+            if relf and s != 'margin_dd' and close_ts('us', dt.date.fromisoformat(str(got[0])[:10])) <= relf:
+                return out(text, None, '발표 뒤 값 — 첫 종가를 기다림', got[0])   # 발표를 함께 약속했으면 발표 뒤에 끝난 날의 지표만(이익 추정은 거시 발표와 무관해 그대로)
             return out(text, OPS[v['op']](got[1], lim), f'{got[1]:g}', got[0])
         if ty == 'released':
             text = f"{v['series']} {v['period'][:7]}월분 발표됨"
@@ -464,7 +481,7 @@ def one(v, x, F, floor=None):
                 if why:
                     return out(text, None, why)
                 if not fresh(s, c[-1:]):
-                    return out(text, None, WAIT)
+                    return wait(text, c)
                 val[s] = r['qty'] * c[-1][1]
             w = sum(z for s, z in val.items() if norm(s) == norm(k)) / sum(val.values()) * 100
             return out(text, OPS[v['op']](w, lim), f'{w:.1f}%')
@@ -548,7 +565,7 @@ def newer_than(x, y):
     da, db = made_of(x) or '', made_of(y) or ''
     if da != db:
         return db > da
-    return None if (x.get('judgment') or x.get('confirmed_by')) != (y.get('judgment') or y.get('confirmed_by')) and (a or b) else False
+    return None if (x.get('judgment') or x.get('confirmed_by')) != (y.get('judgment') or y.get('confirmed_by')) else False
 
 
 def always(x, F, trs, stale_acc):

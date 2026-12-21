@@ -414,6 +414,42 @@ def third_review():
     late['t'] = at('2026-12-22T15:00')
     watch(w, late)
     ok([p for r, _, fs in os.walk(w[2]) for p in fs if '트리거자료빔' in p], '확인 필요로 있던 장도 종가 수집이 고장 나면 알림')
+    # ── 네온 세 번째
+    r1 = {'fred:PCEPILFE': {'2026-11-01': at('2026-12-23T22:40')}}
+    fg = {**FIRST, 'target': 'fg', 'verify': [FIRST['verify'][1], {'type': 'ind', 'series': 'fg', 'op': '<', 'value': 20}]}
+    g = F('2026-12-23T22:45', rel=r1); g['ind']['fg'] = ('2026-12-22', 18.0)
+    ok(CC.one(fg['verify'][1], fg, g)['ok'] is None, '발표를 함께 약속하면 발표 전 지표는 안 셈')
+    g['t'] = at('2026-12-24T07:00'); g['ind']['fg'] = ('2026-12-23', 18.0)
+    ok(CC.one(fg['verify'][1], fg, g)['ok'] is True, '발표 뒤에 끝난 날의 지표는 셈')
+    ok(CC.newer_than({'id': 'a', 'made': '2026-12-22', 'judgment': 'j1'}, {'id': 'b', 'made': '2026-12-22', 'judgment': 'j2'}) is None, '같은 날 시각 없는 다른 판단은 앞뒤를 모름')
+    g = F('2026-12-24T16:30'); g['market']['069500'] = 'kr'; g['bars']['069500'] = [(d, 100.0, None) for d in ('2026-12-22', '2026-12-23', '2026-12-24')]
+    ok(CC.one({'type': 'close', 'ticker': '069500', 'op': '>', 'value': 1}, {**HALF, 'until': '2026-12-23'}, g)['ok'] is False, '기한 뒤 종가만 남으면 기다리지 않음')
+    # 보낸 기록이 깨지면 멈춤 · 기록이 정리돼도 봤음은 지킴
+    w = world([HALF], f)
+    watch(w, f)
+    push(w, f)
+    sp = os.path.join(w[0], 'wealth', 'turn', 'push_state.json')
+    open(sp, 'w').write('{깨짐')
+    ok(push(w, f, mins=5) == '' and open(sp).read() == '{깨짐' and any('보낸기록깨짐' in p for _, _, fs in os.walk(w[2]) for p in fs), '보낸 기록이 깨지면 다시 보내지 않고 알림')
+    for seen_ in (True, False):
+        w = world(pair, f)
+        watch(w, f)
+        push(w, f)
+        gid = TW.load_triggers(w[0])[1][0]['fire_id']
+        if seen_:
+            ack(w, gid)
+        edit(w, lambda T: T.pop(0))
+        json.dump({'sent': {}}, open(os.path.join(w[0], 'wealth', 'turn', 'push_state.json'), 'w'))
+        g = copy.deepcopy(f); g['t'] = at('2026-12-23T08:00' if seen_ else '2026-12-26T00:30')
+        watch(w, g)
+        ok(TW.load_triggers(w[0])[1][0].get('fire_id') == gid, '이미 나간 묶음은 기록이 지워져도 다시 안 울림')
+    # 할 일을 고쳐 새로 울리면 옛 울림의 '사고팔지 마세요'는 안 감
+    w = world([HALF], f)
+    watch(w, f)
+    edit(w, lambda T: T[0].update(say={'hit': 'BBB 두 주만 줄이자'}))
+    watch(w, f)
+    s1 = push(w, f)
+    ok('두 주만' in s1 and '사고팔지' not in s1, '새 할 일과 옛 보류 글이 함께 안 감')
     x = {'id': 'a', 'fired_at': '2026-12-26T10:30+09:00', 'fired_ts': '2026-12-26T10:30:50+09:00'}
     ok(not PU.B.acked(x, {'a': '2026-12-26T10:30:05+09:00'}) and PU.B.acked(x, {'a': '2026-12-26T10:31:00+09:00'}), '같은 분에 누른 지난 봤음은 새 울림을 안 막음')
 
