@@ -9229,6 +9229,7 @@
     }
    ],
    "cmd": [
+    "f=$(ls -d core/seokonomy/hold/20*/seokonomy.json 2>/dev/null | tail -1); if [ -n \"$f\" ] && grep -q '\\[@' \"$f\"; then echo 'seokonomy-refs 대신: 꼬리표가 남아 잠금 전에 번호·잠금'; python3 core/seokonomy/tools/refs_auto.py --hold --global-rclone && node core/seokonomy/tools/refs_lock.mjs \"$f\" || echo 'refs 대신 실패 — 잠금은 그대로'; fi",
     "LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --lock --weekly",
     "python3 core/tools/publish.py ask seokonomy || true"
    ],
@@ -15899,7 +15900,7 @@
   {
    "name": "seokonomy-earn-drift",
    "lane": "signal",
-   "priority": 7,
+   "priority": 9,
    "repo": "hangseokemail-spec.github.io",
    "cron": [
     "50 4 * * 0"
@@ -16010,7 +16011,7 @@
    "name": "seokonomy-refs",
    "lane": "paper",
    "repo": "hangseokemail-spec.github.io",
-   "priority": 5,
+   "priority": 9,
    "cron": [
     "44 6 * * 0"
    ],
