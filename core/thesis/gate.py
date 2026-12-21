@@ -548,6 +548,12 @@ def selftest():
         ra, rb = _sim_series(rnd, days, 'px'), _sim_series(rnd, days, 'rate')
         fails += test_pair(ra, rb, False, True, n_surr=100, cache=True)['verdict'] != '통과'
     assert fails >= 16, fails
+    # 12/21 B-06 — 대리 분포 캐시는 대리 수·표본 틀이 다르면 다시 뽑음(전에는 앞 쌍의 분포를 그대로 씀)
+    rc1, rc2 = _sim_series(random.Random(5), days, 'px'), _sim_series(random.Random(6), days, 'px')
+    assert [test_pair(rc1, rc2, False, False, n_surr=k, cache=True)['n_surr'] for k in (20, 40)] == [20, 40]
+    n0 = len(_NULL)
+    test_pair(rc1, rc2, False, False, n_surr=40, cache=True)
+    assert len(_NULL) == n0                                                                 # 같은 틀이면 다시 씀
     # φ>0.9 수준값은 수준 변환을 쓰지 않음
     lv = _sim_series(random.Random(3), days, 'rate')
     m = Model([v for _, v in lv], True)

@@ -126,13 +126,13 @@ def _keep_broken(p, bad):
                     pass
     except OSError:
         pass
-    new = [x for x in bad if (os.path.basename(p), x[:2000]) not in seen]
+    new = [x for x in bad if (os.path.basename(p), x) not in seen]
     if not new:
         return
     at = now_kst().strftime('%Y-%m-%d %H:%M')
     with open(bp, 'a', encoding='utf-8') as f:
         for x in new:
-            f.write(json.dumps({'at': at, 'file': os.path.basename(p), 'raw': x[:2000]}, ensure_ascii=False) + '\n')
+            f.write(json.dumps({'at': at, 'file': os.path.basename(p), 'raw': x}, ensure_ascii=False) + '\n')
     print(f'경고: {os.path.basename(p)} 깨진 줄 {len(new)}개 → broken.jsonl로 옮김', file=sys.stderr)
 
 
@@ -2072,6 +2072,26 @@ def selftest():
         L._RC.clear()
         miss_review(dd2[-1])
         assert json.load(open(P['miss_review']))['items'][f'{dd[-2]}|px:QQQ|fast']['meaningful'] is False
+        # 12/21 B-02 — 보유(가려 적음)는 다시 돌려도 같은 사건을 또 적지 않음(지어낸 종목)
+        hf = os.path.join(tmp, 'h.txt')
+        open(hf, 'w', encoding='utf-8').write('HH\n')
+        L._FIX['px:HH'] = list(zip(dd, spy))
+        L._RC.clear()
+        oldH, os.environ['SEOKS_HOLD_SYMS'] = os.environ.get('SEOKS_HOLD_SYMS'), hf
+        try:
+            h1, h2 = misses(dd[-1]), misses(dd[-1])
+        finally:
+            if oldH is None:
+                os.environ.pop('SEOKS_HOLD_SYMS')
+            else:
+                os.environ['SEOKS_HOLD_SYMS'] = oldH
+        assert 'hold' in {m['target'] for m in h1} and 'px:HH' not in {m['target'] for m in h1} and h2 == [], (h1, h2)
+        # 12/21 B-03 — 축이 둘인 대상(SMH = ai·semi)은 어느 축의 흔적이든 닿은 것으로 봄
+        keepB = load_short()
+        for nm in ('px:NVDA', 'px:MU'):
+            _wjl(P['short'], [{'a': nm, 'b': 'px:QX', 'key': f'{nm}~px:QX', 'born': '2025-01-01', 's': 1.0}])
+            assert _covered('px:SMH', '2025-02-01', '+')[1], nm
+        _wjl(P['short'], keepB)
         # 느린 사건: 고점 대비 −15% 첫날
         rows = [(f'd{i:04d}', 100.0) for i in range(300)] + [('d0300', 84.0)]
         assert 'dd15' in _slow_events(rows, 300)
@@ -2137,6 +2157,10 @@ def selftest():
         open(pj, 'w', encoding='utf-8').write('{"a": 1}\n{깨짐\n{"a": 2}\n')
         assert _jl(pj) == [{'a': 1}, {'a': 2}] and _jl(pj) == [{'a': 1}, {'a': 2}]
         assert [r['raw'] for r in _jl(os.path.join(tmp, 'broken.jsonl'))] == ['{깨짐']
+        long_bad = '{"key": "' + '가' * 3000          # 12/21 점검 4차: 2,000자 넘는 깨진 줄도 통째로 옮김(전에는 뒤가 잘려 그만큼 유실)
+        open(pj, 'a', encoding='utf-8').write(long_bad + '\n')
+        _jl(pj), _jl(pj)
+        assert [r['raw'] for r in _jl(os.path.join(tmp, 'broken.jsonl'))] == ['{깨짐', long_bad]
         _wj(os.path.join(tmp, 'y.json'), {'k': 1})
         assert json.load(open(os.path.join(tmp, 'y.json'))) == {'k': 1} and not [f for f in os.listdir(tmp) if '.tmp' in f]
         print('memory.py selftest 통과')
