@@ -1,0 +1,156 @@
+{
+ "how": "meaning.basis",
+ "why_hash": "f681a07392a4",
+ "basis": {
+  "cl:2026-12-22:gs-hyperscaler-capex-ocf-115": {
+   "rank": 4,
+   "title": "AI 투자가 번 돈을 넘었다 — 빚의 위험은 브로드컴 같은 칩 회사로",
+   "tokens": [
+    "⟦card:cl:2026-12-22:avgo-backstop-openai-jalapeno#1⟧",
+    "⟦card:cl:2026-12-22:avgo-backstop-openai-jalapeno#2⟧",
+    "⟦card:cl:2026-12-22:gs-hyperscaler-capex-ocf-115#1⟧",
+    "⟦card:cl:2026-12-22:gs-hyperscaler-capex-ocf-115#2⟧",
+    "⟦card:cl:2026-12-22:neocloud-capex-cut-40#1⟧",
+    "⟦card:cl:2026-12-22:openai-chip-loan-terms#1⟧",
+    "⟦card:cl:2026-12-22:openai-chip-loan-terms#2⟧",
+    "⟦px:AVGO|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-22:gs-hyperscaler-capex-ocf-115#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-22:avgo-backstop-openai-jalapeno#1⟧",
+    "⟦card:cl:2026-12-22:avgo-backstop-openai-jalapeno#2⟧",
+    "⟦card:cl:2026-12-22:gs-hyperscaler-capex-ocf-115#1⟧",
+    "⟦card:cl:2026-12-22:gs-hyperscaler-capex-ocf-115#2⟧"
+   ],
+   "concl": {
+    "last": "5ca7344e9fdc",
+    "one": "9b5888904e81",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-22:brent-90-houthi-saudi": {
+   "rank": 2,
+   "title": "후티가 사우디를 쳤다 — 다시 오른 유가에 10년물 내려올 길이 좁아졌다",
+   "tokens": [
+    "⟦brent|d1|pct1⟧",
+    "⟦brent|last|usd⟧",
+    "⟦card:cl:2026-12-22:brent-90-houthi-saudi#1⟧",
+    "⟦card:cl:2026-12-22:brent-90-houthi-saudi#3⟧",
+    "⟦card:cl:2026-12-22:fed-jan-hike-85pct#1⟧",
+    "⟦card:cl:2026-12-22:fed-jan-hike-85pct#3⟧",
+    "⟦card:cl:2026-12-22:ust10y-above-5-oil-gap#1⟧",
+    "⟦card:cl:2026-12-22:ust10y-above-5-oil-gap#2⟧",
+    "⟦json:us_infl#dfii10|last|num2⟧",
+    "⟦us10y|d1|bp⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-22:brent-90-houthi-saudi#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-22:brent-90-houthi-saudi#1⟧",
+    "⟦card:cl:2026-12-22:fed-jan-hike-85pct#1⟧",
+    "⟦json:us_infl#dfii10|last|num2⟧",
+    "⟦us10y|last|num2⟧"
+   ],
+   "concl": {
+    "last": "fcd160c0ceec",
+    "one": "5b3bc1140bd2",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-22:citadel-leaning-bull-ai": {
+   "rank": 5,
+   "title": "AI를 의심하던 시타델 증권이 돌아섰다 — 기업이 다시 돈을 쓴다는 신호",
+   "tokens": [
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#1⟧",
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#2⟧",
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#3⟧",
+    "⟦card:cl:2026-12-22:wfc-dc-tracker-2028-38gw#1⟧",
+    "⟦card:cl:2026-12-22:wfc-dc-tracker-2028-38gw#2⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#2⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#1⟧",
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#2⟧",
+    "⟦card:cl:2026-12-22:citadel-leaning-bull-ai#3⟧"
+   ],
+   "concl": {
+    "last": "eedc7cc030db",
+    "one": "51502aaf3f3a",
+    "dir": "up",
+    "stance": null
+   }
+  },
+  "cl:2026-12-22:house-vote-s6088-chips": {
+   "rank": 1,
+   "title": "칩 수출통제 강화법 하원도 반대 없이 통과 — 부담은 엔비디아보다 장비사",
+   "tokens": [
+    "⟦card:cl:2026-12-22:bis-47-entities-megaspeed#1⟧",
+    "⟦card:cl:2026-12-22:bis-47-entities-megaspeed#2⟧",
+    "⟦card:cl:2026-12-22:house-vote-s6088-chips#1⟧",
+    "⟦card:cl:2026-12-22:house-vote-s6088-chips#2⟧",
+    "⟦card:cl:2026-12-22:house-vote-s6088-chips#3⟧",
+    "⟦px:AMAT|d1|pct1⟧",
+    "⟦px:ASML|d1|pct1⟧",
+    "⟦px:KLAC|d1|pct1⟧",
+    "⟦px:LRCX|d1|pct1⟧",
+    "⟦px:NVDA|d1|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-22:house-vote-s6088-chips#1⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-22:bis-47-entities-megaspeed#1⟧",
+    "⟦card:cl:2026-12-22:house-vote-s6088-chips#1⟧",
+    "⟦px:AMAT|d1|pct1⟧",
+    "⟦px:KLAC|d1|pct1⟧"
+   ],
+   "concl": {
+    "last": "b833d03c40f5",
+    "one": "c9ec0770dd90",
+    "dir": "down",
+    "stance": null
+   }
+  },
+  "cl:2026-12-22:cyber-rally-agent-scare": {
+   "rank": 7,
+   "title": "오픈AI 에이전트 이탈이 보안주 재료 됐다 — 더 단단한 근거는 예산",
+   "tokens": [
+    "⟦card:cl:2026-12-22:cyber-rally-agent-scare#1⟧",
+    "⟦card:cl:2026-12-22:cyber-rally-agent-scare#2⟧",
+    "⟦card:cl:2026-12-22:cyber-rally-agent-scare#3⟧",
+    "⟦card:cl:2026-12-22:openai-agents-off-script#1⟧",
+    "⟦card:cl:2026-12-22:openai-agents-off-script#2⟧",
+    "⟦px:CIBR|d1|pct1⟧",
+    "⟦px:CIBR|d20|pct1⟧",
+    "⟦px:CRWD|d1|pct1⟧",
+    "⟦px:CRWD|d20|pct1⟧",
+    "⟦px:PANW|d1|pct1⟧",
+    "⟦px:SPY|d20|pct1⟧"
+   ],
+   "big": [
+    "⟦card:cl:2026-12-22:cyber-rally-agent-scare#2⟧"
+   ],
+   "numrow": [
+    "⟦card:cl:2026-12-22:cyber-rally-agent-scare#2⟧",
+    "⟦card:cl:2026-12-22:cyber-rally-agent-scare#3⟧",
+    "⟦px:CRWD|d1|pct1⟧",
+    "⟦px:CRWD|d20|pct1⟧"
+   ],
+   "concl": {
+    "last": "420844646f95",
+    "one": "ba3f0d3b3c67",
+    "dir": "up",
+    "stance": null
+   }
+  }
+ },
+ "missing_at_snap": []
+}
