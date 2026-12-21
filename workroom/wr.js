@@ -142,6 +142,7 @@ const SIT_B = { type: [0, 1], talk: [2, 3], idle: [4], think: [4], read: [4], ch
 const SIT_F = { talk: [8, 9], teach: [8, 9], joy: [8, 9], sing: [8, 9], idle: [11], cocoa: [11], think: [10], check: [10], read: [10], type: [8, 10], draw: [10], grade: [10], film: [10], sleep: [10] };
 const SIT_P = { type: [8], talk: [9, 10], teach: [9, 10], joy: [9, 10], sing: [9, 10], idle: [10], cocoa: [10], think: [10], read: [10], sleep: [10], check: [11], draw: [11], grade: [11], film: [10] };   // -d 8 타자 9 말하기 10 가만히 11 쓰기(오른쪽 보기)
 const SEAT_LIFT = { P: -6, PR: -6 };   // 자리 방향별 앉은 그림 높이 맞춤(지도 px) — 원화에서 잰 앉는 면(리서치·회의실 옆 의자: 자리 점보다 5~7px 위)
+const SIT_EMO = { dance: 'joy', wave: 'joy', nod: 'think', idle: 'idle' };
 const SIT_FPS = { type: 3, talk: 2.5, teach: 2.5, sing: 2.5, joy: 3, type_f: 1 };
 const PULL = { B: [0, 13], BR: [0, 13], F: [0, -11], FR: [-12, -4], P: [-13, 0], PR: [13, 0] };   // 의자를 빼는 쪽(탁자 반대쪽)으로 한 걸음
 // 12/19 석스님 "발이 움직여야지 — 부족한 그림은 힉스필드로": 여섯째 아틀라스 img/ch/<캐릭터>-d.webp
@@ -381,6 +382,8 @@ function tickChar(c, dt) {
   if (c.ringT > 0) { c.ringT -= dt; draw(c); return; }   // 전화 받는 중 — 울림이 끝나면 일어나 정해진 길로
   if (c.mailT > 0) { c.mailT -= dt; c.pose = 'idle'; const p = myPaper(c); if (!p || p.st === 'desk' || c.mailT <= 0) { c.mailT = 0; c.holdT = 1.6; } draw(c); return; }   // 배달원이 분류 책상에 놓기 전에는 받지 않음(내 종이가 아직 오는 중이면 기다림)
   if (c.holdT > 0) { c.holdT -= dt; c.pose = c.holdT > .6 ? 'take' : 'nod'; if (c.holdT < 1.1) { const p = myPaper(c); if (p && p.st === 'desk') { p.st = 'hand'; } } if (c.holdT <= 0 && c.after) { const a = c.after; c.after = null; c.pose = 'papers'; go(c, a); } draw(c); return; }   // 책상 위 종이 중 내 것만 집음
+  if (c.emoWait > 0 && !c.path.length && !(c.sitT > 0) && (c.emoWait -= dt) <= 0) emote(c, 'cheer');
+  if (c.emoT > 0) { c.emoT -= dt; const E = EMO[c.emo]; if (!c.path.length && !(c.sitT > 0) && E) { c.pose = E.then && c.emoT < 0.9 ? E.then : E.pose; if (c.emoT <= 0) c.pose = c.dest?.pose || 'idle'; else if (seated(c)) c.pose = SIT_EMO[c.pose] || c.pose; draw(c); return; } }
   if (c.sitT > 0) { c.sitT -= dt; if (c.standing && c.sitT <= 0) { const P = c.pull || PULL[c.face] || [0, 0]; c.pull = null; c.x += P[0]; c.y += P[1]; c.standing = false; c.face = null; } draw(c); return; }   // 앉는 중·일어나는 중
   if (c.retryT > 0) { if ((c.retryT -= dt) <= 0) { const n = c.pending || c.dest; c.pending = null; go(c, n); } draw(c); return; }   // 길을 못 찾으면 그 자리에서 기다렸다 다시(직선으로 뛰지 않음)
   if (!c.path.length && c.room && c.pose !== 'idle' && WORK_MIX[c.pose] && !seated(c) && c.st.state === 'work') {   // 일하는 중 짝 동작 섞기
@@ -408,6 +411,7 @@ function arrive(c) {
   if (d.pickup && !c.pending) { c.after = d.after; const p = myPaper(c); if (p && p.st !== 'desk') { c.mailT = 75; c.pose = 'idle'; return; } c.holdT = 1.6; c.pose = 'papers'; return; }   // 분류 책상에서 내 종이 편지 받기
   if (d.room && !c.pending) paperPutDown(c);
   if (seated(c)) { c.sitT = 0.45; c.standing = false; }   // 의자를 빼고 앉음
+  if (c.cheer && !c.pending) { c.cheer = false; c.emoWait = 0.6; }   // 앉고 나서 화이팅
   if (c.pending) { const p = c.pending; c.pending = null; go(c, p); }
 }
 function bye(c) {   // 문턱(또는 본체 곁)에 닿은 뒤에만 스르륵 사라짐 — 벽·문 한가운데서 지우지 않음
@@ -510,7 +514,43 @@ function fx(c, prev, st, room) {
     c.carry = 'papers';
   }
   if (doneW && c.room && RM[c.room] && st.state !== 'off') burst(...roomMid(c.room), 14);
+  if (startW && prev.state === 'wait') emote(c, 'phew'); else if (startW) c.cheer = true;   // 화이팅은 자리에 앉은 뒤
+  if (st.state === 'wait' && prev.state && prev.state !== 'wait') emote(c, 'stuck');
+  if (doneW && st.state !== 'off') { const t = performance.now() / 1000; c.dones = (c.dones || []).filter(x => t - x < 7200).concat(t); emote(c, c.dones.length >= 3 ? 'party' : 'proud'); }
   if (doneW) { c.carry = null; for (const p of PAPERS) if (p.owner === c && p.st === 'work') paperFile(p); }
+}
+/* 12/21 석스님 "일처리 잘하면 뿌듯 … 화이팅 … 승인 받으면 좋아하기도, 시무룩 … 살아있는 캐릭터" — 감정 한 토막(2~3초).
+   걷는 중엔 머리 위 표정만, 멈춰 있거나 앉아 있으면 동작까지. 한 화면에 동시에 둘까지·한 친구 90초에 한 번(승인 반응은 늘). */
+const EMO = {
+  proud: { pose: 'joy', s: 2.4, ic: '✨', why: '일을 잘 끝냄' },
+  party: { pose: 'dance', s: 2.8, ic: '🎉', why: '연달아 끝냄' },
+  cheer: { pose: 'wave', s: 1.8, ic: '💪', why: '일 시작 — 화이팅' },
+  stuck: { pose: 'think', s: 2.2, ic: '💦', why: '막힘' },
+  phew:  { pose: 'nod', s: 1.8, ic: '😮‍💨', why: '막힘 풀림' },
+  yay:   { pose: 'joy', s: 3.2, ic: '🥰', why: '승인 받음', hi: 1 },
+  sulk:  { pose: 'idle', s: 3.0, ic: '🥺', why: '다른 안으로 결정', hi: 1, then: 'nod' },
+};
+function emote(c, kind, force) {
+  const E = EMO[kind]; if (!E || !c || c.el.hidden || c.m.id === 'courier') return;
+  const now = performance.now() / 1000;
+  if (!E.hi && !force) {
+    if (now - (c.emoAt || -999) < 90) return;
+    if (Object.values(chars).filter(o => o.emoT > 0).length >= 2) return;
+  }
+  c.emo = kind; c.emoT = E.s; c.emoAt = now;
+  c.el.querySelector('.emo')?.remove();
+  const e = el('div', 'emo e-' + kind, null, E.ic); e.dataset.textfit = 'off'; e.title = E.why;
+  c.el.append(e); c.el.classList.add('emo-' + kind);
+  setTimeout(() => { e.remove(); c.el.classList.remove('emo-' + kind); }, E.s * 1000);
+  if (kind === 'yay' || kind === 'party') setTimeout(() => { if (!c.el.hidden) burst(c.x, c.y - SZ * .6, kind === 'yay' ? 10 : 8); }, 250);
+}
+/* 승인실 답 → 물은 친구 반응: 추천안을 고르면 기쁨, 다른 안이면 잠깐 시무룩했다가 끄덕(받아들임) */
+const EMO_ASK = new Set();
+function askEmote(a, k) {
+  if (!a || EMO_ASK.has(a.id)) return; EMO_ASK.add(a.id);
+  const c = chars[a.who]; if (!c) return;
+  const rec = (a.options || []).find(o => o.rec);
+  emote(c, !k || !rec || rec.k === k ? 'yay' : 'sulk', true);
 }
 /* 일 넘김 = 대장 전화(12/20 — 옛 빛 점선 handLine은 뺌). 누가 시킨 일인지 asker로 찾고, 대장(roster leader)이 시켰을 때만 전화 */
 const GIVER = [[/클로드\s*A|계정\s*A|전략실|A\s*듀엣|대장/, 'ca'], [/클로드\s*B|계정\s*B|B\s*실행기|B\s*듀엣/, 'cb'], [/아스트라|GPT/i, 'astra'], [/네온|제미나이|gemini/i, 'gem'], [/그록/, 'grok'], [/뮤즈/, 'muse'], [/피클|pickle/i, 'pickle'], [/\bdot\b|닷/i, 'dot'], [/vooy|부이/i, 'vooy'], [/버드|\bbird\b/i, 'bird']];
@@ -1191,6 +1231,11 @@ function applyData(d, instant) {
   const evs = d.events || [], key = e => e.at + e.who + e.text;
   if (seenEv && !instant) evs.filter(e => !seenEv.has(key(e))).slice(0, 3).forEach(e => { const c = chars[e.who]; if (c) { c.bub.textContent = e.text; c.say = 6; } });
   seenEv = new Set(evs.map(key));
+  for (const a of Array.isArray(d.asks) ? d.asks : []) {   // 다른 기기·텔레그램에서 고른 승인도 물은 친구가 반응(방금 2분 안 답만, 처음 열 때는 표시만)
+    if (a?.state !== 'answered' || EMO_ASK.has(a.id)) continue;
+    if (instant || !a.answered_at || Date.now() - new Date(a.answered_at) > 120000) { EMO_ASK.add(a.id); continue; }
+    askEmote(a, a.choice);
+  }
   for (const j of d.join || []) addMember(j, false);
   for (const id in ACC) { const M = d.members?.[id]; noteModel(id, M?.model); for (const a of M?.also || []) noteModel(id, a.model); }
   const S = {};
@@ -1337,6 +1382,7 @@ async function sendAsk(k) {
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
     }
     ANSWERED.add(a.id); $('#askm').hidden = true; ASKNOW = null;
+    askEmote(a, k);
     const o = (a.options || []).find(x => x.k === k);
     toast(o ? `${k}. ${o.t} — 골랐어요. ${NM(a.who)}에게 전했어요` : '적은 말을 전했어요');
     if (data) syncClones(false); renderCards();
@@ -1474,7 +1520,7 @@ async function start() {
   $('#app').hidden = false;
   deepAsk();
   await loadHouse(); buildMap(); courierInit();
-  if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; }, SSET, sitExtra };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
+  if (LOCAL) window.WRT = { get board() { return BOARD; }, sky: () => NOWX, loadSky, chars, HE, LAMP, seatUse, RM, apply, courierBring, toF, toS, get courier() { return courier; }, PAPERS, FILED, get occ() { return OCC; }, get pool() { return POOL; }, SSET, sitExtra, emote };   // 검수(check.js)용 — 내 컴퓨터에서 열 때만
   try { const r = await getJSON('roster.json'); spares = r.spares || []; r.members.forEach(m => { roster.push(m); makeChar(m); }); } catch (e) { toast('명부를 못 읽었어요'); }
   for (const j of savedJoins()) addMember(j, false);
   fit(); paintSky(); new ResizeObserver(fit).observe($('#mapbox'));

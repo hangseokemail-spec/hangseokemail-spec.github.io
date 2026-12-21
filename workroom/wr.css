@@ -549,3 +549,16 @@ button,input,select{font:inherit;color:inherit}
 .asksend{font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;border:0;background:#3a2f28;color:#fff;cursor:pointer}
 .askmsg{font-size:13px;color:#b5644a}
 .ch.asking .tag::before{content:'📋 '}
+
+/* 12/21 감정 한 토막 — 머리 위 표정(글자는 빛 영향 없이) */
+.ch .emo{position:absolute;left:50%;top:-30px;font-size:19px;line-height:1;pointer-events:none;z-index:5002;filter:drop-shadow(0 2px 2px #0004);transform:translateX(-50%);animation:wrEmo .45s cubic-bezier(.3,1.6,.5,1) both}
+.ch .emo.e-proud,.ch .emo.e-party{animation:wrEmo .45s cubic-bezier(.3,1.6,.5,1) both,wrEmoBob .6s .45s ease-in-out infinite alternate}
+.ch .emo.e-stuck{animation:wrEmo .4s ease-out both,wrEmoDrip 1.1s .4s ease-in infinite}
+.ch .emo.e-sulk{top:-24px;font-size:16px;animation:wrEmo .5s ease-out both}
+.ch .emo.e-yay{font-size:21px;animation:wrEmo .45s cubic-bezier(.3,1.6,.5,1) both,wrEmoBob .35s .45s ease-in-out infinite alternate}
+.ch.emo-sulk .sp{filter:saturate(.55) brightness(.93);transition:filter .4s}
+.ch.emo-yay .sp,.ch.emo-proud .sp{filter:brightness(1.08) drop-shadow(0 0 6px #ffe08aaa)}
+@keyframes wrEmo{from{opacity:0;transform:translate(-50%,8px) scale(.4)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes wrEmoBob{from{margin-top:0}to{margin-top:-5px}}
+@keyframes wrEmoDrip{0%{margin-top:0;opacity:1}80%{margin-top:6px;opacity:.6}100%{margin-top:0;opacity:1}}
+@media (prefers-reduced-motion:reduce){.ch .emo{animation:none}}
