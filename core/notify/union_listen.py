@@ -112,7 +112,7 @@ async def fetch(a, st, chat_id, limit=40):
         me = await client.get_me()
         peer = None
         pe = st.get('peer') or {}
-        if pe.get('kind') == 'channel' and str(pe.get('chat_id')) == str(chat_id):
+        if pe.get('kind') == 'channel' and str(pe.get('chat_id')) == str(chat_id) and str(chat_id).startswith('-100'):
             peer = InputPeerChannel(int(pe['id']), int(pe['hash']))
         elif pe.get('kind') == 'user' and str(pe.get('chat_id')) == str(chat_id):
             peer = InputPeerUser(int(pe['id']), int(pe['hash']))
