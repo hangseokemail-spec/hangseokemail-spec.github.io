@@ -238,7 +238,8 @@ def c_anthropic(v):
     if c2 == 400 and ('credit balance' in low or 'billing' in low):
         return 'bad', '잔액 부족(400 credit)'
     if c2 == 400 and 'usage limit' in low:
-        return 'bad', '사용 한도 도달(400 limit)'
+        # 키는 살아 있고 콘솔 월 상한(석스님이 정한 값)만 찬 것 — 거부가 아님. 공용 통로가 B로 넘기고 다음 달 1일 풀림(12/22)
+        return 'ok', '이번 달 사용 한도 도달 — B 키가 받음(다음 달 풀림)'
     if c2 in (401, 403):
         return 'bad', f'보내기 거부({c2}) {typ}'.strip()
     return 'ok', None
