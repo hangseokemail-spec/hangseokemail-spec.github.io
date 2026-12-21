@@ -1,0 +1,75 @@
+{
+ "schema": "pb.signal/1",
+ "engine": "macro",
+ "engine_version": "example-0",
+ "status": "ok",
+ "subject": {
+  "type": "market",
+  "ticker": "^GSPC",
+  "name": "미국 주식시장"
+ },
+ "computed_at": "2030-01-08T07:00:00+09:00",
+ "data_as_of": "2030-01-08T06:00:00+09:00",
+ "valid_until": "2030-01-09T06:00:00+09:00",
+ "verdict": {
+  "entry": "wait",
+  "holder": "hold",
+  "label": "데드캣 반등 의심",
+  "line": "급락 뒤 반등이지만 오르는 종목이 적어 아직 추세 전환으로 볼 수 없습니다."
+ },
+ "confidence": {
+  "p": 0.58,
+  "kind": "backtest",
+  "basis": "지어낸 예시: 2010~2024년 표본 밖 구간",
+  "n": 41,
+  "base_rate": 0.47
+ },
+ "horizon_days": [
+  20,
+  60
+ ],
+ "triggers": [
+  {
+   "id": "m1",
+   "effect": "entry_buy",
+   "metric": "breadth:sp500_above_ma50",
+   "op": ">",
+   "value": 50,
+   "basis": "close",
+   "days": 3,
+   "expires": "2030-01-31",
+   "text": "50일선 위 종목이 사흘 연속 절반을 넘으면 추세 전환으로 봅니다."
+  }
+ ],
+ "next_checks": [
+  {
+   "date": "2030-01-15",
+   "what": "미국 소비자물가 발표"
+  }
+ ],
+ "evidence": [
+  {
+   "text": "S&P500 종목 가운데 50일선 위에 있는 비율이 33%입니다.",
+   "value": 33,
+   "unit": "%",
+   "source": "예시 자료",
+   "as_of": "2030-01-07"
+  }
+ ],
+ "counter": [
+  {
+   "text": "회사채 금리 차이는 좁혀지고 있어 신용 불안은 줄고 있습니다.",
+   "value": 3.7,
+   "unit": "%p",
+   "source": "예시 자료",
+   "as_of": "2030-01-07"
+  }
+ ],
+ "inputs": [
+  {
+   "name": "sp500_breadth",
+   "as_of": "2030-01-07",
+   "stale": false
+  }
+ ]
+}

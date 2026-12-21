@@ -1,0 +1,116 @@
+"""텔레그램에 보이는 글. 첫 줄만 읽어도 무엇을 할지 알 수 있어야 한다."""
+import datetime as dt
+from html import escape as esc
+
+import contract
+import council
+import policy
+
+KST = dt.timezone(dt.timedelta(hours=9))
+DOT = {'buy': '🟢', 'hold': '🟢', 'wait': '🟡', 'trim': '🟡', 'avoid': '🔴', 'sell': '🔴'}
+SAYS = {'entry': {'buy': '사도 됨', 'wait': '기다림', 'avoid': '사지 않음'}, 'holder': {'hold': '유지', 'trim': '일부 줄임', 'sell': '팔기'}}
+LEVEL = {'높음': '확신 높음', '보통': '확신 보통', '낮음': '확신 낮음', '없음': '판단 보류'}
+
+
+def day(d):
+    if isinstance(d, str):
+        d = dt.date.fromisoformat(d)
+    return f'{d.month}월 {d.day}일({"월화수목금토일"[d.weekday()]})'
+
+
+def headline(d, pick):
+    w = council.WORDS[d['kind']][pick]
+    if pick == 'wait' and d['recheck']:
+        return f'{day(d["recheck"])}까지 {w}'
+    return w
+
+
+def title(subject):
+    if subject['type'] == 'market':
+        return subject['name']
+    return subject['name'] if subject['name'] == subject['ticker'] else f'{subject["name"]} {subject["ticker"]}'
+
+
+def answer(subject, signals, d, c):
+    """한 질문(entry 또는 holder)에 대한 글."""
+    ask = '지금 새로 산다면' if d['kind'] == 'entry' else '이미 갖고 있다면'
+    L = [f'<b>{esc(title(subject))}</b> · {ask}', '', f'<b>{esc(headline(d, c["pick"]))}</b>', esc(c['line'])]
+    if c['why']:
+        L += ['', *[f'• {esc(x)}' for x in c['why']]]
+    shown = [t['text'] for t in d['conditions'] if t['text'] not in c['line']][:4]
+    if shown:
+        name = '모두 확인돼야 합니다' if len(d['shut']) > 1 else '답이 바뀌는 때'
+        L += ['', f'<b>{name}</b>', *[f'• {esc(x)}' for x in shown]]
+    if d['kind'] == 'entry' and c['pick'] == 'wait' and d['recheck']:
+        L += ['', f'그 전에 답이 바뀌면 먼저 알려 드리고, 늦어도 {day(d["recheck"])}에 다시 보겠습니다.']
+    if d['event_soon']:
+        L += ['', *[f'⚠️ {day(x["date"])} {esc(x["what"])}' for x in d['event_soon'][:2]]]
+    L.append('')
+    for k in d['used']:
+        r, s = d['engines'][k], signals.get(k)
+        if r['state'] == 'missing':
+            L.append(f'⚪️ {policy.NAME[k]}  {esc(r["reason"])}')
+        else:
+            v = s['verdict']
+            L.append(f'{DOT[v[d["kind"]]]} {policy.NAME[k]}  {SAYS[d["kind"]][v[d["kind"]]]} · {esc(v["label"])}' + (' (자료 늦음)' if r['state'] == 'old' else ''))
+    if c.get('doubt'):
+        L += ['', f'<i>틀릴 수 있는 까닭: {esc(c["doubt"])}</i>']
+    seen = [contract.parse_time(signals[k]['data_as_of']) for k in d['used'] if d['engines'][k]['state'] != 'missing']
+    foot = LEVEL[d['level']]
+    if seen:
+        t = min(seen).astimezone(KST)
+        foot += f' · 가장 오래된 자료 {day(t.date())} {t:%H:%M}'
+    return _fit(L + ['', foot])
+
+
+def _fit(lines, limit=3900):
+    """텔레그램 한 글의 상한(4,096자) 안으로. 줄 가운데를 자르지 않아 태그가 깨지지 않는다."""
+    out, n = [], 0
+    for x in lines:
+        n += len(x) + 1
+        if n > limit:
+            return '\n'.join([*out, '…'])
+        out.append(x)
+    return '\n'.join(out)
+
+
+def single(subject, engine, s, r, kinds):
+    """한 앱만 물었을 때의 글. 앱이 낸 근거, 반대 근거, 조건, 고유 항목을 모두 싣는다."""
+    head = f'<b>{esc(title(subject))}</b> · {policy.NAME[engine]}'
+    if r['state'] == 'missing':
+        return f'{head}\n\n<b>답을 미룹니다</b>\n{esc(r["reason"])}'
+    v, c, detail = s['verdict'], s['confidence'], s.get('detail') or {}
+    L = [head, '', f'<b>{esc(v["label"])}</b>', esc(v['line']), '']
+    for k in kinds:
+        ask = '새로 산다면' if k == 'entry' else '갖고 있다면'
+        L.append(f'{DOT[v[k]]} {ask}: {council.WORDS[k][v[k]]}')
+    if r['state'] == 'old':
+        L += ['', f'⚠️ {esc(r["reason"])}. 지금 행동의 근거로 쓰지 마세요.']
+    blocks = [('근거', [x['text'] for x in s['evidence']]), ('반대 근거', [x['text'] for x in s['counter']]),
+              ('답이 바뀌는 때', [t['text'] for t in s.get('triggers', [])] + [f'{day(x["date"])} {x["what"]}' for x in s.get('next_checks', [])])]
+    blocks += [(x['title'], x['lines']) for x in detail.get('sections', [])]
+    for name, lines in blocks:
+        if lines:
+            L += ['', f'<b>{esc(name)}</b>', *[f'• {esc(x)}' for x in lines]]
+    p = f'맞을 확률 {c["p"] * 100:.0f}%'
+    p += f' (과거 {c["n"]}번으로 잰 값, 아무 때나 했을 때 {c["base_rate"] * 100:.0f}%)' if c['kind'] == 'backtest' else ' (과거로 재지 않은 추정)'
+    t = contract.parse_time(s['data_as_of']).astimezone(KST)
+    L += ['', p, f'자료 {day(t.date())} {t:%H:%M} 기준']
+    if detail.get('url'):
+        L.append(f'<a href="{esc(detail["url"])}">자세히 보기</a>')
+    return _fit(L)
+
+
+def progress(subject, state):
+    """진행 중 글. state: {engine: None/True/False, 'council': bool}"""
+    mark = {None: '◌', True: '●', False: '×'}
+    L = [f'<b>{esc(title(subject))}</b> 보고 있습니다.', '']
+    L += [f'{mark[v]} {policy.NAME[k]}' for k, v in state.items() if k in policy.NAME]
+    if state.get('council'):
+        L.append('◌ 의견을 모으는 중')
+    return '\n'.join(L)
+
+
+HELP = ('종목이나 시장을 물어봐 주세요.\n\n'
+        '• 엔비디아 지금 사 말아?\n• TSLA 들고 있는데 팔까?\n• 지금 시장 들어가도 돼?\n• 엔비디아 차트만 봐줘\n• 애플 펀더멘털 어때?')
+UNKNOWN = '어느 종목인지 찾지 못했습니다. 종목 이름이나 티커로 다시 물어봐 주세요. 예: 엔비디아 사 말아?, $AI 살까?'

@@ -1,0 +1,14 @@
+{
+  "cwd": "..",
+  "engines": {"macro": null, "technical": null, "fundamental": null},
+  "engine_timeout": 60,
+  "seat_timeout": 150,
+  "chair_timeout": 90,
+  "daily_limit": 40,
+  "models": {
+    "astra": {"via": "codex", "model": "gpt-6.3-astra"},
+    "neon": {"via": "agy", "model": "gemini-4-neon-high"},
+    "chair": {"via": "claude", "tier": "judge", "bucket": "ask", "max_tokens": 6000},
+    "chair_top": {"via": "claude", "tier": "top", "bucket": "ask", "max_tokens": 8000}
+  }
+}
