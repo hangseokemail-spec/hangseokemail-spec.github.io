@@ -1,5 +1,5 @@
 {
- "at": "2026-12-13 09:13 KST",
+ "at": "2026-12-21 10:13 KST",
  "시각표": {
   "us_equity": {
    "설명": "미국 주식·ETF·주가지수 — 정규장 마감(종가 단일가)",
@@ -67,7 +67,10 @@
   }
  ],
  "표시 없음": [
+  "grok-close-digest",
   "earnings-collect",
+  "radar-call-chase",
+  "seokonomy-pool",
   "report-gpt-fetch"
  ]
 }
