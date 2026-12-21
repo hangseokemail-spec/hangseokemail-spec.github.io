@@ -243,8 +243,19 @@ def server_ctx(date):
         return [(x['date'], float(x['close'])) for x in (r.get(sym) or []) if x.get('close') is not None]
 
     def news(syms, since, until):
+        # 12/21 고침(brain-preempt 시간 초과 원인 — 5분 스택이 t_crowd·t_crowd_before → ledger.get_events에서 멈춤):
+        # 카드마다 사건 장부 날 파일 전부를 다시 읽고 JSON을 풀던 것 → 날 파일을 한 번만 읽어 보도 종류만 들고 있음. 거르는 조건·순서는 get_events와 같음.
         import ledger
-        return ledger.get_events(kinds=list(NEWS_KINDS), syms=syms, since=since, until=until)
+        want = set(syms or [])
+        out = []
+        for day, f in _news_days(ledger.root()):
+            if (since and day < since) or (until and day > until):
+                continue
+            for e in _news_file(f):
+                if want and not want & set(e.get('syms') or []):
+                    continue
+                out.append(e)
+        return sorted(out, key=lambda e: str(e['known_at']))
 
     def series(sid):
         import ledger
@@ -269,6 +280,36 @@ def server_ctx(date):
         return digest.get_cards(since=d0, until=day)
 
     return Ctx(date, closes=closes, news=news, eps=eps, history=history, series=series)
+
+
+_NEWS_FILES = {}
+
+
+def _news_days(root):
+    return [(os.path.basename(f)[:10], f) for f in sorted(glob.glob(os.path.join(root, 'events', '*.jsonl')))]
+
+
+def _news_file(f):
+    """사건 장부 날 파일 하나의 보도(NEWS_KINDS)만 — 한 번 돌 때 한 번만 읽음(파일 크기·시각이 바뀌면 다시)."""
+    try:
+        st = os.stat(f)
+    except OSError:
+        return []
+    key = (st.st_size, st.st_mtime)
+    hit = _NEWS_FILES.get(f)
+    if hit and hit[0] == key:
+        return hit[1]
+    rows = []
+    with open(f, encoding='utf-8') as fh:
+        for line in fh:
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if e.get('kind') in NEWS_KINDS:
+                rows.append(e)
+    _NEWS_FILES[f] = (key, rows)
+    return rows
 
 
 def server_ready():

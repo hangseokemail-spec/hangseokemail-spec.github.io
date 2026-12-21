@@ -14,6 +14,7 @@
 | 같은 날 | memory.py `misses` | 보유 대상 놓침이 원 티커로 중복 검사돼 매번 다시 적히던 것 → (날·hold·종류·방향)으로 찾음(B-02) | 보유 놓침 수 줄어듦(중복 제거) | 같음 |
 | 같은 날 | imp_weights.py `fallback_on`·brain_metrics.py `auto_off` | 비상 전환(brain_fallback.json)에 until이 있고 지났으면 꺼진 것으로 보고, 밤 guard가 on:false·off_why를 적음(주간 수리 1번, D-hq-2026-12-19-c 범위). until 없으면 그대로(전략실 손) | 지금 off라 결과 불변 | 같음 |
 | 같은 날 | importance.py `cmd_preempt` | brain-preempt 시간 초과 대응: 진행 줄·5분마다 멈춘 자리 로그·소급 계산 600초 한도(넘은 날은 다음 회차) | 선점 채점에서 소급 못 한 날이 하루 늦게 들어갈 수 있음 | 같음 |
+| 같은 날 | importance.py `server_ctx.news` | brain-preempt 시간 초과 원인(5분 스택: t_crowd → ledger.get_events) — 카드마다 사건 장부 날 파일 전체를 다시 읽던 것을 한 번만 읽게. 결과 같음(대조 시험 일치) | 결과 불변 | 같음 |
 | 같은 날 | gate.py `test_pair` 캐시 키·m5 쓰기 | 대리 분포 캐시 키에 차이 여부·조합 표본 수·대리 수·씨앗(B-06), m5.json 원자적 쓰기(B-05) | 실제 밤 재생은 cache=False라 결과 불변. M5 모의만 해당 | 같음 |
 
 남긴 것(1/13 안건 표로 — 「새 로직 한 달 평가 맡기」 스레드): B-04(scan_cards·scan_scout·comove 매일 강화 — 기억 강도가 바뀜), D-01·D-02·D-04, 고리 8개 '자료 없음'·L-mem-4·L-kr-4 자연어 대상(채점 불가).
