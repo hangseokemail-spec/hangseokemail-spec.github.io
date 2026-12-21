@@ -38,6 +38,7 @@ import wbase as B  # noqa: E402
 import perf as PF  # noqa: E402
 import break_rules as BR  # noqa: E402
 import ports_council as PC  # noqa: E402
+import ports_track as PT  # noqa: E402
 
 PORT_DD = {'공격': -30, '방어': -10, '노후': -6, '올라운드': -13}
 HOLD_DD = {'공격': -25}
@@ -66,15 +67,20 @@ def port_nav(hub, mp, start):
     s = sum(w.values()) or 1
     S = {t: series(hub, t) for t in w}
     days = sorted(set(d for t in S for d in S[t] if d >= start))
+    # 12/21 아스트라 재검토(확신 99): 기준가를 운용 기록(ports_track.simulate)과 같은 함수로 — 체결일 종가, 없으면 그 앞 마지막 종가,
+    # 그것도 없으면 첫 시세. 전에는 체결일 시세가 비면 그 종목을 끝까지 현금(1.0)으로 봐 그 뒤 낙폭을 통째로 놓쳤다.
+    base = {t: PT.base_px(S[t], start) for t in w}
     out, last = [], {}
     for d in days:
         v = 0.0
         for t, x in w.items():
             ser = S[t]
-            if start in ser and d in ser:
-                last[t] = ser[d] / ser[start]
+            if d in ser and ser[d]:
+                if not base[t]:
+                    base[t] = ser[d]   # 앞 시세가 아예 없던 종목은 첫 시세가 기준
+                last[t] = ser[d] / base[t]
             # 12/20 점검 2차: 그날 시세가 빈 종목(묵은 px 파일 등)은 마지막 값 그대로 — 전에는 체결가(1.0)로 되돌아가 가짜 낙폭(시험 -11.5%)
-            v += x / s * last.get(t, 1.0)   # 체결일 시세부터 없으면 그 몫은 제자리(현금)
+            v += x / s * last.get(t, 1.0)   # 기준가가 생기기 전 그 몫은 제자리(현금)
         out.append((d, v))
     return out
 

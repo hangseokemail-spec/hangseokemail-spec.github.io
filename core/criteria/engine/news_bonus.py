@@ -98,7 +98,7 @@ def bonus(card):
     C = _load()
     w = C['w']
     syms = {s for s in (card.get('syms') or []) if isinstance(s, str)}
-    if card.get('lead'):
+    if isinstance(card.get('lead'), str) and card['lead']:   # 12/21 고침: lead가 dict(뇌 로직 앞뒤 주장 — rules.lead_of와 같음)면 티커가 아님 — 전엔 TypeError로 그 카드 가점이 조용히 0
         syms.add(card['lead'])
     text = ' '.join(str(card.get(k) or '') for k in ('title', 'claim')) + ' ' + ' '.join(card.get('thr') or [])
     cls = {str(x) for x in ([card.get('cls')] if isinstance(card.get('cls'), str) else (card.get('cls') or []))}
@@ -149,6 +149,7 @@ def selftest():
     assert bonus({'title': '해상도 상향 패치'})[0] == 0           # 상향 단독은 수정 아님
     assert bonus({'title': 'Export-control 강화', 'thr': ['export-control']})[0] == 15
     assert bonus({'title': '주말 맛집', 'cls': '생활'})[0] == -10
+    assert bonus({'syms': ['DELL'], 'lead': {'claim': '앞뒤 주장'}})[0] == 25   # lead dict는 티커 아님(12/21)
     _C['bad'] = ['state.json x']
     assert rank_bonus({'syms': ['NVDA']}) == 0 and shadow({'syms': ['NVDA']})[0] is None
     _C['bad'] = []

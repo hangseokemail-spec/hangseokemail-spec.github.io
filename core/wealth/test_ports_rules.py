@@ -165,6 +165,19 @@ def t_nav_start():
     finally:
         PW.series = keep
     ok(round(PW.dd_now(nav), 1) == 0.0, '묵은 시세 날 가짜 낙폭 없음(전 -11.5%)')
+    # 12/21 아스트라 재검토: 체결일 시세 결측 두 경우 — 감시(port_nav)와 운용 기록(simulate)의 일별 값이 같아야 함
+    import ports_track as PT
+    d4 = ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14']
+    for name, S4 in (('앞 종가 있음', {'AAA': {'2026-12-09': 100, '2026-12-11': 70, '2026-12-14': 80}, 'BBB': dict(zip(d4, [20] * 4))}),
+                     ('앞 종가도 없음', {'AAA': {'2026-12-11': 50, '2026-12-14': 40}, 'BBB': dict(zip(d4, [20] * 4))})):
+        keep, PW.series = PW.series, (lambda hub, t, S4=S4: S4.get(t, {}))
+        try:
+            wn = PW.port_nav('x', {'holdings': [{'ticker': 'AAA', 'weight': 50}, {'ticker': 'BBB', 'weight': 50}]}, '2026-12-10')
+        finally:
+            PW.series = keep
+        tr = PT.simulate([('2026-12-10', {'AAA': .5, 'BBB': .5}, 'x')], S4, d4)
+        ok([round(v * 100, 2) for _, v in wn] == [round(v, 2) for _, v in tr], f'체결일 시세 결측({name}) 감시 = 운용 기록 {wn} {tr}')
+    ok(round(PW.dd_now(wn), 1) == -10.0, '앞 종가도 없을 때 첫 시세 뒤 낙폭(50→40, 반 몫 -10%)을 감시가 잡음')
     days = ['2026-12-10', '2026-12-11', '2026-12-15', '2026-12-16', '2026-12-18', '2026-12-21']
     ok(PW.start_of('2026-12-11T05:00+09:00', days) == '2026-12-10' and PW.start_of('2026-12-16T10:00+09:00', days) == '2026-12-16'
        and PW.start_of('2026-12-19T19:40+09:00', days) == '2026-12-21', '체결일 = 판단 뒤 첫 미국 종가(전 12/15·12/18)')

@@ -75,13 +75,18 @@ def quarter_first(days):
     return out
 
 
-def _px_at(px, t, d):
-    """d 날 종가, 없으면 그 앞 마지막 종가(미래값은 쓰지 않음). 아예 없으면 None."""
-    s = px.get(t) or {}
+def base_px(s, d):
+    """기준가 하나 — 시세 {날짜: 종가} s에서 d 날 종가, 없으면 그 앞 마지막 종가(미래값은 쓰지 않음). 아예 없으면 None(그때는 첫 시세가 기준).
+    운용 기록(simulate)과 감시(ports_watch.port_nav)가 같이 쓴다(12/21 아스트라 재검토 — 둘이 달라 감시가 낙폭을 놓침)."""
+    s = s or {}
     if s.get(d):
         return s[d]
-    ks = [k for k in s if k < d and s[k]]
-    return s[max(ks)] if ks else None
+    k = max((k for k in s if k < d and s[k]), default=None)
+    return s[k] if k else None
+
+
+def _px_at(px, t, d):
+    return base_px(px.get(t), d)
 
 
 def simulate(evs, px, days, reb=None):
@@ -111,7 +116,7 @@ def simulate(evs, px, days, reb=None):
             drift = {t: hold.get(t, (0, 0))[0] / tot - w for t, w in tgt.items()}
             far = {t: x for t, x in drift.items() if abs(x) > REBAL_BAND}
             if far:
-                hold = {t: (tot * w, hold.get(t, (0, _px_at(px, t, d)))[1]) for t, w in tgt.items()}
+                hold = {t: (tot * w, hold[t][1] if t in hold else _px_at(px, t, d)) for t, w in tgt.items()}
                 if reb is not None:
                     top = sorted(far.items(), key=lambda x: -abs(x[1]))[:3]
                     reb.append({'d': d, 'drift': {t: round(x * 100, 1) for t, x in far.items()},
@@ -248,8 +253,8 @@ def selftest():
     assert reb == [], reb   # 띠 안이면 그대로
     # 12/20 점검 2차: 체결일 시세 빈 종목 — 그 앞 종가 기준(전: 2550으로 튐)
     d3 = ['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-14']
-    r3 = simulate([('2026-12-10', {'AAA': .5, 'BBB': .5}, 'x')], {'AAA': {'2026-12-09': 50, '2026-12-11': 50, '2026-12-14': 55}, 'BBB': dict(zip(d3, [20] * 4))}, d3)
-    assert [round(v, 2) for _, v in r3] == [100.0, 100.0, 105.0], r3
+    r3 = simulate([('2026-12-10', {'AAA': .5, 'BBB': .5}, 'x')], {'AAA': {'2026-12-09': 50, '2026-12-11': 40, '2026-12-14': 55}, 'BBB': dict(zip(d3, [20] * 4))}, d3)
+    assert [round(v, 2) for _, v in r3] == [100.0, 90.0, 105.0], r3   # 12/21 아스트라: 앞 종가(50)와 복귀 시세(40)를 달리 둬 첫 시세 기준 구현은 실패하게
     selftest_bt()
     print('selftest ok')
 
