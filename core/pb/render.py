@@ -89,13 +89,15 @@ def single(subject, engine, s, r, kinds):
     blocks = [('근거', [x['text'] for x in s['evidence']]), ('반대 근거', [x['text'] for x in s['counter']]),
               ('답이 바뀌는 때', [t['text'] for t in s.get('triggers', [])] + [f'{day(x["date"])} {x["what"]}' for x in s.get('next_checks', [])])]
     blocks += [(x['title'], x['lines']) for x in detail.get('sections', [])]
+    seen = set()
     for name, lines in blocks:
+        lines = [x for x in lines if not (x in seen or seen.add(x))]   # 앱이 자세한 설명에 같은 문장을 또 적어도 한 번만
         if lines:
             L += ['', f'<b>{esc(name)}</b>', *[f'• {esc(x)}' for x in lines]]
     if c['kind'] == 'backtest':
         p = f'맞을 확률 {c["p"] * 100:.0f}% (과거 {c["n"]}번으로 잰 값, 아무 때나 했을 때 {c["base_rate"] * 100:.0f}%)'
     else:   # 재지 않은 숫자를 백분율로 보이면 정확해 보이기만 한다
-        p = '얼마나 맞을지는 아직 과거로 재지 못했습니다.'
+        p = '새 기간에서 확인한 적중률은 아직 없습니다.'
     t = contract.parse_time(s['data_as_of']).astimezone(KST)
     L += ['', p, f'자료 {day(t.date())} {t:%H:%M} 기준']
     if detail.get('url'):

@@ -6,6 +6,7 @@
 """
 import argparse
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -167,7 +168,7 @@ def main():
     cfg = load_config(o.config)
     pb = PB(cfg, resolve.Universe.load(), Journal(o.state), None if o.no_council else council.server_ask(cfg))
     for t in (pb.handle(o.text) if o.cmd == 'ask' else pb.follow()):
-        print(re.sub(r'</?[bi]>', '', t), end='\n\n')
+        print(html.unescape(re.sub(r'<[^>]+>', '', t)), end='\n\n')
 
 
 if __name__ == '__main__':

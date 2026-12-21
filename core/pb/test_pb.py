@@ -120,6 +120,26 @@ class Entry(unittest.TestCase):
         self.assertEqual((d['answer'], d['level']), ('wait', '낮음'))
         self.assertIn('buy', d['allowed'])
 
+    def test_market_only_has_to_permit(self):
+        # 오르는 장의 확률이 평소와 비슷해도(실제 매크로 앱: 68% 대 66%) 회사와 차트가 맞으면 산다
+        s = trio()
+        s['macro'] = sig('macro', p=.68, base=.66, n=30, kind='estimate')
+        d = entry(s)
+        self.assertEqual((d['answer'], d['engines']['macro']['weak']), ('buy', True))
+
+    def test_estimate_uses_its_base_rate(self):
+        # 더 싸질 확률 49%는 절반이 안 되지만 평소 33%보다 높으므로 약한 신호가 아니다
+        s = trio()
+        s['macro'] = sig('macro', 'wait', p=.49, base=.33, n=30, kind='estimate')
+        d = entry(s)
+        self.assertEqual((d['answer'], d['allowed']), ('wait', ['wait']))
+
+    def test_trim_is_followed(self):
+        s = trio('hold', 'trim', 'hold', 'holder')
+        self.assertEqual((holder(s)['answer'], holder(s)['lead']), ('trim', 'macro'))
+        self.assertEqual(holder(trio('hold', 'hold', 'trim', 'holder'))['answer'], 'trim')
+        self.assertEqual(holder(trio('hold', 'trim', 'sell', 'holder'))['answer'], 'sell')
+
     def test_small_sample_shrinks(self):
         self.assertLess(policy.strength(sig('technical', n=5)), policy.strength(sig('technical', n=500)))
 
@@ -316,10 +336,18 @@ class Score(unittest.TestCase):
 
 
 class Estimate(unittest.TestCase):
+    def test_repeated_lines_show_once(self):
+        s = sig('technical')
+        s['detail'] = {'sections': [{'title': '또', 'lines': [s['evidence'][0]['text'], '새 줄']}, {'title': '다시', 'lines': [s['evidence'][0]['text']]}]}
+        t = render.single(STOCK, 'technical', s, policy.read(s, NOW), ['entry'])
+        self.assertEqual(t.count(render.esc(s['evidence'][0]['text'])), 1)
+        self.assertIn('새 줄', t)
+        self.assertNotIn('<b>다시</b>', t)
+
     def test_unmeasured_chance_has_no_percent(self):
         s = sig('technical', kind='estimate', n=None, base=None)
         t = render.single(STOCK, 'technical', s, policy.read(s, NOW), ['entry'])
-        self.assertIn('재지 못했습니다', t)
+        self.assertIn('적중률은 아직 없습니다', t)
         self.assertNotIn('맞을 확률', t)
 
 

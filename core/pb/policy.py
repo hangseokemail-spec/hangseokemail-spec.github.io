@@ -21,11 +21,12 @@ ORDER = ('fundamental', 'macro', 'technical')
 
 
 def strength(sig):
-    """아무 때나 했을 때보다 얼마나 나은가. 과거로 재지 않은 추정은 절반만 쳐 준다."""
+    """아무 때나 했을 때보다 얼마나 나은가. 표본 밖에서 재지 않은 추정은 절반만 쳐 준다."""
     c = sig['confidence']
-    if c['kind'] == 'backtest':
-        return (c['p'] - c['base_rate']) * c['n'] / (c['n'] + SHRINK_N)
-    return (c['p'] - 0.5) / 2
+    edge = c['p'] - (0.5 if c.get('base_rate') is None else c['base_rate'])
+    if c.get('n'):
+        edge *= c['n'] / (c['n'] + SHRINK_N)
+    return edge if c['kind'] == 'backtest' else edge / 2
 
 
 def read(sig, now):
@@ -68,7 +69,8 @@ def _entry(r, needs_fund):
     if m['entry'] == 'wait':
         ok = ['wait', 'buy'] if m['weak'] and not t['weak'] else ['wait']
         return 'wait', 'macro', ok, '차트는 살 자리라고 하지만 시장의 방향이 확인되지 않아 시장 쪽을 따릅니다.'
-    weak = [k for k in need if r[k]['weak']]
+    # 시장은 막지만 않으면 된다. 오르는 장이 평소보다 특별히 유리하지 않은 것은 사지 않을 까닭이 아니다.
+    weak = [k for k in need if k != 'macro' and r[k]['weak']]
     if weak:
         return 'wait', weak[0], ['wait', 'buy'], f'모두 사도 된다고 하지만 {NAME[weak[0]]}의 근거가 아무 때나 산 것보다 뚜렷이 낫지 않습니다.'
     return 'buy', 'technical', ['buy', 'wait'], '회사, 시장, 자리가 모두 맞습니다.'
@@ -80,20 +82,21 @@ def _holder(r, needs_fund):
     if needs_fund and f['state'] != 'missing' and f['holder'] in ('sell', 'trim'):
         ok = ['sell', 'trim'] if f['holder'] == 'sell' else ['trim', 'sell', 'hold']
         return f['holder'], 'fundamental', ok, '가진 이유가 약해졌다면 주가가 버티고 있어도 이것을 먼저 따릅니다.'
-    tsell = t['state'] != 'missing' and t['holder'] == 'sell'
-    msell = m['state'] != 'missing' and m['holder'] == 'sell'
-    if tsell and msell:
+    tout, mout = (x['state'] != 'missing' and x['holder'] in ('sell', 'trim') for x in (t, m))
+    tsell = tout and t['holder'] == 'sell'
+    if tsell and mout:   # 매크로는 시장 이야기만 하므로 '줄일 때'가 낼 수 있는 가장 센 말일 수 있다
         return 'sell', 'technical', ['sell', 'trim'], '주가 흐름과 시장이 함께 꺾였습니다.'
-    if tsell and not t['weak']:
-        return 'trim', 'technical', ['trim', 'sell', 'hold'], '회사는 그대로인데 주가 흐름만 꺾여 모두가 아니라 일부만 줄입니다.'
-    if msell and not m['weak']:
+    if tout and not t['weak']:
+        ok = ['trim', 'sell', 'hold'] if tsell else ['trim', 'hold']
+        return 'trim', 'technical', ok, '회사는 그대로인데 주가 흐름만 꺾여 모두가 아니라 일부만 줄입니다.'
+    if mout and not m['weak']:
         return 'trim', 'macro', ['trim', 'hold'], '회사와 주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
     gone = [k for k in ORDER if r[k]['state'] == 'missing' and (k != 'fundamental' or needs_fund)]
     if gone:
         return 'unknown', gone[0], ['unknown'], f'{NAME[gone[0]]} 쪽 답이 없어 계속 가져가도 된다고 말할 수 없습니다.'
-    if tsell or msell:
-        k = 'technical' if tsell else 'macro'
-        return 'hold', k, ['hold', 'trim'], f'{NAME[k]} 쪽에서 팔라는 신호가 나왔지만 근거가 약해 아직 따르지 않습니다.'
+    if tout or mout:
+        k = 'technical' if tout else 'macro'
+        return 'hold', k, ['hold', 'trim'], f'{NAME[k]} 쪽에서 줄이라는 신호가 나왔지만 근거가 약해 아직 따르지 않습니다.'
     return 'hold', 'fundamental' if needs_fund else 'technical', ['hold', 'trim'], '팔아야 할 신호가 없습니다.'
 
 
@@ -107,6 +110,8 @@ def conditions(sig, answer, today):
         return [], None
     live = [t for t in sig.get('triggers', []) if t['effect'] in FLIP.get(answer, ())
             and (not t.get('expires') or contract.parse_date(t['expires']) >= today)]
+    if any(t['effect'] != 'recheck' for t in live):   # 답이 정말 바뀌는 조건이 있으면 그것만 보인다
+        live = [t for t in live if t['effect'] != 'recheck']
     dates = [contract.parse_date(x['date']) for x in sig.get('next_checks', [])]
     dates += [contract.parse_date(t['expires']) for t in live if t.get('expires')]
     dates = sorted(d for d in dates if d >= today)

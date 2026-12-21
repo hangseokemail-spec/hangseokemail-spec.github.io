@@ -126,6 +126,10 @@ def check(s):
             e.append('confidence.n: backtest면 표본 수가 필요함')
         if not (_num(c.get('base_rate')) and 0 <= c['base_rate'] <= 1):
             e.append('confidence.base_rate: backtest면 같은 기간 아무 때나 했을 때의 비율(0~1)이 필요함')
+    elif c.get('base_rate') is not None and not (_num(c['base_rate']) and 0 <= c['base_rate'] <= 1):
+        e.append('confidence.base_rate: 0~1 또는 null')
+    elif c.get('n') is not None and not (_num(c['n']) and c['n'] >= 0):
+        e.append('confidence.n: 0 이상 또는 null')
 
     h = s.get('horizon_days')
     if not (isinstance(h, list) and len(h) == 2 and all(_num(x) and x > 0 for x in h) and h[0] <= h[1]):
