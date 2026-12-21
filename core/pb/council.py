@@ -97,8 +97,10 @@ def fallback(subject, signals, d):
         else:
             line = lead['verdict']['line']
         why = [x for x in why if x != line]
-        why += [x for x in (signals[k]['verdict']['line'] for k in d['used'] if signals.get(k) and 'verdict' in signals[k]
-                                 and (k == 'fundamental' or signals[k]['verdict'][d['kind']] == d['answer']))   # 따르지 않은 앱의 '사지 마세요'가 답과 섞이지 않게 if x != line][:2]
+        # 따르지 않은 앱의 '사지 마세요'가 답과 섞이지 않게, 의견이 다른 시장·차트의 문장은 뺀다. 그 앱의 판정은 아래 줄에 따로 보인다
+        said = [signals[k]['verdict'] for k in d['used'] if signals.get(k) and 'verdict' in signals[k]
+                and (k == 'fundamental' or signals[k]['verdict'][d['kind']] == d['answer'])]
+        why += [v['line'] for v in said if v['line'] != line][:2]
         counter = (lead.get('counter') or [{}])[0].get('text')
     else:
         line, counter = d['why'], None
