@@ -127,7 +127,7 @@ async function main() {
   if (!u) document.body.classList.add('guest');
   if (LAB) { document.body.classList.add('lab'); document.title = '전략 실험실 — 백테스트 · 전략 찾기'; const br = $('.brand'); if (br) br.textContent = '전략 실험실'; }
   if (EMBED) document.body.classList.add('embed');
-  if (RETIRE) { document.body.classList.add('retire'); document.title = '노후 설계 — 내 자산 · 목표 · 노후 · 리포트'; const br = $('.brand'); if (br) br.textContent = '노후 설계'; }
+  if (RETIRE) { document.body.classList.add('retire'); document.title = '노후 설계 — 목표 · 노후 · 리포트'; const br = $('.brand'); if (br) br.textContent = '노후 설계'; }
   const theme = () => applyTheme(EMBED ? { ...settings(), theme: 'system' } : settings()); // 끼워 넣을 때는 바깥 화면처럼 기기 밝기를 따름
   theme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
