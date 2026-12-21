@@ -483,7 +483,7 @@ def _asks(sd):
     return out
 
 
-def _ask_text(r, done=False):
+def _ask_text(r, done=False, kb=True):
     who = ASK_WHO.get(r.get('who'), r.get('who') or '')
     lines = [f"[승인실] {who}{(' · ' + r['project']) if r.get('project') else ''}", clean(r.get('q') or '')]
     if r.get('why'):
@@ -496,7 +496,8 @@ def _ask_text(r, done=False):
     elif r.get('state') == 'stale':
         lines.append('사흘 넘게 답이 없어 내려감')
     else:
-        lines.append('아래 답 단추를 누르면 바로 적용돼요(2분 안, 앱에서 골라도 같음, 먼저 고른 것 하나만). 이 글에 답장으로 A~D만 써도 돼요.')
+        lines.append('아래 답 단추를 누르면 바로 적용돼요(2분 안, 앱에서 골라도 같음, 먼저 고른 것 하나만). 이 글에 답장으로 A~D만 써도 돼요.' if kb else
+                     f'이 글에 답장으로 A~D 한 글자만 쓰면 바로 적용돼요(2분 안, 앱에서 골라도 같음). 답장 없이 쓰려면 "A 승인 {ask_short(r.get("id"))}"')
     return mask('\n'.join(lines))[:MAX_MSG]
 
 
@@ -510,6 +511,18 @@ def _ask_kb(r):
             for o in r.get('options') or []]
     return json.dumps({'keyboard': rows, 'one_time_keyboard': True, 'resize_keyboard': True,
                        'input_field_placeholder': '승인 보기를 누르세요'}, ensure_ascii=False)
+
+
+def _send_ask(st, text, r):
+    """답 단추로 보내고, 방이 채널이라 답 단추를 못 받으면(12/22 'inline keyboard expected') 단추 없이 다시 보낸다.
+    채널에서는 이 글에 답장으로 A~D만 쓰면 union-listen이 바로 적용한다."""
+    if not st.get('no_kb'):
+        res = bot('sendMessage', chat_id=st['chat_id'], text=text, reply_markup=_ask_kb(r), disable_web_page_preview='true')
+        if res.get('ok') or 'inline keyboard expected' not in str(res.get('description', '')):
+            return res
+        st['no_kb'] = now().isoformat(timespec='minutes')
+        text = _ask_text(r, kb=False)
+    return bot('sendMessage', chat_id=st['chat_id'], text=text, disable_web_page_preview='true')
 
 
 def asks_todo(sd, st):
@@ -540,7 +553,7 @@ def asks_tick(sd, st):
     new, fix = asks_todo(sd, st)
     seen, sent, errs = st.setdefault('asks', {}), 0, []
     for r in new:
-        res = bot('sendMessage', chat_id=st['chat_id'], text=_ask_text(r), reply_markup=_ask_kb(r), disable_web_page_preview='true')
+        res = _send_ask(st, _ask_text(r, kb=not st.get('no_kb')), r)
         if res.get('ok'):
             seen[r['id']] = {'msg': res['result']['message_id'], 'at': r.get('at'), 'sent_at': now().isoformat(timespec='seconds')}
             sent += 1
@@ -562,8 +575,9 @@ def asks_tick(sd, st):
         st['kb_for'] = None
         if left:
             r = left[0]
-            res = bot('sendMessage', chat_id=st['chat_id'], text=f"남은 승인 {len(left)}건 — 먼저 이것: " + clean(r.get('q') or '')[:300],
-                      reply_markup=_ask_kb(r), reply_to_message_id=seen[r['id']]['msg'], disable_web_page_preview='true')
+            res = ({'ok': False, 'description': ''} if st.get('no_kb') else
+                   bot('sendMessage', chat_id=st['chat_id'], text=f"남은 승인 {len(left)}건 — 먼저 이것: " + clean(r.get('q') or '')[:300],
+                       reply_markup=_ask_kb(r), reply_to_message_id=seen[r['id']]['msg'], disable_web_page_preview='true'))
             if res.get('ok'):
                 st['kb_for'] = r['id']
             else:
