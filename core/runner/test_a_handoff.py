@@ -57,7 +57,8 @@ assert set(n for n, _, _ in H.plan(d, t('2026-12-15T15:00')) if 'duet-' not in n
     '20261215-0937-A한도-command-pickup.md', '20261215-1337-A한도-command-pickup.md',
     # 12/20 더한 몫(화요일 05:00 뒤 ~ 15:00)
     '20261215-0556-A한도-hyunhwang-comment.md', '20261215-0713-A한도-picker-sector.md', '20261215-0747-A한도-freshness.md',
-    '20261215-1023-A한도-radar-all.md', '20261215-1023-A한도-newmodel.md', '20261215-0546-A한도-cover-studio-am.md'}, H.plan(d, t('2026-12-15T15:00')); ok += 1
+    '20261215-1023-A한도-radar-all.md', '20261215-1023-A한도-newmodel.md', '20261215-0546-A한도-cover-studio-am.md',
+    '20261215-0641-A한도-fin-brain.md', '20261215-0810-A한도-fin-etf.md', '20261215-0835-A한도-fin-brief.md', '20261215-0850-A한도-fin-flow.md', '20261215-0910-A한도-fin-cards.md', '20261215-1105-A한도-fin-fresh.md'}, H.plan(d, t('2026-12-15T15:00')); ok += 1
 # 5-2) Z 꼴·못 읽는 until 경고
 assert H.parse_t('2026-12-15T05:00Z').astimezone(KST).hour == 14; ok += 1
 json.dump({'until': '내일 저녁'}, open(lp, 'w'))

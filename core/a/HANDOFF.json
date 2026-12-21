@@ -1,5 +1,5 @@
 {
-  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검). · 12/21 A 복귀 점검(석스님): 대행 중 빠졌던 「표지 그림실」(매일 20:46·화~토 05:46 안전망) 더함 — 옛 A 예약이 사라져 12/21 다시 만듦(trig_01LxQFrgeDomq8bTfkxBvft4), 할 일은 COVER_STUDIO.md 3절을 따른다.",
+  "about": "A 한도(core/a/LIMIT.json) 동안 B 일감으로 넘길 A 몫 — 2026-12-14 수신기 판정(B 편지 20261214-1341 채택 1). 시각은 A 예약이 원래 도는 KST. days 0=월…6=일(칸이 없으면 매일, 빈 []면 안 함). 할 일 글의 <날짜>는 YYYYMMDD, <날짜-iso>는 YYYY-MM-DD로 바뀜. 일감은 core/b/inbox/<날짜>-<HHMM>-A한도-<id>.md 하루 한 장(있거나 done·hold에 있으면 다시 안 씀). A 예약 자체는 고치지 않는다. · 12/14 20:30 A인계 ④-1: 브리프 A 회차(05:40·06:57·08:05, 화~토)·Vooy 보내기·받기·주문서 실행기·지휘 결과 줍기(4시간마다) 더함 — 석스님 PC가 필요한 RISE·Paper X는 넘기지 않음. \"at\"은 목록 가능. · 12/20 석스님 \"계정 a의 연산이 다 떨어지면 자연스럽게 계정 b가 이어받을 수 있게 … 매주 토,일, 월\" — 켜진 A 예약 47개와 맞춰 봄: vooy-take에 요일(화~토), digest에 18:50 저녁 회차·요일(월~토) 더함, 빠졌던 A 예약 21개(주간 회의·석코노미 ⑤⑥·실적 레이더 두 회차·Picker·현황판·신선도·지메일·토큰 조사·Nova 등) 더함. 새로 더한 몫의 할 일은 비공개 장부 seoks-ledger command/a-routines/<KEY>.md(원본 A 예약 지시문 사본)를 따른다. 넘기지 않는 것: 석스님 PC가 필요한 RISE·SMIC·첫 기준판(컴퓨터 묶임), A 아티팩트를 고치는 위젯 「글로벌 리서치 3장」, 서버가 부르는 신호 수신기(대신 주문서 실행기 몫이 hq 우편함을 하루 두 번 처리), 한 번짜리 세션 깨우기(빅테크 실적·의회 감시·뇌 로직 동결 점검·추천 포트 한 달 점검). · 12/21 A 복귀 점검(석스님): 대행 중 빠졌던 「표지 그림실」(매일 20:46·화~토 05:46 안전망) 더함 — 옛 A 예약이 사라져 12/21 다시 만듦(trig_01LxQFrgeDomq8bTfkxBvft4), 할 일은 COVER_STUDIO.md 3절을 따른다. · 12/21 20:40 금융 프로젝트(계정 A 스레드 방식, 석스님 \"너 혼자 다 하다가 사용량 제한 걸려서 아무것도 못하는 상태가 벌어지면 절대 안되\"): 금융 전담 스레드의 아침 점검 여섯 몫 fin-brain·fin-etf·fin-brief·fin-flow·fin-cards·fin-fresh 더함 — 할 일은 seoks-ledger command/a-routines/fin-*.md, A 스레드가 먼저 했으면(core/b/results/<날짜>/금융-*-A.md) 닫음.",
   "jobs": [
     {
       "id": "grok",
@@ -550,6 +550,115 @@
         "먼저 core/assets/cover_requests/*.json 중 done/에 없는 대기 요청이 있는지 본다 — 없으면 '할 일 없음'으로 닫는다(힉스필드 잔액도 부르지 않음).",
         "있으면 core/assets/COVER_STUDIO.md 3절 그대로 '그림실의 즉시 손'으로 그린다(신호 수신기와 같은 자격 — 1절): 요청마다 `python3 core/tools/claim.py take cover-<요청 파일 이름> --by \"B 실행기(그림실 대행)\"`, 시작·끝 잔액, ledger.jsonl에 by 'B 대행', done/ 옮기고 release. 2027-01-03까지는 힉스필드 상한 풂, 1/4부터는 GPT·제미나이 이미지(1절).",
         "기다리지 않는다 — 한 번만 보고 끝(대기 루프 금지). 계정 B에 힉스필드 연결이 없으면 그리지 말고 결과에 '연결 없음' + hq 편지(급함: 즉시, 요청 파일 이름·need_by)."
+      ]
+    },
+    {
+      "id": "fin-brain",
+      "name": "금융: 뇌 로직·새 로직 평가 아침 점검",
+      "at": "06:41",
+      "model": "judge",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-brain.md",
+      "todo": [
+        "계정 A 「금융 프로젝트」 스레드가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-brain-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/fin-brain.md 의 할 일을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "판단이 필요하거나 못 고친 것은 hq 편지(급함 즉시) — A가 돌아오면 「금융 프로젝트」가 이어받는다. 석스님 손이 필요한 막힘만 텔레그램(core/notify/out/)."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "fin-etf",
+      "name": "금융: ETF 빈칸·메모리 원천 아침 확인",
+      "at": "08:10",
+      "model": "work",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-etf.md",
+      "todo": [
+        "계정 A 「금융 프로젝트」 스레드가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-etf-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/fin-etf.md 의 할 일을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "판단이 필요하거나 못 고친 것은 hq 편지(급함 즉시) — A가 돌아오면 「금융 프로젝트」가 이어받는다. 석스님 손이 필요한 막힘만 텔레그램(core/notify/out/)."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "fin-brief",
+      "name": "금융: 브리프 새 화면 판 날 확인",
+      "at": "08:35",
+      "model": "judge",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-brief.md",
+      "todo": [
+        "계정 A 「금융 프로젝트」 스레드가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-brief-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "실제 화면(seoks.app)이 필요하다 — B 정기 회차 몫(즉시 회차·API 실행기는 seoks.app 403이니 잡으면 선점을 풀고 다음 정기 회차로).",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/fin-brief.md 의 할 일을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "판단이 필요하거나 못 고친 것은 hq 편지(급함 즉시) — A가 돌아오면 「금융 프로젝트」가 이어받는다. 석스님 손이 필요한 막힘만 텔레그램(core/notify/out/)."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "fin-flow",
+      "name": "금융: 실적 흐름 연계 아침 확인",
+      "at": "08:50",
+      "model": "judge",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-flow.md",
+      "todo": [
+        "계정 A 「금융 프로젝트」 스레드가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-flow-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/fin-flow.md 의 할 일을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "판단이 필요하거나 못 고친 것은 hq 편지(급함 즉시) — A가 돌아오면 「금융 프로젝트」가 이어받는다. 석스님 손이 필요한 막힘만 텔레그램(core/notify/out/)."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "fin-cards",
+      "name": "금융: 금융 탭 카드 8장 아침 점검",
+      "at": "09:10",
+      "model": "work",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-cards.md",
+      "todo": [
+        "계정 A 「금융 프로젝트」 스레드가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-cards-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "실제 화면(seoks.app)이 필요하다 — B 정기 회차 몫(즉시 회차·API 실행기는 seoks.app 403이니 잡으면 선점을 풀고 다음 정기 회차로).",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/fin-cards.md 의 할 일을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "판단이 필요하거나 못 고친 것은 hq 편지(급함 즉시) — A가 돌아오면 「금융 프로젝트」가 이어받는다. 석스님 손이 필요한 막힘만 텔레그램(core/notify/out/)."
+      ]
+    },
+    {
+      "id": "fin-fresh",
+      "name": "금융: 데이터 신선도 오전 확인",
+      "at": "11:05",
+      "model": "work",
+      "result": "요약 core/b/results/<날짜>/A한도-fin-fresh.md",
+      "todo": [
+        "계정 A 「금융 프로젝트」 스레드가 오늘 이미 했는지 먼저 본다 — core/b/results/<날짜>/금융-fresh-A.md 가 있으면 '처리: A가 이미 함'으로 닫는다.",
+        "seoks-ledger(add_repo push)를 붙여 command/a-routines/fin-fresh.md 의 할 일을 그대로 따른다. 작업실 한 줄 who는 cb.",
+        "판단이 필요하거나 못 고친 것은 hq 편지(급함 즉시) — A가 돌아오면 「금융 프로젝트」가 이어받는다. 석스님 손이 필요한 막힘만 텔레그램(core/notify/out/)."
+      ],
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
       ]
     }
   ]
