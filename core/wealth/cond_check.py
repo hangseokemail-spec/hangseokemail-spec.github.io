@@ -707,7 +707,7 @@ def lint(x):
     if not any(v.get('type') == 'human' for v in must(items)):   # 글에 적은 약속이 구조에 빠지면 막음(12/22 오발동의 원인). human이 있으면 어차피 늘 '모름'
         own = {norm(k) for k in re.split(r'[·,/ ]+', str(x.get('target') or '')) if k}   # 약속은 그 종목 조건에 적혀야 함 — 다른 종목의 이틀을 빌려 쓰지 않게
         px = [v for v in L_ if v.get('type') in ('close', 'ma', 'from_high', 'roll_high') and str(v.get('days') or 1).isdigit()]
-        said = {k for c in re.split(r'[+,·]| 그리고 ', text) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
+        said = {k for part in ('action', 'label') for c in re.split(r'[+,·]| 그리고 ', str(x.get(part) or '')) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
         mine = [v for v in px if norm(v.get('ticker')) in (said or own)] or px   # 대상이 둘이면 '이틀'이라고 적은 그 종목
         days = min([int(v.get('days') or 1) for v in mine] or [1])
         want = 2 if re.search(r'이틀|연속', text) else 1
