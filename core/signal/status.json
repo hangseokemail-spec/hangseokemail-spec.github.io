@@ -1,12 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T21:45:13+09:00",
+ "updated": "2026-12-21T22:04:28+09:00",
  "letters": {
-  "core/signal/omok/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "omok",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
   "core/signal/paldo/inbox/20261221-2020-a-takeover-새구조-공지.md": {
    "app": "paldo",
    "status": "mailbox",
@@ -404,6 +399,11 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-21T21:45:13+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2200-fin-키서버일원화.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T22:04:28+09:00"
   }
  }
 }
