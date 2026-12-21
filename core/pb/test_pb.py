@@ -17,6 +17,7 @@ import pb as core  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
+import score  # noqa: E402
 import telegram  # noqa: E402
 
 NOW = dt.datetime(2030, 1, 8, 9, 0, tzinfo=core.KST)
@@ -249,6 +250,79 @@ class Council(unittest.TestCase):
         self.assertNotIn('들고', ''.join(seen))
 
 
+class Score(unittest.TestCase):
+    """값을 손으로 셈할 수 있는 시세: 시작 시가 100, 종가는 날마다 정해진 비율로 간다."""
+
+    @staticmethod
+    def bars(step, n=90, start='2030-01-01'):
+        d, out, px = dt.date.fromisoformat(start), [], 100.0
+        while len(out) < n:
+            if d.weekday() < 5:
+                out.append({'date': d.isoformat(), 'open': px, 'close': px + step, 'adjclose': px + step})
+                px += step
+            d += dt.timedelta(days=1)
+        return out
+
+    def row(self, pick='buy', at='2030-01-08T09:00:00+09:00', rule=None, **kw):
+        return {'id': at, 'at': at, 'subject': STOCK, 'kind': 'entry', 'pick': pick, 'decision': {'answer': rule or pick}, 'signals': {}, **kw}
+
+    def grade(self, *rows, stock=1, market=0):
+        px = {'TEST': self.bars(stock), 'SPY': self.bars(market)}
+        return score.grade(rows, px.get)
+
+    def test_starts_at_next_open(self):
+        # 한국 1/8 09:00은 뉴욕 1/7 저녁 → 1/8 정규장 시가부터
+        g = self.grade(self.row())[0]
+        self.assertEqual((g['start'], g['days']), ('2030-01-08', 20))
+        # 뉴욕 장중(한국 1/9 00:00)에 낸 답은 이미 지난 1/8 시가가 아니라 1/9 시가부터
+        self.assertEqual(self.grade(self.row(at='2030-01-09T00:00:00+09:00'))[0]['start'], '2030-01-09')
+
+    def test_gain_by_hand(self):
+        g = self.grade(self.row())[0]
+        # 1/1부터 하루 1씩: 1/8은 여섯째 날이라 시가 105, 20일째 종가 125
+        self.assertAlmostEqual(g['gain'], 125 / 105 - 1, places=4)
+        self.assertTrue(g['hit'])
+
+    def test_hit_sides(self):
+        self.assertFalse(self.grade(self.row('avoid'))[0]['hit'])
+        self.assertTrue(self.grade(self.row('avoid'), stock=-.5)[0]['hit'])
+        self.assertIsNone(self.grade(self.row('wait'))[0]['hit'])
+        self.assertFalse(self.grade(self.row(), stock=.1, market=1)[0]['hit'])   # 올랐어도 시장보다 못했으면 틀림
+
+    def test_index_fund_is_compared_with_zero(self):
+        r = self.row('hold', subject={'type': 'etf', 'ticker': 'SPY', 'name': 'SPY'})
+        self.assertTrue(self.grade(r, market=1)[0]['hit'])
+
+    def test_unknown_and_unfinished_are_not_graded(self):
+        self.assertEqual(self.grade(self.row('unknown')), [])
+        self.assertEqual(self.grade(self.row(at='2031-01-08T09:00:00+09:00')), [])
+
+    def test_repeats_count_once(self):
+        a, b = self.row(), self.row(at='2030-01-10T09:00:00+09:00')
+        self.assertEqual(len([g for g in self.grade(a, b) if g['who'] == 'sent' and g['days'] == 20]), 1)
+
+    def test_macro_is_judged_on_the_market(self):
+        r = self.row('buy', signals={'macro': sig('macro', 'avoid'), 'technical': sig('technical', 'buy')})
+        by = {g['who']: g for g in self.grade(r, stock=1, market=-.5) if g['days'] == 20}
+        self.assertTrue(by['macro']['hit'])
+        self.assertEqual(by['macro']['ticker'], 'SPY')
+        self.assertTrue(by['technical']['hit'])
+
+    def test_report(self):
+        self.assertIn('아직 채점할 때가', score.report([]))
+        t = score.report(self.grade(self.row()))
+        self.assertIn('이릅니다', t)
+        self.assertNotIn('맞은 비율', t)
+
+
+class Estimate(unittest.TestCase):
+    def test_unmeasured_chance_has_no_percent(self):
+        s = sig('technical', kind='estimate', n=None, base=None)
+        t = render.single(STOCK, 'technical', s, policy.read(s, NOW), ['entry'])
+        self.assertIn('재지 못했습니다', t)
+        self.assertNotIn('맞을 확률', t)
+
+
 class EndToEnd(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
@@ -295,6 +369,13 @@ class EndToEnd(unittest.TestCase):
         self.assertIn('92달러 &lt;지지&gt;', out[0])
         self.assertIn('a=1&amp;b=2', out[0])
         self.assertEqual(self.pb.journal.waits(), {})
+
+    def test_journal_can_be_scored(self):
+        self.pb.handle('예시전자 사 말아?')
+        self.pb.handle('예시전자 차트만 봐줘')
+        px = {'TEST': Score.bars(1), 'SPY': Score.bars(0)}
+        who = {g['who'] for g in score.grade(self.rows(), px.get)}
+        self.assertLessEqual({'sent', 'rule', 'macro', 'technical', 'fundamental'}, who)
 
     def test_market_question_uses_macro_only(self):
         out = self.pb.handle('지금 시장 들어가도 돼?')

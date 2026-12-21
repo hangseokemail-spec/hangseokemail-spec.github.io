@@ -92,8 +92,10 @@ def single(subject, engine, s, r, kinds):
     for name, lines in blocks:
         if lines:
             L += ['', f'<b>{esc(name)}</b>', *[f'• {esc(x)}' for x in lines]]
-    p = f'맞을 확률 {c["p"] * 100:.0f}%'
-    p += f' (과거 {c["n"]}번으로 잰 값, 아무 때나 했을 때 {c["base_rate"] * 100:.0f}%)' if c['kind'] == 'backtest' else ' (과거로 재지 않은 추정)'
+    if c['kind'] == 'backtest':
+        p = f'맞을 확률 {c["p"] * 100:.0f}% (과거 {c["n"]}번으로 잰 값, 아무 때나 했을 때 {c["base_rate"] * 100:.0f}%)'
+    else:   # 재지 않은 숫자를 백분율로 보이면 정확해 보이기만 한다
+        p = '얼마나 맞을지는 아직 과거로 재지 못했습니다.'
     t = contract.parse_time(s['data_as_of']).astimezone(KST)
     L += ['', p, f'자료 {day(t.date())} {t:%H:%M} 기준']
     if detail.get('url'):
