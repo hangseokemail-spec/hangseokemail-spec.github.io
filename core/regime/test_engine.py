@@ -78,6 +78,12 @@ class T(unittest.TestCase):
         self.assertIn('튐', E.check_bars(bad))
         self.assertIn('비어', E.check_bars(ok[:-20] + ok[-10:]))
 
+    def test_short_says_why(self):
+        o = dict(verdict='hold', n_alarm=3, stance=dict(entry='avoid', holder='trim'), prob=dict(low_breaks_first=.5))
+        self.assertIn('4개 중 3개', E.short(o))
+        o['n_alarm'] = 1
+        self.assertNotIn('경보', E.short(o))
+
     def test_storm_only_sells(self):
         for k in E.LABEL:
             for n in (0, 2, 3, None):

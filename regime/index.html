@@ -247,5 +247,7 @@ Promise.all([get('verdict.json'),get('history.json')]).then(([v,h])=>{
 }).catch(e=>{$('h').textContent='판정을 불러오지 못했습니다';$('lead').textContent='자료 파일을 읽지 못했습니다. 잠시 뒤 새로 고쳐 주세요. ('+e.message+')'});
 }
 </script>
+<!-- 글자 맞춤(양쪽 정렬 + 줄마다 글자 사이 고르게) — 공용 core/ui/textfit.js, 지우지 마세요 -->
+<script src="/core/ui/textfit.js?v=5" data-all data-skip="#tb,#alt,#src,h2,h3,#split,#say,#mapsay,.do,.jump,.key,.dl" defer></script>
 </body>
 </html>

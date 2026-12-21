@@ -17,7 +17,7 @@
 """
 import argparse, contextlib, csv, datetime as dt, json, math, os, sys
 
-VERSION = '1.2'
+VERSION = '1.2.1'
 DROP, REC, ARM, DISARM = 0.10, 0.20, 0.05, 0.025
 SHIFT = (-0.4, 0.0, 0.4)          # 경보 0~1개 / 2개 / 3~4개
 CALL_LO, CALL_HI = 0.35, 0.65     # 이 밖에서만 이름을 붙인다
@@ -366,10 +366,30 @@ def ro(w):
     return f"'{w}'" + ('로' if c in (0, 8) else '으로')
 
 
+def short(out):
+    """종합 답에 그대로 들어가는 두 문장. 자세한 까닭은 detail.sections에."""
+    k, n, st = out['verdict'], out['n_alarm'], out['stance']
+    lo = out['prob']['low_breaks_first']
+    a = {'up': '상승 추세가 이어지고 있습니다.', 'top': '상승 추세지만 하락 국면 문턱에 가깝습니다.', 'down': '하락 추세이고 의미 있는 반등은 아직 없습니다.',
+         'deadcat': f'데드캣 반등일 확률이 {pct(lo or 0)}입니다.', 'bottom': f'바닥을 지났을 확률이 {pct(1 - (lo or 0))}입니다.',
+         'hold': f'반등이 진짜인지 아직 가릴 수 없습니다(바닥 {pct(1 - (lo or 0))}, 데드캣 {pct(lo or 0)}).'}[k]
+    why = f'매크로 경보가 4개 중 {n}개 켜져 있어, ' if (n or 0) >= 3 else ''
+    return f"{a} {why}{ACTION[st['entry']]}이고, {KEEP[st['holder']]}입니다."
+
+
 def al_text(a):
     if a['id'] == 'jobs' and a['value'] < 0.5:
         return '실업수당 청구 4주 평균이 1년 최저 수준입니다(경보선 12% 증가).'
     return AL_TEXT[a['id']].format(v=abs(a['value']) if a['id'] != 'jobs' else a['value'], side=SIDE[a['id']][a['value'] < 0])
+
+
+def us_closed():
+    """허브의 미국 휴장일(core/calendar.json). 못 읽으면 주말만 쉰다."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'calendar.json'), encoding='utf-8') as f:
+            return set(json.load(f)['us']['closed'])
+    except (OSError, KeyError, ValueError, TypeError):
+        return set()
 
 
 def signal(out, track, url=None):
@@ -378,7 +398,8 @@ def signal(out, track, url=None):
     d = dt.date.fromisoformat(out['asof'])
     close = dt.datetime.combine(d, dt.time(16), ZoneInfo('America/New_York'))
     nx = d + dt.timedelta(days=1)
-    while nx.weekday() > 4:
+    off = us_closed()
+    while nx.weekday() > 4 or nx.isoformat() in off:
         nx += dt.timedelta(days=1)
     head = dict(schema='pb.signal/1', engine='macro', engine_version=VERSION, subject=dict(type='market', ticker='^GSPC', name='미국 주식시장(S&P 500)'), computed_at=out['made'])
     if not out['usable']:
@@ -433,7 +454,7 @@ def signal(out, track, url=None):
     if url:
         det['url'] = url
     r = dict(head, status='partial' if miss else 'ok', data_as_of=close.isoformat(), valid_until=dt.datetime.combine(nx, dt.time(18), ZoneInfo('America/New_York')).isoformat(),
-             verdict=dict(entry=ent, holder=hol, label=out['label'], line=f"{out['one_liner']} {ACTION[ent]}이고, {KEEP[hol]}입니다."), confidence=conf, horizon_days=[1, 90],
+             verdict=dict(entry=ent, holder=hol, label=out['label'], line=short(out)), confidence=conf, horizon_days=[1, 90],
              triggers=tr, next_checks=[], evidence=ev[:5], counter=ct[:3],
              inputs=[dict(name='^GSPC', as_of=out['asof'], stale=False)] + [dict(name={'credit': 'HYG/IEF', 'jobs': 'fred:ICSA', 'curve': 'fred:T10Y3M'}[a['id']], as_of=a['asof'] or out['asof'], stale=a['on'] is None) for a in A if a['id'] != 'trend'], detail=det)
     if miss:
