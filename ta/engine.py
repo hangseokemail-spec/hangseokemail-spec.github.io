@@ -20,6 +20,7 @@ import rules as R     # noqa: E402
 KST = dt.timezone(dt.timedelta(hours=9))
 WAIT_DAYS = 20                                      # 다시 볼 기한(거래일)
 STATS = json.load(open(os.path.join(HERE, 'stats.json'), encoding='utf-8'))
+KR = json.load(open(os.path.join(HERE, 'stats_kr.json'), encoding='utf-8'))['late']
 URL = 'https://seoks.app/ta/#'
 
 
@@ -112,6 +113,13 @@ def _wait(a, date, m):
     return f'평균선 위로 올라왔지만 {why}. ' + (f'{m(a["need"])} 위로 올라와 지키면' if up else '지금 가격을 지키면') + f' 가장 이르게 {early}에 살 자리가 됩니다.'
 
 
+def confidence_kr(a):
+    """국내는 2018년 이후 급락을 가르는 힘이 확인되지 않았다. 잰 비율을 그대로 내되 추정으로 낮춘다."""
+    s, base, buy = KR['states'][a['state']], KR['all'], a['state'] == R.BUY
+    f = lambda x: round(1 - x['drop20'] if buy else x['drop20'], 3)
+    return dict(p=f(s), kind='estimate', n=s['n'], base_rate=f(base), basis=f'{KR["start"][:4]}~{KR["end"][:4]}년 국내 큰 회사 {KR["stocks"]}곳, 이 상태에서 60거래일 안에 종가가 20% 넘게 {"빠지지 않은" if buy else "빠진"} 비율. 전체와 뚜렷한 차이가 없어 근거로 쓰기 어렵다.')
+
+
 def confidence(a):
     """검증에서 확인된 강점(크게 빠질 자리를 가름)으로만 말한다. 학습에 쓰지 않은 기간의 실측(stats.json)."""
     s, base = STATS['states'][a['state']], STATS['all']
@@ -144,7 +152,12 @@ def signal(ticker, asof=None, with_bars=False):
     a, date = analyze(b), b['date'][-1]
     cur = '₩' if t.endswith(('.KS', '.KQ')) else '$'
     m = lambda v: money(v, cur)
+    kr = cur == '₩'
     no_line, own_line = lines(a, date, cur)
+    say, own_say = label(a), own_label(a)
+    if kr:                                       # 근거가 없는 시장에는 사라·팔라고 하지 않고 차트의 모양만 말한다
+        say = own_say = {R.BUY: '오름세입니다', R.WAIT: '오름세가 덜 갖춰졌습니다', R.EDGE: '200일 평균 바로 아래입니다', R.AVOID: '오름세가 깨져 있습니다'}[a['state']]
+        no_line = own_line = f'200일 평균은 {m(a["sma200"])}입니다. 국내에서는 이 모양이 앞날을 가려내지 못해 사라거나 팔라고 하지 않습니다.'
     until = D.next_sessions(date, WAIT_DAYS)
     st, ev = a['state'], lambda text, value, unit: dict(text=text, value=round(value, 4), unit=unit, source='공동 시세 풀 일봉', as_of=date)
     trig = []
@@ -159,6 +172,8 @@ def signal(ticker, asof=None, with_bars=False):
         add('trend', 'recheck', '>', a['need'], f'종가가 {m(a["need"])} 위로 올라오면 다시 봅니다.', until)
     if st != R.AVOID:
         add('sell', 'holder_sell', '<', a['sell'], f'종가가 {m(a["sell"])} 아래면 파세요.', D.next_sessions(date, 1))
+    if kr:
+        trig = [dict(x, effect='recheck', text=f'종가가 {m(x["value"])} {"아래로 내려가면" if x["op"] == "<" else "위로 올라오면"} 차트의 모양이 바뀝니다.') for x in trig]
     checks = []
     if a.get('earliest'):
         checks.append(dict(date=D.next_sessions(date, a['earliest']), what='지금 필요한 가격을 지킨다고 할 때 오름세 조건이 모두 갖춰지는 가장 이른 날입니다.'))
@@ -166,23 +181,24 @@ def signal(ticker, asof=None, with_bars=False):
             ev(f'200일 평균은 한 달 전보다 {pct(abs(a["slope200"]), False)} {"올랐습니다" if a["slope200"] > 0 else "내렸습니다"}.', a['slope200'] * 100, '%'),
             ev(f'1년 최고 종가까지 {pct(1 - a["close"] / a["high252"], False)} 남았습니다.' if a['close'] < a['high252'] else '1년 최고 종가를 새로 썼습니다.', (a['close'] / a['high252'] - 1) * 100, '%'),
             ev(f'한 달 전 가격은 1년 전보다 {pct(abs(a["mom"]), False)} {"높았습니다" if a["mom"] > 0 else "낮았습니다"}.', a['mom'] * 100, '%')]
-    s, base = STATS['states'][st], STATS['all']
+    s, base = (KR['states'][st], KR['all']) if kr else (STATS['states'][st], STATS['all'])
+    src, end = (f'국내 {KR["stocks"]}곳 {KR["start"][:4]}~{KR["end"][:4]}년', KR['end']) if kr else (f'검증 {STATS["period"]}', STATS['end'])
     lose = 1 - s['win60'] if st == R.BUY else s['win60']
-    counter = [dict(text=f'과거 같은 상태에서도 60거래일 뒤 100번 중 {lose * 100:.0f}번은 {"내렸습니다" if st == R.BUY else "올랐습니다"}.', value=round(lose * 100, 1), unit='%', source=f'검증 {STATS["period"]}', as_of=STATS['end'])]
-    if st == R.BUY:
-        counter.append(dict(text=f'같은 상태의 종목도 60거래일 안에 100번 중 {s["drop20"] * 100:.0f}번은 20% 넘게 빠졌습니다. 곧 오른다는 뜻이 아니라 크게 빠질 위험이 낮다는 뜻입니다.', value=round(s['drop20'] * 100, 1), unit='%', source=f'검증 {STATS["period"]}', as_of=STATS['end']))
-    entry = 'buy' if st == R.BUY else 'avoid' if st == R.AVOID else 'wait'
+    counter = [dict(text=f'과거 같은 상태에서도 60거래일 뒤 100번 중 {lose * 100:.0f}번은 {"내렸습니다" if st == R.BUY else "올랐습니다"}.', value=round(lose * 100, 1), unit='%', source=src, as_of=end)]
+    if st == R.BUY and not kr:
+        counter.append(dict(text=f'같은 상태의 종목도 60거래일 안에 100번 중 {s["drop20"] * 100:.0f}번은 20% 넘게 빠졌습니다. 곧 오른다는 뜻이 아니라 크게 빠질 위험이 낮다는 뜻입니다.', value=round(s['drop20'] * 100, 1), unit='%', source=src, as_of=end))
+    entry = 'wait' if kr else 'buy' if st == R.BUY else 'avoid' if st == R.AVOID else 'wait'
     out.update(
         data_as_of=D.prices.us_close_kst(dt.date.fromisoformat(date)).isoformat() if cur == '$' else f'{date}T15:30:00+09:00',
         valid_until=D.prices.us_close_kst(dt.date.fromisoformat(D.next_sessions(date, 1))).isoformat(),
-        verdict=dict(entry=entry, holder='sell' if st == R.AVOID else 'hold', label=label(a), line=no_line),
-        confidence=confidence(a), horizon_days=[5, 60], triggers=trig, next_checks=checks, evidence=evid, counter=counter,
+        verdict=dict(entry=entry, holder='sell' if st == R.AVOID and not kr else 'hold', label=say, line=no_line),
+        confidence=(confidence_kr if kr else confidence)(a), horizon_days=[5, 60], triggers=trig, next_checks=checks, evidence=evid, counter=counter,
         inputs=[dict(name=b['src'], as_of=date, stale=b['stale'])])
     why = []
     if b['stale']:
         why.append(f'시세가 {day_ko(date)} 종가까지만 들어왔습니다.')
-    if cur == '₩':
-        why.append('규칙은 미국 주식으로만 검증했습니다. 국내 종목 판정은 참고로만 보세요.')
+    if kr:
+        why.append('국내 종목에서는 2018년 이후 이 신호가 급락을 가려내지 못했습니다.')
     if why:
         out.update(status='partial', reason=' '.join(why), **({} if b['stale'] else dict(critical_missing=False)))
     hist = R.trades(b['date'], b['open'], b['close']) if len(b['close']) > 750 else []
@@ -191,19 +207,21 @@ def signal(ticker, asof=None, with_bars=False):
         s2 = analyze({k: (v + [now_px['price']] if k == 'close' else v + ['지금'] if k == 'date' else v) for k, v in b.items() if k in ('close', 'date')})
         now_px = dict(price=now_px['price'], time=now_px['time'], state=s2['state'], label=label(s2))
     plan = []
-    if st == R.BUY:
+    if st == R.BUY and not kr:
         at = a['close']
         plan.append(f'지금 가격 {m(at)}, 파는 선 {m(a["sell"])}: 틀리면 잃는 폭은 약 {pct(1 - a["sell"] / at, False)}입니다.')
     a['open'] = next_open(date, None if asof else now).isoformat() if cur == '$' else None
     out['detail'] = dict(
-        url=URL + t, holder_label=own_label(a), holder_line=own_line, numbers={k: (round(v, 6) if isinstance(v, float) else v) for k, v in a.items()}, live=now_px, history=hist[-40:],
-        sections=[dict(title='갖고 있다면: ' + own_label(a), lines=[own_line] + plan),
+        url=URL + t, holder_label=own_say, holder_line=own_line, numbers={k: (round(v, 6) if isinstance(v, float) else v) for k, v in a.items()}, live=now_px, history=hist[-40:],
+        sections=[dict(title='갖고 있다면: ' + own_say, lines=[own_line] + plan),
                   dict(title='왜 이렇게 봤나', lines=[e['text'] for e in evid]),
                   dict(title='얼마나 믿을 수 있나', lines=[
-f'{STATS["period"]} 검증에서 이 상태의 종목이 60거래일 안에 20% 넘게 빠진 비율은 {prob(s["drop20"])}, 전체는 {prob(base["drop20"])}였습니다.',
-                      f'60거래일 뒤 오른 비율은 {prob(s["win60"])}, 전체는 {prob(base["win60"])}입니다. {"오를 종목을 맞히는 힘은 작지만 있었습니다" if STATS["passed"]["gain"] else "오를 종목을 맞히는 힘은 확인되지 않았습니다"}.'])])
+                      f'{src}에서 이 상태의 종목이 60거래일 안에 20% 넘게 빠진 비율은 {prob(s["drop20"])}, 전체는 {prob(base["drop20"])}였습니다.',
+                      f'60거래일 뒤 오른 비율은 {prob(s["win60"])}, 전체는 {prob(base["win60"])}입니다. {"국내에서는 급락을 피하는 힘도, 오를 종목을 맞히는 힘도 확인되지 않았습니다" if kr else "오를 종목을 맞히는 힘은 작지만 있었습니다" if STATS["passed"]["gain"] else "오를 종목을 맞히는 힘은 확인되지 않았습니다"}.'])])
     if now_px and now_px['state'] != st:
         out['detail']['sections'].insert(0, dict(title='장중', lines=[f'지금 {josa(m(now_px["price"]), "으로", "로")} 장을 마치면 판정이 \'{now_px["label"]}\'로 바뀝니다.']))
+    if kr:
+        out['detail']['sections'].pop(0)
     if with_bars:
         out['_bars'] = b
     return out
