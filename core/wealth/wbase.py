@@ -77,6 +77,27 @@ def _rows_of(v):
     return v if isinstance(v, list) else []
 
 
+def rows_ok(v):
+    """계좌 칸을 제대로 읽었나 — 줄이 목록이고, 줄마다 종목·수량이 있고, 빈 목록이면 지문도 비었나. 아니면 '미보유'가 아니라 '모름'(12/22)."""
+    if isinstance(v, dict) and not any(isinstance(v.get(k), list) for k in ('rows', 'holdings', 'positions', 'items')):
+        return bool(v) and all(isinstance(x, (int, float)) for x in v.values())
+    rows = _rows_of(v)
+    if not rows:
+        return not (isinstance(v, dict) and v.get('fp'))
+    for r in rows:
+        if not isinstance(r, dict):
+            return False
+        t = str(r.get('ticker') or r.get('sym') or r.get('key') or r.get('code') or '').strip()
+        if t.upper().startswith('CASH'):
+            continue
+        try:
+            if not TICK_RE.match(t) or not float(r.get('qty', r.get('quantity', r.get('shares', 'x')))) >= 0:
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
 def holdings(L):
     """장부 wealth/db/holdings.json → {계좌 id: {티커: {'qty', 'cur', 'name'}}}. 형식이 조금 달라도 받는다
     ({accounts:{id:{rows:[…]}}} · {id:{rows|holdings:[…]}} · {holdings:[{account,ticker,qty}]}). 현금(CASH_*)은 뺀다."""
@@ -222,7 +243,7 @@ def hq_action_letter(hub, ids, why, t=None):
 - 상한: 웹 검색 0회 · 계정 B 사용량 약 1% 안
 - 결과 둘 곳: 처리 줄만(이 일감 파일) — 회신 편지 없음
 - 알림 id: {', '.join(ids)}
-- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 `wealth/turn/push_state.json`의 `sent`에서 위 id를 찾는다. `said`가 있고 `at`이 30분 안이면 그 글을 **한 글자도 바꾸지 말고 PushNotification**으로 석스님 휴대폰에 한 줄(비공개 길). id가 없거나 `said`가 없거나 30분이 지났으면 아무것도 보내지 않고 처리 줄에 '보내지 않음'만 — 서버가 보내기 직전 조건을 다시 확인해 통과한 글만 거기 남는다. `alerts.jsonl`의 글로 대신하지 않는다. 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
+- 할 일: 비공개 장부 seoks-ledger(add_repo push)를 붙여 둘 다 최신으로 받은 뒤 바로 `python3 core/wealth/push.py said --ledger <장부> --id <위 id>`를 돌린다(보낸 글·30분·봤음·계좌·조건을 그 자리에서 다시 확인). 글이 나오면 **한 글자도 바꾸지 말고 PushNotification**으로 석스님 휴대폰에 한 줄(비공개 길). '보내지 않음'이 나오면 아무것도 보내지 않고 처리 줄에 그렇게만. `alerts.jsonl`이나 다른 파일의 글로 대신하지 않는다. 이 편지·처리 줄·커밋 메시지에는 종목·비중을 쓰지 않는다.
 
 ## 막힌 것
 없음
@@ -241,6 +262,7 @@ def acks(data):
 def acked(x, ack):
     """이 울림을 봤다고 눌렀나 — 처음 알림·다시 알림 어느 쪽에 눌러도. 트리거 이름으로 누른 것은 이번에 울린 뒤에 누른 것만(지난 울림의 '봤음'이 새 울림을 막지 않게)."""
     tid = str(x.get('id'))
+    since = str(x.get('fired_ts') or x.get('fired_at') or '')
     if x.get('acked') or str(x.get('fire_id')) in ack or any(str(v) in ack for v in (x.get('repeated') or {}).values()):
         return True
-    return any(k in ack and not (ack[k] and x.get('fired_at') and ack[k][:16] < str(x['fired_at'])[:16]) for k in (tid, alert_id('trigger', tid, 'fire')))
+    return any(k in ack and not (ack[k] and since and ack[k][:19 if x.get('fired_ts') else 16] < since[:19 if x.get('fired_ts') else 16]) for k in (tid, alert_id('trigger', tid, 'fire')))

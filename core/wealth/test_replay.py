@@ -242,6 +242,182 @@ def second_review():
     ok('줄이자' in s and quiet(s1) and s1 and y['state'] == '발동' and '줄이자' in s2, '모름이라 알렸으면 확인된 뒤 다시 알림')
 
 
+def third_review():
+    """12/22 세 번째 검증(아스트라)에서 나온 반례."""
+    ver = lambda x, f: CC.verify(x, f, [x])['ok']
+    import ledger as LG
+    # A1 발표 시각 — 날짜만 적힌 known_at은 실제로 받은 때로. 실제 장부 읽기 길까지
+    ok(CC.known(LG, {'known_at': '2026-12-24', 'got_at': '2026-12-24T22:40:00+09:00'}) == at('2026-12-24T22:40'), '날짜만 있으면 받은 시각')
+    ok(CC.known(LG, {'known_at': '2026-12-24'}) >= at('2026-12-26T00:00'), '받은 시각도 없으면 뒤로 미룸')
+    ok(CC.known(LG, {'known_at': '2026-12-24T22:30+09:00', 'got_at': '2026-12-27T01:00+09:00'}) == at('2026-12-24T22:30'), '시각이 있으면 그 시각')
+    rs, gs = LG._read_series, LG.get_series
+    LG._read_series = lambda i: [{'date': '2026-11-01', 'value': '129.1', 'known_at': '2026-12-24', 'got_at': '2026-12-24T22:40:00+09:00'}]
+    LG.get_series = lambda ids, **k: {}
+    try:
+        tmp = tempfile.mkdtemp()
+        rel = CC.facts(tmp, tmp, [], at('2026-12-25T07:00'), series=['fred:PCEPILFE'])['rel']
+    finally:
+        LG._read_series, LG.get_series = rs, gs
+    f = F('2026-12-25T07:00', hold=('ETF',), rel=rel)
+    f['bars']['AAA'] += [(d, 530.0, None) for d in ('2026-12-22', '2026-12-23', '2026-12-24')]
+    f['bars']['^GSPC'] += [(d, 7250.0, None) for d in ('2026-12-22', '2026-12-23', '2026-12-24')]
+    f['stance']['valid_until'] = '2027-01-31'
+    pce2 = {'type': 'all', 'of': FIRST['verify'][:2]}
+    ok(CC.one(pce2, FIRST, f)['ok'] is not True, '발표 뒤 종가가 하루면 이틀이 아님(날짜만 있는 실제 자료)')
+    # A4 '또는' 갈래 안의 발표
+    ok(CC.one({'type': 'any', 'of': [pce2, {'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 1}]}, {**FIRST, 'verify': []}, f)['ok'] is not True, "'또는' 갈래 안의 발표도 그 뒤 종가만")
+    # A2·A3 다른 종목의 이틀·추정을 빌려 쓰지 않음, 부등호
+    one_day = {'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285}
+    ok(CC.lint({**HALF, 'verify': [one_day, {'type': 'close', 'ticker': 'AAA', 'op': '>', 'value': 1, 'days': 2}, *HALF['verify'][1:]]}), '다른 종목의 이틀을 빌리면 막음')
+    ok(CC.lint({**HALF, 'verify': [HALF['verify'][0], {'type': 'rev', 'ticker': 'AAA', 'want': 'down'}]}), '다른 종목의 추정을 빌리면 막음')
+    duo = {**HALF, 'target': 'AAA·CCC', 'action': 'acc1 AAA 줄이고 CCC로', 'label': 'CCC 종가 100 위 이틀 + AAA 종가 90 아래', 'cond': {'type': 'manual'}}
+    c1, a1 = {'type': 'close', 'ticker': 'CCC', 'op': '>', 'value': 100}, {'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 90}
+    ok(not CC.lint({**duo, 'verify': [{**c1, 'days': 2}, a1]}) and CC.lint({**duo, 'verify': [c1, {**a1, 'days': 2}]}), '대상이 둘이면 이틀이라고 적은 그 종목에')
+    w = {'type': 'ind', 'series': 'fg', 'op': '<', 'value': 20}
+    ok(not CC.covered(w, [{**w, 'op': '<='}]) and CC.covered({**w, 'op': '<='}, [w]) and CC.covered(w, [w]), '느슨한 부등호는 엄격한 선을 대신 못 함')
+    # A6 깨진 계좌 칸
+    for v, good in (({'holdings': None, 'fp': 'abc'}, False), ({'rows': [], 'fp': 'abc'}, False), ({'rows': [{'ticker': 'AAA'}]}, False), ({'rows': [{'ticker': 'AAA', 'qty': 'x'}]}, False), ({}, False),
+                    ({'rows': []}, True), ({'rows': [{'ticker': 'AAA', 'qty': 3}, {'ticker': 'CASH_USD'}]}, True)):
+        ok(PU.B.rows_ok(v) is good, f'계좌 칸 {v} → {good}')
+    tmp = tempfile.mkdtemp()
+    os.makedirs(os.path.join(tmp, 'wealth', 'db'))
+    json.dump({'accounts': {'acc1': {'holdings': None, 'fp': 'abc'}}}, open(os.path.join(tmp, 'wealth', 'db', 'holdings.json'), 'w'))
+    ok('acc1' not in CC.facts(tmp, tmp, [], at('2026-12-23T07:00'))['hold'], '깨진 계좌는 빈 계좌가 아니라 모름')
+    # A8 중립 문구
+    n = AG.neutral({'id': 'x', 'kind': 'trigger', 'target': 'BBB', 'left': ['BBB 지금 5주 정리', '전량 처분', 'BBB 종가 285 아래 — 확정 전']})
+    ok('정리' not in str(n['push']) and '처분' not in str(n['push']) and '확정 전' in str(n['push']), '중립 문구에 자유 글이 안 섞임')
+    # C4 풀림 조건에만 있는 발표 자료도 읽음
+    got = {}
+    fx, CC.facts = CC.facts, lambda *a: got.setdefault('s', a[-1]) and {} or {}
+    TW.facts_for('', '', [{**HALF, 'release_verify': [FIRST['verify'][1]]}], None)
+    CC.facts = fx
+    ok(got['s'] == {'fred:PCEPILFE'}, '풀림 조건의 발표 자료도 모음')
+
+    # ── 줄 세우고 보내는 길
+    def world(xs, f, subs=0):
+        tmp = tempfile.mkdtemp()
+        L, hub = os.path.join(tmp, 'L'), os.path.join(tmp, 'H')
+        os.makedirs(os.path.join(L, 'wealth', 'turn')); os.makedirs(os.path.join(hub, 'core', 'b', 'inbox')); os.makedirs(os.path.join(tmp, 'wealth', 'push'))
+        json.dump({'triggers': copy.deepcopy(xs)}, open(os.path.join(L, 'wealth', 'triggers.json'), 'w'))
+        accounts(L)
+        if subs:
+            PU.B.write(PU.subs_path(tmp), [{'endpoint': f'e{i}'} for i in range(subs)])
+        return L, tmp, hub
+
+    def watch(w, f):
+        TW.run(w[0], w[2], w[1], t=f['t'], q={'px': {'BBB': 280.0}, 'bars': {}, 'ind': {}, 'eps': {}}, F=f)
+
+    def push(w, f, tg=None, mins=0):
+        out, t = [], f['t'] + dt.timedelta(minutes=mins)
+        PU.send(w[0], w[1], tg=lambda m: (out.append(m), tg(m) if tg else 'ok')[1], t=t, hub=w[2], live=PU.live_of(w[0], w[2], t, f))
+        return '\n'.join(out)
+
+    def edit(w, fn):
+        p = os.path.join(w[0], 'wealth', 'triggers.json')
+        d = json.load(open(p))
+        fn(d['triggers'])
+        json.dump(d, open(p, 'w'))
+
+    def ack(w, *ids, t='2026-12-23T07:01:00+09:00'):
+        json.dump([{'id': i, 'at': t} for i in ids], open(os.path.join(w[1], 'wealth', 'push', 'ack.json'), 'w'))
+    f = bbb_at('2026-12-23T07:00')
+    # C1·A5 할 일을 고치면 옛 글은 막히고 새 글이 한 번 나감
+    for fn, new in ((lambda T: T[0].update(action='acc1 BBB 두 주만 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 하향일 때'), '두 주만'), (lambda T: T[0].update(say={'hit': 'BBB 두 주만 줄이자'}), '두 주만')):
+        w = world([HALF], f)
+        watch(w, f)
+        edit(w, fn)
+        s0 = push(w, f)
+        watch(w, f)
+        s1 = push(w, f, mins=1)
+        ok('줄이자' not in s0 and new in s1, f'고친 할 일이 새로 나감 ({s1[:120]})')
+        ok(push(w, f, mins=2) == '', '같은 글은 되풀이하지 않음')
+    # B2 '확인 필요' 동안 누른 봤음
+    w = world([HALF], f)
+    watch(w, f)
+    push(w, f)
+    fid = TW.load_triggers(w[0])[1][0]['fire_id']
+    h = copy.deepcopy(f); h['est'] = {}
+    watch(w, h)
+    push(w, h, mins=20)
+    ack(w, fid, t='2026-12-23T10:05:00+09:00')
+    watch(w, f)
+    ok(push(w, f, mins=40) == '' and TW.load_triggers(w[0])[1][0]['state'] == '발동', '모름 동안 누른 봤음도 살아 있어 다시 안 울림')
+    # C2·C3 묶음에서 한 장이 지워지거나 한 장만 봤음
+    pair = [{**HALF, 'axis': 'semi'}, {**HALF, 'axis': 'semi', 'id': 't20261222-half2'}]
+    for how in ('지움', '봤음'):
+        w = world(pair, f)
+        watch(w, f)
+        edit(w, lambda T: T.pop(0)) if how == '지움' else ack(w, HALF['id'])
+        s0 = push(w, f)
+        watch(w, f)
+        s1 = push(w, f, mins=2)
+        ok('줄이자' not in s0 and '줄이자' in s1 and '2장' not in s1, f'묶음 한 장 {how} — 남은 장은 혼자 나감')
+    # B3 긴 글이 나뉘어 뒤 조각만 실패
+    long = {**HALF, 'basis': '근거 ' + '가나다라마바사 ' * 700}
+    w = world([long], f)
+    watch(w, f)
+    seen = []
+    ts = PU.tg_text
+    PU.tg_text = lambda b, every=False: '첫 조각\n\n' + '나' * 3990 + '\n\n끝 조각'
+    try:
+        push(w, f, tg=lambda m: seen.append(m) or ('ok' if len(seen) == 1 else '실패'))
+    finally:
+        PU.tg_text = ts
+    n0 = len(seen)
+    s1 = push(w, f, mins=6)
+    ok(n0 >= 2 and seen[0] not in s1 and s1.count('조각') <= 1 and s1, '못 나간 조각만 다시 보냄')
+    # A7·B4 앱 푸시 — 기기 사이에도 다시 확인, 보낸 것은 곧바로 적음
+    w = world([HALF], f, subs=2)
+    watch(w, f)
+    so, vp, hits = PU.send_one, PU.vapid, []
+    PU.vapid = lambda d: (None, None)
+
+    def fake(s, p, *a, **k):
+        hits.append(str(p))
+        ack(w, HALF['id'], t='2026-12-23T07:00:30+09:00')   # 첫 기기로 나간 뒤 '봤음'
+        return 201
+    PU.send_one = fake
+    try:
+        s0 = push(w, f)
+        ok(len(hits) == 1 and s0 == '', "첫 기기 뒤 '봤음'이면 둘째 기기·텔레그램은 안 나감")
+        w = world([HALF], f, subs=1)
+        watch(w, f)
+        hits.clear()
+        PU.send_one = lambda s, p, *a, **k: hits.append(1) or 201
+
+        def boom(m):
+            raise KeyboardInterrupt
+        try:
+            push(w, f, tg=boom)
+        except KeyboardInterrupt:
+            pass
+        push(w, f, mins=1)
+        ok(len(hits) == 1, '앱으로 나간 뒤 멈춰도 앱에 두 번 안 감')
+        ok('줄이자' in push(w, f, mins=6), '못 간 텔레그램은 5분 뒤 감')
+    finally:
+        PU.send_one, PU.vapid = so, vp
+    # A9 B 실행기가 띄울 글 — 그 자리에서 다시 확인
+    w = world([HALF], f)
+    watch(w, f)
+    push(w, f)
+    fid = TW.load_triggers(w[0])[1][0]['fire_id']
+    say = lambda mins=5, g=f: PU.said(w[0], w[1], w[2], fid, f['t'] + dt.timedelta(minutes=mins), PU.live_of(w[0], w[2], f['t'] + dt.timedelta(minutes=mins), g))
+    ok('줄이자' in say() and say(40) == '', '30분 안에만')
+    g = copy.deepcopy(f); g['hold']['acc1']['BBB']['qty'] = 5.0
+    ok(say(5, g) == '', '그사이 계좌가 바뀌면 안 띄움')
+    ack(w, fid)
+    ok(say() == '', '봤음이면 안 띄움')
+    # C5·C6
+    late = F('2026-12-22T06:04', '2026-12-18')
+    w = world([HALF], late)
+    watch(w, late)
+    late['t'] = at('2026-12-22T15:00')
+    watch(w, late)
+    ok([p for r, _, fs in os.walk(w[2]) for p in fs if '트리거자료빔' in p], '확인 필요로 있던 장도 종가 수집이 고장 나면 알림')
+    x = {'id': 'a', 'fired_at': '2026-12-26T10:30+09:00', 'fired_ts': '2026-12-26T10:30:50+09:00'}
+    ok(not PU.B.acked(x, {'a': '2026-12-26T10:30:05+09:00'}) and PU.B.acked(x, {'a': '2026-12-26T10:31:00+09:00'}), '같은 분에 누른 지난 봤음은 새 울림을 안 막음')
+
+
 def main():
     TW.stale_accounts = lambda L: STALE
     STALE = set()
@@ -429,6 +605,7 @@ def main():
     ok(any('추정' in b for b in CC.lint({**HALF, 'verify': HALF['verify'][:1]})), '추정 빠짐')
     ok(CC.lint({k: v for k, v in HALF.items() if k != 'verify'}), 'verify 없음')
     second_review()
+    third_review()
     print(f'지난 알림 되돌려 보기 시험 {N}개 통과')
 
 

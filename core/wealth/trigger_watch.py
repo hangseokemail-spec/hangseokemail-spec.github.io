@@ -588,7 +588,7 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
 
 def facts_for(hub, L, trs, t):
     """그 트리거들을 재는 데 필요한 자료 전부."""
-    series = {str(v['series']) for x in trs if isinstance(x, dict) for v in CC.leaves(x.get('verify')) if v.get('type') == 'released' and v.get('series')}
+    series = {str(v['series']) for x in trs if isinstance(x, dict) for v in [*CC.leaves(x.get('verify')), *CC.leaves(x.get('release_verify'))] if v.get('type') == 'released' and v.get('series')}
     return CC.facts(hub, L, CC.needs(trs) | {str(x['target']) for x in trs if isinstance(x, dict) and x.get('target') and x.get('target') not in IND and B.TICK_RE.match(str(x['target']))},
                     t, pool_sym, series)
 
@@ -865,9 +865,14 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x.update(state='해제', closed_at=B.stamp(t), close_why='알린 뒤 계좌가 바뀜 — 다음 할 일은 새 판단에서')
             continue
         grp_ = x.get('fire_group') if st == '발동' else None
-        if grp_ and x.get('fire_id') not in SENT and any(y.get('state') != '발동' or y.get('fire_id') != x.get('fire_id') for y in trs if isinstance(y, dict) and str(y.get('id')) in grp_):
-            x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
+        if grp_ and x.get('fire_id') not in SENT and not B.acked(x, ack) and \
+                {str(y.get('id')) for y in trs if isinstance(y, dict) and y.get('state') == '발동' and y.get('fire_id') == x['fire_id'] and not B.acked(y, ack)} != set(grp_):
+            x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀리거나 빠지거나 '봤음'이 눌려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
             for k in ('fire_id', 'fire_group', 'hold_sig', 'repeated', 'acked'):
+                x.pop(k, None)
+        if st == '발동' and x.get('fire_sig') and x['fire_sig'] != CC.act_sig(x) and not B.acked(x, ack):
+            x['state'] = st = '대기'   # 울린 뒤 할 일을 고침 — 옛 글은 문에서 막히니 새 글로 다시 울림
+            for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified'):
                 x.pop(k, None)
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
@@ -893,10 +898,13 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 if not px_stale(x.get('target'), q, t.date()):
                     x['measure'] = measure(x.get('cond'), x.get('target'), q) or x.get('measure')
                 x['checked'], x['stage'], x['say_now'] = B.stamp(t), 'watch', x['check_why']
+                if v['ok'] is None and any('시세 수집 확인' in str(z) for z in v['left']):
+                    blind.append(tid)
                 if not (v['ok'] is True and OPEN):
                     continue
-                if x.get('fire_id') and not x.get('told_hold'):   # 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
+                if x.get('fire_id') and (not x.get('told_hold') or B.acked(x, ack)):   # 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
                     x['state'] = st = '발동'
+                    x.pop('told_hold', None)
                     x.pop('check_why', None)
                 else:
                     x['state'] = st = '대기'   # 이제 다 확인됨 — 아래에서 정식으로 발동
@@ -988,6 +996,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             rec['sigs'] = {tid: CC.act_sig(x)}
             rec['verified'] = {'at': v['at'], 'rows': x['checks']}
             x.pop('fire_group', None)
+            x['fire_sig'], x['fired_ts'] = CC.act_sig(x), t.isoformat(timespec='seconds')
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
             rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))

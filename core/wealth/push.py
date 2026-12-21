@@ -278,6 +278,13 @@ def tg_send_all(text, sender=None):
     return ' · '.join(str(r) for r in rs) if rs else '보낼 글 없음'
 
 
+def tg_parts(text, sender=None):
+    """→ (결과 글, 하나라도 나갔나, 못 나간 조각들). 긴 글이 나뉘어 일부만 나가면 못 나간 조각만 다시 보내게."""
+    rs = [(c, (sender or tg_send)(c)) for c in tg_chunks(text)]
+    bad = [c for c, r in rs if not _good(r)]
+    return ' · '.join(str(r) for _, r in rs) or '보낼 글 없음', len(bad) < len(rs), bad
+
+
 def tg_send(text):
     try:
         sys.path.insert(0, os.path.join(B.HUB, 'core', 'notify'))
@@ -353,6 +360,25 @@ def due(L, t=None, live=None, hub=None, ack=None):
     return out, st
 
 
+def said_of(a):
+    return f"{a.get('title') or ''} — {a.get('push') or ''}"[:600]
+
+
+def said(L, data, hub, i, t=None, live=None):
+    """B 실행기가 휴대폰에 한 번 더 띄울 글 — 이미 나간 글이고, 30분 안이고, 지금도 전부 맞을 때만. 아니면 ''."""
+    t = t or B.now()
+    st = (B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}).get('sent') or {}
+    r = st.get(i) or {}
+    a = next((z for z in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl')) if z.get('id') == i), None)
+    if not r.get('said') or not a or str(r.get('at') or '') < (t - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes'):
+        return ''
+    if a.get('kind') == 'trigger' and not a.get('note'):
+        live = live or live_of(L, hub, t)
+        if not AG.passed(a, t, live) or any(B.acked(v['x'], B.acks(data)) for v in live(AG.ids_of(a)).values()):
+            return ''
+    return r['said']
+
+
 def _good(r):
     r = str(r or '')
     return bool(r) and not any(w in r for w in ('실패', '없음', 'fail'))
@@ -390,10 +416,11 @@ def _send(L, data, dry, opener, tg, t, hub, live):
                     continue
             elif not a.get('note') and not AG.passed(a, tnow, live):
                 continue
-            bodies.append((x, tg_body(a)))
+            bodies.append((x, tg_body(a) + ('\n\n(조금 전 알림과 같은 할 일입니다 — 이미 하셨으면 넘기세요)' if a.get('kind') == 'trigger' else '')))
         for x, body in bodies:   # 한 건씩 — 하나가 막혀도 나머지가 겹쳐 나가지 않게
-            if not _good(tg_send_all('자산관리사: 행동 알림 다시\n\n' + body, tg)):
-                keep_.append({**x, 'first': x.get('first') or x['at'], 'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')})
+            left = [c for p in x['parts'] for c in tg_parts(p, tg)[2]] if x.get('parts') else tg_parts('자산관리사: 행동 알림 다시\n\n' + body, tg)[2]
+            if left:
+                keep_.append({**x, 'parts': left, 'first': x.get('first') or x['at'], 'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')})
         st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again] + keep_
         if not batch:
             B.write(stp, st, mode=0o644)
@@ -402,53 +429,68 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         return 0
     subs = B.load(subs_path(data), []) or []
     pv, pb = vapid(data) if subs else (None, None)
-    keep, gone, oks, web = [], 0, 0, {}
-    for s in subs:
-        bad, miss = False, 0
-        for a in batch:
-            code = 201 if dry else send_one(s, payload_of(a), pv, pb, 'high' if a.get('level') == 'strong' else 'normal', opener=opener)
-            if code in (200, 201, 202):
-                oks += 1
-                web[a['id']] = web.get(a['id'], 0) + 1
-                s['fails'] = 0
-            elif code in (404, 410):
-                bad = True
-                break
-            else:
-                miss += 1
-        if miss == len(batch):   # 한 회차에 여러 건이 막혀도 한 번으로 — 잠깐 장애로 기기 등록이 지워지지 않게
-            s['fails'] = int(s.get('fails') or 0) + 1
-        if bad or int(s.get('fails') or 0) >= 5:
-            gone += 1
-        else:
-            keep.append(s)
-    if not dry and (gone or subs):
-        B.write(subs_path(data), keep)
-    if fresh_live and not dry:   # 앱 푸시를 보내는 사이 장부가 바뀌었을 수 있음 — 텔레그램 직전에 새로 읽어 한 번 더
-        live = live_of(L, hub, t or B.now())
     st.setdefault('sent', {})
-    lost, told = [], []
-    every = not keep   # 앱을 받는 기기가 없으면 다시 알림도 텔레그램으로
+    lost, told, oks, dead, miss, hit = [], [], 0, set(), set(), set()
+    every = not subs   # 앱을 받는 기기가 없으면 다시 알림도 텔레그램으로
     news = [a for a in batch if a.get('kind') != 'trigger']
     groups = ([news] if news and len(tg_text(news, every)) <= TG_MAX else [[a] for a in news]) + [[a] for a in batch if a.get('kind') == 'trigger']
+    later = (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes')
     for grp in groups:   # 할 일은 한 건씩, 소식은 한 통으로 — 일부만 실패해도 나간 것이 다시 나가지 않게
-        text = tg_text(grp, every)
-        valid = all(a.get('note') or a.get('kind') != 'trigger' or AG.passed(a, t or B.now(), live) for a in grp)
-        r = '건너뜀(시험)' if dry else '앱만' if not text else '그사이 조건이 바뀜' if not valid else tg_send_all(text, tg)
-        went = bool(text) and valid and _good(r)
+        now_live = live
+
+        def still(a):   # 채널마다 보내기 바로 앞에서 장부·자료·봤음을 새로 읽어 다시 확인
+            if a.get('note') or a.get('kind') != 'trigger':
+                return True
+            lv = live_of(L, hub, t or B.now()) if fresh_live and not dry else now_live
+            k = B.acks(data)
+            return AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) for v in lv(AG.ids_of(a)).values())
+        web = {}
+        for i, s in enumerate(subs):
+            for a in grp:
+                if i in dead or not still(a):
+                    continue
+                code = 201 if dry else send_one(s, payload_of(a), pv, pb, 'high' if a.get('level') == 'strong' else 'normal', opener=opener)
+                if code in (200, 201, 202):
+                    oks += 1
+                    web[a['id']] = web.get(a['id'], 0) + 1
+                    hit.add(i)
+                elif code in (404, 410):
+                    dead.add(i)
+                else:
+                    miss.add(i)
+        text = tg_text(grp, every or not any(web.values()))
+        for a in grp:   # 앱으로 나간 것은 곧바로 적음 — 텔레그램 앞에서 멈춰도 앱에 두 번 가지 않고, 텔레그램은 5분 뒤에 감
+            if web.get(a['id']) and not dry:
+                st['sent'][a['id']] = {'at': B.stamp(tnow), 'web': web[a['id']], 'tg': '', 'said': said_of(a)}
+                if text:
+                    st.setdefault('tg_again', []).append({'at': later, 'rec': a})
+        if web and not dry:
+            B.write(stp, st, mode=0o644)
+        valid = all(still(a) for a in grp)
+        r, went, left = ('건너뜀(시험)', False, []) if dry else ('앱만', False, []) if not text else ('그사이 조건이 바뀜', False, []) if not valid else tg_parts(text, tg)
         told.append(r)
+        if dry:
+            continue
         for a in grp:
-            if dry:
-                continue
+            st['tg_again'] = [z for z in st.get('tg_again') or [] if (z.get('rec') or {}).get('id') != a['id']]
             if not went and not web.get(a['id']):   # 어디로도 못 나감 — 보낸 것으로 적지 않고 다음 회차에 다시(이틀까지)
-                if valid:
+                if valid and text:
                     lost.append(a['id'])
                 continue
-            st['sent'][a['id']] = {'at': B.stamp(tnow), 'web': web.get(a['id'], 0), 'tg': str(r)[:40], 'said': f"{a.get('title') or ''} — {a.get('push') or ''}"[:600] if valid else ''}
-            if text and valid and (a.get('loud') or not went):   # 강한 알림은 5분 뒤 한 번 더(앱만 가고 텔레그램이 안 갔어도 한 번 더)
-                st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes'), 'rec': a})
-        if not dry:
-            B.write(stp, st, mode=0o644)
+            st['sent'][a['id']] = {'at': B.stamp(tnow), 'web': web.get(a['id'], 0), 'tg': str(r)[:40], 'said': said_of(a) if valid else ''}
+            if text and valid and (a.get('loud') or not went):   # 강한 알림은 5분 뒤 한 번 더(12/10 석스님 "도저히 모를 수가 없게"). 앱만 가고 텔레그램이 안 갔어도
+                st['tg_again'].append({'at': later, 'rec': a})
+        if went and left:   # 나뉜 글의 못 나간 조각만 다시
+            st['tg_again'] = [z for z in st['tg_again'] if (z.get('rec') or {}).get('id') != grp[0]['id']] + [{'at': later, 'rec': grp[0], 'parts': left}]
+        B.write(stp, st, mode=0o644)
+    for i in miss - hit:   # 한 회차에 여러 건이 막혀도 한 번으로 — 잠깐 장애로 기기 등록이 지워지지 않게
+        subs[i]['fails'] = int(subs[i].get('fails') or 0) + 1
+    for i in hit:
+        subs[i]['fails'] = 0
+    keep = [s for i, s in enumerate(subs) if i not in dead and int(s.get('fails') or 0) < 5]
+    gone = len(subs) - len(keep)
+    if not dry and subs:
+        B.write(subs_path(data), keep)
     sent, tgr = st['sent'], ' · '.join(sorted(set(map(str, told))))
     cut = (tnow - __import__('datetime').timedelta(days=4)).isoformat(timespec='minutes')
     if len(sent) > 400:   # 다시 보낼 수 있는 기간(이틀)이 넉넉히 지난 기록만 정리
@@ -471,12 +513,16 @@ def _send(L, data, dry, opener, tg, t, hub, live):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['send', 'keygen', 'ping'])
+    ap.add_argument('cmd', choices=['send', 'keygen', 'ping', 'said'])
     ap.add_argument('--ledger', default='.')
     ap.add_argument('--data', default='/srv/seoks/state/radar-data')
     ap.add_argument('--hub', default=B.HUB)
     ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--id', default='')
     a = ap.parse_args()
+    if a.cmd == 'said':
+        print(said(os.path.abspath(a.ledger), a.data, os.path.abspath(a.hub), a.id) or '보내지 않음')
+        return
     if a.cmd == 'keygen':
         _, pb = vapid(a.data)
         print(f'공개 키: {pb}')
