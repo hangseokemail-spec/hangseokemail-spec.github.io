@@ -1,0 +1,12 @@
+{
+ "rules": "work",
+ "kind": "review",
+ "job": "design_council",
+ "want": "json",
+ "timeout_min": 20,
+ "id": "20261221-2225-gem-nova-이야기고르기-디자인검수",
+ "to": "gemini",
+ "model": "neon",
+ "title": "디자인 검수 — Nova(초4 아이 주간 잡지) '이야기 고르기' 단추와 '다음 이야기' 카드",
+ "prompt": "너는 디자인 협의체 Neon 석이다. 다른 자리 점수는 보지 않는다.\n\n# 대상\n초등 4학년 아이가 읽는 주간 웹 잡지 Nova(따뜻한 종이색 바탕 #F4EFE4, 잉크 #1C1A17, 빨강 #C8372D, 남색 #1F3A5F, 세리프 제목 + 산세리프 단추). 한 탭에 이야기가 두 편이면 탭 제목 아래에 ①② 고르기 줄(화면을 내려도 위에 붙어 따라옴)로 한 편만 보여 주고, 이야기 끝에는 마스코트 얼굴이 든 '다음 이야기' 카드가 있다. 잡지의 다른 곳(도장판)이 쓰는 '마스킹 테이프 붙인 종이 카드'(살짝 기울기, 3px 4px 그림자) 말투를 따랐다. 고른 쪽은 반듯한 흰 종이 카드+테이프+빨간 번호, 안 고른 쪽은 점선 테두리의 살짝 기운 베이지 카드. 편집인 요구: \"버튼이 안 이뻐\", \"아이들은 이쁘지 않으면 안 봐\", \"디자인을 가장 우선\".\n\n# 화면\n- 휴대폰 390: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/design/review/20261221-nova-story/phone_switch.jpg (오른쪽은 다음 이야기 카드)\n- 아이패드 가로 1366: https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/design/review/20261221-nova-story/ipad_switch.png\n- 다음 이야기 카드(폰 위, 아이패드 아래): https://raw.githubusercontent.com/hangseokemail-spec/hangseokemail-spec.github.io/main/core/design/review/20261221-nova-story/next_card.jpg\n\n# 할 일\n석스 디자인 채점표로 0~10점: 미감(첫인상·시선 순서·색 조화·글자와 여백·기억에 남는 서명), 실용(첫눈에 이해·터치 정확성·가독성·조작 반응·오류와 복구), 요즘다움, 석스 원칙(양쪽 정렬·같은 줄 높이·아이패드 가로·내용 정확). 아이(10~11살)가 '예쁘다, 눌러 보고 싶다'고 느낄지 따로 판단. 고칠 점은 바로 쓸 수 있는 CSS 값으로(색·크기·간격·그림자·모서리).\n\n# 답 (한국어 JSON 하나)\n{\"seat\":\"neon\",\"scores\":{\"미감\":0,\"실용\":0,\"요즘다움\":0,\"석스원칙\":0},\"kid_appeal\":\"한 줄\",\"good\":[\"…\"],\"fix\":[{\"what\":\"…\",\"css\":\"…\",\"why\":\"…\"}],\"critical\":[\"중대 결함(없으면 빈 배열)\"]}"
+}
