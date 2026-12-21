@@ -19,7 +19,8 @@ def run_one(name, cmd, subject, asof=None, timeout=60, cwd=None):
     if asof:
         args += ['--asof', asof]
     try:
-        p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout,
+                           env={**os.environ, 'HUB': os.path.abspath(cwd or '.')})
     except subprocess.TimeoutExpired:
         return None, f'{timeout}초 안에 답하지 않음'
     except OSError as e:

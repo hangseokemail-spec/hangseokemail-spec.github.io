@@ -1,10 +1,11 @@
 """세 앱의 결과(pb.signal/1)에서 한마디를 정하는 규칙. 모델을 부르지 않고, 같은 입력이면 늘 같은 답을 낸다.
 
 세 앱은 같은 질문에 투표하는 것이 아니라 서로 다른 질문에 답한다.
-    펀더멘털 = 무엇을  (가질 만한 회사인가)
+    펀더멘털 = 무엇을  (가질 만한 회사이고 값이 맞는가)
     매크로   = 시장이  (새 돈을 넣어도 되는 장인가)
     기술적   = 위험    (지금 사면 크게 빠질 위험이 큰 흐름인가)
-살 까닭은 펀더멘털이 대고, 매크로와 기술적은 막는 일만 한다. 기술적 앱은 2018~2026년 시험에서 급락할 종목을
+살 까닭은 펀더멘털이 대고, 매크로와 기술적은 막는 일만 한다. 펀더멘털의 '사세요'도 아직은 '오를 종목'이 아니라
+'값이 맞는 종목'이다(3년 뒤 중간 회사보다 나았던 비율 55%, 90% 구간 48~62%). 기술적 앱은 2018~2026년 시험에서 급락할 종목을
 거르는 데는 통했지만(60일 안 20% 넘게 빠진 비율 14.2% 대 21.6%) 더 오를 종목을 고르지는 못했다.
 그래서 평균을 내지 않는다. 앞의 문이 닫히면 뒤의 문은 열려 있어도 지나갈 수 없다.
 
@@ -19,7 +20,8 @@ SHRINK_N = 30     # 표본이 적을수록 우위를 줄여 잡는 정도
 EVENT_DAYS = 3    # 이 안에 큰 발표가 있으면 표시하고, 회사 발표면 새로 사지 않는다
 SHORT_DAYS = 10   # 차트의 판정 기간이 이보다 짧으면 오래 볼 회사를 모두 팔 까닭으로는 쓰지 않는다
 
-VERSION = 'pb.policy/3'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
+CHART_BLOCKS = False   # 값이 맞는 회사도 차트가 나쁘면 기다리게 할까. 끄면 막지 않고 위험만 알린다(README '과거로 돌려 본 결과')
+VERSION = 'pb.policy/5'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
 NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
 ORDER = ('fundamental', 'macro', 'technical')
 
@@ -55,33 +57,42 @@ def read(sig, now):
     return out
 
 
+def shut_by(engine, x, company):
+    """이 앱이 새로 사는 것을 막는가. company: 펀더멘털 앱이 답하는 회사인가"""
+    if engine == 'technical' and company and not CHART_BLOCKS:
+        return False
+    return x['entry'] == 'avoid' if engine == 'macro' else x['entry'] != 'buy'
+
+
 def _entry(r, used):
     """아직 없는 사람: (답, 따른 앱, 까닭)"""
     f, m, t = r['fundamental'], r['macro'], r['technical']
     company = 'fundamental' in used
     if company and f['state'] != 'missing':
         if f['entry'] == 'avoid':
-            return 'avoid', 'fundamental', '가질 만한 회사가 아니라면 시장과 차트가 좋아도 살 이유가 없습니다.'
+            return 'avoid', 'fundamental', '회사나 값이 맞지 않으면 시장과 차트가 좋아도 살 이유가 없습니다.'
         if f['entry'] == 'wait':
             return 'wait', 'fundamental', '회사를 살 근거가 아직 모자라 차트보다 이것이 먼저입니다.'
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
         return 'unknown', gone[0], f'{NAME[gone[0]]} 쪽 답이 없어 사라고 말할 수 없습니다.'
     good = '살 회사는 맞지만 ' if company else ''
-    mshut, tshut = 'macro' in used and m['entry'] != 'buy', t['entry'] != 'buy'
+    # 매크로는 '사지 않을 장'일 때만 막는다. 그보다 가벼운 '기다릴 장'에는 기다렸다 사도 값이 싸지지 않았다(README).
+    mshut, tshut = 'macro' in used and shut_by('macro', m, company), shut_by('technical', t, company)
     if mshut and tshut:
-        if m['entry'] == t['entry'] == 'avoid':
-            return 'wait', 'macro', f'{good}시장과 주가가 함께 내려가고 있어 둘 다 돌아서기를 기다립니다.'
-        return 'wait', 'macro' if m['entry'] == 'avoid' or t['entry'] == 'wait' else 'technical', f'{good}시장의 방향도 주가 흐름도 아직 안심할 만하지 않습니다.'
+        return 'wait', 'macro', f'{good}시장과 주가 흐름이 모두 불안해 둘 다 돌아서기를 기다립니다.'
     if mshut:
-        why = '시장이 내려가는 동안에는 좋은 회사도 함께 빠지기 쉬워 시장을 먼저 봅니다.' if company and m['entry'] == 'avoid' else \
-            '주가 흐름은 괜찮지만 시장이 받쳐 주지 않아 시장 쪽을 따릅니다.'
-        return 'wait', 'macro', why
+        return 'wait', 'macro', ('좋은 회사도 ' if company else '') + '시장이 크게 내려가는 동안에는 함께 빠지기 쉬워 시장을 먼저 봅니다.'
     if tshut:
         return 'wait', 'technical', good + ('주가 흐름이 꺾여 있어' if t['entry'] == 'avoid' else '주가 흐름이 아직 갖춰지지 않아') + \
             ' 기다립니다. 더 싸게 사려는 것이 아니라 크게 빠질 위험을 피하려는 것입니다.'
+    if company and t['entry'] != 'buy':
+        flow = '주가 흐름은 꺾여 있어' if t['entry'] == 'avoid' else '주가 흐름은 아직 갖춰지지 않아'
+        return 'buy', 'fundamental', f'값이 맞는 회사입니다. {flow} 더 빠질 수 있지만, 과거에는 흐름이 좋아지기를 기다린 쪽이 대체로 더 비싸게 사거나 사지 못했습니다.'
+    if 'macro' in used and m['entry'] == 'wait':
+        return 'buy', 'fundamental' if company else 'technical', '시장 쪽은 기다리라고 하지만, 과거 이런 장에서는 기다렸다 사도 값이 싸지지 않아 따르지 않습니다.'
     if company:
-        return 'buy', 'fundamental', '살 만한 회사이고, 시장과 주가 흐름에도 막을 까닭이 없습니다.'
+        return 'buy', 'fundamental', '값이 맞는 회사이고, 시장과 주가 흐름에도 막을 까닭이 없습니다.'
     return 'buy', 'technical', ('시장과 ' if 'macro' in used else '') + '주가 흐름에 막을 까닭이 없습니다. 더 오른다는 뜻은 아닙니다.'
 
 
@@ -95,12 +106,15 @@ def _holder(r, used, short):
     # 매크로는 시장 이야기만 하므로 '줄일 때'가 낼 수 있는 가장 센 말일 수 있다
     out = {k: k in used and r[k]['state'] != 'missing' and r[k]['holder'] in ('sell', 'trim') for k in ('technical', 'macro')}
     strong = [k for k in out if out[k] and not r[k]['weak']]
-    if len(strong) == 2 and t['holder'] == 'sell' and not short:
+    company = 'fundamental' in used
+    if strong == ['technical'] and company and not CHART_BLOCKS and f['state'] != 'missing':
+        return 'hold', 'fundamental', '주가 흐름은 꺾였지만 회사와 시장에는 팔 까닭이 없습니다. 더 빠질 수 있다는 것은 알고 계세요.', used
+    if len(strong) == 2 and t['holder'] == 'sell' and not short and (CHART_BLOCKS or not company):
         return 'sell', 'technical', '주가 흐름과 시장이 함께 꺾였습니다.', strong
     if len(strong) == 2:
         return 'trim', 'technical', '주가 흐름과 시장이 모두 줄이라고 합니다.', strong
     if strong:
-        why = '주가 흐름만 꺾여 모두가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
+        why = '주가 흐름만 꺾였습니다. 더 크게 빠질 위험을 줄이려고 모두가 아니라 일부만 줄입니다.' if strong[0] == 'technical' else '주가는 버티지만 시장이 내려가는 쪽이라 일부만 줄입니다.'
         return 'trim', strong[0], why, strong
     gone = [k for k in used if r[k]['state'] == 'missing']
     if gone:
@@ -138,7 +152,7 @@ def flips(signals, kind, answer, lead, used, today):
     바뀌므로 쓴 앱마다 조건을 모은다. → (조건, 가장 이른 날, 닫힌 문)"""
     def closed(k):
         s = signals.get(k)
-        return bool(s) and not contract.check(s) and s['status'] in ('ok', 'partial') and s['verdict']['entry'] != 'buy'
+        return bool(s) and not contract.check(s) and s['status'] in ('ok', 'partial') and shut_by(k, s['verdict'], 'fundamental' in used)
     shut = [k for k in used if closed(k)] if kind == 'entry' and answer == 'wait' else []
     names = shut or ([lead] if answer in ('wait', 'avoid', 'sell') else used)
     names = sorted(names, key=lambda k: k != lead)

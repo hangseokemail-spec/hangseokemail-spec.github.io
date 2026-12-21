@@ -45,6 +45,10 @@ def answer(subject, signals, d, c):
         L += ['', f'<b>{name}</b>', *[f'• {esc(x)}' for x in shown]]
     if d['kind'] == 'entry' and c['pick'] == 'wait' and d['recheck']:
         L += ['', f'그 전에 답이 바뀌면 먼저 알려 드리고, 늦어도 {day(d["recheck"])}에 다시 보겠습니다.']
+    # 앱이 '계산에 넣지 않은 위험'이라고 밝힌 것은 줄여 말하지 않는다
+    risks = [x['text'] for k in d['used'] if d['engines'][k]['state'] != 'missing' for x in signals[k]['counter'] if x['text'].startswith('계산에 넣지 않은 위험')]
+    if risks:
+        L += ['', *[f'⚠️ {esc(x)}' for x in risks]]
     if d['event_soon']:
         L += ['', *[f'⚠️ {day(x["date"])} {esc(x["what"])}' for x in d['event_soon'][:2]]]
     L.append('')
@@ -59,7 +63,7 @@ def answer(subject, signals, d, c):
         L += ['', f'{"과 ".join(policy.NAME[k] for k in d["weak"])} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
     if c.get('opinion') not in (None, c['pick']):
         L += ['', f'검토한 AI는 다르게 봅니다: {council.WORDS[d["kind"]][c["opinion"]]}']
-    if c.get('doubt'):
+    if c.get('doubt') and c['doubt'] not in risks:
         L += ['', f'<i>틀릴 수 있는 까닭: {esc(c["doubt"])}</i>']
     seen = [contract.parse_time(signals[k]['data_as_of']) for k in d['used'] if d['engines'][k]['state'] != 'missing']
     foot = LEVEL[d['level']]

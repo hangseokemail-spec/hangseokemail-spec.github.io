@@ -1,6 +1,6 @@
 {
   "cwd": "../..",
-  "engines": {"macro": ["{python}", "core/regime/engine.py"], "technical": null, "fundamental": null},
+  "engines": {"macro": ["{python}", "core/regime/engine.py"], "technical": ["{python}", "ta/engine.py"], "fundamental": ["{python}", "fund/app.py"]},
   "engine_timeout": 60,
   "seat_timeout": 150,
   "chair_timeout": 90,

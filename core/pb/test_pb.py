@@ -53,6 +53,41 @@ def holder(s, **kw):
     return policy.decide(s, 'holder', NOW, **kw)
 
 
+def setUpModule():
+    policy.CHART_BLOCKS = True      # 막는 쪽의 규칙을 시험한다. 지금 쓰는 쪽은 ChartOnlyWarns에서 본다
+
+
+class ChartOnlyWarns(unittest.TestCase):
+    def setUp(self):
+        policy.CHART_BLOCKS = False
+
+    def tearDown(self):
+        policy.CHART_BLOCKS = True
+
+    def test_entry(self):
+        for combo in itertools.product(contract.ENTRY, repeat=3):
+            f, m, t = combo
+            d = entry(trio(*combo))
+            want = 'avoid' if f == 'avoid' else 'wait' if f == 'wait' or m == 'avoid' else 'buy'
+            self.assertEqual((d['answer'], d['shut']), (want, ['macro'] if want == 'wait' and f == 'buy' else d['shut']), combo)
+            if want == 'buy' and t != 'buy':
+                self.assertIn('더 빠질 수 있지만', d['why'])
+
+    def test_etf_is_still_blocked(self):
+        self.assertEqual(entry({**trio(t='avoid'), 'fundamental': None}, subject_type='etf')['answer'], 'wait')
+
+    def test_holder(self):
+        for f, m, t, want in (('hold', 'hold', 'sell', 'hold'), ('hold', 'trim', 'hold', 'trim'), ('hold', 'trim', 'sell', 'trim'), ('sell', 'hold', 'hold', 'sell')):
+            self.assertEqual(holder(trio(f, m, t, 'holder'))['answer'], want, (f, m, t))
+
+    def test_unpriced_risk_is_always_shown(self):
+        s = trio()
+        s['fundamental']['counter'].insert(0, {'text': '계산에 넣지 않은 위험: 대표가 물러납니다.', 'value': None, 'unit': None, 'source': '어닝콜', 'as_of': '2030-01-02'})
+        d = entry(s)
+        c = {**council.fallback(STOCK, s, d), 'doubt': '다른 까닭'}
+        self.assertIn('⚠️ 계산에 넣지 않은 위험: 대표가', render.answer(STOCK, s, d, c))
+
+
 class Contract(unittest.TestCase):
     def test_examples(self):
         for n in contract.ENGINES:
@@ -83,7 +118,7 @@ class Entry(unittest.TestCase):
         self.assertEqual(entry(trio(f='avoid'))['answer'], 'avoid')
 
     def test_gates(self):
-        for f, m, t, want, lead in (('buy', 'avoid', 'buy', 'wait', 'macro'), ('buy', 'wait', 'buy', 'wait', 'macro'),
+        for f, m, t, want, lead in (('buy', 'avoid', 'buy', 'wait', 'macro'), ('buy', 'avoid', 'wait', 'wait', 'macro'),
                                     ('buy', 'buy', 'wait', 'wait', 'technical'), ('buy', 'buy', 'avoid', 'wait', 'technical'),
                                     ('wait', 'buy', 'buy', 'wait', 'fundamental')):
             d = entry(trio(f, m, t))
@@ -92,7 +127,13 @@ class Entry(unittest.TestCase):
 
     def test_buy_only_when_every_gate_open(self):
         for combo in itertools.product(contract.ENTRY, repeat=3):
-            self.assertEqual(entry(trio(*combo))['answer'] == 'buy', combo == ('buy',) * 3)
+            f, m, t = combo
+            self.assertEqual(entry(trio(*combo))['answer'] == 'buy', f == t == 'buy' and m != 'avoid')
+
+    def test_light_market_warning_does_not_block(self):
+        d = entry(trio(m='wait'))
+        self.assertEqual((d['answer'], d['split']), ('buy', ['macro']))
+        self.assertIn('싸지지 않아', d['why'])
 
     def test_wait_has_date(self):
         for combo in itertools.product(contract.ENTRY, repeat=3):
@@ -101,7 +142,8 @@ class Entry(unittest.TestCase):
                 self.assertGreater(d['recheck'], NOW.date().isoformat())
 
     def test_two_closed_gates_need_both(self):
-        s = {n: example(n) for n in contract.ENGINES}                    # 매크로와 기술적이 함께 기다리라고 함
+        s = {n: example(n) for n in contract.ENGINES}
+        s['macro']['verdict']['entry'] = 'avoid'                         # 매크로는 사지 말라, 기술적은 기다리라고 함
         d = entry(s)
         self.assertEqual(set(d['shut']), {'macro', 'technical'})
         self.assertEqual({c['engine'] for c in d['conditions']}, {'macro', 'technical'})
@@ -132,7 +174,7 @@ class Entry(unittest.TestCase):
         s = trio()
         s['macro'] = sig('macro', 'wait', p=.49, base=.33, n=30, kind='estimate')
         d = entry(s)
-        self.assertEqual((d['answer'], d['engines']['macro']['weak']), ('wait', False))
+        self.assertFalse(d['engines']['macro']['weak'])
 
     def test_trim_is_followed(self):
         s = trio('hold', 'trim', 'hold', 'holder')
@@ -176,8 +218,9 @@ class Entry(unittest.TestCase):
         self.assertEqual(entry(s)['answer'], 'buy')
 
     def test_bond_is_not_blocked_by_stock_market(self):
-        d = entry({**trio(m='avoid'), 'fundamental': None}, subject_type='etf', stock_market=False)
-        self.assertEqual((d['answer'], d['used']), ('buy', ['technical']))
+        for m in (trio(m='avoid')['macro'], None):
+            d = entry({'technical': trio()['technical'], 'macro': m, 'fundamental': None}, subject_type='etf', stock_market=False)
+            self.assertEqual((d['answer'], d['used']), ('buy', ['technical']))
 
     def test_fallback_line_never_contradicts(self):
         """기다리라면서 첫 줄에 사도 된다는 앱의 문장이 붙지 않는다."""
@@ -470,7 +513,7 @@ class EndToEnd(unittest.TestCase):
         out = self.pb.handle('예시전자 사 말아?', seen.append)
         self.assertEqual(len(out), 1)
         self.assertIn('기다리세요', out[0])
-        self.assertIn('1월 15일', out[0])
+        self.assertIn('1월 31일', out[0])
         self.assertEqual(len(seen), 3)
         self.assertEqual(self.rows()[0]['pick'], 'wait')
 
