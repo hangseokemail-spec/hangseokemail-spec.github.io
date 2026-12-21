@@ -309,24 +309,24 @@ def gate_state():
 
 def live_of(L, hub, t, facts=None):
     """보내는 순간 장부의 트리거를 다시 재는 함수 → live(ids) = {id: {state, fires, ok, acked}}. 자료는 처음 부를 때 한 번만 읽는다."""
-    box = {}
+    import trigger_watch as TW
+    box, got = {}, TW.read_triggers(L)
 
     def live(ids):
         if 'trs' not in box:
-            import trigger_watch as TW
-            box['trs'] = [x for x in TW.load_triggers(L)[1] if isinstance(x, dict)]
+            box['trs'] = [x for x in (got[1] if got else []) if isinstance(x, dict)]
             box['F'] = facts if facts is not None else TW.facts_for(hub, L, box['trs'], t)
             box['stale'] = TW.stale_accounts(L)
-            box['TW'] = TW
         out = {}
         for x in box['trs']:
             if str(x.get('id')) in ids:
-                TW = box['TW']
                 same = bool(x.get('hold_sig')) and x['hold_sig'] == TW.hold_sig(box['F'], x)   # 지문이 없으면 계좌를 확인한 적이 없는 것
                 out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), *(x.get('repeated') or {}).values()) if v},
                                      'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked'),
                                      'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
         return out
+    live.bad = got is None and (os.path.exists(os.path.join(L, 'wealth', 'triggers.json'))   # 못 읽음은 '트리거 없음'이 아님 — 부르는 쪽이 이번 회차를 쉼
+                                or any(a.get('src') == 'trigger_watch' for a in B.read_jsonl(os.path.join(L, 'wealth', 'alerts.jsonl'))))
     return live
 
 
@@ -423,10 +423,12 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     ack = B.acks(data)
     st = B.sent_log(L, tnow)
     bad = '보낸 기록 파일(wealth/turn/push_state.json)을 못 읽음' if st is None else '봤음 파일(ack.json)을 못 읽음' if ack is None else ''
+    trig_bad = not bad and getattr(live, 'bad', False)
+    bad = bad or ('트리거 파일(wealth/triggers.json)을 못 읽음' if trig_bad else '')
     if bad:   # 무엇을 이미 보냈는지·보셨는지 모름 — 매매 글이 두 번 나가지 않게 이번 회차는 쉬고 알림
         print(f'자산관리사 알림: {bad} — 보내지 않음', file=sys.stderr)
         if not dry:
-            B.alarm(hub, 'wealth-보낸기록깨짐' if st is None else 'wealth-봤음깨짐', bad, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).', tnow)
+            B.alarm(hub, 'wealth-보낸기록깨짐' if st is None else 'wealth-트리거파일깨짐' if trig_bad else 'wealth-봤음깨짐', bad, '다음 회차에도 같으면 마지막 멀쩡한 판으로 되돌린다(보낸 기록은 비공개 장부 git 기록).', tnow)
         return 0
     batch, st = due(L, tnow, live, hub, ack, st)
     stp = os.path.join(L, 'wealth', 'turn', 'push_state.json')
@@ -436,7 +438,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             return bool(a.get('note')) or AG.passed(a, t or B.now(), live)
         lv = live_of(L, hub, t or B.now()) if fresh_live and not dry else live
         if a.get('note'):
-            return not (AG.is_open() and superseded(a, lv, st))
+            return not getattr(lv, 'bad', False) and not (AG.is_open() and superseded(a, lv, st))
         k = B.acks(data)
         return k is not None and AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) for v in lv(AG.ids_of(a)).values())
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]

@@ -564,9 +564,22 @@ def act_sig(x):
     return B.alert_id('act', json.dumps({**{k: x.get(k) for k in ('account', 'accounts', 'target', 'side', 'action', 'from_pct', 'to_pct', 'legs')}, 'past': say.get('past')}, ensure_ascii=False, sort_keys=True), '')
 
 
-def _clauses(s):
-    """글을 약속 조각으로. 'AAA·BBB 이틀 연속'처럼 붙여 쓴 종목은 한 조각에 둠."""
-    return re.split(r'[+,·]| 그리고 ', re.sub(r'(?<=[A-Za-z0-9])[·,/](?=[A-Za-z0-9])', '&', str(s or '')))
+def _clauses(s, own=()):
+    """글을 약속 조각으로. 'AAA·BBB'처럼 붙여 쓴 종목은 한 조각에, 'AAA, BBB 이틀'처럼 띄어 써서 이름만 남은 조각은 뒤 조각에 붙임(12/22 네온 6차)."""
+    out, keep = [], ''
+    for c in re.split(r'[+,·/&]| 그리고 ', re.sub(r'(?<=[A-Za-z0-9])[·,/](?=[A-Za-z0-9])', '\x00', str(s or ''))):
+        c = c.replace('\x00', '&')
+        z = c.upper()
+        for k in sorted(own, key=len, reverse=True):
+            z = z.replace(k, '')
+        named = z != c.upper()
+        z = re.sub(r'\b(?:ACC|A)\d+\b|[\s&]', '', z)
+        if named and re.fullmatch(r'(?:은|는|이|가|와|과|을|를|도|랑|하고|모두|둘다)*', z):
+            keep += c + '&'
+            continue
+        out.append(keep + c)
+        keep = ''
+    return out + ([keep] if keep else [])
 
 
 _AMT = re.compile(r'절반|반씩|전부|전량|모두|(?:\d[\d,.]*|한|두|세|네|다섯|여섯) ?주(?![간일])|\d[\d.]*(?= ?%|→)')
@@ -787,7 +800,7 @@ def lint(x):
     if not any(v.get('type') == 'human' for v in must(items)):   # 글에 적은 약속이 구조에 빠지면 막음(12/22 오발동의 원인). human이 있으면 어차피 늘 '모름'
         own = {norm(k) for k in re.split(r'[·,/ ]+', str(x.get('target') or '')) if k}   # 약속은 그 종목 조건에 적혀야 함 — 다른 종목의 이틀을 빌려 쓰지 않게
         px = [v for v in L_ if v.get('type') in ('close', 'ma', 'from_high', 'roll_high') and str(v.get('days') or 1).isdigit()]
-        said = {k for part in ('action', 'label') for c in _clauses(x.get(part)) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
+        said = {k for part in ('action', 'label') for c in _clauses(x.get(part), own) if re.search(r'이틀|연속|유지|안착', c) for k in own if k.upper() in c.upper()} if len(own) > 1 else set()
         if len(own) > 1 and not said and re.search(r'이틀|\d+ ?(?:거래)?일 ?(?:연속|유지|안착)|연속', text):
             said = own   # 어느 종목의 이틀인지 안 적었으면 모두
         mine = [v for v in px if norm(v.get('ticker')) in (said or own)]   # 대상이 둘이면 '이틀'이라고 적은 그 종목. 그 종목의 가격 조건이 없으면 다른 종목 것으로 대신하지 않음
@@ -801,17 +814,20 @@ def lint(x):
             bad.append(f"글에는 '며칠 연속'({want}일)이 있는데 verify의 종가 조건 days가 모자람")
         if re.search(r'상향|하향|추정|EPS', text) and not any(v.get('type') in ('rev', 'eps') and (norm(v.get('ticker')) in own or not own) for v in L_):
             bad.append('글에는 이익 추정 조건이 있는데 verify에 없음')
-        for c in _clauses(text):   # '하향>상향'이라고 적고 상향을 재는 것
+        for c in _clauses(text, own):   # '하향>상향'이라고 적고 상향을 재는 것
             c_ = re.sub(r'\s', '', c).replace('상향<하향', '하향>상향').replace('하향<상향', '상향>하향')
             way = 'down' if re.search(r'하향(이|수가)?(>|상향보다많|우세)|순하향', c_) else 'up' if re.search(r'상향(이|수가)?(>|하향보다많|우세)|순상향', c_) else None
             named = {k for k in own if k in c.upper()}   # 종목을 적었으면 그 종목마다, 안 적었으면 대상 가운데
             who = named or own
+            if len(own) > 1 and not named and re.search(r'상향|하향|추정|EPS', c_):   # 어느 종목 이야기인지 코드는 모름 — 한 종목 것만 재고 지나가지 않게
+                bad.append('대상이 둘인데 이익 추정 조건에 종목이 안 적힘 — 어느 종목의 추정인지 적음')
+                continue
             if not way and '상향' in c_ and '하향' in c_:
                 bad.append('글의 추정 방향을 읽지 못함 — 하향>상향 또는 상향>하향으로 적음')
-            if way and not all(any(v.get('type') == 'rev' and v.get('want') == way and norm(v.get('ticker')) == k for v in L_) for k in (who if named or len(who) == 1 else set())):
+            if len(own) > 1 and re.search(r'추정|EPS', c_) and not all(any(v.get('type') in ('rev', 'eps') and norm(v.get('ticker')) == k for v in L_) for k in named):
+                bad.append('글에 적은 종목의 이익 추정 조건이 verify에 없음')
+            if way and not all(any(v.get('type') == 'rev' and v.get('want') == way and norm(v.get('ticker')) == k for v in L_) for k in who):
                 bad.append(f"글의 추정 방향({'하향' if way == 'down' else '상향'} 우세)과 verify의 rev가 다름")
-            elif way and not named and len(who) > 1 and (any(v.get('type') == 'rev' and v.get('want') != way for v in L_) or not any(v.get('type') == 'rev' and norm(v.get('ticker')) in own for v in L_)):
-                bad.append('글의 추정 방향과 verify의 rev가 다름')
         if re.search(r'(PCE|FOMC|실적|CPI|고용) ?(발표 )?(뒤|후)', text) and not any(v.get('type') == 'released' for v in L_):
             bad.append("글에는 '발표 뒤'가 있는데 verify에 released(실제 발표 확인)가 없음")
         if re.search(r'\d+/\d+ ?종가에', text) and not any(v.get('since') and v.get('until') for v in L_):

@@ -593,7 +593,8 @@ def _triggers(L):
     """JUDGE 9절 걸어 둔 트리거(장부 wealth/triggers.json — 판단 쪽·서버 감시가 씀). 목록이든 {triggers:[…]}든 받음."""
     t = _load(os.path.join(L, 'wealth', 'triggers.json'))
     t = t.get('triggers') if isinstance(t, dict) else t
-    return [x for x in (t or []) if isinstance(x, dict) and x.get('state', x.get('status')) not in ('해제', '만료')][:40]
+    xs = [x for x in (t or []) if isinstance(x, dict) and x.get('state', x.get('status')) not in ('해제', '만료', '대체됨', '닫음')]
+    return sorted(xs, key=lambda x: str(x.get('state') or '대기') in ('대기', '보류', '대세 대기'))[:120]   # 울린 것·확인 필요를 맨 앞에 — 40개에서 잘려 화면에 안 보이던 것(12/22)
 
 
 def _qa(L):
@@ -744,8 +745,9 @@ def sync(L, data):
                 print(f'작업 1건 실패 {type(e).__name__}')
         os.makedirs(db, exist_ok=True)
         for p, obj in ((acc_p, accs), (hold_p, hold)):
-            with open(p, 'w', encoding='utf-8') as f:
+            with open(p + '.tmp', 'w', encoding='utf-8') as f:
                 json.dump(obj, f, ensure_ascii=False, indent=1)
+            os.replace(p + '.tmp', p)   # 쓰는 중에 감시가 잘린 파일을 읽지 않게
         os.remove(work)
     try:
         import sys

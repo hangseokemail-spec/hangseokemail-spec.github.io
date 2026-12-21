@@ -878,7 +878,27 @@ def fifth_neon():
     ok(CC.rel_ts([{'type': 'any', 'of': mix}], g) == [C] and any('섞음' in b for b in CC.lint({**HALF, 'verify': [{'type': 'any', 'of': mix}, *HALF['verify']]})), '섞은 갈래는 늦은 쪽, 린트가 막음')
     ok(not any('섞음' in b for b in CC.lint({**HALF, 'verify': [{'type': 'any', 'of': [r('A'), r('C')]}, *HALF['verify']]})), '발표끼리의 또는은 통과')
     two = {**HALF, 'target': 'AAA·BBB', 'action': 'AAA에서 BBB로 줄이자 + 내년 EPS 하향>상향', 'label': '', 'verify': [HALF['verify'][0], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}
-    ok(any('추정 방향' in b for b in CC.lint(two)) and not any('추정 방향' in b for b in CC.lint({**two, 'verify': HALF['verify'][:2]})), '종목 없이 방향만 적어도 rev가 하나는 있어야')
+    R_ = lambda k, w='down': {'type': 'rev', 'ticker': k, 'want': w}
+    C_ = lambda k, d=2: {'type': 'close', 'ticker': k, 'op': '<', 'value': 285, 'days': d}
+    T_ = lambda act, *v: CC.lint({**HALF, 'target': 'AAA·BBB', 'action': act, 'label': '', 'cond_role': 'screen', 'cond': {'type': 'manual'}, 'verify': list(v)})
+    ok(any('종목이 안 적힘' in b for b in CC.lint(two)) and any('종목이 안 적힘' in b for b in T_('acc1 AAA·BBB 줄이자 — 이틀 연속 + 내년 EPS 30일 하향>상향', C_('AAA'), C_('BBB'), R_('BBB'))), '대상이 둘인데 종목 없이 추정만 적으면 막음')
+    ok(not T_('acc1 AAA·BBB 줄이자 — 이틀 연속 + AAA·BBB 내년 EPS 하향>상향', C_('AAA'), C_('BBB'), R_('AAA'), R_('BBB')), '종목을 적고 다 재면 통과')
+    for a in ('AAA, BBB 2일 연속 285 아래면 줄이자', 'AAA · BBB 2일 연속 285 아래면 줄이자', 'acc1 AAA, BBB 이틀 연속이면 줄이자', 'AAA와, BBB 이틀 연속이면 줄이자', 'AAA + BBB 이틀 연속이면 줄이자', 'AAA / BBB 이틀 연속이면 줄이자'):
+        ok(T_(a, C_('AAA', 1), C_('BBB')) and T_(a, C_('BBB')) and not T_(a, C_('AAA'), C_('BBB')), f'띄어 쓴 두 종목도 둘 다 봄: {a}')
+    ok(T_('AAA, BBB 하향>상향이면 줄이자', C_('AAA', 1), C_('BBB', 1), R_('BBB')) and not T_('AAA에서 옮기자, BBB 이틀 연속', C_('AAA', 1), C_('BBB')), '추정도 같고, 한 종목만 이틀이면 그 종목만')
+    # 보내는 순간 트리거 파일을 못 읽으면 아무 말도 안 하고 쉼
+    f = F('2026-12-22T06:30'); f['bars']['BBB'][-1] = ('2026-12-21', 281.0, None)
+    tmp = tempfile.mkdtemp(); L = os.path.join(tmp, 'L'); hub = os.path.join(tmp, 'H')
+    os.makedirs(os.path.join(L, 'wealth', 'turn')); os.makedirs(os.path.join(hub, 'core', 'b', 'inbox')); accounts(L)
+    tp = os.path.join(L, 'wealth', 'triggers.json'); json.dump({'triggers': [copy.deepcopy(HALF)]}, open(tp, 'w'))
+    TW.run(L, hub, tmp, t=f['t'], q={'px': {'BBB': 281.0}, 'bars': {}, 'ind': {}, 'eps': {}}, F=f)
+    good, out = open(tp).read(), []
+    open(tp, 'w').write('{깨짐')
+    PU.send(L, tmp, tg=lambda m: out.append(m) or 'ok', t=f['t'], hub=hub, live=PU.live_of(L, hub, f['t'], f))
+    ok(not out and any('트리거파일깨짐' in z for _, _, fs in os.walk(hub) for z in fs), '못 읽으면 쉬고 경보')
+    open(tp, 'w').write(good)
+    PU.send(L, tmp, tg=lambda m: out.append(m) or 'ok', t=f['t'], hub=hub, live=PU.live_of(L, hub, f['t'], f))
+    ok(len(out) == 1 and '줄이자' in out[0], '다음 회차에 할 일만 한 번')
 
 
 if __name__ == '__main__':

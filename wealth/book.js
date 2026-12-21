@@ -145,9 +145,16 @@ function condTxt(c) {
   return ({ price_above: `${v} 위`, price_below: `${v} 아래`, price_range: `${c.lo}~${c.hi}`, ma_gap: `${c.ma}일선 이격 ${c.op || ''} ${v}%`, from_high: `52주 고점 −${v}% 이상`, indicator: `${c.op || ''} ${v}`, eps_cut: `EPS 추정 30일 −${v}% 이상` })[c.type] || txt(c);
 }
 const fired = (t) => /발동|fired/.test(t.state || t.status || '');
+/* 이번에 울린 뒤에 누른 '봤음'만 — 지난 울림의 봤음이 새 울림의 띠와 단추를 숨기지 않게(서버 wbase.acked와 같게) */
+export function ackedNow(t, acks) {
+  const at = acks?.[t.id], since = t.fired_ts || t.fired_at;
+  if (!at) return false;
+  const a = Date.parse(at), s = Date.parse(since);
+  return !isFinite(a) || !isFinite(s) || Math.floor(a / 6e4) >= Math.floor(s / 6e4);
+}
 function trigHtml(trigs, acks) {
   const T = arr(trigs); if (!T.length) return '';
-  const hot = T.filter((t) => fired(t) && !acks?.[t.id]), wait = T.filter((t) => !fired(t));
+  const hot = T.filter((t) => fired(t) && !ackedNow(t, acks)), wait = T.filter((t) => !fired(t));
   const one = (t) => `${esc(txt(t.target || t.ticker || ''))}${t.cond || t.condition ? ` — ${esc(maNote(condTxt(t.cond || t.condition), t.target || t.ticker))}` : ''}${t.action ? ` → <b>${esc(txt(t.action))}</b>` : ''}`;
   return `${hot.map((t) => `<div class="fire" role="alert"><b>트리거 발동</b> ${one(t)}${t.now ? `<br><span>지금: ${esc(txt(t.now))}</span>` : ''}${t.if_not || t.risk ? `<br><span>안 하면: ${esc(txt(t.if_not || t.risk))}</span>` : ''}<br><button type="button" class="btn small" data-ack="${esc(t.id)}">봤음</button></div>`).join('')}
     ${wait.length ? `<details class="trig"><summary>걸어 둔 트리거 ${wait.length}개 — 이 구간에 오면 이렇게</summary><ul class="list">${wait.map((t) => `<li>${one(t)}${t.until || t.expires ? ` <span class="cap">~${esc(t.until || t.expires)}</span>` : ''}${t.why || t.basis ? `<br><span class="sub">${esc(txt(t.why || t.basis))}</span>` : ''}</li>`).join('')}</ul></details>` : ''}`;
@@ -205,7 +212,7 @@ export function judgeCard(entry, { fpNow = '', nameOf = (k) => k, title = '판�
     <p class="cap">투자 권유가 아니라 장부 자료로 낸 점검이에요. 결정은 석스님 몫.</p></section>`;
 }
 export function bindJudgeCard(box, entry, onBacktest, onAck = null) {
-  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await Promise.all([postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }), fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ack }) }).then((r) => { if (!r.ok) throw new Error('적지 못했어요'); })]); /* 장부 기록 + 트리거 감시의 다시 알림 멈춤(push/ack.json) */ b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
+  if (onAck) $$('[data-ack]', box).forEach((b) => b.onclick = async () => { b.disabled = true; try { await fetch('/api/wealth/ack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.ack }) }).then((r) => { if (!r.ok) throw new Error('적지 못했어요'); }); await postBook({ op: 'ack', id: b.dataset.ack, what: 'trigger' }); /* 다시 알림 멈춤(push/ack.json)이 된 뒤에만 장부에 — 앞이 실패했는데 단추가 사라지지 않게 */ b.closest('.fire')?.remove(); onAck(); } catch (e) { b.disabled = false; b.textContent = `다시(${e.message})`; } });
   const alts = arr(entry?.latest?.alternatives);
   $$('[data-alt]', box).forEach((b) => b.onclick = () => { $$('[data-alt]', box).forEach((x) => x.setAttribute('aria-selected', x === b)); $('.altbox', box).innerHTML = altHtml(alts, +b.dataset.alt); bindBt(); });
   const bindBt = () => $$('[data-btw]', box).forEach((b) => b.onclick = () => onBacktest(Object.fromEntries(b.dataset.btw.split(',').map((x) => x.split(':')).map(([k, v]) => [k, +v])), b.dataset.btn));
