@@ -767,3 +767,4 @@
 {"at": "2026-12-22T07:21:46+09:00", "id": "20261222-gem-polish-front", "who": "gemini", "route": "cli", "model": "agy", "sec": 299, "tokens": 73939, "kind": null, "title": "석스 브리프 윤문 검토 20261222-gem-polish-front"}
 {"at": "2026-12-22T07:25:16+09:00", "id": "20261222-gem-polish-judge", "who": "gemini", "route": "cli", "model": "agy", "sec": 207, "tokens": 53798, "kind": null, "title": "석스 브리프 윤문 검토 20261222-gem-polish-judge"}
 {"at": "2026-12-22T07:55:15+09:00", "id": "20261222-gpt-astra-brief", "who": "gpt", "route": null, "model": "codex:gpt-6.3-astra", "sec": 60, "tokens": null, "kind": "final", "title": "브리프 최종 검토 — 로직·판단·해석 2026-12-22", "job": "brief_final", "slot": "fixed", "seat": "gpt", "usd": null}
+{"at": "2026-12-22T08:45:17+09:00", "id": "grok-x-20261222-gpt", "who": "gpt", "route": null, "model": "codex:gpt-6.1-sol", "sec": 41, "tokens": null, "kind": "research", "title": "밤사이 X 업계 반응 20261222(그록X 대신)"}
