@@ -351,7 +351,9 @@
    "where_why": "서버 장부 사건(RUNNER_ROOT/data)·news-data 원자료·seoks-ledger 소화 카드를 한자리에서 셈",
    "mem_mb": 60,
    "mem_src": "추정(표준 라이브러리, 7일 파일)",
-   "note": "석스님 12/9 18:58 \"데이터 활용 잘하자 … 빼먹는게 없을듯.. 내가 말하기 전에 다 빠지는걸??\" — 원천별 모음→카드→지면 쓰임을 매일 두 번 세어 끊긴 곳(수집멈춤·소화누락·미사용·흐름표밖)을 hq 편지로. 지도 core/data/FLOW.md, 흐름표 core/data/flow.json. 손 실행 core/runner/kick/flow-check.txt"
+   "note": "석스님 12/9 18:58 \"데이터 활용 잘하자 … 빼먹는게 없을듯.. 내가 말하기 전에 다 빠지는걸??\" — 원천별 모음→카드→지면 쓰임을 매일 두 번 세어 끊긴 곳(수집멈춤·소화누락·미사용·흐름표밖)을 hq 편지로. 지도 core/data/FLOW.md, 흐름표 core/data/flow.json. 손 실행 core/runner/kick/flow-check.txt",
+   "starve_min": 780,
+   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 하루 2칸(12시간 간격), 1시간쯤 밀리면 맨 앞"
   },
   {
    "name": "chart-daily",
@@ -1427,7 +1429,10 @@
    "where": "server",
    "where_why": "서버 seoks 사본(repos/all/seoks@main)을 읽음 — 없으면 공개 주소",
    "mem_mb": 20,
-   "mem_src": "추정"
+   "mem_src": "추정",
+   "priority": 5,
+   "starve_min": 300,
+   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 우선 없음이라 칸 3개 놓침, 밤 칸은 1시간 밀리면 맨 앞"
   },
   {
    "name": "gaps-scan",
@@ -2084,7 +2089,10 @@
    "mem_src": "추정(yfinance)",
    "settle": {
     "skip": "장중·발표형·파생 — 굳는 시각 점검 밖(core/data/SETTLE.md 2절)"
-   }
+   },
+   "priority": 5,
+   "starve_min": 60,
+   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 큰 자리를 긴 작업이 쥔 동안 30분 칸이 연달아 사라짐, 60분 굶으면 자리가 나는 대로 맨 앞"
   },
   {
    "name": "top100-admin",
@@ -5096,7 +5104,10 @@
     "message": "토스 {kst_date} {kst_hm} KST — 못 받음 {out:failed|없음}"
    },
    "note": "O-hq-토스: 국내 투자자별 매매대금(코스피·코스닥 18:10 반영)·투자자별 순매수 랭킹. 20:40은 늦게 반영된 값 덮어쓰기",
-   "need_1201": "좋음"
+   "need_1201": "좋음",
+   "priority": 5,
+   "starve_min": 100,
+   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 20:40 덮어쓰기 칸이 우선 없음이라 사라짐"
   },
   {
    "name": "core-mp",
@@ -10162,7 +10173,9 @@
    "mem_mb": 30,
    "mem_src": "추정(JSON 몇 개)",
    "need_1201": "아니오",
-   "note": "12/14 B 일감 20261214-0937 덧붙임 B(석스님 09:39 \"자산관리사는 언제나 최신 정보 … 비어 있는 곳 체크\")"
+   "note": "12/14 B 일감 20261214-0937 덧붙임 B(석스님 09:39 \"자산관리사는 언제나 최신 정보 … 비어 있는 곳 체크\")",
+   "starve_min": 300,
+   "starve_why": "12/22 금융 순환 남은 빈 곳(API 실행기): 정시 칸이 다른 작업에 밀려 late_ok_min이 지나 사라짐 — 밀린 칸을 맨 앞으로"
   },
   {
    "name": "wealth-judge-req",

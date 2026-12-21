@@ -317,6 +317,8 @@ def yf_fill(t, hist, pe, rv, ccy, call_date=None, rev_label=None, yf_def=False):
     if ycur and abs(rv / (ycur['revenue'] / M) - 1) > 0.03:
         _RDEF[t] = f"매출 = 회사 발표 정의{('(' + rev_label + ')') if rev_label else ''} — Yahoo 분기 매출은 정의가 달라(차이 {abs(rv / (ycur['revenue'] / M) - 1) * 100:.0f}%) 그래프·성장률에 섞지 않음"
         return hist, pe
+    if ycur and rev_label == 'Revenues from sales':   # 12/22: Yahoo가 소비세 뺀 값으로 바꿔 주면 차이가 0이라 위 줄을 안 타 정의 한 줄이 빠졌음(TTE, 정답표 rdef)
+        _RDEF[t] = f'매출 = 회사 발표 정의({rev_label}, 소비세 뺌) — 지난 분기·1년 전 성장률도 같은 정의'
     if yf_def and ycur:
         _RDEF[t] = '매출 = 총매출(Yahoo 재무 Total revenue, 이번 분기도 같은 출처) — 지난 분기·1년 전 성장률도 같은 정의로 셈'
         byend = lambda e: next((y for y in yq if abs((dt.date.fromisoformat(y['end']) - dt.date.fromisoformat(e)).days) <= 7), None)
