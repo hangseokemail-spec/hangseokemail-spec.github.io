@@ -504,6 +504,17 @@ class Estimate(unittest.TestCase):
         self.assertNotIn('과거 비율', t)
 
 
+class NoVerdict(unittest.TestCase):
+    def test_company_that_cannot_be_valued_is_not_wait(self):
+        f = sig('fundamental')
+        f['verdict'].update(entry='wait', holder='hold')
+        f.update(status='partial', reason='한 가지 식으로 값을 재지 않습니다.')
+        d = policy.decide({'fundamental': f, 'macro': sig('macro'), 'technical': sig('technical')}, 'entry', NOW)
+        self.assertEqual((d['answer'], d['lead']), ('unknown', 'fundamental'))
+        self.assertIn('재지 않습니다.', d['why'])
+        self.assertNotIn('..', d['why'])
+
+
 class KoreanChart(unittest.TestCase):
     def setUp(self):
         self.s = sig('technical')

@@ -21,7 +21,7 @@ EVENT_DAYS = 3    # 이 안에 큰 발표가 있으면 표시하고, 회사 발�
 SHORT_DAYS = 10   # 차트의 판정 기간이 이보다 짧으면 오래 볼 회사를 모두 팔 까닭으로는 쓰지 않는다
 
 CHART_BLOCKS = False   # 값이 맞는 회사도 차트가 나쁘면 기다리게 할까. 끄면 막지 않고 위험만 알린다(README '과거로 돌려 본 결과')
-VERSION = 'pb.policy/6'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
+VERSION = 'pb.policy/7'   # 규칙이나 숫자를 고치면 올린다. 채점은 판마다 따로 한다
 NAME = {'macro': '매크로', 'technical': '기술적 분석', 'fundamental': '펀더멘털'}
 ORDER = ('fundamental', 'macro', 'technical')
 
@@ -60,7 +60,7 @@ def read(sig, now):
         out.update(state='old', reason='제때 들어오지 않은 자료가 있습니다: ' + ', '.join(late))
     elif sig['status'] == 'partial':
         # 빠진 자료가 판정을 바꿀 수 없다고 앱이 밝힌 때만 그대로 쓴다
-        out.update({'gap': sig['reason']} if sig.get('critical_missing') is False else {'state': 'old', 'reason': '빠진 자료가 있습니다: ' + sig['reason']})
+        out.update({'gap': sig['reason']} if sig.get('critical_missing') is False else {'state': 'old', 'short': True, 'reason': sig['reason'].rstrip('.')})
     return out
 
 
@@ -78,6 +78,8 @@ def _entry(r, used):
     if company and f['state'] != 'missing':
         if f['entry'] == 'avoid':
             return 'avoid', 'fundamental', '회사나 값이 맞지 않으면 시장과 차트가 좋아도 살 이유가 없습니다.'
+        if f['entry'] == 'wait' and f['state'] == 'old':   # 판정하지 못한 것이다. 기다린다고 답이 나오는 것이 아니다
+            return 'unknown', 'fundamental', f'회사의 값을 지금 판정할 수 없어 사라고도 기다리라고도 말할 수 없습니다. {f["reason"]}.'
         if f['entry'] == 'wait':
             return 'wait', 'fundamental', '회사를 살 근거가 아직 모자라 차트보다 이것이 먼저입니다.'
     gone = [k for k in used if r[k]['state'] == 'missing']

@@ -58,6 +58,9 @@ def answer(subject, signals, d, c):
             L.append(f'⚪️ {policy.NAME[k]}  {esc(r["reason"])}')
         else:
             v = s['verdict']
+            if r.get('short'):   # 앱이 판정하지 못한 것을 '기다림'이나 '유지'로 옮기지 않는다
+                L.append(f'⚪️ {policy.NAME[k]}  {esc(v["label"])}')
+                continue
             L.append(f'{DOT[v[d["kind"]]]} {policy.NAME[k]}  {(CHART if k == "technical" and d["kind"] == "entry" else SAYS[d["kind"]])[v[d["kind"]]]} · {esc(v["label"])}' + (' (자료 늦음)' if r['state'] == 'old' else ''))
     if d['weak'] and c['pick'] != 'unknown':
         L += ['', f'{"과 ".join(policy.NAME[k] for k in d["weak"])} 신호는 과거에 아무 때나 했을 때보다 뚜렷이 낫지 않았습니다.']
