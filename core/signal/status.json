@@ -1,19 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T18:25:09+09:00",
+ "updated": "2026-12-21T18:44:10+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-1753-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T17:55:09+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/signal/hq/inbox/20261220-1800-a-takeover-앨범·여행.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T18:03:08+09:00"
-  },
   "core/signal/a-takeover/inbox/20261220-1830-brief-chart-뇌점검.md": {
    "app": "a-takeover",
    "status": "next-regular",
@@ -461,6 +449,19 @@
    "status": "fired",
    "at": "2026-12-21T18:25:09+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk6pLePMrGgoK8ngMff"
+  },
+  "core/signal/hq/inbox/20261221-1842-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-21T18:44:10+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk8HQra9xgJLmwWzXzb"
+  },
+  "core/b/inbox/20261221-1841-wealth-질문-20261221-1841-chat.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-21T18:44:10+09:00",
+   "not_before": "2026-12-21T18:47:10+09:00",
+   "note": "수신기 3분 간격"
   }
  }
 }
