@@ -498,12 +498,12 @@ function dkTile(k) {
   // 12/20 아스트라·네온: 달마다·주마다 계열은 하루 변화 대신 전월비·전주비, 아래 줄은 전년비(값 계열)·석 달 전보다(전년비 계열), 날짜 자리는 기준월
   const fq = def.freq, bk = fq === 'M' ? (def.kind === 'pt' ? 3 : 12) : fq === 'W' ? 13 : 63;
   const c3 = a.length > bk ? chgOf(a, def, bk) : a.length > 1 ? chgOf(a, def, a.length - 1) : null;
-  const p3 = a.length > bk ? (fq === 'M' ? (def.kind === 'pt' ? '석 달 전보다' : '전년비') : '3개월') : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
-  const tag = fq === 'M' ? `${+String(a[a.length - 1][0]).slice(5, 7)}월분` : fq === 'W' ? `주간 ${sdate(String(a[a.length - 1][0]).slice(0, 10))}` : '';
+  const p3 = a.length > bk ? (fq === 'M' ? (def.kind === 'pt' ? '3개월' : '전년비') : '3개월') : `${sdate(String(a[0][0]).slice(0, 10))} 뒤`;
+  const tag = fq === 'M' ? `${+String(a[a.length - 1][0]).slice(5, 7)}월분` : fq === 'W' ? `주 ${sdate(String(a[a.length - 1][0]).slice(0, 10))}` : '';
   return `<div class="dk-t${rd ? ' rd' : ''}" role="listitem" data-ch="${k}"${rd ? ' data-rd' : ''} title="${esc(def.label)} · 기준일 ${esc(asofOf(k, a))} · 누르면 ${rd ? '한 줄 풀이와 ' : ''}큰 차트">
     <p class="n">${esc(k === 'sox' && a.etf ? '반도체(SOXX)' : def.label)}${rd ? '<i class="rdm" aria-label="풀이 있음"></i>' : ''}</p>
     <p class="v num">${nf(lastOf(k, a), def)}<em class="${cls(c)}">${chgTxt(c, def) || '–'}</em></p>
-    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num">${p3} ${c3 == null ? '–' : chgTxt(c3, def)}<span>${esc(tag || sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
+    ${tileSpark(a, c3 == null ? '' : c3 >= 0 ? 'u' : 'd')}<p class="p num"><span>${p3} ${c3 == null ? '–' : chgTxt(c3, def)}</span><span>${esc(tag || sdate(String(asofOf(k, a)).slice(0, 10)))}</span></p></div>`;
 }
 const LEAD_WORD = (k, n) => k / n >= .75 ? '대장주가 아직 버틴다' : k / n >= .5 ? '대장주 일부가 꺾였다' : '대장주가 무너지고 있다';
 function dkHealth(turn, past) {

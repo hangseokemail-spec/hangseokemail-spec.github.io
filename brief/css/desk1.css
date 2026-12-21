@@ -329,3 +329,10 @@
   #v-desk .dk1-r{min-height:0;overflow:auto}
 }
 @media (min-width:1100px) and (max-height:900px){ #v-desk .dk1{height:calc(var(--pageh) - 67px)} }
+/* 12/21 금융 스레드 — 1366×1024 점검: 메모리 선행 칸 아래 줄('석 달 전보다 … 12월분')이 칸 밖으로 19px 나가고,
+   유동성 6지표 1주 화살표 숫자(▲0.2)가 두 줄로 깨지던 것 */
+#v-desk .dk-t .p{gap:4px;letter-spacing:-.025em;overflow:hidden}
+#v-desk .dk-t .p>span:last-child{flex:0 0 auto}
+.dk-fll li{grid-template-columns:minmax(0,1fr) auto auto minmax(26px,max-content)}
+.dk-fll i{white-space:nowrap}
+#v-desk .dk-t .p>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
