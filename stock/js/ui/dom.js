@@ -85,11 +85,14 @@ export function popover(anchor, html) {
 export function debounce(fn, ms = 200) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
 /** 설정 */
-const DEFAULT_SETTINGS = { theme: 'dark', bandDaily: false, updown: 'kr', currency: 'KRW', feeBp: 10, apiKey: '', model: 'claude-sonnet-5-5', models: { parse: 'claude-sonnet-5-5', explain: 'claude-opus-5-5', report: 'claude-opus-5-5' }, altStyle: 'equity', noCommodity: true, bandAbs: 3, capSingle: 20, capProduct: 25, hideAmounts: false };
+const DEFAULT_SETTINGS = { theme: 'dark', bandDaily: false, updown: 'kr', currency: 'KRW', feeBp: 10, apiKey: '', model: 'claude-sonnet-5-5', models: { parse: 'claude-sonnet-5-5', explain: 'claude-opus-5-6', report: 'claude-opus-5-6' }, altStyle: 'equity', noCommodity: true, bandAbs: 3, capSingle: 20, capProduct: 25, hideAmounts: false };
 export function settings() {
   const priv = vaultGet('ss.priv') || {};
   // 기능마다 모델(2026-11-27): 문장 해석·캡처 인식 / 백테스트 결과 해석 / 리포트 요약
-  return { ...DEFAULT_SETTINGS, ...(store('ss.settings') || {}), ...priv, models: { ...DEFAULT_SETTINGS.models, ...(priv.models || {}) } };
+  // 12/22 석스님: 오퍼스 5.5 몫은 5.6이 — 기기에 저장된 옛 이름도 바꿔 읽는다
+  const models = { ...DEFAULT_SETTINGS.models, ...(priv.models || {}) };
+  for (const k in models) if (models[k] === 'claude-opus-5-5') models[k] = 'claude-opus-5-6';
+  return { ...DEFAULT_SETTINGS, ...(store('ss.settings') || {}), ...priv, models };
 }
 export function saveSettings(patch) {
   const s = { ...settings(), ...patch };

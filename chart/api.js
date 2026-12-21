@@ -22,14 +22,14 @@
   /* 모델과 값(백만 토큰당 달러, 2026-11 공식 가격 — 페이블은 5.1 공개 가격, 실제 청구는 콘솔이 정확). 배치는 절반 */
   const MODELS = [
     { id: 'claude-fable-5-2', name: '페이블 5.2', note: '가장 깊게 — 비쌈', p: { in: 10, out: 50, cw: 12.5, cr: 1 } },
-    { id: 'claude-opus-5-5', name: '오퍼스 5.5', note: '깊게 — 지금 기본', p: { in: 4, out: 20, cw: 5, cr: 0.2 } },
+    { id: 'claude-opus-5-6', name: '오퍼스 5.6', note: '깊게 — 지금 기본', p: { in: 4, out: 20, cw: 5, cr: 0.2 } },
     { id: 'claude-sonnet-5-5', name: '소네트 5.5', note: '빠르고 오퍼스의 절반 값', p: { in: 2, out: 10, cw: 2.5, cr: 0.1 } },
     { id: 'claude-haiku-5-5', name: '하이쿠 5.5', note: '가장 싸고 빠름 — 판정엔 비추천', p: { in: 0.1, out: 0.5, cw: 0.125, cr: 0.01 } },
   ];
   const PM = Object.fromEntries(MODELS.map((m) => [m.id, m]));
   const DEF = {
-    models: { sayo_tech: 'claude-opus-5-5', sayo_biz: 'claude-opus-5-5', sayo_macro: 'claude-opus-5-5', sayo_final: 'claude-fable-5-2', sayo_update: 'claude-opus-5-5', sayo_review: 'claude-fable-5-2',
-      week_a: 'claude-opus-5-5', week_b: 'claude-opus-5-5', week_c: 'claude-opus-5-5', week_d: 'claude-fable-5-2', ask: 'claude-sonnet-5-5' },
+    models: { sayo_tech: 'claude-opus-5-6', sayo_biz: 'claude-opus-5-6', sayo_macro: 'claude-opus-5-6', sayo_final: 'claude-fable-5-2', sayo_update: 'claude-opus-5-6', sayo_review: 'claude-fable-5-2',
+      week_a: 'claude-opus-5-6', week_b: 'claude-opus-5-6', week_c: 'claude-opus-5-6', week_d: 'claude-fable-5-2', ask: 'claude-sonnet-5-5' },
     thinking: true, cache: true, batch_scheduled: true, auto_sayo: true, auto_weekly: true, monthly_budget_usd: 60, daily_limit: { four: 2, one: 4 },
   };
   let CFG = JSON.parse(JSON.stringify(DEF)), AUTO = null;
@@ -43,7 +43,7 @@
   // 12/17 석스님 "AI 키는 서버 공용 키 하나": seoks.app에서는 서버 길(POST /api/ai/claude)로 묻는다. 기기 키는 서버 길이 안 될 때만(예전에 넣어 둔 것).
   const SERVER = /(^|\.)seoks\.app$/.test(location.hostname);
   const canAsk = () => SERVER || !!keys().ck;
-  const askModel = () => keys().askModel || CFG.models.ask || 'claude-sonnet-5-5';
+  const askModel = () => { const m = keys().askModel; return (m === 'claude-opus-5-5' ? 'claude-opus-5-6' : m) || CFG.models.ask || 'claude-sonnet-5-5'; };   // 12/22 석스님: 5.5 몫은 5.6이
 
   /* ── 판정 단추 받는 곳(Picker 서버 — core/runner/picker_api.py가 응답 모양의 정답) ── */
   const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -105,14 +105,14 @@
   /* ── Claude API(질문하기·연결 확인 — 브라우저에서 바로) ── */
   const CH = () => ({ 'x-api-key': keys().ck, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true', 'content-type': 'application/json' });
   function costOf(model, u, batch) {
-    const p = (PM[model] || PM['claude-opus-5-5']).p;
+    const p = (PM[model] || PM['claude-opus-5-6']).p;
     return ((u.input_tokens || 0) * p.in + (u.output_tokens || 0) * p.out + (u.cache_creation_input_tokens || 0) * p.cw + (u.cache_read_input_tokens || 0) * p.cr) / 1e6 * (batch ? 0.5 : 1);
   }
   function addLocalUse(usd) { const u = ls.get(K_USE, {}); u[month()] = (u[month()] || 0) + usd; ls.set(K_USE, u); }
 
   /* 예상 비용(가정: 사요 묶음 약 3만 토큰 · 답 7천(생각 포함) / 질문 약 1.5만 · 답 1.5천) — 판정 담당 모델은 저장소 설정을 읽어 계산 */
   function est() {
-    const M = CFG.models, c = CFG.cache, P = (id) => (PM[id] || PM['claude-opus-5-5']).p;
+    const M = CFG.models, c = CFG.cache, P = (id) => (PM[id] || PM['claude-opus-5-6']).p;
     const call = (id, i, o, how) => { const p = P(id); return (i * (how === 'w' ? p.cw : how === 'r' ? p.cr : p.in) + o * p.out) / 1e6; };
     const t = M.sayo_tech;
     const four = call(t, 30e3, 7e3, c ? 'w' : '') + ['sayo_biz', 'sayo_macro'].reduce((s, k) => s + call(M[k], 30e3, 7e3, c && M[k] === t ? 'r' : ''), 0) + call(M.sayo_final, 40e3, 8e3);
@@ -429,8 +429,8 @@
 function seoksUsage(app, feature, model, u) {
   try {
     if (location.hostname !== 'seoks.app' || !u) return;
-    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-5': [4, 20, 5, 0.2], 'claude-sonnet-5-5': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
-    const p = P[model] || P['claude-opus-5-5'];
+    const P = { 'claude-fable-5-2': [10, 50, 12.5, 1], 'claude-opus-5-6': [4, 20, 5, 0.2], 'claude-sonnet-5-5': [2, 10, 2.5, 0.1], 'claude-haiku-5-5': [0.1, 0.5, 0.125, 0.01] };
+    const p = P[model] || P['claude-opus-5-6'];
     const i = u.input_tokens || 0, o = u.output_tokens || 0, cw = u.cache_creation_input_tokens || 0, cr = u.cache_read_input_tokens || 0;
     const usd = (i * p[0] + o * p[1] + cw * p[2] + cr * p[3]) / 1e6;
     fetch('https://picker-api.3-34-169-45.sslip.io/usage', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' },

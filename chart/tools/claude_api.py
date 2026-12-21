@@ -20,20 +20,21 @@ KST = dt.timezone(dt.timedelta(hours=9))
 # 백만 토큰당 달러(2026-11 공식 가격표 기준. 페이블은 5.1 공개 가격 — 실제 청구는 콘솔이 정확). 배치는 모두 절반.
 PRICES = {
     "claude-fable-5-2":  {"in": 10.0, "out": 50.0, "cw": 12.5,  "cr": 1.0},
+    "claude-opus-5-6":   {"in": 4.0,  "out": 20.0, "cw": 5.0,   "cr": 0.2},
     "claude-opus-5-5":   {"in": 4.0,  "out": 20.0, "cw": 5.0,   "cr": 0.2},
     "claude-sonnet-5-5": {"in": 2.0,  "out": 10.0, "cw": 2.5,   "cr": 0.1},
     "claude-haiku-5-5":  {"in": 0.1,  "out": 0.5,  "cw": 0.125, "cr": 0.01},
 }
-NAMES = {"claude-fable-5-2": "페이블 5.2", "claude-opus-5-5": "오퍼스 5.5", "claude-sonnet-5-5": "소네트 5.5", "claude-haiku-5-5": "하이쿠 5.5"}
+NAMES = {"claude-fable-5-2": "페이블 5.2", "claude-opus-5-6": "오퍼스 5.6", "claude-opus-5-5": "오퍼스 5.5", "claude-sonnet-5-5": "소네트 5.5", "claude-haiku-5-5": "하이쿠 5.5"}
 
 # 화면 설정이 없을 때의 기본값 = 지금까지 쓰던 구성(99안·주간 지침 그대로)
 DEFAULT = {
     "models": {
-        "sayo_tech": "claude-opus-5-5", "sayo_biz": "claude-opus-5-5", "sayo_macro": "claude-opus-5-5",
-        "sayo_final": "claude-fable-5-2", "sayo_update": "claude-opus-5-5", "sayo_review": "claude-fable-5-2",
-        "week_a": "claude-opus-5-5", "week_b": "claude-opus-5-5", "week_c": "claude-opus-5-5", "week_d": "claude-fable-5-2",
+        "sayo_tech": "claude-opus-5-6", "sayo_biz": "claude-opus-5-6", "sayo_macro": "claude-opus-5-6",
+        "sayo_final": "claude-fable-5-2", "sayo_update": "claude-opus-5-6", "sayo_review": "claude-fable-5-2",
+        "week_a": "claude-opus-5-6", "week_b": "claude-opus-5-6", "week_c": "claude-opus-5-6", "week_d": "claude-fable-5-2",
         "ask": "claude-sonnet-5-5",
-        "sayo_urgent": "claude-opus-5-5",   # 긴급 재판정 2차 심사(11/28 선생님 결정: Opus 1명)
+        "sayo_urgent": "claude-opus-5-6",   # 긴급 재판정 2차 심사(11/28 선생님 결정: Opus 1명)
     },
     "thinking": True,          # 깊이 생각하기(판정 품질 — 하위 에이전트 방식과 맞춤)
     "cache": True,             # 프롬프트 캐시
@@ -69,7 +70,7 @@ def config():
     for k, m in list(out["models"].items()):
         if m in rep and (tiers.get(rep[m]) or {}).get("model"):   # 옛 모델 → 그 등급의 지금 모델
             m = out["models"][k] = tiers[rep[m]]["model"]
-        if m not in PRICES: out["models"][k] = DEFAULT["models"].get(k, "claude-opus-5-5")
+        if m not in PRICES: out["models"][k] = DEFAULT["models"].get(k, "claude-opus-5-6")
     return out
 
 
@@ -116,7 +117,7 @@ class Meter:
         self.started = dt.datetime.now(KST)
 
     def add(self, model, usage, label="", batch=False):
-        P = PRICES.get(model, PRICES["claude-opus-5-5"])
+        P = PRICES.get(model, PRICES["claude-opus-5-6"])
         u = usage or {}
         i, o = u.get("input_tokens", 0) or 0, u.get("output_tokens", 0) or 0
         cw, cr = u.get("cache_creation_input_tokens", 0) or 0, u.get("cache_read_input_tokens", 0) or 0

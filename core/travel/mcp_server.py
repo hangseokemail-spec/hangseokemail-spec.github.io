@@ -578,7 +578,7 @@ APP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app')
 COOKIE = 'tv_auth'
 AUTH_DAYS = 365
 AI_DAY_CAP = 200          # 하루 Claude 부르기 상한(코스 5개 = 5번, 숙소·시간표 각 1번)
-AI_MODEL = 'claude-opus-5-5'
+AI_MODEL = 'claude-opus-5-6'
 _fail = {}                # ip -> [실패 시각들]
 _ai = {'day': '', 'n': 0}
 _store_lock = threading.Lock()

@@ -108,7 +108,7 @@ def now():
 def tier_model(tier):
     """roles.json 등급 → 모델(옛 id는 replaced로). 가격표에 없으면 claude_api 기본 가격(opus)으로 셈."""
     r = jl(os.path.join(HUB, 'core', 'models', 'roles.json'), {}) or {}
-    m = ((r.get('tiers') or {}).get(tier) or {}).get('model') or {'work': 'claude-sonnet-5-5', 'judge': 'claude-opus-5-5'}[tier]
+    m = ((r.get('tiers') or {}).get(tier) or {}).get('model') or {'work': 'claude-sonnet-5-5', 'judge': 'claude-opus-5-6'}[tier]
     rep = r.get('replaced') or {}
     if m in rep:
         m = ((r.get('tiers') or {}).get(rep[m]) or {}).get('model') or m

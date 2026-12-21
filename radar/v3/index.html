@@ -95,7 +95,7 @@ qi.oninput=()=>{const v=qi.value.trim().toLowerCase();if(!v){sg.hidden=true;retu
 qi.onkeydown=e=>{if(e.key==='Enter'&&hits[0])location.href=`c/${hits[0].t}.html`;if(e.key==='Escape'){sg.hidden=true;qi.blur()}};
 qi.onblur=()=>setTimeout(()=>sg.hidden=true,200);
 /* 설정 — 옛 화면 ⚙(질문 풀이 모델). 키는 서버 금고에 하나, 화면엔 값 없음. 바꾸려면 비밀번호 */
-const API='/api',MODELS=[['claude-haiku-5-5','빠름 · Haiku'],['claude-sonnet-5-5','기본 · Sonnet'],['claude-opus-5-5','깊게 · Opus'],['claude-fable-5-2','가장 깊게 · Fable']];
+const API='/api',MODELS=[['claude-haiku-5-5','빠름 · Haiku'],['claude-sonnet-5-5','기본 · Sonnet'],['claude-opus-5-6','깊게 · Opus'],['claude-fable-5-2','가장 깊게 · Fable']];
 async function api(u,body){const r=await fetch(API+u,body?{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'include'});let j={};try{j=await r.json()}catch(e){}return {status:r.status,j}}
 function openSettings(){let m=$('#optm');if(m)m.remove();m=document.createElement('div');m.id='optm';m.innerHTML='<div class="dlg"><h2>설정</h2><div class="ob note">불러오는 중…</div></div>';document.body.appendChild(m);
  const ob=m.querySelector('.ob'),close=()=>m.remove();m.onclick=e=>{if(e.target===m)close()};

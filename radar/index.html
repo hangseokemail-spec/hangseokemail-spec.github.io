@@ -1729,7 +1729,7 @@ function wireStrip() {
 /* ---------- 설정(12/8 15:19 "api를 옵션에서 넣을 수 있게 … 모델도 선택하게" → 12/9 20:46 "어디서든 옵션에 api키 넣으면 되게 하고.. 비번만 맞추면 볼 수 있게")
    키·모델은 서버 금고(서비스만 읽는 폴더, 화면·저장소·기록에 값 없음)에 하나만 둔다 — 어느 기기에서 넣든 모든 기기에 적용.
    설정을 바꾸려면 그 기기의 잠금이 먼저 풀려 있어야 한다(비밀번호). ---------- */
-const MODELS = [['claude-haiku-5-5', '빠름 · Haiku'], ['claude-sonnet-5-5', '기본 · Sonnet'], ['claude-opus-5-5', '깊게 · Opus'], ['claude-fable-5-2', '가장 깊게 · Fable']];
+const MODELS = [['claude-haiku-5-5', '빠름 · Haiku'], ['claude-sonnet-5-5', '기본 · Sonnet'], ['claude-opus-5-6', '깊게 · Opus'], ['claude-fable-5-2', '가장 깊게 · Fable']];
 function openSettings() {
   let m = $('#optm'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'optm';

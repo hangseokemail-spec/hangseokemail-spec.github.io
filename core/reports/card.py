@@ -153,7 +153,7 @@ def budget_ok(expect=1.0):
 
 def tier(t):
     r = jload(os.path.join(HUB, 'core', 'models', 'roles.json'), {})
-    return ((r.get('tiers') or {}).get(t) or {}).get('model') or {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-5', 'work': 'claude-sonnet-5-5'}[t]
+    return ((r.get('tiers') or {}).get(t) or {}).get('model') or {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-6', 'work': 'claude-sonnet-5-5'}[t]
 
 
 def claude_read(meta, txt, t='judge', first=None):

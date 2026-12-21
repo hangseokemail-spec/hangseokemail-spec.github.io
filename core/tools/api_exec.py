@@ -87,7 +87,7 @@ def model_of(tier):
         r = r.get('tiers', r)
         return (r.get(tier) or r['judge'])['model']
     except Exception:  # noqa: BLE001
-        return 'claude-opus-5-5'
+        return 'claude-opus-5-6'
 
 
 def morning_window():

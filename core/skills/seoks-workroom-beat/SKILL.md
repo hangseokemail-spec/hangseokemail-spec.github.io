@@ -9,7 +9,7 @@ description: "석스님의 어느 계정·프로젝트·대화·예약이든 일
 
 ## 모델 이름은 꼭 넣는다 (12/19 석스님)
 - 석스님: "오퍼스 A, 페이블 B … 동시에 여럿이면 오퍼스 A1, A2" · "모르면 직접 커밋해서 밝혀 — 시키면 다 하는 AI들인데 뭐가 안 돼요 할 이유가 없다".
-- 모든 줄(start·doing·done·wait)에 `"model":"<지금 내 모델 id>"`와 `"sid":"<이 세션을 가리키는 짧은 글자 8자>"`를 넣는다. 모델 id는 스스로 안다(시스템 안내의 model ID, 예 claude-opus-5-5·claude-fable-5-2·claude-sonnet-5-5). 화면은 이걸로 '오퍼스 A1·페이블 B'처럼 부르고, 같은 프로젝트라도 세션마다 따로 분신을 세운다.
+- 모든 줄(start·doing·done·wait)에 `"model":"<지금 내 모델 id>"`와 `"sid":"<이 세션을 가리키는 짧은 글자 8자>"`를 넣는다. 모델 id는 스스로 안다(시스템 안내의 model ID, 예 claude-opus-5-6·claude-fable-5-2·claude-sonnet-5-5). 화면은 이걸로 '오퍼스 A1·페이블 B'처럼 부르고, 같은 프로젝트라도 세션마다 따로 분신을 세운다.
 - sid는 한 세션 안에서 늘 같게 쓴다(세션 주소 끝 8자 등). 자동 고리만 깔린 세션도 첫 손 보고 한 번에 model을 넣으면 서버가 그 세션 줄에 붙인다.
 - 허브에 커밋하는 세션은 커밋 꼬리 Co-Authored-By의 모델 이름으로도 잡힌다 — 꼬리를 지우지 않는다.
 - 모르는 칸이 있으면 '모름'으로 비우지 말고 스스로 알아내 적는다. 이 규칙을 예약 지시문의 작업실 한 줄에도 그대로 넣는다.
@@ -30,7 +30,7 @@ lead(대장 듀엣 A) · ca(클로드 A) · bd(듀엣 B) · cb(클로드 B) · a
 0. **가장 먼저 — curl 한 번(비밀값 없음, 허브 없어도 됨)**:
    ```
    curl -s -X POST https://seoks.app/api/workroom/beat -H 'content-type: application/json' \
-     -d '{"who":"ca","phase":"start","project":"프로젝트 이름","text":"할 일 한 줄","kind":"code","model":"claude-opus-5-5","sid":"세션8자"}'
+     -d '{"who":"ca","phase":"start","project":"프로젝트 이름","text":"할 일 한 줄","kind":"code","model":"claude-opus-5-6","sid":"세션8자"}'
    ```
    phase: start · doing · done · wait. `{"ok": true}`면 끝. **셸이 없는 채팅 세션(수노·드라이브 MCP 등)**은 웹 열기로 같은 일: `https://seoks.app/api/workroom/beat?who=ca&phase=start&project=<프로젝트>&text=<할 일>&model=<모델 id>&sid=<세션8자>`. project는 지금 claude.ai 프로젝트 이름 그대로. 끝나면 꼭 done(그래야 캐릭터가 바로 휴게실로 감). 네트워크가 seoks.app을 막으면 아래 1번.
    **curl이 403(claude.ai 클라우드 세션 — 프록시 허용 목록에 seoks.app 없음)이나 연결 거부면 허브 길**: `python3 core/workroom/beat.py <id> <phase> "할 일 한 줄" --project P --model <모델 id> --sid <세션 끝 8자> --push` — sid를 주면 `live/<id>-<sid>.json`에 써서 같은 계정 동시 세션이 서로 덮어쓰지 않고 분신(A1·A2)으로 잡힌다(12/19).
@@ -86,7 +86,7 @@ lead(대장 듀엣 A) · ca(클로드 A) · bd(듀엣 B) · cb(클로드 B) · a
 석스님 결정이 필요한 질문(보기 2~4개, 추천 하나)은 승인실에 올린다. 내 캐릭터 분신이 서류판을 들고 승인실에 서고, 석스님이 누르면 질문·보기가 뜨고 고른 답이 돌아온다.
 ```
 curl -s -X POST https://seoks.app/api/workroom/ask -H 'content-type: application/json' \
-  -d '{"who":"cb","q":"물을 말 한 줄","options":[{"t":"보기 A","rec":true},{"t":"보기 B"}],"why":"까닭·영향 한두 줄","project":"프로젝트 이름","thread":"물은 곳(스레드 이름·주소)","model":"claude-opus-5-5","sid":"세션8자"}'
+  -d '{"who":"cb","q":"물을 말 한 줄","options":[{"t":"보기 A","rec":true},{"t":"보기 B"}],"why":"까닭·영향 한두 줄","project":"프로젝트 이름","thread":"물은 곳(스레드 이름·주소)","model":"claude-opus-5-6","sid":"세션8자"}'
 ```
 - 답 `{"ok":true,"id":"…"}`의 id로 `GET https://seoks.app/api/workroom/ask?id=<id>` — state가 answered가 되면 choice(A~D)·text·note. 기다리는 동안 하던 일은 추천안으로 계속하고, 답이 오면 그대로 맞춘다.
 - 물은 세션이 끝나도 고른 답은 명령 길(지시서)로도 가서 '[승인실 답 id] … 석스님 선택: B. …'로 남는다.

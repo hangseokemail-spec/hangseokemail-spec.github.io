@@ -7,7 +7,7 @@
 
   python3 core/thesis/predict.py add --ed 2026-12-22 --cond "<무엇이 관측됐나/되면>" --target SMH --dir + --hz 20 --p 0.6 \
         --why "<기전 한 줄>" [--prep "VRT:수주잔고 2배(10/22 실적)" --prep "ETN:…"] [--sense 실물 --sense 기업] [--ep E-…] \
-        --by "브리프 편집장" --model claude-opus-5-5
+        --by "브리프 편집장" --model claude-opus-5-6
   ※ 기존 판 예측(front.preds P-brief-…, core/fusion 채점)은 시장·사건 예측. 이 장부는 '변화 → 먼저 대비한 기업 바구니'만(겹치지 않게).
   python3 core/thesis/predict.py score [--cache DIR]     # 만기 된 줄 채점 → predict/score.json
   python3 core/thesis/predict.py list [--open]

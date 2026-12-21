@@ -17,7 +17,7 @@ import argparse, datetime as dt, json, os, re, sys, time, urllib.request
 KST = dt.timezone(dt.timedelta(hours=9))
 HUB = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 API = 'https://api.anthropic.com/v1/messages'
-PRICE = {'claude-opus-5-5': (5, 25), 'claude-sonnet-5-5': (3, 15), 'claude-haiku-5-5': (1, 5), 'claude-fable-5-2': (15, 75)}
+PRICE = {'claude-opus-5-6': (4, 20), 'claude-opus-5-5': (5, 25), 'claude-sonnet-5-5': (3, 15), 'claude-haiku-5-5': (1, 5), 'claude-fable-5-2': (15, 75)}
 
 
 def now():
@@ -28,7 +28,7 @@ def tier(name):
     try:
         return json.load(open(os.path.join(HUB, 'core', 'models', 'roles.json'), encoding='utf-8'))['tiers'][name]['model']
     except Exception:
-        return {'work': 'claude-sonnet-5-5', 'judge': 'claude-opus-5-5'}[name]
+        return {'work': 'claude-sonnet-5-5', 'judge': 'claude-opus-5-6'}[name]
 
 
 def load_R():

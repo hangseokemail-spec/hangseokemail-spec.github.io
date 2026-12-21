@@ -835,7 +835,7 @@ class Vault:
     def view(self):
         d = self.get()
         k = d.get('key') or ''
-        return {'ok': True, 'key_set': bool(k), 'key_tail': k[-4:] if k else '', 'model': d.get('model') or model_name()}
+        return {'ok': True, 'key_set': bool(k), 'key_tail': k[-4:] if k else '', 'model': (CA.tier(d['model']) if CA is not None and d.get('model') else d.get('model')) or model_name()}
 
 
 def serve(store, port, allow_origin, gate=None, vault=None):
@@ -1093,7 +1093,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 judge = t['judge']['model']
                 work = t['work']['model']
             except Exception:
-                judge, work = 'claude-opus-5-5', 'claude-sonnet-5-5'
+                judge, work = 'claude-opus-5-6', 'claude-sonnet-5-5'
             if authed:
                 model = body.get('model') if body.get('model') in allowed else judge
             else:
@@ -1270,6 +1270,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     k = -1
                 saved = vault.get() if vault else {}
                 want = saved.get('model') or ''
+                want = CA.tier(want) if want and CA is not None else want   # 옛 모델 id → 그 등급의 지금 모델(roles.json replaced)
                 code, obj = call_full_translate(store, call, k, model=want if want in allowed_models() else None, ukey=None)   # 서버 공용 통로만(12/12와 같음)
                 return self._send(code, obj)
             if path.endswith('/radar/qa/src') or path.endswith('/radar/qa/tr'):   # 12/10 질의응답 보기 — 원문·번역(잠금 풀린 기기만)
@@ -1285,6 +1286,7 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                     return self._send(code, obj)
                 saved = vault.get() if vault else {}
                 want = saved.get('model') or ''
+                want = CA.tier(want) if want and CA is not None else want   # 옛 모델 id → 그 등급의 지금 모델(roles.json replaced)
                 ukey = None  # 12/12 07:52 석스님 "api 키를 기기 별로 넣지 말고 너가 가지고 있는 클로드 a,b api 키 이용" — 서버 공용 통로(A·B 키 나눔)만
                 code, obj = qa_translate(store, call, n, model=want if want in allowed_models() else None, ukey=ukey)
                 return self._send(code, obj)

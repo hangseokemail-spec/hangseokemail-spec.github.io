@@ -30,4 +30,4 @@
 - 화면: `app/index.html`(옛 아티팩트를 옮긴 틀, Leaflet 대신 `app/kmap.js`, 아티팩트 기능은 `app/bridge.js`). **이 폴더에는 가족 사진·기록·이름·집 위치를 두지 않는다**(공개 저장소). 옮길 때 쓴 `server/build_app.py`는 12/20 지웠다.
 - 비공개 자료: 장부 `seoks-ledger/travel/`(옮기기 전 기록 `seed.json`·`photos/` — 앨범으로 옮긴 원본, `gate.json` 비밀번호 섞은 값, `home.json` 출발지) → 서버 `seoks-travel-sync`가 30분마다 `/var/lib/seoks-travel/private`로. 열쇠로 쓴 기록(`store.json`)은 `/var/lib/seoks-travel/app`.
 - 사진함(`server/photo_inbox.py` 사진 모드, 타이머 `seoks-travel-photos`)은 공개판에서 끈다. 코스 대기열(`--courses`, 타이머 `seoks-travel-courses`)은 그대로.
-- 서버 길: `POST /api/login`·`/api/passwd`, `GET /logout`, `GET·PUT·DELETE /api/store[/키]`, `POST /api/tool/<도구>`, `POST /api/ai`(코스·숙소 추천 — 공용 `ANTHROPIC_API_KEY`·`_B`, 모델 claude-opus-5-5, 웹 검색, 하루 200번 상한). 비밀번호 8번 틀리면 5분 쉼.
+- 서버 길: `POST /api/login`·`/api/passwd`, `GET /logout`, `GET·PUT·DELETE /api/store[/키]`, `POST /api/tool/<도구>`, `POST /api/ai`(코스·숙소 추천 — 공용 `ANTHROPIC_API_KEY`·`_B`, 모델 claude-opus-5-6, 웹 검색, 하루 200번 상한). 비밀번호 8번 틀리면 5분 쉼.

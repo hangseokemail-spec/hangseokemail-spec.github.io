@@ -45,11 +45,12 @@ DAY_ALERT, MONTH_ALERT = 15.0, 350.0   # hq.md 공통 규칙 그대로
 # 백만 토큰당 달러(chart/tools/claude_api.py와 같은 표 — roles.json prices가 있으면 더함). 배치는 절반.
 PRICES = {
     'claude-fable-5-2': {'in': 10.0, 'out': 50.0, 'cw': 12.5, 'cr': 1.0},
+    'claude-opus-5-6': {'in': 4.0, 'out': 20.0, 'cw': 5.0, 'cr': 0.2},
     'claude-opus-5-5': {'in': 4.0, 'out': 20.0, 'cw': 5.0, 'cr': 0.2},
     'claude-sonnet-5-5': {'in': 2.0, 'out': 10.0, 'cw': 2.5, 'cr': 0.1},
     'claude-haiku-5-5': {'in': 0.1, 'out': 0.5, 'cw': 0.125, 'cr': 0.01},
 }
-FALLBACK = {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-5', 'work': 'claude-sonnet-5-5', 'fast': 'claude-haiku-5-5'}
+FALLBACK = {'top': 'claude-fable-5-2', 'judge': 'claude-opus-5-6', 'work': 'claude-sonnet-5-5', 'fast': 'claude-haiku-5-5'}
 
 
 BUDGET = os.path.join(HUB, 'core', 'agents', 'api_budget.json')
@@ -310,7 +311,7 @@ class Meter:
         self.started = now()
 
     def add(self, model, usage, label='', batch=False, key='A'):
-        P = PRICES.get(model) or PRICES['claude-opus-5-5']
+        P = PRICES.get(model) or PRICES['claude-opus-5-6']
         u = usage or {}
         i, o = u.get('input_tokens', 0) or 0, u.get('output_tokens', 0) or 0
         cw, cr = u.get('cache_creation_input_tokens', 0) or 0, u.get('cache_read_input_tokens', 0) or 0
