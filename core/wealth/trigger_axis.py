@@ -17,7 +17,7 @@ import re
 AXES = {'semi': {'core': ('SOXX', 'SMH', '390390', '381180'), 'wide': ('MU', 'NVDA', 'AMD', 'AVGO', 'TSM', 'MRVL'), 'index': 'SOXX'}}
 FAST = ('a1',)
 SLOW = tuple(f'a{i}' for i in range(2, 10))
-LIVE = ('대기', '발동')
+LIVE = ('대기', '발동', '확인 필요')
 PRICE_CONDS = ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high')
 # 가족 띠 문(band_hi)·계좌 상한(acct_cap) 숫자는 공개 코드에 두지 않는다 — 비공개 장부 wealth/axis_rules.json만(12/18 B 제안 A).
 # 장부에 없으면 L8은 판정 보류(경고) + hq 편지(rules_letter).

@@ -196,6 +196,26 @@ def axis_check(new, ledger=None, fix=False, hub=None):
     return fixed, bad + b, len(w)
 
 
+def B_DAY():
+    import wbase as B
+    return B.now().date().isoformat()
+
+
+def verify_check(trs):
+    """12/22 — 함께 약속한 조건(verify)이 코드가 확인할 모양으로 다 적혔나. → (막음, 옛 트리거 경고)."""
+    import cond_check as CC
+    block, warn = [], []
+    for x in trs:
+        c = x.get('cond') if isinstance(x, dict) else None
+        if not isinstance(c, dict) or str(x.get('state') or '대기') not in ('대기', '발동', '확인 필요', '대세 대기'):
+            continue
+        if c.get('type') in ('manual', 'event', None) and not x.get('verify'):
+            continue   # 사람이 읽는 조건 — 알림으로 나가지 않음
+        for b in CC.lint(x):
+            (block if (CC.made_of(x) or '9') >= '2026-12-22' else warn).append(f"{x.get('id') or x.get('target')}: {b}")
+    return block, warn
+
+
 def check(j, scope=None, prev=None, ledger=None, hub=None):
     """→ (고친 것, 막는 것)."""
     fixed = normalize(j, scope)
@@ -205,7 +225,7 @@ def check(j, scope=None, prev=None, ledger=None, hub=None):
     if trig_list(j):
         f2, b2, _ = axis_check(trig_list(j), ledger, fix=True, hub=hub)
         fixed += f2
-        block += b2
+        block += b2 + verify_check([{'made': B_DAY(), **x} for x in trig_list(j) if isinstance(x, dict)])[0]
     return fixed, block
 
 
@@ -226,7 +246,10 @@ def main():
         block = [f'트리거 조건을 잴 수 없음: {i}' for i in bad_conds(j)]
         L = a.ledger or os.path.dirname(os.path.dirname(os.path.abspath(a.file)))
         b2, w2 = AX.lint(trig_list(j), AX.ref_from_ma(L), AX.family_weights(L, hub=AX.HUB))
-        block += b2
+        b3, w3 = verify_check(trig_list(j))
+        block += b2 + b3
+        if w3:
+            print(f'조건 확인(verify) 경고 {len(w3)}: ' + ' / '.join(w3))
         if w2:
             n3 = sum(1 for x in w2 if x.startswith('L3'))
             rest = ', '.join(x for x in w2 if not x.startswith('L3')) or '-'

@@ -129,7 +129,7 @@ function refreshPrices() {
     try { const kr = await ensureKrAll(); for (const k of keys) { const it = assetInfo(k), v = kr.get(k); if (it && !it.p && v?.price) it.p = v.price; } } catch { /* 없음 */ }
     /* 3) 지금 값 — 보유 + 걸어 둔 트리거 대상 + 추천 비교(포트 종목·추천 종목·SPY·QQQ)를 한 번에(12/15 석스님 "시세 빠르게") */
     const cmp = BOOK.data?.perf?.model?.compare;
-    const extra = [...(BOOK.data?.triggers || []).filter((t) => !t.state || /대기|발동/.test(t.state)).map((t) => t.target),
+    const extra = [...(BOOK.data?.triggers || []).filter((t) => !t.state || /대기|발동|확인/.test(t.state)).map((t) => t.target),
       ...(cmp?.items || []).flatMap((it) => Object.keys(it.lw || {}))];
     if (await pullLive([...keys, ...extra], (k) => assetInfo(k) || infoOf(k))) {
       for (const k of keys) {

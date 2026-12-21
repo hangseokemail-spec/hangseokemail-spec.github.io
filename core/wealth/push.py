@@ -306,9 +306,9 @@ def due(L, t=None):
             continue
         if str(a.get('at') or '') < (t - __import__('datetime').timedelta(days=2)).isoformat(timespec='minutes'):
             continue   # 이틀 넘게 묵은 것은 보내지 않음(밀린 알림 폭탄 막기)
-        if a.get('gate') != AG.NEED and not AG.passed(a) and '다시 알림' in str(a.get('title') or ''):
+        if a.get('gate') != AG.NEED and not AG.passed(a, t) and '다시 알림' in str(a.get('title') or ''):
             continue   # 확인 안 된 트리거를 되풀이해 알리지 않음(화면에는 남음)
-        out.append(AG.guard(a))
+        out.append(AG.guard(a, t))
     return out, st
 
 
@@ -316,13 +316,18 @@ def send(L, data, dry=False, opener=None, tg=None, t=None):
     batch, st = due(L, t)
     tnow = t or B.now()
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
-    if again and not AG.is_open():   # 12/22 문이 닫혀 있으면 예약된 '한 번 더'도 보내지 않음(트리거 문구가 섞여 있을 수 있음)
-        st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again]
-        B.write(os.path.join(L, 'wealth', 'turn', 'push_state.json'), st, mode=0o644) if not dry else None
-        again = []
+    if again and not dry:   # 12/22 — 다시 보내기 직전에도 확인: 30분 넘게 밀렸거나, 그 트리거가 더는 '발동'이 아니면 뺌
+        live_t = {str(x.get('id')) for x in (B.load(os.path.join(L, 'wealth', 'triggers.json'), {}) or {}).get('triggers') or []
+                  if isinstance(x, dict) and x.get('state') == '발동'} if AG.is_open() else set()
+        late = (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes')
+        for x in again:
+            need = x.get('triggers')
+            if x['at'] < late or need is None or not set(need) <= live_t:
+                x['text'] = ''
     if again and not dry:   # 강한 행동 알림은 텔레그램을 한 번 더(5분 뒤 — 이 작업은 10분마다라 다음 회차, JUDGE 9절)
         bodies = [x.get('text') for x in again if x.get('text')]
-        tg_send_all('자산관리사: 행동 알림 다시\n\n' + '\n\n'.join(bodies) if bodies else '', tg)
+        if bodies:
+            tg_send_all('자산관리사: 행동 알림 다시\n\n' + '\n\n'.join(bodies), tg)
         st['tg_again'] = [x for x in st.get('tg_again', []) if x not in again]
         if not batch:
             B.write(os.path.join(L, 'wealth', 'turn', 'push_state.json'), st, mode=0o644)
@@ -353,9 +358,10 @@ def send(L, data, dry=False, opener=None, tg=None, t=None):
     body = tg_text(batch)
     tgr = '건너뜀(시험)' if dry else tg_send_all(body, tg)
     if any(a.get('loud') for a in batch):   # 강한 알림은 5분 뒤 같은 본문을 한 번 더(앱 보라는 말만 보내지 않음)
-        loud_txt = '\n\n'.join(tg_body(a) for a in batch if a.get('loud'))[:TG_MAX * 2]
-        st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes'),
-                                              'text': loud_txt})
+        for a in batch:   # 알림마다 한 줄 — 하나가 풀려도 다른 것은 나가게
+            if a.get('loud'):
+                st.setdefault('tg_again', []).append({'at': (tnow + __import__('datetime').timedelta(minutes=5)).isoformat(timespec='minutes'), 'text': tg_body(a)[:TG_MAX * 2],
+                                                      'triggers': str(a.get('trigger') or '').split(',') if a.get('kind') == 'trigger' and not a.get('nothing') else []})
     sent = st.setdefault('sent', {})
     for a in batch:
         sent[a['id']] = {'at': B.stamp(t), 'web': len(keep), 'tg': (tgr or '')[:40]}

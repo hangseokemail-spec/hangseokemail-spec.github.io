@@ -13,6 +13,7 @@ _G = os.path.join(tempfile.mkdtemp(), 'gate.json')
 open(_G, 'w').write('{"open": true}')
 os.environ['WEALTH_GATE_FILE'] = _G   # 옛 흐름 시험은 열린 문으로 — 닫힌 문은 test_gate.py
 import wbase as B  # noqa: E402
+import test_shim  # noqa: E402,F401  묶음·충돌 흐름만 봄(조건 확인은 test_replay.py)
 import turn_alert as T  # noqa: E402
 import triggers as G  # noqa: E402
 import push as PU  # noqa: E402
