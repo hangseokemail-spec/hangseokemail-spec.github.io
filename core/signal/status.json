@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T17:56:52+09:00",
+ "updated": "2026-12-21T18:05:50+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-1751-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T17:47:58+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/b/inbox/20261220-1741-A한도-vooy-send.md": {
    "app": "b",
    "status": "fired",
@@ -446,13 +439,6 @@
    "at": "2026-12-21T17:53:18+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7FwmidrujAStzPvGw"
   },
-  "core/signal/hq/inbox/20261221-1757-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-21T17:53:18+09:00",
-   "not_before": "2026-12-21T17:58:18+09:00",
-   "note": "5분 간격"
-  },
   "core/signal/a-takeover/inbox/20261221-1800-brief-chart-선점계산-대신돌림.md": {
    "app": "a-takeover",
    "status": "next-regular",
@@ -463,6 +449,19 @@
    "status": "fired",
    "at": "2026-12-21T17:56:52+09:00",
    "url": "https://claude.ai/code/cse_01AmPJk7NPTt1ojxPaEfQQYA"
+  },
+  "core/signal/hq/inbox/20261221-1757-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-21T18:05:50+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7MpEJ7fFkGCtWcP6P"
+  },
+  "core/signal/hq/inbox/20261221-1843-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-21T18:05:50+09:00",
+   "not_before": "2026-12-21T18:10:50+09:00",
+   "note": "5분 간격"
   }
  }
 }
