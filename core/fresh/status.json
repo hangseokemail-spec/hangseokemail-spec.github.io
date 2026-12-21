@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-22 08:02 KST",
+ "checked_at": "2026-12-22 08:38 KST",
  "ok": false,
  "items": [
   {
@@ -47,10 +47,10 @@
    "app": "Seok's Stock 시세",
    "owner": "이 저장소 · stock-data 액션",
    "retry": "stock-data.yml",
-   "expected": "2026-12-18",
+   "expected": "2026-12-21",
    "actual": "2026-12-18",
-   "state": "ok",
-   "msg": ""
+   "state": "late",
+   "msg": "1거래일 늦음"
   },
   {
    "id": "top100_daily",
@@ -179,7 +179,8 @@
    "state": "late",
    "newest": "2026-12-21",
    "behind": [
-    "Picker"
+    "Picker",
+    "Stock"
    ],
    "spread_pct": 0,
    "src": {
@@ -202,7 +203,8 @@
    "state": "late",
    "newest": "2026-12-21",
    "behind": [
-    "Picker"
+    "Picker",
+    "Stock"
    ],
    "spread_pct": 0,
    "src": {
@@ -225,7 +227,8 @@
    "state": "late",
    "newest": "2026-12-21",
    "behind": [
-    "Picker"
+    "Picker",
+    "Stock"
    ],
    "spread_pct": 0,
    "src": {
@@ -248,7 +251,8 @@
    "state": "late",
    "newest": "2026-12-21",
    "behind": [
-    "Picker"
+    "Picker",
+    "Stock"
    ],
    "spread_pct": 0,
    "src": {
@@ -271,7 +275,8 @@
    "state": "late",
    "newest": "2026-12-21",
    "behind": [
-    "Picker"
+    "Picker",
+    "Stock"
    ],
    "spread_pct": 0,
    "src": {
@@ -294,7 +299,8 @@
    "state": "late",
    "newest": "2026-12-21",
    "behind": [
-    "Picker"
+    "Picker",
+    "Stock"
    ],
    "spread_pct": 0,
    "src": {
@@ -314,8 +320,9 @@
   }
  ],
  "retry": [
-  "chart-daily.yml"
+  "chart-daily.yml",
+  "stock-data.yml"
  ],
  "content_warn": [],
- "summary": "늦음 1 · 주의 6"
+ "summary": "늦음 2 · 주의 6"
 }
