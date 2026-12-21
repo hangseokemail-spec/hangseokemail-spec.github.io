@@ -620,6 +620,11 @@ def cmd_idle(a):
                 return 1
         except ValueError:
             return 1
+    try:   # 승인 질문 표(asks.board)를 30분마다 한 번은 새로 씀 — 텔레그램에 나갔는지 늘 확인되게
+        if not st.get('board_at') or (now() - dt.datetime.fromisoformat(st['board_at'])).total_seconds() >= 1800:
+            return 1
+    except ValueError:
+        return 1
     W, wu, wb, _, _, pr = watch_look(a, st)
     if W and (pr is not None or wu or ((wb or st.get('w', {}).get('pend')) and batch_due(st))):
         return 1
@@ -651,6 +656,7 @@ def cmd_run(a):
     try:   # 승인실 질문은 시트 읽기와 따로 — 시트가 막혀도 나감
         an, af, aerr = asks_tick(a.state, st)
         status['asks'] = {'sent': an, 'closed': af, 'errs': aerr[:3], 'board': asks_board(a.state, st)}
+        st['board_at'] = now().isoformat(timespec='seconds')
         save_state(a.state, st)
     except Exception as e:  # noqa: BLE001
         status['asks'] = {'err': mask(str(e))[:200], 'dir': os.path.join(a.state, 'radar-data', 'workroom-asks')}
