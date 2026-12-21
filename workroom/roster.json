@@ -10,7 +10,6 @@
   {"id": "pickle", "good": ["research", "archive"], "goodT": "로그인 뒤 자료 모으기", "name": "피클", "acct": "피클 · 바깥 동료", "sprite": "pickle", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 '피클'", "team": "바깥"},
   {"id": "grok", "good": ["research"], "goodT": "X 실시간 반응·반론", "name": "그록", "acct": "그록 구독 · X 읽기", "sprite": "grok", "tier": "시간", "home": "research", "wake": "그록봇 판(board.md) · 지메일 답", "team": "구독"},
   {"id": "dot", "good": ["research", "deliver"], "goodT": "웹 찾기·옮기기", "name": "Dot", "acct": "Dot · 바깥 동료", "sprite": "dot", "tier": "시간", "home": "research", "wake": "텔레그램 방 이름표 'Dot'", "team": "바깥"},
-  {"id": "bird", "good": ["research", "deliver"], "goodT": "네이버 검색·예약·쇼핑", "name": "버드", "acct": "버드 · 네이버 AI 에이전트", "sprite": "bird", "tier": "시간", "home": "research", "wake": "지메일 [지휘:버드]", "team": "바깥"},
   {"id": "vooy", "good": ["write", "research"], "goodT": "국내 앱·서비스 비교", "name": "Vooy", "acct": "Vooy · 바깥 동료", "sprite": "vooy", "tier": "시간", "home": "write", "wake": "텔레그램 방 이름표 'Vooy'", "team": "바깥"}
  ],
  "spares": ["new_mint", "new_peach", "new_lemon"]
