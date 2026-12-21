@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""화면이 읽을 자료: index.json(모든 회사 한 줄씩) + g0~g7.json(회사 자세히, 여덟 묶음) + 화면 파일. 발행할 것은 이 12개뿐이다.
+d/<티커>.json은 검사용. 판정은 앱 폴더의 record/<날짜>.json에 남겨 나중에 채점한다."""
+import datetime as dt, json, os, shutil
+import engine, model, pool, report
+from panel import ttm
+
+def r4(x): return round(x, 4) if isinstance(x, float) else [r4(v) for v in x] if isinstance(x, (list, tuple)) else {k: r4(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+def view(o, today):
+    R = pool.rows(o['t'], o['asof']); i = len(R) - 1; E, C = report.reasons(o); nc, guess = report.nextcheck(o, today)
+    yrs = [dict(end=R[k]['end'], rev=ttm(R, k, 'rev'), m=(lambda f: f['m'] if f else None)(model.feat(R, k)), ni=ttm(R, k, 'ni')) for k in range(i % 4 if i < 32 else i - 32, i + 1, 4) if ttm(R, k, 'rev')]
+    v = {k: o.get(k) for k in ('t', 'name', 'name_en', 'what', 'desc', 'sector', 'status', 'kind', 'reason', 'price', 'price_d', 'mc', 'end', 'filed', 'late', 'use', 'y0', 'g_ttm', 'm', 'mb', 'dm', 'fcf', 'rev', 'ni', 'checks', 'own', 'hist', 'said', 'track', 'cyc', 'gs', 'plain', 'ms', 'gsrc', 'g5', 'g5lo', 'g5hi', 'g5past', 'g_need', 'er', 'er_lo', 'er_hi', 'er_own', 'core_pe', 'buy_px', 'avoid_px', 'rf_px', 'buy_lo', 'buy_hi', 'entry', 'why', 'holder', 'bad', 'edge', 'p', 'sh', 'roe', 'roe_avg', 'roes', 'dmr')}
+    v |= dict(years=yrs, odd=[dict(end=r['end'], v=r['odd'].get(o['use'][:2])) for r in R[-8:] if (r.get('odd') or {}).get(o['use'][:2])], sample=(o.get('ginfo') or {}).get('sample', [])[:8], base=(o.get('ginfo') or {}).get('base'), label=report.label(o), line=report.line(o), evidence=E, counter=C, next=nc['date'], next_guess=guess, trust=report.trust(o['entry']) if 'entry' in o else None, spin=engine.SPIN.get(o['t']))
+    v['q'] = [[q['end'], q['rev'], q['y'], q['m'], q['gm']] for q in o['q'][-13:]]
+    return r4(v)
+
+def strip(v):
+    """공개 화면용: 어닝콜 원문 인용은 뺀다(콜 원문은 공개 화면에 두지 않는 규칙)."""
+    for k in ('guide', 'changed', 'facts'):
+        for x in (v.get('said') or {}).get(k) or []: x.pop('quote', None)
+    return v
+
+def main(out, public=False):
+    L = engine.library(); today = dt.datetime.now(report.KST).date().isoformat(); os.makedirs(out + '/d', exist_ok=True) if not public else os.makedirs(out, exist_ok=True); I = []; log = {}; G = [{} for _ in range(8)]; root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for t in sorted(pool.fund()['t']):
+        o = engine.analyze(t, lib=L)
+        b = dict(t=t, n=o['name'], e=o.get('name_en'), w=o.get('what'), s=o.get('sector'), st=o['status'], r=o.get('reason'))
+        if o['status'] != 'unsupported':
+            v = view(o, today); v = strip(v) if public else v
+            if not public: json.dump(v, open(f'{out}/d/{t}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+            b['g'] = len(I) % 8; G[b['g']][t] = v
+            b |= {k: v.get(k) for k in ('entry', 'holder', 'why', 'label', 'er', 'price', 'buy_px', 'g5', 'g_need', 'm', 'next', 'next_guess', 'edge', 'end')} | dict(pe=o['own']['pe'].get('now'), pp=o['own']['pe'].get('pct'), pd=o['price_d'])
+            log[t] = {k: v.get(k) for k in ('entry', 'holder', 'er', 'er_lo', 'er_hi', 'price', 'price_d', 'end')}
+        I.append(r4(b))
+    json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    for f in ('index.html', 'app.js', 'calc.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
+    os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(len(I), '개 회사,', sum(os.path.getsize(f'{out}/g{i}.json') for i in range(8)) // 1024, 'KB')

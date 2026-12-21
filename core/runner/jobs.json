@@ -4605,6 +4605,40 @@
    "lane": "signal",
    "repo": "hangseokemail-spec.github.io",
    "where": "server",
+   "need_1201": "아니오",
+   "nice": 15,
+   "name": "fund-daily",
+   "where_why": "키 없음·표준 라이브러리 · 비공개 원장의 어닝콜 카드를 서버 사본에서 읽음",
+   "mem_mb": 200,
+   "mem_src": "잼 170MB(12/22 클라우드, 약 18초)",
+   "timeout_min": 5,
+   "cron": [
+    "5 9 * * 2-6",
+    "50 17 * * *"
+   ],
+   "late_ok_min": 60,
+   "cmd": [
+    "python3 fund/app.py build --public --out fund"
+   ],
+   "commit": {
+    "paths": [
+     "fund"
+    ],
+    "message": "펀더멘털 판정 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "펀더멘털 저울(fund/README.md, 화면 /fund/). 시세·재무(stock-data 06:40)와 어닝콜 수집(07:40·17:10) 뒤에 한 번씩. 어닝콜 원문 인용은 빼고 만듦. 결과 약 1.6MB",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "09:05 회차는 06:40 시세가 굳은 뒤"
+   }
+  },
+  {
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
    "where_why": "키 없는 공개 API — 작은 자리(표준 라이브러리)",
    "mem_mb": 30,
    "mem_src": "추정(표준 라이브러리, 요청 몇 번)",

@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""석스님 공동 풀(허브 저장소)에서 읽는 다리. 분기 재무·일별 종가·주식 수·어닝콜 카드·실적 일정.
+값을 고치지 않는다. 빈 값은 None 그대로. 저장소 위치: 환경변수 HUB, LEDGER."""
+import json, os, glob, math, datetime as dt, statistics as st, functools
+HOME = os.path.expanduser('~')
+def _first(*ps): return next((p for p in ps if p and os.path.isdir(p)), ps[-1])
+HUB = _first(os.environ.get('HUB'), HOME + '/hangseokemail-spec/hangseokemail-spec.github.io', '/srv/seoks/repos/hangseokemail-spec.github.io')
+LEDGER = _first(os.environ.get('LEDGER'), HOME + '/seoks-ledger', '/srv/seoks/repos/seoks-ledger')
+D = dt.date.fromisoformat
+iso = lambda n: f'{n // 10000}-{n // 100 % 100:02d}-{n % 100:02d}'
+COL = ['end', 'filed', 'rev', 'oi', 'ni', 'eps', 'gp', 'cfo', 'capex', 'ta', 'eq', 'bb', 'div']
+SPLITS = (2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
+
+@functools.lru_cache(None)
+def fund(): return json.load(open(HUB + '/stock/data/fund/US_STOCK.json'))
+@functools.lru_cache(None)
+def profile():
+    p = json.load(open(HUB + '/core/data/companies/us_profile.json')); c = p['cols']; r = p['rows']
+    it = r.items() if isinstance(r, dict) else [(x[0], x) for x in r]
+    return {k: (dict(zip(c, v)) if isinstance(v, list) else v) for k, v in it}
+@functools.lru_cache(None)
+def px(t):
+    p = f'{HUB}/stock/data/px/{t}.json'
+    if not os.path.exists(p): return None
+    j = json.load(open(p)); d = D(iso(j['d0'])); ds = [d.isoformat()]
+    for k in j['dd']: d += dt.timedelta(days=k); ds.append(d.isoformat())
+    return {'d': ds[:len(j['c'])], 'c': j['c'], 'sh': [(iso(a), b) for a, b in j.get('sh') or []], 'dv': [(iso(a), b) for a, b in j.get('dv') or []]}
+
+def close(t, d=None):
+    import bisect
+    p = px(t)
+    if not p: return None
+    i = (bisect.bisect_right(p['d'], d) if d else len(p['d'])) - 1
+    return (p['d'][i], p['c'][i]) if i >= 0 else None
+
+def _gap(a, b): return (D(b) - D(a)).days
+
+# 액면분할: (기준일, 배수). 2026년 이후는 자료에서 스스로 찾는다(_auto).
+SPLIT = {'AAPL': [('2014-06-09', 7), ('2020-08-31', 4)], 'NVDA': [('2021-07-20', 4), ('2024-06-10', 10)], 'TSLA': [('2020-08-31', 5), ('2022-08-25', 3)], 'AMZN': [('2022-06-06', 20)],
+         'ANET': [('2021-11-18', 4), ('2024-12-04', 4)], 'APH': [('2014-10-10', 2), ('2021-03-05', 2), ('2024-06-12', 2)], 'AVGO': [('2024-07-15', 10)], 'CMCSA': [('2017-02-21', 2)], 'CRM': [('2013-04-18', 4)],
+         'EOG': [('2014-04-01', 2)], 'FTNT': [('2022-06-23', 5)], 'GE': [('2021-08-02', 1 / 8)], 'GILD': [('2013-01-28', 2)], 'GOOGL': [('2014-04-03', 2), ('2022-07-18', 20)], 'ISRG': [('2017-10-06', 3), ('2021-10-05', 3)],
+         'KO': [('2012-08-13', 2)], 'LRCX': [('2024-10-03', 10)], 'MA': [('2014-01-22', 10)], 'MSTR': [('2024-08-08', 10)], 'NEE': [('2020-10-27', 4)], 'NFLX': [('2015-07-15', 7), ('2025-11-17', 10)],
+         'NKE': [('2012-12-26', 2), ('2015-12-24', 2)], 'NOW': [('2025-12-18', 5)], 'OKE': [('2012-06-04', 2)], 'PANW': [('2022-09-14', 3), ('2024-12-16', 2)], 'SBUX': [('2015-04-09', 2)], 'SMCI': [('2024-10-01', 10)],
+         'UNP': [('2014-06-09', 2)], 'WMT': [('2024-02-26', 3)], 'FCX': [('2011-02-02', 2)], 'DHR': [('2010-06-11', 2)], 'C': [('2011-05-09', 1 / 10)], 'COHR': [('2011-06-27', 2)], 'DUK': [('2012-07-03', 1 / 3)], 'ETN': [('2011-03-01', 2)]}
+
+def rows(t, asof=None):
+    """그날까지 공시된 분기 줄. sh = 순이익÷희석 EPS로 되돌린 희석 주식 수(오늘 기준 분할 반영).
+    빠진 분기는 빈 줄로 채워 '네 줄 앞 = 1년 전'이 언제나 맞게 한다."""
+    f = fund()['t'].get(t)
+    if not f: return []
+    R = []
+    for x in f['q']:
+        r = dict(zip(COL, [iso(x[0]), iso(x[1])] + x[2:]))
+        lag = _gap(r['end'], r['filed'])
+        if lag > 120:  # 이듬해 비교 표에서 온 값: 실제로는 분기 끝 두 달 안에 발표됐다. 재생할 때는 60일 뒤로 본다
+            r['filed_src'] = r['filed']; r['filed'] = (D(r['end']) + dt.timedelta(days=60)).isoformat()
+        while R and _gap(R[-1]['end'], r['end']) > 126:
+            e = (D(R[-1]['end']) + dt.timedelta(days=91)).isoformat(); R.append({c: None for c in COL} | dict(end=e, filed=r['filed'], gap=True))
+        R.append(r)
+    raw = [abs(r['ni'] / r['eps']) if r['ni'] and r['eps'] and abs(r['eps']) >= 0.05 else None for r in R]
+    p = px(t); ref = p['sh'][-1][1] if p and p['sh'] else None; out = [None] * len(R); sp = list(SPLIT.get(t, [])); late = _late_split(t, p)
+    auto = 1.0
+    for i in range(len(R) - 1, -1, -1):
+        if raw[i] is None: continue
+        S = [k for d, k in sp if d > R[i]['end']]; cand = {1.0}
+        for k in S: cand |= {c * k for c in cand}
+        if ref and R[i]['end'] >= '2025-12-01':  # 표가 만들어진 뒤의 새 분할: 배수가 뚜렷하고 자기자본은 그대로일 때만
+            k = ref / (raw[i] * auto); z = min(AUTO, key=lambda s: abs(k / s - 1)); q1 = R[i + 1]['eq'] if i + 1 < len(R) else None
+            if (k > 1.8 or k < .6) and abs(k / z - 1) < .12 and _confirm(raw, i, auto * z, ref) and (not q1 or not R[i]['eq'] or .6 < q1 / R[i]['eq'] < 1.8): auto *= z
+        x = min((raw[i] * c * auto for c in cand), key=lambda v: abs(math.log(v / ref))) if ref else raw[i] * auto
+        ok = ref is None or .6 < x / ref < 1.67
+        if not ok and .3 < x / ref < 3:  # 합병처럼 진짜로 늘어난 경우: 그 앞 분기들도 같은 수준이면 받아들인다
+            v = [raw[k] * c * auto for k in range(max(0, i - 4), i) if raw[k] for c in cand]; ok = sum(.8 < a / x < 1.25 for a in v) >= 2
+        if ok: out[i] = x; ref = x
+    for i, r in enumerate(R):
+        r['sh'] = out[i]
+        if r['sh'] is None:
+            nb = [out[k] for k in range(max(0, i - 2), min(len(R), i + 3)) if out[k]]
+            r['sh'] = st.median(nb) if nb else None
+        if r['sh'] is None and p and p['sh'] and r['end'] >= p['sh'][0][0]:
+            r['sh'] = max((x for x in p['sh'] if x[0] <= r['end']), key=lambda x: x[0])[1]
+        if r['sh'] and late > 1: r['sh'] *= late
+    _annual_fix(R); R = [r for r in R if asof is None or r['filed'] <= asof]
+    while R and R[-1].get('gap'): R.pop()
+    _capex_fill(R); _oneoff(R)
+    return R
+
+AUTO = (1 / 10, 1 / 8, 1 / 5, 1 / 4, 1 / 3, 1 / 2, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 50)
+
+def _capex_fill(R):
+    """설비투자 칸이 빈 회사: 마지막으로 알려진 1년의 '설비투자 ÷ 매출'로 어림하고 표시해 둔다."""
+    rt = None
+    for i, r in enumerate(R):
+        r['capex_est'] = False
+        if r['capex'] is not None and r['rev']: 
+            v = [abs(x['capex']) / x['rev'] for x in R[max(0, i - 3):i + 1] if x['capex'] is not None and not x['capex_est'] and x['rev']]
+            rt = st.mean(v) if v else rt
+        elif rt is not None and r['rev']: r['capex'] = rt * r['rev']; r['capex_est'] = True
+
+def _late_split(t, p):
+    """최근 액면분할이 주가에는 반영됐는데 주식 수에는 아직인 경우: 다른 원천(핀비즈 시가총액)과 견줘 정수배로 어긋나면 고친다."""
+    f = profile().get(t) or {}
+    if not p or not p['sh'] or not f.get('mcap') or not f.get('asof') or t == 'BRK-B': return 1
+    c = close(t, f['asof'])
+    if not c or (D(f['asof']) - D(c[0])).days > 7: return 1
+    k = f['mcap'] * 1e6 / (p['sh'][-1][1] * c[1]); b = min(SPLITS, key=lambda s: abs(k / s - 1))
+    return b if k > 1.8 and abs(k / b - 1) < .1 else 1
+
+def _annual_fix(R):
+    """4분기 칸에 연간 합계가 들어온 경우 앞 세 분기를 뺀다(예: 오라클 FY2021·22)."""
+    for i in range(4, len(R)):
+        v = [R[k]['rev'] for k in (i - 4, i - 3, i - 2, i - 1)]
+        if not R[i]['rev'] or not all(v) or min(v) <= 0: continue
+        if i + 1 < len(R) and (R[i + 1]['rev'] or 9e99) > .5 * R[i]['rev']: continue
+        if R[i]['rev'] > 2.6 * max(v) and abs(R[i]['rev'] / (sum(v[1:]) + v[-1]) - 1) < .15:
+            for c in ('rev', 'oi', 'ni', 'gp', 'cfo', 'capex'):
+                w = [R[k][c] for k in (i - 3, i - 2, i - 1)]
+                if R[i][c] is not None and None not in w and (c == 'rev' or abs(R[i][c]) > 1.8 * max(abs(x) for x in w)): R[i][c] -= sum(w)
+            R[i]['fixed'] = True
+
+def _oneoff(R):
+    """한 분기만 이익률이 크게 튄 경우(인수한 연구개발비 상각, 사업 매각 이익 등) 평소 이익률로 바꾼 값을 따로 둔다. 원래 값은 그대로 남긴다.
+    해마다 같은 분기에 튀는 계절성(예: 인튜이트 세금 철)이나 몇 분기 이어지는 변화는 일회성으로 보지 않는다."""
+    for c in ('oi', 'ni'):
+        M = [r[c] / r['rev'] if r[c] is not None and r['rev'] and r['rev'] > 0 else None for r in R]
+        for i, r in enumerate(R):
+            r[c + '_a'] = r[c]
+            h = [R[k][c + '_a'] / R[k]['rev'] for k in range(max(0, i - 12), i) if M[k] is not None]
+            if M[i] is None or len(h) < 6: continue
+            m = st.median(h); mad = st.median(abs(x - m) for x in h); d = M[i] - m
+            near = [M[k] - m for k in (i - 1, i + 1, i - 4) if 0 <= k < len(R) and M[k] is not None]
+            if abs(d) > max(.15, 6 * mad) and not any(x * d > 0 and abs(x) > .35 * abs(d) for x in near): r[c + '_a'] = m * r['rev']; r.setdefault('odd', {})[c] = r[c] - m * r['rev']
+
+def _confirm(raw, i, f, ref):
+    v = [raw[k] * f for k in range(max(0, i - 3), i + 1) if raw[k]]
+    return sum(1 for x in v if 0.7 < x / ref < 1.45) >= max(1, len(v) - 1)
+
+def cards(t, asof=None):
+    o = []
+    for p in sorted(glob.glob(f'{LEDGER}/radar/cards_api/20*-{t}.json')):
+        if os.path.basename(p)[11:-5] != t: continue
+        j = json.load(open(p))
+        if asof is None or j['call_date'] <= asof: o.append(j)
+    return o
+
+def next_earn(t, today):
+    o = []
+    for n in ('earnings_cal.json', 'earnings_cal_ahead.json'):
+        try: j = json.load(open(f'{HUB}/core/data/{n}'))
+        except Exception: continue
+        c = j.get('cols'); 
+        for r in j.get('rows', []):
+            x = dict(zip(c, r)) if c else r
+            if x.get('symbol') == t and x['date'] >= today: o.append(x['date'])
+    return min(o) if o else None
