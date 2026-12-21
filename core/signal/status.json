@@ -1,265 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T20:12:31+09:00",
+ "updated": "2026-12-21T20:14:04+09:00",
  "letters": {
-  "core/signal/seokonomy/inbox/20261220-2140-hq-리포트비중.md": {
-   "app": "seokonomy",
-   "status": "next-regular",
-   "at": "2026-12-20T21:29:16+09:00"
-  },
-  "core/signal/hq/inbox/20261220-2135-점선면-인수인계.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T21:31:36+09:00"
-  },
-  "core/signal/workroom/inbox/20261220-2150-a-takeover-작업실-인수인계.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-20T21:40:19+09:00"
-  },
-  "core/b/inbox/20261220-2137-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T21:40:19+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6NKiNBsnmYb1Yhita"
-  },
-  "core/signal/hq/inbox/20261220-2145-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T21:48:23+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/b/inbox/20261220-2141-A한도-gmail-daily.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T21:48:23+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261220-2153-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T21:53:20+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
-  "core/signal/hq/inbox/20261220-2327-flow-데이터흐름-끊김.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T23:29:48+09:00"
-  },
-  "core/b/inbox/20261220-2337-A한도-duet-share.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T23:51:20+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk653Q3bCEYtoo326Br"
-  },
-  "core/signal/hq/inbox/20261220-2353-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T00:05:13+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5nWUaaYb8qYwtBXKr"
-  },
-  "core/signal/gyeol/inbox/20261221-0155-hq-카드요약-요청.md": {
-   "app": "gyeol",
-   "status": "mailbox",
-   "at": "2026-12-21T01:58:07+09:00"
-  },
-  "core/b/inbox/20261221-0435-A한도-grok.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T04:47:43+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7YMz9Upg2dW1nfKPj"
-  },
-  "core/signal/hq/inbox/20261221-0458-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T04:54:48+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5sEjy8ssHqdtqKkdK"
-  },
-  "core/b/inbox/20261221-0451-a-takeover-금융순환-남은빈곳.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-21T04:54:48+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/signal/hq/inbox/20261221-0459-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T05:05:13+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7apaLe3FWtMqHww92"
-  },
-  "core/b/inbox/20261221-0547-A한도-research.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T05:59:40+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/signal/hq/inbox/20261221-0600-api-결과.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T06:04:19+09:00"
-  },
-  "core/signal/hq/inbox/20261221-0606-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T06:07:12+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6btJHi4gC7Pn8PV8j"
-  },
-  "core/signal/hq/inbox/20261221-0645-a-takeover-작업실-변경-정리.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T06:48:58+09:00"
-  },
-  "core/b/inbox/20261221-0735-a-takeover-금융순환-남은빈곳.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-21T07:41:46+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/signal/hq/inbox/20261221-0750-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T07:50:48+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4Z554ixC6GB9d3GAF"
-  },
-  "core/b/inbox/20261221-0803-A한도-duet-check.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T08:16:26+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7fzP8fw6H7PyZB5eH"
-  },
-  "core/signal/a-takeover/inbox/20261221-0821-알고리즘-주간-수리.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-21T08:21:57+09:00"
-  },
-  "core/signal/hq/inbox/20261221-0819-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T08:21:57+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9DJpGAWtYahQo2uxo"
-  },
-  "core/signal/hq/inbox/20261221-0831-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T08:28:18+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8sXS6RMAfTpmdgUQV"
-  },
-  "core/signal/workroom/inbox/20261221-0840-a-takeover-버드·승인실-인수인계.md": {
-   "app": "workroom",
-   "status": "next-regular",
-   "at": "2026-12-21T08:40:13+09:00"
-  },
-  "core/signal/hq/inbox/20261221-0852-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T08:47:48+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6yUpb5KxSViaFqZJX"
-  },
-  "core/b/inbox/20261221-0937-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T09:43:18+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6br4d3qWu1AqLZBJr"
-  },
-  "core/signal/hq/inbox/20261221-0945-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T09:48:04+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5CsvAcQTVMpuym4T8"
-  },
-  "core/signal/a-takeover/inbox/20261221-0950-알고리즘-뇌시간초과.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-21T09:54:15+09:00"
-  },
-  "core/b/inbox/20261221-1023-A한도-newmodel.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T10:29:54+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk5uNUxYEJgmjQbFNga"
-  },
-  "core/b/inbox/20261221-1023-A한도-radar-all.md": {
-   "app": "b",
-   "status": "deferred",
-   "at": "2026-12-21T10:29:54+09:00",
-   "not_before": "2026-12-21T10:31:54+09:00",
-   "note": "2분 간격"
-  },
-  "core/signal/a-takeover/inbox/20261221-1032-brief-chart-서버-놓친칸.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-21T10:36:47+09:00"
-  },
-  "core/signal/hq/inbox/20261221-1034-criteria-새모델점검.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T10:36:47+09:00"
-  },
-  "core/signal/hq/inbox/20261221-1035-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T10:36:47+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7Zg7hpXN8ybJXoDUi"
-  },
-  "core/signal/hq/inbox/20261221-1043-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T10:43:37+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk53tg3fUNeA4Cy6M5t"
-  },
-  "core/b/inbox/20261221-1125-a-takeover-금융순환-남은빈곳.md": {
-   "app": "b",
-   "status": "next-regular",
-   "at": "2026-12-21T11:30:21+09:00",
-   "note": "'실행: API' — 서버 API 실행기 몫"
-  },
-  "core/signal/hq/inbox/20261221-1134-flow-데이터흐름-끊김.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-21T11:37:34+09:00"
-  },
-  "core/b/inbox/20261221-1137-A한도-duet-share.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T11:40:27+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6kuWi3Dd1bmg67SNf"
-  },
-  "core/signal/hq/inbox/20261221-1146-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T11:45:02+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7jP2SHL5to535raH6"
-  },
-  "core/b/inbox/20261221-1217-A한도-order-exec.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-21T12:29:55+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk4kVA9soYAV2EhtKBV"
-  },
-  "core/signal/a-takeover/inbox/20261221-1233-x카드0-확인.md": {
-   "app": "a-takeover",
-   "status": "next-regular",
-   "at": "2026-12-21T12:36:22+09:00"
-  },
-  "core/signal/hq/inbox/20261221-1234-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T12:36:22+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8baVtDfqTVRgZ8DNb"
-  },
-  "core/signal/a-takeover/inbox/20261221-1305-알고리즘-뇌시간초과-재발송.md": {
-   "app": "a-takeover",
-   "status": "next-regular",
-   "at": "2026-12-21T13:09:08+09:00"
-  },
-  "core/signal/hq/inbox/20261221-1333-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T13:36:09+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8Utv5Ni8d36Ef3AHa"
-  },
   "core/b/inbox/20261221-1337-A한도-command-pickup.md": {
    "app": "b",
    "status": "fired",
@@ -460,6 +202,231 @@
    "app": "finance",
    "status": "next-regular",
    "at": "2026-12-21T20:12:31+09:00"
+  },
+  "core/signal/a-takeover/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "a-takeover",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/art/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "art",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/assistant/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "assistant",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/b-general/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "b-general",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/b/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "b",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/beat/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "beat",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/bioinfo/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "bioinfo",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/blockpang/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "blockpang",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/bridge/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "bridge",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/brief-chart/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "brief-chart",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/brief/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "brief",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/chilgyo/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "chilgyo",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/city-monster/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "city-monster",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/cover-studio/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "cover-studio",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/dangol/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "dangol",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/deskmascot/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "deskmascot",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/diagram/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "diagram",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/duet/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "duet",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/earnings/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "earnings",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/finance/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "finance",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/fresh/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "fresh",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/gemini/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "gemini",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/gpt/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "gpt",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/gugutop/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "gugutop",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/guru13f/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "guru13f",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/gyeol/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "gyeol",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2020-a-takeover-새구조-전체배포.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2110-금융-알고리즘-결과.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/inquiry/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "inquiry",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/mongle/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "mongle",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/nova/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "nova",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/omok/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "omok",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/paldo/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "paldo",
+   "status": "mailbox",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/paper/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "paper",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/picker/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "picker",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/seokonomy/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "seokonomy",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/seoks/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "seoks",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/stock/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "stock",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/terminal/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "terminal",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/top100/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "top100",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/travel/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "travel",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/videdit/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "videdit",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/work-auto/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "work-auto",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/workroom/inbox/20261221-2020-a-takeover-새구조-공지.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
+  },
+  "core/signal/workroom/inbox/20261221-2040-금융신선도-workroom-state-우선순위.md": {
+   "app": "workroom",
+   "status": "next-regular",
+   "at": "2026-12-21T20:14:04+09:00"
   }
  }
 }
