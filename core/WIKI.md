@@ -59,11 +59,12 @@
 - **배치표·교체**: 일 → 회사·모델 `core/agents/routing.json`(전략실 통제), 서버 `routing-review`(일 09:40)가 채택률·오류·늦음으로 자동 교체. 새 모델은 `core/models/trials/roles-battery.md` 6과목을 먼저 돌려 과목별 승자로(클로드 자리도 고정 아님).
 - **바깥 에이전트(무료 한도만)**: 피클(글로벌 리서치 수집)·뮤즈(브라우저 웹 조사·윤문, `core/agents/muse/`)·dot(30분 감시병·반론)·듀엣(리서치 읽기·카드)·Vooy(국내 찾기·비교·예약, 금융 판단엔 안 씀)·버드(네이버 AI 에이전트, 12/21~ — 네이버 예약·쇼핑·가격 추적·캘린더·학교 알림·길찾기·조사·문서, 지메일 `[지휘:버드]`→`[보고:버드]`, 하루 세 번 08·13·20시 석스님 승인 뒤 실행이라 급한 일엔 안 씀). 배치표 `core/agents/EXTERNAL.md`, 성적 `core/agents/agent_eval.jsonl`.
 - **에이전트 지휘 우편함**: 비공개 seoks-ledger `command/`(`README.md`·`board.json`) — 계정 A Claude Duet(hq)이 dot·muse·pickle·vooy·b-duet을 지휘. 넷은 지메일 `[지휘:<이름>] <id>` → 예약 「지휘 결과 줍기」(`command/tools/pickup.py`)가 `outbox/`로, b-duet은 장부를 직접 쓰고 서버 signal-watch가 B 루틴 「지휘 편지 확인」을 깨움(`core/runner/command_watch.py`). outbox 푸시 → 액션 `command-wake` → Duet 세션이 깸. 깨우기 간격 muse·pickle 5분 · vooy 15분 · dot 30분 · b-duet 3시간(급한 일도 이 순서). 내용은 허브로 옮기지 않음.
+- **버드(네이버 AI 에이전트, 12/21 합류) — 급한 일엔 쓰지 않는다(석스님 12/21)**: 메일 지시를 자동 실행하지 않고 매일 08·13·20시에 `[지휘:버드]`를 보고 석스님 승인 뒤 실행·답장하므로 결과가 늦다. 국내 생활 심부름·조사·문서처럼 기다려도 되는 일만. 답장 제목 `[보고:버드] <id>` — 지휘 결과 줍기(pickup.py)가 12/21부터 줍고, 보류(승인 대기)엔 대신 일감을 쓰지 않음. 원본 `core/agents/EXTERNAL.md`.
 
 ### 0-3. 그림
 - **디자인 우선(12/18 석스님 "모든 것들의 우선 순위에 디자인 … 누가 봐도 한번 더 보게 되는")**: 화면·게임·신문·문서·표지는 스킬 「석스 디자인」(`core/skills/seoks-design/SKILL.md`) — 수치 정확 → 디자인 → 기능 순, 월 1회 트렌드 노트 `core/design/trends/`(뮤즈·제미나이 Neon·그록 동시 일감), 디자인 협의체 Opus·Neon·아스트라(Fable 아님), 검수 네 항목 평균 8점, 결정 장부 `core/design/log.jsonl`. 계정 A·B 모두, GPT·제미나이 지침(`core/agents/AGENTS.md`·`GEMINI.md`)에도.
 - **캐릭터 시트 먼저**: 주요 캐릭터는 모델시트(턴어라운드 4~5칸)→표정시트(3×3 9칸)를 먼저 확정하고 공용 자료실·앱 `assets/characters/<이름>/`에 두어 참조로 쓴다(계정 A·B 모두). 스킬 seoks-character-sheet.
-- **금융 앱 표지는 「표지 그림실」만**(trig_01HPMRH33iSCMNvE2cXBuH7r): 요청 파일 `core/assets/cover_requests/*.json` → 서버 `cover-watch` → 수신기가 그림실 절차대로. 매일 20:46 안전망. 다른 세션은 금융 표지를 직접 만들지 않는다. 원본 `core/assets/COVER_STUDIO.md`.
+- **금융 앱 표지는 「표지 그림실」만**(trig_01HPMRH33iSCMNvE2cXBuH7r — **12/21 조회에서 계정에 없음, 다시 만들지는 석스님 결정 대기**; A 한도 중 안전망은 HANDOFF `cover-studio`): 요청 파일 `core/assets/cover_requests/*.json` → 서버 `cover-watch` → 수신기가 그림실 절차대로. 매일 20:46 안전망. 다른 세션은 금융 표지를 직접 만들지 않는다. 원본 `core/assets/COVER_STUDIO.md`.
 - **힉스필드는 2027-01-03(KST)까지 크레딧 상한 없이** 마음껏(표지는 여전히 그림실 한 곳, 장부 기록·자료실 등록 그대로). **2027-01-04부터 새 그림은 GPT(이미지)·제미나이(이미지)로** — 이미 만든 그림은 그대로 씀. 그림실·캐릭터 시트·앱 그림 길을 12/27까지 GPT·제미나이로 옮겨 둔다(전략실).
 
 ---
@@ -87,6 +88,7 @@
 | Seoks 검증실 | Picker·Stock·중앙 백테스트 | `lab.md`, 허브 `chart/CLAUDE.md`·`stock/CLAUDE.md` |
 | 기업 서재 | TOP100·구루 13F | `library.md`, top100-work `doc/실적갱신_절차.md` |
 - **한 창구**: 선생님은 투자 앱 일을 지휘 본부에서만 말한다. 다른 프로젝트는 선생님이 직접 부를 때만 쓰는 예비 창구.
+- **금융 새 일은 「Seoks 금융 지휘실」(12/21 석스님)**: 금융(투자 앱·로직 평가·금융 전담 스레드)의 새 일은 계정 A 스레드 방식 프로젝트 「Seoks 금융 지휘실」(finance, 받는 길 `core/signal/finance/inbox/`)이 맡는다. 「Seoks App(통합 전략팀)」에는 **예약·편지 길·위키·가판대만** 남는다 — 금융 예약은 여기 그대로 돌고, 판단·고치기가 필요한 결과는 finance 편지로 넘긴다.
 
 ## 3. 앱과 저장소
 가판대 탭·카드 배치는 허브 `CLAUDE.md` 맨 위와 `projects.json`이 원본(금융 = brief·globaldaily·seokonomy·radar·guru13f·lab·wealth·retire).
@@ -243,11 +245,13 @@
 - 리포트 수집 장부에 쪽수 칸 없음(feed-reports가 세지 않음).
 - 리포트함에 삼성·미래에셋·NH·한국투자·메리츠 해외 리포트가 거의 없음 — 받는 길 넓히기 필요.
 - 계정 A 사용량 리셋 시각 확인 필요.
+- 「표지 그림실」 예약(trig_01HPMRH33iSCMNvE2cXBuH7r)이 12/21 계정 조회에 없음 — 그림실 받는 길 core/signal/cover-studio/inbox/에 12/19 공지 3장이 안 읽힌 채 남음. 요청 파일은 수신기 즉시 손(README 6-2)으로만 그려짐. 대안: 같은 지시문(COVER_STUDIO.md 3절)으로 예약을 다시 만듦(석스님 한마디면).
 
 ## 12. 프로젝트 명부 — 이 계정·다른 계정 모두 (등록은 스킬 「전략실 연락」)
 | 이름(영문 짧은 이름) | 계정 | 하는 일 | 저장소·예약 | 받는 길(회신) |
 |---|---|---|---|---|
-| Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — `core/a/LIMIT.json` 한도 중(매주 토~월 20:00)에만 a-takeover가 한시 대행, 그 뒤 A 복귀 | 허브 외 다수 | — |
+| Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — **12/21 석스님: 여기엔 예약·편지 길(core/signal)·위키·가판대만 남김, 금융 새 일은 「Seoks 금융 지휘실」(finance)로 보냄** · `core/a/LIMIT.json` 한도 중(매주 토~월 20:00)에만 a-takeover가 한시 대행, 그 뒤 A 복귀 | 허브 외 다수 | — |
+| Seoks 금융 지휘실 (finance) | A(스레드 방식 새 프로젝트, 12/21 개설) | **금융 일 전부** — 금융 앱 연계 점검·로직 평가(뇌·가중치·추천·기사 셀렉션, 12/22~1/21 한 달 평가)·신선도·포트 v2·브리프 화면·점선면(brief-chart 합침)·메모리·ETF 원천·가판대 금융 탭 8장 관리·새 모델 점검 고칠 안. 금융 예약 자체는 옛 프로젝트(hq)에 남고 결과·막힘 편지는 이 길로 | 허브·seoks-ledger(인수인계 command/a-return/20261221-A복귀-인수인계.md 2·7절) | `core/signal/finance/inbox/` · 비공개 seoks-ledger `mail/finance/out/` |
 | 실적 레이더 정보 순환 고치기 (radarflow) | B(프로젝트 「실적 레이더 정보 순환 고치기」) | 금융 순환 P0 고침 — 분기 맞댐·판정 확정 뒤 한 번·공개 판정 차단, 서버 radar-flow-check(07:10·21:10) → `core/ops/radar_flow.json` · 인수 카드 `core/radar/HANDOVER-금융순환.md` | 허브 `core/radar/` | `core/signal/hq/inbox/`로 보고 |
 | 금융 데이터 신선도 관리실 (fresh) | A(프로젝트 「석스 금융 데이터 신선도 관리실」) | 금융 앱 자료가 제때 갱신되는지 장부 25줄(기존 점검은 읽기만, 감시자 감시) — 12/21 20:00까지 a-takeover가 점검 대행 | 읽기만 / A 09:20·13:20·18:20·22:20 | `core/signal/fresh/inbox/` |
 | 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」 — 12/20 석스님: 금융은 계정 A 새 금융 프로젝트로, 작업실은 A 「워크 스페이스 구축」, 성장 앨범은 이 프로젝트에서 계속, 인수인계 비공개 장부 command/a-return/) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). **A 한도 중에만 한시 전략실 대행(이번 주 12/21 20:00까지, 매주 같은 방식) — 그 뒤엔 계정 A가 다시 맡음** — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
@@ -256,7 +260,7 @@
 | Seok's Paper 편집국 (paper) | A | 예비 창구(X 수집 갈래) | news-data·news | `core/signal/paper/inbox/` |
 | 증시 풍향계 (seoks) | A | 현황판 | seoks / 05:56·일 10:47 | `core/signal/seoks/inbox/` |
 | Seoks 검증실 (lab) | A | Picker·Stock | 허브 chart/·stock/ | `core/signal/picker/`·`stock/inbox/` |
-| 석스 브리프 수정 보완 (brief-chart) | B → **12/21 A 복귀 뒤 계정 A 새 금융 프로젝트로 합침**(석스님 12/20 21:28 "금융의 로직 파트") | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
+| 석스 브리프 수정 보완 (brief-chart) | **A 「Seoks 금융 지휘실」(finance)로 합침(12/21)** — 석스님 12/20 21:28 "금융의 로직 파트"; 계정 B 쪽 예약·서버 chart-xsig-monthly는 그대로 돌고 편지는 finance가 읽음 | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
 | 기업 서재 (top100) | A | TOP100·13F | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
 | Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
 | 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |

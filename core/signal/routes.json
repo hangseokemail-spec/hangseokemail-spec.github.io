@@ -287,6 +287,14 @@
    "home_routine": "",
    "via": "hold",
    "note": "계정 A 프로젝트 「아이들의 성장 앨범」 — 내용 비공개. 받는 길은 드라이브 AI/Seoks App/회신함/album/(seoks-ledger dispatch/회신/album/)만 — mail/album/out/은 앨범이 안 읽음(12/19 답 늦은 까닭). 수신기를 깨우지 않음(via: hold)"
+  },
+  "finance": {
+   "name": "Seoks 금융 지휘실",
+   "routine_id": "",
+   "token_secret": "",
+   "home_routine": "",
+   "via": "hold",
+   "note": "계정 A 스레드 방식 프로젝트 「Seoks 금융 지휘실」 — 2026-12-21 석스님: 금융 새 일·금융 전담 스레드·로직 평가는 전부 여기로(옛 「통합 전략팀」엔 예약·편지 길·위키·가판대만). 받는 길 core/signal/finance/inbox/(비공개는 seoks-ledger mail/finance/out/). 수신기를 깨우지 않음(via: hold) — 금융 지휘실 대화가 읽음"
   }
  },
  "receiver": {
