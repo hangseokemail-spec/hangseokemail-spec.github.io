@@ -338,13 +338,17 @@ PX = ('close', 'ma', 'from_high', 'roll_high')
 NOW_ONLY = ('rev', 'eps', 'ind', 'held', 'not_held', 'weight', 'stance', 'human')
 
 
+NO_LOG = '그날 추정·보유 기록이 없음'
+
+
 def one(v, x, F, floor=None):
     """항목 하나 → {'text', 'ok', 'now', 'asof'}."""
     ty = v.get('type') if isinstance(v, dict) else None
     acc = str(v.get('account') or x.get('account') or '') if isinstance(v, dict) else ''
-    if F.get('_past') and ty in NOW_ONLY:   # 지난 날을 다시 볼 때 — 추정·지표·보유의 지난 값은 되짚을 수 없음. 지금 값을 그날 종가와 섞지 않고,
-        # 종가와 한 묶음인데 그날 제대로 잰 기록(rel_seen)이 없으면 모름, 그 밖은 '그때 안 닿음'(지금 값은 released가 따로 잼)
-        return {'text': str(ty), 'ok': None if F['_past'] == '못 잼' and F.get('_mix') else False, 'now': '그날 값을 되짚을 수 없음', 'asof': None}
+    if F.get('_past') is not None and ty in NOW_ONLY:   # 지난 날을 다시 볼 때 — 추정·지표·보유의 지난 값은 되짚을 수 없음. 지금 값을 그날 종가와 섞지 않고,
+        # 종가와 한 묶음이면 그날 적어 둔 기록(rel_log)으로, 기록이 없으면 모름. 그 밖은 '그때 안 닿음'(지금 값은 released가 따로 잼)
+        ok = F['_past'].get(_leaf_id(v)) if F.get('_mix') else False
+        return {'text': str(ty), 'ok': ok, 'now': NO_LOG if ok is None else '그날 잰 기록', 'asof': None}
     made = made_of(x)
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
 
@@ -368,7 +372,7 @@ def one(v, x, F, floor=None):
         if ty in ('any', 'all'):
             if ty == 'all':   # 이 갈래 안에 발표 조건이 있으면 그 발표 뒤 종가만
                 floor = max((z for z in (floor, *rel_ts(v['of'], F)) if z), default=None)
-                if F.get('_past') and any(z.get('type') in PX for z in leaves(v['of'])):
+                if F.get('_past') is not None and any(z.get('type') in PX for z in leaves(v['of'])):
                     F = {**F, '_mix': True}
             sub = [one(s, x, F, floor) for s in v['of']]
             if not sub:
@@ -469,7 +473,7 @@ def one(v, x, F, floor=None):
                 return out(text, None, '발표 자료를 못 읽음')
             at = got.get(v['period'])   # 바로 그 달 값 — 더 새 달이 있어도 대신하지 않음
             if at is None or at > F['t']:
-                if at is not None and F.get('_past'):   # 지난 날을 다시 볼 때 — 그날은 아직 발표 전이었음을 이제 앎
+                if at is not None and F.get('_past') is not None:   # 지난 날을 다시 볼 때 — 그날은 아직 발표 전이었음을 이제 앎
                     return out(text, False, '그날은 발표 전', v['period'])
                 if v.get('due') and F['t'] >= due_ts(v):   # 예정 때가 지났는데 값이 없음 — 발표가 밀렸는지 수집이 늦는지 모름(풀림 조건이면 '아직 안 풀림'으로 읽히던 길)
                     return out(text, None, '발표 예정 때가 지났는데 값이 안 들어옴', max(got))
@@ -592,12 +596,39 @@ def rel_sig(x):
     return B.alert_id('rel', json.dumps([x.get('release'), x.get('release_verify'), x.get('made'), x.get('confirmed_at')], ensure_ascii=False, sort_keys=True), '')
 
 
-def rel_seen(x, F):
-    """풀림을 '안 닿음'으로 확실히 잰 회차가 장부에 남기는 칸 — 시장마다 그때 끝난 마지막 거래일."""
-    out = {'sig': rel_sig(x)}
-    for m in ('us', 'kr'):
+def _mixed(items):
+    """종가와 all로 묶인, 지난 값을 되짚을 수 없는 항목들(추정·지표·보유·대세)."""
+    out = []
+    for v in items or []:
+        if not isinstance(v, dict) or not isinstance(v.get('of'), list):
+            continue
+        sub = leaves(v['of'])
+        if v.get('type') == 'all' and any(z.get('type') in PX for z in sub):
+            out += [z for z in sub if z.get('type') in NOW_ONLY]
+        else:
+            out += _mixed(v['of'])
+    return out
+
+
+def _leaf_id(v):
+    return B.alert_id('leaf', json.dumps(v, ensure_ascii=False, sort_keys=True), '')
+
+
+def rel_log(x, F):
+    """종가와 묶인 추정·지표·보유를 거래일마다 따로 적은 것 — 그날 종가가 며칠 늦게 와도 그날의 추정과 맞춰 봄(12/22 원격 검토).
+    그날 장이 끝나고 다음 장이 끝나기 전까지 잰 값이 그날 것. 한 번이라도 맞으면 맞음, 못 잰 것은 안 적음. 적을 것이 없으면 None."""
+    items = _mixed(x.get('release_verify'))
+    if not items:
+        return None
+    old = x.get('rel_log') if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
+    out = {'sig': rel_sig(x), 'days': {k: dict(v) for k, v in (old.get('days') or {}).items()}}
+    got = {_leaf_id(v): one(v, {**x, 'verify': None}, F)['ok'] for v in items}
+    for m in sorted({F['market'].get(str(v.get('ticker') or ''), 'us') for v in leaves(x['release_verify']) if v.get('type') in PX} - {'none'}):
         d, final = session(m, F['t'])
-        out[m] = (d if final else prev_session(m, d)).isoformat()
+        row = out['days'].setdefault(f"{m}:{(d if final else prev_session(m, d)).isoformat()}", {})
+        for k, ok in got.items():
+            if ok is not None:
+                row[k] = bool(ok or row.get(k))
     return out
 
 
@@ -620,14 +651,14 @@ def released(x, F):
         return now
     if any(v['type'] != 'ma' and any(r[2] not in (None, 0, 1) and r[0] >= (made_of(x) or '') for r in F['bars'].get(str(v.get('ticker') or '')) or []) for v in px):
         return now   # 판단 뒤 분할 — 지금 줄이 이미 모름
-    unk, seen = None, x.get('rel_seen') if isinstance(x.get('rel_seen'), dict) and x['rel_seen'].get('sig') == rel_sig(x) else {}
+    unk, log = None, x['rel_log'].get('days') or {} if isinstance(x.get('rel_log'), dict) and x['rel_log'].get('sig') == rel_sig(x) else {}
     try:
         for m in {F['market'].get(str(v.get('ticker') or ''), 'us') for v in px} - {'none'}:
             d = prev_session(m, session(m, F['t'])[0])   # 마지막 거래일은 위에서 봄
             while close_ts(m, d) > after:
                 T = close_ts(m, d) + dt.timedelta(minutes=max(SETTLE_MIN, 30))
                 if d.isoformat() <= _until(x):
-                    r = one(rel, y, {**G, 't': T, '_past': '쟀음' if d.isoformat() <= str(seen.get(m) or '') else '못 잼'})
+                    r = one(rel, y, {**G, 't': T, '_past': log.get(f'{m}:{d.isoformat()}') or {}})
                     if r['ok'] is True:
                         return {**r, 'now': f"{d.month}/{d.day}에 이미 닿음 — {r['now']}"}
                     if r['ok'] is None and unk is None:
@@ -639,6 +670,8 @@ def released(x, F):
         return {'text': now['text'], 'ok': None, 'now': '휴장일 표가 없어 지난 종가를 못 봄', 'asof': None}
     if now['ok'] is False and unk:
         d, why = unk
+        if all(z == NO_LOG for z in why):   # 자료 고장이 아님 — 판단을 다시 확인(confirmed_at)하면 그 뒤부터만 봄
+            return {'text': now['text'], 'ok': None, 'now': f'{d.month}/{d.day}에 가격은 풀림 조건에 닿았는데 {NO_LOG} — 판단을 다시 확인', 'asof': now['asof']}
         return {'text': now['text'], 'ok': None, 'now': f'지난 종가 때({d.month}/{d.day}) 닿았는지 못 잼 — 시세·자료 수집 확인', 'asof': now['asof']}
     return now
 

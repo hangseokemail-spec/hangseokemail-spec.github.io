@@ -244,11 +244,16 @@ def with_rule(rec, x, RULE_):
 
 
 def see_release(x, F):
-    """풀림에 안 닿은 것을 확실히 쟀음 — 며칠 뒤 지난 종가를 되짚을 때 그날의 추정·보유를 지금 값으로 어림하지 않게."""
+    """종가와 묶인 추정·보유의 오늘 값을 적어 둠 — 며칠 뒤 지난 종가를 되짚을 때 지금 값으로 어림하지 않게."""
     try:
-        x['rel_seen'] = CC.rel_seen(x, F)
+        log = CC.rel_log(x, F)
     except ValueError:   # 휴장일 표가 없음 — 적지 않음
-        pass
+        return
+    x.pop('rel_seen', None)   # 12/22 08시대 판이 잠깐 쓰던 칸
+    if log:
+        x['rel_log'] = log
+    else:
+        x.pop('rel_log', None)
 
 
 def do_of(x, st):
@@ -945,9 +950,10 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x['state'] = st = '대기'   # 울린 뒤 할 일을 고침 — 옛 글은 문에서 막히니 새 글로 다시 울림
             for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'fired_say'):
                 x.pop(k, None)
-        rl = CC.released(x, F) if st in ('대기', GATED, '발동', AG.NEED) else None
-        if rl and rl['ok'] is False:
+        rl = None
+        if st in ('대기', GATED, '발동', AG.NEED):
             see_release(x, F)
+            rl = CC.released(x, F)
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
             if OPEN and x.get('fire_id') and v['ok'] is None and v.get('late'):   # 새 종가를 기다리는 중 — 울린 기록은 그대로, 다시 알림만 쉼

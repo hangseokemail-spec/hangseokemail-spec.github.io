@@ -959,10 +959,36 @@ def seventh_neon():
     ok(CC.released(ev, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))['ok'] is False, '종가가 안 닿았으면 그날 추정과 상관없이 안 풀림')
     f = G('2026-12-24T07:00', d22, d23); f['est']['data']['AAA']['eps_revisions']['+1y'] = {'upLast30days': 4, 'downLast30days': 39}
     y, s, L, tmp = play(ev, f)
-    ok(y['state'] == '대기' and y['rel_seen']['us'] == '2026-12-23', '그날 추정이 반대라 안 풀림 — 잰 날을 적음')
+    ok(y['state'] == '대기' and y['rel_log']['days']['us:2026-12-23'] == {CC._leaf_id(ev['release_verify'][0]['of'][1]): False}, '그날 추정이 반대라 안 풀림 — 잰 날을 적음')
     y, s, *_ = play(ev, G('2026-12-25T07:00', d22, d23, d24), L=L, tmp=tmp)
     ok(y['state'] == '발동' and '사자' in s, '다른 날 하나씩 맞은 것을 풀림으로 보지 않음')
     ok(CC.released({**y, 'release_verify': [*ev['release_verify'], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}, G('2026-12-25T07:00', d22, d23, d24))['ok'] is None, '풀림 조건을 고치면 잰 기록도 새로')
+    # 종가가 하루 늦게 옴 — 그날 적어 둔 추정과 맞춰 봄
+    up, dn = {'upLast30days': 39, 'downLast30days': 4}, {'upLast30days': 4, 'downLast30days': 39}
+
+    def E(t, rev, *days):
+        f = G(t, *days)
+        if rev is None:
+            f['est']['data'].pop('AAA')
+        else:
+            f['est']['data']['AAA']['eps_revisions']['+1y'] = rev
+        return f
+    y, s, L, tmp = play(ev, E('2026-12-24T07:00', up, d22))
+    y, s, *_ = play(ev, E('2026-12-25T07:00', dn, d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '해제' and '사자' not in s, '늦게 온 종가 + 그날 맞던 추정 = 풀림')
+    y, s, L, tmp = play(ev, E('2026-12-24T07:00', dn, d22))
+    y, s, *_ = play(ev, E('2026-12-25T07:00', up, d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '사자' in s, '늦게 온 종가 + 그날 아니던 추정 = 안 풀림, 그 뒤로 막히지 않음')
+    y, s, L, tmp = play(ev, E('2026-12-24T07:00', None, d22))
+    y, s, *_ = play(ev, E('2026-12-25T07:00', up, d22, d23, d24), L=L, tmp=tmp)
+    r = CC.released(y, E('2026-12-25T07:00', up, d22, d23, d24))
+    ok(y['state'] != '발동' and 'acc1 AAA 사자' not in s and r['ok'] is None and '판단을 다시 확인' in r['now'] and '수집' not in r['now'], '그날 추정을 못 읽었으면 모름 — 까닭도 바르게')
+    ok(CC.released({**y, 'confirmed_at': '2026-12-24T10:00+09:00'}, E('2026-12-25T07:00', up, d22, d23, d24))['ok'] is False, '판단을 다시 확인하면 그 뒤부터만 봄')
+    y, s, L, tmp = play(ev, E('2026-12-24T07:00', up, d22))
+    y, s, *_ = play(ev, E('2026-12-24T12:00', dn, d22), L=L, tmp=tmp)
+    ok(list(y['rel_log']['days']['us:2026-12-23'].values()) == [True], '같은 날 한 번 맞았으면 맞음으로 남음')
+    y, s, *_ = play(BUY, G('2026-12-24T07:00', d22, ('2026-12-23', 495.0)))
+    ok('rel_log' not in y, '종가만 있는 풀림엔 기록을 안 남김')
     both = {**BUY, 'release_verify': [*BUY['release_verify'], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}
     ok(CC.released(both, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))['ok'] is False and CC.released(both, G('2026-12-25T07:00', d22, d23, d24))['ok'] is True, '따로 적은 추정은 지금 값으로, 종가는 되짚어')
     f = G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24)
