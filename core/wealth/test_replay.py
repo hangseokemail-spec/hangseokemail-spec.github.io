@@ -830,6 +830,7 @@ def main():
     second_review()
     third_review()
     fifth_neon()
+    seventh_neon()
     print(f'지난 알림 되돌려 보기 시험 {N}개 통과')
 
 
@@ -899,6 +900,81 @@ def fifth_neon():
     open(tp, 'w').write(good)
     PU.send(L, tmp, tg=lambda m: out.append(m) or 'ok', t=f['t'], hub=hub, live=PU.live_of(L, hub, f['t'], f))
     ok(len(out) == 1 and '줄이자' in out[0], '다음 회차에 할 일만 한 번')
+
+
+def seventh_neon():
+    """12/22 네온 일곱 번째 — 풀림은 판단 뒤 한 번이라도 닿았나로. 닿은 날 자료가 늦거나 대세로 쉬었어도 잊지 않음."""
+    BUY = {'id': 't-rel', 'made': '2026-12-22T10:00+09:00', 'account': 'acc1', 'target': 'AAA', 'side': 'buy', 'until': '2027-01-15', 'stance_gate': ALLG, 'level': 'strong',
+           'cond': {'type': 'price_above', 'value': 500}, 'action': 'acc1 AAA 사자', 'verify': [{'type': 'close', 'ticker': 'AAA', 'op': '>=', 'value': 500}],
+           'release_verify': [{'type': 'close', 'ticker': 'AAA', 'op': '<=', 'value': 490}]}
+
+    def G(t, *days, **k):
+        f = F(t, **k); f['est']['at'] = t[:10]
+        for d, c in days:
+            f['bars']['AAA'].append((d, c, None)); f['bars']['^GSPC'].append((d, 7250.0, None))
+        return f
+    d22, d23, d24 = ('2026-12-22', 495.0), ('2026-12-23', 485.0), ('2026-12-24', 510.0)
+    old = {k: v for k, v in BUY.items() if k != 'release_verify'} | {'release': {'type': 'price_below', 'value': 490}}
+    for x in (BUY, old):   # 485가 하루 늦게 들어옴
+        y, s, L, tmp = play(x, G('2026-12-24T12:00', d22))
+        ok(y['state'] == '대기' and '사자' not in s, '늦은 날엔 기다림')
+        y, s, *_ = play(x, G('2026-12-25T07:00', d22, d23, d24), L=L, tmp=tmp)
+        ok(y['state'] == '해제' and not s, '늦게 들어온 485를 보고 풀림 — 사자가 안 나감')
+    y, s, *_ = play(BUY, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))
+    ok(y['state'] == '발동' and '사자' in s, '안 닿았으면 정상으로 울림')
+    y, s, *_ = play(BUY, G('2026-12-25T07:00', d22, d24))
+    ok('acc1 AAA 사자' not in s and y['state'] != '발동', '사이 종가가 빠져 있으면 모름')
+    r = CC.released(BUY, G('2026-12-25T07:00', d22, d24))
+    ok(r['ok'] is None and not any(w in r['now'] for w in CC.LATE), '빠진 날은 기다림이 아니라 고장으로 알림')
+    ok(CC.released({**BUY, 'made': '2026-12-24T10:00+09:00'}, G('2026-12-25T07:00', d22, d23, d24))['ok'] is False, '판단 전에 닿은 것은 안 셈')
+    two = {**BUY, 'release_verify': [{**BUY['release_verify'][0], 'days': 2}]}
+    ok(CC.released(two, G('2026-12-25T07:00', d22, d23, d24))['ok'] is False and CC.released(two, G('2026-12-25T07:00', ('2026-12-22', 480.0), d23, d24))['ok'] is True, '이틀 연속이면 창을 하루씩 밀어 봄')
+    # 대세로 쉬는 동안 닿고 돌아옴
+    sn, TW.stance_now = TW.stance_now, lambda hub: {**STANCE, 'direction': '수비', 'phase': '수비'}
+    g = {**BUY, 'stance_gate': ['공격', '중립']}
+    try:
+        y, s, L, tmp = play(g, G('2026-12-23T12:00', d22))
+        ok(y['state'] == TW.GATED, '대세 문 밖이면 쉼')
+        y, s, *_ = play(g, G('2026-12-24T07:00', d22, d23), L=L, tmp=tmp)
+        ok(y['state'] == '해제' and not s, '쉬는 동안에도 풀림을 봄')
+        y, s, L, tmp = play(g, G('2026-12-23T12:00', d22))
+    finally:
+        TW.stance_now = sn
+    y, s, *_ = play(g, G('2026-12-25T07:00', d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '해제' and '사자' not in s, '쉬는 동안 아예 못 돌았어도 돌아와서 앎')
+    # 발표 값이 다음 날 아침에 들어옴
+    rel = {**BUY, 'release_verify': [{'type': 'all', 'of': [{'type': 'released', 'series': 'fred:P', 'period': 'x', 'due': '2026-12-23T22:30'}, {'type': 'close', 'ticker': 'AAA', 'op': '<', 'value': 490}]}]}
+    late = {'rel': {'fred:P': {'x': at('2026-12-24T07:00')}}, 'rel_day': {'fred:P': {'x': '2026-12-23'}}}
+    y, s, *_ = play(rel, G('2026-12-25T07:00', d22, d23, d24, **late))
+    ok(y['state'] == '해제' and '사자' not in s, '발표 날 종가를 빼먹지 않음')
+    late['rel']['fred:P']['x'], late['rel_day']['fred:P']['x'] = at('2026-12-24T22:40'), '2026-12-24'
+    ok(CC.released(rel, G('2026-12-25T07:00', d22, d23, d24, **late))['ok'] is False, '발표가 정말 하루 밀렸으면 그 전 종가는 안 셈')
+    # 지난 날의 큰 움직임은 다음 종가가 이어지면 진짜
+    big = [('2026-12-22', 800.0), ('2026-12-23', 790.0), ('2026-12-24', 780.0)]
+    ok(CC.released(BUY, G('2026-12-25T07:00', *big))['ok'] is False, '실적 급등 하루 때문에 영영 막히지 않음')
+    ok(CC.released(BUY, G('2026-12-25T07:00', ('2026-12-22', 800.0), ('2026-12-23', 500.0), d24))['ok'] is None, '튀었다 돌아온 값은 모름')
+    # 이익 추정은 지금 값으로만, 대상이 겹치는 더 새 판단, 두 종목 하향
+    ev = {**BUY, 'release_verify': [{'type': 'all', 'of': [BUY['release_verify'][0], {'type': 'rev', 'ticker': 'AAA', 'want': 'up'}]}]}
+    ok(CC.released(ev, G('2026-12-25T07:00', d22, d23, d24))['ok'] is True, '추정은 지금 값과 함께')
+    f = G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24)
+    nw = {**BUY, 'id': 't-new', 'made': '2026-12-23T10:00+09:00'}
+    ok(CC.verify({**BUY, 'target': 'AAA·BBB'}, f, [nw])['ok'] is None and CC.verify(BUY, f, [{**nw, 'target': 'BBB'}])['ok'] is True, '대상이 하나라도 겹치면 더 새 판단에 가려짐')
+    eps = {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}
+    ok(CC.lint({**HALF, 'target': 'AAA·BBB', 'action': 'acc1 AAA·BBB 30일 하향 -5% 이하면 절반 줄이자', 'label': '', 'cond_role': 'screen', 'verify': [eps]}), '하향만 적어도 두 종목 다')
+    # 글의 숫자는 단계를 정한 값으로
+    P = {**HALF, 'id': 't-p', 'past_pct': 1, 'say': {'past': '선({lv})보다 {d}% 지남({now}) — 이번엔 쉬고 다음 판단'}}
+    h = F('2026-12-22T06:30'); h['bars']['BBB'][-1] = ('2026-12-21', 281.0, None)
+    y, s, *_ = play(P, h, live=284.5)
+    ok('1.4% 지남(281.00)' in s, f'확정 종가로 지나쳤으면 숫자도 그 종가 {s}')
+    # 장부를 못 읽으면 덮어쓰지 않음
+    import book
+    d = tempfile.mkdtemp(); L, D = os.path.join(d, 'L'), os.path.join(d, 'D'); accounts(L); os.makedirs(D)
+    hp, ap = (os.path.join(L, 'wealth', 'db', z) for z in ('holdings.json', 'accounts.json'))
+    open(ap, 'w').write('{깨짐')
+    ops = book._paths(D)['ops']; os.makedirs(os.path.dirname(ops), exist_ok=True)
+    open(ops, 'w').write(json.dumps({'op': 'ack', 'id': 'x', 'at': '2026-12-22T09:00:00+09:00'}) + '\n')
+    was = open(hp).read(); n = book.sync(L, D)[0]
+    ok(n == 0 and open(ap).read() == '{깨짐' and open(hp).read() == was and os.path.getsize(ops) > 0, '못 읽은 장부는 그대로, 작업 줄도 그대로')
 
 
 if __name__ == '__main__':

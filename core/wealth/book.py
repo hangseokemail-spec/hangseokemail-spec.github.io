@@ -678,6 +678,11 @@ def sync(L, data):
     L = os.path.realpath(L)
     P = _paths(data)
     db = _db(L)
+    acc_p, hold_p, ch_p = (os.path.join(db, x) for x in ('accounts.json', 'holdings.json', 'changes.jsonl'))
+    accs = _load(acc_p, None if os.path.exists(acc_p) else {'v': 1, 'accounts': []})
+    hold = _load(hold_p, None if os.path.exists(hold_p) else _empty_book()['holdings'])
+    if not (isinstance(accs, dict) and isinstance(accs.get('accounts'), list) and isinstance(hold, dict) and isinstance(hold.get('accounts'), dict)):
+        return 0, '장부(accounts·holdings)를 못 읽어 쓰지 않음 — 작업 줄은 그대로 두고 다음 회차에 다시'   # 빈 장부로 덮어쓰지 않게(12/22)
     work = P['ops'] + f'.work-{os.getpid()}'
     ops = []
     if os.path.exists(P['ops']):
@@ -685,9 +690,6 @@ def sync(L, data):
         ops = _jsonl(work)
     n = 0
     if ops:
-        acc_p, hold_p, ch_p = (os.path.join(db, x) for x in ('accounts.json', 'holdings.json', 'changes.jsonl'))
-        accs = _load(acc_p, {'v': 1, 'accounts': []})
-        hold = _load(hold_p, _empty_book()['holdings'])
         for op in ops:
             try:
                 if op.get('op') == 'action':

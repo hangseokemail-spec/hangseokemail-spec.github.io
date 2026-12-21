@@ -215,13 +215,14 @@ def fire_stage(x, m, F):
     k = x.get('target')
     rows = (F.get('bars') or {}).get(k) or []
     m2 = measure(x.get('cond'), k, {'px': {k: rows[-1][1]}, 'bars': {k: [{'date': d, 'close': c, 'adjclose': c, 'volume': 1} for d, c, _ in rows]}, 'ind': {}, 'eps': {}}) if rows else {}
-    got = [s for s in (stage_of(x, m), stage_of(x, m2)) if s[0] != 'watch']
+    got = [(*stage_of(x, z), z) for z in (m, m2)]
+    got = [s for s in got if s[0] != 'watch']
     past = [s for s in got if s[0] == 'past']
     if past:
         return past[0]
     if not got and rest_at(x, 'past') and (x.get('cond') or {}).get('type') in ('price_above', 'price_below', 'price_range', 'ma_gap', 'from_high'):
         return None
-    return next((s for s in got if s[0] == 'hit'), ('hit', 0.0))
+    return next((s for s in got if s[0] == 'hit'), ('hit', 0.0, m or m2))
 
 
 RULE_NOTE = '이 계좌는 주간 규칙을 주 마지막 거래일 종가로 따로 판정 — 며칠 뒤 주문표가 이 알림과 다를 수 있음'
@@ -972,6 +973,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     x['state'] = st = '대기'   # 이제 다 확인됨 — 아래에서 정식으로 발동
                     for k in ('told_hold', 'fire_id', 'repeated', 'acked'):
                         x.pop(k, None)
+        if st in ('대기', GATED):   # 대세로 쉬는 동안에도 풀림은 봄(12/22 네온 7차). 확정 자료로만 — 장중에 잠깐 닿은 것으로 손절 선이 사라지지 않게
+            rl = CC.released(x, F)
+            if rl and rl['ok'] is True and not CC.expired(x, F):
+                x.update(state='해제', closed_at=B.stamp(t), closed_why=str(rl.get('now') or '')[:200])
+                continue
         if st in ('대기', GATED, '발동'):   # 12/18 JUDGE 17절 — 대세와 어긋난 트리거는 쉬게(알림 없음), 닿으면 재료 큐에만
             g = gate_ok(x, STANCE)
             if g is False:
@@ -998,11 +1004,6 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x.pop('port_stale', None)
             if CC.expired(x, F):
                 x.update(state='만료', closed_at=B.stamp(t))
-                continue
-            rel = [*(x.get('release_verify') or []), *([CC.from_cond(x.get('release'), x.get('target'))] if x.get('release') else [])]
-            rel = {'type': 'any', 'of': [z for z in rel if z]} if any(rel) else None   # 풀림도 확정 자료로만 — 장중에 잠깐 닿거나 묵은 지표로 손절 선이 사라지지 않게
-            if rel and CC.one(rel, {**x, 'verify': None}, F)['ok'] is True:
-                x.update(state='해제', closed_at=B.stamp(t))
                 continue
             sd_ = px_stale(x.get('target'), q, t.date())
             if sd_:
@@ -1047,7 +1048,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             if fs is None and v['ok'] is True:   # 지나친 때의 말이 따로 있는데 지나쳤는지 못 잼
                 v = {**v, 'ok': None, 'late': False, 'left': ['선을 얼마나 지나쳤는지 — 시세가 모자라 못 잼'], 'safe': ['선을 얼마나 지나쳤는지 — 시세가 모자라 못 잼']}
                 blind.append(tid)
-            st2, d2 = fs or ('hit', 0.0)   # 발동 = 닿음(지표·EPS 조건 포함)
+            st2, d2, ms = fs or ('hit', 0.0, m)   # 발동 = 닿음(지표·EPS 조건 포함)
             if v['ok'] is not True or not OPEN:   # 확인 안 된 닿음 — 중립 문구로 한 번만, 매수·매도 문구는 held 칸에
                 x.update(state=AG.NEED, stage='watch', check_why=check_why(v))
                 x['say_now'] = x['check_why']
@@ -1064,7 +1065,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x.pop('fire_group', None)
             x['fire_sig'], x['fired_ts'] = CC.act_sig(x), t.isoformat(timespec='seconds')
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
-            x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
+            x['stage'], x['say_now'] = st2, say_of(x, ms, st2, d2)   # 글의 숫자는 단계를 정한 그 값으로(확정 종가·지금 값이 섞이지 않게)
             x.pop('fired_say', None)
             if rest_at(x, st2):   # 처음에 '지나침' 말로 울린 것은 값이 되돌아와도 '하라'로 바뀌지 않음(12/22 네온 5차)
                 x['fired_say'] = x['say_now']
@@ -1094,7 +1095,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     x['measure'] = m
                     st2, d2 = stage_of(x, m)
                     if st2 not in ('back', 'past'):
-                        st2, d2 = fire_stage(x, m, F) or ('past', 0.0)
+                        st2, d2, m = fire_stage(x, m, F) or ('past', 0.0, m)   # 글의 숫자도 단계를 정한 그 값으로
                     x['stage'], x['say_now'] = ('past', x['fired_say']) if x.get('fired_say') else (st2, say_of(x, m, st2, d2))
                     x['checked'] = B.stamp(t)
             if set(CC.accounts_of(x)) & STALE_:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'
