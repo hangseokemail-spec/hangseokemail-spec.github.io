@@ -13,11 +13,12 @@
   "m-20261219-council-ports-2026w52-muse": "2026-12-20T01:05:11+09:00",
   "m-20261220-council-ports-2026w51-muse": "2026-12-20T13:35:53+09:00",
   "m-20261220-portv2-mood": "2026-12-20T13:35:53+09:00",
-  "m-feedback-2026-W51": "2026-12-20T16:08:26+09:00"
+  "m-feedback-2026-W51": "2026-12-20T16:08:26+09:00",
+  "m-20261221-nova-경제연재평": "2026-12-22T02:19:46+09:00",
+  "m-20261221-nova-새코너": "2026-12-22T02:19:46+09:00"
  },
  "got": {},
- "stuck": [],
- "wake_pending": [
+ "stuck": [
   "20261212-muse-polish-weekly",
   "m-20261212-gem-polish-judge",
   "m-20261213-econ-cal",
@@ -32,7 +33,24 @@
   "m-20261220-portv2-mood",
   "m-feedback-2026-W51"
  ],
- "checked": "2026-12-20T16:08:25+09:00",
+ "wake_pending": [
+  "20261212-muse-polish-weekly",
+  "m-20261212-gem-polish-judge",
+  "m-20261213-econ-cal",
+  "m-20261217-디자인점검",
+  "m-20261217-여행지도",
+  "m-20261218-디자인트렌드",
+  "m-20261218-숙소추천",
+  "m-20261219-사진첩디자인",
+  "m-20261218-stance-muse",
+  "m-20261219-council-ports-2026w52-muse",
+  "m-20261220-council-ports-2026w51-muse",
+  "m-20261220-portv2-mood",
+  "m-feedback-2026-W51",
+  "m-20261221-nova-경제연재평",
+  "m-20261221-nova-새코너"
+ ],
+ "checked": "2026-12-22T02:19:43+09:00",
  "seen": {
   "20261212-muse-polish-weekly": "2026-12-19T15:49:40+09:00",
   "m-20261212-gem-polish-judge": "2026-12-19T15:49:40+09:00",
@@ -46,7 +64,9 @@
   "m-20261219-council-ports-2026w52-muse": "2026-12-20T01:05:13+09:00",
   "m-20261220-council-ports-2026w51-muse": "2026-12-20T13:35:54+09:00",
   "m-20261220-portv2-mood": "2026-12-20T13:35:54+09:00",
-  "m-feedback-2026-W51": "2026-12-20T16:08:29+09:00"
+  "m-feedback-2026-W51": "2026-12-20T16:08:29+09:00",
+  "m-20261221-nova-경제연재평": "2026-12-22T02:19:53+09:00",
+  "m-20261221-nova-새코너": "2026-12-22T02:19:53+09:00"
  },
  "sub": {
   "20261212-muse-polish-weekly": {
@@ -89,6 +109,37 @@
    "at": "2026-12-19T17:16:20+09:00",
    "done": true,
    "why": "비공개 사슬(pickle→dot) 끝 — 답 없음"
+  },
+  "m-20261218-stance-muse": {
+   "path": "stale",
+   "done": true,
+   "at": "2026-12-22T02:19:53+09:00"
+  },
+  "m-20261219-council-ports-2026w52-muse": {
+   "path": "stale",
+   "done": true,
+   "at": "2026-12-22T02:19:54+09:00"
+  },
+  "m-20261219-사진첩디자인": {
+   "path": "stale",
+   "done": true,
+   "at": "2026-12-22T02:19:54+09:00"
+  },
+  "m-20261220-council-ports-2026w51-muse": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-22T02:19:54+09:00"
+  },
+  "m-20261220-portv2-mood": {
+   "path": "public",
+   "to": "gemini",
+   "req": "m-20261220-portv2-mood-sub",
+   "at": "2026-12-22T02:19:54+09:00"
+  },
+  "m-feedback-2026-W51": {
+   "path": "private",
+   "to": "pickle",
+   "at": "2026-12-22T02:19:54+09:00"
   }
  },
  "cmd_wake": [
@@ -127,7 +178,19 @@
    "id": "feedback-2026-W51",
    "subject": "[지휘:pickle] 주간 피드백 2026-W51",
    "file": "command/pickle/feedback/2026-W51.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-20261220-council-ports-2026w51-muse",
+   "subject": "[지휘:pickle] m-20261220-council-ports-2026w51-muse",
+   "file": "command/pickle/substitute/m-20261220-council-ports-2026w51-muse.json"
+  },
+  {
+   "to": "pickle",
+   "id": "m-feedback-2026-W51",
+   "subject": "[지휘:pickle] m-feedback-2026-W51",
+   "file": "command/pickle/substitute/m-feedback-2026-W51.json"
   }
  ],
- "post_head": "ee81ed1db9deeb5cfc104a7a8fcea9e67ceed674"
+ "post_head": "701e7682a59d7c1ffba76ee742bb7c1d7b9500d3"
 }

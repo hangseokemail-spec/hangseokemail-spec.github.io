@@ -1,0 +1,14 @@
+{
+ "id": "m-20261220-portv2-mood-sub",
+ "to": "gemini",
+ "rules": "work",
+ "want": "md",
+ "timeout_min": 30,
+ "kind": null,
+ "title": "m-20261220-portv2-mood · 마감 2026-12-20 12:50 KST (뮤즈 대신)",
+ "from": "서버 agent-post-sync 넘김(muse→agy)",
+ "handoff_tried": [
+  "muse"
+ ],
+ "prompt": "# m-20261220-portv2-mood · 마감 2026-12-20 12:50 KST\n부탁드려요: 스레드·인스타 공개 글에서 미국 주식 개인 투자자 분위기를 살펴봐 주세요(최근 1주).\n- 볼 것: ① 반도체·AI 주식(엔비디아·마이크론·SMH 등) 분위기 — 매수 열기/불안 ② 원유·에너지 주식(USO·XLE) 이야기가 늘었는지 ③ 헬스케어·필수소비재 같은 방어주로 옮긴다는 글이 늘었는지.\n- 결과 모양: 항목마다 3줄 요약 + 대표 글 주소 2개씩, 맨 끝 '전체 온도' 한 줄(환희/낙관/중립/불안/공포).\n- 결과 자리: agent-post muse/out/m-20261220-portv2-mood.md\n- 매수·매도 권유 없이, 모르는 것은 모른다고 써 주세요.\n"
+}
