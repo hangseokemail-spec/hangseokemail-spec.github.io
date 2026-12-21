@@ -44,6 +44,7 @@ OPS = {'>': lambda a, b: a > b, '>=': lambda a, b: a >= b, '<': lambda a, b: a <
 OPKO = {'>': '위', '>=': '이상', '<': '아래', '<=': '이하'}
 IND_KO = {'fg': '공포탐욕', 'a50': '50일선 위 종목 비율', 'dgs10': '미 10년물 금리', 'hy': '하이일드 가산금리', 'margin_dd': '신용잔고 고점 대비'}
 DEFENSE = ('공격', '중립', '수비')
+LATE_H = 4               # 마감 뒤 이만큼 지나도 종가가 없으면 기다림이 아니라 자료 고장
 LATE = ('확정 전', '아직 안 들어옴', '첫 종가를 기다림')      # 기다리면 풀리는 모름(마감 직후) — 할 일이 틀어진 것이 아님
 
 
@@ -247,7 +248,11 @@ def facts(hub, L, syms, t, pool_sym=lambda s, h=None: s, series=()):
         got = LG.get_series(list(ids.values()))
         for i in sorted(series):   # {관측 달: 우리가 처음 안 시각} — 고친 값이 나중에 와도 처음 발표 때로
             first = {}
-            for x in LG._read_series(i):
+            try:
+                got_ = LG._read_series(i)
+            except Exception:  # noqa: BLE001  이름 하나가 틀려도 나머지 자료는 읽음
+                continue
+            for x in got_:
                 if _num(x.get('value')) is not None and x.get('known_at'):
                     k_ = LG._ts(x['known_at'])
                     first[str(x['date'])[:10]] = min(k_, first.get(str(x['date'])[:10], k_))
@@ -274,7 +279,8 @@ def closes(F, k, need=1, since_made=None):
         return None, f'{s.month}/{s.day} 종가 확정 전'
     rows = [r for r in F['bars'].get(k) or [] if r[0] <= s.isoformat()]
     if not rows or rows[-1][0] != s.isoformat():
-        return None, f'{k} {s.month}/{s.day} 종가가 아직 안 들어옴'
+        slow = (F['t'] - close_ts(m, s)).total_seconds() > LATE_H * 3600
+        return None, f'{k} {s.month}/{s.day} 종가가 ' + ('빠짐 — 시세 수집 확인' if slow else '아직 안 들어옴')
     d = s
     if len(rows) < need:
         return None, f'{k} 일봉이 모자람({len(rows)}/{need}일)'
@@ -314,6 +320,9 @@ def one(v, x, F):
 
     def fresh(k, vals):   # 판단·발표 뒤에 나온 종가만
         m = F['market'].get(k, 'us')
+        end = str(x.get('until') or '9')[:10]   # 기한 뒤에 나온 종가도 안 셈(미국·한국이 섞인 조건)
+        if vals and vals[-1][0] > end:
+            return []
         return [z for z in vals if after is None or close_ts(m, dt.date.fromisoformat(z[0])) > after]
     WAIT = '판단 뒤 첫 종가를 기다림'
     try:
@@ -475,7 +484,7 @@ def made_ts(x):
 def start_ts(x, F):
     """종가를 세기 시작하는 때 — 판단한 때와, 꼭 필요한 발표가 실제로 들어온 때 가운데 늦은 쪽."""
     d = made_of(x)
-    ts = [made_ts(x) or dt.datetime.fromisoformat(d).replace(tzinfo=B.KST)] if d else []
+    ts = [made_ts(x) or dt.datetime.fromisoformat(d).replace(hour=23, minute=59, tzinfo=B.KST)] if d else []   # 시각이 없으면 그날 끝에 판단한 것으로
     for v in must(x.get('verify')):
         at = ((F.get('rel') or {}).get(v.get('series')) or {}).get(v.get('period')) if v.get('type') == 'released' else None
         if at:
@@ -496,6 +505,8 @@ def accounts_of(x):
 
 
 def market_of(x, F):
+    if any((F.get('market') or {}).get(k) == 'us' for k in tickers_of(x.get('verify'))):   # 섞였으면 늦게 끝나는 미국 기준
+        return 'us'
     m = (F.get('market') or {}).get(x.get('target'))
     return m if m in ('us', 'kr') else 'kr' if re.match(r'^\d[0-9A-Z]{5}$', norm(x.get('target'))) else 'us'
 
@@ -579,6 +590,12 @@ def always(x, F, trs, stale_acc):
     return rows
 
 
+def _unk(r):
+    """그 줄을 모르게 만든 맨 안쪽 줄들."""
+    sub = [z for s in r.get('of') or [] if s['ok'] is None for z in _unk(s)]
+    return sub or [r]
+
+
 def _free(r):
     return bool(r.get('free')) or any(_free(z) for z in r.get('of') or [])
 
@@ -614,7 +631,7 @@ def verify(x, F, trs=(), stale_acc=()):
     oks = [r['ok'] for r in rows]
     ok = False if False in oks else True if oks and all(o is True for o in oks) else None
     unk = [r for r in rows if r['ok'] is None]
-    late = ok is None and all(any(w in str(z['now']) for w in LATE) for r in unk for z in ([s for s in r.get('of') or [] if s['ok'] is None] or [r]))
+    late = ok is None and all(any(w in str(z['now']) for w in LATE) for r in unk for z in _unk(r))
     return {'ok': ok, 'late': late, 'rows': rows, 'at': B.stamp(F['t']), 'left': [f"{r['text']} — {r['now']}" for r in rows if r['ok'] is not True],
             'safe': [f"{'사람이 확인할 조건' if _free(r) else r['text']} — {r['now']}" for r in rows if r['ok'] is not True]}
 
@@ -641,6 +658,8 @@ def lint(x):
             bad.append(f'{ty}: op 틀림')
         if ty == 'rev' and v.get('want') not in ('up', 'down'):
             bad.append('rev: want는 up|down')
+        if ty == 'released' and not (re.match(r'^[a-z]+:\S+$', str(v.get('series'))) and re.match(r'^\d{4}-\d\d-\d\d$', str(v.get('period')))):
+            bad.append('released: series는 fred:이름, period는 YYYY-MM-DD')
         if ty == 'ind' and v.get('series') not in IND_KO:
             bad.append('ind: 모르는 지표')
         for s in v.get('of') or []:

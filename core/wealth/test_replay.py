@@ -64,6 +64,7 @@ def F(t, upto='2026-12-21', hold=('AAA', 'BBB', 'CCC', 'DDD', 'ETF'), **k):
     return f
 
 
+REAL_STALE = TW.stale_accounts   # 아래 main이 가짜로 바꾸기 전 진짜
 ALLG = ['공격', '중립', '수비']
 HALF = {'id': 't20261222-half', 'made': '2026-12-18T10:00+09:00', 'account': 'acc1', 'target': 'BBB', 'side': 'sell', 'until': '2027-02-03', 'stance_gate': ALLG, 'level': 'strong',
         'cond': {'type': 'price_below', 'value': 285}, 'action': 'acc1 BBB 절반 줄이자 — 종가 2일 연속 285 아래 + 내년 EPS 30일 하향>상향일 때',
@@ -75,12 +76,18 @@ FIRST = {'id': 't20261222-first', 'account': 'acc1', 'target': 'AAA', 'side': 's
 SECOND = {'id': 't20261221-second', 'account': 'acc1', 'target': 'AAA', 'side': 'buy', 'until': '2026-12-31', 'stance_gate': ['공격', '중립'], 'level': 'mid',
           'cond': {'type': 'ma_gap', 'ma': 50, 'op': '>=', 'value': 0}, 'action': '12/24 종가에 50일선 위 + 대세',
           'verify': [{'type': 'ma', 'ticker': 'AAA', 'ma': 50, 'op': '>=', 'pct': 0, 'since': '2026-12-24', 'until': '2026-12-24'}]}
-TWO = {'id': 't20261218-two', 'account': 'acc1', 'target': 'CCC', 'side': 'buy', 'until': '2027-03-31', 'stance_gate': ['공격', '중립'], 'level': 'strong',
+TWO = {'id': 't20261218-two', 'made': '2026-12-17T10:00+09:00', 'account': 'acc1', 'target': 'CCC', 'side': 'buy', 'until': '2027-03-31', 'stance_gate': ['공격', '중립'], 'level': 'strong',
        'cond': {'type': 'ma_gap', 'ma': 50, 'op': '>=', 'value': 0}, 'action': 'CCC 사기(50일선 위 이틀 확인)',
        'verify': [{'type': 'ma', 'ticker': 'CCC', 'ma': 50, 'op': '>=', 'pct': 0, 'days': 2}]}
 STOP = {'id': 't20261220-t1', 'account': 'acc1', 'target': 'DDD', 'side': 'sell', 'until': '2026-12-23', 'stance_gate': ALLG, 'level': 'mid',
         'cond': {'type': 'price_below', 'value': 137.5}, 'action': '새로 사기 멈춤', 'verify': [{'type': 'close', 'ticker': 'DDD', 'op': '<', 'value': 137.5}]}
 SELL_WORDS = ('사자', '줄이자', '할 일:', '절반')
+
+
+def accounts(L):
+    """읽을 수 있는 계좌 파일 — 없으면 '바뀌었는지 모름'이라 아무것도 안 울림."""
+    os.makedirs(os.path.join(L, 'wealth', 'db'), exist_ok=True)
+    json.dump({'accounts': {'acc1': {'rows': []}}}, open(os.path.join(L, 'wealth', 'db', 'holdings.json'), 'w'))
 
 
 def play(x, f, live=None, L=None, tmp=None):
@@ -90,6 +97,7 @@ def play(x, f, live=None, L=None, tmp=None):
     if not os.path.isdir(os.path.join(L, 'wealth', 'turn')):
         os.makedirs(os.path.join(L, 'wealth', 'turn'))
         json.dump({'triggers': [copy.deepcopy(x)]}, open(os.path.join(L, 'wealth', 'triggers.json'), 'w'))
+        accounts(L)
     hub = os.path.join(tmp, 'H')
     os.makedirs(os.path.join(hub, 'core', 'b', 'inbox'), exist_ok=True)
     s = x['target']
@@ -158,6 +166,7 @@ def second_review():
         os.makedirs(os.path.join(hub, 'core', 'b', 'inbox'))
         xs = x if isinstance(x, list) else [x]
         json.dump({'triggers': copy.deepcopy(xs)}, open(os.path.join(L, 'wealth', 'triggers.json'), 'w'))
+        accounts(L)
         q = {'px': {z['target']: f['bars'][z['target']][-1][1] for z in xs}, 'bars': {}, 'ind': {}, 'eps': {}}
         TW.run(L, hub, tmp, t=f['t'], q=q, F=f)
         return L, tmp, hub
@@ -192,6 +201,45 @@ def second_review():
     first = go(*q, f, tg=lambda m: seen.append(m) or ('ok' if len(seen) == 1 else '실패'))
     again = go(*q, f, mins=2)
     ok(len(seen) == 2 and '줄이자' in again and seen[0] not in again and seen[1] in again, '하나만 실패하면 실패한 것만 다시 보냄')
+
+    # 네온 두 번째 검증 — 날짜만 적힌 판단 · 수집 고장 · 섞인 시장 · 이름 틀린 지표 · 전량 판 계좌 · 봤음 · 묶음 일부 풀림
+    day = {**HALF, 'made': '2026-12-22', 'action': 'acc1 BBB 절반 줄이자 — 285 아래 + 내년 EPS 하향일 때', 'verify': [{**HALF['verify'][0], 'days': 1}, *HALF['verify'][1:]]}
+    ok(ver(day, F('2026-12-22T10:00')) is not True and ver(day, f) is True, '시각 없는 판단은 그날 이미 나온 종가로 안 울림')
+    slow = F('2026-12-22T06:30', '2026-12-18')
+    ok(CC.verify(HALF, slow, [HALF])['late'] is True, '마감 직후 빈 종가는 기다림')
+    slow['t'] = at('2026-12-22T15:00')
+    ok(CC.verify(HALF, slow, [HALF])['late'] is False, '한참 지나도 비면 자료 고장으로 알림')
+    nest = {**HALF, 'verify': [{'type': 'any', 'of': [{'type': 'all', 'of': [HALF['verify'][0], {'type': 'human', 'text': '실적'}]}]}]}
+    ok(CC.verify(nest, F('2026-12-22T06:30', '2026-12-18'), [nest])['late'] is False, '겹조건 안쪽의 모름도 봄')
+    ok(ver({**HALF, 'until': '2026-12-21'}, f) is not True, '기한 뒤 종가로는 안 울림')
+    ok(any('released' in b for b in CC.lint({**FIRST, 'verify': [{'type': 'released', 'series': 'PCEPILFE', 'period': '2026-11-01'}, *FIRST['verify']]})), '틀린 자료 이름은 린트가 잡음')
+    import port_sync as PS
+    tmp = tempfile.mkdtemp()
+    accounts(tmp)
+    os.makedirs(os.path.join(tmp, 'wealth', 'judgments', 'acc1'))
+    json.dump({'fp': 'abc'}, open(os.path.join(tmp, 'wealth', 'judgments', 'acc1', '20261220-0900.json'), 'w'))
+    ok(set(PS.stale_judgments(tmp)) == {'acc1'} and REAL_STALE(tmp) == {'acc1'}, '전부 판 계좌도 바뀐 계좌로 잡음')
+    open(os.path.join(tmp, 'wealth', 'db', 'holdings.json'), 'w').write('{깨짐')
+    ok(REAL_STALE(tmp) is None, '계좌 파일이 깨지면 모름')
+    x = {'id': 'a', 'fire_id': 'F2', 'fired_at': '2026-12-26T06:30+09:00', 'repeated': {'2026-12-27': 'R1'}}
+    ok(not PU.B.acked(x, {'a': '2026-12-22T09:00:00+09:00'}) and PU.B.acked(x, {'a': '2026-12-26T09:00:00+09:00'}) and PU.B.acked(x, {'R1': ''}), "지난 울림의 '봤음'은 새 울림을 안 막고, 다시 알림에 누른 것도 봄")
+    pair = [{**HALF, 'axis': 'semi'}, {**HALF, 'axis': 'semi', 'id': 't20261222-half2'}]
+    q = queue(pair, f)
+    T = TW.load_triggers(q[0])[1]
+    ok(T[0]['fire_id'] == T[1]['fire_id'] and T[0].get('fire_group'), '같은 방향 두 장은 한 번에 묶음')
+    edit(q[0], lambda T: T[0]['verify'][0].update(value=200) or T[0]['cond'].update(value=200))
+    ok('줄이자' not in go(*q, f), '한 장이 풀리면 묶음 문구는 안 나감')
+    for _ in range(2):
+        TW.run(q[0], q[2], q[1], t=f['t'], q={'px': {'BBB': 280.0}, 'bars': {}, 'ind': {}, 'eps': {}}, F=f)
+    s = go(*q, f, mins=10)
+    ok('줄이자' in s and '2장' not in s, f'남은 한 장은 혼자 다시 나감 ({s[:200]})')
+    # 모름으로 알린 뒤 다시 확인되면 다시 알림
+    y, s, L, tmp = play(HALF, bbb_at('2026-12-23T07:00'))
+    h = bbb_at('2026-12-23T10:00', hold=())
+    h['hold'] = {}
+    y, s1, *_ = play(HALF, h, L=L, tmp=tmp)
+    y, s2, *_ = play(HALF, bbb_at('2026-12-23T10:30'), L=L, tmp=tmp)
+    ok('줄이자' in s and quiet(s1) and s1 and y['state'] == '발동' and '줄이자' in s2, '모름이라 알렸으면 확인된 뒤 다시 알림')
 
 
 def main():
@@ -347,6 +395,7 @@ def main():
     for down in (False, True):
         tmp = tempfile.mkdtemp(); L = os.path.join(tmp, 'L'); hub = os.path.join(tmp, 'H')
         os.makedirs(os.path.join(L, 'wealth', 'turn')); os.makedirs(os.path.join(hub, 'core', 'b', 'inbox'))
+        accounts(L)
         json.dump({'triggers': ['글 항목', copy.deepcopy(HALF)]}, open(os.path.join(L, 'wealth', 'triggers.json'), 'w'))
         g = bbb('2026-12-22T06:30', 281.0)
         q = {'px': {'BBB': 281.0}, 'bars': {}, 'ind': {}, 'eps': {}}

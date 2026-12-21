@@ -310,14 +310,15 @@ def live_of(L, hub, t, facts=None):
             if str(x.get('id')) in ids:
                 TW = box['TW']
                 same = bool(x.get('hold_sig')) and x['hold_sig'] == TW.hold_sig(box['F'], x)   # 지문이 없으면 계좌를 확인한 적이 없는 것
-                out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), (x.get('repeated') or {}).get(t.date().isoformat())) if v},
+                out[str(x['id'])] = {'state': x.get('state'), 'fires': {str(v) for v in (x.get('fire_id'), *(x.get('repeated') or {}).values()) if v},
                                      'ok': TW.look_at(x, box['F'], box['trs'], box['stale'])['ok'] if same else False, 'acked': x.get('acked'),
-                                     'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id')}
+                                     'sig': TW.CC.act_sig(x), 'fire_id': x.get('fire_id'), 'x': x}
         return out
     return live
 
 
-def due(L, t=None, live=None, hub=None, ack=()):
+def due(L, t=None, live=None, hub=None, ack=None):
+    ack = ack or {}
     t = t or B.now()
     live = live or live_of(L, hub or B.HUB, t)
     st = B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}
@@ -333,7 +334,7 @@ def due(L, t=None, live=None, hub=None, ack=()):
         again = '다시 알림' in str(a.get('title') or '')
         if a.get('kind') == 'trigger' and not a.get('note'):
             now_ = live(AG.ids_of(a))
-            if a.get('id') in ack or any(i in ack or v.get('acked') or v.get('fire_id') in ack for i, v in now_.items()):
+            if a.get('id') in ack or any(B.acked(v['x'], ack) for v in now_.values()):
                 continue   # 줄 선 뒤에 '봤음'을 눌렀어도 안 나감
             first = [sent.get(v.get('fire_id')) for v in now_.values()]
             if again and (not all(first) or any(str(f.get('at') or '') > (t - __import__('datetime').timedelta(hours=12)).isoformat(timespec='minutes') for f in first)):
@@ -385,7 +386,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
             if not isinstance(a, dict) or str(x.get('first') or x['at']) < late or a.get('id') in ack:
                 continue
             if a.get('kind') == 'trigger' and not a.get('note'):
-                if not AG.passed(a, tnow, live) or any(i in ack or v.get('fire_id') in ack for i, v in live(AG.ids_of(a)).items()):
+                if not AG.passed(a, tnow, live) or any(B.acked(v['x'], ack) for v in live(AG.ids_of(a)).values()):
                     continue
             elif not a.get('note') and not AG.passed(a, tnow, live):
                 continue
@@ -403,7 +404,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
     pv, pb = vapid(data) if subs else (None, None)
     keep, gone, oks, web = [], 0, 0, {}
     for s in subs:
-        bad = False
+        bad, miss = False, 0
         for a in batch:
             code = 201 if dry else send_one(s, payload_of(a), pv, pb, 'high' if a.get('level') == 'strong' else 'normal', opener=opener)
             if code in (200, 201, 202):
@@ -414,7 +415,9 @@ def _send(L, data, dry, opener, tg, t, hub, live):
                 bad = True
                 break
             else:
-                s['fails'] = int(s.get('fails') or 0) + 1
+                miss += 1
+        if miss == len(batch):   # 한 회차에 여러 건이 막혀도 한 번으로 — 잠깐 장애로 기기 등록이 지워지지 않게
+            s['fails'] = int(s.get('fails') or 0) + 1
         if bad or int(s.get('fails') or 0) >= 5:
             gone += 1
         else:

@@ -985,9 +985,9 @@ def serve(store, port, allow_origin, gate=None, vault=None):
                 cur = json.load(open(p, encoding='utf-8'))
             except Exception:
                 cur = []
-            if not any(a.get('id') == rid for a in cur):
-                cur = (cur + [{'id': rid, 'at': now().isoformat(timespec='seconds')}])[-500:]
-                WPUSH.B.write(p, cur)
+            # 같은 트리거를 다시 누르면 누른 때를 새로 — 다음 울림의 '봤음'과 지난 울림의 것을 가름(12/22)
+            cur = ([a for a in cur if isinstance(a, dict) and a.get('id') != rid] + [{'id': rid, 'at': now().isoformat(timespec='seconds')}])[-500:]
+            WPUSH.B.write(p, cur)
             return self._send(200, {'ok': True})
 
         def _opt_post(self):

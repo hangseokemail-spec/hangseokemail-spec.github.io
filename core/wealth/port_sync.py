@@ -83,6 +83,9 @@ def stale_judgments(L):
     """{계좌: (판단 지문, 지금 지문)} — 마지막 판단이 지금 보유와 다른 계좌."""
     _, accs, _ = snapshot(L)
     fm = B.fp_map(L)   # 판단 fp와 견줄 때는 장부에 적힌 지문이 정본(triggers와 같은 값 — 12/14 페이블 점검 4), 없을 때만 계산값
+    raw = (B.load(os.path.join(L, 'wealth', 'db', 'holdings.json'), {}) or {})
+    raw = raw.get('accounts') if isinstance(raw, dict) and isinstance(raw.get('accounts'), dict) else {}
+    accs = {**{str(a): ('', 0) for a in raw}, **accs}   # 전부 판 계좌는 종목 줄이 없어 빠지던 것(12/22)
     out = {}
     for aid, (f, _) in accs.items():
         f = fm.get(aid) or f

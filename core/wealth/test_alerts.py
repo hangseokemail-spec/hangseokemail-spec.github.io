@@ -557,6 +557,9 @@ def t_trigwatch(tmp, hub):
     rep = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if '다시 알림' in a.get('title', '')]
     ok(len(rep) == 1, '봤음 누르면 다시 알림 멈춤')
     os.remove(os.path.join(D, 'wealth/push/ack.json'))
+    p_ = B.load(os.path.join(L, 'wealth/triggers.json'))   # '봤음' 기록은 트리거에도 남음 — 시험이라 되돌림
+    [x.pop('acked', None) for x in p_['triggers']]
+    B.write(os.path.join(L, 'wealth/triggers.json'), p_)
     for k in (3, 4):
         TW_.run(L, hub, D, t=t0 + dt.timedelta(days=k, hours=-10), q=q)
     rep = [a for a in B.read_jsonl(os.path.join(L, 'wealth/alerts.jsonl')) if '다시 알림' in a.get('title', '')]

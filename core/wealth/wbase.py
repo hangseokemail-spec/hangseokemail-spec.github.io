@@ -233,6 +233,14 @@ def hq_action_letter(hub, ids, why, t=None):
 
 
 def acks(data):
-    """앱에서 '봤음'을 누른 알림·트리거 id 집합(레이더 API가 자료 폴더 wealth/push/ack.json에 씀)."""
+    """앱에서 '봤음'을 누른 알림·트리거 {id: 누른 때}(레이더 API가 자료 폴더 wealth/push/ack.json에 씀)."""
     j = load(os.path.join(data, 'wealth', 'push', 'ack.json'), []) if data else []
-    return {str(a.get('id')) for a in (j or []) if isinstance(a, dict)}
+    return {str(a.get('id')): str(a.get('at') or '') for a in (j or []) if isinstance(a, dict)}
+
+
+def acked(x, ack):
+    """이 울림을 봤다고 눌렀나 — 처음 알림·다시 알림 어느 쪽에 눌러도. 트리거 이름으로 누른 것은 이번에 울린 뒤에 누른 것만(지난 울림의 '봤음'이 새 울림을 막지 않게)."""
+    tid = str(x.get('id'))
+    if x.get('acked') or str(x.get('fire_id')) in ack or any(str(v) in ack for v in (x.get('repeated') or {}).values()):
+        return True
+    return any(k in ack and not (ack[k] and x.get('fired_at') and ack[k][:16] < str(x['fired_at'])[:16]) for k in (tid, alert_id('trigger', tid, 'fire')))

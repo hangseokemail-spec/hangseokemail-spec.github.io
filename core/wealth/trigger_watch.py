@@ -80,6 +80,9 @@ def stale_accounts(L):
     트리거를 끄지 않는다(빵구 없게) — 알림·화면에 '새 판단 전' 표시만 붙인다. 판단이 새로 오면 triggers.py가 트리거를 바꾼다.
     target은 재는 종목이라 파는 종목과 다를 수 있어(예: 실적·지표로 다른 종목을 줄임) 'target 보유 여부'로 보류하지 않는다."""
     try:
+        with open(os.path.join(L, 'wealth', 'db', 'holdings.json'), encoding='utf-8') as f:
+            if not json.load(f):   # 없거나 깨지면 예외 → 모름('바뀐 계좌 없음'이 아님)
+                return None
         import port_sync as PS
         return set(PS.stale_judgments(L))
     except Exception as e:   # 판정 못 하면 None = 모름 → 매수·매도로 나가지 않음(12/22)
@@ -573,6 +576,7 @@ def group_fires(L, hub, trs, pend, t, today, fired, loud, clash, dry=False):
             solo.append((a0, r0))
             for a, _ in send:   # '봤음'을 묶음에 눌러도 낱장이 다음 날 다시 울리지 않게
                 a['fire_id'] = r0['id']
+                a['fire_group'] = ids.split(',')
     for x, rec in solo:
         if x.get('level') == 'low':
             continue
@@ -811,6 +815,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     need, cooled = [], []   # 12/22 선에 닿았지만 확인 안 됨 · 울린 뒤 조건이 풀림
     OPEN = AG.is_open()
     F = F if F is not None else facts_for(hub, L, trs, t)
+    SENT = (B.load(os.path.join(L, 'wealth', 'turn', 'push_state.json'), {}) or {}).get('sent') or {}
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
     STANCE = stance_now(hub)
     pend, rearm, clash, again = [], [], [], []
@@ -859,6 +864,11 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             # 알린 뒤 계좌가 바뀜 = 하셨거나 상황이 달라짐 — 같은 할 일을 두 번 말하지 않게 닫고 새 판단에 맡김(아스트라 12/22 "이미 실행한 권고의 재발급")
             x.update(state='해제', closed_at=B.stamp(t), close_why='알린 뒤 계좌가 바뀜 — 다음 할 일은 새 판단에서')
             continue
+        grp_ = x.get('fire_group') if st == '발동' else None
+        if grp_ and x.get('fire_id') not in SENT and any(y.get('state') != '발동' or y.get('fire_id') != x.get('fire_id') for y in trs if isinstance(y, dict) and str(y.get('id')) in grp_):
+            x['state'] = st = '대기'   # 묶음이 나가기 전에 한 장이 풀려 묶음 알림이 막힘 — 남은 장은 혼자 다시 울림
+            for k in ('fire_id', 'fire_group', 'hold_sig', 'repeated', 'acked'):
+                x.pop(k, None)
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
             if OPEN and x.get('fire_id') and v['ok'] is None and v.get('late'):   # 새 종가를 기다리는 중 — 울린 기록은 그대로, 다시 알림만 쉼
@@ -866,14 +876,14 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 continue
             x.pop('recheck', None)
             if v['ok'] is False:
-                if x.get('fire_id') and tid not in ack and str(x.get('fire_id')) not in ack and not x.get('acked'):
-                    cooled.append((x, v))   # 진짜로 알렸던 것만 '풀렸음'을 한 번 알림
+                if x.get('fire_id'):
+                    cooled.append((x, v))   # 진짜로 알렸던 것만 '풀렸음'을 한 번 알림 — '봤음'을 눌렀어도(보고 아직 안 했을 수 있음)
                 x.update(state='대기', cooled_at=B.stamp(t), cooled_why='; '.join(v['left'])[:300], unfired=x.get('fired_at'))
                 for k in ('fired_at', 'fired_value', 'check_why', 'verified', 'fire_id', 'hold_sig', 'repeated', 'acked', 'told_hold'):
                     x.pop(k, None)
                 st = '대기'
             elif v['ok'] is None or not OPEN or not x.get('verified'):
-                if st == '발동' and x.get('fire_id') and OPEN and tid not in ack and str(x['fire_id']) not in ack and not x.get('acked'):
+                if st == '발동' and x.get('fire_id') and OPEN and not B.acked(x, ack):
                     unsure.append((x, v))
                     x['told_hold'] = True   # '확인되면 다시 알려 드립니다'라고 했으니 다시 맞으면 새로 알림
                 x['state'] = AG.NEED
@@ -955,7 +965,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 continue
             fire_n = int(x.get('fire_n') or 0) + 1   # 울림 번호 — 풀렸다 다시 맞으면 새 번호라 새 알림(12/22, 전에는 같은 id라 조용히 버려짐)
             x.update(state='발동', fired_at=B.stamp(t), fired_value=now_s)
-            rid = B.alert_id('trigger', tid, f"fire:{fire_n}:{sess_of(x, F)}")
+            rid = B.alert_id('trigger', tid, f"fire:{fire_n}:{sess_of(x, F)}:{CC.act_sig(x)}")   # 할 일이 바뀌면 다른 알림
             lv = x.get('level') or 'strong'
             rec = {'id': rid, 'at': B.stamp(t), 'send_at': B.stamp(t), 'src': 'trigger_watch', 'kind': 'trigger', 'target': f'trig:{tid}',
                    'trigger': tid, 'name': str(x.get('target') or ''), 'level': lv, 'loud': lv == 'strong', 'title': f'걸어 둔 트리거 발동 — {x.get("target")}',
@@ -977,6 +987,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x['fire_n'] = fire_n
             rec['sigs'] = {tid: CC.act_sig(x)}
             rec['verified'] = {'at': v['at'], 'rows': x['checks']}
+            x.pop('fire_group', None)
             x['verified'], x['fire_id'], x['hold_sig'] = v['at'], rid, hold_sig(F, x)
             x['stage'], x['say_now'] = st2, say_of(x, m, st2, d2)
             rec['tg'] = fire_tg(x, m, now_s, ma_rec(MAL, x))
@@ -1007,7 +1018,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 x['port_stale'] = PORT_NOTE
             else:
                 x.pop('port_stale', None)
-            if tid in ack or str(x.get('fire_id')) in ack or str(B.alert_id('trigger', tid, 'fire')) in ack:
+            if B.acked(x, ack):
                 if not x.get('acked'):
                     x['acked'] = B.stamp(t)
                 continue
