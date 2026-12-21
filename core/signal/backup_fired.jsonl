@@ -204,3 +204,12 @@
 {"rel": "core/b/inbox/20261221-1857-wealth-질문-20261221-1857-chat.md", "at": "2026-12-21T19:02:29+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261221-2108-hq-서버tick-멈춤막기.md", "at": "2026-12-21T21:20:15+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/signal/hq/inbox/20261221-2123-b-결과.md", "at": "2026-12-21T21:29:47+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2028-top100-실적예약-회신.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2029-소화-주말블로그창·선점키.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2030-fin-자산질문창구.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2045-금융-예약감시-재시도.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2050-workroom-역할나누기·승인알림.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2050-금융-계정분담.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2103-workroom-서버느림.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2110-workroom-빈곳8-수리.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-2115-nova-예술개편.md", "at": "2026-12-21T22:56:38+09:00", "app": "hq", "status": "fired", "http": 200}
