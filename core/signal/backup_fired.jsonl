@@ -192,3 +192,8 @@
 {"rel": "core/b/inbox/20261213-0840-수신기판정-20261213-0806.md", "at": "2026-12-21T07:41:38+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261221-0837-A한도-duet-share.md", "at": "2026-12-21T08:41:01+09:00", "app": "b", "status": "fired", "http": 200}
 {"rel": "core/b/inbox/20261221-1023-A한도-radar-all.md", "at": "2026-12-21T10:32:30+09:00", "app": "b", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-2125-a-takeover-일하는방식·스레드전환.md", "at": "2026-12-21T13:47:00+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-2135-점선면-인수인계.md", "at": "2026-12-21T13:47:00+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261220-2145-a-takeover-A복귀-인수인계.md", "at": "2026-12-21T13:47:00+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-0645-a-takeover-작업실-변경-정리.md", "at": "2026-12-21T13:47:00+09:00", "app": "hq", "status": "fired", "http": 200}
+{"rel": "core/signal/hq/inbox/20261221-1034-criteria-새모델점검.md", "at": "2026-12-21T13:47:00+09:00", "app": "hq", "status": "fired", "http": 200}
