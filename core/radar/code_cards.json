@@ -1,6 +1,6 @@
 {
-"asof": "2026-12-20",
-"built_at": "2026-12-20T13:33+09:00",
+"asof": "2026-12-21",
+"built_at": "2026-12-21T13:17+09:00",
 "note": "SEC companyfacts·submissions 공개 숫자만(AI 0) — core/radar/code_cards.py",
 "by": {
 "ABT": {
@@ -241,7 +241,7 @@
 "gross_margin_qoq_bp": -90
 }
 ],
-"fetched_at": "2026-12-11T03:21:24+00:00"
+"fetched_at": "2026-12-21T04:16:54+00:00"
 },
 "ADBE": {
 "cik": 796343,
@@ -717,7 +717,7 @@
 "gross_margin_qoq_bp": 200
 }
 ],
-"fetched_at": "2026-12-11T03:21:22+00:00"
+"fetched_at": "2026-12-21T04:16:43+00:00"
 },
 "AMGN": {
 "cik": 318154,
@@ -1668,7 +1668,7 @@
 "gross_margin_qoq_bp": -120
 }
 ],
-"fetched_at": "2026-12-11T03:21:15+00:00"
+"fetched_at": "2026-12-21T04:15:58+00:00"
 },
 "ARM": {
 "cik": 1973239,
@@ -1677,7 +1677,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-11T03:21:19+00:00"
+"fetched_at": "2026-12-21T04:16:29+00:00"
 },
 "AXP": {
 "cik": 4962,
@@ -1845,7 +1845,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-11T03:21:23+00:00"
+"fetched_at": "2026-12-21T04:16:46+00:00"
 },
 "BKNG": {
 "cik": 1075531,
@@ -2190,7 +2190,7 @@
 "op_income_yoy_pct": 19.1
 }
 ],
-"fetched_at": "2026-12-11T03:21:21+00:00"
+"fetched_at": "2026-12-21T04:16:36+00:00"
 },
 "BRK-A": {
 "cik": 1067983,
@@ -2350,7 +2350,7 @@
 "inventory_yoy_pct": 38.6
 }
 ],
-"fetched_at": "2026-12-20T04:33:03+00:00"
+"fetched_at": "2026-12-21T04:15:30+00:00"
 },
 "BSX": {
 "cik": 885725,
@@ -2861,7 +2861,7 @@
 "capex_qoq_pct": 0.9
 }
 ],
-"fetched_at": "2026-12-11T03:21:18+00:00"
+"fetched_at": "2026-12-21T04:16:26+00:00"
 },
 "CAT": {
 "cik": 18230,
@@ -7893,7 +7893,7 @@
 "gross_margin_qoq_bp": 50
 }
 ],
-"fetched_at": "2026-12-11T03:21:17+00:00"
+"fetched_at": "2026-12-21T04:16:12+00:00"
 },
 "LIN": {
 "cik": 1707925,
@@ -8562,7 +8562,7 @@
 "gross_margin_qoq_bp": 0
 }
 ],
-"fetched_at": "2026-12-11T03:21:12+00:00"
+"fetched_at": "2026-12-21T04:15:51+00:00"
 },
 "MDT": {
 "cik": 1613103,
@@ -9023,7 +9023,7 @@
 "receivables_yoy_pct": 31.0
 }
 ],
-"fetched_at": "2026-12-11T03:21:29+00:00"
+"fetched_at": "2026-12-21T04:17:08+00:00"
 },
 "NFLX": {
 "cik": 1065280,
@@ -9698,7 +9698,7 @@
 "gross_margin_qoq_bp": 20
 }
 ],
-"fetched_at": "2026-12-11T03:21:16+00:00"
+"fetched_at": "2026-12-21T04:16:05+00:00"
 },
 "PFE": {
 "cik": 78003,
@@ -10317,7 +10317,7 @@
 "gross_margin_qoq_bp": -40
 }
 ],
-"fetched_at": "2026-12-20T04:33:10+00:00"
+"fetched_at": "2026-12-21T04:15:38+00:00"
 },
 "QCOM": {
 "cik": 804328,
@@ -10542,7 +10542,7 @@
 "gross_margin_qoq_bp": -240
 }
 ],
-"fetched_at": "2026-12-11T03:21:25+00:00"
+"fetched_at": "2026-12-21T04:17:02+00:00"
 },
 "SAN": {
 "cik": 891478,
@@ -11899,7 +11899,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-11T03:21:11+00:00"
+"fetched_at": "2026-12-21T04:15:46+00:00"
 },
 "TJX": {
 "cik": 109198,
@@ -12342,7 +12342,7 @@
 "release_form": null,
 "foreign": true,
 "quarters": [],
-"fetched_at": "2026-12-11T03:21:20+00:00"
+"fetched_at": "2026-12-21T04:16:33+00:00"
 },
 "UBER": {
 "cik": 1543151,
@@ -12737,7 +12737,7 @@
 "receivables_yoy_pct": 11.4
 }
 ],
-"fetched_at": "2026-12-11T03:21:31+00:00"
+"fetched_at": "2026-12-21T04:17:13+00:00"
 },
 "VRT": {
 "cik": 1674101,
