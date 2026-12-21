@@ -1,2 +1,3 @@
 2026-12-21 13:20 B 실행기 — publish-down·top100-earn-watch 차례 상태 확인
 다시 — 앞 회차는 옛 작업표로 돎
+2026-12-21 17:07 brief-chart — brain-preempt 12:02 실패 로그 보기(cpu 0 원인), 밤 뇌 넷 목록에 더함
