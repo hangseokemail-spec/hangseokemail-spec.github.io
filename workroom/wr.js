@@ -1482,10 +1482,16 @@ async function deepAsk() {
 /* 12/21 승인실 앱 알림 — 석스님 "나한테 해야 할 연락은 이 앱의 알림기능으로도". 자산관리사와 같은 웹 푸시, 범위 /workroom/ */
 const STANDALONE = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ub64 = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
+function bellPaint(on) {   // 12/21 석스님 "좌우로 미는 형식이든 좀 더 명확하게" — 켜짐: 초록 막대·동그라미 오른쪽 / 꺼짐: 회색·왼쪽
+  const b = $('#bell'); if (!b) return;
+  b.setAttribute('aria-checked', on); b.classList.toggle('on', on);
+  b.querySelector('.ts').textContent = on ? '켜짐' : '꺼짐';
+  b.title = on ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알림';
+}
 async function bellState() {
   const b = $('#bell'); if (!b) return;
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { b.setAttribute('aria-pressed', false); return; }
-  try { const r = await navigator.serviceWorker.getRegistration('/workroom/'); const s = r && await r.pushManager.getSubscription(); b.setAttribute('aria-pressed', !!s); b.textContent = s ? '🔔 알림 켜짐' : '🔕 알림 꺼짐'; b.title = s ? '누르면 이 기기 알림을 끕니다' : '누르면 승인실 질문을 이 기기로 알림'; } catch { /* 그대로 */ }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { bellPaint(false); return; }
+  try { const r = await navigator.serviceWorker.getRegistration('/workroom/'); const s = r && await r.pushManager.getSubscription(); bellPaint(!!s); } catch { /* 그대로 */ }
 }
 async function bellOn() {
   if (LOCAL || demo) return toast('시연 화면에서는 알림을 켜지 않아요');
