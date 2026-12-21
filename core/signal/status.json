@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T17:44:53+09:00",
+ "updated": "2026-12-21T17:53:18+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-1653-brief-chart-기억공급원.md": {
-   "app": "hq",
-   "status": "next-regular",
-   "at": "2026-12-20T16:56:54+09:00"
-  },
-  "core/b/inbox/20261220-1737-A한도-command-pickup.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-20T17:43:22+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk6tbstdmyDhKqdyGMD"
-  },
   "core/b/inbox/20261220-1737-A한도-duet-share.md": {
    "app": "b",
    "status": "deferred",
@@ -464,6 +453,19 @@
    "at": "2026-12-21T17:44:53+09:00",
    "not_before": "2026-12-21T17:46:53+09:00",
    "note": "2분 간격"
+  },
+  "core/signal/hq/inbox/20261221-1751-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-21T17:53:18+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk7FwmidrujAStzPvGw"
+  },
+  "core/signal/hq/inbox/20261221-1757-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-21T17:53:18+09:00",
+   "not_before": "2026-12-21T17:58:18+09:00",
+   "note": "5분 간격"
   }
  }
 }
