@@ -1,6 +1,6 @@
 {
  "about": "결정판 성적표(O-hq-점선면 5) — 유효 30건·13주 전은 참고. rule은 표시만, 내림·끔은 전략실 판정. murphy: rel 작을수록 자신감이 맞음·res 클수록 맞은 것과 틀린 것을 가름(0이면 몰림)·unc는 문제 자체의 어려움",
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "all": {
   "n": 26,
   "n_eff": 20,
@@ -205,10 +205,10 @@
    "note": "아직 채점할 줄 없음"
   },
   "Picker": {
-   "n": 523,
-   "edge5": -0.011,
-   "avg_ex5": 0.55,
-   "hit5": 37.8,
+   "n": 7307,
+   "edge5": 0.552,
+   "avg_ex5": 0.18,
+   "hit5": 55.1,
    "참고": true,
    "note": "chart/db/grades.json 최근13주 모델 — 5일 뒤 같은 종목군 동일가중 대비(%p)"
   }
@@ -1068,15 +1068,15 @@
   ],
   "about": "기한 지난 예측 전부 — 채점 완료·발표 대기(값 안 나옴)·발표 지연(기한+3일↑)·자료 오류(풀에 없음·깨짐)·판정 불가(조건 빠짐, 사람 채점)"
  },
- "last_ok": "2026-12-20T00:27+09:00",
+ "last_ok": "2026-12-21T11:03+09:00",
  "frames": {
   "frames": 6,
-  "checks": 0,
+  "checks": 6,
   "rejected_horizon": 0,
-  "scenarios_scored": 0,
-  "undecidable": 0,
-  "brier_binary": null,
-  "brier_multi": null,
+  "scenarios_scored": 12,
+  "undecidable": 6,
+  "brier_binary": 0.045,
+  "brier_multi": 0.135,
   "gap_or_overlap": 0,
   "rule_blank": 0,
   "참고": true,
