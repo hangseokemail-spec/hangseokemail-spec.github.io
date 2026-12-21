@@ -21,6 +21,10 @@
   ④ 방에 봇으로 '받음' 한 줄(언제 받았고 누구에게 넘겼는지). 연합 중계(union_relay)는 링크 칸이 '텔레그램 #'인 줄을 다시 올리지 않는다.
   · 상한: 수신기 깨우기는 이 작업만 따로 하루 15번·3분 간격(그 사이 온 글은 한 번에 묶음). 화~토 04:20~08:45 발행 보호 창에는
     지시서만 올려 두고 깨우기는 08:45 뒤. 깨우기 3번 실패면 멈춤 — 지시서는 장부에 남아 주문서 실행기 정기가 줍는다.
+  · 12/21 석스님 "내가 텔레그램에 뭐라고 말하면 너가 받을 수 있게 … 적절한 애들 시켜서 답을 찾아오고 그걸 텔레그램에 잘 전달":
+    routes.json `telegram_hq`(「텔레그램 → 통합 전략팀 창구」, 토큰 SIG_TOKEN_tg)가 있으면 수신기 대신 그 창구를 깨운다 — 발행 보호 창에도
+    바로, 하루 40번·1분 간격. 창구가 답을 seoks-ledger command/union/room_out/에 쓰면 union_relay.py room이 방으로 보낸다(TELEGRAM_HQ.md).
+    토큰이 없거나 부르기가 실패하면 예전처럼 수신기로.
   · 출력·기록에 토큰·세션 값은 쓰지 않는다. 석스님 말은 비공개 장부와 수신기에게만(공개 허브·커밋 메시지에는 안 씀).
 """
 import argparse, datetime as dt, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
@@ -181,7 +185,7 @@ def letter(m, chat_title):
 - 보낸 이: 석스님 (텔레그램 「{chat_title}」 — 서버가 석스님 본인 계정 글로 확인함: 본인 세션의 보낸 글, 전달·봇 글 아님)
 - 보낸 곳: telegram-union
 - 마감: 받는 즉시
-- 할 일: 연합 모임 기본 대장(A 듀엣)으로서 아래 석스님 말을 장부에 적고 받는이에게 바로 알린다. ① 「연합 모임 장부」 대화 탭에 아래 '장부 줄'을 맨 아래에 덧붙인다(append, 칸 지정 쓰기 금지). ② 받는이를 깨운다 — 안내서 8절 초인종 메일(석스님 지메일 본인→본인, 제목 `[모임:{op}] 새 글 [석스님→받는이]`, 본문은 장부 링크 한 줄). 받는이가 '전체'면 `[석스님→전체]` 한 통. 받는이에 B 듀엣이 있거나 전체면 seoks-ledger command/b-duet/inbox/에 같은 뜻 편지 한 장. ③ 말이 대장(A 듀엣)에게 일을 맡기거나 '전체'에 작전을 주면 안내서 4절대로 작전 탭 줄을 만들고 대화 탭에 멤버별 '지시'를 쓴다(길면 '공지: 받음, 시작'만 먼저). 결제·송금·공유 설정 변경·삭제·다른 사람에게 메일은 하지 않고 대화 탭에 '막힘'으로 석스님께 묻는다. ④ 이 지시서에 `- 처리:` 줄을 더해 seoks-ledger dispatch/hq/done/으로 git mv·푸시. 회신 편지는 쓰지 않는다(대화 탭 줄이 텔레그램으로 올라감).
+- 할 일: 허브 core/notify/TELEGRAM_HQ.md대로 처리한다 — 석스님 말에 답을 찾아(직접 또는 계정 B·금융 지휘실·GPT·제미나이에 나눠 맡겨) 텔레그램 답을 seoks-ledger command/union/room_out/<YYYYMMDD-HHMM>-{m['id']}.md 한 장으로 쓰면 서버가 이 방으로 보낸다. 그다음 처리 줄 + done/. (예전 연합 모임 대장 몫 — 받는이가 피클·뮤즈 같은 연합 멤버로 지정됐을 때만 아래처럼:) 연합 모임 기본 대장(A 듀엣)으로서 아래 석스님 말을 장부에 적고 받는이에게 바로 알린다. ① 「연합 모임 장부」 대화 탭에 아래 '장부 줄'을 맨 아래에 덧붙인다(append, 칸 지정 쓰기 금지). ② 받는이를 깨운다 — 안내서 8절 초인종 메일(석스님 지메일 본인→본인, 제목 `[모임:{op}] 새 글 [석스님→받는이]`, 본문은 장부 링크 한 줄). 받는이가 '전체'면 `[석스님→전체]` 한 통. 받는이에 B 듀엣이 있거나 전체면 seoks-ledger command/b-duet/inbox/에 같은 뜻 편지 한 장. ③ 말이 대장(A 듀엣)에게 일을 맡기거나 '전체'에 작전을 주면 안내서 4절대로 작전 탭 줄을 만들고 대화 탭에 멤버별 '지시'를 쓴다(길면 '공지: 받음, 시작'만 먼저). 결제·송금·공유 설정 변경·삭제·다른 사람에게 메일은 하지 않고 대화 탭에 '막힘'으로 석스님께 묻는다. ④ 이 지시서에 `- 처리:` 줄을 더해 seoks-ledger dispatch/hq/done/으로 git mv·푸시. 회신 편지는 쓰지 않는다(대화 탭 줄이 텔레그램으로 올라감).
 - 근거·링크: 장부 {SHEET_URL} · 안내서 {GUIDE_URL}
 
 ## 석스님 말 (원문, 키 꼴은 가림)
@@ -232,6 +236,58 @@ def fire_text(pend, metas):
     return '\n'.join(lines)[:60000]
 
 
+TG_MAX_PER_DAY = 40
+TG_GAP_MIN = 1
+
+
+def tg_route(hub):
+    try:
+        r = json.load(open(os.path.join(hub, 'core', 'signal', 'routes.json'), encoding='utf-8')).get('telegram_hq') or {}
+    except (OSError, ValueError):
+        r = {}
+    return r.get('routine_id'), r.get('token_secret') or 'SIG_TOKEN_tg'
+
+
+def tg_text(pend, metas):
+    lines = ['[텔레그램 석스님 말 %d장] 허브 core/notify/TELEGRAM_HQ.md대로 처리하세요 — 답은 seoks-ledger command/union/room_out/ 한 장씩.' % len(pend)]
+    for rel in pend:
+        m = metas.get(rel, {})
+        lines.append(f'· seoks-ledger {rel} — 받는이 {", ".join(m.get("to") or ["전체"])} · 요지 {m.get("title", "")[:60]}')
+    return '\n'.join(lines)[:60000]
+
+
+def fire_tg(a, st, pend, D, t):
+    """통합 전략팀 창구 깨우기. 'fired'·'gap'·'capped' 또는 None(길 없음·실패 → 수신기로)."""
+    rid, tname = tg_route(a.hub)
+    tok = D.token(tname)
+    if not rid or not tok:
+        st['tg'] = 'no-token' if rid else 'no-route'
+        return None
+    if a.dry:
+        print(tg_text(pend, st['metas']))
+        return 'dry'
+    fired = [x for x in st.get('tg_fired', []) if x.startswith(t.strftime('%Y-%m-%d'))]
+    if len(fired) >= TG_MAX_PER_DAY:
+        return None
+    if st.get('tg_fired') and (t - dt.datetime.fromisoformat(st['tg_fired'][-1])).total_seconds() < TG_GAP_MIN * 60:
+        return 'gap'
+    code, d = 0, {}
+    for wait in (0, 5, 15):
+        time.sleep(wait)
+        code, d = D.fire(rid, tok, tg_text(pend, st['metas']))
+        if code and code < 500:
+            break
+    st['tg'] = code
+    if 200 <= code < 300:
+        st['tg_fired'] = (st.get('tg_fired', []) + [t.isoformat(timespec='seconds')])[-80:]
+        st['last_session'] = d.get('claude_code_session_url') or d.get('claude_code_session_id') or ''
+        for r in pend:
+            st['metas'].pop(r, None)
+        st['pending'], st['tries'] = [], 0
+        return 'fired-tg'
+    return None
+
+
 def try_fire(a, st, new_rels, metas):
     pend = st.setdefault('pending', [])
     for r in new_rels:
@@ -243,6 +299,9 @@ def try_fire(a, st, new_rels, metas):
     sys.path.insert(0, os.path.join(a.hub, 'core', 'dispatch'))
     import dispatch as D
     t = now()
+    how = fire_tg(a, st, pend, D, t)
+    if how:
+        return how
     if D.in_hold(t):
         return 'deferred'
     fired = [x for x in st.get('fired', []) if x.startswith(t.strftime('%Y-%m-%d'))]
@@ -280,7 +339,8 @@ def try_fire(a, st, new_rels, metas):
 
 def ack(chat_id, ms, how):
     R = relay()
-    when = {'fired': '대장(A 듀엣)을 깨웠어요 — 장부 대화 탭에 적고 받는이에게 알립니다.',
+    when = {'fired-tg': '통합 전략팀 창구를 깨웠어요 — 답을 찾아 이 방으로 보내 드릴게요.',
+            'fired': '대장(A 듀엣)을 깨웠어요 — 장부 대화 탭에 적고 받는이에게 알립니다.',
             'gap': '3분 안에 대장을 깨운 적이 있어 곧 같이 넘깁니다.',
             'deferred': '발행 보호 시간(화~토 04:20~08:45)이라 08:45 뒤 대장에게 넘깁니다.',
             'capped': f'오늘 깨우기 {MAX_FIRE_PER_DAY}번을 다 써서 정기 처리로 넘깁니다(장부 지시서에는 남김).'}.get(
@@ -364,7 +424,7 @@ def cmd_run(a):
         status['ack'] = 'ok' if ack(chat_id, take, how) else '실패'
     status['taken'] = len(new_rels)
     status['pending'] = len(st.get('pending', []))
-    status['result'] = 'ok' if how in ('fired', 'none', 'gap', 'deferred', 'dry') else how
+    status['result'] = 'ok' if how in ('fired', 'fired-tg', 'none', 'gap', 'deferred', 'dry') else how
     st['last_run'] = status['at']
     status['checked_at'] = status['at']
     if new_rels:

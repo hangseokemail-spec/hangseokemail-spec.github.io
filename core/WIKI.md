@@ -148,6 +148,7 @@
 | 서브 지휘선 | 본부 채팅이 막힐 때·드라이브만 쓰는 곳 | 드라이브 `AI/Seoks App/지시함` → 서버 drive-inbox 2분마다 → seoks-ledger `dispatch/<받는 곳>/` → 수신기. 답은 드라이브 `회신함/<보낸 곳>/`. 화~토 04:20~08:45엔 옮기기만 | `core/dispatch/README.md` 1-1절 |
 | 텔레그램 | 시킨 일이 끝났을 때·막혔을 때만 | `core/notify/out/*.md` → 서버 notify-relay(결과 `sent.json`) | `core/notify/README.md` |
 | 연합 작전 중계 | 연합 모임 장부 ↔ 텔레그램 방 | 서버 `union-relay`(2분)가 시트 「연합 모임 장부」 대화 탭 새 줄을 방 「연합 작전 중계」로(막힘·끝남 바로, 나머지 30분 묶음, 키·계좌·보유 가림, `core/notify/union_relay.py`) · `union-listen`(2분)이 방의 석스님 글 → 장부 지시서 → 수신기 | `core/notify/README.md` |
+| 텔레그램 → 통합 전략팀 창구 | 석스님이 「연합 작전 중계」 방에 쓴 말 → 답을 찾아 같은 방으로(12/21) | union-listen → 루틴 trig_0172PScceNSe4zUyJdLqwYkc(SIG_TOKEN_tg, 통합 전략팀 새 스레드) → 나눠 맡김 → seoks-ledger `command/union/room_out/` → 서버 union-room-out | `core/notify/TELEGRAM_HQ.md` |
 | TipRanks | 컨센서스·목표가·스마트스코어·헤지펀드·내부자 | MCP 커넥터(A basic 월 10회, 호출 1번=1회). A 예약 「TipRanks 주간 수집」(5절) + 보유 실적 뒤 1회 점검, B는 넓은 후보. 결과는 비공개 드라이브 `AI/Seoks App/TipRanks 장부`에만. 평균 목표가가 AI 목표가와 30%p↑ 벌어지면 ⚠ | 드라이브 「TipRanks 운영 규칙·감시 목록」 |
 | 휴대폰 알림 | 예약·수신기가 끝낼 때 한 줄 | PushNotification(200자, 키·보유 종목 금지) | hq.md 9 |
 - **편지함을 누가 비우나**: Paper=저녁 점검 18:40 · seoks=아침 코멘트 · Picker·Stock=검증실/수신기 · TOP100·13F=실적 갱신 예약 + 실행기 정기 안전망 · hq=수신기·실행기. 예약 지시문이 `처리:` 없는 편지를 **모두**(미룸·다음 정기) 줍는지 꼭 확인.

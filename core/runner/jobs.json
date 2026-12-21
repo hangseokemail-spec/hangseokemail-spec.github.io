@@ -15444,6 +15444,44 @@
    "skip_if_pre": true
   },
   {
+   "name": "union-room-out",
+   "lane": "signal",
+   "priority": 3,
+   "repo": "seoks-ledger",
+   "cron": [
+    "*/5 * * * *"
+   ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "command/union/room_out/*.md"
+     ]
+    }
+   ],
+   "late_ok_min": 4,
+   "skip_if": "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" room-idle --ledger .",
+   "log_skip": false,
+   "env": [
+    "TELEGRAM_BOT_TOKEN"
+   ],
+   "cmd": [
+    "python3 \"$RUNNER_HUB/core/notify/union_relay.py\" room --state \"$RUNNER_ROOT/state\" --ledger . --out command/union/room_status.json"
+   ],
+   "timeout_min": 3,
+   "commit": {
+    "paths": [
+     "command/union"
+    ],
+    "message": "텔레그램 답 보냄 {kst_date} {kst_hm}(서버)"
+   },
+   "where": "server",
+   "where_why": "봇 토큰이 서버에만",
+   "mem_mb": 30,
+   "mem_src": "추정(표준 라이브러리, 파일 몇 장)",
+   "note": "2026-12-21 석스님 \"그걸 받으면 적절한 애들 시켜서 답을 찾아오고.. 그걸 텔레그램에 잘 전달해줘\" — 텔레그램 창구·맡은 AI(계정 B·금융 지휘실·GPT·제미나이)가 비공개 seoks-ledger command/union/room_out/*.md에 쓴 답을 푸시되자마자(watch, 안전망 5분) 「연합 작전 중계」 방으로 보내고 room_out/sent/로 옮김. 키 꼴은 가림. 코드 core/notify/union_relay.py room, 절차 core/notify/TELEGRAM_HQ.md"
+  },
+  {
    "name": "union-listen",
    "lane": "paper",
    "priority": 5,
@@ -15471,7 +15509,8 @@
    ],
    "env_opt": [
     "SIG_TOKEN_hq",
-    "SIG_TOKEN_HQ"
+    "SIG_TOKEN_HQ",
+    "SIG_TOKEN_tg"
    ],
    "skip_if": "python3 \"$RUNNER_HUB/core/notify/union_listen.py\" idle --nd \"$RUNNER_TMP/nd\" --state \"$RUNNER_ROOT/state\"",
    "skip_on": [
@@ -15496,7 +15535,7 @@
    "where_why": "석스님 텔레그램 세션(TG 키로 잠금)·봇 토큰·수신기 토큰이 서버에만",
    "mem_mb": 90,
    "mem_src": "추정(Telethon 60MB + 한 방 글 40개)",
-   "note": "2026-12-13 09:21 석스님 \"연합 작전 중계 텔레그램 방에 … 내가 하는 얘기가 이 채팅방 아니여도 다른 에이전트 들에게도 바로 전달될 수 있게\" — 2분마다 석스님 텔레그램 세션(읽기만)으로 「연합 작전 중계」 방의 새 글을 보고, 석스님 본인 계정이 쓴 글(세션의 보낸 글, 전달·봇 글 아님)만 비공개 seoks-ledger dispatch/hq/<시각>-telegram-연합방-<글번호>.md 지시서로 올린 뒤 신호 수신기(A 듀엣 = 연합 기본 대장)를 SIG_TOKEN_hq로 깨움 → 수신기가 장부 대화 탭에 '석스님' 줄(링크 칸 '텔레그램 #번호')을 덧붙이고 받는이를 초인종으로 깨움. 방에 봇으로 '받음' 한 줄. 깨우기는 이 작업만 하루 15번·3분 간격(그 사이 글은 묶음)·화~토 04:20~08:45 미룸. 남의 글은 세기만. 같은 paper 줄이라 세션을 쓰는 nd-telegram·nd-collect와 겹치지 않고, 그 시간대(03:35~05:10)는 아예 쉼. 상태 장부 command/union/listen_status.json, 서버 state/union_listen.json. 코드 core/notify/union_listen.py"
+   "note": "2026-12-13 09:21 석스님 \"연합 작전 중계 텔레그램 방에 … 내가 하는 얘기가 이 채팅방 아니여도 다른 에이전트 들에게도 바로 전달될 수 있게\" — 2분마다 석스님 텔레그램 세션(읽기만)으로 「연합 작전 중계」 방의 새 글을 보고, 석스님 본인 계정이 쓴 글(세션의 보낸 글, 전달·봇 글 아님)만 비공개 seoks-ledger dispatch/hq/<시각>-telegram-연합방-<글번호>.md 지시서로 올린 뒤 신호 수신기(A 듀엣 = 연합 기본 대장)를 SIG_TOKEN_hq로 깨움 → 수신기가 장부 대화 탭에 '석스님' 줄(링크 칸 '텔레그램 #번호')을 덧붙이고 받는이를 초인종으로 깨움. 방에 봇으로 '받음' 한 줄. 깨우기는 이 작업만 하루 15번·3분 간격(그 사이 글은 묶음)·화~토 04:20~08:45 미룸. 남의 글은 세기만. 같은 paper 줄이라 세션을 쓰는 nd-telegram·nd-collect와 겹치지 않고, 그 시간대(03:35~05:10)는 아예 쉼. 상태 장부 command/union/listen_status.json, 서버 state/union_listen.json. 코드 core/notify/union_listen.py · 12/21 석스님 \"내가 텔레그램에 뭐라고 말하면 너가 받을 수 있게\": routes.json telegram_hq(SIG_TOKEN_tg)가 있으면 수신기 대신 「텔레그램 → 통합 전략팀 창구」를 깨움(발행 창에도 바로, 하루 40번·1분 간격), 답은 union-room-out이 방으로. 절차 core/notify/TELEGRAM_HQ.md"
   },
   {
    "name": "workroom-order",

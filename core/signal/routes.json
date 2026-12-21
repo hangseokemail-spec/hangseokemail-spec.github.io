@@ -308,5 +308,11 @@
    "seoks-ledger"
   ],
   "note": "claude.ai/code/routines에서 API 트리거만 달린 루틴(선생님 11/29). 모든 앱의 즉시 편지를 받아 편지의 받는 곳 앱 지침대로 한 장만 처리. 붙은 저장소 밖 앱(news·top100·guru13f 등)을 고쳐야 하는 일이면 회신에 이유만 쓰고 주문서 실행기로 넘김"
+ },
+ "telegram_hq": {
+  "name": "텔레그램 → 통합 전략팀 창구",
+  "routine_id": "trig_0172PScceNSe4zUyJdLqwYkc",
+  "token_secret": "SIG_TOKEN_tg",
+  "note": "2026-12-21 석스님 \"내가 텔레그램에 뭐라고 말하면 너가 받을 수 있게 … 적절한 애들 시켜서 답을 찾아오고 그걸 텔레그램에 잘 전달\" — union-listen이 「연합 작전 중계」 방의 석스님 글을 이 루틴(계정 A, 통합 전략팀 프로젝트에 새 스레드로 열림)으로 깨움. 토큰은 석스님이 claude.ai/code/routines에서 API 트리거를 붙여 서버 SIG_TOKEN_tg로. 토큰이 없으면 수신기로. 절차 core/notify/TELEGRAM_HQ.md"
  }
 }

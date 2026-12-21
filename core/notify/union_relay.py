@@ -15,6 +15,11 @@
       키·비밀번호·계좌·보유 종목으로 보이는 내용은 가린다.
 
 작업실 지시 흐름·배포 결과도 같은 방으로: union_watch.py(12/20).
+
+  python3 union_relay.py room-idle --ledger .   보낼 답이 없으면 0
+  python3 union_relay.py room --state <state> --ledger . --out command/union/room_status.json
+      (12/21) 텔레그램 창구·맡은 AI가 쓴 답 seoks-ledger command/union/room_out/*.md를 바로 방으로 보내고 room_out/sent/로 옮긴다.
+      첫 줄 '# 제목'은 굵은 머리 대신 '답 · 제목'으로. 3,800자 넘으면 나눠 보냄. 키·비밀번호 꼴은 가림(보유 종목은 비공개 방이라 그대로).
 시트 읽기: rclone 원격(seoks-drive:) 토큰으로 ① Sheets API → ② 드라이브 xlsx 내보내기(표준 라이브러리로 풂). 값은 출력하지 않는다.
 """
 import argparse, csv, datetime as dt, hashlib, io, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, zipfile
@@ -567,6 +572,69 @@ def cmd_run(a):
     return finish_run(a, st, status, 0 if not errs else 1)
 
 
+ROOM_DIR = os.path.join('command', 'union', 'room_out')
+
+
+def room_files(ledger):
+    d = os.path.join(ledger, ROOM_DIR)
+    try:
+        return sorted(f for f in os.listdir(d) if f.endswith('.md') and not f.startswith('.'))
+    except OSError:
+        return []
+
+
+def cmd_room_idle(a):
+    return 1 if room_files(a.ledger) else 0
+
+
+def room_msg(txt):
+    lines = (txt or '').strip().splitlines()
+    if lines and lines[0].startswith('#'):
+        head = lines[0].lstrip('#').strip()
+        lines[0] = head if head.startswith('답') else '답 · ' + head
+    t = '\n'.join(lines)
+    for p in SECRET_PATS:
+        t = re.sub(p, '[가림]', t)
+    return t
+
+
+def cmd_room(a):
+    st = load_state(a.state)
+    status = {'at': now().isoformat(timespec='minutes'), 'job': 'union-room-out'}
+    files = room_files(a.ledger)
+    if not st.get('chat_id'):
+        status['result'] = '중계 방 번호 없음 — union-relay-find 먼저'
+        files = []
+    sent, errs = [], []
+    sdir = os.path.join(a.ledger, ROOM_DIR, 'sent')
+    for f in files:
+        src = os.path.join(a.ledger, ROOM_DIR, f)
+        try:
+            txt = room_msg(open(src, encoding='utf-8').read())
+        except OSError as e:
+            errs.append(f'{f}: {e}'); continue
+        parts = [txt[i:i + MAX_MSG] for i in range(0, len(txt), MAX_MSG)] or ['(빈 답)']
+        ok = True
+        for part in parts:
+            r = send(st['chat_id'], part, st)
+            if not r.get('ok'):
+                ok = False
+                errs.append(f'{f}: ' + mask(r.get('description', '')))
+                break
+        if ok:
+            os.makedirs(sdir, exist_ok=True)
+            os.replace(src, os.path.join(sdir, f))
+            sent.append(f)
+    save_state(a.state, st)
+    status.update({'sent': sent, 'left': len(files) - len(sent), 'errs': errs[:5]})
+    status.setdefault('result', 'ok' if not errs else '보내기 실패')
+    if a.out:
+        os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
+        json.dump(status, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print(json.dumps(status, ensure_ascii=False))
+    return 0 if not errs else 1
+
+
 def finish_run(a, st, status, code):
     if a.out:
         os.makedirs(os.path.dirname(a.out) or '.', exist_ok=True)
@@ -579,12 +647,15 @@ def finish_run(a, st, status, code):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['find', 'idle', 'run'])
+    ap.add_argument('cmd', choices=['find', 'idle', 'run', 'room', 'room-idle'])
     ap.add_argument('--nd')
-    ap.add_argument('--state', required=True)
+    ap.add_argument('--state')
+    ap.add_argument('--ledger', default='.')
     ap.add_argument('--out')
     a = ap.parse_args()
-    return {'find': cmd_find, 'idle': cmd_idle, 'run': cmd_run}[a.cmd](a)
+    if a.cmd != 'room-idle' and not a.state:
+        ap.error('--state 필요')
+    return {'find': cmd_find, 'idle': cmd_idle, 'run': cmd_run, 'room': cmd_room, 'room-idle': cmd_room_idle}[a.cmd](a)
 
 
 if __name__ == '__main__':
