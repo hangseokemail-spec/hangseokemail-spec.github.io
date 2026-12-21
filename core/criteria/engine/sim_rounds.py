@@ -158,11 +158,24 @@ def main():
         w = s['v2']['모델 몫']['규칙']
         assert abs(w['SMH'] - 0.4) < 1e-6 and abs(w['QQQ'] - 0.4) < 1e-6 and abs(sum(w.values()) - 1) < 1e-3, w
 
-    for n, f in (('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
+    def path_changed():
+        # 지난 회차가 알린 판과 오늘 다시 돌린 판이 다르면(과거 자료 수정) 확인 중
+        b, out, nd = fresh('path', start)
+        make_px(b + '/px', '2026-12-23')
+        run(b + '/px', '2026-12-24T06:55', out, nd)
+        s = json.load(open(out))
+        s['v2']['판']['held'] = ['XLE', 'XLP', 'USMV']
+        json.dump(s, open(out, 'w'), ensure_ascii=False)
+        make_px(b + '/px', '2026-12-24')
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 1 and '확인 중' in sh[0] and '지난 회차가 알린 판' in sh[0], sh
+
+    for n, f in (('지난 판과 어긋남 → 확인 중', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
                  ('축 다시 전부로 — 주문 문구·몫 합 1', big_move)):
         check(n, f)
-    print(f'{6 - bad}/6 통과')
+    print(f'{7 - bad}/7 통과')
     return 1 if bad else 0
 
 

@@ -623,6 +623,15 @@ def main():
             except Exception:  # noqa: BLE001
                 cross = {}
             good, oks, bad = V.verify(cur_doc['portfolio_v2'], s['v2'], now.astimezone(dt.timezone.utc), closed, a.px, cross)
+            try:
+                pv = json.load(open(a.out, encoding='utf-8')).get('v2') or {}
+            except Exception:  # noqa: BLE001
+                pv = {}
+            if pv.get('판') and pv.get('asof') != s['asof'] and pv['판'] != s['v2']['판 앞']:
+                good = False
+                bad.append(f"지난 회차가 알린 판({pv['판']})과 오늘 다시 돌린 판({s['v2']['판 앞']})이 다름 — 과거 종가·배당 자료가 바뀐 듯, 사람 확인 필요")
+            elif pv.get('판'):
+                oks.append('지난 회차 판과 이어짐')
             s['v2']['확인'] = {'통과': good, '확인': oks, '막음': bad}
             if not good:
                 hold = {'날': exp.isoformat() if (last is None or last < exp) else s['asof'], '까닭': bad}

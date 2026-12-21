@@ -326,6 +326,10 @@ def state(cfg, asof=None, px=PX, closed=()):
         '틀릴 조건': {**trip, '모델 고점 대비 %': round(dd * 100, 1), '모델 12개월 %': round(m12 * 100, 1), 'SPY 12개월 %': round(spy12 * 100, 1), '1년 권고 수': n1y},
         '주문': orders,
         '_sig': {'held': m.held, 'ax': {t: m.W.get(t) for t in m.axis}, 'tgt': {t: round(w, 4) for t, w in m.tgt.items()}},
+        # 판 앞 = 오늘 판정 전 모델 판(점검일이면 지난 점검 뒤 판) — 지난 회차가 알린 '판'과 같아야 함(과거 자료가 바뀌면 길이 달라짐)
+        '판 앞': {'held': list(L['held_prev']) if (week_last and L) else list(m.held),
+                 'ax': {t: (L['ax_prev'] if (week_last and L) else m.W).get(t) for t in m.axis}},
+        '판': {'held': list(m.held), 'ax': {t: m.W.get(t) for t in m.axis}},
     }
 
 
