@@ -1,13 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T14:34:53+09:00",
+ "updated": "2026-12-21T14:43:47+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-1446-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-20T14:42:33+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk8H8Ud3zmXZQKCH9fz"
-  },
   "core/signal/hq/inbox/20261220-1451-gemchat-결과.md": {
    "app": "hq",
    "status": "next-regular",
@@ -463,6 +457,12 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-21T14:34:53+09:00"
+  },
+  "core/b/inbox/20261221-1437-A한도-duet-share.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-21T14:43:47+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk9APwp3jgcZGZXgs2C"
   }
  }
 }
