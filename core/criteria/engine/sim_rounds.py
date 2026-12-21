@@ -51,6 +51,15 @@ def make_px(root, upto, skip=(), mult=None, drift=None, nodiv=False):
         json.dump(d, open(f, 'w'))
 
 
+def add_days(px, gaps):
+    # 마지막 종가를 그대로 이어 붙임(gaps = 앞 날과의 날 수)
+    for t in NAMES:
+        f = os.path.join(px, f'{t}.json'); x = json.load(open(f))
+        for g in gaps:
+            x['dd'].append(g); x['c'].append(x['c'][-1])
+        json.dump(x, open(f, 'w'))
+
+
 def run(px, now, out, nd):
     r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', now, '--px', px, '--out', out, '--notify-dir', nd],
                        capture_output=True, text=True)
@@ -182,6 +191,44 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2026-12-26T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr[-400:]
+        s = json.load(open(out))
+        assert s.get('맞춤 대기') and not s.get('확인 중'), s.get('맞춤 대기')
+        # 사람이 푼 뒤 다음 점검일(12/31, 1/1 휴장) — 규칙 변화가 없어도 [유지]가 아니라 맞춤표
+        add_days(b + '/px', [4, 1, 1, 1])   # 12/28·29·30·31
+        for t in NAMES:   # 12/24 무렵 배당락 어림인 자산(VNQ 등)도 자료에 들어온 것으로
+            if t not in DIV_1222 and P.div_overdue(t, dt.date(2026, 12, 31))[0]:
+                f = os.path.join(b + '/px', f'{t}.json'); x = json.load(open(f))
+                x.setdefault('dv', []).append([20261224, round(x['c'][-1] * 0.004, 4)]); json.dump(x, open(f, 'w'))
+        run(b + '/px', '2026-12-30T07:00', out, nd)
+        assert len(sheets(nd)) == 1 and json.load(open(out)).get('맞춤 대기'), '점검일 전엔 들고만 감'
+        run(b + '/px', '2027-01-01T07:00', out, nd)
+        sh = sheets(nd); s = json.load(open(out))
+        # 12/25 전환표가 막혔으므로 이번이 전환표(맞춤 몫 표 포함) — 어느 쪽이든 [유지]는 안 됨
+        assert len(sh) == 2 and ('[맞춤]' in sh[-1] or '[전환]' in sh[-1]) and '맞출 몫' in sh[-1] and '[유지]' not in sh[-1], sh[-1]
+        assert not s.get('맞춤 대기') and s['v2'].get('맞춤') and s['기준 판']['asof'] == '2026-12-31', s.get('기준 판')
+        assert '점검일 판' not in s['v2'], '공개 파일에 옛 판 싣지 않음'
+
+    def accept_after_transition():
+        # 전환표를 보낸 뒤 판이 어긋나 사람이 풀면, 다음 점검일은 변화가 없어도 [맞춤] 표
+        b, out, nd = fresh('accept2', start)
+        make_px(b + '/px', '2026-12-24')
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        s = json.load(open(out)); s['기준 판']['판']['held'] = ['XLE', 'XLP', 'USMV']; json.dump(s, open(out, 'w'), ensure_ascii=False)
+        add_days(b + '/px', [4, 1, 1, 1])
+        for t in NAMES:
+            if t not in DIV_1222 and P.div_overdue(t, dt.date(2026, 12, 31))[0]:
+                f = os.path.join(b + '/px', f'{t}.json'); x = json.load(open(f))
+                x.setdefault('dv', []).append([20261224, round(x['c'][-1] * 0.004, 4)]); json.dump(x, open(f, 'w'))
+        run(b + '/px', '2027-01-01T07:00', out, nd)
+        assert json.load(open(out)).get('확인 중') and '확인 중' in sheets(nd)[-1]
+        r = subprocess.run([sys.executable, os.path.join(HERE, 'judge.py'), '--now', '2027-01-01T09:00', '--px', b + '/px', '--out', out, '--accept-board'],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr[-400:]
+        add_days(b + '/px', [4, 1, 1, 1, 1])   # 1/5~1/8
+        run(b + '/px', '2027-01-09T07:00', out, nd)
+        sh = sheets(nd)[-1]; s = json.load(open(out))
+        assert '[맞춤]' in sh and '맞출 몫' in sh and '[유지]' not in sh and '[전환] 기준판 v1' not in sh, sh
+        assert not s.get('맞춤 대기') and s['v2'].get('맞춤'), s
 
     def missed_check():
         # 12/24 점검일 자료가 12/28까지 안 오다 한꺼번에 들어오면 → 지나간 점검일 확인 중
@@ -190,11 +237,16 @@ def main():
         run(b + '/px', '2026-12-24T06:55', out, nd)
         make_px(b + '/px', '2026-12-24')
         d = json.load(open(b + '/px/SPY.json'))
-        for t in NAMES:   # 12/28 값 덧붙임
-            f = os.path.join(b + '/px', f'{t}.json'); x = json.load(open(f)); x['dd'].append(4); x['c'].append(x['c'][-1]); json.dump(x, open(f, 'w'))
+        add_days(b + '/px', [4])   # 12/28
         run(b + '/px', '2026-12-29T07:00', out, nd)
         sh = sheets(nd)
         assert sh and '확인 중' in sh[-1] and '보내지 못한 채 지나감' in sh[-1] and '[바꿈]' not in sh[-1], sh
+        # 다음 점검일(12/31)이 와도 저절로 안 풀림
+        add_days(b + '/px', [1, 1, 1])   # 12/29·30·31
+        run(b + '/px', '2027-01-01T07:00', out, nd)
+        s = json.load(open(out))
+        assert s.get('확인 중') and '[바꿈]' not in sheets(nd)[-1] and '[유지]' not in sheets(nd)[-1], sheets(nd)[-1]
+        assert '점검일 판' not in s['v2']
 
     def ledger_tables():
         # 전환 주 계좌 표 = 맞춤, 원화 현금 있는 가짜 계좌 = 표 못 만듦
@@ -218,6 +270,38 @@ def main():
         assert '맞춤' in o['뜻'] and '참고만' not in o['뜻'], o['뜻']
         assert 'rows' in t['x1'] and t['x1']['평가액(달러)'] > 1000 and any(r['지금 수량'] == 10.5 for r in t['x1']['rows'])
         assert '표 못 만듦' in t['x2'] and 'rows' not in t['x2'], t['x2']
+        # 잔고 캡처만 새로 와도 표를 다시 만듦, 그대로면 안 건드림
+        h = json.load(open(b + '/wealth/db/holdings.json')); h['accounts']['x1']['holdings'][0]['qty'] = 12
+        json.dump(h, open(b + '/wealth/db/holdings.json', 'w'))
+        args = [sys.executable, os.path.join(HERE, 'ledger_orders.py'), '--ledger', b, '--hub', hub, '--state', '/tmp/simv2/normal/state.json']
+        r = subprocess.run(args, capture_output=True, text=True); assert r.returncode == 0, r.stderr[-400:]
+        o = json.load(open(b + '/wealth/db/criteria_orders/2026-12-24.json'))
+        assert any(x['지금 수량'] == 12 for x in {x['account']: x for x in o['표']}['x1']['rows']), '새 잔고 반영'
+        r = subprocess.run(args, capture_output=True, text=True)
+        assert '그대로' in r.stdout, r.stdout
+
+    def hold_after_send():
+        # 주문표를 보낸 뒤 확인이 막혔다 풀리면 → '확인 중' 한 장, '확인 끝' 한 줄, 주문표 다시 안 보냄
+        b, out, nd = fresh('holdsend', start)
+        make_px(b + '/px', '2026-12-24')
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        make_px(b + '/px', '2026-12-24', skip={('XLV', '2026-12-24')})
+        run(b + '/px', '2026-12-25T07:40', out, nd)
+        make_px(b + '/px', '2026-12-24')
+        run(b + '/px', '2026-12-25T08:20', out, nd)
+        sh = sheets(nd); s = json.load(open(out))
+        assert len(sh) == 3 and '[전환]' in sh[0] and '확인 중' in sh[1] and '확인 끝' in sh[2] and '[유지]' not in sh[2], sh
+        assert s['기준 판']['asof'] == '2026-12-24' and s['v2'].get('맞춤') and not s.get('확인 중'), s.get('기준 판')
+        run(b + '/px', '2026-12-25T09:00', out, nd)
+        assert len(sheets(nd)) == 3
+
+    def early_jump():
+        # 점검일 앞 주중(12/22)에 하루 50% 튄 값 → 12/25 아침 확인 중
+        b, out, nd = fresh('earlyjump', start)
+        make_px(b + '/px', '2026-12-24', mult={('USO', '2026-12-22'): 1.5})
+        run(b + '/px', '2026-12-25T06:55', out, nd)
+        sh = sheets(nd)
+        assert len(sh) == 1 and '확인 중' in sh[0] and '지난 점검일 뒤' in sh[0] and 'USO' in sh[0], sh
 
     def second_run_same_day():
         b, out, nd = fresh('second', start)
@@ -234,12 +318,12 @@ def main():
         sh = sheets(nd)
         assert len(sh) == 1 and '배당 반영 확인 중' in sh[0] and '[전환]' not in sh[0], sh
 
-    for n, f in (('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중', missed_check), ('같은 날 두 번째 회차', second_run_same_day),
-                 ('기준 판과 어긋남 → 확인 중, 저절로 안 풀림', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
+    for n, f in (('경계 자산 배당 자료 없음 → 확인 중', div_missing), ('지난 점검일 못 보냄 → 확인 중, 다음 점검일에도 안 풀림', missed_check), ('같은 날 두 번째 회차', second_run_same_day), ('보낸 뒤 막혔다 풀림 → 확인 끝 한 줄', hold_after_send), ('점검일 앞 주중 튐 → 확인 중', early_jump), ('전환 뒤 사람 확인으로 푼 다음 점검일 맞춤표', accept_after_transition),
+                 ('기준 판과 어긋남 → 확인 중 → 사람 확인 뒤 다음 점검일 맞춤표', path_changed), ('정상 — 주중 조용, 12/25 아침 전환표 한 장', normal), ('자료 늦음 → 확인 중 → 들어오면 주문표', late),
                  ('한 자산 종가 빠짐 → 확인 중', missing_one), ('하루 50% 튐 → 확인 중', jump), ('장중·조기 마감 직후는 확정 전', intraday),
-                 ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음', ledger_tables)):
+                 ('축 다시 전부로 — 주문 문구·몫 합 1', big_move), ('계좌 표 — 전환 맞춤·원화 막음·새 잔고면 다시', ledger_tables)):
         check(n, f)
-    print(f'{11 - bad}/11 통과')
+    print(f'{14 - bad}/14 통과')
     return 1 if bad else 0
 
 

@@ -17091,6 +17091,15 @@
    "after": [
     "criteria-judge:changed"
    ],
+   "watch": [
+    {
+     "repo": "seoks-ledger",
+     "paths": [
+      "wealth/db/holdings.json",
+      "wealth/db/accounts.json"
+     ]
+    }
+   ],
    "cmd": [
     "python3 \"$RUNNER_HUB/core/criteria/engine/ledger_orders.py\" --ledger . --hub \"$RUNNER_HUB\""
    ],

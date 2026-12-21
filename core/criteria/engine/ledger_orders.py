@@ -14,6 +14,7 @@
 import argparse
 import datetime as dt
 import glob
+import hashlib
 import json
 import math
 import os
@@ -36,9 +37,16 @@ def main():
     od = a.out or os.path.join(db, 'criteria_orders')
     os.makedirs(od, exist_ok=True)
     path = os.path.join(od, f"{st['asof']}.json")
-    if os.path.exists(path) and json.load(open(path, encoding='utf-8')).get('sig') == st.get('sig'):
-        print('같은 판 — 그대로')
-        return 0
+    # 지문 = 판정(sig·맞춤) + 보유·계좌 파일 — 잔고 캡처만 새로 와도 표를 다시 만든다(네온 12/22 ①)
+    h = hashlib.sha256(json.dumps([st.get('sig'), (st.get('v2') or {}).get('맞춤')], ensure_ascii=False).encode())
+    for f in ('holdings.json', 'accounts.json'):
+        h.update(open(os.path.join(db, f), 'rb').read())
+    fp = h.hexdigest()[:16]
+    if os.path.exists(path):
+        old = json.load(open(path, encoding='utf-8'))
+        if old.get('fp') == fp:
+            print('같은 판·같은 보유 — 그대로')
+            return 0
     # 직전 덜기 수량(자산·계좌별)
     last_trim = {}
     for f in sorted(glob.glob(os.path.join(od, '*.json'))):
@@ -48,7 +56,7 @@ def main():
             if r.get('kind') == '덜기' and r.get('qty'):
                 last_trim[(r['account'], r['ticker'])] = r['qty']
     if st.get('v') == 2:
-        return v2_table(st, hold, rule, path, a.hub)
+        return v2_table(st, hold, rule, path, a.hub, fp)
     rows = []
     for o in st.get('주문', []):
         tk = o['asset']
@@ -71,7 +79,7 @@ def main():
                 rows.append({'kind': '다시 들기', 'account': aid, 'ticker': tk, 'act': o['act'], 'size': o['size'],
                              'qty': math.floor(base * o['size']) if base else None, 'note': None if base else '직전 덜기 기록 없음 — 수량은 석스님 판단',
                              'when': f"{st.get('체결일')} 종가"})
-    out = {'asof': st['asof'], 'sig': st.get('sig'), 'criteria': st.get('criteria'), 'from': 'core/criteria/state.json', 'rows': rows,
+    out = {'asof': st['asof'], 'sig': st.get('sig'), 'fp': fp, 'criteria': st.get('criteria'), 'from': 'core/criteria/state.json', 'rows': rows,
            '미룸': [f"{x['asset']} {x['act']} — {x['why']}" for x in st.get('미룸', [])]}
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f"계좌별 주문 {len(rows)}줄 → {os.path.relpath(path, a.ledger)}")
@@ -79,7 +87,7 @@ def main():
 
 
 
-def v2_table(st, hold, rule, path, hub):
+def v2_table(st, hold, rule, path, hub, fp=None):
     """포트 v2(12/21~): 점검일마다 원칙 적용 계좌의 '규칙 몫 대 지금 몫' 표. 몫 = 계좌 평가액(수량 × 허브 마지막 종가, 달러) 기준.
     값은 판정일 종가·달러만. 달러 아닌 보유·현금이나 종가 모르는 종목이 있으면 그 계좌 표를 만들지 않음(틀린 수량보다 빈칸).
     목표 수량은 내림, 지금 수량은 소수점 그대로. 규칙 밖 종목은 목표 0으로 적되 '석스님 판단' 표시."""
@@ -151,7 +159,7 @@ def v2_table(st, hold, rule, path, hub):
         mean = '이 점검일은 맞추는 주(권고 또는 v1→v2 전환) — 이 표대로 한 번에 맞춤(A안, 규칙 밖 종목은 석스님 판단)'
     else:
         mean = '권고 없는 주 — 참고만, 손대지 않음'
-    out = {'asof': st['asof'], 'sig': st.get('sig'), 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
+    out = {'asof': st['asof'], 'sig': st.get('sig'), 'fp': fp, 'criteria': st.get('criteria'), 'v': 2, 'from': 'core/criteria/state.json',
            '체결일': st.get('체결일'), '주문(공개 판정)': [f"{o['kind']} {o['asset']} {o['act']}" for o in st.get('주문', [])],
            '표': tables, '뜻': mean}
     json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

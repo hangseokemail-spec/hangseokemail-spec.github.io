@@ -406,9 +406,11 @@ def px_last(px=PX):
     return max(m) if m else None
 
 
-def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
+def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005, since=None):
     """주문표를 내보내도 되나 → (통과, 확인 목록, 막은 까닭 목록). 모르면 막는다.
-    cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함."""
+    cross: {티커: {'d': 'YYYY-MM-DD', 'c': 종가}} 다른 원천(토스 일봉) — 같은 날짜가 있으면 0.5% 안이어야 함.
+    since: 지난 기준 판 날짜 — 그 뒤 판정일까지 날마다 하루 20% 튐을 봄(없으면 판정일 하루만).
+    판정일 아닌 날의 튐은 다른 원천이 없으니, 실제 움직임이면 core/criteria/jump_ok.json에 {티커: 그날}로 적어 풂."""
     bad, ok = [], []
     asof = dt.date.fromisoformat(s_v2['asof'])
     exp = last_confirmed_day(now_utc, closed)
@@ -420,7 +422,12 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
     if asof > exp:
         bad.append(f"{asof} 종가가 아직 확정 전(미국 동부 16:15 전)")
     names = sorted(set(cfg['rotation']['universe'] + cfg['core']['assets'] + ['BIL', 'SPY']))
-    miss, jumps, diff, same = [], [], [], 0
+    miss, jumps, diff, same, early = [], [], [], 0, []
+    try:
+        jok = json.load(open(os.path.join(HUB, 'core', 'criteria', 'jump_ok.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        jok = {}
+    since = dt.date.fromisoformat(since) if isinstance(since, str) else since
     for t in names:
         m, _ = load(t, px)
         if not m or asof not in m or not m[asof]:
@@ -431,6 +438,12 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
             p0 = m[max(prev)]
             if p0 and abs(m[asof] / p0 - 1) > jump:
                 jumps.append(f"{t} {p0}→{m[asof]}")
+        if since:   # 지난 기준 판 뒤 주중 날들(판정일 앞)
+            ds = sorted(d for d in m if since - dt.timedelta(days=10) <= d < asof)
+            for i in range(1, len(ds)):
+                d0, d1 = ds[i - 1], ds[i]
+                if d1 > since and m[d0] and m[d1] and abs(m[d1] / m[d0] - 1) > jump and jok.get(t) != d1.isoformat():
+                    early.append(f"{t} {d1} {m[d0]}→{m[d1]}")
         x = (cross or {}).get(t)
         agreed = False
         if x and str(x.get('d')) == asof.isoformat():
@@ -456,6 +469,10 @@ def verify(cfg, s_v2, now_utc, closed, px=PX, cross=None, jump=0.20, tol=0.005):
         ok.append(f"자산 {len(names)}개 모두 {asof} 종가 있음")
     if jumps:
         bad.append('하루 20% 넘게 움직인 값(자료 오류 의심): ' + ' · '.join(jumps[:5]))
+    if early:
+        bad.append('지난 점검일 뒤 하루 20% 넘게 움직인 날(자료 오류 의심 — 실제면 core/criteria/jump_ok.json에 {티커: 그날}): ' + ' · '.join(early[:5]))
+    elif since:
+        ok.append(f"{since} 뒤 날마다 하루 20% 튐 없음")
     if diff:
         bad.append('다른 원천과 0.5% 넘게 다름: ' + ' · '.join(diff[:5]))
     ok.append(f"다른 원천(토스) 같은 날 대조 {same}개 일치" if same else '다른 원천 대조 자료 없음(허브 종가만)')
