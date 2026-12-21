@@ -1,0 +1,105 @@
+{
+ "seat": "근거",
+ "note": "원문은 메시지로 받아 요지만 옮김(원문 저장 아님). 줄 번호는 네온이 적은 것으로 어긋난 곳이 많음 — 확인한 줄은 neon-확인.md. 허브 84f3e14 기준",
+ "points": [
+  {
+   "where": "core/criteria/engine/judge.py:632-646,661-688",
+   "claim": "'확인 중(지난 판과 어긋남)'이 같은 날 다음 회차에 저절로 풀려 미검증 주문표가 나감",
+   "fix": "확정판·확정일을 따로 보존, 사람이 승인할 때까지 막음",
+   "severity": "상",
+   "confidence": 98
+  },
+  {
+   "where": "core/criteria/engine/judge.py:622-640,677",
+   "claim": "주중 회차가 v2.판을 대조 없이 덮어써 점검일의 어긋남 감지가 무력화",
+   "fix": "기준을 마지막 주문표의 확정판으로 고정, 주중에도 어긋나면 경고",
+   "severity": "상",
+   "confidence": 97
+  },
+  {
+   "where": "core/criteria/engine/port_v2.py:369-405",
+   "claim": "장중 값이 마감 갱신 실패 뒤 확정 종가로 통과, 다른 원천 대조 0개여도 통과",
+   "fix": "파일 갱신 시각 확인, 점검일에 대조 0개면 확인 중",
+   "severity": "상",
+   "confidence": 95
+  },
+  {
+   "where": "core/criteria/engine/port_v2.py:381-405",
+   "claim": "final.md 4절의 배당락 반영 확인이 없음(가격 급변만 봄)",
+   "fix": "배당 포함 수익률 급변·배당률 이상·누락을 확인, 최근 5거래일",
+   "severity": "상",
+   "confidence": 90
+  },
+  {
+   "where": "core/criteria/engine/ledger_orders.py:89-114",
+   "claim": "현금 통화를 가리지 않고 달러로 더함, 판정일이 아닌 최신 종가, 없는 종가를 0으로, 소수점 수량을 버림",
+   "fix": "판정일 종가, 통화별 환산 또는 막음, 없는 종가는 경고, int 절사 제거",
+   "severity": "상",
+   "confidence": 95
+  },
+  {
+   "where": "core/criteria/engine/judge.py:666-674",
+   "claim": "첫 전환 주에 규칙 변화가 없으면 전환표와 계좌 표가 반대 말을 함, 유지 주에도 차이 수량표를 만듦",
+   "fix": "state.json에 전환 표시, 유지 주는 실행 아님으로 표시",
+   "severity": "상",
+   "confidence": 95
+  },
+  {
+   "where": "core/criteria/engine/judge.py:320,609",
+   "claim": "휴장일 목록이 빠지거나 못 읽으면 점검일·체결일이 어긋남",
+   "fix": "연도 포함 여부 확인, 실패하면 확인 중",
+   "severity": "상",
+   "confidence": 92
+  },
+  {
+   "where": "core/criteria/engine/port_v2.py:260-261,316-322",
+   "claim": "BIL 빈자리에 새 자산이 들어올 때 [바꿈] 줄이 빠짐",
+   "fix": "들기·from BIL 분기 추가",
+   "severity": "중",
+   "confidence": 99
+  },
+  {
+   "where": "core/criteria/engine/port_v2.py:338,354-361",
+   "claim": "겨울 06:05 회차는 늘 전날 종가라 06:55 한 번에만 기댐",
+   "fix": "조기 마감 달력 또는 06:20으로 옮김",
+   "severity": "중",
+   "confidence": 99
+  },
+  {
+   "where": "core/criteria/engine/port_v2.py:389-400",
+   "claim": "20% 넘는 실제 변동은 다른 원천과 맞아도 풀 방법이 없음",
+   "fix": "0.5% 안으로 맞으면 경고로 통과 또는 1회 승인 파일",
+   "severity": "중",
+   "confidence": 92
+  },
+  {
+   "where": "core/criteria/engine/judge.py:612-622,636,667",
+   "claim": "보낸 점검일의 판이 정정되면 반대 주문표가 또 감. 지연이 다음 거래일 마감을 넘기면 점검이 사라짐",
+   "fix": "재판정 확인 중으로 막음, 마지막으로 알린 점검일을 기록해 경보 유지",
+   "severity": "중",
+   "confidence": 93
+  },
+  {
+   "where": "core/criteria/engine/judge.py:322-534,624-631",
+   "claim": "옛 v1 계산·SPY 누락·숫자 아닌 대조 값이 예외를 내면 확인 중 글도 안 나감",
+   "fix": "v2 먼저, v1 격리, 변환 안전 처리, 예외에도 hold_sheet",
+   "severity": "중",
+   "confidence": 94
+  },
+  {
+   "where": "core/criteria/engine/port_v2.py:210-216,44",
+   "claim": "12개월 통계 창이 251거래일, 같은 날 배당 처리가 원본과 다름",
+   "fix": "기준 인덱스 통일, 배당 중복 점검",
+   "severity": "하",
+   "confidence": 96
+  },
+  {
+   "where": "core/criteria/engine/sim_rounds.py:1-183",
+   "claim": "연속 실행·주중 정정·대조 불량·BIL 복귀·연휴 전환과 유지·점검 지연·v2_table 시험이 없음",
+   "fix": "그 장면들을 시험에 추가",
+   "severity": "중",
+   "confidence": 97
+  }
+ ],
+ "verdict": "fix"
+}
