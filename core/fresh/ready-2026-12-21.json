@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-21",
+ "us_date": "2026-12-18",
+ "us_close_kst": "06:00",
+ "edition": false,
+ "made": "2026-12-21 12:27 KST",
+ "items": [
+  {
+   "id": "grok_main",
+   "app": "그록 X 본판(core/grok/inbox, 04:30까지)",
+   "need_by": "04:50",
+   "status": "ok",
+   "detail": "받음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "brief 아침 소화"
+  },
+  {
+   "id": "grok_x",
+   "app": "그록 X 반응(브리프 시장 반응 후보)",
+   "need_by": "06:45",
+   "status": "bad",
+   "detail": "[그록X] 20261221 없음 (06:40까지)",
+   "at": null,
+   "retry": "grok-x-pull",
+   "sev": "low",
+   "used_by": "brief"
+  },
+  {
+   "id": "research",
+   "app": "하루 1장 글로벌 리서치(research.seoks.app)",
+   "need_by": "06:30",
+   "status": "ok",
+   "detail": "오늘 장 있음",
+   "at": null,
+   "retry": null,
+   "sev": "mid",
+   "used_by": "research 화면"
+  }
+ ],
+ "runs": [
+  {
+   "at": "12:27",
+   "mode": "ready",
+   "summary": "bad 1 · ok 2"
+  }
+ ],
+ "retried": [],
+ "summary": "bad 1 · ok 2"
+}
