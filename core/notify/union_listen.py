@@ -145,6 +145,52 @@ async def fetch(a, st, chat_id, limit=40):
         await client.disconnect()
 
 
+# 12/21 석스님 "두 방 다 받아" — 「연합 작전 중계」에 더해 아래 방의 석스님 글도 같은 창구로. 답은 글이 온 방으로(답 파일 첫 줄 '방: <열쇠>').
+EXTRA_ROOMS = {'hq': ('석스 전략실', '전략실방')}   # 열쇠: (방 제목, 지시서 이름표)
+
+
+async def find_chat(a, title):
+    sys.path.insert(0, os.path.join(a.nd, 'tools'))
+    import tg_common
+    tg_common.SESSION_PATH = os.path.join(a.nd, 'config', 'tg_session.enc')
+    from telethon import TelegramClient, utils
+    from telethon.sessions import StringSession
+    api_id, api_hash = tg_common.api_credentials()
+    client = TelegramClient(StringSession(tg_common.load_session()), api_id, api_hash)
+    await client.connect()
+    try:
+        best = None
+        async for d in client.iter_dialogs(limit=400):
+            n = (d.name or '').strip()
+            if n == title:
+                return str(utils.get_peer_id(d.entity)), n
+            if best is None and title.replace(' ', '') in n.replace(' ', ''):
+                best = (str(utils.get_peer_id(d.entity)), n)
+        return best or (None, None)
+    finally:
+        await client.disconnect()
+
+
+def extra_new(a, st):
+    """덧붙인 방마다 (열쇠, 방 상태, 방 번호, 새 글). 방을 못 찾으면 그 방은 건너뜀(상태에 남김)."""
+    import asyncio
+    out = []
+    for key, (title, _) in EXTRA_ROOMS.items():
+        rst = st.setdefault('rooms', {}).setdefault(key, {})
+        try:
+            if not rst.get('chat_id'):
+                cid, name = asyncio.run(find_chat(a, title))
+                if not cid:
+                    rst['err'] = f'방 「{title}」을 석스님 대화 목록에서 못 찾음'
+                    continue
+                rst.update({'chat_id': cid, 'title': name})
+            out.append((key, rst, rst['chat_id'], asyncio.run(fetch(a, rst, rst['chat_id']))))
+            rst.pop('err', None)
+        except Exception as e:  # noqa: BLE001
+            rst['err'] = relay().mask(str(e))[:160]
+    return out
+
+
 def get_new(a, st):
     import asyncio
     rs = load(os.path.join(a.state, 'union_relay.json'))
@@ -243,23 +289,24 @@ def do_picks(a, chat_id, picks):
 
 
 # ── 지시서·깨우기 ──────────────────────────────────────────────────────
-def letter(m, chat_title):
+def letter(m, chat_title, tag='연합방', room='union'):
     op, to, body = address(m['text'])
     body = scrub(body) or '(글 없음)'
     if m['media']:
         body += '\n[사진·파일이 함께 있음 — 텔레그램 방에서 확인]'
     at = dt.datetime.fromisoformat(m['date'])
     row = [at.strftime('%Y-%m-%d %H:%M'), op, '석스님', ', '.join(to), '지시', body.replace('\n', ' / ')[:1500], f'텔레그램 #{m["id"]}']
-    name = f'{at:%Y%m%d-%H%M}-telegram-연합방-{m["id"]}.md'
+    name = f'{at:%Y%m%d-%H%M}-telegram-{tag}-{m["id"]}.md'
     txt = f"""출처: 텔레그램 {chat_title} #{m['id']}
 # 석스님 텔레그램 말 — 연합 모임 {op} ({at:%m/%d %H:%M})
 
 - 받는 곳: hq
 - 급함: 즉시
 - 보낸 이: 석스님 (텔레그램 「{chat_title}」 — 서버가 석스님 본인 계정 글로 확인함: 본인 세션의 보낸 글, 전달·봇 글 아님)
-- 보낸 곳: telegram-union
+- 보낸 곳: telegram-{room}
+- 답 방: {room} (답 파일 첫 줄에 `방: {room}` — 서버가 이 방으로 보냄)
 - 마감: 받는 즉시
-- 할 일: 허브 core/notify/TELEGRAM_HQ.md대로 처리한다 — 석스님 말에 답을 찾아(직접 또는 계정 B·금융 지휘실·GPT·제미나이에 나눠 맡겨) 텔레그램 답을 seoks-ledger command/union/room_out/<YYYYMMDD-HHMM>-{m['id']}.md 한 장으로 쓰면 서버가 이 방으로 보낸다. 그다음 처리 줄 + done/. (예전 연합 모임 대장 몫 — 받는이가 피클·뮤즈 같은 연합 멤버로 지정됐을 때만 아래처럼:) 연합 모임 기본 대장(A 듀엣)으로서 아래 석스님 말을 장부에 적고 받는이에게 바로 알린다. ① 「연합 모임 장부」 대화 탭에 아래 '장부 줄'을 맨 아래에 덧붙인다(append, 칸 지정 쓰기 금지). ② 받는이를 깨운다 — 안내서 8절 초인종 메일(석스님 지메일 본인→본인, 제목 `[모임:{op}] 새 글 [석스님→받는이]`, 본문은 장부 링크 한 줄). 받는이가 '전체'면 `[석스님→전체]` 한 통. 받는이에 B 듀엣이 있거나 전체면 seoks-ledger command/b-duet/inbox/에 같은 뜻 편지 한 장. ③ 말이 대장(A 듀엣)에게 일을 맡기거나 '전체'에 작전을 주면 안내서 4절대로 작전 탭 줄을 만들고 대화 탭에 멤버별 '지시'를 쓴다(길면 '공지: 받음, 시작'만 먼저). 결제·송금·공유 설정 변경·삭제·다른 사람에게 메일은 하지 않고 대화 탭에 '막힘'으로 석스님께 묻는다. ④ 이 지시서에 `- 처리:` 줄을 더해 seoks-ledger dispatch/hq/done/으로 git mv·푸시. 회신 편지는 쓰지 않는다(대화 탭 줄이 텔레그램으로 올라감).
+- 할 일: 허브 core/notify/TELEGRAM_HQ.md대로 처리한다 — 석스님 말에 답을 찾아(직접 또는 계정 B·금융 지휘실·GPT·제미나이에 나눠 맡겨) 텔레그램 답을 seoks-ledger command/union/room_out/<YYYYMMDD-HHMM>-{room}-{m['id']}.md 한 장(첫 줄 `방: {room}`)으로 쓰면 서버가 글이 온 방으로 보낸다. 그다음 처리 줄 + done/. (예전 연합 모임 대장 몫 — 받는이가 피클·뮤즈 같은 연합 멤버로 지정됐을 때만 아래처럼:) 연합 모임 기본 대장(A 듀엣)으로서 아래 석스님 말을 장부에 적고 받는이에게 바로 알린다. ① 「연합 모임 장부」 대화 탭에 아래 '장부 줄'을 맨 아래에 덧붙인다(append, 칸 지정 쓰기 금지). ② 받는이를 깨운다 — 안내서 8절 초인종 메일(석스님 지메일 본인→본인, 제목 `[모임:{op}] 새 글 [석스님→받는이]`, 본문은 장부 링크 한 줄). 받는이가 '전체'면 `[석스님→전체]` 한 통. 받는이에 B 듀엣이 있거나 전체면 seoks-ledger command/b-duet/inbox/에 같은 뜻 편지 한 장. ③ 말이 대장(A 듀엣)에게 일을 맡기거나 '전체'에 작전을 주면 안내서 4절대로 작전 탭 줄을 만들고 대화 탭에 멤버별 '지시'를 쓴다(길면 '공지: 받음, 시작'만 먼저). 결제·송금·공유 설정 변경·삭제·다른 사람에게 메일은 하지 않고 대화 탭에 '막힘'으로 석스님께 묻는다. ④ 이 지시서에 `- 처리:` 줄을 더해 seoks-ledger dispatch/hq/done/으로 git mv·푸시. 회신 편지는 쓰지 않는다(대화 탭 줄이 텔레그램으로 올라감).
 - 근거·링크: 장부 {SHEET_URL} · 안내서 {GUIDE_URL}
 
 ## 석스님 말 (원문, 키 꼴은 가림)
@@ -411,7 +458,7 @@ def try_fire(a, st, new_rels, metas):
     return 'failed'
 
 
-def ack(chat_id, ms, how):
+def ack(chat_id, ms, how, pre=''):
     R = relay()
     when = {'fired-tg': '통합 전략팀 창구를 깨웠어요 — 답을 찾아 이 방으로 보내 드릴게요.',
             'fired': '대장(A 듀엣)을 깨웠어요 — 장부 대화 탭에 적고 받는이에게 알립니다.',
@@ -420,7 +467,7 @@ def ack(chat_id, ms, how):
             'capped': f'오늘 깨우기 {MAX_FIRE_PER_DAY}번을 다 써서 정기 처리로 넘깁니다(장부 지시서에는 남김).'}.get(
         how, '대장 깨우기가 지금 안 돼 다시 해 볼게요(장부 지시서에는 남김).')
     to = sorted({x for m in ms for x in address(m['text'])[1]})
-    head = f'받음 · {now():%H:%M} · 석스님 말 {len(ms)}건 → {", ".join(to)}'
+    head = f'받음 · {pre}{now():%H:%M} · 석스님 말 {len(ms)}건 → {", ".join(to)}'
     r = R.send(chat_id, head + '\n' + when)
     return bool(r.get('ok'))
 
@@ -449,7 +496,19 @@ def cmd_idle(a):
     if not st.get('last_id'):
         return 1                      # 처음 한 번은 자리 잡기
     take, others = judge(msgs, st)
-    return 1 if (take or others or stale) else 0
+    if take or others or stale:
+        return 1
+    xs = extra_new(a, st)
+    if any(r.get('chat_id') for r in (st.get('rooms') or {}).values()):
+        save(os.path.join(a.state, 'union_listen.json'), st)   # 찾은 방 번호는 남겨 다음엔 대화 목록을 다시 안 훑음
+    for key, rst, cid, xmsgs in xs:
+        if not rst.get('last_id') or judge(xmsgs, rst)[0]:
+            return 1
+    for key in EXTRA_ROOMS:
+        r = (st.get('rooms') or {}).get(key) or {}
+        if not r.get('chat_id') and not r.get('err'):
+            return 1
+    return 0
 
 
 def cmd_run(a):
@@ -485,23 +544,50 @@ def cmd_run(a):
         take = [m for m in take if id(m) not in pid]
     status['others_skipped'] = others
     st['others_total'] = st.get('others_total', 0) + others
+    groups = [('union', chat_id, title, '연합방', take)] if take else []
+    xr = {}
+    for key, rst, cid, xmsgs in extra_new(a, st):      # 덧붙인 방(석스 전략실 등)
+        if not rst.get('last_id'):
+            rst['started_at'] = status['at']
+            rst['last_id'] = max([m['id'] for m in xmsgs] or [0])
+            xr[key] = '자리 잡음'
+            continue
+        xt, _ = judge(xmsgs, rst)
+        if xmsgs:
+            rst['last_id'] = max(rst['last_id'], max(m['id'] for m in xmsgs))
+        xr[key] = len(xt)
+        if xt:
+            groups.append((key, cid, rst.get('title') or EXTRA_ROOMS[key][0], EXTRA_ROOMS[key][1], xt))
+    for key, rst in (st.get('rooms') or {}).items():
+        if rst.get('err'):
+            xr[key] = '오류: ' + rst['err']
+    if xr:
+        status['rooms'] = xr
     new_rels, metas = [], {}
-    if take:
+    if groups:
         os.makedirs(os.path.join(a.ledger, 'dispatch', 'hq'), exist_ok=True)
-        for m in take:
-            name, txt, meta = letter(m, title)
-            rel = f'dispatch/hq/{name}'
-            if os.path.exists(os.path.join(a.ledger, rel)) or os.path.exists(os.path.join(a.ledger, 'dispatch', 'hq', 'done', name)):
-                continue
-            open(os.path.join(a.ledger, rel), 'w', encoding='utf-8').write(txt)
-            new_rels.append(rel)
-            metas[rel] = meta
+        for key, cid, ttl, tag, ms in groups:
+            for m in ms:
+                name, txt, meta = letter(m, ttl, tag, key)
+                rel = f'dispatch/hq/{name}'
+                if os.path.exists(os.path.join(a.ledger, rel)) or os.path.exists(os.path.join(a.ledger, 'dispatch', 'hq', 'done', name)):
+                    continue
+                open(os.path.join(a.ledger, rel), 'w', encoding='utf-8').write(txt)
+                new_rels.append(rel)
+                metas[rel] = meta
         if new_rels and not a.dry:
-            push(a.ledger, ['dispatch/hq'], f'연합 텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
+            push(a.ledger, ['dispatch/hq'], f'텔레그램 석스님 말 {len(new_rels)}건 {now():%Y-%m-%d %H:%M}(서버)')
     how = try_fire(a, st, new_rels, metas)
     status['fire'] = how
-    if take and not a.dry:
-        status['ack'] = 'ok' if ack(chat_id, take, how) else '실패'
+    if groups and not a.dry:
+        acks = []
+        for key, cid, ttl, tag, ms in groups:
+            ok = ack(cid, ms, how)
+            if not ok and key != 'union':   # 봇이 그 방에 없으면 연합 방에 대신 알림
+                ok = ack(chat_id, ms, how, f'「{ttl}」 글 ')
+            acks.append(f"{key}:{'ok' if ok else '실패'}")
+        status['ack'] = ' '.join(acks)
+    take = [m for g in groups for m in g[4]]
     status['taken'] = len(new_rels)
     status['pending'] = len(st.get('pending', []))
     status['result'] = 'ok' if how in ('fired', 'fired-tg', 'none', 'gap', 'deferred', 'dry') else how

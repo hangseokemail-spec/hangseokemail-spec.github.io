@@ -713,6 +713,13 @@ def cmd_run(a):
 ROOM_DIR = os.path.join('command', 'union', 'room_out')
 
 
+def load_json(p):
+    try:
+        return json.load(open(p, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
 def room_files(ledger):
     d = os.path.join(ledger, ROOM_DIR)
     try:
@@ -748,13 +755,29 @@ def cmd_room(a):
     for f in files:
         src = os.path.join(a.ledger, ROOM_DIR, f)
         try:
-            txt = room_msg(open(src, encoding='utf-8').read())
+            raw = open(src, encoding='utf-8').read()
         except OSError as e:
             errs.append(f'{f}: {e}'); continue
+        # 12/21 "두 방 다 받아": 첫 줄이 '방: <열쇠>'면 union_listen이 찾아 둔 그 방으로(못 보내면 연합 방에 머리를 붙여)
+        target, pre = st['chat_id'], ''
+        g = re.match(r'\s*방\s*[:：]\s*(\S+)\s*\n', raw)
+        if g:
+            raw = raw[g.end():]
+            rk = g.group(1)
+            if rk != 'union':
+                rm = (load_json(os.path.join(a.state, 'union_listen.json')).get('rooms') or {}).get(rk) or {}
+                if rm.get('chat_id'):
+                    target = rm['chat_id']
+                else:
+                    pre = f'[{rk} 방 답 — 그 방을 못 찾아 여기로]\n'
+        txt = room_msg(raw)
         parts = [txt[i:i + MAX_MSG] for i in range(0, len(txt), MAX_MSG)] or ['(빈 답)']
         ok = True
-        for part in parts:
-            r = send(st['chat_id'], part, st)
+        for n, part in enumerate(parts):
+            r = send(target, (pre if n == 0 else '') + part, None if target != st['chat_id'] else st)
+            if not r.get('ok') and target != st['chat_id']:
+                target, pre = st['chat_id'], '[전략실 방에 못 보내 여기로]\n'
+                r = send(target, pre + part, st)
             if not r.get('ok'):
                 ok = False
                 errs.append(f'{f}: ' + mask(r.get('description', '')))
