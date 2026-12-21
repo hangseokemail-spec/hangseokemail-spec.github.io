@@ -1,17 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T21:40:37+09:00",
+ "updated": "2026-12-21T21:45:13+09:00",
  "letters": {
-  "core/signal/mongle/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "mongle",
-   "status": "mailbox",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
-  "core/signal/nova/inbox/20261221-2020-a-takeover-새구조-공지.md": {
-   "app": "nova",
-   "status": "next-regular",
-   "at": "2026-12-21T20:14:04+09:00"
-  },
   "core/signal/omok/inbox/20261221-2020-a-takeover-새구조-공지.md": {
    "app": "omok",
    "status": "mailbox",
@@ -404,6 +394,16 @@
    "app": "hq",
    "status": "next-regular",
    "at": "2026-12-21T21:40:37+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2143-duet-깃허브열쇠.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T21:45:13+09:00"
+  },
+  "core/signal/hq/inbox/20261221-2145-nova-사회사람-짝꿍.md": {
+   "app": "hq",
+   "status": "next-regular",
+   "at": "2026-12-21T21:45:13+09:00"
   }
  }
 }
