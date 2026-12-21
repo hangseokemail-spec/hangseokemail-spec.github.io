@@ -14,13 +14,59 @@
   "claude-opus-4-8",
   "claude-opus-5",
   "claude-sonnet-4-6",
-  "claude-sonnet-5"
+  "claude-sonnet-5",
+  "claude-mythos-5-2"
  ],
  "peers_reviewed": [
-  "about",
-  "gemini",
-  "gpt",
-  "updated"
+  "codex-auto-review",
+  "gemini-4-carbon-high",
+  "gemini-4-carbon-low",
+  "gemini-4-carbon-medium",
+  "gemini-4-hydrogen-high",
+  "gemini-4-hydrogen-low",
+  "gemini-4-hydrogen-medium",
+  "gemini-4-hydrogen-xhigh",
+  "gemini-4-neon-high",
+  "gemini-4-neon-low",
+  "gemini-4-neon-medium",
+  "gemini-4-neon-xhigh",
+  "gemini-helium-high",
+  "gemini-helium-low",
+  "gemini-helium-medium",
+  "gemini-helium-xhigh",
+  "gemini-pro-orchestrator",
+  "gemini-pro-orchestrator-argon",
+  "gemini-pro-orchestrator-neon",
+  "gpt-5",
+  "gpt-5.6",
+  "gpt-5.6-luna",
+  "gpt-5.6-sol",
+  "gpt-5.6-terra",
+  "gpt-6",
+  "gpt-6-astra",
+  "gpt-6-luna",
+  "gpt-6-sol",
+  "gpt-6.1",
+  "gpt-6.1-sol",
+  "gpt-6.1-terra",
+  "gpt-6.2",
+  "gpt-6.2-astra",
+  "gpt-6.2-sol",
+  "gpt-6.3-astra"
  ],
- "note": "2026-12-19 처음 만들 때 그때 알려진 모델은 모두 점검한 것으로 둠(첫 대협의체 2026-12-19가 지금 최상위 등급 Fable로 체계를 세움)"
+ "note": "2026-12-19 처음 만들 때 그때 알려진 모델은 모두 점검한 것으로 둠(첫 대협의체 2026-12-19가 지금 최상위 등급 Fable로 체계를 세움)",
+ "unavailable": [
+  "claude-mythos-5-2"
+ ],
+ "reviews": [
+  {
+   "model": "claude-mythos-5-2",
+   "at": "2026-12-21",
+   "by": "claude-fable-5-2(대행 — Mythos는 검증 기관 전용이라 고를 수 없음)",
+   "file": "core/criteria/model-review/2026-12-21-claude-mythos-5-2.md",
+   "fixes": 11,
+   "council": "아니오"
+  }
+ ],
+ "note2": "2026-12-21 B(A 대행): peers_reviewed를 파일 키 대신 peers_known.json의 실제 모델 이름으로 고침(점검 안 11-3)"
 }
