@@ -36,8 +36,7 @@
   "[B] fig.Brief 유동성 바람 — 계기판·지난 흐름: 그림 끝 2026-12-18 ≠ 판 2026-12-21",
   "[B] fig.미국 증시 현황 판 날짜: 현황 판 2026-12-18 ≠ 판 2026-12-21",
   "[B] fig.Brief 위험 바늘(계기판): 자료 2026-12-18 ≠ 판 2026-12-21",
-  "[B] fig.Brief 시장 체력 막대: 자료 2026-12-18 ≠ 판 2026-12-21",
-  "[B] fig.섹터 흐름 막대·기간 막대 12줄: 자료 2026-12-18 ≠ 판 2026-12-21"
+  "[B] fig.Brief 시장 체력 막대: 자료 2026-12-18 ≠ 판 2026-12-21"
  ],
  "warns": [
   "글 기준(긴 문장): '37곳' @ front.meaning.fork.text → 70자 넘는 문장 37개 — 가장 긴 곳 front.meaning.fork.text(115자)",
@@ -49,7 +48,7 @@
   "off_axis": 2,
   "street": 0,
   "preds": 3,
-  "tokens": 181,
+  "tokens": 182,
   "checks_b": true,
   "numfill_b": true
  },
@@ -83,7 +82,7 @@
    "grid": 8,
    "short": 8,
    "short_len": [
-    540,
+    535,
     546,
     531,
     525,
@@ -93,7 +92,7 @@
     511
    ],
    "level": "fail",
-   "why_len": 2235,
+   "why_len": 2548,
    "why_med5": 2323,
    "issues": 0
   },
@@ -105,7 +104,7 @@
   "etf_late": 4,
   "lens_date": "ok",
   "chart_bad": 0,
-  "figure_bad": 29,
+  "figure_bad": 28,
   "write_lint": 0,
   "fred_late": [
    "DGS2 없음",
@@ -114,8 +113,8 @@
   ]
  },
  "src": "core/brief/hold/2026-12-22",
- "fp": "d182a8821aada6fb",
- "at": "2026-12-22T07:22+09:00",
+ "fp": "8f8d0affdcc0f594",
+ "at": "2026-12-22T07:56+09:00",
  "edition": "2026-12-22",
  "mode": "pre",
  "rehearsal": false

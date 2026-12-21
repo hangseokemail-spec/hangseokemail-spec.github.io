@@ -1,0 +1,83 @@
+{
+ "id": "20261222-gpt-astra-brief",
+ "edition": "2026-12-22",
+ "model": "codex:gpt-6.3-astra",
+ "route": null,
+ "summary": "회사채 해석을 바로잡고 중립을 유지한 판단은 타당하다. 다만 금리와 현금 창출력을 중심으로 시장 전체를 설명하면서 수급과 업종별 사정을 과소평가했고, 여러 갈림길에서 주가 움직임만으로 원인까지 확정했다.",
+ "decided": "2026-12-22T07:56+09:00",
+ "verdict": "부분",
+ "rows": [
+  {
+   "n": 1,
+   "where": "meaning.line · meaning.why · brief.regime",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "금리와 주가가 함께 올랐다는 사실에서 공포 완화가 반등의 원인이며 장기 금리가 가장 큰 걸림돌이라는 결론까지 건너뛴다. VIX 하락 역시 주가 반등의 결과일 수 있다.",
+   "verdict": "받음",
+   "note": "총평 '공포가 가라앉은 덕분' 단정을 '가장 눈에 띄는 변화 + AI 수요 기대·연말 수급도 거들었을 수 있음'으로 낮춤"
+  },
+  {
+   "n": 2,
+   "where": "meaning.why · meaning.fork · desk_reads.spx · brief.signals.3",
+   "kind": "판단",
+   "severity": "고침",
+   "problem": "신저가가 신고가보다 많다는 사실을 소수 대형주만 오른 증거로 사용한다. 당일 상승 종목이 더 많았다는 사실과 직전 여러 업종의 동반 상승은 충분히 반영하지 않았다.",
+   "verdict": "받음",
+   "note": "총평 둘째 머리를 '하루 참여는 넓었지만 긴 추세 회복은 아직 좁다'로 나눔"
+  },
+  {
+   "n": 3,
+   "where": "hot.1.meaning · hot.1.wrong_if · meaning.fork · cal_look.s6088_first",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "표결 전 장비주 약세에서 선반영을 인정하면서 다음 거래일 추가 하락은 정비 조항의 부담, 반등은 선반영 완료로 단정한다. 어플라이드가 반도체 ETF를 앞서면 장비사의 추가 피해가 더 크다는 판단도 틀린다고 본다.",
+   "verdict": "받음",
+   "note": "1위 meaning의 다음날 반응 이분법을 지우고 '통과로 더해진 정보는 시행 가능성뿐·회사별 전망과 예외로 가림'으로, wrong_if를 장비사 실적의 중국·정비 매출 전망 기준으로 바꿈(총평 같은 줄도). 예측 줄 AMAT<SMH는 시장 반응 예측이라 그대로"
+  },
+  {
+   "n": 4,
+   "where": "brief.signals.2 · hot.2.meaning · hot.2.wrong_if · cal_look.core_pce · brief.ifthen.4",
+   "kind": "로직",
+   "severity": "고침",
+   "problem": "국채 금리의 동반 상승과 높은 인상 확률만으로 연준 기대를 금리 상승의 주된 원인으로 지목한다. 유가 반등이 실질금리까지 같은 방향으로 밀고 근원 PCE가 장기 금리 방향을 결정한다는 연결도 강하다.",
+   "verdict": "받음",
+   "note": "2위 meaning에 유가가 성장 걱정으로 실질금리를 낮추는 반대 길과 '이미 높은 확률 ≠ 새 인상 기대' 한 줄 더함(brief 칸은 08:20 전 손대지 않음)"
+  },
+  {
+   "n": 5,
+   "where": "meaning.lead · hot.7.meaning · hot.7.sector · hot.7.lead",
+   "kind": "판단",
+   "severity": "고침",
+   "problem": "직전 거래일까지의 업종 순위와 일부 종목의 강세를 근거로 당일에도 보안에 자금이 쏠렸다고 판단한다. 보안 ETF의 시장 대비 초과 수익을 업종 전체 자금 유입으로 읽는 것도 무리다.",
+   "verdict": "버림",
+   "note": "'대표 종목이 개장 전 상승폭을 대부분 내줬다'는 종가로 확인 못 함 — 7위는 이미 '개장 전 등락은 약한 증거'로 씀, sector 칸은 계약의 고정 목록이라 그대로"
+  },
+  {
+   "n": 6,
+   "where": "hot.3.rank · hot.3.meaning · hot.3.wrong_if · hot.4.rank · hot.4.sector",
+   "kind": "판단",
+   "severity": "권함",
+   "problem": "블랙스톤 펀드의 환매 요청을 KKR 등 운용사 전반의 주가 회복에 필요한 선행 조건으로 놓고, 거래소와 운용사의 주가 격차를 AI 자금 조달 지표로 확대했다. 이 간접적인 가설이 총평의 핵심인 브로드컴 보증 기사보다 앞선다.",
+   "verdict": "버림",
+   "note": "1/15까지 슬레이트 순서 동결(사전등록) — 순위 못 바꿈. 3위 글은 '가설'로 이미 낮춤"
+  },
+  {
+   "n": 7,
+   "where": "meaning.why · hot.4.meaning · hot.4.wrong_if · contra.text · hot.5.meaning",
+   "kind": "해석",
+   "severity": "고침",
+   "problem": "대형 클라우드 회사의 투자 재원 부족, 신용등급 없는 사업자의 대출 조건, 칩 회사의 보증을 하나의 연쇄로 묶었다. 반론에서는 기업 AI 지출 추정치와 데이터센터 건설 계획을 투자비 회수 가능성의 근거로 확대한다.",
+   "verdict": "받음",
+   "note": "4위 meaning에 '대형 클라우드는 현금·채권으로 메울 수 있고 조건이 깐깐해진 곳은 신용 약한 쪽'을 나눠 적음"
+  },
+  {
+   "n": 8,
+   "where": "meaning.why · meaning.fork · hot.3.fact · hot.8.meaning · cal_look.us_holiday",
+   "kind": "빠진 관점",
+   "severity": "권함",
+   "problem": "판 안에 있는 옵션 딜러 순감마 전환, 나스닥100 정기 변경 직후의 수급, 연휴 전 거래 위축을 총평에서 빠뜨렸다. 이 때문에 변동성 완화와 종목별 차이를 금리 대응력으로만 읽기 쉽다.",
+   "verdict": "받음",
+   "note": "총평 반대 문단에 딜러 순감마 플러스 전환·연휴 전 얇은 거래 한 줄 더함(오늘 카드 토큰)"
+  }
+ ]
+}
