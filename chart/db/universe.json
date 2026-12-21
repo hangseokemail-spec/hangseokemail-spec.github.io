@@ -2,7 +2,7 @@
 "asof": "2026-12-02",
 "top_n": 100,
 "rank_asof": "2026-12-02",
-"count": 577,
+"count": 578,
 "top100": 100,
 "list": [
 {
@@ -6639,6 +6639,19 @@
 "auto": true
 },
 {
+"t": "M",
+"name": "Macy's Inc",
+"sector": null,
+"sector_ko": null,
+"etf": null,
+"sp500": false,
+"top100": false,
+"rank": null,
+"mcap": null,
+"watch": false,
+"auto": true
+},
+{
 "t": "NET",
 "name": "Cloudflare Inc",
 "sector": null,
@@ -7081,5 +7094,5 @@
 "auto": true
 }
 ],
-"auto": 51
+"auto": 52
 }
