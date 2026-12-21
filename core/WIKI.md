@@ -252,16 +252,16 @@
 |---|---|---|---|---|
 | Seoks App 통합 전략팀 (hq) | A | 지휘 본부·전략실 — **12/21 석스님: 여기엔 예약·편지 길(core/signal)·위키·가판대만 남김, 금융 새 일은 「Seoks 금융 지휘실」(finance)로 보냄** · `core/a/LIMIT.json` 한도 중(매주 토~월 20:00)에만 a-takeover가 한시 대행, 그 뒤 A 복귀 | 허브 외 다수 | — |
 | Seoks 금융 지휘실 (finance) | A(스레드 방식 새 프로젝트, 12/21 개설) | **금융 일 전부** — 금융 앱 연계 점검·로직 평가(뇌·가중치·추천·기사 셀렉션, 12/22~1/21 한 달 평가)·신선도·포트 v2·브리프 화면·점선면(brief-chart 합침)·메모리·ETF 원천·가판대 금융 탭 8장 관리·새 모델 점검 고칠 안. 금융 예약 자체는 옛 프로젝트(hq)에 남고 결과·막힘 편지는 이 길로 | 허브·seoks-ledger(인수인계 command/a-return/20261221-A복귀-인수인계.md 2·7절) | `core/signal/finance/inbox/` · 비공개 seoks-ledger `mail/finance/out/` |
-| 실적 레이더 정보 순환 고치기 (radarflow) | B(프로젝트 「실적 레이더 정보 순환 고치기」) | 금융 순환 P0 고침 — 분기 맞댐·판정 확정 뒤 한 번·공개 판정 차단, 서버 radar-flow-check(07:10·21:10) → `core/ops/radar_flow.json` · 인수 카드 `core/radar/HANDOVER-금융순환.md` | 허브 `core/radar/` | `core/signal/hq/inbox/`로 보고 |
-| 금융 데이터 신선도 관리실 (fresh) | A(프로젝트 「석스 금융 데이터 신선도 관리실」) | 금융 앱 자료가 제때 갱신되는지 장부 25줄(기존 점검은 읽기만, 감시자 감시) — 12/21 20:00까지 a-takeover가 점검 대행 | 읽기만 / A 09:20·13:20·18:20·22:20 | `core/signal/fresh/inbox/` |
+| 실적 레이더 정보 순환 고치기 (radarflow) | B(프로젝트 「실적 레이더 정보 순환 고치기」) | 금융 순환 P0 고침 — 분기 맞댐·판정 확정 뒤 한 번·공개 판정 차단, 서버 radar-flow-check(07:10·21:10) → `core/ops/radar_flow.json` · 인수 카드 `core/radar/HANDOVER-금융순환.md` · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 허브 `core/radar/` | `core/signal/hq/inbox/`로 보고 |
+| 금융 데이터 신선도 관리실 (fresh) | A(프로젝트 「석스 금융 데이터 신선도 관리실」) | 금융 앱 자료가 제때 갱신되는지 장부 25줄(기존 점검은 읽기만, 감시자 감시) — 12/21 20:00까지 a-takeover가 점검 대행 · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 읽기만 / A 09:20·13:20·18:20·22:20 | `core/signal/fresh/inbox/` |
 | 계정 A 업무 이어받기 (a-takeover) | B(프로젝트 「계정 A 업무 이어받기」 — 12/20 석스님: 금융은 계정 A 새 금융 프로젝트로, 작업실은 A 「워크 스페이스 구축」, 성장 앨범은 이 프로젝트에서 계속, 인수인계 비공개 장부 command/a-return/) | 계정 A 업무를 계정 B에서 받아 처리하는 사람 창구(스레드마다 일 하나). **A 한도 중에만 한시 전략실 대행(이번 주 12/21 20:00까지, 매주 같은 방식) — 그 뒤엔 계정 A가 다시 맡음** — hq 즉시 편지는 서버가 B 실행기(즉시)로 돌림(`signal_watch.hq_route`), 듀엣 A 몫은 HANDOFF `duet-share`, b-duet 장부 몫도 여기로(12/20) | 허브·seoks-ledger / 예약 아직 없음 | `core/signal/a-takeover/inbox/` |
 | 연합 작전 중계 (union) | A·B 공용(duet 채널 「연합-에이전트-모임」) | 연합 모임 장부 ↔ 텔레그램 방(4절) | 허브 `core/notify/union_relay.py` / 서버 union-relay·union-listen | `core/signal/duet/inbox/` |
-| 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리) | 매일 아침 글로벌 리서치 한 장(석스님 전용) | 비공개 seoks-ledger `research/` / trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 |
-| Seok's Paper 편집국 (paper) | A | 예비 창구(X 수집 갈래) | news-data·news | `core/signal/paper/inbox/` |
-| 증시 풍향계 (seoks) | A | 현황판 | seoks / 05:56·일 10:47 | `core/signal/seoks/inbox/` |
-| Seoks 검증실 (lab) | A | Picker·Stock | 허브 chart/·stock/ | `core/signal/picker/`·`stock/inbox/` |
+| 하루 1장 글로벌 리서치 (globaldaily) | A(전략실 관리) | 매일 아침 글로벌 리서치 한 장(석스님 전용) · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 비공개 seoks-ledger `research/` / trig_01PCsHVr48T51gWWTntb11Dv · 서버 research-sync | 전략실 직접 |
+| Seok's Paper 편집국 (paper) | A | 예비 창구(X 수집 갈래) · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | news-data·news | `core/signal/paper/inbox/` |
+| 증시 풍향계 (seoks) | A | 현황판 · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | seoks / 05:56·일 10:47 | `core/signal/seoks/inbox/` |
+| Seoks 검증실 (lab) | A | Picker·Stock · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 허브 chart/·stock/ | `core/signal/picker/`·`stock/inbox/` |
 | 석스 브리프 수정 보완 (brief-chart) | **A 「Seoks 금융 지휘실」(finance)로 합침(12/21)** — 석스님 12/20 21:28 "금융의 로직 파트"; 계정 B 쪽 예약·서버 chart-xsig-monthly는 그대로 돌고 편지는 finance가 읽음 | 브리프 화면 수정·차트 기술적 분석 개선 한 길('검증된 보조 신호') | 허브 chart/ (chart/XSIG.md·chart/MONTHLY.md 2-4) / 서버 chart-xsig-monthly | core/signal/brief-chart/inbox/ |
-| 기업 서재 (top100) | A | TOP100·13F | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
+| 기업 서재 (top100) | A | TOP100·13F · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | top100-work·top100·guru13f | `core/signal/top100/`·`guru13f/inbox/` |
 | Nova (nova) | A(「서아 신문」) | 서아 주간 과학지 /nova/ — 질문 서버 Lightsail nova_ask | hangseokemail-spec/nova / 금 22:00 | `core/signal/nova/inbox/` · 드라이브 `AI/Seoks App/회신함/nova/` |
 | 계정 B 게임들 (gugutop 등) | B | 개별 게임 앱 | 각 앱 / 서버 우편함 | 서버 `out/<앱>/` |
 | GPT (gpt) | 외부 | 코덱스 CLI(서버·텔레그램 창구)·웹 ChatGPT | 지침 `core/agents/AGENTS.md`·`WEB.md` | 서버 `out/gpt/` |
@@ -275,7 +275,7 @@
 | 결·모둠결 (gyeol) | B(「결」) | 성향 웹앱 /gyeol/ + 학교판 /gyeol/modum/ — AI 풀이 중계 127.0.0.1:8820(키는 그 서버에만) | hangseokemail-spec/gyeol(공개) | `core/signal/gyeol/inbox/` |
 | 석스 영상 편집기 (videdit) | B(「설치형 프로그램 제작」) | 석스님 윈도우 PC 영상 편집기 — 무거운 파일·PC 안 AI·학생 자료는 PC 설치형, 나머지는 PWA | 저장소 아직 없음(PC 문서\SeoksVideoEdit, HANDOVER.md) | `core/signal/videdit/inbox/` |
 | 도식·래칫 스킬 (diagram) | B(일반 대화) | 스킬 seoks-diagram·seoks-ratchet(보유 종목 도식은 비공개만) | 스킬 파일만 | `core/signal/diagram/inbox/` |
-| 실적 레이더 (earnings) | B(프로젝트 「실적 트래킹」) | 미국 시총 상위 100 실적을 점·선·면으로. 모으는 것은 SEC 실적 숫자·어닝콜 녹취록·공식 자료 셋뿐, 결과는 서버 `/srv/seoks/radar/radar.db`(주 1회 드라이브 백업) | 드라이브 `AI/실적 트래킹/` | 드라이브 `AI/Seoks App/회신함/earnings/` |
+| 실적 레이더 (earnings) | B(프로젝트 「실적 트래킹」) | 미국 시총 상위 100 실적을 점·선·면으로. 모으는 것은 SEC 실적 숫자·어닝콜 녹취록·공식 자료 셋뿐, 결과는 서버 `/srv/seoks/radar/radar.db`(주 1회 드라이브 백업) · **12/21 새 구조: 예약·기존 일은 그대로, 금융 새 일은 「Seoks 금융 지휘실」(finance)** | 드라이브 `AI/실적 트래킹/` | 드라이브 `AI/Seoks App/회신함/earnings/` |
 | 자료조사 (research) | B(프로젝트 「자료조사」) | 서버가 못 닿는 리포트 원천만 목록으로 알림(매일 고르기는 서버 report-pick) — 기준 `core/reports/SOURCES.md` 2-7 | 저장소·예약 없음 | 드라이브 `AI/Seoks App/회신함/research/` |
 | 바이오인포 매뉴얼 (bioinfo) | A로 보임(프로젝트 「매뉴얼 만들기」) | 과학고 생명과학 바이오인포매틱스 실습 매뉴얼 20주제 https://seoks.app/bioinfo-manual/ — 물어보기 단추(열쇠는 브라우저에만 암호화) | hangseokemail-spec/bioinfo-manual(공개) · Actions 「매뉴얼 검사」 | `core/signal/bioinfo/inbox/` |
 | 학교 업무 (school-work) | B(프로젝트 「학교 업무」) | 업무분장 정량화(업무 무게 계획서·시뮬레이터) + 과학부장 업무 에이전트 앱 기획(사업 보드, 1단계 MVP 2027년 3월 전) — 12/6 등록 | 저장소·예약 아직 없음(기획 문서는 계정 B 비공개 아티팩트) | 드라이브 `AI/Seoks App/회신함/school-work/` |
