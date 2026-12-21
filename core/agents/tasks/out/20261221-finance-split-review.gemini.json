@@ -1,0 +1,112 @@
+{
+ "id": "20261221-finance-split-review",
+ "to": "gemini",
+ "title": "금융 계정 분담 검토",
+ "model": "agy:gemini-4-neon-high",
+ "route": "cli",
+ "note": null,
+ "kind": "plan",
+ "started": "2026-12-21T20:27:53+09:00",
+ "finished": "2026-12-21T20:30:24+09:00",
+ "where": "cli-now",
+ "grounding": null,
+ "queries": null,
+ "result": {
+  "gaps": [
+   {
+    "what": "A 맥박 250분 지연 및 403 미검증으로 인한 아침 핵심 창(06:41~09:10) 동시 공백",
+    "why": "맥박이 2시간 주기·250분 끊김 기준이라 새벽 05:00~06:00에 A가 막히면 09:10~10:10에야 core/a/LIMIT.json이 켜져 아침 5개 회차(fin-brain 06:41~fin-cards 09:10)가 통째로 비고, 12/21 지시문 수정만으로 403 권한 원인이 해결됐는지 검증되지 않았으며 파일 부재 시 fail-open으로 자동 넘김이 꺼진 전력이 있다.",
+    "fix": "core/runner/a_handoff.py에서 06:00~10:00 임계치를 130분(맥박 1회 누락 즉시)으로 단축하고 core/a/pulse.json 403·미갱신·파싱 실패 시 fail-closed(경보+임시 넘김)로 바꾼다. 12/21 22:05 첫 맥박 실행 직후 갱신 타임스탬프를 서버 signal-watch가 검증하게 하고, core/b/results/<YYYYMMDD>/금융-*-A.md 미생성(각 마감+10분)을 2차 넘김 트리거로 추가한다.",
+    "confidence": 0.95
+   },
+   {
+    "what": "fin-cards 09:10의 'A 한도면' 모순과 B 고갈 시 api-exec 60분 지연·seoks.app 403 막힘",
+    "why": "A 클라우드는 seoks.app이 403이라 A가 정상이어도 실제 화면을 못 보는데 fin-cards 09:10이 '(A 한도면)' 조건이라 평상시 A·B 모두 화면 확인을 빠뜨린다. 또한 B가 목 07:00 리셋 직전(화·수) 고갈돼 api-exec로 넘어가면 60분 대기 후 실행돼 09:00 개장 전 브리프·카드 확인 창을 놓치고, API 역시 seoks.app 브라우저 확인이 막힐 위험이 크다.",
+    "fix": "core/a/HANDOFF.json에서 fin-cards 09:10의 A 한도 조건을 제거해 상시 실행으로 고치고, seoks.app 렌더링 점검은 서버 Playwright 스크립트(core/runner/ui_probe.py, 08:25·09:05)로 이전해 403 의존을 없앤다. api-exec 설정에 작업별 타임아웃을 분리해 fin-brief·fin-etf는 60분이 아니라 15분 미착수 시 즉시 대타를 띄운다.",
+    "confidence": 0.9
+   },
+   {
+    "what": "A 한도 시 수동 전환(a_handoff.py set) 및 '판단·코드 마지막 손질'의 A 단일 병목",
+    "why": "석스님이 A 대화창에서 'A 막혔어'를 입력해도 이미 한도에 걸린 A는 core/runner/a_handoff.py set을 실행할 수 없다. 또한 8개 스레드 전부의 원인 판단과 코드 마지막 손질이 A 단독 몫이라 A가 주중에 막히면 B가 결함을 찾아도 브리프 넘침·카드 오표기 핫픽스가 다음 월 20:00 리셋까지 멈춘다.",
+    "fix": "Claude 대화를 거치지 않는 외부 트리거(서버 텔레그램 봇 /limit_on 또는 웹훅 → core/runner/a_handoff.py set)를 12/22 06:00 전까지 연결한다. core/a/HANDOFF.json에 emergency_hotfix_by_B 경로를 추가해 LIMIT.json 활성 중에는 B가 수정 브랜치/PR을 올리고 서버 자동 테스트 통과 후 석스님 확인 1회로 반영하게 한다.",
+    "confidence": 0.9
+   },
+   {
+    "what": "A(월 20:00)·B(목 07:00) 주간 부하 중첩과 WEEK.md 수동 예산 관리로 인한 수요일 동시 고갈 위험",
+    "why": "B는 일 09:45~월 20:00 정기 넘김을 떠안은 뒤 화·수에도 주초 집중 사용 원칙으로 큰 일감을 몰아 쓰면 목 07:00 리셋 직전(수요일)에 B가 먼저 바닥날 수 있다. core/a/WEEK.md의 하루 15% 선도 자동 차단 없이 수동 관리되면 12/22·1/13·1/22 같은 과부하 날에 A·B가 연쇄 고갈된다.",
+    "fix": "서버 core/runner/quota_guard.py를 신설해 매일 09:30·23:50에 A·B 실행 횟수와 잔여 리셋 일수를 core/a/WEEK.json에 자동 집계한다. A는 화~토 일 14%·누적 70% 도달 시 비필수 일감을 B로 선행 라우팅하고, B는 수요일 12:00~목 07:00 사이 잔여분 중 최소 20%를 fin-brief·긴급 넘김용 예비 쿼터로 잠근다.",
+    "confidence": 0.85
+   },
+   {
+    "what": "06:20 gemchat ETF 빈칸 채우기의 집 PC·세션 의존 무음 실패 고리",
+    "why": "제미나이 CLI가 집 PC(core/agents/cli_now.py)나 세션에 묶여 있다면 PC 절전·토큰 만료 시 06:20 etf-gem-fill이 빈칸을 남긴 채 끝나고, A 정상 시 fin-etf 08:10도 B가 안 돌아 08:35 브리프 공개까지 빈칸 원천 데이터가 그대로 통과할 수 있다.",
+    "fix": "서버 etf-gem-fill 종료 직후 06:35에 core/b/results/<YYYYMMDD>/etf-fill-status.json(누락 건수·에러 코드)을 기록하고, 누락>0이면 06:40에 서버 직접 수집/API 백업으로 1회 재시도한다. 07:30까지 미해결이면 brief-precheck(07:55)가 경보를 띄우고 fin-etf 08:10을 A 한도 여부와 무관하게 B로 강제 발화한다.",
+    "confidence": 0.75
+   }
+  ],
+  "cheaper": [
+   {
+    "what": "'A 맥박' 매일 2시간마다 실행(주 84회)으로 인한 A 쿼터 고정 누수",
+    "why": "심야(00:00~05:30)와 이미 B 정기 넘김 구간인 일 09:45~월 20:00까지 2시간마다 A 세션을 띄우면 정작 A가 쓸 주간 한도를 생존 확인 자체가 갉아먹는다.",
+    "fix": "예약 채널(일-이어받기)과 core/runner/a_handoff.py에서 일 09:45~월 20:00 및 00:00~05:30 맥박을 끄고 06:00~23:00만 실행한다. 추가로 core/b/results/<YYYYMMDD>/금융-*-A.md 등 A의 정상 산출물 mtime이 최근 2시간 이내면 이를 맥박으로 인정(piggyback)해 중복 핑 호출을 생략한다.",
+    "confidence": 0.95
+   },
+   {
+    "what": "정상인 날에도 매일 B가 fin-brief 08:35·fin-cards 09:10 실제 화면을 LLM으로 전수 확인",
+    "why": "가로 넘침(scrollWidth > clientWidth), NaN·빈값, 카드 8장 개수·날짜 불일치는 결정론적 DOM 검사로 토큰 0원에 잡히는데, 정상 비율이 높은 평일마다 B 세션을 열어 브라우저 확인을 돌리면 B 주간 쿼터가 낭비된다.",
+    "fix": "서버 Playwright 스크립트(core/runner/ui_probe.py, 토큰 0)를 08:25(brief-release 직후)와 09:05(card-check 직후)에 돌려 core/b/results/<YYYYMMDD>/ui-check.json을 생성한다. 전 항목 PASS면 B 호출을 건너뛰고, 이상 감지 시에만 08:35·09:10에 스크린샷과 DOM diff를 B에 전달한다.",
+    "confidence": 0.9
+   },
+   {
+    "what": "아침 6개 스레드(brain·etf·brief·flow·cards·fresh) 결과를 A가 각각 열어 6장 생성",
+    "why": "6개 스레드마다 A 세션을 따로 열면 시스템 프롬프트·맥락 로딩 토큰이 6배 들고, 서버가 이미 이상 없다고 판정한 날에도 A가 수동으로 결과 파일 1장을 작성하게 된다.",
+    "fix": "서버 core/runner/morning_digest.py(토큰 0)가 08:00·09:15 두 차례 서버 점검 출력을 통합해 core/b/results/<YYYYMMDD>/morning-digest.json을 만든다. PASS 항목은 서버가 금융-*-A.md에 AUTO-PASS를 자동 기록해 A·B 호출을 0으로 줄이고, WARN·FAIL 항목만 묶어 A(또는 B) 1회 세션으로 처리한다.",
+    "confidence": 0.9
+   },
+   {
+    "what": "fin-brain 채점 계산·memory-replay 백테스트의 B(LLM) 실행 및 소규모 커밋마다 second_opinion 호출",
+    "why": "채점과 백테스트 실행은 순수 Python 연산(토큰 0)인데 B 대화로 돌리면 긴 로그 입출력에 쿼터를 낭비한다. current.json·주문표·뇌 코드의 사소한 수정마다 GPT·제미나이 검토를 돌리는 것도 외부 CLI 호출과 대기 비용을 키운다.",
+    "fix": "채점·재생은 서버 cron(brain-score.py, memory-replay.py, 05:30·주말 야간, 토큰 0)으로 실행해 50줄 이내 metrics-summary.json만 B에 넘긴다. core/agents/cli_now.py 앞단에 pytest 스키마·산술 검증(토큰 0)을 두고, second_opinion --kind code는 핵심 로직 파일 변경 또는 diff 30줄 이상 조건에서만 실행한다.",
+    "confidence": 0.85
+   },
+   {
+    "what": "api-exec 대타의 단일 모델 실행 및 일일 종량제 상한 부재",
+    "why": "B 막힘 시 api-exec가 단순 상태 확인(fin-fresh, fin-cards)까지 고가 Claude 모델로 실행하면 API 비용이 과다 지출되고, 반복 실패 시 종량제 폭주를 막을 브레이커가 없다.",
+    "fix": "core/a/HANDOFF.json 각 작업에 api_tier(cheap·standard)를 지정해 단순 점검·요약은 저가 모델로, fin-brief·코드 검수만 상위 모델로 라우팅한다. core/runner/api_budget.json(매일 00:00 리셋)에 일일 비용 상한을 두고 초과 시 비핵심 api-exec를 중단·알림한다.",
+    "confidence": 0.8
+   }
+  ],
+  "brief_0822": [
+   {
+    "what": "08:35 실제 화면 확인이 release 이후라면 '미리보기 먼저' 원칙과 충돌, 이전이라면 09:00 전 수정 시간 부족",
+    "why": "A 원칙은 '넘침 고침 판단(미리보기 먼저)'인데 B의 fin-brief가 08:35 단일 시각으로 잡혀 있어, 08:35 전 공개 시 첫 판 깨짐이 그대로 노출되고 08:35 후 공개 시 A 판단→수정→재배포에 남은 시간이 25분 미만이라 개장 전 복구가 빠듯하다.",
+    "fix": "12/22 브리프 파이프라인(brief-precheck·lock·release) 일정을 08:00 미리보기 빌드 → 08:05 서버 DOM 넘침 검사+B 미리보기 확인 → 08:15~08:30 A 핫픽스 창 → 08:30 lock·release → 08:35 fin-brief 공개본 스모크 체크로 분리한다.",
+    "confidence": 0.9
+   },
+   {
+    "what": "'12/22 첫 판은 교차 일감 별도'의 실행 주체·403 통과 여부·실패 시 롤백 기준 미정의",
+    "why": "본문 원칙상 'B 정기 회차만 seoks.app 열림'인데 별도 일회성 교차 일감이 seoks.app 403에 막힐 수 있고, 넘침·빈칸·수치 불일치 발견 시 공개 보류할지 구 화면으로 롤백할지 기준 파일이 없다.",
+    "fix": "12/21 22:00까지 core/b/tasks/20261222-brief-cross.md에 교차 일감 담당·시각(08:05)·합격 기준(390px/1440px 가로 넘침 0, NaN 0)·실패 시 brief-release 차단 및 구 템플릿 롤백 플래그를 명시하고, 12/21 22:30에 별도 일감의 seoks.app 접속(200 OK)을 사전 리허설해 403이면 B 정기 회차 슬롯에 합병한다.",
+    "confidence": 0.95
+   },
+   {
+    "what": "원천 점검(fin-flow 08:50·fin-cards 09:10·fin-fresh 11:05)이 브리프(08:35)보다 뒤에 배치된 시각 역전",
+    "why": "새 화면 첫 판에서 가장 잦은 사고는 지연·누락 데이터(null, —, 전일값)가 깨져 보이는 것인데, 신선도(11:05)와 흐름(08:50) 확인이 브리프 뒤에 있어 08:35 확인 때 원천 밀림을 놓친 채 공개할 수 있다.",
+    "fix": "서버 brief-precheck(07:55) 안에 경량 fresh-gate --brief-only와 etf-fill-status.json 검사를 선행 편입해, 미국장 마감·당일 원천 기준 미달 시 08:00 재수집을 트리거하고 core/b/results/20261222/brief-precheck.json에 STALE_SOURCE를 기록해 B가 08:05·08:35에 즉시 인지하게 한다.",
+    "confidence": 0.9
+   },
+   {
+    "what": "A 클라우드의 seoks.app 403과 맥박 미검증 상태에서 A가 첫 판 넘침 수정을 단독 판단",
+    "why": "12/21 403 수정 요청 후 첫 맥박 성공이 확인되지 않았고, A가 정상이더라도 seoks.app이 403이라 B의 텍스트 보고만 듣고 새 화면 CSS·레이아웃 넘침을 고치면 수정이 빗나가 재배포가 반복될 수 있다.",
+    "fix": "12/21 22:05에 core/a/pulse.json 정상 기록을 확인하고 실패 시 12/22 07:30~09:30 B 수동 대기 모드를 켠다. core/runner/ui_probe.py(08:05)와 B fin-brief가 넘침 발견 시 모바일·PC 스크린샷 PNG와 문제 요소의 width·scrollWidth 덤프를 core/b/results/20261222/brief-overflow/에 저장해 A가 화면 403 없이 1회 만에 정확한 패치를 내게 한다.",
+    "confidence": 0.95
+   },
+   {
+    "what": "12/22 아침 집 PC 오프라인 시 GPT·제미나이 polish 불발 및 화면↔numcheck 수치 교차 누락 위험",
+    "why": "브리프 새 화면의 글·디자인 검토가 집 PC CLI(core/agents/cli_now.py)에 걸려 있어 12/22 아침 PC 절전 시 검수가 빠질 수 있고, B가 시각적 레이아웃만 보고 numcheck-daily 원본 수치와 실제 렌더링 HTML 숫자를 대조하지 않으면 보기만 멀쩡한 오표기가 첫 판에 실린다.",
+    "fix": "디자인·문구 polish 검토는 12/22 아침에 미루지 말고 12/21 21:00~22:00(집 PC 가동 중) 미리보기 샘플로 사전 완료해 core/b/results/20261221/brief-polish.md에 반영한다. 서버 numcheck-daily에 08:20 DOM 텍스트 추출 대조를 추가해 core/b/results/20261222/brief-numcheck-dom.json을 생성하고, B는 08:35에 이 리포트의 0-diff 여부와 화면만 교차 확인한다.",
+    "confidence": 0.85
+   }
+  ]
+ }
+}
