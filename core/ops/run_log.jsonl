@@ -486,3 +486,4 @@
 {"kind": "run", "date": "2026-12-20", "at": "05:13:35", "app": "seokonomy", "task": "주간-2차", "start": "05:08", "end": "05:13", "edition": null, "late_min": null, "missing": 0, "note": "채점 페이블 82(안티그래비티 안 옴) · 반론 답 없음→마무리 직접 판정 3건 일부 맞음 · 윤문 없음 · 화면 걸림 0 · 장부 넣음"}
 {"kind": "run", "date": "2026-12-20", "at": "14:03:57", "app": "picker", "task": "weekly", "start": "13:51", "end": "14:04", "edition": "자동", "late_min": null, "missing": null, "note": null}
 {"kind": "agent", "date": "2026-12-20", "at": "14:07:19", "app": "picker", "task": "weekly", "role": "포트협의체 결정", "model": "fable", "tokens": 130527, "tools": 7, "ms": 80079, "service": "claude_sub"}
+{"kind": "run", "date": "2026-12-21", "at": "18:59:39", "app": "brief", "task": "소화-pm", "start": "18:55", "end": "19:12", "edition": null, "late_min": null, "missing": null, "note": "B 실행기(즉시) A한도 대행 — 블로그 5·지메일 3 카드, 리포트 0(7쪽 1장 폐기)"}
