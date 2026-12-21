@@ -57,8 +57,10 @@ done
 mv -f "$T" /run/seoks-pb/env   # root 0600. systemd가 읽어 서비스에 넣는다
 EOK
 chmod 755 /usr/local/sbin/seoks-pb-env
-if ! python3 -c "import json,sys;sys.exit(not json.load(open('$ST/telegram.json')).get('owner'))" 2>/dev/null; then
-  [ -s "$ST/pair.env" ] || ( umask 077; python3 -c "import secrets;print('PB_PAIR_CODE=%08d' % secrets.randbelow(10**8))" > "$ST/pair.env" )
+paired(){ python3 -c "import json,sys;sys.exit(not json.load(open('$ST/telegram.json')).get('owner'))" 2>/dev/null; }
+if paired; then rm -f "$ST/pair.env"
+elif [ ! -s "$ST/pair.env" ]; then
+  ( umask 077; python3 -c "import secrets;print('PB_PAIR_CODE=%08d' % secrets.randbelow(10**8))" > "$ST/pair.env" )
 fi
 cat > "$UNIT" <<EOS
 [Unit]
@@ -103,4 +105,4 @@ systemd-run --quiet --pipe --wait --collect --uid=seoks --gid=seoks --slice=seok
 say "5/5 start"
 systemctl enable --quiet seoks-pb; systemctl restart seoks-pb; sleep 5
 systemctl is-active seoks-pb
-[ -s "$ST/pair.env" ] && echo "Now open the new bot in Telegram and send this number: $(cut -d= -f2 "$ST/pair.env")" || true
+paired || echo "Now open the new bot in Telegram and send this number: $(cut -d= -f2 "$ST/pair.env")"

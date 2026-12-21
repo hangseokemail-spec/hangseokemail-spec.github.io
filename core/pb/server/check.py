@@ -32,8 +32,8 @@ def main():
     ask = council.server_ask(cfg)
     signals, errs = engines.run_all(SUBJECT, cfg)
     for n, s in signals.items():
-        print(f'{n}: ' + (f'{s["status"]}, data {s.get("data_as_of", "-")[:16]}' if s else 'FAIL, ' + plain(errs[n])))
-        ok &= s is not None
+        print(f'{n}: ' + (f'{s["status"]}, data {s.get("data_as_of", "-")[:16]}' if s and s['status'] != 'error' else 'FAIL, ' + plain(errs.get(n) or s['reason'])))
+        ok &= bool(s) and s['status'] != 'error'
     for who in (*council.SEATS, 'chair'):   # 모델이 빠져도 규칙의 답은 나가므로 설치를 막지는 않는다
         try:
             r = ask(who, 'Reply with exactly this JSON and nothing else: {"ok": true}', '-', cfg['seat_timeout'])
