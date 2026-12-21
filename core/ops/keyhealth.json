@@ -1,13 +1,13 @@
 {
- "checked_at": "2026-12-22T07:27:03+09:00",
+ "checked_at": "2026-12-22T07:30:44+09:00",
  "about": "core/runner/keyhealth.py — 키 이름·상태·만료일만(값 없음)",
  "keys": {
   "ALPHAVANTAGE_KEY": {
    "status": "ok"
   },
   "ANTHROPIC_API_KEY": {
-   "status": "bad",
-   "why": "사용 한도 도달(400 limit)"
+   "status": "ok",
+   "why": "이번 달 사용 한도 도달 — B 키가 받음(다음 달 풀림)"
   },
   "ANTHROPIC_API_KEY_B": {
    "status": "ok"
