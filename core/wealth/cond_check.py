@@ -342,8 +342,9 @@ def one(v, x, F, floor=None):
     """항목 하나 → {'text', 'ok', 'now', 'asof'}."""
     ty = v.get('type') if isinstance(v, dict) else None
     acc = str(v.get('account') or x.get('account') or '') if isinstance(v, dict) else ''
-    if F.get('_now') and ty in NOW_ONLY:   # 지난 날을 다시 볼 때 — 지난 값을 되짚을 수 없는 조건은 지금 값으로
-        return one(v, x, F['_now'], floor)
+    if F.get('_past') and ty in NOW_ONLY:   # 지난 날을 다시 볼 때 — 추정·지표·보유의 지난 값은 되짚을 수 없음. 지금 값을 그날 종가와 섞지 않고,
+        # 종가와 한 묶음인데 그날 제대로 잰 기록(rel_seen)이 없으면 모름, 그 밖은 '그때 안 닿음'(지금 값은 released가 따로 잼)
+        return {'text': str(ty), 'ok': None if F['_past'] == '못 잼' and F.get('_mix') else False, 'now': '그날 값을 되짚을 수 없음', 'asof': None}
     made = made_of(x)
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
 
@@ -367,6 +368,8 @@ def one(v, x, F, floor=None):
         if ty in ('any', 'all'):
             if ty == 'all':   # 이 갈래 안에 발표 조건이 있으면 그 발표 뒤 종가만
                 floor = max((z for z in (floor, *rel_ts(v['of'], F)) if z), default=None)
+                if F.get('_past') and any(z.get('type') in PX for z in leaves(v['of'])):
+                    F = {**F, '_mix': True}
             sub = [one(s, x, F, floor) for s in v['of']]
             if not sub:
                 raise ValueError
@@ -466,7 +469,7 @@ def one(v, x, F, floor=None):
                 return out(text, None, '발표 자료를 못 읽음')
             at = got.get(v['period'])   # 바로 그 달 값 — 더 새 달이 있어도 대신하지 않음
             if at is None or at > F['t']:
-                if at is not None and F.get('_now'):   # 지난 날을 다시 볼 때 — 그날은 아직 발표 전이었음을 이제 앎
+                if at is not None and F.get('_past'):   # 지난 날을 다시 볼 때 — 그날은 아직 발표 전이었음을 이제 앎
                     return out(text, False, '그날은 발표 전', v['period'])
                 if v.get('due') and F['t'] >= due_ts(v):   # 예정 때가 지났는데 값이 없음 — 발표가 밀렸는지 수집이 늦는지 모름(풀림 조건이면 '아직 안 풀림'으로 읽히던 길)
                     return out(text, None, '발표 예정 때가 지났는데 값이 안 들어옴', max(got))
@@ -585,6 +588,19 @@ def _rel_early(items, F):
     return {**F, 'rel': rel}
 
 
+def rel_sig(x):
+    return B.alert_id('rel', json.dumps([x.get('release'), x.get('release_verify'), x.get('made'), x.get('confirmed_at')], ensure_ascii=False, sort_keys=True), '')
+
+
+def rel_seen(x, F):
+    """풀림을 '안 닿음'으로 확실히 잰 회차가 장부에 남기는 칸 — 시장마다 그때 끝난 마지막 거래일."""
+    out = {'sig': rel_sig(x)}
+    for m in ('us', 'kr'):
+        d, final = session(m, F['t'])
+        out[m] = (d if final else prev_session(m, d)).isoformat()
+    return out
+
+
 def released(x, F):
     """풀림 조건에 판단 뒤 한 번이라도 닿았나 → 줄(ok True = 풀림) 또는 None(풀림 조건 없음).
     가장 최근 종가만 보면, 닿은 날 자료가 늦었거나 대세로 쉬는 사이 닿았다가 되돌아온 것을 잊고 나중에 울린다(12/22 네온 7차)."""
@@ -604,14 +620,14 @@ def released(x, F):
         return now
     if any(v['type'] != 'ma' and any(r[2] not in (None, 0, 1) and r[0] >= (made_of(x) or '') for r in F['bars'].get(str(v.get('ticker') or '')) or []) for v in px):
         return now   # 판단 뒤 분할 — 지금 줄이 이미 모름
-    unk = None
+    unk, seen = None, x.get('rel_seen') if isinstance(x.get('rel_seen'), dict) and x['rel_seen'].get('sig') == rel_sig(x) else {}
     try:
         for m in {F['market'].get(str(v.get('ticker') or ''), 'us') for v in px} - {'none'}:
             d = prev_session(m, session(m, F['t'])[0])   # 마지막 거래일은 위에서 봄
             while close_ts(m, d) > after:
                 T = close_ts(m, d) + dt.timedelta(minutes=max(SETTLE_MIN, 30))
                 if d.isoformat() <= _until(x):
-                    r = one(rel, y, {**G, 't': T, '_now': G})
+                    r = one(rel, y, {**G, 't': T, '_past': '쟀음' if d.isoformat() <= str(seen.get(m) or '') else '못 잼'})
                     if r['ok'] is True:
                         return {**r, 'now': f"{d.month}/{d.day}에 이미 닿음 — {r['now']}"}
                     if r['ok'] is None and unk is None:

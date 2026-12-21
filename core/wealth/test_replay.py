@@ -955,7 +955,16 @@ def seventh_neon():
     ok(CC.released(BUY, G('2026-12-25T07:00', ('2026-12-22', 800.0), ('2026-12-23', 500.0), d24))['ok'] is None, '튀었다 돌아온 값은 모름')
     # 이익 추정은 지금 값으로만, 대상이 겹치는 더 새 판단, 두 종목 하향
     ev = {**BUY, 'release_verify': [{'type': 'all', 'of': [BUY['release_verify'][0], {'type': 'rev', 'ticker': 'AAA', 'want': 'up'}]}]}
-    ok(CC.released(ev, G('2026-12-25T07:00', d22, d23, d24))['ok'] is True, '추정은 지금 값과 함께')
+    ok(CC.released(ev, G('2026-12-25T07:00', d22, d23, d24))['ok'] is None, '닿은 종가가 있는데 그날 추정을 잰 기록이 없으면 모름 — 지금 추정과 섞지 않음')
+    ok(CC.released(ev, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))['ok'] is False, '종가가 안 닿았으면 그날 추정과 상관없이 안 풀림')
+    f = G('2026-12-24T07:00', d22, d23); f['est']['data']['AAA']['eps_revisions']['+1y'] = {'upLast30days': 4, 'downLast30days': 39}
+    y, s, L, tmp = play(ev, f)
+    ok(y['state'] == '대기' and y['rel_seen']['us'] == '2026-12-23', '그날 추정이 반대라 안 풀림 — 잰 날을 적음')
+    y, s, *_ = play(ev, G('2026-12-25T07:00', d22, d23, d24), L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '사자' in s, '다른 날 하나씩 맞은 것을 풀림으로 보지 않음')
+    ok(CC.released({**y, 'release_verify': [*ev['release_verify'], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}, G('2026-12-25T07:00', d22, d23, d24))['ok'] is None, '풀림 조건을 고치면 잰 기록도 새로')
+    both = {**BUY, 'release_verify': [*BUY['release_verify'], {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': '<=', 'value': -5}]}
+    ok(CC.released(both, G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24))['ok'] is False and CC.released(both, G('2026-12-25T07:00', d22, d23, d24))['ok'] is True, '따로 적은 추정은 지금 값으로, 종가는 되짚어')
     f = G('2026-12-25T07:00', d22, ('2026-12-23', 495.0), d24)
     nw = {**BUY, 'id': 't-new', 'made': '2026-12-23T10:00+09:00'}
     ok(CC.verify({**BUY, 'target': 'AAA·BBB'}, f, [nw])['ok'] is None and CC.verify(BUY, f, [{**nw, 'target': 'BBB'}])['ok'] is True, '대상이 하나라도 겹치면 더 새 판단에 가려짐')

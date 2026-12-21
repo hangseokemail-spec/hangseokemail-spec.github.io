@@ -243,6 +243,14 @@ def with_rule(rec, x, RULE_):
     return rec
 
 
+def see_release(x, F):
+    """풀림에 안 닿은 것을 확실히 쟀음 — 며칠 뒤 지난 종가를 되짚을 때 그날의 추정·보유를 지금 값으로 어림하지 않게."""
+    try:
+        x['rel_seen'] = CC.rel_seen(x, F)
+    except ValueError:   # 휴장일 표가 없음 — 적지 않음
+        pass
+
+
 def do_of(x, st):
     """휴대폰에 적는 할 일은 하나 — 앱·텔레그램·B가 모두 이 글. 지나친 단계에 판단이 따로 적은 말이 있으면 화면의 그 말(숫자까지 채운 say_now), 아니면 action.
     부르기 전에 say_now를 먼저 채울 것."""
@@ -937,6 +945,9 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             x['state'] = st = '대기'   # 울린 뒤 할 일을 고침 — 옛 글은 문에서 막히니 새 글로 다시 울림
             for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'fired_say'):
                 x.pop(k, None)
+        rl = CC.released(x, F) if st in ('대기', GATED, '발동', AG.NEED) else None
+        if rl and rl['ok'] is False:
+            see_release(x, F)
         if st in ('발동', AG.NEED):   # 12/22 울린 뒤에도 회차마다 약속을 다시 확인 — 풀리면 되돌리고, 모르면 할 일로 말하지 않음
             v = look(x)
             if OPEN and x.get('fire_id') and v['ok'] is None and v.get('late'):   # 새 종가를 기다리는 중 — 울린 기록은 그대로, 다시 알림만 쉼
@@ -974,7 +985,6 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     for k in ('told_hold', 'fire_id', 'repeated', 'acked'):
                         x.pop(k, None)
         if st in ('대기', GATED):   # 대세로 쉬는 동안에도 풀림은 봄(12/22 네온 7차). 확정 자료로만 — 장중에 잠깐 닿은 것으로 손절 선이 사라지지 않게
-            rl = CC.released(x, F)
             if rl and rl['ok'] is True and not CC.expired(x, F):
                 x.update(state='해제', closed_at=B.stamp(t), closed_why=str(rl.get('now') or '')[:200])
                 continue
