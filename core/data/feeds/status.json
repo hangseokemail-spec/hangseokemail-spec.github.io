@@ -3447,12 +3447,12 @@
   "ok": true
  },
  "feed-reports": {
-  "at": "2026-12-22T02:47:18+09:00",
+  "at": "2026-12-22T07:40:27+09:00",
   "events_added": 0,
   "fail_streak": 0,
-  "files": 677,
-  "grade_a": 151,
-  "last_ok": "2026-12-22T02:47:18+09:00",
+  "files": 564,
+  "grade_a": 120,
+  "last_ok": "2026-12-22T07:40:27+09:00",
   "ok": true,
   "with_symbols": 9
  },
