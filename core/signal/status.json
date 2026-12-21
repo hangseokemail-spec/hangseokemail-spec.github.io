@@ -1,14 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-21T19:03:28+09:00",
+ "updated": "2026-12-21T19:12:12+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261220-2008-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-20T20:10:53+09:00",
-   "not_before": "2026-12-21T00:05:00+09:00",
-   "note": "하루 상한 30"
-  },
   "core/signal/hq/inbox/20261220-2015-a-takeover-브리프계기판·Desk지표모음.md": {
    "app": "hq",
    "status": "next-regular",
@@ -453,18 +446,24 @@
    "status": "next-regular",
    "at": "2026-12-21T18:59:10+09:00"
   },
-  "core/signal/hq/inbox/20261221-1913-b-결과.md": {
-   "app": "hq",
-   "status": "deferred",
-   "at": "2026-12-21T19:01:25+09:00",
-   "not_before": "2026-12-21T19:04:10+09:00",
-   "note": "5분 간격"
-  },
   "core/b/inbox/20261221-1857-wealth-질문-20261221-1857-chat.md": {
    "app": "b",
    "status": "fired",
    "at": "2026-12-21T19:03:28+09:00",
    "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/signal/hq/inbox/20261221-1913-b-결과.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-21T19:12:12+09:00",
+   "not_before": "2026-12-21T19:17:12+09:00",
+   "note": "5분 간격"
+  },
+  "core/signal/hq/inbox/20261221-1909-b-결과.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-21T19:12:12+09:00",
+   "url": "https://claude.ai/code/cse_01AmPJk6wVm25dDBPu2WarCs"
   }
  }
 }
