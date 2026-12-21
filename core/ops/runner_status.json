@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-21T12:52:23+09:00",
+ "checked_at": "2026-12-21T13:09:02+09:00",
  "secrets_present": {
   "ALPACA_API_KEY_ID": true,
   "ALPACA_API_SECRET": true,
@@ -632,13 +632,13 @@
   "stance-watch": {},
   "workroom-state": {
    "last_status": "ok",
-   "last_ok": "2026-12-21T12:52:19.831870+09:00",
-   "last_end": "2026-12-21T12:52:19.831870+09:00",
+   "last_ok": "2026-12-21T13:07:48.314416+09:00",
+   "last_end": "2026-12-21T13:07:48.314416+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 28,
-    "cpu_s": 5.7,
-    "cg_mb": 62
+    "rss_mb": 21,
+    "cpu_s": 5.6,
+    "cg_mb": 51
    },
    "mem_peak": {
     "rss_mb": 28,
@@ -1528,8 +1528,8 @@
   },
   "deploy-site": {
    "last_status": "skip",
-   "last_ok": "2026-12-21T12:20:30.799139+09:00",
-   "last_end": "2026-12-21T12:20:30.799139+09:00",
+   "last_ok": "2026-12-21T13:06:44.317162+09:00",
+   "last_end": "2026-12-21T13:06:44.317162+09:00",
    "fail_streak": 0,
    "mem": {
     "rss_mb": 320,
@@ -1543,13 +1543,13 @@
   },
   "runner-log": {
    "last_status": "ok",
-   "last_ok": "2026-12-21T12:35:04.566175+09:00",
-   "last_end": "2026-12-21T12:35:04.566175+09:00",
+   "last_ok": "2026-12-21T12:53:02.965138+09:00",
+   "last_end": "2026-12-21T12:53:02.965138+09:00",
    "fail_streak": 0,
    "mem": {
-    "rss_mb": 38,
-    "cpu_s": 1.2,
-    "cg_mb": 204
+    "rss_mb": 29,
+    "cpu_s": 1.5,
+    "cg_mb": 65
    },
    "mem_peak": {
     "rss_mb": 38,
@@ -4317,8 +4317,8 @@
   "egzion-res": {},
   "deploy-watch": {
    "last_status": "skip",
-   "last_ok": "2026-12-21T12:33:18.240365+09:00",
-   "last_end": "2026-12-21T12:33:18.240365+09:00",
+   "last_ok": "2026-12-21T13:05:19.925850+09:00",
+   "last_end": "2026-12-21T13:05:19.925850+09:00",
    "fail_streak": 0
   },
   "radar-api-card-1219": {
