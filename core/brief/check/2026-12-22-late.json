@@ -1,12 +1,32 @@
 {
  "ed": "2026-12-22",
- "at": "2026-12-22T08:32+09:00",
+ "at": "2026-12-22T08:44+09:00",
  "edition": true,
- "groups": 1,
+ "groups": 3,
  "major_miss": 0,
  "revised_today": 0,
  "revise_max": 1,
  "revise_until": "13:00",
  "revise_open": true,
- "miss": []
+ "miss": [
+  {
+   "index": "S&P SmallCap 600",
+   "tier": "minor",
+   "kinds": [
+    "편입"
+   ],
+   "ids": [
+    "ix:2ea7445f8738",
+    "ix:107d6e0a582b"
+   ],
+   "tickers": [],
+   "rep": {
+    "title": "MIAX to Join S&P SmallCap 600 Index on Dec. 22",
+    "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOMEVGQ1FYdndHbThKYWVGM25DTXY4a2t3LVhnT1RDSURnV21oMnBEc0lrTWRZZlQ5SUZ4dFAtZFNXVG53bUFVVTN1R21XUVd2cnZKTTdBYWMzUmRHNXpEbjlvWE5YNHFUNUVSRkRZN1dOdUpVTmd3SnlEUEY3NkdKcWlEVV9ST0tIVGZUT1dVOG1LLVVkbGw2SklB?oc=5",
+    "src": "StockTitan",
+    "pub": "2026-12-21T20:45+09:00",
+    "kind": "편입"
+   }
+  }
+ ]
 }
