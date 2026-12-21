@@ -467,8 +467,33 @@
      "why": "코드 계산 fred:DGS10 − fred:DGS3MO"
     }
    }
+  },
+  "2026-12-21": {
+   "items": {
+    "fred:DGS10": {
+     "value": 5.02,
+     "host": "home.treasury.gov",
+     "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
+     "at": "2026-12-22T08:20+09:00",
+     "status": "넣음"
+    },
+    "fred:DGS2": {
+     "value": 4.86,
+     "host": "home.treasury.gov",
+     "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
+     "at": "2026-12-22T08:20+09:00",
+     "status": "넣음"
+    },
+    "fred:DGS3MO": {
+     "value": 4.45,
+     "host": "home.treasury.gov",
+     "why": "미 재무부 Daily Treasury Par Yield Curve(코드 직접)",
+     "at": "2026-12-22T08:20+09:00",
+     "status": "넣음"
+    }
+   }
   }
  },
- "updated": "2026-12-19T08:18+09:00",
+ "updated": "2026-12-22T08:20+09:00",
  "_설명": "늦게 오는 지표 메우기 기록(core/tools/late_fill.py) — 판 기준일마다 물은 계열·받은 값의 확인 결과(넣음·보류·거절·없음)·저녁 FRED 대조"
 }
