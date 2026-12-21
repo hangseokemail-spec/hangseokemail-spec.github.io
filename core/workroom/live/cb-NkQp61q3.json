@@ -1,10 +1,11 @@
 {
- "state": "work",
- "at": "2026-12-22T06:03:44+09:00",
- "ttl_h": 2,
- "task": "대세 반영 2026-12-18",
+ "state": "rest",
+ "at": "2026-12-22T06:07:41+09:00",
+ "ttl_h": 0.5,
+ "task": "끝냄 — 대세 반영 끝 — 결과 편지 올림",
+ "kind": "rest",
  "who": "cb",
  "sid": "NkQp61q3",
- "step": "start",
+ "step": "done",
  "project": "B 실행기"
 }
