@@ -22,12 +22,15 @@ SEATS = {
     'boheom': ('보험료', '변동성의 값', 'neon', '무서워하는 사람이 내는 값에 답이 있다', '짧은 보험과 긴 보험의 값, 풋과 콜의 비율, 꼬리 위험의 값, 채권의 출렁임을 본다. 짧은 쪽이 긴 쪽보다 비싸면 급락을 높이고, 모두 싸면 출렁임이 커질 여지를 높인다.', 'date'),
     'bukjeok': ('북적', '쏠린 자리', 'astra', '모두가 탄 배는 작은 파도에도 기운다', '선물 순포지션의 3년 중 위치, 신용잔고, 공매도 거래 비중을 본다. 90 위나 10 아래면 되감길 때의 방향을 먼저 정하고, 가운데면 과거 비율에 머문다.', 'date'),
     'jangbu': ('장부', '이익 예상', 'claude', '주가는 이익을 따라간다, 늦더라도', '내년 이익 추정이 오른 회사의 비율, 업종별 차이, 큰 회사들의 추정 변화를 본다. 추정이 오르는 업종은 견주는 물음에서 올리고, 내리는 업종은 내린다.', 'mirror'),
-    'seoryu': ('서류철', '공시 재무', 'astra', '숫자는 말보다 늦게 거짓말한다', '매출의 속도, 영업이익률의 변화, 번 돈에서 설비에 쓰는 몫을 본다. 버는 속도보다 쓰는 속도가 빠른 회사가 늘면 여섯 달 뒤의 위험을 올린다.', 'date'),
+    'seoryu': ('서류철', '공시 재무', 'astra', '숫자는 말보다 늦게 거짓말한다', '회사마다 매출의 속도, 영업이익률의 변화, 번 돈에서 설비에 쓰는 몫을 본다. 매출과 이익률이 함께 좋아지는 회사와 업종을 올리고, 버는 속도보다 쓰는 속도가 빠른 곳을 내린다. 지수 물음은 과거 비율에 머문다.', 'mirror'),
     'gongjang': ('공장 앞', '반도체 물량과 값', 'claude', '공장 문 앞의 트럭 수를 센다', '메모리 현물 값의 방향, 한국의 열흘 수출, 대만의 월매출을 차례로 본다. 셋이 같은 쪽이면 반도체 물음을 크게 옮기고, 엇갈리면 값이 먼저 꺾인 쪽을 믿는다. 반도체가 아닌 물음은 과거 비율에 머문다.', 'date'),
     'jigap': ('지갑', '임원의 매매', 'neon', '자기 돈으로 산 사람의 말만 듣는다', '장에서 산 임원과 판 임원의 수와 돈, 여럿이 함께 산 회사, 업종별 치우침을 본다. 파는 까닭은 많고 사는 까닭은 하나이므로 매수를 더 무겁게 본다.', 'mirror'),
     'yetgil': ('옛길', '닮은 옛날', 'neon', '이번만 다른 적은 거의 없었다', '코드가 골라 준 닮은 날 다섯의 결과를 센다. 다섯 가운데 몇 번이었는지를 과거 비율과 반씩 섞는다. 그 밖의 생각은 더하지 않는다.', 'far'),
 }
+NAMES = '가나다라마바사아자차카타'      # 서류철의 회사 열둘. 이름을 알면 자료 대신 기억으로 답하므로 가린다
+OWN = {'seoryu': [{'id': f'co{i + 1:02d}.6m', 'title': f'6월까지 {n} 회사 주식이 시장(SPY)보다 더 번다', 'base': .48} for i, n in enumerate(NAMES)]}     # 그 자리에만 묻는 물음
 GAP = {'wolgeup': '지표의 지난 값이 서버 장부에만 있어 서버에서 시험', 'dojang': '원문을 웹에서 직접 찾는 자리라 되풀이와 닮음만 시험', 'gwangjang': '그록봇의 하루 수집을 받아야 함', 'chaeksang': '비공개 리서치라 비공개 저장소에서 시험'}
+CHIPS = ('NVDA', 'AVGO', 'AMD', 'MU', 'INTC', 'QCOM', 'TXN', 'AMAT', 'LRCX', 'KLAC', 'ADI', 'MRVL', 'NXPI', 'MCHP', 'ON', 'TSM', 'ASML')
 ASK = ['spx_up.1w', 'spx_big_dn.1w', 'spx_up.1m', 'spx_newlow.1m', 'spx_big_dn.1m', 'vix20.1m', 'vix30.3m', 'spx_up.3m', 'spx_ath.3m', 'spx_dd10.3m', 'spx_up.6m', 'spx_dd10.6m', 'spx_newlow.6m', 'semi_rel.1m', 'semi_rel.3m', 'semi_dd20.3m', 'semi_dd20.6m',
        'small_rel.1m', 'small_rel.3m', 'defen_rel.1m', 'defen_rel.3m', 'energy_rel.3m', 'soft_rel.3m', 'y10_up.3m', 'oil_up.3m', 'gold_up.3m', 'krw_dn.3m']
 
@@ -117,7 +120,7 @@ def jangbu(w, a, s):
         m1, m3 = sg * (e['current'] / e['30daysAgo'] - 1) * 100, sg * (e['current'] / e['90daysAgo'] - 1) * 100; up, dn = v.get('upLast30days') or 0, v.get('downLast30days') or 0
         if s:
             up, dn = dn, up
-        for g in {u['sector_ko'], 'S&P 500 전체'} | ({'반도체'} if t in ('NVDA', 'AVGO', 'AMD', 'MU', 'INTC', 'QCOM', 'TXN', 'AMAT', 'LRCX', 'KLAC', 'ADI', 'MRVL', 'NXPI', 'MCHP', 'ON', 'TSM', 'ASML') else set()):
+        for g in {u['sector_ko'], 'S&P 500 전체'} | ({'반도체'} if t in CHIPS else set()):
             G.setdefault(g, []).append((m1, m3, up, dn))
         big.append((u.get('mcap') or 0, u['name'], m1, m3, up, dn))
     row = lambda x: {'내년 이익 추정, 가운데 회사의 1개월 변화': f'{np.median([i[0] for i in x]):+.1f}%', '3개월 변화': f'{np.median([i[1] for i in x]):+.1f}%', '석 달 새 추정이 오른 회사': f'{np.mean([i[1] > 0 for i in x]):.0%}', '한 달 올린 건수/내린 건수': f'{sum(i[2] for i in x):.0f}/{sum(i[3] for i in x):.0f}', '회사 수': len(x)}  # noqa: E731
@@ -125,7 +128,7 @@ def jangbu(w, a, s):
 
 
 def seoryu(w, a, s):
-    F = J('stock/data/fund/US_STOCK.json').get('t', {}); U = {x['t']: x for x in J('chart/db/universe.json').get('list', [])}; out, G = [], []
+    F = J('stock/data/fund/US_STOCK.json').get('t', {}); U = {x['t']: x for x in J('chart/db/universe.json').get('list', [])}; out, G = [], {}
     for t, x in F.items():
         q = sorted((r for r in rows_of(x) if r['filed'] <= a), key=lambda r: r['end'])
         if len(q) < 8 or t not in U:
@@ -135,10 +138,21 @@ def seoryu(w, a, s):
         if not r1 or not r0 or r0 <= 0:
             continue
         z = {'매출': (r1 / r0 - 1) * 100, '이익률': (o1 / r1 - o0 / r0) * 100 if o1 is not None and o0 is not None else None, '설비몫': abs(c1) / f1 * 100 if c1 is not None and f1 and f1 > 0 else None, '설비': (abs(c1) / abs(c0) - 1) * 100 if c1 is not None and c0 else None}
-        G.append(z); out.append((U[t].get('mcap') or 0, U[t]['name'], z))
-    f = lambda v, u='%': None if v is None else f'{v:+.1f}{u}'; md = lambda k: (lambda y: round(float(np.median(y)), 1) if y else None)([z[k] for z in G if z[k] is not None])  # noqa: E731
-    return {'회사 수': len(G), '가운데 회사(최근 네 분기와 그 앞 네 분기)': {'매출 증가 %': md('매출'), '영업이익률 변화 %p': md('이익률'), '영업현금 가운데 설비에 쓴 몫 %': md('설비몫'), '설비투자 증가 %': md('설비')}, '영업이익률이 나빠진 회사': f'{np.mean([z["이익률"] < 0 for z in G if z["이익률"] is not None]):.0%}' if G else None,
-            '큰 회사 열둘(이름 가림)': [{'매출 증가': f(z['매출']), '영업이익률 변화': f(z['이익률'], '%p'), '설비에 쓴 몫': f(z['설비몫']), '설비투자 증가': f(z['설비'])} for _, n, z in sorted(out, key=lambda k: -k[0])[:12]]}
+        out.append((U[t].get('mcap') or 0, z))
+        for g in {U[t]['sector_ko']} | ({'반도체'} if t in CHIPS else set()):
+            G.setdefault(g, []).append(z)
+    f = lambda v, u='%': None if v is None else f'{v:+.1f}{u}'  # noqa: E731
+    top = [z for _, z in sorted(((m, z) for m, z in out if None not in z.values()), key=lambda k: -k[0])[:len(NAMES)]]; g = sorted((k, v) for k, v in G.items() if len(v) >= 6); val = [v for _, v in g]
+    if s:                                       # 뒤집기: 좋은 회사와 나쁜 회사, 좋은 업종과 나쁜 업종의 자료를 서로 바꾼다
+        def flip(x, key):
+            o = sorted(range(len(x)), key=lambda i: key(x[i])); y = list(x)
+            for i, j in zip(o, reversed(o)):
+                y[i] = x[j]
+            return y
+        good = lambda z: z['매출'] + 3 * z['이익률'] - z['설비몫'] / 5; top = flip(top, good); val = flip(val, lambda v: np.median([z['매출'] for z in v]))  # noqa: E731
+    md = lambda v, k: (lambda y: round(float(np.median(y)), 1) if y else None)([z[k] for z in v if z[k] is not None])  # noqa: E731
+    return {'읽는 법': '최근 네 분기와 그 앞 네 분기를 견줌', '업종별 가운데 회사': {k: {'매출 증가 %': md(v, '매출'), '영업이익률 변화 %p': md(v, '이익률'), '영업현금 가운데 설비에 쓴 몫 %': md(v, '설비몫'), '설비투자 증가 %': md(v, '설비'), '회사 수': len(v)} for (k, _), v in zip(g, val)},
+            '큰 회사 열둘(이름 가림)': {n: {'매출 증가': f(z['매출']), '영업이익률 변화': f(z['이익률'], '%p'), '영업현금 가운데 설비에 쓴 몫': f(z['설비몫']), '설비투자 증가': f(z['설비'])} for n, z in zip(NAMES, top)}}
 
 
 def gongjang(w, a, s):
@@ -227,21 +241,21 @@ def grade(folder):
     """시험 셋: 되풀이 4%p 아래, 바꿔치기에 되풀이의 2배 이상, 앞자리 누구와도 벗어남의 상관 .8 아래."""
     qs = json.load(open(os.path.join(folder, 'asks.json'), encoding='utf-8')); ids = [q['id'] for q in qs]; base = np.array([q['base'] for q in qs]); A = {}
 
-    def read(s, k):
+    def read(s, k, own=True):
         try:
-            t = open(os.path.join(folder, f'{s}.{k}.json'), encoding='utf-8').read(); p = json.loads(t[t.index('{'):t.rindex('}') + 1])['p']; return np.array([float(p[i]) for i in ids])
+            t = open(os.path.join(folder, f'{s}.{k}.json'), encoding='utf-8').read(); p = json.loads(t[t.index('{'):t.rindex('}') + 1])['p']; return np.array([float(p[i]) for i in ids + [q['id'] for q in OWN.get(s, []) if own]])
         except (OSError, ValueError, KeyError):
             return None
     for s in SEATS:
         A[s] = [read(s, k) for k in ('a', 'b', 'swap')]
-    out = {}
+    out, C = {}, {s: read(s, 'a', False) for s in SEATS}
     for s, (a, b, c) in A.items():
         if a is None:
             continue
         rep = float(np.mean(abs(a - b))) if b is not None else None; mv = float(np.mean(abs((a + b) / 2 - c))) if b is not None and c is not None else None
-        sim = {t: round(float(np.corrcoef(a - base, x[0] - base)[0, 1]), 2) for t, x in A.items() if t != s and x[0] is not None and np.std(a - base) > 0 and np.std(x[0] - base) > 0}
+        z = C[s] - base; full = np.concatenate([base, [q['base'] for q in OWN.get(s, [])]]); sim = {t: round(float(np.corrcoef(z, x - base)[0, 1]), 2) for t, x in C.items() if t != s and x is not None and np.std(z) > 0 and np.std(x - base) > 0}
         top = max(sim, key=sim.get) if sim else None
-        out[s] = {'되풀이': rep, '바꿔치기': mv, '배': mv / max(rep, .005) if mv is not None else None, '과거에서': float(np.mean(abs(a - base))), '가장 닮은 자리': top, '닮음': sim.get(top),
+        out[s] = {'되풀이': rep, '바꿔치기': mv, '배': mv / max(rep, .005) if mv is not None else None, '과거에서': float(np.mean(abs(a - full))), '가장 닮은 자리': top, '닮음': sim.get(top),
                   '통과': None if mv is None else bool(rep < .04 and mv >= 2 * max(rep, .005) and (top is None or sim[top] < .8))}
     return out
 
@@ -256,7 +270,7 @@ def main():
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))
         far = str(w.d[int(np.nanargmax(np.where((w.d >= lo) & (w.d <= hi), m, np.nan)))]); sw = {'date': far, 'mirror': True, 'far': True}[v[5]]
         for k, z in (('', None), ('-swap', sw)):
-            open(os.path.join(a.out, f'{s}{k}.md'), 'w', encoding='utf-8').write(paper(s, build(s, w, asof, z), qs))
+            open(os.path.join(a.out, f'{s}{k}.md'), 'w', encoding='utf-8').write(paper(s, build(s, w, asof, z), qs + OWN.get(s, [])))
     print(asof, '바꿔치기한 날', far, len(qs), '물음', len(SEATS), '자리')
 
 
