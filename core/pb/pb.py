@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 import board  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
+import note  # noqa: E402
 import policy  # noqa: E402
 import render  # noqa: E402
 import resolve  # noqa: E402
@@ -120,6 +121,9 @@ class PB:
 
     def handle(self, text, on_progress=None):
         """질문 글 → 보낼 글 목록"""
+        jotted = note.take(text, self.uni)      # "엔비디아 샀어, 실적이 좋아서"는 물음이 아니라 매매 일기다
+        if jotted:
+            return jotted
         q = resolve.parse(text, self.uni)
         if q.get('list'):
             return [render.ranking(board.load(self.now(), self.board_path), q['list'], q['set'], q['only'])]
