@@ -92,6 +92,18 @@ def fire_line(D, rule=RULE, runs=500, seed=0):
     return min(rule['line'], float(np.quantile(low, rule['unfair'])))
 
 
+def halves(t, team):
+    """기록의 앞 절반과 뒤 절반에서 기자 순위가 얼마나 같은가(-1~1). 0 근처면 순위가 아직 실력보다 운이다."""
+    ws, D = weekly(t, team)
+    h = len(ws) // 2
+    if h < 2 or len(team) < 3:
+        return None
+    a, b = np.nanmean(D[:h], 0), np.nanmean(D[h:], 0)
+    ok = np.isfinite(a) & np.isfinite(b)
+    r = lambda x: np.argsort(np.argsort(x[ok]))  # noqa: E731
+    return round(float(np.corrcoef(r(a), r(b))[0, 1]), 2) if ok.sum() > 2 else None
+
+
 def rows(t, names, last=None):
     """닮음을 잴 행동 줄. 결과가 나오기 전의 답도 쓴다."""
     use = np.ones(len(t['q']), bool) if last is None else t['week'] > t['week'].max() - last

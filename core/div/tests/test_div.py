@@ -44,16 +44,31 @@ def test_same_answer():
 
 def test_exam():
     r = np.random.default_rng(1)
-    p = {i: float(x) for i, x in enumerate(r.uniform(.2, .8, 40))}
-    j = {i: v + .01 for i, v in p.items()}
-    s = {i: v + .12 * (-1) ** i for i, v in p.items()}
+    u = {i: float(x) for i, x in enumerate(r.uniform(.3, .7, 40))}
+    d = r.normal(0, .06, 40)
+    p = {i: u[i] + d[i] for i in u}
+    j = {i: v + .004 * (-1) ** i for i, v in p.items()}
+    s = {i: u[i] + x for i, x in enumerate(r.normal(0, .06, 40))}     # 다른 자료를 보고 다른 쪽으로 벗어난 답
+    stiff = {i: v + .03 * (-1) ** i for i, v in p.items()}               # 되풀이의 두 배 넘게 움직이지만 같은 말을 하는 답
     o = {i: float(x) for i, x in enumerate(r.uniform(.2, .8, 40))}
-    assert R.entry_exam(p, j, s, {'남': o})['ok']
-    assert not R.entry_exam(p, j, j, {'남': o})['ok']   # 자료를 바꿔도 안 움직이면 탈락
-    v = R.entry_exam(p, j, s, {'쌍둥이': j}, days=1)
-    assert not v['distinct'] and v['wait'] and not R.entry_exam(p, j, s, {'쌍둥이': j}, days=5)['wait']
+    assert R.entry_exam(p, j, s, {'남': o}, u)['ok']
+    v = R.entry_exam(p, j, stiff, {'남': o}, u)
+    assert v['move'] > 2 * max(v['noise'], 1) and not v['reads'] and v['retry'], v
+    flip = {i: u[i] - d[i] for i in u}
+    assert R.entry_exam(p, j, flip, {'남': o}, u, flipped=True)['ok']
+    v = R.entry_exam(p, j, stiff, {'남': o}, u, flipped=True)
+    assert not v['reads'] and not v['retry']
+    v = R.entry_exam(p, j, s, {'쌍둥이': j}, u, days=1)
+    assert not v['distinct'] and v['wait'] and not R.entry_exam(p, j, s, {'쌍둥이': j}, u, days=5)['wait']
     y = {i: int(r.random() < v) for i, v in p.items()}
     assert R.blind_twin(p, o, y)['n'] == 40
+
+
+def test_halves():
+    team = [f'g{i:02d}' for i in range(8)]
+    assert N.halves(N.table(world(60, [1.5, 1.2, .9, .6, .3, 0, -.6, -1.2], 4)), team) > .6
+    v = [N.halves(N.table(world(40, [.4] * 8, i)), team) for i in range(12)]
+    assert abs(np.mean(v)) < .3, v
 
 
 def test_review_catches_bad():

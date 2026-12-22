@@ -13,7 +13,7 @@ SAME = .8        # 화면에 '거의 같은 묶음'으로 보일 때만 쓴다. 
 APART = 1.5      # 남과의 차이가 되풀이 차이의 이 배수는 넘어야 다른 사람이다
 MIN_SHARED = 20  # 함께 답한 것이 이보다 적으면 재지 않는다
 DAYS = 5         # 닮아서 떨어뜨리려면 서로 다른 날의 자료가 이만큼 있어야 한다
-READS = 2.0      # 자료를 바꿔 줬을 때 답이 되풀이의 이 배수는 움직여야 한다
+READS = .5       # 의견 가운데 자료에서 나온 몫(follows)의 선. 뒤집은 자료면 두 배
 
 
 def _logit(p):
@@ -112,21 +112,37 @@ def gap(a, b):
     return float(np.mean([abs(a[q] - b[q]) for q in k]) * 100) if k else None
 
 
-def entry_exam(first, again, swapped, others, days=DAYS):
-    """들어오기 전 시험 셋. first/again 같은 문제지 두 번, swapped 자기 자료를 다른 때 것으로 바꾼 답,
+def follows(first, again, swapped, base):
+    """의견 가운데 자료에서 나온 몫. base: {물음: 과거 비율}
+    자료를 바꿔도 과거 비율에서 같은 쪽으로 같은 만큼 벗어나면 0, 아무 상관 없는 의견이 되면 1, 정반대가 되면 2.
+    몇 %p 움직였는지로는 가를 수 없다. 늘 같은 말을 하는 기자도 되풀이가 고르면 두 배는 쉽게 넘는다."""
+    k = [q for q in first if all(q in d and d[q] is not None for d in (again, swapped, base)) and first[q] is not None]
+    if not k:
+        return None
+    a, b, c, u = (np.array([float(d[q]) for q in k]) for d in (first, again, swapped, base))
+    m = (a + b) / 2
+    size = ((m - u) ** 2).mean() + ((c - u) ** 2).mean()
+    return float((((m - c) ** 2).mean() - .75 * ((a - b) ** 2).mean()) / size) if size > 1e-9 else 0.
+
+
+def entry_exam(first, again, swapped, others, base, flipped=False, days=DAYS):
+    """들어오기 전 시험 셋. first/again 같은 문제지 두 번, swapped 자기 자료를 바꿔 준 답, base 과거 비율,
     others: {이름: 답} 지금 앞자리들의 같은 문제지 답.
+    flipped: 다른 날의 자료로 바꿨으면 False(선 0.5), 좋고 나쁨을 뒤집은 자료면 True(선 1.0). 안 읽는 이와 다 읽는 이의 한가운데다.
+    다른 날 자료로 떨어졌는데 두 날의 자료가 비슷했을 수 있으므로(retry) 뒤집은 자료로 한 번 더 본다. 거기서도 떨어지면 들이지 않는다.
     같은 사람인지는 상관이 아니라 '되풀이해도 나는 차이보다 더 다른가'로 가린다(닮아도 서로 못 메우는 짝이 있다).
     days는 견준 답이 며칠치 자료에서 나왔는지. 하루치로는 '닮은 눈'과 '그날 같은 쪽을 가리킨 자료'를 가를 수 없어,
     DAYS보다 적으면 닮아 보여도 떨어뜨리지 않고 채점만 하며 기다린다(wait).
     자료를 바꿔 움직였다고 실력이 있는 것은 아니다. 실력은 들어온 뒤 blind_twin으로 잰다."""
-    noise, move = gap(first, again), gap(first, swapped)
+    noise, move, share = gap(first, again), gap(first, swapped), follows(first, again, swapped, base)
     far = {k: gap(first, v) for k, v in others.items()}
     far = {k: v for k, v in far.items() if v is not None}
     near = min(far.items(), key=lambda x: x[1]) if far else None
     n = max(noise or 0., 1.)
-    out = dict(noise=noise, move=move, near=near, steady=noise is not None and noise <= 4.,
-               reads=noise is not None and move is not None and move >= READS * n,
+    out = dict(noise=noise, move=move, follows=share, near=near, steady=noise is not None and noise <= 4.,
+               reads=share is not None and share >= READS * (2 if flipped else 1),
                distinct=near is None or near[1] >= APART * n)
+    out['retry'] = not out['reads'] and not flipped
     out['wait'] = not out['distinct'] and days < DAYS
     out['ok'] = out['steady'] and out['reads'] and out['distinct']
     return out
