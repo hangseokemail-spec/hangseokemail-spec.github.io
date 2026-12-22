@@ -191,6 +191,15 @@ def dead_bundles(hours=3):
     return round(gb, 2)
 
 
+def backup_age_days():
+    """마지막으로 끝까지 성공한 드라이브 백업이 며칠 전인가(기록이 없으면 아주 오래된 것으로)."""
+    try:
+        with open(os.path.join(ROOT, 'backup', 'drive_last.json'), encoding='utf-8') as f:
+            return (now().date() - dt.date.fromisoformat(json.load(f)['date'])).days
+    except (OSError, ValueError, KeyError):
+        return 999
+
+
 def notify(text):
     sys.path.insert(0, os.path.join(HUB, 'core', 'notify'))
     try:
@@ -243,22 +252,24 @@ def watch(a):
         if state.get('warn') != today:
             state['warn'] = today
             notify(f"서버 디스크 {d['pct']}%(남은 {d['free_gb']}GB) — 80% 넘음. 90%가 되면 자동 정리")
-    if d['pct'] >= 50 and rec['level'] != 'high' and state.get('over50') != today:
+    if d['pct'] >= 50 and state.get('over50') != today:
         # 12/17 20:28 석스님 "필요없는건 바로바로 정리 … 50% 넘으면" — 하루 한 번: 48시간 지난 임시 파일 정리 + 무엇이 큰지 조사 +
         # 드라이브 백업(backup-drive) 깨우기. 남는 게 50% 넘으면 조사 결과를 보고 원인 작업을 전략실이 고친다(편지 없음 — disk.json·disk_survey.json으로).
         state['over50'] = today
         if rec['level'] == 'ok':
             rec['level'] = 'over50'
-        rec['clean'] = clean(48)
+        if rec['level'] != 'high':   # 90%를 넘은 회차는 위에서 이미 정리함 — 조사는 급할 때도 한다
+            rec['clean'] = clean(48)
         rec['after'] = df('/')
         try:
             survey(argparse.Namespace(out=os.path.join(HUB, 'core', 'ops', 'disk_survey.json')))
         except Exception as e:  # noqa
             rec['survey_err'] = str(e)[:120]
-        try:
+        try:   # 12/17 석스님 "주기적으로 하거나 50% 넘으면 하거나" — 6일 안에 성공한 백업이 있으면 또 하지 않음(드라이브 4벌이 4일치로 줄어들던 것, 12/22)
             k = os.path.join(HUB, 'core', 'runner', 'kick', 'backup-drive.txt')
             os.makedirs(os.path.dirname(k), exist_ok=True)
-            open(k, 'w', encoding='utf-8').write(f"{rec['at']} 디스크 {d['pct']}% — 50% 넘어 드라이브 백업(disk-watch)\n")
+            if backup_age_days() > 6:
+                open(k, 'w', encoding='utf-8').write(f"{rec['at']} 디스크 {d['pct']}% — 50% 넘어 드라이브 백업(disk-watch)\n")
         except Exception:
             pass
     write(state_p, state)

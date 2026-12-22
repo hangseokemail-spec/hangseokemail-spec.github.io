@@ -114,6 +114,7 @@ drive() {
   done
   rm -rf "$W"
   echo "드라이브: $path/$D 에 ${up}개 · ${mb}MB · 실패 $bad"
+  [ "$bad" -eq 0 ] && printf '{"date":"%s","repos":%s,"mb":%s}\n' "$D" "$up" "$mb" > "$B/drive_last.json"
   [ "$bad" -eq 0 ] || { echo "실패가 있어 옛 벌은 지우지 않음"; return 1; }
   # 드라이브에는 DRIVE_KEEP벌만
   local n=0
