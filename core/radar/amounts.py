@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""어닝콜 한국어 글의 '억·조' 금액을 그 콜의 영어 원문과 맞대 본다(표준 라이브러리, AI 0).
+
+왜: billion → 억은 10을 곱해야 해서 10배 틀리기 쉽다. 전에는 '아는 값 근처면 10으로 나누는' 어림 고침(v3/company.py unit_fix·
+gen.py sanity_fix)을 썼는데, 아는 값에 여러 해 분기 숫자가 섞여 **맞는 금액을 10분의 1로 망가뜨렸다**(2026-12-23, 마이크론
+'DRAM 매출 465억 달러' → '46.5억 달러'). 이제는 원문에 있는 금액만 근거로 고친다.
+
+규칙: 글의 금액이 원문에 있으면 그대로 둔다. 없고 10배·10분의 1이 원문에 단위까지 있으면(달러·엔 등) 그 값으로 고친다. 둘 다 아니면
+그대로 두고 '못 찾음'으로 센다(합·차처럼 계산한 값일 수 있음). 10배와 10분의 1이 모두 원문에 있으면 고치지 않는다.
+
+  amounts.Source(영어 글).fix(한국어 글) → (글, [(전, 후)], [못 찾은 금액])
+  python3 core/radar/amounts.py --ledger <장부>   # 레이더 전체 점검표
+"""
+import argparse, glob, json, os, re, sys
+
+UNIT = {'trillion': 1e4, 'tn': 1e4, 't': 1e4, 'billion': 10.0, 'billions': 10.0, 'bn': 10.0, 'b': 10.0, 'million': .01, 'millions': .01, 'mn': .01, 'mm': .01, 'm': .01}
+W1 = {w: i for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split())}
+W10 = {w: (i + 2) * 10 for i, w in enumerate('twenty thirty forty fifty sixty seventy eighty ninety'.split())}
+EN = re.compile(r'(?<![\w.])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s*[- ]?\s*(trillion|billions?|millions?|tn|bn|mn|mm|[tbm])\b)?', re.I)
+CUR = r'(?:달러|엔|유로|원|위안|파운드|캐나다달러|캐나다 달러|크로나|루피|대만달러|프랑|크로네)'
+KO = re.compile(r'(?<![\d.,])(?:(\d[\d,]*(?:\.\d+)?)\s*조\s*)?(\d[\d,]*(?:\.\d+)?)\s*억(?:\s*(\d[\d,]*)\s*만)?(?=\s*' + CUR + r')')
+
+
+def _f(s):
+    return float(s.replace(',', ''))
+
+
+def _dec(s):
+    return len(s.split('.')[1]) if '.' in s else 0
+
+
+def words(t):
+    """말로 적은 수(seventeen point five · forty-six) → 숫자. 녹취가 숫자를 글자로 적는 곳이 있다."""
+    def rep(m):
+        n, dec, seen = 0, '', False
+        for w in re.split(r'[\s-]+', m.group(0).lower()):
+            if w == 'point':
+                seen = True
+            elif w in ('hundred',):
+                n = (n or 1) * 100
+            elif seen:
+                dec += str(W1.get(w, W10.get(w, '')))
+            else:
+                n += W10.get(w, W1.get(w, 0))
+        return str(n) + ('.' + dec if dec else '')
+    w = '(?:' + '|'.join(list(W10) + sorted(W1, key=len, reverse=True)) + ')'
+    return re.sub(r'\b' + w + r'(?:[\s-]+(?:' + w + r'|hundred|point))*\b', rep, t, flags=re.I)
+
+
+class Source:
+    def __init__(self, text):
+        t = words(text or '')
+        t = re.sub(r'\bhalf a (trillion|billion|million)\b', r'0.5 \1', t, flags=re.I)
+        t = re.sub(r'\ba[ -](trillion|billion|million)\b', r'1 \1', t, flags=re.I)
+        t = re.sub(r'(\d)\s*(?:and a|and one) half\b', r'\1.5', t)
+        self.hard, self.soft, self.bare = [], [], []      # (억 값, 반올림 폭) · bare = 단위 없이 말한 수(고치지 말아야 할 근거로만)
+        ms = list(EN.finditer(t))
+        for i, m in enumerate(ms):
+            v, u = _f(m.group(1)), (m.group(2) or '').lower()
+            step = 10 ** -_dec(m.group(1))
+            if len(u) == 1 and t[max(0, m.start() - 1):m.start()] != '$':   # 1.6T(광 모듈 속도)처럼 돈이 아닌 글자
+                u = ''
+            if u:
+                k = UNIT[u]
+                self.hard.append((v * k, step * k / 2))
+                nx = ms[i + 1] if i + 1 < len(ms) else None     # 26 trillion 962.4 billion
+                if nx and nx.group(2) and nx.start() - m.end() <= 3 and UNIT[nx.group(2).lower()] < k:
+                    self.hard.append((v * k + _f(nx.group(1)) * UNIT[nx.group(2).lower()], 10 ** -_dec(nx.group(1)) * UNIT[nx.group(2).lower()] / 2))
+                pv = ms[i - 1] if i else None                    # $36 to $40 billion · between 36 and 40 billion
+                if pv and not pv.group(2) and re.fullmatch(r'\s*(?:to|and|or|-|–|—|through|,)?\s*(?:about|approximately)?\s*(?:US)?\$?\s*', t[pv.end():m.start()], re.I):
+                    self.hard.append((_f(pv.group(1)) * k, 10 ** -_dec(pv.group(1)) * k / 2))
+                continue
+            if v < 100:
+                self.bare.append((v * 10, .05))
+            if v >= 1e6:
+                self.hard.append((v / 1e8, .005))
+            elif '.' in m.group(1) or t[max(0, m.start() - 1):m.start()] == '$':   # 단위 없는 맨 숫자는 소수점·달러표가 있을 때만
+                self.soft += [(v * 10, step * 5), (v / 100, step / 200)]
+
+    @staticmethod
+    def _in(v, half, L):
+        return any(abs(v - s) <= max(half, min(w, abs(s) * .02)) * 1.001 + 1e-9 for s, w in L)
+
+    def has(self, v, half):
+        return self._in(v, half, self.hard) or self._in(v, half, self.soft)
+
+    def fix(self, text):
+        done, lost = [], []
+
+        def rep(m):
+            jo, ek, man = m.group(1), m.group(2), m.group(3)
+            v = (_f(jo) * 1e4 if jo else 0) + _f(ek) + (_f(man) / 1e4 if man else 0)
+            half = 10 ** -_dec(ek) / 2 if not man else 5e-5
+            if not v or self.has(v, half):
+                return m.group(0)
+            dn, up = self._in(v / 10, half / 10, self.hard), self._in(v * 10, half * 10, self.hard)
+            if dn == up or self._in(v, half, self.bare):   # '140억에서 16으로 올렸다'처럼 단위 없이 말한 값이면 맞는 것일 수 있다
+                lost.append(m.group(0))
+                return m.group(0)
+            w = v / 10 if dn else v * 10
+            if w >= 1e4:
+                a, b = divmod(round(w, 1), 1e4)
+                s = f'{a:,.0f}조' + (f' {b:,.0f}억' if b >= .5 else '')
+            else:
+                s = (f'{w:,.0f}' if abs(w - round(w)) < .005 else f'{w:,.2f}'.rstrip('0')) + '억'
+            done.append((m.group(0), s))
+            return s
+        return KO.sub(rep, text or ''), done, lost
+
+
+def call_text(ci):
+    """calls_in 한 건 → 이번 콜과 지난 콜(달라진 말에 지난 값이 나옴)의 영어 글 전체."""
+    out = []
+    for c in (ci, (ci or {}).get('prev') or {}):
+        for x in (c or {}).get('prepared') or []:
+            out.append(x.get('text') or '')
+        for b in ((c or {}).get('qa') or []) + ((c or {}).get('closing') or []):
+            out += [x.get('text') or '' for x in b.get('turns') or []] or [b.get('text') or '']
+    return '\n'.join(out)
+
+
+SKIP = {'quote', 'prev_quote', 'loc', 'q_loc', 'quote_loc', 'alias', 'url', 'fill_url', 'links', 'history', 'reaction', 'tenq', 'notable', 'numbers', 'deep'}
+
+
+def walk(o, S, stat):
+    """회사 카드의 한국어 글을 제자리에서 고친다."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in SKIP:
+                continue
+            if isinstance(v, str):
+                t, d, l = S.fix(v)
+                if d:
+                    o[k] = t
+                stat['fix'] += [(k, a, b) for a, b in d]
+                stat['lost'] += [(k, a) for a in l]
+                stat['n'] += len(KO.findall(v))
+            else:
+                walk(v, S, stat)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            if isinstance(v, str):
+                t, d, l = S.fix(v)
+                if d:
+                    o[i] = t
+                stat['fix'] += [('', a, b) for a, b in d]
+                stat['lost'] += [('', a) for a in l]
+                stat['n'] += len(KO.findall(v))
+            else:
+                walk(v, S, stat)
+
+
+def apply(out, L):
+    """radar.json(v2_build 결과)의 회사마다 글의 금액을 원문과 맞댄다 → {티커: {n, fix, lost}}. 원문이 없는 회사는 건드리지 않는다."""
+    rep = {}
+    for tk, co in (out.get('companies') or {}).items():
+        if co.get('status') != 'reported' or not co.get('fq'):
+            continue
+        try:
+            ci = json.load(open(os.path.join(L, 'radar', 'calls_in', f"{tk}-{co['fq']}.json"), encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        txt = call_text(ci)
+        for p in glob.glob(os.path.join(L, 'filings', tk, f"{co.get('call_date')}-8-K-*", '*ex99*.txt')):
+            txt += '\n' + open(p, encoding='utf-8', errors='replace').read()
+        st = {'n': 0, 'fix': [], 'lost': []}
+        walk(co, Source(txt), st)
+        rep[tk] = st
+    return rep
+
+
+def selftest():
+    S = Source('DRAM revenue was a record $46.5 billion. Opex between 36 and 40 billion. JPY 26 trillion 962.4 billion. We spent $2,378,000,000 and forty-six point five million. a billion-dollar deal, 1.6T optics. Capacity of $14 billion, now about 16.')
+    for a, b in (('465억 달러', '465억 달러'), ('46.5억 달러', '465억 달러'), ('4,650억 달러', '465억 달러'), ('360억~400억 달러', None), ('26조 9,624억 엔', '26조 9,624억 엔'),
+                 ('23억 7,800만 달러', '23억 7,800만 달러'), ('77억 달러', '77억 달러'), ('10억 달러', '10억 달러'), ('160억 달러', '160억 달러')):
+        if b:
+            assert S.fix(a)[0] == b, (a, S.fix(a))
+    assert S.fix('77억 달러')[2] == ['77억']
+    print('amounts selftest ok')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--ledger')
+    ap.add_argument('--selftest', action='store_true')
+    a = ap.parse_args()
+    if a.selftest or not a.ledger:
+        selftest()
+        sys.exit(0)
+    R = json.load(open(os.path.join(a.ledger, 'radar', 'v2', 'radar.json'), encoding='utf-8'))
+    rep = apply(R, a.ledger)
+    print('회사', len(rep), '금액', sum(x['n'] for x in rep.values()), '고칠 곳', sum(len(x['fix']) for x in rep.values()), '원문에 없음', sum(len(x['lost']) for x in rep.values()))
+    for t, x in rep.items():
+        if x['fix'] or x['lost']:
+            print(t, '고침', x['fix'], '없음', x['lost'][:12])

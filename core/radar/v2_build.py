@@ -41,7 +41,7 @@ EXTRA8 = {'MRVL': ('Marvell Technology', 'Technology'), 'CRDO': ('Credo Technolo
 from qa_check import PRE_QA  # 문답 요지를 미리 만드는 곳(시총 20위 + 처음 8개사)
 NONE_WHY = {'BRK-A': '버크셔는 실적 콜을 열지 않는다(연례 주주총회만) — 분기 숫자만 본다',
             'ANT': '비상장 시절 자료뿐 — 상장사 실적 콜 녹취가 아직 없다'}
-REL_KO = {'customer': '고객', 'supplier': '공급처', 'partner': '협력사', 'competitor': '경쟁사', 'supply': '공급', 'investment': '투자'}
+REL_KO = {'customer': '고객', 'supplier': '공급처', 'partner': '협력사', 'competitor': '경쟁사', 'supply': '공급', 'investment': '투자', 'rival': '경쟁사', 'stake': '지분 관계'}
 TOPIC_KO = {'demand': '수요', 'supply': '공급', 'guidance': '전망', 'margin': '이익률', 'pricing': '가격', 'capex': '설비투자', 'customers': '고객',
             'inventory': '재고', 'china': '중국', 'competition': '경쟁', 'ai': 'AI'}
 
@@ -428,6 +428,41 @@ def questions_of(L, key, ci, made):
     return rows, ('items' if have else 'blocks')
 
 
+def apply_links(out, L):
+    """회사끼리 연결 — 콜에서 나온 것(links_auto.py, 장부 radar/links/calls.json) + 사업보고서(10-K)에 적힌 것. 2026-12-23.
+    전에는 12/8 카드 8장의 52개를 계속 다시 썼다. 이제 새 콜이 들어오면 그 회사 연결이 그 콜 것으로 바뀐다.
+    conf: confirmed = 양쪽 회사가 각자 콜에서 말했거나 10-K에 적힘, said = 한쪽만 말함. at = 근거가 된 콜 날짜, src = 말한 회사."""
+    try:
+        import links_auto
+        db = links_auto.load(L)
+        said = links_auto.pairs(db)
+    except Exception as e:  # noqa: BLE001
+        print('콜 연결 건너뜀 — 앞 연결 그대로:', e)
+        return
+    if not said:
+        print('콜 연결 파일이 없음 — 앞 연결 그대로')
+        return
+    cos = out['companies']
+    ko = {t: c.get('ko') or t for t, c in cos.items()}
+    book = [dict(e, evidence=[v for v in e.get('evidence', []) if v.get('kind') == '10-K'])
+            for e in (jl(os.path.join(L, 'radar', 'data', 'data.json'), {}) or {}).get('edges') or []]
+    n = 0
+    for tk, co in cos.items():
+        ten = {x['ticker']: x for x in links_for(tk, book, ko)}
+        rows = []
+        for o, p in (said.get(tk) or {}).items():
+            line = ' · '.join(f"{ko.get(x['src'], x['src'])} 콜({int(x['at'][5:7])}/{int(x['at'][8:10])}): {x['ko'] or REL_KO.get(x['rel'], '관계')}" for x in p['said'][:2])
+            top, x10 = p['said'][0], ten.pop(o, None)
+            rows.append({'ticker': o, 'rel': p['rel'], 'conf': 'confirmed' if p['conf'] == 'both' or x10 else 'said', 'line': line + (' · 10-K에도 적힘' if x10 else ''),
+                         'ko': top['ko'], 'at': max(x['at'] for x in p['said']), 'src': top['src'], 'quote': top['quote'], 'by': top['by'], 'loc': top['loc'], 'both': p['conf'] == 'both'})
+        rows += [dict(x, src='10-K') for x in ten.values()]
+        rows.sort(key=lambda x: (x['conf'] != 'confirmed', x.get('src') != tk, (cos.get(x['ticker']) or {}).get('mcap_rank') or 999))
+        co['links'] = rows
+        n += len(rows)
+    out['links_at'] = db.get('updated')
+    print(f"회사끼리 연결: {sum(1 for c in cos.values() if c.get('links'))}곳 {n}줄(양쪽에서 셈) · 콜 {len(db.get('by') or {})}개 · {db.get('updated')}")
+
+
 def make_public(out):
     """공개판(석스님 12/8 08:49·15:19·21:35): 문답 답 풀이만 잠금. 질문 요지(qs)·준비 발언 요지(인용 뺌)·콜 한 줄은 누구나."""
     pub = json.loads(json.dumps(out))
@@ -440,6 +475,7 @@ def make_public(out):
         co['qa'] = [{k: x.get(k) for k in ('n', 'topic', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qa') or []]
         co['qs'] = [{k: x.get(k) for k in ('n', 'k', 'topic', 'weight', 'q_ko', 'asker', 'firm', 'a_by') if x.get(k) is not None} for x in co.get('qs') or []]
         co.pop('qa_pre', None)
+        co['links'] = [{k: v for k, v in x.items() if k not in ('quote', 'by', 'loc')} for x in co.get('links') or []]
         if co.get('api_card'):  # 공개 화면 인용은 카드당 6개까지(최종안 3절 확인 2)
             n = 0
             for col in ('left', 'changed', 'guide', 'said_vs_done'):
@@ -464,6 +500,20 @@ def add_notable(out, hub):
         if cd and x.get('filed') and abs((D.date.fromisoformat(cd[:10]) - D.date.fromisoformat(x['filed'][:10])).days) > 60:
             continue
         co['notable'] = {'lines': x['lines'][:3], 'form': x.get('form'), 'filed': x.get('filed')}
+
+
+def check_amounts(out, L):
+    """한국어 글의 억·조 금액을 그 콜의 영어 원문과 맞대 10배 틀린 곳만 고친다(amounts.py, 2026-12-23). 여기서 고치면 화면·넘김 묶음·브리프 요지가 같은 글을 쓴다."""
+    try:
+        import amounts
+        rep = amounts.apply(out, L)
+    except Exception as e:  # noqa: BLE001
+        print('금액 원문 대조 건너뜀:', e)
+        return
+    fx = {t: [f'{a}→{b}' for _, a, b in x['fix']] for t, x in rep.items() if x['fix']}
+    out['amounts'] = {'companies': len(rep), 'n': sum(x['n'] for x in rep.values()), 'fixed': fx,
+                      'not_found': {t: sorted({a for _, a in x['lost']}) for t, x in rep.items() if x['lost']}}
+    print(f"금액 원문 대조: {len(rep)}곳 {out['amounts']['n']}개 · 고침 {sum(map(len, fx.values()))}개 {list(fx)[:8]} · 원문에서 못 찾음 {sum(len(x['lost']) for x in rep.values())}개")
 
 
 def close_out(out, hub, chains):
@@ -516,6 +566,8 @@ def refresh(path, L, outd, hub=None, cov_out=None):
         coverage.apply(out, hub0, cov_out)
     except Exception as e:
         print('기본 지표 점검 건너뜀:', e)
+    check_amounts(out, L)
+    apply_links(out, L)
     signals = close_out(out, hub0, jl(os.path.join(hub0, 'core', 'radar', 'chains.json'), {}) or {})
     os.makedirs(outd, exist_ok=True)
     json.dump(out, open(os.path.join(outd, 'radar.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -849,6 +901,8 @@ def main():
         coverage.apply(out, H, a.cov_out)
     except Exception as e:
         print('기본 지표 점검 건너뜀:', e)
+    check_amounts(out, L)
+    apply_links(out, L)
     signals = close_out(out, H, chains)   # 숫자 확정 뒤 판정·신호·마디 온도·시즌 문장(12/20 P0)
     rep = [c for c in out['companies'].values() if c.get('status') == 'reported']
     season = out.get('season_line') or ''
