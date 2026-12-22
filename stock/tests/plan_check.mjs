@@ -53,5 +53,16 @@ const r4 = computePlan({ ...st4, expenseToday: se4.value, _noAlt: true });
 t('현재 가치 남길 돈 지키며 최대 생활비', r4.lp.depletionAge == null && Math.abs(r4.lp.endBalance - legacyNominal(st4)) < 2e6, r4.lp.endBalance);
 t('남길 돈이 크면 생활비가 줄어듦', se4.value < computePlan(st).alts.find((a) => a.id === 'expense').value);
 
+// 은퇴를 걸치는 해마다 반복 목돈(12/22 다3): 시작 나이와 상관없이 4번 다 한 번씩 빠져야 함
+const sv = { ...st, age: 45, retireAge: 60, inflation: 0, monthly: 0, initial: 1e9, expenseToday: 0, pensions: [], accSegs: [{ from: 1, to: null, rate: 0 }], decSegs: [{ from: 1, to: null, rate: 0 }], _noAlt: true };
+const endOf = (e, o = {}) => computePlan({ ...sv, ...o, events: e ? [{ amount: 2e7, years: 4, dir: 'out', inflate: true, ...e }] : [] }).lp.endBalance;
+const base0 = endOf(null);
+for (const age of [56, 57, 58, 59, 60]) t(`반복 목돈 ${age}세 시작 → 8,000만 원`, Math.abs(base0 - endOf({ age }) - 8e7) < 1, base0 - endOf({ age }));
+t('은퇴 나이 당해 한 번짜리는 한 번만', Math.abs(base0 - endOf({ age: 60, years: 1 }) - 2e7) < 1);
+const inA = computePlan({ ...sv, expenseToday: 1e7, events: [{ age: 58, amount: 2e7, years: 4, dir: 'in' }] }), inB = computePlan({ ...sv, expenseToday: 1e7, events: [{ age: 60, amount: 2e7, years: 4, dir: 'in' }] });
+t('은퇴를 걸치는 수입도 네 번', Math.abs(inA.lp.endBalance - inB.lp.endBalance) < 1, `${inA.lp.endBalance} ${inB.lp.endBalance}`);
+const infl = computePlan({ ...sv, inflation: 3, events: [{ age: 58, amount: 2e7, years: 4, dir: 'out' }] });
+t('물가 기준 연도 그대로(지금 나이부터)', Math.abs(infl.lp.rows[0].event - 2e7 * 1.03 ** 15) < 1 && Math.abs(infl.lp.rows[12].event - 2e7 * 1.03 ** 16) < 1, infl.lp.rows[0].event);
+
 console.log(`plan: 통과 ${ok} / 실패 ${bad}`);
 if (bad) process.exit(1);

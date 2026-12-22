@@ -236,7 +236,7 @@ export function computePlan(st) {
   const ret = {
     currentAge: +st.age, retireAge: +st.retireAge, endAge: +st.endAge, monthlyExpenseToday: +st.expenseToday || 0, inflation: infl,
     pensions: (st.pensions || []).map((p) => { const sa = pensionStartAge(p, st.age); return { monthly: +p.monthly || 0, basis: 'today', startAge: sa, endAge: p.years ? sa + +p.years : null, indexed: p.indexed !== false }; }),
-    events: (st.events || []).filter((e) => e.age >= st.retireAge).map((e) => ({ age: +e.age, amount: +e.amount || 0, dir: e.dir, inflate: e.inflate !== false, years: +e.years || 1 })),
+    events: retireEvents(st.events, +st.retireAge),
     retireSegments: decSegs, compounding: 'effective', withdrawTiming: 'begin', legacy: legacyNominal(st),
   };
   const lp = lifePlan(acc, ret);
@@ -269,6 +269,12 @@ export function computePlan(st) {
     incomeTable: incomeTable(lp.fvAtRetire, infl, Mr),
     firstExpense: lp.rows[0]?.expense || 0, firstPension: lp.rows[0]?.pension || 0,
   };
+}
+
+/** 은퇴 뒤 목돈 — 해마다 반복을 한 해씩 펼친 다음 나이로 거른다(은퇴를 걸치는 반복의 은퇴 뒤 몫이 사라지던 것, 12/22). 은퇴 전 몫은 eventsToLumps(accOnly)가 같은 경계(a < 은퇴 나이)로 가져간다. */
+function retireEvents(events, retireAge) {
+  return (events || []).flatMap((e) => Array.from({ length: +e.years || 1 }, (_, r) => ({ age: +e.age + r, amount: +e.amount || 0, dir: e.dir, inflate: e.inflate !== false, years: 1 })))
+    .filter((e) => e.age >= retireAge);
 }
 
 function eventsToLumps(events, age, retireAge, infl, accOnly) {
