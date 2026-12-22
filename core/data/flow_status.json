@@ -1,6 +1,6 @@
 {
  "_설명": "데이터 흐름 점검(core/data/flow.py) — 원천별 모음·카드·지면 쓰임 개수와 끊긴 곳. 원문 없음.",
- "at": "2026-12-22T09:18+09:00",
+ "at": "2026-12-22T12:40+09:00",
  "date": "2026-12-22",
  "seen": {
   "news_data": true,
@@ -639,5 +639,5 @@
   "hankyung|소화누락": "2026-12-21T11:34+09:00",
   "reports|소화누락": "2026-12-18T22:24+09:00"
  },
- "letter": "/srv/seoks/repos/all/hangseokemail-spec.github.io@main/core/signal/hq/inbox/20261222-0918-flow-데이터흐름-끊김.md"
+ "letter": null
 }
