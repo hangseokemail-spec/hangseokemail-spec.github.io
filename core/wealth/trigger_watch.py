@@ -1119,6 +1119,10 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                 elif x.get('near_at') and (m.get('dist_pct') is None or abs(m['dist_pct']) >= FAR_PCT):
                     x.pop('near_at', None)
                 return
+            alt_ = [z for r in v['rows'] if r['ok'] is None for z in CC._unk(r)]
+            if v['ok'] is None and alt_ and all(CC.ALT_WAIT in str(z['now']) for z in alt_):   # 둘째 원천의 종가만 기다림(아침 8시쯤) — 곧 가려지니 '아직 사고팔지 마세요'를 먼저 보내지 않음. 늦으면 ALT_MISS가 되어 알림
+                x['say_now'] = check_why(v)
+                return
             fire_n = int(x.get('fire_n') or 0) + 1   # 울림 번호 — 풀렸다 다시 맞으면 새 번호라 새 알림(12/22, 전에는 같은 id라 조용히 버려짐)
             x.update(state='발동', fired_at=B.stamp(t), fired_value=now_s)
             rid = B.alert_id('trigger', tid, f"fire:{fire_n}:{sess_of(x, F)}:{CC.act_sig(x)}")   # 할 일이 바뀌면 다른 알림

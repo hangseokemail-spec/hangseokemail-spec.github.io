@@ -1317,6 +1317,58 @@ def est_other():
         CC.EST_TWICE = CC.EST_OTHER = False
 
 
+def two_closes():
+    """12/23 아스트라 19차 — 확정 종가를 두 원천으로. 하나가 틀리면 매매 글도 해제도 없고, 둘째가 늦으면 기다렸다가 냄."""
+    X = {'id': 't-two', 'made': '2026-12-21T10:00+09:00', 'account': 'acc1', 'target': 'BBB', 'side': 'sell', 'until': '2027-02-03', 'stance_gate': ALLG, 'level': 'strong', 'cond': {'type': 'price_below', 'value': 285}, 'label': 'BBB 매도', 'action': 'acc1 BBB 전부 줄이자', 'basis': '시험',
+         'verify': [{'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285}], 'release_verify': [{'type': 'close', 'ticker': 'BBB', 'op': '>=', 'value': 300}]}
+
+    def E(t, c, alt, was=290.0, spx=7250.0):   # alt = 둘째 원천의 그날 종가(None = 아직)
+        day = CC.session('us', at(t))[0].isoformat()
+        f = F(t, day)
+        f['bars']['BBB'] = [(z, was, None) for z in dates(60, day)[:-1]] + [(day, float(c), None)]
+        f['bars']['^GSPC'] = [(z, 7250.0, None) for z in dates(5, day)]
+        f['alt'] = {k: {r[0]: r[1] for r in rows} for k, rows in f['bars'].items()}
+        f['alt']['BBB'].pop(day)
+        f['alt']['^GSPC'][day] = spx
+        if alt is not None:
+            f['alt']['BBB'][day] = float(alt)
+        return f
+    m = '2026-12-24T'
+    y, s, L, tmp = play(X, E(m + '06:40', 284.9, None), live=284.9)
+    ok(y['state'] == '대기' and not s, f'둘째 종가를 기다리는 동안은 조용히 {y["state"]} {s}')
+    y, s, *_ = play(X, E(m + '08:50', 284.9, 284.9), live=284.9, L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '줄이자' in s, f'둘이 같으면 매매 글 {y["state"]} {s}')
+    y, s, *_ = play(X, E(m + '15:00', 284.9, None), live=284.9)
+    ok(y['state'] == AG.NEED and '줄이자' not in s and '아직 사고팔지 마세요' in s, f'둘째가 끝내 안 오면 말없이 두지 않음 {y["state"]} {s}')
+    y, s, *_ = play(X, E(m + '08:50', 284.9, 285.1), live=285.1)
+    ok(y['state'] != '발동' and '줄이자' not in s, f'선을 가르는 0.1% 차이면 매매 글 없음 {y["state"]} {s}')
+    y, s, *_ = play(X, E(m + '08:50', 281.0, 281.4), live=281.0)
+    ok(y['state'] == '발동' and '줄이자' in s, '값이 조금 달라도 선의 같은 쪽이면 나감')
+    y, s, L, tmp = play(X, E(m + '08:50', 300.1, 299.9), live=299.9)
+    ok(y['state'] != '해제', f'종가 하나가 틀려 풀린 것으로 나와도 닫지 않음 {y["state"]}')
+    y, s, *_ = play(X, E('2026-12-25T08:50', 284.0, 284.0, was=290.0), live=284.0, L=L, tmp=tmp)
+    ok(y['state'] == '발동' and '줄이자' in s, f'고쳐진 뒤 다음 날 제대로 나감 {y["state"]} {s}')
+    y, s, *_ = play(X, E(m + '08:50', 300.1, 300.2), live=300.1)
+    ok(y['state'] == '해제', f'둘 다 풀림이면 닫음 {y["state"]}')
+    f = E(m + '08:50', 284.9, 284.9); f['alt'] = {}
+    ok(CC.verify(X, f)['ok'] is None, '둘째 원천을 통째로 못 읽으면 모름')
+    v = {'type': 'ma', 'ticker': 'BBB', 'ma': 50, 'op': '<=', 'pct': -1.5}
+    ok(CC.one(v, X, E(m + '08:50', 285.4, 285.4))['ok'] is True and CC.one(v, X, E(m + '08:50', 285.4, 286.4))['ok'] is None, '이동평균 조건도 둘을 견줌')
+    # 실제 파일에서 읽기 — 알파카 먼저, 없는 날만 키움, VIX는 CBOE, 지수는 SPY 등락
+    d = tempfile.mkdtemp(); H = os.path.join(d, 'H'); os.makedirs(os.path.join(H, 'core', 'series'))
+    for src, day, syms in (('alpaca', '2026-12-24', {'BRK-B': [['2026-12-23', 1, 1, 1, 501.0, 9]], 'SPY': [['2026-12-22', 1, 1, 1, 700.0, 9], ['2026-12-23', 1, 1, 1, 707.0, 9]]}),
+                           ('alpaca', '2026-12-23', {'BRK-B': [['2026-12-22', 1, 1, 1, 490.0, 9], ['2026-12-23', 1, 1, 1, 1.0, 9]]}), ('kiwoom', '2026-12-24', {'BRK-B': [['2026-12-21', 1, 1, 1, 480.0, 9], ['2026-12-22', 1, 1, 1, 2.0, 9]]})):
+        os.makedirs(os.path.join(d, 'data', src, day)); json.dump({'syms': syms}, open(os.path.join(d, 'data', src, day, 'us_daily.json'), 'w'))
+    json.dump({'data': {'2026-12-23': {'vix': 21.5}}}, open(os.path.join(H, 'core', 'series', 'us_cboe.json'), 'w'))
+    was, wk = os.environ.get('RUNNER_ROOT'), os.environ.pop('KIWOOM_DATA', None); os.environ['RUNNER_ROOT'] = d
+    try:
+        a = CC.alt_closes(H, {'BRK-B': 'BRK-B', '^VIX': '^VIX', '^GSPC': '^GSPC'}, {'^GSPC': [('2026-12-22', 7000.0, None), ('2026-12-23', 7100.0, None)]}, at(m + '08:50'))
+    finally:
+        os.environ.pop('RUNNER_ROOT') if was is None else os.environ.update(RUNNER_ROOT=was)
+        wk is None or os.environ.update(KIWOOM_DATA=wk)
+    ok(a['BRK-B'] == {'2026-12-23': 501.0, '2026-12-22': 490.0, '2026-12-21': 480.0} and a['^VIX'] == {'2026-12-23': 21.5} and abs(a['^GSPC']['2026-12-23'] - 7070) < 1e-6, f'둘째 원천 읽기 {a}')
+
+
 def seventh_neon():
     """12/22 네온 일곱 번째 — 풀림은 판단 뒤 한 번이라도 닿았나로. 닿은 날 자료가 늦거나 대세로 쉬었어도 잊지 않음."""
     BUY = {'id': 't-rel', 'made': '2026-12-22T10:00+09:00', 'account': 'acc1', 'target': 'AAA', 'side': 'buy', 'until': '2027-01-15', 'stance_gate': ALLG, 'level': 'strong',
@@ -1525,3 +1577,9 @@ def seventh_neon():
 
 if __name__ == '__main__':
     main()
+    two_closes()
+    # 둘째 원천이 늘 같은 값을 주는 세상에서도 모든 장면이 그대로인가
+    one_, SAME = CC.one, lambda F: {k: {r[0]: r[1] for r in rows if r[1]} for k, rows in F['bars'].items()}
+    CC.one = lambda v, x, F, floor=None: one_(v, x, F if 'alt' in F else {**F, 'alt': SAME(F)}, floor)
+    main()
+    print(f'두 원천으로 다시 돌려도 같음 — 모두 {N}개 통과')
