@@ -15,6 +15,7 @@ import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import board  # noqa: E402
 import council  # noqa: E402
 import engines  # noqa: E402
 import policy  # noqa: E402
@@ -75,8 +76,8 @@ class Journal:
 
 
 class PB:
-    def __init__(self, cfg, uni, journal, ask=None, clock=None):
-        self.cfg, self.uni, self.journal, self.ask = cfg, uni, journal, ask
+    def __init__(self, cfg, uni, journal, ask=None, clock=None, board_path=board.BOARD):
+        self.cfg, self.uni, self.journal, self.ask, self.board_path = cfg, uni, journal, ask, board_path
         self.now = clock or (lambda: dt.datetime.now(KST))
 
     @staticmethod
@@ -103,10 +104,11 @@ class PB:
         if self.ask and on_progress and any(signals.values()):
             on_progress(render.progress(subject, {**state, 'council': True}))
         out, now = [], self.now()
+        table = board.load(now, self.board_path)
         for kind in kinds:
             d = policy.decide(signals, kind, now, subject['type'], subject.get('stock_market', True))
             c = council.hold(subject, signals, d, self.ask, self.cfg) if self.ask else {**council.fallback(subject, signals, d), 'seats': {}, 'errors': {}}
-            out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c)})
+            out.append({'kind': kind, 'decision': d, 'council': c, 'text': render.answer(subject, signals, d, c, board.standing(table, signals, d))})
             self.journal.add({'id': qid, 'at': now.isoformat(timespec='seconds'), 'subject': subject, 'kind': kind, 'pick': c['pick'],
                               'decision': d, 'council': c, 'signals': signals, 'engine_errors': errs})
             if kind == 'entry':
@@ -119,6 +121,8 @@ class PB:
     def handle(self, text, on_progress=None):
         """질문 글 → 보낼 글 목록"""
         q = resolve.parse(text, self.uni)
+        if q.get('list'):
+            return [render.ranking(board.load(self.now(), self.board_path), q['list'], q['set'], q['only'])]
         if not q['subjects']:
             return [render.UNKNOWN if resolve.ENTRY.search(text) or resolve.HOLDER.search(text) else render.HELP]
         now = self.now()

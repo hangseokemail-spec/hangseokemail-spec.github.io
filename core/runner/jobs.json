@@ -1262,6 +1262,39 @@
    "note": "타점(ta/) 매일 갱신 — 석스님 12/22 09:53 결정 카드 'seoks.app에 올리기', ta 편지 20261222-0954. 아침 순서 chart-daily 바로 뒤. 손 실행 core/runner/kick/ta-build.txt"
   },
   {
+   "name": "pb-board",
+   "lane": "signal",
+   "repo": "hangseokemail-spec.github.io",
+   "where": "server",
+   "where_why": "키 없음·표준 라이브러리 · 공개된 세 앱(regime·ta·fund)의 답과 서버 시세 풀만 읽음",
+   "mem_mb": 250,
+   "mem_src": "추정(세 앱을 한 번에 둘씩 부름, 12/22 클라우드 약 90초)",
+   "timeout_min": 10,
+   "cron": [
+    "25 9 * * 2-6",
+    "40 18 * * *"
+   ],
+   "late_ok_min": 180,
+   "cmd": [
+    "python3 core/pb/board.py build"
+   ],
+   "commit": {
+    "paths": [
+     "pb/board.json",
+     "core/pb/evo/log"
+    ],
+    "message": "종합 점수판 {kst_date} {kst_hm}(서버)",
+    "theirs": true
+   },
+   "note": "사 말아 종합 점수와 순위(core/pb/BLEND.md, 화면 /pb/). fund-daily(09:05·17:50)와 regime-daily(18:25) 뒤. 자료가 모자라거나 펀더멘털 답이 공개 목록과 크게 다르면 앞 점수판을 그대로 두고 실패로 끝남. 손 실행 core/runner/kick/pb-board.txt",
+   "settle": {
+    "reads": [
+     "us_equity"
+    ],
+    "note": "09:25 회차는 06:40 시세가 굳은 뒤"
+   }
+  },
+  {
    "name": "stock-fund",
    "workflow": "stock-fund.yml",
    "lane": "slow",

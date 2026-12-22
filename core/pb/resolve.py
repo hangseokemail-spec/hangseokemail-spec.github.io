@@ -16,6 +16,9 @@ ONLY = {'macro': re.compile(r'매크로|거시|경기|데드 ?캣|변곡점'),
 # 주식시장이 내려도 함께 내리지 않거나 거꾸로 가는 상품. 매크로 앱은 주식시장 이야기라 이들을 막지 않는다.
 OTHER_ASSET = re.compile(r'국고채|국채|채권|회사채|금현물|골드|금 ?선물|달러선물|인버스|treasury|\bbond|\bgold\b|\bsilver\b|inverse|ultrashort|\bbear\b|\bshort\b(?! ?term)', re.I)
 OTHER_TICKERS = {'TLT', 'IEF', 'SHY', 'BIL', 'SGOV', 'AGG', 'BND', 'LQD', 'TMF', 'GLD', 'IAU', 'SLV', 'SH', 'SDS', 'PSQ', 'SQQQ', 'SPXU', 'SPXS', 'SOXS', 'TZA', 'UVXY', 'VXX', 'UUP'}
+# 종목을 대지 않고 "지금 뭐 사?"처럼 순위를 묻는 말
+LIST = re.compile(r'뭐|뭘|무엇|무얼|어떤 ?(?:걸|거|것|종목|주식|회사|기업)|어느 ?(?:종목|주식|회사|기업)|살 ?만한|순서|순위|추천|목록|리스트|점수')
+SETS = {'ndx100': re.compile(r'(?:나스닥|NASDAQ|QQQ) ?(?:100)?', re.I), 'sp500': re.compile(r'(?:S&P|에스앤피|SP) ?500|S&P|에스앤피', re.I), 'top50': re.compile(r'(?:시총|시가총액) ?(?:상위)? ?(?:50위?)?|대형주')}
 MARKET = re.compile(r'시장|장세|미국 ?주식|증시|나스닥|S&P|에스앤피|지수|미장|미국장|주식 ?비중|현금 ?비중', re.I)
 
 
@@ -121,6 +124,14 @@ MARKET_SUBJECT = {'type': 'market', 'ticker': '^GSPC', 'name': '미국 주식시
 def parse(text, uni, limit=3):
     """→ {subjects, kinds, extra(잘린 수), only(한 앱만 물었으면 그 이름)}. 무엇을 묻는지 모르면 subjects가 비어 있다."""
     ts, one = uni.find(text), only(text)
+    if ts and LIST.search(text):      # "나스닥100에서 뭐 사?"의 나스닥은 QQQ가 아니라 고를 범위다
+        rest = text
+        for rx in SETS.values():
+            rest = rx.sub(' ', rest)
+        ts = uni.find(rest) if rest != text else ts
+    if not ts and one != 'macro' and LIST.search(text):
+        side = 'sell' if kinds(text) == ['holder'] else 'buy'
+        return {'subjects': [], 'kinds': kinds(text), 'extra': 0, 'only': one, 'list': side, 'set': next((k for k, rx in SETS.items() if rx.search(text)), None)}
     if one == 'macro' or (not ts and one is None and MARKET.search(text)):
         return {'subjects': [MARKET_SUBJECT], 'kinds': kinds(text), 'extra': 0, 'only': 'macro'}
     if ts:
