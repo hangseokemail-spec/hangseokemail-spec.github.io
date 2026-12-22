@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory() as d:
     ok(T._after(c["DIV"], "2026-10-03") is None, "기준일 봉 없으면 보류")
     ok(F.line_scale(raw["SPL"], d0, 1000) == 0.1 and F.line_scale(raw["DIV"], d0, 100) == 1.0, "선 배수: 분할 0.1·배당 1")
     ok(F.line_scale(raw["DIV"], "2026-10-03", 100) is None and F.line_scale(None, d0, 100) is None and F.line_scale(raw["DIV"], d0, None) is None, "못 재면 None")
+    ok(all(F.line_scale(raw["DIV"], d0, v) is None for v in (float("nan"), -100, float("inf"), 0, "abc")), "이상한 기록 종가는 보류(채점이 멈추지 않음)")
     px = {t: F.load_px(d, t) for t in ("SPL", "DIV")}; spy = F.load_px(d, "SPY").close
     o = lambda t, rec, **row: G.outcome(px, spy, t, d0, row, raw[t], rec)   # noqa: E731
     r = o("SPL", 1000, stop=950, buy=[960], sell=[1100])

@@ -76,8 +76,11 @@ def line_scale(raw, date, rec):
     """그날 적어 둔 가격선(손절·매수·매도)을 지금 원시 봉의 분할 기준으로 옮기는 배수 = 지금 원시 종가 ÷ 기록 종가.
     2% 안이면 분할이 없던 것(반올림·늦은 정정)이라 1. 기준일 봉이나 기록 종가가 없으면 None(판정 보류). 배당은 선을 옮기지 않는다(12/22 다4)."""
     d = pd.Timestamp(date)
-    if raw is None or not rec or d not in raw.index: return None
-    k = float(raw.close.loc[d]) / float(rec)
+    if raw is None or d not in raw.index: return None
+    try: c, r = float(raw.close.loc[d]), float(rec)
+    except (TypeError, ValueError): return None
+    if not (c > 0 and r > 0 and c != float("inf") and r != float("inf")): return None   # 유한한 양수끼리만(NaN은 비교에서 거짓)
+    k = c / r
     return 1.0 if abs(k - 1) <= 0.02 else k
 
 

@@ -135,7 +135,7 @@ def real_perf(px_dir):
                 k = F.line_scale(R.get(t), d, z.get("close"))
                 if z.get("stop") is not None and k:   # 선은 분할만 옮기고 원시 종가와 견줌(grade.py·sayo.py와 같게 '<')
                     ss = R[t].close; ss = ss[ss.index > pd.Timestamp(d)]
-                    row["stop_hit"] = bool(len(ss) and float(ss.min()) < z["stop"] * k)
+                    if len(ss): row["stop_hit"] = bool(float(ss.min()) < z["stop"] * k)   # 뒤 봉이 아직 없으면 비워 둠('안 깸'과 구별). 화면 뜻대로 '그 뒤 지금까지'
             picks.append(row)
         tn = s.get("turn") or {}
         days[d] = {"n": len(picks), "picks": picks, "spy": spy, "mkt": (s.get("market") or {}).get("state"),
