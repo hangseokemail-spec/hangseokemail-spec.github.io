@@ -3173,7 +3173,8 @@
    "after": [
     "etf-gem-fill:changed"
    ],
-   "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로", "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
+   "cron_why": "12/22 금융 프로젝트: 07:45 칸이 아침 밀림으로 08:2x에 돌아 08:20 브리프를 놓침 → 07:00 칸 더함(07:xx라 --if-late, 늦은 ETF 없으면 건너뜀)·아침 순서 목록에 etf 셋을 macro-cmdty 뒤로",
+   "after_why": "12/22 금융 프로젝트: 제미나이 빈칸이 원장에 새로 쓰이면 바로 다시 수집(시각 칸이 줄 밀림으로 사라져도)",
    "checkouts": [
     {
      "repo": "etf-tracker",
@@ -3884,7 +3885,8 @@
    "cron": [
     "7,22,37,52 * * * *"
    ],
-   "late_ok_min": 12, "starve_min": 45,
+   "late_ok_min": 12,
+   "starve_min": 45,
    "log_skip": false,
    "cmd": [
     "python3 core/b/a_forward.py net"
@@ -9034,7 +9036,7 @@
     "5 8 * * 2-6",
     "12 8 * * 2-6"
    ],
-   "late_ok_min": 5,
+   "late_ok_min": 12,
    "cmd": [
     "python3 core/data/t40_ret.py || echo \"TOP40 수익률 못 만듦 — 화면은 hilo만(core/data/t40_ret.py)\"",
     "SEOKS_DATA=\"$RUNNER_TMP/seoks/data\" LEDGER_DIR=\"$RUNNER_TMP/ledger\" python3 core/brief/tools/lock.py --pre || echo '고칠 것 있음 — core/brief/check/ 참고(막지 않음)'"
@@ -9062,7 +9064,8 @@
      "repo": "seoks",
      "link": "{tmp}/seoks"
     }
-   ]
+   ],
+   "late_why": "12/22 A 신선도: late_ok 5라 07:25(agent-tasks 큰 자리 9분)·07:45(prices-daily 9분) 칸이 사라지고 08:05에야 돎 — 12분(다음 칸 전)"
   },
   {
    "name": "newhigh-keep",
@@ -17695,7 +17698,7 @@
     "log-tail",
     "runner-log"
    ],
-   "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정]",
+   "about": "12/10 B 실행기(일감 20261210-0840): 08:20·08:23·08:26 brief-lock이 허브 저장소 잠금을 못 잡아(같은 때 yf-est 등 긴 작업이 허브를 붙듦) 08:30 손 잠금. 화~토, 예상 시간(est_min, 없으면 min(timeout_min, 15분))이 08:20 전에 못 끝날 작업은 그때부터 08:35까지 시작하지 않음(runner.py brief_hold). 브리프 원천·배포·짧은 작업은 allow·4분 이하라 그대로 · 동료 검토(GPT 12/10) 받음: 허브 저장소를 쓰는 작업만, 예상 시간 상한 25분, 08:35에 오늘 판(core/brief/locked/<날짜>.json)이 아직 없으면 09:30까지 3분씩 더 미룸. 원인은 커밋 시각 기준 [추정] · 12/22 A 신선도: 허브를 안 쓰는 작업도 큰 자리면 같은 창에 시작 안 함(seat_hold, false면 예전대로) — etf-us-changes-kick 08:15~08:23이 brief-lock을 3분 밀었음",
    "max_to": "09:30"
   },
   "game_hours_why": "12/11 19:38 석스님 \"아이들 게임은 주말에만 1~2시간 밖에 안해.. 그 정도 메모리를 묶어놓을 이유가 없어\" — 13~21시 700M 묶음을 끔(00:00~00:00 = 게임 시간 없음, 늘 night 한도 1400M). 게임·Caddy·Nova는 seoks-memmode의 oom_score -500 보호로 메모리가 모자라면 본부 작업이 먼저 죽음. 되살리려면 이 칸을 [\"13:00\",\"21:00\"]로",
