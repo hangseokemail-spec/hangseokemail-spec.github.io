@@ -35,16 +35,16 @@ h2{{font-weight:800;font-size:27px;line-height:34px;letter-spacing:-.035em}}</st
 <div class="a s no" style="left:308px;top:22px;font-size:14px;line-height:20px;color:#333">제11호<br>2026년 12월 22일 화요일</div>
 <div class="a s no" style="right:44px;top:22px;font-size:14px;line-height:20px;text-align:right;color:#333">12월 21일 종가　<b>S&amp;P 500</b> {N['n18']['d']} ({N['n1']['d']})　<b>미 10년물</b> {N['n4']['d']} ({N['n3']['d']})　<b>브렌트</b> {N['n34']['d']} ({f('{{n33}}')})　<b>VIX</b> {N['n7']['d']}<br>다음 고비　<b>미국 11월 근원 PCE</b>　12월 23일 밤 10시 30분</div>
 <div class="r" style="left:44px;top:76px;width:1278px;height:3px"></div>
-<div class="a" style="left:44px;top:92px;width:845px;height:480px;background:#c98a2a url({img}) center/cover"></div>
-<div class="a s" style="left:44px;top:579px;width:845px;font-size:13.5px;line-height:20px;color:#444"><span class="no">법이 시행되면 이미 중국에 설치한 장비를 정비할 때도 미국 허가를 받아야 한다. <span style="color:#777">그림은 코드로 그린 상상도</span></span></div>
+<div class="a" style="left:44px;top:92px;width:845px;height:518px;background:#c98a2a url({img}) center/cover"></div>
+<div class="a s" style="left:44px;top:617px;width:845px;font-size:13.5px;line-height:20px;color:#444"><span class="no">법이 시행되면 이미 중국에 설치한 장비를 정비할 때도 미국 허가를 받아야 한다. <span style="color:#777">그림은 코드로 그린 상상도</span></span></div>
 <h1 class="a no" style="left:911px;top:84px;width:411px;font-weight:900;font-size:52px;line-height:61px;letter-spacing:-.06em">칩 수출통제 강화법,<br>하원도 반대 없이 통과</h1>
-<div class="a s no" style="left:911px;top:217px;font-weight:600;font-size:21px;line-height:30px;letter-spacing:-.03em">엔비디아보다 장비사에 부담</div>
-<div class="a b ju" id="lead" style="left:911px;top:259px;width:411px"><p>{sents(fact(0,0),3)}</p><p>{sents(fact(0,1),4)}</p><p>{sents(f(hot[0]['meaning']).split(chr(10))[0],5)}</p></div>
-<div class="r" style="left:44px;top:612px;width:845px;height:1px"></div>
-<h2 class="a no" style="left:44px;top:624px">후티, 사우디 공격에 유가 다시 올라<br>10년물 금리 내리기 더 어려워졌다</h2>
-<div class="a b ju" id="s1" style="left:44px;top:701px;width:411px;font-size:16px;line-height:26px"><p>{sents(fact(1,0),5)}</p></div>
-<h2 class="a no" style="left:478px;top:624px;font-weight:500">AI 투자, 버는 돈을 넘어섰다<br>빚 위험은 브로드컴 같은 칩 회사로</h2>
-<div class="a b ju" id="s2" style="left:478px;top:701px;width:411px;font-size:16px;line-height:26px"><p>{sents(fact(3,0),3)}</p></div>
+<div class="a s no" style="left:911px;top:221px;font-weight:600;font-size:21px;line-height:30px;letter-spacing:-.03em">엔비디아보다 장비사에 부담</div>
+<div class="a b ju" id="lead" style="left:911px;top:271px;width:411px;line-height:28px"><p>{sents(fact(0,0),3)}</p><p>{sents(fact(0,1),4)}</p><p>{sents(f(hot[0]['meaning']).split(chr(10))[0],5)}</p></div>
+<div class="r" style="left:44px;top:649px;width:845px;height:1px"></div>
+<h2 class="a no" style="left:44px;top:660px">후티, 사우디 공격에 유가 다시 올라<br>10년물 금리 내리기 더 어려워졌다</h2>
+<div class="a b ju" id="s1" style="left:44px;top:736px;width:411px;font-size:16px;line-height:26px"><p>{sents(fact(1,0),5)}</p></div>
+<h2 class="a no" style="left:478px;top:660px;font-weight:500">AI 투자, 버는 돈을 넘어섰다<br>빚 위험은 브로드컴 같은 칩 회사로</h2>
+<div class="a b ju" id="s2" style="left:478px;top:736px;width:411px;font-size:16px;line-height:26px"><p>{sents(fact(3,0),3)}</p></div>
 <div class="r" style="left:44px;top:884px;width:1278px;height:1px"></div>{cells}
 {fit}</body></html>'''
     open(OUT+'brief-1/index.html','w').write(h)
