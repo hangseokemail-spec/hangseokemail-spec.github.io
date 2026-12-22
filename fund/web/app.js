@@ -114,7 +114,7 @@
     const row = IX.rows.find(r => r.t === t);
     if (!row) return msg(`${esc(t)}는 아직 다루지 않는 종목입니다`, `지금은 미국 상장사 ${IX.rows.length}곳을 봅니다. ETF는 회사가 아니라서 실적으로 값을 재지 않습니다. 위에서 다른 회사를 찾아 주세요.`);
     if (row.st === 'unsupported') return msg(`${esc(row.n)}, 판정 보류`, `${esc(row.r)}. 새 자료가 들어오면 다시 계산합니다.`);
-    let o; try { o = (await (packs[row.g] ||= fetch(`g${row.g}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { packs[row.g] = null; throw e; })))[t]; if (!o) throw 0; } catch { return msg('자료를 불러오지 못했습니다', '잠시 뒤 새로 고쳐 주세요.'); }
+    let o; try { o = (await (packs[row.g] ||= fetch(`g${row.g}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { packs[row.g] = null; throw e; })))[t]; if (!o) throw 0; } catch { return msg('자료를 불러오지 못했습니다', '잠시 뒤 새로 고쳐 주세요.'); }
     if (key() !== t) return; const v = row.sb == null ? 'none' : o.entry; document.title = `${o.name} ${KO[v]}`;
     const L = list(), at = L.findIndex(r => r.t === t), pv = at > 0 ? L[at - 1] : null, nx = at >= 0 && at < L.length - 1 ? L[at + 1] : null, can = r => r && r.st !== 'unsupported', bank = o.kind === 'bank', K = Object.keys(TAB).filter(k => ({ score: row.sb != null, price: !!o.buy_px, grow: !!o.gs || bank && !!o.roes, margin: o.years.length > 2 && !bank, own: ['pe', 'pb', 'ps'].some(x => o.own[x].now), said: 1, check: o.checks.length || o.counter.length, play: !!o.p })[k]);
     if (!K.includes(tab)) tab = K[0];
@@ -193,5 +193,5 @@
   addEventListener('hashchange', route); wide.addEventListener('change', () => { if (document.body.dataset.v === 'rank') draw(); }); slim.addEventListener('change', () => IX && route());
   addEventListener('keydown', e => { if (e.target.closest('input') || document.body.dataset.v !== 'co') return; const a = $$('.pn > *')[e.key === 'ArrowLeft' ? 0 : e.key === 'ArrowRight' ? 1 : 9]; if (a?.href) location.hash = a.hash; });
   addEventListener('claude:export', e => { if ($('#tb')) e.detail.setRows('#tb', list().map(r => ({ 순위: r.rb ?? '', 회사: r.n, 티커: r.t, 판정: KO[r.entry || 'none'], '살 점수': r.sb ?? '', '팔 점수': r.ss ?? '', 기대수익률: r.er == null ? '' : pc(r.er, 1), '지금 값': r.price || '', '살 값': r.buy_px || '' }))); });
-  fetch('index.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { IX = j; Calc.P = j.P; $('#foot').textContent = `SEC 공시와 어닝콜만 씁니다. 주가 ${ymd(j.price_d)} 종가. 추정은 틀릴 수 있고 투자 결정과 책임은 본인에게 있습니다.`; route(); }).catch(() => { main.innerHTML = '<div class="pane solo"><div><h1>자료를 불러오지 못했습니다</h1><p class="lead">잠시 뒤 새로 고쳐 주세요.</p></div></div>'; });
+  fetch('index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { IX = j; Calc.P = j.P; $('#foot').textContent = `SEC 공시와 어닝콜만 씁니다. 주가 ${ymd(j.price_d)} 종가. 추정은 틀릴 수 있고 투자 결정과 책임은 본인에게 있습니다.`; route(); }).catch(() => { main.innerHTML = '<div class="pane solo"><div><h1>자료를 불러오지 못했습니다</h1><p class="lead">잠시 뒤 새로 고쳐 주세요.</p></div></div>'; });
 }

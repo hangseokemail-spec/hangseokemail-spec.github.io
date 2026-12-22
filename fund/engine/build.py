@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """화면이 읽을 자료: index.json(모든 회사 한 줄씩) + g0~g7.json(회사 자세히, 여덟 묶음) + 화면 파일. 발행할 것은 이 12개뿐이다.
 d/<티커>.json은 검사용. 판정은 앱 폴더의 record/<날짜>.json에 남겨 나중에 채점한다."""
-import datetime as dt, json, os, shutil
+import datetime as dt, hashlib, json, os, shutil
 import engine, model, pool, report, score
 from panel import ttm
 
@@ -51,5 +51,9 @@ def main(out, public=False):
     json.dump(dict(built=dt.datetime.now(report.KST).isoformat(timespec='minutes'), price_d=max(x.get('pd') or '' for x in I), P=model.P, BUY=engine.BUY, AVOID=engine.AVOID, RF=engine.RF, model=model.VERSION, rules=engine.RULES, score=score.VERSION, proof=score.PROOF, of=len(SC), sets=pool.sets(), rec=report.REC, rows=I), open(out + '/index.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for i, g in enumerate(G): json.dump(g, open(f'{out}/g{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for f in ('index.html', 'app.js', 'calc.js', 'textfit.js'): shutil.copyfile(f'{root}/web/{f}', f'{out}/{f}')
+    # 주소에 내용 지문을 붙여, 브라우저가 기억한 옛 스크립트가 새 화면과 섞이지 않게 한다
+    h = open(out + '/index.html').read()
+    for f in ('app.js', 'calc.js', 'textfit.js'): h = h.replace(f'src="{f}"', f'src="{f}?v={hashlib.sha256(open(f"{out}/{f}", "rb").read()).hexdigest()[:10]}"')
+    open(out + '/index.html', 'w').write(h)
     os.makedirs(root + '/record', exist_ok=True); json.dump(dict(rules=engine.RULES, model=model.VERSION, score=score.VERSION, date=today, v=log), open(f'{root}/record/{today}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print(len(I), '개 회사,', sum(os.path.getsize(f'{out}/g{i}.json') for i in range(8)) // 1024, 'KB')
