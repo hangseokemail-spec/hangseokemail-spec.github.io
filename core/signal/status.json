@@ -1,18 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-22T12:22:06+09:00",
+ "updated": "2026-12-22T12:39:02+09:00",
  "letters": {
-  "core/signal/a-takeover/inbox/20261221-0821-알고리즘-주간-수리.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-21T08:21:57+09:00"
-  },
-  "core/signal/hq/inbox/20261221-0819-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-21T08:21:57+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9DJpGAWtYahQo2uxo"
-  },
   "core/signal/hq/inbox/20261221-0831-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -481,6 +470,19 @@
    "status": "fired",
    "at": "2026-12-22T12:22:06+09:00",
    "url": "https://claude.ai/code/cse_01VsSCNuMjhYNT6GGkt7xdpF"
+  },
+  "core/signal/hq/inbox/20261222-1238-brain-I빠짐-2026-12-22.md": {
+   "app": "hq",
+   "status": "fired",
+   "at": "2026-12-22T12:39:02+09:00",
+   "url": "https://claude.ai/code/cse_01VsSCNtjKhh3Xbp8nKcgCGG"
+  },
+  "core/signal/hq/inbox/20261222-1238-brain-적용실패-2026-12-22.md": {
+   "app": "hq",
+   "status": "deferred",
+   "at": "2026-12-22T12:39:02+09:00",
+   "not_before": "2026-12-22T12:44:02+09:00",
+   "note": "5분 간격"
   }
  }
 }
