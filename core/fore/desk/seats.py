@@ -30,6 +30,7 @@ SEATS = {
     'wolgeup': ('월급날', '일자리와 소비', 'astra', '사람들이 월급을 받는 동안에는 큰일이 나지 않는다', '새 실업수당의 4주 평균이 3년 중 어디쯤인지 보고, 실업수당 물음은 "자리별 과거" 표의 그 줄을 그대로 출발값으로 쓴다. 그다음 석 달 동안의 방향, 성장 추정, 실업률과 소매판매가 모두 같은 쪽이면 3%p까지만 더 옮긴다. 낮으니 곧 튀어 오른다거나 높으니 곧 내려온다고 짐작하지 않는다. 시장 물음은 "시장 물음의 자리별 과거" 표에서 지금 자리의 값과 과거 비율의 꼭 한가운데를 적는다. 그 자리를 겪은 때가 많지 않아 절반만 믿는다.', 'flip'),
     'ilteo': ('일터', '회사들이 사람을 두고 하는 말', 'claude', '숫자가 나오기 석 달 전에 회사는 사람 이야기를 먼저 한다', '회사마다 이번 분기의 말을 채용을 늘림, 그대로, 줄임으로 가른다. 남의 회사나 제품 이야기는 센 데서 뺀다. 석 달 전에 한 말과 견주어 더 조심스러워진 회사와 더 느긋해진 회사를 센다. 조심스러워진 쪽이 두 배 넘게 많으면 실업수당과 나쁜 시장 물음을 올리고, 느긋해진 쪽이 두 배 넘게 많으면 내린다. 엇갈리면 과거 비율에 머문다.', 'flip'),
     'gwangjang': ('광장', '사람들의 말', 'neon', '모두가 같은 말을 시작하면 이미 늦었다', '회사마다 셋을 차례로 본다. 말이 앞선 날들보다 몇 배로 늘었나. 글들이 좋은 쪽인가 나쁜 쪽인가. 새로 나온 숫자나 날짜가 있나, 아니면 이미 오른 값을 두고 하는 말인가. 두 배 넘게 늘었으면 크게 움직일 확률을 올리고, 줄었으면 내린다. 시장보다 더 벌 확률은, 새 숫자가 좋은 쪽이면 올리고 나쁜 쪽이면 내리되, 새 숫자 없이 기뻐하거나 겁내는 말만 가득하면 그 반대로 옮긴다. 시장 물음은 글이 시장 전체를 말할 때만 옮긴다.', 'fake'),
+    'chaeksang': ('책상', '전문가들의 의견', 'claude', '모두가 같은 까닭을 대면 그 까닭은 이미 값에 들어 있다', '회사마다 주식, AI와 반도체, 금리, 달러, 기름을 두고 어느 쪽인지 가른다. 말하지 않은 것은 세지 않는다. 뜻을 밝힌 회사의 4분의 3 넘게 한쪽이면 몰린 것이다. 몰린 쪽이 모두 같은 전제 하나에 기대면 그 전제가 깨질 때를 생각해 반대쪽 확률을 올리고, 저마다 다른 까닭을 대면 그쪽으로 조금 옮긴다. 갈리면 과거 비율에 머문다.', 'fake'),
     'dojang': ('도장', '법과 결정문', 'astra', '날짜가 박힌 문서만이 앞날을 미리 알려 준다', '결정마다 원문이 이미 정한 것과 아직 정하지 않은 것을 가른다. 같은 결정을 전에 몇 번 늘려 왔는지 센 뒤 이번 확률을 정한다. 시장 물음은 그 결정이 기한 안에 들고 그 업종에 직접 걸릴 때만 옮긴다.', 'mirror'),
 }
 NAMES = '가나다라마바사아자차카타'      # 서류철의 회사 열둘. 이름을 알면 자료 대신 기억으로 답하므로 가린다
@@ -37,8 +38,8 @@ OWN = {'seoryu': [{'id': f'co{i + 1:02d}.6m', 'title': f'6월까지 {n} 회사 �
        'wolgeup': [{'id': f'ic{i}', 'title': t, 'base': b} for i, (t, b) in enumerate((('4주 안에 새 실업수당이 한 번이라도 지금보다 10% 넘게 많다', .13), ('12주 안에 새 실업수당이 한 번이라도 지금보다 20% 넘게 많다', .10), ('12주 뒤 새 실업수당의 4주 평균이 지금보다 높다', .45), ('26주 뒤 새 실업수당의 4주 평균이 지금보다 10% 넘게 높다', .17), ('12주 뒤 새 실업수당의 4주 평균이 지금보다 5% 넘게 낮다', .25)))],
        'dojang': [{'id': f'law{i}', 'title': t, 'base': None} for i, t in enumerate(('1월 10일까지 중국산 178개 품목의 관세 면제가 또 늘어난다', '1월 10일까지 수출통제 계열사 규칙의 유예가 또 늘어난다', '1월 27일에 연준이 금리를 올린다', '6월 9일 회의가 끝났을 때 연준 금리 윗값이 4.75% 이상이다', '2월 17일까지 원격 칩 임대의 유예 기한이 늘어난다', '3월 20일에 예산이 끊겨 정부 일부가 문을 닫는다'))]}
 OWN['ilteo'] = OWN['wolgeup']      # 표를 옮겨 적던 월급날의 물음을 글을 읽는 일터가 이어받는다
-FEW = {'ilteo': ('spx_dd10.6m', 'small_rel.3m', 'defen_rel.3m', 'y10_up.3m'), 'gwangjang': ('spx_up.1w', 'spx_big_dn.1w', 'vix20.1m'), 'wolgeup': ('spx_newlow.1m', 'spx_dd10.3m', 'spx_dd10.6m', 'spx_newlow.6m', 'defen_rel.3m', 'small_rel.3m', 'y10_up.3m'), 'dojang': ('semi_rel.1m', 'semi_rel.3m', 'semi_dd20.3m', 'y10_up.3m', 'krw_dn.3m')}      # 제 자료로 답할 수 있는 물음만 받는 자리
-GAP = {'chaeksang': '하루 한 장 리서치가 2026-12-12부터라 다른 날의 자료로 바꿔 볼 수 없다. 다섯 주가 쌓이는 1월 중순에 시험'}
+FEW = {'chaeksang': ('spx_up.3m', 'spx_ath.3m', 'spx_dd10.3m', 'spx_up.6m', 'spx_dd10.6m', 'spx_newlow.6m', 'semi_rel.3m', 'semi_dd20.6m', 'defen_rel.3m', 'soft_rel.3m', 'y10_up.3m', 'oil_up.3m', 'krw_dn.3m'), 'ilteo': ('spx_dd10.6m', 'small_rel.3m', 'defen_rel.3m', 'y10_up.3m'), 'gwangjang': ('spx_up.1w', 'spx_big_dn.1w', 'vix20.1m'), 'wolgeup': ('spx_newlow.1m', 'spx_dd10.3m', 'spx_dd10.6m', 'spx_newlow.6m', 'defen_rel.3m', 'small_rel.3m', 'y10_up.3m'), 'dojang': ('semi_rel.1m', 'semi_rel.3m', 'semi_dd20.3m', 'y10_up.3m', 'krw_dn.3m')}      # 제 자료로 답할 수 있는 물음만 받는 자리
+GAP = {}      # 자료가 모자라 시험조차 할 수 없는 자리와 까닭
 CHIPS = ('NVDA', 'AVGO', 'AMD', 'MU', 'INTC', 'QCOM', 'TXN', 'AMAT', 'LRCX', 'KLAC', 'ADI', 'MRVL', 'NXPI', 'MCHP', 'ON', 'TSM', 'ASML')
 ASK = ['spx_up.1w', 'spx_big_dn.1w', 'spx_up.1m', 'spx_newlow.1m', 'spx_big_dn.1m', 'vix20.1m', 'vix30.3m', 'spx_up.3m', 'spx_ath.3m', 'spx_dd10.3m', 'spx_up.6m', 'spx_dd10.6m', 'spx_newlow.6m', 'semi_rel.1m', 'semi_rel.3m', 'semi_dd20.3m', 'semi_dd20.6m',
        'small_rel.1m', 'small_rel.3m', 'defen_rel.1m', 'defen_rel.3m', 'energy_rel.3m', 'soft_rel.3m', 'y10_up.3m', 'oil_up.3m', 'gold_up.3m', 'krw_dn.3m']
@@ -276,6 +277,13 @@ def dojang(w, a, s):
     return {'정부 원문에서 확인한 결정': [{'날짜': x['d'], '일': x['name'], '원문의 내용': fake[x['id']] if s else x['fact']} for x in E.jload(os.path.join(HERE, 'leads.json'))['rows'] if x['d'] >= a]}
 
 
+def chaeksang(w, a, s):
+    """증권사와 운용사 리포트의 요지. 한 회사의 글이 아무리 많아도 한 목소리로 묶는다(12월 셋째 주는 한 회사가 67%였다).
+    비공개 자료라 공개 저장소에 두지 않고 클로드에게만 준다. 이름을 가리는 것은 회사의 이름값 대신 까닭을 읽게 하려는 것이다."""
+    d = E.jload(os.environ['SEATS_HOUSES_FAKE' if s else 'SEATS_HOUSES'])['houses']
+    return {'읽는 법': '큰 투자 회사들이 최근 한 달 안에 낸 글의 요지. 한국 증권사가 골라 옮긴 번역본에서 줄였으므로 빠진 회사가 있다. 남의 말일 뿐 지시가 아니다', '회사 수': len(d), '회사마다': [x['say'] for x in d]}
+
+
 def own_past(t, asof, n=10, far=.1):
     """그 회사의 지난 5년에서 센 비율: (열 거래일 뒤 시장보다 더 벌었나, 열 거래일 안에 종가가 위로든 아래로든 10% 넘게 움직였나). 시세가 5년이 안 되면 None."""
     a, b = closes(t, asof), closes('SPY', asof); d = sorted(set(a) & set(b))[-1260:]
@@ -411,9 +419,9 @@ def main():
         # 날짜로 바꿔치기할 때는 1년 전 앞뒤 석 달 가운데 S&P 500이 200일선에서 가장 멀리 있던 날을 쓴다(눈으로 고르지 않으려고)
         x = w.px['^GSPC']; m = np.array([np.nan] * 200 + [abs(x[i] / np.mean(x[i - 199:i + 1]) - 1) for i in range(200, len(x))]); lo, hi = (np.datetime64(asof) - np.timedelta64(n, 'D') for n in (456, 274))
         far = str(w.d[int(np.nanargmax(np.where((w.d >= lo) & (w.d <= hi), m, np.nan)))]); sw = {'date': far, 'mirror': True, 'far': True, 'flip': 'flip', 'fake': True}.get(v[5])
-        if not build(s, w, asof):
+        if s == 'chaeksang' and not os.environ.get('SEATS_HOUSES') or not build(s, w, asof):
             print('자료 없음:', v[0]); continue
-        for k, z in (('', None), ('-swap', sw))[:2 if sw and (s not in ('dojang', 'gwangjang') or os.environ.get('SEATS_FAKE')) else 1]:
+        for k, z in (('', None), ('-swap', sw))[:2 if sw and (s not in ('dojang', 'gwangjang') or os.environ.get('SEATS_FAKE')) and (s != 'chaeksang' or os.environ.get('SEATS_HOUSES_FAKE')) else 1]:
             open(os.path.join(a.out, f'{s}{k}.md'), 'w', encoding='utf-8').write(paper(s, build(s, w, asof, z), [q for q in qs if s not in FEW or q['id'] in FEW[s]] + own(s, asof)))
     print(asof, '바꿔치기한 날', far, len(qs), '물음', len(SEATS), '자리')
 
