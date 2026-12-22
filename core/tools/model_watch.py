@@ -27,9 +27,8 @@ def main():
     A = ap.parse_args()
     key = os.environ.get('ANTHROPIC_API_KEY', '').strip()
     keys = [k for k in (key, os.environ.get('ANTHROPIC_API_KEY_B', '').strip()) if k]
-    if not key:
-        print('키 없음 — 건너뜀')
-        return
+    if not keys:
+        raise SystemExit('ANTHROPIC_API_KEY·_B 둘 다 없음 — 새 모델 감시가 안 돌았음')
     data, last = None, None
     for k in keys:   # A 키가 거절(401)되면 B 키로
         try:
