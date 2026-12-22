@@ -9,7 +9,7 @@ const usd = (v, t) => won(t) ? Math.round(v).toLocaleString('ko-KR') + '원' : '
 const sgn = (v, d = 1) => (Math.abs(v).toFixed(d) == 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%';
 const day = s => { const [, m, d] = s.split('-'); return `${+m}월 ${+d}일` };
 const p0 = v => Math.round(v * 100) + '%';
-let IX, EV, RC, TP, TM, SPY, S, early, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
+let chart, IX, EV, RC, TP, TM, SPY, S, held = new Set(keep.get('held', [])), own = false, light = '', filt = [keep.get('filt', 'all')].map(f => 'nte'.includes(f) ? f : 'all')[0], seq = 0;
 const rowOf = r => Object.fromEntries(IX.cols.map((c, i) => [c, r[i]]));
 const json = u => fetch(u, {cache: 'no-cache'}).then(r => { if (!r.ok) throw Error(r.status); return r.json() });
 
@@ -38,7 +38,9 @@ const pages = (box, items, h, colw = 1e9) => {             // 들어갈 만큼�
   watch(box, lay);
 };
 
-const TA = makeChart({$, main, usd, sgn, day, esc, keep, LETTER, spy: () => SPY});
+const LEAN = {'1': ['up', '▲ 오름'], '0': ['mid', '중립'], '-1': ['down', '▼ 내림']};
+const tally = Q => { const cnt = d => Q.filter(x => x.dir === d).length;
+  return `<div class="tally" role="img" aria-label="오름 ${cnt(1)}개, 중립 ${cnt(0)}개, 내림 ${cnt(-1)}개">${[1, 0, -1].map(d => cnt(d) ? `<span class="${LEAN[d][0]}" style="flex:${cnt(d)}">${LEAN[d][1]} ${cnt(d)}</span>` : '').join('')}</div><p class="sub">참고용입니다. 판정에는 200일 평균과 1년 흐름만 쓰입니다.</p>` };
 
 /* ── 찾기 ── */
 const q = $('#q'), hits = $('#hits'); let sel = 0, found = [];
@@ -81,7 +83,7 @@ const stock = async t => {
   if (!SPY) SPY = await json('data/t/SPY.json').then(x => x.chart).catch(() => null);
   if (my !== seq) return;
   document.title = `${o.subject.name} 타점`;
-  const n = o.detail.numbers; early = o.next_checks[0]?.date;
+  const n = o.detail.numbers;
   own = held.has(t);
   const draw = () => {
     const c = own ? OWN[n.state] : LIGHT[n.state], lab = own ? o.detail.holder_label : o.verdict.label, sc = o.scores?.[own ? 'sell' : 'buy'];
@@ -90,9 +92,9 @@ const stock = async t => {
       <div class="who" role="group" aria-label="이 종목을 갖고 있나요"><button type="button" id="no" aria-pressed="${!own}">없어요</button><button type="button" id="yes" aria-pressed="${own}">있어요</button></div></div>
       <div class="v"><p class="big">${esc(lab)}</p>${sc ? `<button type="button" class="chipsc">${own ? '파는' : '사는'} 점수 <b>${pt(sc.value)}</b><span>${sc.rank ? `${sc.of}곳 중 ${sc.rank}위` : ''}</span></button>` : ''}</div><dl class="do">${todo(n, t)}</dl>${o.detail.trend ? `<button type="button" class="chipsc tg">추세 <b>${TR.NAME[o.detail.trend.stage]}</b>${(x => x && x < 1 ? `<span>${own ? '보유는 ' : '사더라도 '}${TR.PART(x)}만</span>` : '')(o.detail.trend.share[own ? 0 : 1])}</button>` : ''}<p class="fine">기술적 분석, 곧 차트만 보고 낸 답입니다. <span class="wd">${note(o, n, t)}</span></p></div>
       <div class="side"></div></section>`;
-    const g = o.detail.trend, L = [...(g ? TR.list(o, own, wideNow.matches, SPY, watch, CHECK(o.detail.numbers)) : []), ['차트', TA.frame(o, t), P => { TA.bind(o, t); watch($('.plot', P), () => TA.draw(o, t)) }],
+    const g = o.detail.trend, Q = seoksChart.reads(o, SPY), L = [['차트', '<div class="ck"></div>', P => { chart?.destroy(); chart = seoksChart($('.ck', P), o, {size: 'full', spy: SPY}) }], ...(g ? TR.list(o, own, wideNow.matches, SPY, watch, CHECK(o.detail.numbers)) : []),
       ...(sc ? [['점수', scored(o)]] : []),
-      ['지표', `${TA.tally(o)}<div class="fill"></div>`, P => pages($('.fill', P), TA.rows(o), 78, 340)],
+      ['지표', `${tally(Q)}<div class="fill"></div>`, P => pages($('.fill', P), Q.map(x => `<div class="ind"><b>${x.name}</b><span class="lean ${LEAN[x.dir][0]}">${LEAN[x.dir][1]}</span><em>${x.value}</em><p>${x.say}</p></div>`), 96, 340)],
       ['이유', `<h2>${own ? '새로 산다면 ' : ''}왜 "${COLOR[LIGHT[n.state]]}"인가</h2><ul class="chk">${CHECK(n).map(([ok, a, b]) => `<li class="${ok ? 'y' : 'n'}"><i aria-label="${ok ? '맞음' : '아님'}">${ok ? '✓' : '✕'}</i><b>${a}</b><span>${b}</span></li>`).join('')}</ul><p class="sub gap wd">기술적 분석만으로 정합니다. 네 가지가 모두 맞으면 사도 되고, 종가가 200일 평균보다 3% 넘게 낮으면 팔 때, 그 사이는 기다리기입니다.</p><p class="sub gap nr">${note(o, n, t)}</p>`],
       ['과거', `<h2>"${COLOR[LIGHT[n.state]]}"이던 종목은 그 뒤 어땠나</h2>${past(n)}`],
       ['주문', `<h2>주문은 이렇게</h2><ol class="how">${how(n, t)}</ol>`]];
@@ -122,13 +124,12 @@ const scored = o => {
   return wideNow.matches ? `<div class="two">${own ? s + b : b + s}</div>` : own ? s : b;
 };
 const COLOR = {go: '사도 됨', slow: '기다리기', stop: '팔 때'};
-const when = iso => { if (!iso) return '다음 장 시작'; const d = new Date(Date.parse(iso) + 324e5); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 밤 ${d.getUTCHours() - 12}시 ${d.getUTCMinutes()}분` };
 const row = (k, v, x = '') => `<div><dt>${k}</dt><dd><b>${v}</b>${x ? `<span>${x}</span>` : ''}</dd></div>`;
 const todo = (n, t) => {
   const far = v => sgn((v / n.close - 1) * 100), up = n.need > n.close * 1.0001, line = row('파는 선', `${usd(n.sell, t)} 아래`, `지금보다 ${far(n.sell)}`);
-  if (own) return n.state === 'avoid' ? row('파는 때', when(n.open), `미국 장이 열릴 때. 파는 선 ${usd(n.sell, t)} 아래입니다`) : line + row('더 사는 것', n.state === 'buy' ? '괜찮습니다' : '기다리세요');
-  if (n.state === 'buy') return row('사는 때', when(n.open), '미국 장이 열릴 때') + line;
-  return row('살 가격', up ? `${usd(n.need, t)} 위` : `${usd(n.need, t)}를 지키면`, up ? `지금보다 ${far(n.need)}` : '지금 가격') + row('가장 이른 날', n.earliest ? day(early) : '반년 안에는 없음', n.earliest === 1 ? '그날 종가가 이 위면 다음 장에 삽니다' : n.earliest ? '그 가격을 지킬 때' : '1년 흐름이 바뀌려면 더 걸립니다');
+  if (own) return n.state === 'avoid' ? row('파는 때', '다음 장이 열릴 때', `파는 선 ${usd(n.sell, t)} 아래입니다`) : line + row('더 사는 것', n.state === 'buy' ? '괜찮습니다' : '기다리세요');
+  if (n.state === 'buy') return row('사는 때', '다음 장이 열릴 때') + line;
+  return row('살 가격', up ? `${usd(n.need, t)} 위` : `${usd(n.need, t)}를 지키면`, up ? `지금보다 ${far(n.need)}` : '지금 가격') + row('빠르면', n.earliest === 1 ? '다음 거래일' : n.earliest ? `${n.earliest}거래일 뒤` : '반년 안에는 없음', n.earliest === 1 ? '그날 종가가 이 위면 다음 장에 삽니다' : n.earliest ? '그 가격을 지킬 때' : '1년 흐름이 바뀌려면 더 걸립니다');
 };
 const how = (n, t) => {
   const A = S.wait_arrival, o = [`매일 아침 이 화면에서 새 종가를 확인합니다. 미국 장은 한국 시간으로 새벽 6시(여름에는 5시)에 끝납니다.`];

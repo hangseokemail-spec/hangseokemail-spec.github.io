@@ -281,13 +281,48 @@ SHOW = 340
 ETF = re.compile(r'\b(ETF|ETN|Fund|SPDR|iShares|ProShares|Direxion|Vanguard|Invesco|Index|Shares|Strategy)\b', re.I)
 
 
+WEEKS, MONTHS = 260, 120
+
+
+def group(b, key):
+    """날마다의 봉을 주나 달로 묶는다. 날짜는 그 기간의 마지막 거래일."""
+    g = {}
+    for d, o, h, l, c, v in zip(*(b[k] for k in ('date', 'open', 'high', 'low', 'close', 'volume'))):
+        q = g.setdefault(key(d), [d, o, h, l, c, 0])
+        q[0], q[2], q[3], q[4], q[5] = d, max(q[2], h), min(q[3], l), c, q[5] + v
+    return g
+
+
+def longer(b, old, n, key, r):
+    """주봉·월봉. 서버에는 긴 시세가 있어 그대로 묶고, 320일만 있는 곳에서는 앞서 만든 봉에 새 봉을 잇는다."""
+    g = group(b, key)
+    first = key(b['date'][0])
+    prev = {key(t): [t, *x] for t, *x in zip(*(old[k] for k in 'tohlcv'))} if old else {}
+    k = next((g[q][4] / prev[q][4] for q in sorted(g) if q > first and q in prev and prev[q][4]), None)
+    if k:                                        # 배당과 분할로 지난 값이 통째로 바뀌었을 수 있어 겹치는 봉에 맞춘다
+        g.pop(first, None)
+        g = {**{q: [x[0], *(y * k for y in x[1:5]), x[5]] for q, x in prev.items() if q <= first}, **g}
+    x = [g[q] for q in sorted(g)][-n:]
+    return dict(t=[q[0] for q in x], **{c: [r(q[i]) for q in x] for i, c in enumerate('ohlc', 1)}, v=[int(q[5]) for q in x])
+
+
+def week(d):
+    return dt.date.fromisoformat(d).isocalendar()[:2]
+
+
 def compact(o):
     """화면 한 종목 파일: 판정 + 최근 봉. 200일선은 화면에서 못 만드는 앞부분이 있어 함께 싣는다."""
     b = o.pop('_bars')
     r = lambda x: None if x is None else float(f'{x:.5g}') if x < 10 else round(x, 2)
-    st, s200 = R.states(b['close']), R.sma(b['close'], 200)
+    st, s200, s120 = R.states(b['close']), R.sma(b['close'], 200), R.sma(b['close'], 120)
+    try:
+        with open(os.path.join(HERE, 'data', 't', o['subject']['ticker'] + '.json'), encoding='utf-8') as f:
+            was = json.load(f)['chart']
+    except (OSError, ValueError, KeyError):
+        was = {}
     o['chart'] = dict(t=b['date'][-SHOW:], **{k: [r(v) for v in b[n][-SHOW:]] for k, n in zip('ohlc', ('open', 'high', 'low', 'close'))},
-                      v=[int(v) for v in b['volume'][-SHOW:]], m=[r(v) for v in s200[-SHOW:]],
+                      v=[int(v) for v in b['volume'][-SHOW:]], m=[r(v) for v in s200[-SHOW:]], q=[r(v) for v in s120[-SHOW:]],
+                      w=longer(b, was.get('w'), WEEKS, week, r), mo=longer(b, was.get('mo'), MONTHS, lambda d: d[:7], r),
                       s=''.join({None: '-', R.BUY: 'B', R.WAIT: 'W', R.EDGE: 'E', R.AVOID: 'A'}[x] for x in st[-SHOW:]))
     return o
 
