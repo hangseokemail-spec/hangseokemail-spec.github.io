@@ -2,6 +2,7 @@
  "id": "a3-twelve-grid",
  "name": "같은 자로 그린 열두 칸과 범위 표",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "모름"},
  "site": "블룸버그 단말 차트 소개",
  "url": "https://professional.bloomberg.com/products/bloomberg-terminal/charts",
  "saw": "소개 쪽 모니터 그림의 왼쪽 절반에 똑같은 크기의 작은 그래프가 3×4로 서 있고, 오른쪽 절반은 줄마다 범위 선과 점, 색칠된 숫자가 있는 촘촘한 표다.",

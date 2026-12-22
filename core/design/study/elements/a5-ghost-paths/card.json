@@ -2,6 +2,7 @@
  "id": "a5-ghost-paths",
  "name": "모든 경우를 뒤에 깔고, 아래 그래프와 같은 자로 맞추기",
  "date": "2026-12-23",
+ "made": {"at": "2011-10", "how": "글 머리의 날짜 2011년 10월"},
  "site": "Up and Down the Ladder of Abstraction (worrydream.com)",
  "url": "https://worrydream.com/LadderOfAbstraction/",
  "saw": "한 번의 주행을 보여 주는 길 그림에서 시작해, 시간 슬라이더와 회전 각도 슬라이더를 차례로 붙이고, 그다음 자동차 대신 지나간 길 전체를 그린다.",

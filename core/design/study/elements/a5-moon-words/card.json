@@ -2,6 +2,7 @@
  "id": "a5-moon-words",
  "name": "그림을 직접 끌고, 글 속 낱말로 건너뛰기",
  "date": "2026-12-23",
+ "made": {"at": "2022-05", "how": "글 머리의 날짜 2022년 5월 4일(기계식 시계)"},
  "site": "ciechanow.ski 기계식 시계, redblobgames 육각형 격자",
  "url": "https://ciechanow.ski/mechanical-watch/",
  "saw": "시계 글은 그림마다 바로 아래에 슬라이더가 있고, 본문의 부품 이름이 그림 속 부품과 같은 색이다. 육각형 글은 문장 안의 낱말 단추를 누르면 옆 그림과 아래 그림이 함께 바뀐다.",

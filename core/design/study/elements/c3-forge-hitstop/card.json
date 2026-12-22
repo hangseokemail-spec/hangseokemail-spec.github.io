@@ -2,6 +2,7 @@
  "id": "c3-forge-hitstop",
  "name": "세게 칠수록 길게 멈추는 망치",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "모름"},
  "site": "레이의 게임 수업 흔들림 시험판, 아이저로의 2016 GDC 발표 자료, 셀레스테 공개 코드",
  "url": "https://rays-python-gamedev.netlify.app/polish_screenshake",
  "saw": "시험판에서 나무토막을 치면 흰 번쩍임, 멈춤, 찌그러짐, 알갱이가 한 번에 나온다. 발표 자료 11쪽은 흔들림을 놀람의 제곱으로 두라고 적는다.",

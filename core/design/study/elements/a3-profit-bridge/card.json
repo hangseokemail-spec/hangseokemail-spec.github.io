@@ -2,6 +2,7 @@
  "id": "a3-profit-bridge",
  "name": "100원에서 11원까지 깎이는 계단",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "모름"},
  "site": "트레이딩뷰 종목 화면의 매출-이익 그림",
  "url": "https://www.tradingview.com/symbols/NASDAQ-NVDA/",
  "saw": "'Revenue to profit conversion'이라는 폭포 그림. 합계는 바닥에서 선 파란 막대, 빠지는 돈은 공중에 뜬 분홍 막대이고, 막대 사이를 가는 점선이 이어 준다.",

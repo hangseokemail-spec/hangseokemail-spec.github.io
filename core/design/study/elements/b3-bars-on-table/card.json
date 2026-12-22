@@ -2,6 +2,7 @@
  "id": "b3-bars-on-table",
  "name": "막대를 표의 열 위에 세우기",
  "date": "2026-12-23",
+ "made": {"at": "2026-11", "how": "자료 표지에 적힌 날짜 2026년 11월 4일"},
  "site": "우버 2026년 3분기 실적 자료 6, 7, 9쪽",
  "url": "https://s23.q4cdn.com/407969754/files/doc_earnings/2026/q3/supplemental-info/Uber-Q3-26-Earnings-Supplemental-Data.pdf",
  "saw": "막대 다섯 개 바로 아래에 같은 열 폭으로 분기 이름, 증가율, 환율 뺀 증가율이 두 줄로 놓였다. 행 이름은 표의 오른쪽 끝에 있고, 화면 오른쪽 빈 곳에 가장 최근 증가율 하나가 아주 크게 있다. 세로축과 격자선은 없다.",

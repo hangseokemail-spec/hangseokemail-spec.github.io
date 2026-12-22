@@ -2,6 +2,7 @@
  "id": "a3-bar-rows",
  "name": "막대가 깔린 목록이 그래프의 조종판",
  "date": "2026-12-23",
+ "made": {"at": null, "how": "모름"},
  "site": "Our World in Data 그래퍼",
  "url": "https://ourworldindata.org/grapher/life-expectancy",
  "saw": "왼쪽은 큰 그래프, 오른쪽 약 300px은 나라 목록이다. 목록의 줄마다 값만큼 연회색 막대가 뒤에 깔려서, 고르는 칸이 순위 그림도 겸한다. 선 이름은 범례 상자가 아니라 선 끝에 같은 색으로 붙고, 겹치면 꺾인 가는 줄로 벌려 놓았다.",
