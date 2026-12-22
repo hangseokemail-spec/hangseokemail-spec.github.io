@@ -6,7 +6,7 @@ from engine import pc, won, josa
 KST = dt.timezone(dt.timedelta(hours=9)); D = dt.date.fromisoformat
 NAME = {'buy': '사세요', 'wait': '기다리세요', 'avoid': '비쌉니다'}; HOLD = {'hold': '그대로 두세요', 'trim': '일부 줄이세요', 'sell': '파세요'}
 # 과거 재생 성적은 replay.py가 record.json에 적은 값만 쓴다. 맞음 = 3년 총수익이 같은 날 이 회사들의 중간보다 나았는가(비쌉니다·기다리세요는 못했는가)
-REC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'record.json')))
+REC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sealed.json')))   # 처음 보는 회사로 한 번만 한 시험. 이미 본 회사의 재생은 record.json
 px = lambda x: f'{x:,.0f}달러' if x >= 100 else f'{x:,.1f}달러'
 WHY = {'growth': '매출이 줄고 있습니다', 'peak': '이익률이 자기 5년 평균보다 훨씬 높아 고점일 수 있습니다', 'margin': '이익률이 1년 전보다 크게 떨어졌습니다', 'cash': '장부상 이익만큼 현금이 들어오지 않습니다',
        'fcf': '투자가 많아 남는 현금이 없습니다', 'oneoff': '한 번뿐인 큰 손익이 섞여 있어 다음 분기를 봐야 합니다', 'short': '이익을 낸 기간이 짧아 평소 모습을 알 수 없습니다', 'late': '최근 분기 공시가 아직 자료에 들어오지 않았습니다'}
@@ -76,7 +76,7 @@ def nextcheck(o, today):
 
 def trust(e):
     r = REC['entry'][e]; p = r['beat'] if e == 'buy' else 1 - r['beat']; lo, hi = r['ci'] if e == 'buy' else [1 - r['ci'][1], 1 - r['ci'][0]]
-    return f"{REC['since'][:4]}~{REC['until'][:4]}년에 같은 규칙으로 '{NAME[e]}'가 나온 {r['n']:,}번 가운데, 3년 뒤 다른 회사들의 중간보다 {'나았던' if e == 'buy' else '못했던'} 비율은 {pc(p)}입니다(오차 범위 {pc(lo)}~{pc(hi)}). " + ('오를 종목을 골라 주는 신호로는 아직 확인되지 않았습니다. 값과 기대가 맞는지 따져 보는 데 쓰세요.' if lo < .5 else '')
+    return f"규칙을 만들 때 보지 않은 회사 {REC['cos']}곳으로 시험했습니다. '{NAME[e]}'가 나온 {r['n']:,}번 가운데, 3년 뒤 다른 회사들의 중간보다 {'나았던' if e == 'buy' else '못했던'} 비율은 {pc(p)}입니다(오차 범위 {pc(lo)}~{pc(hi)}). 오를 종목을 고르는 데는 쓸모가 없었습니다. 값과 기대가 맞는지 따져 보고, 크게 잃기 쉬운 값을 피하는 데 쓰세요."
 
 
 def sections(o):
@@ -112,7 +112,7 @@ def signal(o, url=None):
     else:
         p = r['beat'] if o['entry'] == 'buy' else 1 - r['beat']
         out |= dict(verdict=dict(entry=o['entry'], holder=o['holder'], label=label(o), line=line(o)), confidence=dict(p=round(p, 3), kind='estimate', n=r['n'], base_rate=.5,
-                    basis=f"맞을 확률은 3년 수익이 같은 때 이 앱이 보는 회사들의 중간보다 {'나을' if o['entry'] == 'buy' else '못할'} 확률입니다. {REC['since']}~{REC['until']} 공시일 기준 재생 {r['n']:,}건(회사 {REC['cos']}곳)에서 잰 값이고, 살아남은 회사만 있어 추정으로 적습니다. 종목을 고르는 힘은 확인되지 않았습니다."))
+                    basis=f"맞을 확률은 3년 수익이 같은 때 이 앱이 보는 회사들의 중간보다 {'나을' if o['entry'] == 'buy' else '못할'} 확률입니다. {REC['since']}~{REC['until']} 공시일 기준으로, 규칙을 만들 때 보지 않은 회사 {REC['cos']}곳의 {r['n']:,}건에서 잰 값입니다. 살아남은 회사만 있어 추정으로 적습니다. 종목을 고르는 힘은 이 시험에서 탈락했습니다."))
         if o['entry'] != 'buy' and o['why'] == 'price': T.append(dict(id='f-buy', effect='entry_buy', metric=f'price:{t}', op='<=', value=round(o['buy_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['buy_px'])} 아래로 내려오면 연 9%를 기대할 수 있는 값입니다."))
         if o['entry'] != 'avoid': T.append(dict(id='f-avoid', effect='entry_avoid', metric=f'price:{t}', op='>', value=round(o['avoid_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['avoid_px'])} 위로 올라가면 연 6.5%도 어려운 값입니다."))
         if o['holder'] == 'hold': T.append(dict(id='f-trim', effect='holder_trim', metric=f'price:{t}', op='>', value=round(o['rf_px'], 2), basis='close', days=1, expires=nc['date'], text=f"{px(o['rf_px'])} 위면 기대수익률이 국채 이자 수준이라 일부 줄일 값입니다."))
