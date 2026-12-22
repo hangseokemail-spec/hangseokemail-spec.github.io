@@ -12,6 +12,7 @@ import numpy as np
 SAME = .8        # 화면에 '거의 같은 묶음'으로 보일 때만 쓴다. 자르거나 합치는 선이 아니다
 APART = 1.5      # 남과의 차이가 되풀이 차이의 이 배수는 넘어야 다른 사람이다
 MIN_SHARED = 20  # 함께 답한 것이 이보다 적으면 재지 않는다
+DAYS = 5         # 닮아서 떨어뜨리려면 서로 다른 날의 자료가 이만큼 있어야 한다
 READS = 2.0      # 자료를 바꿔 줬을 때 답이 되풀이의 이 배수는 움직여야 한다
 
 
@@ -111,10 +112,12 @@ def gap(a, b):
     return float(np.mean([abs(a[q] - b[q]) for q in k]) * 100) if k else None
 
 
-def entry_exam(first, again, swapped, others):
+def entry_exam(first, again, swapped, others, days=DAYS):
     """들어오기 전 시험 셋. first/again 같은 문제지 두 번, swapped 자기 자료를 다른 때 것으로 바꾼 답,
     others: {이름: 답} 지금 앞자리들의 같은 문제지 답.
     같은 사람인지는 상관이 아니라 '되풀이해도 나는 차이보다 더 다른가'로 가린다(닮아도 서로 못 메우는 짝이 있다).
+    days는 견준 답이 며칠치 자료에서 나왔는지. 하루치로는 '닮은 눈'과 '그날 같은 쪽을 가리킨 자료'를 가를 수 없어,
+    DAYS보다 적으면 닮아 보여도 떨어뜨리지 않고 채점만 하며 기다린다(wait).
     자료를 바꿔 움직였다고 실력이 있는 것은 아니다. 실력은 들어온 뒤 blind_twin으로 잰다."""
     noise, move = gap(first, again), gap(first, swapped)
     far = {k: gap(first, v) for k, v in others.items()}
@@ -124,6 +127,7 @@ def entry_exam(first, again, swapped, others):
     out = dict(noise=noise, move=move, near=near, steady=noise is not None and noise <= 4.,
                reads=noise is not None and move is not None and move >= READS * n,
                distinct=near is None or near[1] >= APART * n)
+    out['wait'] = not out['distinct'] and days < DAYS
     out['ok'] = out['steady'] and out['reads'] and out['distinct']
     return out
 

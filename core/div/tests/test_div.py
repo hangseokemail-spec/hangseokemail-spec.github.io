@@ -49,7 +49,8 @@ def test_exam():
     o = {i: float(x) for i, x in enumerate(r.uniform(.2, .8, 40))}
     assert R.entry_exam(p, j, s, {'남': o})['ok']
     assert not R.entry_exam(p, j, j, {'남': o})['ok']   # 자료를 바꿔도 안 움직이면 탈락
-    assert not R.entry_exam(p, j, s, {'쌍둥이': j})['distinct']
+    v = R.entry_exam(p, j, s, {'쌍둥이': j}, days=1)
+    assert not v['distinct'] and v['wait'] and not R.entry_exam(p, j, s, {'쌍둥이': j}, days=5)['wait']
     y = {i: int(r.random() < v) for i, v in p.items()}
     assert R.blind_twin(p, o, y)['n'] == 40
 
