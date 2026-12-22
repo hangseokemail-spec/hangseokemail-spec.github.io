@@ -91,7 +91,7 @@ export function stageOf(t, m) {
   const d = +m.dist_pct, r = reached(t.cond, m), fired = /발동/.test(t.state || '');
   if (fired && t.fired_say) return ['past', r && m.level ? Math.round(Math.abs((m.now / m.level - 1) * 100) * 10) / 10 : 0];
   if (r) {
-    const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.abs((m.now / m.level - 1) * 100);
+    const over = t.cond?.type === 'price_range' || !m.level ? 0 : Math.round(Math.abs((m.now / m.level - 1) * 100) * 1e9) / 1e9;
     const pp = +(t.past_pct || PAST_PCT) || PAST_PCT;
     return [over >= pp ? 'past' : 'hit', Math.round(over * 10) / 10];
   }

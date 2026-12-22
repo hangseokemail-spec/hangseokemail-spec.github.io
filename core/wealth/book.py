@@ -23,6 +23,7 @@
 """
 import argparse
 import datetime as dt
+import fcntl
 import glob
 import hashlib
 import json
@@ -112,8 +113,17 @@ def _write(p, obj, mode=0o660):
 def _append(p, obj, mode=0o660):
     _mkdir(os.path.dirname(p))
     new = not os.path.exists(p)
-    with open(p, 'a', encoding='utf-8') as f:
-        f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+    while True:
+        with open(p, 'a', encoding='utf-8') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:   # 여는 사이 다른 회차가 이 파일을 옮겨 갔으면 새 파일에 다시 — 옮겨진 파일에 적으면 사라짐
+                if os.stat(p).st_ino != os.fstat(f.fileno()).st_ino:
+                    continue
+            except FileNotFoundError:
+                continue
+            f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+            f.flush()
+        break
     if new:
         _rq(p)
         try:
@@ -197,7 +207,7 @@ def check_post(raw):
         raise Reject('보낸 모양이 틀림')
     if body.get('op') == 'ack':   # JUDGE 9절 — 발동한 트리거·알림을 석스님이 '봤음'(하루 한 번 다시 알림을 멈춤)
         rid = str(body.get('id') or '')
-        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,80}$', rid):
+        if not re.match(r'^[A-Za-z0-9가-힣._:/\-]{1,96}$', rid):
             raise Reject('봤음 id 모양이 틀림')
         return {'op': 'ack', 'id': rid, 'what': body.get('what') if body.get('what') in ('trigger', 'judgment', 'qa') else 'alert'}
     if body.get('op') == 'action':   # 12/11 화면 개편 — 발동 띠 [했음][안 함][나중에] → 장부 wealth/actions.jsonl(성적표가 채점)
@@ -704,6 +714,7 @@ def _read_ops(P, p):
     if not os.path.exists(p):
         return []
     with open(p, 'rb') as f:
+        fcntl.flock(f, fcntl.LOCK_SH)   # 쓰는 중이면 끝날 때까지
         raw = f.read()
     out = []
     for ln in raw.split(b'\n'):
@@ -716,6 +727,25 @@ def _read_ops(P, p):
             out.append(o)
         except ValueError:
             _append(P['ops'] + '.bad', {'raw': ln.decode('utf-8', 'replace'), 'err': '줄이 깨짐', 'failed_at': stamp()})
+    return out
+
+
+def pending_accounts(L, data):
+    """화면에서 넣었지만 아직 장부에 안 들어간 보유 변경의 계좌들. 어느 계좌인지 모르면 '*', 못 읽으면 None."""
+    P, out = _paths(data), set()
+    ids = _load(os.path.join(_db(os.path.realpath(L)), 'op_ids.json'), [])
+    try:
+        for p in (P['ops'], P['ops'] + '.applied', *glob.glob(P['ops'] + '.take-*')):
+            if not os.path.exists(p):
+                continue
+            with open(p, encoding='utf-8') as f:
+                fcntl.flock(f, fcntl.LOCK_SH)
+                rows = [json.loads(z) for z in f if z.strip()]
+            for o in rows:
+                if o.get('op') in ('apply', 'import') and not (o.get('oid') and isinstance(ids, list) and o['oid'] in ids):
+                    out.add(str(o.get('account') or '*') if o['op'] == 'apply' else '*')
+    except (OSError, ValueError, AttributeError):
+        return None
     return out
 
 

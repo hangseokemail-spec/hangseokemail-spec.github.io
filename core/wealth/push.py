@@ -317,6 +317,7 @@ def live_of(L, hub, t, facts=None):
             box['trs'] = [x for x in (got[1] if got else []) if isinstance(x, dict)]
             box['F'] = facts if facts is not None else TW.facts_for(hub, L, box['trs'], t)
             box['stale'] = TW.stale_accounts(L)
+            box['F'].setdefault('band', TW.AX.family_weights(L))
         out = {}
         for x in box['trs']:
             if str(x.get('id')) in ids:
@@ -383,6 +384,14 @@ def said_of(a):
     return f"{a.get('title') or ''} — {a.get('push') or ''}"[:600]
 
 
+def entering(L, data, got):
+    """앱에 넣은 매매가 아직 장부에 안 들어간 계좌의 할 일인가 — 이미 하신 것일 수 있으니 들어갈 때까지 쉼(못 읽으면 넣는 중으로 봄, 12/22 아스트라 7차)."""
+    import book
+    import cond_check as CC
+    p = book.pending_accounts(L, data)
+    return p is None or bool(p) and ('*' in p or any(set(CC.accounts_of(v['x'])) & p for v in got.values()))
+
+
 def said(L, data, hub, i, t=None, live=None):
     """B 실행기가 휴대폰에 한 번 더 띄울 글 — 이미 나간 글이고, 30분 안이고, 지금도 전부 맞을 때만. 아니면 ''."""
     t = t or B.now()
@@ -394,7 +403,7 @@ def said(L, data, hub, i, t=None, live=None):
     if a.get('kind') == 'trigger' and not a.get('note'):
         live = live or live_of(L, hub, t)
         k = B.acks(data)
-        if k is None or not AG.passed(a, t, live) or any(B.acked(v['x'], k) for v in live(AG.ids_of(a)).values()):
+        if k is None or not AG.passed(a, t, live) or entering(L, data, live(AG.ids_of(a))) or any(B.acked(v['x'], k) for v in live(AG.ids_of(a)).values()):
             return ''
     return r['said']
 
@@ -442,7 +451,7 @@ def _send(L, data, dry, opener, tg, t, hub, live):
         if a.get('note'):
             return not getattr(lv, 'bad', False) and not (AG.is_open() and superseded(a, lv, st))
         k = B.acks(data)
-        return k is not None and AG.passed(a, t or B.now(), lv) and not any(B.acked(v['x'], k) or v['x'].get('stage') == 'back' and not v['x'].get('fired_say') for v in lv(AG.ids_of(a)).values())   # 울린 뒤 선 밖으로 되돌아왔으면(화면은 '다시 닿을 때') 처음 글을 보내지도 되풀이하지도 않음
+        return k is not None and AG.passed(a, t or B.now(), lv) and not entering(L, data, lv(AG.ids_of(a))) and not any(B.acked(v['x'], k) or v['x'].get('stage') == 'back' and not v['x'].get('fired_say') for v in lv(AG.ids_of(a)).values())   # 울린 뒤 선 밖으로 되돌아왔으면(화면은 '다시 닿을 때') 처음 글을 보내지도 되풀이하지도 않음
     again = [x for x in st.get('tg_again', []) if x['at'] <= tnow.isoformat(timespec='minutes')]
     if again and not dry:   # 텔레그램 한 번 더 — 적어 둔 글이 아니라 알림 줄로, 한 건씩 보내기 직전에 전부 다시 확인(봤음·계좌 바뀜·조건 풀림이면 안 나감)
         late = (tnow - __import__('datetime').timedelta(minutes=30)).isoformat(timespec='minutes')

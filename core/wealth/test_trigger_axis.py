@@ -249,6 +249,7 @@ def t_run(L, hub, now):
     q = {'px': {'SOXX': 150.0}, 'bars': {}, 'live': set(), 'ind': {}, 'eps': {}, 'px_date': {'SOXX': '2026-11-01'}}
     P = os.path.join(L, 'wealth', 'triggers.json')
     st = lambda: {x['id']: x for x in B.load(P, {})['triggers']}
+    fw0, TW.AX.family_weights = TW.AX.family_weights, lambda *a, **k: {'unsure': [], 'family': 10.0, 'acct': {'a7': 10.0}, 'value': {'a7': 1}, 'band_hi': 90.0, 'acct_cap': 90.0, 'band_lo': 0.0}
     TW.run(L, hub, '', t=now, q=dict(q))
     ok('rearm_hit' not in st()['h1'], '묵은 시세로는 다시 볼 조건을 찍지 않음')
     with open(P, encoding='utf-8') as f:
@@ -260,6 +261,10 @@ def t_run(L, hub, now):
     r = TW.run(L, hub, '', t=now, q=dict(q, px_date={'SOXX': '2026-12-17'}))
     s = st()
     ok(s['t1']['state'] == '발동' and s['b1']['state'] == '보류', f"논리 깨짐 발동 · 어제 사자는 보류 ({s['t1']['state']}·{s['b1']['state']})")
+    TW.AX.family_weights = fw0
+    b1 = {**s['b1'], 'state': '대기'}
+    good = {'unsure': [], 'family': 10.0, 'acct': {'a7': 10.0}, 'value': {'a7': 1}, **{k: 90.0 for k in A.RULE_KEYS}}
+    ok(A.band_gate(b1, good) == '' and '확인 못 함' in A.band_gate(b1, None) and '확인 못 함' in A.band_gate(b1, {**good, 'unsure': ['a7']}) and '넘어' in A.band_gate(b1, {**good, 'family': 95.0}) and A.band_gate({**b1, 'side': 'sell', 'axis_dir': -1}, None) == '', '울릴 때도 가족 띠 문 — 모르면 막음, 팔기는 상관없음')
     ok(not r['repeat'] and len(r['fired']) == 1, f'보류로 바뀐 사자의 다시 알림은 나가지 않음 ({r})')
     ok(s['h1'].get('rearm_hit') and any('보류재검토' in f for f in os.listdir(os.path.join(hub, 'core', 'b', 'inbox'))), '신선한 시세면 다시 볼 조건 → 일감')
 

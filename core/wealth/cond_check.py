@@ -395,9 +395,9 @@ def one(v, x, F, floor=None):
         if _dated(v):
             return _ind_then(v, F, floor)
         ok = F['_past'].get(_leaf_id(v))
-        if F.get('_cur'):   # 마지막 거래일 — 앞 회차에 적어 둔 것과 지금 값 가운데 하나라도 맞으면 맞음(종가만 늦게 온 사이 추정이 뒤집힌 것, 12/22 아스트라 6차)
+        if F.get('_cur'):   # 마지막 거래일 — 앞 회차에 적어 둔 것과 지금 값 가운데 하나라도 맞으면 맞음 — 적어 둔 '아님'은 지금의 '모름'을 덮지 않음(종가만 늦게 온 사이 추정이 뒤집힌 것, 12/22 아스트라 6차)
             c = one(v, x, {**F, '_past': None}, floor)
-            return c if ok is None or c['ok'] is True or ok == c['ok'] else {**c, 'ok': ok, 'now': f"{c['now']}(이 거래일에 앞서 잰 기록 {'맞음' if ok else '아님'})"}
+            return {**c, 'ok': True, 'now': f"{c['now']}(이 거래일에 앞서 잰 기록 맞음)"} if ok is True and c['ok'] is not True else c
         return {'text': str(ty), 'ok': ok, 'now': NO_LOG if ok is None else '그날 잰 기록', 'asof': None}
     made = made_of(x)
     after = max((z for z in (start_ts(x, F), floor) if z), default=None)
@@ -459,6 +459,11 @@ def one(v, x, F, floor=None):
             text = (f'{k} 종가 {lim:g} {OPKO[op]}' if ty == 'close' else f'{k} 종가가 {w}일선 대비 {lim:+g}% {OPKO[op]}') + (f' {n}일 연속' if n > 1 else '')
             if v.get('since'):
                 text += f"({_md(v['since'])}{'~' + _md(v['until']) if v.get('until') else '부터'})"
+            try:
+                if v.get('since') and session(F['market'].get(k, 'us'), F['t'])[0].isoformat() < v['since']:   # 되짚는 날이 셈을 시작하기 전 — 그 무렵 빠진 일봉에 막히지 않게
+                    return out(text, False, f"{_md(v['since'])}부터 셈 — 아직 시작 전")
+            except ValueError:
+                pass
             e = span(k, n, v.get('since'))
             c, why = closes(F, k, w + e - 1, made if ty == 'close' else None)
             if why:
@@ -1031,9 +1036,13 @@ def lint(x):
             way = 'down' if re.search(r'하향(이|수가)?(>|상향보다많|우세)|순하향', c_) else 'up' if re.search(r'상향(이|수가)?(>|하향보다많|우세)|순상향', c_) else None
             named = {k for k in own if k in c.upper()}   # 종목을 적었으면 그 종목마다, 안 적었으면 대상 가운데
             who = named or own
-            E_ = M_ if len(who) > 1 else L_
-            if re.search(r'(?:하향|상향|추정|EPS)[^0-9→,+·]{0,8}\d[\d.]*%(?!→)', c_) and not all(any(v.get('type') == 'eps' and norm(v.get('ticker')) == k for v in E_) for k in who):
-                bad.append('글에는 이익 추정이 몇 % 바뀌는 조건이 있는데 verify에 eps가 없음')
+            E_ = M_ if len(own) > 1 else L_
+            m_ = re.search(r'(하향|상향|추정|EPS)([^0-9→,+·]{0,8})(\d[\d.]*)%(?!→)', c_)
+            if m_:   # 숫자와 방향까지 — '하향 −5%'라고 적고 −1%나 +5%를 재는 것
+                neg = True if '하향' in m_[0] or re.search('[-−–]', m_[2]) else False if '상향' in m_[0] else None
+                same = lambda v: abs(abs(float(v.get('value') or 0)) - float(m_[3].rstrip('.'))) < 1e-9 and (neg is None or (float(v['value']) < 0) == neg and str(v.get('op'))[:1] == ('<' if neg else '>'))
+                if not all(any(v.get('type') == 'eps' and norm(v.get('ticker')) == k and same(v) for v in E_) for k in who):
+                    bad.append('글에는 이익 추정이 몇 % 바뀌는 조건이 있는데 같은 방향·숫자의 eps가 verify에 없음')
             if len(own) > 1 and not named and re.search(r'상향|하향|추정|EPS', c_):   # 어느 종목 이야기인지 코드는 모름 — 한 종목 것만 재고 지나가지 않게
                 bad.append('대상이 둘인데 이익 추정 조건에 종목이 안 적힘 — 어느 종목의 추정인지 적음')
                 continue

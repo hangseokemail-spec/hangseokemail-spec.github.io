@@ -194,7 +194,7 @@ def stage_of(x, m):
     fired = '발동' in str(x.get('state') or '')
     if r:
         lv = m.get('level')
-        over = 0.0 if (x.get('cond') or {}).get('type') == 'price_range' or not lv else abs((float(m['now']) / float(lv) - 1) * 100)
+        over = 0.0 if (x.get('cond') or {}).get('type') == 'price_range' or not lv else abs(CC._pct(float(m['now']), float(lv)))
         try:
             pp = float(x.get('past_pct') or PAST_PCT)
         except (TypeError, ValueError):
@@ -674,7 +674,9 @@ def facts_for(hub, L, trs, t):
 def look_at(x, F, trs, stale):
     """한 장 재기 — 이 장에서 무엇이 터져도 다른 장을 멈추지 않고 '모름'으로."""
     try:
-        return CC.verify(x, F, trs, stale)
+        v = CC.verify(x, F, trs, stale)
+        why = AX.band_gate(x, F['band']) if 'band' in F and v['ok'] is True else ''
+        return {**v, 'ok': None, 'late': False, 'left': [why], 'safe': [why]} if why else v
     except Exception as e:  # noqa: BLE001
         return {'ok': None, 'late': False, 'rows': [{'text': '조건 읽기', 'ok': None, 'now': f'못 읽음({type(e).__name__})', 'asof': None}], 'at': B.stamp(F.get('t')), 'left': ['조건을 읽지 못함']}
 
@@ -899,6 +901,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
     need, cooled = [], []   # 12/22 선에 닿았지만 확인 안 됨 · 울린 뒤 조건이 풀림
     OPEN = AG.is_open()
     F = F if F is not None else facts_for(hub, L, trs, t)
+    F.setdefault('band', AX.family_weights(L))
     LOG_ = B.sent_log(L, t)
     SENT = (LOG_ or {}).get('sent') or {}
     blind, unsure = [], []   # 자료가 비어 못 잰 것 · 알린 뒤 모르게 된 것
@@ -981,7 +984,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
             elif v['ok'] is None or not OPEN or not x.get('verified'):
                 if st == '발동' and x.get('fire_id') and OPEN and not B.acked(x, ack):
                     unsure.append((x, v))
-                    x['told_hold'] = True   # '확인되면 다시 알려 드립니다'라고 했으니 다시 맞으면 새로 알림
+                    x['told_hold'] = B.alert_id('trigger', tid, f"hold:{x.get('fire_n')}:{today}")   # '확인되면 다시 알려 드립니다'라고 했으니 다시 맞으면 새로 알림
                 x['state'] = AG.NEED
                 x['check_why'] = check_why(v)
                 st = AG.NEED
@@ -993,7 +996,7 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                     blind.append(tid)
                 if not (v['ok'] is True and OPEN):
                     continue
-                if x.get('fire_id') and (not x.get('told_hold') or B.acked(x, ack)):   # 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
+                if x.get('fire_id') and (not x.get('told_hold') or x['told_hold'] is not True and x['told_hold'] not in SENT or B.acked(x, ack)):   # 그 안내가 실제로 나간 적이 없으면(자료를 한 번 못 읽은 것) 새 번호로 또 말하지 않음. 이미 알린 할 일이 다시 확인됨 — 새로 알리지 않고 이어 감(같은 말을 두 번 하지 않게)
                     x['state'] = st = '발동'
                     x.pop('told_hold', None)
                     x.pop('check_why', None)
@@ -1125,9 +1128,14 @@ def run(L, hub, data, dry=False, t=None, q=None, F=None):
                         st2, d2, m = fire_stage(x, m, F) or ('past', 0.0, m)   # 글의 숫자도 단계를 정한 그 값으로
                     x['stage'], x['say_now'] = ('past', x['fired_say']) if x.get('fired_say') else (st2, say_of(x, m, st2, d2))
                     x['checked'] = B.stamp(t)
-                    if moved(x) and LOG_ is not None and x.get('fire_id') not in SENT and not B.acked(x, ack):   # 휴대폰에 나가기도 전에 선을 지나쳐 할 말이 달라짐 — 옛 글은 거두고 다음 회차에 지금 말로 다시 울림
+                    if x.get('fire_id') in SENT:
+                        x.pop('unsent', None)
+                    elif LOG_ is not None and x.get('fire_id') and str(x.get('fired_at') or '')[:16] > (t - dt.timedelta(days=3)).isoformat()[:16]:   # 보낸 기록이 정리되기 전에만 '못 나감'으로 봄
+                        x['unsent'] = True if x['stage'] == 'back' and not x.get('fired_say') else x.get('unsent') or False
+                    # 휴대폰에 나가기도 전에 선을 지나쳐 할 말이 달라졌거나, 되돌아와 못 나간 채로 다시 닿음 — 옛 글은 거두고 다음 회차에 지금 말로 다시 울림
+                    if 'unsent' in x and (moved(x) or x['unsent'] and x['stage'] != 'back') and not B.acked(x, ack):
                         x['state'] = '대기'
-                        for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked'):
+                        for k in ('fire_id', 'fire_group', 'fire_sig', 'hold_sig', 'repeated', 'verified', 'acked', 'unsent'):
                             x.pop(k, None)
                         continue
             if set(CC.accounts_of(x)) & STALE_:   # 아스트라 2차 1: 발동 뒤 포트가 바뀌어도 다시 알림에 '먼저 확인'

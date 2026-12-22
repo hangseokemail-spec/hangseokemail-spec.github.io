@@ -580,6 +580,27 @@ def third_review():
             ok(TW.load_triggers(w[0])[1][0]['stage'] in ('past', 'back') and '절반' not in push(w, f4, mins=6), f'첫 알림 뒤 {what} — 처음 글을 다시 안 보냄')
         finally:
             PU.send_one, PU.vapid = so, vp
+    # 첫 발송이 실패한 채 되돌아왔다가 다시 닿으면 새로 울림 — 조용히 사라지지 않음
+    w = world([PS], f4); watch(w, f4, 284.0); push(w, f4, tg=lambda m: '실패'); watch(w, f4, 300.0)
+    ok('절반' not in push(w, f4, mins=6), '되돌아온 동안은 쉼')
+    watch(w, f4, 284.0); watch(w, f4, 284.0)
+    ok('절반' in push(w, f4, mins=11), '다시 닿으면 나감')
+    # 앱에 넣은 매매가 장부에 들어가기 전 / 보유 파일을 한 번 못 읽음
+    import book
+    w = world([HALF], f); watch(w, f)
+    book._append(book._paths(w[1])['ops'], {'op': 'apply', 'account': 'acc2', 'kind': 'delta', 'trades': []})
+    ok(book.pending_accounts(w[0], w[1]) == {'acc2'}, '넣는 중인 계좌')
+    book._append(book._paths(w[1])['ops'], {'op': 'apply', 'account': 'acc1', 'kind': 'delta', 'trades': []})
+    ok('절반' not in push(w, f), '이미 앱에 적은 계좌의 할 일은 장부에 들어갈 때까지 쉼')
+    os.remove(book._paths(w[1])['ops'])
+    ok('절반' in push(w, f, mins=1), '들어간 뒤 그대로면 나감')
+    fid0 = TW.load_triggers(w[0])[1][0]['fire_id']
+    g0 = copy.deepcopy(f); g0['hold'] = {}; g0['t'] += dt.timedelta(minutes=2)
+    watch(w, g0); watch(w, f)
+    y = TW.load_triggers(w[0])[1][0]
+    ok(y['state'] == '발동' and y['fire_id'] == fid0 and '절반' not in push(w, f, mins=3), '보유를 한 번 못 읽었다고 같은 할 일을 새 번호로 또 말하지 않음')
+    watch(w, g0); push(w, g0, mins=2); watch(w, f)
+    ok(TW.load_triggers(w[0])[1][0]['fire_id'] != fid0, "'확인되면 다시 알림'이 나갔으면 새로 알림")
     w = world([PS], f4); watch(w, f4, 284.0); watch(w, f4, 270.0)
     y = TW.load_triggers(w[0])[1][0]
     ok(y['state'] == '대기' and '절반' not in push(w, f4), '나가기도 전에 지나쳤으면 옛 글을 거둠')
@@ -917,6 +938,9 @@ def fifth_neon():
     lab = lambda **k: CC.lint({**HALF, 'target': 'AAA·BBB', 'action': 'acc1 AAA 줄이자', 'cond_role': 'screen', 'cond': {'type': 'manual'}, 'verify': [C_('AAA', 1), R_('AAA')], **k})
     ok(any('종목이 안 적힘' in b for b in lab(label='내년 EPS 하향>상향')) and not lab(label='AAA 내년 EPS 하향>상향'), '표지의 추정은 표지에 적힌 종목으로')
     ok(T_('AAA 이익 추정 하향 -5% 이하면 줄이자', C_('AAA', 1), R_('AAA')) and not T_('AAA 이익 추정 하향 -5% 이하면 줄이자', C_('AAA', 1), two['verify'][1]), '추정에 %가 붙으면 eps로 재야 함')
+    ok(T_('AAA 하향>상향 그리고 BBB 하향>상향이면 줄이자', C_('AAA', 1), {'type': 'any', 'of': [R_('AAA'), R_('BBB')]}) and not T_('AAA 하향>상향 그리고 BBB 하향>상향이면 줄이자', C_('AAA', 1), R_('AAA'), R_('BBB')), "따로 적은 두 종목 추정도 '또는'으로 못 때움")
+    e_ = lambda op, v: {'type': 'eps', 'ticker': 'AAA', 'days': 30, 'op': op, 'value': v}
+    ok(all(T_('AAA 이익 추정 하향 -5% 이하면 줄이자', C_('AAA', 1), e_(*z)) for z in (('<=', -1), ('>=', 5), ('>=', -5))) and not T_('AAA 이익 추정 상향 5% 이상이면 사자', C_('AAA', 1), e_('>=', 5)), '추정 %는 방향과 숫자까지 같아야')
     ok(any('섞음' in b for b in CC.lint({**HALF, 'verify': [{'type': 'any', 'of': [r('A'), HALF['verify'][0]]}, *HALF['verify']]})), '발표 또는 가격은 린트가 막음')
     # 보내는 순간 트리거 파일을 못 읽으면 아무 말도 안 하고 쉼
     f = F('2026-12-22T06:30'); f['bars']['BBB'][-1] = ('2026-12-21', 281.0, None)
@@ -1092,6 +1116,17 @@ def seventh_neon():
     ok(y['state'] == '해제' and '사자' not in s, '마지막 거래일도 그날 적어 둔 추정과 맞춰 봄')
     y, s, L, tmp = play(ev, E('2026-12-24T06:05', up, d22))
     ok(not (y.get('rel_log') or {}).get('days', {}).get('us:2026-12-23'), '마감 직후 확정 전에는 적지 않음')
+    # 아스트라 7차 — 적어 둔 '아님'이 지금의 '모름'을 덮지 않음
+    y, s, L, tmp = play(ev, E('2026-12-24T07:00', dn, d22, d23))
+    r = CC.released(y, E('2026-12-24T12:00', None, d22, d23))
+    ok(r['ok'] is None, f'추정 자료가 빠지면 앞서 아님이었어도 모름 {r}')
+    y, s, *_ = play(ev, E('2026-12-24T12:00', None, d22, ('2026-12-23', 485.0)), L=L, tmp=tmp)
+    ok('사자' not in s.replace('아직 사고팔지', ''), '자료 고장으로 사자가 나가지 않음')
+    # since 앞 되짚기 — 그 무렵 빠진 일봉은 상관없음
+    sc = {**BUY, 'release_verify': [{**BUY['release_verify'][0], 'since': '2026-12-24'}]}
+    ok(CC.released(sc, G('2026-12-25T07:00', d22, d24))['ok'] is False, 'since 앞에 빠진 일봉으로 막히지 않음')
+    ok(CC.released(sc, G('2026-12-25T07:00', d22, d23))['ok'] is None, 'since 뒤에 빠진 것은 모름')
+    ok(TW.stage_of({'cond': {'type': 'price_below', 'value': 100}, 'past_pct': 10, 'state': '대기'}, {'kind': 'price', 'now': 90.0, 'level': 100.0, 'dist_pct': 10.0})[0] == 'past', '딱 지나침 선이면 지나침')
     # 판단·발표 전에 빠진 일봉 때문에 막히지 않음, 셀 날이 빠졌으면 모름
     f = G('2026-12-25T07:00', d22, ('2026-12-23', 505.0), d24)
     f['bars']['AAA'] = [z for z in f['bars']['AAA'] if z[0] != '2026-12-21']
