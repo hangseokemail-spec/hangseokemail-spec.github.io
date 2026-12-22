@@ -155,19 +155,20 @@ const today = () => {
   if (at) { const d = L.ny(at * 1000).day; $('#asof').textContent = done ? `${day(d)} 마감값으로 계산` : `${clock(at)} 시세로 계산 · 장중 답`; $('#asof').classList.toggle('on', !done) }
 };
 let full = 0, busy = false;
-const tick = async first => {                              // 열어 둔 회사는 1분, 모든 회사는 2분마다
+const tick = async first => {                              // 열어 둔 회사는 15초, 모든 회사는 1분마다
   if (busy || document.hidden || !first && !L.open()) return; busy = true;
   try {
-    const h = decodeURIComponent(location.hash.slice(1)).toUpperCase(), all = first || Date.now() - full > 115e3;
+    const h = decodeURIComponent(location.hash.slice(1)).toUpperCase(), all = first || Date.now() - full > 55e3;
     const got = await L.quotes(all ? ['^GSPC', ...B.rows.map(r => r.t)] : by.get(h)?.buy ? ['^GSPC', h] : []);
-    if (!Object.keys(got).length) return; if (all) full = Date.now(); Object.assign(Q, got); today();
-    if (document.activeElement === q) return; const id = document.activeElement?.id; route(); if (id) document.getElementById(id)?.focus({preventScroll: true});
+    if (all) full = Date.now(); const news = Object.keys(got).filter(t => t[0] !== '^' && (got[t][0] !== Q[t]?.[0] || got[t][2] - (Q[t]?.[2] || 0) > 50)); Object.assign(Q, got); if (!news.length) return; today();
+    if (document.activeElement === q) return; const id = document.activeElement?.id, down = ['.panel', '.side'].map(c => [c, $(c)?.scrollTop || 0]), y = scrollY;
+    route(); if (id) document.getElementById(id)?.focus({preventScroll: true}); down.forEach(([c, n]) => { if (n && $(c)) $(c).scrollTop = n }); if (y) scrollTo(0, y);
   } finally { busy = false }
 };
 const start = async () => {
   if (!L) return; J = await fetch('live.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
   if (!J || J.policy !== B.policy) return; if (J.asof > B.asof) { today(); route() }
-  await tick(true); setInterval(tick, 6e4); document.addEventListener('visibilitychange', () => tick());
+  await tick(true); setInterval(() => tick(), 15e3); document.addEventListener('visibilitychange', () => tick());
 };
 
 const route = () => {
