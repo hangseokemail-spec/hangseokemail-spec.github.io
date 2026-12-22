@@ -71,6 +71,7 @@ MET.update({  # 12/19 핵심 숫자가 2개 이하이던 회사들의 콜 지표
     'fsd_paid_customers': ('FSD 유료 고객', 'FSD paid customers'), 'segment:shop_ss_noi_growth': ('시니어 주거 동일점 순영업이익 성장', 'SHOP SS NOI growth'),
     'rotce': ('유형자기자본이익률', 'ROTCE'), 'avg_deposits_yoy': ('평균 예금 증가율', 'Avg deposits growth'), 'volume_yoy': ('화물 물량 증가율', 'Volume growth'),
 })
+GUIDE_FILL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'guide_fill.json'), encoding='utf-8'))
 SKIP_MET = {'revenue', 'eps', 'rollbacks', 'nim_ex_trading_qoq', 'segment:cloud_external_revenue_yoy', 'op_income'}
 REL = {'customer': 'customer', 'supplier': 'supplier', 'partner': 'partner', 'competitor': 'rival', 'rival': 'rival'}
 
@@ -425,6 +426,9 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
                 num.setdefault(key, []).append((c['call_date'], f['value'], f.get('unit'), f.get('ko')))
             if f.get('kind') == 'guide' and f.get('period'):
                 gd.setdefault(key, []).append((c['call_date'], f.get('value'), f.get('unit'), f.get('ko')))
+    for f in GUIDE_FILL.get(t) or []:   # 카드에 빠진 매출 전망(core/radar/guide_fill.json)
+        if not gd.get((f['metric'], f['period'])):
+            gd[(f['metric'], f['period'])] = [(f['call_date'], f['value'], f['unit'], '')]
     for v in list(num.values()) + list(gd.values()):
         v.sort(key=lambda x: x[0] or '')   # 늘 콜 날짜 순 — v[-1]이 가장 최근 콜
 
@@ -625,8 +629,8 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
         gv, lq = gy(key)
         ry = (lq or {}).get('yoy') if lq else cur.get('yoy')
         if gv is not None and ry is not None:
-            d = gv - ry
-            S(f'{nm}가 매출보다 20%p 넘게 빨리 늘면', f"{nm.split('(')[0]} {gv:+.0f}% · 매출 {ry:+.0f}%" + (f" ({lq['lab']})" if lq and lq['fq'] != C['fq'] else ''), d >= 20, d >= 10)
+            d = ((100 + gv) / (100 + ry) - 1) * 100 if ry > -100 else gv - ry     # 늘어난 뒤 크기로 견줌
+            S(f'{nm.split("(")[0]}{josa(nm.split("(")[0], "이", "가")} 매출보다 1.2배 넘게 빨리 늘면', f"{nm.split('(')[0]} {gv:+.0f}% · 매출 {ry:+.0f}%" + (f" ({lq['lab']})" if lq and lq['fq'] != C['fq'] else ''), d >= 20, d >= 10)
     if n.get('guide_dir'):
         S('회사가 다음 분기 전망을 낮추면', {'raise': '올림', 'cut': '내림', 'keep': '유지'}.get(n['guide_dir'], n['guide_dir']), n['guide_dir'] == 'cut', n['guide_dir'] == 'keep')
     if kdef.get('signals') and kdef.get('fq', C['fq']) == C['fq']:
@@ -731,11 +735,15 @@ def build(t, R, led, chains, web, K, XALL=None, EST=None):
             parts.append(f"{ko0} 제품을 사 주는 고객은 {nm(('customer',))}")
         if nm(('supplier',)):
             parts.append(f"{ko0}{josa(ko0, '이', '가')} 사 오는 곳은 {nm(('supplier',))}")
-        if nm(('rival',)):
-            parts.append(f"같은 시장에서 {nm(('rival',))}{josa(nm(('rival',)), '과', '와')} 겨룬다")
+        fight = [L['ko'] for L in links if L['kind'] == 'rival' and L.get('src') != '업종 지도(자동)']
+        if fight:
+            parts.append(f"같은 시장에서 {'·'.join(fight[:4])}{josa(fight[:4][-1], '과', '와')} 겨룬다")
+        peers = [L['ko'] for L in links if L.get('src') == '업종 지도(자동)']
+        if peers:
+            parts.append(f"같은 업종 회사는 {'·'.join(peers[:4])}" + (f" 등 {len(peers)}곳" if len(peers) > 4 else ''))
         rep = [L for L in links if L.get('yoy') is not None]
-        tail = (f" 이어진 {len(links)}곳 가운데 이번 분기 숫자가 나온 {len(rep)}곳 중 {len(acc)}곳은 성장이 빨라지는 중"
-                + (f"이고, {len(tight)}곳은 공급이 모자란다고 말했다." if tight else '이다.')) if rep else ''
+        bits = ([f"{len(acc)}곳은 성장이 빨라지는 중"] if acc else []) + ([f"{len(tight)}곳은 공급이 모자란다고 말했다"] if tight else [])
+        tail = f" 숫자가 나온 {len(rep)}곳 가운데 {('이고, ' if len(bits) > 1 and not tight else ', ').join(bits)}{'' if tight else '이다'}." if rep and bits else ''
         line1 = (', '.join(parts) + '.' if parts else '') + tail
     reads = list(kdef.get('reads') or []) if kdef.get('fq', C['fq']) == C['fq'] else []
     if not reads:
