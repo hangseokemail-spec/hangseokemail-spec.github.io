@@ -13,6 +13,7 @@
 import argparse
 import datetime as D
 import glob
+import hashlib
 import json
 import os
 import re
@@ -39,8 +40,9 @@ SYS = """너는 미국 기업 어닝콜을 읽는 분석가다. 한 회사(말�
 - drop: 관계가 아님. 애널리스트 소속 증권사, 예로만 든 이름, 같은 글자의 다른 뜻(회계 용어·사람·지역·제품 이름), 이직한 사람, 예전 인연, 단순 비교
 관계가 둘이면 문장에서 더 큰 일을 고른다. 문장만으로 방향을 알 수 없으면 drop. 문장에 없는 지식으로 고르지 않는다.
 ko는 두 회사 사이에 무슨 일이 있는지 30자 안의 쉬운 한국어로 쓴다(회사 이름은 되풀이하지 않음, 문장에 없는 숫자 금지).
-n은 근거로 가장 좋은 문장 번호.
-JSON 하나만: {"links":[{"to":"티커","kind":"customer","ko":"…","n":3}]}  (drop은 kind를 "drop"으로 넣는다)"""
+관계와 ko는 고른 근거 문장만 읽어도 알 수 있어야 한다. '함께 일하는 회사'로 이름만 나열된 문장이면 partner로 하고 '함께 일하는 기업으로 언급'처럼 그대로 쓴다.
+n은 근거 문장 번호 목록, 가장 좋은 것부터 1~3개.
+JSON 하나만: {"links":[{"to":"티커","kind":"customer","ko":"…","n":[3,5]}]}  (drop은 kind를 "drop"으로 넣는다)"""
 
 
 def jl(p, d=None):
@@ -83,8 +85,10 @@ def mentions(tk, ci, table):
     for t in turns(ci):
         for s in re.split(r'(?<=[.!?])\s+(?=[A-Z"“])', t.get('text') or ''):
             for o, rx in table.items():
-                if o != tk and rx.search(s):
-                    out.setdefault(o, []).append({'loc': t.get('loc'), 'by': t.get('speaker'), 'quote': s.strip()[:600]})
+                hit = rx.search(s) if o != tk else None
+                if hit:   # 긴 문장은 회사 이름이 가운데 오게 자른다(앞 600자만 남기면 이름이 빠졌음)
+                    a = max(0, hit.start() - 350)
+                    out.setdefault(o, []).append({'loc': t.get('loc'), 'by': t.get('speaker'), 'quote': ('…' if a else '') + s[a:a + 700].strip()})
     return out
 
 
@@ -95,28 +99,59 @@ def ko_ok(ko, text):
     _, fixed, miss = amounts.Source(text).fix(ko)
     if fixed or miss:
         return False
-    left = re.sub(r'\d[\d,.]*\s*(?:조|억|만)', '', ko)
-    low = text.lower()
-    text += ' ' + ' '.join(str(n) for ws in WORDS for n, w in enumerate(ws, 1) if re.search(rf'\b{w}\b', low))
-    return all(n in text for n in re.findall(r'\d+(?:\.\d+)?', left))
+    left = amounts.KO.sub('', ko)
+    def big(m):     # 100만 장 = 1 million, 10만 개 = 100,000
+        n = float(m[1].replace(',', '')) * 1e4
+        return ' ' if re.search(rf'\b(?:{n:,.0f}|{n / 1e6:g} million)\b', text) else m[0]
+    left = re.sub(r'(\d[\d,.]*)\s*만(?=\s)', big, left)
+    if re.search(r'\d[\d,.]*\s*(?:조|억|만|천)', left):     # 원문과 맞대지 못한 금액
+        return False
+    token = r'(?<![\d.])\d+(?:,\d{3})*(?:\.\d+)?'
+    nums = {n.replace(',', '') for n in re.findall(token, text)}
+    nums |= {str(n) for ws in WORDS for n, w in enumerate(ws, 1) if re.search(rf'\b{w}\b', text, re.I)}
+    return all(n.replace(',', '') in nums for n in re.findall(token, left))
 
 
-def check(ans, ment):
-    """모델 답 → 저장할 연결. 준 적 없는 회사·번호·종류는 버린다."""
+def clash(quotes, rx, kind):
+    """모델이 방향을 거꾸로 고르거나 '관계가 없다'는 문장을 고른 것 — 분명한 경우만 막는다."""
+    for q in quotes:
+        hit = rx.search(q)
+        if not hit:
+            continue
+        pre = q[:hit.start()]
+        if re.search(r"\b(?:no|not(?! our (?:first|only))|never|no longer|don't|doesn't)\b.{0,60}\b(?:relationship|customer|supplier|partner|supply|sell|buy)\b", pre, re.I):
+            return True
+        if re.search(r'\bwe\s+(?:buy|purchase|source)\b[^.]{0,60}\bfrom\s*$', pre, re.I) and kind == 'customer':
+            return True
+        if re.search(r'\bwe\s+(?:sell|ship|supply)\b[^.]{0,60}\bto\s*$', pre, re.I) and kind == 'supplier':
+            return True
+    return False
+
+
+def check(ans, ment, table=None):
+    """모델 답 → 저장할 연결. 준 적 없는 회사·번호·종류, 근거와 어긋난 것은 버린다."""
     flat = [(o, m) for o, ms in ment.items() for m in ms]
     out = {}
     for x in (ans or {}).get('links') or []:
         if not isinstance(x, dict) or x.get('kind') not in KINDS or x.get('to') not in ment or x['to'] in out:
             continue
-        try:
-            o, m = flat[int(x.get('n')) - 1]
-        except (TypeError, ValueError, IndexError):
+        o, ns = x['to'], x.get('n') if isinstance(x.get('n'), list) else [x.get('n')]
+        pick = [flat[n - 1][1] for n in ns if type(n) is int and 1 <= n <= len(flat) and flat[n - 1][0] == o][:3]
+        if not pick or (table and clash([m['quote'] for m in pick], table[o], x['kind'])):
             continue
-        if o != x['to'] or int(x['n']) < 1:
-            continue
-        text = ' '.join(y['quote'] for y in ment[o])
-        out[o] = {'to': o, 'kind': x['kind'], 'ko': x['ko'].strip() if ko_ok(x.get('ko'), text) else None, **m}
+        out[o] = row(o, x['kind'], x.get('ko'), pick)
     return list(out.values())
+
+
+def row(o, kind, ko, pick):
+    """저장 모양 — 첫 문장이 대표 근거, 나머지는 more. 짧은 설명은 고른 문장으로만 확인된 것만 싣는다."""
+    ok = ko_ok(ko, ' '.join(m['quote'] for m in pick))
+    return {'to': o, 'kind': kind, 'ko': ko.strip() if ok else None, **pick[0], **({'more': [m['quote'] for m in pick[1:]]} if pick[1:] else {})}
+
+
+def digest(ci):
+    """같은 분기 녹취가 나중에 고쳐지면(본 콜로 바뀜 등) 다시 만들게."""
+    return hashlib.sha256(json.dumps([ci.get('call_date'), ci.get('prepared'), ci.get('qa')], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
 def latest(L):
@@ -134,7 +169,7 @@ def latest(L):
 def put(db, tk, key, ci, links, by):
     """새 콜의 연결로 바꿔 넣는다. 앞 콜에만 있던 상대는 before에 한 번 남긴다."""
     old = (db.setdefault('by', {})).get(tk) or {}
-    row = {'call': key, 'call_date': ci.get('call_date'), 'links': links, 'made_by': by}
+    row = {'call': key, 'call_date': ci.get('call_date'), 'links': links, 'made_by': by, 'src_hash': digest(ci)}
     if old.get('call') and old['call'] != key:
         have = {x['to'] for x in links}
         row['before'] = [dict(x, call_date=old.get('call_date')) for x in old.get('links') or [] if x['to'] not in have]
@@ -153,10 +188,15 @@ def pairs(db):
     res = {}
     for me, os_ in out.items():
         for other, xs in os_.items():
-            xs.sort(key=lambda x: (not x['mine'], ))
-            top = xs[0]
-            both = len({x['src'] for x in xs}) > 1
-            res.setdefault(me, {})[other] = {'rel': top['rel'], 'conf': 'both' if both else 'said', 'said': xs}
+            xs.sort(key=lambda x: not x['mine'])     # 자기 콜에서 한 말 먼저
+            same = [x for x in xs if x['rel'] == xs[0]['rel']]
+            # 협력사는 넓은 말이라 고객·공급처·지분과 어긋나지 않는다. 고객 대 공급처처럼 정반대면 양쪽 확인으로 치지 않는다.
+            fit = same + [x for x in xs if x not in same and 'partner' in (x['rel'], xs[0]['rel'])]
+            both = len({x['src'] for x in fit}) > 1
+            top = next((x for x in fit if x['rel'] != 'partner'), fit[0])      # 더 또렷한 관계로 부른다
+            res.setdefault(me, {})[other] = {'rel': top['rel'], 'conf': 'both' if both else 'said', 'said': fit}
+            if len(fit) < len(xs):
+                res[me][other]['clash'] = [x['rel'] for x in xs]
     return res
 
 
@@ -168,8 +208,12 @@ def run(a):
     p = os.path.join(a.ledger, 'radar', 'links', 'calls.json')
     db = jl(p, {}) or {}
     only = set((a.only or '').split(',')) - {''}
-    jobs = [(tk, k) for tk, (k, day) in sorted(latest(a.ledger).items(), key=lambda x: x[1][1], reverse=True)
-            if (tk in only if only else ((db.get('by') or {}).get(tk) or {}).get('call') != k)]
+    jobs = []
+    for tk, (k, day) in sorted(latest(a.ledger).items(), key=lambda x: x[1][1], reverse=True):
+        old = (db.get('by') or {}).get(tk) or {}
+        ci = jl(os.path.join(a.ledger, 'radar', 'calls_in', k + '.json')) or {}
+        if tk in only if only else (old.get('call') != k or old.get('src_hash') != digest(ci)):
+            jobs.append((tk, k))
     print('연결을 새로 만들 콜:', ', '.join(k for _, k in jobs) or '없음')
     if a.check:
         return 1 if jobs else 0
@@ -201,7 +245,7 @@ def run(a):
             if not isinstance(ans, dict) or not isinstance(ans.get('links'), list):
                 print(key, '답을 못 씀 — 다음 회차에 다시')
                 continue
-            links = check(ans, ment)
+            links = check(ans, ment, table)
         put(db, tk, key, ci, links, 'judge' if ment else '이름 없음')
         db['updated'] = D.datetime.now(KST).isoformat(timespec='minutes')
         jsave(p, db)
@@ -221,11 +265,17 @@ def selftest():
     assert len(ok) == 1 and ok[0]['ko'] and ok[0]['quote'].startswith('We ship'), ok
     assert check({'links': [{'to': 'NVDA', 'kind': 'customer', 'ko': '랙 200억 달러 공급', 'n': 1}]}, m)[0]['ko'] is None
     assert not check({'links': [{'to': 'NVDA', 'kind': 'customer', 'ko': '랙 공급', 'n': 9}]}, m)
+    many = check({'links': [{'to': 'NVDA', 'kind': 'customer', 'ko': '랙 20억 달러 공급', 'n': [2, 1]}]}, m)[0]
+    assert many['quote'].startswith('NVIDIA is') and many['more'] and many['ko']
+    assert not ko_ok('장비 26대 공급', 'We shipped 2026 models') and not ko_ok('랙 3조 달러 공급', 'We supply racks')
+    assert clash(['We buy GPUs from NVIDIA.'], tb['NVDA'], 'customer') and clash(['We do not have a commercial relationship with NVIDIA.'], tb['NVDA'], 'partner')
     db = {}
     put(db, 'VRT', 'VRT-FY1', ci, ok, 't')
     assert pairs(db)['NVDA']['VRT']['rel'] == 'supplier' and pairs(db)['NVDA']['VRT']['conf'] == 'said'
     put(db, 'NVDA', 'NVDA-FY1', ci, [dict(ok[0], to='VRT', kind='supplier')], 't')
     assert pairs(db)['VRT']['NVDA'] | {'said': 0} == {'rel': 'customer', 'conf': 'both', 'said': 0}
+    put(db, 'NVDA', 'NVDA-FY1', ci, [dict(ok[0], to='VRT', kind='customer')], 't')      # 서로 자기 고객이라고 말하면 확인이 아니다
+    assert pairs(db)['VRT']['NVDA']['conf'] == 'said'
     put(db, 'VRT', 'VRT-FY2', dict(ci, call_date='2027-03-01'), [], 't')
     assert db['by']['VRT']['before'][0]['call_date'] == '2026-12-01'
     print('selftest ok')

@@ -439,13 +439,14 @@ def apply_links(out, L):
     except Exception as e:  # noqa: BLE001
         print('콜 연결 건너뜀 — 앞 연결 그대로:', e)
         return
-    if not said:
+    if not isinstance(db.get('by'), dict):
         print('콜 연결 파일이 없음 — 앞 연결 그대로')
         return
     cos = out['companies']
     ko = {t: c.get('ko') or t for t, c in cos.items()}
     book = [dict(e, evidence=[v for v in e.get('evidence', []) if v.get('kind') == '10-K'])
             for e in (jl(os.path.join(L, 'radar', 'data', 'data.json'), {}) or {}).get('edges') or []]
+    book = [e for e in book if e['evidence']]
     n = 0
     for tk, co in cos.items():
         ten = {x['ticker']: x for x in links_for(tk, book, ko)}
@@ -453,8 +454,9 @@ def apply_links(out, L):
         for o, p in (said.get(tk) or {}).items():
             line = ' · '.join(f"{ko.get(x['src'], x['src'])} 콜({int(x['at'][5:7])}/{int(x['at'][8:10])}): {x['ko'] or REL_KO.get(x['rel'], '관계')}" for x in p['said'][:2])
             top, x10 = p['said'][0], ten.pop(o, None)
+            x10 = x10 if x10 and (x10['rel'] == p['rel'] or 'partner' in (x10['rel'], p['rel'])) else None    # 관계가 다르면 확인으로 치지 않는다
             rows.append({'ticker': o, 'rel': p['rel'], 'conf': 'confirmed' if p['conf'] == 'both' or x10 else 'said', 'line': line + (' · 10-K에도 적힘' if x10 else ''),
-                         'ko': top['ko'], 'at': max(x['at'] for x in p['said']), 'src': top['src'], 'quote': top['quote'], 'by': top['by'], 'loc': top['loc'], 'both': p['conf'] == 'both'})
+                         'ko': top['ko'], 'at': top['at'], 'src': top['src'], 'quote': top['quote'], 'by': top['by'], 'loc': top['loc'], 'both': p['conf'] == 'both'})
         rows += [dict(x, src='10-K') for x in ten.values()]
         rows.sort(key=lambda x: (x['conf'] != 'confirmed', x.get('src') != tk, (cos.get(x['ticker']) or {}).get('mcap_rank') or 999))
         co['links'] = rows
