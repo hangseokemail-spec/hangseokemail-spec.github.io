@@ -64,6 +64,8 @@
   /* ---------- 한국 시각 ---------- */
   const dayKey = (t) => new Date(t + KST).toISOString().slice(0, 10);
   const at = (key, hm) => Date.parse(`${key}T${hm || '00:00'}:00+09:00`);
+  // 목록의 공개 시각이 날짜만이면 한국 0시로 읽는다(Date.parse는 UTC 0시 = 한국 09:00로 읽어 일요일 07:00 새 호가 두 시간 늦게 떴다)
+  const pubMs = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? at(v) : Date.parse(v));
   const wdOf = (key) => new Date(key + 'T00:00:00Z').getUTCDay();
   const hm = (t) => { const d = new Date(t + KST); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const fmtDay = (key) => { const [, m, d] = key.split('-').map(Number); return `${m}월 ${d}일(${WD[wdOf(key)]})`; };
@@ -122,7 +124,7 @@
       let list = get(raw, s.list);
       if (!Array.isArray(list)) list = [];
       const now = Date.now(), dk = s.dateKey || 'date';
-      if (s.publishAt) list = list.filter((e) => !e[s.publishAt] || Date.parse(e[s.publishAt]) <= now);
+      if (s.publishAt) list = list.filter((e) => !e[s.publishAt] || pubMs(e[s.publishAt]) <= now);
       const byNo = s.stackBy === 'no'; // 여러 호를 늘어놓을 때는 번호 큰 순(개정판 날짜가 바뀌어도 순서가 그대로)
       list = list.filter((e) => e && e[dk]).sort((a, b) => byNo
         ? (+b.no || 0) - (+a.no || 0) || String(b[dk]).localeCompare(String(a[dk]))
@@ -148,7 +150,7 @@
         svg: s.svg ? get(ctx, s.svg) : null,
         chip: s.chip ? fill(s.chip, ctx) : null,
         count: list.length,
-        publishedAt: s.publishAt && e[s.publishAt] ? Date.parse(e[s.publishAt]) : null,
+        publishedAt: s.publishAt && e[s.publishAt] ? pubMs(e[s.publishAt]) : null,
         link: s.link ? abs(fill(s.link, ctx)) : null,
         // 종이 표지에 그림이 없을 때 그림 자리에 까는 글(부제·본문·아래 줄). 없으면 안 쓴다.
         deck: s.deck ? fill(s.deck, ctx) : null,
