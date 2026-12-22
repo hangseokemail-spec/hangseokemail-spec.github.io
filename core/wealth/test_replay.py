@@ -1236,12 +1236,19 @@ def est_twice():
             ok(CC.verify(x, E('2026-12-24T12:00', '2026-12-24', 9.4))['stuck'], '다시 판단할 장으로 넘김')
         ok(not any(CC.EST_MIX in CC.lint({**X, 'release_verify': z}) for z in ([up_], [{'type': 'close', 'ticker': 'BBB', 'op': '>', 'value': 900}, up_])), '따로 적은 것은 됨')
         # 맞음은 마지막 두 수집이 모두 맞을 때만 — 예전에 두 번 맞았어도 새로 시작(12/22 아스트라 15차)
-        for seq, v_, r_ in (((1, 1), True, True), ((1, 1, 0), None, None), ((1, 1, 0, 1), None, None), ((1, 1, None, 1), None, None), ((1, 1, 0, 1, 1), True, True), ((1, 1, 0, 0), False, False), ((0,), False, None), ((1,), None, None), ((0, 0, 1), None, None), ((0, 0, 1, 0), False, False), ((1, 0), False, None), ((0, None, 0), False, None)):
+        for seq, v_, r_ in (((1, 1), True, True), ((1, 1, 0), None, None), ((1, 1, 0, 1), None, None), ((1, 1, None, 1), None, None), ((1, 1, 0, 1, 1), True, True), ((1, 1, 0, 0), False, False), ((0,), False, None), ((1,), None, None), ((0, 0, 1), None, None), ((0, 0, 1, 0), False, None), ((0, 0, 1, 0, 0), False, False), ((1, 0), False, None), ((0, None, 0), False, None)):
             log = {f'2026-12-{10 + n}': z if z is None else bool(z) for n, z in enumerate(seq[:-1])}
             d = f'2026-12-{10 + len(seq) - 1}'
             x = {**X, 'est_log': {CC._leaf_id(up_): log}}
             f = E(f'{d}T12:00', d, 10.5 if seq[-1] else 10.0)
             ok((CC.one(up_, x, f)['ok'], CC.one(up_, x, {**f, '_rel': True})['ok']) == (v_, r_), f'{seq} {CC.one(up_, x, f)} {CC.one(up_, x, {**f, "_rel": True})}')
+        # 하루 틀린 추정 때문에 기다린 날 선에 닿았다 벗어나도 조용히 지나가지 않음 — 그날 '확인하지 못했습니다'가 나감(12/22 아스트라 16차)
+        x = {**X, 'made': '2026-12-21T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][0], {'type': 'close', 'ticker': 'BBB', 'op': '<', 'value': 285}], 'cond': {'type': 'price_below', 'value': 285}}
+        x.pop('release_verify', None); x.pop('release', None); L = tmp = None; got = []
+        for t, day, cur, c in (('2026-12-22T12:00', '2026-12-21', 9.4, 290), ('2026-12-23T12:00', '2026-12-22', 9.4, 289), ('2026-12-24T12:00', '2026-12-23', 10.1, 288), ('2026-12-25T12:00', '2026-12-24', 9.4, 280), ('2026-12-29T12:00', '2026-12-28', 9.4, 290)):
+            f = E(t, t[:10], cur); f['bars']['BBB'] = [(z, 290.0, None) for z in dates(60, day)[:-1]] + [(day, float(c), None)]
+            y, s_, L, tmp = play(x, f, live=float(c), L=L, tmp=tmp); got.append((y['state'], s_))
+        ok('아직 사고팔지 마세요' in got[3][1] and '줄이자' not in got[3][1] and '줄이자' not in got[4][1], f'{got}')
         # 새로 건 첫날 풀림의 추정이 틀려 '아님'으로 들어와도 매도가 바로 나가지 않음(12/22 아스트라 14차)
         x = {**X, 'made': '2026-12-22T10:00+09:00', 'action': 'acc1 BBB 전부 줄이자', 'verify': [X['verify'][1]], 'cond': {'type': 'price_below', 'value': 900}, 'cond_role': 'screen', 'release_verify': [up_]}
         y, s_, L, tmp = days((('2026-12-23', 10.0), '중립'), x=x)

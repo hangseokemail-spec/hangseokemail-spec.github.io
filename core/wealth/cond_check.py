@@ -543,7 +543,7 @@ def one(v, x, F, floor=None):
                 old = old if isinstance(old, dict) else {}
                 old = {d: o for d, o in old.items() if d < E['at'] and (dt.date.fromisoformat(E['at']) - dt.date.fromisoformat(d)).days <= EST_MAX_DAYS + 3}
                 seq = [old[d] for d in sorted(old)] + [ok]
-                if _sure(seq, None if F.get('_rel') else False) is not ok or (ok is True and seq[-2:] != [True, True]):   # 맞음은 마지막 두 수집이 모두 맞을 때만 — 예전에 두 번 맞았어도 새로 시작   # 한 번만 다름 — 다음 수집을 기다림. 튀었다 돌아온 값은 곧바로 앞의 그 값
+                if seq[-2:] != [ok, ok] and (ok or F.get('_rel') or _sure(seq)):   # 매매를 일으키는 쪽(약속의 맞음, 풀림의 맞음·아님)은 마지막 두 수집이 모두 같을 때만. 약속의 아님은 앞서 두 번 이어 맞았던 것이면 하루 더 기다림(하루 튄 아님으로 '풀렸습니다'가 안 나가게)
                     return out(text, None, f'{now} — {EST_WAIT}', E['at'])
                 return out(text, ok, now, E['at'])
             age = (F['t'].date() - dt.date.fromisoformat(E['at'])).days if E.get('at') else 999
@@ -766,12 +766,12 @@ def est_log(x, F):
     return out_
 
 
-def _sure(seq, start):
-    """수집 차례대로 본 값에서 마지막으로 두 번 이어진 값. 없으면 start — 약속은 '아님'(안 울리는 쪽), 풀림은 None(첫 수집 하나로는 '아님'도 믿지 않음 — 매도를 보내는 쪽이라).
-    못 잰 수집(None)은 이어진 것을 끊음."""
+def _sure(seq):
+    """수집 차례대로 본 값에서 마지막으로 두 번 이어진 값. 없으면 아님. 못 잰 수집(None)은 이어진 것을 끊음."""
+    sure = False
     for a, b in zip(seq, seq[1:]):
-        start = b if b is not None and a is b else start
-    return start
+        sure = b if b is not None and a is b else sure
+    return sure
 
 
 def rel_log(x, F):
@@ -793,7 +793,7 @@ def rel_log(x, F):
         row = out['days'].setdefault(f'{m}:{d.isoformat()}', {})
         for k, ok in got:
             if ok is not None:
-                row[k] = bool(ok or row.get(k))
+                row[k] = bool(ok or row.get(k) is True)
     return out
 
 
