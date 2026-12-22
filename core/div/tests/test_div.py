@@ -60,6 +60,8 @@ def test_exam():
     assert not v['reads'] and not v['retry']
     v = R.entry_exam(p, j, s, {'쌍둥이': j}, u, days=1)
     assert not v['distinct'] and v['wait'] and not R.entry_exam(p, j, s, {'쌍둥이': j}, u, days=5)['wait']
+    v = R.entry_exam(p, j, s, {'물음 적은 자리': {i: j[i] for i in range(6)}}, u)
+    assert v['ok'] and v['near'] is None and v['unmet'] == ['물음 적은 자리']
     y = {i: int(r.random() < v) for i, v in p.items()}
     assert R.blind_twin(p, o, y)['n'] == 40
 

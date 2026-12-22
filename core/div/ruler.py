@@ -13,6 +13,7 @@ SAME = .8        # 화면에 '거의 같은 묶음'으로 보일 때만 쓴다. 
 APART = 1.5      # 남과의 차이가 되풀이 차이의 이 배수는 넘어야 다른 사람이다
 MIN_SHARED = 20  # 함께 답한 것이 이보다 적으면 재지 않는다
 DAYS = 5         # 닮아서 떨어뜨리려면 서로 다른 날의 자료가 이만큼 있어야 한다
+SHARED = 20      # 남과의 거리는 함께 받은 물음이 이만큼은 있어야 잰다
 READS = .5       # 의견 가운데 자료에서 나온 몫(follows)의 선. 뒤집은 자료면 두 배
 
 
@@ -133,16 +134,17 @@ def entry_exam(first, again, swapped, others, base, flipped=False, days=DAYS):
     같은 사람인지는 상관이 아니라 '되풀이해도 나는 차이보다 더 다른가'로 가린다(닮아도 서로 못 메우는 짝이 있다).
     days는 견준 답이 며칠치 자료에서 나왔는지. 하루치로는 '닮은 눈'과 '그날 같은 쪽을 가리킨 자료'를 가를 수 없어,
     DAYS보다 적으면 닮아 보여도 떨어뜨리지 않고 채점만 하며 기다린다(wait).
+    함께 받은 물음이 SHARED보다 적은 자리와는 견주지 않고 unmet에 적는다. 몇 안 되는 물음에서는 둘 다 과거 비율 가까이 있어 늘 닮아 보인다.
     자료를 바꿔 움직였다고 실력이 있는 것은 아니다. 실력은 들어온 뒤 blind_twin으로 잰다."""
     noise, move, share = gap(first, again), gap(first, swapped), follows(first, again, swapped, base)
-    far = {k: gap(first, v) for k, v in others.items()}
-    far = {k: v for k, v in far.items() if v is not None}
+    far = {k: gap(first, v) for k, v in others.items() if sum(q in first and first[q] is not None and v[q] is not None for q in v) >= SHARED}
     near = min(far.items(), key=lambda x: x[1]) if far else None
     n = max(noise or 0., 1.)
     out = dict(noise=noise, move=move, follows=share, near=near, steady=noise is not None and noise <= 4.,
                reads=share is not None and share >= READS * (2 if flipped else 1),
                distinct=near is None or near[1] >= APART * n)
     out['retry'] = not out['reads'] and not flipped
+    out['unmet'] = sorted(set(others) - set(far))
     out['wait'] = not out['distinct'] and days < DAYS
     out['ok'] = out['steady'] and out['reads'] and out['distinct']
     return out
