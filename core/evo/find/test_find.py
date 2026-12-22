@@ -54,7 +54,7 @@ def cand(e, track='stock', i=None):
 
 
 def test_words():
-    for e, t in (("last(c,-1)", 'stock'), ("c", 'stock'), ("__import__('os')", 'stock'), ("last(vix,0)", 'stock'), ("ret(c,5000)", 'stock'), ("3", 'stock'), ("c.x", 'stock'), ("last(spy,0)", 'regime')):
+    for e, t in (("last(c,-1)", 'stock'), ("rank(ttm('ni',0),60)", 'stock'), ("rank(rank(c,20),60)", 'stock'), ("__import__('os')", 'stock'), ("last(vix,0)", 'stock'), ("ret(c,5000)", 'stock'), ("3", 'stock'), ("c.x", 'stock'), ("last(spy,0)", 'regime')):
         try:
             X.compile_(e, t)
         except X.Bad:
@@ -72,6 +72,19 @@ def test_no_future():
         d, c, v = w.b[t]
         w.b[t] = d, array('d', list(c[:1501]) + [x * 3 for x in c[1501:]]), array('d', list(v[:1501]) + [x * 9 for x in v[1501:]])
     assert all(x is not None for x in a) and a == [g(w.day_maker('T0', ['c', 'v', 'spy'])(day)) for g in f]
+
+
+def test_rank_of():
+    """rank 안의 셈: 날마다 따로 셈해 순위를 매긴 것과 같고, 줄 이름만 적으면 오늘 값"""
+    w = World(0, n=1)
+    at = w.day_maker('T0', ['c', 'v'])
+    f, g = X.compile_('rank(sd(c,20),120)', 'move'), X.compile_('sd(c,20)', 'move')
+    for i in (900, 905, 1500):
+        v = [g(at(d)) for d in w.days[i - 119:i + 1]]
+        assert abs(f(at(w.days[i])) - (sum(x < v[-1] for x in v) + .5) / 120) < 1e-9
+    assert f(at(w.days[60])) is None
+    a, b = X.compile_('dv/ma(dv,60)', 'move'), X.compile_('last(dv,0)/ma(dv,60)', 'move')
+    assert a(at(w.days[900])) == b(at(w.days[900]))
 
 
 def test_exam():
@@ -94,6 +107,7 @@ def test_noise():
 
 
 def test_due():
+    find.BOX = tempfile.mkdtemp()                       # 실제 받은 답 폴더를 보지 않는다
     at = lambda s: dt.datetime.fromisoformat(s).replace(tzinfo=KST)  # noqa: E731
     assert find.due(at('2026-12-23T09:00')) == ('20261219', '202612') and find.due(at('2026-12-26T12:00'))[0] == '20261226' and find.due(at('2026-12-26T11:59'))[0] == '20261219'
     assert find.due(at('2027-01-03T13:59'))[1] == '202612' and find.due(at('2027-01-03T14:00'))[1] == '202701'

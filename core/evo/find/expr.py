@@ -7,10 +7,11 @@
   줄(series)   종목: c(그 회사 종가) v(거래량) 그리고 ETF · 국면: c(그 나라 지수)만
                시장: ETF 와 vix irx(석 달 금리) usdkrw sox(반도체 지수) ndx ks11(코스피)
                ETF: spy qqq iwm rsp dia xlk xlf xle xlv xly xlp xli xlu xlb smh soxx igv ita gld slv uso dbc tlt ief shy lqd hyg tip vnq eem efa
-               rel(a,b) = a÷b 로 만든 줄 · dv = c×v
+               rel(a,b) = a÷b 로 만든 줄 · dv = c×v · 줄 이름만 적으면 오늘 값
   셈           last(s,k) 며칠 전 값 · ret(s,n) n일 수익 · ma(s,n) 평균 · hi(s,n) lo(s,n) 최고·최저 · sd(s,n) 하루 수익의 표준편차
                skew(s,n) 치우침 · up(s,n) 오른 날 비율 · best(s,n) worst(s,n) 가장 큰 하루 상승·하락 · corr(a,b,n) beta(a,b,n)
                rank(s,n) 지난 n일 안에서 지금 값의 자리(0~1) · since_hi(s,n) since_lo(s,n) 최고·최저가 며칠 전인가 · path(s,n) 곧게 갔나(0~1)
+               rank 안에는 시세로 셈한 값도 넣을 수 있다: rank(sd(c,20),120)
   실적(종목)   q(항목,k) k분기 전 분기 값 · ttm(항목,k) 그때까지 네 분기 합 · yoy(항목,k) 한 해 전 같은 분기와의 성장률
                항목: 'rev' 'oi' 'ni' 'gp' 'cfo' 'capex' 'ta' 'eq' 'bb' 'div' (공시된 날 뒤에만 보인다)
   국면         depth 고점에서 저점까지 하락 폭 · days_lo 저점 뒤 며칠 · days_hi 고점 뒤 며칠 · pos 저점과 회복선 사이 자리(0~1)
@@ -188,6 +189,29 @@ def compile_(text, track):
             return series(n.args[0]), series(n.args[1])
         raise Bad(f'이 갈래에 없는 줄: {ast.unparse(n)}')
 
+    def place(n, m):
+        """rank(셈, n): 지난 n일 날마다의 셈한 값 가운데 오늘 값의 자리. 하루하루 다시 셈하지 않게 그 회사의 줄 묶음(S)에 적어 둔다"""
+        for q in ast.walk(n):
+            if isinstance(q, ast.Call) and getattr(q.func, 'id', '') in ('rank', 'q', 'ttm', 'yoy', 'f') or isinstance(q, ast.Name) and q.id in SCALAR.get(track, ()):
+                raise Bad('rank 안에는 시세로 셈한 값만 넣고, rank를 겹치지 않는다')
+        g, key = go(n), '#' + ast.unparse(n)
+
+        def f(d):
+            if d.i - m + 1 < 0:
+                raise Missing
+            memo, w = d.S.setdefault(key, {}), []
+            for i in range(d.i - m + 1, d.i + 1):
+                if i not in memo:
+                    try:
+                        memo[i] = g(Day(d.S, i))
+                    except (Missing, ZeroDivisionError, ValueError, OverflowError):
+                        memo[i] = None
+                if memo[i] is None:
+                    raise Missing
+                w.append(memo[i])
+            return (sum(x < w[-1] for x in w) + sum(x == w[-1] for x in w) / 2) / m
+        return f
+
     def go(n):
         if isinstance(n, ast.Constant) and type(n.value) in (int, float):
             return lambda d, v=float(n.value): v
@@ -195,7 +219,10 @@ def compile_(text, track):
             if n.id in SCALAR.get(track, ()):
                 used.append(n.id)
                 return lambda d, k=n.id: d.scalar[k]
-            raise Bad(f'줄 {n.id}은 셈 안에서만 쓴다(예: last({n.id},0))' if n.id in SERIES[track] else f'모르는 이름 {n.id}')
+            if n.id not in SERIES[track]:
+                raise Bad(f'모르는 이름 {n.id}')
+            s = series(n)
+            return lambda d: d.win(s, 1)[0]
         if isinstance(n, ast.BinOp) and type(n.op) in BIN:
             a, b, f = go(n.left), go(n.right), BIN[type(n.op)]
             return lambda d: f(a(d), b(d))
@@ -214,6 +241,8 @@ def compile_(text, track):
                 ns, _, f = FN[k]
                 if len(A) != ns + 1:
                     raise Bad(f'{k}에는 줄 {ns}개와 날 수 하나')
+                if k == 'rank' and not isinstance(A[0], ast.Name) and getattr(getattr(A[0], 'func', None), 'id', '') != 'rel':
+                    return place(A[0], whole(A[1], 5, 'rank의 날 수'))
                 s, m = [series(x) for x in A[:ns]], whole(A[ns], 0 if k == 'last' else 1 if k in ('ret', 'ma', 'hi', 'lo', 'path') else 5, k + '의 날 수')
                 return lambda d: f(d, *s, m)
             if k in ('q', 'ttm', 'yoy') and track in ('stock', 'move'):
