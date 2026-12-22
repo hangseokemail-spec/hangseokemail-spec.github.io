@@ -695,6 +695,37 @@ def third_review():
         h4['ind'][k] = ('2026-12-24', h4['ind'][k][1])
     watch(w, h4); watch(w, h4)
     ok(TW.load_triggers(w[0])[1][0].get('fire_id') not in (None, id0) and '절반' in push(w, h4, mins=1), f"나흘 멈췄다 돌아와도 새로 울림 {TW.load_triggers(w[0])[1][0].get('checks')}")
+    # ───── 아스트라 10차 ─────
+    # 1 다른 느린 계좌에 방금 넣은 매매 — 가족 비중이 달라지니 띠를 보는 사자는 기다림
+    w = world([HALF], f); W_ = lambda **k: {'a': {'x': {**HALF, 'account': 'a2', 'axis': 'semi', 'side': 'buy', 'axis_dir': 1, **k}}}
+    book._append(book._paths(w[1])['ops'], {'op': 'apply', 'account': 'a3', 'at': '2026-12-23T07:00:00+09:00'})
+    ok(PU.entering(w[0], w[1], W_()) and not PU.entering(w[0], w[1], W_(side='sell', axis_dir=-1)) and not PU.entering(w[0], w[1], W_(account='a1')), '느린 계좌의 반영 전 입력은 같은 가족 사자만 쉬게')
+    os.remove(book._paths(w[1])['ops']); book._append(book._paths(w[1])['ops'], {'op': 'apply', 'account': 'a1', 'at': '2026-12-23T07:00:00+09:00'})
+    ok(not PU.entering(w[0], w[1], W_()), '가족 셈에 안 드는 빠른 계좌는 상관없음')
+    # 2 국내 종목 표기
+    ok({TW.AX.tick(z) for z in ('390390.KS', 'KRX:390390', '390390', '390390.ks')} == {'390390'} and TW.AX.tick('0271B0.KS') == '0271B0' and TW.AX.tick('BRK.B') == 'BRK.B' and TW.AX.tick('^KS11') == '^KS11', '390390.KS도 같은 종목')
+    # 3 이익 추정 %의 방향
+    ev_ = lambda a_, op_, v_: any('추정' in b for b in CC.lint({**HALF, 'action': f'BBB 줄이자 이틀 연속 + {a_}', 'verify': [HALF['verify'][0], {'type': 'eps', 'ticker': 'BBB', 'days': 30, 'op': op_, 'value': v_}]}))
+    for a_, op_, v_ in (('EPS +5% 이상', '>=', 5), ('EPS 5% 이상', '>', 5), ('EPS -5% 이하', '<=', -5), ('추정 하향 5% 이상', '<=', -5), ('추정 상향 5% 이상', '>=', 5), ('EPS -5% 이상', '>=', -5), ('하향 -5% 이하', '<=', -5), ('EPS +5%', '>=', 5)):
+        ok(not ev_(a_, op_, v_) and ev_(a_, '<=' if op_[0] == '>' else '>=', v_) and ev_(a_, op_, -v_), f'{a_}: 맞으면 통과, 부등호나 부호가 반대면 막음')
+    ok(ev_('EPS 5% 바뀜', '>=', 5) and ev_('상향 5% 이하', '>=', 5) and ev_('하향 +5%', '<=', -5), '방향을 못 읽으면 막음')
+    # 4 어느 계좌인지 모르는 깨진 입력은 다른 계좌의 변경으로 안 풀림
+    w = world([HALF], f); bp_ = book._paths(w[1])['ops'] + '.bad'
+    for o in ({'raw': '{깨짐', 'failed_at': '2026-12-23T07:00:00+09:00'}, {'op': 'import', 'failed_at': '2026-12-23T07:00:00+09:00'}):
+        book._append(bp_, o); book._append(os.path.join(w[0], 'wealth', 'db', 'changes.jsonl'), {'account': 'acc9', 'ts': '2026-12-23T08:00:00'})
+        ok('*' in book.pending_accounts(w[0], w[1]), '지울 때까지 반영 전')
+        os.remove(bp_); ok(not book.pending_accounts(w[0], w[1]), '지우면 풀림')
+    # 5 딱 30%는 급변이 아님, 사람이 확인한 날은 통과
+    ok(CC.one(hh, HALF, J(*[100.0] * 100, 130.0, *[100.0] * 160))['ok'] is True, '상한가 고점은 진짜')
+    jk = {**J(*[100.0] * 100, 150.0, *[100.0] * 160)}; d_ = next(z[0] for z in jk['bars']['BBB'] if z[1] == 150.0)
+    ok(CC.one(hh, HALF, {**jk, 'jump_ok': {'BBB': [d_]}})['ok'] is True and all(CC.one(hh, HALF, {**jk, 'jump_ok': z})['ok'] is None for z in ({'BBB': []}, {'BBB': d_}, ['BBB'], None)), '진짜라고 적은 날만 통과, 모양이 틀리면 모름')
+    # 6 오래 못 나갔어도 되돌아온 동안은 새로 울리지 않음
+    w = world([HALF], f); watch(w, f); push(w, f, tg=lambda m: '실패')
+    h1 = copy.deepcopy(f); h1['t'] += dt.timedelta(hours=31); h1['bars']['BBB'].append(('2026-12-23', 279.0, None)); h1['bars']['^GSPC'].append(('2026-12-23', 7250.0, None)); h1['est']['at'] = '2026-12-23'
+    watch(w, h1, 300.0); watch(w, h1, 300.0)
+    ok('절반' not in push(w, h1, mins=1) and TW.load_triggers(w[0])[1][0]['stage'] == 'back', '되돌아온 동안은 쉼')
+    watch(w, h1, 280.0); watch(w, h1, 280.0)
+    ok('절반' in push(w, h1, mins=2), '다시 닿으면 새로 울림')
     # 모양이 틀린 한 장이 다른 장을 멈추지 않음
     for bad_ in ({'release_verify': ['글']}, {'release_verify': '글'}, {'release_verify': {'type': 'close'}}, {'release_verify': [{'type': 'any', 'of': '글'}]}, {'stance_gate': 5}, {'fire_n': '글'}):
         w = world([{**HALF, 'id': 'bad', **bad_}, HALF], f); watch(w, f)

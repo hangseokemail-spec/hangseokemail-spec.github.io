@@ -391,8 +391,10 @@ def entering(L, data, got):
     """앱에 넣은 매매가 아직 장부에 안 들어간 계좌의 할 일인가 — 이미 하신 것일 수 있으니 들어갈 때까지 쉼(못 읽으면 넣는 중으로 봄, 12/22 아스트라 7차)."""
     import book
     import cond_check as CC
+    import trigger_axis as AX
     p = book.pending_accounts(L, data)
-    return p is None or bool(p) and ('*' in p or any(CC.all_accounts(v['x']) & set(p) for v in got.values()))
+    slow = p and any(AX.is_slow(a) for a in p)   # 가족 비중은 느린 계좌 전부로 셈 — 다른 느린 계좌에 방금 넣은 매매도 기다림(12/22 아스트라 10차)
+    return p is None or bool(p) and ('*' in p or any(CC.all_accounts(v['x']) & set(p) or slow and AX.needs_band(v['x']) for v in got.values()))
 
 
 def said(L, data, hub, i, t=None, live=None):

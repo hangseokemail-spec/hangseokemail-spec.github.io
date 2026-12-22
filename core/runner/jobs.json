@@ -6664,7 +6664,7 @@
    ],
    "retry": {
     "times": 3,
-    "every_min": 5,
+    "every_min": 20,
     "until": "23:30"
    }
   },

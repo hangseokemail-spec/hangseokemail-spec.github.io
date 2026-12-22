@@ -274,6 +274,7 @@
 | 새 형식(12/12 14:50) | `checks.layout2_check` — ① `grid`·`short` 모양과 글자 상한(3-1절) ② `short`·`grid.big`의 숫자 자리가 그 건 원래 글(big은 numrow까지)에 있는지 ③ `grid.big` 8칸 중복 0 ④ `ref.p` 범위(fact 줄 수·meaning 문단 수·wrong_if/link 있음)·`ref.s` 범위(src 수) ⑤ `dir`와 큰 숫자 부호(잠근 판 `nums`, 변화 계열만) ⑥ `short` 합 650자 넘음. **12/19 판까지 경고, 12/20 판부터 실패('고칠 것' — 잠금 HARD가 아니라 08:30을 막지 않음)**, `core/brief/balance.json` `layout2_at: "warn"·"fail"`로 전략실이 바꿈. 늘 경고: 총평(`meaning.why`)이 최근 5판 중앙값의 90% 미만 · 12/15 판부터 `debate`·`desk_reads.odds`가 있음 · `short` 합 575자 넘음(목표 500 안팎) | `layout2{hot,grid,short,short_len,why_len,why_med5,level,issues}` |
 | Lens 2개(12/9 18번 → 7판 12/10 11:35 `lens_pick.N_SHOW` 2, 12/13 W50 정리) | 공개 뒤 `lens_pick.py`가 오늘 판과 겹치지 않는 논리 중요도 상위 2개만 `show`, 3위↓ `carry`(최대 2일), 보이는 논리마다 `about` 한 줄 | (lens 파일 `pick`) |
 
+- **판의 `gloss` 칸은 있을 수도 없을 수도 있다(12/22)**: 잠글 때 `rules.gloss_move`가 '용어(풀이)' 괄호를 옮긴 것이 있을 때만 생긴다(12/22 판은 옮길 것이 없어 칸 없음 — 정상). 읽는 곳은 화면(`brief/app.js`)뿐이고 없으면 그냥 넘어간다. 채점 코드는 이 칸에 기대지 않는다.
 - 12/9 글 규칙의 **실패**는 `--pre`에서 '고칠 것', `--lock`에서는 `core/brief/balance.json` `rules_at_lock`이 `fail`(기본)이면 막고 `warn`이면 경고만 — 08:30을 지켜야 할 때 전략실이 바꾸는 스위치.
 
 ## 10. 코드·작업 이름 (판정 10·16)
