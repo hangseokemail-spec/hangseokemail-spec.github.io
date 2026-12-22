@@ -1,119 +1,7 @@
 {
  "about": "신호줄 감시(서버 signal-watch) 편지 상태 — core/signal/README.md",
- "updated": "2026-12-23T06:55:07+09:00",
+ "updated": "2026-12-23T07:09:04+09:00",
  "letters": {
-  "core/signal/hq/inbox/20261222-0954-ta-타점-등록과-매일갱신.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T09:59:04+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNx7fCoh68ZfL2VgNSf"
-  },
-  "core/signal/hq/inbox/20261222-1004-b-결과-오퍼스5.6-나.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:05:08+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtT2AmVXsNj33WKFhE"
-  },
-  "core/signal/hq/inbox/20261222-1006-api-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:07:00+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/b/inbox/20261222-1015-오퍼스5.6-가-아스트라답-적용.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T10:08:07+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7AEUeRNwHDLatf9pA"
-  },
-  "core/signal/hq/inbox/20261222-1006-b-결과-오퍼스5.6-다.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:10:17+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwDQDGVJbRYYV1CgN4"
-  },
-  "core/b/inbox/20261222-1014-a-takeover-안전망.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T10:15:12+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk7LDjeuvKDW7BfM94q"
-  },
-  "core/signal/hq/inbox/20261222-1006-regime-시장국면-카드등록.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:16:06+09:00",
-   "note": "Actions 예비 신호선이 먼저 깨움"
-  },
-  "core/b/inbox/20261222-1030-오퍼스5.6-다-아스트라답-적용.md": {
-   "app": "b",
-   "status": "fired",
-   "at": "2026-12-22T10:26:12+09:00",
-   "url": "https://claude.ai/code/cse_01AmPJk9JAm6MQ18YEpmW2yG"
-  },
-  "core/signal/hq/inbox/20261222-1032-b-금융-브리프첫판.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:28:34+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNthBifEVAgZA7qgaV1"
-  },
-  "core/signal/finance/inbox/20261222-1033-hq-넘김-브리프첫판.md": {
-   "app": "finance",
-   "status": "no-route",
-   "at": "2026-12-22T10:31:06+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1031-받는길없음.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:31:38+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1036-b-다2-아스트라-호출.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:36:27+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNv91W6uwFmC4rp5kRV"
-  },
-  "core/signal/hq/inbox/20261222-1036-finance-apps-재무자료-멈춤-원인확인.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:36:27+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1046-top100-결과-모델공지·낮회차.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:47:56+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1052-b-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:48:57+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNtCoQ991ab1pbAiPs6"
-  },
-  "core/signal/hq/inbox/20261222-1051-수신기-아스트라-다3-대기.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T10:53:24+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1103-api-결과.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T11:04:06+09:00",
-   "again": "2026-12-22T13:52:58+09:00"
-  },
-  "core/signal/hq/inbox/20261222-1116-금융-화면-브리프-2026-12-22.md": {
-   "app": "hq",
-   "status": "fired",
-   "at": "2026-12-22T11:17:13+09:00",
-   "url": "https://claude.ai/code/cse_01VsSCNwwkQFoeLvik2xQP78"
-  },
-  "core/signal/a-takeover/inbox/20261222-1115-오퍼스5.6-다2-dot답-적용.md": {
-   "app": "a-takeover",
-   "status": "no-route",
-   "at": "2026-12-22T11:19:58+09:00"
-  },
   "core/signal/hq/inbox/20261222-1130-b-결과.md": {
    "app": "hq",
    "status": "fired",
@@ -482,6 +370,132 @@
    "app": "a-takeover",
    "status": "no-route",
    "at": "2026-12-23T06:55:07+09:00"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-A1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-B1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-C1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-D1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-E1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-F1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-0650-b-디자인연구-G1.md": {
+   "app": "b",
+   "status": "fired",
+   "at": "2026-12-23T07:09:04+09:00",
+   "note": "Actions 예비 신호선이 먼저 깨움"
+  },
+  "core/b/inbox/20261223-1100-b-디자인연구-A2.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-23T11:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-1100-b-디자인연구-B2.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-23T11:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-1100-b-디자인연구-C2.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-23T11:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-1100-b-디자인연구-D2.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-23T11:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-1200-b-디자인연구-E2F2.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-23T12:00:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261223-1630-b-디자인연구-중간본.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-23T16:30:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-0010-b-디자인연구-A3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-24T00:10:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-0010-b-디자인연구-B3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-24T00:10:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-0010-b-디자인연구-C3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-24T00:10:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-0010-b-디자인연구-D3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-24T00:10:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-0010-b-디자인연구-E3F3.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-24T00:10:00+09:00",
+   "note": "일감 '할 때'"
+  },
+  "core/b/inbox/20261224-0500-b-디자인연구-마지막정리.md": {
+   "app": "b",
+   "status": "deferred",
+   "at": "2026-12-23T07:09:04+09:00",
+   "not_before": "2026-12-24T05:00:00+09:00",
+   "note": "일감 '할 때'"
   }
  }
 }
