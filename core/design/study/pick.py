@@ -3,6 +3,7 @@
   pick.py glance trend --field app       상황×내용에 맞는 요소 여섯, 볼 곳 넷, 재료 넷 (4천 자 안)
   pick.py --get <id> [<id> …]            고른 요소나 틀의 카드 전체와 파일 자리
   pick.py --frames [--field ppt]         작품 한 벌의 틀(색의 짝, 도형, 유지되는 모양, 뼈대) 여섯. 최근 것부터
+  pick.py --how [단계] [--field ppt]     전문가가 일하는 방법 여덟(단계: 처음 정하기, 뼈대, 글자, 색, 도형, 그림, 움직임, 고치기, 보여 주기)
 원본이 나온 때(made.at)가 최근일수록 앞선다: 여섯 달 안 +2, 한 해 안 +1, 그보다 오래됐거나 모르면 0(README 3-1절).
 """
 import argparse, collections, datetime as dt, glob, json, os, re
@@ -95,6 +96,7 @@ def main():
     ap.add_argument('--field', choices=['app', 'ppt', 'game', 'mag'])
     ap.add_argument('--get', nargs='+')
     ap.add_argument('--frames', action='store_true')
+    ap.add_argument('--how', nargs='?', const='')
     a = ap.parse_args()
     if a.get:
         for c in cards() + cards('frames'):
@@ -109,6 +111,13 @@ def main():
             print(f"[{c['id']}]{when(c)} {c.get('name', '')[:60]} | 유지되는 모양: {keep[:120]} | {str(c.get('use', ''))[:110]}")
         if not got:
             print('저장된 틀이 아직 없음')
+        return
+    if a.how is not None:
+        got = [m for m in rows('methods.jsonl') if (not a.how or m.get('step') == a.how) and (not a.field or m.get('field') in (a.field, 'all'))]
+        for m in sorted(got, key=lambda m: (-fresh(m), -newest(m), m['id']))[:8]:
+            print(f"[{m['id']}]{when(m)} {m.get('who', '')[:30]} · {m.get('step', '')} | {str(m.get('does', ''))[:200]} | 하지 않는 것: {str(m.get('instead', ''))[:80]} | 해 볼 것: {str(m.get('try', ''))[:90]}")
+        if not got:
+            print('저장된 방법이 아직 없음')
         return
     if not (a.sit and a.con):
         ap.error('상황과 내용을 적으세요(README 4절)')
